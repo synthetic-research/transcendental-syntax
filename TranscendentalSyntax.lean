@@ -22,3 +22,4 @@ import TranscendentalSyntax.GraphRenaming
 import TranscendentalSyntax.SemanticRenaming
 import TranscendentalSyntax.OccurrenceInvariants
 import TranscendentalSyntax.UndirectedSemantics
+import TranscendentalSyntax.OccurrenceBounds
