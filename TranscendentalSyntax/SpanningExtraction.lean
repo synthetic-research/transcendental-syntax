@@ -78,8 +78,8 @@ theorem adjacent_indices_valid
     · simpa [hj] using hr
   · rcases hba with ⟨hi, hj⟩
     constructor
-    · simpa [hi] using hr
-    · simpa [hj] using hl
+    · simpa [hj] using hr
+    · simpa [hi] using hl
 
 /-- A connected, well-indexed graph admits a *valid* next discovery
     edge whenever an existing occurrence remains unexplored. -/
