@@ -79,7 +79,7 @@ theorem reachable_trans {Symbol : Type}
     (second : Reachable templates b c) :
     Reachable templates a c := by
   induction second with
-  | refl _ => exact first
+  | refl => exact first
   | snoc previous next ih => exact Reachable.snoc ih next
 
 /-- A separate certificate, not an inductive stellar derivation. -/
