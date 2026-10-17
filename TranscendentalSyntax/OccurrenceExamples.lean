@@ -41,6 +41,10 @@ theorem relay_has_frontier : HasFrontier catalog root := by
     · decide
     · rfl
 
+theorem relay_root_correct : JointlyCorrect catalog root := by
+  apply empty_wiring_correct catalog root
+  rfl
+
 theorem relay_root_not_saturated :
     ¬ StructurallySaturated catalog root := by
   intro hsat
