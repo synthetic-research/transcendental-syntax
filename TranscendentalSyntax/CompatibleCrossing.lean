@@ -52,7 +52,7 @@ theorem compatible_link {Symbol : Type}
       | none =>
           simp [occurrenceRay, htarget] at hrb
       | some target =>
-          refine ⟨source, target, hsource, htarget, ?_⟩
+          refine ⟨source, target, rfl, rfl, ?_⟩
           refine ⟨ra, rb, ρ edge.left.occurrence,
             ρ edge.right.occurrence, ?_, ?_,
             hcolor, hpol, hterm⟩
