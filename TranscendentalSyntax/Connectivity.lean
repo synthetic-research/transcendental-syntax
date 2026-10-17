@@ -81,7 +81,7 @@ theorem connected_external (d : OccurrenceDiagram)
       by_cases h : p.occurrence < d.instances.length
       · exact h
       · have hl : d.instances[p.occurrence]? = none := by
-          exact List.getElem?_eq_none.mpr (Nat.le_of_not_gt h)
+          simp [List.getElem?_eq_none, h]
         rw [hl] at hsource
         cases hsource
     have hm : ∀ edge, edge ∈ d.wiring →
@@ -97,10 +97,9 @@ theorem connected_external (d : OccurrenceDiagram)
       have adj : Adjacent
           (d.extendExternal p partnerTemplate partnerRay)
           p.occurrence d.instances.length := by
-        refine ⟨{ left := p,
-            right := { occurrence := d.instances.length, ray := partnerRay } },
-          ?_, Or.inl ⟨rfl, rfl⟩⟩
-        simp [OccurrenceDiagram.extendExternal]
+        refine ⟨⟨p, ⟨d.instances.length, partnerRay⟩⟩, ?_, ?_⟩
+        · simp [OccurrenceDiagram.extendExternal]
+        · exact Or.inl ⟨rfl, rfl⟩
       exact walk_trans (walk_mono hm (oldWalk p.occurrence hp))
         (Walk.cons _ _ _ adj (Walk.refl _))
 
