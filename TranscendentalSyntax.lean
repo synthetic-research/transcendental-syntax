@@ -10,3 +10,5 @@ import TranscendentalSyntax.Connectivity
 
 import TranscendentalSyntax.Residual
 import TranscendentalSyntax.ResidualExamples
+
+import TranscendentalSyntax.PrincipalUnifier
