@@ -56,12 +56,12 @@ def renameWiring (d : OccurrenceDiagram)
 
 @[simp] theorem renameWiring_id (d : OccurrenceDiagram) :
     renameWiring d id = d := by
+  have hfun : renameLink id = id := by
+    funext link
+    exact renameLink_id link
   cases d with
   | mk instances wiring =>
-      change wiring.map (renameLink id) = wiring
-      have hfun : renameLink id = id := by
-        funext link
-        exact renameLink_id link
+      simp only [renameWiring]
       rw [hfun]
       simp
 
@@ -94,26 +94,35 @@ theorem walk_rename (d : OccurrenceDiagram) (f : Nat → Nat)
       exact OccurrenceGraph.Walk.cons _ _ _
         (adjacent_rename d f edge) ih
 
+/-- A left inverse is sufficient to transport and reflect graph walks.
+    In particular, we do not need a surjective relabeling of Nat. -/
+structure LabelEmbedding where
+  forward : Nat → Nat
+  backward : Nat → Nat
+  inverse : ∀ i, backward (forward i) = i
+
 theorem renameWiring_inverse (d : OccurrenceDiagram)
-    (f : Equiv Nat Nat) :
-    renameWiring (renameWiring d f) f.symm = d := by
+    (f : LabelEmbedding) :
+    renameWiring (renameWiring d f.forward) f.backward = d := by
   rw [renameWiring_comp]
-  have hf : (f.symm : Nat → Nat) ∘ (f : Nat → Nat) = id := by
+  have hf : f.backward ∘ f.forward = id := by
     funext i
-    exact f.symm_apply_apply i
+    exact f.inverse i
   rw [hf]
   exact renameWiring_id d
 
-/-- With a bijective relabeling, graph reachability is invariant. -/
+/-- Injectively relabeling the edges preserves and reflects paths between
+    existing vertices. This is not yet a renaming of the template inventory. -/
 theorem walk_rename_iff (d : OccurrenceDiagram)
-    (f : Equiv Nat Nat) (i j : Nat) :
-    OccurrenceGraph.Walk (renameWiring d f) (f i) (f j) ↔
+    (f : LabelEmbedding) (i j : Nat) :
+    OccurrenceGraph.Walk (renameWiring d f.forward)
+      (f.forward i) (f.forward j) ↔
       OccurrenceGraph.Walk d i j := by
   constructor
   · intro h
-    have hh := walk_rename (renameWiring d f) f.symm h
-    simpa [renameWiring_inverse] using hh
-  · exact walk_rename d f
+    have hh := walk_rename (renameWiring d f.forward) f.backward h
+    simpa [renameWiring_inverse, f.inverse] using hh
+  · exact walk_rename d f.forward
 
 end GraphRenaming
 end TranscendentalSyntax
