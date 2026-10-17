@@ -14,3 +14,4 @@ import TranscendentalSyntax.ResidualExamples
 import TranscendentalSyntax.PrincipalUnifier
 import TranscendentalSyntax.Generation
 import TranscendentalSyntax.TreeGeneration
+import TranscendentalSyntax.SpanningCertificate
