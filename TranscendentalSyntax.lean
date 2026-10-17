@@ -25,3 +25,4 @@ import TranscendentalSyntax.UndirectedSemantics
 import TranscendentalSyntax.OccurrenceBounds
 import TranscendentalSyntax.OccurrenceLinearity
 import TranscendentalSyntax.SpanningExtraction
+import TranscendentalSyntax.CompatibleCrossing
