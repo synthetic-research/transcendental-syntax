@@ -81,6 +81,26 @@ private theorem connected_root_bounded (d : OccurrenceDiagram)
   | cons a rest =>
       simp [hinst]
 
+/-- A discovery history preserves its initial list as an exact prefix. -/
+theorem growth_preserves_prefix (d : OccurrenceDiagram)
+    {xs ys : List Nat} (h : Growth d xs ys) :
+    ∃ suffix, ys = xs ++ suffix := by
+  induction h with
+  | refl =>
+      exact ⟨[], by simp⟩
+  | append earlier parent child hp hf edge hb ih =>
+      obtain ⟨suffix, hprefix⟩ := ih
+      refine ⟨suffix ++ [child], ?_⟩
+      simp [hprefix, List.append_assoc]
+
+/-- In particular, a complete discovery starting from [0]
+    begins with the original root occurrence. -/
+theorem growth_starts_at_root (d : OccurrenceDiagram)
+    {order : List Nat} (h : Growth d [0] order) :
+    ∃ suffix, order = 0 :: suffix := by
+  obtain ⟨suffix, heq⟩ := growth_preserves_prefix d h
+  exact ⟨suffix, by simpa using heq⟩
+
 /-- Finite connected, well-indexed diagrams admit a root-first
     exploration that covers every original occurrence exactly once.
     Each later occurrence was appended by an edge from an earlier one,
