@@ -62,3 +62,24 @@ a set of residual stars.
 
 This is a proof **research program**, not a claim that all the listed
 theorems are already verified by Lean.
+
+## Study 20 extension (occurrence grammar)
+
+`TranscendentalSyntax/Occurrence.lean` adds a separate model with reusable
+source templates and arbitrarily many fresh *indexed occurrences*, plus two
+structural extension constructors. Its first main theorem is
+`saturated_iff_no_frontier`: absence of any nonempty finite structural
+growth history is equivalent to having no unused ray whose source template
+has a potential interaction partner.
+
+The potential match is checked under *independent* occurrence substitutions;
+existing diagram equations are intentionally not used to veto a structural
+extension. It is a relational proposition, **not yet a computable first-order
+unifier or decision procedure**.
+
+Current limits: connections within one existing occurrence are not generated;
+source-to-diagram joint unification, well-formedness/connectivity proof,
+spanning-tree completeness for the abstract diagram notion, actualization,
+and quantified correctness results still remain open. The theorem is proved
+for this explicit structural growth grammar, not automatically for all
+presentations of stellar diagrams.
