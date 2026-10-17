@@ -58,7 +58,12 @@ def renameWiring (d : OccurrenceDiagram)
     renameWiring d id = d := by
   cases d with
   | mk instances wiring =>
-      simp [renameWiring, List.map_id, renameLink_id]
+      change wiring.map (renameLink id) = wiring
+      have hfun : renameLink id = id := by
+        funext link
+        exact renameLink_id link
+      rw [hfun]
+      simp
 
 theorem renameWiring_comp (d : OccurrenceDiagram) (f g : Nat → Nat) :
     renameWiring (renameWiring d f) g =
@@ -90,7 +95,7 @@ theorem walk_rename (d : OccurrenceDiagram) (f : Nat → Nat)
         (adjacent_rename d f edge) ih
 
 theorem renameWiring_inverse (d : OccurrenceDiagram)
-    (f : Nat ≃ Nat) :
+    (f : Equiv Nat Nat) :
     renameWiring (renameWiring d f) f.symm = d := by
   rw [renameWiring_comp]
   have hf : (f.symm : Nat → Nat) ∘ (f : Nat → Nat) = id := by
@@ -101,7 +106,7 @@ theorem renameWiring_inverse (d : OccurrenceDiagram)
 
 /-- With a bijective relabeling, graph reachability is invariant. -/
 theorem walk_rename_iff (d : OccurrenceDiagram)
-    (f : Nat ≃ Nat) (i j : Nat) :
+    (f : Equiv Nat Nat) (i j : Nat) :
     OccurrenceGraph.Walk (renameWiring d f) (f i) (f j) ↔
       OccurrenceGraph.Walk d i j := by
   constructor
