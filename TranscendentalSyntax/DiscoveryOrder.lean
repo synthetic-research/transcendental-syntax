@@ -40,7 +40,7 @@ theorem mem_of_growth (d : OccurrenceDiagram)
   induction h with
   | refl => exact hv
   | append earlier parent child hparent hfresh hlink hchild ih =>
-      exact List.mem_append.mpr (Or.inl (ih hv))
+      exact List.mem_append.mpr (Or.inl ih)
 
 /-- Growth histories can be concatenated without revisiting a vertex. -/
 theorem growth_trans (d : OccurrenceDiagram)
