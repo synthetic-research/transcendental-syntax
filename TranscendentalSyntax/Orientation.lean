@@ -105,8 +105,8 @@ private theorem adjacent_flip_forward (d : OccurrenceDiagram)
   refine ⟨swapLink edge, ?_, ?_⟩
   · exact List.mem_map.mpr ⟨edge, he, rfl⟩
   · rcases endpoints with ⟨ha, hb⟩ | ⟨ha, hb⟩
-    · exact Or.inr ⟨ha, hb⟩
-    · exact Or.inl ⟨ha, hb⟩
+    · exact Or.inr ⟨hb, ha⟩
+    · exact Or.inl ⟨hb, ha⟩
 
 private theorem walk_flip_forward (d : OccurrenceDiagram)
     {i j : Nat} (h : OccurrenceGraph.Walk d i j) :
