@@ -101,6 +101,38 @@ def TemplateCompatible {Symbol : Type u}
     ra.positive ≠ rb.positive ∧
     Term.subst ρ ra.address = Term.subst σ rb.address
 
+/-- Read the actual ray of an indexed occurrence, rather than the ray
+    of a source template. -/
+def occurrenceRay {Symbol : Type u}
+    (templates : List (Star Symbol)) (d : OccurrenceDiagram)
+    (p : Port) : Option (Ray Symbol) :=
+  (d.instances[p.occurrence]?).bind (fun sourceTemplate =>
+    templateRay templates { occurrence := sourceTemplate, ray := p.ray })
+
+/-- One occurrence-local substitution must solve *all* selected link
+    equations incident to that occurrence. Unlike structural saturation,
+    correctness is global over a diagram's currently selected links. -/
+def JointlyCorrect {Symbol : Type u}
+    (templates : List (Star Symbol)) (d : OccurrenceDiagram) : Prop :=
+  ∃ ρ : Nat → Nat → Term Symbol,
+    ∀ edge ∈ d.wiring,
+      ∃ ra rb,
+        occurrenceRay templates d edge.left = some ra ∧
+        occurrenceRay templates d edge.right = some rb ∧
+        ra.color = rb.color ∧
+        ra.positive ≠ rb.positive ∧
+        Term.subst (ρ edge.left.occurrence) ra.address =
+          Term.subst (ρ edge.right.occurrence) rb.address
+
+theorem empty_wiring_correct {Symbol : Type u}
+    (templates : List (Star Symbol))
+    (d : OccurrenceDiagram) (h : d.wiring = []) :
+    JointlyCorrect templates d := by
+  refine ⟨fun _ => Term.var, ?_⟩
+  intro edge hedge
+  rw [h] at hedge
+  cases hedge
+
 /-- An active frontier ray is free and has some possible partner anywhere
     in the source catalog. Fresh template occurrences are always permitted. -/
 def HasFrontier {Symbol : Type u}

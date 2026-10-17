@@ -4,3 +4,4 @@ import TranscendentalSyntax.Finite
 import TranscendentalSyntax.Examples
 
 import TranscendentalSyntax.Occurrence
+import TranscendentalSyntax.OccurrenceExamples
