@@ -58,9 +58,9 @@ theorem correct_forward {Symbol : Type}
   obtain ⟨ra, rb, hl, hr, hc, hp, hu⟩ := hρ old hold
   refine ⟨ra, rb, ?_, ?_, hc, hp, ?_⟩
   · simpa [GraphRenaming.renameLink] using
-      (ray_transport catalog h old.left).symm.trans hl
+      (ray_transport catalog h old.left).trans hl
   · simpa [GraphRenaming.renameLink] using
-      (ray_transport catalog h old.right).symm.trans hr
+      (ray_transport catalog h old.right).trans hr
   · simpa [GraphRenaming.renameLink, GraphRenaming.renamePort,
       h.labels.inverse] using hu
 
