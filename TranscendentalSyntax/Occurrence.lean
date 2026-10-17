@@ -94,7 +94,7 @@ def templateRay {Symbol : Type u}
     dependency relation of Study 20, *not* a joint correctness test. -/
 def TemplateCompatible {Symbol : Type u}
     (templates : List (Star Symbol)) (a b : Port) : Prop :=
-  ∃ ra rb (ρ σ : Nat → Term Symbol),
+  ∃ (ra rb : Ray Symbol) (ρ σ : Nat → Term Symbol),
     templateRay templates a = some ra ∧
     templateRay templates b = some rb ∧
     ra.color = rb.color ∧
@@ -158,9 +158,9 @@ theorem step_implies_frontier {Symbol : Type u}
     (templates : List (Star Symbol)) {d e : OccurrenceDiagram}
     (h : StructuralStep templates d e) : HasFrontier templates d := by
   cases h with
-  | external d p partner sourceTemplate hsource hfree hcompatible =>
+  | external p partner sourceTemplate hsource hfree hcompatible =>
       exact ⟨p, partner, sourceTemplate, hsource, hfree, hcompatible⟩
-  | internal d p q sourceTemplate targetTemplate hsource _ _ hfreeP _ hcompatible =>
+  | internal p q sourceTemplate targetTemplate hsource _ _ hfreeP _ hcompatible =>
       exact ⟨p, { occurrence := targetTemplate, ray := q.ray },
         sourceTemplate, hsource, hfreeP, hcompatible⟩
 
@@ -201,9 +201,9 @@ theorem step_increases_wiring {Symbol : Type u}
     {d e : OccurrenceDiagram} (h : StructuralStep templates d e) :
     e.wiring.length = d.wiring.length + 1 := by
   cases h with
-  | external d p partner sourceTemplate _ _ _ =>
+  | external p partner sourceTemplate _ _ _ =>
       simp
-  | internal d p q sourceTemplate targetTemplate _ _ _ _ _ _ =>
+  | internal p q sourceTemplate targetTemplate _ _ _ _ _ _ =>
       simp
 
 end TranscendentalSyntax
