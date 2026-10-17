@@ -52,7 +52,7 @@ private theorem walk_trans {d : OccurrenceDiagram}
     Walk d i k := by
   induction w with
   | refl _ => exact v
-  | cons i j _ a _ ih => exact Walk.cons i j k a ih
+  | cons i j _ a _ ih => exact Walk.cons i j k a (ih v)
 
 private theorem extendExternal_contains
     (d : OccurrenceDiagram) (p : Port) (template ray : Nat)
@@ -80,8 +80,7 @@ theorem connected_external (d : OccurrenceDiagram)
     have hp : p.occurrence < d.instances.length := by
       by_contra h
       have hl : d.instances[p.occurrence]? = none := by
-        apply List.getElem?_eq_none.mpr
-        omega
+        exact List.getElem?_eq_none.mpr (Nat.le_of_not_gt h)
       rw [hl] at hsource
       contradiction
     have hm : ∀ edge, edge ∈ d.wiring →
@@ -143,9 +142,10 @@ theorem connected_growth {Symbol : Type}
 theorem connected_seed (template : Nat) :
     Connected { instances := [template], wiring := [] } := by
   constructor
-  · decide
+  · simp
   · intro i hi
-    have heq : i = 0 := by simpa using (by omega : i = 0)
+    have hi' : i < 1 := by simpa using hi
+    have heq : i = 0 := by omega
     subst i
     exact Walk.refl 0
 
