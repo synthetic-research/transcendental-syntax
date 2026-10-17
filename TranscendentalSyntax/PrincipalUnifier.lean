@@ -98,9 +98,10 @@ theorem pair_suffix_factorization (x : Nat) (rhs head : Term Symbol)
       subst ρ (.pair head rhs)) :
     ∃ σ : Nat → Term Symbol,
       ∀ y, ρ y = subst σ (single x rhs y) := by
-  have hx : ρ x = subst ρ rhs := by
-    apply pair_right_injective
-    simpa using h
+  have hpair : Term.pair (subst ρ head) (ρ x) =
+      Term.pair (subst ρ head) (subst ρ rhs) := by
+    simpa [subst] using h
+  have hx : ρ x = subst ρ rhs := pair_right_injective hpair
   exact single_factorization x rhs ρ hx
 
 end Term
