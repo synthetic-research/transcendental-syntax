@@ -5,3 +5,5 @@ import TranscendentalSyntax.Examples
 
 import TranscendentalSyntax.Occurrence
 import TranscendentalSyntax.OccurrenceExamples
+
+import TranscendentalSyntax.Connectivity
