@@ -24,7 +24,7 @@ def ValidIndices (d : OccurrenceDiagram) : Prop :=
     edge.left.occurrence < d.instances.length ∧
     edge.right.occurrence < d.instances.length
 
-private theorem lookup_in_bounds (d : OccurrenceDiagram)
+theorem lookup_in_bounds (d : OccurrenceDiagram)
     (p : Port) (source : Nat)
     (h : d.instances[p.occurrence]? = some source) :
     p.occurrence < d.instances.length := by
