@@ -91,17 +91,17 @@ theorem compatible_crossing
   · rcases hforward with ⟨hp, hq⟩
     refine ⟨edge.left, edge.right, src, dst, ?_, ?_, ?_, ?_,
       hs, ht, hcompat⟩
-    · exact hp ▸ hi
-    · exact hq ▸ hj
+    · simpa [hp] using hi
+    · simpa [hq] using hj
     · simpa [hp] using hbi
     · simpa [hq] using hbj
   · rcases hreverse with ⟨hp, hq⟩
     refine ⟨edge.right, edge.left, dst, src, ?_, ?_, ?_, ?_,
       ht, hs, (compatible_symm catalog _ _).mp hcompat⟩
-    · exact hp ▸ hi
-    · exact hq ▸ hj
-    · simpa [hp] using hbi
-    · simpa [hq] using hbj
+    · simpa [hq] using hi
+    · simpa [hp] using hj
+    · simpa [hq] using hbi
+    · simpa [hp] using hbj
 
 end SpanningExtraction
 end TranscendentalSyntax
