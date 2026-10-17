@@ -20,3 +20,4 @@ import TranscendentalSyntax.DiagramEquivalence
 import TranscendentalSyntax.Orientation
 import TranscendentalSyntax.GraphRenaming
 import TranscendentalSyntax.SemanticRenaming
+import TranscendentalSyntax.OccurrenceInvariants
