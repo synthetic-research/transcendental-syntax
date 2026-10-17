@@ -23,3 +23,4 @@ import TranscendentalSyntax.SemanticRenaming
 import TranscendentalSyntax.OccurrenceInvariants
 import TranscendentalSyntax.UndirectedSemantics
 import TranscendentalSyntax.OccurrenceBounds
+import TranscendentalSyntax.OccurrenceLinearity
