@@ -47,14 +47,19 @@ theorem crossing_edge_of_connected
     (j : Nat) (hj : j < d.instances.length) (hmiss : ¬ visited j) :
     ∃ i k, visited i ∧ ¬ visited k ∧
       OccurrenceGraph.Adjacent d i k := by
-  by_contra hnone
-  have hclosed : EdgeClosed d visited := by
-    intro a b ha hadj
-    by_contra hb
-    exact hnone ⟨a, b, ha, hb, hadj⟩
-  have hwalk : OccurrenceGraph.Walk d 0 j :=
-    hconnected.2 j hj
-  exact hmiss (closed_along_walk d visited hclosed hwalk hroot)
+  classical
+  by_cases hcross : ∃ i k, visited i ∧ ¬ visited k ∧
+    OccurrenceGraph.Adjacent d i k
+  · exact hcross
+  · have hclosed : EdgeClosed d visited := by
+      intro a b ha hadj
+      by_cases hb : visited b
+      · exact hb
+      · exact False.elim (hcross ⟨a, b, ha, hb, hadj⟩)
+    have hwalk : OccurrenceGraph.Walk d 0 j :=
+      hconnected.2 j hj
+    exact False.elim (hmiss
+      (closed_along_walk d visited hclosed hwalk hroot))
 
 /-- An edge of a valid occurrence graph cannot connect to a phantom
     occurrence beyond the end of the source-template inventory. -/
@@ -69,12 +74,12 @@ theorem adjacent_indices_valid
   rcases hor with hab | hba
   · rcases hab with ⟨hi, hj⟩
     constructor
-    · simpa [← hi] using hl
-    · simpa [← hj] using hr
+    · simpa [hi] using hl
+    · simpa [hj] using hr
   · rcases hba with ⟨hi, hj⟩
     constructor
-    · simpa [← hi] using hr
-    · simpa [← hj] using hl
+    · simpa [hi] using hr
+    · simpa [hj] using hl
 
 /-- A connected, well-indexed graph admits a *valid* next discovery
     edge whenever an existing occurrence remains unexplored. -/
