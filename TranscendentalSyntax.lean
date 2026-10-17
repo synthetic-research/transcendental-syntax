@@ -7,3 +7,6 @@ import TranscendentalSyntax.Occurrence
 import TranscendentalSyntax.OccurrenceExamples
 
 import TranscendentalSyntax.Connectivity
+
+import TranscendentalSyntax.Residual
+import TranscendentalSyntax.ResidualExamples
