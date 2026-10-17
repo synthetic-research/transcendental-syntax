@@ -48,8 +48,8 @@ def residualWith {Symbol : Type u}
           if portUsed d p then none
           else
             (rays[rayIndex]?).map fun ray =>
-              (p, { ray with address :=
-                Term.subst (ρ occurrence) ray.address })
+              (p, ⟨ray.color, ray.positive,
+                Term.subst (ρ occurrence) ray.address⟩)
 
 /-- The whole diagram's equations are still true after postcomposing every
     occurrence-local assignment by the *same* global substitution. -/
