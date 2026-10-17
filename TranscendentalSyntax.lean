@@ -17,3 +17,4 @@ import TranscendentalSyntax.TreeGeneration
 import TranscendentalSyntax.SpanningCertificate
 import TranscendentalSyntax.TreeSizes
 import TranscendentalSyntax.DiagramEquivalence
+import TranscendentalSyntax.Orientation
