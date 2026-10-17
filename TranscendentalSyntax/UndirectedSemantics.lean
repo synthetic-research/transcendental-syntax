@@ -35,9 +35,13 @@ theorem linked_symm (d : OccurrenceDiagram) (p q : Port) :
     PairLinked d p q ↔ PairLinked d q p := by
   constructor
   · rintro ⟨link, hl, hor⟩
-    exact ⟨link, hl, hor.symm⟩
+    rcases hor with hleft | hright
+    · exact ⟨link, hl, Or.inr hleft⟩
+    · exact ⟨link, hl, Or.inl hright⟩
   · rintro ⟨link, hl, hor⟩
-    exact ⟨link, hl, hor.symm⟩
+    rcases hor with hleft | hright
+    · exact ⟨link, hl, Or.inr hleft⟩
+    · exact ⟨link, hl, Or.inl hright⟩
 
 theorem used_iff_linked (d : OccurrenceDiagram) (p : Port) :
     d.Used p ↔ ∃ q, PairLinked d p q := by
