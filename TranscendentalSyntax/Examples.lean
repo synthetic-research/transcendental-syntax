@@ -1,11 +1,11 @@
+import TranscendentalSyntax.Finite
+
 /-!
 # Small unification and scope checks
 
 These are base-level checks, *not* proofs of the full examples in Studies 44
 or 58. In particular, the global-execution and weakening theorems are open.
 -/
-
-import TranscendentalSyntax.Finite
 
 namespace TranscendentalSyntax
 

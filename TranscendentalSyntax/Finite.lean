@@ -1,3 +1,5 @@
+import TranscendentalSyntax.Stellar
+
 /-!
 # Finite indexed interaction model (Studies 20, 44–46)
 
@@ -10,8 +12,6 @@ already selected edges.
 
 This exact distinction is fundamental to the counterexample in Study 44.
 -/
-
-import TranscendentalSyntax.Stellar
 
 namespace TranscendentalSyntax
 

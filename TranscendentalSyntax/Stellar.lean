@@ -1,3 +1,5 @@
+import TranscendentalSyntax.Term
+
 /-!
 # Stellar syntax and occurrence-wise ray injectivity
 
@@ -6,8 +8,6 @@ identities; a *ray occurrence* may participate in at most one link. This file
 records syntax only: the existence of a Diagram value is not a correctness
 or a saturation certificate.
 -/
-
-import TranscendentalSyntax.Term
 
 namespace TranscendentalSyntax
 
