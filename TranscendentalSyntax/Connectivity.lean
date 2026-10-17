@@ -78,11 +78,12 @@ theorem connected_external (d : OccurrenceDiagram)
   · simp [OccurrenceDiagram.extendExternal]
   · intro i hi
     have hp : p.occurrence < d.instances.length := by
-      by_contra h
-      have hl : d.instances[p.occurrence]? = none := by
-        exact List.getElem?_eq_none.mpr (Nat.le_of_not_gt h)
-      rw [hl] at hsource
-      contradiction
+      by_cases h : p.occurrence < d.instances.length
+      · exact h
+      · have hl : d.instances[p.occurrence]? = none := by
+          exact List.getElem?_eq_none.mpr (Nat.le_of_not_gt h)
+        rw [hl] at hsource
+        cases hsource
     have hm : ∀ edge, edge ∈ d.wiring →
         edge ∈ (d.extendExternal p partnerTemplate partnerRay).wiring := by
       intro edge he
