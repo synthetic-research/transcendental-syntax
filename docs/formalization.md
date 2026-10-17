@@ -1,0 +1,64 @@
+# Formalization plan and mathematical provenance
+
+Status: **initial Lean definitions; not an audited formalization of Studies 1–58**.
+
+## Scope of the initial commit
+
+- `Term.lean`: free first-order terms; substitution identities and composition.
+- `Stellar.lean`: polarized rays, stars, occurrence-indexed links, and a separate ray-injectivity predicate.
+- `Finite.lean`: a **fixed-port** model with individual matchability, structural one-link extension, saturation and joint correctness kept distinct.
+- `Examples.lean`: ground inconsistency and shared-variable address checks.
+
+Important: the finite model abstracts the **single-use indexed fragment** from Studies 44–46. It is not sufficient to state the unbounded diagram theorem in Study 20. Its `CanAdd` relation only considers disjoint additions of one link between already indexed ports; all possible new star occurrences are outside its scope.
+
+## Source studies and obligations
+
+| Study | Construction or claim | Formalization status |
+|---|---|---|
+| 15–16 | Substitution composition and fixed-diagram unification | Term substitution laws only; MGU theory open |
+| 17–20 | Ray injectivity; diagram formation; structural saturation | Basic syntax; unbounded fresh-occurrence semantics open |
+| 21–25, 34–48 | Contextual equivalence and saturation-aware composition | Open |
+| 30–33, 51–53 | Exponential/comonad and contraction-tree coherence | Open |
+| 44–46 | Finite indexed diagrams, link possibility versus joint correctness | Initial bounded model; full interface theorems open |
+| 54–56 | Typed derivations and proof structure → addressed stellar vehicles | Open |
+| 57 | Scoped addresses, copy freshness, source binder versus star-local variables | Only shared-coordinate term identity; compiler and coherence open |
+| 58 | Boundary simulation and weakening via failure of saturation | Open; audit corrected overly general adequacy claim |
+
+## Correctness boundaries
+
+**Structural saturation is not unification correctness.**
+An edge can have an individual unifier and remain structurally available
+even when adding it would make the *joint* constraints inconsistent. Filtering
+such edges before deciding saturation changes the semantics.
+
+**Ray occurrence versus star template.**
+The 2022 formalization and Eng's later thesis do not state the same explicit
+injectivity conditions. We begin with the occurrence-wise, one-link-per-ray
+discipline from the later thesis (Study 20).
+
+**Finite inventory versus reusable templates.**
+The current fixed-port model is suited to elementary statements about bounded
+diagrams. Unrestricted stellar semantics requires distinct fresh instances of
+the same star template, connectedness, structural extension and actualization.
+
+**Quantitative versus extensional observation.**
+We must not silently quotient an indexed family of execution witnesses into
+a set of residual stars.
+
+## Next steps
+
+1. Build a genuinely occurrence-indexed, connected diagram semantics with
+   fresh template instantiation and the admissible-extension relation.
+2. Prove exactness of the active-frontier characterization from Study 20,
+   with its stated hypotheses; then prove that finite saturation is decidable.
+3. Add joint first-order unification with an MGU correctness theorem.
+4. Derive the actualization and execution rules, including witness identity.
+5. Implement the multiplicative compiler from Study 56 and prove its
+   address path correctness.
+6. Extend to Study 57's scoped promotion addresses and test Study 58's
+   restricted dereliction, contraction and weakening fixtures.
+7. Only after the compiler and execution agree on concrete reductions,
+   attempt contextual or categorical adequacy claims.
+
+This is a proof **research program**, not a claim that all the listed
+theorems are already verified by Lean.
