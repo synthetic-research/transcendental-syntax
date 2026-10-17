@@ -24,7 +24,7 @@ namespace SemanticRenaming
 
 /-- A renaming between two already supplied diagrams. The entire link list
     must be the transported list, with no extra edges introduced. -/
-structure Correspondence (d e : OccurrenceDiagram) : Prop where
+structure Correspondence (d e : OccurrenceDiagram) where
   labels : GraphRenaming.LabelEmbedding
   templates : ∀ i, e.instances[labels.forward i]? = d.instances[i]?
   wiring : e.wiring =
