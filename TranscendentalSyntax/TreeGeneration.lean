@@ -90,9 +90,9 @@ theorem reachable_connected {Symbol : Type}
     (hc : OccurrenceGraph.Connected d) :
     OccurrenceGraph.Connected e := by
   induction h with
-  | refl d => exact hc
+  | refl => exact hc
   | snoc _ next ih =>
-      exact OccurrenceGraph.connected_step templates next (ih hc)
+      exact OccurrenceGraph.connected_step templates next ih
 
 /-- Every certified tree represents a connected finite diagram, without
     defining connectedness by reference to its certificate. -/
