@@ -18,3 +18,4 @@ import TranscendentalSyntax.SpanningCertificate
 import TranscendentalSyntax.TreeSizes
 import TranscendentalSyntax.DiagramEquivalence
 import TranscendentalSyntax.Orientation
+import TranscendentalSyntax.GraphRenaming
