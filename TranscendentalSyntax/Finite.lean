@@ -101,7 +101,7 @@ theorem saturated_of_all_used (n : FiniteNetwork Symbol)
     (d : FiniteDiagram) (h : ∀ i, d.Uses i) :
     n.Saturated d := by
   intro e hcan
-  exact (h e.left) hcan.2.2.1
+  exact hcan.2.2.1 (h e.left)
 
 theorem not_saturated_of_canAdd (n : FiniteNetwork Symbol)
     (d : FiniteDiagram) (e : Edge)
