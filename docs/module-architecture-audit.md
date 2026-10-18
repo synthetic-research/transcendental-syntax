@@ -21,7 +21,7 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `Diagrams` | Dependency edges, graph homomorphisms, selected ray ports, valid diagram presentations | `Duality` |
 | `ContractionCarrier` | Selected-edge deletion, merged-vertex carrier, contracted-edge endpoints and walks; proved connectivity and self-loop vertex bijection | `Diagrams`, `Indexing` |
 | `ContractionReindex` | `ContractionFinIndex` certificates and honest `FiniteMultigraph` with proven connectivity *given* bijections | `ContractionCarrier` |
-| `ContractionFinIndexTotal` | Candidate unconditional numeric reindexing of a contracted graph, distinguishing self-loops from distinct-vertex contractions; dependent on CI validation | `ContractionReindex`, `FusionFinPositions` |
+| `ContractionFinIndexTotal` | **Proven unconditional** finite graph numerical reindexing, with non-loop vertex merge and self-loop vertex bijection; `contractToFinite_connected` | `ContractionReindex`, `FusionFinPositions` |
 | `RayLinkInterpretations` | Comparison of template-indexed and diagram-occurrence-indexed simple ray-link graphs; source-admissibility identity audit | `Diagrams` |
 | `DiagramRenaming` | Transport of indexed rays, dependency edges, and diagram presentations | `Diagrams` |
 | `Indexing` | Generic invertible index maps (`IndexIso`) independent of graph and fusion semantics | — |
