@@ -64,13 +64,13 @@ private def dependency : DependencyEdge Φ A :=
     right := minusAt
     dual := plus_minus_dual }
 
-private def baseGraph : FiniteMultigraph :=
+private abbrev baseGraph : FiniteMultigraph :=
   { vertexCount := 2
     edgeCount := 1
     source := fun _ => ⟨0, by decide⟩
     target := fun _ => ⟨1, by decide⟩ }
 
-private def extendedGraph : FiniteMultigraph :=
+private abbrev extendedGraph : FiniteMultigraph :=
   { vertexCount := 3
     edgeCount := 2
     source := fun _ => ⟨0, by decide⟩
@@ -84,7 +84,8 @@ private def baseMap : GraphHomomorphism Φ A baseGraph :=
   { vertex := fun v => templateLabel v.val
     vertexDefined := by
       intro v
-      simp [Occurs, Φ, templateLabel]
+      simp only [Occurs, Φ, templateLabel]
+      split <;> rfl
     edge := fun _ => dependency
     preservesSource := by intro e; rfl
     preservesTarget := by intro e; rfl }
@@ -93,14 +94,15 @@ private def extendedMap : GraphHomomorphism Φ A extendedGraph :=
   { vertex := fun v => templateLabel v.val
     vertexDefined := by
       intro v
-      simp [Occurs, Φ, templateLabel]
+      simp only [Occurs, Φ, templateLabel]
+      split <;> rfl
     edge := fun _ => dependency
     preservesSource := by intro e; rfl
     preservesTarget := by
       intro e
       by_cases he : e.val = 0
-      · simp [extendedGraph, templateLabel, he]
-      · simp [extendedGraph, templateLabel, he] }
+      · simp [dependency, extendedGraph, templateLabel, he]
+      · simp [dependency, extendedGraph, templateLabel, he] }
 
 private theorem base_connected : baseGraph.Connected := by
   constructor
@@ -142,10 +144,10 @@ private theorem extended_connected : extendedGraph.Connected := by
       (FiniteMultigraph.Walk.symm (extended_from_root u))
       (extended_from_root v)
 
-private def basePresentation : DiagramPresentation Φ A :=
+private abbrev basePresentation : DiagramPresentation Φ A :=
   { graph := baseGraph, map := baseMap }
 
-private def extendedPresentation : DiagramPresentation Φ A :=
+private abbrev extendedPresentation : DiagramPresentation Φ A :=
   { graph := extendedGraph, map := extendedMap }
 
 private theorem base_simple : SimpleRayLinks basePresentation := by
@@ -168,10 +170,10 @@ def extendedDiagram : PresentedDiagram Φ A :=
     connected := extended_connected
     rayLinksSimple := extended_simple }
 
-private def baseOver : DiagramOver Ψ A :=
+private abbrev baseOver : DiagramOver Ψ A :=
   presentedDiagramOver baseDiagram
 
-private def extendedOver : DiagramOver Ψ A :=
+private abbrev extendedOver : DiagramOver Ψ A :=
   presentedDiagramOver extendedDiagram
 
 def baseClass : SourceDiagram Ψ A := sourceDiagramOf baseOver
@@ -183,9 +185,9 @@ private theorem all_stars_one_ray (i : Nat) :
     ∃ s : AlphaStar σ 1, Ψ i = some ⟨1, s⟩ := by
   by_cases hi : i = 0
   · subst i
-    refine ⟨_, ?_⟩
+    refine ⟨Quotient.mk (alphaSetoid σ 1) (fun _ => plus), ?_⟩
     rfl
-  · refine ⟨_, ?_⟩
+  · refine ⟨Quotient.mk (alphaSetoid σ 1) (fun _ => minus), ?_⟩
     simp [Ψ, quotientOfRaw, Φ, hi, minusStar, alphaClassOfRaw]
 
 private theorem available_position_zero (δ : DiagramOver Ψ A)
@@ -196,7 +198,8 @@ private theorem available_position_zero (δ : DiagramOver Ψ A)
     all_stars_one_ray (δ.diagram.presentation.map.vertex p.vertex)
   rw [ht] at hs
   have h : s = ⟨1, t⟩ := Option.some.inj hs.symm
-  cases h
+  rw [h] at hlt
+  have hb : p.position < 1 := by simpa using hlt
   omega
 
 private theorem base_closed : DiagramClosed baseOver := by
@@ -218,7 +221,7 @@ private theorem base_closed : DiagramClosed baseOver := by
           rfl
     subst p
     apply hnot
-    exact ⟨0, Or.inl rfl⟩
+    exact ⟨⟨0, by decide⟩, Or.inl rfl⟩
   · have hport : p = ⟨(1 : Fin 2), 0⟩ := by
       cases p with
       | mk v j =>
@@ -228,7 +231,7 @@ private theorem base_closed : DiagramClosed baseOver := by
           rfl
     subst p
     apply hnot
-    exact ⟨0, Or.inr rfl⟩
+    exact ⟨⟨0, by decide⟩, Or.inr rfl⟩
 
 /-- The edge/vertex inclusions exhibit a proper source extension,
 not a FiniteModel growth trace. -/
