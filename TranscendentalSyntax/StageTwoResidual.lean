@@ -388,4 +388,43 @@ theorem residual_positive_f_has_no_current_partner
   · exact posF_not_posF
   · exact posF_not_a
 
+
+/-!
+## Exhaustive unmatchability certificate for BOTH surviving rays
+
+The exact free-port theorem `onlyFOrAFree` establishes that the
+residual diagram exposes only `+f` and the neutral constant `a`.
+This theorem combines the existing complete-current-vocabulary
+test for `+f` with the fact that a neutral constant cannot be
+a `Dual` endpoint.
+
+This is a local *frontier certificate*, not yet a formal theorem
+about maximality in the thesis's full diagram-extension relation.
+-/
+
+/-- The only two possible values at the unused ray ports of
+the checked residual diagram, up to scoped-variable renaming. -/
+def ResidualFrontierValue (r : Term σ) : Prop :=
+  r = posF ∨ r = a
+
+private theorem neutral_a_cannot_be_dual (r : Term σ) :
+    ¬ Dual C a r := by
+  rintro ⟨hc, _, _⟩
+  simp [a, HasSelectedColour] at hc
+  rcases hc with ⟨i, _⟩
+  exact Fin.elim0 i
+
+/-- Neither of the two residual free-ray shapes has an admissible
+partner among ANY of the present-stage source ray shapes. -/
+theorem residual_frontier_has_no_current_partner
+    (r s : Term σ)
+    (hr : ResidualFrontierValue r)
+    (hs : CurrentTopLevelRay s) :
+    ¬ Dual C r s := by
+  rcases hr with hr | hr
+  · subst r
+    exact residual_positive_f_has_no_current_partner s hs
+  · subst r
+    exact neutral_a_cannot_be_dual s
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
