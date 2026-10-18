@@ -25,9 +25,9 @@ inductive CheckedStatus where
 def check {Symbol : Type} [DecidableEq Symbol]
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram) :
     CheckedStatus :=
-  match StellarValidation.certify catalog d with
-  | none => .invalid
-  | some _ =>
+  match StellarValidation.decideValid catalog d with
+  | .isFalse _ => .invalid
+  | .isTrue _ =>
       match TotalExecutableUnifier.solve (constraints catalog d) with
       | .solved _ _ => .solved
       | .impossible _ => .impossible
@@ -41,10 +41,10 @@ theorem check_sound {Symbol : Type} [DecidableEq Symbol]
     | .solved => JointlyCorrect catalog d
     | .impossible => ¬ JointlyCorrect catalog d := by
   unfold check
-  cases hv : StellarValidation.certify catalog d with
-  | none =>
+  cases hv : StellarValidation.decideValid catalog d with
+  | isFalse _ =>
       simp [hv]
-  | some cert =>
+  | isTrue cert =>
       cases hs : TotalExecutableUnifier.solve (constraints catalog d) with
       | solved μ deriv =>
           have hsolves : FiniteUnification.Solves
@@ -52,13 +52,13 @@ theorem check_sound {Symbol : Type} [DecidableEq Symbol]
             (FiniteUnification.Derivation.principal deriv).1
           simpa [hv, hs] using
             (ScopedUnification.jointlyCorrect_iff_finite_solvable
-              catalog d cert.wellFormedLinks).mpr ⟨μ, hsolves⟩
+              catalog d (StellarValidation.valid_wellFormed catalog d cert)).mpr ⟨μ, hsolves⟩
       | impossible refutation =>
           have hnot : ¬ JointlyCorrect catalog d := by
             intro hj
             obtain ⟨σ, hσ⟩ :=
               (ScopedUnification.jointlyCorrect_iff_finite_solvable
-                catalog d cert.wellFormedLinks).mp hj
+                catalog d (StellarValidation.valid_wellFormed catalog d cert)).mp hj
             exact refutation σ hσ
           simpa [hv, hs] using hnot
 

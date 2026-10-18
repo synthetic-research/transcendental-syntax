@@ -1,19 +1,16 @@
 import TranscendentalSyntax.ScopedUnification
+import TranscendentalSyntax.CatalogWellFormed
 
 /-!
 # Checked input boundary for the restricted finite stellar fragment
 
-Raw occurrence diagrams may contain nonexistent catalogue entries, missing
-rays, reused ports, or same-occurrence links that the present structural
-grammar does not construct. These are input-validity failures, not failed
-first-order unification.
+Raw occurrence diagrams can contain missing templates, nonexistent rays,
+reused ports, and links between rays of one occurrence. These are distinct
+from first-order unification failures. The checker constructs decidable
+evidence for the accepted finite operational grammar.
 
-The small checker returns *proofs* of the validity conditions accepted by
-our current operational fragment. In particular, a successful check
-supplies exactly the WellFormedLinks assumption used by the existing
-joint-unification adequacy theorems.
-
-No claim about full Eng–Seiller diagram admissibility is made here.
+The restrictions here are **not** claimed to cover all of Eng–Seiller's
+diagram semantics: notably same-occurrence links remain a research question.
 -/
 
 namespace TranscendentalSyntax
@@ -21,7 +18,6 @@ namespace StellarValidation
 
 variable {Symbol : Type}
 
-/-- Raw-link well-formedness is independent of joint unifiability. -/
 def LinkWellFormed (catalog : List (Star Symbol))
     (d : OccurrenceDiagram) (edge : Link) : Prop :=
   ∃ ra rb,
@@ -29,100 +25,134 @@ def LinkWellFormed (catalog : List (Star Symbol))
     occurrenceRay catalog d edge.right = some rb ∧
     ra.color = rb.color ∧ ra.positive ≠ rb.positive
 
-/-- A checked input for the *current, distinct-occurrence* fragment. -/
-structure Valid (catalog : List (Star Symbol))
-    (d : OccurrenceDiagram) : Prop where
-  templatesDefined : CatalogWellFormed.ValidTemplates catalog d
-  wellFormedLinks : ScopedUnification.WellFormedLinks catalog d
-  rayInjective : OccurrenceLinearity.RayInjective d
-  noSelfLinks : OccurrenceInvariants.NoSelfLinks d
+/-- Exactly the currently accepted raw-input properties. -/
+def Valid (catalog : List (Star Symbol))
+    (d : OccurrenceDiagram) : Prop :=
+  CatalogWellFormed.ValidTemplates catalog d ∧
+  ScopedUnification.WellFormedLinks catalog d ∧
+  OccurrenceLinearity.RayInjective d ∧
+  OccurrenceInvariants.NoSelfLinks d
 
-/-- A finite conjunction checker returning evidence, rather than an
-    unverified Boolean used as if it were a proof. -/
+/-- Explicit finite bounded quantification with a computable refutation. -/
 private def checkAll {α : Type} (p : α → Prop)
-    (check : (x : α) → Option (p x)) :
-    (xs : List α) → Option (∀ x ∈ xs, p x)
-  | [] => some (by intro x hx; cases hx)
+    (check : (x : α) → Decidable (p x)) :
+    (xs : List α) → Decidable (∀ x ∈ xs, p x)
+  | [] => .isTrue (by intro x hx; cases hx)
   | x :: xs =>
       match check x, checkAll p check xs with
-      | some hx, some hxs =>
-          some (by
+      | .isTrue hx, .isTrue hxs =>
+          .isTrue (by
             intro y hy
             rcases List.mem_cons.mp hy with heq | htail
             · subst y
               exact hx
             · exact hxs y htail)
-      | _, _ => none
+      | .isFalse hnot, _ =>
+          .isFalse (by
+            intro hall
+            exact hnot (hall x (by simp)))
+      | .isTrue _, .isFalse hnot =>
+          .isFalse (by
+            intro hall
+            apply hnot
+            intro y hy
+            exact hall y (by simp [hy]))
 
 private def checkTemplate (catalog : List (Star Symbol)) (i : Nat) :
-    Option (CatalogWellFormed.TemplateDefined catalog i) := by
+    Decidable (CatalogWellFormed.TemplateDefined catalog i) := by
   cases h : catalog[i]? with
-  | none => exact none
-  | some star => exact some ⟨star, h⟩
+  | none =>
+      apply Decidable.isFalse
+      rintro ⟨star, hs⟩
+      simp [CatalogWellFormed.TemplateDefined, h] at hs
+  | some star =>
+      exact .isTrue ⟨star, h⟩
 
 private def checkLink (catalog : List (Star Symbol))
     (d : OccurrenceDiagram) (edge : Link) :
-    Option (LinkWellFormed catalog d edge) := by
+    Decidable (LinkWellFormed catalog d edge) := by
+  unfold LinkWellFormed
   cases hl : occurrenceRay catalog d edge.left with
-  | none => exact none
+  | none =>
+      apply Decidable.isFalse
+      rintro ⟨ra, rb, hra, _⟩
+      simp [hl] at hra
   | some ra =>
       cases hr : occurrenceRay catalog d edge.right with
-      | none => exact none
+      | none =>
+          apply Decidable.isFalse
+          rintro ⟨a, b, ha, hb, _⟩
+          simp [hr] at hb
       | some rb =>
           by_cases hc : ra.color = rb.color
           · by_cases hp : ra.positive ≠ rb.positive
-            · exact some ⟨ra, rb, hl, hr, hc, hp⟩
-            · exact none
-          · exact none
+            · exact .isTrue ⟨ra, rb, hl, hr, hc, hp⟩
+            · apply Decidable.isFalse
+              rintro ⟨a, b, ha, hb, _, hab⟩
+              have heqa : a = ra := by simpa [hl] using ha.symm
+              have heqb : b = rb := by simpa [hr] using hb.symm
+              subst a
+              subst b
+              exact hp hab
+          · apply Decidable.isFalse
+            rintro ⟨a, b, ha, hb, hab, _⟩
+            have heqa : a = ra := by simpa [hl] using ha.symm
+            have heqb : b = rb := by simpa [hr] using hb.symm
+            subst a
+            subst b
+            exact hc hab
 
-private def checkPairwise (d : OccurrenceDiagram) :
-    Option (d.wiring.Pairwise Link.Disjoint) := by
-  if h : d.wiring.Pairwise Link.Disjoint then
-    exact some h
-  else
-    exact none
+/-- Pairwise disjointness is checked recursively rather than invoking
+    noncomputable classical decidability of an arbitrary proposition. -/
+private def checkPairwise :
+    (es : List Link) → Decidable (es.Pairwise Link.Disjoint)
+  | [] => .isTrue .nil
+  | e :: es =>
+      match checkAll (fun f : Link => Link.Disjoint e f)
+            (fun f => inferInstance) es, checkPairwise es with
+      | .isTrue hhead, .isTrue htail =>
+          .isTrue (.cons hhead htail)
+      | .isFalse hnot, _ =>
+          .isFalse (by
+            intro hp
+            cases hp with
+            | cons hhead _ => exact hnot hhead)
+      | .isTrue _, .isFalse hnot =>
+          .isFalse (by
+            intro hp
+            cases hp with
+            | cons _ htail => exact hnot htail)
 
-private def checkDistinctPorts (edge : Link) :
-    Option (edge.left ≠ edge.right) := by
-  if h : edge.left ≠ edge.right then exact some h else exact none
+/-- Computable decision, carrying a proof of each accepted input. -/
+def decideValid (catalog : List (Star Symbol))
+    (d : OccurrenceDiagram) : Decidable (Valid catalog d) := by
+  letI : Decidable (CatalogWellFormed.ValidTemplates catalog d) :=
+    checkAll (CatalogWellFormed.TemplateDefined catalog)
+      (checkTemplate catalog) d.instances
+  letI : Decidable (ScopedUnification.WellFormedLinks catalog d) :=
+    checkAll (LinkWellFormed catalog d)
+      (checkLink catalog d) d.wiring
+  letI : Decidable (d.wiring.Pairwise Link.Disjoint) :=
+    checkPairwise d.wiring
+  letI : Decidable (∀ e ∈ d.wiring, e.left ≠ e.right) :=
+    checkAll (fun e : Link => e.left ≠ e.right)
+      (fun e => inferInstance) d.wiring
+  letI : Decidable (OccurrenceLinearity.RayInjective d) := by
+    unfold OccurrenceLinearity.RayInjective
+    infer_instance
+  letI : Decidable (OccurrenceInvariants.NoSelfLinks d) :=
+    checkAll (fun e : Link =>
+      e.left.occurrence ≠ e.right.occurrence)
+      (fun e => inferInstance) d.wiring
+  unfold Valid
+  infer_instance
 
-private def checkDistinctOccurrences (edge : Link) :
-    Option (edge.left.occurrence ≠ edge.right.occurrence) := by
-  if h : edge.left.occurrence ≠ edge.right.occurrence then
-    exact some h
-  else
-    exact none
-
-/-- Computable validation with a proof-bearing success path.
-    In particular, missing rays do not become reflexive constraints. -/
-def certify (catalog : List (Star Symbol)) (d : OccurrenceDiagram) :
-    Option (Valid catalog d) := do
-  let htemplates ← checkAll
-    (CatalogWellFormed.TemplateDefined catalog)
-    (checkTemplate catalog) d.instances
-  let hlinks ← checkAll
-    (LinkWellFormed catalog d)
-    (checkLink catalog d) d.wiring
-  let hpairwise ← checkPairwise d
-  let hports ← checkAll
-    (fun e : Link => e.left ≠ e.right)
-    checkDistinctPorts d.wiring
-  let hbetween ← checkAll
-    (fun e : Link => e.left.occurrence ≠ e.right.occurrence)
-    checkDistinctOccurrences d.wiring
-  return {
-    templatesDefined := htemplates
-    wellFormedLinks := hlinks
-    rayInjective := ⟨hpairwise, hports⟩
-    noSelfLinks := hbetween
-  }
-
-/-- The proof carried by certification is usable directly by the
-    existing finite unification semantics; no soundness axiom is added. -/
-theorem certified_wellFormed (catalog : List (Star Symbol))
+/-- This is precisely the premise used by the existing finite
+    unification-to-stellar correctness theorem. -/
+theorem valid_wellFormed (catalog : List (Star Symbol))
     (d : OccurrenceDiagram) (h : Valid catalog d) :
     ScopedUnification.WellFormedLinks catalog d :=
-  h.wellFormedLinks
+  h.2.1
 
 end StellarValidation
 end TranscendentalSyntax
