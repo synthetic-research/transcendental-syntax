@@ -301,7 +301,7 @@ def principal : δ.PrincipalProblemSolution where
       rw [anyErasureSolutionLeft η hη]
       rfl
     · change η v x = ScopedTerm.subst η (erasedMGU v x)
-      simp [erasedMGU, h, ScopedTerm.subst]
+      simp only [erasedMGU, if_neg h, ScopedTerm.subst]
 
 theorem correct2022 : δ.correct2022 := by
   change δ.equationsSolvable
