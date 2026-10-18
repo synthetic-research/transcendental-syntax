@@ -49,9 +49,9 @@ theorem subst_congr_on_occurrences
   | pair a b ha hb =>
       intro h
       simp only [Term.subst_pair]
-      exact congrArg₂ Term.pair
-        (ha (fun x hx => h x (Or.inl hx)))
-        (hb (fun x hx => h x (Or.inr hx)))
+      have hleft := ha (fun x hx => h x (Or.inl hx))
+      have hright := hb (fun x hx => h x (Or.inr hx))
+      rw [hleft, hright]
 
 /-- Agreement on the variable support of an ordered residual list
     gives equal lists under whole-list substitution. -/
@@ -79,18 +79,15 @@ theorem instantiateList_congr_on_support
         exact h x ⟨pr, by simp [hmem], hocc⟩
       cases item with
       | mk port ray =>
-          cases ray with
-          | mk colour positive address =>
-              simpa [instantiateList, instantiateRay] using
-                congrArg₂ List.cons
-                  (show (port,
-                    { colour := colour, positive := positive,
-                      address := Term.subst θ address } : Port × Ray Symbol) =
-                    (port,
-                    { colour := colour, positive := positive,
-                      address := Term.subst κ address } : Port × Ray Symbol)
-                   from by simp only [hhead])
-                  hrest
+          have hray : instantiateRay θ ray = instantiateRay κ ray := by
+            cases ray with
+            | mk colour positive address =>
+                simp [instantiateRay, hhead]
+          change (port, instantiateRay θ ray) ::
+              instantiateList θ rest =
+              (port, instantiateRay κ ray) ::
+              instantiateList κ rest
+          rw [hray, hrest]
 
 /-- If θ is variable-valued on the support, its action on the whole
     indexed list is exactly the action of its extracted variable map. -/
