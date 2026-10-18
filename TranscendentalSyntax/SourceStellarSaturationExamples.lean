@@ -247,7 +247,7 @@ private def includeBase : DiagramEmbedding baseOver extendedOver where
       injective := by
         intro a b h
         apply Fin.ext
-        exact congrArg Fin.val h }
+        exact congrArg (fun w : Fin extendedOver.diagram.presentation.graph.vertexCount => w.val) h }
   edge :=
     { forward := fun e => ⟨e.val, by
         have hb : e.val < 1 := by
@@ -259,7 +259,7 @@ private def includeBase : DiagramEmbedding baseOver extendedOver where
       injective := by
         intro a b h
         apply Fin.ext
-        exact congrArg Fin.val h }
+        exact congrArg (fun w : Fin extendedOver.diagram.presentation.graph.edgeCount => w.val) h }
   starLabel := by intro v; rfl
   rayLink := by
     intro e
@@ -268,6 +268,7 @@ private def includeBase : DiagramEmbedding baseOver extendedOver where
       have hb : e.val < 1 := by
         simpa [baseOver, presentedDiagramOver, baseDiagram,
           basePresentation, baseGraph] using e.isLt
+      change e.val = 0
       omega
     subst e
     exact SameUndirectedLink.refl _ _
