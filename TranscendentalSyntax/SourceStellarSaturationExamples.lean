@@ -361,4 +361,15 @@ theorem extended_not_ray_injective :
 def baseInRayInjectiveTheory : RayInjectiveDiagram Ψ A :=
   ⟨baseClass, base_ray_injective⟩
 
+
+/-- The original closed base diagram *is* saturated in the
+    ray-injective subtheory: its only nontrivial permissive extension
+    was invalidated by ray reuse. This is a specialization of the
+    general source-layer theorem, not a solver experiment. -/
+theorem base_saturated_in_ray_injective_theory :
+    RayInjectiveSaturated baseInRayInjectiveTheory := by
+  apply rayInjective_closed_implies_saturated
+  change DiagramClosed baseOver
+  exact base_closed
+
 end TranscendentalSyntax.SourceStellarSaturationExamples
