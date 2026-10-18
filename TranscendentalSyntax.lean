@@ -96,3 +96,4 @@ import TranscendentalSyntax.AlphaClass
 import TranscendentalSyntax.SupportBijection
 import TranscendentalSyntax.IndexedExecutionWitnesses
 import TranscendentalSyntax.IndexedWitnessExamples
+import TranscendentalSyntax.ChordOrderInvariance
