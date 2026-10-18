@@ -1,6 +1,24 @@
 # Formalization plan and mathematical provenance
 
-Status: **initial Lean definitions; not an audited formalization of Studies 1–58**.
+Status: **active Lean formalization with a verified Study 20 spanning-tree generation theorem**, not a complete formalization of Studies 1–58. The sections below describing the initial commit are historical; see the current-status section immediately following.
+
+## Current verified Study 20 milestone (2026-10-18)
+
+For an independently specified source diagram `D` with independent
+walk-connectedness, valid occurrence indices, local compatibility of each
+source link and occurrence-wise ray injectivity,
+`CertifiedTreeExtraction.connected_source_has_certified_tree` proves
+existence of an ordered complete original-ray discovery trace and a
+`TreeGeneration.CertifiedTree` whose operationally generated diagram
+is equal to the independently **reindexed selected spanning-tree
+subdiagram**. The result does not assume joint first-order unification.
+
+The supporting proofs are `SourceFreshness`, `TraceLinearity`,
+`ReindexedLinearity`, `ReindexedTree`, `TreePrefixFreshness`, and
+`TreePrefixUpdate`. The existence theorem **does not yet reconstruct
+any unselected original links**, so the full graph-to-stellar diagram
+converse remains open. See
+[Study 20 certified tree extraction](study20-certified-tree-extraction.md).
 
 ## Scope of the initial commit
 
