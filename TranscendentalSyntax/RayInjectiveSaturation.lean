@@ -418,4 +418,79 @@ theorem rayInjective_sealed_implies_saturated
   rw [← hEq]
   exact sourceExtension_refl e.val
 
+
+/-!
+## Every new edge must cross an unused old occurrence port
+
+This is the converse direction needed for a concrete sealed-frontier
+proof: incidence-preserving ray-injective extensions cannot attach
+a genuinely new edge to a port already used by an existing edge.
+We keep both endpoint orientations explicit.
+-/
+
+/-- If an edge of the target has its source in the old vertex image
+but is not an old edge, the port through which it attaches was free
+in the old diagram. -/
+theorem new_left_edge_forces_free_port
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hsrc : ε.diagram.presentation.graph.source e =
+      f.vertex.forward v)
+    (hnew : ∀ t, f.edge.forward t ≠ e) :
+    FreePort δ ⟨v, (ε.diagram.presentation.leftPort e).position⟩ := by
+  let p : RayPort δ.diagram.presentation.graph :=
+    ⟨v, (ε.diagram.presentation.leftPort e).position⟩
+  have hport : mapPortBy f.vertex.forward p =
+      ε.diagram.presentation.leftPort e := by
+    change (⟨f.vertex.forward v,
+      (ε.diagram.presentation.leftPort e).position⟩ :
+      RayPort ε.diagram.presentation.graph) =
+      ⟨ε.diagram.presentation.graph.source e,
+        (ε.diagram.presentation.leftPort e).position⟩
+    rw [hsrc]
+  have ha : PortAvailable δ p :=
+    available_reflect f p (hport.symm ▸ available_left ε e)
+  change PortAvailable δ p ∧ ¬ PortIncident δ p
+  refine ⟨ha, ?_⟩
+  rintro ⟨t, ht⟩
+  have ht' := portUsedBy_embedding f p t ht
+  have he' : PortUsedBy ε (mapPortBy f.vertex.forward p) e :=
+    Or.inl hport.symm
+  exact hnew t (hi _ (f.edge.forward t) e ht' he')
+
+/-- The symmetric source/target-port assertion for the second
+orientation of an undirected graph edge. -/
+theorem new_right_edge_forces_free_port
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hdst : ε.diagram.presentation.graph.target e =
+      f.vertex.forward v)
+    (hnew : ∀ t, f.edge.forward t ≠ e) :
+    FreePort δ ⟨v, (ε.diagram.presentation.rightPort e).position⟩ := by
+  let p : RayPort δ.diagram.presentation.graph :=
+    ⟨v, (ε.diagram.presentation.rightPort e).position⟩
+  have hport : mapPortBy f.vertex.forward p =
+      ε.diagram.presentation.rightPort e := by
+    change (⟨f.vertex.forward v,
+      (ε.diagram.presentation.rightPort e).position⟩ :
+      RayPort ε.diagram.presentation.graph) =
+      ⟨ε.diagram.presentation.graph.target e,
+        (ε.diagram.presentation.rightPort e).position⟩
+    rw [hdst]
+  have ha : PortAvailable δ p :=
+    available_reflect f p (hport.symm ▸ available_right ε e)
+  change PortAvailable δ p ∧ ¬ PortIncident δ p
+  refine ⟨ha, ?_⟩
+  rintro ⟨t, ht⟩
+  have ht' := portUsedBy_embedding f p t ht
+  have he' : PortUsedBy ε (mapPortBy f.vertex.forward p) e :=
+    Or.inr hport.symm
+  exact hnew t (hi _ (f.edge.forward t) e ht' he')
+
 end TranscendentalSyntax.SourceStellar
