@@ -498,4 +498,26 @@ theorem residual_frontier_bidirectionally_unmatchable
     · subst r
       exact neutral_a_cannot_be_dual_on_right s
 
+
+/-- Unmatchability is preserved when the two participating source
+stars choose independent bijective alpha-renaming representatives.
+This bridges raw example terms to the canonical alpha quotient, but
+does not by itself prove the source-diagram extension maximality. -/
+theorem residual_frontier_alpha_invariant
+    (r s : Term σ)
+    (hr : ResidualFrontierValue r)
+    (hs : CurrentTopLevelRay s)
+    (ρ τ : VariablePermutation) :
+    (¬ Dual C (Term.rename ρ.forward r)
+      (Term.rename τ.forward s)) ∧
+    (¬ Dual C (Term.rename τ.forward s)
+      (Term.rename ρ.forward r)) := by
+  obtain ⟨hf, hb⟩ :=
+    residual_frontier_bidirectionally_unmatchable r s hr hs
+  constructor
+  · intro h
+    exact hf ((dual_rename_iff C r s ρ τ).mp h)
+  · intro h
+    exact hb ((dual_rename_iff C s r τ ρ).mp h)
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
