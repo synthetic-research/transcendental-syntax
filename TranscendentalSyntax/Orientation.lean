@@ -4,14 +4,14 @@ import TranscendentalSyntax.DiagramEquivalence
 # Link orientation is not mathematical direction
 
 The occurrence graph used in Study 20 is undirected even though the
-serialized `Link` has fields `left` and `right`. A spanning-tree
+serialised `Link` has fields `left` and `right`. A spanning-tree
 traversal may therefore encounter an edge in the reverse order.
 
 We prove that reversing *all* links preserves graph walks,
 global correctness, and structural saturation. More granular edge
 flipping can be built from this symmetry and list decomposition.
 
-This does not normalize occurrence numbers or prove certificate existence.
+This does not normalise occurrence numbers or prove certificate existence.
 -/
 
 namespace TranscendentalSyntax

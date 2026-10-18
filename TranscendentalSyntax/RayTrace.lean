@@ -8,7 +8,7 @@ compatible source-diagram ray pair. This module extracts an explicit
 *ordered list* of the original port pairs, with a proof that each pair
 corresponds to an original link and is locally source-compatible.
 
-The list is not a serialization of the original entire link set:
+The list is not a serialisation of the original entire link set:
 it selects one tree edge per discovered non-root occurrence.
 Its ray positions use the original occurrence indices and have
 not been renamed to TreeGeneration's consecutive numbering.

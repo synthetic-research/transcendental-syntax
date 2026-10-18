@@ -1,7 +1,7 @@
 import TranscendentalSyntax.CompatibleCrossing
 
 /-!
-# Catalog-index well-formedness for generated stellar occurrences
+# Catalogue-index well-formedness for generated stellar occurrences
 
 An occurrence stores an index into a reusable finite constellation.
 The raw occurrence diagram permits arbitrary Nat indices; the generation

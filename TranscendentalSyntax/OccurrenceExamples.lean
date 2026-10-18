@@ -6,7 +6,7 @@ import TranscendentalSyntax.Occurrence
 Study 20's one-template relay already has a potential fresh
 interaction. Empty joint constraints are correct, but structural
 saturation is absent. This tests the distinction in the Lean model;
-it does not claim to formalize the entire nontermination example.
+it does not claim to formalise the entire nontermination example.
 -/
 
 namespace TranscendentalSyntax

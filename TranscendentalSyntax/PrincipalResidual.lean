@@ -8,7 +8,7 @@ other link-satisfying occurrence-local substitution factors through the
 principal one. This file applies *that same factor* to every surviving ray.
 
 The resulting theorem is about indexed, instantiated residual observations
-(`FreeRayAt`), not an MGU search algorithm, output-list canonicalization,
+(`FreeRayAt`), not an MGU search algorithm, output-list canonicalisation,
 an alpha-equivalence quotient, or execution-witness multiplicities.
 -/
 

@@ -9,7 +9,7 @@ from an independently specified finite diagram, not a completeness claim for
 arbitrary connected graphs.
 
 General connected diagrams require a spanning-tree enumeration, edge
-orientation normalization, occurrence reindexing, and separate well-formedness.
+orientation normalisation, occurrence reindexing, and separate well-formedness.
 -/
 
 namespace TranscendentalSyntax

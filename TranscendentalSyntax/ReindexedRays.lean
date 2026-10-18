@@ -76,7 +76,7 @@ def reorderedSource (d : OccurrenceDiagram)
     (order : List Nat) : OccurrenceDiagram :=
   { instances := instancesInOrder d order, wiring := [] }
 
-/-- Every source ray retains its literal color, polarity and term after
+/-- Every source ray retains its literal colour, polarity and term after
     transporting the occurrence address to its new discovery index. -/
 theorem ray_at_new_index {Symbol : Type}
     (catalog : List (Star Symbol))

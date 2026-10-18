@@ -4,7 +4,7 @@ import TranscendentalSyntax.DiagramEquivalence
 # Unordered, unoriented finite interaction diagrams (Study 20)
 
 A stellar interaction graph has unordered, undirected links even when its
-serialization is a list of oriented pairs. We formalize an equivalence
+serialisation is a list of oriented pairs. We formalise an equivalence
 directly from undirected endpoint incidence, *without* asking for an
 edge-list permutation or a uniform reversal of all links.
 

@@ -8,7 +8,7 @@ original vertex names: fresh occurrences in the current grammar receive
 consecutive indices. Study 20's converse consequently requires a formal
 occurrence-reindexing argument.
 
-This module formalizes the *graph* component of renaming for any map on
+This module formalises the *graph* component of renaming for any map on
 vertex identifiers and proves that graph walks are transported. Under a
 bijection of Nat the graph-walk relation is transported in both directions.
 

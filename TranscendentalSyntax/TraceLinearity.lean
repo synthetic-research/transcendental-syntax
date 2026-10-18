@@ -8,7 +8,7 @@ discovery edge connects a visited parent to an unvisited child. Every
 earlier selected tree edge has both endpoints at visited vertices.
 
 Consequently the chosen source ray pairs are pairwise disjoint. This
-formalizes the specific port-freshness invariant required when compiling
+formalises the specific port-freshness invariant required when compiling
 the complete ray trace into the operational stellar tree grammar.
 
 This is a statement about the ORIGINAL linked ports; actual construction

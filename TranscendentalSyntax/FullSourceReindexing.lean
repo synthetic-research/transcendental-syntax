@@ -91,7 +91,7 @@ theorem sameEnds_translate (order : List Nat) (e f : Link)
   · exact Or.inr ⟨congrArg (ReindexedTree.translatedPort order) h.1, congrArg (ReindexedTree.translatedPort order) h.2⟩
 
 /-- Every selected tree ray pair corresponds to a literal original edge,
-    which may have the opposite serialized orientation. -/
+    which may have the opposite serialised orientation. -/
 theorem tree_link_from_original {Symbol : Type}
     (catalog : List (Star Symbol)) (source : OccurrenceDiagram)
     {xs ys : List Nat} {chosen : List (Port × Port)}

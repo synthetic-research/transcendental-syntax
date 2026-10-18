@@ -4,7 +4,7 @@ import TranscendentalSyntax.OccurrenceBounds
 # Occurrence-wise ray injectivity (Study 20, thesis §49.16)
 
 The same ray occurrence may be incident to at most one link. This is
-formalized independently through a Pairwise relation on the indexed
+formalised independently through a Pairwise relation on the indexed
 list of links, plus distinct endpoints of each link.
 
 Preservation of this invariant under fresh-occurrence extension needs

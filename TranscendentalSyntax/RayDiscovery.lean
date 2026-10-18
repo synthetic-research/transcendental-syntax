@@ -8,7 +8,7 @@ A vertex discovery order is insufficient to compile stellar syntax: the
 generation step must choose actual ray positions from the source diagram.
 
 This module refines DiscoveryOrder.Growth with an *independent original
-ray-pair witness* for every parent/child addition. Links may be serialized
+ray-pair witness* for every parent/child addition. Links may be serialised
 in either orientation. Their source-template addresses must be locally
 compatible; no global unifier is assumed.
 

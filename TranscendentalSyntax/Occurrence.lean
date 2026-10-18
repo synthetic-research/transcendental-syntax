@@ -3,13 +3,13 @@ import TranscendentalSyntax.Stellar
 /-!
 # Fresh occurrences and structural saturation (Study 20)
 
-This file formalizes the explicit *operational fragment* described in Study 20:
-a finite catalog of reusable star templates generates diagrams with arbitrarily
+This file formalises the explicit *operational fragment* described in Study 20:
+a finite catalogue of reusable star templates generates diagrams with arbitrarily
 many fresh occurrences. An occurrence is identified by its index in a finite
 list of template identifiers; two occurrences can use the same template.
 
 A link is **structurally compatible** when its two template rays have
-opposite polarities, the same color, and their address terms can be matched
+opposite polarities, the same colour, and their address terms can be matched
 under independent substitutions for the two template occurrences.
 
 The diagram grammar permits:
@@ -25,7 +25,7 @@ directly as empty frontier.
 
 This is a restricted executable-specification skeleton, not yet the full
 Eng–Seiller diagram semantics: it does not prove that all abstract connected
-graph-homomorphism diagrams are generated, or formalize alpha-renamed joint
+graph-homomorphism diagrams are generated, or formalise alpha-renamed joint
 unification, actualization, or execution witness counting.
 -/
 
@@ -83,7 +83,7 @@ def extendInternal (d : OccurrenceDiagram)
 
 end OccurrenceDiagram
 
-/-- A ray in the reusable catalog. The port's "occurrence" coordinate
+/-- A ray in the reusable catalogue. The port's "occurrence" coordinate
     denotes a *template index* here, not a diagram occurrence. -/
 def templateRay {Symbol : Type u}
     (templates : List (Star Symbol)) (p : Port) : Option (Ray Symbol) :=
@@ -134,7 +134,7 @@ theorem empty_wiring_correct {Symbol : Type u}
   cases hedge
 
 /-- An active frontier ray is free and has some possible partner anywhere
-    in the source catalog. Fresh template occurrences are always permitted. -/
+    in the source catalogue. Fresh template occurrences are always permitted. -/
 def HasFrontier {Symbol : Type u}
     (templates : List (Star Symbol)) (d : OccurrenceDiagram) : Prop :=
   ∃ (p partner : Port) (sourceTemplate : Nat),
@@ -216,7 +216,7 @@ theorem growth_implies_frontier {Symbol : Type u}
 /-- Study 20's exact structural-frontier criterion, for this operational
     occurrence grammar. The two directions are non-circular:
     saturation quantifies over finite *growth histories*, while frontier
-    inspects just a finite current diagram and its reusable catalog. -/
+    inspects just a finite current diagram and its reusable catalogue. -/
 theorem saturated_iff_no_frontier {Symbol : Type u}
     (templates : List (Star Symbol)) (d : OccurrenceDiagram) :
     StructurallySaturated templates d ↔ ¬ HasFrontier templates d := by
