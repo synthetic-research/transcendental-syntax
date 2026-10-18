@@ -40,13 +40,13 @@ def FiniteMultigraph.nonloopContractedVertexIso
     rightInv := ?_
   }
   · intro k
-    split
-    · have hport : (omission.forward k).val = g.target e₀ := by
-        assumption
-      have hh : omission.forward k = target := Subtype.ext hport
+    by_cases ht : (omission.forward k).val = g.target e₀
+    · simp only [dif_pos ht]
+      have hh : omission.forward k = target := Subtype.ext ht
       rw [← hh]
       exact omission.leftInv k
-    · exact omission.leftInv k
+    · simp only [dif_neg ht]
+      exact omission.leftInv k
   · intro p
     cases p with
     | inr u =>
