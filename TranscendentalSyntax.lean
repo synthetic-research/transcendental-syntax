@@ -19,6 +19,7 @@ import TranscendentalSyntax.DiagramIncidence
 import TranscendentalSyntax.ContractionIncidence
 import TranscendentalSyntax.ContractionRayPorts
 import TranscendentalSyntax.ContractionSourceLabels
+import TranscendentalSyntax.ContractionFreshIndex
 import TranscendentalSyntax.ContractionStarTerms
 import TranscendentalSyntax.FusionPositions
 import TranscendentalSyntax.FusionPorts
