@@ -371,4 +371,51 @@ theorem incidence_complete_embedding_is_iso
     rayLink := f.rayLink
   }⟩
 
+
+/-- A diagram is sealed at its incidence boundary if every admissible
+ray-injective extension has no new edge incident to any old vertex.
+The two edge orientations are stated separately. This is a semantic
+boundary condition, NOT an unproved assertion about the source Dual
+relation or any particular example. -/
+def RayInjectiveIncidenceSealed
+    (d : RayInjectiveDiagram Ψ A) : Prop :=
+  ∀ {δ ε : DiagramOver Ψ A}
+    (hδ : sourceDiagramOf δ = d.val)
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε),
+    (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
+      (e : Fin ε.diagram.presentation.graph.edgeCount),
+      ε.diagram.presentation.graph.source e = f.vertex.forward v →
+        ∃ t, f.edge.forward t = e) ∧
+    (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
+      (e : Fin ε.diagram.presentation.graph.edgeCount),
+      ε.diagram.presentation.graph.target e = f.vertex.forward v →
+        ∃ t, f.edge.forward t = e)
+
+/-- A sealed incidence boundary is sufficient for maximality in the
+ray-injective source-diagram quotient, even with unused rays.
+The remaining example-specific task is a proof of the seal predicate
+using the selected ambient constellation's dependency relation. -/
+theorem rayInjective_sealed_implies_saturated
+    (d : RayInjectiveDiagram Ψ A)
+    (hseal : RayInjectiveIncidenceSealed d) :
+    RayInjectiveSaturated d := by
+  intro e hde
+  obtain ⟨δ, ε, hδ, hε, ⟨f⟩⟩ := hde
+  have hiε : DiagramRayInjective ε := by
+    have h : (sourceDiagramOf ε).rayInjective := by
+      rw [hε]
+      exact e.property
+    exact h
+  obtain ⟨hl, hr⟩ := hseal hδ f hiε
+  obtain ⟨i⟩ := incidence_complete_embedding_is_iso f hl hr
+  have hEq : e.val = d.val := by
+    calc
+      e.val = sourceDiagramOf ε := hε.symm
+      _ = sourceDiagramOf δ := (sourceDiagram_eq_of_iso i).symm
+      _ = d.val := hδ
+  change SourceExtension e.val d.val
+  rw [← hEq]
+  exact sourceExtension_refl e.val
+
 end TranscendentalSyntax.SourceStellar
