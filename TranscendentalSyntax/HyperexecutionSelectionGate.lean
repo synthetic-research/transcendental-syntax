@@ -49,7 +49,9 @@ private theorem variable_unmatchable :
 private theorem no_dual_a_right (r : Term σ) :
     ¬ Dual C r a := by
   rintro ⟨_, h, _⟩
-  simpa [a, HasSelectedColour] using h
+  simp only [a, HasSelectedColour] at h
+  rcases h with ⟨i, _⟩
+  exact Fin.elim0 i
 
 private theorem neg_f_not_pos_g : ¬ Dual C negFposG posG := by
   rintro ⟨_, _, θ, h⟩
