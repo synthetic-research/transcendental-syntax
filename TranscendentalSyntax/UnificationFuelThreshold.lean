@@ -126,7 +126,7 @@ theorem decisive_add (fuel extra : Nat)
       simpa using h
   | succ n ih =>
       have hnext := decisive_next (fuel+n) eqs ih
-      simpa [Nat.add_succ,Nat.succ_eq_add_one] using hnext
+      simpa only [Nat.add_succ] using hnext
 
 /-- This is a genuine finite *threshold* rather than a one-off
     existential budget: all larger supplied budgets decide. -/
