@@ -37,6 +37,7 @@ import TranscendentalSyntax.FusionLoop
 import TranscendentalSyntax.FusionRawStar
 import TranscendentalSyntax.FusionConstellation
 import TranscendentalSyntax.FusionCanonical
+import TranscendentalSyntax.ContractionOccurrenceStars
 import TranscendentalSyntax.Examples
 import TranscendentalSyntax.SaturationExamples
 import TranscendentalSyntax.FiniteModel.Term
