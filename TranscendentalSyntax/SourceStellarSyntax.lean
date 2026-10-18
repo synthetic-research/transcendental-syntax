@@ -56,6 +56,10 @@ theorem opposite_involutive {σ : Signature} (s : Head σ) :
   | plain f => rfl
   | colour p f h => rfl
 
+@[simp] theorem arity_opposite {σ : Signature} (s : Head σ) :
+    (opposite s).arity = s.arity := by
+  simp [arity]
+
 end Head
 
 /-- A general ray is an arity-correct first-order term whose colours
@@ -71,7 +75,7 @@ namespace Term
 def opposite {σ : Signature} : Term σ → Term σ
   | .var x => .var x
   | .app head args =>
-      .app head.opposite (fun i => opposite (args i))
+      .app head.opposite (fun i => opposite (args (Fin.cast (Head.arity_opposite head) i)))
 
 /-- Underlying (uncoloured) term; this preserves arity exactly. -/
 def underlying {σ : Signature} : Term σ → Term σ
