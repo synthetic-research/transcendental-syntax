@@ -57,3 +57,4 @@ import TranscendentalSyntax.CorrectnessReindexing
 import TranscendentalSyntax.ResidualCorrespondence
 import TranscendentalSyntax.ReindexedResidual
 import TranscendentalSyntax.SourceResidualAdequacy
+import TranscendentalSyntax.FiniteUnification
