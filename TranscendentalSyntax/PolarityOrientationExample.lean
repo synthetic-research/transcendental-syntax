@@ -99,6 +99,28 @@ theorem active_f_stage_rejects_source_dual
   simp [Term.subst, Term.eraseActive, Head.eraseActive, activeF,
     negativeF, positiveFOfNegativeG, positiveG, negativeG] at h
 
+/-- The converse mismatch: an f-stage equation can identify two
+    rays whose *full* opposite-ray equation is impossible, because
+    their inactive internal +g heads have the same polarity. -/
+private def positiveFOfPositiveG : Term σ :=
+  .app (.colour true 0 (Or.inl rfl)) (fun _ => positiveG)
+
+/-- Stage-projected syntactic equality succeeds on these terms. -/
+theorem active_f_stage_accepts_source_nondual :
+    Term.eraseActive activeF negativeF =
+      Term.eraseActive activeF positiveFOfPositiveG := by
+  rfl
+
+/-- The published 2022 opposite-normalised equation has no solution
+    on this pair under any substitution (before alpha-scoping). -/
+theorem opposite_equation_rejects_stage_accepted_pair
+    (θ : Nat → Term σ) :
+    Term.subst θ negativeF ≠
+      Term.subst θ (Term.opposite positiveFOfPositiveG) := by
+  intro h
+  simp [Term.subst, Term.opposite, Head.opposite, negativeF,
+    positiveFOfPositiveG, positiveG] at h
+
 /-- A second pass could activate ±g after ±f. This records
     *symbol-projection* behaviour only, not execution confluence. -/
 private def activeG : Nat → Bool
