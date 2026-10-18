@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ContractionRayPorts
+import TranscendentalSyntax.ContractionReindex
 
 /-!
 # Source-index domain of a contracted graph: explicit policy alternatives
@@ -113,5 +114,36 @@ theorem DiagramOver.contractedVertexSourceLabel_defined
         (δ.diagram.presentation.map.vertex u.val)).isSome = true
       rw [δ.freshPolicy_keeps_oldStar fresh hfresh fused u.val]
       exact δ.diagram.presentation.map.vertexDefined u.val
+
+/-- The *vertex* part of the prospective graph homomorphism,
+after reindexing the contracted graph into the required FiniteMultigraph
+API, over the nondeleting candidate source constellation. The edge
+part (and dependency-edge duality) remains an open obligation. -/
+def DiagramOver.reindexedContractionVertexLabels
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (fresh : Nat) (fused : RawStar σ) :
+    Fin indices.vertexCount → Nat :=
+  fun v => δ.contractedVertexSourceLabel e₀ fresh
+    (indices.vertex.forward v)
+
+/-- Every vertex of the genuinely Fin-indexed contracted graph has a
+defined source-star label under the candidate nondeleting policy.
+This witnesses the `vertexDefined` field of a prospective
+GraphHomomorphism, though it supplies no edge map or duality. -/
+theorem DiagramOver.reindexedContractionVertexDefined
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (fresh : Nat)
+    (hfresh : δ.raw fresh = none)
+    (fused : RawStar σ) :
+    ∀ v : Fin indices.vertexCount,
+      Occurs (δ.constellationWithFreshFusedStar fresh fused)
+        (δ.reindexedContractionVertexLabels e₀ indices fresh fused v) := by
+  intro v
+  exact δ.contractedVertexSourceLabel_defined e₀
+    fresh hfresh fused (indices.vertex.forward v)
 
 end TranscendentalSyntax.SourceStellar
