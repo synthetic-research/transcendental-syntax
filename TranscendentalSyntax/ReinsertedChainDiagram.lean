@@ -452,7 +452,18 @@ def principal : δchain.PrincipalProblemSolution where
         rw [everySolutionV η hη]
         rfl
       · change η v x = ScopedTerm.subst η (erasedMGU v x)
-        simp [erasedMGU, h0, h1, ScopedTerm.subst]
+        have hμ : erasedMGU v x = ScopedTerm.var v x := by
+          classical
+          unfold erasedMGU
+          split
+          · rename_i hh
+            exact False.elim (h0 hh)
+          · split
+            · rename_i hh
+              exact False.elim (h1 hh)
+            · rfl
+        rw [hμ]
+        rfl
 
 theorem correct2022 : δchain.correct2022 :=
   ⟨principal.substitution, principal.solves⟩
@@ -722,7 +733,15 @@ def directPrincipal : δdirect.PrincipalProblemSolution where
       rw [everyDirectSolution η hη]
       rfl
     · change η v x = ScopedTerm.subst η (directMGU v x)
-      simp [directMGU, h, ScopedTerm.subst]
+      have hμ : directMGU v x = ScopedTerm.var v x := by
+        classical
+        unfold directMGU
+        split
+        · rename_i hh
+          exact False.elim (h hh)
+        · rfl
+      rw [hμ]
+      rfl
 
 theorem directCorrect2020 : δdirect.correct2020 :=
   ⟨⟨⟨(1 : Fin 2), 1⟩, directAFree⟩,
