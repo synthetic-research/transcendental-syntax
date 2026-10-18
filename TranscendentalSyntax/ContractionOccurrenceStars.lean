@@ -161,4 +161,122 @@ theorem DiagramOver.occurrenceContractedVertex_defined
       rw [δ.occurrenceExpanded_oldVertex θ fused u.val]
       rfl
 
+/-- An available old ray port is necessarily in bounds of its
+*actual chosen raw source-star representative* at that occurrence.
+This bridges quotient-level source validity and concrete finite
+source-ray indexing without using the old edge's ray term value as
+a substitute for occurrence identity. -/
+theorem DiagramOver.port_lt_occurrenceRawStar
+    (δ : DiagramOver Ψ A)
+    (p : RayPort δ.diagram.presentation.graph)
+    (hp : PortAvailable δ p) :
+    p.position < (δ.occurrenceRawStar p.vertex).1 := by
+  obtain ⟨r, hpos⟩ := δ.rawRayAtAvailablePort p hp
+  have hstar : (⟨r.count, r.star⟩ : RawStar σ) =
+      δ.occurrenceRawStar p.vertex :=
+    Option.some.inj
+      (r.found.symm.trans (δ.occurrenceRawStar_found p.vertex))
+  have hn := congrArg Sigma.fst hstar
+  rw [← hn, ← hpos]
+  exact r.index.isLt
+
+/-- The unconsumed old port has a canonical finite index into the
+specific occurrence's own raw source star. -/
+def DiagramOver.portOccurrenceFin
+    (δ : DiagramOver Ψ A)
+    (p : RayPort δ.diagram.presentation.graph)
+    (hp : PortAvailable δ p) :
+    Fin (δ.occurrenceRawStar p.vertex).1 :=
+  ⟨p.position, δ.port_lt_occurrenceRawStar p hp⟩
+
+/-- Genuine source-ray membership at an occurrence-specific
+*substituted* star, using exactly the old port's finite position. -/
+def DiagramOver.expandedPortRay
+    (δ : DiagramOver Ψ A)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (fused : RawStar σ)
+    (p : RayPort δ.diagram.presentation.graph)
+    (hp : PortAvailable δ p) :
+    IndexedRay (δ.occurrenceExpandedConstellation θ fused)
+      (p.vertex.val + 1) where
+  count := (δ.occurrenceRawStar p.vertex).1
+  star := (δ.substitutedOccurrenceRawStar p.vertex θ).2
+  found := δ.occurrenceExpanded_oldVertex θ fused p.vertex
+  index := δ.portOccurrenceFin p hp
+
+/-- The ray selected by a source port in the *new* occurrence-indexed
+constellation is precisely its original coloured ray, substituted in
+the correct original vertex scope and encoded into source Nat names.
+This works even when two diagram occurrences originally shared the
+same source-star template. -/
+theorem DiagramOver.expandedPortRay_value
+    (δ : DiagramOver Ψ A)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (fused : RawStar σ)
+    (p : RayPort δ.diagram.presentation.graph)
+    (hp : PortAvailable δ p)
+    (r : IndexedRay δ.raw
+      (δ.diagram.presentation.map.vertex p.vertex))
+    (hr : r.index.val = p.position) :
+    (δ.expandedPortRay θ fused p hp).value =
+      (ScopedTerm.subst θ
+        (ScopedTerm.fromTerm p.vertex r.value)).toSource
+          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+  have hstar : (⟨r.count, r.star⟩ : RawStar σ) =
+      δ.occurrenceRawStar p.vertex :=
+    Option.some.inj
+      (r.found.symm.trans (δ.occurrenceRawStar_found p.vertex))
+  have hpval : (δ.occurrenceRawStar p.vertex).2
+      (δ.portOccurrenceFin p hp) = r.value := by
+    let j : IndexedRay δ.raw
+        (δ.diagram.presentation.map.vertex p.vertex) := {
+      count := (δ.occurrenceRawStar p.vertex).1
+      star := (δ.occurrenceRawStar p.vertex).2
+      found := δ.occurrenceRawStar_found p.vertex
+      index := δ.portOccurrenceFin p hp
+    }
+    exact IndexedRay.value_eq_of_position j r (by
+      change p.position = r.index.val
+      exact hr.symm)
+  change (ScopedTerm.subst θ
+      (ScopedTerm.fromTerm p.vertex
+        ((δ.occurrenceRawStar p.vertex).2
+          (δ.portOccurrenceFin p hp)))).toSource
+        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) =
+    (ScopedTerm.subst θ
+      (ScopedTerm.fromTerm p.vertex r.value)).toSource
+        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+  rw [hpval]
+
+/-- All *old* selected edge endpoints have a valid occurrence-specific
+substituted source ray, with the explicit identity of the original
+selected ray. This is the unaffected-vertex branch of the future
+contracted dependency-edge map; consumed endpoints are excluded by
+the separate residual edge subtype. -/
+theorem DiagramOver.expandedEdgeEnd_value
+    (δ : DiagramOver Ψ A)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (fused : RawStar σ)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool) :
+    (δ.expandedPortRay θ fused
+      (δ.portAtEdgeSide e side)
+      (δ.edgeSide_portAvailable e side)).value =
+    (ScopedTerm.subst θ
+      (ScopedTerm.fromTerm
+        (δ.portAtEdgeSide e side).vertex
+        (if side then (δ.diagram.presentation.map.edge e).right.value
+          else (δ.diagram.presentation.map.edge e).left.value))).toSource
+        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+  cases side
+  · exact δ.expandedPortRay_value θ fused _
+      (δ.edgeSide_portAvailable e false)
+      (δ.diagram.presentation.map.edge e).left rfl
+  · exact δ.expandedPortRay_value θ fused _
+      (δ.edgeSide_portAvailable e true)
+      (δ.diagram.presentation.map.edge e).right rfl
+
 end TranscendentalSyntax.SourceStellar
