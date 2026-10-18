@@ -140,4 +140,90 @@ theorem DiagramOver.contractedFreeSourceRay_subst_eq
     ScopedTerm.subst θ (δ.freeRayTerm p) := by
   rw [δ.contractedFreeSourceRay_eq e₀ p]
 
+/-- Every original linked edge end is a *real* source ray. This
+reuses the original dependency-edge's indexed ray witness; it is not an
+extra condition invented for the contracted graph. -/
+theorem DiagramOver.edgeSide_portAvailable
+    (δ : DiagramOver Ψ A)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool) :
+    PortAvailable δ (δ.portAtEdgeSide e side) := by
+  cases side with
+  | false =>
+      change PortAvailable δ (δ.diagram.presentation.leftPort e)
+      let r := (δ.diagram.presentation.map.edge e).left
+      let i := δ.diagram.presentation.map.vertex
+        (δ.diagram.presentation.graph.source e)
+      have hs : δ.raw i = some (⟨r.count, r.star⟩ : RawStar σ) := by
+        change δ.raw (δ.diagram.presentation.map.vertex
+          (δ.diagram.presentation.graph.source e)) =
+          some (⟨r.count, r.star⟩ : RawStar σ)
+        rw [← δ.diagram.presentation.map.preservesSource e]
+        exact r.found
+      have hq : Ψ i = some (alphaClassOfRaw
+          (⟨r.count, r.star⟩ : RawStar σ)) := by
+        have hx : quotientOfRaw δ.raw i = some (alphaClassOfRaw
+            (⟨r.count, r.star⟩ : RawStar σ)) := by
+          simp [quotientOfRaw, hs]
+        exact (congrArg (fun f : Constellation σ => f i)
+          δ.identifies).symm.trans hx
+      exact ⟨alphaClassOfRaw ⟨r.count, r.star⟩, hq,
+        r.index.isLt⟩
+  | true =>
+      change PortAvailable δ (δ.diagram.presentation.rightPort e)
+      let r := (δ.diagram.presentation.map.edge e).right
+      let i := δ.diagram.presentation.map.vertex
+        (δ.diagram.presentation.graph.target e)
+      have hs : δ.raw i = some (⟨r.count, r.star⟩ : RawStar σ) := by
+        change δ.raw (δ.diagram.presentation.map.vertex
+          (δ.diagram.presentation.graph.target e)) =
+          some (⟨r.count, r.star⟩ : RawStar σ)
+        rw [← δ.diagram.presentation.map.preservesTarget e]
+        exact r.found
+      have hq : Ψ i = some (alphaClassOfRaw
+          (⟨r.count, r.star⟩ : RawStar σ)) := by
+        have hx : quotientOfRaw δ.raw i = some (alphaClassOfRaw
+            (⟨r.count, r.star⟩ : RawStar σ)) := by
+          simp [quotientOfRaw, hs]
+        exact (congrArg (fun f : Constellation σ => f i)
+          δ.identifies).symm.trans hx
+      exact ⟨alphaClassOfRaw ⟨r.count, r.star⟩, hq,
+        r.index.isLt⟩
+
+/-- In a ray-injective diagram each retained edge end has a
+well-defined source ray *on the contracted vertex carrier*, with both
+availability and nonconsumption witnessed. -/
+def DiagramOver.contractedEndpointAvailable
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : δ.diagram.presentation.graph.ContractedEdges e₀)
+    (side : Bool) :
+    δ.ContractedAvailablePort e₀ :=
+  ⟨δ.contractedEndpointPort hi e₀ e side,
+    δ.edgeSide_portAvailable e.val side⟩
+
+/-- The picked raw source ray is independent of which indexed
+membership witness is used. In particular, a retained graph edge
+cannot change its coloured ray by changing representatives of its
+position inside one fixed source star. -/
+theorem DiagramOver.contractedSourceRay_witness
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (p : δ.ContractedAvailablePort e₀)
+    (r : IndexedRay δ.raw
+      (δ.diagram.presentation.map.vertex p.val.original.val.vertex))
+    (hr : r.index.val = p.val.original.val.position) :
+    δ.contractedSourceRay e₀ p =
+    ScopedTerm.fromTerm p.val.original.val.vertex r.value := by
+  unfold DiagramOver.contractedSourceRay
+  apply congrArg (ScopedTerm.fromTerm p.val.original.val.vertex)
+  exact δ.rawRayValue_unique p.val.original.val
+    (Classical.choose
+      (δ.rawRayAtAvailablePort p.val.original.val p.property))
+    r
+    (Classical.choose_spec
+      (δ.rawRayAtAvailablePort p.val.original.val p.property))
+    hr
+
 end TranscendentalSyntax.SourceStellar
