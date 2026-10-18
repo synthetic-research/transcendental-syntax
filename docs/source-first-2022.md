@@ -18,6 +18,25 @@ The original mathematics determines the Lean declarations. No new module imports
 | Def. 2.16 | FiniteMultigraph, GraphHomomorphism, DiagramPresentation, SimpleRayLinks, PresentedDiagram | Nonempty connected multigraph with labelled homomorphism; simple ray-link graph, explicitly NOT ray-degree injectivity; α-invariance and graph-isomorphism quotient still open |
 | Example 2.13, Def. 2.16 | SourceStellarExamples | Independent positive and negative dual-colour fixtures, a one-vertex diagram, and a connected two-edge fan: the source ray-link graph is simple yet one ray is reused. This formally falsifies the identification of source simplicity with ray-injectivity. |
 
+## Source-α ambiguity (new checked counterexample)
+
+The paper's Notation 2.4 defines a renaming as a variable-to-variable
+substitution and then calls stars α-equivalent when *there exists*
+a renaming from one star to another. The definition does not explicitly
+say "bijective". Under the literal unrestricted-function interpretation,
+this **is not a symmetric relation**, as the Lean theorem
+\`SourceStellarAlphaAudit.oneWayRenaming_not_symmetric\` proves:
+
+- \`[X₀,X₁]\` can be renamed to \`[X₀,X₀]\`;
+- \`[X₀,X₀]\` cannot be renamed to \`[X₀,X₁]\`.
+
+Therefore the paper's wording requires an interpretation or correction
+before its Convention 2.5 can literally define a quotient by an
+equivalence relation. \`VariablePermutation\` currently encodes the
+**bijective interpretation** and has a proven equivalence relation,
+but this choice must be marked as an explicit source reconciliation,
+not silently asserted to follow from Notation 2.4.
+
 ## Missing obligations — do not hide them behind wrappers
 
 1. Construct the dependency graph and source diagrams *over α-quotiented constellations*, with proof that raw representative choice makes no difference. State the exact equivalence relation on indexed graphs.
