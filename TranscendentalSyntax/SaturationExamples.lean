@@ -586,6 +586,7 @@ theorem distinctTemplateFan_correct2022 :
       exact Fin.ext h
     · right
       apply Fin.ext
+      change e.val = 1
       have bound : e.val < 2 := by
         simpa [distinctTemplateOver, presentedDiagramOver,
           distinctTemplateFan, distinctTemplatePresentation,
