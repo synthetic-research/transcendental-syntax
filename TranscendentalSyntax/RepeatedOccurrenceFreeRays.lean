@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.RayInjectivity
+import TranscendentalSyntax.RayLinkInterpretations
 
 /-!
 # Repeated star occurrences: diagram-local ray identity and source indexing
@@ -159,6 +160,14 @@ private def presentation : DiagramPresentation Φ C :=
 
 private theorem simple : SimpleRayLinks presentation := by
   unfold SimpleRayLinks
+  decide
+
+/-- Even the stricter literal source-template-indexed RLG is a
+simple graph: the two links share a template g ray but connect it
+to DIFFERENT hub ray positions. There are no loops or parallel
+pairs of template rays. -/
+theorem template_simple : TemplateSimpleRayLinks presentation := by
+  unfold TemplateSimpleRayLinks
   decide
 
 private def presented : PresentedDiagram Φ C where
