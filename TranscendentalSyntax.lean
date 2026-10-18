@@ -55,3 +55,4 @@ import TranscendentalSyntax.GeneratedIncidence
 import TranscendentalSyntax.Study20Completeness
 import TranscendentalSyntax.CorrectnessReindexing
 import TranscendentalSyntax.ResidualCorrespondence
+import TranscendentalSyntax.ReindexedResidual
