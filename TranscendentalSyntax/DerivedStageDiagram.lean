@@ -205,14 +205,17 @@ theorem onlyFreePort
   obtain ⟨⟨s, hs, hlt⟩, hnot⟩ := hp
   change k < s.1 at hlt
   have hv : v = (0 : Fin 2) ∨ v = (1 : Fin 2) := by
-    by_cases hz : v.val = 0
-    · left
-      exact Fin.ext hz
+    by_cases hz : v = (0 : Fin 2)
+    · exact Or.inl hz
     · right
-      apply Fin.ext
       have hbound := v.isLt
       change v.val < 2 at hbound
-      omega
+      have hn : v.val ≠ 0 := by
+        intro hzero
+        apply hz
+        exact Fin.ext hzero
+      have hval : v.val = 1 := by omega
+      exact Fin.ext hval
   rcases hv with hv | hv
   · subst v
     have hn : s.1 = 1 := by
