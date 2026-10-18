@@ -5,6 +5,7 @@ import TranscendentalSyntax.ConstellationQuotient
 import TranscendentalSyntax.Duality
 import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.ContractionCarrier
+import TranscendentalSyntax.ContractionReindex
 import TranscendentalSyntax.RayLinkInterpretations
 import TranscendentalSyntax.DiagramRenaming
 import TranscendentalSyntax.Indexing
