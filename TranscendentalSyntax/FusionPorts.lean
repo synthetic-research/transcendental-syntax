@@ -118,6 +118,25 @@ theorem fusionPortSafe_of_rayInjective
   intro e hne p he hselected
   exact hne (hi p e e₀ he hselected)
 
+/-- Exact equivalence of admissibility and **uniform port safety**
+for the literal contraction reading. Every link may be chosen as
+the consumed edge while retaining the remaining link-port
+assignments exactly if and only if no ray occurrence is linked by
+two distinct edges.
+
+This theorem is solely about residual *port survival*, not the
+existence of a valid fused graph with propagated substitutions. -/
+theorem all_fusionPortSafe_iff_rayInjective
+    (δ : DiagramOver Ψ A) :
+    (∀ e₀ : Fin δ.diagram.presentation.graph.edgeCount,
+      FusionPortSafe δ e₀) ↔ DiagramRayInjective δ := by
+  constructor
+  · intro hs p e f he hf
+    by_contra hne
+    exact (hs f e hne p he) hf
+  · intro hi e₀
+    exact fusionPortSafe_of_rayInjective δ hi e₀
+
 /-- Contrapositive obstruction: a distinct link sharing a consumed
 ray makes *any* literal port-preserving residual impossible. -/
 theorem no_literalFusionPortTrace_of_shared
