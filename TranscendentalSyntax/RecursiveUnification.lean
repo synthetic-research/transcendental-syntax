@@ -105,7 +105,7 @@ def decideBounded (N : Nat) :
                     exact .solved μ (Derivation.pair a b c d cert)
                 | impossible ref =>
                     exact .impossible (unsat_pair a b c d rest ref)
-termination_by progress N eqs
+termination_by eqs _ => progress N eqs
 decreasing_by
   all_goals
     try subst eqs
