@@ -75,6 +75,30 @@ theorem active_f_stage_unifies :
       Term.subst θRight (Term.eraseActive activeF positiveF) := by
   rfl
 
+/-- A source-opposite dual pair can carry *opposite* inactive internal
+    colours. The published 2022 opposite-ray equation accepts it. -/
+private def positiveFOfNegativeG : Term σ :=
+  .app (.colour true 0 (Or.inl rfl)) (fun _ => negativeG)
+
+/-- The selected rays match exactly by the published opposite-ray
+    duality equation, before any stage projection. -/
+theorem opposite_duality_of_internally_opposite_pair :
+    negativeF = Term.opposite positiveFOfNegativeG := by
+  rfl
+
+/-- The proposed active-f-only *ordinary equality* test rejects
+    this source-dual pair for EVERY substitution, because it leaves
+    the incompatible +g / -g constructor heads distinct.
+    Hence active-f projection cannot replace source link admission
+    without an additional matching rule. -/
+theorem active_f_stage_rejects_source_dual
+    (θ : Nat → Term σ) :
+    Term.subst θ (Term.eraseActive activeF negativeF) ≠
+      Term.subst θ (Term.eraseActive activeF positiveFOfNegativeG) := by
+  intro h
+  simp [Term.subst, Term.eraseActive, Head.eraseActive, activeF,
+    negativeF, positiveFOfNegativeG, positiveG, negativeG] at h
+
 /-- A second pass could activate ±g after ±f. This records
     *symbol-projection* behaviour only, not execution confluence. -/
 private def activeG : Nat → Bool
