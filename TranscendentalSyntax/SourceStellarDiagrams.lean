@@ -76,8 +76,12 @@ theorem singleton_connected :
   constructor
   · decide
   · intro u v
-    have hu : u.val = 0 := by have hb := u.isLt; omega
-    have hv : v.val = 0 := by have hb := v.isLt; omega
+    have hu : u.val = 0 := by
+      have hb : u.val < 1 := by simpa using u.isLt
+      omega
+    have hv : v.val = 0 := by
+      have hb : v.val < 1 := by simpa using v.isLt
+      omega
     have heq : u = v := Fin.ext (hu.trans hv.symm)
     subst v
     exact Walk.refl _
