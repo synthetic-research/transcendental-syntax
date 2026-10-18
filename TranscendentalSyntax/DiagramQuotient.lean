@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ConstellationQuotient
+import TranscendentalSyntax.DiagramIsomorphism
 
 /-!
 # Source diagram identity over an alpha-quotiented constellation
