@@ -169,6 +169,31 @@ theorem DiagramOver.fusionLocalSurvivor_iff_unique_position
     rw [hq] at hp
     exact hp
 
+/-- Canonical equivalence between the local fused-star index family and
+the *independently specified* surviving original ray occurrences when
+the chosen edge joins two different graph vertices. This is the
+occurrence-specific use of the source-neutral equivalence defined in
+FusionPositions; it does not identify equal ray values. -/
+def DiagramOver.fusedStarPortEquiv
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hne : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀) :
+    δ.FusedStarPositions e₀ ≃
+      {p : RayPort δ.diagram.presentation.graph //
+        δ.FusionLocalSurvivor e₀ p} :=
+  Equiv.ofBijective
+    (fun q => ⟨δ.fusedStarOriginalPort e₀ q,
+      δ.fusedStarOriginalPort_local e₀ q⟩)
+    (by
+      constructor
+      · intro x y hxy
+        apply δ.fusedStarOriginalPort_injective e₀ hne
+        exact congrArg Subtype.val hxy
+      · rintro ⟨p, hp⟩
+        obtain ⟨q, hq⟩ := δ.localSurvivor_has_position e₀ p hp
+        exact ⟨q, Subtype.ext hq⟩)
+
 /-- A first-class local fused *star family*, not a graph contraction.
 It contains every unconsumed indexed ray from the two incident stars,
 with all internal colours intact and the selected substitution applied.
