@@ -313,7 +313,25 @@ theorem diagram_rayInjective : DiagramRayInjective δ := by
   apply δ.rayInjective_of_incidencePortInjective
   unfold DiagramOver.IncidencePortInjective
   letI : DecidableEq (RayPort δ.diagram.presentation.graph) := inferInstance
-  decide
+  have differentEnds :
+      ∀ (e f : Fin δ.diagram.presentation.graph.edgeCount),
+        e ≠ f → ∀ s t : Bool,
+          δ.portAtEdgeSide e s ≠ δ.portAtEdgeSide f t := by
+    decide
+  intro x y h
+  rcases x with ⟨e, s⟩
+  rcases y with ⟨f, t⟩
+  by_cases he : e = f
+  · subst f
+    cases s <;> cases t
+    · rfl
+    · exfalso
+      exact δ.diagram.rayLinksSimple.1 e h
+    · exfalso
+      exact δ.diagram.rayLinksSimple.1 e h.symm
+    · rfl
+  · exfalso
+    exact differentEnds e f he s t h
 
 
 end TranscendentalSyntax.SourceStellar.PrincipalDualityCounterexample
