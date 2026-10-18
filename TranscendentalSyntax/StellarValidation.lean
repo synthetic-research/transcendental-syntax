@@ -217,5 +217,22 @@ theorem checked_wellFormed (catalog : List (Star Symbol))
     ScopedUnification.WellFormedLinks catalog input.val :=
   finiteInput_wellFormed catalog input.val input.property
 
+/-- Every compiled equation for a checked input has real ray endpoints.
+    Hence the reflexive fallback branch of the legacy raw equation
+    compiler is unreachable on accepted inputs. -/
+theorem equationAt_checked (catalog : List (Star Symbol))
+    (input : CheckedInput catalog) (edge : Link)
+    (he : edge ∈ input.val.wiring) :
+    ∃ ra rb,
+      occurrenceRay catalog input.val edge.left = some ra ∧
+      occurrenceRay catalog input.val edge.right = some rb ∧
+      ScopedUnification.equationAt catalog input.val edge =
+        (ScopedUnification.scopeTerm edge.left.occurrence ra.address,
+         ScopedUnification.scopeTerm edge.right.occurrence rb.address) := by
+  obtain ⟨ra, rb, hl, hr, _, _⟩ :=
+    checked_wellFormed catalog input edge he
+  refine ⟨ra, rb, hl, hr, ?_⟩
+  simp [ScopedUnification.equationAt, hl, hr]
+
 end StellarValidation
 end TranscendentalSyntax
