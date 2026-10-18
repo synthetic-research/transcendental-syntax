@@ -38,10 +38,8 @@ private theorem map_fixed_of_mem {α : Type} (f : α → α)
         simpa only [List.map_cons] using hfixed
       have heq : f hd = hd := by
         injection hh with heq _
-        exact heq
       have htl : tl.map f = tl := by
         injection hh with _ htl
-        exact htl
       rcases List.mem_cons.mp hmem with hitem | hitem
       · subst item
         exact heq
