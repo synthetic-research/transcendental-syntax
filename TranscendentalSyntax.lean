@@ -17,7 +17,7 @@ import TranscendentalSyntax.CorrectnessVariants
 import TranscendentalSyntax.EquationAlphaInvariance
 import TranscendentalSyntax.EquationGraphTransport
 import TranscendentalSyntax.EquationPortIdentity
-import TranscendentalSyntax.EquationDiagramIso
+import TranscendentalSyntax.EquationInvariance
 import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.Examples
 import TranscendentalSyntax.SaturationExamples

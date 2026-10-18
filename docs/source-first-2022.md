@@ -98,7 +98,7 @@ and execution are still unformalised.
 4. `EquationPortIdentity.lean` proves `IndexedRay.value_eq_of_position`: for a fixed raw constellation and source-star index, a selected ray term is determined by its ray position, independent of lookup-witness and dependency-edge proof data. Both checks passed at `6b1d13e4`.
 
 **Resolved for the explicitly chosen bijective α-quotient:** The new
-`EquationDiagramIso.lean` constructs a *term-level* equation
+`EquationInvariance.lean` constructs a *term-level* equation
 correspondence for every `DiagramOverIso`, including different raw
 α-presentations, independent vertex and edge enumerations, and reversal
 of any selected undirected link.

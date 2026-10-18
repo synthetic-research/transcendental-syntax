@@ -1,7 +1,7 @@
 import TranscendentalSyntax.EquationPortIdentity
 
 /-!
-# Source diagram equations under isomorphism
+# Invariance of underlying equations under diagram isomorphism
 
 The two raw constellations of an isomorphism may differ by
 independent bijective alpha-renamings. A selected ray is determined
