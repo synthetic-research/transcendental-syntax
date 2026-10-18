@@ -126,27 +126,9 @@ theorem eraseActive_subst {σ : Signature}
       | colour p f h =>
           cases ha : active f with
           | false =>
-              simp only [Term.eraseActive, Head.eraseActive, ha, Term.subst]
-              change
-                Term.app (.colour p f h)
-                  (fun i => eraseActive active (subst θ (args i))) =
-                Term.app (.colour p f h)
-                  (fun i => subst (fun x => eraseActive active (θ x))
-                    (eraseActive active (args i)))
-              apply congrArg (Term.app (.colour p f h))
-              funext i
-              exact ih i
+              simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
           | true =>
-              simp only [Term.eraseActive, Head.eraseActive, ha, Term.subst]
-              change
-                Term.app (.plain f)
-                  (fun i => eraseActive active (subst θ (args i))) =
-                Term.app (.plain f)
-                  (fun i => subst (fun x => eraseActive active (θ x))
-                    (eraseActive active (args i)))
-              apply congrArg (Term.app (.plain f))
-              funext i
-              exact ih i
+              simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
 
 /-- A stage projection is idempotent even when it leaves inactive
     internal colours intact. -/
@@ -169,25 +151,9 @@ theorem eraseActive_idempotent {σ : Signature}
       | colour p f h =>
           cases ha : active f with
           | false =>
-              simp only [Term.eraseActive, Head.eraseActive, ha, Term.subst]
-              change
-                Term.app (.colour p f h)
-                  (fun i => eraseActive active (eraseActive active (args i))) =
-                Term.app (.colour p f h)
-                  (fun i => eraseActive active (args i))
-              apply congrArg (Term.app (.colour p f h))
-              funext i
-              exact ih i
+              simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
           | true =>
-              simp only [Term.eraseActive, Head.eraseActive, ha, Term.subst]
-              change
-                Term.app (.plain f)
-                  (fun i => eraseActive active (eraseActive active (args i))) =
-                Term.app (.plain f)
-                  (fun i => eraseActive active (args i))
-              apply congrArg (Term.app (.plain f))
-              funext i
-              exact ih i
+              simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
 
 /-- Every substitution with already stage-normal images commutes with
     stage projection. This is an exact condition on the *images*, not
