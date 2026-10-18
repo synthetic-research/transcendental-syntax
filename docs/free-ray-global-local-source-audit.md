@@ -6,7 +6,7 @@
 
 This note does **not** silently correct any published definition. Three different evidence levels are kept separate.
 
-1. **Primary 2022 Eng–Seiller paper** [*Multiplicative Linear Logic from a Resolution-Based Tile System*](https://arxiv.org/pdf/2207.08465), Notation 2.18 (PDF p. 13), read directly: the free rays of a diagram are its **isolated vertices of the diagram's ray-linking graph**. Definition 2.23 (PDF p. 15) constructs the actualised star using `free(delta)` as its index inventory. A diagram may reuse source-star templates, so graph occurrences must not be collapsed into unrelated template positions.
+1. **Primary 2022 Eng–Seiller paper** [*Multiplicative Linear Logic from a Resolution-Based Tile System*](https://arxiv.org/pdf/2207.08465), Notation 2.18 (PDF p. 13), read directly: the free rays of a diagram are its **isolated vertices of the diagram's ray-linking graph**. Definition 2.23 (PDF p. 15) constructs the actualised star using `free(delta)` as its index inventory. **Important 2022 caveat:** immediately above Notation 2.18, the paper writes `IdRays(delta) = {(delta(x), j) | x in V_Gdelta, j in I_delta(x)}`. On its literal set reading, two distinct graph vertices with the same template label `delta(x)` can collapse to one indexed ray vertex. Thus the 2022 definition is demonstrably **diagram-relative**, but it is NOT proven to coincide with our occurrence-vertex-indexed `FreePort` for diagrams repeating the same template. This separate multiplicity ambiguity must remain open. The present Gamma2 fixture uses distinct template labels 0 and 2, so it does not exercise that ambiguity.
 2. **Thesis source** Boris Eng, *An Exegesis of Transcendental Syntax*, §§49.13, 49.16, 49.21 and 49.34. The preceding PR #23 primary-PDF audit directly inspected the revised March 2026 v2 typeset pages, and records §49.21 as **`free(delta) := multiset { r in IdRays(Phi) | deg_C^Phi(r) = 0 }`**. This same expression appears in the searchable 2023 transcription of the thesis ([document](https://www.scribd.com/document/766793480/Main)). The 2026 thesis edition states its technical definitions are unchanged. Direct access to the official HAL PDF in this particular continuation is presently blocked; the existing checked audit is the source for v2 page fidelity.
 3. **Our repository** explicitly uses a source-inspired but not source-identified `Dual` relation for the dependency graph, `FreePort` for an unused diagram occurrence port, and `RayInjectiveSaturated` for maximality among ray-injective diagrams. It proves the concrete Gamma2 diagram correct and saturated in that **stated** model, not necessarily under every detail of the thesis.
 
@@ -32,7 +32,7 @@ LocalFree(delta) :=
              source ray exists at vertex, no edge end of delta uses it }.
 ```
 
-This is explicitly diagram-relative and counts repeated occurrences. It agrees with the 2022 paper's isolated ray-linking graph definition in the intended port-incidence reading.
+This is explicitly diagram-relative and counts repeated occurrences. It agrees with the 2022 paper's isolated ray-linking graph definition **when source-template labels are distinct on the selected diagram**, or under an explicitly occurrence-indexed interpretation. Do not assert general equivalence for repeated templates without a separate proof.
 
 **C. Source-template rays belonging to the diagram but unused**
 
@@ -70,7 +70,7 @@ The third template's remaining `+f` and `a` rays also have ambient dependency de
 3. **Repeated occurrences collapse**: a template-relative formula cannot count two occurrences of the same star separately without an additional occurrence-index structure. This conflicts with the thesis allowing repeated star occurrences in §49.18.
 4. **Variable scope**: §49.34 forms its solution using variables scoped by diagram vertices. Evaluating rays from an entirely unused template under that substitution needs an explicit policy not specified by the two formulas alone.
 
-The 2022 paper provides strong evidence that occurrence-relative free rays may be the intended invariant. But that is an **interpretive hypothesis about the thesis**, not a textually authorized replacement of §49.21.
+The 2022 paper provides strong evidence that **diagram-relative** free rays may be the intended invariant. It does **not** unambiguously settle occurrence multiplicity for repeated source-template labels because of its `IdRays(delta)` set notation. But that is an **interpretive hypothesis about the thesis**, not a textually authorized replacement of §49.21.
 
 ## Next mathematics (after CI verification)
 
