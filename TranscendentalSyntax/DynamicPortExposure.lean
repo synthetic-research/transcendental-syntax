@@ -184,7 +184,7 @@ theorem before_no_g_dependency (C : Bool → Nat → Prop) :
 theorem after_g_dependency :
     Dual allColours plusG minusG := by
   refine ⟨Or.inl trivial, Or.inl trivial,
-    (fun n => .var n), ?_⟩
+    (fun _ => .var 2), ?_⟩
   rfl
 
 end TranscendentalSyntax.SourceStellar.DynamicPortExposure
