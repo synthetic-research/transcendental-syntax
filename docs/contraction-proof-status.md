@@ -8,6 +8,17 @@ The thesis describes (§49.33) a reduction that deletes one linked pair of rays 
 
 **Current research separates four representations**: (1) graph topology and edge identities; (2) indexed local ray inventories; (3) occurrence-scoped coloured terms and unification; (4) updated source constellation and dependency homomorphism. The graph, indexed-ray and occurrence-scoped-term fragments are Lean-checked. For the source constellation, we now additionally construct **actual canonical fused RawStars**, in **both** non-loop and self-loop cases, and a candidate raw/quotient source constellation; neither constructs or verifies the complete source graph's **edge homomorphism**.
 
+## New residual-edge audit (19 October 2026)
+
+[Residual dependency-edge proof gate](residual-dependency-edge-gate.md) separates **actual source membership** from **new duality** after substitution:
+
+- An unchanged source **template** may occur at several vertices and no longer be the right term at any individual vertex after a scoped substitution. `ContractionOccurrenceStars` materializes a different actual substituted `RawStar` for each old diagram occurrence, retains the ambient source templates separately, proves their label validity, and constructs source-indexed rays at every valid old ray port with exact coloured post-substitution terms.
+- `DualitySubstitutionCounterexample` proves source `Dual` is **not** invariant under arbitrary substitution. This does not disprove Eng's theorem on correct diagrams and principal unifiers; it shows why old edge-duality proofs cannot simply be reused without that theorem's specific premises.
+- `ContractionResidualEdges` proves a genuine `GraphHomomorphism` and `PresentedDiagram` **conditionally** on actual new ray-membership, new post-substitution `Dual`, and a positional reflection certificate for each surviving edge end. The resulting diagram's connectivity and ray-link simplicity then follow, rather than being assumed.
+- `ContractionFinIndexTotal` attempts to discharge the remaining independent finite **graph** numbering certificate for both loop and non-loop edge contraction; rely on CI to distinguish completed theorems from unverified edits.
+
+This is a sharper bridge to §49.33, not a completed proof of the published reduction.
+
 ## Source-only Lean contributions
 
 | Component | Checked statement, with exact scope | Not claimed |
