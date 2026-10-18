@@ -81,11 +81,18 @@ to construct it.
 
 ## Exactly what remains open
 
-**The chord phase.** The theorem currently generates only one
-original ray link per non-root occurrence. To finish the Study 20
-graph-to-diagram converse, we must classify the original links not
-selected by the spanning tree and construct `CertifiedChords`
-from them, using the same finite occurrence reindexing. Specifically:
+**Update (2026-10-18):** The chord-construction obligations
+below have since been substantially discharged in
+[Study 20 certified chords](study20-certified-chords.md):
+`Study20Converse.connected_source_has_spanning_certificate`
+constructs `CertifiedChords` for every unselected source link,
+under the explicitly stated additional hypothesis that every
+source link joins distinct occurrences. The exhaustive source
+link classification is verified. The final generated-vs-reindexed
+graph equivalence, joint-unifier transport, and indexed execution
+interpretation remain open.
+
+**Historical chord-phase research obligations** (retained to show the proof progression):
 
 1. Classify each original source edge as selected tree link
    (allowing source orientation reversal) or an unselected chord.
