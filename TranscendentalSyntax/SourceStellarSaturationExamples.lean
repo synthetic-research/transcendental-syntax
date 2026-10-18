@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarRayInjective
+import TranscendentalSyntax.SourceStellarRayInjectiveSaturation
 
 /-!
 # Closed is not saturated in the source ray-link calculus
