@@ -132,4 +132,110 @@ theorem not_occurs_empty (σ : Signature) (i : Nat) :
     ¬ Occurs (emptyConstellation σ) i := by
   simp [Occurs, emptyConstellation]
 
+/-!
+## Definition 2.3 and Convention 2.5: alpha-equivalence
+
+Variable renamings for alpha-equivalence are bijections of the countable
+variable supply. This formalises the intended invertible-renaming
+equivalence relation on raw finite indexed stars, without forgetting
+ray indices or treating the star as a set of ray values.
+-/
+
+namespace Term
+
+theorem rename_id {σ : Signature} (t : Term σ) :
+    rename id t = t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      unfold rename
+      congr 1
+      funext i
+      exact ih i
+
+theorem rename_comp {σ : Signature}
+    (ρ τ : Nat → Nat) (t : Term σ) :
+    rename τ (rename ρ t) = rename (τ ∘ ρ) t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      unfold rename
+      congr 1
+      funext i
+      exact ih i
+
+theorem rename_inverse {σ : Signature}
+    (ρ : Nat ≃ Nat) (t : Term σ) :
+    rename ρ.symm (rename ρ t) = t := by
+  rw [rename_comp]
+  have hid : (ρ.symm ∘ (ρ : Nat → Nat)) = id := by
+    funext x
+    exact ρ.symm_apply_apply x
+  rw [hid]
+  exact rename_id t
+
+end Term
+
+theorem renameStar_id {σ : Signature} {n : Nat}
+    (s : Star σ n) : renameStar id s = s := by
+  funext i
+  exact Term.rename_id (s i)
+
+theorem renameStar_comp {σ : Signature} {n : Nat}
+    (ρ τ : Nat → Nat) (s : Star σ n) :
+    renameStar τ (renameStar ρ s) =
+      renameStar (τ ∘ ρ) s := by
+  funext i
+  exact Term.rename_comp ρ τ (s i)
+
+/-- Two same-index-shape stars are alpha-equivalent when a bijective
+    variable renaming carries all corresponding rays (Convention 2.5). -/
+def AlphaEq {σ : Signature} {n : Nat}
+    (a b : Star σ n) : Prop :=
+  ∃ ρ : Nat ≃ Nat, renameStar ρ a = b
+
+theorem alphaEq_refl {σ : Signature} {n : Nat}
+    (a : Star σ n) : AlphaEq a a :=
+  ⟨Equiv.refl Nat, renameStar_id a⟩
+
+theorem alphaEq_symm {σ : Signature} {n : Nat}
+    {a b : Star σ n} (h : AlphaEq a b) : AlphaEq b a := by
+  obtain ⟨ρ, hρ⟩ := h
+  refine ⟨ρ.symm, ?_⟩
+  rw [← hρ, renameStar_comp]
+  have hid : ((ρ.symm : Nat → Nat) ∘ (ρ : Nat → Nat)) = id := by
+    funext x
+    exact ρ.symm_apply_apply x
+  rw [hid]
+  exact renameStar_id a
+
+theorem alphaEq_trans {σ : Signature} {n : Nat}
+    {a b c : Star σ n}
+    (hab : AlphaEq a b) (hbc : AlphaEq b c) : AlphaEq a c := by
+  obtain ⟨ρ, hρ⟩ := hab
+  obtain ⟨τ, hτ⟩ := hbc
+  refine ⟨ρ.trans τ, ?_⟩
+  rw [← hρ] at hτ
+  rw [renameStar_comp] at hτ
+  exact hτ
+
+def alphaSetoid (σ : Signature) (n : Nat) : Setoid (Star σ n) where
+  r := AlphaEq
+  iseqv := ⟨alphaEq_refl, (fun h => alphaEq_symm h),
+    (fun h₁ h₂ => alphaEq_trans h₁ h₂)⟩
+
+/-- The mathematical star up to bijective alpha-renaming. -/
+abbrev AlphaStar (σ : Signature) (n : Nat) :=
+  Quotient (alphaSetoid σ n)
+
+abbrev IndexedAlphaStar (σ : Signature) :=
+  Sigma (fun n : Nat => AlphaStar σ n)
+
+/-- The countably indexed family of alpha-equivalence classes prescribed
+    by Definition 2.6; a separate raw presentation is useful for diagrams
+    because individual source ray positions must still be named. -/
+abbrev Constellation (σ : Signature) :=
+  Nat → Option (IndexedAlphaStar σ)
+
+
 end TranscendentalSyntax.SourceStellar
