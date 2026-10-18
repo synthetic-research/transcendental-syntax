@@ -19,7 +19,7 @@ These are distinct uses of polarity: a *pre-execution* dependency edge is admitt
 
 This is a genuine Lean-verified counterexample **in our declared general source-inspired interpretation**, with connected graph and ray injectivity. But the retained `-d(-g)` has an INTERNAL colour, which violates the specific *prefix-only working fragment* explicitly used for the 2022 paper's worked model.
 
-**Therefore do not cite that counterexample as a refutation of Theorem 2.25 in the 2022 paper's restricted working fragment.** Conversely, the source's general definition of rays really does permit nested colours, so the unrestricted question remains mathematically relevant to the larger Girard/Eng programme and the thesis. Nothing below settles the later subjective-colour fusion rules.
+**Therefore do not cite that counterexample as a refutation of Theorem 2.25 in the 2022 paper's restricted working fragment.** **Quantifier caveat:** Theorem 2.25 itself is phrased as a statement about *all diagrams*, while the earlier syntax admits internal colours. If that universal quantifier is read literally over the unrestricted syntactic universe rather than the paper's declared working fragment, our counterexample poses a potential source-level proof-adequacy problem. We have not verified a complete source-faithful contraction of that exact example, so this is a flagged ambiguity rather than a proved refutation of the published theorem. Conversely, the source's general definition of rays really does permit nested colours, so the unrestricted question remains mathematically relevant to the larger Girard/Eng programme and the thesis. Nothing below settles the later subjective-colour fusion rules.
 
 ## New checked theorem: prefix-only stability
 
