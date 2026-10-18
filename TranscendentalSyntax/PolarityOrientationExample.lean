@@ -98,6 +98,8 @@ theorem active_f_stage_rejects_source_dual
   intro h
   simp [Term.subst, Term.eraseActive, Head.eraseActive, activeF,
     negativeF, positiveFOfNegativeG, positiveG, negativeG] at h
+  have hh := congrFun h (0 : Fin 1)
+  simp at hh
 
 /-- The converse mismatch: an f-stage equation can identify two
     rays whose *full* opposite-ray equation is impossible, because
@@ -120,6 +122,8 @@ theorem opposite_equation_rejects_stage_accepted_pair
   intro h
   simp [Term.subst, Term.opposite, Head.opposite, negativeF,
     positiveFOfPositiveG, positiveG] at h
+  have hh := congrFun h (0 : Fin 1)
+  simp at hh
 
 /-- A second pass could activate ±g after ±f. This records
     *symbol-projection* behaviour only, not execution confluence. -/
