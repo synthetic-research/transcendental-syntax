@@ -27,7 +27,6 @@ theorem renameRawStar_of_alphaClassEq {σ : Signature}
   have hq : (Quotient.mk (alphaSetoid σ n) a : AlphaStar σ n) =
       Quotient.mk (alphaSetoid σ n) b := by
     injection h with _ hh
-    exact hh
   obtain ⟨ρ, hr⟩ : AlphaEq a b := Quotient.exact hq
   refine ⟨ρ, ?_⟩
   change (⟨n, renameStar ρ.forward a⟩ : RawStar σ) = ⟨n,b⟩
