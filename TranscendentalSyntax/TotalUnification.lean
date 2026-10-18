@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationStableStatus
+import TranscendentalSyntax.DecisiveSearch
 
 /-!
 # Study 21 — Total proof-producing first-order unification
@@ -28,12 +28,12 @@ open UnificationFuelLifting
 /-- Compute the least fuel budget at which the existing executable
     proof-producing unifier reports a decisive status. -/
 def sufficientFuel (eqs : List (Equation Symbol)) : Nat :=
-  Nat.find (UnificationFuel.exists_decisive eqs)
+  (DecisiveSearch.find (fun n => Decisive n eqs) (UnificationFuel.exists_decisive eqs)).val
 
 /-- The automatically chosen fuel budget never expires. -/
 theorem sufficientFuel_spec (eqs : List (Equation Symbol)) :
     Decisive (sufficientFuel eqs) eqs := by
-  exact Nat.find_spec (UnificationFuel.exists_decisive eqs)
+  exact (DecisiveSearch.find (fun n => Decisive n eqs) (UnificationFuel.exists_decisive eqs)).property
 
 /-- A total, proof-carrying first-order unification result. -/
 inductive Result (eqs : List (Equation Symbol)) where
