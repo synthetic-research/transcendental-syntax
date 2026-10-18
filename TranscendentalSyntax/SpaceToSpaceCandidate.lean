@@ -48,6 +48,40 @@ theorem selected_occurrences_distinct :
     (0 : Fin 2) ≠ (1 : Fin 2) := by
   decide
 
+/-- In the original §51.18 reference constellation, the first
+    intermediate +g-ray descends from the NEUTRAL variable port X of
+    [X,+f(X)]. It is not initially an eligible source dependency
+    endpoint, for ANY selected-colour set C. -/
+private def sourceNeutralRay : Term σ := .var 0
+
+private def sourceNegativeG : Term σ :=
+  .app (.colour false 0 rfl) (fun _ => .var 0)
+
+/-- No copying or refreshing the original constellation creates a
+    source dependency edge at its UNPOLARISED X port.
+    The later coloured ray is an effect of a previous substitution. -/
+theorem original_g_link_not_admissible
+    (C : Bool → Nat → Prop) :
+    ¬ Dual C sourceNeutralRay sourceNegativeG := by
+  rintro ⟨hleft, _, _⟩
+  exact hleft
+
+/-- Yet AFTER the first f-interaction exposes +g, the intended
+    g-connection becomes eligible by existential duality.
+    This is a dynamic NEW edge, not a static original-Φ edge. -/
+private def allG : Bool → Nat → Prop :=
+  fun _ f => f = 0
+
+private def afterWitness : Nat → Term σ
+  | 0 => .app (.colour false 0 rfl) (fun _ => .var 2)
+  | 1 => .var 2
+  | x => .var x
+
+theorem exposed_g_link_is_matchable :
+    Dual allG posG minusGPosG := by
+  refine ⟨Or.inl rfl, Or.inl rfl, afterWitness, ?_⟩
+  rfl
+
 /-- The compatible-opposite OUTER heads +g and -g are handled here by
     equating their two arguments with ORIGINAL OCCURRENCES renamed
     into distinct variable scopes. This is OUR proposed equation,
