@@ -12,6 +12,7 @@ import TranscendentalSyntax.SourceStellarFreeRays
 import TranscendentalSyntax.SourceStellarExtension
 import TranscendentalSyntax.SourceStellarDiagrams
 import TranscendentalSyntax.SourceStellarExamples
+import TranscendentalSyntax.SourceStellarSaturationExamples
 import TranscendentalSyntax.FiniteModel.Term
 import TranscendentalSyntax.FiniteModel.Stellar
 import TranscendentalSyntax.FiniteModel.Finite
