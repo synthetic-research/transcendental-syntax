@@ -17,105 +17,106 @@ Deleting one selected position from `Fin n` yields exactly
 
 namespace TranscendentalSyntax.SourceStellar
 
-/-- Positions of `Fin n` except a selected slot, canonically
-enumerated by `Fin (n-1)` in their original numeric order. -/
+/-- Insert a ray position into the old index set while skipping the
+single consumed slot. -/
+def insertOmitted {n : Nat} (j : Fin n)
+    (k : Fin (n - 1)) : Fin n :=
+  if h : k.val < j.val then
+    ⟨k.val, by have hj := j.isLt; have hk := k.isLt; omega⟩
+  else
+    ⟨k.val + 1, by have hj := j.isLt; have hk := k.isLt; omega⟩
+
+theorem insertOmitted_ne {n : Nat} (j : Fin n)
+    (k : Fin (n - 1)) : insertOmitted j k ≠ j := by
+  intro h
+  have hv := congrArg Fin.val h
+  unfold insertOmitted at hv
+  split at hv <;> omega
+
+/-- Remove an old ray position other than the consumed slot. -/
+def removeOmitted {n : Nat} (j : Fin n)
+    (p : {r : Fin n // r ≠ j}) : Fin (n - 1) :=
+  if h : p.val.val < j.val then
+    ⟨p.val.val, by
+      have hp := p.val.isLt
+      have hj := j.isLt
+      omega⟩
+  else
+    ⟨p.val.val - 1, by
+      have hp := p.val.isLt
+      have hj := j.isLt
+      have hne : p.val.val ≠ j.val := by
+        intro heq
+        exact p.property (Fin.ext heq)
+      omega⟩
+
+/-- Explicit invertible enumeration after deleting a position. -/
 def omitFinPosition {n : Nat} (j : Fin n) :
     IndexIso (Fin (n - 1)) {p : Fin n // p ≠ j} where
-  forward := fun k =>
-    if h : k.val < j.val then
-      ⟨⟨k.val, by have hj := j.isLt; have hk := k.isLt; omega⟩,
-        by intro hp; have hv := congrArg Fin.val hp; omega⟩
-    else
-      ⟨⟨k.val + 1, by have hj := j.isLt; have hk := k.isLt; omega⟩,
-        by intro hp; have hv := congrArg Fin.val hp; omega⟩
-  backward := fun p =>
-    if h : p.val.val < j.val then
-      ⟨p.val.val, by
-        have hj := j.isLt
-        omega⟩
-    else
-      ⟨p.val.val - 1, by
-        have hj := j.isLt
-        have hp := p.val.isLt
-        have hneq : p.val.val ≠ j.val := by
-          intro hval
-          exact p.property (Fin.ext hval)
-        omega⟩
+  forward := fun k => ⟨insertOmitted j k, insertOmitted_ne j k⟩
+  backward := removeOmitted j
   leftInv := by
     intro k
     apply Fin.ext
-    change (if h : (if h' : k.val < j.val then
-      (⟨k.val, by omega⟩ : Fin n) else
-      (⟨k.val + 1, by omega⟩ : Fin n)).val < j.val then
-      (⟨(if h' : k.val < j.val then
-        (⟨k.val, by omega⟩ : Fin n) else
-        (⟨k.val + 1, by omega⟩ : Fin n)).val, by omega⟩ : Fin (n - 1))
-      else
-      (⟨(if h' : k.val < j.val then
-        (⟨k.val, by omega⟩ : Fin n) else
-        (⟨k.val + 1, by omega⟩ : Fin n)).val - 1, by omega⟩ : Fin (n - 1))).val =
-      k.val
-    split <;> split <;> omega
+    dsimp [removeOmitted, insertOmitted]
+    by_cases hk : k.val < j.val
+    · simp [hk]
+    · have hge : ¬ k.val + 1 < j.val := by omega
+      simp [hk, hge]
   rightInv := by
     intro p
     apply Subtype.ext
     apply Fin.ext
     have hp := p.val.isLt
     have hj := j.isLt
-    have hneq : p.val.val ≠ j.val := by
+    have hne : p.val.val ≠ j.val := by
       intro heq
       exact p.property (Fin.ext heq)
-    change (if h : (if h' : p.val.val < j.val then
-      (⟨p.val.val, by omega⟩ : Fin (n - 1)) else
-      (⟨p.val.val - 1, by omega⟩ : Fin (n - 1))).val < j.val then
-      (⟨(if h' : p.val.val < j.val then
-        (⟨p.val.val, by omega⟩ : Fin (n - 1)) else
-        (⟨p.val.val - 1, by omega⟩ : Fin (n - 1))).val, by omega⟩ : Fin n)
-      else
-      (⟨(if h' : p.val.val < j.val then
-        (⟨p.val.val, by omega⟩ : Fin (n - 1)) else
-        (⟨p.val.val - 1, by omega⟩ : Fin (n - 1))).val + 1, by omega⟩ : Fin n)).val =
-      p.val.val
-    split <;> split <;> omega
+    dsimp [removeOmitted, insertOmitted]
+    by_cases h : p.val.val < j.val
+    · simp [h]
+    · have h2 : ¬ p.val.val - 1 < j.val := by omega
+      simp [h, h2]
 
-/-- Explicit split of consecutive finite ray positions into a tagged
-left block and right block; the source is the disjoint union, never a
-quotient by possibly equal ray terms. -/
+/-- Split the integer interval [0,n+m) at n into two tagged blocks. -/
+def finiteSumForward (n m : Nat) (z : Fin (n + m)) :
+    Fin n ⊕ Fin m :=
+  if h : z.val < n then
+    .inl ⟨z.val, h⟩
+  else
+    .inr ⟨z.val - n, by have hz := z.isLt; omega⟩
+
+/-- Inverse of the tagged-block split, keeping independent positions. -/
+def finiteSumBackward (n m : Nat) : Fin n ⊕ Fin m →
+    Fin (n + m)
+  | .inl x => ⟨x.val, by have hx := x.isLt; omega⟩
+  | .inr y => ⟨n + y.val, by have hy := y.isLt; omega⟩
+
+/-- Independent sums of finite ray families are canonically numbered
+as one Fin-indexed family. -/
 def finiteSumPositions (n m : Nat) :
     IndexIso (Fin (n + m)) (Fin n ⊕ Fin m) where
-  forward := fun z =>
-    if h : z.val < n then
-      .inl ⟨z.val, h⟩
-    else
-      .inr ⟨z.val - n, by have hz := z.isLt; omega⟩
-  backward
-    | .inl x => ⟨x.val, by have hx := x.isLt; omega⟩
-    | .inr y => ⟨n + y.val, by have hy := y.isLt; omega⟩
+  forward := finiteSumForward n m
+  backward := finiteSumBackward n m
   leftInv := by
     intro z
     apply Fin.ext
-    change (match (if h : z.val < n then
-      Sum.inl (⟨z.val, h⟩ : Fin n)
-      else Sum.inr (⟨z.val - n, by omega⟩ : Fin m)) with
-      | .inl x => x.val
-      | .inr y => n + y.val) = z.val
-    split <;> omega
+    unfold finiteSumBackward finiteSumForward
+    by_cases h : z.val < n
+    · simp [h]
+    · simp [h]
+      omega
   rightInv := by
     intro z
     cases z with
     | inl x =>
-        change (if h : x.val < n then
-          Sum.inl (⟨x.val, h⟩ : Fin n)
-          else Sum.inr (⟨x.val - n, by omega⟩ : Fin m)) =
-            Sum.inl x
+        unfold finiteSumBackward finiteSumForward
         simp [x.isLt]
     | inr y =>
+        unfold finiteSumBackward finiteSumForward
         have hy := y.isLt
-        change (if h : n + y.val < n then
-          Sum.inl (⟨n + y.val, h⟩ : Fin n)
-          else Sum.inr (⟨n + y.val - n, by omega⟩ : Fin m)) =
-            Sum.inr y
-        simp
+        have h : ¬ n + y.val < n := by omega
+        simp [h]
 
 /-- Invertible reindexing is compatible with tagged disjoint sum. -/
 def IndexIso.sum {α β γ δ : Type}
