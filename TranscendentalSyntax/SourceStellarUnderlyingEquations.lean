@@ -81,6 +81,7 @@ def ScopedTerm.subst {σ : Signature} {ι : Type}
 
 /-- The left/right data of an equation remains *ordered* as written
     by a selected edge, while satisfaction is symmetric in them. -/
+@[ext]
 structure ScopedEquation (σ : Signature) (ι : Type) where
   lhs : ScopedTerm σ ι
   rhs : ScopedTerm σ ι
