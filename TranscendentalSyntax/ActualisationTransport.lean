@@ -267,4 +267,68 @@ theorem ScopedTerm.representativeTransport_rightInverse
       funext i
       exact ih i
 
+
+/-- The inverse conjugation restores an arbitrary target substitution,
+not merely its evaluation on a selected free ray. -/
+theorem ScopedTerm.conjugateSubst_inverse_right
+    {σ : Signature} {V W : Type}
+    (f : IndexIso V W)
+    (ν : V → VariablePermutation)
+    (η : W → Nat → ScopedTerm σ W) :
+    ScopedTerm.representativeConjugateSubst f ν
+      (ScopedTerm.representativeConjugateSubst f.symm
+        (fun w => (ν (f.backward w)).symm) η) = η := by
+  funext w x
+  change ScopedTerm.representativeTransport f ν
+    (ScopedTerm.representativeTransport f.symm
+      (fun z => (ν (f.backward z)).symm)
+      (η (f.forward (f.backward w))
+        ((ν (f.backward w)).forward
+          ((ν (f.backward w)).backward x)))) = η w x
+  rw [f.rightInv, (ν (f.backward w)).rightInv]
+  exact ScopedTerm.representativeTransport_rightInverse f ν (η w x)
+
+/-- Dual left-inverse on the original substitution family. -/
+theorem ScopedTerm.conjugateSubst_inverse_left
+    {σ : Signature} {V W : Type}
+    (f : IndexIso V W)
+    (ν : V → VariablePermutation)
+    (θ : V → Nat → ScopedTerm σ V) :
+    ScopedTerm.representativeConjugateSubst f.symm
+      (fun w => (ν (f.backward w)).symm)
+      (ScopedTerm.representativeConjugateSubst f ν θ) = θ := by
+  funext v x
+  change ScopedTerm.representativeTransport f.symm
+    (fun z => (ν (f.backward z)).symm)
+    (ScopedTerm.representativeTransport f ν
+      (θ (f.backward (f.forward v))
+        ((ν (f.backward (f.forward v))).backward
+          ((ν v).forward x)))) = θ v x
+  rw [f.leftInv, (ν v).leftInv]
+  exact ScopedTerm.representativeTransport_leftInverse f ν (θ v x)
+
+/-- Conjugation is compatible with composition of substitutions.
+This equation is the algebraic content of preserving an MGU's
+universal factorization, not merely preserving solvability. -/
+theorem ScopedTerm.representativeConjugateSubst_comp
+    {σ : Signature} {V W : Type}
+    (f : IndexIso V W)
+    (ν : V → VariablePermutation)
+    (θ μ : V → Nat → ScopedTerm σ V) :
+    ScopedTerm.representativeConjugateSubst f ν
+      (fun v x => ScopedTerm.subst μ (θ v x)) =
+    (fun w x =>
+      ScopedTerm.subst
+        (ScopedTerm.representativeConjugateSubst f ν μ)
+        ((ScopedTerm.representativeConjugateSubst f ν θ) w x)) := by
+  funext w x
+  change ScopedTerm.representativeTransport f ν
+    (ScopedTerm.subst μ
+      (θ (f.backward w) ((ν (f.backward w)).backward x))) =
+    ScopedTerm.subst
+      (ScopedTerm.representativeConjugateSubst f ν μ)
+      (ScopedTerm.representativeTransport f ν
+        (θ (f.backward w) ((ν (f.backward w)).backward x)))
+  exact (ScopedTerm.subst_representativeConjugate f ν μ _).symm
+
 end TranscendentalSyntax.SourceStellar
