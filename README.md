@@ -79,9 +79,10 @@ weight, then a head-orientation bit. The theorem
 a principal indexed residual profile or proved joint incorrectness
 for well-formed stellar links.
 
-This establishes **eventual decisiveness**, not yet a closed-form
-computable fuel bound, an automatically fuel-free executable API, or
-canonical stellar actualisation. See [Study 21 solution and residual
+A stable threshold has also been proved: above some finite fuel budget,
+every later run returns the same definitive success/refutation status.
+The threshold is not yet given by a computable numerical formula, and
+there is no verified fuel-free executable API or canonical actualisation. See [Study 21 solution and residual
 transport](docs/study21-residual-correspondence.md),
 [finite principal unification](docs/study21-finite-principal-unification.md),
 [certified unification decisions](docs/study21-certified-unification-decisions.md),
