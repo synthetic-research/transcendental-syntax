@@ -476,4 +476,74 @@ def diagramSelectedPrincipal :
     · change η v x = ScopedTerm.subst η (diagramMgu v x)
       simp [diagramMgu, h, ScopedTerm.subst]
 
+/-- The *unconsumed* left endpoint of the second link, as an
+original-index survivor of selected edge zero. -/
+private def survivorLeft : δ.FusedStarPositions (0 : Fin 2) :=
+  .inl ⟨(1 : Fin 3), by decide⟩
+
+/-- The *unconsumed* right endpoint of the second link, from the other
+original star; the two survivors remain distinct even when they
+become ends of one graph self-loop. -/
+private def survivorRight : δ.FusedStarPositions (0 : Fin 2) :=
+  .inr ⟨(1 : Fin 2), by decide⟩
+
+/-- Actual new source term in the **canonical fused RawStar**, not a
+separate hypothetical post-substitution formula. -/
+private def fusedLeftTerm : Term σ :=
+  (δ.nonloopCanonicalRawStar (0 : Fin 2) diagramMgu).2
+    ((δ.nonloopFusionIndex (0 : Fin 2)).backward survivorLeft)
+
+private def fusedRightTerm : Term σ :=
+  (δ.nonloopCanonicalRawStar (0 : Fin 2) diagramMgu).2
+    ((δ.nonloopFusionIndex (0 : Fin 2)).backward survivorRight)
+
+/-- Exact canonical fusion/source reification of the left surviving
+ray: the selected principal unifier replaces its variable by the
+**plain**, not coloured, source constant g. -/
+theorem fusedLeftTerm_eq :
+    fusedLeftTerm = Term.subst (fun _ => g) leftRetained := by
+  unfold fusedLeftTerm
+  rw [δ.nonloopCanonicalRawStar_ray (0 : Fin 2)
+    diagramMgu survivorLeft]
+  simp [DiagramOver.fusedStarRay, survivorLeft,
+    δ, diagram, presentation, hom, graph, edge0, rayL0, rayL1,
+    leftRetained, diagramMgu, g, ScopedTerm.fromTerm,
+    ScopedTerm.subst, ScopedTerm.toSource, ScopeCode.forFin,
+    Term.subst]
+  apply congrArg (Term.app (.colour true 2 (Or.inr (Or.inr rfl))))
+  funext i
+  apply congrArg (Term.app (.plain 1))
+  funext j
+  exact Fin.elim0 j
+
+/-- The other surviving ray in the canonical fused star carries
+exactly the old right occurrence's opposite-colour inner g; no
+unwanted substitution into the ground ray has occurred. -/
+theorem fusedRightTerm_eq :
+    fusedRightTerm = Term.subst (fun _ => g) rightRetained := by
+  unfold fusedRightTerm
+  rw [δ.nonloopCanonicalRawStar_ray (0 : Fin 2)
+    diagramMgu survivorRight]
+  simp [DiagramOver.fusedStarRay, survivorRight,
+    δ, diagram, presentation, hom, graph, edge0, rayR0, rayR1,
+    rightRetained, negativeG, diagramMgu, g,
+    ScopedTerm.fromTerm, ScopedTerm.subst,
+    ScopedTerm.toSource, ScopeCode.forFin, Term.subst]
+  apply congrArg (Term.app (.colour false 2 (Or.inr (Or.inr rfl))))
+  funext i
+  apply congrArg (Term.app (.colour false 1 (Or.inr (Or.inl rfl))))
+  funext j
+  exact Fin.elim0 j
+
+/-- The actual two surviving source rays in the **canonical fused
+RawStar** are *not dual*. This is an admissible, ray-injective,
+2020/2022-correct source diagram whose selected equation has a
+principal unifier; thus correctness and principal unification alone
+are insufficient to rebuild a residual dependency edge under the
+current `Dual` definition. -/
+theorem fusedCanonicalResidual_not_dual :
+    ¬ Dual A fusedLeftTerm fusedRightTerm := by
+  rw [fusedLeftTerm_eq, fusedRightTerm_eq]
+  exact principal_breaks_retained_dual
+
 end TranscendentalSyntax.SourceStellar.PrincipalDualityCounterexample
