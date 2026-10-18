@@ -102,6 +102,13 @@ and execution are still unformalised.
 - `afterEquationFusion_actualisation` proves for **each actual free ray occurrence** that the big-step coloured output under `μ ∘ θ` equals applying `θ` first and then `μ`. The proof uses the same `freeRayTerm` as Definition 2.23's witnessed actualisation and `ScopedTerm.subst_comp`.
 - This is genuine source-equation/actualisation agreement **given both MGU witnesses**. It does **not** construct contracted-star rays, a new graph, an output quotient class, or the full published Lemma 2.24/Theorem 2.25.
 
+**Local fused-star positions and coloured rays (both Lean checks green at `026aea77`):**
+- `FusionStar.lean` constructs `DiagramOver.FusedStarPositions`, the disjoint indexed family of rays from both incident stars **except the selected ray position on each side**. `fusedStarOriginalPort` records original diagram occurrence and ray position, not just the source-star template or the term value.
+- `FusionLocalSurvivor` independently characterizes the eligible positions using original finite-star bounds and selected-index exclusion. `fusionLocalSurvivor_iff_unique_position` proves that, when the chosen edge joins **distinct diagram vertices**, each such local survivor corresponds to **exactly one** fused-star index. This is a two-sided positional correspondence rather than a definition by image.
+- `fusedStarRay` instantiates the full **coloured** source rays in original occurrence-specific variable scopes. `fusedStarRay_subst_comp` and `fusedStarRay_afterEquationFusion` show that sequential substitution agrees pointwise with the composed principal solution for **all** surviving local rays, not merely for globally free rays.
+- `rayInjective_fusion_endpoint_trace` packages the previously established port-safety theorem for every remaining edge in the restricted ray-injective domain.
+- **Not yet established:** this is a *scoped intermediate star family*, not a source `Star σ n` or a new connected `DiagramOver`. The proof neither re-encodes occurrence scopes as fresh natural-number variables nor constructs a quotient-compatible graph contraction; loops, cycle edges, full residual free rays, and non-ray-injective source rules remain distinct gates.
+
 **`Fusion.lean` — verified algebraic component (CI green `557c65ac`):**
 - `ScopedEquation.PrincipalUnifier` represents a genuine MGU property: every solution of the selected equation must factor through it. Merely knowing `equationsSolvable` is not enough.
 - `ScopedTerm.subst_comp` proves substitution composition at the structural term level.
