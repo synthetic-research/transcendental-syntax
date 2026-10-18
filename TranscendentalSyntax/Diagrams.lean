@@ -74,10 +74,10 @@ theorem singleton_connected :
   · decide
   · intro u v
     have hu : u.val = 0 := by
-      have hb : u.val < 1 := by simpa using u.isLt
+      have hb : u.val < 1 := by simp
       omega
     have hv : v.val = 0 := by
-      have hb : v.val < 1 := by simpa using v.isLt
+      have hb : v.val < 1 := by simp
       omega
     have heq : u = v := Fin.ext (hu.trans hv.symm)
     subst v

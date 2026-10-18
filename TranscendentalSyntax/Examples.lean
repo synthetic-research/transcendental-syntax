@@ -35,6 +35,7 @@ theorem dual_opposite_colours : Dual A plus minus := by
 theorem same_polarity_not_dual : ¬ Dual A plus plus := by
   rintro ⟨_, _, θ, h⟩
   simp [plus, Term.rename, Term.subst, Term.opposite, Head.opposite] at h
+  cases h.1
 
 private def singleRay : Star σ 1 :=
   fun _ => plus

@@ -31,7 +31,7 @@ theorem insertOmitted_ne {n : Nat} (j : Fin n)
   intro h
   have hv := congrArg Fin.val h
   unfold insertOmitted at hv
-  split at hv <;> simp only [Fin.val_mk] at hv <;> omega
+  split at hv <;> simp only at hv <;> omega
 
 /-- Remove an old ray position other than the consumed slot. -/
 def removeOmitted {n : Nat} (j : Fin n)
@@ -76,7 +76,8 @@ def omitFinPosition {n : Nat} (j : Fin n) :
     by_cases h : p.val.val < j.val
     · simp [h]
     · have h2 : ¬ p.val.val - 1 < j.val := by omega
-      simp [h, h2] <;> omega
+      simp [h, h2]
+      omega
 
 /-- Split the integer interval [0,n+m) at n into two tagged blocks. -/
 def finiteSumForward (n m : Nat) (z : Fin (n + m)) :

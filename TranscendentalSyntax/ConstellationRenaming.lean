@@ -55,7 +55,7 @@ theorem occurs_rename_iff {σ : Signature}
     Occurs (renameRawConstellation ρ Φ) i ↔ Occurs Φ i := by
   unfold Occurs renameRawConstellation
   cases h : Φ i with
-  | none => simp [h]
-  | some star => simp [h]
+  | none => simp
+  | some star => simp
 
 end TranscendentalSyntax.SourceStellar

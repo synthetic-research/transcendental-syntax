@@ -1,6 +1,6 @@
 # Mathematical module ownership and dependency audit
 
-Status: **structural research refactor**, 18 October 2026, draft PR #23. This is not a theorem of source adequacy or a declaration that the research calculus has been definitively selected.
+Status: **structural research refactor**, 18 October 2026, PR #23 (merged). This is not a theorem of source adequacy or a declaration that the research calculus has been definitively selected.
 
 ## Decision
 
@@ -17,7 +17,8 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `ConstellationRenaming` | Raw-star and constellation renaming and alpha-class invariance | `Syntax` |
 | `ConstellationQuotient` | Quotient representative existence and characterization by bijective renaming | `ConstellationRenaming` |
 | `Duality` | Selected colours, duality, duality invariance under α-renaming | `ConstellationRenaming` |
-| `DualitySubstitutionCounterexample` | Concrete source-syntax failure of duality preservation under **arbitrary** substitutions | `Duality` |\n| `PrincipalDualityCounterexample` | Concrete **correct**, ray-injective source diagram whose selected edge's proved **principal** unifier destroys source `Dual` on two surviving rays in the canonical fused RawStar; thesis-equivalence not claimed | `FusionCanonical`, `Correctness`, `DiagramIncidence` |
+| `DualitySubstitutionCounterexample` | Concrete source-syntax failure of duality preservation under **arbitrary** substitutions | `Duality` |
+| `PrincipalDualityCounterexample` | Concrete **correct**, ray-injective source diagram whose selected edge's proved **principal** unifier destroys source `Dual` on two surviving rays in the canonical fused RawStar; thesis-equivalence not claimed | `DualitySubstitutionCounterexample`, `Fusion`, `Correctness`, `DiagramIncidence`, `FusionCanonical` |
 | `Diagrams` | Dependency edges, graph homomorphisms, selected ray ports, valid diagram presentations | `Duality` |
 | `ContractionCarrier` | Selected-edge deletion, merged-vertex carrier, contracted-edge endpoints and walks; proved connectivity and self-loop vertex bijection | `Diagrams`, `Indexing` |
 | `ContractionReindex` | `ContractionFinIndex` certificates and honest `FiniteMultigraph` with proven connectivity *given* bijections | `ContractionCarrier` |
@@ -40,6 +41,7 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `ContractionSourceLabels` | Conditional global-template deletion obstruction; defined source labels under candidate nondeleting fresh template (requires a fresh index) | `ContractionRayPorts`, `ContractionReindex` |
 | `ContractionFreshIndex` | Shift source template indices into positive Nat, reserve zero, preserve original graph homomorphism and source-star labels | `ContractionSourceLabels` |
 | `RayInjectiveSaturation` | Closed ⇒ saturated theorem **only for** the restricted domain | `RayInjectivity` |
+| `PermissiveSaturation` | Degeneracy of ambient saturation: no permissive diagram with an edge is `StructurallySaturated` | `Extension` |
 | `UnderlyingEquations` | Diagram-occurrence-scoped terms, equation family and mathematical solvability | `DiagramQuotient` |
 | `Correctness` | **Distinct** 2020/2022 presentation-level correctness criteria | `UnderlyingEquations`, `FreeRays` |
 | `EquationRenaming` | Local α-renaming of equation scopes and actual problem invariance for raw renaming | `UnderlyingEquations` |
@@ -57,9 +59,9 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `FusionConstellation` | Candidate raw and quotient constellations containing actual fused `RawStar`, with old source templates preserved under +1 shift | `FusionRawStar`, `ContractionFreshIndex` |
 | `FusionCanonical` | Genuine non-loop and loop `RawStar` and candidate constellations with **both** code/index certificates discharged | `FusionConstellation`, `FusionFinPositions` |
 | `Examples` | Independent source syntax/diagram fixtures | `Diagrams` |
-| `SaturationExamples` | Permissive/ray-injective extension, correctness, and shared-port fusion counterexamples | `Correctness`, `RayInjectiveSaturation`, `FusionPorts` |
+| `SaturationExamples` | Permissive/ray-injective extension, correctness, and shared-port fusion counterexamples | `Correctness`, `RayInjectiveSaturation`, `FusionPorts`, `RayLinkInterpretations` |
 
-All source imports are one-way; source modules never import `FiniteModel`. The root `TranscendentalSyntax.lean` is an aggregate import, not a mathematical source or an adequacy proof.
+All source imports are one-way; source modules never import `FiniteModel`. The root `TranscendentalSyntax.lean` is an aggregate import of the primary modules only, not a mathematical source or an adequacy proof; it does not import `FiniteModel`, so `lake build` and CI no longer compile that directory.
 
 **Current status:** the flat primary theory also includes source-independent indexing (`Indexing`, `FusionPositions`) and thesis-motivated edge-incidence work (`DiagramIncidence`) plus source-neutral graph contraction (`ContractionCarrier`), certified Fin reindexing (`ContractionReindex`), surviving incidence/port/coloured-ray transport (`ContractionIncidence`, `ContractionRayPorts`, `ContractionStarTerms`), candidate source-template policies (`ContractionSourceLabels`, `ContractionFreshIndex`), separate one-star loop fusion (`FusionLoop`), arithmetic finite ray numbering (`FusionFinPositions`), injective scope reification (`ScopedReification`), and actual source-star/constellation construction (`FusionRawStar`, `FusionCanonical`, `FusionConstellation`). The historical `FiniteModel/` implementation remains untouched. These additions are not adequacy wrappers around that legacy model.
 

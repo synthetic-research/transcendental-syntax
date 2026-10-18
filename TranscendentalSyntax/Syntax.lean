@@ -1,5 +1,3 @@
-import Lean
-
 /-!
 # Eng–Seiller (2022), §2.2: source stellar syntax
 

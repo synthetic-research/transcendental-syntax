@@ -1,6 +1,6 @@
 # Canonical fused source stars: Lean-checked bridge, 19 October 2026
 
-**Research status:** Source-only mathematical Lean development, draft PR #23. Primary source is Boris Eng, *An exegesis of transcendental syntax*, HAL tel-04179276v2 (18 March 2026), especially §§49.16, 49.27, 49.30–49.38. The user's uploaded typeset PDF was directly examined in the preceding audit. This document describes *our* candidate representation and proofs, not a claim that the thesis specifies the same scope/index encoding.
+**Research status:** Source-only mathematical Lean development, PR #23. Primary source is Boris Eng, *An exegesis of transcendental syntax*, HAL tel-04179276v2 (18 March 2026), especially §§49.16, 49.27, 49.30–49.38. The user's uploaded typeset PDF was directly examined in the preceding audit. This document describes *our* candidate representation and proofs, not a claim that the thesis specifies the same scope/index encoding.
 
 ## What changed
 
@@ -38,10 +38,10 @@ A mathematical substitution `θ` on occurrence-scoped variables constructs the f
 
 What remains **unproved**:
 
-1. Universally construct the finite numeric reindexing of **contracted graph vertices/edges** (the positional theorem for rays does not imply this automatically).
+1. *Done since:* `ContractionFinIndexTotal` constructs the finite numeric reindexing of **contracted graph vertices/edges** for every selected edge (`FiniteMultigraph.canonicalContractionFinIndex`, `FiniteMultigraph.contractToFinite`).
 2. Construct every surviving `DependencyEdge` over the new constellation using the new reindexed selected ray positions; prove the correctly coloured duality and graph-homomorphism source/target laws under the chosen substitution.
 3. Decide formally whether `ScopeCode.forFin` and the global index shift preserve the intended shared-variable semantics *after further contractions*, particularly for source α-quotients and variable scopes in unaffected diagram occurrences.
 4. Reconcile the thesis's printed per-vertex edge-to-ray map at self-loops (§49.16), global dependency-graph free-ray formula (§49.21), and constellation template deletion (§49.33). The present model is an explicit **candidate clarification**, not a source-derived repair.
 5. Derive source-correctness preservation, one-step actualisation equality (§49.37), and exact edge-count completion (§49.38), with proper quotient transport.
 
-**Disposition:** retain PR #23 **draft/unmerged**. The old `fusionLocalSurvivor_iff_unique_position` theorem and the newer raw-star constructions are useful intermediate foundations; the published graph-level fusion and actualisation theorems are not yet certified by Lean.
+**Disposition:** PR #23 was merged on 19 October 2026. The old `fusionLocalSurvivor_iff_unique_position` theorem and the newer raw-star constructions are useful intermediate foundations; the published graph-level fusion and actualisation theorems are not yet certified by Lean.

@@ -4,12 +4,12 @@
 
 > **Primary HAL thesis v2 verified (18 October 2026):** The 443-page typeset `tel-04179276v2` PDF was uploaded and §§49.10–49.38 directly examined. §49.16 explicitly requires per-vertex edge-to-ray injections; §49.33 defines separate inter-vertex and self-loop contraction; §49.38 states **|Eδ|** steps for **correct diagrams**. The type-correctness of §49.33 with repeated source-star occurrences and the global-versus-diagram free-ray formula in §49.21 remain unresolved. See [direct PDF audit](thesis-2023-fusion-audit.md). Do not identify 2020, 2022 and thesis admissibility.
 
-> **Primary-text recheck (18 October 2026):** [Fusion source audit](primary-fusion-source-audit.md) now compares the actual 2020/2022 paper definitions, Lemma 2.24, Theorem 2.25 and the 2023 defense slides. In addition to the verified shared-ray obstruction, it identifies a separate **edge-multiplicity versus equation-set cardinality** issue for the theorem's exact reduction-step count. The **2026 v2 primary PDF is now accessible as an uploaded file**, and its relevant §49 text was independently checked; see the updated thesis audit. PR #23 remains draft.
+> **Primary-text recheck (18 October 2026):** [Fusion source audit](primary-fusion-source-audit.md) now compares the actual 2020/2022 paper definitions, Lemma 2.24, Theorem 2.25 and the 2023 defense slides. In addition to the verified shared-ray obstruction, it identifies a separate **edge-multiplicity versus equation-set cardinality** issue for the theorem's exact reduction-step count. The **2026 v2 primary PDF is now accessible as an uploaded file**, and its relevant §49 text was independently checked; see the updated thesis audit. PR #23 was later merged (19 October 2026) without closing these gates.
 
 > **Source selection (18 October 2026):** This document is a ledger for the **2022 permissive diagram variant**, not proof that its diagram constraint is the unique or latest intended stellar calculus. Eng–Seiller 2020 Definition 18 explicitly demands ray-injectivity; the 2022 Definition 2.16 instead demands simple ray links. The repository now also specifies a quotient-invariant ray-injective subtheory in `RayInjectivity.lean`. See [the source comparison](diagram-source-comparison.md) and [Issue #4](https://github.com/synthetic-research/transcendental-syntax/issues/4) for the revised source-selection gate.
 
 
-**Status: INITIAL mathematical foundations, not a complete source calculus and NOT yet a merge-ready semantic API.**
+**Status: INITIAL mathematical foundations, not a complete source calculus and NOT yet a stable semantic API.**
 
 Source: Boris Eng and Thomas Seiller, *Multiplicative Linear Logic from a Resolution-Based Tile System*, [arXiv:2207.08465v1](https://arxiv.org/pdf/2207.08465). Girard's preliminary sketch and later Eng thesis are distinct research sources.
 
@@ -27,14 +27,16 @@ The original mathematics determines the Lean declarations. No new module imports
 | Def. 2.16 | FiniteMultigraph, GraphHomomorphism, DiagramPresentation, SimpleRayLinks, PresentedDiagram | Nonempty connected multigraph with labelled homomorphism; simple ray-link graph, explicitly NOT ray-degree injectivity; fixed-raw graph-isomorphism quotient is now constructed separately |
 | Defs. 2.4–2.16, representative transport | ConstellationRenaming, Duality, DiagramRenaming | Quotient-level constellation invariance and a **proof of source diagram presentation transport under arbitrary independent bijective renamings of each star**, including selected colours, duality, edge labels and connectivity. This is relative to the explicitly chosen bijective α-convention. |
 | Def. 2.16, graph renaming convention | DiagramIsomorphism, DiagramClassRenaming | Diagram isomorphisms are bijections of graph vertices and edges preserving source-star labels and the unordered ray-port pair of every edge (including orientation flips); reflexivity/symmetry/transitivity are proved and yield a `DiagramClass` quotient **for a fixed raw presentation**. Renaming the raw stars induces a well-defined function between those quotient types. |
-| Def. 2.6 and Convention 2.5, quotient presentations | ConstellationQuotient, ConstellationQuotient | Every indexed quotient-constellation admits a raw presentation (classically); equality of two quotient-level constellations is **equivalent** to a family of independent bijective source-star variable renamings between their raw presentations. This is conditional on the bijective α-choice. |
+| Def. 2.6 and Convention 2.5, quotient presentations | ConstellationQuotient | Every indexed quotient-constellation admits a raw presentation (classically); equality of two quotient-level constellations is **equivalent** to a family of independent bijective source-star variable renamings between their raw presentations. This is conditional on the bijective α-choice. |
 | Def. 2.16, combined equivalence | SourceDiagram | `DiagramOver` packages any raw diagram with an equality witnessing its ambient **quotient-level constellation**; `DiagramOverIso` admits independent graph vertex/edge reindexing and orientation reversal across different raw presentations. The equivalence and canonical `SourceDiagram` quotient are proved. `renamedDiagram_eq` identifies independent bijective α-renamings; `diagramOver_raw_renaming` proves no unrelated star inventories are silently equated. There is **no chosen representative** in this quotient definition. |
 | Notation 2.18 (free rays, closedness) | FreeRays | A port is an actual indexed ray occurrence of the quotient-valued star at the diagram vertex; it is free iff no edge touches it. `freePort_iso_iff`, `diagramClosed_iso_iff`, and `SourceDiagram.closed` prove closedness is a well-defined property of the full source-diagram quotient, independent of alpha representatives and graph isomorphism. An isolated ray in a zero-edge diagram is not closed. This says **nothing about saturation**. |
-| Def. 2.19 / Prop. 2.20, source extension | Extension | Extension is labelled injective graph embedding, including possible additional source-star occurrences and links, not an operational growth grammar. `sourceExtension_all_presentations` proves independence of every raw/graph representative; `sourceExtension_refl`, `sourceExtension_trans` and `sourceExtension_preorder` prove the full relation is a preorder **on the combined source-diagram quotient**. `StructurallySaturated` is defined as maximality with respect to this preorder, with no claim of decidability or old-model adequacy. |
+| Def. 2.19 / Prop. 2.20, source extension | Extension | Extension is labelled injective graph embedding, including possible additional source-star occurrences and links, not an operational growth grammar. `sourceExtension_all_presentations` proves independence of every raw/graph representative; `sourceExtension_refl`, `sourceExtension_trans` and `sourceExtension_preorder` prove the full relation is a preorder **on the combined source-diagram quotient**. `StructurallySaturated` is defined as maximality with respect to this preorder, with no claim of decidability or old-model adequacy. In this occurrence-indexed carrier it is degenerate: `not_structurallySaturated_of_edge` (`PermissiveSaturation`) proves that no diagram with an edge is saturated. |
 | Example 2.13, Def. 2.16 | Examples | Independent positive and negative dual-colour fixtures, a one-vertex diagram, and a connected two-edge fan: the source ray-link graph is simple yet one ray is reused. This formally falsifies the identification of source simplicity with ray-injectivity. |
-| Notation 2.18 / Def. 2.19 (closed vs saturated) | SaturationExamples | Source-only checked counterexample `closed_but_not_saturated`: a one-link closed diagram properly extends to a two-link fan with two separate diagram vertices instantiating the same negative source-star index. The larger ray-link graph remains simple **in the selected occurrence-indexed Lean model** (but is **not** simple under literal template-indexed ray identity). This is a result about our explicitly selected diagram carrier, not proof of unconditional admissibility under printed Definition 2.16; the *distinct-template fan* above is the robust replacement. |
+| Notation 2.18 / Def. 2.19 (closed vs saturated) | SaturationExamples | Source-only checked counterexample `closed_but_not_saturated`: a one-link closed diagram properly extends to a two-link fan with two separate diagram vertices instantiating the same negative source-star index. The larger ray-link graph remains simple **in the selected occurrence-indexed Lean model** (but is **not** simple under literal template-indexed ray identity). This is a result about our explicitly selected diagram carrier, not proof of unconditional admissibility under printed Definition 2.16; the *distinct-template fan* above is the robust replacement. It is one instance of the general `not_structurallySaturated_of_edge`. |
 
-> **Principal residual-duality counterexample (19 October 2026):** [Formal experiment and source-fidelity audit](principal-duality-counterexample.md) finds a ray-injective connected source diagram with valid original dependency links, a free ray, and globally solvable underlying equations, whose selected edge has a mathematically **principal** unifier but whose *actual canonical fused star* contains an original retained link that is **not dual**. The 2020/2022 correctness predicates are both satisfied on our current 2022-style carrier; this is **not** a proof that the full 2020 syntax admits nested colours, or that Eng's §49.33 theorem is false without further primary-source comparison. The proposed unconditional residual-edge homomorphism theorem is **false in the current formal model**.\n\n> **Residual dependency-edge proof gate (19 October 2026):** [New Lean/source audit](residual-dependency-edge-gate.md) formalises a critical difference between **source-star templates** and **individually substituted diagram occurrences**. `ContractionOccurrenceStars` produces actual coloured source rays from the latter; `DualitySubstitutionCounterexample` demonstrates that duality is **not invariant under arbitrary substitution** (without disputing the principal/correct-diagram theorem); `ContractionResidualEdges` assembles an actual valid `PresentedDiagram` **conditional on** precise new ray-membership, duality and faithful-port witnesses. `ContractionFinIndexTotal` now proves that the contracted graph itself can always be represented numerically with no external finite-index certificate. The crucial residual **duality** theorem and source quotient/actualisation correspondence remain unproved.
+> **Principal residual-duality counterexample (19 October 2026):** [Formal experiment and source-fidelity audit](principal-duality-counterexample.md) finds a ray-injective connected source diagram with valid original dependency links, a free ray, and globally solvable underlying equations, whose selected edge has a mathematically **principal** unifier but whose *actual canonical fused star* contains an original retained link that is **not dual**. The 2020/2022 correctness predicates are both satisfied on our current 2022-style carrier; this is **not** a proof that the full 2020 syntax admits nested colours, or that Eng's §49.33 theorem is false without further primary-source comparison. The proposed unconditional residual-edge homomorphism theorem is **false in the current formal model**.
+
+> **Residual dependency-edge proof gate (19 October 2026):** [New Lean/source audit](residual-dependency-edge-gate.md) formalises a critical difference between **source-star templates** and **individually substituted diagram occurrences**. `ContractionOccurrenceStars` produces actual coloured source rays from the latter; `DualitySubstitutionCounterexample` demonstrates that duality is **not invariant under arbitrary substitution** (without disputing the principal/correct-diagram theorem); `ContractionResidualEdges` assembles an actual valid `PresentedDiagram` **conditional on** precise new ray-membership, duality and faithful-port witnesses. `ContractionFinIndexTotal` now proves that the contracted graph itself can always be represented numerically with no external finite-index certificate. The crucial residual **duality** theorem and source quotient/actualisation correspondence remain unproved.
 
 > **Canonical fused source stars (19 October 2026):** [New proof audit](fused-raw-star-bridge.md): `ScopedReification` proves a collision-free finite-occurrence-variable encoding into Nat; `FusionFinPositions` constructs canonical index bijections for the full retained ray inventory, including **one-star two-ray deletion for graph self-loops**; `FusionCanonical` produces actual source `RawStar σ` objects with *no* external representation certificates and installs them in candidate raw/quotient constellations. This closes the local source-star representation gap, **not** the graph dependency-edge/homomorphism or published actualisation-preservation obligations.
 
@@ -54,11 +56,11 @@ This update **preserves** the previously checked non-loop survivor theorem and i
 
 **Important source distinction:** the uploaded HAL 2026 v2 PDF, §49.16, literally uses `δ_v:Neigh(v)→IdRays(δ(v))` on *incident edges* and states that endpoints have distinct assigned rays, even though §49.33 separately allows a *same-vertex* edge contraction using two rays. Taken literally at `v=v′`, the displayed distinctness condition becomes reflexively impossible. Using two edge *ends* is an explicit mathematical clarification by us, **not a source-verified equivalence to the thesis's printed map**. See [thesis v2 audit](thesis-2023-fusion-audit.md).
 
-No unconditional 2022 fusion or 2023 graph contraction has been constructed.
+No unconditional 2022 fusion or 2023 diagram contraction has been constructed; only the underlying graph is contracted (`FiniteMultigraph.contractToFinite` in `ContractionFinIndexTotal.lean`).
 
 ## Formal source-variant comparison (2020 versus 2022)
 
-`SourceStellarRayInjective.DiagramRayInjective` formalises the additional
+`DiagramRayInjective` (in `RayInjectivity.lean`) formalises the additional
 per-diagram-vertex ray-edge injectivity rule explicit in Eng–Seiller 2020
 Definition 18. It is **a restriction of the existing 2022-style source
 domain**, not a replacement source calculus or proof of matching the
@@ -71,11 +73,12 @@ representative independence.
 ray-injective diagrams. In contrast, `StructurallySaturated` quantifies
 over the full 2022-style permissive domain.
 
-`SourceStellarSaturationExamples.base_ray_injective` and
+`SaturationExamples.base_ray_injective` and
 `extended_not_ray_injective` confirm that the formerly proven
 `closed_but_not_saturated` example does not belong to the restricted
-theory. **Neither closed ⇒ saturated nor its negation has been proved
-in that restricted theory.** See `docs/diagram-source-comparison.md`.
+theory. In that restricted theory, `rayInjective_closed_implies_saturated`
+proves closed ⇒ saturated; the converse is not established. See
+`docs/diagram-source-comparison.md`.
 The 2026 thesis v2 primary PDF has now been examined for §§49.10–49.38;
 full adequacy to its diagram and contraction definitions remains unproved.
 In particular, §49.21's dependency-graph degree formula is not yet
@@ -83,7 +86,7 @@ reconciled with the occurrence-local free-port implementation.
 
 ## A verified separation: closedness is not saturation
 
-The independent Lean fixture `SourceStellarSaturationExamples.closed_but_not_saturated`
+The independent Lean fixture `SaturationExamples.closed_but_not_saturated`
 constructs a one-link diagram with the nullary rays `+p(a)` and `-p(a)`
 (the Lean fixture uses a nullary colour `p`, with no explicit argument),
 then extends it by a second graph vertex carrying the same **negative
@@ -104,17 +107,25 @@ ray-index notation remains a fidelity obligation. It is not a theorem
 under the later thesis's stricter ray-injective convention.
 
 This new example is **not** a reproduction of the paper's full
-`2+2` recursive diagram or its actualisation. Source-scoped equations
-and execution are still unformalised.
+`2+2` recursive diagram or its actualisation. Execution is still
+unformalised (source-scoped equations are in `UnderlyingEquations.lean`).
+
+**General form.** The separation is not special to this fixture:
+`not_structurallySaturated_of_edge` (`PermissiveSaturation.lean`) proves
+that in the occurrence-indexed carrier *no* diagram with an edge is
+`StructurallySaturated`, since copying any edge onto a fresh occurrence of
+its target star gives a proper extension. The argument needs the
+occurrence-indexed reading; it does not apply to `TemplateSimpleRayLinks`
+or to the ray-injective subtheory.
 
 ## Source-level underlying equations and correctness variants
 
 - **2020 Definition 22 / 2022 Definition 2.21:** `UnderlyingEquations.lean` defines an independent indexed equation family `DiagramOver.underlyingEquation` and `underlyingProblem` by colour erasure and **diagram-vertex-scoped variables** `ScopedTerm.var v x`. Two distinct diagram occurrences of one source star do not share syntactic variable names; `ScopedTerm.variables_disjoint` proves this directly. The indexed family preserves link multiplicity even if the published problem is mathematically interpreted as a set.
-- `DiagramOver.equationsSolvable` quantifies over all mathematical substitutions and all edge equations; it is not the existing finite solver and is **not yet lifted to the combined α/graph quotient**. `ScopedTerm.mapScope_fromTerm` is the first naturality lemma needed for graph-vertex transport.
-- **2020 Definition 25** includes the extra requirement that a correct diagram have at least one **free ray**. **2022 Definition 2.23** requires only solvability. The new `Correctness.lean` names these separately as `correct2020` and `correct2022`. `correct2020_implies_correct2022` and `closed_not_correct2020` are direct verified consequences; the concrete `SourceStellarSaturationExamples.base_correct2022_not_correct2020` witness is now **Lean-verified** (both CI checks successful at commit `4304e25b`).
+- `DiagramOver.equationsSolvable` quantifies over all mathematical substitutions and all edge equations; it is not the existing finite solver. `EquationInvariance.lean` lifts it to the combined α/graph quotient (`DiagramOverIso.equationsSolvable_iff`, `SourceDiagram.correct2022`); `ScopedTerm.mapScope_fromTerm` was the first naturality lemma needed for that graph-vertex transport.
+- **2020 Definition 25** includes the extra requirement that a correct diagram have at least one **free ray**. **2022 Definition 2.23** requires only solvability. The new `Correctness.lean` names these separately as `correct2020` and `correct2022`. `correct2020_implies_correct2022` and `closed_not_correct2020` are direct verified consequences; the concrete `SaturationExamples.base_correct2022_not_correct2020` witness is now **Lean-verified** (both CI checks successful at commit `4304e25b`).
 - These rules differ even before attempting fusion: `Correct_{2020}` and `Correct_{2022}` need not enumerate the same executed diagrams. The 2020 source also requires nonempty stars and top-level polarised rays, whereas the 2022 signature permits empty stars and internal colours. No full 2020/2022 execution correspondence is claimed.
 - **Thesis §49.16 (primary HAL v2 PDF verified):** in addition to the injection from incident edges into each vertex's local rays, the text imposes an endpoint selected-ray distinctness condition. Our `RayInjectiveDiagram` remains only a **candidate subtheory**: source ray identities for graph loops and repeated star occurrences must still be reconciled before claiming equivalence. §49.21 also raises a separate **global dependency degree versus diagram-free ray** interpretation question.
-- **Next proof obligations:** show that solvability is invariant under per-star α-renaming and undirected graph isomorphism *with transported vertex-variable scopes*, reconcile thesis endpoint identities and the §49.21 free-ray formula, then specify fusion without using the legacy solver.
+- **Next proof obligations:** reconcile thesis endpoint identities and the §49.21 free-ray formula. Solvability invariance under per-star α-renaming and undirected graph isomorphism *with transported vertex-variable scopes* is proved in `EquationInvariance.lean`, and the equation-level part of fusion is specified without the legacy solver in `Fusion.lean`.
 
 ## Principal fusion reduction and witnessed actualisation (18 October 2026)
 
@@ -135,7 +146,7 @@ and execution are still unformalised.
 - `FusionLocalSurvivor` independently characterizes the eligible positions using original finite-star bounds and selected-index exclusion. `fusionLocalSurvivor_iff_unique_position` proves that, when the chosen edge joins **distinct diagram vertices**, each such local survivor corresponds to **exactly one** fused-star index. This is a two-sided positional correspondence rather than a definition by image.
 - `fusedStarRay` instantiates the full **coloured** source rays in original occurrence-specific variable scopes. `fusedStarRay_subst_comp` and `fusedStarRay_afterEquationFusion` show that sequential substitution agrees pointwise with the composed principal solution for **all** surviving local rays, not merely for globally free rays.
 - `rayInjective_fusion_endpoint_trace` packages the previously established port-safety theorem for every remaining edge in the restricted ray-injective domain.
-- **Not yet established:** this is a *scoped intermediate star family*, not a source `Star σ n` or a new connected `DiagramOver`. The proof neither re-encodes occurrence scopes as fresh natural-number variables nor constructs a quotient-compatible graph contraction; loops, cycle edges, full residual free rays, and non-ray-injective source rules remain distinct gates.
+- **Not yet established:** this is a *scoped intermediate star family*, not a source `Star σ n` or a new connected `DiagramOver`. The proof does not construct a quotient-compatible graph contraction (re-encoding occurrence scopes as Nat variables was added later, in `ScopedReification` and `FusionRawStar`); loops, cycle edges, full residual free rays, and non-ray-injective source rules remain distinct gates.
 
 **`Fusion.lean` — verified algebraic component (CI green `557c65ac`):**
 - `ScopedEquation.PrincipalUnifier` represents a genuine MGU property: every solution of the selected equation must factor through it. Merely knowing `equationsSolvable` is not enough.
@@ -150,7 +161,7 @@ and execution are still unformalised.
 - The subsequent `actualisations_mutual_instances` theorem expresses equivalence between outputs of any two principal solutions via *mutual instantiation*, rather than asserting literal equality. Both CI checks passed at `fa79e907`.
 
 **Source fidelity limits:**
-1. **No graph contraction yet.** Edge contraction must merge distinct diagram occurrences, remove only the consumed rays, preserve the other ports/links with new indices, and propagate the MGU. Loops, ray reuse and the 2020 ray-injective restriction need separately justified cases.
+1. **No diagram contraction yet.** `ContractionCarrier` and `ContractionFinIndexTotal` now contract the underlying graph, but a contracted source diagram must merge distinct diagram occurrences, remove only the consumed rays, preserve the other ports/links with new indices, and propagate the MGU. Loops, ray reuse and the 2020 ray-injective restriction need separately justified cases.
 2. **No principal-unifier existence/algorithm theorem** has been proved in the independent source calculus, nor a fusion step expressed as a quotient-level source diagram operation.
 3. The residual family is still relative to a representative diagram and a **principal-solution witness**. Its equivalence under `DiagramOverIso`, including α-renaming and output residual-star quotient choice, remains unproved. Mutual instantiation is not silently identified with the chosen `AlphaEq` bijective-renaming equivalence.
 4. `FreePort` is indexed by graph-vertex occurrence and ray position. We have not yet supplied the finite indexed-star encoding or established source execution, multiplicity, and the published Lemma 2.24/Theorem 2.25.
@@ -160,7 +171,7 @@ and execution are still unformalised.
 
 > **Robust replacement (Lean CI green at `725a702d`).** `distinctTemplateFan` uses **three different source-star indices 0, 1, 2** (the latter two may have identical terms). The selected ray pairs `(0,0)–(1,0)` and `(0,0)–(2,0)` are distinct **under both** interpretations. Lean proves `distinctTemplateFan_template_simple`, `distinctTemplateFan_correct2022` and `distinctTemplateFan_robust_fusion_obstruction`: even with the stricter literal indexing, a graph-simple, solvable fan has no literal port-preserving residual when its shared positive ray is consumed. This does **not** prove every possible alternative fusion rewrite fails.
 
-> **Exact characterization.** `FusionPorts.all_fusionPortSafe_iff_rayInjective` proves that *all edges* admit literal port-preserving residual traces exactly when the diagram is ray-injective. This is a theorem about port survival, **not** graph contraction, output quotient or authorial intention. 2020 Definition 18 explicitly enforces injectivity; the available **secondary indexed thesis transcription** of §49.16 also reports injection, but the primary thesis PDF remains unavailable for independent verification.
+> **Exact characterization.** `FusionPorts.all_fusionPortSafe_iff_rayInjective` proves that *all edges* admit literal port-preserving residual traces exactly when the diagram is ray-injective. This is a theorem about port survival, **not** graph contraction, output quotient or authorial intention. 2020 Definition 18 explicitly enforces injectivity; the available **secondary indexed thesis transcription** of §49.16 also reports injection, and the primary v2 PDF has since confirmed it (§49.16; see the [thesis audit](thesis-2023-fusion-audit.md)).
 
 
 ## Source fusion port-survival obstruction: a correct two-edge fan (18 October 2026)
@@ -239,7 +250,7 @@ substitution and then calls stars α-equivalent when *there exists*
 a renaming from one star to another. The definition does not explicitly
 say "bijective". Under the literal unrestricted-function interpretation,
 this **is not a symmetric relation**, as the Lean theorem
-`SourceStellarAlphaAudit.oneWayRenaming_not_symmetric` proves:
+`AlphaAudit.oneWayRenaming_not_symmetric` proves:
 
 - `[X₀,X₁]` can be renamed to `[X₀,X₀]`;
 - `[X₀,X₀]` cannot be renamed to `[X₀,X₁]`.
@@ -254,12 +265,12 @@ not silently asserted to follow from Notation 2.4.
 ## Missing obligations — do not hide them behind wrappers
 
 1. **Resolved for the bijective interpretation:** `SourceDiagram` is the quotient of all validated raw presentations of the *same α-constellation* by labelled undirected graph isomorphism; `renamedDiagram_eq` and `diagramOver_raw_renaming` connect it to the earlier per-star α-renaming and source diagram invariance theorems. Remaining work is reconciling the published Notation 2.4's broader ambiguity and proving faithful compatibility of future operations with this combined quotient. The ray-occurrence indexing in Definition 2.16 deserves a further source audit where `δ` repeats the same star at distinct graph vertices.
-2. **Source free rays, closedness, and the extension preorder are now formalised on canonical source diagram classes**, with graph-isomorphism/α-presentation invariance and reflexivity/transitivity proved. Structural saturation is defined as maximality. Still open: validate nontrivial genuine source extensions (especially cycles, same-occurrence links and repeated stars) against published examples, compare closedness to saturation without conflating them, and prove further source properties rather than deriving them from existing implementation.
+2. **Source free rays, closedness, and the extension preorder are now formalised on canonical source diagram classes**, with graph-isomorphism/α-presentation invariance and reflexivity/transitivity proved. Structural saturation is defined as maximality; on the permissive carrier it is degenerate (`not_structurallySaturated_of_edge`). Still open: validate nontrivial genuine source extensions (especially cycles, same-occurrence links and repeated stars) against published examples, compare closedness to saturation without conflating them, and prove further source properties rather than deriving them from existing implementation.
 3. **Resolved for bijective α and the selected source grammar:** underlying-equation formation, diagram-isomorphism-invariant solvability and quotient-lifted correctness; principal edge-equation reduction and exact-free-port principal actualisation. **Source-indexing audit:** the original repeated-template fan is not template-simple, but a separate three-index fan is simple under both interpretations. **Negative result:** `FusionPorts.lean` and the solvable two-edge fan prove that straightforward port-preserving contraction is **not total on the permissive 2022-correct domain** when remaining links reuse a consumed ray occurrence. **Still open:** interpretation of that source ambiguity, contracted diagram formation, output quotient invariance, MGU existence, and Lemma 2.24/Theorem 2.25.
 4. Define execution from correct saturated source diagrams and quantify its output/witness identity and multiplicities (Definitions 2.26–2.29).
 5. Independently define MLL proof structures, vehicles and cut reduction and establish source-to-implementation simulation.
 6. Reconcile later Eng/Girard alternatives, notably the meaning of ray links and variable α-equivalence.
 
-## Merge gate
+## Stable-API gate
 
 Do not present a green Lean build as adequacy. Before a stable API: resolve the source's ambiguous α-renaming convention and duplicated-star ray indexing; validate the now-proved source extension preorder and saturation definition on genuine published examples; reconcile source-version differences, finish the graph-contraction and output-quotient parts of fusion/actualisation, then formalise execution and prove its invariance; reproduce nontrivial published diagram/execution examples; and establish a genuine source-to-executable correspondence theorem for an explicitly restricted fragment. The **combined bijective source-diagram quotient** and its closedness judgment now exist and compile, but they do not yet prove those later obligations. The bijective representative-transport lemma is **proved**, but none of those broader gates follows from it. Existing Lean results are potential implementation lemmas, not the definitions of mathematical execution.

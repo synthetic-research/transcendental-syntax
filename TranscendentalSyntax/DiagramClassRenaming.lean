@@ -30,8 +30,7 @@ def DiagramIso.rename {σ : Signature}
     exact i.starLabel v
   rayLink := by
     intro e
-    simpa only [DiagramPresentation.rename_leftPort,
-      DiagramPresentation.rename_rightPort] using i.rayLink e
+    exact i.rayLink e
 
 /-- A rigorously well-defined map on **isomorphism classes**, rather
     than a function defined on arbitrary representative edge lists. -/

@@ -1,5 +1,3 @@
-import Lean
-
 /-!
 # Generic type-index isomorphism
 

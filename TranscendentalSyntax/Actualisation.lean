@@ -321,7 +321,7 @@ theorem DiagramOver.no_actualisation_index_of_closed
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
     (hc : DiagramClosed δ) :
-    ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+    ∀ _p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
       False := by
   intro p
   exact hc ⟨p.val, p.property⟩

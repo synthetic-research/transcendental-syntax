@@ -123,7 +123,7 @@ def DiagramOver.reindexedContractionVertexLabels
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (fresh : Nat) (fused : RawStar σ) :
+    (fresh : Nat) (_fused : RawStar σ) :
     Fin indices.vertexCount → Nat :=
   fun v => δ.contractedVertexSourceLabel e₀ fresh
     (indices.vertex.forward v)

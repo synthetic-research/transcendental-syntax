@@ -65,13 +65,11 @@ theorem selected_dual : Dual A leftSelected rightSelected := by
   · exact Or.inl (Or.inl rfl)
   · exact Or.inl (Or.inl rfl)
   · simp [leftSelected, rightSelected, g, Term.subst, Term.rename,
-      Term.opposite]
-    constructor
-    · rfl
-    · funext i
-      apply congrArg (Term.app (.plain 1))
-      funext j
-      exact Fin.elim0 j
+      Term.opposite, Head.opposite]
+    funext i
+    apply congrArg (Term.app (.plain 1))
+    funext j
+    exact Fin.elim0 j
 
 /-- The retained link is separately source-dual before unification:
 its left variable can be instantiated with a *coloured* positive g. -/
@@ -80,14 +78,12 @@ theorem retained_dual : Dual A leftRetained rightRetained := by
   · exact Or.inl (Or.inr (Or.inr rfl))
   · exact Or.inl (Or.inr (Or.inr rfl))
   · simp [leftRetained, rightRetained, positiveG, negativeG,
-      Term.subst, Term.rename, Term.opposite]
-    constructor
-    · rfl
-    · funext i
-      apply congrArg (Term.app
-        (.colour true 1 (Or.inr (Or.inl rfl))))
-      funext j
-      exact Fin.elim0 j
+      Term.subst, Term.rename, Term.opposite, Head.opposite]
+    funext i
+    apply congrArg (Term.app
+      (.colour true 1 (Or.inr (Or.inl rfl))))
+    funext j
+    exact Fin.elim0 j
 
 /-- Selected underlying equation X=g, lifted through the plain
 function symbol used at the coloured link's root. -/
@@ -112,13 +108,11 @@ def selectedPrincipal :
   solves := by
     simp [ScopedEquation.Satisfied, mgu, selectedEquation,
       leftSelected, rightSelected, g,
-      Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst]
-    constructor
-    · rfl
-    · funext i
-      apply congrArg (ScopedTerm.app (.plain 1))
-      funext j
-      exact Fin.elim0 j
+      Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
+    funext i
+    apply congrArg (ScopedTerm.app (.plain 1))
+    funext j
+    exact Fin.elim0 j
   principal := by
     intro η hη
     refine ⟨η, ?_⟩
@@ -130,8 +124,8 @@ def selectedPrincipal :
           have hq := hη
           simp [ScopedEquation.Satisfied, selectedEquation,
             leftSelected, rightSelected, g, Term.underlying,
-            ScopedTerm.fromTerm, ScopedTerm.subst] at hq
-          have h0 := congrFun hq.2 (0 : Fin 1)
+            ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying] at hq
+          have h0 := congrFun hq (0 : Fin 1)
           apply h0.trans
           apply congrArg (ScopedTerm.app (.plain 1))
           funext j
@@ -153,13 +147,11 @@ theorem solves_retained :
       retainedEquation := by
   simp [ScopedEquation.Satisfied, selectedPrincipal, mgu,
     retainedEquation, leftRetained, rightRetained, g, negativeG,
-    Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst]
-  constructor
-  · rfl
-  · funext i
-    apply congrArg (ScopedTerm.app (.plain 1))
-    funext j
-    exact Fin.elim0 j
+    Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
+  funext i
+  apply congrArg (ScopedTerm.app (.plain 1))
+  funext j
+  exact Fin.elim0 j
 
 /-- The duality that existed at the retained link does not survive
 the selected *principal* unifier: the uncoloured g in the resulting
@@ -171,8 +163,8 @@ theorem principal_breaks_retained_dual :
       (Term.subst (fun _ => g) rightRetained) := by
   rintro ⟨_, _, η, heq⟩
   simp [leftRetained, rightRetained, g, negativeG,
-    Term.rename, Term.opposite, Term.subst] at heq
-  have hc := congrFun heq.2 (0 : Fin 1)
+    Term.rename, Term.opposite, Term.subst, Head.opposite] at heq
+  have hc := congrFun heq (0 : Fin 1)
   cases hc
 
 /-!
@@ -419,13 +411,11 @@ private theorem diagramMgu_solves_selected :
   rw [selectedEquation_graph]
   simp [ScopedEquation.Satisfied, diagramMgu, leftSelected,
     rightSelected, g, Term.underlying,
-    ScopedTerm.fromTerm, ScopedTerm.subst]
-  constructor
-  · rfl
-  · funext i
-    apply congrArg (ScopedTerm.app (.plain 1))
-    funext j
-    exact Fin.elim0 j
+    ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
+  funext i
+  apply congrArg (ScopedTerm.app (.plain 1))
+  funext j
+  exact Fin.elim0 j
 
 private theorem diagramMgu_solves_retained :
     ScopedEquation.Satisfied diagramMgu
@@ -433,13 +423,11 @@ private theorem diagramMgu_solves_retained :
   rw [retainedEquation_graph]
   simp [ScopedEquation.Satisfied, diagramMgu, leftRetained,
     rightRetained, negativeG, g, Term.underlying,
-    ScopedTerm.fromTerm, ScopedTerm.subst]
-  constructor
-  · rfl
-  · funext i
-    apply congrArg (ScopedTerm.app (.plain 1))
-    funext j
-    exact Fin.elim0 j
+    ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
+  funext i
+  apply congrArg (ScopedTerm.app (.plain 1))
+  funext j
+  exact Fin.elim0 j
 
 /-- The concrete connected, ray-injective, simple-link graph's
 **complete** underlying equation family is solvable by one *common*
@@ -512,8 +500,8 @@ def diagramSelectedPrincipal :
         rw [selectedEquation_graph] at hq
         simp [ScopedEquation.Satisfied, leftSelected,
           rightSelected, g, Term.underlying,
-          ScopedTerm.fromTerm, ScopedTerm.subst] at hq
-        have h0 := congrFun hq.2 (0 : Fin 1)
+          ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying] at hq
+        have h0 := congrFun hq (0 : Fin 1)
         apply h0.trans
         apply congrArg (ScopedTerm.app (.plain 1))
         funext j
@@ -532,13 +520,13 @@ def diagramSelectedPrincipal :
 /-- The *unconsumed* left endpoint of the second link, as an
 original-index survivor of selected edge zero. -/
 private def survivorLeft : δ.FusedStarPositions (0 : Fin 2) :=
-  .inl ⟨(1 : Fin 3), by decide⟩
+  .inl ⟨(1 : Fin 3), (by decide : (1 : Fin 3) ≠ 0)⟩
 
 /-- The *unconsumed* right endpoint of the second link, from the other
 original star; the two survivors remain distinct even when they
 become ends of one graph self-loop. -/
 private def survivorRight : δ.FusedStarPositions (0 : Fin 2) :=
-  .inr ⟨(0 : Fin 2), by decide⟩
+  .inr ⟨(0 : Fin 2), (by decide : (0 : Fin 2) ≠ 1)⟩
 
 /-- Actual new source term in the **canonical fused RawStar**, not a
 separate hypothetical post-substitution formula. -/
@@ -559,10 +547,8 @@ theorem fusedLeftTerm_eq :
   rw [δ.nonloopCanonicalRawStar_ray (0 : Fin 2)
     diagramMgu survivorLeft]
   simp [DiagramOver.fusedStarRay, survivorLeft,
-    δ, diagram, presentation, hom, graph, edge0, rayL0, rayL1,
-    leftRetained, diagramMgu, g, ScopedTerm.fromTerm,
-    ScopedTerm.subst, ScopedTerm.toSource, ScopeCode.forFin,
-    Term.subst]
+    δ, diagram, presentation, hom, graph, edge0, rayL0,
+    leftRetained, g, ScopeCode.forFin, Term.subst]
   apply congrArg (Term.app (.colour true 2 (Or.inr (Or.inr rfl))))
   funext i
   apply congrArg (Term.app (.plain 1))
@@ -578,10 +564,8 @@ theorem fusedRightTerm_eq :
   rw [δ.nonloopCanonicalRawStar_ray (0 : Fin 2)
     diagramMgu survivorRight]
   simp [DiagramOver.fusedStarRay, survivorRight,
-    δ, diagram, presentation, hom, graph, edge0, rayR0, rayR1,
-    rightRetained, negativeG, diagramMgu, g,
-    ScopedTerm.fromTerm, ScopedTerm.subst,
-    ScopedTerm.toSource, ScopeCode.forFin, Term.subst]
+    δ, diagram, presentation, hom, graph, edge0, rayR0,
+    rightRetained, negativeG, g, ScopeCode.forFin, Term.subst]
   apply congrArg (Term.app (.colour false 2 (Or.inr (Or.inr rfl))))
   funext i
   apply congrArg (Term.app (.colour false 1 (Or.inr (Or.inl rfl))))
@@ -619,9 +603,9 @@ theorem no_common_coloured_link_solution :
           Term.subst η (Term.opposite rightRetained) := by
   rintro ⟨η, hSelected, hRetained⟩
   simp [leftSelected, rightSelected, leftRetained, rightRetained,
-    negativeG, g, Term.subst, Term.opposite] at hSelected hRetained
-  have hs := congrFun hSelected.2 (0 : Fin 1)
-  have hr := congrFun hRetained.2 (0 : Fin 1)
+    negativeG, g, Term.subst, Term.opposite, Head.opposite] at hSelected hRetained
+  have hs := congrFun hSelected (0 : Fin 1)
+  have hr := congrFun hRetained (0 : Fin 1)
   rw [hs] at hr
   cases hr
 
