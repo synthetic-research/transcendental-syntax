@@ -1,35 +1,61 @@
-# Eng 2023 thesis: §49 source audit from indexed 2023 transcription
+# Eng thesis §49: direct audit of the 2026 HAL v2 PDF
 
-Date: 18 October 2026. **Evidence grade: indexed third-party reproduction of the original 2023 manuscript, *not* direct examination of the HAL PDF.** The official [HAL record](https://hal.science/tel-04179276) and [file URL](https://hal.science/tel-04179276/file/main.pdf) both return an Anubis access denial to the current research tools. A full text excerpt of the 2023 manuscript is indexed from [this Scribd reproduction](https://www.scribd.com/document/766793480/Main); the quoted section/figure numbers below come from that reproduction. Direct HAL PDF page verification is **pending**. A newer HAL v2 was deposited March 18, 2026; its author's note says English prose was corrected, with mathematical content unchanged. Avoid presenting the scraped 2023 transcription as primary PDF verification.
+**Primary-source status, 18 October 2026: VERIFIED IN UPLOADED TYPESET PDF.** The researcher provided the actual 443-page *An exegesis of transcendental syntax*, cover marked **HAL tel-04179276v2, submitted 18 March 2026**. The edition note (PDF p. 5, printed p. 4) states that only English prose was revised, with **no changes to definitions, proofs, technical content or scientific claims**. Sections §49.10–§49.38 were extracted and checked against rendered pages of this **primary v2 typeset PDF**; the older third-party 2023 transcription is no longer the evidence basis for the findings below. We have not read and audited the *entire* 443-page thesis.
 
-## Source-level differences already relevant to draft PR #23
+Official records: [HAL v2](https://hal.science/tel-04179276v2), [HAL record](https://hal.science/tel-04179276).
 
-| Manuscript anchor | What the indexed 2023 manuscript states | Consequence |
-| --- | --- | --- |
-| §49.10 | Dependency multigraph has edges indexed by unordered ray-position pairs in **source-star indices** | Keep source dependency edges separate from **diagram-occurrence** ray memberships |
-| §49.16, pp. 234–235 | A diagram adds **for each diagram vertex** `v` an injection `δᵥ : Neigh(v) → IdRays(δ(v))`, assigning each incident edge a ray at that occurrence, plus endpoint selected-ray distinctness | The 2022 graph-simple two-edge fan is **not** thesis-admissible. Our restricted `DiagramRayInjective` captures one substantial condition but is **not an adequacy proof** of the full thesis diagram definition |
-| §49.18, pp. 235–236 | Explains why loops and repeated occurrences of **the same source star** make an undirected dependency edge ambiguous; the diagram's per-vertex injections identify the chosen endpoint rays | Our `DependencyEdge` ordered source/target occurrence rays addresses the issue structurally, but we must test loop orientation and repeats against the thesis rule |
-| §49.27 | Equation `eq(e)` uses independent variable renamings **by diagram vertex**; `Prob(δ) = {eq(e) | e ∈ Eδ}` is printed as a set | Our `ScopedTerm` represents the occurrence-scoping, but our indexed family retains edge multiplicity intentionally |
-| §49.30 | Fusion of **two stars** removes one selected ray from each and applies a solution substitution to the remaining rays, with separate α-renaming convention | `FusionStar.lean` implements a conditional occurrence-scoped analogue, not a source-star or diagram contraction |
-| §49.32 | Associativity of fusion **if all fusions succeed**; proof explicitly assumes **unique ray connections** | Algebraic composition in `Fusion.lean` is relevant but cannot supply an unconstructed graph map |
-| §49.33, pp. 240–241 | Distinct-vertex contraction merges their occurrences and reconnects remaining bonds; **same-vertex contraction is a separate case**, deleting only the edge and two rays from that existing star, substituting the solved equation | This is a **source-specified loop branch**, not an invented workaround. Formalise it distinctly. Preserve an edge that *becomes* a graph-vertex loop after a non-loop contraction if its ray endpoints remain separate |
-| §49.34 | Defines actualisation for **correct** diagrams, where underlying problem solvable | Matches our thesis-targeted domain `correct2022` for this one aspect |
-| §49.35–§49.37 | Termination, confluence and one-step actualisation preservation are stated; argument uses unification confluence and fusion associativity | These are proof targets, not yet Lean results for graph contraction |
-| §49.38 | For **all correct diagrams**, asserts exactly **`|Eδ|` contraction steps**, not `|Prob(δ)|` | This addresses the separate 2022 **equation-set cardinality** concern by explicitly using graph-edge cardinality |
+**Page convention below:** “PDF p.” counts the first PDF page as 1, which is one above the thesis's printed page number around Chapter 7.
 
-### A further textual ambiguity in §49.33: global source template versus local occurrence
+## Confirmed source definitions
 
-For a contraction between distinct diagram vertices `v` and `v′` labelled by constellation indices `i` and `i′`, the indexed transcription says the new constellation's index set is `IΦ′ = IΦ − {i,i′}`, adds one fused star at a fresh index `i_w`, sets `δ′(w)=i_w`, and leaves other occurrence labels `δ′(x)=δ(x)`. This interacts nontrivially with the source's **explicitly permitted repeated occurrences**: some third diagram vertex `u ≠ v,v′` may have `δ(u)=i`, so merely removing template index `i` from the ambient constellation would make its unchanged label undefined.
+| Thesis anchor | PDF pages | Primary text (verified in v2 PDF) | Formalization implication |
+| --- | --- | --- | --- |
+| §48.14 | 232 | `IdRays(Φ) = {(i,j) | i ∈ IΦ, j ∈ IΦ[i]}`; the constellation is indexed, possibly infinite | Separate source-template ray identities from ray *occurrences* at diagram vertices |
+| §49.10, §§49.12–49.14 | 234–236 | Dependency graph has star-index vertices and unordered ray pairs as edges; `deg^Φ_C` counts neighbouring rays **in the constellation dependency graph** | Global dependency degree must not be silently identified with a diagram-local edge incidence count |
+| §49.16 | 236–237 | Connected nonempty finite multigraph with maps to dependency graph **and**, for each diagram vertex `v`, an injection `δ_v : Neigh(v) → IdRays(δ(v))` assigning each incident edge a chosen ray; a further selected-endpoint distinctness clause | Ray-link *simplicity alone* is insufficient; the 2022 shared-ray fan is inadmissible under the **thesis definition**. The existing `DiagramRayInjective` is a candidate restriction, not a theorem of full thesis equivalence |
+| §49.18 and Figure 49.4 | 237–238 | Two distinct occurrences of **the same source star** are explicitly permitted; an undirected template dependency link does not identify which occurrence supplied each ray | Link-endpoint occurrence identities require explicit data; loops and orientations require special care |
+| §49.21 | 238 | Prints `free(δ) := multiset{r ∈ IdRays(Φ) | deg^Φ_C(r)=0}`, referencing the **dependency graph degree**, not the selected diagram edge incidence | This is an **additional source-fidelity tension**: it appears to count globally disconnected template rays even though the prose calls these free rays *of a diagram*. Our `FreeRays.lean` uses occurrence-local unused ports. Resolve the relation with duplicated occurrences/unused connectable rays before claiming equivalence |
+| §49.27 | 239 | Edge equations get **per-diagram-vertex** variable renaming; `Prob(δ)={eq(e) | e ∈ Eδ}` written as an extensional set | `ScopedTerm` correctly separates variable scopes in intent; Lean edge-indexed family retains multiplicities intentionally |
+| §49.30, §49.32 | 240–242 | Two-star fusion deletes selected rays, applies unifier, and the associativity lemma assumes all relevant fusions succeed; proof explicitly says rays are uniquely connected | Conditional algebraic composition does not substitute for graph construction |
+| §49.33 | 242 | Defines separate **distinct-vertex contraction** (merged occurrence/reconnected remaining edges) and **same-vertex contraction** (delete one edge and both of its rays at the existing vertex) | Need distinct formal constructors for contracted graph and local loop rewrite, both with exact old/new ray-position correspondences |
+| §49.34–§49.37 | 243–244 | Actualisation defined for **correct** diagrams (solvable `Prob(δ)`); termination, confluence and one-step actualisation invariance stated | Formal proof targets, not yet supplied by PR #23 |
+| §49.38 | 244 | For **correct** diagrams states exactly **`|Eδ|`** contraction steps to actualisation | The 2022 `|P(δ)|` equation-set cardinality concern **does not apply to the thesis statement**; edge identities still matter |
 
-This is a **textual tension to investigate** with the original typeset PDF and a concrete occurrence-repetition example. It is *not yet a formal counterexample* nor proof the thesis is incorrect. Possible resolutions may involve treating the updated constellation as a local working inventory or freshening all occurrence labels, but the transcription does not itself authorize any one interpretation. Do not silently implement one.
+## Substantive open issues now independently visible in the typeset PDF
 
-### Precise target for next research iteration
+### (1) Source-template deletion versus repeated diagram occurrences, §49.33
 
-1. Seek direct primary PDF verification of §49.16–§49.38 (both HAL v1 and v2 as practical), especially formulas in §49.33 for repeated template occurrences and the same-vertex case.
-2. Keep **2020, 2022 and thesis-2023** diagram admissibility separate. For thesis fidelity formalize per-vertex injections and endpoint distinctness, not only simple ray-link graphs.
-3. Give independent **same-vertex** fusion and **distinct-vertex** contraction constructions; do not duplicate a star occurrence for a selected self-loop.
-4. Prove graph contraction preserves the injective per-vertex ray assignment, connectedness, and well-typed edge labels, including resulting graph loops.
-5. Preserve edge identities, using the thesis's exact `|Eδ|` step count. Duplicate-equation fixture remains useful as a historical comparison with 2022, but it no longer blocks the **2023** theorem's literal step-count statement.
-6. Verify the diagram/constellation label-repacking rule before claiming full thesis equivalence.
+For distinct vertices `v,v′` mapped to template star indices `i,i′`, the printed contraction sets
+`IΦ′ := IΦ − {i,i′}`, specifies a fresh `i_w ∉ IΦ` and `Φ′[i_w]` as the fused star, puts `δ′(w)=i_w`, and keeps `δ′(x)=δ(x)` at other vertices.
 
-**Disposition:** PR #23 remains draft. The indexed manuscript resolves the *shared-ray* and *step-count* version-selection issues for the thesis statement, but new graph/representation proof obligations remain.
+**Two immediate literal typing questions:**
+- The displayed definition omits adjoining `{i_w}` to `IΦ′`, yet tries to evaluate `Φ′` at `i_w` and use it as a vertex label. This likely requires an implicit fresh-index insertion but should be formalized explicitly rather than assumed.
+- Repeated occurrences are allowed by §49.18/Figure 49.4. If an unaffected occurrence `u` shares `δ(u)=i`, the global deletion of `i` leaves `δ′(u)=i` without that star in `Φ′`. It is not enough to simply add the fresh index. We need occurrence-local repacking or another **sourced** account of constellation updates.
+
+Neither issue proves the underlying intended operation is impossible. They show that the printed formula is not directly a well-typed implementation specification under the literal global constellation reading.
+
+### (2) Free rays of a diagram versus globally unconnectable rays, §49.21
+
+The displayed formula is **exactly** in terms of `deg^Φ_C` defined in §49.13 on the *entire dependency graph*. As written it does not mention `Gδ`, its edge set or the per-vertex `δ_v` injections in the membership condition, and ranges over `IdRays(Φ)`, **not** a sum of port occurrences in `Vδ`. Therefore, its relationship to free ray occurrences in a selected (possibly repeated-star) diagram is not established by the displayed formula.
+
+**Potential intended meanings to test, not to assume:** “globally free” means incapable of any dependency link (as in §49.14), versus “diagram free” means an occurrence not used by a *selected link* (as in existing Lean `FreeRays.lean`). These predicates differ whenever a connectable ray goes unused in a selected diagram, and duplication creates another multiplicity discrepancy. This is a **separate theorem-domain/source-interpretation gate** from §49.33.
+
+### (3) Exact ray reindexing and loops, §49.33
+
+The printed distinct-vertex update redirects edge endpoints to `(i_w,j′)` while the fused star consists of a new indexed family of residual rays from both sides. A rigorous implementation needs a **tagged old-port to new-ray-index map** for all survivors, including original positions that collide numerically across the two old stars. `FusionStar.fusedStarOriginalPort` is a first step but there is no new source `Star` yet.
+
+Self-loops are explicitly addressed by the *second branch* of §49.33; neither the paper nor our current `FusionStar` justifies applying the non-loop two-star disjoint sum to a self-loop. The proof must allow other graph edges to become **vertex loops** with distinct surviving ray ports.
+
+### (4) Relation to the 2022 paper
+
+The thesis solves two **version-specific** obstacles we previously identified: it explicitly enforces locally injective edge-to-ray use (§49.16), and it states the exact-step theorem for **correct** diagrams in **`|Eδ|` steps** (§49.38). It does **not** prove that the less restrictive 2022 diagram grammar is equivalent, or repair 2022's shared-ray case automatically.
+
+## Immediate research disposition
+
+1. **Source-fidelity first:** specify the thesis's indexed template ray and occurrence-level per-vertex injection separately; inspect the global-vs-local free-ray distinction against actualisation and source examples.
+2. Design and test the `IΦ′` / repeated-occurrence index-domain counterexample before claiming well-typed graph contraction.
+3. Construct two different contraction branches: distinct endpoints and self-loop; use tagged surviving positions, preserve every remaining edge, and check connectivity, duality, ray injections and the source diagram domain.
+4. Prove invariance of actualisation at the correct equivalence/quotient level; require an exact `|Eδ|` reduction theorem only after it.
+5. Keep the 2020, 2022, and thesis variants **explicitly separate**.
+
+**PR #23 remains draft/unmerged.** The v2 primary PDF is now available and the source comparison is upgraded from transcription-based to verified primary text for the pages listed, not for the entire thesis.
