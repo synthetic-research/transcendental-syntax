@@ -69,3 +69,4 @@ import TranscendentalSyntax.UnificationDecisionExamples
 import TranscendentalSyntax.StellarDecisionExamples
 import TranscendentalSyntax.UnificationProgress
 import TranscendentalSyntax.UnificationWeight
+import TranscendentalSyntax.UnificationTermination
