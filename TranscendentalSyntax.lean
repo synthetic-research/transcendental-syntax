@@ -72,3 +72,4 @@ import TranscendentalSyntax.UnificationWeight
 import TranscendentalSyntax.UnificationTermination
 
 import TranscendentalSyntax.UnificationInduction
+import TranscendentalSyntax.UnificationFuelLifting
