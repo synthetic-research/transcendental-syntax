@@ -188,7 +188,6 @@ theorem solves_local_iff_flattened
     funext occ x
     exact flattenSolution_on ρ occ x
   rw [hfun]
-  exact Iff.rfl
 
 /-- Under independent link well-formedness, the original joint-correctness
     judgment is equivalent to satisfiability of one compiled finite
