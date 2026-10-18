@@ -326,4 +326,56 @@ theorem DiagramOver.no_actualisation_index_of_closed
   intro p
   exact hc ⟨p.val, p.property⟩
 
+
+/-- If the equation remaining after a selected fusion step has a
+principal solution, composing it with the selected edge's principal
+unifier gives a principal solution of the *original diagram problem*.
+This only composes the mathematical equation problems; it does not
+postulate the existence of a fused source diagram. -/
+def DiagramOver.PrincipalProblemSolution.afterEquationFusion
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u)) :
+    δ.PrincipalProblemSolution := by
+  let w := ScopedEquation.PrincipalFamilySolution.afterFusion
+    (fun e => δ.underlyingEquation e) e₀ u r
+  exact {
+    substitution := w.substitution
+    solves := w.solves
+    principal := w.principal
+  }
+
+/-- The original diagram's *fully coloured free-ray* actualisation
+computed from the composed principal solution agrees pointwise with
+substituting the selected edge MGU first, then the principal residual
+equation solution. This is a verified fragment of the small-step versus
+big-step correspondence; no graph contraction or equality of residual
+stars is asserted. -/
+theorem DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (DiagramOver.PrincipalProblemSolution.afterEquationFusion
+        δ e₀ u r).actualisation p =
+      ScopedTerm.subst r.substitution
+        (ScopedTerm.subst u.substitution (δ.freeRayTerm p)) := by
+  change ScopedTerm.subst
+    (fun v x => ScopedTerm.subst r.substitution (u.substitution v x))
+      (δ.freeRayTerm p) =
+    ScopedTerm.subst r.substitution
+      (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
+  exact (ScopedTerm.subst_comp u.substitution r.substitution
+    (δ.freeRayTerm p)).symm
+
 end TranscendentalSyntax.SourceStellar
