@@ -166,4 +166,34 @@ theorem ScopedEquation.familySolvable_renameLocal_iff
     rw [ScopedTerm.subst_renameLocal, ScopedTerm.subst_renameLocal]
     exact hθ e
 
+
+/-- The actual equation attached to each diagram edge transforms
+by per-occurrence renaming when the source stars are independently
+alpha-renamed. This is not an abstract family with assumed equations. -/
+theorem underlyingEquation_renameRaw
+    {σ : Signature} (Φ : RawConstellation σ)
+    (A : Bool → Nat → Prop)
+    (ρ : Nat → VariablePermutation)
+    (δ : PresentedDiagram Φ A)
+    (e : Fin δ.presentation.graph.edgeCount) :
+    (presentedDiagramOver (δ.rename Φ A ρ)).underlyingEquation e =
+      ScopedEquation.renameLocal
+        (fun v => ρ (δ.presentation.map.vertex v))
+        ((presentedDiagramOver δ).underlyingEquation e) := by
+  apply ScopedEquation.ext
+  · dsimp [DiagramOver.underlyingEquation, ScopedEquation.renameLocal,
+      presentedDiagramOver, PresentedDiagram.rename,
+      DiagramPresentation.rename, GraphHomomorphism.rename,
+      DependencyEdge.rename, IndexedRay.rename, IndexedRay.value]
+    rw [Term.underlying_rename]
+    rw [ScopedTerm.renameLocal_fromTerm]
+    rw [← δ.presentation.map.preservesSource e]
+  · dsimp [DiagramOver.underlyingEquation, ScopedEquation.renameLocal,
+      presentedDiagramOver, PresentedDiagram.rename,
+      DiagramPresentation.rename, GraphHomomorphism.rename,
+      DependencyEdge.rename, IndexedRay.rename, IndexedRay.value]
+    rw [Term.underlying_rename]
+    rw [ScopedTerm.renameLocal_fromTerm]
+    rw [← δ.presentation.map.preservesTarget e]
+
 end TranscendentalSyntax.SourceStellar
