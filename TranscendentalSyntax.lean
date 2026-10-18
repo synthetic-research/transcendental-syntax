@@ -28,6 +28,7 @@ import TranscendentalSyntax.FusionPositions
 import TranscendentalSyntax.FusionFinPositions
 import TranscendentalSyntax.FusionPorts
 import TranscendentalSyntax.RayInjectiveSaturation
+import TranscendentalSyntax.PermissiveSaturation
 import TranscendentalSyntax.UnderlyingEquations
 import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.EquationRenaming

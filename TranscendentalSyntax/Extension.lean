@@ -193,7 +193,9 @@ theorem sourceExtension_preorder {σ : Signature}
 
 /-- Definition 2.19: saturation is maximality under the **source**
     extension relation. No finite-bound search, decidability, or
-    premature claim of algorithmic completeness is imposed. -/
+    premature claim of algorithmic completeness is imposed.
+    On this occurrence-indexed carrier it is degenerate: see
+    `not_structurallySaturated_of_edge` in `PermissiveSaturation`. -/
 def StructurallySaturated {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (d : SourceDiagram Ψ A) : Prop :=
