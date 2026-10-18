@@ -380,9 +380,9 @@ relation or any particular example. -/
 def RayInjectiveIncidenceSealed
     (d : RayInjectiveDiagram Ψ A) : Prop :=
   ∀ {δ ε : DiagramOver Ψ A}
-    (hδ : sourceDiagramOf δ = d.val)
+    (_hδ : sourceDiagramOf δ = d.val)
     (f : DiagramEmbedding δ ε)
-    (hi : DiagramRayInjective ε),
+    (_hi : DiagramRayInjective ε),
     (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
       (e : Fin ε.diagram.presentation.graph.edgeCount),
       ε.diagram.presentation.graph.source e = f.vertex.forward v →
