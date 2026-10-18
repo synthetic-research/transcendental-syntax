@@ -122,15 +122,25 @@ free(delta) = free(epsilon).
 
 This is an immediate definitional identity: the right-hand side has NO occurrence of either diagram. If §49.34 sets the **index inventory** of the actualised star to `free(delta)` without a further ray-deleting step, then EVERY actualised star over fixed `(Phi,C)` has the same arity, regardless of how many diagram vertices or linking edges it uses. The substitution may change term values but cannot change the index cardinality.
 
-**Source-reported comparison to verify:** §49.50–49.52 exhibits a first abstract-execution result
+**Stronger source-internal arity test, with the intermediate definition now checked.** The searchable [2023 thesis transcription](https://www.scribd.com/document/766793480/Main) explicitly prints §49.42 as
 
 ```
-Psi1 = [+g(X)] + [-g(+g(X)),a]
+AEx_C(Phi) := { actualise(delta) | delta in CSatDiags_C(Phi) }.
 ```
 
-in which the displayed two stars have **different arities, 1 and 2**. If both are direct actualisations in the same `AEx_C(Phi)`, with NO subsequent operation that deletes positions, this conflicts with the fixed-arity implication above. That would be an **internal source-definition tension**, not a conclusion depending on our source-inspired quotient calculus.
+No post-actualisation ray-deleting step appears in that defining equation. The same source's §49.53 reports as the **first** abstract execution
 
-**Crucial unresolved assumption:** the full §49.50–§49.52 definition of **abstract** execution may have further transformations, projections or a different free-ray indexing convention. Before calling this a literal contradiction, verify the exact relationship between `AEx_C`, `Ex_C`, individual actualisations and the reported `Psi1`. This note **does not** claim that the first-stage example already disproves the thesis. It records a decisive source-level consistency test for the next reading.
+```
+AEx_C(Phi) = [+g(X)] + [-g(+g(X)),a]
+```
+
+(two stars of **different arities, 1 and 2**).
+
+Combining the literal **ambient** §49.21 free-ray formula, §49.34's actualisation index inventory, §49.42's unfiltered image definition, and §49.53's unequal-arity result yields an **internal contradiction between these displayed clauses if each is read literally**. Under the global degree-zero formula, every diagram over fixed `(Phi,C)` has the *same* free-ray inventory, so every star actualised by §49.42 must have the same cardinality. §49.53 reports otherwise. This deduction uses **no assumption about our Lean Dual or source-inspired saturation**.
+
+**Important boundary:** The conclusion is that **the displayed specifications cannot all hold simultaneously on their literal ambient-index reading**. It does *not* prove that Eng's intended computation, the whole transcendental syntax programme, or the intended normal form is wrong. The likely culprit is an omitted diagram-occurrence restriction in the §49.21 formula, but that is a hypothesis, not an authorized emendation.
+
+**Document-verification status:** The repository's prior March 2026 primary-PDF audit inspected §49.21 and §49.34 directly; §49.42 and §49.53 have now also been checked in the web-indexed *2023 transcription*. The current official HAL PDF is access-protected, so this turn did not independently screenshot those four formulas together from the v2 typeset PDF. The revised 2026 edition says scientific definitions were unchanged. Source-level inconsistency is therefore established **conditional on the recorded text accurately reproducing those formulas**, not on an unexamined hidden convention rebinding `Phi` or `deg` to the selected diagram.
 
 ## Implications of a literal global reading
 
