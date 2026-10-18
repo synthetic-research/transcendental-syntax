@@ -154,10 +154,10 @@ theorem eraseActive_idempotent {σ : Signature}
           cases ha : active f with
           | false =>
               simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
-              all_goals rfl
+              all_goals simp [Fin.cast, ha, Head.eraseActive, Head.arity_eraseActive]
           | true =>
               simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
-              all_goals rfl
+              all_goals simp [Fin.cast, ha, Head.eraseActive, Head.arity_eraseActive]
 
 /-- Every substitution with already stage-normal images commutes with
     stage projection. This is an exact condition on the *images*, not
