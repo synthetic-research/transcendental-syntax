@@ -41,9 +41,13 @@ The realization's **explicit, not discharged** mathematical hypotheses are:
 
 These are structural and semantic input witnesses, not an unconditional proof of Eng's reduction. A new theorem must construct them from source correctness, an appropriate selected-edge unifier, canonical fused RawStars, occurrence-local substituted stars, and the exact ray-index correspondences.
 
+## Universal graph numbering now checked
+
+`ContractionFinIndexTotal.lean` discharges the formerly external `ContractionFinIndex` certificates for every selected finite graph edge. The proof uses `omitFinPosition` for the residual edge family and either a bijective self-loop vertex map or an explicit non-loop vertex merge. Thus `FiniteMultigraph.contractToFinite` is constructed unconditionally; its connectedness theorem is verified. It does **not** itself produce a homomorphism into the substituted source constellation.
+
 ## Remaining tasks ordered by logical dependency
 
-1. Finish unconditional finite graph numeric reindexing (separate from already solved canonical *star-ray* positions) and transport the old edge identities to its `Fin` indices.
+1. **Completed:** `ContractionFinIndexTotal` proves unconditional finite graph numeric reindexing in both loop and non-loop cases, with exact surviving edge identities. Keep this representation theorem separate from source dependency semantics.
 2. For each retained edge end, construct a `IndexedRay` over the candidate expanded source constellation, choosing either a canonical fused position or the materialized original occurrence ray. Prove both ends refer to the correct contracted graph vertices.
 3. Prove no two such positions collide, including surviving parallel edges that become self-loops, and source-star repeated occurrences.
 4. **Prove residual `Dual`** under the exact principal-unifier and global-correctness assumptions—or exhibit an admissible correct-diagram counterexample. Do not assume it from `old dual` or from the uncoloured equation family alone.
