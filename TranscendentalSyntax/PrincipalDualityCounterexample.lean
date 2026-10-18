@@ -409,4 +409,35 @@ theorem diagram_correct2022 : δ.correct2022 := by
   · subst e
     exact diagramMgu_solves_retained
 
+/-- The third ray at the left diagram occurrence is not selected
+by either of the two parallel linking edges. -/
+theorem diagram_freePort :
+    FreePort δ ⟨(0 : Fin 2), 2⟩ := by
+  constructor
+  · refine ⟨alphaClassOfRaw (⟨3, sourceLeft⟩ : RawStar σ), ?_, by decide⟩
+    rfl
+  · rintro ⟨e, h⟩
+    have split : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
+      by_cases h0 : e.val = 0
+      · left; exact Fin.ext h0
+      · right; apply Fin.ext
+        change e.val = 1
+        have he : e.val < 2 := by
+          simpa [δ, presentedDiagramOver, diagram, presentation, graph]
+            using e.isLt
+        omega
+    rcases split with rfl | rfl
+    · simp [δ, diagram, presentation, hom, graph,
+        DiagramPresentation.leftPort, DiagramPresentation.rightPort,
+        edge0, rayL0, rayR0] at h
+    · simp [δ, diagram, presentation, hom, graph,
+        DiagramPresentation.leftPort, DiagramPresentation.rightPort,
+        edge1, rayL1, rayR1] at h
+
+/-- The concrete diagram is simultaneously correct for the earlier
+2020 condition: the indexed underlying equations are solvable, and
+there is at least one genuine free source ray. -/
+theorem diagram_correct2020 : δ.correct2020 :=
+  ⟨⟨⟨(0 : Fin 2), 2⟩, diagram_freePort⟩, diagram_correct2022⟩
+
 end TranscendentalSyntax.SourceStellar.PrincipalDualityCounterexample
