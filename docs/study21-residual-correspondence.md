@@ -55,7 +55,7 @@ These statements do **not** establish a canonical most-general unifier, equality
 
 ## Next proof obligations
 
-1. Define occurrence-scoped MGUs for finite link-equation systems and prove their universal factorization property, including consistent variable freshness.
+1. Define occurrence-scoped MGUs for finite link-equation systems and prove their universal factorisation property, including consistent variable freshness.
 2. Establish invariance of actualized residuals under equivalent MGUs, alpha-renaming, and residual ordering; connect the relational `FreeRayAt` statement to concrete `residualWith` lists.
 3. If full solution-space equivalence is needed, construct an explicit pullback and prove its inverse laws on in-bounds occurrence indices.
 4. Relate canonical actualizations to indexed execution witnesses and saturation.
