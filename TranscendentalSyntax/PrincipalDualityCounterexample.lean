@@ -131,10 +131,12 @@ def selectedPrincipal :
           funext j
           exact Fin.elim0 j
         change η () 0 = ScopedTerm.subst η (ScopedTerm.fromTerm () g)
-        exact heq.trans (by
+        have hg : ScopedTerm.fromTerm () g =
+            ScopedTerm.subst η (ScopedTerm.fromTerm () g) := by
           apply congrArg (ScopedTerm.app (.plain 1))
           funext j
-          exact Fin.elim0 j).symm
+          exact Fin.elim0 j
+        exact heq.trans hg
     | succ k =>
         rfl
 
