@@ -6,6 +6,7 @@ import TranscendentalSyntax.Duality
 import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.RayLinkInterpretations
 import TranscendentalSyntax.DiagramRenaming
+import TranscendentalSyntax.Indexing
 import TranscendentalSyntax.DiagramIsomorphism
 import TranscendentalSyntax.DiagramClassRenaming
 import TranscendentalSyntax.DiagramQuotient
