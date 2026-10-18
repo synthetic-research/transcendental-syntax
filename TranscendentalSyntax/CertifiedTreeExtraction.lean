@@ -95,5 +95,43 @@ theorem trace_operationally_reachable {Symbol : Type}
   rw [← heq]
   exact TreeGeneration.certified_reachable catalog root hvalid
 
+/-- Tree-phase generative completeness for a finite independently presented
+    connected, occurrence-index-valid, locally compatible, ray-injective
+    source diagram. We construct all witnesses: a root template, a complete
+    original ray discovery trace, and a certified operational tree whose
+    entire generated diagram is the reindexed original selected tree.
+
+    This theorem does not claim completeness for non-tree links. -/
+theorem connected_source_has_certified_tree {Symbol : Type}
+    (catalog : List (Star Symbol)) (source : OccurrenceDiagram)
+    (hconnected : OccurrenceGraph.Connected source)
+    (hvalid : OccurrenceBounds.ValidIndices source)
+    (hlocal : SpanningExtraction.LocallyCompatible catalog source)
+    (hinjective : OccurrenceLinearity.RayInjective source) :
+    ∃ (root : Nat) (order : List Nat)
+      (chosen : List (Port × Port))
+      (branches : List TreeGeneration.TreeBranch),
+      RayTrace.History catalog source [0] chosen order ∧
+      order.Nodup ∧
+      (∀ v, v < source.instances.length → v ∈ order) ∧
+      TreeGeneration.CertifiedTree catalog root branches ∧
+      TreeGeneration.realize root branches =
+        ReindexedTree.diagram source order chosen := by
+  obtain ⟨root, hroot⟩ :
+      ∃ root, source.instances[0]? = some root := by
+    cases hlist : source.instances with
+    | nil =>
+        exact False.elim (hconnected.1 hlist)
+    | cons root rest =>
+        exact ⟨root, by simp [hlist]⟩
+  obtain ⟨order, chosen, htrace, hnodup, hbound, hcomplete,
+    hchildren, hcount⟩ :=
+      RayTrace.exists_complete_trace catalog source
+        hvalid hconnected hlocal
+  obtain ⟨branches, hcert, heq⟩ :=
+    compile_trace catalog source hinjective root hroot htrace
+  exact ⟨root, order, chosen, branches, htrace, hnodup,
+    hcomplete, hcert, heq⟩
+
 end CertifiedTreeExtraction
 end TranscendentalSyntax
