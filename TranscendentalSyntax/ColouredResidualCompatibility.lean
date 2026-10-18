@@ -1,5 +1,4 @@
-import TranscendentalSyntax.PrincipalDualityCounterexample
-import TranscendentalSyntax.FusionFreeRayValues
+import TranscendentalSyntax.Duality
 
 /-!
 # A sufficient colour-sensitive certificate for residual source Dual
