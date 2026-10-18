@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarEquationAlphaInvariance
+import TranscendentalSyntax.EquationAlphaInvariance
 
 /-!
 # Transport of source equations under graph-vertex reindexing

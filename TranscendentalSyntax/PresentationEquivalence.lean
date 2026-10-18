@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarQuotientPresentations
+import TranscendentalSyntax.QuotientPresentations
 
 /-!
 # Completeness of independent bijective renaming for source presentations

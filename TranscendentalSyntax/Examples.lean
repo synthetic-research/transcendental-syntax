@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarDiagrams
+import TranscendentalSyntax.Diagrams
 
 /-!
 # Independently grounded source syntax fixtures
@@ -7,7 +7,7 @@ The +c() / -c() pattern specialises Example 2.13 to nullary
 colours. The one-star graph instantiates Definition 2.16.
 -/
 
-namespace TranscendentalSyntax.SourceStellarExamples
+namespace TranscendentalSyntax.Examples
 open SourceStellar
 
 private def σ : Signature :=
@@ -210,4 +210,4 @@ theorem source_simplicity_does_not_imply_ray_injectivity :
     exact (h e0 e1 hdifferent) hsame
 
 
-end TranscendentalSyntax.SourceStellarExamples
+end TranscendentalSyntax.Examples

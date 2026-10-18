@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarEquationPortIdentity
+import TranscendentalSyntax.EquationPortIdentity
 
 /-!
 # Source diagram equations under isomorphism

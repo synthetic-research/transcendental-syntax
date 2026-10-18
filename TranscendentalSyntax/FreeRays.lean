@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarSourceDiagram
+import TranscendentalSyntax.SourceDiagram
 
 /-!
 # Free rays and closedness on the quotient of source diagrams

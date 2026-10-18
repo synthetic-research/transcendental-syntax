@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarEquationGraphTransport
+import TranscendentalSyntax.EquationGraphTransport
 
 /-!
 # Ray-port identity determines source ray term

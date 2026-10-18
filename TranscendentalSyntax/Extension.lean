@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarFreeRays
+import TranscendentalSyntax.FreeRays
 
 /-!
 # Source diagram extension preorder and structural saturation
