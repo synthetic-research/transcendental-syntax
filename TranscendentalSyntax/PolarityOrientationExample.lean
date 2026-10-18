@@ -64,13 +64,6 @@ theorem selective_residual_positive :
     Term.subst θRight (.var 1) = positiveG := by
   rfl
 
-/-- The two erasures genuinely differ on the selected *subjective* ray,
-    before any interaction or variable renaming. -/
-theorem selective_not_recursive_on_subjective :
-    Term.eraseOuter negativeF ≠ Term.underlying negativeF := by
-  intro h
-  simp [Term.eraseOuter, Term.underlying, negativeF, positiveG] at h
-
 private def θLeft : Nat → Term σ
   | 1 => negativeG
   | x => .var x
