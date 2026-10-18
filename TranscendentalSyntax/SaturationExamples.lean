@@ -534,7 +534,8 @@ private def distinctTemplateMap :
   vertex := fun v => v.val
   vertexDefined := by
     intro v
-    simp [Occurs, Φ]
+    change (if v.val = 0 then some plusStar else some minusStar).isSome = true
+    split <;> rfl
   edge := fun e =>
     if e.val = 0 then dependency else dependencyTwo
   preservesSource := by
@@ -579,17 +580,23 @@ theorem distinctTemplateFan_correct2022 :
     distinctTemplateOver.correct2022 := by
   refine ⟨fun v x => ScopedTerm.var v x, ?_⟩
   intro e
-  dsimp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
-    distinctTemplateOver, presentedDiagramOver, distinctTemplateFan,
-    distinctTemplatePresentation, distinctTemplateMap,
-    dependency, dependencyTwo, plusAt, minusAt, minusAtTwo,
-    IndexedRay.value, plus, minus, Term.underlying,
-    ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
-  split
-  · apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
+  by_cases he : e.val = 0
+  · dsimp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+      distinctTemplateOver, presentedDiagramOver, distinctTemplateFan,
+      distinctTemplatePresentation, distinctTemplateMap,
+      dependency, dependencyTwo, plusAt, minusAt, minusAtTwo,
+      IndexedRay.value, plus, minus, Term.underlying,
+      ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying, he]
+    apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
     funext i
     exact Fin.elim0 i
-  · apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
+  · dsimp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+      distinctTemplateOver, presentedDiagramOver, distinctTemplateFan,
+      distinctTemplatePresentation, distinctTemplateMap,
+      dependency, dependencyTwo, plusAt, minusAt, minusAtTwo,
+      IndexedRay.value, plus, minus, Term.underlying,
+      ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying, he]
+    apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
     funext i
     exact Fin.elim0 i
 
