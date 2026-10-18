@@ -48,7 +48,15 @@ The newer primary modules `Fusion.lean` and `Actualisation.lean` now contain
 independent Lean-checked **partial** source operations: principal unification
 of one selected edge equation preserves global problem solvability when
 propagated to the remainder; a whole-problem principal solution evaluates
-an indexed family of exactly the diagram's free rays. These results
+an indexed family of exactly the diagram's free rays. The newly checked `FusionPorts.lean` also supplies a **negative result**:
+the 2022-permitted, two-edge shared-ray fan has solvable equations but
+cannot retain its unfused edge's original endpoint after the first
+fusion consumes that same indexed ray. The 2020 ray-injective domain
+excludes this obstruction. This proves non-totality only of the
+*literal endpoint-preserving contraction interpretation*; alternative
+operational conventions require explicit source evidence.
+
+These results
 **do not yet** establish the published graph-contraction fusion rule, a
 canonical quotient of actualised residual stars, source execution,
 principal-unifier existence for every solvable diagram, or a connection
