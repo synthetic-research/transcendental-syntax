@@ -35,3 +35,4 @@ import TranscendentalSyntax.FiniteReindexing
 import TranscendentalSyntax.ReindexedRays
 import TranscendentalSyntax.ReindexedLinks
 import TranscendentalSyntax.PositionProperties
+import TranscendentalSyntax.SourceFreshness
