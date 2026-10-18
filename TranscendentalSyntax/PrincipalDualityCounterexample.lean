@@ -599,4 +599,30 @@ theorem fusedCanonicalResidual_not_dual :
   rw [fusedLeftTerm_eq, fusedRightTerm_eq]
   exact principal_breaks_retained_dual
 
+/-!
+## Globally shared coloured witnesses are inconsistent
+
+Each edge is separately Dual, but the two original links cannot be
+validated by *one* colour-sensitive substitution respecting the
+shared left occurrence variable X. This is a stronger diagnostic than
+merely checking residual duality after an underlying MGU.
+-/
+
+/-- Both original links have individual `Dual` witnesses, but
+no single common substitution respects their shared variable
+and the full coloured ray equations simultaneously. -/
+theorem no_common_coloured_link_solution :
+    ¬ ∃ η : Nat → Term σ,
+        Term.subst η leftSelected =
+          Term.subst η (Term.opposite rightSelected) ∧
+        Term.subst η leftRetained =
+          Term.subst η (Term.opposite rightRetained) := by
+  rintro ⟨η, hSelected, hRetained⟩
+  simp [leftSelected, rightSelected, leftRetained, rightRetained,
+    negativeG, g, Term.subst, Term.opposite] at hSelected hRetained
+  have hs := congrFun hSelected.2 (0 : Fin 1)
+  have hr := congrFun hRetained.2 (0 : Fin 1)
+  rw [hs] at hr
+  cases hr
+
 end TranscendentalSyntax.SourceStellar.PrincipalDualityCounterexample
