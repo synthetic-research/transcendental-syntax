@@ -123,6 +123,8 @@ of any selected undirected link.
   representative or assumes the old solver. The different correctness
   predicates are **not** identified.
 
+**Carrier qualification:** `SourceDiagram.correct2020` formalises the **2020 correctness predicate** on the existing **2022-style ambient diagram carrier**. It does not reimpose the 2020 diagram-admissibility, nonempty-star, or head-colour grammar conditions. Full 2020 correctness is the conjunction of admissibility in the separately defined source variant and this criterion; that variant's exact source correspondence remains unproved. The 2020/2022 criteria are only being compared on their common representable diagrams.
+
 **Still outstanding:** these theorems rely on the explicitly selected
 **bijective α-equivalence convention** and the current occurrence-aware,
 2022-style source diagram grammar. They do not settle the source's
