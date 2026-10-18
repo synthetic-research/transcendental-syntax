@@ -20,6 +20,9 @@ private def σ : Signature where
 private def positiveG : Term σ :=
   .app (.colour true 1 (Or.inr rfl)) (fun _ => .var 0)
 
+private def neutralG : Term σ :=
+  .app (.plain 1) (fun _ => .var 0)
+
 private def negativeG : Term σ :=
   .app (.colour false 1 (Or.inr rfl)) (fun _ => .var 0)
 
@@ -28,6 +31,17 @@ private def negativeF : Term σ :=
 
 private def positiveF : Term σ :=
   .app (.colour true 0 (Or.inl rfl)) (fun _ => .var 1)
+
+private def θErased : Nat → Term σ
+  | 1 => neutralG
+  | x => .var x
+
+/-- Erased underlying equations have a neutral principal witness
+    on the selected variable, unlike coloured oriented witnesses. -/
+theorem erased_selected_equation :
+    Term.subst θErased (Term.underlying negativeF) =
+      Term.subst θErased (Term.underlying positiveF) := by
+  rfl
 
 private def θRight : Nat → Term σ
   | 1 => positiveG
@@ -62,5 +76,12 @@ theorem outcomes_not_alpha_related (ρ : Nat → Nat) :
     Term.rename ρ (θRight 1) ≠ θLeft 1 := by
   intro h
   simp [θRight, θLeft, Term.rename, positiveG, negativeG] at h
+
+/-- The thesis's coloured one-edge exposure and erased one-edge
+    actualisation are not equal, even up to variable renaming. -/
+theorem coloured_vs_erased_not_alpha_related (ρ : Nat → Nat) :
+    Term.rename ρ (θRight 1) ≠ θErased 1 := by
+  intro h
+  simp [θRight, θErased, Term.rename, positiveG, neutralG] at h
 
 end TranscendentalSyntax.SourceStellar.PolarityOrientationExample
