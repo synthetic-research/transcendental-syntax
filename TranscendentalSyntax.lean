@@ -76,3 +76,4 @@ import TranscendentalSyntax.UnificationFuelLifting
 import TranscendentalSyntax.UnificationFuel
 import TranscendentalSyntax.StellarFiniteDecision
 import TranscendentalSyntax.UnificationFuelStability
+import TranscendentalSyntax.UnificationFuelThreshold
