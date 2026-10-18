@@ -106,6 +106,32 @@ The 2022 [Definition 2.23](https://arxiv.org/pdf/2207.08465#page=15) explicitly 
 
 **Not established:** that Eng's thesis intended the ambient-global inventory, that the thesis's §49.34 actualisation is well-defined for unused *variable-containing* templates without additional conventions, equivalence with its exact `CSatDiags` and multiplicities, and an unconditional hyperexecution output. The recurrence indexing and subjective-colour discrepancy are unchanged.
 
+## A new structural test: the constant-arity implication of literal §49.21
+
+The printed source formula has a consequence **independent of our particular `Dual` implementation**. If
+
+```
+free(delta) := multiset { r in IdRays(Phi) | deg_C^Phi(r) = 0 }
+```
+
+is interpreted literally with fixed source constellation `Phi` and selected colours `C`, then for any two diagrams `delta` and `epsilon` over the same `(Phi,C)`,
+
+```
+free(delta) = free(epsilon).
+```
+
+This is an immediate definitional identity: the right-hand side has NO occurrence of either diagram. If §49.34 sets the **index inventory** of the actualised star to `free(delta)` without a further ray-deleting step, then EVERY actualised star over fixed `(Phi,C)` has the same arity, regardless of how many diagram vertices or linking edges it uses. The substitution may change term values but cannot change the index cardinality.
+
+**Source-reported comparison to verify:** §49.50–49.52 exhibits a first abstract-execution result
+
+```
+Psi1 = [+g(X)] + [-g(+g(X)),a]
+```
+
+in which the displayed two stars have **different arities, 1 and 2**. If both are direct actualisations in the same `AEx_C(Phi)`, with NO subsequent operation that deletes positions, this conflicts with the fixed-arity implication above. That would be an **internal source-definition tension**, not a conclusion depending on our source-inspired quotient calculus.
+
+**Crucial unresolved assumption:** the full §49.50–§49.52 definition of **abstract** execution may have further transformations, projections or a different free-ray indexing convention. Before calling this a literal contradiction, verify the exact relationship between `AEx_C`, `Ex_C`, individual actualisations and the reported `Psi1`. This note **does not** claim that the first-stage example already disproves the thesis. It records a decisive source-level consistency test for the next reading.
+
 ## Implications of a literal global reading
 
 1. **Independence from diagram identity**: for fixed Phi,C, the printed global inventory has the same source-indexed domain for any two diagrams. By contrast, Definition 2.18 in the 2022 paper changes when the diagram's ray-linking graph changes.
