@@ -17,7 +17,7 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `ConstellationRenaming` | Raw-star and constellation renaming and alpha-class invariance | `Syntax` |
 | `ConstellationQuotient` | Quotient representative existence and characterization by bijective renaming | `ConstellationRenaming` |
 | `Duality` | Selected colours, duality, duality invariance under α-renaming | `ConstellationRenaming` |
-| `DualitySubstitutionCounterexample` | Concrete source-syntax failure of duality preservation under **arbitrary** substitutions; not a counterexample to correct-diagram principal fusion | `Duality` |
+| `DualitySubstitutionCounterexample` | Concrete source-syntax failure of duality preservation under **arbitrary** substitutions | `Duality` |\n| `PrincipalDualityCounterexample` | Concrete **correct**, ray-injective source diagram whose selected edge's proved **principal** unifier destroys source `Dual` on two surviving rays in the canonical fused RawStar; thesis-equivalence not claimed | `FusionCanonical`, `Correctness`, `DiagramIncidence` |
 | `Diagrams` | Dependency edges, graph homomorphisms, selected ray ports, valid diagram presentations | `Duality` |
 | `ContractionCarrier` | Selected-edge deletion, merged-vertex carrier, contracted-edge endpoints and walks; proved connectivity and self-loop vertex bijection | `Diagrams`, `Indexing` |
 | `ContractionReindex` | `ContractionFinIndex` certificates and honest `FiniteMultigraph` with proven connectivity *given* bijections | `ContractionCarrier` |
