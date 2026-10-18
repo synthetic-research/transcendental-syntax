@@ -156,4 +156,74 @@ def fusionFinPositions {n m : Nat} (j : Fin n) (k : Fin m) :
   (finiteSumPositions (n - 1) (m - 1)).trans
     ((omitFinPosition j).sum (omitFinPosition k))
 
+/-- Restrict an index isomorphism to predicates that it transports.
+This is generic finite-index machinery, not a stellar-specific axiom. -/
+def IndexIso.subtypeIff {α β : Type}
+    (f : IndexIso α β) (P : α → Prop) (Q : β → Prop)
+    (h : ∀ a, P a ↔ Q (f.forward a)) :
+    IndexIso {a : α // P a} {b : β // Q b} where
+  forward := fun a => ⟨f.forward a.val, (h a.val).mp a.property⟩
+  backward := fun b => ⟨f.backward b.val, (h _).mpr (by
+    rw [f.rightInv]
+    exact b.property)⟩
+  leftInv := by
+    intro a
+    apply Subtype.ext
+    exact f.leftInv a.val
+  rightInv := by
+    intro b
+    apply Subtype.ext
+    exact f.rightInv b.val
+
+/-- Flatten nested survivor conditions without equating separate
+finite positions or using classical choice. -/
+def flattenTwoSubtypes {α : Type}
+    (P Q : α → Prop) :
+    IndexIso {b : {a : α // P a} // Q b.val}
+      {a : α // P a ∧ Q a} where
+  forward := fun b => ⟨b.val.val, b.val.property, b.property⟩
+  backward := fun a => ⟨⟨a.val, a.property.1⟩, a.property.2⟩
+  leftInv := by
+    intro b
+    cases b with
+    | mk b hb =>
+      cases b
+      rfl
+  rightInv := by
+    intro a
+    cases a
+    rfl
+
+/-- A graph self-loop deletes two **different** positions of one star.
+This is exactly a canonical `Fin ((n-1)-1)` enumeration of the
+surviving single-star rays; no second copy of the star is introduced. -/
+def loopFinPositions {n : Nat}
+    (j k : Fin n) (hne : j ≠ k) :
+    IndexIso (Fin ((n - 1) - 1)) (LoopFusionPositions j k) := by
+  let f := omitFinPosition j
+  have hkj : k ≠ j := Ne.symm hne
+  let kpos : Fin (n - 1) := f.backward ⟨k, hkj⟩
+  let second := omitFinPosition kpos
+  have htransport :
+      ∀ a : Fin (n - 1),
+        (a ≠ kpos) ↔ ((f.forward a).val ≠ k) := by
+    intro a
+    constructor
+    · intro ha hf
+      have hsub : f.forward a = (⟨k, hkj⟩ : {p : Fin n // p ≠ j}) :=
+        Subtype.ext hf
+      have hback := congrArg f.backward hsub
+      rw [f.leftInv] at hback
+      exact ha hback
+    · intro hf ha
+      apply hf
+      have heq := congrArg f.forward ha
+      rw [f.rightInv] at heq
+      exact congrArg Subtype.val heq
+  exact second.trans
+    ((f.subtypeIff (fun a => a ≠ kpos)
+      (fun p => p.val ≠ k) htransport).trans
+      (flattenTwoSubtypes (fun a : Fin n => a ≠ j)
+        (fun a : Fin n => a ≠ k)))
+
 end TranscendentalSyntax.SourceStellar
