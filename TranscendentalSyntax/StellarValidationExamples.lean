@@ -49,10 +49,10 @@ private def sameOccurrence : OccurrenceDiagram :=
     wiring := [⟨⟨0,0⟩,⟨0,1⟩⟩] }
 
 theorem good_solved :
-    TotalStellarUnification.check catalog good = .solved := by decide
+    TotalStellarUnification.check catalog good = .solved := by native_decide
 
 theorem valid_but_inconsistent :
-    TotalStellarUnification.check catalog contradictory = .impossible := by decide
+    TotalStellarUnification.check catalog contradictory = .impossible := by native_decide
 
 theorem missing_template_invalid :
     TotalStellarUnification.check catalog missingTemplate = .invalid := by decide
