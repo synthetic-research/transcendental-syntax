@@ -83,7 +83,6 @@ theorem same_star_not_unifiable
       (fun _ : Fin 1 =>
         Term.app (.plain 1) (fun _ : Fin 1 => θ 0)) := by
     injection h with _ hargs
-    exact eq_of_heq hargs
   have heq : θ 0 =
       Term.app (.plain 1) (fun _ : Fin 1 => θ 0) :=
     congrFun hargs (0 : Fin 1)
