@@ -46,9 +46,7 @@ theorem quotientOfRaw_rename {σ : Signature}
   | none =>
       simp [quotientOfRaw, renameRawConstellation, h]
   | some star =>
-      change some (alphaClassOfRaw (renameRawStar (ρ i) star)) =
-        some (alphaClassOfRaw star)
-      rw [alphaClassOfRaw_rename]
+      simp [quotientOfRaw, renameRawConstellation, h, alphaClassOfRaw_rename]
 
 /-- Renamings do not add or erase star occurrences. -/
 theorem occurs_rename_iff {σ : Signature}
