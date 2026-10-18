@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationObstructions
+import TranscendentalSyntax.FiniteModel.UnificationObstructions
 
 /-!
 # Study 21 — Evidence-bearing three-way finite unification search

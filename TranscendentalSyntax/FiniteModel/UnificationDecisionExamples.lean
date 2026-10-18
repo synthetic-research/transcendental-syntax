@@ -1,4 +1,4 @@
-import TranscendentalSyntax.StellarUnificationDecision
+import TranscendentalSyntax.FiniteModel.StellarUnificationDecision
 
 /-!
 # Study 21 — Executable decision regression tests

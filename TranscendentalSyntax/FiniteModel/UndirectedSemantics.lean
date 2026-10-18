@@ -1,4 +1,4 @@
-import TranscendentalSyntax.DiagramEquivalence
+import TranscendentalSyntax.FiniteModel.DiagramEquivalence
 
 /-!
 # Unordered, unoriented finite interaction diagrams (Study 20)

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationFuel
+import TranscendentalSyntax.FiniteModel.UnificationFuel
 
 /-!
 # Study 21 — Fuel stability of the executable three-way unifier

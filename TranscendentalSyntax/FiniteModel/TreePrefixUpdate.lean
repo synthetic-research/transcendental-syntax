@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TreePrefixFreshness
+import TranscendentalSyntax.FiniteModel.TreePrefixFreshness
 
 /-!
 # One reindexed ray-trace step equals one operational external extension

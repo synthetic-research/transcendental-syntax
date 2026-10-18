@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationFuelLifting
+import TranscendentalSyntax.FiniteModel.UnificationFuelLifting
 
 /-!
 # Study 21 — Every finite first-order system has sufficient decision fuel

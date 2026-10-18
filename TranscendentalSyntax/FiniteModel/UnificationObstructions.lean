@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ExecutableUnifier
+import TranscendentalSyntax.FiniteModel.ExecutableUnifier
 
 /-!
 # Study 21 — Refutations of finite first-order unification

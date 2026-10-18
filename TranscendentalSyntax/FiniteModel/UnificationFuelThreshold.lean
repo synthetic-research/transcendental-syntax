@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationFuelStability
+import TranscendentalSyntax.FiniteModel.UnificationFuelStability
 
 /-!
 # Study 21 — A stable sufficient-fuel threshold exists

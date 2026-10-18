@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationTermination
+import TranscendentalSyntax.FiniteModel.UnificationTermination
 
 /-!
 # Study 21 — Well-founded induction over finite unification states

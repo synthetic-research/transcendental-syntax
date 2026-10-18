@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SpanningCertificate
+import TranscendentalSyntax.FiniteModel.SpanningCertificate
 
 /-!
 # Cardinality invariants of certified finite diagram generation
