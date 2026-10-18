@@ -81,3 +81,4 @@ import TranscendentalSyntax.UnificationStableStatus
 import TranscendentalSyntax.TotalUnification
 import TranscendentalSyntax.RecursiveUnification
 import TranscendentalSyntax.TotalExecutableUnifier
+import TranscendentalSyntax.TotalExecutableExamples
