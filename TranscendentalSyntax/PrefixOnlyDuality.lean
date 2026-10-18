@@ -103,4 +103,39 @@ theorem prefix_joint_of_erased_equality
   rw [term_subst_id, term_subst_id]
   exact hfull
 
+
+/-- Direct paper-fragment preservation: a common substitution taking
+variables to plain terms, when it solves the ERASED equation between
+two prefix-opposite rays with originally plain arguments, makes their
+FULL substituted rays source Dual. The counterexample with an internal
+negative g does not satisfy the hypotheses. -/
+theorem dual_after_plain_subst_prefix
+    {σ : Signature}
+    (A : Bool → Nat → Prop)
+    (pol : Bool) (f : Nat) (hf : σ.colourable f)
+    (u v : Fin (σ.arity f) → Term σ)
+    (hu : ∀ i, PlainTerm (u i))
+    (hv : ∀ i, PlainTerm (v i))
+    (hp : A pol f) (hn : A (!pol) f)
+    (θ : Nat → Term σ) (hθ : ∀ x, PlainTerm (θ x))
+    (heq :
+      Term.underlying
+        (Term.subst θ (Term.app (.colour pol f hf) u)) =
+      Term.underlying
+        (Term.subst θ (Term.app (.colour (!pol) f hf) v))) :
+    Dual A
+      (Term.subst θ (Term.app (.colour pol f hf) u))
+      (Term.subst θ (Term.app (.colour (!pol) f hf) v)) := by
+  let u' : Fin (σ.arity f) → Term σ := fun i => Term.subst θ (u i)
+  let v' : Fin (σ.arity f) → Term σ := fun i => Term.subst θ (v i)
+  have hh : JointColouredInstance A
+      (Term.app (.colour pol f hf) u')
+      (Term.app (.colour (!pol) f hf) v') := by
+    apply prefix_joint_of_erased_equality A pol f hf u' v'
+      (fun i => PlainTerm.subst_closed (hu i) θ hθ)
+      (fun i => PlainTerm.subst_closed (hv i) θ hθ)
+      hp hn
+    exact heq
+  exact dual_of_jointColouredInstance A _ _ hh
+
 end TranscendentalSyntax.SourceStellar
