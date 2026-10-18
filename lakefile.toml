@@ -2,5 +2,8 @@ name = "transcendental-syntax"
 version = "0.1.0"
 defaultTargets = ["TranscendentalSyntax"]
 
+[leanOptions]
+autoImplicit = false
+
 [[lean_lib]]
 name = "TranscendentalSyntax"
