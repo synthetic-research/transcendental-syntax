@@ -40,14 +40,11 @@ def FiniteMultigraph.nonloopContractedVertexIso
     rightInv := ?_
   }
   · intro k
-    change (if h : (omission.forward k).val = g.target e₀ then
-      omission.backward target
-      else omission.backward
-        (⟨(omission.forward k).val, (omission.forward k).property⟩ :
-          {p : Fin g.vertexCount // p ≠ g.source e₀})) = k
+    dsimp only
     split
-    · have hh : omission.forward k = target := Subtype.ext (by
-        exact (‹(omission.forward k).val = g.target e₀›))
+    · have hport : (omission.forward k).val = g.target e₀ := by
+        assumption
+      have hh : omission.forward k = target := Subtype.ext hport
       rw [← hh]
       exact omission.leftInv k
     · exact omission.leftInv k
