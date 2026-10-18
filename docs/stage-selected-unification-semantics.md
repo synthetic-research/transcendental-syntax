@@ -97,7 +97,7 @@ Here the third equality is Proposition 1 and the last uses \(A\)-normality of \(
 
 and \(\rho_A\) is itself \(A\)-normal by idempotence \(E_A^2=E_A\). This is **relative principality in the subcategory of \(A\)-normal substitutions**. It does not prove that any source-coloured fusion procedure selects \(\mu\), nor that it preserves all starred observations.
 
-**Not a formal Lean theorem yet:** the full conditional assertion about the standard first-order algorithm and the factorization of *arbitrary finite problems* is proved here at the paper-mathematics level, relying on the ordinary first-order unification theorem, and is **not** added as an axiom or assumed to be source-proved in the Lean repository. The naturality and idempotence supporting identities are being checked separately.
+**Not a formal Lean theorem yet:** the full conditional assertion about the standard first-order algorithm and the factorization of *arbitrary finite problems* is proved here at the paper-mathematics level, relying on the ordinary first-order unification theorem, and is **not** added as an axiom or assumed to be source-proved in the Lean repository. The substitution naturality theorem and the stage-normal projected-equation equivalence are **Lean-checked** on the branch; stage-projection idempotence is used here as an elementary structural-induction fact but its *general dependent-index Lean proof remains outstanding* and is **not** claimed as a compiled theorem.
 
 ## 2. Strong obstruction: source duality and stage solvability differ in BOTH directions
 
@@ -152,7 +152,7 @@ Thus, writing \(\operatorname{Dual}_{\mathrm{op}}\) for the 2022 opposite-ray ex
 
 **Source scope:** Eng–Seiller (2022) explicitly works with prefix-only rays for its MLL results, so these subjective examples challenge neither those theorems nor the source-defined **existential** duality predicate. They show that **our proposed stage-projected ordinary equation is not an equivalent implementation of that predicate**. For the thesis §49.10, all internal colours on a linked ray must be included in its eligibility set \(C\); this is a separate check, never silently replaced with \(A\).
 
-The source-native [\`PolarityOrientationExample.lean\`](../TranscendentalSyntax/PolarityOrientationExample.lean) contains (subject to final CI success) a proof of the opposite-ray identity for D, universal failure of the projected equation in D, literal projected equality in S, and universal failure of the opposite equation in S. These are *term-equality* propositions, not full source diagram actualisation theorems.
+The source-native [\`PolarityOrientationExample.lean\`](../TranscendentalSyntax/PolarityOrientationExample.lean) contains a **Lean-checked proof** of the opposite-ray identity for D, universal failure of the projected equation in D, literal projected equality in S, and universal failure of the opposite equation in S. These are *term-equality* propositions, not full source diagram actualisation theorems. The branch-wide Lean CI succeeded at commit \`eddee021\`; the general relative-principality theorem remains paper-level.
 
 ## 3. The correct *proposed* two-judgment interface
 
