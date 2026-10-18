@@ -43,5 +43,11 @@ def censusFrom [DecidableEq Symbol] {catalog : List (Star Symbol)}
       | some α => (start, α) :: censusFrom (start + 1) ws
       | none => censusFrom (start + 1) ws
 
+
+def census [DecidableEq Symbol] {catalog : List (Star Symbol)}
+    (ws : List (Candidate Symbol catalog)) :
+    List (Nat × AlphaClass.ResidualAlphaClass Symbol) :=
+  censusFrom 0 ws
+
 end IndexedExecutionWitnesses
 end TranscendentalSyntax
