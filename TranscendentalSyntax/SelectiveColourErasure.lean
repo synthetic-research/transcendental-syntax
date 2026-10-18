@@ -40,24 +40,4 @@ theorem eraseOuter_eq_underlying_of_neutral_args
   funext i
   exact (hargs i).symm
 
-/-- A completely neutral term agrees with both its two erasures. -/
-theorem eraseOuter_eq_underlying_of_neutral
-    {σ : Signature} (t : Term σ)
-    (h : underlying t = t) :
-    eraseOuter t = underlying t := by
-  cases t with
-  | var x => rfl
-  | app head args =>
-      apply eraseOuter_eq_underlying_of_neutral_args
-      intro i
-      have hargs := congrArg (fun t : Term σ => t) h
-      simp only [underlying] at hargs
-      have heq := hargs
-      cases head with
-      | plain f =>
-          have he := heq.2
-          exact eq_of_heq (congrFun he i)
-      | colour pol f hc =>
-          cases heq
-
 end TranscendentalSyntax.SourceStellar.Term
