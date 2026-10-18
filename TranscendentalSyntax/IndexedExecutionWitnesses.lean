@@ -16,8 +16,8 @@ theorem candidate_generated (catalog : List (Star Symbol))
     (w : Candidate Symbol catalog) :
     TreeGeneration.Reachable catalog
       (Generation.seed w.certificate.root) w.certificate.diagram := by
-  rw [← w.catalogue]
-  exact TreeGeneration.certificate_generates w.certificate
+  have h := TreeGeneration.certificate_generates w.certificate
+  simpa only [w.catalogue] using h
 
 def output [DecidableEq Symbol] {catalog : List (Star Symbol)}
     (w : Candidate Symbol catalog) :
