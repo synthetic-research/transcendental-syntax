@@ -140,12 +140,12 @@ private theorem graphConnected : graph.Connected := by
       .step (0 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
     have h21 : graph.Walk (2 : Fin 3) (1 : Fin 3) :=
       .step (1 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
-    have h02 : graph.Walk (0 : Fin 3) (2 : Fin 3) := by
-      apply .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩)
-      exact h12
-    have h20 : graph.Walk (2 : Fin 3) (0 : Fin 3) := by
-      apply .step (1 : Fin 2) (Or.inr ⟨rfl, rfl⟩)
-      exact h10
+    have h02 : graph.Walk (0 : Fin 3) (2 : Fin 3) :=
+      .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩)
+        (by simpa [graph] using h12)
+    have h20 : graph.Walk (2 : Fin 3) (0 : Fin 3) :=
+      .step (1 : Fin 2) (Or.inr ⟨rfl, rfl⟩)
+        (by simpa [graph] using h10)
     rcases split u with hu | hu | hu <;>
       rcases split v with hv | hv | hv
     all_goals subst u; subst v
@@ -309,9 +309,9 @@ theorem aFree :
     The principal normalised substitution is U=g(W), V=g(W). -/
 private def erasedMGU : Fin 3 → Nat → ScopedTerm σ (Fin 3) :=
   fun v x =>
-    if v.val = 0 ∧ x = 0 then
+    if v = (0 : Fin 3) ∧ x = 0 then
       .app (.plain 1) (fun _ => .var (2 : Fin 3) 0)
-    else if v.val = 1 ∧ x = 0 then
+    else if v = (1 : Fin 3) ∧ x = 0 then
       .app (.plain 1) (fun _ => .var (2 : Fin 3) 0)
     else .var v x
 
@@ -365,8 +365,8 @@ def principal : δchain.PrincipalProblemSolution where
     intro η hη
     refine ⟨η, ?_⟩
     intro v x
-    by_cases h0 : v.val = 0 ∧ x = 0
-    · have hv : v = (0 : Fin 3) := Fin.ext h0.1
+    by_cases h0 : v = (0 : Fin 3) ∧ x = 0
+    · have hv : v = (0 : Fin 3) := h0.1
       have hx : x = 0 := h0.2
       subst v
       subst x
@@ -374,8 +374,8 @@ def principal : δchain.PrincipalProblemSolution where
         ScopedTerm.subst η (erasedMGU (0 : Fin 3) 0)
       rw [everySolutionU η hη, everySolutionV η hη]
       rfl
-    · by_cases h1 : v.val = 1 ∧ x = 0
-      · have hv : v = (1 : Fin 3) := Fin.ext h1.1
+    · by_cases h1 : v = (1 : Fin 3) ∧ x = 0
+      · have hv : v = (1 : Fin 3) := h1.1
         have hx : x = 0 := h1.2
         subst v
         subst x
