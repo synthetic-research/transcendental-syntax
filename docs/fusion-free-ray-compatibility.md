@@ -105,3 +105,74 @@ Thus one **cannot** prove an unconditional theorem that arbitrary correct ray-in
 **Still open:** prove the fully coloured value equality at the newly identified canonical fused-star position (the index map itself is now checked), including variable-scope reification; supply all remaining colour-duality witnesses to form a genuine `PresentedDiagram` (this is **not unconditional** under the present `Dual` semantics, as the existing principal counterexample proves); subsequently prove an output-star quotient independent of the chosen principal solution. Eng's exact `AEx²` multiplicities remain a separate source-definition question.
 
 **Next research priority:** identify a source-faithful sufficient condition on the principal unifier or linked rays under which surviving `Dual` certificates are preserved, or exhibit a new principled link discipline using the thesis's exact subjective colours and unification rules. Without that, declaring full graphical fusion naturality would be premature.
+
+
+## 6. New Lean-verified result: exact CANONICAL fused-star value
+
+The prior study had separately verified (a) the unique new fused ray position and (b) the fully coloured actualisation value, but had not related them **at the new fused-star position**.
+
+The new [`FusionFreeRayValues.lean`](../TranscendentalSyntax/FusionFreeRayValues.lean) proves for an old free occurrence `p` at a selected endpoint:
+
+```
+exists unique q : FusedStarPositions(e0),
+    fusedStarOriginalPort(e0,q) = p
+    and
+    (nonloopCanonicalRawStar(e0,principalSubst)).ray(
+       nonloopFusionIndex.backward(q))
+      = toSource(principal.actualisation(p), scopeCode)
+```
+
+For a selected self-loop, the analogous `loopCanonicalFreeRay_value` uses `LoopFusedPositions` on the **single** old star, deleting both selected positions instead of inventing two occurrences.
+
+The proofs `nonloopFusedRay_freeTerm` and `loopFusedRay_freeTerm` first establish that the selected edge's **actual indexed source star** denotes the free old occurrence ray, then combine it with the exact canonical index and the existing `nonloopCanonicalRawStar_ray` / `loopCanonicalRawStar_ray` source-reification theorems.
+
+The specialized `nonloopCanonicalFreeRay_afterEquationFusion` and `loopCanonicalFreeRay_afterEquationFusion` further identify the value at that exact NEW canonical RawStar position with `subst(remainderMGU, subst(selectedEdgeMGU, originalFreeRay))`, source-reified, under the **complete principal solution** constructed by equation fusion.
+
+**Lean verified:** [`b25c2243`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39165047685) for exact principal value; [`450f0f34`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39165144839) for canonical big-step/small-step equation fusion.
+
+This closes the old free-occurrence -> new fused source-index -> fully coloured actualised VALUE commuting square for both non-loop and loop fusion, as long as fusion is interpreted at the explicitly defined source RawStar/carrier level.
+
+## 7. New sufficient condition to reconstruct an ACTUAL residual source diagram
+
+The existing `PrincipalDualityCounterexample.fusedCanonicalResidual_not_dual` remains decisive: colour-ERASED principal unification can destroy source `Dual` on surviving edges, so unconditional reconstruction from 2022 correctness and an erased MGU is invalid in the present formal calculus.
+
+A new [`ColouredResidualCompatibility.lean`](../TranscendentalSyntax/ColouredResidualCompatibility.lean) defines the stronger mathematical certificate
+
+```
+JointColouredInstance A r s :=
+  HasSelectedColour A r
+  and HasSelectedColour A s
+  and exists eta, subst eta r = subst eta (opposite s)
+```
+
+and proves `dual_of_jointColouredInstance`, by lifting the SINGLE shared variable namespace into `Dual`'s independently refreshed even/odd namespaces. The stronger family theorem `dual_family_of_joint_coloured_solution` permits ONE shared `eta` for **every** surviving indexed edge, rather than manufacturing unrelated witness substitutions.
+
+Building on this, [`ColouredResidualRealization.lean`](../TranscendentalSyntax/ColouredResidualRealization.lean) constructs a proof-relevant `ColouredResidualCertificate` for a candidate new `RawConstellation`. Its fields include actual `IndexedRay` memberships, selected-colour tests, a shared coloured solution and its equations, and exact reflection of new edge-end port collisions into old endpoint identity. Crucially it does **NOT** include an assumed source `Dual` proof.
+
+The theorem/definition `ColouredResidualCertificate.toResidualEdgeRealization` **derives** all the missing `Dual` witnesses; then `toPresentedDiagram` constructs an actual **connected simple-ray-link source graph homomorphism**, and `toDiagramOver` its α-quotient registration, subject to old ray injectivity.
+
+**Lean verified:** [`9957d4a8`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39165202797) for common-colour dual sufficiency; [`e6918056`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39165276211) for conditional actual residual source-diagram construction.
+
+**Critical boundary:**
+
+- This is a **sufficient**, not necessary, condition on residual linked rays. It requires an explicitly supplied common COLOURED solution; the source's original correctness condition concerns the COLOUR-ERASED underlying equations, and does not imply this stronger certificate.
+- The constructed output is a genuine connected source `PresentedDiagram` with all local edge `Dual` witnesses. The theorem does NOT assert that it has been established `correct2022` or that its actualisation quotient and multi-step fusion normal form agree with Eng's thesis. Any additional correctness or saturation theorem remains a separate obligation.
+- A certificate cannot be manufactured from an arbitrary principal erased substitution. In the existing counterexample it is mathematically unavailable.
+- We do not claim that Eng intended to require a common coloured residual unifier. That is an **explicitly proposed reconstruction** whose adequacy must be judged against the 2022 definitions and the thesis's §49.27/§49.33 subjective-colour semantics.
+
+## 8. Updated research disposition
+
+**Closed in the declared reconstruction:**
+1. Occurrence-free port bijection under contraction, including loops and repetitions.
+2. Equality of whole-principal and selected-edge/remainder principal actualisation at every such free port.
+3. Exact unique new fused-star position for every free occurrence at the selected endpoints.
+4. Equality of the NEW canonical fused RawStar's fully coloured value with the old ray's actualised value, including exact non-loop/loop big-step/small-step fusion.
+5. A genuinely constructed residual connected source diagram **conditional on** a coherent common coloured solution plus source index and port-reflection witnesses.
+
+**Still open:**
+1. Derive these coloured certificates from a **source-authorized hypothesis** of stellar fusion, or refine the source-inspired `Dual` and subjective-colour interpretation to match the original unification rule.
+2. Show how every surviving original edge is mapped to the proposed new actual source-star index/position and that the resulting certificate is realized for concrete source fusion; the existence of an arbitrary certificate is not a proof it always exists.
+3. Prove canonical output residual **star quotient independence from arbitrary principal-unifier choices**, and full quotient-level multi-step fusion invariant.
+4. Return to the separate source-definition inconsistencies (thesis §49.21 ambient free rays, §49.52 recurrence gap and subjective colours) before claiming the exact `AEx^2` multiplicities.
+
+Next investigation: study the original source's polarity-sensitive unification and actualisation conventions closely enough to decide whether the common-coloured-solution condition is natural, too strong, or replaced by an implicit change of `Dual` after fusion. Keep measured theorems separate from editorial emendations.
