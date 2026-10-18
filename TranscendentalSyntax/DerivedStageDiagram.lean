@@ -195,6 +195,56 @@ theorem aPortFree :
     · exact (absent e).1 h
     · exact (absent e).2 h
 
+/-- Not just an exhibited free ray: the derived diagram has
+    exactly ONE free source port, the right-hand constant a. -/
+theorem onlyFreePort
+    (p : RayPort δ.diagram.presentation.graph)
+    (hp : FreePort δ p) :
+    p = ⟨(1 : Fin 2), 1⟩ := by
+  rcases p with ⟨v, k⟩
+  obtain ⟨⟨s, hs, hlt⟩, hnot⟩ := hp
+  have hv : v = (0 : Fin 2) ∨ v = (1 : Fin 2) := by
+    by_cases hz : v.val = 0
+    · left
+      exact Fin.ext hz
+    · right
+      apply Fin.ext
+      have hbound : v.val < 2 := by simpa using v.isLt
+      omega
+  rcases hv with hv | hv
+  · subst v
+    have hn : s.1 = 1 := by
+      change (quotientOfRaw Ψraw) 0 = some s at hs
+      simp [quotientOfRaw, Ψraw] at hs
+      cases hs
+      rfl
+    have hk : k = 0 := by omega
+    subst k
+    exfalso
+    apply hnot
+    exact ⟨soleEdge, Or.inl rfl⟩
+  · subst v
+    have hn : s.1 = 2 := by
+      change (quotientOfRaw Ψraw) 1 = some s at hs
+      simp [quotientOfRaw, Ψraw] at hs
+      cases hs
+      rfl
+    have hk : k = 0 ∨ k = 1 := by omega
+    rcases hk with hk | hk
+    · subst k
+      exfalso
+      apply hnot
+      exact ⟨soleEdge, Or.inr rfl⟩
+    · subst k
+      rfl
+
+/-- Consequently the exact quotient-level index family free(δ)
+    contains precisely the constant a port, not extra results. -/
+theorem uniqueFreePortIndex
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    p.val = ⟨(1 : Fin 2), 1⟩ :=
+  onlyFreePort p.val p.property
+
 /-- Underlying source problem is the *fully erased*
     g(X_left)=g(g(X_right)), whose MGU has neutral g. -/
 private def erasedMGU : Fin 2 → Nat → ScopedTerm σ (Fin 2) :=
