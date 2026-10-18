@@ -32,9 +32,9 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `EquationRenaming` | Local α-renaming of equation scopes and actual problem invariance for raw renaming | `UnderlyingEquations` |
 | `EquationTransport` | Solution transport under vertex/edge reindexing | `EquationRenaming` |
 | `EquationInvariance` | Actual selected-ray correspondence across α/graph isomorphisms, complete diagram-isomorphism solvability, quotient-lifted correctness | `EquationTransport`, `Correctness` |
-| `Fusion` | Principal unifier of one edge; substitution propagation and global solvability correspondence for the remaining equations | `EquationRenaming` |
+| `Fusion` | Principal single-equation unifier; indexed remainder; solvability correspondence; and composition of a principal remainder solution into a principal whole-family solution | `EquationRenaming` |
 | `FusionPorts` | Source ray-port survival under a candidate contraction, literal residual trace iff safety, and 2020 ray-injectivity sufficiency | `RayInjectivity` |
-| `Actualisation` | Principal whole-problem solution, exact free-ray output index, witnessed coloured residuals and universal substitution instance property | `Fusion`, `FreeRays` |
+| `Actualisation` | Principal whole-problem solution, exact free-ray output index, witnessed coloured residuals, universal instance property, and sequential/composed principal fusion equality on free-ray terms | `Fusion`, `FreeRays` |
 | `Examples` | Independent source syntax/diagram fixtures | `Diagrams` |
 | `SaturationExamples` | Permissive/ray-injective extension, correctness, and shared-port fusion counterexamples | `Correctness`, `RayInjectiveSaturation`, `FusionPorts` |
 

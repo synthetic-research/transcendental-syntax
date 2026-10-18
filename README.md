@@ -70,6 +70,14 @@ to the provisional `FiniteModel/` implementation. See the
 [module architecture](docs/module-architecture-audit.md) for the exact
 hypotheses and open gates.
 
+The equation-level `Fusion.PrincipalFamilySolution.afterFusion` theorem
+and `Actualisation.afterEquationFusion_actualisation` now prove that a
+principal selected-edge unifier followed by a principal remainder solution
+composes to a principal solution of the original problem, and produces
+identical **coloured free-ray terms** under sequential versus composed
+substitution. Both Lean builds passed at `54589975`. These are conditional
+mathematical results, not a constructed source graph contraction.
+
 ## Formalisation milestones
 
 The initial files give:

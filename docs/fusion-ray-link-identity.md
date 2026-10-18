@@ -2,6 +2,10 @@
 
 **Checkpoint:** 18 October 2026 · Draft PR #23 · Source-first research. This is a source interpretation and counterexample study, **not** a repair to the 2022 publication or a new definition of stellar execution.
 
+**Additional accessible primary evidence:** Eng's own [2023 PhD defense slides](https://engboris.refl.fr/documents/slides_phd.pdf) (slides labelled 10/21 and 12/21, displayed on PDF pages 55–56 and 69–71) directly illustrate **local fusion of two stars** by solving the selected equation and substituting in the remaining rays, and state **associativity of successful fusion** up to α-equivalence. This is primary author material, but **not the thesis text or a definition of arbitrary shared-ray graph contraction**. The thesis manuscript still cannot be independently opened at the HAL site.
+
+**Additional 2022 context:** [Definition 3.9 and Examples 3.10](https://arxiv.org/pdf/2207.08465) explicitly distinguish ambivalent, replicating, branching and monovalent configurations **at the constellation/dependency-graph level**. Thus shared-ray choices are addressed by the source's wider computational setting. This does **not** prove that any particular shared-ray diagram is admissible or specify how a shared port is consumed by Definition 2.22.
+
 ## Exact published statements (and the remaining interpretive question)
 
 1. **Eng–Seiller 2020**, *Stellar Resolution: Multiplicatives*, [arXiv:2007.16077](https://arxiv.org/pdf/2007.16077), **Definition 18** (PDF p. 5, zero-based page 4): diagrams have an **injective** assignment from edges incident at a star occurrence to the ray chosen at that occurrence. Thus two distinct edges cannot consume the same local ray position.
@@ -54,6 +58,14 @@ all_fusionPortSafe_iff_rayInjective :
 ```
 
 So the condition **every selected edge permits a literal residual retaining all remaining links' original ray endpoints** is exactly occurrence-wise ray injectivity. This does not prove existence of any *full* fused graph even in the ray-injective case; preservation of duality under substitutions, merging indices, loops, graph connectivity, and output identity remain additional obligations.
+
+## Verified algebraic composition without choosing a graph-level fusion rule
+
+The independent `Fusion.lean` theorem `ScopedEquation.PrincipalFamilySolution.afterFusion` (both Lean CI checks green at `8b9db19b`) proves that a principal unifier of one selected equation, followed by a principal solution of the remaining **substituted indexed equations**, composes to a principal solution of the **whole** source problem.
+
+The `Actualisation.lean` theorem `DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation` (both checks green at `54589975`) proves the corresponding equality of **colour-preserving actualised free-ray terms** under that same sequential versus composed substitution.
+
+These results advance the conditional **equation-level** content of Eng–Seiller 2022 Lemma 2.24/Theorem 2.25. They do not assert the source-contraction relation is total or supply residual star/diagram equality. This division is intentional: it isolates a verified invariant independently of how the publication's shared-ray link case is eventually interpreted.
 
 ## Research decision and constraints
 

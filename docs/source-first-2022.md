@@ -92,6 +92,16 @@ and execution are still unformalised.
 
 **Primary formulation:** Eng–Seiller (2022), [Definitions 2.21–2.23, Lemma 2.24, Theorem 2.25](https://arxiv.org/pdf/2207.08465). An equation problem `P(δ)` has independently scoped variables at every diagram occurrence. A step of **fusion** along an edge solves that edge equation using a *principal unifier*, propagates its substitution to the remaining rays and links, then contracts the edge. **Actualisation** substitutes a principal whole-problem solution into the **free rays**, retaining their colour annotations. The authors state a reduction/actualisation correspondence; our implementation is **not** yet that full theorem.
 
+**Principal-solution composition (both Lean checks green at `8b9db19b`):**
+- `ScopedEquation.PrincipalFamilySolution` states a **principal** whole-family solution, not mere satisfiability.
+- `PrincipalFamilySolution.afterFusion` proves that if the selected equation has a principal unifier `θ` and the propagated remaining family has a principal solution `μ`, then their composition `μ ∘ θ` solves **the entire original equation family** and is itself principal. Its universal factorization theorem holds against **every** other global solution, retaining edge identities and without requiring a fused diagram.
+- This is the *algebraic* principal-solution refinement of `familySolvable_fusionRemainder_iff`, **not** the existence of such a principal solution for every solvable source diagram.
+
+**Coloured-ray actualisation composition (both Lean checks green at `54589975`):**
+- `DiagramOver.PrincipalProblemSolution.afterEquationFusion` turns the composed family solution into a source diagram's explicit principal problem solution.
+- `afterEquationFusion_actualisation` proves for **each actual free ray occurrence** that the big-step coloured output under `μ ∘ θ` equals applying `θ` first and then `μ`. The proof uses the same `freeRayTerm` as Definition 2.23's witnessed actualisation and `ScopedTerm.subst_comp`.
+- This is genuine source-equation/actualisation agreement **given both MGU witnesses**. It does **not** construct contracted-star rays, a new graph, an output quotient class, or the full published Lemma 2.24/Theorem 2.25.
+
 **`Fusion.lean` — verified algebraic component (CI green `557c65ac`):**
 - `ScopedEquation.PrincipalUnifier` represents a genuine MGU property: every solution of the selected equation must factor through it. Merely knowing `equationsSolvable` is not enough.
 - `ScopedTerm.subst_comp` proves substitution composition at the structural term level.
