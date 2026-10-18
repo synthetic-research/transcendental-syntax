@@ -1,16 +1,21 @@
 import TranscendentalSyntax.ScopedUnification
 import TranscendentalSyntax.CatalogWellFormed
+import TranscendentalSyntax.Connectivity
+import TranscendentalSyntax.OccurrenceLinearity
 
 /-!
 # Checked input boundary for the restricted finite stellar fragment
 
-Raw occurrence diagrams can contain missing templates, nonexistent rays,
-reused ports, and links between rays of one occurrence. These are distinct
-from first-order unification failures. The checker constructs decidable
-evidence for the accepted finite operational grammar.
+We distinguish *local formation* (existing templates, resolvable and
+dually-coloured link endpoints), *fragment restrictions* (ray injectivity
+and links between distinct occurrences), and *source-inspired connected
+formation* (the additional independent graph-connectedness judgment).
+The finite equation solver operates on locally well-formed link systems:
+its domain is broader than the connected source-diagram grammar.
 
-The restrictions here are **not** claimed to cover all of Eng–Seiller's
-diagram semantics: notably same-occurrence links remain a research question.
+The current fragment is neither defined to be source admissibility nor
+proved equivalent to it. A decision procedure for connectedness in the
+full published diagram category is not claimed here.
 -/
 
 namespace TranscendentalSyntax
@@ -18,20 +23,53 @@ namespace StellarValidation
 
 variable {Symbol : Type}
 
-def LinkWellFormed (catalog : List (Star Symbol))
+private abbrev LinkCondition (catalog : List (Star Symbol))
     (d : OccurrenceDiagram) (edge : Link) : Prop :=
   ∃ ra rb,
     occurrenceRay catalog d edge.left = some ra ∧
     occurrenceRay catalog d edge.right = some rb ∧
     ra.color = rb.color ∧ ra.positive ≠ rb.positive
 
-/-- Exactly the currently accepted raw-input properties. -/
-def Valid (catalog : List (Star Symbol))
+/-- Local source-inspired formation: all occurrences refer to defined
+    templates, and each chosen link has valid dual endpoints.
+    This is not the complete graph-homomorphism diagram formation rule
+    of Eng–Seiller. -/
+def LocalFormation (catalog : List (Star Symbol))
     (d : OccurrenceDiagram) : Prop :=
   CatalogWellFormed.ValidTemplates catalog d ∧
-  ScopedUnification.WellFormedLinks catalog d ∧
+  ScopedUnification.WellFormedLinks catalog d
+
+/-- Stronger restrictions of our current *operational fragment*;
+    these are **not** incorporated into the meaning of local formation. -/
+def FragmentAdmissible (d : OccurrenceDiagram) : Prop :=
   OccurrenceLinearity.RayInjective d ∧
   OccurrenceInvariants.NoSelfLinks d
+
+/-- Current executable finite link-system domain. This does not
+    assert connectedness or structural reachability. -/
+def FiniteInput (catalog : List (Star Symbol))
+    (d : OccurrenceDiagram) : Prop :=
+  LocalFormation catalog d ∧ FragmentAdmissible d
+
+/-- Connected formation is an independent additional mathematical
+    judgment needed for comparison with source diagrams. It does not
+    follow merely from successful finite link-system checking. -/
+def ConnectedFormation (catalog : List (Star Symbol))
+    (d : OccurrenceDiagram) : Prop :=
+  LocalFormation catalog d ∧ OccurrenceGraph.Connected d
+
+/-- A checked value whose formation and fragment hypotheses cannot
+    silently be dropped at the semantic/execution boundary. -/
+abbrev CheckedInput (catalog : List (Star Symbol)) :=
+  { d : OccurrenceDiagram // FiniteInput catalog d }
+
+theorem finiteInput_formation (catalog : List (Star Symbol))
+    (d : OccurrenceDiagram) (h : FiniteInput catalog d) :
+    LocalFormation catalog d := h.1
+
+theorem finiteInput_wellFormed (catalog : List (Star Symbol))
+    (d : OccurrenceDiagram) (h : FiniteInput catalog d) :
+    ScopedUnification.WellFormedLinks catalog d := h.1.2
 
 /-- Explicit finite bounded quantification with a computable refutation. -/
 private def checkAll {α : Type} (p : α → Prop)
@@ -70,8 +108,8 @@ private def checkTemplate (catalog : List (Star Symbol)) (i : Nat) :
 
 private def checkLink (catalog : List (Star Symbol))
     (d : OccurrenceDiagram) (edge : Link) :
-    Decidable (LinkWellFormed catalog d edge) := by
-  unfold LinkWellFormed
+    Decidable (LinkCondition catalog d edge) := by
+  unfold LinkCondition
   cases hl : occurrenceRay catalog d edge.left with
   | none =>
       apply Decidable.isFalse
@@ -123,15 +161,21 @@ private def checkPairwise :
             cases hp with
             | cons _ htail => exact hnot htail)
 
-/-- Computable decision, carrying a proof of each accepted input. -/
-def decideValid (catalog : List (Star Symbol))
-    (d : OccurrenceDiagram) : Decidable (Valid catalog d) := by
+/-- Separate decision procedures for local formation and for the
+    additional operational-fragment restrictions. -/
+def decideLocalFormation (catalog : List (Star Symbol))
+    (d : OccurrenceDiagram) : Decidable (LocalFormation catalog d) := by
   letI : Decidable (CatalogWellFormed.ValidTemplates catalog d) :=
     checkAll (CatalogWellFormed.TemplateDefined catalog)
       (checkTemplate catalog) d.instances
   letI : Decidable (ScopedUnification.WellFormedLinks catalog d) :=
-    checkAll (LinkWellFormed catalog d)
+    checkAll (LinkCondition catalog d)
       (checkLink catalog d) d.wiring
+  unfold LocalFormation
+  infer_instance
+
+def decideFragmentAdmissible (d : OccurrenceDiagram) :
+    Decidable (FragmentAdmissible d) := by
   letI : Decidable (d.wiring.Pairwise Link.Disjoint) :=
     checkPairwise d.wiring
   letI : Decidable (∀ e ∈ d.wiring, e.left ≠ e.right) :=
@@ -144,15 +188,34 @@ def decideValid (catalog : List (Star Symbol))
     checkAll (fun e : Link =>
       e.left.occurrence ≠ e.right.occurrence)
       (fun e => inferInstance) d.wiring
-  unfold Valid
+  unfold FragmentAdmissible
   infer_instance
 
-/-- This is precisely the premise used by the existing finite
-    unification-to-stellar correctness theorem. -/
-theorem valid_wellFormed (catalog : List (Star Symbol))
-    (d : OccurrenceDiagram) (h : Valid catalog d) :
-    ScopedUnification.WellFormedLinks catalog d :=
-  h.2.1
+/-- Decidable, proof-carrying admission into the *finite link-system*
+    interpreter. This is deliberately not named \`Valid\`: a disconnected
+    system can be admitted for unification without being a source diagram. -/
+def decideFiniteInput (catalog : List (Star Symbol))
+    (d : OccurrenceDiagram) : Decidable (FiniteInput catalog d) := by
+  letI : Decidable (LocalFormation catalog d) :=
+    decideLocalFormation catalog d
+  letI : Decidable (FragmentAdmissible d) :=
+    decideFragmentAdmissible d
+  unfold FiniteInput
+  infer_instance
+
+def checkInput (catalog : List (Star Symbol))
+    (d : OccurrenceDiagram) :
+    Except (¬ FiniteInput catalog d) (CheckedInput catalog) :=
+  match decideFiniteInput catalog d with
+  | .isTrue h => .ok ⟨d, h⟩
+  | .isFalse h => .error h
+
+/-- The checked input proposition is decidable. It is separate from the
+    independent connectedness and structural-reachability judgments. -/
+theorem checked_wellFormed (catalog : List (Star Symbol))
+    (input : CheckedInput catalog) :
+    ScopedUnification.WellFormedLinks catalog input.val :=
+  finiteInput_wellFormed catalog input.val input.property
 
 end StellarValidation
 end TranscendentalSyntax

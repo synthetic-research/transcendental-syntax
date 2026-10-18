@@ -109,13 +109,20 @@ computes an MGU-independent result from **raw compiled link equations**;
 its semantic correctness theorem `actualiseAlpha_some_iff_jointlyCorrect`
 requires independently established `WellFormedLinks`.
 
-For callers with unchecked raw data, `StellarValidation.decideValid`
-provides a computable proof-producing input check, and the public
-`TotalStellarUnification.check` and `ValidatedActualisation.actualise`
-distinguish **invalid input**, **well-formed but unsatisfiable**, and
-**solved**. These validators enforce a restricted *distinct-occurrence,
-ray-injective* fragment, not every diagram accepted in the source
-stellar literature; see the [source-semantics audit](docs/source-semantics-audit.md).
+For raw input, `StellarValidation.LocalFormation` formalises
+existing templates and valid dual endpoints, while
+`StellarValidation.FragmentAdmissible` separately records stronger
+ray-injective and distinct-occurrence restrictions. The executable
+`FiniteInput` is their conjunction: **it certifies a finite link
+system, not necessarily a connected source diagram**. The independent
+`ConnectedFormation` judgment records that additional graph condition.
+
+`StellarValidation.decideFiniteInput` constructs computable evidence;
+`TotalStellarUnification.run` returns proof-bearing invalid,
+principal-solution, or refutation outcomes. The `check` status and
+`ValidatedActualisation.actualise` are projections from these
+certificates. The fragment is not proved adequate for all published
+stellar diagrams; see the [source-semantics audit](docs/source-semantics-audit.md).
 A canonical concrete list representative and complete unrestricted
 **execution-witness** multiplicities remain open.
 

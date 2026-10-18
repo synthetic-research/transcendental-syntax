@@ -18,7 +18,11 @@
 
 ## Independent validity is not the same as unifiability
 
-The finite checker in `StellarValidation.lean` requires:
+The checked finite **link-system** domain in `StellarValidation.lean`
+is now explicitly `LocalFormation ∧ FragmentAdmissible`, not a generic
+`Valid` judgment. `LocalFormation` requires defined templates and
+well-formed dual rays; `FragmentAdmissible` adds occurrence-wise ray
+injectivity and the distinct-occurrence rule. The executable check requires:
 1. Every occurrence's template index resolves into the catalogue.
 2. Every linked endpoint resolves to a real ray with equal colour and opposite polarity.
 3. No port is reused by different links and no link repeats its endpoint.
@@ -26,7 +30,15 @@ The finite checker in `StellarValidation.lean` requires:
 
 It intentionally **does not** require joint equation solvability: a well-formed diagram can be globally inconsistent. The public finite `TotalStellarUnification.check` reports input invalidity separately from an impossible equation system. `ScopedUnification.constraints` remains a low-level compiler whose assumptions must not be silently ignored.
 
-The validator is **not** a decision procedure for the full published definition of a diagram: it does not check nonemptiness, graph connectedness, graph-homomorphism provenance, general simple ray-link graph admissibility, or saturation. Conversely, it rejects structures that may be admissible under the published simple-graph condition (notably port degree greater than one). The precise interpretation of internal same-occurrence links is an open question (#14).
+A separate `ConnectedFormation` proposition records local formation
+plus the independently defined occurrence-graph connectedness relation.
+The link-system validator deliberately does **not** establish it:
+a disconnected system may be a legitimate finite equation problem but
+not a source diagram. A checked source diagram would need to carry the
+extra formation evidence. The validator is **not** a decision procedure
+for the full published definition of a diagram: it does not check nonemptiness,
+graph connectedness, graph-homomorphism provenance, general simple ray-link
+graph admissibility, or saturation. Conversely, it rejects structures that may be admissible under the published simple-graph condition (notably port degree greater than one). The precise interpretation of internal same-occurrence links is an open question (#14).
 
 ## Research obligations
 
