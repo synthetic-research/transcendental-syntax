@@ -117,7 +117,7 @@ theorem dual_rename {σ : Signature}
         (fun x => θ (2 * x)) := by
       funext x
       exact transport_even ρ τ θ x
-    rw [eqf]
+    exact congrArg (fun f : Nat → Term σ => Term.subst f r) eqf
   have hr :
       Term.subst (transportSubst ρ τ θ)
         (Term.opposite
@@ -140,7 +140,7 @@ theorem dual_rename {σ : Signature}
         (fun x => θ (2 * x + 1)) := by
       funext x
       exact transport_odd ρ τ θ x
-    rw [eqf]
+    exact congrArg (fun f : Nat → Term σ => Term.subst f (Term.opposite s)) eqf
   exact hl.trans (heq.trans hr.symm)
 
 theorem dual_rename_iff {σ : Signature}
