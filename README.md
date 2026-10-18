@@ -131,6 +131,17 @@ See [Study 21 solution and residual transport](docs/study21-residual-corresponde
 [support-level alpha-renaming](docs/study21-alpha-renaming.md),
 and [indexed execution-witness census](docs/study21-indexed-execution-witnesses.md).
 
+
+## Source-first reconstruction (research branch)
+
+The independently specified Eng–Seiller 2022 syntax and graph-homomorphism
+model is tracked in the [source-first formalisation notes](docs/source-first-2022.md).
+It is **not yet an adequate or complete formalisation** of the published
+stellar calculus. Existing finite occurrence/execution theorems remain
+separate research/implementation results until source correspondence is
+proved. In particular, source diagram simplicity does not entail
+occurrence-wise ray injectivity.
+
 ## References
 
 The [research bibliography](docs/references.md) collects the publications and source links cited in *Transcendental Syntax Research*, Studies 1–57, with study cross-references and clearly marked unresolved references. It is a literature index, not a record of Lean-verified results; see the [formalisation plan](docs/formalisation.md) for that provenance.

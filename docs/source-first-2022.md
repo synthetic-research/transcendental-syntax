@@ -16,7 +16,7 @@ The original mathematics determines the Lean declarations. No new module imports
 | Def. 2.11 | HasSelectedColour, Dual | Dual rays defined semantically with signed selected colours and existential unification after disjoint even/odd variable renaming |
 | Def. 2.14 | DependencyEdge | Indexed ray endpoints, their duality witness and independent edge identities; representative independence not established |
 | Def. 2.16 | FiniteMultigraph, GraphHomomorphism, DiagramPresentation, SimpleRayLinks, PresentedDiagram | Nonempty connected multigraph with labelled homomorphism; simple ray-link graph, explicitly NOT ray-degree injectivity; α-invariance and graph-isomorphism quotient still open |
-| Example 2.13, Def. 2.16 | SourceStellarExamples | Independent dual-colour example and one-vertex zero-edge diagram |
+| Example 2.13, Def. 2.16 | SourceStellarExamples | Independent positive and negative dual-colour fixtures, a one-vertex diagram, and a connected two-edge fan: the source ray-link graph is simple yet one ray is reused. This formally falsifies the identification of source simplicity with ray-injectivity. |
 
 ## Missing obligations — do not hide them behind wrappers
 
