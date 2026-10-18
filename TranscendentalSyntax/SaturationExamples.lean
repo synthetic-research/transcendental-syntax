@@ -586,7 +586,10 @@ theorem distinctTemplateFan_correct2022 :
       exact Fin.ext h
     · right
       apply Fin.ext
-      have bound := e.isLt
+      have bound : e.val < 2 := by
+        simpa [distinctTemplateOver, presentedDiagramOver,
+          distinctTemplateFan, distinctTemplatePresentation,
+          extendedGraph] using e.isLt
       omega
   rcases hedge with rfl | rfl
   · dsimp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
