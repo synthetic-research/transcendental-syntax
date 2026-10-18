@@ -4,6 +4,7 @@ import TranscendentalSyntax.ConstellationRenaming
 import TranscendentalSyntax.ConstellationQuotient
 import TranscendentalSyntax.Duality
 import TranscendentalSyntax.PolaritySubstitution
+import TranscendentalSyntax.PolarityOrientationExample
 import TranscendentalSyntax.DualitySubstitutionCounterexample
 import TranscendentalSyntax.PrincipalDualityCounterexample
 import TranscendentalSyntax.Diagrams
