@@ -618,6 +618,56 @@ theorem directAFree :
     · exact (absent e).1 h
     · exact (absent e).2 h
 
+/-- The common-ambient DIRECT diagram also has exactly one free
+    original ray port: a at derived right vertex 1, position 1. -/
+theorem directOnlyFreePort
+    (p : RayPort δdirect.diagram.presentation.graph)
+    (hp : FreePort δdirect p) :
+    p = ⟨(1 : Fin 2), 1⟩ := by
+  rcases p with ⟨v, k⟩
+  obtain ⟨⟨s, hs, hlt⟩, hnot⟩ := hp
+  change k < s.1 at hlt
+  have split : v = (0 : Fin 2) ∨ v = (1 : Fin 2) := by
+    by_cases h : v.val = 0
+    · exact Or.inl (Fin.ext h)
+    · right
+      have lt := v.isLt
+      change v.val < 2 at lt
+      have hv : v.val = 1 := by omega
+      exact Fin.ext hv
+  rcases split with hv | hv
+  · subst v
+    have hn : s.1 = 1 := by
+      change (quotientOfRaw PiRaw) 0 = some s at hs
+      simp [quotientOfRaw, PiRaw] at hs
+      cases hs
+      rfl
+    have hk : k = 0 := by omega
+    subst k
+    exfalso
+    apply hnot
+    exact ⟨directSoleEdge, Or.inl rfl⟩
+  · subst v
+    have hn : s.1 = 2 := by
+      change (quotientOfRaw PiRaw) 1 = some s at hs
+      simp [quotientOfRaw, PiRaw] at hs
+      cases hs
+      rfl
+    have hk : k = 0 ∨ k = 1 := by omega
+    rcases hk with hk | hk
+    · subst k
+      exfalso
+      apply hnot
+      exact ⟨directSoleEdge, Or.inr rfl⟩
+    · subst k
+      rfl
+
+theorem directUniqueFreePortIndex
+    (p : {p : RayPort δdirect.diagram.presentation.graph //
+      FreePort δdirect p}) :
+    p.val = ⟨(1 : Fin 2), 1⟩ :=
+  directOnlyFreePort p.val p.property
+
 private def directMGU : Fin 2 → Nat → ScopedTerm σ (Fin 2) :=
   fun v x => if v = (0 : Fin 2) ∧ x = 0 then
     .app (.plain 1) (fun _ => .var (1 : Fin 2) 0)
