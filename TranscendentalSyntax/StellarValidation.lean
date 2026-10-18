@@ -205,10 +205,10 @@ def decideFiniteInput (catalog : List (Star Symbol))
 
 def checkInput (catalog : List (Star Symbol))
     (d : OccurrenceDiagram) :
-    Except (¬ FiniteInput catalog d) (CheckedInput catalog) :=
+    Option (CheckedInput catalog) :=
   match decideFiniteInput catalog d with
-  | .isTrue h => .ok ⟨d, h⟩
-  | .isFalse h => .error h
+  | .isTrue h => some ⟨d, h⟩
+  | .isFalse _ => none
 
 /-- The checked input proposition is decidable. It is separate from the
     independent connectedness and structural-reachability judgments. -/
