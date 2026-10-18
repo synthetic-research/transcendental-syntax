@@ -18,5 +18,31 @@ theorem portUsed_true_iff_used (d : OccurrenceDiagram) (p : Port) :
   simp [OccurrenceResidual.portUsed, OccurrenceDiagram.Used,
     List.any_eq_true]
 
+/-- SameLinks entails identical Boolean port usage, even without
+    assuming the source wiring lists have equal lengths. -/
+theorem portUsed_eq {d e : OccurrenceDiagram}
+    (h : DiagramEquivalence.SameLinks d e) (p : Port) :
+    OccurrenceResidual.portUsed d p =
+      OccurrenceResidual.portUsed e p := by
+  cases hd : OccurrenceResidual.portUsed d p with
+  | false =>
+      cases he : OccurrenceResidual.portUsed e p with
+      | false => rfl
+      | true =>
+          have hu : e.Used p := (portUsed_true_iff_used e p).mp he
+          have hu' : d.Used p := (DiagramEquivalence.used_iff h p).mpr hu
+          have ht := (portUsed_true_iff_used d p).mpr hu'
+          rw [hd] at ht
+          cases ht
+  | true =>
+      cases he : OccurrenceResidual.portUsed e p with
+      | false =>
+          have hu : d.Used p := (portUsed_true_iff_used d p).mp hd
+          have hu' : e.Used p := (DiagramEquivalence.used_iff h p).mp hu
+          have ht := (portUsed_true_iff_used e p).mpr hu'
+          rw [he] at ht
+          cases ht
+      | true => rfl
+
 end LinkOrderResidual
 end TranscendentalSyntax
