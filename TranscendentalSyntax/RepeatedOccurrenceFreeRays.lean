@@ -209,8 +209,8 @@ theorem incidence_injective : δ.IncidencePortInjective := by
   rcases edges e with he | he <;> rcases edges f with hf | hf
   all_goals subst e; subst f
   all_goals cases side <;> cases other
-  all_goals simp [DiagramOver.portAtEdgeSide,
-    hleft0, hright0, hleft1, hright1] at h ⊢
+  all_goals simp only [DiagramOver.portAtEdgeSide, ite_true, ite_false] at h ⊢
+  all_goals simp_all [hleft0, hright0, hleft1, hright1]
 
 theorem rayInjective : DiagramRayInjective δ :=
   δ.rayInjective_of_incidencePortInjective incidence_injective
@@ -353,7 +353,7 @@ def principal : δ.PrincipalProblemSolution where
         rw [anySolutionRight η hη]
         rfl
       · change η v x = ScopedTerm.subst η (μ v x)
-        simp [μ, h0, h2, ScopedTerm.subst]
+        simp only [μ, if_neg h0, if_neg h2, ScopedTerm.subst]
 
 theorem correct2022 : δ.correct2022 :=
   ⟨principal.substitution, principal.solves⟩
@@ -416,13 +416,9 @@ theorem no_template_indexed_actualisation :
         principal.actualiseAt freeRayRight := by
   rintro ⟨output, hLeft, hRight⟩
   have heq : principal.actualiseAt freeRayLeft =
-      principal.actualiseAt freeRayRight := by
-    calc
-      principal.actualiseAt freeRayLeft =
-          output (toTemplateRay pLeft) := hLeft.symm
-      _ = output (toTemplateRay pRight) :=
-          congrArg output two_free_rays_collide_under_source_index
-      _ = principal.actualiseAt freeRayRight := hRight
+      principal.actualiseAt freeRayRight :=
+    hLeft.symm.trans
+      ((congrArg output two_free_rays_collide_under_source_index).trans hRight)
   exact same_source_ray_distinct_actualised_values.2 heq
 
 /-- The restriction is already impossible on the genuine subtype
@@ -439,16 +435,8 @@ theorem no_descended_actualisation_on_free_occurrences :
   have hRight := h (⟨pRight, right_free⟩ :
     {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
   refine ⟨output, ?_, ?_⟩
-  · calc
-      output (toTemplateRay pLeft) =
-          principal.actualisation ⟨pLeft, left_free⟩ := hLeft
-      _ = principal.actualiseAt freeRayLeft :=
-          principal.actualisation_witness freeRayLeft
-  · calc
-      output (toTemplateRay pRight) =
-          principal.actualisation ⟨pRight, right_free⟩ := hRight
-      _ = principal.actualiseAt freeRayRight :=
-          principal.actualisation_witness freeRayRight
+  · exact hLeft.trans (principal.actualisation_witness freeRayLeft)
+  · exact hRight.trans (principal.actualisation_witness freeRayRight)
 
 
 /-!
@@ -473,14 +461,10 @@ theorem every_principal_keeps_free_values_distinct
   have hu : u.substitution (0 : Fin 3) 0 =
       u.substitution (2 : Fin 3) 0 := by
     exact h
-  have hmu : μ (0 : Fin 3) 0 = μ (2 : Fin 3) 0 := by
-    calc
-      μ (0 : Fin 3) 0 =
-          ScopedTerm.subst θ (u.substitution (0 : Fin 3) 0) :=
-            hθ (0 : Fin 3) 0
-      _ = ScopedTerm.subst θ (u.substitution (2 : Fin 3) 0) :=
-            congrArg (ScopedTerm.subst θ) hu
-      _ = μ (2 : Fin 3) 0 := (hθ (2 : Fin 3) 0).symm
+  have hmu : μ (0 : Fin 3) 0 = μ (2 : Fin 3) 0 :=
+    (hθ (0 : Fin 3) 0).trans
+      ((congrArg (ScopedTerm.subst θ) hu).trans
+        (hθ (2 : Fin 3) 0).symm)
   change ScopedTerm.var (1 : Fin 3) 0 =
     ScopedTerm.var (1 : Fin 3) 1 at hmu
   cases hmu
@@ -495,13 +479,9 @@ theorem no_template_indexed_actualisation_for_any_principal
       output (toTemplateRay pRight) = u.actualiseAt freeRayRight := by
   rintro ⟨output, hLeft, hRight⟩
   have heq : u.actualiseAt freeRayLeft =
-      u.actualiseAt freeRayRight := by
-    calc
-      u.actualiseAt freeRayLeft =
-          output (toTemplateRay pLeft) := hLeft.symm
-      _ = output (toTemplateRay pRight) :=
-          congrArg output two_free_rays_collide_under_source_index
-      _ = u.actualiseAt freeRayRight := hRight
+      u.actualiseAt freeRayRight :=
+    hLeft.symm.trans
+      ((congrArg output two_free_rays_collide_under_source_index).trans hRight)
   exact every_principal_keeps_free_values_distinct u heq
 
 end TranscendentalSyntax.SourceStellar.RepeatedOccurrenceFreeRays
