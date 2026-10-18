@@ -146,4 +146,88 @@ theorem ScopedEquation.PrincipalFamilySolution.plain_substitution
   rw [hfactor v x] at hp
   exact PlainScopedTerm.of_subst μ (u.substitution v x) hp
 
+
+/-- Erasing any ordinary source ray term always yields plain syntax. -/
+theorem PlainTerm.underlying_is_plain {σ : Signature} (t : Term σ) :
+    PlainTerm (Term.underlying t) := by
+  induction t with
+  | var x => exact .var x
+  | app head args ih =>
+      exact .app head.underlying
+        (fun i => Term.underlying (args i)) (fun i => ih i)
+
+/-- Plainness survives tagging all variables by their diagram
+occurrence scope. -/
+theorem PlainScopedTerm.fromTerm
+    {σ : Signature} {ι : Type}
+    (v : ι) {t : Term σ} (ht : PlainTerm t) :
+    PlainScopedTerm (ScopedTerm.fromTerm v t) := by
+  induction ht with
+  | var x => exact .var v x
+  | app f args h ih =>
+      exact .app f
+        (fun i => ScopedTerm.fromTerm v (args i)) (fun i => ih i)
+
+/-- Crucial source-specific bridge: every edge equation constructed
+by Eng–Seiller's Definition 2.21 is PLAIN on both sides, regardless
+of whether the original diagram rays themselves had internal colours.
+This is because the source explicitly erases them to define P(delta).
+-/
+theorem DiagramOver.underlyingEquation_is_plain
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    PlainScopedTerm (δ.underlyingEquation e).lhs ∧
+      PlainScopedTerm (δ.underlyingEquation e).rhs := by
+  constructor
+  · exact PlainScopedTerm.fromTerm _
+      (PlainTerm.underlying_is_plain
+        ((δ.diagram.presentation.map.edge e).left.value))
+  · exact PlainScopedTerm.fromTerm _
+      (PlainTerm.underlying_is_plain
+        ((δ.diagram.presentation.map.edge e).right.value))
+
+/-- Strongest form of the plainness conclusion:
+every principal solution of the *complete source diagram* is
+plain-valued, even when the source rays carry internal colours.
+
+The old counterexample already uses a plain MGU, so the source's
+general nested-colour obstruction is unaffected. -/
+theorem DiagramOver.PrincipalProblemSolution.plain_substitution
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    {δ : DiagramOver Ψ A}
+    (u : δ.PrincipalProblemSolution) :
+    ∀ v x, PlainScopedTerm (u.substitution v x) := by
+  let P := fun e : Fin δ.diagram.presentation.graph.edgeCount =>
+    δ.underlyingEquation e
+  let pu : ScopedEquation.PrincipalFamilySolution P :=
+    { substitution := u.substitution
+      solves := u.solves
+      principal := u.principal }
+  exact pu.plain_substitution
+    (δ.underlyingEquation_is_plain)
+
+/-- The plainness result applies already to ANY selected-edge MGU,
+independently of whether the complete diagram is solvable. -/
+theorem DiagramOver.selectedEdgePrincipal_plain
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
+    ∀ v x, PlainScopedTerm (u.substitution v x) := by
+  let P : Unit → ScopedEquation σ
+      (Fin δ.diagram.presentation.graph.vertexCount) :=
+    fun _ => δ.underlyingEquation e
+  let pu : ScopedEquation.PrincipalFamilySolution P :=
+    { substitution := u.substitution
+      solves := fun _ => u.solves
+      principal := by
+        intro η hη
+        exact u.principal η (hη ()) }
+  exact pu.plain_substitution (fun _ =>
+    δ.underlyingEquation_is_plain e)
+
 end TranscendentalSyntax.SourceStellar
