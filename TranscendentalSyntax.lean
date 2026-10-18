@@ -15,6 +15,7 @@ import TranscendentalSyntax.FreeRays
 import TranscendentalSyntax.Extension
 import TranscendentalSyntax.RayInjectivity
 import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.ContractionIncidence
 import TranscendentalSyntax.FusionPositions
 import TranscendentalSyntax.FusionPorts
 import TranscendentalSyntax.RayInjectiveSaturation
