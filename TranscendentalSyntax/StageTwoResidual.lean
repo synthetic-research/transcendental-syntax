@@ -329,4 +329,63 @@ theorem actualisationRetainsA :
     funext i
     exact Fin.elim0 i
 
+
+/-!
+## The residual +f port cannot acquire another edge in Γ₂
+
+The other top-level signed alternatives are +g, -g, -g(+g)
+and +f; the remaining a-rays are neutral. The source Dual
+relation excludes every attempted partner for +f at this stage.
+This is a precise finite matchability/port-closure check, NOT
+yet a machine-verified source SatDiags membership theorem.
+-/
+
+private theorem posF_not_posG : ¬ Dual C posF posG := by
+  rintro ⟨_, _, θ, h⟩
+  simp [posF, posG, Term.rename, Term.opposite, Term.subst] at h
+  cases h.1
+
+private theorem posF_not_negG : ¬ Dual C posF negG := by
+  rintro ⟨_, _, θ, h⟩
+  simp [posF, negG, Term.rename, Term.opposite, Term.subst] at h
+  cases h.1
+
+private theorem posF_not_negGposG : ¬ Dual C posF negGposG := by
+  rintro ⟨_, _, θ, h⟩
+  simp [posF, negGposG, posG,
+    Term.rename, Term.opposite, Term.subst] at h
+  cases h.1
+
+private theorem posF_not_posF : ¬ Dual C posF posF := by
+  rintro ⟨_, _, θ, h⟩
+  simp [posF, Term.rename, Term.opposite, Term.subst] at h
+  cases h.1
+
+private theorem posF_not_a : ¬ Dual C posF a := by
+  rintro ⟨_, hc, _⟩
+  simp [a, HasSelectedColour] at hc
+  rcases hc with ⟨i, _⟩
+  exact Fin.elim0 i
+
+/-- The complete finite ray vocabulary of the stage-two candidate:
+    the two derived intermediate stars and one currently eligible
+    original reference star. Duplicated occurrences of neutral a
+    do not affect this enumeration. -/
+def CurrentTopLevelRay (r : Term σ) : Prop :=
+  r = posG ∨ r = negGposG ∨ r = negG ∨ r = posF ∨ r = a
+
+/-- Thus even with newly cloned copies of currently available
+    Γ₂ stars, no current top-level ray can complement the free +f
+    port in the two-vertex correct diagram. It can only be eliminated
+    after a NEW iteration admits original negative-f source stars. -/
+theorem residual_positive_f_has_no_current_partner
+    (r : Term σ) (hr : CurrentTopLevelRay r) :
+    ¬ Dual C posF r := by
+  rcases hr with hr | hr | hr | hr | hr <;> subst r
+  · exact posF_not_posG
+  · exact posF_not_negGposG
+  · exact posF_not_negG
+  · exact posF_not_posF
+  · exact posF_not_a
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
