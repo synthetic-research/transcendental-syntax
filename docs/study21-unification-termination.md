@@ -49,17 +49,30 @@ well-founded rank to construct an existential fuel witness, and
 `UnificationFuel.exists_decisive` discharges the finite-bound
 assumption.
 
+## Stable sufficient-fuel threshold
+
+The theorem `UnificationFuelThreshold.exists_sufficient_threshold`
+strengthens the preceding existence result: there is a finite
+threshold after which every larger fuel budget is decisive.
+
+`UnificationFuelThreshold.decisive_next` proves that increasing fuel
+cannot turn a decision into exhaustion.
+`UnificationStableStatus.check_stable` proves that the exact
+success/refutation status is unchanged at all greater fuel levels.
+`UnificationStableStatus.exists_stable_status` combines these into
+a permanent finite threshold.
+
 ## Exact limits
 
-The theorem proves **existence** of sufficient fuel, not an explicit
-closed-form computable numeric bound. The current API remains
-fuel-parameterised. No theorem here establishes status stability for
-every larger fuel value or supplies a fuel-free executable total solver.
+This establishes a **stable finite threshold**, not an explicit
+closed-form computable numeric formula. The API remains
+fuel-parameterised, without a verified fuel-free executable solver.
 
 The results concern finite terms of the repository's free first-order
 algebra. They do not yet establish canonical MGU actualisation,
 indexed stellar execution multiplicities, unrestricted stellar
 calculus adequacy, or typed/exponential-cut semantics.
 
-The next engineering/formalisation step is deriving a computable bound
-or fuel-free total implementation from the proved well-founded rank.
+The next step is deriving a computable numerical resource bound or
+a fuel-free executable implementation, followed by canonical
+stellar actualisation and indexed execution-witness correspondence.
