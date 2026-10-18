@@ -24,11 +24,13 @@ open TreeGeneration
 theorem installChords_instances
     (start : OccurrenceDiagram) (cs : List Chord) :
     (installChords start cs).instances = start.instances := by
-  induction cs using List.reverseRecOn with
+  induction cs generalizing start with
   | nil => rfl
-  | append cs c ih =>
-      rw [installChords_snoc]
-      exact ih
+  | cons c cs ih =>
+      change (installChords (start.extendInternal c.first c.second) cs).instances =
+        start.instances
+      rw [ih]
+      rfl
 
 /-- Chord insertion appends exactly the chosen links, including
     repeated links (if present). This makes multiplicity explicit. -/
@@ -37,13 +39,15 @@ theorem installChords_wiring
     (installChords start cs).wiring =
       start.wiring ++
         cs.map (fun c => {left := c.first, right := c.second}) := by
-  induction cs using List.reverseRecOn with
+  induction cs generalizing start with
   | nil =>
       simp [installChords]
-  | append cs c ih =>
-      rw [installChords_snoc]
-      simp [OccurrenceDiagram.extendInternal, ih, List.map_append,
-        List.append_assoc]
+  | cons c cs ih =>
+      change (installChords (start.extendInternal c.first c.second) cs).wiring =
+        start.wiring ++
+          (c :: cs).map (fun c => {left := c.first, right := c.second})
+      rw [ih]
+      simp [OccurrenceDiagram.extendInternal, List.append_assoc]
 
 /-- Permuting scheduled chords preserves the *multiset* of all
     installed links, rather than just extensional edge membership. -/
@@ -54,7 +58,7 @@ theorem permuted_chords_same_wiring
       (installChords start ds).wiring := by
   rw [installChords_wiring, installChords_wiring]
   exact List.Perm.append_left _
-    (h.map (fun c => {left := c.first, right := c.second}))
+    (h.map (fun c : Chord => (⟨c.first, c.second⟩ : Link)))
 
 /-- Existing graph-equivalence invariants apply to the stronger
     multiset-preserving chord-order equivalence. -/
