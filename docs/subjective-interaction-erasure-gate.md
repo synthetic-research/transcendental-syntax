@@ -1,5 +1,8 @@
 # Subjective stellar execution: a polarity-erasure separation and a source-defined alternative
 
+> **IMPORTANT SOURCE CORRECTION (19 October 2026):** This note isolates what **erased-MGU** fusion cannot determine, and accurately describes the thesis's separately presented *iterated/hyperexecution* and *interactive execution*. But its erasure-separation proposition is **not** a calculus-independent counterexample to the thesis's **intended subjective fusion**. The source §49.50 one-edge example exposes `+g(X)`, while ordinary erased and pointwise opposite-ray substitutions give `g(X)` and `-g(X)`, respectively. See the [three-way source-rule disambiguation](subjective-fusion-rule-disambiguation.md). The paired example's residual-duality verdicts **depend on the chosen reduction**; do not infer they hold for every coloured lifting.
+
+
 **19 October 2026 · standalone mathematical research note for PR #26 · not a new Lean-checked proof**
 
 ## Primary-source scope
