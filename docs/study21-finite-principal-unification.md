@@ -45,4 +45,4 @@ execution and exponential-cut adequacy.
 
 The next task is a proof-producing executable finite unifier, followed by
 termination and success/failure completeness. Preserve the distinction
-between relational residual observations and canonical actualization.
+between relational residual observations and canonical actualisation.
