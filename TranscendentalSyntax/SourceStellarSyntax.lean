@@ -266,4 +266,18 @@ abbrev Constellation (σ : Signature) :=
   Nat → Option (IndexedAlphaStar σ)
 
 
+/-- The quotient-level star presented by a raw finite indexed star. -/
+def alphaClassOfRaw {σ : Signature}
+    (s : RawStar σ) : IndexedAlphaStar σ :=
+  ⟨s.1, Quotient.mk (alphaSetoid σ s.1) s.2⟩
+
+/-- Every concrete constellation presentation induces a countably
+    indexed constellation of alpha-classes. A later theorem must show
+    that source dependency/diagram semantics are independent of
+    *which* presentation of these classes is chosen. -/
+def quotientOfRaw {σ : Signature}
+    (Φ : RawConstellation σ) : Constellation σ :=
+  fun i => (Φ i).map alphaClassOfRaw
+
+
 end TranscendentalSyntax.SourceStellar
