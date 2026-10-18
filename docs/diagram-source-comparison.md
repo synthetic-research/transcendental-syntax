@@ -75,8 +75,47 @@ without direct authorial evidence.
 - \`SourceStellarSaturationExamples.base_ray_injective\` and
   \`extended_not_ray_injective\` prove that the previously verified
   \`closed_but_not_saturated\` counterexample **lies outside the restricted
-  theory**. This does not prove that closed implies saturated in the
-  restricted subtheory; the latter requires a separate proof.
+  theory**. The separate saturation theorem below establishes the
+  contrast rigorously.
+
+## Verified closedness-to-saturation theorem for the restricted theory
+
+Source module: \`SourceStellarRayInjectiveSaturation.lean\`.
+Both pinned Lean CI checks passed for commit \`47407eed\`.
+
+Theorem \`rayInjective_closed_implies_saturated\`:
+for **every** ray-injective diagram class \`d\` over a fixed
+alpha-quotiented constellation and selected colour set,
+\`d.val.closed → RayInjectiveSaturated d\`.
+
+This is proved, not postulated. The stronger structural theorem
+\`closed_embedding_is_iso\` shows that any injective source-labelled
+embedding of a closed presentation into a ray-injective target
+presentation is in fact a labelled undirected graph isomorphism.
+The proof first establishes that no new target edge can touch an
+existing available ray port, because that port is already occupied
+and the target is ray-injective. The target's **connectedness**
+propagates this restriction to all vertices; hence the vertex and edge
+embedding maps are surjective.
+
+The conclusion is deliberately domain-relative:
+- \`DiagramClosed\` is the same quotient-invariant absence of free rays
+  defined in the independent source-style graph calculus.
+- \`RayInjectiveSaturated\` quantifies over the **restricted** domain
+  of ray-injective diagrams, not over every permissive 2022 diagram.
+- The proof assumes nonempty finite connected domain graphs and
+  label-preserving injective graph extension. Changing extension
+  semantics may invalidate the theorem.
+- The converse (saturated ⇒ closed) is **not established** and can fail
+  if available free rays have no compatible partner in a constellation.
+- This theorem establishes internal mathematical consistency of the
+  chosen subtheory; it does **not** prove its full equivalence to
+  Eng–Seiller (2020), the 2023 thesis, or either source's execution.
+
+A concrete regression is also being added to
+\`SourceStellarSaturationExamples\`: the same base diagram is
+saturated under ray-injective extension although it was shown
+non-saturated under the permissive simple-link extension.
 
 ## Open scientific gates
 
@@ -90,9 +129,11 @@ without direct authorial evidence.
 3. Establish the appropriate relation between the permissive and
    restricted **execution** semantics. A shared syntax or unification
    algorithm does not prove this relation.
-4. Determine whether \`closed → saturated\` holds in the restricted
-   theory for the intended notion of connected structural extension.
-   State the full theorem and prove it or find a counterexample.
+4. **Resolved internally for the current ray-injective subtheory:**
+   \`rayInjective_closed_implies_saturated\` and
+   \`closed_embedding_is_iso\` are Lean-verified. Remaining question:
+   calibrate all hypotheses against the thesis's original diagram
+   identity and extension semantics.
 5. Clarify the alpha-renaming convention and the identity of repeated
    source-star occurrences before implementing quotient-level
    fusion and actualisation.
