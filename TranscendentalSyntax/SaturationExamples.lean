@@ -1,6 +1,7 @@
 import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.FusionPorts
+import TranscendentalSyntax.RayLinkInterpretations
 
 /-!
 # Closed is not saturated in the source ray-link calculus
@@ -487,5 +488,135 @@ theorem extended_failure_coexists_with_source_admissibility :
       ¬ extendedClass.rayInjective :=
   ⟨extended_first_edge_not_fusion_port_safe,
     extended_not_ray_injective⟩
+
+
+/-!
+## Template-distinct fan: robustness to the paper's \`δ(x)\` port notation
+
+Definition 2.16 indexes the ray-link graph with pairs (δ(x), j),
+while the current DiagramPresentation.SimpleRayLinks uses (x, j).
+The preceding fan has two vertices both labelled by template 1, so
+their distinct occurrence ports become the *same template ray*.
+
+This second source diagram gives the two negative occurrences
+*different constellation indices* 1 and 2. It has two distinct
+template-level ray-link pairs and still reuses the *same positive*
+ray of occurrence zero. It tests the fusion obstruction against both
+readings without presuming which reading the authors intended.
+-/
+
+/-- In the original fan, two different occurrence links collapse
+onto the same unordered pair of *source-template* ray positions.
+It therefore fails the literal graph-simplicity condition. -/
+theorem extended_not_template_simple :
+    ¬ TemplateSimpleRayLinks extendedPresentation := by
+  intro h
+  have hneq : (0 : Fin 2) ≠ 1 := by decide
+  apply (h.2 (0 : Fin 2) (1 : Fin 2) hneq)
+  left
+  constructor <;> rfl
+
+private def minusAtTwo : IndexedRay Φ 2 :=
+  { count := 1
+    star := fun _ => minus
+    found := rfl
+    index := ⟨0, by decide⟩ }
+
+private def dependencyTwo : DependencyEdge Φ A :=
+  { source := 0
+    target := 2
+    left := plusAt
+    right := minusAtTwo
+    dual := plus_minus_dual }
+
+private def distinctTemplateMap :
+    GraphHomomorphism Φ A extendedGraph where
+  vertex := fun v => v.val
+  vertexDefined := by
+    intro v
+    simp [Occurs, Φ]
+  edge := fun e =>
+    if e.val = 0 then dependency else dependencyTwo
+  preservesSource := by
+    intro e
+    by_cases h : e.val = 0
+    · simp [extendedGraph, h, dependency]
+    · simp [extendedGraph, h, dependencyTwo]
+  preservesTarget := by
+    intro e
+    by_cases h : e.val = 0
+    · simp [extendedGraph, h, dependency]
+    · simp [extendedGraph, h, dependencyTwo]
+
+private abbrev distinctTemplatePresentation :
+    DiagramPresentation Φ A :=
+  { graph := extendedGraph
+    map := distinctTemplateMap }
+
+private theorem distinctTemplateLinksSimple :
+    TemplateSimpleRayLinks distinctTemplatePresentation := by
+  unfold TemplateSimpleRayLinks
+  decide
+
+/-- A valid source diagram under *both* template-index and
+occurrence-index readings of the 2022 ray-link simplicity rule. -/
+def distinctTemplateFan : PresentedDiagram Φ A :=
+  { presentation := distinctTemplatePresentation
+    connected := extended_connected
+    rayLinksSimple := templateSimple_implies_occurrenceSimple
+      distinctTemplatePresentation distinctTemplateLinksSimple }
+
+private abbrev distinctTemplateOver : DiagramOver Ψ A :=
+  presentedDiagramOver distinctTemplateFan
+
+theorem distinctTemplateFan_template_simple :
+    TemplateSimpleRayLinks distinctTemplateFan.presentation :=
+  distinctTemplateLinksSimple
+
+/-- Both edges still have the same nullary uncoloured equation,
+so the robust template-distinct fan is correct in the 2022 sense. -/
+theorem distinctTemplateFan_correct2022 :
+    distinctTemplateOver.correct2022 := by
+  refine ⟨fun v x => ScopedTerm.var v x, ?_⟩
+  intro e
+  dsimp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+    distinctTemplateOver, presentedDiagramOver, distinctTemplateFan,
+    distinctTemplatePresentation, distinctTemplateMap,
+    dependency, dependencyTwo, plusAt, minusAt, minusAtTwo,
+    IndexedRay.value, plus, minus, Term.underlying,
+    ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
+  split
+  · apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
+    funext i
+    exact Fin.elim0 i
+  · apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
+    funext i
+    exact Fin.elim0 i
+
+/-- The robust fan is also *not* ray-injective: links to two
+different source-template negative rays both consume the same
+positive occurrence-specific port. -/
+theorem distinctTemplateFan_not_port_safe :
+    ¬ FusionPortSafe distinctTemplateOver (0 : Fin 2) := by
+  intro h
+  exact (h (1 : Fin 2) (by decide)
+    ⟨(0 : Fin 3), 0⟩ (Or.inl rfl)) (Or.inl rfl)
+
+/-- The obstruction persists even when the 2022 graph is simple
+under the literal *template-indexed* interpretation. This is the
+replacement for relying on the original repeated-template fan
+as a source-faithful counterexample. -/
+theorem distinctTemplateFan_robust_fusion_obstruction :
+    TemplateSimpleRayLinks distinctTemplateFan.presentation ∧
+      distinctTemplateOver.correct2022 ∧
+      ¬ Nonempty
+        (LiteralFusionPortTrace distinctTemplateOver (0 : Fin 2)) := by
+  refine ⟨distinctTemplateFan_template_simple,
+    distinctTemplateFan_correct2022, ?_⟩
+  intro t
+  exact distinctTemplateFan_not_port_safe
+    ((literalFusionPortTrace_iff_safe distinctTemplateOver
+      (0 : Fin 2)).mp t)
+
 
 end TranscendentalSyntax.SaturationExamples
