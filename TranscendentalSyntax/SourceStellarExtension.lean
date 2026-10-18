@@ -179,14 +179,18 @@ theorem sourceExtension_trans
   obtain ⟨b⟩ := bridge
   exact ⟨δ, ζ, hd, hf, ⟨p.trans (b.trans q)⟩⟩
 
-/-- Proposition 2.20: source structural extension is a preorder,
-    proved on quotient-level diagrams, not postulated for raw lists. -/
-def sourceExtensionPreorder {σ : Signature}
+/-- Proposition 2.20: source structural extension is reflexive and
+    transitive *on the quotient*. No order-library or computational
+    instance is needed to express the theorem. -/
+theorem sourceExtension_preorder {σ : Signature}
     (Ψ : Constellation σ) (A : Bool → Nat → Prop) :
-    Preorder (SourceDiagram Ψ A) where
-  le := SourceExtension
-  le_refl := sourceExtension_refl
-  le_trans := fun _ _ _ => sourceExtension_trans
+    (∀ d : SourceDiagram Ψ A, SourceExtension d d) ∧
+    (∀ d e f : SourceDiagram Ψ A,
+      SourceExtension d e → SourceExtension e f → SourceExtension d f) := by
+  constructor
+  · exact sourceExtension_refl
+  · intro d e f hde hef
+    exact sourceExtension_trans hde hef
 
 /-- Definition 2.19: saturation is maximality under the **source**
     extension relation. No finite-bound search, decidability, or
