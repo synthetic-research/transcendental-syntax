@@ -29,7 +29,7 @@ theorem movePort_components (order : List Nat) (p moved : Port)
   | none =>
       simp [hp] at h
   | some i =>
-      refine ⟨i,hp,?_⟩
+      refine ⟨i,rfl,?_⟩
       simpa [hp] using h.symm
 
 /-- Two distinct source ray positions cannot collapse to one new port
