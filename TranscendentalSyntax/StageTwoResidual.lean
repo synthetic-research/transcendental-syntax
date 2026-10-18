@@ -283,7 +283,15 @@ def principal : δ.PrincipalProblemSolution where
       rw [everySolutionLeft η hη]
       rfl
     · change η v x = ScopedTerm.subst η (μ v x)
-      simp [μ, h, ScopedTerm.subst]
+      have hμ : μ v x = ScopedTerm.var v x := by
+        classical
+        unfold μ
+        split
+        · rename_i hh
+          exact False.elim (h hh)
+        · rfl
+      rw [hμ]
+      rfl
 
 theorem correct2022 : δ.correct2022 :=
   ⟨principal.substitution, principal.solves⟩
@@ -722,10 +730,14 @@ theorem arbitrary_presentation_third_residual_position
   rcases hj with hj | hj
   · have hq : q.index.val = 1 := hpos.symm.trans hj
     refine ⟨posF, ρ 2, Or.inl rfl, ?_⟩
-    simpa [third_raw_position_one q hq] using hval
+    have hrefl : rr.value = r.value := rfl
+    rw [← hrefl]
+    simpa only [third_raw_position_one q hq] using hval
   · have hq : q.index.val = 2 := hpos.symm.trans hj
     refine ⟨a, ρ 2, Or.inr rfl, ?_⟩
-    simpa [third_raw_position_two q hq] using hval
+    have hrefl : rr.value = r.value := rfl
+    rw [← hrefl]
+    simpa only [third_raw_position_two q hq] using hval
 
 
 /-!
@@ -1296,9 +1308,11 @@ theorem literal_global_candidate_values :
   · simpa [literalGlobalCandidateValue] using
       ground_a_scope_independent (0 : Fin 2) (1 : Fin 2)
   constructor
-  · simpa [literalGlobalCandidateValue] using
-      actualisationRetainsPositiveF
-  · simpa [literalGlobalCandidateValue] using
-      actualisationRetainsA
+  · change principal.actualiseAt fFreeRay =
+      ScopedTerm.fromTerm (1 : Fin 2) posF
+    exact actualisationRetainsPositiveF
+  · change principal.actualiseAt aFreeRay =
+      ScopedTerm.fromTerm (1 : Fin 2) a
+    exact actualisationRetainsA
 
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
