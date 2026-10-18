@@ -69,7 +69,7 @@ def portProfile (r : ResidualClass Symbol) : List Port :=
       intro a b hab
       obtain ⟨theta, _, h, _⟩ := hab
       rw [h]
-      exact ResidualListTransport.instantiateList_ports theta a) r
+      exact (ResidualListTransport.instantiateList_ports theta a).symm) r
 
 end CanonicalFiniteResidual
 end TranscendentalSyntax
