@@ -58,6 +58,16 @@ Self-loops are explicitly addressed by the *second branch* of §49.33; neither t
 
 The thesis solves two **version-specific** obstacles we previously identified: it explicitly enforces locally injective edge-to-ray use (§49.16), and it states the exact-step theorem for **correct** diagrams in **`|Eδ|` steps** (§49.38). It does **not** prove that the less restrictive 2022 diagram grammar is equivalent, or repair 2022's shared-ray case automatically.
 
+## Lean progress after direct source audit (18 October 2026)
+
+The graph-topology and two *local star* branches of the thesis's §49.33 have now been separated into source-only Lean modules; see [contraction proof status](contraction-proof-status.md).
+
+- `ContractionCarrier.lean` defines explicit surviving edge identities and a vertex contraction carrier and proves that **all original walks map to contracted walks** and that the carrier remains **connected**. A surviving chord between the merged vertices becomes a graph self-loop; edge identities are not collapsed.
+- `ContractionIncidence.lean` proves that on a ray-injective source diagram, every remaining edge-end retains a nonconsumed original occurrence port, is attached to the correct new graph vertex, and cannot collide with another edge-end's original port. It additionally proves the **old occurrence-local free-port predicate** is invariant on all *surviving* ports when the chosen edge is removed.
+- `FusionLoop.lean` is **not** two-star fusion: on an original graph self-loop it proves the two source rays have one common indexed source star, selected indices are distinct, surviving ray positions are exactly those remaining after deletion of both, and coloured ray substitutions compose there. `FusionStar.lean` remains the non-loop counterpart.
+
+These are mathematical fragments, not a reconstructed `PresentedDiagram` or a proof of §§49.37–49.38. They do **not** resolve the printed loop-edge incidence ambiguity, the global `free(δ)` degree formula, or deletion of a source template index still referenced by another occurrence.
+
 ## Immediate research disposition
 
 1. **Source-fidelity first:** specify the thesis's indexed template ray and occurrence-level per-vertex injection separately; inspect the global-vs-local free-ray distinction against actualisation and source examples.
