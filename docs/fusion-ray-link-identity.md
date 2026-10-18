@@ -67,6 +67,20 @@ The `Actualisation.lean` theorem `DiagramOver.PrincipalProblemSolution.afterEqua
 
 These results advance the conditional **equation-level** content of Eng–Seiller 2022 Lemma 2.24/Theorem 2.25. They do not assert the source-contraction relation is total or supply residual star/diagram equality. This division is intentional: it isolates a verified invariant independently of how the publication's shared-ray link case is eventually interpreted.
 
+## Ray-injective non-loop fused-star construction (18 October 2026)
+
+`FusionStar.lean` now defines the **local fused-star family** with all and only the unconsumed indexed rays from the two endpoint stars of a selected edge. The index is a tagged disjoint union, and `fusedStarOriginalPort` retains original **diagram-occurrence** and ray-position identity rather than identifying equal terms.
+
+For a selected edge between *distinct* diagram vertices, `fusionLocalSurvivor_iff_unique_position` proves both surjectivity and uniqueness of the correspondence to an independently defined `FusionLocalSurvivor` predicate (based on the original ray-position bounds and the exclusion of precisely the two consumed indices). The complete coloured ray is evaluated by `fusedStarRay`; its sequential substitution law and its compatibility with the principal-family composition theorem are proved. In the ray-injective subtheory, `rayInjective_fusion_endpoint_trace` supplies the exact port trace for every remaining edge. Both Lean CI builds passed for these results on commit [`026aea77`](https://github.com/synthetic-research/transcendental-syntax/commit/026aea778c58fbf8c9e275c8a2f3ac0d54bb8401).
+
+This is **not yet a graph contraction** and does not establish a `Star σ n` or `DiagramOver` in the source syntax. It is not the full Lemma 2.24 / Theorem 2.25: occurrence-scoped variables still require a justified fresh-name encoding; the remaining links need a graph map; and source-diagram quotient invariance must be proved.
+
+The next graph gate should be split:
+- **Non-loop selected edge:** identify its two distinct diagram occurrences, carry remaining edges without changing their selected ray identities, establish connectedness and simplicity/ray-injectivity in the constructed residual.
+- **Cycle/chord:** contracting the selected edge can turn an edge connecting its endpoints into a *graph loop* on the merged vertex, even though the two residual ray positions remain distinct. A graph-vertex loop is not automatically an inadmissible self-loop in the **ray-link graph**. Prove this case, rather than deleting such edges.
+- **Loop selected for fusion:** the selected edge already joins two positions of one diagram occurrence. Duplicating the original star as if it came from two occurrences is incorrect; treat it as a separate operation.
+- **Shared-ray 2022 case:** the port-safe injection fails. No implicit rewiring, duplication, or deletion rule has been authorized by this result.
+
 ## Research decision and constraints
 
 **Confirmed:** Source diagram formation and graph-level fusion need to be specified *together*; link simplicity alone does not ensure consumable-resource uniqueness. The robust fan blocks a naive literal contraction over a non-ray-injective but graph-simple and solvable input.
