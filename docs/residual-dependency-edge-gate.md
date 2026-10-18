@@ -33,9 +33,9 @@ Thus `oldDependencyEdge.dual` cannot, as a matter of formal logic, simply be cop
 
 ## A checked conditional assembly of genuine residual diagrams
 
-`ContractionResidualEdges.lean` defines `ResidualEdgeRealization` and proves `toHomomorphism`, `endPort_injective`, `toPresentedDiagram`, and `toDiagramOver`. The resulting objects are genuinely typed source graph homomorphisms and connected, simple-ray-link `PresentedDiagram`s over a candidate raw source constellation—**not merely an untyped edge list**.
+`ContractionResidualEdges.lean` defines `ResidualEdgeRealisation` and proves `toHomomorphism`, `endPort_injective`, `toPresentedDiagram`, and `toDiagramOver`. The resulting objects are genuinely typed source graph homomorphisms and connected, simple-ray-link `PresentedDiagram`s over a candidate raw source constellation—**not merely an untyped edge list**.
 
-The realization's **explicit, not discharged** mathematical hypotheses are:
+The realisation's **explicit, not discharged** mathematical hypotheses are:
 
 1. A defined new source-vertex label and **actual indexed new source ray** at each end of every surviving graph edge.
 2. A new `Dual A` witness for the **substituted/reindexed** selected ray pair of each surviving edge.
