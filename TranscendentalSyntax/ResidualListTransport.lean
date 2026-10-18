@@ -1,4 +1,5 @@
 import TranscendentalSyntax.PrincipalActualisation
+import TranscendentalSyntax.Residual
 
 /-!
 # Study 21 — Transport of ordered indexed residual lists
@@ -26,8 +27,9 @@ private theorem map_filterMap (xs : List α) (f : α → Option β)
   induction xs with
   | nil => rfl
   | cons x xs ih =>
-      simp only [List.filterMap_cons, List.map_cons]
-      split <;> simp [ih]
+      cases hfx : f x with
+      | none => simp [List.filterMap_cons, hfx, ih]
+      | some y => simp [List.filterMap_cons, hfx, ih]
 
 private theorem map_flatMap (xs : List α) (f : α → List β)
     (g : β → γ) :
