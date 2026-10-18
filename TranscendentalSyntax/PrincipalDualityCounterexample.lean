@@ -2,6 +2,7 @@ import TranscendentalSyntax.DualitySubstitutionCounterexample
 import TranscendentalSyntax.Fusion
 import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.FusionCanonical
 
 /-!
 # Principal equation unification does not automatically preserve Dual
