@@ -32,5 +32,16 @@ theorem output_some_iff_correct [DecidableEq Symbol]
   exact AlphaClass.actualiseAlpha_some_iff_jointlyCorrect
     catalog w.certificate.diagram w.wellFormed
 
+
+def censusFrom [DecidableEq Symbol] {catalog : List (Star Symbol)}
+    (start : Nat) :
+    List (Candidate Symbol catalog) →
+      List (Nat × AlphaClass.ResidualAlphaClass Symbol)
+  | [] => []
+  | w :: ws =>
+      match output w with
+      | some α => (start, α) :: censusFrom (start + 1) ws
+      | none => censusFrom (start + 1) ws
+
 end IndexedExecutionWitnesses
 end TranscendentalSyntax
