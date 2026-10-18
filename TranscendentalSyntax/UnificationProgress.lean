@@ -40,7 +40,7 @@ theorem occurs_subst_single (x y : Nat)
         right
         simpa [Term.single, Term.subst] using h
       · left
-        have hy : y = z := by
+        have hy : z = y := by
           simpa [Term.single, Term.subst, hz, Occurs] using h
         simpa [Occurs] using hy
   | atom a =>
@@ -83,7 +83,7 @@ theorem seen_transform_subset (x y : Nat)
   obtain ⟨original,ho,heq⟩ := List.mem_map.mp he
   have hmem : original ∈ rest := ho
   have hterm :
-      Occurs y original.1 ∨ Occurs y original.2 ∨
+      (Occurs y original.1 ∨ Occurs y original.2) ∨
         Occurs y rhs := by
     subst e
     rcases hocc with hleft | hright
@@ -122,8 +122,9 @@ theorem seen_pivot (x : Nat) (rhs : Term Symbol)
 noncomputable def activeCount : Nat →
     List (Equation Symbol) → Nat
   | 0, _ => 0
-  | n + 1, eqs =>
-      activeCount n eqs + (if Seen n eqs then 1 else 0)
+  | n + 1, eqs => by
+      classical
+      exact activeCount n eqs + (if Seen n eqs then 1 else 0)
 
 /-- Inclusion of variable support implies inequality of the
     corresponding bounded distinct-variable counts. -/
@@ -131,6 +132,7 @@ theorem activeCount_mono
     (N : Nat) (a b : List (Equation Symbol))
     (h : ∀ y, Seen y a → Seen y b) :
     activeCount N a ≤ activeCount N b := by
+  classical
   induction N with
   | zero =>
       simp [activeCount]
@@ -138,9 +140,12 @@ theorem activeCount_mono
       simp only [activeCount]
       have hbit : (if Seen n a then 1 else 0) ≤
           (if Seen n b then 1 else 0) := by
-        split_ifs with ha hb
-        all_goals try omega
-        exact False.elim (hb (h n ha))
+        by_cases ha : Seen n a
+        · have hb : Seen n b := h n ha
+          simp [ha,hb]
+        · by_cases hb : Seen n b
+          · simp [ha,hb]
+          · simp [ha,hb]
       exact Nat.add_le_add ih hbit
 
 /-- A variable x seen in b but absent from a causes a **strict**
@@ -150,23 +155,27 @@ theorem activeCount_strict
     (hsub : ∀ y, Seen y a → Seen y b)
     (hx : x < N) (hxa : ¬ Seen x a) (hxb : Seen x b) :
     activeCount N a < activeCount N b := by
+  classical
   induction N with
   | zero =>
       omega
   | succ n ih =>
-      simp only [activeCount]
       have hle := activeCount_mono n a b hsub
+      simp only [activeCount]
       by_cases hxn : x = n
       · subst x
-        simp [hxa, hxb]
+        simp only [if_neg hxa, if_pos hxb]
         omega
       · have hn : x < n := by omega
         have hlt := ih hn
         have hbit : (if Seen n a then 1 else 0) ≤
             (if Seen n b then 1 else 0) := by
-          split_ifs with ha hb
-          all_goals try omega
-          exact False.elim (hb (hsub n ha))
+          by_cases ha : Seen n a
+          · have hb : Seen n b := hsub n ha
+            simp [ha,hb]
+          · by_cases hb : Seen n b
+            · simp [ha,hb]
+            · simp [ha,hb]
         omega
 
 /-- The first component of the intended lexicographic termination
@@ -178,7 +187,7 @@ theorem elimination_reduces_variables
     activeCount N (transform (Term.single x rhs) rest) <
       activeCount N ((Term.var x,rhs)::rest) := by
   apply activeCount_strict N x _ _
-    (seen_transform_subset x · rhs rest)
+    (fun y hy => seen_transform_subset x y rhs rest hy)
     hx
     (not_seen_transform_pivot x rhs rest habsent)
     (seen_pivot x rhs rest)
