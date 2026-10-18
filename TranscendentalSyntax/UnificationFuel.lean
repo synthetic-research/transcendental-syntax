@@ -30,8 +30,8 @@ theorem exists_decisive_within (N : Nat)
     (eqs : List (Equation Symbol))
     (hwithin : Within N eqs) :
     ∃ fuel : Nat, Decisive fuel eqs := by
-  apply bounded_state_induction N
-    (fun eqs _ => ∃ fuel, Decisive fuel eqs)
+  refine (bounded_state_induction N
+    (fun eqs _ => ∃ fuel, Decisive fuel eqs) ?_) eqs hwithin
   intro equations hwithin ih
   cases equations with
   | nil =>
