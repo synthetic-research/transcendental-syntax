@@ -281,7 +281,7 @@ theorem ScopedTerm.conjugateSubst_inverse_right
   funext w x
   unfold ScopedTerm.representativeConjugateSubst
   dsimp only [IndexIso.symm, VariablePermutation.symm]
-  simp only [f.leftInv, f.rightInv]
+  simp only [f.rightInv]
   change ScopedTerm.representativeTransport f ν
     (ScopedTerm.representativeTransport f.symm
       (fun z => (ν (f.backward z)).symm)
