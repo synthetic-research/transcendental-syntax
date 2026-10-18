@@ -115,5 +115,8 @@ theorem two_indices_one_alpha_class :
   refine ⟨α,?_⟩
   simp [census,censusFrom,witnesses,hα,hβ]
 
+/-- Execute the actual fuel-free census rather than merely prove a count. -/
+#eval multiplicity witnesses
+
 end IndexedWitnessExamples
 end TranscendentalSyntax
