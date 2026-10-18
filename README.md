@@ -49,10 +49,15 @@ independent Lean-checked **partial** source operations: principal unification
 of one selected edge equation preserves global problem solvability when
 propagated to the remainder; a whole-problem principal solution evaluates
 an indexed family of exactly the diagram's free rays. The newly checked `FusionPorts.lean` also supplies a **negative result**:
-the 2022-permitted, two-edge shared-ray fan has solvable equations but
+the **new three-source-index** two-edge fan is simple under both the
+source-template and diagram-occurrence ray-port readings, has solvable
+equations, and
 cannot retain its unfused edge's original endpoint after the first
 fusion consumes that same indexed ray. The 2020 ray-injective domain
-excludes this obstruction. This proves non-totality only of the
+excludes this obstruction. The earlier fan using a *repeated negative
+source-star index* is simple only under the occurrence-indexed
+interpretation and was insufficient as an unconditional 2022 source
+example; see [the explicit source-indexing audit](docs/fusion-ray-link-identity.md). This proves non-totality only of the
 *literal endpoint-preserving contraction interpretation*; alternative
 operational conventions require explicit source evidence.
 

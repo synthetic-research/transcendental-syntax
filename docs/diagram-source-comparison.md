@@ -30,9 +30,11 @@ or uniquely correct calculus.
    Definition 2.19 defines structural extension/maximality.
    Primary source: https://arxiv.org/pdf/2207.08465
 
+**Important port identity qualification:** 2022 Definition 2.16 prints ray-link vertices as `(δ(x), j)`, which may identify two separate graph occurrences when they reuse the same source-star index. The original two-edge fan in `SaturationExamples` is *occurrence-simple* but **not template-simple**; it must not be described as unconditionally source-admissible. New `RayLinkInterpretations.lean` defines `TemplateSimpleRayLinks` and proves it implies occurrence simplicity. A separate, three-source-index `distinctTemplateFan` satisfies **both** simple-link conditions while reusing one positive ray and having solvable equations, so the literal port-consumption obstruction survives this correction. See the [ray-link interpretation audit](fusion-ray-link-identity.md).
+
 The 2020 and 2022 predicates are **not equivalent**. On the
 occurrence-aware reading of ray ports used by our Lean model, a
-two-edge fan can satisfy simplicity while using one ray twice.
+new distinct-template two-edge fan satisfies both template- and occurrence-indexed simplicity while using one ray twice; the original repeated-template fan satisfies only occurrence-indexed simplicity.
 That is a mathematical separation, not evidence that the broader
 admissibility choice is scientifically preferable.
 
