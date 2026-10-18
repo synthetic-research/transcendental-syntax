@@ -56,12 +56,12 @@ Crucially, template 1 (the middle source star) is **not represented by any diagr
 
 The third template's remaining `+f` and `a` rays also have ambient dependency degree zero under the chosen `Dual` predicate (no negative f head appears anywhere in Gamma2; the neutral constant cannot match anything). Thus there are **at least three distinct globally isolated template-ray positions**, but exactly two locally free occurrence ports of the selected diagram.
 
-New Lean declarations in `StageTwoResidual.lean` (verification status should be checked before claiming success):
+**Lean verified:** the new diagnostic theorems passed CI at commit `212b9ae8` ([run 39160910419](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39160910419)). New declarations in `StageTwoResidual.lean`:
 - `AmbientRayIsolated`: bidirectional dependency-edge nonexistence at one indexed source ray.
 - `absent_middle_a_is_globally_isolated`, `retained_f_is_globally_isolated`, `retained_a_is_globally_isolated`.
 - `middle_source_template_absent_from_diagram`, `three_ambient_isolated_positions`, `ambient_local_free_ray_discrepancy`.
 
-**This is a formal non-equivalence of two candidate inventory rules, not a claim that Eng's intended operation is wrong.**
+**This is a compiler-checked witness separating the two inventory rules, not a claim that Eng's intended operation is wrong.** The proof supplies three distinct globally isolated source-template positions and an extra one not carried by any vertex. It does **not** yet prove that these exhaust every globally isolated source position.
 
 ## Implications of a literal global reading
 
