@@ -1,5 +1,5 @@
-import TranscendentalSyntax.SourceStellarAlphaInvariance
-import TranscendentalSyntax.SourceStellarDiagrams
+import TranscendentalSyntax.AlphaInvariance
+import TranscendentalSyntax.Diagrams
 
 /-!
 # Stability of source-ray duality under independent alpha-renaming

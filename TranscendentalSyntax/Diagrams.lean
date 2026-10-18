@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarSyntax
+import TranscendentalSyntax.Syntax
 
 /-!
 # Source-first stellar dependency and diagram presentations

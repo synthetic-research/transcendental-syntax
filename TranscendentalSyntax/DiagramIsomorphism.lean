@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarDiagramInvariance
+import TranscendentalSyntax.DiagramInvariance
 
 /-!
 # Diagram identity by source-labelled undirected graph isomorphism

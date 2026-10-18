@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarSyntax
+import TranscendentalSyntax.Syntax
 
 /-!
 # Audit of Eng–Seiller (2022), Notation 2.4 / Convention 2.5
@@ -15,7 +15,7 @@ the source-faithfulness of replacing the paper's wording by bijections
 remains a research choice, not a theorem about the paper.
 -/
 
-namespace TranscendentalSyntax.SourceStellarAlphaAudit
+namespace TranscendentalSyntax.AlphaAudit
 open SourceStellar
 
 /-- The directional relation obtained by reading the paper's phrase
@@ -69,4 +69,4 @@ theorem not_alphaEq_collapsed_separate :
   rintro ⟨ρ, hρ⟩
   exact cannot_split ⟨ρ.forward, hρ⟩
 
-end TranscendentalSyntax.SourceStellarAlphaAudit
+end TranscendentalSyntax.AlphaAudit

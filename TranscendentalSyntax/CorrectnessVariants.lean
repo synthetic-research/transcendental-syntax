@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarUnderlyingEquations
+import TranscendentalSyntax.UnderlyingEquations
 
 /-!
 # Correctness is source-version relative

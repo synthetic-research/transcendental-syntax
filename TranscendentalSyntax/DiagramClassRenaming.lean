@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarDiagramIsomorphism
+import TranscendentalSyntax.DiagramIsomorphism
 
 /-!
 # Descent of source diagram isomorphism along α-representative changes
