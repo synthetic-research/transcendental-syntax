@@ -1123,4 +1123,122 @@ theorem ambient_local_free_ray_discrepancy :
   rintro ⟨v, hv⟩
   exact middle_source_template_absent_from_diagram v hv
 
+
+/-!
+## Exact ambient dependency-isolated inventory, not just a lower bound
+
+A source ray at an unlisted position must be one of the three g-head
+rays. Each has an actual dual in the same ambient constellation.
+The nested-g ray needs a nonidentity unifier after opposite and
+independent renaming; it is not discarded by a head-only check.
+-/
+
+private theorem pos_g_dual_middle_negative_g :
+    Dual C posG negGposG := by
+  let θ : Nat → Term σ := fun x =>
+    if x = 0 then
+      .app (.colour false 0 (Or.inl rfl)) (fun _ => .var 1)
+    else .var x
+  refine ⟨Or.inl trivial, Or.inl trivial, θ, ?_⟩
+  rfl
+
+private theorem left_g_not_isolated :
+    ¬ AmbientRayIsolated 0 leftRay := by
+  intro h
+  have hd := (h 2 rightRay).1
+  exact hd (by
+    simpa [IndexedRay.value, leftRay, rightRay,
+      leftStar, sourceThird] using pos_neg_g_dual)
+
+private theorem third_g_not_isolated :
+    ¬ AmbientRayIsolated 2 rightRay := by
+  intro h
+  have hd := (h 0 leftRay).2
+  exact hd (by
+    simpa [IndexedRay.value, leftRay, rightRay,
+      leftStar, sourceThird] using pos_neg_g_dual)
+
+private def middleNegativeG : IndexedRay stageTwoRaw 1 where
+  count := 2
+  star := unusedStar
+  found := by simp [stageTwoRaw]
+  index := 0
+
+private theorem middle_g_not_isolated :
+    ¬ AmbientRayIsolated 1 middleNegativeG := by
+  intro h
+  have hd := (h 0 leftRay).2
+  exact hd (by
+    simpa [IndexedRay.value, middleNegativeG, leftRay,
+      unusedStar, leftStar] using pos_g_dual_middle_negative_g)
+
+/-- Exactly three INDEXED ray positions have zero ambient dependency
+degree, even when the dependency graph may admit star repetitions. -/
+theorem ambient_isolated_position_exact
+    (i : Nat) (r : IndexedRay stageTwoRaw i)
+    (h : AmbientRayIsolated i r) :
+    (i = 1 ∧ r.index.val = 1) ∨
+    (i = 2 ∧ (r.index.val = 1 ∨ r.index.val = 2)) := by
+  rcases r with ⟨n, star, found, j⟩
+  by_cases h0 : i = 0
+  · subst i
+    have hh : (⟨n, star⟩ : RawStar σ) = ⟨1, leftStar⟩ := by
+      apply Option.some.inj
+      calc
+        some (⟨n, star⟩ : RawStar σ) = stageTwoRaw 0 := found.symm
+        _ = some ⟨1, leftStar⟩ := by simp [stageTwoRaw]
+    cases hh
+    have hr : (⟨1, leftStar, found, j⟩ : IndexedRay stageTwoRaw 0) =
+        leftRay := by
+      apply IndexedRay.ext
+      exact Fin.ext (by omega)
+    have hb : AmbientRayIsolated 0 leftRay := by
+      simpa only [hr] using h
+    exact False.elim (left_g_not_isolated hb)
+  by_cases h1 : i = 1
+  · subst i
+    have hh : (⟨n, star⟩ : RawStar σ) = ⟨2, unusedStar⟩ := by
+      apply Option.some.inj
+      calc
+        some (⟨n, star⟩ : RawStar σ) = stageTwoRaw 1 := found.symm
+        _ = some ⟨2, unusedStar⟩ := by simp [stageTwoRaw]
+    cases hh
+    have hj : j.val = 0 ∨ j.val = 1 := by
+      have b := j.isLt
+      omega
+    rcases hj with hj | hj
+    · have hr : (⟨2, unusedStar, found, j⟩ :
+          IndexedRay stageTwoRaw 1) = middleNegativeG := by
+        apply IndexedRay.ext
+        exact Fin.ext hj
+      have hb : AmbientRayIsolated 1 middleNegativeG := by
+        simpa only [hr] using h
+      exact False.elim (middle_g_not_isolated hb)
+    · exact Or.inl ⟨rfl, hj⟩
+  by_cases h2 : i = 2
+  · subst i
+    have hh : (⟨n, star⟩ : RawStar σ) = ⟨3, sourceThird⟩ := by
+      apply Option.some.inj
+      calc
+        some (⟨n, star⟩ : RawStar σ) = stageTwoRaw 2 := found.symm
+        _ = some ⟨3, sourceThird⟩ := by simp [stageTwoRaw]
+    cases hh
+    have hj : j.val = 0 ∨ j.val = 1 ∨ j.val = 2 := by
+      have b := j.isLt
+      omega
+    rcases hj with hj | hj | hj
+    · have hr : (⟨3, sourceThird, found, j⟩ :
+          IndexedRay stageTwoRaw 2) = rightRay := by
+        apply IndexedRay.ext
+        exact Fin.ext hj
+      have hb : AmbientRayIsolated 2 rightRay := by
+        simpa only [hr] using h
+      exact False.elim (third_g_not_isolated hb)
+    · exact Or.inr ⟨rfl, Or.inl hj⟩
+    · exact Or.inr ⟨rfl, Or.inr hj⟩
+  · have hnone : stageTwoRaw i = none := by
+      simp [stageTwoRaw, h0, h1, h2]
+    rw [hnone] at found
+    cases found
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
