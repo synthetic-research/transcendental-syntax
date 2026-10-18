@@ -45,3 +45,4 @@ import TranscendentalSyntax.ContractionOccurrenceStars
 import TranscendentalSyntax.ContractionResidualEdges
 import TranscendentalSyntax.Examples
 import TranscendentalSyntax.SaturationExamples
+import TranscendentalSyntax.RepeatedOccurrenceFreeRays

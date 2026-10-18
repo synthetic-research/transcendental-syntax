@@ -298,4 +298,199 @@ theorem rayInjective_closed_implies_saturated
   rw [← hEq]
   exact sourceExtension_refl e.val
 
+
+/-!
+## General sealed-boundary graph lemma
+
+The existing `closed_embedding_is_iso` derives completeness of
+the old edge image from *closedness*. Here completeness of all
+incidences at old vertices is the explicit premise. This also
+applies to diagrams that have unused but unmatchable ray ports.
+
+The separate, source-specific obligation is to prove these two
+edge-lifting premises from the ambient dependency relation.
+-/
+
+/-- If every edge incident to a vertex of the old diagram lies in
+the old edge image, connectedness forces an embedding to be an
+isomorphism. No assumption of zero free rays is needed. -/
+theorem incidence_complete_embedding_is_iso
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (liftLeft : ∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
+      (e : Fin ε.diagram.presentation.graph.edgeCount),
+      ε.diagram.presentation.graph.source e = f.vertex.forward v →
+        ∃ t, f.edge.forward t = e)
+    (liftRight : ∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
+      (e : Fin ε.diagram.presentation.graph.edgeCount),
+      ε.diagram.presentation.graph.target e = f.vertex.forward v →
+        ∃ t, f.edge.forward t = e) :
+    Nonempty (DiagramOverIso δ ε) := by
+  have image_walk
+      {u v : Fin ε.diagram.presentation.graph.vertexCount}
+      (w : FiniteMultigraph.Walk ε.diagram.presentation.graph u v) :
+      (∃ x, f.vertex.forward x = u) →
+      (∃ x, f.vertex.forward x = v) := by
+    induction w with
+    | refl _ =>
+        intro hu
+        exact hu
+    | step e adjacent tail ih =>
+        intro hu
+        obtain ⟨x, hx⟩ := hu
+        rcases adjacent with ⟨hsrc, hdst⟩ | ⟨hsrc, hdst⟩
+        · have he : ε.diagram.presentation.graph.source e =
+              f.vertex.forward x := hsrc.symm.trans hx.symm
+          obtain ⟨t, ht⟩ := liftLeft x e he
+          obtain ⟨_, ⟨y, hy⟩⟩ := image_edge_endpoints f t
+          apply ih
+          refine ⟨y, hy.trans ?_⟩
+          exact (congrArg ε.diagram.presentation.graph.target ht).trans hdst.symm
+        · have he : ε.diagram.presentation.graph.target e =
+              f.vertex.forward x := hsrc.symm.trans hx.symm
+          obtain ⟨t, ht⟩ := liftRight x e he
+          obtain ⟨⟨y, hy⟩, _⟩ := image_edge_endpoints f t
+          apply ih
+          refine ⟨y, hy.trans ?_⟩
+          exact (congrArg ε.diagram.presentation.graph.source ht).trans hdst.symm
+  have vertices_surjective : Function.Surjective f.vertex.forward := by
+    let root : Fin δ.diagram.presentation.graph.vertexCount :=
+      ⟨0, δ.diagram.connected.1⟩
+    intro w
+    have walk := ε.diagram.connected.2 (f.vertex.forward root) w
+    exact image_walk walk ⟨root, rfl⟩
+  have edges_surjective : Function.Surjective f.edge.forward := by
+    intro e
+    obtain ⟨v, hv⟩ :=
+      vertices_surjective (ε.diagram.presentation.graph.source e)
+    exact liftLeft v e hv.symm
+  exact ⟨{
+    vertex := f.vertex.toIso vertices_surjective
+    edge := f.edge.toIso edges_surjective
+    starLabel := f.starLabel
+    rayLink := f.rayLink
+  }⟩
+
+
+/-- A diagram is sealed at its incidence boundary if every admissible
+ray-injective extension has no new edge incident to any old vertex.
+The two edge orientations are stated separately. This is a semantic
+boundary condition, NOT an unproved assertion about the source Dual
+relation or any particular example. -/
+def RayInjectiveIncidenceSealed
+    (d : RayInjectiveDiagram Ψ A) : Prop :=
+  ∀ {δ ε : DiagramOver Ψ A}
+    (_hδ : sourceDiagramOf δ = d.val)
+    (f : DiagramEmbedding δ ε)
+    (_hi : DiagramRayInjective ε),
+    (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
+      (e : Fin ε.diagram.presentation.graph.edgeCount),
+      ε.diagram.presentation.graph.source e = f.vertex.forward v →
+        ∃ t, f.edge.forward t = e) ∧
+    (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
+      (e : Fin ε.diagram.presentation.graph.edgeCount),
+      ε.diagram.presentation.graph.target e = f.vertex.forward v →
+        ∃ t, f.edge.forward t = e)
+
+/-- A sealed incidence boundary is sufficient for maximality in the
+ray-injective source-diagram quotient, even with unused rays.
+The remaining example-specific task is a proof of the seal predicate
+using the selected ambient constellation's dependency relation. -/
+theorem rayInjective_sealed_implies_saturated
+    (d : RayInjectiveDiagram Ψ A)
+    (hseal : RayInjectiveIncidenceSealed d) :
+    RayInjectiveSaturated d := by
+  intro e hde
+  obtain ⟨δ, ε, hδ, hε, ⟨f⟩⟩ := hde
+  have hiε : DiagramRayInjective ε := by
+    have h : (sourceDiagramOf ε).rayInjective := by
+      rw [hε]
+      exact e.property
+    exact h
+  obtain ⟨hl, hr⟩ := hseal hδ f hiε
+  obtain ⟨i⟩ := incidence_complete_embedding_is_iso f hl hr
+  have hEq : e.val = d.val := by
+    calc
+      e.val = sourceDiagramOf ε := hε.symm
+      _ = sourceDiagramOf δ := (sourceDiagram_eq_of_iso i).symm
+      _ = d.val := hδ
+  change SourceExtension e.val d.val
+  rw [← hEq]
+  exact sourceExtension_refl e.val
+
+
+/-!
+## Every new edge must cross an unused old occurrence port
+
+This is the converse direction needed for a concrete sealed-frontier
+proof: incidence-preserving ray-injective extensions cannot attach
+a genuinely new edge to a port already used by an existing edge.
+We keep both endpoint orientations explicit.
+-/
+
+/-- If an edge of the target has its source in the old vertex image
+but is not an old edge, the port through which it attaches was free
+in the old diagram. -/
+theorem new_left_edge_forces_free_port
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hsrc : ε.diagram.presentation.graph.source e =
+      f.vertex.forward v)
+    (hnew : ∀ t, f.edge.forward t ≠ e) :
+    FreePort δ ⟨v, (ε.diagram.presentation.leftPort e).position⟩ := by
+  let p : RayPort δ.diagram.presentation.graph :=
+    ⟨v, (ε.diagram.presentation.leftPort e).position⟩
+  have hport : mapPortBy f.vertex.forward p =
+      ε.diagram.presentation.leftPort e := by
+    change (⟨f.vertex.forward v,
+      (ε.diagram.presentation.leftPort e).position⟩ :
+      RayPort ε.diagram.presentation.graph) =
+      ⟨ε.diagram.presentation.graph.source e,
+        (ε.diagram.presentation.leftPort e).position⟩
+    rw [hsrc]
+  have ha : PortAvailable δ p :=
+    available_reflect f p (hport.symm ▸ available_left ε e)
+  change PortAvailable δ p ∧ ¬ PortIncident δ p
+  refine ⟨ha, ?_⟩
+  rintro ⟨t, ht⟩
+  have ht' := portUsedBy_embedding f p t ht
+  have he' : PortUsedBy ε (mapPortBy f.vertex.forward p) e :=
+    Or.inl hport.symm
+  exact hnew t (hi _ (f.edge.forward t) e ht' he')
+
+/-- The symmetric source/target-port assertion for the second
+orientation of an undirected graph edge. -/
+theorem new_right_edge_forces_free_port
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hdst : ε.diagram.presentation.graph.target e =
+      f.vertex.forward v)
+    (hnew : ∀ t, f.edge.forward t ≠ e) :
+    FreePort δ ⟨v, (ε.diagram.presentation.rightPort e).position⟩ := by
+  let p : RayPort δ.diagram.presentation.graph :=
+    ⟨v, (ε.diagram.presentation.rightPort e).position⟩
+  have hport : mapPortBy f.vertex.forward p =
+      ε.diagram.presentation.rightPort e := by
+    change (⟨f.vertex.forward v,
+      (ε.diagram.presentation.rightPort e).position⟩ :
+      RayPort ε.diagram.presentation.graph) =
+      ⟨ε.diagram.presentation.graph.target e,
+        (ε.diagram.presentation.rightPort e).position⟩
+    rw [hdst]
+  have ha : PortAvailable δ p :=
+    available_reflect f p (hport.symm ▸ available_right ε e)
+  change PortAvailable δ p ∧ ¬ PortIncident δ p
+  refine ⟨ha, ?_⟩
+  rintro ⟨t, ht⟩
+  have ht' := portUsedBy_embedding f p t ht
+  have he' : PortUsedBy ε (mapPortBy f.vertex.forward p) e :=
+    Or.inr hport.symm
+  exact hnew t (hi _ (f.edge.forward t) e ht' he')
+
 end TranscendentalSyntax.SourceStellar
