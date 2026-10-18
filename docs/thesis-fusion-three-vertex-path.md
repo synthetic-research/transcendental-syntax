@@ -1,5 +1,8 @@
 # Source-fidelity test: a three-vertex path obstructs coloured residual links
 
+> **LATEST RESEARCH CORRECTION (19 October 2026; supersedes earlier E/P/H classification):** See [the corrected unification/orientation audit](subjective-fusion-rule-disambiguation.md). Eng's Appendix B.2.1 *Open* rule for compatible heads computes the thesis's §49.50 output `+g(X)`; no third independent head-only calculus is needed. The two **orientations** `r=op(s)` and `s=op(r)` give distinct substitutions on the selected one-edge fixture, because `op(θ(t)) ≠ θ(op(t))` for coloured variable images. The one-edge pointwise-compatible **post-substitution** witness instead gives `-g(X)`. Source duality's existential symmetry does not make those chosen MGUs interchangeable. Any counterexample here is **operation-relative** and does not by itself refute Eng's intended thesis contraction. 
+
+
 > **IMPORTANT LATER SOURCE CORRECTION (19 October 2026):** Before treating the path as a claim against Eng's **thesis**, read [the one-edge subjective fusion disambiguation](subjective-fusion-rule-disambiguation.md). Thesis §49.50 explicitly exposes `+g(X)` when fusing `[-f(+g(X))]` with `[Y,+f(Y)]`, whereas **2022 erased unification produces `g(X)` and pointwise opposite-ray unification produces `-g(X)`**. Those three operations diverge for subjective rays. Consequently the path here demonstrates a **conditional erased-MGU fusion obstruction**, **not a verified counterexample to the thesis's intended coloured fusion rule**. In particular the strong path's surviving link is dual under the pointwise opposite-witness substitution `X↦+g`, although it is nondual under erased substitution `X↦g`. Source §§49.30/49.34/49.50 still need reconciliation.
 
 
