@@ -125,14 +125,14 @@ theorem free_ray_iff_reindexed {Symbol : Type}
   have hfree := free_iff_reindexed source order hvalid hcomplete p hp
   have hsubst :
       pushSolution order ρ
-        (ReindexedTree.translatedPort order p) =
+        (ReindexedTree.translatedPort order p).occurrence =
           ρ p.occurrence := by
     simp [pushSolution, ReindexedTree.translatedPort, hi, hread]
   constructor
   · rintro ⟨hf, raw, hraw, hresult⟩
     refine ⟨hfree.mp hf, raw, ?_, ?_⟩
     · simpa [ReindexedTree.translatedPort, hi] using hray.trans hraw
-    · simpa [hsubst] using hresult
+    · simpa only [hsubst] using hresult
   · rintro ⟨hf, raw, hraw, hresult⟩
     refine ⟨hfree.mpr hf, raw, ?_, ?_⟩
     · have hnew :
@@ -141,7 +141,7 @@ theorem free_ray_iff_reindexed {Symbol : Type}
           ⟨i, p.ray⟩ = some raw := by
         simpa [ReindexedTree.translatedPort, hi] using hraw
       exact hray.symm.trans hnew
-    · simpa [hsubst] using hresult
+    · simpa only [hsubst] using hresult
 
 /-- Certified generation preserves each source free-ray observation
     after the explicit occurrence renaming, for **every** supplied
