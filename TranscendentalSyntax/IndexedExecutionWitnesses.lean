@@ -82,5 +82,31 @@ theorem multiplicity_eq_successful_count [DecidableEq Symbol]
     multiplicity ws = (successfulCandidates ws).length :=
   censusFrom_length 0 ws
 
+
+theorem censusFrom_index_lower_bound [DecidableEq Symbol]
+    {catalog : List (Star Symbol)}
+    (start : Nat) (ws : List (Candidate Symbol catalog)) :
+    ∀ item ∈ censusFrom start ws, start ≤ item.1 := by
+  induction ws generalizing start with
+  | nil =>
+      intro item h
+      cases h
+  | cons w ws ih =>
+      cases h : output w with
+      | none =>
+          intro item hm
+          exact Nat.le_trans (Nat.le_succ start)
+            (ih (start+1) item (by simpa [censusFrom,h] using hm))
+      | some α =>
+          intro item hm
+          have hh : item = (start,α) ∨
+              item ∈ censusFrom (start+1) ws := by
+            simpa [censusFrom,h] using hm
+          rcases hh with heq | ht
+          · subst item
+            exact Nat.le_refl start
+          · exact Nat.le_trans (Nat.le_succ start)
+              (ih (start+1) item ht)
+
 end IndexedExecutionWitnesses
 end TranscendentalSyntax
