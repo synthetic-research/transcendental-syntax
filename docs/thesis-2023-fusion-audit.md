@@ -6,7 +6,7 @@ Official records: [HAL v2](https://hal.science/tel-04179276v2), [HAL record](htt
 
 **Page convention below:** “PDF p.” counts the first PDF page as 1, which is one above the thesis's printed page number around Chapter 7.
 
-## Confirmed source definitions
+## New formal-model obstruction requiring direct thesis comparison (19 October 2026)\n\nA [Lean-checked principal-unifier counterexample](principal-duality-counterexample.md) exists **within our current 2022-style source-inspired formalization**: a connected ray-injective diagram satisfying both model correctness predicates, and a selected edge with an explicitly principal underlying-equation unifier, can yield a canonical fused source star whose surviving linked rays are **not `Dual`**. This is **not** a demonstrated contradiction of §49.33 or §49.37, because the precise 2026 thesis's colour grammar, dual-ray coherence, source-index update, and compatibility of the mixed-version formalization have not been shown equivalent. It sharply elevates the question: is there an additional primary-source condition preventing the example, or must the unconditional residual dependency-graph preservation be restricted? The original 2020 grammar's narrower handling of nested colours must not be inferred from the model's separate `correct2020` predicate.\n\n## Confirmed source definitions
 
 | Thesis anchor | PDF pages | Primary text (verified in v2 PDF) | Formalization implication |
 | --- | --- | --- | --- |
