@@ -142,6 +142,31 @@ theorem DiagramOver.fusedStarOriginalPort_injective
       cases hs
       rfl
 
+/-- In the non-loop case there is a *unique* fused-star position
+for every and only every local unconsumed source ray occurrence. This
+is an exact index-level correspondence: the proof neither identifies
+duplicate terms nor assumes anything about a contracted graph. -/
+theorem DiagramOver.fusionLocalSurvivor_iff_unique_position
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hne : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀)
+    (p : RayPort δ.diagram.presentation.graph) :
+    δ.FusionLocalSurvivor e₀ p ↔
+      ∃! q : δ.FusedStarPositions e₀,
+        δ.fusedStarOriginalPort e₀ q = p := by
+  constructor
+  · intro hp
+    obtain ⟨q, hq⟩ := δ.localSurvivor_has_position e₀ p hp
+    refine ⟨q, hq, ?_⟩
+    intro q' hq'
+    apply δ.fusedStarOriginalPort_injective e₀ hne
+    exact hq'.trans hq.symm
+  · rintro ⟨q, hq, _⟩
+    have hp := δ.fusedStarOriginalPort_local e₀ q
+    rw [hq] at hp
+    exact hp
+
 /-- A first-class local fused *star family*, not a graph contraction.
 It contains every unconsumed indexed ray from the two incident stars,
 with all internal colours intact and the selected substitution applied.
