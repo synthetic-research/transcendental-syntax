@@ -86,6 +86,21 @@ and execution are still unformalised.
 - **Thesis §49.16:** an indexed transcription describes an additional condition requiring the selected rays at opposite endpoints to be distinct, beyond per-vertex incident-edge injectivity. Our `RayInjectiveDiagram` remains only a candidate subtheory: an exact thesis comparison must resolve source ray identities for graph loops and repeated star occurrences before claiming equivalence.
 - **Next proof obligations:** show that solvability is invariant under per-star α-renaming and undirected graph isomorphism *with transported vertex-variable scopes*, reconcile 2023 endpoint identities, then specify fusion without using the legacy solver.
 
+## Alpha invariance of actual equation solvability and graph transport (18 October 2026)
+
+**Verified in Lean without the old executable solver**:
+
+1. `SourceStellarEquationAlphaInvariance.lean`: `Term.underlying_rename` proves colour erasure commutes with variable renaming. `ScopedTerm.renameLocal_fromTerm` and `subst_renameLocal` make occurrence-variable renaming and substitution transport explicit. `ScopedEquation.familySolvable_renameLocal_iff` proves bijective star-local renaming preserves solvability of *all* indexed equation families.
+2. Crucially, `underlyingEquation_renameRaw` identifies the **actual** source diagram's equation at each link after independently renaming every raw source star. It depends on `GraphHomomorphism.preservesSource/preservesTarget`, the source ray chosen by each dependency edge, and colour erasure. `equationsSolvable_renameRaw` then proves solvability of the actual source diagram's underlying equations is invariant **for an unchanged graph and incidence map**. Both GitHub CI checks passed at commit `c903b015`.
+3. `SourceStellarEquationGraphTransport.lean` proves that substitutions can be transported across a bijection of **diagram vertex scopes** (`ScopedTerm.subst_mapScope` and `ScopedEquation.familySolvable_mapScope_iff`), while bijective relabeling of the **equation edge indices** preserves solvability (`familySolvable_reindex_iff`). Both CI builds passed at `9d4fb8f5`. These are nontrivial semantic transport results, not just equality of term representations.
+4. `SourceStellarEquationPortIdentity.lean` proves `IndexedRay.value_eq_of_position`: for a fixed raw constellation and source-star index, a selected ray term is determined by its ray position, independent of lookup-witness and dependency-edge proof data. Both checks passed at `6b1d13e4`.
+
+**Remaining exact obstruction:** The last two results are ingredients for—but **do not themselves establish**—the theorem
+`DiagramOverIso δ ε → (δ.equationsSolvable ↔ ε.equationsSolvable)`.
+For an arbitrary `DiagramOverIso`, endpoints may be orientation-reversed; moreover the raw constellations underlying `δ` and `ε` can be *different* representatives of the same α-constellation. The missing formal step must identify each concrete target equation with a source equation after **(a)** source-star α-renaming, **(b)** vertex-scope bijection and **(c)** possible equation-side swapping, while preserving each edge occurrence. The current `DiagramOverIso` records undirected port links and source-star indices, not equation equality as an axiom. Do not assert quotient-invariant solvability until the corresponding term identity and its solution transport are proved.
+
+Accordingly `correct2020` and `correct2022` remain **presentation-level** predicates, not `SourceDiagram` quotient-valued judgments. Fusion, actualisation and correctness of the executable finite model remain open.
+
 ## Source-α ambiguity (new checked counterexample)
 
 The paper's Notation 2.4 defines a renaming as a variable-to-variable
