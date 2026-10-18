@@ -867,4 +867,94 @@ theorem no_new_left_extension_edge
     exact (ε.diagram.presentation.map.edge e).dual
   exact hd.1 he
 
+
+/-- The other edge orientation is impossible by the reverse,
+independently proved, universal duality obstruction. -/
+theorem no_new_right_extension_edge
+    {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hdst : ε.diagram.presentation.graph.target e =
+      f.vertex.forward v) :
+    ∃ t, f.edge.forward t = e := by
+  classical
+  by_contra hnot
+  have hnew : ∀ t, f.edge.forward t ≠ e := by
+    intro t ht
+    exact hnot ⟨t, ht⟩
+  obtain ⟨hv, hpos⟩ :=
+    new_right_extension_edge_uses_residual_port f hi v e hdst hnew
+  have hlabel :
+      ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.target e) = 2 := by
+    calc
+      ε.diagram.presentation.map.vertex
+          (ε.diagram.presentation.graph.target e) =
+        ε.diagram.presentation.map.vertex (f.vertex.forward v) :=
+          congrArg ε.diagram.presentation.map.vertex hdst
+      _ = δ.diagram.presentation.map.vertex v := (f.starLabel v).symm
+      _ = 2 := by rw [hv]; rfl
+  have hs :
+      (ε.diagram.presentation.map.edge e).target = 2 :=
+    (ε.diagram.presentation.map.preservesTarget e).trans hlabel
+  let ray : IndexedRay ε.raw 2 :=
+    hs ▸ (ε.diagram.presentation.map.edge e).right
+  have hposition :
+      ray.index.val = 1 ∨ ray.index.val = 2 := by
+    have hp :
+        (ε.diagram.presentation.map.edge e).right.index.val = 1 ∨
+        (ε.diagram.presentation.map.edge e).right.index.val = 2 := by
+      simpa [DiagramPresentation.rightPort] using hpos
+    have heq := position_after_index_cast ε.raw hs
+      (ε.diagram.presentation.map.edge e).right
+    change ray.index.val =
+      (ε.diagram.presentation.map.edge e).right.index.val at heq
+    rw [heq]
+    exact hp
+  obtain ⟨t, ρ, ht, hray⟩ :=
+    arbitrary_presentation_third_residual_position ε ray hposition
+  have hd := arbitrary_presentation_frontier_unmatchable
+    ε (ε.diagram.presentation.map.edge e).source
+    (ε.diagram.presentation.map.edge e).left t ht ρ
+  have heq := value_after_index_cast ε.raw hs
+    (ε.diagram.presentation.map.edge e).right
+  change ray.value =
+    (ε.diagram.presentation.map.edge e).right.value at heq
+  have he : Dual C
+      (ε.diagram.presentation.map.edge e).left.value
+      (Term.rename ρ.forward t) := by
+    rw [← hray, heq]
+    exact (ε.diagram.presentation.map.edge e).dual
+  exact hd.2 he
+
+/-- Both endpoint orientations of every edge incident to an existing
+vertex are accounted for by the old edge-image. -/
+theorem candidate_incidence_complete
+    {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε) :
+    (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
+      (e : Fin ε.diagram.presentation.graph.edgeCount),
+      ε.diagram.presentation.graph.source e = f.vertex.forward v →
+        ∃ t, f.edge.forward t = e) ∧
+    (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
+      (e : Fin ε.diagram.presentation.graph.edgeCount),
+      ε.diagram.presentation.graph.target e = f.vertex.forward v →
+        ∃ t, f.edge.forward t = e) :=
+  ⟨no_new_left_extension_edge f hi,
+   no_new_right_extension_edge f hi⟩
+
+/-- The chosen diagram has no proper ray-injective extension over the
+fixed second-stage constellation, including arbitrarily many newly
+introduced star occurrences. -/
+theorem candidate_embedding_is_iso
+    {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε) :
+    Nonempty (DiagramOverIso δ ε) := by
+  obtain ⟨hl, hr⟩ := candidate_incidence_complete f hi
+  exact incidence_complete_embedding_is_iso f hl hr
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
