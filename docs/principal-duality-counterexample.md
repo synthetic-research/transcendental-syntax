@@ -72,6 +72,46 @@ These checks were made against the uploaded typeset **HAL tel-04179276v2** thesi
 
 **New interpretation:** the primary thesis explicitly permits the nested-colour construction and its neutral-vs-coloured incompatibility, and its uncoloured-equation correctness condition does not obviously preclude the fixture. Thus the counterexample is a **serious potential source-level obstruction**, not merely the earlier arbitrary-substitution issue. But it is still not a formal refutation of the full thesis theorem until we reconcile every source-level diagram/admissibility convention, the updated constellation support, and the definition of a successful contraction. In particular, do not silently identify our `Dual` implementation with the thesis's full α-unification relation without an adequacy proof.
 
+## New diagnostic: joint coloured witnesses versus uncoloured correctness (19 October)
+
+The previous result can be sharpened conceptually. Both edges have *separate*
+coloured duality witnesses, but a **single substitution for the shared left
+variable** would have to satisfy incompatible conditions:
+
+- selected coloured edge: `X := g` (neutral nullary symbol);
+- retained coloured edge: `X := +g` (positively polarised nullary symbol).
+
+Since neutral `g` is not the coloured `+g`, the two fully coloured
+equations have **no common solution**, although the colour-erased
+underlying system has a principal solution. This is the exact information
+lost between per-link dependency-edge membership and source correctness
+defined using `Prob(δ)`.
+
+An additional candidate Lean theorem,
+`no_common_coloured_link_solution`, was committed in
+`PrincipalDualityCounterexample.lean` at `b6f33512`.
+**Its compilation is NOT verified as of this checkpoint.** Both new GitHub
+Actions workflows failed *before any runner or job steps started*
+(`runner_id=0`, empty `steps`); rerunning the PR job produced the same
+pre-run failure. Do not count that check as either a Lean proof failure or
+successful Lean verification.
+
+This reveals a concrete research fork, not an endorsed repair:
+(a) show that the thesis's genuine diagram condition already enforces
+a common coloured solution, or (b) strengthen the admissible reduction
+domain with a separately defined colour-coherence condition and test
+whether that still interprets the intended logic. Merely assuming
+`Prob(δ)` is solvable cannot supply the missing condition.
+
+A focused source reread of §§49.33–49.38 indicates that §49.35 appeals to
+success of local equation fusion for correct diagrams. That appeal
+addresses solvability of colour-erased equations, but does **not
+on its own** establish that every rewired residual edge remains a
+member of the new coloured dependency graph. This is the currently
+suspect proof transition. A source-faithful model of
+`δ' : G' → D[Φ';C]` remains necessary before alleging a counterexample
+to the published theorem.
+
 ## Source-fidelity gates before interpreting the published theorem
 
 1. **Duality of rays:** **Primary PDF now confirms that nested colours are permitted (§48.6) and §49.7 duality uses α-unification with a neutral/signed compatibility relation (§48.2).** Formally prove that the repository's independent per-edge `Dual` matches the thesis relation on the intended model domain; it is currently only a candidate interpretation. Our current `Dual` follows the repository's explicit reading of 2022 Definition 2.11, with selected signed colours and opposite polarity flipped at all nested colours. The *original 2020 grammar* may be narrower than our 2022 nested-colour carrier; `correct2020` here refers to its **additional correctness predicate only**, not proved membership in the full 2020 syntax.
