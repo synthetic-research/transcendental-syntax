@@ -44,5 +44,14 @@ theorem portUsed_eq {d e : OccurrenceDiagram}
           cases ht
       | true => rfl
 
+theorem residualWith_sameLinks {Symbol : Type}
+    (catalog : List (Star Symbol))
+    {d e : OccurrenceDiagram} (h : DiagramEquivalence.SameLinks d e)
+    (ρ : Nat → Nat → Term Symbol) :
+    OccurrenceResidual.residualWith catalog d ρ =
+      OccurrenceResidual.residualWith catalog e ρ := by
+  simp only [OccurrenceResidual.residualWith, h.sameInstances]
+  simp_rw [portUsed_eq h]
+
 end LinkOrderResidual
 end TranscendentalSyntax
