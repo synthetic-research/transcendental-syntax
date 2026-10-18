@@ -58,6 +58,7 @@ theorem extract {Symbol : Type}
   | append previous parent child hparent hfresh hwitness hbound ih =>
       obtain ⟨chosen, hpast⟩ := ih
       obtain ⟨p,q,source,target,heqp,heqq,hlink,hs,ht,hcompat⟩ := hwitness
+      subst child
       refine ⟨chosen ++ [(p,q)], History.append hpast p q ?_ ?_ ?_ ?_⟩
       · simpa [heqp] using hparent
       · simpa [heqq] using hfresh
@@ -94,68 +95,17 @@ theorem chosen_count {Symbol : Type}
       simp only [List.length_append, List.length_singleton]
       omega
 
-/-- The child occurrence of each selected ray link has already been
-    included in the final discovery list. -/
-theorem selected_child_member {Symbol : Type}
+/-- The ray-pair list records the discovery sequence exactly:
+    its child indices are the suffix appended to the initial vertex list. -/
+theorem chosen_children_order {Symbol : Type}
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
     {xs ys : List Nat} {chosen : List (Port × Port)}
     (h : History catalog d xs chosen ys) :
-    ∀ pair ∈ chosen, pair.2.occurrence ∈ ys := by
-  induction h with
-  | refl =>
-      intro pair hm
-      cases hm
-  | append previous p q hparent hfresh hwitness hbound ih =>
-      intro pair hm
-      have hcase : pair ∈ _ ∨ pair = (p,q) := by
-        simpa using hm
-      rcases hcase with hold | heq
-      · exact List.mem_append.mpr (Or.inl (ih pair hold))
-      · subst pair
-        exact List.mem_append.mpr (Or.inr (by simp))
-
-private theorem nodup_snoc (xs : List Nat) (v : Nat)
-    (h : xs.Nodup) (hv : v ∉ xs) :
-    (xs ++ [v]).Nodup := by
-  induction xs with
-  | nil => simp
-  | cons a rest ih =>
-      have ha : a ∉ rest := (List.nodup_cons.mp h).1
-      have ht : rest.Nodup := (List.nodup_cons.mp h).2
-      have hvrest : v ∉ rest := by
-        intro hm
-        exact hv (by simp [hm])
-      have hav : a ≠ v := by
-        intro heq
-        exact hv (by simp [heq])
-      have hnot : a ∉ rest ++ [v] := by
-        intro hm
-        rcases List.mem_append.mp hm with hr | hs
-        · exact ha hr
-        · have heq : a = v := by simpa using hs
-          exact hav heq
-      simpa only [List.cons_append] using
-        (List.nodup_cons.mpr ⟨hnot, ih ht hvrest⟩)
-
-/-- The selected child occurrences are pairwise distinct, by the
-    actual freshness proof supplied at each step. This rules out
-    selecting any one source edge as the discovery edge twice. -/
-theorem chosen_children_nodup {Symbol : Type}
-    (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    {xs ys : List Nat} {chosen : List (Port × Port)}
-    (h : History catalog d xs chosen ys) :
-    (chosen.map fun pair => pair.2.occurrence).Nodup := by
+    ys = xs ++ chosen.map (fun pair => pair.2.occurrence) := by
   induction h with
   | refl => simp
   | append previous p q hparent hfresh hwitness hbound ih =>
-      have hnot : q.occurrence ∉
-          (chosen.map fun pair => pair.2.occurrence) := by
-        intro hm
-        obtain ⟨pair, hp, heq⟩ := List.mem_map.mp hm
-        have hmemb := selected_child_member catalog d previous pair hp
-        exact hfresh (heq ▸ hmemb)
-      simpa [List.map_append] using nodup_snoc
-        (chosen.map fun pair => pair.2.occurrence) q.occurrence ih hnot
+      simpa [ih, List.map_append, List.append_assoc]
 
 /-- Under local compatibility, a finite connected, index-valid source
     diagram admits an explicitly indexed list of distinct discovery-child
@@ -175,9 +125,15 @@ theorem exists_complete_trace {Symbol : Type}
   obtain ⟨order,h,hn,hb,hc⟩ :=
     RayDiscovery.exists_complete_ray_order catalog d hvalid hconnected hlocal
   obtain ⟨chosen,ht⟩ := extract catalog d h
+  have hchildren := chosen_children_order catalog d ht
+  have hchildNodup : (chosen.map fun pair => pair.2.occurrence).Nodup := by
+    have hfull : (([0] : List Nat) ++
+        chosen.map (fun pair => pair.2.occurrence)).Nodup := by
+      rw [← hchildren]
+      exact hn
+    exact (List.nodup_cons.mp (by simpa using hfull)).2
   exact ⟨order, chosen, ht, hn, hb, hc,
-    chosen_children_nodup catalog d ht,
-    chosen_count catalog d ht⟩
+    hchildNodup, chosen_count catalog d ht⟩
 
 end RayTrace
 end TranscendentalSyntax
