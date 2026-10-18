@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.RayInjectivity
 import TranscendentalSyntax.RayLinkInterpretations
 
@@ -264,7 +265,7 @@ private def μ : Fin 3 → Nat → ScopedTerm σ (Fin 3) :=
 private theorem μSolves :
     ∀ e, ScopedEquation.Satisfied μ (δ.underlyingEquation e) := by
   intro e
-  have bound : e.val < 2 := by simpa [graph] using e.isLt
+  have bound : e.val < 2 := e.isLt
   have he : e.val = 0 ∨ e.val = 1 := by omega
   rcases he with he | he
   · have h : e = ⟨0, by decide⟩ := Fin.ext he
@@ -307,14 +308,14 @@ def principal : δ.PrincipalProblemSolution where
     · obtain ⟨hv,hx⟩ := h0
       subst v
       subst x
-      change η 0 0 = ScopedTerm.subst η (μ 0 0)
+      change η (0 : Fin 3) 0 = ScopedTerm.subst η (μ (0 : Fin 3) 0)
       rw [anySolutionLeft η hη]
       rfl
     · by_cases h2 : v = (2 : Fin 3) ∧ x = 0
       · obtain ⟨hv,hx⟩ := h2
         subst v
         subst x
-        change η 2 0 = ScopedTerm.subst η (μ 2 0)
+        change η (2 : Fin 3) 0 = ScopedTerm.subst η (μ (2 : Fin 3) 0)
         rw [anySolutionRight η hη]
         rfl
       · change η v x = ScopedTerm.subst η (μ v x)
