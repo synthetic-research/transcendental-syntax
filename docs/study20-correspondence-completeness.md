@@ -2,7 +2,7 @@
 
 ## Scope and provenance
 
-This completes the explicitly formalized **finite connected diagram
+This completes the explicitly formalised **finite connected diagram
 generation** argument developed from *Transcendental Syntax Research*,
 Study 20 (including its use of Eng's later occurrence-wise ray
 injectivity convention). It is a Lean theorem in the repository's
@@ -15,7 +15,7 @@ No admitted theorem or `sorry` is used in these new proof modules.
 
 ## The independent hypotheses
 
-For a finite `source : OccurrenceDiagram` and a catalog of reusable
+For a finite `source : OccurrenceDiagram` and a catalogue of reusable
 star templates `Φ`:
 
 1. `OccurrenceGraph.Connected source`, defined by independent
@@ -38,7 +38,7 @@ star templates `Φ`:
 existence of an actual `TreeGeneration.SpanningCertificate` and a
 duplicate-free complete discovery order `order` such that:
 
-- its catalog is the original `Φ`;
+- its catalogue is the original `Φ`;
 - every original occurrence index is represented;
 - the diagram constructed by the certificate is operationally
   `Reachable` from the one-star seed; and
@@ -115,7 +115,7 @@ compatibility or saturation.
   external stellar diagram convention, including its precise
   admissibility and unification rules.
 - **Global first-order unification algorithms and actualization:**
-  existence-of-substitution correctness is formalized, but no
+  existence-of-substitution correctness is formalised, but no
   verified canonical MGU engine or actualization semantics follows
   from this result.
 - **Indexed execution witnesses:** the incidence equivalence is

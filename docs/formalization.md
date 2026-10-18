@@ -1,6 +1,6 @@
-# Formalization plan and mathematical provenance
+# Formalisation plan and mathematical provenance
 
-Status: **verified restricted Study 20 structural completeness and correctness transport**, not a complete formalization of Studies 1–58. The sections below describing the initial commit are historical; see the current-status section immediately following.
+Status: **verified restricted Study 20 structural completeness and correctness transport**, not a complete formalisation of Studies 1–58. The sections below describing the initial commit are historical; see the current-status section immediately following.
 
 ## Verified Study 20 finite converse and correctness invariance (2026-10-18)
 
@@ -64,14 +64,14 @@ certified spanning tree with a valid sequential certificate for
 
 The final graph-isomorphism/equivalence proof relating the fully
 generated graph to the **fully reindexed input** remains open.
-The above is structural certificate existence, not formalized
+The above is structural certificate existence, not formalised
 global first-order correctness preservation or full stellar execution
 adequacy. See [certified chord extraction](study20-certified-chords.md).
 
 ## Scope of the initial commit
 
 - `Term.lean`: free first-order terms; substitution identities and composition.
-- `Stellar.lean`: polarized rays, stars, occurrence-indexed links, and a separate ray-injectivity predicate.
+- `Stellar.lean`: polarised rays, stars, occurrence-indexed links, and a separate ray-injectivity predicate.
 - `Finite.lean`: a **fixed-port** model with individual matchability, structural one-link extension, saturation and joint correctness kept distinct.
 - `Examples.lean`: ground inconsistency and shared-variable address checks.
 
@@ -79,7 +79,7 @@ Important: the finite model abstracts the **single-use indexed fragment** from S
 
 ## Source studies and obligations
 
-| Study | Construction or claim | Formalization status |
+| Study | Construction or claim | Formalisation status |
 |---|---|---|
 | 15–16 | Substitution composition and fixed-diagram unification | Term substitution laws only; MGU theory open |
 | 17–20 | Ray injectivity; diagram formation; structural saturation | Basic syntax; unbounded fresh-occurrence semantics open |
@@ -98,7 +98,7 @@ even when adding it would make the *joint* constraints inconsistent. Filtering
 such edges before deciding saturation changes the semantics.
 
 **Ray occurrence versus star template.**
-The 2022 formalization and Eng's later thesis do not state the same explicit
+The 2022 formalisation and Eng's later thesis do not state the same explicit
 injectivity conditions. We begin with the occurrence-wise, one-link-per-ray
 discipline from the later thesis (Study 20).
 
@@ -115,7 +115,7 @@ a set of residual stars.
 
 1. Build a genuinely occurrence-indexed, connected diagram semantics with
    fresh template instantiation and the admissible-extension relation.
-2. Prove exactness of the active-frontier characterization from Study 20,
+2. Prove exactness of the active-frontier characterisation from Study 20,
    with its stated hypotheses; then prove that finite saturation is decidable.
 3. Add joint first-order unification with an MGU correctness theorem.
 4. Derive the actualization and execution rules, including witness identity.

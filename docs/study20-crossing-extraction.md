@@ -104,4 +104,4 @@ procedure or reconstruction of arbitrary connected diagrams.
 All claims explicitly listed as Lean theorems above are checked by
 the pinned Lean 4 toolchain in GitHub Actions. The studies'
 broader observational or logical adequacy claims are not part of
-this formalization milestone.
+this formalisation milestone.

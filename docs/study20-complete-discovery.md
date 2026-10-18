@@ -7,7 +7,7 @@ finite connected graph's spanning tree to explain why fresh star occurrences
 can be introduced successively and leftover links added later. The
 intermediate task is a complete root-first discovery order.
 
-This milestone formalizes that **graph-theoretic** order without assuming
+This milestone formalises that **graph-theoretic** order without assuming
 the existence of a spanning-tree or stellar-generation certificate.
 
 ## Verified theorem: existence of complete discovery

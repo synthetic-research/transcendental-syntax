@@ -20,13 +20,13 @@ a complete spanning tree from an independently supplied connected finite
 links** as a finite sequence of valid operational internal extensions.
 
 The formal statement is about this repository's occurrence grammar. It
-does not by itself formalize unrestricted Eng–Seiller execution,
+does not by itself formalise unrestricted Eng–Seiller execution,
 actualization, or all same-occurrence linking conventions.
 
 ## Main theorem and assumptions
 
 `Study20Converse.connected_source_has_spanning_certificate` proves that
-given a finite source diagram `D`, catalog `Φ`, and the hypotheses:
+given a finite source diagram `D`, catalogue `Φ`, and the hypotheses:
 
 - `OccurrenceGraph.Connected D`;
 - `OccurrenceBounds.ValidIndices D`;

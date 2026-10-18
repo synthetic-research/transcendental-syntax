@@ -2,7 +2,7 @@
 
 ## Claim and provenance
 
-This file documents the present Lean formalization of the **tree phase**
+This file documents the present Lean formalisation of the **tree phase**
 of the generative-completeness argument sketched in the original
 *Transcendental Syntax Research*, Study 20, §§1–2, using the
 occurrence-wise ray-injectivity discipline discussed there with
@@ -17,7 +17,7 @@ fragment in this repository.
 
 `CertifiedTreeExtraction.connected_source_has_certified_tree`
 assumes an independently supplied finite source diagram `D`
-over a catalog `Φ`, satisfying:
+over a catalogue `Φ`, satisfying:
 
 1. `OccurrenceGraph.Connected D` — independent undirected walk
    connectedness, and a nonempty occurrence inventory;
