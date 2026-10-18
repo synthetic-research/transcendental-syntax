@@ -101,5 +101,19 @@ theorem equal_alpha_outputs :
     AlphaClass.actualiseAlpha catalog d₁
   rw [hs₀, hs₁, hres]
 
+
+/-- Both *distinct* structural roots produce the same canonical
+    alpha-class, yet the output retains separate indices 0 and 1. -/
+theorem two_indices_one_alpha_class :
+    ∃ α : AlphaClass.ResidualAlphaClass Nat,
+      census witnesses = [(0, α), (1, α)] := by
+  obtain ⟨α,hα⟩ :=
+    (output_some_iff_correct (candidate 0)).mpr both_jointly_correct.1
+  have hβ : output (candidate 1) = some α := by
+    rw [← equal_alpha_outputs]
+    exact hα
+  refine ⟨α,?_⟩
+  simp [census,censusFrom,witnesses,hα,hβ]
+
 end IndexedWitnessExamples
 end TranscendentalSyntax
