@@ -1244,4 +1244,61 @@ theorem ambient_isolated_position_exact
     rw [hnone] at found
     cases found
 
+
+/-!
+## Conditional literal-global output candidate and variable scope
+
+The thesis §49.34 is NOT identified with this definition.  We
+instantiate the three ambient isolated source ray positions, using
+the CHECKED principal solution for source-vertex 2 and using the
+ground constant a for the absent source-vertex 1.
+
+The absent template's a has no variables, so this particular
+additional global ray is independent of choosing any hypothetical
+variable scope for it. For non-ground absent source rays, extending
+a vertex-scoped unifier would need an extra convention.
+-/
+
+/-- A neutral ground ray can be scoped at any diagram vertex with
+the same resulting scoped term: no variable can inherit that scope. -/
+private theorem ground_a_scope_independent
+    (v w : Fin 2) :
+    ScopedTerm.fromTerm v a = ScopedTerm.fromTerm w a := by
+  change ScopedTerm.app (.plain 2) _ = ScopedTerm.app (.plain 2) _
+  congr 1
+  funext j
+  exact Fin.elim0 j
+
+/-- A deliberately CONDITIONAL three-position output bookkeeping
+choice, NOT the verified definition of Eng's §49.34 actualisation.
+The position order is middle a, retained third +f, retained third a.
+No source-template-index or occurrence identity is forgotten by
+the Fin 3 index before the actualisation value is computed. -/
+private def literalGlobalCandidateValue
+    (j : Fin 3) : ScopedTerm σ (Fin 2) :=
+  if j.val = 0 then
+    ScopedTerm.fromTerm (0 : Fin 2) a
+  else if j.val = 1 then
+    principal.actualiseAt fFreeRay
+  else
+    principal.actualiseAt aFreeRay
+
+/-- Conditional global bookkeeping yields values a, +f, a, rather
+than the two-value occurrence-local output +f, a. -/
+theorem literal_global_candidate_values :
+    literalGlobalCandidateValue (0 : Fin 3) =
+      ScopedTerm.fromTerm (1 : Fin 2) a ∧
+    literalGlobalCandidateValue (1 : Fin 3) =
+      ScopedTerm.fromTerm (1 : Fin 2) posF ∧
+    literalGlobalCandidateValue (2 : Fin 3) =
+      ScopedTerm.fromTerm (1 : Fin 2) a := by
+  constructor
+  · simpa [literalGlobalCandidateValue] using
+      ground_a_scope_independent (0 : Fin 2) (1 : Fin 2)
+  constructor
+  · simpa [literalGlobalCandidateValue] using
+      actualisationRetainsPositiveF
+  · simpa [literalGlobalCandidateValue] using
+      actualisationRetainsA
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
