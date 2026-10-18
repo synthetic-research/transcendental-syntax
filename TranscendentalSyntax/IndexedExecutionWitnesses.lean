@@ -140,5 +140,34 @@ theorem census_indices_nodup [DecidableEq Symbol]
     ((census ws).map Prod.fst).Nodup :=
   censusFrom_indices_nodup 0 ws
 
+
+/-- Every counted successful candidate is jointly correct. -/
+theorem successful_candidate_correct [DecidableEq Symbol]
+    {catalog : List (Star Symbol)}
+    (ws : List (Candidate Symbol catalog))
+    (w : Candidate Symbol catalog)
+    (h : w ∈ successfulCandidates ws) :
+    JointlyCorrect catalog w.certificate.diagram := by
+  have hs : (output w).isSome = true :=
+    (List.mem_filter.mp h).2
+  cases ho : output w with
+  | none =>
+      simp [ho] at hs
+  | some α =>
+      exact (output_some_iff_correct w).mp ⟨α,ho⟩
+
+/-- Jointly correct supplied candidates cannot disappear from the
+    finite successful-candidate census. -/
+theorem correct_candidate_counted [DecidableEq Symbol]
+    {catalog : List (Star Symbol)}
+    (ws : List (Candidate Symbol catalog))
+    (w : Candidate Symbol catalog)
+    (hmem : w ∈ ws)
+    (hc : JointlyCorrect catalog w.certificate.diagram) :
+    w ∈ successfulCandidates ws := by
+  obtain ⟨α,ho⟩ := (output_some_iff_correct w).mpr hc
+  apply List.mem_filter.mpr
+  exact ⟨hmem, by simp [ho]⟩
+
 end IndexedExecutionWitnesses
 end TranscendentalSyntax
