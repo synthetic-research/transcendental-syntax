@@ -43,6 +43,7 @@ import TranscendentalSyntax.FusionSourceRayBridge
 import TranscendentalSyntax.FusionFreePositionBridge
 import TranscendentalSyntax.FusionFreeRayValues
 import TranscendentalSyntax.ColouredResidualCompatibility
+import TranscendentalSyntax.ColouredResidualRealization
 import TranscendentalSyntax.FusionPositions
 import TranscendentalSyntax.FusionFinPositions
 import TranscendentalSyntax.FusionPorts
