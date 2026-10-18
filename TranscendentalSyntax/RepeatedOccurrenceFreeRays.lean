@@ -194,10 +194,23 @@ theorem incidence_injective : δ.IncidencePortInjective := by
     rcases hk with hk | hk
     · exact Or.inl (Fin.ext hk)
     · exact Or.inr (Fin.ext hk)
+  have hleft0 :
+      δ.diagram.presentation.leftPort (0 : Fin 2) =
+        ⟨(0 : Fin 3), 0⟩ := rfl
+  have hright0 :
+      δ.diagram.presentation.rightPort (0 : Fin 2) =
+        ⟨(1 : Fin 3), 0⟩ := rfl
+  have hleft1 :
+      δ.diagram.presentation.leftPort (1 : Fin 2) =
+        ⟨(2 : Fin 3), 0⟩ := rfl
+  have hright1 :
+      δ.diagram.presentation.rightPort (1 : Fin 2) =
+        ⟨(1 : Fin 3), 1⟩ := rfl
   rcases edges e with he | he <;> rcases edges f with hf | hf
   all_goals subst e; subst f
   all_goals cases side <;> cases other
-  all_goals simp [DiagramOver.portAtEdgeSide] at h ⊢
+  all_goals simp [DiagramOver.portAtEdgeSide,
+    hleft0, hright0, hleft1, hright1] at h ⊢
 
 theorem rayInjective : DiagramRayInjective δ :=
   δ.rayInjective_of_incidencePortInjective incidence_injective
