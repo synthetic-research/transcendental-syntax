@@ -92,7 +92,12 @@ theorem DiagramOver.contractedFreePort_no_loss_no_duplication
   constructor
   · intro p q h
     have hh := congrArg (δ.contractedFreePortIso e₀).backward h
-    simpa only [(δ.contractedFreePortIso e₀).leftInv] using hh
+    calc
+      p = (δ.contractedFreePortIso e₀).backward
+          (δ.transportFreePort e₀ p) := ((δ.contractedFreePortIso e₀).leftInv p).symm
+      _ = (δ.contractedFreePortIso e₀).backward
+          (δ.transportFreePort e₀ q) := hh
+      _ = q := (δ.contractedFreePortIso e₀).leftInv q
   · intro q
     exact ⟨δ.originalFreePort e₀ q,
       (δ.contractedFreePortIso e₀).rightInv q⟩
