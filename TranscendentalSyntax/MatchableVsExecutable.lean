@@ -82,7 +82,7 @@ theorem same_star_not_unifiable
   simp only [Term.app.injEq] at h
   have heq : θ 0 =
       Term.app (.plain 1) (fun _ : Fin 1 => θ 0) :=
-    congrFun (eq_of_heq h.2) (0 : Fin 1)
+    congrFun h (0 : Fin 1)
   exact no_shared_variable_solution θ heq
 
 end TranscendentalSyntax.SourceStellar.MatchableVsExecutable
