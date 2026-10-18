@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.RayInjectiveSaturation
+import TranscendentalSyntax.FusionPorts
 
 /-!
 # Closed is not saturated in the source ray-link calculus
@@ -391,5 +392,47 @@ theorem base_correct2022_not_correct2020 :
   apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
   funext i
   exact Fin.elim0 i
+
+
+/-!
+## Fusion-port obstruction in the permissive two-edge fan
+
+The same *diagram-occurrence ray* at vertex zero is used by both
+distinct edges, while the original star at that occurrence has only
+one ray. If the first edge consumes that ray, the second edge cannot
+retain an endpoint at that very ray. This is an obstruction to
+literal source-port-preserving contraction, not a proof that all
+possible alternative definitions of fusion must fail.
+-/
+
+/-- The source two-edge fan violates the condition needed to retain
+the endpoints of the unfused edge after contracting the first one. -/
+theorem extended_first_edge_not_fusion_port_safe :
+    ¬ FusionPortSafe extendedOver (0 : Fin 2) := by
+  intro hs
+  have hother : PortUsedBy extendedOver
+      ⟨(0 : Fin 3), 0⟩ (1 : Fin 2) := Or.inl rfl
+  have hconsumed : PortUsedBy extendedOver
+      ⟨(0 : Fin 3), 0⟩ (0 : Fin 2) := Or.inl rfl
+  exact (hs (1 : Fin 2) (by decide)
+    ⟨(0 : Fin 3), 0⟩ hother) hconsumed
+
+/-- In particular, no assignment of the *original* endpoints of
+every remaining edge to surviving original ray ports exists. -/
+theorem extended_first_edge_no_literal_fusion_trace :
+    ¬ Nonempty (LiteralFusionPortTrace extendedOver (0 : Fin 2)) := by
+  exact no_literalFusionPortTrace_of_shared extendedOver
+    (0 : Fin 2) (1 : Fin 2) (by decide)
+    ⟨(0 : Fin 3), 0⟩
+    (Or.inl rfl) (Or.inl rfl)
+
+/-- The same fan is invalid under the 2020 ray-injective discipline.
+Thus ray-injectivity supplies an actual domain restriction sufficient
+to avoid this obstruction, while the 2022 simple-link rule does not. -/
+theorem extended_failure_coexists_with_source_admissibility :
+    ¬ FusionPortSafe extendedOver (0 : Fin 2) ∧
+      ¬ extendedClass.rayInjective :=
+  ⟨extended_first_edge_not_fusion_port_safe,
+    extended_not_ray_injective⟩
 
 end TranscendentalSyntax.SaturationExamples
