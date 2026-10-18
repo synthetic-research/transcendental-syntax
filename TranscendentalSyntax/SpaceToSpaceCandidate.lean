@@ -59,7 +59,7 @@ def argumentEquation : ScopedEquation σ (Fin 2) :=
 /-- Principal ordinary unifier of X_left = +g(X_right). -/
 private def μ : Fin 2 → Nat → ScopedTerm σ (Fin 2) :=
   fun v x =>
-    if v.val = 0 ∧ x = 0 then
+    if v = (0 : Fin 2) ∧ x = 0 then
       ScopedTerm.fromTerm (1 : Fin 2) posG
     else .var v x
 
@@ -87,8 +87,8 @@ def principal : ScopedEquation.PrincipalUnifier argumentEquation where
     intro η hη
     refine ⟨η, ?_⟩
     intro v x
-    by_cases h : v.val = 0 ∧ x = 0
-    · have hv : v = (0 : Fin 2) := Fin.ext h.1
+    by_cases h : v = (0 : Fin 2) ∧ x = 0
+    · have hv : v = (0 : Fin 2) := h.1
       have hx : x = 0 := h.2
       subst v
       subst x
@@ -107,7 +107,7 @@ theorem ground_survivor_invariant
     ScopedTerm.subst η
       (ScopedTerm.fromTerm (1 : Fin 2) a) =
         ScopedTerm.fromTerm (1 : Fin 2) a := by
-  rfl
+  simp [a, σ, ScopedTerm.fromTerm, ScopedTerm.subst]
 
 /-- A candidate one-step result is the single indexed ray [a].
     This is a typed *output candidate*, not a source execution trace. -/
@@ -118,6 +118,6 @@ def proposedResult : Fin 1 → ScopedTerm σ (Fin 2) :=
 theorem proposedResult_eq_a :
     proposedResult (0 : Fin 1) =
       ScopedTerm.fromTerm (1 : Fin 2) a := by
-  rfl
+  exact ground_survivor_invariant μ
 
 end TranscendentalSyntax.SourceStellar.SpaceToSpaceCandidate
