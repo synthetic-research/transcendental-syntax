@@ -16,6 +16,34 @@ P=[+g(X)] ,\quad Q=[-g(+g(X)),a].
 
 The thesis itself says these cannot interact under the given §51.9 transition and proposes allowing two interaction-space stars to meet as a simple possible fix for this example. It neither gives nor proves a globally correct extended transition. Source §51.19 reports difficulties using origin/occurrence tags to identify equivalent diagram histories.
 
+## Stronger source theorem: the new g-link is not even in the original dependency graph
+
+This additional gate is independent of the choice of fresh source-occurrence identities.
+
+In the original §51.18 reference constellation
+
+\[
+\Phi=[-f(+g(X))]+[X,+f(X)]+[-g(X),+f(X),a],
+\]
+
+the \(P=[+g(X)]\) ray arises as the **substituted free ray \(X\)** from the second reference star \([X,+f(X)]\). **Before** the first \(f\)-interaction, that original port is just the **neutral variable ray \(X\)**; it is not a polarised source ray.
+
+Eng §49.10 only permits dependency edges between dual **polarised** source rays. Hence no selected set \(C\) admits a new original dependency edge joining \(X\) to the \(-g(X)\) ray of the third reference star:
+
+\[
+\boxed{\neg\operatorname{Dual}_C(X,-g(X))\quad\text{for every }C}.
+\]
+
+After the first fusion exposes \(+g(X)\), the newly generated ray **is** alpha-dual to the intermediate \(-g(+g(X))\), as already established in [SpaceToSpacePair.lean](../TranscendentalSyntax/SpaceToSpacePair.lean). The contrast has now been encoded in [SpaceToSpaceCandidate.lean](../TranscendentalSyntax/SpaceToSpaceCandidate.lean) as \`original_g_link_not_admissible\` (uniform in \(C\)) versus \`exposed_g_link_is_matchable\` (the intermediate instance). Check the corresponding CI result before describing those declarations as compiled.
+
+**Consequence:** Freshening two copies of the reference \([-f(+g(X))]\) template may eliminate the **reused f-port** problem described in §2, but **it does NOT make the new g-edge into a legal link in any diagram over the unchanged original reference constellation \(\Phi\)**. That g-edge is *created by previous substitution* and is available only in an **evolved constellation / repeated or dynamic execution**. This is precisely the phenomenon Eng discusses in §§49.50–49.53 and 51.17–51.18.
+
+Therefore the right next gate is **not** “find one large correct diagram over the original \(\Phi\) containing all three edges”—that would fail the original-graph edge-admissibility requirement. Instead it is to define a **stage-indexed sequence of source diagrams** (or a typed evolving graph) and a provenance-safe transition between stages, each with well-defined occurrence/port identities and observational semantics. This would be an explicit mathematical extension, not a theorem that the fixed original dependency graph already contains the dynamic link.
+
+This also explains why identical local output \([a]\) does not establish correspondence with *one-shot abstract execution* of the original constellation. The intended comparison, if there is one, is with **hyperexecution or a dynamic interactive extension**, and needs an independent adequacy statement.
+
+---
+
 ## 1. Minimal proposed Ψ-to-Ψ interaction
 
 The *proposal*, not a quote from Eng, operates on two **distinct indexed interaction-space occurrences** and one ray port in each. It requires:
@@ -71,7 +99,7 @@ There are two very different ways one might interpret an unguarded merge of thei
 
 **A. Identify their *source occurrences*.** Then both partial computations use the **same selected original \(f\)-ray** of one original star occurrence. Unioning their two pre-existing selected links would use that port **twice**, violating the source's local ray-incidence injectivity constraint (the earlier [source diagram formalisation](../TranscendentalSyntax/DiagramIncidence.lean) represents this). This *identified-occurrence union* is **not** a valid derivation of a ray-injective source diagram.
 
-**B. Retain two *fresh occurrences* of the same source star template.** The selected original \(f\)-rays then belong to **different occurrence identities** and need not violate incidence injectivity. However, the resulting combined history contains two copies of the same template and is a DIFFERENT diagram from interpretation A. Its correctness, remaining ray ports, actualisation and multiplicity have to be checked as a full sourced diagram—not inferred merely from the output [a].
+**B. Retain two *fresh occurrences* of the same source star template.** The selected original \(f\)-rays then belong to **different occurrence identities**, so this avoids the f-port reuse. **It does not, however, make the new g-edge into an edge of the original source dependency graph:** the first intermediate g-ray comes from the originally neutral port \(X\). A legal combined history therefore requires an **evolving or stage-indexed** diagram semantics, not simply an unchanged original-\(\Phi\) diagram with fresh copies. Correctness, actualisation and multiplicity remain to be established at the new stage.
 
 **Crucial qualification:** the printed §51.18 configuration displays **bare stars**, not uniquely identified source occurrence histories. The fact that both branches started from one displayed reference star does **NOT** prove the source intended to identify their two *diagram occurrences*. In the indexed-constellation/diagram semantics, templates may be copied. The question is precisely which occurrence/provenance interpretation an extended Ψ-to-Ψ step would use.
 
@@ -101,7 +129,7 @@ No equivalence of the three general predicates is asserted here; the earlier [fo
 
 ## 4. Exact proof obligations for the next study
 
-1. **Freshness/gluing gate:** Construct the two partial source diagrams represented by \(P\) and \(Q\) with distinct occurrence IDs and an explicit candidate new selected edge; test local incidence injectivity, connectivity and global equations. In parallel, show that identifying the two original f-port occurrences fails incidence injectivity. A raw \([a]\) result does **not** certify either.
+1. **Freshness/gluing gate:** Construct each initial partial source diagram represented by \(P\) and \(Q\) with distinct occurrence IDs. Then explicitly construct a **NEXT-STAGE** graph/constellation where the newly polarised g-ray is available and an interaction-space g-edge may be added; test local incidence injectivity, connectivity and equations there, not in the unchanged source graph. In parallel, show that identifying the two original f-port occurrences fails incidence injectivity. A raw \([a]\) result does **not** certify either.
 2. **Semantic matching gate:** Compare the stage candidate \(X_P=+g(X_Q)\) with the source's §49.30 generalized-coloured \`solution\`, the opposite-normalised unifier \(X_P=-g(X_Q)\) in the 2022 definition, and the erased equation \(X_P=g(X_Q)\) of §49.27. Although all three leave \(a\) unchanged, they are *different substitutions* and may affect any other surviving ray.
 3. **Trace adequacy gate:** Define when two extension traces describe one diagram up to source-equivalence, preserving **occurrence multiplicities** and avoiding repeated consumption of a port. The published §51.15 proof relies on §§49.36 and 49.38, whose source fidelity is already open; do not use it circularly as an independent justification.
 4. **Execution control gate:** Do not assume the enlarged rule terminates or is confluent. Source §§51.19–51.20 and Girard II caution against that leap; assess only stated finite traces first.
