@@ -1,5 +1,8 @@
 # Subjective stellar execution: a polarity-erasure separation and a source-defined alternative
 
+> **LATEST RESEARCH CORRECTION (19 October 2026; supersedes earlier E/P/H classification):** See [the corrected unification/orientation audit](subjective-fusion-rule-disambiguation.md). Eng's Appendix B.2.1 *Open* rule for compatible heads computes the thesis's §49.50 output `+g(X)`; no third independent head-only calculus is needed. The two **orientations** `r=op(s)` and `s=op(r)` give distinct substitutions on the selected one-edge fixture, because `op(θ(t)) ≠ θ(op(t))` for coloured variable images. The one-edge pointwise-compatible **post-substitution** witness instead gives `-g(X)`. Source duality's existential symmetry does not make those chosen MGUs interchangeable. Any counterexample here is **operation-relative** and does not by itself refute Eng's intended thesis contraction. 
+
+
 > **IMPORTANT SOURCE CORRECTION (19 October 2026):** This note isolates what **erased-MGU** fusion cannot determine, and accurately describes the thesis's separately presented *iterated/hyperexecution* and *interactive execution*. But its erasure-separation proposition is **not** a calculus-independent counterexample to the thesis's **intended subjective fusion**. The source §49.50 one-edge example exposes `+g(X)`, while ordinary erased and pointwise opposite-ray substitutions give `g(X)` and `-g(X)`, respectively. See the [three-way source-rule disambiguation](subjective-fusion-rule-disambiguation.md). The paired example's residual-duality verdicts **depend on the chosen reduction**; do not infer they hold for every coloured lifting.
 
 
