@@ -1,4 +1,5 @@
 import TranscendentalSyntax.TotalStellarUnification
+import TranscendentalSyntax.ValidatedActualisation
 
 /-!
 # Regression cases for checked finite stellar execution
@@ -72,6 +73,15 @@ theorem same_occurrence_outside_fragment :
 #eval TotalStellarUnification.check catalog good
 #eval TotalStellarUnification.check catalog contradictory
 #eval TotalStellarUnification.check catalog missingTemplate
+
+theorem safe_actualise_good :
+    ValidatedActualisation.status catalog good = .solved := by native_decide
+
+theorem safe_actualise_inconsistent :
+    ValidatedActualisation.status catalog contradictory = .impossible := by native_decide
+
+theorem safe_actualise_invalid :
+    ValidatedActualisation.status catalog missingTemplate = .invalid := by decide
 
 end StellarValidationExamples
 end TranscendentalSyntax

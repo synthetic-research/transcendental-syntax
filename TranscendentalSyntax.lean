@@ -95,6 +95,7 @@ import TranscendentalSyntax.VariableRenaming
 import TranscendentalSyntax.AlphaResidual
 import TranscendentalSyntax.SupportAlpha
 import TranscendentalSyntax.AlphaClass
+import TranscendentalSyntax.ValidatedActualisation
 import TranscendentalSyntax.SupportBijection
 import TranscendentalSyntax.IndexedExecutionWitnesses
 import TranscendentalSyntax.IndexedWitnessExamples
