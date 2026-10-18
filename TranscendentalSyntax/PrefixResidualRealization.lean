@@ -34,7 +34,7 @@ structure DiagramOver.PrefixResidualCertificate
       (vertexLabel
         (if side then indices.toFiniteMultigraph.target e
           else indices.toFiniteMultigraph.source e))
-  prefix :
+  prefixRays :
     ∀ e, ∃ (pol : Bool) (f : Nat) (hf : σ.colourable f)
       (u v : Fin (σ.arity f) → Term σ),
       (selectedRay e false).value =
@@ -75,7 +75,7 @@ def DiagramOver.PrefixResidualCertificate.toResidualEdgeRealization
   duality := by
     intro e
     obtain ⟨pol, f, hf, u, v, hl, hr, hu, hv, hp, hn⟩ :=
-      c.prefix e
+      c.prefixRays e
     have heq : Term.underlying (Term.app (.colour pol f hf) u) =
         Term.underlying (Term.app (.colour (!pol) f hf) v) := by
       rw [← hl, ← hr]
