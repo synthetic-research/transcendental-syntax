@@ -1003,4 +1003,123 @@ theorem candidate_rayInjectiveSaturated :
   rw [← hEq]
   exact sourceExtension_refl e.val
 
+
+/-!
+## §49.21 source-fidelity diagnostic: global vs diagram-local free rays
+
+The preceding source-inspired quotient theorem proves that our selected
+Gamma2 diagram is saturated with exactly two unused occurrence ports.
+
+The thesis's PRINTED §49.21 instead uses degree-zero INDEXED SOURCE
+RAYS in the ambient dependency graph.  The following predicate is an
+explicit bidirectional no-dependency-edge test; it is deliberately not
+called `FreePort`. A degree-zero source position may belong to a
+template never used by the chosen diagram.
+-/
+
+/-- No available source ray forms a Dual dependency edge with this
+specific indexed source ray, in either undirected orientation. This
+is the source-inspired degree-zero criterion, not the local FreePort
+criterion. -/
+def AmbientRayIsolated (i : Nat)
+    (r : IndexedRay stageTwoRaw i) : Prop :=
+  ∀ (k : Nat) (s : IndexedRay stageTwoRaw k),
+    (¬ Dual C r.value s.value) ∧ (¬ Dual C s.value r.value)
+
+/-- The second source template is [-g(+g(X)),a]; its a ray is at
+position one. Our selected diagram does NOT use this template. -/
+private def unusedMiddleA : IndexedRay stageTwoRaw 1 where
+  count := 2
+  star := unusedStar
+  found := by simp [stageTwoRaw]
+  index := 1
+
+private def retainedThirdF : IndexedRay stageTwoRaw 2 where
+  count := 3
+  star := sourceThird
+  found := by simp [stageTwoRaw]
+  index := 1
+
+private def retainedThirdA : IndexedRay stageTwoRaw 2 where
+  count := 3
+  star := sourceThird
+  found := by simp [stageTwoRaw]
+  index := 2
+
+private theorem middle_a_value : unusedMiddleA.value = a := by
+  rfl
+private theorem third_f_value : retainedThirdF.value = posF := by
+  rfl
+private theorem third_a_value : retainedThirdA.value = a := by
+  rfl
+
+private theorem isolated_of_frontier
+    (i : Nat) (r : IndexedRay stageTwoRaw i)
+    (hr : ResidualFrontierValue r.value) :
+    AmbientRayIsolated i r := by
+  intro k s
+  have hs : CurrentTopLevelRay s.value :=
+    canonical_ambient_ray_exhaustive k s
+  exact residual_frontier_bidirectionally_unmatchable
+    r.value s.value hr hs
+
+/-- An extra globally degree-zero ray, coming from the MIDDLE source
+template which does not appear at any vertex of the chosen diagram. -/
+theorem absent_middle_a_is_globally_isolated :
+    AmbientRayIsolated 1 unusedMiddleA := by
+  apply isolated_of_frontier
+  exact Or.inr middle_a_value
+
+/-- The two occurrence-free rays of the chosen diagram also have
+degree zero in the entire current source dependency graph. -/
+theorem retained_f_is_globally_isolated :
+    AmbientRayIsolated 2 retainedThirdF := by
+  apply isolated_of_frontier
+  exact Or.inl third_f_value
+
+theorem retained_a_is_globally_isolated :
+    AmbientRayIsolated 2 retainedThirdA := by
+  apply isolated_of_frontier
+  exact Or.inr third_a_value
+
+/-- No vertex of the saturated two-vertex diagram has source label 1.
+Thus the ambient degree-zero middle-template a ray is not an
+occurrence-local ray of the selected diagram at all. -/
+theorem middle_source_template_absent_from_diagram :
+    ∀ v : Fin δ.diagram.presentation.graph.vertexCount,
+      δ.diagram.presentation.map.vertex v ≠ 1 := by
+  intro v
+  have casesV : v = (0 : Fin 2) ∨ v = (1 : Fin 2) := by
+    by_cases hv : v.val = 0
+    · exact Or.inl (Fin.ext hv)
+    · have bound := v.isLt
+      have hv1 : v.val = 1 := by omega
+      exact Or.inr (Fin.ext hv1)
+  rcases casesV with hv | hv
+  · subst v
+    decide
+  · subst v
+    decide
+
+/-- Three DISTINCT indexed template-ray positions satisfy the
+global degree-zero interpretation. This is a lower bound, NOT a
+claim to have exhausted the entire ambient dependency graph. -/
+theorem three_ambient_isolated_positions :
+    AmbientRayIsolated 1 unusedMiddleA ∧
+    AmbientRayIsolated 2 retainedThirdF ∧
+    AmbientRayIsolated 2 retainedThirdA :=
+  ⟨absent_middle_a_is_globally_isolated,
+   retained_f_is_globally_isolated,
+   retained_a_is_globally_isolated⟩
+
+/-- The global criterion has a witness at template index 1 although
+there is NO vertex in the local diagram bearing that label. -/
+theorem ambient_local_free_ray_discrepancy :
+    AmbientRayIsolated 1 unusedMiddleA ∧
+    ¬ (∃ v : Fin δ.diagram.presentation.graph.vertexCount,
+      δ.diagram.presentation.map.vertex v = 1) := by
+  refine ⟨absent_middle_a_is_globally_isolated, ?_⟩
+  rintro ⟨v, hv⟩
+  exact middle_source_template_absent_from_diagram v hv
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
