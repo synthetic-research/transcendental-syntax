@@ -37,6 +37,10 @@ and consolidating representative and equation invariance lemmas. Existing
 `TranscendentalSyntax.SourceStellar` declaration names and theorem statements
 remain intact; a semantic namespace audit is a separate task. See the
 [mathematical module ownership and dependency audit](docs/module-architecture-audit.md).
+The [extracted research dependency map](docs/research-extraction-map.md)
+records the mathematical ownership and review order of studies separated
+from historical research PR #26. It distinguishes checked reconstruction
+theorems, source-version choices, and unresolved adequacy gates.
 The root modules describe the developing theory, not immutable copies
 of any single paper.
 
