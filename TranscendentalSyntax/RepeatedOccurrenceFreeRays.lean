@@ -401,9 +401,15 @@ theorem no_descended_actualisation_on_free_occurrences :
   rintro ⟨output, h⟩
   apply no_template_indexed_actualisation
   refine ⟨output, ?_, ?_⟩
-  · rw [principal.actualisation_witness freeRayLeft]
-    exact h ⟨pLeft, left_free⟩
-  · rw [principal.actualisation_witness freeRayRight]
-    exact h ⟨pRight, right_free⟩
+  · calc
+      output (toTemplateRay pLeft) =
+          principal.actualisation ⟨pLeft, left_free⟩ := h _
+      _ = principal.actualiseAt freeRayLeft :=
+          principal.actualisation_witness freeRayLeft
+  · calc
+      output (toTemplateRay pRight) =
+          principal.actualisation ⟨pRight, right_free⟩ := h _
+      _ = principal.actualiseAt freeRayRight :=
+          principal.actualisation_witness freeRayRight
 
 end TranscendentalSyntax.SourceStellar.RepeatedOccurrenceFreeRays
