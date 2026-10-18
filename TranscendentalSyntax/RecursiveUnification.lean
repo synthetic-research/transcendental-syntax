@@ -110,7 +110,12 @@ def decideBounded (N : Nat) (eqs : List (Equation Symbol))
                     exact .impossible (unsat_pair a b c d rest ref)
 termination_by progress N eqs
 decreasing_by
-  all_goals first
+  all_goals
+    try subst eqs
+    try subst e
+    try subst lhs
+    try subst rhs
+    first
     | exact reflexive_smaller N _ _
     | exact eliminate_smaller N _ _ _ ((absentB_iff _ _).mp habs) hx
     | exact orient_atom_smaller N _ _ _
