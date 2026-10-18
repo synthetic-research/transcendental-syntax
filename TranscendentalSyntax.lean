@@ -90,3 +90,4 @@ import TranscendentalSyntax.ResidualInstanceQuotient
 import TranscendentalSyntax.CanonicalFiniteResidual
 import TranscendentalSyntax.CanonicalResidualAdequacy
 import TranscendentalSyntax.VariableRenaming
+import TranscendentalSyntax.AlphaResidual
