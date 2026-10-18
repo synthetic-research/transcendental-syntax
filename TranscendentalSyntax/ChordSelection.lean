@@ -23,9 +23,10 @@ def Corresponds (e : Link) (pair : Port × Port) : Prop :=
 def Selected (chosen : List (Port × Port)) (e : Link) : Prop :=
   ∃ pair ∈ chosen, Corresponds e pair
 
-def Remaining (source : OccurrenceDiagram) (chosen : List (Port × Port)) :
-    List Link :=
-  source.wiring.filter (fun e => !decide (Selected chosen e))
+noncomputable def Remaining (source : OccurrenceDiagram) (chosen : List (Port × Port)) :
+    List Link := by
+  classical
+  exact source.wiring.filter (fun e => !decide (Selected chosen e))
 
 theorem corresponds_symm (e : Link) (p q : Port) :
     Corresponds e (p,q) ↔ Corresponds e (q,p) := by
@@ -40,6 +41,7 @@ theorem remaining_mem_iff
     (e : Link) :
     e ∈ Remaining source chosen ↔
       e ∈ source.wiring ∧ ¬ Selected chosen e := by
+  classical
   simp [Remaining]
 
 theorem pair_selected {Symbol : Type}
@@ -72,12 +74,15 @@ theorem remaining_separated_from_tree {Symbol : Type}
   · subst edge
     exact False.elim (heNot ⟨pair,hp,hor⟩)
   · rcases hor with ⟨hl,hr⟩ | ⟨hl,hr⟩
-    · simpa [Corresponds, hl, hr] using hdis
-    · obtain ⟨hll,hlr,hrl,hrr⟩ := hdis
-      exact ⟨by simpa [hl] using hrl,
-        by simpa [hl] using hrr,
-        by simpa [hr] using hll,
-        by simpa [hr] using hlr⟩
+    · change pair.1 ≠ edge.left ∧ pair.1 ≠ edge.right ∧
+          pair.2 ≠ edge.left ∧ pair.2 ≠ edge.right
+      rw [← hl, ← hr]
+      exact hdis
+    · change pair.1 ≠ edge.left ∧ pair.1 ≠ edge.right ∧
+          pair.2 ≠ edge.left ∧ pair.2 ≠ edge.right
+      rw [← hr, ← hl]
+      obtain ⟨hll,hlr,hrl,hrr⟩ := hdis
+      exact ⟨hrl,hrr,hll,hlr⟩
 
 /-- A remaining chord is a source link and has not been selected
     as an undirected tree link. -/
