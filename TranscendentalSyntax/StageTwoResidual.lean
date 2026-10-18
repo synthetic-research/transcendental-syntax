@@ -669,7 +669,12 @@ private theorem third_raw_position_one
       some (⟨n, star⟩ : RawStar σ) = stageTwoRaw 2 := found.symm
       _ = some ⟨3, sourceThird⟩ := by simp [stageTwoRaw]
   cases hh
-  simp [IndexedRay.value, sourceThird, hj]
+  change j.val = 1 at hj
+  have hnot0 : j ≠ (0 : Fin 3) := by
+    intro h
+    subst j
+    omega
+  simp [IndexedRay.value, sourceThird, hnot0, hj]
 
 /-- The other unconsumed position is the neutral constant a. -/
 private theorem third_raw_position_two
@@ -682,7 +687,13 @@ private theorem third_raw_position_two
       some (⟨n, star⟩ : RawStar σ) = stageTwoRaw 2 := found.symm
       _ = some ⟨3, sourceThird⟩ := by simp [stageTwoRaw]
   cases hh
-  simp [IndexedRay.value, sourceThird, hj]
+  change j.val = 2 at hj
+  have hnot0 : j ≠ (0 : Fin 3) := by
+    intro h
+    subst j
+    omega
+  have hnot1 : j.val ≠ 1 := by omega
+  simp [IndexedRay.value, sourceThird, hnot0, hnot1]
 
 /-- An arbitrary raw representative of the third source template
 has the correct residual value at both untouched ray POSITIONS.
