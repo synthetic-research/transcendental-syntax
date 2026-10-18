@@ -2,7 +2,7 @@
 
 19 October 2026 · draft PR #23 · source: Boris Eng, *An exegesis of transcendental syntax*, primary typeset HAL `tel-04179276v2`, particularly §§49.16, 49.27, 49.30–49.38, alongside Eng–Seiller's 2022 Definitions 2.11, 2.16, 2.21–2.25.
 
-**This is a source-fidelity and Lean proof ledger.** The connected graph contraction, surviving occurrences, coloured ray inventory and canonical raw fused stars are formal theorems in our model. Their existence does not by itself establish Eng's §49.33 global contraction and §49.37 actualisation theorem.
+**Superseding experiment, 19 October 2026:** [Lean-certified principal duality counterexample](principal-duality-counterexample.md) now answers **NO** to the previously posed implication *in the current mathematical model*. Even a ray-injective, 2020/2022-correct connected diagram and a genuinely principal selected-edge unifier can leave a retained linked pair **nondual in the canonical fused source star**. The more restrictive equivalence to the exact Eng 2026 thesis diagram/calculus remains unproved. See `PrincipalDualityCounterexample.fusedCanonicalResidual_not_dual`.\n\n**This is a source-fidelity and Lean proof ledger.** The connected graph contraction, surviving occurrences, coloured ray inventory and canonical raw fused stars are formal theorems in our model. Their existence does not by itself establish Eng's §49.33 global contraction and §49.37 actualisation theorem.
 
 ## Main finding: an old source-template label is not a sufficient post-substitution occurrence label
 
@@ -27,7 +27,7 @@ In `DualitySubstitutionCounterexample.lean`, a concrete signature with a signed 
 
 Thus `oldDependencyEdge.dual` cannot, as a matter of formal logic, simply be copied into a new `DependencyEdge` for substituted rays. There must be a new proof of `Dual A newLeft newRight` at each surviving edge.
 
-**Important theorem-domain distinction:** this example uses an *arbitrary* substitution, not necessarily a principal unifier of the selected link in a globally correct diagram. It is **not** a refutation of Eng's theorem. Whether correctness plus the stated principal-unifier conditions supplies the necessary residual duality is the precise next issue to prove or refute.
+**Historical qualification:** The older `DualitySubstitutionCounterexample` uses arbitrary substitution and does not, alone, address principal fusion. The newer `PrincipalDualityCounterexample` uses a genuinely **principal** selected unifier, a **correct** and ray-injective source diagram, and actual **canonical fused RawStar** rays. It proves *that model's* residual duality implication is false. Whether the source's exact §49 theorem carries a different domain remains open.
 
 ## A checked conditional assembly of genuine residual diagrams
 
@@ -50,7 +50,7 @@ These are structural and semantic input witnesses, not an unconditional proof of
 1. **Completed:** `ContractionFinIndexTotal` proves unconditional finite graph numeric reindexing in both loop and non-loop cases, with exact surviving edge identities. Keep this representation theorem separate from source dependency semantics.
 2. For each retained edge end, construct a `IndexedRay` over the candidate expanded source constellation, choosing either a canonical fused position or the materialized original occurrence ray. Prove both ends refer to the correct contracted graph vertices.
 3. Prove no two such positions collide, including surviving parallel edges that become self-loops, and source-star repeated occurrences.
-4. **Prove residual `Dual`** under the exact principal-unifier and global-correctness assumptions—or exhibit an admissible correct-diagram counterexample. Do not assume it from `old dual` or from the uncoloured equation family alone.
+4. **Counterexample found for current model**: a ray-injective source diagram satisfying both correctness predicates and a principal selected unifier has nondual residual rays. Check the 2026 **primary source's exact** colour grammar, duality, correctness, and contraction semantics for an additional restriction; otherwise the unconditional target must be rejected or narrowed.
 5. Only then instantiate the checked conditional assembly as an unconditional fusion theorem in the right domain. Resolve the §49.21 global-degree/free-ray discrepancy and quotient/variable-reindexing semantics before §49.37 and the §49.38 exact-step claim.
 
 **Disposition:** the conditional assembly theorem is mathematically useful for specifying the obligation precisely, but is not evidence of complete proof of the thesis. Draft PR #23 should remain unmerged.
