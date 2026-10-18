@@ -70,3 +70,5 @@ import TranscendentalSyntax.StellarDecisionExamples
 import TranscendentalSyntax.UnificationProgress
 import TranscendentalSyntax.UnificationWeight
 import TranscendentalSyntax.UnificationTermination
+
+import TranscendentalSyntax.UnificationInduction
