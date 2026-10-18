@@ -104,10 +104,18 @@ the two observed supports; no global permutation of unused variables
 is asserted.
 
 `AlphaClass.principal_alpha_class_invariant` constructs the
-explicit alpha quotient, and fuel-free `AlphaClass.actualiseAlpha`
-computes its MGU-independent result. For finite **well-formed**
-stellar link systems, `actualiseAlpha_some_iff_jointlyCorrect`
-proves a result is produced exactly when the diagram is jointly correct.
+explicit alpha quotient. The fuel-free `AlphaClass.actualiseAlpha`
+computes an MGU-independent result from **raw compiled link equations**;
+its semantic correctness theorem `actualiseAlpha_some_iff_jointlyCorrect`
+requires independently established `WellFormedLinks`.
+
+For callers with unchecked raw data, `StellarValidation.decideValid`
+provides a computable proof-producing input check, and the public
+`TotalStellarUnification.check` and `ValidatedActualisation.actualise`
+distinguish **invalid input**, **well-formed but unsatisfiable**, and
+**solved**. These validators enforce a restricted *distinct-occurrence,
+ray-injective* fragment, not every diagram accepted in the source
+stellar literature; see the [source-semantics audit](docs/source-semantics-audit.md).
 A canonical concrete list representative and complete unrestricted
 **execution-witness** multiplicities remain open.
 
