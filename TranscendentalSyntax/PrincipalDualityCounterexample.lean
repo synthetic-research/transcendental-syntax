@@ -399,6 +399,7 @@ theorem diagram_correct2022 : δ.correct2022 := by
     by_cases h : e.val = 0
     · left; exact Fin.ext h
     · right; apply Fin.ext
+      change e.val = 1
       have hlt : e.val < 2 := by
         simpa [δ, presentedDiagramOver, diagram, presentation, graph] using e.isLt
       omega
