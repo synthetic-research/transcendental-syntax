@@ -1,6 +1,6 @@
 # Diagram definitions: source-selection audit (2020 / 2022 / thesis)
 
-> **Repository layout (18 October 2026):** The primary mathematical modules are directly under `TranscendentalSyntax/`, with concise conceptual filenames (such as `Syntax.lean`, `Diagrams.lean`, and `UnderlyingEquations.lean`). `FiniteModel/` is provisional earlier research, not a permanent peer calculus. This was a *file/import-only* rename: existing Lean declarations and the `TranscendentalSyntax.SourceStellar` namespace were intentionally preserved.
+> **Repository layout (18 October 2026):** The primary mathematical modules are directly under `TranscendentalSyntax/`, with concise conceptual filenames (such as `Syntax.lean`, `Diagrams.lean`, and `UnderlyingEquations.lean`). `FiniteModel/` is provisional earlier research, not a permanent peer calculus. The reorganization also corrected dependency direction and consolidated related proofs; existing Lean declaration names, theorem statements and the `TranscendentalSyntax.SourceStellar` namespace are preserved. See [module audit](module-architecture-audit.md).
 
 Status: **two mathematically different admissibility conditions**;
 the final published-source selection is not settled.
@@ -80,9 +80,9 @@ An [indexed transcription of Eng's 2023 thesis §49.16](https://www.scribd.com/d
 
 - `SimpleRayLinks` (in `Diagrams.lean`) and `PresentedDiagram`:
   the permissive 2022-style ambient calculus.
-- `DiagramRayInjective` (in `RayInjective.lean`): per-**diagram-vertex**
+- `DiagramRayInjective` (in `RayInjectivity.lean`): per-**diagram-vertex**
   ray-port usage is an injective assignment from incident edge identities.
-- `SourceDiagram.rayInjective` (in `RayInjective.lean`):
+- `SourceDiagram.rayInjective` (in `RayInjectivity.lean`):
   quotient-independent predicate, invariant under vertex/edge
   isomorphisms, edge reversals and the chosen bijective alpha
   presentation convention.
