@@ -33,3 +33,4 @@ import TranscendentalSyntax.RayDiscovery
 import TranscendentalSyntax.RayTrace
 import TranscendentalSyntax.FiniteReindexing
 import TranscendentalSyntax.ReindexedRays
+import TranscendentalSyntax.ReindexedLinks
