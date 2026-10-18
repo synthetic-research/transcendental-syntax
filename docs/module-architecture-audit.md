@@ -43,16 +43,21 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `EquationInvariance` | Actual selected-ray correspondence across α/graph isomorphisms, complete diagram-isomorphism solvability, quotient-lifted correctness | `EquationTransport`, `Correctness` |
 | `Fusion` | Principal single-equation unifier; indexed remainder; solvability correspondence; and composition of a principal remainder solution into a principal whole-family solution | `EquationRenaming` |
 | `FusionPositions` | Generic disjoint two-star surviving-ray indices, and a corresponding index isomorphism | `Indexing` |
+| `FusionFinPositions` | Explicit finite-numbering isomorphisms for deleted ray slots, disjoint ray inventories and two-deletion loop inventories | `FusionPositions` |
+| `ScopedReification` | Lean-core injective `Fin n × Nat → Nat` variable code, coloured scoped-term-to-source-term reification and erasure invariance | `UnderlyingEquations` |
 | `FusionPorts` | Source ray-port survival under a candidate contraction, literal residual trace iff safety, and 2020 ray-injectivity sufficiency | `RayInjectivity`, `FusionPositions` |
 | `Actualisation` | Principal whole-problem solution, exact free-ray output index, witnessed coloured residuals, universal instance property, and sequential/composed principal fusion equality on free-ray terms | `Fusion`, `FreeRays` |
 | `FusionStar` | Non-loop local fused-star ray family and explicit `IndexIso` to original local surviving ray ports; coloured substitution composition; restricted port trace | `Actualisation`, `FusionPorts` |
 | `FusionLoop` | Separate single-star two-ray deletion for a selected self-loop; source ray-count equality, distinct selected positions, survivor isomorphism and coloured substitution composition | `FusionStar`, `ContractionIncidence` |
+| `FusionRawStar` | Source `RawStar σ` constructors from checked scoped fusion terms, given explicit finite-index and name-code certificates; reified substitution-composition theorems | `ScopedReification`, `FusionLoop` |
+| `FusionConstellation` | Candidate raw and quotient constellations containing actual fused `RawStar`, with old source templates preserved under +1 shift | `FusionRawStar`, `ContractionFreshIndex` |
+| `FusionCanonical` | Genuine non-loop and loop `RawStar` and candidate constellations with **both** code/index certificates discharged | `FusionConstellation`, `FusionFinPositions` |
 | `Examples` | Independent source syntax/diagram fixtures | `Diagrams` |
 | `SaturationExamples` | Permissive/ray-injective extension, correctness, and shared-port fusion counterexamples | `Correctness`, `RayInjectiveSaturation`, `FusionPorts` |
 
 All source imports are one-way; source modules never import `FiniteModel`. The root `TranscendentalSyntax.lean` is an aggregate import, not a mathematical source or an adequacy proof.
 
-**Current status:** the flat primary theory also includes source-independent indexing (`Indexing`, `FusionPositions`) and thesis-motivated edge-incidence work (`DiagramIncidence`) plus source-neutral graph contraction (`ContractionCarrier`), certified Fin reindexing (`ContractionReindex`), surviving incidence/port/coloured-ray transport (`ContractionIncidence`, `ContractionRayPorts`, `ContractionStarTerms`), candidate source-template policies (`ContractionSourceLabels`, `ContractionFreshIndex`), and separate one-star loop fusion (`FusionLoop`). The historical `FiniteModel/` implementation remains untouched. These additions are not adequacy wrappers around that legacy model.
+**Current status:** the flat primary theory also includes source-independent indexing (`Indexing`, `FusionPositions`) and thesis-motivated edge-incidence work (`DiagramIncidence`) plus source-neutral graph contraction (`ContractionCarrier`), certified Fin reindexing (`ContractionReindex`), surviving incidence/port/coloured-ray transport (`ContractionIncidence`, `ContractionRayPorts`, `ContractionStarTerms`), candidate source-template policies (`ContractionSourceLabels`, `ContractionFreshIndex`), separate one-star loop fusion (`FusionLoop`), arithmetic finite ray numbering (`FusionFinPositions`), injective scope reification (`ScopedReification`), and actual source-star/constellation construction (`FusionRawStar`, `FusionCanonical`, `FusionConstellation`). The historical `FiniteModel/` implementation remains untouched. These additions are not adequacy wrappers around that legacy model.
 
 ## Changes and reasons
 
