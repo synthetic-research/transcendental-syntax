@@ -108,5 +108,37 @@ theorem censusFrom_index_lower_bound [DecidableEq Symbol]
           · exact Nat.le_trans (Nat.le_succ start)
               (ih (start+1) item ht)
 
+
+/-- Equal residual outputs do not identify distinct candidate indices. -/
+theorem censusFrom_indices_nodup [DecidableEq Symbol]
+    {catalog : List (Star Symbol)}
+    (start : Nat) (ws : List (Candidate Symbol catalog)) :
+    ((censusFrom start ws).map Prod.fst).Nodup := by
+  induction ws generalizing start with
+  | nil =>
+      exact List.nodup_nil
+  | cons w ws ih =>
+      cases h : output w with
+      | none =>
+          simpa [censusFrom,h] using ih (start+1)
+      | some α =>
+          simp only [censusFrom,h,List.map_cons]
+          apply List.nodup_cons.mpr
+          constructor
+          · intro hm
+            obtain ⟨item,hitem,heq⟩ := List.mem_map.mp hm
+            have hbound := censusFrom_index_lower_bound
+              (start+1) ws item hitem
+            simp at heq
+            omega
+          · exact ih (start+1)
+
+/-- One output per successfully actualised candidate position. -/
+theorem census_indices_nodup [DecidableEq Symbol]
+    {catalog : List (Star Symbol)}
+    (ws : List (Candidate Symbol catalog)) :
+    ((census ws).map Prod.fst).Nodup :=
+  censusFrom_indices_nodup 0 ws
+
 end IndexedExecutionWitnesses
 end TranscendentalSyntax
