@@ -1,0 +1,66 @@
+import TranscendentalSyntax.PolaritySubstitution
+
+/-!
+# Oriented opposite equations can yield different coloured witnesses
+
+These are concrete terms of the existing source-inspired, fully
+polarity-sensitive stellar syntax. The negative-f ray contains a
+positive-g subterm, as in Eng's 2026 thesis §49.50.
+
+This is a one-edge *equation-orientation* calculation, not a claimed
+source definition of the actual operational fusion relation.
+-/
+
+namespace TranscendentalSyntax.SourceStellar.PolarityOrientationExample
+
+private def σ : Signature where
+  arity := fun f => if f = 0 ∨ f = 1 then 1 else 0
+  colourable := fun f => f = 0 ∨ f = 1
+
+private def positiveG : Term σ :=
+  .app (.colour true 1 (Or.inr rfl)) (fun _ => .var 0)
+
+private def negativeG : Term σ :=
+  .app (.colour false 1 (Or.inr rfl)) (fun _ => .var 0)
+
+private def negativeF : Term σ :=
+  .app (.colour false 0 (Or.inl rfl)) (fun _ => positiveG)
+
+private def positiveF : Term σ :=
+  .app (.colour true 0 (Or.inl rfl)) (fun _ => .var 1)
+
+private def θRight : Nat → Term σ
+  | 1 => positiveG
+  | x => .var x
+
+private def θLeft : Nat → Term σ
+  | 1 => negativeG
+  | x => .var x
+
+/-- This orientation reproduces the positive-g image of the thesis's
+    worked interaction. It does not establish post-substitution
+    recursive compatibility of both original rays. -/
+theorem oriented_right :
+    Term.subst θRight negativeF =
+      Term.subst θRight (Term.opposite positiveF) := by
+  rfl
+
+/-- The opposite orientation is equally solvable but its chosen image
+    of the right-hand variable has the opposite *internal* polarity. -/
+theorem oriented_left :
+    Term.subst θLeft positiveF =
+      Term.subst θLeft (Term.opposite negativeF) := by
+  rfl
+
+/-- Opposite equation orientation does not give the same substitution. -/
+theorem witnesses_differ : θRight 1 ≠ θLeft 1 := by
+  intro h
+  simp [θRight, θLeft, positiveG, negativeG] at h
+
+/-- Merely renaming variables cannot reverse the output colour. -/
+theorem outcomes_not_alpha_related (ρ : Nat → Nat) :
+    Term.rename ρ (θRight 1) ≠ θLeft 1 := by
+  intro h
+  simp [θRight, θLeft, Term.rename, positiveG, negativeG] at h
+
+end TranscendentalSyntax.SourceStellar.PolarityOrientationExample
