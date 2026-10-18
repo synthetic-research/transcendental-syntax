@@ -61,6 +61,27 @@ inductive Walk (g : FiniteMultigraph) :
 /-- Nonempty connected finite multigraph, as specified in Definition
     2.16. Unlike operational reachability, this is independent of any
     particular diagram-building grammar. -/
+theorem Walk.trans {g : FiniteMultigraph}
+    {u v w : Fin g.vertexCount}
+    (p : Walk g u v) (q : Walk g v w) :
+    Walk g u w := by
+  induction p generalizing w with
+  | refl _ => exact q
+  | step e adjacent tail ih =>
+      exact .step e adjacent (ih q)
+
+theorem Walk.symm {g : FiniteMultigraph}
+    {u v : Fin g.vertexCount}
+    (p : Walk g u v) : Walk g v u := by
+  induction p with
+  | refl v => exact .refl v
+  | step e adjacent tail ih =>
+      apply Walk.trans ih
+      refine .step e ?_ (.refl _)
+      rcases adjacent with h | h
+      · exact Or.inr ⟨h.2.symm, h.1.symm⟩
+      · exact Or.inl ⟨h.2.symm, h.1.symm⟩
+
 def Connected (g : FiniteMultigraph) : Prop :=
   0 < g.vertexCount ∧
   ∀ u v : Fin g.vertexCount, Walk g u v
@@ -138,6 +159,7 @@ structure DiagramPresentation {σ : Signature}
 structure RayPort (g : FiniteMultigraph) where
   vertex : Fin g.vertexCount
   position : Nat
+  deriving DecidableEq
 
 def DiagramPresentation.leftPort {σ : Signature}
     {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
