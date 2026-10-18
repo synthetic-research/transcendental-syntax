@@ -53,3 +53,4 @@ import TranscendentalSyntax.ChordCoverage
 import TranscendentalSyntax.FullSourceReindexing
 import TranscendentalSyntax.GeneratedIncidence
 import TranscendentalSyntax.Study20Completeness
+import TranscendentalSyntax.CorrectnessReindexing
