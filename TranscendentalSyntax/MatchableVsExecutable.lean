@@ -18,7 +18,7 @@ operational fusion semantics or claim a complete proof of §51.8.
 namespace TranscendentalSyntax.SourceStellar.MatchableVsExecutable
 
 private def σ : Signature where
-  arity := fun f => if f = 0 ∨ f = 1 then 1 else 0
+  arity := fun _ => 1
   colourable := fun f => f = 0
 
 private def allowed : Bool → Nat → Prop :=
@@ -46,21 +46,16 @@ theorem alpha_matchable :
   rfl
 
 
-/-- Maximum depth of a source term, including all finite indexed children. -/
+/-- In this unary signature, depth strictly grows under every
+    constructor, even with arbitrarily nested internal colours. -/
 private def depth : Term σ → Nat
   | .var _ => 0
-  | .app head args =>
-      1 + Finset.univ.sup (fun i : Fin head.arity => depth (args i))
+  | .app _ args => 1 + depth (args (0 : Fin 1))
 
-/-- Every finite term has strictly smaller depth than its g-wrapping. -/
 private theorem depth_lt_g (t : Term σ) :
     depth t <
       depth (Term.app (.plain 1) (fun _ : Fin 1 => t)) := by
-  have hle : depth t ≤
-      (Finset.univ.sup (fun _ : Fin 1 => depth t)) :=
-    Finset.le_sup (Finset.mem_univ (0 : Fin 1))
-  change depth t <
-    1 + (Finset.univ.sup (fun _ : Fin 1 => depth t))
+  change depth t < 1 + depth t
   omega
 
 /-- The shared-scope equation X = g(X) has no finite solution. -/
