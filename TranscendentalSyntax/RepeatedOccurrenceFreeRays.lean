@@ -209,8 +209,8 @@ theorem incidence_injective : δ.IncidencePortInjective := by
   rcases edges e with he | he <;> rcases edges f with hf | hf
   all_goals subst e; subst f
   all_goals cases side <;> cases other
-  all_goals simp only [DiagramOver.portAtEdgeSide, ite_true, ite_false] at h ⊢
-  all_goals simp_all [hleft0, hright0, hleft1, hright1]
+  all_goals simp [DiagramOver.portAtEdgeSide, δ, presented,
+    presentation, graph, graphMap] at h ⊢
 
 theorem rayInjective : DiagramRayInjective δ :=
   δ.rayInjective_of_incidencePortInjective incidence_injective
@@ -353,7 +353,14 @@ def principal : δ.PrincipalProblemSolution where
         rw [anySolutionRight η hη]
         rfl
       · change η v x = ScopedTerm.subst η (μ v x)
-        simp only [μ, if_neg h0, if_neg h2, ScopedTerm.subst]
+        have hμ : μ v x = ScopedTerm.var v x := by
+          unfold μ
+          split_ifs with hleft hright
+          · exact False.elim (h0 hleft)
+          · exact False.elim (h2 hright)
+          · rfl
+        rw [hμ]
+        rfl
 
 theorem correct2022 : δ.correct2022 :=
   ⟨principal.substitution, principal.solves⟩
