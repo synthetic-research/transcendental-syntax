@@ -221,7 +221,7 @@ private def sourceLeft : Star σ 3 :=
     else if i.val = 1 then leftRetained else g
 
 private def sourceRight : Star σ 2 :=
-  fun i => if i.val = 0 then rightSelected else rightRetained
+  fun i => if i.val = 0 then rightRetained else rightSelected
 
 private def Φ : RawConstellation σ :=
   fun i => if i = 0 then some ⟨3, sourceLeft⟩
@@ -243,13 +243,13 @@ private def rayR0 : IndexedRay Φ 1 where
   count := 2
   star := sourceRight
   found := by simp [Φ]
-  index := 0
+  index := 1
 
 private def rayR1 : IndexedRay Φ 1 where
   count := 2
   star := sourceRight
   found := by simp [Φ]
-  index := 1
+  index := 0
 
 private def edge0 : DependencyEdge Φ A where
   source := 0
@@ -340,6 +340,16 @@ private def diagram : PresentedDiagram Φ A where
 parallel links using four different ray positions, and one free ray. -/
 def δ : DiagramOver (quotientOfRaw Φ) A :=
   presentedDiagramOver diagram
+
+/-- Even the *literal index-comparison* reading of thesis §49.16's
+opposite-end selected-ray distinctness is satisfied. Both chosen
+endpoints use different numeric ray indices for every old edge, in
+addition to being distinct (vertex, position) occurrence ports. -/
+theorem endpoint_positions_distinct :
+    ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+      (δ.diagram.presentation.map.edge e).left.index.val ≠
+      (δ.diagram.presentation.map.edge e).right.index.val := by
+  decide
 
 /-- Original endpoint-incidence assignment is fully injective,
 which proves the 2020 ray-injective restriction as well as the
@@ -520,7 +530,7 @@ private def survivorLeft : δ.FusedStarPositions (0 : Fin 2) :=
 original star; the two survivors remain distinct even when they
 become ends of one graph self-loop. -/
 private def survivorRight : δ.FusedStarPositions (0 : Fin 2) :=
-  .inr ⟨(1 : Fin 2), by decide⟩
+  .inr ⟨(0 : Fin 2), by decide⟩
 
 /-- Actual new source term in the **canonical fused RawStar**, not a
 separate hypothetical post-substitution formula. -/
