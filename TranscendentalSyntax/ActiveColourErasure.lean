@@ -126,6 +126,7 @@ theorem eraseActive_subst {σ : Signature}
       | colour p f h =>
           cases ha : active f with
           | false =>
+              simp only [Term.eraseActive, Head.eraseActive, ha, Term.subst]
               change
                 Term.app (.colour p f h)
                   (fun i => eraseActive active (subst θ (args i))) =
@@ -136,6 +137,7 @@ theorem eraseActive_subst {σ : Signature}
               funext i
               exact ih i
           | true =>
+              simp only [Term.eraseActive, Head.eraseActive, ha, Term.subst]
               change
                 Term.app (.plain f)
                   (fun i => eraseActive active (subst θ (args i))) =
@@ -167,6 +169,7 @@ theorem eraseActive_idempotent {σ : Signature}
       | colour p f h =>
           cases ha : active f with
           | false =>
+              simp only [Term.eraseActive, Head.eraseActive, ha, Term.subst]
               change
                 Term.app (.colour p f h)
                   (fun i => eraseActive active (eraseActive active (args i))) =
@@ -176,6 +179,7 @@ theorem eraseActive_idempotent {σ : Signature}
               funext i
               exact ih i
           | true =>
+              simp only [Term.eraseActive, Head.eraseActive, ha, Term.subst]
               change
                 Term.app (.plain f)
                   (fun i => eraseActive active (eraseActive active (args i))) =
