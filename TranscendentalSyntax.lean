@@ -39,6 +39,7 @@ import TranscendentalSyntax.ContractionSourceLabels
 import TranscendentalSyntax.ContractionFreshIndex
 import TranscendentalSyntax.ContractionStarTerms
 import TranscendentalSyntax.FusionFreeRayNaturality
+import TranscendentalSyntax.FusionSourceRayBridge
 import TranscendentalSyntax.FusionPositions
 import TranscendentalSyntax.FusionFinPositions
 import TranscendentalSyntax.FusionPorts
