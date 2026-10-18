@@ -1,6 +1,36 @@
 # Formalization plan and mathematical provenance
 
-Status: **active Lean formalization with a verified Study 20 spanning-tree generation theorem**, not a complete formalization of Studies 1–58. The sections below describing the initial commit are historical; see the current-status section immediately following.
+Status: **verified restricted Study 20 structural completeness and correctness transport**, not a complete formalization of Studies 1–58. The sections below describing the initial commit are historical; see the current-status section immediately following.
+
+## Verified Study 20 finite converse and correctness invariance (2026-10-18)
+
+The latest verified result is
+`Study20Completeness.finite_connected_diagram_generates`: given an
+independently supplied finite source diagram that is connected,
+occurrence-index-valid, locally link-compatible and ray-injective,
+**with every link joining distinct occurrences**, Lean derives a
+complete operational `SpanningCertificate` and proves its generated
+diagram equivalent to the **fully reindexed original diagram** under
+undirected, unordered link incidence.
+
+`CorrectnessReindexing.correct_iff_reindexed` transports the entire
+occurrence-scoped substitution family in both directions, and
+`finite_source_generated_correct_iff` proves joint first-order
+correctness of the original diagram if and only if it holds for the
+constructed output. Correctness is preserved, not assumed.
+
+This closes the restricted finite structural generative-completeness
+converse; it does **not** settle same-occurrence internal linking,
+the intended full abstract Eng–Seiller calculus, canonical MGU
+actualization, indexed execution-witness semantics, or exponential
+cut adequacy. See
+[Study 20 correspondence completeness](study20-correspondence-completeness.md).
+
+### Historical progression
+
+The following earlier sections capture intermediate milestones and
+retain the statements about what was open *at those earlier stages*.
+They do not override the newer formal results above.
 
 ## Current verified Study 20 milestone (2026-10-18)
 
