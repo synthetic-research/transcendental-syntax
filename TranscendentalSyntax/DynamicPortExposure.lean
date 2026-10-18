@@ -114,7 +114,7 @@ def firstPrincipal :
     fields denote a SOURCE occurrence and its ORIGINAL port position,
     not the post-fusion index of the contracted star. -/
 structure OriginPort where
-  sourceOccurrence : Fin 2
+  sourceTemplate : Fin 3
   sourcePosition : Nat
   value : ScopedTerm σ (Fin 2)
 
@@ -124,10 +124,10 @@ def OriginPort.apply (θ : Fin 2 → Nat → ScopedTerm σ (Fin 2))
     (p : OriginPort) : OriginPort :=
   { p with value := ScopedTerm.subst θ p.value }
 
-theorem OriginPort.apply_source
+theorem OriginPort.apply_sourceTemplate
     (θ : Fin 2 → Nat → ScopedTerm σ (Fin 2))
     (p : OriginPort) :
-    (p.apply θ).sourceOccurrence = p.sourceOccurrence := by
+    (p.apply θ).sourceTemplate = p.sourceTemplate := by
   rfl
 
 theorem OriginPort.apply_position
@@ -139,7 +139,7 @@ theorem OriginPort.apply_position
 /-- Source occurrence 1, ray position 0 of [Y,+f(Y)] is free
     before the chosen interaction. The ray is an uncoloured variable. -/
 def before : OriginPort where
-  sourceOccurrence := 1
+  sourceTemplate := 1
   sourcePosition := 0
   value := .var 1 0
 
@@ -148,7 +148,7 @@ def before : OriginPort where
 def after : OriginPort := before.apply firstPrincipal.substitution
 
 theorem original_port_stable :
-    after.sourceOccurrence = before.sourceOccurrence ∧
+    after.sourceTemplate = before.sourceTemplate ∧
     after.sourcePosition = before.sourcePosition := by
   exact ⟨rfl, rfl⟩
 
@@ -185,6 +185,132 @@ theorem after_g_dependency :
     Dual allColours plusG minusG := by
   refine ⟨Or.inl trivial, Or.inl trivial,
     (fun _ => .var 2), ?_⟩
+  rfl
+
+
+/-!
+## Two alternative f-interactions from the exact §51.18 reference
+
+The same source -f(+g(X)) can interact with either [+f(Y),Y]
+or [+f(Z),-g(Z),a] using different fresh right-star occurrences.
+We do NOT identify their histories: these are two *branches*,
+not an already-glued source diagram. The labels below are source
+TEMPLATE indices and ports, not unique history/diagram IDs.
+-/
+
+private def constantA : Term σ := .app (.plain 2) Fin.elim0
+
+private def referenceThird : Star σ 3 :=
+  fun j =>
+    if j.val = 0 then minusG
+    else if j.val = 1 then plusF
+    else constantA
+
+/-- The original three source star templates in their indexed order. -/
+def referencePhi : FiniteConstellation σ 3 :=
+  fun i =>
+    if i.val = 0 then ⟨1, referenceLeft⟩
+    else if i.val = 1 then ⟨2, referenceRight⟩
+    else ⟨3, referenceThird⟩
+
+theorem reference_first :
+    referencePhi (0 : Fin 3) = ⟨1, referenceLeft⟩ := by
+  rfl
+
+theorem reference_second :
+    referencePhi (1 : Fin 3) = ⟨2, referenceRight⟩ := by
+  rfl
+
+theorem reference_third :
+    referencePhi (2 : Fin 3) = ⟨3, referenceThird⟩ := by
+  rfl
+
+/-- The nonselected -g(Z) ray of the third source star, before
+    a separate first f-interaction of a FRESH copy of the left
+    source star with a FRESH occurrence of the third source star. -/
+def thirdBeforeG : OriginPort where
+  sourceTemplate := 2
+  sourcePosition := 0
+  value := ScopedTerm.fromTerm (1 : Fin 2) minusG
+
+def thirdAfterG : OriginPort :=
+  thirdBeforeG.apply firstPrincipal.substitution
+
+theorem third_g_becomes_nested :
+    thirdAfterG.value =
+      ScopedTerm.app (.colour false 1 (Or.inr rfl))
+        (fun _ =>
+          ScopedTerm.app (.colour true 1 (Or.inr rfl))
+            (fun _ => .var (0 : Fin 2) 0)) := by
+  rfl
+
+/-- The neutral a ray is retained at source-template port (2,2). -/
+def thirdBeforeA : OriginPort where
+  sourceTemplate := 2
+  sourcePosition := 2
+  value := ScopedTerm.fromTerm (1 : Fin 2) constantA
+
+def thirdAfterA : OriginPort :=
+  thirdBeforeA.apply firstPrincipal.substitution
+
+theorem third_ground_port_stable :
+    thirdAfterA.sourceTemplate = (2 : Fin 3) ∧
+    thirdAfterA.sourcePosition = 2 := by
+  exact ⟨rfl, rfl⟩
+
+theorem third_ground_value_stable :
+    thirdAfterA.value = thirdBeforeA.value := by
+  simp [thirdAfterA, thirdBeforeA, OriginPort.apply,
+    constantA, ScopedTerm.fromTerm, ScopedTerm.subst]
+  all_goals
+    funext i
+    exact Fin.elim0 i
+
+/-- Branch 0 has a single generated +g ray; branch 1 has the
+    generated -g(+g(X)) ray AND the surviving neutral a ray.
+    Branch indices are separate to preserve *multiplicity* here,
+    but do not yet express the complete diagram-equivalence class. -/
+def firstBranch : Fin 1 → OriginPort :=
+  fun _ => after
+
+def secondBranch : Fin 2 → OriginPort :=
+  fun j => if j.val = 0 then thirdAfterG else thirdAfterA
+
+theorem firstBranch_output :
+    (firstBranch 0).value =
+      ScopedTerm.app (.colour true 1 (Or.inr rfl))
+        (fun _ => .var (0 : Fin 2) 0) := by
+  exact after_is_positive_g
+
+theorem secondBranch_output_g :
+    (secondBranch 0).value = thirdAfterG.value := by
+  rfl
+
+theorem secondBranch_output_a :
+    (secondBranch 1).value = thirdBeforeA.value := by
+  exact third_ground_value_stable
+
+theorem branch_origin_templates_distinct :
+    (firstBranch 0).sourceTemplate ≠
+      (secondBranch 0).sourceTemplate := by
+  decide
+
+/-- The newly generated rays from the two first-stage branches
+    are alpha-dual, even though the corresponding original neutral
+    X port was NOT a dependency-graph endpoint. -/
+private def minusGOfPlusG : Term σ :=
+  .app (.colour false 1 (Or.inr rfl)) (fun _ => plusG)
+
+private def intermediateWitness : Nat → Term σ
+  | 0 => .app (.colour false 1 (Or.inr rfl))
+      (fun _ => .var 2)
+  | 1 => .var 2
+  | n => .var n
+
+theorem firstStage_rays_matchable :
+    Dual allColours plusG minusGOfPlusG := by
+  refine ⟨Or.inl trivial, Or.inl trivial,
+    intermediateWitness, ?_⟩
   rfl
 
 end TranscendentalSyntax.SourceStellar.DynamicPortExposure
