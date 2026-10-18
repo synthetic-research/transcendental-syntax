@@ -387,5 +387,8 @@ theorem base_correct2022_not_correct2020 :
     baseMap, dependency, plusAt, minusAt, IndexedRay.value,
     plus, minus, Term.underlying, ScopedTerm.fromTerm,
     ScopedTerm.subst, Head.underlying]
+  apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
+  funext i
+  exact Fin.elim0 i
 
 end TranscendentalSyntax.SourceStellarSaturationExamples
