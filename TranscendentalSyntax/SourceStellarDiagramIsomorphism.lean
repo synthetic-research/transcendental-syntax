@@ -197,10 +197,10 @@ end DiagramIso
 def diagramSetoid {σ : Signature}
     (Φ : RawConstellation σ) (A : Bool → Nat → Prop) :
     Setoid (PresentedDiagram Φ A) where
-  r := DiagramIso
-  iseqv := ⟨DiagramIso.refl,
-    (fun h => DiagramIso.symm h),
-    (fun h k => DiagramIso.trans h k)⟩
+  r := fun δ ε => Nonempty (DiagramIso δ ε)
+  iseqv := ⟨(fun δ => ⟨DiagramIso.refl δ⟩),
+    (fun ⟨h⟩ => ⟨DiagramIso.symm h⟩),
+    (fun ⟨h⟩ ⟨k⟩ => ⟨DiagramIso.trans h k⟩)⟩
 
 /-- Diagram isomorphism classes for a *fixed raw* constellation. -/
 abbrev DiagramClass {σ : Signature}
@@ -216,6 +216,6 @@ theorem diagramClass_eq_of_iso {σ : Signature}
     {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
     {δ ε : PresentedDiagram Φ A} (h : DiagramIso δ ε) :
     diagramClassOf δ = diagramClassOf ε :=
-  Quotient.sound h
+  Quotient.sound ⟨h⟩
 
 end TranscendentalSyntax.SourceStellar
