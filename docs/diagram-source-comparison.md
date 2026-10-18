@@ -58,6 +58,22 @@ legitimate **separately named** source variant. Avoid describing the
 2022 wording as an erratum, superseded definition, or authorial mistake
 without direct authorial evidence.
 
+## Further differences that matter for execution
+
+The diagram rule is **not the only source-version difference**:
+
+- **2020 Definition 10** describes stars as *nonempty* finite multisets; **2022 Definition 2.3** uses finite indexed families of rays (which may be empty). Our general source-style `Star` admits zero rays.
+- **2020 Definition 8** uses ordinary terms and head-polarised rays; **2022 Definition 2.2** permits colours nested within arbitrary terms. The current source layer models the larger 2022 term grammar, not a proof of equivalence to the 2020 grammar.
+- **2020 Definition 25** demands both a nonempty free-ray set and solvability of the underlying problem for correctness. **2022 Definition 2.23** defines correctness by solvability of the underlying problem alone. Thus even for a fixed graph the two published source versions can disagree about *correctness*, not just diagram formation.
+- **2020 Definition 22 / 2022 Definition 2.21** both construct an equation family from link endpoints, with variables renamed per *diagram vertex* rather than per source-template index. The Lean `SourceStellarUnderlyingEquations` representation uses variables of the form `(vertex, localName)` so separate copies cannot collide. `DiagramOver.equationsSolvable` is an independently stated existential substitution relation; it is not the previous finite solver.
+- `SourceStellarCorrectnessVariants.correct2020` and `correct2022` name the distinct predicates. The concrete regression `base_correct2022_not_correct2020` exhibits a closed connected diagram whose one uncoloured equation is solvable: it is correct by the 2022 definition and *not* by the 2020 definition (subject to the explicitly selected larger 2022 term/diagram carrier). Do **not** claim this by itself establishes the full 2020/2022 execution discrepancy.
+
+These points must be settled *before* transporting fusion/actualisation results between versions. A theorem about unification on the common fragment cannot decide which correct diagrams contribute to execution.
+
+### Thesis endpoint condition still requiring a faithful encoding
+
+An [indexed transcription of Eng's 2023 thesis §49.16](https://www.scribd.com/document/766793480/Main) explicitly lists not only an injective per-vertex incident-edge-to-ray map `δ_v` but also a condition distinguishing rays chosen at opposite ends of an edge. It further mentions the lost port-membership information when the dependency graph has an internal self-link (Figure 49.4). We have **not established that our current `GraphHomomorphism`, `DiagramRayInjective`, and `SimpleRayLinks` collectively implement every one of those thesis requirements**. The indexed transcription is secondary access to the thesis text; the authoritative HAL PDF remains inaccessible through the present retrieval path. Do not silently add an endpoint predicate whose identity convention is unverified.
+
 ## Formal Lean separation
 
 - `SourceStellarDiagrams.SimpleRayLinks` and `PresentedDiagram`:
