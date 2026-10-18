@@ -129,3 +129,49 @@ Simply defining \(E_{\rm outer}\) *instead* of \(E_{\rm all}\) would be a **chan
 - Girard II, §2.3–2.4: https://girard.perso.math.cnrs.fr/trsy2.pdf
 - Eng thesis, §§48–49: https://hal.science/tel-04179276v2
 - Eng–Seiller 2022, Definitions 2.2, 2.11, 2.21–2.23: https://arxiv.org/pdf/2207.08465
+
+
+## 6. Added Lean boundary tests for selected active colour families
+
+To make the Girard-II-inspired *selection* question precise **without attributing a new definition to Eng**, [\`TranscendentalSyntax/ActiveColourErasure.lean\`](../TranscendentalSyntax/ActiveColourErasure.lean) now defines
+
+\[
+E_A(t) := \text{recursively erase only constructors whose colour base belongs to the active family }A.
+\]
+
+Its finite-signature implementation takes the Boolean predicate \(A\colon\mathbb{N}\to\mathrm{Bool}\) and retains inactive signed constructors unchanged. This is a **new comparison operation**, not the §49.27 source \(\lfloor-\rfloor\).
+
+The elementary boundary laws are formalised generically over arity-correct terms:
+
+\[
+E_{\varnothing}(t)=t,\qquad
+E_{\text{all}}(t)=\lfloor t\rfloor.
+\]
+
+They appear as **\`Term.eraseActive_none\`** and **\`Term.eraseActive_all\`**.
+
+The companion [\`PolarityOrientationExample.lean\`](../TranscendentalSyntax/PolarityOrientationExample.lean) specialises to the thesis §49.50 ray \(-f(+g(X))\). For the first stage activating \(\pm f\) but *not* \(\pm g\),
+
+\[
+E_{\{f\}}(-f(+g(X)))=f(+g(X)),
+\]
+
+while \(E_{\{f\}}(+f(Y))=f(Y)\). The witness \(\theta(Y)=+g(X)\) **does satisfy** this selected equation.
+
+For the fixed ray and active sets \(\{f\},\{g\}\), both compositions of *pure erasure projections* yield the same totally erased term:
+
+\[
+E_{\{g\}}(E_{\{f\}}(-f(+g(X))))
+=\lfloor -f(+g(X))\rfloor
+=E_{\{f\}}(E_{\{g\}}(-f(+g(X)))).
+\]
+
+The concrete equalities are checked by \`active_f_stage_unifies\`, \`active_f_then_g_fully_erased\` and \`active_g_then_f_fully_erased\`.
+
+**Do not conflate projection commutation with Church–Rosser of execution.** These facts concern substitutions-free symbol transformations; execution additionally creates diagrams, unifies terms, consumes rays, exposes new interfaces and can change available matches. Girard II §2.4 *explicitly qualifies* the broad Church–Rosser picture for multicolour elimination. Nothing in these elementary Lean results proves that multi-stage *stellar interaction* is confluent.
+
+This sharpens the next proof obligation:
+
+> Can a published or explicitly revised operational relation specify its active-colour set, its local ordinary equation, and the timing at which that set changes, so that the result agrees with Eng's §49.50 and (under stated fragment assumptions) satisfies a valid global-actualisation theorem?
+
+The present evidence proves a conservative *objective* boundary and a valid *subjective one-edge diagnostic*. It does not yet answer that question.
