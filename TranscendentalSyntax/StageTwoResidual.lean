@@ -1093,6 +1093,7 @@ theorem middle_source_template_absent_from_diagram :
     by_cases hv : v.val = 0
     · exact Or.inl (Fin.ext hv)
     · have bound := v.isLt
+      change v.val < 2 at bound
       have hv1 : v.val = 1 := by omega
       exact Or.inr (Fin.ext hv1)
   rcases casesV with hv | hv
