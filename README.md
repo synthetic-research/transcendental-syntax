@@ -7,14 +7,14 @@ This repository is an exploratory Lean 4 development informed by *Transcendental
 ## Mathematical layers
 
 - **FiniteModel:** all 100 existing Studies 20–21 Lean modules reside in
-  \`TranscendentalSyntax/FiniteModel/\`. These results remain valid within their
+  `TranscendentalSyntax/FiniteModel/`. These results remain valid within their
   stated finite operational model; no theorem bodies, declaration namespaces,
   proof obligations, or axiom assumptions are intentionally changed.
 - **Source calculus:** new source-grounded mathematics belongs in
-  \`TranscendentalSyntax/\`, independently of the finite implementation.
+  `TranscendentalSyntax/`, independently of the finite implementation.
   The independently specified Eng–Seiller source development is being
   examined separately in [draft PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23).
-- **Correspondence:** future \`TranscendentalSyntax/FiniteModel/Correspondence.lean\`
+- **Correspondence:** future `TranscendentalSyntax/Correspondence.lean`
   imports both mathematical layers only to state and prove explicit
   representation/adequacy theorems.
 
