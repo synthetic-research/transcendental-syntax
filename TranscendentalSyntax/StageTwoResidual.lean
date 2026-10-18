@@ -520,4 +520,67 @@ theorem residual_frontier_alpha_invariant
   · intro h
     exact hb ((dual_rename_iff C s r τ ρ).mp h)
 
+
+/-!
+## Exhaustiveness of the full source-star inventory
+
+The earlier CurrentTopLevelRay proposition is a *syntactic list*.
+Here we connect it to actual IndexedRay witnesses of the ambient
+constellation, including raw representatives obtained by independent
+bijective alpha-renamings.
+-/
+
+/-- Every indexed ray actually present in the chosen three-star
+constellation has a value among the five enumerated shapes. -/
+theorem canonical_ambient_ray_exhaustive
+    (i : Nat) (r : IndexedRay stageTwoRaw i) :
+    CurrentTopLevelRay r.value := by
+  rcases r with ⟨n, star, found, j⟩
+  by_cases h0 : i = 0
+  · subst i
+    have hh : (⟨n, star⟩ : RawStar σ) = ⟨1, leftStar⟩ := by
+      apply Option.some.inj
+      calc
+        some (⟨n, star⟩ : RawStar σ) = stageTwoRaw 0 := found.symm
+        _ = some ⟨1, leftStar⟩ := by simp [stageTwoRaw]
+    cases hh
+    exact Or.inl rfl
+  by_cases h1 : i = 1
+  · subst i
+    have hh : (⟨n, star⟩ : RawStar σ) = ⟨2, unusedStar⟩ := by
+      apply Option.some.inj
+      calc
+        some (⟨n, star⟩ : RawStar σ) = stageTwoRaw 1 := found.symm
+        _ = some ⟨2, unusedStar⟩ := by simp [stageTwoRaw]
+    cases hh
+    have hj : j.val = 0 ∨ j.val = 1 := by
+      have bound := j.isLt
+      omega
+    rcases hj with hj | hj
+    · exact Or.inr (Or.inl (by simp [IndexedRay.value, unusedStar, hj]))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr
+        (by simp [IndexedRay.value, unusedStar, hj]))))
+  by_cases h2 : i = 2
+  · subst i
+    have hh : (⟨n, star⟩ : RawStar σ) = ⟨3, sourceThird⟩ := by
+      apply Option.some.inj
+      calc
+        some (⟨n, star⟩ : RawStar σ) = stageTwoRaw 2 := found.symm
+        _ = some ⟨3, sourceThird⟩ := by simp [stageTwoRaw]
+    cases hh
+    have hj : j.val = 0 ∨ j.val = 1 ∨ j.val = 2 := by
+      have bound := j.isLt
+      omega
+    rcases hj with hj | hj | hj
+    · exact Or.inr (Or.inr (Or.inl
+        (by simp [IndexedRay.value, sourceThird, hj])))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl
+        (by simp [IndexedRay.value, sourceThird, hj]))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr
+        (by simp [IndexedRay.value, sourceThird, hj]))))
+  · have hnone : stageTwoRaw i = none := by
+      simp [stageTwoRaw, h0, h1, h2]
+    rw [hnone] at found
+    cases found
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
