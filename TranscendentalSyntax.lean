@@ -86,3 +86,4 @@ import TranscendentalSyntax.TotalStellarUnification
 import TranscendentalSyntax.PrincipalActualisation
 import TranscendentalSyntax.ResidualListTransport
 import TranscendentalSyntax.PrincipalResidualLists
+import TranscendentalSyntax.ResidualInstanceQuotient
