@@ -74,3 +74,4 @@ import TranscendentalSyntax.UnificationTermination
 import TranscendentalSyntax.UnificationInduction
 import TranscendentalSyntax.UnificationFuelLifting
 import TranscendentalSyntax.UnificationFuel
+import TranscendentalSyntax.StellarFiniteDecision
