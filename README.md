@@ -27,9 +27,12 @@ and primary mathematics must not import the finite model (directly or
 through Correspondence). CI enforces this dependency boundary. No claim
 about the substantive correctness of the old model follows from it.
 
-**Namespace scope:** this PR renames Lean **module files and imports only**;
-existing theorem declarations and `TranscendentalSyntax.SourceStellar`
-namespaces are retained until an independently reviewed namespace audit.
+**Namespace scope:** the draft source PR reorganizes **module ownership and imports**,
+including moving the unchanged duality declarations out of diagram formation,
+and consolidating representative and equation invariance lemmas. Existing
+`TranscendentalSyntax.SourceStellar` declaration names and theorem statements
+remain intact; a semantic namespace audit is a separate task. See the
+[mathematical module ownership and dependency audit](docs/module-architecture-audit.md).
 The root modules describe the developing theory, not immutable copies
 of any single paper.
 
