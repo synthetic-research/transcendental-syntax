@@ -211,12 +211,7 @@ theorem incidence_injective : δ.IncidencePortInjective := by
   all_goals cases side <;> cases other
   all_goals first
     | rfl
-    | (exfalso
-       have hv := congrArg RayPort.vertex h
-       decide at hv)
-    | (exfalso
-       have hp := congrArg RayPort.position h
-       decide at hp)
+    | (exfalso; revert h; decide)
 
 theorem rayInjective : DiagramRayInjective δ :=
   δ.rayInjective_of_incidencePortInjective incidence_injective
@@ -360,7 +355,18 @@ def principal : δ.PrincipalProblemSolution where
         rfl
       · change η v x = ScopedTerm.subst η (μ v x)
         have hμ : μ v x = ScopedTerm.var v x := by
-          simp [μ, h0, h2]
+          change (if v = (0 : Fin 3) ∧ x = 0 then
+              ScopedTerm.var (1 : Fin 3) 0
+            else if v = (2 : Fin 3) ∧ x = 0 then
+              ScopedTerm.var (1 : Fin 3) 1
+            else ScopedTerm.var v x) = ScopedTerm.var v x
+          split
+          · rename_i hh
+            exact False.elim (h0 hh)
+          · split
+            · rename_i hh
+              exact False.elim (h2 hh)
+            · rfl
         rw [hμ]
         rfl
 
