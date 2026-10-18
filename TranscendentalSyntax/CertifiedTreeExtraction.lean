@@ -52,8 +52,7 @@ theorem compile_trace {Symbol : Type}
       have hlookup := FiniteReindexing.template_at_new_index
         source _ p.occurrence idx src hread hs
       have hsource :
-          (TreeGeneration.realize root branches).instances
-            [branch.parent.occurrence]? = some src := by
+          (TreeGeneration.realize root branches).instances[branch.parent.occurrence]? = some src := by
         rw [hmodel]
         simpa [branch, ReindexedTree.diagram] using hlookup
       have hpreFree :=
