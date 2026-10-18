@@ -20,6 +20,24 @@ any unselected original links**, so the full graph-to-stellar diagram
 converse remains open. See
 [Study 20 certified tree extraction](study20-certified-tree-extraction.md).
 
+## Current verified Study 20 chord phase (2026-10-18)
+
+The machine-checked theorem
+`Study20Converse.connected_source_has_spanning_certificate`
+constructs a complete `TreeGeneration.SpanningCertificate` for
+an independently supplied connected, occurrence-index-valid,
+locally compatible and ray-injective finite source diagram **whose
+every link joins distinct occurrences**. It combines the earlier
+certified spanning tree with a valid sequential certificate for
+*every non-tree source link*, using only local compatibility.
+`ChordCoverage` proves the source link partition is exhaustive.
+
+The final graph-isomorphism/equivalence proof relating the fully
+generated graph to the **fully reindexed input** remains open.
+The above is structural certificate existence, not formalized
+global first-order correctness preservation or full stellar execution
+adequacy. See [certified chord extraction](study20-certified-chords.md).
+
 ## Scope of the initial commit
 
 - `Term.lean`: free first-order terms; substitution identities and composition.
