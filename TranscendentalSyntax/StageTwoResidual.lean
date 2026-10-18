@@ -592,6 +592,7 @@ private theorem indexed_ray_of_renamed_constellation
     (i : Nat)
     (r : IndexedRay (renameRawConstellation ρ Φ) i) :
     ∃ q : IndexedRay Φ i,
+      r.index.val = q.index.val ∧
       r.value = Term.rename (ρ i).forward q.value := by
   rcases r with ⟨n, star, found, j⟩
   cases h : Φ i with
@@ -613,7 +614,7 @@ private theorem indexed_ray_of_renamed_constellation
         star := baseStar
         found := h
         index := j
-      }, rfl⟩
+      }, rfl, rfl⟩
 
 /-- Every ray at every star index of ANY raw presentation of the
 alpha-quotient of Gamma2 has one of the five listed source shapes,
@@ -634,7 +635,7 @@ theorem any_presentation_ambient_ray_exhaustive
       exact r.found
     index := r.index
   }
-  obtain ⟨q, hq⟩ :=
+  obtain ⟨q, _, hq⟩ :=
     indexed_ray_of_renamed_constellation stageTwoRaw ρ i rr
   refine ⟨q.value, ρ i, canonical_ambient_ray_exhaustive i q, ?_⟩
   exact hq
@@ -654,5 +655,64 @@ theorem arbitrary_presentation_frontier_unmatchable
     any_presentation_ambient_ray_exhaustive ε i r
   rw [hr]
   exact residual_frontier_alpha_invariant t s ht hs ρ τ
+
+
+/-- A ray at position one of the reinserted source-third template is
+precisely the positive f ray, with no assumption on variable naming. -/
+private theorem third_raw_position_one
+    (q : IndexedRay stageTwoRaw 2)
+    (hj : q.index.val = 1) : q.value = posF := by
+  rcases q with ⟨n, star, found, j⟩
+  have hh : (⟨n, star⟩ : RawStar σ) = ⟨3, sourceThird⟩ := by
+    apply Option.some.inj
+    calc
+      some (⟨n, star⟩ : RawStar σ) = stageTwoRaw 2 := found.symm
+      _ = some ⟨3, sourceThird⟩ := by simp [stageTwoRaw]
+  cases hh
+  simp [IndexedRay.value, sourceThird, hj]
+
+/-- The other unconsumed position is the neutral constant a. -/
+private theorem third_raw_position_two
+    (q : IndexedRay stageTwoRaw 2)
+    (hj : q.index.val = 2) : q.value = a := by
+  rcases q with ⟨n, star, found, j⟩
+  have hh : (⟨n, star⟩ : RawStar σ) = ⟨3, sourceThird⟩ := by
+    apply Option.some.inj
+    calc
+      some (⟨n, star⟩ : RawStar σ) = stageTwoRaw 2 := found.symm
+      _ = some ⟨3, sourceThird⟩ := by simp [stageTwoRaw]
+  cases hh
+  simp [IndexedRay.value, sourceThird, hj]
+
+/-- An arbitrary raw representative of the third source template
+has the correct residual value at both untouched ray POSITIONS.
+This is stronger than merely knowing that its value occurs somewhere
+in the ambient constellation. -/
+theorem arbitrary_presentation_third_residual_position
+    (ε : DiagramOver (quotientOfRaw stageTwoRaw) C)
+    (r : IndexedRay ε.raw 2)
+    (hj : r.index.val = 1 ∨ r.index.val = 2) :
+    ∃ (t : Term σ) (ρ : VariablePermutation),
+      ResidualFrontierValue t ∧
+      r.value = Term.rename ρ.forward t := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming δ ε
+  change renameRawConstellation ρ stageTwoRaw = ε.raw at hρ
+  let rr : IndexedRay (renameRawConstellation ρ stageTwoRaw) 2 := {
+    count := r.count
+    star := r.star
+    found := by
+      rw [hρ]
+      exact r.found
+    index := r.index
+  }
+  obtain ⟨q, hpos, hval⟩ :=
+    indexed_ray_of_renamed_constellation stageTwoRaw ρ 2 rr
+  rcases hj with hj | hj
+  · have hq : q.index.val = 1 := hpos.symm.trans hj
+    refine ⟨posF, ρ 2, Or.inl rfl, ?_⟩
+    simpa [third_raw_position_one q hq] using hval
+  · have hq : q.index.val = 2 := hpos.symm.trans hj
+    refine ⟨a, ρ 2, Or.inr rfl, ?_⟩
+    simpa [third_raw_position_two q hq] using hval
 
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
