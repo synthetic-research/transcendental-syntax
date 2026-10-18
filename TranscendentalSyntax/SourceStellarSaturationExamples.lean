@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarRayInjectiveSaturation
+import TranscendentalSyntax.SourceStellarCorrectnessVariants
 
 /-!
 # Closed is not saturated in the source ray-link calculus
@@ -371,5 +371,17 @@ theorem base_saturated_in_ray_injective_theory :
   apply rayInjective_closed_implies_saturated
   change DiagramClosed baseOver
   exact base_closed
+
+
+/-- A fully checked separating witness for the *correctness*
+    criterion, not just the structural admissibility criterion:
+    the base has a solvable single equation but no free ray.
+    Hence it is 2022-correct and not 2020-correct. -/
+theorem base_correct2022_not_correct2020 :
+    baseOver.correct2022 ∧ ¬ baseOver.correct2020 := by
+  apply closed_solvable_separates_correctness baseOver base_closed
+  refine ⟨fun v x => ScopedTerm.var v x, ?_⟩
+  intro e
+  rfl
 
 end TranscendentalSyntax.SourceStellarSaturationExamples
