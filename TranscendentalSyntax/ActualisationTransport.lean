@@ -155,4 +155,116 @@ theorem DiagramOverIso.actualiseAt_representativeTransport
     (fun v => ρ (δ.diagram.presentation.map.vertex v))
     u.substitution r.scopedTerm
 
+
+/-!
+## True conjugation for mathematical principal substitutions
+
+The earlier representativeTransportSubst carries source substitution
+outputs only through a graph-scope reindexing, leaving their local
+variable names unchanged. This is sufficient for an input-renamed
+equation solver but NOT for conjugation of a principal solution under
+an isomorphism of the entire variable space.
+
+The following operation conjugates BOTH input and output variables.
+-/
+
+/-- Conjugate an entire substitution by the combined bijective
+source-local-alpha / graph-vertex-scope reindexing. -/
+def ScopedTerm.representativeConjugateSubst
+    {σ : Signature} {V W : Type}
+    (f : IndexIso V W)
+    (ν : V → VariablePermutation)
+    (θ : V → Nat → ScopedTerm σ V) :
+    W → Nat → ScopedTerm σ W :=
+  fun w x =>
+    ScopedTerm.representativeTransport f ν
+      (θ (f.backward w) ((ν (f.backward w)).backward x))
+
+/-- Under the TRUE conjugated substitution, substitution commutes
+with the *complete* transport, including α-renaming inside output
+terms. This is the naturality law required for preserving principal
+factorizations. -/
+theorem ScopedTerm.subst_representativeConjugate
+    {σ : Signature} {V W : Type}
+    (f : IndexIso V W)
+    (ν : V → VariablePermutation)
+    (θ : V → Nat → ScopedTerm σ V)
+    (t : ScopedTerm σ V) :
+    ScopedTerm.subst (ScopedTerm.representativeConjugateSubst f ν θ)
+      (ScopedTerm.representativeTransport f ν t) =
+    ScopedTerm.representativeTransport f ν
+      (ScopedTerm.subst θ t) := by
+  induction t with
+  | var v x =>
+      change ScopedTerm.representativeTransport f ν
+          (θ (f.backward (f.forward v))
+            ((ν (f.backward (f.forward v))).backward
+              ((ν v).forward x))) =
+        ScopedTerm.representativeTransport f ν (θ v x)
+      rw [f.leftInv, (ν v).leftInv]
+  | app head args ih =>
+      change ScopedTerm.app head
+          (fun i => ScopedTerm.subst
+            (ScopedTerm.representativeConjugateSubst f ν θ)
+            (ScopedTerm.representativeTransport f ν (args i))) =
+        ScopedTerm.app head
+          (fun i => ScopedTerm.representativeTransport f ν
+            (ScopedTerm.subst θ (args i)))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- No original variable occurrence is lost by changing
+representatives: the complete local-alpha / scope transport has
+an inverse, with inverse permutations at the reindexed vertices. -/
+theorem ScopedTerm.representativeTransport_leftInverse
+    {σ : Signature} {V W : Type}
+    (f : IndexIso V W)
+    (ν : V → VariablePermutation)
+    (t : ScopedTerm σ V) :
+    ScopedTerm.representativeTransport f.symm
+      (fun w => (ν (f.backward w)).symm)
+      (ScopedTerm.representativeTransport f ν t) = t := by
+  induction t with
+  | var v x =>
+      change ScopedTerm.var (f.backward (f.forward v))
+          ((ν (f.backward (f.forward v))).backward
+            ((ν v).forward x)) = ScopedTerm.var v x
+      rw [f.leftInv, (ν v).leftInv]
+  | app head args ih =>
+      change ScopedTerm.app head
+          (fun i =>
+            ScopedTerm.representativeTransport f.symm
+              (fun w => (ν (f.backward w)).symm)
+              (ScopedTerm.representativeTransport f ν (args i))) =
+        ScopedTerm.app head args
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- Also invertible on target-scoped terms. -/
+theorem ScopedTerm.representativeTransport_rightInverse
+    {σ : Signature} {V W : Type}
+    (f : IndexIso V W)
+    (ν : V → VariablePermutation)
+    (t : ScopedTerm σ W) :
+    ScopedTerm.representativeTransport f ν
+      (ScopedTerm.representativeTransport f.symm
+        (fun w => (ν (f.backward w)).symm) t) = t := by
+  induction t with
+  | var w x =>
+      change ScopedTerm.var (f.forward (f.backward w))
+        ((ν (f.backward w)).forward
+          ((ν (f.backward w)).backward x)) = ScopedTerm.var w x
+      rw [f.rightInv, (ν (f.backward w)).rightInv]
+  | app head args ih =>
+      change ScopedTerm.app head
+          (fun i => ScopedTerm.representativeTransport f ν
+            (ScopedTerm.representativeTransport f.symm
+              (fun w => (ν (f.backward w)).symm) (args i))) =
+        ScopedTerm.app head args
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
 end TranscendentalSyntax.SourceStellar
