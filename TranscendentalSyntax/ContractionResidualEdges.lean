@@ -98,7 +98,11 @@ theorem DiagramOver.ResidualEdgeRealization.endPort_injective
   have hp : δ.portAtEdgeSide (indices.edge.forward e).val s =
       δ.portAtEdgeSide (indices.edge.forward f).val t :=
     r.reflectsOldPort e f s t h
-  have hpairs := (δ.incidencePortInjective_of_rayInjective hi) hp
+  have hpairs :
+      ((indices.edge.forward e).val, s) =
+      ((indices.edge.forward f).val, t) := by
+    apply δ.incidencePortInjective_of_rayInjective hi
+    exact hp
   have heq : indices.edge.forward e = indices.edge.forward f :=
     Subtype.ext (congrArg Prod.fst hpairs)
   have he : e = f := by
@@ -155,16 +159,22 @@ def DiagramOver.ResidualEdgeRealization.toPresentedDiagram
     · intro e hloop
       have hp : r.endPort e false = r.endPort e true := by
         exact hloop
-      have hpairs := r.endPort_injective hi hp
+      have hpairs : (e, false) = (e, true) := by
+        apply r.endPort_injective hi
+        exact hp
       have hs : false = true := congrArg Prod.snd hpairs
       cases hs
     · intro e f hne hboth
       rcases hboth with h | h
       · have hp : r.endPort e false = r.endPort f false := h.1
-        have hh := r.endPort_injective hi hp
+        have hh : (e, false) = (f, false) := by
+          apply r.endPort_injective hi
+          exact hp
         exact hne (congrArg Prod.fst hh)
       · have hp : r.endPort e false = r.endPort f true := h.1
-        have hh := r.endPort_injective hi hp
+        have hh : (e, false) = (f, true) := by
+          apply r.endPort_injective hi
+          exact hp
         exact hne (congrArg Prod.fst hh)
 
 /-- Wrap the resulting *actual* new source diagram presentation in
