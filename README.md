@@ -34,7 +34,7 @@ The **finite fixed-port model** is intentionally not identified with unrestricte
 
 The full finite converse is verified for **connected, valid-index, ray-injective, locally compatible source diagrams whose links join distinct occurrences**. This is a precise restricted operational theorem, not full Eng–Seiller stellar-execution adequacy.
 
-**Still open:** admitting same-occurrence internal links, verifying canonical MGU actualization, indexed execution-witness multiplicity, typed/exponential-cut adequacy, and the comparison to the complete abstract stellar calculus.
+**Still open:** admitting same-occurrence internal links, verifying canonical MGU actualisation, indexed execution-witness multiplicity, typed/exponential-cut adequacy, and the comparison to the complete abstract stellar calculus.
 
 See [Study 20 finite completeness and correctness transport](docs/study20-correspondence-completeness.md), [certified chord extraction](docs/study20-certified-chords.md), and [tree extraction](docs/study20-certified-tree-extraction.md).
 
@@ -46,7 +46,7 @@ the certified generated diagram, and that every in-bounds free-ray
 observation has the same instantiated content at the corresponding port.
 
 `FiniteUnification.Derivation.principal` now proves **soundness and
-universal factorization** for successful finite first-order derivations
+universal factorisation** for successful finite first-order derivations
 using reflexive deletion, orientation, pair decomposition and
 occurs-checked variable elimination. `ScopedUnification.encode_injective`
 separates variables from different reusable-star occurrences, while
