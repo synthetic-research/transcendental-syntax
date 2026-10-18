@@ -129,13 +129,13 @@ private theorem fan_01 :
     FiniteMultigraph.Walk fanGraph v0 v1 := by
   refine .step e0 (Or.inl ⟨rfl, rfl⟩) ?_
   change FiniteMultigraph.Walk fanGraph v1 v1
-  exact .refl v1
+  exact FiniteMultigraph.Walk.refl (g := fanGraph) v1
 
 private theorem fan_02 :
     FiniteMultigraph.Walk fanGraph v0 v2 := by
   refine .step e1 (Or.inl ⟨rfl, rfl⟩) ?_
   change FiniteMultigraph.Walk fanGraph v2 v2
-  exact .refl v2
+  exact FiniteMultigraph.Walk.refl (g := fanGraph) v2
 
 private theorem fan_from_center (v : Fin 3) :
     FiniteMultigraph.Walk fanGraph v0 v := by
