@@ -51,7 +51,7 @@ theorem residualWith_sameLinks {Symbol : Type}
     OccurrenceResidual.residualWith catalog d ρ =
       OccurrenceResidual.residualWith catalog e ρ := by
   simp only [OccurrenceResidual.residualWith, h.sameInstances]
-  simp_rw [portUsed_eq h]
+  simp only [portUsed_eq h]
 
 end LinkOrderResidual
 end TranscendentalSyntax
