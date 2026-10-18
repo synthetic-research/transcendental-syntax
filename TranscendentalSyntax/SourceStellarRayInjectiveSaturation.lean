@@ -116,8 +116,7 @@ private theorem edge_lift_left
       RayPort ε.diagram.presentation.graph) =
       ⟨ε.diagram.presentation.graph.source e,
         (ε.diagram.presentation.leftPort e).position⟩
-    cases h
-    rfl
+    rw [h]
   have ha : PortAvailable δ p := available_reflect f p
     (hport.symm ▸ available_left ε e)
   obtain ⟨t, ht⟩ := closed_used δ hc p ha
@@ -143,8 +142,7 @@ private theorem edge_lift_right
       RayPort ε.diagram.presentation.graph) =
       ⟨ε.diagram.presentation.graph.target e,
         (ε.diagram.presentation.rightPort e).position⟩
-    cases h
-    rfl
+    rw [h]
   have ha : PortAvailable δ p := available_reflect f p
     (hport.symm ▸ available_right ε e)
   obtain ⟨t, ht⟩ := closed_used δ hc p ha
