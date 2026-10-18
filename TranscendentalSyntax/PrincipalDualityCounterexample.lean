@@ -51,7 +51,7 @@ private def rightRetained : Term σ :=
 
 private def mgu : Unit → Nat → ScopedTerm σ Unit
   | _, 0 => ScopedTerm.fromTerm () g
-  | _, _ + 1 => .var () (_ + 1)
+  | _, x + 1 => .var () (x + 1)
 
 /-- The selected link is source-dual before unification. -/
 theorem selected_dual : Dual A leftSelected rightSelected := by
