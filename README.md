@@ -44,6 +44,19 @@ source diagram presentations without importing FiniteModel. The
 [research PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23)
 remains **draft** pending source-faithfulness and adequacy theorems.
 
+The newer primary modules `Fusion.lean` and `Actualisation.lean` now contain
+independent Lean-checked **partial** source operations: principal unification
+of one selected edge equation preserves global problem solvability when
+propagated to the remainder; a whole-problem principal solution evaluates
+an indexed family of exactly the diagram's free rays. These results
+**do not yet** establish the published graph-contraction fusion rule, a
+canonical quotient of actualised residual stars, source execution,
+principal-unifier existence for every solvable diagram, or a connection
+to the provisional `FiniteModel/` implementation. See the
+[source crosswalk](docs/source-first-2022.md) and
+[module architecture](docs/module-architecture-audit.md) for the exact
+hypotheses and open gates.
+
 ## Formalisation milestones
 
 The initial files give:
