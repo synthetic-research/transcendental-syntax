@@ -25,10 +25,17 @@ private theorem available_left (δ : DiagramOver Ψ A)
     PortAvailable δ (δ.diagram.presentation.leftPort e) := by
   let r := (δ.diagram.presentation.map.edge e).left
   refine ⟨⟨r.count, Quotient.mk (alphaSetoid σ r.count) r.star⟩, ?_, ?_⟩
-  · rw [← δ.identifies]
-    change (δ.raw ((δ.diagram.presentation.map.edge e).source)).map alphaClassOfRaw = some _
-    simp only [← δ.diagram.presentation.map.preservesSource e]
-    simp [quotientOfRaw, alphaClassOfRaw, r.found]
+  · change Ψ (δ.diagram.presentation.map.vertex
+      (δ.diagram.presentation.graph.source e)) = some _
+    have hfound : δ.raw (δ.diagram.presentation.map.vertex
+        (δ.diagram.presentation.graph.source e)) = some ⟨r.count, r.star⟩ := by
+      rw [← δ.diagram.presentation.map.preservesSource e]
+      exact r.found
+    have hid := congrArg
+      (fun C : Constellation σ => C (δ.diagram.presentation.map.vertex
+        (δ.diagram.presentation.graph.source e))) δ.identifies
+    apply hid.symm.trans
+    simp [quotientOfRaw, hfound, alphaClassOfRaw]
   · exact r.index.isLt
 
 private theorem available_right (δ : DiagramOver Ψ A)
@@ -36,10 +43,17 @@ private theorem available_right (δ : DiagramOver Ψ A)
     PortAvailable δ (δ.diagram.presentation.rightPort e) := by
   let r := (δ.diagram.presentation.map.edge e).right
   refine ⟨⟨r.count, Quotient.mk (alphaSetoid σ r.count) r.star⟩, ?_, ?_⟩
-  · rw [← δ.identifies]
-    change (δ.raw ((δ.diagram.presentation.map.edge e).target)).map alphaClassOfRaw = some _
-    simp only [← δ.diagram.presentation.map.preservesTarget e]
-    simp [quotientOfRaw, alphaClassOfRaw, r.found]
+  · change Ψ (δ.diagram.presentation.map.vertex
+      (δ.diagram.presentation.graph.target e)) = some _
+    have hfound : δ.raw (δ.diagram.presentation.map.vertex
+        (δ.diagram.presentation.graph.target e)) = some ⟨r.count, r.star⟩ := by
+      rw [← δ.diagram.presentation.map.preservesTarget e]
+      exact r.found
+    have hid := congrArg
+      (fun C : Constellation σ => C (δ.diagram.presentation.map.vertex
+        (δ.diagram.presentation.graph.target e))) δ.identifies
+    apply hid.symm.trans
+    simp [quotientOfRaw, hfound, alphaClassOfRaw]
   · exact r.index.isLt
 
 /-- Label-preserving embeddings transport the availability of any
@@ -75,9 +89,12 @@ private theorem closed_used (δ : DiagramOver Ψ A)
     (p : RayPort δ.diagram.presentation.graph)
     (hp : PortAvailable δ p) :
     ∃ e, PortUsedBy δ p e := by
-  by_contra h
-  apply hc
-  exact ⟨p, hp, h⟩
+  classical
+  by_cases h : ∃ e, PortUsedBy δ p e
+  · exact h
+  · exfalso
+    apply hc
+    exact ⟨p, hp, h⟩
 
 /-- No new edge can touch the old graph: the old ray at the
     contact point is already occupied, and new edge use would
@@ -95,10 +112,14 @@ private theorem edge_lift_left
     ⟨v, (ε.diagram.presentation.leftPort e).position⟩
   have hport :
       mapPortBy f.vertex.forward p = ε.diagram.presentation.leftPort e := by
-    cases p
-    simp [mapPortBy, h, DiagramPresentation.leftPort]
+    change (⟨f.vertex.forward v, (ε.diagram.presentation.leftPort e).position⟩ :
+      RayPort ε.diagram.presentation.graph) =
+      ⟨ε.diagram.presentation.graph.source e,
+        (ε.diagram.presentation.leftPort e).position⟩
+    cases h
+    rfl
   have ha : PortAvailable δ p := available_reflect f p
-    (hport ▸ available_left ε e)
+    (hport.symm ▸ available_left ε e)
   obtain ⟨t, ht⟩ := closed_used δ hc p ha
   have ht' := portUsedBy_embedding f p t ht
   have he : PortUsedBy ε (mapPortBy f.vertex.forward p) e :=
@@ -118,10 +139,14 @@ private theorem edge_lift_right
     ⟨v, (ε.diagram.presentation.rightPort e).position⟩
   have hport :
       mapPortBy f.vertex.forward p = ε.diagram.presentation.rightPort e := by
-    cases p
-    simp [mapPortBy, h, DiagramPresentation.rightPort]
+    change (⟨f.vertex.forward v, (ε.diagram.presentation.rightPort e).position⟩ :
+      RayPort ε.diagram.presentation.graph) =
+      ⟨ε.diagram.presentation.graph.target e,
+        (ε.diagram.presentation.rightPort e).position⟩
+    cases h
+    rfl
   have ha : PortAvailable δ p := available_reflect f p
-    (hport ▸ available_right ε e)
+    (hport.symm ▸ available_right ε e)
   obtain ⟨t, ht⟩ := closed_used δ hc p ha
   have ht' := portUsedBy_embedding f p t ht
   have he : PortUsedBy ε (mapPortBy f.vertex.forward p) e :=
