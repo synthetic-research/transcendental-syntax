@@ -6,6 +6,7 @@ import TranscendentalSyntax.Duality
 import TranscendentalSyntax.PolaritySubstitution
 import TranscendentalSyntax.SelectiveColourErasure
 import TranscendentalSyntax.ActiveColourErasure
+import TranscendentalSyntax.MatchableVsExecutable
 import TranscendentalSyntax.PolarityOrientationExample
 import TranscendentalSyntax.OneEdgeSubjectiveDiagram
 import TranscendentalSyntax.DualitySubstitutionCounterexample
