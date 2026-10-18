@@ -384,7 +384,8 @@ theorem base_correct2022_not_correct2020 :
   intro e
   dsimp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
     baseOver, presentedDiagramOver, baseDiagram, basePresentation,
-    baseMap, dependency, plusAt, minusAt, plus, minus,
-    Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
+    baseMap, dependency, plusAt, minusAt, IndexedRay.value,
+    plus, minus, Term.underlying, ScopedTerm.fromTerm,
+    ScopedTerm.subst, Head.underlying]
 
 end TranscendentalSyntax.SourceStellarSaturationExamples
