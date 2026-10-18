@@ -79,8 +79,8 @@ theorem Walk.symm {g : FiniteMultigraph}
       apply Walk.trans ih
       refine .step e ?_ (.refl _)
       rcases adjacent with h | h
-      · exact Or.inr ⟨h.2.symm, h.1.symm⟩
-      · exact Or.inl ⟨h.2.symm, h.1.symm⟩
+      · exact Or.inr ⟨h.2, h.1⟩
+      · exact Or.inl ⟨h.2, h.1⟩
 
 def Connected (g : FiniteMultigraph) : Prop :=
   0 < g.vertexCount ∧
