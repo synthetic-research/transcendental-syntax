@@ -59,7 +59,11 @@ theorem both_jointly_correct :
 
 /-- The finite list contains two separate candidate positions. -/
 theorem counts_both : multiplicity witnesses = 2 := by
-  decide
+  obtain ⟨α, hα⟩ :=
+    (output_some_iff_correct (candidate 0)).mpr both_jointly_correct.1
+  obtain ⟨β, hβ⟩ :=
+    (output_some_iff_correct (candidate 1)).mpr both_jointly_correct.2
+  simp [multiplicity, census, censusFrom, witnesses, hα, hβ]
 
 /-- Both results can have the same alpha-class without identifying
     the *witnesses* that produced that class. -/
