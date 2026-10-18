@@ -1,5 +1,16 @@
 # Study 20 — Certified remaining chords
 
+**Later verified result (2026-10-18):** The equivalence and
+semantic transport gaps described toward the end of this document
+have since been closed for the precise finite distinct-occurrence
+fragment. `Study20Completeness.finite_connected_diagram_generates`
+proves equivalence with the **fully reindexed original diagram**;
+`CorrectnessReindexing.finite_source_generated_correct_iff`
+establishes joint correctness equivalence all the way back to the
+original occurrence indices. See
+[correspondence-certified completeness](study20-correspondence-completeness.md).
+The sections below preserve the historical intermediate proof record.
+
 ## Scope and source
 
 This milestone continues the tree-extraction argument from the original
