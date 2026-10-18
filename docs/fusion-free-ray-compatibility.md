@@ -92,9 +92,9 @@ The repository already has a stronger checked example, `PrincipalDualityCountere
 - the selected edge's underlying equation has a PRINCIPAL unifier which also solves the entire two-link underlying equation family;
 - nevertheless the two retained rays in the resulting **canonical fused RawStar** are provably **not `Dual`**: theorem `fusedCanonicalResidual_not_dual`.
 
-Thus one **cannot** prove an unconditional theorem that arbitrary correct ray-injective source diagrams admit a reconstructed `ResidualEdgeRealization` with all surviving `Dual` witnesses simply by applying the ordinary colour-erasing principal unifier. Additional hypotheses or genuinely different source polarity/unification semantics are required.
+Thus one **cannot** prove an unconditional theorem that arbitrary correct ray-injective source diagrams admit a reconstructed `ResidualEdgeRealisation` with all surviving `Dual` witnesses simply by applying the ordinary colour-erasing principal unifier. Additional hypotheses or genuinely different source polarity/unification semantics are required.
 
-`ContractionResidualEdges.lean` correctly models this via an EXPLICIT `ResidualEdgeRealization` input carrying selected indexed ray witnesses and `duality` at each surviving edge; it does not manufacture such witnesses by copying the old ones.
+`ContractionResidualEdges.lean` correctly models this via an EXPLICIT `ResidualEdgeRealisation` input carrying selected indexed ray witnesses and `duality` at each surviving edge; it does not manufacture such witnesses by copying the old ones.
 
 **Interpretive caution:** this establishes a failure in the declared source-inspired `Dual` plus colour-erased unifier setting. It is not a refutation of Eng's intended `§49.37` fusion theorem until the precise thesis semantic correspondence has been settled, especially all-colours selection and polarity handling.
 
@@ -147,9 +147,9 @@ JointColouredInstance A r s :=
 
 and proves `dual_of_jointColouredInstance`, by lifting the SINGLE shared variable namespace into `Dual`'s independently refreshed even/odd namespaces. The stronger family theorem `dual_family_of_joint_coloured_solution` permits ONE shared `eta` for **every** surviving indexed edge, rather than manufacturing unrelated witness substitutions.
 
-Building on this, [`ColouredResidualRealization.lean`](../TranscendentalSyntax/ColouredResidualRealization.lean) constructs a proof-relevant `ColouredResidualCertificate` for a candidate new `RawConstellation`. Its fields include actual `IndexedRay` memberships, selected-colour tests, a shared coloured solution and its equations, and exact reflection of new edge-end port collisions into old endpoint identity. Crucially it does **NOT** include an assumed source `Dual` proof.
+Building on this, [`ColouredResidualRealisation.lean`](../TranscendentalSyntax/ColouredResidualRealisation.lean) constructs a proof-relevant `ColouredResidualCertificate` for a candidate new `RawConstellation`. Its fields include actual `IndexedRay` memberships, selected-colour tests, a shared coloured solution and its equations, and exact reflection of new edge-end port collisions into old endpoint identity. Crucially it does **NOT** include an assumed source `Dual` proof.
 
-The theorem/definition `ColouredResidualCertificate.toResidualEdgeRealization` **derives** all the missing `Dual` witnesses; then `toPresentedDiagram` constructs an actual **connected simple-ray-link source graph homomorphism**, and `toDiagramOver` its α-quotient registration, subject to old ray injectivity.
+The theorem/definition `ColouredResidualCertificate.toResidualEdgeRealisation` **derives** all the missing `Dual` witnesses; then `toPresentedDiagram` constructs an actual **connected simple-ray-link source graph homomorphism**, and `toDiagramOver` its α-quotient registration, subject to old ray injectivity.
 
 **Lean verified:** [`9957d4a8`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39165202797) for common-colour dual sufficiency; [`e6918056`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39165276211) for conditional actual residual source-diagram construction.
 

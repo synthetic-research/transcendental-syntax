@@ -66,16 +66,16 @@ structure DiagramOver.ColouredResidualCertificate
       δ.portAtEdgeSide (indices.edge.forward e).val s =
         δ.portAtEdgeSide (indices.edge.forward f).val t
 
-/-- This is a genuinely source-typed residual graph edge realization.
+/-- This is a genuinely source-typed residual graph edge realisation.
 No Dual field is assumed; it is PROVED from the single coherent,
 colour-sensitive substitution and the selected-colour conditions. -/
-def DiagramOver.ColouredResidualCertificate.toResidualEdgeRealization
+def DiagramOver.ColouredResidualCertificate.toResidualEdgeRealisation
     {δ : DiagramOver Ψ A}
     {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
     {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
     (c : δ.ColouredResidualCertificate e₀ indices Φ') :
-    δ.ResidualEdgeRealization e₀ indices Φ' where
+    δ.ResidualEdgeRealisation e₀ indices Φ' where
   vertexLabel := c.vertexLabel
   vertexDefined := c.vertexDefined
   selectedRay := c.selectedRay
@@ -99,7 +99,7 @@ def DiagramOver.ColouredResidualCertificate.toPresentedDiagram
     (c : δ.ColouredResidualCertificate e₀ indices Φ')
     (hi : DiagramRayInjective δ) :
     PresentedDiagram Φ' A :=
-  c.toResidualEdgeRealization.toPresentedDiagram hi
+  c.toResidualEdgeRealisation.toPresentedDiagram hi
 
 /-- As a final structural step, the newly formed source diagram can
 be registered under its actual alpha-quotiented raw constellation. -/
@@ -111,6 +111,6 @@ def DiagramOver.ColouredResidualCertificate.toDiagramOver
     (c : δ.ColouredResidualCertificate e₀ indices Φ')
     (hi : DiagramRayInjective δ) :
     DiagramOver (quotientOfRaw Φ') A :=
-  c.toResidualEdgeRealization.toDiagramOver hi
+  c.toResidualEdgeRealisation.toDiagramOver hi
 
 end TranscendentalSyntax.SourceStellar
