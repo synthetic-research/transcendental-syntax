@@ -38,6 +38,34 @@ The full finite converse is verified for **connected, valid-index, ray-injective
 
 See [Study 20 finite completeness and correctness transport](docs/study20-correspondence-completeness.md), [certified chord extraction](docs/study20-certified-chords.md), and [tree extraction](docs/study20-certified-tree-extraction.md).
 
+### Study 21: solution transport and finite principal unification
+
+`SourceResidualAdequacy.finite_source_generated_solution_residual_profile`
+proves that each original occurrence-local solution is transported to
+the certified generated diagram, and that every in-bounds free-ray
+observation has the same instantiated content at the corresponding port.
+
+`FiniteUnification.Derivation.principal` now proves **soundness and
+universal factorization** for successful finite first-order derivations
+using reflexive deletion, orientation, pair decomposition and
+occurs-checked variable elimination. `ScopedUnification.encode_injective`
+separates variables from different reusable-star occurrences, while
+`jointlyCorrect_iff_finite_solvable` identifies well-formed stellar
+link correctness with solvability of the compiled finite equations.
+
+`ScopedUnification.finite_diagram_principal_of_derivation` and
+`PrincipalResidual.finite_diagram_principal_residual_profile` show
+that a successful certified derivation gives a most-general
+occurrence-local link solution whose **entire indexed residual profile**
+is instantiated by one common global factor for any other solution.
+The two-copy regression fixture verifies that identically numbered
+local variables do not collide.
+
+These are **conditional principal-unification and relational residual
+theorems**, not a complete executable MGU solver or canonical stellar
+actualization. See [Study 21 solution and residual transport](docs/study21-residual-correspondence.md)
+and [Study 21 finite principal unification](docs/study21-finite-principal-unification.md).
+
 ## Build
 
 Install [Lean 4](https://lean-lang.org/) via elan, then run:
