@@ -36,7 +36,7 @@ provides a concrete finite elimination derivation.
 ## Assumptions and limits
 
 The theorem applies to the free first-order address algebra and requires
-well-formed ray endpoints, matching colors, opposite polarities, and a
+well-formed ray endpoints, matching colours, opposite polarities, and a
 **successful certified derivation**. It does not yet establish the
 existence, termination, or failure completeness of an executable MGU
 search algorithm. Nor does it canonically order or alpha-quotient residual

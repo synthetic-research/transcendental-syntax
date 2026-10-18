@@ -7,10 +7,10 @@ can be constructed from a seed by introducing occurrences along a
 spanning tree and then installing non-tree edges, up to renaming of
 occurrence identifiers.
 
-This repository has now formalized the **certificate-to-construction**
+This repository has now formalised the **certificate-to-construction**
 direction for the current fragment. The existence of a suitable
 certificate for every independently presented connected diagram has
-**not** been formalized.
+**not** been formalised.
 
 ## Independent certificate language
 
@@ -40,7 +40,7 @@ by GitHub Actions:
 ## What the existing result does not establish
 
 The name *spanning certificate* describes a proof object supplied to
-the formalization. Its existence is not yet derived from graph
+the formalisation. Its existence is not yet derived from graph
 connectedness. Nor is the graph being constructed supplied independently
 and then proved isomorphic: it is the `diagram` interpretation of the
 certificate.
@@ -52,7 +52,7 @@ The actual full converse still requires:
 2. A constructive rooted spanning-tree existence lemma.
 3. A permutation of occurrence indices placing each new tree child
    after its parent; a proof that this reindexing preserves semantics.
-4. Normalization of edge orientation and a proof that the remaining
+4. Normalisation of edge orientation and a proof that the remaining
    non-tree links can be installed using distinct unused rays.
 5. Equivalence between the original graph and the constructed diagram,
    accounting for edge order and occurrence-name changes.

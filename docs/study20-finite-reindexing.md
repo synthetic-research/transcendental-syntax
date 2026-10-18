@@ -2,7 +2,7 @@
 
 The original Study 20's spanning-tree construction requires translating the
 source diagram's original occurrence indices into consecutive fresh indices.
-This milestone formalizes that translation, not the full generation converse.
+This milestone formalises that translation, not the full generation converse.
 
 ## Lean-checked components
 

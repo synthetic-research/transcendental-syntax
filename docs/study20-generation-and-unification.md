@@ -33,7 +33,7 @@ A full proof must:
 2. Choose and formally verify a rooted spanning tree.
 3. Renumber vertices into tree-discovery order, and prove invariance under
    the induced occurrence renaming.
-4. Normalize orientation of individual links so every new vertex is
+4. Normalise orientation of individual links so every new vertex is
    introduced by an existing-to-fresh edge.
 5. Show that leftover non-tree edges can be added without violating
    ray injectivity or link compatibility.
@@ -44,7 +44,7 @@ Similarly, the single-variable MGU is only a strict special case.
 Canonical actualization requires an algorithm and factorization theorem
 for **simultaneous occurrence-scoped equations**, including occurs checks
 and independent namespaces for repeated templates. It also requires a
-quotient/normalization policy for residual substitutions.
+quotient/normalisation policy for residual substitutions.
 
 All theorem status should be determined from the latest GitHub Actions
 build, not from the presence of source code alone.

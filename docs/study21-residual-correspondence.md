@@ -4,7 +4,7 @@
 
 Study 20 constructed a finite tree-and-chord diagram equivalent to the entire independently reindexed source diagram. Its semantic theorem preserved the existence of occurrence-local substitutions solving all links. This milestone preserves **each particular substitution witness and its residual-ray observations**.
 
-## Formalization
+## Formalisation
 
 `TranscendentalSyntax/ResidualCorrespondence.lean` defines:
 

@@ -18,7 +18,7 @@ Lean has established for the chosen operational fragment.
 
 In `UndirectedSemantics.lean`, the predicate `PairLinked d p q`
 means that positions `p` and `q` are joined regardless of which
-endpoint was serialized as `left`. The equivalence of independently
+endpoint was serialised as `left`. The equivalence of independently
 supplied diagrams requires the *same occurrence-template inventory*
 and the *same undirected pair-incidence relation*.
 
@@ -65,7 +65,7 @@ when the old diagram has valid occurrence indices. Induction proves
 that **every diagram reachable from a valid one-star seed is
 ray-injective**.
 
-This formalizes an operational invariant corresponding to Study 20's
+This formalises an operational invariant corresponding to Study 20's
 §49.16 discipline instead of merely mentioning it in the documentation.
 
 ## Still open
