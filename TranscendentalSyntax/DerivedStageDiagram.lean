@@ -302,7 +302,14 @@ def principal : δ.PrincipalProblemSolution where
       rfl
     · change η v x = ScopedTerm.subst η (erasedMGU v x)
       have hμ : erasedMGU v x = ScopedTerm.var v x := by
-        simp [erasedMGU, h]
+        change (if v = (0 : Fin 2) ∧ x = 0 then
+            ScopedTerm.app (.plain 0)
+              (fun _ => ScopedTerm.var (1 : Fin 2) 0)
+          else ScopedTerm.var v x) = ScopedTerm.var v x
+        split
+        · rename_i hh
+          exact False.elim (h hh)
+        · rfl
       rw [hμ]
       rfl
 
