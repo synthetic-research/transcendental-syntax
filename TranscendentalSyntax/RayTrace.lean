@@ -87,6 +87,25 @@ theorem forget {Symbol : Type}
       exact RayDiscovery.Growth.append ih p.occurrence q.occurrence
         hparent hfresh hmatching hbound
 
+/-- Every selected pair still denotes a locally compatible original
+    source-diagram link. This property rules out synthetic tree edges. -/
+theorem selected_in_original {Symbol : Type}
+    (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
+    {xs ys : List Nat} {chosen : List (Port × Port)}
+    (h : History catalog d xs chosen ys) :
+    ∀ pair ∈ chosen, OriginalPair catalog d pair.1 pair.2 := by
+  induction h with
+  | refl =>
+      intro pair hm
+      cases hm
+  | append previous p q hparent hfresh hwitness hbound ih =>
+      intro pair hm
+      rcases List.mem_append.mp hm with hold | hnew
+      · exact ih pair hold
+      · have hpair : pair = (p,q) := by simpa using hnew
+        subst pair
+        exact hwitness
+
 /-- Each non-root discovery adds exactly one selected ray pair. -/
 theorem chosen_count {Symbol : Type}
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
