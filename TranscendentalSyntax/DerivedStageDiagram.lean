@@ -95,7 +95,7 @@ private theorem graphConnected : graph.Connected := by
       · left; exact Fin.ext h
       · right
         apply Fin.ext
-        have hw : w.val < 2 := by simpa using w.isLt
+        have hw : w.val < 2 := by simp
         omega
     rcases split u with rfl | rfl
     · rcases split v with rfl | rfl
