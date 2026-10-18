@@ -90,5 +90,12 @@ theorem schedule_class_eq_iff
   · intro h
     exact Quotient.sound h
 
+theorem different_roots_distinct_classes
+    (a b : Candidate Symbol catalog)
+    (hroots : a.certificate.root ≠ b.certificate.root) :
+    scheduleClassOf a ≠ scheduleClassOf b := by
+  intro heq
+  exact hroots ((schedule_class_eq_iff a b).mp heq).1
+
 end WitnessScheduleOutput
 end TranscendentalSyntax
