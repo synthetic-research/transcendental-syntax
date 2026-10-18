@@ -426,6 +426,33 @@ theorem extended_first_edge_no_literal_fusion_trace :
     ⟨(0 : Fin 3), 0⟩
     (Or.inl rfl) (Or.inl rfl)
 
+
+/-- The permissively admissible two-edge fan is not an inconsistent
+equation problem: both underlying equations erase to the same
+nullary plain constant. Hence this is an obstruction within the
+*2022-correct* domain, not merely a malformed/unifiable toy graph. -/
+theorem extended_correct2022 : extendedOver.correct2022 := by
+  refine ⟨fun v x => ScopedTerm.var v x, ?_⟩
+  intro e
+  dsimp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+    extendedOver, presentedDiagramOver, extendedDiagram,
+    extendedPresentation, extendedMap, dependency, plusAt, minusAt,
+    IndexedRay.value, plus, minus, Term.underlying,
+    ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
+  apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
+  funext i
+  exact Fin.elim0 i
+
+/-- The witnessed conjunction for the 2022 diagram grammar:
+a correct diagram may have a chosen link for which no literal
+edge/port-preserving residual exists. This cannot be claimed for
+the ray-injective subtheory. -/
+theorem extended_correct_but_no_literal_fusion_trace :
+    extendedOver.correct2022 ∧
+      ¬ Nonempty (LiteralFusionPortTrace extendedOver (0 : Fin 2)) :=
+  ⟨extended_correct2022,
+    extended_first_edge_no_literal_fusion_trace⟩
+
 /-- The same fan is invalid under the 2020 ray-injective discipline.
 Thus ray-injectivity supplies an actual domain restriction sufficient
 to avoid this obstruction, while the 2022 simple-link rule does not. -/
