@@ -87,3 +87,4 @@ import TranscendentalSyntax.PrincipalActualisation
 import TranscendentalSyntax.ResidualListTransport
 import TranscendentalSyntax.PrincipalResidualLists
 import TranscendentalSyntax.ResidualInstanceQuotient
+import TranscendentalSyntax.CanonicalFiniteResidual
