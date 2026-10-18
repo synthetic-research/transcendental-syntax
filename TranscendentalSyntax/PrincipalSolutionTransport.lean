@@ -184,7 +184,7 @@ theorem DiagramOverIso.solutions_transport_forward
         (ScopedTerm.representativeConjugateSubst h.vertex ν θ)
         (ε.underlyingEquation (h.edge.forward e')).lhs at hs
     have hflip := hs.symm
-    simpa only [e', h.edge.rightInv] using hflip
+    simpa [ScopedEquation.Satisfied, e', h.edge.rightInv] using hflip
 
 /-- The converse transports ANY target solution back to the source,
 not merely the principal target solution. This establishes a genuine
