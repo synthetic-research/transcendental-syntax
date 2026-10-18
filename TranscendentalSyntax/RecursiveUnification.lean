@@ -23,13 +23,10 @@ open UnificationProgress UnificationTermination TotalUnification
 open UnificationObstructions
 
 /-- Structural recursive unification with proof-carrying outcomes. -/
-def decideBounded (N : Nat) (eqs : List (Equation Symbol))
-    (hbound : Within N eqs) : Result eqs := by
-  cases eqs with
-  | nil =>
-      exact .solved Term.var Derivation.empty
-  | cons e rest =>
-      rcases e with ⟨lhs,rhs⟩
+def decideBounded (N : Nat) :
+    (eqs : List (Equation Symbol)) → Within N eqs → Result eqs
+  | [], _ => .solved Term.var Derivation.empty
+  | (lhs,rhs)::rest, hbound => by
       by_cases heq : lhs = rhs
       · subst rhs
         have ht : Within N rest :=
