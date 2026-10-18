@@ -18,6 +18,7 @@ import TranscendentalSyntax.EquationRenaming
 import TranscendentalSyntax.EquationTransport
 import TranscendentalSyntax.EquationInvariance
 import TranscendentalSyntax.Fusion
+import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.Examples
 import TranscendentalSyntax.SaturationExamples
 import TranscendentalSyntax.FiniteModel.Term
