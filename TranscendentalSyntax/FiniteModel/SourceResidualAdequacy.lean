@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ReindexedResidual
+import TranscendentalSyntax.FiniteModel.ReindexedResidual
 
 /-!
 # Study 21 — Fixed-solution transport and source-to-generated adequacy

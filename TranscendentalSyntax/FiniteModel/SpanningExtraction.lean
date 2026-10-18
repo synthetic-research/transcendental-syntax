@@ -1,4 +1,4 @@
-import TranscendentalSyntax.OccurrenceLinearity
+import TranscendentalSyntax.FiniteModel.OccurrenceLinearity
 
 /-!
 # Connected-graph cut lemma for spanning-tree extraction (Study 20)

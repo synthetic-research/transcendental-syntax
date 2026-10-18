@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Term
+import TranscendentalSyntax.FiniteModel.Term
 
 /-!
 # Stellar syntax and occurrence-wise ray injectivity

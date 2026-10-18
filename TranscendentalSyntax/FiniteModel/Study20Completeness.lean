@@ -1,4 +1,4 @@
-import TranscendentalSyntax.GeneratedIncidence
+import TranscendentalSyntax.FiniteModel.GeneratedIncidence
 
 namespace TranscendentalSyntax
 namespace Study20Completeness

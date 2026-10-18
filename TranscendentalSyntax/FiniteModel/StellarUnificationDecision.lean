@@ -1,5 +1,5 @@
-import TranscendentalSyntax.UnificationDecision
-import TranscendentalSyntax.PrincipalResidual
+import TranscendentalSyntax.FiniteModel.UnificationDecision
+import TranscendentalSyntax.FiniteModel.PrincipalResidual
 
 /-!
 # Study 21 — Executable unification outcomes for stellar links

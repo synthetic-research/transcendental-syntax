@@ -1,4 +1,4 @@
-import TranscendentalSyntax.PositionProperties
+import TranscendentalSyntax.FiniteModel.PositionProperties
 
 /-!
 # Source ray-injectivity prevents reusing a discovery port

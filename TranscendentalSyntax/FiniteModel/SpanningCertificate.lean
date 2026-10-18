@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TreeGeneration
+import TranscendentalSyntax.FiniteModel.TreeGeneration
 
 /-!
 # Certified internal chords and finite spanning-tree decompositions

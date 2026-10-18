@@ -1,5 +1,5 @@
-import TranscendentalSyntax.FiniteUnification
-import TranscendentalSyntax.SourceResidualAdequacy
+import TranscendentalSyntax.FiniteModel.FiniteUnification
+import TranscendentalSyntax.FiniteModel.SourceResidualAdequacy
 
 /-!
 # Study 21 — Occurrence-scoped finite stellar unification

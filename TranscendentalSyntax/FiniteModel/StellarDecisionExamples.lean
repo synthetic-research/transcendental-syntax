@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationDecisionExamples
+import TranscendentalSyntax.FiniteModel.UnificationDecisionExamples
 
 /-!
 # Study 21 — An inconsistent but structurally well-formed stellar diagram

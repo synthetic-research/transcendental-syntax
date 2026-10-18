@@ -1,4 +1,4 @@
-import TranscendentalSyntax.GraphRenaming
+import TranscendentalSyntax.FiniteModel.GraphRenaming
 
 /-!
 # Conditional semantic transport under occurrence renaming

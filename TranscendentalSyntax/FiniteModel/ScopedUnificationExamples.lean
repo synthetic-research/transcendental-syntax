@@ -1,4 +1,4 @@
-import TranscendentalSyntax.PrincipalResidual
+import TranscendentalSyntax.FiniteModel.PrincipalResidual
 
 /-!
 # Study 21 — Two independent copies of one local variable

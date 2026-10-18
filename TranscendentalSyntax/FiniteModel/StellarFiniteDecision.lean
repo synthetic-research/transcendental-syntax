@@ -1,5 +1,5 @@
-import TranscendentalSyntax.UnificationFuel
-import TranscendentalSyntax.StellarUnificationDecision
+import TranscendentalSyntax.FiniteModel.UnificationFuel
+import TranscendentalSyntax.FiniteModel.StellarUnificationDecision
 
 /-!
 # Study 21 — Eventual certified decisions for finite stellar diagrams
