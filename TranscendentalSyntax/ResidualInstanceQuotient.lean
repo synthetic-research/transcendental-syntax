@@ -82,7 +82,9 @@ theorem mutual_trans (a b c : List (Port × Ray Symbol))
 def residualSetoid (Symbol : Type) :
     Setoid (List (Port × Ray Symbol)) where
   r := MutualInstances
-  iseqv := ⟨mutual_refl, mutual_symm, mutual_trans⟩
+  iseqv := ⟨(fun a => mutual_refl a),
+    (fun a b h => mutual_symm a b h),
+    (fun a b c hab hbc => mutual_trans a b c hab hbc)⟩
 
 def ResidualClass (Symbol : Type) : Type :=
   Quotient (residualSetoid Symbol)
