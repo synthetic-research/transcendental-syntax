@@ -17,9 +17,11 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `ConstellationRenaming` | Raw-star and constellation renaming and alpha-class invariance | `Syntax` |
 | `ConstellationQuotient` | Quotient representative existence and characterization by bijective renaming | `ConstellationRenaming` |
 | `Duality` | Selected colours, duality, duality invariance under α-renaming | `ConstellationRenaming` |
+| `DualitySubstitutionCounterexample` | Concrete source-syntax failure of duality preservation under **arbitrary** substitutions; not a counterexample to correct-diagram principal fusion | `Duality` |
 | `Diagrams` | Dependency edges, graph homomorphisms, selected ray ports, valid diagram presentations | `Duality` |
 | `ContractionCarrier` | Selected-edge deletion, merged-vertex carrier, contracted-edge endpoints and walks; proved connectivity and self-loop vertex bijection | `Diagrams`, `Indexing` |
 | `ContractionReindex` | `ContractionFinIndex` certificates and honest `FiniteMultigraph` with proven connectivity *given* bijections | `ContractionCarrier` |
+| `ContractionFinIndexTotal` | Candidate unconditional numeric reindexing of a contracted graph, distinguishing self-loops from distinct-vertex contractions; dependent on CI validation | `ContractionReindex`, `FusionFinPositions` |
 | `RayLinkInterpretations` | Comparison of template-indexed and diagram-occurrence-indexed simple ray-link graphs; source-admissibility identity audit | `Diagrams` |
 | `DiagramRenaming` | Transport of indexed rays, dependency edges, and diagram presentations | `Diagrams` |
 | `Indexing` | Generic invertible index maps (`IndexIso`) independent of graph and fusion semantics | — |
@@ -32,6 +34,8 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `DiagramIncidence` | Injective edge-end-to-port assignment, including both ends of a graph loop; proved equivalent to ray injectivity **on already simple diagrams** | `RayInjectivity` |
 | `ContractionIncidence` | Surviving edge-end port trace and injectivity; residual port-incidence/free-status equivalence relative to old occurrence ports | `ContractionCarrier`, `DiagramIncidence` |
 | `ContractionRayPorts` | Exact surviving ray-port bijection onto contracted vertex carrier, preserving edge-end locations and injectivity | `ContractionIncidence` |
+| `ContractionOccurrenceStars` | Occurrence-indexed substituted `RawStar`s for all old vertices, disjoint from original source-template inventory; concrete new indexed port rays and exact coloured term values | `FusionCanonical`, `ContractionReindex`, `ContractionStarTerms` |
+| `ContractionResidualEdges` | Construct full graph homomorphism and valid presented diagram from explicit **new** edge ray, duality, and faithful-position witnesses; proof obligations remain input data | `ContractionOccurrenceStars`, `DiagramIncidence` |
 | `ContractionStarTerms` | Exact free-ray index bijection and coloured value equality; source lookup valid/unique for all retained edge ends | `ContractionRayPorts`, `Actualisation` |
 | `ContractionSourceLabels` | Conditional global-template deletion obstruction; defined source labels under candidate nondeleting fresh template (requires a fresh index) | `ContractionRayPorts`, `ContractionReindex` |
 | `ContractionFreshIndex` | Shift source template indices into positive Nat, reserve zero, preserve original graph homomorphism and source-star labels | `ContractionSourceLabels` |
