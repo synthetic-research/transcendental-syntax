@@ -292,4 +292,36 @@ theorem DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation
   exact ScopedTerm.subst_identity (δ.freeRayTerm p)
 
 
+
+/-- Two principal solutions need not produce literally equal
+presentations of their residual stars, but each residual family is
+a uniform substitution instance of the other. This is the precise
+witness-relative statement available *before* quotienting residual
+stars by a justified notion of output equivalence. -/
+theorem DiagramOver.PrincipalProblemSolution.actualisations_mutual_instances
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
+    (u v : δ.PrincipalProblemSolution) :
+    (∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
+        Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
+      ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+        ScopedTerm.subst μ (u.actualisation p) = v.actualisation p) ∧
+    (∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
+        Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
+      ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+        ScopedTerm.subst μ (v.actualisation p) = u.actualisation p) := by
+  constructor
+  · exact u.actualisation_factor v.substitution v.solves
+  · exact v.actualisation_factor u.substitution u.solves
+
+/-- In a closed diagram there is no free-ray output index. This
+remains true in the permissive 2022 theory, where a closed diagram
+can nonetheless be correct (unlike under the 2020 criterion). -/
+theorem DiagramOver.no_actualisation_index_of_closed
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
+    (hc : DiagramClosed δ) :
+    IsEmpty {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+  ⟨fun p => hc ⟨p.val, p.property⟩⟩
+
 end TranscendentalSyntax.SourceStellar
