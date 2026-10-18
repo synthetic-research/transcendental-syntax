@@ -68,3 +68,4 @@ import TranscendentalSyntax.StellarUnificationDecision
 import TranscendentalSyntax.UnificationDecisionExamples
 import TranscendentalSyntax.StellarDecisionExamples
 import TranscendentalSyntax.UnificationProgress
+import TranscendentalSyntax.UnificationWeight
