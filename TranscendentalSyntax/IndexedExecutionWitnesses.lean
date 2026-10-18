@@ -60,5 +60,27 @@ def successfulCandidates [DecidableEq Symbol]
     List (Candidate Symbol catalog) :=
   ws.filter (fun w => (output w).isSome)
 
+
+theorem censusFrom_length [DecidableEq Symbol]
+    {catalog : List (Star Symbol)}
+    (start : Nat) (ws : List (Candidate Symbol catalog)) :
+    (censusFrom start ws).length =
+      (successfulCandidates ws).length := by
+  induction ws generalizing start with
+  | nil => rfl
+  | cons w ws ih =>
+      cases h : output w with
+      | none =>
+          simpa [censusFrom, successfulCandidates, h]
+            using ih (start + 1)
+      | some α =>
+          simp [censusFrom, successfulCandidates, h, ih (start + 1)]
+
+theorem multiplicity_eq_successful_count [DecidableEq Symbol]
+    {catalog : List (Star Symbol)}
+    (ws : List (Candidate Symbol catalog)) :
+    multiplicity ws = (successfulCandidates ws).length :=
+  censusFrom_length 0 ws
+
 end IndexedExecutionWitnesses
 end TranscendentalSyntax
