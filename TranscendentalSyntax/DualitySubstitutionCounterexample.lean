@@ -54,5 +54,7 @@ theorem not_dual_after : ¬ Dual A (Term.subst θ plus) (Term.subst θ minus) :=
   rintro ⟨_, _, η, heq⟩
   simp [plus, minus, θ, c1, c2, Term.rename,
     Term.opposite, Term.subst] at heq
+  have hc := congrFun heq.2 (0 : Fin 1)
+  cases hc
 
 end TranscendentalSyntax.SourceStellar.DualitySubstitutionCounterexample
