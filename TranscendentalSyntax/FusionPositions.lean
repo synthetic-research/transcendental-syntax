@@ -61,4 +61,25 @@ theorem fusionRayPositions_singletons_empty :
   · have h : p.val = (0 : Fin 1) := Fin.ext (by omega)
     exact p.property h
 
+/-- Contraction of a graph self-loop uses *one* source star.
+Both selected ray positions are removed from that single indexed family:
+there is no disjoint union of two copies of the same occurrence. -/
+abbrev LoopFusionPositions {n : Nat}
+    (j k : Fin n) :=
+  {a : Fin n // a ≠ j ∧ a ≠ k}
+
+/-- The loop case retains exactly the original ray positions other
+than the two consumed positions, without ever duplicating a star. -/
+def LoopPositionSurvives {n : Nat}
+    (j k : Fin n) (a : Fin n) : Prop :=
+  a ≠ j ∧ a ≠ k
+
+/-- As with ordinary fusion, the loop inventory is a mathematical
+subtype of the original indexed star, not a quotient by ray values. -/
+def loopFusionPositionsIso {n : Nat}
+    (j k : Fin n) :
+    IndexIso (LoopFusionPositions j k)
+      {a : Fin n // LoopPositionSurvives j k a} :=
+  IndexIso.identity _
+
 end TranscendentalSyntax.SourceStellar
