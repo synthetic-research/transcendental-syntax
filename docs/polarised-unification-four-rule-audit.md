@@ -119,6 +119,16 @@ It is **ground** and is **erased-satisfiable**, but *Clear* cannot apply (syntac
 
 This is separate from the **fully ordinary neutral-signature** Martelli–Montanari algorithm in Appendix B, for which the source's soundness and completeness claims remain unchallenged.
 
+### 2.6 Underlying structural reason: strict compatibility is not substitution-stable
+
+The relation \(\mathcal C\) includes \(X\,\mathcal C\,X\), but for the substitution \(\theta(X)=+a\) one has
+\[
+\theta(X)=+a\not\mathcal C+a=\theta(X).
+\]
+Therefore \(\mathcal C\) is **not preserved by arbitrary substitution**. It also fails transitivity: \(+a\,\mathcal C\,-a\) and \(-a\,\mathcal C\,+a\), but \(+a\not\mathcal C+a\). Standard Replace arguments use **equality's transitivity** and its congruence under substitution; neither fact transfers to \(\mathcal C\).
+
+This explains why the counterexample in §2.4 is structural rather than an accidental choice of constants. It also makes precise why a *successful rewrite run*, a *substitution satisfying source equations*, and a *post-substitution compatible ray pair* must be given separate definitions.
+
 ## 3. One independent finite check (diagnostic only)
 
 The ground cases of §§2.1 and 2.4 were independently enumerated over the **three** allowed nullary images of \(X\), namely \(\{a,+a,-a\}\), in this research turn:
