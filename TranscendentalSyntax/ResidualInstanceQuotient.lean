@@ -30,10 +30,10 @@ theorem instantiateList_id (rs : List (Port × Ray Symbol)) :
       simp [instantiateList, instantiateRay, Term.subst_id, ih]
 
 theorem instantiateList_comp
-    (theta psi : Nat → Term Symbol)
+    (θ ψ : Nat → Term Symbol)
     (rs : List (Port × Ray Symbol)) :
-    instantiateList psi (instantiateList theta rs) =
-      instantiateList (fun x => Term.subst psi (theta x)) rs := by
+    instantiateList ψ (instantiateList θ rs) =
+      instantiateList (fun x => Term.subst ψ (θ x)) rs := by
   induction rs with
   | nil => rfl
   | cons item tail ih =>
@@ -44,9 +44,9 @@ theorem instantiateList_comp
 /-- Mutual instantiation by two global address substitutions. -/
 def MutualInstances
     (a b : List (Port × Ray Symbol)) : Prop :=
-  ∃ theta psi : Nat → Term Symbol,
-    b = instantiateList theta a ∧
-    a = instantiateList psi b
+  ∃ θ ψ : Nat → Term Symbol,
+    b = instantiateList θ a ∧
+    a = instantiateList ψ b
 
 theorem mutual_refl (a : List (Port × Ray Symbol)) :
     MutualInstances a a := by
@@ -56,26 +56,26 @@ theorem mutual_refl (a : List (Port × Ray Symbol)) :
 
 theorem mutual_symm (a b : List (Port × Ray Symbol))
     (h : MutualInstances a b) : MutualInstances b a := by
-  obtain ⟨theta, psi, hab, hba⟩ := h
-  exact ⟨psi, theta, hba, hab⟩
+  obtain ⟨θ, ψ, hab, hba⟩ := h
+  exact ⟨ψ, θ, hba, hab⟩
 
 theorem mutual_trans (a b c : List (Port × Ray Symbol))
     (hab : MutualInstances a b) (hbc : MutualInstances b c) :
     MutualInstances a c := by
-  obtain ⟨theta, psi, h_ab, h_ba⟩ := hab
-  obtain ⟨eta, zeta, h_bc, h_cb⟩ := hbc
-  refine ⟨(fun x => Term.subst eta (theta x)),
-    (fun x => Term.subst psi (zeta x)), ?_, ?_⟩
+  obtain ⟨θ, ψ, h_ab, h_ba⟩ := hab
+  obtain ⟨η, ζ, h_bc, h_cb⟩ := hbc
+  refine ⟨(fun x => Term.subst η (θ x)),
+    (fun x => Term.subst ψ (ζ x)), ?_, ?_⟩
   · calc
-      c = instantiateList eta b := h_bc
-      _ = instantiateList eta (instantiateList theta a) := by rw [h_ab]
-      _ = instantiateList (fun x => Term.subst eta (theta x)) a :=
-        instantiateList_comp theta eta a
+      c = instantiateList η b := h_bc
+      _ = instantiateList η (instantiateList θ a) := by rw [h_ab]
+      _ = instantiateList (fun x => Term.subst η (θ x)) a :=
+        instantiateList_comp θ η a
   · calc
-      a = instantiateList psi b := h_ba
-      _ = instantiateList psi (instantiateList zeta c) := by rw [h_cb]
-      _ = instantiateList (fun x => Term.subst psi (zeta x)) c :=
-        instantiateList_comp zeta psi c
+      a = instantiateList ψ b := h_ba
+      _ = instantiateList ψ (instantiateList ζ c) := by rw [h_cb]
+      _ = instantiateList (fun x => Term.subst ψ (ζ x)) c :=
+        instantiateList_comp ζ ψ c
 
 /-- The mathematically justified quotient of ordered indexed residuals.
     It retains port provenance; only address substitution is quotiented. -/
@@ -96,17 +96,17 @@ def classOf (rs : List (Port × Ray Symbol)) : ResidualClass Symbol :=
     class, independently of its variable-choice or elimination order. -/
 theorem principal_class_invariant
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    (mu nu : Nat → Term Symbol)
-    (hmu : Principal (constraints catalog d) mu)
-    (hnu : Principal (constraints catalog d) nu) :
+    (μ ν : Nat → Term Symbol)
+    (hμ : Principal (constraints catalog d) μ)
+    (hν : Principal (constraints catalog d) ν) :
     classOf (OccurrenceResidual.residualWith catalog d
-      (fun occ x => mu (encode occ x))) =
+      (fun occ x => μ (encode occ x))) =
     classOf (OccurrenceResidual.residualWith catalog d
-      (fun occ x => nu (encode occ x))) := by
+      (fun occ x => ν (encode occ x))) := by
   apply Quotient.sound
-  obtain ⟨theta, psi, hnuList, hmuList⟩ :=
-    principal_lists_mutual_instances catalog d mu nu hmu hnu
-  exact ⟨theta, psi, hnuList, hmuList⟩
+  obtain ⟨θ, ψ, hνList, hμList⟩ :=
+    principal_lists_mutual_instances catalog d μ ν hμ hν
+  exact ⟨θ, ψ, hνList, hμList⟩
 
 end ResidualInstanceQuotient
 end TranscendentalSyntax

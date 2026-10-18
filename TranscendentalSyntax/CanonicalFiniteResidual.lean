@@ -26,40 +26,40 @@ def actualise [DecidableEq Symbol]
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram) :
     Option (ResidualClass Symbol) :=
   match TotalExecutableUnifier.solve (constraints catalog d) with
-  | .solved mu _ =>
+  | .solved μ _ =>
       some (classOf (OccurrenceResidual.residualWith catalog d
-        (fun occ x => mu (encode occ x))))
+        (fun occ x => μ (encode occ x))))
   | .impossible _ => none
 
 /-- Every independently certified principal solution produces exactly
     the class returned by the executable algorithm. -/
 theorem actualise_eq_of_principal [DecidableEq Symbol]
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    (nu : Nat → Term Symbol)
-    (hnu : Principal (constraints catalog d) nu) :
+    (ν : Nat → Term Symbol)
+    (hν : Principal (constraints catalog d) ν) :
     actualise catalog d =
       some (classOf (OccurrenceResidual.residualWith catalog d
-        (fun occ x => nu (encode occ x)))) := by
+        (fun occ x => ν (encode occ x)))) := by
   unfold actualise
   cases hresult : TotalExecutableUnifier.solve
       (constraints catalog d) with
-  | solved mu cert =>
+  | solved μ cert =>
       have hc := principal_class_invariant
-        catalog d mu nu (Derivation.principal cert) hnu
+        catalog d μ ν (Derivation.principal cert) hν
       simpa only [hc]
   | impossible refutation =>
-      exact False.elim (refutation nu hnu.1)
+      exact False.elim (refutation ν hν.1)
 
 /-- A concrete successful derivation determines the abstract output
     independently of any choices made by the runtime unifier. -/
 theorem actualise_eq_of_derivation [DecidableEq Symbol]
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    (nu : Nat → Term Symbol)
-    (hnu : Derivation (constraints catalog d) nu) :
+    (ν : Nat → Term Symbol)
+    (hν : Derivation (constraints catalog d) ν) :
     actualise catalog d =
       some (classOf (OccurrenceResidual.residualWith catalog d
-        (fun occ x => nu (encode occ x)))) :=
-  actualise_eq_of_principal catalog d nu (Derivation.principal hnu)
+        (fun occ x => ν (encode occ x)))) :=
+  actualise_eq_of_principal catalog d ν (Derivation.principal hν)
 
 /-- A quotiented residual still exposes its precise ordered port list,
     including repeated observations at distinct indices. -/
@@ -67,9 +67,9 @@ def portProfile (r : ResidualClass Symbol) : List Port :=
   Quotient.lift (fun rs : List (Port × Ray Symbol) => rs.map Prod.fst)
     (by
       intro a b hab
-      obtain ⟨theta, _, h, _⟩ := hab
+      obtain ⟨θ, _, h, _⟩ := hab
       rw [h]
-      exact (ResidualListTransport.instantiateList_ports theta a).symm) r
+      exact (ResidualListTransport.instantiateList_ports θ a).symm) r
 
 end CanonicalFiniteResidual
 end TranscendentalSyntax

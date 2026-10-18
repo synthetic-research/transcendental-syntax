@@ -25,69 +25,69 @@ variable {Symbol : Type}
     concrete ordered list by a common factor in each direction. -/
 theorem principal_lists_mutual_instances
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    (mu nu : Nat → Term Symbol)
-    (hmu : Principal (constraints catalog d) mu)
-    (hnu : Principal (constraints catalog d) nu) :
-    ∃ theta psi : Nat → Term Symbol,
+    (μ ν : Nat → Term Symbol)
+    (hμ : Principal (constraints catalog d) μ)
+    (hν : Principal (constraints catalog d) ν) :
+    ∃ θ ψ : Nat → Term Symbol,
       OccurrenceResidual.residualWith catalog d
-          (fun occ x => nu (encode occ x)) =
-        instantiateList theta
+          (fun occ x => ν (encode occ x)) =
+        instantiateList θ
           (OccurrenceResidual.residualWith catalog d
-            (fun occ x => mu (encode occ x))) ∧
+            (fun occ x => μ (encode occ x))) ∧
       OccurrenceResidual.residualWith catalog d
-          (fun occ x => mu (encode occ x)) =
-        instantiateList psi
+          (fun occ x => μ (encode occ x)) =
+        instantiateList ψ
           (OccurrenceResidual.residualWith catalog d
-            (fun occ x => nu (encode occ x))) := by
-  obtain ⟨theta, psi, htheta, hpsi⟩ :=
-    principal_mutual_factors (constraints catalog d) mu nu hmu hnu
-  refine ⟨theta, psi, ?_, ?_⟩
+            (fun occ x => ν (encode occ x))) := by
+  obtain ⟨θ, ψ, hθ, hψ⟩ :=
+    principal_mutual_factors (constraints catalog d) μ ν hμ hν
+  refine ⟨θ, ψ, ?_, ?_⟩
   · have henv :
-        (fun occ x => nu (encode occ x)) =
-          (fun occ x => Term.subst theta (mu (encode occ x))) := by
+        (fun occ x => ν (encode occ x)) =
+          (fun occ x => Term.subst θ (μ (encode occ x))) := by
       funext occ x
-      exact htheta (encode occ x)
+      exact hθ (encode occ x)
     rw [henv]
     exact residualWith_postcompose catalog d
-      (fun occ x => mu (encode occ x)) theta
+      (fun occ x => μ (encode occ x)) θ
   · have henv :
-        (fun occ x => mu (encode occ x)) =
-          (fun occ x => Term.subst psi (nu (encode occ x))) := by
+        (fun occ x => μ (encode occ x)) =
+          (fun occ x => Term.subst ψ (ν (encode occ x))) := by
       funext occ x
-      exact hpsi (encode occ x)
+      exact hψ (encode occ x)
     rw [henv]
     exact residualWith_postcompose catalog d
-      (fun occ x => nu (encode occ x)) psi
+      (fun occ x => ν (encode occ x)) ψ
 
 /-- Even when instantiated ray values differ, the order and number
     of surviving indexed ports are exactly the same. -/
 theorem principal_ports_equal
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    (mu nu : Nat → Term Symbol)
-    (hmu : Principal (constraints catalog d) mu)
-    (hnu : Principal (constraints catalog d) nu) :
+    (μ ν : Nat → Term Symbol)
+    (hμ : Principal (constraints catalog d) μ)
+    (hν : Principal (constraints catalog d) ν) :
     (OccurrenceResidual.residualWith catalog d
-      (fun occ x => nu (encode occ x))).map Prod.fst =
+      (fun occ x => ν (encode occ x))).map Prod.fst =
     (OccurrenceResidual.residualWith catalog d
-      (fun occ x => mu (encode occ x))).map Prod.fst := by
-  obtain ⟨theta, _, htheta, _⟩ :=
-    principal_lists_mutual_instances catalog d mu nu hmu hnu
-  rw [htheta]
-  exact instantiateList_ports theta _
+      (fun occ x => μ (encode occ x))).map Prod.fst := by
+  obtain ⟨θ, _, hθ, _⟩ :=
+    principal_lists_mutual_instances catalog d μ ν hμ hν
+  rw [hθ]
+  exact instantiateList_ports θ _
 
 theorem principal_lengths_equal
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    (mu nu : Nat → Term Symbol)
-    (hmu : Principal (constraints catalog d) mu)
-    (hnu : Principal (constraints catalog d) nu) :
+    (μ ν : Nat → Term Symbol)
+    (hμ : Principal (constraints catalog d) μ)
+    (hν : Principal (constraints catalog d) ν) :
     (OccurrenceResidual.residualWith catalog d
-      (fun occ x => nu (encode occ x))).length =
+      (fun occ x => ν (encode occ x))).length =
     (OccurrenceResidual.residualWith catalog d
-      (fun occ x => mu (encode occ x))).length := by
-  obtain ⟨theta, _, htheta, _⟩ :=
-    principal_lists_mutual_instances catalog d mu nu hmu hnu
-  rw [htheta]
-  exact instantiateList_length theta _
+      (fun occ x => μ (encode occ x))).length := by
+  obtain ⟨θ, _, hθ, _⟩ :=
+    principal_lists_mutual_instances catalog d μ ν hμ hν
+  rw [hθ]
+  exact instantiateList_length θ _
 
 end PrincipalResidualLists
 end TranscendentalSyntax

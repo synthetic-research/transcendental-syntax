@@ -20,9 +20,9 @@ of distinct execution witnesses.
 
 ```
 residualWith catalog d
-    (fun occ x => Term.subst theta (rho occ x))
+    (fun occ x => Term.subst θ (ρ occ x))
   =
-instantiateList theta (residualWith catalog d rho)
+instantiateList θ (residualWith catalog d ρ)
 ```
 
 This is an equality of **ordered lists of indexed ports and rays**.
@@ -41,12 +41,12 @@ and the number of residual observations.
 The verified theorem
 `PrincipalResidualLists.principal_lists_mutual_instances` combines
 list-wide transport with the previously proved universal property of
-MGUs. For two principal solutions `mu` and `nu` of the same finite
-link equations, there are global factors `theta` and `psi`:
+MGUs. For two principal solutions `μ` and `ν` of the same finite
+link equations, there are global factors `θ` and `ψ`:
 
 ```
-R_nu = instantiateList theta R_mu
-R_mu = instantiateList psi R_nu
+R_ν = instantiateList θ R_μ
+R_μ = instantiateList ψ R_ν
 ```
 
 The factors are chosen once for the whole list, not independently

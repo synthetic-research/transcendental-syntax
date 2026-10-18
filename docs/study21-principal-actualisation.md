@@ -6,13 +6,13 @@
 unifiers of the same finite first-order stellar link-equation system induce
 **mutually instantiable indexed residual observations**.
 
-For two principal unifiers `mu` and `nu` of the compiled constraints
+For two principal unifiers `μ` and `ν` of the compiled constraints
 `constraints catalog d`, the theorem `principal_mutual_factors` establishes
-global factor substitutions `theta` and `psi` satisfying:
+global factor substitutions `θ` and `ψ` satisfying:
 
 ```
-forall x, nu x = Term.subst theta (mu x)
-forall x, mu x = Term.subst psi (nu x)
+forall x, ν x = Term.subst θ (μ x)
+forall x, μ x = Term.subst ψ (ν x)
 ```
 
 Crucially, these are **common** factors, not separately chosen factors
@@ -20,7 +20,7 @@ for each residual ray.
 
 The theorem `principal_residual_mutual_instances` transports those same
 substitutions to every indexed free port: a residual ray computed from
-`nu` is an instance of the corresponding ray computed from `mu`, and
+`ν` is an instance of the corresponding ray computed from `μ`, and
 conversely. The free port index is unchanged in both directions; distinct
 ports are not merged even when instantiated ray values coincide.
 

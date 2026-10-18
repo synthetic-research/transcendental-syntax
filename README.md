@@ -124,6 +124,8 @@ A GitHub Actions workflow checks the same build on pushes and pull requests.
 
 Use UK English in explanatory text and documentation. Existing Lean identifiers, file paths, and external API names keep their spelling for compatibility.
 
+Use Greek Unicode identifiers for mathematical metavariables in Lean proofs and research notation (e.g. `μ`, `ν`, `σ`, `ρ`, `θ`, `ψ`, `η`, `ζ`; hypotheses `hμ`, `hν`). Keep descriptive declaration and public API names unchanged. ASCII transliterations in external identifiers are left intact for compatibility.
+
 ## Research methodology
 
 1. Record an exact definition and its source before proving results.

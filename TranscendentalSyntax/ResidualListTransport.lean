@@ -13,12 +13,12 @@ namespace ResidualListTransport
 
 variable {Symbol : Type}
 
-def instantiateRay (theta : Nat → Term Symbol) (ray : Ray Symbol) : Ray Symbol :=
-  {ray with address := Term.subst theta ray.address}
+def instantiateRay (θ : Nat → Term Symbol) (ray : Ray Symbol) : Ray Symbol :=
+  {ray with address := Term.subst θ ray.address}
 
-def instantiateList (theta : Nat → Term Symbol)
+def instantiateList (θ : Nat → Term Symbol)
     (rs : List (Port × Ray Symbol)) : List (Port × Ray Symbol) :=
-  rs.map (fun item => (item.1, instantiateRay theta item.2))
+  rs.map (fun item => (item.1, instantiateRay θ item.2))
 
 private theorem map_filterMap (xs : List α) (f : α → Option β)
     (g : β → γ) :
@@ -42,11 +42,11 @@ private theorem map_flatMap (xs : List α) (f : α → List β)
 
 theorem residualWith_postcompose
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    (rho : Nat → Nat → Term Symbol) (theta : Nat → Term Symbol) :
+    (ρ : Nat → Nat → Term Symbol) (θ : Nat → Term Symbol) :
     OccurrenceResidual.residualWith catalog d
-        (fun occ x => Term.subst theta (rho occ x)) =
-      instantiateList theta
-        (OccurrenceResidual.residualWith catalog d rho) := by
+        (fun occ x => Term.subst θ (ρ occ x)) =
+      instantiateList θ
+        (OccurrenceResidual.residualWith catalog d ρ) := by
   unfold OccurrenceResidual.residualWith instantiateList
   rw [map_flatMap]
   congr 1
@@ -71,13 +71,13 @@ theorem residualWith_postcompose
                     simp [hused, hray, instantiateRay, Term.subst_comp]
 
 theorem instantiateList_ports
-    (theta : Nat → Term Symbol) (rs : List (Port × Ray Symbol)) :
-    (instantiateList theta rs).map Prod.fst = rs.map Prod.fst := by
+    (θ : Nat → Term Symbol) (rs : List (Port × Ray Symbol)) :
+    (instantiateList θ rs).map Prod.fst = rs.map Prod.fst := by
   simp [instantiateList, List.map_map]
 
 theorem instantiateList_length
-    (theta : Nat → Term Symbol) (rs : List (Port × Ray Symbol)) :
-    (instantiateList theta rs).length = rs.length := by
+    (θ : Nat → Term Symbol) (rs : List (Port × Ray Symbol)) :
+    (instantiateList θ rs).length = rs.length := by
   simp [instantiateList]
 
 end ResidualListTransport

@@ -22,69 +22,69 @@ variable {Symbol : Type}
 /-- Each principal solution factors through the other. -/
 theorem principal_mutual_factors
     (eqs : List (Equation Symbol))
-    (mu nu : Nat → Term Symbol)
-    (hmu : Principal eqs mu) (hnu : Principal eqs nu) :
-    ∃ theta psi : Nat → Term Symbol,
-      (∀ x, nu x = Term.subst theta (mu x)) ∧
-      (∀ x, mu x = Term.subst psi (nu x)) := by
-  obtain ⟨theta, htheta⟩ := hmu.2 nu hnu.1
-  obtain ⟨psi, hpsi⟩ := hnu.2 mu hmu.1
-  exact ⟨theta, psi, htheta, hpsi⟩
+    (μ ν : Nat → Term Symbol)
+    (hμ : Principal eqs μ) (hν : Principal eqs ν) :
+    ∃ θ ψ : Nat → Term Symbol,
+      (∀ x, ν x = Term.subst θ (μ x)) ∧
+      (∀ x, μ x = Term.subst ψ (ν x)) := by
+  obtain ⟨θ, hθ⟩ := hμ.2 ν hν.1
+  obtain ⟨ψ, hψ⟩ := hν.2 μ hμ.1
+  exact ⟨θ, ψ, hθ, hψ⟩
 
 /-- At all free ports, principal residuals are mutual instances.
     Both factors are chosen once for the entire diagram. -/
 theorem principal_residual_mutual_instances
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    (mu nu : Nat → Term Symbol)
-    (hmu : Principal (constraints catalog d) mu)
-    (hnu : Principal (constraints catalog d) nu) :
-    ∃ theta psi : Nat → Term Symbol,
+    (μ ν : Nat → Term Symbol)
+    (hμ : Principal (constraints catalog d) μ)
+    (hν : Principal (constraints catalog d) ν) :
+    ∃ θ ψ : Nat → Term Symbol,
       (∀ p r,
-        FreeRayAt catalog d (fun occ x => nu (encode occ x)) p r →
+        FreeRayAt catalog d (fun occ x => ν (encode occ x)) p r →
         ∃ q,
           FreeRayAt catalog d
-            (fun occ x => mu (encode occ x)) p q ∧
-          r = {q with address := Term.subst theta q.address}) ∧
+            (fun occ x => μ (encode occ x)) p q ∧
+          r = {q with address := Term.subst θ q.address}) ∧
       (∀ p r,
-        FreeRayAt catalog d (fun occ x => mu (encode occ x)) p r →
+        FreeRayAt catalog d (fun occ x => μ (encode occ x)) p r →
         ∃ q,
           FreeRayAt catalog d
-            (fun occ x => nu (encode occ x)) p q ∧
-          r = {q with address := Term.subst psi q.address}) := by
-  obtain ⟨theta, psi, htheta, hpsi⟩ :=
-    principal_mutual_factors (constraints catalog d) mu nu hmu hnu
-  refine ⟨theta, psi, ?_, ?_⟩
+            (fun occ x => ν (encode occ x)) p q ∧
+          r = {q with address := Term.subst ψ q.address}) := by
+  obtain ⟨θ, ψ, hθ, hψ⟩ :=
+    principal_mutual_factors (constraints catalog d) μ ν hμ hν
+  refine ⟨θ, ψ, ?_, ?_⟩
   · intro p r hr
     exact PrincipalResidual.free_ray_factor_at
-      catalog d mu (fun occ x => nu (encode occ x)) theta
-      (fun occ x => htheta (encode occ x)) p r hr
+      catalog d μ (fun occ x => ν (encode occ x)) θ
+      (fun occ x => hθ (encode occ x)) p r hr
   · intro p r hr
     exact PrincipalResidual.free_ray_factor_at
-      catalog d nu (fun occ x => mu (encode occ x)) psi
-      (fun occ x => hpsi (encode occ x)) p r hr
+      catalog d ν (fun occ x => μ (encode occ x)) ψ
+      (fun occ x => hψ (encode occ x)) p r hr
 
 /-- Two independent proof-certified successful derivations have
     mutually instantiable residual observations at the same ports. -/
 theorem derivations_residual_mutual_instances
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    (mu nu : Nat → Term Symbol)
-    (hmu : Derivation (constraints catalog d) mu)
-    (hnu : Derivation (constraints catalog d) nu) :
-    ∃ theta psi : Nat → Term Symbol,
+    (μ ν : Nat → Term Symbol)
+    (hμ : Derivation (constraints catalog d) μ)
+    (hν : Derivation (constraints catalog d) ν) :
+    ∃ θ ψ : Nat → Term Symbol,
       (∀ p r,
-        FreeRayAt catalog d (fun occ x => nu (encode occ x)) p r →
+        FreeRayAt catalog d (fun occ x => ν (encode occ x)) p r →
         ∃ q,
           FreeRayAt catalog d
-            (fun occ x => mu (encode occ x)) p q ∧
-          r = {q with address := Term.subst theta q.address}) ∧
+            (fun occ x => μ (encode occ x)) p q ∧
+          r = {q with address := Term.subst θ q.address}) ∧
       (∀ p r,
-        FreeRayAt catalog d (fun occ x => mu (encode occ x)) p r →
+        FreeRayAt catalog d (fun occ x => μ (encode occ x)) p r →
         ∃ q,
           FreeRayAt catalog d
-            (fun occ x => nu (encode occ x)) p q ∧
-          r = {q with address := Term.subst psi q.address}) := by
-  exact principal_residual_mutual_instances catalog d mu nu
-    (Derivation.principal hmu) (Derivation.principal hnu)
+            (fun occ x => ν (encode occ x)) p q ∧
+          r = {q with address := Term.subst ψ q.address}) := by
+  exact principal_residual_mutual_instances catalog d μ ν
+    (Derivation.principal hμ) (Derivation.principal hν)
 
 /-- The fuel-free solver's principal output agrees, in the mutual-
     instance sense, with any independently certified principal output.
@@ -92,32 +92,32 @@ theorem derivations_residual_mutual_instances
 theorem executable_residual_mutual_instances
     [DecidableEq Symbol]
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
-    (nu : Nat → Term Symbol)
-    (hnu : Derivation (constraints catalog d) nu) :
+    (ν : Nat → Term Symbol)
+    (hν : Derivation (constraints catalog d) ν) :
     match TotalExecutableUnifier.solve (constraints catalog d) with
-    | .solved mu _ =>
-        ∃ theta psi : Nat → Term Symbol,
+    | .solved μ _ =>
+        ∃ θ ψ : Nat → Term Symbol,
           (∀ p r,
             FreeRayAt catalog d
-              (fun occ x => nu (encode occ x)) p r →
+              (fun occ x => ν (encode occ x)) p r →
             ∃ q,
               FreeRayAt catalog d
-                (fun occ x => mu (encode occ x)) p q ∧
-              r = {q with address := Term.subst theta q.address}) ∧
+                (fun occ x => μ (encode occ x)) p q ∧
+              r = {q with address := Term.subst θ q.address}) ∧
           (∀ p r,
             FreeRayAt catalog d
-              (fun occ x => mu (encode occ x)) p r →
+              (fun occ x => μ (encode occ x)) p r →
             ∃ q,
               FreeRayAt catalog d
-                (fun occ x => nu (encode occ x)) p q ∧
-              r = {q with address := Term.subst psi q.address})
+                (fun occ x => ν (encode occ x)) p q ∧
+              r = {q with address := Term.subst ψ q.address})
     | .impossible _ => False := by
   cases hrun : TotalExecutableUnifier.solve (constraints catalog d) with
-  | solved mu cert =>
+  | solved μ cert =>
       exact derivations_residual_mutual_instances
-        catalog d mu nu cert hnu
+        catalog d μ ν cert hν
   | impossible refutation =>
-      exact refutation nu (Derivation.principal hnu).1
+      exact refutation ν (Derivation.principal hν).1
 
 end PrincipalActualisation
 end TranscendentalSyntax

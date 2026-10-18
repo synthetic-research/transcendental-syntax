@@ -34,23 +34,23 @@ theorem actualise_some_iff_jointlyCorrect [DecidableEq Symbol]
     unfold actualise at houtput
     cases hrun : TotalExecutableUnifier.solve
         (constraints catalog d) with
-    | solved mu cert =>
+    | solved μ cert =>
         have hs := (finite_diagram_principal_of_derivation
-          catalog d hwell mu cert).1
+          catalog d hwell μ cert).1
         exact (ResidualCorrespondence.jointlyCorrect_iff_exists_solves
           catalog d).mpr ⟨_, hs⟩
     | impossible refutation =>
         simp [hrun] at houtput
   · intro hj
-    obtain ⟨sigma, hsigma⟩ :=
+    obtain ⟨σ, hσ⟩ :=
       (jointlyCorrect_iff_finite_solvable catalog d hwell).mp hj
     unfold actualise
     cases hrun : TotalExecutableUnifier.solve
         (constraints catalog d) with
-    | solved mu cert =>
+    | solved μ cert =>
         exact ⟨_, rfl⟩
     | impossible refutation =>
-        exact False.elim (refutation sigma hsigma)
+        exact False.elim (refutation σ hσ)
 
 /-- The absence of an actualised residual class is precisely
     the failure of joint correctness for well-formed links. -/
