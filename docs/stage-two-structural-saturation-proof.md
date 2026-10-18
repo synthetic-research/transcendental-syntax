@@ -22,7 +22,7 @@ This is a generalization of the already Lean-verified closed_embedding_is_iso, a
 
 Corollary (in the stated fragment). The checked StageTwoResidual.delta over Gamma2 is structurally maximal: no proper connected ray-injective labelled-diagram extension exists over the SAME ambient Gamma2, even if unbounded fresh star occurrences are allowed.
 
-Status: premises about the concrete diagram and BOTH matching orientations are Lean-verified. The general maximality proposition and corollary here are MATHEMATICAL proofs, NOT YET encoded as Lean theorems; the source/thesis adequacy bridge is also missing.
+Status: the concrete diagram, BOTH matching orientations and independence under bijective alpha-renaming are Lean-verified in StageTwoResidual.lean. The general graph-theoretic incidence_complete_embedding_is_iso theorem and quotient-level rayInjective_sealed_implies_saturated theorem are also Lean-verified in RayInjectiveSaturation.lean. The missing source-specific instantiation is the proof that our particular diagram satisfies RayInjectiveIncidenceSealed, including arbitrary ambient constellation presentations and extension embeddings. The thesis/source adequacy bridge remains missing. Thus the instance saturation corollary is still a mathematical proof, not a single compiled closed theorem.
 
 ## Crucial distinction from the thesis
 
@@ -33,4 +33,4 @@ Status: premises about the concrete diagram and BOTH matching orientations are L
 
 ## Next gate
 
-Formalize the generic sealed-frontier maximality theorem on the repository's RayInjectiveDiagram quotient and instantiate it using the bidirectional vocabulary certificate. Next resolve source-specific free-ray identity (§49.21), then the recurrence and exhaustive hyperexecution accounting (§§49.52–49.53).
+Prove RayInjectiveIncidenceSealed for the concrete StageTwoResidual diagram using the alpha-invariant bidirectional vocabulary certificate and preservation of ray-port identity under source-diagram embeddings. Then resolve source-specific free-ray identity (§49.21), followed by recurrence and exhaustive hyperexecution accounting (§§49.52–49.53).
