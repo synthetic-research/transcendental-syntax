@@ -40,20 +40,28 @@ The displayed formula is **exactly** in terms of `deg^Φ_C` defined in §49.13 o
 
 **Potential intended meanings to test, not to assume:** “globally free” means incapable of any dependency link (as in §49.14), versus “diagram free” means an occurrence not used by a *selected link* (as in existing Lean `FreeRays.lean`). These predicates differ whenever a connectable ray goes unused in a selected diagram, and duplication creates another multiplicity discrepancy. This is a **separate theorem-domain/source-interpretation gate** from §49.33.
 
-### (3) Exact ray reindexing and loops, §49.33
+### (3) Literal edge-incidence assignment and loop endpoint identity, §§49.16, 49.33
+
+The typeset §49.16 (PDF p. 237) defines `δ_v : Neigh(v) → IdRays(δ(v))` on the **set of incident edges** (not on individual edge ends). It also prints `δ_v(e) ≠ δ_{v′}(e)` for all `v,v′` with `end(e)={v,v′}`, without excluding `v=v′`. Meanwhile §49.33 (PDF p. 242) explicitly admits `v=v′` and deletes **two distinct** selected rays of the star for a selected graph self-loop.
+
+This is a **source-level loop-incidence tension**. For `v=v′`, the printed distinctness condition would demand `δ_v(e) ≠ δ_v(e)`, and a single-valued `δ_v(e)` cannot represent two selected local ray positions in that case. It could be understood as shorthand for a two-ended incidence assignment, but the printed definition does **not** itself specify that repair. The §49.16 condition should therefore not be imported literally into Lean alongside the §49.33 loop branch without deciding and documenting an interpretation.
+
+In `DiagramIncidence.lean`, our **separately marked candidate construction** treats each indexed edge end `(e,side)` as a distinct incidence. The theorem `DiagramOver.rayInjective_iff_incidencePortInjective` proves, for the **existing presented-diagram carrier which already satisfies ray-link simplicity**, that occurrence-wise ray injectivity is equivalent to injectivity of edge ends into original ray ports. This accommodates graph loops with two distinct ray positions. It is *not a theorem* that the thesis's literal `δ_v` definition already denotes this structure; it is a possible precise repair subject to source-fidelity decision.
+
+### (4) Exact ray reindexing and loops, §49.33
 
 The printed distinct-vertex update redirects edge endpoints to `(i_w,j′)` while the fused star consists of a new indexed family of residual rays from both sides. A rigorous implementation needs a **tagged old-port to new-ray-index map** for all survivors, including original positions that collide numerically across the two old stars. `FusionStar.fusedStarOriginalPort` is a first step but there is no new source `Star` yet.
 
 Self-loops are explicitly addressed by the *second branch* of §49.33; neither the paper nor our current `FusionStar` justifies applying the non-loop two-star disjoint sum to a self-loop. The proof must allow other graph edges to become **vertex loops** with distinct surviving ray ports.
 
-### (4) Relation to the 2022 paper
+### (5) Relation to the 2022 paper
 
 The thesis solves two **version-specific** obstacles we previously identified: it explicitly enforces locally injective edge-to-ray use (§49.16), and it states the exact-step theorem for **correct** diagrams in **`|Eδ|` steps** (§49.38). It does **not** prove that the less restrictive 2022 diagram grammar is equivalent, or repair 2022's shared-ray case automatically.
 
 ## Immediate research disposition
 
 1. **Source-fidelity first:** specify the thesis's indexed template ray and occurrence-level per-vertex injection separately; inspect the global-vs-local free-ray distinction against actualisation and source examples.
-2. Design and test the `IΦ′` / repeated-occurrence index-domain counterexample before claiming well-typed graph contraction.
+2. Resolve the §49.16 **edge-versus-incidence loop ambiguity**, and design and test the `IΦ′` / repeated-occurrence index-domain counterexample before claiming well-typed graph contraction.
 3. Construct two different contraction branches: distinct endpoints and self-loop; use tagged surviving positions, preserve every remaining edge, and check connectivity, duality, ray injections and the source diagram domain.
 4. Prove invariance of actualisation at the correct equivalence/quotient level; require an exact `|Eδ|` reduction theorem only after it.
 5. Keep the 2020, 2022, and thesis variants **explicitly separate**.
