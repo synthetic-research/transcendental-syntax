@@ -175,3 +175,41 @@ This sharpens the next proof obligation:
 > Can a published or explicitly revised operational relation specify its active-colour set, its local ordinary equation, and the timing at which that set changes, so that the result agrees with Eng's §49.50 and (under stated fragment assumptions) satisfies a valid global-actualisation theorem?
 
 The present evidence proves a conservative *objective* boundary and a valid *subjective one-edge diagnostic*. It does not yet answer that question.
+
+
+## 7. Critical source fidelity: thesis \(C\) is **not** the active-erasure family \(A\)
+
+The previous §6's \(E_{\{f\}}\) is a **new operation with a new parameter**. It cannot be recovered by merely reinterpreting the thesis's original selected-colour set \(C\).
+
+**Source:** Eng thesis **§49.10** defines a \(C\)-dependency edge only when (a) its endpoints are dual and (b)
+
+\[
+\mathrm{colours}(r)\cup\mathrm{colours}(r')\subseteq C.
+\]
+
+The colours appearing in a ray are defined **recursively at every depth** by §48.8, not only at its outermost constructor.
+
+Therefore on the actual example \(r=-f(+g(X))\), \(r'=+f(Y)\), the dependency link **requires**
+
+\[
+\{-f,+f,+g\}\subseteq C.
+\]
+
+In particular, **\(C=\{-f,+f\}\) does NOT admit the displayed \(f\)-link** under §49.10, even though \(f\) is the interacting outer family and the internal \(+g\) is not yet exposed. In the source one-edge diagram fixture, the selected-colour eligibility predicate was deliberately set to allow **all** colours, consistent with this requirement.
+
+**Source:** §49.27's recursively erased equation
+
+\[
+\operatorname{eq}(e)=
+\alpha_v\lfloor r\rfloor
+\stackrel{?}{=}
+\alpha_{v'}\lfloor r'\rfloor
+\]
+
+contains **no \(C\)-dependent erasure operator**. \(C\) controls *which edges exist*, not *which polarities the underlying equation retains*. Consequently, choosing \(C\) to include both \(\pm f\) and \(+g\) admits the link but still produces the **fully erased** equation \(f(g(X))=f(Y)\), with the neutral output rigidity proved in Lean.
+
+**Exact conclusion:** No adjustment of the thesis's **existing parameter \(C\) alone** can make the printed §49.27 equation preserve the internal positive \(g\) of this one-edge example. The Girard-II-inspired *active-family erasure parameter* \(A\) and the thesis's *dependency admissibility set* \(C\) are **mathematically different roles**, even if both happen to be described informally as “selected colours”.
+
+Any future revised/staged theory would have to distinguish them or supply another explicit colour-sensitive rule. That separation is **our proposed extension**, not a definition found in Eng's thesis.
+
+This is a particularly decisive reason to avoid presenting staged erasure as the *already intended* semantics of §§49.10–49.37.
