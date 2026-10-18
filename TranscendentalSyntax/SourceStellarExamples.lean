@@ -25,7 +25,10 @@ private def minus : Term σ :=
 theorem dual_opposite_colours : Dual A plus minus := by
   refine ⟨Or.inl rfl, Or.inl rfl,
     (fun x => Term.var x), ?_⟩
-  rfl
+  dsimp [plus, minus, Term.rename, Term.subst, Term.opposite, Head.opposite]
+  apply congrArg (Term.app (Head.colour true 0 rfl : Head σ))
+  funext i
+  exact Fin.elim0 i
 
 private def singleRay : Star σ 1 :=
   fun _ => plus
