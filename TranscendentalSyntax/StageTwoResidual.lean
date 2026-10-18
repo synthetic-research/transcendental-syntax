@@ -427,4 +427,75 @@ theorem residual_frontier_has_no_current_partner
   · subst r
     exact neutral_a_cannot_be_dual s
 
+
+/-!
+## Reverse orientation of the frontier certificate
+
+A dependency edge is undirected, while the source-inspired `Dual`
+predicate is expressed using oriented substitutions. A forward-only
+unmatchability theorem must not be silently used in the reverse
+direction. The following proves both orientations separately.
+-/
+
+private theorem current_pos_g_not_dual_pos_f :
+    ¬ Dual C posG posF := by
+  rintro ⟨_, _, θ, h⟩
+  simp [posG, posF, Term.rename, Term.opposite, Term.subst] at h
+  cases h.1
+
+private theorem current_neg_g_not_dual_pos_f :
+    ¬ Dual C negG posF := by
+  rintro ⟨_, _, θ, h⟩
+  simp [negG, posF, Term.rename, Term.opposite, Term.subst] at h
+  cases h.1
+
+private theorem current_neg_gpos_g_not_dual_pos_f :
+    ¬ Dual C negGposG posF := by
+  rintro ⟨_, _, θ, h⟩
+  simp [negGposG, posG, posF, Term.rename,
+    Term.opposite, Term.subst] at h
+  cases h.1
+
+private theorem current_pos_f_not_dual_pos_f :
+    ¬ Dual C posF posF := by
+  rintro ⟨_, _, θ, h⟩
+  simp [posF, Term.rename, Term.opposite, Term.subst] at h
+  cases h.1
+
+private theorem current_a_not_dual_pos_f :
+    ¬ Dual C a posF :=
+  neutral_a_cannot_be_dual posF
+
+private theorem current_ray_not_dual_pos_f
+    (s : Term σ) (hs : CurrentTopLevelRay s) :
+    ¬ Dual C s posF := by
+  rcases hs with hs | hs | hs | hs | hs <;> subst s
+  · exact current_pos_g_not_dual_pos_f
+  · exact current_neg_gpos_g_not_dual_pos_f
+  · exact current_neg_g_not_dual_pos_f
+  · exact current_pos_f_not_dual_pos_f
+  · exact current_a_not_dual_pos_f
+
+private theorem neutral_a_cannot_be_dual_on_right (s : Term σ) :
+    ¬ Dual C s a := by
+  rintro ⟨_, hc, _⟩
+  simp [a, HasSelectedColour] at hc
+  rcases hc with ⟨i, _⟩
+  exact Fin.elim0 i
+
+/-- The ray-injective extension argument may use either orientation
+of an undirected dependency edge. Both possibilities are excluded. -/
+theorem residual_frontier_bidirectionally_unmatchable
+    (r s : Term σ)
+    (hr : ResidualFrontierValue r)
+    (hs : CurrentTopLevelRay s) :
+    (¬ Dual C r s) ∧ (¬ Dual C s r) := by
+  constructor
+  · exact residual_frontier_has_no_current_partner r s hr hs
+  · rcases hr with hr | hr
+    · subst r
+      exact current_ray_not_dual_pos_f s hs
+    · subst r
+      exact neutral_a_cannot_be_dual_on_right s
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
