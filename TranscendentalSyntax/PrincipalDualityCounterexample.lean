@@ -334,4 +334,77 @@ theorem diagram_rayInjective : DiagramRayInjective δ := by
     exact differentEnds e f he s t h
 
 
+/-- The scoped substitution determined by the selected equation in
+the actual two-vertex graph: X at vertex zero becomes the *plain* g.
+All other variables retain their distinct occurrence scopes. -/
+private def diagramMgu :
+    Fin graph.vertexCount → Nat →
+      ScopedTerm σ (Fin graph.vertexCount) :=
+  fun v x =>
+    if v.val = 0 ∧ x = 0 then
+      ScopedTerm.fromTerm (0 : Fin 2) g
+    else .var v x
+
+/-- The selected and retained source equations have exactly the
+underlying ray-term contents of the algebraic example, but now in
+different graph-vertex scopes. -/
+private theorem selectedEquation_graph :
+    δ.underlyingEquation (0 : Fin 2) =
+      ⟨ScopedTerm.fromTerm (0 : Fin 2) (Term.underlying leftSelected),
+       ScopedTerm.fromTerm (1 : Fin 2) (Term.underlying rightSelected)⟩ :=
+  rfl
+
+private theorem retainedEquation_graph :
+    δ.underlyingEquation (1 : Fin 2) =
+      ⟨ScopedTerm.fromTerm (0 : Fin 2) (Term.underlying leftRetained),
+       ScopedTerm.fromTerm (1 : Fin 2) (Term.underlying rightRetained)⟩ :=
+  rfl
+
+private theorem diagramMgu_solves_selected :
+    ScopedEquation.Satisfied diagramMgu
+      (δ.underlyingEquation (0 : Fin 2)) := by
+  rw [selectedEquation_graph]
+  simp [ScopedEquation.Satisfied, diagramMgu, leftSelected,
+    rightSelected, g, Term.underlying,
+    ScopedTerm.fromTerm, ScopedTerm.subst]
+  constructor
+  · rfl
+  · funext i
+    apply congrArg (ScopedTerm.app (.plain 1))
+    funext j
+    exact Fin.elim0 j
+
+private theorem diagramMgu_solves_retained :
+    ScopedEquation.Satisfied diagramMgu
+      (δ.underlyingEquation (1 : Fin 2)) := by
+  rw [retainedEquation_graph]
+  simp [ScopedEquation.Satisfied, diagramMgu, leftRetained,
+    rightRetained, negativeG, g, Term.underlying,
+    ScopedTerm.fromTerm, ScopedTerm.subst]
+  constructor
+  · rfl
+  · funext i
+    apply congrArg (ScopedTerm.app (.plain 1))
+    funext j
+    exact Fin.elim0 j
+
+/-- The concrete connected, ray-injective, simple-link graph's
+**complete** underlying equation family is solvable by one *common*
+substitution. This is exactly source correctness for 2022 diagrams. -/
+theorem diagram_correct2022 : δ.correct2022 := by
+  change δ.equationsSolvable
+  refine ⟨diagramMgu, ?_⟩
+  intro e
+  have he : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
+    by_cases h : e.val = 0
+    · left; exact Fin.ext h
+    · right; apply Fin.ext
+      have hlt := e.isLt
+      omega
+  rcases he with he | he
+  · subst e
+    exact diagramMgu_solves_selected
+  · subst e
+    exact diagramMgu_solves_retained
+
 end TranscendentalSyntax.SourceStellar.PrincipalDualityCounterexample
