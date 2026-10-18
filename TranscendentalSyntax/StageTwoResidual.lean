@@ -1190,8 +1190,9 @@ theorem ambient_isolated_position_exact
     cases hh
     have hr : (⟨1, leftStar, found, j⟩ : IndexedRay stageTwoRaw 0) =
         leftRay := by
-      apply IndexedRay.ext
-      exact Fin.ext (by omega)
+      have hj0 : j = (0 : Fin 1) := Fin.ext (by omega)
+      subst j
+      rfl
     have hb : AmbientRayIsolated 0 leftRay := by
       simpa only [hr] using h
     exact False.elim (left_g_not_isolated hb)
@@ -1209,8 +1210,9 @@ theorem ambient_isolated_position_exact
     rcases hj with hj | hj
     · have hr : (⟨2, unusedStar, found, j⟩ :
           IndexedRay stageTwoRaw 1) = middleNegativeG := by
-        apply IndexedRay.ext
-        exact Fin.ext hj
+        have hj0 : j = (0 : Fin 2) := Fin.ext hj
+        subst j
+        rfl
       have hb : AmbientRayIsolated 1 middleNegativeG := by
         simpa only [hr] using h
       exact False.elim (middle_g_not_isolated hb)
@@ -1229,8 +1231,9 @@ theorem ambient_isolated_position_exact
     rcases hj with hj | hj | hj
     · have hr : (⟨3, sourceThird, found, j⟩ :
           IndexedRay stageTwoRaw 2) = rightRay := by
-        apply IndexedRay.ext
-        exact Fin.ext hj
+        have hj0 : j = (0 : Fin 3) := Fin.ext hj
+        subst j
+        rfl
       have hb : AmbientRayIsolated 2 rightRay := by
         simpa only [hr] using h
       exact False.elim (third_g_not_isolated hb)
