@@ -73,11 +73,8 @@ theorem reindexed_snoc
       translatedPort_stable seen [q.occurrence] p hparent,
       translatedPort_fresh seen q hfresh]
   congr 1
-  · simp [ReindexedTree.diagram, OccurrenceDiagram.extendExternal,
-      FiniteReindexing.instancesInOrder, List.map_append]
-  · simp [ReindexedTree.diagram, OccurrenceDiagram.extendExternal,
-      List.map_append, hmap, hnew,
-      FiniteReindexing.instancesInOrder]
+  simp [ReindexedTree.diagram, OccurrenceDiagram.extendExternal,
+    FiniteReindexing.instancesInOrder, List.map_append, hmap, hnew]
 
 end TreePrefixUpdate
 end TranscendentalSyntax
