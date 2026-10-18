@@ -3,6 +3,7 @@ import TranscendentalSyntax.AlphaCounterexamples
 import TranscendentalSyntax.ConstellationRenaming
 import TranscendentalSyntax.ConstellationQuotient
 import TranscendentalSyntax.Duality
+import TranscendentalSyntax.DualitySubstitutionCounterexample
 import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.ContractionCarrier
 import TranscendentalSyntax.ContractionReindex
