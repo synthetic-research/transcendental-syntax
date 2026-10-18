@@ -70,12 +70,22 @@ those outcomes for occurrence-scoped stellar links. Regression fixtures
 check these outcomes, including two contradictory constraints sharing
 one local variable within the same occurrence.
 
-These are **sound fuel-bounded decisions and relational residual
-theorems**, not yet a fuel-independent complete MGU algorithm or
+The search now also has a **well-founded finite-decision proof**:
+`UnificationFuel.exists_decisive` establishes that every finite equation
+system reaches a certified result at some finite fuel level. Its
+termination measure is lexicographic: live-variable count, total term
+weight, then a head-orientation bit. The theorem
+`StellarFiniteDecision.principal_residual_or_incorrect` lifts this to
+a principal indexed residual profile or proved joint incorrectness
+for well-formed stellar links.
+
+This establishes **eventual decisiveness**, not yet a closed-form
+computable fuel bound, an automatically fuel-free executable API, or
 canonical stellar actualisation. See [Study 21 solution and residual
 transport](docs/study21-residual-correspondence.md),
 [finite principal unification](docs/study21-finite-principal-unification.md),
-and [certified unification decisions](docs/study21-certified-unification-decisions.md).
+[certified unification decisions](docs/study21-certified-unification-decisions.md),
+and [finite termination and sufficient fuel](docs/study21-unification-termination.md).
 
 ## Build
 
