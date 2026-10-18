@@ -1,5 +1,5 @@
 import TranscendentalSyntax.PrefixOnlyDuality
-import TranscendentalSyntax.Fusion
+import TranscendentalSyntax.Actualisation
 
 /-!
 # Principal solutions of colour-erased equation families are plain-valued
