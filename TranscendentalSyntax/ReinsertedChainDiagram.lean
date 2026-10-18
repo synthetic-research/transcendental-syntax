@@ -304,6 +304,74 @@ theorem aFree :
     · exact (absent e).1 h
     · exact (absent e).2 h
 
+/-- Exhaustively account for the chain's free-ray inventory:
+    of five original ports, four are consumed by two links; only
+    the neutral a at the third-reference star's port 2 remains. -/
+theorem onlyFreePort
+    (p : RayPort δchain.diagram.presentation.graph)
+    (hp : FreePort δchain p) :
+    p = ⟨(1 : Fin 3), 2⟩ := by
+  rcases p with ⟨v, k⟩
+  obtain ⟨⟨s, hs, hlt⟩, hnot⟩ := hp
+  change k < s.1 at hlt
+  have split (w : Fin 3) :
+      w = (0 : Fin 3) ∨ w = (1 : Fin 3) ∨ w = (2 : Fin 3) := by
+    have bound := w.isLt
+    change w.val < 3 at bound
+    by_cases hz : w.val = 0
+    · exact Or.inl (Fin.ext hz)
+    · by_cases ho : w.val = 1
+      · exact Or.inr (Or.inl (Fin.ext ho))
+      · have ht : w.val = 2 := by omega
+        exact Or.inr (Or.inr (Fin.ext ht))
+  rcases split v with hv | hv | hv
+  · subst v
+    have hn : s.1 = 1 := by
+      change (quotientOfRaw PiRaw) 0 = some s at hs
+      simp [quotientOfRaw, PiRaw] at hs
+      cases hs
+      rfl
+    have hk : k = 0 := by omega
+    subst k
+    exfalso
+    apply hnot
+    exact ⟨eG, Or.inl rfl⟩
+  · subst v
+    have hn : s.1 = 3 := by
+      change (quotientOfRaw PiRaw) 2 = some s at hs
+      simp [quotientOfRaw, PiRaw] at hs
+      cases hs
+      rfl
+    have hk : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+    rcases hk with hk | hk | hk
+    · subst k
+      exfalso
+      apply hnot
+      exact ⟨eG, Or.inr rfl⟩
+    · subst k
+      exfalso
+      apply hnot
+      exact ⟨eF, Or.inl rfl⟩
+    · subst k
+      rfl
+  · subst v
+    have hn : s.1 = 1 := by
+      change (quotientOfRaw PiRaw) 3 = some s at hs
+      simp [quotientOfRaw, PiRaw] at hs
+      cases hs
+      rfl
+    have hk : k = 0 := by omega
+    subst k
+    exfalso
+    apply hnot
+    exact ⟨eF, Or.inr rfl⟩
+
+theorem uniqueFreePortIndex
+    (p : {p : RayPort δchain.diagram.presentation.graph //
+      FreePort δchain p}) :
+    p.val = ⟨(1 : Fin 3), 2⟩ :=
+  onlyFreePort p.val p.property
+
 /-- Three occurrence-local variables U,V,W. The fully colour-erased
     graph problems are g(U)=g(V) and f(V)=f(g(W)).
     The principal normalised substitution is U=g(W), V=g(W). -/
