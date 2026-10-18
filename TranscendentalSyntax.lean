@@ -1,5 +1,6 @@
 import TranscendentalSyntax.SourceStellarSyntax
 import TranscendentalSyntax.SourceStellarAlphaAudit
+import TranscendentalSyntax.SourceStellarAlphaInvariance
 import TranscendentalSyntax.SourceStellarDiagrams
 import TranscendentalSyntax.SourceStellarExamples
 import TranscendentalSyntax.FiniteModel.Term
