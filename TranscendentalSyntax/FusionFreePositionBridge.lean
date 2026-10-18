@@ -179,7 +179,9 @@ theorem DiagramOver.freeLoopEndpoint_is_loopSurvivor
       hv.trans hloop
     have hpRight : p.val.position =
         (δ.diagram.presentation.rightPort e₀).position := by
-      simpa [DiagramOver.loopRightPosition] using heq
+      change p.val.position =
+        (δ.diagram.presentation.map.edge e₀).right.index.val
+      exact heq
     exact rayPort_eq_parts p.val
       (δ.diagram.presentation.rightPort e₀) hvRight hpRight
 
