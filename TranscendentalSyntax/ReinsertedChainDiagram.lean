@@ -53,7 +53,7 @@ private def referenceFirstStar : Star σ 1 := fun _ => minusFOfPlusG
     intermediate Ψ₁ stars and the TWO reference reinsertion choices.
     This is an explicit comparison ambient, not a verified equality
     to the thesis §49.52 matchability-selected Φ' function. -/
-def Πraw : RawConstellation σ :=
+def PiRaw : RawConstellation σ :=
   fun i =>
     if i = 0 then some ⟨1, posGStar⟩
     else if i = 1 then some ⟨2, negGPosGStar⟩
@@ -73,28 +73,28 @@ private theorem fDual : Dual C plusF minusFOfPlusG := by
       else if n = 1 then .var 2 else .var n), ?_⟩
   rfl
 
-private def sourceG : IndexedRay Πraw 0 where
+private def sourceG : IndexedRay PiRaw 0 where
   count := 1
   star := posGStar
-  found := by simp [Πraw]
+  found := by simp [PiRaw]
   index := 0
-private def targetG : IndexedRay Πraw 2 where
+private def targetG : IndexedRay PiRaw 2 where
   count := 3
   star := referenceThirdStar
-  found := by simp [Πraw]
+  found := by simp [PiRaw]
   index := 0
-private def sourceF : IndexedRay Πraw 2 where
+private def sourceF : IndexedRay PiRaw 2 where
   count := 3
   star := referenceThirdStar
-  found := by simp [Πraw]
+  found := by simp [PiRaw]
   index := 1
-private def targetF : IndexedRay Πraw 3 where
+private def targetF : IndexedRay PiRaw 3 where
   count := 1
   star := referenceFirstStar
-  found := by simp [Πraw]
+  found := by simp [PiRaw]
   index := 0
 
-private def gEdge : DependencyEdge Πraw C where
+private def gEdge : DependencyEdge PiRaw C where
   source := 0
   target := 2
   left := sourceG
@@ -103,7 +103,7 @@ private def gEdge : DependencyEdge Πraw C where
     simpa [IndexedRay.value, sourceG, targetG,
       posGStar, referenceThirdStar] using gDual
 
-private def fEdge : DependencyEdge Πraw C where
+private def fEdge : DependencyEdge PiRaw C where
   source := 2
   target := 3
   left := sourceF
@@ -122,6 +122,16 @@ private theorem graphConnected : graph.Connected := by
   constructor
   · decide
   · intro u v
+    have split (w : Fin 3) :
+        w = (0 : Fin 3) ∨ w = (1 : Fin 3) ∨ w = (2 : Fin 3) := by
+      have hw := w.isLt
+      change w.val < 3 at hw
+      by_cases hz : w.val = 0
+      · exact Or.inl (Fin.ext hz)
+      · by_cases ho : w.val = 1
+        · exact Or.inr (Or.inl (Fin.ext ho))
+        · have ht : w.val = 2 := by omega
+          exact Or.inr (Or.inr (Fin.ext ht))
     have h01 : graph.Walk (0 : Fin 3) (1 : Fin 3) :=
       .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
     have h12 : graph.Walk (1 : Fin 3) (2 : Fin 3) :=
@@ -130,32 +140,67 @@ private theorem graphConnected : graph.Connected := by
       .step (0 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
     have h21 : graph.Walk (2 : Fin 3) (1 : Fin 3) :=
       .step (1 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
-    have h02 : graph.Walk (0 : Fin 3) (2 : Fin 3) :=
-      .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) h12
-    have h20 : graph.Walk (2 : Fin 3) (0 : Fin 3) :=
-      .step (1 : Fin 2) (Or.inr ⟨rfl, rfl⟩) h10
-    fin_cases u <;> fin_cases v
-    · exact .refl _
-    · exact h01
-    · exact h02
-    · exact h10
-    · exact .refl _
-    · exact h12
-    · exact h20
-    · exact h21
-    · exact .refl _
+    have h02 : graph.Walk (0 : Fin 3) (2 : Fin 3) := by
+      apply .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩)
+      exact h12
+    have h20 : graph.Walk (2 : Fin 3) (0 : Fin 3) := by
+      apply .step (1 : Fin 2) (Or.inr ⟨rfl, rfl⟩)
+      exact h10
+    rcases split u with hu | hu | hu <;>
+      rcases split v with hv | hv | hv
+    all_goals subst u; subst v
+    all_goals first
+      | exact .refl _
+      | exact h01
+      | exact h02
+      | exact h10
+      | exact h12
+      | exact h20
+      | exact h21
 
-private def graphMap : GraphHomomorphism Πraw C graph where
+private def graphMap : GraphHomomorphism PiRaw C graph where
   vertex := fun v => if v.val = 0 then 0
     else if v.val = 1 then 2 else 3
   vertexDefined := by
     intro v
-    fin_cases v <;> simp [Occurs, Πraw]
+    have h : v = (0 : Fin 3) ∨ v = (1 : Fin 3) ∨ v = (2 : Fin 3) := by
+      have lt := v.isLt
+      change v.val < 3 at lt
+      by_cases hz : v.val = 0
+      · exact Or.inl (Fin.ext hz)
+      · by_cases ho : v.val = 1
+        · exact Or.inr (Or.inl (Fin.ext ho))
+        · have ht : v.val = 2 := by omega
+          exact Or.inr (Or.inr (Fin.ext ht))
+    rcases h with h | h | h
+    all_goals subst v <;> simp [Occurs, PiRaw]
   edge := fun e => if e.val = 0 then gEdge else fEdge
-  preservesSource := by intro e; fin_cases e <;> rfl
-  preservesTarget := by intro e; fin_cases e <;> rfl
+  preservesSource := by
+    intro e
+    have lt := e.isLt
+    change e.val < 2 at lt
+    by_cases he : e.val = 0
+    · have h : e = (0 : Fin 2) := Fin.ext he
+      subst e
+      rfl
+    · have he1 : e.val = 1 := by omega
+      have h : e = (1 : Fin 2) := Fin.ext he1
+      subst e
+      rfl
+  preservesTarget := by
+    intro e
+    have lt := e.isLt
+    change e.val < 2 at lt
+    by_cases he : e.val = 0
+    · have h : e = (0 : Fin 2) := Fin.ext he
+      subst e
+      rfl
+    · have he1 : e.val = 1 := by omega
+      have h : e = (1 : Fin 2) := Fin.ext he1
+      subst e
+      rfl
 
-private def presentation : DiagramPresentation Πraw C :=
+private def presentation : DiagramPresentation PiRaw C :=
   ⟨graph, graphMap⟩
 
 private theorem simple : SimpleRayLinks presentation := by
@@ -163,14 +208,14 @@ private theorem simple : SimpleRayLinks presentation := by
   unfold SimpleRayLinks
   decide
 
-private def presented : PresentedDiagram Πraw C where
+private def presented : PresentedDiagram PiRaw C where
   presentation := presentation
   connected := graphConnected
   rayLinksSimple := simple
 
 /-- Distinct from the two-vertex direct g-stage diagram: this one
     contains three vertices and both g and f edges. -/
-def δchain : DiagramOver (quotientOfRaw Πraw) C :=
+def δchain : DiagramOver (quotientOfRaw PiRaw) C :=
   presentedDiagramOver presented
 
 private def eG : Fin δchain.diagram.presentation.graph.edgeCount :=
