@@ -80,3 +80,4 @@ import TranscendentalSyntax.UnificationFuelThreshold
 import TranscendentalSyntax.UnificationStableStatus
 import TranscendentalSyntax.TotalUnification
 import TranscendentalSyntax.RecursiveUnification
+import TranscendentalSyntax.TotalExecutableUnifier
