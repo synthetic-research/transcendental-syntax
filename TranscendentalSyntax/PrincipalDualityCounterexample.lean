@@ -58,7 +58,8 @@ theorem selected_dual : Dual A leftSelected rightSelected := by
   refine ⟨?_, ?_, (fun _ => g), ?_⟩
   · exact Or.inl (Or.inl rfl)
   · exact Or.inl (Or.inl rfl)
-  · rfl
+  · simp [leftSelected, rightSelected, g, Term.subst, Term.rename,
+      Term.opposite]
 
 /-- The retained link is separately source-dual before unification:
 its left variable can be instantiated with a *coloured* positive g. -/
@@ -66,7 +67,8 @@ theorem retained_dual : Dual A leftRetained rightRetained := by
   refine ⟨?_, ?_, (fun _ => positiveG), ?_⟩
   · exact Or.inl (Or.inr rfl)
   · exact Or.inl (Or.inr rfl)
-  · rfl
+  · simp [leftRetained, rightRetained, positiveG, negativeG,
+      Term.subst, Term.rename, Term.opposite]
 
 /-- Selected underlying equation X=g, lifted through the plain
 function symbol used at the coloured link's root. -/
@@ -89,7 +91,9 @@ def selectedPrincipal :
     ScopedEquation.PrincipalUnifier selectedEquation where
   substitution := mgu
   solves := by
-    rfl
+    simp [ScopedEquation.Satisfied, mgu, selectedEquation,
+      leftSelected, rightSelected, g,
+      Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst]
   principal := by
     intro η hη
     refine ⟨η, ?_⟩
@@ -99,15 +103,12 @@ def selectedPrincipal :
     | zero =>
         have heq : η () 0 = ScopedTerm.fromTerm () g := by
           have hq := hη
-          dsimp [ScopedEquation.Satisfied, selectedEquation,
-            leftSelected, rightSelected, Term.underlying,
+          simp [ScopedEquation.Satisfied, selectedEquation,
+            leftSelected, rightSelected, g, Term.underlying,
             ScopedTerm.fromTerm, ScopedTerm.subst] at hq
-          have hargs := congrArg (fun t =>
-            match t with
-            | ScopedTerm.app _ args => args
-            | _ => fun _ : Fin 1 => ScopedTerm.var () 9) hq
-          exact congrFun hargs 0
-        exact heq
+          exact hq
+        simpa [mgu, g, ScopedTerm.fromTerm, ScopedTerm.subst]
+          using heq
     | succ k =>
         rfl
 
@@ -116,7 +117,9 @@ equations, so the indexed two-equation family is jointly solvable. -/
 theorem solves_retained :
     ScopedEquation.Satisfied selectedPrincipal.substitution
       retainedEquation := by
-  rfl
+  simp [ScopedEquation.Satisfied, selectedPrincipal, mgu,
+    retainedEquation, leftRetained, rightRetained, g, negativeG,
+    Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst]
 
 /-- The duality that existed at the retained link does not survive
 the selected *principal* unifier: the uncoloured g in the resulting
