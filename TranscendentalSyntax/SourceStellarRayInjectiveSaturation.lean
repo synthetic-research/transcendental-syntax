@@ -194,14 +194,14 @@ private theorem image_closed_under_walk
       obtain ⟨x, hx⟩ := hu
       rcases adjacent with ⟨hsrc, hdst⟩ | ⟨hsrc, hdst⟩
       · have he : ε.diagram.presentation.graph.source e =
-          f.vertex.forward x := hsrc.symm.trans hx
+          f.vertex.forward x := hsrc.symm.trans hx.symm
         obtain ⟨t, ht⟩ := edge_lift_left f hc hi x e he
         obtain ⟨_, ⟨y, hy⟩⟩ := image_edge_endpoints f t
         apply ih
         refine ⟨y, hy.trans ?_⟩
         exact (congrArg ε.diagram.presentation.graph.target ht).trans hdst.symm
       · have he : ε.diagram.presentation.graph.target e =
-          f.vertex.forward x := hsrc.symm.trans hx
+          f.vertex.forward x := hsrc.symm.trans hx.symm
         obtain ⟨t, ht⟩ := edge_lift_right f hc hi x e he
         obtain ⟨⟨y, hy⟩, _⟩ := image_edge_endpoints f t
         apply ih
