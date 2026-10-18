@@ -95,3 +95,4 @@ import TranscendentalSyntax.SupportAlpha
 import TranscendentalSyntax.AlphaClass
 import TranscendentalSyntax.SupportBijection
 import TranscendentalSyntax.IndexedExecutionWitnesses
+import TranscendentalSyntax.IndexedWitnessExamples
