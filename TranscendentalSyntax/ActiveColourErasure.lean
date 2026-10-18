@@ -127,8 +127,10 @@ theorem eraseActive_subst {σ : Signature}
           cases ha : active f with
           | false =>
               simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
+              all_goals rfl
           | true =>
               simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
+              all_goals rfl
 
 /-- A stage projection is idempotent even when it leaves inactive
     internal colours intact. -/
@@ -152,8 +154,10 @@ theorem eraseActive_idempotent {σ : Signature}
           cases ha : active f with
           | false =>
               simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
+              all_goals rfl
           | true =>
               simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
+              all_goals rfl
 
 /-- Every substitution with already stage-normal images commutes with
     stage projection. This is an exact condition on the *images*, not
