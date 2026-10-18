@@ -60,36 +60,36 @@ without direct authorial evidence.
 
 ## Formal Lean separation
 
-- \`SourceStellarDiagrams.SimpleRayLinks\` and \`PresentedDiagram\`:
+- `SourceStellarDiagrams.SimpleRayLinks` and `PresentedDiagram`:
   the permissive 2022-style ambient calculus.
-- \`SourceStellarRayInjective.DiagramRayInjective\`: per-**diagram-vertex**
+- `SourceStellarRayInjective.DiagramRayInjective`: per-**diagram-vertex**
   ray-port usage is an injective assignment from incident edge identities.
-- \`SourceStellarRayInjective.SourceDiagram.rayInjective\`:
+- `SourceStellarRayInjective.SourceDiagram.rayInjective`:
   quotient-independent predicate, invariant under vertex/edge
   isomorphisms, edge reversals and the chosen bijective alpha
   presentation convention.
-- \`RayInjectiveDiagram\`: explicit restricted subtheory of source classes.
-  Its \`RayInjectiveExtension\` and \`RayInjectiveSaturated\` are relative to
+- `RayInjectiveDiagram`: explicit restricted subtheory of source classes.
+  Its `RayInjectiveExtension` and `RayInjectiveSaturated` are relative to
   **ray-injective** extensions, not to extensions in the permissive ambient
   diagram class.
-- \`SourceStellarSaturationExamples.base_ray_injective\` and
-  \`extended_not_ray_injective\` prove that the previously verified
-  \`closed_but_not_saturated\` counterexample **lies outside the restricted
+- `SourceStellarSaturationExamples.base_ray_injective` and
+  `extended_not_ray_injective` prove that the previously verified
+  `closed_but_not_saturated` counterexample **lies outside the restricted
   theory**. The separate saturation theorem below establishes the
   contrast rigorously.
 
 ## Verified closedness-to-saturation theorem for the restricted theory
 
-Source module: \`SourceStellarRayInjectiveSaturation.lean\`.
-Both pinned Lean CI checks passed for commit \`47407eed\`.
+Source module: `SourceStellarRayInjectiveSaturation.lean`.
+Both pinned Lean CI checks passed for commit `47407eed`.
 
-Theorem \`rayInjective_closed_implies_saturated\`:
-for **every** ray-injective diagram class \`d\` over a fixed
+Theorem `rayInjective_closed_implies_saturated`:
+for **every** ray-injective diagram class `d` over a fixed
 alpha-quotiented constellation and selected colour set,
-\`d.val.closed → RayInjectiveSaturated d\`.
+`d.val.closed → RayInjectiveSaturated d`.
 
 This is proved, not postulated. The stronger structural theorem
-\`closed_embedding_is_iso\` shows that any injective source-labelled
+`closed_embedding_is_iso` shows that any injective source-labelled
 embedding of a closed presentation into a ray-injective target
 presentation is in fact a labelled undirected graph isomorphism.
 The proof first establishes that no new target edge can touch an
@@ -99,9 +99,9 @@ propagates this restriction to all vertices; hence the vertex and edge
 embedding maps are surjective.
 
 The conclusion is deliberately domain-relative:
-- \`DiagramClosed\` is the same quotient-invariant absence of free rays
+- `DiagramClosed` is the same quotient-invariant absence of free rays
   defined in the independent source-style graph calculus.
-- \`RayInjectiveSaturated\` quantifies over the **restricted** domain
+- `RayInjectiveSaturated` quantifies over the **restricted** domain
   of ray-injective diagrams, not over every permissive 2022 diagram.
 - The proof assumes nonempty finite connected domain graphs and
   label-preserving injective graph extension. Changing extension
@@ -112,10 +112,7 @@ The conclusion is deliberately domain-relative:
   chosen subtheory; it does **not** prove its full equivalence to
   Eng–Seiller (2020), the 2023 thesis, or either source's execution.
 
-A concrete regression is also being added to
-\`SourceStellarSaturationExamples\`: the same base diagram is
-saturated under ray-injective extension although it was shown
-non-saturated under the permissive simple-link extension.
+A separate theorem `SourceStellarSaturationExamples.base_saturated_in_ray_injective_theory` applies the general proof to the same base diagram previously shown non-saturated in the permissive simple-link variant. The test is part of the pinned Lean CI build.
 
 ## Open scientific gates
 
@@ -130,8 +127,8 @@ non-saturated under the permissive simple-link extension.
    restricted **execution** semantics. A shared syntax or unification
    algorithm does not prove this relation.
 4. **Resolved internally for the current ray-injective subtheory:**
-   \`rayInjective_closed_implies_saturated\` and
-   \`closed_embedding_is_iso\` are Lean-verified. Remaining question:
+   `rayInjective_closed_implies_saturated` and
+   `closed_embedding_is_iso` are Lean-verified. Remaining question:
    calibrate all hypotheses against the thesis's original diagram
    identity and extension semantics.
 5. Clarify the alpha-renaming convention and the identity of repeated
