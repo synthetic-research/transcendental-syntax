@@ -639,4 +639,20 @@ theorem any_presentation_ambient_ray_exhaustive
   refine ⟨q.value, ρ i, canonical_ambient_ray_exhaustive i q, ?_⟩
   exact hq
 
+
+/-- Uniform unmatchability against every indexed source ray in
+EVERY raw presentation of the same ambient alpha-constellation.
+The candidate frontier ray may itself be independently renamed. -/
+theorem arbitrary_presentation_frontier_unmatchable
+    (ε : DiagramOver (quotientOfRaw stageTwoRaw) C)
+    (i : Nat) (r : IndexedRay ε.raw i)
+    (t : Term σ) (ht : ResidualFrontierValue t)
+    (ρ : VariablePermutation) :
+    (¬ Dual C (Term.rename ρ.forward t) r.value) ∧
+    (¬ Dual C r.value (Term.rename ρ.forward t)) := by
+  obtain ⟨s, τ, hs, hr⟩ :=
+    any_presentation_ambient_ray_exhaustive ε i r
+  rw [hr]
+  exact residual_frontier_alpha_invariant t s ht hs ρ τ
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
