@@ -6,7 +6,7 @@ Study 20 constructed a finite tree-and-chord diagram equivalent to the entire in
 
 ## Formalisation
 
-`TranscendentalSyntax/ResidualCorrespondence.lean` defines:
+`TranscendentalSyntax/FiniteModel/ResidualCorrespondence.lean` defines:
 
 - `Solves Φ D ρ`: the specified family `ρ` simultaneously satisfies every selected link. `JointlyCorrect` existentially hides that family.
 - `FreeRayAt Φ D ρ p r`: port `p` is unused in `D`, its ray exists in the template inventory, and `r` is that ray after applying `ρ` at `p`'s occurrence. Distinct ports remain distinct even if their resulting rays coincide.
@@ -23,7 +23,7 @@ After reindexing, the generated and source diagrams share their occurrence-templ
 
 ## Source-to-reindexed and source-to-generated transport (2026-10-18)
 
-`TranscendentalSyntax/ReindexedResidual.lean` bridges the gap from the
+`TranscendentalSyntax/FiniteModel/ReindexedResidual.lean` bridges the gap from the
 **unreindexed source** to the independently fully reindexed source.
 It defines `pushSolution order ρ`, which looks up the original occurrence
 for each new discovery index. It proves:
@@ -33,7 +33,7 @@ for each new discovery index. It proves:
 - `free_ray_iff_reindexed`: the instantiated ray at each surviving source port is exactly the instantiated ray at its moved port under the pushed solution;
 - `finite_source_generated_free_rays`: composition with Study 20's generated-diagram equivalence preserves these observations.
 
-`TranscendentalSyntax/SourceResidualAdequacy.lean` separately proves:
+`TranscendentalSyntax/FiniteModel/SourceResidualAdequacy.lean` separately proves:
 
 - `solves_iff_reindexed_push`: for **each chosen source solution** `ρ`, the source equations are satisfied if and only if the pushed solution satisfies the independently reindexed source equations;
 - `finite_source_generated_solution_residual_profile`: the certified generated diagram simultaneously preserves this solution predicate and all source indexed free-ray observations.

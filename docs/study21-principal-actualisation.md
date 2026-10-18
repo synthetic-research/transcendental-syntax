@@ -2,7 +2,7 @@
 
 ## Verified result
 
-`TranscendentalSyntax/PrincipalActualisation.lean` proves that principal
+`TranscendentalSyntax/FiniteModel/PrincipalActualisation.lean` proves that principal
 unifiers of the same finite first-order stellar link-equation system induce
 **mutually instantiable indexed residual observations**.
 
