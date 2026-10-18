@@ -207,9 +207,12 @@ theorem all_link_colours_selected :
   simp [allColoursAllowed, A, leftSelected, rightSelected,
     leftRetained, rightRetained, negativeG, g]
   refine ⟨?_, ?_, ?_⟩
-  all_goals
-    intro i j
+  · intro i j
     exact Fin.elim0 j
+  · intro i j
+    exact Fin.elim0 j
+  · intro i
+    exact Fin.elim0 i
 
 /-!
 ## A source-diagram presentation carrying the two equations
