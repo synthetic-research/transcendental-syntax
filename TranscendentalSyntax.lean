@@ -46,3 +46,4 @@ import TranscendentalSyntax.ChordSelection
 import TranscendentalSyntax.ChordStart
 import TranscendentalSyntax.ChordCertification
 import TranscendentalSyntax.ChordPersistence
+import TranscendentalSyntax.ChordSequence
