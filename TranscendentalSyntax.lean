@@ -97,3 +97,4 @@ import TranscendentalSyntax.SupportBijection
 import TranscendentalSyntax.IndexedExecutionWitnesses
 import TranscendentalSyntax.IndexedWitnessExamples
 import TranscendentalSyntax.ChordOrderInvariance
+import TranscendentalSyntax.WitnessSchedule
