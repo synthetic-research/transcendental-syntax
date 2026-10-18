@@ -251,39 +251,5 @@ theorem DiagramOver.expandedPortRay_value
         (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
   rw [hpval]
 
-/-- All *old* selected edge endpoints have a valid occurrence-specific
-substituted source ray, with the explicit identity of the original
-selected ray. This is the unaffected-vertex branch of the future
-contracted dependency-edge map; consumed endpoints are excluded by
-the separate residual edge subtype. -/
-theorem DiagramOver.expandedEdgeEnd_value
-    (δ : DiagramOver Ψ A)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (fused : RawStar σ)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
-    (side : Bool) :
-    (δ.expandedPortRay θ fused
-      (δ.portAtEdgeSide e side)
-      (δ.edgeSide_portAvailable e side)).value =
-    (ScopedTerm.subst θ
-      (ScopedTerm.fromTerm
-        (δ.portAtEdgeSide e side).vertex
-        (if side then (δ.diagram.presentation.map.edge e).right.value
-          else (δ.diagram.presentation.map.edge e).left.value))).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
-  cases side with
-  | false =>
-      have hsrc := δ.diagram.presentation.map.preservesSource e
-      cases hsrc
-      exact δ.expandedPortRay_value θ fused _
-        (δ.edgeSide_portAvailable e false)
-        (δ.diagram.presentation.map.edge e).left rfl
-  | true =>
-      have htgt := δ.diagram.presentation.map.preservesTarget e
-      cases htgt
-      exact δ.expandedPortRay_value θ fused _
-        (δ.edgeSide_portAvailable e true)
-        (δ.diagram.presentation.map.edge e).right rfl
 
 end TranscendentalSyntax.SourceStellar
