@@ -683,7 +683,7 @@ private theorem third_raw_position_one
     intro h
     subst j
     omega
-  simp [IndexedRay.value, sourceThird, hnot0, hj]
+  simp [IndexedRay.value, sourceThird, hj]
 
 /-- The other unconsumed position is the neutral constant a. -/
 private theorem third_raw_position_two
