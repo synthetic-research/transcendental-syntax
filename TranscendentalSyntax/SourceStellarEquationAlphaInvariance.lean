@@ -136,12 +136,27 @@ theorem ScopedEquation.familySolvable_renameLocal_iff
     refine ⟨fun v x => θ v ((ρ v).forward x), ?_⟩
     intro e
     have h := hθ e
-    unfold ScopedEquation.Satisfied ScopedEquation.renameLocal at h ⊢
+    change ScopedTerm.subst θ (ScopedTerm.renameLocal ρ (P e).lhs) =
+      ScopedTerm.subst θ (ScopedTerm.renameLocal ρ (P e).rhs) at h
+    change ScopedTerm.subst (fun v x => θ v ((ρ v).forward x)) (P e).lhs =
+      ScopedTerm.subst (fun v x => θ v ((ρ v).forward x)) (P e).rhs
+    have hfun :
+        (fun v x => θ v ((ρ v).forward ((ρ v).backward x))) = θ := by
+      funext v x
+      rw [(ρ v).rightInv]
     have hleft := ScopedTerm.subst_renameLocal ρ
       (fun v x => θ v ((ρ v).forward x)) (P e).lhs
     have hright := ScopedTerm.subst_renameLocal ρ
       (fun v x => θ v ((ρ v).forward x)) (P e).rhs
-    simp only [(ρ _).rightInv] at hleft hright
+    change ScopedTerm.subst
+      (fun v x => θ v ((ρ v).forward ((ρ v).backward x)))
+      (ScopedTerm.renameLocal ρ (P e).lhs) =
+      ScopedTerm.subst (fun v x => θ v ((ρ v).forward x)) (P e).lhs at hleft
+    change ScopedTerm.subst
+      (fun v x => θ v ((ρ v).forward ((ρ v).backward x)))
+      (ScopedTerm.renameLocal ρ (P e).rhs) =
+      ScopedTerm.subst (fun v x => θ v ((ρ v).forward x)) (P e).rhs at hright
+    rw [hfun] at hleft hright
     rw [← hleft, ← hright]
     exact h
   · rintro ⟨θ, hθ⟩
