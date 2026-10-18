@@ -34,7 +34,7 @@ and precisely the surviving tagged positions of the two old stars.
 No diagram, connectivity, ray term, or variable substitution is involved. -/
 def fusionRayPositionsEquiv {n m : Nat}
     (j : Fin n) (k : Fin m) :
-    FusionRayPositions j k ≃
+    Equiv (FusionRayPositions j k)
       {p : Fin n ⊕ Fin m // FusionPositionSurvives j k p} where
   toFun
     | .inl a => ⟨.inl a.val, a.property⟩
