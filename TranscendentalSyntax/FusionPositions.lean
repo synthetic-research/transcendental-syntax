@@ -1,4 +1,4 @@
-import Lean
+import TranscendentalSyntax.Indexing
 
 /-!
 # Indexed fusion positions, independent of diagram semantics
@@ -34,20 +34,21 @@ and precisely the surviving tagged positions of the two old stars.
 No diagram, connectivity, ray term, or variable substitution is involved. -/
 def fusionRayPositionsEquiv {n m : Nat}
     (j : Fin n) (k : Fin m) :
-    Equiv (FusionRayPositions j k)
+    IndexIso (FusionRayPositions j k)
       {p : Fin n ⊕ Fin m // FusionPositionSurvives j k p} where
-  toFun
+  forward
     | .inl a => ⟨.inl a.val, a.property⟩
     | .inr b => ⟨.inr b.val, b.property⟩
-  invFun
+  backward
     | ⟨.inl a, ha⟩ => .inl ⟨a, ha⟩
     | ⟨.inr b, hb⟩ => .inr ⟨b, hb⟩
-  left_inv := by
+  leftInv := by
     intro p
     cases p <;> rfl
-  right_inv := by
+  rightInv := by
     intro p
-    rcases p with ⟨(.inl a), ha⟩ | ⟨(.inr b), hb⟩ <;> rfl
+    rcases p with ⟨p, hp⟩
+    cases p <;> rfl
 
 /-- Both one-ray input stars lose their only index on fusion. -/
 theorem fusionRayPositions_singletons_empty :
