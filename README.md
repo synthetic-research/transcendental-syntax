@@ -108,8 +108,18 @@ explicit alpha quotient, and fuel-free `AlphaClass.actualiseAlpha`
 computes its MGU-independent result. For finite **well-formed**
 stellar link systems, `actualiseAlpha_some_iff_jointlyCorrect`
 proves a result is produced exactly when the diagram is jointly correct.
-A canonical concrete list representative and equality of
+A canonical concrete list representative and complete unrestricted
 **execution-witness** multiplicities remain open.
+
+`IndexedExecutionWitnesses` introduces a first **finite witness
+census** over supplied structural certificates (spanning trees plus
+internal chords), retaining each candidate's original input index
+even when different candidates produce the same alpha-class. It
+proves an exact count of successful jointly correct candidates and
+never deduplicates by residual value. Two independently certified
+root choices with the same alpha-result are explicitly counted twice.
+This is *not* yet a completeness theorem for all structural
+executions or their intended multiplicities.
 
 See [Study 21 solution and residual transport](docs/study21-residual-correspondence.md),
 [finite principal unification](docs/study21-finite-principal-unification.md),
@@ -118,7 +128,8 @@ See [Study 21 solution and residual transport](docs/study21-residual-corresponde
 [total executable unification](docs/study21-total-executable-unification.md),
 [principal residual invariance](docs/study21-principal-actualisation.md),
 [canonical finite residual classes](docs/study21-canonical-finite-residual.md),
-and [support-level alpha-renaming](docs/study21-alpha-renaming.md).
+[support-level alpha-renaming](docs/study21-alpha-renaming.md),
+and [indexed execution-witness census](docs/study21-indexed-execution-witnesses.md).
 
 ## Build
 
