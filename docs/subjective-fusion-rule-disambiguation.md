@@ -241,3 +241,38 @@ The existing source-syntax module
 These are **compiler-checked term-algebra calculations when the commit's CI succeeds**. They do **not** yet encode source §49.33's entire typed contraction diagram, nor an execution/orthogonality theorem. The discussion above is a **mathematical source analysis** using the original definitions and an explicit example, not a replacement source calculus.
 
 **Research priority:** ask whether this single-edge discrepancy can be reconciled by an exact sourced definition of coloured \`solution\` and the intended equivalence of operational fusion to erased actualisation. Further three-vertex variants are not the next bottleneck.
+
+
+## 10. Stronger one-edge result: **no ordinary erased-equation solution** exposes the positive head
+
+The previous §9 used the **principal** underlying unifier \(\mu(Y)=g(X)\). The same contradiction is not an artefact of its being principal or any selection among MGUs.
+
+**Proposition (ordinary-erased solution-image rigidity).** Let \(X_L\) and \(Y_R\) have independently scoped variables, and let \(f,g,+g\) be *distinct constructors* with unary \(f,g\) and \(+g\) the positive variant of \(g\). For **every** substitution \(\eta\) on those scoped variables:
+
+\[
+\eta\bigl(f(g(X_L))\bigr)=\eta\bigl(f(Y_R)\bigr)
+\quad\Longrightarrow\quad
+\boxed{\eta(Y_R)=g(\eta(X_L)).}
+\]
+
+**Proof.** Substitution acts on variables, leaving function-symbol constructors unchanged (thesis §B.1.7). The equation becomes \(f(g(\eta X_L))=f(\eta Y_R)\). Injectivity of the freely generated \(f\)-constructor gives \(g(\eta X_L)=\eta Y_R\). \(\square\)
+
+**Corollary.** No solution of the **literal syntactic** underlying equation can assign \(Y_R\) any term with the **positive head** \(+g\) (or negative head \(-g\)). That holds even when \(\eta X_L\) itself is a subjective or coloured term: the surrounding **plain** constructor \(g\) cannot be replaced by ordinary substitution. Bijective α-renamings cannot change this outer symbol either.
+
+The thesis's **§49.50** interaction instead explicitly exposes \(+g(X_L)\). Consequently the hypothesis *"§49.34 uses a different principal unifier of the same erased equation"* **cannot** reconcile that example with ordinary §B.1.9 equation satisfaction. A genuine reconciliation must instead change at least one of:
+
+1. the equality/solution notion on the erased equation;
+2. the operation which transports an underlying solution back to the **coloured** free-ray output; or
+3. the identification of §49.50's described interaction with the §49.33/§49.37 reduction operation.
+
+No one of these alternatives is automatically licensed by the text.
+
+### Exact eligibility of this small input under the printed structural conditions
+
+Take two distinct constellation stars, \(L=[-f(+g(X))]\) indexed \(\{0\}\) and \(R=[Y,+f(Y)]\) indexed \(\{0,1\}\). The link uses the pair of ray positions **\(0\) and \(1\)**. The graph is the nonempty connected **two-vertex one-edge graph**. Its link is admitted by the §49.7 α-unifiability condition under the documented source-normalised existential duality reading; **both signed colours are selected**, so §49.10's colour-inclusion premise holds. The §49.16 incident-edge-to-port assignment is injective, its two endpoint positions are *literally unequal*, and no loop or repeated source template is present.
+
+The neutral ray \(Y\) has zero degree in the source dependency graph (§49.15), so it is counted free even by **the thesis's anomalous globally degree-zero §49.21 definition**. Thus this particular example does *not* exploit the difference between global free rays and unmatched diagram ports. The underlying equation is explicitly solvable; hence this diagram is **correct** per §49.34 (and has a free ray as required by the earlier 2020 variant). **Saturation is not a premise of the thesis §49.37 one-step preservation claim.**
+
+The only remaining source-fidelity qualifications are genuinely upstream: precisely what §49.7 means by generalized compatible-symbol α-unification, what §49.30's coloured \`solution\` means, and the independently identified type/index ambiguity in §49.33. The previous multi-edge counterexamples are no longer necessary to isolate the **term-level one-edge disagreement**.
+
+A new [source-native Lean diagram fixture](../TranscendentalSyntax/OneEdgeSubjectiveDiagram.lean) models the actual linked graph, local injectivity, free port, solvable underlying problem, and (once compiled) its **principal** solution and witnessed actualisation. This note does **not** pre-empt the final CI check; a failed build is an unfinished proof, not a theorem. The algebraic statement above does not depend on the project's Lean encoding for its validity.
