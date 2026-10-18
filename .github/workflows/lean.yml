@@ -8,34 +8,77 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Enforce source / finite-model import boundary
         run: |
           python3 - <<'PY'
-          import re
           import sys
           from pathlib import Path
 
           root = Path("TranscendentalSyntax")
+          finite_dir = root / "FiniteModel"
           finite_prefix = "TranscendentalSyntax.FiniteModel."
           bridge = "TranscendentalSyntax.Correspondence"
-          import_pattern = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)", re.M)
           violations = []
 
-          for old in sorted(root.glob("SourceStellar*.lean")):
+          def strip_comments(text):
+              # Lean block comments nest; line comments run to the end of the line.
+              out, i, depth = [], 0, 0
+              while i < len(text):
+                  if text.startswith("/-", i):
+                      depth, i = depth + 1, i + 2
+                  elif depth and text.startswith("-/", i):
+                      depth, i = depth - 1, i + 2
+                  elif depth:
+                      i += 1
+                  elif text.startswith("--", i):
+                      end = text.find("\n", i)
+                      i = len(text) if end < 0 else end
+                  else:
+                      out.append(text[i])
+                      i += 1
+              return "".join(out)
+
+          def imports(module):
+              # Header: [module] [prelude] {[public] [meta] import [all] Name}
+              tokens = strip_comments(module.read_text(encoding="utf-8")).split()
+              names, i = [], 0
+              while i < len(tokens) and tokens[i] in ("module", "prelude"):
+                  i += 1
+              while True:
+                  j = i
+                  while j < len(tokens) and tokens[j] in ("public", "meta"):
+                      j += 1
+                  if j >= len(tokens) or tokens[j] != "import":
+                      return names
+                  j += 1
+                  if j < len(tokens) and tokens[j] == "all":
+                      j += 1
+                  if j >= len(tokens):
+                      return names
+                  names.append(tokens[j].replace("«", "").replace("»", ""))
+                  i = j + 1
+
+          def is_finite(name):
+              return name == "TranscendentalSyntax.FiniteModel" or name.startswith(finite_prefix)
+
+          for old in sorted(root.rglob("SourceStellar*.lean")):
               violations.append(f"{old}: obsolete source-provenance filename prefix")
 
-          for module in sorted((root / "FiniteModel").glob("*.lean")):
-              for name in import_pattern.findall(module.read_text(encoding="utf-8")):
-                  if name.startswith("TranscendentalSyntax.") and not name.startswith(finite_prefix):
+          for module in sorted(finite_dir.rglob("*.lean")):
+              for name in imports(module):
+                  if name.split(".")[0] == "TranscendentalSyntax" and not is_finite(name):
                       violations.append(f"{module}: finite model imports {name}")
 
-          for module in sorted(root.glob("*.lean")):
-              if module.name == "Correspondence.lean":
+          # The root aggregate must not pull in the finite model, even via the bridge.
+          primary = [Path("TranscendentalSyntax.lean")] + sorted(
+              p for p in root.rglob("*.lean") if finite_dir not in p.parents)
+          for module in primary:
+              if module == root / "Correspondence.lean":
                   continue
-              for name in import_pattern.findall(module.read_text(encoding="utf-8")):
-                  if name.startswith(finite_prefix) or name == bridge:
-                      violations.append(f"{module}: source calculus imports {name}")
+              for name in imports(module):
+                  if is_finite(name) or name == bridge:
+                      violations.append(f"{module}: primary module imports {name}")
 
           if violations:
               print("\n".join(violations), file=sys.stderr)
@@ -44,3 +87,9 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           test: false
+          # Runs `lake lint`: Lake's builtin linters plus Lean's extra linter set
+          # (`builtinLint` and `linter.extra` in lakefile.toml).
+          lint: true
+          # Fails on `sorry`, `native_decide`, or any axiom other than
+          # propext, Classical.choice and Quot.sound.
+          axiom-audit: true

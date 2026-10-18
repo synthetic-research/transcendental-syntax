@@ -80,7 +80,8 @@ def symm {δ ε : DiagramOver Ψ A}
     have k' := SameUndirectedLink.map
       (mapRayPort h.vertex.symm) k
     have k'' := SameUndirectedLink.symm k'
-    simpa [mapRayPort_symm, h.edge.rightInv] using k''
+    simp [mapRayPort_symm, h.edge.rightInv] at k''
+    exact k''
 
 def trans {δ ε ζ : DiagramOver Ψ A}
     (h : DiagramOverIso δ ε) (k : DiagramOverIso ε ζ) :
@@ -94,9 +95,8 @@ def trans {δ ε ζ : DiagramOver Ψ A}
     intro e
     have hk := SameUndirectedLink.map
       (mapRayPort k.vertex) (h.rayLink e)
-    have htrans := SameUndirectedLink.trans hk
+    exact SameUndirectedLink.trans hk
       (k.rayLink (h.edge.forward e))
-    simpa only [mapRayPort_comp] using htrans
 
 end DiagramOverIso
 

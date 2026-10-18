@@ -41,11 +41,11 @@ def FiniteMultigraph.nonloopContractedVertexIso
   }
   · intro k
     by_cases ht : (omission.forward k).val = g.target e₀
-    · simp only [dif_pos ht]
+    · simp only [dite_eq_left ht]
       have hh : omission.forward k = target := Subtype.ext ht
       rw [← hh]
       exact omission.leftInv k
-    · simp only [dif_neg ht]
+    · simp only [dite_eq_right ht]
       exact omission.leftInv k
   · intro p
     cases p with

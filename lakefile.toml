@@ -1,6 +1,11 @@
 name = "transcendental-syntax"
 version = "0.1.0"
 defaultTargets = ["TranscendentalSyntax"]
+builtinLint = true
+
+[leanOptions]
+autoImplicit = false
+linter.extra = true
 
 [[lean_lib]]
 name = "TranscendentalSyntax"

@@ -47,13 +47,12 @@ Author's thesis page:
 https://engboris.refl.fr/work/phd-thesis/
 
 The preceding research conversation reported that thesis §49.16 uses
-injective incident-ray assignments. We have **not yet independently
-reproduced the exact text of this definition in the present audit**:
-the primary HAL manuscript endpoint denied automated retrieval.
-An author-revised March 2026 thesis edition says the revisions are
-prose-only, but that does not replace checking its mathematical
-definition and neighboring rules. Do not label a quotation of §49.16
-or the complete thesis calculus as independently verified until read.
+injective incident-ray assignments. When this audit was written, the
+primary HAL manuscript endpoint denied automated retrieval. The typeset
+v2 PDF (`tel-04179276v2`) was later examined directly for §§49.10–49.38,
+confirming per-vertex edge-to-ray injections in §49.16; see the
+[primary-PDF audit](thesis-2023-fusion-audit.md). The rest of the thesis
+calculus has not been independently verified.
 
 Research implication (hypothesis, not an established historical fact):
 the ray-injective convention is a serious candidate for the main
@@ -76,7 +75,7 @@ These points must be settled *before* transporting fusion/actualisation results 
 
 ### Thesis endpoint condition still requiring a faithful encoding
 
-An [indexed transcription of Eng's 2023 thesis §49.16](https://www.scribd.com/document/766793480/Main) explicitly lists not only an injective per-vertex incident-edge-to-ray map `δ_v` but also a condition distinguishing rays chosen at opposite ends of an edge. It further mentions the lost port-membership information when the dependency graph has an internal self-link (Figure 49.4). We have **not established that our current `GraphHomomorphism`, `DiagramRayInjective`, and `SimpleRayLinks` collectively implement every one of those thesis requirements**. The indexed transcription is secondary access to the thesis text; the authoritative HAL PDF remains inaccessible through the present retrieval path. Do not silently add an endpoint predicate whose identity convention is unverified.
+An [indexed transcription of Eng's 2023 thesis §49.16](https://www.scribd.com/document/766793480/Main) explicitly lists not only an injective per-vertex incident-edge-to-ray map `δ_v` but also a condition distinguishing rays chosen at opposite ends of an edge. It further mentions the lost port-membership information when the dependency graph has an internal self-link (Figure 49.4). We have **not established that our current `GraphHomomorphism`, `DiagramRayInjective`, and `SimpleRayLinks` collectively implement every one of those thesis requirements**. The indexed transcription was secondary access; §49.16 has since been checked against the primary v2 PDF (see the [primary-PDF audit](thesis-2023-fusion-audit.md)). Do not silently add an endpoint predicate whose identity convention is unverified.
 
 ## Formal Lean separation
 
@@ -92,11 +91,15 @@ An [indexed transcription of Eng's 2023 thesis §49.16](https://www.scribd.com/d
   Its `RayInjectiveExtension` and `RayInjectiveSaturated` are relative to
   **ray-injective** extensions, not to extensions in the permissive ambient
   diagram class.
-- `SourceStellarSaturationExamples.base_ray_injective` and
+- `SaturationExamples.base_ray_injective` and
   `extended_not_ray_injective` prove that the previously verified
   `closed_but_not_saturated` counterexample **lies outside the restricted
   theory**. The separate saturation theorem below establishes the
   contrast rigorously.
+- `not_structurallySaturated_of_edge` (in `PermissiveSaturation.lean`)
+  proves that in the permissive occurrence-indexed carrier no diagram with
+  an edge is `StructurallySaturated`; `closed_but_not_saturated` is one
+  instance of this general fact.
 
 ## Verified closedness-to-saturation theorem for the restricted theory
 
@@ -132,7 +135,7 @@ The conclusion is deliberately domain-relative:
   chosen subtheory; it does **not** prove its full equivalence to
   Eng–Seiller (2020), the 2023 thesis, or either source's execution.
 
-A separate theorem `SourceStellarSaturationExamples.base_saturated_in_ray_injective_theory` applies the general proof to the same base diagram previously shown non-saturated in the permissive simple-link variant. The test is part of the pinned Lean CI build.
+A separate theorem `SaturationExamples.base_saturated_in_ray_injective_theory` applies the general proof to the same base diagram previously shown non-saturated in the permissive simple-link variant. The test is part of the pinned Lean CI build.
 
 ## Open scientific gates
 

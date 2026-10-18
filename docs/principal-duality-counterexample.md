@@ -1,6 +1,6 @@
 # Principal fusion and residual duality: a fully checked counterexample
 
-19 October 2026 · Draft PR #23 · **Lean source-only mathematical model**. The strengthened §49.10 all-colours and §49.16 numeric endpoint-distinctness witnesses were rechecked with both push and PR Lean CI at code commit `c50237a5`.
+19 October 2026 · PR #23 · **Lean source-only mathematical model**. The strengthened §49.10 all-colours and §49.16 numeric endpoint-distinctness witnesses were rechecked with both push and PR Lean CI at code commit `c50237a5`.
 
 ## Result
 
@@ -87,14 +87,12 @@ underlying system has a principal solution. This is the exact information
 lost between per-link dependency-edge membership and source correctness
 defined using `Prob(δ)`.
 
-An additional candidate Lean theorem,
+An additional Lean theorem,
 `no_common_coloured_link_solution`, was committed in
-`PrincipalDualityCounterexample.lean` at `b6f33512`.
-**Its compilation is NOT verified as of this checkpoint.** Both new GitHub
-Actions workflows failed *before any runner or job steps started*
-(`runner_id=0`, empty `steps`); rerunning the PR job produced the same
-pre-run failure. Do not count that check as either a Lean proof failure or
-successful Lean verification.
+`PrincipalDualityCounterexample.lean` at `b6f33512`. CI at that commit
+failed before any job step started, but the theorem has since compiled on
+`main` (CI green at `7cc948f` with Lean v4.24.0) and with Lean v4.35.0;
+it uses no axioms beyond `propext` and `Quot.sound`.
 
 This reveals a concrete research fork, not an endorsed repair:
 (a) show that the thesis's genuine diagram condition already enforces
@@ -123,4 +121,4 @@ to the published theorem.
 
 See [thesis PDF audit](thesis-2023-fusion-audit.md), [previous residual edge ledger](residual-dependency-edge-gate.md), and [contraction proof status](contraction-proof-status.md).
 
-**Status:** Research branch only; leave PR #23 draft/unmerged. Do not present this model result as an unconditional theorem about Girard/Eng or a ready-to-use Synthetic kernel rule.
+**Status:** Merged into `main` with PR #23 (19 October 2026) as a research result. Do not present this model result as an unconditional theorem about Girard/Eng or a ready-to-use Synthetic kernel rule.

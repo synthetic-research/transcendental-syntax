@@ -18,16 +18,20 @@ This repository is an exploratory Lean 4 development informed by *Transcendental
   the published calculus is unproved. This directory is not a permanent
   peer architecture; retain reusable results selectively and retire it
   when a sounder mathematical direction and implementation are established.
+  The root `TranscendentalSyntax.lean` no longer imports it, so `lake build`
+  and CI do not compile it; it was last compiled by CI with Lean v4.24.0
+  at commit `7cc948f`.
 - **Future correspondence:** a temporary `TranscendentalSyntax/Correspondence.lean`
   may import both to prove explicit representation/algorithm adequacy;
   this does not oblige us to preserve the legacy model indefinitely.
 
 The provisional finite model must not import primary research modules,
-and primary mathematics must not import the finite model (directly or
-through Correspondence). CI enforces this dependency boundary. No claim
+and primary mathematics, including the root aggregate
+`TranscendentalSyntax.lean`, must not import the finite model (directly
+or through Correspondence). CI enforces this dependency boundary. No claim
 about the substantive correctness of the old model follows from it.
 
-**Namespace scope:** the draft source PR reorganizes **module ownership and imports**,
+**Namespace scope:** source PR #23 (merged 19 October 2026) reorganised **module ownership and imports**,
 including moving the unchanged duality declarations out of diagram formation,
 and consolidating representative and equation invariance lemmas. Existing
 `TranscendentalSyntax.SourceStellar` declaration names and theorem statements
@@ -38,18 +42,21 @@ of any single paper.
 
 ### Independent source research
 
-The draft [source-first reconstruction](docs/source-first-2022.md) defines
+The [source-first reconstruction](docs/source-first-2022.md) defines
 mathematical stars, α-equivalence, dependency graph homomorphisms and
-source diagram presentations without importing FiniteModel. The
-[research PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23)
-remains **draft** pending source-faithfulness and adequacy theorems.
+source diagram presentations without importing FiniteModel.
+[Research PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23)
+was merged on 19 October 2026; merging does not certify source
+faithfulness, and the adequacy theorems remain open.
 
 The newer primary modules `Fusion.lean` and `Actualisation.lean` now contain
 independent Lean-checked **partial** source operations: principal unification
 of one selected edge equation preserves global problem solvability when
 propagated to the remainder; a whole-problem principal solution evaluates
-an indexed family of exactly the diagram's free rays. The newly checked `FusionPorts.lean` also supplies a **negative result**:
-the **new three-source-index** two-edge fan is simple under both the
+an indexed family of exactly the diagram's free rays. `FusionPorts.lean`
+characterises literal port survival, and `SaturationExamples.distinctTemplateFan`
+supplies a **negative result**:
+this **three-source-index** two-edge fan is simple under both the
 source-template and diagram-occurrence ray-port readings, has solvable
 equations, and
 cannot retain its unfused edge's original endpoint after the first
@@ -70,15 +77,28 @@ to the provisional `FiniteModel/` implementation. See the
 [module architecture](docs/module-architecture-audit.md) for the exact
 hypotheses and open gates.
 
-The equation-level `Fusion.PrincipalFamilySolution.afterFusion` theorem
-and `Actualisation.afterEquationFusion_actualisation` now prove that a
+The equation-level construction `ScopedEquation.PrincipalFamilySolution.afterFusion`
+(in `Fusion.lean`) and the theorem
+`DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation`
+(in `Actualisation.lean`) show that a
 principal selected-edge unifier followed by a principal remainder solution
 composes to a principal solution of the original problem, and produces
 identical **coloured free-ray terms** under sequential versus composed
 substitution. Both Lean builds passed at `54589975`. These are conditional
 mathematical results, not a constructed source graph contraction.
 
+`not_structurallySaturated_of_edge` (in `PermissiveSaturation.lean`) shows
+that the permissive `StructurallySaturated` predicate is degenerate: under
+the occurrence-indexed simple ray-link condition used by `PresentedDiagram`,
+no diagram with an edge is saturated, because any edge can be copied onto
+a fresh occurrence of its target star. `SaturationExamples.closed_but_not_saturated`
+is one instance. The restricted `RayInjectiveSaturated` is unaffected, and
+`rayInjective_closed_implies_saturated` proves closed ⇒ saturated there.
+
 ## Formalisation milestones
+
+The milestones below describe `FiniteModel/`. They were checked with
+Lean v4.24.0; that directory is no longer part of the default build.
 
 The initial files give:
 
@@ -211,13 +231,20 @@ The [research bibliography](docs/references.md) collects the publications and so
 
 ## Build
 
-Install [Lean 4](https://lean-lang.org/) via elan, then run:
+Install [Lean 4](https://lean-lang.org/) via elan, which selects the
+toolchain pinned in `lean-toolchain` (Lean v4.35.0), then run:
 
 ```sh
 lake build
 ```
 
-A GitHub Actions workflow checks the same build on pushes and pull requests.
+This compiles the primary modules; `FiniteModel/` is not imported by the
+root and is not built. A GitHub Actions workflow runs the same build on
+pushes and pull requests, enforces the import boundary above, runs
+`lake lint` with Lake's builtin linters and Lean's extra linter set
+(`builtinLint` and `linter.extra` in `lakefile.toml`), and audits axioms:
+it fails on `sorry`, `native_decide`, or any axiom other than `propext`,
+`Classical.choice` and `Quot.sound`.
 
 ## Language convention
 
@@ -231,6 +258,6 @@ Use Greek Unicode identifiers for mathematical metavariables in Lean proofs and 
 2. Keep *structural saturation* distinct from *global correctness*, even if an additional link makes the global equations inconsistent.
 3. Do not silently identify indexed execution witnesses with sets of residual results.
 4. State hypotheses for restricted theorems (fixed versus fresh occurrences, ray injectivity, acyclicity, sealed colours, context language).
-5. Avoid `sorry` and unsupported axioms for accepted core results.
+5. Avoid `sorry` and unsupported axioms for accepted core results (CI's axiom audit enforces this for the default build).
 
 See [formalisation roadmap](docs/formalisation.md) for provenance, coverage and next proof obligations.

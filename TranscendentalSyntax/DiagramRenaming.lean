@@ -96,9 +96,9 @@ theorem simpleRayLinks_rename {σ : Signature}
     SimpleRayLinks (δ.rename Φ A ρ) := by
   constructor
   · intro e
-    simpa using hs.1 e
+    exact hs.1 e
   · intro e f hef
-    simpa using hs.2 e f hef
+    exact hs.2 e f hef
 
 /-- Source formation is preserved: this transports the whole graph
     homomorphism and its proofs, not merely a finite equation result. -/

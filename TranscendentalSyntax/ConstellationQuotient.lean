@@ -92,7 +92,7 @@ theorem quotientOfRaw_eq_iff_renaming {σ : Signature}
       | none =>
           cases hb : Ψ i with
           | none =>
-              exact ⟨VariablePermutation.identity, by simp [ha, hb]⟩
+              exact ⟨VariablePermutation.identity, by simp⟩
           | some star =>
               simp [quotientOfRaw, ha, hb] at hi
       | some a =>
@@ -104,7 +104,7 @@ theorem quotientOfRaw_eq_iff_renaming {σ : Signature}
                 simpa [quotientOfRaw, ha, hb] using hi
               obtain ⟨ρ, hr⟩ := renameRawStar_of_alphaClassEq a b heq
               refine ⟨ρ, ?_⟩
-              simp [ha, hb, hr]
+              simp [hr]
     let ρ : Nat → VariablePermutation := fun i =>
       Classical.choose (hper i)
     refine ⟨ρ, ?_⟩
