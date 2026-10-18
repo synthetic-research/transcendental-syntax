@@ -580,13 +580,21 @@ theorem distinctTemplateFan_correct2022 :
     distinctTemplateOver.correct2022 := by
   refine ⟨fun v x => ScopedTerm.var v x, ?_⟩
   intro e
-  by_cases he : e.val = 0
+  have hedge : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
+    by_cases h : e.val = 0
+    · left
+      exact Fin.ext h
+    · right
+      apply Fin.ext
+      have bound := e.isLt
+      omega
+  rcases hedge with rfl | rfl
   · dsimp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
       distinctTemplateOver, presentedDiagramOver, distinctTemplateFan,
       distinctTemplatePresentation, distinctTemplateMap,
       dependency, dependencyTwo, plusAt, minusAt, minusAtTwo,
       IndexedRay.value, plus, minus, Term.underlying,
-      ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying, he]
+      ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
     apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
     funext i
     exact Fin.elim0 i
@@ -595,7 +603,7 @@ theorem distinctTemplateFan_correct2022 :
       distinctTemplatePresentation, distinctTemplateMap,
       dependency, dependencyTwo, plusAt, minusAt, minusAtTwo,
       IndexedRay.value, plus, minus, Term.underlying,
-      ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying, he]
+      ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
     apply congrArg (ScopedTerm.app (Head.plain 0 : Head σ))
     funext i
     exact Fin.elim0 i
