@@ -185,6 +185,7 @@ theorem underlyingEquation_renameRaw
       presentedDiagramOver, PresentedDiagram.rename,
       DiagramPresentation.rename, GraphHomomorphism.rename,
       DependencyEdge.rename, IndexedRay.rename, IndexedRay.value]
+    simp only [renameStar]
     rw [Term.underlying_rename]
     rw [ScopedTerm.renameLocal_fromTerm]
     rw [← δ.presentation.map.preservesSource e]
@@ -192,6 +193,7 @@ theorem underlyingEquation_renameRaw
       presentedDiagramOver, PresentedDiagram.rename,
       DiagramPresentation.rename, GraphHomomorphism.rename,
       DependencyEdge.rename, IndexedRay.rename, IndexedRay.value]
+    simp only [renameStar]
     rw [Term.underlying_rename]
     rw [ScopedTerm.renameLocal_fromTerm]
     rw [← δ.presentation.map.preservesTarget e]
