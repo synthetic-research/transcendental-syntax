@@ -159,22 +159,49 @@ theorem rename_comp {σ : Signature}
   induction t with
   | var x => rfl
   | app head args ih =>
-      unfold rename
-      congr 1
+      change Term.app head (fun i => rename τ (rename ρ (args i))) =
+        Term.app head (fun i => rename (τ ∘ ρ) (args i))
+      apply congrArg (Term.app head)
       funext i
       exact ih i
 
-theorem rename_inverse {σ : Signature}
-    (ρ : Nat ≃ Nat) (t : Term σ) :
-    rename ρ.symm (rename ρ t) = t := by
-  rw [rename_comp]
-  have hid : (ρ.symm ∘ (ρ : Nat → Nat)) = id := by
-    funext x
-    exact ρ.symm_apply_apply x
-  rw [hid]
-  exact rename_id t
-
 end Term
+
+/-- Bijections of variable names, expressed with both inverses to avoid
+    assuming a potentially non-invertible substitution is alpha-renaming. -/
+structure VariablePermutation where
+  forward : Nat → Nat
+  backward : Nat → Nat
+  leftInv : ∀ x, backward (forward x) = x
+  rightInv : ∀ x, forward (backward x) = x
+
+namespace VariablePermutation
+
+def identity : VariablePermutation where
+  forward := id
+  backward := id
+  leftInv := by intro x; rfl
+  rightInv := by intro x; rfl
+
+def symm (ρ : VariablePermutation) : VariablePermutation where
+  forward := ρ.backward
+  backward := ρ.forward
+  leftInv := ρ.rightInv
+  rightInv := ρ.leftInv
+
+def trans (ρ τ : VariablePermutation) : VariablePermutation where
+  forward := τ.forward ∘ ρ.forward
+  backward := ρ.backward ∘ τ.backward
+  leftInv := by
+    intro x
+    change ρ.backward (τ.backward (τ.forward (ρ.forward x))) = x
+    rw [τ.leftInv, ρ.leftInv]
+  rightInv := by
+    intro x
+    change τ.forward (ρ.forward (ρ.backward (τ.backward x))) = x
+    rw [ρ.rightInv, τ.rightInv]
+
+end VariablePermutation
 
 theorem renameStar_id {σ : Signature} {n : Nat}
     (s : Star σ n) : renameStar id s = s := by
@@ -192,20 +219,21 @@ theorem renameStar_comp {σ : Signature} {n : Nat}
     variable renaming carries all corresponding rays (Convention 2.5). -/
 def AlphaEq {σ : Signature} {n : Nat}
     (a b : Star σ n) : Prop :=
-  ∃ ρ : Nat ≃ Nat, renameStar ρ a = b
+  ∃ ρ : VariablePermutation, renameStar ρ.forward a = b
 
 theorem alphaEq_refl {σ : Signature} {n : Nat}
     (a : Star σ n) : AlphaEq a a :=
-  ⟨Equiv.refl Nat, renameStar_id a⟩
+  ⟨VariablePermutation.identity, renameStar_id a⟩
 
 theorem alphaEq_symm {σ : Signature} {n : Nat}
     {a b : Star σ n} (h : AlphaEq a b) : AlphaEq b a := by
   obtain ⟨ρ, hρ⟩ := h
   refine ⟨ρ.symm, ?_⟩
+  change renameStar ρ.backward b = a
   rw [← hρ, renameStar_comp]
-  have hid : ((ρ.symm : Nat → Nat) ∘ (ρ : Nat → Nat)) = id := by
+  have hid : (ρ.backward ∘ ρ.forward) = id := by
     funext x
-    exact ρ.symm_apply_apply x
+    exact ρ.leftInv x
   rw [hid]
   exact renameStar_id a
 
@@ -215,8 +243,8 @@ theorem alphaEq_trans {σ : Signature} {n : Nat}
   obtain ⟨ρ, hρ⟩ := hab
   obtain ⟨τ, hτ⟩ := hbc
   refine ⟨ρ.trans τ, ?_⟩
-  rw [← hρ] at hτ
-  rw [renameStar_comp] at hτ
+  change renameStar (τ.forward ∘ ρ.forward) a = c
+  rw [← renameStar_comp, hρ]
   exact hτ
 
 def alphaSetoid (σ : Signature) (n : Nat) : Setoid (Star σ n) where
