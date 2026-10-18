@@ -121,6 +121,9 @@ theorem ScopedEquation.familySolvable_mapScope_iff
         (ScopedEquation.mapScope f.forward (P e))) = P := by
       funext e
       exact hterm e
+    change ScopedEquation.FamilySolvable
+      (fun e => ScopedEquation.mapScope f.backward
+        (ScopedEquation.mapScope f.forward (P e))) at h'
     rw [hfun] at h'
     exact h'
   · exact ScopedEquation.familySolvable_mapScope_forward f P
