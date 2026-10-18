@@ -44,6 +44,71 @@ def DiagramOver.fusedStarOriginalPort (δ : DiagramOver Ψ A)
   | .inl j => ⟨δ.diagram.presentation.graph.source e₀, j.val.val⟩
   | .inr k => ⟨δ.diagram.presentation.graph.target e₀, k.val.val⟩
 
+/-- An explicit predicate for the two local original-star inventories
+after deletion of precisely the selected ray index on each side. This
+uses actual finite ray bounds, rather than defining survivors as the
+image of our proposed fusion map. -/
+def DiagramOver.FusionLocalSurvivor (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (p : RayPort δ.diagram.presentation.graph) : Prop :=
+  (p.vertex = δ.diagram.presentation.graph.source e₀ ∧
+    p.position < (δ.diagram.presentation.map.edge e₀).left.count ∧
+    p.position ≠ (δ.diagram.presentation.map.edge e₀).left.index.val) ∨
+  (p.vertex = δ.diagram.presentation.graph.target e₀ ∧
+    p.position < (δ.diagram.presentation.map.edge e₀).right.count ∧
+    p.position ≠ (δ.diagram.presentation.map.edge e₀).right.index.val)
+
+/-- Every indexed ray of the new star denotes a surviving ray in the
+original pair of source stars. Neither ray contents nor their names
+are used to establish this positional fact. -/
+theorem DiagramOver.fusedStarOriginalPort_local
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (p : δ.FusedStarPositions e₀) :
+    δ.FusionLocalSurvivor e₀ (δ.fusedStarOriginalPort e₀ p) := by
+  cases p with
+  | inl j =>
+      refine Or.inl ⟨rfl, j.val.isLt, ?_⟩
+      intro h
+      exact j.property (Fin.ext h)
+  | inr k =>
+      refine Or.inr ⟨rfl, k.val.isLt, ?_⟩
+      intro h
+      exact k.property (Fin.ext h)
+
+/-- No eligible local ray is lost: every original unconsumed ray
+position has a corresponding index in the new star family. -/
+theorem DiagramOver.localSurvivor_has_position
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (p : RayPort δ.diagram.presentation.graph)
+    (hp : δ.FusionLocalSurvivor e₀ p) :
+    ∃ q : δ.FusedStarPositions e₀,
+      δ.fusedStarOriginalPort e₀ q = p := by
+  rcases hp with ⟨hv, hbound, hnot⟩ | ⟨hv, hbound, hnot⟩
+  · let j : Fin (δ.diagram.presentation.map.edge e₀).left.count :=
+      ⟨p.position, hbound⟩
+    have hj : j ≠ (δ.diagram.presentation.map.edge e₀).left.index := by
+      intro heq
+      exact hnot (congrArg Fin.val heq)
+    refine ⟨Sum.inl ⟨j, hj⟩, ?_⟩
+    cases p with
+    | mk v position =>
+        change v = δ.diagram.presentation.graph.source e₀ at hv
+        cases hv
+        rfl
+  · let k : Fin (δ.diagram.presentation.map.edge e₀).right.count :=
+      ⟨p.position, hbound⟩
+    have hk : k ≠ (δ.diagram.presentation.map.edge e₀).right.index := by
+      intro heq
+      exact hnot (congrArg Fin.val heq)
+    refine ⟨Sum.inr ⟨k, hk⟩, ?_⟩
+    cases p with
+    | mk v position =>
+        change v = δ.diagram.presentation.graph.target e₀ at hv
+        cases hv
+        rfl
+
 /-- Distinct incident vertices make the left/right residual indices
 disjoint as **diagram ray occurrences**, not merely as ray terms. -/
 theorem DiagramOver.fusedStarOriginalPort_injective
