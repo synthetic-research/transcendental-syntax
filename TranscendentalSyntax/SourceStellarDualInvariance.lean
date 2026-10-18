@@ -1,0 +1,158 @@
+import TranscendentalSyntax.SourceStellarAlphaInvariance
+import TranscendentalSyntax.SourceStellarDiagrams
+
+/-!
+# Stability of source-ray duality under independent alpha-renaming
+
+The selected-colour condition and dual-ray unification must not depend
+on arbitrary names of variables in either source star. The following
+is a mathematical theorem for the *bijective* interpretation of
+alpha-renaming, not a claim that every step of the paper's calculus
+already descends to the quotient.
+-/
+
+namespace TranscendentalSyntax.SourceStellar
+
+namespace Term
+
+theorem subst_rename {σ : Signature} (t : Term σ)
+    (ρ : Nat → Nat) (θ : Nat → Term σ) :
+    subst θ (rename ρ t) =
+      subst (fun x => θ (ρ x)) t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change Term.app head (fun i => subst θ (rename ρ (args i))) =
+        Term.app head (fun i => subst (fun x => θ (ρ x)) (args i))
+      apply congrArg (Term.app head)
+      funext i
+      exact ih i
+
+theorem opposite_rename {σ : Signature} (t : Term σ)
+    (ρ : Nat → Nat) :
+    opposite (rename ρ t) = rename ρ (opposite t) := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change
+        Term.app head.opposite
+          (fun i => opposite (rename ρ
+            (args (Fin.cast (Head.arity_opposite head) i)))) =
+        Term.app head.opposite
+          (fun i => rename ρ (opposite
+            (args (Fin.cast (Head.arity_opposite head) i))))
+      apply congrArg (Term.app head.opposite)
+      funext i
+      exact ih _
+
+end Term
+
+theorem hasSelectedColour_rename {σ : Signature}
+    (A : Bool → Nat → Prop) (ρ : Nat → Nat)
+    (r : Term σ) :
+    HasSelectedColour A (Term.rename ρ r) ↔ HasSelectedColour A r := by
+  induction r with
+  | var x => rfl
+  | app head args ih =>
+      have h :
+          (∃ i, HasSelectedColour A (Term.rename ρ (args i))) ↔
+          (∃ i, HasSelectedColour A (args i)) :=
+        exists_congr (fun i => ih i)
+      cases head with
+      | plain f =>
+          simpa only [Term.rename, HasSelectedColour] using h
+      | colour pol f hc =>
+          simpa only [Term.rename, HasSelectedColour] using
+            (or_congr Iff.rfl h)
+
+/-- Transport a joint scoped unification substitution backwards through
+    *independent* bijections on the left and right variable namespaces. -/
+private def transportSubst {σ : Signature}
+    (ρ τ : VariablePermutation) (θ : Nat → Term σ) :
+    Nat → Term σ :=
+  fun n => if n % 2 = 0 then
+    θ (2 * ρ.backward (n / 2))
+  else
+    θ (2 * τ.backward (n / 2) + 1)
+
+private theorem transport_even {σ : Signature}
+    (ρ τ : VariablePermutation) (θ : Nat → Term σ)
+    (x : Nat) :
+    transportSubst ρ τ θ (2 * ρ.forward x) = θ (2 * x) := by
+  have he : (2 * ρ.forward x) % 2 = 0 := by omega
+  have hd : (2 * ρ.forward x) / 2 = ρ.forward x := by omega
+  simp [transportSubst, he, hd, ρ.leftInv]
+
+private theorem transport_odd {σ : Signature}
+    (ρ τ : VariablePermutation) (θ : Nat → Term σ)
+    (x : Nat) :
+    transportSubst ρ τ θ (2 * τ.forward x + 1) =
+      θ (2 * x + 1) := by
+  have ho : (2 * τ.forward x + 1) % 2 = 1 := by omega
+  have hd : (2 * τ.forward x + 1) / 2 = τ.forward x := by omega
+  simp [transportSubst, ho, hd, τ.leftInv]
+
+/-- Duality is invariant when the two participating stars are renamed
+    independently by bijections. Direction shown here; the other
+    direction follows by applying the inverses. -/
+theorem dual_rename {σ : Signature}
+    (A : Bool → Nat → Prop) (r s : Term σ)
+    (ρ τ : VariablePermutation)
+    (h : Dual A r s) :
+    Dual A (Term.rename ρ.forward r) (Term.rename τ.forward s) := by
+  obtain ⟨hcolr, hcols, θ, heq⟩ := h
+  refine ⟨(hasSelectedColour_rename A ρ.forward r).mpr hcolr,
+          (hasSelectedColour_rename A τ.forward s).mpr hcols,
+          transportSubst ρ τ θ, ?_⟩
+  have hl :
+      Term.subst (transportSubst ρ τ θ)
+        (Term.rename (fun x => 2 * x) (Term.rename ρ.forward r)) =
+      Term.subst θ (Term.rename (fun x => 2 * x) r) := by
+    rw [Term.rename_comp,
+        Term.subst_rename r (fun x => 2 * ρ.forward x)
+          (transportSubst ρ τ θ),
+        Term.subst_rename r (fun x => 2 * x) θ]
+    have eqf :
+        (fun x => transportSubst ρ τ θ (2 * ρ.forward x)) =
+        (fun x => θ (2 * x)) := by
+      funext x
+      exact transport_even ρ τ θ x
+    rw [eqf]
+  have hr :
+      Term.subst (transportSubst ρ τ θ)
+        (Term.opposite
+          (Term.rename (fun x => 2 * x + 1)
+            (Term.rename τ.forward s))) =
+      Term.subst θ
+        (Term.opposite (Term.rename (fun x => 2 * x + 1) s)) := by
+    rw [Term.opposite_rename
+      (Term.rename τ.forward s) (fun x => 2 * x + 1),
+      Term.opposite_rename s τ.forward,
+      Term.opposite_rename s (fun x => 2 * x + 1),
+      ← Term.rename_comp]
+    rw [Term.subst_rename (Term.opposite s)
+      (fun x => 2 * τ.forward x + 1)
+      (transportSubst ρ τ θ),
+      Term.subst_rename (Term.opposite s)
+      (fun x => 2 * x + 1) θ]
+    have eqf :
+        (fun x => transportSubst ρ τ θ (2 * τ.forward x + 1)) =
+        (fun x => θ (2 * x + 1)) := by
+      funext x
+      exact transport_odd ρ τ θ x
+    rw [eqf]
+  exact hl.trans (heq.trans hr.symm)
+
+theorem dual_rename_iff {σ : Signature}
+    (A : Bool → Nat → Prop) (r s : Term σ)
+    (ρ τ : VariablePermutation) :
+    Dual A (Term.rename ρ.forward r) (Term.rename τ.forward s) ↔
+      Dual A r s := by
+  constructor
+  · intro h
+    have h' := dual_rename A _ _ ρ.symm τ.symm h
+    simpa [Term.rename_comp, ρ.leftInv, τ.leftInv, Term.rename_id]
+      using h'
+  · exact dual_rename A r s ρ τ
+
+end TranscendentalSyntax.SourceStellar
