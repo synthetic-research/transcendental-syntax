@@ -242,4 +242,127 @@ theorem distinct_free_variable_scopes :
   apply ScopedTerm.variables_disjoint
   decide
 
+
+/-!
+## Two collapsed free rays survive to different actualised variables
+
+The 2-edge unification problem is g(X_u)=g(Y_h) and
+g(X_v)=g(Z_h). A PRINCIPAL solution sends X_u to Y_h and
+X_v to Z_h, leaving Y_h and Z_h independent.
+
+This is a stronger semantic witness than counting ports. The literal
+source-index pair (0,1) has two different occurrence-scoped
+actualisations in the same complete principal solution.
+-/
+
+private def μ : Fin 3 → Nat → ScopedTerm σ (Fin 3) :=
+  fun v x =>
+    if v = (0 : Fin 3) ∧ x = 0 then .var 1 0
+    else if v = (2 : Fin 3) ∧ x = 0 then .var 1 1
+    else .var v x
+
+private theorem μSolves :
+    ∀ e, ScopedEquation.Satisfied μ (δ.underlyingEquation e) := by
+  intro e
+  have bound : e.val < 2 := by simpa [graph] using e.isLt
+  have he : e.val = 0 ∨ e.val = 1 := by omega
+  rcases he with he | he
+  · have h : e = ⟨0, by decide⟩ := Fin.ext he
+    subst e
+    rfl
+  · have h : e = ⟨1, by decide⟩ := Fin.ext he
+    subst e
+    rfl
+
+private theorem anySolutionLeft
+    (η : Fin 3 → Nat → ScopedTerm σ (Fin 3))
+    (hη : ∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e)) :
+    η 0 0 = η 1 0 := by
+  have h := hη (0 : Fin 2)
+  change ScopedTerm.app (.plain 0) (fun _ => η 0 0) =
+    ScopedTerm.app (.plain 0) (fun _ => η 1 0) at h
+  simp only [ScopedTerm.app.injEq] at h
+  exact congrFun (eq_of_heq h.2) (0 : Fin 1)
+
+private theorem anySolutionRight
+    (η : Fin 3 → Nat → ScopedTerm σ (Fin 3))
+    (hη : ∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e)) :
+    η 2 0 = η 1 1 := by
+  have h := hη (1 : Fin 2)
+  change ScopedTerm.app (.plain 0) (fun _ => η 2 0) =
+    ScopedTerm.app (.plain 0) (fun _ => η 1 1) at h
+  simp only [ScopedTerm.app.injEq] at h
+  exact congrFun (eq_of_heq h.2) (0 : Fin 1)
+
+/-- A genuine principal whole-diagram unifier, not an arbitrary
+handpicked solution. It preserves the independence of Y_h and Z_h. -/
+def principal : δ.PrincipalProblemSolution where
+  substitution := μ
+  solves := μSolves
+  principal := by
+    intro η hη
+    refine ⟨η, ?_⟩
+    intro v x
+    by_cases h0 : v = (0 : Fin 3) ∧ x = 0
+    · obtain ⟨hv,hx⟩ := h0
+      subst v
+      subst x
+      change η 0 0 = ScopedTerm.subst η (μ 0 0)
+      rw [anySolutionLeft η hη]
+      rfl
+    · by_cases h2 : v = (2 : Fin 3) ∧ x = 0
+      · obtain ⟨hv,hx⟩ := h2
+        subst v
+        subst x
+        change η 2 0 = ScopedTerm.subst η (μ 2 0)
+        rw [anySolutionRight η hη]
+        rfl
+      · change η v x = ScopedTerm.subst η (μ v x)
+        simp [μ, h0, h2, ScopedTerm.subst]
+
+theorem correct2022 : δ.correct2022 :=
+  ⟨principal.substitution, principal.solves⟩
+
+private def freeRayLeft : δ.FreeRayWitness where
+  port := pLeft
+  ray := {
+    count := 2
+    star := leaf
+    found := by rfl
+    index := 1
+  }
+  position_eq := rfl
+  free := left_free
+
+private def freeRayRight : δ.FreeRayWitness where
+  port := pRight
+  ray := {
+    count := 2
+    star := leaf
+    found := by rfl
+    index := 1
+  }
+  position_eq := rfl
+  free := right_free
+
+theorem actualise_left :
+    principal.actualiseAt freeRayLeft =
+      ScopedTerm.var (1 : Fin 3) 0 := by rfl
+
+theorem actualise_right :
+    principal.actualiseAt freeRayRight =
+      ScopedTerm.var (1 : Fin 3) 1 := by rfl
+
+/-- Both leaves project to source ray (0,1), but the actualisations
+under ONE principal solution are DIFFERENT variables. -/
+theorem same_source_ray_distinct_actualised_values :
+    toTemplateRay pLeft = toTemplateRay pRight ∧
+    principal.actualiseAt freeRayLeft ≠
+      principal.actualiseAt freeRayRight := by
+  constructor
+  · exact two_free_rays_collide_under_source_index
+  · rw [actualise_left, actualise_right]
+    intro h
+    cases h
+
 end TranscendentalSyntax.SourceStellar.RepeatedOccurrenceFreeRays
