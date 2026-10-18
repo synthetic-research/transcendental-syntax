@@ -1,5 +1,6 @@
 import TranscendentalSyntax.TotalExecutableResults
 import TranscendentalSyntax.PrincipalResidual
+import TranscendentalSyntax.StellarValidation
 
 /-!
 # Study 21 — Fuel-free decisions for stellar equations
@@ -13,10 +14,53 @@ namespace TotalStellarUnification
 
 open ScopedUnification ResidualCorrespondence
 
+/-! The raw finite equation solver is intentionally separate from
+stellar validation. An invalid link is never reported as solved. -/
+inductive CheckedStatus where
+  | invalid
+  | solved
+  | impossible
+  deriving DecidableEq, Repr
+
 def check {Symbol : Type} [DecidableEq Symbol]
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram) :
-    TotalExecutableResults.Status :=
-  TotalExecutableResults.status (constraints catalog d)
+    CheckedStatus :=
+  match StellarValidation.certify catalog d with
+  | none => .invalid
+  | some _ =>
+      match TotalExecutableUnifier.solve (constraints catalog d) with
+      | .solved _ _ => .solved
+      | .impossible _ => .impossible
+
+/-- Soundness of every *reported* semantic outcome. Invalid input is
+    deliberately not confused with unsatisfiability. -/
+theorem check_sound {Symbol : Type} [DecidableEq Symbol]
+    (catalog : List (Star Symbol)) (d : OccurrenceDiagram) :
+    match check catalog d with
+    | .invalid => True
+    | .solved => JointlyCorrect catalog d
+    | .impossible => ¬ JointlyCorrect catalog d := by
+  unfold check
+  cases hv : StellarValidation.certify catalog d with
+  | none =>
+      simp [hv]
+  | some cert =>
+      cases hs : TotalExecutableUnifier.solve (constraints catalog d) with
+      | solved μ deriv =>
+          have hsolves : FiniteUnification.Solves
+              (constraints catalog d) μ :=
+            (FiniteUnification.Derivation.principal deriv).1
+          simpa [hv, hs] using
+            (ScopedUnification.jointlyCorrect_iff_finite_solvable
+              catalog d cert.wellFormedLinks).mpr ⟨μ, hsolves⟩
+      | impossible refutation =>
+          have hnot : ¬ JointlyCorrect catalog d := by
+            intro hj
+            obtain ⟨σ, hσ⟩ :=
+              (ScopedUnification.jointlyCorrect_iff_finite_solvable
+                catalog d cert.wellFormedLinks).mp hj
+            exact refutation σ hσ
+          simpa [hv, hs] using hnot
 
 theorem sound {Symbol : Type} [DecidableEq Symbol]
     (catalog : List (Star Symbol)) (d : OccurrenceDiagram)
