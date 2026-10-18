@@ -108,6 +108,9 @@ theorem ground_survivor_invariant
       (ScopedTerm.fromTerm (1 : Fin 2) a) =
         ScopedTerm.fromTerm (1 : Fin 2) a := by
   simp [a, σ, ScopedTerm.fromTerm, ScopedTerm.subst]
+  all_goals
+    funext i
+    exact Fin.elim0 i
 
 /-- A candidate one-step result is the single indexed ray [a].
     This is a typed *output candidate*, not a source execution trace. -/
