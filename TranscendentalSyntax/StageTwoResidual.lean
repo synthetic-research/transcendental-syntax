@@ -583,4 +583,60 @@ theorem canonical_ambient_ray_exhaustive
     rw [hnone] at found
     cases found
 
+
+/-- An indexed ray of a renamed raw constellation is a renaming
+of the corresponding indexed ray of the original constellation.
+The ray POSITION is identical; only its variables are renamed. -/
+private theorem indexed_ray_of_renamed_constellation
+    (Φ : RawConstellation σ) (ρ : Nat → VariablePermutation)
+    (i : Nat)
+    (r : IndexedRay (renameRawConstellation ρ Φ) i) :
+    ∃ q : IndexedRay Φ i,
+      r.value = Term.rename (ρ i).forward q.value := by
+  rcases r with ⟨n, star, found, j⟩
+  cases h : Φ i with
+  | none =>
+      simp [renameRawConstellation, h] at found
+  | some base =>
+      rcases base with ⟨m, baseStar⟩
+      have hh : (⟨n, star⟩ : RawStar σ) =
+          ⟨m, renameStar (ρ i).forward baseStar⟩ := by
+        apply Option.some.inj
+        calc
+          some (⟨n, star⟩ : RawStar σ) =
+              (renameRawConstellation ρ Φ) i := found.symm
+          _ = some ⟨m, renameStar (ρ i).forward baseStar⟩ := by
+            simp [renameRawConstellation, h, renameRawStar]
+      cases hh
+      exact ⟨{
+        count := m
+        star := baseStar
+        found := h
+        index := j
+      }, rfl⟩
+
+/-- Every ray at every star index of ANY raw presentation of the
+alpha-quotient of Gamma2 has one of the five listed source shapes,
+up to a genuine invertible renaming of variables. -/
+theorem any_presentation_ambient_ray_exhaustive
+    (ε : DiagramOver (quotientOfRaw stageTwoRaw) C)
+    (i : Nat) (r : IndexedRay ε.raw i) :
+    ∃ (t : Term σ) (ρ : VariablePermutation),
+      CurrentTopLevelRay t ∧
+      r.value = Term.rename ρ.forward t := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming δ ε
+  change renameRawConstellation ρ stageTwoRaw = ε.raw at hρ
+  let rr : IndexedRay (renameRawConstellation ρ stageTwoRaw) i := {
+    count := r.count
+    star := r.star
+    found := by
+      rw [hρ]
+      exact r.found
+    index := r.index
+  }
+  obtain ⟨q, hq⟩ :=
+    indexed_ray_of_renamed_constellation stageTwoRaw ρ i rr
+  refine ⟨q.value, ρ i, canonical_ambient_ray_exhaustive i q, ?_⟩
+  exact hq
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
