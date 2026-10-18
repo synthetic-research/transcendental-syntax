@@ -1,4 +1,4 @@
-import TranscendentalSyntax.WitnessSchedule
+import TranscendentalSyntax.FiniteModel.WitnessSchedule
 
 /-!
 # Study 21 — Permutation invariance of compiled finite unification

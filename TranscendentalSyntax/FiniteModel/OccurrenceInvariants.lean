@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SemanticRenaming
+import TranscendentalSyntax.FiniteModel.SemanticRenaming
 
 /-!
 # Structural invariant: the current grammar never creates same-occurrence links

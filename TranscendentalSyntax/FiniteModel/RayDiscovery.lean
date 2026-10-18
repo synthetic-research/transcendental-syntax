@@ -1,5 +1,5 @@
-import TranscendentalSyntax.DiscoveryInvariants
-import TranscendentalSyntax.UndirectedSemantics
+import TranscendentalSyntax.FiniteModel.DiscoveryInvariants
+import TranscendentalSyntax.FiniteModel.UndirectedSemantics
 
 /-!
 # Ray-level discovery witnesses for Study 20

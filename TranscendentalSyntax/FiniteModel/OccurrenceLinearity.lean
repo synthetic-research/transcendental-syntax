@@ -1,4 +1,4 @@
-import TranscendentalSyntax.OccurrenceBounds
+import TranscendentalSyntax.FiniteModel.OccurrenceBounds
 
 /-!
 # Occurrence-wise ray injectivity (Study 20, thesis §49.16)

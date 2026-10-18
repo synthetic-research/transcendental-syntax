@@ -1,4 +1,4 @@
-import TranscendentalSyntax.OccurrenceInvariants
+import TranscendentalSyntax.FiniteModel.OccurrenceInvariants
 
 /-!
 # Valid occurrence indices and genuinely fresh external extensions

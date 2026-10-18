@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ScopedUnification
+import TranscendentalSyntax.FiniteModel.ScopedUnification
 
 /-!
 # Study 21 — Principal residuals are universal by one common factor

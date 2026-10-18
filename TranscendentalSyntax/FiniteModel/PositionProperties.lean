@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ReindexedLinks
+import TranscendentalSyntax.FiniteModel.ReindexedLinks
 
 /-!
 # Parent-before-child ordering for discovery indices

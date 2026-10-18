@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ResidualListTransport
+import TranscendentalSyntax.FiniteModel.ResidualListTransport
 
 /-!
 # Study 21 — MGU invariance of complete indexed residual lists

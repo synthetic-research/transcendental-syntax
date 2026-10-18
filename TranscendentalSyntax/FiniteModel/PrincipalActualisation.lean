@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TotalStellarUnification
+import TranscendentalSyntax.FiniteModel.TotalStellarUnification
 
 /-!
 # Study 21 — Mutual-instance invariance of principal stellar residuals

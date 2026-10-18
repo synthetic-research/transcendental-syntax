@@ -1,4 +1,4 @@
-import TranscendentalSyntax.DiagramEquivalence
+import TranscendentalSyntax.FiniteModel.DiagramEquivalence
 
 /-!
 # Link orientation is not mathematical direction

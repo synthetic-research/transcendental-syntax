@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Term
+import TranscendentalSyntax.FiniteModel.Term
 
 /-!
 # Principal unification of one acyclic address equation
