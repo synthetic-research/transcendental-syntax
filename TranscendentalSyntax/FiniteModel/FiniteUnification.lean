@@ -1,4 +1,4 @@
-import TranscendentalSyntax.PrincipalUnifier
+import TranscendentalSyntax.FiniteModel.PrincipalUnifier
 
 /-!
 # Study 21 — Principality of finite first-order equation derivations

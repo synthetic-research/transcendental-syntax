@@ -1,4 +1,4 @@
-import TranscendentalSyntax.FiniteUnification
+import TranscendentalSyntax.FiniteModel.FiniteUnification
 
 /-!
 # Study 21 — Executable, proof-producing finite first-order unification

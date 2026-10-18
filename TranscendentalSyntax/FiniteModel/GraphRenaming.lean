@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Orientation
+import TranscendentalSyntax.FiniteModel.Orientation
 
 /-!
 # Occurrence identifiers can be renamed in the independent link graph

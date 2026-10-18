@@ -1,4 +1,4 @@
-import TranscendentalSyntax.FullSourceReindexing
+import TranscendentalSyntax.FiniteModel.FullSourceReindexing
 
 /-!
 # Extensional equivalence of a complete generated stellar diagram

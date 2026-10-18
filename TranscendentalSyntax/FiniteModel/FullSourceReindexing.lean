@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ChordCoverage
+import TranscendentalSyntax.FiniteModel.ChordCoverage
 
 /-!
 # Fully reindexed source diagram and edge-membership bookkeeping

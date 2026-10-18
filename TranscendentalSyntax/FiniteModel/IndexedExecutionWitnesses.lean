@@ -1,5 +1,5 @@
-import TranscendentalSyntax.AlphaClass
-import TranscendentalSyntax.SpanningCertificate
+import TranscendentalSyntax.FiniteModel.AlphaClass
+import TranscendentalSyntax.FiniteModel.SpanningCertificate
 
 namespace TranscendentalSyntax
 namespace IndexedExecutionWitnesses

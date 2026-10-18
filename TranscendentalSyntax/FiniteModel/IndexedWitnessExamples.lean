@@ -1,4 +1,4 @@
-import TranscendentalSyntax.WitnessScheduleOutput
+import TranscendentalSyntax.FiniteModel.WitnessScheduleOutput
 
 /-!
 # Study 21 — Different certified source choices, identical alpha-output

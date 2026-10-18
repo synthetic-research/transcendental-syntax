@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Connectivity
+import TranscendentalSyntax.FiniteModel.Connectivity
 
 /-!
 # First converse fragment for Study 20

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Stellar
+import TranscendentalSyntax.FiniteModel.Stellar
 
 /-!
 # Finite indexed interaction model (Studies 20, 44–46)

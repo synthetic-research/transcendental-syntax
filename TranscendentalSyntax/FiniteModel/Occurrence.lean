@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Stellar
+import TranscendentalSyntax.FiniteModel.Stellar
 
 /-!
 # Fresh occurrences and structural saturation (Study 20)

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.PermutedUnification
+import TranscendentalSyntax.FiniteModel.PermutedUnification
 
 /-!
 # Study 21 — Residual semantics under link reordering

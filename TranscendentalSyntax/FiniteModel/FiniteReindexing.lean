@@ -1,4 +1,4 @@
-import TranscendentalSyntax.RayTrace
+import TranscendentalSyntax.FiniteModel.RayTrace
 
 /-!
 # Explicit finite discovery-order reindexing (Study 20)
