@@ -204,7 +204,8 @@ theorem all_link_colours_selected :
     allColoursAllowed A leftRetained ∧
     allColoursAllowed A rightRetained ∧
     allColoursAllowed A g := by
-  decide
+  simp [allColoursAllowed, A, leftSelected, rightSelected,
+    leftRetained, rightRetained, negativeG, g]
 
 /-!
 ## A source-diagram presentation carrying the two equations
