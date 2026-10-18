@@ -1,4 +1,4 @@
-import TranscendentalSyntax.DiagramClassRenaming
+import TranscendentalSyntax.ConstellationRenaming
 
 /-!
 # Existence of raw presentations of quotient-level source constellations
