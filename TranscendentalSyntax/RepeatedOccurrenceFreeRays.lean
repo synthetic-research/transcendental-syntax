@@ -2,6 +2,7 @@ import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.RayInjectivity
 import TranscendentalSyntax.RayLinkInterpretations
+import TranscendentalSyntax.DiagramIncidence
 
 /-!
 # Repeated star occurrences: diagram-local ray identity and source indexing
@@ -180,6 +181,16 @@ private def presented : PresentedDiagram Φ C where
 one of template 1, and TWO distinct g dependency links. -/
 def δ : DiagramOver (quotientOfRaw Φ) C :=
   presentedDiagramOver presented
+
+/-- The stronger 2020/thesis-style occurrence-wise distinct-edge-end
+injection also holds: the four edge ends occupy four different ports.
+This is in addition to both graph-simplicity checks. -/
+theorem incidence_injective : δ.IncidencePortInjective := by
+  unfold DiagramOver.IncidencePortInjective
+  decide
+
+theorem rayInjective : DiagramRayInjective δ :=
+  δ.rayInjective_of_incidencePortInjective incidence_injective
 
 def pLeft : RayPort δ.diagram.presentation.graph :=
   ⟨(0 : Fin 3), 1⟩
