@@ -151,4 +151,151 @@ private theorem edge_lift_right
     Or.inr hport.symm
   exact ⟨t, hi _ (f.edge.forward t) e ht' he⟩
 
+
+/-- Endpoints of any edge in the image of a diagram embedding
+    are themselves in its vertex image. The labelled unoriented
+    ray-port equality also preserves this underlying graph incidence. -/
+private theorem image_edge_endpoints
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (t : Fin δ.diagram.presentation.graph.edgeCount) :
+    (∃ v, f.vertex.forward v =
+      ε.diagram.presentation.graph.source (f.edge.forward t)) ∧
+    (∃ v, f.vertex.forward v =
+      ε.diagram.presentation.graph.target (f.edge.forward t)) := by
+  rcases f.rayLink t with ⟨hl, hr⟩ | ⟨hl, hr⟩
+  · refine ⟨⟨δ.diagram.presentation.graph.source t, ?_⟩,
+      ⟨δ.diagram.presentation.graph.target t, ?_⟩⟩
+    · exact congrArg RayPort.vertex hl
+    · exact congrArg RayPort.vertex hr
+  · refine ⟨⟨δ.diagram.presentation.graph.target t, ?_⟩,
+      ⟨δ.diagram.presentation.graph.source t, ?_⟩⟩
+    · exact congrArg RayPort.vertex hr
+    · exact congrArg RayPort.vertex hl
+
+/-- The embedding's vertex image is preserved by every step of any
+    target graph walk, provided the source is closed and the target
+    respects the ray-injective restriction. -/
+private theorem image_closed_under_walk
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (hc : DiagramClosed δ)
+    (hi : DiagramRayInjective ε)
+    {u v : Fin ε.diagram.presentation.graph.vertexCount}
+    (w : FiniteMultigraph.Walk ε.diagram.presentation.graph u v) :
+    (∃ x, f.vertex.forward x = u) →
+    (∃ x, f.vertex.forward x = v) := by
+  induction w with
+  | refl _ =>
+      intro hu
+      exact hu
+  | step e adjacent tail ih =>
+      intro hu
+      obtain ⟨x, hx⟩ := hu
+      rcases adjacent with ⟨hsrc, hdst⟩ | ⟨hsrc, hdst⟩
+      · have he : ε.diagram.presentation.graph.source e =
+          f.vertex.forward x := hsrc.symm.trans hx
+        obtain ⟨t, ht⟩ := edge_lift_left f hc hi x e he
+        obtain ⟨_, ⟨y, hy⟩⟩ := image_edge_endpoints f t
+        apply ih
+        refine ⟨y, hy.trans ?_⟩
+        exact (congrArg ε.diagram.presentation.graph.target ht).trans hdst.symm
+      · have he : ε.diagram.presentation.graph.target e =
+          f.vertex.forward x := hsrc.symm.trans hx
+        obtain ⟨t, ht⟩ := edge_lift_right f hc hi x e he
+        obtain ⟨⟨y, hy⟩, _⟩ := image_edge_endpoints f t
+        apply ih
+        refine ⟨y, hy.trans ?_⟩
+        exact (congrArg ε.diagram.presentation.graph.source ht).trans hdst.symm
+
+/-- The target graph is connected and nonempty, so every target vertex
+    lies in the embedded source's vertex image. -/
+private theorem vertex_embedding_surjective
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (hc : DiagramClosed δ)
+    (hi : DiagramRayInjective ε) :
+    Function.Surjective f.vertex.forward := by
+  let root : Fin δ.diagram.presentation.graph.vertexCount :=
+    ⟨0, δ.diagram.connected.1⟩
+  intro w
+  have walk := ε.diagram.connected.2 (f.vertex.forward root) w
+  exact image_closed_under_walk f hc hi walk ⟨root, rfl⟩
+
+/-- Every target edge also lies in the embedded edge image:
+    its source is an embedded vertex, so ray injectivity
+    rules out any additional edge. -/
+private theorem edge_embedding_surjective
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (hc : DiagramClosed δ)
+    (hi : DiagramRayInjective ε) :
+    Function.Surjective f.edge.forward := by
+  intro e
+  obtain ⟨v, hv⟩ := vertex_embedding_surjective f hc hi
+    (ε.diagram.presentation.graph.source e)
+  exact edge_lift_left f hc hi v e hv.symm
+
+/-- An injective, surjective map between finite index types has
+    a genuine two-sided inverse, not an asserted cardinal equality. -/
+private noncomputable def IndexEmbedding.toIso
+    {α β : Type} (f : IndexEmbedding α β)
+    (hs : Function.Surjective f.forward) : IndexIso α β where
+  forward := f.forward
+  backward := fun y => Classical.choose (hs y)
+  leftInv := by
+    intro x
+    apply f.injective
+    exact Classical.choose_spec (hs (f.forward x))
+  rightInv := by
+    intro y
+    exact Classical.choose_spec (hs y)
+
+/-- The structural core: any ray-injective extension of a closed
+    diagram is an isomorphism of labelled undirected diagrams. -/
+theorem closed_embedding_is_iso
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (hc : DiagramClosed δ)
+    (hi : DiagramRayInjective ε) :
+    Nonempty (DiagramOverIso δ ε) := by
+  let hv := vertex_embedding_surjective f hc hi
+  let he := edge_embedding_surjective f hc hi
+  exact ⟨{
+    vertex := f.vertex.toIso hv
+    edge := f.edge.toIso he
+    starLabel := f.starLabel
+    rayLink := f.rayLink
+  }⟩
+
+/-- Saturation, defined relative to the ray-injective diagram domain,
+    follows from closedness under connected labelled graph extension.
+    No global unifier, construction algorithm, or FiniteModel import is
+    used. -/
+theorem rayInjective_closed_implies_saturated
+    (d : RayInjectiveDiagram Ψ A)
+    (hc : d.val.closed) :
+    RayInjectiveSaturated d := by
+  intro e hde
+  obtain ⟨δ, ε, hδ, hε, ⟨f⟩⟩ := hde
+  have hcδ : DiagramClosed δ := by
+    have h : (sourceDiagramOf δ).closed := by
+      rw [hδ]
+      exact hc
+    exact h
+  have hiε : DiagramRayInjective ε := by
+    have h : (sourceDiagramOf ε).rayInjective := by
+      rw [hε]
+      exact e.property
+    exact h
+  obtain ⟨i⟩ := closed_embedding_is_iso f hcδ hiε
+  have hEq : e.val = d.val := by
+    calc
+      e.val = sourceDiagramOf ε := hε.symm
+      _ = sourceDiagramOf δ := (sourceDiagram_eq_of_iso i).symm
+      _ = d.val := hδ
+  change SourceExtension e.val d.val
+  rw [← hEq]
+  exact sourceExtension_refl e.val
+
 end TranscendentalSyntax.SourceStellar
