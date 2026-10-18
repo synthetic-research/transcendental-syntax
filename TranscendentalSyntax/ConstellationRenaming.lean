@@ -1,4 +1,4 @@
-import TranscendentalSyntax.AlphaAudit
+import TranscendentalSyntax.Syntax
 
 /-!
 # Quotient invariance under independent bijective star renamings

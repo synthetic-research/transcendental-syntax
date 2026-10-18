@@ -1,5 +1,4 @@
-import TranscendentalSyntax.AlphaInvariance
-import TranscendentalSyntax.Diagrams
+import TranscendentalSyntax.ConstellationRenaming
 
 /-!
 # Stability of source-ray duality under independent alpha-renaming
@@ -12,6 +11,30 @@ already descends to the quotient.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
+
+/-- A ray containing a colour from a selected set of *signed* colours;
+    colours below plain symbols count, as in Definition 2.2. -/
+def HasSelectedColour {σ : Signature}
+    (A : Bool → Nat → Prop) : Term σ → Prop
+  | .var _ => False
+  | .app (.plain _) args =>
+      ∃ i, HasSelectedColour A (args i)
+  | .app (.colour p f _) args =>
+      A p f ∨ ∃ i, HasSelectedColour A (args i)
+
+/-- The source-inspired duality judgment (Definition 2.11).
+    The two variable sets are freshly renamed into disjoint even/odd
+    namespaces *before* first-order unification; a solution is stated
+    semantically rather than by appealing to the old executable solver.
+    \`A\` can distinguish signed colours. -/
+def Dual {σ : Signature} (A : Bool → Nat → Prop)
+    (r s : Term σ) : Prop :=
+  HasSelectedColour A r ∧
+  HasSelectedColour A s ∧
+  ∃ θ : Nat → Term σ,
+    Term.subst θ (Term.rename (fun x => 2 * x) r) =
+    Term.subst θ (Term.opposite
+      (Term.rename (fun x => 2 * x + 1) s))
 
 namespace Term
 

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.DualInvariance
+import TranscendentalSyntax.Diagrams
 
 /-!
 # Diagram transport across bijective changes of source-star representatives

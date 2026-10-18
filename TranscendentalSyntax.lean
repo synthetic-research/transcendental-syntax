@@ -1,8 +1,8 @@
 import TranscendentalSyntax.Syntax
-import TranscendentalSyntax.AlphaAudit
-import TranscendentalSyntax.AlphaInvariance
-import TranscendentalSyntax.DualInvariance
-import TranscendentalSyntax.DiagramInvariance
+import TranscendentalSyntax.AlphaCounterexamples
+import TranscendentalSyntax.ConstellationRenaming
+import TranscendentalSyntax.Duality
+import TranscendentalSyntax.DiagramRenaming
 import TranscendentalSyntax.DiagramIsomorphism
 import TranscendentalSyntax.DiagramClassRenaming
 import TranscendentalSyntax.QuotientPresentations
