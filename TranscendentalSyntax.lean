@@ -1,5 +1,6 @@
 import TranscendentalSyntax.SourceStellarSyntax
 import TranscendentalSyntax.SourceStellarDiagrams
+import TranscendentalSyntax.SourceStellarExamples
 import TranscendentalSyntax.Term
 import TranscendentalSyntax.Stellar
 import TranscendentalSyntax.Finite
