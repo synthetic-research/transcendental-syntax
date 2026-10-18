@@ -302,10 +302,7 @@ def principal : δ.PrincipalProblemSolution where
       rfl
     · change η v x = ScopedTerm.subst η (erasedMGU v x)
       have hμ : erasedMGU v x = ScopedTerm.var v x := by
-        unfold erasedMGU
-        split_ifs with hx
-        · exact False.elim (h hx)
-        · rfl
+        simp [erasedMGU, h]
       rw [hμ]
       rfl
 
