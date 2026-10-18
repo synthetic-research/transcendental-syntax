@@ -109,7 +109,7 @@ theorem dual_rename {σ : Signature}
         (Term.rename (fun x => 2 * x) (Term.rename ρ.forward r)) =
       Term.subst θ (Term.rename (fun x => 2 * x) r) := by
     rw [Term.rename_comp,
-        Term.subst_rename r (fun x => 2 * ρ.forward x)
+        Term.subst_rename r ((fun x => 2 * x) ∘ ρ.forward)
           (transportSubst ρ τ θ),
         Term.subst_rename r (fun x => 2 * x) θ]
     have eqf :
@@ -129,9 +129,9 @@ theorem dual_rename {σ : Signature}
       (Term.rename τ.forward s) (fun x => 2 * x + 1),
       Term.opposite_rename s τ.forward,
       Term.opposite_rename s (fun x => 2 * x + 1),
-      ← Term.rename_comp]
+      Term.rename_comp]
     rw [Term.subst_rename (Term.opposite s)
-      (fun x => 2 * τ.forward x + 1)
+      ((fun x => 2 * x + 1) ∘ τ.forward)
       (transportSubst ρ τ θ),
       Term.subst_rename (Term.opposite s)
       (fun x => 2 * x + 1) θ]
@@ -151,8 +151,15 @@ theorem dual_rename_iff {σ : Signature}
   constructor
   · intro h
     have h' := dual_rename A _ _ ρ.symm τ.symm h
-    simpa [Term.rename_comp, ρ.leftInv, τ.leftInv, Term.rename_id]
-      using h'
+    have hrId : (ρ.symm.forward ∘ ρ.forward) = id := by
+      funext x
+      exact ρ.leftInv x
+    have hsId : (τ.symm.forward ∘ τ.forward) = id := by
+      funext x
+      exact τ.leftInv x
+    rw [Term.rename_comp, Term.rename_comp, hrId, hsId,
+      Term.rename_id, Term.rename_id] at h'
+    exact h'
   · exact dual_rename A r s ρ τ
 
 end TranscendentalSyntax.SourceStellar
