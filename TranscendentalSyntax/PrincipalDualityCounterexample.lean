@@ -206,6 +206,10 @@ theorem all_link_colours_selected :
     allColoursAllowed A g := by
   simp [allColoursAllowed, A, leftSelected, rightSelected,
     leftRetained, rightRetained, negativeG, g]
+  refine ⟨?_, ?_, ?_⟩
+  all_goals
+    intro i j
+    exact Fin.elim0 j
 
 /-!
 ## A source-diagram presentation carrying the two equations
