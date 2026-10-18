@@ -382,6 +382,9 @@ theorem base_correct2022_not_correct2020 :
   apply closed_solvable_separates_correctness baseOver base_closed
   refine ⟨fun v x => ScopedTerm.var v x, ?_⟩
   intro e
-  rfl
+  dsimp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+    baseOver, presentedDiagramOver, baseDiagram, basePresentation,
+    baseMap, dependency, plusAt, minusAt, plus, minus,
+    Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
 
 end TranscendentalSyntax.SourceStellarSaturationExamples
