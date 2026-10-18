@@ -169,30 +169,36 @@ theorem DiagramOver.fusionLocalSurvivor_iff_unique_position
     rw [hq] at hp
     exact hp
 
-/-- Canonical equivalence between the local fused-star index family and
-the *independently specified* surviving original ray occurrences when
-the chosen edge joins two different graph vertices. This is the
-occurrence-specific use of the source-neutral equivalence defined in
-FusionPositions; it does not identify equal ray values. -/
-def DiagramOver.fusedStarPortEquiv
+/-- Explicit index isomorphism between the local two-star fusion
+positions and independently specified original surviving ray
+occurrences. It is only defined when the selected edge joins *distinct*
+diagram occurrences. Unlike ray-term equality, this is occurrence-
+indexed and preserves duplicate ray values as distinct positions. -/
+noncomputable def DiagramOver.fusedStarPortIso
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (hne : δ.diagram.presentation.graph.source e₀ ≠
       δ.diagram.presentation.graph.target e₀) :
-    Equiv (δ.FusedStarPositions e₀)
+    IndexIso (δ.FusedStarPositions e₀)
       {p : RayPort δ.diagram.presentation.graph //
-        δ.FusionLocalSurvivor e₀ p} :=
-  Equiv.ofBijective
-    (fun q => ⟨δ.fusedStarOriginalPort e₀ q,
-      δ.fusedStarOriginalPort_local e₀ q⟩)
-    (by
-      constructor
-      · intro x y hxy
-        apply δ.fusedStarOriginalPort_injective e₀ hne
-        exact congrArg Subtype.val hxy
-      · rintro ⟨p, hp⟩
-        obtain ⟨q, hq⟩ := δ.localSurvivor_has_position e₀ p hp
-        exact ⟨q, Subtype.ext hq⟩)
+        δ.FusionLocalSurvivor e₀ p} where
+  forward := fun q =>
+    ⟨δ.fusedStarOriginalPort e₀ q,
+      δ.fusedStarOriginalPort_local e₀ q⟩
+  backward := fun p =>
+    Classical.choose (δ.localSurvivor_has_position e₀ p.val p.property)
+  leftInv := by
+    intro q
+    apply δ.fusedStarOriginalPort_injective e₀ hne
+    exact (Classical.choose_spec
+      (δ.localSurvivor_has_position e₀
+        (δ.fusedStarOriginalPort e₀ q)
+        (δ.fusedStarOriginalPort_local e₀ q)))
+  rightInv := by
+    intro p
+    apply Subtype.ext
+    exact Classical.choose_spec
+      (δ.localSurvivor_has_position e₀ p.val p.property)
 
 /-- A first-class local fused *star family*, not a graph contraction.
 It contains every unconsumed indexed ray from the two incident stars,
