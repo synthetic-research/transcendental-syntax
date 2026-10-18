@@ -139,4 +139,39 @@ def DiagramOver.loopFusionConstellation
     Constellation σ :=
   quotientOfRaw (δ.loopFusionRawConstellation e₀ hloop n positions θ)
 
+/-- The concrete non-loop fused source constellation validates every
+contracted graph vertex's source-star label, including old repeated
+templates, without assuming that any old Nat source index is unused. -/
+theorem DiagramOver.nonloopFusion_vertexDefined
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (n : Nat)
+    (positions : IndexIso (Fin n) (δ.FusedStarPositions e₀))
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (v : δ.diagram.presentation.graph.ContractedVertices e₀) :
+    Occurs (δ.nonloopFusionRawConstellation e₀ n positions θ)
+      (δ.shiftedContractionVertexLabel e₀ v) := by
+  exact δ.shiftedContractionVertexLabel_defined e₀
+    (δ.nonloopFusedRawStar e₀ n positions
+      (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) θ) v
+
+/-- Same source-vertex domain theorem for the **one-star** self-loop
+fusion, where no second copy of the contracted occurrence is made. -/
+theorem DiagramOver.loopFusion_vertexDefined
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (n : Nat)
+    (positions : IndexIso (Fin n) (δ.LoopFusedPositions e₀ hloop))
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (v : δ.diagram.presentation.graph.ContractedVertices e₀) :
+    Occurs (δ.loopFusionRawConstellation e₀ hloop n positions θ)
+      (δ.shiftedContractionVertexLabel e₀ v) := by
+  exact δ.shiftedContractionVertexLabel_defined e₀
+    (δ.loopFusedRawStar e₀ hloop n positions
+      (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) θ) v
+
 end TranscendentalSyntax.SourceStellar
