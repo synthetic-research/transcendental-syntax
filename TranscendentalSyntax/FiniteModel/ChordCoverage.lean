@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Study20Converse
+import TranscendentalSyntax.FiniteModel.Study20Converse
 
 /-!
 # Complete source-link coverage by tree selection or certified chords

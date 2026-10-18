@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ChordStart
+import TranscendentalSyntax.FiniteModel.ChordStart
 
 /-!
 # A genuine certified chord added to the extracted stellar tree

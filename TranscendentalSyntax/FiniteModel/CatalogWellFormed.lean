@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CompatibleCrossing
+import TranscendentalSyntax.FiniteModel.CompatibleCrossing
 
 /-!
 # Catalogue-index well-formedness for generated stellar occurrences

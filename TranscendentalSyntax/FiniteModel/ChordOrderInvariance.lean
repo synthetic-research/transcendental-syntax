@@ -1,5 +1,5 @@
-import TranscendentalSyntax.IndexedExecutionWitnesses
-import TranscendentalSyntax.DiagramEquivalence
+import TranscendentalSyntax.FiniteModel.IndexedExecutionWitnesses
+import TranscendentalSyntax.FiniteModel.DiagramEquivalence
 
 /-!
 # Study 21 — Independent chord scheduling and witness identity

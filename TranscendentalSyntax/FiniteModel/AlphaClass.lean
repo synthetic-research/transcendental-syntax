@@ -1,5 +1,5 @@
-import TranscendentalSyntax.SupportAlpha
-import TranscendentalSyntax.CanonicalResidualAdequacy
+import TranscendentalSyntax.FiniteModel.SupportAlpha
+import TranscendentalSyntax.FiniteModel.CanonicalResidualAdequacy
 
 /-!
 # Study 21 — Canonical alpha-class for finite indexed residuals

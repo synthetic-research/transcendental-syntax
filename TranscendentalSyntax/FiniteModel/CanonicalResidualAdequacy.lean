@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CanonicalFiniteResidual
+import TranscendentalSyntax.FiniteModel.CanonicalFiniteResidual
 
 /-!
 # Study 21 — Adequacy of the finite canonical residual class

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TreePrefixUpdate
+import TranscendentalSyntax.FiniteModel.TreePrefixUpdate
 
 /-!
 # Extracting an operational stellar tree certificate from original ray links

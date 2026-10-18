@@ -1,4 +1,4 @@
-import TranscendentalSyntax.LinkOrderResidual
+import TranscendentalSyntax.FiniteModel.LinkOrderResidual
 
 /-!
 # Study 21 — Alpha-class invariance under equation reordering

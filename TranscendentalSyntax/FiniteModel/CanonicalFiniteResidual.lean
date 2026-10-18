@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ResidualInstanceQuotient
+import TranscendentalSyntax.FiniteModel.ResidualInstanceQuotient
 
 /-!
 # Study 21 — Executable principal residual class

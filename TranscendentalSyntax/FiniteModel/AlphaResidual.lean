@@ -1,4 +1,4 @@
-import TranscendentalSyntax.VariableRenaming
+import TranscendentalSyntax.FiniteModel.VariableRenaming
 
 /-!
 # Study 21 — Mutual instances are alpha-renamings on residual support
