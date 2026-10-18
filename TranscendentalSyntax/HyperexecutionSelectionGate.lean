@@ -49,32 +49,37 @@ private theorem variable_unmatchable :
 private theorem no_dual_a_right (r : Term σ) :
     ¬ Dual C r a := by
   rintro ⟨_, h, _⟩
-  exact h
+  simpa [a, HasSelectedColour] using h
 
 private theorem neg_f_not_pos_g : ¬ Dual C negFposG posG := by
   rintro ⟨_, _, θ, h⟩
   simp [negFposG, posG, Term.rename, Term.opposite,
     Term.subst] at h
+  cases h.1
 
 private theorem neg_f_not_neg_g : ¬ Dual C negFposG negGposG := by
   rintro ⟨_, _, θ, h⟩
   simp [negFposG, negGposG, posG,
     Term.rename, Term.opposite, Term.subst] at h
+  cases h.1
 
 private theorem pos_f_not_pos_g : ¬ Dual C posF posG := by
   rintro ⟨_, _, θ, h⟩
   simp [posF, posG, Term.rename, Term.opposite,
     Term.subst] at h
+  cases h.1
 
 private theorem pos_f_not_neg_g : ¬ Dual C posF negGposG := by
   rintro ⟨_, _, θ, h⟩
   simp [posF, negGposG, posG, Term.rename,
     Term.opposite, Term.subst] at h
+  cases h.1
 
 private theorem neg_g_not_neg_g : ¬ Dual C negG negGposG := by
   rintro ⟨_, _, θ, h⟩
   simp [negG, negGposG, posG, Term.rename,
     Term.opposite, Term.subst] at h
+  cases h.1
 
 private theorem neg_g_matches_pos_g : Dual C negG posG := by
   refine ⟨Or.inl trivial, Or.inl trivial,
