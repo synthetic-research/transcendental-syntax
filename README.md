@@ -85,19 +85,30 @@ The fuel-free executable `TotalExecutableUnifier.solve` subsequently
 replaced the need to supply that budget: it computes its variable bound
 from the input and terminates by the verified well-founded recursion.
 
-`PrincipalActualisation.principal_residual_mutual_instances` now proves
-that any two principal unifiers give mutually instantiable residual rays
-at corresponding indexed ports, with one shared substitution in each
-direction. The executable solver's result has this same invariance.
-This does **not yet prove** alpha-equivalence by variable permutation,
-canonical residual-list identity, or execution-witness multiplicity.
+`PrincipalActualisation.principal_residual_mutual_instances` proves
+mutual instantiation of residual rays under different MGUs.
+`ResidualListTransport.residualWith_postcompose` strengthens this to
+exact substitution transport of the **whole ordered indexed residual
+list**, preserving every port and its list position.
+`PrincipalResidualLists.principal_lists_mutual_instances` proves that
+two principal unifiers produce mutually instantiable concrete lists.
+
+`ResidualInstanceQuotient.principal_class_invariant` makes the
+result independent of MGU choice in an explicit mutual-instantiation
+quotient. The fuel-free `CanonicalFiniteResidual.actualise` returns
+that class; `CanonicalResidualAdequacy.actualise_some_iff_jointlyCorrect`
+proves it returns a result exactly for jointly correct finite
+**well-formed** stellar link systems. This does **not yet prove**
+alpha-equivalence by bijective variable renaming, a canonical concrete
+representative, or equality of execution-witness multiplicities.
 
 See [Study 21 solution and residual transport](docs/study21-residual-correspondence.md),
 [finite principal unification](docs/study21-finite-principal-unification.md),
 [certified unification decisions](docs/study21-certified-unification-decisions.md),
 [finite termination](docs/study21-unification-termination.md),
 [total executable unification](docs/study21-total-executable-unification.md),
-and [principal residual invariance](docs/study21-principal-actualisation.md).
+[principal residual invariance](docs/study21-principal-actualisation.md),
+and [canonical finite residual classes](docs/study21-canonical-finite-residual.md).
 
 ## Build
 
