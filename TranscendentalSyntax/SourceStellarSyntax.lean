@@ -102,7 +102,7 @@ def renameStar {σ : Signature} {n : Nat}
   fun i => Term.rename ρ (s i)
 
 /-- An indexed star of unspecified finite cardinality. -/
-abbrev RawStar (σ : Signature) := (n : Nat) × Star σ n
+abbrev RawStar (σ : Signature) := Sigma (fun n : Nat => Star σ n)
 
 /-- A constellation is a family whose domain is some subset of the
     countable index set Nat (Definition 2.6). Absence is distinct from
