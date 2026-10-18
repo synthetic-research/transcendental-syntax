@@ -93,7 +93,7 @@ theorem forget {Symbol : Type}
         · rcases hforward with ⟨hl, hr⟩
           exact Or.inl ⟨by simpa [hl] using hp, by simpa [hr] using hq⟩
         · rcases hreverse with ⟨hl, hr⟩
-          exact Or.inr ⟨by simpa [hl] using hp, by simpa [hr] using hq⟩
+          exact Or.inr ⟨by simpa [hl] using hq, by simpa [hr] using hp⟩
       exact DiscoveryOrder.Growth.append ih parent child
         hparent hfresh hadj hchild
 
