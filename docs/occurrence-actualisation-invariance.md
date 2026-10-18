@@ -78,7 +78,7 @@ actualiseAt_epsilon(theta^T, h(p)) = T(actualiseAt_delta(theta,p)).
 
 It includes all selected source-star alpha representatives, all vertex/edge enumerations, and reversed undirected edge orientations admitted by `DiagramOverIso`.
 
-**Lean CI status:** verify the head commit workflow before marking the final theorem as proved. The earlier transport algebra and principal-solution transport modules have separately passed CI; this audit records the intended complete theorem hierarchy without assuming its last check.
+**Lean CI verification:** the full connected proof chain, including `principalActualiseAt_transport`, passed at code commit [`a0f0e7df`](https://github.com/synthetic-research/transcendental-syntax/commit/a0f0e7dff4e3020208e0f2477e116c487732b458), [successful workflow 39163858665](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39163858665). This verifies the conditional and actual-diagram proof obligations above without unproved axioms beyond Lean's logical foundations and the explicitly defined source-inspired axioms/structures.
 
 ## 4. What this resolves
 
