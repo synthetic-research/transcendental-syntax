@@ -126,11 +126,9 @@ theorem eraseActive_subst {σ : Signature}
       | colour p f h =>
           cases ha : active f with
           | false =>
-              simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
-              all_goals rfl
+              simp [Term.eraseActive, Head.eraseActive, Term.subst, ih]
           | true =>
-              simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
-              all_goals rfl
+              simp [Term.eraseActive, Head.eraseActive, Term.subst, ih]
 
 /-!
 The idempotence law E_A(E_A(t)) = E_A(t) is elementary by structural
