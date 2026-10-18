@@ -4,7 +4,7 @@
 
 Source: Boris Eng and Thomas Seiller, *Multiplicative Linear Logic from a Resolution-Based Tile System*, [arXiv:2207.08465v1](https://arxiv.org/pdf/2207.08465). Girard's preliminary sketch and later Eng thesis are distinct research sources.
 
-The original mathematics determines the Lean declarations. No new module imports the old occurrence model or finite execution solver, and all Lean files stay directly under the existing flat TranscendentalSyntax directory.
+The original mathematics determines the Lean declarations. No new module imports the old occurrence model or finite execution solver, and new source Lean files stay directly under TranscendentalSyntax, while the pre-existing operational modules live in TranscendentalSyntax/FiniteModel.
 
 | Source anchor | Lean definitions | Fidelity and limits |
 | --- | --- | --- |

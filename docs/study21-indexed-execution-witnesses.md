@@ -14,7 +14,7 @@ the provenance of the executions that produced them.
 
 ## A first verified finite witness census
 
-`TranscendentalSyntax/IndexedExecutionWitnesses.lean` introduces
+`TranscendentalSyntax/FiniteModel/IndexedExecutionWitnesses.lean` introduces
 `IndexedExecutionWitnesses.Candidate`. It contains a
 `TreeGeneration.SpanningCertificate` (an independently certified
 spanning-tree construction followed by certified internal chords),
