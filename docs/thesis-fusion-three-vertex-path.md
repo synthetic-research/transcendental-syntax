@@ -1,5 +1,8 @@
 # Source-fidelity test: a three-vertex path obstructs coloured residual links
 
+> **IMPORTANT LATER SOURCE CORRECTION (19 October 2026):** Before treating the path as a claim against Eng's **thesis**, read [the one-edge subjective fusion disambiguation](subjective-fusion-rule-disambiguation.md). Thesis §49.50 explicitly exposes `+g(X)` when fusing `[-f(+g(X))]` with `[Y,+f(Y)]`, whereas **2022 erased unification produces `g(X)` and pointwise opposite-ray unification produces `-g(X)`**. Those three operations diverge for subjective rays. Consequently the path here demonstrates a **conditional erased-MGU fusion obstruction**, **not a verified counterexample to the thesis's intended coloured fusion rule**. In particular the strong path's surviving link is dual under the pointwise opposite-witness substitution `X↦+g`, although it is nondual under erased substitution `X↦g`. Source §§49.30/49.34/49.50 still need reconciliation.
+
+
 **19 October 2026 · primary-source mathematical audit; no new Lean theorem claimed.**
 
 ## Evidential status
