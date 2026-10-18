@@ -440,4 +440,45 @@ there is at least one genuine free source ray. -/
 theorem diagram_correct2020 : δ.correct2020 :=
   ⟨⟨⟨(0 : Fin 2), 2⟩, diagram_freePort⟩, diagram_correct2022⟩
 
+/-- The exact selected source-graph equation has a *principal*
+unifier in the graph's original two occurrence scopes—not merely
+the one-scope algebraic simplification. Every alternative solution
+factors through this substitution on **all** scoped variables. -/
+def diagramSelectedPrincipal :
+    ScopedEquation.PrincipalUnifier
+      (δ.underlyingEquation (0 : Fin 2)) where
+  substitution := diagramMgu
+  solves := diagramMgu_solves_selected
+  principal := by
+    intro η hη
+    refine ⟨η, ?_⟩
+    intro v x
+    by_cases h : v.val = 0 ∧ x = 0
+    · have hv : v = (0 : Fin 2) := Fin.ext h.1
+      have hx : x = 0 := h.2
+      subst v
+      subst x
+      have heq : η (0 : Fin 2) 0 =
+          ScopedTerm.fromTerm (0 : Fin 2) g := by
+        have hq := hη
+        rw [selectedEquation_graph] at hq
+        simp [ScopedEquation.Satisfied, leftSelected,
+          rightSelected, g, Term.underlying,
+          ScopedTerm.fromTerm, ScopedTerm.subst] at hq
+        have h0 := congrFun hq.2 (0 : Fin 1)
+        apply h0.trans
+        apply congrArg (ScopedTerm.app (.plain 1))
+        funext j
+        exact Fin.elim0 j
+      change η (0 : Fin 2) 0 =
+          ScopedTerm.subst η (diagramMgu (0 : Fin 2) 0)
+      rw [show diagramMgu (0 : Fin 2) 0 =
+          ScopedTerm.fromTerm (0 : Fin 2) g from rfl]
+      exact heq.trans (by
+        apply congrArg (ScopedTerm.app (.plain 1))
+        funext j
+        exact Fin.elim0 j)
+    · change η v x = ScopedTerm.subst η (diagramMgu v x)
+      simp [diagramMgu, h, ScopedTerm.subst]
+
 end TranscendentalSyntax.SourceStellar.PrincipalDualityCounterexample
