@@ -40,7 +40,6 @@ def FiniteMultigraph.nonloopContractedVertexIso
     rightInv := ?_
   }
   · intro k
-    dsimp only
     split
     · have hport : (omission.forward k).val = g.target e₀ := by
         assumption
