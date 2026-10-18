@@ -110,3 +110,15 @@ secondary orientation measure handles variable-side swapping.
 Use that measure to derive a sufficient fuel bound and demonstrate
 that `outOfFuel` is avoidable for all finite inputs. Only then claim
 a total sound-and-complete MGU decision procedure for this term algebra.
+
+## Subsequent proved milestone
+
+The later [Study 21 termination analysis](study21-unification-termination.md)
+has completed the well-founded progress and eventual-decision proof.
+It additionally proves a **stable finite threshold**: for sufficiently
+large fuel budgets, the same success/refutation status is always
+returned. Thus the preceding discussion of termination as an open
+obligation is historical, not the current status.
+
+An explicit computable numerical fuel bound, a verified fuel-free
+executable entry point, and full stellar actualisation remain open.
