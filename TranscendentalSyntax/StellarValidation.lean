@@ -86,7 +86,7 @@ private def checkLink (catalog : List (Star Symbol))
       | some rb =>
           by_cases hc : ra.color = rb.color
           · by_cases hp : ra.positive ≠ rb.positive
-            · exact .isTrue ⟨ra, rb, hl, hr, hc, hp⟩
+            · exact .isTrue ⟨ra, rb, rfl, rfl, hc, hp⟩
             · apply Decidable.isFalse
               rintro ⟨a, b, ha, hb, _, hab⟩
               have heqa : a = ra := by simpa [hl] using ha.symm
@@ -109,7 +109,7 @@ private def checkPairwise :
   | [] => .isTrue .nil
   | e :: es =>
       match checkAll (fun f : Link => Link.Disjoint e f)
-            (fun f => inferInstance) es, checkPairwise es with
+            (fun f => by unfold Link.Disjoint; infer_instance) es, checkPairwise es with
       | .isTrue hhead, .isTrue htail =>
           .isTrue (.cons hhead htail)
       | .isFalse hnot, _ =>
