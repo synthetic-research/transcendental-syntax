@@ -39,7 +39,7 @@ private theorem step_wf {p : Nat → Prop}
   exact accessible bound n (by omega)
 
 /-- A total witness search for decidable predicates on the naturals. -/
-def find (p : Nat → Prop) [DecidablePred p]
+noncomputable def find (p : Nat → Prop) [DecidablePred p]
     (hp : ∃ n, p n) : {n : Nat // p n} :=
   @WellFounded.fix Nat
     (fun n => (∀ k < n, ¬ p k) → {m : Nat // p m})
