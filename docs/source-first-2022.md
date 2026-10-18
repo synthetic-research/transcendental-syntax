@@ -77,6 +77,15 @@ This new example is **not** a reproduction of the paper's full
 `2+2` recursive diagram or its actualisation. Source-scoped equations
 and execution are still unformalised.
 
+## Source-level underlying equations and correctness variants
+
+- **2020 Definition 22 / 2022 Definition 2.21:** `SourceStellarUnderlyingEquations.lean` defines an independent indexed equation family `DiagramOver.underlyingEquation` and `underlyingProblem` by colour erasure and **diagram-vertex-scoped variables** `ScopedTerm.var v x`. Two distinct diagram occurrences of one source star do not share syntactic variable names; `ScopedTerm.variables_disjoint` proves this directly. The indexed family preserves link multiplicity even if the published problem is mathematically interpreted as a set.
+- `DiagramOver.equationsSolvable` quantifies over all mathematical substitutions and all edge equations; it is not the existing finite solver and is **not yet lifted to the combined α/graph quotient**. `ScopedTerm.mapScope_fromTerm` is the first naturality lemma needed for graph-vertex transport.
+- **2020 Definition 25** includes the extra requirement that a correct diagram have at least one **free ray**. **2022 Definition 2.23** requires only solvability. The new `SourceStellarCorrectnessVariants.lean` names these separately as `correct2020` and `correct2022`. `correct2020_implies_correct2022` and `closed_not_correct2020` are direct verified consequences; a concrete closed-but-solvable source diagram is under Lean CI as `SourceStellarSaturationExamples.base_correct2022_not_correct2020`.
+- These rules differ even before attempting fusion: `Correct_{2020}` and `Correct_{2022}` need not enumerate the same executed diagrams. The 2020 source also requires nonempty stars and top-level polarised rays, whereas the 2022 signature permits empty stars and internal colours. No full 2020/2022 execution correspondence is claimed.
+- **Thesis §49.16:** an indexed transcription describes an additional condition requiring the selected rays at opposite endpoints to be distinct, beyond per-vertex incident-edge injectivity. Our `RayInjectiveDiagram` remains only a candidate subtheory: an exact thesis comparison must resolve source ray identities for graph loops and repeated star occurrences before claiming equivalence.
+- **Next proof obligations:** show that solvability is invariant under per-star α-renaming and undirected graph isomorphism *with transported vertex-variable scopes*, reconcile 2023 endpoint identities, then specify fusion without using the legacy solver.
+
 ## Source-α ambiguity (new checked counterexample)
 
 The paper's Notation 2.4 defines a renaming as a variable-to-variable
