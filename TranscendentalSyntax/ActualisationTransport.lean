@@ -280,6 +280,7 @@ theorem ScopedTerm.conjugateSubst_inverse_right
         (fun w => (ν (f.backward w)).symm) η) = η := by
   funext w x
   unfold ScopedTerm.representativeConjugateSubst
+  dsimp only [IndexIso.symm]
   change ScopedTerm.representativeTransport f ν
     (ScopedTerm.representativeTransport f.symm
       (fun z => (ν (f.backward z)).symm)
@@ -300,6 +301,7 @@ theorem ScopedTerm.conjugateSubst_inverse_left
       (ScopedTerm.representativeConjugateSubst f ν θ) = θ := by
   funext v x
   unfold ScopedTerm.representativeConjugateSubst
+  dsimp only [IndexIso.symm]
   change ScopedTerm.representativeTransport f.symm
     (fun z => (ν (f.backward z)).symm)
     (ScopedTerm.representativeTransport f ν
