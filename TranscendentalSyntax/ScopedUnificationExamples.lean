@@ -51,7 +51,7 @@ theorem compiled_constraints :
 theorem wellformed :
     ScopedUnification.WellFormedLinks catalog diagram := by
   intro e he
-  simp only [diagram, List.mem_cons, List.mem_singleton] at he
+  simp [diagram] at he
   rcases he with h | h
   · subst e
     exact ⟨plus, minusFour, rfl, rfl, rfl, by decide⟩
