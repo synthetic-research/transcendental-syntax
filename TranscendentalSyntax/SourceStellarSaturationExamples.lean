@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarExtension
+import TranscendentalSyntax.SourceStellarRayInjective
 
 /-!
 # Closed is not saturated in the source ray-link calculus
@@ -318,5 +318,47 @@ theorem closed_but_not_saturated :
     exact base_closed
   · intro hsat
     exact extension_is_proper (hsat extendedClass base_extends)
+
+
+/-!
+## Classification under the 2020 ray-injective diagram convention
+
+The smaller diagram satisfies ray injectivity. The larger diagram
+does not: both distinct edges use the same positive ray occurrence.
+Thus the closed/non-saturated counterexample is a genuine separator
+between the permissive and ray-injective *domains*, not a theorem
+about saturation in the restricted theory.
+-/
+
+theorem base_ray_injective : baseClass.rayInjective := by
+  change DiagramRayInjective baseOver
+  intro p e f _ _
+  apply Fin.ext
+  have he : e.val < 1 := by
+    simpa [baseOver, presentedDiagramOver, baseDiagram,
+      basePresentation, baseGraph] using e.isLt
+  have hf : f.val < 1 := by
+    simpa [baseOver, presentedDiagramOver, baseDiagram,
+      basePresentation, baseGraph] using f.isLt
+  omega
+
+theorem extended_not_ray_injective :
+    ¬ extendedClass.rayInjective := by
+  change ¬ DiagramRayInjective extendedOver
+  intro h
+  have h0 : PortUsedBy extendedOver
+      ⟨(0 : Fin 3), 0⟩ (0 : Fin 2) := by
+    left
+    rfl
+  have h1 : PortUsedBy extendedOver
+      ⟨(0 : Fin 3), 0⟩ (1 : Fin 2) := by
+    left
+    rfl
+  have eq := h ⟨(0 : Fin 3), 0⟩
+    (0 : Fin 2) (1 : Fin 2) h0 h1
+  exact (by decide : (0 : Fin 2) ≠ 1) eq
+
+def baseInRayInjectiveTheory : RayInjectiveDiagram Ψ A :=
+  ⟨baseClass, base_ray_injective⟩
 
 end TranscendentalSyntax.SourceStellarSaturationExamples
