@@ -102,11 +102,11 @@ theorem FiniteMultigraph.Walk.contract
       (g.contractVertex e₀ u) (g.contractVertex e₀ v) := by
   induction path with
   | refl v => exact .refl _
-  | step e adjacent tail ih =>
+  | @step e x y z adjacent tail ih =>
       by_cases he : e = e₀
       · subst e
-        have hu : g.contractVertex e₀ u =
-            g.contractVertex e₀ v := by
+        have hu : g.contractVertex e₀ x =
+            g.contractVertex e₀ y := by
           rcases adjacent with ⟨hu, hv⟩ | ⟨hu, hv⟩
           · rw [hu, hv]
             simp
