@@ -107,4 +107,86 @@ theorem DiagramOver.nonloopCanonical_vertexDefined
   δ.shiftedContractionVertexLabel_defined e₀
     (δ.nonloopCanonicalRawStar e₀ θ) v
 
+/-- Canonical surviving-ray count for **one** original star with
+two different selected self-loop positions removed. -/
+def DiagramOver.loopFusionRayCount
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) : Nat :=
+  (δ.diagram.presentation.map.edge e₀).left.count - 1 - 1
+
+/-- Fully canonical finite numbering for both deleted positions of a
+selected graph self-loop, with no second copy of the input star. -/
+def DiagramOver.loopFusionIndex
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀) :
+    IndexIso (Fin (δ.loopFusionRayCount e₀))
+      (δ.LoopFusedPositions e₀ hloop) :=
+  loopFinPositions
+    (δ.diagram.presentation.map.edge e₀).left.index
+    (δ.loopRightPosition e₀ hloop)
+    (δ.loopSelectedPositionsDistinct e₀ hloop)
+
+/-- The actual source `RawStar` of a selected self-loop fusion.
+Neither variable coding nor ray numbering is a hypothesis: both
+are fixed by proved constructors. -/
+def DiagramOver.loopCanonicalRawStar
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    RawStar σ :=
+  δ.loopFusedRawStar e₀ hloop (δ.loopFusionRayCount e₀)
+    (δ.loopFusionIndex e₀ hloop)
+    (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) θ
+
+/-- Every source ray of the canonical self-loop result comes from
+exactly one surviving position of the same original star. -/
+theorem DiagramOver.loopCanonicalRawStar_ray
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (p : δ.LoopFusedPositions e₀ hloop) :
+    (δ.loopCanonicalRawStar e₀ hloop θ).2
+      ((δ.loopFusionIndex e₀ hloop).backward p) =
+    (δ.loopFusedRay e₀ hloop θ p).toSource
+      (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) :=
+  δ.loopFusedRawStar_ray e₀ hloop
+    (δ.loopFusionRayCount e₀) (δ.loopFusionIndex e₀ hloop)
+    (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) θ p
+
+/-- Candidate updated source constellation in the self-loop case,
+with an actual source RawStar at 0 and all unrelated old templates
+shifted intact to positive indices. -/
+def DiagramOver.loopCanonicalConstellation
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    RawConstellation σ :=
+  sourceIndicesWithFusedStar δ.raw (δ.loopCanonicalRawStar e₀ hloop θ)
+
+/-- Candidate contracted graph vertices remain source-labelled by
+existing stars after this canonical self-loop fusion. -/
+theorem DiagramOver.loopCanonical_vertexDefined
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (v : δ.diagram.presentation.graph.ContractedVertices e₀) :
+    Occurs (δ.loopCanonicalConstellation e₀ hloop θ)
+      (δ.shiftedContractionVertexLabel e₀ v) :=
+  δ.shiftedContractionVertexLabel_defined e₀
+    (δ.loopCanonicalRawStar e₀ hloop θ) v
+
 end TranscendentalSyntax.SourceStellar
