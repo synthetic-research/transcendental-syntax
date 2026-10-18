@@ -52,15 +52,7 @@ theorem dual_before : Dual A plus minus := by
 colour heads, but now disagree on their *ground inner constructors*. -/
 theorem not_dual_after : ¬ Dual A (Term.subst θ plus) (Term.subst θ minus) := by
   rintro ⟨_, _, η, heq⟩
-  have hg :
-      Term.app (.colour true 0 rfl) (fun _ : Fin 1 => c1) =
-      Term.app (.colour true 0 rfl) (fun _ : Fin 1 => c2) := by
-    simpa [plus, minus, θ, c1, c2, Term.rename,
-      Term.opposite, Term.subst] using heq
-  have hargs :
-      (fun _ : Fin 1 => c1) = (fun _ : Fin 1 => c2) := by
-    injection hg with h
-  have hc : c1 = c2 := congrFun hargs (0 : Fin 1)
-  cases hc
+  simp [plus, minus, θ, c1, c2, Term.rename,
+    Term.opposite, Term.subst] at heq
 
 end TranscendentalSyntax.SourceStellar.DualitySubstitutionCounterexample
