@@ -131,6 +131,10 @@ See [Study 21 solution and residual transport](docs/study21-residual-corresponde
 [support-level alpha-renaming](docs/study21-alpha-renaming.md),
 and [indexed execution-witness census](docs/study21-indexed-execution-witnesses.md).
 
+## References
+
+The [research bibliography](docs/references.md) collects the publications and source links cited in *Transcendental Syntax Research*, Studies 1–57, with study cross-references and clearly marked unresolved references. It is a literature index, not a record of Lean-verified results; see the [formalisation plan](docs/formalisation.md) for that provenance.
+
 ## Build
 
 Install [Lean 4](https://lean-lang.org/) via elan, then run:
@@ -155,4 +159,4 @@ Use Greek Unicode identifiers for mathematical metavariables in Lean proofs and 
 4. State hypotheses for restricted theorems (fixed versus fresh occurrences, ray injectivity, acyclicity, sealed colours, context language).
 5. Avoid `sorry` and unsupported axioms for accepted core results.
 
-See [formalisation roadmap](docs/formalization.md) for provenance, coverage and next proof obligations.
+See [formalisation roadmap](docs/formalisation.md) for provenance, coverage and next proof obligations.
