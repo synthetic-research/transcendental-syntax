@@ -102,3 +102,4 @@ import TranscendentalSyntax.PermutedUnification
 import TranscendentalSyntax.LinkOrderResidual
 import TranscendentalSyntax.AlphaOutputPermutation
 import TranscendentalSyntax.WitnessScheduleOutput
+import TranscendentalSyntax.FinalDiagramClass
