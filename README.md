@@ -61,10 +61,21 @@ is instantiated by one common global factor for any other solution.
 The two-copy regression fixture verifies that identically numbered
 local variables do not collide.
 
-These are **conditional principal-unification and relational residual
-theorems**, not a complete executable MGU solver or canonical stellar
-actualization. See [Study 21 solution and residual transport](docs/study21-residual-correspondence.md)
-and [Study 21 finite principal unification](docs/study21-finite-principal-unification.md).
+The executable solver now distinguishes a successful **certified principal
+unifier**, a proof that **no unifier exists**, and **exhausted fuel**.
+`UnificationObstructions` proves genuine occurs-check and constructor
+clashes, `UnificationDecision.decideFuel` carries evidence in both decided
+outcomes, and `StellarUnificationDecision.decide_stellar_sound` interprets
+those outcomes for occurrence-scoped stellar links. Regression fixtures
+check these outcomes, including two contradictory constraints sharing
+one local variable within the same occurrence.
+
+These are **sound fuel-bounded decisions and relational residual
+theorems**, not yet a fuel-independent complete MGU algorithm or
+canonical stellar actualisation. See [Study 21 solution and residual
+transport](docs/study21-residual-correspondence.md),
+[finite principal unification](docs/study21-finite-principal-unification.md),
+and [certified unification decisions](docs/study21-certified-unification-decisions.md).
 
 ## Build
 
