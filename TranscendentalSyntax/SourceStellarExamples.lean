@@ -127,11 +127,15 @@ private def e1 : Fin 2 := ⟨1, by decide⟩
 
 private theorem fan_01 :
     FiniteMultigraph.Walk fanGraph v0 v1 := by
-  exact .step e0 (Or.inl ⟨rfl, rfl⟩) (.refl v1)
+  refine .step e0 (Or.inl ⟨rfl, rfl⟩) ?_
+  change FiniteMultigraph.Walk fanGraph v1 v1
+  exact .refl v1
 
 private theorem fan_02 :
     FiniteMultigraph.Walk fanGraph v0 v2 := by
-  exact .step e1 (Or.inl ⟨rfl, rfl⟩) (.refl v2)
+  refine .step e1 (Or.inl ⟨rfl, rfl⟩) ?_
+  change FiniteMultigraph.Walk fanGraph v2 v2
+  exact .refl v2
 
 private theorem fan_from_center (v : Fin 3) :
     FiniteMultigraph.Walk fanGraph v0 v := by
@@ -178,7 +182,10 @@ private def fanPresentation : DiagramPresentation Ψ A :=
 /-- The source's weaker simple-ray-link condition holds even though the
     left ray is incident to both edges. -/
 theorem fan_simple_ray_links :
-    SimpleRayLinks fanPresentation := by decide
+    SimpleRayLinks fanPresentation := by
+  letI : DecidableEq (RayPort fanPresentation.graph) := inferInstance
+  unfold SimpleRayLinks
+  decide
 
 def fanDiagram : PresentedDiagram Ψ A :=
   { presentation := fanPresentation
