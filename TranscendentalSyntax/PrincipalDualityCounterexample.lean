@@ -60,6 +60,12 @@ theorem selected_dual : Dual A leftSelected rightSelected := by
   · exact Or.inl (Or.inl rfl)
   · simp [leftSelected, rightSelected, g, Term.subst, Term.rename,
       Term.opposite]
+    constructor
+    · rfl
+    · funext i
+      apply congrArg (Term.app (.plain 1))
+      funext j
+      exact Fin.elim0 j
 
 /-- The retained link is separately source-dual before unification:
 its left variable can be instantiated with a *coloured* positive g. -/
@@ -69,6 +75,13 @@ theorem retained_dual : Dual A leftRetained rightRetained := by
   · exact Or.inl (Or.inr rfl)
   · simp [leftRetained, rightRetained, positiveG, negativeG,
       Term.subst, Term.rename, Term.opposite]
+    constructor
+    · rfl
+    · funext i
+      apply congrArg (Term.app
+        (.colour true 1 (Or.inr (Or.inl rfl))))
+      funext j
+      exact Fin.elim0 j
 
 /-- Selected underlying equation X=g, lifted through the plain
 function symbol used at the coloured link's root. -/
@@ -94,6 +107,12 @@ def selectedPrincipal :
     simp [ScopedEquation.Satisfied, mgu, selectedEquation,
       leftSelected, rightSelected, g,
       Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst]
+    constructor
+    · rfl
+    · funext i
+      apply congrArg (ScopedTerm.app (.plain 1))
+      funext j
+      exact Fin.elim0 j
   principal := by
     intro η hη
     refine ⟨η, ?_⟩
@@ -106,9 +125,16 @@ def selectedPrincipal :
           simp [ScopedEquation.Satisfied, selectedEquation,
             leftSelected, rightSelected, g, Term.underlying,
             ScopedTerm.fromTerm, ScopedTerm.subst] at hq
-          exact hq
-        simpa [mgu, g, ScopedTerm.fromTerm, ScopedTerm.subst]
-          using heq
+          have h0 := congrFun hq.2 (0 : Fin 1)
+          apply h0.trans
+          apply congrArg (ScopedTerm.app (.plain 1))
+          funext j
+          exact Fin.elim0 j
+        change η () 0 = ScopedTerm.subst η (ScopedTerm.fromTerm () g)
+        exact heq.trans (by
+          apply congrArg (ScopedTerm.app (.plain 1))
+          funext j
+          exact Fin.elim0 j).symm
     | succ k =>
         rfl
 
@@ -120,6 +146,12 @@ theorem solves_retained :
   simp [ScopedEquation.Satisfied, selectedPrincipal, mgu,
     retainedEquation, leftRetained, rightRetained, g, negativeG,
     Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst]
+  constructor
+  · rfl
+  · funext i
+    apply congrArg (ScopedTerm.app (.plain 1))
+    funext j
+    exact Fin.elim0 j
 
 /-- The duality that existed at the retained link does not survive
 the selected *principal* unifier: the uncoloured g in the resulting
