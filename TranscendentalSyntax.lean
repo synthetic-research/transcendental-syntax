@@ -46,3 +46,5 @@ import TranscendentalSyntax.ContractionResidualEdges
 import TranscendentalSyntax.Examples
 import TranscendentalSyntax.SaturationExamples
 import TranscendentalSyntax.RepeatedOccurrenceFreeRays
+import TranscendentalSyntax.ActualisationTransport
+import TranscendentalSyntax.PrincipalSolutionTransport
