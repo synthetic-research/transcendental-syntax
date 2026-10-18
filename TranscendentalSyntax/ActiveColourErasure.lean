@@ -153,5 +153,21 @@ theorem eraseActive_subst_of_fixed_images {σ : Signature}
     exact hθ x
   rw [heq]
 
+/-- For stage-normal substitutions, solving a projected equation is
+    equivalent to equality of the projected substituted observations.
+    This is a generic soundness theorem of the *proposed* stage
+    equation semantics, NOT a stellar duality or execution theorem. -/
+theorem eraseActive_projected_eq_iff {σ : Signature}
+    (active : Nat → Bool) (θ : Nat → Term σ)
+    (s t : Term σ)
+    (hθ : ∀ x, eraseActive active (θ x) = θ x) :
+    (subst θ (eraseActive active s) =
+       subst θ (eraseActive active t)) ↔
+      (eraseActive active (subst θ s) =
+       eraseActive active (subst θ t)) := by
+  rw [eraseActive_subst_of_fixed_images active θ s hθ]
+  rw [eraseActive_subst_of_fixed_images active θ t hθ]
+  exact Iff.rfl
+
 end Term
 end TranscendentalSyntax.SourceStellar
