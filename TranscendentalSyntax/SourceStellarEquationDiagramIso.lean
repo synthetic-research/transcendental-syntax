@@ -115,4 +115,68 @@ theorem DiagramOverIso.scopedRayTerm
     (fun t => ρ (δ.diagram.presentation.map.vertex t))
     v w hv r s hidx (by simp [hi]) hpos
 
+
+/-- Every actual equation of a diagram is carried to the corresponding
+target edge's actual equation, up to reversal of its two sides.
+This proves orientation compatibility using precisely the port-label
+isomorphism, without imposing equation equality as an extra field on
+\`DiagramOverIso\`. -/
+theorem DiagramOverIso.equation_correspondence
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIso δ ε)
+    (ρ : Nat → VariablePermutation)
+    (hraw : renameRawConstellation ρ δ.raw = ε.raw)
+    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    let q := ScopedEquation.mapScope h.vertex.forward
+      (ScopedEquation.renameLocal
+        (fun v => ρ (δ.diagram.presentation.map.vertex v))
+        (δ.underlyingEquation e))
+    let p := ε.underlyingEquation (h.edge.forward e)
+    q = p ∨ q = ⟨p.rhs, p.lhs⟩ := by
+  let e' := h.edge.forward e
+  let ν := fun v => ρ (δ.diagram.presentation.map.vertex v)
+  let q := ScopedEquation.mapScope h.vertex.forward
+    (ScopedEquation.renameLocal ν (δ.underlyingEquation e))
+  let p := ε.underlyingEquation e'
+  change q = p ∨ q = ⟨p.rhs, p.lhs⟩
+  rcases h.rayLink e with ⟨hl, hr⟩ | ⟨hl, hr⟩
+  · left
+    apply ScopedEquation.ext
+    · have hleft := h.scopedRayTerm ρ hraw
+        (δ.diagram.presentation.map.edge e).left
+        (ε.diagram.presentation.map.edge e').left
+        (δ.diagram.presentation.map.preservesSource e)
+        (ε.diagram.presentation.map.preservesSource e') hl
+      simpa [q, p, ν, ScopedEquation.mapScope,
+        ScopedEquation.renameLocal, DiagramOver.underlyingEquation]
+        using hleft
+    · have hright := h.scopedRayTerm ρ hraw
+        (δ.diagram.presentation.map.edge e).right
+        (ε.diagram.presentation.map.edge e').right
+        (δ.diagram.presentation.map.preservesTarget e)
+        (ε.diagram.presentation.map.preservesTarget e') hr
+      simpa [q, p, ν, ScopedEquation.mapScope,
+        ScopedEquation.renameLocal, DiagramOver.underlyingEquation]
+        using hright
+  · right
+    apply ScopedEquation.ext
+    · have hleft := h.scopedRayTerm ρ hraw
+        (δ.diagram.presentation.map.edge e).left
+        (ε.diagram.presentation.map.edge e').right
+        (δ.diagram.presentation.map.preservesSource e)
+        (ε.diagram.presentation.map.preservesTarget e') hl
+      simpa [q, p, ν, ScopedEquation.mapScope,
+        ScopedEquation.renameLocal, DiagramOver.underlyingEquation]
+        using hleft
+    · have hright := h.scopedRayTerm ρ hraw
+        (δ.diagram.presentation.map.edge e).right
+        (ε.diagram.presentation.map.edge e').left
+        (δ.diagram.presentation.map.preservesTarget e)
+        (ε.diagram.presentation.map.preservesSource e') hr
+      simpa [q, p, ν, ScopedEquation.mapScope,
+        ScopedEquation.renameLocal, DiagramOver.underlyingEquation]
+        using hright
+
 end TranscendentalSyntax.SourceStellar
