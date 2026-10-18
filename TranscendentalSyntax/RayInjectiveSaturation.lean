@@ -298,4 +298,77 @@ theorem rayInjective_closed_implies_saturated
   rw [← hEq]
   exact sourceExtension_refl e.val
 
+
+/-!
+## General sealed-boundary graph lemma
+
+The existing `closed_embedding_is_iso` derives completeness of
+the old edge image from *closedness*. Here completeness of all
+incidences at old vertices is the explicit premise. This also
+applies to diagrams that have unused but unmatchable ray ports.
+
+The separate, source-specific obligation is to prove these two
+edge-lifting premises from the ambient dependency relation.
+-/
+
+/-- If every edge incident to a vertex of the old diagram lies in
+the old edge image, connectedness forces an embedding to be an
+isomorphism. No assumption of zero free rays is needed. -/
+theorem incidence_complete_embedding_is_iso
+    {δ ε : DiagramOver Ψ A}
+    (f : DiagramEmbedding δ ε)
+    (liftLeft : ∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
+      (e : Fin ε.diagram.presentation.graph.edgeCount),
+      ε.diagram.presentation.graph.source e = f.vertex.forward v →
+        ∃ t, f.edge.forward t = e)
+    (liftRight : ∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
+      (e : Fin ε.diagram.presentation.graph.edgeCount),
+      ε.diagram.presentation.graph.target e = f.vertex.forward v →
+        ∃ t, f.edge.forward t = e) :
+    Nonempty (DiagramOverIso δ ε) := by
+  have image_walk
+      {u v : Fin ε.diagram.presentation.graph.vertexCount}
+      (w : FiniteMultigraph.Walk ε.diagram.presentation.graph u v) :
+      (∃ x, f.vertex.forward x = u) →
+      (∃ x, f.vertex.forward x = v) := by
+    induction w with
+    | refl _ =>
+        intro hu
+        exact hu
+    | step e adjacent tail ih =>
+        intro hu
+        obtain ⟨x, hx⟩ := hu
+        rcases adjacent with ⟨hsrc, hdst⟩ | ⟨hsrc, hdst⟩
+        · have he : ε.diagram.presentation.graph.source e =
+              f.vertex.forward x := hsrc.symm.trans hx.symm
+          obtain ⟨t, ht⟩ := liftLeft x e he
+          obtain ⟨_, ⟨y, hy⟩⟩ := image_edge_endpoints f t
+          apply ih
+          refine ⟨y, hy.trans ?_⟩
+          exact (congrArg ε.diagram.presentation.graph.target ht).trans hdst.symm
+        · have he : ε.diagram.presentation.graph.target e =
+              f.vertex.forward x := hsrc.symm.trans hx.symm
+          obtain ⟨t, ht⟩ := liftRight x e he
+          obtain ⟨⟨y, hy⟩, _⟩ := image_edge_endpoints f t
+          apply ih
+          refine ⟨y, hy.trans ?_⟩
+          exact (congrArg ε.diagram.presentation.graph.source ht).trans hdst.symm
+  have vertices_surjective : Function.Surjective f.vertex.forward := by
+    let root : Fin δ.diagram.presentation.graph.vertexCount :=
+      ⟨0, δ.diagram.connected.1⟩
+    intro w
+    have walk := ε.diagram.connected.2 (f.vertex.forward root) w
+    exact image_walk walk ⟨root, rfl⟩
+  have edges_surjective : Function.Surjective f.edge.forward := by
+    intro e
+    obtain ⟨v, hv⟩ :=
+      vertices_surjective (ε.diagram.presentation.graph.source e)
+    exact liftLeft v e hv.symm
+  exact ⟨{
+    vertex := f.vertex.toIso vertices_surjective
+    edge := f.edge.toIso edges_surjective
+    starLabel := f.starLabel
+    rayLink := f.rayLink
+  }⟩
+
 end TranscendentalSyntax.SourceStellar
