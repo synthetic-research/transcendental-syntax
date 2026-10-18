@@ -78,3 +78,4 @@ import TranscendentalSyntax.StellarFiniteDecision
 import TranscendentalSyntax.UnificationFuelStability
 import TranscendentalSyntax.UnificationFuelThreshold
 import TranscendentalSyntax.UnificationStableStatus
+import TranscendentalSyntax.TotalUnification
