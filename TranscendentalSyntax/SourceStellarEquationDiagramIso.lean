@@ -72,4 +72,47 @@ theorem ScopedTerm.transport_selectedRay
   exact congrArg (ScopedTerm.fromTerm w)
     (IndexedRay.underlying_eq_renamed ρ hraw r s hpos)
 
+
+/-- The source and target choices of any *matching ray port*
+give the same scoped underlying term, after both independent
+alpha-renaming of raw stars and reindexing diagram vertices.
+Unlike an equality axiom on diagram edges, the equality of terms
+is proved from raw-star membership and port-position identity. -/
+theorem DiagramOverIso.scopedRayTerm
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIso δ ε)
+    (ρ : Nat → VariablePermutation)
+    (hraw : renameRawConstellation ρ δ.raw = ε.raw)
+    {v : Fin δ.diagram.presentation.graph.vertexCount}
+    {w : Fin ε.diagram.presentation.graph.vertexCount}
+    {i j : Nat}
+    (r : IndexedRay δ.raw i)
+    (s : IndexedRay ε.raw j)
+    (hi : i = δ.diagram.presentation.map.vertex v)
+    (hj : j = ε.diagram.presentation.map.vertex w)
+    (hp : mapRayPort h.vertex ⟨v, r.index.val⟩ =
+      ⟨w, s.index.val⟩) :
+    ScopedTerm.mapScope h.vertex.forward
+      (ScopedTerm.renameLocal
+        (fun t => ρ (δ.diagram.presentation.map.vertex t))
+        (ScopedTerm.fromTerm v (Term.underlying r.value))) =
+    ScopedTerm.fromTerm w (Term.underlying s.value) := by
+  have hv : h.vertex.forward v = w :=
+    congrArg RayPort.vertex hp
+  have hpos : r.index.val = s.index.val :=
+    congrArg RayPort.position hp
+  have hidx : i = j := by
+    calc
+      i = δ.diagram.presentation.map.vertex v := hi
+      _ = ε.diagram.presentation.map.vertex (h.vertex.forward v) :=
+        h.starLabel v
+      _ = ε.diagram.presentation.map.vertex w := congrArg _ hv
+      _ = j := hj.symm
+  exact ScopedTerm.transport_selectedRay ρ hraw
+    h.vertex.forward
+    (fun t => ρ (δ.diagram.presentation.map.vertex t))
+    v w hv r s hidx (by simp [hi]) hpos
+
 end TranscendentalSyntax.SourceStellar
