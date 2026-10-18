@@ -88,7 +88,7 @@ theorem sameEnds_translate (order : List Nat) (e f : Link)
     SameEnds (translateLink order e) (translateLink order f) := by
   rcases h with h | h
   · exact Or.inl ⟨congrArg (ReindexedTree.translatedPort order) h.1, congrArg (ReindexedTree.translatedPort order) h.2⟩
-  · exact Or.inr ⟨congrArg _ h.1, congrArg _ h.2⟩
+  · exact Or.inr ⟨congrArg (ReindexedTree.translatedPort order) h.1, congrArg (ReindexedTree.translatedPort order) h.2⟩
 
 /-- Every selected tree ray pair corresponds to a literal original edge,
     which may have the opposite serialized orientation. -/
