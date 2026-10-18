@@ -1,5 +1,7 @@
 # Diagram definitions: source-selection audit (2020 / 2022 / thesis)
 
+> **Repository layout (18 October 2026):** The primary mathematical modules are directly under `TranscendentalSyntax/`, with concise conceptual filenames (such as `Syntax.lean`, `Diagrams.lean`, and `UnderlyingEquations.lean`). `FiniteModel/` is provisional earlier research, not a permanent peer calculus. This was a *file/import-only* rename: existing Lean declarations and the `TranscendentalSyntax.SourceStellar` namespace were intentionally preserved.
+
 Status: **two mathematically different admissibility conditions**;
 the final published-source selection is not settled.
 Do not infer that a more recent document is automatically the intended
@@ -65,8 +67,8 @@ The diagram rule is **not the only source-version difference**:
 - **2020 Definition 10** describes stars as *nonempty* finite multisets; **2022 Definition 2.3** uses finite indexed families of rays (which may be empty). Our general source-style `Star` admits zero rays.
 - **2020 Definition 8** uses ordinary terms and head-polarised rays; **2022 Definition 2.2** permits colours nested within arbitrary terms. The current source layer models the larger 2022 term grammar, not a proof of equivalence to the 2020 grammar.
 - **2020 Definition 25** demands both a nonempty free-ray set and solvability of the underlying problem for correctness. **2022 Definition 2.23** defines correctness by solvability of the underlying problem alone. Thus even for a fixed graph the two published source versions can disagree about *correctness*, not just diagram formation.
-- **2020 Definition 22 / 2022 Definition 2.21** both construct an equation family from link endpoints, with variables renamed per *diagram vertex* rather than per source-template index. The Lean `SourceStellarUnderlyingEquations` representation uses variables of the form `(vertex, localName)` so separate copies cannot collide. `DiagramOver.equationsSolvable` is an independently stated existential substitution relation; it is not the previous finite solver.
-- `SourceStellarCorrectnessVariants.correct2020` and `correct2022` name the distinct predicates. The concrete regression `base_correct2022_not_correct2020` exhibits a closed connected diagram whose one uncoloured equation is solvable: it is correct by the 2022 definition and *not* by the 2020 definition (subject to the explicitly selected larger 2022 term/diagram carrier). Do **not** claim this by itself establishes the full 2020/2022 execution discrepancy.
+- **2020 Definition 22 / 2022 Definition 2.21** both construct an equation family from link endpoints, with variables renamed per *diagram vertex* rather than per source-template index. The Lean `UnderlyingEquations` representation uses variables of the form `(vertex, localName)` so separate copies cannot collide. `DiagramOver.equationsSolvable` is an independently stated existential substitution relation; it is not the previous finite solver.
+- `DiagramOver.correct2020` and `correct2022` name the distinct predicates. The concrete regression `base_correct2022_not_correct2020` exhibits a closed connected diagram whose one uncoloured equation is solvable: it is correct by the 2022 definition and *not* by the 2020 definition (subject to the explicitly selected larger 2022 term/diagram carrier). Do **not** claim this by itself establishes the full 2020/2022 execution discrepancy.
 
 These points must be settled *before* transporting fusion/actualisation results between versions. A theorem about unification on the common fragment cannot decide which correct diagrams contribute to execution.
 
@@ -76,11 +78,11 @@ An [indexed transcription of Eng's 2023 thesis §49.16](https://www.scribd.com/d
 
 ## Formal Lean separation
 
-- `SourceStellarDiagrams.SimpleRayLinks` and `PresentedDiagram`:
+- `SimpleRayLinks` (in `Diagrams.lean`) and `PresentedDiagram`:
   the permissive 2022-style ambient calculus.
-- `SourceStellarRayInjective.DiagramRayInjective`: per-**diagram-vertex**
+- `DiagramRayInjective` (in `RayInjective.lean`): per-**diagram-vertex**
   ray-port usage is an injective assignment from incident edge identities.
-- `SourceStellarRayInjective.SourceDiagram.rayInjective`:
+- `SourceDiagram.rayInjective` (in `RayInjective.lean`):
   quotient-independent predicate, invariant under vertex/edge
   isomorphisms, edge reversals and the chosen bijective alpha
   presentation convention.
@@ -96,7 +98,7 @@ An [indexed transcription of Eng's 2023 thesis §49.16](https://www.scribd.com/d
 
 ## Verified closedness-to-saturation theorem for the restricted theory
 
-Source module: `SourceStellarRayInjectiveSaturation.lean`.
+Source module: `RayInjectiveSaturation.lean`.
 Both pinned Lean CI checks passed for commit `47407eed`.
 
 Theorem `rayInjective_closed_implies_saturated`:
