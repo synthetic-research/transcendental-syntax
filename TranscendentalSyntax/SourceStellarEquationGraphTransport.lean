@@ -128,4 +128,21 @@ theorem ScopedEquation.familySolvable_mapScope_iff
     exact h'
   · exact ScopedEquation.familySolvable_mapScope_forward f P
 
+
+/-- Reindexing the *links* of an equation family by a bijection
+does not change the universal equation constraint. This is separate
+from the transport of graph *vertex* scopes above. -/
+theorem ScopedEquation.familySolvable_reindex_iff
+    {σ : Signature} {ι η κ : Type}
+    (j : IndexIso η κ) (P : η → ScopedEquation σ ι) :
+    ScopedEquation.FamilySolvable (fun e : κ => P (j.backward e)) ↔
+      ScopedEquation.FamilySolvable P := by
+  constructor
+  · rintro ⟨θ, h⟩
+    refine ⟨θ, ?_⟩
+    intro e
+    simpa only [j.leftInv] using h (j.forward e)
+  · rintro ⟨θ, h⟩
+    exact ⟨θ, fun e => h (j.backward e)⟩
+
 end TranscendentalSyntax.SourceStellar
