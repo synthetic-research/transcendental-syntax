@@ -36,10 +36,14 @@ theorem candidates_cons
          else [ChordCertification.translate order head]) := by
   classical
   by_cases hsel : ChordSelection.Selected chosen head
-  · simp [candidates, selectedBit, hsel, List.reverse_cons,
-      List.filter_append, List.map_append]
-  · simp [candidates, hsel, List.reverse_cons,
-      List.filter_append, List.map_append]
+  · have hb : selectedBit chosen head = true := by
+      simp [selectedBit, hsel]
+    simp [candidates, List.reverse_cons,
+      List.filter_append, List.map_append, hb]
+  · have hb : selectedBit chosen head = false := by
+      simp [selectedBit, hsel]
+    simp [candidates, List.reverse_cons,
+      List.filter_append, List.map_append, hb]
 
 theorem candidate_from_source
     (order : List Nat) (chosen : List (Port × Port))
