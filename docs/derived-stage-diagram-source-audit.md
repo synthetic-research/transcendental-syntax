@@ -40,7 +40,7 @@ The diagram has:
 - an actual source-inspired **existential duality witness** for its selected rays;
 - a connected graph with **distinct full endpoint identities** \((0,0)\neq(1,0)\);
 - simple links, **ray-injective** edge usage, and the stronger injectivity of the indexed endpoint-incidence map;
-- exactly the unconsumed **right-hand constant a** at port \((1,1)\).
+- exactly the unconsumed **right-hand constant a** at port \((1,1)\). The new theorems `onlyFreePort` and `uniqueFreePortIndex` prove *every* free port has this identity, not only that the exhibited free port exists.
 
 The Lean proofs include \`gEndpointsDistinct\`, \`rayInjective\`, \`endpointIncidenceInjective\`, and \`aPortFree\`.
 
@@ -91,4 +91,4 @@ We now have both ends of a potential staged correspondence, but not the connecti
 
 The missing mathematical object is a **provenance-aware history-transition relation** connecting a selected correct first-stage diagram's actualised output star to an indexed derived star occurrence, respecting its source-variable scope, original-ray origin and multiplicity. Only then would a staged theorem linking **iterated** abstract execution to a new dynamic interactive strategy make sense without relying circularly on the still-disputed §49.37/49.38 full correspondence.
 
-**CI**: Lean proof verification requires success on the commit importing \`DerivedStageDiagram.lean\` into the project root. Do not mistake the paper-level term calculation for a fully checked theorem until that build is confirmed.
+**CI:** All diagram, principal-solution, actualisation, and unique-free-port theorems are Lean-checked on the latest source commit **after both build workflows pass**. The public [GitHub Actions branch runs](https://github.com/synthetic-research/transcendental-syntax/actions?query=branch%3Aresearch%2Fthesis-fusion-path-source-audit) record that status; no full hyperexecution claim is made.
