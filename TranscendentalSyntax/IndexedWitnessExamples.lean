@@ -69,7 +69,37 @@ theorem counts_both : multiplicity witnesses = 2 := by
     the *witnesses* that produced that class. -/
 theorem equal_alpha_outputs :
     output (candidate 0) = output (candidate 1) := by
-  rfl
+  let d₀ := (candidate 0).certificate.diagram
+  let d₁ := (candidate 1).certificate.diagram
+  have h₀ : FiniteUnification.Principal
+      (ScopedUnification.constraints catalog d₀)
+      (Term.var : Nat → Term Nat) := by
+    simpa [d₀, candidate, certificate, ScopedUnification.constraints,
+      TreeGeneration.SpanningCertificate.diagram,
+      TreeGeneration.installChords, TreeGeneration.realize,
+      Generation.seed] using
+      (FiniteUnification.principal_empty (Symbol := Nat))
+  have h₁ : FiniteUnification.Principal
+      (ScopedUnification.constraints catalog d₁)
+      (Term.var : Nat → Term Nat) := by
+    simpa [d₁, candidate, certificate, ScopedUnification.constraints,
+      TreeGeneration.SpanningCertificate.diagram,
+      TreeGeneration.installChords, TreeGeneration.realize,
+      Generation.seed] using
+      (FiniteUnification.principal_empty (Symbol := Nat))
+  have hres :
+      OccurrenceResidual.residualWith catalog d₀
+        (fun occ x => Term.var (ScopedUnification.encode occ x)) =
+      OccurrenceResidual.residualWith catalog d₁
+        (fun occ x => Term.var (ScopedUnification.encode occ x)) := by
+    decide
+  have hs₀ := AlphaClass.actualiseAlpha_eq_of_principal
+    catalog d₀ Term.var h₀
+  have hs₁ := AlphaClass.actualiseAlpha_eq_of_principal
+    catalog d₁ Term.var h₁
+  change AlphaClass.actualiseAlpha catalog d₀ =
+    AlphaClass.actualiseAlpha catalog d₁
+  rw [hs₀, hs₁, hres]
 
 end IndexedWitnessExamples
 end TranscendentalSyntax
