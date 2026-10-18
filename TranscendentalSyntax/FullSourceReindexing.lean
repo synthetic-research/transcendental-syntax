@@ -23,7 +23,7 @@ def diagram (source : OccurrenceDiagram) (order : List Nat) :
   { instances := FiniteReindexing.instancesInOrder source order,
     wiring := source.wiring.map (translateLink order) }
 
-def assembled (source : OccurrenceDiagram) (order : List Nat)
+noncomputable def assembled (source : OccurrenceDiagram) (order : List Nat)
     (chosen : List (Port × Port)) : OccurrenceDiagram :=
   TreeGeneration.installChords
     (ReindexedTree.diagram source order chosen)
@@ -87,7 +87,7 @@ theorem sameEnds_translate (order : List Nat) (e f : Link)
     (h : SameEnds e f) :
     SameEnds (translateLink order e) (translateLink order f) := by
   rcases h with h | h
-  · exact Or.inl ⟨congrArg _ h.1, congrArg _ h.2⟩
+  · exact Or.inl ⟨congrArg (ReindexedTree.translatedPort order) h.1, congrArg (ReindexedTree.translatedPort order) h.2⟩
   · exact Or.inr ⟨congrArg _ h.1, congrArg _ h.2⟩
 
 /-- Every selected tree ray pair corresponds to a literal original edge,
@@ -104,8 +104,8 @@ theorem tree_link_from_original {Symbol : Type}
     ChordSelection.pair_selected catalog source history pair hp
   refine ⟨e,he,?_⟩
   rcases hor with ⟨hl,hr⟩ | ⟨hl,hr⟩
-  · exact Or.inl ⟨congrArg _ hl.symm,congrArg _ hr.symm⟩
-  · exact Or.inr ⟨congrArg _ hl.symm,congrArg _ hr.symm⟩
+  · exact Or.inl ⟨congrArg (ReindexedTree.translatedPort ys) hl.symm,congrArg (ReindexedTree.translatedPort ys) hr.symm⟩
+  · exact Or.inr ⟨congrArg (ReindexedTree.translatedPort ys) hr.symm,congrArg (ReindexedTree.translatedPort ys) hl.symm⟩
 
 end FullSourceReindexing
 end TranscendentalSyntax
