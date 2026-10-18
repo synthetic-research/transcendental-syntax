@@ -58,3 +58,4 @@ import TranscendentalSyntax.ResidualCorrespondence
 import TranscendentalSyntax.ReindexedResidual
 import TranscendentalSyntax.SourceResidualAdequacy
 import TranscendentalSyntax.FiniteUnification
+import TranscendentalSyntax.ScopedUnification
