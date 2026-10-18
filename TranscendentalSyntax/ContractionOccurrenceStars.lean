@@ -272,12 +272,18 @@ theorem DiagramOver.expandedEdgeEnd_value
         (if side then (δ.diagram.presentation.map.edge e).right.value
           else (δ.diagram.presentation.map.edge e).left.value))).toSource
         (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
-  cases side
-  · exact δ.expandedPortRay_value θ fused _
-      (δ.edgeSide_portAvailable e false)
-      (δ.diagram.presentation.map.edge e).left rfl
-  · exact δ.expandedPortRay_value θ fused _
-      (δ.edgeSide_portAvailable e true)
-      (δ.diagram.presentation.map.edge e).right rfl
+  cases side with
+  | false =>
+      have hsrc := δ.diagram.presentation.map.preservesSource e
+      cases hsrc
+      exact δ.expandedPortRay_value θ fused _
+        (δ.edgeSide_portAvailable e false)
+        (δ.diagram.presentation.map.edge e).left rfl
+  | true =>
+      have htgt := δ.diagram.presentation.map.preservesTarget e
+      cases htgt
+      exact δ.expandedPortRay_value θ fused _
+        (δ.edgeSide_portAvailable e true)
+        (δ.diagram.presentation.map.edge e).right rfl
 
 end TranscendentalSyntax.SourceStellar
