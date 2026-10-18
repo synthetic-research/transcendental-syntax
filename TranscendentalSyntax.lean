@@ -5,9 +5,8 @@ import TranscendentalSyntax.Duality
 import TranscendentalSyntax.DiagramRenaming
 import TranscendentalSyntax.DiagramIsomorphism
 import TranscendentalSyntax.DiagramClassRenaming
-import TranscendentalSyntax.QuotientPresentations
-import TranscendentalSyntax.PresentationEquivalence
-import TranscendentalSyntax.SourceDiagram
+import TranscendentalSyntax.ConstellationQuotient
+import TranscendentalSyntax.DiagramQuotient
 import TranscendentalSyntax.FreeRays
 import TranscendentalSyntax.Extension
 import TranscendentalSyntax.RayInjective

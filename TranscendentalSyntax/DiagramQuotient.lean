@@ -1,4 +1,4 @@
-import TranscendentalSyntax.PresentationEquivalence
+import TranscendentalSyntax.ConstellationQuotient
 
 /-!
 # Source diagram identity over an alpha-quotiented constellation

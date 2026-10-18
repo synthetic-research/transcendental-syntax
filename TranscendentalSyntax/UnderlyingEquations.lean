@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceDiagram
+import TranscendentalSyntax.DiagramQuotient
 
 /-!
 # Source-style occurrence-scoped underlying equations
