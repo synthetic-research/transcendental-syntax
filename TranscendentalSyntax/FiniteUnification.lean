@@ -144,10 +144,8 @@ theorem solves_pair_iff (a b c d : Term Symbol)
       simpa using hpair
     have hac : Term.subst ρ a = Term.subst ρ c := by
       injection hterms with hleft hright
-      exact hleft
     have hbd : Term.subst ρ b = Term.subst ρ d := by
       injection hterms with hleft hright
-      exact hright
     exact (solves_cons_iff _ _ _ ρ).mpr
       ⟨hac,(solves_cons_iff _ _ _ ρ).mpr ⟨hbd,htail⟩⟩
   · intro h
@@ -157,7 +155,7 @@ theorem solves_pair_iff (a b c d : Term Symbol)
       (solves_cons_iff b d eqs ρ).mp hrest
     apply (solves_cons_iff _ _ eqs ρ).mpr
     refine ⟨?_,htail⟩
-    simpa using congrArg₂ Term.pair hac hbd
+    simp [Term.subst_pair, hac, hbd]
 
 theorem principal_pair (a b c d : Term Symbol)
     (eqs : List (Equation Symbol)) (μ : Nat → Term Symbol)
