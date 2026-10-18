@@ -1,11 +1,12 @@
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.AlphaCounterexamples
 import TranscendentalSyntax.ConstellationRenaming
+import TranscendentalSyntax.ConstellationQuotient
 import TranscendentalSyntax.Duality
+import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.DiagramRenaming
 import TranscendentalSyntax.DiagramIsomorphism
 import TranscendentalSyntax.DiagramClassRenaming
-import TranscendentalSyntax.ConstellationQuotient
 import TranscendentalSyntax.DiagramQuotient
 import TranscendentalSyntax.FreeRays
 import TranscendentalSyntax.Extension
@@ -16,7 +17,6 @@ import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.EquationRenaming
 import TranscendentalSyntax.EquationTransport
 import TranscendentalSyntax.EquationInvariance
-import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.Examples
 import TranscendentalSyntax.SaturationExamples
 import TranscendentalSyntax.FiniteModel.Term
