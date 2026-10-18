@@ -1,0 +1,66 @@
+# Prefix-only stellar duality versus internally coloured fusion
+
+19 October 2026 — source-critical follow-up to the source-Dual preservation obstruction in `PrincipalDualityCounterexample.lean`.
+
+## Primary-source findings
+
+Eng and Seiller, *Multiplicative Linear Logic from a Resolution-Based Tile System* (2022), [arXiv:2207.08465v1](https://arxiv.org/pdf/2207.08465):
+
+1. **§2.2, Definition 2.2 (PDF pp. 8–9)** admits arbitrarily nested coloured symbols. The authors then explicitly say on PDF p. 9 that **only rays with colours as a prefix are used in this paper**, with their arguments uncoloured; internal colours are included in the general signature in anticipation of subsequent extensions. This is a modelling *scope restriction*, not an alteration of the definition of a ray.
+2. **§2.3, Definition 2.11 (PDF p. 11)** defines `r ⋈_A s` by requiring both rays to contain a selected colour and the **fully coloured opposite-polarity** unification problem `{r ?= op(s)}` to have a solution. Its `op` flips *all* internal colours, not just the outermost prefix.
+3. **Definition 2.21 (PDF p. 14)** associates each selected edge with an equation of the **underlying colour-erased terms**, using diagram-vertex-scoped variables.
+4. **Definition 2.22 (PDF pp. 14–15)** solves one such underlying edge equation by a principal substitution, deletes the linked rays, and applies that substitution to surviving rays when constructing the fused star. **Definition 2.23 (PDF p. 15)** evaluates a correct diagram from the complete underlying equation family. **Lemma 2.24 and Theorem 2.25 (PDF pp. 15–16)** claim equivalence between this global actualisation and step-by-step fusion.
+
+These are distinct uses of polarity: a *pre-execution* dependency edge is admitted by coloured opposite-unifiability, but the selected fusion substitution solves the **erased** equation. Conflating these two tests is unsound in the unrestricted internally coloured syntax.
+
+## What the earlier counterexample actually proves
+
+`PrincipalDualityCounterexample.lean` uses a selected link `+c(X) / -c(g)` and a retained link with terms of the form `+d(X) / -d(-g)`. The selected equation's principal erased unifier binds `X := g` (plain), while the retained link was independently dual by the **coloured** instantiation `X := +g`. After the principal substitution, the retained `+d(g)` is not dual to `-d(-g)`: an inner plain `g` cannot unify with a coloured `+g`.
+
+This is a genuine Lean-verified counterexample **in our declared general source-inspired interpretation**, with connected graph and ray injectivity. But the retained `-d(-g)` has an INTERNAL colour, which violates the specific *prefix-only working fragment* explicitly used for the 2022 paper's worked model.
+
+**Therefore do not cite that counterexample as a refutation of Theorem 2.25 in the 2022 paper's restricted working fragment.** Conversely, the source's general definition of rays really does permit nested colours, so the unrestricted question remains mathematically relevant to the larger Girard/Eng programme and the thesis. Nothing below settles the later subjective-colour fusion rules.
+
+## New checked theorem: prefix-only stability
+
+New module [`TranscendentalSyntax/PrefixOnlyDuality.lean`](../TranscendentalSyntax/PrefixOnlyDuality.lean) defines `PlainTerm t` inductively: variables and plain function applications whose arguments are all plain; no signed colour occurs anywhere.
+
+It proves:
+- `PlainTerm.underlying_eq`: erasure fixes plain terms;
+- `PlainTerm.opposite_eq`: polarity reversal fixes plain terms;
+- `PlainTerm.subst_closed`: if `PlainTerm t` and `PlainTerm (theta x)` for every `x`, then `PlainTerm (subst theta t)`.
+
+For any `pol : Bool`, selectable head symbol `f`, and fully plain argument families `u,v`, the theorem `prefix_joint_of_erased_equality` proves:
+
+```
+underlying(+/-f(u)) = underlying(-/+f(v))
+  =>
+JointColouredInstance A (+/-f(u)) (-/+f(v)).
+```
+
+Since the argument terms are plain, erased equality implies **literal equality of full opposite-coloured rays**. Therefore even the SAME identity substitution witnesses the stronger joint coloured instance, and the source `Dual` follows without any special matching machinery.
+
+Crucially, the theorem `dual_after_plain_subst_prefix` also covers the **actual substituted result**: if `theta` maps all variables to plain terms, and the **underlying substituted** prefix-opposite rays are equal, then the two **FULLY COLOURED** substituted rays are source `Dual`. This is exactly the logical *local edge preservation* obligation whose failure was found for the internal-colour example.
+
+**Lean verification:** [GitHub Actions run 39168201066](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39168201066), source code commit [`1ef14d43`](https://github.com/synthetic-research/transcendental-syntax/commit/1ef14d4376ebdd6b70bc1883149a09250d277a06), **74 build jobs passed, lint passed, axiom audit passed for 2,615 declarations using only `propext`, `Classical.choice`, `Quot.sound`**.
+
+## How this changes the residual-source-graph research
+
+The previous `ColouredResidualCertificate` assumes one joint coloured substitution for all surviving edges. In the *prefix-only* fragment the new theorem suggests a less artificial route:
+
+1. Show that the initial diagram's selected linked ray arguments are plain and their prefixes have opposite polarity.
+2. Show that each fusion unifier, produced from equations over the **plain** underlying signature, can be chosen **plain-valued** (standard syntactic first-order-unification property, **not yet a repository theorem about the chosen principal solver**).
+3. Then each surviving linked pair's **actual substituted** erased equation is still solved by the same composed substitution (the repository's equation-fusion algebra already handles this at the equation level).
+4. Apply `dual_after_plain_subst_prefix` to recover the full source `Dual` witness from the *erased* equation; the ambient residual graph still needs concrete source-index, edge-port and ray-incidence maps (existing conditional `ResidualEdgeRealization`).
+5. Iterate the argument only while the construction remains in this prefix-only/plain-substitution fragment.
+
+This would justify the local admissibility of surviving links *without inventing a separate all-colours unification rule*. It explains why the original 2022 approach can work for standard first-order resolution despite the general syntax's stronger expressivity.
+
+## Exact limits
+
+- The checked theorem assumes `theta` is **plain-valued**. It does not prove that an arbitrary implementation of principal unification necessarily picks a plain-valued representative. A dedicated unification-algorithm/source-adequacy theorem is still needed.
+- It presupposes two surviving endpoints with **opposite outer prefixes** of the same selected symbol. This property should be transported through the contraction maps in a source-level fusion theorem.
+- It does **not** establish an unrestricted fusion theorem for nested internal colours, which the paper includes in its *syntax* but explicitly defers as a worked semantic feature.
+- It does **not** resolve Eng's thesis §49.27/§49.50 internal-colour/substitution divergence, §49.21 free-ray indexing, §49.52 recursion, arbitrary principal-output-star quotient independence, or exact `AEx²` multiplicities. Those need separate source-specific verification.
+
+**Next proof obligation:** derive a plain-valued principal unifier of arbitrary finite equations over the erased signature, construct the actual residual link relabelling after contraction, and use this checked lemma to get each source `Dual` certificate. Do not extend the conclusion to internally coloured rays without changing or strengthening the source calculus.
