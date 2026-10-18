@@ -1,4 +1,5 @@
 import TranscendentalSyntax.HyperexecutionSelectionGate
+import TranscendentalSyntax.RayInjectiveSaturation
 
 /-!
 # Correct one-edge diagram over the literal SECOND-STAGE candidate input
@@ -725,5 +726,61 @@ theorem arbitrary_presentation_third_residual_position
   · have hq : q.index.val = 2 := hpos.symm.trans hj
     refine ⟨a, ρ 2, Or.inr rfl, ?_⟩
     simpa [third_raw_position_two q hq] using hval
+
+
+/-!
+## Any new attached edge must cross the two precise residual ports
+
+The generic extension lemma now combines with the exact two-port
+classification of this particular diagram. The source and target
+orientations are treated separately, without assuming symmetry of
+the operational ray equation.
+-/
+
+/-- Every genuinely new edge touching the candidate diagram at its
+source end is attached at vertex 1, at either port 1 or port 2. -/
+theorem new_left_extension_edge_uses_residual_port
+    {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hsrc : ε.diagram.presentation.graph.source e =
+      f.vertex.forward v)
+    (hnew : ∀ t, f.edge.forward t ≠ e) :
+    v = (1 : Fin 2) ∧
+    ((ε.diagram.presentation.leftPort e).position = 1 ∨
+      (ε.diagram.presentation.leftPort e).position = 2) := by
+  have hp := new_left_edge_forces_free_port f hi v e hsrc hnew
+  have hc := onlyFOrAFree
+    ⟨v, (ε.diagram.presentation.leftPort e).position⟩ hp
+  rcases hc with h | h
+  · exact ⟨congrArg RayPort.vertex h,
+      Or.inl (congrArg RayPort.position h)⟩
+  · exact ⟨congrArg RayPort.vertex h,
+      Or.inr (congrArg RayPort.position h)⟩
+
+/-- The same result for a new edge that reaches the old diagram
+through its target end. -/
+theorem new_right_extension_edge_uses_residual_port
+    {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hdst : ε.diagram.presentation.graph.target e =
+      f.vertex.forward v)
+    (hnew : ∀ t, f.edge.forward t ≠ e) :
+    v = (1 : Fin 2) ∧
+    ((ε.diagram.presentation.rightPort e).position = 1 ∨
+      (ε.diagram.presentation.rightPort e).position = 2) := by
+  have hp := new_right_edge_forces_free_port f hi v e hdst hnew
+  have hc := onlyFOrAFree
+    ⟨v, (ε.diagram.presentation.rightPort e).position⟩ hp
+  rcases hc with h | h
+  · exact ⟨congrArg RayPort.vertex h,
+      Or.inl (congrArg RayPort.position h)⟩
+  · exact ⟨congrArg RayPort.vertex h,
+      Or.inr (congrArg RayPort.position h)⟩
 
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
