@@ -101,5 +101,103 @@ theorem eraseActive_none {σ : Signature}
           funext i
           exact ih i
 
+
+/-- Stage projection is a term homomorphism with respect to
+    *projected substitution images*. This law is valid with arbitrary
+    nested internal polarities, not just prefix-only objective rays. -/
+theorem eraseActive_subst {σ : Signature}
+    (active : Nat → Bool) (θ : Nat → Term σ) (t : Term σ) :
+    eraseActive active (subst θ t) =
+      subst (fun x => eraseActive active (θ x)) (eraseActive active t) := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      cases head with
+      | plain f =>
+          change
+            Term.app (.plain f)
+              (fun i => eraseActive active (subst θ (args i))) =
+            Term.app (.plain f)
+              (fun i => subst (fun x => eraseActive active (θ x))
+                (eraseActive active (args i)))
+          apply congrArg (Term.app (.plain f))
+          funext i
+          exact ih i
+      | colour p f h =>
+          cases ha : active f with
+          | false =>
+              change
+                Term.app (.colour p f h)
+                  (fun i => eraseActive active (subst θ (args i))) =
+                Term.app (.colour p f h)
+                  (fun i => subst (fun x => eraseActive active (θ x))
+                    (eraseActive active (args i)))
+              apply congrArg (Term.app (.colour p f h))
+              funext i
+              exact ih i
+          | true =>
+              change
+                Term.app (.plain f)
+                  (fun i => eraseActive active (subst θ (args i))) =
+                Term.app (.plain f)
+                  (fun i => subst (fun x => eraseActive active (θ x))
+                    (eraseActive active (args i)))
+              apply congrArg (Term.app (.plain f))
+              funext i
+              exact ih i
+
+/-- A stage projection is idempotent even when it leaves inactive
+    internal colours intact. -/
+theorem eraseActive_idempotent {σ : Signature}
+    (active : Nat → Bool) (t : Term σ) :
+    eraseActive active (eraseActive active t) = eraseActive active t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      cases head with
+      | plain f =>
+          change
+            Term.app (.plain f)
+              (fun i => eraseActive active (eraseActive active (args i))) =
+            Term.app (.plain f)
+              (fun i => eraseActive active (args i))
+          apply congrArg (Term.app (.plain f))
+          funext i
+          exact ih i
+      | colour p f h =>
+          cases ha : active f with
+          | false =>
+              change
+                Term.app (.colour p f h)
+                  (fun i => eraseActive active (eraseActive active (args i))) =
+                Term.app (.colour p f h)
+                  (fun i => eraseActive active (args i))
+              apply congrArg (Term.app (.colour p f h))
+              funext i
+              exact ih i
+          | true =>
+              change
+                Term.app (.plain f)
+                  (fun i => eraseActive active (eraseActive active (args i))) =
+                Term.app (.plain f)
+                  (fun i => eraseActive active (args i))
+              apply congrArg (Term.app (.plain f))
+              funext i
+              exact ih i
+
+/-- Every substitution with already stage-normal images commutes with
+    stage projection. This is an exact condition on the *images*, not
+    on whether the source term happens to be objective. -/
+theorem eraseActive_subst_of_fixed_images {σ : Signature}
+    (active : Nat → Bool) (θ : Nat → Term σ) (t : Term σ)
+    (hθ : ∀ x, eraseActive active (θ x) = θ x) :
+    eraseActive active (subst θ t) =
+      subst θ (eraseActive active t) := by
+  rw [eraseActive_subst]
+  have heq : (fun x => eraseActive active (θ x)) = θ := by
+    funext x
+    exact hθ x
+  rw [heq]
+
 end Term
 end TranscendentalSyntax.SourceStellar
