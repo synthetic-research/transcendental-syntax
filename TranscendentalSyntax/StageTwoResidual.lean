@@ -983,7 +983,8 @@ theorem candidate_rayInjectiveSaturated :
     RayInjectiveSaturated candidateClass := by
   intro e hext
   have hext' : SourceExtension candidateClass.val e.val := hext
-  obtain ⟨δ', ε', hd, he, ⟨f⟩⟩ := hext'
+  have hcopy : SourceExtension candidateClass.val e.val := hext'
+  obtain ⟨δ', ε', hd, he, ⟨f⟩⟩ := hcopy
   have hchosen : sourceDiagramOf δ = candidateClass.val := rfl
   obtain ⟨g⟩ : Nonempty (DiagramEmbedding δ ε') :=
     sourceExtension_all_presentations hext' δ ε' hchosen he
