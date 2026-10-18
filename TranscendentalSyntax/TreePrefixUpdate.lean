@@ -72,7 +72,7 @@ theorem reindexed_snoc
     simp [ReindexedTree.translatedLink,
       translatedPort_stable seen [q.occurrence] p hparent,
       translatedPort_fresh seen q hfresh]
-  apply congrArg₂ OccurrenceDiagram.mk
+  congr 1
   · simp [ReindexedTree.diagram, OccurrenceDiagram.extendExternal,
       FiniteReindexing.instancesInOrder, List.map_append]
   · simp [ReindexedTree.diagram, OccurrenceDiagram.extendExternal,
