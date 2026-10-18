@@ -4,24 +4,79 @@ Formalisation research on stellar resolution, interaction, saturation, and mathe
 
 This repository is an exploratory Lean 4 development informed by *Transcendental Syntax Research*, Studies 1–58. It does **not** claim that the complete research program, or Eng–Seiller's full stellar-resolution semantics, has been formalised.
 
-## Mathematical layers
+## Research modules and provisional legacy
 
-- **FiniteModel:** all 100 existing Studies 20–21 Lean modules reside in
-  `TranscendentalSyntax/FiniteModel/`. These results remain valid within their
-  stated finite operational model; no theorem bodies, declaration namespaces,
-  proof obligations, or axiom assumptions are intentionally changed.
-- **Source calculus:** new source-grounded mathematics belongs in
-  `TranscendentalSyntax/`, independently of the finite implementation.
-  The independently specified Eng–Seiller source development is being
-  examined separately in [draft PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23).
-- **Correspondence:** future `TranscendentalSyntax/Correspondence.lean`
-  imports both mathematical layers only to state and prove explicit
-  representation/adequacy theorems.
+- **Primary mathematical research:** the evolving formalisation is located
+  directly under `TranscendentalSyntax/*.lean`, with conceptual filenames
+  such as `Syntax.lean`, `Diagrams.lean` and `UnderlyingEquations.lean`.
+  No `SourceStellar*` filename prefix or intermediary `Stellar/` directory
+  is needed. Source versions and unresolved definitional choices are
+  documented and made mathematically explicit, not hidden by the file layout.
+- **Provisional legacy:** `TranscendentalSyntax/FiniteModel/` contains the
+  earlier Studies 20–21 operational experiments. Their theorems remain
+  valid **within their stated restricted model**, but their adequacy to
+  the published calculus is unproved. This directory is not a permanent
+  peer architecture; retain reusable results selectively and retire it
+  when a sounder mathematical direction and implementation are established.
+- **Future correspondence:** a temporary `TranscendentalSyntax/Correspondence.lean`
+  may import both to prove explicit representation/algorithm adequacy;
+  this does not oblige us to preserve the legacy model indefinitely.
 
-The finite model must not import source modules, and the source calculus must
-not import finite-model modules (directly or through Correspondence).
-A CI guard enforces this import boundary. Directory separation **does not**
-prove that the finite model implements the published calculus.
+The provisional finite model must not import primary research modules,
+and primary mathematics must not import the finite model (directly or
+through Correspondence). CI enforces this dependency boundary. No claim
+about the substantive correctness of the old model follows from it.
+
+**Namespace scope:** the draft source PR reorganizes **module ownership and imports**,
+including moving the unchanged duality declarations out of diagram formation,
+and consolidating representative and equation invariance lemmas. Existing
+`TranscendentalSyntax.SourceStellar` declaration names and theorem statements
+remain intact; a semantic namespace audit is a separate task. See the
+[mathematical module ownership and dependency audit](docs/module-architecture-audit.md).
+The root modules describe the developing theory, not immutable copies
+of any single paper.
+
+### Independent source research
+
+The draft [source-first reconstruction](docs/source-first-2022.md) defines
+mathematical stars, α-equivalence, dependency graph homomorphisms and
+source diagram presentations without importing FiniteModel. The
+[research PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23)
+remains **draft** pending source-faithfulness and adequacy theorems.
+
+The newer primary modules `Fusion.lean` and `Actualisation.lean` now contain
+independent Lean-checked **partial** source operations: principal unification
+of one selected edge equation preserves global problem solvability when
+propagated to the remainder; a whole-problem principal solution evaluates
+an indexed family of exactly the diagram's free rays. The newly checked `FusionPorts.lean` also supplies a **negative result**:
+the **new three-source-index** two-edge fan is simple under both the
+source-template and diagram-occurrence ray-port readings, has solvable
+equations, and
+cannot retain its unfused edge's original endpoint after the first
+fusion consumes that same indexed ray. The 2020 ray-injective domain
+excludes this obstruction. The earlier fan using a *repeated negative
+source-star index* is simple only under the occurrence-indexed
+interpretation and was insufficient as an unconditional 2022 source
+example; see [the explicit source-indexing audit](docs/fusion-ray-link-identity.md). This proves non-totality only of the
+*literal endpoint-preserving contraction interpretation*; alternative
+operational conventions require explicit source evidence.
+
+These results
+**do not yet** establish the published graph-contraction fusion rule, a
+canonical quotient of actualised residual stars, source execution,
+principal-unifier existence for every solvable diagram, or a connection
+to the provisional `FiniteModel/` implementation. See the
+[source crosswalk](docs/source-first-2022.md) and
+[module architecture](docs/module-architecture-audit.md) for the exact
+hypotheses and open gates.
+
+The equation-level `Fusion.PrincipalFamilySolution.afterFusion` theorem
+and `Actualisation.afterEquationFusion_actualisation` now prove that a
+principal selected-edge unifier followed by a principal remainder solution
+composes to a principal solution of the original problem, and produces
+identical **coloured free-ray terms** under sequential versus composed
+substitution. Both Lean builds passed at `54589975`. These are conditional
+mathematical results, not a constructed source graph contraction.
 
 ## Formalisation milestones
 

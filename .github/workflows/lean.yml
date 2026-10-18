@@ -22,6 +22,9 @@ jobs:
           import_pattern = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)", re.M)
           violations = []
 
+          for old in sorted(root.glob("SourceStellar*.lean")):
+              violations.append(f"{old}: obsolete source-provenance filename prefix")
+
           for module in sorted((root / "FiniteModel").glob("*.lean")):
               for name in import_pattern.findall(module.read_text(encoding="utf-8")):
                   if name.startswith("TranscendentalSyntax.") and not name.startswith(finite_prefix):
