@@ -35,7 +35,7 @@ theorem position_snoc_fresh
     (xs : List Nat) (child : Nat) (hfresh : child ∉ xs) :
     position (xs ++ [child]) child = some xs.length := by
   induction xs with
-  | nil => rfl
+  | nil => simp [position]
   | cons x tail ih =>
       have hx : child ≠ x := by
         intro heq
