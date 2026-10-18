@@ -59,6 +59,7 @@ theorem DiagramOver.incidencePortInjective_of_rayInjective
   intro x y hxy
   rcases x with ⟨e, s⟩
   rcases y with ⟨f, t⟩
+  change δ.portAtEdgeSide e s = δ.portAtEdgeSide f t at hxy
   have hf : PortUsedBy δ (δ.portAtEdgeSide e s) f := by
     rw [hxy]
     exact δ.portAtEdgeSide_usedBy f t
