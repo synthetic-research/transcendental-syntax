@@ -116,6 +116,46 @@ Formalise **just this one-edge distinction** independently in mathematical terms
 1. The source-compatible symbol relation and the precise inductive satisfaction notion for a generalized equation; prove if the thesis's Appendix B.2.1 rewrite is sound for it.
 2. The relation between **two orientations** of 2022 opposite-normalized equations, including how their solution **sets**, not just solvability, transform via \(\theta^{\mathrm{op}}\).
 3. A source-stated fragment where the coloured local operation and erased whole-problem actualisation agree on **observable residual rays**, or a minimal explicit example showing exactly which published premise is absent.
-4. Only then revisit operational diagram contraction, source-quoitent/index questions, and hyperexecution/observational adequacy. All PR #23 gates remain open.
+4. Only then revisit operational diagram contraction, source-quotient/index questions, and hyperexecution/observational adequacy. All PR #23 gates remain open.
 
 **Status:** direct source comparison and elementary free-term calculation. The table was independently checked with immutable constructor/substitution/polarity operations; **no new Lean theorem claimed**. This note documents source ambiguities, not established authorial errata.
+
+
+## 7. An even smaller ground diagnostic: *Open* followed by *Clear*
+
+This test is **conditional on extending** Appendix B.2.1's printed \`Open\` rule to the §48.2 polarised signature. Let \(f,g\) be neutral bases and let \(+g\) denote a nullary positive symbol. Take the **fully ground** equation
+
+\[
+P_0=\{\;-f(+g)\stackrel{?}{=}+f(+g)\;\}.
+\]
+
+The printed algorithm's rule scheme yields:
+
+\[
+\begin{aligned}
+ \{-f(+g)\stackrel{?}{=}+f(+g)\}
+ &\xrightarrow{\mathrm{Open},\,-f\sim +f}
+ \{+g\stackrel{?}{=}+g\}\\
+ &\xrightarrow{\mathrm{Clear}}\varnothing.
+\end{aligned}
+\]
+
+However the two ground terms are **not recursively pointwise-compatible** in the strict sense \(\mathcal C\) of §2: they contain corresponding **same-signed** inner \(+g\) constructors. There is no substitution to remedy ground incompatibility.
+
+Contrast
+
+\[
+ \{-f(+g)\stackrel{?}{=}+f(-g)\}
+ \xrightarrow{\mathrm{Open}}\{+g\stackrel{?}{=}-g\}
+ \xrightarrow{\mathrm{Open}}\varnothing,
+\]
+
+which *is* pointwise-compatible at both constructor levels.
+
+**Conclusion (our derivation):** a naive extension of the **whole** B.2.1 rewrite system, with its syntactic \`Clear\` rule, to a nonreflexive compatibility relation accepts at least one ground equation that the strict *all-depth opposite-or-neutral* relation rejects. So **rewrite success**, **strict recursive compatibility after substitution**, and **literal equality** are three distinct mathematical judgments. This example uses **no variables**, and no diagram contraction, quotient or source-template issue.
+
+This does **not** contradict the cited Appendix B.2.3 theorem *in its expressly stated ordinary-equality context* (§B.1.3). It instead proves that **one cannot transfer its correctness theorem to nonreflexive polarised symbols without first specifying a different solution relation and proving a new correctness theorem**.
+
+The source does not tell us whether \`Clear\` on already-identical internally coloured subterms is intentionally admitted as a match or whether §49.7 intended strict compatible constructors at every depth. The discrepancy must be treated as a **source interpretation gate**, not an assumed error in the author's desired semantics. In particular, any claim that the internal \`+g\` and \`+g\` should necessarily be rejected by stellar resolution needs an independent source-based reading of its operational \`solution\`, not just the English word "compatible".
+
+**Testable next obligation:** write down an explicit inductive relation \(\mathsf{Solves}_{\sim}(\theta,P)\) and verify \`Open\`, \`Clear\`, \`Orient\`, \`Replace\` separately against it. The example above tests whether that relation admits equal internally coloured subterms as an *equality case* in addition to opposite-colour matching. Until this is settled, "pointwise" should describe the **proposed strict semantic relation**, not a theorem that it is implemented by the thesis's generalized unification rules.
