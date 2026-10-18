@@ -211,4 +211,104 @@ theorem ScopedEquation.familySolvable_pointwise_swap_iff
         ScopedTerm.subst θ (Q e).lhs
       exact (hθ e).symm
 
+
+/-- The actual 2022/2020 underlying-equation solvability judgment
+respects the complete combined diagram isomorphism: different raw
+alpha representatives, different graph vertex and edge indices,
+and independently reversed undirected edges.
+
+No executable unifier and no representative-choice function is used. -/
+theorem DiagramOverIso.equationsSolvable_iff
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIso δ ε) :
+    δ.equationsSolvable ↔ ε.equationsSolvable := by
+  obtain ⟨ρ, hraw⟩ := diagramOver_raw_renaming δ ε
+  let ν : Fin δ.diagram.presentation.graph.vertexCount →
+      VariablePermutation :=
+    fun v => ρ (δ.diagram.presentation.map.vertex v)
+  let P := fun e : Fin δ.diagram.presentation.graph.edgeCount =>
+    δ.underlyingEquation e
+  let Q := fun e : Fin δ.diagram.presentation.graph.edgeCount =>
+    ScopedEquation.mapScope h.vertex.forward
+      (ScopedEquation.renameLocal ν (P e))
+  let R := fun e : Fin δ.diagram.presentation.graph.edgeCount =>
+    ε.underlyingEquation (h.edge.forward e)
+  have hcor : ∀ e, Q e = R e ∨
+      Q e = ⟨(R e).rhs, (R e).lhs⟩ := by
+    intro e
+    exact h.equation_correspondence ρ hraw e
+  have hlocal : ScopedEquation.FamilySolvable Q ↔
+      ScopedEquation.FamilySolvable P := by
+    exact (ScopedEquation.familySolvable_mapScope_iff h.vertex
+      (fun e => ScopedEquation.renameLocal ν (P e))).trans
+      (ScopedEquation.familySolvable_renameLocal_iff ν P)
+  have hlink : ScopedEquation.FamilySolvable Q ↔
+      ScopedEquation.FamilySolvable R :=
+    ScopedEquation.familySolvable_pointwise_swap_iff Q R hcor
+  have hindex : ScopedEquation.FamilySolvable R ↔
+      ε.equationsSolvable := by
+    simpa only [R, DiagramOver.equationsSolvable,
+      ScopedEquation.FamilySolvable, IndexIso.symm] using
+      (ScopedEquation.familySolvable_reindex_iff h.edge.symm
+        (fun e => ε.underlyingEquation e))
+  change ScopedEquation.FamilySolvable P ↔ ε.equationsSolvable
+  exact hlocal.symm.trans (hlink.trans hindex)
+
+/-- Correctness for each source variant is stable under the combined
+diagram-isomorphism relation. The 2020 rule additionally transports
+the existence of a free ray. -/
+theorem DiagramOverIso.correct2022_iff
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIso δ ε) :
+    δ.correct2022 ↔ ε.correct2022 :=
+  h.equationsSolvable_iff
+
+theorem DiagramOverIso.correct2020_iff
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIso δ ε) :
+    δ.correct2020 ↔ ε.correct2020 := by
+  exact and_congr (hasFreePort_iso_iff h) h.equationsSolvable_iff
+
+/-- Correctness finally descends to the *actual* quotient over
+labelled undirected diagram isomorphism and alpha-equivalent raw
+representatives. In particular, it does not select one raw
+presentation or one edge orientation. -/
+def SourceDiagram.correct2022
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (d : SourceDiagram Ψ A) : Prop :=
+  Quotient.liftOn d DiagramOver.correct2022
+    (by
+      intro δ ε h
+      obtain ⟨iso⟩ := h
+      exact propext iso.correct2022_iff)
+
+def SourceDiagram.correct2020
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (d : SourceDiagram Ψ A) : Prop :=
+  Quotient.liftOn d DiagramOver.correct2020
+    (by
+      intro δ ε h
+      obtain ⟨iso⟩ := h
+      exact propext iso.correct2020_iff)
+
+theorem sourceDiagram_correct2022_of
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A) :
+    (sourceDiagramOf δ).correct2022 = δ.correct2022 := rfl
+
+theorem sourceDiagram_correct2020_of
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A) :
+    (sourceDiagramOf δ).correct2020 = δ.correct2020 := rfl
+
 end TranscendentalSyntax.SourceStellar
