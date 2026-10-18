@@ -63,13 +63,13 @@ theorem orientation_atom_lt (a : Symbol) (x : Nat)
     (rest : List (Equation Symbol)) :
     orientationFlag ((Term.var x,Term.atom a)::rest) <
       orientationFlag ((Term.atom a,Term.var x)::rest) := by
-  decide
+  simp [orientationFlag]
 
 theorem orientation_pair_lt (a b : Term Symbol) (x : Nat)
     (rest : List (Equation Symbol)) :
     orientationFlag ((Term.var x,Term.pair a b)::rest) <
       orientationFlag ((Term.pair a b,Term.var x)::rest) := by
-  decide
+  simp [orientationFlag]
 
 /-- Every variable in the tail occurs in the list with an extra head. -/
 theorem seen_tail_subset (e : Equation Symbol)
