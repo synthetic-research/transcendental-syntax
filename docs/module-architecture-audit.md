@@ -18,7 +18,8 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `ConstellationQuotient` | Quotient representative existence and characterization by bijective renaming | `ConstellationRenaming` |
 | `Duality` | Selected colours, duality, duality invariance under α-renaming | `ConstellationRenaming` |
 | `Diagrams` | Dependency edges, graph homomorphisms, selected ray ports, valid diagram presentations | `Duality` |
-| `ContractionCarrier` | Selected-edge deletion, merged-vertex carrier, contracted-edge endpoints and walks; proved connectivity, including original/self-created loops | `Diagrams`, `Indexing` |
+| `ContractionCarrier` | Selected-edge deletion, merged-vertex carrier, contracted-edge endpoints and walks; proved connectivity and self-loop vertex bijection | `Diagrams`, `Indexing` |
+| `ContractionReindex` | `ContractionFinIndex` certificates and honest `FiniteMultigraph` with proven connectivity *given* bijections | `ContractionCarrier` |
 | `RayLinkInterpretations` | Comparison of template-indexed and diagram-occurrence-indexed simple ray-link graphs; source-admissibility identity audit | `Diagrams` |
 | `DiagramRenaming` | Transport of indexed rays, dependency edges, and diagram presentations | `Diagrams` |
 | `Indexing` | Generic invertible index maps (`IndexIso`) independent of graph and fusion semantics | — |
@@ -30,6 +31,10 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `RayInjectivity` | Restricted ray-injective diagram domain and extension | `Extension` |
 | `DiagramIncidence` | Injective edge-end-to-port assignment, including both ends of a graph loop; proved equivalent to ray injectivity **on already simple diagrams** | `RayInjectivity` |
 | `ContractionIncidence` | Surviving edge-end port trace and injectivity; residual port-incidence/free-status equivalence relative to old occurrence ports | `ContractionCarrier`, `DiagramIncidence` |
+| `ContractionRayPorts` | Exact surviving ray-port bijection onto contracted vertex carrier, preserving edge-end locations and injectivity | `ContractionIncidence` |
+| `ContractionStarTerms` | Exact free-ray index bijection and coloured value equality; source lookup valid/unique for all retained edge ends | `ContractionRayPorts`, `Actualisation` |
+| `ContractionSourceLabels` | Conditional global-template deletion obstruction; defined source labels under candidate nondeleting fresh template (requires a fresh index) | `ContractionRayPorts`, `ContractionReindex` |
+| `ContractionFreshIndex` | Shift source template indices into positive Nat, reserve zero, preserve original graph homomorphism and source-star labels | `ContractionSourceLabels` |
 | `RayInjectiveSaturation` | Closed ⇒ saturated theorem **only for** the restricted domain | `RayInjectivity` |
 | `UnderlyingEquations` | Diagram-occurrence-scoped terms, equation family and mathematical solvability | `DiagramQuotient` |
 | `Correctness` | **Distinct** 2020/2022 presentation-level correctness criteria | `UnderlyingEquations`, `FreeRays` |
@@ -47,7 +52,7 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 
 All source imports are one-way; source modules never import `FiniteModel`. The root `TranscendentalSyntax.lean` is an aggregate import, not a mathematical source or an adequacy proof.
 
-**Current status:** the flat primary theory also includes source-independent indexing (`Indexing`, `FusionPositions`) and thesis-motivated edge-incidence work (`DiagramIncidence`) plus source-neutral graph contraction (`ContractionCarrier`), surviving incidence/free-port invariance (`ContractionIncidence`), and separate one-star loop fusion (`FusionLoop`). The historical `FiniteModel/` implementation remains untouched. These additions are not adequacy wrappers around that legacy model.
+**Current status:** the flat primary theory also includes source-independent indexing (`Indexing`, `FusionPositions`) and thesis-motivated edge-incidence work (`DiagramIncidence`) plus source-neutral graph contraction (`ContractionCarrier`), certified Fin reindexing (`ContractionReindex`), surviving incidence/port/coloured-ray transport (`ContractionIncidence`, `ContractionRayPorts`, `ContractionStarTerms`), candidate source-template policies (`ContractionSourceLabels`, `ContractionFreshIndex`), and separate one-star loop fusion (`FusionLoop`). The historical `FiniteModel/` implementation remains untouched. These additions are not adequacy wrappers around that legacy model.
 
 ## Changes and reasons
 
