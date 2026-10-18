@@ -763,4 +763,39 @@ theorem distinctGraphShapes :
       δchain.diagram.presentation.graph.edgeCount := by
   decide
 
+/-- A source-diagram isomorphism needs an edge-index bijection.
+    There cannot be a bijection from the single direct edge to the
+    two distinct chain edges. This is stronger than raw term outputs. -/
+theorem noDiagramIso : ¬ DiagramOverIso δdirect δchain := by
+  intro h
+  let x := h.edge.backward (0 : Fin δchain.diagram.presentation.graph.edgeCount)
+  let y := h.edge.backward (1 : Fin δchain.diagram.presentation.graph.edgeCount)
+  have hx := x.isLt
+  have hy := y.isLt
+  change x.val < 1 at hx
+  change y.val < 1 at hy
+  have hxy : x = y := Fin.ext (by omega)
+  have hmap := congrArg h.edge.forward hxy
+  change h.edge.forward
+      (h.edge.backward (0 : Fin δchain.diagram.presentation.graph.edgeCount)) =
+    h.edge.forward
+      (h.edge.backward (1 : Fin δchain.diagram.presentation.graph.edgeCount))
+    at hmap
+  rw [h.edge.rightInv, h.edge.rightInv] at hmap
+  exact (by decide :
+      (0 : Fin δchain.diagram.presentation.graph.edgeCount) ≠
+        (1 : Fin δchain.diagram.presentation.graph.edgeCount)) hmap
+
+/-- The two correct output-producing routes are DISTINGUISHED even
+    by the full existing alpha-renaming/undirected-graph-isomorphism
+    source quotient. This still does NOT prove that §49.52 selects
+    exactly these two diagrams at the correct iteration. -/
+theorem distinctSourceDiagramClasses :
+    sourceDiagramOf δdirect ≠ sourceDiagramOf δchain := by
+  intro heq
+  have hrel : Nonempty (DiagramOverIso δdirect δchain) := by
+    exact Quotient.exact heq
+  rcases hrel with ⟨h⟩
+  exact noDiagramIso h
+
 end TranscendentalSyntax.SourceStellar.ReinsertedChainDiagram
