@@ -15,7 +15,8 @@ The original mathematics determines the Lean declarations. No new module imports
 | Def. 2.6 | RawConstellation, Constellation | Subset of Nat indexes, possibly infinite, repeated stars retained; quotient-valued constellation represented separately from raw representatives |
 | Def. 2.11 | HasSelectedColour, Dual | Dual rays defined semantically with signed selected colours and existential unification after disjoint even/odd variable renaming |
 | Def. 2.14 | DependencyEdge | Indexed ray endpoints, their duality witness and independent edge identities; representative independence not established |
-| Def. 2.16 | FiniteMultigraph, GraphHomomorphism, DiagramPresentation, SimpleRayLinks, PresentedDiagram | Nonempty connected multigraph with labelled homomorphism; simple ray-link graph, explicitly NOT ray-degree injectivity; α-invariance and graph-isomorphism quotient still open |
+| Def. 2.16 | FiniteMultigraph, GraphHomomorphism, DiagramPresentation, SimpleRayLinks, PresentedDiagram | Nonempty connected multigraph with labelled homomorphism; simple ray-link graph, explicitly NOT ray-degree injectivity; graph-isomorphism quotient remains open |
+| Defs. 2.4–2.16, representative transport | SourceStellarAlphaInvariance, SourceStellarDualInvariance, SourceStellarDiagramInvariance | Quotient-level constellation invariance and a **proof of source diagram presentation transport under arbitrary independent bijective renamings of each star**, including selected colours, duality, edge labels and connectivity. This is relative to the explicitly chosen bijective α-convention. |
 | Example 2.13, Def. 2.16 | SourceStellarExamples | Independent positive and negative dual-colour fixtures, a one-vertex diagram, and a connected two-edge fan: the source ray-link graph is simple yet one ray is reused. This formally falsifies the identification of source simplicity with ray-injectivity. |
 
 ## Source-α ambiguity (new checked counterexample)
@@ -39,7 +40,7 @@ not silently asserted to follow from Notation 2.4.
 
 ## Missing obligations — do not hide them behind wrappers
 
-1. Construct the dependency graph and source diagrams *over α-quotiented constellations*, with proof that raw representative choice makes no difference. State the exact equivalence relation on indexed graphs.
+1. Promote the verified **bijective representative transport** from raw diagram presentations to a mathematically canonical quotient-level diagram identity; formalise general quotient-representative correspondence and graph-isomorphism equivalence. Distinguish this from the unresolved broader interpretation of Notation 2.4.
 2. Specify the source extension preorder, free rays and maximality/saturation (Definitions 2.18–2.20); prove it is a preorder and test genuine cyclic/non-injective diagrams.
 3. Define source equations, scoped substitutions, fusion and actualisation (Definitions 2.21–2.25) and their nontrivial correspondence.
 4. Define execution from correct saturated source diagrams and quantify its output/witness identity and multiplicities (Definitions 2.26–2.29).
@@ -48,4 +49,4 @@ not silently asserted to follow from Notation 2.4.
 
 ## Merge gate
 
-Do not present a green Lean build as adequacy. Before a stable API: prove representative independence, source-diagram isomorphism invariance, at least one substantive nontrivial source theorem beyond definitions, independently checked positive and negative published diagram examples, and an actual source-to-executable correspondence theorem for an explicitly restricted fragment. Existing Lean results are potential implementation lemmas, not the definitions of mathematical execution.
+Do not present a green Lean build as adequacy. Before a stable API: complete source-diagram identity under graph isomorphism and arbitrary representatives of the chosen α-quotient; reconcile the paper's renaming convention; prove the source extension/saturation and fusion/actualisation theorems; reproduce nontrivial published diagram/execution examples; and establish a genuine source-to-executable correspondence theorem for an explicitly restricted fragment. The bijective representative-transport lemma is **proved**, but none of those broader gates follows from it. Existing Lean results are potential implementation lemmas, not the definitions of mathematical execution.
