@@ -179,7 +179,7 @@ def DiagramOver.fusedStarPortEquiv
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (hne : δ.diagram.presentation.graph.source e₀ ≠
       δ.diagram.presentation.graph.target e₀) :
-    δ.FusedStarPositions e₀ ≃
+    Equiv (δ.FusedStarPositions e₀)
       {p : RayPort δ.diagram.presentation.graph //
         δ.FusionLocalSurvivor e₀ p} :=
   Equiv.ofBijective
