@@ -20,7 +20,11 @@ private def minus (t : Term Nat) : Ray Nat :=
 
 private def catalog : List (Star Nat) :=
   [[plus (.var 0), plus (.var 0)],
-   [minus (.atom 4)], [minus (.atom 5)]]
+   [minus (.atom 4)], [minus (.atom 5)],
+   [plus (.atom 4), minus (.atom 4)]]
+
+private def isolated : OccurrenceDiagram :=
+  { instances := [0], wiring := [] }
 
 private def good : OccurrenceDiagram :=
   { instances := [0,1]
@@ -46,8 +50,11 @@ private def reusedPort : OccurrenceDiagram :=
     wiring := [⟨⟨0,0⟩,⟨1,0⟩⟩, ⟨⟨0,0⟩,⟨2,0⟩⟩] }
 
 private def sameOccurrence : OccurrenceDiagram :=
-  { instances := [0]
+  { instances := [3]
     wiring := [⟨⟨0,0⟩,⟨0,1⟩⟩] }
+
+theorem valid_empty_wiring :
+    TotalStellarUnification.check catalog isolated = .solved := by native_decide
 
 theorem good_solved :
     TotalStellarUnification.check catalog good = .solved := by native_decide
