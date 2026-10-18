@@ -7,6 +7,7 @@ import TranscendentalSyntax.DualitySubstitutionCounterexample
 import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.ContractionCarrier
 import TranscendentalSyntax.ContractionReindex
+import TranscendentalSyntax.ContractionFinIndexTotal
 import TranscendentalSyntax.RayLinkInterpretations
 import TranscendentalSyntax.DiagramRenaming
 import TranscendentalSyntax.Indexing
