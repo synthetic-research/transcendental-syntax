@@ -132,8 +132,9 @@ theorem all_fusionPortSafe_iff_rayInjective
       FusionPortSafe δ e₀) ↔ DiagramRayInjective δ := by
   constructor
   · intro hs p e f he hf
-    by_contra hne
-    exact (hs f e hne p he) hf
+    by_cases hne : e = f
+    · exact hne
+    · exact False.elim ((hs f e hne p he) hf)
   · intro hi e₀
     exact fusionPortSafe_of_rayInjective δ hi e₀
 
