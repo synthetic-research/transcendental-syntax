@@ -313,4 +313,121 @@ theorem firstStage_rays_matchable :
     intermediateWitness, ?_⟩
   rfl
 
+
+/-!
+## A minimal genuine stage-numbered finite PORT state (NOT a diagram)
+
+The next structure records source-template ports and their surviving
+scoped terms, then deletes exactly the consumed selected ports and
+substitutes into the remaining port values. This makes the first
+transition a typed state transformation instead of an informal
+after/before witness.
+
+No source dependency graph, complete diagram-history, clone IDs or
+saturation predicate is asserted: those are separate proof gates.
+-/
+
+structure PortStage (κ : Type) where
+  stageNumber : Nat
+  templateIndex : κ → Fin 3
+  originalPosition : κ → Nat
+  rays : κ → Option (ScopedTerm σ (Fin 2))
+
+/-- Proposed stage transition: consume the chosen ports and apply the
+    substitution to all remaining port values. It never creates a new
+    *port identifier*; what can emerge is NEW POLARITY on an old port. -/
+def PortStage.advance {κ : Type}
+    (s : PortStage κ)
+    (consume : κ → Bool)
+    (θ : Fin 2 → Nat → ScopedTerm σ (Fin 2)) :
+    PortStage κ where
+  stageNumber := s.stageNumber + 1
+  templateIndex := s.templateIndex
+  originalPosition := s.originalPosition
+  rays := fun k =>
+    if consume k then none
+    else (s.rays k).map (ScopedTerm.subst θ)
+
+theorem PortStage.advance_template {κ : Type}
+    (s : PortStage κ) (consume : κ → Bool)
+    (θ : Fin 2 → Nat → ScopedTerm σ (Fin 2)) (k : κ) :
+    (s.advance consume θ).templateIndex k =
+      s.templateIndex k := by
+  rfl
+
+theorem PortStage.advance_position {κ : Type}
+    (s : PortStage κ) (consume : κ → Bool)
+    (θ : Fin 2 → Nat → ScopedTerm σ (Fin 2)) (k : κ) :
+    (s.advance consume θ).originalPosition k =
+      s.originalPosition k := by
+  rfl
+
+theorem PortStage.advance_consumed {κ : Type}
+    (s : PortStage κ) (consume : κ → Bool)
+    (θ : Fin 2 → Nat → ScopedTerm σ (Fin 2)) (k : κ)
+    (hk : consume k = true) :
+    (s.advance consume θ).rays k = none := by
+  simp [PortStage.advance, hk]
+
+theorem PortStage.advance_survivor {κ : Type}
+    (s : PortStage κ) (consume : κ → Bool)
+    (θ : Fin 2 → Nat → ScopedTerm σ (Fin 2)) (k : κ)
+    (hk : consume k = false)
+    (t : ScopedTerm σ (Fin 2))
+    (ht : s.rays k = some t) :
+    (s.advance consume θ).rays k =
+      some (ScopedTerm.subst θ t) := by
+  simp [PortStage.advance, hk, ht]
+
+/-- Exactly the source's two selected f-ports and one neutral
+    survivor, with globally stable indexed port identifiers:
+      0 = (-f(+g(X_L)), source template 0, ray 0)
+      1 = (Y_R,          source template 1, ray 0)
+      2 = (+f(Y_R),      source template 1, ray 1).
+    This is a PORT STATE and deliberately not a source diagram. -/
+def beforeF : PortStage (Fin 3) where
+  stageNumber := 0
+  templateIndex := fun k => if k.val = 0 then 0 else 1
+  originalPosition := fun k => if k.val = 2 then 1 else 0
+  rays := fun k =>
+    if k.val = 0 then
+      some (ScopedTerm.fromTerm (0 : Fin 2) minusFOfPlusG)
+    else if k.val = 1 then some (.var (1 : Fin 2) 0)
+    else some (ScopedTerm.fromTerm (1 : Fin 2) plusF)
+
+private def consumeSelectedF : Fin 3 → Bool :=
+  fun k => if k.val = 1 then false else true
+
+def afterF : PortStage (Fin 3) :=
+  beforeF.advance consumeSelectedF firstPrincipal.substitution
+
+theorem afterF_stage_is_one : afterF.stageNumber = 1 := by
+  rfl
+
+theorem beforeF_neutral_survivor :
+    beforeF.rays (1 : Fin 3) =
+      some (.var (1 : Fin 2) 0) := by
+  rfl
+
+theorem afterF_consumed_left :
+    afterF.rays (0 : Fin 3) = none := by
+  rfl
+
+theorem afterF_consumed_right :
+    afterF.rays (2 : Fin 3) = none := by
+  rfl
+
+theorem afterF_exposed_survivor :
+    afterF.rays (1 : Fin 3) =
+      some (ScopedTerm.app (.colour true 1 (Or.inr rfl))
+        (fun _ => .var (0 : Fin 2) 0)) := by
+  rfl
+
+theorem afterF_survivor_identity :
+    afterF.templateIndex (1 : Fin 3) =
+      beforeF.templateIndex (1 : Fin 3) ∧
+    afterF.originalPosition (1 : Fin 3) =
+      beforeF.originalPosition (1 : Fin 3) := by
+  exact ⟨rfl, rfl⟩
+
 end TranscendentalSyntax.SourceStellar.DynamicPortExposure
