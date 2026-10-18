@@ -1,108 +1,121 @@
-# A one-edge source-level disambiguation: three distinct subjective fusion substitutions
+# Subjective fusion: polarity reversal, substitution and operational unification
 
-**19 October 2026 · revision/correction to PR #26's thesis comparison · no new Lean theorem**
+**19 October 2026 · corrected primary-source mathematical audit · no new Lean theorem.**
 
-## Why this document is necessary
+> **Correction superseding the previous revision of this note:** The previous three-way table confused (1) the **oriented equation used to witness opposite-ray duality** with (2) the **substitution obtained from it**, and labelled one orientation "pointwise unification". That was too strong. A polarity-opposite term constructor does **not** commute with substitution by internally coloured terms. Moreover, the thesis's Appendix B.2.1 has a compatible-head **rewrite rule**, which directly explains the \`+g(X)\` result in thesis §49.50 without requiring an independent head-only calculus. The corrected statements below replace those earlier claims. Past discussions claiming three inherently separate calculi on this one-edge test are withdrawn.
 
-The prior [three-vertex path audit](thesis-fusion-three-vertex-path.md) compared (i) the **2022** printed opposite-normalized ray-duality test and (ii) a proposed pointwise compatible-head reading of the **thesis** §49.7, against fusion using a principal **colour-erased** equation solution. That is a valid conditional calculation for the **erased-MGU operation** printed in **2022 Definition 2.22**, but it does **not** fix the meaning of the thesis's **separately presented §49.30 fusion** for internally coloured rays.
+## Sources and scopes (read directly)
 
-A further direct reading of the *uploaded 2026 HAL v2 typeset thesis PDF*, **§§49.27, 49.30, 49.33–49.34 and especially §§49.50–49.53**, reveals an example which forces us to distinguish **three** candidate substitutions. Do **not** describe the old path as a demonstrated counterexample to the intended thesis reduction theorem. This audit has priority over any less-qualified phrasing in the earlier exploratory ledger.
+- Eng–Seiller, [*Multiplicative Linear Logic from a Resolution-Based Tile System* (2022)](https://arxiv.org/pdf/2207.08465), **Definition 2.11, Proposition 2.12** (PDF p. 11); **Definition 2.21** (p. 14); **Definition 2.22, step (1)** and **Definition 2.23** (p. 15). Definition 2.11 defines ray duality by solvability of \`r = op(r′)\`; fusion's step (1) explicitly uses a **principal solution of the underlying (erased) equation**. Despite general nested-colour ray syntax, the text after Definition 2.2 (p. 9) says the paper itself uses prefix-coloured rays.
+- Eng, [*An exegesis of transcendental syntax*, HAL v2 (2026)](https://hal.science/tel-04179276v2), the project's original uploaded 443-page PDF: **§48.2–48.3** (PDF pp. 229–230: compatible symbols and polarity reversal); **§49.7–49.9** (p. 234: α-unifiable duality); **§49.27** (p. 239: erasure of all colours in underlying equations); **§49.30** (p. 240: selected coloured-ray fusion); **§49.33–49.34** (pp. 242–243: diagram contraction versus erased actualisation); **§49.50–49.53** (pp. 246–247: internal-colour exposure); **Appendix B.1.1–B.1.12 and B.2.1–B.2.3** (PDF pp. 396–400: compatible-symbol unification extension, equality-domain proviso and unification rewrite rules).
 
-Primary-source anchors:
+A primary-source formula or example is marked **SOURCE** below; algebraic reasoning is **OUR DEDUCTION**. The 2022 and thesis calculi are not presumed identical.
 
-- Eng and Seiller (2022), [*Multiplicative Linear Logic from a Resolution-Based Tile System*](https://arxiv.org/pdf/2207.08465), **Definition 2.2** and immediate working-scope remark (PDF pp. 8–9), **Definition 2.11** (p. 11), **Definitions 2.21–2.23** (pp. 14–15).
-- Eng, [*An exegesis of transcendental syntax* (HAL v2, March 2026)](https://hal.science/tel-04179276v2), uploaded **443-page PDF**, **§48.2 (PDF p. 229), §§48.6–48.9 (pp. 230–231), §49.7 (p. 234), §49.27 (p. 239), §49.30 (pp. 240–241), §49.33–49.34 (pp. 242–243), §49.50–49.53 (pp. 246–247)**. Page numbering is the **PDF page**, with the printed chapter page generally one lower.
+## 1. Two operations that provably do not commute
 
-## The one-edge calculation (from the thesis's own §49.50)
-
-The thesis **§49.50** describes the interaction of two stars with internal polarity as producing a newly polarised ray. Rename the stars' local variables **apart** (as the thesis requires in §48.15/§49.27) so the input is:
-
-\`\`\`text
-L = [-f(+g(X))]
-R = [Y, +f(Y)]
-          ^
-     surviving neutral ray Y
-\`\`\`
-
-The chosen link is \`-f(+g(X))\` / \`+f(Y)\`. Its **single surviving ray** is \`Y\` before substitution. Three genuinely different operations can now be specified:
-
-| Candidate semantics | Equation solved or test performed | Substitution for Y | Surviving ray |
-| --- | --- | --- | --- |
-| **E. Erased underlying equation** | \`f(g(X)) = f(Y)\`, i.e. thesis §49.27 / 2022 Def. 2.21 | \`Y ↦ g(X)\` | \`[g(X)]\` |
-| **P. Pointwise polarity-opposite matching** | \`+f(Y)=op(-f(+g(X)))=+f(-g(X))\`; matches **2022 Def. 2.11** duality witness | \`Y ↦ -g(X)\` | \`[-g(X)]\` |
-| **H. Outer-head-only complement matching** | Match \`+f\` with \`-f\`, but solve their *original, unmodified internal argument terms* \`Y=+g(X)\` | \`Y ↦ +g(X)\` | \`[+g(X)]\` |
-
-**Source observation:** Eng's **§49.50** explicitly gives the result **\`[+g(X)]\`**, as does the first-stage explanation of subjective dynamics in **§49.51**. Therefore **the example behaves as H, not E or P**. This does *not* prove the thesis explicitly defines H as a global fusion rule; it identifies the otherwise hidden requirement imposed by the stated example.
-
-### Why E, P, H cannot be identified
-
-All three substitutions have the **same erasure** when applied to Y:
+Let \(\mathrm{op}\) reverse **every polarised symbol** in a ray, leave neutral function symbols fixed and act as the identity on variables. For substitution \(\theta\), define its *polarity-twisted* substitution \(\theta^{\mathrm{op}}\) by
 
 \[
-E(g(X))=E(+g(X))=E(-g(X))=g(X).
+\theta^{\mathrm{op}}(x):=\mathrm{op}(\theta(x)).
 \]
 
-But the concrete coloured residuals are different and the different signed outputs expose different future interactions. In particular:
+Then, by structural induction,
 
-- **§49.27/§49.34:** define source correctness and actualisation from the principal solution of **underlying colour-erased equations**, which for this one-link problem gives **E** on literal substitution.
-- **§49.7 with §48.2:** describes duality through α-unification with a relation compatible at **every function-symbol head**. If extended pointwise into a substitution-unification procedure, the selected witness yields **P**. The precise generalized unification procedure is **not given as a standalone theorem** by those clauses.
-- **§49.30:** defines star fusion with \`solution{φ₁[j] = φ₂[j′]}\` written on **coloured rays**, without the erasure brackets of §49.27. Ordinary *literal* syntactic equality of opposite heads has no solution; an additional unification convention is required.
-- **§49.50/§49.51:** explicitly present **H** on this fixture: internal positive polarity survives the selected fusion and becomes newly exposed.
+\[
+\boxed{\mathrm{op}(\theta(t))=\theta^{\mathrm{op}}(\mathrm{op}(t)).}
+\]
 
-There may be distinct *intentional* operations for different roles. But **no equivalence of E/P/H is justified for internally coloured rays**, and no published theorem has been shown to connect the §49.50 result to §49.34's literal selected MGU.
+In general **the different equation**
+\[
+\mathrm{op}(\theta(t))=\theta(\mathrm{op}(t))
+\]
+is **false** when \(\theta\) maps a variable to a coloured term. For \(t=Y\) and \(\theta(Y)=+g(X)\), the two sides are respectively \(-g(X)\) and \(+g(X)\).
 
-This is a **source-definition/operation reconciliation problem**, more fundamental than whether a particular three-vertex diagram's residual retains a valid edge.
+This is the source of the apparent orientation paradox. A substitution which solves \(\,r=\mathrm{op}(s)\,\) **as an ordinary syntactic equation** need not establish \(\,\theta(r)=\mathrm{op}(\theta(s))\,\) **after the same substitution is applied to both source rays**.
 
-## Recalibration of the three-vertex path and coloured-lift discussion
+**SOURCE:** 2022 Definition 2.11 requires an existential solution of \(\,r=\mathrm{op}(s)\,\), not an assertion that every such solution makes the two post-substitution rays recursively compatible. The latter assertion is an unjustified strengthening of the source.
 
-The strengthened prior path used
+## 2. The thesis's one-edge experiment, calculated exactly
 
-\`\`\`text
-A := [+f(X), +h(X), g]
-B := [g, -f(-g)]
-C := [-h(-g)]
-\`\`\`
+Use two separately scoped source stars with \(X\ne Y\):
 
-with the selected \`f\` edge first. **The post-selected residual depends on which candidate operation is meant**:
+\[
+L=[-f(+g(X))],\qquad R=[Y,+f(Y)].
+\]
 
-- **E (erased selected solution):** \`X↦g\`; retained \`+h(g)\` / \`-h(-g)\` is **not** 2022 Definition 2.11 dual. This is the **conditional erasure obstruction** in the earlier note.
-- **P (pointwise opposite witness):** \`X↦+g\`; retained \`+h(+g)\` / \`-h(-g)\` **is** 2022-dual.
-- **H (outer-head-only witness):** \`X↦-g\`; retained \`+h(-g)\` / \`-h(-g)\` is **not** 2022-dual.
+The source §49.50 says fusing this pair exposes the formerly neutral ray as **\([+g(X)]\)**. We must distinguish four precise **calculations**, not label them interchangeably as three unifiers:
 
-In the earlier **paired** \`C_{\mathrm{neutral}}=[-h(g)]\` and \`C_{\mathrm{internal}}=[-h(-g)]\` example, the two candidate substitutions E and P actually give **opposite** residual-duality verdicts:
+| Calculation | Equation/test | Substitution | Result on R's free ray |
+|---|---|---|---|
+| **E: erased underlying equality** (2022 Def. 2.21/2.22; thesis §49.27/49.34) | \(f(g(X))=f(Y)\) | \(Y\mapsto g(X)\) | \(g(X)\) |
+| **O-right: syntactic equation \(L=\mathrm{op}(R_{\mathrm{selected}})\)** | \(-f(+g(X))=-f(Y)\) | \(Y\mapsto +g(X)\) | \(+g(X)\) |
+| **O-left: syntactic equation \(R_{\mathrm{selected}}=\mathrm{op}(L)\)** | \(+f(Y)=+f(-g(X))\) | \(Y\mapsto -g(X)\) | \(-g(X)\) |
+| **C: compatible-head *Open* rewrite** (a natural extension of thesis Appendix B.2.1 with §48.2) | compatible \(-f,+f\), then argument equation \(+g(X)=Y\) | \(Y\mapsto +g(X)\) | \(+g(X)\) |
 
-| Selected substitution | Residual with \`C_neutral\` | Residual with \`C_internal\` |
-| --- | --- | --- |
-| **E:** \`X↦g\` | dual | **nondual** |
-| **P:** \`X↦+g\` | **nondual** | dual |
-| **H:** \`X↦-g\` | **nondual** | **nondual** |
+**SOURCE:** Appendix B.2.1 specifically writes an \`Open\` step \(\{f(\vec t)=g(\vec u)\}\rightsquigarrow\{t_i=u_i\}\) when heads \(f\) and \(g\) are compatible. This is why **C** already reproduces the §49.50 example, without inventing an entirely new head-only definition. However, **Appendix B.1.3** explicitly assumes \(f\sim g\iff f=g\) *within the appendix*, and **B.1.9** defines a 'solution' by syntactic equality after substitution. Extending the algorithm's soundness/uniqueness claims to **nonreflexive** polarised compatibility is a separate, unproved semantic step.
 
-**Interpretation correction:** The paired example proves that **the erased data do not suffice to determine the residual coloured-link validity of the explicitly specified E step**, and similarly separate full-colour data under P. It does **not** show the same two-input *separation* for every proposed fusion rule: under H both displayed residuals fail. Any universal, calculus-independent statement beyond these exact hypotheses is withdrawn.
+### What a post-substitution *pointwise* compatibility witness actually is
 
-The prior **joint coloured-witness** fixture still establishes that a global coloured witness alone does not guarantee **E** preserves residual dependency edges. Under **P** the example instead succeeds, showing that a coloured/polarity-sensitive solver can change the answer. This is the very mathematical fork we must make explicit.
+Define \(t\,\mathcal C\,u\) for **fully instantiated** term trees with equal arities and corresponding function symbols compatible by thesis §48.2 at **every** constructor position; compare variables at corresponding leaves by identity (a proposed precise relation, not an explicit new source definition). Then:
 
-## Why hyperexecution does not resolve the missing rule by fiat
+- With \(Y\mapsto+g(X)\), the two selected rays become \(-f(+g(X))\) and \(+f(+g(X))\); the **inner** \(+g\) and \(+g\) symbols have the **same polarity** and are **not** compatible, so the instantiated rays are **not** related by \(\mathcal C\).
+- With \(Y\mapsto-g(X)\), the selected rays become \(-f(+g(X))\) and \(+f(-g(X))\); both outer and inner heads have **opposite polarity**, hence are related by \(\mathcal C\).
 
-The thesis's **§49.52** explicitly defines *iterated/hyperexecution* using repeated applications of the denotational **AEx**, and **§49.53** cites first-stage \`[+g(X)]+[-g(+g(X)),a]\` followed by eventual \`[a]+[a]\`. These examples demand a mechanism exposing positive internal colour. But the **literal colour-erased actualisation (§49.34)** of the single \`[-f(+g(X))]\` / \`[Y,+f(Y)]\` diagram would expose **\`[g(X)]\`**, not \`[+g(X)]\`.
+So **O-right/C and actual pointwise compatibility do not have the same witnessing substitution**. The prior note's label "pointwise opposite-normalized unifier = \(Y\mapsto-g(X)\)" obscured this distinction; \(Y\mapsto-g(X)\) is a *post-substitution pointwise witness* and also solves the specific **O-left** normalized equation. It is **not** the output of the compatible-head Open rewrite here.
 
-Hence *the definition of hyperexecution* and *its worked example* are mathematically separate issues. Hyperexecution can be denotationally **defined** by iteration independently of a constructive fusion theorem, but its claimed **subjective example** depends on making a consistent choice about the coloured output of AEx.
+The two **oriented ordinary equations** are equisatisfiable, but their principal solutions are **different**, not merely α-renamings: \(+g(X)\) and \(-g(X)\) have different ground-level constructors.
 
-The thesis also directly acknowledges (§51.17–§51.19) that interactive execution can expose internal colours yet fails to reproduce all hyperexecution behaviours with the first strategy. This is **not** proof that P, E or H has already been made equivalent.
+## 3. Small lemma: existential duality symmetry does not make substitution direction irrelevant
 
-## Next question: a discriminating source-faithfulness obligation
+For rays with disjoint variable supports, define \(\mathcal C\) as above and eligibility as required by the chosen source. One can prove by structural induction that
 
-Before proving or refuting a 2026 fusion theorem, settle the following *one-edge* source question:
+\[
+t\,\mathcal C\,u \iff t=\mathrm{op}(u)
+\]
+for **already-instantiated** corresponding term trees (with identical variables at leaves).
 
-> **What exact operation does \`solution{r = r′}\` denote on two opposite-head rays with internal colours, and how (if at all) does that operation relate to \`solution{⌊r⌋=⌊r′⌋}\` in actualisation?**
+By modifying the substitution images separately on the two *independently renamed* variable supports, an existential \(\mathcal C\)-witness can be converted into an existential solution of \(r=\mathrm{op}(s)\), and vice versa. This explains why the **existence** of a duality link can be symmetric under the 2022 Definition 2.11.
 
-A complete answer must supply **one** independently specified function/relational semantics and state which statements it validates:
+But **a specific solution of the oriented equation is not a witness of compatibility under that same substitution**, because \(\mathrm{op}\) and substitution fail to commute.
 
-1. the 2022 opposite-normalized link **membership** (Definition 2.11);
-2. the 2022 printed **erased-MGU fusion** (Definition 2.22), **inside its stated prefix-coloured working scope**;
-3. the thesis §49.30 local fusion on coloured terms;
-4. the thesis §49.34 colour-erased actualisation;
-5. the thesis **§49.50/§49.53** internal-colour exposure examples.
+This separates:
+1. **admission of an edge** (there *exists* a duality witness);
+2. **the chosen operational substitution** (which can depend on the equation orientation);
+3. **validation of substituted residual rays** (must be checked under the new rays' source duality predicate).
 
-There is no basis to declare these all the same for subjective terms by a change of variable names. Until then, do not say the three-vertex example refutes the thesis or that an invented coloured-lift operation repairs a proven source theorem.
+No published equivalence between these three processes is established merely by 2022 Proposition 2.12 (symmetry of the existential relation).
 
-**Status:** source comparison and direct algebraic derivations only; **not a newly formalised Lean theorem**. The source model variants, graph labels/free rays, and observational logical adequacy questions from #23 remain open.
+## 4. A narrower, stronger unresolved problem in the thesis
+
+The source supplies all of these:
+
+- §48.2: compatibility of opposite **polarised function symbols** as opposed to ordinary equality;
+- §49.7: α-unifiability under that compatibility;
+- §49.27: **ordinary colour-erased equations** for diagram correctness;
+- §49.30: star fusion using \(\theta=\mathrm{solution}\{r_1=r_2\}\) written directly on **coloured rays**;
+- §49.34: actualisation by the principal solution of the **erased entire problem**;
+- §49.50: one-edge **operational** result exposing \(+g(X)\).
+
+**OUR DEDUCTION:** the §49.50 output agrees with a compatible-head *Open* rewrite and with one orientation of the 2022 opposite-normalized equation, while the §49.34 erased equation on this input gives \(g(X)\). Neither of those observations alone establishes the intended scope of the thesis's §§49.35–49.38 contraction/actualisation equivalence.
+
+A proper theorem requires (a) specifying which generalized-unification *solutions* satisfy which relation, (b) proving whether the operation is orientation-invariant or quotient-invariant, and (c) relating the coloured substitution/visible rays to the erased-problem substitution/actualisation **under the stated source hypotheses**. The one-edge example tests all three.
+
+**Most immediate warning:** Appendix B.2.1's syntactic *Open* rewrite with a **nonreflexive head-compatibility relation** cannot simply inherit standard unification soundness from Appendix B.1.9. In this example its computed \(\theta(Y)=+g(X)\) does not make the substituted rays compatible at every depth. This is **not** a refutation of the appendix's ordinary-equality theorem, which explicitly restricts its default compatibility convention.
+
+## 5. Consequences for the prior PR #26 tests
+
+- **Three-vertex path:** its nondual residual is a **conditional theorem about the specifically erased-MGU step E**. Substituting a witness for a differently oriented opposite-normalized equation can produce a different coloured residual. **It is not a demonstrated counterexample to thesis §49.33–§49.38.**
+- **Paired erased constellations:** show non-factorisation of **E-style residual validity** through erased inputs. They say nothing universal about an oriented coloured fusion rule.
+- **Objective-fragment stability:** remains a conditional *algebraic* observation. The selected substitutions for objective linked rays can be taken in an uncoloured term language; there the polarity twist is invisible and source duality is stable given a global erased solution. This does not settle graph-contraction well-typedness or proofs for repeated templates/loops.
+- **Subjective hyperexecution:** the thesis's §§49.50–49.61 *explicitly* require internally coloured rays to become exposed for later stages. Its iterated-execution definition can be stated denotationally independently of operational contraction, but the claimed example's output requires a chosen colour-sensitive computation beyond literal erased actualisation.
+
+## 6. Proper next test (not a generalised implementation programme)
+
+Formalise **just this one-edge distinction** independently in mathematical terms before attempting arbitrary source diagrams:
+
+1. The source-compatible symbol relation and the precise inductive satisfaction notion for a generalized equation; prove if the thesis's Appendix B.2.1 rewrite is sound for it.
+2. The relation between **two orientations** of 2022 opposite-normalized equations, including how their solution **sets**, not just solvability, transform via \(\theta^{\mathrm{op}}\).
+3. A source-stated fragment where the coloured local operation and erased whole-problem actualisation agree on **observable residual rays**, or a minimal explicit example showing exactly which published premise is absent.
+4. Only then revisit operational diagram contraction, source-quoitent/index questions, and hyperexecution/observational adequacy. All PR #23 gates remain open.
+
+**Status:** direct source comparison and elementary free-term calculation. The table was independently checked with immutable constructor/substitution/polarity operations; **no new Lean theorem claimed**. This note documents source ambiguities, not established authorial errata.
