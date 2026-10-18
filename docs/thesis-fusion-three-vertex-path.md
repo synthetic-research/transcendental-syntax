@@ -99,3 +99,51 @@ This supports the *relevance* of the polarity-sensitive distinction, but it is a
 4. Keep the distinct open questions of [post-#23 research ledger (PR #25)](https://github.com/synthetic-research/transcendental-syntax/pull/25) on the research agenda: template/global free rays, α-quotient, execution/observation and logical adequacy. The three-vertex fixture isolates Gate H; it does not settle the rest.
 
 **No finite-model revival. No direct modification to the source Lean calculus in this note.**
+
+
+## 8. A sharpened answer to the α-unification gate (direct primary-text cross-check)
+
+**Thesis §B.1.7, PDF p. 397:** a renaming is explicitly a **bijective** variable-to-variable substitution. Thus the thesis itself resolves the *renaming* ambiguity of the less careful 2022 Notation 2.4 / Appendix A. This closes **only the thesis-version part of Gate B**; it does not show the 2022 paper's unrestricted 'renaming' denotes the same quotient.
+
+**Thesis §§B.1.9, B.1.12 versus §§48.2, 49.7–49.9, PDF pp. 229, 234, 397–398:** literal syntactic `θt=θu` is not generalized compatible-symbol unification. A purely syntactic equation `+f(X)=−f(g)` has **no** solution because substitutions cannot alter its outer function symbol, yet §49.9 explicitly accepts `+c(X)` against `−c(0)` as dual, and §48.2 declares opposite-signed equal-base symbols compatible. §B.1.3 declares equality-only compatibility **within the appendix**, so this is a missing generalization/notation bridge, **not proof that the appendix's original first-order algorithm is wrong**.
+
+Two potential mathematically coherent completions are:
+
+1. **Compatible-head unification (a proposed extension of the thesis).** Rename two rays apart and seek a substitution such that their substituted term trees have the same arities and *compatible* heads recursively, using §48.2's opposite-or-both-neutral condition. This is a proposed definition; the thesis does not explicitly write a replacement for §B.1.9's equality-of-terms clause.
+2. **Opposite-normalized unification (printed 2022 Definition 2.11).** Rename apart and solve the syntactic equation `r=op(r′)`. The 2022 source is unequivocal about this mathematical judgment.
+
+**Complete verdict on the fixed three edge-pairs, under both readings:**
+
+| Pair | Compatible-head completion | Opposite-normalized 2022 definition |
+| --- | --- | --- |
+| `+f(X)` and `−f(g)` | Yes: `X↦g` | Yes: `X↦g` |
+| `+h(X)` and `−h(−g)` | Yes: `X↦+g` | Yes: `X↦+g` |
+| `+h(g)` and `−h(−g)` | **No**: inner neutral `g` is incompatible with `−g` | **No**: `g` is not syntactically equal to `+g` |
+
+Since the failed residual pair is **ground**, no issues of variable renaming, substitution order, or α-scoping can change its outcome. This establishes agreement of these two readings *on this particular test*, **not general equivalence across subjective rays**.
+
+**Decision for #23's Gate H:** the source-algebraic compatibility question on the fixed original and residual pairs is answered under two independently motivated semantics. The residual is nondual under either. What remains unproved about the **thesis as published** is that its undefined generalized substitution/unification equality agrees with the proposed compatible-head completion for all of §49.33. The unconditional **2022** obstruction, however, uses the paper's *explicit* definition and is stronger than a mere model-specific warning.
+
+## 9. Positive boundary: why objective rays are different
+
+The 2022 paper, PDF p. 9 (immediately after Definition 2.2), specifically says that **only rays with colours as a prefix will be used in that paper** while keeping internally coloured rays in the general grammar for future work. Eng's thesis §48.7 calls a head-coloured ray with only uncoloured subterms **objective**; §48.10 separately classifies stars. Our path is **outside that objective-only fragment** because `−h(−g)` has an internal colour.
+
+**Proposed restricted stability lemma (mathematical argument; not yet Lean formalized or a cited theorem).** Consider a finite correct diagram in which every selected-link ray is an objective, head-polarized ray, with no colours below the head. Assume:
+
+- two original linked heads are complementary signed forms of the **same** neutral base, and **all** linked ray arguments are uncoloured terms;
+- the selected erased equation has a principal unifier `θ` **over the uncoloured term language**, and a full solution `σ` of the erased diagram problem factors through `θ`;
+- the distinct surviving edge ends/ports have been transported without collision; this is **a separate structural hypothesis**, not a consequence of the algebra alone.
+
+For any surviving edge, objective duality means its two opposite-colored heads match and its uncoloured argument tuples are unifiable. The original global erased solution `σ` witnesses simultaneous equality of its argument tuples. Principal factorization `σ=ρ∘θ` therefore yields an unifier `ρ` of the *residual uncoloured argument equations*. Because `θ` uses only neutral symbols and variables, substituted surviving rays stay objective and have the same complementary outer colours. By first-order unification of the uncoloured arguments, they remain dual. No coloured-versus-neutral nested conflict can arise.
+
+This proves an **algebraic conditional implication on the objective fragment**; it does **not** prove that the source's complete graph contraction, source-template update, free-ray identity or quotient semantics is well defined. In particular it is not an adequacy proof for thesis §§49.35–49.38.
+
+**Interpretation:** the objective/subjective distinction is not incidental. The 2022 paper's actual worked MLL development stays in a fragment where underlying unification can preserve residual ray duality, whereas its **unrestricted grammar and unqualified diagram-level wording** admit the subjective-ray obstruction above. Whether the broad §49.38 thesis claim can be repaired by restricting to objective diagrams is **a new hypothesis to test**, not a sourced erratum or authorial intention.
+
+## 10. Updated logical diagnosis
+
+This case is best understood as a **failure of closure under the declared reduction relation**, not merely 'unification failed' or an α-equivalence technicality. The two originally valid dependency edges each carry an *existential* coloured-compatibility witness. Correctness asks for *one* joint unifier only of their **erased** equations. There is no principle that turns those witnesses into a shared coloured invariant, and principal unification of the erased constraint may expose incompatible internal colours on an unconsumed edge.
+
+The 2022 Def. 2.22 description claims its constructed result is another diagram; for this *correct, objective/subjective mixed path* it cannot be a valid diagram under the same Definition 2.11 dependency relation if all surviving edges are retained and the stated coloured rays are produced. This is a **direct definition-level conditional non-totality result** against the full 2022 grammar, **not** a checked formal counterexample to every result of the 2026 thesis.
+
+For the thesis, the next primary-source decision is whether its §49.30 uses *underlying* unification (as its diagram correctness and figures suggest), *compatible-head* unification (as §49.7 suggests), or an otherwise specified reduction. Under the literal coloured syntactic equality reading, even the selected `+f(X)` / `−f(g)` fusion has no substitution; under either intended non-literal reading with `X↦g`, the retained edge fails compatible duality. **Neither branch is silently reconciled here.**
