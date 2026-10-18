@@ -249,81 +249,71 @@ private def hom : GraphHomomorphism Φ A graph where
     rcases hv with h | h
     · have he : v = (0 : Fin 2) := Fin.ext h
       subst v
-      decide
+      change (Φ 0).isSome
+      simp [Φ]
     · have he : v = (1 : Fin 2) := Fin.ext h
       subst v
-      decide
+      change (Φ 1).isSome
+      simp [Φ]
   edge := fun e => if e.val = 0 then edge0 else edge1
   preservesSource := by
     intro e
-    change (if e.val = 0 then 0 else 0) = 0
-    split <;> rfl
+    by_cases h : e.val = 0
+    · simp [h, edge0, graph]
+    · simp [h, edge1, graph]
   preservesTarget := by
     intro e
-    change (if e.val = 0 then 1 else 1) = 1
-    split <;> rfl
+    by_cases h : e.val = 0
+    · simp [h, edge0, graph]
+    · simp [h, edge1, graph]
+
+private theorem graph_connected : graph.Connected := by
+  constructor
+  · decide
+  · intro u v
+    have split (w : Fin 2) :
+        w = (0 : Fin 2) ∨ w = (1 : Fin 2) := by
+      by_cases h : w.val = 0
+      · left
+        exact Fin.ext h
+      · right
+        apply Fin.ext
+        have hlt := w.isLt
+        omega
+    rcases split u with rfl | rfl
+    · rcases split v with rfl | rfl
+      · exact .refl _
+      · exact .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    · rcases split v with rfl | rfl
+      · exact .step (0 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+      · exact .refl _
+
+private def presentation : DiagramPresentation Φ A :=
+  ⟨graph, hom⟩
+
+private theorem presentation_simple : SimpleRayLinks presentation := by
+  letI : DecidableEq (RayPort presentation.graph) := inferInstance
+  unfold SimpleRayLinks
+  decide
 
 private def diagram : PresentedDiagram Φ A where
-  presentation := ⟨graph, hom⟩
-  connected := by
-    constructor
-    · decide
-    · intro u v
-      have hu : u = (0 : Fin 2) ∨ u = (1 : Fin 2) := by
-        have hlt := u.isLt
-        by_cases h : u.val = 0
-        · exact Or.inl (Fin.ext h)
-        · right
-          apply Fin.ext
-          omega
-      have hv : v = (0 : Fin 2) ∨ v = (1 : Fin 2) := by
-        have hlt := v.isLt
-        by_cases h : v.val = 0
-        · exact Or.inl (Fin.ext h)
-        · right
-          apply Fin.ext
-          omega
-      rcases hu with hu | hu <;> rcases hv with hv | hv
-      · subst u; subst v
-        exact .refl _
-      · subst u; subst v
-        exact .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
-      · subst u; subst v
-        exact .step (0 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
-      · subst u; subst v
-        exact .refl _
-  rayLinksSimple := by
-    decide
+  presentation := presentation
+  connected := graph_connected
+  rayLinksSimple := presentation_simple
 
 /-- Concrete well-formed source diagram: two connected vertices, two
 parallel links using four different ray positions, and one free ray. -/
 def δ : DiagramOver (quotientOfRaw Φ) A :=
   presentedDiagramOver diagram
 
-/-- Original edge ends use distinct source ports. -/
+/-- Original endpoint-incidence assignment is fully injective,
+which proves the 2020 ray-injective restriction as well as the
+weaker 2022 simple-link condition. -/
 theorem diagram_rayInjective : DiagramRayInjective δ := by
-  intro p e f he hf
-  have heq : e.val = f.val := by
-    by_contra hne
-    have heval : e.val = 0 ∨ e.val = 1 := by
-      have hh := e.isLt
-      change e.val < 2 at hh
-      omega
-    have hfval : f.val = 0 ∨ f.val = 1 := by
-      have hh := f.isLt
-      change f.val < 2 at hh
-      omega
-    rcases heval with h0 | h1 <;> rcases hfval with h0' | h1'
-    · exact hne (h0.trans h0'.symm)
-    · simp [δ, PortUsedBy, DiagramPresentation.leftPort,
-        DiagramPresentation.rightPort, diagram, hom, graph,
-        edge0, edge1, rayL0, rayL1, rayR0, rayR1,
-        sourceLeft, sourceRight, h0, h1'] at he hf
-    · simp [δ, PortUsedBy, DiagramPresentation.leftPort,
-        DiagramPresentation.rightPort, diagram, hom, graph,
-        edge0, edge1, rayL0, rayL1, rayR0, rayR1,
-        sourceLeft, sourceRight, h1, h0'] at he hf
-    · exact hne (h1.trans h1'.symm)
-  exact Fin.ext heq
+  apply δ.rayInjective_of_incidencePortInjective
+  unfold DiagramOver.IncidencePortInjective
+  letI : DecidableEq (RayPort δ.diagram.presentation.graph) := inferInstance
+  decide
+
 
 end TranscendentalSyntax.SourceStellar.PrincipalDualityCounterexample
