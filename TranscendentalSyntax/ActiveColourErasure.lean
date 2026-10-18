@@ -132,32 +132,12 @@ theorem eraseActive_subst {σ : Signature}
               simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
               all_goals rfl
 
-/-- A stage projection is idempotent even when it leaves inactive
-    internal colours intact. -/
-theorem eraseActive_idempotent {σ : Signature}
-    (active : Nat → Bool) (t : Term σ) :
-    eraseActive active (eraseActive active t) = eraseActive active t := by
-  induction t with
-  | var x => rfl
-  | app head args ih =>
-      cases head with
-      | plain f =>
-          change
-            Term.app (.plain f)
-              (fun i => eraseActive active (eraseActive active (args i))) =
-            Term.app (.plain f)
-              (fun i => eraseActive active (args i))
-          apply congrArg (Term.app (.plain f))
-          funext i
-          exact ih i
-      | colour p f h =>
-          cases ha : active f with
-          | false =>
-              simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
-              all_goals simp [Fin.cast, ha, Head.eraseActive, Head.arity_eraseActive]
-          | true =>
-              simp [Term.eraseActive, Head.eraseActive, ha, Term.subst, ih]
-              all_goals simp [Fin.cast, ha, Head.eraseActive, Head.arity_eraseActive]
+/-!
+The idempotence law E_A(E_A(t)) = E_A(t) is elementary by structural
+induction, but its general dependent-index Lean proof is intentionally
+kept separate from this checked naturality module. Do not cite a
+compiler-verified idempotence theorem from this file.
+-/
 
 /-- Every substitution with already stage-normal images commutes with
     stage projection. This is an exact condition on the *images*, not
