@@ -63,7 +63,9 @@ theorem extract {Symbol : Type}
         (by simpa [heqp] using hparent)
         (by simpa [heqq] using hfresh)
         (show OriginalPair catalog d p q from
-          ⟨source,target,hlink,hs,ht,hcompat⟩)
+          ⟨source,target,hlink,
+            (by simpa [heqp] using hs),
+            (by simpa [heqq] using ht),hcompat⟩)
         (by simpa [heqq] using hbound)
       simpa [heqq] using hstep
 
