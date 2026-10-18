@@ -62,7 +62,7 @@ theorem disconnected_is_finite_input :
     StellarValidation.FiniteInput catalog disconnected := by
   letI : Decidable (StellarValidation.FiniteInput catalog disconnected) :=
     StellarValidation.decideFiniteInput catalog disconnected
-  native_decide
+  decide
 
 theorem disconnected_not_connected :
     ¬ OccurrenceGraph.Connected disconnected := by
