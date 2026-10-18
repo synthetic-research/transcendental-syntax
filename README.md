@@ -20,9 +20,15 @@ The **finite fixed-port model** is intentionally not identified with unrestricte
 
 `CertifiedTreeExtraction.connected_source_has_certified_tree` is a Lean-verified theorem. For a finite independent source diagram that is connected, has valid occurrence indices, is locally link-compatible and ray-injective, it **constructs** a complete discovery order, original ray-link trace, and an actual `TreeGeneration.CertifiedTree`. The certified operational tree is equal to the independently reindexed source **tree-only** diagram.
 
-The full finite-diagram generative-completeness converse is **not yet proved**: reconstructing the remaining non-tree links as legal internal chords, with complete index and observational equivalence, remains open. General MGU actualization, indexed execution-witness multiplicity, and exponential-cut adequacy are also open.
+### Study 20: certified internal chords
 
-See [certified tree extraction](docs/study20-certified-tree-extraction.md) for exact hypotheses and proof boundaries.
+`Study20Converse.connected_source_has_spanning_certificate` now **extracts a complete operational spanning certificate** from an independently given connected source diagram, adding every non-tree original link as an admissible internal chord. In addition to connectedness, valid indices, local compatibility and ray injectivity, the current grammar requires every original source link to connect **distinct occurrences**.
+
+`ChordCoverage` proves that each original link belongs either to the selected tree (up to orientation) or to the translated chord list, with no extra candidate chords.
+
+**Still open:** the final extensional-equivalence theorem identifying the generated tree-and-chord diagram with the fully reindexed original graph. Semantic transport of joint unification, general MGU actualization, indexed execution-witness multiplicity, and exponential-cut adequacy remain separate.
+
+See [certified chord extraction](docs/study20-certified-chords.md) and [tree extraction](docs/study20-certified-tree-extraction.md) for exact hypotheses and proof boundaries.
 
 ## Build
 
