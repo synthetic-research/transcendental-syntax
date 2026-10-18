@@ -1,5 +1,7 @@
 # Primary-paper audit: diagram formation, fusion, and actualisation (18 October 2026)
 
+> **Update, 18 October 2026 (after the audit below):** The [official HAL thesis record](https://hal.science/tel-04179276) is identifiable but blocks direct PDF downloads. A searchable **2023 thesis transcription** provides §49.16 (per-vertex injective edge-to-ray assignments), §49.33 (separate non-loop/loop contraction), and §49.38 (**correct diagrams**, **|Eδ|** reduction steps). These address the 2022 shared-ray admissibility and equation-set step-count concerns **in the thesis variant**, but the exact contraction of repeated source-star templates needs clarification. See [thesis 2023 audit](thesis-2023-fusion-audit.md). The full HAL typeset PDF is still **not independently inspected**; statements below about lacking thesis access refer to *primary PDF verification*, not absence of all thesis text.
+
 **Status:** independently re-read the primary Eng–Seiller **2020** and **2022** PDFs and Eng's primary **2023 defense slides**, in the context of draft PR #23. The full 2023 thesis manuscript remains **unverified**: the author's linked HAL PDF returned an access challenge. This audit does not attribute thesis §49.16/§49.30 wording to the primary source.
 
 **Primary texts inspected**
