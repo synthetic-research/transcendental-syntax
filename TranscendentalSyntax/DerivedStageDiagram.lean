@@ -203,13 +203,15 @@ theorem onlyFreePort
     p = ⟨(1 : Fin 2), 1⟩ := by
   rcases p with ⟨v, k⟩
   obtain ⟨⟨s, hs, hlt⟩, hnot⟩ := hp
+  change k < s.1 at hlt
   have hv : v = (0 : Fin 2) ∨ v = (1 : Fin 2) := by
     by_cases hz : v.val = 0
     · left
       exact Fin.ext hz
     · right
       apply Fin.ext
-      have hbound : v.val < 2 := by simpa using v.isLt
+      have hbound := v.isLt
+      change v.val < 2 at hbound
       omega
   rcases hv with hv | hv
   · subst v
