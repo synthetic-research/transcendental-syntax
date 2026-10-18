@@ -137,4 +137,21 @@ def SourceDiagram.closed (d : SourceDiagram Ψ A) : Prop :=
 theorem sourceDiagram_closed_of (δ : DiagramOver Ψ A) :
     (sourceDiagramOf δ).closed = DiagramClosed δ := rfl
 
+/-- Any diagram with a genuine ray occurrence and no linking edges
+    has a free ray and hence is not closed. This includes isolated
+    one-star diagrams with nonempty ray inventories. -/
+theorem not_closed_of_no_edges
+    (δ : DiagramOver Ψ A)
+    (p : RayPort δ.diagram.presentation.graph)
+    (hp : PortAvailable δ p)
+    (hzero : δ.diagram.presentation.graph.edgeCount = 0) :
+    ¬ DiagramClosed δ := by
+  intro hclosed
+  apply hclosed
+  refine ⟨p, hp, ?_⟩
+  rintro ⟨e, _⟩
+  have hn : e.val < 0 := by
+    simpa [hzero] using e.isLt
+  omega
+
 end TranscendentalSyntax.SourceStellar
