@@ -79,10 +79,14 @@ theorem same_star_not_unifiable
     Term.app (.colour true 0 rfl)
       (fun _ : Fin 1 =>
         Term.app (.plain 1) (fun _ : Fin 1 => θ 0)) at h
-  simp only [Term.app.injEq] at h
+  have hargs : (fun _ : Fin 1 => θ 0) =
+      (fun _ : Fin 1 =>
+        Term.app (.plain 1) (fun _ : Fin 1 => θ 0)) := by
+    injection h with _ hargs
+    exact eq_of_heq hargs
   have heq : θ 0 =
       Term.app (.plain 1) (fun _ : Fin 1 => θ 0) :=
-    congrFun h (0 : Fin 1)
+    congrFun hargs (0 : Fin 1)
   exact no_shared_variable_solution θ heq
 
 end TranscendentalSyntax.SourceStellar.MatchableVsExecutable
