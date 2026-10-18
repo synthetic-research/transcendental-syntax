@@ -58,12 +58,14 @@ theorem extract {Symbol : Type}
   | append previous parent child hparent hfresh hwitness hbound ih =>
       obtain ⟨chosen, hpast⟩ := ih
       obtain ⟨p,q,source,target,heqp,heqq,hlink,hs,ht,hcompat⟩ := hwitness
-      subst child
-      refine ⟨chosen ++ [(p,q)], History.append hpast p q ?_ ?_ ?_ ?_⟩
-      · simpa [heqp] using hparent
-      · simpa [heqq] using hfresh
-      · exact ⟨source,target,hlink,hs,ht,hcompat⟩
-      · simpa [heqq] using hbound
+      refine ⟨chosen ++ [(p,q)], ?_⟩
+      have hstep := History.append hpast p q
+        (by simpa [heqp] using hparent)
+        (by simpa [heqq] using hfresh)
+        (show OriginalPair catalog d p q from
+          ⟨source,target,hlink,hs,ht,hcompat⟩)
+        (by simpa [heqq] using hbound)
+      simpa [heqq] using hstep
 
 /-- Conversely, the explicit link list carries an ordinary ray-discovery
     history. Its witnesses cannot be invented without source-link evidence. -/
