@@ -96,7 +96,7 @@ theorem FiniteMultigraph.ContractionFinIndex.connected
   · have hn : (indices.vertex.backward (.inr ())).val <
         indices.vertexCount :=
       (indices.vertex.backward (.inr ())).isLt
-    omega
+    exact Nat.lt_of_le_of_lt (Nat.zero_le _) hn
   · intro x y
     let u := indices.vertex.forward x
     let v := indices.vertex.forward y
