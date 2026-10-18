@@ -366,4 +366,44 @@ theorem same_source_ray_distinct_actualised_values :
     intro h
     cases h
 
+
+/-- A source-template-ray-indexed value function CANNOT reproduce
+both occurrence-indexed actualisations of this correct connected
+diagram under its checked principal unifier.
+
+If source-ray indexing alone were adequate, such an `output` function
+would have to assign two different terms to the identical key (0,1).
+-/
+theorem no_template_indexed_actualisation :
+    ¬ ∃ output : (Nat × Nat) → ScopedTerm σ (Fin 3),
+      output (toTemplateRay pLeft) =
+        principal.actualiseAt freeRayLeft ∧
+      output (toTemplateRay pRight) =
+        principal.actualiseAt freeRayRight := by
+  rintro ⟨output, hLeft, hRight⟩
+  have heq : principal.actualiseAt freeRayLeft =
+      principal.actualiseAt freeRayRight := by
+    calc
+      principal.actualiseAt freeRayLeft =
+          output (toTemplateRay pLeft) := hLeft.symm
+      _ = output (toTemplateRay pRight) :=
+          congrArg output two_free_rays_collide_under_source_index
+      _ = principal.actualiseAt freeRayRight := hRight
+  exact same_source_ray_distinct_actualised_values.2 heq
+
+/-- The restriction is already impossible on the genuine subtype
+of free occurrence ports; no auxiliary non-free port is involved. -/
+theorem no_descended_actualisation_on_free_occurrences :
+    ¬ ∃ output : (Nat × Nat) → ScopedTerm σ (Fin 3),
+      (∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+         output (toTemplateRay p.val) =
+           principal.actualisation p) := by
+  rintro ⟨output, h⟩
+  apply no_template_indexed_actualisation
+  refine ⟨output, ?_, ?_⟩
+  · rw [principal.actualisation_witness freeRayLeft]
+    exact h ⟨pLeft, left_free⟩
+  · rw [principal.actualisation_witness freeRayRight]
+    exact h ⟨pRight, right_free⟩
+
 end TranscendentalSyntax.SourceStellar.RepeatedOccurrenceFreeRays
