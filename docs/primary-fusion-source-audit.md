@@ -2,13 +2,18 @@
 
 > **Update, 18 October 2026 (after the audit below):** The [official HAL thesis record](https://hal.science/tel-04179276) is identifiable but blocks direct PDF downloads. A searchable **2023 thesis transcription** provides §49.16 (per-vertex injective edge-to-ray assignments), §49.33 (separate non-loop/loop contraction), and §49.38 (**correct diagrams**, **|Eδ|** reduction steps). These address the 2022 shared-ray admissibility and equation-set step-count concerns **in the thesis variant**, but the exact contraction of repeated source-star templates needs clarification. See [thesis 2023 audit](thesis-2023-fusion-audit.md). The full HAL typeset PDF is still **not independently inspected**; statements below about lacking thesis access refer to *primary PDF verification*, not absence of all thesis text.
 
-**Status:** independently re-read the primary Eng–Seiller **2020** and **2022** PDFs and Eng's primary **2023 defense slides**, in the context of draft PR #23. The full 2023 thesis manuscript remains **unverified**: the author's linked HAL PDF returned an access challenge. This audit does not attribute thesis §49.16/§49.30 wording to the primary source.
+**Provenance update (18 October 2026):** The researcher has now uploaded the **actual typeset 2026 HAL v2 thesis** (443 PDF pages, `tel-04179276v2`). Its §§49.10–49.38, including rendered mathematical pages, have been read directly. Refer to [the updated thesis v2 audit](thesis-2023-fusion-audit.md) for primary verification. The older statements below about inaccessible thesis PDFs, pending primary verification, and reliance on a secondary transcription describe the **earlier access state only** and are superseded.
+
+**Additional primary-source fidelity issue:** §49.21 prints `free(δ)` in terms of `deg^Φ_C` from the **whole dependency graph** (§49.13) and ranges over template indices in `IdRays(Φ)`. Its relationship to unused **diagram-occurrence** ports is not stated. This is separate from the `IΦ′` and repeated-template index-domain tension in §49.33.
+
+**Original scope (2020/2022 recheck):** independently re-read the primary Eng–Seiller 2020 and 2022 PDFs and Eng's primary 2023 defense slides. The old thesis-access caveat is now historical.
 
 **Primary texts inspected**
-- Eng–Seiller, *Stellar Resolution: Multiplicatives* (2020), [arXiv:2007.16077v1](https://arxiv.org/pdf/2007.16077), Definitions 10–11, 18, 22, 25 and the paragraph before Definition 27 (PDF zero-indexed pages 3–5).
-- Eng–Seiller, *Multiplicative Linear Logic from a Resolution-Based Tile System* (2022), [arXiv:2207.08465v1](https://arxiv.org/pdf/2207.08465), Definitions 2.3–2.6, 2.11, 2.14, 2.16, 2.21–2.23, Lemma 2.24 and Theorem 2.25 (PDF zero-indexed pages 8, 10–16).
-- Eng, *An Exegesis of Transcendental Syntax*, [PhD defense slides](https://engboris.refl.fr/documents/slides_phd.pdf) (2023), slide sequence on fusion associativity, PDF pages 69–71. The slides do **not** by themselves establish full diagram-fusion admissibility.
-- [Author's thesis page](https://engboris.refl.fr/work/phd-thesis/) links to a HAL manuscript, inaccessible during this audit; the earlier transcription-based thesis claims remain **secondary reports**.
+- Eng–Seiller, *Stellar Resolution: Multiplicatives* (2020), [arXiv:2007.16077v1](https://arxiv.org/pdf/2007.16077).
+- Eng–Seiller, *Multiplicative Linear Logic from a Resolution-Based Tile System* (2022), [arXiv:2207.08465v1](https://arxiv.org/pdf/2207.08465).
+- Eng, *An Exegesis of Transcendental Syntax*, **2026 HAL v2 typeset PDF**, §§49.10–49.38 (uploaded primary text, [HAL v2 record](https://hal.science/tel-04179276v2)).
+- Eng, 2023 PhD defense slides, [PDF](https://engboris.refl.fr/documents/slides_phd.pdf).
+
 
 ## Source statements, strictly separated
 
