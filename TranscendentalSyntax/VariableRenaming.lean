@@ -33,7 +33,7 @@ theorem variable_image_of_fixed_term
       subst z
       cases ht : θ x with
       | var y =>
-          refine ⟨y, ht, ?_⟩
+          refine ⟨y, rfl, ?_⟩
           simpa [ht] using hfix
       | atom a =>
           simp [ht] at hfix
