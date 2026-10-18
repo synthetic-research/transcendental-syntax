@@ -1,6 +1,6 @@
 # Principal fusion and residual duality: a fully checked counterexample
 
-19 October 2026 · Draft PR #23 · **Lean source-only mathematical model**.
+19 October 2026 · Draft PR #23 · **Lean source-only mathematical model**. The strengthened §49.10 all-colours and §49.16 numeric endpoint-distinctness witnesses were rechecked with both push and PR Lean CI at code commit `c50237a5`.
 
 ## Result
 
