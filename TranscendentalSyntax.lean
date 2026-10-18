@@ -39,3 +39,4 @@ import TranscendentalSyntax.SourceFreshness
 import TranscendentalSyntax.TraceLinearity
 import TranscendentalSyntax.ReindexedLinearity
 import TranscendentalSyntax.ReindexedTree
+import TranscendentalSyntax.TreePrefixFreshness
