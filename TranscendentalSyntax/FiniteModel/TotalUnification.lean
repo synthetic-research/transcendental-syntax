@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationStableStatus
+import TranscendentalSyntax.FiniteModel.UnificationStableStatus
 
 /-!
 # Study 21 — Total certified unification result type

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.AlphaResidual
+import TranscendentalSyntax.FiniteModel.AlphaResidual
 
 /-!
 # Study 21 — Explicit variable maps for alpha-equivalent residuals

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TotalExecutableUnifier
+import TranscendentalSyntax.FiniteModel.TotalExecutableUnifier
 
 /-!
 # Study 21 — Certified total unification results and runtime samples

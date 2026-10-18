@@ -1,4 +1,4 @@
-import TranscendentalSyntax.RecursiveUnification
+import TranscendentalSyntax.FiniteModel.RecursiveUnification
 
 /-!
 # Study 21 — Computable variable bounds

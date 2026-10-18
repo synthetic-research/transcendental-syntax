@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Generation
+import TranscendentalSyntax.FiniteModel.Generation
 
 /-!
 # Ordered spanning-tree certificates for stellar occurrences

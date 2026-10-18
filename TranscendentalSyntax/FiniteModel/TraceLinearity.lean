@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceFreshness
+import TranscendentalSyntax.FiniteModel.SourceFreshness
 
 /-!
 # The selected discovery tree does not consume any ray twice

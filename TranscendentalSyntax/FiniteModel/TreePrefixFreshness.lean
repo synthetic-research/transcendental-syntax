@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ReindexedTree
+import TranscendentalSyntax.FiniteModel.ReindexedTree
 
 /-!
 # Prefix port freshness in the reindexed discovered tree

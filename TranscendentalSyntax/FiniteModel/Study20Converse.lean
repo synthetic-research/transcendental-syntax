@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ChordSequenceCertification
+import TranscendentalSyntax.FiniteModel.ChordSequenceCertification
 
 /-!
 # Study 20: construction of a complete stellar spanning certificate

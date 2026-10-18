@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SupportAlpha
+import TranscendentalSyntax.FiniteModel.SupportAlpha
 
 /-!
 # Study 21 — A genuine bijection of observed residual variables

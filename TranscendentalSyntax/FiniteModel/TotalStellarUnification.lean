@@ -1,5 +1,5 @@
-import TranscendentalSyntax.TotalExecutableResults
-import TranscendentalSyntax.PrincipalResidual
+import TranscendentalSyntax.FiniteModel.TotalExecutableResults
+import TranscendentalSyntax.FiniteModel.PrincipalResidual
 
 /-!
 # Study 21 — Fuel-free decisions for stellar equations

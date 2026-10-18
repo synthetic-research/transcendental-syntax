@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TotalExecutableResults
+import TranscendentalSyntax.FiniteModel.TotalExecutableResults
 
 /-!
 # Study 21 — Executable fuel-free unification regression tests
