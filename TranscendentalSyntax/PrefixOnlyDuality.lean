@@ -74,8 +74,7 @@ theorem prefix_joint_of_erased_equality
       (fun i => Term.underlying (v i)) := by
     change Term.app (.plain f) (fun i => Term.underlying (u i)) =
       Term.app (.plain f) (fun i => Term.underlying (v i)) at heq
-    injection heq with _ hh
-    exact eq_of_heq hh
+    injection heq
   have huv : u = v := by
     funext i
     calc
