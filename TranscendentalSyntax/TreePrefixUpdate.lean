@@ -4,12 +4,12 @@ import TranscendentalSyntax.TreePrefixFreshness
 # One reindexed ray-trace step equals one operational external extension
 
 The previously verified source-ray trace and finite reindexing define a
-concrete tree-only prefix: occurrences listed in discovery order and edges
+concrete tree-only seen: occurrences listed in discovery order and edges
 represented by translated original ray pairs.
 
 Here we prove the key computation theorem: appending a fresh discovered
 child and its original parent-child ray pair produces EXACTLY the diagram
-obtained by the operational `extendExternal` function on the old prefix.
+obtained by the operational `extendExternal` function on the old seen.
 
 All already selected ports must reference previously discovered vertices;
 a RayTrace.History provides precisely this property.
@@ -23,55 +23,55 @@ namespace TranscendentalSyntax
 namespace TreePrefixUpdate
 
 theorem translatedPort_stable
-    (prefix tail : List Nat) (p : Port)
-    (h : p.occurrence ∈ prefix) :
-    ReindexedTree.translatedPort (prefix ++ tail) p =
-      ReindexedTree.translatedPort prefix p := by
+    (seen tail : List Nat) (p : Port)
+    (h : p.occurrence ∈ seen) :
+    ReindexedTree.translatedPort (seen ++ tail) p =
+      ReindexedTree.translatedPort seen p := by
   simp [ReindexedTree.translatedPort,
-    FiniteReindexing.position_append_stable prefix tail p.occurrence h]
+    FiniteReindexing.position_append_stable seen tail p.occurrence h]
 
 theorem translatedPort_fresh
-    (prefix : List Nat) (child : Port)
-    (h : child.occurrence ∉ prefix) :
+    (seen : List Nat) (child : Port)
+    (h : child.occurrence ∉ seen) :
     ReindexedTree.translatedPort
-      (prefix ++ [child.occurrence]) child =
-        ⟨prefix.length,child.ray⟩ := by
+      (seen ++ [child.occurrence]) child =
+        ⟨seen.length,child.ray⟩ := by
   simp [ReindexedTree.translatedPort,
-    FiniteReindexing.position_snoc_fresh prefix child.occurrence h]
+    FiniteReindexing.position_snoc_fresh seen child.occurrence h]
 
 /-- The independent reindexed-tree construction commutes with the
     primitive fresh-occurrence extension at each legal discovery. -/
 theorem reindexed_snoc
     (source : OccurrenceDiagram)
-    (prefix : List Nat) (chosen : List (Port × Port))
+    (seen : List Nat) (chosen : List (Port × Port))
     (p q : Port)
     (hprevious : ∀ pair ∈ chosen,
-      pair.1.occurrence ∈ prefix ∧ pair.2.occurrence ∈ prefix)
-    (hparent : p.occurrence ∈ prefix)
-    (hfresh : q.occurrence ∉ prefix) :
-    ReindexedTree.diagram source (prefix ++ [q.occurrence])
+      pair.1.occurrence ∈ seen ∧ pair.2.occurrence ∈ seen)
+    (hparent : p.occurrence ∈ seen)
+    (hfresh : q.occurrence ∉ seen) :
+    ReindexedTree.diagram source (seen ++ [q.occurrence])
       (chosen ++ [(p,q)]) =
-    (ReindexedTree.diagram source prefix chosen).extendExternal
-      (ReindexedTree.translatedPort prefix p)
+    (ReindexedTree.diagram source seen chosen).extendExternal
+      (ReindexedTree.translatedPort seen p)
       ((source.instances[q.occurrence]?).getD 0) q.ray := by
   have hmap :
       chosen.map (ReindexedTree.translatedLink
-        (prefix ++ [q.occurrence])) =
-      chosen.map (ReindexedTree.translatedLink prefix) := by
+        (seen ++ [q.occurrence])) =
+      chosen.map (ReindexedTree.translatedLink seen) := by
     apply List.map_congr_left
     intro pair hp
     obtain ⟨hleft,hright⟩ := hprevious pair hp
     simp [ReindexedTree.translatedLink,
-      translatedPort_stable prefix [q.occurrence] pair.1 hleft,
-      translatedPort_stable prefix [q.occurrence] pair.2 hright]
+      translatedPort_stable seen [q.occurrence] pair.1 hleft,
+      translatedPort_stable seen [q.occurrence] pair.2 hright]
   have hnew :
       ReindexedTree.translatedLink
-        (prefix ++ [q.occurrence]) (p,q) =
-      ⟨ReindexedTree.translatedPort prefix p,
-       ⟨prefix.length,q.ray⟩⟩ := by
+        (seen ++ [q.occurrence]) (p,q) =
+      ⟨ReindexedTree.translatedPort seen p,
+       ⟨seen.length,q.ray⟩⟩ := by
     simp [ReindexedTree.translatedLink,
-      translatedPort_stable prefix [q.occurrence] p hparent,
-      translatedPort_fresh prefix q hfresh]
+      translatedPort_stable seen [q.occurrence] p hparent,
+      translatedPort_fresh seen q hfresh]
   apply congrArg₂ OccurrenceDiagram.mk
   · simp [ReindexedTree.diagram, OccurrenceDiagram.extendExternal,
       FiniteReindexing.instancesInOrder, List.map_append]
