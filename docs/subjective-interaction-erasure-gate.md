@@ -123,4 +123,48 @@ The primary source suggests a more refined comparison than 'objective restrictio
 - A **new, focused source question**: the thesis's §51.18 mentions *hyperexecution* as the semantic behaviour interactive execution should emulate, but this note has **not** established its independent full formal definition or source-level comparison theorem. Locate Girard's relevant treatment and its later verification/corrections before claiming interactive adequacy.
 - We have **not** shown a universal impossibility of representing subjective execution with bounded additional state, nor that the objective fragment suffices for the full transcendental-syntax research programme.
 
-**Next source-first deliverable:** an exact hyperexecution/interactive-execution comparison, with source-defined observations on the thesis's §51.18 counterexample. Do not invent an equivalence and do not let the prior finite-model experiments dictate the mathematical objects.
+The hyperexecution definition has now been located and analysed below. The remaining next task is a source-faithful **operational adequacy test against the source-defined abstract/hyperexecution observations**, not rediscovery of the definition or revival of earlier finite models.
+
+
+## 7. Further primary-text resolution: hyperexecution is defined in §49, not merely gestured at in §51
+
+After writing the initial note, I read the thesis's **§§49.50–49.61 (PDF pp. 246–249)** directly. This resolves the previously stated *locate hyperexecution's definition* task.
+
+**§49.50 gives the two mechanisms of internal polarity:**
+- **exposure:** the fusion of \`[-f(+g(X))]\` with \`[X,+f(X)]\` turns the formerly unpolarised free ray \`X\` into a newly polarised ray \`+g(X)\`;
+- **synchronisation:** using that unlocked ray requires a prior \`f\`-coloured interaction, so the internal colour acts as a staging dependency.
+
+**§49.51 explains an expressivity limit of fixed diagram evaluation:** the abstract one-pass result can expose *new* matchable rays which were not linked in its original dependency graph. It presents the source constellation
+
+\`\`\`text
+[-f(+g(X))] + [X,+f(X)] + [-g(X),+f(X),a].
+\`\`\`
+
+**§§49.52–49.53 define and exemplify *iterated execution* and *hyperexecution*.** Repeated execution can reincorporate appropriate source stars; the example has first-stage output \`[+g(X)] + [-g(+g(X)),a]\` (variables of the two stars are α-renamed independently) and eventually the two outputs \`[a] + [a]\` after the second stage. This is a **source-given example**, not an independent proof of correctness for every subjective constellation.
+
+**§49.54, Proposition *Objective full evaluation*, and §49.55, Corollary *Idempotence of abstract execution*:** for objective constellations, the thesis states that full objective evaluation leaves no further internally matchable pairs and that \`AEx_C(AEx_C(Φ))=AEx_C(Φ)\`. The stated proofs use the paper's own meanings of source-free rays and saturation; **our earlier source-fidelity concerns in §49.21 and §49.33 remain**. We should cite these as *published claims*, not independently repaired theorems.
+
+**§§49.56–49.58:** establish a stability/idempotence barrier **conditional on** the iterated sequence reaching a fixed point. **§49.59 poses** whether every constellation stabilises at some finite stage; **§§49.60–49.61 explicitly give a proposed negative example** where fresh interactions continue to appear. The author's formulation in §§49.59–49.61 should be reported in this order: the question is stated, then a non-stabilisation example is supplied, rather than treating it as an unqualified still-open conjecture.
+
+**§51.17–51.19 then compare this hyperexecution with interactive execution:** internal polarity unlocking is possible within the latter but the first interactive strategy fails to combine already generated results, as §51.18 shows; simply attaching provenance/ray IDs does not generally recover the missing full diagram history.
+
+### Crucial logical separation: definition versus operation versus extension
+
+These three source-defined objects must remain distinct:
+
+| Layer | Thesis definition or claim | Dependence on §49.33 graph fusion |
+| --- | --- | --- |
+| **Denotational/abstract** | \`AEx\` (§49.42): actualise all **correct saturated diagrams** | **Not required for the *definition*.** Requires valid diagram and actualisation predicates, whose own ambiguities are separately audited |
+| **Operational diagram contraction** | §§49.30–49.38: compute a diagram's actualisation by successive edge fusions, preserving a valid residual diagram | **Exactly the gate** challenged by our objective/subjective coloured-link example |
+| **Iterated/hyperexecution** | §49.52: iterate \`AEx\` with selected old-star reinsertion to capture newly unlocked interactions; defined at a finite fixed point | **Depends on \`AEx\` as a mathematical input**, not on a new proof that the §49.33 operational contractions always produce well-formed diagrams |
+| **Interactive execution** | §51.9–§51.10: run local active-star interactions, possibly producing redundant histories | Not proved equivalent to subjective hyperexecution; §51.18 explicitly exposes a mismatch |
+
+Thus a defect in the *operational graph-contraction theorem* **does not automatically invalidate the mathematical definition of abstract or hyperexecution**. Nor does the existence of that abstract definition establish a valid operational implementation for subjective rays.
+
+### Scope and next task after actually finding the primary hyperexecution passage
+
+The forward research question is now precise: **can we give a source-faithful operational semantics for the \`§49.52\` iterated/hyperexecution observation**, distinguishing (1) fresh internal-polarity links, (2) reintroduced template copies, (3) distinct output multiplicities \`[a]+[a]\`, and (4) cases where no finite fixed point exists, **without falsely claiming equivalence to the initial §51.9 interactive strategy**?
+
+The §49.53 and §51.18 examples should be our first cross-checks, *followed by* a theorem or counterexample relating two explicitly selected semantics. The thesis's evidence supports neither a universal terminating subjective evaluator nor a universally sufficient finite provenance tag.
+
+**No new implementation is selected by this reading.**
