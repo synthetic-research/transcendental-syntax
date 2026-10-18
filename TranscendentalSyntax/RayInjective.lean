@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarExtension
+import TranscendentalSyntax.Extension
 
 /-!
 # Ray-injective subtheory of source diagrams

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarCorrectnessVariants
+import TranscendentalSyntax.CorrectnessVariants
 
 /-!
 # Closed is not saturated in the source ray-link calculus
@@ -13,7 +13,7 @@ they are distinct occurrences of one negative one-ray template.  No
 FiniteModel semantics or finite occurrence-growth grammar is imported.
 -/
 
-namespace TranscendentalSyntax.SourceStellarSaturationExamples
+namespace TranscendentalSyntax.SaturationExamples
 open SourceStellar
 
 private def σ : Signature :=
@@ -391,4 +391,4 @@ theorem base_correct2022_not_correct2020 :
   funext i
   exact Fin.elim0 i
 
-end TranscendentalSyntax.SourceStellarSaturationExamples
+end TranscendentalSyntax.SaturationExamples

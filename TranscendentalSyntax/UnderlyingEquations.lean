@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarRayInjectiveSaturation
+import TranscendentalSyntax.RayInjectiveSaturation
 
 /-!
 # Source-style occurrence-scoped underlying equations

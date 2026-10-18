@@ -4,24 +4,34 @@ Formalisation research on stellar resolution, interaction, saturation, and mathe
 
 This repository is an exploratory Lean 4 development informed by *Transcendental Syntax Research*, Studies 1–58. It does **not** claim that the complete research program, or Eng–Seiller's full stellar-resolution semantics, has been formalised.
 
-## Mathematical layers
+## Research modules and provisional legacy
 
-- **FiniteModel:** all 100 existing Studies 20–21 Lean modules reside in
-  `TranscendentalSyntax/FiniteModel/`. These results remain valid within their
-  stated finite operational model; no theorem bodies, declaration namespaces,
-  proof obligations, or axiom assumptions are intentionally changed.
-- **Source calculus:** new source-grounded mathematics belongs in
-  `TranscendentalSyntax/`, independently of the finite implementation.
-  The independently specified Eng–Seiller source development is being
-  examined separately in [draft PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23).
-- **Correspondence:** future `TranscendentalSyntax/Correspondence.lean`
-  imports both mathematical layers only to state and prove explicit
-  representation/adequacy theorems.
+- **Primary mathematical research:** the evolving formalisation is located
+  directly under `TranscendentalSyntax/*.lean`, with conceptual filenames
+  such as `Syntax.lean`, `Diagrams.lean` and `UnderlyingEquations.lean`.
+  No `SourceStellar*` filename prefix or intermediary `Stellar/` directory
+  is needed. Source versions and unresolved definitional choices are
+  documented and made mathematically explicit, not hidden by the file layout.
+- **Provisional legacy:** `TranscendentalSyntax/FiniteModel/` contains the
+  earlier Studies 20–21 operational experiments. Their theorems remain
+  valid **within their stated restricted model**, but their adequacy to
+  the published calculus is unproved. This directory is not a permanent
+  peer architecture; retain reusable results selectively and retire it
+  when a sounder mathematical direction and implementation are established.
+- **Future correspondence:** a temporary `TranscendentalSyntax/Correspondence.lean`
+  may import both to prove explicit representation/algorithm adequacy;
+  this does not oblige us to preserve the legacy model indefinitely.
 
-The finite model must not import source modules, and the source calculus must
-not import finite-model modules (directly or through Correspondence).
-A CI guard enforces this import boundary. Directory separation **does not**
-prove that the finite model implements the published calculus.
+The provisional finite model must not import primary research modules,
+and primary mathematics must not import the finite model (directly or
+through Correspondence). CI enforces this dependency boundary. No claim
+about the substantive correctness of the old model follows from it.
+
+**Namespace scope:** this PR renames Lean **module files and imports only**;
+existing theorem declarations and `TranscendentalSyntax.SourceStellar`
+namespaces are retained until an independently reviewed namespace audit.
+The root modules describe the developing theory, not immutable copies
+of any single paper.
 
 ### Independent source research
 

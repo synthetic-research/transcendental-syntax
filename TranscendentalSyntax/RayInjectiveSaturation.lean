@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceStellarRayInjective
+import TranscendentalSyntax.RayInjective
 
 /-!
 # Closed ray-injective diagrams and maximality
