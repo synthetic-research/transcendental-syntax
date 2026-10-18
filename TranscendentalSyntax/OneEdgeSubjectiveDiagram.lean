@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.RayInjectivity
 import TranscendentalSyntax.PolarityOrientationExample
 
@@ -86,7 +87,7 @@ private theorem graphConnected : graph.Connected := by
       · left; exact Fin.ext h
       · right
         apply Fin.ext
-        have hw := w.isLt
+        have hw : w.val < 2 := by simpa using w.isLt
         omega
     rcases split u with rfl | rfl
     · rcases split v with rfl | rfl
@@ -105,7 +106,7 @@ private def graphMap : GraphHomomorphism Φ A graph where
       · left; exact Fin.ext h
       · right
         apply Fin.ext
-        have hv := v.isLt
+        have hv : v.val < 2 := by simpa [graph] using v.isLt
         omega
     rcases split with h | h
     · subst v
@@ -137,6 +138,16 @@ private def sourceDiagram : PresentedDiagram Φ A where
 def δ : DiagramOver (quotientOfRaw Φ) A :=
   presentedDiagramOver sourceDiagram
 
+/-- There is exactly one graph edge, even though its count is
+    packaged in a non-reducible diagram presentation. -/
+private theorem uniqueEdge
+    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    e = (0 : Fin 1) := by
+  apply Fin.ext
+  have hlt : e.val < 1 := by
+    simpa [δ, presentedDiagramOver, sourceDiagram, presentation, graph] using e.isLt
+  omega
+
 /-- The selected edge connects different numeric ray positions. -/
 theorem endpoint_positions_distinct :
     ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
@@ -147,7 +158,7 @@ theorem endpoint_positions_distinct :
 /-- Single edge prevents incident-ray reuse by distinct edges. -/
 theorem rayInjective : DiagramRayInjective δ := by
   intro p e f _ _
-  exact Subsingleton.elim e f
+  exact (uniqueEdge e).trans (uniqueEdge f).symm
 
 /-- The right star's ray at position 0 is the unconsumed Y port. -/
 theorem neutralPortFree :
@@ -185,7 +196,7 @@ theorem correct2022 : δ.correct2022 := by
   change δ.equationsSolvable
   refine ⟨μ, ?_⟩
   intro e
-  have he : e = (0 : Fin 1) := Subsingleton.elim e 0
+  have he : e = (0 : Fin 1) := uniqueEdge e
   subst e
   exact solvesEdge
 
