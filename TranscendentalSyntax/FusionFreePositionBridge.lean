@@ -19,13 +19,25 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
+private theorem rayPort_eq_parts
+    {g : FiniteMultigraph} (p q : RayPort g)
+    (hv : p.vertex = q.vertex)
+    (hj : p.position = q.position) : p = q := by
+  cases p with
+  | mk v j =>
+    cases q with
+    | mk w k =>
+      cases hv
+      cases hj
+      rfl
+
 private theorem DiagramOver.freePort_not_leftEnd
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     p.val ≠ δ.diagram.presentation.leftPort e₀ := by
   intro h
-  exact p.property.2 ⟨e₀, Or.inl h⟩
+  exact p.property.2 ⟨e₀, Or.inl h.symm⟩
 
 private theorem DiagramOver.freePort_not_rightEnd
     (δ : DiagramOver Ψ A)
@@ -33,7 +45,7 @@ private theorem DiagramOver.freePort_not_rightEnd
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     p.val ≠ δ.diagram.presentation.rightPort e₀ := by
   intro h
-  exact p.property.2 ⟨e₀, Or.inr h⟩
+  exact p.property.2 ⟨e₀, Or.inr h.symm⟩
 
 /-- Real raw-star membership shows that an arbitrary available old ray
 at the selected edge's source vertex is in-bounds of the actual left
@@ -117,24 +129,14 @@ theorem DiagramOver.freeEndpoint_is_nonloopSurvivor
         δ.available_at_source_bound e₀ p.val p.property.1 hv, ?_⟩
     intro heq
     apply δ.freePort_not_leftEnd e₀ p
-    cases p.val with
-    | mk v pos =>
-      change v = δ.diagram.presentation.graph.source e₀ at hv
-      change pos = (δ.diagram.presentation.map.edge e₀).left.index.val at heq
-      cases hv
-      cases heq
-      rfl
+    exact rayPort_eq_parts p.val
+      (δ.diagram.presentation.leftPort e₀) hv heq
   · refine Or.inr ⟨hv,
         δ.available_at_target_bound e₀ p.val p.property.1 hv, ?_⟩
     intro heq
     apply δ.freePort_not_rightEnd e₀ p
-    cases p.val with
-    | mk v pos =>
-      change v = δ.diagram.presentation.graph.target e₀ at hv
-      change pos = (δ.diagram.presentation.map.edge e₀).right.index.val at heq
-      cases hv
-      cases heq
-      rfl
+    exact rayPort_eq_parts p.val
+      (δ.diagram.presentation.rightPort e₀) hv heq
 
 /-- The canonical non-loop fused star has EXACTLY ONE new position
 for any original free ray on either consumed edge endpoint. -/
@@ -168,26 +170,18 @@ theorem DiagramOver.freeLoopEndpoint_is_loopSurvivor
     ?_, ?_⟩
   · intro heq
     apply δ.freePort_not_leftEnd e₀ p
-    cases p.val with
-    | mk v pos =>
-      change v = δ.diagram.presentation.graph.source e₀ at hv
-      change pos = (δ.diagram.presentation.map.edge e₀).left.index.val at heq
-      cases hv
-      cases heq
-      rfl
+    exact rayPort_eq_parts p.val
+      (δ.diagram.presentation.leftPort e₀) hv heq
   · intro heq
     apply δ.freePort_not_rightEnd e₀ p
-    cases p.val with
-    | mk v pos =>
-      change v = δ.diagram.presentation.graph.source e₀ at hv
-      change pos = (δ.loopRightPosition e₀ hloop).val at heq
-      have hr : (δ.loopRightPosition e₀ hloop).val =
-          (δ.diagram.presentation.map.edge e₀).right.index.val := rfl
-      rw [hr] at heq
-      cases hv
-      cases hloop
-      cases heq
-      rfl
+    have hvRight : p.val.vertex =
+        δ.diagram.presentation.graph.target e₀ :=
+      hv.trans hloop
+    have hpRight : p.val.position =
+        (δ.diagram.presentation.rightPort e₀).position := by
+      simpa [DiagramOver.loopRightPosition] using heq
+    exact rayPort_eq_parts p.val
+      (δ.diagram.presentation.rightPort e₀) hvRight hpRight
 
 /-- The canonical loop-fused star also retains exactly one new
 position for each originally free ray on the fused vertex. -/
