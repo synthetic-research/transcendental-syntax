@@ -114,9 +114,8 @@ def trans {δ ε ζ : DiagramOver Ψ A}
     intro e
     have h1 := SameUndirectedLink.map
       (mapPortBy g.vertex.forward) (f.rayLink e)
-    have h2 := SameUndirectedLink.trans h1
+    exact SameUndirectedLink.trans h1
       (g.rayLink (f.edge.forward e))
-    simpa only [mapPortBy_comp] using h2
 
 end DiagramEmbedding
 

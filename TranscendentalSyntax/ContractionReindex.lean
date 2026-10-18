@@ -98,9 +98,8 @@ theorem FiniteMultigraph.ContractionFinIndex.connected
       (indices.vertex.backward (.inr ())).isLt
     exact Nat.lt_of_le_of_lt (Nat.zero_le _) hn
   · intro x y
-    let u := indices.vertex.forward x
-    let v := indices.vertex.forward y
-    have hwalk := (g.contraction_connected e₀ hc u v).toFinWalk indices
-    simpa [u, v, indices.vertex.leftInv] using hwalk
+    have hwalk := (g.contraction_connected e₀ hc
+      (indices.vertex.forward x) (indices.vertex.forward y)).toFinWalk indices
+    rwa [indices.vertex.leftInv x, indices.vertex.leftInv y] at hwalk
 
 end TranscendentalSyntax.SourceStellar

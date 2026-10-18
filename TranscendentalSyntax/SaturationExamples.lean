@@ -415,7 +415,7 @@ theorem extended_first_edge_not_fusion_port_safe :
       ⟨(0 : Fin 3), 0⟩ (1 : Fin 2) := Or.inl rfl
   have hconsumed : PortUsedBy extendedOver
       ⟨(0 : Fin 3), 0⟩ (0 : Fin 2) := Or.inl rfl
-  exact (hs (1 : Fin 2) (by decide)
+  exact (hs (1 : Fin 2) (by decide : (1 : Fin 2) ≠ 0)
     ⟨(0 : Fin 3), 0⟩ hother) hconsumed
 
 /-- In particular, no assignment of the *original* endpoints of
@@ -423,7 +423,7 @@ every remaining edge to surviving original ray ports exists. -/
 theorem extended_first_edge_no_literal_fusion_trace :
     ¬ Nonempty (LiteralFusionPortTrace extendedOver (0 : Fin 2)) := by
   exact no_literalFusionPortTrace_of_shared extendedOver
-    (0 : Fin 2) (1 : Fin 2) (by decide)
+    (0 : Fin 2) (1 : Fin 2) (by decide : (1 : Fin 2) ≠ 0)
     ⟨(0 : Fin 3), 0⟩
     (Or.inl rfl) (Or.inl rfl)
 
@@ -618,7 +618,7 @@ positive occurrence-specific port. -/
 theorem distinctTemplateFan_not_port_safe :
     ¬ FusionPortSafe distinctTemplateOver (0 : Fin 2) := by
   intro h
-  exact (h (1 : Fin 2) (by decide)
+  exact (h (1 : Fin 2) (by decide : (1 : Fin 2) ≠ 0)
     ⟨(0 : Fin 3), 0⟩ (Or.inl rfl)) (Or.inl rfl)
 
 /-- The obstruction persists even when the 2022 graph is simple
