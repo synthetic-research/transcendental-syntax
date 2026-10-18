@@ -19,10 +19,10 @@ theorem source_template_defined (source : OccurrenceDiagram)
     (index : Nat) (hbound : index < source.instances.length) :
     ∃ t, source.instances[index]? = some t := by
   have hnot : source.instances[index]? ≠ none := by
-    simp [List.getElem?_eq_none, hbound]
+    simp [hbound]
   cases ht : source.instances[index]? with
   | none => exact False.elim (hnot ht)
-  | some t => exact ⟨t,ht⟩
+  | some t => exact ⟨t,rfl⟩
 
 theorem ray_transport {Symbol : Type}
     (catalog : List (Star Symbol)) (source : OccurrenceDiagram)
