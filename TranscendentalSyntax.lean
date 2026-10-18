@@ -100,3 +100,4 @@ import TranscendentalSyntax.ChordOrderInvariance
 import TranscendentalSyntax.WitnessSchedule
 import TranscendentalSyntax.PermutedUnification
 import TranscendentalSyntax.LinkOrderResidual
+import TranscendentalSyntax.AlphaOutputPermutation
