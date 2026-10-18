@@ -18,7 +18,7 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `ConstellationQuotient` | Quotient representative existence and characterization by bijective renaming | `ConstellationRenaming` |
 | `Duality` | Selected colours, duality, duality invariance under α-renaming | `ConstellationRenaming` |
 | `Diagrams` | Dependency edges, graph homomorphisms, selected ray ports, valid diagram presentations | `Duality` |
-| `ContractionCarrier` | Selected-edge deletion, merged-vertex carrier, contracted-edge endpoints and walks; proved connectivity, including original/self-created loops | `Diagrams` |
+| `ContractionCarrier` | Selected-edge deletion, merged-vertex carrier, contracted-edge endpoints and walks; proved connectivity, including original/self-created loops | `Diagrams`, `Indexing` |
 | `RayLinkInterpretations` | Comparison of template-indexed and diagram-occurrence-indexed simple ray-link graphs; source-admissibility identity audit | `Diagrams` |
 | `DiagramRenaming` | Transport of indexed rays, dependency edges, and diagram presentations | `Diagrams` |
 | `Indexing` | Generic invertible index maps (`IndexIso`) independent of graph and fusion semantics | — |
