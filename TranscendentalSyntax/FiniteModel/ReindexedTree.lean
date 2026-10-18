@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ReindexedLinearity
+import TranscendentalSyntax.FiniteModel.ReindexedLinearity
 
 /-!
 # The reindexed source spanning tree remains ray-injective

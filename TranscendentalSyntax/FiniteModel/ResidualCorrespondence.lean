@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CorrectnessReindexing
+import TranscendentalSyntax.FiniteModel.CorrectnessReindexing
 
 /-!
 # Study 21 — Solution-sensitive residual correspondence

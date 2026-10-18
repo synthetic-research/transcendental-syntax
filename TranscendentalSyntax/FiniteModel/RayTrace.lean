@@ -1,4 +1,4 @@
-import TranscendentalSyntax.RayDiscovery
+import TranscendentalSyntax.FiniteModel.RayDiscovery
 
 /-!
 # Retaining the exact ray pairs selected by finite discovery

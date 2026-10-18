@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TraceLinearity
+import TranscendentalSyntax.FiniteModel.TraceLinearity
 
 /-!
 # Injectivity of readdressing actual ray positions

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ResidualCorrespondence
+import TranscendentalSyntax.FiniteModel.ResidualCorrespondence
 
 /-!
 # Study 21 — Residual transport across finite occurrence reindexing

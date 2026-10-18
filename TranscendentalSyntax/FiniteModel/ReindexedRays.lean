@@ -1,4 +1,4 @@
-import TranscendentalSyntax.FiniteReindexing
+import TranscendentalSyntax.FiniteModel.FiniteReindexing
 
 /-!
 # Bijection on discovered indices and source-ray lookup invariance

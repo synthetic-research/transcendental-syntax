@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Occurrence
+import TranscendentalSyntax.FiniteModel.Occurrence
 
 /-!
 # Residual observations for a fixed occurrence diagram (Studies 16, 20, 44)

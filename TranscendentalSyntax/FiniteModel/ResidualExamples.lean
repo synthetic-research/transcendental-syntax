@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Residual
+import TranscendentalSyntax.FiniteModel.Residual
 
 /-! The surviving ray positions retain occurrence identities. -/
 

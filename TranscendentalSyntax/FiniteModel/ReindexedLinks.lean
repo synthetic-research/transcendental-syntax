@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ReindexedRays
+import TranscendentalSyntax.FiniteModel.ReindexedRays
 
 /-!
 # Readdressing original stellar ray links

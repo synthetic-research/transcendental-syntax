@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TotalUnification
+import TranscendentalSyntax.FiniteModel.TotalUnification
 
 /-!
 # Study 21 — Direct well-founded finite unifier

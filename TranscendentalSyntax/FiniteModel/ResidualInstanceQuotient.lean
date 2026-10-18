@@ -1,4 +1,4 @@
-import TranscendentalSyntax.PrincipalResidualLists
+import TranscendentalSyntax.FiniteModel.PrincipalResidualLists
 
 /-!
 # Study 21 — Residual equivalence by mutual instantiation

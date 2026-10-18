@@ -1,5 +1,5 @@
-import TranscendentalSyntax.PrincipalActualisation
-import TranscendentalSyntax.Residual
+import TranscendentalSyntax.FiniteModel.PrincipalActualisation
+import TranscendentalSyntax.FiniteModel.Residual
 
 /-!
 # Study 21 — Transport of ordered indexed residual lists
