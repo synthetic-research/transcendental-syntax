@@ -186,3 +186,58 @@ Every principal unifier computed entirely within that neutral-language problem i
 This is still **only the one-edge algebraic coincidence**. It does not imply arbitrary graph contraction preserves local port identities, star-template indexing, multiplicity, or theorem-level actualisation. Nor does it prove the thesis intended to restrict all of §§49–51 to objective rays; §49.50 explicitly treats subjective rays.
 
 The productive question is now: **which minimal invariant or restricted class makes the neutral-substitution commutation theorem available while retaining enough internal-colour dynamics for Girard's intended constructions?** The source does not give that general extension, and this document does not invent one.
+
+
+## 9. New decisive comparison: the *single-edge* thesis §49.37 preservation claim
+
+This is a **more direct** source-fidelity test than the previous multi-edge path; no residual dependency edge, MGU-order schedule, repeated template, graph loop, or connection choice is required.
+
+**Input (from thesis §49.50, PDF p. 246):** independently rename the two stars to
+
+\[
+\varphi_L=[-f(+g(X_L))],\qquad
+\varphi_R=[Y_R,+f(Y_R)].
+\]
+
+Select all occurring signed colours. Form a two-vertex, **one-edge** connected diagram, pairing the only ray of \(\varphi_L\) with the second ray of \(\varphi_R\). The remaining ray \(Y_R\) is **neutral**. It is unconnected and is also a degree-zero ray of the selected-colour dependency graph under the thesis's printed global-degree wording in §49.21. The only diagram equation is
+
+\[
+\operatorname{Prob}(\delta)=
+  \{f(g(X_L))\stackrel?=f(Y_R)\}.
+\]
+
+There is an ordinary principal solution \(\mu(Y_R)=g(X_L)\). Thus the diagram is **correct** under §49.34's definition; its **literal actualisation** on that free ray is
+
+\[
+\boxed{\Downarrow\delta=[g(X_L)]}.
+\]
+
+The source's **§49.50 stated interaction** on these same stars instead gives
+
+\[
+\boxed{\varphi_L\mathbin{\nabla}\varphi_R=[+g(X_L)]}.
+\]
+
+The latter is also exactly the result obtained by extending Appendix B.2.1's compatible-head *Open* rule to the source §48.2 relation, then solving the argument equality \(+g(X_L)=Y_R\). The two output rays are **not α-equivalent**: bijective variable renaming cannot change a neutral \`g\` constructor into a positive \`+g\` constructor.
+
+**Therefore:** if §49.50's description instantiates **the same fusion operation** used for the one-edge instance of §49.33, and §49.34's actualisation uses the **literal erased** principal solution of §49.27, then the equality of actualisations claimed in **§49.37**, and hence the one-edge base of §49.38's reduction-to-actualisation correspondence, **fails on this concrete correct one-edge diagram**.
+
+This is a clean, **conditional clash of two source-stated prescriptions**. It requires **no hypothesis that a surviving coloured edge is retained**. The alternative source-consistency possibilities include:
+
+1. the \`solution\` of coloured equations in §§49.30/49.50 is *not* the same operation that §49.33 uses for diagram contraction;
+2. §49.34's \`solution(Prob(δ))\` implicitly returns a *colour-retaining decoration*, not the ordinary principal unifier of the **explicitly colour-erased** problem as written;
+3. the diagram eligibility or evaluation has additional constraints not visible in the printed §§49.16–49.34 (these must be identified, not invented); or
+4. one of the source examples/claims is incorrect in this general subjective fragment.
+
+We **do not adjudicate** these explanations by preference. In particular, the thesis has further structural issues in §49.33's fresh index update and §49.21's use of globally degree-zero rays. Those must still be fixed for a completely faithful, well-typed theorem statement. This example *isolates the term-level discrepancy even before those issues*; it is **not** represented as a Lean refutation of the full published thesis.
+
+### Lean evidence corresponding exactly to the one-edge calculation
+
+The existing source-syntax module
+
+- [\`TranscendentalSyntax/PolaritySubstitution.lean\`](../TranscendentalSyntax/PolaritySubstitution.lean) proves the polarity-twisted substitution law, and
+- [\`TranscendentalSyntax/PolarityOrientationExample.lean\`](../TranscendentalSyntax/PolarityOrientationExample.lean) supplies oriented equation witnesses, an erased equation witness, and proof that the two one-edge residual rays cannot be made equal by variable renaming.
+
+These are **compiler-checked term-algebra calculations when the commit's CI succeeds**. They do **not** yet encode source §49.33's entire typed contraction diagram, nor an execution/orthogonality theorem. The discussion above is a **mathematical source analysis** using the original definitions and an explicit example, not a replacement source calculus.
+
+**Research priority:** ask whether this single-edge discrepancy can be reconciled by an exact sourced definition of coloured \`solution\` and the intended equivalence of operational fusion to erased actualisation. Further three-vertex variants are not the next bottleneck.
