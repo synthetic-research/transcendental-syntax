@@ -151,4 +151,145 @@ theorem DiagramOver.PrincipalProblemSolution.ofNoEdges_actualise
       r.scopedTerm := by
   exact ScopedTerm.subst_identity r.scopedTerm
 
+
+/-- Every available quotient-level port corresponds to a *real* indexed
+ray at the same position in the chosen raw star presentation. This
+step is essential before actualisation can be indexed by exactly the
+source's \`free(δ)\` rather than an auxiliary list of ray witnesses. -/
+theorem DiagramOver.rawRayAtAvailablePort
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
+    (p : RayPort δ.diagram.presentation.graph)
+    (hp : PortAvailable δ p) :
+    ∃ r : IndexedRay δ.raw
+        (δ.diagram.presentation.map.vertex p.vertex),
+      r.index.val = p.position := by
+  let i := δ.diagram.presentation.map.vertex p.vertex
+  obtain ⟨s, hs, hlt⟩ := hp
+  have hc : quotientOfRaw δ.raw i = some s := by
+    rw [δ.identifies]
+    exact hs
+  have hq : (δ.raw i).map alphaClassOfRaw = some s := by
+    simpa only [quotientOfRaw] using hc
+  cases hraw : δ.raw i with
+  | none =>
+      simp [hraw] at hq
+  | some raw =>
+      obtain ⟨n, star⟩ := raw
+      have hs' : alphaClassOfRaw (⟨n, star⟩ : RawStar σ) = s := by
+        exact Option.some.inj (by simpa [hraw] using hq)
+      have hn : n = s.1 := congrArg Sigma.fst hs'
+      have hp' : p.position < n := by
+        rw [hn]
+        exact hlt
+      refine ⟨{
+        count := n
+        star := star
+        found := hraw
+        index := ⟨p.position, hp'⟩
+      }, rfl⟩
+
+/-- The ray term selected by a port is independent of the lookup
+witness. It is fixed by the raw source star and positional index. -/
+theorem DiagramOver.rawRayValue_unique
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
+    (p : RayPort δ.diagram.presentation.graph)
+    (r s : IndexedRay δ.raw
+      (δ.diagram.presentation.map.vertex p.vertex))
+    (hr : r.index.val = p.position)
+    (hs : s.index.val = p.position) :
+    r.value = s.value :=
+  IndexedRay.value_eq_of_position r s (hr.trans hs.symm)
+
+/-- Source actualisation's intended index family: precisely the
+quotient-level free ray ports. The selected *raw ray* is obtained from
+the representative but shown unique above; no unifier is chosen here. -/
+noncomputable def DiagramOver.freeRayTerm
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) := by
+  classical
+  let r := Classical.choose (δ.rawRayAtAvailablePort p.val p.property.1)
+  exact ScopedTerm.fromTerm p.val.vertex r.value
+
+theorem DiagramOver.freeRayTerm_witness
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
+    (r : δ.FreeRayWitness) :
+    δ.freeRayTerm ⟨r.port, r.free⟩ = r.scopedTerm := by
+  classical
+  unfold DiagramOver.freeRayTerm
+  change ScopedTerm.fromTerm r.port.vertex
+    (Classical.choose (δ.rawRayAtAvailablePort r.port r.free.1)).value =
+    ScopedTerm.fromTerm r.port.vertex r.ray.value
+  apply congrArg (ScopedTerm.fromTerm r.port.vertex)
+  exact δ.rawRayValue_unique r.port
+    (Classical.choose (δ.rawRayAtAvailablePort r.port r.free.1))
+    r.ray
+    (Classical.choose_spec (δ.rawRayAtAvailablePort r.port r.free.1))
+    r.position_eq
+
+/-- Actualisation as an indexed family over **exactly free(δ)**,
+evaluating the source's full coloured ray (not its erased equation).
+The principal solution remains explicit and evidence-bearing. -/
+noncomputable def DiagramOver.PrincipalProblemSolution.actualisation
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
+    (u : δ.PrincipalProblemSolution) :
+    {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
+      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+  fun p => ScopedTerm.subst u.substitution (δ.freeRayTerm p)
+
+/-- Any free-ray lookup certificate evaluates to the same ray as the
+canonical index-family representation. -/
+theorem DiagramOver.PrincipalProblemSolution.actualisation_witness
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
+    (u : δ.PrincipalProblemSolution) (r : δ.FreeRayWitness) :
+    u.actualisation ⟨r.port, r.free⟩ = u.actualiseAt r := by
+  unfold DiagramOver.PrincipalProblemSolution.actualisation
+    DiagramOver.PrincipalProblemSolution.actualiseAt
+  rw [DiagramOver.freeRayTerm_witness]
+
+/-- The residual family is principal as a *single coherent family*:
+all solutions of P(δ) specialise every residual ray using one and
+the same further substitution. -/
+theorem DiagramOver.PrincipalProblemSolution.actualisation_factor
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
+    (u : δ.PrincipalProblemSolution)
+    (η : Fin δ.diagram.presentation.graph.vertexCount →
+       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (hη : ∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e)) :
+    ∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
+       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
+      ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+        ScopedTerm.subst μ (u.actualisation p) =
+          ScopedTerm.subst η (δ.freeRayTerm p) := by
+  obtain ⟨μ, hμ⟩ := u.principal η hη
+  refine ⟨μ, ?_⟩
+  intro p
+  unfold DiagramOver.PrincipalProblemSolution.actualisation
+  rw [ScopedTerm.subst_comp]
+  have hf :
+      (fun v x => ScopedTerm.subst μ (u.substitution v x)) = η := by
+    funext v x
+    exact (hμ v x).symm
+  rw [hf]
+
+/-- The zero-edge actualisation is the unchanged occurrence-scoped
+free-ray family. No principal-unifier algorithm is involved. -/
+theorem DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
+    (hzero : δ.diagram.presentation.graph.edgeCount = 0)
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (DiagramOver.PrincipalProblemSolution.ofNoEdges δ hzero).actualisation p =
+      δ.freeRayTerm p := by
+  unfold DiagramOver.PrincipalProblemSolution.actualisation
+  exact ScopedTerm.subst_identity (δ.freeRayTerm p)
+
+
 end TranscendentalSyntax.SourceStellar
