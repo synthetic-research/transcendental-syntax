@@ -192,6 +192,70 @@ theorem correct2022 : δ.correct2022 := by
 theorem correct2020 : δ.correct2020 :=
   ⟨⟨⟨(1 : Fin 2), 0⟩, neutralPortFree⟩, correct2022⟩
 
+/-- Every solution of the sole uncoloured f(g(X))=f(Y) equation
+    assigns right Y exactly g(left X), with the same arbitrary image
+    of X as that solution uses everywhere else. -/
+private theorem anySolution_y
+    (η : Fin 2 → Nat → ScopedTerm σ (Fin 2))
+    (hη : ∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e)) :
+    η (1 : Fin 2) 0 =
+      ScopedTerm.app (.plain 1) (fun _ => η (0 : Fin 2) 0) := by
+  have he := hη (0 : Fin 1)
+  change
+    ScopedTerm.app (.plain 0)
+      (fun _ => ScopedTerm.app (.plain 1)
+        (fun _ => η (0 : Fin 2) 0)) =
+    ScopedTerm.app (.plain 0)
+      (fun _ => η (1 : Fin 2) 0) at he
+  exact (congrFun he.2 (0 : Fin 1)).symm
+
+/-- The selected uncoloured equation has an exact principal solution.
+    Any mathematical solution factors through the neutral g(X) image,
+    over every variable in both occurrence namespaces. -/
+def principal : δ.PrincipalProblemSolution where
+  substitution := μ
+  solves := by
+    intro e
+    have he : e = (0 : Fin 1) := Subsingleton.elim e 0
+    subst e
+    exact solvesEdge
+  principal := by
+    intro η hη
+    refine ⟨η, ?_⟩
+    intro v x
+    by_cases h : v.val = 1 ∧ x = 0
+    · have hv : v = (1 : Fin 2) := Fin.ext h.1
+      have hx : x = 0 := h.2
+      subst v
+      subst x
+      change η (1 : Fin 2) 0 =
+        ScopedTerm.subst η (μ (1 : Fin 2) 0)
+      rw [anySolution_y η hη]
+      rfl
+    · change η v x = ScopedTerm.subst η (μ v x)
+      simp [μ, h, ScopedTerm.subst]
+
+/-- The unconsumed right-hand ray is a witnessed diagram free port. -/
+private def freeRay : δ.FreeRayWitness where
+  port := ⟨(1 : Fin 2), 0⟩
+  ray := {
+    count := 2
+    star := starR
+    found := by simp [Φ]
+    index := 0
+  }
+  position_eq := rfl
+  free := neutralPortFree
+
+/-- The actualisation of the diagram under its *principal* source-
+    equation witness is the neutral ray g(X), not the positive +g(X)
+    that the thesis reports as the outcome of its coloured fusion. -/
+theorem principal_actualisation_is_neutral :
+    principal.actualiseAt freeRay =
+    ScopedTerm.app (.plain 1)
+      (fun _ => .var (0 : Fin 2) 0) := by
+  rfl
+
 /-- Literal underlying-equation substitution on the free occurrence. -/
 theorem erasedResidual :
     ScopedTerm.subst μ
