@@ -129,7 +129,6 @@ theorem censusFrom_indices_nodup [DecidableEq Symbol]
             obtain ⟨item,hitem,heq⟩ := List.mem_map.mp hm
             have hbound := censusFrom_index_lower_bound
               (start+1) ws item hitem
-            simp at heq
             omega
           · exact ih (start+1)
 
