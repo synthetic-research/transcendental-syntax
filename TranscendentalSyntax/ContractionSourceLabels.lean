@@ -63,7 +63,7 @@ theorem DiagramOver.fresh_is_not_existingOccurrence
   have he := δ.diagram.presentation.map.vertexDefined v
   unfold Occurs at he
   rw [hv, hfresh] at he
-  exact he
+  simp at he
 
 /-- Every originally used source-star template remains defined, and
 its full raw star is unchanged, under the candidate nondeleting policy. -/
@@ -109,10 +109,9 @@ theorem DiagramOver.contractedVertexSourceLabel_defined
   | inl u =>
       change Occurs (δ.constellationWithFreshFusedStar fresh fused)
         (δ.diagram.presentation.map.vertex u.val)
-      rw [show δ.constellationWithFreshFusedStar fresh fused
-          (δ.diagram.presentation.map.vertex u.val) =
-          δ.raw (δ.diagram.presentation.map.vertex u.val) from
-        δ.freshPolicy_keeps_oldStar fresh hfresh fused u.val]
+      change (δ.constellationWithFreshFusedStar fresh fused
+        (δ.diagram.presentation.map.vertex u.val)).isSome = true
+      rw [δ.freshPolicy_keeps_oldStar fresh hfresh fused u.val]
       exact δ.diagram.presentation.map.vertexDefined u.val
 
 end TranscendentalSyntax.SourceStellar
