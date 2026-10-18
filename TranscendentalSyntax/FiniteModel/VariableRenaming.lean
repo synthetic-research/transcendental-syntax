@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ResidualInstanceQuotient
+import TranscendentalSyntax.FiniteModel.ResidualInstanceQuotient
 
 /-!
 # Study 21 — Rigidity of a first-order term under a substitution cycle

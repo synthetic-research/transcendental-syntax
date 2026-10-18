@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationProgress
+import TranscendentalSyntax.FiniteModel.UnificationProgress
 
 /-!
 # Study 21 — The remaining components of a termination measure

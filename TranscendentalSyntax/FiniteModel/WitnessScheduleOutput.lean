@@ -1,4 +1,4 @@
-import TranscendentalSyntax.AlphaOutputPermutation
+import TranscendentalSyntax.FiniteModel.AlphaOutputPermutation
 
 /-!
 # Study 21 — Actualisation descends to certified schedule classes

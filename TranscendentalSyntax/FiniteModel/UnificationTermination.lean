@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationWeight
+import TranscendentalSyntax.FiniteModel.UnificationWeight
 
 /-!
 # Study 21 — A well-founded lexicographic progress relation

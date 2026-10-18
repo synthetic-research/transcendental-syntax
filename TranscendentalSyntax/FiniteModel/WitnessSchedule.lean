@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ChordOrderInvariance
+import TranscendentalSyntax.FiniteModel.ChordOrderInvariance
 
 /-!
 # Study 21 — A conservative equivalence of certified histories

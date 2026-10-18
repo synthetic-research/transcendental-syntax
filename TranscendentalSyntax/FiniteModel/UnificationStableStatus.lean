@@ -1,4 +1,4 @@
-import TranscendentalSyntax.UnificationFuelThreshold
+import TranscendentalSyntax.FiniteModel.UnificationFuelThreshold
 
 /-!
 # Study 21 — Stable answers beyond the sufficient-fuel threshold
