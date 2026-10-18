@@ -453,6 +453,32 @@ theorem extended_correct_but_no_literal_fusion_trace :
   ⟨extended_correct2022,
     extended_first_edge_no_literal_fusion_trace⟩
 
+
+/-- Definition 2.22 removes the chosen ray from each fused star.
+Both stars selected by the fan's first edge have exactly one ray;
+therefore their fused star has **no remaining ray position**, even
+if a principal unifier is available. -/
+theorem extended_first_fusion_has_no_residual_ray :
+    ¬ Nonempty (FusionRayPositions plusAt.index minusAt.index) := by
+  exact fusionRayPositions_singletons_empty
+
+/-- The stronger three-part obstruction: the input is correct under
+the permissive 2022 criterion, the remaining second edge really
+touches the same central occurrence, and the merged star formed
+from the first edge's two one-ray stars has no ray index at all.
+
+This excludes redirecting the remaining edge *within the fused
+star's prescribed surviving ray inventory*. An alternative must
+change the rule, manufacture a ray or remove/redirect the edge
+outside this inventory. It is not yet a formal result about every
+possible graph rewrite. -/
+theorem extended_correct_with_stranded_second_edge :
+    extendedOver.correct2022 ∧
+      PortUsedBy extendedOver ⟨(0 : Fin 3), 0⟩ (1 : Fin 2) ∧
+      ¬ Nonempty (FusionRayPositions plusAt.index minusAt.index) := by
+  exact ⟨extended_correct2022, Or.inl rfl,
+    extended_first_fusion_has_no_residual_ray⟩
+
 /-- The same fan is invalid under the 2020 ray-injective discipline.
 Thus ray-injectivity supplies an actual domain restriction sufficient
 to avoid this obstruction, while the 2022 simple-link rule does not. -/
