@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SpanningExtraction
+import TranscendentalSyntax.FiniteModel.SpanningExtraction
 
 /-!
 # Compatible crossing edges for well-formed stellar diagrams

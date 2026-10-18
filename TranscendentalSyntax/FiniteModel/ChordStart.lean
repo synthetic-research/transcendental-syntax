@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ChordSelection
+import TranscendentalSyntax.FiniteModel.ChordSelection
 
 /-!
 # Admissibility of a remaining original chord after tree extraction

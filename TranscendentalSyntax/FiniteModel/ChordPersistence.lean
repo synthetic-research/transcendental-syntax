@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ChordCertification
+import TranscendentalSyntax.FiniteModel.ChordCertification
 
 /-!
 # Port freshness and template stability under any finite chord sequence

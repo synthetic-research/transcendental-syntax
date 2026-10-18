@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Finite
+import TranscendentalSyntax.FiniteModel.Finite
 
 /-!
 # Small unification and scope checks

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Study20Completeness
+import TranscendentalSyntax.FiniteModel.Study20Completeness
 
 /-!
 # Jointly-correct stellar diagrams and finite occurrence reindexing

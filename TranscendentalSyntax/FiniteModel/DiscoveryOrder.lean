@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CompatibleCrossing
+import TranscendentalSyntax.FiniteModel.CompatibleCrossing
 
 /-!
 # Complete finite discovery histories from independent graph connectivity

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ChordSequence
+import TranscendentalSyntax.FiniteModel.ChordSequence
 
 /-!
 # Certifying all unselected original source links as sequential chords

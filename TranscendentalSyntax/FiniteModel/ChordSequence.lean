@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ChordPersistence
+import TranscendentalSyntax.FiniteModel.ChordPersistence
 
 /-!
 # Ordering and translating the remaining independent source chords

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Occurrence
+import TranscendentalSyntax.FiniteModel.Occurrence
 import Lean
 
 /-!

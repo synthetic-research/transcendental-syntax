@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CertifiedTreeExtraction
+import TranscendentalSyntax.FiniteModel.CertifiedTreeExtraction
 
 /-!
 # Separating spanning-tree links from remaining source chords

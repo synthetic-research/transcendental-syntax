@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TreeSizes
+import TranscendentalSyntax.FiniteModel.TreeSizes
 
 /-!
 # Extensional equivalence under link ordering (Studies 20, 44)

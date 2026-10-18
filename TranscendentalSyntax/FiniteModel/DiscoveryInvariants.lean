@@ -1,4 +1,4 @@
-import TranscendentalSyntax.DiscoveryOrder
+import TranscendentalSyntax.FiniteModel.DiscoveryOrder
 
 /-!
 # Well-formedness of complete discovery orders (Study 20)
