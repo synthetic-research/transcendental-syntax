@@ -25,61 +25,61 @@ def FiniteMultigraph.nonloopContractedVertexIso
     (e₀ : Fin g.edgeCount)
     (hne : g.source e₀ ≠ g.target e₀) :
     IndexIso (Fin (g.vertexCount - 1)) (g.ContractedVertices e₀) := by
-  let omit := omitFinPosition (g.source e₀)
+  let omission := omitFinPosition (g.source e₀)
   let target : {p : Fin g.vertexCount // p ≠ g.source e₀} :=
     ⟨g.target e₀, hne.symm⟩
   refine {
     forward := fun k =>
-      let p := omit.forward k
+      let p := omission.forward k
       if ht : p.val = g.target e₀ then .inr ()
       else .inl ⟨p.val, p.property, ht⟩
     backward := fun
-      | .inr _ => omit.backward target
-      | .inl p => omit.backward ⟨p.val, p.property.1⟩
+      | .inr _ => omission.backward target
+      | .inl p => omission.backward ⟨p.val, p.property.1⟩
     leftInv := ?_
     rightInv := ?_
   }
   · intro k
-    change (if h : (omit.forward k).val = g.target e₀ then
-      omit.backward target
-      else omit.backward
-        (⟨(omit.forward k).val, (omit.forward k).property⟩ :
+    change (if h : (omission.forward k).val = g.target e₀ then
+      omission.backward target
+      else omission.backward
+        (⟨(omission.forward k).val, (omission.forward k).property⟩ :
           {p : Fin g.vertexCount // p ≠ g.source e₀})) = k
     split
-    · have hh : omit.forward k = target := Subtype.ext (by
-        exact (‹(omit.forward k).val = g.target e₀›))
+    · have hh : omission.forward k = target := Subtype.ext (by
+        exact (‹(omission.forward k).val = g.target e₀›))
       rw [← hh]
-      exact omit.leftInv k
-    · exact omit.leftInv k
+      exact omission.leftInv k
+    · exact omission.leftInv k
   · intro p
     cases p with
     | inr u =>
         cases u
-        change (if h : (omit.forward (omit.backward target)).val =
+        change (if h : (omission.forward (omission.backward target)).val =
             g.target e₀ then Sum.inr ()
-          else Sum.inl ⟨(omit.forward (omit.backward target)).val,
-            (omit.forward (omit.backward target)).property, h⟩) =
+          else Sum.inl ⟨(omission.forward (omission.backward target)).val,
+            (omission.forward (omission.backward target)).property, h⟩) =
             (Sum.inr () : g.ContractedVertices e₀)
-        rw [omit.rightInv]
+        rw [omission.rightInv]
         simp [target]
     | inl p =>
         change (if h :
-            (omit.forward
-              (omit.backward
+            (omission.forward
+              (omission.backward
                 (⟨p.val, p.property.1⟩ :
                   {q : Fin g.vertexCount // q ≠ g.source e₀}))).val =
                 g.target e₀
           then Sum.inr ()
-          else Sum.inl ⟨(omit.forward
-              (omit.backward
+          else Sum.inl ⟨(omission.forward
+              (omission.backward
                 (⟨p.val, p.property.1⟩ :
                   {q : Fin g.vertexCount // q ≠ g.source e₀}))).val,
-                (omit.forward
-                  (omit.backward
+                (omission.forward
+                  (omission.backward
                     (⟨p.val, p.property.1⟩ :
                       {q : Fin g.vertexCount // q ≠ g.source e₀}))).property,
                 h⟩) = .inl p
-        rw [omit.rightInv]
+        rw [omission.rightInv]
         have ht : p.val ≠ g.target e₀ := p.property.2
         simp [ht]
 
