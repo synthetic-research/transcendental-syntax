@@ -417,22 +417,17 @@ theorem diagram_freePort :
   · refine ⟨alphaClassOfRaw (⟨3, sourceLeft⟩ : RawStar σ), ?_, by decide⟩
     rfl
   · rintro ⟨e, h⟩
-    have split : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
-      by_cases h0 : e.val = 0
-      · left; exact Fin.ext h0
-      · right; apply Fin.ext
-        change e.val = 1
-        have he : e.val < 2 := by
-          simpa [δ, presentedDiagramOver, diagram, presentation, graph]
-            using e.isLt
-        omega
-    rcases split with rfl | rfl
-    · simp [δ, diagram, presentation, hom, graph,
-        DiagramPresentation.leftPort, DiagramPresentation.rightPort,
-        edge0, rayL0, rayR0] at h
-    · simp [δ, diagram, presentation, hom, graph,
-        DiagramPresentation.leftPort, DiagramPresentation.rightPort,
-        edge1, rayL1, rayR1] at h
+    letI : DecidableEq (RayPort δ.diagram.presentation.graph) := inferInstance
+    have absent :
+        ∀ f : Fin δ.diagram.presentation.graph.edgeCount,
+          δ.diagram.presentation.leftPort f ≠
+              ⟨(0 : Fin 2), 2⟩ ∧
+          δ.diagram.presentation.rightPort f ≠
+              ⟨(0 : Fin 2), 2⟩ := by
+      decide
+    rcases h with h | h
+    · exact (absent e).1 h
+    · exact (absent e).2 h
 
 /-- The concrete diagram is simultaneously correct for the earlier
 2020 condition: the indexed underlying equations are solvable, and
