@@ -167,7 +167,6 @@ theorem eraseActive_projected_eq_iff {σ : Signature}
        eraseActive active (subst θ t)) := by
   rw [eraseActive_subst_of_fixed_images active θ s hθ]
   rw [eraseActive_subst_of_fixed_images active θ t hθ]
-  exact Iff.rfl
 
 end Term
 end TranscendentalSyntax.SourceStellar
