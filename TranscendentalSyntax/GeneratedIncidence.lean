@@ -119,8 +119,7 @@ theorem assembled_to_original {Symbol : Type}
       FullSourceReindexing.tree_link_from_original catalog source
         htrace pair hpair
     exact ⟨translateLink order original,
-      (by simp [FullSourceReindexing.diagram]
-          exact List.mem_map.mpr ⟨original,horiginal,rfl⟩),
+      (by exact List.mem_map.mpr ⟨original,horiginal,rfl⟩),
       hsame⟩
   · obtain ⟨c,hc,heq⟩ := List.mem_map.mp hchord
     subst f
@@ -131,8 +130,7 @@ theorem assembled_to_original {Symbol : Type}
       rw [hcEq]
       exact FullSourceReindexing.translate_chord order original
     refine ⟨translateLink order original, ?_, ?_⟩
-    · simp [FullSourceReindexing.diagram]
-      exact List.mem_map.mpr ⟨original,horiginal,rfl⟩
+    · exact List.mem_map.mpr ⟨original,horiginal,rfl⟩
     · rw [heq]
       exact sameEnds_refl _
 
