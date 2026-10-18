@@ -1,4 +1,5 @@
 import TranscendentalSyntax.RayInjectivity
+import TranscendentalSyntax.FusionPositions
 
 /-!
 # Port survival under candidate graph-level fusion
@@ -25,28 +26,6 @@ Such a rule must be sourced and stated before being formalised.
 namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-
-/-- The exact positional index family of the fused star in Definition
-2.22 steps (3)-(4), *before* applying the principal substitution:
-all ray indices except the consumed one on each side, joined
-without identifying repeated terms. Substitution affects terms,
-not this index family. -/
-abbrev FusionRayPositions {n m : Nat}
-    (j : Fin n) (k : Fin m) :=
-  {a : Fin n // a ≠ j} ⊕ {b : Fin m // b ≠ k}
-
-/-- Fusing two one-ray stars necessarily produces a star with zero
-remaining ray positions. This holds for every principal unifier,
-because substitution cannot add ray positions. -/
-theorem fusionRayPositions_singletons_empty :
-    ¬ Nonempty (FusionRayPositions
-      (0 : Fin 1) (0 : Fin 1)) := by
-  rintro ⟨p⟩
-  rcases p with p | p
-  · have h : p.val = (0 : Fin 1) := Fin.ext (by omega)
-    exact p.property h
-  · have h : p.val = (0 : Fin 1) := Fin.ext (by omega)
-    exact p.property h
 
 /-- The actual source ray ports remaining after consuming both ports
 selected by the fused edge. No term-value equality is used here. -/
