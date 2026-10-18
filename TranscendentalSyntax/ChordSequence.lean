@@ -15,12 +15,16 @@ preserves those four ray inequalities.
 namespace TranscendentalSyntax
 namespace ChordSequence
 
+noncomputable def selectedBit (chosen : List (Port × Port)) (e : Link) : Bool := by
+  classical
+  exact decide (ChordSelection.Selected chosen e)
+
 noncomputable def candidates
     (order : List Nat) (chosen : List (Port × Port))
     (edges : List Link) : List TreeGeneration.Chord := by
   classical
   exact (edges.reverse.filter
-    (fun e => !decide (ChordSelection.Selected chosen e))).map
+    (fun e => !selectedBit chosen e)).map
       (ChordCertification.translate order)
 
 theorem candidates_cons
@@ -28,11 +32,11 @@ theorem candidates_cons
     (head : Link) (tail : List Link) :
     candidates order chosen (head :: tail) =
       candidates order chosen tail ++
-        (if decide (ChordSelection.Selected chosen head) then []
+        (if selectedBit chosen head then []
          else [ChordCertification.translate order head]) := by
   classical
   by_cases hsel : ChordSelection.Selected chosen head
-  · simp [candidates, hsel, List.reverse_cons,
+  · simp [candidates, selectedBit, hsel, List.reverse_cons,
       List.filter_append, List.map_append]
   · simp [candidates, hsel, List.reverse_cons,
       List.filter_append, List.map_append]
@@ -45,7 +49,7 @@ theorem candidate_from_source
   classical
   unfold candidates at hc
   obtain ⟨e, hf, heq⟩ := List.mem_map.mp hc
-  have hm : e ∈ edges.reverse := List.mem_of_mem_filter hf
+  have hm : e ∈ edges.reverse := (List.mem_filter.mp hf).1
   exact ⟨e, by simpa using hm, heq.symm⟩
 
 theorem endpoint_defined
