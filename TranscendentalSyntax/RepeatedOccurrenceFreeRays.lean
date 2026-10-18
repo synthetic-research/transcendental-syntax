@@ -209,8 +209,14 @@ theorem incidence_injective : δ.IncidencePortInjective := by
   rcases edges e with he | he <;> rcases edges f with hf | hf
   all_goals subst e; subst f
   all_goals cases side <;> cases other
-  all_goals simp [DiagramOver.portAtEdgeSide, δ, presented,
-    presentation, graph, graphMap] at h ⊢
+  all_goals first
+    | rfl
+    | (exfalso
+       have hv := congrArg RayPort.vertex h
+       decide at hv)
+    | (exfalso
+       have hp := congrArg RayPort.position h
+       decide at hp)
 
 theorem rayInjective : DiagramRayInjective δ :=
   δ.rayInjective_of_incidencePortInjective incidence_injective
@@ -354,11 +360,7 @@ def principal : δ.PrincipalProblemSolution where
         rfl
       · change η v x = ScopedTerm.subst η (μ v x)
         have hμ : μ v x = ScopedTerm.var v x := by
-          unfold μ
-          split_ifs with hleft hright
-          · exact False.elim (h0 hleft)
-          · exact False.elim (h2 hright)
-          · rfl
+          simp [μ, h0, h2]
         rw [hμ]
         rfl
 
