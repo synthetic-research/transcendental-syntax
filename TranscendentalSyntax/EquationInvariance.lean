@@ -1,5 +1,5 @@
-import TranscendentalSyntax.EquationPortIdentity
-import TranscendentalSyntax.CorrectnessVariants
+import TranscendentalSyntax.EquationTransport
+import TranscendentalSyntax.Correctness
 
 /-!
 # Invariance of underlying equations under diagram isomorphism
@@ -12,6 +12,28 @@ before transporting any equation solutions.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
+
+
+/-- Raw-star membership is proof-irrelevant: if two indexed rays
+reference the same source star and ray position, they denote the
+same term. Not an equality of dependency-edge identities. -/
+theorem IndexedRay.value_eq_of_position
+    {σ : Signature} {Φ : RawConstellation σ} {i : Nat}
+    (r s : IndexedRay Φ i)
+    (hpos : r.index.val = s.index.val) :
+    r.value = s.value := by
+  cases r with
+  | mk n star hr j =>
+      cases s with
+      | mk m other hs k =>
+          have hstar : (⟨n, star⟩ : RawStar σ) =
+              ⟨m, other⟩ :=
+            Option.some.inj (hr.symm.trans hs)
+          cases hstar
+          have hj : j = k := Fin.ext hpos
+          cases hj
+          rfl
+
 
 /-- A selected ray in two alpha-related raw constellations has
 the expected renamed value when its source index and position

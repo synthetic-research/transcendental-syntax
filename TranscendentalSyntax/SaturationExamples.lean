@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CorrectnessVariants
+import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.RayInjectiveSaturation
 
 /-!

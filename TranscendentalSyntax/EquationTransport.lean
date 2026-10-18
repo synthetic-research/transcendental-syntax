@@ -1,4 +1,4 @@
-import TranscendentalSyntax.EquationAlphaInvariance
+import TranscendentalSyntax.EquationRenaming
 
 /-!
 # Transport of source equations under graph-vertex reindexing
