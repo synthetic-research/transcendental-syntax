@@ -38,8 +38,11 @@ theorem occurs_iff_not_absent (x : Nat) (t : Term Symbol) :
   | atom a =>
       simp [Occurs, Term.Absent]
   | pair a b ha hb =>
-      simpa [Occurs, Term.Absent, not_and_or] using
-        (or_congr ha hb)
+      change (Occurs x a ∨ Occurs x b) ↔
+        ¬ (Term.Absent x a ∧ Term.Absent x b)
+      by_cases hA : Term.Absent x a <;>
+        by_cases hB : Term.Absent x b <;>
+        simp [ha, hb, hA, hB]
 
 /-- Size of a finite first-order term. -/
 def weight : Term Symbol → Nat
