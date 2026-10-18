@@ -71,4 +71,74 @@ def ScopedEquation.PrincipalFamilySolution.transport_of_solution_equiv
                   (ScopedTerm.representativeConjugateSubst_comp
                     f ν u.substitution μ) w) x
 
+
+/-- The combined representative transform on the two sides of
+a single scoped equation. -/
+def ScopedEquation.representativeTransport
+    {σ : Signature} {V W : Type}
+    (f : IndexIso V W)
+    (ν : V → VariablePermutation)
+    (q : ScopedEquation σ V) : ScopedEquation σ W :=
+  ⟨ScopedTerm.representativeTransport f ν q.lhs,
+   ScopedTerm.representativeTransport f ν q.rhs⟩
+
+/-- Source solutions are carried to solutions of a transformed
+equation; both sides of the equation are transported, never erased. -/
+theorem ScopedEquation.representativeTransport_satisfied
+    {σ : Signature} {V W : Type}
+    (f : IndexIso V W)
+    (ν : V → VariablePermutation)
+    (θ : V → Nat → ScopedTerm σ V)
+    (q : ScopedEquation σ V)
+    (h : ScopedEquation.Satisfied θ q) :
+    ScopedEquation.Satisfied
+      (ScopedTerm.representativeConjugateSubst f ν θ)
+      (ScopedEquation.representativeTransport f ν q) := by
+  change ScopedTerm.subst
+      (ScopedTerm.representativeConjugateSubst f ν θ)
+      (ScopedTerm.representativeTransport f ν q.lhs) =
+    ScopedTerm.subst
+      (ScopedTerm.representativeConjugateSubst f ν θ)
+      (ScopedTerm.representativeTransport f ν q.rhs)
+  rw [ScopedTerm.subst_representativeConjugate,
+    ScopedTerm.subst_representativeConjugate]
+  exact congrArg (ScopedTerm.representativeTransport f ν) h
+
+/-- Reflection of equation satisfaction does not require that the
+target terms and substitutions have a preferred raw presentation. -/
+theorem ScopedEquation.representativeTransport_reflects
+    {σ : Signature} {V W : Type}
+    (f : IndexIso V W)
+    (ν : V → VariablePermutation)
+    (η : W → Nat → ScopedTerm σ W)
+    (q : ScopedEquation σ V)
+    (h : ScopedEquation.Satisfied η
+      (ScopedEquation.representativeTransport f ν q)) :
+    ScopedEquation.Satisfied
+      (ScopedTerm.representativeConjugateSubst f.symm
+        (fun w => (ν (f.backward w)).symm) η) q := by
+  let θ := ScopedTerm.representativeConjugateSubst f.symm
+    (fun w => (ν (f.backward w)).symm) η
+  have hη : ScopedTerm.representativeConjugateSubst f ν θ = η :=
+    ScopedTerm.conjugateSubst_inverse_right f ν η
+  have ht : ScopedEquation.Satisfied
+      (ScopedTerm.representativeConjugateSubst f ν θ)
+      (ScopedEquation.representativeTransport f ν q) := by
+    rw [hη]
+    exact h
+  change ScopedTerm.subst
+      (ScopedTerm.representativeConjugateSubst f ν θ)
+      (ScopedTerm.representativeTransport f ν q.lhs) =
+    ScopedTerm.subst
+      (ScopedTerm.representativeConjugateSubst f ν θ)
+      (ScopedTerm.representativeTransport f ν q.rhs) at ht
+  rw [ScopedTerm.subst_representativeConjugate,
+    ScopedTerm.subst_representativeConjugate] at ht
+  have hinv := congrArg
+    (ScopedTerm.representativeTransport f.symm
+      (fun w => (ν (f.backward w)).symm)) ht
+  rw [ScopedTerm.representativeTransport_leftInverse,
+    ScopedTerm.representativeTransport_leftInverse] at hinv
+  exact hinv
+
 end TranscendentalSyntax.SourceStellar
