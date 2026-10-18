@@ -95,11 +95,41 @@ and execution are still unformalised.
 3. `SourceStellarEquationGraphTransport.lean` proves that substitutions can be transported across a bijection of **diagram vertex scopes** (`ScopedTerm.subst_mapScope` and `ScopedEquation.familySolvable_mapScope_iff`), while bijective relabeling of the **equation edge indices** preserves solvability (`familySolvable_reindex_iff`). Both CI builds passed at `9d4fb8f5`. These are nontrivial semantic transport results, not just equality of term representations.
 4. `SourceStellarEquationPortIdentity.lean` proves `IndexedRay.value_eq_of_position`: for a fixed raw constellation and source-star index, a selected ray term is determined by its ray position, independent of lookup-witness and dependency-edge proof data. Both checks passed at `6b1d13e4`.
 
-**Remaining exact obstruction:** The last two results are ingredients for—but **do not themselves establish**—the theorem
-`DiagramOverIso δ ε → (δ.equationsSolvable ↔ ε.equationsSolvable)`.
-For an arbitrary `DiagramOverIso`, endpoints may be orientation-reversed; moreover the raw constellations underlying `δ` and `ε` can be *different* representatives of the same α-constellation. The missing formal step must identify each concrete target equation with a source equation after **(a)** source-star α-renaming, **(b)** vertex-scope bijection and **(c)** possible equation-side swapping, while preserving each edge occurrence. The current `DiagramOverIso` records undirected port links and source-star indices, not equation equality as an axiom. Do not assert quotient-invariant solvability until the corresponding term identity and its solution transport are proved.
+**Resolved for the explicitly chosen bijective α-quotient:** The new
+`SourceStellarEquationDiagramIso.lean` constructs a *term-level* equation
+correspondence for every `DiagramOverIso`, including different raw
+α-presentations, independent vertex and edge enumerations, and reversal
+of any selected undirected link.
 
-Accordingly `correct2020` and `correct2022` remain **presentation-level** predicates, not `SourceDiagram` quotient-valued judgments. Fusion, actualisation and correctness of the executable finite model remain open.
+- `IndexedRay.value_eq_renamed` and `underlying_eq_renamed` prove that
+  α-related raw constellations select corresponding ray terms at the
+  same star index and ray position. The proof uses actual indexed
+  lookup witnesses, not a presumed edge-equation identity.
+- `DiagramOverIso.scopedRayTerm` composes source-star α-renaming with
+  transport of diagram-occurrence variable scopes. It derives each
+  correspondence from the edge's selected source/target ray positions.
+- `DiagramOverIso.equation_correspondence` proves that the target
+  equation is the transported source equation **or its side swap**.
+  `familySolvable_pointwise_swap_iff` shows that independently reversing
+  equation orientation cannot affect joint solvability.
+- `DiagramOverIso.equationsSolvable_iff` combines those results with
+  solution transport across vertex and edge bijections and
+  `diagramOver_raw_renaming` to prove the **actual** source diagram's
+  equation solvability descends across every combined graph/α
+  isomorphism. Both Lean CI checks passed on commit `8cd7b1d3`.
+- `SourceDiagram.correct2020` and `SourceDiagram.correct2022` are now
+  genuine quotient-lifted correctness judgments; the former also
+  transports `HasFreePort`. Neither definition selects a raw
+  representative or assumes the old solver. The different correctness
+  predicates are **not** identified.
+
+**Still outstanding:** these theorems rely on the explicitly selected
+**bijective α-equivalence convention** and the current occurrence-aware,
+2022-style source diagram grammar. They do not settle the source's
+ambiguous unrestricted renaming wording, the later thesis's endpoint
+condition, or the semantic differences between the 2020 and 2022
+execution definitions. No fusion, actualisation, execution, or
+source-to-`FiniteModel` adequacy theorem has been established.
 
 ## Source-α ambiguity (new checked counterexample)
 
@@ -124,11 +154,11 @@ not silently asserted to follow from Notation 2.4.
 
 1. **Resolved for the bijective interpretation:** `SourceDiagram` is the quotient of all validated raw presentations of the *same α-constellation* by labelled undirected graph isomorphism; `renamedDiagram_eq` and `diagramOver_raw_renaming` connect it to the earlier per-star α-renaming and source diagram invariance theorems. Remaining work is reconciling the published Notation 2.4's broader ambiguity and proving faithful compatibility of future operations with this combined quotient. The ray-occurrence indexing in Definition 2.16 deserves a further source audit where `δ` repeats the same star at distinct graph vertices.
 2. **Source free rays, closedness, and the extension preorder are now formalised on canonical source diagram classes**, with graph-isomorphism/α-presentation invariance and reflexivity/transitivity proved. Structural saturation is defined as maximality. Still open: validate nontrivial genuine source extensions (especially cycles, same-occurrence links and repeated stars) against published examples, compare closedness to saturation without conflating them, and prove further source properties rather than deriving them from existing implementation.
-3. **Source underlying-equation formation and mathematical solvability have been defined** (Defs. 2.21 and corresponding 2020 formulation). Their α-invariance for independently renamed source stars with unchanged graph ports is proved, as are separate vertex-scope and edge-index transports. **Still open:** prove the actual equation family corresponds under every labelled undirected diagram isomorphism and every raw α-representative; only then lift solvability/correctness to the canonical diagram quotient. Define and prove source-level fusion and actualisation (Defs. 2.22–2.25) after this gate.
+3. **Resolved for bijective α and the selected source grammar:** underlying-equation formation, mathematical solvability, actual equation correspondence under every `DiagramOverIso`, and quotient-lifted `SourceDiagram.correct2020`/`correct2022` are all verified. **Still open:** reconcile competing source-version correctness/execution definitions, formalise fusion and actualisation (Defs. 2.22–2.25) and prove their invariance and a nontrivial fusion/unification correspondence.
 4. Define execution from correct saturated source diagrams and quantify its output/witness identity and multiplicities (Definitions 2.26–2.29).
 5. Independently define MLL proof structures, vehicles and cut reduction and establish source-to-implementation simulation.
 6. Reconcile later Eng/Girard alternatives, notably the meaning of ray links and variable α-equivalence.
 
 ## Merge gate
 
-Do not present a green Lean build as adequacy. Before a stable API: resolve the source's ambiguous α-renaming convention and duplicated-star ray indexing; validate the now-proved source extension preorder and saturation definition on genuine published examples; finish the diagram-isomorphism/α-representative invariance of source equations, then formalise fusion/actualisation/execution and prove their invariance; reproduce nontrivial published diagram/execution examples; and establish a genuine source-to-executable correspondence theorem for an explicitly restricted fragment. The **combined bijective source-diagram quotient** and its closedness judgment now exist and compile, but they do not yet prove those later obligations. The bijective representative-transport lemma is **proved**, but none of those broader gates follows from it. Existing Lean results are potential implementation lemmas, not the definitions of mathematical execution.
+Do not present a green Lean build as adequacy. Before a stable API: resolve the source's ambiguous α-renaming convention and duplicated-star ray indexing; validate the now-proved source extension preorder and saturation definition on genuine published examples; reconcile source-version differences, then formalise fusion/actualisation/execution and prove their invariance; reproduce nontrivial published diagram/execution examples; and establish a genuine source-to-executable correspondence theorem for an explicitly restricted fragment. The **combined bijective source-diagram quotient** and its closedness judgment now exist and compile, but they do not yet prove those later obligations. The bijective representative-transport lemma is **proved**, but none of those broader gates follows from it. Existing Lean results are potential implementation lemmas, not the definitions of mathematical execution.
