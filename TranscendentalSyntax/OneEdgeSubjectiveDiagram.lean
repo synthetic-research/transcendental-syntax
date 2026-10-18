@@ -105,10 +105,10 @@ private def graphMap : GraphHomomorphism Φ A graph where
       by_cases h : v.val = 0
       · left; exact Fin.ext h
       · right
-        apply Fin.ext
-        have hv := v.isLt
-        change v.val < 2 at hv
-        omega
+        have hlt : v.val < 2 := by
+          simpa [graph] using v.isLt
+        have hv : v.val = 1 := by omega
+        exact Fin.ext hv
     rcases split with h | h
     · subst v
       simp [Occurs, Φ]
@@ -148,9 +148,10 @@ private theorem uniqueEdge
     (e : Fin δ.diagram.presentation.graph.edgeCount) :
     e = e0 := by
   apply Fin.ext
-  have hlt := e.isLt
-  change e.val < 1 at hlt
-  omega
+  have hlt : e.val < 1 := by
+    simpa [δ, presentedDiagramOver, sourceDiagram, presentation, graph] using e.isLt
+  have he : e.val = 0 := by omega
+  simpa [e0] using he
 
 /-- The selected edge connects different numeric ray positions. -/
 theorem endpoint_positions_distinct :
@@ -223,7 +224,8 @@ private theorem anySolution_y
     ScopedTerm.app (.plain 0)
       (fun _ => η (1 : Fin 2) 0) at he
   simp only [ScopedTerm.app.injEq] at he
-  exact (congrFun he (0 : Fin 1)).symm
+  have hargs := eq_of_heq he.2
+  exact (congrFun hargs (0 : Fin 1)).symm
 
 /-- The selected uncoloured equation has an exact principal solution.
     Any mathematical solution factors through the neutral g(X) image,
@@ -232,7 +234,7 @@ def principal : δ.PrincipalProblemSolution where
   substitution := μ
   solves := by
     intro e
-    have he : e = (0 : Fin 1) := Subsingleton.elim e 0
+    have he : e = e0 := uniqueEdge e
     subst e
     exact solvesEdge
   principal := by
