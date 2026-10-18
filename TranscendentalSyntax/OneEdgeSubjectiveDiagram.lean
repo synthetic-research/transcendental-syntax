@@ -106,7 +106,8 @@ private def graphMap : GraphHomomorphism Φ A graph where
       · left; exact Fin.ext h
       · right
         apply Fin.ext
-        have hv : v.val < 2 := by simpa [graph] using v.isLt
+        have hv := v.isLt
+        change v.val < 2 at hv
         omega
     rcases split with h | h
     · subst v
@@ -138,14 +139,17 @@ private def sourceDiagram : PresentedDiagram Φ A where
 def δ : DiagramOver (quotientOfRaw Φ) A :=
   presentedDiagramOver sourceDiagram
 
-/-- There is exactly one graph edge, even though its count is
-    packaged in a non-reducible diagram presentation. -/
+/-- A designated, canonically indexed sole edge. -/
+private def e0 : Fin δ.diagram.presentation.graph.edgeCount :=
+  ⟨0, by decide⟩
+
+/-- A one-link presentation really has only that edge. -/
 private theorem uniqueEdge
     (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    e = (0 : Fin 1) := by
+    e = e0 := by
   apply Fin.ext
-  have hlt : e.val < 1 := by
-    simpa [δ, presentedDiagramOver, sourceDiagram, presentation, graph] using e.isLt
+  have hlt := e.isLt
+  change e.val < 1 at hlt
   omega
 
 /-- The selected edge connects different numeric ray positions. -/
@@ -196,7 +200,7 @@ theorem correct2022 : δ.correct2022 := by
   change δ.equationsSolvable
   refine ⟨μ, ?_⟩
   intro e
-  have he : e = (0 : Fin 1) := uniqueEdge e
+  have he : e = e0 := uniqueEdge e
   subst e
   exact solvesEdge
 
@@ -211,14 +215,15 @@ private theorem anySolution_y
     (hη : ∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e)) :
     η (1 : Fin 2) 0 =
       ScopedTerm.app (.plain 1) (fun _ => η (0 : Fin 2) 0) := by
-  have he := hη (0 : Fin 1)
+  have he := hη e0
   change
     ScopedTerm.app (.plain 0)
       (fun _ => ScopedTerm.app (.plain 1)
         (fun _ => η (0 : Fin 2) 0)) =
     ScopedTerm.app (.plain 0)
       (fun _ => η (1 : Fin 2) 0) at he
-  exact (congrFun he.2 (0 : Fin 1)).symm
+  simp only [ScopedTerm.app.injEq] at he
+  exact (congrFun he (0 : Fin 1)).symm
 
 /-- The selected uncoloured equation has an exact principal solution.
     Any mathematical solution factors through the neutral g(X) image,
@@ -252,7 +257,7 @@ private def freeRay : δ.FreeRayWitness where
   ray := {
     count := 2
     star := starR
-    found := by simp [Φ]
+    found := by rfl
     index := 0
   }
   position_eq := rfl
