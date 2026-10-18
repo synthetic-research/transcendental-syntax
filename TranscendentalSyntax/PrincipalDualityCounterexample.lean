@@ -176,6 +176,37 @@ theorem principal_breaks_retained_dual :
   cases hc
 
 /-!
+## Complete selected-colour membership (§49.10)
+
+The basic `Dual` predicate uses an existential selected-colour test,
+whereas Eng's 2026 thesis §49.10 requires *every* colour appearing in
+either endpoint ray to be in C. This additional source condition is
+explicitly tested here, so the example cannot evade the theorem by
+using an excluded nested colour.
+-/
+
+/-- Precise source §49.10 all-colours-selected side condition,
+distinct from merely finding one selected colour in a ray. -/
+private def allColoursAllowed (C : Bool → Nat → Prop) : Term σ → Prop
+  | .var _ => True
+  | .app head args =>
+      (match head with
+        | .plain _ => True
+        | .colour p f _ => C p f) ∧
+      ∀ i, allColoursAllowed C (args i)
+
+/-- Both pairs of original linked rays satisfy the stronger **all**
+colours selected condition, including the inner negative colour on g
+and its positive opposite. The free plain ray is also permitted. -/
+theorem all_link_colours_selected :
+    allColoursAllowed A leftSelected ∧
+    allColoursAllowed A rightSelected ∧
+    allColoursAllowed A leftRetained ∧
+    allColoursAllowed A rightRetained ∧
+    allColoursAllowed A g := by
+  decide
+
+/-!
 ## A source-diagram presentation carrying the two equations
 
 The old graph has two parallel edges on **distinct indexed rays**,
