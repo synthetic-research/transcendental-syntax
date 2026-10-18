@@ -609,7 +609,7 @@ private theorem indexed_ray_of_renamed_constellation
             simp [renameRawConstellation, h, renameRawStar]
       cases hh
       exact ⟨{
-        count := m
+        count := n
         star := baseStar
         found := h
         index := j
