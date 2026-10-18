@@ -264,4 +264,45 @@ def DiagramOverIso.principalProblemSolution_transport
     principal := output.principal
   }
 
+
+/-- Complete positive result: take a principal solution of a source
+diagram, transport it along ANY labelled undirected diagram isomorphism
+and independent source-star alpha-renamings, then actualise a
+corresponding FREE OCCURRENCE ray.
+
+The target's solution is again principal by the preceding theorem,
+and its fully coloured residual ray is exactly the alpha/graph
+transport of the source's actualised ray.
+
+In particular this covers diagrams with REPEATED source templates,
+whose occurrence identity cannot be replaced by a template-ray index.
+-/
+theorem DiagramOverIso.principalActualiseAt_transport
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIso δ ε)
+    (ρ : Nat → VariablePermutation)
+    (hraw : renameRawConstellation ρ δ.raw = ε.raw)
+    (u : δ.PrincipalProblemSolution)
+    (r : δ.FreeRayWitness)
+    (s : ε.FreeRayWitness)
+    (hp : mapRayPort h.vertex r.port = s.port) :
+    (h.principalProblemSolution_transport ρ hraw u).actualiseAt s =
+    ScopedTerm.representativeTransport h.vertex
+      (fun v => ρ (δ.diagram.presentation.map.vertex v))
+      (u.actualiseAt r) := by
+  change ScopedTerm.subst
+      (ScopedTerm.representativeConjugateSubst h.vertex
+        (fun v => ρ (δ.diagram.presentation.map.vertex v))
+        u.substitution)
+      s.scopedTerm =
+    ScopedTerm.representativeTransport h.vertex
+      (fun v => ρ (δ.diagram.presentation.map.vertex v))
+      (ScopedTerm.subst u.substitution r.scopedTerm)
+  rw [← h.scopedFreeRayTerm ρ hraw r s hp]
+  exact ScopedTerm.subst_representativeConjugate h.vertex
+    (fun v => ρ (δ.diagram.presentation.map.vertex v))
+    u.substitution r.scopedTerm
+
 end TranscendentalSyntax.SourceStellar
