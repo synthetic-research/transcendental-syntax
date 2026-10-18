@@ -141,4 +141,127 @@ theorem ScopedEquation.representativeTransport_reflects
     ScopedTerm.representativeTransport_leftInverse] at hinv
   exact hinv
 
+
+/-- An actual diagram-isomorphism transports the entire solution of
+the underlying equation family, even when individual undirected edges
+are reversed and independently renamed source-star copies are used. -/
+theorem DiagramOverIso.solutions_transport_forward
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIso δ ε)
+    (ρ : Nat → VariablePermutation)
+    (hraw : renameRawConstellation ρ δ.raw = ε.raw)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (hθ : ∀ e, ScopedEquation.Satisfied θ (δ.underlyingEquation e)) :
+    ∀ e, ScopedEquation.Satisfied
+      (ScopedTerm.representativeConjugateSubst h.vertex
+        (fun v => ρ (δ.diagram.presentation.map.vertex v)) θ)
+      (ε.underlyingEquation e) := by
+  let ν := fun v => ρ (δ.diagram.presentation.map.vertex v)
+  intro e
+  let e' := h.edge.backward e
+  have hc := h.equation_correspondence ρ hraw e'
+  change
+    ScopedEquation.representativeTransport h.vertex ν
+      (δ.underlyingEquation e') =
+        ε.underlyingEquation (h.edge.forward e') ∨
+    ScopedEquation.representativeTransport h.vertex ν
+      (δ.underlyingEquation e') =
+        ⟨(ε.underlyingEquation (h.edge.forward e')).rhs,
+         (ε.underlyingEquation (h.edge.forward e')).lhs⟩ at hc
+  have hs := ScopedEquation.representativeTransport_satisfied
+    h.vertex ν θ (δ.underlyingEquation e') (hθ e')
+  rcases hc with hc | hc
+  · rw [hc] at hs
+    simpa only [e', h.edge.rightInv] using hs
+  · rw [hc] at hs
+    change ScopedTerm.subst
+        (ScopedTerm.representativeConjugateSubst h.vertex ν θ)
+        (ε.underlyingEquation (h.edge.forward e')).rhs =
+      ScopedTerm.subst
+        (ScopedTerm.representativeConjugateSubst h.vertex ν θ)
+        (ε.underlyingEquation (h.edge.forward e')).lhs at hs
+    have hflip := hs.symm
+    simpa only [e', h.edge.rightInv] using hflip
+
+/-- The converse transports ANY target solution back to the source,
+not merely the principal target solution. This establishes a genuine
+bijection between the two complete equation-solution spaces. -/
+theorem DiagramOverIso.solutions_transport_backward
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIso δ ε)
+    (ρ : Nat → VariablePermutation)
+    (hraw : renameRawConstellation ρ δ.raw = ε.raw)
+    (η : Fin ε.diagram.presentation.graph.vertexCount →
+       Nat → ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e)) :
+    ∀ e, ScopedEquation.Satisfied
+      (ScopedTerm.representativeConjugateSubst h.vertex.symm
+        (fun w => (ρ (δ.diagram.presentation.map.vertex
+          (h.vertex.backward w))).symm) η)
+      (δ.underlyingEquation e) := by
+  let ν := fun v => ρ (δ.diagram.presentation.map.vertex v)
+  intro e
+  have hc := h.equation_correspondence ρ hraw e
+  change
+    ScopedEquation.representativeTransport h.vertex ν
+      (δ.underlyingEquation e) =
+        ε.underlyingEquation (h.edge.forward e) ∨
+    ScopedEquation.representativeTransport h.vertex ν
+      (δ.underlyingEquation e) =
+        ⟨(ε.underlyingEquation (h.edge.forward e)).rhs,
+         (ε.underlyingEquation (h.edge.forward e)).lhs⟩ at hc
+  have hs : ScopedEquation.Satisfied η
+      (ScopedEquation.representativeTransport h.vertex ν
+        (δ.underlyingEquation e)) := by
+    rcases hc with hc | hc
+    · rw [hc]
+      exact hη (h.edge.forward e)
+    · rw [hc]
+      change ScopedTerm.subst η
+          (ε.underlyingEquation (h.edge.forward e)).rhs =
+        ScopedTerm.subst η
+          (ε.underlyingEquation (h.edge.forward e)).lhs
+      exact (hη (h.edge.forward e)).symm
+  exact ScopedEquation.representativeTransport_reflects
+    h.vertex ν η (δ.underlyingEquation e) hs
+
+/-- A principal solution of the complete source-diagram problem
+transports to a PRINCIPAL solution of the complete target-diagram
+problem, for any alpha-related raw representatives and any labelled
+undirected diagram isomorphism. -/
+def DiagramOverIso.principalProblemSolution_transport
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIso δ ε)
+    (ρ : Nat → VariablePermutation)
+    (hraw : renameRawConstellation ρ δ.raw = ε.raw)
+    (u : δ.PrincipalProblemSolution) :
+    ε.PrincipalProblemSolution := by
+  let p := fun e : Fin δ.diagram.presentation.graph.edgeCount =>
+    δ.underlyingEquation e
+  let q := fun e : Fin ε.diagram.presentation.graph.edgeCount =>
+    ε.underlyingEquation e
+  let source : ScopedEquation.PrincipalFamilySolution p :=
+    { substitution := u.substitution
+      solves := u.solves
+      principal := u.principal }
+  let ν : Fin δ.diagram.presentation.graph.vertexCount →
+      VariablePermutation :=
+    fun v => ρ (δ.diagram.presentation.map.vertex v)
+  let output := ScopedEquation.PrincipalFamilySolution.transport_of_solution_equiv
+    p q h.vertex ν source
+    (h.solutions_transport_forward ρ hraw)
+    (h.solutions_transport_backward ρ hraw)
+  exact {
+    substitution := output.substitution
+    solves := output.solves
+    principal := output.principal
+  }
+
 end TranscendentalSyntax.SourceStellar
