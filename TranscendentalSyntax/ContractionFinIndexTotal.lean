@@ -30,9 +30,9 @@ def FiniteMultigraph.nonloopContractedVertexIso
     ⟨g.target e₀, hne.symm⟩
   refine {
     forward := fun k =>
-      let p := omission.forward k
-      if ht : p.val = g.target e₀ then .inr ()
-      else .inl ⟨p.val, p.property, ht⟩
+      if ht : (omission.forward k).val = g.target e₀ then .inr ()
+      else .inl ⟨(omission.forward k).val,
+        (omission.forward k).property, ht⟩
     backward := fun
       | .inr _ => omission.backward target
       | .inl p => omission.backward ⟨p.val, p.property.1⟩
