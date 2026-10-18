@@ -18,6 +18,20 @@ quotient-level output equivalence are separate requirements.
 
 namespace TranscendentalSyntax.SourceStellar
 
+private theorem indexedRay_value_cast
+    {σ : Signature} {Φ : RawConstellation σ} {i j : Nat}
+    (h : i = j) (r : IndexedRay Φ j) :
+    (h.symm ▸ r).value = r.value := by
+  cases h
+  rfl
+
+private theorem indexedRay_position_cast
+    {σ : Signature} {Φ : RawConstellation σ} {i j : Nat}
+    (h : i = j) (r : IndexedRay Φ j) :
+    (h.symm ▸ r).index.val = r.index.val := by
+  cases h
+  rfl
+
 /-- Apply independent occurrence-local alpha-renaming and then
 reindex diagram vertices. The source and target scope types may
 be different. -/
@@ -89,13 +103,23 @@ theorem DiagramOverIso.scopedFreeRayTerm
         ε.diagram.presentation.map.vertex (h.vertex.forward v) :=
           h.starLabel v
       _ = ε.diagram.presentation.map.vertex w := congrArg _ hv
+  let s' : IndexedRay ε.raw
+      (δ.diagram.presentation.map.vertex v) :=
+    hidx.symm ▸ s.ray
+  have hpos' : r.ray.index.val = s'.index.val := by
+    change r.ray.index.val = (hidx.symm ▸ s.ray).index.val
+    rw [indexedRay_position_cast hidx s.ray]
+    exact hpos
   have hval :
       Term.rename
         (ρ (δ.diagram.presentation.map.vertex v)).forward
         r.ray.value = s.ray.value := by
-    cases hidx
-    exact IndexedRay.value_eq_renamed ρ hraw
-      r.ray s.ray hpos
+    calc
+      Term.rename
+          (ρ (δ.diagram.presentation.map.vertex v)).forward
+          r.ray.value = s'.value :=
+        IndexedRay.value_eq_renamed ρ hraw r.ray s' hpos'
+      _ = s.ray.value := indexedRay_value_cast hidx s.ray
   unfold ScopedTerm.representativeTransport
     DiagramOver.FreeRayWitness.scopedTerm
   rw [ScopedTerm.renameLocal_fromTerm,
