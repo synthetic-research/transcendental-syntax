@@ -23,6 +23,22 @@ structure ScopeCode (ι : Type) where
   injective : ∀ {v w : ι} {x y : Nat},
     encode v x = encode w y → v = w ∧ x = y
 
+/-- Countable occurrence-index types admit a collision-free source
+variable assignment using the standard constructive Encodable pair
+codec. This is not an arbitrary additional mathematical hypothesis. -/
+def ScopeCode.ofEncodable (ι : Type) [Encodable ι] : ScopeCode ι where
+  encode := fun v x => Encodable.encode (v, x)
+  injective := by
+    intro v w x y h
+    have heq : (v, x) = (w, y) :=
+      Encodable.encode_injective h
+    exact ⟨congrArg Prod.fst heq, congrArg Prod.snd heq⟩
+
+/-- Every finite vertex set has a concrete, provably injective
+occurrence/local-variable coding into Nat. -/
+def ScopeCode.forFin (n : Nat) : ScopeCode (Fin n) :=
+  ScopeCode.ofEncodable (Fin n)
+
 /-- Genuine source term obtained by recoding each scoped variable
 using the supplied injective name allocation. -/
 def ScopedTerm.toSource {σ : Signature} {ι : Type}
