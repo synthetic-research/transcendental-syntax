@@ -68,6 +68,20 @@ The graph-topology and two *local star* branches of the thesis's §49.33 have no
 
 These are mathematical fragments, not a reconstructed `PresentedDiagram` or a proof of §§49.37–49.38. They do **not** resolve the printed loop-edge incidence ambiguity, the global `free(δ)` degree formula, or deletion of a source template index still referenced by another occurrence.
 
+## Later formal contraction checkpoint (18 October 2026)
+
+The source-only implementation has now distinguished:
+
+- A fully checked **contracted graph carrier** with exact surviving edge identities, graph-walk/connectedness preservation and a separate selected-self-loop vertex bijection.
+- A **certified Fin-reindexed `FiniteMultigraph` conditional on explicit bijections** of the contracted vertex/edge inventories. General existence of those certificates is not yet proved.
+- A bijection of all surviving old occurrence ports to contracted ray ports, and an exact bijection of **occurrence-free** rays together with equality of their complete coloured source terms under old-scope substitution. `ContractionStarTerms.lean` checks that every retained edge end reads a valid source ray and that the lookup value is witness-independent. This does not resolve the displayed **global degree** formula for `free(δ)` in §49.21.
+- A conditional theorem that literal global deletion of selected source-template labels strands any unaffected vertex that uses the same template. This is a **typed statement**, not an unconditional fixture.
+- Two explicitly **candidate**, mathematically distinct source-template policies: (i) keep all old templates and adjoin an unused label, assuming such a label exists; (ii) a **total countable reindexing** `i ↦ i+1` that preserves every old template at a positive index and reserves `0` for the fused star. The second works even for a constellation with full `Nat` support, transports the original dependency-edge and diagram-presentation witnesses with ray positions and duality unchanged, and proves that every *contracted vertex* has a defined label.
+
+Neither candidate source-index policy is derived from §49.33's printed formula; changing an ambient constellation's support may change its dependency graph and the status of saturation. The current `SourceDiagram` quotient identifies independent variable α-renaming and labelled graph isomorphism, **not arbitrary source-template index permutations**. Thus source-index-shift *equivalence* is a separate mathematical question.
+
+The missing step remains the construction of the **actual fused `RawStar`** (including repacking old occurrence-scoped variables into Nat), reconstruction/duality of **every updated link** over the new raw constellation, and then source-diagram and actualisation invariance. See [detailed proof-status ledger](contraction-proof-status.md). No proof of thesis §§49.37–49.38 is claimed.
+
 ## Immediate research disposition
 
 1. **Source-fidelity first:** specify the thesis's indexed template ray and occurrence-level per-vertex injection separately; inspect the global-vs-local free-ray distinction against actualisation and source examples.
