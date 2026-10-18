@@ -81,12 +81,23 @@ for well-formed stellar links.
 
 A stable threshold has also been proved: above some finite fuel budget,
 every later run returns the same definitive success/refutation status.
-The threshold is not yet given by a computable numerical formula, and
-there is no verified fuel-free executable API or canonical actualisation. See [Study 21 solution and residual
-transport](docs/study21-residual-correspondence.md),
+The fuel-free executable `TotalExecutableUnifier.solve` subsequently
+replaced the need to supply that budget: it computes its variable bound
+from the input and terminates by the verified well-founded recursion.
+
+`PrincipalActualisation.principal_residual_mutual_instances` now proves
+that any two principal unifiers give mutually instantiable residual rays
+at corresponding indexed ports, with one shared substitution in each
+direction. The executable solver's result has this same invariance.
+This does **not yet prove** alpha-equivalence by variable permutation,
+canonical residual-list identity, or execution-witness multiplicity.
+
+See [Study 21 solution and residual transport](docs/study21-residual-correspondence.md),
 [finite principal unification](docs/study21-finite-principal-unification.md),
 [certified unification decisions](docs/study21-certified-unification-decisions.md),
-and [finite termination and sufficient fuel](docs/study21-unification-termination.md).
+[finite termination](docs/study21-unification-termination.md),
+[total executable unification](docs/study21-total-executable-unification.md),
+and [principal residual invariance](docs/study21-principal-actualisation.md).
 
 ## Build
 
