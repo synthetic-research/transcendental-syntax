@@ -35,12 +35,13 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `Fusion` | Principal single-equation unifier; indexed remainder; solvability correspondence; and composition of a principal remainder solution into a principal whole-family solution | `EquationRenaming` |
 | `FusionPorts` | Source ray-port survival under a candidate contraction, literal residual trace iff safety, and 2020 ray-injectivity sufficiency | `RayInjectivity` |
 | `Actualisation` | Principal whole-problem solution, exact free-ray output index, witnessed coloured residuals, universal instance property, and sequential/composed principal fusion equality on free-ray terms | `Fusion`, `FreeRays` |
+| `FusionStar` | Occurrence-scoped local fused-star indexed rays; exact unique surviving-position correspondence for non-loop edges; coloured substitution composition; restricted port trace | `Actualisation`, `FusionPorts` |
 | `Examples` | Independent source syntax/diagram fixtures | `Diagrams` |
 | `SaturationExamples` | Permissive/ray-injective extension, correctness, and shared-port fusion counterexamples | `Correctness`, `RayInjectiveSaturation`, `FusionPorts` |
 
 All source imports are one-way; source modules never import `FiniteModel`. The root `TranscendentalSyntax.lean` is an aggregate import, not a mathematical source or an adequacy proof.
 
-**Current status:** the flat primary theory contains 25 mathematical modules after adding independent `Fusion.lean`, `FusionPorts.lean` and `Actualisation.lean` (up from the 21 modules at completion of the structural audit). The 100 provisional `FiniteModel/` modules are untouched. Neither new file is an adequacy wrapper around that legacy model.
+**Current status:** the flat primary theory contains 26 mathematical modules after adding independent `Fusion.lean`, `FusionPorts.lean` and `Actualisation.lean` (up from the 21 modules at completion of the structural audit). The 100 provisional `FiniteModel/` modules are untouched. These additions are not adequacy wrappers around that legacy model.
 
 ## Changes and reasons
 
