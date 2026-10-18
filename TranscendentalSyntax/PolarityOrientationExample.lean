@@ -1,5 +1,6 @@
 import TranscendentalSyntax.PolaritySubstitution
 import TranscendentalSyntax.SelectiveColourErasure
+import TranscendentalSyntax.ActiveColourErasure
 
 /-!
 # Oriented opposite equations can yield different coloured witnesses
@@ -47,6 +48,32 @@ theorem erased_selected_equation :
 private def θRight : Nat → Term σ
   | 1 => positiveG
   | x => .var x
+
+/-- At this stage, only ±f are active. The internal ±g are
+    retained as ordinary, distinguishing constructors. -/
+private def activeF : Nat → Bool
+  | 0 => true
+  | _ => false
+
+/-- Two otherwise different candidate erasures happen to coincide
+    *on this particular input*. They are not extensionally equal. -/
+theorem stage_agrees_outer_on_selected_left :
+    Term.eraseActive activeF negativeF =
+      Term.eraseOuter negativeF := by
+  rfl
+
+theorem stage_agrees_outer_on_selected_right :
+    Term.eraseActive activeF positiveF =
+      Term.eraseOuter positiveF := by
+  rfl
+
+/-- An active-±f first stage admits an ordinary equation solution
+    which preserves the +g subterm. This matches thesis §49.50's
+    *example*, but is not the thesis's published §49.27 operation. -/
+theorem active_f_stage_unifies :
+    Term.subst θRight (Term.eraseActive activeF negativeF) =
+      Term.subst θRight (Term.eraseActive activeF positiveF) := by
+  rfl
 
 /-- Erasing only the pair of *outer selected* f-polarities gives
     ordinary equality with positive g still present in the argument.
