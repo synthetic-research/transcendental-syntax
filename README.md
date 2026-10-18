@@ -26,9 +26,17 @@ The **finite fixed-port model** is intentionally not identified with unrestricte
 
 `ChordCoverage` proves that each original link belongs either to the selected tree (up to orientation) or to the translated chord list, with no extra candidate chords.
 
-**Still open:** the final extensional-equivalence theorem identifying the generated tree-and-chord diagram with the fully reindexed original graph. Semantic transport of joint unification, general MGU actualization, indexed execution-witness multiplicity, and exponential-cut adequacy remain separate.
+### Study 20: finite structural generative completeness
 
-See [certified chord extraction](docs/study20-certified-chords.md) and [tree extraction](docs/study20-certified-tree-extraction.md) for exact hypotheses and proof boundaries.
+`Study20Completeness.finite_connected_diagram_generates` now proves that the completely certified operational output is **equivalent to the fully reindexed original source diagram**, with identical reindexed template inventories and the same undirected ray-pair incidence, regardless of edge-list order or individual endpoint reversals.
+
+`CorrectnessReindexing.finite_source_generated_correct_iff` further proves that **joint occurrence-scoped unification correctness holds for the original input if and only if it holds for the generated output**. Structural generation requires only locally compatible links, not global joint unifiability.
+
+The full finite converse is verified for **connected, valid-index, ray-injective, locally compatible source diagrams whose links join distinct occurrences**. This is a precise restricted operational theorem, not full Eng–Seiller stellar-execution adequacy.
+
+**Still open:** admitting same-occurrence internal links, verifying canonical MGU actualization, indexed execution-witness multiplicity, typed/exponential-cut adequacy, and the comparison to the complete abstract stellar calculus.
+
+See [Study 20 finite completeness and correctness transport](docs/study20-correspondence-completeness.md), [certified chord extraction](docs/study20-certified-chords.md), and [tree extraction](docs/study20-certified-tree-extraction.md).
 
 ## Build
 
