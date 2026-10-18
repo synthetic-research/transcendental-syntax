@@ -61,3 +61,4 @@ import TranscendentalSyntax.FiniteUnification
 import TranscendentalSyntax.ScopedUnification
 import TranscendentalSyntax.PrincipalResidual
 import TranscendentalSyntax.ScopedUnificationExamples
+import TranscendentalSyntax.ExecutableUnifier
