@@ -32,13 +32,14 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `EquationTransport` | Solution transport under vertex/edge reindexing | `EquationRenaming` |
 | `EquationInvariance` | Actual selected-ray correspondence across α/graph isomorphisms, complete diagram-isomorphism solvability, quotient-lifted correctness | `EquationTransport`, `Correctness` |
 | `Fusion` | Principal unifier of one edge; substitution propagation and global solvability correspondence for the remaining equations | `EquationRenaming` |
+| `FusionPorts` | Source ray-port survival under a candidate contraction, literal residual trace iff safety, and 2020 ray-injectivity sufficiency | `RayInjectivity` |
 | `Actualisation` | Principal whole-problem solution, exact free-ray output index, witnessed coloured residuals and universal substitution instance property | `Fusion`, `FreeRays` |
 | `Examples` | Independent source syntax/diagram fixtures | `Diagrams` |
-| `SaturationExamples` | Permissive/ray-injective extension and correctness counterexamples | `Correctness`, `RayInjectiveSaturation` |
+| `SaturationExamples` | Permissive/ray-injective extension, correctness, and shared-port fusion counterexamples | `Correctness`, `RayInjectiveSaturation`, `FusionPorts` |
 
 All source imports are one-way; source modules never import `FiniteModel`. The root `TranscendentalSyntax.lean` is an aggregate import, not a mathematical source or an adequacy proof.
 
-**Current status:** the flat primary theory contains 23 mathematical modules after adding independent `Fusion.lean` and `Actualisation.lean` (up from the 21 modules at completion of the structural audit). The 100 provisional `FiniteModel/` modules are untouched. Neither new file is an adequacy wrapper around that legacy model.
+**Current status:** the flat primary theory contains 24 mathematical modules after adding independent `Fusion.lean`, `FusionPorts.lean` and `Actualisation.lean` (up from the 21 modules at completion of the structural audit). The 100 provisional `FiniteModel/` modules are untouched. Neither new file is an adequacy wrapper around that legacy model.
 
 ## Changes and reasons
 
@@ -59,6 +60,6 @@ These are declaration-preserving reorganizations: the existing `TranscendentalSy
 
 ## Research gates not discharged by this refactor
 
-Full 2023 thesis fidelity, ambiguity in 2022's one-way α-renaming wording, and 2020 versus 2022 admissibility/correctness/execution compatibility remain open. The equation-reduction part of fusion and witness-indexed principal actualisation have now been proved in `Fusion` and `Actualisation`; contracted-diagram fusion, canonical residual quotient/actualisation invariance, source execution and executable-model adequacy remain unproved. A green Lean build verifies the present statements, not published-calculus completeness.
+Full 2023 thesis fidelity, ambiguity in 2022's one-way α-renaming wording, and 2020 versus 2022 admissibility/correctness/execution compatibility remain open. The equation-reduction part of fusion and witness-indexed principal actualisation have been proved in `Fusion` and `Actualisation`. `FusionPorts` and the permissive two-edge fan also establish a **non-totality obstruction for literal port-preserving residuals** of 2022-correct diagrams. Contracted-diagram fusion (with an explicit rule for shared consumed rays), canonical residual quotient/actualisation invariance, source execution and executable-model adequacy remain unproved. A green Lean build verifies the present statements, not published-calculus completeness.
 
 Future namespace simplification is a **separate** change requiring an API collision audit. No alias layer or mandatory migration path from `FiniteModel` should be introduced merely for organizational reasons.
