@@ -198,4 +198,34 @@ theorem underlyingEquation_renameRaw
     rw [ScopedTerm.renameLocal_fromTerm]
     rw [← δ.presentation.map.preservesTarget e]
 
+
+/-- Independent source-star alpha-renamings preserve *solvability of
+the actual source diagram's underlying problem*, not merely
+solvability of arbitrary syntactically renamed equation lists.
+
+Both diagrams have the same finite vertex and edge occurrences; the
+ambient alpha constellation is unchanged by \`quotientOfRaw_rename\`.
+Graph *reindexing* is an independent theorem still required before
+this property descends to the full source-diagram quotient. -/
+theorem equationsSolvable_renameRaw
+    {σ : Signature} (Φ : RawConstellation σ)
+    (A : Bool → Nat → Prop)
+    (ρ : Nat → VariablePermutation)
+    (δ : PresentedDiagram Φ A) :
+    (presentedDiagramOver (δ.rename Φ A ρ)).equationsSolvable ↔
+      (presentedDiagramOver δ).equationsSolvable := by
+  let ν : Fin δ.presentation.graph.vertexCount →
+      VariablePermutation :=
+    fun v => ρ (δ.presentation.map.vertex v)
+  let d := presentedDiagramOver δ
+  let dr := presentedDiagramOver (δ.rename Φ A ρ)
+  have heq : (fun e => dr.underlyingEquation e) =
+      (fun e => ScopedEquation.renameLocal ν (d.underlyingEquation e)) := by
+    funext e
+    exact underlyingEquation_renameRaw Φ A ρ δ e
+  change ScopedEquation.FamilySolvable (fun e => dr.underlyingEquation e) ↔
+    ScopedEquation.FamilySolvable (fun e => d.underlyingEquation e)
+  rw [heq]
+  exact ScopedEquation.familySolvable_renameLocal_iff ν _
+
 end TranscendentalSyntax.SourceStellar
