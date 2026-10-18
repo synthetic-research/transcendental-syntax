@@ -147,3 +147,101 @@ This case is best understood as a **failure of closure under the declared reduct
 The 2022 Def. 2.22 description claims its constructed result is another diagram; for this *correct, objective/subjective mixed path* it cannot be a valid diagram under the same Definition 2.11 dependency relation if all surviving edges are retained and the stated coloured rays are produced. This is a **direct definition-level conditional non-totality result** against the full 2022 grammar, **not** a checked formal counterexample to every result of the 2026 thesis.
 
 For the thesis, the next primary-source decision is whether its §49.30 uses *underlying* unification (as its diagram correctness and figures suggest), *compatible-head* unification (as §49.7 suggests), or an otherwise specified reduction. Under the literal coloured syntactic equality reading, even the selected `+f(X)` / `−f(g)` fusion has no substitution; under either intended non-literal reading with `X↦g`, the retained edge fails compatible duality. **Neither branch is silently reconciled here.**
+
+
+## 11. Discharging the fixed-ray compatibility bridge: an existential duality equivalence
+
+This is **our mathematical derivation**, not a theorem explicitly stated in these words in either publication.
+
+Let \(\mathrm{op}\) act on every function symbol of a polarised term (neutral symbols and variables are fixed; positive and negative variants are exchanged). Write \(t\asymp u\) when the two already-instantiated term trees have identical branching and corresponding function-symbol heads obey the thesis's §48.2 compatibility relation (same underlying symbol and either both neutral or opposite-coloured), with identical variables at corresponding leaves. Then a straightforward structural induction gives
+
+\[
+ t\asymp u\quad\Longleftrightarrow\quad t=\mathrm{op}(u).
+\]
+
+Crucially, \(\mathrm{op}(\theta(u))\) need **not** equal \(\theta(\mathrm{op}(u))\) for an arbitrary substitution \(\theta\) assigning **coloured terms** to variables. We therefore **must not** assert the same substitution witnesses the two definitions.
+
+**Lemma (existential equivalence after renaming apart).** Suppose the variable supports of two rays \(r,s\) are disjoint, as in an α-unification problem with independently renamed sides. Then
+
+\[
+\begin{split}
+ &\exists\theta,\ \theta(r)\asymp\theta(s)\\
+ &\qquad\Longleftrightarrow\quad
+ \exists\eta,\ \eta(r)=\eta(\mathrm{op}(s)).
+\end{split}
+\]
+
+**Proof, left-to-right.** From \(\theta(r)\asymp\theta(s)\), obtain \(\theta(r)=\mathrm{op}(\theta(s))\). Define \(\eta(x)=\theta(x)\) for variables occurring in \(r\), and \(\eta(y)=\mathrm{op}(\theta(y))\) for variables occurring in \(s\). These clauses are consistent because the variable supports are disjoint. Extend \(\eta\) arbitrarily outside the union. Simultaneous first-order substitution implies \(\eta(r)=\theta(r)\) and \(\eta(\mathrm{op}(s))=\mathrm{op}(\theta(s))\); therefore \(\eta\) unifies \(r\) with \(\mathrm{op}(s)\).
+
+**Proof, right-to-left.** Reverse the construction: define \(\theta(x)=\eta(x)\) on \(r\)'s variables and \(\theta(y)=\mathrm{op}(\eta(y))\) on \(s\)'s variables. Then \(\theta(r)=\eta(r)=\eta(\mathrm{op}(s))=\mathrm{op}(\theta(s))\), so \(\theta(r)\asymp\theta(s)\). \(\square\)
+
+The source-specific requirements that **both rays contain selected colours** (2022 Definition 2.11) or are **polarised** (thesis §49.7) are independent eligibility predicates and must be added **identically on both sides**. This lemma does not equate the sources' possibly different selected-colour eligibility conditions. It establishes the compatibility/unification algebra after source-appropriate eligibility.
+
+**Why α-scoping matters:** the proof uses the disjointness of the two rays' variables. For example, without renaming apart, \(+h(X,-g)\) and \(-h(+g,X)\) admit an *opposite-normalized* unifier \(X\mapsto-g\), but admit **no single compatible-head substitution using the same raw \(X\) on both sides**. The source's α-renaming rule prevents that misleading difference.
+
+**Qualification:** the thesis's §49.7 does not give a complete standalone inductive definition of \(\asymp\) at the term level; the pointwise-compatible reading above is a **precise proposed interpretation**, motivated by §48.2 and §49.9. The lemma therefore settles equivalence **under that interpretation** (not the author-intended meaning of every notational shortcut in §49.30).
+
+## 12. Stronger path: even one common *coloured* witness cannot save fusion
+
+The earlier path in §1 used \(B=[g,-f(g)]\). Change **only one ray** to produce this *strengthened* fixture:
+
+\[
+\begin{array}{c|l}
+\text{template }A & [\,+f(X),\ +h(X),\ g\,]\\
+\text{template }B & [\,g,\ -f(-g)\,]\\
+\text{template }C & [\,-h(-g)\,].
+\end{array}
+\]
+
+Keep the **same three-vertex path** and selected links \(e_f:(A,0)\leftrightarrow(B,1)\), \(e_h:(A,1)\leftrightarrow(C,0)\). The different endpoint-position numbers and source-template labels, local ray injectivity, absence of loops, and globally free neutral rays are unchanged.
+
+**The entire original *coloured* edge family is now jointly satisfiable by ONE substitution:**
+
+\[
+ \tau(X)=+g,\qquad
+ \tau(+f(X))=+f(+g)=\tau(\mathrm{op}(-f(-g))),\qquad
+ \tau(+h(X))=+h(+g)=\tau(\mathrm{op}(-h(-g))).
+\]
+
+Hence there is no original per-edge *coloured witness disagreement*. Both edges can simultaneously satisfy the 2022 printed opposite-ray equations. In particular, adding the seemingly natural premise *"all original links admit one jointly consistent coloured duality witness"* does **not** exclude this fixture.
+
+**Nevertheless the colour-erased underlying problem still is**
+
+\[
+ P(\delta)=\{\,f(X)=f(g),\ h(X)=h(g)\,\}.
+\]
+
+Its selected equation has the **principal underlying** substitution \(\mu(X)=g\), forced at this variable. The first fusion then produces \(+h(g)\) in the fused star while preserving the still-unconsumed \(-h(-g)\) in template \(C\). Thus
+
+\[
+ +h(g)\not\bowtie -h(-g)
+\]
+
+for the printed 2022 Definition 2.11: its opposite-normalized equation compares the two different **ground constructors** \(g\) and \(+g\). The compatible-head reading also fails (neutral \(g\) versus negative \(-g\)). The remaining *erased* equation is the true reflexive equality \(h(g)=h(g)\).
+
+**This fixture explicitly separates three notions:**
+
+1. every originally selected link individually admits a coloured duality witness;
+2. **all** links also admit **one common coloured duality witness** \(\tau(X)=+g\);
+3. the principal unifier \(\mu(X)=g\) of the *erased* problem is **not** a coloured duality witness and destroys residual duality.
+
+It follows that **mere joint coloured-witness existence is insufficient** to derive closure of source-valid diagrams under the prescribed erased-MGU contraction. A possible stronger repair condition would have to explicitly relate the coloured witness to the *specific erased-MGU action*, or change how fusion lifts/reconstructs polarities. Those would be new hypotheses/rules; neither is established as a source requirement.
+
+**Algebraic verification performed independently in this research turn:** a small free-term constructor computation checked equality of both opposite-normalized original equations under \(\tau\), both underlying equations under \(\mu\), and failure of opposite-normalized residual duality under \(\mu\). This is a reproducible symbolic calculation, **not a Lean formal proof** of full diagram membership or the 2022/thesis theorem.
+
+### Status relative to the published material
+
+- **2022 paper:** Definition 2.11 and Definition 2.22 jointly produce the above conflict **if** Definition 2.22 is applied to the general nested-colour ray grammar of Definition 2.2 and retains the original surviving edge. The paper explicitly says its development uses **prefix-coloured rays only** (p. 9). The example is *outside that worked fragment*, so do not call this an established counterexample to the paper's MLL results or infer an authorial erratum.
+- **2026 thesis:** §§48.6–48.10 **explicitly** distinguish subjective rays with internal colours and §49.34 correctness is erased-problem solvability. Under the *proposed* pointwise-compatible interpretation of §49.7 and the source-stated local substitution of §§49.30/49.33, the strengthened path is a countermodel to closure of the claimed source-diagram contraction. Full source theorem refutation still requires resolving how §49.30's printed unifier applies to opposite-polarity symbols, as well as the global constellation update/domain notation.
+
+The new insight is **not** that the coloured constraints themselves are inconsistent; in this stronger example they are perfectly consistent. It is that the stated *erasure followed by principal unification* does not preserve their solution.
+
+## 13. Next mathematical decision
+
+The most discriminating next step is **not** to add a "global coloured coherence" premise; §12 shows it would be inadequate. Instead, decide among three rigorously different theories:
+
+- **Objective-fragment restriction**: prove closure of *surviving dependency edges* for rays with head colours only and neutral arguments under a neutral-valued principal unifier (the conditional lemma in §9), then separately prove or refute graph contraction closure.
+- **Coloured-solution lifting**: specify whether each uncoloured MGU \(\mu\) can be decorated into a coloured substitution that maintains **every** remaining duality condition, with explicit existence/failure criteria; such a lifted operation is **not** the printed erased-MGU action.
+- **Dynamic interaction instead of precommitted diagrams**: compute available dual matches afresh after every fusion, without the claim that every original selected link survives as a valid edge. This differs from Definition 2.22's diagram-reduction proof obligation and from §49.33's contraction graph, even if it is meaningful as an independent computation model.
+
+Which route reconstructs Girard's analytic operation plus test-induced logical correctness is a later research issue; none currently establishes Synthetic's semantic representation hypothesis.
