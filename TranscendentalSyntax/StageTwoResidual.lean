@@ -959,4 +959,47 @@ theorem candidate_embedding_is_iso
   obtain ⟨hl, hr⟩ := candidate_incidence_complete f hi
   exact incidence_complete_embedding_is_iso f hl hr
 
+
+/-!
+## Complete saturation in the explicitly ray-injective source quotient
+
+The representative-level edge exclusion proves that ANY connected
+ray-injective extension of the chosen diagram is a diagram isomorphism.
+Here that property is transported to the canonical source-diagram
+quotient; a particular raw presentation is not privileged.
+This is deliberately NOT a claim about Eng's different §49.21
+free-ray formula or about the full hyperexecution multiset.
+-/
+
+private def candidateClass :
+    RayInjectiveDiagram (quotientOfRaw stageTwoRaw) C :=
+  ⟨sourceDiagramOf δ, rayInjective⟩
+
+/-- The checked Gamma2 two-vertex, one-g-edge diagram is structurally
+saturated among all finite connected RAY-INJECTIVE diagrams over
+the same alpha-quotiented Gamma2, including unbounded repetition
+of the available source star templates. -/
+theorem candidate_rayInjectiveSaturated :
+    RayInjectiveSaturated candidateClass := by
+  intro e hext
+  have hext' : SourceExtension candidateClass.val e.val := hext
+  obtain ⟨δ', ε', hd, he, ⟨f⟩⟩ := hext'
+  have hchosen : sourceDiagramOf δ = candidateClass.val := rfl
+  obtain ⟨g⟩ : Nonempty (DiagramEmbedding δ ε') :=
+    sourceExtension_all_presentations hext' δ ε' hchosen he
+  have hi : DiagramRayInjective ε' := by
+    have h : (sourceDiagramOf ε').rayInjective := by
+      rw [he]
+      exact e.property
+    exact h
+  obtain ⟨iso⟩ := candidate_embedding_is_iso g hi
+  have hEq : e.val = candidateClass.val := by
+    calc
+      e.val = sourceDiagramOf ε' := he.symm
+      _ = sourceDiagramOf δ := (sourceDiagram_eq_of_iso iso).symm
+      _ = candidateClass.val := hchosen
+  change SourceExtension e.val candidateClass.val
+  rw [← hEq]
+  exact sourceExtension_refl e.val
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
