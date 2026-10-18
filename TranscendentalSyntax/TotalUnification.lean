@@ -27,7 +27,7 @@ open UnificationFuelLifting
 
 /-- Compute the least fuel budget at which the existing executable
     proof-producing unifier reports a decisive status. -/
-def sufficientFuel (eqs : List (Equation Symbol)) : Nat :=
+noncomputable def sufficientFuel (eqs : List (Equation Symbol)) : Nat :=
   (DecisiveSearch.find (fun n => Decisive n eqs) (UnificationFuel.exists_decisive eqs)).val
 
 /-- The automatically chosen fuel budget never expires. -/
@@ -43,7 +43,7 @@ inductive Result (eqs : List (Equation Symbol)) where
 
 /-- Decide finite first-order unification with no fuel parameter and
     no inconclusive branch. Each result carries a proof certificate. -/
-def decide (eqs : List (Equation Symbol)) : Result eqs := by
+noncomputable def decide (eqs : List (Equation Symbol)) : Result eqs := by
   let fuel := sufficientFuel eqs
   have h : Decisive fuel eqs := sufficientFuel_spec eqs
   cases hresult : decideFuel fuel eqs with
@@ -73,7 +73,7 @@ inductive Status where
   | impossible
   deriving DecidableEq, Repr
 
-def status (eqs : List (Equation Symbol)) : Status :=
+noncomputable def status (eqs : List (Equation Symbol)) : Status :=
   match decide eqs with
   | .solved _ _ => .solved
   | .impossible _ => .impossible
