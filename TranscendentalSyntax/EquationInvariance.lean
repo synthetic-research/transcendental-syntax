@@ -1,4 +1,5 @@
 import TranscendentalSyntax.EquationPortIdentity
+import TranscendentalSyntax.CorrectnessVariants
 
 /-!
 # Invariance of underlying equations under diagram isomorphism
