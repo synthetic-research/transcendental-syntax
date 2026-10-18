@@ -211,4 +211,87 @@ theorem DiagramOver.loopCanonicalFreeRay_value
   rw [hsub]
   rfl
 
+
+/-!
+## Complete principal selected-edge/remainder fusion at the new ray
+
+Specializing the exact canonical fused-position theorem to the
+principal solution produced by equation-family fusion yields a
+big-step/small-step commuting square IN THE REAL canonical fused
+RawStar. The source Dual edge-reconstruction obligation remains
+separate.
+-/
+
+/-- For non-loop fusion, the actual new finite source star evaluated
+under the global composed principal solution contains, at the UNIQUE
+new position of any old free endpoint ray, precisely the result of
+selected-edge MGU followed by principal remainder substitution. -/
+theorem DiagramOver.nonloopCanonicalFreeRay_afterEquationFusion
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hne : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
+      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
+    ∃ q : δ.FusedStarPositions e₀,
+      δ.fusedStarOriginalPort e₀ q = p.val ∧
+      (δ.nonloopCanonicalRawStar e₀
+        (DiagramOver.PrincipalProblemSolution.afterEquationFusion
+          δ e₀ u r).substitution).2
+        ((δ.nonloopFusionIndex e₀).backward q) =
+        (ScopedTerm.subst r.substitution
+          (ScopedTerm.subst u.substitution
+            (δ.freeRayTerm p))).toSource
+              (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
+      (∀ q' : δ.FusedStarPositions e₀,
+        δ.fusedStarOriginalPort e₀ q' = p.val → q' = q) := by
+  obtain ⟨q, hport, hval, huniq⟩ :=
+    δ.nonloopCanonicalFreeRay_value e₀ hne
+      (DiagramOver.PrincipalProblemSolution.afterEquationFusion δ e₀ u r)
+      p hv
+  refine ⟨q, hport, ?_, huniq⟩
+  rw [hval]
+  rw [DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
+    δ e₀ u r p]
+
+/-- Identical small-step/big-step commuting result for self-loop
+fusion: the selected edge deletes TWO positions of one original
+star, with no invented second occurrence. -/
+theorem DiagramOver.loopCanonicalFreeRay_afterEquationFusion
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀) :
+    ∃ q : δ.LoopFusedPositions e₀ hloop,
+      δ.loopFusedOriginalPort e₀ hloop q = p.val ∧
+      (δ.loopCanonicalRawStar e₀ hloop
+        (DiagramOver.PrincipalProblemSolution.afterEquationFusion
+          δ e₀ u r).substitution).2
+        ((δ.loopFusionIndex e₀ hloop).backward q) =
+        (ScopedTerm.subst r.substitution
+          (ScopedTerm.subst u.substitution
+            (δ.freeRayTerm p))).toSource
+              (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
+      (∀ q' : δ.LoopFusedPositions e₀ hloop,
+        δ.loopFusedOriginalPort e₀ hloop q' = p.val → q' = q) := by
+  obtain ⟨q, hport, hval, huniq⟩ :=
+    δ.loopCanonicalFreeRay_value e₀ hloop
+      (DiagramOver.PrincipalProblemSolution.afterEquationFusion δ e₀ u r)
+      p hv
+  refine ⟨q, hport, ?_, huniq⟩
+  rw [hval]
+  rw [DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
+    δ e₀ u r p]
+
 end TranscendentalSyntax.SourceStellar
