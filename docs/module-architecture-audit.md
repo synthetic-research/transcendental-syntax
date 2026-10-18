@@ -18,6 +18,7 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `ConstellationQuotient` | Quotient representative existence and characterization by bijective renaming | `ConstellationRenaming` |
 | `Duality` | Selected colours, duality, duality invariance under α-renaming | `ConstellationRenaming` |
 | `Diagrams` | Dependency edges, graph homomorphisms, selected ray ports, valid diagram presentations | `Duality` |
+| `ContractionCarrier` | Selected-edge deletion, merged-vertex carrier, contracted-edge endpoints and walks; proved connectivity, including original/self-created loops | `Diagrams` |
 | `RayLinkInterpretations` | Comparison of template-indexed and diagram-occurrence-indexed simple ray-link graphs; source-admissibility identity audit | `Diagrams` |
 | `DiagramRenaming` | Transport of indexed rays, dependency edges, and diagram presentations | `Diagrams` |
 | `Indexing` | Generic invertible index maps (`IndexIso`) independent of graph and fusion semantics | — |
@@ -28,6 +29,7 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `Extension` | Source embedding preorder and ambient structural saturation | `FreeRays` |
 | `RayInjectivity` | Restricted ray-injective diagram domain and extension | `Extension` |
 | `DiagramIncidence` | Injective edge-end-to-port assignment, including both ends of a graph loop; proved equivalent to ray injectivity **on already simple diagrams** | `RayInjectivity` |
+| `ContractionIncidence` | Surviving edge-end port trace and injectivity; residual port-incidence/free-status equivalence relative to old occurrence ports | `ContractionCarrier`, `DiagramIncidence` |
 | `RayInjectiveSaturation` | Closed ⇒ saturated theorem **only for** the restricted domain | `RayInjectivity` |
 | `UnderlyingEquations` | Diagram-occurrence-scoped terms, equation family and mathematical solvability | `DiagramQuotient` |
 | `Correctness` | **Distinct** 2020/2022 presentation-level correctness criteria | `UnderlyingEquations`, `FreeRays` |
@@ -39,12 +41,13 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `FusionPorts` | Source ray-port survival under a candidate contraction, literal residual trace iff safety, and 2020 ray-injectivity sufficiency | `RayInjectivity`, `FusionPositions` |
 | `Actualisation` | Principal whole-problem solution, exact free-ray output index, witnessed coloured residuals, universal instance property, and sequential/composed principal fusion equality on free-ray terms | `Fusion`, `FreeRays` |
 | `FusionStar` | Non-loop local fused-star ray family and explicit `IndexIso` to original local surviving ray ports; coloured substitution composition; restricted port trace | `Actualisation`, `FusionPorts` |
+| `FusionLoop` | Separate single-star two-ray deletion for a selected self-loop; source ray-count equality, distinct selected positions, survivor isomorphism and coloured substitution composition | `FusionStar`, `ContractionIncidence` |
 | `Examples` | Independent source syntax/diagram fixtures | `Diagrams` |
 | `SaturationExamples` | Permissive/ray-injective extension, correctness, and shared-port fusion counterexamples | `Correctness`, `RayInjectiveSaturation`, `FusionPorts` |
 
 All source imports are one-way; source modules never import `FiniteModel`. The root `TranscendentalSyntax.lean` is an aggregate import, not a mathematical source or an adequacy proof.
 
-**Current status:** the flat primary theory also includes source-independent indexing (`Indexing`, `FusionPositions`) and thesis-motivated edge-incidence work (`DiagramIncidence`). The historical `FiniteModel/` implementation remains untouched. These additions are not adequacy wrappers around that legacy model.
+**Current status:** the flat primary theory also includes source-independent indexing (`Indexing`, `FusionPositions`) and thesis-motivated edge-incidence work (`DiagramIncidence`) plus source-neutral graph contraction (`ContractionCarrier`), surviving incidence/free-port invariance (`ContractionIncidence`), and separate one-star loop fusion (`FusionLoop`). The historical `FiniteModel/` implementation remains untouched. These additions are not adequacy wrappers around that legacy model.
 
 ## Changes and reasons
 
