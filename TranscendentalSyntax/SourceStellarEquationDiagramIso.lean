@@ -179,4 +179,36 @@ theorem DiagramOverIso.equation_correspondence
         ScopedEquation.renameLocal, DiagramOver.underlyingEquation]
         using hright
 
+
+/-- A system of unoriented equations is solvable independently of
+which endpoint is written first on each edge. The proof does not
+discard edge identities, nor assume there is any canonical orientation. -/
+theorem ScopedEquation.familySolvable_pointwise_swap_iff
+    {σ : Signature} {ι η : Type}
+    (P Q : η → ScopedEquation σ ι)
+    (h : ∀ e, P e = Q e ∨
+      P e = ⟨(Q e).rhs, (Q e).lhs⟩) :
+    ScopedEquation.FamilySolvable P ↔
+      ScopedEquation.FamilySolvable Q := by
+  constructor
+  · rintro ⟨θ, hθ⟩
+    refine ⟨θ, ?_⟩
+    intro e
+    rcases h e with hs | hs
+    · simpa [hs] using hθ e
+    · have he := hθ e
+      rw [hs] at he
+      change ScopedTerm.subst θ (Q e).rhs =
+        ScopedTerm.subst θ (Q e).lhs at he
+      exact he.symm
+  · rintro ⟨θ, hθ⟩
+    refine ⟨θ, ?_⟩
+    intro e
+    rcases h e with hs | hs
+    · simpa [hs] using hθ e
+    · rw [hs]
+      change ScopedTerm.subst θ (Q e).rhs =
+        ScopedTerm.subst θ (Q e).lhs
+      exact (hθ e).symm
+
 end TranscendentalSyntax.SourceStellar
