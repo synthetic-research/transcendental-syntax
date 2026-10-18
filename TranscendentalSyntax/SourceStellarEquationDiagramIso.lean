@@ -323,7 +323,7 @@ theorem SourceDiagram.correct2020_implies_correct2022
     d.correct2022 := by
   induction d using Quotient.inductionOn with
   | _ δ =>
-      exact correct2020_implies_correct2022 δ h
+      exact TranscendentalSyntax.SourceStellar.correct2020_implies_correct2022 δ h
 
 /-- A closed diagram cannot satisfy the 2020 correctness condition;
 this statement is now well-defined on source-diagram classes. -/
@@ -335,6 +335,6 @@ theorem SourceDiagram.closed_not_correct2020
     ¬ d.correct2020 := by
   induction d using Quotient.inductionOn with
   | _ δ =>
-      exact closed_not_correct2020 δ hc
+      exact TranscendentalSyntax.SourceStellar.closed_not_correct2020 δ hc
 
 end TranscendentalSyntax.SourceStellar
