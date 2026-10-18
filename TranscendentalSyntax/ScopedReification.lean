@@ -23,21 +23,23 @@ structure ScopeCode (ι : Type) where
   injective : ∀ {v w : ι} {x y : Nat},
     encode v x = encode w y → v = w ∧ x = y
 
-/-- Countable occurrence-index types admit a collision-free source
-variable assignment using the standard constructive Encodable pair
-codec. This is not an arbitrary additional mathematical hypothesis. -/
-def ScopeCode.ofEncodable (ι : Type) [Encodable ι] : ScopeCode ι where
-  encode := fun v x => Encodable.encode (v, x)
+/-- A completely source-local arithmetic injection for finite
+diagram occurrences: occurrence `v : Fin n` and local variable
+`x : Nat` are encoded as `n * x + v.val`.
+No Mathlib or external countability assumptions are required. -/
+def ScopeCode.forFin (n : Nat) : ScopeCode (Fin n) where
+  encode := fun v x => n * x + v.val
   injective := by
     intro v w x y h
-    have heq : (v, x) = (w, y) :=
-      Encodable.encode_injective h
-    exact ⟨congrArg Prod.fst heq, congrArg Prod.snd heq⟩
-
-/-- Every finite vertex set has a concrete, provably injective
-occurrence/local-variable coding into Nat. -/
-def ScopeCode.forFin (n : Nat) : ScopeCode (Fin n) :=
-  ScopeCode.ofEncodable (Fin n)
+    have hh := congrArg (fun z : Nat => z % n) h
+    have hv : v.val = w.val := by
+      simpa [Nat.mul_add_mod, Nat.mod_eq_of_lt v.isLt,
+        Nat.mod_eq_of_lt w.isLt] using hh
+    have hn : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le v.val) v.isLt
+    have hm : n * x = n * y := by
+      rw [hv] at h
+      exact Nat.add_right_cancel h
+    exact ⟨Fin.ext hv, Nat.mul_left_cancel hn hm⟩
 
 /-- Genuine source term obtained by recoding each scoped variable
 using the supplied injective name allocation. -/
