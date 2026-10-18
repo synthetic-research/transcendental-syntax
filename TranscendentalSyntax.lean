@@ -43,3 +43,4 @@ import TranscendentalSyntax.TreePrefixFreshness
 import TranscendentalSyntax.TreePrefixUpdate
 import TranscendentalSyntax.CertifiedTreeExtraction
 import TranscendentalSyntax.ChordSelection
+import TranscendentalSyntax.ChordStart
