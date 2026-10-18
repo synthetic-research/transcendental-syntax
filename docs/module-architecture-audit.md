@@ -30,18 +30,22 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `Correctness` | **Distinct** 2020/2022 presentation-level correctness criteria | `UnderlyingEquations`, `FreeRays` |
 | `EquationRenaming` | Local α-renaming of equation scopes and actual problem invariance for raw renaming | `UnderlyingEquations` |
 | `EquationTransport` | Solution transport under vertex/edge reindexing | `EquationRenaming` |
-| `EquationInvariance` | Indexed-ray term identity, complete diagram-isomorphism solvability, quotient-lifted correctness | `EquationTransport`, `Correctness` |
+| `EquationInvariance` | Actual selected-ray correspondence across α/graph isomorphisms, complete diagram-isomorphism solvability, quotient-lifted correctness | `EquationTransport`, `Correctness` |
+| `Fusion` | Principal unifier of one edge; substitution propagation and global solvability correspondence for the remaining equations | `EquationRenaming` |
+| `Actualisation` | Principal whole-problem solution, exact free-ray output index, witnessed coloured residuals and universal substitution instance property | `Fusion`, `FreeRays` |
 | `Examples` | Independent source syntax/diagram fixtures | `Diagrams` |
 | `SaturationExamples` | Permissive/ray-injective extension and correctness counterexamples | `Correctness`, `RayInjectiveSaturation` |
 
 All source imports are one-way; source modules never import `FiniteModel`. The root `TranscendentalSyntax.lean` is an aggregate import, not a mathematical source or an adequacy proof.
+
+**Current status:** the flat primary theory contains 23 mathematical modules after adding independent `Fusion.lean` and `Actualisation.lean` (up from the 21 modules at completion of the structural audit). The 100 provisional `FiniteModel/` modules are untouched. Neither new file is an adequacy wrapper around that legacy model.
 
 ## Changes and reasons
 
 1. **Removed a false mathematical dependency:** `UnderlyingEquations` imported `RayInjectiveSaturation` solely because of development order. It now imports `DiagramQuotient`. `Correctness`, `EquationInvariance`, and `SaturationExamples` import their actual dependencies explicitly. The underlying equation problem does **not** depend on the ray-injective saturation theorem.
 2. **Separated duality from diagram formation:** `HasSelectedColour` and `Dual` moved from `Diagrams` into `Duality` with their invariance proofs. Diagram formation depends on duality, not vice versa.
 3. **Removed a second backwards edge:** `ConstellationQuotient` no longer imports `DiagramClassRenaming`. Characterizing α-equivalent star representatives only depends on constellation renaming. `DiagramQuotient` independently imports the graph-isomorphism structure it uses.
-4. **Consolidated closely related modules:** former `QuotientPresentations` and `PresentationEquivalence` now jointly form `ConstellationQuotient`. The solitary source-ray identity lemma from `EquationPortIdentity` is housed with its use in `EquationInvariance`.
+4. **Consolidated closely related modules:** former `QuotientPresentations` and `PresentationEquivalence` now jointly form `ConstellationQuotient`. The source-ray identity lemma from `EquationPortIdentity` was first consolidated into `EquationInvariance` and then moved to `Diagrams`: it is an intrinsic property of indexed source rays, shared by equation correspondence and actualisation.
 5. **Named concepts, not the path taken through proofs:** `AlphaAudit` → `AlphaCounterexamples`, `AlphaInvariance` → `ConstellationRenaming`, `DiagramInvariance` → `DiagramRenaming`, `SourceDiagram.lean` → `DiagramQuotient.lean`, `CorrectnessVariants` → `Correctness`, `RayInjective` → `RayInjectivity`, and the equation renaming/transport modules similarly.
 
 These are declaration-preserving reorganizations: the existing `TranscendentalSyntax.SourceStellar` theorem names, Lean statement types, and proof bodies are not intentionally altered. Moving `Dual` and `HasSelectedColour` to an earlier module changes availability/import ownership, not their fully qualified identities.
@@ -55,6 +59,6 @@ These are declaration-preserving reorganizations: the existing `TranscendentalSy
 
 ## Research gates not discharged by this refactor
 
-Full 2023 thesis fidelity, ambiguity in 2022's one-way α-renaming wording, 2020 versus 2022 admissibility/correctness/execution compatibility, source fusion, actualisation, execution, and any executable implementation adequacy remain open. A green Lean build verifies the present statements, not published-calculus completeness.
+Full 2023 thesis fidelity, ambiguity in 2022's one-way α-renaming wording, and 2020 versus 2022 admissibility/correctness/execution compatibility remain open. The equation-reduction part of fusion and witness-indexed principal actualisation have now been proved in `Fusion` and `Actualisation`; contracted-diagram fusion, canonical residual quotient/actualisation invariance, source execution and executable-model adequacy remain unproved. A green Lean build verifies the present statements, not published-calculus completeness.
 
 Future namespace simplification is a **separate** change requiring an API collision audit. No alias layer or mandatory migration path from `FiniteModel` should be introduced merely for organizational reasons.
