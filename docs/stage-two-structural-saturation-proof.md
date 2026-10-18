@@ -22,7 +22,7 @@ This is a generalization of the already Lean-verified closed_embedding_is_iso, a
 
 Corollary (in the stated fragment). The checked StageTwoResidual.delta over Gamma2 is structurally maximal: no proper connected ray-injective labelled-diagram extension exists over the SAME ambient Gamma2, even if unbounded fresh star occurrences are allowed.
 
-Status: the concrete diagram, BOTH matching orientations and independence under bijective alpha-renaming are Lean-verified in StageTwoResidual.lean. The general graph-theoretic incidence_complete_embedding_is_iso theorem and quotient-level rayInjective_sealed_implies_saturated theorem are also Lean-verified in RayInjectiveSaturation.lean. The missing source-specific instantiation is the proof that our particular diagram satisfies RayInjectiveIncidenceSealed, including arbitrary ambient constellation presentations and extension embeddings. The thesis/source adequacy bridge remains missing. Thus the instance saturation corollary is still a mathematical proof, not a single compiled closed theorem.
+Status (19 October 2026): the complete SPECIFIC INSTANCE is now Lean verified, not merely a mathematical argument. In StageTwoResidual.lean, canonical_ambient_ray_exhaustive and any_presentation_ambient_ray_exhaustive classify every legal indexed ambient ray, including arbitrary alpha-equivalent raw representatives. arbitrary_presentation_frontier_unmatchable excludes BOTH orientations against both free-ray shapes. arbitrary_presentation_third_residual_position preserves the actual leftover port identities. new_left_extension_edge_uses_residual_port and new_right_extension_edge_uses_residual_port combine the generic free-port necessity with exactly two possible attachment ports. no_new_left_extension_edge and no_new_right_extension_edge contradict the dependency duality witness of every proposed new edge. candidate_embedding_is_iso proves EVERY admissible extension embedding from our selected diagram is an isomorphism. Finally, candidate_rayInjectiveSaturated descends this to the canonical ray-injective source-diagram quotient using sourceExtension_all_presentations. All these theorems passed Lean CI at code commit 141eb497 (workflow run 39160553324). This proves saturation for the repository's explicit ray-injective fragment over the fixed alpha-quotient of Gamma2, allowing arbitrary finite numbers of source-star occurrences. It is NOT yet a proof of saturation under all literal definitions of Eng's thesis.
 
 ## Crucial distinction from the thesis
 
@@ -31,6 +31,25 @@ Status: the concrete diagram, BOTH matching orientations and independence under 
 3. The discrepancy between §49.27 total colour erasure and §49.50 positive-g exposure remains unresolved; Gamma2 uses the source's REPORTED first-stage result as a conditional premise.
 4. We have not exhaustively enumerated all correct saturated diagram classes of Gamma2 or proved their source-defined multiplicities. Even full saturation of the candidate does not by itself settle the published [a]+[a] claim.
 
+## Source-critical free-ray discrepancy now exposed by this concrete example
+
+Under the thesis's **printed** §49.21 expression, the ambient dependency graph determines the degree-zero template-ray positions, whereas the repository's FreePort predicate counts unused ports only on vertices actually present in a selected diagram.
+
+For this Gamma2, its template-ray positions are:
+
+- Template 0: +g(X), connectable to negative g.
+- Template 1: -g(+g(Y)), connectable to positive g; and **neutral a**, unmatchable.
+- Template 2: -g(Z), connectable to positive g; **+f(Z)**, unmatchable (no current negative f); and **neutral a**, unmatchable.
+
+Thus the dependency-degree-zero positions of the whole **ambient** Gamma2 appear to be exactly: (template 1, a), (template 2, +f), and (template 2, a). But our checked diagram uses only template occurrences 0 and 2; its unused occurrence ports are only the latter two. The *extra* template-1 a is absent from the diagram.
+
+This is a **mathematical comparison conditional on the literal §49.21 formula**, not a final interpretation of Eng's intended actualisation. Under literal global dependency-degree counting, the source's free-ray multiset is not a function of the diagram incidence structure at all, potentially producing a different arity and multiplicity from the occurrence-local result [+f,a]. That question should be resolved from surrounding prose, examples and any alternative formulations, rather than silently equating them.
+
 ## Next gate
 
-Prove RayInjectiveIncidenceSealed for the concrete StageTwoResidual diagram using the alpha-invariant bidirectional vocabulary certificate and preservation of ray-port identity under source-diagram embeddings. Then resolve source-specific free-ray identity (§49.21), followed by recurrence and exhaustive hyperexecution accounting (§§49.52–49.53).
+The concrete source-inspired ray-injective saturation problem is now CLOSED by a checked theorem. Do not spend further work proving the same maximality statement. Instead:
+
+1. Clarify the exact source §49.21 free-ray object, including whether it is intended to be indexed by diagram occurrences and how it handles unused constellation templates.
+2. Define and prove the correspondence (or precise noncorrespondence) between that source notion and the existing occurrence-local actualisation.
+3. Reconcile §49.52's missing second-iteration case and the §49.27/§49.50 internal-colour discrepancy before an exact Stage-2 hyperexecution calculation.
+4. Only then enumerate correct saturated diagram classes and verify the full output multiplicities. The checked saturated [+f,a] candidate alone is not a refutation of the reported [a]+[a].
