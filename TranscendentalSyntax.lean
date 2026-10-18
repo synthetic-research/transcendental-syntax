@@ -60,3 +60,4 @@ import TranscendentalSyntax.SourceResidualAdequacy
 import TranscendentalSyntax.FiniteUnification
 import TranscendentalSyntax.ScopedUnification
 import TranscendentalSyntax.PrincipalResidual
+import TranscendentalSyntax.ScopedUnificationExamples
