@@ -186,8 +186,18 @@ def δ : DiagramOver (quotientOfRaw Φ) C :=
 injection also holds: the four edge ends occupy four different ports.
 This is in addition to both graph-simplicity checks. -/
 theorem incidence_injective : δ.IncidencePortInjective := by
-  unfold DiagramOver.IncidencePortInjective
-  decide
+  intro ⟨e,side⟩ ⟨f,other⟩ h
+  have edges (k : Fin δ.diagram.presentation.graph.edgeCount) :
+      k = ⟨0, by decide⟩ ∨ k = ⟨1, by decide⟩ := by
+    have b : k.val < 2 := k.isLt
+    have hk : k.val = 0 ∨ k.val = 1 := by omega
+    rcases hk with hk | hk
+    · exact Or.inl (Fin.ext hk)
+    · exact Or.inr (Fin.ext hk)
+  rcases edges e with he | he <;> rcases edges f with hf | hf
+  all_goals subst e; subst f
+  all_goals cases side <;> cases other
+  all_goals simp [DiagramOver.portAtEdgeSide] at h ⊢
 
 theorem rayInjective : DiagramRayInjective δ :=
   δ.rayInjective_of_incidencePortInjective incidence_injective
