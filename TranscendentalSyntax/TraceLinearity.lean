@@ -99,19 +99,19 @@ theorem separated_of_fresh_child
   have oldA : a = old.left ∨ a = old.right := by
     rcases hOldEnds with ⟨hl,hr⟩ | ⟨hl,hr⟩
     · exact Or.inl hl.symm
-    · exact Or.inr hl.symm
+    · exact Or.inr hr.symm
   have oldB : b = old.left ∨ b = old.right := by
     rcases hOldEnds with ⟨hl,hr⟩ | ⟨hl,hr⟩
     · exact Or.inr hr.symm
-    · exact Or.inl hr.symm
+    · exact Or.inl hl.symm
   have newP : p = next.left ∨ p = next.right := by
     rcases hNextEnds with ⟨hl,hr⟩ | ⟨hl,hr⟩
     · exact Or.inl hl.symm
-    · exact Or.inr hl.symm
+    · exact Or.inr hr.symm
   have newQ : q = next.left ∨ q = next.right := by
     rcases hNextEnds with ⟨hl,hr⟩ | ⟨hl,hr⟩
     · exact Or.inr hr.symm
-    · exact Or.inl hr.symm
+    · exact Or.inl hl.symm
   have hneq (x y : Port)
       (hx : x = old.left ∨ x = old.right)
       (hy : y = next.left ∨ y = next.right) : x ≠ y := by
@@ -137,7 +137,7 @@ theorem trace_pairwise {Symbol : Type}
   induction h with
   | refl => simp
   | append previous p q hparent hfresh hwitness hbound ih =>
-      apply pairwise_snoc chosen (p,q) ih
+      apply pairwise_snoc _ (p,q) ih
       intro old hold
       obtain ⟨ha,hb⟩ :=
         selected_vertices_visited catalog d previous old hold
@@ -145,7 +145,7 @@ theorem trace_pairwise {Symbol : Type}
       obtain ⟨sourceOld,targetOld,holdLink,_,_,_⟩ :=
         RayTrace.selected_in_original catalog d previous old hold
       exact separated_of_fresh_child d hi
-        (fun i => i ∈ ys)
+        (fun i => i ∈ _)
         old.1 old.2 p q holdLink hnew ha hb hfresh
 
 end TraceLinearity
