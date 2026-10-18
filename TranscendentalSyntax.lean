@@ -12,6 +12,8 @@ import TranscendentalSyntax.DiagramQuotient
 import TranscendentalSyntax.FreeRays
 import TranscendentalSyntax.Extension
 import TranscendentalSyntax.RayInjectivity
+import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.FusionPositions
 import TranscendentalSyntax.FusionPorts
 import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.UnderlyingEquations
