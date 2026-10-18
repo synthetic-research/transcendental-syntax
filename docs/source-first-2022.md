@@ -115,18 +115,19 @@ and execution are still unformalised.
 
 **Primary textual comparison.** Eng–Seiller 2022 [Definition 2.16](https://arxiv.org/pdf/2207.08465) requires the *ray linking graph to be simple*: no link from a ray port to itself and no repeated unordered pair of ray ports. This permits a ray port to have two **distinct neighbours**. Definition 2.22 step (3), however, removes the two rays selected by the fused edge from their respective stars, while step (5) merges the star occurrences and reconnects edges. The paper does **not explicitly specify** what happens when another link still uses one of the deleted ray occurrences. Figure 15 depicts a no-sharing situation; Theorem 2.25 makes a general fusion/actualisation claim. This is a **source interpretation gap**, not a justified permission to insert an unstated rewiring/deletion rule.
 
-**`FusionPorts.lean` — checked mathematical obstruction (both CI checks green at `ae28274d`):**
+**`FusionPorts.lean` — checked mathematical obstruction (both CI checks green at `ae28274d`, strengthened at `f98dd5c9`):**
 - `SurvivingPort δ e₀` retains exactly those occurrence-specific ray ports not consumed by the chosen fusion edge `e₀`.
 - `FusionPortSafe δ e₀` says that *every other edge* uses only surviving ports. `LiteralFusionPortTrace δ e₀` explicitly witnesses that every unfused edge can keep its exact original left/right ports in the survivor set; it makes no assertion that full graph contraction has occurred.
 - `literalFusionPortTrace_iff_safe` establishes **necessity and sufficiency** of port safety for this *literal* residual assignment.
 - `fusionPortSafe_of_rayInjective` proves that the 2020-style ray-injective restriction rules out sharing of consumed ports; it does **not** construct fusion for that calculus.
 - `no_literalFusionPortTrace_of_shared` proves the obstruction whenever a distinct remaining edge uses a consumed ray port.
 
-**`SaturationExamples.lean` — concrete 2022-correct negative regression (both CI checks green at `1b00b92b`):**
+**`SaturationExamples.lean` — concrete 2022-correct negative regression (both CI checks green at `1b00b92b`, strengthened at `f98dd5c9`):**
 - The already-verified 3-occurrence, 2-edge fan is simple in the 2022 sense and **not ray-injective**. Its central positive ray (the *same diagram-vertex and ray position*) is linked to two different occurrences of the negative star.
 - `extended_correct2022` proves its two independently occurrence-scoped uncoloured equations are simultaneously solvable (both unify to the same nullary plain constant). Thus the obstruction is **not** a failed-equation edge case.
 - `extended_first_edge_not_fusion_port_safe` and `extended_first_edge_no_literal_fusion_trace` prove that after selecting the first edge for fusion the second edge cannot retain its original central ray endpoint, because that exact ray port has been consumed.
 - `extended_correct_but_no_literal_fusion_trace` combines **2022 solvability** with **impossibility of the literal port-preserving residual**.
+- **Stronger positional obstruction** (`FusionRayPositions`, `fusionRayPositions_singletons_empty`, `extended_first_fusion_has_no_residual_ray`, `extended_correct_with_stranded_second_edge`): Definition 2.22 steps (3)–(4) remove one position from each of the two singleton stars selected by the first edge. The merged star's specified disjoint-union ray index set is **empty**, although the second edge still uses the central occurrence. Thus even choosing *another* surviving ray of that merged star cannot repair the second link without deviating from the source's star-formation rule. Both CI checks passed at `f98dd5c9`.
 
 **Strict interpretation of the result:** Our theorem rules out only residual representations which preserve every unfused link's old indexed ray endpoints as surviving ports. It does **not** prove that the authors' whole operational semantics is inconsistent: a different rule might reassign, duplicate, or delete such links, but it would need precise source justification and a separate Lean definition. It also does not prove literal fusion in *every* ray-injective diagram; port safety is necessary for straightforward preservation, while graph contraction, residual star formation, self-links, substituted duality and quotient invariance remain outstanding.
 
