@@ -227,6 +227,20 @@ private theorem anySolution_y
   have hargs := eq_of_heq he.2
   exact (congrFun hargs (0 : Fin 1)).symm
 
+/-- No *ordinary* solution of the underlying equation can
+    expose +g at the free ray: solving f(g(X))=f(Y) forces the
+    outermost constructor of Y to be the plain g. This result is
+    universal over solutions, not just the chosen principal one. -/
+theorem every_underlying_solution_stays_neutral
+    (η : Fin 2 → Nat → ScopedTerm σ (Fin 2))
+    (hη : ∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e))
+    (ρ : Fin 2 → Fin 2) :
+    ScopedTerm.mapScope ρ (η (1 : Fin 2) 0) ≠
+      ScopedTerm.fromTerm (0 : Fin 2) posG := by
+  rw [anySolution_y η hη]
+  intro h
+  simp [ScopedTerm.mapScope, ScopedTerm.fromTerm, posG] at h
+
 /-- The selected uncoloured equation has an exact principal solution.
     Any mathematical solution factors through the neutral g(X) image,
     over every variable in both occurrence namespaces. -/
