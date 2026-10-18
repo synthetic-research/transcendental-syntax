@@ -15,20 +15,26 @@ the transported labelled graph isomorphism relation.
 
 namespace TranscendentalSyntax.SourceStellar
 
-/-- One representative of an indexed alpha-star, using quotient choice.
-    Its choice is mathematically irrelevant for the underlying star
-    quotient, but choosing it does not give a canonical syntactic term. -/
+/-- Every quotient class has a raw representative. This is a genuine
+    existence proof from quotient induction, not a chosen canonical term. -/
+private theorem existsRawStarOfClass {σ : Signature}
+    (q : IndexedAlphaStar σ) :
+    ∃ s : RawStar σ, alphaClassOfRaw s = q := by
+  cases q with
+  | mk n q =>
+      apply Quotient.inductionOn q
+      intro star
+      exact ⟨⟨n, star⟩, rfl⟩
+
+/-- One representative of an indexed alpha-star, chosen classically. -/
 noncomputable def chooseRawStar {σ : Signature}
     (q : IndexedAlphaStar σ) : RawStar σ :=
-  ⟨q.1, Quotient.out q.2⟩
+  Classical.choose (existsRawStarOfClass q)
 
 theorem alphaClassOf_chosen {σ : Signature}
     (q : IndexedAlphaStar σ) :
-    alphaClassOfRaw (chooseRawStar q) = q := by
-  cases q with
-  | mk n q =>
-      apply congrArg (Sigma.mk n)
-      exact Quotient.out_eq q
+    alphaClassOfRaw (chooseRawStar q) = q :=
+  Classical.choose_spec (existsRawStarOfClass q)
 
 /-- An arbitrary countable family of alpha-stars admits representatives.
     The choice is made separately at each constellation index. -/
