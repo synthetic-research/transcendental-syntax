@@ -27,8 +27,9 @@ open UnificationFuelLifting
 
 /-- Compute the least fuel budget at which the existing executable
     proof-producing unifier reports a decisive status. -/
-noncomputable def sufficientFuel (eqs : List (Equation Symbol)) : Nat :=
-  (DecisiveSearch.find (fun n => Decisive n eqs) (UnificationFuel.exists_decisive eqs)).val
+noncomputable def sufficientFuel (eqs : List (Equation Symbol)) : Nat := by
+  letI : DecidablePred (fun n => Decisive n eqs) := fun _ => inferInstance
+  exact (DecisiveSearch.find (fun n => Decisive n eqs) (UnificationFuel.exists_decisive eqs)).val
 
 /-- The automatically chosen fuel budget never expires. -/
 theorem sufficientFuel_spec (eqs : List (Equation Symbol)) :
