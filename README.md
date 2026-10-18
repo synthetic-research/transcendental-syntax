@@ -4,6 +4,25 @@ Formalisation research on stellar resolution, interaction, saturation, and mathe
 
 This repository is an exploratory Lean 4 development informed by *Transcendental Syntax Research*, Studies 1–58. It does **not** claim that the complete research program, or Eng–Seiller's full stellar-resolution semantics, has been formalised.
 
+## Mathematical layers
+
+- **FiniteModel:** all 100 existing Studies 20–21 Lean modules reside in
+  \`TranscendentalSyntax/FiniteModel/\`. These results remain valid within their
+  stated finite operational model; no theorem bodies, declaration namespaces,
+  proof obligations, or axiom assumptions are intentionally changed.
+- **Source calculus:** new source-grounded mathematics belongs in
+  \`TranscendentalSyntax/\`, independently of the finite implementation.
+  The independently specified Eng–Seiller source development is being
+  examined separately in [draft PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23).
+- **Correspondence:** future \`TranscendentalSyntax/FiniteModel/Correspondence.lean\`
+  imports both mathematical layers only to state and prove explicit
+  representation/adequacy theorems.
+
+The finite model must not import source modules, and the source calculus must
+not import finite-model modules (directly or through Correspondence).
+A CI guard enforces this import boundary. Directory separation **does not**
+prove that the finite model implements the published calculus.
+
 ## Formalisation milestones
 
 The initial files give:
@@ -14,7 +33,7 @@ The initial files give:
 - A **finite, indexed** interaction model separating individually possible links, structurally available extensions, saturation, and joint unification correctness (Studies 17–20 and 44–46).
 - Elementary Lean propositions about substitution, consistency, and saturation.
 
-The **finite fixed-port model** is intentionally not identified with unrestricted stellar execution. A separate development in `Occurrence.lean` and following modules handles arbitrarily many fresh star occurrences, structural extension, and graph connectedness.
+The **finite fixed-port model** is intentionally not identified with unrestricted stellar execution. A separate development in `FiniteModel/Occurrence.lean` and following modules handles arbitrarily many fresh star occurrences, structural extension, and graph connectedness.
 
 ### Study 20: certified spanning-tree extraction
 
