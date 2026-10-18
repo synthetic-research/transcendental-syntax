@@ -22,6 +22,7 @@ import TranscendentalSyntax.ContractionSourceLabels
 import TranscendentalSyntax.ContractionFreshIndex
 import TranscendentalSyntax.ContractionStarTerms
 import TranscendentalSyntax.FusionPositions
+import TranscendentalSyntax.FusionFinPositions
 import TranscendentalSyntax.FusionPorts
 import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.UnderlyingEquations
