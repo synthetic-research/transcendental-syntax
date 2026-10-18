@@ -1,4 +1,5 @@
 import TranscendentalSyntax.PolaritySubstitution
+import TranscendentalSyntax.SelectiveColourErasure
 
 /-!
 # Oriented opposite equations can yield different coloured witnesses
@@ -46,6 +47,29 @@ theorem erased_selected_equation :
 private def θRight : Nat → Term σ
   | 1 => positiveG
   | x => .var x
+
+/-- Erasing only the pair of *outer selected* f-polarities gives
+    ordinary equality with positive g still present in the argument.
+    This deliberately differs from the thesis §49.27 full erasure. -/
+theorem selective_erasure_unifies :
+    Term.subst θRight (Term.eraseOuter negativeF) =
+      Term.subst θRight (Term.eraseOuter positiveF) := by
+  rfl
+
+/-- The free neutral ray becomes the positive internally coloured
+    ray under the selective-erasure unifier, exactly as described
+    in thesis §49.50. This is a *candidate reconstruction*, not a
+    published replacement definition for §49.27. -/
+theorem selective_residual_positive :
+    Term.subst θRight (.var 1) = positiveG := by
+  rfl
+
+/-- The two erasures genuinely differ on the selected *subjective* ray,
+    before any interaction or variable renaming. -/
+theorem selective_not_recursive_on_subjective :
+    Term.eraseOuter negativeF ≠ Term.underlying negativeF := by
+  intro h
+  simp [Term.eraseOuter, Term.underlying, negativeF, positiveG] at h
 
 private def θLeft : Nat → Term σ
   | 1 => negativeG
