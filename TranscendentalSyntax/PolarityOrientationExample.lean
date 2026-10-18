@@ -75,6 +75,27 @@ theorem active_f_stage_unifies :
       Term.subst θRight (Term.eraseActive activeF positiveF) := by
   rfl
 
+/-- A second pass could activate ±g after ±f. This records
+    *symbol-projection* behaviour only, not execution confluence. -/
+private def activeG : Nat → Bool
+  | 1 => true
+  | _ => false
+
+/-- On this fixed subjective ray, both staged *projections* end in
+    full colour erasure, irrespective of projection order. No result
+    about unification-driven interaction order follows. -/
+theorem active_f_then_g_fully_erased :
+    Term.eraseActive activeG
+      (Term.eraseActive activeF negativeF) =
+      Term.underlying negativeF := by
+  rfl
+
+theorem active_g_then_f_fully_erased :
+    Term.eraseActive activeF
+      (Term.eraseActive activeG negativeF) =
+      Term.underlying negativeF := by
+  rfl
+
 /-- Erasing only the pair of *outer selected* f-polarities gives
     ordinary equality with positive g still present in the argument.
     This deliberately differs from the thesis §49.27 full erasure. -/
