@@ -1,4 +1,4 @@
-import TranscendentalSyntax.IndexedExecutionWitnesses
+import TranscendentalSyntax.WitnessScheduleOutput
 
 /-!
 # Study 21 — Different certified source choices, identical alpha-output
@@ -117,6 +117,14 @@ theorem two_indices_one_alpha_class :
 
 /- Execute the actual fuel-free census rather than merely prove a count. -/
 #eval multiplicity witnesses
+
+/-- The alpha-quotient identifies these outputs, but the new
+    conservative structural witness quotient keeps their roots apart. -/
+theorem distinct_schedule_classes :
+    WitnessScheduleOutput.scheduleClassOf (candidate 0) ≠
+      WitnessScheduleOutput.scheduleClassOf (candidate 1) :=
+  WitnessScheduleOutput.different_roots_distinct_classes
+    (candidate 0) (candidate 1) distinct_roots
 
 end IndexedWitnessExamples
 end TranscendentalSyntax
