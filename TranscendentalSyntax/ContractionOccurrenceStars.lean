@@ -39,12 +39,9 @@ theorem DiagramOver.occurrenceRawStar_found
     (v : Fin δ.diagram.presentation.graph.vertexCount) :
     δ.raw (δ.diagram.presentation.map.vertex v) =
       some (δ.occurrenceRawStar v) := by
-  unfold DiagramOver.occurrenceRawStar
-  cases h : δ.raw (δ.diagram.presentation.map.vertex v) with
-  | none =>
-      have hh := δ.diagram.presentation.map.vertexDefined v
-      simp [Occurs, h] at hh
-  | some star => rfl
+  exact (Option.some_get
+    (δ.diagram.presentation.map.vertexDefined v)).symm
+
 
 /-- Fully coloured source star after applying one common *scoped*
 mathematical substitution, with all variable occurrences recoded into
