@@ -272,9 +272,10 @@ private def aFreeRay : δ.FreeRayWitness where
 theorem derived_actualisation_is_a :
     principal.actualiseAt aFreeRay =
       ScopedTerm.fromTerm (1 : Fin 2) a := by
-  simp [DiagramOver.PrincipalProblemSolution.actualiseAt,
-    DiagramOver.FreeRayWitness.scopedTerm, aFreeRay,
-    ScopedTerm.fromTerm, a, ScopedTerm.subst]
+  change ScopedTerm.subst erasedMGU
+    (ScopedTerm.fromTerm (1 : Fin 2) a) =
+      ScopedTerm.fromTerm (1 : Fin 2) a
+  simp [a, ScopedTerm.fromTerm, ScopedTerm.subst]
   all_goals
     funext i
     exact Fin.elim0 i
