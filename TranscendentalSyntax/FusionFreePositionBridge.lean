@@ -47,13 +47,13 @@ private theorem DiagramOver.available_at_source_bound
     p.position < (δ.diagram.presentation.map.edge e₀).left.count := by
   let left := (δ.diagram.presentation.map.edge e₀).left
   have hidx :
-      δ.diagram.presentation.map.vertex p.vertex = left.source := by
+      δ.diagram.presentation.map.vertex p.vertex = (δ.diagram.presentation.map.edge e₀).source := by
     calc
       δ.diagram.presentation.map.vertex p.vertex =
         δ.diagram.presentation.map.vertex
           (δ.diagram.presentation.graph.source e₀) :=
         congrArg δ.diagram.presentation.map.vertex hv
-      _ = left.source :=
+      _ = (δ.diagram.presentation.map.edge e₀).source :=
         (δ.diagram.presentation.map.preservesSource e₀).symm
   have hstar : (δ.occurrenceRawStar p.vertex).1 = left.count := by
     have heq : some (δ.occurrenceRawStar p.vertex) =
@@ -62,7 +62,7 @@ private theorem DiagramOver.available_at_source_bound
         some (δ.occurrenceRawStar p.vertex) =
           δ.raw (δ.diagram.presentation.map.vertex p.vertex) :=
           (δ.occurrenceRawStar_found p.vertex).symm
-        _ = δ.raw left.source := congrArg δ.raw hidx
+        _ = δ.raw (δ.diagram.presentation.map.edge e₀).source := congrArg δ.raw hidx
         _ = some (⟨left.count, left.star⟩ : RawStar σ) :=
           left.found
     exact congrArg Sigma.fst (Option.some.inj heq)
@@ -79,13 +79,13 @@ private theorem DiagramOver.available_at_target_bound
     p.position < (δ.diagram.presentation.map.edge e₀).right.count := by
   let right := (δ.diagram.presentation.map.edge e₀).right
   have hidx :
-      δ.diagram.presentation.map.vertex p.vertex = right.source := by
+      δ.diagram.presentation.map.vertex p.vertex = (δ.diagram.presentation.map.edge e₀).target := by
     calc
       δ.diagram.presentation.map.vertex p.vertex =
         δ.diagram.presentation.map.vertex
           (δ.diagram.presentation.graph.target e₀) :=
         congrArg δ.diagram.presentation.map.vertex hv
-      _ = right.source :=
+      _ = (δ.diagram.presentation.map.edge e₀).target :=
         (δ.diagram.presentation.map.preservesTarget e₀).symm
   have hstar : (δ.occurrenceRawStar p.vertex).1 = right.count := by
     have heq : some (δ.occurrenceRawStar p.vertex) =
@@ -94,7 +94,7 @@ private theorem DiagramOver.available_at_target_bound
         some (δ.occurrenceRawStar p.vertex) =
           δ.raw (δ.diagram.presentation.map.vertex p.vertex) :=
           (δ.occurrenceRawStar_found p.vertex).symm
-        _ = δ.raw right.source := congrArg δ.raw hidx
+        _ = δ.raw (δ.diagram.presentation.map.edge e₀).target := congrArg δ.raw hidx
         _ = some (⟨right.count, right.star⟩ : RawStar σ) :=
           right.found
     exact congrArg Sigma.fst (Option.some.inj heq)
