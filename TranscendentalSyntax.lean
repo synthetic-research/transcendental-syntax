@@ -4,6 +4,7 @@ import TranscendentalSyntax.ConstellationRenaming
 import TranscendentalSyntax.ConstellationQuotient
 import TranscendentalSyntax.Duality
 import TranscendentalSyntax.Diagrams
+import TranscendentalSyntax.RayLinkInterpretations
 import TranscendentalSyntax.DiagramRenaming
 import TranscendentalSyntax.DiagramIsomorphism
 import TranscendentalSyntax.DiagramClassRenaming
