@@ -45,3 +45,4 @@ import TranscendentalSyntax.CertifiedTreeExtraction
 import TranscendentalSyntax.ChordSelection
 import TranscendentalSyntax.ChordStart
 import TranscendentalSyntax.ChordCertification
+import TranscendentalSyntax.ChordPersistence
