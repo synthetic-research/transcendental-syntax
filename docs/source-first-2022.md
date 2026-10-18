@@ -1,5 +1,8 @@
 # Source-first stellar formalisation — Eng–Seiller 2022
 
+> **Source selection (18 October 2026):** This document is a ledger for the **2022 permissive diagram variant**, not proof that its diagram constraint is the unique or latest intended stellar calculus. Eng–Seiller 2020 Definition 18 explicitly demands ray-injectivity; the 2022 Definition 2.16 instead demands simple ray links. The repository now also specifies a quotient-invariant ray-injective subtheory in `SourceStellarRayInjective.lean`. See [the source comparison](diagram-source-comparison.md) and [Issue #4](https://github.com/synthetic-research/transcendental-syntax/issues/4) for the revised source-selection gate.
+
+
 **Status: INITIAL mathematical foundations, not a complete source calculus and NOT yet a merge-ready semantic API.**
 
 Source: Boris Eng and Thomas Seiller, *Multiplicative Linear Logic from a Resolution-Based Tile System*, [arXiv:2207.08465v1](https://arxiv.org/pdf/2207.08465). Girard's preliminary sketch and later Eng thesis are distinct research sources.
@@ -24,6 +27,29 @@ The original mathematics determines the Lean declarations. No new module imports
 | Def. 2.19 / Prop. 2.20, source extension | SourceStellarExtension | Extension is labelled injective graph embedding, including possible additional source-star occurrences and links, not an operational growth grammar. `sourceExtension_all_presentations` proves independence of every raw/graph representative; `sourceExtension_refl`, `sourceExtension_trans` and `sourceExtension_preorder` prove the full relation is a preorder **on the combined source-diagram quotient**. `StructurallySaturated` is defined as maximality with respect to this preorder, with no claim of decidability or old-model adequacy. |
 | Example 2.13, Def. 2.16 | SourceStellarExamples | Independent positive and negative dual-colour fixtures, a one-vertex diagram, and a connected two-edge fan: the source ray-link graph is simple yet one ray is reused. This formally falsifies the identification of source simplicity with ray-injectivity. |
 | Notation 2.18 / Def. 2.19 (closed vs saturated) | SourceStellarSaturationExamples | Source-only checked counterexample `closed_but_not_saturated`: a one-link closed diagram properly extends to a two-link fan with two separate diagram vertices instantiating the same negative source-star index. The larger ray-link graph remains simple, even though the positive ray is incident twice. The result is internal to the 2022-style occurrence-indexed ray interpretation; it does not settle the paper's ambiguous repeated-index wording or the later thesis's ray-injective discipline. |
+
+## Formal source-variant comparison (2020 versus 2022)
+
+`SourceStellarRayInjective.DiagramRayInjective` formalises the additional
+per-diagram-vertex ray-edge injectivity rule explicit in Eng–Seiller 2020
+Definition 18. It is **a restriction of the existing 2022-style source
+domain**, not a replacement source calculus or proof of matching the
+entire 2020 paper. `SourceDiagram.rayInjective` descends to the combined
+α/undirected-diagram quotient; `rayInjective_iso_iff` proves its
+representative independence.
+
+`RayInjectiveDiagram` is a distinct named subtheory. Its
+`RayInjectiveExtension` and `RayInjectiveSaturated` quantify only over
+ray-injective diagrams. In contrast, `StructurallySaturated` quantifies
+over the full 2022-style permissive domain.
+
+`SourceStellarSaturationExamples.base_ray_injective` and
+`extended_not_ray_injective` confirm that the formerly proven
+`closed_but_not_saturated` example does not belong to the restricted
+theory. **Neither closed ⇒ saturated nor its negation has been proved
+in that restricted theory.** See `docs/diagram-source-comparison.md`.
+The 2023 thesis's full definitions still require primary-text auditing
+before choosing the main research calculus.
 
 ## A verified separation: closedness is not saturation
 
