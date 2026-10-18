@@ -153,8 +153,10 @@ theorem DiagramOver.fusionLocalSurvivor_iff_unique_position
       δ.diagram.presentation.graph.target e₀)
     (p : RayPort δ.diagram.presentation.graph) :
     δ.FusionLocalSurvivor e₀ p ↔
-      ∃! q : δ.FusedStarPositions e₀,
-        δ.fusedStarOriginalPort e₀ q = p := by
+      ∃ q : δ.FusedStarPositions e₀,
+        δ.fusedStarOriginalPort e₀ q = p ∧
+        ∀ q' : δ.FusedStarPositions e₀,
+          δ.fusedStarOriginalPort e₀ q' = p → q' = q := by
   constructor
   · intro hp
     obtain ⟨q, hq⟩ := δ.localSurvivor_has_position e₀ p hp
