@@ -400,15 +400,19 @@ theorem no_descended_actualisation_on_free_occurrences :
            principal.actualisation p) := by
   rintro ⟨output, h⟩
   apply no_template_indexed_actualisation
+  have hLeft := h (⟨pLeft, left_free⟩ :
+    {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+  have hRight := h (⟨pRight, right_free⟩ :
+    {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
   refine ⟨output, ?_, ?_⟩
   · calc
       output (toTemplateRay pLeft) =
-          principal.actualisation ⟨pLeft, left_free⟩ := h _
+          principal.actualisation ⟨pLeft, left_free⟩ := hLeft
       _ = principal.actualiseAt freeRayLeft :=
           principal.actualisation_witness freeRayLeft
   · calc
       output (toTemplateRay pRight) =
-          principal.actualisation ⟨pRight, right_free⟩ := h _
+          principal.actualisation ⟨pRight, right_free⟩ := hRight
       _ = principal.actualiseAt freeRayRight :=
           principal.actualisation_witness freeRayRight
 
