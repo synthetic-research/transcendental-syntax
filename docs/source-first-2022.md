@@ -2,6 +2,8 @@
 
 > **Repository layout (18 October 2026):** The primary mathematical modules are directly under `TranscendentalSyntax/`, with concise conceptual filenames (such as `Syntax.lean`, `Diagrams.lean`, and `UnderlyingEquations.lean`). `FiniteModel/` is provisional earlier research, not a permanent peer calculus. The reorganization also corrected dependency direction and consolidated related proofs; existing Lean declaration names, theorem statements and the `TranscendentalSyntax.SourceStellar` namespace are preserved. See [module audit](module-architecture-audit.md).
 
+> **Primary-text recheck (18 October 2026):** [Fusion source audit](primary-fusion-source-audit.md) now compares the actual 2020/2022 paper definitions, Lemma 2.24, Theorem 2.25 and the 2023 defense slides. In addition to the verified shared-ray obstruction, it identifies a separate **edge-multiplicity versus equation-set cardinality** issue for the theorem's exact reduction-step count. Full 2023 thesis manuscript access remains blocked; do not claim primary verification of its §49 wording. PR #23 remains draft.
+
 > **Source selection (18 October 2026):** This document is a ledger for the **2022 permissive diagram variant**, not proof that its diagram constraint is the unique or latest intended stellar calculus. Eng–Seiller 2020 Definition 18 explicitly demands ray-injectivity; the 2022 Definition 2.16 instead demands simple ray links. The repository now also specifies a quotient-invariant ray-injective subtheory in `RayInjectivity.lean`. See [the source comparison](diagram-source-comparison.md) and [Issue #4](https://github.com/synthetic-research/transcendental-syntax/issues/4) for the revised source-selection gate.
 
 
