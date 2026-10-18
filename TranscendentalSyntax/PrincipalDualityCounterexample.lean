@@ -19,9 +19,11 @@ and both original coloured links have independent Dual witnesses.
 Nevertheless the residual linked rays after this principal
 substitution are not dual.
 
-The theorem here is first established at the algebraic two-link
-level; a valid graph presentation and 2020/2022/thesis diagram
-admissibility witness are separate follow-up obligations.
+The algebraic two-link obstruction is embedded below into a connected,
+ray-injective source-diagram presentation with a free ray, and the
+selected edge's scoped principal unifier is proved. Membership in the
+thesis's *exact* diagram syntax and contraction conventions is a
+separate source-fidelity obligation.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.PrincipalDualityCounterexample
@@ -30,7 +32,8 @@ private def σ : Signature where
   arity := fun f => if f = 0 ∨ f = 2 then 1 else 0
   colourable := fun f => f = 0 ∨ f = 1 ∨ f = 2
 
-private def A : Bool → Nat → Prop := fun _ f => f = 0 ∨ f = 2
+private def A : Bool → Nat → Prop :=
+  fun _ f => f = 0 ∨ f = 1 ∨ f = 2
 
 private def g : Term σ := .app (.plain 1) Fin.elim0
 
@@ -74,8 +77,8 @@ theorem selected_dual : Dual A leftSelected rightSelected := by
 its left variable can be instantiated with a *coloured* positive g. -/
 theorem retained_dual : Dual A leftRetained rightRetained := by
   refine ⟨?_, ?_, (fun _ => positiveG), ?_⟩
-  · exact Or.inl (Or.inr rfl)
-  · exact Or.inl (Or.inr rfl)
+  · exact Or.inl (Or.inr (Or.inr rfl))
+  · exact Or.inl (Or.inr (Or.inr rfl))
   · simp [leftRetained, rightRetained, positiveG, negativeG,
       Term.subst, Term.rename, Term.opposite]
     constructor
