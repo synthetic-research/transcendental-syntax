@@ -94,7 +94,10 @@ theorem portIncident_iso_iff
   · intro hp
     have h' := portIncident_map_forward h.symm
       (mapRayPort h.vertex p) hp
-    simpa only [mapRayPort_symm] using h'
+    change PortIncident δ
+      (mapRayPort h.vertex.symm (mapRayPort h.vertex p)) at h'
+    rw [mapRayPort_symm] at h'
+    exact h'
 
 theorem freePort_iso_iff
     {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
