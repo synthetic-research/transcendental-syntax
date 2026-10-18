@@ -20,10 +20,9 @@ namespace TranscendentalSyntax.SourceStellar
 private theorem existsRawStarOfClass {σ : Signature}
     (q : IndexedAlphaStar σ) :
     ∃ s : RawStar σ, alphaClassOfRaw s = q := by
-  cases q with
-  | mk n q =>
-      apply Quotient.inductionOn q
-      intro star
+  rcases q with ⟨n, q⟩
+  induction q using Quotient.inductionOn with
+  | _ star =>
       exact ⟨⟨n, star⟩, rfl⟩
 
 /-- One representative of an indexed alpha-star, chosen classically. -/
