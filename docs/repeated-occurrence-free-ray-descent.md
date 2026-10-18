@@ -73,7 +73,7 @@ X_v -> Z_h
 
 with `Y_h` and `Z_h` left distinct/free.
 
-A new Lean proof (CI status must be confirmed) constructs this **principal** whole-diagram substitution, witnesses both free occurrence rays in the same diagram, and tests:
+**Lean verified, [workflow 39162401641](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39162401641):** the declared `principal` is a principal whole-diagram unifier, `correct2022` proves this example is a correct diagram, and `actualise_left`, `actualise_right`, `same_source_ray_distinct_actualised_values` establish:
 
 ```
 actualiseAt(p_u) = Y_h
@@ -81,9 +81,9 @@ actualiseAt(p_v) = Z_h
 Y_h != Z_h.
 ```
 
-This is an exact witness that the source-ray projection is not only non-injective as an **index** map: its two free rays may have **different values after the same principal unifier**.
+This is an exact **checked** witness that the source-ray projection is not only non-injective as an **index** map: its two free rays have **different values after the same principal unifier**.
 
-For a global operation `F: SourceTemplateRay -> ScopedActualisedTerm` to reproduce an occurrence-level actualisation `A: FreeOccurrence -> ScopedActualisedTerm` via `pi`, it is necessary that `A(p) = A(q)` whenever `pi(p) = pi(q)`. The fixture tests the failure of this fiber-constancy condition. If verified, the new result proves **non-descent** of occurrence actualisation through the displayed `IdRays(delta)` index, unless an additional occurrence/multiplicity datum is carried.
+For a global operation `F: SourceTemplateRay -> ScopedActualisedTerm` to reproduce an occurrence-level actualisation `A: FreeOccurrence -> ScopedActualisedTerm` via `pi`, it is necessary that `A(p) = A(q)` whenever `pi(p) = pi(q)`. The fixture proves failure of this fiber-constancy condition, then strengthens it to literal **non-descent** through the displayed `IdRays(delta)` index using the *actual witnessed* source-inspired actualisation family: `no_template_indexed_actualisation` and `no_descended_actualisation_on_free_occurrences`, [Lean workflow 39162595542](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39162595542). These are real propositions about functions, not merely port-count arguments. It also proves `every_principal_keeps_free_values_distinct` and `no_template_indexed_actualisation_for_any_principal`, [Lean workflow 39162620568](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39162620568): the obstruction holds for **every** principal solution, not just one presentation of the MGU.
 
 ## 4. Candidate semantic repairs — NOT original source definitions
 
@@ -105,4 +105,6 @@ The source-template identity and diagram-occurrence identity must stay distinct.
 
 This matters for the core Synthetic research hypothesis, but the formal mathematical result comes first. No general product architecture is inferred from the example without proving the required quotient, substitution, and fusion invariants.
 
-**Further proof gates:** verify the MGU test in Lean CI; add an explicit no-factorisation theorem; then prove a generic occurrence-indexed actualisation's invariance under diagram isomorphisms/independent α-renamings and formulate the exact fusion compatibility square. Do not silently repair Eng's published notation or declare an error in his intended model.
+**Completed proof gates:** MGU/principality, distinct actualised values, source-template projection non-injectivity, actualisation **non-factorization** and all-principal-solution robustness have all passed Lean CI. The stricter literal template-level graph-simplicity test also passed at [workflow 39162283758](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39162283758). The additional thesis-style incidence injection is being checked separately.
+
+**Next proof gates:** establish the general occurrence-indexed actualisation's equivalence under diagram isomorphisms and independent α-renaming; then formulate and prove an occurrence-preserving fusion compatibility square. Distinguish an output star up to consistent residual-variable α-equivalence from literal presentation equality. Do not silently repair Eng's published notation or declare an error in his intended model. Do not silently repair Eng's published notation or declare an error in his intended model.
