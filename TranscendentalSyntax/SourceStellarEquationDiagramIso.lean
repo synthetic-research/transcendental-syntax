@@ -48,4 +48,28 @@ theorem IndexedRay.underlying_eq_renamed
   exact congrArg Term.underlying
     (IndexedRay.value_eq_renamed ρ hraw r s hpos)
 
+
+/-- A ray term transported across both a raw-star alpha renaming and
+a graph-vertex reindexing becomes the source ray at the corresponding
+target vertex. This keeps vertex-local variable scopes distinct. -/
+theorem ScopedTerm.transport_selectedRay
+    {σ : Signature} {Φ Θ : RawConstellation σ}
+    (ρ : Nat → VariablePermutation)
+    (hraw : renameRawConstellation ρ Φ = Θ)
+    {V W : Type} (f : V → W)
+    (ν : V → VariablePermutation)
+    (v : V) (w : W) (hv : f v = w)
+    {i j : Nat} (r : IndexedRay Φ i) (s : IndexedRay Θ j)
+    (hi : i = j) (hν : ν v = ρ i)
+    (hpos : r.index.val = s.index.val) :
+    ScopedTerm.mapScope f
+        (ScopedTerm.renameLocal ν
+          (ScopedTerm.fromTerm v (Term.underlying r.value))) =
+      ScopedTerm.fromTerm w (Term.underlying s.value) := by
+  subst j
+  rw [ScopedTerm.renameLocal_fromTerm,
+    ScopedTerm.mapScope_fromTerm, hv, hν]
+  exact congrArg (ScopedTerm.fromTerm w)
+    (IndexedRay.underlying_eq_renamed ρ hraw r s hpos)
+
 end TranscendentalSyntax.SourceStellar
