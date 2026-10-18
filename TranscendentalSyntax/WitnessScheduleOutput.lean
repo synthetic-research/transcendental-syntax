@@ -80,5 +80,15 @@ theorem scheduleOutput_some_iff_correct [DecidableEq Symbol]
   simpa only [scheduleOutput_class] using
     (output_some_iff_correct w)
 
+theorem schedule_class_eq_iff
+    (a b : Candidate Symbol catalog) :
+    scheduleClassOf a = scheduleClassOf b ↔
+      WitnessSchedule.Equivalent a b := by
+  constructor
+  · intro h
+    exact Quotient.exact h
+  · intro h
+    exact Quotient.sound h
+
 end WitnessScheduleOutput
 end TranscendentalSyntax
