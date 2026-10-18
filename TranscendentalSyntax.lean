@@ -49,3 +49,4 @@ import TranscendentalSyntax.ChordPersistence
 import TranscendentalSyntax.ChordSequence
 import TranscendentalSyntax.ChordSequenceCertification
 import TranscendentalSyntax.Study20Converse
+import TranscendentalSyntax.ChordCoverage
