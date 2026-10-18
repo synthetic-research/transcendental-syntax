@@ -36,7 +36,7 @@ T at occurrence v   -- g-link 1 -->   H at occurrence h
 
 Here `u != v` but `delta(u) = delta(v) = template T`. The two positive `g` link endpoints use the single source ray position `(T,0)` at **different occurrences**, and connect to distinct negative-`g` ports of `H`. No occurrence reuses its own ray port.
 
-The file proves a genuine finite connected diagram and validates it against **both** the existing occurrence-level `SimpleRayLinks` and the stricter literal template-pair `TemplateSimpleRayLinks` of [`RayLinkInterpretations.lean`](../TranscendentalSyntax/RayLinkInterpretations.lean). Thus the example is not smuggled in through a weaker ray-link graph simplicity interpretation.
+The file proves a genuine finite connected diagram and validates it against **both** the existing occurrence-level `SimpleRayLinks` and the stricter literal template-pair `TemplateSimpleRayLinks` of [`RayLinkInterpretations.lean`](../TranscendentalSyntax/RayLinkInterpretations.lean). It additionally proves `incidence_injective` and `rayInjective` for the stronger per-occurrence edge-end ray injection discipline, [Lean CI 39162836019](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39162836019) at commit `74633170`. Thus the fixture does not depend on weakening either 2022-style simple-link interpretation or the thesis-style incidence discipline.
 
 Its two remaining unconnected occurrence ports are:
 
@@ -105,6 +105,6 @@ The source-template identity and diagram-occurrence identity must stay distinct.
 
 This matters for the core Synthetic research hypothesis, but the formal mathematical result comes first. No general product architecture is inferred from the example without proving the required quotient, substitution, and fusion invariants.
 
-**Completed proof gates:** MGU/principality, distinct actualised values, source-template projection non-injectivity, actualisation **non-factorization** and all-principal-solution robustness have all passed Lean CI. The stricter literal template-level graph-simplicity test also passed at [workflow 39162283758](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39162283758). The additional thesis-style incidence injection is being checked separately.
+**Completed proof gates:** MGU/principality, distinct actualised values, source-template projection non-injectivity, actualisation **non-factorization** and all-principal-solution robustness have all passed Lean CI. The stricter literal template-level graph-simplicity test also passed at [workflow 39162283758](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39162283758). The stronger thesis-style incidence injection is also **checked**, with all four edge-end ports shown distinct (left0=(0,0), right0=(1,0), left1=(2,0), right1=(1,1)).
 
 **Next proof gates:** establish the general occurrence-indexed actualisation's equivalence under diagram isomorphisms and independent α-renaming; then formulate and prove an occurrence-preserving fusion compatibility square. Distinguish an output star up to consistent residual-variable α-equivalence from literal presentation equality. Do not silently repair Eng's published notation or declare an error in his intended model. Do not silently repair Eng's published notation or declare an error in his intended model.
