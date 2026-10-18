@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CorrectnessVariants
+import TranscendentalSyntax.UnderlyingEquations
 
 /-!
 # Independent α-invariance lemmas for underlying equations

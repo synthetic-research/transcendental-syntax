@@ -1,4 +1,5 @@
 import TranscendentalSyntax.UnderlyingEquations
+import TranscendentalSyntax.FreeRays
 
 /-!
 # Correctness is source-version relative
