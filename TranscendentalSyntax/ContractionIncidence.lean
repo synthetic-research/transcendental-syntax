@@ -94,4 +94,49 @@ theorem DiagramOver.residualEndpoint_ne_consumed
       (δ.portAtEdgeSide e.val side) e₀ :=
   (δ.residualEndpointPort hi e₀ e side).property
 
+/-- Incidence in the residual graph, measured by old occurrence
+ports and the explicitly retained edge identities. The selected edge
+is no longer an inhabitant of `ContractedEdges`. -/
+def DiagramOver.ResidualPortIncident
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (p : δ.ResidualPort e₀) : Prop :=
+  ∃ e : δ.diagram.presentation.graph.ContractedEdges e₀,
+    PortUsedBy δ p.val e.val
+
+/-- For an original ray occurrence other than the two consumed ports,
+removing the selected edge leaves its link-incidence predicate exactly
+unchanged. This does *not* depend on ray-injectivity: a consumed port
+has already been ruled out by the residual-port subtype. -/
+theorem DiagramOver.residualPortIncident_iff_original
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (p : δ.ResidualPort e₀) :
+    δ.ResidualPortIncident e₀ p ↔ PortIncident δ p.val := by
+  constructor
+  · rintro ⟨e, he⟩
+    exact ⟨e.val, he⟩
+  · rintro ⟨e, he⟩
+    have hne : e ≠ e₀ := by
+      intro heq
+      cases heq
+      exact p.property he
+    exact ⟨⟨e, hne⟩, he⟩
+
+/-- Preservation of **diagram-occurrence** free-ray status on every
+surviving old port. This is a partial-result lemma for a future
+actualisation proof; it does not identify this local `FreePort` with
+the global dependency-graph-degree expression printed in thesis
+§49.21, nor provide the new constellation's free-ray family. -/
+theorem DiagramOver.residualPort_free_iff_original
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (p : δ.ResidualPort e₀) :
+    (PortAvailable δ p.val ∧
+      ¬ δ.ResidualPortIncident e₀ p) ↔
+      FreePort δ p.val := by
+  unfold FreePort
+  exact and_congr Iff.rfl
+    (not_congr (δ.residualPortIncident_iff_original e₀ p))
+
 end TranscendentalSyntax.SourceStellar
