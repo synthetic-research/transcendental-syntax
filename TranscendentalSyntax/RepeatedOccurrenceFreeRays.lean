@@ -355,6 +355,7 @@ def principal : δ.PrincipalProblemSolution where
         rfl
       · change η v x = ScopedTerm.subst η (μ v x)
         have hμ : μ v x = ScopedTerm.var v x := by
+          classical
           change (if v = (0 : Fin 3) ∧ x = 0 then
               ScopedTerm.var (1 : Fin 3) 0
             else if v = (2 : Fin 3) ∧ x = 0 then
