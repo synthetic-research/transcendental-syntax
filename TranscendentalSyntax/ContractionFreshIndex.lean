@@ -21,6 +21,23 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {A : Bool → Nat → Prop}
 
+/-- The +1 allocation is an explicit bijection between the old
+countable index universe and the nonzero new labels. This matters:
+we are not assuming that the old constellation has finite support or
+contains an unused natural number. -/
+def positiveSourceIndexIso :
+    IndexIso Nat {i : Nat // i ≠ 0} where
+  forward := fun i => ⟨i + 1, by omega⟩
+  backward := fun j => j.val - 1
+  leftInv := by
+    intro i
+    simp
+  rightInv := by
+    rintro ⟨i, hi⟩
+    apply Subtype.ext
+    change i - 1 + 1 = i
+    omega
+
 /-- Reindex every template i at i+1, with index zero globally unused. -/
 def shiftSourceIndices (Φ : RawConstellation σ) : RawConstellation σ
   | 0 => none
