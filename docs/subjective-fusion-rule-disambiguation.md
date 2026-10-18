@@ -159,3 +159,27 @@ This does **not** contradict the cited Appendix B.2.3 theorem *in its expressly 
 The source does not tell us whether \`Clear\` on already-identical internally coloured subterms is intentionally admitted as a match or whether §49.7 intended strict compatible constructors at every depth. The discrepancy must be treated as a **source interpretation gate**, not an assumed error in the author's desired semantics. In particular, any claim that the internal \`+g\` and \`+g\` should necessarily be rejected by stellar resolution needs an independent source-based reading of its operational \`solution\`, not just the English word "compatible".
 
 **Testable next obligation:** write down an explicit inductive relation \(\mathsf{Solves}_{\sim}(\theta,P)\) and verify \`Open\`, \`Clear\`, \`Orient\`, \`Replace\` separately against it. The example above tests whether that relation admits equal internally coloured subterms as an *equality case* in addition to opposite-colour matching. Until this is settled, "pointwise" should describe the **proposed strict semantic relation**, not a theorem that it is implemented by the thesis's generalized unification rules.
+
+
+## 8. Positive corollary: exact algebraic reason the objective fragment avoids the orientation anomaly
+
+The twist identity in §1 also supplies a **small theorem**, not merely a heuristic:
+
+> **Neutral-substitution commutation.** If every substitution image \(\theta(x)\) is entirely uncoloured, then \(\theta^{\mathrm{op}}=\theta\) and therefore
+> \[
+> \mathrm{op}(\theta(t))=\theta(\mathrm{op}(t))
+> \]
+> for every ray \(t\).
+
+**Proof.** \(\mathrm{op}\) fixes each uncoloured \(\theta(x)\), so \(\theta^{\mathrm{op}}(x)=\theta(x)\) for every variable. Substitute \(\theta^{\mathrm{op}}=\theta\) in the structural identity of §1. \(\square\)
+
+For **objective** selected rays \(+f(a_1,\ldots,a_n)\) and \(-f(b_1,\ldots,b_n)\) whose arguments \(a_i,b_i\) are entirely uncoloured, each of the following reduces to **the same neutral first-order argument problem**:
+- the original 2022 oriented equation \(r=\mathrm{op}(s)\);
+- its reverse orientation \(s=\mathrm{op}(r)\);
+- the source's underlying colour-erased equation \(E(r)=E(s)\).
+
+Every principal unifier computed entirely within that neutral-language problem is common to these equations (up to standard first-order unifier identity/renaming conventions). Thus **the selected-variable-image orientation anomaly disappears in this fragment**, which is precisely the working scope Eng–Seiller 2022 explicitly selects after Definition 2.2.
+
+This is still **only the one-edge algebraic coincidence**. It does not imply arbitrary graph contraction preserves local port identities, star-template indexing, multiplicity, or theorem-level actualisation. Nor does it prove the thesis intended to restrict all of §§49–51 to objective rays; §49.50 explicitly treats subjective rays.
+
+The productive question is now: **which minimal invariant or restricted class makes the neutral-substitution commutation theorem available while retaining enough internal-colour dynamics for Girard's intended constructions?** The source does not give that general extension, and this document does not invent one.
