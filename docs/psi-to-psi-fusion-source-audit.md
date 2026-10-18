@@ -83,7 +83,23 @@ Two derivation traces may yield the same visible \([a]\) yet correspond to disti
 
 The ground-ray equality \(\eta(a)=a\) proves only the *value of a local residual*, never the **number of residual occurrences** in full execution.
 
-## 3. Exact proof obligations for the next study
+## 3. A surprising observational coincidence conceals three different solvers
+
+For the same selected pair \(P=[+g(X_P)]\), \(Q=[-g(+g(X_Q)),a]\), compare the three **different** prior source interpretations. These are **not equivalent general unification procedures**:
+
+| Chosen interpretation | Selected equation at argument position | Witness |
+| --- | --- | --- |
+| **Compatible-head Open** (our selected local test) | \(X_P=+g(X_Q)\) | \(\mu_+(X_P)=+g(X_Q)\) |
+| **2022 oriented opposite equation** \(r=\mathrm{op}(s)\) | \(X_P=-g(X_Q)\) | \(\mu_-(X_P)=-g(X_Q)\) |
+| **Thesis's recursively erased underlying equation** | \(X_P=g(X_Q)\) | \(\mu_0(X_P)=g(X_Q)\) |
+
+The solver outputs **different substitutions** with three **different outer constructor variants**. Yet they all leave the only free ray \(a\) unchanged, so each *locally* produces \([a]\). This is an important methodological counterexample to inferring equality of operation semantics from a single *visible outcome*. The previous §49.50 example with a surviving variable ray exposed precisely this hidden difference.
+
+This is why the new candidate theorem *"this selected intermediate pair produces [a]"* is **considerably weaker** than *"the enlarged interaction strategy preserves full abstract actualisation"*. Global correspondence must quantify over inputs whose surviving rays contain the substituted variables; a single constant-survivor example cannot separate the three solvers.
+
+No equivalence of the three general predicates is asserted here; the earlier [four-rule audit](polarised-unification-four-rule-audit.md) proves the contrary for simple semantic candidates.
+
+## 4. Exact proof obligations for the next study
 
 1. **Freshness/gluing gate:** Construct the two partial source diagrams represented by \(P\) and \(Q\) with distinct occurrence IDs and an explicit candidate new selected edge; test local incidence injectivity, connectivity and global equations. In parallel, show that identifying the two original f-port occurrences fails incidence injectivity. A raw \([a]\) result does **not** certify either.
 2. **Semantic matching gate:** Compare the stage candidate \(X_P=+g(X_Q)\) with the source's §49.30 generalized-coloured \`solution\`, the opposite-normalised unifier \(X_P=-g(X_Q)\) in the 2022 definition, and the erased equation \(X_P=g(X_Q)\) of §49.27. Although all three leave \(a\) unchanged, they are *different substitutions* and may affect any other surviving ray.
