@@ -1,6 +1,6 @@
 # Diagram contraction: verified fragments and remaining source gates
 
-18 October 2026 · draft PR #23 · primary source: Eng, *An exegesis of transcendental syntax*, **HAL tel-04179276v2**, §§49.16, 49.21, 49.27, 49.30–49.38 (uploaded typeset PDF, March 2026). See [primary-PDF audit](thesis-2023-fusion-audit.md).
+18 October 2026 · PR #23 · primary source: Eng, *An exegesis of transcendental syntax*, **HAL tel-04179276v2**, §§49.16, 49.21, 49.27, 49.30–49.38 (uploaded typeset PDF, March 2026). See [primary-PDF audit](thesis-2023-fusion-audit.md).
 
 ## Mathematical objective
 
@@ -19,7 +19,11 @@ The thesis describes (§49.33) a reduction that deletes one linked pair of rays 
 
 This is a sharper bridge to §49.33, not a completed proof of the published reduction.
 
-## New semantic obstruction (19 October 2026)\n\n[The principal duality counterexample](principal-duality-counterexample.md) now proves that, for the repository's current source-inspired `Dual` and erased-colour underlying equations, a connected, simple-link and **ray-injective** source diagram satisfying **both** the 2020-style and 2022 correctness predicates can have a genuinely **principal** selected unifier whose **canonical fused RawStar** contains a pair of retained linked rays that are **not dual**. This rejects unconditional residual dependency-edge preservation under the *current model*; it is not yet a contradiction of the thesis itself because source-calculus adequacy (especially nested colours and source indexing) has not been proved. Do not attempt unconditional `ResidualEdgeRealization` construction without settling this semantic obstruction.\n\n## Source-only Lean contributions
+## New semantic obstruction (19 October 2026)
+
+[The principal duality counterexample](principal-duality-counterexample.md) now proves that, for the repository's current source-inspired `Dual` and erased-colour underlying equations, a connected, simple-link and **ray-injective** source diagram satisfying **both** the 2020-style and 2022 correctness predicates can have a genuinely **principal** selected unifier whose **canonical fused RawStar** contains a pair of retained linked rays that are **not dual**. This rejects unconditional residual dependency-edge preservation under the *current model*; it is not yet a contradiction of the thesis itself because source-calculus adequacy (especially nested colours and source indexing) has not been proved. Do not attempt unconditional `ResidualEdgeRealization` construction without settling this semantic obstruction.
+
+## Source-only Lean contributions
 
 | Component | Checked statement, with exact scope | Not claimed |
 | --- | --- | --- |
@@ -52,4 +56,4 @@ All statements are relative to the existing `SourceStellar` carrier, its explici
 4. **Full contraction graph and its homomorphism.** The Fin-reenumerated graph is now built **unconditionally** using the proved loop and non-loop bijections. **Actual substituted fused RawStars and candidate constellations are now constructed** with canonical finite ray indices and collision-free Nat variable names. The exact remaining-edge ray ports can be mapped, but **post-substitution dependency duality is now demonstrably false in the current model even for a principal unifier and correct diagram**. Reconcile the thesis's exact source conditions or narrow the theorem before constructing a graph homomorphism. Connectedness and old-port injectivity are established on the carrier, and local fused ray positions are canonically numbered for both branches. New **graph-edge-to-source-ray** correspondences and their duality are still missing.
 5. **Functorial/quotient invariance and correctness.** Transport under labelled graph isomorphisms and independent α-renaming; prove that the remaining problem's principal solution and actualisation coincide with the original after contraction at the **output star** level. Only then consider confluence/termination and exact `|Eδ|` steps.
 
-**Disposition:** retain existing theorem and all new source-only modules, with PR #23 **draft/unmerged**. The graph topology is now mathematically checked, and both local fusion branches have distinct candidate implementations. None is represented as a proof of the entire 2026 thesis theorem.
+**Disposition:** retain existing theorem and all new source-only modules; PR #23 was merged on 19 October 2026. The graph topology is now mathematically checked, and both local fusion branches have distinct candidate implementations. None is represented as a proof of the entire 2026 thesis theorem.

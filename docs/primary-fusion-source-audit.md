@@ -63,4 +63,4 @@ The primary defense slides present fusion **associativity when fusion succeeds**
 4. Require a source-grounded treatment of selected self-loops and residual edges becoming graph loops. A graph loop using **different ray positions** is not automatically a ray-link-graph loop.
 5. Resolve full 2023 thesis primary wording and α-repacking before any claim that PR #23 implements the published fusion/actualisation equivalence.
 
-**Disposition:** keep PR #23 draft and unmerged. Source definitions and Lean theorems are meaningful, but full published-calculus fidelity is **not certified**.
+**Disposition:** PR #23 was merged on 19 October 2026. Source definitions and Lean theorems are meaningful, but full published-calculus fidelity is **not certified**.
