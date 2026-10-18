@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Diagrams
+import TranscendentalSyntax.Indexing
 
 /-!
 # The graph carrier of one edge contraction
@@ -169,5 +170,65 @@ theorem FiniteMultigraph.contracted_loop_vertex
   · intro hv
     subst v
     simp
+
+/-- In the self-loop branch contraction does not identify two
+*distinct* original vertices. Every old graph vertex corresponds to
+exactly one new vertex, so the vertex replacement is only a
+renaming of the graph's vertex inventory (while the selected edge
+is still deleted). -/
+theorem FiniteMultigraph.contractVertex_injective_of_loop
+    (g : FiniteMultigraph) (e₀ : Fin g.edgeCount)
+    (hloop : g.source e₀ = g.target e₀) :
+    Function.Injective (g.contractVertex e₀) := by
+  intro u v h
+  by_cases hu : u = g.source e₀
+  · have hcu : g.contractVertex e₀ u = .inr () := by
+      rw [hu]
+      simp
+    have hcv : g.contractVertex e₀ v = .inr () :=
+      h.symm.trans hcu
+    have hv := (g.contracted_loop_vertex e₀ hloop v).mp hcv
+    exact hu.trans hv.symm
+  · by_cases hv : v = g.source e₀
+    · have hcv : g.contractVertex e₀ v = .inr () := by
+        rw [hv]
+        simp
+      have hcu : g.contractVertex e₀ u = .inr () :=
+        h.trans hcv
+      exact False.elim (hu
+        ((g.contracted_loop_vertex e₀ hloop u).mp hcu))
+    · have hu' : u ≠ g.target e₀ := by
+        simpa [← hloop] using hu
+      have hv' : v ≠ g.target e₀ := by
+        simpa [← hloop] using hv
+      have heq :
+          (Sum.inl (⟨u, hu, hu'⟩ :
+            {w : Fin g.vertexCount //
+              w ≠ g.source e₀ ∧ w ≠ g.target e₀}) :
+            g.ContractedVertices e₀) =
+          Sum.inl (⟨v, hv, hv'⟩ :
+            {w : Fin g.vertexCount //
+              w ≠ g.source e₀ ∧ w ≠ g.target e₀}) := by
+        simpa [FiniteMultigraph.contractVertex, hu, hu', hv, hv'] using h
+      have hsub := Sum.inl.inj heq
+      exact congrArg Subtype.val hsub
+
+/-- For a selected graph self-loop the contraction vertex map is a
+bijection. In particular, it does not duplicate or collapse a second
+occurrence of the same source-star template. -/
+noncomputable def FiniteMultigraph.contractLoopVertexIso
+    (g : FiniteMultigraph) (e₀ : Fin g.edgeCount)
+    (hloop : g.source e₀ = g.target e₀) :
+    IndexIso (Fin g.vertexCount) (g.ContractedVertices e₀) where
+  forward := g.contractVertex e₀
+  backward := fun p => Classical.choose (g.contractVertex_surjective e₀ p)
+  leftInv := by
+    intro v
+    exact (g.contractVertex_injective_of_loop e₀ hloop)
+      (Classical.choose_spec
+        (g.contractVertex_surjective e₀ (g.contractVertex e₀ v)))
+  rightInv := by
+    intro p
+    exact Classical.choose_spec (g.contractVertex_surjective e₀ p)
 
 end TranscendentalSyntax.SourceStellar
