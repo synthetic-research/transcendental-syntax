@@ -311,4 +311,30 @@ theorem sourceDiagram_correct2020_of
     (δ : DiagramOver Ψ A) :
     (sourceDiagramOf δ).correct2020 = δ.correct2020 := rfl
 
+
+/-- The 2020 definition has an additional residual-ray condition,
+so correctness under that definition implies 2022 correctness also
+at quotient level. The reverse direction is not assumed. -/
+theorem SourceDiagram.correct2020_implies_correct2022
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (d : SourceDiagram Ψ A)
+    (h : d.correct2020) :
+    d.correct2022 := by
+  induction d using Quotient.inductionOn with
+  | _ δ =>
+      exact correct2020_implies_correct2022 δ h
+
+/-- A closed diagram cannot satisfy the 2020 correctness condition;
+this statement is now well-defined on source-diagram classes. -/
+theorem SourceDiagram.closed_not_correct2020
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (d : SourceDiagram Ψ A)
+    (hc : d.closed) :
+    ¬ d.correct2020 := by
+  induction d using Quotient.inductionOn with
+  | _ δ =>
+      exact closed_not_correct2020 δ hc
+
 end TranscendentalSyntax.SourceStellar
