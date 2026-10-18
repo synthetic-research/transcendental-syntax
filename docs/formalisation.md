@@ -131,7 +131,7 @@ theorems are already verified by Lean.
 
 ## Study 20 extension (occurrence grammar)
 
-`TranscendentalSyntax/Occurrence.lean` adds a separate model with reusable
+`TranscendentalSyntax/FiniteModel/Occurrence.lean` adds a separate model with reusable
 source templates and arbitrarily many fresh *indexed occurrences*, plus two
 structural extension constructors. Its first main theorem is
 `saturated_iff_no_frontier`: absence of any nonempty finite structural

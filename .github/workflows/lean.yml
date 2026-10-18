@@ -9,6 +9,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Enforce source / finite-model import boundary
+        run: |
+          python3 - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          root = Path("TranscendentalSyntax")
+          finite_prefix = "TranscendentalSyntax.FiniteModel."
+          bridge = "TranscendentalSyntax.Correspondence"
+          import_pattern = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+)", re.M)
+          violations = []
+
+          for module in sorted((root / "FiniteModel").glob("*.lean")):
+              for name in import_pattern.findall(module.read_text(encoding="utf-8")):
+                  if name.startswith("TranscendentalSyntax.") and not name.startswith(finite_prefix):
+                      violations.append(f"{module}: finite model imports {name}")
+
+          for module in sorted(root.glob("*.lean")):
+              if module.name == "Correspondence.lean":
+                  continue
+              for name in import_pattern.findall(module.read_text(encoding="utf-8")):
+                  if name.startswith(finite_prefix) or name == bridge:
+                      violations.append(f"{module}: source calculus imports {name}")
+
+          if violations:
+              print("\n".join(violations), file=sys.stderr)
+              sys.exit(1)
+          PY
       - uses: leanprover/lean-action@v1
         with:
           test: false
