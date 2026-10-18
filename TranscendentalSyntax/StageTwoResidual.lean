@@ -819,7 +819,8 @@ theorem no_new_left_extension_edge
       f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
   classical
-  by_contra hnot
+  apply Classical.byContradiction
+  intro hnot
   have hnew : ∀ t, f.edge.forward t ≠ e := by
     intro t ht
     exact hnot ⟨t, ht⟩
@@ -880,7 +881,8 @@ theorem no_new_right_extension_edge
       f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
   classical
-  by_contra hnot
+  apply Classical.byContradiction
+  intro hnot
   have hnew : ∀ t, f.edge.forward t ≠ e := by
     intro t ht
     exact hnot ⟨t, ht⟩
