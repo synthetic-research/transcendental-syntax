@@ -1,5 +1,7 @@
 import TranscendentalSyntax.DualitySubstitutionCounterexample
 import TranscendentalSyntax.Fusion
+import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.DiagramIncidence
 
 /-!
 # Principal equation unification does not automatically preserve Dual
@@ -168,5 +170,160 @@ theorem principal_breaks_retained_dual :
     Term.rename, Term.opposite, Term.subst] at heq
   have hc := congrFun heq.2 (0 : Fin 1)
   cases hc
+
+/-!
+## A source-diagram presentation carrying the two equations
+
+The old graph has two parallel edges on **distinct indexed rays**,
+and one additional unlinked left ray. It is connected and satisfies
+the stronger occurrence/ray-injective condition as well as the 2022
+simple-link condition. The free ray makes the stronger 2020 correctness
+condition nonvacuous.
+-/
+
+private def sourceLeft : Star σ 3 :=
+  fun i => if i.val = 0 then leftSelected
+    else if i.val = 1 then leftRetained else g
+
+private def sourceRight : Star σ 2 :=
+  fun i => if i.val = 0 then rightSelected else rightRetained
+
+private def Φ : RawConstellation σ :=
+  fun i => if i = 0 then some ⟨3, sourceLeft⟩
+    else if i = 1 then some ⟨2, sourceRight⟩ else none
+
+private def rayL0 : IndexedRay Φ 0 where
+  count := 3
+  star := sourceLeft
+  found := by simp [Φ]
+  index := 0
+
+private def rayL1 : IndexedRay Φ 0 where
+  count := 3
+  star := sourceLeft
+  found := by simp [Φ]
+  index := 1
+
+private def rayR0 : IndexedRay Φ 1 where
+  count := 2
+  star := sourceRight
+  found := by simp [Φ]
+  index := 0
+
+private def rayR1 : IndexedRay Φ 1 where
+  count := 2
+  star := sourceRight
+  found := by simp [Φ]
+  index := 1
+
+private def edge0 : DependencyEdge Φ A where
+  source := 0
+  target := 1
+  left := rayL0
+  right := rayR0
+  dual := by simpa [IndexedRay.value, rayL0, rayR0, sourceLeft,
+    sourceRight] using selected_dual
+
+private def edge1 : DependencyEdge Φ A where
+  source := 0
+  target := 1
+  left := rayL1
+  right := rayR1
+  dual := by simpa [IndexedRay.value, rayL1, rayR1, sourceLeft,
+    sourceRight] using retained_dual
+
+private def graph : FiniteMultigraph where
+  vertexCount := 2
+  edgeCount := 2
+  source := fun _ => 0
+  target := fun _ => 1
+
+private def hom : GraphHomomorphism Φ A graph where
+  vertex := fun v => v.val
+  vertexDefined := by
+    intro v
+    have hv : v.val = 0 ∨ v.val = 1 := by
+      have hlt := v.isLt
+      change v.val < 2 at hlt
+      omega
+    rcases hv with h | h
+    · have he : v = (0 : Fin 2) := Fin.ext h
+      subst v
+      decide
+    · have he : v = (1 : Fin 2) := Fin.ext h
+      subst v
+      decide
+  edge := fun e => if e.val = 0 then edge0 else edge1
+  preservesSource := by
+    intro e
+    change (if e.val = 0 then 0 else 0) = 0
+    split <;> rfl
+  preservesTarget := by
+    intro e
+    change (if e.val = 0 then 1 else 1) = 1
+    split <;> rfl
+
+private def diagram : PresentedDiagram Φ A where
+  presentation := ⟨graph, hom⟩
+  connected := by
+    constructor
+    · decide
+    · intro u v
+      have hu : u = (0 : Fin 2) ∨ u = (1 : Fin 2) := by
+        have hlt := u.isLt
+        by_cases h : u.val = 0
+        · exact Or.inl (Fin.ext h)
+        · right
+          apply Fin.ext
+          omega
+      have hv : v = (0 : Fin 2) ∨ v = (1 : Fin 2) := by
+        have hlt := v.isLt
+        by_cases h : v.val = 0
+        · exact Or.inl (Fin.ext h)
+        · right
+          apply Fin.ext
+          omega
+      rcases hu with hu | hu <;> rcases hv with hv | hv
+      · subst u; subst v
+        exact .refl _
+      · subst u; subst v
+        exact .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+      · subst u; subst v
+        exact .step (0 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+      · subst u; subst v
+        exact .refl _
+  rayLinksSimple := by
+    decide
+
+/-- Concrete well-formed source diagram: two connected vertices, two
+parallel links using four different ray positions, and one free ray. -/
+def δ : DiagramOver (quotientOfRaw Φ) A :=
+  presentedDiagramOver diagram
+
+/-- Original edge ends use distinct source ports. -/
+theorem diagram_rayInjective : DiagramRayInjective δ := by
+  intro p e f he hf
+  have heq : e.val = f.val := by
+    by_contra hne
+    have heval : e.val = 0 ∨ e.val = 1 := by
+      have hh := e.isLt
+      change e.val < 2 at hh
+      omega
+    have hfval : f.val = 0 ∨ f.val = 1 := by
+      have hh := f.isLt
+      change f.val < 2 at hh
+      omega
+    rcases heval with h0 | h1 <;> rcases hfval with h0' | h1'
+    · exact hne (h0.trans h0'.symm)
+    · simp [δ, PortUsedBy, DiagramPresentation.leftPort,
+        DiagramPresentation.rightPort, diagram, hom, graph,
+        edge0, edge1, rayL0, rayL1, rayR0, rayR1,
+        sourceLeft, sourceRight, h0, h1'] at he hf
+    · simp [δ, PortUsedBy, DiagramPresentation.leftPort,
+        DiagramPresentation.rightPort, diagram, hom, graph,
+        edge0, edge1, rayL0, rayL1, rayR0, rayR1,
+        sourceLeft, sourceRight, h1, h0'] at he hf
+    · exact hne (h1.trans h1'.symm)
+  exact Fin.ext heq
 
 end TranscendentalSyntax.SourceStellar.PrincipalDualityCounterexample
