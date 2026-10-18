@@ -49,5 +49,16 @@ def census [DecidableEq Symbol] {catalog : List (Star Symbol)}
     List (Nat × AlphaClass.ResidualAlphaClass Symbol) :=
   censusFrom 0 ws
 
+
+def multiplicity [DecidableEq Symbol] {catalog : List (Star Symbol)}
+    (ws : List (Candidate Symbol catalog)) : Nat :=
+  (census ws).length
+
+def successfulCandidates [DecidableEq Symbol]
+    {catalog : List (Star Symbol)}
+    (ws : List (Candidate Symbol catalog)) :
+    List (Candidate Symbol catalog) :=
+  ws.filter (fun w => (output w).isSome)
+
 end IndexedExecutionWitnesses
 end TranscendentalSyntax
