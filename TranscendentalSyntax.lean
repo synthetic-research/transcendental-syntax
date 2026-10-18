@@ -30,3 +30,4 @@ import TranscendentalSyntax.CatalogWellFormed
 import TranscendentalSyntax.DiscoveryOrder
 import TranscendentalSyntax.DiscoveryInvariants
 import TranscendentalSyntax.RayDiscovery
+import TranscendentalSyntax.RayTrace
