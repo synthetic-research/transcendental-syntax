@@ -30,6 +30,12 @@ theorem dual_opposite_colours : Dual A plus minus := by
   funext i
   exact Fin.elim0 i
 
+/-- Same-polarity rays cannot satisfy the opposite-head equation,
+    irrespective of the substitution (Example 2.13). -/
+theorem same_polarity_not_dual : ¬ Dual A plus plus := by
+  rintro ⟨_, _, θ, h⟩
+  simp [plus, Term.rename, Term.subst, Term.opposite, Head.opposite] at h
+
 private def singleRay : Star σ 1 :=
   fun _ => plus
 
