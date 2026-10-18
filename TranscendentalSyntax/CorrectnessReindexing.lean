@@ -131,5 +131,32 @@ theorem correct_iff_reindexed {Symbol : Type}
     · simpa [τ, FullSourceReindexing.translateLink,
         ReindexedTree.translatedPort,hi,hj] using hterm
 
+/-- The independently generated certified diagram has exactly the
+    same global occurrence-scoped first-order correctness truth value
+    as the original source, despite renumbering, edge reordering,
+    and independent orientation reversals.
+
+    Structural generation does not require that this judgment is true. -/
+theorem finite_source_generated_correct_iff {Symbol : Type}
+    (catalog : List (Star Symbol)) (source : OccurrenceDiagram)
+    (hconnected : OccurrenceGraph.Connected source)
+    (hvalid : OccurrenceBounds.ValidIndices source)
+    (hlocal : SpanningExtraction.LocallyCompatible catalog source)
+    (hinjective : OccurrenceLinearity.RayInjective source)
+    (hbetween : ∀ e ∈ source.wiring,
+      e.left.occurrence ≠ e.right.occurrence) :
+    ∃ cert : TreeGeneration.SpanningCertificate Symbol,
+      cert.templates = catalog ∧
+      TreeGeneration.Reachable catalog
+        (Generation.seed cert.root) cert.diagram ∧
+      (JointlyCorrect catalog source ↔
+       JointlyCorrect catalog cert.diagram) := by
+  obtain ⟨cert,order,hcatalog,hnodup,hcomplete,hequiv,hreachable⟩ :=
+    Study20Completeness.finite_connected_diagram_generates
+      catalog source hconnected hvalid hlocal hinjective hbetween
+  refine ⟨cert,hcatalog,hreachable,?_⟩
+  exact (correct_iff_reindexed catalog source order hvalid hcomplete).trans
+    (UndirectedSemantics.correct_iff catalog hequiv)
+
 end CorrectnessReindexing
 end TranscendentalSyntax
