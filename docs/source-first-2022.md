@@ -34,6 +34,20 @@ The original mathematics determines the Lean declarations. No new module imports
 | Example 2.13, Def. 2.16 | Examples | Independent positive and negative dual-colour fixtures, a one-vertex diagram, and a connected two-edge fan: the source ray-link graph is simple yet one ray is reused. This formally falsifies the identification of source simplicity with ray-injectivity. |
 | Notation 2.18 / Def. 2.19 (closed vs saturated) | SaturationExamples | Source-only checked counterexample `closed_but_not_saturated`: a one-link closed diagram properly extends to a two-link fan with two separate diagram vertices instantiating the same negative source-star index. The larger ray-link graph remains simple **in the selected occurrence-indexed Lean model** (but is **not** simple under literal template-indexed ray identity). This is a result about our explicitly selected diagram carrier, not proof of unconditional admissibility under printed Definition 2.16; the *distinct-template fan* above is the robust replacement. |
 
+## Source-neutral fusion indices and thesis-motivated incidence (18 October 2026)
+
+This update **preserves** the previously checked non-loop survivor theorem and its limits, but clarifies mathematical ownership:
+
+- `Indexing.lean` now defines generic `IndexIso`, without importing diagram models.
+- `FusionPositions.lean` owns `FusionRayPositions` (a disjoint union of each star's surviving indexed rays), `FusionPositionSurvives` and `fusionRayPositionsEquiv`. Nothing in this module assumes a diagram or defines a source fusion step.
+- `FusionPorts.lean` imports these generic indices and continues to prove the precise **literal port-survival** condition; its previous theorem names remain available.
+- `FusionStar.lean` preserves `fusionLocalSurvivor_iff_unique_position` and adds the explicit `fusedStarPortIso` between a non-loop selected edge's tagged surviving positions and independently characterized original surviving ray occurrences. It remains an **occurrence-scoped local family**, not a new source star or graph.
+- `DiagramIncidence.lean` defines a port for every **edge end** `(e, side)`. For existing simple-link `PresentedDiagram` carriers, `rayInjective_iff_incidencePortInjective` proves an exact equivalence with `DiagramRayInjective`. Thus loops can be assigned two distinct *incidence* ports in this **candidate** representation.
+
+**Important source distinction:** the uploaded HAL 2026 v2 PDF, §49.16, literally uses `δ_v:Neigh(v)→IdRays(δ(v))` on *incident edges* and states that endpoints have distinct assigned rays, even though §49.33 separately allows a *same-vertex* edge contraction using two rays. Taken literally at `v=v′`, the displayed distinctness condition becomes reflexively impossible. Using two edge *ends* is an explicit mathematical clarification by us, **not a source-verified equivalence to the thesis's printed map**. See [thesis v2 audit](thesis-2023-fusion-audit.md).
+
+No unconditional 2022 fusion or 2023 graph contraction has been constructed.
+
 ## Formal source-variant comparison (2020 versus 2022)
 
 `SourceStellarRayInjective.DiagramRayInjective` formalises the additional
