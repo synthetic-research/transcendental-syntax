@@ -35,7 +35,7 @@ theorem arity_eraseActive {σ : Signature}
   cases head with
   | plain f => rfl
   | colour p f h =>
-      cases hv : active f <;> rfl
+      cases hv : active f <;> simp [eraseActive, hv, arity, underlying]
 
 end Head
 
