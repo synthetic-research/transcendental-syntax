@@ -131,14 +131,28 @@ private def graphMap : GraphHomomorphism Φ C graph where
   edge := fun e => if e.val = 0 then edge0 else edge1
   preservesSource := by
     intro e
-    have b : e.val < 2 := e.isLt
-    have he : e = 0 ∨ e = 1 := by
-      have cases : e.val = 0 ∨ e.val = 1 := by omega
-      rcases cases with h | h
-      · exact Or.inl (Fin.ext h)
-      · exact Or.inr (Fin.ext h)
-    rcases he with h | h <;> subst e <;> rfl
-  preservesTarget := by intro e; rfl
+    have b : e.val < 2 := by
+      simpa [graph] using e.isLt
+    have cases : e.val = 0 ∨ e.val = 1 := by omega
+    rcases cases with h | h
+    · have he : e = ⟨0, by decide⟩ := Fin.ext h
+      subst e
+      rfl
+    · have he : e = ⟨1, by decide⟩ := Fin.ext h
+      subst e
+      rfl
+  preservesTarget := by
+    intro e
+    have b : e.val < 2 := by
+      simpa [graph] using e.isLt
+    have cases : e.val = 0 ∨ e.val = 1 := by omega
+    rcases cases with h | h
+    · have he : e = ⟨0, by decide⟩ := Fin.ext h
+      subst e
+      rfl
+    · have he : e = ⟨1, by decide⟩ := Fin.ext h
+      subst e
+      rfl
 
 private def presentation : DiagramPresentation Φ C :=
   ⟨graph, graphMap⟩
