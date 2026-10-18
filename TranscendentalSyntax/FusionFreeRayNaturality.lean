@@ -56,7 +56,7 @@ theorem DiagramOver.contractedFreePort_afterEquationFusion
   have hterm := δ.contractedFreeSourceRay_eq e₀ old
   rw [hback] at hterm
   rw [hterm]
-  exact δ.afterEquationFusion_actualisation e₀ u r old
+  exact DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation δ e₀ u r old
 
 /-- Same commuting square indexed directly by the ORIGINAL free-ray
 occurrence. The inverse statement above gives the full bijective
@@ -76,7 +76,7 @@ theorem DiagramOver.originalFreePort_afterEquationFusion
         (δ.contractedSourceRay e₀
           (δ.transportFreePort e₀ p).val)) := by
   rw [δ.contractedFreeSourceRay_eq e₀ p]
-  exact δ.afterEquationFusion_actualisation e₀ u r p
+  exact DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation δ e₀ u r p
 
 /-- The contracted-carrier free-ray family is *exactly* reindexable
 by the old occurrence-indexed family: no free occurrence is deleted
@@ -85,8 +85,16 @@ used the same source star template. -/
 theorem DiagramOver.contractedFreePort_no_loss_no_duplication
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    Function.Bijective (δ.transportFreePort e₀) :=
-  ⟨(δ.contractedFreePortIso e₀).leftInv.injective,
-   (δ.contractedFreePortIso e₀).rightInv.surjective⟩
+    (∀ p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+       δ.transportFreePort e₀ p = δ.transportFreePort e₀ q → p = q) ∧
+    (∀ q : δ.ContractedFreePort e₀,
+       ∃ p, δ.transportFreePort e₀ p = q) := by
+  constructor
+  · intro p q h
+    have hh := congrArg (δ.contractedFreePortIso e₀).backward h
+    simpa only [(δ.contractedFreePortIso e₀).leftInv] using hh
+  · intro q
+    exact ⟨δ.originalFreePort e₀ q,
+      (δ.contractedFreePortIso e₀).rightInv q⟩
 
 end TranscendentalSyntax.SourceStellar
