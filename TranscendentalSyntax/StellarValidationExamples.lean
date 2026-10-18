@@ -23,6 +23,11 @@ private def catalog : List (Star Nat) :=
    [minus (.atom 4)], [minus (.atom 5)],
    [plus (.atom 4), minus (.atom 4)]]
 
+/-- Two isolated valid occurrences: a solvable *link system* but not a
+    connected source diagram. -/
+private def disconnected : OccurrenceDiagram :=
+  { instances := [0,1], wiring := [] }
+
 private def isolated : OccurrenceDiagram :=
   { instances := [0], wiring := [] }
 
@@ -52,6 +57,32 @@ private def reusedPort : OccurrenceDiagram :=
 private def sameOccurrence : OccurrenceDiagram :=
   { instances := [3]
     wiring := [⟨⟨0,0⟩,⟨0,1⟩⟩] }
+
+theorem disconnected_is_finite_input :
+    StellarValidation.FiniteInput catalog disconnected := by native_decide
+
+theorem disconnected_not_connected :
+    ¬ OccurrenceGraph.Connected disconnected := by
+  intro hc
+  have hwalk := hc.2 1 (by decide)
+  have hsame : ∀ {i j : Nat},
+      OccurrenceGraph.Walk disconnected i j → i = j := by
+    intro i j walk
+    induction walk with
+    | refl _ => rfl
+    | cons _ _ _ adjacent _ _ =>
+        obtain ⟨edge, he, _⟩ := adjacent
+        simp [disconnected] at he
+  have hzero : (0 : Nat) = 1 := hsame hwalk
+  omega
+
+theorem disconnected_not_connected_formation :
+    ¬ StellarValidation.ConnectedFormation catalog disconnected := by
+  intro hc
+  exact disconnected_not_connected hc.2
+
+theorem disconnected_system_solved :
+    TotalStellarUnification.check catalog disconnected = .solved := by native_decide
 
 theorem valid_empty_wiring :
     TotalStellarUnification.check catalog isolated = .solved := by native_decide
