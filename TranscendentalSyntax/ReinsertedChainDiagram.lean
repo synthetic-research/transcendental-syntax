@@ -1,0 +1,356 @@
+import TranscendentalSyntax.DerivedStageDiagram
+
+/-!
+# The SECOND [a] route in Eng thesis §49.51 is a 3-vertex chain
+
+The first [a] route is checked in DerivedStageDiagram. Here the
+OTHER source-reported route uses two reinserted reference templates:
+  P = [+g(X)]
+  T = [-g(Y),+f(Y),a]
+  F = [-f(+g(Z))]
+with edges P:g -- T:g and T:f -- F:f.
+
+This builds a real source-inspired two-edge DiagramOver an extended
+stage-one constellation, not a claim that the source's general
+hyperexecution automatically enumerates exactly these diagrams.
+It uses the thesis's FULLY erased equation family (neutral g).
+The separate initial subjective f-stage correctness remains open.
+-/
+
+namespace TranscendentalSyntax.SourceStellar.ReinsertedChainDiagram
+
+private def σ : Signature where
+  arity := fun f => if f = 0 ∨ f = 1 then 1 else 0
+  colourable := fun f => f = 0 ∨ f = 1
+
+private def C : Bool → Nat → Prop := fun _ _ => True
+
+private def plusG : Term σ :=
+  .app (.colour true 1 (Or.inr rfl)) (fun _ => .var 0)
+
+private def minusG : Term σ :=
+  .app (.colour false 1 (Or.inr rfl)) (fun _ => .var 0)
+
+private def plusF : Term σ :=
+  .app (.colour true 0 (Or.inl rfl)) (fun _ => .var 0)
+
+private def minusFOfPlusG : Term σ :=
+  .app (.colour false 0 (Or.inl rfl)) (fun _ => plusG)
+
+private def a : Term σ := .app (.plain 2) Fin.elim0
+
+private def posGStar : Star σ 1 := fun _ => plusG
+private def negGPosGStar : Star σ 2 :=
+  fun i => if i.val = 0 then
+    .app (.colour false 1 (Or.inr rfl)) (fun _ => plusG)
+  else a
+private def referenceThirdStar : Star σ 3 :=
+  fun i => if i.val = 0 then minusG
+    else if i.val = 1 then plusF else a
+private def referenceFirstStar : Star σ 1 := fun _ => minusFOfPlusG
+
+/-- The single extended stage-one constellation includes both
+    intermediate Ψ₁ stars and the TWO reference reinsertion choices.
+    This is an explicit comparison ambient, not a verified equality
+    to the thesis §49.52 matchability-selected Φ' function. -/
+def Πraw : RawConstellation σ :=
+  fun i =>
+    if i = 0 then some ⟨1, posGStar⟩
+    else if i = 1 then some ⟨2, negGPosGStar⟩
+    else if i = 2 then some ⟨3, referenceThirdStar⟩
+    else if i = 3 then some ⟨1, referenceFirstStar⟩
+    else none
+
+private theorem gDual : Dual C plusG minusG := by
+  refine ⟨Or.inl trivial, Or.inl trivial,
+    (fun _ => .var 2), ?_⟩
+  rfl
+
+private theorem fDual : Dual C plusF minusFOfPlusG := by
+  refine ⟨Or.inl trivial, Or.inl trivial,
+    (fun n => if n = 0 then
+      Term.app (.colour false 1 (Or.inr rfl)) (fun _ => .var 2)
+      else if n = 1 then .var 2 else .var n), ?_⟩
+  rfl
+
+private def sourceG : IndexedRay Πraw 0 where
+  count := 1
+  star := posGStar
+  found := by simp [Πraw]
+  index := 0
+private def targetG : IndexedRay Πraw 2 where
+  count := 3
+  star := referenceThirdStar
+  found := by simp [Πraw]
+  index := 0
+private def sourceF : IndexedRay Πraw 2 where
+  count := 3
+  star := referenceThirdStar
+  found := by simp [Πraw]
+  index := 1
+private def targetF : IndexedRay Πraw 3 where
+  count := 1
+  star := referenceFirstStar
+  found := by simp [Πraw]
+  index := 0
+
+private def gEdge : DependencyEdge Πraw C where
+  source := 0
+  target := 2
+  left := sourceG
+  right := targetG
+  dual := by
+    simpa [IndexedRay.value, sourceG, targetG,
+      posGStar, referenceThirdStar] using gDual
+
+private def fEdge : DependencyEdge Πraw C where
+  source := 2
+  target := 3
+  left := sourceF
+  right := targetF
+  dual := by
+    simpa [IndexedRay.value, sourceF, targetF,
+      referenceThirdStar, referenceFirstStar] using fDual
+
+private def graph : FiniteMultigraph where
+  vertexCount := 3
+  edgeCount := 2
+  source := fun e => if e.val = 0 then 0 else 1
+  target := fun e => if e.val = 0 then 1 else 2
+
+private theorem graphConnected : graph.Connected := by
+  constructor
+  · decide
+  · intro u v
+    have h01 : graph.Walk (0 : Fin 3) (1 : Fin 3) :=
+      .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    have h12 : graph.Walk (1 : Fin 3) (2 : Fin 3) :=
+      .step (1 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    have h10 : graph.Walk (1 : Fin 3) (0 : Fin 3) :=
+      .step (0 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+    have h21 : graph.Walk (2 : Fin 3) (1 : Fin 3) :=
+      .step (1 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+    have h02 : graph.Walk (0 : Fin 3) (2 : Fin 3) :=
+      .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) h12
+    have h20 : graph.Walk (2 : Fin 3) (0 : Fin 3) :=
+      .step (1 : Fin 2) (Or.inr ⟨rfl, rfl⟩) h10
+    fin_cases u <;> fin_cases v
+    · exact .refl _
+    · exact h01
+    · exact h02
+    · exact h10
+    · exact .refl _
+    · exact h12
+    · exact h20
+    · exact h21
+    · exact .refl _
+
+private def graphMap : GraphHomomorphism Πraw C graph where
+  vertex := fun v => if v.val = 0 then 0
+    else if v.val = 1 then 2 else 3
+  vertexDefined := by
+    intro v
+    fin_cases v <;> simp [Occurs, Πraw]
+  edge := fun e => if e.val = 0 then gEdge else fEdge
+  preservesSource := by intro e; fin_cases e <;> rfl
+  preservesTarget := by intro e; fin_cases e <;> rfl
+
+private def presentation : DiagramPresentation Πraw C :=
+  ⟨graph, graphMap⟩
+
+private theorem simple : SimpleRayLinks presentation := by
+  letI : DecidableEq (RayPort presentation.graph) := inferInstance
+  unfold SimpleRayLinks
+  decide
+
+private def presented : PresentedDiagram Πraw C where
+  presentation := presentation
+  connected := graphConnected
+  rayLinksSimple := simple
+
+/-- Distinct from the two-vertex direct g-stage diagram: this one
+    contains three vertices and both g and f edges. -/
+def δchain : DiagramOver (quotientOfRaw Πraw) C :=
+  presentedDiagramOver presented
+
+private def eG : Fin δchain.diagram.presentation.graph.edgeCount :=
+  ⟨0, by decide⟩
+private def eF : Fin δchain.diagram.presentation.graph.edgeCount :=
+  ⟨1, by decide⟩
+
+theorem selectedPortsDistinct :
+    δchain.diagram.presentation.leftPort eG ≠
+      δchain.diagram.presentation.rightPort eG ∧
+    δchain.diagram.presentation.leftPort eF ≠
+      δchain.diagram.presentation.rightPort eF := by
+  decide
+
+theorem chainRayInjective : DiagramRayInjective δchain := by
+  intro p e f he hf
+  fin_cases e <;> fin_cases f
+  · rfl
+  · exfalso
+    have h : ¬ PortUsedBy δchain p (0 : Fin 2) ∨
+        ¬ PortUsedBy δchain p (1 : Fin 2) := by
+      letI : DecidableEq (RayPort δchain.diagram.presentation.graph) :=
+        inferInstance
+      decide
+    rcases h with h | h
+    · exact h he
+    · exact h hf
+  · exfalso
+    have h : ¬ PortUsedBy δchain p (0 : Fin 2) ∨
+        ¬ PortUsedBy δchain p (1 : Fin 2) := by
+      letI : DecidableEq (RayPort δchain.diagram.presentation.graph) :=
+        inferInstance
+      decide
+    rcases h with h | h
+    · exact h hf
+    · exact h he
+  · rfl
+
+theorem chainIncidenceInjective :
+    δchain.IncidencePortInjective :=
+  δchain.incidencePortInjective_of_rayInjective chainRayInjective
+
+theorem aFree :
+    FreePort δchain ⟨(1 : Fin 3), 2⟩ := by
+  constructor
+  · refine ⟨alphaClassOfRaw
+      (⟨3, referenceThirdStar⟩ : RawStar σ), ?_, by decide⟩
+    rfl
+  · rintro ⟨e, he⟩
+    fin_cases e <;> rcases he with h | h
+    all_goals
+      have : False := by
+        letI : DecidableEq (RayPort δchain.diagram.presentation.graph) :=
+          inferInstance
+        exact (by decide : ¬ (
+          δchain.diagram.presentation.leftPort (0 : Fin 2) =
+          ⟨(1 : Fin 3), 2⟩ ∨
+          δchain.diagram.presentation.rightPort (0 : Fin 2) =
+          ⟨(1 : Fin 3), 2⟩ ∨
+          δchain.diagram.presentation.leftPort (1 : Fin 2) =
+          ⟨(1 : Fin 3), 2⟩ ∨
+          δchain.diagram.presentation.rightPort (1 : Fin 2) =
+          ⟨(1 : Fin 3), 2⟩)) (by simp_all)
+      contradiction
+
+/-- Three occurrence-local variables U,V,W. The fully colour-erased
+    graph problems are g(U)=g(V) and f(V)=f(g(W)).
+    The principal normalised substitution is U=g(W), V=g(W). -/
+private def erasedMGU : Fin 3 → Nat → ScopedTerm σ (Fin 3) :=
+  fun v x =>
+    if v.val = 0 ∧ x = 0 then
+      .app (.plain 1) (fun _ => .var (2 : Fin 3) 0)
+    else if v.val = 1 ∧ x = 0 then
+      .app (.plain 1) (fun _ => .var (2 : Fin 3) 0)
+    else .var v x
+
+private theorem solvesG :
+    ScopedEquation.Satisfied erasedMGU
+      (δchain.underlyingEquation eG) := by
+  rfl
+
+private theorem solvesF :
+    ScopedEquation.Satisfied erasedMGU
+      (δchain.underlyingEquation eF) := by
+  rfl
+
+private theorem allEdgesAreGorF
+    (e : Fin δchain.diagram.presentation.graph.edgeCount) :
+    e = eG ∨ e = eF := by
+  fin_cases e
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+private theorem everySolutionV
+    (η : Fin 3 → Nat → ScopedTerm σ (Fin 3))
+    (hη : ∀ e, ScopedEquation.Satisfied η
+      (δchain.underlyingEquation e)) :
+    η (1 : Fin 3) 0 =
+      ScopedTerm.app (.plain 1) (fun _ => η (2 : Fin 3) 0) := by
+  have he := hη eF
+  change
+    ScopedTerm.app (.plain 0) (fun _ => η (1 : Fin 3) 0) =
+    ScopedTerm.app (.plain 0)
+      (fun _ => ScopedTerm.app (.plain 1)
+        (fun _ => η (2 : Fin 3) 0)) at he
+  simp only [ScopedTerm.app.injEq] at he
+  exact congrFun (eq_of_heq he.2) (0 : Fin 1)
+
+private theorem everySolutionU
+    (η : Fin 3 → Nat → ScopedTerm σ (Fin 3))
+    (hη : ∀ e, ScopedEquation.Satisfied η
+      (δchain.underlyingEquation e)) :
+    η (0 : Fin 3) 0 = η (1 : Fin 3) 0 := by
+  have he := hη eG
+  change
+    ScopedTerm.app (.plain 1) (fun _ => η (0 : Fin 3) 0) =
+    ScopedTerm.app (.plain 1) (fun _ => η (1 : Fin 3) 0) at he
+  simp only [ScopedTerm.app.injEq] at he
+  exact congrFun (eq_of_heq he.2) (0 : Fin 1)
+
+/-- Principal solution for the whole indexed TWO-edge family,
+    with one common factoring substitution for both edge equations. -/
+def principal : δchain.PrincipalProblemSolution where
+  substitution := erasedMGU
+  solves := by
+    intro e
+    rcases allEdgesAreGorF e with h | h
+    · subst e; exact solvesG
+    · subst e; exact solvesF
+  principal := by
+    intro η hη
+    refine ⟨η, ?_⟩
+    intro v x
+    by_cases h0 : v.val = 0 ∧ x = 0
+    · have hv : v = (0 : Fin 3) := Fin.ext h0.1
+      have hx : x = 0 := h0.2
+      subst v
+      subst x
+      change η (0 : Fin 3) 0 =
+        ScopedTerm.subst η (erasedMGU (0 : Fin 3) 0)
+      rw [everySolutionU η hη, everySolutionV η hη]
+      rfl
+    · by_cases h1 : v.val = 1 ∧ x = 0
+      · have hv : v = (1 : Fin 3) := Fin.ext h1.1
+        have hx : x = 0 := h1.2
+        subst v
+        subst x
+        change η (1 : Fin 3) 0 =
+          ScopedTerm.subst η (erasedMGU (1 : Fin 3) 0)
+        rw [everySolutionV η hη]
+        rfl
+      · change η v x = ScopedTerm.subst η (erasedMGU v x)
+        simp [erasedMGU, h0, h1, ScopedTerm.subst]
+
+theorem correct2022 : δchain.correct2022 :=
+  ⟨principal.substitution, principal.solves⟩
+
+theorem correct2020 : δchain.correct2020 :=
+  ⟨⟨⟨(1 : Fin 3), 2⟩, aFree⟩, correct2022⟩
+
+private def aFreeRay : δchain.FreeRayWitness where
+  port := ⟨(1 : Fin 3), 2⟩
+  ray := {
+    count := 3
+    star := referenceThirdStar
+    found := by rfl
+    index := 2
+  }
+  position_eq := rfl
+  free := aFree
+
+theorem actualisesToA :
+    principal.actualiseAt aFreeRay =
+      ScopedTerm.fromTerm (1 : Fin 3) a := by
+  change ScopedTerm.subst erasedMGU
+    (ScopedTerm.fromTerm (1 : Fin 3) a) =
+      ScopedTerm.fromTerm (1 : Fin 3) a
+  simp [a, ScopedTerm.fromTerm, ScopedTerm.subst]
+  all_goals
+    funext i
+    exact Fin.elim0 i
+
+end TranscendentalSyntax.SourceStellar.ReinsertedChainDiagram
