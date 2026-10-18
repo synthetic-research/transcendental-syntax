@@ -61,8 +61,8 @@ theorem complete_index_correspondence
     (hcomplete : ∀ i, i < d.instances.length → i ∈ order) :
     (∀ old, old < d.instances.length →
       ∃ new, position order old = some new ∧ order[new]? = some old) ∧
-    (∀ new, new < order.length →
-      position order (order[new]'(by assumption)) = some new) := by
+    (∀ (new : Nat) (hnew : new < order.length),
+      position order (order[new]'hnew) = some new) := by
   constructor
   · intro old hbound
     obtain ⟨new, hpos⟩ := position_complete order old (hcomplete old hbound)
