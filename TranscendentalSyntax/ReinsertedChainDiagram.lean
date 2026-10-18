@@ -223,6 +223,18 @@ private def eG : Fin δchain.diagram.presentation.graph.edgeCount :=
 private def eF : Fin δchain.diagram.presentation.graph.edgeCount :=
   ⟨1, by decide⟩
 
+private theorem allEdgesAreGorF
+    (e : Fin δchain.diagram.presentation.graph.edgeCount) :
+    e = eG ∨ e = eF := by
+  have lt := e.isLt
+  change e.val < 2 at lt
+  by_cases hz : e.val = 0
+  · left
+    exact Fin.ext hz
+  · right
+    have ho : e.val = 1 := by omega
+    exact Fin.ext ho
+
 theorem selectedPortsDistinct :
     δchain.diagram.presentation.leftPort eG ≠
       δchain.diagram.presentation.rightPort eG ∧
@@ -232,27 +244,44 @@ theorem selectedPortsDistinct :
 
 theorem chainRayInjective : DiagramRayInjective δchain := by
   intro p e f he hf
-  fin_cases e <;> fin_cases f
-  · rfl
-  · exfalso
-    have h : ¬ PortUsedBy δchain p (0 : Fin 2) ∨
-        ¬ PortUsedBy δchain p (1 : Fin 2) := by
-      letI : DecidableEq (RayPort δchain.diagram.presentation.graph) :=
-        inferInstance
-      decide
-    rcases h with h | h
-    · exact h he
-    · exact h hf
-  · exfalso
-    have h : ¬ PortUsedBy δchain p (0 : Fin 2) ∨
-        ¬ PortUsedBy δchain p (1 : Fin 2) := by
-      letI : DecidableEq (RayPort δchain.diagram.presentation.graph) :=
-        inferInstance
-      decide
-    rcases h with h | h
-    · exact h hf
-    · exact h he
-  · rfl
+  rcases allEdgesAreGorF e with hE | hE <;>
+    rcases allEdgesAreGorF f with hF | hF
+  · exact hE.trans hF.symm
+  · subst e
+    subst f
+    exfalso
+    have no :
+        δchain.diagram.presentation.leftPort eG ≠
+          δchain.diagram.presentation.leftPort eF ∧
+        δchain.diagram.presentation.leftPort eG ≠
+          δchain.diagram.presentation.rightPort eF ∧
+        δchain.diagram.presentation.rightPort eG ≠
+          δchain.diagram.presentation.leftPort eF ∧
+        δchain.diagram.presentation.rightPort eG ≠
+          δchain.diagram.presentation.rightPort eF := by decide
+    rcases he with hl | hr <;> rcases hf with hl' | hr'
+    · exact no.1 (hl.trans hl'.symm)
+    · exact no.2.1 (hl.trans hr'.symm)
+    · exact no.2.2.1 (hr.trans hl'.symm)
+    · exact no.2.2.2 (hr.trans hr'.symm)
+  · subst e
+    subst f
+    exfalso
+    have no :
+        δchain.diagram.presentation.leftPort eG ≠
+          δchain.diagram.presentation.leftPort eF ∧
+        δchain.diagram.presentation.leftPort eG ≠
+          δchain.diagram.presentation.rightPort eF ∧
+        δchain.diagram.presentation.rightPort eG ≠
+          δchain.diagram.presentation.leftPort eF ∧
+        δchain.diagram.presentation.rightPort eG ≠
+          δchain.diagram.presentation.rightPort eF := by decide
+    rcases hf with hl | hr <;> rcases he with hl' | hr'
+    · exact no.1 (hl.trans hl'.symm)
+    · exact no.2.1 (hl.trans hr'.symm)
+    · exact no.2.2.1 (hr.trans hl'.symm)
+    · exact no.2.2.2 (hr.trans hr'.symm)
+  · exact hE.trans hF.symm
 
 theorem chainIncidenceInjective :
     δchain.IncidencePortInjective :=
@@ -265,21 +294,15 @@ theorem aFree :
       (⟨3, referenceThirdStar⟩ : RawStar σ), ?_, by decide⟩
     rfl
   · rintro ⟨e, he⟩
-    fin_cases e <;> rcases he with h | h
-    all_goals
-      have : False := by
-        letI : DecidableEq (RayPort δchain.diagram.presentation.graph) :=
-          inferInstance
-        exact (by decide : ¬ (
-          δchain.diagram.presentation.leftPort (0 : Fin 2) =
-          ⟨(1 : Fin 3), 2⟩ ∨
-          δchain.diagram.presentation.rightPort (0 : Fin 2) =
-          ⟨(1 : Fin 3), 2⟩ ∨
-          δchain.diagram.presentation.leftPort (1 : Fin 2) =
-          ⟨(1 : Fin 3), 2⟩ ∨
-          δchain.diagram.presentation.rightPort (1 : Fin 2) =
-          ⟨(1 : Fin 3), 2⟩)) (by simp_all)
-      contradiction
+    have absent :
+        ∀ f : Fin δchain.diagram.presentation.graph.edgeCount,
+          δchain.diagram.presentation.leftPort f ≠
+            ⟨(1 : Fin 3), 2⟩ ∧
+          δchain.diagram.presentation.rightPort f ≠
+            ⟨(1 : Fin 3), 2⟩ := by decide
+    rcases he with h | h
+    · exact (absent e).1 h
+    · exact (absent e).2 h
 
 /-- Three occurrence-local variables U,V,W. The fully colour-erased
     graph problems are g(U)=g(V) and f(V)=f(g(W)).
@@ -301,13 +324,6 @@ private theorem solvesF :
     ScopedEquation.Satisfied erasedMGU
       (δchain.underlyingEquation eF) := by
   rfl
-
-private theorem allEdgesAreGorF
-    (e : Fin δchain.diagram.presentation.graph.edgeCount) :
-    e = eG ∨ e = eF := by
-  fin_cases e
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 private theorem everySolutionV
     (η : Fin 3 → Nat → ScopedTerm σ (Fin 3))
