@@ -50,6 +50,7 @@ import TranscendentalSyntax.EquationInvariance
 import TranscendentalSyntax.Fusion
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.ActualisationTransport
+import TranscendentalSyntax.PrincipalSolutionTransport
 import TranscendentalSyntax.FusionStar
 import TranscendentalSyntax.FusionLoop
 import TranscendentalSyntax.FusionRawStar
