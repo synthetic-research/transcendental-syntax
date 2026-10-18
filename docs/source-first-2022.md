@@ -23,6 +23,33 @@ The original mathematics determines the Lean declarations. No new module imports
 | Notation 2.18 (free rays, closedness) | SourceStellarFreeRays | A port is an actual indexed ray occurrence of the quotient-valued star at the diagram vertex; it is free iff no edge touches it. `freePort_iso_iff`, `diagramClosed_iso_iff`, and `SourceDiagram.closed` prove closedness is a well-defined property of the full source-diagram quotient, independent of alpha representatives and graph isomorphism. An isolated ray in a zero-edge diagram is not closed. This says **nothing about saturation**. |
 | Def. 2.19 / Prop. 2.20, source extension | SourceStellarExtension | Extension is labelled injective graph embedding, including possible additional source-star occurrences and links, not an operational growth grammar. `sourceExtension_all_presentations` proves independence of every raw/graph representative; `sourceExtension_refl`, `sourceExtension_trans` and `sourceExtension_preorder` prove the full relation is a preorder **on the combined source-diagram quotient**. `StructurallySaturated` is defined as maximality with respect to this preorder, with no claim of decidability or old-model adequacy. |
 | Example 2.13, Def. 2.16 | SourceStellarExamples | Independent positive and negative dual-colour fixtures, a one-vertex diagram, and a connected two-edge fan: the source ray-link graph is simple yet one ray is reused. This formally falsifies the identification of source simplicity with ray-injectivity. |
+| Notation 2.18 / Def. 2.19 (closed vs saturated) | SourceStellarSaturationExamples | Source-only checked counterexample `closed_but_not_saturated`: a one-link closed diagram properly extends to a two-link fan with two separate diagram vertices instantiating the same negative source-star index. The larger ray-link graph remains simple, even though the positive ray is incident twice. The result is internal to the 2022-style occurrence-indexed ray interpretation; it does not settle the paper's ambiguous repeated-index wording or the later thesis's ray-injective discipline. |
+
+## A verified separation: closedness is not saturation
+
+The independent Lean fixture `SourceStellarSaturationExamples.closed_but_not_saturated`
+constructs a one-link diagram with the nullary rays `+p(a)` and `-p(a)`
+(the Lean fixture uses a nullary colour `p`, with no explicit argument),
+then extends it by a second graph vertex carrying the same **negative
+constellation star index**. Both finite diagrams are well formed under
+the chosen source **simple ray-link graph** semantics, and the smaller one
+has no free rays. An explicit injective source-graph embedding witnesses
+`baseClass ⊑ extendedClass`; a cardinality obstruction refutes the reverse
+extension, hence the closed base is not saturated.
+
+**Source scope:** Definition 2.16, Notation 2.18 and Definition 2.19 in
+arXiv:2207.08465v1. Figure 11 and Example 2.17 also duplicate source
+star occurrences. However, the source notation for the vertices of
+`RLG(δ)` may be read as identifying ray positions via `δ(v)` rather
+than via the **distinct domain occurrence vertex** `v`. Our model
+intentionally preserves the latter. The proof verifies the model's
+meaning and a source-motivated separation; reconciling the original
+ray-index notation remains a fidelity obligation. It is not a theorem
+under the later thesis's stricter ray-injective convention.
+
+This new example is **not** a reproduction of the paper's full
+`2+2` recursive diagram or its actualisation. Source-scoped equations
+and execution are still unformalised.
 
 ## Source-α ambiguity (new checked counterexample)
 
