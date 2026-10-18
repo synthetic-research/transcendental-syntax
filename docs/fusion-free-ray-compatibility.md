@@ -76,9 +76,9 @@ The new `FusionFreePositionBridge.lean` tests the complementary *index* statemen
 - If a free occurrence `p` belongs to one of the selected endpoints of a non-loop edge, `FusionLocalSurvivor e0 p` follows from source-star availability and freedom from the selected edge; the previously verified `fusionLocalSurvivor_iff_unique_position` gives a UNIQUE `FusedStarPositions e0` position mapping back to `p`.
 - If the selected edge is a self-loop and `p` is a free ray of its one endpoint, `LoopLocalSurvivor e0 p` follows, and the previously verified `loopLocalSurvivor_has_position` plus injection gives a UNIQUE one-star survivor position. The two linked ray positions are deleted from the same original star and no false duplicate is introduced.
 
-**Lean CI status:** the new positional theorem is under verification; do not declare this section complete until the latest check succeeds.
+**Lean CI verified:** the exact non-loop and self-loop endpoint-free-position theorem passed at code commit [`abe877b8`](https://github.com/synthetic-research/transcendental-syntax/commit/abe877b89c8c7e533ae88233e147af3142536a54), [workflow 39164739939](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39164739939). The actual new source finite index is unique under the corresponding `FusedStarPositions` or `LoopFusedPositions` inventory; no term-equality-based deduplication is used.
 
-Combining exact position membership and the reified source-ray value at the **canonical fused star's source index zero** is the remaining specific algebraic bridge to a source-labelled contracted graph.
+**What is now closed:** for every free occurrence on the fused endpoint, the canonical fused star has exactly one target position. **Still open:** combine that target position with the correctly reified **value at that same position in the canonical fused RawStar at source index zero**. The separate `expandedPortRay` theorem concerns an independently preserved occurrence-specific star at source index `v+1`, not yet the fused vertex.
 
 ## 4. A real obstruction to unconditional residual-source-graph reconstruction
 
@@ -102,6 +102,6 @@ Thus one **cannot** prove an unconditional theorem that arbitrary correct ray-in
 
 **Proved:** exact occurrence-free ray inventory survives edge deletion/contraction on the carrier; principal *big-step versus selected-edge-small-step* actualisation commutes at every retained free occurrence; fully coloured values exist in actual occurrence-expanded raw source stars, including canonical fused-star examples.
 
-**Still open:** identify every local free port at a fused endpoint with one canonical fused-star position AND prove equality of the ray value at that precise fused-star position, including variable-scope reification; supply all remaining colour-duality witnesses to form a genuine `PresentedDiagram`; subsequently prove an output-star quotient independent of the chosen principal solution. Eng's exact `AEx²` multiplicities remain a separate source-definition question.
+**Still open:** prove the fully coloured value equality at the newly identified canonical fused-star position (the index map itself is now checked), including variable-scope reification; supply all remaining colour-duality witnesses to form a genuine `PresentedDiagram` (this is **not unconditional** under the present `Dual` semantics, as the existing principal counterexample proves); subsequently prove an output-star quotient independent of the chosen principal solution. Eng's exact `AEx²` multiplicities remain a separate source-definition question.
 
 **Next research priority:** identify a source-faithful sufficient condition on the principal unifier or linked rays under which surviving `Dual` certificates are preserved, or exhibit a new principled link discipline using the thesis's exact subjective colours and unification rules. Without that, declaring full graphical fusion naturality would be premature.
