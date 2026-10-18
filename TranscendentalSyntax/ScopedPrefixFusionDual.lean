@@ -16,6 +16,26 @@ that all surviving linked ports have a reconstructed dependency edge.
 
 namespace TranscendentalSyntax.SourceStellar
 
+/-- The colour-erasure operation used in the principal plainness
+proof is definitionally equivalent on each source constructor to the
+existing source-equation erasure in ScopedReification. This lemma
+makes the source-fidelity connection explicit rather than relying on
+two independently named functions. -/
+theorem ScopedTerm.eraseColours_eq_underlying
+    {σ : Signature} {ι : Type}
+    (t : ScopedTerm σ ι) :
+    ScopedTerm.eraseColours t = ScopedTerm.underlying t := by
+  induction t with
+  | var v x => rfl
+  | app head args ih =>
+      change ScopedTerm.app (.plain head.underlying)
+          (fun i => ScopedTerm.eraseColours (args i)) =
+        ScopedTerm.app (.plain head.underlying)
+          (fun i => ScopedTerm.underlying (args i))
+      apply congrArg (ScopedTerm.app (.plain head.underlying))
+      funext i
+      exact ih i
+
 /-- Reifying independently scoped plain terms preserves their
 uncoloured status. The source variable allocator cannot inject
 internal signed constructors. -/
