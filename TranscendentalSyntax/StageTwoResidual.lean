@@ -783,4 +783,88 @@ theorem new_right_extension_edge_uses_residual_port
   · exact ⟨congrArg RayPort.vertex h,
       Or.inr (congrArg RayPort.position h)⟩
 
+
+/-!
+## Excluding new edges at the chosen diagram itself
+
+The following bridge combines source-template labels, index-preserving
+alpha-renaming, and the actual edge-duality certificate of a proposed
+extension. No finite occurrence bound is assumed.
+-/
+
+private theorem value_after_index_cast
+    (Φ : RawConstellation σ) {i j : Nat}
+    (h : i = j) (r : IndexedRay Φ i) :
+    (h ▸ r).value = r.value := by
+  cases h
+  rfl
+
+private theorem position_after_index_cast
+    (Φ : RawConstellation σ) {i j : Nat}
+    (h : i = j) (r : IndexedRay Φ i) :
+    (h ▸ r).index.val = r.index.val := by
+  cases h
+  rfl
+
+/-- A genuinely new left-attached edge would have to use +f or a
+at the third source star, but no compatible right endpoint exists
+in any raw presentation of Gamma2. -/
+theorem no_new_left_extension_edge
+    {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hsrc : ε.diagram.presentation.graph.source e =
+      f.vertex.forward v) :
+    ∃ t, f.edge.forward t = e := by
+  classical
+  by_contra hnot
+  have hnew : ∀ t, f.edge.forward t ≠ e := by
+    intro t ht
+    exact hnot ⟨t, ht⟩
+  obtain ⟨hv, hpos⟩ :=
+    new_left_extension_edge_uses_residual_port f hi v e hsrc hnew
+  have hlabel :
+      ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.source e) = 2 := by
+    calc
+      ε.diagram.presentation.map.vertex
+          (ε.diagram.presentation.graph.source e) =
+        ε.diagram.presentation.map.vertex (f.vertex.forward v) :=
+          congrArg ε.diagram.presentation.map.vertex hsrc
+      _ = δ.diagram.presentation.map.vertex v := (f.starLabel v).symm
+      _ = 2 := by rw [hv]; rfl
+  have hs :
+      (ε.diagram.presentation.map.edge e).source = 2 :=
+    (ε.diagram.presentation.map.preservesSource e).trans hlabel
+  let ray : IndexedRay ε.raw 2 :=
+    hs ▸ (ε.diagram.presentation.map.edge e).left
+  have hposition :
+      ray.index.val = 1 ∨ ray.index.val = 2 := by
+    have hp :
+        (ε.diagram.presentation.map.edge e).left.index.val = 1 ∨
+        (ε.diagram.presentation.map.edge e).left.index.val = 2 := by
+      simpa [DiagramPresentation.leftPort] using hpos
+    have heq := position_after_index_cast ε.raw hs
+      (ε.diagram.presentation.map.edge e).left
+    change ray.index.val =
+      (ε.diagram.presentation.map.edge e).left.index.val at heq
+    rw [heq]
+    exact hp
+  obtain ⟨t, ρ, ht, hray⟩ :=
+    arbitrary_presentation_third_residual_position ε ray hposition
+  have hd := arbitrary_presentation_frontier_unmatchable
+    ε (ε.diagram.presentation.map.edge e).target
+    (ε.diagram.presentation.map.edge e).right t ht ρ
+  have heq := value_after_index_cast ε.raw hs
+    (ε.diagram.presentation.map.edge e).left
+  change ray.value =
+    (ε.diagram.presentation.map.edge e).left.value at heq
+  have he : Dual C (Term.rename ρ.forward t)
+      (ε.diagram.presentation.map.edge e).right.value := by
+    rw [← hray, heq]
+    exact (ε.diagram.presentation.map.edge e).dual
+  exact hd.1 he
+
 end TranscendentalSyntax.SourceStellar.StageTwoResidual
