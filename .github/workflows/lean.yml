@@ -87,6 +87,9 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           test: false
+          # Runs `lake lint`: Lake's builtin linters plus Lean's extra linter set
+          # (`builtinLint` and `linter.extra` in lakefile.toml).
+          lint: true
           # Fails on `sorry`, `native_decide`, or any axiom other than
           # propext, Classical.choice and Quot.sound.
           axiom-audit: true

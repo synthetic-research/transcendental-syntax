@@ -547,10 +547,8 @@ theorem fusedLeftTerm_eq :
   rw [δ.nonloopCanonicalRawStar_ray (0 : Fin 2)
     diagramMgu survivorLeft]
   simp [DiagramOver.fusedStarRay, survivorLeft,
-    δ, diagram, presentation, hom, graph, edge0, rayL0, rayL1,
-    leftRetained, diagramMgu, g, ScopedTerm.fromTerm,
-    ScopedTerm.subst, ScopedTerm.toSource, ScopeCode.forFin,
-    Term.subst]
+    δ, diagram, presentation, hom, graph, edge0, rayL0,
+    leftRetained, g, ScopeCode.forFin, Term.subst]
   apply congrArg (Term.app (.colour true 2 (Or.inr (Or.inr rfl))))
   funext i
   apply congrArg (Term.app (.plain 1))
@@ -566,10 +564,8 @@ theorem fusedRightTerm_eq :
   rw [δ.nonloopCanonicalRawStar_ray (0 : Fin 2)
     diagramMgu survivorRight]
   simp [DiagramOver.fusedStarRay, survivorRight,
-    δ, diagram, presentation, hom, graph, edge0, rayR0, rayR1,
-    rightRetained, negativeG, diagramMgu, g,
-    ScopedTerm.fromTerm, ScopedTerm.subst,
-    ScopedTerm.toSource, ScopeCode.forFin, Term.subst]
+    δ, diagram, presentation, hom, graph, edge0, rayR0,
+    rightRetained, negativeG, g, ScopeCode.forFin, Term.subst]
   apply congrArg (Term.app (.colour false 2 (Or.inr (Or.inr rfl))))
   funext i
   apply congrArg (Term.app (.colour false 1 (Or.inr (Or.inl rfl))))

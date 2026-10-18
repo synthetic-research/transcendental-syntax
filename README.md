@@ -240,9 +240,11 @@ lake build
 
 This compiles the primary modules; `FiniteModel/` is not imported by the
 root and is not built. A GitHub Actions workflow runs the same build on
-pushes and pull requests, enforces the import boundary above, and audits
-axioms: it fails on `sorry`, `native_decide`, or any axiom other than
-`propext`, `Classical.choice` and `Quot.sound`.
+pushes and pull requests, enforces the import boundary above, runs
+`lake lint` with Lake's builtin linters and Lean's extra linter set
+(`builtinLint` and `linter.extra` in `lakefile.toml`), and audits axioms:
+it fails on `sorry`, `native_decide`, or any axiom other than `propext`,
+`Classical.choice` and `Quot.sound`.
 
 ## Language convention
 
