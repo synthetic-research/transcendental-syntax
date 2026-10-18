@@ -79,9 +79,14 @@ theorem DiagramOver.loopSelectedPositionsDistinct
   have hp :
       δ.diagram.presentation.leftPort e₀ =
       δ.diagram.presentation.rightPort e₀ := by
-    apply RayPort.ext
-    · exact hloop
-    · exact hval
+    change (⟨δ.diagram.presentation.graph.source e₀,
+      (δ.diagram.presentation.map.edge e₀).left.index.val⟩ :
+        RayPort δ.diagram.presentation.graph) =
+      ⟨δ.diagram.presentation.graph.target e₀,
+        (δ.diagram.presentation.map.edge e₀).right.index.val⟩
+    exact congrArg₂
+      (fun v n => (⟨v, n⟩ :
+        RayPort δ.diagram.presentation.graph)) hloop hval
   exact (δ.diagram.rayLinksSimple.1 e₀) hp
 
 /-- A self-loop contracts one star by deleting two distinct ray
