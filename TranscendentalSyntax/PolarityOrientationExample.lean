@@ -99,7 +99,7 @@ theorem active_f_stage_rejects_source_dual
   simp [Term.subst, Term.eraseActive, Head.eraseActive, activeF,
     negativeF, positiveFOfNegativeG, positiveG, negativeG] at h
   have hh := congrFun h (0 : Fin 1)
-  simp at hh
+  cases hh.1
 
 /-- The converse mismatch: an f-stage equation can identify two
     rays whose *full* opposite-ray equation is impossible, because
@@ -123,7 +123,7 @@ theorem opposite_equation_rejects_stage_accepted_pair
   simp [Term.subst, Term.opposite, Head.opposite, negativeF,
     positiveFOfPositiveG, positiveG] at h
   have hh := congrFun h (0 : Fin 1)
-  simp at hh
+  cases hh.1
 
 /-- A second pass could activate ±g after ±f. This records
     *symbol-projection* behaviour only, not execution confluence. -/
@@ -185,12 +185,14 @@ theorem oriented_left :
 theorem witnesses_differ : θRight 1 ≠ θLeft 1 := by
   intro h
   simp [θRight, θLeft, positiveG, negativeG] at h
+  cases h.1
 
 /-- Merely renaming variables cannot reverse the output colour. -/
 theorem outcomes_not_alpha_related (ρ : Nat → Nat) :
     Term.rename ρ (θRight 1) ≠ θLeft 1 := by
   intro h
   simp [θRight, θLeft, Term.rename, positiveG, negativeG] at h
+  cases h.1
 
 /-- The thesis's coloured one-edge exposure and erased one-edge
     actualisation are not equal, even up to variable renaming. -/
