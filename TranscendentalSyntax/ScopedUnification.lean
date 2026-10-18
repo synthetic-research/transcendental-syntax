@@ -27,8 +27,7 @@ does not define canonical actualized residual outputs.
 namespace TranscendentalSyntax
 namespace ScopedUnification
 
-universe u
-variable {Symbol : Type u}
+variable {Symbol : Type}
 
 /-- Inject two independent natural-number coordinates into a single
     first-order variable namespace. -/
