@@ -117,4 +117,90 @@ theorem ScopedEquation.familySolvable_fusionRemainder_iff
     rw [hfun]
     exact hη e.val
 
+
+/-- A principal solution of an *indexed family* of equations. Unlike
+merely witnessing global solvability, every other solution factors
+through this substitution. The index type preserves edge multiplicity. -/
+structure ScopedEquation.PrincipalFamilySolution
+    {σ : Signature} {ι κ : Type}
+    (P : κ → ScopedEquation σ ι) where
+  substitution : ι → Nat → ScopedTerm σ ι
+  solves : ∀ e, ScopedEquation.Satisfied substitution (P e)
+  principal : ∀ η : ι → Nat → ScopedTerm σ ι,
+    (∀ e, ScopedEquation.Satisfied η (P e)) →
+    ∃ μ : ι → Nat → ScopedTerm σ ι,
+      ∀ v x, η v x = ScopedTerm.subst μ (substitution v x)
+
+/-- A principal solution of the equations *remaining after* one
+principal edge-unification step composes with that edge's unifier
+to give a principal solution of the entire original indexed problem.
+
+This is the mathematical substitution-composition component behind
+small-step fusion versus whole-problem actualisation. It neither
+constructs a fused graph nor assumes an algorithm finds the two MGUs. -/
+def ScopedEquation.PrincipalFamilySolution.afterFusion
+    {σ : Signature} {ι κ : Type}
+    (P : κ → ScopedEquation σ ι) (e₀ : κ)
+    (u : ScopedEquation.PrincipalUnifier (P e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder P e₀ u)) :
+    ScopedEquation.PrincipalFamilySolution P where
+  substitution := fun v x =>
+    ScopedTerm.subst r.substitution (u.substitution v x)
+  solves := by
+    intro e
+    by_cases he : e = e₀
+    · subst e
+      have h := congrArg (ScopedTerm.subst r.substitution) u.solves
+      change ScopedTerm.subst r.substitution
+        (ScopedTerm.subst u.substitution (P e₀).lhs) =
+        ScopedTerm.subst r.substitution
+          (ScopedTerm.subst u.substitution (P e₀).rhs) at h
+      rw [ScopedTerm.subst_comp, ScopedTerm.subst_comp] at h
+      exact h
+    · have h := r.solves ⟨e, he⟩
+      change ScopedTerm.subst r.substitution
+        (ScopedTerm.subst u.substitution (P e).lhs) =
+        ScopedTerm.subst r.substitution
+          (ScopedTerm.subst u.substitution (P e).rhs) at h
+      rw [ScopedTerm.subst_comp, ScopedTerm.subst_comp] at h
+      exact h
+  principal := by
+    intro η hη
+    obtain ⟨μ, hfactor⟩ := u.principal η (hη e₀)
+    have hμsolves :
+        ∀ e : {e : κ // e ≠ e₀},
+          ScopedEquation.Satisfied μ
+            (ScopedEquation.fusionRemainder P e₀ u e) := by
+      intro e
+      change ScopedTerm.subst μ
+        (ScopedTerm.subst u.substitution (P e.val).lhs) =
+        ScopedTerm.subst μ
+          (ScopedTerm.subst u.substitution (P e.val).rhs)
+      rw [ScopedTerm.subst_comp, ScopedTerm.subst_comp]
+      have hf : (fun v x =>
+          ScopedTerm.subst μ (u.substitution v x)) = η := by
+        funext v x
+        exact (hfactor v x).symm
+      rw [hf]
+      exact hη e.val
+    obtain ⟨ν, hν⟩ := r.principal μ hμsolves
+    refine ⟨ν, ?_⟩
+    intro v x
+    calc
+      η v x = ScopedTerm.subst μ (u.substitution v x) :=
+        hfactor v x
+      _ = ScopedTerm.subst
+            (fun v x => ScopedTerm.subst ν (r.substitution v x))
+            (u.substitution v x) := by
+              have hf : μ = fun v x =>
+                  ScopedTerm.subst ν (r.substitution v x) := by
+                funext v x
+                exact hν v x
+              rw [hf]
+      _ = ScopedTerm.subst ν
+            (ScopedTerm.subst r.substitution (u.substitution v x)) :=
+        (ScopedTerm.subst_comp r.substitution ν
+          (u.substitution v x)).symm
+
 end TranscendentalSyntax.SourceStellar
