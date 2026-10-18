@@ -237,13 +237,25 @@ private theorem base_closed : DiagramClosed baseOver := by
 not a FiniteModel growth trace. -/
 private def includeBase : DiagramEmbedding baseOver extendedOver where
   vertex :=
-    { forward := fun v => ⟨v.val, by have hb := v.isLt; omega⟩
+    { forward := fun v => ⟨v.val, by
+        have hb : v.val < 2 := by
+          simpa [baseOver, presentedDiagramOver, baseDiagram,
+            basePresentation, baseGraph] using v.isLt
+        have hc : v.val < 3 := by omega
+        simpa [extendedOver, presentedDiagramOver, extendedDiagram,
+          extendedPresentation, extendedGraph] using hc⟩
       injective := by
         intro a b h
         apply Fin.ext
         exact congrArg Fin.val h }
   edge :=
-    { forward := fun e => ⟨e.val, by have hb := e.isLt; omega⟩
+    { forward := fun e => ⟨e.val, by
+        have hb : e.val < 1 := by
+          simpa [baseOver, presentedDiagramOver, baseDiagram,
+            basePresentation, baseGraph] using e.isLt
+        have hc : e.val < 2 := by omega
+        simpa [extendedOver, presentedDiagramOver, extendedDiagram,
+          extendedPresentation, extendedGraph] using hc⟩
       injective := by
         intro a b h
         apply Fin.ext
@@ -251,7 +263,12 @@ private def includeBase : DiagramEmbedding baseOver extendedOver where
   starLabel := by intro v; rfl
   rayLink := by
     intro e
-    have he : e = (0 : Fin 1) := by apply Fin.ext; have hb := e.isLt; omega
+    have he : e = (0 : Fin 1) := by
+      apply Fin.ext
+      have hb : e.val < 1 := by
+        simpa [baseOver, presentedDiagramOver, baseDiagram,
+          basePresentation, baseGraph] using e.isLt
+      omega
     subst e
     exact SameUndirectedLink.refl _ _
 
