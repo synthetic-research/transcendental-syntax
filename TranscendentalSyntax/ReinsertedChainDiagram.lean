@@ -173,7 +173,7 @@ private def graphMap : GraphHomomorphism PiRaw C graph where
         · have ht : v.val = 2 := by omega
           exact Or.inr (Or.inr (Fin.ext ht))
     rcases h with h | h | h
-    all_goals subst v <;> simp [Occurs, PiRaw]
+    all_goals (subst v; simp [Occurs, PiRaw])
   edge := fun e => if e.val = 0 then gEdge else fEdge
   preservesSource := by
     intro e
