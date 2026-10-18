@@ -66,3 +66,4 @@ import TranscendentalSyntax.UnificationObstructions
 import TranscendentalSyntax.UnificationDecision
 import TranscendentalSyntax.StellarUnificationDecision
 import TranscendentalSyntax.UnificationDecisionExamples
+import TranscendentalSyntax.StellarDecisionExamples
