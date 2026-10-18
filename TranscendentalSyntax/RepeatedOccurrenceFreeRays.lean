@@ -416,4 +416,58 @@ theorem no_descended_actualisation_on_free_occurrences :
       _ = principal.actualiseAt freeRayRight :=
           principal.actualisation_witness freeRayRight
 
+
+/-!
+## The obstruction is not caused by the chosen principal unifier
+
+Every OTHER principal solution must factor the exhibited solution
+`μ`. If it identified the two free variable values, applying the
+factorizing substitution would force `Y_h = Z_h` in `μ`, absurd.
+Hence the non-descent does not disappear by selecting an alternative
+principal unifier.
+-/
+
+/-- Any principal whole-problem solution must keep the two actualised
+free occurrences distinct, because the equation problem does NOT
+impose Y_h = Z_h. -/
+theorem every_principal_keeps_free_values_distinct
+    (u : δ.PrincipalProblemSolution) :
+    u.actualiseAt freeRayLeft ≠
+      u.actualiseAt freeRayRight := by
+  intro h
+  obtain ⟨θ, hθ⟩ := u.principal μ μSolves
+  have hu : u.substitution (0 : Fin 3) 0 =
+      u.substitution (2 : Fin 3) 0 := by
+    exact h
+  have hmu : μ (0 : Fin 3) 0 = μ (2 : Fin 3) 0 := by
+    calc
+      μ (0 : Fin 3) 0 =
+          ScopedTerm.subst θ (u.substitution (0 : Fin 3) 0) :=
+            hθ (0 : Fin 3) 0
+      _ = ScopedTerm.subst θ (u.substitution (2 : Fin 3) 0) :=
+            congrArg (ScopedTerm.subst θ) hu
+      _ = μ (2 : Fin 3) 0 := (hθ (2 : Fin 3) 0).symm
+  change ScopedTerm.var (1 : Fin 3) 0 =
+    ScopedTerm.var (1 : Fin 3) 1 at hmu
+  cases hmu
+
+/-- No principal actualisation can descend to a single value per
+source-template ray: the phenomenon is independent of the choice of
+MGU presentation. -/
+theorem no_template_indexed_actualisation_for_any_principal
+    (u : δ.PrincipalProblemSolution) :
+    ¬ ∃ output : (Nat × Nat) → ScopedTerm σ (Fin 3),
+      output (toTemplateRay pLeft) = u.actualiseAt freeRayLeft ∧
+      output (toTemplateRay pRight) = u.actualiseAt freeRayRight := by
+  rintro ⟨output, hLeft, hRight⟩
+  have heq : u.actualiseAt freeRayLeft =
+      u.actualiseAt freeRayRight := by
+    calc
+      u.actualiseAt freeRayLeft =
+          output (toTemplateRay pLeft) := hLeft.symm
+      _ = output (toTemplateRay pRight) :=
+          congrArg output two_free_rays_collide_under_source_index
+      _ = u.actualiseAt freeRayRight := hRight
+  exact every_principal_keeps_free_values_distinct u heq
+
 end TranscendentalSyntax.SourceStellar.RepeatedOccurrenceFreeRays
