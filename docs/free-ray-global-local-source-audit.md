@@ -63,6 +63,49 @@ The third template's remaining `+f` and `a` rays also have ambient dependency de
 
 **This is a compiler-checked witness separating the two inventory rules, not a claim that Eng's intended operation is wrong.** The proof supplies three distinct globally isolated source-template positions and an extra one not carried by any vertex. It does **not** yet prove that these exhaust every globally isolated source position.
 
+## Stronger checked result: exact ambient inventory and conditional global evaluation
+
+**Lean CI passed** at [`181386b8`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39161429912) for the exact inventory theorem and at [`6eaa5424`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39161499323) for the conditional evaluation.
+
+The theorem `ambient_isolated_position_exact` exhaustively classifies **every** source ray that has zero dependency degree in the fixed raw Gamma2 constellation:
+
+```
+GlobalIsolated(Gamma2,C) = {
+  (source_template=1, ray_position=1), // a from unused middle
+  (source_template=2, ray_position=1), // +f from third
+  (source_template=2, ray_position=2)  // a from third
+}
+```
+
+This is exact, not the earlier three-element lower bound. The three excluded positions each have an explicit `Dual` witness in the ambient constellation:
+- Source template 0, positive g: dual to template 2, negative g.
+- Source template 1, negative g applied to positive g: dual to template 0, positive g, using a fresh-variable unifier; nested internal colours are actually handled.
+- Source template 2, negative g: dual to template 0, positive g.
+
+The candidate stage-two diagram uses only templates 0 and 2 with one g edge and its *occurrence-local* free-ray inventory is exactly the two rays `(+f,a)` from the third template.
+
+### What happens if one evaluates the literal-global inventory?
+
+For these three specific positions, the additional middle-template `a` is **ground**: it has no variables at all. Thus it can be injected into the diagram's two-vertex scoped-term domain at either old vertex with the same mathematical value. The theorem `ground_a_scope_independent` formally establishes this.
+
+Using the checked principal substitution `mu` for the one g edge on the two rays actually occurring in the selected graph, the theorem `literal_global_candidate_values` verifies the **conditional** triple:
+
+```
+(source 1 a, source 2 +f(Z), source 2 a)  ->  [a, +f(Z), a]
+```
+
+By contrast, the prior occurrence-local theorem gives `[+f(Z),a]`. These differ in **indexed ray inventory and output arity (three versus two)**. The two `a` entries remain distinct indexed positions even though they have equal term values.
+
+**This is not a proof of Eng's literal §49.34 actualisation theorem.** The `Fin 3` candidate is separately labelled as a bookkeeping hypothesis, and only the ground extra ray's evaluation is unambiguous without a new variable-scope policy. In the full calculus, §49.27 (and the 2022 Definition 2.21) scope variables using *diagram vertices*; a global ray from an absent template with variables does not have such a vertex. Whether unscoped variables should be kept fresh, receive an identity extension, or be interpreted under a global namespace is not settled by the existing model or this example.
+
+The 2022 [Definition 2.23](https://arxiv.org/pdf/2207.08465#page=15) explicitly indexes actualisation by the **diagram's** free-ray set and evaluates terms using solutions of its vertex-scoped unification problem. This provides source grounding for diagram relativity but must not silently overwrite the later thesis's printed formula.
+
+### What has and has not been resolved
+
+**Established in Lean:** exact ambient degree-zero ray classification, absence of the middle star from the selected diagram, the distinct two-ray occurrence-local free-port classification, scope-independence of the extra ground `a`, and the conditional three-ray evaluated candidate.
+
+**Not established:** that Eng's thesis intended the ambient-global inventory, that the thesis's §49.34 actualisation is well-defined for unused *variable-containing* templates without additional conventions, equivalence with its exact `CSatDiags` and multiplicities, and an unconditional hyperexecution output. The recurrence indexing and subjective-colour discrepancy are unchanged.
+
 ## Implications of a literal global reading
 
 1. **Independence from diagram identity**: for fixed Phi,C, the printed global inventory has the same source-indexed domain for any two diagrams. By contrast, Definition 2.18 in the 2022 paper changes when the diagram's ray-linking graph changes.
@@ -74,8 +117,8 @@ The 2022 paper provides strong evidence that **diagram-relative** free rays may 
 
 ## Next mathematics (after CI verification)
 
-- Prove the complete **ambient** degree-zero inventory for Gamma2, not just a three-element lower bound, if needed for quantitative analysis. Count indices, not raw term equality.
-- Formalize the source's actualisation with a *parameterized* free-ray selection policy; demonstrate how changing from local to global changes the output, and whether variable scopes are well-defined under each.
+- **Completed:** the exact three-position ambient inventory is now Lean proved. Count indices, not raw term equality.
+- **Partially completed:** conditional global and local actualisation values are proved for this concrete witness. Next define a genuinely source-faithful **parameterized** free-ray selection and scoped evaluation operation, rather than only a fixture-specific bookkeeping definition. Test variable-containing source rays of unused templates.
 - Independently check §49.21 in the full 2026 PDF plus examples/§49.34 against the 2022 diagram-local account; if source remains contradictory, record this as an unresolved source erratum candidate.
 - Keep the iteration indexing and internal-colour exposure problems separate; neither is repaired by changing `free(delta)`.
 
