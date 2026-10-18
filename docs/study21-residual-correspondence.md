@@ -21,13 +21,41 @@ The module proves:
 
 After reindexing, the generated and source diagrams share their occurrence-template inventory, and undirected ray-pair incidence determines exactly which ports remain free.
 
+## Source-to-reindexed and source-to-generated transport (2026-10-18)
+
+`TranscendentalSyntax/ReindexedResidual.lean` bridges the gap from the
+**unreindexed source** to the independently fully reindexed source.
+It defines `pushSolution order ρ`, which looks up the original occurrence
+for each new discovery index. It proves:
+
+- `translatedPort_injective_on_order`: two successfully moved ray ports cannot collide;
+- `used_iff_reindexed` / `free_iff_reindexed`: all selected source links determine exactly the same occupancy for each in-bounds source port and its moved port;
+- `free_ray_iff_reindexed`: the instantiated ray at each surviving source port is exactly the instantiated ray at its moved port under the pushed solution;
+- `finite_source_generated_free_rays`: composition with Study 20's generated-diagram equivalence preserves these observations.
+
+`TranscendentalSyntax/SourceResidualAdequacy.lean` separately proves:
+
+- `solves_iff_reindexed_push`: for **each chosen source solution** `ρ`, the source equations are satisfied if and only if the pushed solution satisfies the independently reindexed source equations;
+- `finite_source_generated_solution_residual_profile`: the certified generated diagram simultaneously preserves this solution predicate and all source indexed free-ray observations.
+
+The second theorem is stronger than the earlier
+`finite_source_generated_correct_iff`: it identifies a concrete
+**witness transport** rather than only the truth value of existence of
+some witness. Its two-sided implication concerns each given `ρ` and
+**its explicit pushforward**; it does not yet show a bijection between
+all unconstrained substitution functions on the two infinite index
+domains. Neither result constructs or chooses a canonical MGU.
+
+These modules passed the repository Lean 4.24.0 GitHub Actions build
+after importing both into `TranscendentalSyntax.lean`.
+
 ## Boundaries
 
-These statements do **not** establish a canonical most-general unifier, equality of canonical actualizations, preservation of concrete residual lists under occurrence renaming, indexed execution-witness multiplicities, same-occurrence internal links, or full Eng–Seiller execution adequacy. The solution family is held fixed **on the common reindexed occurrence domain**; a further theorem is needed to transport it to the original occurrence indices.
+These statements do **not** establish a canonical most-general unifier, equality of canonical actualizations, preservation of concrete residual lists as ordered lists under occurrence renaming, indexed execution-witness multiplicities, same-occurrence internal links, or full Eng–Seiller execution adequacy. The source-to-generated correspondence now explicitly transports a fixed solution family from original to generated occurrence indices. This is not yet an equivalence of canonical actualizations or a bijection of unrestricted indexed solution spaces.
 
 ## Next proof obligations
 
-1. Prove source-to-reindexed free-port and ray-observation transport for the old/new index correspondence.
-2. Define occurrence-scoped MGUs for finite link-equation systems and prove their universal factorization property.
-3. Establish residual invariance under MGU equivalence, alpha-renaming, port reindexing, and residual ordering.
-4. Relate these canonical actualizations to indexed execution witnesses and saturation.
+1. Define occurrence-scoped MGUs for finite link-equation systems and prove their universal factorization property, including consistent variable freshness.
+2. Establish invariance of actualized residuals under equivalent MGUs, alpha-renaming, and residual ordering; connect the relational `FreeRayAt` statement to concrete `residualWith` lists.
+3. If full solution-space equivalence is needed, construct an explicit pullback and prove its inverse laws on in-bounds occurrence indices.
+4. Relate canonical actualizations to indexed execution witnesses and saturation.
