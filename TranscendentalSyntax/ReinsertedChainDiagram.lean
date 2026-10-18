@@ -766,8 +766,8 @@ theorem distinctGraphShapes :
 /-- A source-diagram isomorphism needs an edge-index bijection.
     There cannot be a bijection from the single direct edge to the
     two distinct chain edges. This is stronger than raw term outputs. -/
-theorem noDiagramIso : ¬ DiagramOverIso δdirect δchain := by
-  intro h
+theorem noDiagramIso : ¬ Nonempty (DiagramOverIso δdirect δchain) := by
+  rintro ⟨h⟩
   let x := h.edge.backward (0 : Fin δchain.diagram.presentation.graph.edgeCount)
   let y := h.edge.backward (1 : Fin δchain.diagram.presentation.graph.edgeCount)
   have hx := x.isLt
@@ -795,7 +795,6 @@ theorem distinctSourceDiagramClasses :
   intro heq
   have hrel : Nonempty (DiagramOverIso δdirect δchain) := by
     exact Quotient.exact heq
-  rcases hrel with ⟨h⟩
-  exact noDiagramIso h
+  exact noDiagramIso hrel
 
 end TranscendentalSyntax.SourceStellar.ReinsertedChainDiagram
