@@ -11,7 +11,7 @@ two distinct already-produced interaction-space stars. Its published
 The present module is NOT the published §51.9 executor. It isolates
 one *proposed* extension:
   1. retain occurrence identifiers and independently scope variables;
-  2. compare the opposite outer +g/-g constructors;
+  2. compare the opposite outer +g and -g constructors;
   3. apply ordinary FIRST-ORDER equality to their arguments;
   4. consume those two selected rays and retain the one free a ray.
 
@@ -48,7 +48,7 @@ theorem selected_occurrences_distinct :
     (0 : Fin 2) ≠ (1 : Fin 2) := by
   decide
 
-/-- The compatible-opposite OUTER heads +g/-g are handled here by
+/-- The compatible-opposite OUTER heads +g and -g are handled here by
     equating their two arguments with ORIGINAL OCCURRENCES renamed
     into distinct variable scopes. This is OUR proposed equation,
     not the thesis's fully erased §49.27 equation. -/
