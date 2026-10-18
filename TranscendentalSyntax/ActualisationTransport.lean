@@ -280,14 +280,14 @@ theorem ScopedTerm.conjugateSubst_inverse_right
         (fun w => (ν (f.backward w)).symm) η) = η := by
   funext w x
   unfold ScopedTerm.representativeConjugateSubst
-  dsimp only [IndexIso.symm]
+  dsimp only [IndexIso.symm, VariablePermutation.symm]
+  simp only [f.leftInv, f.rightInv]
   change ScopedTerm.representativeTransport f ν
     (ScopedTerm.representativeTransport f.symm
       (fun z => (ν (f.backward z)).symm)
-      (η (f.forward (f.backward w))
-        ((ν (f.backward w)).forward
-          ((ν (f.backward w)).backward x)))) = η w x
-  rw [f.rightInv, (ν (f.backward w)).rightInv]
+      (η w ((ν (f.backward w)).forward
+        ((ν (f.backward w)).backward x)))) = η w x
+  rw [(ν (f.backward w)).rightInv]
   exact ScopedTerm.representativeTransport_rightInverse f ν (η w x)
 
 /-- Dual left-inverse on the original substitution family. -/
@@ -301,14 +301,13 @@ theorem ScopedTerm.conjugateSubst_inverse_left
       (ScopedTerm.representativeConjugateSubst f ν θ) = θ := by
   funext v x
   unfold ScopedTerm.representativeConjugateSubst
-  dsimp only [IndexIso.symm]
+  dsimp only [IndexIso.symm, VariablePermutation.symm]
+  simp only [f.leftInv]
   change ScopedTerm.representativeTransport f.symm
     (fun z => (ν (f.backward z)).symm)
     (ScopedTerm.representativeTransport f ν
-      (θ (f.backward (f.forward v))
-        ((ν (f.backward (f.forward v))).backward
-          ((ν v).forward x)))) = θ v x
-  rw [f.leftInv, (ν v).leftInv]
+      (θ v ((ν v).backward ((ν v).forward x)))) = θ v x
+  rw [(ν v).leftInv]
   exact ScopedTerm.representativeTransport_leftInverse f ν (θ v x)
 
 /-- Conjugation is compatible with composition of substitutions.
