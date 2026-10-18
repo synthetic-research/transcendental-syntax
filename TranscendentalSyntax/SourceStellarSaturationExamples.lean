@@ -1,0 +1,301 @@
+import TranscendentalSyntax.SourceStellarExtension
+
+/-!
+# Closed is not saturated in the source ray-link calculus
+
+Eng–Seiller (2022), Definitions 2.16 and 2.19, and Notation 2.18.
+The paper requires a *simple* ray-link graph, not a matching of rays.
+The following independent two-diagram fixture makes the distinction
+visible even when every ray in the smaller diagram is already linked.
+
+Two vertices of the larger diagram carry the same source-star index 1:
+they are distinct occurrences of one negative one-ray template.  No
+FiniteModel semantics or finite occurrence-growth grammar is imported.
+-/
+
+namespace TranscendentalSyntax.SourceStellarSaturationExamples
+open SourceStellar
+
+private def σ : Signature :=
+  { arity := fun _ => 0
+    colourable := fun f => f = 0 }
+
+private def A : Bool → Nat → Prop := fun _ f => f = 0
+
+private def plus : Term σ :=
+  .app (.colour true 0 rfl) Fin.elim0
+
+private def minus : Term σ :=
+  .app (.colour false 0 rfl) Fin.elim0
+
+private theorem plus_minus_dual : Dual A plus minus := by
+  refine ⟨Or.inl rfl, Or.inl rfl, (fun x => Term.var x), ?_⟩
+  dsimp [plus, minus, Term.rename, Term.subst, Term.opposite, Head.opposite]
+  apply congrArg (Term.app (Head.colour true 0 rfl : Head σ))
+  funext i
+  exact Fin.elim0 i
+
+private def plusStar : RawStar σ := ⟨1, fun _ => plus⟩
+private def minusStar : RawStar σ := ⟨1, fun _ => minus⟩
+
+/-- Index 0 supplies the positive ray; index 1 supplies a reusable
+negative star *template*.  Distinct diagram vertices can map to 1. -/
+private def Φ : RawConstellation σ :=
+  fun i => if i = 0 then some plusStar else some minusStar
+
+private def Ψ : Constellation σ := quotientOfRaw Φ
+
+private def plusAt : IndexedRay Φ 0 :=
+  { count := 1
+    star := fun _ => plus
+    found := rfl
+    index := ⟨0, by decide⟩ }
+
+private def minusAt : IndexedRay Φ 1 :=
+  { count := 1
+    star := fun _ => minus
+    found := rfl
+    index := ⟨0, by decide⟩ }
+
+private def dependency : DependencyEdge Φ A :=
+  { source := 0
+    target := 1
+    left := plusAt
+    right := minusAt
+    dual := plus_minus_dual }
+
+private def baseGraph : FiniteMultigraph :=
+  { vertexCount := 2
+    edgeCount := 1
+    source := fun _ => ⟨0, by decide⟩
+    target := fun _ => ⟨1, by decide⟩ }
+
+private def extendedGraph : FiniteMultigraph :=
+  { vertexCount := 3
+    edgeCount := 2
+    source := fun _ => ⟨0, by decide⟩
+    target := fun e =>
+      if e.val = 0 then ⟨1, by decide⟩ else ⟨2, by decide⟩ }
+
+private def templateLabel (n : Nat) : Nat :=
+  if n = 0 then 0 else 1
+
+private def baseMap : GraphHomomorphism Φ A baseGraph :=
+  { vertex := fun v => templateLabel v.val
+    vertexDefined := by
+      intro v
+      simp [Occurs, Φ, templateLabel]
+    edge := fun _ => dependency
+    preservesSource := by intro e; rfl
+    preservesTarget := by intro e; rfl }
+
+private def extendedMap : GraphHomomorphism Φ A extendedGraph :=
+  { vertex := fun v => templateLabel v.val
+    vertexDefined := by
+      intro v
+      simp [Occurs, Φ, templateLabel]
+    edge := fun _ => dependency
+    preservesSource := by intro e; rfl
+    preservesTarget := by
+      intro e
+      by_cases he : e.val = 0
+      · simp [extendedGraph, templateLabel, he]
+      · simp [extendedGraph, templateLabel, he] }
+
+private theorem base_connected : baseGraph.Connected := by
+  constructor
+  · decide
+  · intro u v
+    have split (w : Fin 2) :
+        w = (0 : Fin 2) ∨ w = (1 : Fin 2) := by
+      by_cases h : w.val = 0
+      · left; exact Fin.ext h
+      · right; apply Fin.ext; omega
+    rcases split u with rfl | rfl
+    · rcases split v with rfl | rfl
+      · exact .refl _
+      · exact .step (0 : Fin 1) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    · rcases split v with rfl | rfl
+      · exact .step (0 : Fin 1) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+      · exact .refl _
+
+private theorem extended_from_root (v : Fin 3) :
+    FiniteMultigraph.Walk extendedGraph 0 v := by
+  by_cases h0 : v.val = 0
+  · have hv : v = (0 : Fin 3) := Fin.ext h0
+    subst v
+    exact .refl _
+  · by_cases h1 : v.val = 1
+    · have hv : v = (1 : Fin 3) := Fin.ext h1
+      subst v
+      exact .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    · have h2 : v.val = 2 := by have hb := v.isLt; omega
+      have hv : v = (2 : Fin 3) := Fin.ext h2
+      subst v
+      exact .step (1 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+
+private theorem extended_connected : extendedGraph.Connected := by
+  constructor
+  · decide
+  · intro u v
+    exact FiniteMultigraph.Walk.trans
+      (FiniteMultigraph.Walk.symm (extended_from_root u))
+      (extended_from_root v)
+
+private def basePresentation : DiagramPresentation Φ A :=
+  { graph := baseGraph, map := baseMap }
+
+private def extendedPresentation : DiagramPresentation Φ A :=
+  { graph := extendedGraph, map := extendedMap }
+
+private theorem base_simple : SimpleRayLinks basePresentation := by
+  letI : DecidableEq (RayPort basePresentation.graph) := inferInstance
+  unfold SimpleRayLinks
+  decide
+
+private theorem extended_simple : SimpleRayLinks extendedPresentation := by
+  letI : DecidableEq (RayPort extendedPresentation.graph) := inferInstance
+  unfold SimpleRayLinks
+  decide
+
+def baseDiagram : PresentedDiagram Φ A :=
+  { presentation := basePresentation
+    connected := base_connected
+    rayLinksSimple := base_simple }
+
+def extendedDiagram : PresentedDiagram Φ A :=
+  { presentation := extendedPresentation
+    connected := extended_connected
+    rayLinksSimple := extended_simple }
+
+private def baseOver : DiagramOver Ψ A :=
+  presentedDiagramOver baseDiagram
+
+private def extendedOver : DiagramOver Ψ A :=
+  presentedDiagramOver extendedDiagram
+
+def baseClass : SourceDiagram Ψ A := sourceDiagramOf baseOver
+def extendedClass : SourceDiagram Ψ A := sourceDiagramOf extendedOver
+
+/-- All source stars in this constellation have precisely one ray.
+This is about actual ray *positions*, not term-value equality. -/
+private theorem all_stars_one_ray (i : Nat) :
+    ∃ s : AlphaStar σ 1, Ψ i = some ⟨1, s⟩ := by
+  by_cases hi : i = 0
+  · subst i
+    refine ⟨_, ?_⟩
+    rfl
+  · refine ⟨_, ?_⟩
+    simp [Ψ, quotientOfRaw, Φ, hi, minusStar, alphaClassOfRaw]
+
+private theorem available_position_zero (δ : DiagramOver Ψ A)
+    (p : RayPort δ.diagram.presentation.graph)
+    (hp : PortAvailable δ p) : p.position = 0 := by
+  obtain ⟨s, hs, hlt⟩ := hp
+  obtain ⟨t, ht⟩ :=
+    all_stars_one_ray (δ.diagram.presentation.map.vertex p.vertex)
+  rw [ht] at hs
+  have h : s = ⟨1, t⟩ := Option.some.inj hs.symm
+  cases h
+  omega
+
+private theorem base_closed : DiagramClosed baseOver := by
+  intro hfree
+  obtain ⟨p, hp, hnot⟩ := hfree
+  have hpos : p.position = 0 := available_position_zero baseOver p hp
+  have split (v : Fin 2) :
+      v = (0 : Fin 2) ∨ v = (1 : Fin 2) := by
+    by_cases h : v.val = 0
+    · left; exact Fin.ext h
+    · right; apply Fin.ext; omega
+  rcases split p.vertex with hv | hv
+  · have hport : p = ⟨(0 : Fin 2), 0⟩ := by
+      cases p with
+      | mk v j =>
+          simp only at hv hpos
+          cases hv
+          cases hpos
+          rfl
+    subst p
+    apply hnot
+    exact ⟨0, Or.inl rfl⟩
+  · have hport : p = ⟨(1 : Fin 2), 0⟩ := by
+      cases p with
+      | mk v j =>
+          simp only at hv hpos
+          cases hv
+          cases hpos
+          rfl
+    subst p
+    apply hnot
+    exact ⟨0, Or.inr rfl⟩
+
+/-- The edge/vertex inclusions exhibit a proper source extension,
+not a FiniteModel growth trace. -/
+private def includeBase : DiagramEmbedding baseOver extendedOver where
+  vertex :=
+    { forward := fun v => ⟨v.val, by have hb := v.isLt; omega⟩
+      injective := by
+        intro a b h
+        apply Fin.ext
+        exact congrArg Fin.val h }
+  edge :=
+    { forward := fun e => ⟨e.val, by have hb := e.isLt; omega⟩
+      injective := by
+        intro a b h
+        apply Fin.ext
+        exact congrArg Fin.val h }
+  starLabel := by intro v; rfl
+  rayLink := by
+    intro e
+    have he : e = (0 : Fin 1) := by apply Fin.ext; have hb := e.isLt; omega
+    subst e
+    exact SameUndirectedLink.refl _ _
+
+theorem base_extends : SourceExtension baseClass extendedClass := by
+  exact ⟨baseOver, extendedOver, rfl, rfl, ⟨includeBase⟩⟩
+
+private theorem no_injective_three_into_two
+    (f : Fin 3 → Fin 2) (hf : Function.Injective f) : False := by
+  have h01 : f 0 ≠ f 1 := by
+    intro h
+    exact (by decide : (0 : Fin 3) ≠ 1) (hf h)
+  have h02 : f 0 ≠ f 2 := by
+    intro h
+    exact (by decide : (0 : Fin 3) ≠ 2) (hf h)
+  have h12 : f 1 ≠ f 2 := by
+    intro h
+    exact (by decide : (1 : Fin 3) ≠ 2) (hf h)
+  have n01 : (f 0).val ≠ (f 1).val := by
+    intro h
+    exact h01 (Fin.ext h)
+  have n02 : (f 0).val ≠ (f 2).val := by
+    intro h
+    exact h02 (Fin.ext h)
+  have n12 : (f 1).val ≠ (f 2).val := by
+    intro h
+    exact h12 (Fin.ext h)
+  have b0 := (f 0).isLt
+  have b1 := (f 1).isLt
+  have b2 := (f 2).isLt
+  omega
+
+theorem extension_is_proper :
+    ¬ SourceExtension extendedClass baseClass := by
+  intro h
+  obtain ⟨f⟩ := sourceExtension_all_presentations h
+    extendedOver baseOver rfl rfl
+  exact no_injective_three_into_two f.vertex.forward f.vertex.injective
+
+/-- Concrete source-level counterexample: a closed diagram need not be
+saturated.  The two-edge extension is simple but reuses the positive
+ray of the smaller, already closed diagram. -/
+theorem closed_but_not_saturated :
+    baseClass.closed ∧ ¬ StructurallySaturated baseClass := by
+  constructor
+  · change DiagramClosed baseOver
+    exact base_closed
+  · intro hsat
+    exact extension_is_proper (hsat extendedClass base_extends)
+
+end TranscendentalSyntax.SourceStellarSaturationExamples
