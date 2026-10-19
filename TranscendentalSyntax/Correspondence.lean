@@ -399,4 +399,99 @@ theorem ScopeCode.forFin_zero_no_variable (z : Nat) :
   exact Fin.elim0 p.1
 
 
+/-- Pointwise agreement of an arbitrary binary substitution with
+encoded source images suffices for agreement on WHOLE compiled terms.
+Crucially, no restriction is placed on the binary substitution's
+values at unrelated binary variable IDs. -/
+theorem ScopedTerm.binarySubst_of_encodedImages
+    (code : ScopeCode V)
+    (μ : Nat → BinarySyntax σ)
+    (θ : V → Nat → ScopedTerm σ V)
+    (hμ : ∀ v x, μ (code.encode v x) = encodeBinary code (θ v x))
+    (t : ScopedTerm σ V) :
+    TranscendentalSyntax.Term.subst μ (encodeBinary code t) =
+      encodeBinary code (ScopedTerm.subst θ t) := by
+  induction t with
+  | var v x =>
+      exact hμ v x
+  | app head args ih =>
+      change TranscendentalSyntax.Term.pair
+        (.atom (some head))
+        (TranscendentalSyntax.Term.subst μ
+          (encodeBinaryArgs (List.ofFn
+            (fun i : Fin head.arity => encodeBinary code (args i))))) =
+        TranscendentalSyntax.Term.pair
+          (.atom (some head))
+          (encodeBinaryArgs (List.ofFn
+            (fun i : Fin head.arity =>
+              encodeBinary code (ScopedTerm.subst θ (args i)))))
+      apply congrArg (TranscendentalSyntax.Term.pair
+        (TranscendentalSyntax.Term.atom (some head)))
+      rw [binarySubst_encodeArgs]
+      simp only [List.map_ofFn]
+      apply congrArg encodeBinaryArgs
+      apply congrArg List.ofFn
+      funext i
+      exact ih i
+
+/-- Any binary substitution whose images at the SOURCE variables
+have certified arity-correct decodings reflects binary satisfaction
+back into GENUINE scoped equation satisfaction. This is the exact
+soundness of decoding for solutions, not an assumption that all
+binary substitutions are decodable. -/
+theorem ScopedEquation.binarySolves_reflectRepresentable
+    (code : ScopeCode V)
+    (q : ScopedEquation σ V)
+    (μ : Nat → BinarySyntax σ)
+    (hμ : ∀ v x,
+      ScopedTerm.BinaryRepresentable code (μ (code.encode v x)))
+    (hsolves : TranscendentalSyntax.FiniteUnification.Solves
+      [(ScopedTerm.encodeBinary code q.lhs,
+        ScopedTerm.encodeBinary code q.rhs)] μ) :
+    ∃ θ : V → Nat → ScopedTerm σ V,
+      ScopedEquation.Satisfied θ q := by
+  let θ : V → Nat → ScopedTerm σ V :=
+    fun v x => ScopedTerm.decodeBinary code
+      (μ (code.encode v x)) (hμ v x)
+  have hθ : ∀ v x, μ (code.encode v x) =
+      ScopedTerm.encodeBinary code (θ v x) := by
+    intro v x
+    exact (ScopedTerm.encode_decodeBinary code _ (hμ v x)).symm
+  have heq := hsolves
+    (ScopedTerm.encodeBinary code q.lhs,
+     ScopedTerm.encodeBinary code q.rhs) (by simp)
+  have hs : ScopedTerm.encodeBinary code
+      (ScopedTerm.subst θ q.lhs) =
+      ScopedTerm.encodeBinary code (ScopedTerm.subst θ q.rhs) := by
+    calc
+      ScopedTerm.encodeBinary code (ScopedTerm.subst θ q.lhs) =
+          TranscendentalSyntax.Term.subst μ
+            (ScopedTerm.encodeBinary code q.lhs) :=
+        (ScopedTerm.binarySubst_of_encodedImages code μ θ hθ q.lhs).symm
+      _ = TranscendentalSyntax.Term.subst μ
+            (ScopedTerm.encodeBinary code q.rhs) := heq
+      _ = ScopedTerm.encodeBinary code
+            (ScopedTerm.subst θ q.rhs) :=
+        ScopedTerm.binarySubst_of_encodedImages code μ θ hθ q.rhs
+  exact ⟨θ, ScopedTerm.encodeBinary_injective code hs⟩
+
+/-- The binary atom used as the argument-list terminator is
+NOT a well-formed source term, for any source signature or scope.
+Even surjectivity of the variable code cannot remove this genuine
+constructor-grammar obstruction. -/
+theorem ScopedTerm.not_representable_terminator
+    (code : ScopeCode V) :
+    ¬ BinaryRepresentable code (TranscendentalSyntax.Term.atom none) := by
+  rintro ⟨t, ht⟩
+  cases t with
+  | var v x =>
+      change TranscendentalSyntax.Term.var (code.encode v x) =
+        TranscendentalSyntax.Term.atom none at ht
+      cases ht
+  | app head args =>
+      change TranscendentalSyntax.Term.pair (.atom (some head)) _ =
+        TranscendentalSyntax.Term.atom none at ht
+      cases ht
+
+
 end TranscendentalSyntax.SourceStellar
