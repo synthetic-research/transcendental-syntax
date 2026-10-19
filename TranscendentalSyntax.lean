@@ -120,3 +120,4 @@ import TranscendentalSyntax.Paper2022FusedFreePort
 
 import TranscendentalSyntax.Paper2022UntouchedFreePorts
 import TranscendentalSyntax.Paper2022PortDecoderUnique
+import TranscendentalSyntax.Paper2022AvailablePortDecode
