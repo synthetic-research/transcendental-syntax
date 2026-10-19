@@ -136,3 +136,4 @@ import TranscendentalSyntax.TrackBPermissiveObstruction
 import TranscendentalSyntax.TrackBTemplateFan
 import TranscendentalSyntax.TrackBRayInjectiveSaturation
 import TranscendentalSyntax.TrackBGroundObservation
+import TranscendentalSyntax.TrackBGraphRigidity
