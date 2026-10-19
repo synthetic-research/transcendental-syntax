@@ -17,26 +17,26 @@ namespace TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
 
 private theorem rename_a (ρ : Nat → Nat) :
     Term.rename ρ a = a := by
-  change Term.app (.plain 1) (fun i => Term.rename ρ (Fin.elim0 i)) =
-    Term.app (.plain 1) Fin.elim0
+  change Term.app (Head.plain 1 : Head σ) (fun i => Term.rename ρ (Fin.elim0 i)) =
+    Term.app (Head.plain 1 : Head σ) Fin.elim0
   congr 1
   funext i
   exact Fin.elim0 i
 
 private theorem rename_plus (ρ : Nat → Nat) :
     Term.rename ρ plus = plus := by
-  change Term.app (.colour true 0 rfl)
+  change Term.app (Head.colour true 0 rfl : Head σ)
       (fun i => Term.rename ρ (Fin.elim0 i)) =
-    Term.app (.colour true 0 rfl) Fin.elim0
+    Term.app (Head.colour true 0 rfl : Head σ) Fin.elim0
   congr 1
   funext i
   exact Fin.elim0 i
 
 private theorem rename_minus (ρ : Nat → Nat) :
     Term.rename ρ minus = minus := by
-  change Term.app (.colour false 0 rfl)
+  change Term.app (Head.colour false 0 rfl : Head σ)
       (fun i => Term.rename ρ (Fin.elim0 i)) =
-    Term.app (.colour false 0 rfl) Fin.elim0
+    Term.app (Head.colour false 0 rfl : Head σ) Fin.elim0
   congr 1
   funext i
   exact Fin.elim0 i
@@ -54,9 +54,9 @@ private theorem rename_centre (ρ : Nat → Nat) :
       exact Fin.ext ho
   rcases hv with h | h
   · subst i
-    simpa only [renameStar, centre, ↓reduceIte] using rename_a ρ
+    simpa [renameStar, centre] using rename_a ρ
   · subst i
-    simpa only [renameStar, centre, ↓reduceIte] using rename_plus ρ
+    simpa [renameStar, centre] using rename_plus ρ
 
 private theorem rename_negative (ρ : Nat → Nat) :
     renameStar ρ negative = negative := by
