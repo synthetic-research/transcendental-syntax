@@ -46,47 +46,66 @@ theorem DiagramOver.canonicalRetainedRay_exists_traced
         some (δ.portAtEdgeSide (indices.edge.forward e).val side) := by
   classical
   let p := δ.portAtEdgeSide (indices.edge.forward e).val side
-  have hv := δ.retainedEdge_newVertex_eq e₀ indices e side
-  have hvb :
-      (if side then indices.toFiniteMultigraph.target e
-        else indices.toFiniteMultigraph.source e) =
-      indices.vertex.backward
-        (δ.diagram.presentation.graph.contractVertex e₀ p.vertex) := by
+  let newV : Fin indices.vertexCount :=
+    if side then indices.toFiniteMultigraph.target e
+      else indices.toFiniteMultigraph.source e
+  have hv : indices.vertex.forward newV =
+      δ.diagram.presentation.graph.contractVertex e₀ p.vertex :=
+    δ.retainedEdge_newVertex_eq e₀ indices e side
+  have hvb : newV = indices.vertex.backward
+      (δ.diagram.presentation.graph.contractVertex e₀ p.vertex) := by
     calc
-      _ = indices.vertex.backward
-          (indices.vertex.forward
-            (if side then indices.toFiniteMultigraph.target e
-              else indices.toFiniteMultigraph.source e)) :=
+      newV = indices.vertex.backward
+          (indices.vertex.forward newV) :=
         (indices.vertex.leftInv _).symm
       _ = indices.vertex.backward
           (δ.diagram.presentation.graph.contractVertex e₀ p.vertex) :=
         congrArg indices.vertex.backward hv
-  unfold DiagramOver.canonicalResidualVertexLabel
-  simp only [hvb, indices.vertex.rightInv]
-  unfold DiagramOver.canonicalResidualConstellation
-    DiagramOver.canonicalResidualRawStar
-  by_cases hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀
-  · have hF :
-        (if h : δ.diagram.presentation.graph.source e₀ =
-            δ.diagram.presentation.graph.target e₀ then
-          δ.loopCanonicalRawStar e₀ h θ
-         else δ.nonloopCanonicalRawStar e₀ θ) =
-            δ.loopCanonicalRawStar e₀ hloop θ := by
-      simp [hloop]
-    rw [hF]
-    exact δ.loopRetainedRay_exists_traced hi e₀ indices hloop θ
-      (indices.edge.forward e) side
-  · have hF :
-        (if h : δ.diagram.presentation.graph.source e₀ =
-            δ.diagram.presentation.graph.target e₀ then
-          δ.loopCanonicalRawStar e₀ h θ
-         else δ.nonloopCanonicalRawStar e₀ θ) =
-            δ.nonloopCanonicalRawStar e₀ θ := by
-      simp [hloop]
-    rw [hF]
-    exact δ.nonloopRetainedRay_exists_traced hi e₀ indices hloop θ
-      (indices.edge.forward e) side
+  have hlabel :
+      δ.canonicalResidualVertexLabel e₀ indices newV =
+        δ.occurrenceContractedVertexLabel e₀
+          (δ.diagram.presentation.graph.contractVertex e₀ p.vertex) := by
+    exact congrArg (δ.occurrenceContractedVertexLabel e₀) hv
+  have hlocal :
+      ∃ r : IndexedRay
+          (δ.canonicalResidualConstellation e₀ θ)
+          (δ.occurrenceContractedVertexLabel e₀
+            (δ.diagram.presentation.graph.contractVertex e₀ p.vertex)),
+        r.value =
+          (ScopedTerm.subst θ
+            (δ.oldEdgeSideScopedTerm
+              (indices.edge.forward e).val side)).toSource
+              (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
+        δ.canonicalPortDecode e₀ indices
+          ⟨indices.vertex.backward
+            (δ.diagram.presentation.graph.contractVertex e₀ p.vertex),
+            r.index.val⟩ =
+          some (δ.portAtEdgeSide (indices.edge.forward e).val side) := by
+    unfold DiagramOver.canonicalResidualConstellation
+      DiagramOver.canonicalResidualRawStar
+    by_cases hloop : δ.diagram.presentation.graph.source e₀ =
+        δ.diagram.presentation.graph.target e₀
+    · have hF :
+          (if h : δ.diagram.presentation.graph.source e₀ =
+              δ.diagram.presentation.graph.target e₀ then
+            δ.loopCanonicalRawStar e₀ h θ
+           else δ.nonloopCanonicalRawStar e₀ θ) =
+              δ.loopCanonicalRawStar e₀ hloop θ := by
+        simp [hloop]
+      rw [hF]
+      exact δ.loopRetainedRay_exists_traced hi e₀ indices hloop θ
+        (indices.edge.forward e) side
+    · have hF :
+          (if h : δ.diagram.presentation.graph.source e₀ =
+              δ.diagram.presentation.graph.target e₀ then
+            δ.loopCanonicalRawStar e₀ h θ
+           else δ.nonloopCanonicalRawStar e₀ θ) =
+              δ.nonloopCanonicalRawStar e₀ θ := by
+        simp [hloop]
+      rw [hF]
+      exact δ.nonloopRetainedRay_exists_traced hi e₀ indices hloop θ
+        (indices.edge.forward e) side
+  simpa only [hlabel, hvb] using hlocal
 
 /-- The actual selected new source ray is chosen from a certificate
 that includes the canonical old-port trace, not just from a ray
