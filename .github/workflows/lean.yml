@@ -30,11 +30,20 @@ jobs:
       - name: Audit axioms outside the root library
         run: lake env lean --run .github/scripts/CheckAxioms.lean
       - name: Self-test the axiom audit on a planted sorry
+        timeout-minutes: 10
         run: |
           printf 'theorem axiomAuditProbe : False := sorry\n' > Experiments/AxiomAuditProbe.lean
           lake build Experiments.AxiomAuditProbe
-          if lake env lean --run .github/scripts/CheckAxioms.lean Experiments.AxiomAuditProbe; then
-            echo "CheckAxioms.lean did not report the planted sorry"
+          # Pass only if the audit fails *and* reports the planted declaration,
+          # so an unrelated failure of the audit cannot pass this step.
+          if out=$(lake env lean --run .github/scripts/CheckAxioms.lean Experiments.AxiomAuditProbe 2>&1); then
+            echo "$out"
+            echo "CheckAxioms.lean did not fail on the planted sorry"
+            exit 1
+          fi
+          echo "$out"
+          if ! grep -qF "axiomAuditProbe depends on [sorryAx]" <<< "$out"; then
+            echo "CheckAxioms.lean failed without reporting the planted sorry"
             exit 1
           fi
           rm Experiments/AxiomAuditProbe.lean
