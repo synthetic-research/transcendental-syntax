@@ -723,7 +723,7 @@ theorem ScopedTerm.reflect_binarySubst_of_encodedResult
               TranscendentalSyntax.Term.subst ν (encodeBinary code (args i))))
             (List.ofFn (fun i : Fin head.arity =>
               encodeBinary code (rest i))) (by
-                simpa only [List.map_ofFn] using hr)
+                simpa only [List.map_ofFn, Function.comp_def] using hr)
           change ScopedTerm.app head
             (fun i => ScopedTerm.subst
               (repairBinarySubstitution code ν) (args i)) =
@@ -779,7 +779,8 @@ noncomputable def ScopedEquation.principalOfRepresentableBinary
           code μ θ hθ q.lhs).symm
       _ = TranscendentalSyntax.Term.subst μ
             (ScopedTerm.encodeBinary code q.rhs) :=
-        hμ.1 _ (by simp)
+        hμ.1 (ScopedTerm.encodeBinary code q.lhs,
+          ScopedTerm.encodeBinary code q.rhs) (by simp)
       _ = ScopedTerm.encodeBinary code (ScopedTerm.subst θ q.rhs) :=
         ScopedTerm.binarySubst_of_encodedImages code μ θ hθ q.rhs
   refine ⟨θ, hsolves, ?_⟩
@@ -830,7 +831,7 @@ property of the verified algorithm's OUTPUT SHAPE. No longer any
 extra condition on post-factorization substitutions. -/
 theorem ScopedEquation.singleMGUExists_of_binarySolverGrammar
     (code : ScopeCode V) [DecidableEq (Head σ)]
-    (hgrammar : CertifiedBinaryMGURespectsSourceGrammar code) :
+    (hgrammar : CertifiedBinaryMGURespectsSourceGrammar (σ := σ) code) :
     ScopedEquation.SingleEquationMGUExists σ V := by
   intro q hs
   have hg := hgrammar q hs
