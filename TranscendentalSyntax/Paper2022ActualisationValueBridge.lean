@@ -25,11 +25,40 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature}
 
+/-- An explicit *heterogeneous* substitution: unlike ordinary
+ScopedTerm.subst, its input variables belong to V while its output
+terms belong to W. This is necessary when an original diagram and
+its contracted residual have differently sized vertex supplies. -/
+def ScopedTerm.substAcross {V W : Type}
+    (η : V → Nat → ScopedTerm σ W) : ScopedTerm σ V → ScopedTerm σ W
+  | .var v x => η v x
+  | .app head args => .app head (fun i => substAcross η (args i))
+
+/-- Applying a cross-scope substitution after an old-scope
+endomorphism gives the same result as composing each variable image.
+The intermediate substitution *must* remain old-scoped. -/
+theorem ScopedTerm.substAcross_comp
+    {V W : Type} (u : V → Nat → ScopedTerm σ V)
+    (η : V → Nat → ScopedTerm σ W)
+    (t : ScopedTerm σ V) :
+    substAcross η (ScopedTerm.subst u t) =
+    substAcross (fun v x => substAcross η (u v x)) t := by
+  induction t with
+  | var v x => rfl
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => substAcross η (ScopedTerm.subst u (args i))) =
+        ScopedTerm.app head
+          (fun i => substAcross (fun v x => substAcross η (u v x)) (args i))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
 /-- Reifying an old occurrence-scoped term into source Nat variables
 and then scoping it at a NEW occurrence is not identity transport.
 Applying a new-scope substitution to that freshly scoped raw term
-is *exactly* an old-term substitution in which (v,x) is interpreted
-through the code allocated to the original occurrence.
+is *exactly* a heterogeneous old-term substitution in which (v,x)
+is interpreted through the code allocated to the original occurrence.
 
 This is a literal source-colour-preserving identity for arbitrary
 ranked constructors; the code does not erase signed heads. -/
@@ -38,7 +67,7 @@ theorem ScopedTerm.subst_rescoped_toSource
     (η : W → Nat → ScopedTerm σ W) (t : ScopedTerm σ V) :
     ScopedTerm.subst η
       (ScopedTerm.fromTerm w (t.toSource code)) =
-    ScopedTerm.subst (fun v x => η w (code.encode v x)) t := by
+    ScopedTerm.substAcross (fun v x => η w (code.encode v x)) t := by
   induction t with
   | var v x =>
       rfl
@@ -47,7 +76,7 @@ theorem ScopedTerm.subst_rescoped_toSource
         (fun i => ScopedTerm.subst η
           (ScopedTerm.fromTerm w ((args i).toSource code))) =
         ScopedTerm.app head
-          (fun i => ScopedTerm.subst
+          (fun i => ScopedTerm.substAcross
             (fun v x => η w (code.encode v x)) (args i))
       apply congrArg (ScopedTerm.app head)
       funext i
@@ -55,8 +84,7 @@ theorem ScopedTerm.subst_rescoped_toSource
 
 /-- Consequently, applying the selected old-edge MGU before copying
 a raw ray to the new fused-vertex occurrence is exactly composition
-of two substitutions, not a bare equality of the old and new
-occurrence scopes. -/
+of *heterogeneous* substitution with an old-scope MGU. -/
 theorem ScopedTerm.subst_rescoped_selected
     {V W : Type} (code : ScopeCode V) (w : W)
     (u : V → Nat → ScopedTerm σ V)
@@ -65,15 +93,15 @@ theorem ScopedTerm.subst_rescoped_selected
     ScopedTerm.subst η
       (ScopedTerm.fromTerm w
         ((ScopedTerm.subst u t).toSource code)) =
-    ScopedTerm.subst
+    ScopedTerm.substAcross
       (fun v x =>
-        ScopedTerm.subst (fun v' y => η w (code.encode v' y))
+        ScopedTerm.substAcross
+          (fun v' y => η w (code.encode v' y))
           (u v x)) t := by
   rw [ScopedTerm.subst_rescoped_toSource code w η
     (ScopedTerm.subst u t)]
-  exact (ScopedTerm.subst_comp u
-    (fun v x => η w (code.encode v x)) t).symm
-
+  exact ScopedTerm.substAcross_comp u
+    (fun v x => η w (code.encode v x)) t
 
 /-- The actual Φ+φ free port selected by the verified old/new port
 isomorphism carries exactly the selected-edge substitution of the
@@ -173,7 +201,7 @@ theorem DiagramOver.paper2022FusedForward_actualisation
     let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
     let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
     r.actualisation q =
-      ScopedTerm.subst
+      ScopedTerm.substAcross
         (fun v x => r.substitution q.val.vertex (code.encode v x))
         (ScopedTerm.subst u.substitution (δ.freeRayTerm p)) := by
   let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
