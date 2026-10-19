@@ -68,20 +68,31 @@ theorem PresentedDiagram.InstanceRelabelling.correct2022_of_coherent
               else d.presentation.graph.source e))
           (c.selectedRay e side).value) :
     c.toDiagramOver.correct2022 := by
+  change ∃ ν : Fin d.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin d.presentation.graph.vertexCount),
+    ∀ e : Fin d.presentation.graph.edgeCount,
+      ScopedEquation.Satisfied ν
+        ((presentedDiagramOver d).underlyingEquation e) at hc
   obtain ⟨θ, hθ⟩ := hc
   let ψ : Fin d.presentation.graph.vertexCount → Nat →
       ScopedTerm σ (Fin d.presentation.graph.vertexCount) :=
     fun v x => ScopedTerm.subst θ
       (ScopedTerm.fromTerm v (Term.underlying (μ v x)))
+  change ∃ ν : Fin d.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin d.presentation.graph.vertexCount),
+    ∀ e : Fin d.presentation.graph.edgeCount,
+      ScopedEquation.Satisfied ν ((c.toDiagramOver).underlyingEquation e)
   refine ⟨ψ, ?_⟩
   intro e
   have hl := hcoherent e false
   have hr := hcoherent e true
   change
-    ScopedTerm.subst ψ
+    ScopedTerm.subst (fun w x => ScopedTerm.subst θ
+      (ScopedTerm.fromTerm w (Term.underlying (μ w x))))
       (ScopedTerm.fromTerm (d.presentation.graph.source e)
         (Term.underlying (c.selectedRay e false).value)) =
-    ScopedTerm.subst ψ
+    ScopedTerm.subst (fun w x => ScopedTerm.subst θ
+      (ScopedTerm.fromTerm w (Term.underlying (μ w x))))
       (ScopedTerm.fromTerm (d.presentation.graph.target e)
         (Term.underlying (c.selectedRay e true).value))
   rw [ScopedTerm.subst_fromTerm_underlying_instance θ μ
