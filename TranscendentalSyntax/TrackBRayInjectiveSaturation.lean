@@ -25,9 +25,11 @@ private theorem unselectable_zero
     (hr : r.index.val = 0) :
     ¬ HasSelectedColour C r.value := by
   obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming (diagram true) ε
+  have hraw : renameRawConstellation ρ Φ = ε.raw := by
+    simpa only [diagram, presentedDiagramOver] using hρ
   have hs : ε.raw 0 =
       some ⟨2, renameStar (ρ 0).forward centre⟩ := by
-    rw [← hρ]
+    rw [← hraw]
     simp [renameRawConstellation, renameRawStar, Φ]
   let s : IndexedRay ε.raw 0 :=
     { count := 2
@@ -45,9 +47,10 @@ private theorem unselectable_zero
   apply hn
   apply (hasSelectedColour_rename C (ρ 0).forward
     (centre (0 : Fin 2))).mp
-  change HasSelectedColour C (Term.rename (ρ 0).forward
-    (centre (0 : Fin 2)))
-  simpa only [s, IndexedRay.value, renameStar] using (hv ▸ hc)
+  rw [hv] at hc
+  exact (hasSelectedColour_rename C (ρ 0).forward
+    (centre (0 : Fin 2))).mp
+    (by simpa only [s, IndexedRay.value, renameStar] using hc)
 
 private theorem left_new_impossible
     (first : Bool)
@@ -58,9 +61,12 @@ private theorem left_new_impossible
     (e : Fin ε.diagram.presentation.graph.edgeCount)
     (hsrc : ε.diagram.presentation.graph.source e = f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
-  by_contra hnew
-  have hp := new_left_edge_forces_free_port f hi v e hsrc
-    (fun t h => hnew ⟨t, h⟩)
+  classical
+  by_cases hnew : ∃ t, f.edge.forward t = e
+  · exact hnew
+  · exfalso
+    have hp := new_left_edge_forces_free_port f hi v e hsrc
+      (fun t h => hnew ⟨t, h⟩)
   have hfree := onlyFree first
     ⟨v, (ε.diagram.presentation.leftPort e).position⟩ hp
   have hv : v = (0 : Fin 2) := congrArg RayPort.vertex hfree
@@ -91,9 +97,12 @@ private theorem right_new_impossible
     (e : Fin ε.diagram.presentation.graph.edgeCount)
     (hdst : ε.diagram.presentation.graph.target e = f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
-  by_contra hnew
-  have hp := new_right_edge_forces_free_port f hi v e hdst
-    (fun t h => hnew ⟨t, h⟩)
+  classical
+  by_cases hnew : ∃ t, f.edge.forward t = e
+  · exact hnew
+  · exfalso
+    have hp := new_right_edge_forces_free_port f hi v e hdst
+      (fun t h => hnew ⟨t, h⟩)
   have hfree := onlyFree first
     ⟨v, (ε.diagram.presentation.rightPort e).position⟩ hp
   have hv : v = (0 : Fin 2) := congrArg RayPort.vertex hfree
@@ -124,8 +133,9 @@ theorem candidate_ray_injective_saturated (first : Bool) :
       (⟨chosenDiagram first, rayInjective first⟩ :
         RayInjectiveDiagram (quotientOfRaw Φ) C) := by
   intro e hext
+  have hextCopy := hext
   obtain ⟨δ', ε, hd, he, ⟨g⟩⟩ := hext
-  obtain ⟨f⟩ := sourceExtension_all_presentations hext
+  obtain ⟨f⟩ := sourceExtension_all_presentations hextCopy
     (diagram first) ε rfl he
   have hi : DiagramRayInjective ε := by
     have h : (sourceDiagramOf ε).rayInjective := by
