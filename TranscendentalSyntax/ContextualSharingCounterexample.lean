@@ -213,8 +213,11 @@ theorem jointBehaviour_contextual_sound
     JointTest p left right ↔ JointTest q left right := by
   have heq : JointTest p left right = JointTest q left right :=
     congrFun (congrFun h left) right
-  cases heq
-  exact Iff.rfl
+  constructor
+  · intro hp
+    exact heq ▸ hp
+  · intro hq
+    exact heq.symm ▸ hq
 
 end ContextualSharing
 
