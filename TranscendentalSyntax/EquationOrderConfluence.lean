@@ -265,15 +265,15 @@ theorem DiagramOver.sourceEquationOrders_actualisations_coherent
               (Fin δ.diagram.presentation.graph.vertexCount),
           ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
             ScopedTerm.subst μ
-              ((δ.sourceOrderPrincipal e a).actualisation p) =
-            (δ.sourceOrderPrincipal f b).actualisation p) ∧
+              ((DiagramOver.sourceOrderPrincipal δ e a).actualisation p) =
+            (DiagramOver.sourceOrderPrincipal δ f b).actualisation p) ∧
         (∃ ν : Fin δ.diagram.presentation.graph.vertexCount →
             Nat → ScopedTerm σ
               (Fin δ.diagram.presentation.graph.vertexCount),
           ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
             ScopedTerm.subst ν
-              ((δ.sourceOrderPrincipal f b).actualisation p) =
-            (δ.sourceOrderPrincipal e a).actualisation p) := by
+              ((DiagramOver.sourceOrderPrincipal δ f b).actualisation p) =
+            (DiagramOver.sourceOrderPrincipal δ e a).actualisation p) := by
   obtain ⟨a, b, hab, hba⟩ :=
     any_two_first_choices_coherent
       hMGU δ.diagram.presentation.graph.edgeCount
