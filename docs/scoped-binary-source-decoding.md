@@ -17,6 +17,7 @@ The encoded source syntax has a tagged, right-associated binary list for the exa
 - `ScopedTerm.BinaryRepresentable code b`: the mathematically precise **source-grammar predicate** on binary terms, `∃ t, encodeBinary code t = b`.
 - `ScopedTerm.decodeBinary`: a noncomputable inverse **only for terms accompanied by a proof of representability**. Its `encode_decodeBinary` and `decode_encodeBinary` equalities establish that the source representation is unique. This is not a procedure to accept arbitrary malformed binary syntax.
 - `ScopedTerm.not_representable_terminator`: **a concrete nonimage binary constructor**, the naked list-terminator atom, is not a well-formed source expression in any signature or variable scope. Thus the range predicate is substantive, not a vacuous type synonym.
+- **`ScopedEquation.binarySolution_not_necessarily_representable`**: a one-vertex source-reflexive equation has an explicitly constructed *binary* unifier that sends every variable to the naked list terminator; the Lean proof shows this chosen unifier fails the range predicate. Consequently, binary satisfaction by an arbitrary substitution cannot justify decoding *that substitution*. This does not refute the possibility of a different grammar-preserving binary unifier or of the canonical algorithm selecting one.
 
 ## The actual finite diagram occurrence-variable namespace
 
