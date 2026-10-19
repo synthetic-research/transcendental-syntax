@@ -84,7 +84,7 @@ def link (first : Bool) : DependencyEdge Φ C :=
         simpa [IndexedRay.value, positiveAt, negativeAtTwo,
           centre, negative] using opposite }
 
-private def graph : FiniteMultigraph where
+def graph : FiniteMultigraph where
   vertexCount := 2
   edgeCount := 1
   source := fun _ => 0
@@ -111,7 +111,7 @@ private theorem connected : graph.Connected := by
     · exact .step (0 : Fin 1) (Or.inr ⟨rfl, rfl⟩) (.refl _)
     · exact .refl _
 
-private def graphMap (first : Bool) : GraphHomomorphism Φ C graph where
+def graphMap (first : Bool) : GraphHomomorphism Φ C graph where
   vertex := fun v => if v.val = 0 then 0 else if first then 1 else 2
   vertexDefined := by
     intro v
@@ -136,7 +136,7 @@ private def graphMap (first : Bool) : GraphHomomorphism Φ C graph where
     intro e
     cases first <;> rfl
 
-private def presented (first : Bool) : PresentedDiagram Φ C where
+def presented (first : Bool) : PresentedDiagram Φ C where
   presentation := ⟨graph, graphMap first⟩
   connected := connected
   rayLinksSimple := by
