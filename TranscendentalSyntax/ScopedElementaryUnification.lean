@@ -152,7 +152,10 @@ noncomputable def ScopedEquation.principalTwoVariables
     subst y
     exact ScopedEquation.principalReflexive (.var v x)
   · exact ScopedEquation.principalVarEquation v x
-      (.var w y) h
+      (.var w y) (by
+        change ¬ (w = v ∧ y = x)
+        intro h'
+        exact h ⟨h'.1.symm, h'.2.symm⟩)
 
 /-- Applying a scoped substitution to two terms with the same
 outer head is equivalent to equating ALL their aligned arguments.
@@ -171,7 +174,6 @@ theorem ScopedEquation.satisfied_sameHead_iff
         (fun j => ScopedTerm.subst θ (args j)) =
         (fun j => ScopedTerm.subst θ (rest j)) := by
       injection h with he
-      exact he
     exact congrFun hfun i
   · intro h
     change ScopedTerm.app head
@@ -196,7 +198,6 @@ theorem ScopedEquation.unsolvable_distinct_heads
   rintro ⟨θ, hθ⟩
   have he : a = b := by
     injection hθ with he _
-    exact he
   exact hne he
 
 end TranscendentalSyntax.SourceStellar
