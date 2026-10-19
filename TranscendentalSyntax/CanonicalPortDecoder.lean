@@ -34,26 +34,21 @@ noncomputable def DiagramOver.canonicalPortDecode
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
     (p : RayPort indices.toFiniteMultigraph) :
-    Option (RayPort δ.diagram.presentation.graph) := by
-  classical
-  let v := indices.vertex.forward p.vertex
-  cases v with
-  | inl old =>
-      exact some ⟨old.val, p.position⟩
-  | inr unit =>
-      by_cases hloop : δ.diagram.presentation.graph.source e₀ =
-          δ.diagram.presentation.graph.target e₀
-      · if hj : p.position < δ.loopFusionRayCount e₀ then
-          let q := (δ.loopFusionIndex e₀ hloop).forward
-            ⟨p.position, hj⟩
-          exact some (δ.loopFusedOriginalPort e₀ hloop q)
-        else
-          exact none
-      · if hj : p.position < δ.nonloopFusionRayCount e₀ then
-          let q := (δ.nonloopFusionIndex e₀).forward ⟨p.position, hj⟩
-          exact some (δ.fusedStarOriginalPort e₀ q)
-        else
-          exact none
+    Option (RayPort δ.diagram.presentation.graph) :=
+  match indices.vertex.forward p.vertex with
+  | .inl old => some ⟨old.val, p.position⟩
+  | .inr _ =>
+      if hloop : δ.diagram.presentation.graph.source e₀ =
+          δ.diagram.presentation.graph.target e₀ then
+        if hj : p.position < δ.loopFusionRayCount e₀ then
+          some (δ.loopFusedOriginalPort e₀ hloop
+            ((δ.loopFusionIndex e₀ hloop).forward ⟨p.position, hj⟩))
+        else none
+      else
+        if hj : p.position < δ.nonloopFusionRayCount e₀ then
+          some (δ.fusedStarOriginalPort e₀
+            ((δ.nonloopFusionIndex e₀).forward ⟨p.position, hj⟩))
+        else none
 
 /-- A fused-vertex source ray indexed by the canonical two-star
 finite bijection decodes to EXACTLY its old source occurrence port.
