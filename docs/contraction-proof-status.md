@@ -18,6 +18,12 @@ The original free-port transport theorems only handled **free rays**. Source dia
 
 **Crucial distinction:** These are local and indexed building blocks. We have **not** yet assembled a single `PrincipalPrefixResidualCarrier` assigning source-ray memberships and values at the correct *reindexed contracted graph vertices* for all old surviving edges, including branches between an untouched occurrence and the fused vertex. In particular, the complete source-label mapping, cross-branch old-port reflection, and final canonical source graph homomorphism remain to be constructed. The source-index policy is the explicit *occurrence-expanded candidate*, not automatically the thesis's printed §49.33 template update. Do not infer a proof of source Theorem 2.25 or §49.38 from this progress.
 
+## Uniform source-ray routing and canonical conditional diagram (PR #40)
+
+See [canonical residual edge routing](canonical-residual-edge-routing.md). With `CanonicalRetainedEdgeRouting.lean`, **all surviving graph edge endpoints**, not only locally chosen fused-star positions, have actual `IndexedRay` members in the occurrence-expanded candidate source constellation. The construction uses original ray injectivity to exclude consumed positions, the canonical loop/nonloop fused RawStar, untouched occurrence-specific substituted RawStars, and the invertible Fin contraction vertex/index maps. The source vertex labels are themselves proved defined, with no free source index or membership hypothesis.
+
+`CanonicalResidualDiagramObligations.lean` makes the remaining source claims mechanically precise: source correctness plus the selected principal MGU and old ray-injectivity now construct a genuine connected, simple-ray-link `PresentedDiagram` and quotient-level `DiagramOver`, **conditional only on** (1) prefix-only shape of these exact generated rays, (2) erased value provenance against the old occurrence-scoped equation family, and (3) old-port reflection for collisions in the new graph. There are no new ray membership, vertex label, Dual, or erased unifiability assumptions. Those three source-sensitive fields remain unproved generically. This is not a complete proof of the published source reduction theorem.
+
 ## New residual-edge audit (19 October 2026)
 
 [Residual dependency-edge proof gate](residual-dependency-edge-gate.md) separates **actual source membership** from **new duality** after substitution:
