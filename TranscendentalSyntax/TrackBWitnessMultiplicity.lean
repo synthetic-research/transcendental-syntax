@@ -1,3 +1,5 @@
+import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.RayInjectivity
 import TranscendentalSyntax.Actualisation
 
 /-!
@@ -41,7 +43,10 @@ private def Φ : RawConstellation σ :=
 
 private theorem opposite : Dual C plus minus := by
   refine ⟨Or.inl rfl, Or.inl rfl, (fun x => .var x), ?_⟩
-  rfl
+  dsimp [plus, minus, Term.rename, Term.subst, Term.opposite, Head.opposite]
+  apply congrArg (Term.app (Head.colour true 0 rfl : Head σ))
+  funext i
+  exact Fin.elim0 i
 
 private def positiveAt : IndexedRay Φ 0 where
   count := 2
@@ -135,6 +140,7 @@ private def presented (first : Bool) : PresentedDiagram Φ C where
   presentation := ⟨graph, graphMap first⟩
   connected := connected
   rayLinksSimple := by
+    letI : DecidableEq (RayPort graph) := inferInstance
     cases first <;> decide
 
 /-- Two genuine presentations over one indexed source constellation. -/
@@ -149,8 +155,9 @@ theorem rayInjective (first : Bool) : DiagramRayInjective (diagram first) := by
 private theorem aFree (first : Bool) :
     FreePort (diagram first) ⟨(0 : Fin 2), 0⟩ := by
   constructor
-  · refine ⟨alphaClassOfRaw (⟨2, centre⟩ : RawStar σ), ?_, by decide⟩
-    rfl
+  · refine ⟨alphaClassOfRaw (⟨2, centre⟩ : RawStar σ), ?_, ?_⟩
+    · rfl
+    · decide
   · rintro ⟨e, he⟩
     have hn : ∀ e : Fin (diagram first).diagram.presentation.graph.edgeCount,
         (diagram first).diagram.presentation.leftPort e ≠
@@ -169,6 +176,7 @@ theorem onlyFree (first : Bool)
     p = ⟨(0 : Fin 2), 0⟩ := by
   obtain ⟨⟨s, hs, hlt⟩, hnot⟩ := hp
   rcases p with ⟨v, k⟩
+  change k < s.1 at hlt
   have hv : v = (0 : Fin 2) ∨ v = (1 : Fin 2) := by
     by_cases h : v.val = 0
     · exact Or.inl (Fin.ext h)
@@ -184,6 +192,7 @@ theorem onlyFree (first : Bool)
       simp [quotientOfRaw, Φ] at hs
       cases hs
       rfl
+    rw [hn] at hlt
     have hk : k = 0 ∨ k = 1 := by omega
     rcases hk with hk | hk
     · subst k; rfl
@@ -197,6 +206,7 @@ theorem onlyFree (first : Bool)
       cases first <;> simp [quotientOfRaw, Φ] at hs
       all_goals cases hs
       all_goals rfl
+    rw [hn] at hlt
     have hk : k = 0 := by omega
     subst k
     exfalso
@@ -208,6 +218,8 @@ def principal (first : Bool) : (diagram first).PrincipalProblemSolution where
   substitution := ScopedTerm.identitySubst
   solves := by
     intro e
+    have he : e = (0 : Fin 1) := Subsingleton.elim e 0
+    subst e
     cases first <;> rfl
   principal := by
     intro η _
@@ -238,7 +250,11 @@ def value (first : Bool) : ScopedTerm σ (Fin 2) :=
 
 theorem value_is_a (first : Bool) :
     value first = ScopedTerm.fromTerm (0 : Fin 2) a := by
-  cases first <;> rfl
+  unfold value DiagramOver.PrincipalProblemSolution.actualiseAt
+  change ScopedTerm.subst ScopedTerm.identitySubst
+    (ScopedTerm.fromTerm (0 : Fin 2) a) =
+      ScopedTerm.fromTerm (0 : Fin 2) a
+  exact ScopedTerm.subst_identity _
 
 /-- The two output-producing source diagrams are not isomorphic:
     their negative vertices carry different constellation indices. -/
@@ -284,26 +300,50 @@ theorem chosen_injective : Function.Injective chosenDiagram := by
   · exact False.elim (distinctDiagramClasses h)
   · rfl
 
-/-- Counting the selected witness identities gives two. -/
-theorem witness_cardinality :
-    (Finset.image chosenDiagram (Finset.univ : Finset Bool)).card = 2 := by
-  classical
-  rw [Finset.card_image_iff.mpr]
-  · decide
-  · exact chosen_injective.injOn
+/-- Both source-diagram classes are retained, with no duplicated class. -/
+def chosen : List (SourceDiagram (quotientOfRaw Φ) C) :=
+  [chosenDiagram true, chosenDiagram false]
 
-/-- Collapsing the same candidate family to its residual values gives
-    only one member. In particular, these two counts cannot both be
-    used silently as the cardinality in the paper's orthogonality. -/
-noncomputable def valueSet : Finset (ScopedTerm σ (Fin 2)) := by
-  classical
-  exact Finset.image value Finset.univ
+theorem chosen_nodup : chosen.Nodup := by
+  simp [chosen, chosenDiagram, distinctDiagramClasses]
 
-theorem value_cardinality : valueSet.card = 1 := by
-  classical
-  have hv : value = fun _ => ScopedTerm.fromTerm (0 : Fin 2) a := by
-    funext b
-    exact value_is_a b
-  simp [valueSet, hv]
+theorem witness_count_two : chosen.length = 2 := rfl
+
+/-- The two validated principal actualisations form a length-two
+    indexed family even though their values agree. -/
+def outputFamily : List (ScopedTerm σ (Fin 2)) :=
+  [value true, value false]
+
+theorem output_family_count_two : outputFamily.length = 2 := rfl
+
+theorem output_family_repeats_value :
+    outputFamily =
+      [ScopedTerm.fromTerm (0 : Fin 2) a,
+       ScopedTerm.fromTerm (0 : Fin 2) a] := by
+  simp [outputFamily, value_is_a]
+
+/-- The underlying *support* of residual values contains precisely
+    the ground term a. This avoids presupposing a counting policy. -/
+def valueSupport : Set (ScopedTerm σ (Fin 2)) :=
+  fun t => ∃ b : Bool, value b = t
+
+theorem value_support_iff (t : ScopedTerm σ (Fin 2)) :
+    valueSupport t ↔ t = ScopedTerm.fromTerm (0 : Fin 2) a := by
+  constructor
+  · rintro ⟨b, hb⟩
+    exact hb.symm.trans (value_is_a b)
+  · intro ht
+    refine ⟨true, ?_⟩
+    rw [value_is_a]
+    exact ht.symm
+
+/-- Hence a set-valued output would have singleton support, whereas
+    this chosen source witness family has two inequivalent members. -/
+theorem value_support_singleton :
+    valueSupport = {ScopedTerm.fromTerm (0 : Fin 2) a} := by
+  funext t
+  apply propext
+  simpa only [Set.mem_setOf_eq, Set.mem_singleton_iff] using
+    value_support_iff t
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
