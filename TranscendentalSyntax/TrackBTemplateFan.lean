@@ -219,4 +219,88 @@ theorem template_fan_not_extension_back (first : Bool) :
     templateFan (diagram first) rfl rfl
   exact no_injection_fin_succ 2 f.vertex.forward f.vertex.injective
 
+
+/-- The two source edges have the same ground equation c=c.
+    The identity substitution is therefore a principal *global*
+    solution of the entire two-edge fan, not one MGU per branch. -/
+def templateFanPrincipal : templateFan.PrincipalProblemSolution where
+  substitution := ScopedTerm.identitySubst
+  solves := by
+    intro e
+    rcases finTwoCases e with h | h
+    · subst e
+      simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+        templateFan, fanPresented, fanPresentation, presentedDiagramOver,
+        fanMap, link, IndexedRay.value, positiveAt, negativeAtOne,
+        centre, plus, Term.underlying, Head.underlying,
+        ScopedTerm.fromTerm, ScopedTerm.subst];
+        first | rfl | (congr 1; funext i; exact Fin.elim0 i)
+    · subst e
+      simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+        templateFan, fanPresented, fanPresentation, presentedDiagramOver,
+        fanMap, link, IndexedRay.value, positiveAt, negativeAtTwo,
+        centre, plus, Term.underlying, Head.underlying,
+        ScopedTerm.fromTerm, ScopedTerm.subst];
+        first | rfl | (congr 1; funext i; exact Fin.elim0 i)
+  principal := by
+    intro η _
+    refine ⟨η, ?_⟩
+    intro v x
+    rfl
+
+theorem template_fan_correct2022 : templateFan.correct2022 :=
+  ⟨templateFanPrincipal.substitution, templateFanPrincipal.solves⟩
+
+/-- The neutral ground a at the common positive vertex remains
+    unlinked even after both negative templates have been consumed. -/
+theorem template_fan_a_free :
+    FreePort templateFan ⟨(0 : Fin 3), 0⟩ := by
+  constructor
+  · refine ⟨alphaClassOfRaw (⟨2, centre⟩ : RawStar σ), ?_, ?_⟩
+    · rfl
+    · change (0 : Nat) < 2
+      decide
+  · rintro ⟨e, he⟩
+    rcases finTwoCases e with h | h
+    · subst e
+      have hleft :
+          templateFan.diagram.presentation.leftPort (0 : Fin 2) ≠
+            ⟨(0 : Fin 3), 0⟩ := by decide
+      have hright :
+          templateFan.diagram.presentation.rightPort (0 : Fin 2) ≠
+            ⟨(0 : Fin 3), 0⟩ := by decide
+      rcases he with he | he
+      · exact hleft he
+      · exact hright he
+    · subst e
+      have hleft :
+          templateFan.diagram.presentation.leftPort (1 : Fin 2) ≠
+            ⟨(0 : Fin 3), 0⟩ := by decide
+      have hright :
+          templateFan.diagram.presentation.rightPort (1 : Fin 2) ≠
+            ⟨(0 : Fin 3), 0⟩ := by decide
+      rcases he with he | he
+      · exact hleft he
+      · exact hright he
+
+/-- The same neutral ground residual survives the source-valid fan. -/
+private def fanFreeRay : templateFan.FreeRayWitness where
+  port := ⟨(0 : Fin 3), 0⟩
+  ray := {
+    count := 2
+    star := centre
+    found := by rfl
+    index := 0
+  }
+  position_eq := rfl
+  free := template_fan_a_free
+
+theorem template_fan_actualises_to_a :
+    templateFanPrincipal.actualiseAt fanFreeRay =
+      ScopedTerm.fromTerm (0 : Fin 3) a := by
+  change ScopedTerm.subst ScopedTerm.identitySubst
+    (ScopedTerm.fromTerm (0 : Fin 3) a) =
+      ScopedTerm.fromTerm (0 : Fin 3) a
+  exact ScopedTerm.subst_identity _
+
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
