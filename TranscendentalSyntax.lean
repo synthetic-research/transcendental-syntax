@@ -138,3 +138,5 @@ import TranscendentalSyntax.ContextualSharingCounterexample
 import TranscendentalSyntax.EquationOrderConfluence
 
 import TranscendentalSyntax.Paper2022TwoStepOrder
+
+import TranscendentalSyntax.Paper2022TwoStepRepeatedFixture
