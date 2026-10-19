@@ -87,14 +87,46 @@ theorem DiagramOver.objectiveCanonicalResidual_incidenceInjective
         else
           (δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u).presentation.leftPort es.1) := by
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let c := δ.objectiveCanonicalResidualCarrier hi ho e₀ indices u
-  have hinj := (c.toCertificate hc).toResidualEdgeRealisation.endPort_injective hi
+  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
+  have hports : ∀ (e : Fin indices.edgeCount) (side : Bool),
+      (if side then d.presentation.rightPort e
+        else d.presentation.leftPort e) =
+      (⟨if side then indices.toFiniteMultigraph.target e
+          else indices.toFiniteMultigraph.source e,
+        (δ.canonicalTracedRetainedRay hi e₀ indices
+          u.substitution e side).index.val⟩ :
+        RayPort indices.toFiniteMultigraph) := by
+    intro e side
+    cases side <;> rfl
   intro x y hxy
-  apply hinj
-  change
-    (c.toCertificate hc).toResidualEdgeRealisation.endPort x.1 x.2 =
-      (c.toCertificate hc).toResidualEdgeRealisation.endPort y.1 y.2
-  exact hxy
+  have hnew :
+      (⟨if x.2 then indices.toFiniteMultigraph.target x.1
+          else indices.toFiniteMultigraph.source x.1,
+        (δ.canonicalTracedRetainedRay hi e₀ indices
+          u.substitution x.1 x.2).index.val⟩ :
+        RayPort indices.toFiniteMultigraph) =
+      (⟨if y.2 then indices.toFiniteMultigraph.target y.1
+          else indices.toFiniteMultigraph.source y.1,
+        (δ.canonicalTracedRetainedRay hi e₀ indices
+          u.substitution y.1 y.2).index.val⟩ :
+        RayPort indices.toFiniteMultigraph) := by
+    rw [← hports x.1 x.2, ← hports y.1 y.2]
+    exact hxy
+  have hold := δ.canonicalTracedRetainedRay_reflectsOldPort
+    hi e₀ indices u.substitution x.1 y.1 x.2 y.2 hnew
+  have hpair := δ.incidencePortInjective_of_rayInjective hi hold
+  have heq : x.1 = y.1 := by
+    have h := congrArg indices.edge.backward (congrArg Prod.fst hpair)
+    simpa only [indices.edge.leftInv] using h
+  have hs : x.2 = y.2 := congrArg Prod.snd hpair
+  cases x with
+  | mk e side =>
+      cases y with
+      | mk f side' =>
+          simp only at heq hs
+          cases heq
+          cases hs
+          rfl
 
 /-- The actual 2022 Phi+phi residual is RAY-INJECTIVE. This is not
 merely the weaker simple-link condition from the diagram carrier.
