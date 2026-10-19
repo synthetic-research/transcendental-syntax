@@ -15,6 +15,8 @@ These are distinct uses of polarity: a *pre-execution* dependency edge is admitt
 
 ## What the earlier counterexample actually proves
 
+**Chronology:** The one-sided terms below describe the original PR #23 example. PR #37 replaces its right selected ray with `-c(-g)`, adds a reverse-order principal proof and a *shared* coloured unifier; see [the current two-sided audit](principal-duality-counterexample.md). Both examples violate the 2022 paper's prefix-only working restriction.
+
 `PrincipalDualityCounterexample.lean` uses a selected link `+c(X) / -c(g)` and a retained link with terms of the form `+d(X) / -d(-g)`. The selected equation's principal erased unifier binds `X := g` (plain), while the retained link was independently dual by the **coloured** instantiation `X := +g`. After the principal substitution, the retained `+d(g)` is not dual to `-d(-g)`: an inner plain `g` cannot unify with a coloured `+g`.
 
 This is a genuine Lean-verified counterexample **in our declared general source-inspired interpretation**, with connected graph and ray injectivity. But the retained `-d(-g)` has an INTERNAL colour, which violates the specific *prefix-only working fragment* explicitly used for the 2022 paper's worked model.
@@ -49,7 +51,7 @@ Crucially, the theorem `dual_after_plain_subst_prefix` also covers the **actual 
 The previous `ColouredResidualCertificate` assumes one joint coloured substitution for all surviving edges. In the *prefix-only* fragment the new theorem suggests a less artificial route:
 
 1. Show that the initial diagram's selected linked ray arguments are plain and their prefixes have opposite polarity.
-2. Show that each fusion unifier, produced from equations over the **plain** underlying signature, can be chosen **plain-valued** (standard syntactic first-order-unification property, **not yet a repository theorem about the chosen principal solver**).
+2. **Now proved in** `PlainPrincipalUnifiers.lean` (PR #34): every mathematically principal solution of the plain scoped source equation family is necessarily **plain-valued**, by its universal factorisation property. This does not yet construct a principal unifier from every solvable equation family.
 3. Then each surviving linked pair's **actual substituted** erased equation is still solved by the same composed substitution (the repository's equation-fusion algebra already handles this at the equation level).
 4. Apply `dual_after_plain_subst_prefix` to recover the full source `Dual` witness from the *erased* equation; the ambient residual graph still needs concrete source-index, edge-port and ray-incidence maps (existing conditional `ResidualEdgeRealisation`).
 5. Iterate the argument only while the construction remains in this prefix-only/plain-substitution fragment.
@@ -58,9 +60,9 @@ This would justify the local admissibility of surviving links *without inventing
 
 ## Exact limits
 
-- The checked theorem assumes `theta` is **plain-valued**. It does not prove that an arbitrary implementation of principal unification necessarily picks a plain-valued representative. A dedicated unification-algorithm/source-adequacy theorem is still needed.
+- The checked prefix-only preservation theorem assumes `theta` is **plain-valued**. The subsequent [plain-principal study](plain-principal-prefix-fusion.md) proves that **every mathematically principal solution** of the source's erased equations has this property. Existence and completeness of an executable MGU solver, plus the full residual graph construction, remain open.
 - It presupposes two surviving endpoints with **opposite outer prefixes** of the same selected symbol. This property should be transported through the contraction maps in a source-level fusion theorem.
 - It does **not** establish an unrestricted fusion theorem for nested internal colours, which the paper includes in its *syntax* but explicitly defers as a worked semantic feature.
 - It does **not** resolve Eng's thesis §49.27/§49.50 internal-colour/substitution divergence, §49.21 free-ray indexing, §49.52 recursion, arbitrary principal-output-star quotient independence, or exact `AEx²` multiplicities. Those need separate source-specific verification.
 
-**Next proof obligation:** derive a plain-valued principal unifier of arbitrary finite equations over the erased signature, construct the actual residual link relabelling after contraction, and use this checked lemma to get each source `Dual` certificate. Do not extend the conclusion to internally coloured rays without changing or strengthening the source calculus.
+**Next proof obligation (updated after PR #34):** prove existence/completeness of MGUs for arbitrary solvable finite erased equation families and derive each actual residual link relabelling and membership after contraction. Principality already forces their plainness; `PrefixResidualCertificate` remains conditional on correct source-port, provenance and equality certificates. Do not extend the conclusion to internally coloured rays without changing or strengthening the source calculus.

@@ -1,17 +1,18 @@
 # Principal fusion and residual duality: a fully checked counterexample
 
-19 October 2026 · PR #23 · **Lean source-only mathematical model**. The strengthened §49.10 all-colours and §49.16 numeric endpoint-distinctness witnesses were rechecked with both push and PR Lean CI at code commit `c50237a5`.
+19 October 2026 · PR #23, strengthened in draft PR #37 · **Lean source-only mathematical model**. The strengthened §49.10 all-colours and §49.16 numeric endpoint-distinctness witnesses were rechecked with both push and PR Lean CI at code commit `c50237a5`.
 
 ## Result
 
-The file `TranscendentalSyntax/PrincipalDualityCounterexample.lean` establishes, *within the repository's explicit Eng–Seiller 2022-style source grammar and `Dual` relation*, a source diagram `δ` and selected edge `e₀` such that:
+The file `TranscendentalSyntax/PrincipalDualityCounterexample.lean` establishes, *within the repository's explicit Eng–Seiller 2022-style source grammar and `Dual` relation*, a source diagram `δ` with two interchangeable choices of first edge `e₀`, `e₁` such that:
 
 1. `δ` is a genuine `DiagramOver` with a connected finite multigraph, exactly two vertices, two **parallel** indexed dependency edges, and three ray occurrences on the left and two on the right.
 2. Both original edges have **independently proved** source `Dual` witnesses (not assumptions).
 3. `δ.diagram.rayLinksSimple` and `diagram_rayInjective` both hold. All four linked edge ends use distinct occurrence/position ports; the right ray indices are permuted, so e₀ links numeric positions **0–1** and e₁ links **1–0**. `endpoint_positions_distinct` proves even the literal numeric-endpoint distinctness condition of thesis §49.16; no shared-ray fan is involved.
 4. `diagram_correct2022` proves the **entire indexed** uncoloured underlying equation family is solvable by one substitution; `diagram_freePort` proves a third, unused left ray really is free; `diagram_correct2020` proves the additional **nonempty free-ray** conjunct.
-5. `diagramSelectedPrincipal` is a mathematically **principal** unifier of the selected edge equation `δ.underlyingEquation 0` in the diagram's actual `Fin 2` vertex scopes. It proves the **universal factorisation condition**, not only that the selected equation is satisfiable.
-6. The canonical source RawStar really produced by `δ.nonloopCanonicalRawStar 0 diagramMgu` retains the indexed positions of the second edge. `fusedLeftTerm_eq` and `fusedRightTerm_eq` identify those precise source terms with the corresponding scoped principal-substitution images. **`fusedCanonicalResidual_not_dual` proves the resulting pair is not source-dual.**
+5. `diagramSelectedPrincipal` **and `diagramRetainedPrincipal`** are mathematically **principal** unifiers of both edge equations (`δ.underlyingEquation 0` and `1`) in the diagram's actual `Fin 2` vertex scopes. It proves the **universal factorisation condition**, not only that the selected equation is satisfiable.
+6. Both canonical source fused RawStars are built: `δ.nonloopCanonicalRawStar 0 diagramMgu` and `δ.nonloopCanonicalRawStar 1 diagramMgu`. The forward and reverse survivor lemmas identify their actual retained rays. **`bothCanonicalFirstFusions_break_residual_dual` proves neither choice yields a Dual surviving link.**
+7. `common_coloured_link_solution` proves the old two edges additionally possess **one shared fully coloured unifier**, although the plain principal solutions of the underlying problem lose the internal colour.
 
 This rejects the proposed general implication **in our current model**:
 
@@ -28,22 +29,24 @@ Take a nullary function symbol `g`, two unary coloured symbols `f` and `h`, and 
 | Source occurrence | Selected edge `e₀` | Retained edge `e₁` | Additional free ray |
 | --- | --- | --- | --- |
 | Left vertex `v₀` | `+f(X)` | `+h(X)` | plain `g` |
-| Right vertex `v₁` | `−f(g)` | `−h(−g)` | — |
+| Right vertex `v₁` | `−f(−g)` | `−h(−g)` | — |
 
-Every row is an **indexed star**, and each column link uses different ray positions. The left star's indices are `[0:+f(X), 1:+h(X), 2:g]`; the right star's are `[0:−h(−g), 1:−f(g)]`, hence e₀ uses (left 0, right 1) and e₁ uses (left 1, right 0). Note that the two displayed `g`s are *plain* symbols, while the inner `−g` is a **coloured** term.
+Every row is an **indexed star**, and each column link uses different ray positions. The left star's indices are `[0:+f(X), 1:+h(X), 2:g]`; the right star's are `[0:−h(−g), 1:−f(−g)]`, hence e₀ uses (left 0, right 1) and e₁ uses (left 1, right 0). Note that the two displayed `g`s are *plain* symbols, while the inner `−g` is a **coloured** term.
 
 Original duality:
-- `+f(X)` and `−f(g)` are dual (choose a separate source-duality unifier `X := g`).
-- `+h(X)` and `−h(−g)` are dual (choose `X := +g` for this edge's **independent** duality test).
+- `+f(X)` and `−f(−g)` are dual with `X := +g`.
+- `+h(X)` and `−h(−g)` are dual with the **same** `X := +g`.
+
+Thus the new obstruction is **not** caused by incompatible per-edge coloured witnesses. A common coloured solution exists; ordinary full erasure still selects the plain unifier `X := g`.
 
 The underlying (uncoloured, diagram-occurrence-scoped) problem is just `f(X) = f(g)` and `h(X) = h(g)`. Its principal solution sets `X := g`, which satisfies **both** equations. All other variables are left unchanged, so every other solution factors through the selected MGU.
 
-After canonical local fusion on the first edge, the surviving second edge has coloured source terms:
+After canonical local fusion on the `f` edge, the surviving `h` edge has coloured source terms:
 
 - `+h(g)` at the former left port;
 - `−h(−g)` at the former right port.
 
-The opposite of the second ray is `+h(+g)`, and the inner **plain** `g` and **coloured** `+g` cannot unify. Thus source `Dual` fails.
+The opposite of the second ray is `+h(+g)`, and the inner **plain** `g` and **coloured** `+g` cannot unify. Thus source `Dual` fails. Conversely, if the `h` edge contracts first, the retained `f` pair becomes `+f(g)` and `−f(−g)`, which fails by precisely the same argument.
 
 The previous graph-contraction theorem makes the second parallel graph edge a **graph self-loop** at the merged vertex. Its two indexed ray ports are still distinct, so the problem is *not* an incidence-injectivity or simple-ray-link failure. It is failure of source duality after the principal equation substitution.
 
@@ -51,7 +54,7 @@ The previous graph-contraction theorem makes the second parallel graph edge a **
 
 In this model `Dual A r s` is an **existential, per-edge** unification condition on **fully coloured** rays, after independent name refreshing and polarity reversal. The underlying equation family instead unifies **erased-colour** ray terms in shared **diagram-occurrence** scopes.
 
-Existence of a separate coloured duality witness at each old edge plus a principal solution of the whole *uncoloured* family does **not** ensure the coloured witnesses agree with that family solution. Thus an unconditional post-fusion `DependencyEdge` cannot be built by simply reusing `oldEdge.dual`.
+**Even existence of one common coloured unifier for all old edges** plus a principal solution of the whole *uncoloured* family does **not** ensure coloured duality survives the latter's substitution. Thus an unconditional post-fusion `DependencyEdge` cannot be built by simply reusing `oldEdge.dual`.
 
 This is a semantically informative obstruction, not a failure of Lean proof tactics or graph indexing.
 
@@ -72,43 +75,13 @@ These checks were made against the uploaded typeset **HAL tel-04179276v2** thesi
 
 **New interpretation:** the primary thesis explicitly permits the nested-colour construction and its neutral-vs-coloured incompatibility, and its uncoloured-equation correctness condition does not obviously preclude the fixture. Thus the counterexample is a **serious potential source-level obstruction**, not merely the earlier arbitrary-substitution issue. But it is still not a formal refutation of the full thesis theorem until we reconcile every source-level diagram/admissibility convention, the updated constellation support, and the definition of a successful contraction. In particular, do not silently identify our `Dual` implementation with the thesis's full α-unification relation without an adequacy proof.
 
-## New diagnostic: joint coloured witnesses versus uncoloured correctness (19 October)
+## Strengthened diagnostic: joint coloured witnesses versus plain principal unifiers (19 October)
 
-The previous result can be sharpened conceptually. Both edges have *separate*
-coloured duality witnesses, but a **single substitution for the shared left
-variable** would have to satisfy incompatible conditions:
+The **current** fixture upgrades the initial PR #23 one-sided example: both right endpoints now have nested negative g, so the initial two links have **a single shared coloured solution** \(X := +g\). Yet each source-colour-erased edge equation forces \(X := g\), and that plain solution is principal for **both** edge equations. Both possible first contraction orders leave a non-dual ray pair in the actual canonical fused source RawStar.
 
-- selected coloured edge: `X := g` (neutral nullary symbol);
-- retained coloured edge: `X := +g` (positively polarised nullary symbol).
+Lean declarations: `common_coloured_link_solution`, `diagramRetainedPrincipal`, `neither_first_edge_preserves_dual`, `reverseFusedCanonicalResidual_not_dual`, and `bothCanonicalFirstFusions_break_residual_dual`.
 
-Since neutral `g` is not the coloured `+g`, the two fully coloured
-equations have **no common solution**, although the colour-erased
-underlying system has a principal solution. This is the exact information
-lost between per-link dependency-edge membership and source correctness
-defined using `Prob(δ)`.
-
-An additional Lean theorem,
-`no_common_coloured_link_solution`, was committed in
-`PrincipalDualityCounterexample.lean` at `b6f33512`. CI at that commit
-failed before any job step started, but the theorem has since compiled on
-`main` (CI green at `7cc948f` with Lean v4.24.0) and with Lean v4.35.0;
-it uses no axioms beyond `propext` and `Quot.sound`.
-
-This reveals a concrete research fork, not an endorsed repair:
-(a) show that the thesis's genuine diagram condition already enforces
-a common coloured solution, or (b) strengthen the admissible reduction
-domain with a separately defined colour-coherence condition and test
-whether that still interprets the intended logic. Merely assuming
-`Prob(δ)` is solvable cannot supply the missing condition.
-
-A focused source reread of §§49.33–49.38 indicates that §49.35 appeals to
-success of local equation fusion for correct diagrams. That appeal
-addresses solvability of colour-erased equations, but does **not
-on its own** establish that every rewired residual edge remains a
-member of the new coloured dependency graph. This is the currently
-suspect proof transition. A source-faithful model of
-`δ' : G' → D[Φ';C]` remains necessary before alleging a counterexample
-to the published theorem.
+This rules out a tempting but inadequate repair: requiring **the existence of a common coloured witness at the original diagram** does not force a subsequently selected **plain source principal unifier** to preserve that witness. A stronger simulation condition between coloured and erased unification, or the working **prefix-only fragment**, is required. This is a model result, not yet an adequacy/refutation theorem for Eng's exact thesis calculus.
 
 ## Source-fidelity gates before interpreting the published theorem
 
@@ -121,4 +94,4 @@ to the published theorem.
 
 See [thesis PDF audit](thesis-2023-fusion-audit.md), [previous residual edge ledger](residual-dependency-edge-gate.md), and [contraction proof status](contraction-proof-status.md).
 
-**Status:** Merged into `main` with PR #23 (19 October 2026) as a research result. Do not present this model result as an unconditional theorem about Girard/Eng or a ready-to-use Synthetic kernel rule.
+**Status:** Original one-sided result merged into `main` with PR #23; strengthened two-sided example is proposed in PR #37 (verify its Lean CI before calling the strengthening established). Do not present this model result as an unconditional theorem about Girard/Eng or a ready-to-use Synthetic kernel rule.
