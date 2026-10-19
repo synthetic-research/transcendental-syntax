@@ -190,26 +190,24 @@ theorem DiagramOver.paper2022Residual_available_decodes
       by_cases hloop : δ.diagram.presentation.graph.source e₀ =
           δ.diagram.presentation.graph.target e₀
       · have hj : q.position < δ.loopFusionRayCount e₀ := by
-          change q.position < (δ.canonicalResidualRawStar e₀ u.substitution).1 at hbound
-          simpa [DiagramOver.canonicalResidualRawStar, hloop] using hbound
+          have hstar : fused = δ.loopCanonicalRawStar e₀ hloop u.substitution := by
+            simp [fused, DiagramOver.canonicalResidualRawStar, hloop]
+          rw [hstar] at hbound
+          change q.position < δ.loopFusionRayCount e₀ at hbound
+          exact hbound
         let s := (δ.loopFusionIndex e₀ hloop).forward ⟨q.position, hj⟩
         let p := δ.loopFusedOriginalPort e₀ hloop s
         refine ⟨p, δ.loopFusedOriginalPort_available e₀ hloop s, ?_⟩
-        change δ.canonicalPortDecode e₀ indices
-          ⟨q.vertex, q.position⟩ = some p
-        simp only [DiagramOver.canonicalPortDecode, hv]
-        simp only [dite_eq_left hloop, dite_eq_left hj]
-        rfl
+        simp [DiagramOver.canonicalPortDecode, hv, hloop, hj, s, p]
       · have hj : q.position < δ.nonloopFusionRayCount e₀ := by
-          change q.position < (δ.canonicalResidualRawStar e₀ u.substitution).1 at hbound
-          simpa [DiagramOver.canonicalResidualRawStar, hloop] using hbound
+          have hstar : fused = δ.nonloopCanonicalRawStar e₀ u.substitution := by
+            simp [fused, DiagramOver.canonicalResidualRawStar, hloop]
+          rw [hstar] at hbound
+          change q.position < δ.nonloopFusionRayCount e₀ at hbound
+          exact hbound
         let s := (δ.nonloopFusionIndex e₀).forward ⟨q.position, hj⟩
         let p := δ.fusedStarOriginalPort e₀ s
         refine ⟨p, δ.fusedStarOriginalPort_available e₀ s, ?_⟩
-        change δ.canonicalPortDecode e₀ indices
-          ⟨q.vertex, q.position⟩ = some p
-        simp only [DiagramOver.canonicalPortDecode, hv]
-        simp only [dite_eq_left hloop, dite_eq_left hj]
-        rfl
+        simp [DiagramOver.canonicalPortDecode, hv, hloop, hj, s, p]
 
 end TranscendentalSyntax.SourceStellar
