@@ -496,4 +496,115 @@ theorem no_template_indexed_actualisation_for_any_principal
       ((congrArg output two_free_rays_collide_under_source_index).trans hRight)
   exact every_principal_keeps_free_values_distinct u heq
 
+
+/-!
+## Canonical free-port accessors for contextual testing
+
+The verified result above used private ray witnesses. These public
+port-indexed equations let external B0 tests refer to the identical
+genuine source free-ray occurrences without guessing a raw ray choice.
+-/
+
+/-- The actual original LEFT free-ray value at the public occurrence
+port, before any global unification. -/
+theorem canonical_freeRayTerm_left :
+    δ.freeRayTerm ⟨pLeft, left_free⟩ =
+      (ScopedTerm.var (0 : Fin 3) 0 : ScopedTerm σ (Fin 3)) := by
+  exact (δ.freeRayTerm_witness freeRayLeft).trans rfl
+
+/-- The actual original RIGHT free-ray value; it has a different
+occurrence scope even though the raw source template is identical. -/
+theorem canonical_freeRayTerm_right :
+    δ.freeRayTerm ⟨pRight, right_free⟩ =
+      (ScopedTerm.var (2 : Fin 3) 0 : ScopedTerm σ (Fin 3)) := by
+  exact (δ.freeRayTerm_witness freeRayRight).trans rfl
+
+/-- Principal canonical LEFT actualisation, on the same public
+free-port index family used by the other source modules. -/
+theorem canonical_principal_left :
+    principal.actualisation ⟨pLeft, left_free⟩ =
+      (ScopedTerm.var (1 : Fin 3) 0 : ScopedTerm σ (Fin 3)) :=
+  (principal.actualisation_witness freeRayLeft).trans actualise_left
+
+/-- Principal canonical RIGHT actualisation. -/
+theorem canonical_principal_right :
+    principal.actualisation ⟨pRight, right_free⟩ =
+      (ScopedTerm.var (1 : Fin 3) 1 : ScopedTerm σ (Fin 3)) :=
+  (principal.actualisation_witness freeRayRight).trans actualise_right
+
+
+/-!
+## Two different principal output presentations on the SAME source
+
+The previously chosen MGU orients the first edge by X_left ↦ Y_hub(0).
+The opposite variable orientation Y_hub(0) ↦ X_left is ALSO universally
+principal, and not literally the same scoped output name. This is an
+operationally relevant negative case for B0's proposed unquotiented
+value equality, not a counterexample to stellar execution confluence.
+-/
+
+private def μAlternate : Fin 3 → Nat → ScopedTerm σ (Fin 3) :=
+  fun v x =>
+    if v = (1 : Fin 3) ∧ x = 0 then .var 0 0
+    else if v = (2 : Fin 3) ∧ x = 0 then .var 1 1
+    else .var v x
+
+private theorem μAlternateSolves :
+    ∀ e, ScopedEquation.Satisfied μAlternate (δ.underlyingEquation e) := by
+  intro e
+  have bound : e.val < 2 := e.isLt
+  have he : e.val = 0 ∨ e.val = 1 := by omega
+  rcases he with he | he
+  · have h : e = (0 : Fin 2) := Fin.ext he
+    subst e
+    rfl
+  · have h : e = (1 : Fin 2) := Fin.ext he
+    subst e
+    rfl
+
+/-- Another MATHEMATICAL PRINCIPAL solution, with the first edge
+variable orientation reversed and the second edge unchanged. -/
+def alternatePrincipal : δ.PrincipalProblemSolution where
+  substitution := μAlternate
+  solves := μAlternateSolves
+  principal := by
+    intro η hη
+    refine ⟨η, ?_⟩
+    intro v x
+    by_cases h1 : v = (1 : Fin 3) ∧ x = 0
+    · obtain ⟨hv, hx⟩ := h1
+      subst v
+      subst x
+      change η (1 : Fin 3) 0 = η (0 : Fin 3) 0
+      exact (anySolutionLeft η hη).symm
+    · by_cases h2 : v = (2 : Fin 3) ∧ x = 0
+      · obtain ⟨hv, hx⟩ := h2
+        subst v
+        subst x
+        change η (2 : Fin 3) 0 = η (1 : Fin 3) 1
+        exact anySolutionRight η hη
+      · change η v x = ScopedTerm.subst η (μAlternate v x)
+        have hAlt : μAlternate v x = ScopedTerm.var v x := by
+          classical
+          unfold μAlternate
+          split
+          · rename_i hh
+            exact False.elim (h1 hh)
+          · split
+            · rename_i hh
+              exact False.elim (h2 hh)
+            · rfl
+        rw [hAlt]
+        rfl
+
+theorem alternate_principal_left :
+    alternatePrincipal.actualisation ⟨pLeft, left_free⟩ =
+      (ScopedTerm.var (0 : Fin 3) 0 : ScopedTerm σ (Fin 3)) := by
+  exact (alternatePrincipal.actualisation_witness freeRayLeft).trans (by rfl)
+
+theorem alternate_principal_right :
+    alternatePrincipal.actualisation ⟨pRight, right_free⟩ =
+      (ScopedTerm.var (1 : Fin 3) 1 : ScopedTerm σ (Fin 3)) := by
+  exact (alternatePrincipal.actualisation_witness freeRayRight).trans (by rfl)
+
 end TranscendentalSyntax.SourceStellar.RepeatedOccurrenceFreeRays

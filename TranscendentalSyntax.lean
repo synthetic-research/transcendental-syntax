@@ -142,3 +142,6 @@ import TranscendentalSyntax.Paper2022TwoStepOrder
 import TranscendentalSyntax.Paper2022TwoStepRepeatedFixture
 
 import TranscendentalSyntax.Paper2022GroundValueConfluence
+
+import TranscendentalSyntax.SourceJointActualisationBehaviour
+import TranscendentalSyntax.OpenVariablePrincipalRepresentativeFixture
