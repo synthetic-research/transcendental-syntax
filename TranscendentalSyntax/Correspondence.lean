@@ -331,7 +331,8 @@ theorem ScopedTerm.encodeBinary_injective
               (encodeBinaryArgs (List.ofFn
                 (fun i => encodeBinary code (rest i)))) at hu
           injection hu with hh hr
-          have hhead : head = other := Option.some.inj hh
+          have hhead : head = other := by
+            injection hh with he
           cases hhead
           have hlist := encodeBinaryArgs_injective
             (List.ofFn (fun i => encodeBinary code (args i)))
