@@ -69,10 +69,12 @@ theorem DiagramOver.objectiveCanonicalResidual_correct2022
   intro e
   change
     ScopedTerm.subst (fun _ x => ScopedTerm.fromTerm root (η x))
-      (ScopedTerm.fromTerm (indices.toFiniteMultigraph.source e)
+      (ScopedTerm.fromTerm (indices.vertex.backward
+        (δ.diagram.presentation.graph.contractedSource e₀ (indices.edge.forward e)))
         (Term.underlying (c.selectedRay e false).value)) =
     ScopedTerm.subst (fun _ x => ScopedTerm.fromTerm root (η x))
-      (ScopedTerm.fromTerm (indices.toFiniteMultigraph.target e)
+      (ScopedTerm.fromTerm (indices.vertex.backward
+        (δ.diagram.presentation.graph.contractedTarget e₀ (indices.edge.forward e)))
         (Term.underlying (c.selectedRay e true).value))
   rw [ScopedTerm.subst_fromTerm_constant η root,
       ScopedTerm.subst_fromTerm_constant η root]
