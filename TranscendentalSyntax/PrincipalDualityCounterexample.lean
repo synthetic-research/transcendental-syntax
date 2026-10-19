@@ -578,6 +578,45 @@ def diagramRetainedPrincipal :
       simp [diagramMgu, h, ScopedTerm.subst]
 
 
+
+/-- Not merely the exhibited MGU: EVERY unifier of the first link's
+erased equation must send the shared left X to the plain ground g. -/
+theorem every_selected_solution_fixes_X
+    (η : Fin 2 → Nat → ScopedTerm σ (Fin 2))
+    (hη : ScopedEquation.Satisfied η
+      (δ.underlyingEquation (0 : Fin 2))) :
+    η (0 : Fin 2) 0 = ScopedTerm.fromTerm (0 : Fin 2) g := by
+  obtain ⟨μ, hfactor⟩ := diagramSelectedPrincipal.principal η hη
+  calc
+    η (0 : Fin 2) 0 =
+        ScopedTerm.subst μ (diagramMgu (0 : Fin 2) 0) :=
+      hfactor (0 : Fin 2) 0
+    _ = ScopedTerm.fromTerm (0 : Fin 2) g := by
+      change ScopedTerm.subst μ (ScopedTerm.fromTerm (0 : Fin 2) g) =
+        ScopedTerm.fromTerm (0 : Fin 2) g
+      apply congrArg (ScopedTerm.app (.plain 1))
+      funext j
+      exact Fin.elim0 j
+
+/-- The same rigidity holds when the OTHER link is contracted first.
+No unusual principal-unifier representative can evade plain g. -/
+theorem every_retained_solution_fixes_X
+    (η : Fin 2 → Nat → ScopedTerm σ (Fin 2))
+    (hη : ScopedEquation.Satisfied η
+      (δ.underlyingEquation (1 : Fin 2))) :
+    η (0 : Fin 2) 0 = ScopedTerm.fromTerm (0 : Fin 2) g := by
+  obtain ⟨μ, hfactor⟩ := diagramRetainedPrincipal.principal η hη
+  calc
+    η (0 : Fin 2) 0 =
+        ScopedTerm.subst μ (diagramMgu (0 : Fin 2) 0) :=
+      hfactor (0 : Fin 2) 0
+    _ = ScopedTerm.fromTerm (0 : Fin 2) g := by
+      change ScopedTerm.subst μ (ScopedTerm.fromTerm (0 : Fin 2) g) =
+        ScopedTerm.fromTerm (0 : Fin 2) g
+      apply congrArg (ScopedTerm.app (.plain 1))
+      funext j
+      exact Fin.elim0 j
+
 /-- The *unconsumed* left endpoint of the second link, as an
 original-index survivor of selected edge zero. -/
 private def survivorLeft : δ.FusedStarPositions (0 : Fin 2) :=
