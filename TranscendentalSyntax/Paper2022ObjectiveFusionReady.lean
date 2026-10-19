@@ -59,7 +59,10 @@ theorem DiagramOver.objectivePaper2022Residual_edgeCount
   change
     (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount =
       δ.diagram.presentation.graph.edgeCount - 1
-  rfl
+  by_cases h : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀
+  · simp [FiniteMultigraph.canonicalContractionFinIndex, h]
+  · simp [FiniteMultigraph.canonicalContractionFinIndex, h]
 
 /-- The source fusion construction strictly lowers the indexed edge
 count whenever a selected edge exists. This is a natural well-founded
