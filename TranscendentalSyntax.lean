@@ -128,3 +128,4 @@ import TranscendentalSyntax.FinitePrincipalMGUExistence
 import TranscendentalSyntax.Paper2022PrincipalResidual
 
 import TranscendentalSyntax.ScopedElementaryUnification
+import TranscendentalSyntax.NullaryPrincipalUnification
