@@ -104,31 +104,39 @@ theorem DiagramOver.paper2022_endpoint_instance_exists
         rw [hs, hx]
         rfl
       let newRay := ray.relocateByRawStar hstar
+      have idSubst : Term.subst (fun x => Term.var x) ray.value = ray.value := by
+        induction ray.value with
+        | var x => rfl
+        | app head args ih =>
+            change Term.app head
+              (fun i => Term.subst (fun x => Term.var x) (args i)) =
+                Term.app head args
+            apply congrArg (Term.app head)
+            funext i
+            exact ih i
       refine ⟨newRay, (fun x => Term.var x), ?_, ?_, ?_⟩
-      · rw [hval, IndexedRay.relocateByRawStar_value]
-        exact (SourceDualDescent.subst_subst
-          (fun x => Term.var x) (fun x => Term.var x) ray.value).symm
-            |>.trans (by
-              induction ray.value with
-              | var x => rfl
-              | app head args ih =>
-                  change Term.app head (fun i => Term.subst (fun x => Term.var x) (args i)) =
-                    Term.app head args
-                  apply congrArg (Term.app head)
-                  funext i
-                  exact ih i)
-      · exact (IndexedRay.relocateByRawStar_position ray hstar).trans hpos.symm |>.symm
-      · simpa [newRay, IndexedRay.relocateByRawStar_value] using hcolour
+      · change (if side then (d.presentation.map.edge e).right.value
+          else (d.presentation.map.edge e).left.value) =
+          Term.subst (fun x => Term.var x) ray.value
+        rw [hval]
+        exact idSubst.symm
+      · change ray.index.val =
+          (if side then (d.presentation.map.edge e).right.index.val
+           else (d.presentation.map.edge e).left.index.val)
+        exact hpos.symm
+      · change HasSelectedColour A ray.value
+        exact hcolour
   | inl old =>
-      have hvNew : newV = indices.vertex.backward (.inl old) := by
-        calc
-          newV = indices.vertex.backward (indices.vertex.forward newV) :=
-            (indices.vertex.leftInv newV).symm
-          _ = indices.vertex.backward (.inl old) :=
-            congrArg indices.vertex.backward hv
-      rw [hvNew, δ.canonicalPortDecode_untouched e₀
-        indices old ray.index.val] at htrace
-      have hp := Option.some.inj htrace
+      have hvNew : indices.vertex.backward (.inl old) = newV := by
+        rw [← hv]
+        exact indices.vertex.leftInv newV
+      have hdecode : δ.canonicalPortDecode e₀ indices
+          ⟨indices.vertex.backward (.inl old), ray.index.val⟩ = some p := by
+        rw [hvNew]
+        exact htrace
+      rw [δ.canonicalPortDecode_untouched e₀
+        indices old ray.index.val] at hdecode
+      have hp := Option.some.inj hdecode
       have hOldVertex : old.val = p.vertex :=
         congrArg RayPort.vertex hp
       have hOldPosition : ray.index.val = p.position :=
@@ -141,28 +149,37 @@ theorem DiagramOver.paper2022_endpoint_instance_exists
         change δ.diagram.presentation.map.vertex old.val + 1 =
           δ.diagram.presentation.map.vertex p.vertex + 1
         rw [hOldVertex]
-      let oldRay : IndexedRay (δ.paper2022FusionRaw fused) label := by
-        rw [hlabel]
-        exact δ.paper2022OldEdgeSideRay fused (indices.edge.forward e).val side
+      let rawOld := δ.paper2022OldEdgeSideRay
+        fused (indices.edge.forward e).val side
+      let oldRay : IndexedRay (δ.paper2022FusionRaw fused) label :=
+        hlabel.symm ▸ rawOld
+      have hOldValue : oldRay.value = rawOld.value := by
+        cases hlabel
+        rfl
+      have hOldIndex : oldRay.index.val = rawOld.index.val := by
+        cases hlabel
+        rfl
       let μ : Nat → Term σ := fun x =>
         (u.substitution p.vertex x).toSource
           (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
       refine ⟨oldRay, μ, ?_, ?_, ?_⟩
-      · rw [hval]
+      · change (if side then (d.presentation.map.edge e).right.value
+          else (d.presentation.map.edge e).left.value) =
+            Term.subst μ oldRay.value
+        rw [hval, hOldValue]
         have hsub := δ.canonicalTracedRetainedRay_oldTemplate_instance
           hi e₀ indices u.substitution e side
-        change ray.value =
-          Term.subst μ (δ.paper2022OldEdgeSideRay fused
-            (indices.edge.forward e).val side).value at hsub
+        change ray.value = Term.subst μ rawOld.value at hsub
         exact hsub
-      · rw [hpos]
-        change oldRay.index.val = ray.index.val
-        rw [hOldPosition]
+      · change oldRay.index.val =
+          (if side then (d.presentation.map.edge e).right.index.val
+           else (d.presentation.map.edge e).left.index.val)
+        rw [hpos, hOldIndex, hOldPosition]
         exact δ.paper2022OldEdgeSideRay_position fused
           (indices.edge.forward e).val side
       · change HasSelectedColour A oldRay.value
-        have hselected := δ.oldEdgeSide_selectedColour
+        rw [hOldValue]
+        exact δ.oldEdgeSide_selectedColour
           (indices.edge.forward e).val side
-        simpa [oldRay, DiagramOver.paper2022OldEdgeSideRay_value] using hselected
 
 end TranscendentalSyntax.SourceStellar
