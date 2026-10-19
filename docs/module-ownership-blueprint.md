@@ -1,0 +1,452 @@
+# Module and API ownership blueprint
+
+19 October 2026. Snapshot: `main` at `902a59b`, which has 134 primary modules, counting the `Correspondence` bridge. The "#81" column shows where open PR #81 (head `218f6aa`) would put each module. `FiniteModel` is out of scope.
+
+This is the first deliverable that #82 (§5) asks for: which module and declaration owns what, with explicit old→new names. It also covers #82's two P0 items:
+- a map from the sources' notions and claims to canonical Lean declarations (§2);
+- a precise account of the diagram-domain variants (§3).
+
+It changes no Lean code. Renames, moves and retirements happen later, in the small batches of §5. Each is checked by building, and none starts before the open PRs are rebased.
+
+## 1. Roles
+
+Every module gets one of four roles:
+
+- **P, public theory.** The sources' notions as this repository reads them, and theorems about those notions that other results or #58's targets cite. §2 names the canonical declarations. Renaming one needs an old→new entry in this document.
+- **S, supporting proof lemma.** Constructions and lemmas that exist to prove public theorems: index and position bookkeeping, decoders, carriers, transport, intermediate constellations. They stay checked. A batch may merge or rename them, provided no public statement changes.
+- **C, source calibration.** Tests of the sources' own definitions and claims: worked examples, counterexamples to a reading of a printed definition, and reproductions of printed examples.
+- **X, experimental alternative.** Operations, semantics or premises that the sources do not define, and results stated in terms of them, including counterexamples to them.
+
+P and S modules belong in the main library, C modules in `Calibration` and X modules in `Experiments`, the libraries that #81 proposes.
+
+**Preservation.** A checked result is removed only in two cases (#82 §5; first review of #81):
+- a named surviving theorem implies it;
+- it belongs to an operational candidate that is retired on purpose.
+
+Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
+
+Totals: 46 P, 62 S, 17 C and 9 X.
+
+## 2. From the sources to Lean
+
+Each row names a source notion or claim, its canonical declarations with their modules, and its status. "Proved" means proved in Lean, under the hypotheses given. All declarations are in the namespace `TranscendentalSyntax.SourceStellar`.
+
+### Syntax and identity
+
+| Source | Declarations (module) | Status |
+| --- | --- | --- |
+| ES2022 Defs 2.1–2.3, 2.6; thesis §§48.2, 48.7, 48.10, 48.14 | `Signature`, `Term`, `RawStar`, `RawConstellation` (`Syntax`) | Defined. Nested colours, any arity, and repeated rays and stars are all allowed. |
+| ES2022 Notation 2.4, Convention 2.5; thesis §48.12 | `AlphaEq`, `alphaSetoid`, `Constellation`, `quotientOfRaw` (`Syntax`); `quotientOfRaw_eq_iff_renaming` (`ConstellationQuotient`) | Defined, reading α-equivalence as bijective renaming. Read literally, the relation is not symmetric (`AlphaCounterexamples`). |
+
+### Rays and diagrams
+
+| Source | Declarations (module) | Status |
+| --- | --- | --- |
+| ES2022 Def 2.11; ES2020 Def 15; thesis §49.7 | `Dual`, `HasSelectedColour`, `dual_rename_iff` (`Duality`) | Defined, with the two rays renamed apart, which is how #58 reads ES2022 Example 2.13. `Dual` is not stable under substitution (`DualitySubstitutionCounterexample`). |
+| ES2022 Defs 2.14, 2.16; ES2020 Defs 16, 18; thesis §§49.10, 49.16 | `FiniteMultigraph`, `GraphHomomorphism`, `DiagramPresentation`, `SimpleRayLinks`, `PresentedDiagram` (`Diagrams`); `DiagramOver`, `SourceDiagram` (`DiagramQuotient`) | Defined, with ray ports indexed by occurrence. §3 compares the other readings. |
+| ES2022 Def 2.16 (graphs up to renaming); thesis §49.20 | `DiagramIso`, `DiagramClass` (`DiagramIsomorphism`); `DiagramOverIso` (`DiagramQuotient`) | Defined. Graphs are undirected, so an isomorphism may reverse an edge. |
+| ES2022 Notation 2.18; ES2020 Notation 19; thesis §49.21 | `FreePort`, `DiagramClosed`, `SourceDiagram.closed` (`FreeRays`) | Defined per occurrence and ray position. The printed reading, indexed by template, merges the free rays of repeated occurrences, whose values can differ (`RepeatedOccurrenceFreeRays`). |
+| ES2022 Def 2.19, Prop 2.20; ES2020 Def 23; thesis §§49.23–49.24 | `SourceExtension`, `sourceExtension_preorder`, `StructurallySaturated` (`Extension`) | Prop 2.20 proved. What saturation means depends on the reading (§3). |
+
+### Equations, correctness and actualisation
+
+| Source | Declarations (module) | Status |
+| --- | --- | --- |
+| ES2022 Def 2.21; ES2020 Def 22; thesis §49.27 | `ScopedTerm`, `ScopedEquation`, `DiagramOver.underlyingEquation`, `DiagramOver.underlyingProblem`, `DiagramOver.equationsSolvable` (`UnderlyingEquations`) | Defined, with one equation per edge occurrence and one variable scope per vertex. This refines the printed set of equations (#58 A). |
+| ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (correct diagrams) | `DiagramOver.correct2022`, `DiagramOver.correct2020`, `closed_solvable_separates_correctness` (`Correctness`); `DiagramOverIso.correct2022_iff`, `SourceDiagram.correct2022` (`EquationInvariance`) | Defined for both editions. ES2020 also requires a free ray, so the two differ on closed diagrams. |
+| ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (actualisation) | `DiagramOver.PrincipalProblemSolution` with its `actualisation` and `actualisations_mutual_instances` (`Actualisation`); `DiagramOverIso.principalProblemSolution_transport` (`PrincipalSolutionTransport`) | Defined from an explicit principal solution. Any two principal solutions give actualisations that are instances of each other. |
+
+### Unification
+
+| Source | Declarations (module) | Status |
+| --- | --- | --- |
+| ES2020 Defs 1–6; ES2022 Appendix A; thesis Appendix B | `ScopedEquation.PrincipalUnifier`, `ScopedEquation.PrincipalFamilySolution` (`Fusion`) | Defined by universal factorisation. They belong in a different module (§5, batch 1). |
+| Existence, main library | `ScopedEquation.principalVarEquation` (`ScopedElementaryUnification`); `ScopedEquation.principalGroundGround`, `ScopedEquation.principalVarGround` (`ScopedGroundUnification`); `ScopedEquation.singleMGUExists_of_nullary`, `DiagramOver.principalProblemSolution_exists_nullary` (`NullaryPrincipalUnification`); `ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU`, `DiagramOver.principalProblemSolution_exists_of_singleMGU` (`FinitePrincipalMGUExistence`) | Proved for the variable, ground and nullary cases. For other signatures, proved assuming every single equation has a principal unifier (`SingleEquationMGUExists`). |
+| Existence, bridge | `ScopedEquation.singleMGUExists_fromCertifiedBinary`, `DiagramOver.principalProblemSolution_exists_certified` (`Correspondence`) | Proved for every signature with no extra hypothesis (#60), but only in the bridge, which the main library does not import. So main-library theorems keep `SingleEquationMGUExists` as a hypothesis. |
+| Properties | `ScopedEquation.PrincipalFamilySolution.plain_substitution` (`PlainPrincipalUnifiers`); `PrincipalOutsideRenaming.untouched_vertex_renamed` (`PrincipalOutsideRenaming`) | Proved. A principal solution of uncoloured equations is uncoloured. Outside its own equation, a principal unifier only renames variables. |
+
+### Fusion and contraction
+
+"Same inputs" means the following, as hypotheses:
+- a diagram that is ray-injective (`hi`), objective (`ho`) and correct in the ES2022 sense (`hc`);
+- an edge `e₀`;
+- a principal unifier `u` of that edge's equation.
+
+| Source | Declarations (module) | Status |
+| --- | --- | --- |
+| Thesis §49.30 (fusion of two stars); ES2022 Figure 15 | `DiagramOver.fusedStarRay` (`FusionStar`); `DiagramOver.loopFusedRay` (`FusionLoop`) | Defined inside a diagram, with variables scoped by occurrence. Associativity (thesis §49.32) is not formalised. |
+| ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`Fusion`); `FiniteMultigraph.contractToFinite` (`ContractionFinIndexTotal`); `DiagramOver.paper2022FusionRaw` (`Paper2022FusionEmbedding`); `DiagramOver.objectivePaper2022InstanceResidualDiagramOver` (`Paper2022DirectInstanceDescent`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. |
+| Properties of one step | `DiagramOver.objectivePaper2022InstanceResidual_correct2022` (`Paper2022ResidualCoherence`); `DiagramOver.objectivePaper2022InstanceResidual_rayInjective` (`Paper2022ResidualIncidence`); `DiagramOver.ObjectiveFusionReady.closed_under_paper2022`, `DiagramOver.objectivePaper2022Residual_edgeCount_lt` (`Paper2022ObjectiveFusionReady`) | Proved on the same inputs. The result is again correct, ray-injective and objective, and has one edge fewer. |
+| ES2022 Lemma 2.24; thesis §49.37 | `ScopedEquation.familySolvable_fusionRemainder_iff` (`Fusion`); `DiagramOver.paper2022RealFreePortIso` (`Paper2022RealFreePortIso`) | The equation and free-port parts are proved, on the same inputs. Open: the values at corresponding free ports, across the old and new variable scopes (#58 A2, #61; draft #68). |
+| ES2022 Thm 2.25; thesis §49.38 | `DiagramOver.paper2022Residual_one_edge_actualisation` (`Paper2022PrincipalResidual`); `DiagramOver.ObjectiveTwoStep.ground_actualisation_cross_order` (`Paper2022GroundValueConfluence`) | Proved for diagrams with one edge, and for ground free rays across two steps in either order. Open: the induction down to zero edges (#58 A3). |
+| Thesis §§49.35–49.36 (termination and confluence of contraction) | `DiagramOver.objectivePaper2022Residual_edgeCount_lt`; `DiagramOver.objectiveTwoOrders_exist` (`Paper2022TwoStepOrder`); `EquationOrderConfluence.any_two_first_choices_coherent`, `EquationOrderConfluence.DiagramOver.sourceEquationOrders_actualisations_coherent` (`EquationOrderConfluence`) | Partly proved: <ul><li>each step removes an edge;</li><li>two steps can be taken in either order, with a free-port bijection between the results, assuming `SingleEquationMGUExists`;</li><li>for the equations alone, any solving order gives results that are instances of each other.</li></ul> Open: confluence in general. |
+
+### Observations
+
+| Source | Declarations (module) | Status |
+| --- | --- | --- |
+| None: these are not the behaviours of ES2022 §5 | `DiagramOver.PrincipalProblemSolution.jointRealisable_iff` (`SourceJointActualisationBehaviour`); `DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff` (`ExternalGroundJointObservation`) | Proved: the joint values that the free rays can take do not depend on which principal solution is chosen. |
+
+### Not yet formalised
+
+| Source | Status |
+| --- | --- |
+| ES2022 Defs 2.27–2.29; thesis §§49.42–49.46, 49.52 (execution, concealing, noise filtering, hyperexecution) | Not formalised. `Calibration` reproduces parts of the example in thesis §§49.50–49.53. |
+| ES2022 Lemma 3.17, Thm 3.18 (partial pre-execution, confluence) | Not formalised (#58 B0). |
+| ES2022 §3 (logic programs, Turing machines, tile systems) | Not formalised. |
+| ES2022 §4 (MLL; Thms 4.19, 4.31) | Not on `main`. Draft #65 starts an independent MLL (#58 C1). |
+| ES2022 §§5–6 (orthogonality Def 5.1, behaviours Defs 5.10–5.11, Thms 5.20, 5.21, 6.7, 6.11, 6.12) | Not formalised (#58 B1, C3). |
+
+## 3. Diagram domain
+
+There are three readings of which ray links a diagram may have:
+
+| Reading | Declarations (module) | Source | Assumed by |
+| --- | --- | --- | --- |
+| Occurrence-simple | `SimpleRayLinks`, built into `PresentedDiagram` and so into every `DiagramOver` (`Diagrams`) | ES2022 Def 2.16, with ray ports taken per occurrence. No link joins a port to itself, and no two links join the same two ports, but one port may carry several links. | Every definition |
+| Template-simple | `TemplateSimpleRayLinks` (`RayLinkInterpretations`) | ES2022 Def 2.16 read literally: its IdRays(δ) = {(δ(x), j)} takes ports per star template. | No public theorem; calibration only |
+| Ray-injective | `DiagramRayInjective`, `RayInjectiveDiagram`, `SourceDiagram.rayInjective` (`RayInjectivity`); `DiagramOver.IncidencePortInjective` (`DiagramIncidence`) | ES2020 Def 18; thesis §49.16. Each ray port carries at most one link end. | Every contraction result in §2 (`hi`) |
+
+The contraction results also assume `DiagramOver.ObjectivePrefixOnly` (`ho`): every link joins two rays that each have a coloured head and uncoloured arguments. Both sources restrict to this:
+- ES2022 p. 9: "only rays with colours as prefix will be used";
+- the thesis: the objective fragment of §48.7.
+
+Proved relations:
+
+- **Template-simple implies occurrence-simple:** `templateSimple_implies_occurrenceSimple`.
+- **The converse fails:** `SaturationExamples.extended_not_template_simple` is occurrence-simple but not template-simple.
+- **The two forms of ray-injectivity agree:** `DiagramOver.rayInjective_iff_incidencePortInjective`. Read literally, the condition of thesis §49.16 is contradictory for a self-loop, so the incidence form counts the two ends of an edge separately.
+- **Without ray-injectivity, saturation degenerates.** Under occurrence-simple links, no diagram with an edge is saturated (`not_structurallySaturated_of_edge`). A closed ray-injective diagram, by contrast, is saturated (`rayInjective_closed_implies_saturated`).
+- **Without ray-injectivity, contraction can lose track of ports.** `SaturationExamples.distinctTemplateFan_robust_fusion_obstruction` gives a correct, template-simple diagram in which contracting one edge leaves no trace of its ports.
+- **Free rays must be counted per occurrence.** `RepeatedOccurrenceFreeRays` has a ray-injective, template-simple diagram that uses one star twice. Two distinct free occurrences share a template ray but actualise to different values.
+- **The editions' notions of correctness differ:** `correct2020_implies_correct2022`. A closed solvable diagram is correct in the 2022 sense only (`closed_solvable_separates_correctness`).
+
+Not settled:
+- whether ES2022 intends its printed, template-simple domain (#30);
+- the template-level saturation results in draft #67;
+- a minimal diagram presentation kept apart from these admissibility predicates, which #82 C asks for. The predicates above already keep the readings apart, so this needs no new class hierarchy.
+
+## 4. Module ownership
+
+There is one row per module, grouped by responsibility.
+- The role is one of P, S, C and X (§1).
+- "Proposed" gives the new name, with the batch of §5 in brackets.
+- "Merge into" names the module that a batch-3 consolidation would fold the module into.
+- A dash means no change.
+
+### Syntax and identity
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `Syntax` | P | main | — | ES2022 §2.2 |
+| `AlphaCounterexamples` | C | `Calibration` | — |  |
+| `ConstellationRenaming` | P | main | merge into `ConstellationIdentity` (3) |  |
+| `ConstellationQuotient` | P | main | merge into `ConstellationIdentity` (3) |  |
+| `Indexing` | S | main | — |  |
+| `PolaritySubstitution` | P | main | — |  |
+
+### Rays and diagrams
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `Duality` | P | main | `RayDuality` (1) | ray duality, not linear negation |
+| `Diagrams` | P | main | — | ES2022 Defs 2.14, 2.16 |
+| `DiagramRenaming` | P | main | merge into `DiagramIdentity` (3) |  |
+| `DiagramIsomorphism` | P | main | merge into `DiagramIdentity` (3) |  |
+| `DiagramQuotient` | P | main | — | defines `DiagramOver` and `SourceDiagram` |
+| `DiagramClassRenaming` | P | main | merge into `DiagramIdentity` (3) |  |
+| `RayLinkInterpretations` | P | main | merge into `DiagramAdmissibility` (3) |  |
+| `RayInjectivity` | P | main | merge into `DiagramAdmissibility` (3) |  |
+| `DiagramIncidence` | P | main | merge into `DiagramAdmissibility` (3) |  |
+| `FreeRays` | P | main | — |  |
+| `Extension` | P | main | `DiagramExtension` (2) |  |
+| `PermissiveSaturation` | P | main | — |  |
+| `RayInjectiveSaturation` | P | main | — |  |
+
+### Equations, correctness and actualisation
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `UnderlyingEquations` | P | main | — |  |
+| `EquationRenaming` | S | main | merge into `EquationInvariance` (3) |  |
+| `EquationTransport` | S | main | merge into `EquationInvariance` (3) |  |
+| `EquationInvariance` | P | main | — |  |
+| `Correctness` | P | main | `DiagramCorrectness` (1) | diagram correctness, not proof-net correctness |
+| `Actualisation` | P | main | — |  |
+| `ActualisationTransport` | S | main | merge into `ActualisationInvariance` (3) |  |
+| `PrincipalSolutionTransport` | P | main | merge into `ActualisationInvariance` (3) |  |
+| `SourceJointActualisationBehaviour` | P | main | `PrincipalActualisationObservations` (1) | "Behaviour" is reserved for ES2022 §5 |
+| `ExternalGroundJointObservation` | P | main | — |  |
+| `ExternalOpenPairObservations` | P | main | — | #81 splits off its fixture as `Calibration.ExternalOpenPairFixture` |
+
+### Unification
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `Fusion` | P | main | `EquationReduction` (1) | equation reduction only; its principal-unifier definitions move to `PrincipalUnification` |
+| `ScopedElementaryUnification` | P | main | — |  |
+| `ScopedGroundUnification` | P | main | — |  |
+| `NullaryPrincipalUnification` | P | main | — |  |
+| `FinitePrincipalMGUExistence` | P | main | — |  |
+| `PlainPrincipalUnifiers` | P | main | — |  |
+| `PrincipalOutsideRenaming` | P | main | — | header is still scratch text |
+| `ScopedReification` | S | main | — |  |
+| `ScopedUnifierReification` | S | main | — |  |
+| `EquationOrderConfluence` | P | main | `EquationOrderIndependence` (1) | order independence of equation solving, not ES2022 Thm 3.18 confluence |
+| `Correspondence` | P | main | `BinaryUnifierCorrespondence` (1) | separate bridge to FiniteModel; #82 asks for its own audit |
+
+### Objective fragment
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `PrefixOnlyDuality` | P | main | `ObjectiveFragment` (1) | no module docstring; receives `DiagramOver.ObjectivePrefixOnly` |
+| `PrincipalPrefixSourcePreservation` | S | main | merge into `ObjectiveFragment` (3) |  |
+| `ScopedPrefixFusionDual` | S | main | merge into `ObjectiveFragment` (3) |  |
+
+### Star fusion
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `FusionPositions` | S | main | — |  |
+| `FusionFinPositions` | S | main | — |  |
+| `FusionStar` | P | main | — | thesis §49.30 |
+| `FusionLoop` | P | main | — | self-loop case of thesis §49.33 |
+| `FusionRawStar` | S | main | — |  |
+| `FusionCanonical` | S | main | — |  |
+
+### Contraction graph
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `ContractionCarrier` | S | main | merge into `ContractionGraph` (3) |  |
+| `ContractionReindex` | S | main | merge into `ContractionGraph` (3) |  |
+| `ContractionFinIndexTotal` | S | main | merge into `ContractionGraph` (3) |  |
+| `ContractionIncidence` | S | main | merge into `ContractionGraph` (3) |  |
+| `ContractionRayPorts` | S | main | merge into `ContractionGraph` (3) |  |
+| `FusionPorts` | S | main | merge into `ContractionGraph` (3) | about the diagram step, not star fusion |
+
+### Contraction step over Φ+φ
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `Paper2022FusionEmbedding` | P | main | `ContractionConstellation` (2) | defines Φ+φ (`DiagramOver.paper2022FusionRaw`) |
+| `ContractionFreshIndex` | S | main | merge into `ContractionConstellation` (3) |  |
+| `Paper2022DirectInstanceDescent` | P | main | `ContractionResidual` (2) | the step itself |
+| `Paper2022ResidualCoherence` | P | main | `ContractionCorrectness` (2) |  |
+| `CoherentInstanceCorrectness` | S | main | merge into `ContractionCorrectness` (3) |  |
+| `Paper2022ResidualIncidence` | P | main | `ContractionRayInjectivity` (2) |  |
+| `Paper2022ObjectiveFusionReady` | P | main | `ContractionIteration` (2) |  |
+| `Paper2022PrefixPreservation` | S | main | merge into `ContractionIteration` (3) |  |
+| `Paper2022RealFreePortIso` | P | main | `ContractionFreePorts` (2) |  |
+| `Paper2022PrincipalResidual` | P | main | `ContractionPrincipalSolution` (2) |  |
+| `Paper2022TwoStepOrder` | P | main | `ContractionOrderCoherence` (2) |  |
+| `Paper2022GroundValueConfluence` | P | main | `ContractionGroundValues` (2) |  |
+
+### Descent to Φ+φ
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `Paper2022InstanceEndpoints` | S | main | merge into `ContractionDescent` (3) |  |
+| `Paper2022StrictDescent` | S | main | merge into `ContractionDescent` (3) | keeps #45's descent criterion |
+| `Paper2022LinkedPortObstruction` | S | main | merge into `ContractionDescent` (3) | keeps #45's obstruction theorems |
+| `SourceInstancePortBridge` | S | main | merge into `ContractionDescent` (3) |  |
+| `SourceInstanceDiagramTransport` | S | main | merge into `ContractionDescent` (3) |  |
+| `SourceDualDescent` | S | main | merge into `ContractionDescent` (3) | header is still scratch text |
+
+### Port decoding
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `CanonicalPortDecoder` | S | main | merge into `ContractionPortDecoder` (3) |  |
+| `Paper2022AvailablePortDecode` | S | main | merge into `ContractionPortDecoder` (3) |  |
+| `Paper2022DecoderPortSafety` | S | main | merge into `ContractionPortDecoder` (3) |  |
+| `Paper2022PortDecoderUnique` | S | main | merge into `ContractionPortDecoder` (3) |  |
+| `CanonicalPortTraceInjectivity` | S | deleted | — | deleted in #81 |
+
+### Free rays and values across a step
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `ContractionStarTerms` | S | main | merge into `ContractionFreeRays` (3) |  |
+| `FusionFreePositionBridge` | S | main | merge into `ContractionFreeRays` (3) |  |
+| `FusionFreeRayNaturality` | S | main | merge into `ContractionFreeRays` (3) |  |
+| `FusionFreeRayValues` | S | main | merge into `ContractionFreeRays` (3) |  |
+| `FusionSourceRayBridge` | S | main | merge into `ContractionFreeRays` (3) |  |
+| `Paper2022FusedFreePort` | S | main | merge into `ContractionFreeRays` (3) |  |
+| `Paper2022UntouchedFreePorts` | S | main | merge into `ContractionFreeRays` (3) |  |
+| `Paper2022FusedFreeActualisation` | S | main | merge into `ContractionValues` (3) |  |
+| `Paper2022ActualisationValueBridge` | S | main | merge into `ContractionValues` (3) |  |
+
+### Occurrence-expanded residual
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `ContractionOccurrenceStars` | S | main | — |  |
+| `ContractionResidualEdges` | S | main | — |  |
+| `ObjectiveFusionSolvability` | S | main | — |  |
+| `ColouredResidualCompatibility` | S | main | — |  |
+| `PrefixResidualRealisation` | S | main | — |  |
+| `PrincipalPrefixResidualCarrier` | S | main | — |  |
+| `PrincipalRayErasureProvenance` | S | main | — |  |
+| `CanonicalSourceRayMembership` | S | main | — |  |
+| `RetainedEdgeFusionMembership` | S | main | — |  |
+| `CanonicalRetainedEdgeRouting` | S | main | — | holds superseded routers next to live labels |
+| `RetainedEdgeOldRayValues` | S | main | — |  |
+| `RetainedEdgeCertifiedValues` | S | main | — |  |
+| `TracedRetainedSourceRays` | S | main | — |  |
+| `CanonicalTracedRetainedRays` | S | main | — |  |
+| `CanonicalRayErasedProvenance` | S | main | — | its only user is `CertifiedResidualTwoGates` |
+| `CanonicalResidualDiagramObligations` | S | main | — | holds a superseded structure next to live definitions |
+| `CertifiedResidualTwoGates` | S | main | — | superseded interface |
+| `CertifiedObjectivePrefixReduction` | S | main | — | holds a superseded structure next to `DiagramOver.ObjectivePrefixOnly` |
+| `ObjectiveCanonicalResidualDiagram` | S | main | — |  |
+| `CanonicalResidualCorrectness` | S | main | — |  |
+| `FusionConstellation` | S | deleted | — | deleted in #81 |
+
+### Calibration
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `Examples` | C | `Calibration` | — |  |
+| `DualitySubstitutionCounterexample` | C | `Calibration` | — |  |
+| `PrincipalDualityCounterexample` | C | `Calibration` | — |  |
+| `RepeatedOccurrenceFreeRays` | C | `Calibration` | — |  |
+| `SaturationExamples` | C | `Calibration` | — |  |
+| `MatchableVsExecutable` | C | `Calibration` | — |  |
+| `OneEdgeSubjectiveDiagram` | C | `Calibration` | — | thesis §49.50 |
+| `StageTwoResidual` | C | `Calibration` | — | under a proposed repair of thesis §49.52 |
+| `ReinsertedChainDiagram` | C | `Calibration` | — | thesis §49.51 |
+| `DerivedStageDiagram` | C | `Calibration` | — | thesis §51.18 |
+| `HyperexecutionSelectionGate` | C | `Calibration` | — | thesis §49.52 |
+| `SpaceToSpacePair` | C | `Calibration` | — | thesis §51.18 |
+| `ContractionSourceLabels` | C | `Calibration` | — | thesis §49.33's deletion policy |
+| `OpenVariablePrincipalRepresentativeFixture` | C | `Calibration` | — |  |
+| `Paper2022TwoStepRepeatedFixture` | C | `Calibration` | — |  |
+| `Paper2022OccurrenceExperiment` | C | `Experiments` | — | role differs from #81 (§6) |
+
+### Experiments
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `DynamicPortExposure` | X | `Calibration` | — | role differs from #81 (§6) |
+| `ActiveColourErasure` | X | `Experiments` | — |  |
+| `SelectiveColourErasure` | X | `Experiments` | — |  |
+| `PolarityOrientationExample` | X | `Experiments` | — |  |
+| `SpaceToSpaceCandidate` | X | `Experiments` | — |  |
+| `ContextualSharingCounterexample` | X | `Experiments` | — |  |
+| `ColouredResidualRealisation` | X | `Experiments` | — |  |
+| `Paper2022AlphaDescent` | X | `Experiments` | — |  |
+| `Paper2022AlphaExperiment` | X | `Experiments` | — |  |
+
+## 5. Batches
+
+No batch starts before the open PRs (#65, #67, #68, #69, #77) are rebased. Each batch keeps every theorem statement, and the import and boundary checks guard each move.
+
+### Batch 1: names that collide with the sources' terms (#82 P1)
+
+| Old | New | Why |
+| --- | --- | --- |
+| `Fusion` | `EquationReduction` | It reduces equation problems. ES2022's fusion is Def 2.22. |
+| `Correctness` | `DiagramCorrectness` | Diagram correctness, not the proof-net correctness of ES2022 §4 |
+| `Duality` | `RayDuality` | Ray duality, not linear negation |
+| `SourceJointActualisationBehaviour` | `PrincipalActualisationObservations` | ES2022 Def 5.11 defines "behaviour". |
+| `EquationOrderConfluence` | `EquationOrderIndependence` | Order independence of equation solving, not ES2022 Thm 3.18 |
+| `PrefixOnlyDuality` | `ObjectiveFragment` | It defines the terms of the objective fragment (`PlainTerm`). |
+| `Correspondence` | `BinaryUnifierCorrespondence` | Only after #82's audit of what it proves |
+
+Declarations that move in the same batch:
+- `ScopedEquation.PrincipalUnifier`, `ScopedEquation.PrincipalFamilySolution` and `ScopedTerm.subst_comp` move from `Fusion` to a new module `PrincipalUnification`. `EquationReduction` and the unification modules import it.
+- `DiagramOver.ObjectivePrefixOnly` moves from `CertifiedObjectivePrefixReduction` to `ObjectiveFragment`. It is part of #58's source contract, and 20 modules use it.
+- `EquationOrderConfluence.DiagramOver.sourceEquationOrders_actualisations_coherent` leaves the `EquationOrderConfluence` namespace, which currently blocks dot notation on a diagram.
+
+Headers changed in the same batch:
+- replace the scratch-file text in `PrincipalOutsideRenaming` and `SourceDualDescent`;
+- give `PrefixOnlyDuality` a module docstring;
+- drop the "Study 51–55" prefixes from 10 module titles.
+
+No open PR edits these files, so the header changes could go earlier.
+
+### Batch 2: the public contraction API (#82 P1)
+
+This batch waits for two things:
+- #82's decision on which word names the diagram step ([comment](https://github.com/synthetic-research/transcendental-syntax/issues/82#issuecomment-6275174142));
+- the A2 interface settling.
+
+The names below follow the thesis: contraction for the step, fusion for two stars. Under #82's own proposal, read `Fusion` and `fuse` for `Contraction` and `contract`.
+
+| Old | New |
+| --- | --- |
+| module `Paper2022FusionEmbedding` | `ContractionConstellation` |
+| module `Paper2022DirectInstanceDescent` | `ContractionResidual` |
+| module `Paper2022ResidualCoherence` | `ContractionCorrectness` |
+| module `Paper2022ResidualIncidence` | `ContractionRayInjectivity` |
+| module `Paper2022ObjectiveFusionReady` | `ContractionIteration` |
+| module `Paper2022RealFreePortIso` | `ContractionFreePorts` |
+| module `Paper2022PrincipalResidual` | `ContractionPrincipalSolution` |
+| module `Paper2022TwoStepOrder` | `ContractionOrderCoherence` |
+| module `Paper2022GroundValueConfluence` | `ContractionGroundValues` |
+| module `Extension` | `DiagramExtension` |
+| `DiagramOver.paper2022FusionRaw` | `DiagramOver.withFusedStar` |
+| `DiagramOver.objectivePaper2022InstanceResidualDiagramOver` | `DiagramOver.contractEdge` |
+| `DiagramOver.objectivePaper2022InstanceResidual_correct2022` | `DiagramOver.contractEdge_correct2022` |
+| `DiagramOver.objectivePaper2022InstanceResidual_rayInjective` | `DiagramOver.contractEdge_rayInjective` |
+| `DiagramOver.objectivePaper2022Residual_edgeCount_lt` | `DiagramOver.contractEdge_edgeCount_lt` |
+| `DiagramOver.ObjectiveFusionReady` | `DiagramOver.ContractionReady` |
+| `DiagramOver.ObjectiveFusionReady.closed_under_paper2022` | `DiagramOver.ContractionReady.contractEdge` |
+| `DiagramOver.paper2022RealFreePortIso` | `DiagramOver.contractEdgeFreePortIso` |
+| `DiagramOver.ObjectiveTwoStep` | `DiagramOver.TwoStepContraction` |
+
+The edition and the fragment stay visible:
+- the hypotheses `hi`, `ho` and `hc` remain in every signature;
+- the docstrings keep citing ES2022 Def 2.22 and the nondeleting Φ+φ.
+
+### Batch 3: consolidation (#82 P2)
+
+This batch comes only after the A2 and B0 checkpoints. It does three things:
+- **Merge.** Supporting modules merge into the modules named in §4's "merge into" entries, one family per PR.
+- **Retire.** The superseded declarations of §6 are removed.
+- **Leave the occurrence-expanded residual of §4 alone.**
+  - The step over Φ+φ is currently built through this intermediate.
+  - Building the step directly over Φ+φ may now be possible, using `SourceDualDescent.dual_of_subst` and #49's coherent-instance correctness. That would retire most of this family.
+  - It changes proofs, so it is a separate task, to be decided after A2.
+
+## 6. Superseded declarations, and a check of #81
+
+### Superseded
+
+Each entry names the surviving declaration that replaces it. Batch 3 would remove them.
+
+| Declaration (module) | Replaced by |
+| --- | --- |
+| `DiagramOver.CanonicalPrefixResidualObligations` (`CanonicalResidualDiagramObligations`) | Its three obligations are proved for the objective fragment: <ul><li>prefix shape: `DiagramOver.principal_certifiedResidual_prefixRays`;</li><li>erasure provenance: `CanonicalRayErasedProvenance`;</li><li>port reflection: `DiagramOver.objectiveCanonicalResidualDiagramOver`.</li></ul> Nothing uses it. |
+| `DiagramOver.CanonicalCertifiedResidualGates` (`CertifiedResidualTwoGates`) | The same proofs. Its only user is the next row. |
+| `DiagramOver.CanonicalObjectivePortReflection` (`CertifiedObjectivePrefixReduction`) | `DiagramOver.objectiveCanonicalResidualDiagramOver`, which proves port reflection. Nothing uses it. |
+| `DiagramOver.canonicalRetainedSourceRay` and its two routers (`CanonicalRetainedEdgeRouting`) | `DiagramOver.canonicalValueCertifiedRetainedRay` (`RetainedEdgeCertifiedValues`), which also certifies the value. Only the first row uses them. |
+| `DiagramOver.objectivePaper2022ResidualDiagramOver` and its presentation (`Paper2022StrictDescent`) | `DiagramOver.objectivePaper2022InstanceResidualDiagramOver` (#48), which drops the `DiagramOver.Paper2022UntouchedStable` premise. Nothing uses them. |
+
+#81 already deletes two modules on the same terms:
+- `CanonicalPortTraceInjectivity`, replaced by `DiagramOver.canonicalPortDecode_injective_on_some` (`Paper2022PortDecoderUnique`);
+- `FusionConstellation`, whose shifted constellations are replaced by `DiagramOver.paper2022FusionRaw`.
+
+### Kept although nothing uses them
+
+- **`DiagramOver.Paper2022UntouchedStable` and `PresentedDiagram.relabelByRawStars`** (`Paper2022StrictDescent`): `Paper2022AlphaDescent` uses them.
+- **`DiagramOver.paper2022_rawStarAgreement_iff`** (`Paper2022StrictDescent`): #45's criterion for when a diagram descends to Φ+φ unchanged. It is a finding.
+- **The obstruction theorems of `Paper2022LinkedPortObstruction`** (#45), such as `DiagramOver.paper2022_no_changed_endpoint_at_oldPort`: findings.
+- **`DiagramOver.principalProblemSolution_exists_nullary` and `DiagramOver.paper2022Residual_principal_nullary`** (`NullaryPrincipalUnification`): the main library's only existence results with no extra hypothesis, because #60's general result is in the bridge.
+
+### Where #81 disagrees with these roles
+
+#81's libraries agree with the roles above except for two modules:
+- **`DynamicPortExposure`.** #81 puts it in `Calibration`, but its results are stated in terms of a proposed coloured equation, Y = +g(X). The thesis's §49.27 equation is the erased Y = g(X). By #81's own rule, that makes the module an experiment.
+- **`Paper2022OccurrenceExperiment`.** #81 puts it in `Experiments`, but it tests the sources' own nondeleting Φ+φ: an unchanged template cannot carry two different specialisations. That makes it calibration.
+
+Two more modules are calibration with a caveat:
+- `StageTwoResidual` works under a proposed repair of thesis §49.52, reading "n > 1" as "n ≥ 1".
+- `ContractionSourceLabels` diagnoses thesis §49.33, but also states a labelled alternative policy.
+
+## 7. Not covered
+
+- **#82's P1 audit of `Correspondence`,** covering encoding, substitution compatibility, representability, solver reflection and principality.
+- **Declaration names inside supporting modules.** Batch 3 may change them freely, so they are not mapped one by one.
+- **Which word names the diagram step.** This document assumes the thesis's choice; the question is open on #82.
