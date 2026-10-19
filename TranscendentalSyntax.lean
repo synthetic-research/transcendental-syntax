@@ -96,3 +96,6 @@ import TranscendentalSyntax.Paper2022LinkedPortObstruction
 import TranscendentalSyntax.Paper2022OccurrenceExperiment
 import TranscendentalSyntax.Paper2022AlphaDescent
 import TranscendentalSyntax.Paper2022AlphaExperiment
+
+import TranscendentalSyntax.SourceDualDescent
+import TranscendentalSyntax.PrincipalOutsideRenaming
