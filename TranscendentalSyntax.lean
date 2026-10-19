@@ -101,3 +101,5 @@ import TranscendentalSyntax.SourceDualDescent
 import TranscendentalSyntax.PrincipalOutsideRenaming
 
 import TranscendentalSyntax.SourceInstanceDiagramTransport
+
+import TranscendentalSyntax.SourceInstancePortBridge
