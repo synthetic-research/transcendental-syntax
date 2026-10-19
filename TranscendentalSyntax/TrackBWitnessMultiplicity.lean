@@ -247,7 +247,7 @@ def principal (first : Bool) : (diagram first).PrincipalProblemSolution where
       have he : e = (0 : Fin 1) := Fin.ext hz
       subst e
       simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
-        diagram, presented, graphMap, link,
+        diagram, presented, presentedDiagramOver, graphMap, link,
         IndexedRay.value, positiveAt, negativeAtOne, negativeAtTwo,
         centre, negative, plus, minus, Term.underlying,
         ScopedTerm.fromTerm, ScopedTerm.subst, ScopedTerm.identitySubst]
@@ -256,7 +256,7 @@ def principal (first : Bool) : (diagram first).PrincipalProblemSolution where
       have he : e = (0 : Fin 1) := Fin.ext hz
       subst e
       simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
-        diagram, presented, graphMap, link,
+        diagram, presented, presentedDiagramOver, graphMap, link,
         IndexedRay.value, positiveAt, negativeAtOne, negativeAtTwo,
         centre, negative, plus, minus, Term.underlying,
         ScopedTerm.fromTerm, ScopedTerm.subst, ScopedTerm.identitySubst]
