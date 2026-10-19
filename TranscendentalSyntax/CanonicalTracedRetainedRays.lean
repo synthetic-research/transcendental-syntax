@@ -63,7 +63,6 @@ theorem DiagramOver.canonicalRetainedRay_exists_traced
         congrArg indices.vertex.backward hv
   rw [hvb]
   unfold DiagramOver.canonicalResidualVertexLabel
-  rw [indices.vertex.rightInv]
   unfold DiagramOver.canonicalResidualConstellation
     DiagramOver.canonicalResidualRawStar
   by_cases hloop : δ.diagram.presentation.graph.source e₀ =
