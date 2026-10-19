@@ -88,3 +88,4 @@ import TranscendentalSyntax.CertifiedObjectivePrefixReduction
 import TranscendentalSyntax.CanonicalPortDecoder
 import TranscendentalSyntax.TracedRetainedSourceRays
 import TranscendentalSyntax.CanonicalTracedRetainedRays
+import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
