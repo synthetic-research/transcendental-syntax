@@ -108,8 +108,17 @@ theorem DiagramOver.nonloopRetainedRay_exists_with_value
         exact δ.diagram.presentation.graph.contractVertex_target e₀
       rw [hc]
       refine ⟨δ.nonloopCanonicalIndexedRay e₀ θ q, ?_⟩
-      rw [δ.nonloopCanonicalIndexedRay_value,
-        δ.fusedStarRay_matches_oldEdgeEnd e₀ θ q e.val side hq]
+      calc
+        (δ.nonloopCanonicalIndexedRay e₀ θ q).value =
+            (δ.fusedStarRay e₀ θ q).toSource
+              (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) :=
+          δ.nonloopCanonicalIndexedRay_value e₀ θ q
+        _ = (ScopedTerm.subst θ
+            (δ.oldEdgeSideScopedTerm e.val side)).toSource
+              (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) :=
+          congrArg (fun t => t.toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
+            (δ.fusedStarRay_matches_oldEdgeEnd e₀ θ q e.val side hq)
     · have hc :
           δ.diagram.presentation.graph.contractVertex e₀ p.vertex =
             .inl ⟨p.vertex, hs, ht⟩ := by
@@ -211,12 +220,12 @@ theorem DiagramOver.canonicalRetainedRay_exists_with_value
   rw [hv]
   by_cases hloop : δ.diagram.presentation.graph.source e₀ =
       δ.diagram.presentation.graph.target e₀
-  · simpa only [DiagramOver.canonicalResidualConstellation,
-        DiagramOver.canonicalResidualRawStar, dif_pos hloop] using
+  · simpa [DiagramOver.canonicalResidualConstellation,
+        DiagramOver.canonicalResidualRawStar, hloop] using
       (δ.loopRetainedRay_exists_with_value hi e₀ hloop θ
         (indices.edge.forward e) side)
-  · simpa only [DiagramOver.canonicalResidualConstellation,
-        DiagramOver.canonicalResidualRawStar, dif_neg hloop] using
+  · simpa [DiagramOver.canonicalResidualConstellation,
+        DiagramOver.canonicalResidualRawStar, hloop] using
       (δ.nonloopRetainedRay_exists_with_value hi e₀ hloop θ
         (indices.edge.forward e) side)
 
