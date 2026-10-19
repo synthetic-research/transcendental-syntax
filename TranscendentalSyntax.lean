@@ -99,3 +99,5 @@ import TranscendentalSyntax.Paper2022AlphaExperiment
 
 import TranscendentalSyntax.SourceDualDescent
 import TranscendentalSyntax.PrincipalOutsideRenaming
+
+import TranscendentalSyntax.SourceInstanceDiagramTransport
