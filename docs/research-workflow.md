@@ -81,6 +81,7 @@ The statement is reviewed and merged first, and proofs follow in later PRs. Targ
   - CI builds such modules explicitly, as it already does for `TranscendentalSyntax.Correspondence`, so they stay checked.
   - A module moves into the root import once it serves a target.
 - A PR that supersedes a construction deletes it, or explains in the PR why both must stay.
+- Import only the modules you use. CI fails when a primary module imports a module it references nothing from (`.github/scripts/CheckImports.lean`). An import needed for a reason the check cannot see, such as notation, ends with `-- import-check: keep`.
 - The axiom audit must cover every module that states or proves a target. By default the audit imports only the root module, so today it does not reach `TranscendentalSyntax/Correspondence.lean`. The audit tool's `--modules` option can add it.
 
 ## 5. Merge rules

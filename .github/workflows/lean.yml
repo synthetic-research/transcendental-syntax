@@ -24,3 +24,5 @@ jobs:
           axiom-audit: true
       - name: Explicitly typecheck permitted source–finite-model bridge
         run: lake build TranscendentalSyntax.Correspondence
+      - name: Check that every primary import is used
+        run: lake env lean --run .github/scripts/CheckImports.lean

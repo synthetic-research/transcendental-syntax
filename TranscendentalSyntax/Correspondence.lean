@@ -1,6 +1,6 @@
 import TranscendentalSyntax.FinitePrincipalMGUExistence
 import TranscendentalSyntax.ScopedReification
-import TranscendentalSyntax.FiniteModel.TotalExecutableResults
+import TranscendentalSyntax.FiniteModel.TotalExecutableUnifier
 
 /-!
 # Study 55 — explicit permitted Correspondence bridge and arity-respecting compilation into the certified binary term algebra

@@ -247,7 +247,9 @@ pushes and pull requests, enforces the import boundary above, runs
 `lake lint` with Lake's builtin linters and Lean's extra linter set
 (`builtinLint` and `linter.extra` in `lakefile.toml`), and audits axioms:
 it fails on `sorry`, `native_decide`, or any axiom other than `propext`,
-`Classical.choice` and `Quot.sound`.
+`Classical.choice` and `Quot.sound`. It also checks that every primary
+module uses each module it imports (`.github/scripts/CheckImports.lean`),
+so imports record real dependencies rather than the order modules were written.
 
 ## Language convention
 
