@@ -45,13 +45,13 @@ theorem DiagramOver.retainedEndpoint_is_nonloopSurvivor
     intro heq
     have hp : p = δ.diagram.presentation.leftPort e₀ :=
       rayPort_eq_parts p (δ.diagram.presentation.leftPort e₀) hv heq
-    exact hn (Or.inl hp)
+    exact hn (Or.inl hp.symm)
   · refine Or.inr ⟨hv,
       δ.available_at_target_bound e₀ p ha hv, ?_⟩
     intro heq
     have hp : p = δ.diagram.presentation.rightPort e₀ :=
       rayPort_eq_parts p (δ.diagram.presentation.rightPort e₀) hv heq
-    exact hn (Or.inr hp)
+    exact hn (Or.inr hp.symm)
 
 /-- Every surviving edge endpoint at the selected non-loop vertices
 has an actual ray of the NEW source constellation at index zero,
@@ -104,14 +104,14 @@ theorem DiagramOver.retainedEndpoint_is_loopSurvivor
   · intro heq
     have hp : p = δ.diagram.presentation.leftPort e₀ :=
       rayPort_eq_parts p (δ.diagram.presentation.leftPort e₀) hv heq
-    exact hn (Or.inl hp)
+    exact hn (Or.inl hp.symm)
   · intro heq
     have htarget : p.vertex =
         δ.diagram.presentation.graph.target e₀ := hv.trans hloop
     have hp : p = δ.diagram.presentation.rightPort e₀ :=
       rayPort_eq_parts p (δ.diagram.presentation.rightPort e₀)
         htarget heq
-    exact hn (Or.inr hp)
+    exact hn (Or.inr hp.symm)
 
 /-- Every retained edge end at the old self-loop vertex belongs to
 the genuine canonical fused one-star source constellation. -/
