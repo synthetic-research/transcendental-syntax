@@ -128,10 +128,13 @@ noncomputable def DiagramOver.loopRetainedSourceRayAtOldPort
   · have ht : p.vertex ≠ δ.diagram.presentation.graph.target e₀ := by
       intro he
       exact hs (he.trans hloop.symm)
-    simpa [DiagramOver.occurrenceContractedVertexLabel,
-      FiniteMultigraph.contractVertex, hs, ht] using
-      (δ.expandedPortRay θ (δ.loopCanonicalRawStar e₀ hloop θ)
-        p (δ.edgeSide_portAvailable e.val side))
+    have hc :
+        δ.diagram.presentation.graph.contractVertex e₀ p.vertex =
+          .inl ⟨p.vertex, hs, ht⟩ := by
+      simp [FiniteMultigraph.contractVertex, hs, ht]
+    rw [hc]
+    exact δ.expandedPortRay θ (δ.loopCanonicalRawStar e₀ hloop θ)
+      p (δ.edgeSide_portAvailable e.val side)
 
 /-- The graph's exact surviving edge-index bijection identifies the
 endpoint's new contracted vertex with contraction of its ORIGINAL
