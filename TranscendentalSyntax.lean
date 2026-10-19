@@ -76,3 +76,4 @@ import TranscendentalSyntax.ScopedUnifierReification
 import TranscendentalSyntax.PrincipalPrefixResidualCarrier
 import TranscendentalSyntax.CanonicalSourceRayMembership
 import TranscendentalSyntax.RetainedEdgeFusionMembership
+import TranscendentalSyntax.PrincipalRayErasureProvenance
