@@ -159,18 +159,19 @@ theorem DiagramOver.paper2022FusedForward_freeRayTerm
   have hspos : s.index.val = q.val.position :=
     Classical.choose_spec (Δ.rawRayAtAvailablePort q.val q.property.1)
   let r' : IndexedRay Δ.raw
-      (Δ.diagram.presentation.map.vertex q.val.vertex) := by
-    change IndexedRay (δ.paper2022FusionRaw fused)
-      (Δ.diagram.presentation.map.vertex q.val.vertex)
-    exact hlabel.symm ▸ r
-  have hrpos : r'.index.val = j.val := by
-    unfold r'
-    cases hlabel
-    rfl
-  have hrvalue : r'.value = r.value := by
-    unfold r'
-    cases hlabel
-    rfl
+      (Δ.diagram.presentation.map.vertex q.val.vertex) := {
+    count := fused.1
+    star := fused.2
+    found := by
+      change (δ.paper2022FusionRaw fused)
+        (Δ.diagram.presentation.map.vertex q.val.vertex) =
+          some fused
+      rw [hlabel]
+      rfl
+    index := j
+  }
+  have hrpos : r'.index.val = j.val := rfl
+  have hrvalue : r'.value = r.value := rfl
   have heq : s.value = r'.value :=
     Δ.rawRayValue_unique q.val s r' hspos (hrpos.trans hqpos.symm)
   change ScopedTerm.fromTerm q.val.vertex s.value =
@@ -199,17 +200,25 @@ theorem DiagramOver.paper2022FusedForward_actualisation
     (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀) :
     let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
-    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
-    r.actualisation q =
-      ScopedTerm.substAcross
-        (fun v x => r.substitution q.val.vertex (code.encode v x))
-        (ScopedTerm.subst u.substitution (δ.freeRayTerm p)) := by
+    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
   let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
-  unfold DiagramOver.PrincipalProblemSolution.actualisation
-  rw [δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p hv]
-  exact ScopedTerm.subst_rescoped_toSource
-    (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
-    q.val.vertex r.substitution
-    (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
+  let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+  have hsource : Δ.freeRayTerm q =
+      ScopedTerm.fromTerm q.val.vertex
+        ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource code) :=
+    δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p hv
+  change ScopedTerm.subst r.substitution (Δ.freeRayTerm q) =
+    ScopedTerm.substAcross
+      (fun v x => r.substitution q.val.vertex (code.encode v x))
+      (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
+  calc
+    ScopedTerm.subst r.substitution (Δ.freeRayTerm q) =
+      ScopedTerm.subst r.substitution
+        (ScopedTerm.fromTerm q.val.vertex
+          ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource code)) :=
+      congrArg _ hsource
+    _ = _ := ScopedTerm.subst_rescoped_toSource code
+      q.val.vertex r.substitution
+      (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
 
 end TranscendentalSyntax.SourceStellar
