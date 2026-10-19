@@ -263,7 +263,7 @@ theorem noIso :
   apply hr (h.vertex.forward (1 : Fin 2))
   exact (show (1 : Nat) =
     (diagram false).diagram.presentation.map.vertex
-      (h.vertex.forward (1 : Fin 2)) from hl).symm
+      (h.vertex.forward (1 : Fin 2)) from hl)
 
 theorem distinctDiagramClasses :
     sourceDiagramOf (diagram true) ≠
