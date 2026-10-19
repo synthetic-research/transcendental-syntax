@@ -68,11 +68,11 @@ theorem iso_of_labelled_ground_link
     rw [he]
     cases first
     · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort, diagram, presented, presentedDiagramOver,
-        graph, graphMap, link,
+        graph, graphMap, link, positiveAt, negativeAtTwo,
         DiagramPresentation.leftPort, DiagramPresentation.rightPort]
         using hports
     · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort, diagram, presented, presentedDiagramOver,
-        graph, graphMap, link,
+        graph, graphMap, link, positiveAt, negativeAtOne,
         DiagramPresentation.leftPort, DiagramPresentation.rightPort]
         using hports
 
