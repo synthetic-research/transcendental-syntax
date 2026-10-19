@@ -64,9 +64,11 @@ theorem zeroEdge_embeds_in_chosen
     ⟨0, δ.diagram.connected.1⟩
   let i := δ.diagram.presentation.map.vertex root
   have hocc : Occurs Φ i := by
-    have hv := δ.diagram.presentation.map.vertexDefined root
-    rw [raw_eq_phi δ] at hv
-    exact hv
+    have hv : Occurs δ.raw i :=
+      δ.diagram.presentation.map.vertexDefined root
+    have eq : Occurs δ.raw i = Occurs Φ i :=
+      congrArg (fun f : RawConstellation σ => Occurs f i) (raw_eq_phi δ)
+    exact eq ▸ hv
   by_cases h0 : i = 0
   · refine ⟨true, δ, diagram true, rfl, rfl, ⟨?_⟩⟩
     apply zeroEdgeEmbedding δ hz root true (0 : Fin 2)
@@ -74,7 +76,8 @@ theorem zeroEdge_embeds_in_chosen
   · by_cases h1 : i = 1
     · refine ⟨true, δ, diagram true, rfl, rfl, ⟨?_⟩⟩
       apply zeroEdgeEmbedding δ hz root true (1 : Fin 2)
-      simpa [i, diagram, presented, graphMap] using h1
+      change i = 1
+      exact h1
     · have h2 : i = 2 := by
         by_cases h2 : i = 2
         · exact h2
@@ -85,7 +88,8 @@ theorem zeroEdge_embeds_in_chosen
           exact False.elim (hh hocc)
       refine ⟨false, δ, diagram false, rfl, rfl, ⟨?_⟩⟩
       apply zeroEdgeEmbedding δ hz root false (1 : Fin 2)
-      simpa [i, diagram, presented, graphMap] using h2
+      change i = 2
+      exact h2
 
 /-- A source reverse embedding into a zero-edge diagram would inject
     the canonical one-edge graph's unique edge into Fin 0. -/
