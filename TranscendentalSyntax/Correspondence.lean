@@ -839,10 +839,15 @@ theorem ScopedEquation.singleMGUExists_of_binarySolverGrammar
     [(ScopedTerm.encodeBinary code q.lhs,
       ScopedTerm.encodeBinary code q.rhs)] with
   | solved μ cert =>
+      have hg' : ∀ v x,
+          ScopedTerm.BinaryRepresentable code (μ (code.encode v x)) := by
+        simpa only [hresult] using hg
       exact ⟨ScopedEquation.principalOfRepresentableBinary code q μ
-        (TranscendentalSyntax.FiniteUnification.Derivation.principal cert) hg⟩
+        (TranscendentalSyntax.FiniteUnification.Derivation.principal cert) hg'⟩
   | impossible ref =>
-      exact False.elim hg
+      have hg' : False := by
+        simpa only [hresult] using hg
+      exact False.elim hg'
 
 
 end TranscendentalSyntax.SourceStellar
