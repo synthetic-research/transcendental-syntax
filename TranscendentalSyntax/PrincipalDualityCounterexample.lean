@@ -587,16 +587,14 @@ theorem every_selected_solution_fixes_X
       (δ.underlyingEquation (0 : Fin 2))) :
     η (0 : Fin 2) 0 = ScopedTerm.fromTerm (0 : Fin 2) g := by
   obtain ⟨μ, hfactor⟩ := diagramSelectedPrincipal.principal η hη
-  calc
-    η (0 : Fin 2) 0 =
-        ScopedTerm.subst μ (diagramMgu (0 : Fin 2) 0) :=
-      hfactor (0 : Fin 2) 0
-    _ = ScopedTerm.fromTerm (0 : Fin 2) g := by
-      change ScopedTerm.subst μ (ScopedTerm.fromTerm (0 : Fin 2) g) =
-        ScopedTerm.fromTerm (0 : Fin 2) g
-      apply congrArg (ScopedTerm.app (.plain 1))
-      funext j
-      exact Fin.elim0 j
+  have h := hfactor (0 : Fin 2) 0
+  have ground :
+      ScopedTerm.subst μ (ScopedTerm.fromTerm (0 : Fin 2) g) =
+        ScopedTerm.fromTerm (0 : Fin 2) g := by
+    apply congrArg (ScopedTerm.app (.plain 1))
+    funext j
+    exact Fin.elim0 j
+  exact h.trans ground
 
 /-- The same rigidity holds when the OTHER link is contracted first.
 No unusual principal-unifier representative can evade plain g. -/
@@ -606,16 +604,14 @@ theorem every_retained_solution_fixes_X
       (δ.underlyingEquation (1 : Fin 2))) :
     η (0 : Fin 2) 0 = ScopedTerm.fromTerm (0 : Fin 2) g := by
   obtain ⟨μ, hfactor⟩ := diagramRetainedPrincipal.principal η hη
-  calc
-    η (0 : Fin 2) 0 =
-        ScopedTerm.subst μ (diagramMgu (0 : Fin 2) 0) :=
-      hfactor (0 : Fin 2) 0
-    _ = ScopedTerm.fromTerm (0 : Fin 2) g := by
-      change ScopedTerm.subst μ (ScopedTerm.fromTerm (0 : Fin 2) g) =
-        ScopedTerm.fromTerm (0 : Fin 2) g
-      apply congrArg (ScopedTerm.app (.plain 1))
-      funext j
-      exact Fin.elim0 j
+  have h := hfactor (0 : Fin 2) 0
+  have ground :
+      ScopedTerm.subst μ (ScopedTerm.fromTerm (0 : Fin 2) g) =
+        ScopedTerm.fromTerm (0 : Fin 2) g := by
+    apply congrArg (ScopedTerm.app (.plain 1))
+    funext j
+    exact Fin.elim0 j
+  exact h.trans ground
 
 /-- The *unconsumed* left endpoint of the second link, as an
 original-index survivor of selected edge zero. -/
