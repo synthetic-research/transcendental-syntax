@@ -110,13 +110,19 @@ theorem ScopedTerm.encodeBinary_subst
   | var v x =>
       exact (encodeBinarySubstitution_on code θ v x).symm
   | app head args ih =>
-      change encodeBinaryArgs (List.ofFn
-        (fun i : Fin head.arity =>
-          encodeBinary code (ScopedTerm.subst θ (args i)))) =
-        TranscendentalSyntax.Term.subst
-          (encodeBinarySubstitution code θ)
-          (encodeBinaryArgs (List.ofFn
-            (fun i : Fin head.arity => encodeBinary code (args i))))
+      change TranscendentalSyntax.Term.pair
+        (TranscendentalSyntax.Term.atom (some head))
+        (encodeBinaryArgs (List.ofFn
+          (fun i : Fin head.arity =>
+            encodeBinary code (ScopedTerm.subst θ (args i))))) =
+        TranscendentalSyntax.Term.pair
+          (TranscendentalSyntax.Term.atom (some head))
+          (TranscendentalSyntax.Term.subst
+            (encodeBinarySubstitution code θ)
+            (encodeBinaryArgs (List.ofFn
+              (fun i : Fin head.arity => encodeBinary code (args i)))))
+      apply congrArg (TranscendentalSyntax.Term.pair
+        (TranscendentalSyntax.Term.atom (some head)))
       rw [binarySubst_encodeArgs]
       simp only [List.map_ofFn]
       apply congrArg encodeBinaryArgs
