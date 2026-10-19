@@ -86,3 +86,4 @@ import TranscendentalSyntax.CanonicalRayErasedProvenance
 import TranscendentalSyntax.CertifiedResidualTwoGates
 import TranscendentalSyntax.CertifiedObjectivePrefixReduction
 import TranscendentalSyntax.CanonicalPortDecoder
+import TranscendentalSyntax.TracedRetainedSourceRays
