@@ -123,3 +123,15 @@ For this **finite** calibration all three contracts satisfy \`⊥fin\`. A valid 
 - Repository #30 (source-fidelity audit), #12–#13 (history identity and census completeness).
 
 **Evidence standard:** passing Lean compilation certifies the specific declarations, not an adequacy theorem for the printed execution operator. All candidate semantics and source repairs remain explicitly labelled.
+
+
+## Latest quotient-census evidence
+
+The earlier text above records the historical lower-bound checkpoint. Since then:
+
+- `TrackBEndpointClassification.lean` proves that each ground dependency edge joins source index 0 to source index 1 or 2, in either orientation. [CI](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39275480912).
+- `TrackBZeroEdgeSaturation.lean` proves that all connected zero-edge classes fail relative ray-injective saturation, by proper extension into one of the known one-edge diagrams. [CI](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39276272123).
+- `TrackBExactCensus.lean` gives a source-index- and ray-port-preserving graph isomorphism from each nonempty ray-injective source diagram to one of the two known classes. This covers all graph presentations rather than a size-bounded catalogue. [Checked Lean build and axiom audit](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39277694139).
+- `TrackBExactQualifiedFibre.lean` packages those results as an iff for saturated and qualified ground-a classes; its first build revealed an invalid representative-choice API, now replaced with quotient induction. `TrackBFinitePushforward.lean` proposes a bijection from `Bool` to qualified witness classes and a count of two at `a`, zero elsewhere. These last declarations are **not machine-verified until current CI completes**.
+
+The selected ray-injective diagram-class quotient is distinct from source-template port simplicity and from value equality. The source's output occurrence conventions are not fixed by this finite census; in particular, thesis §52.3's double result should not be silently treated as a formal definition of the general schedule or output quotient.
