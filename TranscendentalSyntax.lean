@@ -74,3 +74,4 @@ import TranscendentalSyntax.SpaceToSpacePair
 import TranscendentalSyntax.ObjectiveFusionSolvability
 import TranscendentalSyntax.ScopedUnifierReification
 import TranscendentalSyntax.PrincipalPrefixResidualCarrier
+import TranscendentalSyntax.CanonicalSourceRayMembership
