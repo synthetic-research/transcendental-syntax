@@ -22,6 +22,22 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
+/-- Transport of the source label never alters a source ray's value
+or its finite ray position. -/
+theorem IndexedRay.transportSource_value
+    {Φ : RawConstellation σ} {i j : Nat}
+    (h : i = j) (r : IndexedRay Φ i) :
+    (h ▸ r).value = r.value := by
+  cases h
+  rfl
+
+theorem IndexedRay.transportSource_position
+    {Φ : RawConstellation σ} {i j : Nat}
+    (h : i = j) (r : IndexedRay Φ i) :
+    (h ▸ r).index.val = r.index.val := by
+  cases h
+  rfl
+
 /-- Every OLD linked edge-end ray contains a selected colour, by the
 actual source dependency-edge Dual witness. -/
 theorem DiagramOver.oldEdgeSide_selectedColour
@@ -86,8 +102,8 @@ theorem DiagramOver.paper2022_endpoint_instance_exists
   change δ.canonicalPortDecode e₀ indices
     ⟨newV, ray.index.val⟩ = some p at htrace
   cases hv : indices.vertex.forward newV with
-  | inr unit =>
-      cases unit
+  | inr unitVal =>
+      cases unitVal
       have hs : label = 0 := by
         change δ.shiftedContractionVertexLabel e₀
           (indices.vertex.forward newV) = 0
@@ -153,12 +169,10 @@ theorem DiagramOver.paper2022_endpoint_instance_exists
         fused (indices.edge.forward e).val side
       let oldRay : IndexedRay (δ.paper2022FusionRaw fused) label :=
         hlabel.symm ▸ rawOld
-      have hOldValue : oldRay.value = rawOld.value := by
-        cases hlabel
-        rfl
-      have hOldIndex : oldRay.index.val = rawOld.index.val := by
-        cases hlabel
-        rfl
+      have hOldValue : oldRay.value = rawOld.value :=
+        IndexedRay.transportSource_value hlabel.symm rawOld
+      have hOldIndex : oldRay.index.val = rawOld.index.val :=
+        IndexedRay.transportSource_position hlabel.symm rawOld
       let μ : Nat → Term σ := fun x =>
         (u.substitution p.vertex x).toSource
           (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
