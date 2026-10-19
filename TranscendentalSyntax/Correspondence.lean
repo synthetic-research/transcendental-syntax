@@ -1099,4 +1099,131 @@ theorem ScopedTerm.aligned_pair_decomposition
       cases hh
 
 
+
+/-- Substitution with valid source-variable images preserves the sort of
+*every* binary subexpression, including the auxiliary argument spines
+and constant head tags. -/
+theorem ScopedTerm.atBinaryPosition_subst
+    (code : ScopeCode V) (ν : Nat → BinarySyntax σ)
+    (hν : ∀ v x, BinaryRepresentable code (ν (code.encode v x)))
+    (k : BinaryPosition) (b : BinarySyntax σ)
+    (hb : AtBinaryPosition code k b) :
+    AtBinaryPosition code k (TranscendentalSyntax.Term.subst ν b) := by
+  cases k with
+  | source =>
+      obtain ⟨t, ht⟩ := hb
+      rw [← ht]
+      exact binaryRepresentable_subst code ν hν t
+  | tag =>
+      obtain ⟨head, hh⟩ := hb
+      rw [← hh]
+      exact ⟨head, rfl⟩
+  | arguments =>
+      obtain ⟨xs, hx⟩ := hb
+      rw [← hx, binarySubst_encodeArgs]
+      let ys : List (ScopedTerm σ V) :=
+        xs.map (fun t => decodeBinary code
+          (TranscendentalSyntax.Term.subst ν (encodeBinary code t))
+          (binaryRepresentable_subst code ν hν t))
+      refine ⟨ys, ?_⟩
+      apply congrArg encodeBinaryArgs
+      simp only [ys, List.map_map, Function.comp_def]
+      apply List.map_congr_left
+      intro t _
+      exact (encode_decodeBinary code _
+        (binaryRepresentable_subst code ν hν t)).symm
+
+/-- The typed equation invariant is stable when both sides undergo a
+source-grammar-preserving binary substitution. -/
+theorem ScopedTerm.alignedEquation_subst
+    (code : ScopeCode V) (ν : Nat → BinarySyntax σ)
+    (hν : ∀ v x, BinaryRepresentable code (ν (code.encode v x)))
+    (e : TranscendentalSyntax.FiniteUnification.Equation
+      (Option (Head σ)))
+    (h : AlignedBinaryEquation code e) :
+    AlignedBinaryEquation code
+      (TranscendentalSyntax.Term.subst ν e.1,
+       TranscendentalSyntax.Term.subst ν e.2) := by
+  obtain ⟨k, hl, hr⟩ := h
+  exact ⟨k, atBinaryPosition_subst code ν hν k e.1 hl,
+    atBinaryPosition_subst code ν hν k e.2 hr⟩
+
+theorem ScopedTerm.alignedSystem_transform
+    (code : ScopeCode V) (ν : Nat → BinarySyntax σ)
+    (hν : ∀ v x, BinaryRepresentable code (ν (code.encode v x)))
+    (eqs : List (TranscendentalSyntax.FiniteUnification.Equation
+      (Option (Head σ))))
+    (h : AlignedBinarySystem code eqs) :
+    AlignedBinarySystem code
+      (TranscendentalSyntax.FiniteUnification.transform ν eqs) := by
+  intro e he
+  obtain ⟨old, hold, heq⟩ := List.mem_map.mp he
+  subst e
+  exact alignedEquation_subst code ν hν old (h old hold)
+
+/-- Every successful *proof-carrying binary unification derivation*
+on well-sorted encoded equations preserves the source term grammar
+at every source-coded variable. The derivation may enter auxiliary
+argument-spine or tag equations through decomposition, but neither
+kind permits a variable elimination pivot. -/
+theorem ScopedTerm.alignedDerivation_preserves_source
+    (code : ScopeCode V)
+    {eqs : List (TranscendentalSyntax.FiniteUnification.Equation
+      (Option (Head σ)))}
+    {μ : Nat → BinarySyntax σ}
+    (h : TranscendentalSyntax.FiniteUnification.Derivation eqs μ)
+    (hwell : AlignedBinarySystem code eqs) :
+    ∀ v x, BinaryRepresentable code (μ (code.encode v x)) := by
+  induction h with
+  | empty =>
+      intro v x
+      exact ⟨.var v x, rfl⟩
+  | @reflexive t eqs ν hrest ih =>
+      apply ih
+      intro e he
+      exact hwell e (by simp [he])
+  | @orient t z eqs ν hrest ih =>
+      apply ih
+      intro e he
+      rcases List.mem_cons.mp he with hfirst | htail
+      · subst e
+        obtain ⟨k, hl, hr⟩ := hwell (t, .var z) (by simp)
+        exact ⟨k, hr, hl⟩
+      · exact hwell e (by simp [htail])
+  | @pair a b c d eqs ν hrest ih =>
+      have hpair := aligned_pair_decomposition code a b c d
+        (hwell (.pair a b, .pair c d) (by simp))
+      apply ih
+      intro e he
+      rcases List.mem_cons.mp he with hfirst | hrest'
+      · subst e
+        exact hpair.1
+      · rcases List.mem_cons.mp hrest' with hsecond | htail
+        · subst e
+          exact hpair.2
+        · exact hwell e (by simp [htail])
+  | @eliminate z rhs eqs ν habsent hrest ih =>
+      have hhead : AlignedBinaryEquation code (.var z, rhs) :=
+        hwell (.var z, rhs) (by simp)
+      obtain ⟨v₀, x₀, t, hz, ht⟩ :=
+        aligned_var_has_source_rhs code z rhs hhead
+      let pivot : Nat → BinarySyntax σ :=
+        TranscendentalSyntax.Term.single z rhs
+      have hpivot : ∀ v x, BinaryRepresentable code
+          (pivot (code.encode v x)) := by
+        intro v x
+        change BinaryRepresentable code
+          (TranscendentalSyntax.Term.single z rhs (code.encode v x))
+        rw [hz, ← ht]
+        exact binaryRepresentable_single code v₀ x₀ t v x
+      have htail : AlignedBinarySystem code eqs := by
+        intro e he
+        exact hwell e (by simp [he])
+      have hnext : AlignedBinarySystem code
+          (TranscendentalSyntax.FiniteUnification.transform pivot eqs) :=
+        alignedSystem_transform code pivot hpivot eqs htail
+      have hν := ih hnext
+      exact binaryRepresentable_compose code pivot ν hpivot hν
+
+
 end TranscendentalSyntax.SourceStellar
