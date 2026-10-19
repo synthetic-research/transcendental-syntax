@@ -145,6 +145,53 @@ def DependencyEdge.paper2022ToExpanded
   right := d.right.paper2022ToExpanded (θ := θ)
   dual := by simpa using d.dual
 
+/-- Any diagram homomorphism already valid over the paper-style
+nondeleting Φ+φ inventory is valid, with the SAME graph and edge
+identities, after lifting each source index into the expanded family.
+This proves one-way inclusion of diagram representations; it does
+NOT prove every diagram over the larger expanded family descends. -/
+def GraphHomomorphism.paper2022ToExpanded
+    {δ : DiagramOver Ψ A}
+    {θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
+    {fused : RawStar σ} {g : FiniteMultigraph}
+    (h : GraphHomomorphism (δ.paper2022FusionRaw fused) A g) :
+    GraphHomomorphism (δ.occurrenceExpandedConstellation θ fused) A g where
+  vertex := fun v => δ.paper2022ToExpandedIndex (h.vertex v)
+  vertexDefined := by
+    intro v
+    have hv := h.vertexDefined v
+    unfold Occurs at hv ⊢
+    rw [δ.paper2022FusionRaw_embeds θ fused]
+    exact hv
+  edge := fun e => (h.edge e).paper2022ToExpanded (θ := θ)
+  preservesSource := by
+    intro e
+    exact congrArg δ.paper2022ToExpandedIndex (h.preservesSource e)
+  preservesTarget := by
+    intro e
+    exact congrArg δ.paper2022ToExpandedIndex (h.preservesTarget e)
+
+/-- Full diagrams over the 2022 Φ+φ inventory lift to the expanded
+inventory with unchanged finite graph and ray-link simplicity. This
+is a strictly one-directional representation embedding, not an
+equivalence of executions, saturation, or source fusion rules. -/
+def PresentedDiagram.paper2022ToExpanded
+    {δ : DiagramOver Ψ A}
+    {θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
+    {fused : RawStar σ}
+    (d : PresentedDiagram (δ.paper2022FusionRaw fused) A) :
+    PresentedDiagram (δ.occurrenceExpandedConstellation θ fused) A where
+  presentation := {
+    graph := d.presentation.graph
+    map := d.presentation.map.paper2022ToExpanded (θ := θ)
+  }
+  connected := d.connected
+  rayLinksSimple := by
+    change SimpleRayLinks d.presentation
+    exact d.rayLinksSimple
+
 /-- Every separately materialized old diagram occurrence inhabits
 the expanded constellation at its own source index. -/
 theorem DiagramOver.expanded_extraOccurrence_present
