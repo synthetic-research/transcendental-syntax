@@ -34,6 +34,23 @@ def DiagramOver.canonicalResidualVertexLabel
   fun v => δ.occurrenceContractedVertexLabel e₀
     (indices.vertex.forward v)
 
+/-- Every newly Fin-numbered graph vertex denotes an ACTUAL
+source star in the occurrence-expanded constellation: the fused
+star at 0 or the correctly substituted old occurrence's own star. -/
+theorem DiagramOver.canonicalResidualVertexLabel_defined
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (fused : RawStar σ) :
+    ∀ v : Fin indices.vertexCount,
+      Occurs (δ.occurrenceExpandedConstellation θ fused)
+        (δ.canonicalResidualVertexLabel e₀ indices v) := by
+  intro v
+  exact δ.occurrenceContractedVertex_defined e₀ θ fused
+    (indices.vertex.forward v)
+
 /-- In the NON-LOOP case, each retained edge endpoint routes to a
 real source IndexedRay in either the canonical two-star fused
 source star or the occurrence-specific, substituted untouched star.
