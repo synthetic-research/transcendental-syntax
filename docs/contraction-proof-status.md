@@ -40,6 +40,14 @@ The last **canonical source-index/port reflection** gate of PR #41 is now proved
 
 **Still open (source fidelity, not this new carrier's construction):** equivalence between the occurrence-expanded raw constellation and the thesis's literal §49.33 source-template mutation; existence of a selected principal unifier for all relevant signatures; passage to unrestricted nested-colour syntax (which has a proved obstruction outside the prefix-only fragment); and any broader iterated normalization or actualisation statements. Thus this is **not yet an assertion that the published source theorem is proved exactly as printed**. Issue #30 remains open for the corresponding source-comparison research.
 
+## Published 2022 source inventory vs occurrence expansion (PR #43)
+
+[Primary-source comparison and checked embedding](2022-fusion-source-inventory-embedding.md). Eng–Seiller 2022 Definition 2.22 explicitly says the residual diagram is over `D[Φ + φ; A]`: the original source constellation remains a summand alongside one fused star. The thesis's separately printed §49.33 rule instead globally deletes selected original template indices. Our PR #42 objective/prefix-only source construction uses a third, explicitly occurrence-expanded candidate, materializing a separate substituted source star for each old diagram occurrence and preserving the original source templates at another offset.
+
+`Paper2022FusionEmbedding.lean` proves a **faithful one-way embedding of source inventories** from the 2022-style *nondeleting* `Φ + φ` presentation into our candidate expanded source family. The index map sends fused 0 to 0 and old template `i+1` to `vertexCount+1+i`; complete raw source stars, actual indexed ray positions and values, and source dependency-edge Dual witnesses are unchanged. It also lifts full graph homomorphisms and connected finite diagram presentations. Every separately materialized old occurrence lies at a defined extra source index excluded from **this specific map's image**, so the construction does not constitute an equality of indexed source families or an established equivalence of dependency graph judgments.
+
+**Critical remaining published-source gate:** PR #42's constructed residual diagram lives over the expanded source family; the 2022 paper demands one over `Φ + φ`. Embedding *paper-style diagrams into the larger candidate* is the opposite direction to the needed descent of PR #42's output to the paper's source. Prove descent/equivalence, or exhibit a concrete source-calculus obstruction under the literal published input restrictions, before declaring source Theorem 2.25 (or thesis §49.38) formalized. This is separate from the already-closed internal port-provenance gate.
+
 ## New residual-edge audit (19 October 2026)
 
 [Residual dependency-edge proof gate](residual-dependency-edge-gate.md) separates **actual source membership** from **new duality** after substitution:
