@@ -59,7 +59,7 @@ theorem ScopedTerm.ground_absent
 /-- A solvable equation between TWO ground source terms must already
 be literally equal. Thus identity substitution is principal for
 every such solvable equation, independently of signature arity. -/
-theorem ScopedEquation.principalGroundGround
+noncomputable def ScopedEquation.principalGroundGround
     (lhs rhs : ScopedTerm σ V)
     (hl : ScopedTerm.Ground lhs)
     (hr : ScopedTerm.Ground rhs)
@@ -68,7 +68,10 @@ theorem ScopedEquation.principalGroundGround
         (⟨lhs, rhs⟩ : ScopedEquation σ V)) :
     ScopedEquation.PrincipalUnifier
       (⟨lhs, rhs⟩ : ScopedEquation σ V) := by
-  obtain ⟨θ, hθ⟩ := hs
+  classical
+  let θ := Classical.choose hs
+  have hθ : ScopedEquation.Satisfied θ
+      (⟨lhs, rhs⟩ : ScopedEquation σ V) := Classical.choose_spec hs
   have he : lhs = rhs := by
     calc
       lhs = ScopedTerm.subst θ lhs :=
