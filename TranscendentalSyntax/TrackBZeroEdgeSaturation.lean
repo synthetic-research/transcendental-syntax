@@ -72,7 +72,8 @@ theorem zeroEdge_embeds_in_chosen
   by_cases h0 : i = 0
   · refine ⟨true, δ, diagram true, rfl, rfl, ⟨?_⟩⟩
     apply zeroEdgeEmbedding δ hz root true (0 : Fin 2)
-    simpa [i, diagram, presented, graphMap] using h0
+    change i = 0
+    exact h0
   · by_cases h1 : i = 1
     · refine ⟨true, δ, diagram true, rfl, rfl, ⟨?_⟩⟩
       apply zeroEdgeEmbedding δ hz root true (1 : Fin 2)
