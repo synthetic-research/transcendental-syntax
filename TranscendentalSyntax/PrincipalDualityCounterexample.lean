@@ -544,7 +544,7 @@ def diagramRetainedPrincipal :
     ScopedEquation.PrincipalUnifier
       (δ.underlyingEquation (1 : Fin 2)) where
   substitution := diagramMgu
-  solves := diagramMgu_solves_selected
+  solves := diagramMgu_solves_retained
   principal := by
     intro η hη
     refine ⟨η, ?_⟩
