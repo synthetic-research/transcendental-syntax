@@ -29,7 +29,7 @@ theorem objective_prefix : δ.ObjectivePrefixOnly := by
     · exact Or.inr (Fin.ext h)
   rcases he with h | h
   · subst e
-    refine ⟨true, 0, (by change True; trivial),
+    refine ⟨true, 0, (by rfl),
       (fun _ => .var 0), (fun _ => .var 0),
       ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rfl
@@ -41,7 +41,7 @@ theorem objective_prefix : δ.ObjectivePrefixOnly := by
     · trivial
     · trivial
   · subst e
-    refine ⟨true, 0, (by change True; trivial),
+    refine ⟨true, 0, (by rfl),
       (fun _ => .var 0), (fun _ => .var 1),
       ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rfl
