@@ -42,8 +42,6 @@ private theorem unselectable_zero
     simp [centre, a, HasSelectedColour]
   intro hc
   apply hn
-  apply (hasSelectedColour_rename C (ρ 0).forward
-    (centre (0 : Fin 2))).mp
   rw [hv] at hc
   have hren :
       HasSelectedColour C
