@@ -218,16 +218,30 @@ theorem DiagramOver.canonicalRetainedRay_exists_with_value
   have hv := δ.retainedEdge_newVertex_eq e₀ indices e side
   unfold DiagramOver.canonicalResidualVertexLabel
   rw [hv]
+  unfold DiagramOver.canonicalResidualConstellation
+    DiagramOver.canonicalResidualRawStar
   by_cases hloop : δ.diagram.presentation.graph.source e₀ =
       δ.diagram.presentation.graph.target e₀
-  · simpa [DiagramOver.canonicalResidualConstellation,
-        DiagramOver.canonicalResidualRawStar, hloop] using
-      (δ.loopRetainedRay_exists_with_value hi e₀ hloop θ
-        (indices.edge.forward e) side)
-  · simpa [DiagramOver.canonicalResidualConstellation,
-        DiagramOver.canonicalResidualRawStar, hloop] using
-      (δ.nonloopRetainedRay_exists_with_value hi e₀ hloop θ
-        (indices.edge.forward e) side)
+  · have hF :
+        (if h : δ.diagram.presentation.graph.source e₀ =
+            δ.diagram.presentation.graph.target e₀ then
+          δ.loopCanonicalRawStar e₀ h θ
+         else δ.nonloopCanonicalRawStar e₀ θ) =
+            δ.loopCanonicalRawStar e₀ hloop θ := by
+      simp [hloop]
+    rw [hF]
+    exact δ.loopRetainedRay_exists_with_value hi e₀ hloop θ
+      (indices.edge.forward e) side
+  · have hF :
+        (if h : δ.diagram.presentation.graph.source e₀ =
+            δ.diagram.presentation.graph.target e₀ then
+          δ.loopCanonicalRawStar e₀ h θ
+         else δ.nonloopCanonicalRawStar e₀ θ) =
+            δ.nonloopCanonicalRawStar e₀ θ := by
+      simp [hloop]
+    rw [hF]
+    exact δ.nonloopRetainedRay_exists_with_value hi e₀ hloop θ
+      (indices.edge.forward e) side
 
 /-- A genuine source IndexedRay selected *from the mathematically
 certified existence theorem*, with full coloured old-edge provenance.
