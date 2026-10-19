@@ -12,6 +12,8 @@ The next language of comparison should therefore not assume two contracted diagr
 
 **`externalJointRealizable_iff`** proves that choosing a different mathematically principal global solution of the same actual source diagram does not change which complete external assignments are realizable. It relies on the already-checked mutual universal factorizations from #74 and `ScopedTerm.substAcross_comp`, not on naive inverse scope relabeling. This holds for arbitrary W, arbitrary constructor arity and all fully coloured source terms, including variables and nested signed heads.
 
+The `substAcross_sameScope` and `externalJoint_self_iff` theorems additionally prove **conservativity**: choosing the diagram's own variable scope recovers the previously verified #74 `JointRealizable` relation, using the very same uniform substitution. The new observer interface does not silently weaken or strengthen the earlier notion when the scope is unchanged.
+
 ## Actual two-step source paths and the ground contextual theorem
 
 The ground portion of the original diagram's interface is `DiagramOver.GroundFreePort`: true original *occurrence-indexed* free rays whose complete **fully coloured** source term has no variables. `originalGroundTarget` represents their original term in a shared external scope `Unit`, through the injective source `ScopeCode.forFin`.
