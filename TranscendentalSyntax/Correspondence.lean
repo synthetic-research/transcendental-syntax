@@ -1268,4 +1268,33 @@ theorem ScopedEquation.singleMGUExists_fromCertifiedBinary
     (ScopedEquation.certifiedBinaryMGU_grammar code)
 
 
+
+/-- Every finite jointly solvable family of genuine scoped source
+equations has a principal solution, including duplicate equations
+indexed by distinct diagram edges. This instantiates the existing
+finite-family induction with the now-established singleton theorem. -/
+theorem ScopedEquation.principalFamily_exists_certified
+    (code : ScopeCode V) (n : Nat)
+    (P : Fin n → ScopedEquation σ V)
+    (h : ScopedEquation.FamilySolvable P) :
+    Nonempty (ScopedEquation.PrincipalFamilySolution P) := by
+  classical
+  exact ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
+    (ScopedEquation.singleMGUExists_fromCertifiedBinary code) n P h
+
+/-- Every correct 2022-style source diagram has a principal solution
+of its complete occurrence-scoped, edge-indexed underlying problem,
+without the earlier standalone single-equation MGU hypothesis.
+This is a unification theorem, not an unrestricted fusion theorem. -/
+theorem DiagramOver.principalProblemSolution_exists_certified
+    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A) (hc : δ.correct2022) :
+    Nonempty δ.PrincipalProblemSolution := by
+  classical
+  let code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount) :=
+    ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+  exact δ.principalProblemSolution_exists_of_singleMGU hc
+    (ScopedEquation.singleMGUExists_fromCertifiedBinary code)
+
+
 end TranscendentalSyntax.SourceStellar
