@@ -145,17 +145,15 @@ theorem rayInjective_unique_incident
         (δ.diagram.presentation.leftPort k).position⟩ :
           RayPort δ.diagram.presentation.graph) =
           ⟨v, chosenPosition δ v⟩
-      apply RayPort.ext
-      · exact hs
-      · exact (hl k).trans (congrArg (chosenPosition δ) hs)
+      exact congrArg₂ RayPort.mk hs
+        ((hl k).trans (congrArg (chosenPosition δ) hs))
     · right
       change (⟨δ.diagram.presentation.graph.target k,
         (δ.diagram.presentation.rightPort k).position⟩ :
           RayPort δ.diagram.presentation.graph) =
           ⟨v, chosenPosition δ v⟩
-      apply RayPort.ext
-      · exact ht
-      · exact (hr k).trans (congrArg (chosenPosition δ) ht)
+      exact congrArg₂ RayPort.mk ht
+        ((hr k).trans (congrArg (chosenPosition δ) ht))
   exact hi ⟨v, chosenPosition δ v⟩ e f (used e he) (used f hf)
 
 /-- A global, unbounded structural edge census: *if* a connected
