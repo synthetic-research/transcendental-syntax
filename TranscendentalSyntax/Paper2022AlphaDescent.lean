@@ -125,6 +125,40 @@ theorem DiagramOver.paper2022_coherentAlpha_agreement
       exact congrArg some
         (hcoherent old.val old.property.1 old.property.2).symm
 
+/-- The coherent alpha-stability premise is EXACTLY the full raw-star
+agreement property required by the strict canonical old-label policy,
+after permitting one source-template renaming family. This iff does
+not quantify over arbitrary other source labels or per-occurrence
+instantiation. -/
+theorem DiagramOver.paper2022_coherentAlpha_agreement_iff
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (ρ : Nat → VariablePermutation) :
+    (∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
+      δ.paper2022AlphaFusionRaw
+        (δ.canonicalResidualRawStar e₀ θ) ρ
+        (δ.shiftedContractionVertexLabel e₀ w) =
+      δ.canonicalResidualConstellation e₀ θ
+        (δ.occurrenceContractedVertexLabel e₀ w)) ↔
+      δ.Paper2022UntouchedCoherentAlpha e₀ θ ρ := by
+  constructor
+  · intro hagree v hv hw
+    have h := hagree (Sum.inl ⟨v, hv, hw⟩)
+    change δ.paper2022AlphaFusionRaw
+      (δ.canonicalResidualRawStar e₀ θ) ρ
+        (δ.diagram.presentation.map.vertex v + 1) =
+      δ.occurrenceExpandedConstellation θ
+        (δ.canonicalResidualRawStar e₀ θ) (v.val + 1) at h
+    rw [δ.paper2022AlphaFusionRaw_succ,
+      δ.occurrenceRawStar_found v,
+      δ.occurrenceExpanded_oldVertex θ
+        (δ.canonicalResidualRawStar e₀ θ) v] at h
+    exact (Option.some.inj h).symm
+  · intro hcoherent
+    exact δ.paper2022_coherentAlpha_agreement e₀ θ ρ hcoherent
+
 /-- Strict untouched stability from #45 is a special case of
 coherent alpha-stability (identity permutation at every template). -/
 theorem DiagramOver.paper2022_strict_implies_coherentAlpha
