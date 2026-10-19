@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ScopedElementaryUnification
+import TranscendentalSyntax.Paper2022PrincipalResidual
 
 /-!
 # Study 54 — full MGU-existence theorem for nullary signatures
