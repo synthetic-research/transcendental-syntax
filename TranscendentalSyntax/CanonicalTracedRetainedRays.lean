@@ -17,6 +17,19 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
+/-- Transport a proof-carrying IndexedRay existential across equality
+of its SOURCE label. The predicate records only the ray's full
+coloured value and natural finite position, both invariant under
+the proof-irrelevant equality transport. -/
+theorem IndexedRay.exists_sourceIndex_transport
+    {Φ : RawConstellation σ} {i j : Nat}
+    (h : i = j)
+    (P : Term σ → Nat → Prop)
+    (hex : ∃ r : IndexedRay Φ j, P r.value r.index.val) :
+    ∃ r : IndexedRay Φ i, P r.value r.index.val := by
+  cases h
+  exact hex
+
 /-- An IndexedRay exists for each retained edge end on the actual
 new finite multigraph. The ray has full coloured original-value
 provenance and its index decodes to that ORIGINAL endpoint port.
@@ -105,7 +118,25 @@ theorem DiagramOver.canonicalRetainedRay_exists_traced
       rw [hF]
       exact δ.nonloopRetainedRay_exists_traced hi e₀ indices hloop θ
         (indices.edge.forward e) side
-  simpa only [hlabel, hvb] using hlocal
+  let P : Term σ → Nat → Prop := fun value position =>
+    value = (ScopedTerm.subst θ
+      (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side)).toSource
+        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
+    δ.canonicalPortDecode e₀ indices ⟨newV, position⟩ =
+      some (δ.portAtEdgeSide (indices.edge.forward e).val side)
+  have htraced :
+      ∃ r : IndexedRay (δ.canonicalResidualConstellation e₀ θ)
+          (δ.occurrenceContractedVertexLabel e₀
+            (δ.diagram.presentation.graph.contractVertex e₀ p.vertex)),
+        P r.value r.index.val := by
+    obtain ⟨ray, hvalue, htrace⟩ := hlocal
+    refine ⟨ray, hvalue, ?_⟩
+    change δ.canonicalPortDecode e₀ indices
+      ⟨newV, ray.index.val⟩ =
+        some (δ.portAtEdgeSide (indices.edge.forward e).val side)
+    rw [hvb]
+    exact htrace
+  exact IndexedRay.exists_sourceIndex_transport hlabel P htraced
 
 /-- The actual selected new source ray is chosen from a certificate
 that includes the canonical old-port trace, not just from a ray
