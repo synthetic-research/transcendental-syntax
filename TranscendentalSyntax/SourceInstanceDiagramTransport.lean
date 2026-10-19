@@ -123,4 +123,14 @@ def PresentedDiagram.InstanceRelabelling.toPresentedDiagram
         exact d.rayLinksSimple.2 e f hne
   }
 
+
+/-- The transported diagram is also a genuine diagram over the
+alpha-quotient of the NEW source, without equating the old and new
+constellation quotient or silently changing the source index policy. -/
+def PresentedDiagram.InstanceRelabelling.toDiagramOver
+    {d : PresentedDiagram Φ A} {Φ' : RawConstellation σ}
+    (c : d.InstanceRelabelling Φ') :
+    DiagramOver (quotientOfRaw Φ') A :=
+  presentedDiagramOver c.toPresentedDiagram
+
 end TranscendentalSyntax.SourceStellar
