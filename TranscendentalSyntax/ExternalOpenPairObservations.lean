@@ -28,7 +28,7 @@ namespace TranscendentalSyntax.SourceStellar
 The target terms may live in an unrelated variable scope W. A
 SINGLE heterogeneous substitution must match BOTH selected real
 free-ray occurrences simultaneously. -/
-def DiagramOver.PrincipalProblemSolution.ExternalPairRealizable
+def DiagramOver.PrincipalProblemSolution.ExternalPairRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
@@ -44,15 +44,15 @@ def DiagramOver.PrincipalProblemSolution.ExternalPairRealizable
 has precisely the same heterogeneous paired contextual behavior.
 The proof has a *single witness across both observations* in both
 directions, not independent existential marginal substitutions. -/
-theorem DiagramOver.PrincipalProblemSolution.externalPairRealizable_iff
+theorem DiagramOver.PrincipalProblemSolution.externalPairRealisable_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u v : δ.PrincipalProblemSolution)
     (p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
     {W : Type}
     (a b : ScopedTerm σ W) :
-    u.ExternalPairRealizable p q a b ↔
-      v.ExternalPairRealizable p q a b := by
+    u.ExternalPairRealisable p q a b ↔
+      v.ExternalPairRealisable p q a b := by
   obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ :=
     u.actualisations_mutual_instances v
   constructor
@@ -117,7 +117,7 @@ theorem DiagramOver.PrincipalProblemSolution.externalPair_all_of_distinct_vars
     (hq : u.actualisation q = ScopedTerm.var w y)
     (hne : (v, x) ≠ (w, y))
     {W : Type} (a b : ScopedTerm σ W) :
-    u.ExternalPairRealizable p q a b := by
+    u.ExternalPairRealisable p q a b := by
   classical
   have hnot : ¬ (w = v ∧ y = x) := by
     intro hh
@@ -148,7 +148,7 @@ theorem DiagramOver.PrincipalProblemSolution.externalPair_shared_iff
     (hp : u.actualisation p = ScopedTerm.var v x)
     (hq : u.actualisation q = ScopedTerm.var v x)
     {W : Type} (a b : ScopedTerm σ W) :
-    u.ExternalPairRealizable p q a b ↔ a = b := by
+    u.ExternalPairRealisable p q a b ↔ a = b := by
   constructor
   · rintro ⟨η, ha, hb⟩
     rw [hp] at ha
@@ -194,7 +194,7 @@ This is a genuine non-ground test, since both outputs are variables. -/
 theorem every_external_pair_for_canonical
     {W : Type}
     (a b : ScopedTerm _ W) :
-    RepeatedOccurrenceFreeRays.principal.ExternalPairRealizable
+    RepeatedOccurrenceFreeRays.principal.ExternalPairRealisable
       left right a b := by
   exact RepeatedOccurrenceFreeRays.principal.externalPair_all_of_distinct_vars
     left right (1 : Fin 3) (1 : Fin 3) 0 1
@@ -209,17 +209,17 @@ theorem every_external_pair_for_any_principal
     (u : δ.PrincipalProblemSolution)
     {W : Type}
     (a b : ScopedTerm _ W) :
-    u.ExternalPairRealizable left right a b := by
-  exact (RepeatedOccurrenceFreeRays.principal.externalPairRealizable_iff
+    u.ExternalPairRealisable left right a b := by
+  exact (RepeatedOccurrenceFreeRays.principal.externalPairRealisable_iff
     u left right a b).mp (every_external_pair_for_canonical a b)
 
 /-- In the shared external scope Unit, a context can demand two
 DISTINCT variable results at once. The actual source's two open free
 occurrences satisfy it; a hypothetical output that identified them
 as a single variable could not pass the same simultaneous test. -/
-theorem two_distinct_external_variables_are_simultaneously_realizable
+theorem two_distinct_external_variables_are_simultaneously_realisable
     (u : δ.PrincipalProblemSolution) :
-    u.ExternalPairRealizable left right
+    u.ExternalPairRealisable left right
       (ScopedTerm.var () 0) (ScopedTerm.var () 1) :=
   every_external_pair_for_any_principal u _ _
 

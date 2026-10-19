@@ -2,7 +2,7 @@
 
 ## Research checkpoint (B0.2/B0.3)
 
-Merged PR #75 defined `ExternalJointRealizable`, using ONE substitution from a source diagram's occurrence-scoped variables into a common external observer's variable scope. It proved a complete ground-free-ray contextual equivalence for the two real Eng–Seiller 2022 Φ+φ contraction orders, but **not** for variable-bearing output rays.
+Merged PR #75 defined `ExternalJointRealisable`, using ONE substitution from a source diagram's occurrence-scoped variables into a common external observer's variable scope. It proved a complete ground-free-ray contextual equivalence for the two real Eng–Seiller 2022 Φ+φ contraction orders, but **not** for variable-bearing output rays.
 
 Merged PR #74 had already demonstrated that different genuine global principal solutions of the SAME connected two-edge source diagram can print different variable names on the same free port while having equivalent joint behavior. Therefore literal principal-output equality is not the right general target.
 
@@ -10,12 +10,12 @@ The concurrently active Track A2 [PR #68](https://github.com/synthetic-research/
 
 ## The mathematical observation and criterion
 
-`PrincipalProblemSolution.ExternalPairRealizable u p q a b` means a **single** heterogeneous substitution to an arbitrary common target scope W simultaneously maps actual free-port `p` to target a and port `q` to target b. Unlike two separately existential unary tests, it captures whether output positions share a variable.
+`PrincipalProblemSolution.ExternalPairRealisable u p q a b` means a **single** heterogeneous substitution to an arbitrary common target scope W simultaneously maps actual free-port `p` to target a and port `q` to target b. Unlike two separately existential unary tests, it captures whether output positions share a variable.
 
 The new source-only module `TranscendentalSyntax/ExternalOpenPairObservations.lean` proves:
 
-- `externalPairRealizable_iff`: the *complete heterogeneous paired contextual relation* is invariant under changing the principal whole-diagram substitution. Its proof uses universal principal factorization in both directions and composes exactly one uniform substitution over both free-ray terms.
-- `externalPair_all_of_distinct_vars`: if the chosen principal outputs are distinct scoped variable occurrences `(v,x) ≠ (w,y)`, then **every** pair of target terms `(a,b)` is jointly realizable, for ANY external type W. No ground constants, finite-model assumptions or target-scope cardinality hypotheses are needed.
+- `externalPairRealisable_iff`: the *complete heterogeneous paired contextual relation* is invariant under changing the principal whole-diagram substitution. Its proof uses universal principal factorization in both directions and composes exactly one uniform substitution over both free-ray terms.
+- `externalPair_all_of_distinct_vars`: if the chosen principal outputs are distinct scoped variable occurrences `(v,x) ≠ (w,y)`, then **every** pair of target terms `(a,b)` is jointly realisable, for ANY external type W. No ground constants, finite-model assumptions or target-scope cardinality hypotheses are needed.
 - `externalPair_shared_iff`: if both output ports contain the **same** scoped variable occurrence, their paired contextual test succeeds **if and only if** a=b. This supplies a distinguishing observation separating independent from shared support.
 
 Both conditions are on the actual fully coloured **free-ray output terms**, not on latent variables elsewhere in the source diagram. They target precisely the output-support question left open by A2's global scope-back noninjectivity.
@@ -28,7 +28,7 @@ The source fixture in `RepeatedOccurrenceFreeRays.lean` is a genuine correct2022
 
 `every_external_pair_for_canonical` proves that ONE substitution can simultaneously assign **any** external targets `(a,b)` to these two actual free ports, even if the observer's variable scope W differs from the source's internal `Fin 3`. The stronger `every_external_pair_for_any_principal` proves the same for EVERY mathematically principal solution of this genuine diagram, not only the representative chosen in earlier fixtures.
 
-`two_distinct_external_variables_are_simultaneously_realizable` gives an explicit distinguishing context in an external `Unit` variable scope, requiring two different variable outputs `var () 0` and `var () 1`; any output that erroneously identifies the two ports with one variable would necessarily fail this test, by `externalPair_shared_iff`.
+`two_distinct_external_variables_are_simultaneously_realisable` gives an explicit distinguishing context in an external `Unit` variable scope, requiring two different variable outputs `var () 0` and `var () 1`; any output that erroneously identifies the two ports with one variable would necessarily fail this test, by `externalPair_shared_iff`.
 
 ## Actual two-step physical terminal reduction
 

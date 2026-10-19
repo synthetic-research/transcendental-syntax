@@ -53,15 +53,15 @@ Lean theorem `literal_open_principal_output_not_canonical` proves this inequalit
 `SourceJointActualisationBehaviour.lean` defines
 
 ```text
-JointRealizable(u, target) iff
+JointRealisable(u, target) iff
     there exists ONE substitution θ such that
     for every genuinely free occurrence p,
     subst θ (u.actualisation p) = target(p).
 ```
 
-This is not merely a family of separate existential substitutions. It preserves shared-variable coherence across the entire indexed free-port family. `jointRealizable_iff` proves for **any** two principal solutions of the **SAME** source diagram that they accept exactly the same joint target families. The proof composes both universal factorizations with source term substitution, using ONE transformation across every port.
+This is not merely a family of separate existential substitutions. It preserves shared-variable coherence across the entire indexed free-port family. `jointRealisable_iff` proves for **any** two principal solutions of the **SAME** source diagram that they accept exactly the same joint target families. The proof composes both universal factorizations with source term substitution, using ONE transformation across every port.
 
-`PairRealizable` is the corresponding two-port test, and `pairRealizable_iff` proves its representative invariance.
+`PairRealisable` is the corresponding two-port test, and `pairRealisable_iff` proves its representative invariance.
 
 ## Actual connected open-variable example
 
