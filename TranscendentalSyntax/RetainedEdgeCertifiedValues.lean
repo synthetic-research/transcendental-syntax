@@ -84,8 +84,17 @@ theorem DiagramOver.nonloopRetainedRay_exists_with_value
       exact δ.diagram.presentation.graph.contractVertex_source e₀
     rw [hc]
     refine ⟨δ.nonloopCanonicalIndexedRay e₀ θ q, ?_⟩
-    rw [δ.nonloopCanonicalIndexedRay_value,
-      δ.fusedStarRay_matches_oldEdgeEnd e₀ θ q e.val side hq]
+    calc
+      (δ.nonloopCanonicalIndexedRay e₀ θ q).value =
+          (δ.fusedStarRay e₀ θ q).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) :=
+        δ.nonloopCanonicalIndexedRay_value e₀ θ q
+      _ = (ScopedTerm.subst θ
+          (δ.oldEdgeSideScopedTerm e.val side)).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) :=
+        congrArg (fun t => t.toSource
+          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
+          (δ.fusedStarRay_matches_oldEdgeEnd e₀ θ q e.val side hq)
   · by_cases ht : p.vertex = δ.diagram.presentation.graph.target e₀
     · have hp := δ.retainedEndpoint_is_nonloopSurvivor hi e₀ hne
           e side (Or.inr ht)
@@ -150,8 +159,17 @@ theorem DiagramOver.loopRetainedRay_exists_with_value
       exact δ.diagram.presentation.graph.contractVertex_source e₀
     rw [hc]
     refine ⟨δ.loopCanonicalIndexedRay e₀ hloop θ q, ?_⟩
-    rw [δ.loopCanonicalIndexedRay_value,
-      δ.loopFusedRay_matches_oldEdgeEnd e₀ hloop θ q e.val side hq]
+    calc
+      (δ.loopCanonicalIndexedRay e₀ hloop θ q).value =
+          (δ.loopFusedRay e₀ hloop θ q).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) :=
+        δ.loopCanonicalIndexedRay_value e₀ hloop θ q
+      _ = (ScopedTerm.subst θ
+          (δ.oldEdgeSideScopedTerm e.val side)).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) :=
+        congrArg (fun t => t.toSource
+          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
+          (δ.loopFusedRay_matches_oldEdgeEnd e₀ hloop θ q e.val side hq)
   · have ht : p.vertex ≠ δ.diagram.presentation.graph.target e₀ := by
       intro he
       exact hs (he.trans hloop.symm)
@@ -191,15 +209,16 @@ theorem DiagramOver.canonicalRetainedRay_exists_with_value
   have hv := δ.retainedEdge_newVertex_eq e₀ indices e side
   unfold DiagramOver.canonicalResidualVertexLabel
   rw [hv]
-  unfold DiagramOver.canonicalResidualConstellation
-    DiagramOver.canonicalResidualRawStar
-  split
-  next hloop =>
-    exact δ.loopRetainedRay_exists_with_value hi e₀ hloop θ
-      (indices.edge.forward e) side
-  next hne =>
-    exact δ.nonloopRetainedRay_exists_with_value hi e₀ hne θ
-      (indices.edge.forward e) side
+  by_cases hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀
+  · simpa only [DiagramOver.canonicalResidualConstellation,
+        DiagramOver.canonicalResidualRawStar, dif_pos hloop] using
+      (δ.loopRetainedRay_exists_with_value hi e₀ hloop θ
+        (indices.edge.forward e) side)
+  · simpa only [DiagramOver.canonicalResidualConstellation,
+        DiagramOver.canonicalResidualRawStar, dif_neg hloop] using
+      (δ.nonloopRetainedRay_exists_with_value hi e₀ hloop θ
+        (indices.edge.forward e) side)
 
 /-- A genuine source IndexedRay selected *from the mathematically
 certified existence theorem*, with full coloured old-edge provenance.
