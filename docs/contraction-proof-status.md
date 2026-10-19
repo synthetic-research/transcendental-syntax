@@ -30,6 +30,16 @@ See [canonical source value provenance](canonical-source-value-provenance.md). T
 
 The `CanonicalCertifiedResidualGates` constructor consequently builds a true residual source `PresentedDiagram`/quotient diagram from **only** source-prefix/plain syntax and port reflection conditions. For the explicitly declared `ObjectivePrefixOnly` sublanguage of Eng–Seiller 2022, `principal_certifiedResidual_prefixRays` derives the new source-prefix condition from ORIGINAL linked source ray syntax and plain-valued principal unification, leaving **one** explicitly unproved source-index reflection field in `CanonicalObjectivePortReflection`. That field requires carrying original finite PORT positions through the value-certified source-ray choice; duplicate ray terms preclude inferring it merely from coloured term equality. The occurrence-expanded constellation is still a candidate source index policy, not an assertion of literal thesis §49.33 equivalence.
 
+## Concrete objective-prefix residual source diagram (PR #42)
+
+[Full position-certified contraction audit](canonical-port-traced-objective-contraction.md).
+
+The last **canonical source-index/port reflection** gate of PR #41 is now proved in the occurrence-expanded reconstruction. `CanonicalPortDecoder` provides an explicit inverse from the actual NEW Fin-graph source ray port to its original graph **occurrence** and finite ray position; it treats fused non-loop two-star positions and selected self-loop one-star positions separately. `TracedRetainedSourceRays` and `CanonicalTracedRetainedRays` prove all retained edge ends carry actual source `IndexedRay` membership, full coloured substituted/reified original values, and **the exact inverse port trace simultaneously**. New-port equality therefore reflects old-port equality, irrespective of duplicate-valued rays and surviving parallel edges.
+
+`objectiveCanonicalResidualCarrier`, `objectiveCanonicalResidualPresentedDiagram` and `objectiveCanonicalResidualDiagramOver` then reconstruct a **genuine connected residual source diagram** using only ORIGINAL `correct2022`, original `DiagramRayInjective`, the explicit original `ObjectivePrefixOnly` sublanguage condition, and a selected *mathematical principal MGU*. No arbitrary source star/ray, source vertex label, post-fusion syntax, erased unification, residual Dual, or new-port reflection is assumed. The contracted finite graph is numbered canonically.
+
+**Still open (source fidelity, not this new carrier's construction):** equivalence between the occurrence-expanded raw constellation and the thesis's literal §49.33 source-template mutation; existence of a selected principal unifier for all relevant signatures; passage to unrestricted nested-colour syntax (which has a proved obstruction outside the prefix-only fragment); and any broader iterated normalization or actualisation statements. Thus this is **not yet an assertion that the published source theorem is proved exactly as printed**. Issue #30 remains open for the corresponding source-comparison research.
+
 ## New residual-edge audit (19 October 2026)
 
 [Residual dependency-edge proof gate](residual-dependency-edge-gate.md) separates **actual source membership** from **new duality** after substitution:
