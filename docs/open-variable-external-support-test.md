@@ -12,7 +12,7 @@ The concurrently active Track A2 [PR #68](https://github.com/synthetic-research/
 
 `PrincipalProblemSolution.ExternalPairRealisable u p q a b` means a **single** heterogeneous substitution to an arbitrary common target scope W simultaneously maps actual free-port `p` to target a and port `q` to target b. Unlike two separately existential unary tests, it captures whether output positions share a variable.
 
-The new source-only module `Experiments/ExternalOpenPairObservations.lean` proves:
+The new source-only module `TranscendentalSyntax/ExternalOpenPairObservations.lean` proves:
 
 - `externalPairRealisable_iff`: the *complete heterogeneous paired contextual relation* is invariant under changing the principal whole-diagram substitution. Its proof uses universal principal factorization in both directions and composes exactly one uniform substitution over both free-ray terms.
 - `externalPair_all_of_distinct_vars`: if the chosen principal outputs are distinct scoped variable occurrences `(v,x) ≠ (w,y)`, then **every** pair of target terms `(a,b)` is jointly realisable, for ANY external type W. No ground constants, finite-model assumptions or target-scope cardinality hypotheses are needed.

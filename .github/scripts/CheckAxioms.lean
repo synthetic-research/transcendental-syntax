@@ -14,6 +14,10 @@ Run from the repository root after `lake build` and
 `lake build TranscendentalSyntax.Correspondence`:
 
     lake env lean --run .github/scripts/CheckAxioms.lean
+
+Extra module names on the command line are imported and audited too, if they
+lie in an audited library. CI uses this to check that the audit reports a
+planted `sorry`.
 -/
 
 open Lean
@@ -30,10 +34,11 @@ instance : MonadEnv (StateM Environment) where
   getEnv := get
   modifyEnv := modify
 
-def main : IO UInt32 := do
+def main (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := `Calibration }, { module := `Experiments },
-    { module := `TranscendentalSyntax.Correspondence }] {} 0
+  let extra := args.toArray.map fun a => ({ module := a.toName } : Import)
+  let env ← importModules (#[{ module := `Calibration }, { module := `Experiments },
+    { module := `TranscendentalSyntax.Correspondence }] ++ extra) {} 0
   let names := env.header.moduleNames
   let mut count := 0
   let mut failures := 0

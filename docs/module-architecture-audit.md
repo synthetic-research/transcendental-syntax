@@ -2,7 +2,7 @@
 
 Status: **structural research refactor**, 18 October 2026, PR #23 (merged). This is not a theorem of source adequacy or a declaration that the research calculus has been definitively selected.
 
-Later layout, 19 October 2026: the fixtures and counterexamples in the table below (`AlphaCounterexamples`, `DualitySubstitutionCounterexample`, `PrincipalDualityCounterexample`, `Examples` and `SaturationExamples`) now live in the `Calibration` library. `DiagramClassRenaming`, `ContractionSourceLabels` and `FusionConstellation` were removed as superseded. The README's research modules section describes the current layout.
+Later layout, 19 October 2026: the fixtures, counterexamples and source diagnostics in the table below (`AlphaCounterexamples`, `DualitySubstitutionCounterexample`, `PrincipalDualityCounterexample`, `Examples`, `SaturationExamples` and `ContractionSourceLabels`) now live in the `Calibration` library. `FusionConstellation` was removed as an obsolete operational candidate. The README's research modules section describes the current layout.
 
 ## Decision
 

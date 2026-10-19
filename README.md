@@ -9,18 +9,21 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
 - **Primary mathematical research:** the evolving formalisation is located
   directly under `TranscendentalSyntax/*.lean`, with conceptual filenames
   such as `Syntax.lean`, `Diagrams.lean` and `UnderlyingEquations.lean`.
-  It holds the core definitions of the source calculus and the results that
-  serve a research target in [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58).
+  It holds the source calculus's definitions, notions defined from them, and
+  general theorems about them, whether or not a research target in
+  [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58)
+  uses them yet.
   No `SourceStellar*` filename prefix or intermediary `Stellar/` directory
   is needed. Source versions and unresolved definitional choices are
   documented and made mathematically explicit, not hidden by the file layout.
-- **Calibration:** `Calibration/*.lean` holds fixtures and counterexamples
-  anchored in the sources, such as the papers' own examples and tests of a
-  source definition. The aggregate `Calibration.lean` imports them all.
-- **Experiments:** `Experiments/*.lean` holds candidate notions and special
-  cases that the sources do not contain. The aggregate `Experiments.lean`
-  imports them all. A module moves into the primary library once it serves a
-  research target.
+- **Calibration:** `Calibration/*.lean` tests the sources' own definitions
+  and claims: the papers' worked examples, counterexamples and diagnostics
+  for a printed definition or claim, and fixtures about specific diagrams.
+  The aggregate `Calibration.lean` imports them all.
+- **Experiments:** `Experiments/*.lean` holds candidate operations,
+  semantics or premises that the sources do not define, such as alternative
+  colour erasures, and results stated in terms of them. The aggregate
+  `Experiments.lean` imports them all.
 - **Provisional legacy:** `TranscendentalSyntax/FiniteModel/` contains the
   earlier Studies 20–21 operational experiments. Their theorems remain
   valid **within their stated restricted model**, but their adequacy to
@@ -41,12 +44,17 @@ or `Experiments`, and `Calibration` must not import `Experiments`. CI
 enforces these dependency boundaries. No claim about the substantive
 correctness of the old model follows from them.
 
-Modules removed as superseded can be read at commit
+A module that nothing uses is not thereby superseded. Two modules were
+removed, each for a stated reason, and can be read at commit
 [`902a59b`](https://github.com/synthetic-research/transcendental-syntax/tree/902a59b/TranscendentalSyntax):
-`CanonicalPortTraceInjectivity`, `ColouredResidualRealisation`,
-`ContractionSourceLabels`, `DiagramClassRenaming`, `FusionConstellation`,
-`FusionFreeRayNaturality`, `FusionSourceRayBridge`, `Paper2022AlphaDescent`
-and `Paper2022AlphaExperiment`.
+- `CanonicalPortTraceInjectivity`: replaced by
+  `DiagramOver.canonicalPortDecode_injective_on_some`
+  (`Paper2022PortDecoderUnique.lean`). That theorem proves the same
+  collision-freedom, for the decoder the residual diagram actually uses, in
+  both the loop and non-loop cases.
+- `FusionConstellation`: an obsolete operational candidate. Its +1-shifted
+  candidate constellations were replaced by the occurrence-expanded
+  constellation and by ES2022's Φ+φ inventory (`paper2022FusionRaw`).
 
 **Namespace scope:** source PR #23 (merged 19 October 2026) reorganised **module ownership and imports**,
 including moving the unchanged duality declarations out of diagram formation,
@@ -88,11 +96,19 @@ example; see [the explicit source-indexing audit](docs/fusion-ray-link-identity.
 *literal endpoint-preserving contraction interpretation*; alternative
 operational conventions require explicit source evidence.
 
-These results
-**do not yet** establish the published graph-contraction fusion rule, a
-canonical quotient of actualised residual stars, source execution,
-principal-unifier existence for every solvable diagram, or a connection
-to the provisional `FiniteModel/` implementation. See the
+Later work goes further, within explicit restrictions.
+- For objective, ray-injective diagrams, one contraction step over ES2022's
+  non-deleting Φ+φ constellation is constructed (PR #48). Its residual is
+  proved correct, ray-injective and objective (#49–#50), with an exact
+  bijection between old and new free rays (#52).
+- Principal unifiers exist for every solvable equation family of the source
+  syntax (#60, proved in the `Correspondence` bridge).
+
+Still open: the full contraction-to-actualisation theorem (ES2022 Thm 2.25,
+thesis §49.38), a canonical quotient of actualised residual stars, source
+execution, and anything beyond the objective fragment.
+[#58](https://github.com/synthetic-research/transcendental-syntax/issues/58)
+tracks the current status. See the
 [source crosswalk](docs/source-first-2022.md) and
 [module architecture](docs/module-architecture-audit.md) for the exact
 hypotheses and open gates.

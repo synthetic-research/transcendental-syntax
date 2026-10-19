@@ -147,7 +147,7 @@ JointColouredInstance A r s :=
 
 and proves `dual_of_jointColouredInstance`, by lifting the SINGLE shared variable namespace into `Dual`'s independently refreshed even/odd namespaces. The stronger family theorem `dual_family_of_joint_coloured_solution` permits ONE shared `eta` for **every** surviving indexed edge, rather than manufacturing unrelated witness substitutions.
 
-Building on this, [`ColouredResidualRealisation.lean`](https://github.com/synthetic-research/transcendental-syntax/blob/902a59b/TranscendentalSyntax/ColouredResidualRealisation.lean) (since removed as superseded) constructs a proof-relevant `ColouredResidualCertificate` for a candidate new `RawConstellation`. Its fields include actual `IndexedRay` memberships, selected-colour tests, a shared coloured solution and its equations, and exact reflection of new edge-end port collisions into old endpoint identity. Crucially it does **NOT** include an assumed source `Dual` proof.
+Building on this, [`ColouredResidualRealisation.lean`](../Experiments/ColouredResidualRealisation.lean) constructs a proof-relevant `ColouredResidualCertificate` for a candidate new `RawConstellation`. Its fields include actual `IndexedRay` memberships, selected-colour tests, a shared coloured solution and its equations, and exact reflection of new edge-end port collisions into old endpoint identity. Crucially it does **NOT** include an assumed source `Dual` proof.
 
 The theorem/definition `ColouredResidualCertificate.toResidualEdgeRealisation` **derives** all the missing `Dual` witnesses; then `toPresentedDiagram` constructs an actual **connected simple-ray-link source graph homomorphism**, and `toDiagramOver` its α-quotient registration, subject to old ray injectivity.
 

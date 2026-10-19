@@ -43,4 +43,4 @@ Test the *open-variable support* of both actual two-step outputs against this he
 - Eng–Seiller (2022), [arXiv:2207.08465](https://arxiv.org/abs/2207.08465), Defs. 2.21–2.23 and Lemma 3.17 / Theorem 3.18. The statements here apply only to the project's stricter checked occurrence-ray-injective, objective-prefix source fragment.
 - Source fidelity ledger [#30](https://github.com/synthetic-research/transcendental-syntax/issues/30); canonical research gates [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58); A2 target [#61](https://github.com/synthetic-research/transcendental-syntax/issues/61), independently developed [PR #68](https://github.com/synthetic-research/transcendental-syntax/pull/68).
 
-No `FiniteModel` imports; no new axioms or `sorry`/`admit`. All math is source-typed and checked in `Experiments/ExternalGroundJointObservation.lean`.
+No `FiniteModel` imports; no new axioms or `sorry`/`admit`. All math is source-typed and checked in `TranscendentalSyntax/ExternalGroundJointObservation.lean`.

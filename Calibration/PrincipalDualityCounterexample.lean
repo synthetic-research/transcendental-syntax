@@ -165,6 +165,7 @@ theorem principal_breaks_retained_dual :
   have hc := congrFun heq (0 : Fin 1)
   cases hc
 
+
 /-- Selecting the h-link first destroys the f-link under the erased
 principal assignment, just as selecting f destroys h. -/
 theorem principal_breaks_selected_dual :
@@ -397,6 +398,7 @@ theorem diagram_rayInjective : DiagramRayInjective δ := by
   · exfalso
     exact differentEnds e f he s t h
 
+
 /-- The scoped substitution determined by the selected equation in
 the actual two-vertex graph: X at vertex zero becomes the *plain* g.
 All other variables retain their distinct occurrence scopes. -/
@@ -574,6 +576,8 @@ def diagramRetainedPrincipal :
     · change η v x = ScopedTerm.subst η (diagramMgu v x)
       simp [diagramMgu, h, ScopedTerm.subst]
 
+
+
 /-- Not merely the exhibited MGU: EVERY unifier of the first link's
 erased equation must send the shared left X to the plain ground g. -/
 theorem every_selected_solution_fixes_X
@@ -673,6 +677,7 @@ theorem fusedCanonicalResidual_not_dual :
     ¬ Dual A fusedLeftTerm fusedRightTerm := by
   rw [fusedLeftTerm_eq, fusedRightTerm_eq]
   exact principal_breaks_retained_dual
+
 
 /-!
 ## Reverse fusion: source-indexed surviving rays

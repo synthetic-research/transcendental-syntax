@@ -14,7 +14,7 @@ The answer is **no**, under the existing repaired objective-prefix, locally ray-
 
 ## The proof
 
-The source-only Lean module `Experiments/Paper2022GroundValueConfluence.lean` defines `Term.Ground` and proves three structural lemmas:
+The source-only Lean module `TranscendentalSyntax/Paper2022GroundValueConfluence.lean` defines `Term.Ground` and proves three structural lemmas:
 
 - `ScopedTerm.fromTerm_ground_iff`: placing a raw source term into any occurrence scope preserves and reflects groundness.
 - `Term.ground_fromTerm_toSource`: re-scoping and reifying a ground source term returns **exactly the original source term**, regardless of the chosen scope code.

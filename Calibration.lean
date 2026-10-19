@@ -1,11 +1,14 @@
 import Calibration.AlphaCounterexamples
+import Calibration.ContractionSourceLabels
 import Calibration.DerivedStageDiagram
 import Calibration.DualitySubstitutionCounterexample
 import Calibration.DynamicPortExposure
 import Calibration.Examples
+import Calibration.ExternalOpenPairFixture
 import Calibration.HyperexecutionSelectionGate
 import Calibration.MatchableVsExecutable
 import Calibration.OneEdgeSubjectiveDiagram
+import Calibration.OpenVariablePrincipalRepresentativeFixture
 import Calibration.Paper2022TwoStepRepeatedFixture
 import Calibration.PrincipalDualityCounterexample
 import Calibration.ReinsertedChainDiagram

@@ -11,7 +11,8 @@
   bridge; `Experiments` modules must not import FiniteModel or the bridge.
 - `SourceStellar*.lean` filenames are obsolete.
 
-FiniteModel is no longer compiled, so header parsing fails closed: an
+FiniteModel is not a default library target, and CI compiles only the
+modules the bridge imports, so header parsing fails closed: an
 unterminated block comment, an `import` without a module name, or an
 `import` outside the module header is reported as a violation.
 

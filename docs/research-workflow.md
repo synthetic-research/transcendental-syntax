@@ -80,11 +80,12 @@ The project has three libraries, and each module belongs to exactly one:
 
 | Library | Contents | May import |
 | --- | --- | --- |
-| `TranscendentalSyntax` | The source calculus's core definitions, and results that serve a target | `TranscendentalSyntax` only |
-| `Calibration` | Fixtures and counterexamples anchored in the sources: the papers' own examples, and tests of a source definition | `TranscendentalSyntax`, `Calibration` |
-| `Experiments` | Candidate notions and special cases that the sources do not contain | `TranscendentalSyntax`, `Calibration`, `Experiments` |
+| `TranscendentalSyntax` | The source calculus's definitions, notions defined from them, and general theorems about them, whether or not a target uses them yet | `TranscendentalSyntax` only |
+| `Calibration` | Tests of the sources' own definitions and claims: the papers' worked examples, counterexamples and diagnostics for a printed definition or claim, and fixtures about specific diagrams | `TranscendentalSyntax`, `Calibration` |
+| `Experiments` | Candidate operations, semantics or premises that the sources do not define, and results stated in terms of them | `TranscendentalSyntax`, `Calibration`, `Experiments` |
 
-- New work that does not yet serve a target starts in `Experiments`. A module moves into `TranscendentalSyntax` once it serves a target.
+- Where a module goes depends on what its statements are about, not on whether a target uses it yet. A module that mixes general theorems with fixture-specific results or results under a candidate premise is split.
+- That nothing uses a module does not make it superseded. A PR deletes a module only when a named theorem replaces it, or when it is an operational candidate the project has retired, and says which.
 - A PR that supersedes a construction deletes it, or explains in the PR why both must stay.
 - Import only the modules you use. CI fails when a project module imports a module it references nothing from (`.github/scripts/CheckImports.lean`). An import needed for a reason the check cannot see, such as notation, ends with `-- import-check: keep`.
 - CI enforces the import rules in the table (`.github/scripts/check_import_boundary.py`).

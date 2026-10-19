@@ -29,3 +29,12 @@ jobs:
         run: lake env lean --run .github/scripts/CheckImports.lean
       - name: Audit axioms outside the root library
         run: lake env lean --run .github/scripts/CheckAxioms.lean
+      - name: Self-test the axiom audit on a planted sorry
+        run: |
+          printf 'theorem axiomAuditProbe : False := sorry\n' > Experiments/AxiomAuditProbe.lean
+          lake build Experiments.AxiomAuditProbe
+          if lake env lean --run .github/scripts/CheckAxioms.lean Experiments.AxiomAuditProbe; then
+            echo "CheckAxioms.lean did not report the planted sorry"
+            exit 1
+          fi
+          rm Experiments/AxiomAuditProbe.lean

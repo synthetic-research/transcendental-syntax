@@ -211,4 +211,5 @@ theorem source_simplicity_does_not_imply_ray_injectivity :
         fanPresentation.leftPort e1 := by decide
     exact (h e0 e1 hdifferent) hsame
 
+
 end TranscendentalSyntax.Examples
