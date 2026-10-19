@@ -47,7 +47,7 @@ private theorem unselectable_zero
     (centre (0 : Fin 2))).mp
   change HasSelectedColour C (Term.rename (ρ 0).forward
     (centre (0 : Fin 2)))
-  exact hv.symm ▸ hc
+  simpa only [s, IndexedRay.value, renameStar] using (hv ▸ hc)
 
 private theorem left_new_impossible
     (first : Bool)
