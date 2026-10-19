@@ -135,3 +135,20 @@ The earlier text above records the historical lower-bound checkpoint. Since then
 - `TrackBExactQualifiedFibre.lean` packages those results as an iff for saturated and qualified ground-a classes; its first build revealed an invalid representative-choice API, now replaced with quotient induction. `TrackBFinitePushforward.lean` proposes a bijection from `Bool` to qualified witness classes and a count of two at `a`, zero elsewhere. These last declarations are **not machine-verified until current CI completes**.
 
 The selected ray-injective diagram-class quotient is distinct from source-template port simplicity and from value equality. The source's output occurrence conventions are not fixed by this finite census; in particular, thesis §52.3's double result should not be silently treated as a formal definition of the general schedule or output quotient.
+
+
+## Source-template permutation: another witness-identity boundary
+
+The ground constellation has three indexed source slots, and slots 1 and 2 hold equal-valued negative stars. The involution `swapNegativeSource` interchanges 1 and 2 while fixing all other indices.
+
+`TrackBTemplateReindexing.lean` tests these propositions: the involution preserves the **entire raw indexed constellation as a function**; its action on source vertex labels and dependency edge labels exchanges the two canonical one-edge diagrams; their negative rays' underlying ground values are identical; nonetheless `chosenDiagram true ≠ chosenDiagram false` in the existing **source-index-preserving** `SourceDiagram` quotient. The new combined regression is awaiting CI. No new quotient is silently introduced.
+
+This produces a sharp policy distinction: counting diagrams modulo graph-vertex/edge reindexing and independent variable α-renaming can preserve two equal-valued outputs, whereas **additionally identifying automorphisms of the indexed constellation** might collapse the two witnesses unless the occurrence indices are retained separately. We have **not** proved an alternative permutation-quotient execution construction or that the published paper permits such reindexing. The thesis's §52.3 double-output example favors retaining repeated source occurrences, but does not by itself formalize a generic output-occurrence quotient.
+
+The source-fidelity audit should therefore explicitly answer:
+
+1. May a diagram isomorphism permute **source-star indices**, or only graph occurrence vertices and edges?
+2. If the source constellation is regarded up to index permutation, where are individual interaction witness occurrences retained so the thesis's two equal outputs remain distinct?
+3. Is the intended execution count a class of saturated diagrams, an event/history class, or something else? A multiset of residual values alone does not fix its preimage equivalence.
+
+The restriction to the ray-injective domain is independent of this index-permutation choice; the template-simple fan already demonstrates that source-domain selection can change which diagrams are saturated.
