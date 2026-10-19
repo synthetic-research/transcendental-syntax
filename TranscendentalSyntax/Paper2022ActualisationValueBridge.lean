@@ -74,4 +74,114 @@ theorem ScopedTerm.subst_rescoped_selected
   exact (ScopedTerm.subst_comp u
     (fun v x => η w (code.encode v x)) t).symm
 
+
+/-- The actual Φ+φ free port selected by the verified old/new port
+isomorphism carries exactly the selected-edge substitution of the
+original coloured free ray, reified with the OLD occurrence code,
+and then scoped at the NEW fused vertex.
+
+Unlike a mere raw-star ray-existence theorem, this identifies the
+specific port returned by the bijection and the value selected by
+the real residual diagram's independent ray lookup. -/
+theorem DiagramOver.paper2022FusedForward_freeRayTerm
+    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
+      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
+    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    Δ.freeRayTerm q =
+      ScopedTerm.fromTerm q.val.vertex
+        ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource
+          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) := by
+  classical
+  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let fused := δ.canonicalResidualRawStar e₀ u.substitution
+  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  obtain ⟨j, hdecode, hvalue⟩ :=
+    δ.paper2022FusedFreeRay_selectedPrincipal e₀ u p hv
+  have hqdecode :
+      δ.canonicalPortDecode e₀ indices q.val = some p.val := by
+    exact Classical.choose_spec
+      (δ.paper2022_all_original_free_rays_survive hi ho hc e₀ u p)
+  have hport : q.val =
+      (⟨indices.vertex.backward (.inr ()), j.val⟩ :
+        RayPort Δ.diagram.presentation.graph) :=
+    δ.canonicalPortDecode_injective_on_some
+      e₀ indices q.val _ p.val hqdecode hdecode
+  have hqpos : q.val.position = j.val :=
+    congrArg RayPort.position hport
+  have hqvertex :
+      q.val.vertex = indices.vertex.backward (.inr ()) :=
+    congrArg RayPort.vertex hport
+  have hlabel :
+      Δ.diagram.presentation.map.vertex q.val.vertex = 0 := by
+    rw [hqvertex]
+    exact δ.paper2022Residual_fusedVertexLabel hi ho hc e₀ u
+  let r : IndexedRay (δ.paper2022FusionRaw fused) 0 :=
+    δ.paper2022FusedIndexedRay fused j
+  let s := Classical.choose (Δ.rawRayAtAvailablePort q.val q.property.1)
+  have hspos : s.index.val = q.val.position :=
+    Classical.choose_spec (Δ.rawRayAtAvailablePort q.val q.property.1)
+  let r' : IndexedRay Δ.raw
+      (Δ.diagram.presentation.map.vertex q.val.vertex) := by
+    change IndexedRay (δ.paper2022FusionRaw fused)
+      (Δ.diagram.presentation.map.vertex q.val.vertex)
+    exact hlabel.symm ▸ r
+  have hrpos : r'.index.val = j.val := by
+    unfold r'
+    cases hlabel
+    rfl
+  have hrvalue : r'.value = r.value := by
+    unfold r'
+    cases hlabel
+    rfl
+  have heq : s.value = r'.value :=
+    Δ.rawRayValue_unique q.val s r' hspos (hrpos.trans hqpos.symm)
+  change ScopedTerm.fromTerm q.val.vertex s.value =
+    ScopedTerm.fromTerm q.val.vertex
+      ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource
+        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
+  apply congrArg (ScopedTerm.fromTerm q.val.vertex)
+  exact heq.trans (hrvalue.trans hvalue)
+
+/-- The forward old/new free-port bijection therefore computes the
+fused-vertex part of *every* principal residual actualisation by a
+precise two-stage term substitution, without identifying old and
+new vertex scopes. The residual principal solution is an explicit
+input and may replace the embedded old codes. -/
+theorem DiagramOver.paper2022FusedForward_actualisation
+    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : (δ.objectivePaper2022InstanceResidualDiagramOver
+      hi ho hc e₀ u).PrincipalProblemSolution)
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
+      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
+    let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    r.actualisation q =
+      ScopedTerm.subst
+        (fun v x => r.substitution q.val.vertex (code.encode v x))
+        (ScopedTerm.subst u.substitution (δ.freeRayTerm p)) := by
+  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  unfold DiagramOver.PrincipalProblemSolution.actualisation
+  rw [δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p hv]
+  exact ScopedTerm.subst_rescoped_toSource
+    (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+    q.val.vertex r.substitution
+    (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
+
 end TranscendentalSyntax.SourceStellar
