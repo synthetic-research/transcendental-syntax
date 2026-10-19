@@ -8,16 +8,15 @@ import TranscendentalSyntax.FusionCanonical
 # Principal equation unification does not automatically preserve Dual
 
 An exact two-link experiment in the current 2022 source-inspired
-mathematical definitions. The selected underlying equation fixes a
-variable X to an **uncoloured** nullary term g. A different ray-link
-is originally dual using a potential coloured instance of X, while
-its underlying equation also fixes X to the uncoloured g.
+mathematical definitions. Both right link endpoints have internally
+negative g; both erased equations require the left X to be plain g.
+Both original links are simultaneously Dual under X := positive g.
 
 The selected equation has an explicit *principal* unifier, the entire
 underlying equation family is satisfiable by that same substitution,
 and both original coloured links have independent Dual witnesses.
-Nevertheless the residual linked rays after this principal
-substitution are not dual.
+Nevertheless either first-edge principal substitution destroys
+Dual at the other link; the free source ray witnesses 2020 correctness.
 
 The algebraic two-link obstruction is embedded below into a connected,
 ray-injective source-diagram presentation with a free ray, and the
@@ -47,7 +46,7 @@ private def leftSelected : Term σ :=
   .app (.colour true 0 (Or.inl rfl)) (fun _ => .var 0)
 
 private def rightSelected : Term σ :=
-  .app (.colour false 0 (Or.inl rfl)) (fun _ => g)
+  .app (.colour false 0 (Or.inl rfl)) (fun _ => negativeG)
 
 private def leftRetained : Term σ :=
   .app (.colour true 2 (Or.inr (Or.inr rfl))) (fun _ => .var 0)
@@ -61,13 +60,13 @@ private def mgu : Unit → Nat → ScopedTerm σ Unit
 
 /-- The selected link is source-dual before unification. -/
 theorem selected_dual : Dual A leftSelected rightSelected := by
-  refine ⟨?_, ?_, (fun _ => g), ?_⟩
+  refine ⟨?_, ?_, (fun _ => positiveG), ?_⟩
   · exact Or.inl (Or.inl rfl)
   · exact Or.inl (Or.inl rfl)
-  · simp [leftSelected, rightSelected, g, Term.subst, Term.rename,
-      Term.opposite, Head.opposite]
+  · simp [leftSelected, rightSelected, positiveG, negativeG,
+      Term.subst, Term.rename, Term.opposite, Head.opposite]
     funext i
-    apply congrArg (Term.app (.plain 1))
+    apply congrArg (Term.app (.colour true 1 (Or.inr (Or.inl rfl))))
     funext j
     exact Fin.elim0 j
 
@@ -107,7 +106,7 @@ def selectedPrincipal :
   substitution := mgu
   solves := by
     simp [ScopedEquation.Satisfied, mgu, selectedEquation,
-      leftSelected, rightSelected, g,
+      leftSelected, rightSelected, negativeG, g,
       Term.underlying, ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
     funext i
     apply congrArg (ScopedTerm.app (.plain 1))
@@ -123,7 +122,7 @@ def selectedPrincipal :
         have heq : η () 0 = ScopedTerm.fromTerm () g := by
           have hq := hη
           simp [ScopedEquation.Satisfied, selectedEquation,
-            leftSelected, rightSelected, g, Term.underlying,
+            leftSelected, rightSelected, negativeG, g, Term.underlying,
             ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying] at hq
           have h0 := congrFun hq (0 : Fin 1)
           apply h0.trans
@@ -166,6 +165,28 @@ theorem principal_breaks_retained_dual :
     Term.rename, Term.opposite, Term.subst, Head.opposite] at heq
   have hc := congrFun heq (0 : Fin 1)
   cases hc
+
+
+/-- Selecting the h-link first destroys the f-link under the erased
+principal assignment, just as selecting f destroys h. -/
+theorem principal_breaks_selected_dual :
+    ¬ Dual A
+      (Term.subst (fun _ => g) leftSelected)
+      (Term.subst (fun _ => g) rightSelected) := by
+  rintro ⟨_, _, η, heq⟩
+  simp [leftSelected, rightSelected, g, negativeG,
+    Term.rename, Term.opposite, Term.subst, Head.opposite] at heq
+  have hc := congrFun heq (0 : Fin 1)
+  cases hc
+
+theorem neither_first_edge_preserves_dual :
+    (¬ Dual A
+      (Term.subst (fun _ => g) leftRetained)
+      (Term.subst (fun _ => g) rightRetained)) ∧
+    (¬ Dual A
+      (Term.subst (fun _ => g) leftSelected)
+      (Term.subst (fun _ => g) rightSelected)) :=
+  ⟨principal_breaks_retained_dual, principal_breaks_selected_dual⟩
 
 /-!
 ## Complete selected-colour membership (§49.10)
@@ -410,7 +431,7 @@ private theorem diagramMgu_solves_selected :
       (δ.underlyingEquation (0 : Fin 2)) := by
   rw [selectedEquation_graph]
   simp [ScopedEquation.Satisfied, diagramMgu, leftSelected,
-    rightSelected, g, Term.underlying,
+    rightSelected, negativeG, g, Term.underlying,
     ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
   funext i
   apply congrArg (ScopedTerm.app (.plain 1))
@@ -499,7 +520,7 @@ def diagramSelectedPrincipal :
         have hq := hη
         rw [selectedEquation_graph] at hq
         simp [ScopedEquation.Satisfied, leftSelected,
-          rightSelected, g, Term.underlying,
+          rightSelected, negativeG, g, Term.underlying,
           ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying] at hq
         have h0 := congrFun hq (0 : Fin 1)
         apply h0.trans
@@ -516,6 +537,46 @@ def diagramSelectedPrincipal :
         exact Fin.elim0 j)
     · change η v x = ScopedTerm.subst η (diagramMgu v x)
       simp [diagramMgu, h, ScopedTerm.subst]
+
+/-- The h-link also has the same plain principal unifier, so
+neither contraction order can appeal to a different first-step MGU. -/
+def diagramRetainedPrincipal :
+    ScopedEquation.PrincipalUnifier
+      (δ.underlyingEquation (1 : Fin 2)) where
+  substitution := diagramMgu
+  solves := diagramMgu_solves_selected
+  principal := by
+    intro η hη
+    refine ⟨η, ?_⟩
+    intro v x
+    by_cases h : v.val = 0 ∧ x = 0
+    · have hv : v = (0 : Fin 2) := Fin.ext h.1
+      have hx : x = 0 := h.2
+      subst v
+      subst x
+      have heq : η (0 : Fin 2) 0 =
+          ScopedTerm.fromTerm (0 : Fin 2) g := by
+        have hq := hη
+        rw [retainedEquation_graph] at hq
+        simp [ScopedEquation.Satisfied, leftRetained,
+          rightRetained, negativeG, g, Term.underlying,
+          ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying] at hq
+        have h0 := congrFun hq (0 : Fin 1)
+        apply h0.trans
+        apply congrArg (ScopedTerm.app (.plain 1))
+        funext j
+        exact Fin.elim0 j
+      change η (0 : Fin 2) 0 =
+          ScopedTerm.subst η (diagramMgu (0 : Fin 2) 0)
+      rw [show diagramMgu (0 : Fin 2) 0 =
+          ScopedTerm.fromTerm (0 : Fin 2) g from rfl]
+      exact heq.trans (by
+        apply congrArg (ScopedTerm.app (.plain 1))
+        funext j
+        exact Fin.elim0 j)
+    · change η v x = ScopedTerm.subst η (diagramMgu v x)
+      simp [diagramMgu, h, ScopedTerm.subst]
+
 
 /-- The *unconsumed* left endpoint of the second link, as an
 original-index survivor of selected edge zero. -/
@@ -584,29 +645,32 @@ theorem fusedCanonicalResidual_not_dual :
   exact principal_breaks_retained_dual
 
 /-!
-## Globally shared coloured witnesses are inconsistent
+## Shared coloured witness survives, erased MGU does not
 
-Each edge is separately Dual, but the two original links cannot be
-validated by *one* colour-sensitive substitution respecting the
-shared left occurrence variable X. This is a stronger diagnostic than
-merely checking residual duality after an underlying MGU.
+Both original links have the SAME coloured solution X := +g, yet
+the complete ERASED problem's principal solution binds X := plain g.
+Both possible first edge contractions thereby destroy residual Dual.
 -/
 
-/-- Both original links have individual `Dual` witnesses, but
-no single common substitution respects their shared variable
-and the full coloured ray equations simultaneously. -/
-theorem no_common_coloured_link_solution :
-    ¬ ∃ η : Nat → Term σ,
-        Term.subst η leftSelected =
-          Term.subst η (Term.opposite rightSelected) ∧
-        Term.subst η leftRetained =
-          Term.subst η (Term.opposite rightRetained) := by
-  rintro ⟨η, hSelected, hRetained⟩
-  simp [leftSelected, rightSelected, leftRetained, rightRetained,
-    negativeG, g, Term.subst, Term.opposite, Head.opposite] at hSelected hRetained
-  have hs := congrFun hSelected (0 : Fin 1)
-  have hr := congrFun hRetained (0 : Fin 1)
-  rw [hs] at hr
-  cases hr
+/-- Joint coloured unifiability does not rescue either erased fusion. -/
+theorem common_coloured_link_solution :
+    ∃ η : Nat → Term σ,
+      Term.subst η leftSelected =
+        Term.subst η (Term.opposite rightSelected) ∧
+      Term.subst η leftRetained =
+        Term.subst η (Term.opposite rightRetained) := by
+  refine ⟨fun _ => positiveG, ?_, ?_⟩
+  · simp [leftSelected, rightSelected, positiveG, negativeG,
+      Term.subst, Term.opposite, Head.opposite]
+    funext i
+    apply congrArg (Term.app (.colour true 1 (Or.inr (Or.inl rfl))))
+    funext j
+    exact Fin.elim0 j
+  · simp [leftRetained, rightRetained, positiveG, negativeG,
+      Term.subst, Term.opposite, Head.opposite]
+    funext i
+    apply congrArg (Term.app (.colour true 1 (Or.inr (Or.inl rfl))))
+    funext j
+    exact Fin.elim0 j
 
 end TranscendentalSyntax.SourceStellar.PrincipalDualityCounterexample
