@@ -66,7 +66,7 @@ theorem selected_ray_value
     substitution cannot change either nullary coloured head. -/
 theorem plus_not_self_dual : ¬ Dual C plus plus := by
   intro h
-  have heq := h.2.2.2
+  obtain ⟨_, _, θ, heq⟩ := h
   simp [plus, Term.rename, Term.subst,
     Term.opposite, Head.opposite] at heq
 
@@ -95,15 +95,17 @@ theorem edge_has_positive_and_negative
     refine ⟨hs, ?_⟩
     intro ht
     have both : Dual C plus plus := by
-      rw [hl, hr] at d
-      simpa [hs, ht] using d.dual
+      have hd := d.dual
+      rw [hl, hr] at hd
+      simpa [hs, ht] using hd
     exact plus_not_self_dual both
   · right
     refine ⟨hs, ?_⟩
     by_contra ht
     have both : Dual C minus minus := by
-      rw [hl, hr] at d
-      simpa [hs, ht] using d.dual
+      have hd := d.dual
+      rw [hl, hr] at hd
+      simpa [hs, ht] using hd
     exact minus_not_self_dual both
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
