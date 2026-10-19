@@ -45,6 +45,19 @@ The Lean proof obligations are:
 
 This is not an artificial list of abstract tokens: the entries are independently constructed and proven source-style diagram presentations. Nonetheless the family is **selected**, not proven to enumerate all \`CSatDiags\`.
 
+## Saturation gate: three nonidentical diagram domains
+
+The Lean-checked ground candidates are **not** known complete stellar executions. They are in fact **not saturated** in the repository's occurrence-indexed permissive `SimpleRayLinks` domain: `TrackBPermissiveObstruction.not_permissively_saturated` uses the existing theorem `not_structurallySaturated_of_edge`. The explicit `duplicateNegative` construction supplies a proper source-labelled extension that passes the permissive domain's validity checks and *fails* ray injectivity.
+
+**Source-fidelity correction.** Issue #30 and `RayLinkInterpretations.lean` show that printed ES2022 Definition 2.16 defines indexed rays as pairs `(δ(x),j)` of **template source index** and ray position. The existing `SimpleRayLinks` uses pairs `(x,j)` of **diagram occurrence** and ray position. Thus the permissive obstruction is a theorem about the *selected occurrence-indexed* translation, **not** an unconditional theorem about the literal template-indexed source. In particular, reusing the same template pair at a fresh vertex would violate `TemplateSimpleRayLinks`, even while satisfying `SimpleRayLinks`.
+
+| Formal / source domain | Same template pair via fresh occurrence? | Status for two selected one-edge diagrams |
+| --- | --- | --- |
+| Occurrence-indexed `SimpleRayLinks` and `StructurallySaturated` | Allowed | **Lean-refuted saturation** for both; proper extension exists |
+| Literal-style `TemplateSimpleRayLinks` (`RayLinkInterpretations`) | Disallowed | Saturation not established by that obstruction; a distinct negative template index may still permit a new link |
+| ES2020/thesis-inspired `DiagramRayInjective` / `RayInjectiveSaturated` | Disallowed if positive port occupied | Each diagram is ray-injective; saturation not yet proved |
+
+There are **two independent ambiguities** before observable `|Ex|` can be justified: (1) which diagram *admissibility/saturation domain* defines an execution witness; (2) which identity or quotient defines an *output occurrence*. Choosing an indexed family alone cannot repair an under-specified input domain.
 ## How observations change
 
 For a hypothetical execution whose complete qualifying witness catalogue is exactly those two source-diagram classes:
