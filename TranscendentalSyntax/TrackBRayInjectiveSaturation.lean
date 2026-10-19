@@ -19,7 +19,7 @@ namespace TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
 
 /-- In any alpha-equivalent source representation, the ray at source
     index 0, position 0 is neutral and hence unselectable. -/
-private theorem unselectable_zero
+theorem unselectable_zero
     (ε : DiagramOver (quotientOfRaw Φ) C)
     (r : IndexedRay ε.raw 0)
     (hr : r.index.val = 0) :
