@@ -59,18 +59,19 @@ theorem iso_of_labelled_ground_link
       cases first <;> rfl
     have heval : e.val = 0 := by
       have hb := e.isLt
-      rw [hc] at hb
+      have hlt : e.val < 1 := by
+        simpa only [hc] using hb
       omega
     have he : e = (⟨0, by cases first <;> decide⟩ :
         Fin (diagram first).diagram.presentation.graph.edgeCount) :=
       Fin.ext heval
     rw [he]
     cases first
-    · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort, diagram, presented,
+    · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort, diagram, presented, presentedDiagramOver,
         graph, graphMap, link,
         DiagramPresentation.leftPort, DiagramPresentation.rightPort]
         using hports
-    · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort, diagram, presented,
+    · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort, diagram, presented, presentedDiagramOver,
         graph, graphMap, link,
         DiagramPresentation.leftPort, DiagramPresentation.rightPort]
         using hports
