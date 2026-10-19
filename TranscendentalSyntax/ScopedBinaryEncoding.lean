@@ -23,7 +23,7 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {V : Type}
 
-private abbrev BinarySyntax (σ : Signature) :=
+abbrev BinarySyntax (σ : Signature) :=
   TranscendentalSyntax.Term (Option (Head σ))
 
 /-- An encoded argument list is represented as a right-associated
@@ -74,10 +74,9 @@ noncomputable def ScopedTerm.encodeBinarySubstitution
     Nat → BinarySyntax σ := by
   classical
   exact fun z =>
-    if h : ∃ v x, code.encode v x = z then
-      encodeBinary code
-        (θ (Classical.choose h) (Classical.choose
-          (Classical.choose_spec h)))
+    if h : ∃ pair : V × Nat, code.encode pair.1 pair.2 = z then
+      encodeBinary code (θ (Classical.choose h).1
+        (Classical.choose h).2)
     else .var z
 
 end TranscendentalSyntax.SourceStellar
