@@ -12,7 +12,7 @@ cardinality alone.
 
 namespace TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
 
-private theorem splitFinTwo (w : Fin 2) :
+theorem splitFinTwo (w : Fin 2) :
     w = (0 : Fin 2) ∨ w = (1 : Fin 2) := by
   have h := w.isLt
   change w.val < 2 at h
