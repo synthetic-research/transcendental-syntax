@@ -140,3 +140,5 @@ import TranscendentalSyntax.EquationOrderConfluence
 import TranscendentalSyntax.Paper2022TwoStepOrder
 
 import TranscendentalSyntax.Paper2022TwoStepRepeatedFixture
+
+import TranscendentalSyntax.Paper2022GroundValueConfluence
