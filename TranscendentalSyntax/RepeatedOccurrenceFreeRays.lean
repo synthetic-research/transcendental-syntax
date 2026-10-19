@@ -496,4 +496,40 @@ theorem no_template_indexed_actualisation_for_any_principal
       ((congrArg output two_free_rays_collide_under_source_index).trans hRight)
   exact every_principal_keeps_free_values_distinct u heq
 
+
+/-!
+## Canonical free-port accessors for contextual testing
+
+The verified result above used private ray witnesses. These public
+port-indexed equations let external B0 tests refer to the identical
+genuine source free-ray occurrences without guessing a raw ray choice.
+-/
+
+/-- The actual original LEFT free-ray value at the public occurrence
+port, before any global unification. -/
+theorem canonical_freeRayTerm_left :
+    δ.freeRayTerm ⟨pLeft, left_free⟩ =
+      (ScopedTerm.var (0 : Fin 3) 0 : ScopedTerm σ (Fin 3)) := by
+  exact (δ.freeRayTerm_witness freeRayLeft).trans rfl
+
+/-- The actual original RIGHT free-ray value; it has a different
+occurrence scope even though the raw source template is identical. -/
+theorem canonical_freeRayTerm_right :
+    δ.freeRayTerm ⟨pRight, right_free⟩ =
+      (ScopedTerm.var (2 : Fin 3) 0 : ScopedTerm σ (Fin 3)) := by
+  exact (δ.freeRayTerm_witness freeRayRight).trans rfl
+
+/-- Principal canonical LEFT actualisation, on the same public
+free-port index family used by the other source modules. -/
+theorem canonical_principal_left :
+    principal.actualisation ⟨pLeft, left_free⟩ =
+      (ScopedTerm.var (1 : Fin 3) 0 : ScopedTerm σ (Fin 3)) :=
+  (principal.actualisation_witness freeRayLeft).trans actualise_left
+
+/-- Principal canonical RIGHT actualisation. -/
+theorem canonical_principal_right :
+    principal.actualisation ⟨pRight, right_free⟩ =
+      (ScopedTerm.var (1 : Fin 3) 1 : ScopedTerm σ (Fin 3)) :=
+  (principal.actualisation_witness freeRayRight).trans actualise_right
+
 end TranscendentalSyntax.SourceStellar.RepeatedOccurrenceFreeRays
