@@ -1,4 +1,3 @@
-import TranscendentalSyntax.CanonicalResidualDiagramObligations
 import TranscendentalSyntax.ScopedPrefixFusionDual
 
 /-!

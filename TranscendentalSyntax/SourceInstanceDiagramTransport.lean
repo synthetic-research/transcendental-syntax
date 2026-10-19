@@ -1,5 +1,4 @@
 import TranscendentalSyntax.SourceDualDescent
-import TranscendentalSyntax.Paper2022StrictDescent
 
 /-!
 # A source-diagram transport principle based on substitution instances

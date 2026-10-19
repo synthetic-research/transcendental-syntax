@@ -1,4 +1,5 @@
 import TranscendentalSyntax.CanonicalRetainedEdgeRouting
+import TranscendentalSyntax.PrincipalPrefixResidualCarrier
 
 /-!
 # Canonical residual source diagram: the exact three remaining gates

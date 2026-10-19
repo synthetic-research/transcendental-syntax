@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Paper2022PrefixPreservation
 import TranscendentalSyntax.Paper2022ResidualIncidence
+import TranscendentalSyntax.Paper2022ResidualCoherence
 
 /-!
 # Iterability of 2022 nondeleting objective/prefix-only fusion

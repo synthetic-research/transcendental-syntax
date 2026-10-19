@@ -1,5 +1,5 @@
-import TranscendentalSyntax.DiagramRenaming
 import TranscendentalSyntax.Indexing
+import TranscendentalSyntax.Diagrams
 
 /-!
 # Diagram identity by source-labelled undirected graph isomorphism

@@ -1,7 +1,6 @@
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.RayInjectivity
-import TranscendentalSyntax.PolarityOrientationExample
 
 /-!
 # Eng 2026, §49.50: the one-edge subjective diagram

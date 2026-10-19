@@ -1,5 +1,4 @@
 import TranscendentalSyntax.Fusion
-import TranscendentalSyntax.SpaceToSpacePair
 
 /-!
 # PROPOSED interaction between two distinct intermediate Ψ-stars

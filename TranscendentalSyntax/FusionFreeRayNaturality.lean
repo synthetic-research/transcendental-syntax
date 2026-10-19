@@ -1,6 +1,4 @@
 import TranscendentalSyntax.ContractionStarTerms
-import TranscendentalSyntax.Actualisation
-import TranscendentalSyntax.ContractionFinIndexTotal
 
 /-!
 # Occurrence-local free-ray actualisation under edge contraction

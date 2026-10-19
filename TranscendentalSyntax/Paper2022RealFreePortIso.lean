@@ -1,4 +1,7 @@
 import TranscendentalSyntax.Paper2022DecoderPortSafety
+import TranscendentalSyntax.Paper2022AvailablePortDecode
+import TranscendentalSyntax.Paper2022PortDecoderUnique
+import TranscendentalSyntax.Paper2022UntouchedFreePorts
 
 /-!
 # Study 52 — No extra free occurrences in the real 2022 Φ+φ diagram

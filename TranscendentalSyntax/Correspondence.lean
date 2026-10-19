@@ -1,5 +1,5 @@
-import TranscendentalSyntax.ScopedUnifierReification
-import TranscendentalSyntax.ScopedGroundUnification
+import TranscendentalSyntax.FinitePrincipalMGUExistence
+import TranscendentalSyntax.ScopedReification
 import TranscendentalSyntax.FiniteModel.TotalExecutableResults
 
 /-!

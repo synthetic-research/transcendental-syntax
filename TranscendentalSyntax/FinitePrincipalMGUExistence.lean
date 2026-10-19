@@ -1,5 +1,6 @@
-import TranscendentalSyntax.Paper2022RealFreePortIso
 import TranscendentalSyntax.FusionFinPositions
+import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.Correctness
 
 /-!
 # Study 53: mathematical principal unification of finite equation families

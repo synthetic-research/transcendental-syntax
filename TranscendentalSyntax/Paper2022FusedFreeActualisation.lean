@@ -1,6 +1,8 @@
-import TranscendentalSyntax.Paper2022ObjectiveFusionReady
 import TranscendentalSyntax.FusionFreeRayValues
-import TranscendentalSyntax.ScopedUnifierReification
+import TranscendentalSyntax.CanonicalPortDecoder
+import TranscendentalSyntax.CanonicalResidualDiagramObligations
+import TranscendentalSyntax.ContractionFinIndexTotal
+import TranscendentalSyntax.Paper2022FusionEmbedding
 
 /-!
 # Study 51: first actualisation square at the literal 2022 Φ+φ source

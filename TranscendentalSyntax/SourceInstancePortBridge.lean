@@ -1,6 +1,6 @@
-import TranscendentalSyntax.SourceInstanceDiagramTransport
 import TranscendentalSyntax.Paper2022LinkedPortObstruction
 import TranscendentalSyntax.CanonicalTracedRetainedRays
+import TranscendentalSyntax.SourceDualDescent
 
 /-!
 # Old-template rays instantiate to the canonical objective residual rays

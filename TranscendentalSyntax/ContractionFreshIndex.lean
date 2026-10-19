@@ -1,4 +1,5 @@
-import TranscendentalSyntax.ContractionSourceLabels
+import TranscendentalSyntax.ContractionReindex
+import TranscendentalSyntax.DiagramQuotient
 
 /-!
 # A total source-star index allocation for a proposed contraction

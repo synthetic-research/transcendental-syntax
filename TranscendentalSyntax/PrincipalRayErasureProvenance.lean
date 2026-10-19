@@ -1,6 +1,4 @@
-import TranscendentalSyntax.CanonicalSourceRayMembership
 import TranscendentalSyntax.ScopedPrefixFusionDual
-import TranscendentalSyntax.ScopedUnifierReification
 
 /-!
 # Underlying source-ray provenance after any mathematically principal MGU

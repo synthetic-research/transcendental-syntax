@@ -1,6 +1,5 @@
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.Correctness
-import TranscendentalSyntax.RayInjectivity
 import TranscendentalSyntax.RayLinkInterpretations
 import TranscendentalSyntax.DiagramIncidence
 

@@ -1,4 +1,5 @@
 import TranscendentalSyntax.RayInjectivity
+import TranscendentalSyntax.FreeRays
 
 /-!
 # Closed ray-injective diagrams and maximality

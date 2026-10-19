@@ -1,7 +1,5 @@
-import TranscendentalSyntax.PrincipalPrefixResidualCarrier
 import TranscendentalSyntax.ContractionOccurrenceStars
 import TranscendentalSyntax.FusionCanonical
-import TranscendentalSyntax.FusionLoop
 
 /-!
 # Actual IndexedRay membership and positional provenance of canonical fusion

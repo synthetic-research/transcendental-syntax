@@ -1,5 +1,4 @@
 import TranscendentalSyntax.RayInjectivity
-import TranscendentalSyntax.FusionPositions
 
 /-!
 # Port survival under candidate graph-level fusion

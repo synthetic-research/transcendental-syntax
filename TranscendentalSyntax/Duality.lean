@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ConstellationRenaming
+import TranscendentalSyntax.Syntax
 
 /-!
 # Stability of source-ray duality under independent alpha-renaming

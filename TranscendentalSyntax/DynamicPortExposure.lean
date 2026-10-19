@@ -1,5 +1,4 @@
 import TranscendentalSyntax.Fusion
-import TranscendentalSyntax.Duality
 
 /-!
 # A labelled port that acquires polarity after a scoped f-interaction

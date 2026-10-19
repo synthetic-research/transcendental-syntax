@@ -1,5 +1,5 @@
-import TranscendentalSyntax.Paper2022StrictDescent
-import TranscendentalSyntax.RetainedEdgeOldRayValues
+import TranscendentalSyntax.Paper2022FusionEmbedding
+import TranscendentalSyntax.RetainedEdgeCertifiedValues
 
 /-!
 # Literal 2022 Φ+φ old-template rays: a strict-position obstruction

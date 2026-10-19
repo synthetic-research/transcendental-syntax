@@ -1,4 +1,5 @@
-import TranscendentalSyntax.Paper2022UntouchedFreePorts
+import TranscendentalSyntax.CanonicalPortDecoder
+import TranscendentalSyntax.FusionFreePositionBridge
 
 /-!
 # Unique decoding of actual canonical residual ray positions

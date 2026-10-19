@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022AvailablePortDecode
+import TranscendentalSyntax.CanonicalPortDecoder
 
 /-!
 # No canonical survivor position decodes to a consumed ray port

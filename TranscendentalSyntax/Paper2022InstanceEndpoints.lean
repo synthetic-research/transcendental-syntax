@@ -1,5 +1,5 @@
 import TranscendentalSyntax.SourceInstancePortBridge
-import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
+import TranscendentalSyntax.Paper2022StrictDescent
 
 /-!
 # Exact 2022 source rays at every canonical residual edge end

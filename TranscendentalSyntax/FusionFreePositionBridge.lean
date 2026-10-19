@@ -1,5 +1,6 @@
-import TranscendentalSyntax.FusionSourceRayBridge
 import TranscendentalSyntax.FusionLoop
+import TranscendentalSyntax.ContractionOccurrenceStars
+import TranscendentalSyntax.FusionStar
 
 /-!
 # Free occurrence rays have unique positions in the actual fused star

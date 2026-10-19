@@ -1,5 +1,4 @@
 import TranscendentalSyntax.Paper2022DirectInstanceDescent
-import TranscendentalSyntax.DiagramIncidence
 
 /-!
 # Ray-incidence injectivity of the true 2022 nondeleting residual

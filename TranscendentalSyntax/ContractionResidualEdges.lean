@@ -1,5 +1,5 @@
-import TranscendentalSyntax.ContractionOccurrenceStars
 import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.ContractionReindex
 
 /-!
 # Exactly which witnesses complete a residual source dependency map?

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.FinitePrincipalMGUExistence
+import TranscendentalSyntax.Actualisation
 
 /-!
 # Study 54 — elementary principal unification in the ACTUAL scoped syntax

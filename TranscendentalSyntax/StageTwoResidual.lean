@@ -1,5 +1,7 @@
-import TranscendentalSyntax.HyperexecutionSelectionGate
 import TranscendentalSyntax.RayInjectiveSaturation
+import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.DiagramIncidence
 
 /-!
 # Correct one-edge diagram over the literal SECOND-STAGE candidate input

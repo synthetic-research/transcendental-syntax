@@ -1,5 +1,6 @@
 import TranscendentalSyntax.ScopedReification
 import TranscendentalSyntax.FusionLoop
+import TranscendentalSyntax.FusionStar
 
 /-!
 # Construct actual source RawStar objects from local fusion

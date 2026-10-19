@@ -1,5 +1,5 @@
-import TranscendentalSyntax.ContractionRayPorts
 import TranscendentalSyntax.ContractionReindex
+import TranscendentalSyntax.DiagramQuotient
 
 /-!
 # Source-index domain of a contracted graph: explicit policy alternatives

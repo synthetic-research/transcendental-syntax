@@ -1,4 +1,6 @@
-import TranscendentalSyntax.DerivedStageDiagram
+import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.DiagramIncidence
 
 /-!
 # The SECOND [a] route in Eng thesis §49.51 is a 3-vertex chain

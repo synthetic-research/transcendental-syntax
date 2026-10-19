@@ -1,4 +1,5 @@
 import TranscendentalSyntax.FusionFreePositionBridge
+import TranscendentalSyntax.FusionCanonical
 
 /-!
 # Actualised coloured value at the NEW canonical fused-star position
