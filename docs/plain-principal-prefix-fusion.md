@@ -2,6 +2,8 @@
 
 19 October 2026. Scope: Eng–Seiller 2022 source definitions compared with an explicit, checked occurrence-scoped Lean reconstruction.
 
+**Subsequent issue #30 study:** PR #37 strengthens the earlier nested-colour counterexample to a two-sided obstruction with a **common initial coloured unifier**. This does not weaken any theorem below: it lies outside the 2022 paper's explicitly prefix-only working fragment. See [counterexample audit](principal-duality-counterexample.md).
+
 ## Source statement and the exact question
 
 Eng–Seiller, *Multiplicative Linear Logic from a Resolution-Based Tile System* (2022), [arXiv:2207.08465v1](https://arxiv.org/pdf/2207.08465):
