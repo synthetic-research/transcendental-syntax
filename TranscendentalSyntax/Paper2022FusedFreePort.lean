@@ -39,11 +39,10 @@ theorem DiagramOver.paper2022Residual_endPort_decodes
   let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
   let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
   let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-  have hr := c.portAtEdgeSide_eq e side
-  change Δ.portAtEdgeSide e side =
-    (if side then d.presentation.rightPort e
-     else d.presentation.leftPort e) at hr
-  rw [hr]
+  change δ.canonicalPortDecode e₀ indices
+    ((c.toDiagramOver).portAtEdgeSide e side) =
+      some (δ.portAtEdgeSide (indices.edge.forward e).val side)
+  rw [c.portAtEdgeSide_eq e side]
   have ht := δ.canonicalTracedRetainedRay_port
     hi e₀ indices u.substitution e side
   cases side with
