@@ -39,6 +39,12 @@ Old `DiagramRayInjective` is used only where necessary to prove that a surviving
 
 This is an **exact conditional source diagram theorem** rather than a mere term or graph construction. However, the three remaining conditions are still hypotheses, and the published full reduction theorem is not yet established.
 
+## Plain-principal substitution preserves the source prefix fragment
+
+`PrincipalPrefixSourcePreservation.lean` defines `PrefixSourceRay A r` for an outer selected signed colour whose arguments are wholly plain. `ScopedTerm.reified_prefix_after_plain_subst` proves that any **plain-valued** occurrence-scoped substitution preserves the entire prefix shape and keeps all arguments plain after reification. Applying the already proved `selectedEdgePrincipal_plain`, `DiagramOver.principal_reified_prefix_stable` proves this **for every mathematical principal selected-edge MGU**, every source ray satisfying `PrefixSourceRay` and every original graph occurrence.
+
+This makes the target `prefixRays` property a consequence of the original *prefix-only source syntax plus exact routed value provenance*, rather than a new requirement that an MGU somehow preserve colours. We still must identify the actual `canonicalRetainedSourceRay` value with the correspondingly substituted old endpoint in all fused/untouched routing cases; hence `CanonicalPrefixResidualObligations.prefixRays` is not yet removed as a field. Original `Dual` alone is insufficient to establish the paper's stated prefix-only syntax restriction in the ambient nested-colour language.
+
 ## What this *does not* yet prove
 
 This eliminates `PrincipalPrefixResidualCarrier.vertexLabel`, `vertexDefined` and `selectedRay` as *unconstructed data* in the candidate source model. It now also constructs a **genuine residual source diagram conditionally** on exactly its last three mathematical obligations:
