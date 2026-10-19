@@ -90,6 +90,50 @@ theorem DiagramOver.PrincipalProblemSolution.externalJointRealizable_iff
         congrArg (ScopedTerm.substAcross η) (hμ p)
       _ = target p := hη p
 
+
+/-- When the external observer chooses precisely the source's own
+vertex scope, heterogeneous substitution specializes to ordinary
+source substitution. No quotient or scope identification is hidden
+in the new observation interface. -/
+theorem ScopedTerm.substAcross_sameScope
+    {σ : Signature} {V : Type}
+    (η : V → Nat → ScopedTerm σ V)
+    (t : ScopedTerm σ V) :
+    ScopedTerm.substAcross η t = ScopedTerm.subst η t := by
+  induction t with
+  | var v x => rfl
+  | app head args ih =>
+      change ScopedTerm.app head
+          (fun i => ScopedTerm.substAcross η (args i)) =
+        ScopedTerm.app head
+          (fun i => ScopedTerm.subst η (args i))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- The heterogeneous definition is a CONSERVATIVE extension of
+the prior, verified #74 joint-observation predicate: choosing the
+original source variable scope reproduces the old relation exactly,
+with the SAME single coherent witnessing substitution. -/
+theorem DiagramOver.PrincipalProblemSolution.externalJoint_self_iff
+    {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    {δ : DiagramOver Ψ A}
+    (u : δ.PrincipalProblemSolution)
+    (target : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
+      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    u.ExternalJointRealizable target ↔ u.JointRealizable target := by
+  constructor
+  · rintro ⟨η, hη⟩
+    refine ⟨η, ?_⟩
+    intro p
+    exact (ScopedTerm.substAcross_sameScope η (u.actualisation p)).symm.trans
+      (hη p)
+  · rintro ⟨η, hη⟩
+    refine ⟨η, ?_⟩
+    intro p
+    exact (ScopedTerm.substAcross_sameScope η (u.actualisation p)).trans
+      (hη p)
+
 /-- Ground fully coloured terms are immune to ALL heterogeneous
 substitutions, even when the target scope differs from the original.
 Both sides here inhabit the same fixed external Unit scope. This
