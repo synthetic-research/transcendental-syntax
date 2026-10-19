@@ -87,6 +87,13 @@ The Lean theorems `chosen_qualified_ground_a`, `at_least_two_qualified_equal_out
 
 This eliminates arbitrary large/cyclic/multiedge *ray-injective* source diagrams from the ground test without a finite census supplied by the caller. It does **not** yet decide which source labels can occupy the endpoints of the unique edge, or whether a connected **zero-edge** diagram can be relatively saturated. Hence we still cannot advertise an exact two-class census.
 
+### Ground α-presentation rigidity (Lean verified)
+
+`TrackBGroundSourceNormalization.lean` proves `rename_phi`: independently applying any bijective variable-renaming to each of the three source indices **leaves the entire raw constellation `Φ` unchanged**, including the two distinct negative occurrences. It then derives `raw_eq_phi`: every raw presentation underlying a `DiagramOver (quotientOfRaw Φ) C` is precisely `Φ`. Unlike a general constellation, there is no nontrivial α-representative freedom in this *specific ground fixture*. This result relies on the absence of variables, not on treating source-template permutations as α-renamings.
+
+**Verified by [Lean CI run 39274622857](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39274622857).**
+
+This reduces remaining classification of the one edge's endpoint labels and ray terms to the literal ground star inventory. It does **not** identify the two negative source indices: independent α-renaming cannot permute star occurrence labels, so whether the output counting quotient should identify these two witnesses is still a separate source question.
 ## How observations change
 
 For a hypothetical execution whose complete qualifying witness catalogue is exactly those two source-diagram classes:
