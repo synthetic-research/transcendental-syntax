@@ -13,6 +13,13 @@ namespace TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
 
 /-- A source ray, transported along raw ground-constellation identity,
     has exactly the same value; this is proof-only transport. -/
+private theorem raw_cast_position
+    {raw : RawConstellation σ} {i : Nat}
+    (h : raw = Φ) (r : IndexedRay raw i) :
+    (h ▸ r).index.val = r.index.val := by
+  cases h
+  rfl
+
 private theorem raw_cast_value
     {raw : RawConstellation σ} {i : Nat}
     (h : raw = Φ) (r : IndexedRay raw i) :
@@ -35,7 +42,10 @@ theorem selected_ray_value
   · subst i
     have eq : s.value = positiveAt.value := by
       apply IndexedRay.value_eq_of_position
-      simpa [s] using hpos
+      have hs : s.index.val = 1 := by
+        rw [raw_cast_position hraw r]
+        simpa using hpos
+      simpa [positiveAt] using hs
     rw [← hv, eq]
     rfl
   · have h1or2 : i = 1 ∨ i = 2 := by
@@ -52,13 +62,19 @@ theorem selected_ray_value
     · subst i
       have eq : s.value = negativeAtOne.value := by
         apply IndexedRay.value_eq_of_position
-        simpa [s, h0] using hpos
+        have hs : s.index.val = 0 := by
+          rw [raw_cast_position hraw r]
+          simpa [h0] using hpos
+        simpa [negativeAtOne] using hs
       rw [← hv, eq]
       rfl
     · subst i
       have eq : s.value = negativeAtTwo.value := by
         apply IndexedRay.value_eq_of_position
-        simpa [s, h0] using hpos
+        have hs : s.index.val = 0 := by
+          rw [raw_cast_position hraw r]
+          simpa [h0] using hpos
+        simpa [negativeAtTwo] using hs
       rw [← hv, eq]
       rfl
 
@@ -69,13 +85,15 @@ theorem plus_not_self_dual : ¬ Dual C plus plus := by
   obtain ⟨_, _, θ, heq⟩ := h
   simp [plus, Term.rename, Term.subst,
     Term.opposite, Head.opposite] at heq
+  cases heq.1
 
 /-- The same obstruction for a pair of negative ground rays. -/
 theorem minus_not_self_dual : ¬ Dual C minus minus := by
   intro h
-  have heq := h.2.2.2
+  obtain ⟨_, _, θ, heq⟩ := h
   simp [minus, Term.rename, Term.subst,
     Term.opposite, Head.opposite] at heq
+  cases heq.1
 
 /-- Every dependency edge must connect *source 0* to one of
     the two negative source indices. This is an orientation-free
@@ -90,22 +108,18 @@ theorem edge_has_positive_and_negative
   let d := δ.diagram.presentation.map.edge e
   have hl := selected_ray_value δ d.left d.dual.1
   have hr := selected_ray_value δ d.right d.dual.2.1
+  have hd := d.dual
+  rw [hl, hr] at hd
   by_cases hs : d.source = 0
-  · left
-    refine ⟨hs, ?_⟩
-    intro ht
-    have both : Dual C plus plus := by
-      have hd := d.dual
-      rw [hl, hr] at hd
-      simpa [hs, ht] using hd
-    exact plus_not_self_dual both
-  · right
-    refine ⟨hs, ?_⟩
-    by_contra ht
-    have both : Dual C minus minus := by
-      have hd := d.dual
-      rw [hl, hr] at hd
-      simpa [hs, ht] using hd
-    exact minus_not_self_dual both
+  · by_cases ht : d.target = 0
+    · have both : Dual C plus plus := by
+        simpa [hs, ht] using hd
+      exact False.elim (plus_not_self_dual both)
+    · exact Or.inl ⟨hs, ht⟩
+  · by_cases ht : d.target = 0
+    · exact Or.inr ⟨hs, ht⟩
+    · have both : Dual C minus minus := by
+        simpa [hs, ht] using hd
+      exact False.elim (minus_not_self_dual both)
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
