@@ -160,11 +160,9 @@ private def embedOne : DiagramEmbedding (diagram true) templateFan where
     · subst v; rfl
   rayLink := by
     intro e
-    have he : e = (0 : Fin 1) := by
-      apply Fin.ext
-      have h := e.isLt
-      change e.val < 1 at h
-      omega
+    have bound : e.val < 1 := e.isLt
+    have hz : e.val = 0 := by omega
+    have he : e = (0 : Fin 1) := Fin.ext hz
     subst e
     exact Or.inl ⟨rfl,rfl⟩
 
@@ -172,7 +170,7 @@ private def embedOne : DiagramEmbedding (diagram true) templateFan where
     edge to the *second* link of the same fan. -/
 private def embedTwo : DiagramEmbedding (diagram false) templateFan where
   vertex := {
-    forward := fun v => if v.val = 0 then (0 : Fin 3) else 2
+    forward := fun v => if v.val = 0 then (0 : Fin 3) else (2 : Fin 3)
     injective := by
       intro x y h
       rcases finTwoCases x with hx | hx <;>
@@ -188,7 +186,10 @@ private def embedTwo : DiagramEmbedding (diagram false) templateFan where
     forward := fun _ => (1 : Fin 2)
     injective := by
       intro x y _
-      exact Subsingleton.elim x y
+      apply Fin.ext
+      have hx : x.val < 1 := x.isLt
+      have hy : y.val < 1 := y.isLt
+      omega
   }
   starLabel := by
     intro v
@@ -197,11 +198,9 @@ private def embedTwo : DiagramEmbedding (diagram false) templateFan where
     · subst v; rfl
   rayLink := by
     intro e
-    have he : e = (0 : Fin 1) := by
-      apply Fin.ext
-      have h := e.isLt
-      change e.val < 1 at h
-      omega
+    have bound : e.val < 1 := e.isLt
+    have hz : e.val = 0 := by omega
+    have he : e = (0 : Fin 1) := Fin.ext hz
     subst e
     exact Or.inl ⟨rfl,rfl⟩
 
