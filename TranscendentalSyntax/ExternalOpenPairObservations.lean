@@ -260,7 +260,7 @@ noncomputable def actual_two_step_terminal_principal
     (w : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready
       e₀ e₁ hne) :
     w.finalDiagram.PrincipalProblemSolution :=
-  w.finalDiagram.PrincipalProblemSolution.ofNoEdges
+  DiagramOver.PrincipalProblemSolution.ofNoEdges w.finalDiagram
     (actual_two_step_final_no_edges w)
 
 /-- Every fully coloured FINAL free-port actualisation is exactly
@@ -277,8 +277,8 @@ theorem actual_two_step_terminal_actualisation_is_raw
       FreePort w.finalDiagram p}) :
     (actual_two_step_terminal_principal w).actualisation q =
       w.finalDiagram.freeRayTerm q :=
-  w.finalDiagram.PrincipalProblemSolution.ofNoEdges_actualisation
-    (actual_two_step_final_no_edges w) q
+  DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation
+    w.finalDiagram (actual_two_step_final_no_edges w) q
 
 end ExternalRepeatedSourceFixture
 
