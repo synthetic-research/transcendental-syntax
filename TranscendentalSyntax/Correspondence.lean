@@ -249,4 +249,154 @@ theorem ScopedEquation.binaryPrincipal_factors_all_scoped
     (hν (code.encode v x))
 
 
+/-!
+## Study 56: faithful grammar decoding
+
+The bridge of Study 55 was deliberately only source-to-binary.
+Here we prove a partial inverse on *exactly* the legal source
+grammar, including every dependent source arity. Being a
+binary unifier is not, by itself, evidence of belonging to this
+grammar; a separate range condition is retained explicitly.
+-/
+
+/-- A binary pair-list spine is injective, because its nil sentinel
+is an atom and every nonempty list has an outer pair constructor. -/
+theorem ScopedTerm.encodeBinaryArgs_injective
+    (xs ys : List (BinarySyntax σ))
+    (h : encodeBinaryArgs xs = encodeBinaryArgs ys) :
+    xs = ys := by
+  induction xs generalizing ys with
+  | nil =>
+      cases ys with
+      | nil => rfl
+      | cons y ys =>
+          change TranscendentalSyntax.Term.atom none =
+            TranscendentalSyntax.Term.pair y (encodeBinaryArgs ys) at h
+          cases h
+  | cons x xs ih =>
+      cases ys with
+      | nil =>
+          change TranscendentalSyntax.Term.pair x
+            (encodeBinaryArgs xs) =
+            TranscendentalSyntax.Term.atom none at h
+          cases h
+      | cons y ys =>
+          change TranscendentalSyntax.Term.pair x
+            (encodeBinaryArgs xs) =
+            TranscendentalSyntax.Term.pair y
+              (encodeBinaryArgs ys) at h
+          injection h with hx hr
+          cases hx
+          exact congrArg (List.cons x) (ih ys hr)
+
+/-- The encoding of source-scoped terms is injective, even with
+nested signed heads, dependent arbitrary arities, repeated children,
+and an arbitrary injective occurrence-variable code. -/
+theorem ScopedTerm.encodeBinary_injective
+    (code : ScopeCode V) :
+    Function.Injective (encodeBinary code) := by
+  intro t
+  induction t with
+  | var v x =>
+      intro u hu
+      cases u with
+      | var w y =>
+          change TranscendentalSyntax.Term.var (code.encode v x) =
+            TranscendentalSyntax.Term.var (code.encode w y) at hu
+          injection hu with hv
+          obtain ⟨hw, hy⟩ := code.injective hv
+          cases hw
+          cases hy
+          rfl
+      | app head args =>
+          change TranscendentalSyntax.Term.var (code.encode v x) =
+            TranscendentalSyntax.Term.pair
+              (.atom (some head)) _ at hu
+          cases hu
+  | app head args ih =>
+      intro u hu
+      cases u with
+      | var w y =>
+          change TranscendentalSyntax.Term.pair
+            (.atom (some head)) _ =
+            TranscendentalSyntax.Term.var (code.encode w y) at hu
+          cases hu
+      | app other rest =>
+          change TranscendentalSyntax.Term.pair
+            (.atom (some head))
+            (encodeBinaryArgs (List.ofFn
+              (fun i => encodeBinary code (args i)))) =
+            TranscendentalSyntax.Term.pair
+              (.atom (some other))
+              (encodeBinaryArgs (List.ofFn
+                (fun i => encodeBinary code (rest i)))) at hu
+          injection hu with hh hr
+          have hhead : head = other := by
+            injection hh with he
+            exact he
+          cases hhead
+          have hlist := encodeBinaryArgs_injective
+            (List.ofFn (fun i => encodeBinary code (args i)))
+            (List.ofFn (fun i => encodeBinary code (rest i))) hr
+          have hargs : args = rest := by
+            apply funext
+            intro i
+            have hfn := List.ofFn_injective hlist
+            exact ih i (congrFun hfn i)
+          cases hargs
+          rfl
+
+/-- A binary term lies inside the arity-correct source grammar
+exactly when it is the image of a source term. This is a substantive
+restriction: bare binary atoms and malformed pair spines do not
+automatically belong to the source grammar. -/
+def ScopedTerm.BinaryRepresentable
+    (code : ScopeCode V) (b : BinarySyntax σ) : Prop :=
+  ∃ t : ScopedTerm σ V, encodeBinary code t = b
+
+/-- Decode ONLY binary terms certified to belong to the source
+grammar. It is mathematically sound even though the ambient binary
+syntax also contains ill-formed source representations. -/
+noncomputable def ScopedTerm.decodeBinary
+    (code : ScopeCode V) (b : BinarySyntax σ)
+    (hb : BinaryRepresentable code b) :
+    ScopedTerm σ V :=
+  Classical.choose hb
+
+@[simp] theorem ScopedTerm.encode_decodeBinary
+    (code : ScopeCode V) (b : BinarySyntax σ)
+    (hb : BinaryRepresentable code b) :
+    encodeBinary code (decodeBinary code b hb) = b :=
+  Classical.choose_spec hb
+
+@[simp] theorem ScopedTerm.decode_encodeBinary
+    (code : ScopeCode V) (t : ScopedTerm σ V) :
+    decodeBinary code (encodeBinary code t) ⟨t, rfl⟩ = t := by
+  apply encodeBinary_injective code
+  exact encode_decodeBinary code _ _
+
+/-- Actual finite diagram occurrence-code ranges exhaust the
+whole binary variable namespace as soon as there is at least one
+vertex. There is thus NO unused/foreign binary variable ID for
+these actual nonempty scopes. This fact alone does not guarantee
+grammar closure of the solver's structured term images. -/
+theorem ScopeCode.forFin_surjective
+    (n : Nat) (hn : 0 < n) :
+    Function.Surjective (fun p : Fin n × Nat =>
+      (ScopeCode.forFin n).encode p.1 p.2) := by
+  intro z
+  let v : Fin n := ⟨z % n, Nat.mod_lt z hn⟩
+  refine ⟨(v, z / n), ?_⟩
+  change n * (z / n) + (z % n) = z
+  omega
+
+/-- For empty vertex scope, no scoped variable is available, and
+the image of source-term encoding contains no binary variables. This
+is deliberately distinguished from the surjective nonempty case. -/
+theorem ScopeCode.forFin_zero_no_variable (z : Nat) :
+    ¬ ∃ p : Fin 0 × Nat, (ScopeCode.forFin 0).encode p.1 p.2 = z := by
+  rintro ⟨p, _⟩
+  exact Fin.elim0 p.1
+
+
 end TranscendentalSyntax.SourceStellar
