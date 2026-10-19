@@ -145,3 +145,5 @@ import TranscendentalSyntax.Paper2022GroundValueConfluence
 
 import TranscendentalSyntax.SourceJointActualisationBehaviour
 import TranscendentalSyntax.OpenVariablePrincipalRepresentativeFixture
+
+import TranscendentalSyntax.ExternalGroundJointObservation
