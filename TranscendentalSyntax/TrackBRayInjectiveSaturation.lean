@@ -39,18 +39,18 @@ private theorem unselectable_zero
   have hv : r.value = s.value :=
     IndexedRay.value_eq_of_position r s (by simpa [s] using hr)
   have hn : ¬ HasSelectedColour C (centre (0 : Fin 2)) := by
-    intro h
-    have : ∃ i : Fin 0, HasSelectedColour C (Fin.elim0 i) := by
-      simpa [centre, a, HasSelectedColour] using h
-    exact Fin.elim0 this.choose
+    simp [centre, a, HasSelectedColour]
   intro hc
   apply hn
   apply (hasSelectedColour_rename C (ρ 0).forward
     (centre (0 : Fin 2))).mp
   rw [hv] at hc
+  have hren :
+      HasSelectedColour C
+        (Term.rename (ρ 0).forward (centre (0 : Fin 2))) := by
+    simpa only [s, IndexedRay.value, renameStar] using hc
   exact (hasSelectedColour_rename C (ρ 0).forward
-    (centre (0 : Fin 2))).mp
-    (by simpa only [s, IndexedRay.value, renameStar] using hc)
+    (centre (0 : Fin 2))).mp hren
 
 private theorem left_new_impossible
     (first : Bool)
@@ -67,26 +67,26 @@ private theorem left_new_impossible
   · exfalso
     have hp := new_left_edge_forces_free_port f hi v e hsrc
       (fun t h => hnew ⟨t, h⟩)
-  have hfree := onlyFree first
-    ⟨v, (ε.diagram.presentation.leftPort e).position⟩ hp
-  have hv : v = (0 : Fin 2) := congrArg RayPort.vertex hfree
-  have hpos : (ε.diagram.presentation.leftPort e).position = 0 :=
-    congrArg RayPort.position hfree
-  let r := (ε.diagram.presentation.map.edge e).left
-  have hr : r.index.val = 0 := hpos
-  have hlabel : (ε.diagram.presentation.map.edge e).source = 0 := by
-    calc
-      (ε.diagram.presentation.map.edge e).source =
-          ε.diagram.presentation.map.vertex
-            (ε.diagram.presentation.graph.source e) :=
-        ε.diagram.presentation.map.preservesSource e
-      _ = ε.diagram.presentation.map.vertex (f.vertex.forward v) :=
-        congrArg ε.diagram.presentation.map.vertex hsrc
-      _ = (diagram first).diagram.presentation.map.vertex v :=
-        (f.starLabel v).symm
-      _ = 0 := by rw [hv]; rfl
-  cases hlabel
-  exact unselectable_zero ε r hr (ε.diagram.presentation.map.edge e).dual.1
+    have hfree := onlyFree first
+      ⟨v, (ε.diagram.presentation.leftPort e).position⟩ hp
+    have hv : v = (0 : Fin 2) := congrArg RayPort.vertex hfree
+    have hpos : (ε.diagram.presentation.leftPort e).position = 0 :=
+      congrArg RayPort.position hfree
+    let r := (ε.diagram.presentation.map.edge e).left
+    have hr : r.index.val = 0 := hpos
+    have hlabel : (ε.diagram.presentation.map.edge e).source = 0 := by
+      calc
+        (ε.diagram.presentation.map.edge e).source =
+            ε.diagram.presentation.map.vertex
+              (ε.diagram.presentation.graph.source e) :=
+          ε.diagram.presentation.map.preservesSource e
+        _ = ε.diagram.presentation.map.vertex (f.vertex.forward v) :=
+          congrArg ε.diagram.presentation.map.vertex hsrc
+        _ = (diagram first).diagram.presentation.map.vertex v :=
+          (f.starLabel v).symm
+        _ = 0 := by rw [hv]; rfl
+    cases hlabel
+    exact unselectable_zero ε r hr (ε.diagram.presentation.map.edge e).dual.1
 
 private theorem right_new_impossible
     (first : Bool)
@@ -103,26 +103,26 @@ private theorem right_new_impossible
   · exfalso
     have hp := new_right_edge_forces_free_port f hi v e hdst
       (fun t h => hnew ⟨t, h⟩)
-  have hfree := onlyFree first
-    ⟨v, (ε.diagram.presentation.rightPort e).position⟩ hp
-  have hv : v = (0 : Fin 2) := congrArg RayPort.vertex hfree
-  have hpos : (ε.diagram.presentation.rightPort e).position = 0 :=
-    congrArg RayPort.position hfree
-  let r := (ε.diagram.presentation.map.edge e).right
-  have hr : r.index.val = 0 := hpos
-  have hlabel : (ε.diagram.presentation.map.edge e).target = 0 := by
-    calc
-      (ε.diagram.presentation.map.edge e).target =
-          ε.diagram.presentation.map.vertex
-            (ε.diagram.presentation.graph.target e) :=
-        ε.diagram.presentation.map.preservesTarget e
-      _ = ε.diagram.presentation.map.vertex (f.vertex.forward v) :=
-        congrArg ε.diagram.presentation.map.vertex hdst
-      _ = (diagram first).diagram.presentation.map.vertex v :=
-        (f.starLabel v).symm
-      _ = 0 := by rw [hv]; rfl
-  cases hlabel
-  exact unselectable_zero ε r hr (ε.diagram.presentation.map.edge e).dual.2.1
+    have hfree := onlyFree first
+      ⟨v, (ε.diagram.presentation.rightPort e).position⟩ hp
+    have hv : v = (0 : Fin 2) := congrArg RayPort.vertex hfree
+    have hpos : (ε.diagram.presentation.rightPort e).position = 0 :=
+      congrArg RayPort.position hfree
+    let r := (ε.diagram.presentation.map.edge e).right
+    have hr : r.index.val = 0 := hpos
+    have hlabel : (ε.diagram.presentation.map.edge e).target = 0 := by
+      calc
+        (ε.diagram.presentation.map.edge e).target =
+            ε.diagram.presentation.map.vertex
+              (ε.diagram.presentation.graph.target e) :=
+          ε.diagram.presentation.map.preservesTarget e
+        _ = ε.diagram.presentation.map.vertex (f.vertex.forward v) :=
+          congrArg ε.diagram.presentation.map.vertex hdst
+        _ = (diagram first).diagram.presentation.map.vertex v :=
+          (f.starLabel v).symm
+        _ = 0 := by rw [hv]; rfl
+    cases hlabel
+    exact unselectable_zero ε r hr (ε.diagram.presentation.map.edge e).dual.2.1
 
 /-- The previously verified one-edge diagram is maximal among ALL
     ray-injective source-diagram extensions over this fixed
