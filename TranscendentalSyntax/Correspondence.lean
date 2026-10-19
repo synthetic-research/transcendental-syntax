@@ -983,7 +983,7 @@ theorem ScopedTerm.aligned_var_has_source_rhs
     (code : ScopeCode V) (z : Nat) (b : BinarySyntax σ)
     (h : AlignedBinaryEquation code
       (TranscendentalSyntax.Term.var z, b)) :
-    ∃ v x (t : ScopedTerm σ V),
+    ∃ v : V, ∃ x : Nat, ∃ t : ScopedTerm σ V,
       z = code.encode v x ∧ encodeBinary code t = b := by
   obtain ⟨k, hl, hr⟩ := h
   cases k with
@@ -1061,9 +1061,9 @@ theorem ScopedTerm.aligned_pair_decomposition
               · exact ⟨.tag, ⟨head, htagL⟩, ⟨other, htagR⟩⟩
               · refine ⟨.arguments, ?_, ?_⟩
                 · exact ⟨List.ofFn args, by
-                    simpa only [List.map_ofFn] using hargsL⟩
+                    simpa only [List.map_ofFn, Function.comp_def] using hargsL⟩
                 · exact ⟨List.ofFn otherArgs, by
-                    simpa only [List.map_ofFn] using hargsR⟩
+                    simpa only [List.map_ofFn, Function.comp_def] using hargsR⟩
   | arguments =>
       obtain ⟨xs, hx⟩ := hl
       obtain ⟨ys, hy⟩ := hr
