@@ -104,5 +104,5 @@ Do not extrapolate from their success to the 2022 paper's unrestricted fusion/ac
 
 ## Proof status
 
-- **Proved in Lean on this branch**: grammar stability under source-representable substitution, under composition, and at an explicitly well-sorted elementary pivot (pending CI verification on the exact PR head).
+- **Lean-verified on commit `480c1b69f7882ce825069e12e6d00fcfa040244d`**: grammar stability under source-representable substitution, under composition, and at an explicitly well-sorted elementary pivot. Both full CI workflows passed: [push](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39260436087) and [PR](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39260467237).
 - **Not proved**: intermediate-equation sort alignment; full solver-output grammar; unconditional source MGU theorem; full fusion/actualisation equivalence.
