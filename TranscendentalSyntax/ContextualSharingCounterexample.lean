@@ -211,7 +211,10 @@ theorem jointBehaviour_contextual_sound
     (h : JointBehaviour p = JointBehaviour q)
     (left right : ScopedTerm σ Unit) :
     JointTest p left right ↔ JointTest q left right := by
-  exact congrFun (congrFun h left) right ▸ Iff.rfl
+  have heq : JointTest p left right = JointTest q left right :=
+    congrFun (congrFun h left) right
+  cases heq
+  exact Iff.rfl
 
 end ContextualSharing
 
