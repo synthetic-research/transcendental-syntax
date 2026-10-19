@@ -126,7 +126,7 @@ abbrev DiagramOver.GroundFreePort
 /-- The canonical fully coloured ground output, expressed in a
 SHARED external Unit-scoped term language. No names from the final
 contracted diagram survive. -/
-def DiagramOver.originalGroundTarget
+noncomputable def DiagramOver.originalGroundTarget
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (p : δ.GroundFreePort) : ScopedTerm σ Unit :=
