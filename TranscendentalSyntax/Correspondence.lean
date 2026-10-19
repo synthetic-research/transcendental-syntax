@@ -1130,8 +1130,8 @@ theorem ScopedTerm.atBinaryPosition_subst
       simp only [ys, List.map_map, Function.comp_def]
       apply List.map_congr_left
       intro t _
-      exact (encode_decodeBinary code _
-        (binaryRepresentable_subst code ν hν t)).symm
+      exact encode_decodeBinary code _
+        (binaryRepresentable_subst code ν hν t)
 
 /-- The typed equation invariant is stable when both sides undergo a
 source-grammar-preserving binary substitution. -/
@@ -1261,9 +1261,10 @@ ranked signatures, nested colours and occurrence-scoped variables,
 derived from the actual total binary solver and its sorted-derivation
 invariant. No source grammar or factorization assumption remains. -/
 theorem ScopedEquation.singleMGUExists_fromCertifiedBinary
-    (code : ScopeCode V) [DecidableEq (Head σ)] :
-    ScopedEquation.SingleEquationMGUExists σ V :=
-  ScopedEquation.singleMGUExists_of_binarySolverGrammar code
+    (code : ScopeCode V) :
+    ScopedEquation.SingleEquationMGUExists σ V := by
+  classical
+  exact ScopedEquation.singleMGUExists_of_binarySolverGrammar code
     (ScopedEquation.certifiedBinaryMGU_grammar code)
 
 
