@@ -294,7 +294,7 @@ nested signed heads, dependent arbitrary arities, repeated children,
 and an arbitrary injective occurrence-variable code. -/
 theorem ScopedTerm.encodeBinary_injective
     (code : ScopeCode V) :
-    Function.Injective (encodeBinary code) := by
+    Function.Injective (encodeBinary (σ := σ) code) := by
   intro t
   induction t with
   | var v x =>
@@ -388,7 +388,7 @@ theorem ScopeCode.forFin_surjective
   let v : Fin n := ⟨z % n, Nat.mod_lt z hn⟩
   refine ⟨(v, z / n), ?_⟩
   change n * (z / n) + (z % n) = z
-  omega
+  simpa only [Nat.add_comm] using (Nat.mod_add_div z n)
 
 /-- For empty vertex scope, no scoped variable is available, and
 the image of source-term encoding contains no binary variables. This
