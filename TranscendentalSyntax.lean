@@ -143,3 +143,4 @@ import TranscendentalSyntax.TrackBEndpointClassification
 import TranscendentalSyntax.TrackBZeroEdgeGraph
 import TranscendentalSyntax.TrackBZeroEdgeSaturation
 import TranscendentalSyntax.TrackBPairIso
+import TranscendentalSyntax.TrackBIsoNormalization
