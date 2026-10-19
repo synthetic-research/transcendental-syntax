@@ -22,6 +22,12 @@ The middle and final diagram are both the true nondeleting source update, not a 
 
 Theorem freePortIso composes the two existing genuine old/new occurrence-level bijections, identifying *every* final free ray with a unique original free ray. Theorem free_port_no_loss_no_duplication proves injectivity and surjectivity. Under the two opposite choices of first edge, crossOrderFreePortIso relates the two final free-port inventories through the original occurrence family, and crossOrder_original_provenance proves that the original occurrence recovered from either path is literally the same. Theorems exists_for_order and objectiveTwoOrders_exist produce both paths and the cross-order bijection, rather than assuming the second MGU exists.
 
+## Concrete repeated-template regression
+
+The separately checked source diagram in RepeatedOccurrenceFreeRays.lean has TWO copies of the same leaf template, whose free rays have the *same* displayed template/position pair but are distinct graph-occurrence ports. Paper2022TwoStepRepeatedFixture.lean independently proves that this existing two-edge diagram satisfies ObjectivePrefixOnly (both linked rays have opposite coloured unary heads with plain arguments), combining the previously checked correctness and ray injectivity into an actual ObjectiveFusionReady witness.
+
+For **each actual two-step proof-carrying route**, distinct_free_after_two_steps proves that the two corresponding final free port occurrences are not equal. The both_orders_preserve_distinct_free theorem checks that simultaneously for the two explicitly opposite edge orders. This is a concrete source graph regression that fails under a lossy template-indexed free-ray representation. It does not assume the two routes' substitutions or values are equal, and the choice of each principal MGU is still supplied as proof-carrying data.
+
 ## Exactly what this does not prove
 
 The two final diagrams need not be definitionally equal. Their source constellations are separately updated, their variable scopes differ, and each chosen MGU may have a different normal form. The theorem makes **no assertion** that the two final free-ray *values*, globally principal actualisations, execution witnesses, multiplicities, or quotient residual stars agree. Hence it is not yet Eng–Seiller 2022 Lemma 3.17 or Theorem 3.18, nor unrestricted stellar-execution confluence.
