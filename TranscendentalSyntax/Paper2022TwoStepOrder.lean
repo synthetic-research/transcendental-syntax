@@ -123,6 +123,10 @@ theorem DiagramOver.ObjectiveTwoStep.final_edgeCount
         w.middle_ready.rayInjective w.middle_ready.prefixOnly
         w.middle_ready.correct e' w.second
     _ = (δ.diagram.presentation.graph.edgeCount - 1) - 1 := by
+      change
+        (δ.objectivePaper2022InstanceResidualDiagramOver
+          h.rayInjective h.prefixOnly h.correct e₀ w.first).diagram.presentation.graph.edgeCount - 1 =
+        (δ.diagram.presentation.graph.edgeCount - 1) - 1
       rw [δ.objectivePaper2022Residual_edgeCount
         h.rayInjective h.prefixOnly h.correct e₀ w.first]
 
@@ -224,7 +228,7 @@ theorem DiagramOver.ObjectiveTwoStep.crossOrder_original_provenance
     (q : {q : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
       FreePort w₀₁.finalDiagram q}) :
     w₁₀.freePortIso.backward
-      (w₀₁.crossOrderFreePortIso hne w₁₀).forward q =
+      ((w₀₁.crossOrderFreePortIso hne w₁₀).forward q) =
       w₀₁.freePortIso.backward q := by
   change
     w₁₀.freePortIso.backward
@@ -246,16 +250,16 @@ theorem DiagramOver.objectiveTwoOrders_exist
     (hne : e₁ ≠ e₀) :
     ∃ w₀₁ : δ.ObjectiveTwoStep h e₀ e₁ hne,
       ∃ w₁₀ : δ.ObjectiveTwoStep h e₁ e₀ hne.symm,
-        IndexIso
+        Nonempty (IndexIso
           {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
             FreePort w₀₁.finalDiagram p}
           {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
-            FreePort w₁₀.finalDiagram q} := by
+            FreePort w₁₀.finalDiagram q}) := by
   obtain ⟨w₀₁⟩ :=
     DiagramOver.ObjectiveTwoStep.exists_for_order δ h hMGU e₀ e₁ hne
   obtain ⟨w₁₀⟩ :=
     DiagramOver.ObjectiveTwoStep.exists_for_order δ h hMGU e₁ e₀ hne.symm
-  exact ⟨w₀₁, w₁₀, w₀₁.crossOrderFreePortIso hne w₁₀⟩
+  exact ⟨w₀₁, w₁₀, ⟨w₀₁.crossOrderFreePortIso hne w₁₀⟩⟩
 
 /-- In the genuinely nullary source fragment, the finite-scope
 single-equation MGU existence hypothesis is *discharged* by the
@@ -270,11 +274,11 @@ theorem DiagramOver.objectiveTwoOrders_exist_nullary
     (hne : e₁ ≠ e₀) :
     ∃ w₀₁ : δ.ObjectiveTwoStep h e₀ e₁ hne,
       ∃ w₁₀ : δ.ObjectiveTwoStep h e₁ e₀ hne.symm,
-        IndexIso
+        Nonempty (IndexIso
           {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
             FreePort w₀₁.finalDiagram p}
           {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
-            FreePort w₁₀.finalDiagram q} := by
+            FreePort w₁₀.finalDiagram q}) := by
   exact δ.objectiveTwoOrders_exist h
     (fun n => ScopedEquation.singleMGUExists_of_nullary
       (V := Fin n) hz)
