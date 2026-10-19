@@ -51,11 +51,8 @@ theorem DiagramOver.canonicalPortDecode_injective_on_some
                 indices.vertex.forward r.vertex := by
               rw [hqv, hrv, hsub]
             have hh' := congrArg indices.vertex.backward hh
-            calc
-              q.vertex = indices.vertex.backward (indices.vertex.forward q.vertex) :=
-                (indices.vertex.leftInv q.vertex).symm
-              _ = indices.vertex.backward (indices.vertex.forward r.vertex) := hh'
-              _ = r.vertex := indices.vertex.leftInv r.vertex
+            exact (indices.vertex.leftInv q.vertex).symm.trans
+              (hh'.trans (indices.vertex.leftInv r.vertex))
           have hpos : q.position = r.position :=
             congrArg (fun z : RayPort δ.diagram.presentation.graph => z.position)
               (hq'.trans hr'.symm)
@@ -141,11 +138,8 @@ theorem DiagramOver.canonicalPortDecode_injective_on_some
             have hh : indices.vertex.forward q.vertex =
                 indices.vertex.forward r.vertex := by rw [hqv, hrv]
             have hh' := congrArg indices.vertex.backward hh
-            calc
-              q.vertex = indices.vertex.backward (indices.vertex.forward q.vertex) :=
-                (indices.vertex.leftInv q.vertex).symm
-              _ = indices.vertex.backward (indices.vertex.forward r.vertex) := hh'
-              _ = r.vertex := indices.vertex.leftInv r.vertex
+            exact (indices.vertex.leftInv q.vertex).symm.trans
+              (hh'.trans (indices.vertex.leftInv r.vertex))
           by_cases hloop : δ.diagram.presentation.graph.source e₀ =
               δ.diagram.presentation.graph.target e₀
           · by_cases hjq : q.position < δ.loopFusionRayCount e₀
