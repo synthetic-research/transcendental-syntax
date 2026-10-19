@@ -36,12 +36,12 @@ structure PresentedDiagram.InstanceRelabelling
     IndexedRay Φ'
       (label (if side then d.presentation.graph.target e
         else d.presentation.graph.source e))
-  instance : (e : Fin d.presentation.graph.edgeCount) →
+  instantiateRay : (e : Fin d.presentation.graph.edgeCount) →
     (side : Bool) → Nat → Term σ
   valueInstance : ∀ e side,
     (if side then (d.presentation.map.edge e).right.value
       else (d.presentation.map.edge e).left.value) =
-      Term.subst (instance e side) (selectedRay e side).value
+      Term.subst (instantiateRay e side) (selectedRay e side).value
   selectedColour : ∀ e side,
     HasSelectedColour A (selectedRay e side).value
   samePosition : ∀ e side,
@@ -73,12 +73,12 @@ def PresentedDiagram.InstanceRelabelling.toPresentedDiagram
         have hl := c.valueInstance e false
         have hr := c.valueInstance e true
         change (d.presentation.map.edge e).left.value =
-          Term.subst (c.instance e false) (c.selectedRay e false).value at hl
+          Term.subst (c.instantiateRay e false) (c.selectedRay e false).value at hl
         change (d.presentation.map.edge e).right.value =
-          Term.subst (c.instance e true) (c.selectedRay e true).value at hr
+          Term.subst (c.instantiateRay e true) (c.selectedRay e true).value at hr
         rw [hl, hr] at hd
         exact SourceDualDescent.dual_of_subst A
-          (c.instance e false) (c.instance e true)
+          (c.instantiateRay e false) (c.instantiateRay e true)
           (c.selectedRay e false).value (c.selectedRay e true).value
           (c.selectedColour e false) (c.selectedColour e true) hd
     }
