@@ -331,18 +331,19 @@ theorem ScopedTerm.encodeBinary_injective
               (encodeBinaryArgs (List.ofFn
                 (fun i => encodeBinary code (rest i)))) at hu
           injection hu with hh hr
-          have hhead : head = other := by
-            injection hh with he
-            exact he
+          have hhead : head = other := Option.some.inj hh
           cases hhead
           have hlist := encodeBinaryArgs_injective
             (List.ofFn (fun i => encodeBinary code (args i)))
             (List.ofFn (fun i => encodeBinary code (rest i))) hr
           have hargs : args = rest := by
-            apply funext
-            intro i
-            have hfn := List.ofFn_injective hlist
-            exact ih i (congrFun hfn i)
+            funext i
+            have hi := congrArg
+              (fun l : List (BinarySyntax σ) => l[i.val]?) hlist
+            have henc : encodeBinary code (args i) =
+                encodeBinary code (rest i) := by
+              simpa [List.getElem?_ofFn, i.isLt] using hi
+            exact ih i henc
           cases hargs
           rfl
 
