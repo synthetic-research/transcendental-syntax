@@ -124,7 +124,6 @@ theorem DiagramOver.paper2022Residual_one_edge_actualisation
         rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u, hcount])).actualisation q = Δ.freeRayTerm q
   exact DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation Δ
     (by
-      rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u, hcount]
-      rfl) q
+      rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u, hcount]) q
 
 end TranscendentalSyntax.SourceStellar
