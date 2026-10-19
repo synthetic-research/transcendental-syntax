@@ -126,3 +126,7 @@ import TranscendentalSyntax.Paper2022RealFreePortIso
 
 import TranscendentalSyntax.FinitePrincipalMGUExistence
 import TranscendentalSyntax.Paper2022PrincipalResidual
+
+import TranscendentalSyntax.ScopedElementaryUnification
+import TranscendentalSyntax.NullaryPrincipalUnification
+import TranscendentalSyntax.ScopedGroundUnification
