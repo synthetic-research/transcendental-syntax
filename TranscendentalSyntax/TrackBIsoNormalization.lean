@@ -55,6 +55,16 @@ theorem iso_of_labelled_ground_link
         δ.diagram.presentation.map.vertex negV
       exact hnegative.symm
   · intro e
+    have hc : (diagram first).diagram.presentation.graph.edgeCount = 1 := by
+      cases first <;> rfl
+    have heval : e.val = 0 := by
+      have hb := e.isLt
+      rw [hc] at hb
+      omega
+    have he : e = (⟨0, by cases first <;> decide⟩ :
+        Fin (diagram first).diagram.presentation.graph.edgeCount) :=
+      Fin.ext heval
+    rw [he]
     cases first
     · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort, diagram, presented,
         graph, graphMap, link,
