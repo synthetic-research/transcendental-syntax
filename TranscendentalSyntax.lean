@@ -109,3 +109,4 @@ import TranscendentalSyntax.Paper2022DirectInstanceDescent
 
 import TranscendentalSyntax.Paper2022ResidualIncidence
 import TranscendentalSyntax.CanonicalResidualCorrectness
+import TranscendentalSyntax.CoherentInstanceCorrectness
