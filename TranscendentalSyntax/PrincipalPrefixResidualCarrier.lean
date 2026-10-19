@@ -84,8 +84,9 @@ noncomputable def DiagramOver.PrincipalPrefixResidualCarrier.toCertificate
     (c : δ.PrincipalPrefixResidualCarrier e₀ indices Φ' u)
     (hc : δ.correct2022) :
     δ.PrefixResidualCertificate e₀ indices Φ' := by
-  obtain ⟨η, hη⟩ :=
-    δ.principalContraction_reifiedRemainder_solvable hc e₀ u indices
+  let h := δ.principalContraction_reifiedRemainder_solvable hc e₀ u indices
+  let η := Classical.choose h
+  have hη := Classical.choose_spec h
   exact {
     vertexLabel := c.vertexLabel
     vertexDefined := c.vertexDefined
