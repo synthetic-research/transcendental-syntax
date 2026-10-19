@@ -30,8 +30,7 @@ theorem not_permissively_saturated (first : Bool) :
 /-- A concrete proper permissive extension of each candidate:
     copy the negative endpoint of its only linking edge, obtaining
     a second link from the *same* positive source ray occurrence. -/
-def duplicateNegative (first : Bool) :
-    DiagramOver (quotientOfRaw Φ) C :=
+def duplicateNegative (first : Bool) :=
   (diagram first).withFreshTargetCopy
     ⟨0, by cases first <;> decide⟩
 
