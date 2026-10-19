@@ -171,7 +171,12 @@ theorem DiagramOver.paper2022InstanceRelabelling_coherentValue
                 (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))) x =
             (u.substitution p.vertex x).toSource
               (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
-        rw [hv, hOldVertex]
+        rw [hv]
+        change (u.substitution old.val x).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) =
+          (u.substitution p.vertex x).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+        rw [hOldVertex]
       have hinstance := δ.canonicalTracedRetainedRay_oldTemplate_instance
         hi e₀ indices u.substitution e side
       change ray.value =
