@@ -1,6 +1,6 @@
 # Track B1.0 — execution-output identity and counting (first checkpoint)
 
-**Status:** source-qualified hypothesis and Lean calibration fixture in \`TrackBWitnessMultiplicity.lean\`. This is *not* a complete semantics of \`Ex\`.
+**Status:** Lean-checked **at-least-two** source-qualified saturated witness result in the ray-injective objective ground fragment; the complete execution census, published output identity and contextual orthogonality remain open. This is *not* a complete semantics of Ex.
 
 **Tracking:** #58 Gate B1.0, #62; supporting #12–#13. Source ambiguities remain tracked in #30.
 
@@ -55,7 +55,7 @@ The Lean-checked ground candidates are **not** known complete stellar executions
 | --- | --- | --- |
 | Occurrence-indexed `SimpleRayLinks` and `StructurallySaturated` | Allowed | **Lean-refuted saturation** for both; proper extension exists |
 | Literal-style `TemplateSimpleRayLinks` (`RayLinkInterpretations`) | Disallowed | **Lean-refuted maximality of each one-edge candidate in the fixed-raw template-simple domain:** both properly embed in a common correct two-edge **distinct-template** fan |
-| ES2020/thesis-inspired `DiagramRayInjective` / `RayInjectiveSaturated` | Disallowed if positive port occupied | Each diagram is ray-injective; saturation not yet proved |
+| ES2020/thesis-inspired `DiagramRayInjective` / `RayInjectiveSaturated` | Disallowed if positive port occupied | **Lean-proved saturation** for both over all α-equivalent source representatives by `candidate_ray_injective_saturated` |
 
 There are **two independent ambiguities** before observable `|Ex|` can be justified: (1) which diagram *admissibility/saturation domain* defines an execution witness; (2) which identity or quotient defines an *output occurrence*. Choosing an indexed family alone cannot repair an under-specified input domain.
 
@@ -66,6 +66,16 @@ There are **two independent ambiguities** before observable `|Ex|` can be justif
 The two chosen one-edge diagrams **both embed properly** into this same template-simple fan (`either_candidate_extends_to_template_fan` / `template_fan_not_extension_back`). The fan is correct under the chosen 2022-style equation predicate with an explicit principal **whole-problem** identity solution (`template_fan_correct2022`), and its witness for the neutral free ray actualises to ground `a` (`template_fan_actualises_to_a`). These are checked source-level structural and actualisation facts.
 
 **Not proved:** maximality or uniqueness of that fan among *all* template-simple diagrams, completeness of any source `CSatDiags`, a full output multiset, or quotient-invariance of a newly proposed template-simple saturation domain. In particular, we cannot yet infer either `|Ex|=1` or `|Ex|=2` from these checked facts.
+
+### Ray-injective saturation and genuinely qualified output witnesses
+
+`TrackBRayInjectiveSaturation.lean` proves **both** source-labelled one-edge diagram classes `candidate_ray_injective_saturated` in the restricted 2020/thesis-inspired subtheory. It quantifies over all ray-injective extensions of the quotient diagram class, including arbitrary independently alpha-renamed constellation representatives, rather than using a fixed-raw enumeration.
+
+The proof uses `new_left_edge_forces_free_port` / `new_right_edge_forces_free_port`, then `onlyFree` to force any new incident edge onto the ground neutral `a` position. `unselectable_zero` applies `diagramOver_raw_renaming` and selected-colour invariance; the neutral port cannot participate in any dependency edge. `incidence_complete_embedding_is_iso` then makes every ray-injective extension a labelled isomorphism.
+
+`TrackBGroundObservation.lean` defines the **candidate** source-qualified observation `QualifiedGroundA d`: the source diagram class is ray-injective and relatively saturated, has an existential correct2020 representative, and has an explicit global principal solution plus an occurrence-free ray whose actualisation is the ground neutral `a`. The existential representative avoids an unproved generic descent of principal actualisations through diagram isomorphism.
+
+The Lean theorems `chosen_qualified_ground_a`, `at_least_two_qualified_equal_outputs`, and `qualified_ground_a_not_unique` establish **two distinct source diagram classes satisfying all these properties with equal ground residual**. This is a *lower bound*, refuting exactly-one-witness-class counting on this ground fibre under the named ray-injective carrier. It does **not** establish the total execution cardinality, that no additional classes exist, a full output-multiset pushforward, or the precise witness equivalence intended by the printed source.
 
 ## How observations change
 
@@ -83,10 +93,10 @@ For this **finite** calibration all three contracts satisfy \`⊥fin\`. A valid 
 
 ## Next obligations
 
-1. Prove structural saturation of each displayed source-diagram class **in the exact ray-injective fragment** and determine if there are any other qualifying source-diagram classes for this specific finite constellation. The literal ES2022 simple-link fragment is less restrictive; do not transfer saturation silently.
+1. **Saturation of the two candidate classes is Lean-proved in the ray-injective fragment.** Next determine whether there are any other qualifying correct saturated source-diagram classes for this finite constellation; prove an exact source-level census if possible. The 2022 simple-link fragments differ; do not transfer saturation silently.
 2. Prove the quotient-level actualisation map is well-defined for the specified witness domain, including alternative principal unifiers. Use the existing actualisation-transport results, not a new independent equation calculus.
 3. Provide an *independently justified* witness-history-to-source-diagram map and prove at least one non-chord commuting conversion. Reject unjustified root/tree identifications.
-4. Only then formalise the chosen output carrier, the multiset pushforward, and \`⊥₁\` and \`⊥fin\` against real external contexts. The chosen fragment for B0/B1 must be objective; subjective hyperexecution is not covered by published partial-pre-execution/confluence results.
+4. `QualifiedGroundA` now supplies one explicit candidate witness carrier with a checked non-singleton ground fibre; it is not yet a general output multiset. Prove the corresponding pushforward and intended `⊥₁` and `⊥fin` against actual external contexts, separating full cardinality from this lower bound. The objective-fragment restriction remains; subjective hyperexecution cannot inherit the published confluence result without proof.
 
 ## Source references
 
