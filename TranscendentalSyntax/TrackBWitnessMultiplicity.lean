@@ -140,8 +140,13 @@ private def presented (first : Bool) : PresentedDiagram Φ C where
   presentation := ⟨graph, graphMap first⟩
   connected := connected
   rayLinksSimple := by
-    letI : DecidableEq (RayPort graph) := inferInstance
-    cases first <;> decide
+    constructor
+    · intro e
+      have he : e = (0 : Fin 1) := Fin.ext (by omega)
+      subst e
+      cases first <;> decide
+    · intro e f h
+      exact False.elim (h (Fin.ext (by omega)))
 
 /-- Two genuine presentations over one indexed source constellation. -/
 def diagram (first : Bool) : DiagramOver (quotientOfRaw Φ) C :=
@@ -149,7 +154,12 @@ def diagram (first : Bool) : DiagramOver (quotientOfRaw Φ) C :=
 
 theorem rayInjective (first : Bool) : DiagramRayInjective (diagram first) := by
   intro p e f _ _
-  exact Subsingleton.elim e f
+  apply Fin.ext
+  have he := e.isLt
+  have hf := f.isLt
+  change e.val < 1 at he
+  change f.val < 1 at hf
+  omega
 
 /-- The neutral a ray of the central star is not linked. -/
 private theorem aFree (first : Bool) :
@@ -157,7 +167,8 @@ private theorem aFree (first : Bool) :
   constructor
   · refine ⟨alphaClassOfRaw (⟨2, centre⟩ : RawStar σ), ?_, ?_⟩
     · rfl
-    · decide
+    · change (0 : Nat) < 2
+      decide
   · rintro ⟨e, he⟩
     have hn : ∀ e : Fin (diagram first).diagram.presentation.graph.edgeCount,
         (diagram first).diagram.presentation.leftPort e ≠
@@ -218,9 +229,13 @@ def principal (first : Bool) : (diagram first).PrincipalProblemSolution where
   substitution := ScopedTerm.identitySubst
   solves := by
     intro e
-    have he : e = (0 : Fin 1) := Subsingleton.elim e 0
-    subst e
-    cases first <;> rfl
+    cases first
+    · have he : e = (0 : Fin 1) := Fin.ext (by omega)
+      subst e
+      rfl
+    · have he : e = (0 : Fin 1) := Fin.ext (by omega)
+      subst e
+      rfl
   principal := by
     intro η _
     refine ⟨η, ?_⟩
@@ -279,7 +294,7 @@ theorem noIso :
   apply hr (h.vertex.forward (1 : Fin 2))
   exact (show (1 : Nat) =
     (diagram false).diagram.presentation.map.vertex
-      (h.vertex.forward (1 : Fin 2)) from hl)
+      (h.vertex.forward (1 : Fin 2)) from hl.symm)
 
 theorem distinctDiagramClasses :
     sourceDiagramOf (diagram true) ≠
@@ -324,8 +339,8 @@ theorem output_family_repeats_value :
 
 /-- The underlying *support* of residual values contains precisely
     the ground term a. This avoids presupposing a counting policy. -/
-def valueSupport : Set (ScopedTerm σ (Fin 2)) :=
-  fun t => ∃ b : Bool, value b = t
+def valueSupport (t : ScopedTerm σ (Fin 2)) : Prop :=
+  ∃ b : Bool, value b = t
 
 theorem value_support_iff (t : ScopedTerm σ (Fin 2)) :
     valueSupport t ↔ t = ScopedTerm.fromTerm (0 : Fin 2) a := by
@@ -334,16 +349,6 @@ theorem value_support_iff (t : ScopedTerm σ (Fin 2)) :
     exact hb.symm.trans (value_is_a b)
   · intro ht
     refine ⟨true, ?_⟩
-    rw [value_is_a]
-    exact ht.symm
-
-/-- Hence a set-valued output would have singleton support, whereas
-    this chosen source witness family has two inequivalent members. -/
-theorem value_support_singleton :
-    valueSupport = {ScopedTerm.fromTerm (0 : Fin 2) a} := by
-  funext t
-  apply propext
-  simpa only [Set.mem_setOf_eq, Set.mem_singleton_iff] using
-    value_support_iff t
+    simpa only [value_is_a] using ht.symm
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
