@@ -52,8 +52,12 @@ structure DiagramOver.PrincipalPrefixResidualCarrier
   erasedProvenance :
     ∀ e side,
       Term.underlying (selectedRay e side).value =
-        (((δ.underlyingEquation (indices.edge.forward e).val).substitute
-          u.substitution).(if side then rhs else lhs)).toSource
+        (if side then
+          ((δ.underlyingEquation (indices.edge.forward e).val).substitute
+            u.substitution).rhs
+         else
+          ((δ.underlyingEquation (indices.edge.forward e).val).substitute
+            u.substitution).lhs).toSource
           (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
   reflectsOldPort :
     ∀ (e f : Fin indices.edgeCount) (s t : Bool),
