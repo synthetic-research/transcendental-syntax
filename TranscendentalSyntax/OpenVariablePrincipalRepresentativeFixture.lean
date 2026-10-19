@@ -1,179 +1,100 @@
 import TranscendentalSyntax.SourceJointActualisationBehaviour
 
 /-!
-# Concrete open-variable obstruction in a genuine two-edge diagram
+# Open-variable output counterexample on an ACTUAL two-edge source
 
-The connected correct ray-injective objective source diagram with
-two repeated leaf templates has equations g(X0)=g(Y0) and
-g(X2)=g(Y1). Its two free rays are actual occurrence-indexed
-variables. Here we construct a SECOND principal whole-diagram
-solution, reversing just the first equation's orientation.
+RepeatedOccurrenceFreeRays contains the genuine connected, correct,
+ray-injective objective two-edge source diagram with two identical leaf
+templates. That module now proves TWO principal whole-diagram solutions,
+not merely arbitrary satisfying substitutions, with opposite first
+variable-equation orientations.
 
-Both are mathematical MGUs; they literally disagree on the value of
-the SAME free port while accepting the same JOINT possible outputs.
-This falsifies unquotiented principal-output equality as a proposed
-B0 source execution/confluence invariant.
+Here we show their identical original free-ray occurrence has unequal
+literal outputs, even after the source's collision-free Nat reification.
+Nevertheless their *JOINT* realizable-output relations agree, and the
+two independently open rays can simultaneously realize any pair of
+source-scoped target terms by a single common substitution.
+
+This refutes a naive unquotiented principal-output equality contract,
+NOT an execution confluence theorem for two distinct contracted diagrams.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.OpenVariableTwoEdge
 
 private abbrev δ := RepeatedOccurrenceFreeRays.δ
+private abbrev pL :
+    {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+  ⟨RepeatedOccurrenceFreeRays.pLeft, RepeatedOccurrenceFreeRays.left_free⟩
+private abbrev pR :
+    {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+  ⟨RepeatedOccurrenceFreeRays.pRight, RepeatedOccurrenceFreeRays.right_free⟩
 
-private theorem every_solution_first
-    (η : Fin 3 → Nat → ScopedTerm _ (Fin 3))
-    (hη : ∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e)) :
-    η 0 0 = η 1 0 := by
-  have h := hη (0 : Fin 2)
-  change ScopedTerm.app (.plain 0) (fun _ => η 0 0) =
-    ScopedTerm.app (.plain 0) (fun _ => η 1 0) at h
-  simp only [ScopedTerm.app.injEq] at h
-  exact congrFun (eq_of_heq h.2) (0 : Fin 1)
-
-private theorem every_solution_second
-    (η : Fin 3 → Nat → ScopedTerm _ (Fin 3))
-    (hη : ∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e)) :
-    η 2 0 = η 1 1 := by
-  have h := hη (1 : Fin 2)
-  change ScopedTerm.app (.plain 0) (fun _ => η 2 0) =
-    ScopedTerm.app (.plain 0) (fun _ => η 1 1) at h
-  simp only [ScopedTerm.app.injEq] at h
-  exact congrFun (eq_of_heq h.2) (0 : Fin 1)
-
-/-- Alternative principal orientation on the actual 2-edge diagram:
-keep leaf X_left as the first representative, send hub Y(0) to it.
-The second independent component still keeps hub Y(1).
-
-Crucially, universal factorization is proved for every joint solution,
-not just checked satisfiability. -/
-noncomputable def alternatePrincipal : δ.PrincipalProblemSolution where
-  substitution := by
-    classical
-    exact fun (v : Fin 3) (x : Nat) =>
-    if v = (1 : Fin 3) ∧ x = 0 then .var (0 : Fin 3) 0
-    else if v = (2 : Fin 3) ∧ x = 0 then .var (1 : Fin 3) 1
-    else .var v x
-  solves := by
-    intro e
-    have hb : e.val < 2 := e.isLt
-    have he : e.val = 0 ∨ e.val = 1 := by omega
-    rcases he with he | he
-    · have h : e = (0 : Fin 2) := Fin.ext he
-      subst e
-      rfl
-    · have h : e = (1 : Fin 2) := Fin.ext he
-      subst e
-      rfl
-  principal := by
-    classical
-    intro η hη
-    refine ⟨η, ?_⟩
-    intro v x
-    by_cases h1 : v = (1 : Fin 3) ∧ x = 0
-    · obtain ⟨hv, hx⟩ := h1
-      subst v
-      subst x
-      change η (1 : Fin 3) 0 = η (0 : Fin 3) 0
-      exact (every_solution_first η hη).symm
-    · by_cases h2 : v = (2 : Fin 3) ∧ x = 0
-      · obtain ⟨hv, hx⟩ := h2
-        subst v
-        subst x
-        change η (2 : Fin 3) 0 = η (1 : Fin 3) 1
-        exact every_solution_second η hη
-      · change η v x =
-          ScopedTerm.subst η
-            (if v = (1 : Fin 3) ∧ x = 0 then .var (0 : Fin 3) 0
-             else if v = (2 : Fin 3) ∧ x = 0 then .var (1 : Fin 3) 1
-             else .var v x)
-        simp [h1, h2]
-
-/-- An actual original FREE occurrence whose value was open X_left
-actualises under the alternative principal solution to X_left
-itself, rather than the canonical source representative Y_hub(0). -/
-theorem alternative_left :
-    alternatePrincipal.actualisation
-      ⟨RepeatedOccurrenceFreeRays.pLeft,
-        RepeatedOccurrenceFreeRays.left_free⟩ =
-      (ScopedTerm.var (0 : Fin 3) 0 : _) := by
-  change ScopedTerm.subst alternatePrincipal.substitution
-    (δ.freeRayTerm ⟨RepeatedOccurrenceFreeRays.pLeft,
-      RepeatedOccurrenceFreeRays.left_free⟩) = _
-  rw [RepeatedOccurrenceFreeRays.canonical_freeRayTerm_left]
-  simp [alternatePrincipal]
-
-theorem alternative_right :
-    alternatePrincipal.actualisation
-      ⟨RepeatedOccurrenceFreeRays.pRight,
-        RepeatedOccurrenceFreeRays.right_free⟩ =
-      (ScopedTerm.var (1 : Fin 3) 1 : _) := by
-  change ScopedTerm.subst alternatePrincipal.substitution
-    (δ.freeRayTerm ⟨RepeatedOccurrenceFreeRays.pRight,
-      RepeatedOccurrenceFreeRays.right_free⟩) = _
-  rw [RepeatedOccurrenceFreeRays.canonical_freeRayTerm_right]
-  simp [alternatePrincipal]
-
-/-- A counterexample to literal equality of chosen principal outputs
-for the SAME correct, connected, objective two-edge source diagram.
-Neither side is a nonprincipal guess. -/
+/-- The SAME source diagram, SAME indexed port, TWO genuine principal
+solutions, yet their open-variable output terms are unequal. -/
 theorem literal_open_principal_output_not_canonical :
-    RepeatedOccurrenceFreeRays.principal.actualisation
-      ⟨RepeatedOccurrenceFreeRays.pLeft,
-        RepeatedOccurrenceFreeRays.left_free⟩ ≠
-    alternatePrincipal.actualisation
-      ⟨RepeatedOccurrenceFreeRays.pLeft,
-        RepeatedOccurrenceFreeRays.left_free⟩ := by
+    RepeatedOccurrenceFreeRays.principal.actualisation pL ≠
+      RepeatedOccurrenceFreeRays.alternatePrincipal.actualisation pL := by
   rw [RepeatedOccurrenceFreeRays.canonical_principal_left,
-    alternative_left]
+    RepeatedOccurrenceFreeRays.alternate_principal_left]
   intro h
   cases h
 
-/-- Both distinct principal presentations nevertheless accept
-precisely the same JOINT two-port target assignments, by a SINGLE
-further substitution on the entire indexed free family. -/
+/-- The difference persists even when reifying both scoped results
+into source Nat names: the source code keeps old variable origins
+distinct, rather than silently alpha-identifying different codes. -/
+theorem reified_principal_outputs_not_equal :
+    (RepeatedOccurrenceFreeRays.principal.actualisation pL).toSource
+      (ScopeCode.forFin 3) ≠
+    (RepeatedOccurrenceFreeRays.alternatePrincipal.actualisation pL).toSource
+      (ScopeCode.forFin 3) := by
+  rw [RepeatedOccurrenceFreeRays.canonical_principal_left,
+    RepeatedOccurrenceFreeRays.alternate_principal_left]
+  change (Term.var 1 : _) ≠ Term.var 0
+  intro h
+  cases h
+
+/-- The two chosen principal outputs nevertheless give EXACTLY the
+same jointly realizable two-port observation relation for ALL targets;
+neither independent per-port substitution nor literal name equality
+is needed. -/
 theorem alternative_same_joint_observations :
     ∀ a b, RepeatedOccurrenceFreeRays.principal.PairRealizable
-      ⟨RepeatedOccurrenceFreeRays.pLeft,
-        RepeatedOccurrenceFreeRays.left_free⟩
-      ⟨RepeatedOccurrenceFreeRays.pRight,
-        RepeatedOccurrenceFreeRays.right_free⟩ a b ↔
-      alternatePrincipal.PairRealizable
-      ⟨RepeatedOccurrenceFreeRays.pLeft,
-        RepeatedOccurrenceFreeRays.left_free⟩
-      ⟨RepeatedOccurrenceFreeRays.pRight,
-        RepeatedOccurrenceFreeRays.right_free⟩ a b := by
+      pL pR a b ↔
+      RepeatedOccurrenceFreeRays.alternatePrincipal.PairRealizable
+        pL pR a b := by
   intro a b
   exact RepeatedOccurrenceFreeRays.principal.pairRealizable_iff
-    alternatePrincipal _ _ a b
+    RepeatedOccurrenceFreeRays.alternatePrincipal pL pR a b
 
-/-- Any pair of desired output terms, including DIFFERENT ground
-values, can be assigned to the two independently open free rays
-with ONE source substitution. It remains valid under EVERY principal
-whole-diagram solution, not just the displayed orientation.
+/-- This connected two-edge source diagram imposes NO joint equality
+between its two distinct free variables: any two desired targets can
+be attained simultaneously by ONE post-substitution. The proof is
+not a product of separate per-port existential witnesses. -/
+theorem canonical_independent_joint_targets :
+    ∀ a b, RepeatedOccurrenceFreeRays.principal.PairRealizable
+      pL pR a b := by
+  intro a b
+  unfold DiagramOver.PrincipalProblemSolution.PairRealizable
+  rw [RepeatedOccurrenceFreeRays.canonical_principal_left,
+    RepeatedOccurrenceFreeRays.canonical_principal_right]
+  change ∃ θ : Fin 3 → Nat → ScopedTerm _ (Fin 3),
+    θ 1 0 = a ∧ θ 1 1 = b
+  classical
+  refine ⟨fun (v : Fin 3) (x : Nat) =>
+    if v = (1 : Fin 3) ∧ x = 0 then a
+    else if v = (1 : Fin 3) ∧ x = 1 then b
+    else .var v x, ?_, ?_⟩
+  · simp
+  · simp
 
-No independent per-port substitutions are allowed by the predicate. -/
+/-- Consequently the independent joint observation property holds
+for EVERY mathematical principal MGU of this genuine source diagram,
+regardless of whether its literal outputs are those displayed above. -/
 theorem any_principal_independent_joint_targets
     (u : δ.PrincipalProblemSolution) :
-    ∀ a b, u.PairRealizable
-      ⟨RepeatedOccurrenceFreeRays.pLeft,
-        RepeatedOccurrenceFreeRays.left_free⟩
-      ⟨RepeatedOccurrenceFreeRays.pRight,
-        RepeatedOccurrenceFreeRays.right_free⟩ a b := by
+    ∀ a b, u.PairRealizable pL pR a b := by
   intro a b
-  have hp : RepeatedOccurrenceFreeRays.principal.PairRealizable
-      ⟨RepeatedOccurrenceFreeRays.pLeft,
-        RepeatedOccurrenceFreeRays.left_free⟩
-      ⟨RepeatedOccurrenceFreeRays.pRight,
-        RepeatedOccurrenceFreeRays.right_free⟩ a b := by
-    classical
-    refine ⟨fun (v : Fin 3) (x : Nat) =>
-      if v = (1 : Fin 3) ∧ x = 0 then a
-      else if v = (1 : Fin 3) ∧ x = 1 then b
-      else .var v x, ?_, ?_⟩
-    · rw [RepeatedOccurrenceFreeRays.canonical_principal_left]
-      simp
-    · rw [RepeatedOccurrenceFreeRays.canonical_principal_right]
-      simp
   exact (RepeatedOccurrenceFreeRays.principal.pairRealizable_iff
-    u _ _ a b).mp hp
+    u pL pR a b).mp (canonical_independent_joint_targets a b)
 
 end TranscendentalSyntax.SourceStellar.OpenVariableTwoEdge
