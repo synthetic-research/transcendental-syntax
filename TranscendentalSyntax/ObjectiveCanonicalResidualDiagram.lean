@@ -80,8 +80,7 @@ noncomputable def DiagramOver.objectiveCanonicalResidualPresentedDiagram
     PresentedDiagram
       (δ.canonicalResidualConstellation e₀ u.substitution) A :=
   (δ.objectiveCanonicalResidualCarrier hi ho e₀
-    (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀) u)
-      .toPresentedDiagram hc hi
+    (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀) u).toPresentedDiagram hc hi
 
 /-- The same construction registered as a genuine source
 `DiagramOver` the alpha-quotiented canonical residual constellation.
@@ -98,7 +97,6 @@ noncomputable def DiagramOver.objectiveCanonicalResidualDiagramOver
       (quotientOfRaw
         (δ.canonicalResidualConstellation e₀ u.substitution)) A :=
   (δ.objectiveCanonicalResidualCarrier hi ho e₀
-    (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀) u)
-      .toDiagramOver hc hi
+    (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀) u).toDiagramOver hc hi
 
 end TranscendentalSyntax.SourceStellar
