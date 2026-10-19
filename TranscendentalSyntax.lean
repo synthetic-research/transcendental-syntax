@@ -132,3 +132,5 @@ import TranscendentalSyntax.ScopedElementaryUnification
 import TranscendentalSyntax.NullaryPrincipalUnification
 import TranscendentalSyntax.ScopedGroundUnification
 
+
+import TranscendentalSyntax.ContextualSharingCounterexample
