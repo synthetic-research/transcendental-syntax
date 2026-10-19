@@ -91,6 +91,7 @@ theorem DiagramOver.principal_certifiedResidual_prefixRays
             (δ.diagram.presentation.graph.source old)
             (Term.app (.colour pol f hf) left))).toSource code := by
           rw [δ.oldEdgeSideScopedTerm_eq old false, hl]
+          simp
       _ = Term.app (.colour pol f hf) left' := hleft'
   · calc
       (δ.canonicalValueCertifiedRetainedRay hi e₀ indices
@@ -104,6 +105,7 @@ theorem DiagramOver.principal_certifiedResidual_prefixRays
             (δ.diagram.presentation.graph.target old)
             (Term.app (.colour (!pol) f hf) right))).toSource code := by
           rw [δ.oldEdgeSideScopedTerm_eq old true, hr]
+          simp
       _ = Term.app (.colour (!pol) f hf) right' := hright'
 
 /-- In the 2022 prefix-only fragment the ONLY post-fusion source
