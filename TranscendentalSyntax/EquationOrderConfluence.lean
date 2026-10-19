@@ -221,6 +221,73 @@ theorem distinct_representatives_mutually_factor :
       (orientLeft (σ := σ)).substitution
       (orientLeft (σ := σ)).solves
 
+
+/-!
+## Specialization to actual old occurrence-indexed source diagrams
+
+All fully coloured free-ray terms of a source diagram may be evaluated
+against either selection-first principal solution. Their comparison
+is UNIFORM in the original free-port occurrence family, preserving
+duplicate ray values under distinct ports. No contraction, re-scoping,
+saturation or output quotient is introduced.
+-/
+
+/-- Real principal global source solution produced by choosing a
+particular original graph edge first in the *equation* solver. -/
+def DiagramOver.sourceOrderPrincipal
+    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (w : SelectedFirst δ.underlyingProblem e) :
+    δ.PrincipalProblemSolution where
+  substitution := w.full.substitution
+  solves := w.full.solves
+  principal := w.full.principal
+
+/-- For any two selected graph edges, both orders of the equation
+elimination path exist and produce mutually uniform instances of
+the actual old source diagram's fully coloured, occurrence-indexed
+free-ray actualisations.
+
+This is the **old graph's global equation solving**; it does not
+compare old/new contracted *diagram* actualisations. -/
+theorem DiagramOver.sourceEquationOrders_actualisations_coherent
+    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (hc : δ.correct2022)
+    (hMGU : ScopedEquation.SingleEquationMGUExists σ
+      (Fin δ.diagram.presentation.graph.vertexCount))
+    (e f : Fin δ.diagram.presentation.graph.edgeCount) :
+    ∃ a : SelectedFirst δ.underlyingProblem e,
+      ∃ b : SelectedFirst δ.underlyingProblem f,
+        (∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
+            Nat → ScopedTerm σ
+              (Fin δ.diagram.presentation.graph.vertexCount),
+          ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+            ScopedTerm.subst μ
+              ((δ.sourceOrderPrincipal e a).actualisation p) =
+            (δ.sourceOrderPrincipal f b).actualisation p) ∧
+        (∃ ν : Fin δ.diagram.presentation.graph.vertexCount →
+            Nat → ScopedTerm σ
+              (Fin δ.diagram.presentation.graph.vertexCount),
+          ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+            ScopedTerm.subst ν
+              ((δ.sourceOrderPrincipal f b).actualisation p) =
+            (δ.sourceOrderPrincipal e a).actualisation p) := by
+  obtain ⟨a, b, hab, hba⟩ :=
+    any_two_first_choices_coherent
+      hMGU δ.diagram.presentation.graph.edgeCount
+      δ.underlyingProblem hc e f δ.freeRayTerm
+  refine ⟨a, b, ?_, ?_⟩
+  · obtain ⟨μ, hμ⟩ := hab
+    refine ⟨μ, ?_⟩
+    intro p
+    exact hμ p
+  · obtain ⟨ν, hν⟩ := hba
+    refine ⟨ν, ?_⟩
+    intro p
+    exact hν p
+
 end EquationOrderConfluence
 
 end TranscendentalSyntax.SourceStellar
