@@ -62,8 +62,7 @@ theorem DiagramOver.canonicalRetainedRay_exists_traced
           (δ.diagram.presentation.graph.contractVertex e₀ p.vertex) :=
         congrArg indices.vertex.backward hv
   unfold DiagramOver.canonicalResidualVertexLabel
-  rw [hvb]
-  rw [indices.vertex.rightInv]
+  simp only [hvb, indices.vertex.rightInv]
   unfold DiagramOver.canonicalResidualConstellation
     DiagramOver.canonicalResidualRawStar
   by_cases hloop : δ.diagram.presentation.graph.source e₀ =
