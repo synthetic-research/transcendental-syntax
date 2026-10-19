@@ -209,6 +209,63 @@ theorem two_distinct_external_variables_are_simultaneously_realizable
       (ScopedTerm.var () 0) (ScopedTerm.var () 1) :=
   every_external_pair_for_any_principal u _ _
 
+
+/-!
+## Operational reduction for BOTH actual two-step source orders
+
+The genuine two-link source path has exactly two old graph edges.
+Both selected physical contractions therefore leave NO graph edges.
+The terminal principal solution can be chosen as the identity, and
+the final actualisation is exactly its raw fully-coloured source ray.
+
+This is not the missing lemma that such a final free-ray VALUE is a
+variable or has independent support. It isolates that remaining
+check from all solver/principality concerns.
+-/
+
+/-- Every REAL two-step physical source reduction of the genuine
+connected two-edge fixture ends at a zero-edge source diagram,
+regardless of order or selected principal MGU representatives. -/
+theorem actual_two_step_final_no_edges
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀}
+    (w : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready
+      e₀ e₁ hne) :
+    w.finalDiagram.diagram.presentation.graph.edgeCount = 0 := by
+  have heq := w.final_edgeCount
+  have hn : δ.diagram.presentation.graph.edgeCount = 2 := rfl
+  rw [hn] at heq
+  simpa only [Nat.reduceSub] using heq
+
+/-- The final REAL Φ+φ source diagram therefore admits a principal
+whole-diagram solution without any additional MGU-existence
+hypothesis: there are literally no residual edge equations. -/
+noncomputable def actual_two_step_terminal_principal
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀}
+    (w : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready
+      e₀ e₁ hne) :
+    w.finalDiagram.PrincipalProblemSolution :=
+  w.finalDiagram.PrincipalProblemSolution.ofNoEdges
+    (actual_two_step_final_no_edges w)
+
+/-- Every fully coloured FINAL free-port actualisation is exactly
+its source-scoped raw ray, not a further selected substitution.
+Hence checking cross-order open-variable support for this concrete
+two-edge source diagram reduces to inspecting two actual raw ray
+terms in each final contracted constellation. -/
+theorem actual_two_step_terminal_actualisation_is_raw
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀}
+    (w : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready
+      e₀ e₁ hne)
+    (q : {p : RayPort w.finalDiagram.diagram.presentation.graph //
+      FreePort w.finalDiagram p}) :
+    (actual_two_step_terminal_principal w).actualisation q =
+      w.finalDiagram.freeRayTerm q :=
+  w.finalDiagram.PrincipalProblemSolution.ofNoEdges_actualisation
+    (actual_two_step_final_no_edges w) q
+
 end ExternalRepeatedSourceFixture
 
 end TranscendentalSyntax.SourceStellar
