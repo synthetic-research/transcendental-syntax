@@ -78,7 +78,7 @@ diagram, not merely a hypothetical empty equation remainder. Its
 identity substitution is provably principal *unconditionally*,
 without assuming single-equation MGU existence for arbitrary
 equations in the new contracted occurrence scope. -/
-def DiagramOver.paper2022Residual_principal_of_one_edge
+noncomputable def DiagramOver.paper2022Residual_principal_of_one_edge
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -91,7 +91,6 @@ def DiagramOver.paper2022Residual_principal_of_one_edge
   let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
   have hzero : Δ.diagram.presentation.graph.edgeCount = 0 := by
     rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u, hcount]
-    rfl
   exact DiagramOver.PrincipalProblemSolution.ofNoEdges Δ hzero
 
 /-- An exact one-edge terminal principal-actualisation equation on
@@ -122,9 +121,8 @@ theorem DiagramOver.paper2022Residual_one_edge_actualisation
   let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
   change (DiagramOver.PrincipalProblemSolution.ofNoEdges
       Δ (by
-        rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u, hcount]
-        rfl)).actualisation q = Δ.freeRayTerm q
-  exact Δ.PrincipalProblemSolution.ofNoEdges_actualisation
+        rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u, hcount])).actualisation q = Δ.freeRayTerm q
+  exact DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation Δ
     (by
       rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u, hcount]
       rfl) q
