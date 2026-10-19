@@ -113,9 +113,20 @@ theorem DiagramOver.paper2022InstanceRelabelling_coherentValue
       have hμ : δ.paper2022VertexInstance e₀ u w =
           (fun x => Term.var x) := by
         funext x
-        simp [DiagramOver.paper2022VertexInstance, hv]
-      rw [hval, hμ, hr]
-      exact (source_subst_id ray.value).symm
+        change
+          (match indices.vertex.forward w with
+           | .inr _ => (fun x => Term.var x)
+           | .inl j => (fun x => (u.substitution j.val x).toSource
+                (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))) x =
+            Term.var x
+        rw [hv]
+      change (if side then (d.presentation.map.edge e).right.value
+        else (d.presentation.map.edge e).left.value) =
+          Term.subst (δ.paper2022VertexInstance e₀ u w) r.value
+      calc
+        _ = ray.value := hval
+        _ = Term.subst (δ.paper2022VertexInstance e₀ u w) r.value := by
+          rw [hμ, hr, source_subst_id]
   | inl old =>
       have hvNew : indices.vertex.backward (.inl old) = w := by
         rw [← hv]
@@ -153,16 +164,28 @@ theorem DiagramOver.paper2022InstanceRelabelling_coherentValue
           (fun x => (u.substitution p.vertex x).toSource
             (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) := by
         funext x
-        simp only [DiagramOver.paper2022VertexInstance, hv]
-        rw [hOldVertex]
+        change
+          (match indices.vertex.forward w with
+           | .inr _ => (fun x => Term.var x)
+           | .inl j => (fun x => (u.substitution j.val x).toSource
+                (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))) x =
+            (u.substitution p.vertex x).toSource
+              (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+        rw [hv, hOldVertex]
       have hinstance := δ.canonicalTracedRetainedRay_oldTemplate_instance
         hi e₀ indices u.substitution e side
       change ray.value =
         Term.subst (fun x => (u.substitution p.vertex x).toSource
           (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
           oldRay.value at hinstance
-      rw [hval, hμ, hr]
-      exact hinstance
+      change (if side then (d.presentation.map.edge e).right.value
+        else (d.presentation.map.edge e).left.value) =
+          Term.subst (δ.paper2022VertexInstance e₀ u w) r.value
+      calc
+        _ = ray.value := hval
+        _ = Term.subst (δ.paper2022VertexInstance e₀ u w) r.value := by
+          rw [hμ, hr]
+          exact hinstance
 
 /-- The exact #48 2022 diagram inherits a single common solution from
 the correct canonical occurrence-expanded residual. No additional
