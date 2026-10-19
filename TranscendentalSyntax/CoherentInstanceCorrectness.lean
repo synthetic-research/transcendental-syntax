@@ -84,8 +84,16 @@ theorem PresentedDiagram.InstanceRelabelling.correct2022_of_coherent
       ScopedEquation.Satisfied ν ((c.toDiagramOver).underlyingEquation e)
   refine ⟨ψ, ?_⟩
   intro e
-  have hl := hcoherent e false
-  have hr := hcoherent e true
+  have hl :
+      (d.presentation.map.edge e).left.value =
+        Term.subst (μ (d.presentation.graph.source e))
+          (c.selectedRay e false).value := by
+    simpa using hcoherent e false
+  have hr :
+      (d.presentation.map.edge e).right.value =
+        Term.subst (μ (d.presentation.graph.target e))
+          (c.selectedRay e true).value := by
+    simpa using hcoherent e true
   change
     ScopedTerm.subst (fun w x => ScopedTerm.subst θ
       (ScopedTerm.fromTerm w (Term.underlying (μ w x))))
