@@ -28,9 +28,20 @@ Supplying this function manually is **not** a source contraction theorem. It cou
 
 Old `DiagramRayInjective` is used only where necessary to prove that a surviving edge's port cannot be either consumed ray. The construction requires a mathematical selected substitution, not a new graph-edge membership hypothesis, and handles repeated templates, surviving parallel edges and the self-loop case.
 
+## Canonical diagram assembly interface
+
+`CanonicalResidualDiagramObligations.lean` additionally defines:
+
+- `canonicalResidualRawStar` and `canonicalResidualConstellation`: the canonical loop/non-loop substituted fused star and the full occurrence-expanded source constellation, with no new source RawStar supplied by callers.
+- `CanonicalPrefixResidualObligations`: precisely three remaining proof obligations on the ACTUAL generated source rays: opposite prefix/plain arguments, exact erased-value provenance, and old-port reflection if new edge-end ports coincide. It contains **no source labels, source-ray membership proofs, dependency-edge Dual witnesses, or separate erased unification assumptions**.
+- `CanonicalPrefixResidualObligations.toCarrier`: constructs the exact `PrincipalPrefixResidualCarrier` of PR #38 using the total `canonicalRetainedSourceRay` function and the now-checked vertex membership proof.
+- `CanonicalPrefixResidualObligations.toPresentedDiagram`: under original 2022 correctness, old ray injectivity and the three explicit proof gates, constructs an actual connected, simple-ray-link source `PresentedDiagram` over the canonical residual constellation.
+
+This is an **exact conditional source diagram theorem** rather than a mere term or graph construction. However, the three remaining conditions are still hypotheses, and the published full reduction theorem is not yet established.
+
 ## What this *does not* yet prove
 
-This eliminates `PrincipalPrefixResidualCarrier.vertexLabel`, `vertexDefined` and `selectedRay` as *unconstructed data* in the candidate source model. Its last three mathematical obligations still need uniform discharge:
+This eliminates `PrincipalPrefixResidualCarrier.vertexLabel`, `vertexDefined` and `selectedRay` as *unconstructed data* in the candidate source model. It now also constructs a **genuine residual source diagram conditionally** on exactly its last three mathematical obligations:
 
 1. **Exact erased ray-value provenance:** for each routed source ray, identify its full original-edge occurrence and prove that its erased value equals the correspondingly substituted/reified underlying equation endpoint. PR #39 has the pointwise algebra and fused-ray values; the uniform branch case analysis has not yet been proved.
 2. **Port reflection across all branches:** if two *new* link end ports have equal new graph vertex plus source-star ray index, they must have the **same original old occurrence port**. PR #39 gives fused-fused injectivity; for untouched-untouched the original Fin position is retained; fused-untouched must be ruled out by distinct source labels.
