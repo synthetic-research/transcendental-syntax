@@ -48,8 +48,14 @@ theorem ScopedTerm.sourceSubstitution_encoded
       code.encode v x :=
     Classical.choose_spec (Classical.choose_spec h)
   obtain ⟨hv, hx⟩ := code.injective hxy
+  have hpair :
+      (Classical.choose h, Classical.choose (Classical.choose_spec h)) =
+        (v, x) := by
+    apply Prod.ext
+    · exact hv
+    · exact hx
   exact congrArg (fun q : ι × Nat => (θ q.1 q.2).toSource code)
-    (Prod.ext hv hx)
+    hpair
 
 /-- Substitution commutes with injection into the source term
 language, for ANY scoped substitution, including internally coloured
