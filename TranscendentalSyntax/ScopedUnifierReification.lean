@@ -23,8 +23,9 @@ ScopeCode.injective. -/
 noncomputable def ScopedTerm.sourceSubstitution
     {σ : Signature} {ι : Type}
     (code : ScopeCode ι)
-    (θ : ι → Nat → ScopedTerm σ ι) (n : Nat) : Term σ :=
-  if h : ∃ v x, code.encode v x = n then
+    (θ : ι → Nat → ScopedTerm σ ι) (n : Nat) : Term σ := by
+  classical
+  exact if h : ∃ v x, code.encode v x = n then
     (θ (Classical.choose h)
       (Classical.choose (Classical.choose_spec h))).toSource code
   else .var n
@@ -41,7 +42,7 @@ theorem ScopedTerm.sourceSubstitution_encoded
   classical
   let h : ∃ w y, code.encode w y = code.encode v x := ⟨v, x, rfl⟩
   unfold ScopedTerm.sourceSubstitution
-  simp only [dif_pos h]
+  simp only [dite_eq_left h]
   have hxy : code.encode (Classical.choose h)
       (Classical.choose (Classical.choose_spec h)) =
       code.encode v x :=
