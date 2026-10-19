@@ -32,6 +32,23 @@ Given this premise, the implementation reuses the *entire* verified objective re
 
 `objectivePaper2022AlphaResidualDiagramOver` is the precise quotient-level result. The strong condition from #45 is an instance obtained by taking every `ρ(i)` to be the identity.
 
+## A sharp obstruction, including identity-scoped substitution
+
+`paper2022_coherentAlpha_agreement_iff` strengthens the result to an **if and only if**: for the specific old-label policy and a fixed family of alpha-renamings, the local raw-star agreement required to reuse the occurrence-expanded residual diagram is exactly coherent untouched alpha-stability.
+
+`coherentAlpha_sameTemplate_sameSubstituted` proves that, if two untouched diagram vertices have the same original template label, coherent alpha-stability forces their *fully substituted and source-reified raw stars to be literally equal*. `no_coherentAlpha_of_divergentOccurrences` derives a no-go result whenever they differ.
+
+`Paper2022AlphaExperiment.lean` isolates the significance with a **source-syntax fixture under the identity scoped substitution**:
+
+- The raw template is `[X]`, reused twice.
+- The collision-free code for two occurrences encodes their distinct local variables as source names `0` and `1`.
+- Both reified stars remain separately alpha-equivalent to `[X]`; one uses identity, the other exchanges variable names `0` and `1`.
+- No *single* permutation of the shared source-template index can produce both values.
+
+Thus coherent template-level alpha descent is *strictly stronger* than occurrence-wise alpha agreement. The gap is present even without ground or compound instantiation. This is **not a correct principal-fusion diagram fixture**; it demonstrates an obstruction in the chosen representation mechanism, not failure of the printed theorem.
+
+For a genuinely general proof, we probably need to reconstruct retained dependency edges from old source-template rays using their existential duality condition, rather than insisting their actual ray terms equal an occurrence-reified residual ray.
+
 ## Why this is not the unrestricted published contraction theorem
 
 We have NOT proved that ordinary correctness or a principal selected-edge unifier implies coherent untouched alpha-stability. A substitution may instantiate variables with ground or compound terms, which is not alpha-renaming. In addition, independently scoped occurrences of the same source template can acquire different renamings, which need not be representable by ONE source-template permutation.
