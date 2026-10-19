@@ -142,11 +142,22 @@ private def presented (first : Bool) : PresentedDiagram Φ C where
   rayLinksSimple := by
     constructor
     · intro e
-      have he : e = (0 : Fin 1) := Fin.ext (by omega)
+      have he : e = (0 : Fin 1) := by
+        apply Fin.ext
+        have bound := e.isLt
+        change e.val < 1 at bound
+        omega
       subst e
       cases first <;> decide
     · intro e f h
-      exact False.elim (h (Fin.ext (by omega)))
+      have hef : e = f := by
+        apply Fin.ext
+        have he := e.isLt
+        have hf := f.isLt
+        change e.val < 1 at he
+        change f.val < 1 at hf
+        omega
+      exact False.elim (h hef)
 
 /-- Two genuine presentations over one indexed source constellation. -/
 def diagram (first : Bool) : DiagramOver (quotientOfRaw Φ) C :=
@@ -230,11 +241,29 @@ def principal (first : Bool) : (diagram first).PrincipalProblemSolution where
   solves := by
     intro e
     cases first
-    · have he : e = (0 : Fin 1) := Fin.ext (by omega)
+    · have he : e = (0 : Fin 1) := by
+        apply Fin.ext
+        have bound := e.isLt
+        change e.val < 1 at bound
+        omega
       subst e
+      change
+        ScopedTerm.subst ScopedTerm.identitySubst
+          (ScopedTerm.app (.plain 0) Fin.elim0) =
+        ScopedTerm.subst ScopedTerm.identitySubst
+          (ScopedTerm.app (.plain 0) Fin.elim0)
       rfl
-    · have he : e = (0 : Fin 1) := Fin.ext (by omega)
+    · have he : e = (0 : Fin 1) := by
+        apply Fin.ext
+        have bound := e.isLt
+        change e.val < 1 at bound
+        omega
       subst e
+      change
+        ScopedTerm.subst ScopedTerm.identitySubst
+          (ScopedTerm.app (.plain 0) Fin.elim0) =
+        ScopedTerm.subst ScopedTerm.identitySubst
+          (ScopedTerm.app (.plain 0) Fin.elim0)
       rfl
   principal := by
     intro η _
@@ -291,10 +320,9 @@ theorem noIso :
     rcases hv with hv | hv
     · subst v; decide
     · subst v; decide
-  apply hr (h.vertex.forward (1 : Fin 2))
-  exact (show (1 : Nat) =
-    (diagram false).diagram.presentation.map.vertex
-      (h.vertex.forward (1 : Fin 2)) from hl.symm)
+  have hleft :
+      (diagram true).diagram.presentation.map.vertex (1 : Fin 2) = 1 := rfl
+  exact hr (h.vertex.forward (1 : Fin 2)) (hl.symm.trans hleft)
 
 theorem distinctDiagramClasses :
     sourceDiagramOf (diagram true) ≠
