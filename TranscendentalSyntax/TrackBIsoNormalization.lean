@@ -55,8 +55,12 @@ theorem iso_of_labelled_ground_link
         δ.diagram.presentation.map.vertex negV
       exact hnegative.symm
   · intro e
-    simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort,
-      DiagramPresentation.leftPort, DiagramPresentation.rightPort]
-      using hports
+    cases first
+    · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort,
+        DiagramPresentation.leftPort, DiagramPresentation.rightPort]
+        using hports
+    · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort,
+        DiagramPresentation.leftPort, DiagramPresentation.rightPort]
+        using hports
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
