@@ -26,14 +26,14 @@ def σ : Signature where
 
 def C : Bool → Nat → Prop := fun _ f => f = 0
 
-private def a : Term σ := .app (.plain 1) Fin.elim0
-private def plus : Term σ := .app (.colour true 0 rfl) Fin.elim0
-private def minus : Term σ := .app (.colour false 0 rfl) Fin.elim0
+def a : Term σ := .app (.plain 1) Fin.elim0
+def plus : Term σ := .app (.colour true 0 rfl) Fin.elim0
+def minus : Term σ := .app (.colour false 0 rfl) Fin.elim0
 
-private def centre : Star σ 2 :=
+def centre : Star σ 2 :=
   fun i => if i.val = 0 then a else plus
 
-private def negative : Star σ 1 := fun _ => minus
+def negative : Star σ 1 := fun _ => minus
 
 /-- Source indices 1 and 2 are separate occurrences of the same star. -/
 def Φ : RawConstellation σ :=
@@ -48,19 +48,19 @@ private theorem opposite : Dual C plus minus := by
   funext i
   exact Fin.elim0 i
 
-private def positiveAt : IndexedRay Φ 0 where
+def positiveAt : IndexedRay Φ 0 where
   count := 2
   star := centre
   found := by simp [Φ]
   index := 1
 
-private def negativeAtOne : IndexedRay Φ 1 where
+def negativeAtOne : IndexedRay Φ 1 where
   count := 1
   star := negative
   found := by simp [Φ]
   index := 0
 
-private def negativeAtTwo : IndexedRay Φ 2 where
+def negativeAtTwo : IndexedRay Φ 2 where
   count := 1
   star := negative
   found := by simp [Φ]
