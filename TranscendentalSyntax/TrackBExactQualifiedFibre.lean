@@ -33,32 +33,25 @@ theorem rayInjective_saturated_iff_two_classes
       d.val = chosenDiagram true ∨ d.val = chosenDiagram false := by
   constructor
   · intro hs
-    let δ : DiagramOver (quotientOfRaw Φ) C :=
-      Quotient.out d.val
-    have hrep : sourceDiagramOf δ = d.val := by
-      simpa only [δ, sourceDiagramOf] using (Quotient.out_eq d.val)
-    have hi : DiagramRayInjective δ := by
-      have h : (sourceDiagramOf δ).rayInjective := by
-        rw [hrep]
-        exact d.property
-      exact h
-    have hsat : RayInjectiveSaturated
-        (⟨sourceDiagramOf δ, hi⟩ :
-          RayInjectiveDiagram (quotientOfRaw Φ) C) := by
-      have heq :
-          (⟨sourceDiagramOf δ, hi⟩ :
-            RayInjectiveDiagram (quotientOfRaw Φ) C) = d :=
-        Subtype.ext hrep
-      rw [heq]
-      exact hs
-    by_cases hz : δ.diagram.presentation.graph.edgeCount = 0
-    · exact False.elim (zeroEdge_not_rayInjective_saturated δ hi hz hsat)
-    · have hp : 0 < δ.diagram.presentation.graph.edgeCount :=
-        Nat.pos_of_ne_zero hz
-      let e₀ : Fin δ.diagram.presentation.graph.edgeCount := ⟨0, hp⟩
-      have hclass := any_nonempty_rayInjective_is_chosen δ hi e₀
-      rw [hrep] at hclass
-      exact hclass
+    have classify :
+        ∀ (x : SourceDiagram (quotientOfRaw Φ) C)
+          (hx : x.rayInjective),
+          RayInjectiveSaturated
+            (⟨x, hx⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C) →
+          x = chosenDiagram true ∨ x = chosenDiagram false := by
+      intro x
+      induction x using Quotient.inductionOn with
+      | _ δ =>
+        intro hi hsat
+        change DiagramRayInjective δ at hi
+        by_cases hz : δ.diagram.presentation.graph.edgeCount = 0
+        · exact False.elim
+            (zeroEdge_not_rayInjective_saturated δ hi hz hsat)
+        · have hp : 0 < δ.diagram.presentation.graph.edgeCount :=
+            Nat.pos_of_ne_zero hz
+          let e₀ : Fin δ.diagram.presentation.graph.edgeCount := ⟨0, hp⟩
+          exact any_nonempty_rayInjective_is_chosen δ hi e₀
+    exact classify d.val d.property hs
   · intro h
     rcases h with htrue | hfalse
     · have heq : d =
