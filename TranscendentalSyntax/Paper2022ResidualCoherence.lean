@@ -1,5 +1,6 @@
 import TranscendentalSyntax.CoherentInstanceCorrectness
 import TranscendentalSyntax.Paper2022DirectInstanceDescent
+import TranscendentalSyntax.CanonicalResidualCorrectness
 
 /-!
 # The exact 2022 direct residual has vertex-coherent instance VALUES

@@ -1,4 +1,5 @@
-import TranscendentalSyntax.CanonicalResidualCorrectness
+import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.SourceInstanceDiagramTransport
 
 /-!
 # Joint equation-solvability descent via coherent vertex substitutions

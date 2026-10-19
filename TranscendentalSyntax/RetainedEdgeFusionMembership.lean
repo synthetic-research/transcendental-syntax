@@ -1,5 +1,6 @@
 import TranscendentalSyntax.CanonicalSourceRayMembership
 import TranscendentalSyntax.FusionFreePositionBridge
+import TranscendentalSyntax.ContractionStarTerms
 
 /-!
 # Every retained linked edge endpoint survives as a canonical fused port

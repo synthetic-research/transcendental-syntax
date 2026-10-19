@@ -1,5 +1,6 @@
-import TranscendentalSyntax.FusionFreeRayNaturality
 import TranscendentalSyntax.ContractionOccurrenceStars
+import TranscendentalSyntax.ContractionStarTerms
+import TranscendentalSyntax.FusionCanonical
 
 /-!
 # Indexed free-ray actualisation inside actual substituted RawStar source data

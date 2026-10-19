@@ -1,5 +1,5 @@
-import TranscendentalSyntax.FusionStar
-import TranscendentalSyntax.ContractionIncidence
+import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.FusionPositions
 
 /-!
 # One-star self-loop fusion: source-term and ray-index fragment

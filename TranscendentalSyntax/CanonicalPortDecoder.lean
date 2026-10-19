@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CertifiedObjectivePrefixReduction
+import TranscendentalSyntax.FusionCanonical
 
 /-!
 # Decode genuine canonical source-ray POSITIONS back into old occurrence ports

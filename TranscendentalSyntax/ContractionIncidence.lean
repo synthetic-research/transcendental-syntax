@@ -1,5 +1,6 @@
 import TranscendentalSyntax.ContractionCarrier
 import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.FreeRays
 
 /-!
 # Surviving edge-end incidences on the contracted graph carrier

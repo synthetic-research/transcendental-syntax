@@ -1,5 +1,5 @@
-import TranscendentalSyntax.ScopedPrefixFusionDual
 import TranscendentalSyntax.ContractionResidualEdges
+import TranscendentalSyntax.PrefixOnlyDuality
 
 /-!
 # Reconstruct residual source edges in the actual 2022 prefix-only fragment

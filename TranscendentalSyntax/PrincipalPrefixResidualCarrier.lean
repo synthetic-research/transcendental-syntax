@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ObjectiveFusionSolvability
+import TranscendentalSyntax.PrefixResidualRealisation
 
 /-!
 # Prefix-only source diagrams after a principal contraction

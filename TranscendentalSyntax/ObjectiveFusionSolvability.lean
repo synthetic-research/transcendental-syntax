@@ -1,8 +1,8 @@
-import TranscendentalSyntax.PrefixResidualRealisation
 import TranscendentalSyntax.Fusion
 import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.EquationTransport
 import TranscendentalSyntax.ScopedUnifierReification
+import TranscendentalSyntax.ContractionReindex
 
 /-!
 # Genuine source-diagram equation solvability after selected contraction

@@ -1,5 +1,6 @@
-import TranscendentalSyntax.ExternalGroundJointObservation
-import TranscendentalSyntax.OpenVariablePrincipalRepresentativeFixture
+import TranscendentalSyntax.Paper2022ActualisationValueBridge
+import TranscendentalSyntax.Paper2022TwoStepRepeatedFixture
+import TranscendentalSyntax.ScopedGroundUnification
 
 /-!
 # A discriminating heterogeneous contextual test for open free rays

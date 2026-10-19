@@ -1,5 +1,6 @@
 import TranscendentalSyntax.ConstellationQuotient
 import TranscendentalSyntax.DiagramIsomorphism
+import TranscendentalSyntax.DiagramRenaming
 
 /-!
 # Source diagram identity over an alpha-quotiented constellation

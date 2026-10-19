@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ScopedPrefixFusionDual
+import TranscendentalSyntax.ScopedReification
 
 /-!
 # Faithful reification of occurrence-scoped unifiers

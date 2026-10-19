@@ -1,5 +1,3 @@
-import TranscendentalSyntax.Paper2022ObjectiveFusionReady
-import TranscendentalSyntax.Paper2022RealFreePortIso
 import TranscendentalSyntax.NullaryPrincipalUnification
 
 /-!

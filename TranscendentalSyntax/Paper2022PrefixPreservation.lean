@@ -1,5 +1,4 @@
-import TranscendentalSyntax.Paper2022ResidualCoherence
-import TranscendentalSyntax.PrincipalPrefixSourcePreservation
+import TranscendentalSyntax.Paper2022DirectInstanceDescent
 
 /-!
 # Reflection of the objective prefix fragment through source instances

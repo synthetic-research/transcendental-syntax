@@ -1,5 +1,4 @@
 import TranscendentalSyntax.RetainedEdgeFusionMembership
-import TranscendentalSyntax.ContractionFinIndexTotal
 
 /-!
 # Route every retained linked edge endpoint into an actual source star

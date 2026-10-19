@@ -1,4 +1,6 @@
 import TranscendentalSyntax.FinitePrincipalMGUExistence
+import TranscendentalSyntax.Paper2022ObjectiveFusionReady
+import TranscendentalSyntax.Paper2022RealFreePortIso
 
 /-!
 # Study 53: actual 2022 Φ+φ residual principal existence

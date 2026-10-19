@@ -1,4 +1,5 @@
-import TranscendentalSyntax.Paper2022LinkedPortObstruction
+import TranscendentalSyntax.ContractionFreshIndex
+import TranscendentalSyntax.ScopedReification
 
 /-!
 # Concrete two-occurrence source-template specialization experiment

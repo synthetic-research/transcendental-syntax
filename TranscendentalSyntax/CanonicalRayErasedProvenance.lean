@@ -1,5 +1,5 @@
 import TranscendentalSyntax.RetainedEdgeCertifiedValues
-import TranscendentalSyntax.PrincipalPrefixSourcePreservation
+import TranscendentalSyntax.PrincipalRayErasureProvenance
 
 /-!
 # Principal source erasure is a THEOREM for every value-certified ray

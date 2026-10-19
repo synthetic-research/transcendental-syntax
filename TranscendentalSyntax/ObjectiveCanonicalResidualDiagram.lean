@@ -1,4 +1,6 @@
 import TranscendentalSyntax.CanonicalTracedRetainedRays
+import TranscendentalSyntax.CertifiedObjectivePrefixReduction
+import TranscendentalSyntax.ContractionFinIndexTotal
 
 /-!
 # Objective prefix-only principal fusion: a REAL residual source diagram

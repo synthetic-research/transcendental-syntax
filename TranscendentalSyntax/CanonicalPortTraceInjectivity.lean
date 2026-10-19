@@ -1,4 +1,5 @@
-import TranscendentalSyntax.CertifiedObjectivePrefixReduction
+import TranscendentalSyntax.FusionLoop
+import TranscendentalSyntax.FusionStar
 
 /-!
 # A collision-free source port inventory for canonical contraction

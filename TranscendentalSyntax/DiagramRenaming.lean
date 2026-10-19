@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Diagrams
+import TranscendentalSyntax.ConstellationRenaming
 
 /-!
 # Diagram transport across bijective changes of source-star representatives

@@ -1,6 +1,4 @@
 import TranscendentalSyntax.Paper2022RealFreePortIso
-import TranscendentalSyntax.Paper2022FusedFreeActualisation
-import TranscendentalSyntax.Paper2022PrincipalResidual
 
 /-!
 # Occurrence-scoped actualisation: reification is not a free renaming

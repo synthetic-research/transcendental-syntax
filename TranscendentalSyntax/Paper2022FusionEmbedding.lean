@@ -1,5 +1,5 @@
-import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
 import TranscendentalSyntax.ContractionFreshIndex
+import TranscendentalSyntax.ContractionOccurrenceStars
 
 /-!
 # Eng–Seiller 2022 Def. 2.22: source constellation inclusion, not equality

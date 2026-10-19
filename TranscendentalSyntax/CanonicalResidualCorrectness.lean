@@ -1,5 +1,4 @@
-import TranscendentalSyntax.Paper2022ResidualIncidence
-import TranscendentalSyntax.ObjectiveFusionSolvability
+import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
 
 /-!
 # A *single* residual solution for the occurrence-expanded objective source

@@ -1,4 +1,5 @@
 import TranscendentalSyntax.DiagramIsomorphism
+import TranscendentalSyntax.DiagramRenaming
 
 /-!
 # Descent of source diagram isomorphism along α-representative changes

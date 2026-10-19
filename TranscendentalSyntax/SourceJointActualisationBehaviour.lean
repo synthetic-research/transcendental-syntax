@@ -1,5 +1,4 @@
-import TranscendentalSyntax.Paper2022TwoStepRepeatedFixture
-import TranscendentalSyntax.EquationOrderConfluence
+import TranscendentalSyntax.Actualisation
 
 /-!
 # Principal joint observations of actual source diagrams

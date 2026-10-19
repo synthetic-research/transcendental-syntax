@@ -1,6 +1,6 @@
-import TranscendentalSyntax.FusionCanonical
-import TranscendentalSyntax.ContractionReindex
-import TranscendentalSyntax.ContractionStarTerms
+import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.ContractionCarrier
+import TranscendentalSyntax.ScopedReification
 
 /-!
 # Occurrence-specific source stars under a scoped substitution

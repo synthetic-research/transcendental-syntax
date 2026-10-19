@@ -1,4 +1,6 @@
 import TranscendentalSyntax.SourceJointActualisationBehaviour
+import TranscendentalSyntax.RepeatedOccurrenceFreeRays
+import TranscendentalSyntax.ScopedReification
 
 /-!
 # Open-variable output counterexample on an ACTUAL two-edge source

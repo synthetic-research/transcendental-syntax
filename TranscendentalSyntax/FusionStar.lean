@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.FusionPorts
+import TranscendentalSyntax.FusionPositions
 
 /-!
 # The occurrence-scoped star formed by one fusion step

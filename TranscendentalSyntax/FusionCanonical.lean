@@ -1,5 +1,6 @@
-import TranscendentalSyntax.FusionConstellation
 import TranscendentalSyntax.FusionFinPositions
+import TranscendentalSyntax.ContractionFreshIndex
+import TranscendentalSyntax.FusionRawStar
 
 /-!
 # Non-loop fusion with no artificial representation certificates

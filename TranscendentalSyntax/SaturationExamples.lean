@@ -2,6 +2,7 @@ import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.FusionPorts
 import TranscendentalSyntax.RayLinkInterpretations
+import TranscendentalSyntax.FusionPositions
 
 /-!
 # Closed is not saturated in the source ray-link calculus

@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Paper2022FusionEmbedding
-import TranscendentalSyntax.CanonicalPortTraceInjectivity
+import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
 
 /-!
 # Exact source-star agreement criterion for descending a diagram

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ReinsertedChainDiagram
+import TranscendentalSyntax.Duality
 
 /-!
 # Literal §49.52 current-stage source-star matchability gate

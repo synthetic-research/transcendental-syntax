@@ -1,5 +1,6 @@
-import TranscendentalSyntax.CanonicalRetainedEdgeRouting
-import TranscendentalSyntax.PrincipalRayErasureProvenance
+import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.FusionLoop
+import TranscendentalSyntax.FusionStar
 
 /-!
 # Original occurrence witnesses of canonical retained source rays

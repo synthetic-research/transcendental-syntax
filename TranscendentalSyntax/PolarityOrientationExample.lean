@@ -1,6 +1,6 @@
-import TranscendentalSyntax.PolaritySubstitution
 import TranscendentalSyntax.SelectiveColourErasure
 import TranscendentalSyntax.ActiveColourErasure
+import TranscendentalSyntax.DualitySubstitutionCounterexample
 
 /-!
 # Oriented opposite equations can yield different coloured witnesses
