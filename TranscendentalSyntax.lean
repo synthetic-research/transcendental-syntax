@@ -114,3 +114,6 @@ import TranscendentalSyntax.Paper2022ResidualCoherence
 
 import TranscendentalSyntax.Paper2022PrefixPreservation
 import TranscendentalSyntax.Paper2022ObjectiveFusionReady
+
+import TranscendentalSyntax.Paper2022FusedFreeActualisation
+import TranscendentalSyntax.Paper2022FusedFreePort
