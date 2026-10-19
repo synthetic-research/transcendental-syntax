@@ -151,3 +151,4 @@ import TranscendentalSyntax.TrackBTemplateReindexing
 import TranscendentalSyntax.TrackBSourceDomainSeparation
 import TranscendentalSyntax.TrackBTemplatePairClassification
 import TranscendentalSyntax.TrackBTemplateEdgeBound
+import TranscendentalSyntax.TrackBTemplateFanSaturation
