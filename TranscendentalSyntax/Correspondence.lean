@@ -249,4 +249,378 @@ theorem ScopedEquation.binaryPrincipal_factors_all_scoped
     (hν (code.encode v x))
 
 
+/-!
+## Study 56: faithful grammar decoding
+
+The bridge of Study 55 was deliberately only source-to-binary.
+Here we prove a partial inverse on *exactly* the legal source
+grammar, including every dependent source arity. Being a
+binary unifier is not, by itself, evidence of belonging to this
+grammar; a separate range condition is retained explicitly.
+-/
+
+/-- A binary pair-list spine is injective, because its nil sentinel
+is an atom and every nonempty list has an outer pair constructor. -/
+theorem ScopedTerm.encodeBinaryArgs_injective
+    (xs ys : List (BinarySyntax σ))
+    (h : encodeBinaryArgs xs = encodeBinaryArgs ys) :
+    xs = ys := by
+  induction xs generalizing ys with
+  | nil =>
+      cases ys with
+      | nil => rfl
+      | cons y ys =>
+          change TranscendentalSyntax.Term.atom none =
+            TranscendentalSyntax.Term.pair y (encodeBinaryArgs ys) at h
+          cases h
+  | cons x xs ih =>
+      cases ys with
+      | nil =>
+          change TranscendentalSyntax.Term.pair x
+            (encodeBinaryArgs xs) =
+            TranscendentalSyntax.Term.atom none at h
+          cases h
+      | cons y ys =>
+          change TranscendentalSyntax.Term.pair x
+            (encodeBinaryArgs xs) =
+            TranscendentalSyntax.Term.pair y
+              (encodeBinaryArgs ys) at h
+          injection h with hx hr
+          cases hx
+          exact congrArg (List.cons x) (ih ys hr)
+
+/-- The encoding of source-scoped terms is injective, even with
+nested signed heads, dependent arbitrary arities, repeated children,
+and an arbitrary injective occurrence-variable code. -/
+theorem ScopedTerm.encodeBinary_injective
+    (code : ScopeCode V) :
+    Function.Injective (encodeBinary (σ := σ) code) := by
+  intro t
+  induction t with
+  | var v x =>
+      intro u hu
+      cases u with
+      | var w y =>
+          change TranscendentalSyntax.Term.var (code.encode v x) =
+            TranscendentalSyntax.Term.var (code.encode w y) at hu
+          injection hu with hv
+          obtain ⟨hw, hy⟩ := code.injective hv
+          cases hw
+          cases hy
+          rfl
+      | app head args =>
+          change TranscendentalSyntax.Term.var (code.encode v x) =
+            TranscendentalSyntax.Term.pair
+              (.atom (some head)) _ at hu
+          cases hu
+  | app head args ih =>
+      intro u hu
+      cases u with
+      | var w y =>
+          change TranscendentalSyntax.Term.pair
+            (.atom (some head)) _ =
+            TranscendentalSyntax.Term.var (code.encode w y) at hu
+          cases hu
+      | app other rest =>
+          change TranscendentalSyntax.Term.pair
+            (.atom (some head))
+            (encodeBinaryArgs (List.ofFn
+              (fun i => encodeBinary code (args i)))) =
+            TranscendentalSyntax.Term.pair
+              (.atom (some other))
+              (encodeBinaryArgs (List.ofFn
+                (fun i => encodeBinary code (rest i)))) at hu
+          injection hu with hh hr
+          have hhead : head = other := by
+            injection hh with he
+            exact Option.some.inj he
+          cases hhead
+          have hlist := encodeBinaryArgs_injective
+            (List.ofFn (fun i => encodeBinary code (args i)))
+            (List.ofFn (fun i => encodeBinary code (rest i))) hr
+          have hargs : args = rest := by
+            funext i
+            have hi := congrArg
+              (fun l : List (BinarySyntax σ) => l[i.val]?) hlist
+            have henc : encodeBinary code (args i) =
+                encodeBinary code (rest i) := by
+              simpa [List.getElem?_ofFn, i.isLt] using hi
+            exact ih i henc
+          cases hargs
+          rfl
+
+/-- A binary term lies inside the arity-correct source grammar
+exactly when it is the image of a source term. This is a substantive
+restriction: bare binary atoms and malformed pair spines do not
+automatically belong to the source grammar. -/
+def ScopedTerm.BinaryRepresentable
+    (code : ScopeCode V) (b : BinarySyntax σ) : Prop :=
+  ∃ t : ScopedTerm σ V, encodeBinary code t = b
+
+/-- Decode ONLY binary terms certified to belong to the source
+grammar. It is mathematically sound even though the ambient binary
+syntax also contains ill-formed source representations. -/
+noncomputable def ScopedTerm.decodeBinary
+    (code : ScopeCode V) (b : BinarySyntax σ)
+    (hb : BinaryRepresentable code b) :
+    ScopedTerm σ V :=
+  Classical.choose hb
+
+@[simp] theorem ScopedTerm.encode_decodeBinary
+    (code : ScopeCode V) (b : BinarySyntax σ)
+    (hb : BinaryRepresentable code b) :
+    encodeBinary code (decodeBinary code b hb) = b :=
+  Classical.choose_spec hb
+
+@[simp] theorem ScopedTerm.decode_encodeBinary
+    (code : ScopeCode V) (t : ScopedTerm σ V) :
+    decodeBinary code (encodeBinary code t) ⟨t, rfl⟩ = t := by
+  apply encodeBinary_injective code
+  exact encode_decodeBinary code _ _
+
+/-- Actual finite diagram occurrence-code ranges exhaust the
+whole binary variable namespace as soon as there is at least one
+vertex. There is thus NO unused/foreign binary variable ID for
+these actual nonempty scopes. This fact alone does not guarantee
+grammar closure of the solver's structured term images. -/
+theorem ScopeCode.forFin_surjective
+    (n : Nat) (hn : 0 < n) :
+    Function.Surjective (fun p : Fin n × Nat =>
+      (ScopeCode.forFin n).encode p.1 p.2) := by
+  intro z
+  let v : Fin n := ⟨z % n, Nat.mod_lt z hn⟩
+  refine ⟨(v, z / n), ?_⟩
+  change n * (z / n) + (z % n) = z
+  simpa only [Nat.add_comm] using (Nat.mod_add_div z n)
+
+/-- For empty vertex scope, no scoped variable is available, and
+the image of source-term encoding contains no binary variables. This
+is deliberately distinguished from the surjective nonempty case. -/
+theorem ScopeCode.forFin_zero_no_variable (z : Nat) :
+    ¬ ∃ p : Fin 0 × Nat, (ScopeCode.forFin 0).encode p.1 p.2 = z := by
+  rintro ⟨p, _⟩
+  exact Fin.elim0 p.1
+
+
+/-- Pointwise agreement of an arbitrary binary substitution with
+encoded source images suffices for agreement on WHOLE compiled terms.
+Crucially, no restriction is placed on the binary substitution's
+values at unrelated binary variable IDs. -/
+theorem ScopedTerm.binarySubst_of_encodedImages
+    (code : ScopeCode V)
+    (μ : Nat → BinarySyntax σ)
+    (θ : V → Nat → ScopedTerm σ V)
+    (hμ : ∀ v x, μ (code.encode v x) = encodeBinary code (θ v x))
+    (t : ScopedTerm σ V) :
+    TranscendentalSyntax.Term.subst μ (encodeBinary code t) =
+      encodeBinary code (ScopedTerm.subst θ t) := by
+  induction t with
+  | var v x =>
+      exact hμ v x
+  | app head args ih =>
+      change TranscendentalSyntax.Term.pair
+        (.atom (some head))
+        (TranscendentalSyntax.Term.subst μ
+          (encodeBinaryArgs (List.ofFn
+            (fun i : Fin head.arity => encodeBinary code (args i))))) =
+        TranscendentalSyntax.Term.pair
+          (.atom (some head))
+          (encodeBinaryArgs (List.ofFn
+            (fun i : Fin head.arity =>
+              encodeBinary code (ScopedTerm.subst θ (args i)))))
+      apply congrArg (TranscendentalSyntax.Term.pair
+        (TranscendentalSyntax.Term.atom (some head)))
+      rw [binarySubst_encodeArgs]
+      simp only [List.map_ofFn]
+      apply congrArg encodeBinaryArgs
+      apply congrArg List.ofFn
+      funext i
+      exact ih i
+
+/-- Any binary substitution whose images at the SOURCE variables
+have certified arity-correct decodings reflects binary satisfaction
+back into GENUINE scoped equation satisfaction. This is the exact
+soundness of decoding for solutions, not an assumption that all
+binary substitutions are decodable. -/
+theorem ScopedEquation.binarySolves_reflectRepresentable
+    (code : ScopeCode V)
+    (q : ScopedEquation σ V)
+    (μ : Nat → BinarySyntax σ)
+    (hμ : ∀ v x,
+      ScopedTerm.BinaryRepresentable code (μ (code.encode v x)))
+    (hsolves : TranscendentalSyntax.FiniteUnification.Solves
+      [(ScopedTerm.encodeBinary code q.lhs,
+        ScopedTerm.encodeBinary code q.rhs)] μ) :
+    ∃ θ : V → Nat → ScopedTerm σ V,
+      ScopedEquation.Satisfied θ q := by
+  let θ : V → Nat → ScopedTerm σ V :=
+    fun v x => ScopedTerm.decodeBinary code
+      (μ (code.encode v x)) (hμ v x)
+  have hθ : ∀ v x, μ (code.encode v x) =
+      ScopedTerm.encodeBinary code (θ v x) := by
+    intro v x
+    exact (ScopedTerm.encode_decodeBinary code _ (hμ v x)).symm
+  have heq := hsolves
+    (ScopedTerm.encodeBinary code q.lhs,
+     ScopedTerm.encodeBinary code q.rhs) (by simp)
+  have hs : ScopedTerm.encodeBinary code
+      (ScopedTerm.subst θ q.lhs) =
+      ScopedTerm.encodeBinary code (ScopedTerm.subst θ q.rhs) := by
+    calc
+      ScopedTerm.encodeBinary code (ScopedTerm.subst θ q.lhs) =
+          TranscendentalSyntax.Term.subst μ
+            (ScopedTerm.encodeBinary code q.lhs) :=
+        (ScopedTerm.binarySubst_of_encodedImages code μ θ hθ q.lhs).symm
+      _ = TranscendentalSyntax.Term.subst μ
+            (ScopedTerm.encodeBinary code q.rhs) := heq
+      _ = ScopedTerm.encodeBinary code
+            (ScopedTerm.subst θ q.rhs) :=
+        ScopedTerm.binarySubst_of_encodedImages code μ θ hθ q.rhs
+  exact ⟨θ, ScopedTerm.encodeBinary_injective code hs⟩
+
+/-- The binary atom used as the argument-list terminator is
+NOT a well-formed source term, for any source signature or scope.
+Even surjectivity of the variable code cannot remove this genuine
+constructor-grammar obstruction. -/
+theorem ScopedTerm.not_representable_terminator
+    (code : ScopeCode V) :
+    ¬ BinaryRepresentable code
+      (TranscendentalSyntax.Term.atom none : BinarySyntax σ) := by
+  rintro ⟨t, ht⟩
+  cases t with
+  | var v x =>
+      change TranscendentalSyntax.Term.var (code.encode v x) =
+        TranscendentalSyntax.Term.atom none at ht
+      cases ht
+  | app head args =>
+      change TranscendentalSyntax.Term.pair (.atom (some head)) _ =
+        TranscendentalSyntax.Term.atom none at ht
+      cases ht
+
+
+/-- Exact correspondence between original source *solvability* and
+binary solvability restricted to **source-representable images of
+all scoped variables**. This is an iff, not just the forward
+simulation proved in Study 55, and holds for arbitrary source
+arities and nested signed heads. The range condition cannot be
+discarded without an independent grammar-preservation theorem. -/
+theorem ScopedEquation.sourceSolvable_iff_representableBinarySolvable
+    (code : ScopeCode V) (q : ScopedEquation σ V) :
+    (∃ θ : V → Nat → ScopedTerm σ V,
+      ScopedEquation.Satisfied θ q) ↔
+    ∃ μ : Nat → BinarySyntax σ,
+      TranscendentalSyntax.FiniteUnification.Solves
+        [(ScopedTerm.encodeBinary code q.lhs,
+          ScopedTerm.encodeBinary code q.rhs)] μ ∧
+      ∀ v x,
+        ScopedTerm.BinaryRepresentable code
+          (μ (code.encode v x)) := by
+  constructor
+  · rintro ⟨θ, hθ⟩
+    refine ⟨ScopedTerm.encodeBinarySubstitution code θ,
+      ScopedEquation.binaryEncoding_solved code q θ hθ, ?_⟩
+    intro v x
+    rw [ScopedTerm.encodeBinarySubstitution_on]
+    exact ⟨θ v x, rfl⟩
+  · rintro ⟨μ, hs, hwf⟩
+    exact ScopedEquation.binarySolves_reflectRepresentable
+      code q μ hwf hs
+
+/-- An entire arbitrarily indexed source equation FAMILY is
+solvable iff there is ONE binary substitution simultaneously
+solving all compiled equations AND whose every source-variable
+image is well formed. Index multiplicity and occurrence identity
+are never quotiented or discarded. -/
+theorem ScopedEquation.familySolvable_iff_representableBinary
+    {E : Type}
+    (code : ScopeCode V) (P : E → ScopedEquation σ V) :
+    ScopedEquation.FamilySolvable P ↔
+    ∃ μ : Nat → BinarySyntax σ,
+      (∀ e,
+        TranscendentalSyntax.Term.subst μ
+          (ScopedTerm.encodeBinary code (P e).lhs) =
+        TranscendentalSyntax.Term.subst μ
+          (ScopedTerm.encodeBinary code (P e).rhs)) ∧
+      (∀ v x, ScopedTerm.BinaryRepresentable code
+        (μ (code.encode v x))) := by
+  constructor
+  · rintro ⟨θ, hθ⟩
+    refine ⟨ScopedTerm.encodeBinarySubstitution code θ, ?_, ?_⟩
+    · intro e
+      calc
+        TranscendentalSyntax.Term.subst
+            (ScopedTerm.encodeBinarySubstitution code θ)
+            (ScopedTerm.encodeBinary code (P e).lhs) =
+          ScopedTerm.encodeBinary code
+            (ScopedTerm.subst θ (P e).lhs) :=
+          (ScopedTerm.encodeBinary_subst code θ (P e).lhs).symm
+        _ = ScopedTerm.encodeBinary code
+            (ScopedTerm.subst θ (P e).rhs) :=
+          congrArg (ScopedTerm.encodeBinary code) (hθ e)
+        _ = TranscendentalSyntax.Term.subst
+            (ScopedTerm.encodeBinarySubstitution code θ)
+            (ScopedTerm.encodeBinary code (P e).rhs) :=
+          ScopedTerm.encodeBinary_subst code θ (P e).rhs
+    · intro v x
+      rw [ScopedTerm.encodeBinarySubstitution_on]
+      exact ⟨θ v x, rfl⟩
+  · rintro ⟨μ, hs, hwf⟩
+    let θ : V → Nat → ScopedTerm σ V :=
+      fun v x => ScopedTerm.decodeBinary code
+        (μ (code.encode v x)) (hwf v x)
+    have hθ : ∀ v x, μ (code.encode v x) =
+        ScopedTerm.encodeBinary code (θ v x) := by
+      intro v x
+      exact (ScopedTerm.encode_decodeBinary code _ (hwf v x)).symm
+    refine ⟨θ, ?_⟩
+    intro e
+    apply ScopedTerm.encodeBinary_injective code
+    calc
+      ScopedTerm.encodeBinary code (ScopedTerm.subst θ (P e).lhs) =
+          TranscendentalSyntax.Term.subst μ
+            (ScopedTerm.encodeBinary code (P e).lhs) :=
+        (ScopedTerm.binarySubst_of_encodedImages
+          code μ θ hθ (P e).lhs).symm
+      _ = TranscendentalSyntax.Term.subst μ
+            (ScopedTerm.encodeBinary code (P e).rhs) := hs e
+      _ = ScopedTerm.encodeBinary code
+            (ScopedTerm.subst θ (P e).rhs) :=
+        ScopedTerm.binarySubst_of_encodedImages
+          code μ θ hθ (P e).rhs
+
+
+/-- A concrete FALSE transfer principle: even for the simplest
+source-reflexive equation in a one-vertex diagram scope, an arbitrary
+binary solution may replace every variable by the malformed naked
+argument-list terminator. Binary satisfaction ALONE does not certify
+that the chosen substitution can be decoded. This does not refute
+the separate possibility that the CERTIFIED solver returns a
+grammar-preserving principal substitution. -/
+theorem ScopedEquation.binarySolution_not_necessarily_representable
+    (σ : Signature) :
+    ∃ (q : ScopedEquation σ (Fin 1))
+      (μ : Nat → BinarySyntax σ),
+      TranscendentalSyntax.FiniteUnification.Solves
+        [(ScopedTerm.encodeBinary (ScopeCode.forFin 1) q.lhs,
+          ScopedTerm.encodeBinary (ScopeCode.forFin 1) q.rhs)] μ ∧
+      ¬ (∀ v x, ScopedTerm.BinaryRepresentable
+        (ScopeCode.forFin 1)
+        (μ ((ScopeCode.forFin 1).encode v x))) := by
+  let v : Fin 1 := ⟨0, by omega⟩
+  let q : ScopedEquation σ (Fin 1) := ⟨.var v 0, .var v 0⟩
+  let μ : Nat → BinarySyntax σ := fun _ =>
+    TranscendentalSyntax.Term.atom none
+  refine ⟨q, μ, ?_, ?_⟩
+  · intro e he
+    have hh : e =
+        (ScopedTerm.encodeBinary (ScopeCode.forFin 1) q.lhs,
+         ScopedTerm.encodeBinary (ScopeCode.forFin 1) q.rhs) := by
+      simpa only [List.mem_singleton] using he
+    subst e
+    rfl
+  · intro hall
+    exact ScopedTerm.not_representable_terminator
+      (ScopeCode.forFin 1) (hall v 0)
+
+
 end TranscendentalSyntax.SourceStellar
