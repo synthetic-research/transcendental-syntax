@@ -93,3 +93,4 @@ import TranscendentalSyntax.Paper2022FusionEmbedding
 import TranscendentalSyntax.CanonicalPortTraceInjectivity
 import TranscendentalSyntax.Paper2022StrictDescent
 import TranscendentalSyntax.Paper2022LinkedPortObstruction
+import TranscendentalSyntax.Paper2022OccurrenceExperiment
