@@ -91,3 +91,4 @@ import TranscendentalSyntax.CanonicalTracedRetainedRays
 import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
 import TranscendentalSyntax.Paper2022FusionEmbedding
 import TranscendentalSyntax.CanonicalPortTraceInjectivity
+import TranscendentalSyntax.Paper2022StrictDescent
