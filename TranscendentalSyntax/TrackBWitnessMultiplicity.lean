@@ -246,30 +246,22 @@ def principal (first : Bool) : (diagram first).PrincipalProblemSolution where
       have hz : e.val = 0 := by omega
       have he : e = (0 : Fin 1) := Fin.ext hz
       subst e
-      simp only [ScopedEquation.Satisfied]
-      simp [DiagramOver.underlyingEquation, diagram, presented,
-        presentedDiagramOver, graphMap, link, IndexedRay.value,
-        positiveAt, centre, negative, plus, minus, Term.underlying,
-        ScopedTerm.fromTerm, ScopedTerm.subst]
-      constructor
-      · rfl
-      · apply HEq.ofEq
-        funext i
-        exact Fin.elim0 i
+      simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+        diagram, presented, presentedDiagramOver, graphMap, link,
+        IndexedRay.value, positiveAt, negativeAtOne, negativeAtTwo,
+        centre, plus, minus, Term.underlying, Head.underlying,
+        ScopedTerm.fromTerm, ScopedTerm.subst] <;>
+        first | rfl | (congr 1; funext i; exact Fin.elim0 i)
     · have bound : e.val < 1 := e.isLt
       have hz : e.val = 0 := by omega
       have he : e = (0 : Fin 1) := Fin.ext hz
       subst e
-      simp only [ScopedEquation.Satisfied]
-      simp [DiagramOver.underlyingEquation, diagram, presented,
-        presentedDiagramOver, graphMap, link, IndexedRay.value,
-        positiveAt, centre, negative, plus, minus, Term.underlying,
-        ScopedTerm.fromTerm, ScopedTerm.subst]
-      constructor
-      · rfl
-      · apply HEq.ofEq
-        funext i
-        exact Fin.elim0 i
+      simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+        diagram, presented, presentedDiagramOver, graphMap, link,
+        IndexedRay.value, positiveAt, negativeAtOne, negativeAtTwo,
+        centre, plus, minus, Term.underlying, Head.underlying,
+        ScopedTerm.fromTerm, ScopedTerm.subst] <;>
+        first | rfl | (congr 1; funext i; exact Fin.elim0 i)
   principal := by
     intro η _
     refine ⟨η, ?_⟩
