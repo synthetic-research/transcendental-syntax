@@ -198,7 +198,21 @@ theorem DiagramOver.paper2022Residual_available_decodes
         let s := (δ.loopFusionIndex e₀ hloop).forward ⟨q.position, hj⟩
         let p := δ.loopFusedOriginalPort e₀ hloop s
         refine ⟨p, δ.loopFusedOriginalPort_available e₀ hloop s, ?_⟩
-        simp [DiagramOver.canonicalPortDecode, hv, hloop, hj, s, p]
+        have hvertex : q.vertex = indices.vertex.backward (.inr ()) :=
+          (indices.vertex.leftInv q.vertex).symm.trans
+            (congrArg indices.vertex.backward hv)
+        have hpos : q.position =
+            ((δ.loopFusionIndex e₀ hloop).backward s).val := by
+          have hx := congrArg Fin.val
+            ((δ.loopFusionIndex e₀ hloop).leftInv ⟨q.position, hj⟩)
+          exact hx.symm
+        have hq' : q =
+            (⟨indices.vertex.backward (.inr ()),
+                ((δ.loopFusionIndex e₀ hloop).backward s).val⟩ :
+              RayPort indices.toFiniteMultigraph) :=
+          rayPort_eq_parts q _ hvertex hpos
+        rw [hq']
+        exact δ.canonicalPortDecode_loopFusion e₀ indices hloop s
       · have hj : q.position < δ.nonloopFusionRayCount e₀ := by
           have hstar : fused = δ.nonloopCanonicalRawStar e₀ u.substitution := by
             simp [fused, DiagramOver.canonicalResidualRawStar, hloop]
@@ -208,6 +222,20 @@ theorem DiagramOver.paper2022Residual_available_decodes
         let s := (δ.nonloopFusionIndex e₀).forward ⟨q.position, hj⟩
         let p := δ.fusedStarOriginalPort e₀ s
         refine ⟨p, δ.fusedStarOriginalPort_available e₀ s, ?_⟩
-        simp [DiagramOver.canonicalPortDecode, hv, hloop, hj, s, p]
+        have hvertex : q.vertex = indices.vertex.backward (.inr ()) :=
+          (indices.vertex.leftInv q.vertex).symm.trans
+            (congrArg indices.vertex.backward hv)
+        have hpos : q.position =
+            ((δ.nonloopFusionIndex e₀).backward s).val := by
+          have hx := congrArg Fin.val
+            ((δ.nonloopFusionIndex e₀).leftInv ⟨q.position, hj⟩)
+          exact hx.symm
+        have hq' : q =
+            (⟨indices.vertex.backward (.inr ()),
+                ((δ.nonloopFusionIndex e₀).backward s).val⟩ :
+              RayPort indices.toFiniteMultigraph) :=
+          rayPort_eq_parts q _ hvertex hpos
+        rw [hq']
+        exact δ.canonicalPortDecode_nonloopFusion e₀ indices hloop s
 
 end TranscendentalSyntax.SourceStellar
