@@ -2,7 +2,7 @@
 
 Formalisation research on stellar resolution, interaction, saturation, and mathematical meaning.
 
-This repository is an exploratory Lean 4 development informed by *Transcendental Syntax Research*, Studies 1–58. It does **not** claim that the complete research program, or Eng–Seiller's full stellar-resolution semantics, has been formalised.
+This repository is an exploratory Lean 4 development. Earlier finite-model experiments remain available as historical material; current research is **literature-first**, and neither the complete transcendental-syntax programme nor Eng–Seiller's full stellar-resolution semantics has been formalised. The [primary-literature map and post-#23 proof-gate ledger](docs/literature-first-post23-2026.md) provides the source-first research overview.
 
 ## Research modules and provisional legacy
 
@@ -48,6 +48,9 @@ source diagram presentations without importing FiniteModel.
 [Research PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23)
 was merged on 19 October 2026; merging does not certify source
 faithfulness, and the adequacy theorems remain open.
+The [post-#23 literature and outstanding proof-gate ledger](docs/literature-first-post23-2026.md)
+records primary-source anchors, unresolved questions and falsification
+criteria. A green Lean build does not discharge these correspondence obligations.
 
 The newer primary modules `Fusion.lean` and `Actualisation.lean` now contain
 independent Lean-checked **partial** source operations: principal unification
