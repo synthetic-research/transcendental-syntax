@@ -83,3 +83,4 @@ import TranscendentalSyntax.PrincipalPrefixSourcePreservation
 import TranscendentalSyntax.RetainedEdgeOldRayValues
 import TranscendentalSyntax.RetainedEdgeCertifiedValues
 import TranscendentalSyntax.CanonicalRayErasedProvenance
+import TranscendentalSyntax.CertifiedResidualTwoGates
