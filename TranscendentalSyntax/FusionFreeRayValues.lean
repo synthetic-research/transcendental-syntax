@@ -294,4 +294,85 @@ theorem DiagramOver.loopCanonicalFreeRay_afterEquationFusion
   rw [DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
     δ e₀ u r p]
 
+/-!
+## General selected-MGU stage, before the remainder principal solution
+
+The previous named canonical-free-ray theorems instantiate the fused
+source star with a PRINCIPAL GLOBAL solution. The literal 2022 Φ+φ
+fusion, however, builds its new star using the principal solution
+of JUST the SELECTED EDGE. This intermediate ray equality is the
+actual first stage of the required actualisation square, and does
+not imply the existence/principality of the residual global solver.
+-/
+
+/-- In the distinct-endpoint case, the genuine raw fused source star
+contains the fully coloured selected-substitution instance of EVERY
+originally free endpoint ray, at a unique surviving finite position.
+The substitution need not solve the entire original equation family. -/
+theorem DiagramOver.nonloopCanonicalFreeRay_subst
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hne : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
+      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
+    ∃ q : δ.FusedStarPositions e₀,
+      δ.fusedStarOriginalPort e₀ q = p.val ∧
+      (δ.nonloopCanonicalRawStar e₀ θ).2
+        ((δ.nonloopFusionIndex e₀).backward q) =
+          (ScopedTerm.subst θ (δ.freeRayTerm p)).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
+      (∀ q' : δ.FusedStarPositions e₀,
+        δ.fusedStarOriginalPort e₀ q' = p.val → q' = q) := by
+  obtain ⟨q, hport, huniq⟩ :=
+    δ.freeEndpoint_unique_nonloopFusionPosition e₀ hne p hv
+  have hf : FreePort δ (δ.fusedStarOriginalPort e₀ q) := by
+    rw [hport]
+    exact p.property
+  refine ⟨q, hport, ?_, huniq⟩
+  rw [δ.nonloopCanonicalRawStar_ray e₀ θ q]
+  rw [δ.nonloopFusedRay_freeTerm e₀ θ q hf]
+  have hsub :
+      (⟨δ.fusedStarOriginalPort e₀ q, hf⟩ :
+        {x : RayPort δ.diagram.presentation.graph // FreePort δ x}) = p :=
+    Subtype.ext hport
+  rw [hsub]
+
+/-- The selected SELF-LOOP deletes two ray positions of a SINGLE old
+star. Every originally free ray of that star appears once in the raw
+fused star as its selected-substitution instance. -/
+theorem DiagramOver.loopCanonicalFreeRay_subst
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀) :
+    ∃ q : δ.LoopFusedPositions e₀ hloop,
+      δ.loopFusedOriginalPort e₀ hloop q = p.val ∧
+      (δ.loopCanonicalRawStar e₀ hloop θ).2
+        ((δ.loopFusionIndex e₀ hloop).backward q) =
+          (ScopedTerm.subst θ (δ.freeRayTerm p)).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
+      (∀ q' : δ.LoopFusedPositions e₀ hloop,
+        δ.loopFusedOriginalPort e₀ hloop q' = p.val → q' = q) := by
+  obtain ⟨q, hport, huniq⟩ :=
+    δ.freeLoopEndpoint_uniqueFusionPosition e₀ hloop p hv
+  have hf : FreePort δ (δ.loopFusedOriginalPort e₀ hloop q) := by
+    rw [hport]
+    exact p.property
+  refine ⟨q, hport, ?_, huniq⟩
+  rw [δ.loopCanonicalRawStar_ray e₀ hloop θ q]
+  rw [δ.loopFusedRay_freeTerm e₀ hloop θ q hf]
+  have hsub :
+      (⟨δ.loopFusedOriginalPort e₀ hloop q, hf⟩ :
+        {x : RayPort δ.diagram.presentation.graph // FreePort δ x}) = p :=
+    Subtype.ext hport
+  rw [hsub]
+
 end TranscendentalSyntax.SourceStellar
