@@ -56,10 +56,12 @@ theorem iso_of_labelled_ground_link
       exact hnegative.symm
   · intro e
     cases first
-    · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort,
+    · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort, diagram, presented,
+        graph, graphMap, link,
         DiagramPresentation.leftPort, DiagramPresentation.rightPort]
         using hports
-    · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort,
+    · simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort, diagram, presented,
+        graph, graphMap, link,
         DiagramPresentation.leftPort, DiagramPresentation.rightPort]
         using hports
 
