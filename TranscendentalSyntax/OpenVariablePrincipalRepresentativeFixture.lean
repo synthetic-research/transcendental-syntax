@@ -84,8 +84,8 @@ theorem canonical_independent_joint_targets :
     if v = (1 : Fin 3) ∧ x = 0 then a
     else if v = (1 : Fin 3) ∧ x = 1 then b
     else .var v x, ?_, ?_⟩
-  · simp
-  · simp
+  · rfl
+  · rfl
 
 /-- Consequently the independent joint observation property holds
 for EVERY mathematical principal MGU of this genuine source diagram,
