@@ -248,9 +248,9 @@ def principal (first : Bool) : (diagram first).PrincipalProblemSolution where
       subst e
       simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
         diagram, presented, presentedDiagramOver, graphMap, link,
-        IndexedRay.value, positiveAt, negativeAtOne, negativeAtTwo,
-        centre, plus, minus, Term.underlying, Head.underlying,
-        ScopedTerm.fromTerm, ScopedTerm.subst] <;>
+        IndexedRay.value, positiveAt, negativeAtTwo,
+        centre, plus, Term.underlying, Head.underlying,
+        ScopedTerm.fromTerm, ScopedTerm.subst];
         first | rfl | (congr 1; funext i; exact Fin.elim0 i)
     · have bound : e.val < 1 := e.isLt
       have hz : e.val = 0 := by omega
@@ -258,9 +258,9 @@ def principal (first : Bool) : (diagram first).PrincipalProblemSolution where
       subst e
       simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
         diagram, presented, presentedDiagramOver, graphMap, link,
-        IndexedRay.value, positiveAt, negativeAtOne, negativeAtTwo,
-        centre, plus, minus, Term.underlying, Head.underlying,
-        ScopedTerm.fromTerm, ScopedTerm.subst] <;>
+        IndexedRay.value, positiveAt, negativeAtOne,
+        centre, plus, Term.underlying, Head.underlying,
+        ScopedTerm.fromTerm, ScopedTerm.subst];
         first | rfl | (congr 1; funext i; exact Fin.elim0 i)
   principal := by
     intro η _
