@@ -60,14 +60,18 @@ theorem DiagramOver.objectiveCanonicalResidual_correct2022
   let θ : Fin indices.vertexCount → Nat →
       ScopedTerm σ (Fin indices.vertexCount) :=
     fun _ x => ScopedTerm.fromTerm root (η x)
-  change (δ.objectiveCanonicalResidualDiagramOver hi ho hc e₀ u).equationsSolvable
+  change ∃ τ : Fin indices.vertexCount → Nat →
+      ScopedTerm σ (Fin indices.vertexCount),
+    ∀ e : Fin indices.edgeCount,
+      ScopedEquation.Satisfied τ
+        ((δ.objectiveCanonicalResidualDiagramOver hi ho hc e₀ u).underlyingEquation e)
   refine ⟨θ, ?_⟩
   intro e
   change
-    ScopedTerm.subst θ
+    ScopedTerm.subst (fun _ x => ScopedTerm.fromTerm root (η x))
       (ScopedTerm.fromTerm (indices.toFiniteMultigraph.source e)
         (Term.underlying (c.selectedRay e false).value)) =
-    ScopedTerm.subst θ
+    ScopedTerm.subst (fun _ x => ScopedTerm.fromTerm root (η x))
       (ScopedTerm.fromTerm (indices.toFiniteMultigraph.target e)
         (Term.underlying (c.selectedRay e true).value))
   rw [ScopedTerm.subst_fromTerm_constant η root,
