@@ -68,6 +68,7 @@ theorem second_substitutedRay :
       Term.app (.plain 1) Fin.elim0 := by
   simp [substitutedRay, occurrenceTemplate, template, θ,
     ScopedTerm.subst, ScopedTerm.fromTerm, ScopedTerm.toSource]
+  apply congrArg (Term.app (.plain 1))
   funext i
   exact Fin.elim0 i
 
