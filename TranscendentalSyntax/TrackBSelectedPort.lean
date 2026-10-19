@@ -89,4 +89,102 @@ theorem selected_ray_position
       have hp : r.index.val = 0 := by omega
       simpa using hp
 
+
+/-- The distinguished selected port position of a source-labelled
+    diagram occurrence. The source labels are intentionally retained. -/
+def chosenPosition
+    (δ : DiagramOver (quotientOfRaw Φ) C)
+    (v : Fin δ.diagram.presentation.graph.vertexCount) : Nat :=
+  if δ.diagram.presentation.map.vertex v = 0 then 1 else 0
+
+/-- Every link endpoint uses the uniquely selected position of the
+    corresponding source-star occurrence. -/
+theorem linked_positions_unique
+    (δ : DiagramOver (quotientOfRaw Φ) C)
+    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (δ.diagram.presentation.leftPort e).position =
+      chosenPosition δ (δ.diagram.presentation.graph.source e) ∧
+    (δ.diagram.presentation.rightPort e).position =
+      chosenPosition δ (δ.diagram.presentation.graph.target e) := by
+  constructor
+  · change (δ.diagram.presentation.map.edge e).left.index.val =
+        if δ.diagram.presentation.map.vertex
+            (δ.diagram.presentation.graph.source e) = 0 then 1 else 0
+    rw [← δ.diagram.presentation.map.preservesSource e]
+    exact selected_ray_position δ (δ.diagram.presentation.map.edge e).left
+      (δ.diagram.presentation.map.edge e).dual.1
+  · change (δ.diagram.presentation.map.edge e).right.index.val =
+        if δ.diagram.presentation.map.vertex
+            (δ.diagram.presentation.graph.target e) = 0 then 1 else 0
+    rw [← δ.diagram.presentation.map.preservesTarget e]
+    exact selected_ray_position δ (δ.diagram.presentation.map.edge e).right
+      (δ.diagram.presentation.map.edge e).dual.2.1
+
+/-- All ray-injective diagrams over the three-star ground constellation
+    have a degree-one *underlying graph*. In particular the 2022
+    template-simple fan from the previous fixture cannot satisfy this
+    hypothesis. -/
+theorem rayInjective_unique_incident
+    (δ : DiagramOver (quotientOfRaw Φ) C)
+    (hi : DiagramRayInjective δ) :
+    UniqueIncidentEdge δ.diagram.presentation.graph := by
+  have hl : ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+      (δ.diagram.presentation.leftPort e).position =
+        chosenPosition δ (δ.diagram.presentation.graph.source e) :=
+    fun e => (linked_positions_unique δ e).1
+  have hr : ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+      (δ.diagram.presentation.rightPort e).position =
+        chosenPosition δ (δ.diagram.presentation.graph.target e) :=
+    fun e => (linked_positions_unique δ e).2
+  intro v e f he hf
+  have used (k : Fin δ.diagram.presentation.graph.edgeCount)
+      (hk : δ.diagram.presentation.graph.source k = v ∨
+        δ.diagram.presentation.graph.target k = v) :
+      PortUsedBy δ ⟨v, chosenPosition δ v⟩ k := by
+    rcases hk with hs | ht
+    · left
+      change (⟨δ.diagram.presentation.graph.source k,
+        (δ.diagram.presentation.leftPort k).position⟩ :
+          RayPort δ.diagram.presentation.graph) =
+          ⟨v, chosenPosition δ v⟩
+      have hp := hl k
+      cases hs
+      cases hp
+      rfl
+    · right
+      change (⟨δ.diagram.presentation.graph.target k,
+        (δ.diagram.presentation.rightPort k).position⟩ :
+          RayPort δ.diagram.presentation.graph) =
+          ⟨v, chosenPosition δ v⟩
+      have hp := hr k
+      cases ht
+      cases hp
+      rfl
+  exact hi ⟨v, chosenPosition δ v⟩ e f (used e he) (used f hf)
+
+/-- A global, unbounded structural edge census: *if* a connected
+    ray-injective source diagram contains an edge, that edge is the
+    diagram's only edge. -/
+theorem nonempty_rayInjective_has_only_one_edge
+    (δ : DiagramOver (quotientOfRaw Φ) C)
+    (hi : DiagramRayInjective δ)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
+    ∀ e : Fin δ.diagram.presentation.graph.edgeCount, e = e₀ := by
+  exact connected_unique_incident_edge
+    δ.diagram.presentation.graph δ.diagram.connected
+    (rayInjective_unique_incident δ hi) e₀
+
+/-- The same graph has no additional isolated or chained vertices:
+    every vertex is one of the selected link's two endpoints. -/
+theorem nonempty_rayInjective_has_only_two_endpoints
+    (δ : DiagramOver (quotientOfRaw Φ) C)
+    (hi : DiagramRayInjective δ)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
+    ∀ v : Fin δ.diagram.presentation.graph.vertexCount,
+      v = δ.diagram.presentation.graph.source e₀ ∨
+      v = δ.diagram.presentation.graph.target e₀ := by
+  exact connected_unique_incident_vertices
+    δ.diagram.presentation.graph δ.diagram.connected
+    (rayInjective_unique_incident δ hi) e₀
+
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
