@@ -65,8 +65,7 @@ theorem Term.selectedPrefix_of_subst
           cases hh
           have heargs :
               (fun i => Term.subst μ (args i)) = args' := by
-            injection he with _ hh
-            exact hh
+            injection he
           refine ⟨args, rfl, ?_⟩
           intro i
           apply PlainTerm.of_subst μ (args i)
