@@ -56,20 +56,27 @@ private def substitutedRay (v : Fin 2) : Term σ :=
 
 theorem first_substitutedRay :
     substitutedRay (0 : Fin 2) =
-      Term.app (.plain 0) Fin.elim0 := rfl
+      Term.app (.plain 0) Fin.elim0 := by
+  simp [substitutedRay, occurrenceTemplate, template, θ,
+    ScopedTerm.subst, ScopedTerm.fromTerm, ScopedTerm.toSource]
+  funext i
+  exact Fin.elim0 i
 
 theorem second_substitutedRay :
     substitutedRay (1 : Fin 2) =
-      Term.app (.plain 1) Fin.elim0 := rfl
+      Term.app (.plain 1) Fin.elim0 := by
+  simp [substitutedRay, occurrenceTemplate, template, θ,
+    ScopedTerm.subst, ScopedTerm.fromTerm, ScopedTerm.toSource]
+  funext i
+  exact Fin.elim0 i
 
 /-- Identical old source templates really CAN have distinct
 source-coloured rays after per-occurrence substitution. -/
 theorem two_occurrences_require_distinct_values :
     substitutedRay (0 : Fin 2) ≠
       substitutedRay (1 : Fin 2) := by
+  rw [first_substitutedRay, second_substitutedRay]
   intro h
-  change (Term.app (.plain 0) Fin.elim0 : Term σ) =
-    Term.app (.plain 1) Fin.elim0 at h
   cases h
 
 /-- Original Φ+φ retains the *unsubstituted* old template at index 1.
@@ -94,7 +101,9 @@ theorem paper_cannot_host_first_value_at_old_position :
   have hold : r.value = Term.var 0 := by
     calc
       r.value = paperRay.value :=
-        IndexedRay.value_eq_of_position r paperRay (by simpa using hpos)
+        IndexedRay.value_eq_of_position r paperRay (by
+          change r.index.val = 0
+          exact hpos)
       _ = Term.var 0 := rfl
   have heq : (Term.var 0 : Term σ) =
       Term.app (.plain 0) Fin.elim0 := by
