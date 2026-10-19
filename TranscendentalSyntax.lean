@@ -125,3 +125,4 @@ import TranscendentalSyntax.Paper2022DecoderPortSafety
 import TranscendentalSyntax.Paper2022RealFreePortIso
 
 import TranscendentalSyntax.FinitePrincipalMGUExistence
+import TranscendentalSyntax.Paper2022PrincipalResidual
