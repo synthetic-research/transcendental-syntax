@@ -120,9 +120,16 @@ theorem DiagramOver.objectiveCanonicalResidual_incidenceInjective
     apply δ.incidencePortInjective_of_rayInjective hi
     exact hold
   have heq : x.1 = y.1 := by
-    have h := congrArg indices.edge.backward (congrArg (fun z :
-      Fin δ.diagram.presentation.graph.edgeCount × Bool => z.1) hpair)
-    simpa only [indices.edge.leftInv] using h
+    have hval :
+        (indices.edge.forward x.1).val =
+        (indices.edge.forward y.1).val :=
+      congrArg (fun z :
+        Fin δ.diagram.presentation.graph.edgeCount × Bool => z.1) hpair
+    have hsub : indices.edge.forward x.1 =
+        indices.edge.forward y.1 :=
+      Subtype.ext hval
+    have hb := congrArg indices.edge.backward hsub
+    simpa only [indices.edge.leftInv] using hb
   have hs : x.2 = y.2 := congrArg (fun z :
       Fin δ.diagram.presentation.graph.edgeCount × Bool => z.2) hpair
   cases x with
