@@ -27,7 +27,8 @@ def witnessOfBool (b : Bool) : QualifiedGroundWitness :=
 
 /-- The witness fibre has exactly two occurrences: we exhibit an
     actual bijection with Bool, using the global quotient census. -/
-theorem witnessOfBool_bijective : Function.Bijective witnessOfBool := by
+theorem witnessOfBool_bijective :
+    Function.Injective witnessOfBool ∧ Function.Surjective witnessOfBool := by
   constructor
   · intro b c heq
     exact chosen_injective (congrArg Subtype.val heq)
@@ -50,20 +51,23 @@ theorem canonical_output_is_groundA (b : Bool) :
     witness carrier: count qualified witness indices yielding t.
     For this special fixture this is two explicit equality tests; it
     is *not* an unrestricted or general source execution operator. -/
-def groundMultiplicity (t : ScopedTerm σ (Fin 2)) : Nat :=
-  (if value true = t then 1 else 0) +
-  (if value false = t then 1 else 0)
+noncomputable def groundMultiplicity (t : ScopedTerm σ (Fin 2)) : Nat := by
+  classical
+  exact (if value true = t then 1 else 0) +
+    (if value false = t then 1 else 0)
 
 /-- Two genuinely different source witness classes push forward to
     the one ground actualisation; this is multiplicity, not support. -/
 theorem groundMultiplicity_at_a : groundMultiplicity groundA = 2 := by
-  simp [groundMultiplicity, groundA, value_is_a]
+  classical
+  simp [groundMultiplicity, canonical_output_is_groundA]
 
 /-- No other residual value has a qualifying occurrence in the
     canonical two-element source witness carrier. -/
 theorem groundMultiplicity_elsewhere
     (t : ScopedTerm σ (Fin 2))
     (hne : t ≠ groundA) : groundMultiplicity t = 0 := by
+  classical
   have h : groundA ≠ t := Ne.symm hne
   simp [groundMultiplicity, canonical_output_is_groundA, h]
 
