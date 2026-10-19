@@ -123,3 +123,5 @@ import TranscendentalSyntax.Paper2022PortDecoderUnique
 import TranscendentalSyntax.Paper2022AvailablePortDecode
 import TranscendentalSyntax.Paper2022DecoderPortSafety
 import TranscendentalSyntax.Paper2022RealFreePortIso
+
+import TranscendentalSyntax.FinitePrincipalMGUExistence
