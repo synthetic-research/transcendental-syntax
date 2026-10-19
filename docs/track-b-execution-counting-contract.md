@@ -1,6 +1,6 @@
-# Track B1.0 — execution-output identity and counting (first checkpoint)
+# Track B1.0 — execution-output identity and counting
 
-**Status:** Lean-checked **at-least-two** source-qualified saturated witness result in the ray-injective objective ground fragment; the complete execution census, published output identity and contextual orthogonality remain open. This is *not* a complete semantics of Ex.
+**Status:** The ground ray-injective source-diagram census is checked in its graph, source-index, quotient-isomorphism and zero-edge component theorems. Final saturation/qualified-fibre wrappers and a finite output pushforward are committed, but their CI is pending. Published `Ex` output identity and contextual orthogonality remain open.
 
 **Tracking:** #58 Gate B1.0, #62; supporting #12–#13. Source ambiguities remain tracked in #30.
 
