@@ -200,7 +200,12 @@ theorem DiagramOver.paper2022FusedForward_actualisation
     (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀) :
     let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    r.actualisation q =
+      ScopedTerm.substAcross
+        (fun v x => r.substitution q.val.vertex (code.encode v x))
+        (ScopedTerm.subst u.substitution (δ.freeRayTerm p)) := by
+  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
   let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
   let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
   have hsource : Δ.freeRayTerm q =
