@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Paper2022ActualisationValueBridge
-import TranscendentalSyntax.Paper2022TwoStepRepeatedFixture
+import Calibration.Paper2022TwoStepRepeatedFixture
 import TranscendentalSyntax.ScopedGroundUnification
 
 /-!
@@ -223,7 +223,6 @@ theorem two_distinct_external_variables_are_simultaneously_realisable
     u.ExternalPairRealisable left right
       (ScopedTerm.var () 0) (ScopedTerm.var () 1) :=
   every_external_pair_for_any_principal u _ _
-
 
 /-!
 ## Operational reduction for BOTH actual two-step source orders

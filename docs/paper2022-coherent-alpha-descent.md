@@ -70,7 +70,7 @@ If (3) fails, this refutes universality of our new sufficient premise, not autom
 
 ## Status
 
-Lean source: `TranscendentalSyntax/Paper2022AlphaDescent.lean`.
+Lean source: [`Paper2022AlphaDescent.lean`](https://github.com/synthetic-research/transcendental-syntax/blob/902a59b/TranscendentalSyntax/Paper2022AlphaDescent.lean), since removed: #48 made this descent unconditional.
 
 GitHub CI verification is required for the claims marked as proved in the source; do not treat an unchecked committed file as a verified Lean theorem.
 

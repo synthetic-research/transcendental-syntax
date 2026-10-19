@@ -76,13 +76,19 @@ The statement is reviewed and merged first, and proofs follow in later PRs. Targ
 
 ## 4. Keep the main line small
 
-- The main line is everything the root `TranscendentalSyntax.lean` imports: the source calculus, and results that serve a target.
-- Exploration belongs in modules that the root does not import, as `TranscendentalSyntax/FiniteModel/` and `TranscendentalSyntax/Correspondence.lean` already are. That covers new candidate notions, special cases and experiments.
-  - CI builds such modules explicitly, as it already does for `TranscendentalSyntax.Correspondence`, so they stay checked.
-  - A module moves into the root import once it serves a target.
+The project has three libraries, and each module belongs to exactly one:
+
+| Library | Contents | May import |
+| --- | --- | --- |
+| `TranscendentalSyntax` | The source calculus's core definitions, and results that serve a target | `TranscendentalSyntax` only |
+| `Calibration` | Fixtures and counterexamples anchored in the sources: the papers' own examples, and tests of a source definition | `TranscendentalSyntax`, `Calibration` |
+| `Experiments` | Candidate notions and special cases that the sources do not contain | `TranscendentalSyntax`, `Calibration`, `Experiments` |
+
+- New work that does not yet serve a target starts in `Experiments`. A module moves into `TranscendentalSyntax` once it serves a target.
 - A PR that supersedes a construction deletes it, or explains in the PR why both must stay.
-- Import only the modules you use. CI fails when a primary module imports a module it references nothing from (`.github/scripts/CheckImports.lean`). An import needed for a reason the check cannot see, such as notation, ends with `-- import-check: keep`.
-- The axiom audit must cover every module that states or proves a target. By default the audit imports only the root module, so today it does not reach `TranscendentalSyntax/Correspondence.lean`. The audit tool's `--modules` option can add it.
+- Import only the modules you use. CI fails when a project module imports a module it references nothing from (`.github/scripts/CheckImports.lean`). An import needed for a reason the check cannot see, such as notation, ends with `-- import-check: keep`.
+- CI enforces the import rules in the table (`.github/scripts/check_import_boundary.py`).
+- CI audits axioms in every library and in the `TranscendentalSyntax.Correspondence` bridge. `lean-action` audits the root library, and `.github/scripts/CheckAxioms.lean` audits the rest.
 
 ## 5. Merge rules
 

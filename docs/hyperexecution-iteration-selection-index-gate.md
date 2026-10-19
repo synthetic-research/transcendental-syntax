@@ -27,7 +27,7 @@ The thesis §49.53 reports
 \]
 Occurrences of variable \(X\) from distinct stars are independently scoped (§48.15).
 
-Our new Lean file [HyperexecutionSelectionGate.lean](../TranscendentalSyntax/HyperexecutionSelectionGate.lean) tests matchability using the existing source-inspired opposite-normalized existential **Dual** predicate, with independently renamed star variables. It proves the following **complete original-template selection table**:
+Our new Lean file [HyperexecutionSelectionGate.lean](../Calibration/HyperexecutionSelectionGate.lean) tests matchability using the existing source-inspired opposite-normalized existential **Dual** predicate, with independently renamed star variables. It proves the following **complete original-template selection table**:
 
 | Original source template | Matchable with reported \(\Psi_1\)? | Reason |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ Under the proposed correction \(n\ge1\), the next input must have exactly the cu
 [+g(X)]+[-g(+g(Y)),a]+[-g(Z),+f(Z),a].
 \]
 
-Our new [StageTwoResidual.lean](../TranscendentalSyntax/StageTwoResidual.lean) builds a genuine connected source-inspired **DiagramOver** this three-star \(\Gamma_2\), linking the first positive g ray to the third star's negative g ray. It proves:
+Our new [StageTwoResidual.lean](../Calibration/StageTwoResidual.lean) builds a genuine connected source-inspired **DiagramOver** this three-star \(\Gamma_2\), linking the first positive g ray to the third star's negative g ray. It proves:
 
 - Dual edge eligibility, connectedness, ray-incidence injectivity, and both 2020- and 2022-style correctness.
 - The entire source-published **fully erased** one-edge equation \(g(X_0)=g(Z_1)\), with **principal unifier** \(X_0\mapsto Z_1\) and universal solution factorization.

@@ -1,5 +1,5 @@
-import TranscendentalSyntax.SourceJointActualisationBehaviour
-import TranscendentalSyntax.Paper2022GroundValueConfluence
+import Experiments.SourceJointActualisationBehaviour
+import Experiments.Paper2022GroundValueConfluence
 
 /-!
 # Heterogeneous joint observations and two-route ground contextual adequacy
@@ -89,7 +89,6 @@ theorem DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff
       _ = ScopedTerm.substAcross η (v.actualisation p) :=
         congrArg (ScopedTerm.substAcross η) (hμ p)
       _ = target p := hη p
-
 
 /-- When the external observer chooses precisely the source's own
 vertex scope, heterogeneous substitution specializes to ordinary

@@ -1,16 +1,17 @@
 import Lean
 
 /-!
-# CI check: every primary import is used
+# CI check: every project import is used
 
-Each `import TranscendentalSyntax.…` in a primary module must be used: the
-module must reference at least one declaration defined in the imported
-module. An import kept only for what it brings in transitively is reported,
+Each import of a project module (`TranscendentalSyntax.…`, `Calibration.…`
+or `Experiments.…`) in a project module must be used: the module must
+reference at least one declaration defined in the imported module.
+FiniteModel modules are not checked. An import kept only for what it brings in transitively is reported,
 so the import graph keeps reflecting real dependencies instead of the order
 in which modules were written.
 
-Run from the repository root after `lake build` and
-`lake build TranscendentalSyntax.Correspondence`:
+Run from the repository root after `lake build`, which builds all three
+libraries, and `lake build TranscendentalSyntax.Correspondence`:
 
     lake env lean --run .github/scripts/CheckImports.lean
 
@@ -20,9 +21,16 @@ kept by ending its line with `-- import-check: keep`.
 
 open Lean
 
-/-- The library's primary modules: everything except the provisional finite model. -/
-def isPrimary (n : Name) : Bool :=
-  (`TranscendentalSyntax).isPrefixOf n && !(`TranscendentalSyntax.FiniteModel).isPrefixOf n
+/-- Modules of the project's three libraries. -/
+def inProject (n : Name) : Bool :=
+  (`TranscendentalSyntax).isPrefixOf n || (`Calibration).isPrefixOf n ||
+    (`Experiments).isPrefixOf n
+
+/-- Checked modules: every project module except the provisional finite model
+and the three aggregate roots, whose job is to import everything. -/
+def isChecked (n : Name) : Bool :=
+  inProject n && !(`TranscendentalSyntax.FiniteModel).isPrefixOf n &&
+    !([`TranscendentalSyntax, `Calibration, `Experiments].contains n)
 
 /-- Equation and induction lemmas are generated in whichever module first needs
 them, so a use of one counts as a use of its parent declaration. -/
@@ -43,13 +51,13 @@ def keptImports (path : System.FilePath) : IO NameSet := do
 
 def main : IO UInt32 := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := `TranscendentalSyntax },
-    { module := `TranscendentalSyntax.Correspondence }] {} 0
+  let env ← importModules #[{ module := `TranscendentalSyntax }, { module := `Calibration },
+    { module := `Experiments }, { module := `TranscendentalSyntax.Correspondence }] {} 0
   let names := env.header.moduleNames
   let mut failures := 0
   for i in [0:names.size] do
     let m := names[i]!
-    unless isPrimary m && m != `TranscendentalSyntax do continue
+    unless isChecked m do continue
     let data := env.header.moduleData[i]!
     let mut used : NameSet := {}
     for ci in data.constants do
@@ -62,7 +70,7 @@ def main : IO UInt32 := do
     let kept ← keptImports path
     for imp in data.imports do
       let n := imp.module
-      if (`TranscendentalSyntax).isPrefixOf n && !used.contains n && !kept.contains n then
+      if inProject n && !used.contains n && !kept.contains n then
         IO.eprintln s!"{path}: imports {n} but uses nothing it defines"
         failures := failures + 1
   if failures > 0 then
@@ -70,5 +78,5 @@ def main : IO UInt32 := do
       directly; if an import was needed only for what it brings in transitively, import those \
       modules instead."
     return 1
-  IO.println "Every primary import is used."
+  IO.println "Every project import is used."
   return 0

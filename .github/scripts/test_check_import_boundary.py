@@ -124,6 +124,50 @@ class CheckTest(unittest.TestCase):
             {"TranscendentalSyntax/FiniteModel/Term.lean": "/- unterminated\n"},
             "unterminated block comment")
 
+    def test_primary_must_not_import_new_libraries(self):
+        for target in ("Calibration.Examples", "Experiments", "Experiments.Probe"):
+            with self.subTest(target=target):
+                self.assertViolation(
+                    {"TranscendentalSyntax/Syntax.lean": f"import {target}\n"},
+                    f"primary module imports {target}")
+        self.assertViolation(
+            {"TranscendentalSyntax.lean": "import Calibration\n"},
+            "TranscendentalSyntax.lean: primary module imports Calibration")
+        self.assertViolation(
+            {"TranscendentalSyntax/Correspondence.lean": "import Experiments.Probe\n"},
+            "primary module imports Experiments.Probe")
+
+    def test_calibration_boundaries(self):
+        allowed = {"Calibration.lean": "import Calibration.Fixture\n",
+                   "Calibration/Fixture.lean":
+                       "import TranscendentalSyntax.Syntax\nimport Calibration.Other\n",
+                   "Calibration/Other.lean": "def c := 1\n"}
+        self.assertEqual(check(self.tree(allowed)), [])
+        for target in ("Experiments.Probe", FINITE_TERM, "TranscendentalSyntax.Correspondence"):
+            with self.subTest(target=target):
+                self.assertViolation(
+                    {"Calibration/Fixture.lean": f"import {target}\n"},
+                    f"Calibration/Fixture.lean: Calibration module imports {target}")
+
+    def test_experiment_boundaries(self):
+        allowed = {"Experiments.lean": "import Experiments.Probe\n",
+                   "Experiments/Probe.lean":
+                       "import TranscendentalSyntax.Syntax\nimport Calibration.Fixture\n",
+                   "Calibration/Fixture.lean": "def c := 1\n"}
+        self.assertEqual(check(self.tree(allowed)), [])
+        for target in (FINITE_TERM, "TranscendentalSyntax.Correspondence"):
+            with self.subTest(target=target):
+                self.assertViolation(
+                    {"Experiments/Probe.lean": f"import {target}\n"},
+                    f"Experiments/Probe.lean: Experiments module imports {target}")
+
+    def test_finite_model_must_not_import_new_libraries(self):
+        for target in ("Calibration.Fixture", "Experiments"):
+            with self.subTest(target=target):
+                self.assertViolation(
+                    {"TranscendentalSyntax/FiniteModel/Term.lean": f"import {target}\n"},
+                    f"finite model imports {target}")
+
     def test_obsolete_filename(self):
         self.assertViolation(
             {"TranscendentalSyntax/SourceStellarOld.lean": "def z := 1\n"},

@@ -4,7 +4,7 @@
 
 ## Primary source and claim boundary
 
-Boris Eng, *An exegesis of transcendental syntax*, revised HAL v2, **§51.9** (PDF p. 254), **§51.18–§51.20** (PDF pp. 259–260) and **§49.16, §49.27, §49.34–49.38** (earlier source audit). The earlier [matchability/context/execution distinction](source-matchability-vs-execution.md) and the independently compiled [SpaceToSpacePair.lean](../TranscendentalSyntax/SpaceToSpacePair.lean) are prerequisites. Author's thesis: https://hal.science/tel-04179276v2 ; see also https://engboris.refl.fr/work/phd-thesis/.
+Boris Eng, *An exegesis of transcendental syntax*, revised HAL v2, **§51.9** (PDF p. 254), **§51.18–§51.20** (PDF pp. 259–260) and **§49.16, §49.27, §49.34–49.38** (earlier source audit). The earlier [matchability/context/execution distinction](source-matchability-vs-execution.md) and the independently compiled [SpaceToSpacePair.lean](../Calibration/SpaceToSpacePair.lean) are prerequisites. Author's thesis: https://hal.science/tel-04179276v2 ; see also https://engboris.refl.fr/work/phd-thesis/.
 
 **Exact published §51.9 rule:** starting from a selected ray of an interaction-space star Ψ[i], produce outcomes by (1) fusing it with a **fresh occurrence from reference Φ**; (2) self-interacting two rays *within Ψ[i]*. This rule does **not** permit Ψ[i] to fuse with **a different already-produced Ψ[k]**. The present note considers an **explicit proposed extension**, not an overlooked existing rule.
 
@@ -34,7 +34,7 @@ Eng §49.10 only permits dependency edges between dual **polarised** source rays
 \boxed{\neg\operatorname{Dual}_C(X,-g(X))\quad\text{for every }C}.
 \]
 
-After the first fusion exposes \(+g(X)\), the newly generated ray **is** alpha-dual to the intermediate \(-g(+g(X))\), as already established in [SpaceToSpacePair.lean](../TranscendentalSyntax/SpaceToSpacePair.lean). The contrast has now been encoded in [SpaceToSpaceCandidate.lean](../TranscendentalSyntax/SpaceToSpaceCandidate.lean) as \`original_g_link_not_admissible\` (uniform in \(C\)) versus \`exposed_g_link_is_matchable\` (the intermediate instance). Check the corresponding CI result before describing those declarations as compiled.
+After the first fusion exposes \(+g(X)\), the newly generated ray **is** alpha-dual to the intermediate \(-g(+g(X))\), as already established in [SpaceToSpacePair.lean](../Calibration/SpaceToSpacePair.lean). The contrast has now been encoded in [SpaceToSpaceCandidate.lean](../Experiments/SpaceToSpaceCandidate.lean) as \`original_g_link_not_admissible\` (uniform in \(C\)) versus \`exposed_g_link_is_matchable\` (the intermediate instance). Check the corresponding CI result before describing those declarations as compiled.
 
 **Consequence:** Freshening two copies of the reference \([-f(+g(X))]\) template may eliminate the **reused f-port** problem described in §2, but **it does NOT make the new g-edge into a legal link in any diagram over the unchanged original reference constellation \(\Phi\)**. That g-edge is *created by previous substitution* and is available only in an **evolved constellation / repeated or dynamic execution**. This is precisely the phenomenon Eng discusses in §§49.50–49.53 and 51.17–51.18.
 
@@ -80,7 +80,7 @@ Removing the selected ray of the one-ray \(P\) and the first ray of two-ray \(Q\
 
 Since \(a\) is a ground term, **every** substitution \(\eta\) (including a different source-normalised orientation) satisfies \(\eta(a)=a\). The local *output* is therefore insensitive to the polarity-orientation ambiguity that obstructed the earlier [+g(X)] versus [g(X)] example. This does **not** make the chosen coloured witness source-canonical.
 
-The companion Lean file [\`SpaceToSpaceCandidate.lean\`](../TranscendentalSyntax/SpaceToSpaceCandidate.lean) encodes:
+The companion Lean file [\`SpaceToSpaceCandidate.lean\`](../Experiments/SpaceToSpaceCandidate.lean) encodes:
 - two distinct indexed intermediate star **occurrences** with different ray positions;
 - the candidate **scoped** argument equation \(X_P=+g(X_Q)\);
 - a **principal unifier** in the existing \`ScopedEquation.PrincipalUnifier\` interface and its universal factorisation;

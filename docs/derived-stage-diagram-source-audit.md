@@ -18,13 +18,13 @@ has a first-stage result
 
 Eng §49.51 explicitly observes that the newly exposed positive g-ray **cannot** be linked in the *fixed original dependency diagram*: before the selected f-interaction it is a neutral variable ray X. The thesis's §49.52 then iterates **abstract execution on evolved constellations**, reinserting matchable source stars as stipulated. §51.18 identifies a different missing operation in the proposed *interactive* machine: two already-generated interaction-space stars cannot be fused by its §51.9 rule.
 
-The previous [DynamicPortExposure.lean](../TranscendentalSyntax/DynamicPortExposure.lean) gives a **proposed coloured first f-stage** and proves the two displayed first-stage output terms, their stable source-template and ray-position labels, and the creation of a new alpha-matchability opportunity. However, its chosen equation is **not** Eng's recursively erased §49.27 equation, and source-canonical first-stage execution has not been established.
+The previous [DynamicPortExposure.lean](../Calibration/DynamicPortExposure.lean) gives a **proposed coloured first f-stage** and proves the two displayed first-stage output terms, their stable source-template and ray-position labels, and the creation of a new alpha-matchability opportunity. However, its chosen equation is **not** Eng's recursively erased §49.27 equation, and source-canonical first-stage execution has not been established.
 
 **New mathematical move:** Instead of adding an impossible edge to the original dependency graph \(D[\Phi]\), take the reported intermediate \(\Psi_1\) as a **new** constellation and construct a legal source-inspired diagram over \(D[\Psi_1]\).
 
 ## 2. Actual derived-diagram object, not just a free-standing unification pair
 
-The new [DerivedStageDiagram.lean](../TranscendentalSyntax/DerivedStageDiagram.lean) constructs a *real* \`DiagramOver\` over a derived two-star raw constellation:
+The new [DerivedStageDiagram.lean](../Calibration/DerivedStageDiagram.lean) constructs a *real* \`DiagramOver\` over a derived two-star raw constellation:
 
 \[
 \Psi_{\rm raw}(0)=[+g(X_0)],\qquad
@@ -70,7 +70,7 @@ It separately verifies **2022 diagram correctness**, **the earlier 2020 correctn
 \boxed{\Downarrow\delta=[a]}.
 \]
 
-This is stronger than the previous [SpaceToSpaceCandidate.lean](../TranscendentalSyntax/SpaceToSpaceCandidate.lean), which only gave a separate proposed local equation and residual term; the new object is an actual source-inspired connected diagram with formally checked free-ray incidence and principal actualisation.
+This is stronger than the previous [SpaceToSpaceCandidate.lean](../Experiments/SpaceToSpaceCandidate.lean), which only gave a separate proposed local equation and residual term; the new object is an actual source-inspired connected diagram with formally checked free-ray incidence and principal actualisation.
 
 **But note carefully:** The previous candidate *coloured argument equation* yielded \(X_0=+g(X_1)\). The 2022 opposite-normalised equation would yield \(X_0=-g(X_1)\), while the **actual source-derived diagram's underlying problem** yields \(X_0=g(X_1)\). The **local residual [a] is ground**, so it cannot distinguish any of these choices. Thus the source-level §49.27/§49.50 semantic inconsistency remains open, exactly as before.
 

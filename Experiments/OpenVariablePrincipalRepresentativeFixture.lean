@@ -1,5 +1,5 @@
-import TranscendentalSyntax.SourceJointActualisationBehaviour
-import TranscendentalSyntax.RepeatedOccurrenceFreeRays
+import Experiments.SourceJointActualisationBehaviour
+import Calibration.RepeatedOccurrenceFreeRays
 import TranscendentalSyntax.ScopedReification
 
 /-!

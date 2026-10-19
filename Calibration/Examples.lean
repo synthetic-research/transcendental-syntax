@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Diagrams
-import TranscendentalSyntax.DualitySubstitutionCounterexample
+import Calibration.DualitySubstitutionCounterexample
 
 /-!
 # Independently grounded source syntax fixtures
@@ -210,6 +210,5 @@ theorem source_simplicity_does_not_imply_ray_injectivity :
         fanPresentation.leftPort e0 =
         fanPresentation.leftPort e1 := by decide
     exact (h e0 e1 hdifferent) hsame
-
 
 end TranscendentalSyntax.Examples

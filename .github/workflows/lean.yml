@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Enforce source / finite-model import boundary
+      - name: Enforce library import boundaries
         run: |
           python3 .github/scripts/test_check_import_boundary.py
           python3 .github/scripts/check_import_boundary.py
@@ -19,10 +19,13 @@ jobs:
           # Runs `lake lint`: Lake's builtin linters plus Lean's extra linter set
           # (`builtinLint` and `linter.extra` in lakefile.toml).
           lint: true
-          # Fails on `sorry`, `native_decide`, or any axiom other than
-          # propext, Classical.choice and Quot.sound.
+          # Audits the root library: fails on `sorry`, `native_decide`, or any
+          # axiom other than propext, Classical.choice and Quot.sound.
+          # CheckAxioms.lean below covers the other libraries and the bridge.
           axiom-audit: true
       - name: Explicitly typecheck permitted source–finite-model bridge
         run: lake build TranscendentalSyntax.Correspondence
-      - name: Check that every primary import is used
+      - name: Check that every project import is used
         run: lake env lean --run .github/scripts/CheckImports.lean
+      - name: Audit axioms outside the root library
+        run: lake env lean --run .github/scripts/CheckAxioms.lean

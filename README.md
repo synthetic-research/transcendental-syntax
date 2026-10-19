@@ -9,18 +9,26 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
 - **Primary mathematical research:** the evolving formalisation is located
   directly under `TranscendentalSyntax/*.lean`, with conceptual filenames
   such as `Syntax.lean`, `Diagrams.lean` and `UnderlyingEquations.lean`.
+  It holds the core definitions of the source calculus and the results that
+  serve a research target in [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58).
   No `SourceStellar*` filename prefix or intermediary `Stellar/` directory
   is needed. Source versions and unresolved definitional choices are
   documented and made mathematically explicit, not hidden by the file layout.
+- **Calibration:** `Calibration/*.lean` holds fixtures and counterexamples
+  anchored in the sources, such as the papers' own examples and tests of a
+  source definition. The aggregate `Calibration.lean` imports them all.
+- **Experiments:** `Experiments/*.lean` holds candidate notions and special
+  cases that the sources do not contain. The aggregate `Experiments.lean`
+  imports them all. A module moves into the primary library once it serves a
+  research target.
 - **Provisional legacy:** `TranscendentalSyntax/FiniteModel/` contains the
   earlier Studies 20–21 operational experiments. Their theorems remain
   valid **within their stated restricted model**, but their adequacy to
   the published calculus is unproved. This directory is not a permanent
   peer architecture; retain reusable results selectively and retire it
   when a sounder mathematical direction and implementation are established.
-  The root `TranscendentalSyntax.lean` no longer imports it, so `lake build`
-  and CI do not compile it; it was last compiled by CI with Lean v4.24.0
-  at commit `7cc948f`.
+  The root `TranscendentalSyntax.lean` does not import it. CI compiles only
+  the finite-model modules that the Correspondence bridge imports.
 - **Future correspondence:** a temporary `TranscendentalSyntax/Correspondence.lean`
   may import both to prove explicit representation/algorithm adequacy;
   this does not oblige us to preserve the legacy model indefinitely.
@@ -28,8 +36,17 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
 The provisional finite model must not import primary research modules,
 and primary mathematics, including the root aggregate
 `TranscendentalSyntax.lean`, must not import the finite model (directly
-or through Correspondence). CI enforces this dependency boundary. No claim
-about the substantive correctness of the old model follows from it.
+or through Correspondence). Primary modules must not import `Calibration`
+or `Experiments`, and `Calibration` must not import `Experiments`. CI
+enforces these dependency boundaries. No claim about the substantive
+correctness of the old model follows from them.
+
+Modules removed as superseded can be read at commit
+[`902a59b`](https://github.com/synthetic-research/transcendental-syntax/tree/902a59b/TranscendentalSyntax):
+`CanonicalPortTraceInjectivity`, `ColouredResidualRealisation`,
+`ContractionSourceLabels`, `DiagramClassRenaming`, `FusionConstellation`,
+`FusionFreeRayNaturality`, `FusionSourceRayBridge`, `Paper2022AlphaDescent`
+and `Paper2022AlphaExperiment`.
 
 **Namespace scope:** source PR #23 (merged 19 October 2026) reorganised **module ownership and imports**,
 including moving the unchanged duality declarations out of diagram formation,
@@ -241,15 +258,19 @@ toolchain pinned in `lean-toolchain` (Lean v4.35.0), then run:
 lake build
 ```
 
-This compiles the primary modules; `FiniteModel/` is not imported by the
-root and is not built. A GitHub Actions workflow runs the same build on
-pushes and pull requests, enforces the import boundary above, runs
-`lake lint` with Lake's builtin linters and Lean's extra linter set
-(`builtinLint` and `linter.extra` in `lakefile.toml`), and audits axioms:
-it fails on `sorry`, `native_decide`, or any axiom other than `propext`,
-`Classical.choice` and `Quot.sound`. It also checks that every primary
-module uses each module it imports (`.github/scripts/CheckImports.lean`),
-so imports record real dependencies rather than the order modules were written.
+This compiles the three libraries `TranscendentalSyntax`, `Calibration` and
+`Experiments`; `FiniteModel/` is not imported by any of them. A GitHub
+Actions workflow runs the same build on pushes and pull requests and
+typechecks the Correspondence bridge. It enforces the import boundaries
+above, runs `lake lint` with Lake's builtin linters and Lean's extra linter
+set (`builtinLint` and `linter.extra` in `lakefile.toml`), and audits axioms
+in all three libraries and the bridge
+(`.github/scripts/CheckAxioms.lean` covers everything outside the root
+library): it fails on `sorry`, `native_decide`, or any axiom other than
+`propext`, `Classical.choice` and `Quot.sound`. It also checks that every
+project module uses each module it imports
+(`.github/scripts/CheckImports.lean`), so imports record real dependencies
+rather than the order modules were written.
 
 ## Language convention
 

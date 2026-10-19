@@ -235,8 +235,8 @@ We **do not adjudicate** these explanations by preference. In particular, the th
 
 The existing source-syntax module
 
-- [\`TranscendentalSyntax/PolaritySubstitution.lean\`](../TranscendentalSyntax/PolaritySubstitution.lean) proves the polarity-twisted substitution law, and
-- [\`TranscendentalSyntax/PolarityOrientationExample.lean\`](../TranscendentalSyntax/PolarityOrientationExample.lean) supplies oriented equation witnesses, an erased equation witness, and proof that the two one-edge residual rays cannot be made equal by variable renaming.
+- [\`Experiments/PolaritySubstitution.lean\`](../Experiments/PolaritySubstitution.lean) proves the polarity-twisted substitution law, and
+- [\`Experiments/PolarityOrientationExample.lean\`](../Experiments/PolarityOrientationExample.lean) supplies oriented equation witnesses, an erased equation witness, and proof that the two one-edge residual rays cannot be made equal by variable renaming.
 
 These are **compiler-checked term-algebra calculations when the commit's CI succeeds**. They do **not** yet encode source §49.33's entire typed contraction diagram, nor an execution/orthogonality theorem. The discussion above is a **mathematical source analysis** using the original definitions and an explicit example, not a replacement source calculus.
 
@@ -275,4 +275,4 @@ The neutral ray \(Y\) has zero degree in the source dependency graph (§49.15), 
 
 The only remaining source-fidelity qualifications are genuinely upstream: precisely what §49.7 means by generalized compatible-symbol α-unification, what §49.30's coloured \`solution\` means, and the independently identified type/index ambiguity in §49.33. The previous multi-edge counterexamples are no longer necessary to isolate the **term-level one-edge disagreement**.
 
-A new [source-native Lean diagram fixture](../TranscendentalSyntax/OneEdgeSubjectiveDiagram.lean) models the actual linked graph, local injectivity, free port, solvable underlying problem, and (once compiled) its **principal** solution and witnessed actualisation. This note does **not** pre-empt the final CI check; a failed build is an unfinished proof, not a theorem. The algebraic statement above does not depend on the project's Lean encoding for its validity.
+A new [source-native Lean diagram fixture](../Calibration/OneEdgeSubjectiveDiagram.lean) models the actual linked graph, local injectivity, free port, solvable underlying problem, and (once compiled) its **principal** solution and witnessed actualisation. This note does **not** pre-empt the final CI check; a failed build is an unfinished proof, not a theorem. The algebraic statement above does not depend on the project's Lean encoding for its validity.

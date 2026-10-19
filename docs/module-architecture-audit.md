@@ -2,6 +2,8 @@
 
 Status: **structural research refactor**, 18 October 2026, PR #23 (merged). This is not a theorem of source adequacy or a declaration that the research calculus has been definitively selected.
 
+Later layout, 19 October 2026: the fixtures and counterexamples in the table below (`AlphaCounterexamples`, `DualitySubstitutionCounterexample`, `PrincipalDualityCounterexample`, `Examples` and `SaturationExamples`) now live in the `Calibration` library. `DiagramClassRenaming`, `ContractionSourceLabels` and `FusionConstellation` were removed as superseded. The README's research modules section describes the current layout.
+
 ## Decision
 
 Primary formal research belongs in flat `TranscendentalSyntax/*.lean`, named for mathematical objects, relations, and their substantial invariance theorems. `FiniteModel/` is **provisional historical experimentation** rather than a permanent peer mathematical architecture. Its results may be reused selectively or retired; this refactor does not change any of its 100 Lean modules.
