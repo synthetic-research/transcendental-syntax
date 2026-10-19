@@ -103,3 +103,6 @@ import TranscendentalSyntax.PrincipalOutsideRenaming
 import TranscendentalSyntax.SourceInstanceDiagramTransport
 
 import TranscendentalSyntax.SourceInstancePortBridge
+
+import TranscendentalSyntax.Paper2022InstanceEndpoints
+import TranscendentalSyntax.Paper2022DirectInstanceDescent
