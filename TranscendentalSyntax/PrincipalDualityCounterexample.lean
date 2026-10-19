@@ -122,7 +122,7 @@ def selectedPrincipal :
         have heq : η () 0 = ScopedTerm.fromTerm () g := by
           have hq := hη
           simp [ScopedEquation.Satisfied, selectedEquation,
-            leftSelected, rightSelected, negativeG, g, Term.underlying,
+            leftSelected, rightSelected, negativeG, Term.underlying,
             ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying] at hq
           have h0 := congrFun hq (0 : Fin 1)
           apply h0.trans
@@ -431,7 +431,7 @@ private theorem diagramMgu_solves_selected :
       (δ.underlyingEquation (0 : Fin 2)) := by
   rw [selectedEquation_graph]
   simp [ScopedEquation.Satisfied, diagramMgu, leftSelected,
-    rightSelected, negativeG, g, Term.underlying,
+    rightSelected, negativeG, Term.underlying,
     ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
   funext i
   apply congrArg (ScopedTerm.app (.plain 1))
@@ -443,7 +443,7 @@ private theorem diagramMgu_solves_retained :
       (δ.underlyingEquation (1 : Fin 2)) := by
   rw [retainedEquation_graph]
   simp [ScopedEquation.Satisfied, diagramMgu, leftRetained,
-    rightRetained, negativeG, g, Term.underlying,
+    rightRetained, negativeG, Term.underlying,
     ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying]
   funext i
   apply congrArg (ScopedTerm.app (.plain 1))
@@ -520,7 +520,7 @@ def diagramSelectedPrincipal :
         have hq := hη
         rw [selectedEquation_graph] at hq
         simp [ScopedEquation.Satisfied, leftSelected,
-          rightSelected, negativeG, g, Term.underlying,
+          rightSelected, negativeG, Term.underlying,
           ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying] at hq
         have h0 := congrFun hq (0 : Fin 1)
         apply h0.trans
@@ -559,7 +559,7 @@ def diagramRetainedPrincipal :
         have hq := hη
         rw [retainedEquation_graph] at hq
         simp [ScopedEquation.Satisfied, leftRetained,
-          rightRetained, negativeG, g, Term.underlying,
+          rightRetained, negativeG, Term.underlying,
           ScopedTerm.fromTerm, ScopedTerm.subst, Head.underlying] at hq
         have h0 := congrFun hq (0 : Fin 1)
         apply h0.trans
@@ -643,6 +643,67 @@ theorem fusedCanonicalResidual_not_dual :
     ¬ Dual A fusedLeftTerm fusedRightTerm := by
   rw [fusedLeftTerm_eq, fusedRightTerm_eq]
   exact principal_breaks_retained_dual
+
+
+/-!
+## Reverse fusion: source-indexed surviving rays
+
+Contracting the h-link (edge one) leaves the f-link in the canonical
+fused RawStar. Both endpoints are actual source-indexed survivors.
+-/
+
+private def reverseSurvivorLeft : δ.FusedStarPositions (1 : Fin 2) :=
+  .inl ⟨(0 : Fin 3), (by decide : (0 : Fin 3) ≠ 1)⟩
+
+private def reverseSurvivorRight : δ.FusedStarPositions (1 : Fin 2) :=
+  .inr ⟨(1 : Fin 2), (by decide : (1 : Fin 2) ≠ 0)⟩
+
+private def reverseFusedLeftTerm : Term σ :=
+  (δ.nonloopCanonicalRawStar (1 : Fin 2) diagramMgu).2
+    ((δ.nonloopFusionIndex (1 : Fin 2)).backward reverseSurvivorLeft)
+
+private def reverseFusedRightTerm : Term σ :=
+  (δ.nonloopCanonicalRawStar (1 : Fin 2) diagramMgu).2
+    ((δ.nonloopFusionIndex (1 : Fin 2)).backward reverseSurvivorRight)
+
+theorem reverseFusedLeftTerm_eq :
+    reverseFusedLeftTerm = Term.subst (fun _ => g) leftSelected := by
+  unfold reverseFusedLeftTerm
+  rw [δ.nonloopCanonicalRawStar_ray (1 : Fin 2)
+    diagramMgu reverseSurvivorLeft]
+  simp [DiagramOver.fusedStarRay, reverseSurvivorLeft,
+    δ, diagram, presentation, hom, graph, edge1, rayL1,
+    leftSelected, g, ScopeCode.forFin, Term.subst]
+  apply congrArg (Term.app (.colour true 0 (Or.inl rfl)))
+  funext i
+  apply congrArg (Term.app (.plain 1))
+  funext j
+  exact Fin.elim0 j
+
+theorem reverseFusedRightTerm_eq :
+    reverseFusedRightTerm = Term.subst (fun _ => g) rightSelected := by
+  unfold reverseFusedRightTerm
+  rw [δ.nonloopCanonicalRawStar_ray (1 : Fin 2)
+    diagramMgu reverseSurvivorRight]
+  simp [DiagramOver.fusedStarRay, reverseSurvivorRight,
+    δ, diagram, presentation, hom, graph, edge1, rayR1,
+    rightSelected, negativeG, g, ScopeCode.forFin, Term.subst]
+  apply congrArg (Term.app (.colour false 0 (Or.inl rfl)))
+  funext i
+  apply congrArg (Term.app (.colour false 1 (Or.inr (Or.inl rfl))))
+  funext j
+  exact Fin.elim0 j
+
+/-- Canonical source fusion fails in BOTH possible first edge orders. -/
+theorem reverseFusedCanonicalResidual_not_dual :
+    ¬ Dual A reverseFusedLeftTerm reverseFusedRightTerm := by
+  rw [reverseFusedLeftTerm_eq, reverseFusedRightTerm_eq]
+  exact principal_breaks_selected_dual
+
+theorem bothCanonicalFirstFusions_break_residual_dual :
+    (¬ Dual A fusedLeftTerm fusedRightTerm) ∧
+    (¬ Dual A reverseFusedLeftTerm reverseFusedRightTerm) :=
+  ⟨fusedCanonicalResidual_not_dual, reverseFusedCanonicalResidual_not_dual⟩
 
 /-!
 ## Shared coloured witness survives, erased MGU does not
