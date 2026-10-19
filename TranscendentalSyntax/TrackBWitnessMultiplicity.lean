@@ -274,7 +274,7 @@ theorem correct2022 (first : Bool) : (diagram first).correct2022 :=
 theorem correct2020 (first : Bool) : (diagram first).correct2020 :=
   ⟨⟨⟨(0 : Fin 2), 0⟩, aFree first⟩, correct2022 first⟩
 
-private def freeRay (first : Bool) : (diagram first).FreeRayWitness where
+def freeRay (first : Bool) : (diagram first).FreeRayWitness where
   port := ⟨(0 : Fin 2), 0⟩
   ray := {
     count := 2
