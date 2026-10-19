@@ -40,10 +40,10 @@ theorem swapNegativeSource_preserves_phi (i : Nat) :
     Φ (swapNegativeSource i) = Φ i := by
   by_cases h1 : i = 1
   · subst i
-    decide
+    rfl
   · by_cases h2 : i = 2
     · subst i
-      decide
+      rfl
     · simp [swapNegativeSource, h1, h2]
 
 /-- The two canonical witnesses' vertex label maps are related by
