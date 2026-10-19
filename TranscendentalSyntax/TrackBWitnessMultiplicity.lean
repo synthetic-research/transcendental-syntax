@@ -140,13 +140,14 @@ private def presented (first : Bool) : PresentedDiagram Φ C where
   presentation := ⟨graph, graphMap first⟩
   connected := connected
   rayLinksSimple := by
+    change SimpleRayLinks (⟨graph, graphMap first⟩ : DiagramPresentation Φ C)
     constructor
     · intro e
-      have he : e = (0 : Fin 1) := by
-        apply Fin.ext
+      have hz : e.val = 0 := by
         have bound := e.isLt
         change e.val < 1 at bound
         omega
+      have he : e = (0 : Fin 1) := Fin.ext hz
       subst e
       cases first <;> decide
     · intro e f h
@@ -241,29 +242,25 @@ def principal (first : Bool) : (diagram first).PrincipalProblemSolution where
   solves := by
     intro e
     cases first
-    · have he : e = (0 : Fin 1) := by
-        apply Fin.ext
-        have bound := e.isLt
-        change e.val < 1 at bound
-        omega
+    · have bound : e.val < 1 := e.isLt
+      have hz : e.val = 0 := by omega
+      have he : e = (0 : Fin 1) := Fin.ext hz
       subst e
       change
         ScopedTerm.subst ScopedTerm.identitySubst
-          (ScopedTerm.app (.plain 0) Fin.elim0) =
+          (ScopedTerm.app (.plain 0) Fin.elim0 : ScopedTerm σ (Fin 2)) =
         ScopedTerm.subst ScopedTerm.identitySubst
-          (ScopedTerm.app (.plain 0) Fin.elim0)
+          (ScopedTerm.app (.plain 0) Fin.elim0 : ScopedTerm σ (Fin 2))
       rfl
-    · have he : e = (0 : Fin 1) := by
-        apply Fin.ext
-        have bound := e.isLt
-        change e.val < 1 at bound
-        omega
+    · have bound : e.val < 1 := e.isLt
+      have hz : e.val = 0 := by omega
+      have he : e = (0 : Fin 1) := Fin.ext hz
       subst e
       change
         ScopedTerm.subst ScopedTerm.identitySubst
-          (ScopedTerm.app (.plain 0) Fin.elim0) =
+          (ScopedTerm.app (.plain 0) Fin.elim0 : ScopedTerm σ (Fin 2)) =
         ScopedTerm.subst ScopedTerm.identitySubst
-          (ScopedTerm.app (.plain 0) Fin.elim0)
+          (ScopedTerm.app (.plain 0) Fin.elim0 : ScopedTerm σ (Fin 2))
       rfl
   principal := by
     intro η _
