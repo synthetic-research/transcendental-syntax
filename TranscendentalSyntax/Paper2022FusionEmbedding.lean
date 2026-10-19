@@ -201,6 +201,7 @@ theorem DiagramOver.expanded_extraOccurrence_present
     (fused : RawStar σ)
     (v : Fin δ.diagram.presentation.graph.vertexCount) :
     Occurs (δ.occurrenceExpandedConstellation θ fused) (v.val + 1) := by
+  change (δ.occurrenceExpandedConstellation θ fused (v.val + 1)).isSome = true
   rw [δ.occurrenceExpanded_oldVertex θ fused v]
   rfl
 
