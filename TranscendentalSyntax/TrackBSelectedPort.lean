@@ -41,24 +41,22 @@ theorem selected_ray_position
     have hb : r.index.val < 2 := by
       simpa [hc] using r.index.isLt
     have hp : r.index.val = 1 := by
-      by_contra hneq
-      have hz : r.index.val = 0 := by omega
-      exact unselectable_zero ε r hz hsel
+      by_cases hpos : r.index.val = 1
+      · exact hpos
+      · have hz : r.index.val = 0 := by omega
+        exact False.elim (unselectable_zero ε r hz hsel)
     simpa using hp
   · have hsupport : i = 1 ∨ i = 2 := by
-      by_contra hno
-      have h1 : i ≠ 1 := by
-        intro h
-        exact hno (Or.inl h)
-      have h2 : i ≠ 2 := by
-        intro h
-        exact hno (Or.inr h)
-      have hn : ε.raw i = none := by
-        rw [← hraw]
-        simp [renameRawConstellation, Φ, hi, h1, h2]
-      have hf := r.found
-      rw [hn] at hf
-      cases hf
+      by_cases h1 : i = 1
+      · exact Or.inl h1
+      · by_cases h2 : i = 2
+        · exact Or.inr h2
+        · have hn : ε.raw i = none := by
+            rw [← hraw]
+            simp [renameRawConstellation, Φ, hi, h1, h2]
+          have hf := r.found
+          rw [hn] at hf
+          cases hf
     rcases hsupport with h1 | h2
     · subst i
       have hs : ε.raw 1 =
@@ -147,19 +145,17 @@ theorem rayInjective_unique_incident
         (δ.diagram.presentation.leftPort k).position⟩ :
           RayPort δ.diagram.presentation.graph) =
           ⟨v, chosenPosition δ v⟩
-      have hp := hl k
-      cases hs
-      cases hp
-      rfl
+      apply RayPort.ext
+      · exact hs
+      · exact (hl k).trans (congrArg (chosenPosition δ) hs)
     · right
       change (⟨δ.diagram.presentation.graph.target k,
         (δ.diagram.presentation.rightPort k).position⟩ :
           RayPort δ.diagram.presentation.graph) =
           ⟨v, chosenPosition δ v⟩
-      have hp := hr k
-      cases ht
-      cases hp
-      rfl
+      apply RayPort.ext
+      · exact ht
+      · exact (hr k).trans (congrArg (chosenPosition δ) ht)
   exact hi ⟨v, chosenPosition δ v⟩ e f (used e he) (used f hf)
 
 /-- A global, unbounded structural edge census: *if* a connected
