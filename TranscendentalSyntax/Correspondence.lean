@@ -1226,4 +1226,45 @@ theorem ScopedTerm.alignedDerivation_preserves_source
       exact binaryRepresentable_compose code pivot ν hpivot hν
 
 
+
+/-- The actual total certified binary solver never selects malformed
+source-variable images when started on a solvable encoded source
+equation. This closes the outstanding solver-output grammar gate:
+the solver's successful certificate is an aligned derivation. -/
+theorem ScopedEquation.certifiedBinaryMGU_grammar
+    (code : ScopeCode V) [DecidableEq (Head σ)] :
+    CertifiedBinaryMGURespectsSourceGrammar (σ := σ) code := by
+  intro q hs
+  have haligned : ScopedTerm.AlignedBinarySystem code
+      [(ScopedTerm.encodeBinary code q.lhs,
+        ScopedTerm.encodeBinary code q.rhs)] := by
+    intro e he
+    have heq : e =
+        (ScopedTerm.encodeBinary code q.lhs,
+         ScopedTerm.encodeBinary code q.rhs) := by
+      simpa only [List.mem_singleton] using he
+    subst e
+    exact ScopedTerm.encodedEquation_aligned code q.lhs q.rhs
+  cases hresult : TranscendentalSyntax.TotalExecutableUnifier.solve
+      [(ScopedTerm.encodeBinary code q.lhs,
+        ScopedTerm.encodeBinary code q.rhs)] with
+  | solved μ certificate =>
+      exact ScopedTerm.alignedDerivation_preserves_source
+        code certificate haligned
+  | impossible refutation =>
+      obtain ⟨θ, hθ⟩ := hs
+      exact False.elim (refutation _
+        (ScopedEquation.binaryEncoding_solved code q θ hθ))
+
+/-- Full source-level single-equation MGU existence for arbitrary
+ranked signatures, nested colours and occurrence-scoped variables,
+derived from the actual total binary solver and its sorted-derivation
+invariant. No source grammar or factorization assumption remains. -/
+theorem ScopedEquation.singleMGUExists_fromCertifiedBinary
+    (code : ScopeCode V) [DecidableEq (Head σ)] :
+    ScopedEquation.SingleEquationMGUExists σ V :=
+  ScopedEquation.singleMGUExists_of_binarySolverGrammar code
+    (ScopedEquation.certifiedBinaryMGU_grammar code)
+
+
 end TranscendentalSyntax.SourceStellar
