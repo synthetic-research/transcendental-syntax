@@ -246,22 +246,20 @@ def principal (first : Bool) : (diagram first).PrincipalProblemSolution where
       have hz : e.val = 0 := by omega
       have he : e = (0 : Fin 1) := Fin.ext hz
       subst e
-      change
-        ScopedTerm.subst ScopedTerm.identitySubst
-          (ScopedTerm.app (.plain 0) Fin.elim0 : ScopedTerm σ (Fin 2)) =
-        ScopedTerm.subst ScopedTerm.identitySubst
-          (ScopedTerm.app (.plain 0) Fin.elim0 : ScopedTerm σ (Fin 2))
-      rfl
+      simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+        diagram, presented, graphMap, link,
+        IndexedRay.value, positiveAt, negativeAtOne, negativeAtTwo,
+        centre, negative, plus, minus, Term.underlying,
+        ScopedTerm.fromTerm, ScopedTerm.subst, ScopedTerm.identitySubst]
     · have bound : e.val < 1 := e.isLt
       have hz : e.val = 0 := by omega
       have he : e = (0 : Fin 1) := Fin.ext hz
       subst e
-      change
-        ScopedTerm.subst ScopedTerm.identitySubst
-          (ScopedTerm.app (.plain 0) Fin.elim0 : ScopedTerm σ (Fin 2)) =
-        ScopedTerm.subst ScopedTerm.identitySubst
-          (ScopedTerm.app (.plain 0) Fin.elim0 : ScopedTerm σ (Fin 2))
-      rfl
+      simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+        diagram, presented, graphMap, link,
+        IndexedRay.value, positiveAt, negativeAtOne, negativeAtTwo,
+        centre, negative, plus, minus, Term.underlying,
+        ScopedTerm.fromTerm, ScopedTerm.subst, ScopedTerm.identitySubst]
   principal := by
     intro η _
     refine ⟨η, ?_⟩
