@@ -46,8 +46,8 @@ private theorem walk_stays_at_edge
     subst e
     apply ih
     rcases adjacent with ⟨_, hd⟩ | ⟨_, hd⟩
-    · exact Or.inr hd.symm
-    · exact Or.inl hd.symm
+    · exact Or.inr hd
+    · exact Or.inl hd
 
 /-- A connected degree-one multigraph with a chosen edge has no
     further edges. This does not presuppose graph finiteness beyond
