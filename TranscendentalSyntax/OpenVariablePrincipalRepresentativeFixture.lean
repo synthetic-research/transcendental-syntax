@@ -11,7 +11,7 @@ variable-equation orientations.
 
 Here we show their identical original free-ray occurrence has unequal
 literal outputs, even after the source's collision-free Nat reification.
-Nevertheless their *JOINT* realizable-output relations agree, and the
+Nevertheless their *JOINT* realisable-output relations agree, and the
 two independently open rays can simultaneously realize any pair of
 source-scoped target terms by a single common substitution.
 
@@ -54,16 +54,16 @@ theorem reified_principal_outputs_not_equal :
   cases h
 
 /-- The two chosen principal outputs nevertheless give EXACTLY the
-same jointly realizable two-port observation relation for ALL targets;
+same jointly realisable two-port observation relation for ALL targets;
 neither independent per-port substitution nor literal name equality
 is needed. -/
 theorem alternative_same_joint_observations :
-    ∀ a b, RepeatedOccurrenceFreeRays.principal.PairRealizable
+    ∀ a b, RepeatedOccurrenceFreeRays.principal.PairRealisable
       pL pR a b ↔
-      RepeatedOccurrenceFreeRays.alternatePrincipal.PairRealizable
+      RepeatedOccurrenceFreeRays.alternatePrincipal.PairRealisable
         pL pR a b := by
   intro a b
-  exact RepeatedOccurrenceFreeRays.principal.pairRealizable_iff
+  exact RepeatedOccurrenceFreeRays.principal.pairRealisable_iff
     RepeatedOccurrenceFreeRays.alternatePrincipal pL pR a b
 
 /-- This connected two-edge source diagram imposes NO joint equality
@@ -71,10 +71,10 @@ between its two distinct free variables: any two desired targets can
 be attained simultaneously by ONE post-substitution. The proof is
 not a product of separate per-port existential witnesses. -/
 theorem canonical_independent_joint_targets :
-    ∀ a b, RepeatedOccurrenceFreeRays.principal.PairRealizable
+    ∀ a b, RepeatedOccurrenceFreeRays.principal.PairRealisable
       pL pR a b := by
   intro a b
-  unfold DiagramOver.PrincipalProblemSolution.PairRealizable
+  unfold DiagramOver.PrincipalProblemSolution.PairRealisable
   rw [RepeatedOccurrenceFreeRays.canonical_principal_left,
     RepeatedOccurrenceFreeRays.canonical_principal_right]
   change ∃ θ : Fin 3 → Nat → ScopedTerm _ (Fin 3),
@@ -92,9 +92,9 @@ for EVERY mathematical principal MGU of this genuine source diagram,
 regardless of whether its literal outputs are those displayed above. -/
 theorem any_principal_independent_joint_targets
     (u : δ.PrincipalProblemSolution) :
-    ∀ a b, u.PairRealizable pL pR a b := by
+    ∀ a b, u.PairRealisable pL pR a b := by
   intro a b
-  exact (RepeatedOccurrenceFreeRays.principal.pairRealizable_iff
+  exact (RepeatedOccurrenceFreeRays.principal.pairRealisable_iff
     u pL pR a b).mp (canonical_independent_joint_targets a b)
 
 end TranscendentalSyntax.SourceStellar.OpenVariableTwoEdge

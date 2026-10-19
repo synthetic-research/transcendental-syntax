@@ -33,10 +33,10 @@ namespace TranscendentalSyntax.SourceStellar
 ARBITRARY scope W. One common cross-scope substitution specializes
 every fully coloured free-ray term of this diagram simultaneously.
 
-Unlike the older JointRealizable, W need not equal the diagram's
+Unlike the older JointRealisable, W need not equal the diagram's
 vertex index type. The observer can therefore use the SAME target
 term family to interrogate diagrams with different internal scopes. -/
-def DiagramOver.PrincipalProblemSolution.ExternalJointRealizable
+def DiagramOver.PrincipalProblemSolution.ExternalJointRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
@@ -51,15 +51,15 @@ def DiagramOver.PrincipalProblemSolution.ExternalJointRealizable
 heterogeneous observation scope. Every factoring substitution is
 composed once before reading all ports; there is no per-port
 existential choice of a different context. -/
-theorem DiagramOver.PrincipalProblemSolution.externalJointRealizable_iff
+theorem DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u v : δ.PrincipalProblemSolution)
     {W : Type}
     (target : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
       ScopedTerm σ W) :
-    u.ExternalJointRealizable target ↔
-      v.ExternalJointRealizable target := by
+    u.ExternalJointRealisable target ↔
+      v.ExternalJointRealisable target := by
   obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ :=
     u.actualisations_mutual_instances v
   constructor
@@ -121,7 +121,7 @@ theorem DiagramOver.PrincipalProblemSolution.externalJoint_self_iff
     (u : δ.PrincipalProblemSolution)
     (target : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
       ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
-    u.ExternalJointRealizable target ↔ u.JointRealizable target := by
+    u.ExternalJointRealisable target ↔ u.JointRealisable target := by
   constructor
   · rintro ⟨η, hη⟩
     refine ⟨η, ?_⟩
@@ -185,7 +185,7 @@ The witness η specializes ALL of that final source diagram's
 scoped variables into ONE common external Unit type. The target
 family is indexed by ORIGINAL ground ports using the verified
 two-step source free-port isomorphism. -/
-def DiagramOver.ObjectiveTwoStep.ExternalGroundJointRealizable
+def DiagramOver.ObjectiveTwoStep.ExternalGroundJointRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
@@ -270,7 +270,7 @@ theorem DiagramOver.ObjectiveTwoStep.externalGround_iff_original
     (w : δ.ObjectiveTwoStep h e₀ e₁ hne)
     (r : w.finalDiagram.PrincipalProblemSolution)
     (target : δ.GroundFreePort → ScopedTerm σ Unit) :
-    w.ExternalGroundJointRealizable r target ↔
+    w.ExternalGroundJointRealisable r target ↔
       ∀ p, target p = δ.originalGroundTarget p := by
   constructor
   · rintro ⟨η, hη⟩ p
@@ -282,7 +282,7 @@ theorem DiagramOver.ObjectiveTwoStep.externalGround_iff_original
       (fun _ _ => ScopedTerm.var () 0) p).trans (ht p).symm
 
 /-- For TWO different physical source Phi+phi contraction orders,
-the complete simultaneously realizable behavior on all original
+the complete simultaneously realisable behavior on all original
 GROUND ports agrees, measured in the SAME external target syntax.
 
 The two proof-carrying routes have separate vertex variable types,
@@ -299,8 +299,8 @@ theorem DiagramOver.ObjectiveTwoStep.externalGround_crossOrder_iff
     (r₀₁ : w₀₁.finalDiagram.PrincipalProblemSolution)
     (r₁₀ : w₁₀.finalDiagram.PrincipalProblemSolution)
     (target : δ.GroundFreePort → ScopedTerm σ Unit) :
-    w₀₁.ExternalGroundJointRealizable r₀₁ target ↔
-      w₁₀.ExternalGroundJointRealizable r₁₀ target := by
+    w₀₁.ExternalGroundJointRealisable r₀₁ target ↔
+      w₁₀.ExternalGroundJointRealisable r₁₀ target := by
   exact (w₀₁.externalGround_iff_original r₀₁ target).trans
     (w₁₀.externalGround_iff_original r₁₀ target).symm
 

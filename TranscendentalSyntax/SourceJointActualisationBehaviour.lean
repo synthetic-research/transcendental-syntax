@@ -15,7 +15,7 @@ namespace TranscendentalSyntax.SourceStellar
 
 /-- One substitution must realize the WHOLE family of targeted
 outputs at once, preserving their shared variables and occurrences. -/
-def DiagramOver.PrincipalProblemSolution.JointRealizable
+def DiagramOver.PrincipalProblemSolution.JointRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
@@ -28,13 +28,13 @@ def DiagramOver.PrincipalProblemSolution.JointRealizable
 /-- The complete JOINT output relation is independent of the
 principal representation. Both directions compose one and the SAME
 substitution over all free-port occurrences, not marginal choices. -/
-theorem DiagramOver.PrincipalProblemSolution.jointRealizable_iff
+theorem DiagramOver.PrincipalProblemSolution.jointRealisable_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u v : δ.PrincipalProblemSolution)
     (goal : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
       ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
-    u.JointRealizable goal ↔ v.JointRealizable goal := by
+    u.JointRealisable goal ↔ v.JointRealisable goal := by
   obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ :=
     u.actualisations_mutual_instances v
   constructor
@@ -66,7 +66,7 @@ theorem DiagramOver.PrincipalProblemSolution.jointRealizable_iff
       _ = goal p := hθ p
 
 /-- Two free ports can be tested with a single common substitution. -/
-def DiagramOver.PrincipalProblemSolution.PairRealizable
+def DiagramOver.PrincipalProblemSolution.PairRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
@@ -80,13 +80,13 @@ def DiagramOver.PrincipalProblemSolution.PairRealizable
 
 /-- A single post-substitution suffices to transport BOTH constraints
 between principal representatives. -/
-theorem DiagramOver.PrincipalProblemSolution.pairRealizable_iff
+theorem DiagramOver.PrincipalProblemSolution.pairRealisable_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u v : δ.PrincipalProblemSolution)
     (p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
     (a b : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
-    u.PairRealizable p q a b ↔ v.PairRealizable p q a b := by
+    u.PairRealisable p q a b ↔ v.PairRealisable p q a b := by
   obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ :=
     u.actualisations_mutual_instances v
   constructor

@@ -147,3 +147,5 @@ import TranscendentalSyntax.SourceJointActualisationBehaviour
 import TranscendentalSyntax.OpenVariablePrincipalRepresentativeFixture
 
 import TranscendentalSyntax.ExternalGroundJointObservation
+
+import TranscendentalSyntax.ExternalOpenPairObservations
