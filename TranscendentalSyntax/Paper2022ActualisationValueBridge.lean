@@ -226,4 +226,127 @@ theorem DiagramOver.paper2022FusedForward_actualisation
       q.val.vertex r.substitution
       (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
 
+
+/-- The untouched branch of the same genuine source-port bijection.
+The new paper-style Φ+φ constellation retains the old raw template
+unchanged, but the raw ray is *re-scoped at a different graph vertex*.
+This establishes the exact new value at the particular forward port,
+not merely existence of an equal-valued auxiliary indexed ray. -/
+theorem DiagramOver.paper2022UntouchedForward_freeRayTerm
+    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hv : p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
+      p.val.vertex ≠ δ.diagram.presentation.graph.target e₀) :
+    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    Δ.freeRayTerm q =
+      ScopedTerm.fromTerm q.val.vertex
+        (Classical.choose
+          (δ.rawRayAtAvailablePort p.val p.property.1)).value := by
+  classical
+  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let fused := δ.canonicalResidualRawStar e₀ u.substitution
+  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  obtain ⟨q', hdecode, r, hrpos, hrvalue⟩ :=
+    δ.paper2022UntouchedFreeRay_is_free hi ho hc e₀ u p hv
+  have hqdecode :
+      δ.canonicalPortDecode e₀ indices q.val = some p.val := by
+    exact Classical.choose_spec
+      (δ.paper2022_all_original_free_rays_survive hi ho hc e₀ u p)
+  have hport : q'.val = q.val :=
+    δ.canonicalPortDecode_injective_on_some
+      e₀ indices q'.val q.val p.val hdecode hqdecode
+  have hvertex : q'.val.vertex = q.val.vertex :=
+    congrArg RayPort.vertex hport
+  have hposition : q'.val.position = q.val.position :=
+    congrArg RayPort.position hport
+  let r' : IndexedRay Δ.raw
+      (Δ.diagram.presentation.map.vertex q.val.vertex) := {
+    count := r.count
+    star := r.star
+    found := by
+      change (δ.paper2022FusionRaw fused)
+        (Δ.diagram.presentation.map.vertex q.val.vertex) =
+          some (⟨r.count,r.star⟩ : RawStar σ)
+      rw [← hvertex]
+      exact r.found
+    index := r.index
+  }
+  let s := Classical.choose (Δ.rawRayAtAvailablePort q.val q.property.1)
+  have hspos : s.index.val = q.val.position :=
+    Classical.choose_spec (Δ.rawRayAtAvailablePort q.val q.property.1)
+  have hrpos' : r'.index.val = q.val.position :=
+    hrpos.trans hposition
+  have hvalue : s.value = r'.value :=
+    Δ.rawRayValue_unique q.val s r' hspos hrpos'
+  change ScopedTerm.fromTerm q.val.vertex s.value =
+    ScopedTerm.fromTerm q.val.vertex
+      (Classical.choose
+        (δ.rawRayAtAvailablePort p.val p.property.1)).value
+  apply congrArg (ScopedTerm.fromTerm q.val.vertex)
+  exact hvalue.trans hrvalue
+
+/-- The two cases for every actual port in the old/new bijection:
+the source ray is either an unchanged raw template ray at an
+untouched vertex, or a selected-MGU-substituted ray in the freshly
+fused star. The cases concern *source values*, not just port counts. -/
+theorem DiagramOver.paper2022AllForward_freeRayTerm
+    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    (p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
+      p.val.vertex = δ.diagram.presentation.graph.target e₀) ∧
+      Δ.freeRayTerm q =
+        ScopedTerm.fromTerm q.val.vertex
+          ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
+    ∨
+    (p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
+      p.val.vertex ≠ δ.diagram.presentation.graph.target e₀) ∧
+      Δ.freeRayTerm q =
+        ScopedTerm.fromTerm q.val.vertex
+          (Classical.choose
+            (δ.rawRayAtAvailablePort p.val p.property.1)).value := by
+  classical
+  by_cases h : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
+      p.val.vertex = δ.diagram.presentation.graph.target e₀
+  · exact Or.inl ⟨h,
+      δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p h⟩
+  · have hv :
+        p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
+        p.val.vertex ≠ δ.diagram.presentation.graph.target e₀ := by
+      constructor
+      · intro he; exact h (Or.inl he)
+      · intro he; exact h (Or.inr he)
+    exact Or.inr ⟨hv,
+      δ.paper2022UntouchedForward_freeRayTerm hi ho hc e₀ u p hv⟩
+
+/-- A checked minimal obstruction to *naive* source-scope equality:
+the local variable 0 from old occurrence 1 has source code 1, so
+copying that encoded raw ray into new occurrence 0 makes it new local
+variable 1, NOT new local variable 0. Conflating these loses origin. -/
+theorem ScopedTerm.rescoped_source_variable_not_local_identity :
+    (ScopedTerm.fromTerm (0 : Fin 1)
+      ((ScopedTerm.var (1 : Fin 2) 0 :
+          ScopedTerm σ (Fin 2)).toSource (ScopeCode.forFin 2))) ≠
+    (ScopedTerm.var (0 : Fin 1) 0 : ScopedTerm σ (Fin 1)) := by
+  change (ScopedTerm.var (0 : Fin 1) 1 : ScopedTerm σ (Fin 1)) ≠
+    ScopedTerm.var 0 0
+  intro h
+  cases h
+
 end TranscendentalSyntax.SourceStellar
