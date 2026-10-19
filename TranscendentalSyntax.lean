@@ -71,3 +71,4 @@ import TranscendentalSyntax.PolaritySubstitution
 import TranscendentalSyntax.SelectiveColourErasure
 import TranscendentalSyntax.SpaceToSpaceCandidate
 import TranscendentalSyntax.SpaceToSpacePair
+import TranscendentalSyntax.ObjectiveFusionSolvability
