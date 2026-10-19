@@ -2,6 +2,7 @@ import TranscendentalSyntax.PrefixResidualRealisation
 import TranscendentalSyntax.Fusion
 import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.EquationTransport
+import TranscendentalSyntax.ScopedUnifierReification
 
 /-!
 # Genuine source-diagram equation solvability after selected contraction
@@ -64,5 +65,47 @@ theorem DiagramOver.principalContraction_erasedRemainder_solvable
           ((δ.underlyingEquation (indices.edge.forward e).val).substitute
             u.substitution) :=
   (δ.principalContraction_erasedRemainder_iff e₀ u indices).mpr hc
+
+
+/-- Source-Nat translation of the SAME continuation solution for all
+surviving erased equations. Every old occurrence scope retains its
+own Nat-variable identity under ScopeCode.forFin. This bridges the
+mathematical scope type to the source unifier expected by Dual.
+
+The reified equations in the conclusion are the post-selection
+SCOPED rays. Their identification with actual newly indexed source
+rays requires a separate concrete ray-provenance theorem. -/
+theorem DiagramOver.principalContraction_reifiedRemainder_solvable
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀) :
+    ∃ η : Nat → Term σ,
+      ∀ e : Fin indices.edgeCount,
+        Term.subst η
+          ((((δ.underlyingEquation (indices.edge.forward e).val).substitute
+            u.substitution).lhs).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) =
+        Term.subst η
+          ((((δ.underlyingEquation (indices.edge.forward e).val).substitute
+            u.substitution).rhs).toSource
+            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) := by
+  obtain ⟨μ, hμ⟩ :=
+    δ.principalContraction_erasedRemainder_solvable hc e₀ u indices
+  let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+  refine ⟨ScopedTerm.sourceSubstitution code μ, ?_⟩
+  intro e
+  have h := hμ e
+  change ScopedTerm.subst μ
+      ((δ.underlyingEquation (indices.edge.forward e).val).substitute
+        u.substitution).lhs =
+    ScopedTerm.subst μ
+      ((δ.underlyingEquation (indices.edge.forward e).val).substitute
+        u.substitution).rhs at h
+  rw [← ScopedTerm.toSource_subst, ← ScopedTerm.toSource_subst]
+  exact congrArg (ScopedTerm.toSource code) h
 
 end TranscendentalSyntax.SourceStellar
