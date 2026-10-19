@@ -496,4 +496,95 @@ theorem ScopedTerm.not_representable_terminator
       cases ht
 
 
+/-- Exact correspondence between original source *solvability* and
+binary solvability restricted to **source-representable images of
+all scoped variables**. This is an iff, not just the forward
+simulation proved in Study 55, and holds for arbitrary source
+arities and nested signed heads. The range condition cannot be
+discarded without an independent grammar-preservation theorem. -/
+theorem ScopedEquation.sourceSolvable_iff_representableBinarySolvable
+    (code : ScopeCode V) (q : ScopedEquation σ V) :
+    (∃ θ : V → Nat → ScopedTerm σ V,
+      ScopedEquation.Satisfied θ q) ↔
+    ∃ μ : Nat → BinarySyntax σ,
+      TranscendentalSyntax.FiniteUnification.Solves
+        [(ScopedTerm.encodeBinary code q.lhs,
+          ScopedTerm.encodeBinary code q.rhs)] μ ∧
+      ∀ v x,
+        ScopedTerm.BinaryRepresentable code
+          (μ (code.encode v x)) := by
+  constructor
+  · rintro ⟨θ, hθ⟩
+    refine ⟨ScopedTerm.encodeBinarySubstitution code θ,
+      ScopedEquation.binaryEncoding_solved code q θ hθ, ?_⟩
+    intro v x
+    rw [ScopedTerm.encodeBinarySubstitution_on]
+    exact ⟨θ v x, rfl⟩
+  · rintro ⟨μ, hs, hwf⟩
+    exact ScopedEquation.binarySolves_reflectRepresentable
+      code q μ hwf hs
+
+/-- An entire arbitrarily indexed source equation FAMILY is
+solvable iff there is ONE binary substitution simultaneously
+solving all compiled equations AND whose every source-variable
+image is well formed. Index multiplicity and occurrence identity
+are never quotiented or discarded. -/
+theorem ScopedEquation.familySolvable_iff_representableBinary
+    {E : Type}
+    (code : ScopeCode V) (P : E → ScopedEquation σ V) :
+    ScopedEquation.FamilySolvable P ↔
+    ∃ μ : Nat → BinarySyntax σ,
+      (∀ e,
+        TranscendentalSyntax.Term.subst μ
+          (ScopedTerm.encodeBinary code (P e).lhs) =
+        TranscendentalSyntax.Term.subst μ
+          (ScopedTerm.encodeBinary code (P e).rhs)) ∧
+      (∀ v x, ScopedTerm.BinaryRepresentable code
+        (μ (code.encode v x))) := by
+  constructor
+  · rintro ⟨θ, hθ⟩
+    refine ⟨ScopedTerm.encodeBinarySubstitution code θ, ?_, ?_⟩
+    · intro e
+      calc
+        TranscendentalSyntax.Term.subst
+            (ScopedTerm.encodeBinarySubstitution code θ)
+            (ScopedTerm.encodeBinary code (P e).lhs) =
+          ScopedTerm.encodeBinary code
+            (ScopedTerm.subst θ (P e).lhs) :=
+          (ScopedTerm.encodeBinary_subst code θ (P e).lhs).symm
+        _ = ScopedTerm.encodeBinary code
+            (ScopedTerm.subst θ (P e).rhs) :=
+          congrArg (ScopedTerm.encodeBinary code) (hθ e)
+        _ = TranscendentalSyntax.Term.subst
+            (ScopedTerm.encodeBinarySubstitution code θ)
+            (ScopedTerm.encodeBinary code (P e).rhs) :=
+          ScopedTerm.encodeBinary_subst code θ (P e).rhs
+    · intro v x
+      rw [ScopedTerm.encodeBinarySubstitution_on]
+      exact ⟨θ v x, rfl⟩
+  · rintro ⟨μ, hs, hwf⟩
+    let θ : V → Nat → ScopedTerm σ V :=
+      fun v x => ScopedTerm.decodeBinary code
+        (μ (code.encode v x)) (hwf v x)
+    have hθ : ∀ v x, μ (code.encode v x) =
+        ScopedTerm.encodeBinary code (θ v x) := by
+      intro v x
+      exact (ScopedTerm.encode_decodeBinary code _ (hwf v x)).symm
+    refine ⟨θ, ?_⟩
+    intro e
+    apply ScopedTerm.encodeBinary_injective code
+    calc
+      ScopedTerm.encodeBinary code (ScopedTerm.subst θ (P e).lhs) =
+          TranscendentalSyntax.Term.subst μ
+            (ScopedTerm.encodeBinary code (P e).lhs) :=
+        (ScopedTerm.binarySubst_of_encodedImages
+          code μ θ hθ (P e).lhs).symm
+      _ = TranscendentalSyntax.Term.subst μ
+            (ScopedTerm.encodeBinary code (P e).rhs) := hs e
+      _ = ScopedTerm.encodeBinary code
+            (ScopedTerm.subst θ (P e).rhs) :=
+        ScopedTerm.binarySubst_of_encodedImages
+          code μ θ hθ (P e).rhs
+
+
 end TranscendentalSyntax.SourceStellar
