@@ -77,6 +77,16 @@ The proof uses `new_left_edge_forces_free_port` / `new_right_edge_forces_free_po
 
 The Lean theorems `chosen_qualified_ground_a`, `at_least_two_qualified_equal_outputs`, and `qualified_ground_a_not_unique` establish **two distinct source diagram classes satisfying all these properties with equal ground residual**. This is a *lower bound*, refuting exactly-one-witness-class counting on this ground fibre under the named ray-injective carrier. It does **not** establish the total execution cardinality, that no additional classes exist, a full output-multiset pushforward, or the precise witness equivalence intended by the printed source.
 
+### Unbounded graph-shape census (Lean verified)
+
+`TrackBGraphRigidity.lean` proves the graph-theoretic fact: a nonempty connected finite multigraph with at most one incident edge at each vertex has only its chosen edge, and every vertex is one of that edge's endpoints. It does not assume a preselected graph-size bound, and it is independent of stellar semantics.
+
+`TrackBSelectedPort.lean` discharges the **source-specific premise** against *all* source-diagram α-representatives of this ground constellation. Its `selected_ray_position` proves source index `0` has only selectable position `1`, while the two negative source indices have only position `0`. `linked_positions_unique` and `rayInjective_unique_incident` use the source's actual dependency-edge duality judgment and ray-injectivity to prove the graph degree condition. Consequently `nonempty_rayInjective_has_only_one_edge`, `nonempty_rayInjective_edgeCount_one`, and `nonempty_rayInjective_has_only_two_endpoints` show every ray-injective connected diagram **with an edge** has exactly one edge and no additional vertices; `rayInjective_edge_has_distinct_vertices` rules out a one-vertex self-loop in this constellation.
+
+**Verified at commit [`d8dba124`](https://github.com/synthetic-research/transcendental-syntax/commit/d8dba124b700ac40e602b65a6f3b56e5ddcadd76), [Lean CI run 39274173049](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39274173049).**
+
+This eliminates arbitrary large/cyclic/multiedge *ray-injective* source diagrams from the ground test without a finite census supplied by the caller. It does **not** yet decide which source labels can occupy the endpoints of the unique edge, or whether a connected **zero-edge** diagram can be relatively saturated. Hence we still cannot advertise an exact two-class census.
+
 ## How observations change
 
 For a hypothetical execution whose complete qualifying witness catalogue is exactly those two source-diagram classes:
