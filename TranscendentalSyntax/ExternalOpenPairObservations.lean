@@ -173,6 +173,20 @@ private abbrev right :
     {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
   ⟨RepeatedOccurrenceFreeRays.pRight, RepeatedOccurrenceFreeRays.right_free⟩
 
+/-- Both original selected free ray occurrences contain variables.
+Consequently the ground-only confluence result of #75 does NOT
+test either of these two genuinely open-variable output positions. -/
+theorem the_two_observed_free_rays_are_not_ground :
+    ¬ ScopedTerm.Ground (δ.freeRayTerm left) ∧
+    ¬ ScopedTerm.Ground (δ.freeRayTerm right) := by
+  constructor
+  · intro hg
+    rw [RepeatedOccurrenceFreeRays.canonical_freeRayTerm_left] at hg
+    exact hg
+  · intro hg
+    rw [RepeatedOccurrenceFreeRays.canonical_freeRayTerm_right] at hg
+    exact hg
+
 /-- The existing connected objective TWO-EDGE source diagram admits
 ANY jointly requested two-port terms in ANY external variable scope,
 not merely substitutions into its own internal Fin 3 scope.
