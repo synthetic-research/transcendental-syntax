@@ -19,7 +19,7 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
-private theorem rayPort_eq_parts
+theorem rayPort_eq_parts
     {g : FiniteMultigraph} (p q : RayPort g)
     (hv : p.vertex = q.vertex)
     (hj : p.position = q.position) : p = q := by
@@ -50,7 +50,7 @@ private theorem DiagramOver.freePort_not_rightEnd
 /-- Real raw-star membership shows that an arbitrary available old ray
 at the selected edge's source vertex is in-bounds of the actual left
 source star, even if source template names repeat elsewhere. -/
-private theorem DiagramOver.available_at_source_bound
+theorem DiagramOver.available_at_source_bound
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (p : RayPort δ.diagram.presentation.graph)
@@ -82,7 +82,7 @@ private theorem DiagramOver.available_at_source_bound
   exact δ.port_lt_occurrenceRawStar p ha
 
 /-- Symmetric valid finite-position bound on the selected right star. -/
-private theorem DiagramOver.available_at_target_bound
+theorem DiagramOver.available_at_target_bound
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (p : RayPort δ.diagram.presentation.graph)
