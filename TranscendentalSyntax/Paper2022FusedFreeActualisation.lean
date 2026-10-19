@@ -74,6 +74,7 @@ theorem DiagramOver.paper2022FusedFreeRay_subst
         (ScopedTerm.subst θ (δ.freeRayTerm p)).toSource
           (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
   classical
+  simp only [DiagramOver.paper2022FusedIndexedRay_value]
   by_cases hloop : δ.diagram.presentation.graph.source e₀ =
       δ.diagram.presentation.graph.target e₀
   · have hvsource : p.val.vertex =
@@ -83,7 +84,10 @@ theorem DiagramOver.paper2022FusedFreeRay_subst
       · exact h.trans hloop.symm
     obtain ⟨q, hport, hvalue, _⟩ :=
       δ.loopCanonicalFreeRay_subst e₀ hloop θ p hvsource
-    simp only [DiagramOver.canonicalResidualRawStar, dif_pos hloop]
+    have hstar : δ.canonicalResidualRawStar e₀ θ =
+        δ.loopCanonicalRawStar e₀ hloop θ := by
+      simp [DiagramOver.canonicalResidualRawStar, hloop]
+    rw [hstar]
     refine ⟨(δ.loopFusionIndex e₀ hloop).backward q, ?_, ?_⟩
     · calc
         δ.canonicalPortDecode e₀ indices
@@ -95,7 +99,10 @@ theorem DiagramOver.paper2022FusedFreeRay_subst
     · exact hvalue
   · obtain ⟨q, hport, hvalue, _⟩ :=
       δ.nonloopCanonicalFreeRay_subst e₀ hloop θ p hv
-    simp only [DiagramOver.canonicalResidualRawStar, dif_neg hloop]
+    have hstar : δ.canonicalResidualRawStar e₀ θ =
+        δ.nonloopCanonicalRawStar e₀ θ := by
+      simp [DiagramOver.canonicalResidualRawStar, hloop]
+    rw [hstar]
     refine ⟨(δ.nonloopFusionIndex e₀).backward q, ?_, ?_⟩
     · calc
         δ.canonicalPortDecode e₀ indices
