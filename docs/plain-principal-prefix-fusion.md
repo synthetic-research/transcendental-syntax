@@ -78,14 +78,27 @@ New [`PrefixResidualRealisation.lean`](../TranscendentalSyntax/PrefixResidualRea
 1. A genuine candidate raw residual constellation and vertex labels, with each occurrence actually present.
 2. A concrete `IndexedRay` in that constellation at BOTH ends of every surviving link.
 3. Proof that each pair has opposite selected coloured prefixes **and plain argument terms**.
-4. **Equality of the already-substituted underlying terms**, with no further hypothetical coloured substitution.
+4. **Unifiability of the already-substituted underlying terms**, witnessed by an ordinary source-term substitution for each residual edge. They need not yet be equal after the *first* contraction's principal substitution.
 5. A map reflecting new edge-end port coincidences back to the old occurrence-indexed ports, so original ray-injectivity yields genuine new simple links.
 
 The theorem `PrefixResidualCertificate.toResidualEdgeRealisation` **constructs** the source `Dual` witnesses by the checked prefix-erasure lemma. `toPresentedDiagram` constructs a connected source graph homomorphism with simple ray links; `toDiagramOver` registers it in the source alpha-quotient, subject to the original diagram being ray-injective.
 
 **Lean CI:** [run 39169046422](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39169046422), **77 jobs**, lint passed, **2,671 declarations** audited.
 
-**The old `JointColouredInstance` condition is not necessary on this restricted fragment:** erased equality + opposite prefix + plain arguments supplies the full coloured opposite witness with identity substitution.
+**Updated after PR #38:** The older implementation used erased **equality** (and hence the identity as the residual unifier), which was an unnecessarily strong certificate for small-step fusion. The checked `prefix_joint_of_erased_unifier` proves the more faithful result: opposite prefix + plain arguments + **existence of an erased unifier** supplies a full coloured opposite unifier. `PrefixResidualCertificate` now requests that weaker unifiability condition, not equality. The original identity-unifier lemma remains useful as the special case.
+
+
+## Next step after PR #38: distinguish two unification levels
+
+The first edge's principal substitution `u` solves that selected edge, **but need not make all other erased equations literally equal**. The next substitution `μ` witnesses that the remaining system is solvable.
+
+`DiagramOver.principalContraction_erasedRemainder_iff` is the source-graph indexed form of that fact: using the actual edge-index isomorphism of `ContractionFinIndex`, it proves that the whole diagram is 2022-correct if and only if the equations of the **contracted edge family** are jointly solvable after applying `u`. It handles repeated equations, graph self-loops and parallel edges without collapsing their identities.
+
+**Further proved in PR #38:** `ScopedUnifierReification.lean` now constructs `ScopedTerm.sourceSubstitution`, an actual `Nat → Term` continuation substitution on the source variables, and proves `toSource_subst`. This does **not** presume the arbitrary injective `ScopeCode` is surjective: names outside its image are left unchanged. `DiagramOver.principalContraction_reifiedRemainder_solvable` applies that map to produce **one common source Nat substitution** unifying every reified residual erased equation.
+
+`PrincipalPrefixResidualCarrier.lean` makes the remaining gap explicit: it assumes **actual source IndexedRay membership**, opposite prefix/plain syntax, **erased-value provenance relating every new source ray to its corresponding reified substituted old endpoint**, and reflection of new port coincidences to old occurrence ports. Its `toCertificate` derives residual `erasedSolvable` from source correctness; `toPresentedDiagram` and `toDiagramOver` then construct the genuine connected source diagram, conditional on old ray injectivity.
+
+**Still open:** construct those concrete source-ray/value-provenance and port-reflection fields for the canonical fused constellation, uniformly for loops, nonloops, repeated templates and parallel surviving edges. The present theorem does not provide those data by itself, so it is not a full source contraction theorem.
 
 ## 5. What is not proved, and why
 

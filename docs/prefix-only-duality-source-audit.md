@@ -46,6 +46,16 @@ Crucially, the theorem `dual_after_plain_subst_prefix` also covers the **actual 
 
 **Lean verification:** [GitHub Actions run 39168201066](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39168201066), source code commit [`1ef14d43`](https://github.com/synthetic-research/transcendental-syntax/commit/1ef14d4376ebdd6b70bc1883149a09250d277a06), **74 build jobs passed, lint passed, axiom audit passed for 2,615 declarations using only `propext`, `Classical.choice`, `Quot.sound`**.
 
+## New small-step result (PR #38)
+
+The previous residual construction assumed **equality** of the erased rays immediately after the first selected equation's MGU. That property does not follow from correct 2022 fusion: the remaining equations only have to remain **jointly unifiable**, and are generally solved in later steps.
+
+`prefix_joint_of_erased_unifier` now proves directly that two opposite-prefix, plain-argument source rays are jointly colour-unifiable whenever their **erased** source rays have a unifier. This works without requiring the continuation unifier to be plain, since the source `opposite` is applied to the original plain arguments **before** substitution. `dual_prefix_of_erased_unifiable` turns this into actual source `Dual`.
+
+Accordingly, `PrefixResidualCertificate.erasedSolvable` replaces the previously over-strong `erasedEqual`. The source-graph bridge `DiagramOver.principalContraction_erasedRemainder_iff` proves the existence of a **common scoped continuation solution** for the entire finite residual edge family after selected principality, equivalently to 2022 correctness.
+
+**Updated after the source-reification bridge:** `ScopedUnifierReification.lean` constructs a collision-free source `Nat → Term` continuation from the scoped one; `DiagramOver.principalContraction_reifiedRemainder_solvable` proves that *one common reified substitution* solves all reified residual erased equations. `PrincipalPrefixResidualCarrier.toCertificate` then obtains `erasedSolvable` from original correctness and selected principality, **conditional on** actual source `IndexedRay` membership, correct erased-value provenance, prefix syntax and old-port reflection. These structural/source-level certificates are still missing as a uniform construction for canonical fusion, so the checked results are **not** the full source Theorem 2.25.
+
 ## How this changes the residual-source-graph research
 
 The previous `ColouredResidualCertificate` assumes one joint coloured substitution for all surviving edges. In the *prefix-only* fragment the new theorem suggests a less artificial route:
