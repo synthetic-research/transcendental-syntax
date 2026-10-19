@@ -146,3 +146,4 @@ import TranscendentalSyntax.TrackBPairIso
 import TranscendentalSyntax.TrackBIsoNormalization
 import TranscendentalSyntax.TrackBExactCensus
 import TranscendentalSyntax.TrackBExactQualifiedFibre
+import TranscendentalSyntax.TrackBFinitePushforward
