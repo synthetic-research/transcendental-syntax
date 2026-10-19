@@ -1,5 +1,7 @@
 import TranscendentalSyntax.PrefixResidualRealisation
 import TranscendentalSyntax.Fusion
+import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.EquationTransport
 
 /-!
 # Genuine source-diagram equation solvability after selected contraction
