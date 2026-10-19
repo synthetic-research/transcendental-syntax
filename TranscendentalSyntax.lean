@@ -136,3 +136,5 @@ import TranscendentalSyntax.ScopedGroundUnification
 import TranscendentalSyntax.ContextualSharingCounterexample
 
 import TranscendentalSyntax.EquationOrderConfluence
+
+import TranscendentalSyntax.Paper2022TwoStepOrder
