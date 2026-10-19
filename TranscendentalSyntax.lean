@@ -132,3 +132,4 @@ import TranscendentalSyntax.NullaryPrincipalUnification
 import TranscendentalSyntax.ScopedGroundUnification
 
 import TranscendentalSyntax.TrackBWitnessMultiplicity
+import TranscendentalSyntax.TrackBPermissiveObstruction
