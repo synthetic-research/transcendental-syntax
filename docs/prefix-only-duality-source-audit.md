@@ -54,7 +54,7 @@ The previous residual construction assumed **equality** of the erased rays immed
 
 Accordingly, `PrefixResidualCertificate.erasedSolvable` replaces the previously over-strong `erasedEqual`. The source-graph bridge `DiagramOver.principalContraction_erasedRemainder_iff` proves the existence of a **common scoped continuation solution** for the entire finite residual edge family after selected principality, equivalently to 2022 correctness.
 
-**Still not closed:** turning that scoped continuation into a source `Nat → Term` unifier on actual, canonically source-indexed post-fusion ray terms; the reified ray-value and source-port provenance proof remains a real obligation. The checked results are not the complete source Theorem 2.25.
+**Updated after the source-reification bridge:** `ScopedUnifierReification.lean` constructs a collision-free source `Nat → Term` continuation from the scoped one; `DiagramOver.principalContraction_reifiedRemainder_solvable` proves that *one common reified substitution* solves all reified residual erased equations. `PrincipalPrefixResidualCarrier.toCertificate` then obtains `erasedSolvable` from original correctness and selected principality, **conditional on** actual source `IndexedRay` membership, correct erased-value provenance, prefix syntax and old-port reflection. These structural/source-level certificates are still missing as a uniform construction for canonical fusion, so the checked results are **not** the full source Theorem 2.25.
 
 ## How this changes the residual-source-graph research
 
