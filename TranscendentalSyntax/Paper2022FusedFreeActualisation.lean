@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Paper2022ObjectiveFusionReady
 import TranscendentalSyntax.FusionFreeRayValues
+import TranscendentalSyntax.ScopedUnifierReification
 
 /-!
 # Study 51: first actualisation square at the literal 2022 Φ+φ source
@@ -136,5 +137,61 @@ theorem DiagramOver.paper2022FusedFreeRay_selectedPrincipal
   exact δ.paper2022FusedFreeRay_subst e₀
     (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
     u.substitution p hv
+
+
+/-- The principal selected-edge MGU followed by a principal solution
+of the remaining OLD-scoped equation family commutes with evaluating
+each actual indexed free ray of the 2022 fused source star.
+
+This is an exact **fully coloured, source-Nat-variable** instance
+identity at a unique old-port-decoded position. It uses the existing
+verified source reification of substitutions and the original
+principal equation-family fusion theorem.
+
+Important: the composed substitution is expressed in the ORIGINAL
+diagram's collision-free variable scope. This does not establish
+that it is a principal solution for the newly constructed residual
+diagram's different occurrence scopes. -/
+theorem DiagramOver.paper2022FusedFreeRay_afterEquationFusion
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
+      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
+    let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+    ∃ j : Fin (δ.canonicalResidualRawStar e₀ u.substitution).1,
+      δ.canonicalPortDecode e₀
+        (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
+        ⟨(δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+          (.inr ()), j.val⟩ = some p.val ∧
+      Term.subst (ScopedTerm.sourceSubstitution code r.substitution)
+        (δ.paper2022FusedIndexedRay
+          (δ.canonicalResidualRawStar e₀ u.substitution) j).value =
+        ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
+            δ e₀ u r).actualisation p).toSource code := by
+  classical
+  let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+  obtain ⟨j, hdecode, hvalue⟩ :=
+    δ.paper2022FusedFreeRay_selectedPrincipal e₀ u p hv
+  refine ⟨j, hdecode, ?_⟩
+  calc
+    Term.subst (ScopedTerm.sourceSubstitution code r.substitution)
+        (δ.paper2022FusedIndexedRay
+          (δ.canonicalResidualRawStar e₀ u.substitution) j).value =
+      Term.subst (ScopedTerm.sourceSubstitution code r.substitution)
+        ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource code) := by
+          rw [hvalue]
+    _ = (ScopedTerm.subst r.substitution
+          (ScopedTerm.subst u.substitution (δ.freeRayTerm p))).toSource code :=
+      (ScopedTerm.toSource_subst code r.substitution
+        (ScopedTerm.subst u.substitution (δ.freeRayTerm p))).symm
+    _ = ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
+          δ e₀ u r).actualisation p).toSource code := by
+      rw [DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
+        δ e₀ u r p]
 
 end TranscendentalSyntax.SourceStellar
