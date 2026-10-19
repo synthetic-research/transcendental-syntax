@@ -589,4 +589,38 @@ theorem ScopedEquation.familySolvable_iff_representableBinary
           code μ θ hθ (P e).rhs
 
 
+/-- A concrete FALSE transfer principle: even for the simplest
+source-reflexive equation in a one-vertex diagram scope, an arbitrary
+binary solution may replace every variable by the malformed naked
+argument-list terminator. Binary satisfaction ALONE does not certify
+that the chosen substitution can be decoded. This does not refute
+the separate possibility that the CERTIFIED solver returns a
+grammar-preserving principal substitution. -/
+theorem ScopedEquation.binarySolution_not_necessarily_representable
+    (σ : Signature) :
+    ∃ (q : ScopedEquation σ (Fin 1))
+      (μ : Nat → BinarySyntax σ),
+      TranscendentalSyntax.FiniteUnification.Solves
+        [(ScopedTerm.encodeBinary (ScopeCode.forFin 1) q.lhs,
+          ScopedTerm.encodeBinary (ScopeCode.forFin 1) q.rhs)] μ ∧
+      ¬ (∀ v x, ScopedTerm.BinaryRepresentable
+        (ScopeCode.forFin 1)
+        (μ ((ScopeCode.forFin 1).encode v x))) := by
+  let v : Fin 1 := ⟨0, by omega⟩
+  let q : ScopedEquation σ (Fin 1) := ⟨.var v 0, .var v 0⟩
+  let μ : Nat → BinarySyntax σ := fun _ =>
+    TranscendentalSyntax.Term.atom none
+  refine ⟨q, μ, ?_, ?_⟩
+  · intro e he
+    have hh : e =
+        (ScopedTerm.encodeBinary (ScopeCode.forFin 1) q.lhs,
+         ScopedTerm.encodeBinary (ScopeCode.forFin 1) q.rhs) := by
+      simpa only [List.mem_singleton] using he
+    subst e
+    rfl
+  · intro hall
+    exact ScopedTerm.not_representable_terminator
+      (ScopeCode.forFin 1) (hall v 0)
+
+
 end TranscendentalSyntax.SourceStellar
