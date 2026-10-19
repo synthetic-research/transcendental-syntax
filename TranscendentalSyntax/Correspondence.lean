@@ -180,4 +180,67 @@ theorem ScopedEquation.binarySolver_noFalseRefutation
         (ScopedEquation.binaryEncoding_solved code q θ hθ)).elim
 
 
+/-- The certified TOTAL binary solver returns a genuinely PRINCIPAL
+binary unifier whenever the ORIGINAL scoped equation is solvable.
+The binary most-generality is relative to ALL binary substitutions.
+This result does not yet decode that MGU back into scoped syntax. -/
+theorem ScopedEquation.binaryPrincipal_of_sourceSolvable
+    (code : ScopeCode V)
+    (q : ScopedEquation σ V)
+    [DecidableEq (Head σ)]
+    (hs : ∃ θ : V → Nat → ScopedTerm σ V,
+      ScopedEquation.Satisfied θ q) :
+    ∃ μ : Nat → BinarySyntax σ,
+      TranscendentalSyntax.FiniteUnification.Principal
+        [(ScopedTerm.encodeBinary code q.lhs,
+          ScopedTerm.encodeBinary code q.rhs)] μ := by
+  classical
+  cases hresult : TranscendentalSyntax.TotalExecutableUnifier.solve
+    [(ScopedTerm.encodeBinary code q.lhs,
+      ScopedTerm.encodeBinary code q.rhs)] with
+  | solved μ cert =>
+      exact ⟨μ, TranscendentalSyntax.FiniteUnification.Derivation.principal cert⟩
+  | impossible refutation =>
+      obtain ⟨θ, hθ⟩ := hs
+      exact False.elim
+        (refutation _ (ScopedEquation.binaryEncoding_solved code q θ hθ))
+
+/-- An actual UNIVERSAL factorization theorem for the compiled
+source problem. Every original scoped unifier is an instance of the
+certified binary principal unifier, with ONE common binary
+postsubstitution across all occurrence variables.
+
+The factorizing substitution and the binary MGU are not proved to
+remain inside the image of the arbitrary-arity source compiler.
+That grammatical closure is exactly the remaining MGU transfer
+obligation, not something silently assumed by this theorem. -/
+theorem ScopedEquation.binaryPrincipal_factors_all_scoped
+    (code : ScopeCode V)
+    (q : ScopedEquation σ V)
+    [DecidableEq (Head σ)]
+    (hs : ∃ θ : V → Nat → ScopedTerm σ V,
+      ScopedEquation.Satisfied θ q) :
+    ∃ μ : Nat → BinarySyntax σ,
+      (TranscendentalSyntax.FiniteUnification.Principal
+        [(ScopedTerm.encodeBinary code q.lhs,
+          ScopedTerm.encodeBinary code q.rhs)] μ) ∧
+      ∀ η : V → Nat → ScopedTerm σ V,
+        ScopedEquation.Satisfied η q →
+        ∃ ν : Nat → BinarySyntax σ,
+          ∀ v x, ScopedTerm.encodeBinary code (η v x) =
+            TranscendentalSyntax.Term.subst ν
+              (μ (code.encode v x)) := by
+  obtain ⟨μ, hμ⟩ :=
+    ScopedEquation.binaryPrincipal_of_sourceSolvable code q hs
+  refine ⟨μ, hμ, ?_⟩
+  intro η hη
+  obtain ⟨ν, hν⟩ := hμ.2
+    (ScopedTerm.encodeBinarySubstitution code η)
+    (ScopedEquation.binaryEncoding_solved code q η hη)
+  refine ⟨ν, ?_⟩
+  intro v x
+  exact (ScopedTerm.encodeBinarySubstitution_on code η v x).symm.trans
+    (hν (code.encode v x))
+
+
 end TranscendentalSyntax.SourceStellar
