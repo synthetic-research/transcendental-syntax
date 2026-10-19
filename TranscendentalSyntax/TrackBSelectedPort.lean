@@ -156,6 +156,32 @@ theorem rayInjective_unique_incident
         ((hr k).trans (congrArg (chosenPosition δ) ht))
   exact hi ⟨v, chosenPosition δ v⟩ e f (used e he) (used f hf)
 
+/-- An edge cannot be a self-loop in this ground constellation:
+    the source-level uniqueness of the selected ray would make its
+    two endpoints the same ray port, contrary to simple ray links. -/
+theorem rayInjective_edge_has_distinct_vertices
+    (δ : DiagramOver (quotientOfRaw Φ) C)
+    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    δ.diagram.presentation.graph.source e ≠
+      δ.diagram.presentation.graph.target e := by
+  intro hs
+  have hp :=
+    (linked_positions_unique δ e).1.trans
+      (by
+        rw [hs]
+        exact (linked_positions_unique δ e).2.symm)
+  have heq :
+      δ.diagram.presentation.leftPort e =
+        δ.diagram.presentation.rightPort e := by
+    change
+      (⟨δ.diagram.presentation.graph.source e,
+          (δ.diagram.presentation.leftPort e).position⟩ :
+          RayPort δ.diagram.presentation.graph) =
+      ⟨δ.diagram.presentation.graph.target e,
+          (δ.diagram.presentation.rightPort e).position⟩
+    exact congrArg₂ RayPort.mk hs hp
+  exact δ.diagram.rayLinksSimple.1 e heq
+
 /-- A global, unbounded structural edge census: *if* a connected
     ray-injective source diagram contains an edge, that edge is the
     diagram's only edge. -/
@@ -180,5 +206,29 @@ theorem nonempty_rayInjective_has_only_two_endpoints
   exact connected_unique_incident_vertices
     δ.diagram.presentation.graph δ.diagram.connected
     (rayInjective_unique_incident δ hi) e₀
+
+/-- Any nonempty ray-injective connected ground diagram has literally
+    one indexed edge, not merely a list of equal edge identities. -/
+theorem nonempty_rayInjective_edgeCount_one
+    (δ : DiagramOver (quotientOfRaw Φ) C)
+    (hi : DiagramRayInjective δ)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
+    δ.diagram.presentation.graph.edgeCount = 1 := by
+  have all := nonempty_rayInjective_has_only_one_edge δ hi e₀
+  have hn : 0 < δ.diagram.presentation.graph.edgeCount :=
+    Nat.zero_lt_of_lt e₀.isLt
+  have hb : δ.diagram.presentation.graph.edgeCount ≤ 1 := by
+    by_contra hmore
+    have htwo : 1 < δ.diagram.presentation.graph.edgeCount := by omega
+    let eZero : Fin δ.diagram.presentation.graph.edgeCount :=
+      ⟨0, hn⟩
+    let eOne : Fin δ.diagram.presentation.graph.edgeCount :=
+      ⟨1, htwo⟩
+    have heq : eZero = eOne :=
+      (all eZero).trans (all eOne).symm
+    have hh := congrArg Fin.val heq
+    have : (0 : Nat) = 1 := hh
+    omega
+  omega
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
