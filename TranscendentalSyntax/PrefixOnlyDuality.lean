@@ -137,4 +137,98 @@ theorem dual_after_plain_subst_prefix
     exact heq
   exact dual_of_jointColouredInstance A _ _ hh
 
+/-- The precise local-fusion obligation is UNIFIABILITY of the
+remaining erased edge, not literal equality immediately after the
+first edge's principal substitution. For opposite outer prefixes
+with plain arguments, ANY unifier of the erased pair also unifies
+the full left ray with the opposite of the full right ray.
+
+No colour-sensitive global witness and no plainness hypothesis on
+the subsequent unifier are needed: it acts on arguments that are
+plain BEFORE substitution, while source opposite is applied first. -/
+theorem prefix_joint_of_erased_unifier
+    {σ : Signature}
+    (A : Bool → Nat → Prop)
+    (pol : Bool) (f : Nat) (hf : σ.colourable f)
+    (u v : Fin (σ.arity f) → Term σ)
+    (hu : ∀ i, PlainTerm (u i))
+    (hv : ∀ i, PlainTerm (v i))
+    (hp : A pol f) (hn : A (!pol) f)
+    (η : Nat → Term σ)
+    (hη :
+      Term.subst η
+        (Term.underlying (Term.app (.colour pol f hf) u)) =
+      Term.subst η
+        (Term.underlying (Term.app (.colour (!pol) f hf) v))) :
+    JointColouredInstance A
+      (Term.app (.colour pol f hf) u)
+      (Term.app (.colour (!pol) f hf) v) := by
+  have hl :
+      Term.underlying (Term.app (.colour pol f hf) u) =
+        Term.app (.plain f) u := by
+    change Term.app (.plain f) (fun i => Term.underlying (u i)) =
+      Term.app (.plain f) u
+    apply congrArg (Term.app (.plain f))
+    funext i
+    exact (hu i).underlying_eq
+  have hr :
+      Term.underlying (Term.app (.colour (!pol) f hf) v) =
+        Term.app (.plain f) v := by
+    change Term.app (.plain f) (fun i => Term.underlying (v i)) =
+      Term.app (.plain f) v
+    apply congrArg (Term.app (.plain f))
+    funext i
+    exact (hv i).underlying_eq
+  rw [hl, hr] at hη
+  have hargs :
+      (fun i => Term.subst η (u i)) =
+      (fun i => Term.subst η (v i)) := by
+    change Term.app (.plain f) (fun i => Term.subst η (u i)) =
+      Term.app (.plain f) (fun i => Term.subst η (v i)) at hη
+    injection hη
+  refine ⟨Or.inl hp, Or.inl hn, η, ?_⟩
+  cases pol with
+  | false =>
+      change Term.app (.colour false f hf)
+          (fun i => Term.subst η (u i)) =
+        Term.app (.colour false f hf)
+          (fun i => Term.subst η (Term.opposite (v i)))
+      apply congrArg (Term.app (.colour false f hf))
+      funext i
+      rw [(hv i).opposite_eq]
+      exact congrFun hargs i
+  | true =>
+      change Term.app (.colour true f hf)
+          (fun i => Term.subst η (u i)) =
+        Term.app (.colour true f hf)
+          (fun i => Term.subst η (Term.opposite (v i)))
+      apply congrArg (Term.app (.colour true f hf))
+      funext i
+      rw [(hv i).opposite_eq]
+      exact congrFun hargs i
+
+/-- The dependency graph admits a real Dual edge as soon as the
+two prefix rays' ERASED equations share a unifier, even if the
+already-substituted erased rays are not yet literally equal. -/
+theorem dual_prefix_of_erased_unifiable
+    {σ : Signature}
+    (A : Bool → Nat → Prop)
+    (pol : Bool) (f : Nat) (hf : σ.colourable f)
+    (u v : Fin (σ.arity f) → Term σ)
+    (hu : ∀ i, PlainTerm (u i))
+    (hv : ∀ i, PlainTerm (v i))
+    (hp : A pol f) (hn : A (!pol) f)
+    (hsol : ∃ η : Nat → Term σ,
+      Term.subst η
+        (Term.underlying (Term.app (.colour pol f hf) u)) =
+      Term.subst η
+        (Term.underlying (Term.app (.colour (!pol) f hf) v))) :
+    Dual A
+      (Term.app (.colour pol f hf) u)
+      (Term.app (.colour (!pol) f hf) v) := by
+  obtain ⟨η, hη⟩ := hsol
+  exact dual_of_jointColouredInstance A _ _
+    (prefix_joint_of_erased_unifier A pol f hf
+      u v hu hv hp hn η hη)
+
 end TranscendentalSyntax.SourceStellar
