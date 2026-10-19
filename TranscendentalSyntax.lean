@@ -111,3 +111,5 @@ import TranscendentalSyntax.Paper2022ResidualIncidence
 import TranscendentalSyntax.CanonicalResidualCorrectness
 import TranscendentalSyntax.CoherentInstanceCorrectness
 import TranscendentalSyntax.Paper2022ResidualCoherence
+
+import TranscendentalSyntax.Paper2022PrefixPreservation
