@@ -482,7 +482,8 @@ Even surjectivity of the variable code cannot remove this genuine
 constructor-grammar obstruction. -/
 theorem ScopedTerm.not_representable_terminator
     (code : ScopeCode V) :
-    ¬ BinaryRepresentable code (TranscendentalSyntax.Term.atom none) := by
+    ¬ BinaryRepresentable code
+      (TranscendentalSyntax.Term.atom none : BinarySyntax σ) := by
   rintro ⟨t, ht⟩
   cases t with
   | var v x =>
