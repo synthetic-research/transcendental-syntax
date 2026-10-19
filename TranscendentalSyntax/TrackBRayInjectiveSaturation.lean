@@ -39,7 +39,10 @@ private theorem unselectable_zero
   have hv : r.value = s.value :=
     IndexedRay.value_eq_of_position r s (by simpa [s] using hr)
   have hn : ¬ HasSelectedColour C (centre (0 : Fin 2)) := by
-    simp [centre, a, HasSelectedColour]
+    intro hc
+    change (∃ i : Fin 0,
+      HasSelectedColour C (Fin.elim0 i : Term σ)) at hc
+    exact Fin.elim0 hc.choose
   intro hc
   apply hn
   rw [hv] at hc
@@ -49,6 +52,23 @@ private theorem unselectable_zero
     simpa only [s, IndexedRay.value, renameStar] using hc
   exact (hasSelectedColour_rename C (ρ 0).forward
     (centre (0 : Fin 2))).mp hren
+
+/-- Changing a source-template index by a proved equality does not
+    change the actual ray position or value. The equality of indices
+    is not an equality of source-star values. -/
+private theorem ray_index_cast_value
+    {raw : RawConstellation σ} {i j : Nat}
+    (h : i = j) (r : IndexedRay raw i) :
+    (h ▸ r).value = r.value := by
+  cases h
+  rfl
+
+private theorem ray_index_cast_position
+    {raw : RawConstellation σ} {i j : Nat}
+    (h : i = j) (r : IndexedRay raw i) :
+    (h ▸ r).index.val = r.index.val := by
+  cases h
+  rfl
 
 private theorem left_new_impossible
     (first : Bool)
@@ -83,8 +103,13 @@ private theorem left_new_impossible
         _ = (diagram first).diagram.presentation.map.vertex v :=
           (f.starLabel v).symm
         _ = 0 := by rw [hv]; rfl
-    cases hlabel
-    exact unselectable_zero ε r hr (ε.diagram.presentation.map.edge e).dual.1
+    let r0 : IndexedRay ε.raw 0 := hlabel ▸ r
+    have hr0 : r0.index.val = 0 := by
+      exact (ray_index_cast_position hlabel r).trans hr
+    have hc0 : HasSelectedColour C r0.value := by
+      rw [ray_index_cast_value hlabel r]
+      exact (ε.diagram.presentation.map.edge e).dual.1
+    exact unselectable_zero ε r0 hr0 hc0
 
 private theorem right_new_impossible
     (first : Bool)
@@ -119,8 +144,13 @@ private theorem right_new_impossible
         _ = (diagram first).diagram.presentation.map.vertex v :=
           (f.starLabel v).symm
         _ = 0 := by rw [hv]; rfl
-    cases hlabel
-    exact unselectable_zero ε r hr (ε.diagram.presentation.map.edge e).dual.2.1
+    let r0 : IndexedRay ε.raw 0 := hlabel ▸ r
+    have hr0 : r0.index.val = 0 := by
+      exact (ray_index_cast_position hlabel r).trans hr
+    have hc0 : HasSelectedColour C r0.value := by
+      rw [ray_index_cast_value hlabel r]
+      exact (ε.diagram.presentation.map.edge e).dual.2.1
+    exact unselectable_zero ε r0 hr0 hc0
 
 /-- The previously verified one-edge diagram is maximal among ALL
     ray-injective source-diagram extensions over this fixed
