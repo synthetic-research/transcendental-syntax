@@ -159,6 +159,74 @@ theorem DiagramOver.paper2022_coherentAlpha_agreement_iff
   · intro hcoherent
     exact δ.paper2022_coherentAlpha_agreement e₀ θ ρ hcoherent
 
+/-- Coherence forces any two untouched vertices referencing the
+SAME original source-template index to have literally EQUAL substituted
+and reified raw stars. This is a consequence of using one permutation
+per SOURCE TEMPLATE, and explains why separate occurrence scopes may
+obstruct descent even when each star is alpha-equivalent to its template. -/
+theorem DiagramOver.coherentAlpha_sameTemplate_sameSubstituted
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (ρ : Nat → VariablePermutation)
+    (hcoherent : δ.Paper2022UntouchedCoherentAlpha e₀ θ ρ)
+    (v w : Fin δ.diagram.presentation.graph.vertexCount)
+    (hv₁ : v ≠ δ.diagram.presentation.graph.source e₀)
+    (hv₂ : v ≠ δ.diagram.presentation.graph.target e₀)
+    (hw₁ : w ≠ δ.diagram.presentation.graph.source e₀)
+    (hw₂ : w ≠ δ.diagram.presentation.graph.target e₀)
+    (hlabel : δ.diagram.presentation.map.vertex v =
+      δ.diagram.presentation.map.vertex w) :
+    δ.substitutedOccurrenceRawStar v θ =
+      δ.substitutedOccurrenceRawStar w θ := by
+  have hraw : δ.occurrenceRawStar v = δ.occurrenceRawStar w := by
+    apply Option.some.inj
+    calc
+      some (δ.occurrenceRawStar v) =
+          δ.raw (δ.diagram.presentation.map.vertex v) :=
+        (δ.occurrenceRawStar_found v).symm
+      _ = δ.raw (δ.diagram.presentation.map.vertex w) :=
+        congrArg δ.raw hlabel
+      _ = some (δ.occurrenceRawStar w) :=
+        δ.occurrenceRawStar_found w
+  calc
+    δ.substitutedOccurrenceRawStar v θ =
+        renameRawStar (ρ (δ.diagram.presentation.map.vertex v))
+          (δ.occurrenceRawStar v) :=
+      hcoherent v hv₁ hv₂
+    _ = renameRawStar (ρ (δ.diagram.presentation.map.vertex w))
+          (δ.occurrenceRawStar w) := by rw [hlabel, hraw]
+    _ = δ.substitutedOccurrenceRawStar w θ :=
+      (hcoherent w hw₁ hw₂).symm
+
+/-- An explicit obstruction to coherent-template alpha-descent:
+if two untouched occurrences of one old source template acquire
+different fully reified stars, NO single coherent alpha family can
+realise both in the strict canonical old-label policy. This does NOT
+rule out a different descent based on occurrence-specific instantiation
+or reconstruction of the residual Dual links. -/
+theorem DiagramOver.no_coherentAlpha_of_divergentOccurrences
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (v w : Fin δ.diagram.presentation.graph.vertexCount)
+    (hv₁ : v ≠ δ.diagram.presentation.graph.source e₀)
+    (hv₂ : v ≠ δ.diagram.presentation.graph.target e₀)
+    (hw₁ : w ≠ δ.diagram.presentation.graph.source e₀)
+    (hw₂ : w ≠ δ.diagram.presentation.graph.target e₀)
+    (hlabel : δ.diagram.presentation.map.vertex v =
+      δ.diagram.presentation.map.vertex w)
+    (hdifferent : δ.substitutedOccurrenceRawStar v θ ≠
+      δ.substitutedOccurrenceRawStar w θ) :
+    ¬ ∃ ρ : Nat → VariablePermutation,
+      δ.Paper2022UntouchedCoherentAlpha e₀ θ ρ := by
+  rintro ⟨ρ, hcoherent⟩
+  exact hdifferent
+    (δ.coherentAlpha_sameTemplate_sameSubstituted e₀ θ ρ
+      hcoherent v w hv₁ hv₂ hw₁ hw₂ hlabel)
+
 /-- Strict untouched stability from #45 is a special case of
 coherent alpha-stability (identity permutation at every template). -/
 theorem DiagramOver.paper2022_strict_implies_coherentAlpha
