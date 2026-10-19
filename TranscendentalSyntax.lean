@@ -134,3 +134,5 @@ import TranscendentalSyntax.ScopedGroundUnification
 
 
 import TranscendentalSyntax.ContextualSharingCounterexample
+
+import TranscendentalSyntax.EquationOrderConfluence
