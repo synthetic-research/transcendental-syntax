@@ -26,7 +26,12 @@ theorem DiagramOver.portAvailable_of_occurrenceRawStar_lt
   refine ⟨alphaClassOfRaw (δ.occurrenceRawStar p.vertex), ?_, hp⟩
   change Ψ (δ.diagram.presentation.map.vertex p.vertex) =
       some (alphaClassOfRaw (δ.occurrenceRawStar p.vertex))
-  rw [← δ.identifies]
+  have heq : (quotientOfRaw δ.raw)
+      (δ.diagram.presentation.map.vertex p.vertex) =
+        Ψ (δ.diagram.presentation.map.vertex p.vertex) :=
+    congrArg (fun family : Constellation σ =>
+      family (δ.diagram.presentation.map.vertex p.vertex)) δ.identifies
+  apply heq.symm.trans
   change (δ.raw (δ.diagram.presentation.map.vertex p.vertex)).map
       alphaClassOfRaw =
       some (alphaClassOfRaw (δ.occurrenceRawStar p.vertex))
@@ -48,7 +53,15 @@ theorem DiagramOver.fusedStarOriginalPort_available
       change Ψ (δ.diagram.presentation.map.vertex
         (δ.diagram.presentation.graph.source e₀)) =
         some (alphaClassOfRaw (⟨ray.count, ray.star⟩ : RawStar σ))
-      rw [← δ.identifies]
+      have heq : (quotientOfRaw δ.raw)
+          (δ.diagram.presentation.map.vertex
+            (δ.diagram.presentation.graph.source e₀)) =
+          Ψ (δ.diagram.presentation.map.vertex
+            (δ.diagram.presentation.graph.source e₀)) :=
+        congrArg (fun family : Constellation σ =>
+          family (δ.diagram.presentation.map.vertex
+            (δ.diagram.presentation.graph.source e₀))) δ.identifies
+      apply heq.symm.trans
       change (δ.raw (δ.diagram.presentation.map.vertex
         (δ.diagram.presentation.graph.source e₀))).map
           alphaClassOfRaw = some _
@@ -60,7 +73,15 @@ theorem DiagramOver.fusedStarOriginalPort_available
       change Ψ (δ.diagram.presentation.map.vertex
         (δ.diagram.presentation.graph.target e₀)) =
         some (alphaClassOfRaw (⟨ray.count, ray.star⟩ : RawStar σ))
-      rw [← δ.identifies]
+      have heq : (quotientOfRaw δ.raw)
+          (δ.diagram.presentation.map.vertex
+            (δ.diagram.presentation.graph.target e₀)) =
+          Ψ (δ.diagram.presentation.map.vertex
+            (δ.diagram.presentation.graph.target e₀)) :=
+        congrArg (fun family : Constellation σ =>
+          family (δ.diagram.presentation.map.vertex
+            (δ.diagram.presentation.graph.target e₀))) δ.identifies
+      apply heq.symm.trans
       change (δ.raw (δ.diagram.presentation.map.vertex
         (δ.diagram.presentation.graph.target e₀))).map
           alphaClassOfRaw = some _
@@ -81,7 +102,15 @@ theorem DiagramOver.loopFusedOriginalPort_available
   change Ψ (δ.diagram.presentation.map.vertex
     (δ.diagram.presentation.graph.source e₀)) =
     some (alphaClassOfRaw (⟨ray.count, ray.star⟩ : RawStar σ))
-  rw [← δ.identifies]
+  have heq : (quotientOfRaw δ.raw)
+      (δ.diagram.presentation.map.vertex
+        (δ.diagram.presentation.graph.source e₀)) =
+      Ψ (δ.diagram.presentation.map.vertex
+        (δ.diagram.presentation.graph.source e₀)) :=
+    congrArg (fun family : Constellation σ =>
+      family (δ.diagram.presentation.map.vertex
+        (δ.diagram.presentation.graph.source e₀))) δ.identifies
+  apply heq.symm.trans
   change (δ.raw (δ.diagram.presentation.map.vertex
     (δ.diagram.presentation.graph.source e₀))).map alphaClassOfRaw = some _
   rw [← δ.diagram.presentation.map.preservesSource e₀, ray.found]
@@ -161,16 +190,26 @@ theorem DiagramOver.paper2022Residual_available_decodes
       by_cases hloop : δ.diagram.presentation.graph.source e₀ =
           δ.diagram.presentation.graph.target e₀
       · have hj : q.position < δ.loopFusionRayCount e₀ := by
+          change q.position < (δ.canonicalResidualRawStar e₀ u.substitution).1 at hbound
           simpa [DiagramOver.canonicalResidualRawStar, hloop] using hbound
         let s := (δ.loopFusionIndex e₀ hloop).forward ⟨q.position, hj⟩
         let p := δ.loopFusedOriginalPort e₀ hloop s
         refine ⟨p, δ.loopFusedOriginalPort_available e₀ hloop s, ?_⟩
-        simp [DiagramOver.canonicalPortDecode, hv, hloop, hj, s, p]
+        change δ.canonicalPortDecode e₀ indices
+          ⟨q.vertex, q.position⟩ = some p
+        simp only [DiagramOver.canonicalPortDecode, hv]
+        simp only [dite_eq_left hloop, dite_eq_left hj]
+        rfl
       · have hj : q.position < δ.nonloopFusionRayCount e₀ := by
+          change q.position < (δ.canonicalResidualRawStar e₀ u.substitution).1 at hbound
           simpa [DiagramOver.canonicalResidualRawStar, hloop] using hbound
         let s := (δ.nonloopFusionIndex e₀).forward ⟨q.position, hj⟩
         let p := δ.fusedStarOriginalPort e₀ s
         refine ⟨p, δ.fusedStarOriginalPort_available e₀ s, ?_⟩
-        simp [DiagramOver.canonicalPortDecode, hv, hloop, hj, s, p]
+        change δ.canonicalPortDecode e₀ indices
+          ⟨q.vertex, q.position⟩ = some p
+        simp only [DiagramOver.canonicalPortDecode, hv]
+        simp only [dite_eq_left hloop, dite_eq_left hj]
+        rfl
 
 end TranscendentalSyntax.SourceStellar
