@@ -29,7 +29,7 @@ theorem objective_prefix : δ.ObjectivePrefixOnly := by
     · exact Or.inr (Fin.ext h)
   rcases he with h | h
   · subst e
-    refine ⟨true, 0, by decide,
+    refine ⟨true, 0, (by change True; trivial),
       (fun _ => .var 0), (fun _ => .var 0),
       ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rfl
@@ -41,7 +41,7 @@ theorem objective_prefix : δ.ObjectivePrefixOnly := by
     · trivial
     · trivial
   · subst e
-    refine ⟨true, 0, by decide,
+    refine ⟨true, 0, (by change True; trivial),
       (fun _ => .var 0), (fun _ => .var 1),
       ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rfl
@@ -90,9 +90,9 @@ occurrences separately, even though they share a source template
 identity and old displayed (template,ray-position) coordinate. -/
 theorem both_orders_preserve_distinct_free
     (w₀₁ : δ.ObjectiveTwoStep source_ready
-      (0 : Fin 2) (1 : Fin 2) (by decide))
+      (0 : Fin 2) (1 : Fin 2) (by intro he; have hh := congrArg Fin.val he; omega))
     (w₁₀ : δ.ObjectiveTwoStep source_ready
-      (1 : Fin 2) (0 : Fin 2) (by decide)) :
+      (1 : Fin 2) (0 : Fin 2) (by intro he; have hh := congrArg Fin.val he; omega)) :
     (w₀₁.freePortIso.forward
         ⟨RepeatedOccurrenceFreeRays.pLeft,
           RepeatedOccurrenceFreeRays.left_free⟩ ≠
