@@ -132,4 +132,20 @@ noncomputable def DiagramOver.CanonicalPrefixResidualObligations.toPresentedDiag
     PresentedDiagram (δ.canonicalResidualConstellation e₀ u.substitution) A :=
   c.toCarrier.toPresentedDiagram hc hi
 
+/-- Register the source-verified residual graph under its alpha-quotient
+only AFTER its actual canonical source rays, residual Dual witnesses
+and simple-link proof have been constructed. The remaining three
+hypotheses are the exact source-sensitive proof gates above. -/
+noncomputable def DiagramOver.CanonicalPrefixResidualObligations.toDiagramOver
+    {δ : DiagramOver Ψ A} {hi : DiagramRayInjective δ}
+    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
+    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
+    {u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)}
+    (c : δ.CanonicalPrefixResidualObligations hi e₀ indices u)
+    (hc : δ.correct2022) :
+    DiagramOver
+      (quotientOfRaw
+        (δ.canonicalResidualConstellation e₀ u.substitution)) A :=
+  c.toCarrier.toDiagramOver hc hi
+
 end TranscendentalSyntax.SourceStellar
