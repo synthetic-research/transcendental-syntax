@@ -263,4 +263,4 @@ Use Greek Unicode identifiers for mathematical metavariables in Lean proofs and 
 4. State hypotheses for restricted theorems (fixed versus fresh occurrences, ray injectivity, acyclicity, sealed colours, context language).
 5. Avoid `sorry` and unsupported axioms for accepted core results (CI's axiom audit enforces this for the default build).
 
-See [formalisation roadmap](docs/formalisation.md) for provenance, coverage and next proof obligations.
+See [formalisation roadmap](docs/formalisation.md) for provenance, coverage and next proof obligations, and [research workflow](docs/research-workflow.md) for how targets are planned, reviewed and merged.
