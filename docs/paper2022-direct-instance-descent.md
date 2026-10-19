@@ -46,7 +46,9 @@ The two public output definitions are:
 6. **Unrestricted 2022 permissive fusion**: a correct diagram satisfying `SimpleRayLinks` but reusing a consumed ray can fail literal port retention; this theorem requires `DiagramRayInjective`.
 7. **Eng's thesis §49.33**: its printed globally deleting source policy differs from the 2022 nondeleting source.
 
-The strongest justified conclusion is therefore **direct source-diagram existence under the stated restrictions**, not all of Theorem 2.25 or the thesis's iterated normalization theorem.
+8. **Diagram ray-link identity in Definition 2.16**. The Lean carrier `PresentedDiagram` checks occurrence-indexed `SimpleRayLinks`. The 2022 paper prints ray-link vertices as `(δ(x),j)`, allowing a distinct **template-indexed** `TemplateSimpleRayLinks` reading, formalised in `RayLinkInterpretations.lean`. The new output is proven a `PresentedDiagram` in the current occurrence-based carrier, **not** yet shown `TemplateSimpleRayLinks` under the literal reading. In particular, the proof's source INVENTORY `Φ+φ` is exact, while fidelity of the paper's full DIAGRAM ADMISSIBILITY judgment remains a separate source gate.
+
+The strongest justified conclusion is therefore **direct source-diagram existence over the paper's nondeleting source inventory in the repository's explicit occurrence-indexed diagram model**, under the stated restrictions. This is not yet proof of every admissibility detail in the literal published Definition 2.16, all of Theorem 2.25, or the thesis's iterated normalization theorem.
 
 ## Next proof gate
 
