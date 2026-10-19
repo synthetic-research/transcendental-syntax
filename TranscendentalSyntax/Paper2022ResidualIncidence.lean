@@ -114,7 +114,9 @@ theorem DiagramOver.objectiveCanonicalResidual_incidenceInjective
     exact hxy
   have hold := δ.canonicalTracedRetainedRay_reflectsOldPort
     hi e₀ indices u.substitution x.1 y.1 x.2 y.2 hnew
-  have hpair := δ.incidencePortInjective_of_rayInjective hi hold
+  have hpair := (δ.incidencePortInjective_of_rayInjective hi)
+    ((indices.edge.forward x.1).val, x.2)
+    ((indices.edge.forward y.1).val, y.2) hold
   have heq : x.1 = y.1 := by
     have h := congrArg indices.edge.backward (congrArg Prod.fst hpair)
     simpa only [indices.edge.leftInv] using h
