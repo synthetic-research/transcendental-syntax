@@ -55,17 +55,8 @@ theorem iso_of_labelled_ground_link
         δ.diagram.presentation.map.vertex negV
       exact hnegative.symm
   · intro e
-    have he : e = (0 : Fin 1) := by
-      apply Fin.ext
-      have h := e.isLt
-      change e.val < 1 at h
-      omega
-    subst e
-    change SameUndirectedLink
-      (⟨posV, 1⟩ : RayPort δ.diagram.presentation.graph)
-      (⟨negV, 0⟩ : RayPort δ.diagram.presentation.graph)
-      (δ.diagram.presentation.leftPort e₀)
-      (δ.diagram.presentation.rightPort e₀)
-    exact hports
+    simpa [vIso, eIso, endpointsIso, uniqueEdgeIso, mapRayPort,
+      DiagramPresentation.leftPort, DiagramPresentation.rightPort]
+      using hports
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
