@@ -56,6 +56,9 @@ theorem DiagramOver.objectivePaper2022Residual_edgeCount
     (δ.objectivePaper2022InstanceResidualDiagramOver
       hi ho hc e₀ u).diagram.presentation.graph.edgeCount =
         δ.diagram.presentation.graph.edgeCount - 1 := by
+  change
+    (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount =
+      δ.diagram.presentation.graph.edgeCount - 1
   rfl
 
 /-- The source fusion construction strictly lowers the indexed edge
