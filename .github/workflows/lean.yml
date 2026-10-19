@@ -22,3 +22,5 @@ jobs:
           # Fails on `sorry`, `native_decide`, or any axiom other than
           # propext, Classical.choice and Quot.sound.
           axiom-audit: true
+      - name: Explicitly typecheck permitted source–finite-model bridge
+        run: lake build TranscendentalSyntax.Correspondence

@@ -83,14 +83,18 @@ theorem solves_transform_iff (eqs : List (Equation Symbol))
         transform μ eqs := by
       exact List.mem_map.mpr ⟨e,he,rfl⟩
     have hh := h _ hm
-    simpa [compose, Term.subst_comp] using hh
+    rw [Term.subst_comp, Term.subst_comp] at hh
+    exact hh
   · intro h e he
     obtain ⟨original, ho, heq⟩ :=
       List.mem_map.mp (show e ∈ eqs.map
         (fun q => (Term.subst μ q.1,Term.subst μ q.2)) from he)
     subst e
     have hh := h original ho
-    simpa [compose, Term.subst_comp] using hh
+    change Term.subst ν (Term.subst μ original.1) =
+      Term.subst ν (Term.subst μ original.2)
+    rw [Term.subst_comp, Term.subst_comp]
+    exact hh
 
 theorem principal_empty :
     Principal ([] : List (Equation Symbol)) Term.var := by
