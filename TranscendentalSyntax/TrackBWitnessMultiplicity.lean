@@ -20,11 +20,11 @@ The source's choice of output carrier is intentionally left open.
 
 namespace TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
 
-private def σ : Signature where
+def σ : Signature where
   arity := fun _ => 0
   colourable := fun f => f = 0
 
-private def C : Bool → Nat → Prop := fun _ f => f = 0
+def C : Bool → Nat → Prop := fun _ f => f = 0
 
 private def a : Term σ := .app (.plain 1) Fin.elim0
 private def plus : Term σ := .app (.colour true 0 rfl) Fin.elim0
@@ -36,7 +36,7 @@ private def centre : Star σ 2 :=
 private def negative : Star σ 1 := fun _ => minus
 
 /-- Source indices 1 and 2 are separate occurrences of the same star. -/
-private def Φ : RawConstellation σ :=
+def Φ : RawConstellation σ :=
   fun i => if i = 0 then some ⟨2, centre⟩
     else if i = 1 ∨ i = 2 then some ⟨1, negative⟩
     else none
@@ -66,7 +66,7 @@ private def negativeAtTwo : IndexedRay Φ 2 where
   found := by simp [Φ]
   index := 0
 
-private def link (first : Bool) : DependencyEdge Φ C :=
+def link (first : Bool) : DependencyEdge Φ C :=
   if first then
     { source := 0
       target := 1
