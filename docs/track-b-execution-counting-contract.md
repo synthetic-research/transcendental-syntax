@@ -54,10 +54,19 @@ The Lean-checked ground candidates are **not** known complete stellar executions
 | Formal / source domain | Same template pair via fresh occurrence? | Status for two selected one-edge diagrams |
 | --- | --- | --- |
 | Occurrence-indexed `SimpleRayLinks` and `StructurallySaturated` | Allowed | **Lean-refuted saturation** for both; proper extension exists |
-| Literal-style `TemplateSimpleRayLinks` (`RayLinkInterpretations`) | Disallowed | Saturation not established by that obstruction; a distinct negative template index may still permit a new link |
+| Literal-style `TemplateSimpleRayLinks` (`RayLinkInterpretations`) | Disallowed | **Lean-refuted maximality of each one-edge candidate in the fixed-raw template-simple domain:** both properly embed in a common correct two-edge **distinct-template** fan |
 | ES2020/thesis-inspired `DiagramRayInjective` / `RayInjectiveSaturated` | Disallowed if positive port occupied | Each diagram is ray-injective; saturation not yet proved |
 
 There are **two independent ambiguities** before observable `|Ex|` can be justified: (1) which diagram *admissibility/saturation domain* defines an execution witness; (2) which identity or quotient defines an *output occurrence*. Choosing an indexed family alone cannot repair an under-specified input domain.
+
+### Distinct-template fan (independent second obstruction)
+
+`TrackBTemplateFan.lean` now constructs a three-vertex source diagram whose two links use template-port pairs `(0,1)-(1,0)` and `(0,1)-(2,0)`. These pairs are different, so `fan_template_simple` verifies the literal-style template simple-link predicate. The fan is nevertheless **not ray-injective** (`template_fan_not_ray_injective`) because the one positive *occurrence* port `(vertex 0, position 1)` participates in both links.
+
+The two chosen one-edge diagrams **both embed properly** into this same template-simple fan (`either_candidate_extends_to_template_fan` / `template_fan_not_extension_back`). The fan is correct under the chosen 2022-style equation predicate with an explicit principal **whole-problem** identity solution (`template_fan_correct2022`), and its witness for the neutral free ray actualises to ground `a` (`template_fan_actualises_to_a`). These are checked source-level structural and actualisation facts.
+
+**Not proved:** maximality or uniqueness of that fan among *all* template-simple diagrams, completeness of any source `CSatDiags`, a full output multiset, or quotient-invariance of a newly proposed template-simple saturation domain. In particular, we cannot yet infer either `|Ex|=1` or `|Ex|=2` from these checked facts.
+
 ## How observations change
 
 For a hypothetical execution whose complete qualifying witness catalogue is exactly those two source-diagram classes:
