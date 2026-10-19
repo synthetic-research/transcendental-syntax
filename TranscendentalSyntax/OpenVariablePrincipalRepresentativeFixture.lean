@@ -46,9 +46,11 @@ The second independent component still keeps hub Y(1).
 Crucially, universal factorization is proved for every joint solution,
 not just checked satisfiability. -/
 noncomputable def alternatePrincipal : δ.PrincipalProblemSolution where
-  substitution := fun v x =>
-    if v = (1 : Fin 3) ∧ x = 0 then .var 0 0
-    else if v = (2 : Fin 3) ∧ x = 0 then .var 1 1
+  substitution := by
+    classical
+    exact fun (v : Fin 3) (x : Nat) =>
+    if v = (1 : Fin 3) ∧ x = 0 then .var (0 : Fin 3) 0
+    else if v = (2 : Fin 3) ∧ x = 0 then .var (1 : Fin 3) 1
     else .var v x
   solves := by
     intro e
@@ -62,6 +64,7 @@ noncomputable def alternatePrincipal : δ.PrincipalProblemSolution where
       subst e
       rfl
   principal := by
+    classical
     intro η hη
     refine ⟨η, ?_⟩
     intro v x
@@ -79,8 +82,8 @@ noncomputable def alternatePrincipal : δ.PrincipalProblemSolution where
         exact every_solution_second η hη
       · change η v x =
           ScopedTerm.subst η
-            (if v = (1 : Fin 3) ∧ x = 0 then .var 0 0
-             else if v = (2 : Fin 3) ∧ x = 0 then .var 1 1
+            (if v = (1 : Fin 3) ∧ x = 0 then .var (0 : Fin 3) 0
+             else if v = (2 : Fin 3) ∧ x = 0 then .var (1 : Fin 3) 1
              else .var v x)
         simp [h1, h2]
 
@@ -96,7 +99,7 @@ theorem alternative_left :
     (δ.freeRayTerm ⟨RepeatedOccurrenceFreeRays.pLeft,
       RepeatedOccurrenceFreeRays.left_free⟩) = _
   rw [RepeatedOccurrenceFreeRays.canonical_freeRayTerm_left]
-  rfl
+  simp [alternatePrincipal]
 
 theorem alternative_right :
     alternatePrincipal.actualisation
@@ -107,7 +110,7 @@ theorem alternative_right :
     (δ.freeRayTerm ⟨RepeatedOccurrenceFreeRays.pRight,
       RepeatedOccurrenceFreeRays.right_free⟩) = _
   rw [RepeatedOccurrenceFreeRays.canonical_freeRayTerm_right]
-  rfl
+  simp [alternatePrincipal]
 
 /-- A counterexample to literal equality of chosen principal outputs
 for the SAME correct, connected, objective two-edge source diagram.
@@ -162,7 +165,7 @@ theorem any_principal_independent_joint_targets
       ⟨RepeatedOccurrenceFreeRays.pRight,
         RepeatedOccurrenceFreeRays.right_free⟩ a b := by
     classical
-    refine ⟨fun v x =>
+    refine ⟨fun (v : Fin 3) (x : Nat) =>
       if v = (1 : Fin 3) ∧ x = 0 then a
       else if v = (1 : Fin 3) ∧ x = 1 then b
       else .var v x, ?_, ?_⟩
