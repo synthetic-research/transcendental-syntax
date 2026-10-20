@@ -190,7 +190,7 @@ theorem axiomVehicle_length
   have hlen :=
     mapM_loop_length p.withoutCuts.axioms
       (p.withoutCuts.axiomStar?) [] stars hloop
-  simpa only [withoutCuts] using hlen
+  simpa [withoutCuts] using hlen
 
 /-- One -c star per cut occurrence, with bare location terms p_v(X). -/
 def cutVehicle (p : ProofStructure n) :
