@@ -3588,7 +3588,9 @@ theorem saturatedTemplateSourceVertexLabelsInjective (share : Bool)
   have hforward : h.vertex.forward u = h.vertex.forward v := by
     apply Fin.ext
     exact hu.symm.trans (heq.trans hv)
-  exact h.vertex.injective hforward
+  have hback := congrArg h.vertex.backward hforward
+  exact (h.vertex.leftInv u).symm.trans
+    (hback.trans (h.vertex.leftInv v))
 
 /-- The occurrence-port to literal source-template-port projection
 is injective on ALL rays of any saturated template-simple diagram in
