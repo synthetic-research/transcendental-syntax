@@ -181,4 +181,96 @@ theorem DiagramOver.ObjectiveTwoStep.variable_free_after_two_steps
     (δ.paper2022SurvivorEdge h e₀ e₁ hne w.first)
     w.second h₁ p₁ hp₁
 
+
+namespace RepeatedSourceVariableShape
+
+private abbrev δ := RepeatedOccurrenceFreeRays.δ
+
+private abbrev left :
+    {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+  ⟨RepeatedOccurrenceFreeRays.pLeft, RepeatedOccurrenceFreeRays.left_free⟩
+
+private abbrev right :
+    {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+  ⟨RepeatedOccurrenceFreeRays.pRight, RepeatedOccurrenceFreeRays.right_free⟩
+
+/-- The already certified principal global solution of the real
+connected TWO-edge diagram is itself variable-valued. Both old
+equations equate unary g heads over scoped variables, without
+forcing any constructor at a variable. -/
+theorem principal_global_variableValued :
+    ScopedTerm.VariableValued
+      RepeatedOccurrenceFreeRays.principal.substitution := by
+  intro v x
+  change ScopedTerm.VariableForm
+    (if v = (0 : Fin 3) ∧ x = 0 then
+        (ScopedTerm.var (1 : Fin 3) 0)
+     else if v = (2 : Fin 3) ∧ x = 0 then
+        (ScopedTerm.var (1 : Fin 3) 1)
+     else ScopedTerm.var v x)
+  split <;> (try split) <;> trivial
+
+/-- EVERY selected-edge principal MGU for EITHER original edge of
+the genuine repeated-template diagram maps *all* scoped variables
+to bare variables. This is derived from the existing certified
+WHOLE-diagram variable-only solution and mathematical principality
+of the independently selected single-edge MGU. Not a choice of a
+specific unification algorithm or MGU orientation. -/
+theorem any_first_selected_MGU_variableValued
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
+    ScopedTerm.VariableValued u.substitution :=
+  u.variableValued_of_solution
+    RepeatedOccurrenceFreeRays.principal.substitution
+    (RepeatedOccurrenceFreeRays.principal.solves e)
+    principal_global_variableValued
+
+/-- The actual two free occurrences of the repeated leaf template
+are bare variables, not the ground outputs covered by #75. -/
+theorem original_open_both :
+    ScopedTerm.VariableForm (δ.freeRayTerm left) ∧
+    ScopedTerm.VariableForm (δ.freeRayTerm right) := by
+  constructor
+  · rw [RepeatedOccurrenceFreeRays.canonical_freeRayTerm_left]
+    trivial
+  · rw [RepeatedOccurrenceFreeRays.canonical_freeRayTerm_right]
+    trivial
+
+/-- On the REAL source diagram, the two observed open-variable
+free rays remain BARE VARIABLES after the first nondeleting
+Φ+φ contraction, uniformly for ANY choice of first selected edge
+and ANY mathematical principal edge unifier.
+
+This checks both the fused and untouched branches of the exact
+real source free-ray port bijection; it is stronger than an
+abstract first-order equation-list statement. -/
+theorem either_first_contraction_retains_open_variable_form
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
+    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver
+      RepeatedOccurrenceFreeRays.rayInjective
+      TwoStepRepeatedFixture.objective_prefix
+      RepeatedOccurrenceFreeRays.correct2022 e u
+    let portIso := δ.paper2022RealFreePortIso
+      RepeatedOccurrenceFreeRays.rayInjective
+      TwoStepRepeatedFixture.objective_prefix
+      RepeatedOccurrenceFreeRays.correct2022 e u
+    ScopedTerm.VariableForm (Δ.freeRayTerm (portIso.forward left)) ∧
+    ScopedTerm.VariableForm (Δ.freeRayTerm (portIso.forward right)) := by
+  constructor
+  · exact δ.paper2022VariableFree_forward
+      RepeatedOccurrenceFreeRays.rayInjective
+      TwoStepRepeatedFixture.objective_prefix
+      RepeatedOccurrenceFreeRays.correct2022 e u
+      (any_first_selected_MGU_variableValued e u)
+      left original_open_both.1
+  · exact δ.paper2022VariableFree_forward
+      RepeatedOccurrenceFreeRays.rayInjective
+      TwoStepRepeatedFixture.objective_prefix
+      RepeatedOccurrenceFreeRays.correct2022 e u
+      (any_first_selected_MGU_variableValued e u)
+      right original_open_both.2
+
+end RepeatedSourceVariableShape
+
 end TranscendentalSyntax.SourceStellar
