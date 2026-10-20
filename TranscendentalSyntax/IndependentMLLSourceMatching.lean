@@ -54,11 +54,17 @@ private theorem path_subst_fixed
   | root =>
       simpa [PathTerm.toSource, SourceStellar.Term.subst] using h0
   | left tail ih =>
-      simp [PathTerm.toSource, SourceStellar.Term.subst,
-        Branch.sourceConstant, ih]
+      simp only [PathTerm.toSource, SourceStellar.Term.subst]
+      funext i
+      by_cases hi : i.val = 0
+      · simp [hi, Branch.sourceConstant, SourceStellar.Term.subst]
+      · simpa [hi] using ih
   | right tail ih =>
-      simp [PathTerm.toSource, SourceStellar.Term.subst,
-        Branch.sourceConstant, ih]
+      simp only [PathTerm.toSource, SourceStellar.Term.subst]
+      funext i
+      by_cases hi : i.val = 0
+      · simp [hi, Branch.sourceConstant, SourceStellar.Term.subst]
+      · simpa [hi] using ih
 
 /-- A nontrivial source matching witness: an axiom ray at any finite
 left/right address p_v(path(X)) is dual to the negative *root* cut
@@ -91,11 +97,12 @@ theorem matching_path_to_root_dual {n : Nat}
       SourceStellar.Term.app (.colour true 0 (Or.inl rfl))
         (fun _ : Fin 1 =>
           SourceStellar.Term.app (.plain (5 + v.val))
-            (fun _ : Fin 1 => t))) hpath
+            (fun _ => t))) hpath
   simpa [ComputationalPolarity.colourSource,
-    LocatedPathTerm.toSource, SourceStellar.Term.subst,
-    SourceStellar.Term.rename, SourceStellar.Term.opposite, θ]
-    using hwrapped
+    ComputationalPolarity.toBool, LocatedPathTerm.toSource,
+    SourceStellar.Term.subst, SourceStellar.Term.rename,
+    SourceStellar.Term.opposite, SourceStellar.Head.opposite,
+    SourceStellar.Head.arity_opposite, θ] using hwrapped
 
 /-- Read the rigid, uncoloured location-head symbol directly from a
 source computational c-ray. The argument of the p_v symbol need not
