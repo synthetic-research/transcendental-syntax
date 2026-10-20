@@ -1,5 +1,5 @@
-import TranscendentalSyntax.ContractionTerminalActualisation
-import TranscendentalSyntax.DiagramAdmissibility
+import TranscendentalSyntax.DiagramQuotient
+import TranscendentalSyntax.RayDuality
 
 /-!
 # ES2022 Example 2.9 / Figure 11(c): genuine two-recursion 2+2 diagram
