@@ -41,7 +41,7 @@ structure BinaryLink (n : Nat) where
 The total index type remains fixed during reduction; erased positions
 are no longer live. This avoids renumbering unrelated occurrences. -/
 structure ProofStructure (n : Nat) where
-  live : Finset (Fin n)
+  live : List (Fin n)
   label : Fin n → Formula
   axioms : List (Edge n)
   tensors : List (BinaryLink n)
@@ -56,7 +56,7 @@ def Formula.isAtom : Formula → Bool
 
 /-- A graph contains only live vertices; its edges retain multiplicity. -/
 structure SwitchingGraph (n : Nat) where
-  vertices : Finset (Fin n)
+  vertices : List (Fin n)
   edges : List (Edge n)
 
 namespace SwitchingGraph
@@ -64,18 +64,24 @@ namespace SwitchingGraph
 def EdgeScoped (g : SwitchingGraph n) : Prop :=
   ∀ e ∈ g.edges, e.1 ∈ g.vertices ∧ e.2 ∈ g.vertices
 
+/-- Enumerate every finite vertex subset; no external finset library needed. -/
+def allSubsets : List α → List (List α)
+  | [] => [[]]
+  | x :: xs =>
+      let tails := allSubsets xs
+      tails ++ tails.map (x :: ·)
+
 /-- Every nontrivial vertex partition has a crossing edge. -/
 def Connected (g : SwitchingGraph n) : Prop :=
-  ∀ S : Finset (Fin n),
-    S ⊆ g.vertices →
-    S.Nonempty →
-    (g.vertices \ S).Nonempty →
+  ∀ S ∈ allSubsets g.vertices,
+    S ≠ [] →
+    (g.vertices.filter (fun v => !S.contains v)) ≠ [] →
     ∃ e ∈ g.edges,
       (e.1 ∈ S ∧ e.2 ∉ S) ∨ (e.2 ∈ S ∧ e.1 ∉ S)
 
 /-- Degree in the subgraph induced by S, counting edge occurrences.
 A loop contributes two incidences. -/
-def degreeInside (g : SwitchingGraph n) (S : Finset (Fin n))
+def degreeInside (g : SwitchingGraph n) (S : List (Fin n))
     (v : Fin n) : Nat :=
   g.edges.foldl (fun count e =>
     count + (if e.1 ∈ S ∧ e.2 ∈ S then
@@ -87,16 +93,16 @@ induced subgraph has a vertex of degree at most one. This formulation
 also rejects loops and parallel-edge cycles. -/
 def Forest (g : SwitchingGraph n) : Prop :=
   g.EdgeScoped ∧
-  ∀ S : Finset (Fin n), S ⊆ g.vertices → S.Nonempty →
+  ∀ S ∈ allSubsets g.vertices, S ≠ [] →
     ∃ v ∈ S, g.degreeInside S v ≤ 1
 
 /-- The standard finite tree characterization (nonempty connected graph
 with precisely |V|-1 edges), including edge multiplicities. -/
 def Tree (g : SwitchingGraph n) : Prop :=
   g.EdgeScoped ∧
-  g.vertices.Nonempty ∧
+  g.vertices ≠ [] ∧
   g.Connected ∧
-  g.edges.length + 1 = g.vertices.card
+  g.edges.length + 1 = g.vertices.length
 
 end SwitchingGraph
 
@@ -226,7 +232,7 @@ namespace Examples
 /-- Two axiom links connected by a tensor. Five distinct formula
 occurrences; a valid connected tree (without relying on stellar proof). -/
 def tensorNet : ProofStructure 5 :=
-  { live := Finset.univ
+  { live := List.finRange 5
     label := fun i =>
       if i.val = 0 then .pos 0
       else if i.val = 1 then .neg 0
@@ -243,7 +249,7 @@ example : tensorNet.CorrectMIX := by decide
 
 /-- Two unrelated axiom components are admitted by MIX, not MLL. -/
 def mixOnly : ProofStructure 4 :=
-  { live := Finset.univ
+  { live := List.finRange 4
     label := fun i =>
       if i.val = 0 then .pos 0
       else if i.val = 1 then .neg 0
@@ -260,7 +266,7 @@ example : ¬ mixOnly.CorrectMLL := by decide
 /-- Two axiom links joined by a cut; cut elimination removes exactly
 the two consumed formula occurrences. -/
 def axiomCut : ProofStructure 4 :=
-  { live := Finset.univ
+  { live := List.finRange 4
     label := fun i => if i.val = 0 ∨ i.val = 3 then .pos 0 else .neg 0
     axioms := [(0, 1), (2, 3)]
     tensors := []
@@ -280,7 +286,7 @@ example : CutStep axiomCut axiomCutReduced := by
 The example is independently typed; it uses MIX because the second
 pair of axioms need not be connected before the reduction. -/
 def multiplicativeCut : ProofStructure 10 :=
-  { live := Finset.univ
+  { live := List.finRange 10
     label := fun i =>
       if i.val = 0 then .pos 0
       else if i.val = 1 then .neg 0
