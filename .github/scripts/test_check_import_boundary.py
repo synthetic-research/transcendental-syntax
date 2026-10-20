@@ -98,13 +98,13 @@ class CheckTest(unittest.TestCase):
     def test_bridge(self):
         self.assertViolation(
             {"TranscendentalSyntax/Syntax.lean":
-                "import TranscendentalSyntax.Correspondence\n"},
-            "primary module imports TranscendentalSyntax.Correspondence")
+                "import TranscendentalSyntax.BinaryUnifierCorrespondence\n"},
+            "primary module imports TranscendentalSyntax.BinaryUnifierCorrespondence")
         self.assertViolation(
             {"TranscendentalSyntax.lean":
-                "import TranscendentalSyntax.Correspondence\n"},
+                "import TranscendentalSyntax.BinaryUnifierCorrespondence\n"},
             "TranscendentalSyntax.lean: primary module imports")
-        bridge = {"TranscendentalSyntax/Correspondence.lean":
+        bridge = {"TranscendentalSyntax/BinaryUnifierCorrespondence.lean":
                   f"import TranscendentalSyntax.Syntax\nimport {FINITE_TERM}\n"}
         self.assertEqual(check(self.tree(bridge)), [])
 

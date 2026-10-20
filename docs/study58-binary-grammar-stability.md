@@ -11,7 +11,7 @@
 - Merged Study 57: https://github.com/synthetic-research/transcendental-syntax/pull/57
 - Research/source-fidelity issue: https://github.com/synthetic-research/transcendental-syntax/issues/30
 
-The *2022* proof of Theorem 2.25 reasons about a genuine ranked source term algebra, not a binary implementation algebra with arbitrary pair spines or naked terminator atoms. In our repository this distinction is represented by `ScopedTerm.BinaryRepresentable` in the intentionally isolated `Correspondence.lean`.
+The *2022* proof of Theorem 2.25 reasons about a genuine ranked source term algebra, not a binary implementation algebra with arbitrary pair spines or naked terminator atoms. In our repository this distinction is represented by `ScopedTerm.BinaryRepresentable` in the intentionally isolated `BinaryUnifierCorrespondence.lean`.
 
 ## Exact open gate from Study 57
 
@@ -37,7 +37,7 @@ Neither (1) nor (2), nor abstract binary principality on its own, proves (3).
 
 ## Three Lean-verified candidate building blocks
 
-All three new lemmas live in `TranscendentalSyntax/Correspondence.lean`, because that is the only permitted direct dependency bridge from source syntax to `FiniteModel`.
+All three new lemmas live in `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`, because that is the only permitted direct dependency bridge from source syntax to `FiniteModel`.
 
 ### A. Preservation under substitution
 

@@ -6,7 +6,7 @@ This is the first deliverable that #82 (§5) asks for: which module and declarat
 - a map from the sources' notions and claims to canonical Lean declarations (§2);
 - a precise account of the diagram-domain variants (§3).
 
-The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026, except for the `Correspondence` rename, and batch 2's renames the same day (#87). §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds a row for the one module batch 1 created, `PrincipalUnification`.
+The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), and batch 2's renames the same day (#87). §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
 
 ## 1. Roles
 
@@ -25,7 +25,7 @@ P and S modules belong in the main library, C modules in `Calibration` and X mod
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
-Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` (P), so there are now 135 modules and 47 P.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, so there are now 136 modules and 48 P.
 
 ## 2. From the sources to Lean
 
@@ -62,7 +62,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | --- | --- | --- |
 | ES2020 Defs 1–6; ES2022 Appendix A; thesis Appendix B | `ScopedEquation.PrincipalUnifier`, `ScopedEquation.PrincipalFamilySolution` (`PrincipalUnification`) | Defined by universal factorisation. Moved out of `Fusion` in batch 1. |
 | Existence, main library | `ScopedEquation.principalVarEquation` (`ScopedElementaryUnification`); `ScopedEquation.principalGroundGround`, `ScopedEquation.principalVarGround` (`ScopedGroundUnification`); `ScopedEquation.singleMGUExists_of_nullary`, `DiagramOver.principalProblemSolution_exists_nullary` (`NullaryPrincipalUnification`); `ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU`, `DiagramOver.principalProblemSolution_exists_of_singleMGU` (`FinitePrincipalMGUExistence`) | Proved for the variable, ground and nullary cases. For other signatures, proved assuming every single equation has a principal unifier (`SingleEquationMGUExists`). |
-| Existence, bridge | `ScopedEquation.singleMGUExists_fromCertifiedBinary`, `DiagramOver.principalProblemSolution_exists_certified` (`Correspondence`) | Proved for every signature with no extra hypothesis (#60), but only in the bridge, which the main library does not import. So main-library theorems keep `SingleEquationMGUExists` as a hypothesis. |
+| Existence, bridge | `ScopedEquation.singleMGUExists_fromCertifiedBinary`, `DiagramOver.principalProblemSolution_exists_certified` (`BinaryUnifierCorrespondence`) | Proved for every signature with no extra hypothesis (#60), but only in the bridge, which the main library does not import. So main-library theorems keep `SingleEquationMGUExists` as a hypothesis. |
 | Properties | `ScopedEquation.PrincipalFamilySolution.plain_substitution` (`PlainPrincipalUnifiers`); `PrincipalOutsideRenaming.untouched_vertex_renamed` (`PrincipalOutsideRenaming`) | Proved. A principal solution of uncoloured equations is uncoloured. Outside its own equation, a principal unifier only renames variables. |
 
 ### Fusion and contraction
@@ -77,6 +77,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | Thesis §49.30 (fusion of two stars); ES2022 Figure 15 | `DiagramOver.fusedStarRay` (`FusionStar`); `DiagramOver.loopFusedRay` (`FusionLoop`) | Defined inside a diagram, with variables scoped by occurrence. Associativity (thesis §49.32) is not formalised. |
 | ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`EquationReduction`); `FiniteMultigraph.contractToFinite` (`ContractionFinIndexTotal`); `DiagramOver.withFusedStar` (`ContractionConstellation`); `DiagramOver.contractEdge` (`ContractionResidual`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. |
 | Properties of one step | `DiagramOver.contractEdge_correct2022` (`ContractionCorrectness`); `DiagramOver.contractEdge_rayInjective` (`ContractionRayInjectivity`); `DiagramOver.ContractionReady.contractEdge`, `DiagramOver.contractEdge_edgeCount_lt` (`ContractionIteration`) | Proved on the same inputs. The result is again correct, ray-injective and objective, and has one edge fewer. |
+| The step as one object (§5) | `DiagramOver.ContractionStep`, `DiagramOver.ContractionStep.target`, `DiagramOver.ContractionStep.target_ready`, `DiagramOver.ContractionStep.target_edgeCount_lt`, `DiagramOver.ContractionStep.freePortIso`, `DiagramOver.ContractionStep.exists_for_edge` (`ContractionStep`) | Defined on the same inputs; its result is `DiagramOver.contractEdge`. The properties are proved. A step exists for a given edge assuming `SingleEquationMGUExists`. |
 | ES2022 Lemma 2.24; thesis §49.37 | `ScopedEquation.familySolvable_fusionRemainder_iff` (`EquationReduction`); `DiagramOver.contractEdgeFreePortIso` (`ContractionFreePorts`) | The equation and free-port parts are proved, on the same inputs. Open: the values at corresponding free ports, across the old and new variable scopes (#58 A2, #61; draft #68). |
 | ES2022 Thm 2.25; thesis §49.38 | `DiagramOver.paper2022Residual_one_edge_actualisation` (`ContractionPrincipalSolution`); `DiagramOver.TwoStepContraction.ground_actualisation_cross_order` (`ContractionGroundValues`) | Proved for diagrams with one edge, and for ground free rays across two steps in either order. Open: the induction down to zero edges (#58 A3). |
 | Thesis §§49.35–49.36 (termination and confluence of contraction) | `DiagramOver.contractEdge_edgeCount_lt`; `DiagramOver.objectiveTwoOrders_exist` (`ContractionTwoStep`); `EquationOrderIndependence.any_two_first_choices_coherent`, `DiagramOver.sourceEquationOrders_actualisations_coherent` (`EquationOrderIndependence`) | Partly proved: <ul><li>each step removes an edge;</li><li>two steps can be taken in either order, with a free-port bijection between the results, assuming `SingleEquationMGUExists`;</li><li>for the equations alone, any solving order gives results that are instances of each other.</li></ul> Open: confluence in general. |
@@ -194,7 +195,7 @@ There is one row per module, grouped by responsibility.
 | `ScopedReification` | S | main | — |  |
 | `ScopedUnifierReification` | S | main | — |  |
 | `EquationOrderConfluence` | P | main | `EquationOrderIndependence` (1) | order independence of equation solving, not ES2022 Thm 3.18 confluence |
-| `Correspondence` | P | main | `BinaryUnifierCorrespondence` (1) | separate bridge to FiniteModel; #82 asks for its own audit |
+| `Correspondence` | P | main | `BinaryUnifierCorrespondence` (1) | separate bridge to FiniteModel; audited in §5, batch 1 |
 
 ### Objective fragment
 
@@ -242,6 +243,7 @@ There is one row per module, grouped by responsibility.
 | `Paper2022PrincipalResidual` | P | main | `ContractionPrincipalSolution` (2) |  |
 | `Paper2022TwoStepOrder` | P | main | `ContractionTwoStep` (2) |  |
 | `Paper2022GroundValueConfluence` | P | main | `ContractionGroundValues` (2) |  |
+| `ContractionStep` | P | — | — | new in #86: `DiagramOver.ContractionStep` |
 
 ### Descent to Φ+φ
 
@@ -349,7 +351,7 @@ The open PRs need rebasing to merge anyway, since they predate #79 and #80.
 
 ### Batch 1: names that collide with the sources' terms (#82 P1)
 
-Applied on 20 October 2026: the headers in #84, the renames and moves in #85. `Correspondence` keeps its name until #82's audit.
+Applied on 20 October 2026: the headers in #84, the renames and moves in #85, and, after the audit below, the `Correspondence` rename in #88.
 
 | Old | New | Why |
 | --- | --- | --- |
@@ -359,7 +361,7 @@ Applied on 20 October 2026: the headers in #84, the renames and moves in #85. `C
 | `SourceJointActualisationBehaviour` | `PrincipalActualisationObservations` | ES2022 Def 5.11 defines "behaviour". |
 | `EquationOrderConfluence` | `EquationOrderIndependence` | Order independence of equation solving, not ES2022 Thm 3.18 |
 | `PrefixOnlyDuality` | `ObjectiveFragment` | It defines the terms of the objective fragment (`PlainTerm`). |
-| `Correspondence` | `BinaryUnifierCorrespondence` | Only after #82's audit of what it proves |
+| `Correspondence` | `BinaryUnifierCorrespondence` | Applied after the audit below |
 
 Declarations that move in the same batch:
 - `ScopedEquation.PrincipalUnifier`, `ScopedEquation.PrincipalFamilySolution` and `ScopedTerm.subst_comp` move from `Fusion` to a new module `PrincipalUnification`. `EquationReduction` and the unification modules import it.
@@ -405,9 +407,30 @@ Headers changed in the same batch:
 
 No open PR edits these files, so the header changes went first (#84).
 
+#### Audit of the `Correspondence` bridge (#82 P1)
+
+The bridge connects the source calculus to the certified binary unifier of `FiniteModel`. It is the only module allowed to import `FiniteModel`, and no primary module may import it; the boundary check in CI enforces both. Its own imports are `FinitePrincipalMGUExistence`, `ScopedReification` and `FiniteModel.TotalExecutableUnifier`.
+
+Its 1,300 lines run in eight stages, which cover the five responsibilities #82 asks for:
+
+| Stage | #82 responsibility | Main declarations | What it proves |
+| --- | --- | --- | --- |
+| 1. Encoding | Encoding | `ScopedTerm.encodeBinary`, `ScopedTerm.encodeBinaryArgs` | Each scoped source term compiles to a tagged head, which keeps colour and polarity, and an exact-length argument list with a distinct terminator. Variables go through an injective `ScopeCode`. |
+| 2. Substitution | Substitution compatibility | `ScopedTerm.encodeBinarySubstitution`, `ScopedTerm.encodeBinary_subst` | Substitution commutes with encoding. |
+| 3. Transfer | Solver reflection | `ScopedEquation.binaryEncoding_solved`, `ScopedEquation.binarySolver_noFalseRefutation`, `ScopedEquation.binaryPrincipal_factors_all_scoped` | A source solution solves the encoded equation. The solver never refutes a solvable source equation, and every scoped solution factors through its unifier. |
+| 4. Decoding (Study 56) | Representability | `ScopedTerm.encodeBinary_injective`, `ScopedTerm.decodeBinary`, `ScopedEquation.sourceSolvable_iff_representableBinarySolvable`, `ScopedEquation.binarySolution_not_necessarily_representable` | Encoding is injective, with a partial inverse on the source grammar. A source equation is solvable exactly when a representable binary substitution solves its encoding. An arbitrary binary solution need not be representable. |
+| 5. Reflection (Study 57) | Solver reflection, principality | `ScopedEquation.principalOfRepresentableBinary`, `ScopedEquation.CertifiedBinaryMGURespectsSourceGrammar`, `ScopedEquation.singleMGUExists_of_binarySolverGrammar` | A representable binary MGU reflects to a source principal unifier, so existence follows from the grammar invariant. |
+| 6. Closure (Study 58) | Grammar closure | `ScopedTerm.binaryRepresentable_subst`, `ScopedTerm.binaryRepresentable_compose`, `ScopedTerm.binaryRepresentable_single` | The source grammar is closed under substitution, composition and single assignments. |
+| 7. Sorted derivations | Grammar closure | `ScopedTerm.AlignedBinarySystem`, `ScopedTerm.alignedDerivation_preserves_source`, `ScopedEquation.certifiedBinaryMGU_grammar` | Every equation the solver derives from an encoded source equation stays aligned with the source grammar, so the invariant holds. |
+| 8. Results | Principality | `ScopedEquation.singleMGUExists_fromCertifiedBinary`, `ScopedEquation.principalFamily_exists_certified`, `DiagramOver.principalProblemSolution_exists_certified` | Principal unifiers exist, for any signature, for every solvable equation, every finite solvable family and every correct diagram. |
+
+The public results are stage 8 and stage 4's equivalence with its negative result; the rest supports them.
+
+**Decision.** The module is renamed `BinaryUnifierCorrespondence` (#88), and the stage headings inside it now describe their stage, keeping the study number. Splitting it into one module per stage would make the five interfaces explicit, but the boundary check would then have to admit a family of bridge modules. Batch 3 can do that if separate interfaces turn out to be wanted.
+
 ### Batch 2: the public contraction API (#82 P1)
 
-Applied on 20 October 2026 in #87, without waiting for #68 or #77. No statement changes, so A2 can state its results in the new names. The step record below is not part of #87; it comes next.
+Applied on 20 October 2026 in #87, without waiting for #68 or #77. No statement changes, so A2 can state its results in the new names. The step record below landed separately, in #86.
 
 The names follow the thesis: contraction for the step on a diagram, fusion for the merge of two stars. This was proposed on #82 ([comment](https://github.com/synthetic-research/transcendental-syntax/issues/82#issuecomment-6275174142)) and agreed in the review of this document.
 
@@ -506,7 +529,7 @@ The edition and the fragment stay visible:
 
 #### The step as an object
 
-Renaming the constructor is not enough. The sources treat a step, Gδ ↝ Gδ′, as one object, and the induction down to zero edges (A3) needs it as one. The proposed contract, to be agreed before this batch:
+Renaming the constructor is not enough. The sources treat a step, Gδ ↝ Gδ′, as one object, and the induction down to zero edges (A3) needs it as one. #86 implements this contract as `DiagramOver.ContractionStep`, in the module `ContractionStep`:
 
 ```lean
 structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
@@ -518,7 +541,7 @@ structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
 - **A record whose result is a definition.** The record holds a step's input; its result is computed:
   `s.target := δ.contractEdge s.ready.rayInjective s.ready.prefixOnly s.ready.correct s.edge s.unifier`.
   So the steps are exactly the graph of `contractEdge`. A relation between two given diagrams would need a dependent pair, because the result's constellation, Φ+φ, depends on the step.
-- **Properties are theorems, not fields.** `target_ready`, `target_edgeCount_lt` and `freePortIso` would be theorems about the record. Preserving actualisation is not part of the definition; it stays the theorem that A2 and A3 must prove.
+- **Properties are theorems, not fields.** `target_ready`, `target_edgeCount_lt` and `freePortIso` are theorems about the record. Preserving actualisation is not part of the definition; it stays the theorem that A2 and A3 must prove.
 - **The source version stays visible.** The `ready` field carries three conditions:
   - correctness in the sense of ES2022;
   - ray-injectivity in the sense of ES2020 Def 18 and thesis §49.16;
@@ -575,5 +598,4 @@ Two more modules are calibration with a caveat:
 
 ## 7. Not covered
 
-- **#82's P1 audit of `Correspondence`,** covering encoding, substitution compatibility, representability, solver reflection and principality.
 - **Declaration names inside supporting modules.** Batch 3 may change them freely, so they are not mapped one by one.

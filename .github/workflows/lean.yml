@@ -23,6 +23,6 @@ jobs:
           # propext, Classical.choice and Quot.sound.
           axiom-audit: true
       - name: Explicitly typecheck permitted source–finite-model bridge
-        run: lake build TranscendentalSyntax.Correspondence
+        run: lake build TranscendentalSyntax.BinaryUnifierCorrespondence
       - name: Check that every primary import is used
         run: lake env lean --run .github/scripts/CheckImports.lean

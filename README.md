@@ -21,14 +21,14 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
   The root `TranscendentalSyntax.lean` no longer imports it, so `lake build`
   and CI do not compile it; it was last compiled by CI with Lean v4.24.0
   at commit `7cc948f`.
-- **Future correspondence:** a temporary `TranscendentalSyntax/Correspondence.lean`
+- **Future correspondence:** a temporary `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`
   may import both to prove explicit representation/algorithm adequacy;
   this does not oblige us to preserve the legacy model indefinitely.
 
 The provisional finite model must not import primary research modules,
 and primary mathematics, including the root aggregate
 `TranscendentalSyntax.lean`, must not import the finite model (directly
-or through Correspondence). CI enforces this dependency boundary. No claim
+or through the `BinaryUnifierCorrespondence` bridge). CI enforces this dependency boundary. No claim
 about the substantive correctness of the old model follows from it.
 
 **Namespace scope:** source PR #23 (merged 19 October 2026) reorganised **module ownership and imports**,

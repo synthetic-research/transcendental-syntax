@@ -8,7 +8,7 @@ Studies 55–56 established a certified total **binary** first-order unifier; ar
 
 The target semantics is the actual `ScopedEquation.PrincipalUnifier` structure: a scope-indexed substitution that solves a genuine source equation and through which every other SOURCE solution factors, via ONE common scope-indexed postsubstitution. A binary `FiniteUnification.Principal` certificate alone does not establish that structure.
 
-The primary source theory remains free of all `FiniteModel` dependencies. The only cross-model proofs reside in the designated, independently CI-compiled `TranscendentalSyntax/Correspondence.lean`.
+The primary source theory remains free of all `FiniteModel` dependencies. The only cross-model proofs reside in the designated, independently CI-compiled `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`.
 
 ## New construction: repair only the relevant factor variables
 
