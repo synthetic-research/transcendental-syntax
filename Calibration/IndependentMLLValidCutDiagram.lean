@@ -878,6 +878,49 @@ theorem anyPresentationDependencyEdge_legal
   exact ⟨v, w, i, j, hv, hw, hi, hj,
     (canonicalCatalogDual_iff_legalEdge v w i j).mp hDual⟩
 
+/-- The exact ordered ray-port PAIRS for EVERY actual source
+dependency edge of the atomic input, including arbitrary independent
+alpha representatives. The four alternatives are two physical
+axiom/cut links and the two corresponding reverse orientations.
+
+No link can involve the other two positive axiom outputs; no
+positive/positive or negative/negative edge exists. -/
+theorem anyPresentationDependencyEdge_fourCases
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : DependencyEdge ε.raw computationalSelected) :
+    (e.source = 0 ∧ e.target = 2 ∧
+      e.left.index.val = 0 ∧ e.right.index.val = 0) ∨
+    (e.source = 2 ∧ e.target = 0 ∧
+      e.left.index.val = 0 ∧ e.right.index.val = 0) ∨
+    (e.source = 1 ∧ e.target = 2 ∧
+      e.left.index.val = 0 ∧ e.right.index.val = 1) ∨
+    (e.source = 2 ∧ e.target = 1 ∧
+      e.left.index.val = 1 ∧ e.right.index.val = 0) := by
+  obtain ⟨v, w, i, j, hv, hw, hi, hj, hlegal⟩ :=
+    anyPresentationDependencyEdge_legal ε e
+  rcases hlegal with h0 | h1 | h2 | h3
+  · rcases h0 with ⟨rfl, rfl, rfl, rfl⟩
+    exact Or.inl ⟨hv.symm, hw.symm, hi.symm, hj.symm⟩
+  · rcases h1 with ⟨rfl, rfl, rfl, rfl⟩
+    exact Or.inr (Or.inl ⟨hv.symm, hw.symm, hi.symm, hj.symm⟩)
+  · rcases h2 with ⟨rfl, rfl, rfl, rfl⟩
+    exact Or.inr (Or.inr (Or.inl ⟨hv.symm, hw.symm, hi.symm, hj.symm⟩))
+  · rcases h3 with ⟨rfl, rfl, rfl, rfl⟩
+    exact Or.inr (Or.inr (Or.inr ⟨hv.symm, hw.symm, hi.symm, hj.symm⟩))
+
+/-- An arbitrary alpha-renamed input cannot have an edge between
+occurrences with the same ambient SOURCE STAR identity. Distinct
+diagram occurrences of that same template are not made dual by
+variable renaming. -/
+theorem anyPresentationDependencyEdge_distinctTemplate
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : DependencyEdge ε.raw computationalSelected) :
+    e.source ≠ e.target := by
+  rcases anyPresentationDependencyEdge_fourCases ε e with
+    ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩ |
+    ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩
+  all_goals rw [h, h'] <;> decide
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
