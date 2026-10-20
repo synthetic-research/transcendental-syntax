@@ -2,7 +2,7 @@ import TranscendentalSyntax.EquationReduction
 import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.EquationInvariance
 import TranscendentalSyntax.ScopedUnifierReification
-import TranscendentalSyntax.ContractionReindex
+import TranscendentalSyntax.ContractionGraph
 
 /-!
 # Genuine source-diagram equation solvability after selected contraction

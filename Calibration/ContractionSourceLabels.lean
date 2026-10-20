@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ContractionReindex
+import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.DiagramQuotient
 
 /-!

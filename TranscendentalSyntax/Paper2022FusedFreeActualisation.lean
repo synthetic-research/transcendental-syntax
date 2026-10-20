@@ -1,7 +1,7 @@
 import TranscendentalSyntax.FusionFreeRayValues
 import TranscendentalSyntax.CanonicalPortDecoder
 import TranscendentalSyntax.CanonicalResidualConstellation
-import TranscendentalSyntax.ContractionFinIndexTotal
+import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.ContractionConstellation
 import TranscendentalSyntax.ScopedUnifierReification
 
