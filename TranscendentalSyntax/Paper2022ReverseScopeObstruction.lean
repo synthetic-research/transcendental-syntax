@@ -152,17 +152,20 @@ theorem RepeatedOccurrenceFreeRays.selectedFirst_scopeBack_not_injective
 /-- An explicitly principal selected-edge MGU of the connected
 three-occurrence/two-edge fixture. Only its first edge is solved:
 the OTHER old leaf occurrence remains independent at this stage. -/
-def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
+noncomputable def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
     ScopedEquation.PrincipalUnifier
-      (RepeatedOccurrenceFreeRays.δ.underlyingEquation (0 : Fin 2)) where
-  substitution := fun v x =>
-    if v = (0 : Fin 3) ∧ x = 0 then
-      ScopedTerm.var (1 : Fin 3) 0
-    else ScopedTerm.var v x
-  solves := by
-    rfl
-  principal := by
-    intro η hη
+      (RepeatedOccurrenceFreeRays.δ.underlyingEquation (0 : Fin 2)) := by
+  classical
+  refine {
+    substitution := fun v x =>
+      if v = (0 : Fin 3) ∧ x = 0 then
+        ScopedTerm.var (1 : Fin 3) 0
+      else ScopedTerm.var v x
+    solves := ?_
+    principal := ?_
+  }
+  · rfl
+  · intro η hη
     have h01 : η (0 : Fin 3) 0 = η (1 : Fin 3) 0 := by
       change ScopedTerm.app (.plain 0) (fun _ => η (0 : Fin 3) 0) =
         ScopedTerm.app (.plain 0) (fun _ => η (1 : Fin 3) 0) at hη
