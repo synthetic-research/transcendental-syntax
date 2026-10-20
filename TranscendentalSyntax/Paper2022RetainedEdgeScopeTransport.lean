@@ -103,7 +103,13 @@ theorem DiagramOver.paper2022ScopeBack_instance_var
           | .inl old => u.substitution old.val x) = _
         rw [hv]
       have hinst : δ.paper2022VertexInstance e₀ u w x = Term.var x := by
-        simp [DiagramOver.paper2022VertexInstance, hv]
+        unfold DiagramOver.paper2022VertexInstance
+        change (match indices.vertex.forward w with
+          | .inr _ => (fun x => Term.var x)
+          | .inl old => (fun x =>
+              (u.substitution old.val x).toSource (ScopeCode.forFin n))) x =
+          Term.var x
+        rw [hv]
       rw [hback, hinst]
       rfl
   | inl old =>
@@ -115,7 +121,13 @@ theorem DiagramOver.paper2022ScopeBack_instance_var
         rw [hv]
       have hinst : δ.paper2022VertexInstance e₀ u w x =
           (u.substitution old.val x).toSource (ScopeCode.forFin n) := by
-        simp [DiagramOver.paper2022VertexInstance, hv]
+        unfold DiagramOver.paper2022VertexInstance
+        change (match indices.vertex.forward w with
+          | .inr _ => (fun x => Term.var x)
+          | .inl old' => (fun x =>
+              (u.substitution old'.val x).toSource (ScopeCode.forFin n))) x =
+          (u.substitution old.val x).toSource (ScopeCode.forFin n)
+        rw [hv]
       rw [hback,hinst]
       exact (ScopedTerm.changeScopes_from_reified n hn w
         (u.substitution old.val x)).symm
