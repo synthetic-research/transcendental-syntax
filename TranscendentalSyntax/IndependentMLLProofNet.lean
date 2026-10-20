@@ -200,6 +200,16 @@ def CorrectMIX (p : ProofStructure n) : Bool :=
   (allChoices p.pars.length).all (fun selection =>
     (p.switching selection).Forest)
 
+/-- The boundary sequent of a proof structure is its unused formula
+occurrences, preserving multiplicity and occurrence order. It does not
+quotient equal-valued conclusions into a set. -/
+def conclusions (p : ProofStructure n) : List (Fin n) :=
+  p.live.filter (fun v => p.useCount v == 0)
+
+/-- Formula labels at the ordered conclusion occurrences. -/
+def conclusionFormulas (p : ProofStructure n) : List Formula :=
+  (p.conclusions).map p.label
+
 /-- Atomic axiom-cut reduction. The cut's two selected axiom
 conclusions are removed, and their dual partners are joined by an
 axiom link. No other occurrences are renumbered. -/
@@ -369,6 +379,27 @@ example : multiplicativeReduced.WellFormed = true := by decide
 /-- A full switching check for the nontrivial multiplicative cut fixture. -/
 example : multiplicativeCut.CorrectMIX = true := by decide
 example : multiplicativeReduced.CorrectMIX = true := by decide
+
+/-- Independently specified cut reduction preserves the displayed
+conclusion occurrences in this atomic-redex fixture. -/
+example : axiomCut.conclusions = axiomCutReduced.conclusions := by decide
+example :
+    axiomCut.conclusionFormulas = axiomCutReduced.conclusionFormulas := by decide
+
+/-- The multiplicative redex is a valid MIX proof net and reduces to
+another valid MIX proof net without changing its boundary sequent. -/
+example : multiplicativeCut.conclusions =
+    multiplicativeReduced.conclusions := by decide
+example : multiplicativeCut.conclusionFormulas =
+    multiplicativeReduced.conclusionFormulas := by decide
+
+/-- The nontrivial multiplicative reduction strictly reduces the live
+formula-occurrence count, and deletes one cut while introducing two
+smaller cuts on the corresponding premises. -/
+example : multiplicativeCut.live.length = 10 := by decide
+example : multiplicativeReduced.live.length = 8 := by decide
+example : multiplicativeCut.cuts.length = 1 := by decide
+example : multiplicativeReduced.cuts.length = 2 := by decide
 
 end Examples
 end TranscendentalSyntax.IndependentMLL
