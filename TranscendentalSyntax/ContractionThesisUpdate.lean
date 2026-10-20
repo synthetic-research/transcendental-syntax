@@ -1,0 +1,321 @@
+import TranscendentalSyntax.ContractionStep
+
+/-!
+# The thesis's constellation update after a contraction step
+
+Thesis §49.33 (v2, PDF p. 242) updates the constellation differently from
+ES2022 Def 2.22:
+- for a non-loop it deletes the templates `i` and `i′` of the two endpoints
+  (`IΦ′ := IΦ − {i, i′}`) and puts the fused star at a fresh index `iw`;
+- for a self-loop it rewrites the endpoint's template `i` in place.
+
+In both cases every other vertex keeps its label. `contractEdge` instead
+keeps every template, in ES2022's nondeleting Φ+φ.
+
+The two agree exactly when no untouched occurrence uses a contracted
+template (`ContractedTemplatesUnshared`). Then relabelling the step's diagram
+by the thesis's labels gives a diagram over the thesis's constellation, with
+the same graph, rays and links (`thesisContractEdge`). The step's
+correctness, ray-injectivity, objective fragment and free-port bijection
+therefore hold for the thesis's update too.
+
+Otherwise the thesis's update is not an update of the diagram, because §49.18
+allows repeated occurrences of a template:
+- for a non-loop, it deletes the star of another occurrence
+  (`thesisContraction_strands`);
+- for a self-loop, it rewrites that star (`thesisContraction_rewrites`).
+
+The thesis's own choices are kept: the fresh index `iw` is a parameter, as
+in §49.33, rather than the shift by one that `withFusedStar` uses.
+-/
+
+namespace TranscendentalSyntax.SourceStellar
+
+variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+
+/-- The constellation printed in thesis §49.33 after contracting `e₀` with
+the fused star `fused`. For a non-loop, the templates of both endpoints are
+deleted and `fused` is put at `iw`; for a self-loop, the endpoint's template
+is replaced by `fused`. The thesis takes `iw` fresh (`δ.raw iw = none`). -/
+def DiagramOver.thesisContractionConstellation
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (fused : RawStar σ) (iw : Nat) : RawConstellation σ :=
+  fun k =>
+    if δ.diagram.presentation.graph.source e₀ =
+        δ.diagram.presentation.graph.target e₀ then
+      if k = δ.diagram.presentation.map.vertex
+          (δ.diagram.presentation.graph.source e₀) then some fused
+      else δ.raw k
+    else if k = iw then some fused
+    else if k = δ.diagram.presentation.map.vertex
+          (δ.diagram.presentation.graph.source e₀) ∨
+        k = δ.diagram.presentation.map.vertex
+          (δ.diagram.presentation.graph.target e₀) then none
+    else δ.raw k
+
+/-- The thesis's labels after the step (§49.33). The merged vertex gets `iw`
+for a non-loop and keeps its template for a self-loop; every other vertex
+keeps its label. -/
+def DiagramOver.thesisContractionVertexLabel
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) (iw : Nat) :
+    δ.diagram.presentation.graph.ContractedVertices e₀ → Nat
+  | .inr _ =>
+      if δ.diagram.presentation.graph.source e₀ =
+          δ.diagram.presentation.graph.target e₀ then
+        δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e₀)
+      else iw
+  | .inl v => δ.diagram.presentation.map.vertex v.val
+
+/-- No untouched occurrence uses the template of a contracted vertex. Thesis
+§49.33's update is an update of the diagram exactly under this condition. -/
+def DiagramOver.ContractedTemplatesUnshared
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) : Prop :=
+  ∀ v : Fin δ.diagram.presentation.graph.vertexCount,
+    v ≠ δ.diagram.presentation.graph.source e₀ →
+    v ≠ δ.diagram.presentation.graph.target e₀ →
+    δ.diagram.presentation.map.vertex v ≠
+        δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e₀) ∧
+      δ.diagram.presentation.map.vertex v ≠
+        δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.target e₀)
+
+/-- A label of the diagram is never the fresh index. -/
+theorem DiagramOver.vertex_ne_of_fresh
+    (δ : DiagramOver Ψ A) {iw : Nat} (hfresh : δ.raw iw = none)
+    (v : Fin δ.diagram.presentation.graph.vertexCount) :
+    δ.diagram.presentation.map.vertex v ≠ iw := by
+  intro h
+  have hv := δ.diagram.presentation.map.vertexDefined v
+  rw [h] at hv
+  simp [Occurs, hfresh] at hv
+
+/-- Under the condition, the thesis's constellation has at each thesis label
+the star that Φ+φ has at the step's label. -/
+theorem DiagramOver.thesisContractionConstellation_agrees
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (fused : RawStar σ) {iw : Nat} (hfresh : δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀)
+    (w : δ.diagram.presentation.graph.ContractedVertices e₀) :
+    δ.thesisContractionConstellation e₀ fused iw
+        (δ.thesisContractionVertexLabel e₀ iw w) =
+      δ.withFusedStar fused (δ.shiftedContractionVertexLabel e₀ w) := by
+  cases w with
+  | inr _ =>
+      by_cases hloop : δ.diagram.presentation.graph.source e₀ =
+          δ.diagram.presentation.graph.target e₀
+      · simp [DiagramOver.thesisContractionConstellation,
+          DiagramOver.thesisContractionVertexLabel, hloop,
+          DiagramOver.withFusedStar, DiagramOver.shiftedContractionVertexLabel]
+      · simp [DiagramOver.thesisContractionConstellation,
+          DiagramOver.thesisContractionVertexLabel, hloop,
+          DiagramOver.withFusedStar, DiagramOver.shiftedContractionVertexLabel]
+  | inl v =>
+      obtain ⟨old, hs, ht⟩ := v
+      obtain ⟨hi, hi'⟩ := hun old hs ht
+      have hw := δ.vertex_ne_of_fresh hfresh old
+      by_cases hloop : δ.diagram.presentation.graph.source e₀ =
+          δ.diagram.presentation.graph.target e₀
+      · simp [DiagramOver.thesisContractionConstellation,
+          DiagramOver.thesisContractionVertexLabel, hloop, hi',
+          DiagramOver.withFusedStar, DiagramOver.shiftedContractionVertexLabel]
+      · simp [DiagramOver.thesisContractionConstellation,
+          DiagramOver.thesisContractionVertexLabel, hloop, hi, hi', hw,
+          DiagramOver.withFusedStar, DiagramOver.shiftedContractionVertexLabel]
+
+/-- **Thesis §49.33's step**, as a presented diagram: the step's diagram,
+relabelled by the thesis's labels, over the thesis's updated constellation.
+It has the same graph, rays and links as `contractEdgePresentedDiagram`. -/
+noncomputable def DiagramOver.thesisContractEdgePresentedDiagram
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀) :
+    PresentedDiagram
+      (δ.thesisContractionConstellation e₀
+        (δ.canonicalResidualRawStar e₀ u.substitution) iw) A :=
+  (δ.contractEdgePresentedDiagram hi ho hc e₀ u).relabelByRawStars
+    (fun w => δ.thesisContractionVertexLabel e₀ iw
+      ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w))
+    (fun _ => δ.thesisContractionConstellation_agrees e₀ _ hfresh hun _)
+
+/-- **Thesis §49.33's step**, over the α-quotient of the thesis's updated
+constellation. -/
+noncomputable def DiagramOver.thesisContractEdge
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀) :
+    DiagramOver
+      (quotientOfRaw (δ.thesisContractionConstellation e₀
+        (δ.canonicalResidualRawStar e₀ u.substitution) iw)) A :=
+  presentedDiagramOver
+    (δ.thesisContractEdgePresentedDiagram hi ho hc e₀ u hfresh hun)
+
+/-- The thesis's step is correct (ES2022 Def 2.23), because its equations are
+the step's. -/
+theorem DiagramOver.thesisContractEdge_correct2022
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀) :
+    (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).correct2022 :=
+  δ.contractEdge_correct2022 hi ho hc e₀ u
+
+/-- The thesis's step is ray-injective, because its ports are the step's. -/
+theorem DiagramOver.thesisContractEdge_rayInjective
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀) :
+    DiagramRayInjective (δ.thesisContractEdge hi ho hc e₀ u hfresh hun) :=
+  δ.contractEdge_rayInjective hi ho hc e₀ u
+
+/-- The thesis's step stays in the objective fragment, because its rays are
+the step's. -/
+theorem DiagramOver.thesisContractEdge_prefixOnly
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀) :
+    (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).ObjectivePrefixOnly :=
+  δ.contractEdge_prefixOnly hi ho hc e₀ u
+
+/-- A port is free after the thesis's step exactly when it is free after the
+step: the links are the same, and each label names the same star. -/
+theorem DiagramOver.thesisContractEdge_freePort_iff
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀)
+    (q : RayPort (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph) :
+    FreePort (δ.contractEdge hi ho hc e₀ u) q ↔
+      FreePort (δ.thesisContractEdge hi ho hc e₀ u hfresh hun) q := by
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let fused := δ.canonicalResidualRawStar e₀ u.substitution
+  have hstar :
+      quotientOfRaw (δ.thesisContractionConstellation e₀ fused iw)
+          (δ.thesisContractionVertexLabel e₀ iw (indices.vertex.forward q.vertex)) =
+        quotientOfRaw (δ.withFusedStar fused)
+          (δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward q.vertex)) := by
+    change Option.map alphaClassOfRaw _ = Option.map alphaClassOfRaw _
+    rw [δ.thesisContractionConstellation_agrees e₀ fused hfresh hun]
+  constructor
+  · rintro ⟨⟨s, hs, hlt⟩, hfree⟩
+    exact ⟨⟨s, hstar.trans hs, hlt⟩, hfree⟩
+  · rintro ⟨⟨s, hs, hlt⟩, hfree⟩
+    exact ⟨⟨s, hstar.symm.trans hs, hlt⟩, hfree⟩
+
+/-- The free ports of the old diagram correspond exactly to those of the
+thesis's step, as they do for the step (`contractEdgeFreePortIso`). -/
+noncomputable def DiagramOver.thesisContractEdgeFreePortIso
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀) :
+    IndexIso
+      {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
+      {q : RayPort
+         (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).diagram.presentation.graph //
+       FreePort (δ.thesisContractEdge hi ho hc e₀ u hfresh hun) q} :=
+  (δ.contractEdgeFreePortIso hi ho hc e₀ u).trans
+    ((IndexIso.identity _).subtypeIff _ _
+      (δ.thesisContractEdge_freePort_iff hi ho hc e₀ u hfresh hun))
+
+/-- The thesis's step keeps a diagram ready for another step. -/
+theorem DiagramOver.ContractionReady.thesisContractEdge
+    {δ : DiagramOver Ψ A}
+    (h : δ.ContractionReady)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀) :
+    (δ.thesisContractEdge h.rayInjective h.prefixOnly h.correct e₀ u
+      hfresh hun).ContractionReady :=
+  { correct := δ.thesisContractEdge_correct2022 _ _ _ e₀ u hfresh hun
+    rayInjective := δ.thesisContractEdge_rayInjective _ _ _ e₀ u hfresh hun
+    prefixOnly := δ.thesisContractEdge_prefixOnly _ _ _ e₀ u hfresh hun }
+
+/-- The thesis's step as the target of a `ContractionStep`. -/
+noncomputable def DiagramOver.ContractionStep.thesisTarget
+    {δ : DiagramOver Ψ A} (s : δ.ContractionStep)
+    {iw : Nat} (hfresh : δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared s.edge) :
+    DiagramOver
+      (quotientOfRaw (δ.thesisContractionConstellation s.edge
+        (δ.canonicalResidualRawStar s.edge s.unifier.substitution) iw)) A :=
+  δ.thesisContractEdge s.ready.rayInjective s.ready.prefixOnly s.ready.correct
+    s.edge s.unifier hfresh hun
+
+/-- **Without the condition, a non-loop's update strands an occurrence.** If
+an untouched occurrence shares a contracted template, the thesis's label for
+it names no star of the updated constellation. -/
+theorem DiagramOver.thesisContraction_strands
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (fused : RawStar σ) {iw : Nat} (hfresh : δ.raw iw = none)
+    (hne : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (hvs : v ≠ δ.diagram.presentation.graph.source e₀)
+    (hvt : v ≠ δ.diagram.presentation.graph.target e₀)
+    (hshared : δ.diagram.presentation.map.vertex v =
+        δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e₀) ∨
+      δ.diagram.presentation.map.vertex v =
+        δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.target e₀)) :
+    ¬ Occurs (δ.thesisContractionConstellation e₀ fused iw)
+      (δ.thesisContractionVertexLabel e₀ iw (.inl ⟨v, hvs, hvt⟩)) := by
+  have hw := δ.vertex_ne_of_fresh hfresh v
+  simp [Occurs, DiagramOver.thesisContractionConstellation,
+    DiagramOver.thesisContractionVertexLabel, hne, hw, hshared]
+
+/-- **Without the condition, a self-loop's update rewrites an occurrence.** If
+an untouched occurrence shares the contracted template, the thesis's update
+gives it the fused star in place of its own. -/
+theorem DiagramOver.thesisContraction_rewrites
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (fused : RawStar σ) (iw : Nat)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (hvs : v ≠ δ.diagram.presentation.graph.source e₀)
+    (hvt : v ≠ δ.diagram.presentation.graph.target e₀)
+    (hshared : δ.diagram.presentation.map.vertex v =
+      δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e₀)) :
+    δ.thesisContractionConstellation e₀ fused iw
+        (δ.thesisContractionVertexLabel e₀ iw (.inl ⟨v, hvs, hvt⟩)) = some fused := by
+  simp [DiagramOver.thesisContractionConstellation,
+    DiagramOver.thesisContractionVertexLabel, hloop, hshared]
+
+end TranscendentalSyntax.SourceStellar

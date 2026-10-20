@@ -28,6 +28,7 @@ import TranscendentalSyntax.ContractionCorrectness
 import TranscendentalSyntax.ContractionIteration
 import TranscendentalSyntax.ContractionFreePorts
 import TranscendentalSyntax.ContractionStep
+import TranscendentalSyntax.ContractionThesisUpdate
 import TranscendentalSyntax.FinitePrincipalMGUExistence
 import TranscendentalSyntax.ContractionPrincipalSolution
 import TranscendentalSyntax.ScopedElementaryUnification
@@ -66,6 +67,5 @@ import TranscendentalSyntax.TrackBTemplateFanIso
 import TranscendentalSyntax.TrackBLinkIncidence
 import TranscendentalSyntax.TrackBTemplateExactCensus
 import TranscendentalSyntax.TrackBTemplateFanFreePort
-
 import TranscendentalSyntax.TrackBTemplateQualifiedFibre
 import TranscendentalSyntax.TrackBTemplateFreeCorrespondence
