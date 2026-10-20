@@ -228,6 +228,64 @@ theorem jointEquationsSolvable : δ.equationsSolvable := by
     subst e
     rfl
 
+/-- Both indexed source equations constrain the free axiom-star
+template variables through the SAME cut-star root. Every common
+solution therefore identifies the two scopes, not just a chosen
+candidate substitution. This is the variable-coherence obligation
+needed before comparing a residual two-ray STAR to the independently
+translated one-star reduct. -/
+theorem allSolutionsShareRoot
+    (θ : Fin 3 → Nat → ScopedTerm computationalSignature (Fin 3))
+    (hθ : ∀ e, ScopedEquation.Satisfied θ (δ.underlyingEquation e)) :
+    θ (0 : Fin 3) 0 = θ (1 : Fin 3) 0 := by
+  have h0 := hθ (0 : Fin 2)
+  have h1 := hθ (1 : Fin 2)
+  change
+    ScopedTerm.app (.plain 0) (fun (_ : Fin 1) =>
+      ScopedTerm.app (.plain 5)
+        (fun (_ : Fin 1) => θ (0 : Fin 3) 0)) =
+    ScopedTerm.app (.plain 0) (fun (_ : Fin 1) =>
+      ScopedTerm.app (.plain 5)
+        (fun (_ : Fin 1) => θ (2 : Fin 3) 0)) at h0
+  change
+    ScopedTerm.app (.plain 0) (fun (_ : Fin 1) =>
+      ScopedTerm.app (.plain 7)
+        (fun (_ : Fin 1) => θ (1 : Fin 3) 0)) =
+    ScopedTerm.app (.plain 0) (fun (_ : Fin 1) =>
+      ScopedTerm.app (.plain 7)
+        (fun (_ : Fin 1) => θ (2 : Fin 3) 0)) at h1
+  have h0' : θ (0 : Fin 3) 0 = θ (2 : Fin 3) 0 := by
+    have hOuter :
+        (fun (_ : Fin 1) =>
+          ScopedTerm.app (.plain 5)
+            (fun (_ : Fin 1) => θ (0 : Fin 3) 0)) =
+        (fun (_ : Fin 1) =>
+          ScopedTerm.app (.plain 5)
+            (fun (_ : Fin 1) => θ (2 : Fin 3) 0)) := by
+      injection h0 with hf
+    have hInner := congrFun hOuter (0 : Fin 1)
+    have hArgs :
+        (fun (_ : Fin 1) => θ (0 : Fin 3) 0) =
+        (fun (_ : Fin 1) => θ (2 : Fin 3) 0) := by
+      injection hInner with hf
+    exact congrFun hArgs (0 : Fin 1)
+  have h1' : θ (1 : Fin 3) 0 = θ (2 : Fin 3) 0 := by
+    have hOuter :
+        (fun (_ : Fin 1) =>
+          ScopedTerm.app (.plain 7)
+            (fun (_ : Fin 1) => θ (1 : Fin 3) 0)) =
+        (fun (_ : Fin 1) =>
+          ScopedTerm.app (.plain 7)
+            (fun (_ : Fin 1) => θ (2 : Fin 3) 0)) := by
+      injection h1 with hf
+    have hInner := congrFun hOuter (0 : Fin 1)
+    have hArgs :
+        (fun (_ : Fin 1) => θ (1 : Fin 3) 0) =
+        (fun (_ : Fin 1) => θ (2 : Fin 3) 0) := by
+      injection hInner with hf
+    exact congrFun hArgs (0 : Fin 1)
+  exact h0'.trans h1'.symm
+
 /-- Source-2022 correctness means jointly solvable diagram equations.
 It does NOT imply saturation or that this diagram is an execution. -/
 theorem correct2022 : δ.correct2022 := jointEquationsSolvable
