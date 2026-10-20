@@ -1,6 +1,7 @@
 import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.RayInjectivity
 import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.Actualisation
 
 /-!
 # Track D — a shared contextual test as actual source stellar diagrams
@@ -409,5 +410,87 @@ before any claim that a whole execution's saturated outputs differ. -/
 theorem fixedDiagramCorrectnessSeparation :
     (diagram false).correct2020 ∧ ¬ (diagram true).correct2022 :=
   ⟨independentCorrect2020, sharedNotCorrect2022⟩
+
+
+/-!
+## Principal whole-diagram solution and witnessed residual
+
+The two ground constraints not only have a solution: their displayed
+substitution is most general in the actual occurrence-scoped calculus.
+No assumption about the arbitrary-arity source MGU solver is needed.
+-/
+
+/-- Every competing solution of the actual source diagram fixes X to a. -/
+private theorem anyIndependentSolutionX
+    (η : V → Nat → ScopedTerm σ V)
+    (hη : ∀ e, ScopedEquation.Satisfied η
+      ((diagram false).underlyingEquation e)) :
+    η 0 0 = groundA := by
+  have hp := hη (0 : Fin 2)
+  rw [sourceEquationP] at hp
+  simp [ScopedEquation.Satisfied, equationP, ScopedTerm.subst] at hp
+  exact (congrFun hp (0 : Fin 1)).trans (groundASubst η)
+
+/-- Every competing solution fixes the independent Y to b. -/
+private theorem anyIndependentSolutionY
+    (η : V → Nat → ScopedTerm σ V)
+    (hη : ∀ e, ScopedEquation.Satisfied η
+      ((diagram false).underlyingEquation e)) :
+    η 0 1 = groundB := by
+  have hq := hη (1 : Fin 2)
+  rw [sourceEquationQ] at hq
+  simp [ScopedEquation.Satisfied, equationQ, ScopedTerm.subst] at hq
+  exact (congrFun hq (0 : Fin 1)).trans (groundBSubst η)
+
+/-- A genuine principal solution of both source-edge equations. -/
+def principalIndependent : (diagram false).PrincipalProblemSolution where
+  substitution := independentWitness
+  solves := independentCorrect2022
+  principal := by
+    intro η hη
+    refine ⟨η, ?_⟩
+    intro v x
+    change η v x = ScopedTerm.subst η (independentWitness v x)
+    simp only [independentWitness]
+    split_ifs with h0 h1
+    · rcases h0 with ⟨hv, hx⟩
+      have hve : v = (0 : V) := Fin.ext hv
+      subst v
+      subst x
+      exact (anyIndependentSolutionX η hη).trans
+        (groundASubst η).symm
+    · rcases h1 with ⟨hv, hx⟩
+      have hve : v = (0 : V) := Fin.ext hv
+      subst v
+      subst x
+      exact (anyIndependentSolutionY η hη).trans
+        (groundBSubst η).symm
+    · rfl
+
+/-- The neutral c-port really is a source-indexed free-ray witness,
+not a free symbol invented by a model-level residual projection. -/
+private def cFreeRay : (diagram false).FreeRayWitness where
+  port := ⟨(0 : Fin 3), 2⟩
+  ray := {
+    count := 3
+    star := centre false
+    found := by rfl
+    index := 2
+  }
+  position_eq := rfl
+  free := freeC false
+
+/-- Source Definition 2.23 actualisation of c under the principal
+whole-diagram solution is exactly the same neutral ground c-ray. -/
+theorem independentPrincipalActualisesC :
+    principalIndependent.actualiseAt cFreeRay =
+      ScopedTerm.fromTerm (0 : Fin 3) c := by
+  change ScopedTerm.subst independentWitness
+      (ScopedTerm.fromTerm (0 : Fin 3) c) =
+    ScopedTerm.fromTerm (0 : Fin 3) c
+  simp [c, ScopedTerm.fromTerm, ScopedTerm.subst]
+  all_goals
+    funext i
+    exact Fin.elim0 i
 
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
