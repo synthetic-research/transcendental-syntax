@@ -1,5 +1,30 @@
 # Track B1.0 — execution-output identity and counting
 
+## October 20 exact qualified source-output contrast — Lean-verified
+
+**New formal result:** the two full, explicitly chosen source-domain
+output-fibre carriers disagree in cardinality for the **same** ground
+constellation `[a,+c]+[-c]₁+[-c]₂`, although their principal
+ground output *value* is identical.
+
+| Chosen source admissibility/saturation policy | Exact qualified, distinct source-diagram classes | Residual ray value |
+| --- | ---: | --- |
+| 2020-style occurrence ray-injective | **2**: the two distinct one-edge source classes | `a` for both |
+| 2022-style source-template ray-link graph simple | **1**: the unique two-edge fan source class | `a` |
+
+**Lean file** [`TrackBTemplateQualifiedFibre.lean`](../TranscendentalSyntax/TrackBTemplateQualifiedFibre.lean), commit [`a2db80fd`](https://github.com/synthetic-research/transcendental-syntax/commit/a2db80fd82a24943e27e72b78cf1b80f957bdfe7), [full GitHub Actions #39437425976](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39437425976) **passed**:
+
+1. `fanEveryPrincipalActualisesGroundA` proves **any** principal global unifier of the canonical fan leaves its free neutral ground ray `a` unchanged. `fanEveryPrincipalEveryFreeRayActualisesGroundA` extends this to every actual free-ray lookup witness, using the verified **exactly one** occurrence-free port.
+2. `TemplateQualifiedGroundA` defines an **independently specified** candidate source-class-indexed carrier for globally template-simple-saturated, correct2022 diagram classes having a representative with an actual principal whole-equation solution and a free ground-`a` output. The representative/unifier/ray are *existential evidence*, **not** additional output indices.
+3. `templateQualifiedGroundA_iff_fan` is an **unbounded iff characterization**: a class satisfies this qualification exactly when it equals the canonical common two-link fan's source class. `TemplateGroundWitness` is nonempty and subsingleton; no exhaustive finite candidate list is supplied.
+4. `noInjectiveRayQualifiedToTemplateQualified` proves there is **no injection from the complete two-element ray-injective qualified source-carrier to the complete one-element template-simple qualified source-carrier**. Thus changing the admissibility domain changes source-witness multiplicity even if one keeps the same diagram-class quotient and the same ground output value.
+
+**Published source distinction, verified directly from Eng–Seiller 2022:** [Definition 2.27](https://arxiv.org/pdf/2207.08465) displays `Ex` as a collection of actualisations indexed by correct saturated diagrams using set-comprehension notation, then explicitly motivates indexed normal forms and quantitative multiplicities. [Definition 5.1](https://arxiv.org/pdf/2207.08465) tests `|Ex|=1`. The text does **not** fully formalize equivalence among raw presentations, source-labelled diagram isomorphism classes, histories, and equal-output indices.
+
+**Consequently:** This is a **source-calibrated two-versus-one counting theorem**, **not** an assertion that the published unrestricted 2022 `Ex` has cardinality one or that the 2020 paper's `Ex` has cardinality two. In particular, the published output-occurrence quotient and general principal-output descent through all representatives remain open. The canonical fan's local all-MGU result does not magically establish that general descent. This matches Issue #62's requirement to distinguish the domain from the output index policy.
+
+---
+
 **Status (verified 2026-10-20):** The fixed ground constellation has an exact **two-class** saturated source census in the selected ES2020 ray-injective fragment and an exact **one-class** saturated source census in the separately selected ES2022-style template-simple fragment. `TrackBTemplateExactCensus.lean` proves all template-simple saturated classes are the canonical fan via an explicit labelled graph isomorphism ([Lean CI #39423829614](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39423829614)). This is a candidate-source-domain comparison, **not** an established count for published unrestricted `Ex`. Earlier milestones marked pending below are historical.
 
 **Tracking:** #58 Gate B1.0, #62; supporting #12–#13. Source ambiguities remain tracked in #30.
