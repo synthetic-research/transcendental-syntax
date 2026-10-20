@@ -1470,6 +1470,47 @@ theorem anyRayInjectiveVertexLabels_injective
     | refl _ => rfl
     | step e _ _ => exact (noEdge e).elim
 
+/-- The global source-template label injection yields an EXACT
+UNBOUNDED graph-size consequence: every connected ray-injective
+diagram over the valid atomic MLL cut has at most THREE vertices.
+In particular, any attempted repetition of an input template
+cannot yield an arbitrarily larger execution witness.
+
+We prove the elementary 4-to-3 pigeonhole argument directly, so
+the graph-size bound is a theorem rather than a search cutoff. -/
+theorem anyRayInjectiveVertexCount_le_three
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε) :
+    ε.diagram.presentation.graph.vertexCount ≤ 3 := by
+  by_contra h
+  have h4 : 4 ≤ ε.diagram.presentation.graph.vertexCount := by omega
+  let v0 : Fin ε.diagram.presentation.graph.vertexCount :=
+    ⟨0, by omega⟩
+  let v1 : Fin ε.diagram.presentation.graph.vertexCount :=
+    ⟨1, by omega⟩
+  let v2 : Fin ε.diagram.presentation.graph.vertexCount :=
+    ⟨2, by omega⟩
+  let v3 : Fin ε.diagram.presentation.graph.vertexCount :=
+    ⟨3, by omega⟩
+  have hinj := anyRayInjectiveVertexLabels_injective ε hi
+  have hb0 := anyPresentationVertexTemplate ε v0
+  have hb1 := anyPresentationVertexTemplate ε v1
+  have hb2 := anyPresentationVertexTemplate ε v2
+  have hb3 := anyPresentationVertexTemplate ε v3
+  have dne (a b : Fin ε.diagram.presentation.graph.vertexCount)
+      (hab : a.val ≠ b.val) :
+      ε.diagram.presentation.map.vertex a ≠
+        ε.diagram.presentation.map.vertex b := by
+    intro heq
+    exact hab (congrArg Fin.val (hinj heq))
+  have h01 := dne v0 v1 (by decide)
+  have h02 := dne v0 v2 (by decide)
+  have h03 := dne v0 v3 (by decide)
+  have h12 := dne v1 v2 (by decide)
+  have h13 := dne v1 v3 (by decide)
+  have h23 := dne v2 v3 (by decide)
+  omega
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
