@@ -57,16 +57,22 @@ private theorem path_subst_fixed
       simp only [PathTerm.toSource, SourceStellar.Term.subst]
       apply congrArg (SourceStellar.Term.app (.plain 2))
       funext i
-      by_cases hi : i.val = 0
-      · simp [hi, Branch.sourceConstant, SourceStellar.Term.subst]
-      · simpa [hi] using ih
+      have hi : i = (0 : Fin 2) ∨ i = (1 : Fin 2) := by omega
+      rcases hi with h | h
+      · subst i
+        simp [Branch.sourceConstant, SourceStellar.Term.subst]
+      · subst i
+        simpa [Branch.sourceConstant, SourceStellar.Term.subst] using ih
   | right tail ih =>
       simp only [PathTerm.toSource, SourceStellar.Term.subst]
       apply congrArg (SourceStellar.Term.app (.plain 2))
       funext i
-      by_cases hi : i.val = 0
-      · simp [hi, Branch.sourceConstant, SourceStellar.Term.subst]
-      · simpa [hi] using ih
+      have hi : i = (0 : Fin 2) ∨ i = (1 : Fin 2) := by omega
+      rcases hi with h | h
+      · subst i
+        simp [Branch.sourceConstant, SourceStellar.Term.subst]
+      · subst i
+        simpa [Branch.sourceConstant, SourceStellar.Term.subst] using ih
 
 /-- A nontrivial source matching witness: an axiom ray at any finite
 left/right address p_v(path(X)) is dual to the negative *root* cut
