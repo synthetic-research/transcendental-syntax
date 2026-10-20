@@ -100,25 +100,28 @@ private def θquery (n : Nat) : Term σ :=
 do not affect the empty-arity zero constructor. -/
 @[simp] private theorem zero_rename (ρ : Nat → Nat) :
     Term.rename ρ zero = zero := by
-  change Term.app (.plain 2)
-      (fun j => Term.rename ρ (Fin.elim0 j)) =
-    Term.app (.plain 2) Fin.elim0
-  apply congrArg (Term.app (.plain 2))
+  change Term.app (.plain 2 : Head σ)
+      (fun j : Fin 0 => Term.rename ρ (Fin.elim0 j)) =
+    Term.app (.plain 2 : Head σ) (fun j : Fin 0 => Fin.elim0 j)
+  apply congrArg (Term.app (.plain 2 : Head σ))
   funext j
   exact Fin.elim0 j
 
 @[simp] private theorem zero_subst (θ : Nat → Term σ) :
     Term.subst θ zero = zero := by
-  change Term.app (.plain 2)
-      (fun j => Term.subst θ (Fin.elim0 j)) =
-    Term.app (.plain 2) Fin.elim0
-  apply congrArg (Term.app (.plain 2))
+  change Term.app (.plain 2 : Head σ)
+      (fun j : Fin 0 => Term.subst θ (Fin.elim0 j)) =
+    Term.app (.plain 2 : Head σ) (fun j : Fin 0 => Fin.elim0 j)
+  apply congrArg (Term.app (.plain 2 : Head σ))
   funext j
   exact Fin.elim0 j
 
 @[simp] private theorem zero_opposite : Term.opposite zero = zero := by
   apply PlainTerm.opposite_eq
-  exact PlainTerm.app 2 Fin.elim0 (fun j => Fin.elim0 j)
+  change PlainTerm (Term.app (.plain 2 : Head σ)
+    (fun j : Fin 0 => Fin.elim0 j))
+  exact PlainTerm.app 2 (fun j : Fin 0 => Fin.elim0 j)
+    (fun j : Fin 0 => Fin.elim0 j)
 
 @[simp] private theorem suc_rename (ρ : Nat → Nat) (t : Term σ) :
     Term.rename ρ (suc t) = suc (Term.rename ρ t) := rfl
