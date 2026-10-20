@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ContractionPrincipalSolution
-import TranscendentalSyntax.Paper2022ActualisationValueBridge
+import TranscendentalSyntax.ContractionFreePortValues
 
 /-!
 # Track A2 — scope-sensitive actualisation
@@ -306,11 +306,11 @@ theorem DiagramOver.paper2022ScopeBack_actualFreeRay
   let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
   have hqdecode : δ.canonicalPortDecode e₀ indices q.val = some p.val :=
     Classical.choose_spec
-      (δ.paper2022_all_original_free_rays_survive hi ho hc e₀ u p)
+      (δ.contractEdge_original_free_rays_survive hi ho hc e₀ u p)
   by_cases hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀
   · obtain ⟨j, hdecode, _⟩ :=
-      δ.paper2022FusedFreeRay_selectedPrincipal e₀ u p hv
+      δ.fusedFreeRay_selectedPrincipal e₀ u p hv
     have hport : q.val =
         (⟨indices.vertex.backward (.inr ()), j.val⟩ :
           RayPort Δ.diagram.presentation.graph) :=
@@ -321,7 +321,7 @@ theorem DiagramOver.paper2022ScopeBack_actualFreeRay
     change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
         (Δ.freeRayTerm q) =
       ScopedTerm.subst u.substitution (δ.freeRayTerm p)
-    have hsource := δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p hv
+    have hsource := δ.contractEdge_fusedForward_freeRayTerm hi ho hc e₀ u p hv
     rw [hsource, hvertex]
     exact δ.paper2022ScopeBack_fused_term e₀ u
       (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
@@ -348,7 +348,7 @@ theorem DiagramOver.paper2022ScopeBack_actualFreeRay
     change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
         (Δ.freeRayTerm q) =
       ScopedTerm.subst u.substitution (δ.freeRayTerm p)
-    have hsource := δ.paper2022UntouchedForward_freeRayTerm hi ho hc e₀ u p hv'
+    have hsource := δ.contractEdge_untouchedForward_freeRayTerm hi ho hc e₀ u p hv'
     rw [hsource, hvertex]
     change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
         (ScopedTerm.fromTerm (indices.vertex.backward (.inl old))
@@ -423,15 +423,15 @@ theorem DiagramOver.paper2022_one_edge_actualisation_scopeBack
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
     ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
-      ((δ.paper2022Residual_principal_of_one_edge
+      ((δ.contractEdge_principal_of_one_edge
         hi ho hc e₀ u hcount).actualisation q) =
       (δ.selectedPrincipal_full_of_one_edge e₀ hcount u).actualisation p := by
   let Δ := δ.contractEdge hi ho hc e₀ u
   let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
-  have hid := δ.paper2022Residual_one_edge_actualisation
+  have hid := δ.contractEdge_one_edge_actualisation
     hi ho hc e₀ u hcount p
   change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
-      ((δ.paper2022Residual_principal_of_one_edge
+      ((δ.contractEdge_principal_of_one_edge
         hi ho hc e₀ u hcount).actualisation q) =
     ScopedTerm.subst u.substitution (δ.freeRayTerm p)
   rw [hid]

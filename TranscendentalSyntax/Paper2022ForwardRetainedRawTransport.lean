@@ -136,7 +136,7 @@ theorem DiagramOver.paper2022ForwardScope_retainedSide_raw
     else Δ.diagram.presentation.graph.source e
   let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
   let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-  let fused := δ.canonicalResidualRawStar e₀ u.substitution
+  let fused := δ.fusedRawStar e₀ u.substitution
   let r := c.selectedRay e side
   let traced := δ.canonicalTracedRetainedRay hi e₀ indices u.substitution e side
   let oldRay := δ.oldEdgeSideIndexedRay oldEdge side
@@ -238,14 +238,14 @@ theorem DiagramOver.paper2022ForwardScope_retainedSide_raw
         δ.diagram.presentation.map.vertex p.vertex + 1
       rw [hwOld, indices.vertex.rightInv]
       rfl
-    let rawOld := δ.paper2022OldEdgeSideRay fused oldEdge side
+    let rawOld := δ.retainedTemplateEdgeSideRay fused oldEdge side
     let atLabel : IndexedRay (δ.withFusedStar fused) (c.label w) :=
       hlabel.symm ▸ rawOld
     have hchosen : r.value = rawOld.value := by
       calc
         r.value = atLabel.value := IndexedRay.value_eq_of_position r atLabel (by
           rw [hpos, IndexedRay.transportSource_position hlabel.symm rawOld,
-            δ.paper2022OldEdgeSideRay_position]
+            δ.retainedTemplateEdgeSideRay_position]
           exact hposition)
         _ = rawOld.value := IndexedRay.transportSource_value hlabel.symm rawOld
     have hforward : ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)

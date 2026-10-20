@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Paper2022PrincipalInstanceBridge
-import TranscendentalSyntax.PrincipalRayErasureProvenance
+import TranscendentalSyntax.ContractionRemainder
 
 /-!
 # Track A2 — retained-edge equation transport
