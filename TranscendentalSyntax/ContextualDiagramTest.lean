@@ -1562,4 +1562,109 @@ private theorem edgeCentrePortPosition (share : Bool)
     have hpos := selectedCentreRayPosition share ε r hselected
     rwa [positionAfterCast ε.raw ht (ε.diagram.presentation.map.edge e).right] at hpos
 
+
+/-!
+## Universal two-edge bound from central occurrence-port injectivity
+
+Since every edge touches the unique centre, give each edge the index
+of its centre-side port. This is injective by diagram ray-injectivity.
+Only two indices (p and q) can be selected, hence three distinct
+edges cannot exist. The proof does not impose a search bound.
+-/
+
+private def centreEdgePort
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) : Nat :=
+  if ε.diagram.presentation.graph.source e = root then
+    (ε.diagram.presentation.map.edge e).left.index.val
+  else
+    (ε.diagram.presentation.map.edge e).right.index.val
+
+private theorem centreEdgePortSmall (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    centreEdgePort ε root e = 0 ∨ centreEdgePort ε root e = 1 := by
+  rcases edgeCentrePortPosition share ε hi root hr e with h | h
+  · simpa [centreEdgePort, h.1] using h.2
+  · have hs : ε.diagram.presentation.graph.source e ≠ root := by
+      intro hsrc
+      have ht := targetTestOfSourceCentre share ε e (by
+        rw [hsrc]
+        exact hr)
+      rw [h.1, hr] at ht
+      rcases ht with h | h <;> cases h
+    simpa [centreEdgePort, hs] using h.2
+
+private theorem centreEdgePortUsed (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    PortUsedBy ε ⟨root, centreEdgePort ε root e⟩ e := by
+  by_cases hsrc : ε.diagram.presentation.graph.source e = root
+  · exact Or.inl (by
+      simp [DiagramPresentation.leftPort, centreEdgePort, hsrc])
+  · have ht := (arbitraryDiagramEveryEdgeTouchesCentre
+      share ε hi root hr e).resolve_left hsrc
+    exact Or.inr (by
+      simp [DiagramPresentation.rightPort, centreEdgePort, hsrc, ht])
+
+private theorem centreEdgePortInjective (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0) :
+    Function.Injective (centreEdgePort ε root) := by
+  intro e f h
+  have he := centreEdgePortUsed share ε hi root hr e
+  have hf := centreEdgePortUsed share ε hi root hr f
+  have he' : PortUsedBy ε ⟨root, centreEdgePort ε root f⟩ e := by
+    simpa only [h] using he
+  exact hi _ e f he' hf
+
+/-- Arbitrary finite connected ray-injective diagrams containing a
+centre have at most two edges. This follows from an injective map
+from the edge identities to the TWO selected centre ports; no
+enumeration cutoff or graph-generation premise is used. -/
+theorem arbitraryConnectedDiagramAtMostTwoEdges (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0) :
+    ε.diagram.presentation.graph.edgeCount ≤ 2 := by
+  by_contra h
+  have hn : 3 ≤ ε.diagram.presentation.graph.edgeCount := by omega
+  let e0 : Fin ε.diagram.presentation.graph.edgeCount := ⟨0, by omega⟩
+  let e1 : Fin ε.diagram.presentation.graph.edgeCount := ⟨1, by omega⟩
+  let e2 : Fin ε.diagram.presentation.graph.edgeCount := ⟨2, by omega⟩
+  have h01 : e0 ≠ e1 := by
+    intro h
+    have hv := congrArg Fin.val h
+    simp [e0, e1] at hv
+  have h02 : e0 ≠ e2 := by
+    intro h
+    have hv := congrArg Fin.val h
+    simp [e0, e2] at hv
+  have h12 : e1 ≠ e2 := by
+    intro h
+    have hv := congrArg Fin.val h
+    simp [e1, e2] at hv
+  have inj := centreEdgePortInjective share ε hi root hr
+  have h0 := centreEdgePortSmall share ε hi root hr e0
+  have h1 := centreEdgePortSmall share ε hi root hr e1
+  have h2 := centreEdgePortSmall share ε hi root hr e2
+  rcases h0 with h0 | h0 <;>
+    rcases h1 with h1 | h1 <;>
+    rcases h2 with h2 | h2
+  all_goals
+    first
+    | exact h01 (inj (h0.trans h1.symm))
+    | exact h02 (inj (h0.trans h2.symm))
+    | exact h12 (inj (h1.trans h2.symm))
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
