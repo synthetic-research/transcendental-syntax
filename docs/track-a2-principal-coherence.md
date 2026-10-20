@@ -240,3 +240,31 @@ The reconstruction criterion and every new forward-scope, selected-edge, free-po
 **Remaining proof after compilation:** eliminate `Paper2022RetainedRawTransport` from the final statement by proving literal transport of both actual surviving linked-edge endpoint terms under `paper2022ForwardScope`. This must use the real finite ray ports and the untouched-source policy, not a globally inverted `τ`, not the conditional theorem itself, and not a whole-problem principal output comparison used as a premise. All loop and parallel-edge identities remain in the Fin-indexed linked edge problem.
 
 Only once all these theorems are compiler-verified AND linked transport is source-derived does Gate A2 reach mutual principal-instance/joint-behaviour equivalence. The separately scoped execution-level ES2022 Theorem 2.25 and occurrence multiplicity require their own comparison.
+
+
+## Retained linked-edge proof candidate and external joint-output closure — latest
+
+### Source proof candidate
+
+`Paper2022ForwardRetainedRawTransport.lean` has been committed and imported at the root. It contains the proposed discharge of the last source gate `Paper2022RetainedRawTransport`. The proof is **not based on** the implication `τ(a)=τ(b) ⇒ a=b` (which is false globally).
+
+For each surviving actual indexed graph edge `e` and both `side : Bool`, the new proof analyzes the true contracted vertex of the old occurrence-linked port:
+
+1. **Fused endpoint.** The selected source ray `c.selectedRay e side` is shown to equal the traced canonical ray using the existing vertexwise `paper2022InstanceRelabelling_coherentValue`, whose fused vertex instance is identity. The traced ray's previously proved value is the source reification of `u(oldEdgeSideScopedTerm)`. The forward map at the old endpoint is exactly `S(u(oldEdgeSideScopedTerm))` (with the old occurrence-variable code), and reembedding equals that reified raw ray.
+2. **Untouched endpoint.** The actual new source ray is identified with the OLD indexed source ray, using `canonicalTracedRetainedRay_port`, `canonicalPortDecode_untouched`, and `IndexedRay.value_eq_of_position`. The proof explicitly uses both the old source-template label and finite ray position. The forward map retains exactly the local old variables at the surviving new vertex.
+3. **Full underlying equation.** A new heterogeneous erasure-commutation theorem, together with the already-proved plainness of a principal selected-edge unifier, erases the two full-colour raw equalities. This yields literal forward images of each surviving old equation side equal to the actual new residual equation sides; **both endpoints are proven** and linked edge identities are preserved.
+4. **Reverse instance.** The existing cross-scope principal factorization and `paper2022Principal_reverseInstance_of_retained_source` then produce `paper2022Principal_reverseInstance_source`, with no ad hoc source transport hypotheses and one substitution across all real free ports.
+
+### Output-level closure candidate
+
+`Paper2022ExternalJointCoherence.lean` combines the already verified forward common-instance theorem with the new source-derived reverse principal-instance candidate. Its `paper2022Principal_actualisations_mutual_fusedInstances_source` yields mutually factoring families in the literal fused term scope. Its `paper2022Principal_externalJointBehaviour_iff_source` goes further: for **every external variable scope `W` and every complete target family indexed by actual old free-ray ports**, external joint realizability is equivalent before and after genuine nondeleting contraction.
+
+A *single heterogeneous substitution* applies to every real free-ray occurrence on each side. The statement therefore preserves variable-sharing correlations; it is not independent equality of marginal value sets, alpha-equivalence on arbitrary terms, or equality of execution witness multiplicities.
+
+### Compiler status (DO NOT overclaim)
+
+The source-derived linked-edge theorem and external joint-behaviour theorem are **committed candidate proofs, not yet Lean-verified**. Github Actions has a significant queued-run backlog.
+
+An earlier attempt exposed an elaboration problem in the conditional reverse reconstruction criterion at its chained `calc` expression (workflow [39279112017](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39279112017)). The current branch replaces that `calc` with explicit typed transitivity lemmas. This repair and all downstream source reconstruction files require a clean new Lean run. The last **independently green** continuation result remains the heterogeneous principal factorization ([39277844122](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39277844122)).
+
+Until a fully green root import and axiom audit for the actual current branch head, none of the above source-derived bidirectional claims is asserted as an established theorem. PR #68 remains draft, Issue #61 remains open, and no unrestricted ES2022 Theorem 2.25 / execution multiplicity claim follows even if the scoped output theorem passes.
