@@ -21,6 +21,7 @@ theorem templateFan_only_free
     p = ⟨(0 : Fin 3), 0⟩ := by
   obtain ⟨⟨s, hs, hlt⟩, hnot⟩ := hp
   rcases p with ⟨v, k⟩
+  change k < s.1 at hlt
   have hv : v = (0 : Fin 3) ∨ v = (1 : Fin 3) ∨
       v = (2 : Fin 3) := by
     have hb := v.isLt
