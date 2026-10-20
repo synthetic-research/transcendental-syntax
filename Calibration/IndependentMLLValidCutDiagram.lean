@@ -2093,6 +2093,48 @@ theorem restrictedSaturated_unique
       (sourceDiagram_eq_of_iso isomorphism).symm
     _ = restrictedDiagram.val := rfl
 
+/-- A complete classification of saturation, not just a proof
+that the exhibited atomic path is saturated: a restricted diagram is
+saturated IFF it represents the very same SOURCE quotient class as
+the independent three-star/two-link atomic-cut path. -/
+theorem restrictedSaturated_iff_complete
+    (d : RayInjectiveDiagram (quotientOfRaw Φ) computationalSelected) :
+    RayInjectiveSaturated d ↔
+      d.val = restrictedDiagram.val := by
+  constructor
+  · exact restrictedSaturated_unique d
+  · intro h
+    have heq : d = restrictedDiagram := Subtype.ext h
+    rw [heq]
+    exact restrictedSaturated
+
+/-- EXACTLY ONE maximal source-diagram quotient class exists in the
+ray-injective fragment of this atomic MLL input. This quantifies
+over arbitrary connected finite graphs and arbitrary alpha-equivalent
+presentations. It counts quotient classes, not raw graph enumerations
+or the paper's unrestricted 2022 execution witnesses. -/
+theorem exactlyOneRestrictedSaturated :
+    ∃! d : RayInjectiveDiagram (quotientOfRaw Φ) computationalSelected,
+      RayInjectiveSaturated d := by
+  refine ⟨restrictedDiagram, restrictedSaturated, ?_⟩
+  intro d hd
+  exact Subtype.ext (restrictedSaturated_unique d hd)
+
+/-- An arbitrary representative of the UNIQUE restricted saturated
+diagram is a genuine labelled graph isomorph of the independently
+constructed complete atomic-cut path; this preserves vertices,
+both edge identities, source-star labels and ray port identities. -/
+theorem anyRestrictedSaturated_isomorphic
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε)
+    (hs : RayInjectiveSaturated
+      ⟨sourceDiagramOf ε, hi⟩) :
+    Nonempty (DiagramOverIso ε δ) := by
+  have h := restrictedSaturated_unique
+    (⟨sourceDiagramOf ε, hi⟩ :
+      RayInjectiveDiagram (quotientOfRaw Φ) computationalSelected) hs
+  exact Quotient.exact h
+
 /-- The free-port proofs can be packaged as genuine indexed
 source free-ray witnesses, including exact raw star lookup and ray
 position—not just coincidentally equal ray expressions. -/
