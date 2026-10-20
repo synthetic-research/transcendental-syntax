@@ -453,6 +453,23 @@ theorem notPermissivelySaturated :
     ¬ StructurallySaturated (sourceDiagramOf δ) :=
   not_structurallySaturated_of_edge δ (0 : Fin 2)
 
+/-- Precisely what the valid atomic MLL redex establishes about
+source execution *interfaces*, prior to selecting a saturated
+execution diagram: dual edges are jointly correct and ray-injective,
+the two surviving axiom ports are genuinely free, and the same
+two-edge diagram is NOT maximal in the unrestricted permissive class.
+
+This keeps the 2022 permissive and the 2020/thesis ray-injective
+selection contracts apart. There is no claim of a full execution
+normal-form equality or exhaustive residual census here. -/
+theorem atomicCutSourceBoundary :
+    δ.correct2022 ∧ DiagramRayInjective δ ∧
+    FreePort δ (⟨(0 : Fin 3), 1⟩ : RayPort graph) ∧
+    FreePort δ (⟨(1 : Fin 3), 1⟩ : RayPort graph) ∧
+    ¬ StructurallySaturated (sourceDiagramOf δ) := by
+  exact ⟨correct2022, rayInjective, firstFreePort,
+    secondFreePort, notPermissivelySaturated⟩
+
 /-- One source-separated, checked atomic C2 calibration: the redex is
 switching-correct MLL, admits a genuine independent cut step, has the
 exact reified computational input and output, and supplies a connected,
