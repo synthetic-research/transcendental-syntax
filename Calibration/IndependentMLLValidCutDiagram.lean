@@ -1,7 +1,7 @@
 import TranscendentalSyntax.IndependentMLLSourceMatching
 import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.DiagramAdmissibility
-import TranscendentalSyntax.BinaryUnifierCorrespondence
+import TranscendentalSyntax.FinitePrincipalMGUExistence
 
 /-!
 # Switching-correct atomic MLL cut: source-diagram calibration (Track C2)
@@ -243,13 +243,15 @@ theorem secondResidualRay :
     plus1.toSource.2 (1 : Fin 2) =
       reductStar.toSource.2 (1 : Fin 2) := rfl
 
-/-- A source-diagram solution is more than a matching substitution:
-the complete TWO-equation problem has a principal unifier, by the
-certified source-scoped binary MGU theorem. This uses no finite-model
-solver or ad hoc choice of an equation orientation. -/
-theorem principalProblemSolution :
+/-- The complete TWO-equation problem has a principal solution
+whenever this scoped signature satisfies the mathematical
+single-equation MGU existence contract. The independent calibration
+does not import the separate certified binary/finite-model bridge. -/
+theorem principalProblemSolution
+    (hMGU : ScopedEquation.SingleEquationMGUExists
+      computationalSignature (Fin 3)) :
     Nonempty δ.PrincipalProblemSolution :=
-  δ.principalProblemSolution_exists_certified correct2022
+  δ.principalProblemSolution_exists_of_singleMGU correct2022 hMGU
 
 /-- Exact occurrence-wise incidence: the two dependency edges use
 different ports of the negative cut star, and originate in different
