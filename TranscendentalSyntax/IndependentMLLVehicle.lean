@@ -107,21 +107,31 @@ theorem axiomStar_exists_of_wellFormed
            first := a.encode
            second := b.encode }, by simp [axiomStar?, ha, hb]⟩
 
-/-- For each axiom occurrence, preserve one corresponding star
-occurrence. A successful map never silently discards or merges links. -/
+/-- The Lean core List.mapM implementation uses a tail-recursive
+loop with a reversed accumulator. Totality is independent of the
+accumulator value; no axiom occurrence can be discarded. -/
+private theorem mapM_loop_some_of_each {α β : Type}
+    (xs : List α) (f : α → Option β)
+    (h : ∀ x, x ∈ xs → ∃ y, f x = some y) :
+    ∀ acc : List β, ∃ ys, List.mapM.loop f xs acc = some ys := by
+  induction xs with
+  | nil =>
+      intro acc
+      exact ⟨acc.reverse, rfl⟩
+  | cons x xs ih =>
+      intro acc
+      obtain ⟨y, hy⟩ := h x (by simp)
+      obtain ⟨ys, hys⟩ := ih (by
+        intro z hz
+        exact h z (by simp [hz])) (y :: acc)
+      exact ⟨ys, by simp [List.mapM.loop, hy, hys]⟩
+
 private theorem mapM_some_of_each {α β : Type}
     (xs : List α) (f : α → Option β)
     (h : ∀ x, x ∈ xs → ∃ y, f x = some y) :
     ∃ ys, xs.mapM f = some ys := by
-  induction xs with
-  | nil =>
-      exact ⟨[], rfl⟩
-  | cons x xs ih =>
-      obtain ⟨y, hy⟩ := h x (by simp)
-      obtain ⟨ys, hys⟩ := ih (by
-        intro z hz
-        exact h z (by simp [hz]))
-      exact ⟨y :: ys, by simp [List.mapM, hy, hys]⟩
+  simpa only [List.mapM] using
+    (mapM_loop_some_of_each xs f h [])
 
 /-- All axiom occurrences translate successfully for independently
 well-formed MLL proof structures. No switching correctness,
