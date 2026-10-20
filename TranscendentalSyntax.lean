@@ -124,6 +124,7 @@ import TranscendentalSyntax.Paper2022PortDecoderUnique
 import TranscendentalSyntax.Paper2022AvailablePortDecode
 import TranscendentalSyntax.Paper2022DecoderPortSafety
 import TranscendentalSyntax.ContractionFreePorts
+import TranscendentalSyntax.ContractionStep
 
 import TranscendentalSyntax.FinitePrincipalMGUExistence
 import TranscendentalSyntax.ContractionPrincipalSolution
