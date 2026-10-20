@@ -6,7 +6,7 @@ This is the first deliverable that #82 (§5) asks for: which module and declarat
 - a map from the sources' notions and claims to canonical Lean declarations (§2);
 - a precise account of the diagram-domain variants (§3).
 
-The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026, except for the `Correspondence` rename. §2 and §3 use the new names; §4 keeps the old names in its first column, as the mapping.
+The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026, except for the `Correspondence` rename. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds a row for the one module batch 1 created, `PrincipalUnification`.
 
 ## 1. Roles
 
@@ -25,7 +25,7 @@ P and S modules belong in the main library, C modules in `Calibration` and X mod
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
-Totals: 46 P, 62 S, 17 C and 9 X.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` (P), so there are now 135 modules and 47 P.
 
 ## 2. From the sources to Lean
 
@@ -184,6 +184,7 @@ There is one row per module, grouped by responsibility.
 | Module | Role | #81 | Proposed | Note |
 | --- | --- | --- | --- | --- |
 | `Fusion` | P | main | `EquationReduction` (1) | equation reduction only; its principal-unifier definitions move to `PrincipalUnification` |
+| `PrincipalUnification` | P | — | — | new in batch 1 (#85): `ScopedEquation.PrincipalUnifier`, `ScopedEquation.PrincipalFamilySolution` |
 | `ScopedElementaryUnification` | P | main | — |  |
 | `ScopedGroundUnification` | P | main | — |  |
 | `NullaryPrincipalUnification` | P | main | — |  |

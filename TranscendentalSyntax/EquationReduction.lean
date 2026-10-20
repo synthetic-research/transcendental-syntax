@@ -2,22 +2,26 @@ import TranscendentalSyntax.EquationRenaming
 import TranscendentalSyntax.PrincipalUnification
 
 /-!
-# The equation-reduction component of fusion
+# Equation reduction for one contraction step
 
 Eng–Seiller (2022), Definition 2.22 and Lemma 2.24.
 
-Fusion contracts an edge after finding a *principal* unifier of its
-underlying equation and propagating that substitution to the remaining
-stars and links. This module reconstructs only the independently
-meaningful **equation-problem reduction**: eliminate one selected
-equation, substitute its principal unifier into every remaining equation,
-and preserve and reflect global solvability.
+ES2022 calls the step on a diagram fusion. The thesis calls it diagram
+contraction (§49.33) and keeps "fusion" for merging two stars (§49.30);
+this repository follows the thesis. A step contracts an edge after
+finding a *principal* unifier of its underlying equation and propagating
+that substitution to the remaining stars and links. This module
+reconstructs only the independently meaningful **equation-problem
+reduction**: eliminate one selected equation, substitute its principal
+unifier into every remaining equation, and preserve and reflect global
+solvability.
 
-It does not yet build the contracted graph, quotient the new star,
-claim an MGU algorithm, or prove the full fusion/actualisation theorem.
-Unlike a bare existential solution, a principal unifier
+It does not build the contracted graph, quotient the new star, claim an
+MGU algorithm, or prove the theorem relating contraction to
+actualisation. Unlike a bare existential solution, a principal unifier
 (`PrincipalUnification`) requires that *every* other solution factor
-through it.
+through it. The declarations `fusionRemainder` and `afterFusion` keep
+ES2022's word.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
