@@ -1569,9 +1569,9 @@ theorem anyRayInjectiveEdgeCount_le_two
     ⟨1, by omega⟩
   let e2 : Fin ε.diagram.presentation.graph.edgeCount :=
     ⟨2, by omega⟩
-  have h01 : e0 ≠ e1 := by decide
-  have h02 : e0 ≠ e2 := by decide
-  have h12 : e1 ≠ e2 := by decide
+  have h01 : e0 ≠ e1 := by simp [e0, e1]
+  have h02 : e0 ≠ e2 := by simp [e0, e2]
+  have h12 : e1 ≠ e2 := by simp [e1, e2]
   obtain ⟨c, hc⟩ :
       ∃ c : Fin ε.diagram.presentation.graph.vertexCount,
         ε.diagram.presentation.map.vertex c = 2 := by
