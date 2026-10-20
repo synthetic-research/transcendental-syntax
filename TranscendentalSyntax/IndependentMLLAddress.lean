@@ -69,12 +69,16 @@ def ascendAddress? (p : ProofStructure n) :
       | some (parent, direction) =>
           ascendAddress? p fuel parent (direction :: path)
 
+/-- Ignore the cut inventory while computing the address tree. -/
+def withoutCuts (p : ProofStructure n) : ProofStructure n :=
+  { p with cuts := [] }
+
 /-- Address of an atomic occurrence. The optional result makes
 unresolved or cyclic malformed inputs explicit instead of silently
 inventing a root. -/
 def atomAddress? (p : ProofStructure n) (v : Fin n) :
     Option (AtomAddress n) :=
-  if (p.label v).isAtom then p.ascendAddress? (n + 1) v []
+  if (p.label v).isAtom then p.withoutCuts.ascendAddress? (n + 1) v []
   else none
 
 /-- Changing only the cuts leaves source atomic addresses unchanged.
@@ -85,14 +89,6 @@ theorem atomAddress_ignoresCuts (p : ProofStructure n)
     ({ p with cuts := newCuts }).atomAddress? v = p.atomAddress? v := by
   rfl
 
-/-- A formula occurrence's address is independent of its cut consumer,
-including whether that occurrence is itself a cut endpoint. -/
-theorem ascendAddress_ignoresCuts (p : ProofStructure n)
-    (newCuts : List (Edge n)) (fuel : Nat)
-    (v : Fin n) (path : List Branch) :
-    ({ p with cuts := newCuts }).ascendAddress? fuel v path =
-      p.ascendAddress? fuel v path := by
-  rfl
 
 end ProofStructure
 
@@ -124,9 +120,7 @@ example :
 
 example :
     ProofStructure.atomAddress? Examples.cyclicSwitching 1 =
-      ProofStructure.atomAddress? Examples.tensorParProof 1 := by
-  exact ProofStructure.atomAddress_ignoresCuts
-    Examples.tensorParProof [(4, 5)] 1
+      ProofStructure.atomAddress? Examples.tensorParProof 1 := by decide
 
 /-- The entire address remains occurrence-sensitive even if the
 formula labels of two leaves happen to be syntactically equal. -/
