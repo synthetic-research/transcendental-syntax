@@ -236,7 +236,10 @@ private theorem distinctEdgePorts (share : Bool)
       (presentation share).rightPort 1 = p) at hq
   rw [left0, right0] at hp
   rw [left1, right1] at hq
-  rcases hp with hp | hp <;> rcases hq with hq | hq <;> simp_all
+  rcases hp with hp | hp <;> rcases hq with hq | hq
+  all_goals
+    cases hp
+    simp at hq
 
 theorem rayInjective (share : Bool) : DiagramRayInjective (diagram share) := by
   intro p e f he hf
@@ -259,7 +262,8 @@ theorem freeC (share : Bool) :
   constructor
   · refine ⟨alphaClassOfRaw (⟨3, centre share⟩ : RawStar σ), ?_, ?_⟩
     · rfl
-    · simp
+    · change 2 < 3
+      omega
   · rintro ⟨e, he⟩
     have noTouch : ∀ e : Fin 2,
         (diagram share).diagram.presentation.leftPort e ≠ ⟨(0 : Fin 3), 2⟩ ∧
@@ -270,12 +274,24 @@ theorem freeC (share : Bool) :
         change (presentation share).leftPort 0 ≠ _ ∧
           (presentation share).rightPort 0 ≠ _
         rw [left0, right0]
-        simp
+        constructor
+        · intro h
+          have hp := congrArg RayPort.position h
+          cases hp
+        · intro h
+          have hv := congrArg RayPort.vertex h
+          cases hv
       · subst e
         change (presentation share).leftPort 1 ≠ _ ∧
           (presentation share).rightPort 1 ≠ _
         rw [left1, right1]
-        simp
+        constructor
+        · intro h
+          have hp := congrArg RayPort.position h
+          cases hp
+        · intro h
+          have hv := congrArg RayPort.vertex h
+          cases hv
     rcases he with h | h
     · exact (noTouch e).1 h
     · exact (noTouch e).2 h
@@ -307,7 +323,9 @@ private theorem sourceEquationP (share : Bool) :
       Head.underlying, ScopedTerm.fromTerm]
   all_goals
     funext i
-    simp [groundA, a, Term.underlying, ScopedTerm.fromTerm]
+    apply congrArg (ScopedTerm.app (.plain 2))
+    funext j
+    exact Fin.elim0 j
 
 private theorem sourceEquationQ (share : Bool) :
     (diagram share).underlyingEquation (1 : Fin 2) = equationQ share := by
@@ -319,7 +337,9 @@ private theorem sourceEquationQ (share : Bool) :
       Head.underlying, ScopedTerm.fromTerm]
   all_goals
     funext i
-    simp [groundB, b, Term.underlying, ScopedTerm.fromTerm]
+    apply congrArg (ScopedTerm.app (.plain 3))
+    funext j
+    exact Fin.elim0 j
 
 private theorem groundASubst (θ : V → Nat → ScopedTerm σ V) :
     ScopedTerm.subst θ groundA = groundA := by
