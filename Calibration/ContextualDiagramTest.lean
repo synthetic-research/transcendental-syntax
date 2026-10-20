@@ -2988,7 +2988,7 @@ theorem independentQualifiedWitnessSubsingleton :
 /-- An actual equivalence with the unit type certifies exactly one
 qualified source-witness class, without selecting a paper-level Ex. -/
 def independentQualifiedWitnessEquivUnit :
-    QualifiedGroundCWitness false ≃ PUnit where
+    Equiv (QualifiedGroundCWitness false) PUnit where
   toFun := fun _ => PUnit.unit
   invFun := fun _ => independentCanonicalQualifiedWitness
   left_inv := by
@@ -3011,11 +3011,12 @@ theorem sharedNoQualifiedGroundCWitness :
 Track D source quotient carries exactly one qualified class for the
 independent context and none for the shared context. -/
 theorem qualifiedGroundCClassCountContrast :
-    (∃! x : QualifiedGroundCWitness false, True) ∧
+    (∃ x : QualifiedGroundCWitness false,
+      ∀ z : QualifiedGroundCWitness false, z = x) ∧
       ¬ Nonempty (QualifiedGroundCWitness true) := by
   constructor
-  · refine ⟨independentCanonicalQualifiedWitness, trivial, ?_⟩
-    intro x _
+  · refine ⟨independentCanonicalQualifiedWitness, ?_⟩
+    intro z
     exact independentQualifiedWitnessSubsingleton _ _
   · exact sharedNoQualifiedGroundCWitness
 
