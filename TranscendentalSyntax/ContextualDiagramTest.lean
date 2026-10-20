@@ -1253,4 +1253,184 @@ theorem arbitraryTestVertexIncidentEdgeUnique (share : Bool)
     (testIncidentUsesZero share ε v hv e he)
     (testIncidentUsesZero share ε v hv f hf)
 
+
+/-!
+## Connectedness and single-centre-component theorem
+
+The only possible edges are centre–test and test vertices have degree
+at most one. Instead of enumerating candidate diagrams, we use an
+induction on the ACTUAL source graph walk to show that all vertices
+lie in the same one-hop star about any given centre occurrence.
+-/
+
+/-- Undirected adjacency at a fixed edge identity of a source graph. -/
+private def AdjacentAt (g : FiniteMultigraph)
+    (e : Fin g.edgeCount) (u v : Fin g.vertexCount) : Prop :=
+  (g.source e = u ∧ g.target e = v) ∨
+  (g.target e = u ∧ g.source e = v)
+
+/-- Being the centre itself, or being immediately incident to it.
+This is a graph invariant rather than a source meaning judgment. -/
+private def OneHopFrom (g : FiniteMultigraph)
+    (root w : Fin g.vertexCount) : Prop :=
+  w = root ∨ ∃ e, AdjacentAt g e root w
+
+private theorem targetTestOfSourceCentre (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hs : ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.source e) = 0) :
+    ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.target e) = 1 ∨
+    ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.target e) = 2 := by
+  have hsrc : (ε.diagram.presentation.map.edge e).source = 0 := by
+    rw [ε.diagram.presentation.map.preservesSource e]
+    exact hs
+  rcases everyDependencyEdgeCrossesCentreAndTest share ε e with h | h
+  · rw [← ε.diagram.presentation.map.preservesTarget e]
+    exact h.2
+  · have hcontra := h.2
+    rw [hsrc] at hcontra
+    rcases hcontra with x | x <;> cases x
+
+private theorem sourceTestOfTargetCentre (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (ht : ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.target e) = 0) :
+    ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.source e) = 1 ∨
+    ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.source e) = 2 := by
+  have htgt : (ε.diagram.presentation.map.edge e).target = 0 := by
+    rw [ε.diagram.presentation.map.preservesTarget e]
+    exact ht
+  rcases everyDependencyEdgeCrossesCentreAndTest share ε e with h | h
+  · have hcontra := h.2
+    rw [htgt] at hcontra
+    rcases hcontra with x | x <;> cases x
+  · rw [← ε.diagram.presentation.map.preservesSource e]
+    exact h.2
+
+private theorem neighbourOfCentreIsTest (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (root w : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (h : AdjacentAt ε.diagram.presentation.graph e root w) :
+    ε.diagram.presentation.map.vertex w = 1 ∨
+    ε.diagram.presentation.map.vertex w = 2 := by
+  rcases h with ⟨hs, ht⟩ | ⟨ht, hs⟩
+  · have he := targetTestOfSourceCentre share ε e (by
+      rw [hs]
+      exact hr)
+    rw [ht] at he
+    exact he
+  · have he := sourceTestOfTargetCentre share ε e (by
+      rw [ht]
+      exact hr)
+    rw [hs] at he
+    exact he
+
+/-- The one-hop star about a chosen central vertex is preserved by
+ANY walk step in any ray-injective source diagram. The difficult
+case uses the degree-one theorem to rule out crossing a test vertex
+to a different centre. -/
+private theorem oneHopPreservedByStep (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root u v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hu : OneHopFrom ε.diagram.presentation.graph root u)
+    (hstep : (u = ε.diagram.presentation.graph.source e ∧
+              v = ε.diagram.presentation.graph.target e) ∨
+             (u = ε.diagram.presentation.graph.target e ∧
+              v = ε.diagram.presentation.graph.source e)) :
+    OneHopFrom ε.diagram.presentation.graph root v := by
+  rcases hu with hur | ⟨t, hrt⟩
+  · subst u
+    right
+    refine ⟨e, ?_⟩
+    rcases hstep with ⟨hs, ht⟩ | ⟨ht, hs⟩
+    · exact Or.inl ⟨hs.symm, ht.symm⟩
+    · exact Or.inr ⟨ht.symm, hs.symm⟩
+  · have huTest := neighbourOfCentreIsTest share ε root u hr t hrt
+    have hne : u ≠ root := by
+      intro h
+      subst u
+      rw [hr] at huTest
+      rcases huTest with h | h <;> cases h
+    have htIncident :
+        ε.diagram.presentation.graph.source t = u ∨
+        ε.diagram.presentation.graph.target t = u := by
+      rcases hrt with h | h
+      · exact Or.inr h.2
+      · exact Or.inl h.2
+    have heIncident :
+        ε.diagram.presentation.graph.source e = u ∨
+        ε.diagram.presentation.graph.target e = u := by
+      rcases hstep with h | h
+      · exact Or.inl h.1.symm
+      · exact Or.inr h.1.symm
+    have heq : t = e :=
+      arbitraryTestVertexIncidentEdgeUnique share ε hi u huTest
+        t e htIncident heIncident
+    subst t
+    left
+    rcases hrt with h | h <;> rcases hstep with j | j
+    · exact False.elim (hne (j.1.trans h.1))
+    · exact j.2.trans h.1
+    · exact j.2.trans h.1
+    · exact False.elim (hne (j.1.trans h.1))
+
+/-- Walk induction: from any designated centre vertex, even arbitrarily
+long walks can only reach that centre or a directly attached test. -/
+private theorem oneHopPreservedByWalk (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0)
+    {u v : Fin ε.diagram.presentation.graph.vertexCount}
+    (w : FiniteMultigraph.Walk ε.diagram.presentation.graph u v) :
+    OneHopFrom ε.diagram.presentation.graph root u →
+    OneHopFrom ε.diagram.presentation.graph root v := by
+  induction w with
+  | refl _ =>
+      intro hu
+      exact hu
+  | step e h tail ih =>
+      intro hu
+      exact ih (oneHopPreservedByStep share ε hi root _ _ hr e hu h)
+
+/-- All vertices of an arbitrary connected ray-injective source
+diagram belong to a single graph-theoretic star around any centre
+occurrence. This is NOT a finite diagram enumeration. -/
+theorem arbitraryConnectedDiagramOneHopFromCentre (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0)
+    (w : Fin ε.diagram.presentation.graph.vertexCount) :
+    OneHopFrom ε.diagram.presentation.graph root w := by
+  have hw := ε.diagram.connected.2 root w
+  exact oneHopPreservedByWalk share ε hi root hr hw (Or.inl rfl)
+
+/-- No connected ray-injective source diagram over either contextual
+test constellation can contain TWO distinct centre occurrences, even
+though its source raw constellation permits unbounded repetition. -/
+theorem arbitraryConnectedDiagramCentreUnique (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (u v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hu : ε.diagram.presentation.map.vertex u = 0)
+    (hv : ε.diagram.presentation.map.vertex v = 0) : u = v := by
+  have hin := arbitraryConnectedDiagramOneHopFromCentre share ε hi u hu v
+  rcases hin with h | ⟨e, he⟩
+  · exact h.symm
+  · have ht := neighbourOfCentreIsTest share ε u v hu e he
+    rw [hv] at ht
+    rcases ht with h | h <;> cases h
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
