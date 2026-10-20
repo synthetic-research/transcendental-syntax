@@ -545,6 +545,60 @@ private def canonicalCatalogRay (v : Fin 3) (i : Fin 2) :
   else if v.val = 1 then plus1.toSource.2 i
   else minus.toSource.2 i
 
+/-- The rigid source colour attached to each of the THREE
+computational input-star templates, independently of local ray index. -/
+private def catalogPolarity (v : Fin 3) : ComputationalPolarity :=
+  if v.val = 2 then .negative else .positive
+
+/-- The EXACT conclusion-location of each of the SIX source rays.
+It records the unconsumed axioms at locations 1 and 3 separately
+from the two matched cut locations 0 and 2. -/
+private def catalogLocation (v : Fin 3) (i : Fin 2) : Fin 4 :=
+  if v.val = 0 then (if i.val = 0 then 0 else 1)
+  else if v.val = 1 then (if i.val = 0 then 2 else 3)
+  else if i.val = 0 then 0 else 2
+
+/-- The explicit catalogue is not a separate fake ray language:
+every entry is LITERALLY the specified positive or negative source
+root ray at its source conclusion-location. -/
+theorem canonicalCatalogRay_as_signedRoot
+    (v : Fin 3) (i : Fin 2) :
+    canonicalCatalogRay v i =
+      (catalogPolarity v).colourSource
+        (⟨catalogLocation v i, .root⟩ : LocatedPathTerm 4) := by
+  have split3 (w : Fin 3) : w = 0 ∨ w = 1 ∨ w = 2 := by
+    have hb := w.isLt
+    change w.val < 3 at hb
+    by_cases h0 : w.val = 0
+    · exact Or.inl (Fin.ext h0)
+    · by_cases h1 : w.val = 1
+      · exact Or.inr (Or.inl (Fin.ext h1))
+      · exact Or.inr (Or.inr (Fin.ext (by omega)))
+  have split2 (j : Fin 2) : j = 0 ∨ j = 1 := by
+    have hb := j.isLt
+    change j.val < 2 at hb
+    by_cases h0 : j.val = 0
+    · exact Or.inl (Fin.ext h0)
+    · exact Or.inr (Fin.ext (by omega))
+  rcases split3 v with rfl | rfl | rfl
+  all_goals rcases split2 i with rfl | rfl
+  all_goals rfl
+
+/-- EXACT matching criterion for any two of the SIX source input
+rays, including reverse edge orientation. All prospective dependency
+edges are characterized by opposite signs AND identical rigid
+conclusion location. This is a source Dual equivalence, rather than
+a syntactic guess based solely on colours. -/
+theorem canonicalCatalogDual_iff
+    (v w : Fin 3) (i j : Fin 2) :
+    Dual computationalSelected (canonicalCatalogRay v i)
+      (canonicalCatalogRay w j) ↔
+    catalogPolarity v ≠ catalogPolarity w ∧
+      catalogLocation v i = catalogLocation w j := by
+  rw [canonicalCatalogRay_as_signedRoot,
+      canonicalCatalogRay_as_signedRoot]
+  exact root_dual_iff_opposite_same_location _ _ _ _
+
 /-- Neither of the two surviving atom locations (1 and 3) equals
 either cut location (0 or 2). -/
 private theorem freeLocation_neCut
