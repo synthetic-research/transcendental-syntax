@@ -1,4 +1,3 @@
-import TranscendentalSyntax.TemplateOneLinkSaturation
 import TranscendentalSyntax.TrackBWitnessMultiplicity
 
 /-!
