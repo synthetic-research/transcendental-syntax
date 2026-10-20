@@ -152,6 +152,20 @@ class CheckTest(unittest.TestCase):
                     {"TranscendentalSyntax/FiniteModel/Term.lean": f"import {target}\n"},
                     f"finite model imports {target}")
 
+    def test_every_module_reachable_from_its_root(self):
+        reachable = {"TranscendentalSyntax.lean": "import TranscendentalSyntax.Public\n",
+                     "TranscendentalSyntax/Public.lean": "import TranscendentalSyntax.Syntax\n",
+                     "TranscendentalSyntax/BinaryUnifierCorrespondence.lean": "def b := 1\n"}
+        self.assertEqual(check(self.tree(reachable)), [])
+        self.assertViolation(
+            {**reachable, "TranscendentalSyntax/Orphan.lean": "def o := 1\n"},
+            "TranscendentalSyntax/Orphan.lean: not reachable from TranscendentalSyntax.lean")
+        self.assertViolation(
+            {"Calibration.lean": "import Calibration.Fixture\n",
+             "Calibration/Fixture.lean": "def c := 1\n",
+             "Calibration/Unlisted.lean": "def u := 1\n"},
+            "Calibration/Unlisted.lean: not reachable from Calibration.lean")
+
     def test_finite_model_must_not_import_primary(self):
         for target in ("TranscendentalSyntax.Syntax", "TranscendentalSyntax"):
             with self.subTest(target=target):
