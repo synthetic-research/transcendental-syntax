@@ -3783,4 +3783,93 @@ theorem completeContextualTemplateExecutionCertificate :
     exact sharedNotCorrect2022 hc
 
 
+/-!
+## Literal 2022 template-indexed free rays versus occurrence-free ports
+
+Definition 2.16 of Eng–Seiller 2022 writes ray-link vertices as
+(source template, ray position), and Notation 2.18 identifies free
+rays with isolated vertices of that graph. This is NOT generally
+the same as an occurrence port (graph vertex, ray position).
+
+The following literal-inspired free-index predicate uses the
+actual template-port endpoints of every source edge; its
+available-index clause comes from an actual existing occurrence.
+It does not silently define an output quotient or select an MGU.
+-/
+
+/-- Source-template-indexed ray, available at some occurrence
+but untouched by every source edge at the template-ray level.
+This is the *literal graph-isolation* reconstruction of 2022
+Notation 2.18, distinct from occurrence-level FreePort. -/
+def LiteralTemplateFreeIndex (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (t : TemplateRayPort) : Prop :=
+  (∃ p : RayPort ε.diagram.presentation.graph,
+      PortAvailable ε p ∧
+        ε.diagram.presentation.mapTemplatePort p = t) ∧
+    ¬ ∃ e : Fin ε.diagram.presentation.graph.edgeCount,
+        ε.diagram.presentation.leftTemplatePort e = t ∨
+        ε.diagram.presentation.rightTemplatePort e = t
+
+/-- Whenever occurrence-to-template ray-port projection is
+injective, literal template-level graph isolation is equivalent
+to existence of a genuinely free occurrence with that index.
+In general this implication FAILS without injectivity (as the
+repeated-template cases in Track B demonstrate). -/
+theorem literalTemplateFreeIffOccurrenceFree
+    (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hinj : Function.Injective
+      ε.diagram.presentation.mapTemplatePort)
+    (t : TemplateRayPort) :
+    LiteralTemplateFreeIndex share ε t ↔
+      ∃ p : RayPort ε.diagram.presentation.graph,
+        FreePort ε p ∧
+          ε.diagram.presentation.mapTemplatePort p = t := by
+  constructor
+  · rintro ⟨⟨p, hp, hpt⟩, hnot⟩
+    refine ⟨p, ⟨hp, ?_⟩, hpt⟩
+    rintro ⟨e, he⟩
+    apply hnot
+    refine ⟨e, ?_⟩
+    rcases he with hl | hr
+    · left
+      change ε.diagram.presentation.mapTemplatePort
+        (ε.diagram.presentation.leftPort e) = t
+      exact (congrArg ε.diagram.presentation.mapTemplatePort hl).trans hpt
+    · right
+      change ε.diagram.presentation.mapTemplatePort
+        (ε.diagram.presentation.rightPort e) = t
+      exact (congrArg ε.diagram.presentation.mapTemplatePort hr).trans hpt
+  · rintro ⟨p, hp, hpt⟩
+    refine ⟨⟨p, hp.1, hpt⟩, ?_⟩
+    rintro ⟨e, he⟩
+    apply hp.2
+    refine ⟨e, ?_⟩
+    rcases he with hl | hr
+    · left
+      apply hinj
+      exact hl.trans hpt.symm
+    · right
+      apply hinj
+      exact hr.trans hpt.symm
+
+/-- For ALL saturated template-simple p/q source diagrams, the
+paper's literal template-indexed free(δ) predicate and the
+occurrence-indexed source-calibration FreePort have the same indices
+after forgetting occurrence identity. This has no repeated-template
+hypothesis: injectivity was derived from the global class census. -/
+theorem saturatedLiteralTemplateFreeIffOccurrenceFree
+    (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hs : ContextualTemplateSimpleSaturated share
+      (sourceDiagramOf ε)) (t : TemplateRayPort) :
+    LiteralTemplateFreeIndex share ε t ↔
+      ∃ p : RayPort ε.diagram.presentation.graph,
+        FreePort ε p ∧
+          ε.diagram.presentation.mapTemplatePort p = t :=
+  literalTemplateFreeIffOccurrenceFree share ε
+    (saturatedTemplatePortProjectionInjective share ε hs) t
+
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
