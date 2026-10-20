@@ -1,6 +1,7 @@
 import TranscendentalSyntax.IndependentMLLSourceMatching
 import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.DiagramAdmissibility
+import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.FinitePrincipalMGUExistence
 import TranscendentalSyntax.PermissiveSaturation
 
@@ -797,7 +798,8 @@ private theorem extensionLeftEdgeIsOld
     (hSrc : ε.diagram.presentation.graph.source e =
       f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
-  by_contra hn
+  apply Classical.byContradiction
+  intro hn
   have hNew : ∀ t, f.edge.forward t ≠ e := by
     intro t ht
     exact hn ⟨t, ht⟩
@@ -849,7 +851,8 @@ private theorem extensionRightEdgeIsOld
     (hDst : ε.diagram.presentation.graph.target e =
       f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
-  by_contra hn
+  apply Classical.byContradiction
+  intro hn
   have hNew : ∀ t, f.edge.forward t ≠ e := by
     intro t ht
     exact hn ⟨t, ht⟩
@@ -909,7 +912,8 @@ fails), a unique execution candidate, a fused output star, or any
 execution witness multiplicity. -/
 theorem restrictedSaturated : RayInjectiveSaturated restrictedDiagram := by
   intro next hExtension
-  obtain ⟨old, new, hOld, hNew, ⟨f₀⟩⟩ := hExtension
+  have hExt := hExtension
+  obtain ⟨old, new, hOld, hNew, ⟨f₀⟩⟩ := hExt
   have hInjective : DiagramRayInjective new := by
     have h : (sourceDiagramOf new).rayInjective := by
       rw [hNew]
