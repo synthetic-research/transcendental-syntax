@@ -52,7 +52,7 @@ def IndexedRay.adjoinContext
 @[simp] theorem IndexedRay.adjoinContext_value
     {τ : Signature} {Γ : RawConstellation τ}
     {i : Nat} (context : RawStar τ) (r : IndexedRay Γ i) :
-    (r.adjoinContext context).value = r.value := rfl
+    (IndexedRay.adjoinContext context r).value = r.value := rfl
 
 def DependencyEdge.adjoinContext
     {τ : Signature} {Γ : RawConstellation τ}
@@ -61,8 +61,8 @@ def DependencyEdge.adjoinContext
     DependencyEdge (sourceIndicesWithFusedStar Γ context) A where
   source := d.source + 1
   target := d.target + 1
-  left := d.left.adjoinContext context
-  right := d.right.adjoinContext context
+  left := IndexedRay.adjoinContext context d.left
+  right := IndexedRay.adjoinContext context d.right
   dual := by simpa only [IndexedRay.adjoinContext_value] using d.dual
 
 /-- Actual graph homomorphisms, including edge identities, embed
@@ -76,7 +76,7 @@ def GraphHomomorphism.adjoinContext
   vertexDefined := by
     intro v
     exact h.vertexDefined v
-  edge := fun e => (h.edge e).adjoinContext context
+  edge := fun e => DependencyEdge.adjoinContext context (h.edge e)
   preservesSource := by
     intro e
     exact congrArg Nat.succ (h.preservesSource e)
@@ -91,7 +91,7 @@ def PresentedDiagram.adjoinContext
     PresentedDiagram (sourceIndicesWithFusedStar Γ context) A where
   presentation := {
     graph := d.presentation.graph
-    map := d.presentation.map.adjoinContext context
+    map := GraphHomomorphism.adjoinContext context d.presentation.map
   }
   connected := d.connected
   rayLinksSimple := by
@@ -103,8 +103,8 @@ def PresentedDiagram.adjoinContext
     vertex indices or creating a new edge. -/
 theorem swapUnderContext_carries_canonical_vertices
     (context : RawStar σ) (first : Bool) (v : Fin 2) :
-    swapUnderContext ((graphMap first |>.adjoinContext context).vertex v) =
-      ((graphMap (!first)).adjoinContext context).vertex v := by
+    swapUnderContext ((GraphHomomorphism.adjoinContext context (graphMap first)).vertex v) =
+      ((GraphHomomorphism.adjoinContext context (graphMap (!first))).vertex v := by
   change swapNegativeSource ((graphMap first).vertex v) + 1 =
     (graphMap (!first)).vertex v + 1
   exact congrArg Nat.succ
