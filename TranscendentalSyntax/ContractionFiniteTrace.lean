@@ -85,8 +85,7 @@ theorem Move.observes_iff {s : SourceStage σ A}
       (m.target.principal.actualisation
         (m.freePortIso.forward (m.freePortIso.backward q))) =
       goal (m.freePortIso.backward q) at hq
-    rw [m.freePortIso.rightInv] at hq
-    exact hq
+    simpa only [Move.freePortIso, m.step.freePortIso.rightInv] using hq
   · rintro ⟨ξ, hξ⟩
     apply h.mp
     refine ⟨ξ, ?_⟩
@@ -95,8 +94,7 @@ theorem Move.observes_iff {s : SourceStage σ A}
     change ScopedTerm.substAcross ξ
       (m.nextPrincipal.actualisation (m.step.freePortIso.forward p)) =
       goal (m.freePortIso.backward (m.freePortIso.forward p)) at hp
-    rw [m.freePortIso.leftInv] at hp
-    exact hp
+    simpa only [Move.freePortIso, m.step.freePortIso.leftInv] using hp
 
 /-- The original scope's explicit single-MGU hypothesis is enough to
 construct the old substituted-remainder principal family. The
@@ -153,7 +151,7 @@ theorem Reaches.observes_iff
     (goal : s.FreePorts → ScopedTerm σ W) :
     s.Observes goal ↔
       t.Observes (fun q => goal (i.backward q)) := by
-  induction h generalizing W goal with
+  induction h generalizing W with
   | refl => rfl
   | cons m tail ih =>
       exact (m.observes_iff goal).trans
@@ -181,7 +179,7 @@ theorem exists_terminal
         s.Reaches t i ∧ t.edgeCount = 0 := by
     intro n
     induction n using Nat.strongRecOn with
-    | h n smaller =>
+    | ind n smaller =>
       intro s hn
       by_cases hz : s.edgeCount = 0
       · exact ⟨s, IndexIso.identity s.FreePorts, Reaches.refl s, hz⟩
