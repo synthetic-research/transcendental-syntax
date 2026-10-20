@@ -6,7 +6,7 @@ This is the first deliverable that #82 (§5) asks for: which module and declarat
 - a map from the sources' notions and claims to canonical Lean declarations (§2);
 - a precise account of the diagram-domain variants (§3).
 
-The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026, except for the `Correspondence` rename, and batch 2's renames the same day (#86). §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds a row for the one module batch 1 created, `PrincipalUnification`.
+The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026, except for the `Correspondence` rename, and batch 2's renames the same day (#87). §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds a row for the one module batch 1 created, `PrincipalUnification`.
 
 ## 1. Roles
 
@@ -407,7 +407,7 @@ No open PR edits these files, so the header changes went first (#84).
 
 ### Batch 2: the public contraction API (#82 P1)
 
-Applied on 20 October 2026 in #86, without waiting for #68 or #77. No statement changes, so A2 can state its results in the new names. The step record below is not part of #86; it comes next.
+Applied on 20 October 2026 in #87, without waiting for #68 or #77. No statement changes, so A2 can state its results in the new names. The step record below is not part of #87; it comes next.
 
 The names follow the thesis: contraction for the step on a diagram, fusion for the merge of two stars. This was proposed on #82 ([comment](https://github.com/synthetic-research/transcendental-syntax/issues/82#issuecomment-6275174142)) and agreed in the review of this document.
 
@@ -437,9 +437,9 @@ The glossary gains one line: ES2022's fusion (Def 2.22) is the thesis's diagram 
 
 #### Qualified declaration names affected by batch 2
 
-These are all 36 public declarations whose fully qualified names changed in #86, found by comparing every declaration of the library before and after. Names are relative to `TranscendentalSyntax.SourceStellar`. No statement changed, the number of declarations is the same, and no compatibility aliases are added.
+These are all 36 public declarations whose fully qualified names changed in #87, found by comparing every declaration of the library before and after. Names are relative to `TranscendentalSyntax.SourceStellar`. No statement changed, the number of declarations is the same, and no compatibility aliases are added.
 
-| Before #86 | After #86 |
+| Before #87 | After #87 |
 | --- | --- |
 | `DiagramOver.ObjectiveFusionReady` | `DiagramOver.ContractionReady` |
 | `DiagramOver.ObjectiveFusionReady.closed_under_paper2022` | `DiagramOver.ContractionReady.contractEdge` |
