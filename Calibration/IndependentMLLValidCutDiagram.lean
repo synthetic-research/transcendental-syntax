@@ -388,19 +388,19 @@ private theorem availablePositionBound
       · exact Or.inr (Or.inl (Fin.ext h1))
       · exact Or.inr (Or.inr (Fin.ext (by omega)))
   rcases split p.vertex with hv | hv | hv
-  · subst hv
+  · rw [hv] at hs
     change some (alphaClassOfRaw plus0.toSource) = some s at hs
     have hcount : s.1 = 2 := by
       rw [← Option.some.inj hs]
       rfl
     simpa [hcount] using hlt
-  · subst hv
+  · rw [hv] at hs
     change some (alphaClassOfRaw plus1.toSource) = some s at hs
     have hcount : s.1 = 2 := by
       rw [← Option.some.inj hs]
       rfl
     simpa [hcount] using hlt
-  · subst hv
+  · rw [hv] at hs
     change some (alphaClassOfRaw minus.toSource) = some s at hs
     have hcount : s.1 = 2 := by
       rw [← Option.some.inj hs]
@@ -432,43 +432,42 @@ theorem freePort_iff (p : RayPort graph) :
     rcases split v with hv | hv | hv
     · subst v
       by_cases h0 : k = 0
-      · exfalso
+      · subst k
+        exfalso
         apply hp.2
         refine ⟨(0 : Fin 2), Or.inl ?_⟩
-        simp [h0, δ, diagram, presentation, graph, graphMap,
-          edgeMap, link0]
+        rfl
       · have h1 : k = 1 := by omega
-        left
-        simp [h1]
+        subst k
+        exact Or.inl rfl
     · subst v
       by_cases h0 : k = 0
-      · exfalso
+      · subst k
+        exfalso
         apply hp.2
         refine ⟨(1 : Fin 2), Or.inl ?_⟩
-        simp [h0, δ, diagram, presentation, graph, graphMap,
-          edgeMap, link1]
+        rfl
       · have h1 : k = 1 := by omega
-        right
-        simp [h1]
+        subst k
+        exact Or.inr rfl
     · subst v
       exfalso
       by_cases h0 : k = 0
-      · apply hp.2
+      · subst k
+        apply hp.2
         refine ⟨(0 : Fin 2), Or.inr ?_⟩
-        simp [h0, δ, diagram, presentation, graph, graphMap,
-          edgeMap, link0]
+        rfl
       · have h1 : k = 1 := by omega
+        subst k
         apply hp.2
         refine ⟨(1 : Fin 2), Or.inr ?_⟩
-        simp [h1, δ, diagram, presentation, graph, graphMap,
-          edgeMap, link1]
+        rfl
   · rintro (rfl | rfl)
     · exact firstFreePort
     · exact secondFreePort
 
-/-- The entire free-port set has exactly the two indicated occurrence
-identities. This is a bijective cardinality witness without quotienting
-two ray values and without assuming execution output completeness. -/
+/-- An exact occurrence-level census without a quotient by ray term
+values and without yet claiming an execution output count. -/
 theorem freePort_unique_pair (p : RayPort graph) (hp : FreePort δ p) :
     p = ⟨(0 : Fin 3), 1⟩ ∨ p = ⟨(1 : Fin 3), 1⟩ :=
   (freePort_iff p).mp hp
