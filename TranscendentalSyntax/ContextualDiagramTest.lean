@@ -2161,8 +2161,8 @@ private theorem oneEdgeGraphVertexSupport
         subst e
         apply ih
         rcases adjacent with h | h
-        · exact Or.inr h.2.symm
-        · exact Or.inl h.2.symm
+        · exact Or.inr h.2
+        · exact Or.inl h.2
   exact walkSupport (hc.2 (g.source e₀) v) (Or.inl rfl)
 
 /-- Every dependency edge of these source constellations has distinct
