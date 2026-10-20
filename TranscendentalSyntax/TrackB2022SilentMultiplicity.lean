@@ -1,4 +1,6 @@
-import TranscendentalSyntax.TrackBRepresentativeActualisation
+import TranscendentalSyntax.TrackBWitnessMultiplicity
+import TranscendentalSyntax.DiagramExtension
+import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.TrackBZeroEdgeGraph
 
 /-!
@@ -28,12 +30,19 @@ private def silentColours : Bool → Nat → Prop := fun _ _ => False
 there cannot be a selected-colour occurrence in any term. -/
 private theorem silent_term (t : Term σ) :
     ¬ HasSelectedColour silentColours t := by
-  cases t with
-  | var x => simp [HasSelectedColour]
-  | app head args =>
+  induction t with
+  | var _ => intro h; exact h
+  | app head args ih =>
     cases head with
-    | plain f => simp [HasSelectedColour, σ]
-    | colour p f hc => simp [HasSelectedColour, silentColours, σ]
+    | plain f =>
+        intro h
+        obtain ⟨i, hi⟩ := h
+        exact ih i hi
+    | colour p f hc =>
+        intro h
+        rcases h with h | ⟨i, hi⟩
+        · exact h
+        · exact ih i hi
 
 /-- Every presentation (not merely the two displayed ones) over the
 ground signature with the empty selected-colour set has zero graph
@@ -42,8 +51,10 @@ duality witness. -/
 theorem silent_anyDiagram_hasNoEdges
     (δ : DiagramOver (quotientOfRaw Φ) silentColours) :
     δ.diagram.presentation.graph.edgeCount = 0 := by
-  by_contra h
-  have hp : 0 < δ.diagram.presentation.graph.edgeCount := by omega
+  by_cases h : δ.diagram.presentation.graph.edgeCount = 0
+  · exact h
+  · have hp : 0 < δ.diagram.presentation.graph.edgeCount :=
+      Nat.pos_of_ne_zero h
   let e : Fin δ.diagram.presentation.graph.edgeCount := ⟨0, hp⟩
   exact silent_term (δ.diagram.presentation.map.edge e).left.value
     (δ.diagram.presentation.map.edge e).dual.1
@@ -169,13 +180,14 @@ theorem silentNegative_free (first : Bool) :
   constructor
   · refine ⟨alphaClassOfRaw (⟨1, negative⟩ : RawStar σ), ?_, ?_⟩
     · cases first <;> rfl
-    · decide
+    · change (0 : Nat) < 1
+      decide
   · rintro ⟨e, he⟩
     exact Fin.elim0 e
 
 def silentNegativeWitness (first : Bool) :
     (silentNegativeDiagram first).FreeRayWitness where
-  port := ⟨0, 0⟩
+  port := ⟨(0 : Fin 1), 0⟩
   ray := silentNegativeRay first
   position_eq := rfl
   free := silentNegative_free first
@@ -187,10 +199,11 @@ theorem silentNegative_actualisesToSameGroundRay (first : Bool) :
     (silentNegativePrincipal first).actualiseAt
       (silentNegativeWitness first) =
     ScopedTerm.fromTerm (0 : Fin 1) minus := by
-  change ScopedTerm.subst ScopedTerm.identitySubst
-      (ScopedTerm.fromTerm (0 : Fin 1) minus) =
-    ScopedTerm.fromTerm (0 : Fin 1) minus
-  exact ScopedTerm.subst_identity _
+  cases first <;>
+    change ScopedTerm.subst ScopedTerm.identitySubst
+        (ScopedTerm.fromTerm (0 : Fin 1) minus) =
+      ScopedTerm.fromTerm (0 : Fin 1) minus
+  all_goals exact ScopedTerm.subst_identity _
 
 /-- An ACTUAL same-output collision within the source 2022
 structurally-saturated and correct diagram domain, with the
@@ -212,8 +225,10 @@ theorem silent_2022_twoCorrectSaturatedSameOutput :
   refine ⟨silentNegative_structurallySaturated true,
     silentNegative_structurallySaturated false, ?_, ?_,
     silentNegative_distinctSourceClasses, ?_⟩
-  · exact (silentNegativePrincipal true).solves
-  · exact (silentNegativePrincipal false).solves
+  · exact ⟨(silentNegativePrincipal true).substitution,
+      (silentNegativePrincipal true).solves⟩
+  · exact ⟨(silentNegativePrincipal false).substitution,
+      (silentNegativePrincipal false).solves⟩
   · rw [silentNegative_actualisesToSameGroundRay true,
         silentNegative_actualisesToSameGroundRay false]
 
