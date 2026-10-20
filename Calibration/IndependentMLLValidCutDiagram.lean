@@ -1136,8 +1136,18 @@ theorem explicitOutputRay_eq_reduct (i : Fin 2) :
     · exact Or.inl (Fin.ext h0)
     · exact Or.inr (Fin.ext (by omega))
   rcases h with rfl | rfl
-  · simpa [outputPort] using explicitActualisationFirstSource
-  · simpa [outputPort] using explicitActualisationSecondSource
+  · have heq : outputPort (0 : Fin 2) =
+        ⟨firstWitness.port, firstWitness.free⟩ := by
+      apply Subtype.ext
+      rfl
+    rw [heq]
+    exact explicitActualisationFirstSource
+  · have heq : outputPort (1 : Fin 2) =
+        ⟨secondWitness.port, secondWitness.free⟩ := by
+      apply Subtype.ext
+      rfl
+    rw [heq]
+    exact explicitActualisationSecondSource
 
 /-- An actual source-typed RawStar constructed by:
 (1) the exact FreePort census,
