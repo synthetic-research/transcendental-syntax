@@ -77,7 +77,6 @@ theorem DiagramOver.paper2022ForwardScope_untouched
       old.val = δ.diagram.presentation.graph.target e₀) :=
     fun h => h.elim old.property.1 old.property.2
   simp only [dif_neg h]
-  rfl
 
 /-- The whole untouched source star is preserved literally under the
 new occurrence scope. This is the nondeleting policy, and differs from
