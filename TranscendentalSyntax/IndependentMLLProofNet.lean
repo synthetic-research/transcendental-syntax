@@ -136,6 +136,7 @@ Each live occurrence has one introducing link and at most one consuming
 link; introductions have the required formula labels; every link
 endpoint is live. Distinct occurrences may carry equal formulae. -/
 def WellFormed (p : ProofStructure n) : Prop :=
+  p.live.Nodup ∧
   (∀ e ∈ p.axioms,
     e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
     (p.label e.1).isAtom = true ∧
@@ -317,12 +318,26 @@ example : CutStep multiplicativeCut multiplicativeReduced := by
     { principal := 9, left := 5, right := 7 }
     (by decide) (by decide) (by decide) (by decide)
 
-/-- Intentionally invalid: adding an extra cut to the tensor tree
-creates a cycle, which switching correctness must reject. -/
-def cyclic : ProofStructure 5 :=
-  { tensorNet with cuts := [(1, 3)] }
+/-- A well-formed structure with an actual switching cycle:
+two axioms support a tensor and a par, and a cut joins their dual
+principals. Every switching is connected but has an extra edge. -/
+def cyclicSwitching : ProofStructure 6 :=
+  { live := List.finRange 6
+    label := fun i =>
+      if i.val = 0 then .pos 0
+      else if i.val = 1 then .neg 0
+      else if i.val = 2 then .pos 1
+      else if i.val = 3 then .neg 1
+      else if i.val = 4 then .tensor (.pos 0) (.pos 1)
+      else .par (.neg 0) (.neg 1)
+    axioms := [(0, 1), (2, 3)]
+    tensors := [{ principal := 4, left := 0, right := 2 }]
+    pars := [{ principal := 5, left := 1, right := 3 }]
+    cuts := [(4, 5)] }
 
-example : ¬ cyclic.CorrectMLL := by decide
+example : cyclicSwitching.WellFormed := by decide
+example : ¬ cyclicSwitching.CorrectMLL := by decide
+example : ¬ cyclicSwitching.CorrectMIX := by decide
 
 end Examples
 end TranscendentalSyntax.IndependentMLL
