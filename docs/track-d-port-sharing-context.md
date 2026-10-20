@@ -17,7 +17,7 @@ Track D now introduces `QualifiedGroundCClass share d` and the subtype `Qualifie
 
 The output-substitution and representative witnesses are *existential proofs*, **not separate counted indices**. This is a stated reconstruction choice for comparison, not a source-authorized identification of `Ex`, `⊥fin`, `⊥1` or `⊥R`.
 
-**Proposed new Lean results** at initial commit `ac2d6945` (full head CI pending):
+**Lean-verified results** at commit [`6042a88b`](https://github.com/synthetic-research/transcendental-syntax/commit/6042a88b7ca140f059dca2ef2be5d357d10c78b4), passing [full CI 39415481251](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39415481251) (build, lint, import checks, bridge and axiom audit):
 - `independentCanonicalQualifiedGroundC`: the unique independent-variable candidate has the full principal output witness `c`;
 - `independentQualifiedWitnessSubsingleton` plus the canonical witness: exactly one class;
 - `sharedNoQualifiedGroundCWitness`: zero classes for the shared-variable ambient;
