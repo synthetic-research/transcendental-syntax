@@ -639,7 +639,7 @@ theorem canonicalCatalogDual_iff_legalEdge
   all_goals rcases split3 w with rfl | rfl | rfl
   all_goals rcases split2 i with rfl | rfl
   all_goals rcases split2 j with rfl | rfl
-  all_goals decide
+  all_goals simp [catalogPolarity, catalogLocation, LegalCatalogueEdge]
 
 /-- Neither of the two surviving atom locations (1 and 3) equals
 either cut location (0 or 2). -/
