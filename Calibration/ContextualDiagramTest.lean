@@ -2470,17 +2470,19 @@ theorem templateSimpleCanonicalEdgeInjective (share : Bool)
     (ht : TemplateSimpleRayLinks ε.diagram.presentation) :
     Function.Injective (canonicalCentreEdge share ε) := by
   intro e f heq
-  by_contra hne
-  have h₁ := eachEdgeHasCanonicalTemplatePair share ε e
-  have h₂ := eachEdgeHasCanonicalTemplatePair share ε f
-  have hp : SameUndirectedLink
-      (ε.diagram.presentation.leftTemplatePort e)
-      (ε.diagram.presentation.rightTemplatePort e)
-      (ε.diagram.presentation.leftTemplatePort f)
-      (ε.diagram.presentation.rightTemplatePort f) := by
-    rw [heq] at h₁
-    exact SameUndirectedLink.trans h₁ (SameUndirectedLink.symm h₂)
-  exact (ht.2 e f hne) hp
+  by_cases hne : e = f
+  · exact hne
+  · have h₁ := eachEdgeHasCanonicalTemplatePair share ε e
+    have h₂ := eachEdgeHasCanonicalTemplatePair share ε f
+    have hp : SameUndirectedLink
+        (ε.diagram.presentation.leftTemplatePort e)
+        (ε.diagram.presentation.rightTemplatePort e)
+        (ε.diagram.presentation.leftTemplatePort f)
+        (ε.diagram.presentation.rightTemplatePort f) := by
+      rw [heq] at h₁
+      exact SameUndirectedLink.trans h₁ (SameUndirectedLink.symm h₂)
+    exact False.elim ((ht.2 e f hne) hp)
+
 
 /-- Actual use of an occurrence port transports along the
 source-label-and-ray map to use of the canonical p/q port. -/
@@ -2496,14 +2498,18 @@ private theorem canonicalPortUsedOfSourcePort (share : Bool)
     ⟨hl, hr⟩ | ⟨hl, hr⟩
   · rcases hp with he | he
     · exact Or.inl (hl.symm.trans
-        (congrArg (mapPortBy (canonicalLabelVertex share ε)) he))
+        (congrArg (fun q : RayPort ε.diagram.presentation.graph =>
+          mapPortBy (canonicalLabelVertex share ε) q) he))
     · exact Or.inr (hr.symm.trans
-        (congrArg (mapPortBy (canonicalLabelVertex share ε)) he))
+        (congrArg (fun q : RayPort ε.diagram.presentation.graph =>
+          mapPortBy (canonicalLabelVertex share ε) q) he))
   · rcases hp with he | he
     · exact Or.inr (hl.symm.trans
-        (congrArg (mapPortBy (canonicalLabelVertex share ε)) he))
+        (congrArg (fun q : RayPort ε.diagram.presentation.graph =>
+          mapPortBy (canonicalLabelVertex share ε) q) he))
     · exact Or.inl (hr.symm.trans
-        (congrArg (mapPortBy (canonicalLabelVertex share ε)) he))
+        (congrArg (fun q : RayPort ε.diagram.presentation.graph =>
+          mapPortBy (canonicalLabelVertex share ε) q) he))
 
 /-- For this fixed p/q ground context, the 2022-style
 template-simple condition ALREADY forces the older 2020
