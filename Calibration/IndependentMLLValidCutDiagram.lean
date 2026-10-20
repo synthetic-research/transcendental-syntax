@@ -1593,6 +1593,98 @@ theorem anyRayInjectiveEdgeCount_le_two
       · exact h02 (hi ⟨c, 1⟩ e0 e2 p01 p21)
     · exact h01 (hi ⟨c, 1⟩ e0 e1 p01 p11)
 
+/-- Candidate canonical label map into the three vertices of
+the independently translated complete atomic-cut diagram.
+The target index is justified by the SOURCE support theorem. -/
+private def vertexToComplete
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (v : Fin ε.diagram.presentation.graph.vertexCount) : Fin 3 :=
+  ⟨ε.diagram.presentation.map.vertex v,
+    anyPresentationVertexTemplate ε v⟩
+
+/-- Candidate canonical edge slot, determined by WHICH positive
+axiom template participates, with either link orientation allowed. -/
+private def edgeToComplete
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) : Fin 2 :=
+  if (ε.diagram.presentation.map.edge e).source = 0 ∨
+       (ε.diagram.presentation.map.edge e).target = 0
+    then 0 else 1
+
+/-- The canonical edge slot is literally the used ray position
+at a cut-labelled occurrence. Arbitrary graph orientation and
+independent alpha-renaming do not alter that identity. -/
+private theorem edgeToComplete_incidentCut
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    ∃ c : Fin ε.diagram.presentation.graph.vertexCount,
+      ε.diagram.presentation.map.vertex c = 2 ∧
+      PortUsedBy ε ⟨c, (edgeToComplete ε e).val⟩ e := by
+  have hs := ε.diagram.presentation.map.preservesSource e
+  have ht := ε.diagram.presentation.map.preservesTarget e
+  rcases anyPresentationDependencyEdge_fourCases ε
+      (ε.diagram.presentation.map.edge e) with
+      ⟨hSrc, hTgt, hLeft, hRight⟩ |
+      ⟨hSrc, hTgt, hLeft, hRight⟩ |
+      ⟨hSrc, hTgt, hLeft, hRight⟩ |
+      ⟨hSrc, hTgt, hLeft, hRight⟩
+  · refine ⟨ε.diagram.presentation.graph.target e, ?_, ?_⟩
+    · exact ht.symm.trans hTgt
+    · right
+      change (⟨ε.diagram.presentation.graph.target e,
+        (ε.diagram.presentation.map.edge e).right.index.val⟩ :
+          RayPort ε.diagram.presentation.graph) =
+          ⟨ε.diagram.presentation.graph.target e,
+            (edgeToComplete ε e).val⟩
+      simp [edgeToComplete, hSrc, hRight]
+  · refine ⟨ε.diagram.presentation.graph.source e, ?_, ?_⟩
+    · exact hs.symm.trans hSrc
+    · left
+      change (⟨ε.diagram.presentation.graph.source e,
+        (ε.diagram.presentation.map.edge e).left.index.val⟩ :
+          RayPort ε.diagram.presentation.graph) =
+          ⟨ε.diagram.presentation.graph.source e,
+            (edgeToComplete ε e).val⟩
+      simp [edgeToComplete, hTgt, hLeft]
+  · refine ⟨ε.diagram.presentation.graph.target e, ?_, ?_⟩
+    · exact ht.symm.trans hTgt
+    · right
+      change (⟨ε.diagram.presentation.graph.target e,
+        (ε.diagram.presentation.map.edge e).right.index.val⟩ :
+          RayPort ε.diagram.presentation.graph) =
+          ⟨ε.diagram.presentation.graph.target e,
+            (edgeToComplete ε e).val⟩
+      simp [edgeToComplete, hSrc, hTgt, hRight]
+  · refine ⟨ε.diagram.presentation.graph.source e, ?_, ?_⟩
+    · exact hs.symm.trans hSrc
+    · left
+      change (⟨ε.diagram.presentation.graph.source e,
+        (ε.diagram.presentation.map.edge e).left.index.val⟩ :
+          RayPort ε.diagram.presentation.graph) =
+          ⟨ε.diagram.presentation.graph.source e,
+            (edgeToComplete ε e).val⟩
+      simp [edgeToComplete, hSrc, hTgt, hLeft]
+
+/-- Canonical edge slots are INJECTIVE, because equal slots force
+two edges to consume the same one of the unique cut vertex's two
+ports. This is a theorem over arbitrary graph-size inputs, not
+a consequence of their separately established cardinality bound. -/
+private theorem edgeToComplete_injective
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε) :
+    Function.Injective (edgeToComplete ε) := by
+  intro e f hef
+  obtain ⟨c, hc, hp⟩ := edgeToComplete_incidentCut ε e
+  obtain ⟨d, hd, hq⟩ := edgeToComplete_incidentCut ε f
+  have hcd : c = d :=
+    anyRayInjectiveVertexLabels_injective ε hi (hc.trans hd.symm)
+  have hport :
+      (⟨c, (edgeToComplete ε e).val⟩ :
+        RayPort ε.diagram.presentation.graph) =
+      ⟨d, (edgeToComplete ε f).val⟩ := by
+    rw [hcd, hef]
+  exact hi _ e f hp (hport ▸ hq)
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
