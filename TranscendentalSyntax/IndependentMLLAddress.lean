@@ -166,58 +166,6 @@ theorem atomAddress_none_of_not_live (p : ProofStructure n)
     p.atomAddress? v = none := by
   simp [atomAddress?, h]
 
-/-- A deliberately explicit well-founded fragment: every connective
-parent has a strictly greater occurrence index than its premise.
-This is a topological *presentation condition*, not a consequence
-already established from Danos--Regnier switching correctness. -/
-def IndexRanked (p : ProofStructure n) : Prop :=
-  ∀ v w direction,
-    p.connectiveParent? v = some (w, direction) →
-    v.val < w.val
-
-/-- The finite address walk terminates with sufficient fuel when the
-connective-parent relation follows increasing occurrence indices.
-This proof never consults stellar execution, cut edges or formula values. -/
-private theorem ascendAddress_some_of_indexRanked
-    (p : ProofStructure n) (hRank : p.IndexRanked) :
-    ∀ fuel (v : Fin n) (path : List Branch),
-      n - v.val ≤ fuel →
-      ∃ a, p.ascendAddress? fuel v path = some a := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro v path hbound
-      have hv := v.isLt
-      omega
-  | succ fuel ih =>
-      intro v path hbound
-      cases hp : p.connectiveParent? v with
-      | none =>
-          exact ⟨⟨v, path⟩, by simp [ascendAddress?, hp]⟩
-      | some parent =>
-          rcases parent with ⟨w, direction⟩
-          have hlt : v.val < w.val := hRank v w direction hp
-          have hbound' : n - w.val ≤ fuel := by
-            have hv := v.isLt
-            have hw := w.isLt
-            omega
-          obtain ⟨a, ha⟩ := ih w (direction :: path) hbound'
-          exact ⟨a, by simpa [ascendAddress?, hp] using ha⟩
-
-/-- Address existence in the topologically indexed atomic fragment.
-The chosen fuel n+1 suffices because no parent chain can repeat
-an occurrence while its indices strictly increase. -/
-theorem atomAddress_exists_of_indexRanked
-    (p : ProofStructure n) (hRank : p.IndexRanked)
-    (v : Fin n) (hLive : v ∈ p.live)
-    (hAtom : (p.label v).isAtom = true) :
-    ∃ a, p.atomAddress? v = some a := by
-  have hWithout : p.withoutCuts.IndexRanked := hRank
-  obtain ⟨a, ha⟩ :=
-    ascendAddress_some_of_indexRanked p.withoutCuts hWithout
-      (n + 1) v [] (by have hv := v.isLt; omega)
-  exact ⟨a, by simpa [atomAddress?, hLive, hAtom] using ha⟩
-
 /-- Functional address uniqueness does not require stellar semantics:
 whenever this specified traversal produces an address, it produces
 exactly one for the selected atom occurrence. -/
