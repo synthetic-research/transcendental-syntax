@@ -208,6 +208,30 @@ theorem path_root_dual_iff_same_location {n : Nat}
     subst w
     exact matching_path_to_root_dual v path
 
+/-- Two positive computational c-rays can never be source-Dual:
+the source Dual equation reverses the polarity of the *second* ray,
+leaving incompatible rigid outer signed colour heads. This holds for
+arbitrary addresses, locations, and independently freshened variables.
+
+Consequently, any extra dependency edge attached to a free positive
+ray must use a negative c-ray at its opposite endpoint. -/
+theorem positive_positive_not_dual {n : Nat}
+    (v w : Fin n) (a b : PathTerm) :
+    ¬ SourceStellar.Dual computationalSelected
+      (ComputationalPolarity.positive.colourSource
+        (⟨v, a⟩ : LocatedPathTerm n))
+      (ComputationalPolarity.positive.colourSource
+        (⟨w, b⟩ : LocatedPathTerm n)) := by
+  intro h
+  obtain ⟨_, _, θ, heq⟩ := h
+  simp only [ComputationalPolarity.colourSource,
+    ComputationalPolarity.toBool,
+    SourceStellar.Term.subst,
+    SourceStellar.Term.rename,
+    SourceStellar.Term.opposite,
+    SourceStellar.Head.opposite] at heq
+  cases heq
+
 /-- Distinct left and right address routes both admit the SAME
 negative root-cut ray as an individual source Dual match.
 
