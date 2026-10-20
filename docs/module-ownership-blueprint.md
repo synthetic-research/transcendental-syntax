@@ -29,7 +29,7 @@ Since #93, [`module-roles.tsv`](module-roles.tsv) holds every module's role in m
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
-Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, giving 106, and #98 added `ContractionDirect` (P), giving 107. #104 retired the occurrence-expanded residual diagram: it deleted ten supporting modules and folded `ContractionDirect` into `ContractionResidual`, giving 96, and #111 added `ContractionThesisUpdate` (P), giving 97, and #119 added the calibration `ThesisUpdateRepeatedPath` (C), so there are now 98: 43 P, 27 S, 19 C and 9 X.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, giving 106, and #98 added `ContractionDirect` (P), giving 107. #104 retired the occurrence-expanded residual diagram: it deleted ten supporting modules and folded `ContractionDirect` into `ContractionResidual`, giving 96, and #111 added `ContractionThesisUpdate` (P), giving 97, and #119 added the calibration `ThesisUpdateRepeatedPath` (C), giving 98. #130, part 2 of batch 4, merged, split or renamed eight supporting modules, so there are now 93: 43 P, 22 S, 19 C and 9 X, with 65 in the main library.
 
 ## 2. From the sources to Lean
 
@@ -286,8 +286,8 @@ There is one row per module, grouped by responsibility.
 | `FusionSourceRayBridge` | S | main | merge into `ContractionCarrierFreeRays` (3) | family split by the dry run (§5) |
 | `Paper2022FusedFreePort` | S | main | merge into `ContractionFreePorts` (3) | family split by the dry run (§5) |
 | `Paper2022UntouchedFreePorts` | S | main | merge into `ContractionFreePorts` (3) | family split by the dry run (§5) |
-| `Paper2022FusedFreeActualisation` | S | main | — | family dropped; merging would create a cycle (§5) |
-| `Paper2022ActualisationValueBridge` | S | main | — | family dropped; merging would create a cycle (§5) |
+| `Paper2022FusedFreeActualisation` | S | main | `ContractionFreePorts` (4) | family dropped in batch 3; merged into its only importer in #130 |
+| `Paper2022ActualisationValueBridge` | S | main | `ContractionFreePortValues` (4) | family dropped in batch 3; renamed in #130, since a merge would create a cycle |
 
 ### Occurrence-expanded residual
 
@@ -295,20 +295,20 @@ There is one row per module, grouped by responsibility.
 | --- | --- | --- | --- | --- |
 | `ContractionOccurrenceStars` | S | main | — |  |
 | `ContractionResidualEdges` | S | main | — |  |
-| `ObjectiveFusionSolvability` | S | main | — |  |
+| `ObjectiveFusionSolvability` | S | main | `ContractionRemainder` (4) | merged in #130 |
 | `ColouredResidualCompatibility` | S | main | — |  |
 | `PrefixResidualRealisation` | S | main | — | deleted in #104 |
 | `PrincipalPrefixResidualCarrier` | S | main | — | deleted in #104 |
-| `PrincipalRayErasureProvenance` | S | main | — |  |
-| `CanonicalSourceRayMembership` | S | main | — |  |
-| `RetainedEdgeFusionMembership` | S | main | — |  |
+| `PrincipalRayErasureProvenance` | S | main | `ContractionRemainder` (4) | merged in #130 |
+| `CanonicalSourceRayMembership` | S | main | `ContractionFusedRays` (4) | merged in #130 |
+| `RetainedEdgeFusionMembership` | S | main | `ContractionFusedRays` (4) | merged in #130 |
 | `CanonicalRetainedEdgeRouting` | S | main | `CanonicalResidualVertexLabels` (3) | routers retired and module renamed in #89; deleted in #104, `DiagramOver.retainedEdge_newVertex_eq` moved to `ContractionGraph` |
-| `RetainedEdgeOldRayValues` | S | main | — | receives `DiagramOver.oldEdgeSideScopedTerm_eq` in #104 |
+| `RetainedEdgeOldRayValues` | S | main | `ContractionDescent` (4) | receives `DiagramOver.oldEdgeSideScopedTerm_eq` in #104; merged into its only importer in #130 |
 | `RetainedEdgeCertifiedValues` | S | main | — | deleted in #104; `DiagramOver.expandedOldEdgeSideRay_value` moved to `ContractionDescent` |
 | `TracedRetainedSourceRays` | S | main | — | deleted in #104 |
 | `CanonicalTracedRetainedRays` | S | main | — | deleted in #104; `IndexedRay.exists_sourceIndex_transport` moved to `ContractionDescent` |
 | `CanonicalRayErasedProvenance` | S | main | — | imported by `CertifiedObjectivePrefixReduction` since #89; deleted in #104, `DiagramOver.oldEdgeSideScopedTerm_eq` moved to `RetainedEdgeOldRayValues` |
-| `CanonicalResidualDiagramObligations` | S | main | `CanonicalResidualConstellation` (3) | interface retired and module renamed in #89 |
+| `CanonicalResidualDiagramObligations` | S | main | `CanonicalResidualConstellation` (3) | interface retired and module renamed in #89; split in #130: `fusedRawStar` to `FusionCanonical`, `fusedOccurrenceExpandedConstellation` to `ContractionDescent` |
 | `CertifiedResidualTwoGates` | S | main | — | deleted in #89 |
 | `CertifiedObjectivePrefixReduction` | S | main | — | interface retired in #89; `DiagramOver.ObjectivePrefixOnly` moved out in batch 1; deleted in #104 |
 | `ObjectiveCanonicalResidualDiagram` | S | main | — | deleted in #104 |
@@ -653,6 +653,19 @@ The first PR of the batch (#129) renames 44 declarations. It changes no module a
 - the supporting modules, merged by responsibility;
 - `paper2022VertexInstance`, merged into `contractionVertexInstance`, which is an interface change recorded separately;
 - the decision about `PresentedDiagram.InstanceRelabelling`.
+
+**Part 2 (#130): supporting modules by responsibility.** The new import graph was planned and checked for cycles before any code moved:
+
+| Before | After | Why this target |
+| --- | --- | --- |
+| `CanonicalSourceRayMembership`, `RetainedEdgeFusionMembership` | `ContractionFusedRays` | the rays of the fused star; both were imported only by `ContractionResidual` |
+| `PrincipalRayErasureProvenance`, `ObjectiveFusionSolvability` | `ContractionRemainder` | the remaining equations after a principal unifier; both were imported only by `ContractionResidual` |
+| `Paper2022FusedFreeActualisation` | merged into `ContractionFreePorts` | its only importer |
+| `Paper2022ActualisationValueBridge` | renamed `ContractionFreePortValues` | a merge with the module above would put `ContractionFreePorts` in a cycle |
+| `RetainedEdgeOldRayValues` | merged into `ContractionDescent` | its only importer |
+| `CanonicalResidualConstellation` | split: `fusedRawStar` to `FusionCanonical`, `fusedOccurrenceExpandedConstellation` to `ContractionDescent` | the dispatcher sits with the two stars it chooses between; the model sits with #45's criterion, which uses it |
+
+Each merged module copies its members' text verbatim, with their docstrings as sections. The declaration names are identical before and after; 49 declarations change module, exactly along the nine paths above; and the elaborated types of all 2,016 public declarations hash identically.
 
 #### Qualified declaration names affected by batch 4
 
