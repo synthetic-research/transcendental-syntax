@@ -887,9 +887,9 @@ private theorem canonicalCentreRayPattern (share : Bool)
     have hj := j.isLt
     omega
   rcases h with h | h | h
-  · exact Or.inl (by simp [CentreRayPattern, centre, h])
-  · exact Or.inr (Or.inl (by simp [CentreRayPattern, centre, h]))
-  · exact Or.inr (Or.inr (by simp [CentreRayPattern, centre, h]))
+  · exact Or.inl (by simp [centre, h])
+  · exact Or.inr (Or.inl (by simp [centre, h]))
+  · exact Or.inr (Or.inr (by simp [centre, h]))
 
 private theorem canonicalCentreCannotDual (share : Bool)
     (t s : Term σ)
@@ -902,9 +902,13 @@ private theorem canonicalCentreCannotDual (share : Bool)
     subst t <;> subst s <;>
     intro hd
   all_goals
-    rcases hd with ⟨_, _, θ, h⟩
+    rcases hd with ⟨hselectedLeft, hselectedRight, θ, h⟩
     simp [plusP, plusQ, c, Term.rename, Term.subst,
       Term.opposite, Head.opposite] at h
+    first
+    | exact cIsUnselected hselectedLeft
+    | exact cIsUnselected hselectedRight
+    | cases h.1
 
 /-- Every centre-template ray in an arbitrary presentation is exactly
 an independent bijective renaming of a ray in the canonical centre
