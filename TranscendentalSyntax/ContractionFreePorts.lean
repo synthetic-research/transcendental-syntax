@@ -1,5 +1,4 @@
 import TranscendentalSyntax.Paper2022FusedFreeActualisation
-import TranscendentalSyntax.ContractionRayInjectivity
 import TranscendentalSyntax.ContractionPortDecoder
 
 /-!
@@ -34,9 +33,8 @@ namespace TranscendentalSyntax.SourceStellar
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-- Every new source graph edge-end port decodes to EXACTLY the
-corresponding original source occurrence port. This strengthens
-the position-only relabelling theorem by composing the old-port trace.
-No equality of raw ray terms or stars is used. -/
+corresponding original source occurrence port. No equality of raw ray
+terms or stars is used. -/
 theorem DiagramOver.paper2022Residual_endPort_decodes
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -51,28 +49,18 @@ theorem DiagramOver.paper2022Residual_endPort_decodes
     δ.canonicalPortDecode e₀ indices (Δ.portAtEdgeSide e side) =
       some (δ.portAtEdgeSide (indices.edge.forward e).val side) := by
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let Δ := δ.contractEdge hi ho hc e₀ u
-  let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
-  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-  change δ.canonicalPortDecode e₀ indices
-    ((c.toDiagramOver).portAtEdgeSide e side) =
-      some (δ.portAtEdgeSide (indices.edge.forward e).val side)
-  rw [c.portAtEdgeSide_eq e side]
-  have ht := δ.canonicalTracedRetainedRay_port
-    hi e₀ indices u.substitution e side
+  have ht := δ.contractEdgeRay_port hi e₀ indices u.substitution e side
   cases side with
   | false =>
       change δ.canonicalPortDecode e₀ indices
         ⟨indices.toFiniteMultigraph.source e,
-          (δ.canonicalTracedRetainedRay hi e₀ indices
-            u.substitution e false).index.val⟩ =
+          (δ.contractEdgeRay hi e₀ indices u.substitution e false).index.val⟩ =
         some (δ.portAtEdgeSide (indices.edge.forward e).val false)
       exact ht
   | true =>
       change δ.canonicalPortDecode e₀ indices
         ⟨indices.toFiniteMultigraph.target e,
-          (δ.canonicalTracedRetainedRay hi e₀ indices
-            u.substitution e true).index.val⟩ =
+          (δ.contractEdgeRay hi e₀ indices u.substitution e true).index.val⟩ =
         some (δ.portAtEdgeSide (indices.edge.forward e).val true)
       exact ht
 

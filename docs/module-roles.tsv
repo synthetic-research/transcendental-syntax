@@ -14,15 +14,9 @@ TranscendentalSyntax.BinaryUnifierGrammar	S
 TranscendentalSyntax.BinaryUnifierReflection	S
 TranscendentalSyntax.BinaryUnifierCorrespondence	P
 TranscendentalSyntax.CanonicalPortDecoder	S
-TranscendentalSyntax.CanonicalRayErasedProvenance	S
 TranscendentalSyntax.CanonicalResidualConstellation	S
-TranscendentalSyntax.CanonicalResidualCorrectness	S
-TranscendentalSyntax.CanonicalResidualVertexLabels	S
 TranscendentalSyntax.CanonicalSourceRayMembership	S
-TranscendentalSyntax.CanonicalTracedRetainedRays	S
-TranscendentalSyntax.CertifiedObjectivePrefixReduction	S
 TranscendentalSyntax.ContractionCorrectness	P	root
-TranscendentalSyntax.ContractionDirect	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
 TranscendentalSyntax.ContractionGraph	S
@@ -59,7 +53,6 @@ TranscendentalSyntax.FusionRawStar	S
 TranscendentalSyntax.FusionStar	P	root
 TranscendentalSyntax.Indexing	S
 TranscendentalSyntax.NullaryPrincipalUnification	P	root
-TranscendentalSyntax.ObjectiveCanonicalResidualDiagram	S
 TranscendentalSyntax.ObjectiveFragment	P	root
 TranscendentalSyntax.ObjectiveFusionSolvability	S
 TranscendentalSyntax.Paper2022ActualisationValueBridge	S
@@ -68,15 +61,12 @@ TranscendentalSyntax.Paper2022FusedFreeActualisation	S
 TranscendentalSyntax.ContractionDescent	S
 TranscendentalSyntax.PermissiveSaturation	P	root
 TranscendentalSyntax.PolaritySubstitution	P	root
-TranscendentalSyntax.PrefixResidualRealisation	S
 TranscendentalSyntax.PrincipalActualisationObservations	P	root
 TranscendentalSyntax.PrincipalOutsideRenaming	P	root
-TranscendentalSyntax.PrincipalPrefixResidualCarrier	S
 TranscendentalSyntax.PrincipalRayErasureProvenance	S
 TranscendentalSyntax.PrincipalUnification	P	root
 TranscendentalSyntax.RayDuality	P	root
 TranscendentalSyntax.RayInjectiveSaturation	P	root
-TranscendentalSyntax.RetainedEdgeCertifiedValues	S
 TranscendentalSyntax.RetainedEdgeFusionMembership	S
 TranscendentalSyntax.RetainedEdgeOldRayValues	S
 TranscendentalSyntax.ScopedElementaryUnification	P	root
@@ -84,7 +74,6 @@ TranscendentalSyntax.ScopedGroundUnification	P	root
 TranscendentalSyntax.ScopedReification	S
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
-TranscendentalSyntax.TracedRetainedSourceRays	S
 TranscendentalSyntax.UnderlyingEquations	P	root
 TranscendentalSyntax.IndependentMLL	P	root
 TranscendentalSyntax.IndependentMLLProofNet	P	root
