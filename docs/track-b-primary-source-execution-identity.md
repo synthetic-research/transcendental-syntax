@@ -1,0 +1,62 @@
+# Track B1.0 — primary-source audit of execution identity (2020 versus 2022)
+
+**Status:** textual audit plus separately checked Lean ground-counterexamples; this document is not an adequacy proof for unrestricted execution. Related: #30, #62, draft PR #67.
+
+## Precise source anchors
+
+| Source | What is actually stated | Consequence for a formalization |
+| --- | --- | --- |
+| Eng–Seiller **2020**, [arXiv:2007.16077v1](https://arxiv.org/pdf/2007.16077), Definition **18**, PDF p. 5 (zero-indexed page 4) | A diagram is a finite connected graph with a graph homomorphism **that is ray-injective** at each vertex. | `DiagramRayInjective` is directly grounded in 2020; it is not merely a heuristic restriction invented by this project. |
+| Eng–Seiller **2020**, Definition **23**, PDF p. 5 | Saturation is maximality under extension using graph subisomorphisms and the diagram homomorphism. | Relative saturation for the ray-injective source domain matches the broad structure of the published definition, subject to the repository's explicit α- and graph-quotient choices. |
+| Eng–Seiller **2020**, Definitions **25, 27**, PDF p. 6 | Correctness requires a nonempty free-ray set and a solvable global unification problem; normalisation is presented by collecting actualisations of correct saturated diagrams. | Do **not** silently transfer 2022's weaker correctness predicate or replace diagram witnesses by output values. |
+| Eng–Seiller **2022**, [arXiv:2207.08465v1](https://arxiv.org/pdf/2207.08465), Definitions **2.3, 2.6** and Notation **2.7**, PDF pp. 9–10 | Stars and constellations are **indexed families**, and membership in an indexed family is explained in terms of the existence of an index with a given value. | Repeated equal values are compatible with the source's basic data model. The printed braces alone are not sufficient to prove extensional-set output identity. |
+| Eng–Seiller **2022**, Definition **2.16**, PDF pp. 12–13 | The ray-link graph is simple, with nodes written `(δ(x),j)` (source-template ray index); the *underlying graph* is considered up to renaming its **vertices and edges**. | This is not the same requirement as 2020 ray-injectivity. The printed text licenses graph-vertex/edge reindexing, **not explicitly** source-template-index permutation. |
+| Eng–Seiller **2022**, Definitions **2.19, 2.23**, PDF pp. 13, 15 | Saturation uses subgraph extension. Correctness requires a solvable global problem, without the 2020 free-ray condition. | The ambient diagram domain and correctness criterion change between the two papers; an exact count in one theory cannot be transplanted into the other. |
+| Eng–Seiller **2022**, Definitions **2.26, 2.27**, PDF p. 17 | Execution is displayed as `{⇓δ | δ ∈ CSatDiags_A(Φ)}`. The following paragraph *explicitly* says that indexed-family constellations allow quantitative counting of identical stars in a normal form. | A natural **source-guided completion** takes correct saturated diagram classes as output-occurrence indices and actualisation as their value map, but the text does not completely define the intended quotient of all diagram/witness presentations. |
+| Eng–Seiller **2022**, Definition **5.1**, PDF p. 44 | Orthogonality tests `|Ex_A(Φ₁ ⊎ Φ₂)| < ∞` or `= 1`. | The chosen output-index carrier changes `⊥₁` and potentially `⊥fin`; a support set of distinct star values is inadequate when multiplicity matters. |
+| Eng, *An exegesis of transcendental syntax*, thesis §52.3 (see [manuscript](https://hal.science/tel-04179276v2/document) and #30) | The repeated-template example distinguishes two occurrences of an equal result. | Evidence for a multiplicity-preserving output family; not by itself an exhaustive formal definition of the history quotient or 2022 diagram domain. |
+
+## What the current Lean evidence settles
+
+Over the **ground specialization** `[a,+c]+[-c]_1+[-c]_2`:
+
+- The checked `TrackBExactCensus` plus zero-edge obstruction, selected-ray-port and duality lemmas classify *all* connected ray-injective diagrams: saturated classes are exactly the two one-edge witnesses distinguished by source indices 1 and 2. `TrackBExactQualifiedFibre.exact_two_qualified_ground_classes` passed [CI run 39279168770](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39279168770).
+- Both one-edge witnesses have an explicit correct2020 representative, principal solution and the same actualised free ground ray `a`; their source-labelled diagram classes are distinct.
+- `TrackBTemplateFan` builds a valid **2022-style template-simple** diagram containing both links. Each one-edge witness embeds *properly* in it. The fan is not ray-injective; it does have a global principal solution and a free neutral ray. The wrapper and subsequent template-simple edge-count/saturation lemmas are Lean-verified on the rebased development.
+- `TrackBTemplateReindexing` tests the involution swapping the identical *source-template slots*. This permutation preserves the raw constellation, but the established source-labelled diagram quotient does not identify the two witnesses. The source-template permutation regression is included in the CI-verified rebased development.
+
+## Recommended **working** semantics, not a claim of source equivalence
+
+Represent an execution observation as an **indexed family** `(I, value : I → Star)`, where `I` consists of *qualified source diagram classes under a stated diagram domain*. Allow distinct members of `I` to have equal values. Quotient graph-vertex/edge indexing and proved α-renaming, but **do not automatically quotient source-template indices, historical schedules, or equal residual values**.
+
+This is a candidate reconstruction motivated by 2022 Notation 2.7 and the quantitative paragraph after Definition 2.27. It is **not proved equivalent to the general printed `Ex`**.
+
+Specify the diagram domain as a first-class parameter or as separate named theories:
+
+- **2020:** ray-injective, correct with a nonempty free-ray set.
+- **2022:** template-simple ray-link graph, correct if the global equation problem is solvable.
+
+Retain both until there is an independently justified comparison theorem. The ray-injective two-class example is therefore **not** a numerical claim about 2022 `Ex`.
+
+## Unresolved research obligations
+
+1. Define an arbitrary-source quotient for the *2022* `TemplateSimpleRayLinks` predicate; prove invariance under diagram isomorphism and α-renaming. Fan maximality and saturation-implies-two-edges are now verified for the selected existential-representative domain, but uniqueness of every two-edge class and exact output census remain to be proved.
+2. Prove principal actualisation is invariant (up to the precise output star/scope α-equivalence) under all source diagram isomorphisms and choices of principal solution. The current qualified ground example avoids this general obligation by using existential witnesses.
+3. Prove what histories/schedules represent the same *qualified source diagram class*; do not promote chord permutations to a general sequence quotient without a commuting-conversion theorem.
+4. Choose the output-index equivalence and test it against the thesis repeated-star example and Definition 5.1 **in genuinely interacting contexts**. The current finite ground fibre separates `⊥₁` counts but is not a full contextual orthogonality adequacy result.
+
+**Primary source references:** [2020 paper](https://arxiv.org/pdf/2007.16077), [2022 paper](https://arxiv.org/pdf/2207.08465). The thesis §52.3 example is cited via the earlier research/audit record where the manuscript was examined; it has not been independently re-extracted in this checkpoint.
+
+
+## Post-main-rebase theorem checkpoint (2026-10-20)
+
+The focused Lean file [`TrackBTemplateSaturationEdgeCount.lean`](../TranscendentalSyntax/TrackBTemplateSaturationEdgeCount.lean) proves, with no pre-bounded graph catalogue, that every saturated *template-simple* diagram in the selected fixed-ground source class domain has exactly two edges. The common fan is one such saturated diagram. [Successful CI](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39421656034).
+
+This is a theorem of the explicitly defined **candidate** 2022-style fragment. The original papers do not specify the full output-occurrence quotient or certify that this candidate carrier equals published execution; no claim about `|Ex|` or orthogonality follows solely from the edge count.
+
+
+## Two independent diagram-domain censuses (2026-10-20)
+
+The exact 2022-style *candidate* template-simple saturated-class theorem is now Lean-verified: `ground_templateSimple_saturated_iff_fan` in `TrackBTemplateExactCensus.lean`, [CI #39423829614](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39423829614). It covers arbitrary connected diagram presentations, independent graph indexings and undirected edge orientations, and proves an actual labelled fan isomorphism. It is not merely a cardinality bound or a finite witness list.
+
+Thus the same ground indexed source has two different *selected* carrier counts: the 2020-style ray-injective fragment counts two one-edge diagram classes; the 2022-style template-simple fragment counts one two-edge fan. This contrast establishes why admissibility and witness identity must both be specified before comparing cardinality-sensitive orthogonality. It does **not** establish the exact semantics of the published `Ex` notation or the intended execution-witness quotient.
