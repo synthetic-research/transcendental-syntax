@@ -148,4 +148,52 @@ theorem RepeatedOccurrenceFreeRays.selectedFirst_scopeBack_not_injective
   exact RepeatedOccurrenceFreeRays.δ.paper2022ScopeBack_not_injective
     (0 : Fin 2) u old 0
 
+
+/-- An explicitly principal selected-edge MGU of the connected
+three-occurrence/two-edge fixture. Only its first edge is solved:
+the OTHER old leaf occurrence remains independent at this stage. -/
+def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
+    ScopedEquation.PrincipalUnifier
+      (RepeatedOccurrenceFreeRays.δ.underlyingEquation (0 : Fin 2)) where
+  substitution := fun v x =>
+    if v = (0 : Fin 3) ∧ x = 0 then
+      ScopedTerm.var (1 : Fin 3) 0
+    else ScopedTerm.var v x
+  solves := by
+    rfl
+  principal := by
+    intro η hη
+    have h01 : η (0 : Fin 3) 0 = η (1 : Fin 3) 0 := by
+      change ScopedTerm.app (.plain 0) (fun _ => η (0 : Fin 3) 0) =
+        ScopedTerm.app (.plain 0) (fun _ => η (1 : Fin 3) 0) at hη
+      simp only [ScopedTerm.app.injEq] at hη
+      exact congrFun (eq_of_heq hη.2) (0 : Fin 1)
+    refine ⟨η, ?_⟩
+    intro v x
+    by_cases h0 : v = (0 : Fin 3) ∧ x = 0
+    · obtain ⟨hv, hx⟩ := h0
+      subst v
+      subst x
+      change η (0 : Fin 3) 0 =
+        ScopedTerm.subst η (ScopedTerm.var (1 : Fin 3) 0)
+      exact h01
+    · change η v x = ScopedTerm.subst η
+        (if v = (0 : Fin 3) ∧ x = 0 then
+          ScopedTerm.var (1 : Fin 3) 0
+         else ScopedTerm.var v x)
+      rw [if_neg h0]
+      rfl
+
+/-- An UNCONDITIONAL concrete instance: correct, connected, locally
+ray-injective, repeated-template source δ, selected edge 0 with an
+actual principal MGU, and untouched vertex 2. It is a checked no-go
+for a global scope-renaming inverse, not for output-family equivalence. -/
+theorem RepeatedOccurrenceFreeRays.concrete_scopeBack_not_injective :
+    ¬ Function.Injective
+      (ScopedTerm.changeScopes
+        (RepeatedOccurrenceFreeRays.δ.paper2022ScopeBack (0 : Fin 2)
+          RepeatedOccurrenceFreeRays.selectedFirstPrincipal)) :=
+  RepeatedOccurrenceFreeRays.selectedFirst_scopeBack_not_injective
+    RepeatedOccurrenceFreeRays.selectedFirstPrincipal
+
 end TranscendentalSyntax.SourceStellar
