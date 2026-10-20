@@ -83,3 +83,19 @@ The latest declarations are pending a successful final-head Lean build, and ther
 **Strict nonclaim.** Neither the final residual skeleton identity nor distinctness of the final variables has been established. Thus the conditional two-order statement is not unconditional open-variable execution confluence. Equality of skeletons establishes only form, while independence needs a further nonidentification theorem under source re-scoping and second-step unification.
 
 **CI diagnostic.** The earliest generic source module passed at commit `70626eb5` (run 39279160709). The earliest fixture-dependent run failed to infer `Decidable (v = 0 ∧ x = 0)` for the previously certified explicit global MGU, which is a proof elaboration issue rather than a mathematical counterexample. The branch has now added `classical` to that proof. Latest-head verification is still pending because GitHub runners are queued.
+
+## Full coloured constructor-skeleton observation under actual source reduction
+
+New source module: `TranscendentalSyntax/Paper2022VariableSkeletonObservation.lean` (experimental, final-head CI pending).
+
+The exact variable-skeleton predicate also serves as an output *observation*: it forgets scoped variable names and sharing patterns but retains every fully coloured (including polarity-bearing) constructor and the complete recursive subtree shape. Unlike mere `VariableForm`, it tests arbitrary nested source free-ray values.
+
+`ScopedTerm.variableSkeleton_fromTerm_scope_indep` proves that re-scoping the same raw source ray at two distinct vertices does not change this observation. `ScopedTerm.variableSkeleton_fromTerm_toSource` proves its invariance when reifying via the actual occurrence-code injection and then copying into another scope. Neither statement assumes an inverse between these vertex scope types.
+
+`DiagramOver.paper2022VariableSkeleton_forward` uses the actual checked fused/untouched free-ray value disjunction for the nondeleting ES2022 Φ+φ source operation, together with the variable-valuedness of the selected principal MGU. It proposes exact equality of every original free port's coloured skeleton to the corresponding real residual source free port's skeleton.
+
+`ObjectiveTwoStep.variableSkeleton_after_two_steps` composes that equality across the actual two physical source contractions and the occurrence-level free-port bijection. `ObjectiveTwoStep.variableSkeleton_crossOrder` then identifies the full coloured skeleton of every original free ray across two independent physical contraction orders, assuming variable-valuedness of all four selected MGUs. The terminal diagrams' internal vertex scopes need not coincide; both skeleton observations use external `Unit` scope.
+
+**Proof boundary:** The theorem does not preserve variable-name equality or sharing, and is conditional on both selected stage MGUs being variable-valued. For the connected repeated-leaf source the FIRST-stage premise is covered by the separate fixture theorem; the actual surviving edge still needs an unconditional variable-valued solution proof for the SECOND stage, plus distinctness of the final outputs. This is not unrestricted ES2022 confluence.
+
+The new module is imported in the source root for compilation and axiom checks. Until the final-head CI completes, its theorem bodies must be treated as Lean source proposals, not certified proofs.
