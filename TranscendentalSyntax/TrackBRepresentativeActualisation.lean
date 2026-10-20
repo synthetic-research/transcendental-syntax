@@ -98,11 +98,26 @@ theorem allTemplateRepresentativesPrincipalGroundA
     funext i
     exact Fin.elim0 i
 
+/-- Every representative of a template-simple saturated ground class
+is correct for the ES2022 whole-equation solvability predicate. This
+guarantees actual unifiers exist, beyond a vacuous conditional result
+about arbitrary principal substitutions. -/
+theorem allTemplateRepresentativesCorrect2022
+    (δ : DiagramOver (quotientOfRaw Φ) C)
+    (hs : TemplateSimpleGroundSaturated (sourceDiagramOf δ)) :
+    δ.correct2022 := by
+  have hc : sourceDiagramOf δ = sourceDiagramOf templateFan :=
+    (ground_templateSimple_saturated_iff_fan _).mp hs
+  obtain ⟨h⟩ : Nonempty (DiagramOverIso δ templateFan) :=
+    Quotient.exact hc
+  exact (h.correct2022_iff).mpr template_fan_correct2022
+
 /-- Complete global selected-source-class principal-output descent
 certificate; no graph-size bound or canonical representative chosen. -/
 theorem allTemplateRepresentativesGroundOutputCertificate :
     ∀ δ : DiagramOver (quotientOfRaw Φ) C,
       TemplateSimpleGroundSaturated (sourceDiagramOf δ) →
+      δ.correct2022 ∧
       (∃ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
         ∀ q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
           q = p) ∧
@@ -110,7 +125,8 @@ theorem allTemplateRepresentativesGroundOutputCertificate :
         u.actualiseAt w =
           ScopedTerm.fromTerm w.port.vertex a := by
   intro δ hs
-  exact ⟨allTemplateRepresentativesOneFreePort δ hs,
+  exact ⟨allTemplateRepresentativesCorrect2022 δ hs,
+    allTemplateRepresentativesOneFreePort δ hs,
     allTemplateRepresentativesPrincipalGroundA δ hs⟩
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
