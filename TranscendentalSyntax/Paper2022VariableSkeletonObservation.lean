@@ -79,9 +79,9 @@ theorem DiagramOver.paper2022VariableSkeleton_forward
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e))
     (hv : ScopedTerm.VariableValued u.substitution)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver
+    let Δ := δ.contractEdge
       hi ho hc e u
-    let q := (δ.paper2022RealFreePortIso hi ho hc e u).forward p
+    let q := (δ.contractEdgeFreePortIso hi ho hc e u).forward p
     ScopedTerm.VariableSkeleton (Δ.freeRayTerm q) =
       ScopedTerm.VariableSkeleton (δ.freeRayTerm p) := by
   classical
@@ -115,19 +115,19 @@ TWO genuinely ordered physical source contractions, for any
 original free occurrence and either ordered edge pair. Both
 selected edge MGUs are explicitly required to be variable-valued
 in their respective actual diagram variable scopes. -/
-theorem DiagramOver.ObjectiveTwoStep.variableSkeleton_after_two_steps
+theorem DiagramOver.TwoStepContraction.variableSkeleton_after_two_steps
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep h e₀ e₁ hne)
+    (w : δ.TwoStepContraction h e₀ e₁ hne)
     (h₀ : ScopedTerm.VariableValued w.first.substitution)
     (h₁ : ScopedTerm.VariableValued w.second.substitution)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     ScopedTerm.VariableSkeleton
         (w.finalDiagram.freeRayTerm (w.freePortIso.forward p)) =
       ScopedTerm.VariableSkeleton (δ.freeRayTerm p) := by
-  let p₁ := (δ.paper2022RealFreePortIso
+  let p₁ := (δ.contractEdgeFreePortIso
     h.rayInjective h.prefixOnly h.correct e₀ w.first).forward p
   have hs₁ := δ.paper2022VariableSkeleton_forward
     h.rayInjective h.prefixOnly h.correct
@@ -147,13 +147,13 @@ identity, shared-variable constraints or output witness multiplicity.
 
 The two terminal graphs may have DIFFERENT occurrence-scope types:
 all skeletons are compared in the common external Unit scope. -/
-theorem DiagramOver.ObjectiveTwoStep.variableSkeleton_crossOrder
+theorem DiagramOver.TwoStepContraction.variableSkeleton_crossOrder
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     (hne : e₁ ≠ e₀)
-    (w₀₁ : δ.ObjectiveTwoStep h e₀ e₁ hne)
-    (w₁₀ : δ.ObjectiveTwoStep h e₁ e₀ hne.symm)
+    (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
+    (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm)
     (h₀ : ScopedTerm.VariableValued w₀₁.first.substitution)
     (h₁ : ScopedTerm.VariableValued w₀₁.second.substitution)
     (k₀ : ScopedTerm.VariableValued w₁₀.first.substitution)
