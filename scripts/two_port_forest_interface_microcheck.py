@@ -154,7 +154,7 @@ def main():
         st("u"), st("v"), st("+a0"), st("-a0"),
         st("+b0"), st("-b0"), st("u", "+a0"), st("v", "-a0"),
         st("u", "+a0", "+b0"), st("v", "-a0", "-b0"),
-        st("u", "+a0", "-b0"), st("v", "-a0", "+b0),
+        st("u", "+a0", "-b0"), st("v", "-a0", "+b0"),
     )
     raws = [()]
     for length in (1, 2):
