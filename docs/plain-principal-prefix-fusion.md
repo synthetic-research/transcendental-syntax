@@ -1,5 +1,7 @@
 # Study — Plain principal unifiers and prefix-only residual source diagrams
 
+> **Retired (20 October 2026, #104).** `PrefixResidualRealisation`, `PrefixResidualCertificate`, `toResidualEdgeRealisation`, `PrincipalPrefixResidualCarrier` and `toCertificate`, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
 19 October 2026. Scope: Eng–Seiller 2022 source definitions compared with an explicit, checked occurrence-scoped Lean reconstruction.
 
 **Subsequent issue #30 study:** PR #37 strengthens the earlier nested-colour counterexample to a two-sided obstruction with a **common initial coloured unifier**. This does not weaken any theorem below: it lies outside the 2022 paper's explicitly prefix-only working fragment. See [counterexample audit](principal-duality-counterexample.md).
@@ -73,7 +75,7 @@ Thus `plain_substitution` from §2 supplies exactly the previously missing local
 
 Previous `ColouredResidualCertificate` required a **single extra common coloured substitution** for ALL surviving edges, over and above ordinary source erased unification. That was useful as a sufficient condition but not part of the 2022 source's working description.
 
-New [`PrefixResidualRealisation.lean`](../TranscendentalSyntax/PrefixResidualRealisation.lean) instead asks for a proof-relevant `PrefixResidualCertificate` containing:
+New `PrefixResidualRealisation.lean` instead asks for a proof-relevant `PrefixResidualCertificate` containing:
 
 1. A genuine candidate raw residual constellation and vertex labels, with each occurrence actually present.
 2. A concrete `IndexedRay` in that constellation at BOTH ends of every surviving link.

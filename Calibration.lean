@@ -17,3 +17,4 @@ import Calibration.SaturationExamples
 import Calibration.SpaceToSpacePair
 import Calibration.StageTwoResidual
 import Calibration.TrackA2RepeatedOccurrenceScopeObstruction
+import Calibration.ThesisUpdateRepeatedPath

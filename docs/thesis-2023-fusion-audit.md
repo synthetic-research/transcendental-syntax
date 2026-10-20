@@ -64,7 +64,7 @@ The thesis solves two **version-specific** obstacles we previously identified: i
 
 ## Lean progress after direct source audit (18 October 2026)
 
-The graph-topology and two *local star* branches of the thesis's §49.33 have now been separated into source-only Lean modules; see [contraction proof status](contraction-proof-status.md).
+The graph-topology and two *local star* branches of the thesis's §49.33 have now been separated into source-only Lean modules; the [ownership blueprint](module-ownership-blueprint.md), §2, maps them to the current modules.
 
 - `ContractionCarrier.lean` defines explicit surviving edge identities and a vertex contraction carrier and proves that **all original walks map to contracted walks** and that the carrier remains **connected**. A surviving chord between the merged vertices becomes a graph self-loop; edge identities are not collapsed.
 - `ContractionIncidence.lean` proves that on a ray-injective source diagram, every remaining edge-end retains a nonconsumed original occurrence port, is attached to the correct new graph vertex, and cannot collide with another edge-end's original port. It additionally proves the **old occurrence-local free-port predicate** is invariant on all *surviving* ports when the chosen edge is removed.
@@ -84,7 +84,7 @@ The source-only implementation has now distinguished:
 
 Neither candidate source-index policy is derived from §49.33's printed formula; changing an ambient constellation's support may change its dependency graph and the status of saturation. The current `SourceDiagram` quotient identifies independent variable α-renaming and labelled graph isomorphism, **not arbitrary source-template index permutations**. Thus source-index-shift *equivalence* is a separate mathematical question.
 
-The missing step remains the construction of the **actual fused `RawStar`** (including repacking old occurrence-scoped variables into Nat), reconstruction/duality of **every updated link** over the new raw constellation, and then source-diagram and actualisation invariance. See [detailed proof-status ledger](contraction-proof-status.md). No proof of thesis §§49.37–49.38 is claimed.
+The missing step remains the construction of the **actual fused `RawStar`** (including repacking old occurrence-scoped variables into Nat), reconstruction/duality of **every updated link** over the new raw constellation, and then source-diagram and actualisation invariance. The [ownership blueprint](module-ownership-blueprint.md), §2, records what has since been proved. No proof of thesis §§49.37–49.38 is claimed.
 
 ## Immediate research disposition
 

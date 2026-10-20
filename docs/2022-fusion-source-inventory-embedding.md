@@ -1,5 +1,7 @@
 # Source-fidelity comparison: 2022 `Φ + φ` and occurrence expansion
 
+> **Retired (20 October 2026, #104).** `objectiveCanonicalResidualPresentedDiagram`, named below, no longer exists. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
 19 October 2026 · issue #30 · primary Eng–Seiller (2022) arXiv:2207.08465v1, Definitions 2.3–2.6, 2.16, 2.21–2.25, PDF pp. 9, 12, 14–16; Boris Eng, *An exegesis of transcendental syntax*, HAL tel-04179276v2, §§49.16, 49.18, 49.27, 49.33 (previously audited against typeset source PDF in [thesis audit](thesis-2023-fusion-audit.md)).
 
 **Source evidence:** The 2022 paper's Definition 2.22 explicitly describes the result as a diagram into `D[Φ + φ; A]` (PDF p. 14; the following numbered steps continue onto p. 15). It solves one selected edge equation, removes its two linked rays, combines the substituted survivors into `φ`, and merges the selected diagram vertices. The constellation `Φ` is retained as a summand of `Φ + φ`. Definition 2.21 separately scopes variables by diagram vertex, not just by ambient source-star template. The 2022 source also explicitly allows copying one star multiple times as diagram vertices (discussion following Definition 2.27, PDF p. 17). These are distinguishable pieces of the published specification.
