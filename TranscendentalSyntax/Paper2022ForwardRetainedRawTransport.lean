@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Paper2022ForwardFreeRawTransport
+import TranscendentalSyntax.Paper2022RetainedEdgeScopeTransport
 
 /-!
 # Track A2 — retained link endpoint values in the exact 2022 source
