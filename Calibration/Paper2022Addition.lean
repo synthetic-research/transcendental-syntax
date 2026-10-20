@@ -388,6 +388,10 @@ theorem arithmeticSolution_solves :
         graph, factStar, recursionStar, queryStar, baseLink,
         recursiveLink, queryLink, add,
         zero, suc, one, two, three, four]
+  all_goals simp [IndexedRay.value, factRay, ruleInput, ruleOutput,
+    queryInput, factStar, recursionStar, queryStar, add,
+    ScopedTerm.fromTerm, Term.underlying, ScopedTerm.subst,
+    arithmeticSolution, closed, zero, suc, one, two, three, four]
 
 /-- The concrete paper addition diagram has a genuine whole-problem
 solution and is 2022-correct under its source definition. -/
