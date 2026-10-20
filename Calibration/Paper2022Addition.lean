@@ -105,10 +105,24 @@ private theorem fin3_cases (i : Fin 3) :
   · exact Or.inr (Or.inl (Fin.ext h))
   · exact Or.inr (Or.inr (Fin.ext h))
 
+/-- Polarity reversal distributes across the arity-three addition ray,
+including its argument positions (rather than relying on cast reduction). -/
+private theorem opposite_add (pol : Bool) (x y z : Term σ) :
+    Term.opposite (add pol x y z) =
+      add (!pol) (Term.opposite x) (Term.opposite y) (Term.opposite z) := by
+  unfold add
+  simp only [Term.opposite]
+  apply congrArg (Term.app (.colour (!pol) 0 rfl))
+  funext j
+  rcases fin3_cases j with hj | hj | hj
+  all_goals subst j
+  all_goals rfl
+
 private theorem baseDual :
     Dual C (add true zero (.var 0) (.var 0))
       (add false (.var 0) (.var 1) (.var 2)) := by
   refine ⟨Or.inl trivial, Or.inl trivial, θbase, ?_⟩
+  rw [Term.opposite_rename, opposite_add]
   unfold add
   simp only [Term.rename, Term.subst, Term.opposite]
   apply congrArg (Term.app (.colour true 0 rfl))
@@ -122,6 +136,7 @@ private theorem recursionDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
       (add false (.var 0) (.var 1) (.var 2)) := by
   refine ⟨Or.inl trivial, Or.inl trivial, θrec, ?_⟩
+  rw [Term.opposite_rename, opposite_add]
   unfold add
   simp only [Term.rename, Term.subst, Term.opposite]
   apply congrArg (Term.app (.colour true 0 rfl))
@@ -135,6 +150,7 @@ private theorem queryDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
       (add false two two (.var 0)) := by
   refine ⟨Or.inl trivial, Or.inl trivial, θquery, ?_⟩
+  rw [Term.opposite_rename, opposite_add]
   unfold add
   simp only [Term.rename, Term.subst, Term.opposite]
   apply congrArg (Term.app (.colour true 0 rfl))
