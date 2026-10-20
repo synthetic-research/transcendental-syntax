@@ -182,9 +182,23 @@ noncomputable def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
       subst v
       subst x
       change η (0 : Fin 3) 0 = ScopedTerm.subst η (μ _ (0 : Fin 3) 0)
-      simpa [μ] using h01
+      have hμ : μ _ (0 : Fin 3) 0 =
+          (ScopedTerm.var (1 : Fin 3) 0 : ScopedTerm _ (Fin 3)) := by
+        unfold μ
+        split
+        · rfl
+        · rename_i h
+          exact False.elim (h ⟨rfl, rfl⟩)
+      rw [hμ]
+      exact h01
     · change η v x = ScopedTerm.subst η (μ _ v x)
-      simp [μ, h0]
+      have hμ : μ _ v x = ScopedTerm.var v x := by
+        unfold μ
+        split
+        · rename_i h
+          exact False.elim (h0 h)
+        · rfl
+      rw [hμ]
       rfl
 
 /-- An UNCONDITIONAL concrete instance: correct, connected, locally
