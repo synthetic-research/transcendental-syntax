@@ -3724,4 +3724,63 @@ theorem saturatedTemplateFreePortIndexUnique (share : Bool)
   simpa only [mapRayPort_symm] using hback
 
 
+/-!
+## Complete fixed-context execution-candidate certificate
+
+This packages exactly what the original 2022 execution recipe needs
+*before* selecting its output-occurrence identity: a census of all
+correct saturated source diagram classes, the cardinality of the
+free-ray index family at every representative, and all possible
+principal actualisation values.
+
+The remaining problem is a *correspondence* between this proven
+source-calibrated reconstruction and the paper's printed Ex, not an
+unproved combinatorial search or an MGU-choice assumption.
+-/
+
+/-- Comprehensive source-level certificate for the two fixed
+contextual tests, over ALL connected template-simple diagram classes.
+
+Independent ambient: exactly one saturated class; it is correct;
+every representative has precisely one free occurrence ray and every
+principal unifier actualises that ray to neutral ground c.
+
+Shared ambient: NO globally saturated template-simple class is
+correct. This statement does not itself define the published Ex
+operator nor prove published orthogonality. -/
+theorem completeContextualTemplateExecutionCertificate :
+    (∃ d : SourceDiagram (quotientOfRaw (ambient false)) C,
+      ContextualTemplateSimpleSaturated false d ∧
+      d.correct2022 ∧
+      (∀ e : SourceDiagram (quotientOfRaw (ambient false)) C,
+        ContextualTemplateSimpleSaturated false e → e = d) ∧
+      (∀ ε : DiagramOver (quotientOfRaw (ambient false)) C,
+        sourceDiagramOf ε = d →
+        (∃ p : {p : RayPort ε.diagram.presentation.graph // FreePort ε p},
+          ∀ q : {p : RayPort ε.diagram.presentation.graph // FreePort ε p},
+            q = p) ∧
+        ∀ (u : ε.PrincipalProblemSolution) (w : ε.FreeRayWitness),
+          u.actualiseAt w = ScopedTerm.fromTerm w.port.vertex c)) ∧
+    (∀ d : SourceDiagram (quotientOfRaw (ambient true)) C,
+      ContextualTemplateSimpleSaturated true d → ¬ d.correct2022) := by
+  constructor
+  · refine ⟨sourceDiagramOf (diagram false),
+      canonicalContextualTemplateSimpleSaturated false,
+      independentCorrect2020.2, ?_, ?_⟩
+    · intro e he
+      exact allContextualTemplateSaturatedClassesAreCanonical false e he
+    · intro ε he
+      have hs : ContextualTemplateSimpleSaturated false
+          (sourceDiagramOf ε) := by
+        rw [he]
+        exact canonicalContextualTemplateSimpleSaturated false
+      exact ⟨saturatedTemplateFreePortIndexUnique false ε hs,
+        saturatedTemplateEveryPrincipalActualisesC false ε hs⟩
+  · intro d hs hc
+    have hclass :=
+      allContextualTemplateSaturatedClassesAreCanonical true d hs
+    rw [hclass] at hc
+    exact sharedNotCorrect2022 hc
+
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
