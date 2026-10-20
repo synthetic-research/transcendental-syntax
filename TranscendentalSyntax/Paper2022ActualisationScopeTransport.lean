@@ -163,8 +163,14 @@ theorem DiagramOver.paper2022ScopeBack_fused_var
   have hn : 0 < δ.diagram.presentation.graph.vertexCount :=
     Nat.lt_of_le_of_lt (Nat.zero_le _)
       (δ.diagram.presentation.graph.source e₀).isLt
-  unfold DiagramOver.paper2022ScopeBack
-  try simp only [hw]
+  change (match indices.vertex.forward (indices.vertex.backward (.inr ())) with
+    | .inr _ => ScopedTerm.decodeFiniteCode
+        δ.diagram.presentation.graph.vertexCount hn
+        ((ScopeCode.forFin δ.diagram.presentation.graph.vertexCount).encode v x)
+    | .inl old => u.substitution old.val
+        ((ScopeCode.forFin δ.diagram.presentation.graph.vertexCount).encode v x)) =
+      ScopedTerm.var v x
+  rw [hw]
   exact ScopedTerm.decodeFiniteCode_encoded
     δ.diagram.presentation.graph.vertexCount hn v x
 
@@ -188,8 +194,13 @@ theorem DiagramOver.paper2022ScopeBack_untouched_var
   have hw : indices.vertex.forward (indices.vertex.backward (.inl old)) =
       (.inl old : δ.diagram.presentation.graph.ContractedVertices e₀) :=
     indices.vertex.rightInv (.inl old)
-  unfold DiagramOver.paper2022ScopeBack
-  try simp only [hw]
-  rfl
+  change (match indices.vertex.forward (indices.vertex.backward (.inl old)) with
+    | .inr _ => ScopedTerm.decodeFiniteCode
+        δ.diagram.presentation.graph.vertexCount
+        (Nat.lt_of_le_of_lt (Nat.zero_le _)
+          (δ.diagram.presentation.graph.source e₀).isLt) x
+    | .inl old' => u.substitution old'.val x) =
+      u.substitution old.val x
+  rw [hw]
 
 end TranscendentalSyntax.SourceStellar
