@@ -117,11 +117,13 @@ do not affect the empty-arity zero constructor. -/
   exact Fin.elim0 j
 
 @[simp] private theorem zero_opposite : Term.opposite zero = zero := by
-  apply PlainTerm.opposite_eq
-  change PlainTerm (Term.app (.plain 2 : Head σ)
-    (fun j : Fin 0 => Fin.elim0 j))
-  exact PlainTerm.app 2 (fun j : Fin 0 => Fin.elim0 j)
-    (fun j : Fin 0 => Fin.elim0 j)
+  unfold zero
+  simp only [Term.opposite]
+  apply congrArg (Term.app (.plain 2 : Head σ))
+  funext j
+  have hj : j.val < 0 := by
+    simpa [Head.arity, σ] using j.isLt
+  omega
 
 @[simp] private theorem suc_rename (ρ : Nat → Nat) (t : Term σ) :
     Term.rename ρ (suc t) = suc (Term.rename ρ t) := rfl
@@ -167,14 +169,13 @@ private theorem baseDual :
   simp only [zero_opposite, suc_opposite, Term.opposite]
   simp only [Term.subst_rename]
   unfold add
-  simp only [Term.subst]
   apply congrArg (Term.app (.colour true 0 rfl))
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
+  all_goals simp only [zero_rename, zero_subst, suc_rename, suc_subst]
   all_goals simp [θbase, θrec, θquery, zero_rename, zero_subst,
-    suc_rename, suc_subst, zero, suc, one, two, three, four,
-    Term.rename, Term.subst]
+    suc_rename, suc_subst, Term.rename, Term.subst]
 
 private theorem recursionDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
@@ -184,14 +185,13 @@ private theorem recursionDual :
   simp only [zero_opposite, suc_opposite, Term.opposite]
   simp only [Term.subst_rename]
   unfold add
-  simp only [Term.subst]
   apply congrArg (Term.app (.colour true 0 rfl))
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
+  all_goals simp only [zero_rename, zero_subst, suc_rename, suc_subst]
   all_goals simp [θbase, θrec, θquery, zero_rename, zero_subst,
-    suc_rename, suc_subst, zero, suc, one, two, three, four,
-    Term.rename, Term.subst]
+    suc_rename, suc_subst, Term.rename, Term.subst]
 
 private theorem queryDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
@@ -201,14 +201,13 @@ private theorem queryDual :
   simp only [zero_opposite, suc_opposite, Term.opposite]
   simp only [Term.subst_rename]
   unfold add
-  simp only [Term.subst]
   apply congrArg (Term.app (.colour true 0 rfl))
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
+  all_goals simp only [zero_rename, zero_subst, suc_rename, suc_subst]
   all_goals simp [θbase, θrec, θquery, zero_rename, zero_subst,
-    suc_rename, suc_subst, zero, suc, one, two, three, four,
-    Term.rename, Term.subst]
+    suc_rename, suc_subst, Term.rename, Term.subst]
 
 private def baseLink : DependencyEdge Φ C where
   source := 0
