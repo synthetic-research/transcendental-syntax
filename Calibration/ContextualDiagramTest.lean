@@ -3691,4 +3691,37 @@ theorem saturatedTemplateEveryPrincipalActualisesC (share : Bool)
     funext i
     exact Fin.elim0 i
 
+/-- Every template-simple saturated p/q source diagram presentation
+has *exactly one free source occurrence port*. The isomorphism to the
+canonical three-vertex diagram transports all free ports bijectively;
+the inverse image of its unique c port supplies the witness. -/
+theorem saturatedTemplateFreePortIndexUnique (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hs : ContextualTemplateSimpleSaturated share (sourceDiagramOf ε)) :
+    ∃ p : {p : RayPort ε.diagram.presentation.graph // FreePort ε p},
+      ∀ q : {p : RayPort ε.diagram.presentation.graph // FreePort ε p},
+        q = p := by
+  have hclass : sourceDiagramOf ε = sourceDiagramOf (diagram share) :=
+    allContextualTemplateSaturatedClassesAreCanonical share
+      (sourceDiagramOf ε) hs
+  obtain ⟨h⟩ : Nonempty (DiagramOverIso ε (diagram share)) :=
+    Quotient.exact hclass
+  let root : RayPort ε.diagram.presentation.graph :=
+    mapRayPort h.vertex.symm ⟨(0 : Fin 3), 2⟩
+  have hfree : FreePort ε root :=
+    (freePort_iso_iff h.symm _).mp (freeC share)
+  refine ⟨⟨root, hfree⟩, ?_⟩
+  intro q
+  apply Subtype.ext
+  have hfreeCanonical : FreePort (diagram share)
+      (mapRayPort h.vertex q.val) :=
+    (freePort_iso_iff h q.val).mp q.property
+  have hcanon : mapRayPort h.vertex q.val =
+      (⟨(0 : Fin 3), 2⟩ :
+        RayPort (diagram share).diagram.presentation.graph) :=
+    onlyCFree share (mapRayPort h.vertex q.val) hfreeCanonical
+  have hback := congrArg (mapRayPort h.vertex.symm) hcanon
+  simpa only [mapRayPort_symm] using hback
+
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
