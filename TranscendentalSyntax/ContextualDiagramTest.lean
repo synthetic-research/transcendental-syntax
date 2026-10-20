@@ -1572,7 +1572,7 @@ Only two indices (p and q) can be selected, hence three distinct
 edges cannot exist. The proof does not impose a search bound.
 -/
 
-private def centreEdgePort
+private def centreEdgePort (share : Bool)
     (ε : DiagramOver (quotientOfRaw (ambient share)) C)
     (root : Fin ε.diagram.presentation.graph.vertexCount)
     (e : Fin ε.diagram.presentation.graph.edgeCount) : Nat :=
@@ -1587,7 +1587,7 @@ private theorem centreEdgePortSmall (share : Bool)
     (root : Fin ε.diagram.presentation.graph.vertexCount)
     (hr : ε.diagram.presentation.map.vertex root = 0)
     (e : Fin ε.diagram.presentation.graph.edgeCount) :
-    centreEdgePort ε root e = 0 ∨ centreEdgePort ε root e = 1 := by
+    centreEdgePort share ε root e = 0 ∨ centreEdgePort share ε root e = 1 := by
   rcases edgeCentrePortPosition share ε hi root hr e with h | h
   · simpa [centreEdgePort, h.1] using h.2
   · have hs : ε.diagram.presentation.graph.source e ≠ root := by
@@ -1605,7 +1605,7 @@ private theorem centreEdgePortUsed (share : Bool)
     (root : Fin ε.diagram.presentation.graph.vertexCount)
     (hr : ε.diagram.presentation.map.vertex root = 0)
     (e : Fin ε.diagram.presentation.graph.edgeCount) :
-    PortUsedBy ε ⟨root, centreEdgePort ε root e⟩ e := by
+    PortUsedBy ε ⟨root, centreEdgePort share ε root e⟩ e := by
   by_cases hsrc : ε.diagram.presentation.graph.source e = root
   · exact Or.inl (by
       simp [DiagramPresentation.leftPort, centreEdgePort, hsrc])
@@ -1619,11 +1619,11 @@ private theorem centreEdgePortInjective (share : Bool)
     (hi : DiagramRayInjective ε)
     (root : Fin ε.diagram.presentation.graph.vertexCount)
     (hr : ε.diagram.presentation.map.vertex root = 0) :
-    Function.Injective (centreEdgePort ε root) := by
+    Function.Injective (centreEdgePort share ε root) := by
   intro e f h
   have he := centreEdgePortUsed share ε hi root hr e
   have hf := centreEdgePortUsed share ε hi root hr f
-  have he' : PortUsedBy ε ⟨root, centreEdgePort ε root f⟩ e := by
+  have he' : PortUsedBy ε ⟨root, centreEdgePort share ε root f⟩ e := by
     simpa only [h] using he
   exact hi _ e f he' hf
 
