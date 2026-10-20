@@ -342,7 +342,7 @@ There is one row per module, grouped by responsibility.
 ## 5. Batches
 
 Each batch keeps every theorem statement, and the import and boundary checks guard each move. Whether a batch waits for the open PRs (#65, #67, #68, #69, #77) depends on what it renames:
-- **Batch 1 renames modules only, so it did not wait.** It costs the open PRs three import lines: #65 imports `Correctness` and `Duality`, and #67 imports `Correctness`. The declarations it moves keep their names and stay reachable through imports.
+- **Batch 1 changes module names and a small set of qualified declaration names, but does not change mathematical statements, so it did not wait.** Of the cited open PRs, #65 needs two import replacements (`Correctness` and `Duality`) and #67 needs one (`Correctness`). The qualified declaration migrations are listed below; consumers using those old names must update them.
 - **Batch 2 renames declarations that #68 uses 81 times and #77 26 times, so it waits for both.**
 
 The open PRs need rebasing to merge anyway, since they predate #79 and #80.
