@@ -1223,6 +1223,173 @@ theorem anyRayInjectiveCutOccurrence_unique
     · rw [hd] at h1
       cases h1
 
+/-- Each edge from the negative cut vertex to a positive axiom
+template uses the *exact matching cut port*: position 0 for
+axiom template 0, position 1 for axiom template 1. The assertion
+covers both graph edge orientations and any source alpha presentation. -/
+private theorem cutAxiomIncident_port
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (c a : Fin ε.diagram.presentation.graph.vertexCount)
+    (hc : ε.diagram.presentation.map.vertex c = 2)
+    (ha : ε.diagram.presentation.map.vertex a = 0 ∨
+      ε.diagram.presentation.map.vertex a = 1)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (h : (ε.diagram.presentation.graph.source e = c ∧
+       ε.diagram.presentation.graph.target e = a) ∨
+      (ε.diagram.presentation.graph.target e = c ∧
+       ε.diagram.presentation.graph.source e = a)) :
+    PortUsedBy ε
+      ⟨c, if ε.diagram.presentation.map.vertex a = 0
+        then 0 else 1⟩ e := by
+  have classify := anyPresentationDependencyEdge_fourCases ε
+    (ε.diagram.presentation.map.edge e)
+  rcases h with ⟨hs, ht⟩ | ⟨ht, hs⟩
+  · have hSrc :
+        (ε.diagram.presentation.map.edge e).source = 2 := by
+      rw [ε.diagram.presentation.map.preservesSource e, hs]
+      exact hc
+    have hDst :
+        (ε.diagram.presentation.map.edge e).target =
+          ε.diagram.presentation.map.vertex a := by
+      rw [ε.diagram.presentation.map.preservesTarget e, ht]
+    have hIndex :
+        (ε.diagram.presentation.map.edge e).left.index.val =
+          (if ε.diagram.presentation.map.vertex a = 0
+            then 0 else 1) := by
+      rcases ha with h0 | h1
+      · simp only [h0, ite_true]
+        rcases classify with ⟨x, y, z, w⟩ |
+          ⟨x, y, z, w⟩ | ⟨x, y, z, w⟩ |
+          ⟨x, y, z, w⟩ <;> omega
+      · have hne : ε.diagram.presentation.map.vertex a ≠ 0 := by
+          rw [h1]
+          decide
+        simp only [hne, ite_false]
+        rcases classify with ⟨x, y, z, w⟩ |
+          ⟨x, y, z, w⟩ | ⟨x, y, z, w⟩ |
+          ⟨x, y, z, w⟩ <;> omega
+    exact Or.inl (by
+      change (⟨ε.diagram.presentation.graph.source e,
+          (ε.diagram.presentation.map.edge e).left.index.val⟩ :
+        RayPort ε.diagram.presentation.graph) =
+        ⟨c, if ε.diagram.presentation.map.vertex a = 0 then 0 else 1⟩
+      rw [hs, hIndex])
+  · have hDst :
+        (ε.diagram.presentation.map.edge e).target = 2 := by
+      rw [ε.diagram.presentation.map.preservesTarget e, ht]
+      exact hc
+    have hSrc :
+        (ε.diagram.presentation.map.edge e).source =
+          ε.diagram.presentation.map.vertex a := by
+      rw [ε.diagram.presentation.map.preservesSource e, hs]
+    have hIndex :
+        (ε.diagram.presentation.map.edge e).right.index.val =
+          (if ε.diagram.presentation.map.vertex a = 0
+            then 0 else 1) := by
+      rcases ha with h0 | h1
+      · simp only [h0, ite_true]
+        rcases classify with ⟨x, y, z, w⟩ |
+          ⟨x, y, z, w⟩ | ⟨x, y, z, w⟩ |
+          ⟨x, y, z, w⟩ <;> omega
+      · have hne : ε.diagram.presentation.map.vertex a ≠ 0 := by
+          rw [h1]
+          decide
+        simp only [hne, ite_false]
+        rcases classify with ⟨x, y, z, w⟩ |
+          ⟨x, y, z, w⟩ | ⟨x, y, z, w⟩ |
+          ⟨x, y, z, w⟩ <;> omega
+    exact Or.inr (by
+      change (⟨ε.diagram.presentation.graph.target e,
+          (ε.diagram.presentation.map.edge e).right.index.val⟩ :
+        RayPort ε.diagram.presentation.graph) =
+        ⟨c, if ε.diagram.presentation.map.vertex a = 0 then 0 else 1⟩
+      rw [ht, hIndex])
+
+/-- No two different axiom occurrences of the SAME label can be
+adjacent to a negative cut occurrence in a ray-injective diagram.
+Their edges would use the same cut ray position, violating ray
+injectivity; equality of the edge then forces equality of their
+non-cut endpoints because a cut-to-axiom graph loop is impossible. -/
+private theorem cutNeighbours_sameAxiom_unique
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε)
+    (c a b : Fin ε.diagram.presentation.graph.vertexCount)
+    (hc : ε.diagram.presentation.map.vertex c = 2)
+    (ha : ε.diagram.presentation.map.vertex a = 0 ∨
+      ε.diagram.presentation.map.vertex a = 1)
+    (hb : ε.diagram.presentation.map.vertex a =
+      ε.diagram.presentation.map.vertex b)
+    (e f : Fin ε.diagram.presentation.graph.edgeCount)
+    (he : (ε.diagram.presentation.graph.source e = c ∧
+       ε.diagram.presentation.graph.target e = a) ∨
+      (ε.diagram.presentation.graph.target e = c ∧
+       ε.diagram.presentation.graph.source e = a))
+    (hf : (ε.diagram.presentation.graph.source f = c ∧
+       ε.diagram.presentation.graph.target f = b) ∨
+      (ε.diagram.presentation.graph.target f = c ∧
+       ε.diagram.presentation.graph.source f = b)) :
+    a = b := by
+  have hbpos :
+      ε.diagram.presentation.map.vertex b = 0 ∨
+      ε.diagram.presentation.map.vertex b = 1 := by
+    rw [← hb]
+    exact ha
+  have hePort := cutAxiomIncident_port ε c a hc ha e he
+  have hfPort := cutAxiomIncident_port ε c b hc hbpos f hf
+  have hportEq :
+      (⟨c, if ε.diagram.presentation.map.vertex a = 0 then 0 else 1⟩ :
+        RayPort ε.diagram.presentation.graph) =
+      ⟨c, if ε.diagram.presentation.map.vertex b = 0 then 0 else 1⟩ := by
+    rw [← hb]
+  have hEdge : e = f := hi _ e f hePort (hportEq ▸ hfPort)
+  subst f
+  have hne := anyPresentationGraph_noLoops ε e
+  rcases he with ⟨hcs, hta⟩ | ⟨hct, hsa⟩
+  · rcases hf with ⟨hcs', htb⟩ | ⟨hct', hsb⟩
+    · exact hta.symm.trans htb
+    · exact False.elim (hne (hcs.trans hct'.symm))
+  · rcases hf with ⟨hcs', htb⟩ | ⟨hct', hsb⟩
+    · exact False.elim (hne (hcs'.trans hct.symm))
+    · exact hsa.symm.trans hsb
+
+/-- For a connected ray-injective diagram that contains a cut,
+repeated copies of the SAME positive axiom template also cannot
+occur. The proof first uses walk closure to show every non-cut
+vertex is attached to the SAME cut; each axiom location uses a
+distinct one of the cut's two ports. -/
+theorem anyRayInjectiveAxiomOccurrence_unique_of_cut
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε)
+    (c a b : Fin ε.diagram.presentation.graph.vertexCount)
+    (hc : ε.diagram.presentation.map.vertex c = 2)
+    (ha : ε.diagram.presentation.map.vertex a = 0 ∨
+      ε.diagram.presentation.map.vertex a = 1)
+    (hb : ε.diagram.presentation.map.vertex a =
+      ε.diagram.presentation.map.vertex b) :
+    a = b := by
+  have haNot : a ≠ c := by
+    intro h
+    rw [h, hc] at ha
+    rcases ha with h0 | h1 <;> cases h0
+  have hbNot : b ≠ c := by
+    intro h
+    rw [h, ← hb] at hc
+    rcases ha with h0 | h1
+    · rw [h0] at hc
+      cases hc
+    · rw [h1] at hc
+      cases hc
+  have he := withinCutStar_walk ε hi c hc
+    (ε.diagram.connected.2 c a) (Or.inl rfl)
+  have hf := withinCutStar_walk ε hi c hc
+    (ε.diagram.connected.2 c b) (Or.inl rfl)
+  rcases he with h | ⟨e, he⟩
+  · exact False.elim (haNot h)
+  rcases hf with h | ⟨f, hf⟩
+  · exact False.elim (hbNot h)
+  exact cutNeighbours_sameAxiom_unique
+    ε hi c a b hc ha hb e f he hf
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
