@@ -2868,4 +2868,39 @@ theorem saturatedCorrectnessObservationDistinguishes :
   ⟨independentHasCorrectSaturatedSourceDiagram,
     sharedHasNoCorrectSaturatedSourceDiagram⟩
 
+
+/-- Candidate lossy interface on the ACTUAL source test: normalize
+each ray independently by a non-injective variable renaming.
+This deliberately forgets equality of variables across distinct
+positions of one source star; it is NOT source alpha equivalence. -/
+private def lossyPortwiseShape (s : Star σ 3) : Star σ 3 :=
+  fun i => Term.rename (fun _ => 0) (s i)
+
+/-- The shared and independent source constellations have identical
+lossy portwise shapes, even though the former forces X = a = b and
+the latter independently solves X = a, Y = b. -/
+theorem sourceCentresHaveSameLossyPortwiseShape :
+    lossyPortwiseShape (centre true) =
+      lossyPortwiseShape (centre false) := by
+  funext i
+  by_cases h0 : i.val = 0
+  · simp [lossyPortwiseShape, centre, h0]
+  · by_cases h1 : i.val = 1
+    · simp [lossyPortwiseShape, centre, h0, h1,
+        plusQ, Term.rename]
+    · simp [lossyPortwiseShape, centre, h0, h1]
+
+/-- One actual source-level adequacy counterexample for the EXPLICIT
+correct-saturated-existence observation; it does not choose the
+unsettled paper-level output-counting semantics. The distinguishing
+ground context is [-p(a)] + [-q(b)] in both cases. -/
+theorem lossyPortwiseSummaryNotAdequateForSourceObservation :
+    lossyPortwiseShape (centre true) =
+      lossyPortwiseShape (centre false) ∧
+    HasCorrectSaturatedSourceDiagram false ∧
+    ¬ HasCorrectSaturatedSourceDiagram true := by
+  exact ⟨sourceCentresHaveSameLossyPortwiseShape,
+    independentHasCorrectSaturatedSourceDiagram,
+    sharedHasNoCorrectSaturatedSourceDiagram⟩
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
