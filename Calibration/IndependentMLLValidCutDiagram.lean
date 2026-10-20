@@ -1685,6 +1685,166 @@ private theorem edgeToComplete_injective
     rw [hcd, hef]
   exact hi _ e f hp (hport ▸ hq)
 
+/-- Source-label-preserving canonical embedding's edge-link obligation.
+All four orientations of the two allowed source links are checked
+against the ACTUAL positions of the independent atomic-cut diagram. -/
+private theorem edgeToComplete_preservesLink
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    SameUndirectedLink
+      (mapPortBy (vertexToComplete ε)
+        (ε.diagram.presentation.leftPort e))
+      (mapPortBy (vertexToComplete ε)
+        (ε.diagram.presentation.rightPort e))
+      (δ.diagram.presentation.leftPort (edgeToComplete ε e))
+      (δ.diagram.presentation.rightPort (edgeToComplete ε e)) := by
+  have hs := ε.diagram.presentation.map.preservesSource e
+  have ht := ε.diagram.presentation.map.preservesTarget e
+  have hSource (k : Nat)
+      (h : (ε.diagram.presentation.map.edge e).source = k)
+      (hk : k < 3) :
+      vertexToComplete ε (ε.diagram.presentation.graph.source e) =
+        (⟨k, hk⟩ : Fin 3) := by
+    apply Fin.ext
+    change ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.source e) = k
+    exact hs.symm.trans h
+  have hTarget (k : Nat)
+      (h : (ε.diagram.presentation.map.edge e).target = k)
+      (hk : k < 3) :
+      vertexToComplete ε (ε.diagram.presentation.graph.target e) =
+        (⟨k, hk⟩ : Fin 3) := by
+    apply Fin.ext
+    change ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.target e) = k
+    exact ht.symm.trans h
+  change SameUndirectedLink
+    (⟨vertexToComplete ε
+      (ε.diagram.presentation.graph.source e),
+      (ε.diagram.presentation.map.edge e).left.index.val⟩ :
+        RayPort graph)
+    (⟨vertexToComplete ε
+      (ε.diagram.presentation.graph.target e),
+      (ε.diagram.presentation.map.edge e).right.index.val⟩ :
+        RayPort graph)
+    (presentation.leftPort (edgeToComplete ε e))
+    (presentation.rightPort (edgeToComplete ε e))
+  rcases anyPresentationDependencyEdge_fourCases ε
+      (ε.diagram.presentation.map.edge e) with
+      ⟨hSrc, hTgt, hLeft, hRight⟩ |
+      ⟨hSrc, hTgt, hLeft, hRight⟩ |
+      ⟨hSrc, hTgt, hLeft, hRight⟩ |
+      ⟨hSrc, hTgt, hLeft, hRight⟩
+  · have hvs := hSource 0 hSrc (by decide)
+    have hvt := hTarget 2 hTgt (by decide)
+    have he : edgeToComplete ε e = 0 := by
+      simp [edgeToComplete, hSrc]
+    exact Or.inl ⟨by
+      simp [hvs, he, hLeft, presentation, graph,
+        edgeMap, link0, DiagramPresentation.leftPort],
+      by
+      simp [hvt, he, hRight, presentation, graph,
+        edgeMap, link0, DiagramPresentation.rightPort]⟩
+  · have hvs := hSource 2 hSrc (by decide)
+    have hvt := hTarget 0 hTgt (by decide)
+    have he : edgeToComplete ε e = 0 := by
+      simp [edgeToComplete, hTgt]
+    exact Or.inr ⟨by
+      simp [hvs, he, hLeft, presentation, graph,
+        edgeMap, link0, DiagramPresentation.rightPort],
+      by
+      simp [hvt, he, hRight, presentation, graph,
+        edgeMap, link0, DiagramPresentation.leftPort]⟩
+  · have hvs := hSource 1 hSrc (by decide)
+    have hvt := hTarget 2 hTgt (by decide)
+    have he : edgeToComplete ε e = 1 := by
+      simp [edgeToComplete, hSrc, hTgt]
+    exact Or.inl ⟨by
+      simp [hvs, he, hLeft, presentation, graph,
+        edgeMap, link1, DiagramPresentation.leftPort],
+      by
+      simp [hvt, he, hRight, presentation, graph,
+        edgeMap, link1, DiagramPresentation.rightPort]⟩
+  · have hvs := hSource 2 hSrc (by decide)
+    have hvt := hTarget 1 hTgt (by decide)
+    have he : edgeToComplete ε e = 1 := by
+      simp [edgeToComplete, hSrc, hTgt]
+    exact Or.inr ⟨by
+      simp [hvs, he, hLeft, presentation, graph,
+        edgeMap, link1, DiagramPresentation.rightPort],
+      by
+      simp [hvt, he, hRight, presentation, graph,
+        edgeMap, link1, DiagramPresentation.leftPort]⟩
+
+/-- Every connected ray-injective source diagram embeds as a
+labelled occurrence/port-preserving subdiagram of the independently
+translated FULL atomic-cut path. No graph cardinality bounds are
+assumed in this proof, only previously established label and cut-
+port injectivity. -/
+def anyRayInjectiveEmbedsComplete
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε) :
+    DiagramEmbedding ε δ where
+  vertex := ⟨vertexToComplete ε,
+    anyRayInjectiveVertexLabels_injective ε hi⟩
+  edge := ⟨edgeToComplete ε,
+    edgeToComplete_injective ε hi⟩
+  starLabel := by
+    intro v
+    rfl
+  rayLink := edgeToComplete_preservesLink ε
+
+/-- Sufficient structural rigidity for uniqueness of saturated
+ray-injective diagrams: every diagram embeds into the independent
+three-vertex path, and this path is saturated in the RESTRICTED
+source domain. Thus any other restricted saturated diagram must
+be the SAME source-diagram quotient class by mutual extensions.
+This statement is about the source diagram CLASS, not execution
+multiplicity across other correctness filters/carriers. -/
+theorem restrictedSaturated_unique
+    (d : RayInjectiveDiagram (quotientOfRaw Φ) computationalSelected)
+    (hd : RayInjectiveSaturated d) :
+    d.val = restrictedDiagram.val := by
+  obtain ⟨ε, hε⟩ :
+      ∃ ε : DiagramOver (quotientOfRaw Φ) computationalSelected,
+        sourceDiagramOf ε = d.val := by
+    refine Quotient.inductionOn d.val (fun ε => ?_) 
+    exact ⟨ε, rfl⟩
+  have hi : DiagramRayInjective ε := by
+    have h := d.property
+    rw [← hε] at h
+    exact h
+  have ext : RayInjectiveExtension d restrictedDiagram := by
+    change SourceExtension d.val (sourceDiagramOf δ)
+    exact ⟨ε, δ, hε, rfl,
+      ⟨anyRayInjectiveEmbedsComplete ε hi⟩⟩
+  have back := hd restrictedDiagram ext
+  obtain ⟨δ₀, ε₀, hOld, hNew, ⟨f⟩⟩ := back
+  have iso : Nonempty (DiagramOverIso δ₀ ε₀) := by
+    have injectiveOld : DiagramRayInjective δ₀ := by
+      have h : (sourceDiagramOf δ₀).rayInjective := by
+        rw [hOld]
+        exact restrictedDiagram.property
+      exact h
+    obtain ⟨b⟩ : Nonempty (DiagramEmbedding δ δ₀) :=
+      sourceExtension_all_presentations
+        (sourceExtension_refl (sourceDiagramOf δ)) δ δ₀ rfl hOld
+    have composite : DiagramEmbedding δ ε₀ := b.trans f
+    have hε0 : DiagramRayInjective ε₀ := by
+      have h : (sourceDiagramOf ε₀).rayInjective := by
+        rw [hNew]
+        exact d.property
+      exact h
+    exact incidence_complete_embedding_is_iso composite
+      (extensionLeftEdgeIsOld composite hε0)
+      (extensionRightEdgeIsOld composite hε0)
+  obtain ⟨isomorphism⟩ := iso
+  calc
+    d.val = sourceDiagramOf ε₀ := hNew.symm
+    _ = sourceDiagramOf δ₀ :=
+      (sourceDiagram_eq_of_iso isomorphism).symm
+    _ = restrictedDiagram.val := hOld
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
