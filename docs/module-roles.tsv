@@ -112,6 +112,7 @@ Calibration.SaturationExamples	C
 Calibration.SpaceToSpacePair	C
 Calibration.StageTwoResidual	C
 Calibration.IndependentMLLJointDiagram	C
+Calibration.IndependentMLLValidCutDiagram	C
 Experiments.ActiveColourErasure	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X

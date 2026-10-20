@@ -1,0 +1,243 @@
+import TranscendentalSyntax.IndependentMLLSourceMatching
+import TranscendentalSyntax.DiagramCorrectness
+
+/-!
+# Switching-correct atomic MLL cut: source-diagram calibration (Track C2)
+
+Unlike the parallel-edge counterexample in IndependentMLLJointDiagram,
+this constellation is the EXACT source translation of the independently
+Danos--Regnier-correct axiom/cut proof net in IndependentMLLProofNet.
+
+Two distinct axiom stars and one cut star form a three-vertex,
+two-edge dependency diagram. The edges use different cut-star rays.
+We establish source Dual matching, connectedness, simple ray links,
+simultaneous equation solvability, and the exact two free-ray values
+in the independently translated reduct.
+
+This remains a source-diagram and residual-INTERFACE calibration.
+It does not state that the diagram is saturated or maximal, establish
+a principal MGU, compute an execution result or witness multiplicity,
+or prove the full ES2022 cut-elimination simulation.
+-/
+
+namespace TranscendentalSyntax.IndependentMLL.ValidAtomicCutDiagram
+
+open SourceStellar
+
+/-- The first axiom occurrence (0, 1) in the independently valid net. -/
+private def plus0 : ComputationalStar 4 :=
+  { polarity := .positive
+    first := ⟨0, .root⟩
+    second := ⟨1, .root⟩ }
+
+/-- The second axiom occurrence (2, 3); distinct source star identity. -/
+private def plus1 : ComputationalStar 4 :=
+  { polarity := .positive
+    first := ⟨2, .root⟩
+    second := ⟨3, .root⟩ }
+
+/-- The cut (0, 2) consumes one conclusion from each axiom. -/
+private def minus : ComputationalStar 4 :=
+  { polarity := .negative
+    first := ⟨0, .root⟩
+    second := ⟨2, .root⟩ }
+
+/-- Atomic cut elimination retains exactly the two other axiom rays. -/
+private def reductStar : ComputationalStar 4 :=
+  { polarity := .positive
+    first := ⟨1, .root⟩
+    second := ⟨3, .root⟩ }
+
+/-- The independent MLL validity test is a TREE test, not MIX. -/
+theorem correctMLL : Examples.axiomCut.CorrectMLL = true := by decide
+
+theorem correctReducedMLL :
+    Examples.axiomCutReduced.CorrectMLL = true := by decide
+
+/-- Actual independent axiom-cut reduction, before any stellar reading. -/
+theorem cutStep :
+    CutStep Examples.axiomCut Examples.axiomCutReduced :=
+  Examples.axiomCut_cutStep
+
+/-- Exact indexed output of the independently defined computational
+translation, not a constellation chosen to fit a desired diagram. -/
+theorem originalSymbolic :
+    Examples.axiomCut.computationalContent? =
+      some [plus0, plus1, minus] := by decide
+
+theorem reducedSymbolic :
+    Examples.axiomCutReduced.computationalContent? =
+      some [reductStar] := by decide
+
+/-- The actual source-grammar computational constellation. -/
+def Φ : RawConstellation computationalSignature :=
+  sourceComputationalConstellation [plus0, plus1, minus]
+
+def Φreduced : RawConstellation computationalSignature :=
+  sourceComputationalConstellation [reductStar]
+
+theorem originalSource :
+    Examples.axiomCut.sourceComputational? = some Φ := by
+  simp [ProofStructure.sourceComputational?, originalSymbolic, Φ]
+
+theorem reducedSource :
+    Examples.axiomCutReduced.sourceComputational? = some Φreduced := by
+  simp [ProofStructure.sourceComputational?, reducedSymbolic, Φreduced]
+
+private def pos0 : IndexedRay Φ 0 where
+  count := 2
+  star := plus0.toSource.2
+  found := rfl
+  index := 0
+
+private def pos1 : IndexedRay Φ 1 where
+  count := 2
+  star := plus1.toSource.2
+  found := rfl
+  index := 0
+
+private def neg0 : IndexedRay Φ 2 where
+  count := 2
+  star := minus.toSource.2
+  found := rfl
+  index := 0
+
+private def neg1 : IndexedRay Φ 2 where
+  count := 2
+  star := minus.toSource.2
+  found := rfl
+  index := 1
+
+private theorem dual0 :
+    Dual computationalSelected pos0.value neg0.value := by
+  exact matching_root_dual (0 : Fin 4)
+
+private theorem dual1 :
+    Dual computationalSelected pos1.value neg1.value := by
+  exact matching_root_dual (2 : Fin 4)
+
+private def link0 : DependencyEdge Φ computationalSelected where
+  source := 0
+  target := 2
+  left := pos0
+  right := neg0
+  dual := dual0
+
+private def link1 : DependencyEdge Φ computationalSelected where
+  source := 1
+  target := 2
+  left := pos1
+  right := neg1
+  dual := dual1
+
+/-- Path graph 0--2--1: unlike the cyclic one-axiom cut control,
+the two incident edges have DIFFERENT axiom-star origins. -/
+private def graph : FiniteMultigraph where
+  vertexCount := 3
+  edgeCount := 2
+  source := fun e => if e.val = 0 then 0 else 1
+  target := fun _ => 2
+
+private def edgeMap : Fin 2 → DependencyEdge Φ computationalSelected :=
+  fun e => if e.val = 0 then link0 else link1
+
+private def graphMap : GraphHomomorphism Φ computationalSelected graph where
+  vertex := fun v => v.val
+  vertexDefined := by
+    intro v
+    change Fin 3 at v
+    change Occurs
+      (sourceComputationalConstellation [plus0, plus1, minus]) v.val
+    exact (sourceComputationalConstellation_occurs_iff
+      [plus0, plus1, minus] v.val).2 (by simpa using v.isLt)
+  edge := edgeMap
+  preservesSource := by
+    intro e
+    by_cases h : e.val = 0
+    · simp [edgeMap, graph, h, link0]
+    · simp [edgeMap, graph, h, link1]
+  preservesTarget := by
+    intro e
+    by_cases h : e.val = 0
+    · simp [edgeMap, graph, h, link0]
+    · simp [edgeMap, graph, h, link1]
+
+private theorem graphConnected : graph.Connected := by
+  constructor
+  · decide
+  · intro u v
+    have split (w : Fin 3) :
+        w = 0 ∨ w = 1 ∨ w = 2 := by
+      have hw := w.isLt
+      change w.val < 3 at hw
+      by_cases h0 : w.val = 0
+      · exact Or.inl (Fin.ext h0)
+      · by_cases h1 : w.val = 1
+        · exact Or.inr (Or.inl (Fin.ext h1))
+        · exact Or.inr (Or.inr (Fin.ext (by omega)))
+    have toCut (w : Fin 3) : FiniteMultigraph.Walk graph w 2 := by
+      rcases split w with h | h | h
+      · subst w
+        exact .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+      · subst w
+        exact .step (1 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+      · subst w
+        exact .refl _
+    exact (toCut u).trans ((toCut v).symm)
+
+private def presentation : DiagramPresentation Φ computationalSelected :=
+  ⟨graph, graphMap⟩
+
+/-- No loops and no repeated unordered pair of ray ports. -/
+private theorem simple : SimpleRayLinks presentation := by
+  letI : DecidableEq (RayPort presentation.graph) := inferInstance
+  unfold SimpleRayLinks
+  decide
+
+/-- Genuine, three-star source diagram over a CORRECT MLL redex. -/
+def diagram : PresentedDiagram Φ computationalSelected :=
+  { presentation := presentation
+    connected := graphConnected
+    rayLinksSimple := simple }
+
+def δ : DiagramOver (quotientOfRaw Φ) computationalSelected :=
+  presentedDiagramOver diagram
+
+/-- One vertex-scoped assignment solves BOTH equations simultaneously.
+It is a witness to source equation solvability, not a principal MGU. -/
+private def μ : Fin 3 → Nat →
+    ScopedTerm computationalSignature (Fin 3) :=
+  fun _ x => .var (0 : Fin 3) x
+
+theorem jointEquationsSolvable : δ.equationsSolvable := by
+  refine ⟨μ, ?_⟩
+  intro e
+  change Fin 2 at e
+  by_cases h : e.val = 0
+  · have he : e = (0 : Fin 2) := Fin.ext h
+    subst e
+    rfl
+  · have he : e = (1 : Fin 2) := by
+      apply Fin.ext
+      have hb := e.isLt
+      omega
+    subst e
+    rfl
+
+/-- Source-2022 correctness means jointly solvable diagram equations.
+It does NOT imply saturation or that this diagram is an execution. -/
+theorem correct2022 : δ.correct2022 := jointEquationsSolvable
+
+/-- The free positive ray of the first axiom is exactly the first
+source ray of the independently reduced axiom. -/
+theorem firstResidualRay :
+    plus0.toSource.2 (1 : Fin 2) =
+      reductStar.toSource.2 (0 : Fin 2) := rfl
+
+/-- Likewise for the second axiom. This is a raw-ray interface
+identity, not a computation of stellar fusion/actualisation. -/
+theorem secondResidualRay :
+    plus1.toSource.2 (1 : Fin 2) =
+      reductStar.toSource.2 (1 : Fin 2) := rfl
+
+end TranscendentalSyntax.IndependentMLL.ValidAtomicCutDiagram
