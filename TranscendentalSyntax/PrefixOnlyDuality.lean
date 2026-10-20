@@ -1,6 +1,21 @@
 import TranscendentalSyntax.ColouredResidualCompatibility
 
-/-! Source-used prefix-only language: plain arguments and substitutions. -/
+/-!
+# Duality in the objective fragment
+
+ES2022 uses only rays whose colours are prefixes (p. 9): a coloured
+head over uncoloured arguments, the objective fragment of thesis §48.7.
+`PlainTerm` is the uncoloured part. Colour erasure and polarity
+reversal leave a plain term unchanged, and substituting plain terms
+keeps it plain.
+
+For two rays with opposite coloured heads and plain arguments, any
+unifier of their erased pair also unifies the full left ray with the
+opposite of the full right ray (`prefix_joint_of_erased_unifier`). So
+the rays are `Dual` as soon as their erased equation has a solution
+(`dual_prefix_of_erased_unifiable`). Without the restriction this
+fails: see `PrincipalDualityCounterexample`.
+-/
 namespace TranscendentalSyntax.SourceStellar
 
 inductive PlainTerm {σ : Signature} : Term σ → Prop where

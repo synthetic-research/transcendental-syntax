@@ -1,7 +1,9 @@
 import TranscendentalSyntax.Paper2022FusedFreePort
 
 /-!
-# Study 52 — Untouched free occurrences in the literal 2022 Φ+φ
+# Untouched free occurrences in the literal 2022 Φ+φ
+
+Originally Study 52.
 
 PR #51 proved that every originally free selected-endpoint ray has an
 actual FREE occurrence in the new source diagram, with full coloured

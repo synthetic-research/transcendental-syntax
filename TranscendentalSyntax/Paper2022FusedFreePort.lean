@@ -2,7 +2,9 @@ import TranscendentalSyntax.Paper2022FusedFreeActualisation
 import TranscendentalSyntax.Paper2022ResidualIncidence
 
 /-!
-# Study 51: distinguish a source free ray from a free contracted port
+# Distinguishing a source free ray from a free contracted port
+
+Originally Study 51.
 
 The proof about full coloured fused star values has to establish
 that the new ray is *actually free* in the new diagram, not merely

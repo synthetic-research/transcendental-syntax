@@ -3,7 +3,9 @@ import TranscendentalSyntax.Paper2022ObjectiveFusionReady
 import TranscendentalSyntax.Paper2022RealFreePortIso
 
 /-!
-# Study 53: actual 2022 Φ+φ residual principal existence
+# Principal solutions of the actual 2022 Φ+φ residual
+
+Originally Study 53.
 
 Study 49 constructs a COMMON equation-family solution for the
 genuine nondeleting 2022 source, not necessarily a principal one.

@@ -3,7 +3,9 @@ import TranscendentalSyntax.ScopedReification
 import TranscendentalSyntax.FiniteModel.TotalExecutableUnifier
 
 /-!
-# Study 55 — explicit permitted Correspondence bridge and arity-respecting compilation into the certified binary term algebra
+# Explicit permitted Correspondence bridge and arity-respecting compilation into the certified binary term algebra
+
+Originally Study 55.
 
 The finite model's total unifier accepts a binary free term algebra,
 not Eng–Seiller's arbitrary-arity scoped first-order terms. We

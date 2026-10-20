@@ -2,7 +2,9 @@ import TranscendentalSyntax.ScopedElementaryUnification
 import TranscendentalSyntax.Paper2022PrincipalResidual
 
 /-!
-# Study 54 — full MGU-existence theorem for nullary signatures
+# Full MGU-existence theorem for nullary signatures
+
+Originally Study 54.
 
 All syntax heads may be plain or signed, but when the source
 signature has ONLY arity-zero symbols, every term is either a

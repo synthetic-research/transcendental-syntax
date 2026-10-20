@@ -4,7 +4,9 @@ import TranscendentalSyntax.Paper2022PortDecoderUnique
 import TranscendentalSyntax.Paper2022UntouchedFreePorts
 
 /-!
-# Study 52 — No extra free occurrences in the real 2022 Φ+φ diagram
+# No extra free occurrences in the real 2022 Φ+φ diagram
+
+Originally Study 52.
 
 The exact nondeleting source diagram is already constructed (#48),
 jointly correct (#49), and closed under objective fusion (#50).
