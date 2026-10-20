@@ -175,6 +175,132 @@ theorem ScopedEquation.PrincipalUnifier.separates_of_solution
   exact hsep ((hreconstruct a).trans
     ((congrArg (ScopedTerm.subst μ) heq).trans (hreconstruct b).symm))
 
+
+/-!
+## Exact criterion for a variable-valued equation solution
+
+A mere consistency proof does not imply the existence of a
+variable-valued solver. The exact condition is equality of the full
+coloured constructor SKELETONS, retaining arbitrary arity and nesting
+while replacing every occurrence-scoped variable by one common marker.
+-/
+
+/-- Fully coloured variable skeleton: collapse ALL scoped variable
+occurrences to one fixed Unit variable, and retain EVERY constructor,
+arity, sign and nested subtree without erasure. -/
+def ScopedTerm.VariableSkeleton {σ : Signature} {V : Type} :
+    ScopedTerm σ V → ScopedTerm σ Unit
+  | .var _ _ => .var () 0
+  | .app head args =>
+      .app head (fun i => VariableSkeleton (args i))
+
+/-- Any variable-valued substitution leaves the full constructor
+skeleton unchanged, even if it identifies previously different
+variables. This is the NECESSITY half of the criterion. -/
+theorem ScopedTerm.variableSkeleton_subst_of_variableValued
+    {σ : Signature} {V : Type}
+    (θ : V → Nat → ScopedTerm σ V)
+    (hθ : ScopedTerm.VariableValued θ)
+    (t : ScopedTerm σ V) :
+    ScopedTerm.VariableSkeleton (ScopedTerm.subst θ t) =
+      ScopedTerm.VariableSkeleton t := by
+  induction t with
+  | var v x =>
+      cases hval : θ v x with
+      | var w y => rfl
+      | app head args =>
+          have impossible : False := by
+            have hh := hθ v x
+            rw [hval] at hh
+            exact hh
+          exact False.elim impossible
+  | app head args ih =>
+      change ScopedTerm.app head
+          (fun i => ScopedTerm.VariableSkeleton
+            (ScopedTerm.subst θ (args i))) =
+        ScopedTerm.app head
+          (fun i => ScopedTerm.VariableSkeleton (args i))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- The all-variables-to-one-variable substitution exactly evaluates
+the variable skeleton into an arbitrary chosen original scope V.
+This handles arbitrary constructors and recursive argument families. -/
+theorem ScopedTerm.subst_constant_eq_skeleton
+    {σ : Signature} {V : Type}
+    (anchor : V) (t : ScopedTerm σ V) :
+    ScopedTerm.subst (fun _ _ => ScopedTerm.var anchor 0) t =
+      ScopedTerm.substAcross
+        (fun (_ : Unit) (_ : Nat) => ScopedTerm.var anchor 0)
+        (ScopedTerm.VariableSkeleton t) := by
+  induction t with
+  | var v x => rfl
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => ScopedTerm.subst
+          (fun _ _ => ScopedTerm.var anchor 0) (args i)) =
+        ScopedTerm.app head
+        (fun i => ScopedTerm.substAcross
+          (fun (_ : Unit) (_ : Nat) => ScopedTerm.var anchor 0)
+          (ScopedTerm.VariableSkeleton (args i)))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- Exact general solution criterion for the TRUE fully coloured
+scoped equation calculus. In a NONEMPTY variable scope (explicit
+anchor), an equation admits a solution sending EVERY scoped variable
+to a bare variable if and only if its entire colour-preserving
+variable skeletons are IDENTICAL.
+
+It extends the flat same-head theorem to nested constructor trees
+without any speculative assumption about the actual surviving
+source equation's shape. -/
+theorem ScopedEquation.variableValued_solution_iff_skeleton
+    {σ : Signature} {V : Type}
+    (q : ScopedEquation σ V)
+    (anchor : V) :
+    (∃ θ : V → Nat → ScopedTerm σ V,
+      ScopedEquation.Satisfied θ q ∧
+        ScopedTerm.VariableValued θ) ↔
+      ScopedTerm.VariableSkeleton q.lhs =
+        ScopedTerm.VariableSkeleton q.rhs := by
+  constructor
+  · rintro ⟨θ, hsolves, hv⟩
+    calc
+      ScopedTerm.VariableSkeleton q.lhs =
+          ScopedTerm.VariableSkeleton (ScopedTerm.subst θ q.lhs) :=
+        (ScopedTerm.variableSkeleton_subst_of_variableValued θ hv q.lhs).symm
+      _ = ScopedTerm.VariableSkeleton (ScopedTerm.subst θ q.rhs) :=
+        congrArg ScopedTerm.VariableSkeleton hsolves
+      _ = ScopedTerm.VariableSkeleton q.rhs :=
+        ScopedTerm.variableSkeleton_subst_of_variableValued θ hv q.rhs
+  · intro heq
+    refine ⟨fun _ _ => ScopedTerm.var anchor 0, ?_, ?_⟩
+    · change ScopedTerm.subst (fun _ _ => ScopedTerm.var anchor 0) q.lhs =
+          ScopedTerm.subst (fun _ _ => ScopedTerm.var anchor 0) q.rhs
+      rw [ScopedTerm.subst_constant_eq_skeleton anchor q.lhs,
+        ScopedTerm.subst_constant_eq_skeleton anchor q.rhs, heq]
+    · intro _ _
+      trivial
+
+/-- For EVERY principal MGU, the exact criterion can be stated
+without mentioning any particular source-level solver: equality of
+the fully coloured variable skeletons is SUFFICIENT to force the
+principal substitution to preserve variable form everywhere. -/
+theorem ScopedEquation.PrincipalUnifier.variableValued_of_skeletonEq
+    {σ : Signature} {V : Type}
+    {q : ScopedEquation σ V}
+    (u : ScopedEquation.PrincipalUnifier q)
+    (anchor : V)
+    (hs : ScopedTerm.VariableSkeleton q.lhs =
+      ScopedTerm.VariableSkeleton q.rhs) :
+    ScopedTerm.VariableValued u.substitution := by
+  obtain ⟨θ, hθ, hv⟩ :=
+    (ScopedEquation.variableValued_solution_iff_skeleton q anchor).mpr hs
+  exact u.variableValued_of_solution θ hθ hv
+
 /-- Reification to Nat-valued source variables preserves bare
 variable form in both directions, including a zero-arity application
 (which is still a constructor, not a variable). -/
