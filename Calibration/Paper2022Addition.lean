@@ -1,6 +1,8 @@
 import TranscendentalSyntax.DiagramQuotient
 import TranscendentalSyntax.RayDuality
 import TranscendentalSyntax.DiagramAdmissibility
+import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.DiagramCorrectness
 
 /-!
 # ES2022 Example 2.9 / Figures 11(b) and 14: source 2+2 diagram
@@ -349,5 +351,115 @@ theorem two_distinct_recursion_occurrences :
   constructor
   · rfl
   · decide
+
+/-!
+## Full occurrence-scoped arithmetic equation witness
+
+This witness uses the actual four diagram-vertex variable scopes.
+The source has TWO independently renamed recursion instances, so
+the intermediate values at vertices 1 and 2 must be kept distinct.
+-/
+
+private abbrev V := Fin 4
+
+private def closed (t : Term σ) : ScopedTerm σ V :=
+  ScopedTerm.fromTerm (0 : V) t
+
+/-- A satisfying substitution for all THREE indexed source links.
+It does not, by itself, certify principality: that is a separate
+universal-factorization obligation. -/
+private def arithmeticSolution : V → Nat → ScopedTerm σ V :=
+  fun v x =>
+    if v = 0 ∧ x = 0 then closed two
+    else if v = 1 ∧ x = 0 then closed zero
+    else if v = 1 ∧ x = 1 then closed two
+    else if v = 1 ∧ x = 2 then closed two
+    else if v = 2 ∧ x = 0 then closed one
+    else if v = 2 ∧ x = 1 then closed two
+    else if v = 2 ∧ x = 2 then closed three
+    else if v = 3 ∧ x = 0 then closed four
+    else .var v x
+
+/-- Check each actual source-occurrence equation; the proof uses the
+graph's true linked rays, not a substituted external equation list. -/
+theorem arithmeticSolution_solves :
+    ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+      ScopedEquation.Satisfied arithmeticSolution (δ.underlyingEquation e) := by
+  intro e
+  have he : e = (0 : Fin 3) ∨ e = (1 : Fin 3) ∨ e = (2 : Fin 3) :=
+    allEdges e
+  rcases he with h | h | h
+  all_goals subst e
+  all_goals first
+    | rfl
+    | simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+        ScopedTerm.subst, ScopedTerm.fromTerm, Term.underlying,
+        arithmeticSolution, closed, δ, presentedDiagramOver, presented, presentation, graphMap,
+        graph, factStar, recursionStar, queryStar, baseLink,
+        recursiveLink, queryLink, add,
+        zero, suc, one, two, three, four]
+  all_goals
+    apply congrArg (ScopedTerm.app (.plain 0 : Head σ))
+    funext j
+    rcases fin3_cases j with hj | hj | hj
+    all_goals subst j
+    all_goals simp [IndexedRay.value, factRay, ruleInput, ruleOutput,
+      queryInput, factStar, recursionStar, queryStar, add,
+      ScopedTerm.fromTerm, Term.underlying, ScopedTerm.subst,
+      arithmeticSolution, closed, zero, suc, one, two, three, four]
+    all_goals
+      constructor
+      · rfl
+      · apply heq_of_eq
+        funext i
+        first
+        | exact Fin.elim0 i
+        | (have hi : i = (0 : Fin 1) := Fin.eq_zero i; subst i; rfl)
+
+/-- The concrete paper addition diagram has a genuine whole-problem
+solution and is 2022-correct under its source definition. -/
+theorem correct2022 : δ.correct2022 :=
+  ⟨arithmeticSolution, arithmeticSolution_solves⟩
+
+/-- The unlinked query answer is the actual terminal-free occurrence
+of the source diagram, not a source-template-indexed approximation. -/
+private def queryResult : RayPort δ.diagram.presentation.graph :=
+  ⟨(3 : Fin 4), 1⟩
+
+theorem queryResult_free : FreePort δ queryResult := by
+  constructor
+  · refine ⟨alphaClassOfRaw (⟨2, queryStar⟩ : RawStar σ), ?_, by decide⟩
+    rfl
+  · rintro ⟨e, he⟩
+    have hnot :
+        ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+          δ.diagram.presentation.leftPort e ≠ queryResult ∧
+          δ.diagram.presentation.rightPort e ≠ queryResult := by decide
+    rcases he with h | h
+    · exact (hnot e).1 h
+    · exact (hnot e).2 h
+
+/-- Applying the complete equation solution to the genuine free query
+occurrence yields the source numeral four. This is a concrete instance
+of the source problem, not yet a universal principal-output theorem. -/
+private def resultWitness : δ.FreeRayWitness where
+  port := queryResult
+  ray := {
+    count := 2
+    star := queryStar
+    found := by rfl
+    index := 1
+  }
+  position_eq := rfl
+  free := queryResult_free
+
+theorem queryResult_is_four :
+    ScopedTerm.subst arithmeticSolution
+      (δ.freeRayTerm ⟨queryResult, queryResult_free⟩) = closed four := by
+  have hterm : δ.freeRayTerm ⟨queryResult, queryResult_free⟩ =
+      (ScopedTerm.var (3 : Fin 4) 0 : ScopedTerm σ (Fin 4)) :=
+    (δ.freeRayTerm_witness resultWitness).trans (by rfl)
+  rw [hterm]
+  rfl
 
 end TranscendentalSyntax.SourceStellar.Paper2022Addition
