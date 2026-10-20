@@ -95,7 +95,7 @@ The newer primary modules `EquationReduction.lean` and `Actualisation.lean` now 
 independent Lean-checked **partial** source operations: principal unification
 of one selected edge equation preserves global problem solvability when
 propagated to the remainder; a whole-problem principal solution evaluates
-an indexed family of exactly the diagram's free rays. `FusionPorts.lean`
+an indexed family of exactly the diagram's free rays. `ContractionGraph.lean` (formerly `FusionPorts.lean`)
 characterises literal port survival, and `SaturationExamples.distinctTemplateFan`
 supplies a **negative result**:
 this **three-source-index** two-edge fan is simple under both the

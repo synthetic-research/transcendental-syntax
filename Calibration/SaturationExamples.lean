@@ -1,6 +1,6 @@
 import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.RayInjectiveSaturation
-import TranscendentalSyntax.FusionPorts
+import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.FusionPositions
 

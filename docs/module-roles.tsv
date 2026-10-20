@@ -17,23 +17,17 @@ TranscendentalSyntax.CanonicalResidualVertexLabels	S
 TranscendentalSyntax.CanonicalSourceRayMembership	S
 TranscendentalSyntax.CanonicalTracedRetainedRays	S
 TranscendentalSyntax.CertifiedObjectivePrefixReduction	S
-TranscendentalSyntax.CoherentInstanceCorrectness	S
+TranscendentalSyntax.ContractionCorrectness	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
-TranscendentalSyntax.ContractionCarrier	S
+TranscendentalSyntax.ContractionGraph	S
 TranscendentalSyntax.ContractionConstellation	P	root
-TranscendentalSyntax.ContractionCorrectness	P	root
-TranscendentalSyntax.ContractionFinIndexTotal	S
 TranscendentalSyntax.ContractionFreePorts	P	root
-TranscendentalSyntax.ContractionFreshIndex	S
 TranscendentalSyntax.ContractionGroundValues	P	root
-TranscendentalSyntax.ContractionIncidence	S
 TranscendentalSyntax.ContractionIteration	P	root
 TranscendentalSyntax.ContractionOccurrenceStars	S
 TranscendentalSyntax.ContractionPrincipalSolution	P	root
 TranscendentalSyntax.ContractionRayInjectivity	P	root
-TranscendentalSyntax.ContractionRayPorts	S
-TranscendentalSyntax.ContractionReindex	S
 TranscendentalSyntax.ContractionResidual	P	root
 TranscendentalSyntax.ContractionResidualEdges	S
 TranscendentalSyntax.ContractionStarTerms	S
@@ -58,7 +52,6 @@ TranscendentalSyntax.FusionFreePositionBridge	S
 TranscendentalSyntax.FusionFreeRayNaturality	S	root
 TranscendentalSyntax.FusionFreeRayValues	S
 TranscendentalSyntax.FusionLoop	P	root
-TranscendentalSyntax.FusionPorts	S
 TranscendentalSyntax.FusionPositions	S
 TranscendentalSyntax.FusionRawStar	S
 TranscendentalSyntax.FusionSourceRayBridge	S	root
@@ -76,7 +69,6 @@ TranscendentalSyntax.Paper2022FusedFreePort	S
 TranscendentalSyntax.Paper2022InstanceEndpoints	S
 TranscendentalSyntax.Paper2022LinkedPortObstruction	S
 TranscendentalSyntax.Paper2022PortDecoderUnique	S
-TranscendentalSyntax.Paper2022PrefixPreservation	S
 TranscendentalSyntax.Paper2022StrictDescent	S
 TranscendentalSyntax.Paper2022UntouchedFreePorts	S
 TranscendentalSyntax.PermissiveSaturation	P	root

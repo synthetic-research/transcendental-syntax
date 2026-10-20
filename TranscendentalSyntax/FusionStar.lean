@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Actualisation
-import TranscendentalSyntax.FusionPorts
+import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.FusionPositions
 
 /-!

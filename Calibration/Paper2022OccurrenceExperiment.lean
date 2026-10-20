@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ContractionFreshIndex
+import TranscendentalSyntax.ContractionConstellation
 import TranscendentalSyntax.ScopedReification
 
 /-!

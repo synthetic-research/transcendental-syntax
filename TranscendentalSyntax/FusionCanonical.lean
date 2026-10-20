@@ -1,5 +1,5 @@
 import TranscendentalSyntax.FusionFinPositions
-import TranscendentalSyntax.ContractionFreshIndex
+import TranscendentalSyntax.ContractionConstellation
 import TranscendentalSyntax.FusionRawStar
 
 /-!

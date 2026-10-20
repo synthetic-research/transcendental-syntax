@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Actualisation
-import TranscendentalSyntax.ContractionCarrier
+import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.ScopedReification
 
 /-!

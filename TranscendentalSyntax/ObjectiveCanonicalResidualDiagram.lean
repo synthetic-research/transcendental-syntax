@@ -1,6 +1,6 @@
 import TranscendentalSyntax.CanonicalTracedRetainedRays
 import TranscendentalSyntax.CertifiedObjectivePrefixReduction
-import TranscendentalSyntax.ContractionFinIndexTotal
+import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.PrincipalPrefixResidualCarrier
 
 /-!

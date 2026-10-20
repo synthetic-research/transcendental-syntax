@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ContractionOccurrenceStars
-import TranscendentalSyntax.ContractionReindex
+import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.DiagramAdmissibility
 
 /-!

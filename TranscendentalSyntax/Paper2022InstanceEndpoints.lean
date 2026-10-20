@@ -1,6 +1,6 @@
 import TranscendentalSyntax.SourceInstancePortBridge
 import TranscendentalSyntax.Paper2022StrictDescent
-import TranscendentalSyntax.ContractionFinIndexTotal
+import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
 import TranscendentalSyntax.ObjectiveFragment
 
