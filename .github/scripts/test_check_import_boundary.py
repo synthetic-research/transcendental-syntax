@@ -190,6 +190,19 @@ class CheckTest(unittest.TestCase):
              "Calibration/Fixture.lean": "def c := 1\n"},
             "Calibration.Fixture has role X but is not in Experiments")
 
+    def test_bridge_family(self):
+        family = {"TranscendentalSyntax/BinaryUnifierEncoding.lean": f"import {FINITE_TERM}\n",
+                  "TranscendentalSyntax/BinaryUnifierCorrespondence.lean":
+                      "import TranscendentalSyntax.BinaryUnifierEncoding\n"}
+        self.assertEqual(check(self.tree(family)), [])
+        self.assertViolation(
+            {**family, "TranscendentalSyntax/Syntax.lean": "import TranscendentalSyntax.BinaryUnifierEncoding\n"},
+            "primary module imports TranscendentalSyntax.BinaryUnifierEncoding")
+        self.assertViolation(
+            {**family, "Calibration.lean": "import Calibration.Fixture\n",
+             "Calibration/Fixture.lean": "import TranscendentalSyntax.BinaryUnifierEncoding\n"},
+            "Calibration module imports TranscendentalSyntax.BinaryUnifierEncoding")
+
     def test_finite_model_must_not_import_primary(self):
         for target in ("TranscendentalSyntax.Syntax", "TranscendentalSyntax"):
             with self.subTest(target=target):

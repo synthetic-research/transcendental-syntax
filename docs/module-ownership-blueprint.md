@@ -6,7 +6,7 @@ This is the first deliverable that #82 (§5) asks for: which module and declarat
 - a map from the sources' notions and claims to canonical Lean declarations (§2);
 - a precise account of the diagram-domain variants (§3).
 
-The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), batch 2's renames the same day (#87), and batch 3's retirements in #89. #91 then created the three libraries by role, replacing #81, and #92 made the root aggregate import only the public-theory modules. Batch 3's family merges followed in #94, #95 and #96. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
+The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), batch 2's renames the same day (#87), and batch 3's retirements in #89. #91 then created the three libraries by role, replacing #81, and #92 made the root aggregate import only the public-theory modules. Batch 3's family merges followed in #94, #95 and #96, and #97 split the bridge by stage. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
 
 ## 1. Roles
 
@@ -17,7 +17,7 @@ Every module gets one of four roles:
 - **C, source calibration.** Tests of the sources' own definitions and claims: worked examples, counterexamples to a reading of a printed definition, and reproductions of printed examples.
 - **X, experimental alternative.** Operations, semantics or premises that the sources do not define, and results stated in terms of them, including counterexamples to them.
 
-P and S modules belong in the main library, C modules in `Calibration` and X modules in `Experiments`, the libraries created in #91. One P module is a deliberate exception: the bridge `BinaryUnifierCorrespondence` (formerly `Correspondence`) stays outside the root library, so that the source theory never depends on the legacy binary solver. CI typechecks it and audits its axioms separately.
+P and S modules belong in the main library, C modules in `Calibration` and X modules in `Experiments`, the libraries created in #91. The bridge is a deliberate exception. Since #97 it is a family of five modules, `BinaryUnifier*`: `BinaryUnifierCorrespondence` (formerly `Correspondence`, P) states the results, and four S modules hold the stages. The family stays outside the root library, so that the source theory never depends on the legacy binary solver. CI typechecks it and audits its axioms separately.
 
 Since #92, the root `TranscendentalSyntax.lean` imports exactly the P modules of the main library, as a curated index. It is not an export boundary: importing it still brings in every S declaration. Until #96 it also listed `FusionFreeRayNaturality` and `FusionSourceRayBridge`, two S modules that no public module imported. They merged into `ContractionCarrierFreeRays`, which other modules import, so the root now lists only P modules. Every other S module is reached through imports, and CI checks that every module of each library stays reachable from its aggregate.
 
@@ -29,7 +29,7 @@ Since #93, [`module-roles.tsv`](module-roles.tsv) holds every module's role in m
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
-Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, so there are now 102: 42 P, 33 S, 18 C and 9 X. The main library went from 107 modules to 75.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, so there are now 106: 42 P, 37 S, 18 C and 9 X.
 
 ## 2. From the sources to Lean
 
@@ -199,7 +199,7 @@ There is one row per module, grouped by responsibility.
 | `ScopedReification` | S | main | — |  |
 | `ScopedUnifierReification` | S | main | — |  |
 | `EquationOrderConfluence` | P | main | `EquationOrderIndependence` (1) | order independence of equation solving, not ES2022 Thm 3.18 confluence |
-| `Correspondence` | P | main | `BinaryUnifierCorrespondence` (1) | separate bridge to FiniteModel; audited in §5, batch 1 |
+| `Correspondence` | P | main | `BinaryUnifierCorrespondence` (1) | separate bridge to FiniteModel; audited in §5, batch 1; split by stage in #97 |
 
 ### Objective fragment
 
@@ -433,7 +433,15 @@ Its 1,300 lines run in eight stages, which cover the five responsibilities #82 a
 
 The public results are stage 8 and stage 4's equivalence with its negative result; the rest supports them.
 
-**Decision.** The module is renamed `BinaryUnifierCorrespondence` (#88), and the stage headings inside it now describe their stage, keeping the study number. Splitting it into one module per stage would make the five interfaces explicit, but the boundary check would then have to admit a family of bridge modules. Batch 3 can do that if separate interfaces turn out to be wanted.
+**Decision.** The module was renamed `BinaryUnifierCorrespondence` (#88). #97 then split it by stage, and the boundary check now treats the `BinaryUnifier*` family as the bridge:
+
+| Module | Stages |
+| --- | --- |
+| `BinaryUnifierEncoding` | 1–3: encoding, substitution, transfer |
+| `BinaryUnifierDecoding` | 4: decoding (Study 56) |
+| `BinaryUnifierReflection` | 5: reflection (Study 57) |
+| `BinaryUnifierGrammar` | 6–7: closure and sorted derivations |
+| `BinaryUnifierCorrespondence` | 8: the public results |
 
 ### Batch 2: the public contraction API (#82 P1)
 

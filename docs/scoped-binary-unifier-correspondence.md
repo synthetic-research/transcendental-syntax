@@ -14,7 +14,7 @@ There is already a proof-carrying, total binary first-order unifier in `Transcen
 
 ## Binary source encoding
 
-In the one-way-permitted `BinaryUnifierCorrespondence` module:
+In the one-way-permitted bridge, now `BinaryUnifierEncoding` (stages 1–3) and `BinaryUnifierCorrespondence` (the results):
 
 `ScopedTerm.BinarySyntax σ := TranscendentalSyntax.Term (Option (Head σ))`. Crucially, `Option` separates a genuine source head (`some head`) from the argument-list terminator (`none`).
 
