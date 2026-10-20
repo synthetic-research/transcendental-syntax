@@ -156,26 +156,20 @@ noncomputable def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
     ScopedEquation.PrincipalUnifier
       (RepeatedOccurrenceFreeRays.δ.underlyingEquation (0 : Fin 2)) := by
   classical
+  let μ : Fin RepeatedOccurrenceFreeRays.δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm _
+        (Fin RepeatedOccurrenceFreeRays.δ.diagram.presentation.graph.vertexCount) :=
+    fun v x => if v = (0 : Fin 3) ∧ x = 0 then
+      ScopedTerm.var (1 : Fin 3) 0
+    else ScopedTerm.var v x
   refine {
-    substitution := fun v x =>
-      if v = (0 : Fin 3) ∧ x = 0 then
-        ScopedTerm.var (1 : Fin 3) 0
-      else ScopedTerm.var v x
+    substitution := μ
     solves := ?_
     principal := ?_
   }
-  · change
-        ScopedTerm.app (.plain 0)
-          (fun _ =>
-            if (0 : Fin 3) = 0 ∧ (0 : Nat) = 0 then
-              ScopedTerm.var (1 : Fin 3) 0
-            else ScopedTerm.var (0 : Fin 3) 0) =
-        ScopedTerm.app (.plain 0)
-          (fun _ =>
-            if (1 : Fin 3) = 0 ∧ (0 : Nat) = 0 then
-              ScopedTerm.var (1 : Fin 3) 0
-            else ScopedTerm.var (1 : Fin 3) 0)
-    simp
+  · change ScopedTerm.app (.plain 0) (fun _ => μ (0 : Fin 3) 0) =
+      ScopedTerm.app (.plain 0) (fun _ => μ (1 : Fin 3) 0)
+    simp [μ]
   · intro η hη
     have h01 : η (0 : Fin 3) 0 = η (1 : Fin 3) 0 := by
       change ScopedTerm.app (.plain 0) (fun _ => η (0 : Fin 3) 0) =
@@ -188,20 +182,10 @@ noncomputable def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
     · obtain ⟨hv, hx⟩ := h0
       subst v
       subst x
-      have htrue : (0 : Fin 3) = 0 ∧ (0 : Nat) = 0 :=
-        ⟨rfl, rfl⟩
-      change η (0 : Fin 3) 0 =
-        ScopedTerm.subst η
-          (if (0 : Fin 3) = 0 ∧ (0 : Nat) = 0 then
-            ScopedTerm.var (1 : Fin 3) 0
-           else ScopedTerm.var (0 : Fin 3) 0)
-      rw [if_pos htrue]
-      exact h01
-    · change η v x = ScopedTerm.subst η
-        (if v = (0 : Fin 3) ∧ x = 0 then
-          ScopedTerm.var (1 : Fin 3) 0
-         else ScopedTerm.var v x)
-      simp [h0]
+      change η (0 : Fin 3) 0 = ScopedTerm.subst η (μ (0 : Fin 3) 0)
+      simpa [μ] using h01
+    · change η v x = ScopedTerm.subst η (μ v x)
+      simp [μ, h0]
       rfl
 
 /-- An UNCONDITIONAL concrete instance: correct, connected, locally
