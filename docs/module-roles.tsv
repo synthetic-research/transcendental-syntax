@@ -14,9 +14,15 @@ TranscendentalSyntax.BinaryUnifierGrammar	S
 TranscendentalSyntax.BinaryUnifierReflection	S
 TranscendentalSyntax.BinaryUnifierCorrespondence	P
 TranscendentalSyntax.CanonicalPortDecoder	S
+TranscendentalSyntax.CanonicalRayErasedProvenance	S
 TranscendentalSyntax.CanonicalResidualConstellation	S
+TranscendentalSyntax.CanonicalResidualCorrectness	S
+TranscendentalSyntax.CanonicalResidualVertexLabels	S
 TranscendentalSyntax.CanonicalSourceRayMembership	S
+TranscendentalSyntax.CanonicalTracedRetainedRays	S
+TranscendentalSyntax.CertifiedObjectivePrefixReduction	S
 TranscendentalSyntax.ContractionCorrectness	P	root
+TranscendentalSyntax.ContractionDirect	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
 TranscendentalSyntax.ContractionGraph	S
@@ -53,6 +59,7 @@ TranscendentalSyntax.FusionRawStar	S
 TranscendentalSyntax.FusionStar	P	root
 TranscendentalSyntax.Indexing	S
 TranscendentalSyntax.NullaryPrincipalUnification	P	root
+TranscendentalSyntax.ObjectiveCanonicalResidualDiagram	S
 TranscendentalSyntax.ObjectiveFragment	P	root
 TranscendentalSyntax.ObjectiveFusionSolvability	S
 TranscendentalSyntax.Paper2022ActualisationValueBridge	S
@@ -61,12 +68,15 @@ TranscendentalSyntax.Paper2022FusedFreeActualisation	S
 TranscendentalSyntax.ContractionDescent	S
 TranscendentalSyntax.PermissiveSaturation	P	root
 TranscendentalSyntax.PolaritySubstitution	P	root
+TranscendentalSyntax.PrefixResidualRealisation	S
 TranscendentalSyntax.PrincipalActualisationObservations	P	root
 TranscendentalSyntax.PrincipalOutsideRenaming	P	root
+TranscendentalSyntax.PrincipalPrefixResidualCarrier	S
 TranscendentalSyntax.PrincipalRayErasureProvenance	S
 TranscendentalSyntax.PrincipalUnification	P	root
 TranscendentalSyntax.RayDuality	P	root
 TranscendentalSyntax.RayInjectiveSaturation	P	root
+TranscendentalSyntax.RetainedEdgeCertifiedValues	S
 TranscendentalSyntax.RetainedEdgeFusionMembership	S
 TranscendentalSyntax.RetainedEdgeOldRayValues	S
 TranscendentalSyntax.ScopedElementaryUnification	P	root
@@ -74,6 +84,7 @@ TranscendentalSyntax.ScopedGroundUnification	P	root
 TranscendentalSyntax.ScopedReification	S
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
+TranscendentalSyntax.TracedRetainedSourceRays	S
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
 Calibration.ContractionSourceLabels	C
@@ -102,3 +113,25 @@ Experiments.Paper2022AlphaExperiment	X
 Experiments.PolarityOrientationExample	X
 Experiments.SelectiveColourErasure	X
 Experiments.SpaceToSpaceCandidate	X
+# Track B1.0 draft supporting modules, explicitly compiled by root CI
+TranscendentalSyntax.TrackBEndpointClassification	S	root
+TranscendentalSyntax.TrackBExactCensus	S	root
+TranscendentalSyntax.TrackBExactQualifiedFibre	S	root
+TranscendentalSyntax.TrackBFinitePushforward	S	root
+TranscendentalSyntax.TrackBGraphRigidity	S	root
+TranscendentalSyntax.TrackBGroundObservation	S	root
+TranscendentalSyntax.TrackBGroundSourceNormalization	S	root
+TranscendentalSyntax.TrackBIsoNormalization	S	root
+TranscendentalSyntax.TrackBPairIso	S	root
+TranscendentalSyntax.TrackBPermissiveObstruction	S	root
+TranscendentalSyntax.TrackBRayInjectiveSaturation	S	root
+TranscendentalSyntax.TrackBSelectedPort	S	root
+TranscendentalSyntax.TrackBSourceDomainSeparation	S	root
+TranscendentalSyntax.TrackBTemplateEdgeBound	S	root
+TranscendentalSyntax.TrackBTemplateFan	S	root
+TranscendentalSyntax.TrackBTemplateFanSaturation	S	root
+TranscendentalSyntax.TrackBTemplatePairClassification	S	root
+TranscendentalSyntax.TrackBTemplateReindexing	S	root
+TranscendentalSyntax.TrackBWitnessMultiplicity	S	root
+TranscendentalSyntax.TrackBZeroEdgeGraph	S	root
+TranscendentalSyntax.TrackBZeroEdgeSaturation	S	root
