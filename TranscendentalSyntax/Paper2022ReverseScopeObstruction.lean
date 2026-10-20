@@ -156,19 +156,18 @@ noncomputable def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
     ScopedEquation.PrincipalUnifier
       (RepeatedOccurrenceFreeRays.δ.underlyingEquation (0 : Fin 2)) := by
   classical
-  let μ : Fin RepeatedOccurrenceFreeRays.δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm _
-        (Fin RepeatedOccurrenceFreeRays.δ.diagram.presentation.graph.vertexCount) :=
-    fun v x => if v = (0 : Fin 3) ∧ x = 0 then
+  let μ (ρ : Signature) (v : Fin 3) (x : Nat) :
+      ScopedTerm ρ (Fin 3) :=
+    if v = (0 : Fin 3) ∧ x = 0 then
       ScopedTerm.var (1 : Fin 3) 0
     else ScopedTerm.var v x
   refine {
-    substitution := μ
+    substitution := μ _
     solves := ?_
     principal := ?_
   }
-  · change ScopedTerm.app (.plain 0) (fun _ => μ (0 : Fin 3) 0) =
-      ScopedTerm.app (.plain 0) (fun _ => μ (1 : Fin 3) 0)
+  · change ScopedTerm.app (.plain 0) (fun _ => μ _ (0 : Fin 3) 0) =
+      ScopedTerm.app (.plain 0) (fun _ => μ _ (1 : Fin 3) 0)
     simp [μ]
   · intro η hη
     have h01 : η (0 : Fin 3) 0 = η (1 : Fin 3) 0 := by
@@ -182,9 +181,9 @@ noncomputable def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
     · obtain ⟨hv, hx⟩ := h0
       subst v
       subst x
-      change η (0 : Fin 3) 0 = ScopedTerm.subst η (μ (0 : Fin 3) 0)
+      change η (0 : Fin 3) 0 = ScopedTerm.subst η (μ _ (0 : Fin 3) 0)
       simpa [μ] using h01
-    · change η v x = ScopedTerm.subst η (μ v x)
+    · change η v x = ScopedTerm.subst η (μ _ v x)
       simp [μ, h0]
       rfl
 
