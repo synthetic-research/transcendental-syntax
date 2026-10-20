@@ -1512,6 +1512,87 @@ theorem anyRayInjectiveVertexCount_le_three
   have h23 := dne v2 v3 (by decide)
   omega
 
+/-- Given the unique negative cut occurrence, EVERY edge of
+a connected ray-injective diagram must consume one of its TWO
+different local ray positions. No new positive source template,
+alpha-renaming or copied occurrence can supply another cut port. -/
+theorem anyRayInjectiveEdge_usesOneCutPort
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε)
+    (c : Fin ε.diagram.presentation.graph.vertexCount)
+    (hc : ε.diagram.presentation.map.vertex c = 2)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    PortUsedBy ε ⟨c, 0⟩ e ∨
+      PortUsedBy ε ⟨c, 1⟩ e := by
+  obtain ⟨a, he⟩ :
+      ∃ a : Fin ε.diagram.presentation.graph.vertexCount,
+        (ε.diagram.presentation.graph.source e = c ∧
+         ε.diagram.presentation.graph.target e = a) ∨
+        (ε.diagram.presentation.graph.target e = c ∧
+         ε.diagram.presentation.graph.source e = a) := by
+    rcases anyPresentationEdge_hasCutEnd ε e with hs | ht
+    · have hcut := anyRayInjectiveCutOccurrence_unique
+        ε hi c (ε.diagram.presentation.graph.source e) hc hs
+      exact ⟨ε.diagram.presentation.graph.target e,
+        Or.inl ⟨hcut.symm, rfl⟩⟩
+    · have hcut := anyRayInjectiveCutOccurrence_unique
+        ε hi c (ε.diagram.presentation.graph.target e) hc ht
+      exact ⟨ε.diagram.presentation.graph.source e,
+        Or.inr ⟨hcut.symm, rfl⟩⟩
+  have ha := cutNeighbour_positive ε c a hc e he
+  have hp := cutAxiomIncident_port ε c a hc ha e he
+  rcases ha with h0 | h1
+  · left
+    simpa only [h0, ite_true] using hp
+  · right
+    have hne : ε.diagram.presentation.map.vertex a ≠ 0 := by
+      rw [h1]
+      decide
+    simpa only [hne, ite_false] using hp
+
+/-- The exact graph-size cutoff follows from mathematical incidence
+linearity: because all edges touch the unique cut vertex, and it
+has precisely TWO available positions, no connected ray-injective
+diagram over the atomic MLL source can contain three or more edges.
+This is proved with the actual edge identities, rather than counted
+ray values or a bounded search assumption. -/
+theorem anyRayInjectiveEdgeCount_le_two
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε) :
+    ε.diagram.presentation.graph.edgeCount ≤ 2 := by
+  apply Classical.byContradiction
+  intro h
+  have h3 : 3 ≤ ε.diagram.presentation.graph.edgeCount := by omega
+  let e0 : Fin ε.diagram.presentation.graph.edgeCount :=
+    ⟨0, by omega⟩
+  let e1 : Fin ε.diagram.presentation.graph.edgeCount :=
+    ⟨1, by omega⟩
+  let e2 : Fin ε.diagram.presentation.graph.edgeCount :=
+    ⟨2, by omega⟩
+  have h01 : e0 ≠ e1 := by decide
+  have h02 : e0 ≠ e2 := by decide
+  have h12 : e1 ≠ e2 := by decide
+  obtain ⟨c, hc⟩ :
+      ∃ c : Fin ε.diagram.presentation.graph.vertexCount,
+        ε.diagram.presentation.map.vertex c = 2 := by
+    rcases anyPresentationEdge_hasCutEnd ε e0 with hs | ht
+    · exact ⟨ε.diagram.presentation.graph.source e0, hs⟩
+    · exact ⟨ε.diagram.presentation.graph.target e0, ht⟩
+  have hp0 := anyRayInjectiveEdge_usesOneCutPort ε hi c hc e0
+  have hp1 := anyRayInjectiveEdge_usesOneCutPort ε hi c hc e1
+  have hp2 := anyRayInjectiveEdge_usesOneCutPort ε hi c hc e2
+  rcases hp0 with p00 | p01
+  · rcases hp1 with p10 | p11
+    · exact h01 (hi ⟨c, 0⟩ e0 e1 p00 p10)
+    · rcases hp2 with p20 | p21
+      · exact h02 (hi ⟨c, 0⟩ e0 e2 p00 p20)
+      · exact h12 (hi ⟨c, 1⟩ e1 e2 p11 p21)
+  · rcases hp1 with p10 | p11
+    · rcases hp2 with p20 | p21
+      · exact h12 (hi ⟨c, 0⟩ e1 e2 p10 p20)
+      · exact h02 (hi ⟨c, 1⟩ e0 e2 p01 p21)
+    · exact h01 (hi ⟨c, 1⟩ e0 e1 p01 p11)
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
