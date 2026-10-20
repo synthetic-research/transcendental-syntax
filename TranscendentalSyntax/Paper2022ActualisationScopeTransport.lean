@@ -164,7 +164,7 @@ theorem DiagramOver.paper2022ScopeBack_fused_var
     Nat.lt_of_le_of_lt (Nat.zero_le _)
       (δ.diagram.presentation.graph.source e₀).isLt
   unfold DiagramOver.paper2022ScopeBack
-  simp only [hw]
+  try simp only [hw]
   exact ScopedTerm.decodeFiniteCode_encoded
     δ.diagram.presentation.graph.vertexCount hn v x
 
@@ -189,6 +189,7 @@ theorem DiagramOver.paper2022ScopeBack_untouched_var
       (.inl old : δ.diagram.presentation.graph.ContractedVertices e₀) :=
     indices.vertex.rightInv (.inl old)
   unfold DiagramOver.paper2022ScopeBack
-  simp only [hw]
+  try simp only [hw]
+  rfl
 
 end TranscendentalSyntax.SourceStellar
