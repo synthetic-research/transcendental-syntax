@@ -94,16 +94,10 @@ theorem DiagramOver.paper2022ForwardScope_fused_free
         (ScopedTerm.subst u.substitution
           (ScopedTerm.fromTerm p.val.vertex raw.value))
     exact δ.paper2022ForwardScope_endpoint_term e₀ u p.val.vertex hv raw.value
-  calc
-    _ = δ.paper2022OldReembed e₀
-          (ScopedTerm.subst u.substitution (δ.freeRayTerm p)) := hendpoint
-    _ = ScopedTerm.fromTerm (indices.vertex.backward (.inr ()))
-          ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) :=
-          δ.paper2022OldReembed_fromTerm e₀ _
-    _ = Δ.freeRayTerm q := by
-          rw [hvnew] at hsource
-          exact hsource.symm
+  have hbridge := δ.paper2022OldReembed_fromTerm e₀
+    (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
+  rw [hvnew] at hsource
+  exact hendpoint.trans (hbridge.trans hsource.symm)
 
 /-- At EVERY free port on an untouched old vertex, the raw template
 survives with exactly its old coloured value and old finite position;
@@ -156,11 +150,8 @@ theorem DiagramOver.paper2022ForwardScope_untouched_free
       (ScopedTerm.fromTerm old.val raw.value) =
       ScopedTerm.fromTerm (indices.vertex.backward (.inl old)) raw.value
     exact δ.paper2022ForwardScope_untouched_term e₀ u old raw.value
-  calc
-    _ = ScopedTerm.fromTerm (indices.vertex.backward (.inl old)) raw.value := htemplate
-    _ = Δ.freeRayTerm q := by
-          rw [hvnew] at hsource
-          exact hsource.symm
+  rw [hvnew] at hsource
+  exact htemplate.trans hsource.symm
 
 /-- NO EXTRA FREE-OUTPUT TRANSPORT HYPOTHESIS: all genuine free ports
 in the paper-style nondeleting 2022 residual have the exact value
