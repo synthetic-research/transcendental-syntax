@@ -25,7 +25,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- Reembed an old-scoped term into the fused vertex of the new graph.
 Old occurrence/name pairs are encoded as Nat source variable names,
 so distinct old variables remain distinct inside one new occurrence. -/
-def DiagramOver.paper2022OldReembed
+noncomputable def DiagramOver.paper2022OldReembed
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (t : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
@@ -63,7 +63,7 @@ theorem DiagramOver.paper2022OldReembed_scopeBack
 /-- An arbitrary old-scope remainder substitution can be lifted to
 a new-scope substitution, using the explicit back map and its fused
 section. This construction is a solution candidate, NOT an MGU. -/
-def DiagramOver.paper2022LiftRemainder
+noncomputable def DiagramOver.paper2022LiftRemainder
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -210,6 +210,7 @@ theorem DiagramOver.paper2022Principal_actualisation_commonInstance
       funext w x
       exact (hfactor w x).symm
     rw [hf]
+    rfl
   change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
       (ScopedTerm.subst μ
         (ScopedTerm.subst ν.substitution (Δ.freeRayTerm q))) =
@@ -218,7 +219,8 @@ theorem DiagramOver.paper2022Principal_actualisation_commonInstance
   calc
     _ = ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
           (ScopedTerm.subst lifted (Δ.freeRayTerm q)) := by
-            rw [hcomp]
+            exact congrArg (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u))
+              (hcomp (Δ.freeRayTerm q))
     _ = ScopedTerm.subst r.substitution
           (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
             (Δ.freeRayTerm q)) :=
