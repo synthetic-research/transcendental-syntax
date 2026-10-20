@@ -19,13 +19,6 @@ namespace TranscendentalSyntax.IndependentMLL
 
 namespace Formula
 
-/-- Maximum connective depth: intrinsic to formula syntax. -/
-def height : Formula → Nat
-  | .pos _ => 0
-  | .neg _ => 0
-  | .tensor a b => max a.height b.height + 1
-  | .par a b => max a.height b.height + 1
-
 theorem height_lt_tensor_left (a b : Formula) :
     a.height < (Formula.tensor a b).height := by
   simp only [height]
