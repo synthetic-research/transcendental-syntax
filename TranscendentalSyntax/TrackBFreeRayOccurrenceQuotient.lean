@@ -78,6 +78,7 @@ theorem freeRayOccurrenceRel_trans
   obtain ⟨iso, hp⟩ := h
   obtain ⟨j, hq⟩ := k
   refine ⟨DiagramOverIso.trans iso j, ?_⟩
+  change mapRayPort (iso.vertex.trans j.vertex) w.port = t.port
   rw [mapRayPort_comp, hp]
   exact hq
 
@@ -86,9 +87,15 @@ def freeRayOccurrenceSetoid
     (Ψ : Constellation τ) (A : Bool → Nat → Prop) :
     Setoid (FreeRayOccurrencePresentation Ψ A) where
   r := freeRayOccurrenceRel
-  iseqv := ⟨freeRayOccurrenceRel_refl,
-    (fun _ _ h => freeRayOccurrenceRel_symm h),
-    (fun _ _ _ h k => freeRayOccurrenceRel_trans h k)⟩
+  iseqv := {
+    refl := freeRayOccurrenceRel_refl
+    symm := by
+      intro w z h
+      exact freeRayOccurrenceRel_symm h
+    trans := by
+      intro w z t h k
+      exact freeRayOccurrenceRel_trans h k
+  }
 
 /-- The candidate genuine occurrence-quotient carrier,
 independent of graph vertex and edge numbering, diagram
