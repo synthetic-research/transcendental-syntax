@@ -1,4 +1,5 @@
 import TranscendentalSyntax.NullaryPrincipalUnification
+import TranscendentalSyntax.ContractionStep
 
 /-!
 # Two genuine objective source contractions: a partial operational diamond
@@ -281,5 +282,62 @@ theorem DiagramOver.objectiveTwoOrders_exist_nullary
     (fun n => ScopedEquation.singleMGUExists_of_nullary
       (V := Fin n) hz)
     e₀ e₁ hne
+
+/-!
+### The two steps as one-step contractions
+
+A two-step contraction is two composed `ContractionStep`s. Its middle and
+final diagrams are, by definition, the results of these steps, and its
+free-port bijection is the composition of theirs.
+-/
+
+/-- The first step, as a one-step contraction of the original diagram. -/
+def DiagramOver.TwoStepContraction.firstStep
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
+    {h : δ.ContractionReady}
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
+    δ.ContractionStep :=
+  ⟨h, e₀, w.first⟩
+
+/-- The second step, as a one-step contraction of the middle diagram at
+the survivor of the second selected edge. -/
+noncomputable def DiagramOver.TwoStepContraction.secondStep
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
+    {h : δ.ContractionReady}
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
+    w.middle.ContractionStep :=
+  ⟨w.middle_ready, δ.paper2022SurvivorEdge h e₀ e₁ hne w.first, w.second⟩
+
+theorem DiagramOver.TwoStepContraction.firstStep_target
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
+    {h : δ.ContractionReady}
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
+    w.firstStep.target = w.middle :=
+  rfl
+
+theorem DiagramOver.TwoStepContraction.secondStep_target
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
+    {h : δ.ContractionReady}
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
+    w.secondStep.target = w.finalDiagram :=
+  rfl
+
+/-- The two-step free-port bijection is the composition of the steps'. -/
+theorem DiagramOver.TwoStepContraction.freePortIso_eq_trans
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
+    {h : δ.ContractionReady}
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
+    w.freePortIso = w.firstStep.freePortIso.trans w.secondStep.freePortIso :=
+  rfl
 
 end TranscendentalSyntax.SourceStellar

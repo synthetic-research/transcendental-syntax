@@ -550,7 +550,7 @@ structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
   - the objective fragment of ES2022 p. 9.
 
   The result lies in ES2022's nondeleting Φ+φ, and the docstrings say so.
-- **Existing code already fits.** `DiagramOver.TwoStepContraction` (formerly `ObjectiveTwoStep`) is such a record for two steps: it holds two unifiers and defines the middle and final diagrams. It would become two composed steps.
+- **Two steps compose.** `DiagramOver.TwoStepContraction` (formerly `ObjectiveTwoStep`) holds two unifiers. Since #90 it also exposes them as two `ContractionStep`s, `firstStep` and `secondStep`. By definition, its middle and final diagrams are their results and its free-port bijection is their composition (`firstStep_target`, `secondStep_target`, `freePortIso_eq_trans`).
 - **No path type yet.** The induction to zero edges can recurse on the edge count, using `target_edgeCount_lt`.
 
 ### Batch 3: consolidation (#82 P2)
