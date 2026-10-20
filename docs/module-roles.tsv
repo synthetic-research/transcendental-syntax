@@ -6,34 +6,6 @@
 #   entry: "root" if TranscendentalSyntax.lean imports the module directly.
 #          Every P module of the main library except the bridge is a root entry;
 #          an S module is one only by explicit exemption.
-Calibration.AlphaCounterexamples	C
-Calibration.ContractionSourceLabels	C
-Calibration.DerivedStageDiagram	C
-Calibration.DualitySubstitutionCounterexample	C
-Calibration.Examples	C
-Calibration.ExternalOpenPairFixture	C
-Calibration.HyperexecutionSelectionGate	C
-Calibration.IndependentMLLJointDiagram	C
-Calibration.MatchableVsExecutable	C
-Calibration.OneEdgeSubjectiveDiagram	C
-Calibration.OpenVariablePrincipalRepresentativeFixture	C
-Calibration.Paper2022OccurrenceExperiment	C
-Calibration.Paper2022TwoStepRepeatedFixture	C
-Calibration.PrincipalDualityCounterexample	C
-Calibration.ReinsertedChainDiagram	C
-Calibration.RepeatedOccurrenceFreeRays	C
-Calibration.SaturationExamples	C
-Calibration.SpaceToSpacePair	C
-Calibration.StageTwoResidual	C
-Experiments.ActiveColourErasure	X
-Experiments.ColouredResidualRealisation	X
-Experiments.ContextualSharingCounterexample	X
-Experiments.DynamicPortExposure	X
-Experiments.Paper2022AlphaDescent	X
-Experiments.Paper2022AlphaExperiment	X
-Experiments.PolarityOrientationExample	X
-Experiments.SelectiveColourErasure	X
-Experiments.SpaceToSpaceCandidate	X
 TranscendentalSyntax.Actualisation	P	root
 TranscendentalSyntax.ActualisationInvariance	P	root
 TranscendentalSyntax.BinaryUnifierCorrespondence	P
@@ -45,28 +17,26 @@ TranscendentalSyntax.CanonicalResidualVertexLabels	S
 TranscendentalSyntax.CanonicalSourceRayMembership	S
 TranscendentalSyntax.CanonicalTracedRetainedRays	S
 TranscendentalSyntax.CertifiedObjectivePrefixReduction	S
+TranscendentalSyntax.ContractionCorrectness	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
-TranscendentalSyntax.ContractionCarrierFreeRays	S
-TranscendentalSyntax.ContractionConstellation	P	root
-TranscendentalSyntax.ContractionCorrectness	P	root
-TranscendentalSyntax.ContractionDescent	S
-TranscendentalSyntax.ContractionFreePorts	P	root
 TranscendentalSyntax.ContractionGraph	S
+TranscendentalSyntax.ContractionConstellation	P	root
+TranscendentalSyntax.ContractionFreePorts	P	root
 TranscendentalSyntax.ContractionGroundValues	P	root
 TranscendentalSyntax.ContractionIteration	P	root
 TranscendentalSyntax.ContractionOccurrenceStars	S
-TranscendentalSyntax.ContractionPortDecoder	S
 TranscendentalSyntax.ContractionPrincipalSolution	P	root
 TranscendentalSyntax.ContractionRayInjectivity	P	root
 TranscendentalSyntax.ContractionResidual	P	root
 TranscendentalSyntax.ContractionResidualEdges	S
+TranscendentalSyntax.ContractionCarrierFreeRays	S
 TranscendentalSyntax.ContractionStep	P	root
 TranscendentalSyntax.ContractionTwoStep	P	root
-TranscendentalSyntax.DiagramAdmissibility	P	root
+TranscendentalSyntax.DiagramIdentity	P	root
 TranscendentalSyntax.DiagramCorrectness	P	root
 TranscendentalSyntax.DiagramExtension	P	root
-TranscendentalSyntax.DiagramIdentity	P	root
+TranscendentalSyntax.DiagramAdmissibility	P	root
 TranscendentalSyntax.DiagramQuotient	P	root
 TranscendentalSyntax.Diagrams	P	root
 TranscendentalSyntax.EquationInvariance	P	root
@@ -82,20 +52,15 @@ TranscendentalSyntax.FusionLoop	P	root
 TranscendentalSyntax.FusionPositions	S
 TranscendentalSyntax.FusionRawStar	S
 TranscendentalSyntax.FusionStar	P	root
-TranscendentalSyntax.IndependentMLL	P	root
-TranscendentalSyntax.IndependentMLLAddress	S
-TranscendentalSyntax.IndependentMLLAddressRank	S
-TranscendentalSyntax.IndependentMLLProofNet	P	root
-TranscendentalSyntax.IndependentMLLSourceBridge	P	root
-TranscendentalSyntax.IndependentMLLSourceMatching	P	root
-TranscendentalSyntax.IndependentMLLVehicle	P	root
 TranscendentalSyntax.Indexing	S
 TranscendentalSyntax.NullaryPrincipalUnification	P	root
 TranscendentalSyntax.ObjectiveCanonicalResidualDiagram	S
 TranscendentalSyntax.ObjectiveFragment	P	root
 TranscendentalSyntax.ObjectiveFusionSolvability	S
 TranscendentalSyntax.Paper2022ActualisationValueBridge	S
+TranscendentalSyntax.ContractionPortDecoder	S
 TranscendentalSyntax.Paper2022FusedFreeActualisation	S
+TranscendentalSyntax.ContractionDescent	S
 TranscendentalSyntax.PermissiveSaturation	P	root
 TranscendentalSyntax.PolaritySubstitution	P	root
 TranscendentalSyntax.PrefixResidualRealisation	S
@@ -116,3 +81,38 @@ TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.TracedRetainedSourceRays	S
 TranscendentalSyntax.UnderlyingEquations	P	root
+TranscendentalSyntax.IndependentMLL	P	root
+TranscendentalSyntax.IndependentMLLProofNet	P	root
+TranscendentalSyntax.IndependentMLLAddress	S
+TranscendentalSyntax.IndependentMLLAddressRank	S
+TranscendentalSyntax.IndependentMLLVehicle	P	root
+TranscendentalSyntax.IndependentMLLSourceBridge	P	root
+TranscendentalSyntax.IndependentMLLSourceMatching	P	root
+Calibration.AlphaCounterexamples	C
+Calibration.ContractionSourceLabels	C
+Calibration.DerivedStageDiagram	C
+Calibration.DualitySubstitutionCounterexample	C
+Calibration.Examples	C
+Calibration.ExternalOpenPairFixture	C
+Calibration.HyperexecutionSelectionGate	C
+Calibration.MatchableVsExecutable	C
+Calibration.OneEdgeSubjectiveDiagram	C
+Calibration.OpenVariablePrincipalRepresentativeFixture	C
+Calibration.Paper2022OccurrenceExperiment	C
+Calibration.Paper2022TwoStepRepeatedFixture	C
+Calibration.PrincipalDualityCounterexample	C
+Calibration.ReinsertedChainDiagram	C
+Calibration.RepeatedOccurrenceFreeRays	C
+Calibration.SaturationExamples	C
+Calibration.SpaceToSpacePair	C
+Calibration.StageTwoResidual	C
+Calibration.IndependentMLLJointDiagram	C
+Experiments.ActiveColourErasure	X
+Experiments.ColouredResidualRealisation	X
+Experiments.ContextualSharingCounterexample	X
+Experiments.DynamicPortExposure	X
+Experiments.Paper2022AlphaDescent	X
+Experiments.Paper2022AlphaExperiment	X
+Experiments.PolarityOrientationExample	X
+Experiments.SelectiveColourErasure	X
+Experiments.SpaceToSpaceCandidate	X
