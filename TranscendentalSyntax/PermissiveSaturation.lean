@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Extension
+import TranscendentalSyntax.DiagramExtension
 
 /-!
 # Permissive structural saturation is degenerate

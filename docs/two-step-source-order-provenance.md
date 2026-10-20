@@ -10,13 +10,13 @@ After one source-level nondeleting Φ+φ contraction, can we contract a second *
 
 ## Source contract
 
-The input is a genuine source DiagramOver with the pre-existing ObjectiveFusionReady predicate: correct2022, diagram-ray injectivity and ObjectivePrefixOnly. This is stricter than the permissive shared-ray 2022 diagram calculus and excludes subjective/nested-colour interaction. Edges are Fin-indexed occurrences, even when they have equal underlying equations.
+The input is a genuine source DiagramOver with the pre-existing ContractionReady predicate: correct2022, diagram-ray injectivity and ObjectivePrefixOnly. This is stricter than the permissive shared-ray 2022 diagram calculus and excludes subjective/nested-colour interaction. Edges are Fin-indexed occurrences, even when they have equal underlying equations.
 
 An explicit mathematical hypothesis guarantees single-equation principal unifiers in every finite variable scope. A second theorem discharges this premise for nullary signatures using the existing checked source MGU theorem.
 
 ## Verified construction
 
-Paper2022TwoStepOrder.lean introduces ObjectiveTwoStep with two principal MGUs. The first is in the *original* graph's scoped variable supply; the second is in the *actual first residual diagram's* newly scoped variable supply. The second edge is selected by the original surviving edge index through the canonical omission isomorphism. It is never inferred from the textual value of an equation.
+ContractionTwoStep.lean introduces TwoStepContraction with two principal MGUs. The first is in the *original* graph's scoped variable supply; the second is in the *actual first residual diagram's* newly scoped variable supply. The second edge is selected by the original surviving edge index through the canonical omission isomorphism. It is never inferred from the textual value of an equation.
 
 The middle and final diagram are both the true nondeleting source update, not a proxy finite model. Theorems middle_ready and final_ready preserve correctness, local ray injectivity and objective prefix admissibility. Theorem final_edgeCount proves the exact final number of indexed edges is (n−1)−1, including parallel links and repeated equations.
 
@@ -24,7 +24,7 @@ Theorem freePortIso composes the two existing genuine old/new occurrence-level b
 
 ## Concrete repeated-template regression
 
-The separately checked source diagram in RepeatedOccurrenceFreeRays.lean has TWO copies of the same leaf template, whose free rays have the *same* displayed template/position pair but are distinct graph-occurrence ports. Paper2022TwoStepRepeatedFixture.lean independently proves that this existing two-edge diagram satisfies ObjectivePrefixOnly (both linked rays have opposite coloured unary heads with plain arguments), combining the previously checked correctness and ray injectivity into an actual ObjectiveFusionReady witness.
+The separately checked source diagram in RepeatedOccurrenceFreeRays.lean has TWO copies of the same leaf template, whose free rays have the *same* displayed template/position pair but are distinct graph-occurrence ports. Paper2022TwoStepRepeatedFixture.lean independently proves that this existing two-edge diagram satisfies ObjectivePrefixOnly (both linked rays have opposite coloured unary heads with plain arguments), combining the previously checked correctness and ray injectivity into an actual ContractionReady witness.
 
 For **each actual two-step proof-carrying route**, distinct_free_after_two_steps proves that the two corresponding final free port occurrences are not equal. The both_orders_preserve_distinct_free theorem checks that simultaneously for the two explicitly opposite edge orders. This is a concrete source graph regression that fails under a lossy template-indexed free-ray representation. It does not assume the two routes' substitutions or values are equal, and the choice of each principal MGU is still supplied as proof-carrying data.
 

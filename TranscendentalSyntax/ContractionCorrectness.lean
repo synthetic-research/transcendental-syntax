@@ -1,5 +1,5 @@
 import TranscendentalSyntax.CoherentInstanceCorrectness
-import TranscendentalSyntax.Paper2022DirectInstanceDescent
+import TranscendentalSyntax.ContractionResidual
 import TranscendentalSyntax.CanonicalResidualCorrectness
 
 /-!
@@ -94,11 +94,11 @@ theorem DiagramOver.paper2022InstanceRelabelling_coherentValue
   | inr unitVal =>
       cases unitVal
       have hstar :
-          (δ.paper2022FusionRaw fused) (c.label w) =
+          (δ.withFusedStar fused) (c.label w) =
           (δ.canonicalResidualConstellation e₀ u.substitution)
             (δ.canonicalResidualVertexLabel e₀ indices w) := by
         change
-          (δ.paper2022FusionRaw fused)
+          (δ.withFusedStar fused)
             (δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward w)) =
           (δ.canonicalResidualConstellation e₀ u.substitution)
             (δ.occurrenceContractedVertexLabel e₀ (indices.vertex.forward w))
@@ -151,7 +151,7 @@ theorem DiagramOver.paper2022InstanceRelabelling_coherentValue
         rw [hOldVertex]
       let oldRay := δ.paper2022OldEdgeSideRay fused
         (indices.edge.forward e).val side
-      let atLabel : IndexedRay (δ.paper2022FusionRaw fused) (c.label w) :=
+      let atLabel : IndexedRay (δ.withFusedStar fused) (c.label w) :=
         hlabel.symm ▸ oldRay
       have hr : r.value = oldRay.value := by
         calc
@@ -196,14 +196,14 @@ theorem DiagramOver.paper2022InstanceRelabelling_coherentValue
 /-- The exact #48 2022 diagram inherits a single common solution from
 the correct canonical occurrence-expanded residual. No additional
 correctness hypothesis or per-edge unifier is supplied. -/
-theorem DiagramOver.objectivePaper2022InstanceResidual_correct2022
+theorem DiagramOver.contractEdge_correct2022
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u).correct2022 := by
+    (δ.contractEdge hi ho hc e₀ u).correct2022 := by
   let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
   let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
   apply c.correct2022_of_coherent

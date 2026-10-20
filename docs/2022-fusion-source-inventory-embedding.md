@@ -10,7 +10,7 @@ The 2026 thesis §49.33 instead prints a *different index-domain policy*, deleti
 
 | Policy | Source indices | Actual content | Source status |
 | --- | --- | --- | --- |
-| 2022 `Φ + φ` | A tagged disjoint sum of old template indices with one new fused label | All old templates plus one fused star; no explicit one-star-per-diagram-occurrence materialization in Definition 2.22 | Source-stated; `paper2022FusionRaw` represents the nondeleting sum using 0 for `φ` and `i+1` for old template `i` |
+| 2022 `Φ + φ` | A tagged disjoint sum of old template indices with one new fused label | All old templates plus one fused star; no explicit one-star-per-diagram-occurrence materialization in Definition 2.22 | Source-stated; `withFusedStar` represents the nondeleting sum using 0 for `φ` and `i+1` for old template `i` |
 | Thesis §49.33 (literal) | Remove old selected template indices; attempt to add one fresh fused index | Globally deleting selected templates is incompatible with an unaffected vertex that still references one of them unless a repair is specified | Printed source differs; see `deletedTemplate_strands_repeatedOccurrence` and thesis audit |
 | Candidate from PR #42 | 0 fused, 1..N independently substituted old diagram occurrences, N+1+i unchanged ambient old template `i` | Preserves exact post-substitution source rays for every retained linked endpoint while also retaining the original ambient source | Fully constructed and Lean-proved as a valid **candidate** objective/prefix-only contracted source diagram, not shown equivalent to the paper's ambient source |
 
@@ -18,7 +18,7 @@ Here `N` is the old diagram's finite vertex count. The candidate's extra copies 
 
 ## What is now formally proved
 
-The `Paper2022FusionEmbedding.lean` module establishes a literal source-index inclusion from the first policy to the third.
+The `ContractionConstellation.lean` module establishes a literal source-index inclusion from the first policy to the third.
 
 ```text
 2022-style: fused 0                 ↦ expanded 0
@@ -28,7 +28,7 @@ Expanded-only: occurrence v+1      (not in image of source-index map)
 ```
 
 - `paper2022ToExpandedIndex_injective`: injective on all Nat source indices, even for a fully supported countably infinite original constellation.
-- `paper2022FusionRaw_embeds`: **exact equality of full raw indexed stars** at corresponding labels, not just equality up to substitution or α-equivalence.
+- `withFusedStar_embeds`: **exact equality of full raw indexed stars** at corresponding labels, not just equality up to substitution or α-equivalence.
 - `IndexedRay.paper2022ToExpanded` and its value/position lemmas: every concrete source ray in the paper-style inventory lifts with its complete coloured term and original finite ray position intact.
 - `DependencyEdge.paper2022ToExpanded`: every source dependency edge lifts with both actual ray members and its `Dual` witness.
 - `GraphHomomorphism.paper2022ToExpanded` and `PresentedDiagram.paper2022ToExpanded`: any actual connected finite diagram over the paper-style source inventory lifts to one over the expanded source family with the **same finite graph, edge identities, connectedness and ray-link simplicity**.

@@ -22,20 +22,20 @@ The source inventory matters. At the fused vertex the 2022 source has a genuinel
 
 `objectiveCanonicalResidual_prefixOnly` closes the property on the occurrence-expanded canonical diagram from the existing verified `PrincipalPrefixResidualCarrier.prefixRays`.
 
-`objectivePaper2022InstanceResidual_prefixOnly` then derives it on the genuine new source `quotientOfRaw (Φ+φ)` from #48, with no separate post-contraction syntax premise and no #45/#46 stability assumption.
+`contractEdge_prefixOnly` then derives it on the genuine new source `quotientOfRaw (Φ+φ)` from #48, with no separate post-contraction syntax premise and no #45/#46 stability assumption.
 
 ### C. Objective-fragment closure (conditional iteration)
 
-`DiagramOver.ObjectiveFusionReady` bundles three obligations for another step: `correct2022` (a common solution), `DiagramRayInjective` (edge-side incidence uniqueness) and `ObjectivePrefixOnly` (opposite signed prefix and plain arguments).
+`DiagramOver.ContractionReady` bundles three obligations for another step: `correct2022` (a common solution), `DiagramRayInjective` (edge-side incidence uniqueness) and `ObjectivePrefixOnly` (opposite signed prefix and plain arguments).
 
-`ObjectiveFusionReady.closed_under_paper2022` takes these properties plus **a chosen edge and an already supplied mathematical principal unifier for that edge** and proves the exact new 2022 source `DiagramOver` satisfies the *same* three obligations. It combines #49's two outputs with this study's prefix theorem.
+`ContractionReady.contractEdge` takes these properties plus **a chosen edge and an already supplied mathematical principal unifier for that edge** and proves the exact new 2022 source `DiagramOver` satisfies the *same* three obligations. It combines #49's two outputs with this study's prefix theorem.
 
-`objectivePaper2022Residual_edgeCount` and `objectivePaper2022Residual_edgeCount_lt` certify that a selected edge is removed and the count of **indexed graph edge identities** decreases exactly by one, even for repeated equation values.
+`contractEdge_edgeCount` and `contractEdge_edgeCount_lt` certify that a selected edge is removed and the count of **indexed graph edge identities** decreases exactly by one, even for repeated equation values.
 
 ## Interpretation and boundaries
 
 This is a closure theorem for the restricted *occurrence-ray-injective objective fragment* under **chosen mathematically principal steps**, not yet a general normalization algorithm. An arbitrary next edge may need a proof that its selected equation admits a principal unifier. The paper's literal `|P(δ)|` is written in a set-like convention which can differ from the number of indexed graph edges; the `edgeCount` measure is a different, explicitly formalised measure. The 2022 broader simple-link domain where ports may be reused, the alternative literal `TemplateSimpleRayLinks` source reading, and the thesis §49.33 global-deletion source are separate fidelity questions.
 
-Most importantly, preservation of `ObjectiveFusionReady` does NOT prove Lemma 2.24 actualisation, that principal solutions/free rays commute under reduction, terminal outputs, or Theorem 2.25 as published. Actualisation is the next genuinely substantive proof gate. No inference from a strictly decreasing edge count alone to those output identities is justified.
+Most importantly, preservation of `ContractionReady` does NOT prove Lemma 2.24 actualisation, that principal solutions/free rays commute under reduction, terminal outputs, or Theorem 2.25 as published. Actualisation is the next genuinely substantive proof gate. No inference from a strictly decreasing edge count alone to those output identities is justified.
 
 **Verification policy:** each claimed theorem must pass the complete imported Lean build, lint and axiom checks. An older green build of the prefix-only module does not verify later added closure lemmas.

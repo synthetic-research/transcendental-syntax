@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022TwoStepOrder
+import TranscendentalSyntax.ContractionTwoStep
 import TranscendentalSyntax.RepeatedOccurrenceFreeRays
 
 /-!
@@ -55,7 +55,7 @@ theorem objective_prefix : δ.ObjectivePrefixOnly := by
 
 /-- The base repeated-template diagram is a certified valid input to
 the genuine two-step objective source contraction construction. -/
-theorem source_ready : δ.ObjectiveFusionReady :=
+theorem source_ready : δ.ContractionReady :=
   ⟨RepeatedOccurrenceFreeRays.correct2022,
     RepeatedOccurrenceFreeRays.rayInjective,
     objective_prefix⟩
@@ -66,7 +66,7 @@ are real occurrence ports, not values or original source labels. -/
 theorem distinct_free_after_two_steps
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep source_ready e₀ e₁ hne) :
+    (w : δ.TwoStepContraction source_ready e₀ e₁ hne) :
     w.freePortIso.forward
       ⟨RepeatedOccurrenceFreeRays.pLeft,
         RepeatedOccurrenceFreeRays.left_free⟩ ≠
@@ -89,9 +89,9 @@ theorem distinct_free_after_two_steps
 occurrences separately, even though they share a source template
 identity and old displayed (template,ray-position) coordinate. -/
 theorem both_orders_preserve_distinct_free
-    (w₀₁ : δ.ObjectiveTwoStep source_ready
+    (w₀₁ : δ.TwoStepContraction source_ready
       (0 : Fin 2) (1 : Fin 2) (by intro he; have hh := congrArg Fin.val he; omega))
-    (w₁₀ : δ.ObjectiveTwoStep source_ready
+    (w₁₀ : δ.TwoStepContraction source_ready
       (1 : Fin 2) (0 : Fin 2) (by intro he; have hh := congrArg Fin.val he; omega)) :
     (w₀₁.freePortIso.forward
         ⟨RepeatedOccurrenceFreeRays.pLeft,

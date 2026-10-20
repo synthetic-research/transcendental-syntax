@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022DirectInstanceDescent
+import TranscendentalSyntax.ContractionResidual
 
 /-!
 # Reflection of the objective prefix fragment through source instances
@@ -115,14 +115,14 @@ theorem DiagramOver.objectiveCanonicalResidual_prefixOnly
 /-- Main 2022 syntax preservation result, on the exact nondeleting
 Φ+φ source diagram constructed in #48 and verified correct in #49.
 No extra post-fusion syntax assumptions are needed. -/
-theorem DiagramOver.objectivePaper2022InstanceResidual_prefixOnly
+theorem DiagramOver.contractEdge_prefixOnly
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u).ObjectivePrefixOnly :=
+    (δ.contractEdge hi ho hc e₀ u).ObjectivePrefixOnly :=
   (δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u).objectivePrefixOnly
     (δ.objectiveCanonicalResidual_prefixOnly hi ho hc e₀ u)
 

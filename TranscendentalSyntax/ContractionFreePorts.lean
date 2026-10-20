@@ -41,13 +41,13 @@ theorem DiagramOver.paper2022Residual_newFree_decodes_oldFree
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (q : {q : RayPort
-        (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u).diagram.presentation.graph //
-      FreePort (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u) q}) :
+        (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph //
+      FreePort (δ.contractEdge hi ho hc e₀ u) q}) :
     let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
     ∃ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
       δ.canonicalPortDecode e₀ indices q.val = some p.val := by
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let Δ := δ.contractEdge hi ho hc e₀ u
   obtain ⟨p, hpAvailable, hpDecode⟩ :=
     δ.paper2022Residual_available_decodes hi ho hc e₀ u
       q.val q.property.1
@@ -110,7 +110,7 @@ not an assertion of equality between α-quotiented actualised stars.
 It handles self-loop fusion, new graph self-loops from parallel
 surviving edges, repeated old source templates, and duplicated
 ray VALUES by preserving each distinct finite port identity. -/
-noncomputable def DiagramOver.paper2022RealFreePortIso
+noncomputable def DiagramOver.contractEdgeFreePortIso
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -120,10 +120,10 @@ noncomputable def DiagramOver.paper2022RealFreePortIso
     IndexIso
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort
-         (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u).diagram.presentation.graph //
-       FreePort (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u) q} := by
+         (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph //
+       FreePort (δ.contractEdge hi ho hc e₀ u) q} := by
   classical
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let Δ := δ.contractEdge hi ho hc e₀ u
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let forward : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
       {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q} :=

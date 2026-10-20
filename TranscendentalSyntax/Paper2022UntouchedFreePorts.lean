@@ -39,10 +39,10 @@ theorem DiagramOver.paper2022UntouchedFreeRay_is_free
     (hv : p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
       p.val.vertex ≠ δ.diagram.presentation.graph.target e₀) :
     let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let Δ := δ.contractEdge hi ho hc e₀ u
     ∃ q : {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q},
       δ.canonicalPortDecode e₀ indices q.val = some p.val ∧
-      ∃ r : IndexedRay (δ.paper2022FusionRaw
+      ∃ r : IndexedRay (δ.withFusedStar
           (δ.canonicalResidualRawStar e₀ u.substitution))
           (Δ.diagram.presentation.map.vertex q.val.vertex),
         r.index.val = q.val.position ∧
@@ -51,7 +51,7 @@ theorem DiagramOver.paper2022UntouchedFreeRay_is_free
             (δ.rawRayAtAvailablePort p.val p.property.1)).value := by
   classical
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let Δ := δ.contractEdge hi ho hc e₀ u
   let fused := δ.canonicalResidualRawStar e₀ u.substitution
   let old : {v : Fin δ.diagram.presentation.graph.vertexCount //
       v ≠ δ.diagram.presentation.graph.source e₀ ∧
@@ -70,7 +70,7 @@ theorem DiagramOver.paper2022UntouchedFreeRay_is_free
   have havailable : PortAvailable Δ q := by
     obtain ⟨s, hs, hb⟩ := p.property.1
     refine ⟨s, ?_, hb⟩
-    change (quotientOfRaw (δ.paper2022FusionRaw fused))
+    change (quotientOfRaw (δ.withFusedStar fused))
       (Δ.diagram.presentation.map.vertex v) = some s
     rw [hlabel]
     change (quotientOfRaw δ.raw)
@@ -88,7 +88,7 @@ theorem DiagramOver.paper2022UntouchedFreeRay_is_free
   have hrOld :
       δ.raw (δ.diagram.presentation.map.vertex p.val.vertex) =
         some (⟨rOld.count, rOld.star⟩ : RawStar σ) := rOld.found
-  let rNew : IndexedRay (δ.paper2022FusionRaw fused)
+  let rNew : IndexedRay (δ.withFusedStar fused)
       (Δ.diagram.presentation.map.vertex q.vertex) := {
     count := rOld.count
     star := rOld.star
@@ -121,7 +121,7 @@ theorem DiagramOver.paper2022_all_original_free_rays_survive
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let Δ := δ.contractEdge hi ho hc e₀ u
     ∃ q : {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q},
       δ.canonicalPortDecode e₀ indices q.val = some p.val := by
   by_cases h : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨

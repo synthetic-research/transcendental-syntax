@@ -40,14 +40,14 @@ def DiagramOver.paper2022AlphaFusionRaw
     (fun i => match i with
       | 0 => VariablePermutation.identity
       | j + 1 => ρ j)
-    (δ.paper2022FusionRaw fused)
+    (δ.withFusedStar fused)
 
 @[simp] theorem DiagramOver.paper2022AlphaFusionRaw_zero
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (ρ : Nat → VariablePermutation) :
     δ.paper2022AlphaFusionRaw fused ρ 0 = some fused := by
   simp [DiagramOver.paper2022AlphaFusionRaw, renameRawConstellation,
-    DiagramOver.paper2022FusionRaw, sourceIndicesWithFusedStar,
+    DiagramOver.withFusedStar, sourceIndicesWithFusedStar,
     renameRawStar_identity]
 
 @[simp] theorem DiagramOver.paper2022AlphaFusionRaw_succ
@@ -62,8 +62,8 @@ theorem DiagramOver.paper2022AlphaFusionRaw_sameQuotient
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (ρ : Nat → VariablePermutation) :
     quotientOfRaw (δ.paper2022AlphaFusionRaw fused ρ) =
-      quotientOfRaw (δ.paper2022FusionRaw fused) := by
-  exact quotientOfRaw_rename (δ.paper2022FusionRaw fused)
+      quotientOfRaw (δ.withFusedStar fused) := by
+  exact quotientOfRaw_rename (δ.withFusedStar fused)
     (fun i => match i with
       | 0 => VariablePermutation.identity
       | j + 1 => ρ j)
@@ -295,7 +295,7 @@ noncomputable def DiagramOver.objectivePaper2022AlphaResidualDiagramOver
     (hcoherent : δ.Paper2022UntouchedCoherentAlpha e₀
       u.substitution ρ) :
     DiagramOver
-      (quotientOfRaw (δ.paper2022FusionRaw
+      (quotientOfRaw (δ.withFusedStar
         (δ.canonicalResidualRawStar e₀ u.substitution))) A where
   raw := δ.paper2022AlphaFusionRaw
     (δ.canonicalResidualRawStar e₀ u.substitution) ρ
