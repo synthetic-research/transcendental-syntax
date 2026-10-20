@@ -1869,7 +1869,9 @@ theorem saturatedDiagramHasOneOrTwoEdges (share : Bool)
     simp [u,v] at he
   obtain ⟨edge⟩ := walkBetweenDistinctVerticesHasEdge
     ε.diagram.presentation.graph (ε.diagram.connected.2 u v) hne
-  have hpos : 0 < ε.diagram.presentation.graph.edgeCount := edge.isLt
+  have hpos : 0 < ε.diagram.presentation.graph.edgeCount := by
+    have h := edge.isLt
+    omega
   have hup := arbitraryConnectedDiagramAtMostTwoEdges share ε hi root hroot
   omega
 
