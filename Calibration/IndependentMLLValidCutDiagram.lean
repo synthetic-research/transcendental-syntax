@@ -18,10 +18,9 @@ We establish source Dual matching, connectedness, simple ray links,
 simultaneous equation solvability, and the exact two free-ray values
 in the independently translated reduct.
 
-This remains a source-diagram and residual-INTERFACE calibration.
-It does not state that the diagram is saturated or maximal, establish
-a principal MGU, compute an execution result or witness multiplicity,
-or prove the full ES2022 cut-elimination simulation.
+This establishes restricted ray-injective saturation while separately
+refuting permissive saturation. It does not establish the full source
+execution output or its witness multiplicity, nor ES2022 Theorem 4.19.
 -/
 
 namespace TranscendentalSyntax.IndependentMLL.ValidAtomicCutDiagram
@@ -1050,6 +1049,17 @@ This says nothing against saturation in the ray-injective fragment. -/
 theorem notPermissivelySaturated :
     ¬ StructurallySaturated (sourceDiagramOf δ) :=
   not_structurallySaturated_of_edge δ (0 : Fin 2)
+
+/-- This independently switching-correct MLL atomic cut is source-correct
+and saturated under ray-injective extension, but not under unrestricted
+structural extension. This does not assert execution result equality. -/
+theorem independentAtomicCutSaturationSeparation :
+    Examples.axiomCut.CorrectMLL = true ∧
+    δ.correct2022 ∧
+    RayInjectiveSaturated restrictedDiagram ∧
+    ¬ StructurallySaturated (sourceDiagramOf δ) := by
+  exact ⟨correctMLL, correct2022,
+    restrictedSaturated, notPermissivelySaturated⟩
 
 /-- Precisely what the valid atomic MLL redex establishes about
 source execution *interfaces*, prior to selecting a saturated
