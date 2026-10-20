@@ -594,6 +594,51 @@ theorem renamedCatalogRayInventory
       · exact Or.inr (Or.inr (Fin.ext (by omega)))
   rcases split v with rfl | rfl | rfl <;> rfl
 
+/-- Every raw presentation of the SAME alpha-quotient input
+constellation has EXACTLY the three original star-occurrence indices.
+This follows from the source's representative comparison theorem,
+not from assuming a canonical choice of variable names. -/
+theorem anyRepresentativeSupport
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (i : Nat) :
+    Occurs ε.raw i ↔ i < 3 := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming δ ε
+  change renameRawConstellation ρ Φ = ε.raw at hρ
+  rw [← hρ]
+  exact (occurs_rename_iff Φ ρ i).trans (by
+    simpa [Φ] using
+      (sourceComputationalConstellation_occurs_iff
+        [plus0, plus1, minus] i))
+
+/-- Alpha-equivalent raw representatives also retain precisely TWO
+ray positions at each existing source star index. This rules out
+arbitrary additional ports even when an extension selects different
+fresh variable names for every star occurrence. -/
+theorem anyRepresentativeBinaryStar
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (i n : Nat)
+    (star : SourceStellar.Star computationalSignature n)
+    (h : ε.raw i = some ⟨n, star⟩) :
+    n = 2 := by
+  have hi : i < 3 :=
+    (anyRepresentativeSupport ε i).mp (by simp [Occurs, h])
+  let v : Fin 3 := ⟨i, hi⟩
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming δ ε
+  change renameRawConstellation ρ Φ = ε.raw at hρ
+  have hinv := renamedCatalogRayInventory ρ v
+  have hraw :
+      (renameRawConstellation ρ Φ) i = some ⟨n, star⟩ := by
+    rw [hρ]
+    exact h
+  have hstar :
+      (⟨2, fun j : Fin 2 =>
+          SourceStellar.Term.rename (ρ i).forward
+            (canonicalCatalogRay v j)⟩ :
+        SourceStellar.RawStar computationalSignature) =
+      ⟨n, star⟩ :=
+    Option.some.inj (hinv.symm.trans hraw)
+  exact (congrArg Sigma.fst hstar).symm
+
 /-- EXHAUSTIVE free-ray census for the independently switching-correct
 atomic MLL cut diagram. No other vertex/position pair is free;
 particularly both cut-star positions are consumed, and the first
