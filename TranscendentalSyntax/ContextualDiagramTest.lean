@@ -2291,9 +2291,9 @@ theorem canonicalRayLink (share : Bool)
         (ε.diagram.presentation.leftPort e))
       (mapPortBy (canonicalLabelVertex share ε)
         (ε.diagram.presentation.rightPort e))
-      ((diagram share).diagram.presentation.leftPort
+      ((presentation share).leftPort
         (canonicalCentreEdge share ε e))
-      ((diagram share).diagram.presentation.rightPort
+      ((presentation share).rightPort
         (canonicalCentreEdge share ε e)) := by
   let d := ε.diagram.presentation.map.edge e
   rcases everyDependencyEdgeHasMatchingTestPort share ε e with
@@ -2335,7 +2335,8 @@ theorem canonicalRayLink (share : Bool)
     · have hs0 : d.source ≠ 0 := by omega
       have he : canonicalCentreEdge share ε e = (0 : Fin 2) := by
         apply Fin.ext
-        simp [canonicalCentreEdge, hs0, hp]
+        change (if d.source = 0 then d.left.index.val else d.right.index.val) = 0
+        simp [hs0, hp]
       have hvs : canonicalLabelVertex share ε
           (ε.diagram.presentation.graph.source e) = (1 : Fin 3) :=
         canonicalSourceVertex share ε e 1 hs (by decide)
@@ -2352,7 +2353,8 @@ theorem canonicalRayLink (share : Bool)
     · have hs0 : d.source ≠ 0 := by omega
       have he : canonicalCentreEdge share ε e = (1 : Fin 2) := by
         apply Fin.ext
-        simp [canonicalCentreEdge, hs0, hq]
+        change (if d.source = 0 then d.left.index.val else d.right.index.val) = 1
+        simp [hs0, hq]
       have hvs : canonicalLabelVertex share ε
           (ε.diagram.presentation.graph.source e) = (2 : Fin 3) :=
         canonicalSourceVertex share ε e 2 hs (by decide)
