@@ -202,12 +202,14 @@ theorem activeNoCrossZeroOne :
   rintro ⟨_, _, θ, heq⟩
   simp [activePositiveZero, activeNegativeOne, Term.rename,
     Term.subst, Term.opposite, Head.opposite] at heq
+  cases heq.1
 
 theorem activeNoCrossOneZero :
     ¬ Dual activeColours activePositiveOne activeNegativeZero := by
   rintro ⟨_, _, θ, heq⟩
   simp [activePositiveOne, activeNegativeZero, Term.rename,
     Term.subst, Term.opposite, Head.opposite] at heq
+  cases heq.1
 
 /-- The two actively-linked candidates remain distinct as source
 diagram quotient classes, even though each source centre leaves
@@ -220,13 +222,11 @@ theorem activePairSourceClassesDistinct :
       (activeDiagram true) (activeDiagram false)) :=
     Quotient.exact h
   have hv := iso.starLabel (0 : Fin 2)
+  change (0 : Nat) =
+    (if (iso.vertex.forward (0 : Fin 2)).val = 0 then 2 else 3) at hv
   by_cases h0 : (iso.vertex.forward (0 : Fin 2)).val = 0
-  · simp [activeDiagram, activePresented, activeGraphMap, h0] at hv
-  · have hh : (iso.vertex.forward (0 : Fin 2)).val = 1 := by
-      have hb := (iso.vertex.forward (0 : Fin 2)).isLt
-      change (iso.vertex.forward (0 : Fin 2)).val < 2 at hb
-      omega
-    simp [activeDiagram, activePresented, activeGraphMap, h0, hh] at hv
+  · simp [h0] at hv
+  · simp [h0] at hv
 
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
