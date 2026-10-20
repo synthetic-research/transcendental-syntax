@@ -650,6 +650,7 @@ theorem everyIndependentPrincipalActualisesCanonicalC
     ScopedTerm.fromTerm (0 : Fin 3) c
   simp [c, ScopedTerm.fromTerm, ScopedTerm.subst]
   all_goals
+    apply congrArg (ScopedTerm.app (.plain 4))
     funext i
     exact Fin.elim0 i
 
@@ -679,14 +680,14 @@ theorem everyIndependentPrincipalEveryFreeRayActualisesC
   have hp : pw = pc := by
     apply Subtype.ext
     exact onlyCFree false w.port w.free
-  calc
-    u.actualiseAt w = u.actualisation pw :=
-      (u.actualisation_witness w).symm
-    _ = u.actualisation pc := congrArg u.actualisation hp
-    _ = u.actualiseAt cFreeRay :=
-      u.actualisation_witness cFreeRay
-    _ = ScopedTerm.fromTerm (0 : Fin 3) c :=
-      everyIndependentPrincipalActualisesCanonicalC u
+  have hvalue : u.actualisation pw = u.actualisation pc :=
+    congrArg u.actualisation hp
+  have hw : u.actualiseAt w = u.actualisation pw :=
+    (u.actualisation_witness w).symm
+  have hc : u.actualisation pc = u.actualiseAt cFreeRay :=
+    u.actualisation_witness cFreeRay
+  exact (hw.trans hvalue).trans
+    (hc.trans (everyIndependentPrincipalActualisesCanonicalC u))
 
 
 /-!
