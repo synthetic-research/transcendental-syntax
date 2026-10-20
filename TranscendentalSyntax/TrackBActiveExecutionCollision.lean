@@ -84,4 +84,58 @@ theorem active_twoCorrectSaturatedSameOutput :
   rw [activePrincipalActualisesNeutral true,
     activePrincipalActualisesNeutral false]
 
+/-!
+## Indexed 2022 active source outputs versus extensional value support
+
+This is a *candidate source-class-indexed* two-element carrier and
+its exact value pushforward, not a chosen interpretation of the
+published execution occurrence indexing.
+-/
+
+def activeSourceIndex (b : Bool) :
+    SourceDiagram (quotientOfRaw activeRaw) activeColours :=
+  sourceDiagramOf (activeDiagram b)
+
+/-- Source-class indexing keeps both actively linked components
+distinct. This is not an imposed arbitrary artificial tag. -/
+theorem activeSourceIndex_injective :
+    Function.Injective activeSourceIndex := by
+  intro b c h
+  cases b <;> cases c
+  · rfl
+  · exact False.elim (activePairSourceClassesDistinct h.symm)
+  · exact False.elim (activePairSourceClassesDistinct h)
+  · rfl
+
+def activeOutputValue (b : Bool) :
+    ScopedTerm activeSignature (Fin 2) :=
+  (activePrincipal b).actualiseAt (activeNeutralWitness b)
+
+/-- The actualisation map forgets a genuine source-diagram class
+distinction even though both diagrams have active selected links. -/
+theorem activeOutputValue_not_injective :
+    ¬ Function.Injective activeOutputValue := by
+  intro hf
+  have h : (true : Bool) = false := hf
+    ((activePrincipalActualisesNeutral true).trans
+      (activePrincipalActualisesNeutral false).symm)
+  cases h
+
+def ActiveOutputSupport (t : ScopedTerm activeSignature (Fin 2)) : Prop :=
+  ∃ b : Bool, activeOutputValue b = t
+
+/-- The extensional image of this two-class active source fibre
+is exactly the one ground neutral ray a. -/
+theorem activeOutputSupport_iff_singleton
+    (t : ScopedTerm activeSignature (Fin 2)) :
+    ActiveOutputSupport t ↔
+      t = ScopedTerm.fromTerm (0 : Fin 2) activeNeutral := by
+  constructor
+  · rintro ⟨b, hb⟩
+    exact hb.symm.trans (activePrincipalActualisesNeutral b)
+  · intro ht
+    exact ⟨true,
+      (activePrincipalActualisesNeutral true).trans ht.symm⟩
+
+
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
