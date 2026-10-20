@@ -957,6 +957,90 @@ theorem anyPresentationGraph_noLoops
     _ = (ε.diagram.presentation.map.edge e).target :=
       (ε.diagram.presentation.map.preservesTarget e).symm
 
+/-- Any dependency edge emanating from an AXIOM source template
+must use its ray position 0. Position 1 is an unmatched output,
+not an alternative interaction port. -/
+theorem anyPresentationAxiomLeftPortZero
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : DependencyEdge ε.raw computationalSelected)
+    (h : e.source = 0 ∨ e.source = 1) :
+    e.left.index.val = 0 := by
+  rcases anyPresentationDependencyEdge_fourCases ε e with
+    ⟨hs, _, hi, _⟩ | ⟨hs, _, hi, _⟩ |
+    ⟨hs, _, hi, _⟩ | ⟨hs, _, hi, _⟩
+  all_goals omega
+
+/-- The same structural restriction for an axiom at the target
+endpoint of a dependency edge. -/
+theorem anyPresentationAxiomRightPortZero
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : DependencyEdge ε.raw computationalSelected)
+    (h : e.target = 0 ∨ e.target = 1) :
+    e.right.index.val = 0 := by
+  rcases anyPresentationDependencyEdge_fourCases ε e with
+    ⟨_, ht, _, hi⟩ | ⟨_, ht, _, hi⟩ |
+    ⟨_, ht, _, hi⟩ | ⟨_, ht, _, hi⟩
+  all_goals omega
+
+/-- In an arbitrary alpha-equivalent presented diagram, every
+edge incident to a positive axiom-star vertex uses exactly its
+zero ray port, in EITHER graph orientation. -/
+theorem anyPresentationAxiomIncidentUsesZero
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hv : ε.diagram.presentation.map.vertex v = 0 ∨
+      ε.diagram.presentation.map.vertex v = 1)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hIncident : ε.diagram.presentation.graph.source e = v ∨
+      ε.diagram.presentation.graph.target e = v) :
+    PortUsedBy ε ⟨v, 0⟩ e := by
+  rcases hIncident with hs | ht
+  · have hSource :
+        (ε.diagram.presentation.map.edge e).source = 0 ∨
+        (ε.diagram.presentation.map.edge e).source = 1 := by
+      rw [ε.diagram.presentation.map.preservesSource e, hs]
+      exact hv
+    have hi := anyPresentationAxiomLeftPortZero ε
+      (ε.diagram.presentation.map.edge e) hSource
+    exact Or.inl (by
+      change (⟨ε.diagram.presentation.graph.source e,
+          (ε.diagram.presentation.map.edge e).left.index.val⟩ :
+        RayPort ε.diagram.presentation.graph) = ⟨v, 0⟩
+      rw [hs, hi])
+  · have hTarget :
+        (ε.diagram.presentation.map.edge e).target = 0 ∨
+        (ε.diagram.presentation.map.edge e).target = 1 := by
+      rw [ε.diagram.presentation.map.preservesTarget e, ht]
+      exact hv
+    have hi := anyPresentationAxiomRightPortZero ε
+      (ε.diagram.presentation.map.edge e) hTarget
+    exact Or.inr (by
+      change (⟨ε.diagram.presentation.graph.target e,
+          (ε.diagram.presentation.map.edge e).right.index.val⟩ :
+        RayPort ε.diagram.presentation.graph) = ⟨v, 0⟩
+      rw [ht, hi])
+
+/-- Every positive axiom-star diagram vertex is a LEAF in every
+ray-injective diagram over the atomic input: any two incident
+edges are the SAME edge. This is independent of the number of
+repeated positive axiom templates in the diagram, and provides
+the incidence bound needed to classify all connected execution
+witnesses, rather than just the exhibited saturated one. -/
+theorem anyRayInjectiveAxiomVertex_atMostOneEdge
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε)
+    (v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hv : ε.diagram.presentation.map.vertex v = 0 ∨
+      ε.diagram.presentation.map.vertex v = 1)
+    (e f : Fin ε.diagram.presentation.graph.edgeCount)
+    (he : ε.diagram.presentation.graph.source e = v ∨
+      ε.diagram.presentation.graph.target e = v)
+    (hf : ε.diagram.presentation.graph.source f = v ∨
+      ε.diagram.presentation.graph.target f = v) : e = f :=
+  hi ⟨v, 0⟩ e f
+    (anyPresentationAxiomIncidentUsesZero ε v hv e he)
+    (anyPresentationAxiomIncidentUsesZero ε v hv f hf)
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
