@@ -138,18 +138,12 @@ theorem DiagramOver.paper2022Principal_reverseInstance_of_reconstruction
   change ScopedTerm.subst μ
       (δ.paper2022OldReembed e₀ (oldWhole.actualisation p)) =
     ν.actualisation q
-  calc
-    _ = ScopedTerm.substAcross θpost (oldWhole.actualisation p) :=
-          δ.paper2022Reembed_evalAcross e₀ u θpost (oldWhole.actualisation p)
-    _ = ScopedTerm.subst ν.substitution
-          (ScopedTerm.substAcross θ (oldWhole.actualisation p)) :=
-          hcomp (oldWhole.actualisation p)
-    _ = ScopedTerm.subst ν.substitution
-          (ScopedTerm.substAcross β (δ.freeRayTerm p)) := by
-          exact congrArg (ScopedTerm.subst ν.substitution) hfact.symm
-    _ = ScopedTerm.subst ν.substitution (Δ.freeRayTerm q) :=
-          congrArg (ScopedTerm.subst ν.substitution) (hβFree p)
-    _ = ν.actualisation q := rfl
+  have h1 := δ.paper2022Reembed_evalAcross e₀ u θpost
+    (oldWhole.actualisation p)
+  have h2 := hcomp (oldWhole.actualisation p)
+  have h3 := congrArg (ScopedTerm.subst ν.substitution) hfact.symm
+  have h4 := congrArg (ScopedTerm.subst ν.substitution) (hβFree p)
+  exact h1.trans (h2.trans (h3.trans h4))
 
 
 /-- The optimally scoped reverse criterion: ONE old-variable map into
