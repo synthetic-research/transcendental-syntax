@@ -86,10 +86,16 @@ theorem matching_path_to_root_dual {n : Nat}
     exact path_subst_fixed (fun x => θ (2 * x))
       (by simpa using hzero) path
   refine ⟨Or.inl rfl, Or.inl rfl, θ, ?_⟩
+  have hwrapped := congrArg
+    (fun t : SourceStellar.Term computationalSignature =>
+      SourceStellar.Term.app (.colour true 0 (Or.inl rfl))
+        (fun _ : Fin 1 =>
+          SourceStellar.Term.app (.plain (5 + v.val))
+            (fun _ : Fin 1 => t))) hpath
   simpa [ComputationalPolarity.colourSource,
     LocatedPathTerm.toSource, SourceStellar.Term.subst,
     SourceStellar.Term.rename, SourceStellar.Term.opposite, θ]
-    using hpath
+    using hwrapped
 
 /-- The source is not allowed to conflate X of two different star
 occurrences merely because each template uses local variable 0. -/
