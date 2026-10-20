@@ -323,6 +323,65 @@ theorem negative_negative_not_dual_renamed {n : Nat}
       (ComputationalPolarity.negative.colourSource
         (⟨w, b⟩ : LocatedPathTerm n)) ρ τ).mp h)
 
+/-- A negative root ray and a positive root ray from the SAME
+conclusion index are source-Dual in the REVERSE orientation too. -/
+theorem matching_root_dual_reversed {n : Nat} (v : Fin n) :
+    SourceStellar.Dual computationalSelected
+      (ComputationalPolarity.negative.colourSource
+        (⟨v, .root⟩ : LocatedPathTerm n))
+      (ComputationalPolarity.positive.colourSource
+        (⟨v, .root⟩ : LocatedPathTerm n)) := by
+  refine ⟨Or.inl rfl, Or.inl rfl, ?_⟩
+  refine ⟨(fun x => if x = 1 then
+      (SourceStellar.Term.var 0 : SourceStellar.Term computationalSignature)
+      else .var x), ?_⟩
+  rfl
+
+/-- EXACT root-ray Dual criterion, for BOTH source edge orientations:
+the colours must be opposite and the rigid conclusion-location
+indices identical. Neither signed colour compatibility alone nor
+single-ray first-order unifiability without the rigid location head
+is sufficient. -/
+theorem root_dual_iff_opposite_same_location {n : Nat}
+    (a b : ComputationalPolarity) (v w : Fin n) :
+    SourceStellar.Dual computationalSelected
+      (a.colourSource (⟨v, .root⟩ : LocatedPathTerm n))
+      (b.colourSource (⟨w, .root⟩ : LocatedPathTerm n)) ↔
+      a ≠ b ∧ v = w := by
+  cases a with
+  | positive =>
+      cases b with
+      | positive =>
+          constructor
+          · intro h
+            exact False.elim
+              ((positive_positive_not_dual v w .root .root) h)
+          · rintro ⟨h, _⟩
+            exact False.elim (h rfl)
+      | negative =>
+          simpa using (path_root_dual_iff_same_location v w .root)
+  | negative =>
+      cases b with
+      | positive =>
+          constructor
+          · intro h
+            have hv : v = w := by
+              by_cases heq : v = w
+              · exact heq
+              · exact False.elim
+                  ((mismatched_locations_not_dual_reversed
+                    v w heq .root .root) h)
+            exact ⟨by decide, hv⟩
+          · rintro ⟨_, rfl⟩
+            exact matching_root_dual_reversed v
+      | negative =>
+          constructor
+          · intro h
+            exact False.elim
+              ((negative_negative_not_dual v w .root .root) h)
+          · rintro ⟨h, _⟩
+            exact False.elim (h rfl)
+
 /-- Distinct left and right address routes both admit the SAME
 negative root-cut ray as an individual source Dual match.
 
