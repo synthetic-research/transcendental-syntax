@@ -682,6 +682,42 @@ theorem anyRepresentativeIndexedRay
   refine ⟨v, rfl, index, rfl, ρ k, ?_⟩
   exact (congrFun hfun index).symm
 
+/-- NO dependency edge can use a remaining positive axiom port
+(index 1 of star occurrence 0 or 1) in ANY raw presentation of
+the fixed alpha-quotient input constellation, on EITHER edge side.
+
+This is the semantic frontier needed for restricted saturation:
+the two rays range over an ARBITRARY shared raw representative,
+not merely the canonical six-ray catalogue or a chosen renaming.
+Occurrence identities and ray positions are retained by the
+preceding indexed-ray transport theorem. -/
+theorem freePortNoDualInAnyPresentation
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (k : Nat) (free : IndexedRay ε.raw k)
+    (hStar : k = 0 ∨ k = 1)
+    (hPosition : free.index.val = 1)
+    (otherIndex : Nat) (other : IndexedRay ε.raw otherIndex) :
+    (¬ Dual computationalSelected free.value other.value) ∧
+    (¬ Dual computationalSelected other.value free.value) := by
+  obtain ⟨v, hv, i, hi, ρ, hFreeValue⟩ :=
+    anyRepresentativeIndexedRay ε k free
+  obtain ⟨w, _, j, _, τ, hOtherValue⟩ :=
+    anyRepresentativeIndexedRay ε otherIndex other
+  have hI : i = (1 : Fin 2) :=
+    Fin.ext (hi.trans hPosition)
+  subst i
+  rcases hStar with h0 | h1
+  · have hV : v = (0 : Fin 3) := Fin.ext (hv.trans h0)
+    subst v
+    rw [hFreeValue, hOtherValue]
+    exact freeCannotMatchRenamedCatalog
+      ρ τ (1 : Fin 4) (Or.inl rfl) w j
+  · have hV : v = (1 : Fin 3) := Fin.ext (hv.trans h1)
+    subst v
+    rw [hFreeValue, hOtherValue]
+    exact freeCannotMatchRenamedCatalog
+      ρ τ (3 : Fin 4) (Or.inr rfl) w j
+
 /-- EXHAUSTIVE free-ray census for the independently switching-correct
 atomic MLL cut diagram. No other vertex/position pair is free;
 particularly both cut-star positions are consumed, and the first
