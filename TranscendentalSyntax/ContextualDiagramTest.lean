@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.EquationInvariance
 import TranscendentalSyntax.RayInjectivity
 import TranscendentalSyntax.DiagramIncidence
 import TranscendentalSyntax.Actualisation
@@ -2822,5 +2822,50 @@ theorem globalSaturatedClassUnique (share : Bool) :
       d.val = sourceDiagramOf (diagram share) :=
   (uniquenessIffExhaustionCoverage share).2
     (globalExhaustionCoverage share)
+
+
+/-!
+## Source-calibrated existential contextual observation
+
+The published execution-output counting policies in Track B remain
+underdetermined. A weaker but precise, quotient-invariant observation
+does NOT need such a counting policy: whether the restricted source
+has at least one correct saturated diagram. This tests exactly
+correctness plus all saturated classes, not only our exhibited one.
+-/
+
+/-- An explicit source-domain observation, *not* a definition of
+stellar-execution orthogonality or output cardinality. -/
+def HasCorrectSaturatedSourceDiagram (share : Bool) : Prop :=
+  ∃ d : RayInjectiveDiagram (quotientOfRaw (ambient share)) C,
+    RayInjectiveSaturated d ∧ d.val.correct2022
+
+/-- In the independent-variable ambient, the candidate is a
+2020-correct (hence 2022-correct) saturated source diagram. -/
+theorem independentHasCorrectSaturatedSourceDiagram :
+    HasCorrectSaturatedSourceDiagram false := by
+  refine ⟨⟨sourceDiagramOf (diagram false), rayInjective false⟩,
+    contextualDiagramRayInjectiveSaturated false, ?_⟩
+  exact independentCorrect2020.2
+
+/-- In the shared-variable ambient, NO saturated ray-injective
+source diagram is 2022-correct. This is genuinely universal and
+depends on the checked saturated-class exhaustion theorem; merely
+finding one incorrect candidate would NOT suffice. -/
+theorem sharedHasNoCorrectSaturatedSourceDiagram :
+    ¬ HasCorrectSaturatedSourceDiagram true := by
+  rintro ⟨d, hs, hc⟩
+  have hclass := globalSaturatedClassUnique true d hs
+  rw [hclass] at hc
+  exact sharedNotCorrect2022 hc
+
+/-- Counterexample to the adequacy of a portwise boundary summary
+for the explicit observation "there exists a correct saturated
+source diagram". No unproven claim is made about ⊥₁ or ⊥R. -/
+theorem saturatedCorrectnessObservationDistinguishes :
+    HasCorrectSaturatedSourceDiagram false ∧
+    ¬ HasCorrectSaturatedSourceDiagram true :=
+  ⟨independentHasCorrectSaturatedSourceDiagram,
+    sharedHasNoCorrectSaturatedSourceDiagram⟩
 
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
