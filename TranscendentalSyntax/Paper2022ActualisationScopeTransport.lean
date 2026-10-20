@@ -318,8 +318,11 @@ theorem DiagramOver.paper2022ScopeBack_actualFreeRay
         e₀ indices q.val _ p.val hqdecode hdecode
     have hvertex : q.val.vertex = indices.vertex.backward (.inr ()) :=
       congrArg RayPort.vertex hport
-    rw [δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p hv]
-    rw [hvertex]
+    change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+        (Δ.freeRayTerm q) =
+      ScopedTerm.subst u.substitution (δ.freeRayTerm p)
+    have hsource := δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p hv
+    rw [hsource, hvertex]
     exact δ.paper2022ScopeBack_fused_term e₀ u
       (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
   · have hv' : p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
@@ -337,14 +340,16 @@ theorem DiagramOver.paper2022ScopeBack_actualFreeRay
       change δ.canonicalPortDecode e₀ indices
         ⟨indices.vertex.backward (.inl old),p.val.position⟩ = some p.val
       rw [δ.canonicalPortDecode_untouched e₀ indices old p.val.position]
-      rfl
     have hport : q.val = candidate :=
       δ.canonicalPortDecode_injective_on_some
         e₀ indices q.val candidate p.val hqdecode hcand
     have hvertex : q.val.vertex = indices.vertex.backward (.inl old) :=
       congrArg RayPort.vertex hport
-    rw [δ.paper2022UntouchedForward_freeRayTerm hi ho hc e₀ u p hv']
-    rw [hvertex]
+    change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+        (Δ.freeRayTerm q) =
+      ScopedTerm.subst u.substitution (δ.freeRayTerm p)
+    have hsource := δ.paper2022UntouchedForward_freeRayTerm hi ho hc e₀ u p hv'
+    rw [hsource, hvertex]
     change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
         (ScopedTerm.fromTerm (indices.vertex.backward (.inl old))
           (Classical.choose
