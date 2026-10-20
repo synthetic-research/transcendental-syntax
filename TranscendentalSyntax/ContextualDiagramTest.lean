@@ -1465,4 +1465,101 @@ theorem arbitraryNonSingletonDiagramHasCentre (share : Bool)
     rw [← ε.diagram.presentation.map.preservesTarget e]
     exact h.1
 
+
+/-- More than one-hop reachability: every actual dependency edge of a
+connected ray-injective diagram is incident to its unique centre. -/
+theorem arbitraryDiagramEveryEdgeTouchesCentre (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    ε.diagram.presentation.graph.source e = root ∨
+    ε.diagram.presentation.graph.target e = root := by
+  rcases everyDependencyEdgeCrossesCentreAndTest share ε e with h | h
+  · left
+    apply arbitraryConnectedDiagramCentreUnique share ε hi _ root
+    · rw [← ε.diagram.presentation.map.preservesSource e]
+      exact h.1
+    · exact hr
+  · right
+    apply arbitraryConnectedDiagramCentreUnique share ε hi _ root
+    · rw [← ε.diagram.presentation.map.preservesTarget e]
+      exact h.1
+    · exact hr
+
+/-- A raw α-representative may change variable names, but cannot
+change the number of source rays at the positive centre template. -/
+private theorem anyPresentationCentreCountThree (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r : IndexedRay ε.raw 0) : r.count = 3 := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming (diagram share) ε
+  have hstar : ε.raw 0 =
+      some (⟨3, renameStar (ρ 0).forward (centre share)⟩ : RawStar σ) := by
+    have hr := congrArg (fun Φ : RawConstellation σ => Φ 0) hρ
+    simpa [diagram, presentedDiagramOver, renameRawConstellation,
+      renameRawStar, ambient] using hr.symm
+  rcases r with ⟨n, star, found, j⟩
+  have hh : (⟨n, star⟩ : RawStar σ) =
+      ⟨3, renameStar (ρ 0).forward (centre share)⟩ :=
+    Option.some.inj (found.symm.trans hstar)
+  exact congrArg Sigma.fst hh
+
+/-- No genuine dependency edge can use centre port c; all source
+dependency edges incident to a centre must use ray index 0 or 1. -/
+private theorem selectedCentreRayPosition (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r : IndexedRay ε.raw 0)
+    (hc : HasSelectedColour C r.value) :
+    r.index.val = 0 ∨ r.index.val = 1 := by
+  have hn : r.count = 3 := anyPresentationCentreCountThree share ε r
+  have hlt : r.index.val < 3 := by
+    have h := r.index.isLt
+    rw [hn] at h
+    exact h
+  have hne : r.index.val ≠ 2 := by
+    intro h2
+    have hval : r.value = c := anyPresentationC share ε r h2
+    rw [hval] at hc
+    exact cIsUnselected hc
+  omega
+
+/-- The centre port used by an edge is always one of the two
+non-neutral occurrence ports, regardless of endpoint orientation. -/
+private theorem edgeCentrePortPosition (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    (ε.diagram.presentation.graph.source e = root ∧
+      ((ε.diagram.presentation.map.edge e).left.index.val = 0 ∨
+       (ε.diagram.presentation.map.edge e).left.index.val = 1)) ∨
+    (ε.diagram.presentation.graph.target e = root ∧
+      ((ε.diagram.presentation.map.edge e).right.index.val = 0 ∨
+       (ε.diagram.presentation.map.edge e).right.index.val = 1)) := by
+  rcases arbitraryDiagramEveryEdgeTouchesCentre share ε hi root hr e with h | h
+  · left
+    refine ⟨h, ?_⟩
+    have hs : (ε.diagram.presentation.map.edge e).source = 0 := by
+      rw [ε.diagram.presentation.map.preservesSource e, h]
+      exact hr
+    let r : IndexedRay ε.raw 0 := hs ▸ (ε.diagram.presentation.map.edge e).left
+    have hselected : HasSelectedColour C r.value := by
+      rw [valueAfterCast ε.raw hs (ε.diagram.presentation.map.edge e).left]
+      exact (ε.diagram.presentation.map.edge e).dual.1
+    have hpos := selectedCentreRayPosition share ε r hselected
+    rwa [positionAfterCast ε.raw hs (ε.diagram.presentation.map.edge e).left] at hpos
+  · right
+    refine ⟨h, ?_⟩
+    have ht : (ε.diagram.presentation.map.edge e).target = 0 := by
+      rw [ε.diagram.presentation.map.preservesTarget e, h]
+      exact hr
+    let r : IndexedRay ε.raw 0 := ht ▸ (ε.diagram.presentation.map.edge e).right
+    have hselected : HasSelectedColour C r.value := by
+      rw [valueAfterCast ε.raw ht (ε.diagram.presentation.map.edge e).right]
+      exact (ε.diagram.presentation.map.edge e).dual.2.1
+    have hpos := selectedCentreRayPosition share ε r hselected
+    rwa [positionAfterCast ε.raw ht (ε.diagram.presentation.map.edge e).right] at hpos
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
