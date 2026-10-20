@@ -166,12 +166,12 @@ noncomputable def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
   }
   · change
         ScopedTerm.app (.plain 0)
-          (fun _ : Fin 1 =>
+          (fun _ =>
             if (0 : Fin 3) = 0 ∧ (0 : Nat) = 0 then
               ScopedTerm.var (1 : Fin 3) 0
             else ScopedTerm.var (0 : Fin 3) 0) =
         ScopedTerm.app (.plain 0)
-          (fun _ : Fin 1 =>
+          (fun _ =>
             if (1 : Fin 3) = 0 ∧ (0 : Nat) = 0 then
               ScopedTerm.var (1 : Fin 3) 0
             else ScopedTerm.var (1 : Fin 3) 0)
@@ -190,12 +190,19 @@ noncomputable def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
       subst x
       have htrue : (0 : Fin 3) = 0 ∧ (0 : Nat) = 0 :=
         ⟨rfl, rfl⟩
-      simpa [htrue] using h01
+      change η (0 : Fin 3) 0 =
+        ScopedTerm.subst η
+          (if (0 : Fin 3) = 0 ∧ (0 : Nat) = 0 then
+            ScopedTerm.var (1 : Fin 3) 0
+           else ScopedTerm.var (0 : Fin 3) 0)
+      rw [if_pos htrue]
+      exact h01
     · change η v x = ScopedTerm.subst η
         (if v = (0 : Fin 3) ∧ x = 0 then
           ScopedTerm.var (1 : Fin 3) 0
          else ScopedTerm.var v x)
       simp [h0]
+      rfl
 
 /-- An UNCONDITIONAL concrete instance: correct, connected, locally
 ray-injective, repeated-template source δ, selected edge 0 with an
