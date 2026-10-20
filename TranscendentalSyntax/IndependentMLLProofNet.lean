@@ -255,6 +255,15 @@ inductive CutStep : ProofStructure n → ProofStructure n → Prop where
         (p.label t.principal).dual) :
       CutStep p (p.reduceTensorPar t q)
 
+/-- Every admitted local cut step begins in a well-formed independent
+proof structure. Preservation of correctness in the target is a
+separate, stronger obligation. -/
+theorem CutStep.sourceWellFormed {p q : ProofStructure n}
+    (h : CutStep p q) : p.WellFormed = true := by
+  cases h with
+  | axiom _ _ _ _ _ hWF _ _ _ _ _ => exact hWF
+  | tensorPar _ _ _ hWF _ _ _ _ => exact hWF
+
 namespace Examples
 
 /-- Two axiom links connected by a tensor. Five distinct formula
@@ -306,7 +315,7 @@ def axiomCutReduced : ProofStructure 4 :=
 
 example : axiomCut.CorrectMLL = true := by decide
 example : axiomCutReduced.CorrectMLL = true := by decide
-example : CutStep axiomCut axiomCutReduced := by
+theorem axiomCut_cutStep : CutStep axiomCut axiomCutReduced := by
   exact .axiom axiomCut 0 1 2 3
     (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide)
@@ -337,7 +346,7 @@ def multiplicativeReduced : ProofStructure 10 :=
     { principal := 4, left := 0, right := 2 }
     { principal := 9, left := 5, right := 7 }
 
-example : CutStep multiplicativeCut multiplicativeReduced := by
+theorem multiplicativeCut_cutStep : CutStep multiplicativeCut multiplicativeReduced := by
   exact .tensorPar multiplicativeCut
     { principal := 4, left := 0, right := 2 }
     { principal := 9, left := 5, right := 7 }
@@ -361,8 +370,8 @@ def cyclicSwitching : ProofStructure 6 :=
     cuts := [(4, 5)] }
 
 example : cyclicSwitching.WellFormed = true := by decide
-example : cyclicSwitching.CorrectMLL = false := by decide
-example : cyclicSwitching.CorrectMIX = false := by decide
+theorem cyclicSwitching_not_correctMLL : cyclicSwitching.CorrectMLL = false := by decide
+theorem cyclicSwitching_not_correctMIX : cyclicSwitching.CorrectMIX = false := by decide
 
 
 /-- Removing the cut from the preceding tensor/par configuration gives
@@ -371,7 +380,7 @@ def tensorParProof : ProofStructure 6 :=
   { cyclicSwitching with cuts := [] }
 
 example : tensorParProof.WellFormed = true := by decide
-example : tensorParProof.CorrectMLL = true := by decide
+theorem tensorParProof_correctMLL : tensorParProof.CorrectMLL = true := by decide
 
 /-- The multiplicative redex and its contracted target are both
 well-formed independent proof structures. This checks the link and
@@ -380,18 +389,18 @@ example : multiplicativeCut.WellFormed = true := by decide
 example : multiplicativeReduced.WellFormed = true := by decide
 
 /-- A full switching check for the nontrivial multiplicative cut fixture. -/
-example : multiplicativeCut.CorrectMIX = true := by decide
-example : multiplicativeReduced.CorrectMIX = true := by decide
+theorem multiplicativeCut_correctMIX : multiplicativeCut.CorrectMIX = true := by decide
+theorem multiplicativeReduced_correctMIX : multiplicativeReduced.CorrectMIX = true := by decide
 
 /-- Independently specified cut reduction preserves the displayed
 conclusion occurrences in this atomic-redex fixture. -/
-example : axiomCut.conclusions = axiomCutReduced.conclusions := by decide
+theorem axiomCut_conclusions_preserved : axiomCut.conclusions = axiomCutReduced.conclusions := by decide
 example :
     axiomCut.conclusionFormulas = axiomCutReduced.conclusionFormulas := by decide
 
 /-- The multiplicative redex is a valid MIX proof net and reduces to
 another valid MIX proof net without changing its boundary sequent. -/
-example : multiplicativeCut.conclusions =
+theorem multiplicativeCut_conclusions_preserved : multiplicativeCut.conclusions =
     multiplicativeReduced.conclusions := by decide
 example : multiplicativeCut.conclusionFormulas =
     multiplicativeReduced.conclusionFormulas := by decide
