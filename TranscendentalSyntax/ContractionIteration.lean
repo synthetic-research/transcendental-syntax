@@ -11,7 +11,8 @@ the source rays is reflected through substitution instances.
 
 This module merges `Paper2022PrefixPreservation`, `ContractionIteration` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
-their declarations are unchanged.
+their declarations are unchanged, except that #134 retired
+`PresentedDiagram.InstanceRelabelling.objectivePrefixOnly`.
 -/
 
 /-!
@@ -84,32 +85,6 @@ theorem Term.selectedPrefix_of_subst
           apply PlainTerm.of_subst μ (args i)
           rw [congrFun heargs i]
           exact hp i
-
-/-- Transport of 2022 objective/prefix-only syntax backwards from a
-canonical diagram to an actual indexed source diagram through an
-instance relabelling. The selected colour premise, already part of
-InstanceRelabelling, rules out invented coloured heads at variables. -/
-theorem PresentedDiagram.InstanceRelabelling.objectivePrefixOnly
-    {Φ Φ' : RawConstellation σ} {A : Bool → Nat → Prop}
-    {d : PresentedDiagram Φ A}
-    (c : d.InstanceRelabelling Φ')
-    (ho : (presentedDiagramOver d).ObjectivePrefixOnly) :
-    c.toDiagramOver.ObjectivePrefixOnly := by
-  intro e
-  obtain ⟨pol, f, hf, left, right, hl, hr, hpl, hpr, ha, hb⟩ := ho e
-  have hleft := Term.selectedPrefix_of_subst A
-    (c.selectedRay e false).value (c.instantiateRay e false)
-    pol f hf left (c.selectedColour e false) (by
-      rw [← c.valueInstance e false]
-      exact hl) hpl
-  have hright := Term.selectedPrefix_of_subst A
-    (c.selectedRay e true).value (c.instantiateRay e true)
-    (!pol) f hf right (c.selectedColour e true) (by
-      rw [← c.valueInstance e true]
-      exact hr) hpr
-  obtain ⟨left', hl', hpl'⟩ := hleft
-  obtain ⟨right', hr', hpr'⟩ := hright
-  exact ⟨pol, f, hf, left', right', hl', hr', hpl', hpr', ha, hb⟩
 
 /-- **The step stays in the objective fragment.** Each new edge end
 reflects the prefix shape of its substituted old ray through its vertex
