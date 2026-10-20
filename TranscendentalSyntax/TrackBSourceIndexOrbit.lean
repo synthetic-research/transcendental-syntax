@@ -58,8 +58,15 @@ theorem swapQualifiedWitness_no_fixed_point (w : QualifiedGroundWitness) :
   obtain ⟨b, rfl⟩ := witnessOfBool_bijective.2 w
   rw [swapQualifiedWitness_canonical]
   intro h
-  have hc : !b = b := witnessOfBool_bijective.1 h
-  cases b <;> simp at hc
+  cases b with
+  | false =>
+    have hf : true = false :=
+      witnessOfBool_bijective.1 (by simpa using h)
+    cases hf
+  | true =>
+    have hf : false = true :=
+      witnessOfBool_bijective.1 (by simpa using h)
+    cases hf
 
 /-- This output *value* is invariant under either choice of index
 or the explicit source-index symmetry. It is not a new semantics of
@@ -173,8 +180,8 @@ theorem qualified_index_policies_disagree_on_exactly_one :
       ExactlyOneCarrier SourceIndexOrbit := by
   constructor
   · rintro ⟨w, unique⟩
-    have h := (unique (witnessOfBool true)).symm.trans
-      (unique (witnessOfBool false))
+    have h := (unique (witnessOfBool true)).trans
+      (unique (witnessOfBool false)).symm
     exact canonical_qualified_witnesses_distinct h
   · refine ⟨sourceIndexOrbitProjection (witnessOfBool true), ?_⟩
     intro o
