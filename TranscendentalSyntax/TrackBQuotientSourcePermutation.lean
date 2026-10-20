@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TrackBContextExtensionEquivariance
+import TranscendentalSyntax.TrackBSourceContextSwap
 import TranscendentalSyntax.DiagramExtension
 
 /-!
