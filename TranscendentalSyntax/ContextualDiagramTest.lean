@@ -851,7 +851,8 @@ theorem uniquenessIffExhaustionCoverage (share : Bool) :
     exact sourceExtension_refl _
   · intro h d hs
     have hext := h d hs
-    obtain ⟨δ', ε', hδ', hε', ⟨f⟩⟩ := hext
+    have hcopy : SourceExtension (sourceDiagramOf (diagram share)) d.val := hext
+    obtain ⟨δ', ε', hδ', hε', ⟨f⟩⟩ := hcopy
     obtain ⟨g⟩ : Nonempty (DiagramEmbedding (diagram share) ε') :=
       sourceExtension_all_presentations hext (diagram share) ε' rfl hε'
     have hi : DiagramRayInjective ε' := by
