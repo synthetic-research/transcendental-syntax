@@ -85,6 +85,10 @@ theorem DiagramOver.paper2022VariableSkeleton_forward
     ScopedTerm.VariableSkeleton (Δ.freeRayTerm q) =
       ScopedTerm.VariableSkeleton (δ.freeRayTerm p) := by
   classical
+  change ScopedTerm.VariableSkeleton
+      ((δ.contractEdge hi ho hc e u).freeRayTerm
+        ((δ.contractEdgeFreePortIso hi ho hc e u).forward p)) =
+      ScopedTerm.VariableSkeleton (δ.freeRayTerm p)
   rcases δ.paper2022AllForward_freeRayTerm hi ho hc e u p with
     ⟨_, hvalue⟩ | ⟨_, hvalue⟩
   · rw [hvalue]
