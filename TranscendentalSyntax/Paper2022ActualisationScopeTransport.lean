@@ -13,11 +13,10 @@ namespace TranscendentalSyntax.SourceStellar
 
 /-- Heterogeneous substitution: move terms from a new diagram's
 occurrence-variable type back into the old diagram's type. -/
-def ScopedTerm.changeScopes {σ : Signature} {ι κ : Type}
+abbrev ScopedTerm.changeScopes {σ : Signature} {ι κ : Type}
     (τ : ι → Nat → ScopedTerm σ κ) :
-    ScopedTerm σ ι → ScopedTerm σ κ
-  | .var v x => τ v x
-  | .app head args => .app head (fun i => changeScopes τ (args i))
+    ScopedTerm σ ι → ScopedTerm σ κ :=
+  ScopedTerm.substAcross τ
 
 /-- A commutative square for substitutions follows from its variable
 instances. This is not a theorem of MGU existence or diagram fusion. -/
