@@ -107,8 +107,8 @@ def treeB (g : SwitchingGraph n) : Bool :=
   g.edgeScopedB && !g.vertices.isEmpty &&
   g.connectedB && decide (g.edges.length + 1 = g.vertices.length)
 
-def Forest (g : SwitchingGraph n) : Prop := g.forestB = true
-def Tree (g : SwitchingGraph n) : Prop := g.treeB = true
+def Forest (g : SwitchingGraph n) : Bool := g.forestB
+def Tree (g : SwitchingGraph n) : Bool := g.treeB
 
 end SwitchingGraph
 
@@ -163,8 +163,8 @@ def wellFormedB (p : ProofStructure n) : Bool :=
   p.live.all (fun v =>
     decide (p.introCount v = 1 ∧ p.useCount v ≤ 1))
 
-def WellFormed (p : ProofStructure n) : Prop :=
-  p.wellFormedB = true
+def WellFormed (p : ProofStructure n) : Bool :=
+  p.wellFormedB
 
 /-- All choices of one retained premise per par link. -/
 def allChoices : Nat → List (List Bool)
@@ -188,17 +188,17 @@ def switching (p : ProofStructure n) (choices : List Bool) :
 
 /-- Danos--Regnier correctness for MLL, including the connectedness
 condition absent from MIX. -/
-def CorrectMLL (p : ProofStructure n) : Prop :=
-  p.WellFormed ∧
+def CorrectMLL (p : ProofStructure n) : Bool :=
+  p.WellFormed &&
   (allChoices p.pars.length).all (fun selection =>
-    decide ((p.switching selection).Tree)) = true
+    (p.switching selection).Tree)
 
 /-- Danos--Regnier correctness for MLL+MIX: every switching is acyclic,
 but need not be connected. -/
-def CorrectMIX (p : ProofStructure n) : Prop :=
-  p.WellFormed ∧
+def CorrectMIX (p : ProofStructure n) : Bool :=
+  p.WellFormed &&
   (allChoices p.pars.length).all (fun selection =>
-    decide ((p.switching selection).Forest)) = true
+    (p.switching selection).Forest)
 
 /-- Atomic axiom-cut reduction. The cut's two selected axiom
 conclusions are removed, and their dual partners are joined by an
@@ -260,8 +260,8 @@ def tensorNet : ProofStructure 5 :=
     pars := []
     cuts := [] }
 
-example : tensorNet.CorrectMLL := by decide
-example : tensorNet.CorrectMIX := by decide
+example : tensorNet.CorrectMLL = true := by decide
+example : tensorNet.CorrectMIX = true := by decide
 
 /-- Two unrelated axiom components are admitted by MIX, not MLL. -/
 def mixOnly : ProofStructure 4 :=
@@ -276,8 +276,8 @@ def mixOnly : ProofStructure 4 :=
     pars := []
     cuts := [] }
 
-example : mixOnly.CorrectMIX := by decide
-example : ¬ mixOnly.CorrectMLL := by decide
+example : mixOnly.CorrectMIX = true := by decide
+example : mixOnly.CorrectMLL = false := by decide
 
 /-- Two axiom links joined by a cut; cut elimination removes exactly
 the two consumed formula occurrences. -/
@@ -292,8 +292,8 @@ def axiomCut : ProofStructure 4 :=
 def axiomCutReduced : ProofStructure 4 :=
   axiomCut.reduceAxiom 0 1 2 3
 
-example : axiomCut.CorrectMLL := by decide
-example : axiomCutReduced.CorrectMLL := by decide
+example : axiomCut.CorrectMLL = true := by decide
+example : axiomCutReduced.CorrectMLL = true := by decide
 example : CutStep axiomCut axiomCutReduced := by
   exact .axiom axiomCut 0 1 2 3 (by decide) (by decide)
     (by decide) (by decide) (by decide)
@@ -347,9 +347,9 @@ def cyclicSwitching : ProofStructure 6 :=
     pars := [{ principal := 5, left := 1, right := 3 }]
     cuts := [(4, 5)] }
 
-example : cyclicSwitching.WellFormed := by decide
-example : ¬ cyclicSwitching.CorrectMLL := by decide
-example : ¬ cyclicSwitching.CorrectMIX := by decide
+example : cyclicSwitching.WellFormed = true := by decide
+example : cyclicSwitching.CorrectMLL = false := by decide
+example : cyclicSwitching.CorrectMIX = false := by decide
 
 end Examples
 end TranscendentalSyntax.IndependentMLL
