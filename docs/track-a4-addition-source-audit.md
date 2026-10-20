@@ -18,7 +18,7 @@ The successful 2+2 derivation requires **two distinct occurrences** of the recur
 base φ₁ -- rule occurrence φ₂₍₁₎ -- rule occurrence φ₂₍₂₎ -- query φ₃
 ```
 
-with three edge occurrences. A figure-caption discrepancy must remain visible: the Figure 14 caption names Figure 11(b), while the depicted two-recursion/three-link computation matches Figure 11(c). This is documented as a source discrepancy, **not silently repaired** in a theorem.
+with three edge occurrences. **Figure attribution confirmed:** Figure 14's caption correctly cites Figure 11(b), which depicts two recursive-rule occurrences and three links. In the paper's counting, this is **one recursive call**; Figure 11(c) contains three recursive-rule occurrences and four links (two recursive calls). The earlier alleged discrepancy was a mistaken conflation of rule occurrences with recursive calls and is withdrawn.
 
 The three local equation unifications, with separate occurrence-local variables, are:
 
@@ -38,6 +38,7 @@ The paper explicitly gives the result `R ↦ 4`. The intermediate `Y₀=2` is a 
 - Three `DependencyEdge` source links with **explicit proof of duality** using the source calculus's independent-variable even/odd renaming.
 - An actual connected `DiagramOver` with four graph vertices and three indexed edges. Both recursion vertices map to the **same** source-template index.
 - Lean theorems `three_links`, `four_occurrences`, `two_distinct_recursion_occurrences`.
+- New follow-up: `literal_template_simple` proves the paper's template-indexed simple-link condition, and occurrence-simple follows from `templateSimple_implies_occurrenceSimple`. **This follow-up has been committed but is awaiting independent Lean CI.**
 
 The diagram is not a hand-coded arithmetic output, `FiniteModel` substitution, or a duplicated recursion template in the source constellation. This verifies *well-formedness and identity of the source diagram*, but does not yet compute its three intermediate actual fusion residuals.
 
@@ -53,7 +54,7 @@ The diagram is not a hand-coded arithmetic output, `FiniteModel` substitution, o
 2. Use a **genuine free-ray witness at (query vertex 3, ray position 1)** to prove its actualised value is `4`. Beware: `freeRayTerm` chooses a witness and does not definitionally reduce merely by writing the port.
 3. Construct principal unifiers, prove universal factorization or retain an explicit MGU assumption, and check each `contractEdge` intermediate source stage against Figure 14.
 4. Check the final zero-edge source star under the actual nondeleting `Φ+φ` source policy, with no illicit deletion of repeated source templates.
-5. Add a contrasting failed one-recursion case and independently check the figure mismatch. Continue Gate A5 ring/loop/parallel-edge boundary tests separately.
+5. Add a contrasting unsolvable Figure 11(a) case (one rule occurrence and no recursive calls). Continue Gate A5 ring/loop/parallel-edge boundary tests separately.
 
 The attempted concrete solution proof is preserved on branch `research/track-a4-arithmetic-witness-wip`. It is NOT CI verified: remaining Lean obligations are congruence of nullary/unary constructors and their finite-indexed arguments after colour erasure and substitution. The verified branch deliberately excludes those unproved claims. No `sorry`, postulated equality, extra axiom, or fabricated MGU was added to the checked fixture.
 
