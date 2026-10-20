@@ -575,6 +575,82 @@ theorem both_actual_final_outputs_variableForm_if_second_solvable_by_variables
   exact ⟨w.variable_free_after_two_steps hfirst hsecond left original_open_both.1,
     w.variable_free_after_two_steps hfirst hsecond right original_open_both.2⟩
 
+
+/-- The EXACT output-support criterion for a genuine physical two-step
+source contraction on the connected repeated-template fixture:
+both provenance-matched terminal free rays are bare scoped variables
+and they are distinct as fully coloured terms. This predicate does
+not confuse free-port nonidentification with term-value independence. -/
+def TerminalOpenPairIndependent
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀}
+    (w : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready e₀ e₁ hne) :
+    Prop :=
+  ScopedTerm.VariableForm
+      (w.finalDiagram.freeRayTerm (w.freePortIso.forward left)) ∧
+  ScopedTerm.VariableForm
+      (w.finalDiagram.freeRayTerm (w.freePortIso.forward right)) ∧
+  w.finalDiagram.freeRayTerm (w.freePortIso.forward left) ≠
+      w.finalDiagram.freeRayTerm (w.freePortIso.forward right)
+
+/-- If a TRUE twice-contracted source result passes the precise
+output-support criterion, it has complete paired external contextual
+freedom for all requested terms, at any common observation scope W.
+
+The final diagram has zero edges, so the principal witness is
+constructed unconditionally and evaluates to its actual raw output. -/
+theorem terminal_external_pair_universal_of_independent
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀}
+    (w : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready e₀ e₁ hne)
+    (hs : TerminalOpenPairIndependent w)
+    {W : Type} (a b : ScopedTerm _ W) :
+    (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w).
+      ExternalPairRealisable
+        (w.freePortIso.forward left) (w.freePortIso.forward right) a b := by
+  apply (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w).
+    externalPair_all_of_variableForms_distinct
+      (w.freePortIso.forward left) (w.freePortIso.forward right)
+  · rw [ExternalRepeatedSourceFixture.actual_two_step_terminal_actualisation_is_raw]
+    exact hs.1
+  · rw [ExternalRepeatedSourceFixture.actual_two_step_terminal_actualisation_is_raw]
+    exact hs.2.1
+  · rw [ExternalRepeatedSourceFixture.actual_two_step_terminal_actualisation_is_raw,
+        ExternalRepeatedSourceFixture.actual_two_step_terminal_actualisation_is_raw]
+    exact hs.2.2
+
+/-- A genuine TWO-ORDER non-ground contextual confluence theorem,
+conditional on the one remaining source-output support observation.
+Unlike the earlier ground-only theorem, it compares TWO original
+variable-bearing free-ray occurrences, with arbitrary external
+targets a,b and one common substitution inside each final diagram.
+
+Nothing about the internal vertex scopes is identified across orders;
+the common target scope W is observer-controlled. -/
+theorem crossOrder_terminal_external_pair_iff_of_independent
+    (w₀₁ : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready
+      (0 : Fin 2) (1 : Fin 2)
+      (by intro h; have hv := congrArg Fin.val h; omega))
+    (w₁₀ : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready
+      (1 : Fin 2) (0 : Fin 2)
+      (by intro h; have hv := congrArg Fin.val h; omega))
+    (h₀₁ : TerminalOpenPairIndependent w₀₁)
+    (h₁₀ : TerminalOpenPairIndependent w₁₀)
+    {W : Type} (a b : ScopedTerm _ W) :
+    (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w₀₁).
+      ExternalPairRealisable
+        (w₀₁.freePortIso.forward left) (w₀₁.freePortIso.forward right)
+        a b ↔
+    (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w₁₀).
+      ExternalPairRealisable
+        (w₁₀.freePortIso.forward left) (w₁₀.freePortIso.forward right)
+        a b := by
+  constructor
+  · intro _
+    exact terminal_external_pair_universal_of_independent w₁₀ h₁₀ a b
+  · intro _
+    exact terminal_external_pair_universal_of_independent w₀₁ h₀₁ a b
+
 end RepeatedSourceVariableShape
 
 end TranscendentalSyntax.SourceStellar
