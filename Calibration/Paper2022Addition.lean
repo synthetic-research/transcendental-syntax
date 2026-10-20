@@ -115,7 +115,8 @@ private theorem baseDual :
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
-  all_goals rfl
+  all_goals simp [θbase, θrec, θquery, zero, suc, one, two, three, four,
+    Term.rename, Term.subst, Term.opposite]
 
 private theorem recursionDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
@@ -127,7 +128,8 @@ private theorem recursionDual :
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
-  all_goals rfl
+  all_goals simp [θbase, θrec, θquery, zero, suc, one, two, three, four,
+    Term.rename, Term.subst, Term.opposite]
 
 private theorem queryDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
@@ -139,7 +141,8 @@ private theorem queryDual :
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
-  all_goals rfl
+  all_goals simp [θbase, θrec, θquery, zero, suc, one, two, three, four,
+    Term.rename, Term.subst, Term.opposite]
 
 private def baseLink : DependencyEdge Φ C where
   source := 0
