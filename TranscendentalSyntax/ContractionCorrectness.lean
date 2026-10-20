@@ -164,23 +164,6 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
-/-- ONE substitution policy per contracted vertex. At the new fused
-vertex it is identity, since that star already contains the selected
-unifier's substituted rays. At an untouched vertex it is the selected
-principal unifier instantiated in that original diagram occurrence's
-variables and reified in the original collision-free source Nat code. -/
-noncomputable def DiagramOver.paper2022VertexInstance
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (w : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount) :
-    Nat → Term σ :=
-  match (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w with
-  | .inr _ => fun x => Term.var x
-  | .inl old => fun x =>
-      (u.substitution old.val x).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
-
 /-- **The step is correct** in the sense of ES2022 Def 2.23. One solution
 of the remaining equations, carried to each vertex by its instance, solves
 every new equation. -/
@@ -258,9 +241,10 @@ theorem DiagramOver.contractEdge_correct2022
   rw [hside _ _ false hl, hside _ _ true hr]
   exact congrArg (ScopedTerm.fromTerm root) (hη e)
 
-/-- The value of every edge end of `contractEdge` under its vertex
-instance is the substituted old ray. Later work can cite this instead of
-unfolding the step's construction. -/
+/-- The value of every edge end of `contractEdge` under its vertex's instance
+(`contractionVertexInstance`, read along the canonical vertex isomorphism) is
+the substituted old ray. Later work can cite this instead of unfolding the
+step's construction. -/
 theorem DiagramOver.contractEdge_edgeSide_instance
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -272,9 +256,9 @@ theorem DiagramOver.contractEdge_edgeSide_instance
     (side : Bool) :
     let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
     let Δ := δ.contractEdge hi ho hc e₀ u
-    Term.subst (δ.paper2022VertexInstance e₀ u
+    Term.subst (δ.contractionVertexInstance e₀ u.substitution (indices.vertex.forward
         (if side then indices.toFiniteMultigraph.target e
-          else indices.toFiniteMultigraph.source e))
+          else indices.toFiniteMultigraph.source e)))
       (if side then (Δ.diagram.presentation.map.edge e).right.value
        else (Δ.diagram.presentation.map.edge e).left.value) =
       δ.substitutedEdgeSide u.substitution (indices.edge.forward e).val side := by
@@ -283,17 +267,7 @@ theorem DiagramOver.contractEdge_edgeSide_instance
       else (Δ.diagram.presentation.map.edge e).left.value) =
       (δ.contractEdgeRay hi e₀ indices u.substitution e side).value := by
     cases side <;> rfl
-  have hμ : δ.paper2022VertexInstance e₀ u
-      (if side then indices.toFiniteMultigraph.target e
-        else indices.toFiniteMultigraph.source e) =
-      δ.contractionVertexInstance e₀ u.substitution (indices.vertex.forward
-        (if side then indices.toFiniteMultigraph.target e
-          else indices.toFiniteMultigraph.source e)) := by
-    unfold DiagramOver.paper2022VertexInstance
-    cases indices.vertex.forward
-      (if side then indices.toFiniteMultigraph.target e
-        else indices.toFiniteMultigraph.source e) <;> rfl
-  rw [hray, hμ]
+  rw [hray]
   exact δ.contractEdgeRay_instance hi e₀ indices u.substitution e side
 
 end TranscendentalSyntax.SourceStellar

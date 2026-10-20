@@ -667,6 +667,22 @@ The first PR of the batch (#129) renames 44 declarations. It changes no module a
 
 Each merged module copies its members' text verbatim, with their docstrings as sections. The declaration names are identical before and after; 49 declarations change module, exactly along the nine paths above; and the elaborated types of all 2,016 public declarations hash identically.
 
+**Part 3 (#131): one vertex instance.** `paper2022VertexInstance e₀ u` was indexed by the canonical graph's vertices and took a principal unifier. `contractionVertexInstance e₀ θ` is indexed by `ContractedVertices e₀` and takes any substitution. Before removing the first, the transport between them was proved on `main` at `0f5b40c`:
+
+```lean
+theorem vertexInstance_transport (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (w : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount) :
+    δ.paper2022VertexInstance e₀ u w =
+      δ.contractionVertexInstance e₀ u.substitution
+        ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w) := by
+  unfold DiagramOver.paper2022VertexInstance
+  cases (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w <;> rfl
+```
+
+This is batch 4's one recorded change of an elaborated statement. `contractEdge_edgeSide_instance` now states its result with `contractionVertexInstance e₀ u.substitution (indices.vertex.forward w)` in place of `paper2022VertexInstance e₀ u w`, which the transport shows equivalent. Every other public declaration's elaborated type is unchanged. Two `rfl` simp lemmas, `contractionVertexInstance_fused` and `contractionVertexInstance_untouched`, replace the old proofs that unfolded the definition. A branch that used it rewrites each `δ.paper2022VertexInstance e₀ u w` as above, and each `unfold DiagramOver.paper2022VertexInstance` as a rewrite along the vertex isomorphism, followed by one of the two lemmas.
+
 #### Qualified declaration names affected by batch 4
 
 Names are relative to `TranscendentalSyntax.SourceStellar`.

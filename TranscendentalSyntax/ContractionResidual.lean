@@ -196,6 +196,26 @@ noncomputable def DiagramOver.contractionVertexInstance
   | .inl old => fun x => (θ old.val x).toSource
       (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
 
+@[simp] theorem DiagramOver.contractionVertexInstance_fused
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (t : Unit) :
+    δ.contractionVertexInstance e₀ θ (.inr t) = fun x => Term.var x := rfl
+
+@[simp] theorem DiagramOver.contractionVertexInstance_untouched
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (old : {v : Fin δ.diagram.presentation.graph.vertexCount //
+      v ≠ δ.diagram.presentation.graph.source e₀ ∧
+        v ≠ δ.diagram.presentation.graph.target e₀}) :
+    δ.contractionVertexInstance e₀ θ (.inl old) =
+      fun x => (θ old.val x).toSource
+        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := rfl
+
 /-- At the fused end of a surviving edge, the fused star has a ray for
 the old port: its value is the substituted old ray, and its position
 decodes to that port. -/
