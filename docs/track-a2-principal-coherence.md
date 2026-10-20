@@ -171,3 +171,22 @@ None of the above proves that **every** joint observation of the un-specialised 
 To close Gate A2, prove reverse joint-behaviour inclusion under a *specified target scope/correspondence*, or exhibit a minimal real free-output-supported counterexample. The newly merged `SourceJointActualisationBehaviour.lean` (independent Track B/D work) provides an appropriate same-diagram simultaneous-substitution observation predicate; this A2 development preserves that distinction and does not quietly equate independent marginals.
 
 This remains a **source-qualified** result, not unrestricted ES2022 Theorem 2.25, not execution-witness/multiplicity equivalence, and not an unconditional finite MGU existence theorem.
+
+
+## Reverse direction: heterogeneous principal factorization and source reconstruction
+
+**Verified algebra:** `Paper2022ReverseCrossScopeFactor.lean` (CI [39277844122](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39277844122), commit `b708ed6c22ac17667a24b5015e78aea464cd458d`) proves `ScopedEquation.PrincipalFamilySolution.factorAcrossFinite` and `factorAcrossFinite_term`. These extend homogeneous principality of an old equation-family solution to any *heterogeneously scoped* solution whose target variable type is `Fin n` with `n>0`.
+
+The proof is constructive at the scope level: pick a real old diagram vertex as a root, inject every new `(vertex,name)` into that root's Nat names with `ScopeCode.forFin`, use homogeneous principality on the embedded family, and decode with `decodeFiniteCode`. This is intentionally **not** an inversion of the concrete 2022 `paper2022ScopeBack`, whose ambient noninjectivity has already been formally proved.
+
+**Proposed source reduction (separate compilation status):** `Paper2022ReverseReconstructionCriterion.lean` currently states a sufficient reverse factorization contract. If a ONE common old-to-new substitution `β` (a) satisfies every original underlying edge equation in the new scope, and (b) sends *each* original fully coloured free-ray term to the *actual residual raw* free ray under the proven occurrence-level bijection, then every new principal output is an instance of the canonically reembedded old principal output family. There is no hypothesis equating principal substitutions or actualised outputs. Existence of such a `β` for the genuine 2022 `Φ+φ` source is **not** claimed. The criterion's GitHub CI is separately pending; do not treat it as formally verified until a successful run.
+
+**Important refinement in the source reconstruction target:** Condition (b) as currently written is a *strong sufficient condition*, potentially stronger than needed. For surviving edges, original linked-end terms may become equal only **after applying the chosen new global solution**. The more natural eventual source theorem must construct `β_ν` from the new solution `ν`, solve all old equations with that single `β_ν`, and satisfy
+```text
+β_ν (δ.freeRayTerm p) = ν.actualisation (portIso.forward p)
+```
+for *every* genuine free occurrence. This is a condition on one source-variable interpretation and true rays, not an assumption that any two principal solutions agree. It should be split into selected-edge satisfaction (from `u.solves`), retained-edge satisfaction (from actual link-end provenance plus `ν.solves`), and fused/untouched free rays (using the already-proved free-ray value theorems). Merely having the old-to-new occurrence port bijection is insufficient.
+
+**Source-local candidate:** at old vertices on the selected edge, map `(v,x)` to the new global value of the fused-vertex coding of `u(v,x)`; at an untouched vertex `v`, map `(v,x)` to the new global value of local name `x` in the retained new vertex. This preserves variables shared across different rays at the *same occurrence* while keeping repeated old source templates independent. A formal definition, the correctness proof for every surviving equation, and a free-occurrence transport lemma remain necessary. No reverse principal-output equality or counterexample has been inferred from this proposal.
+
+This is now the **single decisive unfinished Gate A2 source obligation**, rather than a deficiency in universal principal factorization across variable supplies.
