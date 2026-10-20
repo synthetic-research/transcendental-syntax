@@ -3872,4 +3872,38 @@ theorem saturatedLiteralTemplateFreeIffOccurrenceFree
     (saturatedTemplatePortProjectionInjective share ε hs) t
 
 
+/-- The 2022-literal template-indexed free-ray carrier for each
+saturated contextual representative has *exactly one* member.
+This is not postulated from the canonical diagram: the theorem uses
+the global saturated class census, injectivity of source-template
+projection, and the genuinely singleton occurrence-free index. -/
+theorem saturatedLiteralTemplateFreeIndexUnique
+    (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hs : ContextualTemplateSimpleSaturated share
+      (sourceDiagramOf ε)) :
+    ∃ t : {t : TemplateRayPort //
+        LiteralTemplateFreeIndex share ε t},
+      ∀ u : {t : TemplateRayPort //
+        LiteralTemplateFreeIndex share ε t}, u = t := by
+  obtain ⟨p, hp⟩ := saturatedTemplateFreePortIndexUnique share ε hs
+  let t := ε.diagram.presentation.mapTemplatePort p.val
+  have hfree : LiteralTemplateFreeIndex share ε t :=
+    (saturatedLiteralTemplateFreeIffOccurrenceFree share ε hs t).mpr
+      ⟨p.val, p.property, rfl⟩
+  refine ⟨⟨t, hfree⟩, ?_⟩
+  intro u
+  obtain ⟨q, hq, hqt⟩ :=
+    (saturatedLiteralTemplateFreeIffOccurrenceFree
+      share ε hs u.val).mp u.property
+  have hqp : (⟨q, hq⟩ :
+      {p : RayPort ε.diagram.presentation.graph // FreePort ε p}) = p :=
+    hp ⟨q, hq⟩
+  apply Subtype.ext
+  calc
+    u.val = ε.diagram.presentation.mapTemplatePort q := hqt.symm
+    _ = t := congrArg ε.diagram.presentation.mapTemplatePort
+      (congrArg Subtype.val hqp)
+
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
