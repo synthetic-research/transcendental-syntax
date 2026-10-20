@@ -1,5 +1,6 @@
 import TranscendentalSyntax.TrackBTwoEdgeConnectivity
 import TranscendentalSyntax.TrackBLinkIncidence
+import TranscendentalSyntax.TrackBTemplateSaturationEdgeCount
 
 /-!
 # Track B — exact template-simple structural census for the ground source
@@ -72,10 +73,14 @@ theorem ground_two_edge_positive_coincidence
   have hposNeg₁ : p₀ ≠ n₁ := by
     intro heq
     have hval := congrArg m heq
+    change δ.diagram.presentation.map.vertex p₀ =
+      δ.diagram.presentation.map.vertex n₁ at hval
     rcases hn₁ with h1 | h2 <;> omega
   have hnegPos₀ : n₀ ≠ p₁ := by
     intro heq
     have hval := congrArg m heq
+    change δ.diagram.presentation.map.vertex n₀ =
+      δ.diagram.presentation.map.vertex p₁ at hval
     rcases hn₀ with h1 | h2 <;> omega
   obtain ⟨v, hv₀, hv₁⟩ := two_edge_common_vertex
     δ.diagram.presentation.graph δ.diagram.connected hn e₀ e₁ hne
