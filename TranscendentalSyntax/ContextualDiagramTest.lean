@@ -792,4 +792,76 @@ theorem saturatedCorrectnessAndResidualCheckpoint :
     contextualDiagramRayInjectiveSaturated true,
     sharedNotCorrect2022⟩
 
+
+/-!
+## Exact extension cone: conditional uniqueness, without guessing a census
+
+The strong saturation proof already implies that every ray-injective
+source diagram CONTAINING our candidate is isomorphic to it.
+We expose that exact result before attempting the harder opposite
+direction: every saturated diagram contains the candidate.
+-/
+
+/-- Every embedding of the candidate into any ray-injective source
+diagram over the same ambient is an isomorphism. Unlike an instance of
+saturation, this returns the actual occurrence/edge isomorphism. -/
+theorem candidateEmbeddingIsIso (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (f : DiagramEmbedding (diagram share) ε)
+    (hi : DiagramRayInjective ε) :
+    Nonempty (DiagramOverIso (diagram share) ε) :=
+  incidence_complete_embedding_is_iso f
+    (noNewLeft share f hi) (noNewRight share f hi)
+
+/-- Even if the target chooses an independent raw alpha-presentation,
+any quotient-level extension of the candidate must be THE SAME
+source diagram class. In particular, there is no alternative saturated
+class lying strictly above the candidate. -/
+theorem candidateExtensionIsEqual (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (hext : SourceExtension
+      (sourceDiagramOf (diagram share)) (sourceDiagramOf ε)) :
+    sourceDiagramOf ε = sourceDiagramOf (diagram share) := by
+  obtain ⟨f⟩ : Nonempty (DiagramEmbedding (diagram share) ε) :=
+    sourceExtension_all_presentations hext (diagram share) ε rfl rfl
+  obtain ⟨iso⟩ := candidateEmbeddingIsIso share ε f hi
+  exact (sourceDiagram_eq_of_iso iso).symm
+
+/-- The remaining global census obligation is NOT a multiplicity
+claim: every saturated restricted source class should have the
+candidate as a (necessarily isomorphic) source subdiagram. -/
+def ExhaustionCoverage (share : Bool) : Prop :=
+  ∀ d : RayInjectiveDiagram (quotientOfRaw (ambient share)) C,
+    RayInjectiveSaturated d →
+    SourceExtension (sourceDiagramOf (diagram share)) d.val
+
+/-- Under EXACTLY the source quotient and ray-injective restriction,
+global uniqueness of the saturated class is equivalent to the
+independent extension-coverage obligation. This theorem DOES NOT prove
+that coverage holds; the latter remains Track D's explicit gate. -/
+theorem uniquenessIffExhaustionCoverage (share : Bool) :
+    (∀ d : RayInjectiveDiagram (quotientOfRaw (ambient share)) C,
+      RayInjectiveSaturated d →
+      d.val = sourceDiagramOf (diagram share)) ↔
+    ExhaustionCoverage share := by
+  constructor
+  · intro h d hs
+    rw [h d hs]
+    exact sourceExtension_refl _
+  · intro h d hs
+    have hext := h d hs
+    obtain ⟨δ', ε', hδ', hε', ⟨f⟩⟩ := hext
+    obtain ⟨g⟩ : Nonempty (DiagramEmbedding (diagram share) ε') :=
+      sourceExtension_all_presentations hext (diagram share) ε' rfl hε'
+    have hi : DiagramRayInjective ε' := by
+      have hεinj : (sourceDiagramOf ε').rayInjective := by
+        rw [hε']
+        exact d.property
+      exact hεinj
+    obtain ⟨iso⟩ := candidateEmbeddingIsIso share ε' g hi
+    calc
+      d.val = sourceDiagramOf ε' := hε'.symm
+      _ = sourceDiagramOf (diagram share) := (sourceDiagram_eq_of_iso iso).symm
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
