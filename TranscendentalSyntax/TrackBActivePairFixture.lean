@@ -194,4 +194,39 @@ theorem activeDiagram_templateSimple (first : Bool) :
     exact False.elim (h (Fin.ext (he0.trans hf0.symm)))
 
 
+/-- Across the two selected colour heads, a positive 0 ray cannot
+link to a negative 1 ray. The counterexample is a first-order
+source duality obstruction, not a graph construction convention. -/
+theorem activeNoCrossZeroOne :
+    ¬ Dual activeColours activePositiveZero activeNegativeOne := by
+  rintro ⟨_, _, θ, heq⟩
+  simp [activePositiveZero, activeNegativeOne, Term.rename,
+    Term.subst, Term.opposite, Head.opposite] at heq
+
+theorem activeNoCrossOneZero :
+    ¬ Dual activeColours activePositiveOne activeNegativeZero := by
+  rintro ⟨_, _, θ, heq⟩
+  simp [activePositiveOne, activeNegativeZero, Term.rename,
+    Term.subst, Term.opposite, Head.opposite] at heq
+
+/-- The two actively-linked candidates remain distinct as source
+diagram quotient classes, even though each source centre leaves
+the same uncoloured neutral ray. -/
+theorem activePairSourceClassesDistinct :
+    sourceDiagramOf (activeDiagram true) ≠
+      sourceDiagramOf (activeDiagram false) := by
+  intro h
+  obtain ⟨iso⟩ : Nonempty (DiagramOverIso
+      (activeDiagram true) (activeDiagram false)) :=
+    Quotient.exact h
+  have hv := iso.starLabel (0 : Fin 2)
+  by_cases h0 : (iso.vertex.forward (0 : Fin 2)).val = 0
+  · simp [activeDiagram, activePresented, activeGraphMap, h0] at hv
+  · have hh : (iso.vertex.forward (0 : Fin 2)).val = 1 := by
+      have hb := (iso.vertex.forward (0 : Fin 2)).isLt
+      change (iso.vertex.forward (0 : Fin 2)).val < 2 at hb
+      omega
+    simp [activeDiagram, activePresented, activeGraphMap, h0, hh] at hv
+
+
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
