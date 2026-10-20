@@ -625,6 +625,71 @@ theorem independentPrincipalActualisesC :
 
 
 /-!
+## Source actualisation's solver- and free-ray-choice invariance
+
+For the *canonical independent contextual diagram*, the free source
+family consists of precisely the occurrence port (central vertex 0,
+position 2). The term there is the ground neutral c. Thus neither a
+choice of principal whole-equation solution nor a choice of concrete
+free-ray lookup witness affects its actualisation.
+
+This is a fixed-diagram strengthening of Definition 2.23 calibration;
+it is NOT a general quotient-level result for all stellar diagrams.
+-/
+
+/-- ANY principal solution, not only our chosen independentWitness,
+actualises the canonical free ground-c ray to the same exact scoped
+term. This equality does not use principal factorisation: c is ground,
+so every substitution fixes it. -/
+theorem everyIndependentPrincipalActualisesCanonicalC
+    (u : (diagram false).PrincipalProblemSolution) :
+    u.actualiseAt cFreeRay =
+      ScopedTerm.fromTerm (0 : Fin 3) c := by
+  change ScopedTerm.subst u.substitution
+      (ScopedTerm.fromTerm (0 : Fin 3) c) =
+    ScopedTerm.fromTerm (0 : Fin 3) c
+  simp [c, ScopedTerm.fromTerm, ScopedTerm.subst]
+  all_goals
+    funext i
+    exact Fin.elim0 i
+
+/-- The canonical independent diagram has exactly one *actualisation
+index* at the source free-port level: every free-ray occurrence port
+equals the centre's neutral c port. Distinct proof witnesses of ray
+membership do not create extra output occurrences. -/
+theorem everyIndependentFreePortIsC
+    (p : {p : RayPort (diagram false).diagram.presentation.graph //
+      FreePort (diagram false) p}) :
+    p.val = cFreeRay.port :=
+  onlyCFree false p.val p.property
+
+/-- Strong fixed-source version of output choice independence: for
+every principal whole-diagram solution and EVERY free-ray lookup
+witness, actualisation is literally the ground c ray in centre scope.
+No equality of arbitrary source output stars is assumed. -/
+theorem everyIndependentPrincipalEveryFreeRayActualisesC
+    (u : (diagram false).PrincipalProblemSolution)
+    (w : (diagram false).FreeRayWitness) :
+    u.actualiseAt w =
+      ScopedTerm.fromTerm (0 : Fin 3) c := by
+  let pw : {p : RayPort (diagram false).diagram.presentation.graph //
+      FreePort (diagram false) p} := ⟨w.port, w.free⟩
+  let pc : {p : RayPort (diagram false).diagram.presentation.graph //
+      FreePort (diagram false) p} := ⟨cFreeRay.port, cFreeRay.free⟩
+  have hp : pw = pc := by
+    apply Subtype.ext
+    exact onlyCFree false w.port w.free
+  calc
+    u.actualiseAt w = u.actualisation pw :=
+      (u.actualisation_witness w).symm
+    _ = u.actualisation pc := congrArg u.actualisation hp
+    _ = u.actualiseAt cFreeRay :=
+      u.actualisation_witness cFreeRay
+    _ = ScopedTerm.fromTerm (0 : Fin 3) c :=
+      everyIndependentPrincipalActualisesCanonicalC u
+
+
+/-!
 ## No-colour boundary and saturation in the ray-injective source quotient
 
 This section reasons over ARBITRARY extensions and their independent
