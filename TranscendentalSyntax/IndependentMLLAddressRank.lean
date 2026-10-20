@@ -85,6 +85,53 @@ theorem par_right_height_progress (p : ProofStructure n)
   rw [h]
   exact Formula.height_lt_par_right _ _
 
+
+/-- Extract an element's Boolean check from a successful list-wide
+check, retaining the exact indexed link occurrence. -/
+private theorem all_member_true {α : Type}
+    (xs : List α) (test : α → Bool) (x : α)
+    (hx : x ∈ xs) (hall : xs.all test = true) :
+    test x = true := by
+  induction xs with
+  | nil =>
+      simp at hx
+  | cons head tail ih =>
+      simp only [List.all_cons, Bool.and_eq_true] at hall
+      simp only [List.mem_cons] at hx
+      rcases hx with heq | htail
+      · subst x
+        exact hall.1
+      · exact ih htail hall.2
+
+/-- The existing independent well-formedness check enforces the
+tensor labelling used by the intrinsic height argument. -/
+theorem tensor_label_of_wellFormed
+    (p : ProofStructure n)
+    (hWF : p.WellFormed = true)
+    (l : BinaryLink n) (hl : l ∈ p.tensors) :
+    p.label l.principal =
+      .tensor (p.label l.left) (p.label l.right) := by
+  have ht : p.tensors.all (fun k =>
+      decide (k.principal ∈ p.live ∧ k.left ∈ p.live ∧
+        k.right ∈ p.live ∧
+        p.label k.principal =
+          .tensor (p.label k.left) (p.label k.right))) = true := by
+    simp only [WellFormed, wellFormedB, Bool.and_eq_true] at hWF
+    simp_all only
+  have hx := all_member_true p.tensors _ l hl ht
+  exact (decide_eq_true_eq.mp hx).2.2.2
+
+/-- A well-formed tensor link strictly increases syntactic depth
+along both premise-to-principal edges. -/
+theorem tensor_progress_of_wellFormed
+    (p : ProofStructure n) (hWF : p.WellFormed = true)
+    (l : BinaryLink n) (hl : l ∈ p.tensors) :
+    (p.label l.left).height < (p.label l.principal).height ∧
+    (p.label l.right).height < (p.label l.principal).height := by
+  have hlabel := tensor_label_of_wellFormed p hWF l hl
+  exact ⟨p.tensor_left_height_progress l hlabel,
+         p.tensor_right_height_progress l hlabel⟩
+
 end ProofStructure
 
 namespace RankExamples
