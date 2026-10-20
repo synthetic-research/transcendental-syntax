@@ -19,9 +19,9 @@ Every module gets one of four roles:
 
 P and S modules belong in the main library, C modules in `Calibration` and X modules in `Experiments`, the libraries that #81 proposes.
 
-**Preservation.** A checked result is removed only in two cases (#82 §5; first review of #81):
-- a named surviving theorem implies it;
-- it belongs to an operational candidate that is retired on purpose.
+**Preservation.** Following #82 §5 and the first review of #81:
+- **Theorems.** A theorem is removed only if a named surviving theorem implies it.
+- **Constructions and interfaces.** A definition, structure or construction is retired only on purpose, with the construction that now does its job named. Retiring it does not claim that the two agree.
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
@@ -239,7 +239,7 @@ There is one row per module, grouped by responsibility.
 | `Paper2022PrefixPreservation` | S | main | merge into `ContractionIteration` (3) |  |
 | `Paper2022RealFreePortIso` | P | main | `ContractionFreePorts` (2) |  |
 | `Paper2022PrincipalResidual` | P | main | `ContractionPrincipalSolution` (2) |  |
-| `Paper2022TwoStepOrder` | P | main | `ContractionOrderCoherence` (2) |  |
+| `Paper2022TwoStepOrder` | P | main | `ContractionTwoStep` (2) |  |
 | `Paper2022GroundValueConfluence` | P | main | `ContractionGroundValues` (2) |  |
 
 ### Descent to Φ+φ
@@ -290,15 +290,15 @@ There is one row per module, grouped by responsibility.
 | `PrincipalRayErasureProvenance` | S | main | — |  |
 | `CanonicalSourceRayMembership` | S | main | — |  |
 | `RetainedEdgeFusionMembership` | S | main | — |  |
-| `CanonicalRetainedEdgeRouting` | S | main | — | holds superseded routers next to live labels |
+| `CanonicalRetainedEdgeRouting` | S | main | — | holds routers to retire (§6) next to live labels |
 | `RetainedEdgeOldRayValues` | S | main | — |  |
 | `RetainedEdgeCertifiedValues` | S | main | — |  |
 | `TracedRetainedSourceRays` | S | main | — |  |
 | `CanonicalTracedRetainedRays` | S | main | — |  |
 | `CanonicalRayErasedProvenance` | S | main | — | its only user is `CertifiedResidualTwoGates` |
-| `CanonicalResidualDiagramObligations` | S | main | — | holds a superseded structure next to live definitions |
-| `CertifiedResidualTwoGates` | S | main | — | superseded interface |
-| `CertifiedObjectivePrefixReduction` | S | main | — | holds a superseded structure next to `DiagramOver.ObjectivePrefixOnly` |
+| `CanonicalResidualDiagramObligations` | S | main | — | holds an interface to retire (§6) next to live definitions |
+| `CertifiedResidualTwoGates` | S | main | — | interface to retire (§6) |
+| `CertifiedObjectivePrefixReduction` | S | main | — | holds an interface to retire (§6) next to `DiagramOver.ObjectivePrefixOnly` |
 | `ObjectiveCanonicalResidualDiagram` | S | main | — |  |
 | `CanonicalResidualCorrectness` | S | main | — |  |
 | `FusionConstellation` | S | deleted | — | deleted in #81 |
@@ -369,10 +369,12 @@ No open PR edits these files, so the header changes could go earlier.
 ### Batch 2: the public contraction API (#82 P1)
 
 This batch waits for two things:
-- #82's decision on which word names the diagram step ([comment](https://github.com/synthetic-research/transcendental-syntax/issues/82#issuecomment-6275174142));
-- the A2 interface settling.
+- the A2 interface settling;
+- agreement on the step contract below.
 
-The names below follow the thesis: contraction for the step, fusion for two stars. Under #82's own proposal, read `Fusion` and `fuse` for `Contraction` and `contract`.
+The names follow the thesis: contraction for the step on a diagram, fusion for the merge of two stars. This was proposed on #82 ([comment](https://github.com/synthetic-research/transcendental-syntax/issues/82#issuecomment-6275174142)) and agreed in the review of this document.
+
+The glossary gains one line: ES2022's fusion (Def 2.22) is the thesis's diagram contraction (§49.33). That line identifies the notion, not the definitions. ES2022's step lands in the nondeleting Φ+φ, whereas the thesis prints a deleting update (`ContractionSourceLabels`; #30).
 
 | Old | New |
 | --- | --- |
@@ -383,7 +385,7 @@ The names below follow the thesis: contraction for the step, fusion for two star
 | module `Paper2022ObjectiveFusionReady` | `ContractionIteration` |
 | module `Paper2022RealFreePortIso` | `ContractionFreePorts` |
 | module `Paper2022PrincipalResidual` | `ContractionPrincipalSolution` |
-| module `Paper2022TwoStepOrder` | `ContractionOrderCoherence` |
+| module `Paper2022TwoStepOrder` | `ContractionTwoStep` |
 | module `Paper2022GroundValueConfluence` | `ContractionGroundValues` |
 | module `Extension` | `DiagramExtension` |
 | `DiagramOver.paper2022FusionRaw` | `DiagramOver.withFusedStar` |
@@ -400,33 +402,59 @@ The edition and the fragment stay visible:
 - the hypotheses `hi`, `ho` and `hc` remain in every signature;
 - the docstrings keep citing ES2022 Def 2.22 and the nondeleting Φ+φ.
 
+`Paper2022TwoStepOrder` proves only that both orders of two steps exist, with a free-port bijection between their results. So its new name, `ContractionTwoStep`, does not claim coherence or confluence; those names are kept for theorems that prove them.
+
+#### The step as an object
+
+Renaming the constructor is not enough. The sources treat a step, Gδ ↝ Gδ′, as one object, and the induction down to zero edges (A3) needs it as one. The proposed contract, to be agreed before this batch:
+
+```lean
+structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
+  ready : δ.ContractionReady  -- correct (ES2022), ray-injective, objective
+  edge : Fin δ.diagram.presentation.graph.edgeCount
+  unifier : (δ.underlyingEquation edge).PrincipalUnifier
+```
+
+- **A record whose result is a definition.** The record holds a step's input; its result is computed:
+  `s.target := δ.contractEdge s.ready.rayInjective s.ready.prefixOnly s.ready.correct s.edge s.unifier`.
+  So the steps are exactly the graph of `contractEdge`. A relation between two given diagrams would need a dependent pair, because the result's constellation, Φ+φ, depends on the step.
+- **Properties are theorems, not fields.** `target_ready`, `target_edgeCount_lt` and `freePortIso` would be theorems about the record. Preserving actualisation is not part of the definition; it stays the theorem that A2 and A3 must prove.
+- **The source version stays visible.** The `ready` field carries three conditions:
+  - correctness in the sense of ES2022;
+  - ray-injectivity in the sense of ES2020 Def 18 and thesis §49.16;
+  - the objective fragment of ES2022 p. 9.
+
+  The result lies in ES2022's nondeleting Φ+φ, and the docstrings say so.
+- **Existing code already fits.** `DiagramOver.ObjectiveTwoStep` is such a record for two steps: it holds two unifiers and defines the middle and final diagrams. It would become two composed steps.
+- **No path type yet.** The induction to zero edges can recurse on the edge count, using `target_edgeCount_lt`.
+
 ### Batch 3: consolidation (#82 P2)
 
 This batch comes only after the A2 and B0 checkpoints. It does three things:
 - **Merge.** Supporting modules merge into the modules named in §4's "merge into" entries, one family per PR.
-- **Retire.** The superseded declarations of §6 are removed.
+- **Retire.** The declarations listed in §6 are retired.
 - **Leave the occurrence-expanded residual of §4 alone.**
   - The step over Φ+φ is currently built through this intermediate.
   - Building the step directly over Φ+φ may now be possible, using `SourceDualDescent.dual_of_subst` and #49's coherent-instance correctness. That would retire most of this family.
   - It changes proofs, so it is a separate task, to be decided after A2.
 
-## 6. Superseded declarations, and a check of #81
+## 6. Declarations to retire, and a check of #81
 
-### Superseded
+### Retired on purpose
 
-Each entry names the surviving declaration that replaces it. Batch 3 would remove them.
+None of these is a theorem implied by another. Each is an interface or a construction, retired because something else now does its job (§1). Retiring one claims no equivalence with what does its job. Batch 3 would remove them.
 
-| Declaration (module) | Replaced by |
-| --- | --- |
-| `DiagramOver.CanonicalPrefixResidualObligations` (`CanonicalResidualDiagramObligations`) | Its three obligations are proved for the objective fragment: <ul><li>prefix shape: `DiagramOver.principal_certifiedResidual_prefixRays`;</li><li>erasure provenance: `CanonicalRayErasedProvenance`;</li><li>port reflection: `DiagramOver.objectiveCanonicalResidualDiagramOver`.</li></ul> Nothing uses it. |
-| `DiagramOver.CanonicalCertifiedResidualGates` (`CertifiedResidualTwoGates`) | The same proofs. Its only user is the next row. |
-| `DiagramOver.CanonicalObjectivePortReflection` (`CertifiedObjectivePrefixReduction`) | `DiagramOver.objectiveCanonicalResidualDiagramOver`, which proves port reflection. Nothing uses it. |
-| `DiagramOver.canonicalRetainedSourceRay` and its two routers (`CanonicalRetainedEdgeRouting`) | `DiagramOver.canonicalValueCertifiedRetainedRay` (`RetainedEdgeCertifiedValues`), which also certifies the value. Only the first row uses them. |
-| `DiagramOver.objectivePaper2022ResidualDiagramOver` and its presentation (`Paper2022StrictDescent`) | `DiagramOver.objectivePaper2022InstanceResidualDiagramOver` (#48), which drops the `DiagramOver.Paper2022UntouchedStable` premise. Nothing uses them. |
+| Declaration (module) | Kind | What does its job now |
+| --- | --- | --- |
+| `DiagramOver.CanonicalPrefixResidualObligations` (`CanonicalResidualDiagramObligations`) | Interface: three obligations stated for the routed rays below | `DiagramOver.objectiveCanonicalResidualCarrier` (`ObjectiveCanonicalResidualDiagram`) fills the same carrier, `DiagramOver.PrincipalPrefixResidualCarrier`, using the traced rays, and proves all three fields for them: <ul><li>prefix shape: `DiagramOver.principal_certifiedResidual_prefixRays`, carried over by `DiagramOver.canonicalTracedRetainedRay_value_eq_certified`;</li><li>erasure provenance: `DiagramOver.principal_certifiedRetainedRay_erasedProvenance`;</li><li>port reflection: `DiagramOver.canonicalTracedRetainedRay_reflectsOldPort`.</li></ul> The obligations themselves, about the routed rays, stay unproved, and nothing uses them. |
+| `DiagramOver.CanonicalCertifiedResidualGates` (`CertifiedResidualTwoGates`) | Interface | The same construction. Its only user is the next row. |
+| `DiagramOver.CanonicalObjectivePortReflection` (`CertifiedObjectivePrefixReduction`) | Interface | The same construction, which proves port reflection for the traced rays. Nothing uses it. |
+| `DiagramOver.canonicalRetainedSourceRay`, `DiagramOver.nonloopRetainedSourceRayAtOldPort`, `DiagramOver.loopRetainedSourceRayAtOldPort` (`CanonicalRetainedEdgeRouting`) | Construction: rays routed by old port, with no proved port guarantee | <ul><li>**Replacement:** the traced rays, `DiagramOver.canonicalTracedRetainedRay` (`CanonicalTracedRetainedRays`), with `DiagramOver.canonicalTracedRetainedRay_port`, under which each new position decodes to its old port, and `DiagramOver.canonicalTracedRetainedRay_reflectsOldPort`.</li><li>**Uses:** every use of the routed rays is inside the first row's structure.</li><li>**Not a replacement:** the value-certified rays, `DiagramOver.canonicalValueCertifiedRetainedRay`. They have the same value but may sit at a duplicate position.</li></ul> |
+| `DiagramOver.objectivePaper2022ResidualDiagramOver` and its presentation (`Paper2022StrictDescent`) | Construction under the premise `DiagramOver.Paper2022UntouchedStable` | <ul><li>**Replacement:** the more general `DiagramOver.objectivePaper2022InstanceResidualDiagramOver` (#48), which needs no such premise and lands in the same constellation.</li><li>**No equivalence claimed:** no theorem says the two diagrams agree when the premise holds.</li><li>**Uses:** nothing uses the restricted construction.</li></ul> |
 
 #81 already deletes two modules on the same terms:
-- `CanonicalPortTraceInjectivity`, replaced by `DiagramOver.canonicalPortDecode_injective_on_some` (`Paper2022PortDecoderUnique`);
-- `FusionConstellation`, whose shifted constellations are replaced by `DiagramOver.paper2022FusionRaw`.
+- **`CanonicalPortTraceInjectivity`.** Its injectivity theorems are about port maps defined only in that module (`DiagramOver.nonloopSourcePortOriginal` and its loop counterpart). `DiagramOver.canonicalPortDecode_injective_on_some` (`Paper2022PortDecoderUnique`) proves the injectivity that the residual diagram actually uses, for the decoder.
+- **`FusionConstellation`.** Its shifted constellations are a retired construction. `DiagramOver.paper2022FusionRaw`, with the canonical fused star, does the job now, and no equivalence is claimed.
 
 ### Kept although nothing uses them
 
@@ -449,4 +477,3 @@ Two more modules are calibration with a caveat:
 
 - **#82's P1 audit of `Correspondence`,** covering encoding, substitution compatibility, representability, solver reflection and principality.
 - **Declaration names inside supporting modules.** Batch 3 may change them freely, so they are not mapped one by one.
-- **Which word names the diagram step.** This document assumes the thesis's choice; the question is open on #82.
