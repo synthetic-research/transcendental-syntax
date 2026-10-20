@@ -6,14 +6,14 @@
 
 Study 51 proved source membership, precise selected-MGU value, and actual **free status** of every previously free ray at the selected edge's endpoint(s). That is not enough for Lemma 2.24: the fused source diagram must also retain free rays at **untouched** graph vertices, avoid introducing any spurious free positions, and respect occurrence multiplicities. In particular a source-template label cannot substitute for a diagram-vertex occurrence identifier; the checked counterexample in `RepeatedOccurrenceFreeRays.lean` demonstrates this even for correct ray-injective diagrams with principal solutions.
 
-We prove the complete index correspondence **on the actual quotient-level `DiagramOver`** constructed over the nondeleting paper-style source inventory `δ.paper2022FusionRaw (δ.canonicalResidualRawStar e₀ u.substitution)` in #48, not just on the abstract `ContractedFreePort` carrier. Both the old diagram and the new diagram have actual source-defined ray bounds. No star-term equality is substituted for occurrence identity.
+We prove the complete index correspondence **on the actual quotient-level `DiagramOver`** constructed over the nondeleting paper-style source inventory `δ.withFusedStar (δ.canonicalResidualRawStar e₀ u.substitution)` in #48, not just on the abstract `ContractedFreePort` carrier. Both the old diagram and the new diagram have actual source-defined ray bounds. No star-term equality is substituted for occurrence identity.
 
 ## Main result
 
-`DiagramOver.paper2022RealFreePortIso` is a genuine `IndexIso` between:
+`DiagramOver.contractEdgeFreePortIso` is a genuine `IndexIso` between:
 
 1. `{p : RayPort δ.diagram.presentation.graph // FreePort δ p}`: **all old free ray occurrences**; and
-2. `{q : RayPort Δ.diagram.presentation.graph // FreePort Δ q}`, where `Δ = δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u`: **all new free ray occurrences**.
+2. `{q : RayPort Δ.diagram.presentation.graph // FreePort Δ q}`, where `Δ = δ.contractEdge hi ho hc e₀ u`: **all new free ray occurrences**.
 
 Both directions are characterized by the **same** partial source-port decoder `δ.canonicalPortDecode e₀ indices`, now proven defined on all source-available new positions and injective wherever defined. The inverse laws are checked by Lean; they are not a cardinality argument. Equal ray terms and repeated source templates remain distinct if their occurrence vertices or Fin positions differ.
 
@@ -35,9 +35,9 @@ Both directions are characterized by the **same** partial source-port decoder `�
 
 ### Converse: every new free occurrence is old
 
-`Paper2022RealFreePortIso.lean` proves `paper2022Residual_newFree_decodes_oldFree`: take any actual new `FreePort`; its source availability gives a decoded old available ray. This ray cannot be selected/consumed. If it were incident to any other original edge, the old surviving edge's corresponding new endpoint would decode to the same old port. Injectivity of the decoder then identifies it with the proposed new free port, contradicting the new `FreePort` condition. Therefore that decoded old ray is genuinely free.
+`ContractionFreePorts.lean` proves `paper2022Residual_newFree_decodes_oldFree`: take any actual new `FreePort`; its source availability gives a decoded old available ray. This ray cannot be selected/consumed. If it were incident to any other original edge, the old surviving edge's corresponding new endpoint would decode to the same old port. Injectivity of the decoder then identifies it with the proposed new free port, contradicting the new `FreePort` condition. Therefore that decoded old ray is genuinely free.
 
-This proof is on the ACTUAL surviving new edge identities, not on an abstract incidence assumption or term-equivalent relabelling. `paper2022RealFreePortIso` uses classical unique choice only after the two existence statements, and verifies both `IndexIso.leftInv` and `IndexIso.rightInv` from decoding, injectivity, and source occurrence identity.
+This proof is on the ACTUAL surviving new edge identities, not on an abstract incidence assumption or term-equivalent relabelling. `contractEdgeFreePortIso` uses classical unique choice only after the two existence statements, and verifies both `IndexIso.leftInv` and `IndexIso.rightInv` from decoding, injectivity, and source occurrence identity.
 
 ## What this proves, and what it does not
 

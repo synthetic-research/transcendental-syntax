@@ -40,8 +40,8 @@ separate task. The [18 October module architecture audit](docs/module-architectu
 is a dated snapshot, not the current import/name inventory.
 The [module and API ownership blueprint](docs/module-ownership-blueprint.md)
 (#82) gives every module a role, maps the sources' notions and claims to
-canonical declarations, and records batch-1 (#85) module and
-fully qualified declaration-name migrations.
+canonical declarations, and records the module and fully qualified
+declaration-name migrations of batch 1 (#85) and batch 2 (#87).
 The root modules describe the developing theory, not immutable copies
 of any single paper.
 

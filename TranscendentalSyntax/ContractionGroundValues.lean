@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Paper2022ActualisationValueBridge
-import TranscendentalSyntax.Paper2022TwoStepOrder
+import TranscendentalSyntax.ContractionTwoStep
 import TranscendentalSyntax.ScopedGroundUnification
 
 /-!
@@ -107,16 +107,16 @@ theorem DiagramOver.paper2022GroundFree_value
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
     (hg : ScopedTerm.Ground (δ.freeRayTerm p)) :
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
-    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    let Δ := δ.contractEdge hi ho hc e₀ u
+    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
     ScopedTerm.Ground (Δ.freeRayTerm q) ∧
     (Δ.freeRayTerm q).toSource
         (ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount) =
       (δ.freeRayTerm p).toSource
         (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
   classical
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
-  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  let Δ := δ.contractEdge hi ho hc e₀ u
+  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
   let oldCode := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
   let newCode := ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount
   rcases δ.paper2022AllForward_freeRayTerm hi ho hc e₀ u p with
@@ -166,18 +166,18 @@ theorem DiagramOver.paper2022GroundFree_actualisation
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (r : (δ.objectivePaper2022InstanceResidualDiagramOver
+    (r : (δ.contractEdge
       hi ho hc e₀ u).PrincipalProblemSolution)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
     (hg : ScopedTerm.Ground (δ.freeRayTerm p)) :
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
-    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    let Δ := δ.contractEdge hi ho hc e₀ u
+    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
     (r.actualisation q).toSource
       (ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount) =
     (δ.freeRayTerm p).toSource
       (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
-  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  let Δ := δ.contractEdge hi ho hc e₀ u
+  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
   obtain ⟨hground, hraw⟩ :=
     δ.paper2022GroundFree_value hi ho hc e₀ u p hg
   change
@@ -192,12 +192,12 @@ theorem DiagramOver.paper2022GroundFree_actualisation
 ray stays ground and retains the exact same fully coloured source
 constructor tree. The result is uniform in all initial free ports
 satisfying groundness, independently of both chosen MGUs. -/
-theorem DiagramOver.ObjectiveTwoStep.ground_free_value
+theorem DiagramOver.TwoStepContraction.ground_free_value
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep h e₀ e₁ hne)
+    (w : δ.TwoStepContraction h e₀ e₁ hne)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
     (hg : ScopedTerm.Ground (δ.freeRayTerm p)) :
     ScopedTerm.Ground (w.finalDiagram.freeRayTerm (w.freePortIso.forward p)) ∧
@@ -206,7 +206,7 @@ theorem DiagramOver.ObjectiveTwoStep.ground_free_value
     (δ.freeRayTerm p).toSource
       (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
   let p₁ :=
-    (δ.paper2022RealFreePortIso
+    (δ.contractEdgeFreePortIso
       h.rayInjective h.prefixOnly h.correct e₀ w.first).forward p
   have h₁ := δ.paper2022GroundFree_value
     h.rayInjective h.prefixOnly h.correct e₀ w.first p hg
@@ -224,13 +224,13 @@ physical source-contraction orders coincide on all originally GROUND
 free rays after source reification. Both final principal solutions
 are arbitrary and may be different. No cross-scope MGU identification,
 output quotient or unproved renaming is used. -/
-theorem DiagramOver.ObjectiveTwoStep.ground_actualisation_cross_order
+theorem DiagramOver.TwoStepContraction.ground_actualisation_cross_order
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     (hne : e₁ ≠ e₀)
-    (w₀₁ : δ.ObjectiveTwoStep h e₀ e₁ hne)
-    (w₁₀ : δ.ObjectiveTwoStep h e₁ e₀ hne.symm)
+    (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
+    (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm)
     (r₀₁ : w₀₁.finalDiagram.PrincipalProblemSolution)
     (r₁₀ : w₁₀.finalDiagram.PrincipalProblemSolution)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})

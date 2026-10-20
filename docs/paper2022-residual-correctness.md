@@ -12,7 +12,7 @@ This study separates two necessary bridges, neither relying on equality of untou
 
 ### 1. Actual residual ray injectivity
 
-`Paper2022ResidualIncidence.lean` proves `objectivePaper2022InstanceResidual_rayInjective`: the exact resulting `DiagramOver` of #48 has an injective map from its indexed **(edge, side)** incidence identities into its new diagram-occurrence ray ports. The proof first establishes that `PresentedDiagram.InstanceRelabelling` preserves those ports, then uses the canonical source position decoder and original ray injection. This is stronger than simple-ray-link admissibility and handles selected self-loops, new loops from parallel edges and repeated source templates. It does *not* prove the distinct, literal `TemplateSimpleRayLinks` reading of Definition 2.16.
+`ContractionRayInjectivity.lean` proves `contractEdge_rayInjective`: the exact resulting `DiagramOver` of #48 has an injective map from its indexed **(edge, side)** incidence identities into its new diagram-occurrence ray ports. The proof first establishes that `PresentedDiagram.InstanceRelabelling` preserves those ports, then uses the canonical source position decoder and original ray injection. This is stronger than simple-ray-link admissibility and handles selected self-loops, new loops from parallel edges and repeated source templates. It does *not* prove the distinct, literal `TemplateSimpleRayLinks` reading of Definition 2.16.
 
 ### 2. Common solution of the occurrence-expanded residual
 
@@ -26,9 +26,9 @@ This coherence hypothesis is **mathematically stronger** than the mere existence
 
 ### 4. Concrete vertexwise source-instance policy
 
-`Paper2022ResidualCoherence.lean` defines `paper2022VertexInstance` for the **exact** source diagram constructed in #48: identity substitution at the fused vertex; the selected principal unifier, source-reified in the original occurrence scope, at each untouched vertex. `paper2022InstanceRelabelling_coherentValue` compares the actual, possibly classically chosen source `IndexedRay` at every residual edge end with the uniquely determined ray of the same source star and finite position. There is no need to prove equality of arbitrary existentially chosen substitution *functions*, only equality of their action on every actually used source ray.
+`ContractionCorrectness.lean` defines `paper2022VertexInstance` for the **exact** source diagram constructed in #48: identity substitution at the fused vertex; the selected principal unifier, source-reified in the original occurrence scope, at each untouched vertex. `paper2022InstanceRelabelling_coherentValue` compares the actual, possibly classically chosen source `IndexedRay` at every residual edge end with the uniquely determined ray of the same source star and finite position. There is no need to prove equality of arbitrary existentially chosen substitution *functions*, only equality of their action on every actually used source ray.
 
-Combining this with #42's common solution and the generic transport gives `objectivePaper2022InstanceResidual_correct2022` for the literal nondeleting paper-style `Φ+φ` source under the stated input premises.
+Combining this with #42's common solution and the generic transport gives `contractEdge_correct2022` for the literal nondeleting paper-style `Φ+φ` source under the stated input premises.
 
 ## Source-fidelity boundaries
 
@@ -39,4 +39,4 @@ Combining this with #42's common solution and the generic transport gives `objec
 - Literal §49.33 thesis global deletion, §49.21 ambient-global free rays, set cardinality `|P(δ)|` versus indexed edge count, and the full 2022 Theorem 2.25 are still open.
 - No inference from existence of a correct residual diagram to all correct saturated diagram classes, to output multiplicities, or to hyperexecution is made.
 
-**Compiler status:** The theorems must be considered verified only after the final complete Lean build succeeds on this branch. Green CI on earlier lemmas does not certify the complete `objectivePaper2022InstanceResidual_correct2022` until its importing module builds.
+**Compiler status:** The theorems must be considered verified only after the final complete Lean build succeeds on this branch. Green CI on earlier lemmas does not certify the complete `contractEdge_correct2022` until its importing module builds.

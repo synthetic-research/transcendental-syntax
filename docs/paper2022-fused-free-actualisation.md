@@ -21,7 +21,7 @@ Both retain the position (not just the term), distinguish repeated ray values, a
 
 ### Actual 2022 Φ+φ indexed membership
 
-`Paper2022FusedFreeActualisation.lean` constructs `paper2022FusedIndexedRay`, a true `IndexedRay` of `δ.paper2022FusionRaw fused` at **source index zero**.
+`Paper2022FusedFreeActualisation.lean` constructs `paper2022FusedIndexedRay`, a true `IndexedRay` of `δ.withFusedStar fused` at **source index zero**.
 
 `paper2022FusedFreeRay_subst` identifies, for every old free endpoint ray, an actual Fin position of the correctly selected **loop/nonloop** `canonicalResidualRawStar`. It proves two facts *simultaneously*:
 

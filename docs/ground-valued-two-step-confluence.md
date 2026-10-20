@@ -14,19 +14,19 @@ The answer is **no**, under the existing repaired objective-prefix, locally ray-
 
 ## The proof
 
-The source-only Lean module `TranscendentalSyntax/Paper2022GroundValueConfluence.lean` defines `Term.Ground` and proves three structural lemmas:
+The source-only Lean module `TranscendentalSyntax/ContractionGroundValues.lean` defines `Term.Ground` and proves three structural lemmas:
 
 - `ScopedTerm.fromTerm_ground_iff`: placing a raw source term into any occurrence scope preserves and reflects groundness.
 - `Term.ground_fromTerm_toSource`: re-scoping and reifying a ground source term returns **exactly the original source term**, regardless of the chosen scope code.
 - `ScopedTerm.toSource_ground` and `ScopedTerm.ground_from_reified`: colour-preserving groundness survives arbitrary occurrence-code reification.
 
-The key one-step theorem, `DiagramOver.paper2022GroundFree_value`, uses the **real** `paper2022AllForward_freeRayTerm` disjunction. At a fused vertex, the selected MGU leaves the ground old term literally unchanged, and reification introduces no new variables. At an untouched vertex, the source template is unchanged and its re-scoped free ray has exactly the same ground source value. Both cases use the actual source port returned by `paper2022RealFreePortIso`.
+The key one-step theorem, `DiagramOver.paper2022GroundFree_value`, uses the **real** `paper2022AllForward_freeRayTerm` disjunction. At a fused vertex, the selected MGU leaves the ground old term literally unchanged, and reification introduces no new variables. At an untouched vertex, the source template is unchanged and its re-scoped free ray has exactly the same ground source value. Both cases use the actual source port returned by `contractEdgeFreePortIso`.
 
 `paper2022GroundFree_actualisation` additionally shows that **any** chosen principal residual solution returns the same ground source value on that actual port: arbitrary substitution cannot change a ground term.
 
-Next, `ObjectiveTwoStep.ground_free_value` composes the one-step theorem **twice** through the actual middle and final source diagrams of [PR #72](https://github.com/synthetic-research/transcendental-syntax/pull/72), establishing literal source-term equality and groundness at the final paired occurrence.
+Next, `TwoStepContraction.ground_free_value` composes the one-step theorem **twice** through the actual middle and final source diagrams of [PR #72](https://github.com/synthetic-research/transcendental-syntax/pull/72), establishing literal source-term equality and groundness at the final paired occurrence.
 
-Finally, `ObjectiveTwoStep.ground_actualisation_cross_order` proves the value-level diamond:
+Finally, `TwoStepContraction.ground_actualisation_cross_order` proves the value-level diamond:
 
 For any distinct original indexed graph edges `e₀ ≠ e₁`, any two proof-carrying source contraction routes in opposite order, any two chosen principal whole-final-diagram solutions, and **every originally ground free-ray occurrence `p`**, the two final **fully coloured** actualisations are equal as source terms after the separately appropriate `ScopeCode.forFin` reifications.
 
@@ -45,4 +45,4 @@ A concrete next test is a **variable-bearing free-ray counterexample**: find whe
 - Eng–Seiller, [*Multiplicative Linear Logic from a Resolution-Based Tile System* (2022)](https://arxiv.org/abs/2207.08465): Definitions 2.21–2.23, Lemma 3.17, Theorem 3.18.
 - [#30](https://github.com/synthetic-research/transcendental-syntax/issues/30): source-version correction and objective restriction ledger.
 - [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58): canonical B0 / A2 milestone tracking.
-- Proof relies only on existing source modules, including `Paper2022TwoStepOrder`, `Paper2022ActualisationValueBridge` and `ScopedGroundUnification`; no import from `FiniteModel`, new axioms, or change to underlying source semantics.
+- Proof relies only on existing source modules, including `ContractionTwoStep`, `Paper2022ActualisationValueBridge` and `ScopedGroundUnification`; no import from `FiniteModel`, new axioms, or change to underlying source semantics.

@@ -32,7 +32,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 our explicit Nat source-index convention (fused index 0; originals
 at i+1). This is a representation of Φ + φ, *not* an assertion
 about the thesis's distinct global-deleting index update. -/
-def DiagramOver.paper2022FusionRaw
+def DiagramOver.withFusedStar
     (δ : DiagramOver Ψ A) (fused : RawStar σ) : RawConstellation σ :=
   sourceIndicesWithFusedStar δ.raw fused
 
@@ -81,14 +81,14 @@ theorem DiagramOver.paper2022ToExpandedIndex_injective
 /-- Source-fidelity equality of the FULL raw indexed star: every
 source template retained by the 2022 paper-style Φ+φ inventory is
 identically present under our injection into the expanded source. -/
-theorem DiagramOver.paper2022FusionRaw_embeds
+theorem DiagramOver.withFusedStar_embeds
     (δ : DiagramOver Ψ A)
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
     (fused : RawStar σ) (i : Nat) :
     δ.occurrenceExpandedConstellation θ fused
       (δ.paper2022ToExpandedIndex i) =
-    δ.paper2022FusionRaw fused i := by
+    δ.withFusedStar fused i := by
   cases i with
   | zero => rfl
   | succ i =>
@@ -104,12 +104,12 @@ def IndexedRay.paper2022ToExpanded
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ} {i : Nat}
-    (r : IndexedRay (δ.paper2022FusionRaw fused) i) :
+    (r : IndexedRay (δ.withFusedStar fused) i) :
     IndexedRay (δ.occurrenceExpandedConstellation θ fused)
       (δ.paper2022ToExpandedIndex i) where
   count := r.count
   star := r.star
-  found := (δ.paper2022FusionRaw_embeds θ fused i).trans r.found
+  found := (δ.withFusedStar_embeds θ fused i).trans r.found
   index := r.index
 
 @[simp] theorem IndexedRay.paper2022ToExpanded_value
@@ -117,7 +117,7 @@ def IndexedRay.paper2022ToExpanded
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ} {i : Nat}
-    (r : IndexedRay (δ.paper2022FusionRaw fused) i) :
+    (r : IndexedRay (δ.withFusedStar fused) i) :
     (r.paper2022ToExpanded (θ := θ)).value = r.value := rfl
 
 @[simp] theorem IndexedRay.paper2022ToExpanded_position
@@ -125,7 +125,7 @@ def IndexedRay.paper2022ToExpanded
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ} {i : Nat}
-    (r : IndexedRay (δ.paper2022FusionRaw fused) i) :
+    (r : IndexedRay (δ.withFusedStar fused) i) :
     (r.paper2022ToExpanded (θ := θ)).index.val = r.index.val := rfl
 
 /-- The embedding also transports a source DEPENDENCY edge and its
@@ -137,7 +137,7 @@ def DependencyEdge.paper2022ToExpanded
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ}
-    (d : DependencyEdge (δ.paper2022FusionRaw fused) A) :
+    (d : DependencyEdge (δ.withFusedStar fused) A) :
     DependencyEdge (δ.occurrenceExpandedConstellation θ fused) A where
   source := δ.paper2022ToExpandedIndex d.source
   target := δ.paper2022ToExpandedIndex d.target
@@ -155,14 +155,14 @@ def GraphHomomorphism.paper2022ToExpanded
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ} {g : FiniteMultigraph}
-    (h : GraphHomomorphism (δ.paper2022FusionRaw fused) A g) :
+    (h : GraphHomomorphism (δ.withFusedStar fused) A g) :
     GraphHomomorphism (δ.occurrenceExpandedConstellation θ fused) A g where
   vertex := fun v => δ.paper2022ToExpandedIndex (h.vertex v)
   vertexDefined := by
     intro v
     have hv := h.vertexDefined v
     unfold Occurs at hv ⊢
-    rw [δ.paper2022FusionRaw_embeds θ fused]
+    rw [δ.withFusedStar_embeds θ fused]
     exact hv
   edge := fun e => (h.edge e).paper2022ToExpanded (θ := θ)
   preservesSource := by
@@ -181,7 +181,7 @@ def PresentedDiagram.paper2022ToExpanded
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ}
-    (d : PresentedDiagram (δ.paper2022FusionRaw fused) A) :
+    (d : PresentedDiagram (δ.withFusedStar fused) A) :
     PresentedDiagram (δ.occurrenceExpandedConstellation θ fused) A where
   presentation := {
     graph := d.presentation.graph

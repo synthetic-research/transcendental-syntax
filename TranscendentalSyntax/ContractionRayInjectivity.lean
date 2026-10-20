@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022DirectInstanceDescent
+import TranscendentalSyntax.ContractionResidual
 
 /-!
 # Ray-incidence injectivity of the true 2022 nondeleting residual
@@ -144,7 +144,7 @@ theorem DiagramOver.objectiveCanonicalResidual_incidenceInjective
 merely the weaker simple-link condition from the diagram carrier.
 In particular distinct surviving edge incidences never collapse to
 one ray position at a new fused vertex. -/
-theorem DiagramOver.objectivePaper2022InstanceResidual_rayInjective
+theorem DiagramOver.contractEdge_rayInjective
     {Ψ : Constellation σ}
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -153,7 +153,7 @@ theorem DiagramOver.objectivePaper2022InstanceResidual_rayInjective
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     DiagramRayInjective
-      (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u) := by
+      (δ.contractEdge hi ho hc e₀ u) := by
   exact (δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u).rayInjective
     (δ.objectiveCanonicalResidual_incidenceInjective hi ho hc e₀ u)
 

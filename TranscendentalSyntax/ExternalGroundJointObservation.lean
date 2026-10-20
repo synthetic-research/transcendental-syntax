@@ -1,5 +1,5 @@
 import TranscendentalSyntax.PrincipalActualisationObservations
-import TranscendentalSyntax.Paper2022GroundValueConfluence
+import TranscendentalSyntax.ContractionGroundValues
 
 /-!
 # Heterogeneous joint observations and two-route ground contextual adequacy
@@ -185,12 +185,12 @@ The witness η specializes ALL of that final source diagram's
 scoped variables into ONE common external Unit type. The target
 family is indexed by ORIGINAL ground ports using the verified
 two-step source free-port isomorphism. -/
-def DiagramOver.ObjectiveTwoStep.ExternalGroundJointRealisable
+def DiagramOver.TwoStepContraction.ExternalGroundJointRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep h e₀ e₁ hne)
+    (w : δ.TwoStepContraction h e₀ e₁ hne)
     (r : w.finalDiagram.PrincipalProblemSolution)
     (target : δ.GroundFreePort → ScopedTerm σ Unit) : Prop :=
   ∃ η : Fin w.finalDiagram.diagram.presentation.graph.vertexCount →
@@ -203,12 +203,12 @@ def DiagramOver.ObjectiveTwoStep.ExternalGroundJointRealisable
 is FORCED to the canonical original ground value, under ANY external
 substitution. This uses the two-step source-level ground theorem
 rather than identifying the old and new variable supplies. -/
-theorem DiagramOver.ObjectiveTwoStep.externalGround_forced
+theorem DiagramOver.TwoStepContraction.externalGround_forced
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep h e₀ e₁ hne)
+    (w : δ.TwoStepContraction h e₀ e₁ hne)
     (r : w.finalDiagram.PrincipalProblemSolution)
     (η : Fin w.finalDiagram.diagram.presentation.graph.vertexCount →
        Nat → ScopedTerm σ Unit)
@@ -262,12 +262,12 @@ ground output's literal fully coloured value.
 This is a much stronger quantification than equality for one
 selected test, and is independent of both chosen MGUs and final
 principal representative. Its target is a common external scope. -/
-theorem DiagramOver.ObjectiveTwoStep.externalGround_iff_original
+theorem DiagramOver.TwoStepContraction.externalGround_iff_original
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep h e₀ e₁ hne)
+    (w : δ.TwoStepContraction h e₀ e₁ hne)
     (r : w.finalDiagram.PrincipalProblemSolution)
     (target : δ.GroundFreePort → ScopedTerm σ Unit) :
     w.ExternalGroundJointRealisable r target ↔
@@ -289,13 +289,13 @@ The two proof-carrying routes have separate vertex variable types,
 selected edge MGUs and final principal witnesses; no unproved
 cross-scope bijection or reverse principal factorization is used.
 This is a genuine (restricted) contextual confluence theorem. -/
-theorem DiagramOver.ObjectiveTwoStep.externalGround_crossOrder_iff
+theorem DiagramOver.TwoStepContraction.externalGround_crossOrder_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     (hne : e₁ ≠ e₀)
-    (w₀₁ : δ.ObjectiveTwoStep h e₀ e₁ hne)
-    (w₁₀ : δ.ObjectiveTwoStep h e₁ e₀ hne.symm)
+    (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
+    (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm)
     (r₀₁ : w₀₁.finalDiagram.PrincipalProblemSolution)
     (r₁₀ : w₁₀.finalDiagram.PrincipalProblemSolution)
     (target : δ.GroundFreePort → ScopedTerm σ Unit) :

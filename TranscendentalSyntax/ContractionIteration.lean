@@ -1,6 +1,6 @@
 import TranscendentalSyntax.Paper2022PrefixPreservation
-import TranscendentalSyntax.Paper2022ResidualIncidence
-import TranscendentalSyntax.Paper2022ResidualCoherence
+import TranscendentalSyntax.ContractionRayInjectivity
+import TranscendentalSyntax.ContractionCorrectness
 
 /-!
 # Iterability of 2022 nondeleting objective/prefix-only fusion
@@ -21,7 +21,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-- Mathematically sufficient *state predicate* for one more objective
 source fusion (given a selected edge and principal unifier). -/
-structure DiagramOver.ObjectiveFusionReady (δ : DiagramOver Ψ A) : Prop where
+structure DiagramOver.ContractionReady (δ : DiagramOver Ψ A) : Prop where
   correct : δ.correct2022
   rayInjective : DiagramRayInjective δ
   prefixOnly : δ.ObjectivePrefixOnly
@@ -29,32 +29,32 @@ structure DiagramOver.ObjectiveFusionReady (δ : DiagramOver Ψ A) : Prop where
 /-- The exact nondeleting 2022 paper-source residual preserves all
 three assumptions of the source-level fusion construction.
 No new post-fusion proof obligation is supplied by the caller. -/
-theorem DiagramOver.ObjectiveFusionReady.closed_under_paper2022
+theorem DiagramOver.ContractionReady.contractEdge
     {δ : DiagramOver Ψ A}
-    (h : δ.ObjectiveFusionReady)
+    (h : δ.ContractionReady)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    (δ.objectivePaper2022InstanceResidualDiagramOver
-       h.rayInjective h.prefixOnly h.correct e₀ u).ObjectiveFusionReady := by
+    (δ.contractEdge
+       h.rayInjective h.prefixOnly h.correct e₀ u).ContractionReady := by
   exact {
-    correct := δ.objectivePaper2022InstanceResidual_correct2022
+    correct := δ.contractEdge_correct2022
       h.rayInjective h.prefixOnly h.correct e₀ u
-    rayInjective := δ.objectivePaper2022InstanceResidual_rayInjective
+    rayInjective := δ.contractEdge_rayInjective
       h.rayInjective h.prefixOnly h.correct e₀ u
-    prefixOnly := δ.objectivePaper2022InstanceResidual_prefixOnly
+    prefixOnly := δ.contractEdge_prefixOnly
       h.rayInjective h.prefixOnly h.correct e₀ u
   }
 
 /-- Exact indexed-EDGE count of the canonical residual is one fewer,
 including when different edges encode duplicate underlying equations.
 This is NOT the paper's ambiguous cardinality of the *set* P(δ). -/
-theorem DiagramOver.objectivePaper2022Residual_edgeCount
+theorem DiagramOver.contractEdge_edgeCount
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    (δ.objectivePaper2022InstanceResidualDiagramOver
+    (δ.contractEdge
       hi ho hc e₀ u).diagram.presentation.graph.edgeCount =
         δ.diagram.presentation.graph.edgeCount - 1 := by
   change
@@ -69,16 +69,16 @@ theorem DiagramOver.objectivePaper2022Residual_edgeCount
 count whenever a selected edge exists. This is a natural well-founded
 measure for *conditional* iterated reduction, not a proof of the
 paper's printed set-cardinality iteration statement. -/
-theorem DiagramOver.objectivePaper2022Residual_edgeCount_lt
+theorem DiagramOver.contractEdge_edgeCount_lt
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    (δ.objectivePaper2022InstanceResidualDiagramOver
+    (δ.contractEdge
       hi ho hc e₀ u).diagram.presentation.graph.edgeCount <
         δ.diagram.presentation.graph.edgeCount := by
-  rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u]
+  rw [δ.contractEdge_edgeCount hi ho hc e₀ u]
   exact Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) e₀.isLt) (by decide)
 
 end TranscendentalSyntax.SourceStellar

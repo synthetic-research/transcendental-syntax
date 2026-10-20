@@ -6,7 +6,7 @@ This is the first deliverable that #82 (§5) asks for: which module and declarat
 - a map from the sources' notions and claims to canonical Lean declarations (§2);
 - a precise account of the diagram-domain variants (§3).
 
-The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026, except for the `Correspondence` rename. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds a row for the one module batch 1 created, `PrincipalUnification`.
+The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026, except for the `Correspondence` rename, and batch 2's renames the same day (#87). §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds a row for the one module batch 1 created, `PrincipalUnification`.
 
 ## 1. Roles
 
@@ -46,7 +46,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | ES2022 Defs 2.14, 2.16; ES2020 Defs 16, 18; thesis §§49.10, 49.16 | `FiniteMultigraph`, `GraphHomomorphism`, `DiagramPresentation`, `SimpleRayLinks`, `PresentedDiagram` (`Diagrams`); `DiagramOver`, `SourceDiagram` (`DiagramQuotient`) | Defined, with ray ports indexed by occurrence. §3 compares the other readings. |
 | ES2022 Def 2.16 (graphs up to renaming); thesis §49.20 | `DiagramIso`, `DiagramClass` (`DiagramIsomorphism`); `DiagramOverIso` (`DiagramQuotient`) | Defined. Graphs are undirected, so an isomorphism may reverse an edge. |
 | ES2022 Notation 2.18; ES2020 Notation 19; thesis §49.21 | `FreePort`, `DiagramClosed`, `SourceDiagram.closed` (`FreeRays`) | Defined per occurrence and ray position. The printed reading, indexed by template, merges the free rays of repeated occurrences, whose values can differ (`RepeatedOccurrenceFreeRays`). |
-| ES2022 Def 2.19, Prop 2.20; ES2020 Def 23; thesis §§49.23–49.24 | `SourceExtension`, `sourceExtension_preorder`, `StructurallySaturated` (`Extension`) | Prop 2.20 proved. What saturation means depends on the reading (§3). |
+| ES2022 Def 2.19, Prop 2.20; ES2020 Def 23; thesis §§49.23–49.24 | `SourceExtension`, `sourceExtension_preorder`, `StructurallySaturated` (`DiagramExtension`) | Prop 2.20 proved. What saturation means depends on the reading (§3). |
 
 ### Equations, correctness and actualisation
 
@@ -75,11 +75,11 @@ Each row names a source notion or claim, its canonical declarations with their m
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
 | Thesis §49.30 (fusion of two stars); ES2022 Figure 15 | `DiagramOver.fusedStarRay` (`FusionStar`); `DiagramOver.loopFusedRay` (`FusionLoop`) | Defined inside a diagram, with variables scoped by occurrence. Associativity (thesis §49.32) is not formalised. |
-| ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`EquationReduction`); `FiniteMultigraph.contractToFinite` (`ContractionFinIndexTotal`); `DiagramOver.paper2022FusionRaw` (`Paper2022FusionEmbedding`); `DiagramOver.objectivePaper2022InstanceResidualDiagramOver` (`Paper2022DirectInstanceDescent`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. |
-| Properties of one step | `DiagramOver.objectivePaper2022InstanceResidual_correct2022` (`Paper2022ResidualCoherence`); `DiagramOver.objectivePaper2022InstanceResidual_rayInjective` (`Paper2022ResidualIncidence`); `DiagramOver.ObjectiveFusionReady.closed_under_paper2022`, `DiagramOver.objectivePaper2022Residual_edgeCount_lt` (`Paper2022ObjectiveFusionReady`) | Proved on the same inputs. The result is again correct, ray-injective and objective, and has one edge fewer. |
-| ES2022 Lemma 2.24; thesis §49.37 | `ScopedEquation.familySolvable_fusionRemainder_iff` (`EquationReduction`); `DiagramOver.paper2022RealFreePortIso` (`Paper2022RealFreePortIso`) | The equation and free-port parts are proved, on the same inputs. Open: the values at corresponding free ports, across the old and new variable scopes (#58 A2, #61; draft #68). |
-| ES2022 Thm 2.25; thesis §49.38 | `DiagramOver.paper2022Residual_one_edge_actualisation` (`Paper2022PrincipalResidual`); `DiagramOver.ObjectiveTwoStep.ground_actualisation_cross_order` (`Paper2022GroundValueConfluence`) | Proved for diagrams with one edge, and for ground free rays across two steps in either order. Open: the induction down to zero edges (#58 A3). |
-| Thesis §§49.35–49.36 (termination and confluence of contraction) | `DiagramOver.objectivePaper2022Residual_edgeCount_lt`; `DiagramOver.objectiveTwoOrders_exist` (`Paper2022TwoStepOrder`); `EquationOrderIndependence.any_two_first_choices_coherent`, `DiagramOver.sourceEquationOrders_actualisations_coherent` (`EquationOrderIndependence`) | Partly proved: <ul><li>each step removes an edge;</li><li>two steps can be taken in either order, with a free-port bijection between the results, assuming `SingleEquationMGUExists`;</li><li>for the equations alone, any solving order gives results that are instances of each other.</li></ul> Open: confluence in general. |
+| ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`EquationReduction`); `FiniteMultigraph.contractToFinite` (`ContractionFinIndexTotal`); `DiagramOver.withFusedStar` (`ContractionConstellation`); `DiagramOver.contractEdge` (`ContractionResidual`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. |
+| Properties of one step | `DiagramOver.contractEdge_correct2022` (`ContractionCorrectness`); `DiagramOver.contractEdge_rayInjective` (`ContractionRayInjectivity`); `DiagramOver.ContractionReady.contractEdge`, `DiagramOver.contractEdge_edgeCount_lt` (`ContractionIteration`) | Proved on the same inputs. The result is again correct, ray-injective and objective, and has one edge fewer. |
+| ES2022 Lemma 2.24; thesis §49.37 | `ScopedEquation.familySolvable_fusionRemainder_iff` (`EquationReduction`); `DiagramOver.contractEdgeFreePortIso` (`ContractionFreePorts`) | The equation and free-port parts are proved, on the same inputs. Open: the values at corresponding free ports, across the old and new variable scopes (#58 A2, #61; draft #68). |
+| ES2022 Thm 2.25; thesis §49.38 | `DiagramOver.paper2022Residual_one_edge_actualisation` (`ContractionPrincipalSolution`); `DiagramOver.TwoStepContraction.ground_actualisation_cross_order` (`ContractionGroundValues`) | Proved for diagrams with one edge, and for ground free rays across two steps in either order. Open: the induction down to zero edges (#58 A3). |
+| Thesis §§49.35–49.36 (termination and confluence of contraction) | `DiagramOver.contractEdge_edgeCount_lt`; `DiagramOver.objectiveTwoOrders_exist` (`ContractionTwoStep`); `EquationOrderIndependence.any_two_first_choices_coherent`, `DiagramOver.sourceEquationOrders_actualisations_coherent` (`EquationOrderIndependence`) | Partly proved: <ul><li>each step removes an edge;</li><li>two steps can be taken in either order, with a free-port bijection between the results, assuming `SingleEquationMGUExists`;</li><li>for the equations alone, any solving order gives results that are instances of each other.</li></ul> Open: confluence in general. |
 
 ### Observations
 
@@ -343,7 +343,7 @@ There is one row per module, grouped by responsibility.
 
 Each batch keeps every theorem statement, and the import and boundary checks guard each move. Whether a batch waits for the open PRs (#65, #67, #68, #69, #77) depends on what it renames:
 - **Batch 1 changes module names and a small set of qualified declaration names, but does not change mathematical statements, so it did not wait.** Of the cited open PRs, #65 needs two import replacements (`Correctness` and `Duality`) and #67 needs one (`Correctness`). The qualified declaration migrations are listed below; consumers using those old names must update them.
-- **Batch 2 renames declarations that #68 uses 81 times and #77 26 times, so it waits for both.**
+- **Batch 2 renames declarations that #68 uses 81 times and #77 26 times. It did not wait either.** Those PRs apply the replacements below when they rebase.
 
 The open PRs need rebasing to merge anyway, since they predate #79 and #80.
 
@@ -407,9 +407,7 @@ No open PR edits these files, so the header changes went first (#84).
 
 ### Batch 2: the public contraction API (#82 P1)
 
-This batch waits for two things:
-- the A2 interface settling;
-- agreement on the step contract below.
+Applied on 20 October 2026 in #87, without waiting for #68 or #77. No statement changes, so A2 can state its results in the new names. The step record below is not part of #87; it comes next.
 
 The names follow the thesis: contraction for the step on a diagram, fusion for the merge of two stars. This was proposed on #82 ([comment](https://github.com/synthetic-research/transcendental-syntax/issues/82#issuecomment-6275174142)) and agreed in the review of this document.
 
@@ -436,6 +434,69 @@ The glossary gains one line: ES2022's fusion (Def 2.22) is the thesis's diagram 
 | `DiagramOver.ObjectiveFusionReady.closed_under_paper2022` | `DiagramOver.ContractionReady.contractEdge` |
 | `DiagramOver.paper2022RealFreePortIso` | `DiagramOver.contractEdgeFreePortIso` |
 | `DiagramOver.ObjectiveTwoStep` | `DiagramOver.TwoStepContraction` |
+
+#### Qualified declaration names affected by batch 2
+
+These are all 36 public declarations whose fully qualified names changed in #87, found by comparing every declaration of the library before and after. Names are relative to `TranscendentalSyntax.SourceStellar`. No statement changed, the number of declarations is the same, and no compatibility aliases are added.
+
+| Before #87 | After #87 |
+| --- | --- |
+| `DiagramOver.ObjectiveFusionReady` | `DiagramOver.ContractionReady` |
+| `DiagramOver.ObjectiveFusionReady.closed_under_paper2022` | `DiagramOver.ContractionReady.contractEdge` |
+| `DiagramOver.ObjectiveFusionReady.correct` | `DiagramOver.ContractionReady.correct` |
+| `DiagramOver.ObjectiveFusionReady.mk` | `DiagramOver.ContractionReady.mk` |
+| `DiagramOver.ObjectiveFusionReady.prefixOnly` | `DiagramOver.ContractionReady.prefixOnly` |
+| `DiagramOver.ObjectiveFusionReady.rayInjective` | `DiagramOver.ContractionReady.rayInjective` |
+| `DiagramOver.ObjectiveTwoStep` | `DiagramOver.TwoStepContraction` |
+| `DiagramOver.ObjectiveTwoStep.ExternalGroundJointRealisable` | `DiagramOver.TwoStepContraction.ExternalGroundJointRealisable` |
+| `DiagramOver.ObjectiveTwoStep.crossOrderFreePortIso` | `DiagramOver.TwoStepContraction.crossOrderFreePortIso` |
+| `DiagramOver.ObjectiveTwoStep.crossOrder_original_provenance` | `DiagramOver.TwoStepContraction.crossOrder_original_provenance` |
+| `DiagramOver.ObjectiveTwoStep.exists_for_order` | `DiagramOver.TwoStepContraction.exists_for_order` |
+| `DiagramOver.ObjectiveTwoStep.externalGround_crossOrder_iff` | `DiagramOver.TwoStepContraction.externalGround_crossOrder_iff` |
+| `DiagramOver.ObjectiveTwoStep.externalGround_forced` | `DiagramOver.TwoStepContraction.externalGround_forced` |
+| `DiagramOver.ObjectiveTwoStep.externalGround_iff_original` | `DiagramOver.TwoStepContraction.externalGround_iff_original` |
+| `DiagramOver.ObjectiveTwoStep.finalDiagram` | `DiagramOver.TwoStepContraction.finalDiagram` |
+| `DiagramOver.ObjectiveTwoStep.final_edgeCount` | `DiagramOver.TwoStepContraction.final_edgeCount` |
+| `DiagramOver.ObjectiveTwoStep.final_ready` | `DiagramOver.TwoStepContraction.final_ready` |
+| `DiagramOver.ObjectiveTwoStep.first` | `DiagramOver.TwoStepContraction.first` |
+| `DiagramOver.ObjectiveTwoStep.freePortIso` | `DiagramOver.TwoStepContraction.freePortIso` |
+| `DiagramOver.ObjectiveTwoStep.free_port_no_loss_no_duplication` | `DiagramOver.TwoStepContraction.free_port_no_loss_no_duplication` |
+| `DiagramOver.ObjectiveTwoStep.ground_actualisation_cross_order` | `DiagramOver.TwoStepContraction.ground_actualisation_cross_order` |
+| `DiagramOver.ObjectiveTwoStep.ground_free_value` | `DiagramOver.TwoStepContraction.ground_free_value` |
+| `DiagramOver.ObjectiveTwoStep.middle` | `DiagramOver.TwoStepContraction.middle` |
+| `DiagramOver.ObjectiveTwoStep.middle_ready` | `DiagramOver.TwoStepContraction.middle_ready` |
+| `DiagramOver.ObjectiveTwoStep.mk` | `DiagramOver.TwoStepContraction.mk` |
+| `DiagramOver.ObjectiveTwoStep.second` | `DiagramOver.TwoStepContraction.second` |
+| `DiagramOver.objectivePaper2022InstanceResidualDiagramOver` | `DiagramOver.contractEdge` |
+| `DiagramOver.objectivePaper2022InstanceResidualPresentedDiagram` | `DiagramOver.contractEdgePresentedDiagram` |
+| `DiagramOver.objectivePaper2022InstanceResidual_correct2022` | `DiagramOver.contractEdge_correct2022` |
+| `DiagramOver.objectivePaper2022InstanceResidual_prefixOnly` | `DiagramOver.contractEdge_prefixOnly` |
+| `DiagramOver.objectivePaper2022InstanceResidual_rayInjective` | `DiagramOver.contractEdge_rayInjective` |
+| `DiagramOver.objectivePaper2022Residual_edgeCount` | `DiagramOver.contractEdge_edgeCount` |
+| `DiagramOver.objectivePaper2022Residual_edgeCount_lt` | `DiagramOver.contractEdge_edgeCount_lt` |
+| `DiagramOver.paper2022FusionRaw` | `DiagramOver.withFusedStar` |
+| `DiagramOver.paper2022FusionRaw_embeds` | `DiagramOver.withFusedStar_embeds` |
+| `DiagramOver.paper2022RealFreePortIso` | `DiagramOver.contractEdgeFreePortIso` |
+
+A branch written against the old names can be updated mechanically:
+
+```sh
+git grep -lE 'Paper2022(FusionEmbedding|DirectInstanceDescent|ResidualCoherence|ResidualIncidence|ObjectiveFusionReady|RealFreePortIso|PrincipalResidual|TwoStepOrder|GroundValueConfluence)|TranscendentalSyntax\.Extension|objectivePaper2022InstanceResidual|objectivePaper2022Residual_edgeCount|paper2022FusionRaw|ObjectiveFusionReady|paper2022RealFreePortIso|ObjectiveTwoStep|closed_under_paper2022' -- '*.lean' |
+  xargs perl -pi -e '
+    s/\bPaper2022FusionEmbedding\b/ContractionConstellation/g; s/\bPaper2022DirectInstanceDescent\b/ContractionResidual/g;
+    s/\bPaper2022ResidualCoherence\b/ContractionCorrectness/g; s/\bPaper2022ResidualIncidence\b/ContractionRayInjectivity/g;
+    s/\bPaper2022ObjectiveFusionReady\b/ContractionIteration/g; s/\bPaper2022RealFreePortIso\b/ContractionFreePorts/g;
+    s/\bPaper2022PrincipalResidual\b/ContractionPrincipalSolution/g; s/\bPaper2022TwoStepOrder\b/ContractionTwoStep/g;
+    s/\bPaper2022GroundValueConfluence\b/ContractionGroundValues/g; s/\bTranscendentalSyntax\.Extension\b/TranscendentalSyntax.DiagramExtension/g;
+    s/\bclosed_under_paper2022\b/contractEdge/g;
+    s/\bobjectivePaper2022InstanceResidualDiagramOver\b/contractEdge/g;
+    s/\bobjectivePaper2022InstanceResidualPresentedDiagram\b/contractEdgePresentedDiagram/g;
+    s/\bobjectivePaper2022InstanceResidual_(correct2022|rayInjective|prefixOnly)\b/contractEdge_$1/g;
+    s/\bobjectivePaper2022Residual_edgeCount(_lt)?\b/contractEdge_edgeCount$1/g;
+    s/\bpaper2022FusionRaw(_embeds)?\b/withFusedStar$1/g;
+    s/\bObjectiveFusionReady\b/ContractionReady/g; s/\bpaper2022RealFreePortIso\b/contractEdgeFreePortIso/g;
+    s/\bObjectiveTwoStep\b/TwoStepContraction/g'
+```
 
 The edition and the fragment stay visible:
 - the hypotheses `hi`, `ho` and `hc` remain in every signature;
@@ -464,7 +525,7 @@ structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
   - the objective fragment of ES2022 p. 9.
 
   The result lies in ES2022's nondeleting Φ+φ, and the docstrings say so.
-- **Existing code already fits.** `DiagramOver.ObjectiveTwoStep` is such a record for two steps: it holds two unifiers and defines the middle and final diagrams. It would become two composed steps.
+- **Existing code already fits.** `DiagramOver.TwoStepContraction` (formerly `ObjectiveTwoStep`) is such a record for two steps: it holds two unifiers and defines the middle and final diagrams. It would become two composed steps.
 - **No path type yet.** The induction to zero edges can recurse on the edge count, using `target_edgeCount_lt`.
 
 ### Batch 3: consolidation (#82 P2)
@@ -489,11 +550,11 @@ None of these is a theorem implied by another. Each is an interface or a constru
 | `DiagramOver.CanonicalCertifiedResidualGates` (`CertifiedResidualTwoGates`) | Interface | The same construction. Its only user is the next row. |
 | `DiagramOver.CanonicalObjectivePortReflection` (`CertifiedObjectivePrefixReduction`) | Interface | The same construction, which proves port reflection for the traced rays. Nothing uses it. |
 | `DiagramOver.canonicalRetainedSourceRay`, `DiagramOver.nonloopRetainedSourceRayAtOldPort`, `DiagramOver.loopRetainedSourceRayAtOldPort` (`CanonicalRetainedEdgeRouting`) | Construction: rays routed by old port, with no proved port guarantee | <ul><li>**Replacement:** the traced rays, `DiagramOver.canonicalTracedRetainedRay` (`CanonicalTracedRetainedRays`), with `DiagramOver.canonicalTracedRetainedRay_port`, under which each new position decodes to its old port, and `DiagramOver.canonicalTracedRetainedRay_reflectsOldPort`.</li><li>**Uses:** every use of the routed rays is inside the first row's structure.</li><li>**Not a replacement:** the value-certified rays, `DiagramOver.canonicalValueCertifiedRetainedRay`. They have the same value but may sit at a duplicate position.</li></ul> |
-| `DiagramOver.objectivePaper2022ResidualDiagramOver` and its presentation (`Paper2022StrictDescent`) | Construction under the premise `DiagramOver.Paper2022UntouchedStable` | <ul><li>**Replacement:** the more general `DiagramOver.objectivePaper2022InstanceResidualDiagramOver` (#48), which needs no such premise and lands in the same constellation.</li><li>**No equivalence claimed:** no theorem says the two diagrams agree when the premise holds.</li><li>**Uses:** nothing uses the restricted construction.</li></ul> |
+| `DiagramOver.objectivePaper2022ResidualDiagramOver` and its presentation (`Paper2022StrictDescent`) | Construction under the premise `DiagramOver.Paper2022UntouchedStable` | <ul><li>**Replacement:** the more general `DiagramOver.contractEdge` (#48), which needs no such premise and lands in the same constellation.</li><li>**No equivalence claimed:** no theorem says the two diagrams agree when the premise holds.</li><li>**Uses:** nothing uses the restricted construction.</li></ul> |
 
 #81 already deletes two modules on the same terms:
 - **`CanonicalPortTraceInjectivity`.** Its injectivity theorems are about port maps defined only in that module (`DiagramOver.nonloopSourcePortOriginal` and its loop counterpart). `DiagramOver.canonicalPortDecode_injective_on_some` (`Paper2022PortDecoderUnique`) proves the injectivity that the residual diagram actually uses, for the decoder.
-- **`FusionConstellation`.** Its shifted constellations are a retired construction. `DiagramOver.paper2022FusionRaw`, with the canonical fused star, does the job now, and no equivalence is claimed.
+- **`FusionConstellation`.** Its shifted constellations are a retired construction. `DiagramOver.withFusedStar`, with the canonical fused star, does the job now, and no equivalence is claimed.
 
 ### Kept although nothing uses them
 

@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ScopedElementaryUnification
-import TranscendentalSyntax.Paper2022PrincipalResidual
+import TranscendentalSyntax.ContractionPrincipalSolution
 
 /-!
 # Full MGU-existence theorem for nullary signatures
@@ -108,7 +108,7 @@ theorem DiagramOver.paper2022Residual_principal_nullary
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hz : σ.Nullary) :
     Nonempty
-      (δ.objectivePaper2022InstanceResidualDiagramOver
+      (δ.contractEdge
         hi ho hc e₀ u).PrincipalProblemSolution :=
   δ.paper2022Residual_principal_of_singleMGU
     hi ho hc e₀ u (ScopedEquation.singleMGUExists_of_nullary hz)

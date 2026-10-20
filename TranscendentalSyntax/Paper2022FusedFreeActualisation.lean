@@ -2,7 +2,7 @@ import TranscendentalSyntax.FusionFreeRayValues
 import TranscendentalSyntax.CanonicalPortDecoder
 import TranscendentalSyntax.CanonicalResidualDiagramObligations
 import TranscendentalSyntax.ContractionFinIndexTotal
-import TranscendentalSyntax.Paper2022FusionEmbedding
+import TranscendentalSyntax.ContractionConstellation
 
 /-!
 # An actualisation square at the literal 2022 Φ+φ source
@@ -34,7 +34,7 @@ def DiagramOver.paper2022FusedIndexedRay
     (δ : DiagramOver Ψ A)
     (fused : RawStar σ)
     (j : Fin fused.1) :
-    IndexedRay (δ.paper2022FusionRaw fused) 0 where
+    IndexedRay (δ.withFusedStar fused) 0 where
   count := fused.1
   star := fused.2
   found := rfl

@@ -4,7 +4,7 @@
 
 ## Research question
 
-For a correct, locally ray-injective, objective-prefix diagram `δ`, select a link `e₀` and its principal old-scope edge unifier `u`. Let `Δ` be the genuine ES2022 Definition 2.22 nondeleting `Φ+φ` residual diagram. The already proved `paper2022RealFreePortIso` gives a bijection between original free occurrence ports and actual free ports of `Δ`, including loops, parallel surviving links and repeated templates.
+For a correct, locally ray-injective, objective-prefix diagram `δ`, select a link `e₀` and its principal old-scope edge unifier `u`. Let `Δ` be the genuine ES2022 Definition 2.22 nondeleting `Φ+φ` residual diagram. The already proved `contractEdgeFreePortIso` gives a bijection between original free occurrence ports and actual free ports of `Δ`, including loops, parallel surviving links and repeated templates.
 
 Does that indexed bijection determine *coloured ray values*, and how does a principal solution of the **new** diagram evaluate them?
 
@@ -33,7 +33,7 @@ and holds for every fully coloured source constructor, including nested signed c
 
 ## Genuine free-port value results
 
-Let `p` be an originally free occurrence and `q = paper2022RealFreePortIso.forward p` its **specific real** residual free occurrence (not an existential auxiliary ray).
+Let `p` be an originally free occurrence and `q = contractEdgeFreePortIso.forward p` its **specific real** residual free occurrence (not an existential auxiliary ray).
 
 **Selected endpoint.** When `p` belongs to either selected edge endpoint, the new raw ray satisfies, as an equality in `ScopedTerm σ (Fin Δ.vertexCount)`,
 

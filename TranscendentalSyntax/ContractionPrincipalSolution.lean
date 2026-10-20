@@ -1,6 +1,6 @@
 import TranscendentalSyntax.FinitePrincipalMGUExistence
-import TranscendentalSyntax.Paper2022ObjectiveFusionReady
-import TranscendentalSyntax.Paper2022RealFreePortIso
+import TranscendentalSyntax.ContractionIteration
+import TranscendentalSyntax.ContractionFreePorts
 
 /-!
 # Principal solutions of the actual 2022 Φ+φ residual
@@ -43,14 +43,14 @@ theorem DiagramOver.paper2022Residual_principal_of_singleMGU
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
-      (Fin (δ.objectivePaper2022InstanceResidualDiagramOver
+      (Fin (δ.contractEdge
         hi ho hc e₀ u).diagram.presentation.graph.vertexCount)) :
     Nonempty
-      (δ.objectivePaper2022InstanceResidualDiagramOver
+      (δ.contractEdge
         hi ho hc e₀ u).PrincipalProblemSolution :=
-  (δ.objectivePaper2022InstanceResidualDiagramOver
+  (δ.contractEdge
      hi ho hc e₀ u).principalProblemSolution_exists_of_singleMGU
-      (δ.objectivePaper2022InstanceResidual_correct2022
+      (δ.contractEdge_correct2022
         hi ho hc e₀ u) hMGU
 
 /-- For a source diagram with exactly ONE selected graph edge,
@@ -90,11 +90,11 @@ noncomputable def DiagramOver.paper2022Residual_principal_of_one_edge
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hcount : δ.diagram.presentation.graph.edgeCount = 1) :
-    (δ.objectivePaper2022InstanceResidualDiagramOver
+    (δ.contractEdge
       hi ho hc e₀ u).PrincipalProblemSolution := by
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let Δ := δ.contractEdge hi ho hc e₀ u
   have hzero : Δ.diagram.presentation.graph.edgeCount = 0 := by
-    rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u, hcount]
+    rw [δ.contractEdge_edgeCount hi ho hc e₀ u, hcount]
   exact DiagramOver.PrincipalProblemSolution.ofNoEdges Δ hzero
 
 /-- An exact one-edge terminal principal-actualisation equation on
@@ -116,18 +116,18 @@ theorem DiagramOver.paper2022Residual_one_edge_actualisation
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hcount : δ.diagram.presentation.graph.edgeCount = 1)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
-    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    let Δ := δ.contractEdge hi ho hc e₀ u
+    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
     (δ.paper2022Residual_principal_of_one_edge
        hi ho hc e₀ u hcount).actualisation q =
       Δ.freeRayTerm q := by
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
-  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  let Δ := δ.contractEdge hi ho hc e₀ u
+  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
   change (DiagramOver.PrincipalProblemSolution.ofNoEdges
       Δ (by
-        rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u, hcount])).actualisation q = Δ.freeRayTerm q
+        rw [δ.contractEdge_edgeCount hi ho hc e₀ u, hcount])).actualisation q = Δ.freeRayTerm q
   exact DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation Δ
     (by
-      rw [δ.objectivePaper2022Residual_edgeCount hi ho hc e₀ u, hcount]) q
+      rw [δ.contractEdge_edgeCount hi ho hc e₀ u, hcount]) q
 
 end TranscendentalSyntax.SourceStellar

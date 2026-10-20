@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022FusionEmbedding
+import TranscendentalSyntax.ContractionConstellation
 import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
 
 /-!
@@ -135,7 +135,7 @@ theorem DiagramOver.paper2022_rawStarAgreement_iff
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
     (∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
-      δ.paper2022FusionRaw (δ.canonicalResidualRawStar e₀ θ)
+      δ.withFusedStar (δ.canonicalResidualRawStar e₀ θ)
         (δ.shiftedContractionVertexLabel e₀ w) =
       δ.canonicalResidualConstellation e₀ θ
         (δ.occurrenceContractedVertexLabel e₀ w)) ↔
@@ -146,7 +146,7 @@ theorem DiagramOver.paper2022_rawStarAgreement_iff
     have hL :
         δ.raw (δ.diagram.presentation.map.vertex v) =
         some (δ.substitutedOccurrenceRawStar v θ) := by
-      simpa [DiagramOver.paper2022FusionRaw,
+      simpa [DiagramOver.withFusedStar,
         DiagramOver.canonicalResidualConstellation,
         DiagramOver.shiftedContractionVertexLabel,
         DiagramOver.occurrenceContractedVertexLabel,
@@ -185,7 +185,7 @@ noncomputable def DiagramOver.objectivePaper2022ResidualPresentedDiagram
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hstable : δ.Paper2022UntouchedStable e₀ u.substitution) :
     PresentedDiagram
-      (δ.paper2022FusionRaw
+      (δ.withFusedStar
         (δ.canonicalResidualRawStar e₀ u.substitution)) A := by
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
@@ -199,7 +199,7 @@ noncomputable def DiagramOver.objectivePaper2022ResidualPresentedDiagram
     intro v
     rfl
   have hstar : ∀ v : Fin indices.vertexCount,
-      (δ.paper2022FusionRaw
+      (δ.withFusedStar
         (δ.canonicalResidualRawStar e₀ u.substitution)) (label v) =
       (δ.canonicalResidualConstellation e₀ u.substitution)
         (d.presentation.map.vertex v) := by
@@ -221,7 +221,7 @@ noncomputable def DiagramOver.objectivePaper2022ResidualDiagramOver
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hstable : δ.Paper2022UntouchedStable e₀ u.substitution) :
     DiagramOver
-      (quotientOfRaw (δ.paper2022FusionRaw
+      (quotientOfRaw (δ.withFusedStar
         (δ.canonicalResidualRawStar e₀ u.substitution))) A :=
   presentedDiagramOver
     (δ.objectivePaper2022ResidualPresentedDiagram hi ho hc e₀ u hstable)

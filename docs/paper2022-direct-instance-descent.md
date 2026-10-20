@@ -21,12 +21,12 @@ The question is whether the actual canonical residual from #42 descends to the *
 
 These cases cover a selected self-loop, a non-loop, remaining old parallel edges becoming new loops, and repeated source templates. No untouched-star equality or shared template-level α-renaming hypothesis is used.
 
-`Paper2022DirectInstanceDescent.lean` assembles these witnesses into `DiagramOver.objectivePaper2022InstanceRelabelling`. Merged #47's `PresentedDiagram.InstanceRelabelling.toPresentedDiagram` derives all residual `Dual` edges and the connected, simple-ray-link source graph; `toDiagramOver` registers the genuine diagram over the **literal 2022 Φ+φ alpha quotient**.
+`ContractionResidual.lean` assembles these witnesses into `DiagramOver.objectivePaper2022InstanceRelabelling`. Merged #47's `PresentedDiagram.InstanceRelabelling.toPresentedDiagram` derives all residual `Dual` edges and the connected, simple-ray-link source graph; `toDiagramOver` registers the genuine diagram over the **literal 2022 Φ+φ alpha quotient**.
 
 The two public output definitions are:
 
-- `objectivePaper2022InstanceResidualPresentedDiagram` — a `PresentedDiagram` over `δ.paper2022FusionRaw (δ.canonicalResidualRawStar e₀ u.substitution)`.
-- `objectivePaper2022InstanceResidualDiagramOver` — the corresponding actual `DiagramOver (quotientOfRaw ...)`.
+- `contractEdgePresentedDiagram` — a `PresentedDiagram` over `δ.withFusedStar (δ.canonicalResidualRawStar e₀ u.substitution)`.
+- `contractEdge` — the corresponding actual `DiagramOver (quotientOfRaw ...)`.
 
 ### Exact input assumptions
 
@@ -52,4 +52,4 @@ The strongest justified conclusion is therefore **direct source-diagram existenc
 
 ## Next proof gate
 
-Prove, on this exact constructed `objectivePaper2022InstanceResidualDiagramOver`, (1) residual ray injectivity, (2) residual prefix-only syntax, (3) residual `correct2022` with a common solution (as opposed to independent `Dual` witnesses), and (4) actualisation/free-ray correspondence. Avoid reintroducing the discarded raw-star stability assumptions. Continue tracking the source-version and equation-multiplicity distinctions in issue #30.
+Prove, on this exact constructed `contractEdge`, (1) residual ray injectivity, (2) residual prefix-only syntax, (3) residual `correct2022` with a common solution (as opposed to independent `Dual` witnesses), and (4) actualisation/free-ray correspondence. Avoid reintroducing the discarded raw-star stability assumptions. Continue tracking the source-version and equation-multiplicity distinctions in issue #30.

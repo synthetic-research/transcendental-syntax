@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Paper2022FusedFreeActualisation
-import TranscendentalSyntax.Paper2022ResidualIncidence
+import TranscendentalSyntax.ContractionRayInjectivity
 
 /-!
 # Distinguishing a source free ray from a free contracted port
@@ -34,11 +34,11 @@ theorem DiagramOver.paper2022Residual_endPort_decodes
     (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount)
     (side : Bool) :
     let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let Δ := δ.contractEdge hi ho hc e₀ u
     δ.canonicalPortDecode e₀ indices (Δ.portAtEdgeSide e side) =
       some (δ.portAtEdgeSide (indices.edge.forward e).val side) := by
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let Δ := δ.contractEdge hi ho hc e₀ u
   let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
   let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
   change δ.canonicalPortDecode e₀ indices
@@ -75,17 +75,17 @@ theorem DiagramOver.paper2022Residual_free_of_decodes
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (q : RayPort
-      (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u).diagram.presentation.graph)
+      (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph)
     (hq : PortAvailable
-      (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u) q)
+      (δ.contractEdge hi ho hc e₀ u) q)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
     (hdecode : δ.canonicalPortDecode e₀
       (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀) q =
         some p.val) :
     FreePort
-      (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u) q := by
+      (δ.contractEdge hi ho hc e₀ u) q := by
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let Δ := δ.contractEdge hi ho hc e₀ u
   refine ⟨hq, ?_⟩
   rintro ⟨e, he⟩
   have hends := δ.paper2022Residual_endPort_decodes hi ho hc e₀ u
@@ -120,7 +120,7 @@ theorem DiagramOver.paper2022Residual_fusedVertexLabel
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let Δ := δ.contractEdge hi ho hc e₀ u
     Δ.diagram.presentation.map.vertex (indices.vertex.backward (.inr ())) = 0 := by
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   change δ.shiftedContractionVertexLabel e₀
@@ -148,10 +148,10 @@ theorem DiagramOver.paper2022FusedFreeRay_is_free
     (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀) :
     let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let Δ := δ.contractEdge hi ho hc e₀ u
     ∃ q : {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q},
       δ.canonicalPortDecode e₀ indices q.val = some p.val ∧
-      ∃ r : IndexedRay (δ.paper2022FusionRaw
+      ∃ r : IndexedRay (δ.withFusedStar
           (δ.canonicalResidualRawStar e₀ u.substitution)) 0,
         r.index.val = q.val.position ∧
         r.value = (ScopedTerm.subst u.substitution
@@ -159,7 +159,7 @@ theorem DiagramOver.paper2022FusedFreeRay_is_free
             (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
   classical
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let Δ := δ.contractEdge hi ho hc e₀ u
   let fused := δ.canonicalResidualRawStar e₀ u.substitution
   obtain ⟨j, hdecode, hvalue⟩ :=
     δ.paper2022FusedFreeRay_selectedPrincipal e₀ u p hv
@@ -169,7 +169,7 @@ theorem DiagramOver.paper2022FusedFreeRay_is_free
     δ.paper2022Residual_fusedVertexLabel hi ho hc e₀ u
   have havailable : PortAvailable Δ q := by
     refine ⟨alphaClassOfRaw fused, ?_, ?_⟩
-    · change (quotientOfRaw (δ.paper2022FusionRaw fused))
+    · change (quotientOfRaw (δ.withFusedStar fused))
         (Δ.diagram.presentation.map.vertex q.vertex) =
           some (alphaClassOfRaw fused)
       rw [hlabel]

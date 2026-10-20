@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022DirectInstanceDescent
+import TranscendentalSyntax.ContractionResidual
 
 /-!
 # Source-valid canonical ray positions always have an old occurrence
@@ -129,16 +129,16 @@ theorem DiagramOver.paper2022Residual_available_decodes
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (q : RayPort
-      (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u).diagram.presentation.graph)
+      (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph)
     (hq : PortAvailable
-      (δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u) q) :
+      (δ.contractEdge hi ho hc e₀ u) q) :
     let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
     ∃ p : RayPort δ.diagram.presentation.graph,
       PortAvailable δ p ∧
       δ.canonicalPortDecode e₀ indices q = some p := by
   classical
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let Δ := δ.contractEdge hi ho hc e₀ u
   let fused := δ.canonicalResidualRawStar e₀ u.substitution
   have hbound := Δ.port_lt_occurrenceRawStar q hq
   cases hv : indices.vertex.forward q.vertex with

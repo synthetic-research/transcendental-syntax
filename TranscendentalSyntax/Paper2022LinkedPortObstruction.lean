@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022FusionEmbedding
+import TranscendentalSyntax.ContractionConstellation
 import TranscendentalSyntax.RetainedEdgeCertifiedValues
 
 /-!
@@ -28,7 +28,7 @@ def DiagramOver.paper2022OldEdgeSideRay
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool) :
-    IndexedRay (δ.paper2022FusionRaw fused)
+    IndexedRay (δ.withFusedStar fused)
       (δ.diagram.presentation.map.vertex
         (δ.portAtEdgeSide e side).vertex + 1) := by
   let r := δ.oldEdgeSideIndexedRay e side
@@ -62,7 +62,7 @@ theorem DiagramOver.paper2022_oldTemplate_forces_endpoint_value
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool)
-    (r : IndexedRay (δ.paper2022FusionRaw fused)
+    (r : IndexedRay (δ.withFusedStar fused)
       (δ.diagram.presentation.map.vertex
         (δ.portAtEdgeSide e side).vertex + 1))
     (hpos : r.index.val =
@@ -94,7 +94,7 @@ theorem DiagramOver.paper2022_no_changed_endpoint_at_oldPort
         (δ.oldEdgeSideScopedTerm e side)).toSource
           (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ≠
         (δ.oldEdgeSideIndexedRay e side).value) :
-    ¬ ∃ r : IndexedRay (δ.paper2022FusionRaw fused)
+    ¬ ∃ r : IndexedRay (δ.withFusedStar fused)
         (δ.diagram.presentation.map.vertex
           (δ.portAtEdgeSide e side).vertex + 1),
       r.index.val = (δ.portAtEdgeSide e side).position ∧

@@ -32,7 +32,7 @@ noncomputable def DiagramOver.objectivePaper2022InstanceRelabelling
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     (δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u).InstanceRelabelling
-      (δ.paper2022FusionRaw
+      (δ.withFusedStar
         (δ.canonicalResidualRawStar e₀ u.substitution)) := by
   classical
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
@@ -66,7 +66,7 @@ noncomputable def DiagramOver.objectivePaper2022InstanceRelabelling
 /-- Real connected, source-indexed dependency diagram directly over
 the 2022 nondeleting Φ+φ. The endpoint witness includes all linked
 positions, including residual self-loops and old parallel edges. -/
-noncomputable def DiagramOver.objectivePaper2022InstanceResidualPresentedDiagram
+noncomputable def DiagramOver.contractEdgePresentedDiagram
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -74,13 +74,13 @@ noncomputable def DiagramOver.objectivePaper2022InstanceResidualPresentedDiagram
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     PresentedDiagram
-      (δ.paper2022FusionRaw
+      (δ.withFusedStar
         (δ.canonicalResidualRawStar e₀ u.substitution)) A :=
   (δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u).toPresentedDiagram
 
 /-- The constructed diagram registered over the source's unchanged
 2022 alpha quotient, rather than an extra occurrence-expanded source. -/
-noncomputable def DiagramOver.objectivePaper2022InstanceResidualDiagramOver
+noncomputable def DiagramOver.contractEdge
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -88,7 +88,7 @@ noncomputable def DiagramOver.objectivePaper2022InstanceResidualDiagramOver
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     DiagramOver
-      (quotientOfRaw (δ.paper2022FusionRaw
+      (quotientOfRaw (δ.withFusedStar
         (δ.canonicalResidualRawStar e₀ u.substitution))) A :=
   (δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u).toDiagramOver
 

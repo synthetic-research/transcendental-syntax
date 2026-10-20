@@ -67,7 +67,7 @@ theorem DiagramOver.paper2022_endpoint_instance_exists
     let newV := if side then indices.toFiniteMultigraph.target e
                 else indices.toFiniteMultigraph.source e
     let label := δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward newV)
-    ∃ (r : IndexedRay (δ.paper2022FusionRaw fused) label)
+    ∃ (r : IndexedRay (δ.withFusedStar fused) label)
       (μ : Nat → Term σ),
       (if side then (d.presentation.map.edge e).right.value
        else (d.presentation.map.edge e).left.value) =
@@ -114,7 +114,7 @@ theorem DiagramOver.paper2022_endpoint_instance_exists
           (indices.vertex.forward newV) = 0
         rw [hv]
         rfl
-      have hstar : (δ.paper2022FusionRaw fused) label =
+      have hstar : (δ.withFusedStar fused) label =
           (δ.canonicalResidualConstellation e₀ u.substitution)
             (δ.canonicalResidualVertexLabel e₀ indices newV) := by
         rw [hs, hx]
@@ -167,7 +167,7 @@ theorem DiagramOver.paper2022_endpoint_instance_exists
         rw [hOldVertex]
       let rawOld := δ.paper2022OldEdgeSideRay
         fused (indices.edge.forward e).val side
-      let oldRay : IndexedRay (δ.paper2022FusionRaw fused) label :=
+      let oldRay : IndexedRay (δ.withFusedStar fused) label :=
         hlabel.symm ▸ rawOld
       have hOldValue : oldRay.value = rawOld.value :=
         IndexedRay.transportSource_value hlabel.symm rawOld
