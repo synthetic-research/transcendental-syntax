@@ -2334,12 +2334,15 @@ theorem canonicalRayLink (share : Bool)
       · rw [he, right1]
         simp [mapPortBy, DiagramPresentation.rightPort, hvt, htest]
   · rcases hpq with ⟨hp, hs⟩ | ⟨hq, hs⟩
-    · have hs0 : d.source ≠ 0 := by omega
+    · have hs0 : d.source ≠ 0 := by
+        change (ε.diagram.presentation.map.edge e).source ≠ 0
+        omega
       have he : canonicalCentreEdge share ε e = (0 : Fin 2) := by
         apply Fin.ext
         change (if d.source = 0 then d.left.index.val else d.right.index.val) = 0
-        rw [if_neg hs0]
-        exact hp
+        split_ifs with h
+        · exact False.elim (hs0 h)
+        · exact hp
       have hvs : canonicalLabelVertex share ε
           (ε.diagram.presentation.graph.source e) = (1 : Fin 3) :=
         canonicalSourceVertex share ε e 1 hs (by decide)
@@ -2354,12 +2357,15 @@ theorem canonicalRayLink (share : Bool)
         simp [mapPortBy, DiagramPresentation.leftPort, hvs, htest]
       · rw [he, left0]
         simp [mapPortBy, DiagramPresentation.rightPort, hvt, hp]
-    · have hs0 : d.source ≠ 0 := by omega
+    · have hs0 : d.source ≠ 0 := by
+        change (ε.diagram.presentation.map.edge e).source ≠ 0
+        omega
       have he : canonicalCentreEdge share ε e = (1 : Fin 2) := by
         apply Fin.ext
         change (if d.source = 0 then d.left.index.val else d.right.index.val) = 1
-        rw [if_neg hs0]
-        exact hq
+        split_ifs with h
+        · exact False.elim (hs0 h)
+        · exact hq
       have hvs : canonicalLabelVertex share ε
           (ε.diagram.presentation.graph.source e) = (2 : Fin 3) :=
         canonicalSourceVertex share ε e 2 hs (by decide)
