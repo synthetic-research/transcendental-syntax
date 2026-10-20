@@ -15,7 +15,9 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
   It holds the source calculus's definitions, notions defined from them, and
   general theorems about them, whether or not a research target in
   [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58)
-  uses them yet.
+  uses them yet. The root `TranscendentalSyntax.lean` imports the
+  public-theory modules, so it reads as the library's public API.
+  Supporting modules arrive through their imports.
 - **Calibration:** `Calibration/*.lean` tests the sources' own definitions
   and claims: the papers' worked examples, counterexamples and diagnostics
   for a printed definition or claim, and fixtures about specific diagrams.
@@ -283,7 +285,9 @@ the bridge, enforces the import boundaries above, runs
 (`builtinLint` and `linter.extra` in `lakefile.toml`), and audits axioms in
 every library and in the bridge: it fails on `sorry`, `native_decide`, or any
 axiom other than `propext`, `Classical.choice` and `Quot.sound`. It also
-checks that every project module uses each module it imports
+checks that every module of each library is reachable from the library's
+aggregate root, so that nothing drops out of the build or the axiom audit,
+and that every project module uses each module it imports
 (`.github/scripts/CheckImports.lean`),
 so imports record real dependencies rather than the order modules were written.
 

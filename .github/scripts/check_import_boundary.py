@@ -9,6 +9,11 @@
   or `Experiments` libraries.
 - `Calibration` modules must not import `Experiments`, FiniteModel or the
   bridge; `Experiments` modules must not import FiniteModel or the bridge.
+- Every module of a library must be reachable from the library's aggregate
+  root (`TranscendentalSyntax.lean`, `Calibration.lean`, `Experiments.lean`),
+  because Lake builds, and the axiom audits import, only what a root reaches.
+  FiniteModel and the bridge are exempt; CI builds and audits the bridge
+  separately.
 - `SourceStellar*.lean` filenames are obsolete.
 
 FiniteModel is not a default build target, and CI compiles only the modules
@@ -104,12 +109,16 @@ def check(repo):
     def report(path, message):
         violations.append(f"{path.relative_to(repo)}: {message}")
 
+    cache = {}
+
     def scan(path):
-        try:
-            return imports(path.read_text(encoding="utf-8"))
-        except HeaderError as err:
-            report(path, err)
-            return []
+        if path not in cache:
+            try:
+                cache[path] = imports(path.read_text(encoding="utf-8"))
+            except HeaderError as err:
+                report(path, err)
+                cache[path] = []
+        return cache[path]
 
     for old in sorted(pkg.rglob("SourceStellar*.lean")):
         report(old, "obsolete source-provenance filename prefix")
@@ -134,6 +143,26 @@ def check(repo):
             for name in scan(module):
                 if is_finite(name) or name == BRIDGE or any(within(name, f) for f in forbidden):
                     report(module, f"{library} module imports {name}")
+
+    bridge_file = pkg / "BinaryUnifierCorrespondence.lean"
+    for library in PROJECT_ROOTS:
+        root, directory = repo / f"{library}.lean", repo / library
+        if not root.exists() or not directory.is_dir():
+            continue
+        members = {p for p in directory.rglob("*.lean")
+                   if finite_dir not in p.parents and p != bridge_file}
+        seen, stack = set(), [root]
+        while stack:
+            path = stack.pop()
+            if path in seen:
+                continue
+            seen.add(path)
+            for name in scan(path):
+                target = repo / (name.replace(".", "/") + ".lean")
+                if target in members:
+                    stack.append(target)
+        for module in sorted(members - seen):
+            report(module, f"not reachable from {library}.lean, so it is neither built nor audited")
 
     return violations
 
