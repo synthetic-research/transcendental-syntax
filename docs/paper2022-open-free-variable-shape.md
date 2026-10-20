@@ -41,6 +41,13 @@ where the argument variables may repeat and the source signature's head may have
 
 `original_open_both` proves the two genuine free ports of the repeated leaf template are bare variables. `either_first_contraction_retains_open_variable_form` consequently proves that after **either possible FIRST genuine source contraction**, and for **every** chosen principal first-edge unifier, both provenance-matched free rays remain bare variables. The result includes one fused and one untouched original leaf occurrence, rather than silently treating them as identically scoped.
 
+### A separate principal preservation law for output **independence**
+
+`ScopedEquation.PrincipalUnifier.separates_of_solution` proves that if **any** genuine solution θ of a selected equation makes two terms a and b different, **every** principal MGU of that selected equation must keep their images distinct. Otherwise universal factorization would wrongly force θ(a)=θ(b). The theorem holds for arbitrary recursively coloured terms and scoped variable supply, not just variables.
+
+`RepeatedSourceVariableShape.any_first_selected_MGU_keeps_old_open_outputs_distinct` applies the theorem to the connected two-edge fixture's already certified **global** principal solution (whose two actual open free rays yield different hub variables). Thus *every first-edge principal MGU* preserves their distinction in the original scope, independent of edge order and orientation.
+
+This is stronger than the first-step **variable-form** fact, but it is carefully **not yet** a theorem that the two re-scoped middle diagram output terms are different: the source fusion constructs one fused vertex and one untouched vertex, and the old/new port-value bridge must be applied precisely before that inference. Nor does it prove independence after the final second-stage MGU.
 ## Precisely delimited second step
 
 `both_actual_final_outputs_variableForm_if_second_solvable_by_variables` states the residual condition in the **actual intermediate** diagram's variable scope: if its retained edge admits one variable-valued solution, principality forces the second selected MGU to be variable-valued. The two real terminal free-ray values then necessarily remain bare variables.
