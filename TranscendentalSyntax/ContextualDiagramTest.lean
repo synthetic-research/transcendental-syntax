@@ -137,7 +137,7 @@ private theorem graphConnected : graph.Connected := by
           · right
             right
             apply Fin.ext
-            have hw : w.val < 3 := by simp [graph]
+            have hw : w.val < 3 := by simp
             omega
       rcases cases with h | h | h
       · subst w
