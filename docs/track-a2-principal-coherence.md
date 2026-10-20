@@ -82,3 +82,13 @@ Even success here still leaves **principal-output equivalence**, not just one-wa
 - **Previously Lean-verified:** #66's two source-ray cases, actual forward free-port values, source encoding; and #68's earlier `paper2022ScopeBack_actualFreeRay` and conditional global-coherence theorem at successful run 39266078835.
 - **New in this continuation:** terminal one-edge theorem, old-scope reembedding and lifting, common-instance specialization, all on PR #68. **Verification pending new workflow evidence.**
 - **Not established:** universal residual edge adequacy `H_edge`, unqualified general principal actualisation equivalence, the full published theorem, subjective-colour execution, output multiplicity.
+
+### Source-law warning: erasure versus substitution
+
+The edge target is about **underlying** equations, not only coloured edge-end ray values. An equality between substituted *coloured* rays and their source representatives does not by itself give equality of their underlying equations if a substitution is allowed to introduce internally coloured constructors:
+
+```text
+underlying(subst u t)  ?=  subst u (underlying t)
+```
+
+This commutation is automatic for substitutions whose images are fixed by colour erasure; it is not a law for arbitrary coloured substitutions. Thus the next source theorem must either derive the necessary neutrality of the chosen principal unifier from its objective, colour-erased equation, or state that neutrality explicitly as a restriction. This is a prospective proof obligation, **not** a discovered counterexample to the principal-unifier fragment.
