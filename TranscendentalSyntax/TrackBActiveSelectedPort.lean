@@ -155,15 +155,15 @@ theorem active_edge_selected_positions
     (δ : DiagramOver (quotientOfRaw activeRaw) activeColours)
     (e : Fin δ.diagram.presentation.graph.edgeCount) :
     (δ.diagram.presentation.leftPort e).position =
-      if δ.diagram.presentation.map.vertex
+      (if δ.diagram.presentation.map.vertex
         (δ.diagram.presentation.graph.source e) = 0 ∨
         δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e) = 2 then 1 else 0 ∧
+        (δ.diagram.presentation.graph.source e) = 2 then 1 else 0) ∧
     (δ.diagram.presentation.rightPort e).position =
-      if δ.diagram.presentation.map.vertex
+      (if δ.diagram.presentation.map.vertex
         (δ.diagram.presentation.graph.target e) = 0 ∨
         δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.target e) = 2 then 1 else 0 := by
+        (δ.diagram.presentation.graph.target e) = 2 then 1 else 0) := by
   constructor
   · change (δ.diagram.presentation.map.edge e).left.index.val =
       if (δ.diagram.presentation.map.vertex
