@@ -2432,6 +2432,102 @@ theorem canonicalRayLink (share : Bool)
         simp [mapPortBy, DiagramPresentation.rightPort, hvt, hq]
 
 
+/-!
+## The 2022 template-simple domain collapses to ray injectivity here
+
+This is *specific* to the two-colour p/q ground-context constellation.
+Source duality determines a unique negative test template for each
+selected positive centre port. A simple graph on the corresponding
+template ray ports therefore cannot reuse any occurrence ray.
+There is no such implication for arbitrary stellar constellations.
+-/
+
+/-- Forgetting occurrence labels after canonical source-label
+transport agrees *definitionally* with the template-ray port map. -/
+private def templateOfCanonicalPort (p : RayPort graph) :
+    TemplateRayPort := ⟨p.vertex.val, p.position⟩
+
+/-- Each arbitrary dependency edge has the exact unordered pair of
+template ports of its canonical p- or q-link. This is independent of
+orientation, raw alpha representative and graph-vertex indexing. -/
+private theorem eachEdgeHasCanonicalTemplatePair (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    SameUndirectedLink
+      (ε.diagram.presentation.leftTemplatePort e)
+      (ε.diagram.presentation.rightTemplatePort e)
+      ((presentation share).leftTemplatePort
+        (canonicalCentreEdge share ε e))
+      ((presentation share).rightTemplatePort
+        (canonicalCentreEdge share ε e)) := by
+  exact SameUndirectedLink.map templateOfCanonicalPort
+    (canonicalRayLink share ε e)
+
+/-- Template-simple admissibility forces the canonical p/q map to
+be edge-injective. No ray-injectivity assumption is used. -/
+theorem templateSimpleCanonicalEdgeInjective (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (ht : TemplateSimpleRayLinks ε.diagram.presentation) :
+    Function.Injective (canonicalCentreEdge share ε) := by
+  intro e f heq
+  by_contra hne
+  have h₁ := eachEdgeHasCanonicalTemplatePair share ε e
+  have h₂ := eachEdgeHasCanonicalTemplatePair share ε f
+  have hp : SameUndirectedLink
+      (ε.diagram.presentation.leftTemplatePort e)
+      (ε.diagram.presentation.rightTemplatePort e)
+      (ε.diagram.presentation.leftTemplatePort f)
+      (ε.diagram.presentation.rightTemplatePort f) := by
+    rw [heq] at h₁
+    exact SameUndirectedLink.trans h₁ (SameUndirectedLink.symm h₂)
+  exact (ht.2 e f hne) hp
+
+/-- Actual use of an occurrence port transports along the
+source-label-and-ray map to use of the canonical p/q port. -/
+private theorem canonicalPortUsedOfSourcePort (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (p : RayPort ε.diagram.presentation.graph)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hp : PortUsedBy ε p e) :
+    PortUsedBy (diagram share)
+      (mapPortBy (canonicalLabelVertex share ε) p)
+      (canonicalCentreEdge share ε e) := by
+  rcases canonicalRayLink share ε e with
+    ⟨hl, hr⟩ | ⟨hl, hr⟩
+  · rcases hp with he | he
+    · exact Or.inl (hl.symm.trans
+        (congrArg (mapPortBy (canonicalLabelVertex share ε)) he))
+    · exact Or.inr (hr.symm.trans
+        (congrArg (mapPortBy (canonicalLabelVertex share ε)) he))
+  · rcases hp with he | he
+    · exact Or.inr (hl.symm.trans
+        (congrArg (mapPortBy (canonicalLabelVertex share ε)) he))
+    · exact Or.inl (hr.symm.trans
+        (congrArg (mapPortBy (canonicalLabelVertex share ε)) he))
+
+/-- For this fixed p/q ground context, the 2022-style
+template-simple condition ALREADY forces the older 2020
+occurrence-wise ray-injectivity condition for every finite connected
+diagram, including arbitrary repeated source-star occurrences. -/
+theorem contextualTemplateSimpleImpliesRayInjective (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (ht : TemplateSimpleRayLinks ε.diagram.presentation) :
+    DiagramRayInjective ε := by
+  intro p e f he hf
+  have hce : PortUsedBy (diagram share)
+      (mapPortBy (canonicalLabelVertex share ε) p)
+      (canonicalCentreEdge share ε e) :=
+    canonicalPortUsedOfSourcePort share ε p e he
+  have hcf : PortUsedBy (diagram share)
+      (mapPortBy (canonicalLabelVertex share ε) p)
+      (canonicalCentreEdge share ε f) :=
+    canonicalPortUsedOfSourcePort share ε p f hf
+  have heq : canonicalCentreEdge share ε e =
+      canonicalCentreEdge share ε f :=
+    rayInjective share _ _ _ hce hcf
+  exact templateSimpleCanonicalEdgeInjective share ε ht heq
+
+
 /-- On a connected ray-injective diagram containing a centre, the
 canonical p/q edge index agrees with the earlier injective map from
 edge identities to their chosen centre occurrence port. -/
