@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Paper2022ReverseCrossScopeFactor
+import TranscendentalSyntax.Paper2022PrincipalInstanceBridge
 
 /-!
 # Track A2 — reverse source-output reconstruction gate
