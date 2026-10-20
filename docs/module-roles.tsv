@@ -124,3 +124,4 @@ TranscendentalSyntax.TrackBTemplateReindexing	S	root
 TranscendentalSyntax.TrackBWitnessMultiplicity	S	root
 TranscendentalSyntax.TrackBZeroEdgeGraph	S	root
 TranscendentalSyntax.TrackBZeroEdgeSaturation	S	root
+TranscendentalSyntax.TrackBTemplateSaturationEdgeCount	S	root
