@@ -1504,12 +1504,12 @@ theorem anyRayInjectiveVertexCount_le_three
         ε.diagram.presentation.map.vertex b := by
     intro heq
     exact hab (congrArg Fin.val (hinj heq))
-  have h01 := dne v0 v1 (by decide)
-  have h02 := dne v0 v2 (by decide)
-  have h03 := dne v0 v3 (by decide)
-  have h12 := dne v1 v2 (by decide)
-  have h13 := dne v1 v3 (by decide)
-  have h23 := dne v2 v3 (by decide)
+  have h01 := dne v0 v1 (by simp [v0, v1])
+  have h02 := dne v0 v2 (by simp [v0, v2])
+  have h03 := dne v0 v3 (by simp [v0, v3])
+  have h12 := dne v1 v2 (by simp [v1, v2])
+  have h13 := dne v1 v3 (by simp [v1, v3])
+  have h23 := dne v2 v3 (by simp [v2, v3])
   omega
 
 /-- Given the unique negative cut occurrence, EVERY edge of
