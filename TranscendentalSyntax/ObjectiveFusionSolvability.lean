@@ -1,6 +1,6 @@
 import TranscendentalSyntax.EquationReduction
 import TranscendentalSyntax.DiagramCorrectness
-import TranscendentalSyntax.EquationTransport
+import TranscendentalSyntax.EquationInvariance
 import TranscendentalSyntax.ScopedUnifierReification
 import TranscendentalSyntax.ContractionReindex
 

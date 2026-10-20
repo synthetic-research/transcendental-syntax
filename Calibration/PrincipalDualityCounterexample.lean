@@ -1,6 +1,6 @@
 import Calibration.DualitySubstitutionCounterexample
 import TranscendentalSyntax.DiagramCorrectness
-import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.FusionCanonical
 
 /-!

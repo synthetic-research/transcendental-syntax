@@ -1,8 +1,400 @@
-import TranscendentalSyntax.EquationTransport
+import TranscendentalSyntax.UnderlyingEquations
 import TranscendentalSyntax.DiagramCorrectness
 
 /-!
-# Invariance of underlying equations under diagram isomorphism
+# Invariance of underlying equations
+
+Underlying equations (ES2022 Def 2.21) are invariant under α-renaming of the
+stars and under graph isomorphism, with variable scopes transported along
+vertex reindexing. So solvability, and both editions' correctness, descend to
+source diagrams.
+
+This module merges `EquationRenaming`, `EquationTransport`, `EquationInvariance` (batch 3 of the
+ownership blueprint, #82). Their module docstrings follow as sections, and
+their declarations are unchanged.
+-/
+
+/-!
+## Independent α-invariance lemmas for underlying equations
+
+A source star may be renamed bijectively and independently at each
+constellation index. In a diagram, each *vertex occurrence* must use
+its own renamed variable scope. This file establishes the relevant
+term- and equation-level transport independently of the finite solver.
+
+The graph-isomorphism theorem and full descent to source-diagram
+classes remain separate obligations; no quotient invariance is
+asserted until those are proved.
+-/
+
+namespace TranscendentalSyntax.SourceStellar
+
+/-- Colour erasure commutes with bijective or arbitrary variable
+renaming. This is required before transporting any source equation. -/
+theorem Term.underlying_rename {σ : Signature}
+    (ρ : Nat → Nat) (t : Term σ) :
+    Term.underlying (Term.rename ρ t) =
+      Term.rename ρ (Term.underlying t) := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change Term.app (.plain head.underlying)
+        (fun i => Term.underlying (Term.rename ρ (args i))) =
+        Term.app (.plain head.underlying)
+        (fun i => Term.rename ρ (Term.underlying (args i)))
+      apply congrArg (Term.app (.plain head.underlying))
+      funext i
+      exact ih i
+
+/-- Rename names independently at each *diagram vertex*, not at
+the raw template index. The same source star can appear many times. -/
+def ScopedTerm.renameLocal {σ : Signature} {ι : Type}
+    (ρ : ι → VariablePermutation) : ScopedTerm σ ι → ScopedTerm σ ι
+  | .var v x => .var v ((ρ v).forward x)
+  | .app head args =>
+      .app head (fun i => renameLocal ρ (args i))
+
+/-- Moving the diagram vertex into the syntax before or after a local
+source-variable renaming has the same result. -/
+theorem ScopedTerm.renameLocal_fromTerm
+    {σ : Signature} {ι : Type}
+    (ρ : ι → VariablePermutation) (v : ι) (t : Term σ) :
+    ScopedTerm.renameLocal ρ (ScopedTerm.fromTerm v t) =
+      ScopedTerm.fromTerm v (Term.rename (ρ v).forward t) := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => ScopedTerm.renameLocal ρ
+          (ScopedTerm.fromTerm v (args i))) =
+        ScopedTerm.app head
+        (fun i => ScopedTerm.fromTerm v
+          (Term.rename (ρ v).forward (args i)))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- Pull a solution of an unrenamed equation backward along a
+bijection of every local variable supply. No MGU or algorithm is used. -/
+theorem ScopedTerm.subst_renameLocal
+    {σ : Signature} {ι : Type}
+    (ρ : ι → VariablePermutation)
+    (θ : ι → Nat → ScopedTerm σ ι)
+    (t : ScopedTerm σ ι) :
+    ScopedTerm.subst
+      (fun v x => θ v ((ρ v).backward x))
+      (ScopedTerm.renameLocal ρ t) =
+    ScopedTerm.subst θ t := by
+  induction t with
+  | var v x =>
+      change θ v ((ρ v).backward ((ρ v).forward x)) = θ v x
+      rw [(ρ v).leftInv]
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => ScopedTerm.subst
+          (fun v x => θ v ((ρ v).backward x))
+          (ScopedTerm.renameLocal ρ (args i))) =
+        ScopedTerm.app head
+        (fun i => ScopedTerm.subst θ (args i))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- The inverse local variable renaming really is inverse
+(on terms), so solvability transport works in *both* directions. -/
+theorem ScopedTerm.renameLocal_symm
+    {σ : Signature} {ι : Type}
+    (ρ : ι → VariablePermutation)
+    (t : ScopedTerm σ ι) :
+    ScopedTerm.renameLocal (fun v => (ρ v).symm)
+      (ScopedTerm.renameLocal ρ t) = t := by
+  induction t with
+  | var v x =>
+      change ScopedTerm.var v ((ρ v).backward ((ρ v).forward x)) =
+        ScopedTerm.var v x
+      rw [(ρ v).leftInv]
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => ScopedTerm.renameLocal (fun v => (ρ v).symm)
+          (ScopedTerm.renameLocal ρ (args i))) =
+        ScopedTerm.app head args
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- A generic equation family and the family obtained by independently
+renaming every occurrence-local variable. The underlying finite link
+index is kept, so multiplicities are not silently collapsed. -/
+def ScopedEquation.renameLocal {σ : Signature} {ι : Type}
+    (ρ : ι → VariablePermutation) (q : ScopedEquation σ ι) :
+    ScopedEquation σ ι :=
+  ⟨ScopedTerm.renameLocal ρ q.lhs,
+   ScopedTerm.renameLocal ρ q.rhs⟩
+
+def ScopedEquation.FamilySolvable {σ : Signature}
+    {ι κ : Type} (P : κ → ScopedEquation σ ι) : Prop :=
+  ∃ θ : ι → Nat → ScopedTerm σ ι,
+    ∀ e, ScopedEquation.Satisfied θ (P e)
+
+/-- Every simultaneous bijective local renaming preserves and reflects
+solvability of *any* indexed equation family. -/
+theorem ScopedEquation.familySolvable_renameLocal_iff
+    {σ : Signature} {ι κ : Type}
+    (ρ : ι → VariablePermutation)
+    (P : κ → ScopedEquation σ ι) :
+    ScopedEquation.FamilySolvable
+      (fun e => ScopedEquation.renameLocal ρ (P e)) ↔
+    ScopedEquation.FamilySolvable P := by
+  constructor
+  · rintro ⟨θ, hθ⟩
+    refine ⟨fun v x => θ v ((ρ v).forward x), ?_⟩
+    intro e
+    have h := hθ e
+    change ScopedTerm.subst θ (ScopedTerm.renameLocal ρ (P e).lhs) =
+      ScopedTerm.subst θ (ScopedTerm.renameLocal ρ (P e).rhs) at h
+    change ScopedTerm.subst (fun v x => θ v ((ρ v).forward x)) (P e).lhs =
+      ScopedTerm.subst (fun v x => θ v ((ρ v).forward x)) (P e).rhs
+    have hfun :
+        (fun v x => θ v ((ρ v).forward ((ρ v).backward x))) = θ := by
+      funext v x
+      rw [(ρ v).rightInv]
+    have hleft := ScopedTerm.subst_renameLocal ρ
+      (fun v x => θ v ((ρ v).forward x)) (P e).lhs
+    have hright := ScopedTerm.subst_renameLocal ρ
+      (fun v x => θ v ((ρ v).forward x)) (P e).rhs
+    change ScopedTerm.subst
+      (fun v x => θ v ((ρ v).forward ((ρ v).backward x)))
+      (ScopedTerm.renameLocal ρ (P e).lhs) =
+      ScopedTerm.subst (fun v x => θ v ((ρ v).forward x)) (P e).lhs at hleft
+    change ScopedTerm.subst
+      (fun v x => θ v ((ρ v).forward ((ρ v).backward x)))
+      (ScopedTerm.renameLocal ρ (P e).rhs) =
+      ScopedTerm.subst (fun v x => θ v ((ρ v).forward x)) (P e).rhs at hright
+    rw [hfun] at hleft hright
+    rw [← hleft, ← hright]
+    exact h
+  · rintro ⟨θ, hθ⟩
+    refine ⟨fun v x => θ v ((ρ v).backward x), ?_⟩
+    intro e
+    unfold ScopedEquation.Satisfied ScopedEquation.renameLocal
+    rw [ScopedTerm.subst_renameLocal, ScopedTerm.subst_renameLocal]
+    exact hθ e
+
+
+/-- The actual equation attached to each diagram edge transforms
+by per-occurrence renaming when the source stars are independently
+alpha-renamed. This is not an abstract family with assumed equations. -/
+theorem underlyingEquation_renameRaw
+    {σ : Signature} (Φ : RawConstellation σ)
+    (A : Bool → Nat → Prop)
+    (ρ : Nat → VariablePermutation)
+    (δ : PresentedDiagram Φ A)
+    (e : Fin δ.presentation.graph.edgeCount) :
+    (presentedDiagramOver (δ.rename Φ A ρ)).underlyingEquation e =
+      ScopedEquation.renameLocal
+        (fun v => ρ (δ.presentation.map.vertex v))
+        ((presentedDiagramOver δ).underlyingEquation e) := by
+  apply ScopedEquation.ext
+  · dsimp [DiagramOver.underlyingEquation, ScopedEquation.renameLocal,
+      presentedDiagramOver, PresentedDiagram.rename,
+      DiagramPresentation.rename, GraphHomomorphism.rename,
+      DependencyEdge.rename, IndexedRay.rename, IndexedRay.value]
+    simp only [renameStar]
+    rw [Term.underlying_rename]
+    rw [ScopedTerm.renameLocal_fromTerm]
+    rw [← δ.presentation.map.preservesSource e]
+  · dsimp [DiagramOver.underlyingEquation, ScopedEquation.renameLocal,
+      presentedDiagramOver, PresentedDiagram.rename,
+      DiagramPresentation.rename, GraphHomomorphism.rename,
+      DependencyEdge.rename, IndexedRay.rename, IndexedRay.value]
+    simp only [renameStar]
+    rw [Term.underlying_rename]
+    rw [ScopedTerm.renameLocal_fromTerm]
+    rw [← δ.presentation.map.preservesTarget e]
+
+
+/-- Independent source-star alpha-renamings preserve *solvability of
+the actual source diagram's underlying problem*, not merely
+solvability of arbitrary syntactically renamed equation lists.
+
+Both diagrams have the same finite vertex and edge occurrences; the
+ambient alpha constellation is unchanged by \`quotientOfRaw_rename\`.
+Graph *reindexing* is an independent theorem still required before
+this property descends to the full source-diagram quotient. -/
+theorem equationsSolvable_renameRaw
+    {σ : Signature} (Φ : RawConstellation σ)
+    (A : Bool → Nat → Prop)
+    (ρ : Nat → VariablePermutation)
+    (δ : PresentedDiagram Φ A) :
+    (presentedDiagramOver (δ.rename Φ A ρ)).equationsSolvable ↔
+      (presentedDiagramOver δ).equationsSolvable := by
+  let ν : Fin δ.presentation.graph.vertexCount →
+      VariablePermutation :=
+    fun v => ρ (δ.presentation.map.vertex v)
+  let d := presentedDiagramOver δ
+  let dr := presentedDiagramOver (δ.rename Φ A ρ)
+  have heq : (fun e => dr.underlyingEquation e) =
+      (fun e => ScopedEquation.renameLocal ν (d.underlyingEquation e)) := by
+    funext e
+    exact underlyingEquation_renameRaw Φ A ρ δ e
+  change ScopedEquation.FamilySolvable (fun e => dr.underlyingEquation e) ↔
+    ScopedEquation.FamilySolvable (fun e => d.underlyingEquation e)
+  rw [heq]
+  exact ScopedEquation.familySolvable_renameLocal_iff ν _
+
+end TranscendentalSyntax.SourceStellar
+
+
+/-!
+## Transport of source equations under graph-vertex reindexing
+
+An undirected source graph has no preferred vertex indices. Its
+equation variables are occurrence-scoped, so graph reindexing changes
+the scope *type* and requires mathematical transport of substitutions.
+The theorems here establish that transport without assuming unification
+algorithm correctness or treating variables from different occurrences
+as interchangeable.
+
+A separate source-level lemma must prove that the actual edge equation
+family of a graph isomorphism satisfies the relation used here,
+including undirected edge reversal.
+-/
+
+namespace TranscendentalSyntax.SourceStellar
+
+/-- A bijective change of scope indices has a genuine inverse
+on the entire first-order term, not only at variable leaves. -/
+theorem ScopedTerm.mapScope_inverse
+    {σ : Signature} {ι κ : Type}
+    (f : IndexIso ι κ) (t : ScopedTerm σ ι) :
+    ScopedTerm.mapScope f.backward
+      (ScopedTerm.mapScope f.forward t) = t := by
+  induction t with
+  | var v x =>
+      change ScopedTerm.var (f.backward (f.forward v)) x =
+        ScopedTerm.var v x
+      rw [f.leftInv]
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => ScopedTerm.mapScope f.backward
+          (ScopedTerm.mapScope f.forward (args i))) =
+        ScopedTerm.app head args
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- Transport a mathematical substitution across a bijection of
+diagram vertex indices. This is a full first-order substitution:
+its outputs, as well as its input variables, are reindexed. -/
+def ScopedTerm.transportSubst
+    {σ : Signature} {ι κ : Type}
+    (f : IndexIso ι κ)
+    (θ : ι → Nat → ScopedTerm σ ι) :
+    κ → Nat → ScopedTerm σ κ :=
+  fun w x => ScopedTerm.mapScope f.forward (θ (f.backward w) x)
+
+theorem ScopedTerm.subst_mapScope
+    {σ : Signature} {ι κ : Type}
+    (f : IndexIso ι κ)
+    (θ : ι → Nat → ScopedTerm σ ι)
+    (t : ScopedTerm σ ι) :
+    ScopedTerm.subst (ScopedTerm.transportSubst f θ)
+      (ScopedTerm.mapScope f.forward t) =
+    ScopedTerm.mapScope f.forward (ScopedTerm.subst θ t) := by
+  induction t with
+  | var v x =>
+      change ScopedTerm.mapScope f.forward
+          (θ (f.backward (f.forward v)) x) =
+        ScopedTerm.mapScope f.forward (θ v x)
+      rw [f.leftInv]
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => ScopedTerm.subst
+          (ScopedTerm.transportSubst f θ)
+          (ScopedTerm.mapScope f.forward (args i))) =
+        ScopedTerm.app head
+        (fun i => ScopedTerm.mapScope f.forward
+          (ScopedTerm.subst θ (args i)))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- An edge equation with its variable scopes reindexed. -/
+def ScopedEquation.mapScope
+    {σ : Signature} {ι κ : Type}
+    (f : ι → κ) (q : ScopedEquation σ ι) :
+    ScopedEquation σ κ :=
+  ⟨ScopedTerm.mapScope f q.lhs, ScopedTerm.mapScope f q.rhs⟩
+
+/-- Reindexing an equation system's variable scopes preserves existence
+of a solution; the proof transports the substitution itself. -/
+theorem ScopedEquation.familySolvable_mapScope_forward
+    {σ : Signature} {ι κ η : Type}
+    (f : IndexIso ι κ) (P : η → ScopedEquation σ ι)
+    (h : ScopedEquation.FamilySolvable P) :
+    ScopedEquation.FamilySolvable
+      (fun e => ScopedEquation.mapScope f.forward (P e)) := by
+  obtain ⟨θ, hθ⟩ := h
+  refine ⟨ScopedTerm.transportSubst f θ, ?_⟩
+  intro e
+  change ScopedTerm.subst (ScopedTerm.transportSubst f θ)
+      (ScopedTerm.mapScope f.forward (P e).lhs) =
+    ScopedTerm.subst (ScopedTerm.transportSubst f θ)
+      (ScopedTerm.mapScope f.forward (P e).rhs)
+  rw [ScopedTerm.subst_mapScope, ScopedTerm.subst_mapScope]
+  exact congrArg (ScopedTerm.mapScope f.forward) (hθ e)
+
+/-- Solvability is an invariant of a bijection of diagram occurrences.
+Both directions are genuine solution transports. -/
+theorem ScopedEquation.familySolvable_mapScope_iff
+    {σ : Signature} {ι κ η : Type}
+    (f : IndexIso ι κ) (P : η → ScopedEquation σ ι) :
+    ScopedEquation.FamilySolvable
+      (fun e => ScopedEquation.mapScope f.forward (P e)) ↔
+    ScopedEquation.FamilySolvable P := by
+  constructor
+  · intro h
+    have h' := ScopedEquation.familySolvable_mapScope_forward
+      f.symm (fun e => ScopedEquation.mapScope f.forward (P e)) h
+    have hterm : ∀ e, ScopedEquation.mapScope f.backward
+        (ScopedEquation.mapScope f.forward (P e)) = P e := by
+      intro e
+      apply ScopedEquation.ext
+      · exact ScopedTerm.mapScope_inverse f (P e).lhs
+      · exact ScopedTerm.mapScope_inverse f (P e).rhs
+    have hfun : (fun e => ScopedEquation.mapScope f.backward
+        (ScopedEquation.mapScope f.forward (P e))) = P := by
+      funext e
+      exact hterm e
+    change ScopedEquation.FamilySolvable
+      (fun e => ScopedEquation.mapScope f.backward
+        (ScopedEquation.mapScope f.forward (P e))) at h'
+    rw [hfun] at h'
+    exact h'
+  · exact ScopedEquation.familySolvable_mapScope_forward f P
+
+
+/-- Reindexing the *links* of an equation family by a bijection
+does not change the universal equation constraint. This is separate
+from the transport of graph *vertex* scopes above. -/
+theorem ScopedEquation.familySolvable_reindex_iff
+    {σ : Signature} {ι η κ : Type}
+    (j : IndexIso η κ) (P : η → ScopedEquation σ ι) :
+    ScopedEquation.FamilySolvable (fun e : κ => P (j.backward e)) ↔
+      ScopedEquation.FamilySolvable P := by
+  constructor
+  · rintro ⟨θ, h⟩
+    refine ⟨θ, ?_⟩
+    intro e
+    simpa only [j.leftInv] using h (j.forward e)
+  · rintro ⟨θ, h⟩
+    exact ⟨θ, fun e => h (j.backward e)⟩
+
+end TranscendentalSyntax.SourceStellar
+
+
+/-!
+## Invariance of underlying equations under diagram isomorphism
 
 The two raw constellations of an isomorphism may differ by
 independent bijective alpha-renamings. A selected ray is determined

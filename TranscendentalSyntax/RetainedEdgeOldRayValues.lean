@@ -1,4 +1,4 @@
-import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.FusionLoop
 import TranscendentalSyntax.FusionStar
 

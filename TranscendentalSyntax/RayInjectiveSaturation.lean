@@ -1,4 +1,4 @@
-import TranscendentalSyntax.RayInjectivity
+import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.FreeRays
 
 /-!

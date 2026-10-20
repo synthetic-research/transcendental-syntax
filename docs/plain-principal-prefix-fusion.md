@@ -22,7 +22,7 @@ Previous `PrefixOnlyDuality.lean` (now `ObjectiveFragment.lean`) addressed (2) *
 
 ## 1. A plainness theorem for arbitrary principal solutions
 
-New [`PlainPrincipalUnifiers.lean`](../TranscendentalSyntax/PlainPrincipalUnifiers.lean) defines `PlainScopedTerm` for terms with only plain function heads (any occurrence-scoped variables allowed), and colour erasure `ScopedTerm.eraseColours`.
+New [`PlainPrincipalUnifiers.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) defines `PlainScopedTerm` for terms with only plain function heads (any occurrence-scoped variables allowed), and colour erasure `ScopedTerm.eraseColours`.
 
 Lean checks:
 
@@ -59,7 +59,7 @@ This settles the *principal unifier plainness* problem. It does **not** supply a
 
 ## 3. Scope-preserving source reification and residual prefix `Dual`
 
-New [`ScopedPrefixFusionDual.lean`](../TranscendentalSyntax/ScopedPrefixFusionDual.lean) bridges the occurrence-scoped calculus back into Nat-variable source rays using the existing injective `ScopeCode`, avoiding accidental identification of two distinct diagram occurrences.
+New [`ScopedPrefixFusionDual.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) bridges the occurrence-scoped calculus back into Nat-variable source rays using the existing injective `ScopeCode`, avoiding accidental identification of two distinct diagram occurrences.
 
 - `PlainScopedTerm.toSource`: scope reification cannot introduce internal colours;
 - `PlainScopedTerm.subst_closed`: plain-valued substitutions preserve plain arguments;

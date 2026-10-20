@@ -36,7 +36,7 @@ T at occurrence v   -- g-link 1 -->   H at occurrence h
 
 Here `u != v` but `delta(u) = delta(v) = template T`. The two positive `g` link endpoints use the single source ray position `(T,0)` at **different occurrences**, and connect to distinct negative-`g` ports of `H`. No occurrence reuses its own ray port.
 
-The file proves a genuine finite connected diagram and validates it against **both** the existing occurrence-level `SimpleRayLinks` and the stricter literal template-pair `TemplateSimpleRayLinks` of [`RayLinkInterpretations.lean`](../TranscendentalSyntax/RayLinkInterpretations.lean). It additionally proves `incidence_injective` and `rayInjective` for the stronger per-occurrence edge-end ray injection discipline, [Lean CI 39162836019](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39162836019) at commit `74633170`. Thus the fixture does not depend on weakening either 2022-style simple-link interpretation or the thesis-style incidence discipline.
+The file proves a genuine finite connected diagram and validates it against **both** the existing occurrence-level `SimpleRayLinks` and the stricter literal template-pair `TemplateSimpleRayLinks` of [`RayLinkInterpretations.lean`](../TranscendentalSyntax/DiagramAdmissibility.lean). It additionally proves `incidence_injective` and `rayInjective` for the stronger per-occurrence edge-end ray injection discipline, [Lean CI 39162836019](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39162836019) at commit `74633170`. Thus the fixture does not depend on weakening either 2022-style simple-link interpretation or the thesis-style incidence discipline.
 
 Its two remaining unconnected occurrence ports are:
 

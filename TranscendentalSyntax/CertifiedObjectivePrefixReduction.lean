@@ -1,5 +1,5 @@
 import TranscendentalSyntax.CanonicalRayErasedProvenance
-import TranscendentalSyntax.PrincipalPrefixSourcePreservation
+import TranscendentalSyntax.ObjectiveFragment
 
 /-!
 # Principal unifiers preserve the objective prefix shape

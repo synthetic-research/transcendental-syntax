@@ -1,7 +1,7 @@
 import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.FusionPorts
-import TranscendentalSyntax.RayLinkInterpretations
+import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.FusionPositions
 
 /-!

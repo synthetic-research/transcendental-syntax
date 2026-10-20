@@ -1,4 +1,4 @@
-import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.ContractionReindex
 
 /-!

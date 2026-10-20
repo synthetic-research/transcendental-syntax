@@ -1,6 +1,6 @@
 import TranscendentalSyntax.ContractionOccurrenceStars
 import TranscendentalSyntax.ContractionReindex
-import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.DiagramAdmissibility
 
 /-!
 # Source labels of the contracted vertices
