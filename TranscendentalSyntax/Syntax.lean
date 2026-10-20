@@ -1,8 +1,8 @@
 /-!
 # Eng–Seiller (2022), §2.2: source stellar syntax
 
-An independent mathematical signature, not an encoding of the existing
-\`TranscendentalSyntax.Term\`, \`Ray\`, \`Star\`, or \`OccurrenceDiagram\`.
+An independent mathematical signature, not an encoding of the retained
+legacy binary term algebra \`TranscendentalSyntax.Term\`.
 
 Source: Eng and Seiller, *Multiplicative Linear Logic from a
 Resolution-Based Tile System*, arXiv:2207.08465v1, Definitions 2.1–2.6.

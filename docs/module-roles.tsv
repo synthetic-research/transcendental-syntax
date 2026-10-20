@@ -14,13 +14,7 @@ TranscendentalSyntax.BinaryUnifierGrammar	S
 TranscendentalSyntax.BinaryUnifierReflection	S
 TranscendentalSyntax.BinaryUnifierCorrespondence	P
 TranscendentalSyntax.CanonicalPortDecoder	S
-TranscendentalSyntax.CanonicalRayErasedProvenance	S
-TranscendentalSyntax.CanonicalResidualConstellation	S
-TranscendentalSyntax.CanonicalResidualCorrectness	S
-TranscendentalSyntax.CanonicalResidualVertexLabels	S
-TranscendentalSyntax.CanonicalSourceRayMembership	S
-TranscendentalSyntax.CanonicalTracedRetainedRays	S
-TranscendentalSyntax.CertifiedObjectivePrefixReduction	S
+TranscendentalSyntax.ContractionFusedRays	S
 TranscendentalSyntax.ContractionCorrectness	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
@@ -36,6 +30,7 @@ TranscendentalSyntax.ContractionResidual	P	root
 TranscendentalSyntax.ContractionResidualEdges	S
 TranscendentalSyntax.ContractionCarrierFreeRays	S
 TranscendentalSyntax.ContractionStep	P	root
+TranscendentalSyntax.ContractionThesisUpdate	P	root
 TranscendentalSyntax.ContractionTwoStep	P	root
 TranscendentalSyntax.DiagramIdentity	P	root
 TranscendentalSyntax.DiagramCorrectness	P	root
@@ -58,32 +53,23 @@ TranscendentalSyntax.FusionRawStar	S
 TranscendentalSyntax.FusionStar	P	root
 TranscendentalSyntax.Indexing	S
 TranscendentalSyntax.NullaryPrincipalUnification	P	root
-TranscendentalSyntax.ObjectiveCanonicalResidualDiagram	S
 TranscendentalSyntax.ObjectiveFragment	P	root
-TranscendentalSyntax.ObjectiveFusionSolvability	S
-TranscendentalSyntax.Paper2022ActualisationValueBridge	S
+TranscendentalSyntax.ContractionRemainder	S
+TranscendentalSyntax.ContractionFreePortValues	S
 TranscendentalSyntax.ContractionPortDecoder	S
-TranscendentalSyntax.Paper2022FusedFreeActualisation	S
 TranscendentalSyntax.ContractionDescent	S
 TranscendentalSyntax.PermissiveSaturation	P	root
 TranscendentalSyntax.PolaritySubstitution	P	root
-TranscendentalSyntax.PrefixResidualRealisation	S
 TranscendentalSyntax.PrincipalActualisationObservations	P	root
 TranscendentalSyntax.PrincipalOutsideRenaming	P	root
-TranscendentalSyntax.PrincipalPrefixResidualCarrier	S
-TranscendentalSyntax.PrincipalRayErasureProvenance	S
 TranscendentalSyntax.PrincipalUnification	P	root
 TranscendentalSyntax.RayDuality	P	root
 TranscendentalSyntax.RayInjectiveSaturation	P	root
-TranscendentalSyntax.RetainedEdgeCertifiedValues	S
-TranscendentalSyntax.RetainedEdgeFusionMembership	S
-TranscendentalSyntax.RetainedEdgeOldRayValues	S
 TranscendentalSyntax.ScopedElementaryUnification	P	root
 TranscendentalSyntax.ScopedGroundUnification	P	root
 TranscendentalSyntax.ScopedReification	S
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
-TranscendentalSyntax.TracedRetainedSourceRays	S
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
 Calibration.ContractionSourceLabels	C
@@ -103,6 +89,7 @@ Calibration.RepeatedOccurrenceFreeRays	C
 Calibration.SaturationExamples	C
 Calibration.SpaceToSpacePair	C
 Calibration.StageTwoResidual	C
+Calibration.ThesisUpdateRepeatedPath	C
 Experiments.ActiveColourErasure	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X

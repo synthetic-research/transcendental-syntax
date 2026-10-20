@@ -1,5 +1,7 @@
 # PR #46 — Coherent alpha-descent into the 2022 nondeleting constellation
 
+> **Retired (20 October 2026, #104).** `objectivePaper2022AlphaResidualDiagramOver`, named below, no longer exists. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
 ## Source and predecessor
 
 Eng–Seiller (2022), Notation 2.4 and Convention 2.5 regard each finite indexed source star up to variable renaming. Definition 2.22 places its contracted diagram over the nondeleting source inventory `Φ + φ`. This is NOT the same as constructing a new raw source star independently for every old diagram occurrence.

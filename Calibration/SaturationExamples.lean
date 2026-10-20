@@ -14,7 +14,7 @@ visible even when every ray in the smaller diagram is already linked.
 
 Two vertices of the larger diagram carry the same source-star index 1:
 they are distinct occurrences of one negative one-ray template.  No
-FiniteModel semantics or finite occurrence-growth grammar is imported.
+operational growth grammar is assumed.
 -/
 
 namespace TranscendentalSyntax.SaturationExamples
@@ -238,7 +238,7 @@ private theorem base_closed : DiagramClosed baseOver := by
     exact ⟨⟨0, by decide⟩, Or.inr rfl⟩
 
 /-- The edge/vertex inclusions exhibit a proper source extension,
-not a FiniteModel growth trace. -/
+not an operational growth trace. -/
 private def includeBase : DiagramEmbedding baseOver extendedOver where
   vertex :=
     { forward := fun v => ⟨v.val, by

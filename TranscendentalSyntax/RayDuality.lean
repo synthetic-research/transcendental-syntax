@@ -22,6 +22,23 @@ def HasSelectedColour {σ : Signature}
   | .app (.colour p f _) args =>
       A p f ∨ ∃ i, HasSelectedColour A (args i)
 
+/-- Substitution keeps every constructor of a term, so it keeps a
+selected colour. -/
+theorem HasSelectedColour.subst {σ : Signature} {A : Bool → Nat → Prop}
+    (μ : Nat → Term σ) {t : Term σ}
+    (h : HasSelectedColour A t) : HasSelectedColour A (Term.subst μ t) := by
+  induction t with
+  | var x => exact h.elim
+  | app head args ih =>
+      cases head with
+      | plain f =>
+          obtain ⟨i, hi⟩ := h
+          exact ⟨i, ih i hi⟩
+      | colour p f hf =>
+          rcases h with hp | ⟨i, hi⟩
+          · exact Or.inl hp
+          · exact Or.inr ⟨i, ih i hi⟩
+
 /-- The source-inspired duality judgment (Definition 2.11).
     The two variable sets are freshly renamed into disjoint even/odd
     namespaces *before* first-order unification; a solution is stated

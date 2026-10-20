@@ -67,17 +67,17 @@ theorem DiagramOver.paper2022ForwardScope_fused_free
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
   let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
-  obtain ⟨j, hdecode, _⟩ := δ.paper2022FusedFreeRay_selectedPrincipal e₀ u p hv
+  obtain ⟨j, hdecode, _⟩ := δ.fusedFreeRay_selectedPrincipal e₀ u p hv
   have hqdecode : δ.canonicalPortDecode e₀ indices q.val = some p.val := by
     exact Classical.choose_spec
-      (δ.paper2022_all_original_free_rays_survive hi ho hc e₀ u p)
+      (δ.contractEdge_original_free_rays_survive hi ho hc e₀ u p)
   have hport : q.val =
       (⟨indices.vertex.backward (.inr ()), j.val⟩ : RayPort Δ.diagram.presentation.graph) :=
     δ.canonicalPortDecode_injective_on_some
       e₀ indices q.val _ p.val hqdecode hdecode
   have hvnew : q.val.vertex = indices.vertex.backward (.inr ()) :=
     congrArg RayPort.vertex hport
-  have hsource := δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p hv
+  have hsource := δ.contractEdge_fusedForward_freeRayTerm hi ho hc e₀ u p hv
   change Δ.freeRayTerm q =
     ScopedTerm.fromTerm q.val.vertex
       ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource
@@ -125,7 +125,7 @@ theorem DiagramOver.paper2022ForwardScope_untouched_free
     v ≠ δ.diagram.presentation.graph.target e₀} := ⟨p.val.vertex, hv⟩
   have hqdecode : δ.canonicalPortDecode e₀ indices q.val = some p.val := by
     exact Classical.choose_spec
-      (δ.paper2022_all_original_free_rays_survive hi ho hc e₀ u p)
+      (δ.contractEdge_original_free_rays_survive hi ho hc e₀ u p)
   have hlocal : δ.canonicalPortDecode e₀ indices
       ⟨indices.vertex.backward (.inl old), p.val.position⟩ =
       some p.val := δ.canonicalPortDecode_untouched e₀ indices old p.val.position
@@ -136,7 +136,7 @@ theorem DiagramOver.paper2022ForwardScope_untouched_free
       e₀ indices q.val _ p.val hqdecode hlocal
   have hvnew : q.val.vertex = indices.vertex.backward (.inl old) :=
     congrArg RayPort.vertex hport
-  have hsource := δ.paper2022UntouchedForward_freeRayTerm hi ho hc e₀ u p hv
+  have hsource := δ.contractEdge_untouchedForward_freeRayTerm hi ho hc e₀ u p hv
   change Δ.freeRayTerm q =
     ScopedTerm.fromTerm q.val.vertex
       (Classical.choose (δ.rawRayAtAvailablePort p.val p.property.1)).value
