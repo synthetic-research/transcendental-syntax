@@ -1,0 +1,319 @@
+/-!
+# Independent MLL proof structures, switchings, and cut steps
+
+Track C1 (#63; #58 Gate C1). This file only imports the independent MLL
+reference syntax. None of the predicates below use stellar execution.
+
+A proof structure is a finite family of *formula occurrences* with
+labelled axiom, tensor, par and cut links. The carrier retains occurrence
+identity even when formula labels coincide.
+
+For a par link, each switching keeps exactly one premise edge. A
+Danos--Regnier switching is correct for MLL if its undirected graph is
+a tree; for MLL+MIX the graph need only be a forest.
+
+The graph predicates below give finite decidable characterisations:
+- connectivity by the absence of a nontrivial edge-free vertex cut;
+- acyclicity by the leaf property of every nonempty induced subgraph.
+The latter counts self-loops twice and parallel edges separately.
+
+The reduction relation removes consumed formula occurrences. These are
+local proof-structure reductions, not stellar fusion or a proof of
+cut-elimination closure for *all* correct proof nets.
+-/
+
+import TranscendentalSyntax.IndependentMLL
+
+namespace TranscendentalSyntax.IndependentMLL
+
+/-- Undirected edge on two distinct *occurrence positions* (or a loop). -/
+abbrev Edge (n : Nat) := Fin n × Fin n
+
+/-- A binary connective with its principal occurrence and two premises. -/
+structure BinaryLink (n : Nat) where
+  principal : Fin n
+  left : Fin n
+  right : Fin n
+  deriving DecidableEq, Repr
+
+/-- An independent finite proof structure, with an explicit live carrier.
+
+The total index type remains fixed during reduction; erased positions
+are no longer live. This avoids renumbering unrelated occurrences. -/
+structure ProofStructure (n : Nat) where
+  live : Finset (Fin n)
+  label : Fin n → Formula
+  axioms : List (Edge n)
+  tensors : List (BinaryLink n)
+  pars : List (BinaryLink n)
+  cuts : List (Edge n)
+
+/-- An atomic formula can introduce an axiom conclusion. -/
+def Formula.isAtom : Formula → Bool
+  | .pos _ => true
+  | .neg _ => true
+  | _ => false
+
+/-- A graph contains only live vertices; its edges retain multiplicity. -/
+structure SwitchingGraph (n : Nat) where
+  vertices : Finset (Fin n)
+  edges : List (Edge n)
+
+namespace SwitchingGraph
+
+def EdgeScoped (g : SwitchingGraph n) : Prop :=
+  ∀ e ∈ g.edges, e.1 ∈ g.vertices ∧ e.2 ∈ g.vertices
+
+/-- Every nontrivial vertex partition has a crossing edge. -/
+def Connected (g : SwitchingGraph n) : Prop :=
+  ∀ S : Finset (Fin n),
+    S ⊆ g.vertices →
+    S.Nonempty →
+    (g.vertices \ S).Nonempty →
+    ∃ e ∈ g.edges,
+      (e.1 ∈ S ∧ e.2 ∉ S) ∨ (e.2 ∈ S ∧ e.1 ∉ S)
+
+/-- Degree in the subgraph induced by S, counting edge occurrences.
+A loop contributes two incidences. -/
+def degreeInside (g : SwitchingGraph n) (S : Finset (Fin n))
+    (v : Fin n) : Nat :=
+  g.edges.foldl (fun count e =>
+    count + (if e.1 ∈ S ∧ e.2 ∈ S then
+      (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)
+    else 0)) 0
+
+/-- Finite undirected forests are exactly the graphs whose every nonempty
+induced subgraph has a vertex of degree at most one. This formulation
+also rejects loops and parallel-edge cycles. -/
+def Forest (g : SwitchingGraph n) : Prop :=
+  g.EdgeScoped ∧
+  ∀ S : Finset (Fin n), S ⊆ g.vertices → S.Nonempty →
+    ∃ v ∈ S, g.degreeInside S v ≤ 1
+
+/-- The standard finite tree characterization (nonempty connected graph
+with precisely |V|-1 edges), including edge multiplicities. -/
+def Tree (g : SwitchingGraph n) : Prop :=
+  g.EdgeScoped ∧
+  g.vertices.Nonempty ∧
+  g.Connected ∧
+  g.edges.length + 1 = g.vertices.card
+
+end SwitchingGraph
+
+namespace ProofStructure
+
+/-- Number of introduction links whose conclusion is occurrence v.
+An axiom introduces each of its two atomic conclusions. -/
+def introCount (p : ProofStructure n) (v : Fin n) : Nat :=
+  (p.axioms.filter (fun e => decide (e.1 = v ∨ e.2 = v))).length +
+  (p.tensors.filter (fun l => decide (l.principal = v))).length +
+  (p.pars.filter (fun l => decide (l.principal = v))).length
+
+/-- Number of consumers of occurrence v: connective premises or cuts. -/
+def useCount (p : ProofStructure n) (v : Fin n) : Nat :=
+  p.tensors.foldl (fun s l =>
+    s + (if l.left = v then 1 else 0) +
+      (if l.right = v then 1 else 0)) 0 +
+  p.pars.foldl (fun s l =>
+    s + (if l.left = v then 1 else 0) +
+      (if l.right = v then 1 else 0)) 0 +
+  p.cuts.foldl (fun s e =>
+    s + (if e.1 = v then 1 else 0) +
+      (if e.2 = v then 1 else 0)) 0
+
+/-- Noncircular, purely logical well-formedness.
+
+Each live occurrence has one introducing link and at most one consuming
+link; introductions have the required formula labels; every link
+endpoint is live. Distinct occurrences may carry equal formulae. -/
+def WellFormed (p : ProofStructure n) : Prop :=
+  (∀ e ∈ p.axioms,
+    e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
+    (p.label e.1).isAtom = true ∧
+    p.label e.2 = (p.label e.1).dual) ∧
+  (∀ l ∈ p.tensors,
+    l.principal ∈ p.live ∧ l.left ∈ p.live ∧ l.right ∈ p.live ∧
+    p.label l.principal =
+      .tensor (p.label l.left) (p.label l.right)) ∧
+  (∀ l ∈ p.pars,
+    l.principal ∈ p.live ∧ l.left ∈ p.live ∧ l.right ∈ p.live ∧
+    p.label l.principal =
+      .par (p.label l.left) (p.label l.right)) ∧
+  (∀ e ∈ p.cuts,
+    e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
+    p.label e.2 = (p.label e.1).dual) ∧
+  (∀ v ∈ p.live, p.introCount v = 1 ∧ p.useCount v ≤ 1)
+
+/-- All choices of one retained premise per par link. -/
+def allChoices : Nat → List (List Bool)
+  | 0 => [[]]
+  | k + 1 =>
+      ((allChoices k).map (false :: ·)) ++
+      ((allChoices k).map (true :: ·))
+
+/-- Preserve the axiom, tensor, and cut edges, and select exactly one
+premise edge for each par. -/
+def switching (p : ProofStructure n) (choices : List Bool) :
+    SwitchingGraph n :=
+  { vertices := p.live
+    edges :=
+      p.axioms ++
+      p.tensors.flatMap (fun l =>
+        [(l.principal, l.left), (l.principal, l.right)]) ++
+      (List.zip p.pars choices).map (fun (l, right) =>
+        if right then (l.principal, l.right) else (l.principal, l.left)) ++
+      p.cuts }
+
+/-- Danos--Regnier correctness for MLL, including the connectedness
+condition absent from MIX. -/
+def CorrectMLL (p : ProofStructure n) : Prop :=
+  p.WellFormed ∧
+  ∀ selection ∈ allChoices p.pars.length,
+    (p.switching selection).Tree
+
+/-- Danos--Regnier correctness for MLL+MIX: every switching is acyclic,
+but need not be connected. -/
+def CorrectMIX (p : ProofStructure n) : Prop :=
+  p.WellFormed ∧
+  ∀ selection ∈ allChoices p.pars.length,
+    (p.switching selection).Forest
+
+/-- Atomic axiom-cut reduction. The cut's two selected axiom
+conclusions are removed, and their dual partners are joined by an
+axiom link. No other occurrences are renumbered. -/
+def reduceAxiom (p : ProofStructure n)
+    (x u y v : Fin n) : ProofStructure n :=
+  { p with
+    live := (p.live.erase x).erase y
+    axioms := ((p.axioms.erase (x, u)).erase (y, v)) ++ [(u, v)]
+    cuts := p.cuts.erase (x, y) }
+
+/-- Principal tensor/par cut: delete the two principal occurrences and
+their connective links, replacing the original cut with two cuts on
+the corresponding premises. -/
+def reduceTensorPar (p : ProofStructure n)
+    (t q : BinaryLink n) : ProofStructure n :=
+  { p with
+    live := (p.live.erase t.principal).erase q.principal
+    tensors := p.tensors.erase t
+    pars := p.pars.erase q
+    cuts := (p.cuts.erase (t.principal, q.principal)) ++
+      [(t.left, q.left), (t.right, q.right)] }
+
+end ProofStructure
+
+/-- Genuine local reductions on an independently specified proof
+structure; membership and formula preconditions prevent fabricated
+redexes. This relation does not presuppose stellar validity. -/
+inductive CutStep : ProofStructure n → ProofStructure n → Prop where
+  | axiom (p : ProofStructure n) (x u y v : Fin n)
+      (hLeft : (x, u) ∈ p.axioms)
+      (hRight : (y, v) ∈ p.axioms)
+      (hCut : (x, y) ∈ p.cuts)
+      (hDual : p.label y = (p.label x).dual)
+      (hDistinct : x ≠ y) :
+      CutStep p (p.reduceAxiom x u y v)
+  | tensorPar (p : ProofStructure n) (t q : BinaryLink n)
+      (hTensor : t ∈ p.tensors)
+      (hPar : q ∈ p.pars)
+      (hCut : (t.principal, q.principal) ∈ p.cuts)
+      (hDual : p.label q.principal =
+        (p.label t.principal).dual) :
+      CutStep p (p.reduceTensorPar t q)
+
+namespace Examples
+
+/-- Two axiom links connected by a tensor. Five distinct formula
+occurrences; a valid connected tree (without relying on stellar proof). -/
+def tensorNet : ProofStructure 5 :=
+  { live := Finset.univ
+    label := fun i =>
+      if i.val = 0 then .pos 0
+      else if i.val = 1 then .neg 0
+      else if i.val = 2 then .pos 1
+      else if i.val = 3 then .neg 1
+      else .tensor (.pos 0) (.pos 1)
+    axioms := [(0, 1), (2, 3)]
+    tensors := [{ principal := 4, left := 0, right := 2 }]
+    pars := []
+    cuts := [] }
+
+example : tensorNet.CorrectMLL := by decide
+example : tensorNet.CorrectMIX := by decide
+
+/-- Two unrelated axiom components are admitted by MIX, not MLL. -/
+def mixOnly : ProofStructure 4 :=
+  { live := Finset.univ
+    label := fun i =>
+      if i.val = 0 then .pos 0
+      else if i.val = 1 then .neg 0
+      else if i.val = 2 then .pos 1
+      else .neg 1
+    axioms := [(0, 1), (2, 3)]
+    tensors := []
+    pars := []
+    cuts := [] }
+
+example : mixOnly.CorrectMIX := by decide
+example : ¬ mixOnly.CorrectMLL := by decide
+
+/-- Two axiom links joined by a cut; cut elimination removes exactly
+the two consumed formula occurrences. -/
+def axiomCut : ProofStructure 4 :=
+  { live := Finset.univ
+    label := fun i => if i.val = 0 ∨ i.val = 3 then .pos 0 else .neg 0
+    axioms := [(0, 1), (2, 3)]
+    tensors := []
+    pars := []
+    cuts := [(0, 2)] }
+
+def axiomCutReduced : ProofStructure 4 :=
+  axiomCut.reduceAxiom 0 1 2 3
+
+example : axiomCut.CorrectMLL := by decide
+example : axiomCutReduced.CorrectMLL := by decide
+example : CutStep axiomCut axiomCutReduced := by
+  exact .axiom axiomCut 0 1 2 3 (by decide) (by decide)
+    (by decide) (by decide) (by decide)
+
+/-- A multiplicative tensor/par cut reduces to two premise cuts.
+The example is independently typed; it uses MIX because the second
+pair of axioms need not be connected before the reduction. -/
+def multiplicativeCut : ProofStructure 10 :=
+  { live := Finset.univ
+    label := fun i =>
+      if i.val = 0 then .pos 0
+      else if i.val = 1 then .neg 0
+      else if i.val = 2 then .pos 1
+      else if i.val = 3 then .neg 1
+      else if i.val = 4 then .tensor (.pos 0) (.pos 1)
+      else if i.val = 5 then .neg 0
+      else if i.val = 6 then .pos 0
+      else if i.val = 7 then .neg 1
+      else if i.val = 8 then .pos 1
+      else .par (.neg 0) (.neg 1)
+    axioms := [(0, 1), (2, 3), (5, 6), (7, 8)]
+    tensors := [{ principal := 4, left := 0, right := 2 }]
+    pars := [{ principal := 9, left := 5, right := 7 }]
+    cuts := [(4, 9)] }
+
+def multiplicativeReduced : ProofStructure 10 :=
+  multiplicativeCut.reduceTensorPar
+    { principal := 4, left := 0, right := 2 }
+    { principal := 9, left := 5, right := 7 }
+
+example : CutStep multiplicativeCut multiplicativeReduced := by
+  exact .tensorPar multiplicativeCut
+    { principal := 4, left := 0, right := 2 }
+    { principal := 9, left := 5, right := 7 }
+    (by decide) (by decide) (by decide) (by decide)
+
+/-- Intentionally invalid: adding an extra cut to the tensor tree
+creates a cycle, which switching correctness must reject. -/
+def cyclic : ProofStructure 5 :=
+  { tensorNet with cuts := [(1, 3)] }
+
+example : ¬ cyclic.CorrectMLL := by decide
+
+end Examples
+end TranscendentalSyntax.IndependentMLL
