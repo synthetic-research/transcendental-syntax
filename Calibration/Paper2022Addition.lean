@@ -388,10 +388,15 @@ theorem arithmeticSolution_solves :
         graph, factStar, recursionStar, queryStar, baseLink,
         recursiveLink, queryLink, add,
         zero, suc, one, two, three, four]
-  all_goals simp [IndexedRay.value, factRay, ruleInput, ruleOutput,
-    queryInput, factStar, recursionStar, queryStar, add,
-    ScopedTerm.fromTerm, Term.underlying, ScopedTerm.subst,
-    arithmeticSolution, closed, zero, suc, one, two, three, four]
+  all_goals
+    apply congrArg (ScopedTerm.app (.plain 0 : Head σ))
+    funext j
+    rcases fin3_cases j with hj | hj | hj
+    all_goals subst j
+    all_goals simp [IndexedRay.value, factRay, ruleInput, ruleOutput,
+      queryInput, factStar, recursionStar, queryStar, add,
+      ScopedTerm.fromTerm, Term.underlying, ScopedTerm.subst,
+      arithmeticSolution, closed, zero, suc, one, two, three, four]
 
 /-- The concrete paper addition diagram has a genuine whole-problem
 solution and is 2022-correct under its source definition. -/
