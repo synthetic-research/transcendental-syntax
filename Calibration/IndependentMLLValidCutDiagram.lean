@@ -647,10 +647,12 @@ without identifying equal ray values or guessing a representative. -/
 theorem anyRepresentativeIndexedRay
     (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
     (k : Nat) (r : IndexedRay ε.raw k) :
-    ∃ v : Fin 3, ∃ i : Fin 2, ∃ τ : VariablePermutation,
-      r.value =
-        SourceStellar.Term.rename τ.forward
-          (canonicalCatalogRay v i) := by
+    ∃ v : Fin 3, v.val = k ∧
+      ∃ i : Fin 2, i.val = r.index.val ∧
+        ∃ τ : VariablePermutation,
+          r.value =
+            SourceStellar.Term.rename τ.forward
+              (canonicalCatalogRay v i) := by
   obtain ⟨n, star, hfound, index⟩ := r
   have hk : k < 3 :=
     (anyRepresentativeSupport ε k).mp (by simp [Occurs, hfound])
@@ -677,7 +679,7 @@ theorem anyRepresentativeIndexedRay
         SourceStellar.Term.rename (ρ k).forward
           (canonicalCatalogRay v j)) = star := by
     injection hsigma with _ hf
-  refine ⟨v, index, ρ k, ?_⟩
+  refine ⟨v, rfl, index, rfl, ρ k, ?_⟩
   exact (congrFun hfun index).symm
 
 /-- EXHAUSTIVE free-ray census for the independently switching-correct
