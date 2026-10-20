@@ -10,6 +10,7 @@ import Calibration.OneEdgeSubjectiveDiagram
 import Calibration.OpenVariablePrincipalRepresentativeFixture
 import Calibration.Paper2022OccurrenceExperiment
 import Calibration.Paper2022TwoStepRepeatedFixture
+import Calibration.Paper2022VariableFreeShapeFixture
 import Calibration.PrincipalDualityCounterexample
 import Calibration.ReinsertedChainDiagram
 import Calibration.RepeatedOccurrenceFreeRays

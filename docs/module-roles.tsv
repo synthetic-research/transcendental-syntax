@@ -84,6 +84,8 @@ TranscendentalSyntax.Paper2022PortDecoderUnique	S
 TranscendentalSyntax.Paper2022PrefixPreservation	S
 TranscendentalSyntax.Paper2022StrictDescent	S
 TranscendentalSyntax.Paper2022UntouchedFreePorts	S
+TranscendentalSyntax.Paper2022VariableFreeShape	P	root
+TranscendentalSyntax.Paper2022VariableSkeletonObservation	P	root
 TranscendentalSyntax.PermissiveSaturation	P	root
 TranscendentalSyntax.PlainPrincipalUnifiers	P	root
 TranscendentalSyntax.PolaritySubstitution	P	root
@@ -125,6 +127,7 @@ Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
 Calibration.Paper2022OccurrenceExperiment	C
 Calibration.Paper2022TwoStepRepeatedFixture	C
+Calibration.Paper2022VariableFreeShapeFixture	C
 Calibration.PrincipalDualityCounterexample	C
 Calibration.ReinsertedChainDiagram	C
 Calibration.RepeatedOccurrenceFreeRays	C
