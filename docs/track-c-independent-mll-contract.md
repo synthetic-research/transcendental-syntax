@@ -1,0 +1,73 @@
+# Track C — Independent MLL reference and translation contract
+
+**Authority:** [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58) Gate C1–C2; [#63](https://github.com/synthetic-research/transcendental-syntax/issues/63).  
+**Primary source:** Eng–Seiller, *Multiplicative Linear Logic from a Resolution-Based Tile System*, arXiv:2207.08465v1, §§4.1–4.3.
+
+This is a source-separated research contract, not a claim that the translations below already exist in Lean.
+
+## C1: what is defined independently
+
+- `IndependentMLL.lean` specifies formula constructors, involutive De Morgan duality, one-sided sequents and MLL/MIX derivations.
+- `IndependentMLLProofNet.lean` specifies occurrence-indexed labelled proof structures, link well-formedness, external conclusion occurrences and the finite switching graph.
+- The model checks MLL switchings as connected trees and MLL+MIX switchings as forests. These criteria reflect ES2022 Theorems 4.25–4.26 and Definition 4.23; our `WellFormed` includes an explicit selected labelling rather than proving existence of some labelling for an arbitrary unlabelled structure.
+- `CutStep` represents local reductions. Its atomic case currently covers *two axiom conclusions joined by a cut*, a strict subcase of ES2022 §4.2's general ax/cut relocation (which can connect an axiom conclusion to a vertex introduced by another link). Its multiplicative case rewires a principal tensor/par cut to the paired premise cuts.
+- A verified C1 fixture is not an unrestricted correctness-preservation theorem. No stellar modules are imported.
+
+**C1 checked examples** (at least through commit `864f10da`, successful Lean workflow run 39266132011, rerun after a transient toolchain-download failure):
+1. MLL and MIX both accept the small valid tensor net;
+2. MIX accepts disconnected independent axioms, while MLL rejects them;
+3. an atomic axiom cut and its reduced form are MLL-correct, with an explicit reduction witness;
+4. a well-formed cyclic switching is rejected by both MLL and MIX;
+5. a tensor/par reduction has a source-side cut-step witness.
+
+**Newer C1 fixtures** at the current branch head also test valid par switching, MIX correctness before/after a nontrivial multiplicative cut, and preservation of ordered conclusion occurrences/formulas. **Do not promote them to verified without a matching CI result.**
+
+## C2 has *two* distinct source translation targets
+
+These must not be silently folded into one generic `Translate` function.
+
+### C2a. Computational content — ES2022 Definition 4.17, Lemma 4.18, Theorem 4.19
+
+For a well-labelled MLL+MIX **proof net** `R` with a cut-free normal form `S`, ES2022 Theorem 4.19 states:
+
+`Ex(Φ_comp(R)) = Φ_ax(S)`.
+
+Here the *vehicle* `Φ_ax` comes from axiom links and the cut constellation comes from cut links; addresses (Definitions 4.9–4.11) must distinguish atom occurrences and their left/right paths. The theorem is about **execution of the computational constellation**, not syntactic equality between two translations and not merely equality of cut-free conclusion sequents.
+
+**Required Lean obligations** (separately stated before proof):
+- Build an occurrence-sensitive address function on the independent labelled reference, including left/right constructors and conclusion identity.
+- Define the axiom vehicle, cut constellation and their combination in the chosen objective, ray-injective stellar fragment, stating any repair/restriction from #30/#58.
+- Prove a one-step simulation for independently specified `CutStep` (begin with tensor/par and atomic redexes) under explicit source well-formedness and certified-diagram assumptions.
+- Only then seek the normal-form simulation theorem, preserving the chosen execution-output carrier from Track B (#62). Do **not** identify equal-valued residual stars with equal execution occurrences by fiat.
+
+**Boundary tests:** the positive cut examples in this PR; ES2022 Example 4.20; ES2022 Example 4.21 as a negative source witness. Our current axiom-only reduction is not yet enough for the general §4.2 simulation.
+
+### C2b. Correctness test — ES2022 Definition 4.27 and Theorem 4.31
+
+For a proof structure `S` with conclusion occurrences `v₁,…,vₙ`, the source criterion says `S` is MLL-certifiable iff, **for every switching** `φ`,
+
+`Ex(+t.Φ_ax(S) ⊎ Φ_test(S,φ)) = [p_v₁(X), …, p_vₙ(X)]`.
+
+This requires a *different constellation*: a testing component selected by the switching and a colour shift of the vehicle. The right-hand side is **one star** with the individual conclusion positions, not an unordered set of output values.
+
+**Required Lean obligations:**
+- Construct the switch-selected test constellation from our independent graph, preserving par choice and conclusion occurrences.
+- Prove a correspondence between the switching hypergraph and the stellar dependency graph (source Lemma 4.28, suitably restricted), without defining independent MLL correctness through stellar tests.
+- Show equivalence between the independent tree test and the **full execution observation**, not merely the presence of an admissible finite diagram.
+- Negative calibration must distinguish nonconnected MIX-but-not-MLL switchings from cyclic ones, including possible extra output occurrences/infinite execution.
+
+### What must remain separate
+
+1. `WellFormed` with a chosen formula labelling vs ES2022 `MLL-certifiable`, which existentially quantifies labellings for an unlabelled proof structure.
+2. MLL connected-tree correctness vs MLL+MIX acyclic-forest correctness.
+3. Graph switching correctness vs successful stellar execution under its chosen source contract.
+4. Cut-reduction witnesses vs arbitrary derivation schedules and execution witness equivalence.
+5. Objective MLL correspondence vs subjective-colour/hyperexecution, which is explicitly outside this gate.
+
+## C1 acceptance and CI discipline
+
+C1 exit requires independent Lean-checked proof structures, switchings, a genuine nontrivial cut fixture, an invalid switching, and a separate translation obligation. This note specifies the latter.
+
+A passing Lean build validates the *actual statements in the code*; it does not certify source equality, completeness of the reduction relation, a general cut-correctness preservation theorem, or any C2 correspondence.
+
+This document is a shared gate contract. Keep PR #65 draft until its current head passes CI and source review. C2 implementation must not change Track A's operational calculus or Track B's witness equivalence in parallel.
