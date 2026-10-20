@@ -28,7 +28,7 @@ namespace TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
 /-- Extract the unique Bool index of the complete, certified
 source-diagram witness carrier (not of an arbitrary candidate list). -/
 noncomputable def qualifiedWitnessIndex (w : QualifiedGroundWitness) : Bool :=
-  Classical.choose witnessOfBool_bijective.2 w
+  Classical.choose (witnessOfBool_bijective.2 w)
 
 theorem qualifiedWitnessIndex_spec (w : QualifiedGroundWitness) :
     witnessOfBool (qualifiedWitnessIndex w) = w :=
@@ -59,12 +59,12 @@ theorem swapQualifiedWitness_no_fixed_point (w : QualifiedGroundWitness) :
   rw [swapQualifiedWitness_canonical]
   intro h
   have hc : !b = b := witnessOfBool_bijective.1 h
-  cases b <;> decide at hc
+  cases b <;> simp at hc
 
 /-- This output *value* is invariant under either choice of index
 or the explicit source-index symmetry. It is not a new semantics of
 principal actualisation for unrestricted constellations. -/
-def qualifiedGroundValue (w : QualifiedGroundWitness) :
+noncomputable def qualifiedGroundValue (w : QualifiedGroundWitness) :
     ScopedTerm σ (Fin 2) := value (qualifiedWitnessIndex w)
 
 theorem qualifiedGroundValue_eq_a (w : QualifiedGroundWitness) :
@@ -112,9 +112,15 @@ theorem sourceIndexOrbit_trans {a b c : QualifiedGroundWitness}
 
 def sourceIndexOrbitSetoid : Setoid QualifiedGroundWitness where
   r := SourceIndexOrbitRel
-  iseqv := ⟨sourceIndexOrbit_refl,
-    (fun _ _ h => sourceIndexOrbit_symm h),
-    (fun _ _ _ h k => sourceIndexOrbit_trans h k)⟩
+  iseqv := {
+    refl := sourceIndexOrbit_refl
+    symm := by
+      intro a b h
+      exact sourceIndexOrbit_symm h
+    trans := by
+      intro a b c h k
+      exact sourceIndexOrbit_trans h k
+  }
 
 /-- The canonical two witnesses are *not* equal in the original
 source-labelled quotient. -/
@@ -154,19 +160,24 @@ theorem sourceIndexOrbit_nonempty :
     Nonempty SourceIndexOrbit :=
   ⟨sourceIndexOrbitProjection (witnessOfBool true)⟩
 
-/-- Exact source-labelled witness counting says there are *not*
-exactly one; the alternative source-index orbit quotient has
-exactly one. This comparison holds in the SAME admissibility domain. -/
+/-- Exactly-one carrier defined without choosing a noncanonical
+enumeration or erasing the output index family. -/
+def ExactlyOneCarrier (α : Type) : Prop :=
+  ∃ x : α, ∀ y : α, y = x
+
+/-- Exact source-labelled witness counting says there is *not*
+exactly one; the alternative source-index orbit quotient has exactly
+one. The underlying admissibility domain is unchanged. -/
 theorem qualified_index_policies_disagree_on_exactly_one :
-    (¬ ∃! w : QualifiedGroundWitness, True) ∧
-      (∃! o : SourceIndexOrbit, True) := by
+    (¬ ExactlyOneCarrier QualifiedGroundWitness) ∧
+      ExactlyOneCarrier SourceIndexOrbit := by
   constructor
-  · rintro ⟨w, _, unique⟩
-    have h := (unique (witnessOfBool true) trivial).symm.trans
-      (unique (witnessOfBool false) trivial)
+  · rintro ⟨w, unique⟩
+    have h := (unique (witnessOfBool true)).symm.trans
+      (unique (witnessOfBool false))
     exact canonical_qualified_witnesses_distinct h
-  · refine ⟨sourceIndexOrbitProjection (witnessOfBool true), trivial, ?_⟩
-    intro o _
+  · refine ⟨sourceIndexOrbitProjection (witnessOfBool true), ?_⟩
+    intro o
     exact sourceIndexOrbit_singleton o _
 
 /-- Two unequal witness occurrences with equal ground residuals
