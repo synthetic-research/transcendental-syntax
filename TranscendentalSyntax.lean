@@ -72,3 +72,4 @@ import TranscendentalSyntax.TrackBTemplateFreeCorrespondence
 import TranscendentalSyntax.TrackBSourceIndexOrbit
 import TranscendentalSyntax.TrackBOrbitObserverDescent
 import TranscendentalSyntax.TrackBSourceContextSwap
+import TranscendentalSyntax.TrackBContextEquivariance
