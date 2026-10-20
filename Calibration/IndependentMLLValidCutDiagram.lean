@@ -921,6 +921,42 @@ theorem anyPresentationDependencyEdge_distinctTemplate
     ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩
   all_goals rw [h, h'] <;> decide
 
+/-- Every vertex of every presented diagram over the atomic
+quotient constellation references one of the three source star
+templates. Copies of a template remain DISTINCT diagram vertices;
+this theorem does not prohibit repetitions. -/
+theorem anyPresentationVertexTemplate
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (v : Fin ε.diagram.presentation.graph.vertexCount) :
+    ε.diagram.presentation.map.vertex v < 3 := by
+  exact (anyRepresentativeSupport ε
+    (ε.diagram.presentation.map.vertex v)).mp
+      (ε.diagram.presentation.map.vertexDefined v)
+
+/-- The actual dependency-edge rigidity proves that NO diagram
+over this alpha-quotient input can have a graph self-loop. Even
+two different local ray positions of a single copied star cannot
+be dual, because the source dependency requires distinct
+ambient templates at the edge's ends. This does not rely
+on the separate SimpleRayLinks premise. -/
+theorem anyPresentationGraph_noLoops
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    ε.diagram.presentation.graph.source e ≠
+      ε.diagram.presentation.graph.target e := by
+  intro h
+  apply anyPresentationDependencyEdge_distinctTemplate ε
+    (ε.diagram.presentation.map.edge e)
+  calc
+    (ε.diagram.presentation.map.edge e).source =
+        ε.diagram.presentation.map.vertex
+          (ε.diagram.presentation.graph.source e) :=
+      ε.diagram.presentation.map.preservesSource e
+    _ = ε.diagram.presentation.map.vertex
+          (ε.diagram.presentation.graph.target e) := by rw [h]
+    _ = (ε.diagram.presentation.map.edge e).target :=
+      (ε.diagram.presentation.map.preservesTarget e).symm
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
