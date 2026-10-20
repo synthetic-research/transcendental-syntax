@@ -24,7 +24,7 @@ private theorem active_group0_implies_first_pair
       (ε.diagram.presentation.rightTemplatePort e) := by
   rcases active_every_edge_two_template_pairs ε ht e with h | h
   · exact h
-  · rcases h with ⟨hl, _⟩ | ⟨hl, _⟩
+  · rcases h with ⟨hl, _⟩ | ⟨_, hl⟩
     · have hsrc := congrArg TemplateRayPort.starIndex hl
       change (2 : Nat) = ε.diagram.presentation.map.vertex
         (ε.diagram.presentation.graph.source e) at hsrc
@@ -54,7 +54,7 @@ private theorem active_group1_implies_second_pair
       (ε.diagram.presentation.leftTemplatePort e)
       (ε.diagram.presentation.rightTemplatePort e) := by
   rcases active_every_edge_two_template_pairs ε ht e with h | h
-  · rcases h with ⟨hl, _⟩ | ⟨hl, _⟩
+  · rcases h with ⟨hl, _⟩ | ⟨_, hl⟩
     · have hsrc := congrArg TemplateRayPort.starIndex hl
       change (0 : Nat) = ε.diagram.presentation.map.vertex
         (ε.diagram.presentation.graph.source e) at hsrc
