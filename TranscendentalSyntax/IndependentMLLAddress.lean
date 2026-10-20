@@ -140,13 +140,22 @@ def ascendAddress? (p : ProofStructure n) :
 def withoutCuts (p : ProofStructure n) : ProofStructure n :=
   { p with cuts := [] }
 
+/-- An index-independent, finite fuel budget: sum of the positive
+syntactic heights of every possible occurrence position.
+
+The budget deliberately depends only on the formula labels, not on
+the choice/order of connective links or the presence of cuts. This
+makes the cut-insensitivity of addresses definitional. -/
+def heightBudget (p : ProofStructure n) : Nat :=
+  ((List.finRange n).map (fun v => (p.label v).height + 1)).sum
+
 /-- Address of an atomic occurrence. The optional result makes
 unresolved or cyclic malformed inputs explicit instead of silently
 inventing a root. -/
 def atomAddress? (p : ProofStructure n) (v : Fin n) :
     Option (AtomAddress n) :=
   if v ∈ p.live then
-    if (p.label v).isAtom then p.withoutCuts.ascendAddress? (n + 1) v []
+    if (p.label v).isAtom then p.withoutCuts.ascendAddress? p.heightBudget v []
     else none
   else none
 
