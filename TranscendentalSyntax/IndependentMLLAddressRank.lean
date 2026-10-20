@@ -161,6 +161,86 @@ theorem par_progress_of_wellFormed
   exact ⟨p.par_left_height_progress l hlabel,
          p.par_right_height_progress l hlabel⟩
 
+
+/-- Translate a selected tensor premise from the link list into a
+strict formula-height increase. The selected list occurrence, not
+its numeric identifier, supplies the label justification. -/
+private theorem tensor_selected_height
+    (p : ProofStructure n) (hWF : p.WellFormed = true)
+    (v w : Fin n) (direction : Branch)
+    (h : binaryParent? p.tensors v = some (w, direction)) :
+    (p.label v).height < (p.label w).height := by
+  unfold binaryParent? at h
+  cases hfind : p.tensors.find? (fun l => l.left == v || l.right == v) with
+  | none =>
+      simp [hfind] at h
+  | some l =>
+      have hl : l ∈ p.tensors := List.mem_of_find?_eq_some hfind
+      have hprogress := tensor_progress_of_wellFormed p hWF l hl
+      by_cases hv : l.left == v
+      · have hpair : (l.principal, Branch.left) = (w, direction) := by
+          simpa [hfind, hv] using h
+        have heq : l.left = v := by simpa using hv
+        have hw : l.principal = w := congrArg Prod.fst hpair
+        simpa [heq, hw] using hprogress.1
+      · have hpair : (l.principal, Branch.right) = (w, direction) := by
+          simpa [hfind, hv] using h
+        have hfound := List.find?_some hfind
+        have hright : l.right == v := by
+          simp only [Bool.or_eq_true] at hfound
+          rcases hfound with hleft | hright
+          · exact False.elim (hv hleft)
+          · exact hright
+        have heq : l.right = v := by simpa using hright
+        have hw : l.principal = w := congrArg Prod.fst hpair
+        simpa [heq, hw] using hprogress.2
+
+/-- The identical source-side reasoning applies to par links. -/
+private theorem par_selected_height
+    (p : ProofStructure n) (hWF : p.WellFormed = true)
+    (v w : Fin n) (direction : Branch)
+    (h : binaryParent? p.pars v = some (w, direction)) :
+    (p.label v).height < (p.label w).height := by
+  unfold binaryParent? at h
+  cases hfind : p.pars.find? (fun l => l.left == v || l.right == v) with
+  | none =>
+      simp [hfind] at h
+  | some l =>
+      have hl : l ∈ p.pars := List.mem_of_find?_eq_some hfind
+      have hprogress := par_progress_of_wellFormed p hWF l hl
+      by_cases hv : l.left == v
+      · have hpair : (l.principal, Branch.left) = (w, direction) := by
+          simpa [hfind, hv] using h
+        have heq : l.left = v := by simpa using hv
+        have hw : l.principal = w := congrArg Prod.fst hpair
+        simpa [heq, hw] using hprogress.1
+      · have hpair : (l.principal, Branch.right) = (w, direction) := by
+          simpa [hfind, hv] using h
+        have hfound := List.find?_some hfind
+        have hright : l.right == v := by
+          simp only [Bool.or_eq_true] at hfound
+          rcases hfound with hleft | hright
+          · exact False.elim (hv hleft)
+          · exact hright
+        have heq : l.right = v := by simpa using hright
+        have hw : l.principal = w := congrArg Prod.fst hpair
+        simpa [heq, hw] using hprogress.2
+
+/-- Intrinsic syntactic rank replaces the arbitrary occurrence-index
+order as a local progress invariant. -/
+theorem connectiveParent_height_progress
+    (p : ProofStructure n) (hWF : p.WellFormed = true)
+    (v w : Fin n) (direction : Branch)
+    (h : p.connectiveParent? v = some (w, direction)) :
+    (p.label v).height < (p.label w).height := by
+  unfold connectiveParent? at h
+  cases ht : binaryParent? p.tensors v with
+  | none =>
+      exact par_selected_height p hWF v w direction (by simpa [ht] using h)
+  | some parent =>
+      have hp : parent = (w, direction) := by simpa [ht] using h
+      exact tensor_selected_height p hWF v w direction (by simpa [hp] using ht)
+
 end ProofStructure
 
 namespace RankExamples
