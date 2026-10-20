@@ -1178,13 +1178,14 @@ private theorem arbitraryTestRayPositionZero (share : Bool)
   have hpres : ε.raw i =
       some (⟨1, renameStar (ρ i).forward s⟩ : RawStar σ) := by
     have he := congrArg (fun Φ : RawConstellation σ => Φ i) hraw
-    simpa [renameRawConstellation, hs] using he.symm
+    simpa [renameRawConstellation, renameRawStar, hs] using he.symm
   rcases r with ⟨n, star, found, j⟩
   have hh : (⟨n, star⟩ : RawStar σ) =
       ⟨1, renameStar (ρ i).forward s⟩ :=
     Option.some.inj (found.symm.trans hpres)
   cases hh
-  have hj := j.isLt
+  have hj : j.val < 1 := j.isLt
+  change j.val = 0
   omega
 
 private theorem arbitraryVertexTemplate (share : Bool)
