@@ -1184,6 +1184,56 @@ theorem explicitActualisationStar_eq_independentReduct :
   funext i
   exact explicitOutputRay_eq_reduct i
 
+/-- Principal representatives need not be literally identical.
+Nevertheless, ALL TWO residual occurrences of an arbitrary principal
+solution and those of the explicitly constructed one are mutual
+instances through ONE common scoped substitution in each direction.
+No separate per-ray post-substitutions or arbitrary reorderings
+are allowed. This is stronger than a collection of pointwise
+existential observations, and is exactly the source's invariant
+principal-actualisation comparison. -/
+theorem anyPrincipalOutputMutualInstances (u : δ.PrincipalProblemSolution) :
+    (∃ θ : Fin 3 → Nat → ScopedTerm computationalSignature (Fin 3),
+      ∀ i : Fin 2,
+        ScopedTerm.subst θ
+          (explicitPrincipalSolution.actualisation (outputPort i)) =
+        u.actualisation (outputPort i)) ∧
+    (∃ θ : Fin 3 → Nat → ScopedTerm computationalSignature (Fin 3),
+      ∀ i : Fin 2,
+        ScopedTerm.subst θ (u.actualisation (outputPort i)) =
+        explicitPrincipalSolution.actualisation (outputPort i)) := by
+  obtain ⟨⟨θ, hθ⟩, ⟨η, hη⟩⟩ :=
+    explicitPrincipalSolution.actualisations_mutual_instances u
+  exact ⟨⟨θ, fun i => hθ (outputPort i)⟩,
+    ⟨η, fun i => hη (outputPort i)⟩⟩
+
+/-- Explicit one-occurrence SOURCE-CONSTELLATION candidate obtained
+by putting the fully checked two-ray principal-actualisation star
+at the usual reduct occurrence index 0, not by inserting the
+independently translated reduct as an arbitrary definition. -/
+noncomputable def explicitActualisationConstellation :
+    RawConstellation computationalSignature :=
+  fun k => if k = 0 then some explicitActualisationStar else none
+
+/-- Exact equality between the canonically indexed candidate
+actualisation constellation and the independent MLL reduct's
+computational constellation. Both sides retain star occurrence
+multiplicity at the level of this constructed candidate.
+
+This is NOT equality with the complete stellar Ex output, which
+may enumerate additional selected diagrams/witnesses. -/
+theorem explicitActualisationConstellation_eq_reduced :
+    explicitActualisationConstellation = Φreduced := by
+  funext k
+  by_cases h : k = 0
+  · subst k
+    simp only [explicitActualisationConstellation, Φreduced,
+      sourceComputationalConstellation, List.getElem?_cons_zero,
+      ite_true]
+    exact congrArg some explicitActualisationStar_eq_independentReduct
+  · simp [explicitActualisationConstellation, Φreduced,
+      sourceComputationalConstellation, h]
+
 /-- Under the explicit mathematical single-equation MGU existence
 contract, one principal source solution handles BOTH witnessed free
 rays simultaneously (not unrelated substitutions per residual). -/
