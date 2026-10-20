@@ -323,4 +323,94 @@ theorem DiagramOver.paper2022RetainedSide_erasedScopeBack
     _ = _ := by
           rw [δ.oldEdgeSideScopedTerm_underlying]
 
+
+/-- The actual new residual equation at EVERY surviving edge, when
+transported through the source scope-back, is precisely the selected
+old MGU's substituted equation. This is not a property postulated
+about residual equation families: it follows from the two link-end
+ray values of the genuine nondeleting 2022 source diagram. -/
+theorem DiagramOver.paper2022RetainedEquation_scopeBack
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount) :
+    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let old := (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward e
+    ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (Δ.underlyingEquation e).lhs =
+        ((δ.underlyingEquation old.val).substitute u.substitution).lhs
+    ∧
+    ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (Δ.underlyingEquation e).rhs =
+        ((δ.underlyingEquation old.val).substitute u.substitution).rhs := by
+  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let old := (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward e
+  constructor
+  · exact δ.paper2022RetainedSide_erasedScopeBack hi ho hc e₀ u e false
+  · exact δ.paper2022RetainedSide_erasedScopeBack hi ho hc e₀ u e true
+
+/-- The outstanding A2 edge-adequacy condition is a consequence
+of the actual nondeleting source contraction; it is not an independent
+global-coherence axiom. Every old remainder solution solves the
+transported equations of the new diagram. -/
+theorem DiagramOver.paper2022Remainder_edgeAdequacy
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u)) :
+    ∀ e,
+      ScopedTerm.subst r.substitution (ScopedTerm.changeScopes
+        (δ.paper2022ScopeBack e₀ u)
+        ((δ.objectivePaper2022InstanceResidualDiagramOver
+          hi ho hc e₀ u).underlyingEquation e).lhs) =
+      ScopedTerm.subst r.substitution (ScopedTerm.changeScopes
+        (δ.paper2022ScopeBack e₀ u)
+        ((δ.objectivePaper2022InstanceResidualDiagramOver
+          hi ho hc e₀ u).underlyingEquation e).rhs) := by
+  intro e
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  have h := δ.paper2022RetainedEquation_scopeBack hi ho hc e₀ u e
+  rw [h.1, h.2]
+  exact r.solves (indices.edge.forward e)
+
+/-- Main current positive A2 result: one new-scope substitution μ
+works for ALL real residual free ray occurrences, such that the old
+globally principal actualisation is obtained by instantiating the
+new globally principal actualisation and transporting its scope.
+
+Crucially no equation-transport assumption is left; it was proved
+from the retained linked rays above. We do NOT identify outputs
+as equal in any quotient or claim bidirectional principality. -/
+theorem DiagramOver.paper2022Principal_actualisation_commonInstance_source
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u))
+    (ν : (δ.objectivePaper2022InstanceResidualDiagramOver
+      hi ho hc e₀ u).PrincipalProblemSolution) :
+    ∃ μ : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount →
+        Nat → ScopedTerm σ
+          (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
+      ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+        let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+        ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+          (ScopedTerm.subst μ (ν.actualisation q)) =
+          (DiagramOver.PrincipalProblemSolution.afterEquationFusion
+            δ e₀ u r).actualisation p := by
+  exact δ.paper2022Principal_actualisation_commonInstance hi ho hc e₀
+    u r ν (δ.paper2022Remainder_edgeAdequacy hi ho hc e₀ u r)
+
 end TranscendentalSyntax.SourceStellar
