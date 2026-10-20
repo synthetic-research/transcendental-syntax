@@ -66,3 +66,5 @@ import TranscendentalSyntax.TrackBTemplateFanIso
 import TranscendentalSyntax.TrackBLinkIncidence
 import TranscendentalSyntax.TrackBTemplateExactCensus
 import TranscendentalSyntax.TrackBTemplateFanFreePort
+
+import TranscendentalSyntax.TrackBTemplateQualifiedFibre
