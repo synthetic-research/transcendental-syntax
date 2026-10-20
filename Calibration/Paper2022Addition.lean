@@ -1,0 +1,242 @@
+import TranscendentalSyntax.ContractionTerminalActualisation
+import TranscendentalSyntax.DiagramAdmissibility
+
+/-!
+# ES2022 Example 2.9 / Figure 11(c): genuine two-recursion 2+2 diagram
+
+Independent concrete source-grammar fixture, not a finite-model proxy.
+The source consists of exactly THREE templates:
+  base  [+add(0,Y,Y)]
+  rule  [-add(X,Y,Z), +add(s(X),Y,s(Z))]
+  query [-add(2,2,R), R]
+The rule occurs twice at DIFFERENT diagram vertices.
+
+Four diagram vertices form a three-link path:
+  base(0) -- rule(1) -- rule(2) -- query(3).
+
+Source discrepancy: ES2022 Figure 14 prints "Figure 11b", but the
+four-star/two-rule diagram actually matches Figure 11(c).
+-/
+
+namespace TranscendentalSyntax.SourceStellar.Paper2022Addition
+
+private def σ : Signature where
+  arity := fun f => if f = 0 then 3 else if f = 1 then 1 else 0
+  colourable := fun f => f = 0
+
+private def C : Bool → Nat → Prop := fun _ _ => True
+
+private def zero : Term σ := .app (.plain 2) Fin.elim0
+private def suc (t : Term σ) : Term σ :=
+  .app (.plain 1) (fun _ => t)
+private def one : Term σ := suc zero
+private def two : Term σ := suc one
+private def three : Term σ := suc two
+private def four : Term σ := suc three
+
+private def add (pol : Bool) (x y z : Term σ) : Term σ :=
+  .app (.colour pol 0 rfl)
+    (fun j => if j.val = 0 then x else if j.val = 1 then y else z)
+
+private def factStar : Star σ 1 :=
+  fun _ => add true zero (.var 0) (.var 0)
+
+private def recursionStar : Star σ 2 :=
+  fun j => if j.val = 0 then
+    add false (.var 0) (.var 1) (.var 2)
+  else
+    add true (suc (.var 0)) (.var 1) (suc (.var 2))
+
+private def queryStar : Star σ 2 :=
+  fun j => if j.val = 0 then
+    add false two two (.var 0)
+  else .var 0
+
+/-- All instances use the same THREE source templates; the two recursion
+vertices below map to the SAME source-template index 1. -/
+def Φ : RawConstellation σ :=
+  fun k => if k = 0 then some ⟨1, factStar⟩
+    else if k = 1 then some ⟨2, recursionStar⟩
+    else if k = 2 then some ⟨2, queryStar⟩
+    else none
+
+private def factRay : IndexedRay Φ 0 where
+  count := 1
+  star := factStar
+  found := by simp [Φ]
+  index := 0
+
+private def ruleInput : IndexedRay Φ 1 where
+  count := 2
+  star := recursionStar
+  found := by simp [Φ]
+  index := 0
+
+private def ruleOutput : IndexedRay Φ 1 where
+  count := 2
+  star := recursionStar
+  found := by simp [Φ]
+  index := 1
+
+private def queryInput : IndexedRay Φ 2 where
+  count := 2
+  star := queryStar
+  found := by simp [Φ]
+  index := 0
+
+private def θbase : Nat → Term σ := fun _ => zero
+
+private def θrec (n : Nat) : Term σ :=
+  if n = 1 ∨ n = 5 then one else zero
+
+private def θquery (n : Nat) : Term σ :=
+  if n = 0 then one
+  else if n = 2 then two
+  else if n = 4 then three
+  else if n = 1 then four
+  else zero
+
+private theorem baseDual :
+    Dual C (add true zero (.var 0) (.var 0))
+      (add false (.var 0) (.var 1) (.var 2)) := by
+  refine ⟨Or.inl trivial, Or.inl trivial, θbase, ?_⟩
+  rfl
+
+private theorem recursionDual :
+    Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
+      (add false (.var 0) (.var 1) (.var 2)) := by
+  refine ⟨Or.inl trivial, Or.inl trivial, θrec, ?_⟩
+  rfl
+
+private theorem queryDual :
+    Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
+      (add false two two (.var 0)) := by
+  refine ⟨Or.inl trivial, Or.inl trivial, θquery, ?_⟩
+  rfl
+
+private def baseLink : DependencyEdge Φ C where
+  source := 0
+  target := 1
+  left := factRay
+  right := ruleInput
+  dual := by
+    simpa [IndexedRay.value, factRay, ruleInput,
+      factStar, recursionStar] using baseDual
+
+private def recursiveLink : DependencyEdge Φ C where
+  source := 1
+  target := 1
+  left := ruleOutput
+  right := ruleInput
+  dual := by
+    simpa [IndexedRay.value, ruleOutput, ruleInput,
+      recursionStar] using recursionDual
+
+private def queryLink : DependencyEdge Φ C where
+  source := 1
+  target := 2
+  left := ruleOutput
+  right := queryInput
+  dual := by
+    simpa [IndexedRay.value, ruleOutput, queryInput,
+      recursionStar, queryStar] using queryDual
+
+/-- Exactly three EDGE OCCURRENCES, including both uses of the
+recursion source template. -/
+private def graph : FiniteMultigraph where
+  vertexCount := 4
+  edgeCount := 3
+  source := fun e => if e.val = 0 then 0 else if e.val = 1 then 1 else 2
+  target := fun e => if e.val = 0 then 1 else if e.val = 1 then 2 else 3
+
+private theorem allVertices (v : Fin 4) :
+    v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 := by
+  have h : v.val < 4 := v.isLt
+  have k : v.val = 0 ∨ v.val = 1 ∨ v.val = 2 ∨ v.val = 3 := by omega
+  rcases k with k | k | k | k
+  · exact Or.inl (Fin.ext k)
+  · exact Or.inr (Or.inl (Fin.ext k))
+  · exact Or.inr (Or.inr (Or.inl (Fin.ext k)))
+  · exact Or.inr (Or.inr (Or.inr (Fin.ext k)))
+
+private theorem toRoot (v : Fin 4) :
+    FiniteMultigraph.Walk graph v (0 : Fin 4) := by
+  have h10 : FiniteMultigraph.Walk graph (1 : Fin 4) (0 : Fin 4) :=
+    .step (0 : Fin 3) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+  have h20 : FiniteMultigraph.Walk graph (2 : Fin 4) (0 : Fin 4) :=
+    .step (1 : Fin 3) (Or.inr ⟨rfl, rfl⟩) (by simpa [graph] using h10)
+  have h30 : FiniteMultigraph.Walk graph (3 : Fin 4) (0 : Fin 4) :=
+    .step (2 : Fin 3) (Or.inr ⟨rfl, rfl⟩) (by simpa [graph] using h20)
+  rcases allVertices v with hv | hv | hv | hv
+  · subst v; exact .refl _
+  · subst v; exact h10
+  · subst v; exact h20
+  · subst v; exact h30
+
+private theorem connected : graph.Connected := by
+  constructor
+  · decide
+  · intro u v
+    exact (toRoot u).trans (toRoot v).symm
+
+private theorem allEdges (e : Fin 3) :
+    e = 0 ∨ e = 1 ∨ e = 2 := by
+  have h : e.val < 3 := e.isLt
+  have k : e.val = 0 ∨ e.val = 1 ∨ e.val = 2 := by omega
+  rcases k with k | k | k
+  · exact Or.inl (Fin.ext k)
+  · exact Or.inr (Or.inl (Fin.ext k))
+  · exact Or.inr (Or.inr (Fin.ext k))
+
+private def graphMap : GraphHomomorphism Φ C graph where
+  vertex := fun v => if v.val = 0 then 0 else if v.val = 3 then 2 else 1
+  vertexDefined := by
+    intro v
+    rcases allVertices v with h | h | h | h
+    all_goals (subst v; simp [Occurs, Φ])
+  edge := fun e => if e.val = 0 then baseLink
+    else if e.val = 1 then recursiveLink else queryLink
+  preservesSource := by
+    intro e
+    rcases allEdges e with h | h | h
+    all_goals subst e
+    all_goals rfl
+  preservesTarget := by
+    intro e
+    rcases allEdges e with h | h | h
+    all_goals subst e
+    all_goals rfl
+
+private def presentation : DiagramPresentation Φ C :=
+  ⟨graph, graphMap⟩
+
+private theorem simple : SimpleRayLinks presentation := by
+  unfold SimpleRayLinks
+  decide
+
+private def presented : PresentedDiagram Φ C where
+  presentation := presentation
+  connected := connected
+  rayLinksSimple := simple
+
+/-- The actual FOUR-VERTEX TWO-RECURSION diagram from ES2022 Figure 11(c).
+No source template is duplicated in the source constellation itself;
+the recursion template is reused through two occurrence vertices. -/
+def δ : DiagramOver (quotientOfRaw Φ) C :=
+  presentedDiagramOver presented
+
+theorem three_links :
+    δ.diagram.presentation.graph.edgeCount = 3 := rfl
+
+theorem four_occurrences :
+    δ.diagram.presentation.graph.vertexCount = 4 := rfl
+
+theorem two_distinct_recursion_occurrences :
+    δ.diagram.presentation.map.vertex (1 : Fin 4) =
+      δ.diagram.presentation.map.vertex (2 : Fin 4) ∧
+    (1 : Fin 4) ≠ (2 : Fin 4) := by
+  constructor
+  · rfl
+  · decide
+
+end TranscendentalSyntax.SourceStellar.Paper2022Addition
