@@ -109,4 +109,61 @@ theorem DiagramOver.paper2022Reembedded_jointInstances_iff
         (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u))
         (hμ i)).trans hTarget
 
+
+/-- Consequence for the GENUINE two diagram output families:
+every simultaneous valuation of the original principal output family
+is also realized, after collision-free fused reembedding, as a
+simultaneous valuation of the NEW principal output family.
+
+All free-port occurrences share one μ; this is JOINT, not marginal
+observational inclusion. The reverse inclusion is intentionally NOT
+claimed and remains Track A2's outstanding question. -/
+theorem DiagramOver.paper2022Principal_jointBehaviour_inclusion
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u))
+    (ν : (δ.objectivePaper2022InstanceResidualDiagramOver
+      hi ho hc e₀ u).PrincipalProblemSolution)
+    (goal : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
+      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (hgoal : ∃ θ : Fin δ.diagram.presentation.graph.vertexCount → Nat →
+        ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
+      ∀ p, ScopedTerm.subst θ
+        ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
+          δ e₀ u r).actualisation p) = goal p) :
+    ∃ κ : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount →
+        Nat → ScopedTerm σ
+          (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
+      ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+        let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+        ScopedTerm.subst κ (ν.actualisation q) =
+          δ.paper2022OldReembed e₀ (goal p) := by
+  obtain ⟨μ, hμ⟩ := δ.paper2022Principal_actualisation_fusedNormalForm
+    hi ho hc e₀ u r ν
+  obtain ⟨ρ, hρ⟩ :=
+    (δ.paper2022Reembedded_jointInstances_iff e₀ u
+      (fun p => (DiagramOver.PrincipalProblemSolution.afterEquationFusion
+        δ e₀ u r).actualisation p) goal).mp hgoal
+  refine ⟨fun w x => ScopedTerm.subst ρ (μ w x), ?_⟩
+  intro p
+  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  change ScopedTerm.subst (fun w x => ScopedTerm.subst ρ (μ w x))
+      (ν.actualisation q) = δ.paper2022OldReembed e₀ (goal p)
+  calc
+    _ = ScopedTerm.subst ρ
+        (ScopedTerm.subst μ (ν.actualisation q)) :=
+          (ScopedTerm.subst_comp μ ρ _).symm
+    _ = ScopedTerm.subst ρ
+        (δ.paper2022OldReembed e₀
+          ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
+            δ e₀ u r).actualisation p)) :=
+          congrArg (ScopedTerm.subst ρ) (hμ p)
+    _ = δ.paper2022OldReembed e₀ (goal p) := hρ p
+
 end TranscendentalSyntax.SourceStellar
