@@ -2927,4 +2927,115 @@ theorem sourceObservationCannotFactorThroughLossyPortwiseShape :
   exact sharedHasNoCorrectSaturatedSourceDiagram
     ((hpredict true).mpr hShared)
 
+/-!
+## Qualified source output classes (Track D ↔ Track B1.0)
+
+The index here is the source-diagram quotient class, not an execution
+schedule or a principal-unifier choice. Qualifying a class requires:
+- occurrence-wise ray-injective saturation;
+- 2022 source-diagram correctness;
+- a representative with a principal whole-equation solution and a
+  genuinely free ray whose actualisation is ground c.
+
+Thus this is an explicit, source-qualified candidate carrier, analogous
+in *kind* to Track B's qualified ground-a witness fibre. It is NOT the
+published Ex operator, nor any of its orthogonality observations.
+-/
+
+/-- A qualified source class has a principal, witnessed free-ray
+actualisation to the neutral ground term c. The representative is
+existential evidence, not a separate counted output occurrence. -/
+def QualifiedGroundCClass (share : Bool)
+    (d : RayInjectiveDiagram (quotientOfRaw (ambient share)) C) : Prop :=
+  RayInjectiveSaturated d ∧ d.val.correct2022 ∧
+    ∃ δ : DiagramOver (quotientOfRaw (ambient share)) C,
+      sourceDiagramOf δ = d.val ∧
+      ∃ (u : δ.PrincipalProblemSolution) (w : δ.FreeRayWitness),
+        u.actualiseAt w = ScopedTerm.fromTerm w.port.vertex c
+
+/-- Count source-diagram classes, not distinct principal solutions,
+derivation schedules, output values, or a choice of raw numbering. -/
+abbrev QualifiedGroundCWitness (share : Bool) :=
+  { d : RayInjectiveDiagram (quotientOfRaw (ambient share)) C //
+    QualifiedGroundCClass share d }
+
+/-- The independent-variable source has an explicitly qualified
+principal-output witness whose complete free-ray value is c. -/
+theorem independentCanonicalQualifiedGroundC :
+    QualifiedGroundCClass false
+      (⟨sourceDiagramOf (diagram false), rayInjective false⟩ :
+        RayInjectiveDiagram (quotientOfRaw (ambient false)) C) := by
+  refine ⟨contextualDiagramRayInjectiveSaturated false,
+    independentCorrect2020.2, diagram false, rfl,
+    principalIndependent, cFreeRay, ?_⟩
+  exact independentPrincipalActualisesC
+
+def independentCanonicalQualifiedWitness :
+    QualifiedGroundCWitness false :=
+  ⟨⟨sourceDiagramOf (diagram false), rayInjective false⟩,
+    independentCanonicalQualifiedGroundC⟩
+
+/-- Every qualifying source class in the independent context is the
+same diagram class, not merely an isomorphic graph of matching shape. -/
+theorem independentQualifiedWitnessSubsingleton :
+    ∀ x y : QualifiedGroundCWitness false, x = y := by
+  intro x y
+  apply Subtype.ext
+  apply Subtype.ext
+  exact (globalSaturatedClassUnique false x.val x.property.1).trans
+    (globalSaturatedClassUnique false y.val y.property.1).symm
+
+/-- An actual equivalence with the unit type certifies exactly one
+qualified source-witness class, without selecting a paper-level Ex. -/
+def independentQualifiedWitnessEquivUnit :
+    QualifiedGroundCWitness false ≃ PUnit where
+  toFun := fun _ => PUnit.unit
+  invFun := fun _ => independentCanonicalQualifiedWitness
+  left_inv := by
+    intro x
+    exact independentQualifiedWitnessSubsingleton _ _
+  right_inv := by
+    intro x
+    cases x
+    rfl
+
+/-- No saturated source class in the shared-variable context is
+correct, hence none can qualify for principal ground-c output. -/
+theorem sharedNoQualifiedGroundCWitness :
+    ¬ Nonempty (QualifiedGroundCWitness true) := by
+  rintro ⟨w⟩
+  exact sharedHasNoCorrectSaturatedSourceDiagram
+    ⟨w.val, w.property.1, w.property.2.1⟩
+
+/-- Contrast with Track B's two-class ground-a fibre: the selected
+Track D source quotient carries exactly one qualified class for the
+independent context and none for the shared context. -/
+theorem qualifiedGroundCClassCountContrast :
+    (∃! x : QualifiedGroundCWitness false, True) ∧
+      ¬ Nonempty (QualifiedGroundCWitness true) := by
+  constructor
+  · refine ⟨independentCanonicalQualifiedWitness, trivial, ?_⟩
+    intro x _
+    exact independentQualifiedWitnessSubsingleton _ _
+  · exact sharedNoQualifiedGroundCWitness
+
+/-- A predicate computed only from independently standardized port
+shapes cannot decide whether this candidate *qualified principal
+ground-c witness carrier* is inhabited in the fixed ground test.
+The observation, like its index quotient, is stated explicitly. -/
+theorem qualifiedGroundCObservationCannotFactorThroughPortwiseShape :
+    ¬ ∃ predict : Star σ 3 → Prop,
+      ∀ share : Bool,
+        (Nonempty (QualifiedGroundCWitness share) ↔
+          predict (lossyPortwiseShape (centre share))) := by
+  rintro ⟨predict, hpredict⟩
+  have hIndependent :
+      predict (lossyPortwiseShape (centre false)) :=
+    (hpredict false).mp ⟨independentCanonicalQualifiedWitness⟩
+  have hShared : predict (lossyPortwiseShape (centre true)) := by
+    rw [sourceCentresHaveSameLossyPortwiseShape]
+    exact hIndependent
+  exact sharedNoQualifiedGroundCWitness ((hpredict true).mpr hShared)
+
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
