@@ -2,6 +2,7 @@ import TranscendentalSyntax.IndependentMLLSourceMatching
 import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.FinitePrincipalMGUExistence
+import TranscendentalSyntax.PermissiveSaturation
 
 /-!
 # Switching-correct atomic MLL cut: source-diagram calibration (Track C2)
@@ -369,6 +370,88 @@ theorem residualPortsDistinct :
     (⟨(0 : Fin 3), 1⟩ : RayPort graph) ≠
       (⟨(1 : Fin 3), 1⟩ : RayPort graph) := by
   decide
+
+/-- The free-port proofs can be packaged as genuine indexed
+source free-ray witnesses, including exact raw star lookup and ray
+position—not just coincidentally equal ray expressions. -/
+private def firstWitness : δ.FreeRayWitness where
+  port := ⟨(0 : Fin 3), 1⟩
+  ray := {
+    count := 2
+    star := plus0.toSource.2
+    found := rfl
+    index := 1
+  }
+  position_eq := rfl
+  free := firstFreePort
+
+private def secondWitness : δ.FreeRayWitness where
+  port := ⟨(1 : Fin 3), 1⟩
+  ray := {
+    count := 2
+    star := plus1.toSource.2
+    found := rfl
+    index := 1
+  }
+  position_eq := rfl
+  free := secondFreePort
+
+/-- At any principal solution, actualisation of the first surviving
+source occurrence is exactly the substituted corresponding raw ray of
+the independently translated MLL reduct, with its original vertex
+scope. This is not yet equality of executed constellations. -/
+theorem actualisationFirst (u : δ.PrincipalProblemSolution) :
+    u.actualisation ⟨firstWitness.port, firstWitness.free⟩ =
+      ScopedTerm.subst u.substitution
+        (ScopedTerm.fromTerm (0 : Fin 3)
+          (reductStar.toSource.2 (0 : Fin 2))) := by
+  rw [u.actualisation_witness firstWitness]
+  unfold DiagramOver.PrincipalProblemSolution.actualiseAt
+    DiagramOver.FreeRayWitness.scopedTerm
+  exact congrArg (ScopedTerm.subst u.substitution)
+    (congrArg (ScopedTerm.fromTerm (0 : Fin 3)) firstResidualRay)
+
+/-- The second surviving occurrence stays independent at the level
+of port identity; it is actualised by the same whole-diagram MGU. -/
+theorem actualisationSecond (u : δ.PrincipalProblemSolution) :
+    u.actualisation ⟨secondWitness.port, secondWitness.free⟩ =
+      ScopedTerm.subst u.substitution
+        (ScopedTerm.fromTerm (1 : Fin 3)
+          (reductStar.toSource.2 (1 : Fin 2))) := by
+  rw [u.actualisation_witness secondWitness]
+  unfold DiagramOver.PrincipalProblemSolution.actualiseAt
+    DiagramOver.FreeRayWitness.scopedTerm
+  exact congrArg (ScopedTerm.subst u.substitution)
+    (congrArg (ScopedTerm.fromTerm (1 : Fin 3)) secondResidualRay)
+
+/-- Under the explicit mathematical single-equation MGU existence
+contract, one principal source solution handles BOTH witnessed free
+rays simultaneously (not unrelated substitutions per residual). -/
+theorem witnessedPrincipalResiduals
+    (hMGU : ScopedEquation.SingleEquationMGUExists
+      computationalSignature (Fin 3)) :
+    ∃ u : δ.PrincipalProblemSolution,
+      u.actualisation ⟨firstWitness.port, firstWitness.free⟩ =
+        ScopedTerm.subst u.substitution
+          (ScopedTerm.fromTerm (0 : Fin 3)
+            (reductStar.toSource.2 (0 : Fin 2))) ∧
+      u.actualisation ⟨secondWitness.port, secondWitness.free⟩ =
+        ScopedTerm.subst u.substitution
+          (ScopedTerm.fromTerm (1 : Fin 3)
+            (reductStar.toSource.2 (1 : Fin 2))) := by
+  obtain ⟨u⟩ := principalProblemSolution hMGU
+  exact ⟨u, actualisationFirst u, actualisationSecond u⟩
+
+/-- A NEGATIVE control: the same correct, connected source diagram
+cannot be maximal under the unrestricted/permissive structural
+extension semantics. Any source diagram with an edge admits an
+extension by a fresh copy of the target star. Thus a theorem
+identifying permissive structural saturation with the required
+execution selection would fail even on this VALID atomic MLL net.
+This says nothing against saturation in the ray-injective fragment. -/
+theorem notPermissivelySaturated :
+    ¬ StructurallySaturated (sourceDiagramOf δ) :=
+  not_structurallySaturated_of_edge δ (0 : Fin 2)
 
 /-- One source-separated, checked atomic C2 calibration: the redex is
 switching-correct MLL, admits a genuine independent cut step, has the
