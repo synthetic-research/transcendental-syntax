@@ -179,7 +179,7 @@ class CheckTest(unittest.TestCase):
             "BinaryUnifierUnused.lean: not reachable from TranscendentalSyntax.BinaryUnifierCorrespondence")
 
     def test_module_roles(self):
-        roles = "# module, role, entry\nTranscendentalSyntax.Syntax\tP\troot\n"
+        roles = "# module, role, entry\nTranscendentalSyntax.Syntax\tP\troot\nTranscendentalSyntax.BinaryUnifierCorrespondence\tS\n"
         clean = {"docs/module-roles.tsv": roles}
         self.assertEqual(check(self.tree(clean)), [])
         self.assertViolation(
