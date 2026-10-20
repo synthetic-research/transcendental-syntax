@@ -3,8 +3,8 @@
 
 - FiniteModel modules may import only FiniteModel and non-project modules.
 - Primary modules, including the root `TranscendentalSyntax.lean`, must not
-  import FiniteModel or the BinaryUnifierCorrespondence bridge; only
-  `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` may import both.
+  import FiniteModel or the bridge. The bridge is the family of modules
+  `TranscendentalSyntax/BinaryUnifier*.lean`; only they may import both.
 - Primary modules, the bridge included, must not import the `Calibration`
   or `Experiments` libraries.
 - `Calibration` modules must not import `Experiments`, FiniteModel or the
@@ -12,8 +12,8 @@
 - Every module of a library must be reachable from the library's aggregate
   root (`TranscendentalSyntax.lean`, `Calibration.lean`, `Experiments.lean`),
   because Lake builds, and the axiom audits import, only what a root reaches.
-  FiniteModel and the bridge are exempt; CI builds and audits the bridge
-  separately.
+  Every FiniteModel and bridge module must instead be reachable from
+  BinaryUnifierCorrespondence, which CI builds and audits separately.
 - `docs/module-roles.tsv`, when present, lists every module of the three
   libraries with its role (P, S, C or X) and whether the root imports it
   directly. Each module must live in the library its role names, the root
@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 
 FINITE = "TranscendentalSyntax.FiniteModel"
-BRIDGE = "TranscendentalSyntax.BinaryUnifierCorrespondence"
+BRIDGE_PREFIX = "TranscendentalSyntax.BinaryUnifier"
 CALIBRATION = "Calibration"
 EXPERIMENTS = "Experiments"
 PROJECT_ROOTS = ("TranscendentalSyntax", CALIBRATION, EXPERIMENTS)
@@ -99,6 +99,11 @@ def is_finite(name):
     return within(name, FINITE)
 
 
+def is_bridge(name):
+    """A module of the bridge family, `TranscendentalSyntax.BinaryUnifier*`."""
+    return name.startswith(BRIDGE_PREFIX)
+
+
 def library_modules(repo, library):
     """The aggregate `Library.lean` and every module under `Library/`."""
     root, directory = repo / f"{library}.lean", repo / library
@@ -138,25 +143,42 @@ def check(repo):
         p for p in pkg.rglob("*.lean") if finite_dir not in p.parents)
     for module in primary:
         names = scan(module)
-        is_bridge = module == pkg / "BinaryUnifierCorrespondence.lean"
+        in_bridge = module.parent == pkg and is_bridge(f"TranscendentalSyntax.{module.stem}")
         for name in names:
             if within(name, CALIBRATION) or within(name, EXPERIMENTS) or (
-                    not is_bridge and (is_finite(name) or name == BRIDGE)):
+                    not in_bridge and (is_finite(name) or is_bridge(name))):
                 report(module, f"primary module imports {name}")
 
     for library, forbidden in ((CALIBRATION, (EXPERIMENTS,)), (EXPERIMENTS, ())):
         for module in library_modules(repo, library):
             for name in scan(module):
-                if is_finite(name) or name == BRIDGE or any(within(name, f) for f in forbidden):
+                if is_finite(name) or is_bridge(name) or any(within(name, f) for f in forbidden):
                     report(module, f"{library} module imports {name}")
 
-    bridge_file = pkg / "BinaryUnifierCorrespondence.lean"
+    # The separate bridge build must reach every retained binary unifier module.
+    bridge_root = pkg / "BinaryUnifierCorrespondence.lean"
+    bridge_members = set(finite_dir.rglob("*.lean")) | set(pkg.glob("BinaryUnifier*.lean"))
+    seen, stack = set(), [bridge_root]
+    while stack:
+        path = stack.pop()
+        if path in seen or not path.exists():
+            continue
+        seen.add(path)
+        for name in scan(path):
+            target = repo / (name.replace(".", "/") + ".lean")
+            if target in bridge_members:
+                stack.append(target)
+    for module in sorted(bridge_members - seen):
+        report(module, "not reachable from TranscendentalSyntax.BinaryUnifierCorrespondence, "
+               "so it is neither built nor audited")
+
     for library in PROJECT_ROOTS:
         root, directory = repo / f"{library}.lean", repo / library
         if not root.exists() or not directory.is_dir():
             continue
         members = {p for p in directory.rglob("*.lean")
-                   if finite_dir not in p.parents and p != bridge_file}
+                   if finite_dir not in p.parents
+                   and not (p.parent == pkg and is_bridge(f"TranscendentalSyntax.{p.stem}"))}
         seen, stack = set(), [root]
         while stack:
             path = stack.pop()
@@ -204,9 +226,9 @@ def check_roles(repo, roles_file, finite_dir, scan, report):
     for module, (role, entry) in sorted(listed.items()):
         if not within(module, ROLE_LIBRARY[role]):
             report(roles_file, f"{module} has role {role} but is not in {ROLE_LIBRARY[role]}")
-        if role == "P" and within(module, "TranscendentalSyntax") and module != BRIDGE and entry != "root":
+        if role == "P" and within(module, "TranscendentalSyntax") and not is_bridge(module) and entry != "root":
             report(roles_file, f"public module {module} must be a root entry")
-        if entry == "root" and (module == BRIDGE or not within(module, "TranscendentalSyntax")):
+        if entry == "root" and (is_bridge(module) or not within(module, "TranscendentalSyntax")):
             report(roles_file, f"{module} cannot be a root entry")
     root = repo / "TranscendentalSyntax.lean"
     if root.exists():

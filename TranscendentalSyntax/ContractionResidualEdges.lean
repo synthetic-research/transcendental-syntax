@@ -1,5 +1,5 @@
-import TranscendentalSyntax.DiagramIncidence
-import TranscendentalSyntax.ContractionReindex
+import TranscendentalSyntax.DiagramAdmissibility
+import TranscendentalSyntax.ContractionGraph
 
 /-!
 # Exactly which witnesses complete a residual source dependency map?
@@ -24,8 +24,9 @@ With old ray injectivity, (4) implies the new ray-link graph is simple.
 All graph and homomorphism proofs are then constructed, not assumed.
 
 Crucially, the input of this structure is **not** obtained by copying
-the old source `DependencyEdge.dual`; constructing these witnesses
-from Eng's principal fusion is the remaining mathematical target.
+the old source `DependencyEdge.dual`. `contractEdgeRealisation`
+(`ContractionResidual`) constructs these witnesses for a principal
+contraction step.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

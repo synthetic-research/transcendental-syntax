@@ -1,7 +1,6 @@
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.DiagramCorrectness
-import TranscendentalSyntax.RayLinkInterpretations
-import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.DiagramAdmissibility
 
 /-!
 # Repeated star occurrences: diagram-local ray identity and source indexing

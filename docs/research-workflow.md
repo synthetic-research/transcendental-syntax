@@ -60,7 +60,7 @@ The statement is reviewed and merged first, and proofs follow in later PRs. Targ
   - every target statement, and every statement a target depends on.
 
   Proofs can be skimmed.
-- Core definitions are frozen. This covers the definitions in `Syntax`, `RayDuality`, `Diagrams`, `UnderlyingEquations`, `DiagramCorrectness`, `FreeRays`, `RayInjectivity` and `Actualisation`, and those named in #58's source contract. Changing one needs sign-off in #30 or #58 first.
+- Core definitions are frozen. This covers the definitions in `Syntax`, `RayDuality`, `Diagrams`, `UnderlyingEquations`, `DiagramCorrectness`, `FreeRays`, `DiagramAdmissibility` (formerly `RayInjectivity`) and `Actualisation`, and those named in #58's source contract. Changing one needs sign-off in #30 or #58 first.
 - A definition that claims to follow a source is calibrated against that source's own worked examples. Keep them as fixtures, together with at least one negative example. The current calibration targets are:
   - positive: ES2022 Example 2.9, with its diagrams in Figure 11 and its fusion in Figure 14;
   - negative: the rings of ES2020 Example 24 (see #30).
@@ -89,7 +89,7 @@ The project has three libraries, and each module belongs to exactly one:
   - CI checks the root, both aggregates and each module's library against that file (`.github/scripts/check_import_boundary.py`).
   - CI also checks that every module of each library is reachable from its aggregate, because Lake builds, and the axiom audits import, only what a root reaches.
 - Where a module goes depends on what its statements are about, not on whether a target uses it yet. The [ownership blueprint](module-ownership-blueprint.md) records each module's role. A module that mixes general theorems with fixture-specific results or results under a candidate premise is split.
-- `TranscendentalSyntax/FiniteModel/` is legacy, outside all three libraries. The bridge `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` is the only module that may import it. The bridge proves target-serving results about the certified binary unifier, and stays outside the root so that the source theory never depends on the legacy solver.
+- `TranscendentalSyntax/FiniteModel/` is legacy, outside all three libraries. The bridge, the `TranscendentalSyntax/BinaryUnifier*.lean` modules, is the only code that may import it. The bridge proves target-serving results about the certified binary unifier, and stays outside the root so that the source theory never depends on the legacy solver.
 - That nothing uses a module does not make it superseded. A PR deletes a module only when a named theorem replaces it, or when it is an operational candidate the project has retired, and says which.
 - A PR that supersedes a construction deletes it, or explains in the PR why both must stay.
 - Import only the modules you use. CI fails when a project module imports a module it references nothing from (`.github/scripts/CheckImports.lean`). An import needed for a reason the check cannot see, such as notation, ends with `-- import-check: keep`.

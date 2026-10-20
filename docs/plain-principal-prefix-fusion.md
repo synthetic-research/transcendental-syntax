@@ -1,5 +1,7 @@
 # Study — Plain principal unifiers and prefix-only residual source diagrams
 
+> **Retired (20 October 2026, #104).** `PrefixResidualRealisation`, `PrefixResidualCertificate`, `toResidualEdgeRealisation`, `PrincipalPrefixResidualCarrier` and `toCertificate`, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
 19 October 2026. Scope: Eng–Seiller 2022 source definitions compared with an explicit, checked occurrence-scoped Lean reconstruction.
 
 **Subsequent issue #30 study:** PR #37 strengthens the earlier nested-colour counterexample to a two-sided obstruction with a **common initial coloured unifier**. This does not weaken any theorem below: it lies outside the 2022 paper's explicitly prefix-only working fragment. See [counterexample audit](principal-duality-counterexample.md).
@@ -22,7 +24,7 @@ Previous `PrefixOnlyDuality.lean` (now `ObjectiveFragment.lean`) addressed (2) *
 
 ## 1. A plainness theorem for arbitrary principal solutions
 
-New [`PlainPrincipalUnifiers.lean`](../TranscendentalSyntax/PlainPrincipalUnifiers.lean) defines `PlainScopedTerm` for terms with only plain function heads (any occurrence-scoped variables allowed), and colour erasure `ScopedTerm.eraseColours`.
+New [`PlainPrincipalUnifiers.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) defines `PlainScopedTerm` for terms with only plain function heads (any occurrence-scoped variables allowed), and colour erasure `ScopedTerm.eraseColours`.
 
 Lean checks:
 
@@ -59,7 +61,7 @@ This settles the *principal unifier plainness* problem. It does **not** supply a
 
 ## 3. Scope-preserving source reification and residual prefix `Dual`
 
-New [`ScopedPrefixFusionDual.lean`](../TranscendentalSyntax/ScopedPrefixFusionDual.lean) bridges the occurrence-scoped calculus back into Nat-variable source rays using the existing injective `ScopeCode`, avoiding accidental identification of two distinct diagram occurrences.
+New [`ScopedPrefixFusionDual.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) bridges the occurrence-scoped calculus back into Nat-variable source rays using the existing injective `ScopeCode`, avoiding accidental identification of two distinct diagram occurrences.
 
 - `PlainScopedTerm.toSource`: scope reification cannot introduce internal colours;
 - `PlainScopedTerm.subst_closed`: plain-valued substitutions preserve plain arguments;
@@ -73,7 +75,7 @@ Thus `plain_substitution` from §2 supplies exactly the previously missing local
 
 Previous `ColouredResidualCertificate` required a **single extra common coloured substitution** for ALL surviving edges, over and above ordinary source erased unification. That was useful as a sufficient condition but not part of the 2022 source's working description.
 
-New [`PrefixResidualRealisation.lean`](../TranscendentalSyntax/PrefixResidualRealisation.lean) instead asks for a proof-relevant `PrefixResidualCertificate` containing:
+New `PrefixResidualRealisation.lean` instead asks for a proof-relevant `PrefixResidualCertificate` containing:
 
 1. A genuine candidate raw residual constellation and vertex labels, with each occurrence actually present.
 2. A concrete `IndexedRay` in that constellation at BOTH ends of every surviving link.

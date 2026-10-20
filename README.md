@@ -2,9 +2,9 @@
 
 Formalisation research on stellar resolution, interaction, saturation, and mathematical meaning.
 
-This repository is an exploratory Lean 4 development. Earlier finite-model experiments remain available as historical material; current research is **literature-first**, and neither the complete transcendental-syntax programme nor Eng–Seiller's full stellar-resolution semantics has been formalised. The [primary-literature map and post-#23 proof-gate ledger](docs/literature-first-post23-2026.md) provides the source-first research overview.
+This repository is an exploratory Lean 4 development. Earlier finite-model experiments are preserved in Git history; current research is **literature-first**, and neither the complete transcendental-syntax programme nor Eng–Seiller's full stellar-resolution semantics has been formalised. The [primary-literature map and post-#23 proof-gate ledger](docs/literature-first-post23-2026.md) provides the source-first research overview.
 
-## Research modules and provisional legacy
+## Research libraries and certified unifier
 
 - **Primary mathematical research:** the evolving formalisation is located
   directly under `TranscendentalSyntax/*.lean`, with conceptual filenames
@@ -29,19 +29,11 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
   semantics or premises that the sources do not define, such as alternative
   colour erasures, and results stated in terms of them. The aggregate
   `Experiments.lean` imports them all.
-- **Provisional legacy:** `TranscendentalSyntax/FiniteModel/` contains the
-  earlier Studies 20–21 operational experiments. Their theorems remain
-  valid **within their stated restricted model**, but their adequacy to
-  the published calculus is unproved. This directory is not a permanent
-  peer architecture; retain reusable results selectively and retire it
-  when a sounder mathematical direction and implementation are established.
-  The root `TranscendentalSyntax.lean` does not import it, so the default
-  `lake build` excludes it. CI builds the bridge below separately, and with
-  it the `FiniteModel` modules the bridge imports. That keeps those modules
-  compiling; it does not make the legacy library adequate or primary.
-- **Bridge:** `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`
-  imports both, to prove that the certified binary unifier is adequate
-  for source unification. CI typechecks it and audits its axioms; the root
+- **Certified unifier:** `TranscendentalSyntax/FiniteModel/` retains the 18 checked binary-unification modules needed by the separate `BinaryUnifierCorrespondence` bridge. The retired finite-model experiments remain available at [commit `9308316`](https://github.com/synthetic-research/transcendental-syntax/tree/9308316/TranscendentalSyntax/FiniteModel).
+- **Bridge:** the `TranscendentalSyntax/BinaryUnifier*.lean` modules import
+  both, to prove that the certified binary unifier is adequate for source
+  unification. Each holds one stage of the proof, and
+  `BinaryUnifierCorrespondence` states the public results. CI typechecks it and audits its axioms; the root
   does not import it. It does not oblige us to keep the legacy model
   indefinitely.
 
@@ -95,7 +87,7 @@ The newer primary modules `EquationReduction.lean` and `Actualisation.lean` now 
 independent Lean-checked **partial** source operations: principal unification
 of one selected edge equation preserves global problem solvability when
 propagated to the remainder; a whole-problem principal solution evaluates
-an indexed family of exactly the diagram's free rays. `FusionPorts.lean`
+an indexed family of exactly the diagram's free rays. `ContractionGraph.lean` (formerly `FusionPorts.lean`)
 characterises literal port survival, and `SaturationExamples.distinctTemplateFan`
 supplies a **negative result**:
 this **three-source-index** two-edge fan is simple under both the
@@ -137,139 +129,29 @@ a fresh occurrence of its target star. `SaturationExamples.closed_but_not_satura
 is one instance. The restricted `RayInjectiveSaturated` is unaffected, and
 `rayInjective_closed_implies_saturated` proves closed ⇒ saturated there.
 
-## Formalisation milestones
+## Certified binary unifier
 
-The milestones below describe `FiniteModel/`. They were checked with
-Lean v4.24.0; that directory is no longer part of the default build.
+The 18 remaining `FiniteModel/` modules provide binary terms, finite unification,
+proof-carrying decisions, termination and the fuel-free solver
+`TotalExecutableUnifier.solve`. The separately built and audited
+`BinaryUnifierCorrespondence` bridge proves source-scoped single-equation
+MGU existence for every signature. The primary library continues to require
+this as an explicit hypothesis instead of importing the bridge.
 
-The initial files give:
+Retained documentation: [principal unification](docs/study21-finite-principal-unification.md),
+[decisions](docs/study21-certified-unification-decisions.md),
+[termination](docs/study21-unification-termination.md), and
+[total solver](docs/study21-total-executable-unification.md).
 
-- A free first-order term language with substitution and elementary laws.
-- Polarised, coloured rays; stars; occurrence-indexed ports and links.
-- An explicit ray-injectivity predicate, following the discipline distinguished in Study 20.
-- A **finite, indexed** interaction model separating individually possible links, structurally available extensions, saturation, and joint unification correctness (Studies 17–20 and 44–46).
-- Elementary Lean propositions about substitution, consistency, and saturation.
-
-The **finite fixed-port model** is intentionally not identified with unrestricted stellar execution. A separate development in `FiniteModel/Occurrence.lean` and following modules handles arbitrarily many fresh star occurrences, structural extension, and graph connectedness.
-
-### Study 20: certified spanning-tree extraction
-
-`CertifiedTreeExtraction.connected_source_has_certified_tree` is a Lean-verified theorem. For a finite independent source diagram that is connected, has valid occurrence indices, is locally link-compatible and ray-injective, it **constructs** a complete discovery order, original ray-link trace, and an actual `TreeGeneration.CertifiedTree`. The certified operational tree is equal to the independently reindexed source **tree-only** diagram.
-
-### Study 20: certified internal chords
-
-`Study20Converse.connected_source_has_spanning_certificate` now **extracts a complete operational spanning certificate** from an independently given connected source diagram, adding every non-tree original link as an admissible internal chord. In addition to connectedness, valid indices, local compatibility and ray injectivity, the current grammar requires every original source link to connect **distinct occurrences**.
-
-`ChordCoverage` proves that each original link belongs either to the selected tree (up to orientation) or to the translated chord list, with no extra candidate chords.
-
-### Study 20: finite structural generative completeness
-
-`Study20Completeness.finite_connected_diagram_generates` now proves that the completely certified operational output is **equivalent to the fully reindexed original source diagram**, with identical reindexed template inventories and the same undirected ray-pair incidence, regardless of edge-list order or individual endpoint reversals.
-
-`CorrectnessReindexing.finite_source_generated_correct_iff` further proves that **joint occurrence-scoped unification correctness holds for the original input if and only if it holds for the generated output**. Structural generation requires only locally compatible links, not global joint unifiability.
-
-The full finite converse is verified for **connected, valid-index, ray-injective, locally compatible source diagrams whose links join distinct occurrences**. This is a precise restricted operational theorem, not full Eng–Seiller stellar-execution adequacy.
-
-**Still open:** admitting same-occurrence internal links, verifying canonical MGU actualisation, indexed execution-witness multiplicity, typed/exponential-cut adequacy, and the comparison to the complete abstract stellar calculus.
-
-See [Study 20 finite completeness and correctness transport](docs/study20-correspondence-completeness.md), [certified chord extraction](docs/study20-certified-chords.md), and [tree extraction](docs/study20-certified-tree-extraction.md).
-
-### Study 21: solution transport and finite principal unification
-
-`SourceResidualAdequacy.finite_source_generated_solution_residual_profile`
-proves that each original occurrence-local solution is transported to
-the certified generated diagram, and that every in-bounds free-ray
-observation has the same instantiated content at the corresponding port.
-
-`FiniteUnification.Derivation.principal` now proves **soundness and
-universal factorisation** for successful finite first-order derivations
-using reflexive deletion, orientation, pair decomposition and
-occurs-checked variable elimination. `ScopedUnification.encode_injective`
-separates variables from different reusable-star occurrences, while
-`jointlyCorrect_iff_finite_solvable` identifies well-formed stellar
-link correctness with solvability of the compiled finite equations.
-
-`ScopedUnification.finite_diagram_principal_of_derivation` and
-`PrincipalResidual.finite_diagram_principal_residual_profile` show
-that a successful certified derivation gives a most-general
-occurrence-local link solution whose **entire indexed residual profile**
-is instantiated by one common global factor for any other solution.
-The two-copy regression fixture verifies that identically numbered
-local variables do not collide.
-
-The executable solver now distinguishes a successful **certified principal
-unifier**, a proof that **no unifier exists**, and **exhausted fuel**.
-`UnificationObstructions` proves genuine occurs-check and constructor
-clashes, `UnificationDecision.decideFuel` carries evidence in both decided
-outcomes, and `StellarUnificationDecision.decide_stellar_sound` interprets
-those outcomes for occurrence-scoped stellar links. Regression fixtures
-check these outcomes, including two contradictory constraints sharing
-one local variable within the same occurrence.
-
-The search now also has a **well-founded finite-decision proof**:
-`UnificationFuel.exists_decisive` establishes that every finite equation
-system reaches a certified result at some finite fuel level. Its
-termination measure is lexicographic: live-variable count, total term
-weight, then a head-orientation bit. The theorem
-`StellarFiniteDecision.principal_residual_or_incorrect` lifts this to
-a principal indexed residual profile or proved joint incorrectness
-for well-formed stellar links.
-
-A stable threshold has also been proved: above some finite fuel budget,
-every later run returns the same definitive success/refutation status.
-The fuel-free executable `TotalExecutableUnifier.solve` subsequently
-replaced the need to supply that budget: it computes its variable bound
-from the input and terminates by the verified well-founded recursion.
-
-`PrincipalActualisation.principal_residual_mutual_instances` proves
-mutual instantiation of residual rays under different MGUs.
-`ResidualListTransport.residualWith_postcompose` strengthens this to
-exact substitution transport of the **whole ordered indexed residual
-list**, preserving every port and its list position.
-`PrincipalResidualLists.principal_lists_mutual_instances` proves that
-two principal unifiers produce mutually instantiable concrete lists.
-
-`ResidualInstanceQuotient.principal_class_invariant` first
-established MGU independence in a mutual-instantiation quotient.
-`VariableRenaming`, `AlphaResidual`, `SupportAlpha`, and
-`SupportBijection` now prove that this equivalence **is exactly
-alpha-equivalence by inverse variable renamings on the finite variable
-supports occurring in the residual lists**. The variable maps
-preserve support membership and give a genuine bijection between
-the two observed supports; no global permutation of unused variables
-is asserted.
-
-`AlphaClass.principal_alpha_class_invariant` constructs the
-explicit alpha quotient, and fuel-free `AlphaClass.actualiseAlpha`
-computes its MGU-independent result. For finite **well-formed**
-stellar link systems, `actualiseAlpha_some_iff_jointlyCorrect`
-proves a result is produced exactly when the diagram is jointly correct.
-A canonical concrete list representative and complete unrestricted
-**execution-witness** multiplicities remain open.
-
-`IndexedExecutionWitnesses` introduces a first **finite witness
-census** over supplied structural certificates (spanning trees plus
-internal chords), retaining each candidate's original input index
-even when different candidates produce the same alpha-class. It
-proves an exact count of successful jointly correct candidates and
-never deduplicates by residual value. Two independently certified
-root choices with the same alpha-result are explicitly counted twice.
-This is *not* yet a completeness theorem for all structural
-executions or their intended multiplicities.
-
-See [Study 21 solution and residual transport](docs/study21-residual-correspondence.md),
-[finite principal unification](docs/study21-finite-principal-unification.md),
-[certified unification decisions](docs/study21-certified-unification-decisions.md),
-[finite termination](docs/study21-unification-termination.md),
-[total executable unification](docs/study21-total-executable-unification.md),
-[principal residual invariance](docs/study21-principal-actualisation.md),
-[canonical finite residual classes](docs/study21-canonical-finite-residual.md),
-[support-level alpha-renaming](docs/study21-alpha-renaming.md),
-and [indexed execution-witness census](docs/study21-indexed-execution-witnesses.md).
+The removed `Study20Completeness.finite_connected_diagram_generates`
+([historical source](https://github.com/synthetic-research/transcendental-syntax/blob/9308316/TranscendentalSyntax/FiniteModel/Study20Completeness.lean))
+covered connected ray-injective diagrams whose links join distinct occurrences.
+This restricted result excludes self-links. Thesis §50.7 has **not** been
+formalised at the `DiagramOver` source level; see [#30](https://github.com/synthetic-research/transcendental-syntax/issues/30).
 
 ## References
 
-The [research bibliography](docs/references.md) collects the publications and source links cited in *Transcendental Syntax Research*, Studies 1–57, with study cross-references and clearly marked unresolved references. It is a literature index, not a record of Lean-verified results; see the [formalisation plan](docs/formalisation.md) for that provenance.
+The [research bibliography](docs/references.md) collects the publications and source links cited in *Transcendental Syntax Research*, Studies 1–57, with study cross-references and clearly marked unresolved references. It is a literature index, not a record of Lean-verified results; see the [source-first proof ledger](docs/literature-first-post23-2026.md) for that provenance.
 
 ## Build
 
@@ -308,4 +190,4 @@ Use Greek Unicode identifiers for mathematical metavariables in Lean proofs and 
 4. State hypotheses for restricted theorems (fixed versus fresh occurrences, ray injectivity, acyclicity, sealed colours, context language).
 5. Avoid `sorry` and unsupported axioms for accepted core results (CI's axiom audit enforces this for the default build).
 
-See [formalisation roadmap](docs/formalisation.md) for provenance, coverage and next proof obligations, and [research workflow](docs/research-workflow.md) for how targets are planned, reviewed and merged.
+See [source-first proof ledger](docs/literature-first-post23-2026.md) for provenance, coverage and next proof obligations, and [research workflow](docs/research-workflow.md) for how targets are planned, reviewed and merged.

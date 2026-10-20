@@ -1,14 +1,12 @@
 import TranscendentalSyntax.ContractionResidual
 
 /-!
-# Ray-incidence injectivity of the true 2022 nondeleting residual
+# Ray-injectivity after one contraction step
 
-The new Phi+phi diagram of PR #48 has the exact contracted graph and
-ray positions of the canonical occurrence-expanded residual. These
-positions are preserved even though the new source-star *values*
-are generally not equal. We prove the faithful incidence certificate
-necessary for further principal fusion steps, without reintroducing
-untouched-star equality or template-coherent alpha assumptions.
+A contraction step is ray-injective (ES2020 Def 18, thesis §49.16): the
+step's edge ends reflect their old ports, and the old diagram is
+ray-injective. Instance relabelling (#48) preserves ray-injectivity in the
+same way.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -67,83 +65,9 @@ theorem PresentedDiagram.InstanceRelabelling.rayInjective
   apply hi
   exact hx.symm.trans (hxy.trans hy)
 
-/-- The canonical objective contraction already has injective residual
-edge-end ports, by its traced port decoder and old ray injectivity.
-This is the exact matching premise for instance transport. -/
-theorem DiagramOver.objectiveCanonicalResidual_incidenceInjective
-    {Ψ : Constellation σ}
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    Function.Injective
-      (fun es :
-          Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount × Bool =>
-        if es.2 then
-          (δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u).presentation.rightPort es.1
-        else
-          (δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u).presentation.leftPort es.1) := by
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-  have hports : ∀ (e : Fin indices.edgeCount) (side : Bool),
-      (if side then d.presentation.rightPort e
-        else d.presentation.leftPort e) =
-      (⟨if side then indices.toFiniteMultigraph.target e
-          else indices.toFiniteMultigraph.source e,
-        (δ.canonicalTracedRetainedRay hi e₀ indices
-          u.substitution e side).index.val⟩ :
-        RayPort indices.toFiniteMultigraph) := by
-    intro e side
-    cases side <;> rfl
-  intro x y hxy
-  have hnew :
-      (⟨if x.2 then indices.toFiniteMultigraph.target x.1
-          else indices.toFiniteMultigraph.source x.1,
-        (δ.canonicalTracedRetainedRay hi e₀ indices
-          u.substitution x.1 x.2).index.val⟩ :
-        RayPort indices.toFiniteMultigraph) =
-      (⟨if y.2 then indices.toFiniteMultigraph.target y.1
-          else indices.toFiniteMultigraph.source y.1,
-        (δ.canonicalTracedRetainedRay hi e₀ indices
-          u.substitution y.1 y.2).index.val⟩ :
-        RayPort indices.toFiniteMultigraph) := by
-    rw [← hports x.1 x.2, ← hports y.1 y.2]
-    exact hxy
-  have hold := δ.canonicalTracedRetainedRay_reflectsOldPort
-    hi e₀ indices u.substitution x.1 y.1 x.2 y.2 hnew
-  have hpair :
-      ((indices.edge.forward x.1).val, x.2) =
-        ((indices.edge.forward y.1).val, y.2) := by
-    apply δ.incidencePortInjective_of_rayInjective hi
-    exact hold
-  have heq : x.1 = y.1 := by
-    have hval :
-        (indices.edge.forward x.1).val =
-        (indices.edge.forward y.1).val :=
-      congrArg (fun z :
-        Fin δ.diagram.presentation.graph.edgeCount × Bool => z.1) hpair
-    have hsub : indices.edge.forward x.1 =
-        indices.edge.forward y.1 :=
-      Subtype.ext hval
-    have hb := congrArg indices.edge.backward hsub
-    simpa only [indices.edge.leftInv] using hb
-  have hs : x.2 = y.2 := congrArg (fun z :
-      Fin δ.diagram.presentation.graph.edgeCount × Bool => z.2) hpair
-  cases x with
-  | mk e side =>
-      cases y with
-      | mk f side' =>
-          simp only at heq hs
-          cases heq
-          cases hs
-          rfl
-
-/-- The actual 2022 Phi+phi residual is RAY-INJECTIVE. This is not
-merely the weaker simple-link condition from the diagram carrier.
-In particular distinct surviving edge incidences never collapse to
-one ray position at a new fused vertex. -/
+/-- **The step is ray-injective.** This is not merely the weaker
+simple-link condition of the diagram carrier: distinct surviving edge ends
+never collapse to one ray position, even at the fused vertex. -/
 theorem DiagramOver.contractEdge_rayInjective
     {Ψ : Constellation σ}
     (δ : DiagramOver Ψ A)
@@ -154,7 +78,11 @@ theorem DiagramOver.contractEdge_rayInjective
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     DiagramRayInjective
       (δ.contractEdge hi ho hc e₀ u) := by
-  exact (δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u).rayInjective
-    (δ.objectiveCanonicalResidual_incidenceInjective hi ho hc e₀ u)
+  apply (δ.contractEdge hi ho hc e₀ u).rayInjective_of_incidencePortInjective
+  intro x y hxy
+  apply (δ.contractEdgeRealisation hi ho hc e₀ u).endPort_injective hi
+  obtain ⟨e, s⟩ := x
+  obtain ⟨f, t⟩ := y
+  cases s <;> cases t <;> exact hxy
 
 end TranscendentalSyntax.SourceStellar

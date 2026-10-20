@@ -1,17 +1,12 @@
 import TranscendentalSyntax.Syntax
-import TranscendentalSyntax.ConstellationRenaming
-import TranscendentalSyntax.ConstellationQuotient
+import TranscendentalSyntax.ConstellationIdentity
 import TranscendentalSyntax.RayDuality
 import TranscendentalSyntax.Diagrams
-import TranscendentalSyntax.RayLinkInterpretations
-import TranscendentalSyntax.DiagramRenaming
-import TranscendentalSyntax.DiagramIsomorphism
-import TranscendentalSyntax.DiagramClassRenaming
+import TranscendentalSyntax.DiagramAdmissibility
+import TranscendentalSyntax.DiagramIdentity
 import TranscendentalSyntax.DiagramQuotient
 import TranscendentalSyntax.FreeRays
 import TranscendentalSyntax.DiagramExtension
-import TranscendentalSyntax.RayInjectivity
-import TranscendentalSyntax.DiagramIncidence
 import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.PermissiveSaturation
 import TranscendentalSyntax.UnderlyingEquations
@@ -22,9 +17,8 @@ import TranscendentalSyntax.EquationReduction
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.FusionStar
 import TranscendentalSyntax.FusionLoop
-import TranscendentalSyntax.PrincipalSolutionTransport
+import TranscendentalSyntax.ActualisationInvariance
 import TranscendentalSyntax.ObjectiveFragment
-import TranscendentalSyntax.PlainPrincipalUnifiers
 import TranscendentalSyntax.PolaritySubstitution
 import TranscendentalSyntax.ContractionConstellation
 import TranscendentalSyntax.PrincipalOutsideRenaming
@@ -34,6 +28,7 @@ import TranscendentalSyntax.ContractionCorrectness
 import TranscendentalSyntax.ContractionIteration
 import TranscendentalSyntax.ContractionFreePorts
 import TranscendentalSyntax.ContractionStep
+import TranscendentalSyntax.ContractionThesisUpdate
 import TranscendentalSyntax.FinitePrincipalMGUExistence
 import TranscendentalSyntax.ContractionPrincipalSolution
 import TranscendentalSyntax.ScopedElementaryUnification
@@ -47,7 +42,3 @@ import TranscendentalSyntax.ExternalGroundJointObservation
 import TranscendentalSyntax.ExternalOpenPairObservations
 import TranscendentalSyntax.Paper2022VariableFreeShape
 import TranscendentalSyntax.Paper2022VariableSkeletonObservation
--- Supporting results that no public module imports yet; listed so that
--- the build and the axiom audit keep covering them (they serve #58 A2).
-import TranscendentalSyntax.FusionFreeRayNaturality
-import TranscendentalSyntax.FusionSourceRayBridge

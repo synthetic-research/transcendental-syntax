@@ -1,7 +1,7 @@
 /-!
 # First-order terms and substitutions
 
-A small free term algebra used for the address examples in Studies 20, 44, 56–58.
+A binary free term algebra retained for the certified unifier bridge.
 The binary constructor is deliberately not associative.
 -/
 
