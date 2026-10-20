@@ -1,8 +1,9 @@
 import TranscendentalSyntax.DiagramQuotient
 import TranscendentalSyntax.RayDuality
+import TranscendentalSyntax.DiagramAdmissibility
 
 /-!
-# ES2022 Example 2.9 / Figure 11(c): genuine two-recursion 2+2 diagram
+# ES2022 Example 2.9 / Figures 11(b) and 14: source 2+2 diagram
 
 Independent concrete source-grammar fixture, not a finite-model proxy.
 The source consists of exactly THREE templates:
@@ -14,8 +15,9 @@ The rule occurs twice at DIFFERENT diagram vertices.
 Four diagram vertices form a three-link path:
   base(0) -- rule(1) -- rule(2) -- query(3).
 
-Source discrepancy: ES2022 Figure 14 prints "Figure 11b", but the
-four-star/two-rule diagram actually matches Figure 11(c).
+Figure 14 is consistent with Figure 11(b): two recursive-rule OCCURRENCES
+and one recursive CALL between them in the paper's counting convention.
+Figure 11(c) has three rule occurrences and four links.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.Paper2022Addition
@@ -311,20 +313,28 @@ private def graphMap : GraphHomomorphism Φ C graph where
 private def presentation : DiagramPresentation Φ C :=
   ⟨graph, graphMap⟩
 
-private theorem simple : SimpleRayLinks presentation := by
-  unfold SimpleRayLinks
+/-- The exact path also satisfies the literal template-indexed reading
+of ES2022 Definition 2.16, not only occurrence-indexed simplicity. -/
+private theorem templateSimple : TemplateSimpleRayLinks presentation := by
+  unfold TemplateSimpleRayLinks
   decide
+
+private theorem simple : SimpleRayLinks presentation :=
+  templateSimple_implies_occurrenceSimple presentation templateSimple
 
 private def presented : PresentedDiagram Φ C where
   presentation := presentation
   connected := connected
   rayLinksSimple := simple
 
-/-- The actual FOUR-VERTEX TWO-RECURSION diagram from ES2022 Figure 11(c).
+/-- The FOUR-VERTEX two-rule-occurrence diagram from ES2022 Figure 11(b).
 No source template is duplicated in the source constellation itself;
 the recursion template is reused through two occurrence vertices. -/
 def δ : DiagramOver (quotientOfRaw Φ) C :=
   presentedDiagramOver presented
+
+theorem literal_template_simple : TemplateSimpleRayLinks presentation :=
+  templateSimple
 
 theorem three_links :
     δ.diagram.presentation.graph.edgeCount = 3 := rfl
