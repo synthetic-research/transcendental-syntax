@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Fusion
+import TranscendentalSyntax.EquationReduction
 import TranscendentalSyntax.FreeRays
 
 /-!

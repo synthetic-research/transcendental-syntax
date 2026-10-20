@@ -1,5 +1,5 @@
 import TranscendentalSyntax.EquationTransport
-import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.DiagramCorrectness
 
 /-!
 # Invariance of underlying equations under diagram isomorphism

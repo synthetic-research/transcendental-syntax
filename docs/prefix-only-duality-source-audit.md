@@ -25,7 +25,7 @@ This is a genuine Lean-verified counterexample **in our declared general source-
 
 ## New checked theorem: prefix-only stability
 
-New module [`TranscendentalSyntax/PrefixOnlyDuality.lean`](../TranscendentalSyntax/PrefixOnlyDuality.lean) defines `PlainTerm t` inductively: variables and plain function applications whose arguments are all plain; no signed colour occurs anywhere.
+New module [`TranscendentalSyntax/ObjectiveFragment.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) (then named `PrefixOnlyDuality.lean`) defines `PlainTerm t` inductively: variables and plain function applications whose arguments are all plain; no signed colour occurs anywhere.
 
 It proves:
 - `PlainTerm.underlying_eq`: erasure fixes plain terms;

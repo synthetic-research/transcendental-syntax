@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.FusionPorts
 import TranscendentalSyntax.RayLinkInterpretations

@@ -1,6 +1,6 @@
 import TranscendentalSyntax.FusionFinPositions
 import TranscendentalSyntax.Actualisation
-import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.DiagramCorrectness
 
 /-!
 # Mathematical principal unification of finite equation families

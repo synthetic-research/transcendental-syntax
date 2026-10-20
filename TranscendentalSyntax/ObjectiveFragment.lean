@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ColouredResidualCompatibility
+import TranscendentalSyntax.DiagramQuotient
 
 /-!
 # Duality in the objective fragment
@@ -15,6 +16,10 @@ opposite of the full right ray (`prefix_joint_of_erased_unifier`). So
 the rays are `Dual` as soon as their erased equation has a solution
 (`dual_prefix_of_erased_unifiable`). Without the restriction this
 fails: see `PrincipalDualityCounterexample`.
+
+`DiagramOver.ObjectivePrefixOnly` restricts a diagram to this fragment:
+every link joins two such rays, with the same head and opposite
+polarities.
 -/
 namespace TranscendentalSyntax.SourceStellar
 
@@ -245,5 +250,23 @@ theorem dual_prefix_of_erased_unifiable
   exact dual_of_jointColouredInstance A _ _
     (prefix_joint_of_erased_unifier A pol f hf
       u v hu hv hp hn η hη)
+
+/-- An actual source diagram restricted to the 2022 objective
+prefix-only fragment. Every OLD linked pair has the same colourable
+head with opposite outer polarities and entirely plain arguments.
+This is source syntax on the original chosen raw diagram, not an
+assumption about arbitrary new source rays or a new graph. -/
+def DiagramOver.ObjectivePrefixOnly {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A) : Prop :=
+  ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+    ∃ (pol : Bool) (f : Nat) (hf : σ.colourable f)
+      (argsL argsR : Fin (σ.arity f) → Term σ),
+      (δ.diagram.presentation.map.edge e).left.value =
+        Term.app (.colour pol f hf) argsL ∧
+      (δ.diagram.presentation.map.edge e).right.value =
+        Term.app (.colour (!pol) f hf) argsR ∧
+      (∀ i, PlainTerm (argsL i)) ∧
+      (∀ i, PlainTerm (argsR i)) ∧
+      A pol f ∧ A (!pol) f
 
 end TranscendentalSyntax.SourceStellar

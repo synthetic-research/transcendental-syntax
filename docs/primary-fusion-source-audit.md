@@ -48,7 +48,7 @@ The primary defense slides present fusion **associativity when fusion succeeds**
 
 ## What PR #23 proves (and does not)
 
-- `Fusion.lean`: principal unifier composition for an **edge-indexed** family of uncoloured equations.
+- `EquationReduction.lean` (formerly `Fusion.lean`): principal unifier composition for an **edge-indexed** family of uncoloured equations.
 - `Actualisation.lean`: compatible composition on source **coloured free-ray terms**.
 - `FusionStar.lean`: for a selected edge joining **different** occurrences, a bijection between local surviving ray positions and the proposed merged-star index set; each retained coloured ray satisfies substitution composition.
 - `FusionPorts.lean`: for **literal port-preserving residuals**, safety for every edge is equivalent to ray injectivity.

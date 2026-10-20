@@ -1,4 +1,4 @@
-import TranscendentalSyntax.PrefixOnlyDuality
+import TranscendentalSyntax.ObjectiveFragment
 import TranscendentalSyntax.Actualisation
 
 /-!

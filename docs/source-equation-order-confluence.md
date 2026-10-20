@@ -14,7 +14,7 @@ The source grammar has arbitrary constructor arities, signed heads, and occurren
 
 ## Formal theorems
 
-See `TranscendentalSyntax/EquationOrderConfluence.lean`, imported by the root source library.
+See `TranscendentalSyntax/EquationOrderIndependence.lean` (formerly `EquationOrderConfluence.lean`), imported by the root source library.
 
 **`SelectedFirst`** records a mathematically principal unifier of the explicitly chosen initial equation and a mathematically principal solution of its substituted `fusionRemainder`. Unlike an abstract final solution, this data witnesses the actual **selected-first** computation. Its `full` solution is constructed by the source equation `afterFusion` theorem.
 

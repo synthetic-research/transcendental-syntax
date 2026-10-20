@@ -25,7 +25,7 @@ lives behind the source/FiniteModel import boundary.
 
 namespace TranscendentalSyntax.SourceStellar
 
-namespace EquationOrderConfluence
+namespace EquationOrderIndependence
 
 variable {σ : Signature} {V : Type}
 
@@ -222,6 +222,12 @@ theorem distinct_representatives_mutually_factor :
       (orientLeft (σ := σ)).solves
 
 
+end EquationOrderIndependence
+
+open EquationOrderIndependence
+
+variable {σ : Signature}
+
 /-!
 ## Specialization to actual old occurrence-indexed source diagrams
 
@@ -287,7 +293,5 @@ theorem DiagramOver.sourceEquationOrders_actualisations_coherent
     refine ⟨ν, ?_⟩
     intro p
     exact hν p
-
-end EquationOrderConfluence
 
 end TranscendentalSyntax.SourceStellar

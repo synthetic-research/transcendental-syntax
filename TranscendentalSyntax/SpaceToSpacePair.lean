@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Duality
+import TranscendentalSyntax.RayDuality
 
 /-!
 # A matchable pair of already-produced intermediate stars

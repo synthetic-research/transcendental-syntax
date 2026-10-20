@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Fusion
+import TranscendentalSyntax.PrincipalUnification
 
 /-!
 # A labelled port that acquires polarity after a scoped f-interaction

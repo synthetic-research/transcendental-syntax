@@ -6,9 +6,10 @@ import TranscendentalSyntax.PrincipalPrefixSourcePreservation
 
 The 2022 source's prefix-only working sublanguage has opposite signed
 heads with identical underlying function symbol and *plain* arguments.
-We express that as a predicate on the ORIGINAL chosen diagram
-presentation; it must not be silently inferred from the unrestricted
-internal-colour model's Dual relation.
+`DiagramOver.ObjectivePrefixOnly` (in `ObjectiveFragment`) expresses
+that as a predicate on the ORIGINAL chosen diagram presentation; it
+must not be silently inferred from the unrestricted internal-colour
+model's Dual relation.
 
 For every original source diagram in this objective fragment, a
 principal selected-edge equation unifier necessarily preserves the
@@ -25,23 +26,6 @@ surviving graph edge ends, not mathematical term unifiability.
 namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-
-/-- An actual source diagram restricted to the 2022 objective
-prefix-only fragment. Every OLD linked pair has the same colourable
-head with opposite outer polarities and entirely plain arguments.
-This is source syntax on the original chosen raw diagram, not an
-assumption about arbitrary new source rays or a new graph. -/
-def DiagramOver.ObjectivePrefixOnly (δ : DiagramOver Ψ A) : Prop :=
-  ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
-    ∃ (pol : Bool) (f : Nat) (hf : σ.colourable f)
-      (argsL argsR : Fin (σ.arity f) → Term σ),
-      (δ.diagram.presentation.map.edge e).left.value =
-        Term.app (.colour pol f hf) argsL ∧
-      (δ.diagram.presentation.map.edge e).right.value =
-        Term.app (.colour (!pol) f hf) argsR ∧
-      (∀ i, PlainTerm (argsL i)) ∧
-      (∀ i, PlainTerm (argsR i)) ∧
-      A pol f ∧ A (!pol) f
 
 /-- For the SOURCE objective fragment, any principal selected-edge
 MGU preserves the opposite prefix shape in every genuine NEW source

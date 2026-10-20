@@ -1,5 +1,5 @@
-import TranscendentalSyntax.Fusion
-import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.EquationReduction
+import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.EquationTransport
 import TranscendentalSyntax.ScopedUnifierReification
 import TranscendentalSyntax.ContractionReindex

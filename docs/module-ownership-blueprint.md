@@ -6,7 +6,7 @@ This is the first deliverable that #82 (§5) asks for: which module and declarat
 - a map from the sources' notions and claims to canonical Lean declarations (§2);
 - a precise account of the diagram-domain variants (§3).
 
-It changes no Lean code. Renames, moves and retirements happen later, in the small batches of §5. Each is checked by building, and none starts before the open PRs are rebased.
+The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026, except for the `Correspondence` rename. §2 and §3 use the new names; §4 keeps the old names in its first column, as the mapping.
 
 ## 1. Roles
 
@@ -42,7 +42,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
-| ES2022 Def 2.11; ES2020 Def 15; thesis §49.7 | `Dual`, `HasSelectedColour`, `dual_rename_iff` (`Duality`) | Defined, with the two rays renamed apart, which is how #58 reads ES2022 Example 2.13. `Dual` is not stable under substitution (`DualitySubstitutionCounterexample`). |
+| ES2022 Def 2.11; ES2020 Def 15; thesis §49.7 | `Dual`, `HasSelectedColour`, `dual_rename_iff` (`RayDuality`) | Defined, with the two rays renamed apart, which is how #58 reads ES2022 Example 2.13. `Dual` is not stable under substitution (`DualitySubstitutionCounterexample`). |
 | ES2022 Defs 2.14, 2.16; ES2020 Defs 16, 18; thesis §§49.10, 49.16 | `FiniteMultigraph`, `GraphHomomorphism`, `DiagramPresentation`, `SimpleRayLinks`, `PresentedDiagram` (`Diagrams`); `DiagramOver`, `SourceDiagram` (`DiagramQuotient`) | Defined, with ray ports indexed by occurrence. §3 compares the other readings. |
 | ES2022 Def 2.16 (graphs up to renaming); thesis §49.20 | `DiagramIso`, `DiagramClass` (`DiagramIsomorphism`); `DiagramOverIso` (`DiagramQuotient`) | Defined. Graphs are undirected, so an isomorphism may reverse an edge. |
 | ES2022 Notation 2.18; ES2020 Notation 19; thesis §49.21 | `FreePort`, `DiagramClosed`, `SourceDiagram.closed` (`FreeRays`) | Defined per occurrence and ray position. The printed reading, indexed by template, merges the free rays of repeated occurrences, whose values can differ (`RepeatedOccurrenceFreeRays`). |
@@ -53,14 +53,14 @@ Each row names a source notion or claim, its canonical declarations with their m
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
 | ES2022 Def 2.21; ES2020 Def 22; thesis §49.27 | `ScopedTerm`, `ScopedEquation`, `DiagramOver.underlyingEquation`, `DiagramOver.underlyingProblem`, `DiagramOver.equationsSolvable` (`UnderlyingEquations`) | Defined, with one equation per edge occurrence and one variable scope per vertex. This refines the printed set of equations (#58 A). |
-| ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (correct diagrams) | `DiagramOver.correct2022`, `DiagramOver.correct2020`, `closed_solvable_separates_correctness` (`Correctness`); `DiagramOverIso.correct2022_iff`, `SourceDiagram.correct2022` (`EquationInvariance`) | Defined for both editions. ES2020 also requires a free ray, so the two differ on closed diagrams. |
+| ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (correct diagrams) | `DiagramOver.correct2022`, `DiagramOver.correct2020`, `closed_solvable_separates_correctness` (`DiagramCorrectness`); `DiagramOverIso.correct2022_iff`, `SourceDiagram.correct2022` (`EquationInvariance`) | Defined for both editions. ES2020 also requires a free ray, so the two differ on closed diagrams. |
 | ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (actualisation) | `DiagramOver.PrincipalProblemSolution` with its `actualisation` and `actualisations_mutual_instances` (`Actualisation`); `DiagramOverIso.principalProblemSolution_transport` (`PrincipalSolutionTransport`) | Defined from an explicit principal solution. Any two principal solutions give actualisations that are instances of each other. |
 
 ### Unification
 
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
-| ES2020 Defs 1–6; ES2022 Appendix A; thesis Appendix B | `ScopedEquation.PrincipalUnifier`, `ScopedEquation.PrincipalFamilySolution` (`Fusion`) | Defined by universal factorisation. They belong in a different module (§5, batch 1). |
+| ES2020 Defs 1–6; ES2022 Appendix A; thesis Appendix B | `ScopedEquation.PrincipalUnifier`, `ScopedEquation.PrincipalFamilySolution` (`PrincipalUnification`) | Defined by universal factorisation. Moved out of `Fusion` in batch 1. |
 | Existence, main library | `ScopedEquation.principalVarEquation` (`ScopedElementaryUnification`); `ScopedEquation.principalGroundGround`, `ScopedEquation.principalVarGround` (`ScopedGroundUnification`); `ScopedEquation.singleMGUExists_of_nullary`, `DiagramOver.principalProblemSolution_exists_nullary` (`NullaryPrincipalUnification`); `ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU`, `DiagramOver.principalProblemSolution_exists_of_singleMGU` (`FinitePrincipalMGUExistence`) | Proved for the variable, ground and nullary cases. For other signatures, proved assuming every single equation has a principal unifier (`SingleEquationMGUExists`). |
 | Existence, bridge | `ScopedEquation.singleMGUExists_fromCertifiedBinary`, `DiagramOver.principalProblemSolution_exists_certified` (`Correspondence`) | Proved for every signature with no extra hypothesis (#60), but only in the bridge, which the main library does not import. So main-library theorems keep `SingleEquationMGUExists` as a hypothesis. |
 | Properties | `ScopedEquation.PrincipalFamilySolution.plain_substitution` (`PlainPrincipalUnifiers`); `PrincipalOutsideRenaming.untouched_vertex_renamed` (`PrincipalOutsideRenaming`) | Proved. A principal solution of uncoloured equations is uncoloured. Outside its own equation, a principal unifier only renames variables. |
@@ -75,17 +75,17 @@ Each row names a source notion or claim, its canonical declarations with their m
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
 | Thesis §49.30 (fusion of two stars); ES2022 Figure 15 | `DiagramOver.fusedStarRay` (`FusionStar`); `DiagramOver.loopFusedRay` (`FusionLoop`) | Defined inside a diagram, with variables scoped by occurrence. Associativity (thesis §49.32) is not formalised. |
-| ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`Fusion`); `FiniteMultigraph.contractToFinite` (`ContractionFinIndexTotal`); `DiagramOver.paper2022FusionRaw` (`Paper2022FusionEmbedding`); `DiagramOver.objectivePaper2022InstanceResidualDiagramOver` (`Paper2022DirectInstanceDescent`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. |
+| ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`EquationReduction`); `FiniteMultigraph.contractToFinite` (`ContractionFinIndexTotal`); `DiagramOver.paper2022FusionRaw` (`Paper2022FusionEmbedding`); `DiagramOver.objectivePaper2022InstanceResidualDiagramOver` (`Paper2022DirectInstanceDescent`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. |
 | Properties of one step | `DiagramOver.objectivePaper2022InstanceResidual_correct2022` (`Paper2022ResidualCoherence`); `DiagramOver.objectivePaper2022InstanceResidual_rayInjective` (`Paper2022ResidualIncidence`); `DiagramOver.ObjectiveFusionReady.closed_under_paper2022`, `DiagramOver.objectivePaper2022Residual_edgeCount_lt` (`Paper2022ObjectiveFusionReady`) | Proved on the same inputs. The result is again correct, ray-injective and objective, and has one edge fewer. |
-| ES2022 Lemma 2.24; thesis §49.37 | `ScopedEquation.familySolvable_fusionRemainder_iff` (`Fusion`); `DiagramOver.paper2022RealFreePortIso` (`Paper2022RealFreePortIso`) | The equation and free-port parts are proved, on the same inputs. Open: the values at corresponding free ports, across the old and new variable scopes (#58 A2, #61; draft #68). |
+| ES2022 Lemma 2.24; thesis §49.37 | `ScopedEquation.familySolvable_fusionRemainder_iff` (`EquationReduction`); `DiagramOver.paper2022RealFreePortIso` (`Paper2022RealFreePortIso`) | The equation and free-port parts are proved, on the same inputs. Open: the values at corresponding free ports, across the old and new variable scopes (#58 A2, #61; draft #68). |
 | ES2022 Thm 2.25; thesis §49.38 | `DiagramOver.paper2022Residual_one_edge_actualisation` (`Paper2022PrincipalResidual`); `DiagramOver.ObjectiveTwoStep.ground_actualisation_cross_order` (`Paper2022GroundValueConfluence`) | Proved for diagrams with one edge, and for ground free rays across two steps in either order. Open: the induction down to zero edges (#58 A3). |
-| Thesis §§49.35–49.36 (termination and confluence of contraction) | `DiagramOver.objectivePaper2022Residual_edgeCount_lt`; `DiagramOver.objectiveTwoOrders_exist` (`Paper2022TwoStepOrder`); `EquationOrderConfluence.any_two_first_choices_coherent`, `EquationOrderConfluence.DiagramOver.sourceEquationOrders_actualisations_coherent` (`EquationOrderConfluence`) | Partly proved: <ul><li>each step removes an edge;</li><li>two steps can be taken in either order, with a free-port bijection between the results, assuming `SingleEquationMGUExists`;</li><li>for the equations alone, any solving order gives results that are instances of each other.</li></ul> Open: confluence in general. |
+| Thesis §§49.35–49.36 (termination and confluence of contraction) | `DiagramOver.objectivePaper2022Residual_edgeCount_lt`; `DiagramOver.objectiveTwoOrders_exist` (`Paper2022TwoStepOrder`); `EquationOrderIndependence.any_two_first_choices_coherent`, `DiagramOver.sourceEquationOrders_actualisations_coherent` (`EquationOrderIndependence`) | Partly proved: <ul><li>each step removes an edge;</li><li>two steps can be taken in either order, with a free-port bijection between the results, assuming `SingleEquationMGUExists`;</li><li>for the equations alone, any solving order gives results that are instances of each other.</li></ul> Open: confluence in general. |
 
 ### Observations
 
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
-| None: these are not the behaviours of ES2022 §5 | `DiagramOver.PrincipalProblemSolution.jointRealisable_iff` (`SourceJointActualisationBehaviour`); `DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff` (`ExternalGroundJointObservation`) | Proved: the joint values that the free rays can take do not depend on which principal solution is chosen. |
+| None: these are not the behaviours of ES2022 §5 | `DiagramOver.PrincipalProblemSolution.jointRealisable_iff` (`PrincipalActualisationObservations`); `DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff` (`ExternalGroundJointObservation`) | Proved: the joint values that the free rays can take do not depend on which principal solution is chosen. |
 
 ### Not yet formalised
 
@@ -189,7 +189,7 @@ There is one row per module, grouped by responsibility.
 | `NullaryPrincipalUnification` | P | main | — |  |
 | `FinitePrincipalMGUExistence` | P | main | — |  |
 | `PlainPrincipalUnifiers` | P | main | — |  |
-| `PrincipalOutsideRenaming` | P | main | — | header is still scratch text |
+| `PrincipalOutsideRenaming` | P | main | — |  |
 | `ScopedReification` | S | main | — |  |
 | `ScopedUnifierReification` | S | main | — |  |
 | `EquationOrderConfluence` | P | main | `EquationOrderIndependence` (1) | order independence of equation solving, not ES2022 Thm 3.18 confluence |
@@ -199,7 +199,7 @@ There is one row per module, grouped by responsibility.
 
 | Module | Role | #81 | Proposed | Note |
 | --- | --- | --- | --- | --- |
-| `PrefixOnlyDuality` | P | main | `ObjectiveFragment` (1) | no module docstring; receives `DiagramOver.ObjectivePrefixOnly` |
+| `PrefixOnlyDuality` | P | main | `ObjectiveFragment` (1) | receives `DiagramOver.ObjectivePrefixOnly` |
 | `PrincipalPrefixSourcePreservation` | S | main | merge into `ObjectiveFragment` (3) |  |
 | `ScopedPrefixFusionDual` | S | main | merge into `ObjectiveFragment` (3) |  |
 
@@ -251,7 +251,7 @@ There is one row per module, grouped by responsibility.
 | `Paper2022LinkedPortObstruction` | S | main | merge into `ContractionDescent` (3) | keeps #45's obstruction theorems |
 | `SourceInstancePortBridge` | S | main | merge into `ContractionDescent` (3) |  |
 | `SourceInstanceDiagramTransport` | S | main | merge into `ContractionDescent` (3) |  |
-| `SourceDualDescent` | S | main | merge into `ContractionDescent` (3) | header is still scratch text |
+| `SourceDualDescent` | S | main | merge into `ContractionDescent` (3) |  |
 
 ### Port decoding
 
@@ -340,9 +340,15 @@ There is one row per module, grouped by responsibility.
 
 ## 5. Batches
 
-No batch starts before the open PRs (#65, #67, #68, #69, #77) are rebased. Each batch keeps every theorem statement, and the import and boundary checks guard each move.
+Each batch keeps every theorem statement, and the import and boundary checks guard each move. Whether a batch waits for the open PRs (#65, #67, #68, #69, #77) depends on what it renames:
+- **Batch 1 renames modules only, so it did not wait.** It costs the open PRs three import lines: #65 imports `Correctness` and `Duality`, and #67 imports `Correctness`. The declarations it moves keep their names and stay reachable through imports.
+- **Batch 2 renames declarations that #68 uses 81 times and #77 26 times, so it waits for both.**
+
+The open PRs need rebasing to merge anyway, since they predate #79 and #80.
 
 ### Batch 1: names that collide with the sources' terms (#82 P1)
+
+Applied on 20 October 2026: the headers in #84, the renames and moves in #85. `Correspondence` keeps its name until #82's audit.
 
 | Old | New | Why |
 | --- | --- | --- |
@@ -357,14 +363,14 @@ No batch starts before the open PRs (#65, #67, #68, #69, #77) are rebased. Each 
 Declarations that move in the same batch:
 - `ScopedEquation.PrincipalUnifier`, `ScopedEquation.PrincipalFamilySolution` and `ScopedTerm.subst_comp` move from `Fusion` to a new module `PrincipalUnification`. `EquationReduction` and the unification modules import it.
 - `DiagramOver.ObjectivePrefixOnly` moves from `CertifiedObjectivePrefixReduction` to `ObjectiveFragment`. It is part of #58's source contract, and 20 modules use it.
-- `EquationOrderConfluence.DiagramOver.sourceEquationOrders_actualisations_coherent` leaves the `EquationOrderConfluence` namespace, which currently blocks dot notation on a diagram.
+- `EquationOrderConfluence.DiagramOver.sourceEquationOrders_actualisations_coherent` leaves the `EquationOrderConfluence` namespace, which blocked dot notation on a diagram. The namespace itself is renamed `EquationOrderIndependence`, with the module.
 
 Headers changed in the same batch:
 - replace the scratch-file text in `PrincipalOutsideRenaming` and `SourceDualDescent`;
 - give `PrefixOnlyDuality` a module docstring;
 - drop the "Study 51–55" prefixes from 10 module titles.
 
-No open PR edits these files, so the header changes could go earlier.
+No open PR edits these files, so the header changes went first (#84).
 
 ### Batch 2: the public contraction API (#82 P1)
 

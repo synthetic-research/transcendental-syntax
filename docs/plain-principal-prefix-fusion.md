@@ -18,7 +18,7 @@ There are two logically separate questions:
 1. Does the selected-edge principal unifier respect the **plain** target language, rather than injecting unexpected internal colours into a previously plain argument?
 2. If it does, do the two surviving fully coloured prefix rays remain **source `Dual`** when their resulting erased equation is solved?
 
-Previous `PrefixOnlyDuality.lean` addressed (2) **conditional on** a plain-valued substitution. The present study settles that condition directly from principality, under the source's equation semantics, and gives a conditional source residual-graph reconstruction without a new coloured-unifier convention.
+Previous `PrefixOnlyDuality.lean` (now `ObjectiveFragment.lean`) addressed (2) **conditional on** a plain-valued substitution. The present study settles that condition directly from principality, under the source's equation semantics, and gives a conditional source residual-graph reconstruction without a new coloured-unifier convention.
 
 ## 1. A plainness theorem for arbitrary principal solutions
 
