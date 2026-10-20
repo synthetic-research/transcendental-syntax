@@ -1148,4 +1148,108 @@ theorem everyDependencyEdgeCrossesCentreAndTest (share : Bool)
         · exact Or.inr h
       exact False.elim (testTestImpossible share ε d hsTest htTest)
 
+
+/-!
+## Exhaustion step: negative-test vertices have precisely one possible port
+
+The bipartite edge-classification theorem is independent of
+ray-injectivity. Here we impose that restriction and show that every
+test-star occurrence has incident EDGE DEGREE at most one, even for
+arbitrary raw alpha representatives, loops and parallel graph edges.
+-/
+
+/-- Any ray of source template 1 or 2 has exactly one index, position
+zero. This is invariant under presentation-changing bijections. -/
+private theorem arbitraryTestRayPositionZero (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (i : Nat) (hi : i = 1 ∨ i = 2)
+    (r : IndexedRay ε.raw i) : r.index.val = 0 := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming (diagram share) ε
+  have hraw : renameRawConstellation ρ (ambient share) = ε.raw := by
+    simpa [diagram, presentedDiagramOver] using hρ
+  have hbase : ∃ s : Star σ 1,
+      (ambient share) i = some ⟨1, s⟩ := by
+    rcases hi with h | h
+    · subst i
+      exact ⟨negativeP, by simp [ambient]⟩
+    · subst i
+      exact ⟨negativeQ, by simp [ambient]⟩
+  obtain ⟨s, hs⟩ := hbase
+  have hpres : ε.raw i =
+      some (⟨1, renameStar (ρ i).forward s⟩ : RawStar σ) := by
+    have he := congrArg (fun Φ : RawConstellation σ => Φ i) hraw
+    simpa [renameRawConstellation, hs] using he.symm
+  rcases r with ⟨n, star, found, j⟩
+  have hh : (⟨n, star⟩ : RawStar σ) =
+      ⟨1, renameStar (ρ i).forward s⟩ :=
+    Option.some.inj (found.symm.trans hpres)
+  cases hh
+  have hj := j.isLt
+  omega
+
+private theorem arbitraryVertexTemplate (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (v : Fin ε.diagram.presentation.graph.vertexCount) :
+    ε.diagram.presentation.map.vertex v = 0 ∨
+    ε.diagram.presentation.map.vertex v = 1 ∨
+    ε.diagram.presentation.map.vertex v = 2 :=
+  sourceTemplateIndexExhaustive share ε _
+    (ε.diagram.presentation.map.vertexDefined v)
+
+/-- At a ground-test vertex, every incident edge uses the same
+occurrence port, namely index zero. This is a non-vacuous statement
+over arbitrary connected source diagrams, not our fixture. -/
+private theorem testIncidentUsesZero (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hv : ε.diagram.presentation.map.vertex v = 1 ∨
+          ε.diagram.presentation.map.vertex v = 2)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (he : ε.diagram.presentation.graph.source e = v ∨
+          ε.diagram.presentation.graph.target e = v) :
+    PortUsedBy ε ⟨v, 0⟩ e := by
+  rcases he with he | he
+  · left
+    change (⟨ε.diagram.presentation.graph.source e,
+      (ε.diagram.presentation.map.edge e).left.index.val⟩ :
+      RayPort ε.diagram.presentation.graph) = ⟨v, 0⟩
+    have hindex : (ε.diagram.presentation.map.edge e).left.index.val = 0 := by
+      apply arbitraryTestRayPositionZero share ε
+        (ε.diagram.presentation.map.edge e).source
+        ?_ (ε.diagram.presentation.map.edge e).left
+      rw [ε.diagram.presentation.map.preservesSource e, he]
+      exact hv
+    cases he
+    simp [hindex]
+  · right
+    change (⟨ε.diagram.presentation.graph.target e,
+      (ε.diagram.presentation.map.edge e).right.index.val⟩ :
+      RayPort ε.diagram.presentation.graph) = ⟨v, 0⟩
+    have hindex : (ε.diagram.presentation.map.edge e).right.index.val = 0 := by
+      apply arbitraryTestRayPositionZero share ε
+        (ε.diagram.presentation.map.edge e).target
+        ?_ (ε.diagram.presentation.map.edge e).right
+      rw [ε.diagram.presentation.map.preservesTarget e, he]
+      exact hv
+    cases he
+    simp [hindex]
+
+/-- Universal degree-one bound at a negative test occurrence. No
+assumption about the number of repeated occurrences, independent
+source alpha representatives, or edge orientation is required. -/
+theorem arbitraryTestVertexIncidentEdgeUnique (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hv : ε.diagram.presentation.map.vertex v = 1 ∨
+          ε.diagram.presentation.map.vertex v = 2)
+    (e f : Fin ε.diagram.presentation.graph.edgeCount)
+    (he : ε.diagram.presentation.graph.source e = v ∨
+          ε.diagram.presentation.graph.target e = v)
+    (hf : ε.diagram.presentation.graph.source f = v ∨
+          ε.diagram.presentation.graph.target f = v) : e = f :=
+  hi ⟨v, 0⟩ e f
+    (testIncidentUsesZero share ε v hv e he)
+    (testIncidentUsesZero share ε v hv f hf)
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
