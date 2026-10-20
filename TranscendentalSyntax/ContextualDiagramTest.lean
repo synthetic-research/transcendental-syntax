@@ -1515,8 +1515,7 @@ private theorem selectedCentreRayPosition (share : Bool)
   have hn : r.count = 3 := anyPresentationCentreCountThree share ε r
   have hlt : r.index.val < 3 := by
     have h := r.index.isLt
-    rw [hn] at h
-    exact h
+    omega
   have hne : r.index.val ≠ 2 := by
     intro h2
     have hval : r.value = c := anyPresentationC share ε r h2
