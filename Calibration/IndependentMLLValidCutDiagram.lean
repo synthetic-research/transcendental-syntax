@@ -833,6 +833,36 @@ theorem anyRepresentativeIndexedRay
   refine ⟨v, rfl, index, rfl, ρ k, ?_⟩
   exact (congrFun hfun index).symm
 
+/-- Every dependency edge in ANY raw presentation of the fixed
+alpha-quotient atomic MLL constellation is one of the four directed
+catalogue edges described by LegalCatalogueEdge. This is a GLOBAL
+classification of the dependency multigraph's available edge pairs:
+we retain both distinct star indices and both actual ray indices,
+and quantify over all independent alpha-equivalent representatives.
+
+It deliberately classifies dependency-edge labels, not connected
+diagrams or execution witnesses. -/
+theorem anyPresentationDependencyEdge_legal
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : DependencyEdge ε.raw computationalSelected) :
+    ∃ (v w : Fin 3) (i j : Fin 2),
+      v.val = e.source ∧ w.val = e.target ∧
+      i.val = e.left.index.val ∧ j.val = e.right.index.val ∧
+      LegalCatalogueEdge v i w j := by
+  obtain ⟨v, hv, i, hi, ρ, hl⟩ :=
+    anyRepresentativeIndexedRay ε e.source e.left
+  obtain ⟨w, hw, j, hj, τ, hr⟩ :=
+    anyRepresentativeIndexedRay ε e.target e.right
+  have hDual :
+      Dual computationalSelected (canonicalCatalogRay v i)
+        (canonicalCatalogRay w j) := by
+    apply (SourceStellar.dual_rename_iff computationalSelected
+      (canonicalCatalogRay v i) (canonicalCatalogRay w j) ρ τ).mp
+    rw [← hl, ← hr]
+    exact e.dual
+  exact ⟨v, w, i, j, hv, hw, hi, hj,
+    (canonicalCatalogDual_iff_legalEdge v w i j).mp hDual⟩
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
