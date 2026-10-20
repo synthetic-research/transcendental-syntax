@@ -29,7 +29,7 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
   semantics or premises that the sources do not define, such as alternative
   colour erasures, and results stated in terms of them. The aggregate
   `Experiments.lean` imports them all.
-- **Certified unifier:** `FiniteModel/` keeps 18 checked binary unification modules. The removed experiments remain at [commit `9308316`](https://github.com/synthetic-research/transcendental-syntax/tree/9308316/TranscendentalSyntax/FiniteModel).
+- **Certified unifier:** `TranscendentalSyntax/FiniteModel/` retains the 18 checked binary-unification modules needed by the separate `BinaryUnifierCorrespondence` bridge. The retired finite-model experiments remain available at [commit `9308316`](https://github.com/synthetic-research/transcendental-syntax/tree/9308316/TranscendentalSyntax/FiniteModel).
 - **Bridge:** the `TranscendentalSyntax/BinaryUnifier*.lean` modules import
   both, to prove that the certified binary unifier is adequate for source
   unification. Each holds one stage of the proof, and
