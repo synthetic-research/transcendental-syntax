@@ -24,6 +24,15 @@ This holds for every occurrence-scope type and all source constructors. It depen
 
 `ObjectiveTwoStep.variable_free_after_two_steps` composes this result through TWO actual successive source contractions, with each selected MGU typed in its own genuine diagram scope and each satisfying the explicit variable-valued premise.
 
+### A flat same-head residual sufficient condition
+
+The additional `ScopedEquation.variableValued_solution_sameHeadVariables` theorem constructs a uniform variable-valued solver for every flat same-head equation
+
+```text
+h(X₀, …, Xₙ₋₁) = h(Y₀, …, Yₙ₋₁)
+```
+
+where the argument variables may repeat and the source signature's head may have any finite arity. Mapping every variable to one chosen `(anchor,k)` solves the equation literally. `ScopedEquation.PrincipalUnifier.variableValued_sameHeadVariables` then proves every principal unifier of such an equation is variable-valued, from its universal factorization property. This provides a concrete, source-syntax-shaped path to discharging the SECOND-edge premise: verify that the *actual* retained residual equation has this flat common-head form. That verification has **not** been supplied here and is the next proof obligation.
 ## Concrete repeated-template two-edge source: first-step premise is DISCHARGED
 
 `RepeatedSourceVariableShape.principal_global_variableValued` proves that the existing **genuine global principal solution** of `RepeatedOccurrenceFreeRays.δ` is variable-valued. It satisfies both connected graph edges, not merely an abstract toy equation.
