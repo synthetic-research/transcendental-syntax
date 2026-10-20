@@ -951,4 +951,102 @@ theorem centreTemplateRaysNeverDual (share : Bool)
   exact mt (dual_rename_iff C t u ρ τ).mp
     (canonicalCentreCannotDual share t u ht hu)
 
+
+/-!
+## Second exhaustive structural obstruction: no test–test links
+
+The two negative, unary test templates have only one ray each.
+Under arbitrary bijective alpha-renaming their ground ray contents
+remain negative p(a) and negative q(b) respectively. Thus no
+dependency edge can join two test-star occurrences.
+-/
+
+private def TestRayPattern (t : Term σ) : Prop :=
+  t = minusP ∨ t = minusQ
+
+private theorem canonicalTestRaysCannotDual
+    (t s : Term σ)
+    (ht : TestRayPattern t) (hs : TestRayPattern s) :
+    ¬ Dual C t s := by
+  unfold TestRayPattern at ht hs
+  rcases ht with ht | ht <;>
+    rcases hs with hs | hs <;>
+    subst t <;> subst s <;>
+    intro hd
+  all_goals
+    rcases hd with ⟨_, _, θ, h⟩
+    simp [minusP, minusQ, a, b, Term.rename, Term.subst,
+      Term.opposite, Head.opposite] at h
+  all_goals
+    cases h.1
+
+private theorem anyPresentationNegativePRay
+    (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r : IndexedRay ε.raw 1) :
+    ∃ ρ : VariablePermutation,
+      r.value = Term.rename ρ.forward minusP := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming (diagram share) ε
+  have hstar : ε.raw 1 =
+      some (⟨1, renameStar (ρ 1).forward negativeP⟩ : RawStar σ) := by
+    have hr := congrArg (fun Φ : RawConstellation σ => Φ 1) hρ
+    simpa [diagram, presentedDiagramOver, renameRawConstellation,
+      renameRawStar, ambient] using hr.symm
+  rcases r with ⟨n, star, found, j⟩
+  have hh : (⟨n, star⟩ : RawStar σ) =
+      ⟨1, renameStar (ρ 1).forward negativeP⟩ :=
+    Option.some.inj (found.symm.trans hstar)
+  cases hh
+  exact ⟨ρ 1, rfl⟩
+
+private theorem anyPresentationNegativeQRay
+    (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r : IndexedRay ε.raw 2) :
+    ∃ ρ : VariablePermutation,
+      r.value = Term.rename ρ.forward minusQ := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming (diagram share) ε
+  have hstar : ε.raw 2 =
+      some (⟨1, renameStar (ρ 2).forward negativeQ⟩ : RawStar σ) := by
+    have hr := congrArg (fun Φ : RawConstellation σ => Φ 2) hρ
+    simpa [diagram, presentedDiagramOver, renameRawConstellation,
+      renameRawStar, ambient] using hr.symm
+  rcases r with ⟨n, star, found, j⟩
+  have hh : (⟨n, star⟩ : RawStar σ) =
+      ⟨1, renameStar (ρ 2).forward negativeQ⟩ :=
+    Option.some.inj (found.symm.trans hstar)
+  cases hh
+  exact ⟨ρ 2, rfl⟩
+
+private theorem anyPresentationTestRayPattern
+    (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (i : Nat) (hi : i = 1 ∨ i = 2)
+    (r : IndexedRay ε.raw i) :
+    ∃ (t : Term σ) (ρ : VariablePermutation),
+      TestRayPattern t ∧
+      r.value = Term.rename ρ.forward t := by
+  rcases hi with h | h
+  · subst i
+    obtain ⟨ρ, hr⟩ := anyPresentationNegativePRay share ε r
+    exact ⟨minusP, ρ, Or.inl rfl, hr⟩
+  · subst i
+    obtain ⟨ρ, hr⟩ := anyPresentationNegativeQRay share ε r
+    exact ⟨minusQ, ρ, Or.inr rfl, hr⟩
+
+/-- For arbitrary raw alpha presentations and arbitrary repetitions
+of source template 1 or 2, no two negative test rays can be dual. -/
+theorem testTemplateRaysNeverDual (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (i j : Nat) (hi : i = 1 ∨ i = 2) (hj : j = 1 ∨ j = 2)
+    (r : IndexedRay ε.raw i) (s : IndexedRay ε.raw j) :
+    ¬ Dual C r.value s.value := by
+  obtain ⟨t, ρ, ht, hr⟩ :=
+    anyPresentationTestRayPattern share ε i hi r
+  obtain ⟨u, τ, hu, hs⟩ :=
+    anyPresentationTestRayPattern share ε j hj s
+  rw [hr, hs]
+  exact mt (dual_rename_iff C t u ρ τ).mp
+    (canonicalTestRaysCannotDual t u ht hu)
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
