@@ -1,6 +1,7 @@
 import TranscendentalSyntax.TrackBTwoEdgeConnectivity
 import TranscendentalSyntax.TrackBLinkIncidence
 import TranscendentalSyntax.TrackBTemplateSaturationEdgeCount
+import TranscendentalSyntax.TrackBTemplateFanIso
 
 /-!
 # Track B — exact template-simple structural census for the ground source
