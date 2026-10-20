@@ -26,6 +26,25 @@ The output-substitution and representative witnesses are *existential proofs*, *
 
 The next *source-fidelity* gate is shared with Track B: decide whether and how the published semantics counts quotient diagram classes, source-template permutations and derivation histories. Until then, this qualified one/zero comparison is a **candidate observation theorem**, not an assertion about the paper's cardinality-based orthogonality.
 
+## Output-index identity versus existence — source audit and formal robustness
+
+**Primary-source distinction (checked directly against the papers):**
+
+- [Eng–Seiller 2020, Definitions 18, 23, 25 and 27](https://arxiv.org/pdf/2007.16077) imposes occurrence-wise ray injectivity, global saturation and nonempty free rays for correctness; its normalization also presents a set-style union of actualisations. The qualified Track D source calculus therefore has a direct 2020 restriction precedent, subject to already recorded quotient and free-ray representation choices.
+- [Eng–Seiller 2022, Definitions 2.16 and 2.19](https://arxiv.org/pdf/2207.08465) specifies a **simple template-ray linking graph** and saturation, rather than the 2020 occurrence-wise ray-injective restriction. This changes the admissible diagram domain independently of how output witnesses are indexed.
+- [Eng–Seiller 2022, Definition 2.27](https://arxiv.org/pdf/2207.08465) writes actualisations of correct saturated diagrams as a set comprehension, then explicitly invokes indexed families to count repeated equal output stars. [Definition 5.1](https://arxiv.org/pdf/2207.08465) tests finite cardinality, exactly one output and the roots observation. The prose supports output multiplicity, but does **not explicitly define** all equivalences between diagrams, histories and outputs.
+
+**New source-conditional Lean results** in `Calibration/ContextualDiagramTest.lean` (initial commit `9765b2ce`; CI pending at submission):
+
+1. `collapsedQualifiedIndicesOneVersusZero`: for *any* surjective map from the qualified source-diagram classes to a proposed collapsed output-index family, the independent ambient has exactly one index and the shared ambient has none. Equal-value merging and quotient collapse cannot alter that claim.
+2. `refinedQualifiedIndicesNonemptyVersusEmpty`: for *any* family of proposed history indices surjecting onto the qualified source-diagram classes, the independent ambient remains inhabited and the shared ambient remains empty. However, exact-one **need not** survive history splitting.
+3. `collapsedIndicesStillNotPortwisePredictable` and `refinedIndicesStillNotPortwisePredictable`: lossiness of the independently standardized per-ray interface persists for the respective source-preserving candidate carriers, as a formal impossibility of factoring *inhabitation* through that interface.
+
+These two maps are **hypotheses specifying admissible changes of witness identity**, not a proof that the published `Ex` fits either pattern. In particular, they cannot hide a **change of the admissible diagram domain** (2020 ray-injective versus 2022 template-simple), an absence of principal outputs or a choice of coloured residual identity. Thus the main remaining issue for Track D is not output multiplicity for this *existence* counterexample. It is proving/refuting that the 2022-calibrated diagram class and actualisation construction admit the same contextual distinction.
+
+**Next sharp theorem gate:** over the concrete Track D ambient `[+p(X),+q(Y),c]+[-p(a)]+[-q(b)]` and its shared-variable counterpart, compare `TemplateSimpleRayLinks` to `DiagramRayInjective` for **all connected diagrams**, and then compare global saturation and qualified source-correctness under each domain. The two predicates are *not equivalent in general*, as Track B's repeated-template fan shows. An explicit ground-context source-level proof is required before lifting the observation to 2022 execution or `⊥₁`.
+
+
 ## Specific falsifiable claim
 
 Let an interface `I` record each source ray shape up to its *own* alpha-renaming, without recording cross-ray variable equality. Is `I` sufficient to predict whether a context's simultaneously selected interaction equations have a joint solution?
