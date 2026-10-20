@@ -371,6 +371,108 @@ theorem residualPortsDistinct :
       (⟨(1 : Fin 3), 1⟩ : RayPort graph) := by
   decide
 
+/-- Every star occurrence in this particular computational vehicle
+has exactly two ray positions. This bounds the entire source free-port
+carrier, including positions not already known to be incident. -/
+private theorem availablePositionBound
+    (p : RayPort graph) (hp : PortAvailable δ p) :
+    p.position < 2 := by
+  obtain ⟨s, hs, hlt⟩ := hp
+  have split (v : Fin 3) :
+      v = 0 ∨ v = 1 ∨ v = 2 := by
+    have hb := v.isLt
+    change v.val < 3 at hb
+    by_cases h0 : v.val = 0
+    · exact Or.inl (Fin.ext h0)
+    · by_cases h1 : v.val = 1
+      · exact Or.inr (Or.inl (Fin.ext h1))
+      · exact Or.inr (Or.inr (Fin.ext (by omega)))
+  rcases split p.vertex with hv | hv | hv
+  · subst hv
+    change some (alphaClassOfRaw plus0.toSource) = some s at hs
+    have hcount : s.1 = 2 := by
+      rw [← Option.some.inj hs]
+      rfl
+    simpa [hcount] using hlt
+  · subst hv
+    change some (alphaClassOfRaw plus1.toSource) = some s at hs
+    have hcount : s.1 = 2 := by
+      rw [← Option.some.inj hs]
+      rfl
+    simpa [hcount] using hlt
+  · subst hv
+    change some (alphaClassOfRaw minus.toSource) = some s at hs
+    have hcount : s.1 = 2 := by
+      rw [← Option.some.inj hs]
+      rfl
+    simpa [hcount] using hlt
+
+/-- EXHAUSTIVE free-ray census for the independently switching-correct
+atomic MLL cut diagram. No other vertex/position pair is free;
+particularly both cut-star positions are consumed, and the first
+position of each axiom star is consumed. The result characterises
+all source free-ray OCCURRENCES, not just their values. -/
+theorem freePort_iff (p : RayPort graph) :
+    FreePort δ p ↔
+      p = ⟨(0 : Fin 3), 1⟩ ∨ p = ⟨(1 : Fin 3), 1⟩ := by
+  constructor
+  · intro hp
+    have hk : p.position < 2 := availablePositionBound p hp.1
+    obtain ⟨v, k⟩ := p
+    change k < 2 at hk
+    have split (w : Fin 3) :
+        w = 0 ∨ w = 1 ∨ w = 2 := by
+      have hb := w.isLt
+      change w.val < 3 at hb
+      by_cases h0 : w.val = 0
+      · exact Or.inl (Fin.ext h0)
+      · by_cases h1 : w.val = 1
+        · exact Or.inr (Or.inl (Fin.ext h1))
+        · exact Or.inr (Or.inr (Fin.ext (by omega)))
+    rcases split v with hv | hv | hv
+    · subst v
+      by_cases h0 : k = 0
+      · exfalso
+        apply hp.2
+        refine ⟨(0 : Fin 2), Or.inl ?_⟩
+        simp [h0, δ, diagram, presentation, graph, graphMap,
+          edgeMap, link0]
+      · have h1 : k = 1 := by omega
+        left
+        simp [h1]
+    · subst v
+      by_cases h0 : k = 0
+      · exfalso
+        apply hp.2
+        refine ⟨(1 : Fin 2), Or.inl ?_⟩
+        simp [h0, δ, diagram, presentation, graph, graphMap,
+          edgeMap, link1]
+      · have h1 : k = 1 := by omega
+        right
+        simp [h1]
+    · subst v
+      exfalso
+      by_cases h0 : k = 0
+      · apply hp.2
+        refine ⟨(0 : Fin 2), Or.inr ?_⟩
+        simp [h0, δ, diagram, presentation, graph, graphMap,
+          edgeMap, link0]
+      · have h1 : k = 1 := by omega
+        apply hp.2
+        refine ⟨(1 : Fin 2), Or.inr ?_⟩
+        simp [h1, δ, diagram, presentation, graph, graphMap,
+          edgeMap, link1]
+  · rintro (rfl | rfl)
+    · exact firstFreePort
+    · exact secondFreePort
+
+/-- The entire free-port set has exactly the two indicated occurrence
+identities. This is a bijective cardinality witness without quotienting
+two ray values and without assuming execution output completeness. -/
+theorem freePort_unique_pair (p : RayPort graph) (hp : FreePort δ p) :
+    p = ⟨(0 : Fin 3), 1⟩ ∨ p = ⟨(1 : Fin 3), 1⟩ :=
+  (freePort_iff p).mp hp
+
 /-- The free-port proofs can be packaged as genuine indexed
 source free-ray witnesses, including exact raw star lookup and ray
 position—not just coincidentally equal ray expressions. -/
