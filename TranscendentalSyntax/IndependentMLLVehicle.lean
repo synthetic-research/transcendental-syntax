@@ -60,8 +60,8 @@ def cutVehicle (p : ProofStructure n) :
     List (ComputationalStar n) :=
   p.cuts.map (fun edge =>
     { polarity := .negative
-      first := ⟨edge.1, .variable⟩
-      second := ⟨edge.2, .variable⟩ })
+      first := ⟨edge.1, .root⟩
+      second := ⟨edge.2, .root⟩ })
 
 /-- A concrete symbolic version of Φ_comp = +c.Φ_ax ⊎ -c.Φ_cut
 (ES2022 Definition 4.17). Stars remain indexed by their list
