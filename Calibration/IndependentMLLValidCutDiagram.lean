@@ -176,7 +176,7 @@ private theorem graphConnected : graph.Connected := by
       · by_cases h1 : w.val = 1
         · exact Or.inr (Or.inl (Fin.ext h1))
         · exact Or.inr (Or.inr (Fin.ext (by omega)))
-    have toCut (w : Fin 3) : FiniteMultigraph.Walk graph w 2 := by
+    have toCut (w : Fin 3) : FiniteMultigraph.Walk graph w (2 : Fin 3) := by
       rcases split w with h | h | h
       · subst w
         exact .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
