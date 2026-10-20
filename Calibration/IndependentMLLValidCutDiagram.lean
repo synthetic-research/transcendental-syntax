@@ -1482,7 +1482,8 @@ theorem anyRayInjectiveVertexCount_le_three
     (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
     (hi : DiagramRayInjective ε) :
     ε.diagram.presentation.graph.vertexCount ≤ 3 := by
-  by_contra h
+  apply Classical.byContradiction
+  intro h
   have h4 : 4 ≤ ε.diagram.presentation.graph.vertexCount := by omega
   let v0 : Fin ε.diagram.presentation.graph.vertexCount :=
     ⟨0, by omega⟩
