@@ -126,3 +126,4 @@ TranscendentalSyntax.TrackBZeroEdgeGraph	S	root
 TranscendentalSyntax.TrackBZeroEdgeSaturation	S	root
 TranscendentalSyntax.TrackBTemplateSaturationEdgeCount	S	root
 TranscendentalSyntax.TrackBTwoEdgeConnectivity	S	root
+TranscendentalSyntax.TrackBTemplateFanIso	S	root
