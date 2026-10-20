@@ -1935,7 +1935,7 @@ private theorem pNotDualMinusQ :
     ¬ Dual C (plusP (.var 0)) minusQ := by
   intro hd
   obtain ⟨_, _, θ, h⟩ := hd
-  simp [plusP, minusQ, a, b, Term.rename, Term.subst,
+  simp [plusP, minusQ, b, Term.rename, Term.subst,
     Term.opposite, Head.opposite] at h
   all_goals cases h.1
 
@@ -1943,7 +1943,7 @@ private theorem minusQNotDualP :
     ¬ Dual C minusQ (plusP (.var 0)) := by
   intro hd
   obtain ⟨_, _, θ, h⟩ := hd
-  simp [plusP, minusQ, a, b, Term.rename, Term.subst,
+  simp [plusP, minusQ, b, Term.rename, Term.subst,
     Term.opposite, Head.opposite] at h
   all_goals cases h.1
 
@@ -1951,7 +1951,7 @@ private theorem qNotDualMinusP (share : Bool) :
     ¬ Dual C (plusQ (.var (if share then 0 else 1))) minusP := by
   intro hd
   obtain ⟨_, _, θ, h⟩ := hd
-  simp [plusQ, minusP, a, b, Term.rename, Term.subst,
+  simp [plusQ, minusP, a, Term.rename, Term.subst,
     Term.opposite, Head.opposite] at h
   all_goals cases h.1
 
@@ -1959,7 +1959,7 @@ private theorem minusPNotDualQ (share : Bool) :
     ¬ Dual C minusP (plusQ (.var (if share then 0 else 1))) := by
   intro hd
   obtain ⟨_, _, θ, h⟩ := hd
-  simp [plusQ, minusP, a, b, Term.rename, Term.subst,
+  simp [plusQ, minusP, a, Term.rename, Term.subst,
     Term.opposite, Head.opposite] at h
   all_goals cases h.1
 
