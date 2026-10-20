@@ -208,7 +208,7 @@ theorem ScopedTerm.variableSkeleton_subst_of_variableValued
   | var v x =>
       cases hval : θ v x with
       | var w y =>
-          simpa only [ScopedTerm.subst, hval, ScopedTerm.VariableSkeleton]
+          simp only [ScopedTerm.subst, hval, ScopedTerm.VariableSkeleton]
       | app head args =>
           have impossible : False := by
             have hh := hθ v x
