@@ -166,6 +166,30 @@ class CheckTest(unittest.TestCase):
              "Calibration/Unlisted.lean": "def u := 1\n"},
             "Calibration/Unlisted.lean: not reachable from Calibration.lean")
 
+    def test_module_roles(self):
+        roles = "# module, role, entry\nTranscendentalSyntax.Syntax\tP\troot\n"
+        clean = {"docs/module-roles.tsv": roles}
+        self.assertEqual(check(self.tree(clean)), [])
+        self.assertViolation(
+            {**clean, "TranscendentalSyntax/Helper.lean": "def h := 1\n",
+             "TranscendentalSyntax/Syntax.lean": "import TranscendentalSyntax.Helper\n"},
+            "docs/module-roles.tsv: TranscendentalSyntax.Helper is missing")
+        self.assertViolation(
+            {"docs/module-roles.tsv": roles + "TranscendentalSyntax.Lemma\tP\n",
+             "TranscendentalSyntax/Lemma.lean": "def l := 1\n",
+             "TranscendentalSyntax/Syntax.lean": "import TranscendentalSyntax.Lemma\n"},
+            "public module TranscendentalSyntax.Lemma must be a root entry")
+        self.assertViolation(
+            {"docs/module-roles.tsv": roles + "TranscendentalSyntax.Public\tP\troot\n",
+             "TranscendentalSyntax/Public.lean": "def q := 1\n",
+             "TranscendentalSyntax/Syntax.lean": "import TranscendentalSyntax.Public\n"},
+            "does not import TranscendentalSyntax.Public, a root entry")
+        self.assertViolation(
+            {"docs/module-roles.tsv": roles + "Calibration.Fixture\tX\n",
+             "Calibration.lean": "import Calibration.Fixture\n",
+             "Calibration/Fixture.lean": "def c := 1\n"},
+            "Calibration.Fixture has role X but is not in Experiments")
+
     def test_finite_model_must_not_import_primary(self):
         for target in ("TranscendentalSyntax.Syntax", "TranscendentalSyntax"):
             with self.subTest(target=target):

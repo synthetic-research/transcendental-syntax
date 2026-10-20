@@ -19,7 +19,9 @@ Every module gets one of four roles:
 
 P and S modules belong in the main library, C modules in `Calibration` and X modules in `Experiments`, the libraries created in #91. One P module is a deliberate exception: the bridge `BinaryUnifierCorrespondence` (formerly `Correspondence`) stays outside the root library, so that the source theory never depends on the legacy binary solver. CI typechecks it and audits its axioms separately.
 
-Since #92, the root `TranscendentalSyntax.lean` imports exactly the P modules of the main library, so it reads as the public API. It also lists `FusionFreeRayNaturality` and `FusionSourceRayBridge`, two S modules that no public module imports yet. Every other S module is reached through imports, and CI checks that every module of each library stays reachable from its aggregate.
+Since #92, the root `TranscendentalSyntax.lean` imports exactly the P modules of the main library, as a curated index. It is not an export boundary: importing it still brings in every S declaration. It also lists `FusionFreeRayNaturality` and `FusionSourceRayBridge`, two S modules that no public module imports yet. Every other S module is reached through imports, and CI checks that every module of each library stays reachable from its aggregate.
+
+Since #93, [`module-roles.tsv`](module-roles.tsv) holds every module's role in machine-readable form, together with whether the root imports it. CI checks the root, both aggregates and each module's library against it, so the root cannot drift from the roles. §4 below stays the readable mapping from old to new names.
 
 **Preservation.** Following #82 §5 and the first review of #81:
 - **Theorems.** A theorem is removed only if a named surviving theorem implies it.
