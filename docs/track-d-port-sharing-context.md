@@ -1,9 +1,30 @@
 # Track D — Portwise alpha summaries and distinguishing contexts (Issue #64)
 
-> **October 20 integration checkpoint:** Track D is now consolidated on `main` at `f44b6529` (PR #69 branch head initially `9454104b`); both Lean fixtures live in `Calibration/`, and `docs/module-roles.tsv` registers them as source-calibration modules. Earlier verification claims below refer to their original branch commits. The final general exhaustion and non-factorization proofs still require a successful CI run on the reorganized head. The original 73-commit development is retained at `backup/track-d-before-main-rebase-20261020`.
+> **October 20 integration checkpoint:** Track D is now consolidated on `main` at `f44b6529` (PR #69 branch head initially `9454104b`); both Lean fixtures live in `Calibration/`, and `docs/module-roles.tsv` registers them as source-calibration modules. Earlier verification claims below refer to their original branch commits. The general exhaustion and source-existence non-factorization theorems are Lean-verified on the integrated head, with full CI passed at `141b369b` ([run 39413579089](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39413579089)). The original 73-commit development is retained at `backup/track-d-before-main-rebase-20261020`.
 
 
 **Research gate:** #58 B1.2/D. **Evidence classification:** candidate interface falsification by source-level equation reasoning, with the accompanying Lean theorem; **not** yet a stellar-execution/orthogonality counterexample.
+
+## Track D ↔ B1.0 — qualified principal-output witness classes (October 20, 2026)
+
+This continuation uses the **same kind of source-diagram-class-indexed carrier** as Track B, without importing its draft code or claiming the published execution operator. Track B [#62](https://github.com/synthetic-research/transcendental-syntax/issues/62), draft [#67](https://github.com/synthetic-research/transcendental-syntax/pull/67), separately proved exactly **two** saturated, correct, principal ground-`a` source classes for `[a,+c]+[-c]+[-c]` under the selected ray-injective quotient (verified [CI 39279168770](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39279168770)). It does *not* settle the 2022 paper's output identity.
+
+Track D now introduces `QualifiedGroundCClass share d` and the subtype `QualifiedGroundCWitness share` in [`Calibration/ContextualDiagramTest.lean`](../Calibration/ContextualDiagramTest.lean). An index is a **ray-injective source diagram quotient class** `d` satisfying all of:
+
+1. restricted source saturation;
+2. quotient-level `correct2022`;
+3. existence of a representative `δ`, a principal solution of its complete edge equation family and an actual free-ray witness whose fully coloured actualisation equals neutral ground `c`.
+
+The output-substitution and representative witnesses are *existential proofs*, **not separate counted indices**. This is a stated reconstruction choice for comparison, not a source-authorized identification of `Ex`, `⊥fin`, `⊥1` or `⊥R`.
+
+**Proposed new Lean results** at initial commit `ac2d6945` (full head CI pending):
+- `independentCanonicalQualifiedGroundC`: the unique independent-variable candidate has the full principal output witness `c`;
+- `independentQualifiedWitnessEquivUnit`: exact equivalence with `PUnit`, hence one class;
+- `sharedNoQualifiedGroundCWitness`: zero classes for the shared-variable ambient;
+- `qualifiedGroundCClassCountContrast`: an exact one-versus-zero distinction, not an enumeration of supplied candidates;
+- `qualifiedGroundCObservationCannotFactorThroughPortwiseShape`: no property of the independently standardized per-ray interface can recover **inhabitation** of this qualified class-indexed carrier for both ambients.
+
+The next *source-fidelity* gate is shared with Track B: decide whether and how the published semantics counts quotient diagram classes, source-template permutations and derivation histories. Until then, this qualified one/zero comparison is a **candidate observation theorem**, not an assertion about the paper's cardinality-based orthogonality.
 
 ## Specific falsifiable claim
 
