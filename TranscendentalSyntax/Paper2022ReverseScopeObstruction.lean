@@ -49,8 +49,8 @@ theorem DiagramOver.paper2022OldReembed_ne_untouchedVar
       intro h
       have hv : indices.vertex.backward (.inr ()) =
           indices.vertex.backward (.inl old) := by
-        cases h
-        rfl
+        injection h with hv hx
+        exact hv
       exact hdistinct hv
   | app head args =>
       change (ScopedTerm.app head
