@@ -268,7 +268,7 @@ def activeNeutralWitness (first : Bool) :
     (activeDiagram first).FreeRayWitness where
   port := ⟨(0 : Fin 2), 0⟩
   ray := activeNeutralRay first
-  position_eq := rfl
+  position_eq := by cases first <;> rfl
   free := activeNeutralFree first
 
 /-- Identity unification is principal for each selected, ground
@@ -279,14 +279,22 @@ def activePrincipal (first : Bool) :
   solves := by
     intro e
     cases first
-    · change ScopedEquation.Satisfied
-        ScopedTerm.identitySubst
-        ((activeDiagram false).underlyingEquation e)
-      rfl
-    · change ScopedEquation.Satisfied
-        ScopedTerm.identitySubst
-        ((activeDiagram true).underlyingEquation e)
-      rfl
+    · simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+        activeDiagram, activePresented, presentedDiagramOver,
+        activeGraphMap, activeLink, IndexedRay.value,
+        activePositiveRay, activeNegativeRay,
+        activePositiveStar, activeNegativeStar, activePositiveOne,
+        activeNegativeOne, Term.underlying, Head.underlying,
+        ScopedTerm.fromTerm, ScopedTerm.subst]
+      all_goals first | rfl | (congr 1; funext i; exact Fin.elim0 i)
+    · simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+        activeDiagram, activePresented, presentedDiagramOver,
+        activeGraphMap, activeLink, IndexedRay.value,
+        activePositiveRay, activeNegativeRay,
+        activePositiveStar, activeNegativeStar, activePositiveZero,
+        activeNegativeZero, Term.underlying, Head.underlying,
+        ScopedTerm.fromTerm, ScopedTerm.subst]
+      all_goals first | rfl | (congr 1; funext i; exact Fin.elim0 i)
   principal := by
     intro η _
     refine ⟨η, ?_⟩
