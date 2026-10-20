@@ -2310,6 +2310,7 @@ theorem canonicalRayLink (share : Bool)
         canonicalTargetVertex share ε e 1 ht (by decide)
       have htest : d.right.index.val = 0 :=
         arbitraryTestRayPositionZero share ε d.target (Or.inl ht) d.right
+      change (ε.diagram.presentation.map.edge e).right.index.val = 0 at htest
       refine Or.inl ⟨?_, ?_⟩
       · rw [he, left0]
         simp [mapPortBy, DiagramPresentation.leftPort, hvs, hp]
@@ -2326,6 +2327,7 @@ theorem canonicalRayLink (share : Bool)
         canonicalTargetVertex share ε e 2 ht (by decide)
       have htest : d.right.index.val = 0 :=
         arbitraryTestRayPositionZero share ε d.target (Or.inr ht) d.right
+      change (ε.diagram.presentation.map.edge e).right.index.val = 0 at htest
       refine Or.inl ⟨?_, ?_⟩
       · rw [he, left1]
         simp [mapPortBy, DiagramPresentation.leftPort, hvs, hq]
@@ -2336,7 +2338,8 @@ theorem canonicalRayLink (share : Bool)
       have he : canonicalCentreEdge share ε e = (0 : Fin 2) := by
         apply Fin.ext
         change (if d.source = 0 then d.left.index.val else d.right.index.val) = 0
-        simp [hs0, hp]
+        rw [if_neg hs0]
+        exact hp
       have hvs : canonicalLabelVertex share ε
           (ε.diagram.presentation.graph.source e) = (1 : Fin 3) :=
         canonicalSourceVertex share ε e 1 hs (by decide)
@@ -2345,6 +2348,7 @@ theorem canonicalRayLink (share : Bool)
         canonicalTargetVertex share ε e 0 ht (by decide)
       have htest : d.left.index.val = 0 :=
         arbitraryTestRayPositionZero share ε d.source (Or.inl hs) d.left
+      change (ε.diagram.presentation.map.edge e).left.index.val = 0 at htest
       refine Or.inr ⟨?_, ?_⟩
       · rw [he, right0]
         simp [mapPortBy, DiagramPresentation.leftPort, hvs, htest]
@@ -2354,7 +2358,8 @@ theorem canonicalRayLink (share : Bool)
       have he : canonicalCentreEdge share ε e = (1 : Fin 2) := by
         apply Fin.ext
         change (if d.source = 0 then d.left.index.val else d.right.index.val) = 1
-        simp [hs0, hq]
+        rw [if_neg hs0]
+        exact hq
       have hvs : canonicalLabelVertex share ε
           (ε.diagram.presentation.graph.source e) = (2 : Fin 3) :=
         canonicalSourceVertex share ε e 2 hs (by decide)
@@ -2363,6 +2368,7 @@ theorem canonicalRayLink (share : Bool)
         canonicalTargetVertex share ε e 0 ht (by decide)
       have htest : d.left.index.val = 0 :=
         arbitraryTestRayPositionZero share ε d.source (Or.inr hs) d.left
+      change (ε.diagram.presentation.map.edge e).left.index.val = 0 at htest
       refine Or.inr ⟨?_, ?_⟩
       · rw [he, right1]
         simp [mapPortBy, DiagramPresentation.leftPort, hvs, htest]
