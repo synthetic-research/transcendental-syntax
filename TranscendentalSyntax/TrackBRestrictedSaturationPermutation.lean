@@ -60,7 +60,8 @@ theorem restrictedSaturation_permute_iff
     have hback : SourceExtension d (sourceDiagramPermute π hinv hΨ e) := by
       simpa only [sourceDiagramPermute_involutive] using hde'
     have hrev := hs _ hpe hback
-    exact sourceExtension_permute π hinv hΨ hrev
+    have hres := sourceExtension_permute π hinv hΨ hrev
+    simpa only [sourceDiagramPermute_involutive] using hres
 
 /-- Ray-injectivity is invariant on the FULL source diagram quotient.
 This is different from merely checking the two canonical ground
