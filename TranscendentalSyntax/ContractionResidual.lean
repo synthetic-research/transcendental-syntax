@@ -216,6 +216,25 @@ noncomputable def DiagramOver.contractionVertexInstance
       fun x => (θ old.val x).toSource
         (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := rfl
 
+/-- **The vertex instance along the canonical vertex isomorphism.** The right
+side is the case split by which the retired `paper2022VertexInstance e₀ u w`
+was defined, with `θ := u.substitution`. So this theorem is the transport
+between the two, the certificate for batch 4's one change of an elaborated
+statement (`contractEdge_edgeSide_instance`, #123). -/
+theorem DiagramOver.contractionVertexInstance_transport
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (w : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount) :
+    δ.contractionVertexInstance e₀ θ
+        ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w) =
+      match (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w with
+      | .inr _ => fun x => Term.var x
+      | .inl old => fun x => (θ old.val x).toSource
+          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+  cases (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w <;> rfl
+
 /-- At the fused end of a surviving edge, the fused star has a ray for
 the old port: its value is the substituted old ray, and its position
 decodes to that port. -/
