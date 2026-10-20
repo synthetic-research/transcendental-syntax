@@ -182,8 +182,8 @@ noncomputable def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
       subst v
       subst x
       change η (0 : Fin 3) 0 = ScopedTerm.subst η (μ _ (0 : Fin 3) 0)
-      have hμ : μ _ (0 : Fin 3) 0 =
-          (ScopedTerm.var (1 : Fin 3) 0 : ScopedTerm _ (Fin 3)) := by
+      have hμ (ρ : Signature) : μ ρ (0 : Fin 3) 0 =
+          (ScopedTerm.var (1 : Fin 3) 0 : ScopedTerm ρ (Fin 3)) := by
         unfold μ
         split
         · rfl
@@ -192,7 +192,7 @@ noncomputable def RepeatedOccurrenceFreeRays.selectedFirstPrincipal :
       rw [hμ]
       exact h01
     · change η v x = ScopedTerm.subst η (μ _ v x)
-      have hμ : μ _ v x = ScopedTerm.var v x := by
+      have hμ (ρ : Signature) : μ ρ v x = ScopedTerm.var v x := by
         unfold μ
         split
         · rename_i h
