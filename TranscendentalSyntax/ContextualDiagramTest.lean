@@ -1815,6 +1815,6 @@ theorem arbitrarySingletonNotRayInjectiveSaturated (share : Bool)
   have hdiff : (0 : Fin 3) = 1 :=
     embed.vertex.injective hsame
   have impossible := congrArg Fin.val hdiff
-  norm_num at impossible
+  simp at impossible
 
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
