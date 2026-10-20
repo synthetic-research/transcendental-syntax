@@ -1396,6 +1396,80 @@ theorem anyRayInjectiveAxiomOccurrence_unique_of_cut
   exact cutNeighbours_sameAxiom_unique
     ε hi c a b hc ha hb e f he hf
 
+/-- With any negative cut vertex present, the ambient three-star
+template labelling map is INJECTIVE on diagram vertices. The proof
+combines one-cut uniqueness with the distinct axiom-port leaf laws,
+so it excludes ALL repeated template occurrences in arbitrarily
+large connected ray-injective diagrams, not merely repeated edges. -/
+theorem anyRayInjectiveVertexLabels_injective_of_cut
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε)
+    (c : Fin ε.diagram.presentation.graph.vertexCount)
+    (hc : ε.diagram.presentation.map.vertex c = 2) :
+    Function.Injective ε.diagram.presentation.map.vertex := by
+  intro a b hab
+  have haBound := anyPresentationVertexTemplate ε a
+  have hSplit :
+      ε.diagram.presentation.map.vertex a = 0 ∨
+      ε.diagram.presentation.map.vertex a = 1 ∨
+      ε.diagram.presentation.map.vertex a = 2 := by omega
+  rcases hSplit with h0 | h1 | h2
+  · exact anyRayInjectiveAxiomOccurrence_unique_of_cut
+      ε hi c a b hc (Or.inl h0) hab
+  · exact anyRayInjectiveAxiomOccurrence_unique_of_cut
+      ε hi c a b hc (Or.inr h1) hab
+  · have hb2 : ε.diagram.presentation.map.vertex b = 2 := by
+      rw [← hab]
+      exact h2
+    exact (anyRayInjectiveCutOccurrence_unique ε hi a b h2 hb2)
+
+/-- EVERY graph edge in the computational input has a cut-labelled
+endpoint. Thus a diagram whose vertices use only positive axiom
+templates is forced to have NO graph edges. -/
+private theorem anyPresentationEdge_hasCutEnd
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.source e) = 2 ∨
+      ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.target e) = 2 := by
+  have hs := ε.diagram.presentation.map.preservesSource e
+  have ht := ε.diagram.presentation.map.preservesTarget e
+  rcases anyPresentationDependencyEdge_fourCases ε
+      (ε.diagram.presentation.map.edge e) with
+    ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩ |
+    ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩
+  all_goals rw [← hs, ← ht] at *
+  all_goals omega
+
+/-- Exact global connected-graph resource linearity for the atomic
+MLL source constellation: the source star-template labelling
+function is injective for EVERY connected ray-injective diagram.
+
+If a cut-star vertex exists, both positive and negative duplicates
+are eliminated by the cut-centred walk proof above. If none exists,
+the exact source dependency matching classification makes the graph
+edgeless; connectedness then forces a singleton diagram. No global
+finite-vertex bound or enumeration of candidate diagrams is assumed. -/
+theorem anyRayInjectiveVertexLabels_injective
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε) :
+    Function.Injective ε.diagram.presentation.map.vertex := by
+  by_cases hc : ∃ c : Fin ε.diagram.presentation.graph.vertexCount,
+      ε.diagram.presentation.map.vertex c = 2
+  · obtain ⟨c, hc⟩ := hc
+    exact anyRayInjectiveVertexLabels_injective_of_cut ε hi c hc
+  · have noEdge (e : Fin ε.diagram.presentation.graph.edgeCount) :
+        False := by
+      rcases anyPresentationEdge_hasCutEnd ε e with hs | ht
+      · exact hc ⟨ε.diagram.presentation.graph.source e, hs⟩
+      · exact hc ⟨ε.diagram.presentation.graph.target e, ht⟩
+    intro a b _
+    have walk := ε.diagram.connected.2 a b
+    cases walk with
+    | refl _ => rfl
+    | step e _ _ => exact (noEdge e).elim
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
