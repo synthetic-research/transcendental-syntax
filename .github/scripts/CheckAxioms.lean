@@ -5,8 +5,8 @@ import Lean
 
 The axiom audit run by `lean-action` imports only the root library
 `TranscendentalSyntax`. This check covers the rest: every declaration of
-the `Calibration` and `Experiments` libraries and of the bridge
-`TranscendentalSyntax.BinaryUnifierCorrespondence`, and through
+the `Calibration` and `Experiments` libraries and of the bridge family
+`TranscendentalSyntax.BinaryUnifier*`, and through
 `collectAxioms` everything those declarations use, including the
 `FiniteModel` modules the bridge imports. It fails if any of them depends on an axiom other than
 `propext`, `Classical.choice` and `Quot.sound`; `sorry` and
@@ -25,9 +25,14 @@ open Lean
 
 def bridge : Name := `TranscendentalSyntax.BinaryUnifierCorrespondence
 
+/-- The bridge family: `TranscendentalSyntax.BinaryUnifier*`. Importing `bridge`
+loads all of it. -/
+def inBridge (n : Name) : Bool :=
+  "TranscendentalSyntax.BinaryUnifier".isPrefixOf n.toString
+
 /-- Modules this check audits, besides any named on the command line. -/
 def audited (n : Name) : Bool :=
-  (`Calibration).isPrefixOf n || (`Experiments).isPrefixOf n || n == bridge
+  (`Calibration).isPrefixOf n || (`Experiments).isPrefixOf n || inBridge n
 
 def allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 

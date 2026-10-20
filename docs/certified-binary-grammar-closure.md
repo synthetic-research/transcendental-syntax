@@ -50,7 +50,7 @@ The theorem makes no claim that a 2022 diagram with shared ray endpoints admits 
 
 ## Proof and architecture boundaries
 
-This development lives only in `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`. The independent source theory and root library continue not to import the legacy `FiniteModel`. The certified binary algorithm itself is unchanged. No `sorry`, `admit`, or additional axioms are required.
+This development lives only in the bridge, now in `TranscendentalSyntax/BinaryUnifierGrammar.lean`. The independent source theory and root library continue not to import the legacy `FiniteModel`. The certified binary algorithm itself is unchanged. No `sorry`, `admit`, or additional axioms are required.
 
 The proof uses the established *ordinary equality-based first-order unification* of fully coloured source constructors. It does **not** reinterpret Eng's more general compatibility or execution judgments. Source-level diagram correctness (`correct2022`) is a premise in the final diagram corollary, not a theorem that every diagram is correct.
 

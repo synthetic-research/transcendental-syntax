@@ -8,6 +8,10 @@
 #          an S module is one only by explicit exemption.
 TranscendentalSyntax.Actualisation	P	root
 TranscendentalSyntax.ActualisationInvariance	P	root
+TranscendentalSyntax.BinaryUnifierDecoding	S
+TranscendentalSyntax.BinaryUnifierEncoding	S
+TranscendentalSyntax.BinaryUnifierGrammar	S
+TranscendentalSyntax.BinaryUnifierReflection	S
 TranscendentalSyntax.BinaryUnifierCorrespondence	P
 TranscendentalSyntax.CanonicalPortDecoder	S
 TranscendentalSyntax.CanonicalRayErasedProvenance	S
@@ -18,6 +22,7 @@ TranscendentalSyntax.CanonicalSourceRayMembership	S
 TranscendentalSyntax.CanonicalTracedRetainedRays	S
 TranscendentalSyntax.CertifiedObjectivePrefixReduction	S
 TranscendentalSyntax.ContractionCorrectness	P	root
+TranscendentalSyntax.ContractionDirect	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
 TranscendentalSyntax.ContractionGraph	S
