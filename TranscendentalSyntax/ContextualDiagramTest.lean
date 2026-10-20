@@ -170,7 +170,7 @@ private def map (share : Bool) : GraphHomomorphism (ambient share) C graph where
     · simp [graph, h, pEdge]
     · simp [graph, h, qEdge]
 
-private def presentation (share : Bool) : DiagramPresentation (ambient share) C :=
+private abbrev presentation (share : Bool) : DiagramPresentation (ambient share) C :=
   ⟨graph, map share⟩
 
 private theorem finTwoCases (x : Fin 2) : x = 0 ∨ x = 1 := by
@@ -197,10 +197,10 @@ private theorem simple (share : Bool) : SimpleRayLinks (presentation share) := b
     rcases finTwoCases e with he | he
     · subst e
       rw [left0, right0]
-      decide
+      simp
     · subst e
       rw [left1, right1]
-      decide
+      simp
   · intro e f hne
     rcases finTwoCases e with he | he <;>
       rcases finTwoCases f with hf | hf
@@ -208,20 +208,20 @@ private theorem simple (share : Bool) : SimpleRayLinks (presentation share) := b
     · subst e
       subst f
       rw [left0, right0, left1, right1]
-      decide
+      simp
     · subst e
       subst f
       rw [left0, right0, left1, right1]
-      decide
+      simp
     · exact False.elim (hne (he.trans hf.symm))
 
-private def presented (share : Bool) : PresentedDiagram (ambient share) C where
+private abbrev presented (share : Bool) : PresentedDiagram (ambient share) C where
   presentation := presentation share
   connected := graphConnected
   rayLinksSimple := simple share
 
 /-- Both configurations are genuine connected source-level stellar diagrams. -/
-def diagram (share : Bool) : DiagramOver (quotientOfRaw (ambient share)) C :=
+abbrev diagram (share : Bool) : DiagramOver (quotientOfRaw (ambient share)) C :=
   presentedDiagramOver (presented share)
 
 /-- The two edges cannot reuse a source port in either configuration. -/
@@ -259,7 +259,7 @@ theorem freeC (share : Bool) :
   constructor
   · refine ⟨alphaClassOfRaw (⟨3, centre share⟩ : RawStar σ), ?_, ?_⟩
     · rfl
-    · decide
+    · simp
   · rintro ⟨e, he⟩
     have noTouch : ∀ e : Fin 2,
         (diagram share).diagram.presentation.leftPort e ≠ ⟨(0 : Fin 3), 2⟩ ∧
@@ -270,12 +270,12 @@ theorem freeC (share : Bool) :
         change (presentation share).leftPort 0 ≠ _ ∧
           (presentation share).rightPort 0 ≠ _
         rw [left0, right0]
-        decide
+        simp
       · subst e
         change (presentation share).leftPort 1 ≠ _ ∧
           (presentation share).rightPort 1 ≠ _
         rw [left1, right1]
-        decide
+        simp
     rcases he with h | h
     · exact (noTouch e).1 h
     · exact (noTouch e).2 h
@@ -299,24 +299,33 @@ private def equationQ (share : Bool) : ScopedEquation σ V :=
 
 private theorem sourceEquationP (share : Bool) :
     (diagram share).underlyingEquation (0 : Fin 2) = equationP := by
-  cases share <;> simp [DiagramOver.underlyingEquation, diagram,
-    presentedDiagramOver, presented, presentation, map, graph,
-    pEdge, qEdge, centrePRay, centreQRay, negativePRay,
-    negativeQRay, IndexedRay.value, centre, negativeP, negativeQ,
-    plusP, plusQ, minusP, minusQ, equationP, equationQ,
-    Term.underlying, Head.underlying, ScopedTerm.fromTerm]
+  cases share <;>
+    simp [DiagramOver.underlyingEquation, diagram,
+      presentedDiagramOver, presented, presentation, map, graph,
+      pEdge, centrePRay, negativePRay, IndexedRay.value, centre,
+      negativeP, plusP, minusP, equationP, Term.underlying,
+      Head.underlying, ScopedTerm.fromTerm]
+  all_goals
+    funext i
+    simp [groundA, a, Term.underlying, ScopedTerm.fromTerm]
 
 private theorem sourceEquationQ (share : Bool) :
     (diagram share).underlyingEquation (1 : Fin 2) = equationQ share := by
-  cases share <;> rfl
+  cases share <;>
+    simp [DiagramOver.underlyingEquation, diagram,
+      presentedDiagramOver, presented, presentation, map, graph,
+      qEdge, centreQRay, negativeQRay, IndexedRay.value, centre,
+      negativeQ, plusQ, minusQ, equationQ, Term.underlying,
+      Head.underlying, ScopedTerm.fromTerm]
+  all_goals
+    funext i
+    simp [groundB, b, Term.underlying, ScopedTerm.fromTerm]
 
 private theorem groundASubst (θ : V → Nat → ScopedTerm σ V) :
     ScopedTerm.subst θ groundA = groundA := by
   apply congrArg (ScopedTerm.app (.plain 2))
   funext i
-  apply congrArg (Term.app (.plain 2))
-  funext j
-  exact Fin.elim0 j
+  exact Fin.elim0 i
 
 private theorem groundBSubst (θ : V → Nat → ScopedTerm σ V) :
     ScopedTerm.subst θ groundB = groundB := by
