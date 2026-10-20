@@ -270,6 +270,9 @@ theorem DiagramOver.paper2022RetainedRawTransport_source
       else (Δ.diagram.presentation.map.edge e').left.value
     have hraw := δ.paper2022ForwardScope_retainedSide_raw
       hi ho hc e₀ u e' side
+    have hOldEdge : (indices.edge.forward e').val = e.val :=
+      congrArg Subtype.val (indices.edge.rightInv e)
+    rw [hOldEdge] at hraw
     have hplain := δ.paper2022ForwardScope_plain e₀ u
     have heq := δ.oldEdgeSideScopedTerm_underlying e.val side
     have hcommute := ScopedTerm.underlying_substAcross_plain
