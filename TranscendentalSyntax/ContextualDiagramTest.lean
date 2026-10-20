@@ -1691,4 +1691,130 @@ theorem arbitraryCentreFreeDiagramIsSingleton (share : Bool)
     share ε u v huv
   exact h r hr
 
+
+/-!
+## Constructive completion, base case: arbitrary singleton diagrams
+
+A singleton centre or test occurrence, in any raw alpha presentation,
+embeds into the fully linked candidate. The argument is over the
+actual source quotient, with no enumeration of representative objects.
+-/
+
+/-- A one-vertex source diagram over our ambient cannot have an edge:
+there are no source duality loops between equal occurrence labels. -/
+theorem arbitrarySingletonHasNoEdges (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hv : ε.diagram.presentation.graph.vertexCount = 1) :
+    ε.diagram.presentation.graph.edgeCount = 0 := by
+  apply Nat.eq_zero_of_not_pos
+  intro hpos
+  let e : Fin ε.diagram.presentation.graph.edgeCount := ⟨0, hpos⟩
+  have hsame :
+      ε.diagram.presentation.graph.source e =
+      ε.diagram.presentation.graph.target e := by
+    apply Fin.ext
+    have hs := (ε.diagram.presentation.graph.source e).isLt
+    have ht := (ε.diagram.presentation.graph.target e).isLt
+    omega
+  have heq :
+      (ε.diagram.presentation.map.edge e).source =
+      (ε.diagram.presentation.map.edge e).target := by
+    rw [ε.diagram.presentation.map.preservesSource e,
+      ε.diagram.presentation.map.preservesTarget e, hsame]
+  rcases everyDependencyEdgeCrossesCentreAndTest share ε e with h | h
+  · rw [heq] at h
+    rcases h.2 with h1 | h2 <;> omega
+  · rw [← heq] at h
+    rcases h.2 with h1 | h2 <;> omega
+
+/-- Each single-vertex presentation admits a labelled embedding into
+the complete two-edge candidate, even after independently α-renaming
+the raw source stars. The edge preservation condition is vacuous only
+because the no-loop result has been proved above. -/
+def arbitrarySingletonEmbedding (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hv : ε.diagram.presentation.graph.vertexCount = 1) :
+    DiagramEmbedding ε (diagram share) := by
+  have he : ε.diagram.presentation.graph.edgeCount = 0 :=
+    arbitrarySingletonHasNoEdges share ε hv
+  let targetVertex
+      (v : Fin ε.diagram.presentation.graph.vertexCount) : Fin 3 :=
+    ⟨ε.diagram.presentation.map.vertex v, by
+      have h := arbitraryVertexTemplate share ε v
+      rcases h with h | h | h <;> omega⟩
+  refine {
+    vertex := {
+      forward := targetVertex
+      injective := ?_
+    }
+    edge := {
+      forward := fun e => False.elim (by
+        have h := e.isLt
+        omega)
+      injective := by
+        intro e f h
+        exact False.elim (by
+          have he' := e.isLt
+          omega)
+    }
+    starLabel := ?_
+    rayLink := ?_
+  }
+  · intro u v h
+    apply Fin.ext
+    have hu := u.isLt
+    have hv' := v.isLt
+    omega
+  · intro v
+    change ε.diagram.presentation.map.vertex v =
+      ((targetVertex v) : Fin 3).val
+    rfl
+  · intro e
+    exact False.elim (by
+      have h := e.isLt
+      omega)
+
+/-- Every singleton source-diagram class lies below the complete
+candidate in the labelled source extension preorder. -/
+theorem singletonExtendsToCandidate (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hv : ε.diagram.presentation.graph.vertexCount = 1) :
+    SourceExtension (sourceDiagramOf ε)
+      (sourceDiagramOf (diagram share)) :=
+  ⟨ε, diagram share, rfl, rfl,
+    ⟨arbitrarySingletonEmbedding share ε hv⟩⟩
+
+/-- No singleton can be saturated in the ray-injective subtheory:
+a reverse embedding would inject the three distinct candidate
+vertices into a one-vertex graph. -/
+theorem arbitrarySingletonNotRayInjectiveSaturated (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hv : ε.diagram.presentation.graph.vertexCount = 1)
+    (hi : DiagramRayInjective ε) :
+    ¬ RayInjectiveSaturated
+        (⟨sourceDiagramOf ε, hi⟩ :
+          RayInjectiveDiagram (quotientOfRaw (ambient share)) C) := by
+  intro hs
+  let candidate : RayInjectiveDiagram
+      (quotientOfRaw (ambient share)) C :=
+    ⟨sourceDiagramOf (diagram share), rayInjective share⟩
+  have hforward : RayInjectiveExtension
+      (⟨sourceDiagramOf ε, hi⟩ :
+        RayInjectiveDiagram (quotientOfRaw (ambient share)) C)
+      candidate :=
+    singletonExtendsToCandidate share ε hv
+  have hback := hs candidate hforward
+  obtain ⟨embed⟩ : Nonempty (DiagramEmbedding (diagram share) ε) :=
+    sourceExtension_all_presentations hback (diagram share) ε rfl rfl
+  have hsame : embed.vertex.forward (0 : Fin 3) =
+      embed.vertex.forward (1 : Fin 3) := by
+    apply Fin.ext
+    have h0 := (embed.vertex.forward (0 : Fin 3)).isLt
+    have h1 := (embed.vertex.forward (1 : Fin 3)).isLt
+    omega
+  have hdiff : (0 : Fin 3) = 1 :=
+    embed.vertex.injective hsame
+  have impossible := congrArg Fin.val hdiff
+  norm_num at impossible
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
