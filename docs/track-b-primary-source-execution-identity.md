@@ -22,8 +22,8 @@ Over the **ground specialization** `[a,+c]+[-c]_1+[-c]_2`:
 
 - The checked `TrackBExactCensus` plus zero-edge obstruction, selected-ray-port and duality lemmas classify *all* connected ray-injective diagrams: saturated classes are exactly the two one-edge witnesses distinguished by source indices 1 and 2. `TrackBExactQualifiedFibre.exact_two_qualified_ground_classes` passed [CI run 39279168770](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39279168770).
 - Both one-edge witnesses have an explicit correct2020 representative, principal solution and the same actualised free ground ray `a`; their source-labelled diagram classes are distinct.
-- `TrackBTemplateFan` builds a valid **2022-style template-simple** diagram containing both links. Each one-edge witness embeds *properly* in it. The fan is not ray-injective; it does have a global principal solution and a free neutral ray. The new wrapper proving its displayed `correct2020` predicate is pending CI.
-- `TrackBTemplateReindexing` tests the involution swapping the identical *source-template slots*. This permutation preserves the raw constellation, but the established source-labelled diagram quotient does not identify the two witnesses. The new regression is pending CI.
+- `TrackBTemplateFan` builds a valid **2022-style template-simple** diagram containing both links. Each one-edge witness embeds *properly* in it. The fan is not ray-injective; it does have a global principal solution and a free neutral ray. The wrapper and subsequent template-simple edge-count/saturation lemmas are Lean-verified on the rebased development.
+- `TrackBTemplateReindexing` tests the involution swapping the identical *source-template slots*. This permutation preserves the raw constellation, but the established source-labelled diagram quotient does not identify the two witnesses. The source-template permutation regression is included in the CI-verified rebased development.
 
 ## Recommended **working** semantics, not a claim of source equivalence
 
@@ -40,9 +40,16 @@ Retain both until there is an independently justified comparison theorem. The ra
 
 ## Unresolved research obligations
 
-1. Define an arbitrary-source quotient for the *2022* `TemplateSimpleRayLinks` predicate; prove invariance under diagram isomorphism and α-renaming. Then prove/refute global maximality and census of the two-edge template fan.
+1. Define an arbitrary-source quotient for the *2022* `TemplateSimpleRayLinks` predicate; prove invariance under diagram isomorphism and α-renaming. Fan maximality and saturation-implies-two-edges are now verified for the selected existential-representative domain, but uniqueness of every two-edge class and exact output census remain to be proved.
 2. Prove principal actualisation is invariant (up to the precise output star/scope α-equivalence) under all source diagram isomorphisms and choices of principal solution. The current qualified ground example avoids this general obligation by using existential witnesses.
 3. Prove what histories/schedules represent the same *qualified source diagram class*; do not promote chord permutations to a general sequence quotient without a commuting-conversion theorem.
 4. Choose the output-index equivalence and test it against the thesis repeated-star example and Definition 5.1 **in genuinely interacting contexts**. The current finite ground fibre separates `⊥₁` counts but is not a full contextual orthogonality adequacy result.
 
 **Primary source references:** [2020 paper](https://arxiv.org/pdf/2007.16077), [2022 paper](https://arxiv.org/pdf/2207.08465). The thesis §52.3 example is cited via the earlier research/audit record where the manuscript was examined; it has not been independently re-extracted in this checkpoint.
+
+
+## Post-main-rebase theorem checkpoint (2026-10-20)
+
+The focused Lean file [`TrackBTemplateSaturationEdgeCount.lean`](../TranscendentalSyntax/TrackBTemplateSaturationEdgeCount.lean) proves, with no pre-bounded graph catalogue, that every saturated *template-simple* diagram in the selected fixed-ground source class domain has exactly two edges. The common fan is one such saturated diagram. [Successful CI](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39421656034).
+
+This is a theorem of the explicitly defined **candidate** 2022-style fragment. The original papers do not specify the full output-occurrence quotient or certify that this candidate carrier equals published execution; no claim about `|Ex|` or orthogonality follows solely from the edge count.

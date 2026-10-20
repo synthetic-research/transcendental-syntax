@@ -1,6 +1,6 @@
 # Track B1.0 — execution-output identity and counting
 
-**Status:** The ground ray-injective source-diagram census is checked in its graph, source-index, quotient-isomorphism and zero-edge component theorems. Final saturation/qualified-fibre wrappers and a finite output pushforward are committed, but their CI is pending. Published `Ex` output identity and contextual orthogonality remain open.
+**Status (verified 2026-10-20):** The selected ES2020-style ray-injective ground witness fibre has an exact two-class Lean proof. The rebase against current main passed CI; `TrackBTemplateSaturationEdgeCount.lean` additionally proves every saturated diagram in the selected ES2022-style template-simple ground domain has exactly two edges. Full two-edge class uniqueness and published `Ex` output identity remain open. Older CI-pending annotations below record historical checkpoints and are superseded here.
 
 **Tracking:** #58 Gate B1.0, #62; supporting #12–#13. Source ambiguities remain tracked in #30.
 
@@ -152,3 +152,12 @@ The source-fidelity audit should therefore explicitly answer:
 3. Is the intended execution count a class of saturated diagrams, an event/history class, or something else? A multiset of residual values alone does not fix its preimage equivalence.
 
 The restriction to the ray-injective domain is independent of this index-permutation choice; the template-simple fan already demonstrates that source-domain selection can change which diagrams are saturated.
+
+
+## Verified 2026-10-20: the 2022-style fan edge-count gate
+
+The rebased branch preserves the mainline retirement of the occurrence-expanded residual construction (#104). CI initially exposed stale registry/import references; these were removed without changing source semantics. [Rebase check](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39421415002) passed.
+
+`TrackBTemplateSaturationEdgeCount.lean` proves every connected ground diagram with zero or one edge has a proper extension to the checked two-edge fan. Combined with `templateSimple_edgeCount_le_two`, the theorem `ground_templateSimple_saturated_edgeCount_two` establishes **exactly two edges** for any saturated class in our explicitly chosen `TemplateSimpleGroundSaturated` predicate. The fan itself is saturated in that predicate. [Verified Lean run](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39421656034) passed, including the import boundary, strict Lean lint, and axiom audit.
+
+The next gate is an **unbounded source-labelled isomorphism classification of all two-edge template-simple diagrams**, followed by correct output-value/occurrence qualification. Neither this proof nor the earlier ES2020 two-class census determines the published 2022 `Ex` cardinality or its three orthogonality relations. In particular, different admissibility domains and different output-occurrence quotient policies remain separate questions.
