@@ -79,6 +79,37 @@ theorem DiagramOver.paper2022ForwardScope_untouched
   simp only [dif_neg h]
   rfl
 
+/-- The whole untouched source star is preserved literally under the
+new occurrence scope. This is the nondeleting policy, and differs from
+first applying the selected MGU to an untouched source template. -/
+theorem DiagramOver.paper2022ForwardScope_untouched_term
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (old : {v : Fin δ.diagram.presentation.graph.vertexCount //
+      v ≠ δ.diagram.presentation.graph.source e₀ ∧
+      v ≠ δ.diagram.presentation.graph.target e₀})
+    (t : Term σ) :
+    ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
+      (ScopedTerm.fromTerm old.val t) =
+      ScopedTerm.fromTerm
+        ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+          (.inl old)) t := by
+  induction t with
+  | var x =>
+      exact δ.paper2022ForwardScope_untouched e₀ u old x
+  | app head args ih =>
+      change ScopedTerm.app head
+          (fun i => ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
+            (ScopedTerm.fromTerm old.val (args i))) =
+        ScopedTerm.app head
+          (fun i => ScopedTerm.fromTerm
+            ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+              (.inl old)) (args i))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
 /-- The concrete old-to-new forward *source policy* decodes under
 scope-back to the selected MGU on every old occurrence variable.
 This is a retraction law τ ∘ forward = u, NOT a global inverse law. -/
