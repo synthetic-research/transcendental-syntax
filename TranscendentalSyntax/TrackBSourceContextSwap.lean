@@ -104,7 +104,7 @@ def PresentedDiagram.adjoinContext
 theorem swapUnderContext_carries_canonical_vertices
     (context : RawStar σ) (first : Bool) (v : Fin 2) :
     swapUnderContext ((GraphHomomorphism.adjoinContext context (graphMap first)).vertex v) =
-      ((GraphHomomorphism.adjoinContext context (graphMap (!first))).vertex v := by
+      (GraphHomomorphism.adjoinContext context (graphMap (!first))).vertex v := by
   change swapNegativeSource ((graphMap first).vertex v) + 1 =
     (graphMap (!first)).vertex v + 1
   exact congrArg Nat.succ
