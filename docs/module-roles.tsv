@@ -31,6 +31,7 @@ TranscendentalSyntax.ContractionResidual	P	root
 TranscendentalSyntax.ContractionResidualEdges	S
 TranscendentalSyntax.ContractionCarrierFreeRays	S
 TranscendentalSyntax.ContractionStep	P	root
+TranscendentalSyntax.ContractionThesisUpdate	P	root
 TranscendentalSyntax.ContractionTwoStep	P	root
 TranscendentalSyntax.DiagramIdentity	P	root
 TranscendentalSyntax.DiagramCorrectness	P	root
