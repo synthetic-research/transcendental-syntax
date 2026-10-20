@@ -1740,41 +1740,33 @@ private theorem edgeToComplete_preservesLink
     have he : edgeToComplete ε e = 0 := by
       simp [edgeToComplete, hSrc]
     exact Or.inl ⟨by
-      simp_all [DiagramPresentation.leftPort, DiagramPresentation.rightPort,
-        presentation, graph, graphMap, edgeMap, link0, link1],
+      rw [hvs, hLeft, he],
       by
-      simp_all [DiagramPresentation.leftPort, DiagramPresentation.rightPort,
-        presentation, graph, graphMap, edgeMap, link0, link1]⟩
+      rw [hvt, hRight, he]⟩
   · have hvs := hSource 2 hSrc (by decide)
     have hvt := hTarget 0 hTgt (by decide)
     have he : edgeToComplete ε e = 0 := by
       simp [edgeToComplete, hTgt]
     exact Or.inr ⟨by
-      simp_all [DiagramPresentation.leftPort, DiagramPresentation.rightPort,
-        presentation, graph, graphMap, edgeMap, link0, link1],
+      rw [hvs, hLeft, he],
       by
-      simp_all [DiagramPresentation.leftPort, DiagramPresentation.rightPort,
-        presentation, graph, graphMap, edgeMap, link0, link1]⟩
+      rw [hvt, hRight, he]⟩
   · have hvs := hSource 1 hSrc (by decide)
     have hvt := hTarget 2 hTgt (by decide)
     have he : edgeToComplete ε e = 1 := by
       simp [edgeToComplete, hSrc, hTgt]
     exact Or.inl ⟨by
-      simp_all [DiagramPresentation.leftPort, DiagramPresentation.rightPort,
-        presentation, graph, graphMap, edgeMap, link0, link1],
+      rw [hvs, hLeft, he],
       by
-      simp_all [DiagramPresentation.leftPort, DiagramPresentation.rightPort,
-        presentation, graph, graphMap, edgeMap, link0, link1]⟩
+      rw [hvt, hRight, he]⟩
   · have hvs := hSource 2 hSrc (by decide)
     have hvt := hTarget 1 hTgt (by decide)
     have he : edgeToComplete ε e = 1 := by
       simp [edgeToComplete, hSrc, hTgt]
     exact Or.inr ⟨by
-      simp_all [DiagramPresentation.leftPort, DiagramPresentation.rightPort,
-        presentation, graph, graphMap, edgeMap, link0, link1],
+      rw [hvs, hLeft, he],
       by
-      simp_all [DiagramPresentation.leftPort, DiagramPresentation.rightPort,
-        presentation, graph, graphMap, edgeMap, link0, link1]⟩
+      rw [hvt, hRight, he]⟩
 
 /-- Every connected ray-injective source diagram embeds as a
 labelled occurrence/port-preserving subdiagram of the independently
