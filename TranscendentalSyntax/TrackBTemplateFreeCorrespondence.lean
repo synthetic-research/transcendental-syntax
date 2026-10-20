@@ -197,7 +197,7 @@ theorem freeIndexProjection_bijective
     (δ : DiagramOver Ψ A)
     (hl : Function.Injective δ.diagram.presentation.map.vertex) :
     ∃ f : OccurrenceFreeIndex δ → TemplateFreeIndex δ,
-      Function.Bijective f := by
+      Function.Injective f ∧ Function.Surjective f := by
   have hport := templatePortProjection_injective δ hl
   let f : OccurrenceFreeIndex δ → TemplateFreeIndex δ :=
     fun p => ⟨δ.diagram.presentation.mapTemplatePort p.val,
@@ -225,7 +225,7 @@ theorem saturatedGround_freeIndex_bijective
     (ht : TemplateSimpleRayLinks δ.diagram.presentation)
     (hs : TemplateSimpleGroundSaturated (sourceDiagramOf δ)) :
     ∃ f : OccurrenceFreeIndex δ → TemplateFreeIndex δ,
-      Function.Bijective f :=
+      Function.Injective f ∧ Function.Surjective f :=
   freeIndexProjection_bijective δ
     (saturatedGround_vertexLabels_injective δ ht hs)
 
