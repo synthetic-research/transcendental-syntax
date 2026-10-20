@@ -116,4 +116,38 @@ theorem templateFan_templateSimpleGroundSaturated :
   ⟨templateFan_templateSimpleGroundClass,
     templateFan_saturated_in_templateSimple⟩
 
+
+/-- Any saturated two-edge diagram actually uses both template-link
+    kinds: one link with the first negative template and one with the
+    second. This still does not prove that the two edges share a single
+    positive occurrence, which is needed for the final fan census. -/
+theorem ground_templateSimple_saturated_uses_both_kinds
+    (δ : DiagramOver (quotientOfRaw Φ) C)
+    (hs : TemplateSimpleRayLinks δ.diagram.presentation)
+    (hsat : TemplateSimpleGroundSaturated (sourceDiagramOf δ)) :
+    let e0 : Fin δ.diagram.presentation.graph.edgeCount :=
+      ⟨0, by have h := ground_templateSimple_saturated_edgeCount_two δ hs hsat; omega⟩
+    let e1 : Fin δ.diagram.presentation.graph.edgeCount :=
+      ⟨1, by have h := ground_templateSimple_saturated_edgeCount_two δ hs hsat; omega⟩
+    (templateEdgeKind δ e0 = true ∧ templateEdgeKind δ e1 = false) ∨
+    (templateEdgeKind δ e0 = false ∧ templateEdgeKind δ e1 = true) := by
+  dsimp
+  have heq := ground_templateSimple_saturated_edgeCount_two δ hs hsat
+  let e0 : Fin δ.diagram.presentation.graph.edgeCount := ⟨0, by omega⟩
+  let e1 : Fin δ.diagram.presentation.graph.edgeCount := ⟨1, by omega⟩
+  have hdiff : e0 ≠ e1 := by
+    intro h
+    have hv := congrArg Fin.val h
+    have h01 : (0 : Nat) = 1 := by simpa [e0, e1] using hv
+    omega
+  have hinj := templateSimple_edgeKind_injective δ hs
+  have hneq : templateEdgeKind δ e0 ≠ templateEdgeKind δ e1 :=
+    fun h => hdiff (hinj h)
+  change (templateEdgeKind δ e0 = true ∧ templateEdgeKind δ e1 = false) ∨
+    (templateEdgeKind δ e0 = false ∧ templateEdgeKind δ e1 = true)
+  cases h0 : templateEdgeKind δ e0 <;>
+    cases h1 : templateEdgeKind δ e1 <;>
+    simp_all
+
+
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
