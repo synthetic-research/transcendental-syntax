@@ -27,12 +27,12 @@ private theorem active_selected_root_base
       some (if i = 0 ∨ i = 1 then 0 else 1) := by
   rw [active_selected_value δ r hsel]
   by_cases h0 : i = 0
-  · simp [h0, activePositiveZero, activeRootBase]
+  · simp_all [activePositiveZero, activeRootBase]
   · by_cases h1 : i = 1
-    · simp [h0, h1, activeNegativeZero, activeRootBase]
+    · simp_all [activeNegativeZero, activeRootBase]
     · by_cases h2 : i = 2
-      · simp [h0, h1, h2, activePositiveOne, activeRootBase]
-      · simp [h0, h1, h2, activeNegativeOne, activeRootBase]
+      · simp_all [activePositiveOne, activeRootBase]
+      · simp_all [activeNegativeOne, activeRootBase]
 
 private theorem active_selected_base_subst_rename
     (δ : DiagramOver (quotientOfRaw activeRaw) activeColours)
@@ -42,7 +42,17 @@ private theorem active_selected_base_subst_rename
     activeRootBase (Term.subst θ (Term.rename ρ r.value)) =
       activeRootBase r.value := by
   rw [active_selected_value δ r hsel]
-  split_ifs <;> rfl
+  by_cases h0 : i = 0
+  · simp only [if_pos h0]
+    rfl
+  · by_cases h1 : i = 1
+    · simp only [if_neg h0, if_pos h1]
+      rfl
+    · by_cases h2 : i = 2
+      · simp only [if_neg h0, if_neg h1, if_pos h2]
+        rfl
+      · simp only [if_neg h0, if_neg h1, if_neg h2]
+        rfl
 
 private theorem active_selected_base_subst_opposite
     (δ : DiagramOver (quotientOfRaw activeRaw) activeColours)
@@ -53,7 +63,17 @@ private theorem active_selected_base_subst_opposite
       (Term.subst θ (Term.opposite (Term.rename ρ r.value))) =
       activeRootBase r.value := by
   rw [active_selected_value δ r hsel]
-  split_ifs <;> rfl
+  by_cases h0 : i = 0
+  · simp only [if_pos h0]
+    rfl
+  · by_cases h1 : i = 1
+    · simp only [if_neg h0, if_pos h1]
+      rfl
+    · by_cases h2 : i = 2
+      · simp only [if_neg h0, if_neg h1, if_pos h2]
+        rfl
+      · simp only [if_neg h0, if_neg h1, if_neg h2]
+        rfl
 
 /-- Source-dual endpoint rays can only have their originating
 star labels within the same one of the two disconnected colour
@@ -92,14 +112,22 @@ theorem active_edge_preserves_colour_pair
   · intro hs
     by_cases ht : d.target = 0 ∨ d.target = 1
     · exact ht
-    · have hn : (0 : Nat) = 1 := by
-        simpa [hs, ht] using hindex
+    · have hl : (if d.source = 0 ∨ d.source = 1
+          then 0 else 1) = 0 := if_pos hs
+      have hr : (if d.target = 0 ∨ d.target = 1
+          then 0 else 1) = 1 := if_neg ht
+      have hn : (0 : Nat) = 1 :=
+        hl.symm.trans (hindex.trans hr)
       cases hn
   · intro ht
     by_cases hs : d.source = 0 ∨ d.source = 1
     · exact hs
-    · have hn : (1 : Nat) = 0 := by
-        simpa [hs, ht] using hindex
+    · have hl : (if d.source = 0 ∨ d.source = 1
+          then 0 else 1) = 1 := if_neg hs
+      have hr : (if d.target = 0 ∨ d.target = 1
+          then 0 else 1) = 0 := if_pos ht
+      have hn : (1 : Nat) = 0 :=
+        hl.symm.trans (hindex.trans hr)
       cases hn
 
 /-- Colour-family membership is invariant under every source graph
