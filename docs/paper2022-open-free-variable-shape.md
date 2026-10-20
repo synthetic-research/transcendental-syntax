@@ -69,3 +69,17 @@ Next, prove or disprove that the surviving original edge's genuinely re-scoped e
 - Previously merged checked source modules `Paper2022TwoStepOrder`, `RepeatedOccurrenceFreeRays`, `ExternalGroundJointObservation`, and `ExternalOpenPairObservations`.
 
 No `FiniteModel` import, additional axioms, or `sorry`/`admit` are introduced. Build status must be confirmed from the final-head CI run before marking the branch ready.
+
+## Additional source experiment: exact constructor skeleton and two-order contextual criterion
+
+The latest declarations are pending a successful final-head Lean build, and therefore remain proof candidates rather than independently certified theorems.
+
+**Variable skeleton.** `ScopedTerm.VariableSkeleton` retains the complete coloured, recursively nested constructor tree, replacing every scoped variable by one common `Unit`-scoped marker. `variableSkeleton_subst_of_variableValued` proves necessity: substitutions taking every variable to another bare variable preserve the skeleton. `subst_constant_eq_skeleton` proves sufficiency: map all variables to one chosen source-scope variable. Consequently `ScopedEquation.variableValued_solution_iff_skeleton` asserts the exact criterion (for a nonempty variable scope): an equation admits a variable-valued solution if and only if the full constructor skeletons of its two sides coincide. `PrincipalUnifier.variableValued_of_skeletonEq` then forces every principal selected MGU to be variable-valued.
+
+**Actual source survivor.** `ObjectiveTwoStep.variable_free_of_survivor_skeleton` applies this to the actual intermediate residual's surviving indexed edge equation. If the first selected MGU is variable-valued and the second real source equation's skeletons are identical, every originally bare-variable free ray remains a bare variable after BOTH physical Φ+φ contractions. The equality of the concrete residual skeletons is still to be established.
+
+**Two actual orders and arbitrary external targets.** `PrincipalProblemSolution.externalPair_all_of_variableForms_distinct` proves complete simultaneous heterogenous pair behaviour from bare-variable shape PLUS termwise distinctness of two genuine principal outputs. `TerminalOpenPairIndependent` names precisely the required final free-ray SUPPORT condition on the real two-edge repeated-source fixture. `terminal_external_pair_universal_of_independent` establishes arbitrary paired contextual realizability for any path satisfying this condition. `crossOrder_terminal_external_pair_iff_of_independent` compares two separate true physical contraction orders, conditional on this exact support condition at both endpoints.
+
+**Strict nonclaim.** Neither the final residual skeleton identity nor distinctness of the final variables has been established. Thus the conditional two-order statement is not unconditional open-variable execution confluence. Equality of skeletons establishes only form, while independence needs a further nonidentification theorem under source re-scoping and second-step unification.
+
+**CI diagnostic.** The earliest generic source module passed at commit `70626eb5` (run 39279160709). The earliest fixture-dependent run failed to infer `Decidable (v = 0 ∧ x = 0)` for the previously certified explicit global MGU, which is a proof elaboration issue rather than a mathematical counterexample. The branch has now added `classical` to that proof. Latest-head verification is still pending because GitHub runners are queued.
