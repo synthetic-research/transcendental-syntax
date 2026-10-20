@@ -3551,4 +3551,64 @@ theorem templateQualifiedGroundCNotPredictableFromPortwiseShape :
     ((hpredict true).mpr hShared)
 
 
+/-!
+## No repeated source-template occurrences in saturated p/q diagrams
+
+The paper's literal ray-index convention labels a ray by its source
+template and port position, whereas our source-calibrated actualisation
+carrier labels it by a graph-vertex occurrence and port position.
+For general diagrams the projection can collapse distinct free rays.
+Here we can derive a special-case *injectivity* result from the
+already checked global saturated source-class census.
+
+This concerns *all* raw representatives of template-simple saturated
+source diagram classes, not only the displayed canonical presentation.
+It does not claim that the literal 2022 and occurrence-indexed
+definitions are interchangeable in unrestricted constellations.
+-/
+
+/-- Every representative of a globally saturated template-simple p/q
+source class has injective source-template labels on diagram vertices.
+The conclusion is about actual diagram occurrences, without
+choosing a canonical vertex enumeration. -/
+theorem saturatedTemplateSourceVertexLabelsInjective (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hs : ContextualTemplateSimpleSaturated share (sourceDiagramOf ε)) :
+    Function.Injective ε.diagram.presentation.map.vertex := by
+  have hclass : sourceDiagramOf ε = sourceDiagramOf (diagram share) :=
+    allContextualTemplateSaturatedClassesAreCanonical share
+      (sourceDiagramOf ε) hs
+  obtain ⟨h⟩ : Nonempty (DiagramOverIso ε (diagram share)) :=
+    Quotient.exact hclass
+  intro u v heq
+  have hu : ε.diagram.presentation.map.vertex u =
+      (h.vertex.forward u).val := h.starLabel u
+  have hv : ε.diagram.presentation.map.vertex v =
+      (h.vertex.forward v).val := h.starLabel v
+  have hforward : h.vertex.forward u = h.vertex.forward v := by
+    apply Fin.ext
+    exact hu.symm.trans (heq.trans hv)
+  exact h.vertex.injective hforward
+
+/-- The occurrence-port to literal source-template-port projection
+is injective on ALL rays of any saturated template-simple diagram in
+this fixture. In particular no repeated-template free-ray occurrence
+can be conflated by the 2022-style IdRays indexing here. -/
+theorem saturatedTemplatePortProjectionInjective (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hs : ContextualTemplateSimpleSaturated share (sourceDiagramOf ε)) :
+    Function.Injective ε.diagram.presentation.mapTemplatePort := by
+  intro p q heq
+  rcases p with ⟨vp, jp⟩
+  rcases q with ⟨vq, jq⟩
+  have hlabel : ε.diagram.presentation.map.vertex vp =
+      ε.diagram.presentation.map.vertex vq :=
+    congrArg TemplateRayPort.starIndex heq
+  have hpos : jp = jq := congrArg TemplateRayPort.position heq
+  have hv := saturatedTemplateSourceVertexLabelsInjective share ε hs hlabel
+  cases hv
+  cases hpos
+  rfl
+
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
