@@ -251,9 +251,9 @@ redexes. This relation does not presuppose stellar validity. -/
 inductive CutStep : ProofStructure n → ProofStructure n → Prop where
   | axiom (p : ProofStructure n) (x u y v : Fin n)
       (hWF : p.WellFormed = true)
-      (hLeft : hasUndirectedEdge p.axioms x u = true)
-      (hRight : hasUndirectedEdge p.axioms y v = true)
-      (hCut : hasUndirectedEdge p.cuts x y = true)
+      (hLeft : ProofStructure.hasUndirectedEdge p.axioms x u = true)
+      (hRight : ProofStructure.hasUndirectedEdge p.axioms y v = true)
+      (hCut : ProofStructure.hasUndirectedEdge p.cuts x y = true)
       (hDual : p.label y = (p.label x).dual)
       (hDistinct : x ≠ y) :
       CutStep p (p.reduceAxiom x u y v)
@@ -261,7 +261,7 @@ inductive CutStep : ProofStructure n → ProofStructure n → Prop where
       (hWF : p.WellFormed = true)
       (hTensor : t ∈ p.tensors)
       (hPar : q ∈ p.pars)
-      (hCut : hasUndirectedEdge p.cuts t.principal q.principal = true)
+      (hCut : ProofStructure.hasUndirectedEdge p.cuts t.principal q.principal = true)
       (hDual : p.label q.principal =
         (p.label t.principal).dual) :
       CutStep p (p.reduceTensorPar t q)
