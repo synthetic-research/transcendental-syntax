@@ -53,10 +53,7 @@ theorem relabelAtPreservedSource_equationsSolvable_iff
     (hp : ∀ i, δ.raw (π i) = δ.raw i) :
     (DiagramOver.relabelAtPreservedSource δ π hp).equationsSolvable ↔
       δ.equationsSolvable := by
-  change (∃ θ, ∀ e, ScopedEquation.Satisfied θ
-      ((DiagramOver.relabelAtPreservedSource δ π hp).underlyingEquation e)) ↔
-    (∃ θ, ∀ e, ScopedEquation.Satisfied θ (δ.underlyingEquation e))
-  simp only [relabelAtPreservedSource_underlyingEquation]
+  exact Iff.rfl
 
 /-- Ray incidence itself is untouched; star availability is
 transported using lookup preservation rather than assuming that
@@ -70,12 +67,26 @@ theorem relabelAtPreservedSource_portAvailable_iff
     (p : RayPort δ.diagram.presentation.graph) :
     PortAvailable (DiagramOver.relabelAtPreservedSource δ π hp) p ↔
       PortAvailable δ p := by
+  have hq : ∀ i, Ψ (π i) = Ψ i := by
+    intro i
+    have hr : (quotientOfRaw δ.raw) (π i) =
+        (quotientOfRaw δ.raw) i := by
+      change (δ.raw (π i)).map alphaClassOfRaw =
+        (δ.raw i).map alphaClassOfRaw
+      rw [hp i]
+    have ha := congrArg (fun f : Constellation τ => f (π i))
+      δ.identifies
+    have hb := congrArg (fun f : Constellation τ => f i)
+      δ.identifies
+    exact ha.symm.trans (hr.trans hb)
   unfold PortAvailable
-  change (∃ s, δ.raw (π (δ.diagram.presentation.map.vertex p.vertex)) =
-    some s ∧ p.position < s.1) ↔
-      (∃ s, δ.raw (δ.diagram.presentation.map.vertex p.vertex) =
+  change (∃ s : IndexedAlphaStar τ,
+    Ψ (π (δ.diagram.presentation.map.vertex p.vertex)) =
+      some s ∧ p.position < s.1) ↔
+    (∃ s : IndexedAlphaStar τ,
+      Ψ (δ.diagram.presentation.map.vertex p.vertex) =
         some s ∧ p.position < s.1)
-  rw [hp]
+  rw [hq]
 
 theorem relabelAtPreservedSource_portIncident_iff
     {τ : Signature} {Ψ : Constellation τ}
@@ -169,8 +180,8 @@ theorem relabelAtPreservedSource_actualiseAt
     (hp : ∀ i, δ.raw (π i) = δ.raw i)
     (u : δ.PrincipalProblemSolution)
     (w : δ.FreeRayWitness) :
-    (u.relabelAtPreservedSource π hp).actualiseAt
-      (w.relabelAtPreservedSource π hp) = u.actualiseAt w := rfl
+    (DiagramOver.PrincipalProblemSolution.relabelAtPreservedSource π hp u).actualiseAt
+      (DiagramOver.FreeRayWitness.relabelAtPreservedSource π hp w) = u.actualiseAt w := rfl
 
 /-- For any added raw context star, even a diagram that uses the
 new star can be relabelled under the extended negative-source swap.
