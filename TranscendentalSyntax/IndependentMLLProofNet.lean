@@ -64,28 +64,29 @@ variable {n : Nat}
 
 namespace SwitchingGraph
 
-def EdgeScoped (g : SwitchingGraph n) : Prop :=
+/-- A graph's edges are contained in its explicit vertex inventory. -/
+def edgeScopedB (g : SwitchingGraph n) : Bool :=
   g.edges.all (fun e =>
-    decide (e.1 ∈ g.vertices ∧ e.2 ∈ g.vertices)) = true
+    decide (e.1 ∈ g.vertices ∧ e.2 ∈ g.vertices))
 
-/-- Enumerate every finite vertex subset; no external finset library needed. -/
+/-- Enumerate every subset of a finite list. -/
 def allSubsets {α : Type} : List α → List (List α)
   | [] => [[]]
   | x :: xs =>
       let tails := allSubsets xs
       tails ++ tails.map (x :: ·)
 
-/-- Every nontrivial vertex partition has a crossing edge. -/
-def Connected (g : SwitchingGraph n) : Prop :=
+/-- No nontrivial partition of the vertices has an empty edge cut. -/
+def connectedB (g : SwitchingGraph n) : Bool :=
   (allSubsets g.vertices).all (fun S =>
     S.isEmpty ||
     (g.vertices.filter (fun v => !S.contains v)).isEmpty ||
     g.edges.any (fun e =>
       decide ((e.1 ∈ S ∧ e.2 ∉ S) ∨
-        (e.2 ∈ S ∧ e.1 ∉ S)))) = true
+        (e.2 ∈ S ∧ e.1 ∉ S))))
 
-/-- Degree in the subgraph induced by S, counting edge occurrences.
-A loop contributes two incidences. -/
+/-- Degree in an induced subgraph; loops count twice and parallel
+edge occurrences are never identified. -/
 def degreeInside (g : SwitchingGraph n) (S : List (Fin n))
     (v : Fin n) : Nat :=
   g.edges.foldl (fun count e =>
@@ -93,21 +94,21 @@ def degreeInside (g : SwitchingGraph n) (S : List (Fin n))
       (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)
     else 0)) 0
 
-/-- A finite undirected graph is acyclic precisely when every nonempty
-induced subgraph has a vertex of degree at most one. -/
-def Forest (g : SwitchingGraph n) : Prop :=
-  g.EdgeScoped ∧
+/-- Finite acyclicity: every nonempty induced subgraph admits a leaf
+(or isolated vertex). -/
+def forestB (g : SwitchingGraph n) : Bool :=
+  g.edgeScopedB &&
   (allSubsets g.vertices).all (fun S =>
     S.isEmpty ||
-    S.any (fun v => decide (g.degreeInside S v ≤ 1))) = true
+    S.any (fun v => decide (g.degreeInside S v ≤ 1)))
 
-/-- Finite-tree characterization for a scoped graph, retaining parallel
-edge multiplicity. -/
-def Tree (g : SwitchingGraph n) : Prop :=
-  g.EdgeScoped ∧
-  g.vertices ≠ [] ∧
-  g.Connected ∧
-  g.edges.length + 1 = g.vertices.length
+/-- Nonempty connected multigraph with exactly |V|-1 edges. -/
+def treeB (g : SwitchingGraph n) : Bool :=
+  g.edgeScopedB && !g.vertices.isEmpty &&
+  g.connectedB && decide (g.edges.length + 1 = g.vertices.length)
+
+def Forest (g : SwitchingGraph n) : Prop := g.forestB = true
+def Tree (g : SwitchingGraph n) : Prop := g.treeB = true
 
 end SwitchingGraph
 
@@ -137,25 +138,33 @@ def useCount (p : ProofStructure n) (v : Fin n) : Nat :=
 Each live occurrence has one introducing link and at most one consuming
 link; introductions have the required formula labels; every link
 endpoint is live. Distinct occurrences may carry equal formulae. -/
-def WellFormed (p : ProofStructure n) : Prop :=
-  p.live.Nodup ∧
+private def nodupB : List (Fin n) → Bool
+  | [] => true
+  | x :: xs => !xs.contains x && nodupB xs
+
+/-- Computable independent source well-formedness. -/
+def wellFormedB (p : ProofStructure n) : Bool :=
+  nodupB p.live &&
   p.axioms.all (fun e =>
     decide (e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
       (p.label e.1).isAtom = true ∧
-      p.label e.2 = (p.label e.1).dual)) = true ∧
+      p.label e.2 = (p.label e.1).dual)) &&
   p.tensors.all (fun l =>
     decide (l.principal ∈ p.live ∧ l.left ∈ p.live ∧ l.right ∈ p.live ∧
       p.label l.principal =
-        .tensor (p.label l.left) (p.label l.right))) = true ∧
+        .tensor (p.label l.left) (p.label l.right))) &&
   p.pars.all (fun l =>
     decide (l.principal ∈ p.live ∧ l.left ∈ p.live ∧ l.right ∈ p.live ∧
       p.label l.principal =
-        .par (p.label l.left) (p.label l.right))) = true ∧
+        .par (p.label l.left) (p.label l.right))) &&
   p.cuts.all (fun e =>
     decide (e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
-      p.label e.2 = (p.label e.1).dual)) = true ∧
+      p.label e.2 = (p.label e.1).dual)) &&
   p.live.all (fun v =>
-    decide (p.introCount v = 1 ∧ p.useCount v ≤ 1)) = true
+    decide (p.introCount v = 1 ∧ p.useCount v ≤ 1))
+
+def WellFormed (p : ProofStructure n) : Prop :=
+  p.wellFormedB = true
 
 /-- All choices of one retained premise per par link. -/
 def allChoices : Nat → List (List Bool)
