@@ -767,4 +767,29 @@ theorem contextualDiagramRayInjectiveSaturated (share : Bool) :
   rw [← hEq]
   exact sourceExtension_refl e.val
 
+
+/-- The complete checked counterexample checkpoint: both actual
+diagrams are globally saturated in the chosen ray-injective source
+subtheory, but only the independent-variable diagram is correct.
+Its source principal actualisation returns the neutral root c.
+
+This statement does NOT assert that these are the ONLY saturated
+diagram classes for either ambient constellation; that exhaustion
+would be needed before promotion to an execution orthogonality. -/
+theorem saturatedCorrectnessAndResidualCheckpoint :
+    RayInjectiveSaturated
+      (⟨sourceDiagramOf (diagram false), rayInjective false⟩ :
+        RayInjectiveDiagram (quotientOfRaw (ambient false)) C) ∧
+    (diagram false).correct2020 ∧
+    (principalIndependent.actualiseAt cFreeRay =
+      ScopedTerm.fromTerm (0 : Fin 3) c) ∧
+    RayInjectiveSaturated
+      (⟨sourceDiagramOf (diagram true), rayInjective true⟩ :
+        RayInjectiveDiagram (quotientOfRaw (ambient true)) C) ∧
+    ¬ (diagram true).correct2022 := by
+  exact ⟨contextualDiagramRayInjectiveSaturated false,
+    independentCorrect2020, independentPrincipalActualisesC,
+    contextualDiagramRayInjectiveSaturated true,
+    sharedNotCorrect2022⟩
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
