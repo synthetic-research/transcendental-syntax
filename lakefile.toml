@@ -1,6 +1,6 @@
 name = "transcendental-syntax"
 version = "0.1.0"
-defaultTargets = ["TranscendentalSyntax"]
+defaultTargets = ["TranscendentalSyntax", "Calibration", "Experiments"]
 builtinLint = true
 
 [leanOptions]
@@ -9,3 +9,9 @@ linter.extra = true
 
 [[lean_lib]]
 name = "TranscendentalSyntax"
+
+[[lean_lib]]
+name = "Calibration"
+
+[[lean_lib]]
+name = "Experiments"

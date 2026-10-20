@@ -29,7 +29,7 @@ The interactive rule **§51.9** does not allow direct interaction of two distinc
 
 ## 2. Previously verified Route A: a two-vertex g diagram
 
-[**`DerivedStageDiagram.lean`**](../TranscendentalSyntax/DerivedStageDiagram.lean) constructs a correct connected source-style diagram over the **derived** \(\Psi_1\), *not* original \(\Phi\):
+[**`DerivedStageDiagram.lean`**](../Calibration/DerivedStageDiagram.lean) constructs a correct connected source-style diagram over the **derived** \(\Psi_1\), *not* original \(\Phi\):
 
 \[
 \begin{array}{ccc}
@@ -48,7 +48,7 @@ CI already passed twice on commit `ecda6cee` and on the last research head befor
 
 ## 3. Newly verified Route B: a three-vertex g-then-f chain
 
-[**`ReinsertedChainDiagram.lean`**](../TranscendentalSyntax/ReinsertedChainDiagram.lean) constructs a source-inspired diagram in an **explicit candidate extended ambient**:
+[**`ReinsertedChainDiagram.lean`**](../Calibration/ReinsertedChainDiagram.lean) constructs a source-inspired diagram in an **explicit candidate extended ambient**:
 
 \[
 \Pi=
@@ -99,7 +99,7 @@ The two constructed graph *shapes* are different **over the same explicitly spec
 **Lean-proven lower bound over the comparison constellation:** the two explicit 2020/2022-correct diagrams are inequivalent in the repository's full `SourceDiagram` quotient, each has **exactly one free a-port**, and each has a source-style principal actualisation of `[a]`. Therefore this comparison ambient contains **at least two distinct correct quotient-diagram witnesses for the visible ground result a**. This lower bound is not yet a theorem about the actual source iteration's selected/saturated diagram family.
 
 The formal proof of **exactly two output occurrences in Eng's hyperexecution** requires MORE:
-1. **The common-ambient comparison is now constructed, but its source-stage selection is not.** The updated [`ReinsertedChainDiagram.lean`](../TranscendentalSyntax/ReinsertedChainDiagram.lean) includes \(\delta_{\mathrm{direct}}\) and \(\delta_{\mathrm{chain}}\) BOTH over the same proposed comparison constellation \(\Pi\). It proves each source-inspired diagram is 2020/2022 correct and has a principal actualisation of \([a]\), and proves their graph *vertex and edge counts differ*. However, membership in one *actual* \(\mathrm{CSatDiags}_C(\Gamma)\) still requires showing that §49.52's stage-dependent \(\Phi'\)-selection produces the specified \(\Gamma=\Pi\) in an allowed order; our \(\Pi\) intentionally includes both reinsertable templates simultaneously to compare histories, not to assert the paper selects them at once.
+1. **The common-ambient comparison is now constructed, but its source-stage selection is not.** The updated [`ReinsertedChainDiagram.lean`](../Calibration/ReinsertedChainDiagram.lean) includes \(\delta_{\mathrm{direct}}\) and \(\delta_{\mathrm{chain}}\) BOTH over the same proposed comparison constellation \(\Pi\). It proves each source-inspired diagram is 2020/2022 correct and has a principal actualisation of \([a]\), and proves their graph *vertex and edge counts differ*. However, membership in one *actual* \(\mathrm{CSatDiags}_C(\Gamma)\) still requires showing that §49.52's stage-dependent \(\Phi'\)-selection produces the specified \(\Gamma=\Pi\) in an allowed order; our \(\Pi\) intentionally includes both reinsertable templates simultaneously to compare histories, not to assert the paper selects them at once.
 2. **Stage history and provenance:** reinserted source-template occurrences need uniquely tracked *copy identities*, not just template labels; original and generated ports must be tied to their particular parent derivation. In particular our earlier f-stage output \(+g\) was obtained using a **candidate coloured argument equation**, not proved by the thesis's recursively erased one.
 3. **Saturation and exhaustive enumeration:** both diagrams have only the neutral ground \(a\) free (now **uniqueness-proved in Lean**), which supports an *edge-addition maximality* argument, but the precise source `SatDiags_C` index family and all possible correct diagrams of \(\Pi\) are not mechanically enumerated. In particular, two **inequivalent** correct quotient classes are proved as an explicit lower bound, not that exactly two classes exist in §49.52's chosen hyperexecution.
 4. **Quantitative projection:** \([a]+[a]\) means *two indexed occurrences*, NOT one set element \(a\). Need a multiplicity-preserving theorem mapping inequivalent diagrams/histories into distinct execution output indices and quotienting only legitimate equivalences.

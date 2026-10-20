@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ContractionTwoStep
-import TranscendentalSyntax.RepeatedOccurrenceFreeRays
+import Calibration.RepeatedOccurrenceFreeRays
 
 /-!
 # Concrete two-edge regression: equal source templates, distinct outputs

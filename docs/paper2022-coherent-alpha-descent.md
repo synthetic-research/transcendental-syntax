@@ -70,7 +70,7 @@ If (3) fails, this refutes universality of our new sufficient premise, not autom
 
 ## Status
 
-Lean source: `TranscendentalSyntax/Paper2022AlphaDescent.lean`.
+Lean source: `Experiments/Paper2022AlphaDescent.lean`.
 
 GitHub CI verification is required for the claims marked as proved in the source; do not treat an unchecked committed file as a verified Lean theorem.
 

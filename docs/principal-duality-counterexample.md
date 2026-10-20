@@ -4,7 +4,7 @@
 
 ## Result
 
-The file `TranscendentalSyntax/PrincipalDualityCounterexample.lean` establishes, *within the repository's explicit Eng–Seiller 2022-style source grammar and `Dual` relation*, a source diagram `δ` with two interchangeable choices of first edge `e₀`, `e₁` such that:
+The file `Calibration/PrincipalDualityCounterexample.lean` establishes, *within the repository's explicit Eng–Seiller 2022-style source grammar and `Dual` relation*, a source diagram `δ` with two interchangeable choices of first edge `e₀`, `e₁` such that:
 
 1. `δ` is a genuine `DiagramOver` with a connected finite multigraph, exactly two vertices, two **parallel** indexed dependency edges, and three ray occurrences on the left and two on the right.
 2. Both original edges have **independently proved** source `Dual` witnesses (not assumptions).

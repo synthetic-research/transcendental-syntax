@@ -21,13 +21,14 @@ jobs:
           lint: true
           # Fails on `sorry`, `native_decide`, or any axiom other than
           # propext, Classical.choice and Quot.sound. It audits the root
-          # library only; CheckAxioms.lean below audits the bridge.
+          # library only; CheckAxioms.lean below audits the other libraries
+          # and the bridge.
           axiom-audit: true
       - name: Explicitly typecheck permitted source–finite-model bridge
         run: lake build TranscendentalSyntax.BinaryUnifierCorrespondence
-      - name: Check that every primary import is used
+      - name: Check that every project import is used
         run: lake env lean --run .github/scripts/CheckImports.lean
-      - name: Audit axioms of the bridge
+      - name: Audit axioms outside the root library
         run: lake env lean --run .github/scripts/CheckAxioms.lean
       - name: Self-test the axiom audit on a planted sorry
         timeout-minutes: 10

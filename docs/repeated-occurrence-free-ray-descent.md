@@ -18,7 +18,7 @@ The earlier chapter 7 thesis §49.21 **ambient dependency degree** question rema
 
 ## 2. New real connected fixture
 
-Lean file: [`RepeatedOccurrenceFreeRays.lean`](../TranscendentalSyntax/RepeatedOccurrenceFreeRays.lean).
+Lean file: [`RepeatedOccurrenceFreeRays.lean`](../Calibration/RepeatedOccurrenceFreeRays.lean).
 
 The source constellation contains two star templates:
 

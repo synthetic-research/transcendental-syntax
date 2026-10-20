@@ -1,5 +1,5 @@
 import TranscendentalSyntax.PrincipalActualisationObservations
-import TranscendentalSyntax.RepeatedOccurrenceFreeRays
+import Calibration.RepeatedOccurrenceFreeRays
 import TranscendentalSyntax.ScopedReification
 
 /-!
