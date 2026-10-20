@@ -1,9 +1,7 @@
 import TranscendentalSyntax.ContractionDescent
 import TranscendentalSyntax.ContractionResidualEdges
-import TranscendentalSyntax.CanonicalSourceRayMembership
-import TranscendentalSyntax.RetainedEdgeFusionMembership
-import TranscendentalSyntax.ObjectiveFusionSolvability
-import TranscendentalSyntax.PrincipalRayErasureProvenance
+import TranscendentalSyntax.ContractionFusedRays
+import TranscendentalSyntax.ContractionRemainder
 import TranscendentalSyntax.CanonicalPortDecoder
 import TranscendentalSyntax.ObjectiveFragment
 
@@ -15,8 +13,8 @@ star at index 0, the old templates at `i + 1`. `contractEdge` builds that
 diagram as a `ResidualEdgeRealisation`:
 - at an untouched end, the ray is the old template ray at its old position;
 - at the fused end, it is the fused star's ray for the old port, taken from
-  `CanonicalSourceRayMembership` (index 0 holds the same raw star in Φ+φ and
-  in the occurrence-expanded constellation);
+  `ContractionFusedRays` (index 0 holds the same raw star in Φ+φ and in the
+  occurrence-expanded constellation);
 - `Dual` is reflected (`SourceDualDescent.dual_of_subst`) from the
   θ-substituted old rays. Those are dual by the objective fragment, the
   plainness of the principal unifier, and one common solution of the
