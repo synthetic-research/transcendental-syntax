@@ -96,6 +96,44 @@ private def θquery (n : Nat) : Term σ :=
   else if n = 1 then four
   else zero
 
+/-- Numeric ground terms have no variables; substitutions and renamings
+do not affect the empty-arity zero constructor. -/
+@[simp] private theorem zero_rename (ρ : Nat → Nat) :
+    Term.rename ρ zero = zero := by
+  change Term.app (.plain 2)
+      (fun j => Term.rename ρ (Fin.elim0 j)) =
+    Term.app (.plain 2) Fin.elim0
+  apply congrArg (Term.app (.plain 2))
+  funext j
+  exact Fin.elim0 j
+
+@[simp] private theorem zero_subst (θ : Nat → Term σ) :
+    Term.subst θ zero = zero := by
+  change Term.app (.plain 2)
+      (fun j => Term.subst θ (Fin.elim0 j)) =
+    Term.app (.plain 2) Fin.elim0
+  apply congrArg (Term.app (.plain 2))
+  funext j
+  exact Fin.elim0 j
+
+@[simp] private theorem zero_opposite : Term.opposite zero = zero := by
+  apply PlainTerm.opposite_eq
+  exact PlainTerm.app 2 Fin.elim0 (fun j => Fin.elim0 j)
+
+@[simp] private theorem suc_rename (ρ : Nat → Nat) (t : Term σ) :
+    Term.rename ρ (suc t) = suc (Term.rename ρ t) := rfl
+
+@[simp] private theorem suc_subst (θ : Nat → Term σ) (t : Term σ) :
+    Term.subst θ (suc t) = suc (Term.subst θ t) := rfl
+
+@[simp] private theorem suc_opposite (t : Term σ) :
+    Term.opposite (suc t) = suc (Term.opposite t) := by
+  unfold suc
+  simp only [Term.opposite]
+  apply congrArg (Term.app (.plain 1))
+  funext j
+  rfl
+
 private theorem fin3_cases (i : Fin 3) :
     i = 0 ∨ i = 1 ∨ i = 2 := by
   have hi : i.val < 3 := i.isLt
@@ -123,42 +161,51 @@ private theorem baseDual :
       (add false (.var 0) (.var 1) (.var 2)) := by
   refine ⟨Or.inl trivial, Or.inl trivial, θbase, ?_⟩
   rw [Term.opposite_rename, opposite_add]
+  simp only [zero_opposite, suc_opposite, Term.opposite]
+  simp only [Term.subst_rename]
   unfold add
-  simp only [Term.rename, Term.subst, Term.opposite]
+  simp only [Term.subst]
   apply congrArg (Term.app (.colour true 0 rfl))
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
-  all_goals simp [θbase, θrec, θquery, zero, suc, one, two, three, four,
-    Term.rename, Term.subst, Term.opposite]
+  all_goals simp [θbase, θrec, θquery, zero_rename, zero_subst,
+    suc_rename, suc_subst, zero, suc, one, two, three, four,
+    Term.rename, Term.subst]
 
 private theorem recursionDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
       (add false (.var 0) (.var 1) (.var 2)) := by
   refine ⟨Or.inl trivial, Or.inl trivial, θrec, ?_⟩
   rw [Term.opposite_rename, opposite_add]
+  simp only [zero_opposite, suc_opposite, Term.opposite]
+  simp only [Term.subst_rename]
   unfold add
-  simp only [Term.rename, Term.subst, Term.opposite]
+  simp only [Term.subst]
   apply congrArg (Term.app (.colour true 0 rfl))
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
-  all_goals simp [θbase, θrec, θquery, zero, suc, one, two, three, four,
-    Term.rename, Term.subst, Term.opposite]
+  all_goals simp [θbase, θrec, θquery, zero_rename, zero_subst,
+    suc_rename, suc_subst, zero, suc, one, two, three, four,
+    Term.rename, Term.subst]
 
 private theorem queryDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
       (add false two two (.var 0)) := by
   refine ⟨Or.inl trivial, Or.inl trivial, θquery, ?_⟩
   rw [Term.opposite_rename, opposite_add]
+  simp only [zero_opposite, suc_opposite, Term.opposite]
+  simp only [Term.subst_rename]
   unfold add
-  simp only [Term.rename, Term.subst, Term.opposite]
+  simp only [Term.subst]
   apply congrArg (Term.app (.colour true 0 rfl))
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
-  all_goals simp [θbase, θrec, θquery, zero, suc, one, two, three, four,
-    Term.rename, Term.subst, Term.opposite]
+  all_goals simp [θbase, θrec, θquery, zero_rename, zero_subst,
+    suc_rename, suc_subst, zero, suc, one, two, three, four,
+    Term.rename, Term.subst]
 
 private def baseLink : DependencyEdge Φ C where
   source := 0
