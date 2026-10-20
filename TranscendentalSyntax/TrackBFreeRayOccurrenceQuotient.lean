@@ -295,4 +295,60 @@ theorem qualifiedRayOccurrencePermute_bijective
     exact ⟨qualifiedRayOccurrencePermute π hinv hΨ w,
       qualifiedRayOccurrencePermute_involutive π hinv hΨ w⟩
 
+
+/-- The fibre of the free-ray occurrence quotient over a diagram
+class is inhabited EXACTLY when that diagram has a free ray.
+The proof uses the actual source-labelled diagram isomorphism:
+an unrelated free port from an isomorphic raw representative
+is transported to the chosen class representative. -/
+theorem occurrence_fibre_nonempty_iff_not_closed
+    {τ : Signature} {Ψ : Constellation τ}
+    {A : Bool → Nat → Prop}
+    (q : SourceDiagram Ψ A) :
+    (∃ w : FreeRayOccurrenceClass Ψ A,
+      occurrenceDiagramClass w = q) ↔ ¬ q.closed := by
+  induction q using Quotient.inductionOn with
+  | _ d =>
+      constructor
+      · rintro ⟨w, hw⟩
+        induction w using Quotient.inductionOn with
+        | _ x =>
+            change sourceDiagramOf x.diagram = sourceDiagramOf d at hw
+            obtain ⟨h⟩ : Nonempty (DiagramOverIso x.diagram d) :=
+              Quotient.exact hw
+            have hp : FreePort d (mapRayPort h.vertex x.port) :=
+              (freePort_iso_iff h x.port).mp x.free
+            change ¬ DiagramClosed d
+            intro hc
+            exact hc ⟨_, hp⟩
+      · intro hnot
+        have hf : HasFreePort d := by
+          by_contra hn
+          exact hnot hn
+        obtain ⟨p, hp⟩ := hf
+        exact ⟨freeRayOccurrenceOf ⟨d, p, hp⟩, rfl⟩
+
+/-- In the 2022 correctness convention, a solved CLOSED diagram
+is still correct, but its output-star free-ray fibre is EMPTY.
+Consequently an indexed family of free rays alone cannot be
+used as the 2022 output-STAR index carrier. The theorem does
+not assume a new concrete closed fixture or that this diagram
+is saturated. -/
+theorem correct2022_closed_has_empty_ray_fibre
+    {τ : Signature} {Ψ : Constellation τ}
+    {A : Bool → Nat → Prop}
+    (d : DiagramOver Ψ A)
+    (hs : d.equationsSolvable)
+    (hc : DiagramClosed d) :
+    d.correct2022 ∧
+      ¬ ∃ w : FreeRayOccurrenceClass Ψ A,
+        occurrenceDiagramClass w = sourceDiagramOf d := by
+  constructor
+  · exact hs
+  · intro he
+    have hn : ¬ (sourceDiagramOf d).closed := by
+      exact (occurrence_fibre_nonempty_iff_not_closed
+        (sourceDiagramOf d)).mp he
+    exact hn hc
+
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
