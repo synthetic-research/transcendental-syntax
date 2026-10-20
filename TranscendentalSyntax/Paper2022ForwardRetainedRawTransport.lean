@@ -134,7 +134,10 @@ theorem DiagramOver.paper2022ForwardScope_retainedSide_raw
     cases side <;> rfl
   change ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
       (δ.oldEdgeSideScopedTerm oldEdge side) =
-    ScopedTerm.fromTerm w r.value
+    ScopedTerm.fromTerm w
+      (if side then (Δ.diagram.presentation.map.edge e).right.value
+        else (Δ.diagram.presentation.map.edge e).left.value)
+  rw [hraw]
   by_cases hv : p.vertex = g.source e₀ ∨ p.vertex = g.target e₀
   · have hwFused : w = indices.vertex.backward (.inr ()) := by
       rw [hnew]
@@ -272,6 +275,9 @@ theorem DiagramOver.paper2022RetainedRawTransport_source
       hi ho hc e₀ u e' side
     have hOldEdge : (indices.edge.forward e').val = e.val :=
       congrArg Subtype.val (indices.edge.rightInv e)
+    change ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
+        (δ.oldEdgeSideScopedTerm (indices.edge.forward e').val side) =
+      ScopedTerm.fromTerm w ray at hraw
     rw [hOldEdge] at hraw
     have hplain := δ.paper2022ForwardScope_plain e₀ u
     have heq := δ.oldEdgeSideScopedTerm_underlying e.val side
