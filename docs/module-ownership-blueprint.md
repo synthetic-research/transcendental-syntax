@@ -17,7 +17,7 @@ Every module gets one of four roles:
 - **C, source calibration.** Tests of the sources' own definitions and claims: worked examples, counterexamples to a reading of a printed definition, and reproductions of printed examples.
 - **X, experimental alternative.** Operations, semantics or premises that the sources do not define, and results stated in terms of them, including counterexamples to them.
 
-P and S modules belong in the main library, C modules in `Calibration` and X modules in `Experiments`, the libraries that #81 proposes.
+P and S modules belong in the main library, C modules in `Calibration` and X modules in `Experiments`, the libraries that #81 proposes. One P module is a deliberate exception: the bridge `BinaryUnifierCorrespondence` (formerly `Correspondence`) stays outside the root library, so that the source theory never depends on the legacy binary solver. CI typechecks it and audits its axioms separately.
 
 **Preservation.** Following #82 §5 and the first review of #81:
 - **Theorems.** A theorem is removed only if a named surviving theorem implies it.
@@ -411,6 +411,8 @@ No open PR edits these files, so the header changes went first (#84).
 
 The bridge connects the source calculus to the certified binary unifier of `FiniteModel`. It is the only module allowed to import `FiniteModel`, and no primary module may import it; the boundary check in CI enforces both. Its own imports are `FinitePrincipalMGUExistence`, `ScopedReification` and `FiniteModel.TotalExecutableUnifier`.
 
+CI typechecks the bridge and, from #88 on, audits its axioms with `.github/scripts/CheckAxioms.lean`. At #88 all 88 of its declarations, and everything they use, depend only on `propext`, `Classical.choice` and `Quot.sound`.
+
 Its 1,300 lines run in eight stages, which cover the five responsibilities #82 asks for:
 
 | Stage | #82 responsibility | Main declarations | What it proves |
@@ -420,8 +422,8 @@ Its 1,300 lines run in eight stages, which cover the five responsibilities #82 a
 | 3. Transfer | Solver reflection | `ScopedEquation.binaryEncoding_solved`, `ScopedEquation.binarySolver_noFalseRefutation`, `ScopedEquation.binaryPrincipal_factors_all_scoped` | A source solution solves the encoded equation. The solver never refutes a solvable source equation, and every scoped solution factors through its unifier. |
 | 4. Decoding (Study 56) | Representability | `ScopedTerm.encodeBinary_injective`, `ScopedTerm.decodeBinary`, `ScopedEquation.sourceSolvable_iff_representableBinarySolvable`, `ScopedEquation.binarySolution_not_necessarily_representable` | Encoding is injective, with a partial inverse on the source grammar. A source equation is solvable exactly when a representable binary substitution solves its encoding. An arbitrary binary solution need not be representable. |
 | 5. Reflection (Study 57) | Solver reflection, principality | `ScopedEquation.principalOfRepresentableBinary`, `ScopedEquation.CertifiedBinaryMGURespectsSourceGrammar`, `ScopedEquation.singleMGUExists_of_binarySolverGrammar` | A representable binary MGU reflects to a source principal unifier, so existence follows from the grammar invariant. |
-| 6. Closure (Study 58) | Grammar closure | `ScopedTerm.binaryRepresentable_subst`, `ScopedTerm.binaryRepresentable_compose`, `ScopedTerm.binaryRepresentable_single` | The source grammar is closed under substitution, composition and single assignments. |
-| 7. Sorted derivations | Grammar closure | `ScopedTerm.AlignedBinarySystem`, `ScopedTerm.alignedDerivation_preserves_source`, `ScopedEquation.certifiedBinaryMGU_grammar` | Every equation the solver derives from an encoded source equation stays aligned with the source grammar, so the invariant holds. |
+| 6. Closure (Study 58) | Grammar closure | `ScopedTerm.binaryRepresentable_subst`, `ScopedTerm.binaryRepresentable_compose`, `ScopedTerm.binaryRepresentable_single` | A substitution whose values on coded source variables are representable keeps encoded terms in the source grammar. So do compositions of such substitutions and single assignments. |
+| 7. Sorted derivations | Grammar closure | `ScopedTerm.AlignedBinarySystem`, `ScopedTerm.alignedDerivation_preserves_source`, `ScopedEquation.certifiedBinaryMGU_grammar` | Every successful certified derivation from an encoded source equation stays aligned with the source grammar. So the invariant holds for the certified solver on solvable source equations. |
 | 8. Results | Principality | `ScopedEquation.singleMGUExists_fromCertifiedBinary`, `ScopedEquation.principalFamily_exists_certified`, `DiagramOver.principalProblemSolution_exists_certified` | Principal unifiers exist, for any signature, for every solvable equation, every finite solvable family and every correct diagram. |
 
 The public results are stage 8 and stage 4's equivalence with its negative result; the rest supports them.

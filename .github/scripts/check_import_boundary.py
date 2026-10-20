@@ -7,9 +7,10 @@
   `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` may import both.
 - `SourceStellar*.lean` filenames are obsolete.
 
-FiniteModel is no longer compiled, so header parsing fails closed: an
-unterminated block comment, an `import` without a module name, or an
-`import` outside the module header is reported as a violation.
+FiniteModel is not a default build target, and CI compiles only the modules
+the bridge imports, so header parsing fails closed: an unterminated block
+comment, an `import` without a module name, or an `import` outside the
+module header is reported as a violation.
 
 Usage: check_import_boundary.py [REPO_ROOT]
 """

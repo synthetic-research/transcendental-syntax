@@ -77,12 +77,13 @@ The statement is reviewed and merged first, and proofs follow in later PRs. Targ
 ## 4. Keep the main line small
 
 - The main line is everything the root `TranscendentalSyntax.lean` imports: the source calculus, and results that serve a target.
-- Exploration belongs in modules that the root does not import, as `TranscendentalSyntax/FiniteModel/` and `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` already are. That covers new candidate notions, special cases and experiments.
-  - CI builds such modules explicitly, as it already does for `TranscendentalSyntax.BinaryUnifierCorrespondence`, so they stay checked.
+- Exploration belongs in modules that the root does not import, as `TranscendentalSyntax/FiniteModel/` is. That covers new candidate notions, special cases and experiments.
+  - CI builds such modules explicitly, so they stay checked.
+  - The bridge `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` is the other module outside the root, for a different reason. It is not exploration: it proves target-serving results about the certified binary unifier. It stays outside the root so that the source theory never depends on the legacy solver.
   - A module moves into the root import once it serves a target.
 - A PR that supersedes a construction deletes it, or explains in the PR why both must stay.
 - Import only the modules you use. CI fails when a primary module imports a module it references nothing from (`.github/scripts/CheckImports.lean`). An import needed for a reason the check cannot see, such as notation, ends with `-- import-check: keep`.
-- The axiom audit must cover every module that states or proves a target. By default the audit imports only the root module, so today it does not reach `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`. The audit tool's `--modules` option can add it.
+- The axiom audit must cover every module that states or proves a target. The `lean-action` audit imports only the root module, so `.github/scripts/CheckAxioms.lean` audits the bridge separately; a CI self-test checks that it reports a planted `sorry`.
 
 ## 5. Merge rules
 
