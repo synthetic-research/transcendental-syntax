@@ -1,6 +1,6 @@
 # Principal canonical source reduction: full values before erasure
 
-> **Retired (20 October 2026, #89).** `CertifiedResidualTwoGates.lean` no longer exists; the traced construction in `ObjectiveCanonicalResidualDiagram` replaced its interface. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+> **Retired (20 October 2026, #89).** `CertifiedResidualTwoGates.lean` no longer exists; the traced construction, `DiagramOver.objectiveCanonicalResidualCarrier` in [`ObjectiveCanonicalResidualDiagram`](../TranscendentalSyntax/ObjectiveCanonicalResidualDiagram.lean), replaced its interface. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 
 19 October 2026 — PR #41, following merged PR #40 and tracking issue #30.
 
