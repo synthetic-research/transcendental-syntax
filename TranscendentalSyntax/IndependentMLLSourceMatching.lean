@@ -55,12 +55,14 @@ private theorem path_subst_fixed
       simpa [PathTerm.toSource, SourceStellar.Term.subst] using h0
   | left tail ih =>
       simp only [PathTerm.toSource, SourceStellar.Term.subst]
+      apply congrArg (SourceStellar.Term.app (.plain 2))
       funext i
       by_cases hi : i.val = 0
       · simp [hi, Branch.sourceConstant, SourceStellar.Term.subst]
       · simpa [hi] using ih
   | right tail ih =>
       simp only [PathTerm.toSource, SourceStellar.Term.subst]
+      apply congrArg (SourceStellar.Term.app (.plain 2))
       funext i
       by_cases hi : i.val = 0
       · simp [hi, Branch.sourceConstant, SourceStellar.Term.subst]
@@ -92,17 +94,17 @@ theorem matching_path_to_root_dual {n : Nat}
     exact path_subst_fixed (fun x => θ (2 * x))
       (by simpa using hzero) path
   refine ⟨Or.inl rfl, Or.inl rfl, θ, ?_⟩
-  have hwrapped := congrArg
-    (fun t : SourceStellar.Term computationalSignature =>
-      SourceStellar.Term.app (.colour true 0 (Or.inl rfl))
-        (fun _ : Fin 1 =>
-          SourceStellar.Term.app (.plain (5 + v.val))
-            (fun _ => t))) hpath
-  simpa [ComputationalPolarity.colourSource,
+  simp only [ComputationalPolarity.colourSource,
     ComputationalPolarity.toBool, LocatedPathTerm.toSource,
     SourceStellar.Term.subst, SourceStellar.Term.rename,
-    SourceStellar.Term.opposite, SourceStellar.Head.opposite,
-    SourceStellar.Head.arity_opposite, θ] using hwrapped
+    SourceStellar.Term.opposite, SourceStellar.Head.opposite]
+  apply congrArg (SourceStellar.Term.app (.colour true 0 (Or.inl rfl)))
+  funext i
+  apply congrArg (SourceStellar.Term.app (.plain (5 + v.val)))
+  funext j
+  simpa [PathTerm.toSource, SourceStellar.Term.subst,
+    SourceStellar.Term.rename, SourceStellar.Term.opposite, θ]
+    using hpath
 
 /-- Read the rigid, uncoloured location-head symbol directly from a
 source computational c-ray. The argument of the p_v symbol need not
@@ -186,8 +188,10 @@ theorem path_root_dual_iff_same_location {n : Nat}
       v = w := by
   constructor
   · intro h
-    by_contra hne
-    exact mismatched_locations_not_dual v w hne path .root h
+    by_cases heq : v = w
+    · exact heq
+    · exact False.elim
+        ((mismatched_locations_not_dual v w heq path .root) h)
   · intro h
     subst w
     exact matching_path_to_root_dual v path
