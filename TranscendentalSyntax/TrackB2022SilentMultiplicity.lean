@@ -233,4 +233,62 @@ theorem silent_2022_twoCorrectSaturatedSameOutput :
   · rw [silentNegative_actualisesToSameGroundRay true,
         silentNegative_actualisesToSameGroundRay false]
 
+/-!
+## Two indexed source witnesses versus singleton extensional support
+
+The following does not need an arbitrary postulated output-indexing
+convention. The two source diagrams are distinguishable by their
+literal source indices, and their actualised rays are equal.
+The image/support of this specific indexed pair therefore forgets
+a genuine source-diagram occurrence distinction.
+-/
+
+def silentSourceIndex (b : Bool) :
+    SourceDiagram (quotientOfRaw Φ) silentColours :=
+  sourceDiagramOf (silentNegativeDiagram b)
+
+def silentOutputValue (b : Bool) : ScopedTerm σ (Fin 1) :=
+  (silentNegativePrincipal b).actualiseAt (silentNegativeWitness b)
+
+/-- The actual source class index is injectively labelled by Bool,
+even though both source stars have the same term-valued ray. -/
+theorem silentSourceIndex_injective :
+    Function.Injective silentSourceIndex := by
+  intro b c heq
+  cases b <;> cases c
+  · rfl
+  · exact False.elim (silentNegative_distinctSourceClasses heq.symm)
+  · exact False.elim (silentNegative_distinctSourceClasses heq)
+  · rfl
+
+/-- The value pushforward is non-injective: the two distinct 2022
+source witnesses collapse to the same actualised ground negative
+ray. This is a theorem in the literal 2022 admissible domain, but
+does not choose the paper's published Ex quotient. -/
+theorem silentOutputValue_not_injective :
+    ¬ Function.Injective silentOutputValue := by
+  intro hi
+  have h : (true : Bool) = false := hi
+    ((silentNegative_actualisesToSameGroundRay true).trans
+      (silentNegative_actualisesToSameGroundRay false).symm)
+  cases h
+
+def silentExtensionalValueSupport
+    (t : ScopedTerm σ (Fin 1)) : Prop :=
+  ∃ b : Bool, silentOutputValue b = t
+
+/-- While the 2022-admissible indexed source family has two
+distinct classes, its actualised value *support* is exactly the
+singleton ground ray [-c]. -/
+theorem silentExtensionalValueSupport_iff_singleton
+    (t : ScopedTerm σ (Fin 1)) :
+    silentExtensionalValueSupport t ↔
+      t = ScopedTerm.fromTerm (0 : Fin 1) minus := by
+  constructor
+  · rintro ⟨b, hb⟩
+    exact hb.symm.trans (silentNegative_actualisesToSameGroundRay b)
+  · intro ht
+    exact ⟨true, (silentNegative_actualisesToSameGroundRay true).trans ht.symm⟩
+
+
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
