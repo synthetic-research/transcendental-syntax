@@ -128,3 +128,4 @@ TranscendentalSyntax.TrackBTemplateSaturationEdgeCount	S	root
 TranscendentalSyntax.TrackBTwoEdgeConnectivity	S	root
 TranscendentalSyntax.TrackBTemplateFanIso	S	root
 TranscendentalSyntax.TrackBLinkIncidence	S	root
+TranscendentalSyntax.TrackBTemplateExactCensus	S	root

@@ -64,3 +64,4 @@ import TranscendentalSyntax.TrackBTemplateSaturationEdgeCount
 import TranscendentalSyntax.TrackBTwoEdgeConnectivity
 import TranscendentalSyntax.TrackBTemplateFanIso
 import TranscendentalSyntax.TrackBLinkIncidence
+import TranscendentalSyntax.TrackBTemplateExactCensus
