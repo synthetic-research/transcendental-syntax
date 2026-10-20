@@ -134,10 +134,10 @@ theorem canonicalFalse_not_uses_negativeSourceOne :
   rw [qualifiedWitnessIndex_canonical]
   rintro ⟨v, hv⟩
   rcases splitFinTwo v with h | h
-  · subst v
-    decide at hv
-  · subst v
-    decide at hv
+  · rw [h] at hv
+    exact (by decide : (graphMap false).vertex (0 : Fin 2) ≠ 1) hv
+  · rw [h] at hv
+    exact (by decide : (graphMap false).vertex (1 : Fin 2) ≠ 1) hv
 
 /-- A source-index pinned observer distinguishes the two equal-value
 producing witnesses. The swap does NOT preserve that observation. -/
