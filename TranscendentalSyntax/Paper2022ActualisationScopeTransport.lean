@@ -400,4 +400,40 @@ theorem DiagramOver.paper2022ScopeBack_actualisation_of_globalCoherence
   exact (DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
     δ e₀ u r p).symm
 
+
+/-- The terminal one-edge case discharges the global-coherence gate:
+the contracted diagram has NO residual equations, and the identity
+substitution on its genuinely new scope is principal. The source
+selected-edge MGU is principal for the entire old one-edge problem.
+
+Unlike the general theorem above, this contains no hypothesis about
+a chosen new principal solution or a relation between two MGUs.
+It includes selected self-loops and a source-free ray at either end. -/
+theorem DiagramOver.paper2022_one_edge_actualisation_scopeBack
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (hcount : δ.diagram.presentation.graph.edgeCount = 1)
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      ((δ.paper2022Residual_principal_of_one_edge
+        hi ho hc e₀ u hcount).actualisation q) =
+      (δ.selectedPrincipal_full_of_one_edge e₀ hcount u).actualisation p := by
+  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  have hid := δ.paper2022Residual_one_edge_actualisation
+    hi ho hc e₀ u hcount p
+  change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      ((δ.paper2022Residual_principal_of_one_edge
+        hi ho hc e₀ u hcount).actualisation q) =
+    ScopedTerm.subst u.substitution (δ.freeRayTerm p)
+  rw [hid]
+  exact δ.paper2022ScopeBack_actualFreeRay hi ho hc e₀ u p
+
 end TranscendentalSyntax.SourceStellar
