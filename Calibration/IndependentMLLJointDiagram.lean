@@ -1,6 +1,6 @@
 import TranscendentalSyntax.IndependentMLLSourceMatching
 import TranscendentalSyntax.DiagramCorrectness
-import TranscendentalSyntax.RayInjectivity
+import TranscendentalSyntax.DiagramAdmissibility
 
 /-!
 # Independent MLL computational signature: two-link source diagram gate
