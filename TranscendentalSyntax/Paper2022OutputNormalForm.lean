@@ -181,22 +181,15 @@ theorem DiagramOver.paper2022Principal_actualisation_fusedNormalForm
     δ.paper2022OldReembed e₀
       ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
         δ e₀ u r).actualisation p)
-  calc
-    _ = ScopedTerm.subst lifted (Δ.freeRayTerm q) :=
-          hcomp _
-    _ = δ.paper2022OldReembed e₀
-          (ScopedTerm.subst r.substitution
-            (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
-              (Δ.freeRayTerm q))) :=
-          δ.paper2022LiftRemainder_term e₀ u r.substitution _
-    _ = δ.paper2022OldReembed e₀
-          (ScopedTerm.subst r.substitution
-            (ScopedTerm.subst u.substitution (δ.freeRayTerm p))) :=
-          congrArg (fun t => δ.paper2022OldReembed e₀
-            (ScopedTerm.subst r.substitution t))
-            (δ.paper2022ScopeBack_actualFreeRay hi ho hc e₀ u p)
-    _ = _ := congrArg (δ.paper2022OldReembed e₀)
-      (DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
-        δ e₀ u r p).symm
+  have h1 := δ.paper2022LiftRemainder_term e₀ u
+    r.substitution (Δ.freeRayTerm q)
+  have h2 := δ.paper2022ScopeBack_actualFreeRay hi ho hc e₀ u p
+  have h3 := DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
+    δ e₀ u r p
+  exact (hcomp (Δ.freeRayTerm q)).trans <|
+    h1.trans <|
+    (congrArg (fun t => δ.paper2022OldReembed e₀
+      (ScopedTerm.subst r.substitution t)) h2).trans <|
+    congrArg (δ.paper2022OldReembed e₀) h3.symm
 
 end TranscendentalSyntax.SourceStellar
