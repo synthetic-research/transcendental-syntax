@@ -19,7 +19,7 @@ The output-substitution and representative witnesses are *existential proofs*, *
 
 **Proposed new Lean results** at initial commit `ac2d6945` (full head CI pending):
 - `independentCanonicalQualifiedGroundC`: the unique independent-variable candidate has the full principal output witness `c`;
-- `independentQualifiedWitnessEquivUnit`: exact equivalence with `PUnit`, hence one class;
+- `independentQualifiedWitnessSubsingleton` plus the canonical witness: exactly one class;
 - `sharedNoQualifiedGroundCWitness`: zero classes for the shared-variable ambient;
 - `qualifiedGroundCClassCountContrast`: an exact one-versus-zero distinction, not an enumeration of supplied candidates;
 - `qualifiedGroundCObservationCannotFactorThroughPortwiseShape`: no property of the independently standardized per-ray interface can recover **inhabitation** of this qualified class-indexed carrier for both ambients.
