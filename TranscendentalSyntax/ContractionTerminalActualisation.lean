@@ -39,14 +39,21 @@ theorem terminalObserves_iff
     obtain ⟨ξ, hξ⟩ := h.mp hobs
     refine ⟨ξ, ?_⟩
     intro q
-    simpa only [DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation]
-      using hξ q
+    have hterm :=
+      DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation t.diagram hz q
+    rw [hterm] at hξ
+    exact hξ q
   · rintro ⟨ξ, hξ⟩
     apply h.mpr
     refine ⟨ξ, ?_⟩
     intro q
-    simpa only [DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation]
-      using hξ q
+    have hterm :=
+      DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation t.diagram hz q
+    change ScopedTerm.substAcross ξ
+      ((DiagramOver.PrincipalProblemSolution.ofNoEdges t.diagram hz).actualisation q) =
+      goal q
+    rw [hterm]
+    exact hξ q
 
 /-- **Gate A3:** Under an explicit single-equation MGU existence
 principle for each finite vertex scope, every admissible correct
