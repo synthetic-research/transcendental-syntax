@@ -1,0 +1,55 @@
+# Open free-ray variable form under genuine ES2022 Φ+φ fusion
+
+## Why this is the next B0 experiment
+
+Merged PR #76 provided a mathematically sharp joint external contextual test of **independent** versus **shared** open-variable output support. On the genuine connected objective two-edge repeated-template source diagram, the two original free ports have different scoped variables, and the final diagram after both actual contractions has zero edges. What remained unverified was the *shape* and *sharing identity* of the two actual terminal free-ray terms after the source reification performed at each fused vertex.
+
+This increment isolates an independent possible failure: a selected principal MGU might transform an originally bare variable into a constructor-bearing term. That would invalidate a simple two-variable contextual comparison even if the ports themselves survive. This is not the same as the global noninjective scope-back obstruction in [A2 #68](https://github.com/synthetic-research/transcendental-syntax/pull/68).
+
+## General principality lemma
+
+`ScopedTerm.VariableForm` is true exactly on the constructor `.var v x`, and false on *all* applications, including nullary constructors and any nested signed/plain heads. `Term.VariableForm` provides the corresponding raw-source test. `ScopedTerm.VariableValued θ` means that θ maps **every** scoped variable pair `(v,x)` to a bare variable.
+
+`ScopedTerm.variableForm_of_subst` proves that a constructor-bearing scoped term can never turn into a bare variable by substitution, for any ranked signature. `ScopedEquation.PrincipalUnifier.variableValued_of_solution` combines this with the universal factorization clause of **mathematical principality**:
+
+> For an actual scoped equation q and principal unifier u, if there exists a solution θ of q whose every variable image is a variable, then u also maps **every variable** to a variable.
+
+This holds for every occurrence-scope type and all source constructors. It depends on a **variable-only solution**, not merely on consistency of q; an equation equating X with a non-variable term may be solvable but has no variable-valued solution.
+
+## Actual source fusion, not an equation-list abstraction
+
+`variableForm_toSource_iff` and `variableForm_fromTerm_iff` show that injected Nat reification and re-scoping at a new graph vertex preserve exactly bare-variable form. Both proofs are constructor-sensitive and do not conflate constructors with variables.
+
+`DiagramOver.paper2022VariableFree_forward` proves that for **every genuinely free original source occurrence** p in a correct2022, locally ray-injective, objective-prefix diagram, a selected MGU whose substitution is variable-valued preserves the variable form of that ray in the **real nondeleting Φ+φ residual**. The proof invokes the verified **exact** free-ray value at the `paper2022RealFreePortIso` forward port. It handles both alternatives separately: (a) the fused star stores `u.substitution` applied to the coloured old ray and reified using old occurrence codes; (b) an untouched star carries its original raw variable template re-scoped at its new graph vertex.
+
+`ObjectiveTwoStep.variable_free_after_two_steps` composes this result through TWO actual successive source contractions, with each selected MGU typed in its own genuine diagram scope and each satisfying the explicit variable-valued premise.
+
+## Concrete repeated-template two-edge source: first-step premise is DISCHARGED
+
+`RepeatedSourceVariableShape.principal_global_variableValued` proves that the existing **genuine global principal solution** of `RepeatedOccurrenceFreeRays.δ` is variable-valued. It satisfies both connected graph edges, not merely an abstract toy equation.
+
+`any_first_selected_MGU_variableValued` then applies universal principality: **every mathematical selected principal unifier for EITHER of the two original edges** is automatically variable-valued. There is no assumption about chosen MGU orientation.
+
+`original_open_both` proves the two genuine free ports of the repeated leaf template are bare variables. `either_first_contraction_retains_open_variable_form` consequently proves that after **either possible FIRST genuine source contraction**, and for **every** chosen principal first-edge unifier, both provenance-matched free rays remain bare variables. The result includes one fused and one untouched original leaf occurrence, rather than silently treating them as identically scoped.
+
+## Precisely delimited second step
+
+`both_actual_final_outputs_variableForm_if_second_solvable_by_variables` states the residual condition in the **actual intermediate** diagram's variable scope: if its retained edge admits one variable-valued solution, principality forces the second selected MGU to be variable-valued. The two real terminal free-ray values then necessarily remain bare variables.
+
+That residual condition is deliberately **not** inferred from the original global equation solution without a checked old/new solution transport. The A2 lane has an independently checked one-way output-solution transport and a demonstrated obstruction to naively globally inverting its scope-back map. Its remaining reverse/output-support correspondence should not be silently assumed here.
+
+Even if both terminal outputs are variables, this **does not prove they are distinct**. An arbitrary variable-valued substitution is allowed to identify two old variables. The exact variable-sharing classification across contraction orders remains the falsifiable next step, with a distinguishing external test already available from #76.
+
+## Proof boundary and next step
+
+This is a source-level **variable-shape** result in the objective-prefix, locally ray-injective portion of ES2022, not a proof of unrestricted Lemma 3.17 or Theorem 3.18. It neither claims α-equivalence of final residual stars nor their witness multiplicities. The project continues to distinguish actual occurrence-indexed outputs from the paper's source-template-indexed projection.
+
+Next, prove or disprove that the surviving original edge's genuinely re-scoped equation admits a variable-only solution **for every first MGU** on this fixture. Then inspect whether the two final variable names remain distinct under both orders. The existing heterogeneous `ExternalPairRealisable` criterion gives the necessary and sufficient contextual discriminator for a same-variable pair versus a distinct-variable pair.
+
+## References
+
+- Eng–Seiller, [2022 paper](https://arxiv.org/abs/2207.08465), Defs 2.21–2.23, Lemma 3.17, Thm 3.18.
+- Research Gate [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58) and [A2 #61](https://github.com/synthetic-research/transcendental-syntax/issues/61); [A2 source transport PR #68](https://github.com/synthetic-research/transcendental-syntax/pull/68).
+- Previously merged checked source modules `Paper2022TwoStepOrder`, `RepeatedOccurrenceFreeRays`, `ExternalGroundJointObservation`, and `ExternalOpenPairObservations`.
+
+No `FiniteModel` import, additional axioms, or `sorry`/`admit` are introduced. Build status must be confirmed from the final-head CI run before marking the branch ready.
