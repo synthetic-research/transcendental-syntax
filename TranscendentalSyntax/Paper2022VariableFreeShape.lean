@@ -390,6 +390,50 @@ theorem DiagramOver.ObjectiveTwoStep.variable_free_after_two_steps
     w.second h₁ p₁ hp₁
 
 
+
+/-!
+## Complete contextual behavior, conditional on genuine output support
+
+The earlier #76 theorem proved universality when the two actual
+principal outputs were explicitly identified as two distinct scoped
+variables. The next lemma avoids the need to guess their particular
+names: a proof of bare-variable form and a proof of inequality suffice.
+-/
+
+/-- Variable-shaped but distinct ACTUAL principal free-ray outputs
+jointly realize every pair of heterogeneous external target terms.
+This is a structural sufficient criterion for complete two-port
+contextual independence, not merely port-count preservation. -/
+theorem DiagramOver.PrincipalProblemSolution.externalPair_all_of_variableForms_distinct
+    {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    {δ : DiagramOver Ψ A}
+    (u : δ.PrincipalProblemSolution)
+    (p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hp : ScopedTerm.VariableForm (u.actualisation p))
+    (hq : ScopedTerm.VariableForm (u.actualisation q))
+    (hne : u.actualisation p ≠ u.actualisation q)
+    {W : Type} (a b : ScopedTerm σ W) :
+    u.ExternalPairRealisable p q a b := by
+  cases hleft : u.actualisation p with
+  | app head args =>
+      exact False.elim (by rw [hleft] at hp; exact hp)
+  | var v x =>
+      cases hright : u.actualisation q with
+      | app head args =>
+          exact False.elim (by rw [hright] at hq; exact hq)
+      | var w y =>
+          apply u.externalPair_all_of_distinct_vars p q v w x y
+            hleft hright
+          · intro hpairs
+            apply hne
+            have hv : v = w := hpairs.1
+            have hx : x = y := hpairs.2
+            subst w
+            subst y
+            exact hleft.trans hright.symm
+          · exact a
+          · exact b
+
 namespace RepeatedSourceVariableShape
 
 private abbrev δ := RepeatedOccurrenceFreeRays.δ
