@@ -166,4 +166,161 @@ theorem DiagramOver.paper2022ScopeBack_instance_term
       funext i
       exact ih i
 
+
+/-- A genuine linked ray in the new paper-style source retains the
+selected-MGU-substituted old edge-end term *after* the concrete scope
+back map. Unlike free-port transport, this covers USED link ports. -/
+theorem DiagramOver.paper2022RetainedSide_scopeBack
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount)
+    (side : Bool) :
+    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let w := if side then Δ.diagram.presentation.graph.target e
+      else Δ.diagram.presentation.graph.source e
+    let ray := if side then (Δ.diagram.presentation.map.edge e).right.value
+      else (Δ.diagram.presentation.map.edge e).left.value
+    ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (ScopedTerm.fromTerm w ray) =
+    ScopedTerm.subst u.substitution
+      (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side) := by
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
+  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
+  let w := if side then indices.toFiniteMultigraph.target e
+    else indices.toFiniteMultigraph.source e
+  let t := (c.selectedRay e side).value
+  let n := δ.diagram.presentation.graph.vertexCount
+  let code := ScopeCode.forFin n
+  have hn : 0 < n :=
+    Nat.lt_of_le_of_lt (Nat.zero_le _)
+      (δ.diagram.presentation.graph.source e₀).isLt
+  have hinstance := δ.paper2022InstanceRelabelling_coherentValue
+    hi ho hc e₀ u e side
+  have hcanonical :
+      (if side then (d.presentation.map.edge e).right.value
+        else (d.presentation.map.edge e).left.value) =
+      (ScopedTerm.subst u.substitution
+        (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side)).toSource code := by
+    cases side with
+    | false =>
+        exact δ.canonicalTracedRetainedRay_value
+          hi e₀ indices u.substitution e false
+    | true =>
+        exact δ.canonicalTracedRetainedRay_value
+          hi e₀ indices u.substitution e true
+  have hsource : (if side then (Δ.diagram.presentation.map.edge e).right.value
+      else (Δ.diagram.presentation.map.edge e).left.value) = t := by
+    cases side <;> rfl
+  change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (ScopedTerm.fromTerm w
+        (if side then (Δ.diagram.presentation.map.edge e).right.value
+          else (Δ.diagram.presentation.map.edge e).left.value)) =
+    ScopedTerm.subst u.substitution
+      (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side)
+  rw [hsource]
+  calc
+    ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+        (ScopedTerm.fromTerm w t) =
+      ScopedTerm.changeScopes
+        (fun (_ : Fin indices.vertexCount) k =>
+          ScopedTerm.decodeFiniteCode n hn k)
+        (ScopedTerm.fromTerm w
+          (Term.subst (δ.paper2022VertexInstance e₀ u w) t)) :=
+      δ.paper2022ScopeBack_instance_term e₀ u w t
+    _ = ScopedTerm.changeScopes
+        (fun (_ : Fin indices.vertexCount) k =>
+          ScopedTerm.decodeFiniteCode n hn k)
+        (ScopedTerm.fromTerm w
+          ((ScopedTerm.subst u.substitution
+            (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side)).toSource code)) := by
+        apply congrArg (fun t' : Term σ =>
+          ScopedTerm.changeScopes
+            (fun (_ : Fin indices.vertexCount) k =>
+              ScopedTerm.decodeFiniteCode n hn k)
+            (ScopedTerm.fromTerm w t'))
+        exact hinstance.symm.trans hcanonical
+    _ = ScopedTerm.subst u.substitution
+        (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side) :=
+      ScopedTerm.changeScopes_from_reified n hn w _
+
+/-- The colour-erased old edge-end is the corresponding indexed
+underlying-equation side, with exactly the same original occurrence. -/
+theorem DiagramOver.oldEdgeSideScopedTerm_underlying
+    (δ : DiagramOver Ψ A)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool) :
+    (δ.oldEdgeSideScopedTerm e side).underlying =
+      if side then (δ.underlyingEquation e).rhs
+      else (δ.underlyingEquation e).lhs := by
+  cases side with
+  | false =>
+      exact (ScopedTerm.fromTerm_underlying
+        (δ.diagram.presentation.graph.source e)
+        (δ.diagram.presentation.map.edge e).left.value).symm
+  | true =>
+      exact (ScopedTerm.fromTerm_underlying
+        (δ.diagram.presentation.graph.target e)
+        (δ.diagram.presentation.map.edge e).right.value).symm
+
+/-- Erased retained-edge provenance in the ORIGINAL occurrence scope.
+The chosen principal edge MGU is automatically plain, so we do NOT
+impose a further neutrality hypothesis on the theorem. -/
+theorem DiagramOver.paper2022RetainedSide_erasedScopeBack
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount)
+    (side : Bool) :
+    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let w := if side then Δ.diagram.presentation.graph.target e
+      else Δ.diagram.presentation.graph.source e
+    let ray := if side then (Δ.diagram.presentation.map.edge e).right.value
+      else (Δ.diagram.presentation.map.edge e).left.value
+    ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (ScopedTerm.fromTerm w (Term.underlying ray)) =
+    ScopedTerm.subst u.substitution
+      (if side then (δ.underlyingEquation (indices.edge.forward e).val).rhs
+        else (δ.underlyingEquation (indices.edge.forward e).val).lhs) := by
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let w := if side then Δ.diagram.presentation.graph.target e
+    else Δ.diagram.presentation.graph.source e
+  let ray := if side then (Δ.diagram.presentation.map.edge e).right.value
+    else (Δ.diagram.presentation.map.edge e).left.value
+  have ht := δ.paper2022RetainedSide_scopeBack hi ho hc e₀ u e side
+  have hp := δ.paper2022ScopeBack_plain e₀ u
+  have hu := δ.selectedEdgePrincipal_plain e₀ u
+  change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (ScopedTerm.fromTerm w (Term.underlying ray)) =
+    ScopedTerm.subst u.substitution
+      (if side then (δ.underlyingEquation (indices.edge.forward e).val).rhs
+        else (δ.underlyingEquation (indices.edge.forward e).val).lhs)
+  calc
+    _ = ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+          ((ScopedTerm.fromTerm w ray).underlying) := by
+          rw [ScopedTerm.fromTerm_underlying]
+    _ = (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+          (ScopedTerm.fromTerm w ray)).underlying :=
+            (ScopedTerm.changeScopes_underlying_plain
+              (δ.paper2022ScopeBack e₀ u) hp _).symm
+    _ = (ScopedTerm.subst u.substitution
+          (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side)).underlying :=
+            congrArg ScopedTerm.underlying ht
+    _ = ScopedTerm.subst u.substitution
+          ((δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side).underlying) :=
+            ScopedTerm.underlying_subst_plain u.substitution hu _
+    _ = _ := by
+          rw [δ.oldEdgeSideScopedTerm_underlying]
+
 end TranscendentalSyntax.SourceStellar
