@@ -1,4 +1,3 @@
-import TranscendentalSyntax.TrackBTemplateFanIso
 import TranscendentalSyntax.TrackBExactCensus
 
 /-!
