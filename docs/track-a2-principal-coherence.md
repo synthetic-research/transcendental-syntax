@@ -81,3 +81,35 @@ The comparison is valid under explicitly supplied selected-edge and remainder/ne
 **Prove reverse principal-output factorization under a specified source-respecting quotient, or construct a minimal genuine source diagram showing that the reverse comparison fails.** In particular, test whether free-source variables introduced by the nondeleting `Φ+φ` construction admit extraneous degrees of freedom invisible to the old diagram's principal output.
 
 Keep output occurrence equivalence/multiplicity in Track B; no quotient choice should be imported into Track A without its own source specification. #58 remains the authoritative priority/exit tracker, and #30 the source-fidelity ledger.
+
+
+## Reverse-scope obstruction (new, Lean-verified)
+
+The previously proved one-way principal *output instance* must not be reversed by treating `τ` as a bijective variable renaming. The 2022 nondeleting source construction has a genuine distinction between its merged source star and its retained untouched source stars.
+
+**General theorem.** Suppose a selected contraction leaves any old vertex `old` untouched. Fix any old local variable name `x` and any principal selected-edge substitution `u`, with no fixed-variable hypothesis. Let `S` denote the old-to-new reembedding at the fused source vertex and let
+
+```text
+newFusedTerm  := S(u(old,x))
+newLocalTerm  := var(newVertex(old),x)
+τ(newFusedTerm) = u(old,x) = τ(newLocalTerm).
+```
+
+The two new terms are distinct **as new-scoped syntax**: the first is a term whose variables all belong to the fused vertex (or an application of constructors), whereas the second is a variable at the untouched vertex. `paper2022OldReembed_ne_untouchedVar` proves this disjointness without assuming either term is present as a free source ray.
+
+`paper2022ScopeBack_not_injective` therefore proves `¬ Function.Injective (ScopedTerm.changeScopes τ)`. `paper2022ScopeBack_no_global_reverse` additionally refutes the existence of any old-to-new substitution `κ` with `κ ∘ τ = id` **on every new-scoped term**.
+
+**Concrete nonvacuous source fixture.** The already certified connected three-vertex/two-edge `RepeatedOccurrenceFreeRays.δ` uses equal source templates at two distinct leaf occurrences. The new `RepeatedOccurrenceFreeRays.selectedFirstPrincipal` is a fully **explicit** principal unifier of edge 0, with substitution
+
+```text
+u((0,0)) = var(1,0)
+u((v,x)) = var(v,x)    for all other (v,x).
+```
+
+Its solution equality and its **universal factorization property** are Lean-checked. Vertex 2 remains untouched by the first contraction. `RepeatedOccurrenceFreeRays.concrete_scopeBack_not_injective` then instantiates the general noninjectivity theorem with an actual connected source fixture and an actual selected principal unifier (not merely `∃u` or an arbitrary unifier).
+
+**Verification:** [Lean CI run 39273123682](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39273123682), code commit `dfae75a3bd87e1781f8c63cb4bb9fc75311f423f`. Root build, lint, axiom audit, import boundary and certified bridge passed.
+
+**Logical boundary:** The equality `τ(newFusedTerm) = τ(newLocalTerm)` occurs in the **ambient new term algebra**. The constructed `newFusedTerm` need not be a ray in the actual fused source star, let alone a *free* ray. This is therefore a no-go result for **global inversion of τ**, *not* a source-level counterexample to reverse **principal free-output factorization** or to the published fusion–actualisation equality. These stronger results remain unproved and unrefuted here.
+
+**Next Gate A2 question:** Specify the support of the *actual principal free-ray family*, including correlations among multiple outputs, and prove a restricted reverse factorization or produce a counterexample witnessed by **real free-ray occurrences**. Never quotient away repeated occurrences or the output family’s sharing structure simply to regain invertibility.
