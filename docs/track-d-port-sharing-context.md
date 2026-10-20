@@ -1,5 +1,8 @@
 # Track D — Portwise alpha summaries and distinguishing contexts (Issue #64)
 
+> **October 20 integration checkpoint:** Track D is now consolidated on `main` at `f44b6529` (PR #69 branch head initially `9454104b`); both Lean fixtures live in `Calibration/`, and `docs/module-roles.tsv` registers them as source-calibration modules. Earlier verification claims below refer to their original branch commits. The final general exhaustion and non-factorization proofs still require a successful CI run on the reorganized head. The original 73-commit development is retained at `backup/track-d-before-main-rebase-20261020`.
+
+
 **Research gate:** #58 B1.2/D. **Evidence classification:** candidate interface falsification by source-level equation reasoning, with the accompanying Lean theorem; **not** yet a stellar-execution/orthogonality counterexample.
 
 ## Specific falsifiable claim
@@ -25,7 +28,7 @@ Choose the connected three-occurrence graph with the central star linked to the 
 | `Φ` | `p(X)=p(a)` | `q(X)=q(b)` | impossible: `a≠b` |
 | `Ψ` | `p(X)=p(a)` | `q(Y)=q(b)` | `X↦a, Y↦b` |
 
-The formal source-equation theorem is in [`ContextualPortSharing.lean`](../TranscendentalSyntax/ContextualPortSharing.lean), using the existing `SourceStellar.Term` and `ScopedEquation.Satisfied`, not the legacy `FiniteModel` unifier.
+The formal source-equation theorem is in [`ContextualPortSharing.lean`](../Calibration/ContextualPortSharing.lean), using the existing `SourceStellar.Term` and `ScopedEquation.Satisfied`, not the legacy `FiniteModel` unifier.
 
 ## Exact theorem scope
 
@@ -38,7 +41,7 @@ This **refutes a candidate contextual interface for the observation of joint equ
 
 ## Source-diagram lift — second formal result
 
-[`ContextualDiagramTest.lean`](../TranscendentalSyntax/ContextualDiagramTest.lean) now constructs **the actual three-occurrence source diagrams**, not merely their equation families. The same Boolean-parametrized ambient signature contains the central star and the two ground test stars; there are exactly two selected edges. The source calculus is unmodified.
+[`ContextualDiagramTest.lean`](../Calibration/ContextualDiagramTest.lean) now constructs **the actual three-occurrence source diagrams**, not merely their equation families. The same Boolean-parametrized ambient signature contains the central star and the two ground test stars; there are exactly two selected edges. The source calculus is unmodified.
 
 The proofs establish:
 
