@@ -382,6 +382,7 @@ private def arithmeticSolution : V → Nat → ScopedTerm σ V :=
 
 /-- Check each actual source-occurrence equation; the proof uses the
 graph's true linked rays, not a substituted external equation list. -/
+set_option linter.unusedSimpArgs false in
 theorem arithmeticSolution_solves :
     ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
       ScopedEquation.Satisfied arithmeticSolution (δ.underlyingEquation e) := by
@@ -408,13 +409,12 @@ theorem arithmeticSolution_solves :
       ScopedTerm.fromTerm, Term.underlying, ScopedTerm.subst,
       arithmeticSolution, closed, zero, suc, one, two, three, four]
     all_goals
-      constructor
-      · rfl
-      · apply heq_of_eq
-        funext i
-        first
-        | exact Fin.elim0 i
-        | (have hi : i = (0 : Fin 1) := Fin.eq_zero i; subst i; rfl)
+      repeat (first
+        | rfl
+        | apply congrArg (ScopedTerm.app (.plain 1 : Head σ))
+        | apply congrArg (ScopedTerm.app (.plain 2 : Head σ))
+        | funext i
+        | exact Fin.elim0 i)
 
 /-- The concrete paper addition diagram has a genuine whole-problem
 solution and is 2022-correct under its source definition. -/
