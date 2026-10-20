@@ -3407,4 +3407,82 @@ theorem sharedTemplateSimpleHasNoCorrectSaturatedClass :
   exact sharedNotCorrect2022 hc
 
 
+/-!
+## Principal ground-c output under template-simple global saturation
+
+This is a stronger chosen source-calibration carrier than the preceding
+ray-injective one: its admitted classes must be saturated against the
+literal template-simple diagram fragment. A qualified class must also
+be correct and have an actual principal/free-ray witness of ground c.
+
+Existence of this *chosen* output-indexed carrier is meaningful before
+its identification with the full published 2022 execution family.
+-/
+
+/-- Restrict 2022-style saturated diagram classes to the source-checked
+principal residual c, without counting alternative principal solutions
+or raw presentations as distinct output indices. -/
+def TemplateQualifiedGroundCClass (share : Bool)
+    (d : SourceDiagram (quotientOfRaw (ambient share)) C) : Prop :=
+  ContextualTemplateSimpleSaturated share d ∧ d.correct2022 ∧
+    ∃ δ : DiagramOver (quotientOfRaw (ambient share)) C,
+      sourceDiagramOf δ = d ∧
+      ∃ (u : δ.PrincipalProblemSolution) (w : δ.FreeRayWitness),
+        u.actualiseAt w = ScopedTerm.fromTerm w.port.vertex c
+
+/-- The independent-variable complete diagram is qualified even in
+the template-simple source domain. Its output is the actual free c-ray
+under the explicitly proved principal whole-equation solution. -/
+theorem independentTemplateQualifiedGroundC :
+    TemplateQualifiedGroundCClass false
+      (sourceDiagramOf (diagram false)) := by
+  have h := independentCanonicalQualifiedGroundC
+  exact ⟨canonicalContextualTemplateSimpleSaturated false,
+    h.2.1, h.2.2⟩
+
+/-- Exactly one source diagram class can have the template-simple,
+globally saturated, principal ground-c qualification on the
+independent side; this census ranges over all source diagram classes. -/
+theorem independentTemplateQualifiedExactlyOne :
+    ∃ d : SourceDiagram (quotientOfRaw (ambient false)) C,
+      TemplateQualifiedGroundCClass false d ∧
+      ∀ e : SourceDiagram (quotientOfRaw (ambient false)) C,
+        TemplateQualifiedGroundCClass false e → e = d := by
+  refine ⟨sourceDiagramOf (diagram false),
+    independentTemplateQualifiedGroundC, ?_⟩
+  intro e he
+  exact allContextualTemplateSaturatedClassesAreCanonical false e he.1
+
+/-- No shared-variable source class can qualify under the
+template-simple 2022-style diagram admissibility and saturation
+predicate: the unique saturated class has inconsistent p/q equations. -/
+theorem sharedTemplateQualifiedGroundCEmpty :
+    ¬ ∃ d : SourceDiagram (quotientOfRaw (ambient true)) C,
+      TemplateQualifiedGroundCClass true d := by
+  rintro ⟨d, hd⟩
+  have hcanon := allContextualTemplateSaturatedClassesAreCanonical true d hd.1
+  have hcorrect := hd.2.1
+  rw [hcanon] at hcorrect
+  exact sharedNotCorrect2022 hcorrect
+
+/-- Explicit non-factorization for a principal-output-qualified
+template-simple SOURCE observation, not published 2022 Ex or ⊥₁. -/
+theorem templateQualifiedGroundCNotPredictableFromPortwiseShape :
+    ¬ ∃ predict : Star σ 3 → Prop,
+      ∀ share : Bool,
+        ((∃ d : SourceDiagram (quotientOfRaw (ambient share)) C,
+              TemplateQualifiedGroundCClass share d) ↔
+          predict (lossyPortwiseShape (centre share))) := by
+  rintro ⟨predict, hpredict⟩
+  have hIndependent :
+      predict (lossyPortwiseShape (centre false)) :=
+    (hpredict false).mp
+      ⟨sourceDiagramOf (diagram false), independentTemplateQualifiedGroundC⟩
+  have hShared : predict (lossyPortwiseShape (centre true)) := by
+    rw [sourceCentresHaveSameLossyPortwiseShape]
+    exact hIndependent
+  exact sharedTemplateQualifiedGroundCEmpty
+    ((hpredict true).mpr hShared)
+
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
