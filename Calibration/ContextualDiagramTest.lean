@@ -3613,4 +3613,82 @@ theorem saturatedTemplatePortProjectionInjective (share : Bool)
   rfl
 
 
+/-!
+## Every saturated representative has the same ground-c actualisation
+
+This closes the representative-change issue *for the p/q fixture*:
+arbitrary vertex and edge reindexing, edge reversal and bijective raw
+alpha presentations cannot change the source value of any free ray in
+a globally saturated template-simple diagram.
+
+The result follows from the source quotient's labelled isomorphism,
+uniqueness of the canonical free port and the raw-presentation lemma
+saying the centre's third ray is always the ground neutral c.
+-/
+
+/-- In EVERY representative of a globally saturated template-simple
+p/q source diagram, each actual free-ray witness denotes the ground
+neutral c ray. This uses source isomorphism and an explicit raw-alpha
+representative lemma; it is not a choice of principal MGU or a 2022 Ex
+definition. -/
+theorem saturatedTemplateEveryFreeRayValueIsC (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hs : ContextualTemplateSimpleSaturated share (sourceDiagramOf ε))
+    (w : ε.FreeRayWitness) :
+    w.ray.value = c := by
+  have hclass : sourceDiagramOf ε = sourceDiagramOf (diagram share) :=
+    allContextualTemplateSaturatedClassesAreCanonical share
+      (sourceDiagramOf ε) hs
+  obtain ⟨h⟩ : Nonempty (DiagramOverIso ε (diagram share)) :=
+    Quotient.exact hclass
+  have hfree : FreePort (diagram share)
+      (mapRayPort h.vertex w.port) :=
+    (freePort_iso_iff h w.port).mp w.free
+  have hcanon : mapRayPort h.vertex w.port =
+      (⟨(0 : Fin 3), 2⟩ :
+        RayPort (diagram share).diagram.presentation.graph) :=
+    onlyCFree share (mapRayPort h.vertex w.port) hfree
+  have hv : h.vertex.forward w.port.vertex = (0 : Fin 3) := by
+    exact congrArg RayPort.vertex hcanon
+  have hpos : w.port.position = 2 := by
+    have hx := congrArg RayPort.position hcanon
+    exact hx
+  have hlabel : ε.diagram.presentation.map.vertex w.port.vertex = 0 := by
+    have hh := h.starLabel w.port.vertex
+    change ε.diagram.presentation.map.vertex w.port.vertex =
+      (h.vertex.forward w.port.vertex).val at hh
+    rw [hv] at hh
+    exact hh
+  have hrpos : w.ray.index.val = 2 :=
+    w.position_eq.trans hpos
+  let r : IndexedRay ε.raw 0 := hlabel ▸ w.ray
+  have hindex : r.index.val = 2 := by
+    cases hlabel
+    exact hrpos
+  have hvalue : r.value = w.ray.value := by
+    cases hlabel
+    rfl
+  exact hvalue.symm.trans (anyPresentationC share ε r hindex)
+
+/-- Source Definition 2.23's actualisation of ANY principal whole-
+equation solution in ANY saturated template-simple representative is
+the unchanged ground c term, scoped at that representative's free
+vertex. In the shared-variable ambient there can be no such principal
+solution; in the independent ambient the statement is nonvacuous. -/
+theorem saturatedTemplateEveryPrincipalActualisesC (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hs : ContextualTemplateSimpleSaturated share (sourceDiagramOf ε))
+    (u : ε.PrincipalProblemSolution) (w : ε.FreeRayWitness) :
+    u.actualiseAt w = ScopedTerm.fromTerm w.port.vertex c := by
+  have hc := saturatedTemplateEveryFreeRayValueIsC share ε hs w
+  change ScopedTerm.subst u.substitution
+    (ScopedTerm.fromTerm w.port.vertex w.ray.value) =
+    ScopedTerm.fromTerm w.port.vertex c
+  rw [hc]
+  simp [c, ScopedTerm.fromTerm, ScopedTerm.subst]
+  all_goals
+    apply congrArg (ScopedTerm.app (.plain 4))
+    funext i
+    exact Fin.elim0 i
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
