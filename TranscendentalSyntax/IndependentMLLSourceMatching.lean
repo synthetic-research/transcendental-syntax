@@ -182,6 +182,55 @@ theorem mismatched_locations_not_dual {n : Nat}
     omega
   exact hv (Fin.ext hval)
 
+/-- Rigid-location stability for a negative computational ray on
+the LEFT of the freshly scoped Dual equation. -/
+private theorem source_negative_even_location_stable {n : Nat}
+    (v : Fin n) (path : PathTerm)
+    (θ : Nat → SourceStellar.Term computationalSignature) :
+    sourceCRayLocation?
+      (SourceStellar.Term.subst θ
+        (SourceStellar.Term.rename (fun x => 2 * x)
+          (ComputationalPolarity.negative.colourSource
+            (⟨v, path⟩ : LocatedPathTerm n)))) =
+      some (5 + v.val) := by
+  rfl
+
+/-- Rigid-location stability for a positive computational ray on
+the RIGHT, after the source Dual polarity reversal. -/
+private theorem source_positive_odd_location_stable {n : Nat}
+    (w : Fin n) (path : PathTerm)
+    (θ : Nat → SourceStellar.Term computationalSignature) :
+    sourceCRayLocation?
+      (SourceStellar.Term.subst θ
+        (SourceStellar.Term.opposite
+          (SourceStellar.Term.rename (fun x => 2 * x + 1)
+            (ComputationalPolarity.positive.colourSource
+              (⟨w, path⟩ : LocatedPathTerm n))))) =
+      some (5 + w.val) := by
+  rfl
+
+/-- Dual matching cannot cross distinct rigid location symbols when
+the negative ray is on the LEFT and the positive ray on the RIGHT.
+This reverse orientation is needed because an undirected dependency
+edge may be represented with either source/target orientation. -/
+theorem mismatched_locations_not_dual_reversed {n : Nat}
+    (v w : Fin n) (hv : v ≠ w)
+    (leftPath rightPath : PathTerm) :
+    ¬ SourceStellar.Dual computationalSelected
+      (ComputationalPolarity.negative.colourSource
+        (⟨v, leftPath⟩ : LocatedPathTerm n))
+      (ComputationalPolarity.positive.colourSource
+        (⟨w, rightPath⟩ : LocatedPathTerm n)) := by
+  intro h
+  obtain ⟨_, _, θ, hEq⟩ := h
+  have hTags := congrArg sourceCRayLocation? hEq
+  rw [source_negative_even_location_stable v leftPath θ,
+      source_positive_odd_location_stable w rightPath θ] at hTags
+  have hval : v.val = w.val := by
+    have hnum : 5 + v.val = 5 + w.val := Option.some.inj hTags
+    omega
+  exact hv (Fin.ext hval)
+
 /-- Exact source matching classification for the computational
 axiom-versus-root-cut interface: an addressed +c axiom ray can match
 a -c root-cut ray if and only if they name the *same* source
