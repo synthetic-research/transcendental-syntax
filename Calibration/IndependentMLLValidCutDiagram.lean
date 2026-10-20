@@ -1794,57 +1794,6 @@ def anyRayInjectiveEmbedsComplete
     rfl
   rayLink := edgeToComplete_preservesLink ε
 
-/-- Sufficient structural rigidity for uniqueness of saturated
-ray-injective diagrams: every diagram embeds into the independent
-three-vertex path, and this path is saturated in the RESTRICTED
-source domain. Thus any other restricted saturated diagram must
-be the SAME source-diagram quotient class by mutual extensions.
-This statement is about the source diagram CLASS, not execution
-multiplicity across other correctness filters/carriers. -/
-theorem restrictedSaturated_unique
-    (d : RayInjectiveDiagram (quotientOfRaw Φ) computationalSelected)
-    (hd : RayInjectiveSaturated d) :
-    d.val = restrictedDiagram.val := by
-  obtain ⟨ε, hε⟩ :
-      ∃ ε : DiagramOver (quotientOfRaw Φ) computationalSelected,
-        sourceDiagramOf ε = d.val := by
-    refine Quotient.inductionOn d.val (fun ε => ?_) 
-    exact ⟨ε, rfl⟩
-  have hi : DiagramRayInjective ε := by
-    have h := d.property
-    rw [← hε] at h
-    exact h
-  have ext : RayInjectiveExtension d restrictedDiagram := by
-    change SourceExtension d.val (sourceDiagramOf δ)
-    exact ⟨ε, δ, hε, rfl,
-      ⟨anyRayInjectiveEmbedsComplete ε hi⟩⟩
-  have back := hd restrictedDiagram ext
-  obtain ⟨δ₀, ε₀, hOld, hNew, ⟨f⟩⟩ := back
-  have iso : Nonempty (DiagramOverIso δ₀ ε₀) := by
-    have injectiveOld : DiagramRayInjective δ₀ := by
-      have h : (sourceDiagramOf δ₀).rayInjective := by
-        rw [hOld]
-        exact restrictedDiagram.property
-      exact h
-    obtain ⟨b⟩ : Nonempty (DiagramEmbedding δ δ₀) :=
-      sourceExtension_all_presentations
-        (sourceExtension_refl (sourceDiagramOf δ)) δ δ₀ rfl hOld
-    have composite : DiagramEmbedding δ ε₀ := b.trans f
-    have hε0 : DiagramRayInjective ε₀ := by
-      have h : (sourceDiagramOf ε₀).rayInjective := by
-        rw [hNew]
-        exact d.property
-      exact h
-    exact incidence_complete_embedding_is_iso composite
-      (extensionLeftEdgeIsOld composite hε0)
-      (extensionRightEdgeIsOld composite hε0)
-  obtain ⟨isomorphism⟩ := iso
-  calc
-    d.val = sourceDiagramOf ε₀ := hNew.symm
-    _ = sourceDiagramOf δ₀ :=
-      (sourceDiagram_eq_of_iso isomorphism).symm
-    _ = restrictedDiagram.val := hOld
-
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
@@ -2095,6 +2044,57 @@ theorem restrictedSaturated : RayInjectiveSaturated restrictedDiagram := by
   change SourceExtension next.val restrictedDiagram.val
   rw [← heq]
   exact sourceExtension_refl next.val
+
+/-- Sufficient structural rigidity for uniqueness of saturated
+ray-injective diagrams: every diagram embeds into the independent
+three-vertex path, and this path is saturated in the RESTRICTED
+source domain. Thus any other restricted saturated diagram must
+be the SAME source-diagram quotient class by mutual extensions.
+This statement is about the source diagram CLASS, not execution
+multiplicity across other correctness filters/carriers. -/
+theorem restrictedSaturated_unique
+    (d : RayInjectiveDiagram (quotientOfRaw Φ) computationalSelected)
+    (hd : RayInjectiveSaturated d) :
+    d.val = restrictedDiagram.val := by
+  obtain ⟨ε, hε⟩ :
+      ∃ ε : DiagramOver (quotientOfRaw Φ) computationalSelected,
+        sourceDiagramOf ε = d.val := by
+    refine Quotient.inductionOn d.val (fun ε => ?_) 
+    exact ⟨ε, rfl⟩
+  have hi : DiagramRayInjective ε := by
+    have h := d.property
+    rw [← hε] at h
+    exact h
+  have ext : RayInjectiveExtension d restrictedDiagram := by
+    change SourceExtension d.val (sourceDiagramOf δ)
+    exact ⟨ε, δ, hε, rfl,
+      ⟨anyRayInjectiveEmbedsComplete ε hi⟩⟩
+  have back := hd restrictedDiagram ext
+  obtain ⟨δ₀, ε₀, hOld, hNew, ⟨f⟩⟩ := back
+  have iso : Nonempty (DiagramOverIso δ₀ ε₀) := by
+    have injectiveOld : DiagramRayInjective δ₀ := by
+      have h : (sourceDiagramOf δ₀).rayInjective := by
+        rw [hOld]
+        exact restrictedDiagram.property
+      exact h
+    obtain ⟨b⟩ : Nonempty (DiagramEmbedding δ δ₀) :=
+      sourceExtension_all_presentations
+        (sourceExtension_refl (sourceDiagramOf δ)) δ δ₀ rfl hOld
+    have composite : DiagramEmbedding δ ε₀ := b.trans f
+    have hε0 : DiagramRayInjective ε₀ := by
+      have h : (sourceDiagramOf ε₀).rayInjective := by
+        rw [hNew]
+        exact d.property
+      exact h
+    exact incidence_complete_embedding_is_iso composite
+      (extensionLeftEdgeIsOld composite hε0)
+      (extensionRightEdgeIsOld composite hε0)
+  obtain ⟨isomorphism⟩ := iso
+  calc
+    d.val = sourceDiagramOf ε₀ := hNew.symm
+    _ = sourceDiagramOf δ₀ :=
+      (sourceDiagram_eq_of_iso isomorphism).symm
+    _ = restrictedDiagram.val := hOld
 
 /-- The free-port proofs can be packaged as genuine indexed
 source free-ray witnesses, including exact raw star lookup and ray
