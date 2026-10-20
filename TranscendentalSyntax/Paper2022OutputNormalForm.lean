@@ -191,9 +191,12 @@ theorem DiagramOver.paper2022Principal_actualisation_fusedNormalForm
           δ.paper2022LiftRemainder_term e₀ u r.substitution _
     _ = δ.paper2022OldReembed e₀
           (ScopedTerm.subst r.substitution
-            (ScopedTerm.subst u.substitution (δ.freeRayTerm p))) := by
-            rw [δ.paper2022ScopeBack_actualFreeRay hi ho hc e₀ u p]
-    _ = _ := by
-          rw [δ.afterEquationFusion_actualisation e₀ u r p]
+            (ScopedTerm.subst u.substitution (δ.freeRayTerm p))) :=
+          congrArg (fun t => δ.paper2022OldReembed e₀
+            (ScopedTerm.subst r.substitution t))
+            (δ.paper2022ScopeBack_actualFreeRay hi ho hc e₀ u p)
+    _ = _ := congrArg (δ.paper2022OldReembed e₀)
+      (DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
+        δ e₀ u r p).symm
 
 end TranscendentalSyntax.SourceStellar
