@@ -905,6 +905,7 @@ private theorem canonicalCentreCannotDual (share : Bool)
     rcases hd with ⟨hselectedLeft, hselectedRight, θ, h⟩
     simp [plusP, plusQ, c, Term.rename, Term.subst,
       Term.opposite, Head.opposite] at h
+  all_goals
     first
     | exact cIsUnselected hselectedLeft
     | exact cIsUnselected hselectedRight
