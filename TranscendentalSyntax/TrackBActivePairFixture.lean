@@ -144,6 +144,9 @@ def activePresented (first : Bool) :
   presentation := ⟨graph, activeGraphMap first⟩
   connected := (diagram true).diagram.connected
   rayLinksSimple := by
+    change SimpleRayLinks
+      (⟨graph, activeGraphMap first⟩ :
+        DiagramPresentation activeRaw activeColours)
     constructor
     · intro e
       have hz : e = (0 : Fin 1) := Fin.ext (by have bound := e.isLt; change e.val < 1 at bound; omega)
@@ -161,6 +164,9 @@ def activeDiagram (first : Bool) :
 
 theorem activeDiagram_templateSimple (first : Bool) :
     TemplateSimpleRayLinks (activeDiagram first).diagram.presentation := by
+  change TemplateSimpleRayLinks
+    (⟨graph, activeGraphMap first⟩ :
+      DiagramPresentation activeRaw activeColours)
   constructor
   · intro e
     have he : e = (0 : Fin 1) := Fin.ext (by have hb := e.isLt; change e.val < 1 at hb; omega)
