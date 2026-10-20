@@ -65,3 +65,4 @@ import TranscendentalSyntax.TrackBTwoEdgeConnectivity
 import TranscendentalSyntax.TrackBTemplateFanIso
 import TranscendentalSyntax.TrackBLinkIncidence
 import TranscendentalSyntax.TrackBTemplateExactCensus
+import TranscendentalSyntax.TrackBTemplateFanFreePort
