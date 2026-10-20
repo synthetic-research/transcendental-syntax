@@ -606,4 +606,21 @@ theorem alternate_principal_right :
       (ScopedTerm.var (1 : Fin 3) 1 : ScopedTerm σ (Fin 3)) := by
   exact (alternatePrincipal.actualisation_witness freeRayRight).trans (by rfl)
 
+
+/-- The genuine principal solution of the connected repeated-template
+source diagram always returns a bare variable at each scoped input.
+The private presentation of this explicit witness is unfolded here,
+inside its defining namespace, without exporting private MGU details. -/
+theorem principal_variable_image (v : Fin 3) (x : Nat) :
+    ∃ w y, principal.substitution v x =
+      (ScopedTerm.var w y : ScopedTerm σ (Fin 3)) := by
+  classical
+  change ∃ w y, μ v x = (ScopedTerm.var w y : ScopedTerm σ (Fin 3))
+  unfold μ
+  split
+  · exact ⟨1, 0, rfl⟩
+  · split
+    · exact ⟨1, 1, rfl⟩
+    · exact ⟨v, x, rfl⟩
+
 end TranscendentalSyntax.SourceStellar.RepeatedOccurrenceFreeRays
