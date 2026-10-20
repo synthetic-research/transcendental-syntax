@@ -172,20 +172,23 @@ theorem relabelAtPreservedSource_actualiseAt
     (u.relabelAtPreservedSource π hp).actualiseAt
       (w.relabelAtPreservedSource π hp) = u.actualiseAt w := rfl
 
-/-- Concrete contextual statement: for ANY newly adjoined raw star,
-every valid diagram over the resulting Φ+φ inventory is mapped to a
-diagram with equal correctness and the same ray-port inventory.
-No saturation assumption is slipped into this theorem. -/
-theorem context_star_source_observations_equivariant
+/-- For any added raw context star, even a diagram that uses the
+new star can be relabelled under the extended negative-source swap.
+We explicitly require the chosen raw representative to be the
+literal adjoined inventory; an arbitrary alpha-quotient
+representative need not be invariant under the same index map. -/
+theorem context_star_correct2022_equivariant
     (context : RawStar σ)
     (d : DiagramOver
-      (quotientOfRaw (sourceIndicesWithFusedStar Φ context)) C) :
-    let h : ∀ i, d.raw (swapUnderContext i) = d.raw i := by
-      -- This implication is not automatic for a different raw
-      -- representative, so the theorem requires a chosen raw source.
-      sorry
-    (d.relabelAtPreservedSource swapUnderContext h).correct2022 ↔
-      d.correct2022 := by
-  exact relabelAtPreservedSource_correct2022_iff _ _ _
+      (quotientOfRaw (sourceIndicesWithFusedStar Φ context)) C)
+    (hraw : d.raw = sourceIndicesWithFusedStar Φ context) :
+    ∃ hp : ∀ i, d.raw (swapUnderContext i) = d.raw i,
+      (DiagramOver.relabelAtPreservedSource d swapUnderContext hp).correct2022 ↔
+        d.correct2022 := by
+  have hp : ∀ i, d.raw (swapUnderContext i) = d.raw i := by
+    intro i
+    rw [hraw]
+    exact swapUnderContext_preserves_raw context i
+  exact ⟨hp, relabelAtPreservedSource_correct2022_iff d _ hp⟩
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
