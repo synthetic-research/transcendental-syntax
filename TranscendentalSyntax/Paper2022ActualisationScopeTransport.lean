@@ -121,4 +121,74 @@ theorem DiagramOver.actualisation_changeScopes_of_naturality
   rw [ScopedTerm.changeScopes_subst_naturality τ
     ν.substitution u.substitution hnatural, hraw p]
 
+
+/-- The concrete back-transport for the nondeleting 2022 residual.
+Fused rays have already been reified using the OLD occurrence code,
+whereas untouched raw source stars still carry their own local names.
+The latter therefore require the selected-edge MGU in the map. -/
+noncomputable def DiagramOver.paper2022ScopeBack
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
+    Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) := by
+  have hn : 0 < δ.diagram.presentation.graph.vertexCount :=
+    Nat.lt_of_le_of_lt (Nat.zero_le _)
+      (δ.diagram.presentation.graph.source e₀).isLt
+  exact fun w x =>
+    match (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w with
+    | .inr _ => ScopedTerm.decodeFiniteCode _ hn x
+    | .inl old => u.substitution old.val x
+
+/-- At the fused star the chosen Nat encoding decodes to exactly its
+old occurrence and local name. Repeated source templates remain distinct. -/
+theorem DiagramOver.paper2022ScopeBack_fused_var
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (v : Fin δ.diagram.presentation.graph.vertexCount) (x : Nat) :
+    δ.paper2022ScopeBack e₀ u
+      ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+        (.inr ()))
+      ((ScopeCode.forFin δ.diagram.presentation.graph.vertexCount).encode v x) =
+        ScopedTerm.var v x := by
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  have hw : indices.vertex.forward (indices.vertex.backward (.inr ())) =
+      (.inr () : δ.diagram.presentation.graph.ContractedVertices e₀) :=
+    indices.vertex.rightInv (.inr ())
+  have hn : 0 < δ.diagram.presentation.graph.vertexCount :=
+    Nat.lt_of_le_of_lt (Nat.zero_le _)
+      (δ.diagram.presentation.graph.source e₀).isLt
+  unfold DiagramOver.paper2022ScopeBack
+  simp only [hw]
+  exact ScopedTerm.decodeFiniteCode_encoded
+    δ.diagram.presentation.graph.vertexCount hn v x
+
+/-- At an untouched vertex, the correct back-transport applies the
+selected substitution in the old scope; source templates are NOT
+replaced by the fused star's pre-substituted terms. -/
+theorem DiagramOver.paper2022ScopeBack_untouched_var
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (old : {v : Fin δ.diagram.presentation.graph.vertexCount //
+      v ≠ δ.diagram.presentation.graph.source e₀ ∧
+      v ≠ δ.diagram.presentation.graph.target e₀})
+    (x : Nat) :
+    δ.paper2022ScopeBack e₀ u
+      ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+        (.inl old)) x = u.substitution old.val x := by
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  have hw : indices.vertex.forward (indices.vertex.backward (.inl old)) =
+      (.inl old : δ.diagram.presentation.graph.ContractedVertices e₀) :=
+    indices.vertex.rightInv (.inl old)
+  unfold DiagramOver.paper2022ScopeBack
+  simp only [hw]
+
 end TranscendentalSyntax.SourceStellar
