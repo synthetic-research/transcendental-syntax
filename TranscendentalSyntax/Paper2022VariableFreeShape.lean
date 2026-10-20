@@ -207,7 +207,8 @@ theorem ScopedTerm.variableSkeleton_subst_of_variableValued
   induction t with
   | var v x =>
       cases hval : θ v x with
-      | var w y => rfl
+      | var w y =>
+          simpa only [ScopedTerm.subst, hval, ScopedTerm.VariableSkeleton]
       | app head args =>
           have impossible : False := by
             have hh := hθ v x
@@ -340,9 +341,9 @@ theorem DiagramOver.paper2022VariableFree_forward
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
     (hp : ScopedTerm.VariableForm (δ.freeRayTerm p)) :
     ScopedTerm.VariableForm
-      ((δ.objectivePaper2022InstanceResidualDiagramOver
+      ((δ.contractEdge
           hi ho hc e u).freeRayTerm
-        ((δ.paper2022RealFreePortIso hi ho hc e u).forward p)) := by
+        ((δ.contractEdgeFreePortIso hi ho hc e u).forward p)) := by
   classical
   rcases δ.paper2022AllForward_freeRayTerm hi ho hc e u p with
     ⟨_, hvalue⟩ | ⟨_, hvalue⟩
@@ -366,12 +367,12 @@ on the real surviving edge. This is independent of MGU choices
 except for the explicit variable-valued hypotheses, and retains
 original free-ray occurrence identity via the composed source
 free-port isomorphism. -/
-theorem DiagramOver.ObjectiveTwoStep.variable_free_after_two_steps
+theorem DiagramOver.TwoStepContraction.variable_free_after_two_steps
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep h e₀ e₁ hne)
+    (w : δ.TwoStepContraction h e₀ e₁ hne)
     (h₀ : ScopedTerm.VariableValued w.first.substitution)
     (h₁ : ScopedTerm.VariableValued w.second.substitution)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
@@ -379,7 +380,7 @@ theorem DiagramOver.ObjectiveTwoStep.variable_free_after_two_steps
     ScopedTerm.VariableForm
       (w.finalDiagram.freeRayTerm (w.freePortIso.forward p)) := by
   let p₁ :=
-    (δ.paper2022RealFreePortIso
+    (δ.contractEdgeFreePortIso
       h.rayInjective h.prefixOnly h.correct e₀ w.first).forward p
   have hp₁ := δ.paper2022VariableFree_forward
     h.rayInjective h.prefixOnly h.correct e₀ w.first h₀ p hp
@@ -453,12 +454,7 @@ theorem principal_global_variableValued :
       RepeatedOccurrenceFreeRays.principal.substitution := by
   classical
   intro v x
-  change ScopedTerm.VariableForm
-    (if v = (0 : Fin 3) ∧ x = 0 then
-        (ScopedTerm.var (1 : Fin 3) 0)
-     else if v = (2 : Fin 3) ∧ x = 0 then
-        (ScopedTerm.var (1 : Fin 3) 1)
-     else ScopedTerm.var v x)
+  dsimp [RepeatedOccurrenceFreeRays.principal]
   split <;> (try split) <;> trivial
 
 /-- EVERY selected-edge principal MGU for EITHER original edge of
@@ -522,11 +518,11 @@ abstract first-order equation-list statement. -/
 theorem either_first_contraction_retains_open_variable_form
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
-    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver
+    let Δ := δ.contractEdge
       RepeatedOccurrenceFreeRays.rayInjective
       TwoStepRepeatedFixture.objective_prefix
       RepeatedOccurrenceFreeRays.correct2022 e u
-    let portIso := δ.paper2022RealFreePortIso
+    let portIso := δ.contractEdgeFreePortIso
       RepeatedOccurrenceFreeRays.rayInjective
       TwoStepRepeatedFixture.objective_prefix
       RepeatedOccurrenceFreeRays.correct2022 e u
@@ -559,7 +555,7 @@ using old-scope MGU existence or a globally invertible scope map. -/
 theorem both_actual_final_outputs_variableForm_if_second_solvable_by_variables
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready e₀ e₁ hne)
+    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready e₀ e₁ hne)
     (θ : Fin w.middle.diagram.presentation.graph.vertexCount →
        Nat → ScopedTerm _ (Fin w.middle.diagram.presentation.graph.vertexCount))
     (hs : ScopedEquation.Satisfied θ
@@ -585,7 +581,7 @@ not confuse free-port nonidentification with term-value independence. -/
 def TerminalOpenPairIndependent
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready e₀ e₁ hne) :
+    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready e₀ e₁ hne) :
     Prop :=
   ScopedTerm.VariableForm
       (w.finalDiagram.freeRayTerm (w.freePortIso.forward left)) ∧
@@ -603,7 +599,7 @@ constructed unconditionally and evaluates to its actual raw output. -/
 theorem terminal_external_pair_universal_of_independent
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready e₀ e₁ hne)
+    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready e₀ e₁ hne)
     (hs : TerminalOpenPairIndependent w)
     {W : Type} (a b : ScopedTerm _ W) :
     (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w).
@@ -629,10 +625,10 @@ targets a,b and one common substitution inside each final diagram.
 Nothing about the internal vertex scopes is identified across orders;
 the common target scope W is observer-controlled. -/
 theorem crossOrder_terminal_external_pair_iff_of_independent
-    (w₀₁ : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready
+    (w₀₁ : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready
       (0 : Fin 2) (1 : Fin 2)
       (by intro h; have hv := congrArg Fin.val h; omega))
-    (w₁₀ : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready
+    (w₁₀ : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready
       (1 : Fin 2) (0 : Fin 2)
       (by intro h; have hv := congrArg Fin.val h; omega))
     (h₀₁ : TerminalOpenPairIndependent w₀₁)
@@ -663,12 +659,12 @@ every chosen second-stage principal MGU to remain variable-valued.
 No formula for the particular residual vertex names, no reverse
 global old/new scope map and no assumption about second-MGU
 orientation is required. -/
-theorem DiagramOver.ObjectiveTwoStep.variable_free_of_survivor_skeleton
+theorem DiagramOver.TwoStepContraction.variable_free_of_survivor_skeleton
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.ObjectiveTwoStep h e₀ e₁ hne)
+    (w : δ.TwoStepContraction h e₀ e₁ hne)
     (hv₀ : ScopedTerm.VariableValued w.first.substitution)
     (anchor : Fin w.middle.diagram.presentation.graph.vertexCount)
     (hs :
