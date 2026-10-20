@@ -25,7 +25,6 @@ import TranscendentalSyntax.PrincipalOutsideRenaming
 import TranscendentalSyntax.ContractionResidual
 import TranscendentalSyntax.ContractionRayInjectivity
 import TranscendentalSyntax.ContractionCorrectness
-import TranscendentalSyntax.ContractionDirect
 import TranscendentalSyntax.ContractionIteration
 import TranscendentalSyntax.ContractionFreePorts
 import TranscendentalSyntax.ContractionStep

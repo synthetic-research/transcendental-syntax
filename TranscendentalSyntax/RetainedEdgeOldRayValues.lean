@@ -77,6 +77,22 @@ def DiagramOver.oldEdgeSideScopedTerm
   ScopedTerm.fromTerm (δ.portAtEdgeSide e side).vertex
     (δ.oldEdgeSideIndexedRay e side).value
 
+/-- The old source edge-end ScopedTerm agrees definitionally with
+the original edge's exact source/target occurrence and fully coloured
+indexed source ray, for both ends of any old graph loop. -/
+theorem DiagramOver.oldEdgeSideScopedTerm_eq
+    (δ : DiagramOver Ψ A)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool) :
+    δ.oldEdgeSideScopedTerm e side =
+      if side then
+        ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+          (δ.diagram.presentation.map.edge e).right.value
+      else
+        ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+          (δ.diagram.presentation.map.edge e).left.value := by
+  cases side <;> rfl
+
 /-- A local surviving ray of non-loop fusion is also an actual
 old source ray, indexed at its exact ORIGINAL endpoint occurrence. -/
 def DiagramOver.nonloopFusedOldIndexedRay

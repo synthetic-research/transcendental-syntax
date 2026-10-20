@@ -6,8 +6,8 @@ import TranscendentalSyntax.ObjectiveFragment
 An old source ray and its erased underlying equation are two
 representations of the same occurrence-indexed term. After applying a
 plain-valued principal edge unifier, erasure commutes with substitution.
-This is the algebraic side of PrincipalPrefixResidualCarrier's exact
-erasedProvenance field, independent of the graph routing construction.
+The contraction step uses this to show that the substituted ends of every
+surviving edge are dual (`DiagramOver.substitutedEdgeSide_underlying`).
 
 No solver algorithm or arbitrary colour-coherence assumption is used:
 principal plainness was proved for ANY source underlying edge MGU.

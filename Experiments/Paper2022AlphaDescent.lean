@@ -1,5 +1,4 @@
 import TranscendentalSyntax.ContractionDescent
-import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
 
 /-!
 # Coherent alpha-descent into the 2022 nondeleting source constellation
@@ -16,6 +15,11 @@ is NOT silently added to the source calculus.
 The destination raw constellation is a renamed REPRESENTATIVE of
 the printed 2022 Phi + phi (fused star at 0, retained templates at
 i+1). Its quotient is provably the same 2022 constellation.
+
+The descent construction built on this criterion relabelled the
+occurrence-expanded residual diagram. #104 retired that diagram, since the
+contraction step is now built directly over Φ+φ; the criterion and its
+obstruction theorems remain.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -240,69 +244,5 @@ theorem DiagramOver.paper2022_strict_implies_coherentAlpha
   intro v hv hw
   rw [renameRawStar_identity]
   exact hstable v hv hw
-
-/-- Coherent alpha-descent of an ACTUAL connected residual source
-diagram: all graph edges, real indexed ray positions, duality witnesses,
-connectedness and simple-link proofs are transported, with no new
-edge-duality assumption. The target is the renamed RAW representative
-of the exact 2022 nondeleting Phi + phi inventory. -/
-noncomputable def DiagramOver.objectivePaper2022AlphaResidualPresentedDiagram
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (ρ : Nat → VariablePermutation)
-    (hcoherent : δ.Paper2022UntouchedCoherentAlpha e₀
-      u.substitution ρ) :
-    PresentedDiagram
-      (δ.paper2022AlphaFusionRaw
-        (δ.canonicalResidualRawStar e₀ u.substitution) ρ) A := by
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-  let label : Fin indices.vertexCount → Nat :=
-    fun v => δ.shiftedContractionVertexLabel e₀
-      (indices.vertex.forward v)
-  have hdlabel :
-      ∀ v : Fin indices.vertexCount,
-        d.presentation.map.vertex v =
-        δ.occurrenceContractedVertexLabel e₀
-          (indices.vertex.forward v) := by
-    intro v
-    rfl
-  have hstar : ∀ v : Fin indices.vertexCount,
-      (δ.paper2022AlphaFusionRaw
-        (δ.canonicalResidualRawStar e₀ u.substitution) ρ) (label v) =
-      (δ.canonicalResidualConstellation e₀ u.substitution)
-        (d.presentation.map.vertex v) := by
-    intro v
-    rw [hdlabel v]
-    exact δ.paper2022_coherentAlpha_agreement e₀ u.substitution
-      ρ hcoherent (indices.vertex.forward v)
-  exact d.relabelByRawStars label hstar
-
-/-- Descent is into the SAME alpha-quotiented 2022 Phi + phi source
-constellation, not a different alpha-constellation. No additional
-occurrence-instantiation semantics are smuggled into DiagramOver. -/
-noncomputable def DiagramOver.objectivePaper2022AlphaResidualDiagramOver
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (ρ : Nat → VariablePermutation)
-    (hcoherent : δ.Paper2022UntouchedCoherentAlpha e₀
-      u.substitution ρ) :
-    DiagramOver
-      (quotientOfRaw (δ.withFusedStar
-        (δ.canonicalResidualRawStar e₀ u.substitution))) A where
-  raw := δ.paper2022AlphaFusionRaw
-    (δ.canonicalResidualRawStar e₀ u.substitution) ρ
-  identifies := δ.paper2022AlphaFusionRaw_sameQuotient
-    (δ.canonicalResidualRawStar e₀ u.substitution) ρ
-  diagram := δ.objectivePaper2022AlphaResidualPresentedDiagram
-    hi ho hc e₀ u ρ hcoherent
 
 end TranscendentalSyntax.SourceStellar
