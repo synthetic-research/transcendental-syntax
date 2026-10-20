@@ -1,0 +1,184 @@
+import TranscendentalSyntax.ExternalOpenPairObservations
+import TranscendentalSyntax.Paper2022ActualisationValueBridge
+
+/-!
+# Variable-form preservation through actual ES2022 Phi+phi source fusion
+
+The ground-only B0 value theorem cannot constrain the two real
+variable-bearing free rays in the repeated-occurrence two-edge source
+fixture. Before comparing their possible sharing across contraction
+orders, one must determine whether their rays can cease to be variables
+during source fusion (which inserts an old-scope selected MGU and
+reifies it into a new diagram vertex scope).
+
+We establish a principality theorem for variable-only equation
+solutions, lift that theorem through the REAL old/new source free-ray
+port bijection's fused/untouched dichotomy, and compose it through
+two genuine nondeleting Phi+phi source contractions.
+
+The two-step statement explicitly requires variable-valued selected
+MGUs. It does not infer this property merely from correctness2022;
+a solvable equation g(X) = g(f(Y)) would not admit a variable-valued
+solution. Nor does variable FORM alone imply distinctness or joint
+contextual equivalence of two output occurrences.
+-/
+
+namespace TranscendentalSyntax.SourceStellar
+
+/-- Recognise a *bare variable*, not merely an arbitrary term
+containing variables. Signed/plain constructors are NOT variable-form,
+regardless of their children or arity. -/
+def ScopedTerm.VariableForm {σ : Signature} {V : Type} :
+    ScopedTerm σ V → Prop
+  | .var _ _ => True
+  | .app _ _ => False
+
+def Term.VariableForm {σ : Signature} : Term σ → Prop
+  | .var _ => True
+  | .app _ _ => False
+
+/-- A variable-valued substitution maps EVERY input variable to a
+single scoped variable rather than a constructor term. -/
+def ScopedTerm.VariableValued {σ : Signature} {V : Type}
+    (θ : V → Nat → ScopedTerm σ V) : Prop :=
+  ∀ v x, ScopedTerm.VariableForm (θ v x)
+
+/-- Arbitrary term substitution cannot change the outer constructor
+of an application into a bare variable; therefore, if the substituted
+term is variable-form, the original was already variable-form. -/
+theorem ScopedTerm.variableForm_of_subst
+    {σ : Signature} {V : Type}
+    (θ : V → Nat → ScopedTerm σ V)
+    (t : ScopedTerm σ V)
+    (h : ScopedTerm.VariableForm (ScopedTerm.subst θ t)) :
+    ScopedTerm.VariableForm t := by
+  cases t with
+  | var v x => trivial
+  | app head args => exact h
+
+/-- A bare variable remains a bare variable under any variable-valued
+substitution, regardless of source-colour signature. -/
+theorem ScopedTerm.variableForm_subst
+    {σ : Signature} {V : Type}
+    (θ : V → Nat → ScopedTerm σ V)
+    (hθ : ScopedTerm.VariableValued θ)
+    (t : ScopedTerm σ V)
+    (ht : ScopedTerm.VariableForm t) :
+    ScopedTerm.VariableForm (ScopedTerm.subst θ t) := by
+  cases t with
+  | var v x => exact hθ v x
+  | app head args => exact False.elim ht
+
+/-- PRINCIPALITY CANNOT INTRODUCE CONSTRUCTORS into the image of
+ANY variable when the selected equation has a variable-valued
+solution. This holds for every source signature, all arities, both
+plain and signed constructors and the full scoped variable supply.
+
+Proof: the variable-valued solution is an instance of the principal
+substitution. Since substitution preserves application heads, a
+constructor-headed principal image cannot specialize to a variable. -/
+theorem ScopedEquation.PrincipalUnifier.variableValued_of_solution
+    {σ : Signature} {V : Type}
+    {q : ScopedEquation σ V}
+    (u : ScopedEquation.PrincipalUnifier q)
+    (θ : V → Nat → ScopedTerm σ V)
+    (hθ : ScopedEquation.Satisfied θ q)
+    (hv : ScopedTerm.VariableValued θ) :
+    ScopedTerm.VariableValued u.substitution := by
+  obtain ⟨μ, hμ⟩ := u.principal θ hθ
+  intro v x
+  exact ScopedTerm.variableForm_of_subst μ
+    (u.substitution v x)
+    (by
+      rw [← hμ v x]
+      exact hv v x)
+
+/-- Reification to Nat-valued source variables preserves bare
+variable form in both directions, including a zero-arity application
+(which is still a constructor, not a variable). -/
+theorem ScopedTerm.variableForm_toSource_iff
+    {σ : Signature} {V : Type}
+    (code : ScopeCode V) (t : ScopedTerm σ V) :
+    Term.VariableForm (t.toSource code) ↔
+      ScopedTerm.VariableForm t := by
+  cases t <;> rfl
+
+/-- Re-scoping a raw source ray at an actual new diagram vertex
+preserves exactly whether it is a bare variable. -/
+theorem ScopedTerm.variableForm_fromTerm_iff
+    {σ : Signature} {V : Type}
+    (v : V) (t : Term σ) :
+    ScopedTerm.VariableForm (ScopedTerm.fromTerm v t) ↔
+      Term.VariableForm t := by
+  cases t <;> rfl
+
+/-- The genuinely constructed ES2022 source Φ+φ residual, including
+its fused vertex and every untouched vertex, preserves the
+variable FORM of every actual original free ray whenever the
+selected principal edge MGU maps all input variables to variables.
+
+Crucially the proof uses the checked exact source term at the
+REAL forward free port, not an abstract equation-list substitution
+or a fictional raw-star reconstruction. -/
+theorem DiagramOver.paper2022VariableFree_forward
+    {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e))
+    (hv : ScopedTerm.VariableValued u.substitution)
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hp : ScopedTerm.VariableForm (δ.freeRayTerm p)) :
+    ScopedTerm.VariableForm
+      ((δ.objectivePaper2022InstanceResidualDiagramOver
+          hi ho hc e u).freeRayTerm
+        ((δ.paper2022RealFreePortIso hi ho hc e u).forward p)) := by
+  classical
+  rcases δ.paper2022AllForward_freeRayTerm hi ho hc e u p with
+    ⟨_, hvalue⟩ | ⟨_, hvalue⟩
+  · rw [hvalue]
+    apply (ScopedTerm.variableForm_fromTerm_iff _ _).2
+    apply (ScopedTerm.variableForm_toSource_iff _ _).2
+    exact ScopedTerm.variableForm_subst
+      u.substitution hv (δ.freeRayTerm p) hp
+  · rw [hvalue]
+    apply (ScopedTerm.variableForm_fromTerm_iff _ _).2
+    apply (ScopedTerm.variableForm_fromTerm_iff p.val.vertex _).1
+    change ScopedTerm.VariableForm
+      (ScopedTerm.fromTerm p.val.vertex
+        (Classical.choose (δ.rawRayAtAvailablePort
+          p.val p.property.1)).value)
+    exact hp
+
+/-- Variable form propagates through TWO genuine successive
+source contractions, each using its own scoped principal MGU
+on the real surviving edge. This is independent of MGU choices
+except for the explicit variable-valued hypotheses, and retains
+original free-ray occurrence identity via the composed source
+free-port isomorphism. -/
+theorem DiagramOver.ObjectiveTwoStep.variable_free_after_two_steps
+    {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀}
+    (w : δ.ObjectiveTwoStep h e₀ e₁ hne)
+    (h₀ : ScopedTerm.VariableValued w.first.substitution)
+    (h₁ : ScopedTerm.VariableValued w.second.substitution)
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hp : ScopedTerm.VariableForm (δ.freeRayTerm p)) :
+    ScopedTerm.VariableForm
+      (w.finalDiagram.freeRayTerm (w.freePortIso.forward p)) := by
+  let p₁ :=
+    (δ.paper2022RealFreePortIso
+      h.rayInjective h.prefixOnly h.correct e₀ w.first).forward p
+  have hp₁ := δ.paper2022VariableFree_forward
+    h.rayInjective h.prefixOnly h.correct e₀ w.first h₀ p hp
+  exact w.middle.paper2022VariableFree_forward
+    w.middle_ready.rayInjective w.middle_ready.prefixOnly
+    w.middle_ready.correct
+    (δ.paper2022SurvivorEdge h e₀ e₁ hne w.first)
+    w.second h₁ p₁ hp₁
+
+end TranscendentalSyntax.SourceStellar
