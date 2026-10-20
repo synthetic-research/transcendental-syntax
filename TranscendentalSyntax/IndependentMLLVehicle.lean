@@ -184,12 +184,13 @@ theorem axiomVehicle_length
     (h : p.axiomVehicle? = some stars) :
     stars.length = p.axioms.length := by
   have hloop :
-      List.mapM.loop (p.withoutCuts.axiomStar?) p.axioms [] =
+      List.mapM.loop (p.withoutCuts.axiomStar?) p.withoutCuts.axioms [] =
         some stars := by
     simpa [axiomVehicle?, List.mapM] using h
   have hlen :=
-    mapM_loop_length p.axioms (p.withoutCuts.axiomStar?) [] stars hloop
-  simpa using hlen
+    mapM_loop_length p.withoutCuts.axioms
+      (p.withoutCuts.axiomStar?) [] stars hloop
+  simpa only [withoutCuts] using hlen
 
 /-- One -c star per cut occurrence, with bare location terms p_v(X). -/
 def cutVehicle (p : ProofStructure n) :
