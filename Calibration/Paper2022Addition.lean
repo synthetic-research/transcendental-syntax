@@ -96,23 +96,50 @@ private def θquery (n : Nat) : Term σ :=
   else if n = 1 then four
   else zero
 
+private theorem fin3_cases (i : Fin 3) :
+    i = 0 ∨ i = 1 ∨ i = 2 := by
+  have hi : i.val < 3 := i.isLt
+  have hs : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 := by omega
+  rcases hs with h | h | h
+  · exact Or.inl (Fin.ext h)
+  · exact Or.inr (Or.inl (Fin.ext h))
+  · exact Or.inr (Or.inr (Fin.ext h))
+
 private theorem baseDual :
     Dual C (add true zero (.var 0) (.var 0))
       (add false (.var 0) (.var 1) (.var 2)) := by
   refine ⟨Or.inl trivial, Or.inl trivial, θbase, ?_⟩
-  rfl
+  unfold add
+  simp only [Term.rename, Term.subst, Term.opposite]
+  apply congrArg (Term.app (.colour true 0 rfl))
+  funext j
+  rcases fin3_cases j with hj | hj | hj
+  all_goals subst j
+  all_goals rfl
 
 private theorem recursionDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
       (add false (.var 0) (.var 1) (.var 2)) := by
   refine ⟨Or.inl trivial, Or.inl trivial, θrec, ?_⟩
-  rfl
+  unfold add
+  simp only [Term.rename, Term.subst, Term.opposite]
+  apply congrArg (Term.app (.colour true 0 rfl))
+  funext j
+  rcases fin3_cases j with hj | hj | hj
+  all_goals subst j
+  all_goals rfl
 
 private theorem queryDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
       (add false two two (.var 0)) := by
   refine ⟨Or.inl trivial, Or.inl trivial, θquery, ?_⟩
-  rfl
+  unfold add
+  simp only [Term.rename, Term.subst, Term.opposite]
+  apply congrArg (Term.app (.colour true 0 rfl))
+  funext j
+  rcases fin3_cases j with hj | hj | hj
+  all_goals subst j
+  all_goals rfl
 
 private def baseLink : DependencyEdge Φ C where
   source := 0
@@ -193,7 +220,7 @@ private def graphMap : GraphHomomorphism Φ C graph where
   vertexDefined := by
     intro v
     rcases allVertices v with h | h | h | h
-    all_goals (subst v; simp [Occurs, Φ])
+    all_goals (subst v; rfl)
   edge := fun e => if e.val = 0 then baseLink
     else if e.val = 1 then recursiveLink else queryLink
   preservesSource := by
