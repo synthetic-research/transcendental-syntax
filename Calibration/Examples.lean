@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Diagrams
-import TranscendentalSyntax.DualitySubstitutionCounterexample
+import Calibration.DualitySubstitutionCounterexample
 
 /-!
 # Independently grounded source syntax fixtures

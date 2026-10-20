@@ -2,7 +2,7 @@
 
 **19 October 2026 · primary-source comparison and minimal source-syntax Lean diagnostic**
 
-**Read with:** [the verified one-edge diagram](../TranscendentalSyntax/OneEdgeSubjectiveDiagram.lean), [the one-edge thesis audit](subjective-fusion-rule-disambiguation.md), and [the four-rule satisfaction audit](polarised-unification-four-rule-audit.md).
+**Read with:** [the verified one-edge diagram](../Calibration/OneEdgeSubjectiveDiagram.lean), [the one-edge thesis audit](subjective-fusion-rule-disambiguation.md), and [the four-rule satisfaction audit](polarised-unification-four-rule-audit.md).
 
 ## Question, scope and source boundaries
 
@@ -45,7 +45,7 @@ This extension of the term grammar creates an **additional source-level adequacy
 Let the neutral bases \(f,g\) be unary, with distinct polarised variants \(\pm f,\pm g\). We distinguish these operations on signed terms:
 
 - **\(E_{\rm all}\), recursive erasure (PUBLISHED thesis §48.7/§49.27):** replace *every* signed function symbol by its neutral base recursively.
-- **\(E_{\rm outer}\), only outer-head erasure (OUR DIAGNOSTIC):** replace the term's *outermost* signed constructor by its base; do not modify subterms. This is formally named \`Term.eraseOuter\` in [SelectiveColourErasure.lean](../TranscendentalSyntax/SelectiveColourErasure.lean).
+- **\(E_{\rm outer}\), only outer-head erasure (OUR DIAGNOSTIC):** replace the term's *outermost* signed constructor by its base; do not modify subterms. This is formally named \`Term.eraseOuter\` in [SelectiveColourErasure.lean](../Experiments/SelectiveColourErasure.lean).
 - **\(E_{C}\), erasure of selected active colours (PROPOSED GENERALISATION):** given a specified active family of colour bases \(C\), recursively erase signs **only of bases in \(C\)**, leaving all other signed symbols intact. Girard II supports a choice of active colour families in its own prefix-colour setting, but **does not supply this generalized recursive nested-colour function or a theorem for it**.
 
 For the **single selected interaction at issue**, both \(E_{\rm outer}\) and \(E_{\{f\}}\) erase the outer \(\pm f\) and retain the internal \(+g\). They are **not the same operation in general**, e.g. if several active signed \(f\)'s occur at different depths. Do **not** globally equate them by definition.
@@ -96,9 +96,9 @@ This is formalised **for arbitrary signature arities and arbitrary outer heads**
 Term.eraseOuter_eq_underlying_of_neutral_args
 \`\`\`
 
-in [SelectiveColourErasure.lean](../TranscendentalSyntax/SelectiveColourErasure.lean). This is a precise theorem-level reason that the **published** recursive projection and the **proposed** root projection coincide in the earlier objective/prefix-only fragment; they do *not* coincide on the subjective one-edge input above.
+in [SelectiveColourErasure.lean](../Experiments/SelectiveColourErasure.lean). This is a precise theorem-level reason that the **published** recursive projection and the **proposed** root projection coincide in the earlier objective/prefix-only fragment; they do *not* coincide on the subjective one-edge input above.
 
-The companion [PolarityOrientationExample.lean](../TranscendentalSyntax/PolarityOrientationExample.lean) checks in the **existing SourceStellar term syntax** that the selected outer-erased equation is solvable by the substitution which exposes \(+g\), whereas the full-erased equation has a neutral output; the earlier algebra already shows those output terms are not α-equivalent.
+The companion [PolarityOrientationExample.lean](../Experiments/PolarityOrientationExample.lean) checks in the **existing SourceStellar term syntax** that the selected outer-erased equation is solvable by the substitution which exposes \(+g\), whereas the full-erased equation has a neutral output; the earlier algebra already shows those output terms are not α-equivalent.
 
 **Proof status:** these new Lean declarations are verified only when the corresponding GitHub Actions Lean build for the latest commit has passed. Do not cite an uncompiled draft as a theorem.
 
@@ -133,7 +133,7 @@ Simply defining \(E_{\rm outer}\) *instead* of \(E_{\rm all}\) would be a **chan
 
 ## 6. Added Lean boundary tests for selected active colour families
 
-To make the Girard-II-inspired *selection* question precise **without attributing a new definition to Eng**, [\`TranscendentalSyntax/ActiveColourErasure.lean\`](../TranscendentalSyntax/ActiveColourErasure.lean) now defines
+To make the Girard-II-inspired *selection* question precise **without attributing a new definition to Eng**, [\`Experiments/ActiveColourErasure.lean\`](../Experiments/ActiveColourErasure.lean) now defines
 
 \[
 E_A(t) := \text{recursively erase only constructors whose colour base belongs to the active family }A.
@@ -150,7 +150,7 @@ E_{\text{all}}(t)=\lfloor t\rfloor.
 
 They appear as **\`Term.eraseActive_none\`** and **\`Term.eraseActive_all\`**.
 
-The companion [\`PolarityOrientationExample.lean\`](../TranscendentalSyntax/PolarityOrientationExample.lean) specialises to the thesis §49.50 ray \(-f(+g(X))\). For the first stage activating \(\pm f\) but *not* \(\pm g\),
+The companion [\`PolarityOrientationExample.lean\`](../Experiments/PolarityOrientationExample.lean) specialises to the thesis §49.50 ray \(-f(+g(X))\). For the first stage activating \(\pm f\) but *not* \(\pm g\),
 
 \[
 E_{\{f\}}(-f(+g(X)))=f(+g(X)),

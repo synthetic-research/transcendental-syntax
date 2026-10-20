@@ -12,6 +12,18 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
   No `SourceStellar*` filename prefix or intermediary `Stellar/` directory
   is needed. Source versions and unresolved definitional choices are
   documented and made mathematically explicit, not hidden by the file layout.
+  It holds the source calculus's definitions, notions defined from them, and
+  general theorems about them, whether or not a research target in
+  [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58)
+  uses them yet.
+- **Calibration:** `Calibration/*.lean` tests the sources' own definitions
+  and claims: the papers' worked examples, counterexamples and diagnostics
+  for a printed definition or claim, and fixtures about specific diagrams.
+  The aggregate `Calibration.lean` imports them all.
+- **Experiments:** `Experiments/*.lean` holds candidate operations,
+  semantics or premises that the sources do not define, such as alternative
+  colour erasures, and results stated in terms of them. The aggregate
+  `Experiments.lean` imports them all.
 - **Provisional legacy:** `TranscendentalSyntax/FiniteModel/` contains the
   earlier Studies 20–21 operational experiments. Their theorems remain
   valid **within their stated restricted model**, but their adequacy to
@@ -31,8 +43,22 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
 The provisional finite model must not import primary research modules,
 and primary mathematics, including the root aggregate
 `TranscendentalSyntax.lean`, must not import the finite model (directly
-or through the `BinaryUnifierCorrespondence` bridge). CI enforces this dependency boundary. No claim
-about the substantive correctness of the old model follows from it.
+or through the `BinaryUnifierCorrespondence` bridge). Primary modules must
+not import `Calibration` or `Experiments`, and `Calibration` must not import
+`Experiments`. CI enforces these dependency boundaries. No claim about the
+substantive correctness of the old model follows from them.
+
+The [module and API ownership blueprint](docs/module-ownership-blueprint.md)
+assigns each module its library by role. A module that nothing uses is not
+thereby superseded. Two modules were removed when the libraries were split,
+each for a stated reason, and can be read at commit
+[`7c5e058`](https://github.com/synthetic-research/transcendental-syntax/tree/7c5e058/TranscendentalSyntax):
+- `CanonicalPortTraceInjectivity`: its injectivity theorems concern port
+  maps defined only in that module. `DiagramOver.canonicalPortDecode_injective_on_some`
+  (`Paper2022PortDecoderUnique.lean`) proves the injectivity the residual
+  diagram actually uses.
+- `FusionConstellation`: an obsolete operational candidate. Its shifted
+  constellations were replaced by `DiagramOver.withFusedStar`, ES2022's Φ+φ.
 
 **Namespace scope:** source PR #23 (merged 19 October 2026) reorganised **module ownership and imports**,
 including moving the unchanged duality declarations out of diagram formation,
@@ -249,14 +275,16 @@ toolchain pinned in `lean-toolchain` (Lean v4.35.0), then run:
 lake build
 ```
 
-This compiles the primary modules; `FiniteModel/` is not imported by the
-root and is not built. A GitHub Actions workflow runs the same build on
-pushes and pull requests, enforces the import boundary above, runs
+This compiles the three libraries, `TranscendentalSyntax`, `Calibration`
+and `Experiments`; `FiniteModel/` is not imported by any of them. A GitHub
+Actions workflow runs the same build on pushes and pull requests, typechecks
+the bridge, enforces the import boundaries above, runs
 `lake lint` with Lake's builtin linters and Lean's extra linter set
-(`builtinLint` and `linter.extra` in `lakefile.toml`), and audits axioms:
-it fails on `sorry`, `native_decide`, or any axiom other than `propext`,
-`Classical.choice` and `Quot.sound`. It also checks that every primary
-module uses each module it imports (`.github/scripts/CheckImports.lean`),
+(`builtinLint` and `linter.extra` in `lakefile.toml`), and audits axioms in
+every library and in the bridge: it fails on `sorry`, `native_decide`, or any
+axiom other than `propext`, `Classical.choice` and `Quot.sound`. It also
+checks that every project module uses each module it imports
+(`.github/scripts/CheckImports.lean`),
 so imports record real dependencies rather than the order modules were written.
 
 ## Language convention

@@ -6,7 +6,7 @@ This is the first deliverable that #82 (§5) asks for: which module and declarat
 - a map from the sources' notions and claims to canonical Lean declarations (§2);
 - a precise account of the diagram-domain variants (§3).
 
-The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), batch 2's renames the same day (#87), and batch 3's retirements in #89. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
+The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), batch 2's renames the same day (#87), and batch 3's retirements in #89. #91 then created the three libraries by role, replacing #81. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
 
 ## 1. Roles
 
@@ -17,7 +17,7 @@ Every module gets one of four roles:
 - **C, source calibration.** Tests of the sources' own definitions and claims: worked examples, counterexamples to a reading of a printed definition, and reproductions of printed examples.
 - **X, experimental alternative.** Operations, semantics or premises that the sources do not define, and results stated in terms of them, including counterexamples to them.
 
-P and S modules belong in the main library, C modules in `Calibration` and X modules in `Experiments`, the libraries that #81 proposes. One P module is a deliberate exception: the bridge `BinaryUnifierCorrespondence` (formerly `Correspondence`) stays outside the root library, so that the source theory never depends on the legacy binary solver. CI typechecks it and audits its axioms separately.
+P and S modules belong in the main library, C modules in `Calibration` and X modules in `Experiments`, the libraries created in #91. One P module is a deliberate exception: the bridge `BinaryUnifierCorrespondence` (formerly `Correspondence`) stays outside the root library, so that the source theory never depends on the legacy binary solver. CI typechecks it and audits its axioms separately.
 
 **Preservation.** Following #82 §5 and the first review of #81:
 - **Theorems.** A theorem is removed only if a named surviving theorem implies it.
@@ -25,7 +25,7 @@ P and S modules belong in the main library, C modules in `Calibration` and X mod
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
-Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), so there are now 135 modules and 61 S.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, so there are now 134 modules: 48 P, 59 S, 18 C and 9 X.
 
 ## 2. From the sources to Lean
 
@@ -178,7 +178,7 @@ There is one row per module, grouped by responsibility.
 | `PrincipalSolutionTransport` | P | main | merge into `ActualisationInvariance` (3) |  |
 | `SourceJointActualisationBehaviour` | P | main | `PrincipalActualisationObservations` (1) | "Behaviour" is reserved for ES2022 §5 |
 | `ExternalGroundJointObservation` | P | main | — |  |
-| `ExternalOpenPairObservations` | P | main | — | #81 splits off its fixture as `Calibration.ExternalOpenPairFixture` |
+| `ExternalOpenPairObservations` | P | main | — | #91 split off its fixture as `Calibration.ExternalOpenPairFixture` |
 
 ### Unification
 
@@ -264,7 +264,7 @@ There is one row per module, grouped by responsibility.
 | `Paper2022AvailablePortDecode` | S | main | merge into `ContractionPortDecoder` (3) |  |
 | `Paper2022DecoderPortSafety` | S | main | merge into `ContractionPortDecoder` (3) |  |
 | `Paper2022PortDecoderUnique` | S | main | merge into `ContractionPortDecoder` (3) |  |
-| `CanonicalPortTraceInjectivity` | S | deleted | — | deleted in #81 |
+| `CanonicalPortTraceInjectivity` | S | deleted | — | deleted in #91 |
 
 ### Free rays and values across a step
 
@@ -304,7 +304,7 @@ There is one row per module, grouped by responsibility.
 | `CertifiedObjectivePrefixReduction` | S | main | — | interface retired in #89; `DiagramOver.ObjectivePrefixOnly` moved out in batch 1 |
 | `ObjectiveCanonicalResidualDiagram` | S | main | — |  |
 | `CanonicalResidualCorrectness` | S | main | — |  |
-| `FusionConstellation` | S | deleted | — | deleted in #81 |
+| `FusionConstellation` | S | deleted | — | deleted in #91 |
 
 ### Calibration
 
@@ -325,13 +325,14 @@ There is one row per module, grouped by responsibility.
 | `ContractionSourceLabels` | C | `Calibration` | — | thesis §49.33's deletion policy |
 | `OpenVariablePrincipalRepresentativeFixture` | C | `Calibration` | — |  |
 | `Paper2022TwoStepRepeatedFixture` | C | `Calibration` | — |  |
-| `Paper2022OccurrenceExperiment` | C | `Experiments` | — | role differs from #81 (§6) |
+| `ExternalOpenPairFixture` | C | `Calibration` | — | new in #91, split from `ExternalOpenPairObservations` |
+| `Paper2022OccurrenceExperiment` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6) |
 
 ### Experiments
 
 | Module | Role | #81 | Proposed | Note |
 | --- | --- | --- | --- | --- |
-| `DynamicPortExposure` | X | `Calibration` | — | role differs from #81 (§6) |
+| `DynamicPortExposure` | X | `Calibration` | — | placed in `Experiments` by role in #91 (§6) |
 | `ActiveColourErasure` | X | `Experiments` | — |  |
 | `SelectiveColourErasure` | X | `Experiments` | — |  |
 | `PolarityOrientationExample` | X | `Experiments` | — |  |
@@ -577,7 +578,7 @@ None of these is a theorem implied by another. Each is an interface or a constru
 | `DiagramOver.canonicalRetainedSourceRay`, `DiagramOver.nonloopRetainedSourceRayAtOldPort`, `DiagramOver.loopRetainedSourceRayAtOldPort` (`CanonicalRetainedEdgeRouting`) | Construction: rays routed by old port, with no proved port guarantee | <ul><li>**Replacement:** the traced rays, `DiagramOver.canonicalTracedRetainedRay` (`CanonicalTracedRetainedRays`), with `DiagramOver.canonicalTracedRetainedRay_port`, under which each new position decodes to its old port, and `DiagramOver.canonicalTracedRetainedRay_reflectsOldPort`.</li><li>**Uses:** every use of the routed rays is inside the first row's structure.</li><li>**Not a replacement:** the value-certified rays, `DiagramOver.canonicalValueCertifiedRetainedRay`. They have the same value but may sit at a duplicate position.</li></ul> |
 | `DiagramOver.objectivePaper2022ResidualDiagramOver` and its presentation (`Paper2022StrictDescent`) | Construction under the premise `DiagramOver.Paper2022UntouchedStable` | <ul><li>**Replacement:** the more general `DiagramOver.contractEdge` (#48), which needs no such premise and lands in the same constellation.</li><li>**No equivalence claimed:** no theorem says the two diagrams agree when the premise holds.</li><li>**Uses:** nothing uses the restricted construction.</li></ul> |
 
-#81 already deletes two modules on the same terms:
+#91 deleted two more modules on the same terms, as #81 had proposed:
 - **`CanonicalPortTraceInjectivity`.** Its injectivity theorems are about port maps defined only in that module (`DiagramOver.nonloopSourcePortOriginal` and its loop counterpart). `DiagramOver.canonicalPortDecode_injective_on_some` (`Paper2022PortDecoderUnique`) proves the injectivity that the residual diagram actually uses, for the decoder.
 - **`FusionConstellation`.** Its shifted constellations are a retired construction. `DiagramOver.withFusedStar`, with the canonical fused star, does the job now, and no equivalence is claimed.
 
@@ -593,6 +594,8 @@ None of these is a theorem implied by another. Each is an interface or a constru
 #81's libraries agree with the roles above except for two modules:
 - **`DynamicPortExposure`.** #81 puts it in `Calibration`, but its results are stated in terms of a proposed coloured equation, Y = +g(X). The thesis's §49.27 equation is the erased Y = g(X). By #81's own rule, that makes the module an experiment.
 - **`Paper2022OccurrenceExperiment`.** #81 puts it in `Experiments`, but it tests the sources' own nondeleting Φ+φ: an unchanged template cannot carry two different specialisations. That makes it calibration.
+
+#91, which replaced #81, places both modules by role.
 
 Two more modules are calibration with a caveat:
 - `StageTwoResidual` works under a proposed repair of thesis §49.52, reading "n > 1" as "n ≥ 1".

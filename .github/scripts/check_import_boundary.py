@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Enforce the import boundary between the primary theory and FiniteModel.
+"""Enforce the import boundaries between the project's libraries.
 
 - FiniteModel modules may import only FiniteModel and non-project modules.
 - Primary modules, including the root `TranscendentalSyntax.lean`, must not
   import FiniteModel or the BinaryUnifierCorrespondence bridge; only
   `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` may import both.
+- Primary modules, the bridge included, must not import the `Calibration`
+  or `Experiments` libraries.
+- `Calibration` modules must not import `Experiments`, FiniteModel or the
+  bridge; `Experiments` modules must not import FiniteModel or the bridge.
 - `SourceStellar*.lean` filenames are obsolete.
 
 FiniteModel is not a default build target, and CI compiles only the modules
@@ -19,6 +23,9 @@ from pathlib import Path
 
 FINITE = "TranscendentalSyntax.FiniteModel"
 BRIDGE = "TranscendentalSyntax.BinaryUnifierCorrespondence"
+CALIBRATION = "Calibration"
+EXPERIMENTS = "Experiments"
+PROJECT_ROOTS = ("TranscendentalSyntax", CALIBRATION, EXPERIMENTS)
 
 
 class HeaderError(Exception):
@@ -73,8 +80,19 @@ def imports(text):
     return names
 
 
+def within(name, library):
+    return name == library or name.startswith(library + ".")
+
+
 def is_finite(name):
-    return name == FINITE or name.startswith(FINITE + ".")
+    return within(name, FINITE)
+
+
+def library_modules(repo, library):
+    """The aggregate `Library.lean` and every module under `Library/`."""
+    root, directory = repo / f"{library}.lean", repo / library
+    found = [root] if root.exists() else []
+    return found + sorted(directory.rglob("*.lean")) if directory.is_dir() else found
 
 
 def check(repo):
@@ -98,18 +116,24 @@ def check(repo):
 
     for module in sorted(finite_dir.rglob("*.lean")):
         for name in scan(module):
-            if name.split(".")[0] == "TranscendentalSyntax" and not is_finite(name):
+            if name.split(".")[0] in PROJECT_ROOTS and not is_finite(name):
                 report(module, f"finite model imports {name}")
 
     primary = [repo / "TranscendentalSyntax.lean"] + sorted(
         p for p in pkg.rglob("*.lean") if finite_dir not in p.parents)
     for module in primary:
         names = scan(module)
-        if module == pkg / "BinaryUnifierCorrespondence.lean":
-            continue
+        is_bridge = module == pkg / "BinaryUnifierCorrespondence.lean"
         for name in names:
-            if is_finite(name) or name == BRIDGE:
+            if within(name, CALIBRATION) or within(name, EXPERIMENTS) or (
+                    not is_bridge and (is_finite(name) or name == BRIDGE)):
                 report(module, f"primary module imports {name}")
+
+    for library, forbidden in ((CALIBRATION, (EXPERIMENTS,)), (EXPERIMENTS, ())):
+        for module in library_modules(repo, library):
+            for name in scan(module):
+                if is_finite(name) or name == BRIDGE or any(within(name, f) for f in forbidden):
+                    report(module, f"{library} module imports {name}")
 
     return violations
 

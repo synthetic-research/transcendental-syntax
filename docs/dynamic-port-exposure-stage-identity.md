@@ -24,7 +24,7 @@ as \([+g(X)]+[-g(+g(X)),a]\), with a later hyperexecution outcome \([a]+[a]\). S
 
 ## Lean result 1: a principal candidate local f-step
 
-[DynamicPortExposure.lean](../TranscendentalSyntax/DynamicPortExposure.lean) uses the pre-existing SourceStellar signature, term, occurrence-scoped substitution, principal-unifier, and ray-duality interfaces. It proves:
+[DynamicPortExposure.lean](../Experiments/DynamicPortExposure.lean) uses the pre-existing SourceStellar signature, term, occurrence-scoped substitution, principal-unifier, and ray-duality interfaces. It proves:
 
 - The original selected f-rays are existentially dual: theorem 'initial_f_rays_matchable'.
 - The **candidate** scoped ordinary equation \(Y_R=+g(X_L)\) has a **principal** unifier \(\mu_f\) with \(\mu_f(Y_R)=+g(X_L)\); all its other unifiers factor through this one: declaration 'firstPrincipal'.
@@ -66,7 +66,7 @@ The distinct indexed families are 'firstBranch : Fin 1 → OriginPort' and 'seco
 
 ## The strengthened mathematical interpretation
 
-The earlier [SpaceToSpaceCandidate.lean](../TranscendentalSyntax/SpaceToSpaceCandidate.lean) proved that a link from originally neutral X to a negative g-ray is impossible in **the unchanged original source dependency graph**, even with extra copies of original reference templates. The new theorem now identifies an explicit principal **candidate stage transition** which changes that very port's value into an eligible positive g-ray. It thus bridges the *absence of an original edge* and the *emergence of a possible next-stage edge*.
+The earlier [SpaceToSpaceCandidate.lean](../Experiments/SpaceToSpaceCandidate.lean) proved that a link from originally neutral X to a negative g-ray is impossible in **the unchanged original source dependency graph**, even with extra copies of original reference templates. The new theorem now identifies an explicit principal **candidate stage transition** which changes that very port's value into an eligible positive g-ray. It thus bridges the *absence of an original edge* and the *emergence of a possible next-stage edge*.
 
 The source distinction should not be collapsed:
 

@@ -76,14 +76,21 @@ The statement is reviewed and merged first, and proofs follow in later PRs. Targ
 
 ## 4. Keep the main line small
 
-- The main line is everything the root `TranscendentalSyntax.lean` imports: the source calculus, and results that serve a target.
-- Exploration belongs in modules that the root does not import, as `TranscendentalSyntax/FiniteModel/` is. That covers new candidate notions, special cases and experiments.
-  - CI builds such modules explicitly, so they stay checked.
-  - The bridge `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` is the other module outside the root, for a different reason. It is not exploration: it proves target-serving results about the certified binary unifier. It stays outside the root so that the source theory never depends on the legacy solver.
-  - A module moves into the root import once it serves a target.
+The project has three libraries, and each module belongs to exactly one:
+
+| Library | Contents | May import |
+| --- | --- | --- |
+| `TranscendentalSyntax` | The source calculus's definitions, notions defined from them, and general theorems about them, whether or not a target uses them yet | `TranscendentalSyntax` only |
+| `Calibration` | Tests of the sources' own definitions and claims: the papers' worked examples, counterexamples and diagnostics for a printed definition or claim, and fixtures about specific diagrams | `TranscendentalSyntax`, `Calibration` |
+| `Experiments` | Candidate operations, semantics or premises that the sources do not define, and results stated in terms of them | `TranscendentalSyntax`, `Calibration`, `Experiments` |
+
+- Where a module goes depends on what its statements are about, not on whether a target uses it yet. The [ownership blueprint](module-ownership-blueprint.md) records each module's role. A module that mixes general theorems with fixture-specific results or results under a candidate premise is split.
+- `TranscendentalSyntax/FiniteModel/` is legacy, outside all three libraries. The bridge `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` is the only module that may import it. The bridge proves target-serving results about the certified binary unifier, and stays outside the root so that the source theory never depends on the legacy solver.
+- That nothing uses a module does not make it superseded. A PR deletes a module only when a named theorem replaces it, or when it is an operational candidate the project has retired, and says which.
 - A PR that supersedes a construction deletes it, or explains in the PR why both must stay.
-- Import only the modules you use. CI fails when a primary module imports a module it references nothing from (`.github/scripts/CheckImports.lean`). An import needed for a reason the check cannot see, such as notation, ends with `-- import-check: keep`.
-- The axiom audit must cover every module that states or proves a target. The `lean-action` audit imports only the root module, so `.github/scripts/CheckAxioms.lean` audits the bridge separately; a CI self-test checks that it reports a planted `sorry`.
+- Import only the modules you use. CI fails when a project module imports a module it references nothing from (`.github/scripts/CheckImports.lean`). An import needed for a reason the check cannot see, such as notation, ends with `-- import-check: keep`.
+- CI enforces the import rules in the table (`.github/scripts/check_import_boundary.py`).
+- CI audits axioms in every library and in the bridge. `lean-action` audits the root library, and `.github/scripts/CheckAxioms.lean` audits the rest; a CI self-test checks that it reports a planted `sorry`.
 
 ## 5. Merge rules
 

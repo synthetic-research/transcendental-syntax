@@ -29,7 +29,7 @@ The independent system passes: choose `X↦a` and `Y↦b`. The shared system fai
 
 ## Formal artifacts
 
-Source module: `TranscendentalSyntax/ContextualSharingCounterexample.lean`. No imports from `FiniteModel`.
+Source module: `Experiments/ContextualSharingCounterexample.lean`. No imports from `FiniteModel`.
 
 - `ContextualSharing.OpenPair`, `independent`, `shared`: two source equation problems with ordered exposed terms and hidden constraints.
 - `boundaryOnly`, `same_boundary`: exact equality of the two displayed port families.

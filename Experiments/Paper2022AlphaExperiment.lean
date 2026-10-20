@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022AlphaDescent
+import Experiments.Paper2022AlphaDescent
 
 /-!
 # Identity-scoping test for template-level alpha coherence
