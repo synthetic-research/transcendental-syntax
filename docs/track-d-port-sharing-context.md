@@ -103,7 +103,7 @@ The edge-shape theorem is now combined with source ray-injectivity and an induct
 | All edges touch that unique centre and use only two non-neutral rays, positions 0 or 1 | `arbitraryDiagramEveryEdgeTouchesCentre`, `edgeCentrePortPosition` | [CI `877cbbf6`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39273201902) |
 | **At most two edges** in any such arbitrary diagram, from injectivity of the map from edges to the two central ray ports | `arbitraryConnectedDiagramAtMostTwoEdges` | [CI `877cbbf6`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39273201902) |
 
-A further result, `arbitraryCentreFreeDiagramIsSingleton`, explicitly packages the centre-free singleton case; the latest workflow including this declaration must pass before it is counted as checked.
+`arbitraryCentreFreeDiagramIsSingleton` additionally proves that a connected diagram with no centre is necessarily a singleton negative test star, completing the centre/no-centre shape dichotomy. [Full CI passed at `c0efc0d4`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39273472140).
 
 These are **universal theorems** over arbitrary finite connected source diagrams in the selected ray-injective fragment. They make the remaining classification finitistic *as a theorem*, rather than by imposing an experimental search cutoff.
 
