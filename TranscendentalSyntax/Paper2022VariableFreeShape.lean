@@ -93,6 +93,51 @@ theorem ScopedEquation.PrincipalUnifier.variableValued_of_solution
       rw [← hμ v x]
       exact hv v x)
 
+
+/-- If a singleton source equation consists of the SAME outer head
+applied to bare scoped variables on each side, it has a
+variable-valued solution: collapse every scoped variable to the
+same chosen variable (anchor,k). This works for every ranked source
+constructor, including arbitrarily high dependent finite arities.
+No assumption that the argument variables are distinct is needed. -/
+theorem ScopedEquation.variableValued_solution_sameHeadVariables
+    {σ : Signature} {V : Type}
+    (head : Head σ)
+    (lv rv : Fin head.arity → V)
+    (lx rx : Fin head.arity → Nat)
+    (anchor : V) (k : Nat) :
+    ∃ θ : V → Nat → ScopedTerm σ V,
+      ScopedEquation.Satisfied θ
+        (⟨ScopedTerm.app head (fun i => ScopedTerm.var (lv i) (lx i)),
+          ScopedTerm.app head (fun i => ScopedTerm.var (rv i) (rx i))⟩ :
+            ScopedEquation σ V) ∧
+      ScopedTerm.VariableValued θ := by
+  refine ⟨fun _ _ => ScopedTerm.var anchor k, ?_, ?_⟩
+  · rfl
+  · intro _ _
+    trivial
+
+/-- For the same flat common-head equation, **every mathematical
+principal selected MGU** is necessarily variable-valued. Thus the
+second-step residual task reduces to checking the actual retained
+equation's constructor head and the shape of its arguments; it
+does not require guessing a principal-unifier orientation. -/
+theorem ScopedEquation.PrincipalUnifier.variableValued_sameHeadVariables
+    {σ : Signature} {V : Type}
+    (head : Head σ)
+    (lv rv : Fin head.arity → V)
+    (lx rx : Fin head.arity → Nat)
+    (anchor : V) (k : Nat)
+    (u : ScopedEquation.PrincipalUnifier
+      (⟨ScopedTerm.app head (fun i => ScopedTerm.var (lv i) (lx i)),
+        ScopedTerm.app head (fun i => ScopedTerm.var (rv i) (rx i))⟩ :
+          ScopedEquation σ V)) :
+    ScopedTerm.VariableValued u.substitution := by
+  obtain ⟨θ, hs, hv⟩ :=
+    ScopedEquation.variableValued_solution_sameHeadVariables
+      head lv rv lx rx anchor k
+  exact u.variableValued_of_solution θ hs hv
+
 /-- Reification to Nat-valued source variables preserves bare
 variable form in both directions, including a zero-arity application
 (which is still a constructor, not a variable). -/
