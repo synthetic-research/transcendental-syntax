@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Paper2022ForwardRetainedRawTransport
+import TranscendentalSyntax.Paper2022OutputNormalForm
 
 /-!
 # Track A2 — joint external observations from source-derived reverse map
