@@ -41,6 +41,56 @@ theorem matching_root_dual {n : Nat} (v : Fin n) :
       else .var x), ?_⟩
   rfl
 
+/-- Binary path terms have precisely the root variable X (number 0).
+Any substitution fixing X fixes the entire uncoloured path, including
+every left/right constructor and its argument ordering. -/
+private theorem path_subst_fixed
+    (θ : Nat → SourceStellar.Term computationalSignature)
+    (h0 : θ 0 = .var 0) :
+    ∀ path : PathTerm,
+      SourceStellar.Term.subst θ path.toSource = path.toSource := by
+  intro path
+  induction path with
+  | root =>
+      simpa [PathTerm.toSource, SourceStellar.Term.subst] using h0
+  | left tail ih =>
+      simp [PathTerm.toSource, SourceStellar.Term.subst,
+        Branch.sourceConstant, ih]
+  | right tail ih =>
+      simp [PathTerm.toSource, SourceStellar.Term.subst,
+        Branch.sourceConstant, ih]
+
+/-- A nontrivial source matching witness: an axiom ray at any finite
+left/right address p_v(path(X)) is dual to the negative *root* cut
+ray -c(p_v(X)). The joint unifier binds the independently freshened
+negative variable X_right to the full positive path term.
+
+This only establishes the existential source Dual judgment; it does
+not identify the particular principal MGU or certify a whole stellar
+interaction diagram. -/
+theorem matching_path_to_root_dual {n : Nat}
+    (v : Fin n) (path : PathTerm) :
+    SourceStellar.Dual computationalSelected
+      (ComputationalPolarity.positive.colourSource
+        (⟨v, path⟩ : LocatedPathTerm n))
+      (ComputationalPolarity.negative.colourSource
+        (⟨v, .root⟩ : LocatedPathTerm n)) := by
+  let θ : Nat → SourceStellar.Term computationalSignature :=
+    fun x => if x = 1 then path.toSource else .var x
+  have hzero : θ 0 = .var 0 := rfl
+  have hpath :
+      SourceStellar.Term.subst θ
+        (SourceStellar.Term.rename (fun x => 2 * x)
+          path.toSource) = path.toSource := by
+    rw [SourceStellar.Term.subst_rename]
+    exact path_subst_fixed (fun x => θ (2 * x))
+      (by simpa using hzero) path
+  refine ⟨Or.inl rfl, Or.inl rfl, θ, ?_⟩
+  simpa [ComputationalPolarity.colourSource,
+    LocatedPathTerm.toSource, SourceStellar.Term.subst,
+    SourceStellar.Term.rename, SourceStellar.Term.opposite, θ]
+    using hpath
+
 /-- The source is not allowed to conflate X of two different star
 occurrences merely because each template uses local variable 0. -/
 theorem independent_template_variables {m : Nat}
