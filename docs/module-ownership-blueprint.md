@@ -615,6 +615,12 @@ A dependency check showed that the direct step used nothing from `PrefixResidual
 - **re-proved** `contractEdge_correct2022`, `contractEdge_rayInjective`, `contractEdge_prefixOnly` and `paper2022Residual_endPort_decodes` for the direct rays, with their statements unchanged;
 - **kept** the occurrence-expanded constellation, `canonicalResidualConstellation`. #45's descent criterion and `Paper2022AlphaDescent` compare Φ+φ with it, and `Paper2022AlphaDescent` lost only its two constructions over the residual;
 - **changed what #68 needs.** Its two proofs that unfold `contractEdge`, in `Paper2022ForwardRetainedRawTransport` and `Paper2022RetainedEdgeScopeTransport`, now need `DiagramOver.contractEdge_edgeSide_instance` (`ContractionCorrectness`) in place of the residual's internals.
+- **removed seven study docs** that described only retired code. Their sources and findings are in the source audits and in this blueprint:
+  - the studies of the routed, certified and traced rays, and of the port trace;
+  - Studies 48 and 49, the step and its correctness through the residual;
+  - the contraction proof ledger of #23, superseded by §2.
+
+  The other study docs that name retired declarations now open with a note saying so.
 
 ## 6. Declarations to retire, and a check of #81
 

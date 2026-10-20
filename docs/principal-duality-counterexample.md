@@ -92,6 +92,6 @@ This rules out a tempting but inadequate repair: requiring **the existence of a 
 
 **Research consequence:** Stop treating the post-contraction duality condition as a routine missing proof. It may be genuinely *false* for the current 2022-style model under principality and ordinary correctness. Either a source-derived restriction must resolve it, or the target theorem must be weakened/refined. This is a **model adequacy / theorem-domain** question before a product architecture assumption.
 
-See [thesis PDF audit](thesis-2023-fusion-audit.md), [previous residual edge ledger](residual-dependency-edge-gate.md), and [contraction proof status](contraction-proof-status.md).
+See [thesis PDF audit](thesis-2023-fusion-audit.md), [previous residual edge ledger](residual-dependency-edge-gate.md), and the [ownership blueprint](module-ownership-blueprint.md), §2, for the current status of contraction.
 
 **Status:** Original one-sided result merged into `main` with PR #23; strengthened two-sided example is proposed in PR #37 (verify its Lean CI before calling the strengthening established). Do not present this model result as an unconditional theorem about Girard/Eng or a ready-to-use Synthetic kernel rule.
