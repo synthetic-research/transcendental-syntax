@@ -2549,48 +2549,64 @@ private theorem testEndpointMatchedEdge (share : Bool)
     ⟨hs0, hcases⟩ | ⟨ht0, hcases⟩
   · rcases he with he | he
     · have hv0 : ε.diagram.presentation.map.vertex v = 0 := by
-        rw [← ε.diagram.presentation.map.preservesSource e, he]
+        rw [← he, ← ε.diagram.presentation.map.preservesSource e]
         exact hs0
       exact False.elim (hv hv0)
     · rcases hcases with ⟨hp, ht⟩ | ⟨hq, ht⟩
       · left
         constructor
-        · rw [← ε.diagram.presentation.map.preservesTarget e, he]
+        · rw [← he, ← ε.diagram.presentation.map.preservesTarget e]
           exact ht
         · apply Fin.ext
           change (if d.source = 0 then d.left.index.val
             else d.right.index.val) = 0
+          change (if (ε.diagram.presentation.map.edge e).source = 0 then
+            (ε.diagram.presentation.map.edge e).left.index.val
+            else (ε.diagram.presentation.map.edge e).right.index.val) = 0
           simp [hs0, hp]
       · right
         constructor
-        · rw [← ε.diagram.presentation.map.preservesTarget e, he]
+        · rw [← he, ← ε.diagram.presentation.map.preservesTarget e]
           exact ht
         · apply Fin.ext
           change (if d.source = 0 then d.left.index.val
             else d.right.index.val) = 1
+          change (if (ε.diagram.presentation.map.edge e).source = 0 then
+            (ε.diagram.presentation.map.edge e).left.index.val
+            else (ε.diagram.presentation.map.edge e).right.index.val) = 1
           simp [hs0, hq]
   · rcases he with he | he
     · rcases hcases with ⟨hp, hs⟩ | ⟨hq, hs⟩
       · left
         constructor
-        · rw [← ε.diagram.presentation.map.preservesSource e, he]
+        · rw [← he, ← ε.diagram.presentation.map.preservesSource e]
           exact hs
-        · have hnot : d.source ≠ 0 := by omega
+        · have hnot : d.source ≠ 0 := by
+            change (ε.diagram.presentation.map.edge e).source ≠ 0
+            omega
           apply Fin.ext
           change (if d.source = 0 then d.left.index.val
             else d.right.index.val) = 0
+          change (if (ε.diagram.presentation.map.edge e).source = 0 then
+            (ε.diagram.presentation.map.edge e).left.index.val
+            else (ε.diagram.presentation.map.edge e).right.index.val) = 0
           simp [hnot, hp]
       · right
         constructor
-        · rw [← ε.diagram.presentation.map.preservesSource e, he]
+        · rw [← he, ← ε.diagram.presentation.map.preservesSource e]
           exact hs
-        · have hnot : d.source ≠ 0 := by omega
+        · have hnot : d.source ≠ 0 := by
+            change (ε.diagram.presentation.map.edge e).source ≠ 0
+            omega
           apply Fin.ext
           change (if d.source = 0 then d.left.index.val
             else d.right.index.val) = 1
+          change (if (ε.diagram.presentation.map.edge e).source = 0 then
+            (ε.diagram.presentation.map.edge e).left.index.val
+            else (ε.diagram.presentation.map.edge e).right.index.val) = 1
           simp [hnot, hq]
     · have hv0 : ε.diagram.presentation.map.vertex v = 0 := by
-        rw [← ε.diagram.presentation.map.preservesTarget e, he]
+        rw [← he, ← ε.diagram.presentation.map.preservesTarget e]
         exact ht0
       exact False.elim (hv hv0)
 
