@@ -85,7 +85,9 @@ theorem Move.observes_iff {s : SourceStage σ A}
       (m.target.principal.actualisation
         (m.freePortIso.forward (m.freePortIso.backward q))) =
       goal (m.freePortIso.backward q) at hq
-    simpa only [Move.freePortIso, m.step.freePortIso.rightInv] using hq
+    have hcancel := m.freePortIso.rightInv q
+    rw [hcancel] at hq
+    exact hq
   · rintro ⟨ξ, hξ⟩
     apply h.mp
     refine ⟨ξ, ?_⟩
@@ -94,7 +96,9 @@ theorem Move.observes_iff {s : SourceStage σ A}
     change ScopedTerm.substAcross ξ
       (m.nextPrincipal.actualisation (m.step.freePortIso.forward p)) =
       goal (m.freePortIso.backward (m.freePortIso.forward p)) at hp
-    simpa only [Move.freePortIso, m.step.freePortIso.leftInv] using hp
+    have hcancel := m.freePortIso.leftInv p
+    rw [hcancel] at hp
+    exact hp
 
 /-- The original scope's explicit single-MGU hypothesis is enough to
 construct the old substituted-remainder principal family. The
