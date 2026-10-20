@@ -10,6 +10,20 @@ representatives of the raw source constellation.
 
 namespace TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
 
+private theorem active_value_cast
+    {raw : RawConstellation activeSignature} {i : Nat}
+    (h : raw = activeRaw) (r : IndexedRay raw i) :
+    (h ▸ r).value = r.value := by
+  cases h
+  rfl
+
+private theorem active_position_cast
+    {raw : RawConstellation activeSignature} {i : Nat}
+    (h : raw = activeRaw) (r : IndexedRay raw i) :
+    (h ▸ r).index.val = r.index.val := by
+  cases h
+  rfl
+
 /-- The only possible selected value at source 0/1/2/3 is respectively
 positive c₀, negative c₀, positive c₁, negative c₁. In particular neither uncoloured neutral a ray
 can be selected as an edge endpoint. -/
@@ -23,12 +37,10 @@ theorem active_selected_value
         else if i = 2 then activePositiveOne
         else activeNegativeOne) := by
   let s : IndexedRay activeRaw i := active_raw_eq δ ▸ ray
-  have hv : s.value = ray.value := by
-    cases active_raw_eq δ
-    rfl
-  have hp : s.index.val = ray.index.val := by
-    cases active_raw_eq δ
-    rfl
+  have hv : s.value = ray.value :=
+    active_value_cast (active_raw_eq δ) ray
+  have hp : s.index.val = ray.index.val :=
+    active_position_cast (active_raw_eq δ) ray
   have hpos := active_selected_position δ ray hsel
   by_cases h0 : i = 0
   · subst i
