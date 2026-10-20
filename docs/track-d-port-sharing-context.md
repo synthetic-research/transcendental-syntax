@@ -54,23 +54,35 @@ The proofs establish:
 
 The source qualification matters: each diagram satisfies the literal ES2022 **simple ray-link** condition, plus the separately imposed **ray-injective** restriction of ES2020/thesis, using a nonempty local free-ray condition. The result is **still a fixed-diagram correctness difference**, not a full `Ex(Φ+T)` comparison.
 
-### Candidate exhaustion and saturation argument (not yet Lean verified)
+## Principal actualisation and saturated-diagram certification
 
-In the chosen ray-injective objective fragment, every test-star occurrence has **one ray**. Therefore it cannot connect two central-star occurrences. Central occurrences expose only positive `p` and `q` interaction rays, which have no direct dual to another central occurrence. It follows by connectivity that **each connected diagram contains at most one central occurrence**. A connected diagram containing no central occurrence is a singleton test star, and can be extended by adding a fresh central occurrence. In a connected diagram containing one central occurrence, saturation requires both its `p` and `q` rays to be linked to the two corresponding ground test-star occurrences. All remaining rays are ground neutral `c` and cannot support an extension.
+The subsequent Lean proofs (in the same source-native `ContextualDiagramTest.lean`) establish **more than local correctness**:
 
-If this exhaustion argument is formalised for the repository's unrestricted finite extension relation, it would establish **one saturated diagram-isomorphism class** for either ambient constellation. That class would be correct for the independent-variable source and incorrect for the shared-variable source. Under an execution semantics that counts correct saturated diagram classes, the resulting output difference would be **one occurrence of `[c]` versus none**. Consequently `⊥₁` and a suitable root-star test could distinguish them, whereas finiteness of outputs alone would not.
+| Checked proposition | Lean theorem |
+|---|---|
+| Exactly one free occurrence port for either diagram, the neutral central `c` | `onlyCFree`, `freePortIffC` |
+| A concrete whole-problem **principal** source substitution for the independent case | `principalIndependent`, with arbitrary-competing-solution factorisation |
+| Its source-defined principal actualisation on the actual free-ray witness is neutral `c` | `independentPrincipalActualisesC` |
+| Any α-renamed raw presentation of the same source constellation retains neutral `c` at source-star 0, position 2 | `anyPresentationC` |
+| No new edge may attach at **either endpoint orientation** of any existing diagram vertex, even for unbounded fresh occurrences | `noNewLeft`, `noNewRight` |
+| BOTH source diagrams are globally saturated in the **ray-injective** quotient | `contextualDiagramRayInjectiveSaturated false/true` |
+| One combined proof of saturation, correctness contrast and principal residual | `saturatedCorrectnessAndResidualCheckpoint` |
 
-**This is presently a proposed theorem and mathematical argument, not a Lean-checked exhaustive enumeration or statement that ES2022's exact execution quotient has been recovered.** The remaining conditions are global saturation/exhaustion, canonical principal actualisation of `[c]`, and source-calibrated execution-witness identity under Track B (#62).
+The saturation theorem is genuinely over **all finite connected ray-injective source extensions**, not a bounded search over the three displayed occurrences. The proof uses the repository's `sourceExtension_all_presentations`, arbitrary α-renaming transport, `new_left_edge_forces_free_port`/`new_right_edge_forces_free_port`, and `incidence_complete_embedding_is_iso`. The only free port is neutral `c`, which cannot satisfy the selected-colour requirement for `Dual`.
 
-## Required stronger next theorem (not claimed)
+**Important domain restriction.** The existing `PermissiveSaturation.lean` establishes that the occurrence-indexed **permissive** ES2022 simple-link condition admits unbounded port reuse and has no nontrivially saturated edge diagrams. The present theorem does **not** silently repair that semantics. It concerns the explicitly selected ES2020/2026 ray-injective subtheory. The 2022 permissive model, the 2020 restriction, and the published executions must remain distinguished.
 
-To meet the literal **#64 exit** for source-calibrated stellar orthogonality, extend the already constructed source-level `DiagramOver` witnesses and prove:
+## Global exhaustion and execution observations (not yet proved)
 
-- saturation with respect to **all connected extensions**, not merely this pictured graph;
-- whether the correctly saturated diagram is selected by the source's execution semantics for `Φ+T` and `Ψ+T`, with explicit witness quotient/multiplicity;
-- a distinguishing observation `⊥fin`, `⊥1`, or `⊥R`, parametrically if Track B (#62) has not yet selected a carrier.
+**Saturation of these two witnesses does not imply exhaustiveness of all saturated diagram-isomorphism classes.** Even though the following structural argument is mathematically plausible, it remains a separate unverified theorem.
 
-The expected candidate is the **root-star observation `[c]`**: under the source-inspired occurrence-local interpretation, the independent-variable path has a correct actualisation `[c]`; the shared-variable path cannot be correct. This is a conjectural execution distinction, not yet a theorem. The stronger 2020 correctness criterion's nonempty-free-ray requirement is intentionally met by including `c`.
+In the ray-injective objective fragment, each ground test-star occurrence has one coloured ray and cannot connect two central occurrences. Two central occurrences expose only positive selected `p`/`q` rays and cannot directly link to one another. Thus connected diagrams appear restricted to at most one central occurrence. A singleton central or test-star diagram can be extended. A connected maximal diagram containing one central occurrence must consume both `p` and `q` ports; ray injectivity excludes additional attachments. These claims still require formal proof for **all** finite graphs/occurrence labels, not just the exhibited diagrams.
+
+**Required next theorem:** Every `RayInjectiveSaturated` diagram class over `quotientOfRaw (ambient share)` is equal to the corresponding exhibited class, for each `share : Bool`, or a counterexample showing this uniqueness claim false.
+
+Only once this global census is proved can we conclude that the *entire* saturated-correct-diagram family is one class (with principal residual `[c]`) versus empty. Track B (#62) must additionally fix how those classes become source execution **output occurrences**, and specify whether one class really contributes exactly one `⊥₁` witness. The root-star observation `⊥R` also requires its own source-calibrated equality definition. **No claim about `⊥fin`, `⊥1` or `⊥R` follows merely from the current Lean theorem.**
+
+Neither `#58 B1.2` nor `#64` has met its literal final exit. The source-calibrated **fixed saturated diagram** evidence is strong, but a full execution-level contextual distinction remains conditional on global exhaustiveness and output identity.
 
 ## Source and noninterference contract
 
