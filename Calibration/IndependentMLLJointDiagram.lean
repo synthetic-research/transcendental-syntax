@@ -134,13 +134,13 @@ private def graphMap : GraphHomomorphism Φ computationalSelected graph where
   preservesSource := by
     intro e
     by_cases he : e.val = 0
-    · simp [edgeMap, graph, he, link0, link1]
-    · simp [edgeMap, graph, he, link0, link1]
+    · simp [edgeMap, graph, he, link0]
+    · simp [edgeMap, graph, he, link1]
   preservesTarget := by
     intro e
     by_cases he : e.val = 0
-    · simp [edgeMap, graph, he, link0, link1]
-    · simp [edgeMap, graph, he, link0, link1]
+    · simp [edgeMap, graph, he, link0]
+    · simp [edgeMap, graph, he, link1]
 
 private theorem graphConnected : graph.Connected := by
   constructor
