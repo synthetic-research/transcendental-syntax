@@ -24,9 +24,9 @@ variable {σ : Signature}
 
 /-- Composition of two heterogeneous mathematical substitutions. -/
 theorem ScopedTerm.substAcross_comp
-    {ι κ λ : Type}
+    {ι κ ρ : Type}
     (α : ι → Nat → ScopedTerm σ κ)
-    (β : κ → Nat → ScopedTerm σ λ)
+    (β : κ → Nat → ScopedTerm σ ρ)
     (t : ScopedTerm σ ι) :
     ScopedTerm.substAcross β (ScopedTerm.substAcross α t) =
       ScopedTerm.substAcross
@@ -104,7 +104,7 @@ the Nat names at one old source vertex and decodes them afterwards.
 The conclusion is pointwise in ALL old variables and therefore
 automatically controls the complete family of free rays. -/
 theorem ScopedEquation.PrincipalFamilySolution.factorAcrossFinite
-    {ι κ : Type} {E : Type}
+    {ι : Type} {E : Type}
     (P : E → ScopedEquation σ ι)
     (old : ScopedEquation.PrincipalFamilySolution P)
     (root : ι)
