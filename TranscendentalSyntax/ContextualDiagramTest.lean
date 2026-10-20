@@ -1817,4 +1817,60 @@ theorem arbitrarySingletonNotRayInjectiveSaturated (share : Bool)
   have impossible := congrArg Fin.val hdiff
   simp at impossible
 
+
+/-- Every saturated ray-injective diagram over these test constellations
+has a centre. In particular, there is no isolated saturated ground
+test, nor a saturated singleton centre. -/
+theorem saturatedDiagramHasCentre (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (hs : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ :
+        RayInjectiveDiagram (quotientOfRaw (ambient share)) C)) :
+    ∃ root : Fin ε.diagram.presentation.graph.vertexCount,
+      ε.diagram.presentation.map.vertex root = 0 := by
+  have hnotone : ε.diagram.presentation.graph.vertexCount ≠ 1 := by
+    intro hv
+    exact arbitrarySingletonNotRayInjectiveSaturated share ε hv hi hs
+  have hn : 2 ≤ ε.diagram.presentation.graph.vertexCount := by
+    have hp := ε.diagram.connected.1
+    omega
+  let u : Fin ε.diagram.presentation.graph.vertexCount := ⟨0, by omega⟩
+  let v : Fin ε.diagram.presentation.graph.vertexCount := ⟨1, by omega⟩
+  have huv : u ≠ v := by
+    intro h
+    have he := congrArg Fin.val h
+    simp [u,v] at he
+  exact arbitraryNonSingletonDiagramHasCentre share ε u v huv
+
+/-- A saturated diagram has one or two edges, *before* the remaining
+one-edge completion case is resolved. The class-wide bound is an
+unconditional source theorem, not a completeness assumption. -/
+theorem saturatedDiagramHasOneOrTwoEdges (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (hs : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ :
+        RayInjectiveDiagram (quotientOfRaw (ambient share)) C)) :
+    ε.diagram.presentation.graph.edgeCount = 1 ∨
+    ε.diagram.presentation.graph.edgeCount = 2 := by
+  obtain ⟨root, hroot⟩ := saturatedDiagramHasCentre share ε hi hs
+  have hn : 2 ≤ ε.diagram.presentation.graph.vertexCount := by
+    have hp := ε.diagram.connected.1
+    have hnotone : ε.diagram.presentation.graph.vertexCount ≠ 1 := by
+      intro hv
+      exact arbitrarySingletonNotRayInjectiveSaturated share ε hv hi hs
+    omega
+  let u : Fin ε.diagram.presentation.graph.vertexCount := ⟨0, by omega⟩
+  let v : Fin ε.diagram.presentation.graph.vertexCount := ⟨1, by omega⟩
+  have hne : u ≠ v := by
+    intro h
+    have he := congrArg Fin.val h
+    simp [u,v] at he
+  obtain ⟨edge⟩ := walkBetweenDistinctVerticesHasEdge
+    ε.diagram.presentation.graph (ε.diagram.connected.2 u v) hne
+  have hpos : 0 < ε.diagram.presentation.graph.edgeCount := edge.isLt
+  have hup := arbitraryConnectedDiagramAtMostTwoEdges share ε hi root hroot
+  omega
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
