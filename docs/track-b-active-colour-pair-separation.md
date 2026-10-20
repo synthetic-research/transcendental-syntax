@@ -52,52 +52,132 @@ vertex partition of a nonempty connected graph is constant on all
 its vertices. Together, they permit a modular proof of two-component
 structural saturation once the source duality census is established.
 
-## **Open saturation obligation**
+## Universal alpha, ray, and template-link classification — verified
 
-Do **not** claim that the two concrete linked diagrams are globally
-saturated until all the following are formalized:
+The previously open saturation premises are now formally discharged:
 
-1. Ground rigidity under every independent source-star variable
-   renaming in the alpha quotient, not merely the displayed `activeRaw`.
-2. A **universal** classification of every dependency edge in any
-   diagram representative over this raw source as one of exactly the
-   two unordered indexed template-link pairs `(0,1)` and `(2,3)`.
-   This uses the source `Dual` judgment, not assumptions about a
-   hand-picked two-edge list. The specific no-cross theorems above
-   are an intermediate witness, not yet the universal classification.
-3. Use `connected_partition_invariant` to show that an extension of
-   the first pair cannot introduce a vertex from the second pair,
-   and conversely.
-4. Use the template-pair census with
-   `templateSimple_oneLink_embedding_is_iso` to turn **every**
-   admissible extension of either linked candidate into an
-   isomorphism. Then deduce saturation in the selected 2022 source
-   diagram class domain.
-5. Establish fully quotient-relative residual output identity across
-   arbitrary raw and graph-isomorphic presentations, not merely the
-   principal chosen representatives.
+1. [`TrackBActiveGroundRigidity.lean`](../TranscendentalSyntax/TrackBActiveGroundRigidity.lean):
+   `active_renameRaw` proves *all* bijective independent source-star
+   alpha-renamings of this ground source are literally the identity.
+   `active_raw_eq` transfers the result to *every* `DiagramOver`
+   representative of its quotient; `active_vertex_label_four`
+   classifies all source vertex labels into exactly `0,1,2,3`.
+   [Full CI #39448321771](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39448321771) passed.
+2. [`TrackBActiveSelectedPort.lean`](../TranscendentalSyntax/TrackBActiveSelectedPort.lean):
+   `active_selected_position` gives the **unique selected ray
+   position** at each source index, even for independently renamed
+   presentations, and `active_edge_selected_positions` transfers it
+   to both endpoint positions of every dependency edge.
+   [Full CI #39448757474](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39448757474) passed.
+3. [`TrackBActiveSelectedValue.lean`](../TranscendentalSyntax/TrackBActiveSelectedValue.lean):
+   `active_selected_value` proves the exact four possible semantic
+   selected rays are respectively `+c₀,-c₀,+c₁,-c₁`.
+   [Full CI #39449590735](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39449590735) passed.
+4. [`TrackBActiveColourSeparation.lean`](../TranscendentalSyntax/TrackBActiveColourSeparation.lean):
+   `active_edge_preserves_colour_pair` proves source `Dual` preserves
+   the *base colour* at both ends of **every** permitted edge. This is
+   a first-order semantic proof through renaming, substitution, and
+   opposite polarity, not an assumption of no cross edges.
+   `active_connected_diagram_same_colour_pair` combines it with the
+   generic connected graph walk lemma. Hence **no connected diagram
+   over this source quotient can mix the c₀ and c₁ components**.
+   [Full CI #39450228591](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39450228591) passed.
+5. [`TrackBActivePairCensus.lean`](../TranscendentalSyntax/TrackBActivePairCensus.lean):
+   `active_every_edge_two_template_pairs` proves that **every edge
+   of every template-simple diagram** uses exactly one of the two
+   source-template pairs
+   `{(0,1),(1,0)}` or `{(2,1),(3,0)}`.
+   Same-template loops are ruled out by the actual 2022-style
+   `TemplateSimpleRayLinks` premise, not by 2020 ray injectivity.
+   No finite graph bound, manually selected set of diagrams or
+   restriction on edge orientation is used.
+   [Full CI #39450633202](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39450633202) passed.
 
-A proof of correctness or cross-colour non-duality alone does **not**
-suffice for structural saturation (Eng–Seiller 2022, Definition 2.19,
-[arXiv:2207.08465](https://arxiv.org/pdf/2207.08465)).
-The paper's Definition 2.27 prints a set comprehension of output
-actualisations and separately discusses indexed-family quantitative
-counting. A source-class-indexed candidate is **not yet identified**
-with the published `Ex` occurrence quotient.
+## Global active source-class saturation — verified
 
-**No published `|Ex|`, `⊥₁`, `⊥fin` or `⊥R` statement
-is established at this checkpoint.**
+[`TrackBActiveSaturation.lean`](../TranscendentalSyntax/TrackBActiveSaturation.lean)
+proves `active_oneLink_embedding_is_iso`. Given either chosen
+connected, one-edge active diagram embedded into **any** admissible
+template-simple target, its image contains a vertex from one specific
+colour component. The connectedness/duality theorem confines all
+target vertices and edges to the same component. The global link-pair
+census shows that every target edge has the same one unordered
+template pair as the embedded edge. The abstract
+`templateSimple_oneLink_embedding_is_iso` theorem therefore upgrades
+**every** such embedding to a source-labelled diagram isomorphism.
+[Full CI #39451306260](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39451306260) passed.
 
-## Verification
+[`TrackBActiveExecutionCollision.lean`](../TranscendentalSyntax/TrackBActiveExecutionCollision.lean)
+then defines an explicit **template-simple source class domain**
+`ActiveTemplateClass`, with `ActiveTemplateSaturated` quantified
+over **all** classes and extensions in that domain. Lean proves:
 
-- Generic one-template-link certificate: full
-  [CI #39444311170](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39444311170)
-  passed on retry (first attempt failed Lean toolchain HTTP 500).
-- Concrete two-colour source-label and source-duality results:
-  [CI at `ec3aa16e`](https://github.com/synthetic-research/transcendental-syntax/commit/ec3aa16e52d5f4ee20355d7f49e9623bcfad00d7)
-  passed.
-- Principal whole-problem solutions and equal neutral actualisation:
-  [CI #39446324905](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39446324905)
-  passed.
-- Connected partition invariant: [CI #39446710330](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39446710330)
-  requested; verify final status at the exact final head.
+- `active_pair_globally_saturated true` and `false`: the two source
+  quotient classes are globally saturated in the selected 2022-style
+  admissibility domain, with no maximum graph size or hidden
+  enumerator.
+- `active_pair_correct2022 true` and `false`: each admits a
+  **principal whole-equation identity unifier** and is therefore
+  correct in the source calculus.
+- `active_twoCorrectSaturatedSameOutput`: the two diagram classes
+  are **distinct**, **both correct and saturated**, **both have
+  nonempty selected-colour active links**, and both actualise their
+  unlinked neutral ray to **exactly the same ground `a`**.
+
+[Full Lean/build, import, bridge and axiom CI #39451463607](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39451463607)
+**passed** on the complete theorem chain.
+
+`activeSourceIndex_injective`,
+`activeOutputValue_not_injective`, and
+`activeOutputSupport_iff_singleton` additionally formalize the
+**two distinguishable source-class indices → one extensional
+value-support element** collapse. This is a selected, explicitly
+defined output-index candidate, *not* a claim that the paper's
+published `Ex` quotient uses diagram source-classes. The CI for
+this final counting extension is [#39451743888](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39451743888).
+
+## Source identity and remaining publication-level obligations
+
+The 2022 definitions used here are
+[Eng–Seiller 2022, Definitions 2.11, 2.16, 2.19, 2.23 and 2.27](https://arxiv.org/pdf/2207.08465).
+The proof uses exactly the selected-colour source `Dual` semantics,
+template-indexed simple ray-link rule, and source-class structural
+extension preorder. It **does not** silently substitute 2020
+occurrence-level ray injectivity, a finite-model search, or an
+interaction execution schedule.
+
+**What is closed:** a genuine **nonempty active selected-colour**
+fixture with at least two *distinct* correct structurally
+template-simple-saturated source-diagram classes and **equal
+principal output value**, including universal source/alpha and
+extension proof obligations.
+
+**What remains open:** the published `Ex_A` output-occurrence
+identity and its quantitative interpretation. Definition 2.27
+writes a set comprehension of actualised stars, while the following
+text explains quantitative indexed families. It has not yet been
+formally shown that the paper counts **source-diagram quotient
+classes** as distinct output indices rather than equal actualised
+stars (or another explicitly specified family). For the active
+fixture, these alternatives yield different counts for the
+two-class subfamily, and the statement about the **full execution
+family** requires a separate global quotient/index certificate.
+The current paired diagrams supply a sharp source-realized
+discriminating example, not a paper-level choice of equivalence.
+
+General representative-level principal-output descent through all
+output-star alpha/scope transports, and published orthogonality
+`⊥₁`, `⊥fin`, `⊥R`, also remain independent obligations. No
+unqualified published `|Ex_A|` cardinality theorem is claimed.
+
+## Verification and audit
+
+The last mathematically complete active saturation theorem is
+[`7ce90f9b`](https://github.com/synthetic-research/transcendental-syntax/commit/7ce90f9be6cbce54502aa939876f0f2b84bcd0a4),
+with [CI #39451463607](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39451463607)
+passing full build/lint, import/source boundary, bridge and axiom
+checks including the planted-`sorry` self-test.
+
+CI for the final indexed-support collision theorem and this updated
+source audit must be checked at the **final exact branch head**;
+do not replace verified statuses with inference from earlier runs.
