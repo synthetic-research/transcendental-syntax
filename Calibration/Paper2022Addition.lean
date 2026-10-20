@@ -158,8 +158,8 @@ private theorem opposite_add (pol : Bool) (x y z : Term σ) :
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
-  all_goals rfl
 
+set_option linter.unusedSimpArgs false in
 private theorem baseDual :
     Dual C (add true zero (.var 0) (.var 0))
       (add false (.var 0) (.var 1) (.var 2)) := by
@@ -177,8 +177,8 @@ private theorem baseDual :
     suc_rename, suc_subst, Term.rename, Term.subst]
   all_goals simp [one, two, three, four, zero_opposite, suc_opposite,
     zero_subst, suc_subst]
-  all_goals rfl
 
+set_option linter.unusedSimpArgs false in
 private theorem recursionDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
       (add false (.var 0) (.var 1) (.var 2)) := by
@@ -196,8 +196,8 @@ private theorem recursionDual :
     suc_rename, suc_subst, Term.rename, Term.subst]
   all_goals simp [one, two, three, four, zero_opposite, suc_opposite,
     zero_subst, suc_subst]
-  all_goals rfl
 
+set_option linter.unusedSimpArgs false in
 private theorem queryDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
       (add false two two (.var 0)) := by
@@ -215,7 +215,6 @@ private theorem queryDual :
     suc_rename, suc_subst, Term.rename, Term.subst]
   all_goals simp [one, two, three, four, zero_opposite, suc_opposite,
     zero_subst, suc_subst]
-  all_goals rfl
 
 private def baseLink : DependencyEdge Φ C where
   source := 0
@@ -303,13 +302,11 @@ private def graphMap : GraphHomomorphism Φ C graph where
     intro e
     rcases allEdges e with h | h | h
     all_goals subst e
-    all_goals rfl
-  preservesTarget := by
+    preservesTarget := by
     intro e
     rcases allEdges e with h | h | h
     all_goals subst e
-    all_goals rfl
-
+  
 private def presentation : DiagramPresentation Φ C :=
   ⟨graph, graphMap⟩
 
