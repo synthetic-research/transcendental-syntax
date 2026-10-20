@@ -1,0 +1,154 @@
+# Track B1.0 — execution-output identity and counting
+
+**Status:** The ground ray-injective source-diagram census is checked in its graph, source-index, quotient-isomorphism and zero-edge component theorems. Final saturation/qualified-fibre wrappers and a finite output pushforward are committed, but their CI is pending. Published `Ex` output identity and contextual orthogonality remain open.
+
+**Tracking:** #58 Gate B1.0, #62; supporting #12–#13. Source ambiguities remain tracked in #30.
+
+## The source problem
+
+1. **ES2020 Definition 27** writes normalisation by collecting actualisations of saturated diagrams in set notation. Its Definition 25 makes correctness and free-ray identity diagram-sensitive.
+2. **ES2022 Definitions 2.23 and 2.27** again collect actualisations using set-builder notation, but immediately motivate constellations as *indexed families*, specifically to permit quantitative normal-form counting. **Definition 5.1** uses \`|Ex|\` to define both finite-output and exactly-one-output orthogonality.
+3. **Eng thesis §52.3** explicitly contrasts a single result \`[X]\` with two separate occurrences \`[X]+[X]\`; its example uses \`[X,+c(X)]+[-c(X)]+[-c(X)]\`.
+
+The text establishes an intention to retain multiplicity, but the printed set comprehension does not on its own specify the output-occurrence index or the exact quotient of diagram presentations and derivation schedules. A mathematical distinction exists between a multiset semantics and a *choice of which witnesses to count*.
+
+## Four different equivalence relations
+
+Let \`H\` denote raw interaction histories, \`D\` the source-level diagram presentations, and \`R\` the residual stars (all within a stated objective/ray-injective fragment).
+
+- **Presentation equivalence** on \`D\`: independent α-renaming and labelled, unoriented graph isomorphism, preserving **source-template labels** and ray ports. The repository already defines this quotient as \`SourceDiagram\`.
+- **Schedule equivalence** on \`H\`: commuting independent contractions or extensions that construct the same *source-labelled* diagram. The repository's \`FiniteModel/WitnessSchedule.lean\` handles chord permutations only. This is not yet a complete quotient.
+- **Residual equivalence** on \`R\`: equal principal actualisations up to the justified scope/α equivalence (not necessarily syntactic equality). The source core has witnessed actualisation and transport results, but no generic canonical output-value quotient proven for unrestricted stellar execution.
+- **Output-occurrence equivalence:** the *chosen counting carrier*. It must specify whether all histories, diagram classes, or residual values count once. This is not determined by merely knowing that two residual values coincide.
+
+A plausible **candidate** carrier is the set of *correct saturated source-diagram classes*, each bearing an actualised star; equal-valued classes give separate output indices. This is close to the source's “all correct saturated diagrams” construction, but proving adequacy requires checking saturation, α/witness invariance, and completeness, not just asserting them.
+
+## Distinguishing calibration
+
+The Lean fixture is the *ground specialization* of the thesis example:
+
+\`\`\`
+source 0: [a, +c]
+source 1: [-c]
+source 2: [-c]   -- a distinct source index, same star value
+\`\`\`
+
+The first proposed diagram connects source 0 to source 1; the second connects source 0 to source 2.
+
+The Lean proof obligations are:
+
+- Each is a genuine source-style connected diagram, and ray-injective in the selected fragment.
+- Each is correct by a displayed principal solution, and has exactly one free port: the neutral \`a\`.
+- The two *diagram classes* differ because labelled graph isomorphism must preserve their source indices.
+- Their actualised residual **values** coincide with the same ground \`a\`.
+- A *chosen* two-element witness catalogue therefore has two distinct classes, but its value support is a singleton.
+
+This is not an artificial list of abstract tokens: the entries are independently constructed and proven source-style diagram presentations. Nonetheless the family is **selected**, not proven to enumerate all \`CSatDiags\`.
+
+## Saturation gate: three nonidentical diagram domains
+
+The Lean-checked ground candidates are **not** known complete stellar executions. They are in fact **not saturated** in the repository's occurrence-indexed permissive `SimpleRayLinks` domain: `TrackBPermissiveObstruction.not_permissively_saturated` uses the existing theorem `not_structurallySaturated_of_edge`. The explicit `duplicateNegative` construction supplies a proper source-labelled extension that passes the permissive domain's validity checks and *fails* ray injectivity.
+
+**Source-fidelity correction.** Issue #30 and `RayLinkInterpretations.lean` show that printed ES2022 Definition 2.16 defines indexed rays as pairs `(δ(x),j)` of **template source index** and ray position. The existing `SimpleRayLinks` uses pairs `(x,j)` of **diagram occurrence** and ray position. Thus the permissive obstruction is a theorem about the *selected occurrence-indexed* translation, **not** an unconditional theorem about the literal template-indexed source. In particular, reusing the same template pair at a fresh vertex would violate `TemplateSimpleRayLinks`, even while satisfying `SimpleRayLinks`.
+
+| Formal / source domain | Same template pair via fresh occurrence? | Status for two selected one-edge diagrams |
+| --- | --- | --- |
+| Occurrence-indexed `SimpleRayLinks` and `StructurallySaturated` | Allowed | **Lean-refuted saturation** for both; proper extension exists |
+| Literal-style `TemplateSimpleRayLinks` (`RayLinkInterpretations`) | Disallowed | **Lean-refuted maximality of each one-edge candidate in the fixed-raw template-simple domain:** both properly embed in a common correct two-edge **distinct-template** fan |
+| ES2020/thesis-inspired `DiagramRayInjective` / `RayInjectiveSaturated` | Disallowed if positive port occupied | **Lean-proved saturation** for both over all α-equivalent source representatives by `candidate_ray_injective_saturated` |
+
+There are **two independent ambiguities** before observable `|Ex|` can be justified: (1) which diagram *admissibility/saturation domain* defines an execution witness; (2) which identity or quotient defines an *output occurrence*. Choosing an indexed family alone cannot repair an under-specified input domain.
+
+### Distinct-template fan (independent second obstruction)
+
+`TrackBTemplateFan.lean` now constructs a three-vertex source diagram whose two links use template-port pairs `(0,1)-(1,0)` and `(0,1)-(2,0)`. These pairs are different, so `fan_template_simple` verifies the literal-style template simple-link predicate. The fan is nevertheless **not ray-injective** (`template_fan_not_ray_injective`) because the one positive *occurrence* port `(vertex 0, position 1)` participates in both links.
+
+The two chosen one-edge diagrams **both embed properly** into this same template-simple fan (`either_candidate_extends_to_template_fan` / `template_fan_not_extension_back`). The fan is correct under the chosen 2022-style equation predicate with an explicit principal **whole-problem** identity solution (`template_fan_correct2022`), and its witness for the neutral free ray actualises to ground `a` (`template_fan_actualises_to_a`). These are checked source-level structural and actualisation facts.
+
+**Not proved:** maximality or uniqueness of that fan among *all* template-simple diagrams, completeness of any source `CSatDiags`, a full output multiset, or quotient-invariance of a newly proposed template-simple saturation domain. In particular, we cannot yet infer either `|Ex|=1` or `|Ex|=2` from these checked facts.
+
+### Ray-injective saturation and genuinely qualified output witnesses
+
+`TrackBRayInjectiveSaturation.lean` proves **both** source-labelled one-edge diagram classes `candidate_ray_injective_saturated` in the restricted 2020/thesis-inspired subtheory. It quantifies over all ray-injective extensions of the quotient diagram class, including arbitrary independently alpha-renamed constellation representatives, rather than using a fixed-raw enumeration.
+
+The proof uses `new_left_edge_forces_free_port` / `new_right_edge_forces_free_port`, then `onlyFree` to force any new incident edge onto the ground neutral `a` position. `unselectable_zero` applies `diagramOver_raw_renaming` and selected-colour invariance; the neutral port cannot participate in any dependency edge. `incidence_complete_embedding_is_iso` then makes every ray-injective extension a labelled isomorphism.
+
+`TrackBGroundObservation.lean` defines the **candidate** source-qualified observation `QualifiedGroundA d`: the source diagram class is ray-injective and relatively saturated, has an existential correct2020 representative, and has an explicit global principal solution plus an occurrence-free ray whose actualisation is the ground neutral `a`. The existential representative avoids an unproved generic descent of principal actualisations through diagram isomorphism.
+
+The Lean theorems `chosen_qualified_ground_a`, `at_least_two_qualified_equal_outputs`, and `qualified_ground_a_not_unique` establish **two distinct source diagram classes satisfying all these properties with equal ground residual**. This is a *lower bound*, refuting exactly-one-witness-class counting on this ground fibre under the named ray-injective carrier. It does **not** establish the total execution cardinality, that no additional classes exist, a full output-multiset pushforward, or the precise witness equivalence intended by the printed source.
+
+### Unbounded graph-shape census (Lean verified)
+
+`TrackBGraphRigidity.lean` proves the graph-theoretic fact: a nonempty connected finite multigraph with at most one incident edge at each vertex has only its chosen edge, and every vertex is one of that edge's endpoints. It does not assume a preselected graph-size bound, and it is independent of stellar semantics.
+
+`TrackBSelectedPort.lean` discharges the **source-specific premise** against *all* source-diagram α-representatives of this ground constellation. Its `selected_ray_position` proves source index `0` has only selectable position `1`, while the two negative source indices have only position `0`. `linked_positions_unique` and `rayInjective_unique_incident` use the source's actual dependency-edge duality judgment and ray-injectivity to prove the graph degree condition. Consequently `nonempty_rayInjective_has_only_one_edge`, `nonempty_rayInjective_edgeCount_one`, and `nonempty_rayInjective_has_only_two_endpoints` show every ray-injective connected diagram **with an edge** has exactly one edge and no additional vertices; `rayInjective_edge_has_distinct_vertices` rules out a one-vertex self-loop in this constellation.
+
+**Verified at commit [`d8dba124`](https://github.com/synthetic-research/transcendental-syntax/commit/d8dba124b700ac40e602b65a6f3b56e5ddcadd76), [Lean CI run 39274173049](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39274173049).**
+
+This eliminates arbitrary large/cyclic/multiedge *ray-injective* source diagrams from the ground test without a finite census supplied by the caller. It does **not** yet decide which source labels can occupy the endpoints of the unique edge, or whether a connected **zero-edge** diagram can be relatively saturated. Hence we still cannot advertise an exact two-class census.
+
+### Ground α-presentation rigidity (Lean verified)
+
+`TrackBGroundSourceNormalization.lean` proves `rename_phi`: independently applying any bijective variable-renaming to each of the three source indices **leaves the entire raw constellation `Φ` unchanged**, including the two distinct negative occurrences. It then derives `raw_eq_phi`: every raw presentation underlying a `DiagramOver (quotientOfRaw Φ) C` is precisely `Φ`. Unlike a general constellation, there is no nontrivial α-representative freedom in this *specific ground fixture*. This result relies on the absence of variables, not on treating source-template permutations as α-renamings.
+
+**Verified by [Lean CI run 39274622857](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39274622857).**
+
+This reduces remaining classification of the one edge's endpoint labels and ray terms to the literal ground star inventory. It does **not** identify the two negative source indices: independent α-renaming cannot permute star occurrence labels, so whether the output counting quotient should identify these two witnesses is still a separate source question.
+## How observations change
+
+For a hypothetical execution whose complete qualifying witness catalogue is exactly those two source-diagram classes:
+
+| Counting contract | Cardinality | \`⊥₁\` |
+|---|---:|---|
+| Set of residual values | 1 | true |
+| One output occurrence per source-diagram class | 2 | false |
+| Multiset obtained by pushing forward the latter family | 2, with coefficient 2 on \`a\` | false |
+
+The last two agree *when* the multiset is explicitly obtained by pushing forward the same witness carrier. A multiset alone does not tell us which unquotiented histories count.
+
+For this **finite** calibration all three contracts satisfy \`⊥fin\`. A valid \`⊥fin\` separator would need a different example with infinitely many eligible witness classes but only finitely many distinct residual values (or another actual cardinality difference). No such unrestricted source-level separator is claimed here.
+
+## Next obligations
+
+1. **Saturation of the two candidate classes is Lean-proved in the ray-injective fragment.** Next determine whether there are any other qualifying correct saturated source-diagram classes for this finite constellation; prove an exact source-level census if possible. The 2022 simple-link fragments differ; do not transfer saturation silently.
+2. Prove the quotient-level actualisation map is well-defined for the specified witness domain, including alternative principal unifiers. Use the existing actualisation-transport results, not a new independent equation calculus.
+3. Provide an *independently justified* witness-history-to-source-diagram map and prove at least one non-chord commuting conversion. Reject unjustified root/tree identifications.
+4. `QualifiedGroundA` now supplies one explicit candidate witness carrier with a checked non-singleton ground fibre; it is not yet a general output multiset. Prove the corresponding pushforward and intended `⊥₁` and `⊥fin` against actual external contexts, separating full cardinality from this lower bound. The objective-fragment restriction remains; subjective hyperexecution cannot inherit the published confluence result without proof.
+
+## Source references
+
+- Eng–Seiller, [2020](https://arxiv.org/pdf/2007.16077v1), Definitions 25–27.
+- Eng–Seiller, [2022](https://arxiv.org/pdf/2207.08465v1), Definitions 2.23, 2.27, 5.1.
+- Eng, [thesis v2](https://hal.science/tel-04179276v2/document), §52.3.
+- Repository #30 (source-fidelity audit), #12–#13 (history identity and census completeness).
+
+**Evidence standard:** passing Lean compilation certifies the specific declarations, not an adequacy theorem for the printed execution operator. All candidate semantics and source repairs remain explicitly labelled.
+
+
+## Latest quotient-census evidence
+
+The earlier text above records the historical lower-bound checkpoint. Since then:
+
+- `TrackBEndpointClassification.lean` proves that each ground dependency edge joins source index 0 to source index 1 or 2, in either orientation. [CI](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39275480912).
+- `TrackBZeroEdgeSaturation.lean` proves that all connected zero-edge classes fail relative ray-injective saturation, by proper extension into one of the known one-edge diagrams. [CI](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39276272123).
+- `TrackBExactCensus.lean` gives a source-index- and ray-port-preserving graph isomorphism from each nonempty ray-injective source diagram to one of the two known classes. This covers all graph presentations rather than a size-bounded catalogue. [Checked Lean build and axiom audit](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39277694139).
+- `TrackBExactQualifiedFibre.lean` packages those results as an iff for saturated and qualified ground-a classes; its first build revealed an invalid representative-choice API, now replaced with quotient induction. `TrackBFinitePushforward.lean` proposes a bijection from `Bool` to qualified witness classes and a count of two at `a`, zero elsewhere. These last declarations are **not machine-verified until current CI completes**.
+
+The selected ray-injective diagram-class quotient is distinct from source-template port simplicity and from value equality. The source's output occurrence conventions are not fixed by this finite census; in particular, thesis §52.3's double result should not be silently treated as a formal definition of the general schedule or output quotient.
+
+
+## Source-template permutation: another witness-identity boundary
+
+The ground constellation has three indexed source slots, and slots 1 and 2 hold equal-valued negative stars. The involution `swapNegativeSource` interchanges 1 and 2 while fixing all other indices.
+
+`TrackBTemplateReindexing.lean` tests these propositions: the involution preserves the **entire raw indexed constellation as a function**; its action on source vertex labels and dependency edge labels exchanges the two canonical one-edge diagrams; their negative rays' underlying ground values are identical; nonetheless `chosenDiagram true ≠ chosenDiagram false` in the existing **source-index-preserving** `SourceDiagram` quotient. The new combined regression is awaiting CI. No new quotient is silently introduced.
+
+This produces a sharp policy distinction: counting diagrams modulo graph-vertex/edge reindexing and independent variable α-renaming can preserve two equal-valued outputs, whereas **additionally identifying automorphisms of the indexed constellation** might collapse the two witnesses unless the occurrence indices are retained separately. We have **not** proved an alternative permutation-quotient execution construction or that the published paper permits such reindexing. The thesis's §52.3 double-output example favors retaining repeated source occurrences, but does not by itself formalize a generic output-occurrence quotient.
+
+The source-fidelity audit should therefore explicitly answer:
+
+1. May a diagram isomorphism permute **source-star indices**, or only graph occurrence vertices and edges?
+2. If the source constellation is regarded up to index permutation, where are individual interaction witness occurrences retained so the thesis's two equal outputs remain distinct?
+3. Is the intended execution count a class of saturated diagrams, an event/history class, or something else? A multiset of residual values alone does not fix its preimage equivalence.
+
+The restriction to the ray-injective domain is independent of this index-permutation choice; the template-simple fan already demonstrates that source-domain selection can change which diagrams are saturated.
