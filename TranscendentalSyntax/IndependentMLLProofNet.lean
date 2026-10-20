@@ -239,6 +239,7 @@ structure; membership and formula preconditions prevent fabricated
 redexes. This relation does not presuppose stellar validity. -/
 inductive CutStep : ProofStructure n → ProofStructure n → Prop where
   | axiom (p : ProofStructure n) (x u y v : Fin n)
+      (hWF : p.WellFormed = true)
       (hLeft : (x, u) ∈ p.axioms)
       (hRight : (y, v) ∈ p.axioms)
       (hCut : (x, y) ∈ p.cuts)
@@ -246,6 +247,7 @@ inductive CutStep : ProofStructure n → ProofStructure n → Prop where
       (hDistinct : x ≠ y) :
       CutStep p (p.reduceAxiom x u y v)
   | tensorPar (p : ProofStructure n) (t q : BinaryLink n)
+      (hWF : p.WellFormed = true)
       (hTensor : t ∈ p.tensors)
       (hPar : q ∈ p.pars)
       (hCut : (t.principal, q.principal) ∈ p.cuts)
@@ -305,7 +307,8 @@ def axiomCutReduced : ProofStructure 4 :=
 example : axiomCut.CorrectMLL = true := by decide
 example : axiomCutReduced.CorrectMLL = true := by decide
 example : CutStep axiomCut axiomCutReduced := by
-  exact .axiom axiomCut 0 1 2 3 (by decide) (by decide)
+  exact .axiom axiomCut 0 1 2 3
+    (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide)
 
 /-- A multiplicative tensor/par cut reduces to two premise cuts.
@@ -338,7 +341,7 @@ example : CutStep multiplicativeCut multiplicativeReduced := by
   exact .tensorPar multiplicativeCut
     { principal := 4, left := 0, right := 2 }
     { principal := 9, left := 5, right := 7 }
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
 
 /-- A well-formed structure with an actual switching cycle:
 two axioms support a tensor and a par, and a cut joins their dual
