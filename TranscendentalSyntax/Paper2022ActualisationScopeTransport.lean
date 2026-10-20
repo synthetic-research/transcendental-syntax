@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022PrincipalResidual
+import TranscendentalSyntax.Paper2022ActualisationValueBridge
 
 /-!
 # Track A2 — scope-sensitive actualisation
@@ -202,5 +202,78 @@ theorem DiagramOver.paper2022ScopeBack_untouched_var
     | .inl old' => u.substitution old'.val x) =
       u.substitution old.val x
   rw [hw]
+
+
+/-- A re-scoped source reification is recovered by any map agreeing
+with the original occurrence names on the code's image. -/
+theorem ScopedTerm.changeScopes_from_reified_of_encoded
+    {σ : Signature} {ι : Type}
+    (n : Nat) (w : ι)
+    (τ : ι → Nat → ScopedTerm σ (Fin n))
+    (h : ∀ v x, τ w ((ScopeCode.forFin n).encode v x) =
+      ScopedTerm.var v x)
+    (t : ScopedTerm σ (Fin n)) :
+    ScopedTerm.changeScopes τ
+      (ScopedTerm.fromTerm w (t.toSource (ScopeCode.forFin n))) = t := by
+  induction t with
+  | var v x => exact h v x
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => ScopedTerm.changeScopes τ
+          (ScopedTerm.fromTerm w ((args i).toSource (ScopeCode.forFin n)))) =
+        ScopedTerm.app head args
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- Fully coloured rays already reified into the fused source star
+decode without aliasing their original variable scopes. -/
+theorem DiagramOver.paper2022ScopeBack_fused_term
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (t : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    let w := (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+      (.inr ())
+    ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (ScopedTerm.fromTerm w
+        (t.toSource (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))) =
+      t := by
+  exact ScopedTerm.changeScopes_from_reified_of_encoded
+    _ _ (δ.paper2022ScopeBack e₀ u)
+    (δ.paper2022ScopeBack_fused_var e₀ u) t
+
+/-- A retained source ray is unchanged as raw syntax but must be
+instantiated by the selected unifier when compared to the OLD scope. -/
+theorem DiagramOver.paper2022ScopeBack_untouched_term
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (old : {v : Fin δ.diagram.presentation.graph.vertexCount //
+      v ≠ δ.diagram.presentation.graph.source e₀ ∧
+      v ≠ δ.diagram.presentation.graph.target e₀})
+    (t : Term σ) :
+    let w := (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+      (.inl old)
+    ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (ScopedTerm.fromTerm w t) =
+      ScopedTerm.subst u.substitution (ScopedTerm.fromTerm old.val t) := by
+  induction t with
+  | var x =>
+      exact δ.paper2022ScopeBack_untouched_var e₀ u old x
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+          (ScopedTerm.fromTerm _ (args i))) =
+        ScopedTerm.app head
+          (fun i => ScopedTerm.subst u.substitution
+            (ScopedTerm.fromTerm old.val (args i)))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
 
 end TranscendentalSyntax.SourceStellar
