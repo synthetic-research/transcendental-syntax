@@ -599,6 +599,33 @@ theorem canonicalCatalogDual_iff
       canonicalCatalogRay_as_signedRoot]
   exact root_dual_iff_opposite_same_location _ _ _ _
 
+/-- Exactly FOUR ordered catalogue ray-pairs represent the TWO
+physical computational matches (each with both edge orientations).
+Ray values alone are not used as positions: all four equalities
+refer to indexed source star/ray occurrences. -/
+private def LegalCatalogueEdge
+    (v : Fin 3) (i : Fin 2) (w : Fin 3) (j : Fin 2) : Prop :=
+  (v = 0 ∧ i = 0 ∧ w = 2 ∧ j = 0) ∨
+  (v = 2 ∧ i = 0 ∧ w = 0 ∧ j = 0) ∨
+  (v = 1 ∧ i = 0 ∧ w = 2 ∧ j = 1) ∨
+  (v = 2 ∧ i = 1 ∧ w = 1 ∧ j = 0)
+
+/-- A complete 36-case kernel-checked finite classification. No
+unification procedure, graph-connectivity assumption, or semantic
+hypothesis is used to enumerate the legal catalogue ports: the
+result follows from the exact source root-Dual predicate already
+proved above. -/
+theorem canonicalCatalogDual_iff_legalEdge
+    (v w : Fin 3) (i j : Fin 2) :
+    Dual computationalSelected (canonicalCatalogRay v i)
+      (canonicalCatalogRay w j) ↔
+      LegalCatalogueEdge v i w j := by
+  rw [canonicalCatalogDual_iff]
+  exact (show ∀ v w : Fin 3, ∀ i j : Fin 2,
+      (catalogPolarity v ≠ catalogPolarity w ∧
+        catalogLocation v i = catalogLocation w j) ↔
+        LegalCatalogueEdge v i w j from by decide) v w i j
+
 /-- Neither of the two surviving atom locations (1 and 3) equals
 either cut location (0 or 2). -/
 private theorem freeLocation_neCut
