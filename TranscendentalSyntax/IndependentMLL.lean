@@ -25,6 +25,15 @@ inductive Formula where
 
 namespace Formula
 
+/-- Syntactic connective depth, independent of occurrence numbering.
+Every tensor/par principal is deeper than either premise. -/
+def height : Formula → Nat
+  | .pos _ => 0
+  | .neg _ => 0
+  | .tensor a b => max a.height b.height + 1
+  | .par a b => max a.height b.height + 1
+
+
 /-- Linear negation as a syntactic involution. -/
 def dual : Formula → Formula
   | .pos n => .neg n
