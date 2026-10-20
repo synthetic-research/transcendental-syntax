@@ -22,6 +22,7 @@ TranscendentalSyntax.CanonicalSourceRayMembership	S
 TranscendentalSyntax.CanonicalTracedRetainedRays	S
 TranscendentalSyntax.CertifiedObjectivePrefixReduction	S
 TranscendentalSyntax.ContractionCorrectness	P	root
+TranscendentalSyntax.ContractionDirect	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
 TranscendentalSyntax.ContractionGraph	S
