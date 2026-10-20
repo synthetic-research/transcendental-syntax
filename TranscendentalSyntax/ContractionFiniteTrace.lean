@@ -81,13 +81,22 @@ theorem Move.observes_iff {s : SourceStage σ A}
     refine ⟨ξ, ?_⟩
     intro q
     have hq := hξ (m.freePortIso.backward q)
-    simpa only [m.freePortIso.rightInv] using hq
+    change ScopedTerm.substAcross ξ
+      (m.target.principal.actualisation
+        (m.freePortIso.forward (m.freePortIso.backward q))) =
+      goal (m.freePortIso.backward q) at hq
+    rw [m.freePortIso.rightInv] at hq
+    exact hq
   · rintro ⟨ξ, hξ⟩
     apply h.mp
     refine ⟨ξ, ?_⟩
     intro p
     have hp := hξ (m.freePortIso.forward p)
-    simpa only [m.freePortIso.leftInv] using hp
+    change ScopedTerm.substAcross ξ
+      (m.nextPrincipal.actualisation (m.step.freePortIso.forward p)) =
+      goal (m.freePortIso.backward (m.freePortIso.forward p)) at hp
+    rw [m.freePortIso.leftInv] at hp
+    exact hp
 
 /-- The original scope's explicit single-MGU hypothesis is enough to
 construct the old substituted-remainder principal family. The
@@ -101,8 +110,8 @@ theorem Move.exists_of_positive_edgeCount
     Nonempty s.Move := by
   classical
   let e : Fin s.edgeCount := ⟨0, hpos⟩
-  obtain ⟨step⟩ := s.diagram.ContractionStep.exists_for_edge
-    s.ready (hMGU _) e
+  obtain ⟨step⟩ := DiagramOver.ContractionStep.exists_for_edge
+    s.diagram s.ready (hMGU _) e
   let R := ScopedEquation.fusionRemainder
     (fun k => s.diagram.underlyingEquation k) step.edge step.unifier
   have hR : ScopedEquation.FamilySolvable R :=
@@ -126,10 +135,11 @@ theorem Move.exists_of_positive_edgeCount
 /-- A finite ordered path of ACTUAL source contractions and the
 composite bijection on FREE RAY OCCURRENCES. The induction does not
 identify intermediate scoped variable types. -/
-inductive Reaches (s : SourceStage σ A) :
-    (t : SourceStage σ A) → IndexIso s.FreePorts t.FreePorts → Prop where
-  | refl : Reaches s s (IndexIso.identity s.FreePorts)
-  | cons (m : s.Move) {t : SourceStage σ A}
+inductive Reaches :
+    (s t : SourceStage σ A) → IndexIso s.FreePorts t.FreePorts → Prop where
+  | refl (s : SourceStage σ A) :
+      Reaches s s (IndexIso.identity s.FreePorts)
+  | cons {s : SourceStage σ A} (m : s.Move) {t : SourceStage σ A}
       {i : IndexIso m.target.FreePorts t.FreePorts}
       (tail : Reaches m.target t i) :
       Reaches s t (m.freePortIso.trans i)
@@ -170,11 +180,11 @@ theorem exists_terminal
       ∃ (t : SourceStage σ A) (i : IndexIso s.FreePorts t.FreePorts),
         s.Reaches t i ∧ t.edgeCount = 0 := by
     intro n
-    induction n using Nat.strong_induction_on with
+    induction n using Nat.strongRecOn with
     | h n smaller =>
       intro s hn
       by_cases hz : s.edgeCount = 0
-      · exact ⟨s, IndexIso.identity s.FreePorts, Reaches.refl, hz⟩
+      · exact ⟨s, IndexIso.identity s.FreePorts, Reaches.refl s, hz⟩
       · obtain ⟨m⟩ := Move.exists_of_positive_edgeCount s hMGU
           (Nat.pos_of_ne_zero hz)
         have hm : m.target.edgeCount < n := by
