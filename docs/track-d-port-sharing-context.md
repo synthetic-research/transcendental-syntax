@@ -36,11 +36,36 @@ The Lean file checks:
 
 This **refutes a candidate contextual interface for the observation of joint equation satisfiability**. The context is not being *defined from the interface*; it is fixed independently, by two ground opposite rays. The result does not depend on any unproved MGU algorithm or source-grammar reflection hypothesis.
 
+## Source-diagram lift — second formal result
+
+[`ContextualDiagramTest.lean`](../TranscendentalSyntax/ContextualDiagramTest.lean) now constructs **the actual three-occurrence source diagrams**, not merely their equation families. The same Boolean-parametrized ambient signature contains the central star and the two ground test stars; there are exactly two selected edges. The source calculus is unmodified.
+
+The proofs establish:
+
+| Claim | Lean declaration |
+|---|---|
+| Connected presented diagrams, with genuine dependency duality and simple ray links | `diagram` construction and `graphConnected` / `simple` |
+| Every selected ray port is used at most once | `rayInjective` |
+| Central neutral `c` is an unused **occurrence-local** port in both diagrams | `freeC`, `hasFreeC` |
+| The actual source equation on each selected edge matches the displayed `p`/`q` equation | `sourceEquationP`, `sourceEquationQ` |
+| Independent variables permit joint equations | `independentCorrect2022`, `independentCorrect2020` |
+| Shared variable makes joint equations inconsistent | `sharedNotCorrect2022`, `sharedNotCorrect2020` |
+| One explicit contrast in the same selected calculus | `fixedDiagramCorrectnessSeparation` |
+
+The source qualification matters: each diagram satisfies the literal ES2022 **simple ray-link** condition, plus the separately imposed **ray-injective** restriction of ES2020/thesis, using a nonempty local free-ray condition. The result is **still a fixed-diagram correctness difference**, not a full `Ex(Φ+T)` comparison.
+
+### Candidate exhaustion and saturation argument (not yet Lean verified)
+
+In the chosen ray-injective objective fragment, every test-star occurrence has **one ray**. Therefore it cannot connect two central-star occurrences. Central occurrences expose only positive `p` and `q` interaction rays, which have no direct dual to another central occurrence. It follows by connectivity that **each connected diagram contains at most one central occurrence**. A connected diagram containing no central occurrence is a singleton test star, and can be extended by adding a fresh central occurrence. In a connected diagram containing one central occurrence, saturation requires both its `p` and `q` rays to be linked to the two corresponding ground test-star occurrences. All remaining rays are ground neutral `c` and cannot support an extension.
+
+If this exhaustion argument is formalised for the repository's unrestricted finite extension relation, it would establish **one saturated diagram-isomorphism class** for either ambient constellation. That class would be correct for the independent-variable source and incorrect for the shared-variable source. Under an execution semantics that counts correct saturated diagram classes, the resulting output difference would be **one occurrence of `[c]` versus none**. Consequently `⊥₁` and a suitable root-star test could distinguish them, whereas finiteness of outputs alone would not.
+
+**This is presently a proposed theorem and mathematical argument, not a Lean-checked exhaustive enumeration or statement that ES2022's exact execution quotient has been recovered.** The remaining conditions are global saturation/exhaustion, canonical principal actualisation of `[c]`, and source-calibrated execution-witness identity under Track B (#62).
+
 ## Required stronger next theorem (not claimed)
 
-To meet the literal **#64 exit** for source-calibrated stellar orthogonality, construct the actual `DiagramOver` witnesses on both ambient constellations and prove:
+To meet the literal **#64 exit** for source-calibrated stellar orthogonality, extend the already constructed source-level `DiagramOver` witnesses and prove:
 
-- dependency-link witnesses, connectivity, ray injectivity, and source-appropriate free-ray definition;
 - saturation with respect to **all connected extensions**, not merely this pictured graph;
 - whether the correctly saturated diagram is selected by the source's execution semantics for `Φ+T` and `Ψ+T`, with explicit witness quotient/multiplicity;
 - a distinguishing observation `⊥fin`, `⊥1`, or `⊥R`, parametrically if Track B (#62) has not yet selected a carrier.
