@@ -189,26 +189,28 @@ theorem DiagramOver.paper2022ForwardScope_retainedSide_raw
           (ScopedTerm.subst u.substitution
             (ScopedTerm.fromTerm p.vertex oldRay.value))
       exact δ.paper2022ForwardScope_endpoint_term e₀ u p.vertex hv oldRay.value
-    calc
-      _ = δ.paper2022OldReembed e₀
-          (ScopedTerm.subst u.substitution
-            (δ.oldEdgeSideScopedTerm oldEdge side)) := hforward
-      _ = ScopedTerm.fromTerm (indices.vertex.backward (.inr ()))
-          ((ScopedTerm.subst u.substitution
-            (δ.oldEdgeSideScopedTerm oldEdge side)).toSource
-              (ScopeCode.forFin g.vertexCount)) :=
-          δ.paper2022OldReembed_fromTerm e₀ _
-      _ = ScopedTerm.fromTerm w r.value := by
-          rw [hwFused, hr]
+    have hbridge := δ.paper2022OldReembed_fromTerm e₀
+      (ScopedTerm.subst u.substitution (δ.oldEdgeSideScopedTerm oldEdge side))
+    have hterm : ScopedTerm.fromTerm (indices.vertex.backward (.inr ()))
+        ((ScopedTerm.subst u.substitution
+          (δ.oldEdgeSideScopedTerm oldEdge side)).toSource
+            (ScopeCode.forFin g.vertexCount)) =
+        ScopedTerm.fromTerm w r.value := by
+      rw [hwFused, hr]
+      rfl
+    exact hforward.trans (hbridge.trans hterm)
   · let old : {v : Fin g.vertexCount //
         v ≠ g.source e₀ ∧ v ≠ g.target e₀} :=
       ⟨p.vertex, ⟨fun h => hv (Or.inl h), fun h => hv (Or.inr h)⟩⟩
     have hcontract : g.contractVertex e₀ p.vertex = .inl old := by
       unfold FiniteMultigraph.contractVertex
-      split_ifs with hs ht
-      · exact (old.property.1 hs).elim
-      · exact (old.property.2 ht).elim
-      · rfl
+      split
+      · rename_i hs
+        exact (old.property.1 hs).elim
+      · split
+        · rename_i ht
+          exact (old.property.2 ht).elim
+        · rfl
     have hwOld : w = indices.vertex.backward (.inl old) := by
       rw [hnew, hcontract]
     have htrace := δ.canonicalTracedRetainedRay_port
@@ -306,16 +308,12 @@ theorem DiagramOver.paper2022RetainedRawTransport_source
         ScopedTerm.fromTerm w (Term.underlying ray) := by
       cases side <;> rfl
     rw [hnewEq]
-    calc
-      _ = ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
-          ((δ.oldEdgeSideScopedTerm e.val side).underlying) :=
-        congrArg (ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)) heq.symm
-      _ = (ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
-          (δ.oldEdgeSideScopedTerm e.val side)).underlying := hcommute.symm
-      _ = (ScopedTerm.fromTerm w ray).underlying :=
-        congrArg ScopedTerm.underlying hraw
-      _ = ScopedTerm.fromTerm w (Term.underlying ray) :=
-        (ScopedTerm.fromTerm_underlying w ray).symm
+    have hstep1 :=
+      congrArg (ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)) heq.symm
+    have hstep2 := hcommute.symm
+    have hstep3 := congrArg ScopedTerm.underlying hraw
+    have hstep4 := (ScopedTerm.fromTerm_underlying w ray).symm
+    exact hstep1.trans (hstep2.trans (hstep3.trans hstep4))
   exact ⟨hside false, hside true⟩
 
 /-- The completed reverse principal-output instance follows from
