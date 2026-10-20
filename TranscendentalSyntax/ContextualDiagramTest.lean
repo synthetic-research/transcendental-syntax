@@ -2340,9 +2340,9 @@ theorem canonicalRayLink (share : Bool)
       have he : canonicalCentreEdge share ε e = (0 : Fin 2) := by
         apply Fin.ext
         change (if d.source = 0 then d.left.index.val else d.right.index.val) = 0
-        split_ifs with h
+        by_cases h : d.source = 0
         · exact False.elim (hs0 h)
-        · exact hp
+        · simpa [h] using hp
       have hvs : canonicalLabelVertex share ε
           (ε.diagram.presentation.graph.source e) = (1 : Fin 3) :=
         canonicalSourceVertex share ε e 1 hs (by decide)
@@ -2363,9 +2363,9 @@ theorem canonicalRayLink (share : Bool)
       have he : canonicalCentreEdge share ε e = (1 : Fin 2) := by
         apply Fin.ext
         change (if d.source = 0 then d.left.index.val else d.right.index.val) = 1
-        split_ifs with h
+        by_cases h : d.source = 0
         · exact False.elim (hs0 h)
-        · exact hq
+        · simpa [h] using hq
       have hvs : canonicalLabelVertex share ε
           (ε.diagram.presentation.graph.source e) = (2 : Fin 3) :=
         canonicalSourceVertex share ε e 2 hs (by decide)
