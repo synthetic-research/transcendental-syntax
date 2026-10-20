@@ -138,6 +138,43 @@ theorem ScopedEquation.PrincipalUnifier.variableValued_sameHeadVariables
       head lv rv lx rx anchor k
   exact u.variableValued_of_solution θ hs hv
 
+
+/-- A mathematically principal selected MGU cannot accidentally
+identify two term values that SOME genuine solution of the selected
+equation keeps apart. Equality of terms cannot be undone by any
+further substitution, and every solution factors through the MGU.
+
+This separates the remaining open-ray SHARING question from merely
+showing that both outputs have bare-variable SHAPE. -/
+theorem ScopedEquation.PrincipalUnifier.separates_of_solution
+    {σ : Signature} {V : Type}
+    {q : ScopedEquation σ V}
+    (u : ScopedEquation.PrincipalUnifier q)
+    (θ : V → Nat → ScopedTerm σ V)
+    (hθ : ScopedEquation.Satisfied θ q)
+    (a b : ScopedTerm σ V)
+    (hsep : ScopedTerm.subst θ a ≠ ScopedTerm.subst θ b) :
+    ScopedTerm.subst u.substitution a ≠
+      ScopedTerm.subst u.substitution b := by
+  intro heq
+  obtain ⟨μ, hμ⟩ := u.principal θ hθ
+  have hfactor :
+      (fun v x => ScopedTerm.subst μ (u.substitution v x)) = θ := by
+    funext v x
+    exact (hμ v x).symm
+  have hreconstruct (t : ScopedTerm σ V) :
+      ScopedTerm.subst θ t =
+        ScopedTerm.subst μ (ScopedTerm.subst u.substitution t) := by
+    calc
+      ScopedTerm.subst θ t =
+        ScopedTerm.subst
+          (fun v x => ScopedTerm.subst μ (u.substitution v x)) t := by
+            exact congrArg (fun f => ScopedTerm.subst f t) hfactor.symm
+      _ = ScopedTerm.subst μ (ScopedTerm.subst u.substitution t) :=
+        (ScopedTerm.subst_comp u.substitution μ t).symm
+  exact hsep ((hreconstruct a).trans
+    ((congrArg (ScopedTerm.subst μ) heq).trans (hreconstruct b).symm))
+
 /-- Reification to Nat-valued source variables preserves bare
 variable form in both directions, including a zero-arity application
 (which is still a constructor, not a variable). -/
