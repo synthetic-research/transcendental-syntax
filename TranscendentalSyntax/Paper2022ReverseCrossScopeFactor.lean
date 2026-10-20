@@ -23,7 +23,7 @@ namespace TranscendentalSyntax.SourceStellar
 variable {σ : Signature}
 
 /-- Composition of two heterogeneous mathematical substitutions. -/
-theorem ScopedTerm.substAcross_comp
+theorem ScopedTerm.substAcross_hetero_comp
     {ι κ ρ : Type}
     (α : ι → Nat → ScopedTerm σ κ)
     (β : κ → Nat → ScopedTerm σ ρ)
@@ -137,8 +137,8 @@ theorem ScopedEquation.PrincipalFamilySolution.factorAcrossFinite
         (fun v x => ScopedTerm.substAcross J (β v x)) (P e).lhs =
       ScopedTerm.substAcross
         (fun v x => ScopedTerm.substAcross J (β v x)) (P e).rhs
-    rw [← ScopedTerm.substAcross_comp β J (P e).lhs,
-        ← ScopedTerm.substAcross_comp β J (P e).rhs]
+    rw [← ScopedTerm.substAcross_hetero_comp β J (P e).lhs,
+        ← ScopedTerm.substAcross_hetero_comp β J (P e).rhs]
     exact congrArg (ScopedTerm.substAcross J) (hβ e)
   obtain ⟨μ, hμ⟩ := old.principal η hη
   refine ⟨fun v x => ScopedTerm.substAcross K (μ v x), ?_⟩
@@ -157,7 +157,7 @@ theorem ScopedEquation.PrincipalFamilySolution.factorAcrossFinite
     _ = ScopedTerm.substAcross
         (fun w k => ScopedTerm.substAcross K (μ w k))
         (old.substitution v x) :=
-          ScopedTerm.substAcross_comp μ K _
+          ScopedTerm.substAcross_hetero_comp μ K _
 
 /-- The pointwise heterogeneous factorization extends to EVERY old
 fully coloured term; one factor substitution works everywhere. -/
