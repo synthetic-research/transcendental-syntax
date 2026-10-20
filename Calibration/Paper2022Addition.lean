@@ -384,7 +384,7 @@ theorem arithmeticSolution_solves :
     | rfl
     | simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
         ScopedTerm.subst, ScopedTerm.fromTerm, Term.underlying,
-        arithmeticSolution, closed, δ, presented, presentation, graphMap,
+        arithmeticSolution, closed, δ, presentedDiagramOver, presented, presentation, graphMap,
         graph, factStar, recursionStar, queryStar, baseLink,
         recursiveLink, queryLink, add,
         zero, suc, one, two, three, four]
@@ -420,7 +420,7 @@ private def resultWitness : δ.FreeRayWitness where
   ray := {
     count := 2
     star := queryStar
-    found := by simp [Φ]
+    found := by rfl
     index := 1
   }
   position_eq := rfl
@@ -429,8 +429,10 @@ private def resultWitness : δ.FreeRayWitness where
 theorem queryResult_is_four :
     ScopedTerm.subst arithmeticSolution
       (δ.freeRayTerm ⟨queryResult, queryResult_free⟩) = closed four := by
-  have h := δ.freeRayTerm_witness resultWitness
-  rw [h]
+  have hterm : δ.freeRayTerm ⟨queryResult, queryResult_free⟩ =
+      (ScopedTerm.var (3 : Fin 4) 0 : ScopedTerm σ (Fin 4)) :=
+    (δ.freeRayTerm_witness resultWitness).trans (by rfl)
+  rw [hterm]
   rfl
 
 end TranscendentalSyntax.SourceStellar.Paper2022Addition
