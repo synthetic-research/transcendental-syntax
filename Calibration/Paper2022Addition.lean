@@ -397,6 +397,14 @@ theorem arithmeticSolution_solves :
       queryInput, factStar, recursionStar, queryStar, add,
       ScopedTerm.fromTerm, Term.underlying, ScopedTerm.subst,
       arithmeticSolution, closed, zero, suc, one, two, three, four]
+    all_goals
+      constructor
+      · rfl
+      · apply heq_of_eq
+        funext i
+        first
+        | exact Fin.elim0 i
+        | (have hi : i = (0 : Fin 1) := Fin.eq_zero i; subst i; rfl)
 
 /-- The concrete paper addition diagram has a genuine whole-problem
 solution and is 2022-correct under its source definition. -/
