@@ -1,5 +1,14 @@
 # Mathematical module ownership and dependency audit
 
+**Historical snapshot — 18 October 2026 (PR #23).** This document
+records the module names and dependency decisions at that checkpoint. It is
+**not the current import or public API inventory** after the batch-1 renames
+and declaration moves in [PR #85](https://github.com/synthetic-research/transcendental-syntax/pull/85).
+For the current source-to-declaration map, module ownership, and exact
+old-to-new qualified declaration names, use the
+[module and API ownership blueprint](module-ownership-blueprint.md).
+The old module names below are deliberately retained as historical evidence.
+
 Status: **structural research refactor**, 18 October 2026, PR #23 (merged). This is not a theorem of source adequacy or a declaration that the research calculus has been definitively selected.
 
 ## Decision
