@@ -231,3 +231,22 @@ The construction does **not** identify source-template indices 1 and 2, assume r
 
 This fixed-input, fixed-domain counterexample demonstrates that **no representation which keeps only the residual star value or the extra source-index orbit can reconstruct the original two output occurrences by an injective mapping**. It does **not** settle whether a history quotient is compositional, or whether the actual 2022 `Ex` counts either of these carriers. Therefore no published `⊥₁`, `⊥fin`, or `⊥R` theorem follows from these candidate observations.
 
+
+## The first observer-factorization theorem — 20 October 2026
+
+**Checked Lean result:** `TrackBOrbitObserverDescent.lean` proves a necessary-and-sufficient criterion for a source-grounded predicate on **the complete qualified ground witness carrier** to descend through the hypothetical negative-source-swap orbit quotient:
+
+`factorThroughOrbit_iff_swapInvariant : FactorsThroughSourceIndexOrbit P ↔ SwapInvariant P`.
+
+The descent theorem uses a literal quotient lift with `propext`, and the reverse direction follows from the orbit quotient's equation `[w]=[swap(w)]`. The proof never assumes that published execution adopts this quotient.
+
+**Two fully instantiated observers:**
+
+- `ResidualValueObserver t` asks whether the checked principal ground residual equals a fixed external term `t` (in the fixture's common `Fin 2` scope). `residualValueObserver_factors` proves that **every** such test descends. This is because all qualified witnesses actually produce the same residual `a`, not because their occurrences were already identical.
+- `UsesNegativeSourceIndexOne` asks whether the source-vertex label map of the **canonical diagram representative justified by the global exact census** includes the original source-star index 1. `canonicalTrue_uses_negativeSourceOne` and `canonicalFalse_not_uses_negativeSourceOne` inspect concrete certified graph maps. `sourceIndexOne_observer_not_factorable` proves the proposed orbit quotient cannot support the original index-addressed provenance test.
+
+[Lean build / strict lint / source boundary / axiom audit / planted-`sorry` CI](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39441053373) passed. This is a **source-labelled, finite, indexed observer-factorization theorem** and an explicit loss-of-provenance counterexample under one additional quotient policy.
+
+**Critical limitation:** The index-addressed observer is *not* claimed to be realizable as an allowed ES2022 testing constellation. Such a context realization requires defining source-context embedding, port permissions, disjointness, interaction and the resulting output-carrier transport, then proving the observer can actually be implemented by that context. A provenance distinction is not by itself a refutation of contextual congruence for index-blind or equivariant stellar contexts. In fact, the positive half of the theorem shows exactly why all swap-invariant observers cannot distinguish the two classes after quotienting.
+
+**Next gate:** define the external testing language and whether contexts are allowed to fix a source-star identity. Prove an actual context simulation for the source-index observer if possible, or prove an equivariant congruence theorem for disjoint/index-blind contexts. Until then #58 B1.2 (true observational adequacy) remains OPEN.
