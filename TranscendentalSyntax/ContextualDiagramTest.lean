@@ -865,4 +865,85 @@ theorem uniquenessIffExhaustionCoverage (share : Bool) :
       d.val = sourceDiagramOf ε' := hε'.symm
       _ = sourceDiagramOf (diagram share) := (sourceDiagram_eq_of_iso iso).symm
 
+
+/-!
+## First exhaustive structural obstruction: no centre–centre links
+
+The global census cannot follow merely from saturation of one diagram.
+To prove coverage independently, we begin by ruling out any dependency
+edge between two copies of the positive-only centre template, in any
+raw alpha presentation. This is a property of the actual source `Dual`
+relation, not just the displayed three-vertex candidate.
+-/
+
+private def CentreRayPattern (share : Bool) (t : Term σ) : Prop :=
+  t = plusP (.var 0) ∨
+  t = plusQ (.var (if share then 0 else 1)) ∨
+  t = c
+
+private theorem canonicalCentreRayPattern (share : Bool)
+    (j : Fin 3) : CentreRayPattern share (centre share j) := by
+  have h : j.val = 0 ∨ j.val = 1 ∨ j.val = 2 := by
+    have hj := j.isLt
+    omega
+  rcases h with h | h | h
+  · exact Or.inl (by simp [CentreRayPattern, centre, h])
+  · exact Or.inr (Or.inl (by simp [CentreRayPattern, centre, h]))
+  · exact Or.inr (Or.inr (by simp [CentreRayPattern, centre, h]))
+
+private theorem canonicalCentreCannotDual (share : Bool)
+    (t s : Term σ)
+    (ht : CentreRayPattern share t)
+    (hs : CentreRayPattern share s) :
+    ¬ Dual C t s := by
+  unfold CentreRayPattern at ht hs
+  rcases ht with ht | ht | ht <;>
+    rcases hs with hs | hs | hs <;>
+    subst t <;> subst s <;>
+    intro hd
+  all_goals
+    rcases hd with ⟨_, _, θ, h⟩
+    simp [plusP, plusQ, c, Term.rename, Term.subst,
+      Term.opposite, Head.opposite] at h
+
+/-- Every centre-template ray in an arbitrary presentation is exactly
+an independent bijective renaming of a ray in the canonical centre
+template. The same occurrence is not identified with a mere term
+shape: its finite index is preserved. -/
+private theorem anyPresentationCentreRayPattern (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r : IndexedRay ε.raw 0) :
+    ∃ (t : Term σ) (ρ : VariablePermutation),
+      CentreRayPattern share t ∧
+      r.value = Term.rename ρ.forward t := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming (diagram share) ε
+  have hstar : ε.raw 0 =
+      some (⟨3, renameStar (ρ 0).forward (centre share)⟩ : RawStar σ) := by
+    have hr := congrArg (fun Φ : RawConstellation σ => Φ 0) hρ
+    simpa [diagram, presentedDiagramOver, renameRawConstellation,
+      renameRawStar, ambient] using hr.symm
+  rcases r with ⟨n,star,found,j⟩
+  have hh : (⟨n,star⟩ : RawStar σ) =
+      ⟨3, renameStar (ρ 0).forward (centre share)⟩ :=
+    Option.some.inj (found.symm.trans hstar)
+  cases hh
+  exact ⟨centre share j, ρ 0,
+    canonicalCentreRayPattern share j, rfl⟩
+
+/-- Every pair of rays from centre-template occurrences is non-dual,
+even when its two occurrences use different raw alpha representatives.
+Consequently no correctly typed source dependency edge may join
+two centre vertices in the same quotient-level constellation. -/
+theorem centreTemplateRaysNeverDual (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r s : IndexedRay ε.raw 0) :
+    ¬ Dual C r.value s.value := by
+  obtain ⟨t, ρ, ht, hr⟩ :=
+    anyPresentationCentreRayPattern share ε r
+  obtain ⟨u, τ, hu, hs⟩ :=
+    anyPresentationCentreRayPattern share ε s
+  rw [hr, hs]
+  exact (dual_rename_iff C t u ρ τ).mp.mt
+    (canonicalCentreCannotDual share t u ht hu)
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
