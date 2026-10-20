@@ -621,10 +621,25 @@ theorem canonicalCatalogDual_iff_legalEdge
       (canonicalCatalogRay w j) ↔
       LegalCatalogueEdge v i w j := by
   rw [canonicalCatalogDual_iff]
-  exact (show ∀ v w : Fin 3, ∀ i j : Fin 2,
-      (catalogPolarity v ≠ catalogPolarity w ∧
-        catalogLocation v i = catalogLocation w j) ↔
-        LegalCatalogueEdge v i w j from by decide) v w i j
+  have split3 (x : Fin 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
+    have hb := x.isLt
+    change x.val < 3 at hb
+    by_cases h0 : x.val = 0
+    · exact Or.inl (Fin.ext h0)
+    · by_cases h1 : x.val = 1
+      · exact Or.inr (Or.inl (Fin.ext h1))
+      · exact Or.inr (Or.inr (Fin.ext (by omega)))
+  have split2 (x : Fin 2) : x = 0 ∨ x = 1 := by
+    have hb := x.isLt
+    change x.val < 2 at hb
+    by_cases h0 : x.val = 0
+    · exact Or.inl (Fin.ext h0)
+    · exact Or.inr (Fin.ext (by omega))
+  rcases split3 v with rfl | rfl | rfl
+  all_goals rcases split3 w with rfl | rfl | rfl
+  all_goals rcases split2 i with rfl | rfl
+  all_goals rcases split2 j with rfl | rfl
+  all_goals decide
 
 /-- Neither of the two surviving atom locations (1 and 3) equals
 either cut location (0 or 2). -/
