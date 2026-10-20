@@ -13,14 +13,15 @@ This is a source-separated research contract, not a claim that the translations 
 - `CutStep` represents local reductions. Its atomic case currently covers *two axiom conclusions joined by a cut*, a strict subcase of ES2022 §4.2's general ax/cut relocation (which can connect an axiom conclusion to a vertex introduced by another link). Its multiplicative case rewires a principal tensor/par cut to the paired premise cuts.
 - A verified C1 fixture is not an unrestricted correctness-preservation theorem. No stellar modules are imported.
 
-**C1 checked examples** (at least through commit `864f10da`, successful Lean workflow run 39266132011, rerun after a transient toolchain-download failure):
-1. MLL and MIX both accept the small valid tensor net;
-2. MIX accepts disconnected independent axioms, while MLL rejects them;
-3. an atomic axiom cut and its reduced form are MLL-correct, with an explicit reduction witness;
-4. a well-formed cyclic switching is rejected by both MLL and MIX;
-5. a tensor/par reduction has a source-side cut-step witness.
+**C1 calibration requirements:**
+1. MLL and MIX should both accept a well-formed connected tensor net.
+2. MIX should accept disconnected independent axioms and MLL should reject them.
+3. An atomic cut and its reduction should have an explicit reduction witness and equal external conclusions.
+4. A well-formed cyclic switching should be rejected by both criteria.
+5. A genuine tensor/par cut should reduce to two premise cuts, preserving the ordered external conclusion occurrences and formulas.
+6. All reduction constructors should require an independently well-formed source proof structure.
 
-**Newer C1 fixtures** at the current branch head also test valid par switching, MIX correctness before/after a nontrivial multiplicative cut, and preservation of ordered conclusion occurrences/formulas. **Do not promote them to verified without a matching CI result.**
+These are **test obligations**, not a new general cut-preservation theorem. Track current verification and commits in #63 / PR #65 rather than maintaining a competing status ledger here.
 
 ## C2 has *two* distinct source translation targets
 
@@ -70,4 +71,4 @@ C1 exit requires independent Lean-checked proof structures, switchings, a genuin
 
 A passing Lean build validates the *actual statements in the code*; it does not certify source equality, completeness of the reduction relation, a general cut-correctness preservation theorem, or any C2 correspondence.
 
-This document is a shared gate contract. Keep PR #65 draft until its current head passes CI and source review. C2 implementation must not change Track A's operational calculus or Track B's witness equivalence in parallel.
+This document is a shared gate contract. Apply the #58 PR review and CI gates before treating the independently defined reference as a completed calibration. C2 implementation must not change Track A's operational calculus or Track B's witness equivalence in parallel.
