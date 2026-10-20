@@ -213,3 +213,21 @@ The construction does **not** identify source-template indices 1 and 2, assume r
 
 **Remaining, source-semantic obligations:** prove a quotient-independent source-diagram-to-output-occurrence construction for the selected general calculus; decide whether source-template permutations act on *input equality*, *diagram witness identity*, or only on *presentation*, and prove compatibility of any history quotient with interaction composition. Do not promote this ground 2-versus-1 selected-carrier theorem to equality or inequality for published unrestricted `|Ex_A(Φ)|`, and do not infer any published `⊥_1` orthogonality statement without a correct contextual correspondence theorem.
 
+
+## B1.0 — Same source domain, two output-index policies (20 October 2026)
+
+**Primary source checked in the typeset 2022 paper:** Definition 2.16 says the **diagram graph** is considered up to renaming its vertices and edges (PDF p. 13); it does **not** explicitly authorize quotienting the *input constellation indices*. Definition 2.27 describes execution using correct saturated diagram actualisations and states that indexed-family constellations enable quantitative counting of repeated equal stars (PDF p. 17). [Eng–Seiller 2022](https://arxiv.org/pdf/2207.08465). These passages support retaining distinct indexed producing witnesses but do not specify a complete history-equivalence or source-index-automorphism quotient.
+
+**New Lean regression:** `TrackBSourceIndexOrbit.lean` compares two identity policies on the **same complete 2020-style ray-injective** ground qualified witness carrier `QualifiedGroundWitness` for `Φ=[a,+c]+[-c]₁+[-c]₂`:
+
+| Index policy | Carrier | Exact-one candidate observation | Finite? | Ground residual |
+| --- | --- | --- | --- | --- |
+| Preserve source-index-labelled `SourceDiagram` witness occurrences | Bijection `Bool ≃ QualifiedGroundWitness` (two) | **False** | Yes, Bool-surjective | Both `a` |
+| Additionally identify the swap of equal-valued source slots 1 and 2 | `SourceIndexOrbit`, the explicit quotient by `SourceIndexOrbitRel` (one) | **True** | Yes, Bool-surjective | Still `a` |
+
+`swapNegativeSource_preserves_phi` and `swapNegativeSource_carries_vertex_labels` give the fixture-level inventory and label correspondence. The new `negativeSourceSwap_inventory_and_canonical_vertex_labels` packages these facts, and `swapQualifiedWitness_canonical` defines the induced flip **on the complete checked ground witness fibre**. `swapQualifiedWitness_no_fixed_point` proves the two original occurrences differ; `sourceIndexOrbit_singleton` proves the extra quotient has one class; `sourceIndexOrbitProjection_not_injective` shows the projection loses original output provenance; `qualified_index_policies_disagree_on_exactly_one` exhibits the change of the exactly-one observation. `both_index_policies_bool_covered` proves that finite-output observation stays true for both carriers. The `qualifiedGroundValue_eq_a` theorem verifies that both original witnesses share the same residual value.
+
+**Contract boundary:** `SourceIndexOrbit` is a **hypothetical extra quotient**, not the printed `Ex` and not a claim that Eng–Seiller identifies source-template occurrences. The action is explicitly constructed on the two canonical ground witnesses, not proved as a functorial arbitrary-source reindexing. The result separates **witness identity** from **diagram admissibility**: unlike our preceding 2-versus-1 source-domain comparison, this experiment holds the admissibility rule fixed.
+
+This fixed-input, fixed-domain counterexample demonstrates that **no representation which keeps only the residual star value or the extra source-index orbit can reconstruct the original two output occurrences by an injective mapping**. It does **not** settle whether a history quotient is compositional, or whether the actual 2022 `Ex` counts either of these carriers. Therefore no published `⊥₁`, `⊥fin`, or `⊥R` theorem follows from these candidate observations.
+
