@@ -109,6 +109,19 @@ These are **universal theorems** over arbitrary finite connected source diagrams
 
 **Not yet proved:** every partial central star embeds into the complete two-edge candidate; singleton ground tests can be completed via the permitted source extension; every saturated class must be the complete candidate; any multiplicity of execution outputs. The next constructive step is an embedding/completion lemma preserving source labels, ray incidence, and α-quotiented identity for both source edge orientations.
 
+## Constructive completion and exact p/q source incidence
+
+Subsequent Lean-checked results now eliminate the **zero-edge** branch of the global census, not only restrict the graph shape:
+
+- `arbitrarySingletonHasNoEdges`: any one-vertex source diagram has no edge; the universal bipartite dependency theorem prohibits self-loop source labels.
+- `arbitrarySingletonEmbedding` / `singletonExtendsToCandidate`: **every** single-vertex diagram over any independently α-renamed raw presentation embeds into the complete two-edge source candidate by a genuine labelled `DiagramEmbedding`.
+- `arbitrarySingletonNotRayInjectiveSaturated`: reverse embedding would inject three distinct candidate vertices into one, which is impossible. Therefore no singleton is saturated.
+- `saturatedDiagramHasCentre` / `saturatedDiagramHasOneOrTwoEdges`: every saturated class has a centre and has **one or two** edges. [All proofs verified together in CI](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39274729008).
+- `everyDependencyEdgeHasMatchingTestPort`: source `Dual` and independent α-renaming force centre ray position 0 to match **only** negative test label 1 (p), and centre position 1 to match **only** negative test label 2 (q), in both edge orientations. [Verified with strict lint](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39275021366).
+- `oneEdgeGraphVertexSupport` / `arbitraryOneEdgeSourceLabelsInjective`: every connected one-edge graph has no extra vertices beyond that edge's endpoints, so its source-template labels are injective on graph vertices. [Verified with strict lint](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39275434783).
+
+**The sole remaining structural class is the one-edge partial diagram**; we still need a proved extension or a universal embedding into the complete candidate. The current branch contains a proposed canonical map assigning each vertex its source-star label and each edge its centre p/q-port; its link preservation (`canonicalRayLink`) and injectivity are being checked and must **not** be described as theorem-level evidence until the current CI passes. The certified single-edge labels and port rules are prerequisites, not a substitute for completion.
+
 ## Global exhaustion and execution observations (not yet proved)
 
 **Saturation of these two witnesses does not imply exhaustiveness of all saturated diagram-isomorphism classes.** Even though the following structural argument is mathematically plausible, it remains a separate unverified theorem.
