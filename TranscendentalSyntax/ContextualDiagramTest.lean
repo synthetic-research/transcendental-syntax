@@ -137,7 +137,7 @@ private theorem graphConnected : graph.Connected := by
           · right
             right
             apply Fin.ext
-            have hw : w.val < 3 := by simpa [graph] using w.isLt
+            have hw : w.val < 3 := by simp [graph]
             omega
       rcases cases with h | h | h
       · subst w
@@ -154,7 +154,7 @@ private def map (share : Bool) : GraphHomomorphism (ambient share) C graph where
   vertexDefined := by
     intro v
     have cases : v.val = 0 ∨ v.val = 1 ∨ v.val = 2 := by
-      have hv : v.val < 3 := by simpa [graph] using v.isLt
+      have hv : v.val < 3 := by simp [graph]
       omega
     rcases cases with h | h | h <;>
       simp [Occurs, ambient, h]
