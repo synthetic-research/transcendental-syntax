@@ -58,12 +58,18 @@ private def ambient (share : Bool) : RawConstellation σ :=
 private theorem pDual : Dual C (plusP (.var 0)) minusP := by
   refine ⟨Or.inl (Or.inl rfl), Or.inl (Or.inl rfl),
     (fun _ => a), ?_⟩
-  rfl
+  simp [plusP, minusP, a, Term.subst, Term.rename,
+    Term.opposite, Head.opposite]
+  funext i
+  exact Fin.elim0 i
 
 private theorem qDual (x : Nat) : Dual C (plusQ (.var x)) minusQ := by
   refine ⟨Or.inl (Or.inr rfl), Or.inl (Or.inr rfl),
     (fun _ => b), ?_⟩
-  rfl
+  simp [plusQ, minusQ, b, Term.subst, Term.rename,
+    Term.opposite, Head.opposite]
+  funext i
+  exact Fin.elim0 i
 
 private def centrePRay (share : Bool) : IndexedRay (ambient share) 0 where
   count := 3
@@ -107,11 +113,20 @@ private def qEdge (share : Bool) : DependencyEdge (ambient share) C where
     simpa [IndexedRay.value, centreQRay, centre, negativeQRay,
       negativeQ] using qDual (if share then 0 else 1)
 
-private def graph : FiniteMultigraph where
+private abbrev graph : FiniteMultigraph := {
   vertexCount := 3
   edgeCount := 2
   source := fun _ => 0
   target := fun e => if e.val = 0 then 1 else 2
+}
+
+/- private def graph : FiniteMultigraph where
+  vertexCount := 3
+  edgeCount := 2
+  source := fun _ => 0
+  target := fun e => if e.val = 0 then 1 else 2
+
+-/
 
 private theorem graphConnected : graph.Connected := by
   constructor
@@ -145,7 +160,7 @@ private def map (share : Bool) : GraphHomomorphism (ambient share) C graph where
     rcases cases with h | h | h <;>
       simp [Occurs, ambient, h]
   edge := fun e => if e.val = 0 then pEdge share else qEdge share
-  preservesSource := by intro e; rfl
+  preservesSource := by intro e; simp [pEdge, qEdge, graph]
   preservesTarget := by
     intro e
     by_cases h : e.val = 0
@@ -156,8 +171,7 @@ private def presentation (share : Bool) : DiagramPresentation (ambient share) C 
   ⟨graph, map share⟩
 
 private theorem simple (share : Bool) : SimpleRayLinks (presentation share) := by
-  unfold SimpleRayLinks
-  decide
+  cases share <;> decide
 
 private def presented (share : Bool) : PresentedDiagram (ambient share) C where
   presentation := presentation share
@@ -170,16 +184,42 @@ def diagram (share : Bool) : DiagramOver (quotientOfRaw (ambient share)) C :=
 
 /-- The selected links consume four different ray occurrences. -/
 theorem rayInjective (share : Bool) : DiagramRayInjective (diagram share) := by
-  have hinj : (diagram share).IncidencePortInjective := by
-    cases share <;> decide
-  exact (diagram share).rayInjective_of_incidencePortInjective hinj
+  intro p e f he hf
+  have e0 : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
+    by_cases hz : e.val = 0
+    · exact Or.inl (Fin.ext hz)
+    · right; apply Fin.ext; omega
+  have f0 : f = (0 : Fin 2) ∨ f = (1 : Fin 2) := by
+    by_cases hz : f.val = 0
+    · exact Or.inl (Fin.ext hz)
+    · right; apply Fin.ext; omega
+  rcases e0 with rfl | rfl <;> rcases f0 with rfl | rfl
+  · rfl
+  · exfalso
+    have hdisjoint : ∀ p : RayPort graph,
+        ¬ (PortUsedBy (diagram share) p (0 : Fin 2) ∧
+           PortUsedBy (diagram share) p (1 : Fin 2)) := by
+      cases share
+      · decide
+      · decide
+    exact hdisjoint p ⟨he, hf⟩
+  · exfalso
+    have hdisjoint : ∀ p : RayPort graph,
+        ¬ (PortUsedBy (diagram share) p (0 : Fin 2) ∧
+           PortUsedBy (diagram share) p (1 : Fin 2)) := by
+      cases share
+      · decide
+      · decide
+    exact hdisjoint p ⟨hf, he⟩
+  · rfl
 
 /-- Neutral c at the original central star is a free occurrence port. -/
 theorem freeC (share : Bool) :
     FreePort (diagram share) ⟨(0 : Fin 3), 2⟩ := by
   constructor
   · refine ⟨alphaClassOfRaw (⟨3, centre share⟩ : RawStar σ), ?_, by decide⟩
-    rfl
+    change 2 < 3
+    omega
   · rintro ⟨e, he⟩
     have noTouch : ∀ e : Fin 2,
         (diagram share).diagram.presentation.leftPort e ≠ ⟨(0 : Fin 3), 2⟩ ∧
@@ -208,11 +248,11 @@ private def equationQ (share : Bool) : ScopedEquation σ V :=
 
 private theorem sourceEquationP (share : Bool) :
     (diagram share).underlyingEquation (0 : Fin 2) = equationP := by
-  rfl
+  cases share <;> rfl
 
 private theorem sourceEquationQ (share : Bool) :
     (diagram share).underlyingEquation (1 : Fin 2) = equationQ share := by
-  rfl
+  cases share <;> rfl
 
 private theorem groundASubst (θ : V → Nat → ScopedTerm σ V) :
     ScopedTerm.subst θ groundA = groundA := by
@@ -246,11 +286,13 @@ theorem independentCorrect2022 : (diagram false).correct2022 := by
   · rw [sourceEquationP]
     simp [ScopedEquation.Satisfied, equationP, independentWitness,
       ScopedTerm.subst]
+    apply congrArg (ScopedTerm.app (.plain 0))
     funext i
     exact (groundASubst independentWitness).symm
   · rw [sourceEquationQ]
     simp [ScopedEquation.Satisfied, equationQ, independentWitness,
       ScopedTerm.subst]
+    apply congrArg (ScopedTerm.app (.plain 1))
     funext i
     exact (groundBSubst independentWitness).symm
 
