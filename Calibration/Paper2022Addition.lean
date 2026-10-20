@@ -176,8 +176,6 @@ private theorem baseDual :
   all_goals simp only [zero_rename, zero_subst, suc_rename, suc_subst]
   all_goals simp [θbase, θrec, θquery, zero_rename, zero_subst,
     suc_rename, suc_subst, Term.rename, Term.subst]
-  all_goals simp [one, two, three, four, zero_opposite, suc_opposite,
-    zero_subst, suc_subst]
 
 set_option linter.unusedSimpArgs false in
 private theorem recursionDual :
