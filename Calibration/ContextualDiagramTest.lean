@@ -3284,4 +3284,127 @@ theorem refinedIndicesStillNotPortwisePredictable
   exact hs.2 ((hpredict true).mpr hShared)
 
 
+/-!
+## Global saturation and census in the 2022 template-simple fragment
+
+A source-diagram quotient class is admitted when SOME actual raw
+alpha-presentation has template-simple links. This avoids silently
+asserting representative independence, which is not a generic source
+lemma. In the fixed p/q test, every such presentation has already been
+proved ray-injective. Therefore the previous source-global extension
+and saturation machinery applies to every admitted class.
+
+This is a theorem about the literal template-simple *fragment* of
+Eng–Seiller 2022 Definition 2.16. It is not a proof that the published
+execution Ex uses this class quotient or that arbitrary 2022 diagrams
+inherit the specific p/q simplification.
+-/
+
+/-- Explicit representative-based admission to the source-quotient
+carrier of template-simple diagrams for the fixed contextual test. -/
+def ContextualTemplateSimpleClass (share : Bool)
+    (d : SourceDiagram (quotientOfRaw (ambient share)) C) : Prop :=
+  ∃ ε : DiagramOver (quotientOfRaw (ambient share)) C,
+    sourceDiagramOf ε = d ∧
+      TemplateSimpleRayLinks ε.diagram.presentation
+
+/-- Saturation against ALL connected template-simple diagram classes,
+not against a supplied finite set of graph candidates. -/
+def ContextualTemplateSimpleSaturated (share : Bool)
+    (d : SourceDiagram (quotientOfRaw (ambient share)) C) : Prop :=
+  ContextualTemplateSimpleClass share d ∧
+    ∀ e : SourceDiagram (quotientOfRaw (ambient share)) C,
+      ContextualTemplateSimpleClass share e →
+      SourceExtension d e → SourceExtension e d
+
+/-- The complete two-edge p/q diagram is saturated even in the
+template-simple source class domain: any admitted extension is
+ray-injective here, and is closed by the earlier global proof. -/
+theorem canonicalContextualTemplateSimpleSaturated (share : Bool) :
+    ContextualTemplateSimpleSaturated share
+      (sourceDiagramOf (diagram share)) := by
+  constructor
+  · exact ⟨diagram share, rfl, canonicalTemplateSimpleRayLinks share⟩
+  · intro d hd hext
+    obtain ⟨ε, hε, ht⟩ := hd
+    have hi : DiagramRayInjective ε :=
+      contextualTemplateSimpleImpliesRayInjective share ε ht
+    have hforward : RayInjectiveExtension
+        (⟨sourceDiagramOf (diagram share), rayInjective share⟩ :
+          RayInjectiveDiagram (quotientOfRaw (ambient share)) C)
+        (⟨sourceDiagramOf ε, hi⟩ :
+          RayInjectiveDiagram (quotientOfRaw (ambient share)) C) := by
+      change SourceExtension (sourceDiagramOf (diagram share))
+        (sourceDiagramOf ε)
+      rw [hε]
+      exact hext
+    have hback := (contextualDiagramRayInjectiveSaturated share)
+      (⟨sourceDiagramOf ε, hi⟩ :
+        RayInjectiveDiagram (quotientOfRaw (ambient share)) C) hforward
+    change SourceExtension (sourceDiagramOf ε)
+      (sourceDiagramOf (diagram share)) at hback
+    rwa [hε] at hback
+
+/-- Every globally saturated template-simple source diagram class is
+the canonical two-edge class. No bound on the tested graph's number
+of vertices or edges is imposed as an experimental premise. -/
+theorem allContextualTemplateSaturatedClassesAreCanonical (share : Bool)
+    (d : SourceDiagram (quotientOfRaw (ambient share)) C)
+    (hs : ContextualTemplateSimpleSaturated share d) :
+    d = sourceDiagramOf (diagram share) := by
+  obtain ⟨ε, hε, ht⟩ := hs.1
+  have hi : DiagramRayInjective ε :=
+    contextualTemplateSimpleImpliesRayInjective share ε ht
+  have hforward : SourceExtension (sourceDiagramOf ε)
+      (sourceDiagramOf (diagram share)) :=
+    arbitraryRayInjectiveSourceExtendsToCandidate share
+      (sourceDiagramOf ε) hi
+  have hcover : SourceExtension d
+      (sourceDiagramOf (diagram share)) := by
+    rw [← hε]
+    exact hforward
+  have hreverse : SourceExtension
+      (sourceDiagramOf (diagram share)) d :=
+    hs.2 (sourceDiagramOf (diagram share))
+      ⟨diagram share, rfl, canonicalTemplateSimpleRayLinks share⟩
+      hcover
+  have hreverseRep : SourceExtension
+      (sourceDiagramOf (diagram share)) (sourceDiagramOf ε) := by
+    rw [hε]
+    exact hreverse
+  exact hε.symm.trans (candidateExtensionIsEqual share ε hi hreverseRep)
+
+/-- The entire saturated class census in this chosen template-simple
+domain is one precise source-labelled diagram class. -/
+theorem contextualTemplateSaturatedIffCanonical (share : Bool)
+    (d : SourceDiagram (quotientOfRaw (ambient share)) C) :
+    ContextualTemplateSimpleSaturated share d ↔
+      d = sourceDiagramOf (diagram share) := by
+  constructor
+  · exact allContextualTemplateSaturatedClassesAreCanonical share d
+  · intro heq
+    rw [heq]
+    exact canonicalContextualTemplateSimpleSaturated share
+
+/-- Correct saturated classes exist on the independent-variable side
+also under the literal template-simple diagram admission rule. -/
+theorem independentTemplateSimpleHasCorrectSaturatedClass :
+    ∃ d : SourceDiagram (quotientOfRaw (ambient false)) C,
+      ContextualTemplateSimpleSaturated false d ∧ d.correct2022 := by
+  exact ⟨sourceDiagramOf (diagram false),
+    canonicalContextualTemplateSimpleSaturated false,
+    independentCorrect2020.2⟩
+
+/-- The shared-variable side has no correct saturated class in the
+template-simple fragment, since every saturated class is canonical
+and its two ground equations are inconsistent. -/
+theorem sharedTemplateSimpleHasNoCorrectSaturatedClass :
+    ¬ ∃ d : SourceDiagram (quotientOfRaw (ambient true)) C,
+      ContextualTemplateSimpleSaturated true d ∧ d.correct2022 := by
+  rintro ⟨d, hs, hc⟩
+  have hcanon := allContextualTemplateSaturatedClassesAreCanonical true d hs
+  rw [hcanon] at hc
+  exact sharedNotCorrect2022 hc
+
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
