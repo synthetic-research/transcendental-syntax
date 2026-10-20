@@ -53,11 +53,12 @@ theorem silent_anyDiagram_hasNoEdges
     δ.diagram.presentation.graph.edgeCount = 0 := by
   by_cases h : δ.diagram.presentation.graph.edgeCount = 0
   · exact h
-  · have hp : 0 < δ.diagram.presentation.graph.edgeCount :=
+  · exfalso
+    have hp : 0 < δ.diagram.presentation.graph.edgeCount :=
       Nat.pos_of_ne_zero h
-  let e : Fin δ.diagram.presentation.graph.edgeCount := ⟨0, hp⟩
-  exact silent_term (δ.diagram.presentation.map.edge e).left.value
-    (δ.diagram.presentation.map.edge e).dual.1
+    let e : Fin δ.diagram.presentation.graph.edgeCount := ⟨0, hp⟩
+    exact silent_term (δ.diagram.presentation.map.edge e).left.value
+      (δ.diagram.presentation.map.edge e).dual.1
 
 private def silentGraph : FiniteMultigraph where
   vertexCount := 1
