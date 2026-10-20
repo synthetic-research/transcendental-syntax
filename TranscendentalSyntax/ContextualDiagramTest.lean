@@ -444,13 +444,11 @@ private theorem independentWitnessSolves :
   · rw [sourceEquationP]
     simp [ScopedEquation.Satisfied, equationP, independentWitness,
       ScopedTerm.subst]
-    apply congrArg (ScopedTerm.app (.plain 0))
     funext i
     exact (groundASubst independentWitness).symm
   · rw [sourceEquationQ]
     simp [ScopedEquation.Satisfied, equationQ, independentWitness,
       ScopedTerm.subst]
-    apply congrArg (ScopedTerm.app (.plain 1))
     funext i
     exact (groundBSubst independentWitness).symm
 
