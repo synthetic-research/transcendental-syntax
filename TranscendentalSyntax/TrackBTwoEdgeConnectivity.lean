@@ -53,12 +53,15 @@ theorem connected_two_edges_share_endpoint
     · exact h (Or.inr (Or.inr (Or.inl (h0.symm.trans h1))))
     · exact h (Or.inr (Or.inr (Or.inr (h0.symm.trans h1))))
   have walkStay {u v : Fin g.vertexCount}
-      (w : g.Walk u v)
-      (hu : u = g.source e₀ ∨ u = g.target e₀) :
-      v = g.source e₀ ∨ v = g.target e₀ := by
+      (w : g.Walk u v) :
+      (u = g.source e₀ ∨ u = g.target e₀) →
+      (v = g.source e₀ ∨ v = g.target e₀) := by
     induction w with
-    | refl _ => exact hu
+    | refl _ =>
+      intro hu
+      exact hu
     | step e adjacent tail ih =>
+      intro hu
       rcases edgeCases e with he | he
       · subst e
         apply ih
