@@ -380,7 +380,14 @@ theorem arithmeticSolution_solves :
     allEdges e
   rcases he with h | h | h
   all_goals subst e
-  all_goals rfl
+  all_goals first
+    | rfl
+    | simp [ScopedEquation.Satisfied, DiagramOver.underlyingEquation,
+        ScopedTerm.subst, ScopedTerm.fromTerm, Term.underlying,
+        arithmeticSolution, closed, δ, presented, presentation, graphMap,
+        graph, factStar, recursionStar, queryStar, baseLink,
+        recursiveLink, queryLink, add,
+        zero, suc, one, two, three, four]
 
 /-- The concrete paper addition diagram has a genuine whole-problem
 solution and is 2022-correct under its source definition. -/
@@ -408,9 +415,22 @@ theorem queryResult_free : FreePort δ queryResult := by
 /-- Applying the complete equation solution to the genuine free query
 occurrence yields the source numeral four. This is a concrete instance
 of the source problem, not yet a universal principal-output theorem. -/
+private def resultWitness : δ.FreeRayWitness where
+  port := queryResult
+  ray := {
+    count := 2
+    star := queryStar
+    found := by simp [Φ]
+    index := 1
+  }
+  position_eq := rfl
+  free := queryResult_free
+
 theorem queryResult_is_four :
     ScopedTerm.subst arithmeticSolution
       (δ.freeRayTerm ⟨queryResult, queryResult_free⟩) = closed four := by
+  have h := δ.freeRayTerm_witness resultWitness
+  rw [h]
   rfl
 
 end TranscendentalSyntax.SourceStellar.Paper2022Addition
