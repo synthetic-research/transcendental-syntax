@@ -2713,4 +2713,102 @@ theorem arbitraryCentreDiagramVertexLabelsInjective (share : Bool)
     exact noncentralAdjacentEndpointUnique share ε u v
       hu0 hv0 e huIncident hvIncident
 
+
+/-!
+## Global exhaustive saturation, over all finite connected diagrams
+
+A single source-labelled embedding construction now handles every
+ray-injective diagram, independently of its size, raw alpha
+representative, edge orientation and correctness. Source saturation
+then gives the reverse extension. Since the complete candidate was
+already proved sealed, every saturated class is exactly its class.
+-/
+
+/-- Any ray-injective connected diagram containing a central
+occurrence embeds canonically in the complete two-edge diagram. -/
+def arbitraryCentreEmbedding (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0) :
+    DiagramEmbedding ε (diagram share) where
+  vertex := {
+    forward := canonicalLabelVertex share ε
+    injective := by
+      intro u v h
+      apply arbitraryCentreDiagramVertexLabelsInjective share ε hi root hr
+      exact congrArg Fin.val h
+  }
+  edge := {
+    forward := canonicalCentreEdge share ε
+    injective := canonicalEdgeMapInjectiveOfCentre share ε hi root hr
+  }
+  starLabel := by
+    intro v
+    change ε.diagram.presentation.map.vertex v =
+      (canonicalLabelVertex share ε v).val
+    rfl
+  rayLink := by
+    intro e
+    exact canonicalRayLink share ε e
+
+/-- Every ray-injective connected source diagram, including arbitrary
+singleton/test presentations, has a labelled source extension into
+the complete candidate over the SAME alpha-quotient ambient. -/
+theorem arbitraryDiagramExtendsToCandidate (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε) :
+    SourceExtension (sourceDiagramOf ε)
+      (sourceDiagramOf (diagram share)) := by
+  by_cases hone : ε.diagram.presentation.graph.vertexCount = 1
+  · exact singletonExtendsToCandidate share ε hone
+  · have hn : 2 ≤ ε.diagram.presentation.graph.vertexCount := by
+      have hp := ε.diagram.connected.1
+      omega
+    let u : Fin ε.diagram.presentation.graph.vertexCount :=
+      ⟨0, by omega⟩
+    let v : Fin ε.diagram.presentation.graph.vertexCount :=
+      ⟨1, by omega⟩
+    have hne : u ≠ v := by
+      intro h
+      have he := congrArg Fin.val h
+      simp [u, v] at he
+    obtain ⟨root, hr⟩ :=
+      arbitraryNonSingletonDiagramHasCentre share ε u v hne
+    exact ⟨ε, diagram share, rfl, rfl,
+      ⟨arbitraryCentreEmbedding share ε hi root hr⟩⟩
+
+/-- The completion theorem descends from all raw presentations to
+the *entire* ray-injective source-diagram quotient. -/
+theorem arbitraryRayInjectiveSourceExtendsToCandidate (share : Bool)
+    (d : SourceDiagram (quotientOfRaw (ambient share)) C)
+    (hi : d.rayInjective) :
+    SourceExtension d (sourceDiagramOf (diagram share)) := by
+  induction d using Quotient.inductionOn with
+  | _ ε =>
+      exact arbitraryDiagramExtendsToCandidate share ε hi
+
+/-- Track D exhaustive coverage: EVERY saturated ray-injective
+diagram admits the fully linked candidate as a subdiagram. This is
+the formerly open global census obligation, not a search bound. -/
+theorem globalExhaustionCoverage (share : Bool) :
+    ExhaustionCoverage share := by
+  intro d hs
+  let canonical : RayInjectiveDiagram
+      (quotientOfRaw (ambient share)) C :=
+    ⟨sourceDiagramOf (diagram share), rayInjective share⟩
+  have hforward : RayInjectiveExtension d canonical :=
+    arbitraryRayInjectiveSourceExtendsToCandidate share d.val d.property
+  exact hs canonical hforward
+
+/-- The entire ray-injective saturated source-diagram family is ONE
+quotient class: the fully linked candidate. This is a theorem about
+source diagram classes, not a choice of execution output multiplicity. -/
+theorem globalSaturatedClassUnique (share : Bool) :
+    ∀ d : RayInjectiveDiagram (quotientOfRaw (ambient share)) C,
+      RayInjectiveSaturated d →
+      d.val = sourceDiagramOf (diagram share) :=
+  (uniquenessIffExhaustionCoverage share).2
+    (globalExhaustionCoverage share)
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
