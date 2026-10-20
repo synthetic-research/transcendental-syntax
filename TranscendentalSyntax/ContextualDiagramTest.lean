@@ -2216,4 +2216,155 @@ theorem arbitraryOneEdgeSourceLabelsInjective (share : Bool)
     exact hneq ((hv ▸ hu ▸ heq).symm)
   · exact hu.trans hv.symm
 
+
+/-!
+## Canonical label-and-port embedding coordinates
+
+The source label 0/1/2 and the centre ray index 0/1 determine the
+underlying COMPLETE candidate's vertex and edge coordinates.
+These maps are meaningful even before one has proved they are
+injective on arbitrary ray-injective diagrams.
+-/
+
+private def canonicalLabelVertex (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (v : Fin ε.diagram.presentation.graph.vertexCount) : Fin 3 :=
+  ⟨ε.diagram.presentation.map.vertex v, by
+    have h := arbitraryVertexTemplate share ε v
+    rcases h with h | h | h <;> omega⟩
+
+private def canonicalCentreEdge (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) : Fin 2 :=
+  ⟨if (ε.diagram.presentation.map.edge e).source = 0 then
+      (ε.diagram.presentation.map.edge e).left.index.val
+    else (ε.diagram.presentation.map.edge e).right.index.val,
+    by
+      have h := everyDependencyEdgeHasMatchingTestPort share ε e
+      rcases h with ⟨hs, hpq⟩ | ⟨ht, hpq⟩
+      · rcases hpq with hp | hq
+        · simp [hs, hp.1]
+        · simp [hs, hq.1]
+      · have hs : (ε.diagram.presentation.map.edge e).source ≠ 0 := by
+          rcases hpq with hp | hq <;> omega
+        rcases hpq with hp | hq
+        · simp [hs, hp.1]
+        · simp [hs, hq.1]⟩
+
+private theorem canonicalSourceVertex (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (i : Nat)
+    (h : (ε.diagram.presentation.map.edge e).source = i)
+    (hi : i < 3) :
+    canonicalLabelVertex share ε
+      (ε.diagram.presentation.graph.source e) = ⟨i, hi⟩ := by
+  apply Fin.ext
+  change ε.diagram.presentation.map.vertex
+    (ε.diagram.presentation.graph.source e) = i
+  rw [← ε.diagram.presentation.map.preservesSource e]
+  exact h
+
+private theorem canonicalTargetVertex (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (i : Nat)
+    (h : (ε.diagram.presentation.map.edge e).target = i)
+    (hi : i < 3) :
+    canonicalLabelVertex share ε
+      (ε.diagram.presentation.graph.target e) = ⟨i, hi⟩ := by
+  apply Fin.ext
+  change ε.diagram.presentation.map.vertex
+    (ε.diagram.presentation.graph.target e) = i
+  rw [← ε.diagram.presentation.map.preservesTarget e]
+  exact h
+
+/-- Every actual source dependency link, irrespective of the graph
+shape, maps to the matching canonical candidate link (or its reversal).
+Thus only injectivity of the vertex/edge maps is left to show before
+it is a source DiagramEmbedding. -/
+theorem canonicalRayLink (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    SameUndirectedLink
+      (mapPortBy (canonicalLabelVertex share ε)
+        (ε.diagram.presentation.leftPort e))
+      (mapPortBy (canonicalLabelVertex share ε)
+        (ε.diagram.presentation.rightPort e))
+      ((diagram share).diagram.presentation.leftPort
+        (canonicalCentreEdge share ε e))
+      ((diagram share).diagram.presentation.rightPort
+        (canonicalCentreEdge share ε e)) := by
+  let d := ε.diagram.presentation.map.edge e
+  rcases everyDependencyEdgeHasMatchingTestPort share ε e with
+    ⟨hs, hpq⟩ | ⟨ht, hpq⟩
+  · rcases hpq with ⟨hp, ht⟩ | ⟨hq, ht⟩
+    · have he : canonicalCentreEdge share ε e = (0 : Fin 2) := by
+        apply Fin.ext
+        simp [canonicalCentreEdge, hs, hp]
+      have hvs : canonicalLabelVertex share ε
+          (ε.diagram.presentation.graph.source e) = (0 : Fin 3) :=
+        canonicalSourceVertex share ε e 0 hs (by decide)
+      have hvt : canonicalLabelVertex share ε
+          (ε.diagram.presentation.graph.target e) = (1 : Fin 3) :=
+        canonicalTargetVertex share ε e 1 ht (by decide)
+      have htest : d.right.index.val = 0 :=
+        arbitraryTestRayPositionZero share ε d.target (Or.inl ht) d.right
+      refine Or.inl ⟨?_, ?_⟩
+      · rw [he, left0]
+        simp [mapPortBy, DiagramPresentation.leftPort, hvs, hp]
+      · rw [he, right0]
+        simp [mapPortBy, DiagramPresentation.rightPort, hvt, htest]
+    · have he : canonicalCentreEdge share ε e = (1 : Fin 2) := by
+        apply Fin.ext
+        simp [canonicalCentreEdge, hs, hq]
+      have hvs : canonicalLabelVertex share ε
+          (ε.diagram.presentation.graph.source e) = (0 : Fin 3) :=
+        canonicalSourceVertex share ε e 0 hs (by decide)
+      have hvt : canonicalLabelVertex share ε
+          (ε.diagram.presentation.graph.target e) = (2 : Fin 3) :=
+        canonicalTargetVertex share ε e 2 ht (by decide)
+      have htest : d.right.index.val = 0 :=
+        arbitraryTestRayPositionZero share ε d.target (Or.inr ht) d.right
+      refine Or.inl ⟨?_, ?_⟩
+      · rw [he, left1]
+        simp [mapPortBy, DiagramPresentation.leftPort, hvs, hq]
+      · rw [he, right1]
+        simp [mapPortBy, DiagramPresentation.rightPort, hvt, htest]
+  · rcases hpq with ⟨hp, hs⟩ | ⟨hq, hs⟩
+    · have hs0 : d.source ≠ 0 := by omega
+      have he : canonicalCentreEdge share ε e = (0 : Fin 2) := by
+        apply Fin.ext
+        simp [canonicalCentreEdge, hs0, hp]
+      have hvs : canonicalLabelVertex share ε
+          (ε.diagram.presentation.graph.source e) = (1 : Fin 3) :=
+        canonicalSourceVertex share ε e 1 hs (by decide)
+      have hvt : canonicalLabelVertex share ε
+          (ε.diagram.presentation.graph.target e) = (0 : Fin 3) :=
+        canonicalTargetVertex share ε e 0 ht (by decide)
+      have htest : d.left.index.val = 0 :=
+        arbitraryTestRayPositionZero share ε d.source (Or.inl hs) d.left
+      refine Or.inr ⟨?_, ?_⟩
+      · rw [he, right0]
+        simp [mapPortBy, DiagramPresentation.leftPort, hvs, htest]
+      · rw [he, left0]
+        simp [mapPortBy, DiagramPresentation.rightPort, hvt, hp]
+    · have hs0 : d.source ≠ 0 := by omega
+      have he : canonicalCentreEdge share ε e = (1 : Fin 2) := by
+        apply Fin.ext
+        simp [canonicalCentreEdge, hs0, hq]
+      have hvs : canonicalLabelVertex share ε
+          (ε.diagram.presentation.graph.source e) = (2 : Fin 3) :=
+        canonicalSourceVertex share ε e 2 hs (by decide)
+      have hvt : canonicalLabelVertex share ε
+          (ε.diagram.presentation.graph.target e) = (0 : Fin 3) :=
+        canonicalTargetVertex share ε e 0 ht (by decide)
+      have htest : d.left.index.val = 0 :=
+        arbitraryTestRayPositionZero share ε d.source (Or.inr hs) d.left
+      refine Or.inr ⟨?_, ?_⟩
+      · rw [he, right1]
+        simp [mapPortBy, DiagramPresentation.leftPort, hvs, htest]
+      · rw [he, left1]
+        simp [mapPortBy, DiagramPresentation.rightPort, hvt, hq]
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
