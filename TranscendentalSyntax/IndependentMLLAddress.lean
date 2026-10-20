@@ -145,8 +145,17 @@ unresolved or cyclic malformed inputs explicit instead of silently
 inventing a root. -/
 def atomAddress? (p : ProofStructure n) (v : Fin n) :
     Option (AtomAddress n) :=
-  if (p.label v).isAtom then p.withoutCuts.ascendAddress? (n + 1) v []
+  if v ∈ p.live then
+    if (p.label v).isAtom then p.withoutCuts.ascendAddress? (n + 1) v []
+    else none
   else none
+
+/-- A removed or never-live position cannot produce an atomic address,
+even if its stored formula label is an atom. -/
+theorem atomAddress_none_of_not_live (p : ProofStructure n)
+    (v : Fin n) (h : v ∉ p.live) :
+    p.atomAddress? v = none := by
+  simp [atomAddress?, h]
 
 /-- A deliberately explicit well-founded fragment: every connective
 parent has a strictly greater occurrence index than its premise.
@@ -191,13 +200,14 @@ The chosen fuel n+1 suffices because no parent chain can repeat
 an occurrence while its indices strictly increase. -/
 theorem atomAddress_exists_of_indexRanked
     (p : ProofStructure n) (hRank : p.IndexRanked)
-    (v : Fin n) (hAtom : (p.label v).isAtom = true) :
+    (v : Fin n) (hLive : v ∈ p.live)
+    (hAtom : (p.label v).isAtom = true) :
     ∃ a, p.atomAddress? v = some a := by
   have hWithout : p.withoutCuts.IndexRanked := hRank
   obtain ⟨a, ha⟩ :=
     ascendAddress_some_of_indexRanked p.withoutCuts hWithout
       (n + 1) v [] (by have hv := v.isLt; omega)
-  exact ⟨a, by simpa [atomAddress?, hAtom] using ha⟩
+  exact ⟨a, by simpa [atomAddress?, hLive, hAtom] using ha⟩
 
 /-- Functional address uniqueness does not require stellar semantics:
 whenever this specified traversal produces an address, it produces
@@ -259,6 +269,9 @@ example :
 formula labels of two leaves happen to be syntactically equal. -/
 example : (⟨(0 : Fin 4), []⟩ : AtomAddress 4) ≠
     (⟨(1 : Fin 4), []⟩ : AtomAddress 4) := by decide
+
+/-- Deleted positions are not available for re-addressing. -/
+example : ProofStructure.atomAddress? Examples.axiomCutReduced 0 = none := by decide
 
 end AddressExamples
 end TranscendentalSyntax.IndependentMLL
