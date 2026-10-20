@@ -3663,11 +3663,12 @@ theorem saturatedTemplateEveryFreeRayValueIsC (share : Bool)
     w.position_eq.trans hpos
   let r : IndexedRay ε.raw 0 := hlabel ▸ w.ray
   have hindex : r.index.val = 2 := by
-    cases hlabel
+    change (hlabel ▸ w.ray).index.val = 2
+    rw [positionAfterCast ε.raw hlabel w.ray]
     exact hrpos
   have hvalue : r.value = w.ray.value := by
-    cases hlabel
-    rfl
+    change (hlabel ▸ w.ray).value = w.ray.value
+    exact valueAfterCast ε.raw hlabel w.ray
   exact hvalue.symm.trans (anyPresentationC share ε r hindex)
 
 /-- Source Definition 2.23's actualisation of ANY principal whole-
@@ -3687,7 +3688,6 @@ theorem saturatedTemplateEveryPrincipalActualisesC (share : Bool)
   rw [hc]
   simp [c, ScopedTerm.fromTerm, ScopedTerm.subst]
   all_goals
-    apply congrArg (ScopedTerm.app (.plain 4))
     funext i
     exact Fin.elim0 i
 
