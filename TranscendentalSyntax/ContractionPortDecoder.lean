@@ -331,7 +331,7 @@ diagram has one old source-AVAILABLE ray occurrence, with the exact
 finite port decoder equality. No ray may appear out of thin air.
 This includes newly fused self-loop star positions and untouched
 reused templates, but not any arbitrary Nat position outside stars. -/
-theorem DiagramOver.paper2022Residual_available_decodes
+theorem DiagramOver.contractEdge_available_decodes
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -349,7 +349,7 @@ theorem DiagramOver.paper2022Residual_available_decodes
   classical
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let fused := δ.canonicalResidualRawStar e₀ u.substitution
+  let fused := δ.fusedRawStar e₀ u.substitution
   have hbound := Δ.port_lt_occurrenceRawStar q hq
   cases hv : indices.vertex.forward q.vertex with
   | inl old =>
@@ -401,7 +401,7 @@ theorem DiagramOver.paper2022Residual_available_decodes
           δ.diagram.presentation.graph.target e₀
       · have hj : q.position < δ.loopFusionRayCount e₀ := by
           have hstar : fused = δ.loopCanonicalRawStar e₀ hloop u.substitution := by
-            simp [fused, DiagramOver.canonicalResidualRawStar, hloop]
+            simp [fused, DiagramOver.fusedRawStar, hloop]
           rw [hstar] at hbound
           change q.position < δ.loopFusionRayCount e₀ at hbound
           exact hbound
@@ -425,7 +425,7 @@ theorem DiagramOver.paper2022Residual_available_decodes
         exact δ.canonicalPortDecode_loopFusion e₀ indices hloop s
       · have hj : q.position < δ.nonloopFusionRayCount e₀ := by
           have hstar : fused = δ.nonloopCanonicalRawStar e₀ u.substitution := by
-            simp [fused, DiagramOver.canonicalResidualRawStar, hloop]
+            simp [fused, DiagramOver.fusedRawStar, hloop]
           rw [hstar] at hbound
           change q.position < δ.nonloopFusionRayCount e₀ at hbound
           exact hbound

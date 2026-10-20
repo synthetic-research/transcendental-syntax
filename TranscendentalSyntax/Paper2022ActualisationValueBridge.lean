@@ -109,7 +109,7 @@ and then scoped at the NEW fused vertex.
 Unlike a mere raw-star ray-existence theorem, this identifies the
 specific port returned by the bijection and the value selected by
 the real residual diagram's independent ray lookup. -/
-theorem DiagramOver.paper2022FusedForward_freeRayTerm
+theorem DiagramOver.contractEdge_fusedForward_freeRayTerm
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -129,14 +129,14 @@ theorem DiagramOver.paper2022FusedForward_freeRayTerm
   classical
   let Δ := δ.contractEdge hi ho hc e₀ u
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let fused := δ.canonicalResidualRawStar e₀ u.substitution
+  let fused := δ.fusedRawStar e₀ u.substitution
   let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
   obtain ⟨j, hdecode, hvalue⟩ :=
-    δ.paper2022FusedFreeRay_selectedPrincipal e₀ u p hv
+    δ.fusedFreeRay_selectedPrincipal e₀ u p hv
   have hqdecode :
       δ.canonicalPortDecode e₀ indices q.val = some p.val := by
     exact Classical.choose_spec
-      (δ.paper2022_all_original_free_rays_survive hi ho hc e₀ u p)
+      (δ.contractEdge_original_free_rays_survive hi ho hc e₀ u p)
   have hport : q.val =
       (⟨indices.vertex.backward (.inr ()), j.val⟩ :
         RayPort Δ.diagram.presentation.graph) :=
@@ -150,9 +150,9 @@ theorem DiagramOver.paper2022FusedForward_freeRayTerm
   have hlabel :
       Δ.diagram.presentation.map.vertex q.val.vertex = 0 := by
     rw [hqvertex]
-    exact δ.paper2022Residual_fusedVertexLabel hi ho hc e₀ u
+    exact δ.contractEdge_fusedVertexLabel hi ho hc e₀ u
   let r : IndexedRay (δ.withFusedStar fused) 0 :=
-    δ.paper2022FusedIndexedRay fused j
+    δ.fusedStarIndexedRay fused j
   let s := Classical.choose (Δ.rawRayAtAvailablePort q.val q.property.1)
   have hspos : s.index.val = q.val.position :=
     Classical.choose_spec (Δ.rawRayAtAvailablePort q.val q.property.1)
@@ -184,7 +184,7 @@ fused-vertex part of *every* principal residual actualisation by a
 precise two-stage term substitution, without identifying old and
 new vertex scopes. The residual principal solution is an explicit
 input and may replace the embedded old codes. -/
-theorem DiagramOver.paper2022FusedForward_actualisation
+theorem DiagramOver.contractEdge_fusedForward_actualisation
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -209,7 +209,7 @@ theorem DiagramOver.paper2022FusedForward_actualisation
   have hsource : Δ.freeRayTerm q =
       ScopedTerm.fromTerm q.val.vertex
         ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource code) :=
-    δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p hv
+    δ.contractEdge_fusedForward_freeRayTerm hi ho hc e₀ u p hv
   change ScopedTerm.subst r.substitution (Δ.freeRayTerm q) =
     ScopedTerm.substAcross
       (fun v x => r.substitution q.val.vertex (code.encode v x))
@@ -230,7 +230,7 @@ The new paper-style Φ+φ constellation retains the old raw template
 unchanged, but the raw ray is *re-scoped at a different graph vertex*.
 This establishes the exact new value at the particular forward port,
 not merely existence of an equal-valued auxiliary indexed ray. -/
-theorem DiagramOver.paper2022UntouchedForward_freeRayTerm
+theorem DiagramOver.contractEdge_untouchedForward_freeRayTerm
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -250,14 +250,14 @@ theorem DiagramOver.paper2022UntouchedForward_freeRayTerm
   classical
   let Δ := δ.contractEdge hi ho hc e₀ u
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let fused := δ.canonicalResidualRawStar e₀ u.substitution
+  let fused := δ.fusedRawStar e₀ u.substitution
   let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
   obtain ⟨q', hdecode, r, hrpos, hrvalue⟩ :=
-    δ.paper2022UntouchedFreeRay_is_free hi ho hc e₀ u p hv
+    δ.contractEdge_untouchedFreeRay_is_free hi ho hc e₀ u p hv
   have hqdecode :
       δ.canonicalPortDecode e₀ indices q.val = some p.val := by
     exact Classical.choose_spec
-      (δ.paper2022_all_original_free_rays_survive hi ho hc e₀ u p)
+      (δ.contractEdge_original_free_rays_survive hi ho hc e₀ u p)
   have hport : q'.val = q.val :=
     δ.canonicalPortDecode_injective_on_some
       e₀ indices q'.val q.val p.val hdecode hqdecode
@@ -295,7 +295,7 @@ theorem DiagramOver.paper2022UntouchedForward_freeRayTerm
 the source ray is either an unchanged raw template ray at an
 untouched vertex, or a selected-MGU-substituted ray in the freshly
 fused star. The cases concern *source values*, not just port counts. -/
-theorem DiagramOver.paper2022AllForward_freeRayTerm
+theorem DiagramOver.contractEdge_forward_freeRayTerm
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -323,7 +323,7 @@ theorem DiagramOver.paper2022AllForward_freeRayTerm
   by_cases h : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀
   · exact Or.inl ⟨h,
-      δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p h⟩
+      δ.contractEdge_fusedForward_freeRayTerm hi ho hc e₀ u p h⟩
   · have hv :
         p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
         p.val.vertex ≠ δ.diagram.presentation.graph.target e₀ := by
@@ -331,7 +331,7 @@ theorem DiagramOver.paper2022AllForward_freeRayTerm
       · intro he; exact h (Or.inl he)
       · intro he; exact h (Or.inr he)
     exact Or.inr ⟨hv,
-      δ.paper2022UntouchedForward_freeRayTerm hi ho hc e₀ u p hv⟩
+      δ.contractEdge_untouchedForward_freeRayTerm hi ho hc e₀ u p hv⟩
 
 /-- A checked minimal obstruction to *naive* source-scope equality:
 the local variable 0 from old occurrence 1 has source code 1, so

@@ -86,7 +86,7 @@ These hypotheses restrict the domain. Ray-injectivity is the condition of ES2020
 | Properties of one step | `DiagramOver.contractEdge_correct2022` (`ContractionCorrectness`); `DiagramOver.contractEdge_rayInjective` (`ContractionRayInjectivity`); `DiagramOver.ContractionReady.contractEdge`, `DiagramOver.contractEdge_edgeCount_lt` (`ContractionIteration`) | Proved on the same inputs. The result is again correct, ray-injective and objective, and has one edge fewer. |
 | The step as one object (§5) | `DiagramOver.ContractionStep`, `DiagramOver.ContractionStep.target`, `DiagramOver.ContractionStep.target_ready`, `DiagramOver.ContractionStep.target_edgeCount_lt`, `DiagramOver.ContractionStep.freePortIso`, `DiagramOver.ContractionStep.exists_for_edge` (`ContractionStep`) | Defined on the same inputs; its result is `DiagramOver.contractEdge`. The properties are proved. A step exists for a given edge assuming `SingleEquationMGUExists`. |
 | ES2022 Lemma 2.24; thesis §49.37 | `ScopedEquation.familySolvable_fusionRemainder_iff` (`EquationReduction`); `DiagramOver.contractEdgeFreePortIso` (`ContractionFreePorts`) | The equation and free-port parts are proved, on the same inputs. Open: the values at corresponding free ports, across the old and new variable scopes (#58 A2, #61; draft #68). |
-| ES2022 Thm 2.25; thesis §49.38 | `DiagramOver.paper2022Residual_one_edge_actualisation` (`ContractionPrincipalSolution`); `DiagramOver.TwoStepContraction.ground_actualisation_cross_order` (`ContractionGroundValues`) | Proved for diagrams with one edge, and for ground free rays across two steps in either order. Open: the induction down to zero edges (#58 A3). |
+| ES2022 Thm 2.25; thesis §49.38 | `DiagramOver.contractEdge_one_edge_actualisation` (`ContractionPrincipalSolution`); `DiagramOver.TwoStepContraction.ground_actualisation_cross_order` (`ContractionGroundValues`) | Proved for diagrams with one edge, and for ground free rays across two steps in either order. Open: the induction down to zero edges (#58 A3). |
 | Thesis §§49.35–49.36 (termination and confluence of contraction) | `DiagramOver.contractEdge_edgeCount_lt`; `DiagramOver.objectiveTwoOrders_exist` (`ContractionTwoStep`); `EquationOrderIndependence.any_two_first_choices_coherent`, `DiagramOver.sourceEquationOrders_actualisations_coherent` (`EquationOrderIndependence`) | Partly proved: <ul><li>each step removes an edge;</li><li>two steps can be taken in either order, with a free-port bijection between the results, assuming `SingleEquationMGUExists`;</li><li>for the equations alone, any solving order gives results that are instances of each other.</li></ul> Open: confluence in general. |
 
 ### Observations
@@ -617,7 +617,7 @@ A dependency check showed that the direct step used nothing from `PrefixResidual
   - old-ray values (`RetainedEdgeOldRayValues`);
   - fused-star membership and survivors (`CanonicalSourceRayMembership`, `RetainedEdgeFusionMembership`);
   - the carrier `ResidualEdgeRealisation`;
-- **the fused star,** `DiagramOver.canonicalResidualRawStar`, and four general lemmas that sat in family modules.
+- **the fused star,** `DiagramOver.fusedRawStar`, and four general lemmas that sat in family modules.
 
 **#104 retired the residual diagram.** `contractEdge` (`ContractionResidual`) is now the direct step. #104:
 - **deleted ten supporting modules** (§6 says what each retired declaration did and what does its job now):
@@ -628,8 +628,8 @@ A dependency check showed that the direct step used nothing from `PrefixResidual
   - `CanonicalResidualVertexLabels`;
 - **removed the residual-only lemmas** of `ContractionDescent`, and folded `ContractionDirect` into `ContractionResidual`;
 - **moved, unchanged,** the four general lemmas and one value lemma to the modules that use them (§6);
-- **re-proved** `contractEdge_correct2022`, `contractEdge_rayInjective`, `contractEdge_prefixOnly` and `paper2022Residual_endPort_decodes` for the direct rays, with their statements unchanged;
-- **kept** the occurrence-expanded constellation, `canonicalResidualConstellation`. #45's descent criterion and `Paper2022AlphaDescent` compare Φ+φ with it, and `Paper2022AlphaDescent` lost only its two constructions over the residual;
+- **re-proved** `contractEdge_correct2022`, `contractEdge_rayInjective`, `contractEdge_prefixOnly` and `contractEdge_endPort_decodes` for the direct rays, with their statements unchanged;
+- **kept** the occurrence-expanded constellation, `fusedOccurrenceExpandedConstellation`. #45's descent criterion and `Paper2022AlphaDescent` compare Φ+φ with it, and `Paper2022AlphaDescent` lost only its two constructions over the residual;
 - **changed what #68 needs.** Its two proofs that unfold `contractEdge`, in `Paper2022ForwardRetainedRawTransport` and `Paper2022RetainedEdgeScopeTransport`, now need `DiagramOver.contractEdge_edgeSide_instance` (`ContractionCorrectness`) in place of the residual's internals.
 - **removed seven study docs** that described only retired code. Their sources and findings are in the source audits and in this blueprint:
   - the studies of the routed, certified and traced rays, and of the port trace;
@@ -637,6 +637,133 @@ A dependency check showed that the direct step used nothing from `PrefixResidual
   - the contraction proof ledger of #23, superseded by §2.
 
   The other study docs that name retired declarations now open with a note saying so.
+
+### Batch 4: names left after #104 (#123)
+
+#104 retired the residual diagram, which left 47 declarations named after the edition (`paper2022…`) or after the retired residual (`canonicalResidual…`). The review of #123 classified them by meaning, not by name, and a public name that loses a source distinction is rejected even if Lean typechecks:
+- **(A) Historical prefixes on the step's own results** take the step's vocabulary, for example `contractEdge_endPort_decodes`, and `fusedRawStar` for the fused star. `contractEdge` is ES2022's nondeleting step and `thesisContractEdge` the thesis's update, so the names keep that distinction.
+- **(B) Names that carry a source contrast** get descriptive names:
+  - the comparison map from the nondeleting Φ+φ into the occurrence-expanded inventory becomes `nondeletingToExpanded…`;
+  - the ray in Φ+φ's retained-template summand, and the obstructions about it, become `retainedTemplate…`.
+
+  #45's criterion, `DiagramOver.Paper2022UntouchedStable` and `DiagramOver.paper2022_rawStarAgreement_iff`, keeps its names, because the edition is its content.
+- **(C) A retired construction's name on a model still in use:** `canonicalResidualConstellation` becomes `fusedOccurrenceExpandedConstellation`. #104 retired the residual diagram over it, not the model.
+
+The first PR of the batch (#129) renames 44 declarations. It changes no module and no statement: comparing the elaborated type of all 2,016 public declarations before and after, up to the renaming, finds no difference. The rest of the batch follows #123:
+- the supporting modules, merged by responsibility;
+- `paper2022VertexInstance`, merged into `contractionVertexInstance`, which is an interface change recorded separately;
+- the decision about `PresentedDiagram.InstanceRelabelling`.
+
+#### Qualified declaration names affected by batch 4
+
+Names are relative to `TranscendentalSyntax.SourceStellar`.
+
+(A) Historical prefixes:
+
+| Before | After |
+| --- | --- |
+| `DiagramOver.canonicalResidualRawStar` | `DiagramOver.fusedRawStar` |
+| `DiagramOver.paper2022AllForward_freeRayTerm` | `DiagramOver.contractEdge_forward_freeRayTerm` |
+| `DiagramOver.paper2022FusedForward_actualisation` | `DiagramOver.contractEdge_fusedForward_actualisation` |
+| `DiagramOver.paper2022FusedForward_freeRayTerm` | `DiagramOver.contractEdge_fusedForward_freeRayTerm` |
+| `DiagramOver.paper2022FusedFreeRay_afterEquationFusion` | `DiagramOver.fusedFreeRay_afterEquationFusion` |
+| `DiagramOver.paper2022FusedFreeRay_is_free` | `DiagramOver.contractEdge_fusedFreeRay_is_free` |
+| `DiagramOver.paper2022FusedFreeRay_selectedPrincipal` | `DiagramOver.fusedFreeRay_selectedPrincipal` |
+| `DiagramOver.paper2022FusedFreeRay_subst` | `DiagramOver.fusedFreeRay_subst` |
+| `DiagramOver.paper2022FusedIndexedRay` | `DiagramOver.fusedStarIndexedRay` |
+| `DiagramOver.paper2022FusedIndexedRay_position` | `DiagramOver.fusedStarIndexedRay_position` |
+| `DiagramOver.paper2022FusedIndexedRay_value` | `DiagramOver.fusedStarIndexedRay_value` |
+| `DiagramOver.paper2022GroundFree_actualisation` | `DiagramOver.contractEdge_groundFree_actualisation` |
+| `DiagramOver.paper2022GroundFree_value` | `DiagramOver.contractEdge_groundFree_value` |
+| `DiagramOver.paper2022Residual_available_decodes` | `DiagramOver.contractEdge_available_decodes` |
+| `DiagramOver.paper2022Residual_endPort_decodes` | `DiagramOver.contractEdge_endPort_decodes` |
+| `DiagramOver.paper2022Residual_free_of_decodes` | `DiagramOver.contractEdge_free_of_decodes` |
+| `DiagramOver.paper2022Residual_fusedVertexLabel` | `DiagramOver.contractEdge_fusedVertexLabel` |
+| `DiagramOver.paper2022Residual_newFree_decodes_oldFree` | `DiagramOver.contractEdge_newFree_decodes_oldFree` |
+| `DiagramOver.paper2022Residual_one_edge_actualisation` | `DiagramOver.contractEdge_one_edge_actualisation` |
+| `DiagramOver.paper2022Residual_principal_nullary` | `DiagramOver.contractEdge_principal_nullary` |
+| `DiagramOver.paper2022Residual_principal_of_one_edge` | `DiagramOver.contractEdge_principal_of_one_edge` |
+| `DiagramOver.paper2022Residual_principal_of_singleMGU` | `DiagramOver.contractEdge_principal_of_singleMGU` |
+| `DiagramOver.paper2022SurvivorEdge` | `DiagramOver.contractEdgeSurvivorEdge` |
+| `DiagramOver.paper2022UntouchedForward_freeRayTerm` | `DiagramOver.contractEdge_untouchedForward_freeRayTerm` |
+| `DiagramOver.paper2022UntouchedFreeRay_is_free` | `DiagramOver.contractEdge_untouchedFreeRay_is_free` |
+| `DiagramOver.paper2022_all_original_free_rays_survive` | `DiagramOver.contractEdge_original_free_rays_survive` |
+
+(B) Source contrasts, given descriptive names:
+
+| Before | After |
+| --- | --- |
+| `DependencyEdge.paper2022ToExpanded` | `DependencyEdge.nondeletingToExpanded` |
+| `DiagramOver.paper2022OldEdgeSideRay` | `DiagramOver.retainedTemplateEdgeSideRay` |
+| `DiagramOver.paper2022OldEdgeSideRay_position` | `DiagramOver.retainedTemplateEdgeSideRay_position` |
+| `DiagramOver.paper2022OldEdgeSideRay_value` | `DiagramOver.retainedTemplateEdgeSideRay_value` |
+| `DiagramOver.paper2022ToExpandedIndex` | `DiagramOver.nondeletingToExpandedIndex` |
+| `DiagramOver.paper2022ToExpandedIndex_injective` | `DiagramOver.nondeletingToExpandedIndex_injective` |
+| `DiagramOver.paper2022ToExpandedIndex_not_surjective` | `DiagramOver.nondeletingToExpandedIndex_not_surjective` |
+| `DiagramOver.paper2022ToExpandedIndex_succ` | `DiagramOver.nondeletingToExpandedIndex_succ` |
+| `DiagramOver.paper2022ToExpandedIndex_zero` | `DiagramOver.nondeletingToExpandedIndex_zero` |
+| `DiagramOver.paper2022_no_changed_endpoint_at_oldPort` | `DiagramOver.retainedTemplate_no_changed_endpoint_at_oldPort` |
+| `DiagramOver.paper2022_oldRay_expanded_instance` | `DiagramOver.retainedTemplateRay_expanded_instance` |
+| `DiagramOver.paper2022_oldTemplate_forces_endpoint_value` | `DiagramOver.retainedTemplate_forces_endpoint_value` |
+| `GraphHomomorphism.paper2022ToExpanded` | `GraphHomomorphism.nondeletingToExpanded` |
+| `IndexedRay.paper2022ToExpanded` | `IndexedRay.nondeletingToExpanded` |
+| `IndexedRay.paper2022ToExpanded_position` | `IndexedRay.nondeletingToExpanded_position` |
+| `IndexedRay.paper2022ToExpanded_value` | `IndexedRay.nondeletingToExpanded_value` |
+| `PresentedDiagram.paper2022ToExpanded` | `PresentedDiagram.nondeletingToExpanded` |
+
+(C) A model still in use:
+
+| Before | After |
+| --- | --- |
+| `DiagramOver.canonicalResidualConstellation` | `DiagramOver.fusedOccurrenceExpandedConstellation` |
+
+A branch written against the old names can be updated mechanically:
+
+```sh
+git grep -lP '(?<![A-Za-z0-9_\x27])(paper2022_oldTemplate_forces_endpoint_value|paper2022Residual_newFree_decodes_oldFree|paper2022FusedFreeRay_afterEquationFusion|paper2022_no_changed_endpoint_at_oldPort|paper2022_all_original_free_rays_survive|paper2022Residual_one_edge_actualisation|paper2022Residual_principal_of_singleMGU|paper2022Residual_principal_of_one_edge|paper2022FusedFreeRay_selectedPrincipal|paper2022ToExpandedIndex_not_surjective|paper2022UntouchedForward_freeRayTerm|paper2022FusedForward_actualisation|paper2022Residual_principal_nullary|paper2022Residual_available_decodes|paper2022_oldRay_expanded_instance|paper2022ToExpandedIndex_injective|paper2022Residual_fusedVertexLabel|paper2022GroundFree_actualisation|paper2022FusedForward_freeRayTerm|paper2022Residual_endPort_decodes|paper2022UntouchedFreeRay_is_free|paper2022Residual_free_of_decodes|paper2022FusedIndexedRay_position|paper2022OldEdgeSideRay_position|paper2022AllForward_freeRayTerm|paper2022FusedIndexedRay_value|canonicalResidualConstellation|paper2022ToExpandedIndex_succ|paper2022ToExpandedIndex_zero|paper2022FusedFreeRay_is_free|paper2022OldEdgeSideRay_value|paper2022ToExpanded_position|paper2022FusedFreeRay_subst|paper2022ToExpanded_value|paper2022GroundFree_value|paper2022ToExpandedIndex|paper2022FusedIndexedRay|canonicalResidualRawStar|paper2022OldEdgeSideRay|paper2022SurvivorEdge|paper2022ToExpanded)(?![A-Za-z0-9_\x27])' -- '*.lean' |
+  xargs perl -pi -e '
+    s/(?<![A-Za-z0-9_\x27])paper2022Residual_endPort_decodes(?![A-Za-z0-9_\x27])/contractEdge_endPort_decodes/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022Residual_free_of_decodes(?![A-Za-z0-9_\x27])/contractEdge_free_of_decodes/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022Residual_fusedVertexLabel(?![A-Za-z0-9_\x27])/contractEdge_fusedVertexLabel/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022Residual_newFree_decodes_oldFree(?![A-Za-z0-9_\x27])/contractEdge_newFree_decodes_oldFree/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022FusedFreeRay_is_free(?![A-Za-z0-9_\x27])/contractEdge_fusedFreeRay_is_free/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022UntouchedFreeRay_is_free(?![A-Za-z0-9_\x27])/contractEdge_untouchedFreeRay_is_free/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022_all_original_free_rays_survive(?![A-Za-z0-9_\x27])/contractEdge_original_free_rays_survive/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022Residual_available_decodes(?![A-Za-z0-9_\x27])/contractEdge_available_decodes/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022Residual_one_edge_actualisation(?![A-Za-z0-9_\x27])/contractEdge_one_edge_actualisation/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022Residual_principal_of_one_edge(?![A-Za-z0-9_\x27])/contractEdge_principal_of_one_edge/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022Residual_principal_of_singleMGU(?![A-Za-z0-9_\x27])/contractEdge_principal_of_singleMGU/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022Residual_principal_nullary(?![A-Za-z0-9_\x27])/contractEdge_principal_nullary/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022GroundFree_actualisation(?![A-Za-z0-9_\x27])/contractEdge_groundFree_actualisation/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022GroundFree_value(?![A-Za-z0-9_\x27])/contractEdge_groundFree_value/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022SurvivorEdge(?![A-Za-z0-9_\x27])/contractEdgeSurvivorEdge/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022FusedIndexedRay(?![A-Za-z0-9_\x27])/fusedStarIndexedRay/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022FusedIndexedRay_position(?![A-Za-z0-9_\x27])/fusedStarIndexedRay_position/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022FusedIndexedRay_value(?![A-Za-z0-9_\x27])/fusedStarIndexedRay_value/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022FusedFreeRay_subst(?![A-Za-z0-9_\x27])/fusedFreeRay_subst/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022FusedFreeRay_selectedPrincipal(?![A-Za-z0-9_\x27])/fusedFreeRay_selectedPrincipal/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022FusedFreeRay_afterEquationFusion(?![A-Za-z0-9_\x27])/fusedFreeRay_afterEquationFusion/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022AllForward_freeRayTerm(?![A-Za-z0-9_\x27])/contractEdge_forward_freeRayTerm/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022FusedForward_freeRayTerm(?![A-Za-z0-9_\x27])/contractEdge_fusedForward_freeRayTerm/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022UntouchedForward_freeRayTerm(?![A-Za-z0-9_\x27])/contractEdge_untouchedForward_freeRayTerm/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022FusedForward_actualisation(?![A-Za-z0-9_\x27])/contractEdge_fusedForward_actualisation/g;
+    s/(?<![A-Za-z0-9_\x27])canonicalResidualRawStar(?![A-Za-z0-9_\x27])/fusedRawStar/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022ToExpandedIndex(?![A-Za-z0-9_\x27])/nondeletingToExpandedIndex/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022ToExpandedIndex_zero(?![A-Za-z0-9_\x27])/nondeletingToExpandedIndex_zero/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022ToExpandedIndex_succ(?![A-Za-z0-9_\x27])/nondeletingToExpandedIndex_succ/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022ToExpandedIndex_injective(?![A-Za-z0-9_\x27])/nondeletingToExpandedIndex_injective/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022ToExpandedIndex_not_surjective(?![A-Za-z0-9_\x27])/nondeletingToExpandedIndex_not_surjective/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022ToExpanded(?![A-Za-z0-9_\x27])/nondeletingToExpanded/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022ToExpanded_position(?![A-Za-z0-9_\x27])/nondeletingToExpanded_position/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022ToExpanded_value(?![A-Za-z0-9_\x27])/nondeletingToExpanded_value/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022OldEdgeSideRay(?![A-Za-z0-9_\x27])/retainedTemplateEdgeSideRay/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022OldEdgeSideRay_position(?![A-Za-z0-9_\x27])/retainedTemplateEdgeSideRay_position/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022OldEdgeSideRay_value(?![A-Za-z0-9_\x27])/retainedTemplateEdgeSideRay_value/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022_oldTemplate_forces_endpoint_value(?![A-Za-z0-9_\x27])/retainedTemplate_forces_endpoint_value/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022_no_changed_endpoint_at_oldPort(?![A-Za-z0-9_\x27])/retainedTemplate_no_changed_endpoint_at_oldPort/g;
+    s/(?<![A-Za-z0-9_\x27])paper2022_oldRay_expanded_instance(?![A-Za-z0-9_\x27])/retainedTemplateRay_expanded_instance/g;
+    s/(?<![A-Za-z0-9_\x27])canonicalResidualConstellation(?![A-Za-z0-9_\x27])/fusedOccurrenceExpandedConstellation/g;'
+```
 
 ## 6. Declarations to retire, and a check of #81
 
@@ -688,8 +815,8 @@ None of these is a theorem implied by another. Each is an interface or a constru
 - **`DiagramOver.Paper2022UntouchedStable`** (`Paper2022StrictDescent`, now `ContractionDescent`): `Paper2022AlphaDescent` uses it.
 - **`PresentedDiagram.InstanceRelabelling`**, with its lemmas on correctness, ray-injectivity, the objective fragment and ports (#48, #49), in `ContractionDescent` and the modules after it. It transports a diagram to another constellation along substitution instances. Nothing has used it since #104.
 - **`DiagramOver.paper2022_rawStarAgreement_iff`** (`Paper2022StrictDescent`): #45's criterion for when a diagram descends to Φ+φ unchanged. It is a finding.
-- **The obstruction theorems of `Paper2022LinkedPortObstruction`** (#45), such as `DiagramOver.paper2022_no_changed_endpoint_at_oldPort`: findings.
-- **`DiagramOver.principalProblemSolution_exists_nullary` and `DiagramOver.paper2022Residual_principal_nullary`** (`NullaryPrincipalUnification`): the main library's only existence results with no extra hypothesis, because #60's general result is in the bridge.
+- **The obstruction theorems of `Paper2022LinkedPortObstruction`** (#45), such as `DiagramOver.retainedTemplate_no_changed_endpoint_at_oldPort`: findings.
+- **`DiagramOver.principalProblemSolution_exists_nullary` and `DiagramOver.contractEdge_principal_nullary`** (`NullaryPrincipalUnification`): the main library's only existence results with no extra hypothesis, because #60's general result is in the bridge.
 
 ### Where #81 disagrees with these roles
 

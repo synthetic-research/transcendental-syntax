@@ -96,7 +96,7 @@ ground then:
       constructor tree.
 The result covers the fused/untouched cases and actual port indices,
 not just an abstract graph or equivalence of variables. -/
-theorem DiagramOver.paper2022GroundFree_value
+theorem DiagramOver.contractEdge_groundFree_value
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
@@ -119,7 +119,7 @@ theorem DiagramOver.paper2022GroundFree_value
   let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
   let oldCode := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
   let newCode := ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount
-  rcases δ.paper2022AllForward_freeRayTerm hi ho hc e₀ u p with
+  rcases δ.contractEdge_forward_freeRayTerm hi ho hc e₀ u p with
     ⟨hv, heq⟩ | ⟨hv, heq⟩
   · have hsub : ScopedTerm.subst u.substitution (δ.freeRayTerm p) =
         δ.freeRayTerm p :=
@@ -157,7 +157,7 @@ theorem DiagramOver.paper2022GroundFree_value
 /-- The one-step *actualisation*, even under an arbitrary chosen
 principal solution of the genuine residual equation problem, returns
 exactly the same fully coloured ground source value on this port. -/
-theorem DiagramOver.paper2022GroundFree_actualisation
+theorem DiagramOver.contractEdge_groundFree_actualisation
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
@@ -179,7 +179,7 @@ theorem DiagramOver.paper2022GroundFree_actualisation
   let Δ := δ.contractEdge hi ho hc e₀ u
   let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
   obtain ⟨hground, hraw⟩ :=
-    δ.paper2022GroundFree_value hi ho hc e₀ u p hg
+    δ.contractEdge_groundFree_value hi ho hc e₀ u p hg
   change
     (ScopedTerm.subst r.substitution (Δ.freeRayTerm q)).toSource
         (ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount) =
@@ -208,12 +208,12 @@ theorem DiagramOver.TwoStepContraction.ground_free_value
   let p₁ :=
     (δ.contractEdgeFreePortIso
       h.rayInjective h.prefixOnly h.correct e₀ w.first).forward p
-  have h₁ := δ.paper2022GroundFree_value
+  have h₁ := δ.contractEdge_groundFree_value
     h.rayInjective h.prefixOnly h.correct e₀ w.first p hg
-  have h₂ := w.middle.paper2022GroundFree_value
+  have h₂ := w.middle.contractEdge_groundFree_value
     w.middle_ready.rayInjective w.middle_ready.prefixOnly
     w.middle_ready.correct
-    (δ.paper2022SurvivorEdge h e₀ e₁ hne w.first) w.second
+    (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first) w.second
     p₁ h₁.1
   constructor
   · exact h₂.1
