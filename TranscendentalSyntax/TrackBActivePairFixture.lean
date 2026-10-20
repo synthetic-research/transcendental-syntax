@@ -144,7 +144,26 @@ def activePresented (first : Bool) :
   presentation := ⟨graph, activeGraphMap first⟩
   connected := (diagram true).diagram.connected
   rayLinksSimple := by
-    cases first <;> decide
+    change SimpleRayLinks
+      (⟨graph, activeGraphMap first⟩ :
+        DiagramPresentation activeRaw activeColours)
+    constructor
+    · intro e
+      have hb := e.isLt
+      change e.val < 1 at hb
+      have hz : e.val = 0 := by omega
+      have he : e = (0 : Fin 1) := Fin.ext hz
+      subst e
+      cases first <;> decide
+    · intro e f h
+      have he := e.isLt
+      have hf := f.isLt
+      change e.val < 1 at he
+      change f.val < 1 at hf
+      have he0 : e.val = 0 := by omega
+      have hf0 : f.val = 0 := by omega
+      have hef : e = f := Fin.ext (he0.trans hf0.symm)
+      exact False.elim (h hef)
 
 
 /-- Both diagrams have one actual, selected-colour link and two
@@ -155,7 +174,25 @@ def activeDiagram (first : Bool) :
 
 theorem activeDiagram_templateSimple (first : Bool) :
     TemplateSimpleRayLinks (activeDiagram first).diagram.presentation := by
-  cases first <;> decide
+  change TemplateSimpleRayLinks
+    (⟨graph, activeGraphMap first⟩ :
+      DiagramPresentation activeRaw activeColours)
+  constructor
+  · intro e
+    have hb := e.isLt
+    change e.val < 1 at hb
+    have hz : e.val = 0 := by omega
+    have he : e = (0 : Fin 1) := Fin.ext hz
+    subst e
+    cases first <;> decide
+  · intro e f h
+    have he := e.isLt
+    have hf := f.isLt
+    change e.val < 1 at he
+    change f.val < 1 at hf
+    have he0 : e.val = 0 := by omega
+    have hf0 : f.val = 0 := by omega
+    exact False.elim (h (Fin.ext (he0.trans hf0.symm)))
 
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
