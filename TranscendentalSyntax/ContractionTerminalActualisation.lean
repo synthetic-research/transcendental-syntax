@@ -41,8 +41,9 @@ theorem terminalObserves_iff
     intro q
     have hterm :=
       DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation t.diagram hz q
-    rw [hterm] at hξ
-    exact hξ q
+    have hq := hξ q
+    rw [hterm] at hq
+    exact hq
   · rintro ⟨ξ, hξ⟩
     apply h.mpr
     refine ⟨ξ, ?_⟩
