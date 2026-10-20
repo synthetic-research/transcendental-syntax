@@ -297,6 +297,78 @@ theorem freeC (share : Bool) :
     · exact (noTouch e).1 h
     · exact (noTouch e).2 h
 
+
+/-- Every free occurrence in either three-vertex candidate is its
+central neutral c-ray. All four selected p/q endpoints are consumed. -/
+theorem onlyCFree (share : Bool)
+    (p : RayPort (diagram share).diagram.presentation.graph)
+    (hp : FreePort (diagram share) p) :
+    p = ⟨(0 : Fin 3), 2⟩ := by
+  rcases p with ⟨v,k⟩
+  obtain ⟨s, hs, hlt⟩ := hp.1
+  have hn : v = (0 : Fin 3) ∨
+      v = (1 : Fin 3) ∨ v = (2 : Fin 3) := by
+    by_cases h0 : v.val = 0
+    · exact Or.inl (Fin.ext h0)
+    · by_cases h1 : v.val = 1
+      · exact Or.inr (Or.inl (Fin.ext h1))
+      · right
+        right
+        apply Fin.ext
+        have hv := v.isLt
+        omega
+  rcases hn with hv | hv | hv
+  · subst v
+    have count : s.1 = 3 := by
+      change (quotientOfRaw (ambient share)) 0 = some s at hs
+      simp [quotientOfRaw, ambient] at hs
+      cases hs
+      rfl
+    have hk : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+    rcases hk with h | h | h
+    · subst k
+      exact False.elim (hp.2 ⟨(0 : Fin 2), Or.inl (by
+        change (presentation share).leftPort 0 = _
+        exact left0 share)⟩)
+    · subst k
+      exact False.elim (hp.2 ⟨(1 : Fin 2), Or.inl (by
+        change (presentation share).leftPort 1 = _
+        exact left1 share)⟩)
+    · subst k
+      rfl
+  · subst v
+    have count : s.1 = 1 := by
+      change (quotientOfRaw (ambient share)) 1 = some s at hs
+      simp [quotientOfRaw, ambient] at hs
+      cases hs
+      rfl
+    have hk : k = 0 := by omega
+    subst k
+    exact False.elim (hp.2 ⟨(0 : Fin 2), Or.inr (by
+      change (presentation share).rightPort 0 = _
+      exact right0 share)⟩)
+  · subst v
+    have count : s.1 = 1 := by
+      change (quotientOfRaw (ambient share)) 2 = some s at hs
+      simp [quotientOfRaw, ambient] at hs
+      cases hs
+      rfl
+    have hk : k = 0 := by omega
+    subst k
+    exact False.elim (hp.2 ⟨(1 : Fin 2), Or.inr (by
+      change (presentation share).rightPort 1 = _
+      exact right1 share)⟩)
+
+/-- The complete local residual boundary is exactly the sole c-port. -/
+theorem freePortIffC (share : Bool)
+    (p : RayPort (diagram share).diagram.presentation.graph) :
+    FreePort (diagram share) p ↔ p = ⟨(0 : Fin 3), 2⟩ := by
+  constructor
+  · exact onlyCFree share p
+  · intro h
+    subst p
+    exact freeC share
+
 /-- These are 2020/2022 diagrams with an available nonempty residual interface. -/
 theorem hasFreeC (share : Bool) : HasFreePort (diagram share) :=
   ⟨_, freeC share⟩
