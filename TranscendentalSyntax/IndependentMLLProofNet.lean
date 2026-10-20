@@ -59,13 +59,16 @@ structure SwitchingGraph (n : Nat) where
   vertices : List (Fin n)
   edges : List (Edge n)
 
+
+variable {n : Nat}
+
 namespace SwitchingGraph
 
 def EdgeScoped (g : SwitchingGraph n) : Prop :=
   ∀ e ∈ g.edges, e.1 ∈ g.vertices ∧ e.2 ∈ g.vertices
 
 /-- Enumerate every finite vertex subset; no external finset library needed. -/
-def allSubsets : List α → List (List α)
+def allSubsets {α : Type} : List α → List (List α)
   | [] => [[]]
   | x :: xs =>
       let tails := allSubsets xs
