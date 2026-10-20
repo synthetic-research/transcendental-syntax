@@ -2903,4 +2903,29 @@ theorem lossyPortwiseSummaryNotAdequateForSourceObservation :
     independentHasCorrectSaturatedSourceDiagram,
     sharedHasNoCorrectSaturatedSourceDiagram⟩
 
+
+/-- The formal impossibility statement corresponding to the
+source-calibrated distinguishing context. No function/predicate of
+the independently normalized rays alone can recover the observation
+"there exists a correct, saturated source diagram" for both ambients.
+
+The quantification over all `predict` rules is intentional: this is
+a non-factorization result, not a comparison of a chosen classifier.
+It remains specific to the explicitly named source observation and
+ray-injective subtheory, NOT a theorem about unrestricted execution. -/
+theorem sourceObservationCannotFactorThroughLossyPortwiseShape :
+    ¬ ∃ predict : Star σ 3 → Prop,
+      ∀ share : Bool,
+        (HasCorrectSaturatedSourceDiagram share ↔
+          predict (lossyPortwiseShape (centre share))) := by
+  rintro ⟨predict, hpredict⟩
+  have hIndependent :
+      predict (lossyPortwiseShape (centre false)) :=
+    (hpredict false).mp independentHasCorrectSaturatedSourceDiagram
+  have hShared : predict (lossyPortwiseShape (centre true)) := by
+    rw [sourceCentresHaveSameLossyPortwiseShape]
+    exact hIndependent
+  exact sharedHasNoCorrectSaturatedSourceDiagram
+    ((hpredict true).mpr hShared)
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
