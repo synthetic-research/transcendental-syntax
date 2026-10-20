@@ -37,7 +37,7 @@ Neither (1) nor (2), nor abstract binary principality on its own, proves (3).
 
 ## Three Lean-verified candidate building blocks
 
-All three new lemmas live in `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`, because that is the only permitted direct dependency bridge from source syntax to `FiniteModel`.
+All three new lemmas live in the bridge, now in `TranscendentalSyntax/BinaryUnifierGrammar.lean`, because that is the only permitted direct dependency bridge from source syntax to `FiniteModel`.
 
 ### A. Preservation under substitution
 
