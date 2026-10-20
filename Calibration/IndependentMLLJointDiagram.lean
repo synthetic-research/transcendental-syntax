@@ -118,6 +118,7 @@ private def graphMap : GraphHomomorphism Φ computationalSelected graph where
   vertex := fun v => v.val
   vertexDefined := by
     intro v
+    change Fin 2 at v
     by_cases hv : v.val = 0
     · have h : v = (0 : Fin 2) := Fin.ext hv
       subst v
@@ -132,12 +133,14 @@ private def graphMap : GraphHomomorphism Φ computationalSelected graph where
   edge := edgeMap
   preservesSource := by
     intro e
-    simp [edgeMap, graph, link0, link1]
-    all_goals split_ifs <;> rfl
+    by_cases he : e.val = 0
+    · simp [edgeMap, graph, he, link0, link1]
+    · simp [edgeMap, graph, he, link0, link1]
   preservesTarget := by
     intro e
-    simp [edgeMap, graph, link0, link1]
-    all_goals split_ifs <;> rfl
+    by_cases he : e.val = 0
+    · simp [edgeMap, graph, he, link0, link1]
+    · simp [edgeMap, graph, he, link0, link1]
 
 private theorem graphConnected : graph.Connected := by
   constructor
@@ -184,6 +187,8 @@ This is the 2020-style stronger injectivity restriction, NOT a
 consequence of the 2022 simple-ray-link predicate. -/
 theorem rayInjective : DiagramRayInjective δ := by
   intro p e f he hf
+  change Fin 2 at e
+  change Fin 2 at f
   by_cases h : e = f
   · exact h
   · have he' : e.val ≠ f.val := by
@@ -251,6 +256,7 @@ existential ray-level unifiers. -/
 theorem jointEquationsSolvable : δ.equationsSolvable := by
   refine ⟨μ, ?_⟩
   intro e
+  change Fin 2 at e
   by_cases h : e.val = 0
   · have he : e = (0 : Fin 2) := Fin.ext h
     subst e
