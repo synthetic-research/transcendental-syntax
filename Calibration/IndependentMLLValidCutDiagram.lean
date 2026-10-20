@@ -639,6 +639,47 @@ theorem anyRepresentativeBinaryStar
     Option.some.inj (hinv.symm.trans hraw)
   exact (congrArg Sigma.fst hstar).symm
 
+/-- Every actual indexed ray of ANY alpha-equivalent presentation
+is an independently bijectively renamed ray of one of the six
+canonical source occurrences. This bridges the quotient's arbitrary
+raw representatives to the exhaustive polarity/location obstruction,
+without identifying equal ray values or guessing a representative. -/
+theorem anyRepresentativeIndexedRay
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (k : Nat) (r : IndexedRay ε.raw k) :
+    ∃ v : Fin 3, ∃ i : Fin 2, ∃ τ : VariablePermutation,
+      r.value =
+        SourceStellar.Term.rename τ.forward
+          (canonicalCatalogRay v i) := by
+  obtain ⟨n, star, hfound, index⟩ := r
+  have hk : k < 3 :=
+    (anyRepresentativeSupport ε k).mp (by simp [Occurs, hfound])
+  let v : Fin 3 := ⟨k, hk⟩
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming δ ε
+  change renameRawConstellation ρ Φ = ε.raw at hρ
+  have hraw :
+      (renameRawConstellation ρ Φ) k = some ⟨n, star⟩ := by
+    rw [hρ]
+    exact hfound
+  have hn : n = 2 :=
+    anyRepresentativeBinaryStar ε k n star hfound
+  subst n
+  have hinv := renamedCatalogRayInventory ρ v
+  have hsigma :
+      (⟨2, fun j : Fin 2 =>
+          SourceStellar.Term.rename (ρ k).forward
+            (canonicalCatalogRay v j)⟩ :
+        SourceStellar.RawStar computationalSignature) =
+      ⟨2, star⟩ :=
+    Option.some.inj (hinv.symm.trans hraw)
+  have hfun :
+      (fun j : Fin 2 =>
+        SourceStellar.Term.rename (ρ k).forward
+          (canonicalCatalogRay v j)) = star := by
+    injection hsigma with _ hf
+  refine ⟨v, index, ρ k, ?_⟩
+  exact (congrFun hfun index).symm
+
 /-- EXHAUSTIVE free-ray census for the independently switching-correct
 atomic MLL cut diagram. No other vertex/position pair is free;
 particularly both cut-star positions are consumed, and the first
