@@ -234,6 +234,90 @@ theorem connectiveParent_height_progress
       have hp : parent = (w, direction) := by simpa [ht] using h
       exact tensor_selected_height p hWF v w direction (by simpa [hp] using ht)
 
+
+/-- Each listed natural-number summand is bounded by the list sum.
+This is the only finite-carrier arithmetic needed for the fuel bound. -/
+private theorem member_le_sum {α : Type} (xs : List α)
+    (f : α → Nat) (x : α) (hx : x ∈ xs) :
+    f x ≤ (xs.map f).sum := by
+  induction xs with
+  | nil =>
+      simp at hx
+  | cons a tail ih =>
+      simp only [List.mem_cons] at hx
+      simp only [List.map_cons, List.sum_cons]
+      rcases hx with heq | htail
+      · subst x
+        omega
+      · have h := ih htail
+        omega
+
+/-- Formula-derived fuel strictly exceeds the depth of *every*
+occurrence, irrespective of index order or whether it is live. -/
+theorem height_lt_heightBudget (p : ProofStructure n) (v : Fin n) :
+    (p.label v).height < p.heightBudget := by
+  have hv : v ∈ List.finRange n := by simp
+  have h := member_le_sum (List.finRange n)
+    (fun w : Fin n => (p.label w).height + 1) v hv
+  unfold heightBudget
+  omega
+
+/-- Finite totality for any strictly height-increasing parent relation.
+Unlike the former IndexRanked proof, the induction measure is intrinsic
+formula depth below the finite source-label budget. -/
+private theorem ascendAddress_some_of_heightProgress
+    (p : ProofStructure n)
+    (hProgress : ∀ v w direction,
+      p.connectiveParent? v = some (w, direction) →
+        (p.label v).height < (p.label w).height) :
+    ∀ fuel (v : Fin n) (path : List Branch),
+      p.heightBudget - (p.label v).height ≤ fuel →
+      ∃ a, p.ascendAddress? fuel v path = some a := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro v path hbound
+      have hv := p.height_lt_heightBudget v
+      omega
+  | succ fuel ih =>
+      intro v path hbound
+      cases hp : p.connectiveParent? v with
+      | none =>
+          exact ⟨⟨v, path⟩, by simp [ascendAddress?, hp]⟩
+      | some parent =>
+          rcases parent with ⟨w, direction⟩
+          have hlt := hProgress v w direction hp
+          have hbudget := p.height_lt_heightBudget w
+          have hbound' :
+              p.heightBudget - (p.label w).height ≤ fuel := by
+            omega
+          obtain ⟨a, ha⟩ := ih w (direction :: path) hbound'
+          exact ⟨a, by simpa [ascendAddress?, hp] using ha⟩
+
+/-- **No occurrence-order hypothesis.**
+For every *live atomic occurrence* in an independently well-formed
+MLL proof structure, the formula-derived budget suffices for the
+cut-free address traversal. The actual source MLL link labelling,
+not a renamed index order, supplies its termination certificate. -/
+theorem atomAddress_exists_of_wellFormed
+    (p : ProofStructure n) (hWF : p.WellFormed = true)
+    (v : Fin n) (hLive : v ∈ p.live)
+    (hAtom : (p.label v).isAtom = true) :
+    ∃ a, p.atomAddress? v = some a := by
+  let p0 := p.withoutCuts
+  have hProgress : ∀ u w direction,
+      p0.connectiveParent? u = some (w, direction) →
+        (p0.label u).height < (p0.label w).height := by
+    intro u w direction hp
+    exact connectiveParent_height_progress p hWF u w direction
+      (by simpa [p0, withoutCuts, connectiveParent?] using hp)
+  obtain ⟨a, ha⟩ :=
+    ascendAddress_some_of_heightProgress p0 hProgress
+      p0.heightBudget v [] (by
+        have hv := p0.height_lt_heightBudget v
+        omega)
+  exact ⟨a, by simpa [atomAddress?, hLive, hAtom, p0, withoutCuts, heightBudget] using ha⟩
+
 end ProofStructure
 
 namespace RankExamples
