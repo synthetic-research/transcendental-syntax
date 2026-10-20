@@ -600,7 +600,8 @@ private theorem anyPresentationC (share : Bool)
   have hstar : ε.raw 0 =
       some (⟨3, renameStar (ρ 0).forward (centre share)⟩ : RawStar σ) := by
     have hr := congrArg (fun Φ : RawConstellation σ => Φ 0) hρ
-    simpa [renameRawConstellation, renameRawStar, ambient] using hr.symm
+    simpa [diagram, presentedDiagramOver, renameRawConstellation,
+      renameRawStar, ambient] using hr.symm
   have hh : (⟨n, star⟩ : RawStar σ) =
       ⟨3, renameStar (ρ 0).forward (centre share)⟩ :=
     Option.some.inj (found.symm.trans hstar)
@@ -608,11 +609,24 @@ private theorem anyPresentationC (share : Bool)
   have h2 : j.val = 2 := hp
   have h0 : j.val ≠ 0 := by omega
   have h1 : j.val ≠ 1 := by omega
-  simp [IndexedRay.value, renameStar, centre, h0, h1, h2,
+  simp [IndexedRay.value, renameStar, centre, h2,
     Term.rename, c]
   all_goals
+    apply congrArg (Term.app (.plain 4))
     funext i
     exact Fin.elim0 i
+
+private theorem positionAfterCast (Φ : RawConstellation σ)
+    {i j : Nat} (h : i = j) (r : IndexedRay Φ i) :
+    (h ▸ r).index.val = r.index.val := by
+  cases h
+  rfl
+
+private theorem valueAfterCast (Φ : RawConstellation σ)
+    {i j : Nat} (h : i = j) (r : IndexedRay Φ i) :
+    (h ▸ r).value = r.value := by
+  cases h
+  rfl
 
 /-- No admissible ray-injective extension can add an edge at the
 source endpoint of an existing vertex. A new edge would have to use
@@ -655,15 +669,12 @@ private theorem noNewLeft (share : Bool)
   have hrpos : r.index.val = 2 := by
     have h : (ε.diagram.presentation.map.edge e).left.index.val = 2 := by
       simpa [DiagramPresentation.leftPort] using hpos
-    change (hs ▸ (ε.diagram.presentation.map.edge e).left).index.val = 2
-    cases hs
-    exact h
+    exact (positionAfterCast ε.raw hs
+      (ε.diagram.presentation.map.edge e).left).trans h
   have hrval : r.value =
       (ε.diagram.presentation.map.edge e).left.value := by
-    change (hs ▸ (ε.diagram.presentation.map.edge e).left).value =
-      (ε.diagram.presentation.map.edge e).left.value
-    cases hs
-    rfl
+    exact valueAfterCast ε.raw hs
+      (ε.diagram.presentation.map.edge e).left
   have hselected : HasSelectedColour C r.value := by
     rw [hrval]
     exact (ε.diagram.presentation.map.edge e).dual.1
@@ -710,15 +721,12 @@ private theorem noNewRight (share : Bool)
   have hrpos : r.index.val = 2 := by
     have h : (ε.diagram.presentation.map.edge e).right.index.val = 2 := by
       simpa [DiagramPresentation.rightPort] using hpos
-    change (hs ▸ (ε.diagram.presentation.map.edge e).right).index.val = 2
-    cases hs
-    exact h
+    exact (positionAfterCast ε.raw hs
+      (ε.diagram.presentation.map.edge e).right).trans h
   have hrval : r.value =
       (ε.diagram.presentation.map.edge e).right.value := by
-    change (hs ▸ (ε.diagram.presentation.map.edge e).right).value =
-      (ε.diagram.presentation.map.edge e).right.value
-    cases hs
-    rfl
+    exact valueAfterCast ε.raw hs
+      (ε.diagram.presentation.map.edge e).right
   have hselected : HasSelectedColour C r.value := by
     rw [hrval]
     exact (ε.diagram.presentation.map.edge e).dual.2.1
@@ -737,7 +745,8 @@ theorem contextualDiagramRayInjectiveSaturated (share : Bool) :
   change RayInjectiveSaturated d
   intro e hext
   have hext' : SourceExtension d.val e.val := hext
-  obtain ⟨δ', ε', hd, he, ⟨f⟩⟩ := hext'
+  have hcopy : SourceExtension d.val e.val := hext'
+  obtain ⟨δ', ε', hd, he, ⟨f⟩⟩ := hcopy
   obtain ⟨g⟩ : Nonempty (DiagramEmbedding (diagram share) ε') :=
     sourceExtension_all_presentations hext' (diagram share) ε' rfl he
   have hi : DiagramRayInjective ε' := by
