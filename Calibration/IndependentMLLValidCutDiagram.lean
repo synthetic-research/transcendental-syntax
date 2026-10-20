@@ -919,7 +919,8 @@ theorem anyPresentationDependencyEdge_distinctTemplate
   rcases anyPresentationDependencyEdge_fourCases ε e with
     ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩ |
     ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩
-  all_goals rw [h, h'] <;> decide
+  all_goals rw [h, h']
+  all_goals decide
 
 /-- Every vertex of every presented diagram over the atomic
 quotient constellation references one of the three source star
