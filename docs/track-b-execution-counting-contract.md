@@ -1,6 +1,6 @@
 # Track B1.0 — execution-output identity and counting
 
-**Status (verified 2026-10-20):** The selected ES2020-style ray-injective ground witness fibre has an exact two-class Lean proof. The rebase against current main passed CI; `TrackBTemplateSaturationEdgeCount.lean` additionally proves every saturated diagram in the selected ES2022-style template-simple ground domain has exactly two edges. Full two-edge class uniqueness and published `Ex` output identity remain open. Older CI-pending annotations below record historical checkpoints and are superseded here.
+**Status (verified 2026-10-20):** The fixed ground constellation has an exact **two-class** saturated source census in the selected ES2020 ray-injective fragment and an exact **one-class** saturated source census in the separately selected ES2022-style template-simple fragment. `TrackBTemplateExactCensus.lean` proves all template-simple saturated classes are the canonical fan via an explicit labelled graph isomorphism ([Lean CI #39423829614](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39423829614)). This is a candidate-source-domain comparison, **not** an established count for published unrestricted `Ex`. Earlier milestones marked pending below are historical.
 
 **Tracking:** #58 Gate B1.0, #62; supporting #12–#13. Source ambiguities remain tracked in #30.
 
@@ -161,3 +161,19 @@ The rebased branch preserves the mainline retirement of the occurrence-expanded 
 `TrackBTemplateSaturationEdgeCount.lean` proves every connected ground diagram with zero or one edge has a proper extension to the checked two-edge fan. Combined with `templateSimple_edgeCount_le_two`, the theorem `ground_templateSimple_saturated_edgeCount_two` establishes **exactly two edges** for any saturated class in our explicitly chosen `TemplateSimpleGroundSaturated` predicate. The fan itself is saturated in that predicate. [Verified Lean run](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39421656034) passed, including the import boundary, strict Lean lint, and axiom audit.
 
 The next gate is an **unbounded source-labelled isomorphism classification of all two-edge template-simple diagrams**, followed by correct output-value/occurrence qualification. Neither this proof nor the earlier ES2020 two-class census determines the published 2022 `Ex` cardinality or its three orthogonality relations. In particular, different admissibility domains and different output-occurrence quotient policies remain separate questions.
+
+
+## Exact structural source-domain comparison — 2026-10-20
+
+For the fixed indexed ground constellation `Φ=[a,+c]+[-c]_1+[-c]_2`, the Lean theorem `rayInjective_saturated_iff_two_classes` classifies the saturated classes of the ES2020-inspired ray-injective domain as two distinct labelled one-edge diagrams, both with principal free ground output `a`.
+
+For the **different** domain named `TemplateSimpleGroundSaturated`, `ground_templateSimple_saturated_iff_fan` proves that a class is saturated **iff** it equals the canonical two-edge fan class. The source-labelled graph-isomorphism proof uses:
+
+1. `ground_templateSimple_saturated_edgeCount_two` — a saturated diagram has exactly two edges, without a finite graph catalogue.
+2. `ground_distinct_edges_distinct_negative_labels` — the edges must connect to different indexed negative source templates.
+3. `connected_two_edges_share_endpoint` and `ground_two_edge_positive_coincidence` — connectedness and the different negative labels force a shared positive **occurrence**.
+4. `templateFan_embedding_of_ports` and `templateSimple_fan_embedding_is_iso` — a port-preserving graph embedding yields a full labelled undirected diagram isomorphism.
+
+The construction does **not** identify source-template indices 1 and 2, assume ray-injectivity for a template-simple diagram, collapse output witnesses by equal residual value, or quotient execution schedules. The canonical fan has a checked principal solution and a neutral free `a` ray; the exhaustive free-port lemma is tracked in `TrackBTemplateFanFreePort.lean`.
+
+**Boundary:** These are exact carrier-internal structural counts (2 versus 1), not the published `|Ex|` or `⊥fin`/`⊥1`/`⊥R` relations. Equating the chosen class-indexed carrier with the published execution output still requires a source-faithful output-occurrence equivalence and adequacy theorem.

@@ -53,3 +53,10 @@ Retain both until there is an independently justified comparison theorem. The ra
 The focused Lean file [`TrackBTemplateSaturationEdgeCount.lean`](../TranscendentalSyntax/TrackBTemplateSaturationEdgeCount.lean) proves, with no pre-bounded graph catalogue, that every saturated *template-simple* diagram in the selected fixed-ground source class domain has exactly two edges. The common fan is one such saturated diagram. [Successful CI](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39421656034).
 
 This is a theorem of the explicitly defined **candidate** 2022-style fragment. The original papers do not specify the full output-occurrence quotient or certify that this candidate carrier equals published execution; no claim about `|Ex|` or orthogonality follows solely from the edge count.
+
+
+## Two independent diagram-domain censuses (2026-10-20)
+
+The exact 2022-style *candidate* template-simple saturated-class theorem is now Lean-verified: `ground_templateSimple_saturated_iff_fan` in `TrackBTemplateExactCensus.lean`, [CI #39423829614](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39423829614). It covers arbitrary connected diagram presentations, independent graph indexings and undirected edge orientations, and proves an actual labelled fan isomorphism. It is not merely a cardinality bound or a finite witness list.
+
+Thus the same ground indexed source has two different *selected* carrier counts: the 2020-style ray-injective fragment counts two one-edge diagram classes; the 2022-style template-simple fragment counts one two-edge fan. This contrast establishes why admissibility and witness identity must both be specified before comparing cardinality-sensitive orthogonality. It does **not** establish the exact semantics of the published `Ex` notation or the intended execution-witness quotient.
