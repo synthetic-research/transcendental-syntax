@@ -281,6 +281,48 @@ theorem positive_positive_not_dual {n : Nat}
     SourceStellar.Head.opposite] at heq
   cases heq
 
+/-- Two negative computational c-rays cannot be source-Dual,
+independently of addresses and freshened variables. Together with
+positive_positive_not_dual, this rules out all same-sign candidate
+dependency edges in the computational input. -/
+theorem negative_negative_not_dual {n : Nat}
+    (v w : Fin n) (a b : PathTerm) :
+    ¬ SourceStellar.Dual computationalSelected
+      (ComputationalPolarity.negative.colourSource
+        (⟨v, a⟩ : LocatedPathTerm n))
+      (ComputationalPolarity.negative.colourSource
+        (⟨w, b⟩ : LocatedPathTerm n)) := by
+  intro h
+  obtain ⟨_, _, θ, heq⟩ := h
+  simp only [ComputationalPolarity.colourSource,
+    ComputationalPolarity.toBool,
+    SourceStellar.Term.subst,
+    SourceStellar.Term.rename,
+    SourceStellar.Term.opposite,
+    SourceStellar.Head.opposite] at heq
+  cases heq
+
+/-- In particular, the same-sign obstruction remains valid for
+independent bijective alpha-renamings of BOTH negative ray templates,
+as used in the diagram-quotient representative comparison. -/
+theorem negative_negative_not_dual_renamed {n : Nat}
+    (v w : Fin n) (a b : PathTerm)
+    (ρ τ : SourceStellar.VariablePermutation) :
+    ¬ SourceStellar.Dual computationalSelected
+      (SourceStellar.Term.rename ρ.forward
+        (ComputationalPolarity.negative.colourSource
+          (⟨v, a⟩ : LocatedPathTerm n)))
+      (SourceStellar.Term.rename τ.forward
+        (ComputationalPolarity.negative.colourSource
+          (⟨w, b⟩ : LocatedPathTerm n))) := by
+  intro h
+  exact negative_negative_not_dual v w a b
+    ((SourceStellar.dual_rename_iff computationalSelected
+      (ComputationalPolarity.negative.colourSource
+        (⟨v, a⟩ : LocatedPathTerm n))
+      (ComputationalPolarity.negative.colourSource
+        (⟨w, b⟩ : LocatedPathTerm n)) ρ τ).mp h)
+
 /-- Distinct left and right address routes both admit the SAME
 negative root-cut ray as an individual source Dual match.
 
