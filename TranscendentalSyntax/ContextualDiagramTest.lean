@@ -1997,4 +1997,130 @@ private theorem qRayNeverPairsPTest (share : Bool)
       (plusQ (.var (if share then 0 else 1))) τ ρ).mp
       (minusPNotDualQ share)
 
+
+/-- The centre's p-ray never appears as the left endpoint of a
+source dependency edge whose right endpoint is the q-test template. -/
+private theorem noEdgePToQTest (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (d : DependencyEdge ε.raw C)
+    (hsource : d.source = 0)
+    (htarget : d.target = 2)
+    (hpos : d.left.index.val = 0) : False := by
+  let r : IndexedRay ε.raw 0 := hsource ▸ d.left
+  let s : IndexedRay ε.raw 2 := htarget ▸ d.right
+  have hp : r.index.val = 0 := by
+    rw [positionAfterCast ε.raw hsource d.left]
+    exact hpos
+  have hnot := (pRayNeverPairsQTest share ε r hp s).1
+  apply hnot
+  rw [valueAfterCast ε.raw hsource d.left,
+    valueAfterCast ε.raw htarget d.right]
+  exact d.dual
+
+private theorem noEdgeQToPTest (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (d : DependencyEdge ε.raw C)
+    (hsource : d.source = 0)
+    (htarget : d.target = 1)
+    (hpos : d.left.index.val = 1) : False := by
+  let r : IndexedRay ε.raw 0 := hsource ▸ d.left
+  let s : IndexedRay ε.raw 1 := htarget ▸ d.right
+  have hp : r.index.val = 1 := by
+    rw [positionAfterCast ε.raw hsource d.left]
+    exact hpos
+  have hnot := (qRayNeverPairsPTest share ε r hp s).1
+  apply hnot
+  rw [valueAfterCast ε.raw hsource d.left,
+    valueAfterCast ε.raw htarget d.right]
+  exact d.dual
+
+private theorem noEdgeQTestToP (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (d : DependencyEdge ε.raw C)
+    (hsource : d.source = 2)
+    (htarget : d.target = 0)
+    (hpos : d.right.index.val = 0) : False := by
+  let s : IndexedRay ε.raw 2 := hsource ▸ d.left
+  let r : IndexedRay ε.raw 0 := htarget ▸ d.right
+  have hp : r.index.val = 0 := by
+    rw [positionAfterCast ε.raw htarget d.right]
+    exact hpos
+  have hnot := (pRayNeverPairsQTest share ε r hp s).2
+  apply hnot
+  rw [valueAfterCast ε.raw hsource d.left,
+    valueAfterCast ε.raw htarget d.right]
+  exact d.dual
+
+private theorem noEdgePTestToQ (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (d : DependencyEdge ε.raw C)
+    (hsource : d.source = 1)
+    (htarget : d.target = 0)
+    (hpos : d.right.index.val = 1) : False := by
+  let s : IndexedRay ε.raw 1 := hsource ▸ d.left
+  let r : IndexedRay ε.raw 0 := htarget ▸ d.right
+  have hp : r.index.val = 1 := by
+    rw [positionAfterCast ε.raw htarget d.right]
+    exact hpos
+  have hnot := (qRayNeverPairsPTest share ε r hp s).2
+  apply hnot
+  rw [valueAfterCast ε.raw hsource d.left,
+    valueAfterCast ε.raw htarget d.right]
+  exact d.dual
+
+/-- Exhaustive source label–port coupling: centre p (position zero)
+links only to test template 1; centre q (position one) links only to
+test template 2, whatever the original edge orientation. -/
+theorem everyDependencyEdgeHasMatchingTestPort (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    let d := ε.diagram.presentation.map.edge e
+    (d.source = 0 ∧
+       ((d.left.index.val = 0 ∧ d.target = 1) ∨
+        (d.left.index.val = 1 ∧ d.target = 2))) ∨
+    (d.target = 0 ∧
+       ((d.right.index.val = 0 ∧ d.source = 1) ∨
+        (d.right.index.val = 1 ∧ d.source = 2))) := by
+  dsimp
+  let d := ε.diagram.presentation.map.edge e
+  rcases everyDependencyEdgeCrossesCentreAndTest share ε e with h | h
+  · left
+    refine ⟨h.1, ?_⟩
+    let r : IndexedRay ε.raw 0 := h.1 ▸ d.left
+    have hselected : HasSelectedColour C r.value := by
+      rw [valueAfterCast ε.raw h.1 d.left]
+      exact d.dual.1
+    have hpos := selectedCentreRayPosition share ε r hselected
+    rw [positionAfterCast ε.raw h.1 d.left] at hpos
+    rcases hpos with hp | hq
+    · left
+      refine ⟨hp, ?_⟩
+      rcases h.2 with ht | ht
+      · exact ht
+      · exact False.elim (noEdgePToQTest share ε d h.1 ht hp)
+    · right
+      refine ⟨hq, ?_⟩
+      rcases h.2 with ht | ht
+      · exact False.elim (noEdgeQToPTest share ε d h.1 ht hq)
+      · exact ht
+  · right
+    refine ⟨h.1, ?_⟩
+    let r : IndexedRay ε.raw 0 := h.1 ▸ d.right
+    have hselected : HasSelectedColour C r.value := by
+      rw [valueAfterCast ε.raw h.1 d.right]
+      exact d.dual.2.1
+    have hpos := selectedCentreRayPosition share ε r hselected
+    rw [positionAfterCast ε.raw h.1 d.right] at hpos
+    rcases hpos with hp | hq
+    · left
+      refine ⟨hp, ?_⟩
+      rcases h.2 with ht | ht
+      · exact ht
+      · exact False.elim (noEdgeQTestToP share ε d ht h.1 hp)
+    · right
+      refine ⟨hq, ?_⟩
+      rcases h.2 with ht | ht
+      · exact False.elim (noEdgePTestToQ share ε d ht h.1 hq)
+      · exact ht
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
