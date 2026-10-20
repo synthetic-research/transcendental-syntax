@@ -366,6 +366,38 @@ Declarations that move in the same batch:
 - `DiagramOver.ObjectivePrefixOnly` moves from `CertifiedObjectivePrefixReduction` to `ObjectiveFragment`. It is part of #58's source contract, and 20 modules use it.
 - `EquationOrderConfluence.DiagramOver.sourceEquationOrders_actualisations_coherent` leaves the `EquationOrderConfluence` namespace, which blocked dot notation on a diagram. The namespace itself is renamed `EquationOrderIndependence`, with the module.
 
+#### Qualified declaration names affected by batch 1
+
+The module moves above preserve the source-level mathematical *statements*, but
+not every Lean **fully qualified declaration name**. The table below records
+the public source-level name changes, relative to the common namespace
+`TranscendentalSyntax.SourceStellar` (prefix it to both columns for a complete
+Lean name). In particular, opening a module does **not** provide an alias for
+the old nested namespace.
+
+| Before #85 (relative qualified name) | After #85 (relative qualified name) |
+| --- | --- |
+| `EquationOrderConfluence.SelectedFirst` | `EquationOrderIndependence.SelectedFirst` |
+| `EquationOrderConfluence.SelectedFirst.full` | `EquationOrderIndependence.SelectedFirst.full` |
+| `EquationOrderConfluence.selectedFirst_exists` | `EquationOrderIndependence.selectedFirst_exists` |
+| `EquationOrderConfluence.selectedFirst_mutual_factorization` | `EquationOrderIndependence.selectedFirst_mutual_factorization` |
+| `EquationOrderConfluence.selectedFirst_allObservations_mutual_instances` | `EquationOrderIndependence.selectedFirst_allObservations_mutual_instances` |
+| `EquationOrderConfluence.any_two_first_choices_coherent` | `EquationOrderIndependence.any_two_first_choices_coherent` |
+| `EquationOrderConfluence.principal_representatives_can_differ` | `EquationOrderIndependence.principal_representatives_can_differ` |
+| `EquationOrderConfluence.distinct_representatives_mutually_factor` | `EquationOrderIndependence.distinct_representatives_mutually_factor` |
+| `EquationOrderConfluence.DiagramOver.sourceOrderPrincipal` | `DiagramOver.sourceOrderPrincipal` |
+| `EquationOrderConfluence.DiagramOver.sourceEquationOrders_actualisations_coherent` | `DiagramOver.sourceEquationOrders_actualisations_coherent` |
+
+The three moved `ScopedEquation.PrincipalUnifier`,
+`ScopedEquation.PrincipalFamilySolution`, and `ScopedTerm.subst_comp`
+declarations retain their **fully qualified names** under
+`TranscendentalSyntax.SourceStellar`: only their source module changes
+from `Fusion` to `PrincipalUnification`. The same is true of
+`DiagramOver.ObjectivePrefixOnly`, moved from
+`CertifiedObjectivePrefixReduction` to `ObjectiveFragment`.
+No compatibility aliases are introduced by this batch. Consumers naming
+`EquationOrderConfluence.*` directly must update those references.
+
 Headers changed in the same batch:
 - replace the scratch-file text in `PrincipalOutsideRenaming` and `SourceDualDescent`;
 - give `PrefixOnlyDuality` a module docstring;
