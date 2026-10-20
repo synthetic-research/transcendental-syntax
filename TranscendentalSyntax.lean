@@ -74,3 +74,4 @@ import TranscendentalSyntax.TrackBOrbitObserverDescent
 import TranscendentalSyntax.TrackBSourceContextSwap
 import TranscendentalSyntax.TrackBContextEquivariance
 import TranscendentalSyntax.TrackBContextActualisation
+import TranscendentalSyntax.TrackBContextExtensionEquivariance
