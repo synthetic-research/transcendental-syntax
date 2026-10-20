@@ -86,9 +86,28 @@ Two new independent negative dependency lemmas constrain that harder coverage pr
 - `centreTemplateRaysNeverDual` rules out *every* dependency edge joining two copies of source template 0, even under arbitrary independent α-renamings.
 - `testTemplateRaysNeverDual` rules out *every* dependency edge joining two copies of negative ground templates 1 and 2, likewise independent of raw presentation.
 
-Together these should imply the next theorem `everyDependencyEdgeCrossesCentreAndTest`: **every actual dependency edge has one endpoint at source label 0 and another at label 1 or 2**. A concrete proof is on the branch, undergoing full Lean CI at the time of this checkpoint; avoid promoting it to a checked theorem unless the latest CI passes.
+The Lean-checked theorem `everyDependencyEdgeCrossesCentreAndTest` proves that **every actual dependency edge has one endpoint at source label 0 and another at label 1 or 2**, in either orientation and over any raw α-presentation. [Full Lean CI verified this at `2869c70b`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39271494846).
 
 Importantly, bipartiteness alone does not finish global exhaustiveness. The later proof must use occurrence-wise ray injectivity plus degree-one test vertices to classify connected finite graphs: at most one central occurrence per connected component, up to two distinct test occurrences, and uniqueness of the fully linked saturated diagram. Any counterexample to these conditions is a valid Track D research result, not a reason to silently constrain the source further.
+
+### Arbitrary connected diagram constraints — source-native, no size bound
+
+The edge-shape theorem is now combined with source ray-injectivity and an induction on **arbitrary graph walks**, yielding several additional theorems:
+
+| Result | Formal theorem | Verification |
+|---|---|---|
+| Any negative ground test vertex has **incident degree at most one**, even if source templates recur | `arbitraryTestVertexIncidentEdgeUnique` | [CI `344888e6`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39272136292) |
+| With a centre present, **every vertex** is the centre itself or an immediately attached test vertex; no chain of other centres can exist | `arbitraryConnectedDiagramOneHopFromCentre` | [CI `b3a8ca72`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39272410332) |
+| **At most one central occurrence** in any connected ray-injective diagram | `arbitraryConnectedDiagramCentreUnique` | [CI `b3a8ca72`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39272410332) |
+| Every nonsingleton connected source diagram has a centre | `arbitraryNonSingletonDiagramHasCentre` | [CI `69f1b6dc`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39272608151) |
+| All edges touch that unique centre and use only two non-neutral rays, positions 0 or 1 | `arbitraryDiagramEveryEdgeTouchesCentre`, `edgeCentrePortPosition` | [CI `877cbbf6`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39273201902) |
+| **At most two edges** in any such arbitrary diagram, from injectivity of the map from edges to the two central ray ports | `arbitraryConnectedDiagramAtMostTwoEdges` | [CI `877cbbf6`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39273201902) |
+
+A further result, `arbitraryCentreFreeDiagramIsSingleton`, explicitly packages the centre-free singleton case; the latest workflow including this declaration must pass before it is counted as checked.
+
+These are **universal theorems** over arbitrary finite connected source diagrams in the selected ray-injective fragment. They make the remaining classification finitistic *as a theorem*, rather than by imposing an experimental search cutoff.
+
+**Not yet proved:** every partial central star embeds into the complete two-edge candidate; singleton ground tests can be completed via the permitted source extension; every saturated class must be the complete candidate; any multiplicity of execution outputs. The next constructive step is an embedding/completion lemma preserving source labels, ray incidence, and α-quotiented identity for both source edge orientations.
 
 ## Global exhaustion and execution observations (not yet proved)
 
