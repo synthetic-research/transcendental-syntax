@@ -30,10 +30,11 @@ tagged union of both stars' survivors (§49.30). The step's star numbers the
 same rays `0, …, n − 1` (`loopCanonicalRawStar_eq_thesisLoopStar`,
 `nonloopCanonicalRawStar_eq_thesisNonloopStar`).
 
-`ContractedTemplatesUnshared` is a premise of one step. It is not preserved,
-so the agreement does not make the thesis's update iterable: on a path of
-three occurrences of one template, no edge satisfies it
-(`Calibration.ThesisUpdateRepeatedPath`).
+`ContractedTemplatesUnshared` is a premise of each step, and it need not hold
+at all. On a path of three occurrences of one template it fails for every
+edge, so the printed update cannot take even a first step there
+(`Calibration.ThesisUpdateRepeatedPath`). So the agreement does not make the
+thesis's update iterable.
 
 Without the condition, the thesis's update is not an update of the diagram,
 because §49.18 allows repeated occurrences of a template:
@@ -86,9 +87,15 @@ def DiagramOver.thesisContractionVertexLabel
       else iw
   | .inl v => δ.diagram.presentation.map.vertex v.val
 
-/-- The star that thesis §49.33 puts in place of a self-loop's template. It keeps
-each surviving ray at its original index: it is indexed by the positions of the
-star other than the two consumed ones, with `θ` applied to the ray at each. -/
+/-- The star that thesis §49.33 puts in place of a self-loop's template, written
+out from its formula `ϕ[j″] = θΦ[δ(v)][j″]`. It keeps each surviving ray at its
+original index: it is indexed by the positions of the star other than the two
+consumed ones. At each, the template's ray has its variables renamed by the
+occurrence (the thesis's `αv`), then `θ` is applied.
+
+This is `loopFusedRay` by definition. So `loopCanonicalRawStar_eq_thesisLoopStar`
+is the positional renumbering, and the agreement of the step's star with the
+printed formula is that definition, not an independent proof. -/
 noncomputable def DiagramOver.thesisLoopStar
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
@@ -97,7 +104,9 @@ noncomputable def DiagramOver.thesisLoopStar
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
     δ.LoopFusedPositions e₀ hloop → Term σ :=
-  fun k => (δ.loopFusedRay e₀ hloop θ k).toSource
+  fun k => (ScopedTerm.subst θ
+    (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e₀)
+      ((δ.diagram.presentation.map.edge e₀).left.star k.val))).toSource
     (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
 
 /-- The step's self-loop star is the thesis's in-place star, renumbered: its ray
@@ -116,16 +125,26 @@ theorem DiagramOver.loopCanonicalRawStar_eq_thesisLoopStar
       δ.thesisLoopStar e₀ hloop θ k :=
   δ.loopCanonicalRawStar_ray e₀ hloop θ k
 
-/-- The star that thesis §49.33 puts at `iw` for a non-loop, `αv Φ[i] ▽ αv′ Φ[i′]`
-(§49.30). It is indexed by the tagged union of both stars' surviving positions,
-with `θ` applied to the ray at each. -/
+/-- The star that thesis §49.33 puts at `iw` for a non-loop, `αv Φ[i] ▽ αv′ Φ[i′]`,
+written out from §49.30's `θϕ′₁ ⊎ θϕ′₂`. It is indexed by the tagged union of
+both stars' surviving positions. At each, the ray of `Φ[i]` or `Φ[i′]` has its
+variables renamed by its occurrence (`αv` or `αv′`), then `θ` is applied.
+
+This is `fusedStarRay` by definition, so
+`nonloopCanonicalRawStar_eq_thesisNonloopStar` is the positional renumbering. -/
 noncomputable def DiagramOver.thesisNonloopStar
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
     δ.FusedStarPositions e₀ → Term σ :=
-  fun k => (δ.fusedStarRay e₀ θ k).toSource
+  fun k => (match k with
+    | .inl a => ScopedTerm.subst θ
+        (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e₀)
+          ((δ.diagram.presentation.map.edge e₀).left.star a.val))
+    | .inr b => ScopedTerm.subst θ
+        (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e₀)
+          ((δ.diagram.presentation.map.edge e₀).right.star b.val))).toSource
     (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
 
 /-- The step's merged star is the thesis's, renumbered by `nonloopFusionIndex`. -/
@@ -136,8 +155,9 @@ theorem DiagramOver.nonloopCanonicalRawStar_eq_thesisNonloopStar
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
     (k : δ.FusedStarPositions e₀) :
     (δ.nonloopCanonicalRawStar e₀ θ).2 ((δ.nonloopFusionIndex e₀).backward k) =
-      δ.thesisNonloopStar e₀ θ k :=
-  δ.nonloopCanonicalRawStar_ray e₀ θ k
+      δ.thesisNonloopStar e₀ θ k := by
+  rw [δ.nonloopCanonicalRawStar_ray e₀ θ k]
+  cases k <;> rfl
 
 /-- No untouched occurrence uses the template of a contracted vertex. Thesis
 §49.33's update is an update of the diagram exactly under this condition. -/
@@ -327,8 +347,8 @@ noncomputable def DiagramOver.thesisContractEdgeFreePortIso
 
 /-- The thesis's step leaves a diagram ready for another `contractEdge` step.
 This is not iterability of the thesis's own update: its premise
-`ContractedTemplatesUnshared` holds for one step and is not preserved, and on a
-path of three occurrences of one template no edge satisfies it
+`ContractedTemplatesUnshared` must hold afresh at each step, and on a path of
+three occurrences of one template no edge satisfies it
 (`Calibration.ThesisUpdateRepeatedPath`). -/
 theorem DiagramOver.ContractionReady.thesisContractEdge
     {δ : DiagramOver Ψ A}
