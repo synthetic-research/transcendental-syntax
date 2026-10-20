@@ -72,6 +72,24 @@ The saturation theorem is genuinely over **all finite connected ray-injective so
 
 **Important domain restriction.** The existing `PermissiveSaturation.lean` establishes that the occurrence-indexed **permissive** ES2022 simple-link condition admits unbounded port reuse and has no nontrivially saturated edge diagrams. The present theorem does **not** silently repair that semantics. It concerns the explicitly selected ES2020/2026 ray-injective subtheory. The 2022 permissive model, the 2020 restriction, and the published executions must remain distinguished.
 
+## Exhaustion reduction and global dependency-edge constraints
+
+The next Lean checkpoint distinguishes **saturation of a exhibited diagram** from the strictly stronger **classification of all saturated diagram classes**.
+
+- `candidateEmbeddingIsIso`: any `DiagramEmbedding` of the exhibited candidate into an arbitrary ray-injective source diagram over the same α-quotiented ambient is a full diagram isomorphism, explicitly retaining vertex and edge incidence.
+- `candidateExtensionIsEqual`: an arbitrary quotient-level ray-injective source extension of the candidate is the **same quotient class**, even under independent raw α-presentations.
+- `ExhaustionCoverage`: the remaining independent coverage hypothesis is that **every saturated diagram class admits the candidate as a subdiagram**.
+- `uniquenessIffExhaustionCoverage`: *global uniqueness of all saturated classes is equivalent to this coverage hypothesis*. This equivalence is checked, but **coverage itself is not assumed or proved**.
+
+Two new independent negative dependency lemmas constrain that harder coverage proof:
+
+- `centreTemplateRaysNeverDual` rules out *every* dependency edge joining two copies of source template 0, even under arbitrary independent α-renamings.
+- `testTemplateRaysNeverDual` rules out *every* dependency edge joining two copies of negative ground templates 1 and 2, likewise independent of raw presentation.
+
+Together these should imply the next theorem `everyDependencyEdgeCrossesCentreAndTest`: **every actual dependency edge has one endpoint at source label 0 and another at label 1 or 2**. A concrete proof is on the branch, undergoing full Lean CI at the time of this checkpoint; avoid promoting it to a checked theorem unless the latest CI passes.
+
+Importantly, bipartiteness alone does not finish global exhaustiveness. The later proof must use occurrence-wise ray injectivity plus degree-one test vertices to classify connected finite graphs: at most one central occurrence per connected component, up to two distinct test occurrences, and uniqueness of the fully linked saturated diagram. Any counterexample to these conditions is a valid Track D research result, not a reason to silently constrain the source further.
+
 ## Global exhaustion and execution observations (not yet proved)
 
 **Saturation of these two witnesses does not imply exhaustiveness of all saturated diagram-isomorphism classes.** Even though the following structural argument is mathematically plausible, it remains a separate unverified theorem.
