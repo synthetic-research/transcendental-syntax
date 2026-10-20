@@ -2123,4 +2123,97 @@ theorem everyDependencyEdgeHasMatchingTestPort (share : Bool)
       · exact False.elim (noEdgePTestToQ share ε d ht h.1 hq)
       · exact ht
 
+
+/-!
+## The one-edge case: all vertices and source labels are determined
+
+A graph with just one edge and a connected walk relation has no hidden
+isolated vertices; every vertex is one of that edge's endpoints.
+Together with source bipartiteness this makes the source-template
+label an injective vertex coordinate for any one-edge diagram.
+-/
+
+/-- A connected graph with exactly one edge has all its vertices at
+one of that edge's two endpoints. This is a generic walk theorem:
+no assumptions about labels, edge orientation, or duality. -/
+private theorem oneEdgeGraphVertexSupport
+    (g : FiniteMultigraph)
+    (hc : g.Connected)
+    (hone : g.edgeCount = 1)
+    (e₀ : Fin g.edgeCount)
+    (v : Fin g.vertexCount) :
+    v = g.source e₀ ∨ v = g.target e₀ := by
+  have walkSupport {u v : Fin g.vertexCount}
+      (w : g.Walk u v) :
+      (u = g.source e₀ ∨ u = g.target e₀) →
+      (v = g.source e₀ ∨ v = g.target e₀) := by
+    induction w with
+    | refl _ =>
+        intro h
+        exact h
+    | step e adjacent tail ih =>
+        intro _
+        have heq : e = e₀ := by
+          apply Fin.ext
+          have h := e.isLt
+          have h0 := e₀.isLt
+          omega
+        subst e
+        apply ih
+        rcases adjacent with h | h
+        · exact Or.inr h.2.symm
+        · exact Or.inl h.2.symm
+  exact walkSupport (hc.2 (g.source e₀) v) (Or.inl rfl)
+
+/-- Every dependency edge of these source constellations has distinct
+source and target *labels*. A dependency edge cannot be a self-loop
+on a single labelled occurrence. -/
+private theorem dependencyEdgeEndpointLabelsDiffer (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.source e) ≠
+    ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.target e) := by
+  intro h
+  have heq :
+      (ε.diagram.presentation.map.edge e).source =
+      (ε.diagram.presentation.map.edge e).target := by
+    calc
+      (ε.diagram.presentation.map.edge e).source =
+        ε.diagram.presentation.map.vertex
+          (ε.diagram.presentation.graph.source e) :=
+            ε.diagram.presentation.map.preservesSource e
+      _ = ε.diagram.presentation.map.vertex
+          (ε.diagram.presentation.graph.target e) := h
+      _ = (ε.diagram.presentation.map.edge e).target :=
+        (ε.diagram.presentation.map.preservesTarget e).symm
+  rcases everyDependencyEdgeCrossesCentreAndTest share ε e with h | h
+  · rw [heq] at h
+    rcases h.2 with h1 | h2 <;> omega
+  · rw [← heq] at h
+    rcases h.2 with h1 | h2 <;> omega
+
+/-- If there is only one edge, the underlying source label uniquely
+determines its graph vertex; in particular no repeated occurrence of
+the same source template is possible in that connected graph. -/
+theorem arbitraryOneEdgeSourceLabelsInjective (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hone : ε.diagram.presentation.graph.edgeCount = 1) :
+    Function.Injective ε.diagram.presentation.map.vertex := by
+  intro u v heq
+  let e₀ : Fin ε.diagram.presentation.graph.edgeCount := ⟨0, by omega⟩
+  have hu := oneEdgeGraphVertexSupport
+    ε.diagram.presentation.graph ε.diagram.connected hone e₀ u
+  have hv := oneEdgeGraphVertexSupport
+    ε.diagram.presentation.graph ε.diagram.connected hone e₀ v
+  have hneq := dependencyEdgeEndpointLabelsDiffer share ε e₀
+  rcases hu with hu | hu <;> rcases hv with hv | hv
+  · exact hu.trans hv.symm
+  · exfalso
+    exact hneq (hu ▸ hv ▸ heq)
+  · exfalso
+    exact hneq ((hv ▸ hu ▸ heq).symm)
+  · exact hu.trans hv.symm
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
