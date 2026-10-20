@@ -39,9 +39,10 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
   `lake build` excludes it. CI builds the bridge below separately, and with
   it the `FiniteModel` modules the bridge imports. That keeps those modules
   compiling; it does not make the legacy library adequate or primary.
-- **Bridge:** `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`
-  imports both, to prove that the certified binary unifier is adequate
-  for source unification. CI typechecks it and audits its axioms; the root
+- **Bridge:** the `TranscendentalSyntax/BinaryUnifier*.lean` modules import
+  both, to prove that the certified binary unifier is adequate for source
+  unification. Each holds one stage of the proof, and
+  `BinaryUnifierCorrespondence` states the public results. CI typechecks it and audits its axioms; the root
   does not import it. It does not oblige us to keep the legacy model
   indefinitely.
 

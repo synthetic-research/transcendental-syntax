@@ -57,15 +57,27 @@ private theorem path_subst_fixed
       simp only [PathTerm.toSource, SourceStellar.Term.subst]
       apply congrArg (SourceStellar.Term.app (.plain 2))
       funext i
+      change Fin 2 at i
       by_cases hi : i.val = 0
-      · simp [hi, Branch.sourceConstant, SourceStellar.Term.subst]
+      · simp [hi, Branch.sourceConstant, SourceStellar.Term.subst,
+          computationalSignature, SourceStellar.Head.arity]
+        all_goals
+          apply congrArg (SourceStellar.Term.app (.plain 3))
+          funext j
+          exact nomatch j
       · simpa [hi] using ih
   | right tail ih =>
       simp only [PathTerm.toSource, SourceStellar.Term.subst]
       apply congrArg (SourceStellar.Term.app (.plain 2))
       funext i
+      change Fin 2 at i
       by_cases hi : i.val = 0
-      · simp [hi, Branch.sourceConstant, SourceStellar.Term.subst]
+      · simp [hi, Branch.sourceConstant, SourceStellar.Term.subst,
+          computationalSignature, SourceStellar.Head.arity]
+        all_goals
+          apply congrArg (SourceStellar.Term.app (.plain 4))
+          funext j
+          exact nomatch j
       · simpa [hi] using ih
 
 /-- A nontrivial source matching witness: an axiom ray at any finite

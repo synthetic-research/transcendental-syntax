@@ -118,6 +118,7 @@ private def graphMap : GraphHomomorphism Φ computationalSelected graph where
   vertex := fun v => v.val
   vertexDefined := by
     intro v
+    change Fin 2 at v
     by_cases hv : v.val = 0
     · have h : v = (0 : Fin 2) := Fin.ext hv
       subst v
@@ -125,16 +126,21 @@ private def graphMap : GraphHomomorphism Φ computationalSelected graph where
     · have h : v = (1 : Fin 2) := by
         apply Fin.ext
         have hb := v.isLt
+        change v.val < 2 at hb
         omega
       subst v
       rfl
   edge := edgeMap
   preservesSource := by
     intro e
-    simp [edgeMap, graph, link0, link1]
+    by_cases he : e.val = 0
+    · simp [edgeMap, graph, he, link0]
+    · simp [edgeMap, graph, he, link1]
   preservesTarget := by
     intro e
-    simp [edgeMap, graph, link0, link1]
+    by_cases he : e.val = 0
+    · simp [edgeMap, graph, he, link0]
+    · simp [edgeMap, graph, he, link1]
 
 private theorem graphConnected : graph.Connected := by
   constructor
@@ -181,6 +187,8 @@ This is the 2020-style stronger injectivity restriction, NOT a
 consequence of the 2022 simple-ray-link predicate. -/
 theorem rayInjective : DiagramRayInjective δ := by
   intro p e f he hf
+  change Fin 2 at e
+  change Fin 2 at f
   by_cases h : e = f
   · exact h
   · have he' : e.val ≠ f.val := by
@@ -191,6 +199,8 @@ theorem rayInjective : DiagramRayInjective δ := by
         (e = (1 : Fin 2) ∧ f = (0 : Fin 2)) := by
       have heBound := e.isLt
       have hfBound := f.isLt
+      change e.val < 2 at heBound
+      change f.val < 2 at hfBound
       rcases Nat.eq_zero_or_pos e.val with h0 | hp
       · left
         constructor
@@ -246,6 +256,7 @@ existential ray-level unifiers. -/
 theorem jointEquationsSolvable : δ.equationsSolvable := by
   refine ⟨μ, ?_⟩
   intro e
+  change Fin 2 at e
   by_cases h : e.val = 0
   · have he : e = (0 : Fin 2) := Fin.ext h
     subst e
@@ -253,6 +264,7 @@ theorem jointEquationsSolvable : δ.equationsSolvable := by
   · have he : e = (1 : Fin 2) := by
       apply Fin.ext
       have hb := e.isLt
+      change e.val < 2 at hb
       omega
     subst e
     rfl

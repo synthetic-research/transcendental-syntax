@@ -1,12 +1,12 @@
 # Study 56 — Faithful source-term decoding and the exact grammar gate
 
-19 October 2026 · follows merged Study 55 (#55) · extends `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` · issue #30.
+19 October 2026 · follows merged Study 55 (#55) · extends the bridge, now `TranscendentalSyntax/BinaryUnifierDecoding.lean` · issue #30.
 
 ## Research question
 
 Study 55 established a source-to-binary encoding preserving arbitrary arities, nested signed colours, genuine occurrence-scoped variables, substitution, source-to-binary solvability, and universal factorization through a certified **binary** most-general unifier. But the binary algebra is more expressive syntactically than the paper-faithful `ScopedTerm σ V` language. Study 56 asks precisely how much can be reflected **back** without assuming solver-output well-formedness.
 
-The bridge lives exclusively in `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`, which the existing import-boundary policy explicitly permits to import both the primary source theory and the legacy `FiniteModel`. The root primary theory does not import this bridge. The special bridge build, lint and axiom audit added in Study 55 continue checking its contents.
+The bridge lives exclusively in the `TranscendentalSyntax/BinaryUnifier*.lean` modules, which the existing import-boundary policy explicitly permits to import both the primary source theory and the legacy `FiniteModel`. The root primary theory does not import this bridge. The special bridge build, lint and axiom audit added in Study 55 continue checking its contents.
 
 ## Injectivity and a genuine partial inverse
 
