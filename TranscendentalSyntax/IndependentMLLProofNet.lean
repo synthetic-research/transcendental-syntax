@@ -366,5 +366,9 @@ resource accounting separately from the cut-step constructor. -/
 example : multiplicativeCut.WellFormed = true := by decide
 example : multiplicativeReduced.WellFormed = true := by decide
 
+/-- A full switching check for the nontrivial multiplicative cut fixture. -/
+example : multiplicativeCut.CorrectMIX = true := by decide
+example : multiplicativeReduced.CorrectMIX = true := by decide
+
 end Examples
 end TranscendentalSyntax.IndependentMLL
