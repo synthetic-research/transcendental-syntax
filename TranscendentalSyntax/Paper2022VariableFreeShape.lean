@@ -1,5 +1,6 @@
 import TranscendentalSyntax.ExternalOpenPairObservations
 import TranscendentalSyntax.ContractionFreePortValues
+import TranscendentalSyntax.ContractionTwoStep
 
 /-!
 # Variable-form preservation through actual ES2022 Phi+phi source fusion
