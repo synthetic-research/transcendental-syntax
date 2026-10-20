@@ -1668,4 +1668,27 @@ theorem arbitraryConnectedDiagramAtMostTwoEdges (share : Bool)
     | exact h02 (inj (h0.trans h2.symm))
     | exact h12 (inj (h1.trans h2.symm))
 
+
+/-- The other half of the structural dichotomy: a connected diagram
+with no central occurrence must be a singleton negative test star.
+All non-singleton connected diagrams contain a centre. -/
+theorem arbitraryCentreFreeDiagramIsSingleton (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (h : ∀ v : Fin ε.diagram.presentation.graph.vertexCount,
+      ε.diagram.presentation.map.vertex v ≠ 0) :
+    ε.diagram.presentation.graph.vertexCount = 1 := by
+  have hp := ε.diagram.connected.1
+  apply Classical.byContradiction
+  intro hn
+  have htwo : 2 ≤ ε.diagram.presentation.graph.vertexCount := by omega
+  let u : Fin ε.diagram.presentation.graph.vertexCount := ⟨0, by omega⟩
+  let v : Fin ε.diagram.presentation.graph.vertexCount := ⟨1, by omega⟩
+  have huv : u ≠ v := by
+    intro heq
+    have hv := congrArg Fin.val heq
+    simp [u, v] at hv
+  obtain ⟨r, hr⟩ := arbitraryNonSingletonDiagramHasCentre
+    share ε u v huv
+  exact h r hr
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
