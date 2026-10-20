@@ -306,6 +306,7 @@ theorem onlyCFree (share : Bool)
     p = ⟨(0 : Fin 3), 2⟩ := by
   rcases p with ⟨v,k⟩
   obtain ⟨s, hs, hlt⟩ := hp.1
+  change k < s.1 at hlt
   have hn : v = (0 : Fin 3) ∨
       v = (1 : Fin 3) ∨ v = (2 : Fin 3) := by
     by_cases h0 : v.val = 0
@@ -316,6 +317,7 @@ theorem onlyCFree (share : Bool)
         right
         apply Fin.ext
         have hv := v.isLt
+        change v.val < 3 at hv
         omega
   rcases hn with hv | hv | hv
   · subst v
@@ -324,7 +326,9 @@ theorem onlyCFree (share : Bool)
       simp [quotientOfRaw, ambient] at hs
       cases hs
       rfl
-    have hk : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+    have hk : k = 0 ∨ k = 1 ∨ k = 2 := by
+      rw [count] at hlt
+      omega
     rcases hk with h | h | h
     · subst k
       exact False.elim (hp.2 ⟨(0 : Fin 2), Or.inl (by
@@ -342,7 +346,9 @@ theorem onlyCFree (share : Bool)
       simp [quotientOfRaw, ambient] at hs
       cases hs
       rfl
-    have hk : k = 0 := by omega
+    have hk : k = 0 := by
+      rw [count] at hlt
+      omega
     subst k
     exact False.elim (hp.2 ⟨(0 : Fin 2), Or.inr (by
       change (presentation share).rightPort 0 = _
@@ -353,7 +359,9 @@ theorem onlyCFree (share : Bool)
       simp [quotientOfRaw, ambient] at hs
       cases hs
       rfl
-    have hk : k = 0 := by omega
+    have hk : k = 0 := by
+      rw [count] at hlt
+      omega
     subst k
     exact False.elim (hp.2 ⟨(1 : Fin 2), Or.inr (by
       change (presentation share).rightPort 1 = _
@@ -522,22 +530,28 @@ def principalIndependent : (diagram false).PrincipalProblemSolution where
     intro η hη
     refine ⟨η, ?_⟩
     intro v x
-    change η v x = ScopedTerm.subst η (independentWitness v x)
-    simp only [independentWitness]
-    split_ifs with h0 h1
-    · rcases h0 with ⟨hv, hx⟩
+    change η v x = ScopedTerm.subst η
+      (if v.val = 0 ∧ x = 0 then groundA
+       else if v.val = 0 ∧ x = 1 then groundB else .var v x)
+    by_cases h0 : v.val = 0 ∧ x = 0
+    · rw [if_pos h0]
+      rcases h0 with ⟨hv, hx⟩
       have hve : v = (0 : V) := Fin.ext hv
       subst v
       subst x
       exact (anyIndependentSolutionX η hη).trans
         (groundASubst η).symm
-    · rcases h1 with ⟨hv, hx⟩
-      have hve : v = (0 : V) := Fin.ext hv
-      subst v
-      subst x
-      exact (anyIndependentSolutionY η hη).trans
-        (groundBSubst η).symm
-    · rfl
+    · rw [if_neg h0]
+      by_cases h1 : v.val = 0 ∧ x = 1
+      · rw [if_pos h1]
+        rcases h1 with ⟨hv, hx⟩
+        have hve : v = (0 : V) := Fin.ext hv
+        subst v
+        subst x
+        exact (anyIndependentSolutionY η hη).trans
+          (groundBSubst η).symm
+      · rw [if_neg h1]
+        rfl
 
 /-- The neutral c-port really is a source-indexed free-ray witness,
 not a free symbol invented by a model-level residual projection. -/
