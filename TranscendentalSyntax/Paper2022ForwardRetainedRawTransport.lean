@@ -16,6 +16,18 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
+/-- Identity substitution for the unscoped, fully coloured source term algebra. -/
+private theorem trackA2_source_subst_id {σ : Signature} (t : Term σ) :
+    Term.subst (fun x => Term.var x) t = t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change Term.app head (fun i => Term.subst
+        (fun x => Term.var x) (args i)) = Term.app head args
+      apply congrArg (Term.app head)
+      funext i
+      exact ih i
+
 /-- For every source term, collision-free fused reembedding commutes
 with full recursive colour erasure. -/
 theorem DiagramOver.paper2022OldReembed_underlying
@@ -157,7 +169,7 @@ theorem DiagramOver.paper2022ForwardScope_retainedSide_raw
       funext x
       unfold DiagramOver.paper2022VertexInstance
       rw [hwFused, indices.vertex.rightInv]
-    rw [hid, source_subst_id] at hcoh
+    rw [hid, trackA2_source_subst_id] at hcoh
     have hr : r.value =
         (ScopedTerm.subst u.substitution
           (δ.oldEdgeSideScopedTerm oldEdge side)).toSource
@@ -192,7 +204,11 @@ theorem DiagramOver.paper2022ForwardScope_retainedSide_raw
         v ≠ g.source e₀ ∧ v ≠ g.target e₀} :=
       ⟨p.vertex, ⟨fun h => hv (Or.inl h), fun h => hv (Or.inr h)⟩⟩
     have hcontract : g.contractVertex e₀ p.vertex = .inl old := by
-      simp [FiniteMultigraph.contractVertex, old.property.1, old.property.2]
+      unfold FiniteMultigraph.contractVertex
+      split_ifs with hs ht
+      · exact (old.property.1 hs).elim
+      · exact (old.property.2 ht).elim
+      · rfl
     have hwOld : w = indices.vertex.backward (.inl old) := by
       rw [hnew, hcontract]
     have htrace := δ.canonicalTracedRetainedRay_port
@@ -237,11 +253,11 @@ theorem DiagramOver.paper2022ForwardScope_retainedSide_raw
         ScopedTerm.fromTerm (indices.vertex.backward (.inl old)) rawOld.value
       have h := δ.paper2022ForwardScope_untouched_term e₀ u old oldRay.value
       exact h
-    calc
-      _ = ScopedTerm.fromTerm (indices.vertex.backward (.inl old))
-        rawOld.value := hforward
-      _ = ScopedTerm.fromTerm w r.value := by
-        rw [hwOld, hchosen]
+    have hmatch : ScopedTerm.fromTerm (indices.vertex.backward (.inl old))
+        rawOld.value = ScopedTerm.fromTerm w r.value := by
+      rw [hwOld, hchosen]
+      rfl
+    exact hforward.trans hmatch
 
 /-- Literal transport of the ENTIRE underlying equation on every
 surviving graph edge, not just its image under the noninjective τ.
@@ -284,10 +300,12 @@ theorem DiagramOver.paper2022RetainedRawTransport_source
     have hcommute := ScopedTerm.underlying_substAcross_plain
       (δ.paper2022ForwardScope e₀ u) hplain
       (δ.oldEdgeSideScopedTerm e.val side)
-    change ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
-      (if side then (δ.underlyingEquation e.val).rhs
-        else (δ.underlyingEquation e.val).lhs) =
-      ScopedTerm.fromTerm w (Term.underlying ray)
+    have hnewEq :
+        (if side then (Δ.underlyingEquation e').rhs
+          else (Δ.underlyingEquation e').lhs) =
+        ScopedTerm.fromTerm w (Term.underlying ray) := by
+      cases side <;> rfl
+    rw [hnewEq]
     calc
       _ = ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
           ((δ.oldEdgeSideScopedTerm e.val side).underlying) :=
