@@ -16,7 +16,7 @@
 
 ## Two formal ray-port identity interpretations
 
-See `TranscendentalSyntax/RayLinkInterpretations.lean`.
+See `TranscendentalSyntax/DiagramAdmissibility.lean`.
 
 - `SimpleRayLinks` (existing primary model, `Diagrams.lean`) identifies a ray port by **(diagram vertex, ray position)**, preserving separate occurrences of a repeated source template.
 - `TemplateSimpleRayLinks` (new, *alternative reading*) identifies a ray port by **(source-constellation star index, ray position)** and imposes the identical graph-simplicity requirement on those ports.

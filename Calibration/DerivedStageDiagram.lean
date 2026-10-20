@@ -1,6 +1,6 @@
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.DiagramCorrectness
-import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.DiagramAdmissibility
 
 /-!
 # The new g-edge is legal over the DERIVED constellation, not original Φ.

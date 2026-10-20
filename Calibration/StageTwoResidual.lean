@@ -1,7 +1,7 @@
 import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.DiagramCorrectness
-import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.DiagramAdmissibility
 
 /-!
 # Correct one-edge diagram over the literal SECOND-STAGE candidate input

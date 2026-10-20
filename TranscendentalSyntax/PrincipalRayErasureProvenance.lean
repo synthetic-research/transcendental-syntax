@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ScopedPrefixFusionDual
+import TranscendentalSyntax.ObjectiveFragment
 
 /-!
 # Underlying source-ray provenance after any mathematically principal MGU

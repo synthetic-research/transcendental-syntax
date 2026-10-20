@@ -60,7 +60,7 @@ The statement is reviewed and merged first, and proofs follow in later PRs. Targ
   - every target statement, and every statement a target depends on.
 
   Proofs can be skimmed.
-- Core definitions are frozen. This covers the definitions in `Syntax`, `RayDuality`, `Diagrams`, `UnderlyingEquations`, `DiagramCorrectness`, `FreeRays`, `RayInjectivity` and `Actualisation`, and those named in #58's source contract. Changing one needs sign-off in #30 or #58 first.
+- Core definitions are frozen. This covers the definitions in `Syntax`, `RayDuality`, `Diagrams`, `UnderlyingEquations`, `DiagramCorrectness`, `FreeRays`, `DiagramAdmissibility` (formerly `RayInjectivity`) and `Actualisation`, and those named in #58's source contract. Changing one needs sign-off in #30 or #58 first.
 - A definition that claims to follow a source is calibrated against that source's own worked examples. Keep them as fixtures, together with at least one negative example. The current calibration targets are:
   - positive: ES2022 Example 2.9, with its diagrams in Figure 11 and its fusion in Figure 14;
   - negative: the rings of ES2020 Example 24 (see #30).

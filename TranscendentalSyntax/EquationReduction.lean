@@ -1,4 +1,4 @@
-import TranscendentalSyntax.EquationRenaming
+import TranscendentalSyntax.EquationInvariance
 import TranscendentalSyntax.PrincipalUnification
 
 /-!

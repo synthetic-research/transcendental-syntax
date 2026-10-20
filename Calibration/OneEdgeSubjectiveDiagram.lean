@@ -1,6 +1,6 @@
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.DiagramCorrectness
-import TranscendentalSyntax.RayInjectivity
+import TranscendentalSyntax.DiagramAdmissibility
 
 /-!
 # Eng 2026, §49.50: the one-edge subjective diagram

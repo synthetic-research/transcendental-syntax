@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ContractionCarrier
-import TranscendentalSyntax.DiagramIncidence
+import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.FreeRays
 
 /-!

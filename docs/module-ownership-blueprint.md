@@ -6,7 +6,7 @@ This is the first deliverable that #82 (§5) asks for: which module and declarat
 - a map from the sources' notions and claims to canonical Lean declarations (§2);
 - a precise account of the diagram-domain variants (§3).
 
-The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), batch 2's renames the same day (#87), and batch 3's retirements in #89. #91 then created the three libraries by role, replacing #81, and #92 made the root aggregate import only the public-theory modules. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
+The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), batch 2's renames the same day (#87), and batch 3's retirements in #89. #91 then created the three libraries by role, replacing #81, and #92 made the root aggregate import only the public-theory modules. Batch 3's family merges began in #94. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
 
 ## 1. Roles
 
@@ -29,7 +29,7 @@ Since #93, [`module-roles.tsv`](module-roles.tsv) holds every module's role in m
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
-Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, so there are now 134 modules: 48 P, 59 S, 18 C and 9 X.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, so there are now 123: 42 P, 54 S, 18 C and 9 X.
 
 ## 2. From the sources to Lean
 
@@ -40,7 +40,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
 | ES2022 Defs 2.1–2.3, 2.6; thesis §§48.2, 48.7, 48.10, 48.14 | `Signature`, `Term`, `RawStar`, `RawConstellation` (`Syntax`) | Defined. Nested colours, any arity, and repeated rays and stars are all allowed. |
-| ES2022 Notation 2.4, Convention 2.5; thesis §48.12 | `AlphaEq`, `alphaSetoid`, `Constellation`, `quotientOfRaw` (`Syntax`); `quotientOfRaw_eq_iff_renaming` (`ConstellationQuotient`) | Defined, reading α-equivalence as bijective renaming. Read literally, the relation is not symmetric (`AlphaCounterexamples`). |
+| ES2022 Notation 2.4, Convention 2.5; thesis §48.12 | `AlphaEq`, `alphaSetoid`, `Constellation`, `quotientOfRaw` (`Syntax`); `quotientOfRaw_eq_iff_renaming` (`ConstellationIdentity`) | Defined, reading α-equivalence as bijective renaming. Read literally, the relation is not symmetric (`AlphaCounterexamples`). |
 
 ### Rays and diagrams
 
@@ -48,7 +48,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | --- | --- | --- |
 | ES2022 Def 2.11; ES2020 Def 15; thesis §49.7 | `Dual`, `HasSelectedColour`, `dual_rename_iff` (`RayDuality`) | Defined, with the two rays renamed apart, which is how #58 reads ES2022 Example 2.13. `Dual` is not stable under substitution (`DualitySubstitutionCounterexample`). |
 | ES2022 Defs 2.14, 2.16; ES2020 Defs 16, 18; thesis §§49.10, 49.16 | `FiniteMultigraph`, `GraphHomomorphism`, `DiagramPresentation`, `SimpleRayLinks`, `PresentedDiagram` (`Diagrams`); `DiagramOver`, `SourceDiagram` (`DiagramQuotient`) | Defined, with ray ports indexed by occurrence. §3 compares the other readings. |
-| ES2022 Def 2.16 (graphs up to renaming); thesis §49.20 | `DiagramIso`, `DiagramClass` (`DiagramIsomorphism`); `DiagramOverIso` (`DiagramQuotient`) | Defined. Graphs are undirected, so an isomorphism may reverse an edge. |
+| ES2022 Def 2.16 (graphs up to renaming); thesis §49.20 | `DiagramIso`, `DiagramClass` (`DiagramIdentity`); `DiagramOverIso` (`DiagramQuotient`) | Defined. Graphs are undirected, so an isomorphism may reverse an edge. |
 | ES2022 Notation 2.18; ES2020 Notation 19; thesis §49.21 | `FreePort`, `DiagramClosed`, `SourceDiagram.closed` (`FreeRays`) | Defined per occurrence and ray position. The printed reading, indexed by template, merges the free rays of repeated occurrences, whose values can differ (`RepeatedOccurrenceFreeRays`). |
 | ES2022 Def 2.19, Prop 2.20; ES2020 Def 23; thesis §§49.23–49.24 | `SourceExtension`, `sourceExtension_preorder`, `StructurallySaturated` (`DiagramExtension`) | Prop 2.20 proved. What saturation means depends on the reading (§3). |
 
@@ -58,7 +58,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | --- | --- | --- |
 | ES2022 Def 2.21; ES2020 Def 22; thesis §49.27 | `ScopedTerm`, `ScopedEquation`, `DiagramOver.underlyingEquation`, `DiagramOver.underlyingProblem`, `DiagramOver.equationsSolvable` (`UnderlyingEquations`) | Defined, with one equation per edge occurrence and one variable scope per vertex. This refines the printed set of equations (#58 A). |
 | ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (correct diagrams) | `DiagramOver.correct2022`, `DiagramOver.correct2020`, `closed_solvable_separates_correctness` (`DiagramCorrectness`); `DiagramOverIso.correct2022_iff`, `SourceDiagram.correct2022` (`EquationInvariance`) | Defined for both editions. ES2020 also requires a free ray, so the two differ on closed diagrams. |
-| ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (actualisation) | `DiagramOver.PrincipalProblemSolution` with its `actualisation` and `actualisations_mutual_instances` (`Actualisation`); `DiagramOverIso.principalProblemSolution_transport` (`PrincipalSolutionTransport`) | Defined from an explicit principal solution. Any two principal solutions give actualisations that are instances of each other. |
+| ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (actualisation) | `DiagramOver.PrincipalProblemSolution` with its `actualisation` and `actualisations_mutual_instances` (`Actualisation`); `DiagramOverIso.principalProblemSolution_transport` (`ActualisationInvariance`) | Defined from an explicit principal solution. Any two principal solutions give actualisations that are instances of each other. |
 
 ### Unification
 
@@ -67,7 +67,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | ES2020 Defs 1–6; ES2022 Appendix A; thesis Appendix B | `ScopedEquation.PrincipalUnifier`, `ScopedEquation.PrincipalFamilySolution` (`PrincipalUnification`) | Defined by universal factorisation. Moved out of `Fusion` in batch 1. |
 | Existence, main library | `ScopedEquation.principalVarEquation` (`ScopedElementaryUnification`); `ScopedEquation.principalGroundGround`, `ScopedEquation.principalVarGround` (`ScopedGroundUnification`); `ScopedEquation.singleMGUExists_of_nullary`, `DiagramOver.principalProblemSolution_exists_nullary` (`NullaryPrincipalUnification`); `ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU`, `DiagramOver.principalProblemSolution_exists_of_singleMGU` (`FinitePrincipalMGUExistence`) | Proved for the variable, ground and nullary cases. For other signatures, proved assuming every single equation has a principal unifier (`SingleEquationMGUExists`). |
 | Existence, bridge | `ScopedEquation.singleMGUExists_fromCertifiedBinary`, `DiagramOver.principalProblemSolution_exists_certified` (`BinaryUnifierCorrespondence`) | Proved for every signature with no extra hypothesis (#60), but only in the bridge, which the main library does not import. So main-library theorems keep `SingleEquationMGUExists` as a hypothesis. |
-| Properties | `ScopedEquation.PrincipalFamilySolution.plain_substitution` (`PlainPrincipalUnifiers`); `PrincipalOutsideRenaming.untouched_vertex_renamed` (`PrincipalOutsideRenaming`) | Proved. A principal solution of uncoloured equations is uncoloured. Outside its own equation, a principal unifier only renames variables. |
+| Properties | `ScopedEquation.PrincipalFamilySolution.plain_substitution` (`ObjectiveFragment`); `PrincipalOutsideRenaming.untouched_vertex_renamed` (`PrincipalOutsideRenaming`) | Proved. A principal solution of uncoloured equations is uncoloured. Outside its own equation, a principal unifier only renames variables. |
 
 ### Fusion and contraction
 
@@ -109,8 +109,8 @@ There are three readings of which ray links a diagram may have:
 | Reading | Declarations (module) | Source | Assumed by |
 | --- | --- | --- | --- |
 | Occurrence-simple | `SimpleRayLinks`, built into `PresentedDiagram` and so into every `DiagramOver` (`Diagrams`) | ES2022 Def 2.16, with ray ports taken per occurrence. No link joins a port to itself, and no two links join the same two ports, but one port may carry several links. | Every definition |
-| Template-simple | `TemplateSimpleRayLinks` (`RayLinkInterpretations`) | ES2022 Def 2.16 read literally: its IdRays(δ) = {(δ(x), j)} takes ports per star template. | No public theorem; calibration only |
-| Ray-injective | `DiagramRayInjective`, `RayInjectiveDiagram`, `SourceDiagram.rayInjective` (`RayInjectivity`); `DiagramOver.IncidencePortInjective` (`DiagramIncidence`) | ES2020 Def 18; thesis §49.16. Each ray port carries at most one link end. | Every contraction result in §2 (`hi`) |
+| Template-simple | `TemplateSimpleRayLinks` (`DiagramAdmissibility`) | ES2022 Def 2.16 read literally: its IdRays(δ) = {(δ(x), j)} takes ports per star template. | No public theorem; calibration only |
+| Ray-injective | `DiagramRayInjective`, `RayInjectiveDiagram`, `SourceDiagram.rayInjective` (`DiagramAdmissibility`); `DiagramOver.IncidencePortInjective` (`DiagramAdmissibility`) | ES2020 Def 18; thesis §49.16. Each ray port carries at most one link end. | Every contraction result in §2 (`hi`) |
 
 The contraction results also assume `DiagramOver.ObjectivePrefixOnly` (`ho`): every link joins two rays that each have a coloured head and uncoloured arguments. Both sources restrict to this:
 - ES2022 p. 9: "only rays with colours as prefix will be used";
@@ -194,7 +194,7 @@ There is one row per module, grouped by responsibility.
 | `ScopedGroundUnification` | P | main | — |  |
 | `NullaryPrincipalUnification` | P | main | — |  |
 | `FinitePrincipalMGUExistence` | P | main | — |  |
-| `PlainPrincipalUnifiers` | P | main | — |  |
+| `PlainPrincipalUnifiers` | P | main | merge into `ObjectiveFragment` (3) | added to the family by the dry run (§5) |
 | `PrincipalOutsideRenaming` | P | main | — |  |
 | `ScopedReification` | S | main | — |  |
 | `ScopedUnifierReification` | S | main | — |  |
@@ -264,7 +264,7 @@ There is one row per module, grouped by responsibility.
 
 | Module | Role | #81 | Proposed | Note |
 | --- | --- | --- | --- | --- |
-| `CanonicalPortDecoder` | S | main | merge into `ContractionPortDecoder` (3) |  |
+| `CanonicalPortDecoder` | S | main | — | stays separate; merging it would create a cycle (§5) |
 | `Paper2022AvailablePortDecode` | S | main | merge into `ContractionPortDecoder` (3) |  |
 | `Paper2022DecoderPortSafety` | S | main | merge into `ContractionPortDecoder` (3) |  |
 | `Paper2022PortDecoderUnique` | S | main | merge into `ContractionPortDecoder` (3) |  |
@@ -274,15 +274,15 @@ There is one row per module, grouped by responsibility.
 
 | Module | Role | #81 | Proposed | Note |
 | --- | --- | --- | --- | --- |
-| `ContractionStarTerms` | S | main | merge into `ContractionFreeRays` (3) |  |
-| `FusionFreePositionBridge` | S | main | merge into `ContractionFreeRays` (3) |  |
-| `FusionFreeRayNaturality` | S | main | merge into `ContractionFreeRays` (3) |  |
-| `FusionFreeRayValues` | S | main | merge into `ContractionFreeRays` (3) |  |
-| `FusionSourceRayBridge` | S | main | merge into `ContractionFreeRays` (3) |  |
-| `Paper2022FusedFreePort` | S | main | merge into `ContractionFreeRays` (3) |  |
-| `Paper2022UntouchedFreePorts` | S | main | merge into `ContractionFreeRays` (3) |  |
-| `Paper2022FusedFreeActualisation` | S | main | merge into `ContractionValues` (3) |  |
-| `Paper2022ActualisationValueBridge` | S | main | merge into `ContractionValues` (3) |  |
+| `ContractionStarTerms` | S | main | merge into `ContractionCarrierFreeRays` (3) | family split by the dry run (§5) |
+| `FusionFreePositionBridge` | S | main | merge into `ContractionCarrierFreeRays` (3) | family split by the dry run (§5) |
+| `FusionFreeRayNaturality` | S | main | merge into `ContractionCarrierFreeRays` (3) | family split by the dry run (§5) |
+| `FusionFreeRayValues` | S | main | merge into `ContractionCarrierFreeRays` (3) | family split by the dry run (§5) |
+| `FusionSourceRayBridge` | S | main | merge into `ContractionCarrierFreeRays` (3) | family split by the dry run (§5) |
+| `Paper2022FusedFreePort` | S | main | merge into `ContractionFreePorts` (3) | family split by the dry run (§5) |
+| `Paper2022UntouchedFreePorts` | S | main | merge into `ContractionFreePorts` (3) | family split by the dry run (§5) |
+| `Paper2022FusedFreeActualisation` | S | main | — | family dropped; merging would create a cycle (§5) |
+| `Paper2022ActualisationValueBridge` | S | main | — | family dropped; merging would create a cycle (§5) |
 
 ### Occurrence-expanded residual
 
@@ -560,8 +560,18 @@ structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
 
 ### Batch 3: consolidation (#82 P2)
 
-The merges come only after the A2 and B0 checkpoints. The retirements do not depend on them, so they went first, in #89. The batch does three things:
-- **Merge.** Supporting modules merge into the modules named in §4's "merge into" entries, one family per PR.
+The retirements went first, in #89. The merges were planned for after the A2 and B0 checkpoints, but a dry run (20 October 2026) showed they cost the open PRs only import lines: at most three per PR, none for #68, and no PR edits a module that merges. So they went ahead, in three PRs by area: #94 for the foundations, then the contraction graph and constellation, then descent, decoders and free rays.
+
+The dry run also showed that four families, grouped by topic, would create import cycles, because their members sit at different stages of the contraction chain. They were adjusted:
+- `ObjectiveFragment` also takes `PlainPrincipalUnifiers`.
+- `ContractionPortDecoder` merges only the three Φ+φ decoders. `CanonicalPortDecoder` stays separate, because the traced rays use it earlier in the chain.
+- `ContractionFreeRays` is split by stage. The five carrier-level modules become `ContractionCarrierFreeRays`, and the two Φ+φ free-port modules merge into `ContractionFreePorts`.
+- `ContractionValues` is dropped. Its two modules sit on either side of `ContractionFreePorts`.
+
+Each merged module copies its members' text verbatim, with their module docstrings as sections, and keeps every declaration name.
+
+The batch does three things:
+- **Merge.** Supporting modules merge into the modules named in §4's "merge into" entries.
 - **Retire.** Done in #89: the declarations listed in §6.
 - **Leave the occurrence-expanded residual of §4 alone.**
   - The step over Φ+φ is currently built through this intermediate.
