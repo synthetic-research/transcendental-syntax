@@ -422,17 +422,15 @@ theorem DiagramOver.PrincipalProblemSolution.externalPair_all_of_variableForms_d
       | app head args =>
           exact False.elim (by rw [hright] at hq; exact hq)
       | var w y =>
-          apply u.externalPair_all_of_distinct_vars p q v w x y
-            hleft hright
-          · intro hpairs
-            apply hne
-            have hv : v = w := hpairs.1
-            have hx : x = y := hpairs.2
-            subst w
-            subst y
-            exact hleft.trans hright.symm
-          · exact a
-          · exact b
+          exact u.externalPair_all_of_distinct_vars p q v w x y
+            hleft hright (by
+              intro hpairs
+              apply hne
+              have hv : v = w := hpairs.1
+              have hx : x = y := hpairs.2
+              subst w
+              subst y
+              exact hleft.trans hright.symm) a b
 
 namespace RepeatedSourceVariableShape
 
