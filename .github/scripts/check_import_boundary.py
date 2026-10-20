@@ -14,6 +14,12 @@
   because Lake builds, and the axiom audits import, only what a root reaches.
   FiniteModel and the bridge are exempt; CI builds and audits the bridge
   separately.
+- `docs/module-roles.tsv`, when present, lists every module of the three
+  libraries with its role (P, S, C or X) and whether the root imports it
+  directly. Each module must live in the library its role names, the root
+  must import exactly the listed root entries, every public (P) module of
+  the main library except the bridge must be one, and `Calibration.lean` and
+  `Experiments.lean` must import every module of their library.
 - `SourceStellar*.lean` filenames are obsolete.
 
 FiniteModel is not a default build target, and CI compiles only the modules
@@ -164,7 +170,58 @@ def check(repo):
         for module in sorted(members - seen):
             report(module, f"not reachable from {library}.lean, so it is neither built nor audited")
 
+    roles_file = repo / "docs" / "module-roles.tsv"
+    if roles_file.exists():
+        check_roles(repo, roles_file, finite_dir, scan, report)
+
     return violations
+
+
+ROLE_LIBRARY = {"P": "TranscendentalSyntax", "S": "TranscendentalSyntax",
+                "C": CALIBRATION, "X": EXPERIMENTS}
+
+
+def check_roles(repo, roles_file, finite_dir, scan, report):
+    """Check the module-role list against the libraries and their roots."""
+    listed = {}
+    for number, line in enumerate(roles_file.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        fields = line.split("\t")
+        module, role = fields[0], fields[1] if len(fields) > 1 else ""
+        entry = fields[2] if len(fields) > 2 else ""
+        if role not in ROLE_LIBRARY or entry not in ("", "root") or module in listed:
+            report(roles_file, f"line {number}: malformed or duplicate entry {line!r}")
+            continue
+        listed[module] = (role, entry)
+    files = {".".join(path.relative_to(repo).with_suffix("").parts)
+             for library in PROJECT_ROOTS if (repo / library).is_dir()
+             for path in (repo / library).rglob("*.lean") if finite_dir not in path.parents}
+    for module in sorted(files - set(listed)):
+        report(roles_file, f"{module} is missing")
+    for module in sorted(set(listed) - files):
+        report(roles_file, f"{module} has no module file")
+    for module, (role, entry) in sorted(listed.items()):
+        if not within(module, ROLE_LIBRARY[role]):
+            report(roles_file, f"{module} has role {role} but is not in {ROLE_LIBRARY[role]}")
+        if role == "P" and within(module, "TranscendentalSyntax") and module != BRIDGE and entry != "root":
+            report(roles_file, f"public module {module} must be a root entry")
+        if entry == "root" and (module == BRIDGE or not within(module, "TranscendentalSyntax")):
+            report(roles_file, f"{module} cannot be a root entry")
+    root = repo / "TranscendentalSyntax.lean"
+    if root.exists():
+        imported = set(scan(root))
+        entries = {m for m, (_, e) in listed.items() if e == "root"}
+        for module in sorted(imported - entries):
+            report(root, f"imports {module}, which docs/module-roles.tsv does not list as a root entry")
+        for module in sorted(entries - imported):
+            report(root, f"does not import {module}, a root entry in docs/module-roles.tsv")
+    for library in (CALIBRATION, EXPERIMENTS):
+        aggregate = repo / f"{library}.lean"
+        if aggregate.exists():
+            imported = set(scan(aggregate))
+            for module in sorted(m for m in files if within(m, library) and m not in imported):
+                report(aggregate, f"does not import {module}")
 
 
 def main(argv):

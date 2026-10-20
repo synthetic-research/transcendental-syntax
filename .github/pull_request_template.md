@@ -17,7 +17,7 @@
 
 ## Definitions
 
-<!-- Each new or changed def, structure or inductive, and what is proved about it. Changes to core definitions need sign-off in #30 or #58: link it. -->
+<!-- Each new or changed def, structure or inductive, and what is proved about it. Changes to core definitions need sign-off in #30 or #58: link it. A new module also needs a line in docs/module-roles.tsv, with its role. -->
 
 ## Superseded code
 

@@ -15,9 +15,12 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
   It holds the source calculus's definitions, notions defined from them, and
   general theorems about them, whether or not a research target in
   [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58)
-  uses them yet. The root `TranscendentalSyntax.lean` imports the
-  public-theory modules, so it reads as the library's public API.
-  Supporting modules arrive through their imports.
+  uses them yet. The root `TranscendentalSyntax.lean` is a curated index:
+  it imports the public-theory modules directly, and supporting modules
+  arrive through their imports. It is not an export boundary, since
+  importing it still brings in every supporting declaration.
+  `docs/module-roles.tsv` records each module's role, and CI checks the
+  root and both aggregates against it.
 - **Calibration:** `Calibration/*.lean` tests the sources' own definitions
   and claims: the papers' worked examples, counterexamples and diagnostics
   for a printed definition or claim, and fixtures about specific diagrams.

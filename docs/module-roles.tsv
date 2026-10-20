@@ -1,0 +1,142 @@
+# Module roles, as assigned in docs/module-ownership-blueprint.md §1.
+# CI checks this file against the libraries (.github/scripts/check_import_boundary.py).
+# Columns: module, role, entry.
+#   role: P public theory, S supporting proof lemma, C source calibration,
+#         X experimental alternative.
+#   entry: "root" if TranscendentalSyntax.lean imports the module directly.
+#          Every P module of the main library except the bridge is a root entry;
+#          an S module is one only by explicit exemption.
+TranscendentalSyntax.Actualisation	P	root
+TranscendentalSyntax.ActualisationTransport	S
+TranscendentalSyntax.BinaryUnifierCorrespondence	P
+TranscendentalSyntax.CanonicalPortDecoder	S
+TranscendentalSyntax.CanonicalRayErasedProvenance	S
+TranscendentalSyntax.CanonicalResidualConstellation	S
+TranscendentalSyntax.CanonicalResidualCorrectness	S
+TranscendentalSyntax.CanonicalResidualVertexLabels	S
+TranscendentalSyntax.CanonicalSourceRayMembership	S
+TranscendentalSyntax.CanonicalTracedRetainedRays	S
+TranscendentalSyntax.CertifiedObjectivePrefixReduction	S
+TranscendentalSyntax.CoherentInstanceCorrectness	S
+TranscendentalSyntax.ColouredResidualCompatibility	S
+TranscendentalSyntax.ConstellationQuotient	P	root
+TranscendentalSyntax.ConstellationRenaming	P	root
+TranscendentalSyntax.ContractionCarrier	S
+TranscendentalSyntax.ContractionConstellation	P	root
+TranscendentalSyntax.ContractionCorrectness	P	root
+TranscendentalSyntax.ContractionFinIndexTotal	S
+TranscendentalSyntax.ContractionFreePorts	P	root
+TranscendentalSyntax.ContractionFreshIndex	S
+TranscendentalSyntax.ContractionGroundValues	P	root
+TranscendentalSyntax.ContractionIncidence	S
+TranscendentalSyntax.ContractionIteration	P	root
+TranscendentalSyntax.ContractionOccurrenceStars	S
+TranscendentalSyntax.ContractionPrincipalSolution	P	root
+TranscendentalSyntax.ContractionRayInjectivity	P	root
+TranscendentalSyntax.ContractionRayPorts	S
+TranscendentalSyntax.ContractionReindex	S
+TranscendentalSyntax.ContractionResidual	P	root
+TranscendentalSyntax.ContractionResidualEdges	S
+TranscendentalSyntax.ContractionStarTerms	S
+TranscendentalSyntax.ContractionStep	P	root
+TranscendentalSyntax.ContractionTwoStep	P	root
+TranscendentalSyntax.DiagramClassRenaming	P	root
+TranscendentalSyntax.DiagramCorrectness	P	root
+TranscendentalSyntax.DiagramExtension	P	root
+TranscendentalSyntax.DiagramIncidence	P	root
+TranscendentalSyntax.DiagramIsomorphism	P	root
+TranscendentalSyntax.DiagramQuotient	P	root
+TranscendentalSyntax.DiagramRenaming	P	root
+TranscendentalSyntax.Diagrams	P	root
+TranscendentalSyntax.EquationInvariance	P	root
+TranscendentalSyntax.EquationOrderIndependence	P	root
+TranscendentalSyntax.EquationReduction	P	root
+TranscendentalSyntax.EquationRenaming	S
+TranscendentalSyntax.EquationTransport	S
+TranscendentalSyntax.ExternalGroundJointObservation	P	root
+TranscendentalSyntax.ExternalOpenPairObservations	P	root
+TranscendentalSyntax.FinitePrincipalMGUExistence	P	root
+TranscendentalSyntax.FreeRays	P	root
+TranscendentalSyntax.FusionCanonical	S
+TranscendentalSyntax.FusionFinPositions	S
+TranscendentalSyntax.FusionFreePositionBridge	S
+TranscendentalSyntax.FusionFreeRayNaturality	S	root
+TranscendentalSyntax.FusionFreeRayValues	S
+TranscendentalSyntax.FusionLoop	P	root
+TranscendentalSyntax.FusionPorts	S
+TranscendentalSyntax.FusionPositions	S
+TranscendentalSyntax.FusionRawStar	S
+TranscendentalSyntax.FusionSourceRayBridge	S	root
+TranscendentalSyntax.FusionStar	P	root
+TranscendentalSyntax.Indexing	S
+TranscendentalSyntax.NullaryPrincipalUnification	P	root
+TranscendentalSyntax.ObjectiveCanonicalResidualDiagram	S
+TranscendentalSyntax.ObjectiveFragment	P	root
+TranscendentalSyntax.ObjectiveFusionSolvability	S
+TranscendentalSyntax.Paper2022ActualisationValueBridge	S
+TranscendentalSyntax.Paper2022AvailablePortDecode	S
+TranscendentalSyntax.Paper2022DecoderPortSafety	S
+TranscendentalSyntax.Paper2022FusedFreeActualisation	S
+TranscendentalSyntax.Paper2022FusedFreePort	S
+TranscendentalSyntax.Paper2022InstanceEndpoints	S
+TranscendentalSyntax.Paper2022LinkedPortObstruction	S
+TranscendentalSyntax.Paper2022PortDecoderUnique	S
+TranscendentalSyntax.Paper2022PrefixPreservation	S
+TranscendentalSyntax.Paper2022StrictDescent	S
+TranscendentalSyntax.Paper2022UntouchedFreePorts	S
+TranscendentalSyntax.PermissiveSaturation	P	root
+TranscendentalSyntax.PlainPrincipalUnifiers	P	root
+TranscendentalSyntax.PolaritySubstitution	P	root
+TranscendentalSyntax.PrefixResidualRealisation	S
+TranscendentalSyntax.PrincipalActualisationObservations	P	root
+TranscendentalSyntax.PrincipalOutsideRenaming	P	root
+TranscendentalSyntax.PrincipalPrefixResidualCarrier	S
+TranscendentalSyntax.PrincipalPrefixSourcePreservation	S
+TranscendentalSyntax.PrincipalRayErasureProvenance	S
+TranscendentalSyntax.PrincipalSolutionTransport	P	root
+TranscendentalSyntax.PrincipalUnification	P	root
+TranscendentalSyntax.RayDuality	P	root
+TranscendentalSyntax.RayInjectiveSaturation	P	root
+TranscendentalSyntax.RayInjectivity	P	root
+TranscendentalSyntax.RayLinkInterpretations	P	root
+TranscendentalSyntax.RetainedEdgeCertifiedValues	S
+TranscendentalSyntax.RetainedEdgeFusionMembership	S
+TranscendentalSyntax.RetainedEdgeOldRayValues	S
+TranscendentalSyntax.ScopedElementaryUnification	P	root
+TranscendentalSyntax.ScopedGroundUnification	P	root
+TranscendentalSyntax.ScopedPrefixFusionDual	S
+TranscendentalSyntax.ScopedReification	S
+TranscendentalSyntax.ScopedUnifierReification	S
+TranscendentalSyntax.SourceDualDescent	S
+TranscendentalSyntax.SourceInstanceDiagramTransport	S
+TranscendentalSyntax.SourceInstancePortBridge	S
+TranscendentalSyntax.Syntax	P	root
+TranscendentalSyntax.TracedRetainedSourceRays	S
+TranscendentalSyntax.UnderlyingEquations	P	root
+Calibration.AlphaCounterexamples	C
+Calibration.ContractionSourceLabels	C
+Calibration.DerivedStageDiagram	C
+Calibration.DualitySubstitutionCounterexample	C
+Calibration.Examples	C
+Calibration.ExternalOpenPairFixture	C
+Calibration.HyperexecutionSelectionGate	C
+Calibration.MatchableVsExecutable	C
+Calibration.OneEdgeSubjectiveDiagram	C
+Calibration.OpenVariablePrincipalRepresentativeFixture	C
+Calibration.Paper2022OccurrenceExperiment	C
+Calibration.Paper2022TwoStepRepeatedFixture	C
+Calibration.PrincipalDualityCounterexample	C
+Calibration.ReinsertedChainDiagram	C
+Calibration.RepeatedOccurrenceFreeRays	C
+Calibration.SaturationExamples	C
+Calibration.SpaceToSpacePair	C
+Calibration.StageTwoResidual	C
+Experiments.ActiveColourErasure	X
+Experiments.ColouredResidualRealisation	X
+Experiments.ContextualSharingCounterexample	X
+Experiments.DynamicPortExposure	X
+Experiments.Paper2022AlphaDescent	X
+Experiments.Paper2022AlphaExperiment	X
+Experiments.PolarityOrientationExample	X
+Experiments.SelectiveColourErasure	X
+Experiments.SpaceToSpaceCandidate	X
