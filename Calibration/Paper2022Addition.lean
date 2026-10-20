@@ -380,10 +380,10 @@ private def arithmeticSolution : V → Nat → ScopedTerm σ V :=
     else if v = 3 ∧ x = 0 then closed four
     else .var v x
 
-/-- Check each actual source-occurrence equation; the proof uses the
-graph's true linked rays, not a substituted external equation list. -/
 set_option linter.unusedSimpArgs false
 
+/-- Check each actual source-occurrence equation; the proof uses the
+graph's true linked rays, not a substituted external equation list. -/
 theorem arithmeticSolution_solves :
     ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
       ScopedEquation.Satisfied arithmeticSolution (δ.underlyingEquation e) := by
