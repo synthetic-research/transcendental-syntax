@@ -150,6 +150,47 @@ theorem axiomVehicle_exists_of_wellFormed
     mapM_some_of_each p.axioms (p.withoutCuts.axiomStar?) h
   exact ⟨stars, by simpa only [axiomVehicle?, withoutCuts] using hstars⟩
 
+/-- Every successful mapM execution retains the number of input
+link occurrences, even when distinct link occurrences have equal
+formula or ray values. -/
+private theorem mapM_loop_length {α β : Type}
+    (xs : List α) (f : α → Option β) :
+    ∀ (acc out : List β),
+      List.mapM.loop f xs acc = some out →
+      out.length = xs.length + acc.length := by
+  induction xs with
+  | nil =>
+      intro acc out h
+      simp [List.mapM.loop] at h
+      subst out
+      simp
+  | cons x xs ih =>
+      intro acc out h
+      cases hf : f x with
+      | none =>
+          simp [List.mapM.loop, hf] at h
+      | some y =>
+          have htail :
+              List.mapM.loop f xs (y :: acc) = some out := by
+            simpa [List.mapM.loop, hf] using h
+          have hlen := ih (y :: acc) out htail
+          simp only [List.length_cons] at hlen ⊢
+          omega
+
+/-- Success of axiom-vehicle translation preserves axiom-occurrence
+multiplicity, as indexed positions in the resulting list. -/
+theorem axiomVehicle_length
+    (p : ProofStructure n) (stars : List (ComputationalStar n))
+    (h : p.axiomVehicle? = some stars) :
+    stars.length = p.axioms.length := by
+  have hloop :
+      List.mapM.loop (p.withoutCuts.axiomStar?) p.axioms [] =
+        some stars := by
+    simpa [axiomVehicle?, List.mapM] using h
+  have hlen :=
+    mapM_loop_length p.axioms (p.withoutCuts.axiomStar?) [] stars hloop
+  simpa using hlen
+
 /-- One -c star per cut occurrence, with bare location terms p_v(X). -/
 def cutVehicle (p : ProofStructure n) :
     List (ComputationalStar n) :=
@@ -165,6 +206,19 @@ def computationalContent? (p : ProofStructure n) :
     Option (List (ComputationalStar n)) := do
   let axiomStars ← p.axiomVehicle?
   pure (axiomStars ++ p.cutVehicle)
+
+/-- Totality and precise star-count conservation of the complete
+symbolic computational constellation. This is a source-shaped,
+occurrence-indexed construction, not an execution simulation. -/
+theorem computationalContent_complete_of_wellFormed
+    (p : ProofStructure n) (hWF : p.WellFormed = true) :
+    ∃ stars, p.computationalContent? = some stars ∧
+      stars.length = p.axioms.length + p.cuts.length := by
+  obtain ⟨ax, hax⟩ := p.axiomVehicle_exists_of_wellFormed hWF
+  refine ⟨ax ++ p.cutVehicle, ?_, ?_⟩
+  · simp [computationalContent?, hax]
+  · have hlen := p.axiomVehicle_length ax hax
+    simp [cutVehicle, hlen]
 
 /-- The axiom vehicle does not change merely by adding/removing cut
 links: its addresses are computed in the cut-free structure. -/
