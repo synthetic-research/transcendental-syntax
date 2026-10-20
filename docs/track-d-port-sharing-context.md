@@ -1,0 +1,151 @@
+# Track D — Portwise alpha summaries and distinguishing contexts (Issue #64)
+
+**Research gate:** #58 B1.2/D. **Evidence classification:** candidate interface falsification by source-level equation reasoning, with the accompanying Lean theorem; **not** yet a stellar-execution/orthogonality counterexample.
+
+## Specific falsifiable claim
+
+Let an interface `I` record each source ray shape up to its *own* alpha-renaming, without recording cross-ray variable equality. Is `I` sufficient to predict whether a context's simultaneously selected interaction equations have a joint solution?
+
+**Answer:** No, already in a prefix-coloured, first-order, two-link fragment.
+
+Take a source signature with selected unary colour names `p,q` and distinct neutral nullary constants `a,b,c`. Compare
+
+```
+Φ = [ +p(X), +q(X), c ]
+Ψ = [ +p(X), +q(Y), c ]
+T = [ -p(a) ] + [ -q(b) ],   a ≠ b
+```
+
+Every corresponding individual port is alpha-equivalent. In particular, `+q(X)` and `+q(Y)` are alpha-equivalent **separately**, but no *single* variable permutation of the complete star turns `Φ` into `Ψ`: `Φ` identifies the two variables, while `Ψ` does not. The candidate interface forgets this equality constraint.
+
+Choose the connected three-occurrence graph with the central star linked to the two ground test stars by its `p` and `q` rays. Both links are individually of opposite selected colour, and no port is reused. The remaining neutral `c` ray is the single local free ray. The underlying equations are:
+
+| Source | First link | Second link | Joint solution |
+|---|---|---|---|
+| `Φ` | `p(X)=p(a)` | `q(X)=q(b)` | impossible: `a≠b` |
+| `Ψ` | `p(X)=p(a)` | `q(Y)=q(b)` | `X↦a, Y↦b` |
+
+The formal source-equation theorem is in [`ContextualPortSharing.lean`](../TranscendentalSyntax/ContextualPortSharing.lean), using the existing `SourceStellar.Term` and `ScopedEquation.Satisfied`, not the legacy `FiniteModel` unifier.
+
+## Exact theorem scope
+
+The Lean file checks:
+1. Equality of the specific stars under a per-port lossy ray normalization (on each ray in this fixture there is at most one variable, hence it agrees with the intended per-ray alpha-pattern).
+2. Impossibility of a *single* scoped substitution satisfying both of the shared-variable equations.
+3. Existence of one joint substitution in the independent-variable case.
+
+This **refutes a candidate contextual interface for the observation of joint equation satisfiability**. The context is not being *defined from the interface*; it is fixed independently, by two ground opposite rays. The result does not depend on any unproved MGU algorithm or source-grammar reflection hypothesis.
+
+## Source-diagram lift — second formal result
+
+[`ContextualDiagramTest.lean`](../TranscendentalSyntax/ContextualDiagramTest.lean) now constructs **the actual three-occurrence source diagrams**, not merely their equation families. The same Boolean-parametrized ambient signature contains the central star and the two ground test stars; there are exactly two selected edges. The source calculus is unmodified.
+
+The proofs establish:
+
+| Claim | Lean declaration |
+|---|---|
+| Connected presented diagrams, with genuine dependency duality and simple ray links | `diagram` construction and `graphConnected` / `simple` |
+| Every selected ray port is used at most once | `rayInjective` |
+| Central neutral `c` is an unused **occurrence-local** port in both diagrams | `freeC`, `hasFreeC` |
+| The actual source equation on each selected edge matches the displayed `p`/`q` equation | `sourceEquationP`, `sourceEquationQ` |
+| Independent variables permit joint equations | `independentCorrect2022`, `independentCorrect2020` |
+| Shared variable makes joint equations inconsistent | `sharedNotCorrect2022`, `sharedNotCorrect2020` |
+| One explicit contrast in the same selected calculus | `fixedDiagramCorrectnessSeparation` |
+
+The source qualification matters: each diagram satisfies the literal ES2022 **simple ray-link** condition, plus the separately imposed **ray-injective** restriction of ES2020/thesis, using a nonempty local free-ray condition. The result is **still a fixed-diagram correctness difference**, not a full `Ex(Φ+T)` comparison.
+
+## Principal actualisation and saturated-diagram certification
+
+The subsequent Lean proofs (in the same source-native `ContextualDiagramTest.lean`) establish **more than local correctness**:
+
+| Checked proposition | Lean theorem |
+|---|---|
+| Exactly one free occurrence port for either diagram, the neutral central `c` | `onlyCFree`, `freePortIffC` |
+| A concrete whole-problem **principal** source substitution for the independent case | `principalIndependent`, with arbitrary-competing-solution factorisation |
+| Its source-defined principal actualisation on the actual free-ray witness is neutral `c` | `independentPrincipalActualisesC` |
+| Any α-renamed raw presentation of the same source constellation retains neutral `c` at source-star 0, position 2 | `anyPresentationC` |
+| No new edge may attach at **either endpoint orientation** of any existing diagram vertex, even for unbounded fresh occurrences | `noNewLeft`, `noNewRight` |
+| BOTH source diagrams are globally saturated in the **ray-injective** quotient | `contextualDiagramRayInjectiveSaturated false/true` |
+| One combined proof of saturation, correctness contrast and principal residual | `saturatedCorrectnessAndResidualCheckpoint` |
+
+The saturation theorem is genuinely over **all finite connected ray-injective source extensions**, not a bounded search over the three displayed occurrences. The proof uses the repository's `sourceExtension_all_presentations`, arbitrary α-renaming transport, `new_left_edge_forces_free_port`/`new_right_edge_forces_free_port`, and `incidence_complete_embedding_is_iso`. The only free port is neutral `c`, which cannot satisfy the selected-colour requirement for `Dual`.
+
+**Important domain restriction.** The existing `PermissiveSaturation.lean` establishes that the occurrence-indexed **permissive** ES2022 simple-link condition admits unbounded port reuse and has no nontrivially saturated edge diagrams. The present theorem does **not** silently repair that semantics. It concerns the explicitly selected ES2020/2026 ray-injective subtheory. The 2022 permissive model, the 2020 restriction, and the published executions must remain distinguished.
+
+## Exhaustion reduction and global dependency-edge constraints
+
+The next Lean checkpoint distinguishes **saturation of a exhibited diagram** from the strictly stronger **classification of all saturated diagram classes**.
+
+- `candidateEmbeddingIsIso`: any `DiagramEmbedding` of the exhibited candidate into an arbitrary ray-injective source diagram over the same α-quotiented ambient is a full diagram isomorphism, explicitly retaining vertex and edge incidence.
+- `candidateExtensionIsEqual`: an arbitrary quotient-level ray-injective source extension of the candidate is the **same quotient class**, even under independent raw α-presentations.
+- `ExhaustionCoverage`: the remaining independent coverage hypothesis is that **every saturated diagram class admits the candidate as a subdiagram**.
+- `uniquenessIffExhaustionCoverage`: *global uniqueness of all saturated classes is equivalent to this coverage hypothesis*. This equivalence is checked, but **coverage itself is not assumed or proved**.
+
+Two new independent negative dependency lemmas constrain that harder coverage proof:
+
+- `centreTemplateRaysNeverDual` rules out *every* dependency edge joining two copies of source template 0, even under arbitrary independent α-renamings.
+- `testTemplateRaysNeverDual` rules out *every* dependency edge joining two copies of negative ground templates 1 and 2, likewise independent of raw presentation.
+
+The Lean-checked theorem `everyDependencyEdgeCrossesCentreAndTest` proves that **every actual dependency edge has one endpoint at source label 0 and another at label 1 or 2**, in either orientation and over any raw α-presentation. [Full Lean CI verified this at `2869c70b`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39271494846).
+
+Importantly, bipartiteness alone does not finish global exhaustiveness. The later proof must use occurrence-wise ray injectivity plus degree-one test vertices to classify connected finite graphs: at most one central occurrence per connected component, up to two distinct test occurrences, and uniqueness of the fully linked saturated diagram. Any counterexample to these conditions is a valid Track D research result, not a reason to silently constrain the source further.
+
+### Arbitrary connected diagram constraints — source-native, no size bound
+
+The edge-shape theorem is now combined with source ray-injectivity and an induction on **arbitrary graph walks**, yielding several additional theorems:
+
+| Result | Formal theorem | Verification |
+|---|---|---|
+| Any negative ground test vertex has **incident degree at most one**, even if source templates recur | `arbitraryTestVertexIncidentEdgeUnique` | [CI `344888e6`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39272136292) |
+| With a centre present, **every vertex** is the centre itself or an immediately attached test vertex; no chain of other centres can exist | `arbitraryConnectedDiagramOneHopFromCentre` | [CI `b3a8ca72`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39272410332) |
+| **At most one central occurrence** in any connected ray-injective diagram | `arbitraryConnectedDiagramCentreUnique` | [CI `b3a8ca72`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39272410332) |
+| Every nonsingleton connected source diagram has a centre | `arbitraryNonSingletonDiagramHasCentre` | [CI `69f1b6dc`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39272608151) |
+| All edges touch that unique centre and use only two non-neutral rays, positions 0 or 1 | `arbitraryDiagramEveryEdgeTouchesCentre`, `edgeCentrePortPosition` | [CI `877cbbf6`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39273201902) |
+| **At most two edges** in any such arbitrary diagram, from injectivity of the map from edges to the two central ray ports | `arbitraryConnectedDiagramAtMostTwoEdges` | [CI `877cbbf6`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39273201902) |
+
+`arbitraryCentreFreeDiagramIsSingleton` additionally proves that a connected diagram with no centre is necessarily a singleton negative test star, completing the centre/no-centre shape dichotomy. [Full CI passed at `c0efc0d4`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39273472140).
+
+These are **universal theorems** over arbitrary finite connected source diagrams in the selected ray-injective fragment. They make the remaining classification finitistic *as a theorem*, rather than by imposing an experimental search cutoff.
+
+**Subsequent verified progress:** singleton and one-edge completion have since been proved, as detailed below. The remaining submitted-but-unverified step is injectivity of vertex labels for every centre-containing diagram, which would establish the complete candidate as a universal embedding target and close the saturated-class census. Output multiplicity is a separate Track B (#62) question.
+
+## Constructive completion and exact p/q source incidence
+
+Subsequent Lean-checked results now eliminate the **zero-edge** branch of the global census, not only restrict the graph shape:
+
+- `arbitrarySingletonHasNoEdges`: any one-vertex source diagram has no edge; the universal bipartite dependency theorem prohibits self-loop source labels.
+- `arbitrarySingletonEmbedding` / `singletonExtendsToCandidate`: **every** single-vertex diagram over any independently α-renamed raw presentation embeds into the complete two-edge source candidate by a genuine labelled `DiagramEmbedding`.
+- `arbitrarySingletonNotRayInjectiveSaturated`: reverse embedding would inject three distinct candidate vertices into one, which is impossible. Therefore no singleton is saturated.
+- `saturatedDiagramHasCentre` / `saturatedDiagramHasOneOrTwoEdges`: every saturated class has a centre and has **one or two** edges. [All proofs verified together in CI](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39274729008).
+- `everyDependencyEdgeHasMatchingTestPort`: source `Dual` and independent α-renaming force centre ray position 0 to match **only** negative test label 1 (p), and centre position 1 to match **only** negative test label 2 (q), in both edge orientations. [Verified with strict lint](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39275021366).
+- `oneEdgeGraphVertexSupport` / `arbitraryOneEdgeSourceLabelsInjective`: every connected one-edge graph has no extra vertices beyond that edge's endpoints, so its source-template labels are injective on graph vertices. [Verified with strict lint](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39275434783).
+
+**The one-edge completion gate is now Lean-checked and CLOSED.** `canonicalLabelVertex` maps vertices to their source labels and `canonicalCentreEdge` maps links to the corresponding centre p/q port. `canonicalRayLink` proves that this mapping preserves **every** source dependency link in either orientation, on arbitrary diagrams and independently α-renamed raw presentations. For a one-edge diagram, `arbitraryOneEdgeSourceLabelsInjective` makes the vertex map injective and the single-edge count makes the edge map injective. Hence `arbitraryOneEdgeEmbedding` provides an actual labelled source extension of every one-edge diagram to the exhibited complete diagram. Reverse embedding is impossible by the edge count, giving `arbitraryOneEdgeNotRayInjectiveSaturated`. Together with singleton elimination and the global two-edge upper bound, `saturatedDiagramHasExactlyTwoEdges` proves **every saturated restricted diagram has exactly two edges**, without imposing an experimental graph-size cutoff. [Source build, strict lint and audit CI passed on `21922434`](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39276664200).
+
+**Last structural proof step — submitted for verification:** `testEndpointMatchedEdge`, `noncentralAdjacentEndpointUnique`, and `arbitraryCentreDiagramVertexLabelsInjective` attempt to show that no two vertices of an arbitrary centre-containing ray-injective diagram share a source-template label. The canonical edge map is already verified injective. Then `arbitraryCentreEmbedding` and `arbitraryDiagramExtendsToCandidate` construct a universal labelled embedding; `globalExhaustionCoverage` and `globalSaturatedClassUnique` derive the desired saturation classification. The previous completed CI run [39278323923](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39278323923) caught two reverse-oriented indexed-ray elaboration errors; the newer branch commit explicitly rewrites those cases. **None of these new global declarations is counted as Lean-proved until current-head CI passes.** Track B's witness/output identity is a separate dependency.
+
+## Global exhaustion and source-observation status — final CI pending
+
+The already verified source theorems are stronger than mere saturation of two exhibited witnesses: **every** connected ray-injective diagram has no more than two edges, every singleton source diagram has a proper extension to the candidate, every one-edge connected source diagram also has such an extension, and hence **every saturated class has exactly two edges**, with no arbitrary graph-size cutoff. The remaining precise source-theorem gate is the general vertex-label injectivity and quotient-level exhaustion described immediately above.
+
+The current branch also **proposes** a weaker, explicit contextual observation that does not choose an execution-output counting policy:
+
+`HasCorrectSaturatedSourceDiagram share := ∃ d : RayInjectiveDiagram ..., RayInjectiveSaturated d ∧ d.val.correct2022`.
+
+Under the proposed `globalSaturatedClassUnique`, the independent centre `[+p(X),+q(Y),c]` has a correct saturated class whereas the shared centre `[+p(X),+q(X),c]` has no correct saturated class when both are tested with `[-p(a)] + [-q(b)]`. The matching interface predicate is the **lossy per-ray renaming** `lossyPortwiseShape`: it normalizes the variables of each ray separately, thereby losing cross-port variable sharing. `sourceCentresHaveSameLossyPortwiseShape` and `lossyPortwiseSummaryNotAdequateForSourceObservation` state the equality and distinction in one source-qualified theorem. **These additions await current-head Lean verification**; they are not claimed as completed experimental evidence.
+
+**A general non-factorization formulation (new, pending CI):** `sourceObservationCannotFactorThroughLossyPortwiseShape` states that there is **no predicate** `predict : Star σ 3 → Prop` such that, for both boolean choices of cross-port sharing, `HasCorrectSaturatedSourceDiagram share ↔ predict (lossyPortwiseShape (centre share))`. The proof uses only equality of the lossy shape plus differing source observations, and keeps the fixed ground context explicit. This upgrades the proposed interface counterexample from a pairwise mismatch to a universally quantified impossibility of deciding that restricted observation from the lossy summary alone. The theorem and its upstream global census are **not yet Lean-verified** on the current branch; full CI is required. It is not a claim that all boundary summaries are inadequate or that cross-port sharing is a sufficient complete interface.\n\n**Observation scope:** existence of a correct saturated diagram is *not* the ES2022 execution family `Ex`, the value-support of actualisation, an output-occurrence count, or any of `⊥fin`, `⊥1`, `⊥R`. Even if global class uniqueness and the source observation pass CI, Track B #62 must fix and justify witness-class, actualisation-output and possible history/template-symmetry quotients before translating the result into paper-level orthogonality. The source restriction is explicitly 2020-inspired occurrence-wise ray injectivity; it is *not* ES2022's permissive simple-ray-link superclass.
+
+[PR #69](https://github.com/synthetic-research/transcendental-syntax/pull/69) remains draft, and [Issue #64](https://github.com/synthetic-research/transcendental-syntax/issues/64) / [Issue #58](https://github.com/synthetic-research/transcendental-syntax/issues/58) remain open until their qualified exit criteria are met.
+
+## Source and noninterference contract
+
+- Eng–Seiller 2022, §§2.2, 2.11, 2.16, 2.21–2.23: raw finite stars, dual rays, diagrams and edge equations.
+- Eng–Seiller 2020, Definition 18 and Notation 19: ray-injective occurrence incidence and occurrence-local free rays.
+- #58 canonical contract; #30 source-version discrepancies; #17 theorem provenance.
+- Source expressions are **objective-prefix**. No nested colours or thesis §49.50 colour-exposure semantics are needed.
+- Not modifying SourceStellar core, Track A fusion, Track B output identity or Track C MLL.
+
+## Falsification lesson
+
+The first lower bound on a compositional mathematical interface is **cross-port variable-sharing information**, in addition to individually visible rays. This supports retaining scoped constraints/provenance during interaction; it does not establish an optimal interface, dependent judgments, or the mathematical foundations of Synthetic.

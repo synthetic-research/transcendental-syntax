@@ -1,5 +1,7 @@
 import Calibration.AlphaCounterexamples
 import Calibration.ContractionSourceLabels
+import Calibration.ContextualDiagramTest
+import Calibration.ContextualPortSharing
 import Calibration.DerivedStageDiagram
 import Calibration.DualitySubstitutionCounterexample
 import Calibration.Examples

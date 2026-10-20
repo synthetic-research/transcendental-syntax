@@ -83,6 +83,8 @@ TranscendentalSyntax.TracedRetainedSourceRays	S
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
 Calibration.ContractionSourceLabels	C
+Calibration.ContextualDiagramTest	C
+Calibration.ContextualPortSharing	C
 Calibration.DerivedStageDiagram	C
 Calibration.DualitySubstitutionCounterexample	C
 Calibration.Examples	C
