@@ -144,17 +144,8 @@ def activePresented (first : Bool) :
   presentation := ⟨graph, activeGraphMap first⟩
   connected := (diagram true).diagram.connected
   rayLinksSimple := by
-    change SimpleRayLinks
-      (⟨graph, activeGraphMap first⟩ :
-        DiagramPresentation activeRaw activeColours)
-    constructor
-    · intro e
-      have hz : e = (0 : Fin 1) := Fin.ext (by have bound := e.isLt; change e.val < 1 at bound; omega)
-      subst e
-      cases first <;> decide
-    · intro e f h
-      have hef : e = f := Fin.ext (by have he := e.isLt; have hf := f.isLt; change e.val < 1 at he; change f.val < 1 at hf; omega)
-      exact False.elim (h hef)
+    cases first <;> decide
+
 
 /-- Both diagrams have one actual, selected-colour link and two
 distinct source labels, with a neutral free ray left over. -/
@@ -164,16 +155,7 @@ def activeDiagram (first : Bool) :
 
 theorem activeDiagram_templateSimple (first : Bool) :
     TemplateSimpleRayLinks (activeDiagram first).diagram.presentation := by
-  change TemplateSimpleRayLinks
-    (⟨graph, activeGraphMap first⟩ :
-      DiagramPresentation activeRaw activeColours)
-  constructor
-  · intro e
-    have he : e = (0 : Fin 1) := Fin.ext (by have hb := e.isLt; change e.val < 1 at hb; omega)
-    subst e
-    cases first <;> decide
-  · intro e f h
-    have he : e = f := Fin.ext (by have hb := e.isLt; have hc := f.isLt; change e.val < 1 at hb; change f.val < 1 at hc; omega)
-    exact False.elim (h he)
+  cases first <;> decide
+
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
