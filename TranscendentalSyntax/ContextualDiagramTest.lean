@@ -1433,4 +1433,36 @@ theorem arbitraryConnectedDiagramCentreUnique (share : Bool)
     rw [hv] at ht
     rcases ht with h | h <;> cases h
 
+
+/-- A walk between distinct vertices must use at least one edge.
+This is independent of any finiteness cutoff. -/
+private theorem walkBetweenDistinctVerticesHasEdge
+    (g : FiniteMultigraph)
+    {u v : Fin g.vertexCount}
+    (w : FiniteMultigraph.Walk g u v)
+    (hne : u ≠ v) : Nonempty (Fin g.edgeCount) := by
+  cases w with
+  | refl _ => exact False.elim (hne rfl)
+  | step e _ _ => exact ⟨e⟩
+
+/-- Any connected source diagram having at least two vertices must
+contain a positive central occurrence. It cannot consist entirely
+of the negative one-port tests. -/
+theorem arbitraryNonSingletonDiagramHasCentre (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (u v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hne : u ≠ v) :
+    ∃ root : Fin ε.diagram.presentation.graph.vertexCount,
+      ε.diagram.presentation.map.vertex root = 0 := by
+  obtain ⟨e⟩ :=
+    walkBetweenDistinctVerticesHasEdge ε.diagram.presentation.graph
+      (ε.diagram.connected.2 u v) hne
+  rcases everyDependencyEdgeCrossesCentreAndTest share ε e with h | h
+  · refine ⟨ε.diagram.presentation.graph.source e, ?_⟩
+    rw [← ε.diagram.presentation.map.preservesSource e]
+    exact h.1
+  · refine ⟨ε.diagram.presentation.graph.target e, ?_⟩
+    rw [← ε.diagram.presentation.map.preservesTarget e]
+    exact h.1
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
