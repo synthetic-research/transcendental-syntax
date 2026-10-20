@@ -138,8 +138,7 @@ theorem ground_templateSimple_saturated_uses_both_kinds
   have hdiff : e0 ≠ e1 := by
     intro h
     have hv := congrArg Fin.val h
-    have h01 : (0 : Nat) = 1 := by simpa [e0, e1] using hv
-    omega
+    simp [e0, e1] at hv
   have hinj := templateSimple_edgeKind_injective δ hs
   have hneq : templateEdgeKind δ e0 ≠ templateEdgeKind δ e1 :=
     fun h => hdiff (hinj h)
