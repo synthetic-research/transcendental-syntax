@@ -437,11 +437,13 @@ resource accounting separately from the cut-step constructor. -/
 example : multiplicativeCut.WellFormed = true := by decide
 example : multiplicativeReduced.WellFormed = true := by decide
 
+set_option maxRecDepth 8192
+
 /-- A full switching check for the nontrivial multiplicative cut fixture. -/
-set_option maxRecDepth 8192 in
 theorem multiplicativeCut_correctMIX : multiplicativeCut.CorrectMIX = true := by decide
-set_option maxRecDepth 8192 in
 theorem multiplicativeReduced_correctMIX : multiplicativeReduced.CorrectMIX = true := by decide
+
+set_option maxRecDepth 1000
 
 /-- Independently specified cut reduction preserves the displayed
 conclusion occurrences in this atomic-redex fixture. -/
