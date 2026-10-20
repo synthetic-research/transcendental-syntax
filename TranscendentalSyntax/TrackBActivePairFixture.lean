@@ -278,11 +278,15 @@ def activePrincipal (first : Bool) :
   substitution := ScopedTerm.identitySubst
   solves := by
     intro e
-    cases first <;>
-      change ScopedEquation.Satisfied
+    cases first
+    · change ScopedEquation.Satisfied
         ScopedTerm.identitySubst
         ((activeDiagram false).underlyingEquation e)
-    all_goals rfl
+      rfl
+    · change ScopedEquation.Satisfied
+        ScopedTerm.identitySubst
+        ((activeDiagram true).underlyingEquation e)
+      rfl
   principal := by
     intro η _
     refine ⟨η, ?_⟩
