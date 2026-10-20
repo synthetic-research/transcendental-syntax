@@ -1,5 +1,7 @@
 import TranscendentalSyntax.DiagramQuotient
 import TranscendentalSyntax.RayDuality
+import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.DiagramCorrectness
 
 /-!
 # ES2022 Example 2.9 / Figure 11(c): genuine two-recursion 2+2 diagram
