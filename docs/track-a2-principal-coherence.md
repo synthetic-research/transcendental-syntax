@@ -113,3 +113,61 @@ Its solution equality and its **universal factorization property** are Lean-chec
 **Logical boundary:** The equality `τ(newFusedTerm) = τ(newLocalTerm)` occurs in the **ambient new term algebra**. The constructed `newFusedTerm` need not be a ray in the actual fused source star, let alone a *free* ray. This is therefore a no-go result for **global inversion of τ**, *not* a source-level counterexample to reverse **principal free-output factorization** or to the published fusion–actualisation equality. These stronger results remain unproved and unrefuted here.
 
 **Next Gate A2 question:** Specify the support of the *actual principal free-ray family*, including correlations among multiple outputs, and prove a restricted reverse factorization or produce a counterexample witnessed by **real free-ray occurrences**. Never quotient away repeated occurrences or the output family’s sharing structure simply to regain invertibility.
+
+
+## Exact fused normal forms and joint output behaviour (new, Lean-verified)
+
+This continuation establishes a strictly stronger positive result, not merely another proof of the ambient noninjectivity obstruction.
+
+### 1. An exact canonical projector
+
+Write `τ = paper2022ScopeBack δ e₀ u` and `S = paper2022OldReembed δ e₀`. Their checked equation is `τ ∘ S = id`, whereas `S ∘ τ ≠ id` in general. Define `P = S ∘ τ` on the actual contracted graph's coloured, occurrence-scoped term algebra.
+
+The new `Paper2022OutputNormalForm.lean` proves **without an extra diagram-correctness hypothesis**:
+
+- `paper2022ScopeProject_back`: `τ(P(t)) = τ(t)`.
+- `paper2022ScopeProject_idempotent`: `P(P(t)) = P(t)`.
+- `paper2022ScopeProject_kernel`: `τ(a)=τ(b) ↔ P(a)=P(b)`.
+- `paper2022ScopeProject_fixed_iff_reembedded`: `P(t)=t ↔ ∃old, S(old)=t`.
+- `paper2022ScopeBack_injective_on_fixed`: scope-back *is* injective on these fixed points.
+
+Thus the kernel quotient has a **canonical fully coloured representative** in the fused source vertex. It does **not** collapse free-port indices, and the ambient scope map is still not globally invertible.
+
+### 2. Exact fully coloured principal free-output instance IN NEW SCOPE
+
+With the original source hypotheses (objective-prefix, ray-injective, correct2022), selected-edge principal `u`, old remainder principal `r`, and a separately chosen new whole-diagram principal `ν`, `paper2022Principal_actualisation_fusedNormalForm` proves there is ONE common new substitution `μ` so that for **all actual free ports** `p`, with `q = portIso.forward p`:
+
+```text
+subst μ (ν.actualisation q)
+  = S((afterEquationFusion δ e₀ u r).actualisation p).
+```
+
+Unlike the previous common-instance theorem, **no scope-back evaluation is needed on the equation itself**. The proof uses the explicit new residual edge transport and the genuine new principal solution's universal factorization, not a postulated output equality.
+
+Code theorem passed [Lean CI 39274849237](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39274849237), at `bb37fc38b4531fd72aba56ce3de28d83a183cfe1`.
+
+### 3. Bidirectional JOINT substitution behaviour ON canonical reembedded families
+
+The new `Paper2022JointInstanceNormalForm.lean` proves `paper2022Reembed_subst_decode`: evaluating an arbitrarily post-substituted fused reembedding through `τ` is the same as applying a **single induced old-scope substitution** to the original coloured term.
+
+Consequently, `paper2022Reembedded_jointInstances_iff` proves, for **arbitrary output index types** `I` and two whole families `f,g : I → oldTerm`:
+
+```text
+(∃ old θ, ∀i, θ(f(i)) = g(i))
+  ↔
+(∃ new μ, ∀i, μ(S(f(i))) = S(g(i))).
+```
+
+This is a *genuine two-way, joint, fully coloured substitution-closure correspondence*, preserving output sharing and repeated occurrence indices **inside S's image**, despite τ's ambient noninjectivity. It does not assume `I` finite.
+
+Combining that theorem with the source principal fused-normal-form result, `paper2022Principal_jointBehaviour_inclusion` proves: **every joint output valuation realizable from the old completed principal output family, when reembedded with S, is jointly realizable from the unspecialised new principal output family.** Only ONE common substitution is used for the entire indexed family.
+
+Both the bidirectional normal-form theorem and this source-wide inclusion passed [Lean CI 39275350195](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39275350195), commit `5ad994217654cc7d8eaa9839703ae2949f0e4af7`.
+
+### 4. The exact missing arrow
+
+None of the above proves that **every** joint observation of the un-specialised `ν.actualisation` can be represented, via `S`, by an old principal output observation. In other words, we have inclusion of **old joint behaviours** (in canonical new-scope encoding) into the new principal family, but NOT the reverse inclusion or a full bijective behaviour theorem. The formal obstruction to globally inverting `τ` is compatible with the bidirectional `S`-supported theorem.
+
+To close Gate A2, prove reverse joint-behaviour inclusion under a *specified target scope/correspondence*, or exhibit a minimal real free-output-supported counterexample. The newly merged `SourceJointActualisationBehaviour.lean` (independent Track B/D work) provides an appropriate same-diagram simultaneous-substitution observation predicate; this A2 development preserves that distinction and does not quietly equate independent marginals.
+
+This remains a **source-qualified** result, not unrestricted ES2022 Theorem 2.25, not execution-witness/multiplicity equivalence, and not an unconditional finite MGU existence theorem.
