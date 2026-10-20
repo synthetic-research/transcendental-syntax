@@ -67,4 +67,32 @@ theorem templateSimple_oneLink_embedding_is_iso
   · intro v e _
     exact ⟨t, heq e⟩
 
+/-- In a connected graph, a vertex partition that every edge
+preserves must be constant on the whole graph. This is the generic
+graph-theoretic passage from *no cross-colour dependency edges* to
+*no connected diagram can span two colour components*. -/
+theorem connected_partition_invariant
+    (g : FiniteMultigraph) (hc : g.Connected)
+    (P : Fin g.vertexCount → Prop)
+    (hedge : ∀ e : Fin g.edgeCount,
+      P (g.source e) ↔ P (g.target e))
+    (u v : Fin g.vertexCount) : P u ↔ P v := by
+  have walk_forward {a b : Fin g.vertexCount}
+      (w : g.Walk a b) (ha : P a) : P b := by
+    induction w with
+    | refl _ => exact ha
+    | step e adjacent tail ih =>
+        apply ih
+        rcases adjacent with h | h
+        · have hstart : P (g.source e) := h.1 ▸ ha
+          exact h.2.symm ▸ (hedge e).mp hstart
+        · have hstart : P (g.target e) := h.1 ▸ ha
+          exact h.2.symm ▸ (hedge e).mpr hstart
+  constructor
+  · intro hu
+    exact walk_forward (hc.2 u v) hu
+  · intro hv
+    exact walk_forward (hc.2 v u) hv
+
+
 end TranscendentalSyntax.SourceStellar
