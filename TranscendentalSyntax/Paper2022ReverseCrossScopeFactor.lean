@@ -1,4 +1,5 @@
-import TranscendentalSyntax.Paper2022JointInstanceNormalForm
+import TranscendentalSyntax.PrincipalUnification
+import TranscendentalSyntax.Paper2022ActualisationScopeTransport
 
 /-!
 # Track A2 — precise source reconstruction criterion for reverse outputs

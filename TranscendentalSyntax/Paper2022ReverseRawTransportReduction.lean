@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Paper2022ForwardScopeReconstruction
+import TranscendentalSyntax.Paper2022ReverseReconstructionCriterion
 
 /-!
 # Track A2 — source-local sufficient theorem for reverse principal outputs

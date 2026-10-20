@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022ReverseReconstructionCriterion
+import TranscendentalSyntax.Paper2022PrincipalInstanceBridge
 
 /-!
 # Track A2 — genuine old-variable interpretation in new source scopes

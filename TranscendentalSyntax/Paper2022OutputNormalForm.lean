@@ -1,5 +1,4 @@
 import TranscendentalSyntax.Paper2022RetainedEdgeScopeTransport
-import TranscendentalSyntax.Paper2022ReverseScopeObstruction
 
 /-!
 # Track A2 — canonical normalization of principal free-ray instances
