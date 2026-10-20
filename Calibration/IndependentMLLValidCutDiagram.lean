@@ -305,6 +305,71 @@ theorem rayInjective : DiagramRayInjective δ := by
       all_goals have bad := h1.trans h0.symm
       all_goals cases bad
 
+/-- The unused second ray of the first axiom is an actual free
+ray OCCURRENCE of this source diagram, not just a term of the
+independently translated reduct. -/
+theorem firstFreePort :
+    FreePort δ (⟨(0 : Fin 3), 1⟩ : RayPort graph) := by
+  constructor
+  · refine ⟨alphaClassOfRaw plus0.toSource, rfl, ?_⟩
+    decide
+  · rintro ⟨e, he⟩
+    change Fin 2 at e
+    have heq : e = 0 ∨ e = 1 := by
+      have hb := e.isLt
+      change e.val < 2 at hb
+      by_cases h : e.val = 0
+      · exact Or.inl (Fin.ext h)
+      · exact Or.inr (Fin.ext (by omega))
+    rcases heq with rfl | rfl
+    · change
+        ((⟨(0 : Fin 3), 0⟩ : RayPort graph) =
+           (⟨(0 : Fin 3), 1⟩ : RayPort graph) ∨
+         (⟨(2 : Fin 3), 0⟩ : RayPort graph) =
+           (⟨(0 : Fin 3), 1⟩ : RayPort graph)) at he
+      rcases he with h | h <;> cases h
+    · change
+        ((⟨(1 : Fin 3), 0⟩ : RayPort graph) =
+           (⟨(0 : Fin 3), 1⟩ : RayPort graph) ∨
+         (⟨(2 : Fin 3), 1⟩ : RayPort graph) =
+           (⟨(0 : Fin 3), 1⟩ : RayPort graph)) at he
+      rcases he with h | h <;> cases h
+
+/-- The second axiom's surviving ray is separately free. Equal ray
+values would still not identify these different graph-vertex ports. -/
+theorem secondFreePort :
+    FreePort δ (⟨(1 : Fin 3), 1⟩ : RayPort graph) := by
+  constructor
+  · refine ⟨alphaClassOfRaw plus1.toSource, rfl, ?_⟩
+    decide
+  · rintro ⟨e, he⟩
+    change Fin 2 at e
+    have heq : e = 0 ∨ e = 1 := by
+      have hb := e.isLt
+      change e.val < 2 at hb
+      by_cases h : e.val = 0
+      · exact Or.inl (Fin.ext h)
+      · exact Or.inr (Fin.ext (by omega))
+    rcases heq with rfl | rfl
+    · change
+        ((⟨(0 : Fin 3), 0⟩ : RayPort graph) =
+           (⟨(1 : Fin 3), 1⟩ : RayPort graph) ∨
+         (⟨(2 : Fin 3), 0⟩ : RayPort graph) =
+           (⟨(1 : Fin 3), 1⟩ : RayPort graph)) at he
+      rcases he with h | h <;> cases h
+    · change
+        ((⟨(1 : Fin 3), 0⟩ : RayPort graph) =
+           (⟨(1 : Fin 3), 1⟩ : RayPort graph) ∨
+         (⟨(2 : Fin 3), 1⟩ : RayPort graph) =
+           (⟨(1 : Fin 3), 1⟩ : RayPort graph)) at he
+      rcases he with h | h <;> cases h
+
+/-- The two free port witnesses have different occurrence identities. -/
+theorem residualPortsDistinct :
+    (⟨(0 : Fin 3), 1⟩ : RayPort graph) ≠
+      (⟨(1 : Fin 3), 1⟩ : RayPort graph) := by
+  decide
+
 /-- One source-separated, checked atomic C2 calibration: the redex is
 switching-correct MLL, admits a genuine independent cut step, has the
 exact reified computational input and output, and supplies a connected,
