@@ -1,5 +1,4 @@
 import TranscendentalSyntax.TrackBActivePairFixture
-import TranscendentalSyntax.TrackBGroundSourceNormalization
 
 /-!
 ## Active two-colour ground source: rigidity under every α-presentation
