@@ -1,7 +1,9 @@
 import TranscendentalSyntax.Actualisation
 
 /-!
-# Study 54 — elementary principal unification in the ACTUAL scoped syntax
+# Elementary principal unification in the ACTUAL scoped syntax
+
+Originally Study 54.
 
 Unlike the binary address terms in FiniteModel/PrincipalUnifier.lean,
 these terms use the source signature's arbitrary dependent arities

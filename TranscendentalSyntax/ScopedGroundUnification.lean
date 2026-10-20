@@ -1,7 +1,9 @@
 import TranscendentalSyntax.ScopedElementaryUnification
 
 /-!
-# Study 54 — ground and mixed ground/variable singleton MGUs
+# Ground and mixed ground/variable singleton MGUs
+
+Originally Study 54.
 
 For arbitrary source signatures, including function symbols of
 arbitrary finite arity, a term with NO scoped variables is invariant

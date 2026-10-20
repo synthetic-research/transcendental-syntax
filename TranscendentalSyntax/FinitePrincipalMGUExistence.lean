@@ -3,7 +3,9 @@ import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.Correctness
 
 /-!
-# Study 53: mathematical principal unification of finite equation families
+# Mathematical principal unification of finite equation families
+
+Originally Study 53.
 
 The mathematical (not executable) first-order unification statement
 for ONE solvable equation is separated from the already-checked

@@ -1,12 +1,15 @@
 import TranscendentalSyntax.ContractionOccurrenceStars
 
 /-!
-Scratch check for the #30 update. Every substituted untouched ray of
-the occurrence-expanded constellation is a substitution instance of
-its original template ray, and `Dual` is closed downward under
-substitution at either endpoint once the original rays carry selected
-colours. So relabelling untouched vertices back to their templates
-keeps every residual edge `Dual`, with no stability or α condition.
+# Duality descends from substitution instances
+
+Every substituted untouched ray of the occurrence-expanded
+constellation is a substitution instance of its original template ray
+(`substitutedOccurrence_ray_instance`). Once the original rays carry
+selected colours, `Dual` is closed downward under substitution at
+either endpoint (`dual_of_subst`). So relabelling untouched vertices
+back to their templates keeps every residual edge `Dual`, with no
+stability or α condition.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.SourceDualDescent

@@ -1,11 +1,16 @@
 import TranscendentalSyntax.Fusion
 
 /-!
-Scratch check for the review of PRs #39–#42: outside the variables of
-its own equation, a `ScopedEquation.PrincipalUnifier` can only rename
-variables injectively. Hence substituting an untouched diagram
-occurrence by the selected principal unifier yields a renamed copy of
-its star, never a genuinely specialised one.
+# Principal unifiers only rename variables outside their equation
+
+Outside the variables of its own equation, a
+`ScopedEquation.PrincipalUnifier` can only rename variables, and does
+so injectively. Hence substituting an untouched diagram occurrence by
+the selected principal unifier yields a renamed copy of its star,
+never a genuinely specialised one.
+
+Free rays and actualisation at untouched vertices need this after one
+contraction step (#58 A2).
 -/
 
 namespace TranscendentalSyntax.SourceStellar.PrincipalOutsideRenaming

@@ -5,7 +5,9 @@ import TranscendentalSyntax.ContractionFinIndexTotal
 import TranscendentalSyntax.Paper2022FusionEmbedding
 
 /-!
-# Study 51: first actualisation square at the literal 2022 Φ+φ source
+# An actualisation square at the literal 2022 Φ+φ source
+
+Originally Study 51.
 
 There is an important distinction between the new fused star's
 SELECTED-EDGE substitution and the PRINCIPAL GLOBAL solution of the
