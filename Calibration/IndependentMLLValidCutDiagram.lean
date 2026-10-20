@@ -1740,41 +1740,33 @@ private theorem edgeToComplete_preservesLink
     have he : edgeToComplete ε e = 0 := by
       simp [edgeToComplete, hSrc]
     exact Or.inl ⟨by
-      simp [hvs, he, hLeft, presentation, graph,
-        edgeMap, link0, DiagramPresentation.leftPort],
+      simp_all [presentation, graph, graphMap, edgeMap, link0, link1],
       by
-      simp [hvt, he, hRight, presentation, graph,
-        edgeMap, link0, DiagramPresentation.rightPort]⟩
+      simp_all [presentation, graph, graphMap, edgeMap, link0, link1]⟩
   · have hvs := hSource 2 hSrc (by decide)
     have hvt := hTarget 0 hTgt (by decide)
     have he : edgeToComplete ε e = 0 := by
       simp [edgeToComplete, hTgt]
     exact Or.inr ⟨by
-      simp [hvs, he, hLeft, presentation, graph,
-        edgeMap, link0, DiagramPresentation.rightPort],
+      simp_all [presentation, graph, graphMap, edgeMap, link0, link1],
       by
-      simp [hvt, he, hRight, presentation, graph,
-        edgeMap, link0, DiagramPresentation.leftPort]⟩
+      simp_all [presentation, graph, graphMap, edgeMap, link0, link1]⟩
   · have hvs := hSource 1 hSrc (by decide)
     have hvt := hTarget 2 hTgt (by decide)
     have he : edgeToComplete ε e = 1 := by
       simp [edgeToComplete, hSrc, hTgt]
     exact Or.inl ⟨by
-      simp [hvs, he, hLeft, presentation, graph,
-        edgeMap, link1, DiagramPresentation.leftPort],
+      simp_all [presentation, graph, graphMap, edgeMap, link0, link1],
       by
-      simp [hvt, he, hRight, presentation, graph,
-        edgeMap, link1, DiagramPresentation.rightPort]⟩
+      simp_all [presentation, graph, graphMap, edgeMap, link0, link1]⟩
   · have hvs := hSource 2 hSrc (by decide)
     have hvt := hTarget 1 hTgt (by decide)
     have he : edgeToComplete ε e = 1 := by
       simp [edgeToComplete, hSrc, hTgt]
     exact Or.inr ⟨by
-      simp [hvs, he, hLeft, presentation, graph,
-        edgeMap, link1, DiagramPresentation.rightPort],
+      simp_all [presentation, graph, graphMap, edgeMap, link0, link1],
       by
-      simp [hvt, he, hRight, presentation, graph,
-        edgeMap, link1, DiagramPresentation.leftPort]⟩
+      simp_all [presentation, graph, graphMap, edgeMap, link0, link1]⟩
 
 /-- Every connected ray-injective source diagram embeds as a
 labelled occurrence/port-preserving subdiagram of the independently
@@ -1785,8 +1777,10 @@ def anyRayInjectiveEmbedsComplete
     (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
     (hi : DiagramRayInjective ε) :
     DiagramEmbedding ε δ where
-  vertex := ⟨vertexToComplete ε,
-    anyRayInjectiveVertexLabels_injective ε hi⟩
+  vertex := ⟨vertexToComplete ε, by
+    intro u v h
+    apply anyRayInjectiveVertexLabels_injective ε hi
+    exact congrArg Fin.val h⟩
   edge := ⟨edgeToComplete ε,
     edgeToComplete_injective ε hi⟩
   starLabel := by
@@ -2071,12 +2065,7 @@ theorem restrictedSaturated_unique
       ⟨anyRayInjectiveEmbedsComplete ε hi⟩⟩
   have back := hd restrictedDiagram ext
   obtain ⟨δ₀, ε₀, hOld, hNew, ⟨f⟩⟩ := back
-  have iso : Nonempty (DiagramOverIso δ₀ ε₀) := by
-    have injectiveOld : DiagramRayInjective δ₀ := by
-      have h : (sourceDiagramOf δ₀).rayInjective := by
-        rw [hOld]
-        exact restrictedDiagram.property
-      exact h
+  have iso : Nonempty (DiagramOverIso δ ε₀) := by
     obtain ⟨b⟩ : Nonempty (DiagramEmbedding δ δ₀) :=
       sourceExtension_all_presentations
         (sourceExtension_refl (sourceDiagramOf δ)) δ δ₀ rfl hOld
@@ -2092,9 +2081,9 @@ theorem restrictedSaturated_unique
   obtain ⟨isomorphism⟩ := iso
   calc
     d.val = sourceDiagramOf ε₀ := hNew.symm
-    _ = sourceDiagramOf δ₀ :=
+    _ = sourceDiagramOf δ :=
       (sourceDiagram_eq_of_iso isomorphism).symm
-    _ = restrictedDiagram.val := hOld
+    _ = restrictedDiagram.val := rfl
 
 /-- The free-port proofs can be packaged as genuine indexed
 source free-ray witnesses, including exact raw star lookup and ray
