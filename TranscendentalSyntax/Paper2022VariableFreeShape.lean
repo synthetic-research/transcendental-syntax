@@ -426,8 +426,8 @@ theorem DiagramOver.PrincipalProblemSolution.externalPair_all_of_variableForms_d
             hleft hright (by
               intro hpairs
               apply hne
-              have hv : v = w := hpairs.1
-              have hx : x = y := hpairs.2
+              have hp : v = w ∧ x = y := Prod.mk.inj hpairs
+              obtain ⟨hv, hx⟩ := hp
               subst w
               subst y
               exact hleft.trans hright.symm) a b
