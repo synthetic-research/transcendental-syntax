@@ -783,6 +783,153 @@ theorem freePort_unique_pair (p : RayPort graph) (hp : FreePort δ p) :
     p = ⟨(0 : Fin 3), 1⟩ ∨ p = ⟨(1 : Fin 3), 1⟩ :=
   (freePort_iff p).mp hp
 
+/-- No ray-injective source extension can introduce a NEW edge whose
+source is an old diagram vertex. A new edge would consume one of the
+two old free positive ports (source graph lemma); its other ray is
+still in the SAME alpha-quotient input constellation and therefore
+cannot be source-Dual to that free positive ray. -/
+private theorem extensionLeftEdgeIsOld
+    {ε : DiagramOver (quotientOfRaw Φ) computationalSelected}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hSrc : ε.diagram.presentation.graph.source e =
+      f.vertex.forward v) :
+    ∃ t, f.edge.forward t = e := by
+  by_contra hn
+  have hNew : ∀ t, f.edge.forward t ≠ e := by
+    intro t ht
+    exact hn ⟨t, ht⟩
+  have hf := new_left_edge_forces_free_port f hi v e hSrc hNew
+  have hc := (freePort_iff
+    (⟨v, (ε.diagram.presentation.leftPort e).position⟩ :
+      RayPort graph)).mp hf
+  have hv : v = (0 : Fin 3) ∨ v = (1 : Fin 3) := by
+    rcases hc with h0 | h1
+    · exact Or.inl (congrArg RayPort.vertex h0)
+    · exact Or.inr (congrArg RayPort.vertex h1)
+  have hp :
+      (ε.diagram.presentation.map.edge e).left.index.val = 1 := by
+    rcases hc with h0 | h1
+    · exact congrArg RayPort.position h0
+    · exact congrArg RayPort.position h1
+  let rayEdge := ε.diagram.presentation.map.edge e
+  have hIndex : rayEdge.source = v.val := by
+    calc
+      rayEdge.source =
+          ε.diagram.presentation.map.vertex
+            (ε.diagram.presentation.graph.source e) :=
+        ε.diagram.presentation.map.preservesSource e
+      _ = ε.diagram.presentation.map.vertex (f.vertex.forward v) := by
+        rw [hSrc]
+      _ = δ.diagram.presentation.map.vertex v :=
+        (f.starLabel v).symm
+      _ = v.val := rfl
+  have hStar : rayEdge.source = 0 ∨ rayEdge.source = 1 := by
+    rw [hIndex]
+    rcases hv with h0 | h1
+    · exact Or.inl (congrArg Fin.val h0)
+    · exact Or.inr (congrArg Fin.val h1)
+  have hForbidden :=
+    (freePortNoDualInAnyPresentation ε
+      rayEdge.source rayEdge.left hStar hp
+      rayEdge.target rayEdge.right).1
+  exact hForbidden rayEdge.dual
+
+/-- Symmetric gate for the target end of a new edge. The source's
+Dual witness is ordered, so this uses the proved REVERSE-orientation
+matching obstruction rather than implicitly reversing that witness. -/
+private theorem extensionRightEdgeIsOld
+    {ε : DiagramOver (quotientOfRaw Φ) computationalSelected}
+    (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hDst : ε.diagram.presentation.graph.target e =
+      f.vertex.forward v) :
+    ∃ t, f.edge.forward t = e := by
+  by_contra hn
+  have hNew : ∀ t, f.edge.forward t ≠ e := by
+    intro t ht
+    exact hn ⟨t, ht⟩
+  have hf := new_right_edge_forces_free_port f hi v e hDst hNew
+  have hc := (freePort_iff
+    (⟨v, (ε.diagram.presentation.rightPort e).position⟩ :
+      RayPort graph)).mp hf
+  have hv : v = (0 : Fin 3) ∨ v = (1 : Fin 3) := by
+    rcases hc with h0 | h1
+    · exact Or.inl (congrArg RayPort.vertex h0)
+    · exact Or.inr (congrArg RayPort.vertex h1)
+  have hp :
+      (ε.diagram.presentation.map.edge e).right.index.val = 1 := by
+    rcases hc with h0 | h1
+    · exact congrArg RayPort.position h0
+    · exact congrArg RayPort.position h1
+  let rayEdge := ε.diagram.presentation.map.edge e
+  have hIndex : rayEdge.target = v.val := by
+    calc
+      rayEdge.target =
+          ε.diagram.presentation.map.vertex
+            (ε.diagram.presentation.graph.target e) :=
+        ε.diagram.presentation.map.preservesTarget e
+      _ = ε.diagram.presentation.map.vertex (f.vertex.forward v) := by
+        rw [hDst]
+      _ = δ.diagram.presentation.map.vertex v :=
+        (f.starLabel v).symm
+      _ = v.val := rfl
+  have hStar : rayEdge.target = 0 ∨ rayEdge.target = 1 := by
+    rw [hIndex]
+    rcases hv with h0 | h1
+    · exact Or.inl (congrArg Fin.val h0)
+    · exact Or.inr (congrArg Fin.val h1)
+  have hForbidden :=
+    (freePortNoDualInAnyPresentation ε
+      rayEdge.target rayEdge.right hStar hp
+      rayEdge.source rayEdge.left).2
+  exact hForbidden rayEdge.dual
+
+/-- The source-valid atomic cut diagram as a member of the
+independently defined restricted (ray-injective) diagram domain. -/
+def restrictedDiagram :
+    RayInjectiveDiagram (quotientOfRaw Φ) computationalSelected :=
+  ⟨sourceDiagramOf δ, rayInjective⟩
+
+/-- ACTUAL RESTRICTED SATURATION of the switching-correct atomic
+MLL cut diagram. For any ray-injective extension, every new edge
+would have to cross one of the two unused positive axiom ports. The
+source's exact duality and rigid location constraints prohibit both
+edge orientations, EVEN AFTER arbitrary independent alpha-renaming
+of all occurrence-local variables. Therefore every extension
+embedding is an isomorphism, hence the quotient diagram is maximal
+in the explicitly restricted ray-injective source domain.
+
+This does NOT prove permissive structural saturation (indeed that
+fails), a unique execution candidate, a fused output star, or any
+execution witness multiplicity. -/
+theorem restrictedSaturated : RayInjectiveSaturated restrictedDiagram := by
+  intro next hExtension
+  obtain ⟨old, new, hOld, hNew, ⟨f₀⟩⟩ := hExtension
+  have hInjective : DiagramRayInjective new := by
+    have h : (sourceDiagramOf new).rayInjective := by
+      rw [hNew]
+      exact next.property
+    exact h
+  obtain ⟨f⟩ : Nonempty (DiagramEmbedding δ new) :=
+    sourceExtension_all_presentations
+      hExtension δ new rfl hNew
+  obtain ⟨iso⟩ := incidence_complete_embedding_is_iso f
+    (extensionLeftEdgeIsOld f hInjective)
+    (extensionRightEdgeIsOld f hInjective)
+  have heq : next.val = restrictedDiagram.val := by
+    calc
+      next.val = sourceDiagramOf new := hNew.symm
+      _ = sourceDiagramOf δ := (sourceDiagram_eq_of_iso iso).symm
+      _ = restrictedDiagram.val := rfl
+  change SourceExtension next.val restrictedDiagram.val
+  rw [← heq]
+  exact sourceExtension_refl next.val
+
 /-- The free-port proofs can be packaged as genuine indexed
 source free-ray witnesses, including exact raw star lookup and ray
 position—not just coincidentally equal ray expressions. -/
