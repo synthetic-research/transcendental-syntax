@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Paper2022PrincipalInstanceBridge
+import TranscendentalSyntax.RepeatedOccurrenceFreeRays
 
 /-!
 # Track A2: The new-to-old scope map is NOT an alpha-isomorphism
@@ -124,5 +125,25 @@ theorem DiagramOver.paper2022ScopeBack_no_global_reverse
         (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u) b) :=
           congrArg (ScopedTerm.changeScopes κ) hab
     _ = b := hκ b
+
+/-- The published three-occurrence, two-edge, connected and
+ray-injective source fixture has a genuinely untouched vertex after
+selecting edge 0. Thus ANY mathematically principal unifier of that
+selected underlying source edge gives a noninjective back map.
+
+The fixture has repeated source templates. This is NOT a claim about
+non-equivalence of its two principal *output families*. -/
+theorem RepeatedOccurrenceFreeRays.selectedFirst_scopeBack_not_injective
+    (u : ScopedEquation.PrincipalUnifier
+      (RepeatedOccurrenceFreeRays.δ.underlyingEquation (0 : Fin 2))) :
+    ¬ Function.Injective
+      (ScopedTerm.changeScopes
+        (RepeatedOccurrenceFreeRays.δ.paper2022ScopeBack (0 : Fin 2) u)) := by
+  let old : {v : Fin RepeatedOccurrenceFreeRays.δ.diagram.presentation.graph.vertexCount //
+      v ≠ RepeatedOccurrenceFreeRays.δ.diagram.presentation.graph.source (0 : Fin 2) ∧
+      v ≠ RepeatedOccurrenceFreeRays.δ.diagram.presentation.graph.target (0 : Fin 2)} :=
+    ⟨(2 : Fin 3), by decide⟩
+  exact RepeatedOccurrenceFreeRays.δ.paper2022ScopeBack_not_injective
+    (0 : Fin 2) u old 0
 
 end TranscendentalSyntax.SourceStellar
