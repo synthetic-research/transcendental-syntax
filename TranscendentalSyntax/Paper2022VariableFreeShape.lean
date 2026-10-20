@@ -451,6 +451,7 @@ forcing any constructor at a variable. -/
 theorem principal_global_variableValued :
     ScopedTerm.VariableValued
       RepeatedOccurrenceFreeRays.principal.substitution := by
+  classical
   intro v x
   change ScopedTerm.VariableForm
     (if v = (0 : Fin 3) ∧ x = 0 then
