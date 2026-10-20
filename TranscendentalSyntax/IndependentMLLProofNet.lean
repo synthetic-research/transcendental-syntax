@@ -215,6 +215,12 @@ even though the stored representation chooses an endpoint order. -/
 def hasUndirectedEdge (es : List (Edge n)) (a b : Fin n) : Bool :=
   es.contains (a, b) || es.contains (b, a)
 
+/-- The stored endpoint order does not affect undirected incidence. -/
+theorem hasUndirectedEdge_symm (es : List (Edge n)) (a b : Fin n) :
+    hasUndirectedEdge es a b = hasUndirectedEdge es b a := by
+  simp only [hasUndirectedEdge]
+  exact Bool.or_comm _ _
+
 /-- Remove exactly one edge with the specified unordered endpoints. -/
 def eraseUndirectedEdge (es : List (Edge n)) (a b : Fin n) :
     List (Edge n) :=
