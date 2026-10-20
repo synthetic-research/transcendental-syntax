@@ -161,6 +161,30 @@ theorem mismatched_locations_not_dual {n : Nat}
     omega
   exact hv (Fin.ext hval)
 
+/-- Exact source matching classification for the computational
+axiom-versus-root-cut interface: an addressed +c axiom ray can match
+a -c root-cut ray if and only if they name the *same* source
+conclusion occurrence. The path itself is arbitrary, because its
+prefix may be assigned to the independently freshened cut variable.
+
+This is a one-ray existence criterion only, not a certified
+stellar diagram or a statement about joint matching of all rays. -/
+theorem path_root_dual_iff_same_location {n : Nat}
+    (v w : Fin n) (path : PathTerm) :
+    SourceStellar.Dual computationalSelected
+      (ComputationalPolarity.positive.colourSource
+        (⟨v, path⟩ : LocatedPathTerm n))
+      (ComputationalPolarity.negative.colourSource
+        (⟨w, .root⟩ : LocatedPathTerm n)) ↔
+      v = w := by
+  constructor
+  · intro h
+    by_contra hne
+    exact mismatched_locations_not_dual v w hne path .root h
+  · intro h
+    subst w
+    exact matching_path_to_root_dual v path
+
 /-- The source is not allowed to conflate X of two different star
 occurrences merely because each template uses local variable 0. -/
 theorem independent_template_variables {m : Nat}
