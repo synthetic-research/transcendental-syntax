@@ -1740,33 +1740,41 @@ private theorem edgeToComplete_preservesLink
     have he : edgeToComplete ε e = 0 := by
       simp [edgeToComplete, hSrc]
     exact Or.inl ⟨by
-      rw [hvs, hLeft, he],
+      rw [hvs, hLeft, he]
+      rfl,
       by
-      rw [hvt, hRight, he]⟩
+      rw [hvt, hRight, he]
+      rfl⟩
   · have hvs := hSource 2 hSrc (by decide)
     have hvt := hTarget 0 hTgt (by decide)
     have he : edgeToComplete ε e = 0 := by
       simp [edgeToComplete, hTgt]
     exact Or.inr ⟨by
-      rw [hvs, hLeft, he],
+      rw [hvs, hLeft, he]
+      rfl,
       by
-      rw [hvt, hRight, he]⟩
+      rw [hvt, hRight, he]
+      rfl⟩
   · have hvs := hSource 1 hSrc (by decide)
     have hvt := hTarget 2 hTgt (by decide)
     have he : edgeToComplete ε e = 1 := by
       simp [edgeToComplete, hSrc, hTgt]
     exact Or.inl ⟨by
-      rw [hvs, hLeft, he],
+      rw [hvs, hLeft, he]
+      rfl,
       by
-      rw [hvt, hRight, he]⟩
+      rw [hvt, hRight, he]
+      rfl⟩
   · have hvs := hSource 2 hSrc (by decide)
     have hvt := hTarget 1 hTgt (by decide)
     have he : edgeToComplete ε e = 1 := by
       simp [edgeToComplete, hSrc, hTgt]
     exact Or.inr ⟨by
-      rw [hvs, hLeft, he],
+      rw [hvs, hLeft, he]
+      rfl,
       by
-      rw [hvt, hRight, he]⟩
+      rw [hvt, hRight, he]
+      rfl⟩
 
 /-- Every connected ray-injective source diagram embeds as a
 labelled occurrence/port-preserving subdiagram of the independently
