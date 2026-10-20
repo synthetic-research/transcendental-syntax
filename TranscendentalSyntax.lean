@@ -68,3 +68,4 @@ import TranscendentalSyntax.TrackBTemplateExactCensus
 import TranscendentalSyntax.TrackBTemplateFanFreePort
 
 import TranscendentalSyntax.TrackBTemplateQualifiedFibre
+import TranscendentalSyntax.TrackBTemplateFreeCorrespondence
