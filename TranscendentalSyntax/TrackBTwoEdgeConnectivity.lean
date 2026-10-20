@@ -69,11 +69,9 @@ theorem connected_two_edges_share_endpoint
         · exact Or.inr ht
         · exact Or.inl ht
       · subst e
-        have hu' : u = g.source e₁ ∨ u = g.target e₁ := by
-          rcases adjacent with ⟨hs, _⟩ | ⟨ht, _⟩
-          · exact Or.inl hs
-          · exact Or.inr ht
-        exact False.elim (noCommon u hu hu')
+        rcases adjacent with ⟨hs, _⟩ | ⟨ht, _⟩
+        · exact False.elim (noCommon _ hu (Or.inl hs))
+        · exact False.elim (noCommon _ hu (Or.inr ht))
   have last : g.source e₁ = g.source e₀ ∨
       g.source e₁ = g.target e₀ :=
     walkStay (hc.2 (g.source e₀) (g.source e₁)) (Or.inl rfl)
