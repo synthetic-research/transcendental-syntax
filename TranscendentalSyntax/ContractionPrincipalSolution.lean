@@ -3,7 +3,7 @@ import TranscendentalSyntax.ContractionIteration
 import TranscendentalSyntax.ContractionFreePorts
 
 /-!
-# Principal solutions of the actual 2022 Φ+φ residual
+# Principal solutions of the contracted diagram over Φ+φ
 
 Originally Study 53.
 

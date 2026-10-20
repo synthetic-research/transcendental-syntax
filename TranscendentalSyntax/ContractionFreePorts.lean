@@ -7,10 +7,10 @@ import TranscendentalSyntax.ScopedUnifierReification
 import TranscendentalSyntax.FusionCanonical
 
 /-!
-# Free ports of the residual
+# Free ports of the contracted diagram
 
-Free ray occurrences of the residual over Φ+φ correspond exactly to those of
-the old diagram (`contractEdgeFreePortIso`). Fused-endpoint and untouched
+Free ray occurrences of the step's diagram over Φ+φ (`contractEdge`)
+correspond exactly to those of the old diagram (`contractEdgeFreePortIso`). Fused-endpoint and untouched
 free rays survive, and no new free ray appears.
 
 This module merges `Paper2022FusedFreePort`, `Paper2022UntouchedFreePorts`, `ContractionFreePorts` (batch 3 of the

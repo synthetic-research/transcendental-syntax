@@ -3,10 +3,10 @@ import TranscendentalSyntax.ContractionCarrierFreeRays
 import TranscendentalSyntax.ContractionResidual
 
 /-!
-# Decoding the ports of the residual
+# Decoding the ports of the contracted diagram
 
-On the residual over Φ+φ, the port decoder maps each new ray position back to
-its old occurrence port. Each available position decodes to an available
+On the step's diagram over Φ+φ (`contractEdge`), the port decoder maps each
+new ray position back to its old occurrence port. Each available position decodes to an available
 old port, decoding is injective where it is defined, and no position
 decodes to a port the selected edge consumed. `CanonicalPortDecoder` defines
 the decoder itself.
