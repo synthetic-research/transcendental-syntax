@@ -2592,7 +2592,11 @@ private theorem testEndpointMatchedEdge (share : Bool)
             else (ε.diagram.presentation.map.edge e).right.index.val) = 0
           by_cases h : d.source = 0
           · exact False.elim (hnot h)
-          · simpa [h] using hp
+          · have hh : (ε.diagram.presentation.map.edge e).source ≠ 0 := h
+            change (if (ε.diagram.presentation.map.edge e).source = 0 then
+              (ε.diagram.presentation.map.edge e).left.index.val else
+              (ε.diagram.presentation.map.edge e).right.index.val) = 0
+            simpa [hh] using hp
       · right
         constructor
         · rw [← he, ← ε.diagram.presentation.map.preservesSource e]
@@ -2608,7 +2612,11 @@ private theorem testEndpointMatchedEdge (share : Bool)
             else (ε.diagram.presentation.map.edge e).right.index.val) = 1
           by_cases h : d.source = 0
           · exact False.elim (hnot h)
-          · simpa [h] using hq
+          · have hh : (ε.diagram.presentation.map.edge e).source ≠ 0 := h
+            change (if (ε.diagram.presentation.map.edge e).source = 0 then
+              (ε.diagram.presentation.map.edge e).left.index.val else
+              (ε.diagram.presentation.map.edge e).right.index.val) = 1
+            simpa [hh] using hq
     · have hv0 : ε.diagram.presentation.map.vertex v = 0 := by
         rw [← he, ← ε.diagram.presentation.map.preservesTarget e]
         exact ht0
