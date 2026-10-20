@@ -229,4 +229,77 @@ theorem activePairSourceClassesDistinct :
   · simp [h0] at hv
 
 
+/-- Each active link consumes its centre's selected ray but leaves
+its uncoloured neutral a ray unused. -/
+theorem activeNeutralFree (first : Bool) :
+    FreePort (activeDiagram first) ⟨(0 : Fin 2), 0⟩ := by
+  constructor
+  · refine ⟨alphaClassOfRaw
+      (⟨2, activePositiveStar first⟩ : RawStar activeSignature), ?_, ?_⟩
+    · cases first <;> rfl
+    · change (0 : Nat) < 2
+      decide
+  · rintro ⟨e, he⟩
+    have hn : ∀ e : Fin (activeDiagram first).diagram.presentation.graph.edgeCount,
+        (activeDiagram first).diagram.presentation.leftPort e ≠
+          ⟨(0 : Fin 2), 0⟩ ∧
+        (activeDiagram first).diagram.presentation.rightPort e ≠
+          ⟨(0 : Fin 2), 0⟩ := by
+      cases first <;> decide
+    rcases he with he | he
+    · exact (hn e).1 he
+    · exact (hn e).2 he
+
+def activeNeutralRay (first : Bool) :
+    IndexedRay activeRaw (if first then 0 else 2) := by
+  cases first
+  · exact {
+      count := 2
+      star := activePositiveStar false
+      found := by simp [activeRaw]
+      index := 0 }
+  · exact {
+      count := 2
+      star := activePositiveStar true
+      found := by simp [activeRaw]
+      index := 0 }
+
+def activeNeutralWitness (first : Bool) :
+    (activeDiagram first).FreeRayWitness where
+  port := ⟨(0 : Fin 2), 0⟩
+  ray := activeNeutralRay first
+  position_eq := rfl
+  free := activeNeutralFree first
+
+/-- Identity unification is principal for each selected, ground
+one-edge equation: both underlying colour-erased heads coincide. -/
+def activePrincipal (first : Bool) :
+    (activeDiagram first).PrincipalProblemSolution where
+  substitution := ScopedTerm.identitySubst
+  solves := by
+    intro e
+    cases first <;>
+      change ScopedEquation.Satisfied
+        ScopedTerm.identitySubst
+        ((activeDiagram false).underlyingEquation e)
+    all_goals rfl
+  principal := by
+    intro η _
+    refine ⟨η, ?_⟩
+    intro v x
+    rfl
+
+/-- Under either active selected colour head, the remaining neutral
+ground ray is the same after principal actualisation. -/
+theorem activePrincipalActualisesNeutral (first : Bool) :
+    (activePrincipal first).actualiseAt
+      (activeNeutralWitness first) =
+    ScopedTerm.fromTerm (0 : Fin 2) activeNeutral := by
+  cases first <;>
+    change ScopedTerm.subst ScopedTerm.identitySubst
+      (ScopedTerm.fromTerm (0 : Fin 2) activeNeutral) =
+      ScopedTerm.fromTerm (0 : Fin 2) activeNeutral
+  all_goals exact ScopedTerm.subst_identity _
+
+
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
