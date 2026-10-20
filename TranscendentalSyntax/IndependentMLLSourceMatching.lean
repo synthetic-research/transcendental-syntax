@@ -185,6 +185,35 @@ theorem path_root_dual_iff_same_location {n : Nat}
     subst w
     exact matching_path_to_root_dual v path
 
+/-- Distinct left and right address routes both admit the SAME
+negative root-cut ray as an individual source Dual match.
+
+This is the precise obstruction to inferring deterministic diagram
+choice from ray-level Dual alone: the two mathematical derivations
+of duality use potentially different substitutions. No claim of
+simultaneous/joint solvability is made. -/
+theorem branching_root_cut_has_two_candidate_matches {n : Nat}
+    (v : Fin n) :
+    SourceStellar.Dual computationalSelected
+      (ComputationalPolarity.positive.colourSource
+        (⟨v, .left .root⟩ : LocatedPathTerm n))
+      (ComputationalPolarity.negative.colourSource
+        (⟨v, .root⟩ : LocatedPathTerm n)) ∧
+    SourceStellar.Dual computationalSelected
+      (ComputationalPolarity.positive.colourSource
+        (⟨v, .right .root⟩ : LocatedPathTerm n))
+      (ComputationalPolarity.negative.colourSource
+        (⟨v, .root⟩ : LocatedPathTerm n)) := by
+  exact ⟨matching_path_to_root_dual v (.left .root),
+         matching_path_to_root_dual v (.right .root)⟩
+
+/-- These are genuinely different *syntactic address routes* even
+though both separately match the same negative root-cut template. -/
+theorem left_right_addresses_distinct :
+    (PathTerm.left PathTerm.root) ≠
+      (PathTerm.right PathTerm.root) := by
+  decide
+
 /-- The source is not allowed to conflate X of two different star
 occurrences merely because each template uses local variable 0. -/
 theorem independent_template_variables {m : Nat}
