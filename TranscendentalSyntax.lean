@@ -151,3 +151,4 @@ import TranscendentalSyntax.ExternalGroundJointObservation
 
 import TranscendentalSyntax.ExternalOpenPairObservations
 import TranscendentalSyntax.ContextualPortSharing
+import TranscendentalSyntax.ContextualDiagramTest
