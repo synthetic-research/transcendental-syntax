@@ -241,4 +241,24 @@ theorem secondResidualRay :
     plus1.toSource.2 (1 : Fin 2) =
       reductStar.toSource.2 (1 : Fin 2) := rfl
 
+/-- One source-separated, checked atomic C2 calibration: the redex is
+switching-correct MLL, admits a genuine independent cut step, has the
+exact reified computational input and output, and supplies a connected,
+jointly solvable source diagram whose two unused axiom rays equal the
+two raw rays of the translated reduct.
+
+This conjunction is NOT an execution theorem: principality, diagram
+saturation, fusion/actualisation, multiplicity and witness equality
+remain separate proof obligations. -/
+theorem independentAtomicCutSourceGate :
+    Examples.axiomCut.CorrectMLL = true ∧
+    CutStep Examples.axiomCut Examples.axiomCutReduced ∧
+    Examples.axiomCut.sourceComputational? = some Φ ∧
+    δ.correct2022 ∧
+    Examples.axiomCutReduced.sourceComputational? = some Φreduced ∧
+    plus0.toSource.2 (1 : Fin 2) = reductStar.toSource.2 (0 : Fin 2) ∧
+    plus1.toSource.2 (1 : Fin 2) = reductStar.toSource.2 (1 : Fin 2) := by
+  exact ⟨correctMLL, cutStep, originalSource, correct2022,
+    reducedSource, firstResidualRay, secondResidualRay⟩
+
 end TranscendentalSyntax.IndependentMLL.ValidAtomicCutDiagram
