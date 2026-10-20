@@ -525,6 +525,41 @@ theorem actualisationSecond (u : δ.PrincipalProblemSolution) :
   exact congrArg (ScopedTerm.subst u.substitution)
     (congrArg (ScopedTerm.fromTerm (1 : Fin 3)) secondResidualRay)
 
+/-- Exhaustive ACTUALISATION census over every free source ray,
+not merely two exhibited representatives. Every output port has
+exactly one of the two independently reduced axiom-ray origins,
+and both actualisations use the SAME principal substitution.
+
+The equality is per occurrence and retains original vertex scopes;
+this is not yet stellar execution completeness or maximality. -/
+theorem actualisationCensus (u : δ.PrincipalProblemSolution)
+    (p : {p : RayPort graph // FreePort δ p}) :
+    (p.val = (⟨(0 : Fin 3), 1⟩ : RayPort graph) ∧
+      u.actualisation p =
+        ScopedTerm.subst u.substitution
+          (ScopedTerm.fromTerm (0 : Fin 3)
+            (reductStar.toSource.2 (0 : Fin 2)))) ∨
+    (p.val = (⟨(1 : Fin 3), 1⟩ : RayPort graph) ∧
+      u.actualisation p =
+        ScopedTerm.subst u.substitution
+          (ScopedTerm.fromTerm (1 : Fin 3)
+            (reductStar.toSource.2 (1 : Fin 2)))) := by
+  rcases (freePort_iff p.val).mp p.property with h | h
+  · left
+    refine ⟨h, ?_⟩
+    have heq : p =
+        (⟨⟨(0 : Fin 3), 1⟩, firstFreePort⟩ :
+          {p : RayPort graph // FreePort δ p}) := Subtype.ext h
+    rw [heq]
+    exact actualisationFirst u
+  · right
+    refine ⟨h, ?_⟩
+    have heq : p =
+        (⟨⟨(1 : Fin 3), 1⟩, secondFreePort⟩ :
+          {p : RayPort graph // FreePort δ p}) := Subtype.ext h
+    rw [heq]
+    exact actualisationSecond u
+
 /-- Under the explicit mathematical single-equation MGU existence
 contract, one principal source solution handles BOTH witnessed free
 rays simultaneously (not unrelated substitutions per residual). -/
