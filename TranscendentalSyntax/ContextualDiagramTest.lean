@@ -1049,4 +1049,103 @@ theorem testTemplateRaysNeverDual (share : Bool)
   exact mt (dual_rename_iff C t u ρ τ).mp
     (canonicalTestRaysCannotDual t u ht hu)
 
+
+/-!
+## Bipartite dependency-edge exhaustiveness for arbitrary diagrams
+
+All source-star labels are 0 (the positive centre), 1 (-p(a)),
+or 2 (-q(b)). We combine the two alpha-stable no-duality
+obstructions to classify every actual dependency edge.
+-/
+
+private theorem sourceTemplateIndexExhaustive (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (i : Nat) (hi : Occurs ε.raw i) :
+    i = 0 ∨ i = 1 ∨ i = 2 := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming (diagram share) ε
+  have hraw : renameRawConstellation ρ (ambient share) = ε.raw := by
+    simpa [diagram, presentedDiagramOver] using hρ
+  have hocc : Occurs (renameRawConstellation ρ (ambient share)) i := by
+    rw [hraw]
+    exact hi
+  by_cases h0 : i = 0
+  · exact Or.inl h0
+  by_cases h1 : i = 1
+  · exact Or.inr (Or.inl h1)
+  by_cases h2 : i = 2
+  · exact Or.inr (Or.inr h2)
+  · simp [Occurs, renameRawConstellation, ambient, h0, h1, h2] at hocc
+
+private theorem centreCentreImpossible (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (d : DependencyEdge ε.raw C)
+    (hs : d.source = 0) (ht : d.target = 0) : False := by
+  let leftRay : IndexedRay ε.raw 0 := hs ▸ d.left
+  let rightRay : IndexedRay ε.raw 0 := ht ▸ d.right
+  have hleft : leftRay.value = d.left.value :=
+    valueAfterCast ε.raw hs d.left
+  have hright : rightRay.value = d.right.value :=
+    valueAfterCast ε.raw ht d.right
+  have hnot := centreTemplateRaysNeverDual share ε leftRay rightRay
+  apply hnot
+  rw [hleft, hright]
+  exact d.dual
+
+private theorem testTestImpossible (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (d : DependencyEdge ε.raw C)
+    (hs : d.source = 1 ∨ d.source = 2)
+    (ht : d.target = 1 ∨ d.target = 2) : False :=
+  testTemplateRaysNeverDual share ε d.source d.target hs ht
+    d.left d.right d.dual
+
+/-- Complete source-calibrated edge-shape theorem: every dependency
+edge of any valid connected source diagram over this constellation
+crosses the positive centre label and one of the two negative test
+labels. Alpha representatives, repeated occurrences, edge
+orientation, graph size and correctness are unrestricted here. -/
+theorem everyDependencyEdgeCrossesCentreAndTest (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    let d := ε.diagram.presentation.map.edge e
+    (d.source = 0 ∧ (d.target = 1 ∨ d.target = 2)) ∨
+    (d.target = 0 ∧ (d.source = 1 ∨ d.source = 2)) := by
+  dsimp
+  let d := ε.diagram.presentation.map.edge e
+  have hs : d.source = 0 ∨ d.source = 1 ∨ d.source = 2 := by
+    apply sourceTemplateIndexExhaustive share ε d.source
+    have hf := d.left.found
+    simp [Occurs, hf]
+  have ht : d.target = 0 ∨ d.target = 1 ∨ d.target = 2 := by
+    apply sourceTemplateIndexExhaustive share ε d.target
+    have hf := d.right.found
+    simp [Occurs, hf]
+  by_cases hs0 : d.source = 0
+  · by_cases ht0 : d.target = 0
+    · exact False.elim (centreCentreImpossible share ε d hs0 ht0)
+    · left
+      refine ⟨hs0, ?_⟩
+      rcases ht with h | h | h
+      · exact False.elim (ht0 h)
+      · exact Or.inl h
+      · exact Or.inr h
+  · by_cases ht0 : d.target = 0
+    · right
+      refine ⟨ht0, ?_⟩
+      rcases hs with h | h | h
+      · exact False.elim (hs0 h)
+      · exact Or.inl h
+      · exact Or.inr h
+    · have hsTest : d.source = 1 ∨ d.source = 2 := by
+        rcases hs with h | h | h
+        · exact False.elim (hs0 h)
+        · exact Or.inl h
+        · exact Or.inr h
+      have htTest : d.target = 1 ∨ d.target = 2 := by
+        rcases ht with h | h | h
+        · exact False.elim (ht0 h)
+        · exact Or.inl h
+        · exact Or.inr h
+      exact False.elim (testTestImpossible share ε d hsTest htTest)
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
