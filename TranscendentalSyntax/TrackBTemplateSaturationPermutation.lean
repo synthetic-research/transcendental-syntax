@@ -103,16 +103,22 @@ theorem templateSimple_permute_iff
   · intro hs
     constructor
     · intro e he
-      apply hs.1 e
-      apply inj
-      simpa only [left, right] using he
+      have h := he
+      rw [left e, right e] at h
+      exact hs.1 e (inj h)
     · intro e f hef hpair
       apply hs.2 e f hef
       rcases hpair with ⟨hl, hr⟩ | ⟨hl, hr⟩
-      · exact Or.inl ⟨inj (by simpa only [left] using hl),
-          inj (by simpa only [right] using hr)⟩
-      · exact Or.inr ⟨inj (by simpa only [left, right] using hl),
-          inj (by simpa only [right, left] using hr)⟩
+      · have h1 := hl
+        have h2 := hr
+        rw [left e, left f] at h1
+        rw [right e, right f] at h2
+        exact Or.inl ⟨inj h1, inj h2⟩
+      · have h1 := hl
+        have h2 := hr
+        rw [left e, right f] at h1
+        rw [right e, left f] at h2
+        exact Or.inr ⟨inj h1, inj h2⟩
 
 /-- Quotient-level candidate domain: at least one displayed diagram
 of the class satisfies the literal template-index simple-link
