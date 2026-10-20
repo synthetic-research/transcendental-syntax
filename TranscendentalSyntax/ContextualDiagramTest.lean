@@ -2521,4 +2521,180 @@ theorem saturatedDiagramHasExactlyTwoEdges (share : Bool)
       share ε hone hi hs)
   · exact htwo
 
+
+/-!
+## Two-edge class completion: source labels of the test leaves
+
+At a non-central endpoint, source duality determines the canonical
+edge identity from that endpoint's source-template label. Coupled
+with centre-port injectivity, two distinct leaves cannot carry
+the same source-template label.
+-/
+
+/-- For a test vertex incident to an edge, the source label determines
+the candidate's edge coordinate. The source edge may be reversed. -/
+private theorem testEndpointMatchedEdge (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hv : ε.diagram.presentation.map.vertex v ≠ 0)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (he : ε.diagram.presentation.graph.source e = v ∨
+          ε.diagram.presentation.graph.target e = v) :
+    (ε.diagram.presentation.map.vertex v = 1 ∧
+      canonicalCentreEdge share ε e = (0 : Fin 2)) ∨
+    (ε.diagram.presentation.map.vertex v = 2 ∧
+      canonicalCentreEdge share ε e = (1 : Fin 2)) := by
+  let d := ε.diagram.presentation.map.edge e
+  rcases everyDependencyEdgeHasMatchingTestPort share ε e with
+    ⟨hs0, hcases⟩ | ⟨ht0, hcases⟩
+  · rcases he with he | he
+    · have hv0 : ε.diagram.presentation.map.vertex v = 0 := by
+        rw [← ε.diagram.presentation.map.preservesSource e, he]
+        exact hs0
+      exact False.elim (hv hv0)
+    · rcases hcases with ⟨hp, ht⟩ | ⟨hq, ht⟩
+      · left
+        constructor
+        · rw [← ε.diagram.presentation.map.preservesTarget e, he]
+          exact ht
+        · apply Fin.ext
+          change (if d.source = 0 then d.left.index.val
+            else d.right.index.val) = 0
+          simp [hs0, hp]
+      · right
+        constructor
+        · rw [← ε.diagram.presentation.map.preservesTarget e, he]
+          exact ht
+        · apply Fin.ext
+          change (if d.source = 0 then d.left.index.val
+            else d.right.index.val) = 1
+          simp [hs0, hq]
+  · rcases he with he | he
+    · rcases hcases with ⟨hp, hs⟩ | ⟨hq, hs⟩
+      · left
+        constructor
+        · rw [← ε.diagram.presentation.map.preservesSource e, he]
+          exact hs
+        · have hnot : d.source ≠ 0 := by omega
+          apply Fin.ext
+          change (if d.source = 0 then d.left.index.val
+            else d.right.index.val) = 0
+          simp [hnot, hp]
+      · right
+        constructor
+        · rw [← ε.diagram.presentation.map.preservesSource e, he]
+          exact hs
+        · have hnot : d.source ≠ 0 := by omega
+          apply Fin.ext
+          change (if d.source = 0 then d.left.index.val
+            else d.right.index.val) = 1
+          simp [hnot, hq]
+    · have hv0 : ε.diagram.presentation.map.vertex v = 0 := by
+        rw [← ε.diagram.presentation.map.preservesTarget e, he]
+        exact ht0
+      exact False.elim (hv hv0)
+
+/-- An edge has a unique non-central endpoint, even when it is
+presented in either orientation. -/
+private theorem noncentralAdjacentEndpointUnique (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (u v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hu : ε.diagram.presentation.map.vertex u ≠ 0)
+    (hv : ε.diagram.presentation.map.vertex v ≠ 0)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hue : ε.diagram.presentation.graph.source e = u ∨
+           ε.diagram.presentation.graph.target e = u)
+    (hve : ε.diagram.presentation.graph.source e = v ∨
+           ε.diagram.presentation.graph.target e = v) : u = v := by
+  have hs : ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.source e) = 0 ∨
+      ε.diagram.presentation.map.vertex
+      (ε.diagram.presentation.graph.target e) = 0 := by
+    rcases everyDependencyEdgeCrossesCentreAndTest share ε e with h | h
+    · left
+      rw [← ε.diagram.presentation.map.preservesSource e]
+      exact h.1
+    · right
+      rw [← ε.diagram.presentation.map.preservesTarget e]
+      exact h.1
+  rcases hue with hue | hue <;> rcases hve with hve | hve
+  · exact hue.symm.trans hve
+  · rcases hs with h | h
+    · exact False.elim (hu (hue ▸ h))
+    · exact False.elim (hv (hve ▸ h))
+  · rcases hs with h | h
+    · exact False.elim (hv (hve ▸ h))
+    · exact False.elim (hu (hue ▸ h))
+  · exact hue.symm.trans hve
+
+/-- If the diagram contains a centre, source-star labels are
+injective on ALL diagram vertices. Connectedness and the 2020
+ray-injective port discipline are essential: two test leaves with
+the same source label would use the same canonical p/q edge. -/
+theorem arbitraryCentreDiagramVertexLabelsInjective (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0) :
+    Function.Injective ε.diagram.presentation.map.vertex := by
+  intro u v hsame
+  by_cases hu0 : ε.diagram.presentation.map.vertex u = 0
+  · have hv0 : ε.diagram.presentation.map.vertex v = 0 := by
+      rw [← hsame]
+      exact hu0
+    exact arbitraryConnectedDiagramCentreUnique share ε hi u v hu0 hv0
+  · have hv0 : ε.diagram.presentation.map.vertex v ≠ 0 := by
+      intro hv
+      exact hu0 (hsame.trans hv)
+    have huOne := arbitraryConnectedDiagramOneHopFromCentre
+      share ε hi root hr u
+    have hvOne := arbitraryConnectedDiagramOneHopFromCentre
+      share ε hi root hr v
+    have hun : u ≠ root := by
+      intro h
+      exact hu0 (h ▸ hr)
+    have hvn : v ≠ root := by
+      intro h
+      exact hv0 (h ▸ hr)
+    rcases huOne with h | ⟨e, hue⟩
+    · exact False.elim (hun h)
+    rcases hvOne with h | ⟨f, hve⟩
+    · exact False.elim (hvn h)
+    have huIncident : ε.diagram.presentation.graph.source e = u ∨
+        ε.diagram.presentation.graph.target e = u := by
+      rcases hue with h | h
+      · exact Or.inr h.2
+      · exact Or.inl h.2
+    have hvIncident : ε.diagram.presentation.graph.source f = v ∨
+        ε.diagram.presentation.graph.target f = v := by
+      rcases hve with h | h
+      · exact Or.inr h.2
+      · exact Or.inl h.2
+    have he := testEndpointMatchedEdge share ε u hu0 e huIncident
+    have hf := testEndpointMatchedEdge share ε v hv0 f hvIncident
+    have hcanonical : canonicalCentreEdge share ε e =
+        canonicalCentreEdge share ε f := by
+      rcases he with ⟨hulabel, hueq⟩ | ⟨hulabel, hueq⟩
+      · rcases hf with ⟨hvlabel, hfeq⟩ | ⟨hvlabel, hfeq⟩
+        · exact hueq.trans hfeq.symm
+        · have hfalse : (1 : Nat) = 2 := by
+            calc
+              1 = ε.diagram.presentation.map.vertex u := hulabel.symm
+              _ = ε.diagram.presentation.map.vertex v := hsame
+              _ = 2 := hvlabel
+          cases hfalse
+      · rcases hf with ⟨hvlabel, hfeq⟩ | ⟨hvlabel, hfeq⟩
+        · have hfalse : (2 : Nat) = 1 := by
+            calc
+              2 = ε.diagram.presentation.map.vertex u := hulabel.symm
+              _ = ε.diagram.presentation.map.vertex v := hsame
+              _ = 1 := hvlabel
+          cases hfalse
+        · exact hueq.trans hfeq.symm
+    have hef : e = f :=
+      canonicalEdgeMapInjectiveOfCentre share ε hi root hr hcanonical
+    subst f
+    exact noncentralAdjacentEndpointUnique share ε u v
+      hu0 hv0 e huIncident hvIncident
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
