@@ -33,6 +33,38 @@ private def minusStar : ComputationalStar 2 :=
     first := ⟨0, .root⟩
     second := ⟨1, .root⟩ }
 
+/-- Independent MLL source structure giving *exactly* the two
+computational stars below: a single atomic axiom and a cut on the
+same two occurrences. Its switching has two parallel links and so
+is not an MLL proof net, despite satisfying the local WellFormed
+constraints. This is an intentional negative correctness control. -/
+def cyclicAxiomCut : ProofStructure 2 :=
+  { live := [0, 1]
+    label := fun v =>
+      if v.val = 0 then .pos 0 else .neg 0
+    axioms := [(0, 1)]
+    tensors := []
+    pars := []
+    cuts := [(0, 1)] }
+
+theorem cyclicAxiomCut_wellFormed :
+    cyclicAxiomCut.WellFormed = true := by
+  decide
+
+/-- The independent Danos--Regnier MLL tree test rejects the
+axiom/cut two-edge cycle. -/
+theorem cyclicAxiomCut_notCorrectMLL :
+    cyclicAxiomCut.CorrectMLL = false := by
+  decide
+
+/-- Exact star count and term values agree with the independent
+source-to-computational translation, not merely a separately
+hand-assembled source signature. -/
+theorem cyclicAxiomCut_symbolic :
+    cyclicAxiomCut.computationalContent? =
+      some [plusStar, minusStar] := by
+  decide
+
 /-- Actual objective stellar raw constellation; 0 and 1 are distinct
 star occurrence indices, not values to be identified or quotiented. -/
 def Φ : RawConstellation computationalSignature :=
@@ -191,6 +223,14 @@ theorem rayInjective : DiagramRayInjective δ := by
       all_goals have bad := h1.trans h0.symm
       all_goals cases bad
 
+
+/-- The constructed source diagram belongs to the actual
+computational-constellation translation of this independent, locally
+well-formed *but switching-incorrect* source structure. -/
+theorem cyclicAxiomCut_source :
+    cyclicAxiomCut.sourceComputational? = some Φ := by
+  simp [ProofStructure.sourceComputational?,
+    cyclicAxiomCut_symbolic, Φ]
 
 /-- A SINGLE scoped first-order substitution used for both source
 equations, with the two vertex namespaces freshly separated before
