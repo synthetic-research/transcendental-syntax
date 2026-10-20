@@ -190,3 +190,53 @@ for *every* genuine free occurrence. This is a condition on one source-variable 
 **Source-local candidate:** at old vertices on the selected edge, map `(v,x)` to the new global value of the fused-vertex coding of `u(v,x)`; at an untouched vertex `v`, map `(v,x)` to the new global value of local name `x` in the retained new vertex. This preserves variables shared across different rays at the *same occurrence* while keeping repeated old source templates independent. A formal definition, the correctness proof for every surviving equation, and a free-occurrence transport lemma remain necessary. No reverse principal-output equality or counterexample has been inferred from this proposal.
 
 This is now the **single decisive unfinished Gate A2 source obligation**, rather than a deficiency in universal principal factorization across variable supplies.
+
+
+## Forward-scope reconstruction: selected edge, free ports, and retained-edge gate
+
+The latest continuation implements a mathematically explicit 2022 **forward source interpretation**, separate from the noninjective backward scope map.
+
+### Concrete candidate and selected edge
+
+`Paper2022ForwardScopeReconstruction.lean` defines `paper2022ForwardScope`, a single map of EVERY original occurrence variable into the actual contracted variable supply:
+
+```text
+forward(v,x) =
+  S(u(v,x))             if v is one of the selected edge's endpoints;
+  var(newUntouched(v),x) otherwise.
+```
+
+This is intentionally the source-level nondeleting policy. The selected MGU is applied at the fused endpoints, whereas untouched source variables retain their original LOCAL names. The definition preserves different occurrences of repeated template stars. The module contains candidate proofs of:
+- `paper2022ForwardScope_fused`, `paper2022ForwardScope_untouched` and `paper2022ForwardScope_untouched_term`;
+- `paper2022ForwardScope_back`: `τ(forward(v,x)) = u(v,x)`; the term-level extension holds for nested fully coloured terms, with no global inverse assertion;
+- `paper2022ForwardScope_endpoint_term` and `paper2022ForwardScope_solves_selected`: the old SELECTED edge is solved before the new global solution is applied.
+
+### Reverse reduction and exact source predicates
+
+`Paper2022ReverseReconstructionCriterion.lean` now also states `paper2022Principal_reverseInstance_of_actualised_reconstruction`: a ONE coherent old-variable interpretation β into the new diagram's scope, solving every old edge equation and realizing every NEW **actualised** free-ray value, is sufficient for the uniform reverse principal-output instance. This hypothesis is weaker than equality to raw new free rays before applying ν.
+
+`Paper2022ReverseRawTransportReduction.lean` defines the actual model candidate
+```text
+β_ν(v,x) := ν(forward(v,x)),
+```
+and makes the source-local residual obligations fully explicit:
+- `Paper2022RetainedRawTransport`: for each genuinely surviving OLD graph edge, the forward map evaluates both sides of the old underlying equation to the two *actual* new residual underlying-equation sides of the corresponding edge identity;
+- `Paper2022FreeRawTransport`: for every genuine old free-ray occurrence, the forward map yields the actual new raw free-ray term under `paper2022RealFreePortIso`.
+
+Its conditional `paper2022Principal_reverseInstance_of_raw_source_transport` derives the reverse common-instance factorization from these two transport properties. No desired principal-output equality is assumed.
+
+### Exact free-output discharging (pending compilation)
+
+`Paper2022ForwardFreeRawTransport.lean` establishes the proposed raw free-ray correspondence **separately** at selected endpoints and untouched occurrences. It uses exact finite-port decoding and the pre-existing source value theorems `paper2022FusedForward_freeRayTerm` and `paper2022UntouchedForward_freeRayTerm`. No output instances are counted or conflated by source-template equality.
+
+The proposed `paper2022FreeRawTransport_source` removes the free-ray hypothesis. Consequently, `paper2022Principal_reverseInstance_of_retained_source` has only the single remaining `Paper2022RetainedRawTransport` hypothesis, apart from the already explicit 2022 source and principal-solution assumptions.
+
+### Verification and strict logical status
+
+The **only independently green result from this continuation so far** is `Paper2022ReverseCrossScopeFactor.lean`, CI [39277844122](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39277844122), which proves the cross-scope factorization of every first-order term.
+
+The reconstruction criterion and every new forward-scope, selected-edge, free-port and linked-edge reduction declaration listed above are **committed proof candidates but are NOT YET Lean-verified**. GitHub Actions has accumulated a large pending queue. The research claims and draft PR must not describe them as checked until a workflow for the final code head is green; fix any Lean diagnostics before accepting the result. Their mathematical source premises are intentionally stronger and more explicit than the published theorem.
+
+**Remaining proof after compilation:** eliminate `Paper2022RetainedRawTransport` from the final statement by proving literal transport of both actual surviving linked-edge endpoint terms under `paper2022ForwardScope`. This must use the real finite ray ports and the untouched-source policy, not a globally inverted `τ`, not the conditional theorem itself, and not a whole-problem principal output comparison used as a premise. All loop and parallel-edge identities remain in the Fin-indexed linked edge problem.
+
+Only once all these theorems are compiler-verified AND linked transport is source-derived does Gate A2 reach mutual principal-instance/joint-behaviour equivalence. The separately scoped execution-level ES2022 Theorem 2.25 and occurrence multiplicity require their own comparison.
