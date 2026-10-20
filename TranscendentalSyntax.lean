@@ -150,3 +150,4 @@ import TranscendentalSyntax.OpenVariablePrincipalRepresentativeFixture
 import TranscendentalSyntax.ExternalGroundJointObservation
 
 import TranscendentalSyntax.ExternalOpenPairObservations
+import TranscendentalSyntax.ContextualPortSharing
