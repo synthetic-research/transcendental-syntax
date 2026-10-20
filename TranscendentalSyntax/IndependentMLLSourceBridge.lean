@@ -102,6 +102,15 @@ def sourceComputationalConstellation {n : Nat}
     SourceStellar.RawConstellation computationalSignature :=
   fun k => (stars[k]?).map ComputationalStar.toSource
 
+/-- The source's countable-index constellation has EXACTLY the
+star-occurrence positions of its input list. Equality of the stars'
+term values never identifies two distinct indices. -/
+theorem sourceComputationalConstellation_occurs_iff {n : Nat}
+    (stars : List (ComputationalStar n)) (k : Nat) :
+    SourceStellar.Occurs (sourceComputationalConstellation stars) k ↔
+      k < stars.length := by
+  simp [SourceStellar.Occurs, sourceComputationalConstellation]
+
 /-- A well-formed MLL proof structure first yields its complete
 symbolic content; then the source terms are reified losslessly as
 ordered, binary source stars. Failure here reports source-side
@@ -120,6 +129,23 @@ theorem ProofStructure.sourceComputational_exists_of_wellFormed {n : Nat}
     p.computationalContent_complete_of_wellFormed hWF
   exact ⟨sourceComputationalConstellation stars,
     by simp [sourceComputational?, hstars]⟩
+
+/-- The source-typed computational translation is total, with an
+EXACT, contiguous indexed support of size axiom links plus cut links.
+This is stronger than cardinality agreement: no gaps, no quotient
+by values, and no invented extra star positions. -/
+theorem ProofStructure.sourceComputational_support_of_wellFormed {n : Nat}
+    (p : ProofStructure n) (hWF : p.WellFormed = true) :
+    ∃ Φ, p.sourceComputational? = some Φ ∧
+      ∀ k, SourceStellar.Occurs Φ k ↔
+        k < p.axioms.length + p.cuts.length := by
+  obtain ⟨stars, hstars, hlen⟩ :=
+    p.computationalContent_complete_of_wellFormed hWF
+  refine ⟨sourceComputationalConstellation stars, ?_, ?_⟩
+  · simp [sourceComputational?, hstars]
+  · intro k
+    simpa [hlen] using
+      (sourceComputationalConstellation_occurs_iff stars k)
 
 namespace SourceBridgeExamples
 
