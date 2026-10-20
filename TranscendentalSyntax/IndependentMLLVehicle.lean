@@ -1,4 +1,4 @@
-import TranscendentalSyntax.IndependentMLLAddress
+import TranscendentalSyntax.IndependentMLLAddressRank
 
 /-!
 # Computational vehicle of an independent MLL proof structure
@@ -54,6 +54,91 @@ def axiomVehicle? (p : ProofStructure n) :
     Option (List (ComputationalStar n)) :=
   let p0 := p.withoutCuts
   p0.axioms.mapM (p0.axiomStar?)
+
+/-- Select a successful check for an actual occurrence of an axiom
+link, not merely for a formula label with the same value. -/
+private theorem axiom_all_member {α : Type} (xs : List α)
+    (test : α → Bool) (x : α)
+    (hx : x ∈ xs) (hall : xs.all test = true) :
+    test x = true := by
+  induction xs with
+  | nil =>
+      simp at hx
+  | cons head tail ih =>
+      simp only [List.all_cons, Bool.and_eq_true] at hall
+      simp only [List.mem_cons] at hx
+      rcases hx with heq | htail
+      · subst x
+        exact hall.1
+      · exact ih htail hall.2
+
+/-- Linear negation preserves atomicity. -/
+private theorem isAtom_dual (f : Formula) :
+    f.dual.isAtom = f.isAtom := by
+  cases f <;> rfl
+
+/-- Both endpoints of every well-formed axiom occurrence admit source
+addresses. The proof uses the independent label check and the
+index-independent address-totality theorem. -/
+theorem axiomStar_exists_of_wellFormed
+    (p : ProofStructure n) (hWF : p.WellFormed = true)
+    (e : Edge n) (he : e ∈ p.axioms) :
+    ∃ star, p.axiomStar? e = some star := by
+  have hall : p.axioms.all (fun a =>
+      decide (a.1 ∈ p.live ∧ a.2 ∈ p.live ∧
+        (p.label a.1).isAtom = true ∧
+        p.label a.2 = (p.label a.1).dual)) = true := by
+    simp only [WellFormed, wellFormedB, Bool.and_eq_true] at hWF
+    simp_all only
+  have hprops := decide_eq_true_eq.mp
+    (axiom_all_member p.axioms _ e he hall)
+  have hl : e.1 ∈ p.live := hprops.1
+  have hr : e.2 ∈ p.live := hprops.2.1
+  have hatom : (p.label e.1).isAtom = true := hprops.2.2.1
+  have hdual : p.label e.2 = (p.label e.1).dual := hprops.2.2.2
+  have hatom' : (p.label e.2).isAtom = true := by
+    rw [hdual, isAtom_dual]
+    exact hatom
+  obtain ⟨a, ha⟩ :=
+    p.atomAddress_exists_of_wellFormed hWF e.1 hl hatom
+  obtain ⟨b, hb⟩ :=
+    p.atomAddress_exists_of_wellFormed hWF e.2 hr hatom'
+  exact ⟨{ polarity := .positive
+           first := a.encode
+           second := b.encode }, by simp [axiomStar?, ha, hb]⟩
+
+/-- For each axiom occurrence, preserve one corresponding star
+occurrence. A successful map never silently discards or merges links. -/
+private theorem mapM_some_of_each {α β : Type}
+    (xs : List α) (f : α → Option β)
+    (h : ∀ x, x ∈ xs → ∃ y, f x = some y) :
+    ∃ ys, xs.mapM f = some ys := by
+  induction xs with
+  | nil =>
+      exact ⟨[], rfl⟩
+  | cons x xs ih =>
+      obtain ⟨y, hy⟩ := h x (by simp)
+      obtain ⟨ys, hys⟩ := ih (by
+        intro z hz
+        exact h z (by simp [hz]))
+      exact ⟨y :: ys, by simp [List.mapM, hy, hys]⟩
+
+/-- All axiom occurrences translate successfully for independently
+well-formed MLL proof structures. No switching correctness,
+topological occurrence ordering or stellar execution is assumed. -/
+theorem axiomVehicle_exists_of_wellFormed
+    (p : ProofStructure n) (hWF : p.WellFormed = true) :
+    ∃ stars, p.axiomVehicle? = some stars := by
+  have h : ∀ e, e ∈ p.axioms →
+      ∃ star, p.withoutCuts.axiomStar? e = some star := by
+    intro e he
+    obtain ⟨star, hs⟩ := p.axiomStar_exists_of_wellFormed hWF e he
+    have hcut : p.withoutCuts.axiomStar? e = p.axiomStar? e := by
+      rfl
+    exact ⟨star, hcut.trans hs⟩
+  obtain ⟨stars, hstars⟩ :=
+    mapM_some_of_each p.axioms (p.withoutCuts.axiomStar?) h
+  exact ⟨stars, by simpa only [axiomVehicle?, withoutCuts] using hstars⟩
 
 /-- One -c star per cut occurrence, with bare location terms p_v(X). -/
 def cutVehicle (p : ProofStructure n) :
