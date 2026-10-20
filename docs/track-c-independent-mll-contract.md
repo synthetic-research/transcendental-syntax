@@ -35,8 +35,10 @@ For a well-labelled MLL+MIX **proof net** `R` with a cut-free normal form `S`, E
 
 Here the *vehicle* `Φ_ax` comes from axiom links and the cut constellation comes from cut links; addresses (Definitions 4.9–4.11) must distinguish atom occurrences and their left/right paths. The theorem is about **execution of the computational constellation**, not syntactic equality between two translations and not merely equality of cut-free conclusion sequents.
 
+**First source-shaped bridge:** `IndependentMLLAddress.lean` defines a partial cut-free traversal from an atomic occurrence to a conclusion occurrence, plus a reversible encoding of left/right paths into a scoped abstract `p_c(path(X))` term shape. `IndependentMLLVehicle.lean` then constructs an indexed list of +c axiom stars and -c cut stars, matching the outer shape of Definition 4.17. All terms remain in an independent reference grammar: they are **not yet actual `SourceStellar.Term` values**.
+
 **Required Lean obligations** (separately stated before proof):
-- Build an occurrence-sensitive address function on the independent labelled reference, including left/right constructors and conclusion identity.
+- Prove that the bounded address search is total and single-valued on the intended well-formed proof-structure fragment, and that it is invariant under permitted changes of proof-structure presentations. The candidate finite traversal and abstract reversible address encoding are separate, preliminary work.
 - Define the axiom vehicle, cut constellation and their combination in the chosen objective, ray-injective stellar fragment, stating any repair/restriction from #30/#58.
 - Prove a one-step simulation for independently specified `CutStep` (begin with tensor/par and atomic redexes) under explicit source well-formedness and certified-diagram assumptions.
 - Only then seek the normal-form simulation theorem, preserving the chosen execution-output carrier from Track B (#62). Do **not** identify equal-valued residual stars with equal execution occurrences by fiat.
