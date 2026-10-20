@@ -132,6 +132,35 @@ theorem tensor_progress_of_wellFormed
   exact ⟨p.tensor_left_height_progress l hlabel,
          p.tensor_right_height_progress l hlabel⟩
 
+
+/-- The independent link checker also enforces par principal labels. -/
+theorem par_label_of_wellFormed
+    (p : ProofStructure n)
+    (hWF : p.WellFormed = true)
+    (l : BinaryLink n) (hl : l ∈ p.pars) :
+    p.label l.principal =
+      .par (p.label l.left) (p.label l.right) := by
+  have hp : p.pars.all (fun k =>
+      decide (k.principal ∈ p.live ∧ k.left ∈ p.live ∧
+        k.right ∈ p.live ∧
+        p.label k.principal =
+          .par (p.label k.left) (p.label k.right))) = true := by
+    simp only [WellFormed, wellFormedB, Bool.and_eq_true] at hWF
+    simp_all only
+  have hx := all_member_true p.pars _ l hl hp
+  exact (decide_eq_true_eq.mp hx).2.2.2
+
+/-- Well-formed par premises are strictly smaller than the principal,
+independently of occurrence numbering and MLL switching choices. -/
+theorem par_progress_of_wellFormed
+    (p : ProofStructure n) (hWF : p.WellFormed = true)
+    (l : BinaryLink n) (hl : l ∈ p.pars) :
+    (p.label l.left).height < (p.label l.principal).height ∧
+    (p.label l.right).height < (p.label l.principal).height := by
+  have hlabel := par_label_of_wellFormed p hWF l hl
+  exact ⟨p.par_left_height_progress l hlabel,
+         p.par_right_height_progress l hlabel⟩
+
 end ProofStructure
 
 namespace RankExamples
