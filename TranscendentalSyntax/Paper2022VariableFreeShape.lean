@@ -654,4 +654,34 @@ theorem crossOrder_terminal_external_pair_iff_of_independent
 
 end RepeatedSourceVariableShape
 
+
+/-- A fully SOURCE-INDEXED second-stage criterion, phrased directly
+on the REAL surviving edge of the intermediate nondeleting Φ+φ
+diagram. Identical colour-preserving constructor skeletons force
+every chosen second-stage principal MGU to remain variable-valued.
+
+No formula for the particular residual vertex names, no reverse
+global old/new scope map and no assumption about second-MGU
+orientation is required. -/
+theorem DiagramOver.ObjectiveTwoStep.variable_free_of_survivor_skeleton
+    {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    {δ : DiagramOver Ψ A} {h : δ.ObjectiveFusionReady}
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀}
+    (w : δ.ObjectiveTwoStep h e₀ e₁ hne)
+    (hv₀ : ScopedTerm.VariableValued w.first.substitution)
+    (anchor : Fin w.middle.diagram.presentation.graph.vertexCount)
+    (hs :
+      let q := w.middle.underlyingEquation
+        (δ.paper2022SurvivorEdge h e₀ e₁ hne w.first)
+      ScopedTerm.VariableSkeleton q.lhs =
+        ScopedTerm.VariableSkeleton q.rhs)
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hp : ScopedTerm.VariableForm (δ.freeRayTerm p)) :
+    ScopedTerm.VariableForm
+      (w.finalDiagram.freeRayTerm (w.freePortIso.forward p)) := by
+  have hv₁ : ScopedTerm.VariableValued w.second.substitution :=
+    w.second.variableValued_of_skeletonEq anchor hs
+  exact w.variable_free_after_two_steps hv₀ hv₁ p hp
+
 end TranscendentalSyntax.SourceStellar
