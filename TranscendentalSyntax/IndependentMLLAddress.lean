@@ -35,6 +35,73 @@ structure AtomAddress (n : Nat) where
   path : List Branch
   deriving DecidableEq, Repr
 
+/-- First-order *shape* of the path argument in ES2022 Definition 4.9.
+This is independent of the stellar source signature; its constructors
+represent the path symbols l and r and the shared variable X. -/
+inductive PathTerm where
+  | variable
+  | left (tail : PathTerm)
+  | right (tail : PathTerm)
+  deriving DecidableEq, Repr
+
+namespace PathTerm
+
+/-- A root-to-atom path as nested left/right constructors. -/
+def encode : List Branch → PathTerm
+  | [] => .variable
+  | .left :: bs => .left (encode bs)
+  | .right :: bs => .right (encode bs)
+
+/-- The inverse on precisely this path-term grammar. -/
+def decode : PathTerm → List Branch
+  | .variable => []
+  | .left tail => .left :: decode tail
+  | .right tail => .right :: decode tail
+
+theorem decode_encode (bs : List Branch) :
+    decode (encode bs) = bs := by
+  induction bs with
+  | nil => rfl
+  | cons direction tail ih =>
+      cases direction <;> simp [encode, decode, ih]
+
+end PathTerm
+
+/-- Abstract source term p_c(path(X)), retaining the identity of the
+conclusion occurrence c until source-template scoping is resolved. -/
+structure LocatedPathTerm (n : Nat) where
+  conclusion : Fin n
+  argument : PathTerm
+  deriving DecidableEq, Repr
+
+namespace AtomAddress
+
+def encode (a : AtomAddress n) : LocatedPathTerm n :=
+  ⟨a.conclusion, PathTerm.encode a.path⟩
+
+end AtomAddress
+
+namespace LocatedPathTerm
+
+def decode (t : LocatedPathTerm n) : AtomAddress n :=
+  ⟨t.conclusion, PathTerm.decode t.argument⟩
+
+theorem decode_encode (a : AtomAddress n) :
+    decode (AtomAddress.encode a) = a := by
+  cases a with
+  | mk conclusion path =>
+      simp [decode, AtomAddress.encode, PathTerm.decode_encode]
+
+/-- The abstraction faithfully records occurrence identities and route
+positions; no quotient by formula label or output value is involved. -/
+theorem addressEncoding_injective :
+    Function.Injective (AtomAddress.encode (n := n)) := by
+  intro a b h
+  have h' := congrArg decode h
+  simpa [decode_encode] using h'
+
+end LocatedPathTerm
+
 namespace ProofStructure
 
 /-- The introducing connective, if any, that consumes occurrence v.
@@ -93,6 +160,12 @@ theorem atomAddress_ignoresCuts (p : ProofStructure n)
 end ProofStructure
 
 namespace AddressExamples
+
+/-- The address in Figure-26 style retains the conclusion and
+the left/right nesting, rather than only the path's length. -/
+example : (AtomAddress.encode (⟨(4 : Fin 5), [.left, .right]⟩)) =
+    ⟨(4 : Fin 5), .left (.right .variable)⟩ := by rfl
+
 
 /-- The tensor net from C1 has two atoms under the tensor conclusion
 and two atoms that are already conclusions. -/
