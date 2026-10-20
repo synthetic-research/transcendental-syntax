@@ -271,6 +271,36 @@ theorem either_first_contraction_retains_open_variable_form
       (any_first_selected_MGU_variableValued e u)
       right original_open_both.2
 
+
+/-- The only still-necessary *shape* premise for the real two-link
+fixture is a VARIABLE-VALUED solution of the NEW retained equation
+after the first actual fusion. This condition depends on the real
+middle source scope, not the old equation-list scope.
+
+Given such a solution, principality FORCES the second selected MGU
+to remain variable-valued, and both provenance-matched final outputs
+are bare variables. The hypothesis must not be silently discharged
+using old-scope MGU existence or a globally invertible scope map. -/
+theorem both_actual_final_outputs_variableForm_if_second_solvable_by_variables
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {hne : e₁ ≠ e₀}
+    (w : δ.ObjectiveTwoStep TwoStepRepeatedFixture.source_ready e₀ e₁ hne)
+    (θ : Fin w.middle.diagram.presentation.graph.vertexCount →
+       Nat → ScopedTerm _ (Fin w.middle.diagram.presentation.graph.vertexCount))
+    (hs : ScopedEquation.Satisfied θ
+      (w.middle.underlyingEquation
+        (δ.paper2022SurvivorEdge TwoStepRepeatedFixture.source_ready
+          e₀ e₁ hne w.first)))
+    (hv : ScopedTerm.VariableValued θ) :
+    ScopedTerm.VariableForm
+        (w.finalDiagram.freeRayTerm (w.freePortIso.forward left)) ∧
+    ScopedTerm.VariableForm
+        (w.finalDiagram.freeRayTerm (w.freePortIso.forward right)) := by
+  have hfirst := any_first_selected_MGU_variableValued e₀ w.first
+  have hsecond := w.second.variableValued_of_solution θ hs hv
+  exact ⟨w.variable_free_after_two_steps hfirst hsecond left original_open_both.1,
+    w.variable_free_after_two_steps hfirst hsecond right original_open_both.2⟩
+
 end RepeatedSourceVariableShape
 
 end TranscendentalSyntax.SourceStellar
