@@ -149,7 +149,7 @@ private def graphMap : GraphHomomorphism Φ computationalSelected graph where
     change Occurs
       (sourceComputationalConstellation [plus0, plus1, minus]) v.val
     exact (sourceComputationalConstellation_occurs_iff
-      [plus0, plus1, minus] v.val).2 (by simpa using v.isLt)
+      [plus0, plus1, minus] v.val).2 (by simp)
   edge := edgeMap
   preservesSource := by
     intro e
@@ -166,6 +166,7 @@ private theorem graphConnected : graph.Connected := by
   constructor
   · decide
   · intro u v
+    change Fin 3 at u v
     have split (w : Fin 3) :
         w = 0 ∨ w = 1 ∨ w = 2 := by
       have hw := w.isLt
