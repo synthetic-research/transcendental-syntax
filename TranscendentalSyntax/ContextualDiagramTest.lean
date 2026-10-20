@@ -61,7 +61,9 @@ private theorem pDual : Dual C (plusP (.var 0)) minusP := by
   simp [plusP, minusP, a, Term.subst, Term.rename,
     Term.opposite, Head.opposite]
   funext i
-  exact Fin.elim0 i
+  apply congrArg (Term.app (.plain 2))
+  funext j
+  exact Fin.elim0 j
 
 private theorem qDual (x : Nat) : Dual C (plusQ (.var x)) minusQ := by
   refine ⟨Or.inl (Or.inr rfl), Or.inl (Or.inr rfl),
@@ -69,7 +71,9 @@ private theorem qDual (x : Nat) : Dual C (plusQ (.var x)) minusQ := by
   simp [plusQ, minusQ, b, Term.subst, Term.rename,
     Term.opposite, Head.opposite]
   funext i
-  exact Fin.elim0 i
+  apply congrArg (Term.app (.plain 3))
+  funext j
+  exact Fin.elim0 j
 
 private def centrePRay (share : Bool) : IndexedRay (ambient share) 0 where
   count := 3
@@ -120,14 +124,6 @@ private abbrev graph : FiniteMultigraph := {
   target := fun e => if e.val = 0 then 1 else 2
 }
 
-/- private def graph : FiniteMultigraph where
-  vertexCount := 3
-  edgeCount := 2
-  source := fun _ => 0
-  target := fun e => if e.val = 0 then 1 else 2
-
--/
-
 private theorem graphConnected : graph.Connected := by
   constructor
   · decide
@@ -141,6 +137,7 @@ private theorem graphConnected : graph.Connected := by
           · right
             right
             apply Fin.ext
+            have hw : w.val < 3 := by simpa [graph] using w.isLt
             omega
       rcases cases with h | h | h
       · subst w
@@ -156,11 +153,17 @@ private def map (share : Bool) : GraphHomomorphism (ambient share) C graph where
   vertex := fun v => v.val
   vertexDefined := by
     intro v
-    have cases : v.val = 0 ∨ v.val = 1 ∨ v.val = 2 := by omega
+    have cases : v.val = 0 ∨ v.val = 1 ∨ v.val = 2 := by
+      have hv : v.val < 3 := by simpa [graph] using v.isLt
+      omega
     rcases cases with h | h | h <;>
       simp [Occurs, ambient, h]
   edge := fun e => if e.val = 0 then pEdge share else qEdge share
-  preservesSource := by intro e; simp [pEdge, qEdge, graph]
+  preservesSource := by
+    intro e
+    by_cases he : e.val = 0
+    · simp [graph, he, pEdge]
+    · simp [graph, he, qEdge]
   preservesTarget := by
     intro e
     by_cases h : e.val = 0
@@ -170,8 +173,47 @@ private def map (share : Bool) : GraphHomomorphism (ambient share) C graph where
 private def presentation (share : Bool) : DiagramPresentation (ambient share) C :=
   ⟨graph, map share⟩
 
+private theorem finTwoCases (x : Fin 2) : x = 0 ∨ x = 1 := by
+  by_cases h : x.val = 0
+  · exact Or.inl (Fin.ext h)
+  · right
+    apply Fin.ext
+    have bound := x.isLt
+    omega
+
+/-- Actual source occurrence ports; the relation is independent of X/Y choice. -/
+private theorem left0 (share : Bool) :
+    (presentation share).leftPort (0 : Fin 2) = ⟨(0 : Fin 3), 0⟩ := by rfl
+private theorem right0 (share : Bool) :
+    (presentation share).rightPort (0 : Fin 2) = ⟨(1 : Fin 3), 0⟩ := by rfl
+private theorem left1 (share : Bool) :
+    (presentation share).leftPort (1 : Fin 2) = ⟨(0 : Fin 3), 1⟩ := by rfl
+private theorem right1 (share : Bool) :
+    (presentation share).rightPort (1 : Fin 2) = ⟨(2 : Fin 3), 0⟩ := by rfl
+
 private theorem simple (share : Bool) : SimpleRayLinks (presentation share) := by
-  cases share <;> decide
+  constructor
+  · intro e
+    rcases finTwoCases e with he | he
+    · subst e
+      rw [left0, right0]
+      decide
+    · subst e
+      rw [left1, right1]
+      decide
+  · intro e f hne
+    rcases finTwoCases e with he | he <;>
+      rcases finTwoCases f with hf | hf
+    · exact False.elim (hne (he.trans hf.symm))
+    · subst e
+      subst f
+      rw [left0, right0, left1, right1]
+      decide
+    · subst e
+      subst f
+      rw [left0, right0, left1, right1]
+      decide
+    · exact False.elim (hne (he.trans hf.symm))
 
 private def presented (share : Bool) : PresentedDiagram (ambient share) C where
   presentation := presentation share
@@ -182,49 +224,58 @@ private def presented (share : Bool) : PresentedDiagram (ambient share) C where
 def diagram (share : Bool) : DiagramOver (quotientOfRaw (ambient share)) C :=
   presentedDiagramOver (presented share)
 
-/-- The selected links consume four different ray occurrences. -/
+/-- The two edges cannot reuse a source port in either configuration. -/
+private theorem distinctEdgePorts (share : Bool)
+    (p : RayPort graph) :
+    ¬ (PortUsedBy (diagram share) p (0 : Fin 2) ∧
+       PortUsedBy (diagram share) p (1 : Fin 2)) := by
+  rintro ⟨hp, hq⟩
+  change ((presentation share).leftPort 0 = p ∨
+      (presentation share).rightPort 0 = p) at hp
+  change ((presentation share).leftPort 1 = p ∨
+      (presentation share).rightPort 1 = p) at hq
+  rw [left0, right0] at hp
+  rw [left1, right1] at hq
+  rcases hp with hp | hp <;> rcases hq with hq | hq <;> simp_all
+
 theorem rayInjective (share : Bool) : DiagramRayInjective (diagram share) := by
   intro p e f he hf
-  have e0 : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
-    by_cases hz : e.val = 0
-    · exact Or.inl (Fin.ext hz)
-    · right; apply Fin.ext; omega
-  have f0 : f = (0 : Fin 2) ∨ f = (1 : Fin 2) := by
-    by_cases hz : f.val = 0
-    · exact Or.inl (Fin.ext hz)
-    · right; apply Fin.ext; omega
-  rcases e0 with rfl | rfl <;> rcases f0 with rfl | rfl
-  · rfl
+  rcases finTwoCases e with he0 | he1 <;>
+    rcases finTwoCases f with hf0 | hf1
+  · exact he0.trans hf0.symm
   · exfalso
-    have hdisjoint : ∀ p : RayPort graph,
-        ¬ (PortUsedBy (diagram share) p (0 : Fin 2) ∧
-           PortUsedBy (diagram share) p (1 : Fin 2)) := by
-      cases share
-      · decide
-      · decide
-    exact hdisjoint p ⟨he, hf⟩
+    subst e
+    subst f
+    exact distinctEdgePorts share p ⟨he, hf⟩
   · exfalso
-    have hdisjoint : ∀ p : RayPort graph,
-        ¬ (PortUsedBy (diagram share) p (0 : Fin 2) ∧
-           PortUsedBy (diagram share) p (1 : Fin 2)) := by
-      cases share
-      · decide
-      · decide
-    exact hdisjoint p ⟨hf, he⟩
-  · rfl
+    subst e
+    subst f
+    exact distinctEdgePorts share p ⟨hf, he⟩
+  · exact he1.trans hf1.symm
 
 /-- Neutral c at the original central star is a free occurrence port. -/
 theorem freeC (share : Bool) :
     FreePort (diagram share) ⟨(0 : Fin 3), 2⟩ := by
   constructor
-  · refine ⟨alphaClassOfRaw (⟨3, centre share⟩ : RawStar σ), ?_, by decide⟩
-    change 2 < 3
-    omega
+  · refine ⟨alphaClassOfRaw (⟨3, centre share⟩ : RawStar σ), ?_, ?_⟩
+    · rfl
+    · decide
   · rintro ⟨e, he⟩
     have noTouch : ∀ e : Fin 2,
         (diagram share).diagram.presentation.leftPort e ≠ ⟨(0 : Fin 3), 2⟩ ∧
         (diagram share).diagram.presentation.rightPort e ≠ ⟨(0 : Fin 3), 2⟩ := by
-      cases share <;> decide
+      intro e
+      rcases finTwoCases e with h | h
+      · subst e
+        change (presentation share).leftPort 0 ≠ _ ∧
+          (presentation share).rightPort 0 ≠ _
+        rw [left0, right0]
+        decide
+      · subst e
+        change (presentation share).leftPort 1 ≠ _ ∧
+          (presentation share).rightPort 1 ≠ _
+        rw [left1, right1]
+        decide
     rcases he with h | h
     · exact (noTouch e).1 h
     · exact (noTouch e).2 h
@@ -248,7 +299,12 @@ private def equationQ (share : Bool) : ScopedEquation σ V :=
 
 private theorem sourceEquationP (share : Bool) :
     (diagram share).underlyingEquation (0 : Fin 2) = equationP := by
-  cases share <;> rfl
+  cases share <;> simp [DiagramOver.underlyingEquation, diagram,
+    presentedDiagramOver, presented, presentation, map, graph,
+    pEdge, qEdge, centrePRay, centreQRay, negativePRay,
+    negativeQRay, IndexedRay.value, centre, negativeP, negativeQ,
+    plusP, plusQ, minusP, minusQ, equationP, equationQ,
+    Term.underlying, Head.underlying, ScopedTerm.fromTerm]
 
 private theorem sourceEquationQ (share : Bool) :
     (diagram share).underlyingEquation (1 : Fin 2) = equationQ share := by
@@ -258,7 +314,9 @@ private theorem groundASubst (θ : V → Nat → ScopedTerm σ V) :
     ScopedTerm.subst θ groundA = groundA := by
   apply congrArg (ScopedTerm.app (.plain 2))
   funext i
-  exact Fin.elim0 i
+  apply congrArg (Term.app (.plain 2))
+  funext j
+  exact Fin.elim0 j
 
 private theorem groundBSubst (θ : V → Nat → ScopedTerm σ V) :
     ScopedTerm.subst θ groundB = groundB := by
@@ -276,12 +334,7 @@ private def independentWitness : V → Nat → ScopedTerm σ V :=
 theorem independentCorrect2022 : (diagram false).correct2022 := by
   refine ⟨independentWitness, ?_⟩
   intro e
-  have h : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
-    by_cases hz : e.val = 0
-    · exact Or.inl (Fin.ext hz)
-    · right
-      apply Fin.ext
-      omega
+  have h : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := finTwoCases e
   rcases h with rfl | rfl
   · rw [sourceEquationP]
     simp [ScopedEquation.Satisfied, equationP, independentWitness,
