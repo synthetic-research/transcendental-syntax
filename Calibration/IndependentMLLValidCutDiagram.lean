@@ -1003,6 +1003,89 @@ theorem restrictedSaturated : RayInjectiveSaturated restrictedDiagram := by
   rw [← heq]
   exact sourceExtension_refl next.val
 
+/-- The complete residual output positions, indexed independently by
+the two concrete free source ray occurrences. Unlike a set of ray
+values, this is an ordered two-element occurrence carrier. -/
+private def outputPort (i : Fin 2) :
+    {p : RayPort graph // FreePort δ p} :=
+  if i.val = 0 then ⟨⟨(0 : Fin 3), 1⟩, firstFreePort⟩
+  else ⟨⟨(1 : Fin 3), 1⟩, secondFreePort⟩
+
+/-- Reification of the first actualised free ray under the explicit
+whole-diagram principal unifier agrees LITERALLY with the first
+source-grammar ray of the independent MLL reduct. ScopeCode 0,0
+encodes to the original source X=0, so no output alpha quotient
+or arbitrary variable-identification certificate is needed. -/
+theorem explicitActualisationFirstSource :
+    (explicitPrincipalSolution.actualisation
+      ⟨firstWitness.port, firstWitness.free⟩).toSource
+        (ScopeCode.forFin 3) =
+      reductStar.toSource.2 (0 : Fin 2) := by
+  rw [actualisationFirst]
+  rfl
+
+/-- The second free-ray actualisation has the SAME original source
+root variable X=0 after reification by the shared principal MGU. -/
+theorem explicitActualisationSecondSource :
+    (explicitPrincipalSolution.actualisation
+      ⟨secondWitness.port, secondWitness.free⟩).toSource
+        (ScopeCode.forFin 3) =
+      reductStar.toSource.2 (1 : Fin 2) := by
+  rw [actualisationSecond]
+  rfl
+
+/-- The independently indexed FULL actualisation is pointwise equal
+to the independently translated one-star reduct's source ray family,
+including both positions and signed colours. -/
+theorem explicitOutputRay_eq_reduct (i : Fin 2) :
+    (explicitPrincipalSolution.actualisation (outputPort i)).toSource
+        (ScopeCode.forFin 3) =
+      reductStar.toSource.2 i := by
+  have h : i = 0 ∨ i = 1 := by
+    have hb := i.isLt
+    change i.val < 2 at hb
+    by_cases h0 : i.val = 0
+    · exact Or.inl (Fin.ext h0)
+    · exact Or.inr (Fin.ext (by omega))
+  rcases h with rfl | rfl
+  · simpa [outputPort] using explicitActualisationFirstSource
+  · simpa [outputPort] using explicitActualisationSecondSource
+
+/-- An actual source-typed RawStar constructed by:
+(1) the exact FreePort census,
+(2) the explicit PRINCIPAL whole-problem solution,
+(3) the source definition of actualisation, and
+(4) the verified occurrence-local-to-source variable coding.
+
+This is the raw output STAR of the chosen saturated diagram's
+actualisation. It is NOT yet a theorem that the paper's execution
+selects precisely this diagram or emits it with multiplicity one. -/
+noncomputable def explicitActualisationStar :
+    RawStar computationalSignature :=
+  ⟨2, fun i => (explicitPrincipalSolution.actualisation
+    (outputPort i)).toSource (ScopeCode.forFin 3)⟩
+
+/-- A literal, occurrence-indexed SOURCE-STAR correspondence for the
+independently verified atomic MLL reduction, no MGU-existence premise
+and no quotient by term values. The source computation is performed by
+the actual principal-solution actualisation definition rather than
+declaring the reduct to be the output.
+
+Full stellar execution-output correspondence across all selected
+diagrams and witness multiplicity are deliberately not inferred. -/
+theorem explicitActualisationStar_eq_independentReduct :
+    explicitActualisationStar = reductStar.toSource := by
+  change
+    (⟨2, fun i : Fin 2 =>
+      (explicitPrincipalSolution.actualisation
+        (outputPort i)).toSource (ScopeCode.forFin 3)⟩ :
+        RawStar computationalSignature) =
+    (⟨2, reductStar.toSource.2⟩ :
+        RawStar computationalSignature)
+  apply congrArg (Sigma.mk 2)
+  funext i
+  exact explicitOutputRay_eq_reduct i
+
 /-- The free-port proofs can be packaged as genuine indexed
 source free-ray witnesses, including exact raw star lookup and ray
 position—not just coincidentally equal ray expressions. -/
