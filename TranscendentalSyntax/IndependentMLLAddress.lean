@@ -39,7 +39,7 @@ structure AtomAddress (n : Nat) where
 This is independent of the stellar source signature; its constructors
 represent the path symbols l and r and the shared variable X. -/
 inductive PathTerm where
-  | variable
+  | root
   | left (tail : PathTerm)
   | right (tail : PathTerm)
   deriving DecidableEq, Repr
@@ -48,13 +48,13 @@ namespace PathTerm
 
 /-- A root-to-atom path as nested left/right constructors. -/
 def encode : List Branch → PathTerm
-  | [] => .variable
+  | [] => .root
   | .left :: bs => .left (encode bs)
   | .right :: bs => .right (encode bs)
 
 /-- The inverse on precisely this path-term grammar. -/
 def decode : PathTerm → List Branch
-  | .variable => []
+  | .root => []
   | .left tail => .left :: decode tail
   | .right tail => .right :: decode tail
 
@@ -164,7 +164,7 @@ namespace AddressExamples
 /-- The address in Figure-26 style retains the conclusion and
 the left/right nesting, rather than only the path's length. -/
 example : (AtomAddress.encode (⟨(4 : Fin 5), [.left, .right]⟩)) =
-    ⟨(4 : Fin 5), .left (.right .variable)⟩ := by rfl
+    ⟨(4 : Fin 5), .left (.right .root)⟩ := by rfl
 
 
 /-- The tensor net from C1 has two atoms under the tensor conclusion
