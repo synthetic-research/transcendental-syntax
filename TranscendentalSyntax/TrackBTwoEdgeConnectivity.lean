@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TrackBTemplateSaturationEdgeCount
+import TranscendentalSyntax.Diagrams
 
 /-!
 # Track B — connected two-edge graphs have a common endpoint

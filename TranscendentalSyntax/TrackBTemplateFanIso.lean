@@ -1,4 +1,5 @@
-import TranscendentalSyntax.TrackBTwoEdgeConnectivity
+import TranscendentalSyntax.TrackBTemplateFanSaturation
+import TranscendentalSyntax.TrackBPairIso
 
 /-!
 # Track B — reconstruct the canonical fan from source-labelled ports
