@@ -76,6 +76,8 @@ Each row names a source notion or claim, its canonical declarations with their m
 - an edge `e₀`;
 - a principal unifier `u` of that edge's equation.
 
+These hypotheses restrict the domain. Ray-injectivity is the condition of ES2020 Def 18 and thesis §49.16, but ES2022 Def 2.16 asks only for simple ray links, so results on the same inputs do not cover every diagram the 2022 definitions admit.
+
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
 | Thesis §49.30 (fusion of two stars); ES2022 Figure 15 | `DiagramOver.fusedStarRay` (`FusionStar`); `DiagramOver.loopFusedRay` (`FusionLoop`) | Defined inside a diagram, with variables scoped by occurrence. Associativity (thesis §49.32) is not formalised. |
@@ -592,7 +594,15 @@ The batch does three things:
 - **Rays.** At an untouched end, the ray is the old template ray at its old position. At the fused end, it is the fused star's ray for the old port.
 - **Duality.** `SourceDualDescent.dual_of_subst` reflects `Dual` from the θ-substituted old rays. Those are dual by the objective fragment, the plainness of the principal unifier and one common solution of the remaining equations (#38's theorem).
 - **Correctness.** The same common solution is carried to each vertex by one substitution per vertex, as in #49.
-- **Equality.** #98 proved the result equal to the step built through the residual. At each edge end, both constructions' rays decode to the same old port, and the decoder is injective there.
+- **Equality.** #98 proved the result equal to the step built through the residual (`DiagramOver.contractEdgeDirect_eq`, in `ContractionDirect.lean` at commit 61dae16). At each edge end, both constructions' rays decode to the same old port, and the decoder is injective there.
+  - The equality is propositional, not definitional, between two implementations of the same nondeleting step.
+  - It is the historical certificate for #104's switch, and it was deleted with the old construction.
+
+**Source scope.** The step is ES2022 Def 2.22's nondeleting step on the ray-injective, objective, correct fragment, given a principal unifier of the selected edge's equation. It is not a verified implementation of thesis §§49.33–49.38 ([thesis audit](thesis-2023-fusion-audit.md)):
+- **Target constellation.** Thesis §49.33 deletes the two fused templates (`IΦ′ := IΦ − {i, i′}`) and adds a fresh fused index. A template may occur at several vertices (§§48.14–48.15, 49.16–49.18), so the deletion can strand untouched occurrences. Keeping the templates, as ES2022 does, is a choice between the formulations. `contractEdgeDirect_eq` compared two implementations of the nondeleting step, not the step with the deleting update.
+- **Ray incidence.** Ray-injectivity is the thesis's condition (§49.16) and ES2020's (Def 18). ES2022 Def 2.16 asks only for simple ray links, so the domain is restricted relative to the 2022 definitions. A self-loop that consumes two distinct rays of its one star is a formal reading of the thesis's incident-edge notation (§49.18).
+- **Free rays.** The free-port bijection is for occurrence-local free rays (ES2022 Notation 2.18). Thesis §49.21 prints free rays by their ambient degree, and the bijection neither repairs that definition nor proves §49.37.
+- **Step count.** Thesis §49.38 counts `|Eδ|` steps, while ES2022 Theorem 2.25 writes `|P(δ)|`. Neither theorem is proved (#58 A3).
 
 A dependency check showed that the direct step used nothing from `PrefixResidualRealisation`, `PrincipalPrefixResidualCarrier`, `ObjectiveCanonicalResidualDiagram`, `CertifiedObjectivePrefixReduction` or `TracedRetainedSourceRays`, nor the certified and traced rays. It still needs, from the family:
 - **facts about δ and θ alone:**

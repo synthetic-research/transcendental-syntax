@@ -22,9 +22,27 @@ diagram as a `ResidualEdgeRealisation`:
   plainness of the principal unifier, and one common solution of the
   remaining equations (#38's theorem).
 
+**Source scope.** This is ES2022's nondeleting step on a restricted domain,
+not a verified implementation of thesis §§49.33–49.38:
+- the diagram is ray-injective (ES2020 Def 18, thesis §49.16), objective
+  (ES2022 p. 9) and correct (ES2022 Def 2.23), and a principal unifier of the
+  selected edge's equation is given. ES2022 Def 2.16 asks only for simple
+  ray links, so the 2022 definitions admit more diagrams;
+- thesis §49.33 instead deletes the two fused templates
+  (`IΦ′ := IΦ − {i, i′}`), which can strand other occurrences of them
+  (§49.18). Keeping the templates is a choice between the two formulations,
+  and no equivalence with the deleting update is claimed;
+- a self-loop consumes two distinct rays of its one star, a formal reading
+  of the thesis's incident-edge notation (§§49.16, 49.18);
+- free rays are counted per diagram occurrence (ES2022 Notation 2.18), not by
+  the ambient degree that thesis §49.21 prints.
+
 Until #104 the step was built through an occurrence-expanded residual
-diagram, then relabelled into Φ+φ; #98 built it directly and proved the two
-equal. The step's correctness is in `ContractionCorrectness`.
+diagram, then relabelled into Φ+φ. #98 built it directly and proved the two
+constructions equal (`DiagramOver.contractEdgeDirect_eq`, commit 61dae16).
+That is a propositional equality between two implementations of the same
+nondeleting step, and the proof went with the old construction. The step's
+correctness is in `ContractionCorrectness`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -444,9 +462,10 @@ noncomputable def DiagramOver.contractEdgePresentedDiagram
         (δ.canonicalResidualRawStar e₀ u.substitution)) A :=
   (δ.contractEdgeRealisation hi ho hc e₀ u).toPresentedDiagram hi
 
-/-- **One contraction step** (ES2022 Def 2.22): the diagram over the
-nondeleting Φ+φ obtained by contracting edge `e₀` with the principal
-unifier `u`. -/
+/-- **One contraction step** (ES2022 Def 2.22, nondeleting): the diagram
+over Φ+φ obtained by contracting edge `e₀` of a ray-injective, objective,
+correct diagram with the principal unifier `u`. It is not the thesis's
+deleting update (§49.33); the module docstring states the source scope. -/
 noncomputable def DiagramOver.contractEdge
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
