@@ -235,7 +235,7 @@ def reduceAxiom (p : ProofStructure n)
   { p with
     live := (p.live.erase x).erase y
     axioms := (eraseUndirectedEdge (eraseUndirectedEdge p.axioms x u) y v) ++ [(u, v)]
-    cuts := p.cuts.erase (x, y) }
+    cuts := eraseUndirectedEdge p.cuts x y }
 
 /-- Principal tensor/par cut: delete the two principal occurrences and
 their connective links, replacing the original cut with two cuts on
@@ -277,9 +277,7 @@ proof structure. Preservation of correctness in the target is a
 separate, stronger obligation. -/
 theorem CutStep.sourceWellFormed {p q : ProofStructure n}
     (h : CutStep p q) : p.WellFormed = true := by
-  cases h with
-  | axiom _ _ _ _ _ hWF _ _ _ _ _ => exact hWF
-  | tensorPar _ _ _ hWF _ _ _ _ => exact hWF
+  cases h <;> assumption
 
 namespace Examples
 
@@ -440,7 +438,9 @@ example : multiplicativeCut.WellFormed = true := by decide
 example : multiplicativeReduced.WellFormed = true := by decide
 
 /-- A full switching check for the nontrivial multiplicative cut fixture. -/
+set_option maxRecDepth 8192 in
 theorem multiplicativeCut_correctMIX : multiplicativeCut.CorrectMIX = true := by decide
+set_option maxRecDepth 8192 in
 theorem multiplicativeReduced_correctMIX : multiplicativeReduced.CorrectMIX = true := by decide
 
 /-- Independently specified cut reduction preserves the displayed
