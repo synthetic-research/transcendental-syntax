@@ -10,7 +10,7 @@ so the import graph keeps reflecting real dependencies instead of the order
 in which modules were written.
 
 Run from the repository root after `lake build` and
-`lake build TranscendentalSyntax.Correspondence`:
+`lake build TranscendentalSyntax.BinaryUnifierCorrespondence`:
 
     lake env lean --run .github/scripts/CheckImports.lean
 
@@ -44,7 +44,7 @@ def keptImports (path : System.FilePath) : IO NameSet := do
 def main : IO UInt32 := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{ module := `TranscendentalSyntax },
-    { module := `TranscendentalSyntax.Correspondence }] {} 0
+    { module := `TranscendentalSyntax.BinaryUnifierCorrespondence }] {} 0
   let names := env.header.moduleNames
   let mut failures := 0
   for i in [0:names.size] do

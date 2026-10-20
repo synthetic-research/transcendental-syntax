@@ -3,13 +3,14 @@
 
 - FiniteModel modules may import only FiniteModel and non-project modules.
 - Primary modules, including the root `TranscendentalSyntax.lean`, must not
-  import FiniteModel or the Correspondence bridge; only
-  `TranscendentalSyntax/Correspondence.lean` may import both.
+  import FiniteModel or the BinaryUnifierCorrespondence bridge; only
+  `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` may import both.
 - `SourceStellar*.lean` filenames are obsolete.
 
-FiniteModel is no longer compiled, so header parsing fails closed: an
-unterminated block comment, an `import` without a module name, or an
-`import` outside the module header is reported as a violation.
+FiniteModel is not a default build target, and CI compiles only the modules
+the bridge imports, so header parsing fails closed: an unterminated block
+comment, an `import` without a module name, or an `import` outside the
+module header is reported as a violation.
 
 Usage: check_import_boundary.py [REPO_ROOT]
 """
@@ -17,7 +18,7 @@ import sys
 from pathlib import Path
 
 FINITE = "TranscendentalSyntax.FiniteModel"
-BRIDGE = "TranscendentalSyntax.Correspondence"
+BRIDGE = "TranscendentalSyntax.BinaryUnifierCorrespondence"
 
 
 class HeaderError(Exception):
@@ -104,7 +105,7 @@ def check(repo):
         p for p in pkg.rglob("*.lean") if finite_dir not in p.parents)
     for module in primary:
         names = scan(module)
-        if module == pkg / "Correspondence.lean":
+        if module == pkg / "BinaryUnifierCorrespondence.lean":
             continue
         for name in names:
             if is_finite(name) or name == BRIDGE:

@@ -13,7 +13,7 @@ ES2022 Appendix A and thesis Appendix B. Existence is proved
 elsewhere: in cases by `ScopedElementaryUnification`,
 `ScopedGroundUnification`, `NullaryPrincipalUnification` and
 `FinitePrincipalMGUExistence`, and for every signature in the
-`Correspondence` bridge.
+`BinaryUnifierCorrespondence` bridge.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

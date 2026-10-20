@@ -18,17 +18,20 @@ This repository is an exploratory Lean 4 development. Earlier finite-model exper
   the published calculus is unproved. This directory is not a permanent
   peer architecture; retain reusable results selectively and retire it
   when a sounder mathematical direction and implementation are established.
-  The root `TranscendentalSyntax.lean` no longer imports it, so `lake build`
-  and CI do not compile it; it was last compiled by CI with Lean v4.24.0
-  at commit `7cc948f`.
-- **Future correspondence:** a temporary `TranscendentalSyntax/Correspondence.lean`
-  may import both to prove explicit representation/algorithm adequacy;
-  this does not oblige us to preserve the legacy model indefinitely.
+  The root `TranscendentalSyntax.lean` does not import it, so the default
+  `lake build` excludes it. CI builds the bridge below separately, and with
+  it the `FiniteModel` modules the bridge imports. That keeps those modules
+  compiling; it does not make the legacy library adequate or primary.
+- **Bridge:** `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`
+  imports both, to prove that the certified binary unifier is adequate
+  for source unification. CI typechecks it and audits its axioms; the root
+  does not import it. It does not oblige us to keep the legacy model
+  indefinitely.
 
 The provisional finite model must not import primary research modules,
 and primary mathematics, including the root aggregate
 `TranscendentalSyntax.lean`, must not import the finite model (directly
-or through Correspondence). CI enforces this dependency boundary. No claim
+or through the `BinaryUnifierCorrespondence` bridge). CI enforces this dependency boundary. No claim
 about the substantive correctness of the old model follows from it.
 
 **Namespace scope:** source PR #23 (merged 19 October 2026) reorganised **module ownership and imports**,

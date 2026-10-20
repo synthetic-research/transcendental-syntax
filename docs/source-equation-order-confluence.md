@@ -60,7 +60,7 @@ This result is **equation-order coherence**, not the following currently unprove
 
 The exact theorem predicates must not be promoted to ES2022 Theorem 3.18 without a checked correspondence between **source diagram contraction** and these old-scope equation operations, as well as the noninterference/saturation and witness-identity hypotheses. In particular, [Issue #62](https://github.com/synthetic-research/transcendental-syntax/issues/62) remains responsible for output counting, and [Issue #61](https://github.com/synthetic-research/transcendental-syntax/issues/61) for old/new actualisation scopes.
 
-**Import discipline:** pure source modules only; no import from the provisional `FiniteModel`. The singleton-MGU property remains an explicit premise in this module, since the verified unconditional binary-solver implementation is isolated behind `Correspondence.lean`.
+**Import discipline:** pure source modules only; no import from the provisional `FiniteModel`. The singleton-MGU property remains an explicit premise in this module, since the verified unconditional binary-solver implementation is isolated behind `BinaryUnifierCorrespondence.lean`.
 
 ## Sources
 

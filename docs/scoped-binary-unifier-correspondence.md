@@ -8,13 +8,13 @@ Study 53 proved a complete finite-family principal-unifier construction, conditi
 
 There is already a proof-carrying, total binary first-order unifier in `TranscendentalSyntax/FiniteModel/TotalExecutableUnifier.lean`, with a certified recursive procedure and mathematically principal certificates (`FiniteUnification.Derivation.principal`). But its grammar `Term Symbol := var Nat | atom Symbol | pair Term Term` differs from the paper-faithful `SourceStellar.ScopedTerm σ V := var (V,Nat) | app (Head σ) (Fin head.arity → term)`.
 
-**A crucial architectural finding:** `.github/scripts/check_import_boundary.py` forbids importing any `FiniteModel.*` module into either the primary source-theory modules or `TranscendentalSyntax.lean`. It deliberately allows a **single** two-way bridge, `TranscendentalSyntax/Correspondence.lean`, excluded from the primary import tree. Early experiments violated this rule, so they were discarded: Study 55 puts ALL cross-theory definitions and proofs inside the permitted bridge and explicitly builds that module in the GitHub Lean CI workflow. The main source theory remains formally independent.
+**A crucial architectural finding:** `.github/scripts/check_import_boundary.py` forbids importing any `FiniteModel.*` module into either the primary source-theory modules or `TranscendentalSyntax.lean`. It deliberately allows a **single** two-way bridge, `TranscendentalSyntax/BinaryUnifierCorrespondence.lean`, excluded from the primary import tree. Early experiments violated this rule, so they were discarded: Study 55 puts ALL cross-theory definitions and proofs inside the permitted bridge and explicitly builds that module in the GitHub Lean CI workflow. The main source theory remains formally independent.
 
 **A second actual CI finding:** building the previously excluded `FiniteModel` dependencies revealed an uncompiled Lean elaboration failure in `FiniteModel/FiniteUnification.lean` in `solves_transform_iff`. The two directions' substituted equations were mathematically identical but the old `simpa` no longer closed the intended goals. The new patch uses explicit `Term.subst_comp` rewriting and proof checking. This is a source-faithful legacy proof repair, not a new axiom.
 
 ## Binary source encoding
 
-In the one-way-permitted `Correspondence` module:
+In the one-way-permitted `BinaryUnifierCorrespondence` module:
 
 `ScopedTerm.BinarySyntax σ := TranscendentalSyntax.Term (Option (Head σ))`. Crucially, `Option` separates a genuine source head (`some head`) from the argument-list terminator (`none`).
 

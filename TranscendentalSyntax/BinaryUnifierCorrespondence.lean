@@ -3,9 +3,14 @@ import TranscendentalSyntax.ScopedReification
 import TranscendentalSyntax.FiniteModel.TotalExecutableUnifier
 
 /-!
-# Explicit permitted Correspondence bridge and arity-respecting compilation into the certified binary term algebra
+# The permitted bridge to the certified binary unifier
 
-Originally Study 55.
+Originally Study 55. This is the only module allowed to import
+`FiniteModel`, and no primary module may import it. It compiles source
+terms into the binary term algebra of the certified unifier, decodes
+representable results, reflects the unifier's principality back to
+source syntax, and proves the grammar invariant that makes this work.
+Its final theorems give principal unifiers for every signature.
 
 The finite model's total unifier accepts a binary free term algebra,
 not Eng–Seiller's arbitrary-arity scoped first-order terms. We
@@ -252,7 +257,7 @@ theorem ScopedEquation.binaryPrincipal_factors_all_scoped
 
 
 /-!
-## Study 56: faithful grammar decoding
+## Faithful decoding of the source grammar (Study 56)
 
 The bridge of Study 55 was deliberately only source-to-binary.
 Here we prove a partial inverse on *exactly* the legal source
@@ -626,7 +631,7 @@ theorem ScopedEquation.binarySolution_not_necessarily_representable
 
 
 /-!
-## Study 57 — reflecting binary universal factorization into source syntax
+## Reflecting binary universal factorization into source syntax (Study 57)
 
 A binary postsubstitution that makes an encoded source term well
 formed need NOT be representable at every arbitrary variable.
@@ -854,7 +859,7 @@ theorem ScopedEquation.singleMGUExists_of_binarySolverGrammar
 
 
 /-!
-## Study 58 — three source-grammar closure lemmas for solver invariants
+## Three source-grammar closure lemmas for solver invariants (Study 58)
 
 The binary free-term solver may construct terms that are not encodings of
 genuine scoped source terms. The following proofs isolate exactly the
