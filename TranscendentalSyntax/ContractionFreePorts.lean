@@ -35,7 +35,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- Every new source graph edge-end port decodes to EXACTLY the
 corresponding original source occurrence port. No equality of raw ray
 terms or stars is used. -/
-theorem DiagramOver.paper2022Residual_endPort_decodes
+theorem DiagramOver.contractEdge_endPort_decodes
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -68,7 +68,7 @@ theorem DiagramOver.paper2022Residual_endPort_decodes
 canonical port decoder identifies an originally FREE occurrence is
 itself free. Otherwise the new edge would decode to an old link
 incident at that old free occurrence, a contradiction. -/
-theorem DiagramOver.paper2022Residual_free_of_decodes
+theorem DiagramOver.contractEdge_free_of_decodes
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -89,7 +89,7 @@ theorem DiagramOver.paper2022Residual_free_of_decodes
   let Δ := δ.contractEdge hi ho hc e₀ u
   refine ⟨hq, ?_⟩
   rintro ⟨e, he⟩
-  have hends := δ.paper2022Residual_endPort_decodes hi ho hc e₀ u
+  have hends := δ.contractEdge_endPort_decodes hi ho hc e₀ u
   rcases he with hl | hr
   · have hq' : δ.canonicalPortDecode e₀ indices
         (Δ.portAtEdgeSide e false) = some p.val := by
@@ -113,7 +113,7 @@ theorem DiagramOver.paper2022Residual_free_of_decodes
 /-- The fused vertex of the genuine paper-source diagram has the
 actual added star at index zero, even when the ambient original
 constellation has infinitely many old templates. -/
-theorem DiagramOver.paper2022Residual_fusedVertexLabel
+theorem DiagramOver.contractEdge_fusedVertexLabel
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -138,7 +138,7 @@ implements the selected MGU's first actualisation stage.
 This does not assert a global principal solution of the new diagram,
 or free-ray coverage at untouched vertices: those are separate steps
 before the full published actualisation Lemma 2.24. -/
-theorem DiagramOver.paper2022FusedFreeRay_is_free
+theorem DiagramOver.contractEdge_fusedFreeRay_is_free
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -153,7 +153,7 @@ theorem DiagramOver.paper2022FusedFreeRay_is_free
     ∃ q : {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q},
       δ.canonicalPortDecode e₀ indices q.val = some p.val ∧
       ∃ r : IndexedRay (δ.withFusedStar
-          (δ.canonicalResidualRawStar e₀ u.substitution)) 0,
+          (δ.fusedRawStar e₀ u.substitution)) 0,
         r.index.val = q.val.position ∧
         r.value = (ScopedTerm.subst u.substitution
           (δ.freeRayTerm p)).toSource
@@ -161,13 +161,13 @@ theorem DiagramOver.paper2022FusedFreeRay_is_free
   classical
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let fused := δ.canonicalResidualRawStar e₀ u.substitution
+  let fused := δ.fusedRawStar e₀ u.substitution
   obtain ⟨j, hdecode, hvalue⟩ :=
-    δ.paper2022FusedFreeRay_selectedPrincipal e₀ u p hv
+    δ.fusedFreeRay_selectedPrincipal e₀ u p hv
   let q : RayPort Δ.diagram.presentation.graph :=
     ⟨indices.vertex.backward (.inr ()), j.val⟩
   have hlabel : Δ.diagram.presentation.map.vertex q.vertex = 0 :=
-    δ.paper2022Residual_fusedVertexLabel hi ho hc e₀ u
+    δ.contractEdge_fusedVertexLabel hi ho hc e₀ u
   have havailable : PortAvailable Δ q := by
     refine ⟨alphaClassOfRaw fused, ?_, ?_⟩
     · change (quotientOfRaw (δ.withFusedStar fused))
@@ -177,10 +177,10 @@ theorem DiagramOver.paper2022FusedFreeRay_is_free
       rfl
     · exact j.isLt
   have hfree : FreePort Δ q :=
-    δ.paper2022Residual_free_of_decodes hi ho hc e₀ u
+    δ.contractEdge_free_of_decodes hi ho hc e₀ u
       q havailable p hdecode
   refine ⟨⟨q, hfree⟩, hdecode,
-    δ.paper2022FusedIndexedRay fused j, ?_, ?_⟩
+    δ.fusedStarIndexedRay fused j, ?_, ?_⟩
   · rfl
   · exact hvalue
 
@@ -215,7 +215,7 @@ finite position. It is genuinely FREE in the new diagram.
 This is not an equality of original and new *scoped* actualisations:
 the new vertex has a different scope, and the principal global
 residual unifier is not yet constructed. -/
-theorem DiagramOver.paper2022UntouchedFreeRay_is_free
+theorem DiagramOver.contractEdge_untouchedFreeRay_is_free
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -230,7 +230,7 @@ theorem DiagramOver.paper2022UntouchedFreeRay_is_free
     ∃ q : {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q},
       δ.canonicalPortDecode e₀ indices q.val = some p.val ∧
       ∃ r : IndexedRay (δ.withFusedStar
-          (δ.canonicalResidualRawStar e₀ u.substitution))
+          (δ.fusedRawStar e₀ u.substitution))
           (Δ.diagram.presentation.map.vertex q.val.vertex),
         r.index.val = q.val.position ∧
         r.value =
@@ -239,7 +239,7 @@ theorem DiagramOver.paper2022UntouchedFreeRay_is_free
   classical
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let fused := δ.canonicalResidualRawStar e₀ u.substitution
+  let fused := δ.fusedRawStar e₀ u.substitution
   let old : {v : Fin δ.diagram.presentation.graph.vertexCount //
       v ≠ δ.diagram.presentation.graph.source e₀ ∧
       v ≠ δ.diagram.presentation.graph.target e₀} :=
@@ -269,7 +269,7 @@ theorem DiagramOver.paper2022UntouchedFreeRay_is_free
       ⟨indices.vertex.backward (.inl old), p.val.position⟩ = some p.val
     exact δ.canonicalPortDecode_untouched e₀ indices old p.val.position
   have hfree : FreePort Δ q :=
-    δ.paper2022Residual_free_of_decodes hi ho hc e₀ u
+    δ.contractEdge_free_of_decodes hi ho hc e₀ u
       q havailable p hdecode
   let rOld := Classical.choose (δ.rawRayAtAvailablePort p.val p.property.1)
   have hrOld :
@@ -299,7 +299,7 @@ The decoder preserves original OCCURRENCE identity, not merely
 (source-template-label,position), so this does not collapse repeated
 templates. This is a surjective-in-the-reverse-direction relation:
 new free occurrences are not yet proven to have no extras. -/
-theorem DiagramOver.paper2022_all_original_free_rays_survive
+theorem DiagramOver.contractEdge_original_free_rays_survive
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -314,7 +314,7 @@ theorem DiagramOver.paper2022_all_original_free_rays_survive
   by_cases h : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀
   · obtain ⟨q, hp, _⟩ :=
-      δ.paper2022FusedFreeRay_is_free hi ho hc e₀ u p h
+      δ.contractEdge_fusedFreeRay_is_free hi ho hc e₀ u p h
     exact ⟨q, hp⟩
   · have hv :
         p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
@@ -325,7 +325,7 @@ theorem DiagramOver.paper2022_all_original_free_rays_survive
       · intro ht
         exact h (Or.inr ht)
     obtain ⟨q, hp, _⟩ :=
-      δ.paper2022UntouchedFreeRay_is_free hi ho hc e₀ u p hv
+      δ.contractEdge_untouchedFreeRay_is_free hi ho hc e₀ u p hv
     exact ⟨q, hp⟩
 
 end TranscendentalSyntax.SourceStellar
@@ -361,7 +361,7 @@ This is the converse of all_original_free_rays_survive.
 No extra post-fusion solvability or principal-equation solution
 hypothesis occurs; only the original objective fragment's premises
 used to construct the genuine residual diagram. -/
-theorem DiagramOver.paper2022Residual_newFree_decodes_oldFree
+theorem DiagramOver.contractEdge_newFree_decodes_oldFree
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -377,7 +377,7 @@ theorem DiagramOver.paper2022Residual_newFree_decodes_oldFree
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
   obtain ⟨p, hpAvailable, hpDecode⟩ :=
-    δ.paper2022Residual_available_decodes hi ho hc e₀ u
+    δ.contractEdge_available_decodes hi ho hc e₀ u
       q.val q.property.1
   have hpSafe := δ.canonicalPortDecode_not_selected e₀ indices
     q.val p hpDecode
@@ -402,7 +402,7 @@ theorem DiagramOver.paper2022Residual_newFree_decodes_oldFree
           (indices.edge.forward newEdge).val = p
         rw [hval]
         exact hl
-      have hdecoder := δ.paper2022Residual_endPort_decodes
+      have hdecoder := δ.contractEdge_endPort_decodes
         hi ho hc e₀ u newEdge false
       have hnewDecode : δ.canonicalPortDecode e₀ indices
           (Δ.portAtEdgeSide newEdge false) = some p := by
@@ -418,7 +418,7 @@ theorem DiagramOver.paper2022Residual_newFree_decodes_oldFree
           (indices.edge.forward newEdge).val = p
         rw [hval]
         exact hr
-      have hdecoder := δ.paper2022Residual_endPort_decodes
+      have hdecoder := δ.contractEdge_endPort_decodes
         hi ho hc e₀ u newEdge true
       have hnewDecode : δ.canonicalPortDecode e₀ indices
           (Δ.portAtEdgeSide newEdge true) = some p := by
@@ -456,29 +456,29 @@ noncomputable def DiagramOver.contractEdgeFreePortIso
   let forward : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
       {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q} :=
     fun p => Classical.choose
-      (δ.paper2022_all_original_free_rays_survive hi ho hc e₀ u p)
+      (δ.contractEdge_original_free_rays_survive hi ho hc e₀ u p)
   let backward : {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q} →
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
     fun q => Classical.choose
-      (δ.paper2022Residual_newFree_decodes_oldFree hi ho hc e₀ u q)
+      (δ.contractEdge_newFree_decodes_oldFree hi ho hc e₀ u q)
   exact {
     forward := forward
     backward := backward
     leftInv := by
       intro p
       have hf := Classical.choose_spec
-        (δ.paper2022_all_original_free_rays_survive hi ho hc e₀ u p)
+        (δ.contractEdge_original_free_rays_survive hi ho hc e₀ u p)
       have hb := Classical.choose_spec
-        (δ.paper2022Residual_newFree_decodes_oldFree
+        (δ.contractEdge_newFree_decodes_oldFree
           hi ho hc e₀ u (forward p))
       apply Subtype.ext
       exact Option.some.inj (hb.symm.trans hf)
     rightInv := by
       intro q
       have hb := Classical.choose_spec
-        (δ.paper2022Residual_newFree_decodes_oldFree hi ho hc e₀ u q)
+        (δ.contractEdge_newFree_decodes_oldFree hi ho hc e₀ u q)
       have hf := Classical.choose_spec
-        (δ.paper2022_all_original_free_rays_survive
+        (δ.contractEdge_original_free_rays_survive
           hi ho hc e₀ u (backward q))
       apply Subtype.ext
       exact δ.canonicalPortDecode_injective_on_some

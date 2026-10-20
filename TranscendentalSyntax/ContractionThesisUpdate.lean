@@ -232,7 +232,7 @@ noncomputable def DiagramOver.thesisContractEdgePresentedDiagram
     (hun : δ.ContractedTemplatesUnshared e₀) :
     PresentedDiagram
       (δ.thesisContractionConstellation e₀
-        (δ.canonicalResidualRawStar e₀ u.substitution) iw) A :=
+        (δ.fusedRawStar e₀ u.substitution) iw) A :=
   (δ.contractEdgePresentedDiagram hi ho hc e₀ u).relabelByRawStars
     (fun w => δ.thesisContractionVertexLabel e₀ iw
       ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w))
@@ -251,7 +251,7 @@ noncomputable def DiagramOver.thesisContractEdge
     (hun : δ.ContractedTemplatesUnshared e₀) :
     DiagramOver
       (quotientOfRaw (δ.thesisContractionConstellation e₀
-        (δ.canonicalResidualRawStar e₀ u.substitution) iw)) A :=
+        (δ.fusedRawStar e₀ u.substitution) iw)) A :=
   presentedDiagramOver
     (δ.thesisContractEdgePresentedDiagram hi ho hc e₀ u hfresh hun)
 
@@ -311,7 +311,7 @@ theorem DiagramOver.thesisContractEdge_freePort_iff
     FreePort (δ.contractEdge hi ho hc e₀ u) q ↔
       FreePort (δ.thesisContractEdge hi ho hc e₀ u hfresh hun) q := by
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let fused := δ.canonicalResidualRawStar e₀ u.substitution
+  let fused := δ.fusedRawStar e₀ u.substitution
   have hstar :
       quotientOfRaw (δ.thesisContractionConstellation e₀ fused iw)
           (δ.thesisContractionVertexLabel e₀ iw (indices.vertex.forward q.vertex)) =
@@ -370,7 +370,7 @@ noncomputable def DiagramOver.ContractionStep.thesisTarget
     (hun : δ.ContractedTemplatesUnshared s.edge) :
     DiagramOver
       (quotientOfRaw (δ.thesisContractionConstellation s.edge
-        (δ.canonicalResidualRawStar s.edge s.unifier.substitution) iw)) A :=
+        (δ.fusedRawStar s.edge s.unifier.substitution) iw)) A :=
   δ.thesisContractEdge s.ready.rayInjective s.ready.prefixOnly s.ready.correct
     s.edge s.unifier hfresh hun
 
@@ -433,7 +433,7 @@ theorem DiagramOver.thesisContraction_rewrites_changes
     (hvt : v ≠ δ.diagram.presentation.graph.target e₀)
     (hshared : δ.diagram.presentation.map.vertex v =
       δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e₀)) :
-    δ.thesisContractionConstellation e₀ (δ.canonicalResidualRawStar e₀ θ) iw
+    δ.thesisContractionConstellation e₀ (δ.fusedRawStar e₀ θ) iw
         (δ.thesisContractionVertexLabel e₀ iw (.inl ⟨v, hvs, hvt⟩)) ≠
       δ.raw (δ.diagram.presentation.map.vertex v) := by
   rw [δ.thesisContraction_rewrites e₀ _ iw hloop v hvs hvt hshared, hshared]
@@ -442,7 +442,7 @@ theorem DiagramOver.thesisContraction_rewrites_changes
       (δ.diagram.presentation.graph.source e₀)) = some ⟨edge.left.count, edge.left.star⟩ := by
     rw [← δ.diagram.presentation.map.preservesSource e₀]
     exact edge.left.found
-  have hstar : δ.canonicalResidualRawStar e₀ θ = δ.loopCanonicalRawStar e₀ hloop θ :=
+  have hstar : δ.fusedRawStar e₀ θ = δ.loopCanonicalRawStar e₀ hloop θ :=
     dite_eq_left hloop
   rw [hfound, hstar]
   intro h

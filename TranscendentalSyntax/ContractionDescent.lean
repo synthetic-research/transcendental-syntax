@@ -302,7 +302,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- The actual old source IndexedRay also lives at the old-template
 summand of paper-style Φ+φ, preserving exactly the same numeric
 position and fully coloured value. -/
-def DiagramOver.paper2022OldEdgeSideRay
+def DiagramOver.retainedTemplateEdgeSideRay
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool) :
@@ -317,18 +317,18 @@ def DiagramOver.paper2022OldEdgeSideRay
     found := r.found
   }
 
-@[simp] theorem DiagramOver.paper2022OldEdgeSideRay_value
+@[simp] theorem DiagramOver.retainedTemplateEdgeSideRay_value
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool) :
-    (δ.paper2022OldEdgeSideRay fused e side).value =
+    (δ.retainedTemplateEdgeSideRay fused e side).value =
       (δ.oldEdgeSideIndexedRay e side).value := rfl
 
-@[simp] theorem DiagramOver.paper2022OldEdgeSideRay_position
+@[simp] theorem DiagramOver.retainedTemplateEdgeSideRay_position
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool) :
-    (δ.paper2022OldEdgeSideRay fused e side).index.val =
+    (δ.retainedTemplateEdgeSideRay fused e side).index.val =
       (δ.portAtEdgeSide e side).position :=
   δ.oldEdgeSideIndexedRay_position e side
 
@@ -336,7 +336,7 @@ def DiagramOver.paper2022OldEdgeSideRay
 with the same original finite position is forced to have the old
 coloured value. There is NO freedom to pick a different ray with
 the substituted value at that position. -/
-theorem DiagramOver.paper2022_oldTemplate_forces_endpoint_value
+theorem DiagramOver.retainedTemplate_forces_endpoint_value
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool)
@@ -347,10 +347,10 @@ theorem DiagramOver.paper2022_oldTemplate_forces_endpoint_value
       (δ.portAtEdgeSide e side).position) :
     r.value = (δ.oldEdgeSideIndexedRay e side).value := by
   calc
-    r.value = (δ.paper2022OldEdgeSideRay fused e side).value :=
+    r.value = (δ.retainedTemplateEdgeSideRay fused e side).value :=
       IndexedRay.value_eq_of_position r
-        (δ.paper2022OldEdgeSideRay fused e side)
-        (hpos.trans (δ.paper2022OldEdgeSideRay_position fused e side).symm)
+        (δ.retainedTemplateEdgeSideRay fused e side)
+        (hpos.trans (δ.retainedTemplateEdgeSideRay_position fused e side).symm)
     _ = (δ.oldEdgeSideIndexedRay e side).value := rfl
 
 /-- A specified CHANGE in the coloured source-ray value after
@@ -360,7 +360,7 @@ value at the original template's label in literal Φ+φ.
 This is a precise obstruction to the *fixed old-label / old-port*
 descent policy. It is not a universal refutation of the paper's
 operation, because other source-label interpretations may exist. -/
-theorem DiagramOver.paper2022_no_changed_endpoint_at_oldPort
+theorem DiagramOver.retainedTemplate_no_changed_endpoint_at_oldPort
     (δ : DiagramOver Ψ A)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool)
@@ -381,7 +381,7 @@ theorem DiagramOver.paper2022_no_changed_endpoint_at_oldPort
           (δ.oldEdgeSideScopedTerm e side)).toSource
             (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
   rintro ⟨ray, hpos, hval⟩
-  have hold := δ.paper2022_oldTemplate_forces_endpoint_value
+  have hold := δ.retainedTemplate_forces_endpoint_value
     fused e side ray hpos
   exact hchanged (hval.symm.trans hold)
 
@@ -423,7 +423,7 @@ theorem DiagramOver.expanded_vs_paper_oldPort_value
     (ScopedTerm.subst θ
       (δ.oldEdgeSideScopedTerm e side)).toSource
         (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
-    (δ.paper2022OldEdgeSideRay fused e side).value =
+    (δ.retainedTemplateEdgeSideRay fused e side).value =
       (δ.oldEdgeSideIndexedRay e side).value :=
   ⟨δ.expandedOldEdgeSideRay_value θ fused e side, rfl⟩
 
@@ -447,7 +447,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 old-occurrence ray by an explicit SOURCE substitution. The right side
 has the unchanged raw old-template ray of the literal 2022 Phi + phi
 summand (not an invented substituted source member). -/
-theorem DiagramOver.paper2022_oldRay_expanded_instance
+theorem DiagramOver.retainedTemplateRay_expanded_instance
     (δ : DiagramOver Ψ A)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool)
@@ -459,7 +459,7 @@ theorem DiagramOver.paper2022_oldRay_expanded_instance
     Term.subst
       (fun x => (θ (δ.portAtEdgeSide e side).vertex x).toSource
         (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
-      (δ.paper2022OldEdgeSideRay fused e side).value := by
+      (δ.retainedTemplateEdgeSideRay fused e side).value := by
   rw [δ.expandedOldEdgeSideRay_value θ fused e side]
   change
     (ScopedTerm.subst θ
@@ -613,9 +613,9 @@ theorem DiagramOver.paper2022_rawStarAgreement_iff
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
     (∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
-      δ.withFusedStar (δ.canonicalResidualRawStar e₀ θ)
+      δ.withFusedStar (δ.fusedRawStar e₀ θ)
         (δ.shiftedContractionVertexLabel e₀ w) =
-      δ.canonicalResidualConstellation e₀ θ
+      δ.fusedOccurrenceExpandedConstellation e₀ θ
         (δ.occurrenceContractedVertexLabel e₀ w)) ↔
       δ.Paper2022UntouchedStable e₀ θ := by
   constructor
@@ -625,12 +625,12 @@ theorem DiagramOver.paper2022_rawStarAgreement_iff
         δ.raw (δ.diagram.presentation.map.vertex v) =
         some (δ.substitutedOccurrenceRawStar v θ) := by
       simpa [DiagramOver.withFusedStar,
-        DiagramOver.canonicalResidualConstellation,
+        DiagramOver.fusedOccurrenceExpandedConstellation,
         DiagramOver.shiftedContractionVertexLabel,
         DiagramOver.occurrenceContractedVertexLabel,
         sourceIndicesWithFusedStar,
         δ.occurrenceExpanded_oldVertex θ
-          (δ.canonicalResidualRawStar e₀ θ) v] using h
+          (δ.fusedRawStar e₀ θ) v] using h
     rw [δ.occurrenceRawStar_found v] at hL
     exact (Option.some.inj hL).symm
   · intro hstable w
@@ -641,9 +641,9 @@ theorem DiagramOver.paper2022_rawStarAgreement_iff
     | inl old =>
         change δ.raw (δ.diagram.presentation.map.vertex old.val) =
           δ.occurrenceExpandedConstellation θ
-            (δ.canonicalResidualRawStar e₀ θ) (old.val.val + 1)
+            (δ.fusedRawStar e₀ θ) (old.val.val + 1)
         rw [δ.occurrenceExpanded_oldVertex θ
-          (δ.canonicalResidualRawStar e₀ θ) old.val]
+          (δ.fusedRawStar e₀ θ) old.val]
         rw [hstable old.val old.property.1 old.property.2]
         exact δ.occurrenceRawStar_found old.val
 

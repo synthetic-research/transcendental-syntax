@@ -98,7 +98,7 @@ nondeleting Eng–Seiller 2022 Φ+φ residual in nullary signatures.
 Unlike the general Study 53 result, this theorem has no unproved
 single-equation MGU existence premise. It still needs the existing
 objective-fragment conditions and one selected principal edge MGU. -/
-theorem DiagramOver.paper2022Residual_principal_nullary
+theorem DiagramOver.contractEdge_principal_nullary
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -110,7 +110,7 @@ theorem DiagramOver.paper2022Residual_principal_nullary
     Nonempty
       (δ.contractEdge
         hi ho hc e₀ u).PrincipalProblemSolution :=
-  δ.paper2022Residual_principal_of_singleMGU
+  δ.contractEdge_principal_of_singleMGU
     hi ho hc e₀ u (ScopedEquation.singleMGUExists_of_nullary hz)
 
 end TranscendentalSyntax.SourceStellar

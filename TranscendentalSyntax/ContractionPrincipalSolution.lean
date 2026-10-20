@@ -35,7 +35,7 @@ This is not a circular global-MGU assumption: the existence of the
 common residual solution follows from #49, and principality of
 finite equation families follows from the induction in Study 53.
 Unconditional first-order one-equation MGU existence remains open. -/
-theorem DiagramOver.paper2022Residual_principal_of_singleMGU
+theorem DiagramOver.contractEdge_principal_of_singleMGU
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -82,7 +82,7 @@ diagram, not merely a hypothetical empty equation remainder. Its
 identity substitution is provably principal *unconditionally*,
 without assuming single-equation MGU existence for arbitrary
 equations in the new contracted occurrence scope. -/
-noncomputable def DiagramOver.paper2022Residual_principal_of_one_edge
+noncomputable def DiagramOver.contractEdge_principal_of_one_edge
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -107,7 +107,7 @@ remaining equations to unify.
 No literal equality between old-scope and new-scope terms is claimed:
 such terms have different variable types, and the fused source ray
 already contains the selected MGU's source-reified old names. -/
-theorem DiagramOver.paper2022Residual_one_edge_actualisation
+theorem DiagramOver.contractEdge_one_edge_actualisation
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -118,7 +118,7 @@ theorem DiagramOver.paper2022Residual_one_edge_actualisation
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     let Δ := δ.contractEdge hi ho hc e₀ u
     let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
-    (δ.paper2022Residual_principal_of_one_edge
+    (δ.contractEdge_principal_of_one_edge
        hi ho hc e₀ u hcount).actualisation q =
       Δ.freeRayTerm q := by
   let Δ := δ.contractEdge hi ho hc e₀ u

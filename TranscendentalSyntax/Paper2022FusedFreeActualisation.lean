@@ -31,7 +31,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- A real source ray of the nondeleting 2022 Φ+φ at the freshly
 allocated fused source-star index zero. In particular, it is NOT a
 ray of the artificial occurrence-expanded constellation. -/
-def DiagramOver.paper2022FusedIndexedRay
+def DiagramOver.fusedStarIndexedRay
     (δ : DiagramOver Ψ A)
     (fused : RawStar σ)
     (j : Fin fused.1) :
@@ -41,17 +41,17 @@ def DiagramOver.paper2022FusedIndexedRay
   found := rfl
   index := j
 
-@[simp] theorem DiagramOver.paper2022FusedIndexedRay_value
+@[simp] theorem DiagramOver.fusedStarIndexedRay_value
     (δ : DiagramOver Ψ A)
     (fused : RawStar σ)
     (j : Fin fused.1) :
-    (δ.paper2022FusedIndexedRay fused j).value = fused.2 j := rfl
+    (δ.fusedStarIndexedRay fused j).value = fused.2 j := rfl
 
-@[simp] theorem DiagramOver.paper2022FusedIndexedRay_position
+@[simp] theorem DiagramOver.fusedStarIndexedRay_position
     (δ : DiagramOver Ψ A)
     (fused : RawStar σ)
     (j : Fin fused.1) :
-    (δ.paper2022FusedIndexedRay fused j).index.val = j.val := rfl
+    (δ.fusedStarIndexedRay fused j).index.val = j.val := rfl
 
 /-- Every old free occurrence at an endpoint of the selected edge is
 present in the actual new fused star's Fin-indexed ray inventory,
@@ -63,7 +63,7 @@ No principal SOLUTION of the residual problem, source ray term
 equality on untouched templates, or output equivalence is assumed.
 This covers both loops and nonloops, and does not count duplicated
 raw ray VALUES as one occurrence. -/
-theorem DiagramOver.paper2022FusedFreeRay_subst
+theorem DiagramOver.fusedFreeRay_subst
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
@@ -72,15 +72,15 @@ theorem DiagramOver.paper2022FusedFreeRay_subst
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
     (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀) :
-    ∃ j : Fin (δ.canonicalResidualRawStar e₀ θ).1,
+    ∃ j : Fin (δ.fusedRawStar e₀ θ).1,
       δ.canonicalPortDecode e₀ indices
         ⟨indices.vertex.backward (.inr ()), j.val⟩ = some p.val ∧
-      (δ.paper2022FusedIndexedRay
-        (δ.canonicalResidualRawStar e₀ θ) j).value =
+      (δ.fusedStarIndexedRay
+        (δ.fusedRawStar e₀ θ) j).value =
         (ScopedTerm.subst θ (δ.freeRayTerm p)).toSource
           (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
   classical
-  simp only [DiagramOver.paper2022FusedIndexedRay_value]
+  simp only [DiagramOver.fusedStarIndexedRay_value]
   by_cases hloop : δ.diagram.presentation.graph.source e₀ =
       δ.diagram.presentation.graph.target e₀
   · have hvsource : p.val.vertex =
@@ -90,9 +90,9 @@ theorem DiagramOver.paper2022FusedFreeRay_subst
       · exact h.trans hloop.symm
     obtain ⟨q, hport, hvalue, _⟩ :=
       δ.loopCanonicalFreeRay_subst e₀ hloop θ p hvsource
-    have hstar : δ.canonicalResidualRawStar e₀ θ =
+    have hstar : δ.fusedRawStar e₀ θ =
         δ.loopCanonicalRawStar e₀ hloop θ := by
-      simp [DiagramOver.canonicalResidualRawStar, hloop]
+      simp [DiagramOver.fusedRawStar, hloop]
     rw [hstar]
     refine ⟨(δ.loopFusionIndex e₀ hloop).backward q, ?_, ?_⟩
     · calc
@@ -105,9 +105,9 @@ theorem DiagramOver.paper2022FusedFreeRay_subst
     · exact hvalue
   · obtain ⟨q, hport, hvalue, _⟩ :=
       δ.nonloopCanonicalFreeRay_subst e₀ hloop θ p hv
-    have hstar : δ.canonicalResidualRawStar e₀ θ =
+    have hstar : δ.fusedRawStar e₀ θ =
         δ.nonloopCanonicalRawStar e₀ θ := by
-      simp [DiagramOver.canonicalResidualRawStar, hloop]
+      simp [DiagramOver.fusedRawStar, hloop]
     rw [hstar]
     refine ⟨(δ.nonloopFusionIndex e₀).backward q, ?_, ?_⟩
     · calc
@@ -123,23 +123,23 @@ theorem DiagramOver.paper2022FusedFreeRay_subst
 genuine source-indexed, fully coloured rays at 2022 Φ+φ index zero.
 The only difference from the previous theorem is specializing the
 selected substitution to the given mathematical principal unifier. -/
-theorem DiagramOver.paper2022FusedFreeRay_selectedPrincipal
+theorem DiagramOver.fusedFreeRay_selectedPrincipal
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
     (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀) :
-    ∃ j : Fin (δ.canonicalResidualRawStar e₀ u.substitution).1,
+    ∃ j : Fin (δ.fusedRawStar e₀ u.substitution).1,
       δ.canonicalPortDecode e₀
         (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
         ⟨(δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
           (.inr ()), j.val⟩ = some p.val ∧
-      (δ.paper2022FusedIndexedRay
-        (δ.canonicalResidualRawStar e₀ u.substitution) j).value =
+      (δ.fusedStarIndexedRay
+        (δ.fusedRawStar e₀ u.substitution) j).value =
         (ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource
           (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
-  exact δ.paper2022FusedFreeRay_subst e₀
+  exact δ.fusedFreeRay_subst e₀
     (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
     u.substitution p hv
 
@@ -157,7 +157,7 @@ Important: the composed substitution is expressed in the ORIGINAL
 diagram's collision-free variable scope. This does not establish
 that it is a principal solution for the newly constructed residual
 diagram's different occurrence scopes. -/
-theorem DiagramOver.paper2022FusedFreeRay_afterEquationFusion
+theorem DiagramOver.fusedFreeRay_afterEquationFusion
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -168,25 +168,25 @@ theorem DiagramOver.paper2022FusedFreeRay_afterEquationFusion
     (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀) :
     let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
-    ∃ j : Fin (δ.canonicalResidualRawStar e₀ u.substitution).1,
+    ∃ j : Fin (δ.fusedRawStar e₀ u.substitution).1,
       δ.canonicalPortDecode e₀
         (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
         ⟨(δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
           (.inr ()), j.val⟩ = some p.val ∧
       Term.subst (ScopedTerm.sourceSubstitution code r.substitution)
-        (δ.paper2022FusedIndexedRay
-          (δ.canonicalResidualRawStar e₀ u.substitution) j).value =
+        (δ.fusedStarIndexedRay
+          (δ.fusedRawStar e₀ u.substitution) j).value =
         ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
             δ e₀ u r).actualisation p).toSource code := by
   classical
   let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
   obtain ⟨j, hdecode, hvalue⟩ :=
-    δ.paper2022FusedFreeRay_selectedPrincipal e₀ u p hv
+    δ.fusedFreeRay_selectedPrincipal e₀ u p hv
   refine ⟨j, hdecode, ?_⟩
   calc
     Term.subst (ScopedTerm.sourceSubstitution code r.substitution)
-        (δ.paper2022FusedIndexedRay
-          (δ.canonicalResidualRawStar e₀ u.substitution) j).value =
+        (δ.fusedStarIndexedRay
+          (δ.fusedRawStar e₀ u.substitution) j).value =
       Term.subst (ScopedTerm.sourceSubstitution code r.substitution)
         ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource code) := by
           rw [hvalue]
