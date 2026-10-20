@@ -1,5 +1,7 @@
 import TranscendentalSyntax.RetainedEdgeOldRayValues
-import TranscendentalSyntax.CanonicalResidualDiagramObligations
+import TranscendentalSyntax.CanonicalResidualConstellation
+import TranscendentalSyntax.CanonicalResidualVertexLabels
+import TranscendentalSyntax.RetainedEdgeFusionMembership
 
 /-!
 # Full-colour VALUE-CERTIFIED source membership for every surviving link

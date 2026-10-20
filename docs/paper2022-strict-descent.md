@@ -1,5 +1,7 @@
 # Descent from occurrence-expanded fusion to the literal 2022 source inventory
 
+> **Retired construction (20 October 2026, #89).** The conditional descent construction described below, `objectivePaper2022ResidualDiagramOver`, no longer exists. `DiagramOver.contractEdge` (#48) replaced it and needs no stability premise. The criterion `paper2022_rawStarAgreement_iff` and `Paper2022UntouchedStable` remain.
+
 **19 October 2026 · source-fidelity issue #30 · follows merged PRs #42–#44**
 
 **Primary source boundary:** Eng–Seiller (2022), Definition 2.22, writes the residual as a diagram over `D[Φ + φ; A]`: the ambient original constellation and one new fused star. Our representation `withFusedStar` makes that nondeleting disjoint sum explicit at source labels 0 (fused) and `i+1` (old template `i`). Merged PR #44 proved an **embedding in one direction** from that indexed family to the larger occurrence-expanded family used by PR #42. The present study addresses the **reverse direction for an actual residual diagram**, and finds an exact conditional proof and a strict-port obstruction.

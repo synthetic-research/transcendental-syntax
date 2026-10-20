@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Paper2022StrictDescent
+import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
 
 /-!
 # Coherent alpha-descent into the 2022 nondeleting source constellation

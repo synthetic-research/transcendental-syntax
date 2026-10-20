@@ -1,8 +1,8 @@
-import TranscendentalSyntax.CertifiedResidualTwoGates
+import TranscendentalSyntax.CanonicalRayErasedProvenance
 import TranscendentalSyntax.PrincipalPrefixSourcePreservation
 
 /-!
-# Objective/prefix-only reduction: only port reflection remains
+# Principal unifiers preserve the objective prefix shape
 
 The 2022 source's prefix-only working sublanguage has opposite signed
 heads with identical underlying function symbol and *plain* arguments.
@@ -18,9 +18,9 @@ proved on the actual value-certified canonical residual source rays.
 Consequently neither the new source-ray prefix shape nor its erased
 equation provenance must be supplied as post-fusion hypotheses.
 
-The last obstruction to obtaining a complete actual source diagram
-is the injectivity of new per-vertex PORT positions across all
-surviving graph edge ends, not mathematical term unifiability.
+Port reflection, once the last open condition, is now proved for the
+traced rays (`canonicalTracedRetainedRay_reflectsOldPort`). #89 retired
+the interface that requested it.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -91,64 +91,5 @@ theorem DiagramOver.principal_certifiedResidual_prefixRays
           rw [δ.oldEdgeSideScopedTerm_eq old true, hr]
           simp
       _ = Term.app (.colour (!pol) f hf) right' := hright'
-
-/-- In the 2022 prefix-only fragment the ONLY post-fusion source
-condition still requested is the reflection of coincident new ray
-PORT positions to identical original occurrence ports. This is not
-an assumption that surviving rays are Dual or have equal terms. -/
-structure DiagramOver.CanonicalObjectivePortReflection
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) where
-  reflectsOldPort :
-    ∀ (e f : Fin indices.edgeCount) (s t : Bool),
-      (⟨if s then indices.toFiniteMultigraph.target e
-            else indices.toFiniteMultigraph.source e,
-          (δ.canonicalValueCertifiedRetainedRay hi e₀ indices
-            u.substitution e s).index.val⟩ :
-        RayPort indices.toFiniteMultigraph) =
-      (⟨if t then indices.toFiniteMultigraph.target f
-            else indices.toFiniteMultigraph.source f,
-          (δ.canonicalValueCertifiedRetainedRay hi e₀ indices
-            u.substitution f t).index.val⟩ :
-        RayPort indices.toFiniteMultigraph) →
-      δ.portAtEdgeSide (indices.edge.forward e).val s =
-        δ.portAtEdgeSide (indices.edge.forward f).val t
-
-/-- In the explicitly prefix-only fragment, source correctness
-and ray injectivity, together with port reflection, are now
-sufficient for constructing the actual residual source carrier.
-All other fields are DERIVED from original mathematical data. -/
-noncomputable def DiagramOver.CanonicalObjectivePortReflection.toCarrier
-    {δ : DiagramOver Ψ A} {hi : DiagramRayInjective δ}
-    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
-    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
-    {u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)}
-    (c : δ.CanonicalObjectivePortReflection hi e₀ indices u)
-    (ho : δ.ObjectivePrefixOnly) :
-    δ.PrincipalPrefixResidualCarrier e₀ indices
-      (δ.canonicalResidualConstellation e₀ u.substitution) u :=
-  ({
-    prefixRays := δ.principal_certifiedResidual_prefixRays ho hi e₀ indices u
-    reflectsOldPort := c.reflectsOldPort
-  } : δ.CanonicalCertifiedResidualGates hi e₀ indices u).toCarrier
-
-/-- The precise one-gate version of source diagram reconstruction
-for 2022 objective-prefix source diagrams: residual source Duality,
-solvability, ray memberships, vertices and prefix/plainness are
-proved. Only port reflection remains supplied until derived from
-canonical survivor index maps. -/
-noncomputable def DiagramOver.CanonicalObjectivePortReflection.toPresentedDiagram
-    {δ : DiagramOver Ψ A} {hi : DiagramRayInjective δ}
-    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
-    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
-    {u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)}
-    (c : δ.CanonicalObjectivePortReflection hi e₀ indices u)
-    (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022) :
-    PresentedDiagram (δ.canonicalResidualConstellation e₀ u.substitution) A :=
-  (c.toCarrier ho).toPresentedDiagram hc hi
 
 end TranscendentalSyntax.SourceStellar

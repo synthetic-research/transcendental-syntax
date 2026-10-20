@@ -6,7 +6,7 @@ This is the first deliverable that #82 (§5) asks for: which module and declarat
 - a map from the sources' notions and claims to canonical Lean declarations (§2);
 - a precise account of the diagram-domain variants (§3).
 
-The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), and batch 2's renames the same day (#87). §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
+The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), batch 2's renames the same day (#87), and batch 3's retirements in #89. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
 
 ## 1. Roles
 
@@ -25,7 +25,7 @@ P and S modules belong in the main library, C modules in `Calibration` and X mod
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
-Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, so there are now 136 modules and 48 P.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), so there are now 135 modules and 61 S.
 
 ## 2. From the sources to Lean
 
@@ -250,7 +250,7 @@ There is one row per module, grouped by responsibility.
 | Module | Role | #81 | Proposed | Note |
 | --- | --- | --- | --- | --- |
 | `Paper2022InstanceEndpoints` | S | main | merge into `ContractionDescent` (3) |  |
-| `Paper2022StrictDescent` | S | main | merge into `ContractionDescent` (3) | keeps #45's descent criterion |
+| `Paper2022StrictDescent` | S | main | merge into `ContractionDescent` (3) | keeps #45's descent criterion; its restricted construction retired in #89 |
 | `Paper2022LinkedPortObstruction` | S | main | merge into `ContractionDescent` (3) | keeps #45's obstruction theorems |
 | `SourceInstancePortBridge` | S | main | merge into `ContractionDescent` (3) |  |
 | `SourceInstanceDiagramTransport` | S | main | merge into `ContractionDescent` (3) |  |
@@ -293,15 +293,15 @@ There is one row per module, grouped by responsibility.
 | `PrincipalRayErasureProvenance` | S | main | — |  |
 | `CanonicalSourceRayMembership` | S | main | — |  |
 | `RetainedEdgeFusionMembership` | S | main | — |  |
-| `CanonicalRetainedEdgeRouting` | S | main | — | holds routers to retire (§6) next to live labels |
+| `CanonicalRetainedEdgeRouting` | S | main | `CanonicalResidualVertexLabels` (3) | routers retired and module renamed in #89 |
 | `RetainedEdgeOldRayValues` | S | main | — |  |
 | `RetainedEdgeCertifiedValues` | S | main | — |  |
 | `TracedRetainedSourceRays` | S | main | — |  |
 | `CanonicalTracedRetainedRays` | S | main | — |  |
-| `CanonicalRayErasedProvenance` | S | main | — | its only user is `CertifiedResidualTwoGates` |
-| `CanonicalResidualDiagramObligations` | S | main | — | holds an interface to retire (§6) next to live definitions |
-| `CertifiedResidualTwoGates` | S | main | — | interface to retire (§6) |
-| `CertifiedObjectivePrefixReduction` | S | main | — | holds an interface to retire (§6) next to `DiagramOver.ObjectivePrefixOnly` |
+| `CanonicalRayErasedProvenance` | S | main | — | imported by `CertifiedObjectivePrefixReduction` since #89 |
+| `CanonicalResidualDiagramObligations` | S | main | `CanonicalResidualConstellation` (3) | interface retired and module renamed in #89 |
+| `CertifiedResidualTwoGates` | S | main | — | deleted in #89 |
+| `CertifiedObjectivePrefixReduction` | S | main | — | interface retired in #89; `DiagramOver.ObjectivePrefixOnly` moved out in batch 1 |
 | `ObjectiveCanonicalResidualDiagram` | S | main | — |  |
 | `CanonicalResidualCorrectness` | S | main | — |  |
 | `FusionConstellation` | S | deleted | — | deleted in #81 |
@@ -555,9 +555,9 @@ structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
 
 ### Batch 3: consolidation (#82 P2)
 
-This batch comes only after the A2 and B0 checkpoints. It does three things:
+The merges come only after the A2 and B0 checkpoints. The retirements do not depend on them, so they went first, in #89. The batch does three things:
 - **Merge.** Supporting modules merge into the modules named in §4's "merge into" entries, one family per PR.
-- **Retire.** The declarations listed in §6 are retired.
+- **Retire.** Done in #89: the declarations listed in §6.
 - **Leave the occurrence-expanded residual of §4 alone.**
   - The step over Φ+φ is currently built through this intermediate.
   - Building the step directly over Φ+φ may now be possible, using `SourceDualDescent.dual_of_subst` and #49's coherent-instance correctness. That would retire most of this family.
@@ -567,7 +567,7 @@ This batch comes only after the A2 and B0 checkpoints. It does three things:
 
 ### Retired on purpose
 
-None of these is a theorem implied by another. Each is an interface or a construction, retired because something else now does its job (§1). Retiring one claims no equivalence with what does its job. Batch 3 would remove them.
+None of these is a theorem implied by another. Each is an interface or a construction, retired because something else now does its job (§1). Retiring one claims no equivalence with what does its job. #89 removed them all on 20 October 2026. It deleted `CertifiedResidualTwoGates`, which held nothing else, and renamed the two modules left without their namesakes: `CanonicalResidualDiagramObligations` became `CanonicalResidualConstellation`, and `CanonicalRetainedEdgeRouting` became `CanonicalResidualVertexLabels`.
 
 | Declaration (module) | Kind | What does its job now |
 | --- | --- | --- |

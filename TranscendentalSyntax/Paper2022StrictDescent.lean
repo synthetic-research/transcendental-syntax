@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ContractionConstellation
-import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
+import TranscendentalSyntax.CanonicalResidualConstellation
 
 /-!
 # Exact source-star agreement criterion for descending a diagram
@@ -17,6 +17,10 @@ This is a local-source-star condition: arbitrary raw constellations
 need not be isomorphic or have equal dependency graphs. Consequently,
 we transport the actual IndexedRays and their Dual witnesses on
 each graph edge, not an assumed global constellation equivalence.
+
+The restricted descent construction built on this criterion (#45) was
+retired in #89 in favour of `DiagramOver.contractEdge`, which needs no
+stability premise. The criterion itself stays, as a finding.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -168,62 +172,5 @@ theorem DiagramOver.paper2022_rawStarAgreement_iff
           (δ.canonicalResidualRawStar e₀ θ) old.val]
         rw [hstable old.val old.property.1 old.property.2]
         exact δ.occurrenceRawStar_found old.val
-
-/-- A correctly reindexed residual diagram, whose untouched original
-source stars are literally stable under the selected substitution,
-DESCENDS to a genuine 2022-style Φ+φ diagram. Its finite graph,
-linked ray *positions*, Dual witnesses, and connectedness are
-unchanged; only source labels switch to the old preserved template
-indices. This is a conditional theorem for a strong explicit source
-agreement class, not full published Theorem 2.25. -/
-noncomputable def DiagramOver.objectivePaper2022ResidualPresentedDiagram
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (hstable : δ.Paper2022UntouchedStable e₀ u.substitution) :
-    PresentedDiagram
-      (δ.withFusedStar
-        (δ.canonicalResidualRawStar e₀ u.substitution)) A := by
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-  let label : Fin indices.vertexCount → Nat :=
-    fun v => δ.shiftedContractionVertexLabel e₀
-      (indices.vertex.forward v)
-  have hdlabel :
-      ∀ v : Fin indices.vertexCount,
-        d.presentation.map.vertex v =
-        δ.occurrenceContractedVertexLabel e₀ (indices.vertex.forward v) := by
-    intro v
-    rfl
-  have hstar : ∀ v : Fin indices.vertexCount,
-      (δ.withFusedStar
-        (δ.canonicalResidualRawStar e₀ u.substitution)) (label v) =
-      (δ.canonicalResidualConstellation e₀ u.substitution)
-        (d.presentation.map.vertex v) := by
-    intro v
-    rw [hdlabel v]
-    exact (δ.paper2022_rawStarAgreement_iff e₀ u.substitution).2
-      hstable (indices.vertex.forward v)
-  exact d.relabelByRawStars label hstar
-
-/-- Quotient-level diagram constructed over the 2022 paper-style
-NONDELETING source inventory, conditional on literal stability of
-every untouched original raw star. -/
-noncomputable def DiagramOver.objectivePaper2022ResidualDiagramOver
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (hstable : δ.Paper2022UntouchedStable e₀ u.substitution) :
-    DiagramOver
-      (quotientOfRaw (δ.withFusedStar
-        (δ.canonicalResidualRawStar e₀ u.substitution))) A :=
-  presentedDiagramOver
-    (δ.objectivePaper2022ResidualPresentedDiagram hi ho hc e₀ u hstable)
 
 end TranscendentalSyntax.SourceStellar
