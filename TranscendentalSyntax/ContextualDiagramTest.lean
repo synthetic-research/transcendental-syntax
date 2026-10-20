@@ -2367,4 +2367,45 @@ theorem canonicalRayLink (share : Bool)
       · rw [he, left1]
         simp [mapPortBy, DiagramPresentation.rightPort, hvt, hq]
 
+
+/-- On a connected ray-injective diagram containing a centre, the
+canonical p/q edge index agrees with the earlier injective map from
+edge identities to their chosen centre occurrence port. -/
+private theorem canonicalEdgeIndexEqCentrePort (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    (canonicalCentreEdge share ε e).val =
+      centreEdgePort share ε root e := by
+  by_cases hs : (ε.diagram.presentation.map.edge e).source = 0
+  · have hsrc : ε.diagram.presentation.graph.source e = root :=
+      arbitraryConnectedDiagramCentreUnique share ε hi _ root
+        (by
+          rw [← ε.diagram.presentation.map.preservesSource e]
+          exact hs) hr
+    simp [canonicalCentreEdge, centreEdgePort, hs, hsrc]
+  · have hsrc : ε.diagram.presentation.graph.source e ≠ root := by
+      intro hsrc
+      apply hs
+      rw [ε.diagram.presentation.map.preservesSource e, hsrc]
+      exact hr
+    simp [canonicalCentreEdge, centreEdgePort, hs, hsrc]
+
+/-- Every edge of a connected ray-injective source diagram maps
+injectively to one of the two canonical centre-port edges. -/
+private theorem canonicalEdgeMapInjectiveOfCentre (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (root : Fin ε.diagram.presentation.graph.vertexCount)
+    (hr : ε.diagram.presentation.map.vertex root = 0) :
+    Function.Injective (canonicalCentreEdge share ε) := by
+  intro e f heq
+  apply centreEdgePortInjective share ε hi root hr
+  have h := congrArg Fin.val heq
+  rw [canonicalEdgeIndexEqCentrePort share ε hi root hr e,
+    canonicalEdgeIndexEqCentrePort share ε hi root hr f] at h
+  exact h
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
