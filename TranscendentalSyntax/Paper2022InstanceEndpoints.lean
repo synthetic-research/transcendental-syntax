@@ -1,5 +1,8 @@
 import TranscendentalSyntax.SourceInstancePortBridge
 import TranscendentalSyntax.Paper2022StrictDescent
+import TranscendentalSyntax.ContractionFinIndexTotal
+import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
+import TranscendentalSyntax.ObjectiveFragment
 
 /-!
 # Exact 2022 source rays at every canonical residual edge end

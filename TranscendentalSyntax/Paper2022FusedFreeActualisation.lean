@@ -1,8 +1,9 @@
 import TranscendentalSyntax.FusionFreeRayValues
 import TranscendentalSyntax.CanonicalPortDecoder
-import TranscendentalSyntax.CanonicalResidualDiagramObligations
+import TranscendentalSyntax.CanonicalResidualConstellation
 import TranscendentalSyntax.ContractionFinIndexTotal
 import TranscendentalSyntax.ContractionConstellation
+import TranscendentalSyntax.ScopedUnifierReification
 
 /-!
 # An actualisation square at the literal 2022 Φ+φ source

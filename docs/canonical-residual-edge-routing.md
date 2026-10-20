@@ -1,5 +1,7 @@
 # Every retained graph-edge endpoint has a real source ray
 
+> **Retired (20 October 2026, #89).** The routed rays (`canonicalRetainedSourceRay` and its two routers) and `CanonicalPrefixResidualObligations` described here no longer exist. The traced construction proves all three obligations: `DiagramOver.objectiveCanonicalResidualCarrier` in [`ObjectiveCanonicalResidualDiagram`](../TranscendentalSyntax/ObjectiveCanonicalResidualDiagram.lean), using the traced rays `DiagramOver.canonicalTracedRetainedRay` of [`CanonicalTracedRetainedRays`](../TranscendentalSyntax/CanonicalTracedRetainedRays.lean). The modules are now [`CanonicalResidualVertexLabels`](../TranscendentalSyntax/CanonicalResidualVertexLabels.lean) and [`CanonicalResidualConstellation`](../TranscendentalSyntax/CanonicalResidualConstellation.lean). See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
 19 October 2026 — source-first continuation of [PR #39](https://github.com/synthetic-research/transcendental-syntax/pull/39) and tracking [issue #30](https://github.com/synthetic-research/transcendental-syntax/issues/30).
 
 ## The specific gap
