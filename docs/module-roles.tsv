@@ -22,6 +22,7 @@ TranscendentalSyntax.ConstellationIdentity	P	root
 TranscendentalSyntax.ContractionGraph	S
 TranscendentalSyntax.ContractionConstellation	P	root
 TranscendentalSyntax.ContractionFreePorts	P	root
+TranscendentalSyntax.ContractionThesisUpdate	P	root
 TranscendentalSyntax.ContractionGroundValues	P	root
 TranscendentalSyntax.ContractionIteration	P	root
 TranscendentalSyntax.ContractionOccurrenceStars	S
