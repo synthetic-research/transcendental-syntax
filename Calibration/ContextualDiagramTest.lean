@@ -2985,20 +2985,6 @@ theorem independentQualifiedWitnessSubsingleton :
   exact (globalSaturatedClassUnique false x.val x.property.1).trans
     (globalSaturatedClassUnique false y.val y.property.1).symm
 
-/-- An actual equivalence with the unit type certifies exactly one
-qualified source-witness class, without selecting a paper-level Ex. -/
-def independentQualifiedWitnessEquivUnit :
-    Equiv (QualifiedGroundCWitness false) PUnit where
-  toFun := fun _ => PUnit.unit
-  invFun := fun _ => independentCanonicalQualifiedWitness
-  left_inv := by
-    intro x
-    exact independentQualifiedWitnessSubsingleton _ _
-  right_inv := by
-    intro x
-    cases x
-    rfl
-
 /-- No saturated source class in the shared-variable context is
 correct, hence none can qualify for principal ground-c output. -/
 theorem sharedNoQualifiedGroundCWitness :
