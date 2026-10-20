@@ -134,11 +134,8 @@ theorem DiagramOver.paper2022ForwardScope_retainedSide_raw
   let p := δ.portAtEdgeSide oldEdge side
   let w := if side then Δ.diagram.presentation.graph.target e
     else Δ.diagram.presentation.graph.source e
-  let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
-  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
   let fused := δ.fusedRawStar e₀ u.substitution
-  let r := c.selectedRay e side
-  let traced := δ.canonicalTracedRetainedRay hi e₀ indices u.substitution e side
+  let r := δ.contractEdgeRay hi e₀ indices u.substitution e side
   let oldRay := δ.oldEdgeSideIndexedRay oldEdge side
   have hnew : w = indices.vertex.backward (g.contractVertex e₀ p.vertex) := by
     cases side <;> rfl
@@ -157,28 +154,19 @@ theorem DiagramOver.paper2022ForwardScope_retainedSide_raw
       rcases hv with hs | ht
       · rw [hs, g.contractVertex_source]
       · rw [ht, g.contractVertex_target]
-    have hcoh := δ.paper2022InstanceRelabelling_coherentValue
-      hi ho hc e₀ u e side
-    change (if side then (d.presentation.map.edge e).right.value
-        else (d.presentation.map.edge e).left.value) =
-        Term.subst (δ.paper2022VertexInstance e₀ u w) r.value at hcoh
-    have hcanonical : (if side then (d.presentation.map.edge e).right.value
-        else (d.presentation.map.edge e).left.value) = traced.value := by
-      cases side <;> rfl
-    have hid : δ.paper2022VertexInstance e₀ u w =
-        (fun x => Term.var x) := by
-      funext x
-      unfold DiagramOver.paper2022VertexInstance
+    have hinst := δ.contractEdgeRay_instance hi e₀ indices u.substitution e side
+    change Term.subst (δ.contractionVertexInstance e₀ u.substitution
+        (indices.vertex.forward w)) r.value =
+      δ.substitutedEdgeSide u.substitution oldEdge side at hinst
+    have hid : δ.contractionVertexInstance e₀ u.substitution
+        (indices.vertex.forward w) = (fun x => Term.var x) := by
       rw [hwFused, indices.vertex.rightInv]
-    rw [hid, trackA2_source_subst_id] at hcoh
+      rfl
+    rw [hid, trackA2_source_subst_id] at hinst
     have hr : r.value =
         (ScopedTerm.subst u.substitution
           (δ.oldEdgeSideScopedTerm oldEdge side)).toSource
-            (ScopeCode.forFin g.vertexCount) := by
-      calc
-        r.value = traced.value := hcoh.symm.trans hcanonical
-        _ = _ := δ.canonicalTracedRetainedRay_value
-          hi e₀ indices u.substitution e side
+            (ScopeCode.forFin g.vertexCount) := hinst
     have hforward : ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
         (δ.oldEdgeSideScopedTerm oldEdge side) =
         δ.paper2022OldReembed e₀
@@ -214,37 +202,30 @@ theorem DiagramOver.paper2022ForwardScope_retainedSide_raw
         · rfl
     have hwOld : w = indices.vertex.backward (.inl old) := by
       rw [hnew, hcontract]
-    have htrace := δ.canonicalTracedRetainedRay_port
-      hi e₀ indices u.substitution e side
+    have htrace := δ.contractEdgeRay_port hi e₀ indices u.substitution e side
     change δ.canonicalPortDecode e₀ indices
-      ⟨w, traced.index.val⟩ = some p at htrace
+      ⟨w, r.index.val⟩ = some p at htrace
     have hdecode : δ.canonicalPortDecode e₀ indices
-        ⟨indices.vertex.backward (.inl old), traced.index.val⟩ =
+        ⟨indices.vertex.backward (.inl old), r.index.val⟩ =
         some p := by
       rw [← hwOld]
       exact htrace
-    rw [δ.canonicalPortDecode_untouched e₀ indices old traced.index.val]
+    rw [δ.canonicalPortDecode_untouched e₀ indices old r.index.val]
       at hdecode
-    have hposition : traced.index.val = p.position :=
+    have hposition : r.index.val = p.position :=
       congrArg RayPort.position (Option.some.inj hdecode)
-    have hsame := c.samePosition e side
-    have hpos : r.index.val = traced.index.val := by
-      change r.index.val =
-        (if side then (d.presentation.map.edge e).right.index.val
-        else (d.presentation.map.edge e).left.index.val) at hsame
-      cases side <;> exact hsame
-    have hlabel : c.label w = δ.diagram.presentation.map.vertex p.vertex + 1 := by
-      change δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward w) =
-        δ.diagram.presentation.map.vertex p.vertex + 1
+    have hlabel : δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward w) =
+        δ.diagram.presentation.map.vertex p.vertex + 1 := by
       rw [hwOld, indices.vertex.rightInv]
       rfl
     let rawOld := δ.retainedTemplateEdgeSideRay fused oldEdge side
-    let atLabel : IndexedRay (δ.withFusedStar fused) (c.label w) :=
+    let atLabel : IndexedRay (δ.withFusedStar fused)
+        (δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward w)) :=
       hlabel.symm ▸ rawOld
     have hchosen : r.value = rawOld.value := by
       calc
         r.value = atLabel.value := IndexedRay.value_eq_of_position r atLabel (by
-          rw [hpos, IndexedRay.transportSource_position hlabel.symm rawOld,
+          rw [IndexedRay.transportSource_position hlabel.symm rawOld,
             δ.retainedTemplateEdgeSideRay_position]
           exact hposition)
         _ = rawOld.value := IndexedRay.transportSource_value hlabel.symm rawOld
