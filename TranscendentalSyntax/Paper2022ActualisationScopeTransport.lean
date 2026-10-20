@@ -276,4 +276,124 @@ theorem DiagramOver.paper2022ScopeBack_untouched_term
       funext i
       exact ih i
 
+
+/-- The decisive *unconditional first-stage value square* for the
+actual #48 nondeleting source diagram. This transports the real
+free-ray value selected by the verified port isomorphism, not an
+auxiliary carrier ray, through a concrete backward scope map.
+
+It works at fused and untouched vertices, including repeated source
+templates, self-loops and parallel surviving edges. There is NO
+residual MGU hypothesis, because this is the selected-unifier stage. -/
+theorem DiagramOver.paper2022ScopeBack_actualFreeRay
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (Δ.freeRayTerm q) =
+      ScopedTerm.subst u.substitution (δ.freeRayTerm p) := by
+  classical
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  have hqdecode : δ.canonicalPortDecode e₀ indices q.val = some p.val :=
+    Classical.choose_spec
+      (δ.paper2022_all_original_free_rays_survive hi ho hc e₀ u p)
+  by_cases hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
+      p.val.vertex = δ.diagram.presentation.graph.target e₀
+  · obtain ⟨j, hdecode, _⟩ :=
+      δ.paper2022FusedFreeRay_selectedPrincipal e₀ u p hv
+    have hport : q.val =
+        (⟨indices.vertex.backward (.inr ()), j.val⟩ :
+          RayPort Δ.diagram.presentation.graph) :=
+      δ.canonicalPortDecode_injective_on_some
+        e₀ indices q.val _ p.val hqdecode hdecode
+    have hvertex : q.val.vertex = indices.vertex.backward (.inr ()) :=
+      congrArg RayPort.vertex hport
+    rw [δ.paper2022FusedForward_freeRayTerm hi ho hc e₀ u p hv]
+    rw [hvertex]
+    exact δ.paper2022ScopeBack_fused_term e₀ u
+      (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
+  · have hv' : p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
+        p.val.vertex ≠ δ.diagram.presentation.graph.target e₀ := by
+      constructor
+      · intro h; exact hv (Or.inl h)
+      · intro h; exact hv (Or.inr h)
+    let old : {v : Fin δ.diagram.presentation.graph.vertexCount //
+        v ≠ δ.diagram.presentation.graph.source e₀ ∧
+        v ≠ δ.diagram.presentation.graph.target e₀} := ⟨p.val.vertex,hv'⟩
+    let candidate : RayPort Δ.diagram.presentation.graph :=
+      ⟨indices.vertex.backward (.inl old), p.val.position⟩
+    have hcand : δ.canonicalPortDecode e₀ indices candidate =
+        some p.val := by
+      change δ.canonicalPortDecode e₀ indices
+        ⟨indices.vertex.backward (.inl old),p.val.position⟩ = some p.val
+      rw [δ.canonicalPortDecode_untouched e₀ indices old p.val.position]
+      rfl
+    have hport : q.val = candidate :=
+      δ.canonicalPortDecode_injective_on_some
+        e₀ indices q.val candidate p.val hqdecode hcand
+    have hvertex : q.val.vertex = indices.vertex.backward (.inl old) :=
+      congrArg RayPort.vertex hport
+    rw [δ.paper2022UntouchedForward_freeRayTerm hi ho hc e₀ u p hv']
+    rw [hvertex]
+    change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+        (ScopedTerm.fromTerm (indices.vertex.backward (.inl old))
+          (Classical.choose
+            (δ.rawRayAtAvailablePort p.val p.property.1)).value) =
+      ScopedTerm.subst u.substitution
+        (ScopedTerm.fromTerm old.val
+          (Classical.choose
+            (δ.rawRayAtAvailablePort p.val p.property.1)).value)
+    exact δ.paper2022ScopeBack_untouched_term e₀ u old _
+
+/-- Second-stage comparison against an actual NEW principal solution.
+The remaining premise is exactly the *global* remainder-substitution
+coherence; it must not be replaced with selected-edge MGU principality. -/
+theorem DiagramOver.paper2022ScopeBack_actualisation_of_globalCoherence
+    {σ : Signature} {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u))
+    (ν : (δ.objectivePaper2022InstanceResidualDiagramOver
+      hi ho hc e₀ u).PrincipalProblemSolution)
+    (hglobal : ∀ w x,
+      ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+        (ν.substitution w x) =
+      ScopedTerm.subst r.substitution
+        (δ.paper2022ScopeBack e₀ u w x))
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+    ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (ν.actualisation q) =
+      (DiagramOver.PrincipalProblemSolution.afterEquationFusion
+        δ e₀ u r).actualisation p := by
+  let Δ := δ.objectivePaper2022InstanceResidualDiagramOver hi ho hc e₀ u
+  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      (ScopedTerm.subst ν.substitution (Δ.freeRayTerm q)) =
+    (DiagramOver.PrincipalProblemSolution.afterEquationFusion
+      δ e₀ u r).actualisation p
+  rw [ScopedTerm.changeScopes_subst_naturality
+    (δ.paper2022ScopeBack e₀ u) ν.substitution r.substitution
+    hglobal (Δ.freeRayTerm q)]
+  rw [δ.paper2022ScopeBack_actualFreeRay hi ho hc e₀ u p]
+  exact (DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
+    δ e₀ u r p).symm
+
 end TranscendentalSyntax.SourceStellar
