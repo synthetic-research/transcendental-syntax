@@ -52,7 +52,8 @@ def axiomStar? (p : ProofStructure n) (edge : Edge n) :
 the translation explicitly partial; it is not silently discarded. -/
 def axiomVehicle? (p : ProofStructure n) :
     Option (List (ComputationalStar n)) :=
-  p.axioms.mapM (p.axiomStar?)
+  let p0 := p.withoutCuts
+  p0.axioms.mapM (p0.axiomStar?)
 
 /-- One -c star per cut occurrence, with bare location terms p_v(X). -/
 def cutVehicle (p : ProofStructure n) :
