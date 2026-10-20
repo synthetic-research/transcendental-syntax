@@ -137,7 +137,7 @@ theorem both_actual_final_outputs_variableForm_if_second_solvable_by_variables
        Nat → ScopedTerm _ (Fin w.middle.diagram.presentation.graph.vertexCount))
     (hs : ScopedEquation.Satisfied θ
       (w.middle.underlyingEquation
-        (δ.paper2022SurvivorEdge TwoStepRepeatedFixture.source_ready
+        (δ.contractEdgeSurvivorEdge TwoStepRepeatedFixture.source_ready
           e₀ e₁ hne w.first)))
     (hv : ScopedTerm.VariableValued θ) :
     ScopedTerm.VariableForm

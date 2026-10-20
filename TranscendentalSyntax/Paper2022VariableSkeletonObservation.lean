@@ -89,7 +89,7 @@ theorem DiagramOver.paper2022VariableSkeleton_forward
       ((δ.contractEdge hi ho hc e u).freeRayTerm
         ((δ.contractEdgeFreePortIso hi ho hc e u).forward p)) =
       ScopedTerm.VariableSkeleton (δ.freeRayTerm p)
-  rcases δ.paper2022AllForward_freeRayTerm hi ho hc e u p with
+  rcases δ.contractEdge_forward_freeRayTerm hi ho hc e u p with
     ⟨_, hvalue⟩ | ⟨_, hvalue⟩
   · rw [hvalue]
     calc
@@ -139,7 +139,7 @@ theorem DiagramOver.TwoStepContraction.variableSkeleton_after_two_steps
   have hs₂ := w.middle.paper2022VariableSkeleton_forward
     w.middle_ready.rayInjective w.middle_ready.prefixOnly
     w.middle_ready.correct
-    (δ.paper2022SurvivorEdge h e₀ e₁ hne w.first)
+    (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
     w.second h₁ p₁
   exact hs₂.trans hs₁
 

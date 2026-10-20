@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ExternalOpenPairObservations
-import TranscendentalSyntax.Paper2022ActualisationValueBridge
+import TranscendentalSyntax.ContractionFreePortValues
 
 /-!
 # Variable-form preservation through actual ES2022 Phi+phi source fusion
@@ -345,7 +345,7 @@ theorem DiagramOver.paper2022VariableFree_forward
           hi ho hc e u).freeRayTerm
         ((δ.contractEdgeFreePortIso hi ho hc e u).forward p)) := by
   classical
-  rcases δ.paper2022AllForward_freeRayTerm hi ho hc e u p with
+  rcases δ.contractEdge_forward_freeRayTerm hi ho hc e u p with
     ⟨_, hvalue⟩ | ⟨_, hvalue⟩
   · rw [hvalue]
     apply (ScopedTerm.variableForm_fromTerm_iff _ _).2
@@ -387,7 +387,7 @@ theorem DiagramOver.TwoStepContraction.variable_free_after_two_steps
   exact w.middle.paper2022VariableFree_forward
     w.middle_ready.rayInjective w.middle_ready.prefixOnly
     w.middle_ready.correct
-    (δ.paper2022SurvivorEdge h e₀ e₁ hne w.first)
+    (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
     w.second h₁ p₁ hp₁
 
 
@@ -452,7 +452,7 @@ theorem DiagramOver.TwoStepContraction.variable_free_of_survivor_skeleton
     (anchor : Fin w.middle.diagram.presentation.graph.vertexCount)
     (hs :
       let q := w.middle.underlyingEquation
-        (δ.paper2022SurvivorEdge h e₀ e₁ hne w.first)
+        (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
       ScopedTerm.VariableSkeleton q.lhs =
         ScopedTerm.VariableSkeleton q.rhs)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
