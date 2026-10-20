@@ -420,6 +420,8 @@ No open PR edits these files, so the header changes went first (#84).
 
 #### Audit of the `Correspondence` bridge (#82 P1)
 
+**#132:** The bridge retains 18 finite-model unifier modules. The other 82 were retired and are preserved at `9308316`; CI now checks bridge reachability.
+
 The bridge connects the source calculus to the certified binary unifier of `FiniteModel`. It is the only module allowed to import `FiniteModel`, and no primary module may import it; the boundary check in CI enforces both. Its own imports are `FinitePrincipalMGUExistence`, `ScopedReification` and `FiniteModel.TotalExecutableUnifier`.
 
 CI typechecks the bridge and, from #88 on, audits its axioms with `.github/scripts/CheckAxioms.lean`. At #88 all 88 of its declarations, and everything they use, depend only on `propext`, `Classical.choice` and `Quot.sound`.

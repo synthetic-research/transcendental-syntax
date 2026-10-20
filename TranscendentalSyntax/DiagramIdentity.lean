@@ -139,7 +139,7 @@ multigraph is *undirected*: a renaming may reverse an edge presentation.
 This definition preserves both indexed ray endpoints as an **unordered pair**,
 instead of imposing an accidental orientation on the source calculus.
 
-No operational finite-model module is imported. The equivalence below is
+The equivalence below is
 for a FIXED raw constellation presentation and set of colours. A separate
 representative-independence construction is still required to descend to a
 quotient-level constellation.
