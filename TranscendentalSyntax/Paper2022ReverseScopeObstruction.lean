@@ -50,7 +50,6 @@ theorem DiagramOver.paper2022OldReembed_ne_untouchedVar
       have hv : indices.vertex.backward (.inr ()) =
           indices.vertex.backward (.inl old) := by
         injection h with hv hx
-        exact hv
       exact hdistinct hv
   | app head args =>
       change (ScopedTerm.app head
@@ -142,7 +141,10 @@ theorem RepeatedOccurrenceFreeRays.selectedFirst_scopeBack_not_injective
   let old : {v : Fin RepeatedOccurrenceFreeRays.δ.diagram.presentation.graph.vertexCount //
       v ≠ RepeatedOccurrenceFreeRays.δ.diagram.presentation.graph.source (0 : Fin 2) ∧
       v ≠ RepeatedOccurrenceFreeRays.δ.diagram.presentation.graph.target (0 : Fin 2)} :=
-    ⟨(2 : Fin 3), by decide⟩
+    ⟨(2 : Fin 3), by
+      change (2 : Fin 3) ≠ (0 : Fin 3) ∧
+        (2 : Fin 3) ≠ (1 : Fin 3)
+      decide⟩
   exact RepeatedOccurrenceFreeRays.δ.paper2022ScopeBack_not_injective
     (0 : Fin 2) u old 0
 
