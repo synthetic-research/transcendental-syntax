@@ -1,0 +1,289 @@
+import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.RayInjectivity
+import TranscendentalSyntax.DiagramIncidence
+
+/-!
+# Track D — a shared contextual test as actual source stellar diagrams
+
+We lift Issue #64's portwise-interface experiment from bare scoped equations
+to two connected, ray-injective diagrams over genuine source constellations.
+No output-counting or execution-orthogonality semantics is chosen here.
+
+The Boolean `share` controls whether the central star has +p(X),+q(X)
+or +p(X),+q(Y).  Both are tested against exactly the same two ground
+reference stars [-p(a)] and [-q(b)]. The third central ray c remains free.
+
+This uses Eng–Seiller 2022 source diagram and equation definitions with
+the explicitly separately selected 2020 ray-injective restriction.
+-/
+
+namespace TranscendentalSyntax.SourceStellar.ContextualDiagramTest
+
+private def σ : Signature where
+  arity := fun f => if f = 0 ∨ f = 1 then 1 else 0
+  colourable := fun f => f = 0 ∨ f = 1
+
+private def C : Bool → Nat → Prop :=
+  fun _ f => f = 0 ∨ f = 1
+
+private def a : Term σ := .app (.plain 2) Fin.elim0
+private def b : Term σ := .app (.plain 3) Fin.elim0
+private def c : Term σ := .app (.plain 4) Fin.elim0
+
+private def plusP (t : Term σ) : Term σ :=
+  .app (.colour true 0 (Or.inl rfl)) (fun _ => t)
+private def plusQ (t : Term σ) : Term σ :=
+  .app (.colour true 1 (Or.inr rfl)) (fun _ => t)
+private def minusP : Term σ :=
+  .app (.colour false 0 (Or.inl rfl)) (fun _ => a)
+private def minusQ : Term σ :=
+  .app (.colour false 1 (Or.inr rfl)) (fun _ => b)
+
+private def centre (share : Bool) : Star σ 3 :=
+  fun i =>
+    if i.val = 0 then plusP (.var 0)
+    else if i.val = 1 then plusQ (.var (if share then 0 else 1))
+    else c
+
+private def negativeP : Star σ 1 := fun _ => minusP
+private def negativeQ : Star σ 1 := fun _ => minusQ
+
+private def ambient (share : Bool) : RawConstellation σ :=
+  fun i =>
+    if i = 0 then some ⟨3, centre share⟩
+    else if i = 1 then some ⟨1, negativeP⟩
+    else if i = 2 then some ⟨1, negativeQ⟩
+    else none
+
+private theorem pDual : Dual C (plusP (.var 0)) minusP := by
+  refine ⟨Or.inl (Or.inl rfl), Or.inl (Or.inl rfl),
+    (fun _ => a), ?_⟩
+  rfl
+
+private theorem qDual (x : Nat) : Dual C (plusQ (.var x)) minusQ := by
+  refine ⟨Or.inl (Or.inr rfl), Or.inl (Or.inr rfl),
+    (fun _ => b), ?_⟩
+  rfl
+
+private def centrePRay (share : Bool) : IndexedRay (ambient share) 0 where
+  count := 3
+  star := centre share
+  found := by simp [ambient]
+  index := 0
+
+private def centreQRay (share : Bool) : IndexedRay (ambient share) 0 where
+  count := 3
+  star := centre share
+  found := by simp [ambient]
+  index := 1
+
+private def negativePRay (share : Bool) : IndexedRay (ambient share) 1 where
+  count := 1
+  star := negativeP
+  found := by simp [ambient]
+  index := 0
+
+private def negativeQRay (share : Bool) : IndexedRay (ambient share) 2 where
+  count := 1
+  star := negativeQ
+  found := by simp [ambient]
+  index := 0
+
+private def pEdge (share : Bool) : DependencyEdge (ambient share) C where
+  source := 0
+  target := 1
+  left := centrePRay share
+  right := negativePRay share
+  dual := by
+    simpa [IndexedRay.value, centrePRay, centre, negativePRay,
+      negativeP] using pDual
+
+private def qEdge (share : Bool) : DependencyEdge (ambient share) C where
+  source := 0
+  target := 2
+  left := centreQRay share
+  right := negativeQRay share
+  dual := by
+    simpa [IndexedRay.value, centreQRay, centre, negativeQRay,
+      negativeQ] using qDual (if share then 0 else 1)
+
+private def graph : FiniteMultigraph where
+  vertexCount := 3
+  edgeCount := 2
+  source := fun _ => 0
+  target := fun e => if e.val = 0 then 1 else 2
+
+private theorem graphConnected : graph.Connected := by
+  constructor
+  · decide
+  · intro u v
+    have fromRoot (w : Fin 3) : FiniteMultigraph.Walk graph 0 w := by
+      have cases : w = 0 ∨ w = 1 ∨ w = 2 := by
+        by_cases h0 : w.val = 0
+        · exact Or.inl (Fin.ext h0)
+        · by_cases h1 : w.val = 1
+          · exact Or.inr (Or.inl (Fin.ext h1))
+          · right
+            right
+            apply Fin.ext
+            omega
+      rcases cases with h | h | h
+      · subst w
+        exact .refl _
+      · subst w
+        exact .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+      · subst w
+        exact .step (1 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    exact FiniteMultigraph.Walk.trans
+      (FiniteMultigraph.Walk.symm (fromRoot u)) (fromRoot v)
+
+private def map (share : Bool) : GraphHomomorphism (ambient share) C graph where
+  vertex := fun v => v.val
+  vertexDefined := by
+    intro v
+    have cases : v.val = 0 ∨ v.val = 1 ∨ v.val = 2 := by omega
+    rcases cases with h | h | h <;>
+      simp [Occurs, ambient, h]
+  edge := fun e => if e.val = 0 then pEdge share else qEdge share
+  preservesSource := by intro e; rfl
+  preservesTarget := by
+    intro e
+    by_cases h : e.val = 0
+    · simp [graph, h, pEdge]
+    · simp [graph, h, qEdge]
+
+private def presentation (share : Bool) : DiagramPresentation (ambient share) C :=
+  ⟨graph, map share⟩
+
+private theorem simple (share : Bool) : SimpleRayLinks (presentation share) := by
+  unfold SimpleRayLinks
+  decide
+
+private def presented (share : Bool) : PresentedDiagram (ambient share) C where
+  presentation := presentation share
+  connected := graphConnected
+  rayLinksSimple := simple share
+
+/-- Both configurations are genuine connected source-level stellar diagrams. -/
+def diagram (share : Bool) : DiagramOver (quotientOfRaw (ambient share)) C :=
+  presentedDiagramOver (presented share)
+
+/-- The selected links consume four different ray occurrences. -/
+theorem rayInjective (share : Bool) : DiagramRayInjective (diagram share) := by
+  have hinj : (diagram share).IncidencePortInjective := by
+    cases share <;> decide
+  exact (diagram share).rayInjective_of_incidencePortInjective hinj
+
+/-- Neutral c at the original central star is a free occurrence port. -/
+theorem freeC (share : Bool) :
+    FreePort (diagram share) ⟨(0 : Fin 3), 2⟩ := by
+  constructor
+  · refine ⟨alphaClassOfRaw (⟨3, centre share⟩ : RawStar σ), ?_, by decide⟩
+    rfl
+  · rintro ⟨e, he⟩
+    have noTouch : ∀ e : Fin 2,
+        (diagram share).diagram.presentation.leftPort e ≠ ⟨(0 : Fin 3), 2⟩ ∧
+        (diagram share).diagram.presentation.rightPort e ≠ ⟨(0 : Fin 3), 2⟩ := by
+      cases share <;> decide
+    rcases he with h | h
+    · exact (noTouch e).1 h
+    · exact (noTouch e).2 h
+
+/-- These are 2020/2022 diagrams with an available nonempty residual interface. -/
+theorem hasFreeC (share : Bool) : HasFreePort (diagram share) :=
+  ⟨_, freeC share⟩
+
+private abbrev V := Fin 3
+
+private def groundA : ScopedTerm σ V := .app (.plain 2) Fin.elim0
+private def groundB : ScopedTerm σ V := .app (.plain 3) Fin.elim0
+
+private def equationP : ScopedEquation σ V :=
+  ⟨.app (.plain 0) (fun _ => .var 0 0),
+   .app (.plain 0) (fun _ => groundA)⟩
+
+private def equationQ (share : Bool) : ScopedEquation σ V :=
+  ⟨.app (.plain 1) (fun _ => .var 0 (if share then 0 else 1)),
+   .app (.plain 1) (fun _ => groundB)⟩
+
+private theorem sourceEquationP (share : Bool) :
+    (diagram share).underlyingEquation (0 : Fin 2) = equationP := by
+  rfl
+
+private theorem sourceEquationQ (share : Bool) :
+    (diagram share).underlyingEquation (1 : Fin 2) = equationQ share := by
+  rfl
+
+private theorem groundASubst (θ : V → Nat → ScopedTerm σ V) :
+    ScopedTerm.subst θ groundA = groundA := by
+  apply congrArg (ScopedTerm.app (.plain 2))
+  funext i
+  exact Fin.elim0 i
+
+private theorem groundBSubst (θ : V → Nat → ScopedTerm σ V) :
+    ScopedTerm.subst θ groundB = groundB := by
+  apply congrArg (ScopedTerm.app (.plain 3))
+  funext i
+  exact Fin.elim0 i
+
+private def independentWitness : V → Nat → ScopedTerm σ V :=
+  fun v x =>
+    if v.val = 0 ∧ x = 0 then groundA
+    else if v.val = 0 ∧ x = 1 then groundB
+    else .var v x
+
+/-- Distinct central variables allow both contextual ground links. -/
+theorem independentCorrect2022 : (diagram false).correct2022 := by
+  refine ⟨independentWitness, ?_⟩
+  intro e
+  have h : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
+    by_cases hz : e.val = 0
+    · exact Or.inl (Fin.ext hz)
+    · right
+      apply Fin.ext
+      omega
+  rcases h with rfl | rfl
+  · rw [sourceEquationP]
+    simp [ScopedEquation.Satisfied, equationP, independentWitness,
+      ScopedTerm.subst]
+    funext i
+    exact (groundASubst independentWitness).symm
+  · rw [sourceEquationQ]
+    simp [ScopedEquation.Satisfied, equationQ, independentWitness,
+      ScopedTerm.subst]
+    funext i
+    exact (groundBSubst independentWitness).symm
+
+theorem independentCorrect2020 : (diagram false).correct2020 :=
+  ⟨hasFreeC false, independentCorrect2022⟩
+
+/-- Shared variable requires both a and b, impossible for distinct constants. -/
+theorem sharedNotCorrect2022 : ¬ (diagram true).correct2022 := by
+  rintro ⟨θ, hall⟩
+  have hp := hall (0 : Fin 2)
+  have hq := hall (1 : Fin 2)
+  rw [sourceEquationP] at hp
+  rw [sourceEquationQ] at hq
+  have ha : θ (0 : Fin 3) 0 = groundA := by
+    simp [ScopedEquation.Satisfied, equationP, ScopedTerm.subst] at hp
+    exact (congrFun hp (0 : Fin 1)).trans (groundASubst θ)
+  have hb : θ (0 : Fin 3) 0 = groundB := by
+    simp [ScopedEquation.Satisfied, equationQ, ScopedTerm.subst] at hq
+    exact (congrFun hq (0 : Fin 1)).trans (groundBSubst θ)
+  have unequal : groundA ≠ groundB := by
+    intro h
+    cases h
+  exact unequal (ha.symm.trans hb)
+
+/-- The stricter 2020 test also rejects this diagram. -/
+theorem sharedNotCorrect2020 : ¬ (diagram true).correct2020 := by
+  intro h
+  exact sharedNotCorrect2022 h.2
+
+/-- The initial concrete diagram witness has an observable correctness split,
+before any claim that a whole execution's saturated outputs differ. -/
+theorem fixedDiagramCorrectnessSeparation :
+    (diagram false).correct2020 ∧ ¬ (diagram true).correct2022 :=
+  ⟨independentCorrect2020, sharedNotCorrect2022⟩
+
+end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
