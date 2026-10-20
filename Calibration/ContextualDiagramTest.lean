@@ -225,6 +225,57 @@ private abbrev presented (share : Bool) : PresentedDiagram (ambient share) C whe
 abbrev diagram (share : Bool) : DiagramOver (quotientOfRaw (ambient share)) C :=
   presentedDiagramOver (presented share)
 
+/-!
+## Literal ES2022 template-simple admissibility of the two witnesses
+
+2022 Definition 2.16 uses (source-template index, ray position) as
+ray-link vertices, not occurrence-local ports. These concrete diagrams
+use each source template exactly once, so both selected links also
+satisfy that printed template-simple graph constraint. This checks
+their *admissibility*, not 2022-global saturation.
+-/
+
+private theorem templateLeft0 (share : Bool) :
+    (presentation share).leftTemplatePort (0 : Fin 2) =
+      ⟨0, 0⟩ := by rfl
+private theorem templateRight0 (share : Bool) :
+    (presentation share).rightTemplatePort (0 : Fin 2) =
+      ⟨1, 0⟩ := by rfl
+private theorem templateLeft1 (share : Bool) :
+    (presentation share).leftTemplatePort (1 : Fin 2) =
+      ⟨0, 1⟩ := by rfl
+private theorem templateRight1 (share : Bool) :
+    (presentation share).rightTemplatePort (1 : Fin 2) =
+      ⟨2, 0⟩ := by rfl
+
+/-- Both canonical contextual test diagrams satisfy the literal-style
+2022 *template-indexed* simple ray-link graph condition, even though
+our existing global saturation theorem uses 2020 ray injectivity. -/
+theorem canonicalTemplateSimpleRayLinks (share : Bool) :
+    TemplateSimpleRayLinks (presentation share) := by
+  constructor
+  · intro e
+    rcases finTwoCases e with h | h
+    · subst e
+      rw [templateLeft0, templateRight0]
+      decide
+    · subst e
+      rw [templateLeft1, templateRight1]
+      decide
+  · intro e f hne
+    rcases finTwoCases e with he | he <;>
+      rcases finTwoCases f with hf | hf
+    · exact False.elim (hne (he.trans hf.symm))
+    · subst e
+      subst f
+      rw [templateLeft0, templateRight0, templateLeft1, templateRight1]
+      decide
+    · subst e
+      subst f
+      rw [templateLeft0, templateRight0, templateLeft1, templateRight1]
+      decide
+    · exact False.elim (hne (he.trans hf.symm))
+
 /-- The two edges cannot reuse a source port in either configuration. -/
 private theorem distinctEdgePorts (share : Bool)
     (p : RayPort graph) :
