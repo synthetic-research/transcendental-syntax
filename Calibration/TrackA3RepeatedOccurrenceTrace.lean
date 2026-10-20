@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ContractionTerminalActualisation
+import TranscendentalSyntax.ContractionFiniteTrace
 import Calibration.Paper2022TwoStepRepeatedFixture
 
 /-!
