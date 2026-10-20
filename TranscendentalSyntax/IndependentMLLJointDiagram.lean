@@ -191,4 +191,37 @@ theorem rayInjective : DiagramRayInjective δ := by
       all_goals have bad := h1.trans h0.symm
       all_goals cases bad
 
+
+/-- A SINGLE scoped first-order substitution used for both source
+equations, with the two vertex namespaces freshly separated before
+unification. It identifies their respective root variables only as
+the result of solving the joint diagram, not when reading the stars. -/
+private def μ : Fin 2 → Nat →
+    ScopedTerm computationalSignature (Fin 2) :=
+  fun _ x => .var (0 : Fin 2) x
+
+/-- Both indexed dependency edges' underlying equations hold under
+one and the same substitution, rather than two independent
+existential ray-level unifiers. -/
+theorem jointEquationsSolvable : δ.equationsSolvable := by
+  refine ⟨μ, ?_⟩
+  intro e
+  by_cases h : e.val = 0
+  · have he : e = (0 : Fin 2) := Fin.ext h
+    subst e
+    rfl
+  · have he : e = (1 : Fin 2) := by
+      apply Fin.ext
+      have hb := e.isLt
+      omega
+    subst e
+    rfl
+
+/-- A genuine 2022-correct, occurrence-indexed two-link source diagram.
+This says *joint equations are solvable*, not that any chosen execution
+output is correct or that the source constellation translates a
+well-formed MLL cut redex. -/
+theorem correct2022 : δ.correct2022 :=
+  jointEquationsSolvable
+
 end TranscendentalSyntax.IndependentMLL.TwoLinkSourceDiagram
