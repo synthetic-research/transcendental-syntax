@@ -234,10 +234,11 @@ solution therefore identifies the two scopes, not just a chosen
 candidate substitution. This is the variable-coherence obligation
 needed before comparing a residual two-ray STAR to the independently
 translated one-star reduct. -/
-theorem allSolutionsShareRoot
+theorem allSolutionsShareCutRoots
     (θ : Fin 3 → Nat → ScopedTerm computationalSignature (Fin 3))
     (hθ : ∀ e, ScopedEquation.Satisfied θ (δ.underlyingEquation e)) :
-    θ (0 : Fin 3) 0 = θ (1 : Fin 3) 0 := by
+    θ (0 : Fin 3) 0 = θ (2 : Fin 3) 0 ∧
+    θ (1 : Fin 3) 0 = θ (2 : Fin 3) 0 := by
   have h0 := hθ (0 : Fin 2)
   have h1 := hθ (1 : Fin 2)
   change
@@ -284,7 +285,76 @@ theorem allSolutionsShareRoot
         (fun (_ : Fin 1) => θ (2 : Fin 3) 0) := by
       injection hInner with hf
     exact congrFun hArgs (0 : Fin 1)
-  exact h0'.trans h1'.symm
+  exact ⟨h0', h1'⟩
+
+/-- The two free axiom occurrences have the same instantiated root
+under every simultaneous source-equation solution. -/
+theorem allSolutionsShareRoot
+    (θ : Fin 3 → Nat → ScopedTerm computationalSignature (Fin 3))
+    (hθ : ∀ e, ScopedEquation.Satisfied θ (δ.underlyingEquation e)) :
+    θ (0 : Fin 3) 0 = θ (1 : Fin 3) 0 := by
+  obtain ⟨h02, h12⟩ := allSolutionsShareCutRoots θ hθ
+  exact h02.trans h12.symm
+
+/-- Principal substitution for the two root-cut equations: only the
+three occurrence-local X variables are identified. Every other
+source-local variable is untouched and therefore unconstrained. -/
+private def atomicRootSubst :
+    Fin 3 → Nat → ScopedTerm computationalSignature (Fin 3) :=
+  fun v x => if x = 0 then .var (0 : Fin 3) 0 else .var v x
+
+private theorem atomicRootSubst_solves :
+    ∀ e, ScopedEquation.Satisfied atomicRootSubst
+      (δ.underlyingEquation e) := by
+  intro e
+  change Fin 2 at e
+  by_cases h : e.val = 0
+  · have he : e = (0 : Fin 2) := Fin.ext h
+    subst e
+    rfl
+  · have he : e = (1 : Fin 2) := by
+      apply Fin.ext
+      have hb := e.isLt
+      omega
+    subst e
+    rfl
+
+/-- An unconditional, *constructively exhibited* whole-diagram
+principal solution for the switching-correct atomic MLL cut.
+Unlike a joint matching witness, every solution factors through it.
+Only the two cut equations are needed; no binary-solver bridge,
+classical choice, or additional singleton MGU hypothesis is used. -/
+def explicitPrincipalSolution : δ.PrincipalProblemSolution where
+  substitution := atomicRootSubst
+  solves := atomicRootSubst_solves
+  principal := by
+    intro η hη
+    obtain ⟨h02, h12⟩ := allSolutionsShareCutRoots η hη
+    refine ⟨η, ?_⟩
+    intro v x
+    by_cases hx : x = 0
+    · subst x
+      change η v 0 = η (0 : Fin 3) 0
+      have split (w : Fin 3) :
+          w = 0 ∨ w = 1 ∨ w = 2 := by
+        have hb := w.isLt
+        change w.val < 3 at hb
+        by_cases h0 : w.val = 0
+        · exact Or.inl (Fin.ext h0)
+        · by_cases h1 : w.val = 1
+          · exact Or.inr (Or.inl (Fin.ext h1))
+          · exact Or.inr (Or.inr (Fin.ext (by omega)))
+      rcases split v with rfl | rfl | rfl
+      · rfl
+      · exact h12.trans h02.symm
+      · exact h02.symm
+    · simp [atomicRootSubst, hx, ScopedTerm.subst]
+
+/-- No premise about the existence of first-order MGUs is needed
+to obtain a principal solution of THIS atomic MLL source diagram. -/
+theorem principalExistsUnconditionally :
+    Nonempty δ.PrincipalProblemSolution :=
+  ⟨explicitPrincipalSolution⟩
 
 /-- Source-2022 correctness means jointly solvable diagram equations.
 It does NOT imply saturation or that this diagram is an execution. -/
