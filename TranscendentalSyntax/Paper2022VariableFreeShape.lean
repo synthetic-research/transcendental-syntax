@@ -454,8 +454,9 @@ theorem principal_global_variableValued :
       RepeatedOccurrenceFreeRays.principal.substitution := by
   classical
   intro v x
-  dsimp [RepeatedOccurrenceFreeRays.principal]
-  split <;> (try split) <;> trivial
+  obtain ⟨w, y, himage⟩ := RepeatedOccurrenceFreeRays.principal_variable_image v x
+  rw [himage]
+  trivial
 
 /-- EVERY selected-edge principal MGU for EITHER original edge of
 the genuine repeated-template diagram maps *all* scoped variables
@@ -602,12 +603,12 @@ theorem terminal_external_pair_universal_of_independent
     (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready e₀ e₁ hne)
     (hs : TerminalOpenPairIndependent w)
     {W : Type} (a b : ScopedTerm _ W) :
-    (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w).
-      ExternalPairRealisable
+    DiagramOver.PrincipalProblemSolution.ExternalPairRealisable
+      (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w)
         (w.freePortIso.forward left) (w.freePortIso.forward right) a b := by
-  apply (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w).
-    externalPair_all_of_variableForms_distinct
-      (w.freePortIso.forward left) (w.freePortIso.forward right)
+  apply DiagramOver.PrincipalProblemSolution.externalPair_all_of_variableForms_distinct
+    (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w)
+    (w.freePortIso.forward left) (w.freePortIso.forward right)
   · rw [ExternalRepeatedSourceFixture.actual_two_step_terminal_actualisation_is_raw]
     exact hs.1
   · rw [ExternalRepeatedSourceFixture.actual_two_step_terminal_actualisation_is_raw]
@@ -634,12 +635,12 @@ theorem crossOrder_terminal_external_pair_iff_of_independent
     (h₀₁ : TerminalOpenPairIndependent w₀₁)
     (h₁₀ : TerminalOpenPairIndependent w₁₀)
     {W : Type} (a b : ScopedTerm _ W) :
-    (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w₀₁).
-      ExternalPairRealisable
+    DiagramOver.PrincipalProblemSolution.ExternalPairRealisable
+      (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w₀₁)
         (w₀₁.freePortIso.forward left) (w₀₁.freePortIso.forward right)
         a b ↔
-    (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w₁₀).
-      ExternalPairRealisable
+    DiagramOver.PrincipalProblemSolution.ExternalPairRealisable
+      (ExternalRepeatedSourceFixture.actual_two_step_terminal_principal w₁₀)
         (w₁₀.freePortIso.forward left) (w₁₀.freePortIso.forward right)
         a b := by
   constructor
