@@ -1042,6 +1042,187 @@ theorem anyRayInjectiveAxiomVertex_atMostOneEdge
     (anyPresentationAxiomIncidentUsesZero ε v hv e he)
     (anyPresentationAxiomIncidentUsesZero ε v hv f hf)
 
+/-- Every edge goes between one negative cut template (source
+label 2) and one positive axiom template (source label 0 or 1).
+This orientation-independent statement applies to arbitrary
+alpha-equivalent raw presentations, not just the displayed fixture. -/
+private theorem anyEdge_cut_source_axiom_target
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hc : ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.source e) = 2) :
+    ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.target e) = 0 ∨
+      ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.target e) = 1 := by
+  have hs :
+      (ε.diagram.presentation.map.edge e).source = 2 := by
+    rw [ε.diagram.presentation.map.preservesSource e]
+    exact hc
+  have ht := ε.diagram.presentation.map.preservesTarget e
+  rcases anyPresentationDependencyEdge_fourCases ε
+      (ε.diagram.presentation.map.edge e) with
+    ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩ |
+    ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩
+  all_goals rw [← ht]
+  all_goals omega
+
+private theorem anyEdge_cut_target_axiom_source
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hc : ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.target e) = 2) :
+    ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.source e) = 0 ∨
+      ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.source e) = 1 := by
+  have ht :
+      (ε.diagram.presentation.map.edge e).target = 2 := by
+    rw [ε.diagram.presentation.map.preservesTarget e]
+    exact hc
+  have hs := ε.diagram.presentation.map.preservesSource e
+  rcases anyPresentationDependencyEdge_fourCases ε
+      (ε.diagram.presentation.map.edge e) with
+    ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩ |
+    ⟨h, h', _, _⟩ | ⟨h, h', _, _⟩
+  all_goals rw [← hs]
+  all_goals omega
+
+/-- An occurrence lies in the radius-one star around the given
+negative cut vertex. This is defined by real finite graph edges,
+not by star-template names or equality of ray values. -/
+private def WithinCutStar
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (c v : Fin ε.diagram.presentation.graph.vertexCount) : Prop :=
+  v = c ∨ ∃ e : Fin ε.diagram.presentation.graph.edgeCount,
+    (ε.diagram.presentation.graph.source e = c ∧
+      ε.diagram.presentation.graph.target e = v) ∨
+    (ε.diagram.presentation.graph.target e = c ∧
+      ε.diagram.presentation.graph.source e = v)
+
+/-- An actual neighbour of a negative cut occurrence is positive. -/
+private theorem cutNeighbour_positive
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (c v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hc : ε.diagram.presentation.map.vertex c = 2)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (h : (ε.diagram.presentation.graph.source e = c ∧
+       ε.diagram.presentation.graph.target e = v) ∨
+      (ε.diagram.presentation.graph.target e = c ∧
+       ε.diagram.presentation.graph.source e = v)) :
+    ε.diagram.presentation.map.vertex v = 0 ∨
+      ε.diagram.presentation.map.vertex v = 1 := by
+  rcases h with ⟨hs, ht⟩ | ⟨ht, hs⟩
+  · have hh := anyEdge_cut_source_axiom_target ε e
+      (by rw [hs]; exact hc)
+    rw [ht] at hh
+    exact hh
+  · have hh := anyEdge_cut_target_axiom_source ε e
+      (by rw [ht]; exact hc)
+    rw [hs] at hh
+    exact hh
+
+/-- A walk cannot escape the radius-one star around a negative
+cut occurrence: an axiom vertex has only one incident edge and
+must immediately return to the cut if traversed again. -/
+private theorem withinCutStar_step
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε)
+    (c : Fin ε.diagram.presentation.graph.vertexCount)
+    (hc : ε.diagram.presentation.map.vertex c = 2)
+    {u v : Fin ε.diagram.presentation.graph.vertexCount}
+    (hu : WithinCutStar ε c u)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (adj : (u = ε.diagram.presentation.graph.source e ∧
+            v = ε.diagram.presentation.graph.target e) ∨
+           (u = ε.diagram.presentation.graph.target e ∧
+            v = ε.diagram.presentation.graph.source e)) :
+    WithinCutStar ε c v := by
+  rcases hu with huc | ⟨f, hf⟩
+  · subst u
+    exact Or.inr ⟨e, by
+      rcases adj with ⟨hs, ht⟩ | ⟨ht, hs⟩
+      · exact Or.inl ⟨hs.symm, ht.symm⟩
+      · exact Or.inr ⟨ht.symm, hs.symm⟩⟩
+  · have hpos := cutNeighbour_positive ε c u hc f hf
+    have hne : u ≠ c := by
+      intro h
+      rw [h] at hpos
+      rcases hpos with h0 | h1
+      · rw [hc] at h0
+        cases h0
+      · rw [hc] at h1
+        cases h1
+    have hfIncident :
+        ε.diagram.presentation.graph.source f = u ∨
+        ε.diagram.presentation.graph.target f = u := by
+      rcases hf with ⟨_, ht⟩ | ⟨_, hs⟩
+      · exact Or.inr ht
+      · exact Or.inl hs
+    have heIncident :
+        ε.diagram.presentation.graph.source e = u ∨
+        ε.diagram.presentation.graph.target e = u := by
+      rcases adj with ⟨hs, _⟩ | ⟨ht, _⟩
+      · exact Or.inl hs.symm
+      · exact Or.inr ht.symm
+    have heq := anyRayInjectiveAxiomVertex_atMostOneEdge
+      ε hi u hpos e f heIncident hfIncident
+    subst e
+    left
+    rcases hf with ⟨hcs, huv⟩ | ⟨hct, huv⟩
+    · rcases adj with ⟨huSource, hvTarget⟩ |
+        ⟨huTarget, hvSource⟩
+      · exact False.elim (hne (huSource.trans hcs))
+      · exact hvSource.trans hcs
+    · rcases adj with ⟨huSource, hvTarget⟩ |
+        ⟨huTarget, hvSource⟩
+      · exact hvTarget.trans hct
+      · exact False.elim (hne (huTarget.trans hct))
+
+/-- The radius-one cut component is closed under EVERY finite graph
+walk, including arbitrarily long walks and duplicated axiom stars. -/
+private theorem withinCutStar_walk
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε)
+    (c : Fin ε.diagram.presentation.graph.vertexCount)
+    (hc : ε.diagram.presentation.map.vertex c = 2)
+    {u v : Fin ε.diagram.presentation.graph.vertexCount}
+    (p : FiniteMultigraph.Walk ε.diagram.presentation.graph u v)
+    (hu : WithinCutStar ε c u) :
+    WithinCutStar ε c v := by
+  induction p with
+  | refl _ => exact hu
+  | step e adj tail ih =>
+      exact ih (withinCutStar_step ε hi c hc hu e adj)
+
+/-- GLOBAL GRAPH EXHAUSTION, first decisive bound:
+in any connected ray-injective diagram over the real atomic-cut
+constellation there can be AT MOST ONE occurrence of the negative
+cut-star template, even though the ambient raw constellation allows
+arbitrarily repeated occurrences of that template in the diagram.
+
+Every graph vertex is reached from a fixed cut vertex; by the
+walk-closure theorem it is either that cut vertex or an adjacent
+positive axiom LEAF. A second cut occurrence cannot be a leaf.
+This is not a bounded search over small graphs. -/
+theorem anyRayInjectiveCutOccurrence_unique
+    (ε : DiagramOver (quotientOfRaw Φ) computationalSelected)
+    (hi : DiagramRayInjective ε)
+    (c d : Fin ε.diagram.presentation.graph.vertexCount)
+    (hc : ε.diagram.presentation.map.vertex c = 2)
+    (hd : ε.diagram.presentation.map.vertex d = 2) :
+    c = d := by
+  have walk := ε.diagram.connected.2 c d
+  have reachable := withinCutStar_walk ε hi c hc walk (Or.inl rfl)
+  rcases reachable with h | ⟨e, he⟩
+  · exact h.symm
+  · have hp := cutNeighbour_positive ε c d hc e he
+    rcases hp with h0 | h1
+    · rw [hd] at h0
+      cases h0
+    · rw [hd] at h1
+      cases h1
+
 /-- NO dependency edge can use a remaining positive axiom port
 (index 1 of star occurrence 0 or 1) in ANY raw presentation of
 the fixed alpha-quotient input constellation, on EITHER edge side.
