@@ -309,16 +309,10 @@ theorem onlyCFree (share : Bool)
   change k < s.1 at hlt
   have hn : v = (0 : Fin 3) ∨
       v = (1 : Fin 3) ∨ v = (2 : Fin 3) := by
-    by_cases h0 : v.val = 0
-    · exact Or.inl (Fin.ext h0)
-    · by_cases h1 : v.val = 1
-      · exact Or.inr (Or.inl (Fin.ext h1))
-      · right
-        right
-        apply Fin.ext
-        have hv := v.isLt
-        change v.val < 3 at hv
-        omega
+    have h : ∀ w : Fin 3,
+        w = (0 : Fin 3) ∨ w = (1 : Fin 3) ∨ w = (2 : Fin 3) := by
+      decide
+    exact h v
   rcases hn with hv | hv | hv
   · subst v
     have count : s.1 = 3 := by
@@ -440,9 +434,10 @@ private def independentWitness : V → Nat → ScopedTerm σ V :=
     else if v.val = 0 ∧ x = 1 then groundB
     else .var v x
 
-/-- Distinct central variables allow both contextual ground links. -/
-theorem independentCorrect2022 : (diagram false).correct2022 := by
-  refine ⟨independentWitness, ?_⟩
+/-- The explicit source-level substitution satisfies both diagram edges. -/
+private theorem independentWitnessSolves :
+    ∀ e, ScopedEquation.Satisfied independentWitness
+      ((diagram false).underlyingEquation e) := by
   intro e
   have h : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := finTwoCases e
   rcases h with rfl | rfl
@@ -458,6 +453,10 @@ theorem independentCorrect2022 : (diagram false).correct2022 := by
     apply congrArg (ScopedTerm.app (.plain 1))
     funext i
     exact (groundBSubst independentWitness).symm
+
+/-- Distinct central variables allow both contextual ground links. -/
+theorem independentCorrect2022 : (diagram false).correct2022 :=
+  ⟨independentWitness, independentWitnessSolves⟩
 
 theorem independentCorrect2020 : (diagram false).correct2020 :=
   ⟨hasFreeC false, independentCorrect2022⟩
@@ -525,33 +524,29 @@ private theorem anyIndependentSolutionY
 /-- A genuine principal solution of both source-edge equations. -/
 def principalIndependent : (diagram false).PrincipalProblemSolution where
   substitution := independentWitness
-  solves := independentCorrect2022
+  solves := independentWitnessSolves
   principal := by
     intro η hη
     refine ⟨η, ?_⟩
     intro v x
-    change η v x = ScopedTerm.subst η
-      (if v.val = 0 ∧ x = 0 then groundA
-       else if v.val = 0 ∧ x = 1 then groundB else .var v x)
     by_cases h0 : v.val = 0 ∧ x = 0
-    · rw [if_pos h0]
-      rcases h0 with ⟨hv, hx⟩
+    · rcases h0 with ⟨hv, hx⟩
       have hve : v = (0 : V) := Fin.ext hv
       subst v
       subst x
+      change η (0 : V) 0 = ScopedTerm.subst η groundA
       exact (anyIndependentSolutionX η hη).trans
         (groundASubst η).symm
-    · rw [if_neg h0]
-      by_cases h1 : v.val = 0 ∧ x = 1
-      · rw [if_pos h1]
-        rcases h1 with ⟨hv, hx⟩
+    · by_cases h1 : v.val = 0 ∧ x = 1
+      · rcases h1 with ⟨hv, hx⟩
         have hve : v = (0 : V) := Fin.ext hv
         subst v
         subst x
+        change η (0 : V) 1 = ScopedTerm.subst η groundB
         exact (anyIndependentSolutionY η hη).trans
           (groundBSubst η).symm
-      · rw [if_neg h1]
-        rfl
+      · change η v x = ScopedTerm.subst η (independentWitness v x)
+        simp [independentWitness, h0, h1, ScopedTerm.subst]
 
 /-- The neutral c-port really is a source-indexed free-ray witness,
 not a free symbol invented by a model-level residual projection. -/
