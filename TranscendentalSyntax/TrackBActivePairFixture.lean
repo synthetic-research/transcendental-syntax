@@ -146,11 +146,11 @@ def activePresented (first : Bool) :
   rayLinksSimple := by
     constructor
     · intro e
-      have hz : e = (0 : Fin 1) := Fin.ext (by have bound := e.isLt; omega)
+      have hz : e = (0 : Fin 1) := Fin.ext (by have bound := e.isLt; change e.val < 1 at bound; omega)
       subst e
       cases first <;> decide
     · intro e f h
-      have hef : e = f := Fin.ext (by have he := e.isLt; have hf := f.isLt; omega)
+      have hef : e = f := Fin.ext (by have he := e.isLt; have hf := f.isLt; change e.val < 1 at he; change f.val < 1 at hf; omega)
       exact False.elim (h hef)
 
 /-- Both diagrams have one actual, selected-colour link and two
@@ -163,11 +163,11 @@ theorem activeDiagram_templateSimple (first : Bool) :
     TemplateSimpleRayLinks (activeDiagram first).diagram.presentation := by
   constructor
   · intro e
-    have he : e = (0 : Fin 1) := Fin.ext (by have hb := e.isLt; omega)
+    have he : e = (0 : Fin 1) := Fin.ext (by have hb := e.isLt; change e.val < 1 at hb; omega)
     subst e
     cases first <;> decide
   · intro e f h
-    have he : e = f := Fin.ext (by have hb := e.isLt; have hc := f.isLt; omega)
+    have he : e = f := Fin.ext (by have hb := e.isLt; have hc := f.isLt; change e.val < 1 at hb; change f.val < 1 at hc; omega)
     exact False.elim (h he)
 
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
