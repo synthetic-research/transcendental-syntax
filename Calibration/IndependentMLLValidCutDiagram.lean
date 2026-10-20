@@ -537,6 +537,63 @@ theorem freeCannotMatchCanonicalCatalog
     | exact mismatched_locations_not_dual_reversed
         (2 : Fin 4) loc hne2.symm .root .root
 
+/-- The complete finite exclusion is stable when EACH of the
+two candidate star occurrences is independently alpha-renamed.
+This uses the source's actual \`Dual\` alpha-invariance theorem:
+no shared variable namespace is assumed for the two rays. -/
+theorem freeCannotMatchRenamedCatalog
+    (ρ τ : VariablePermutation)
+    (loc : Fin 4) (hFree : loc = 1 ∨ loc = 3)
+    (v : Fin 3) (i : Fin 2) :
+    (¬ Dual computationalSelected
+      (SourceStellar.Term.rename ρ.forward
+        (ComputationalPolarity.positive.colourSource
+          (⟨loc, .root⟩ : LocatedPathTerm 4)))
+      (SourceStellar.Term.rename τ.forward
+        (canonicalCatalogRay v i))) ∧
+    (¬ Dual computationalSelected
+      (SourceStellar.Term.rename τ.forward
+        (canonicalCatalogRay v i))
+      (SourceStellar.Term.rename ρ.forward
+        (ComputationalPolarity.positive.colourSource
+          (⟨loc, .root⟩ : LocatedPathTerm 4)))) := by
+  obtain ⟨hForward, hReverse⟩ :=
+    freeCannotMatchCanonicalCatalog loc hFree v i
+  constructor
+  · intro h
+    exact hForward ((SourceStellar.dual_rename_iff
+      computationalSelected
+      (ComputationalPolarity.positive.colourSource
+        (⟨loc, .root⟩ : LocatedPathTerm 4))
+      (canonicalCatalogRay v i) ρ τ).mp h)
+  · intro h
+    exact hReverse ((SourceStellar.dual_rename_iff
+      computationalSelected (canonicalCatalogRay v i)
+      (ComputationalPolarity.positive.colourSource
+        (⟨loc, .root⟩ : LocatedPathTerm 4)) τ ρ).mp h)
+
+/-- The six rays of every separately renamed canonical input star
+are exactly the separately renamed rays of the original catalogue,
+with unchanged occurrence/port indices. In particular, the closure
+test above is about the actual raw source constellation, not an
+unrelated hand-built list of candidate ray terms. -/
+theorem renamedCatalogRayInventory
+    (ρ : Nat → VariablePermutation)
+    (v : Fin 3) :
+    (renameRawConstellation ρ Φ) v.val =
+      some ⟨2, fun i : Fin 2 =>
+        SourceStellar.Term.rename (ρ v.val).forward
+          (canonicalCatalogRay v i)⟩ := by
+  have split (w : Fin 3) : w = 0 ∨ w = 1 ∨ w = 2 := by
+    have hb := w.isLt
+    change w.val < 3 at hb
+    by_cases h0 : w.val = 0
+    · exact Or.inl (Fin.ext h0)
+    · by_cases h1 : w.val = 1
+      · exact Or.inr (Or.inl (Fin.ext h1))
+      · exact Or.inr (Or.inr (Fin.ext (by omega)))
+  rcases split v with rfl | rfl | rfl <;> rfl
+
 /-- EXHAUSTIVE free-ray census for the independently switching-correct
 atomic MLL cut diagram. No other vertex/position pair is free;
 particularly both cut-star positions are consumed, and the first
