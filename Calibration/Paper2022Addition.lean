@@ -121,9 +121,8 @@ do not affect the empty-arity zero constructor. -/
   simp only [Term.opposite]
   apply congrArg (Term.app (.plain 2 : Head σ))
   funext j
-  have hj : j.val < 0 := by
-    simpa [Head.arity, σ] using j.isLt
-  omega
+  change Fin 0 at j
+  exact Fin.elim0 j
 
 @[simp] private theorem suc_rename (ρ : Nat → Nat) (t : Term σ) :
     Term.rename ρ (suc t) = suc (Term.rename ρ t) := rfl
@@ -176,6 +175,9 @@ private theorem baseDual :
   all_goals simp only [zero_rename, zero_subst, suc_rename, suc_subst]
   all_goals simp [θbase, θrec, θquery, zero_rename, zero_subst,
     suc_rename, suc_subst, Term.rename, Term.subst]
+  all_goals simp [one, two, three, four, zero_opposite, suc_opposite,
+    zero_subst, suc_subst]
+  all_goals rfl
 
 private theorem recursionDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
@@ -192,6 +194,9 @@ private theorem recursionDual :
   all_goals simp only [zero_rename, zero_subst, suc_rename, suc_subst]
   all_goals simp [θbase, θrec, θquery, zero_rename, zero_subst,
     suc_rename, suc_subst, Term.rename, Term.subst]
+  all_goals simp [one, two, three, four, zero_opposite, suc_opposite,
+    zero_subst, suc_subst]
+  all_goals rfl
 
 private theorem queryDual :
     Dual C (add true (suc (.var 0)) (.var 1) (suc (.var 2)))
@@ -208,6 +213,9 @@ private theorem queryDual :
   all_goals simp only [zero_rename, zero_subst, suc_rename, suc_subst]
   all_goals simp [θbase, θrec, θquery, zero_rename, zero_subst,
     suc_rename, suc_subst, Term.rename, Term.subst]
+  all_goals simp [one, two, three, four, zero_opposite, suc_opposite,
+    zero_subst, suc_subst]
+  all_goals rfl
 
 private def baseLink : DependencyEdge Φ C where
   source := 0
