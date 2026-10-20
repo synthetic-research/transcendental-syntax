@@ -1,5 +1,5 @@
 import TranscendentalSyntax.IndependentMLLSourceBridge
-import TranscendentalSyntax.Duality
+import TranscendentalSyntax.RayDuality
 import TranscendentalSyntax.ScopedReification
 
 /-!

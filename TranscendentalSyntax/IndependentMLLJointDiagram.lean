@@ -1,5 +1,5 @@
 import TranscendentalSyntax.IndependentMLLSourceMatching
-import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.RayInjectivity
 
 /-!
