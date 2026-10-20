@@ -3025,4 +3025,114 @@ theorem qualifiedGroundCObservationCannotFactorThroughPortwiseShape :
   exact sharedNoQualifiedGroundCWitness ((hpredict true).mpr hShared)
 
 
+/-!
+## Robustness under witness indexing choices
+
+Eng–Seiller 2022 Definition 2.27 prints actualised correct saturated
+diagrams as an execution family and then discusses counting multiple
+identical output stars. The text does NOT itself select an arbitrary
+source-class / schedule-history equivalence, so the following results
+quantify over alternative index carriers rather than equating one with
+the paper's Ex.
+
+There are two directions of change:
+
+* **Collapse**: a surjection from qualified source diagram classes onto
+  indices identifies witnesses (including, perhaps, equal residuals).
+  The independent side still has exactly one index and the shared side
+  has none, provided no new non-source witnesses were added.
+* **Refinement**: a surjection from putative history indices onto
+  qualified source classes permits several histories per diagram.
+  Exact cardinality one is not preserved, but the nonempty/empty
+  distinction is preserved if every qualified class is realised.
+
+Neither direction changes the admissible diagram *domain*. That remains
+the independent 2020-vs-2022 source gate, not a quotient issue.
+-/
+
+/-- Every surjective collapse of the qualified source-class carrier
+retains the one-versus-zero index census. It does not assume a
+particular equality of actualised output values. -/
+theorem collapsedQualifiedIndicesOneVersusZero
+    (I : Bool → Type)
+    (indexOf : ∀ share, QualifiedGroundCWitness share → I share)
+    (honto : ∀ share, Function.Surjective (indexOf share)) :
+    (Nonempty (I false) ∧ ∀ x y : I false, x = y) ∧
+      ¬ Nonempty (I true) := by
+  constructor
+  · constructor
+    · exact ⟨indexOf false independentCanonicalQualifiedWitness⟩
+    · intro x y
+      obtain ⟨wx, hx⟩ := honto false x
+      obtain ⟨wy, hy⟩ := honto false y
+      calc
+        x = indexOf false wx := hx.symm
+        _ = indexOf false wy := congrArg (indexOf false)
+          (independentQualifiedWitnessSubsingleton wx wy)
+        _ = y := hy
+  · rintro ⟨y⟩
+    obtain ⟨w, _⟩ := honto true y
+    exact sharedNoQualifiedGroundCWitness ⟨w⟩
+
+/-- A history-index refinement can split the one independent source
+class into multiple histories, so only the *inhabitation* contrast is
+claimed. A total map alone proves no fake shared-side histories;
+surjectivity ensures the independent canonical class is represented. -/
+theorem refinedQualifiedIndicesNonemptyVersusEmpty
+    (I : Bool → Type)
+    (sourceClassOf : ∀ share, I share → QualifiedGroundCWitness share)
+    (honto : ∀ share, Function.Surjective (sourceClassOf share)) :
+    Nonempty (I false) ∧ ¬ Nonempty (I true) := by
+  constructor
+  · obtain ⟨i, _⟩ :=
+      honto false independentCanonicalQualifiedWitness
+    exact ⟨i⟩
+  · rintro ⟨i⟩
+    exact sharedNoQualifiedGroundCWitness
+      ⟨sourceClassOf true i⟩
+
+/-- The already-checked lossiness is not repaired by any surjective
+identification of qualified diagram indices. This is conditional on
+the selected source-domain carrier; it is not a published Ex theorem. -/
+theorem collapsedIndicesStillNotPortwisePredictable
+    (I : Bool → Type)
+    (indexOf : ∀ share, QualifiedGroundCWitness share → I share)
+    (honto : ∀ share, Function.Surjective (indexOf share)) :
+    ¬ ∃ predict : Star σ 3 → Prop,
+      ∀ share : Bool,
+        (Nonempty (I share) ↔
+          predict (lossyPortwiseShape (centre share))) := by
+  intro h
+  obtain ⟨predict, hpredict⟩ := h
+  have hs := collapsedQualifiedIndicesOneVersusZero I indexOf honto
+  have hIndependent :
+      predict (lossyPortwiseShape (centre false)) :=
+    (hpredict false).mp hs.1.1
+  have hShared : predict (lossyPortwiseShape (centre true)) := by
+    rw [sourceCentresHaveSameLossyPortwiseShape]
+    exact hIndependent
+  exact hs.2 ((hpredict true).mpr hShared)
+
+/-- Conversely, even a surjective history refinement cannot make
+lossy per-ray shapes sufficient for successful-witness *existence*.
+History multiplicity may change the exact-one test, not existence. -/
+theorem refinedIndicesStillNotPortwisePredictable
+    (I : Bool → Type)
+    (sourceClassOf : ∀ share, I share → QualifiedGroundCWitness share)
+    (honto : ∀ share, Function.Surjective (sourceClassOf share)) :
+    ¬ ∃ predict : Star σ 3 → Prop,
+      ∀ share : Bool,
+        (Nonempty (I share) ↔
+          predict (lossyPortwiseShape (centre share))) := by
+  rintro ⟨predict, hpredict⟩
+  have hs := refinedQualifiedIndicesNonemptyVersusEmpty I sourceClassOf honto
+  have hIndependent :
+      predict (lossyPortwiseShape (centre false)) :=
+    (hpredict false).mp hs.1
+  have hShared : predict (lossyPortwiseShape (centre true)) := by
+    rw [sourceCentresHaveSameLossyPortwiseShape]
+    exact hIndependent
+  exact hs.2 ((hpredict true).mpr hShared)
+
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
