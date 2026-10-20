@@ -65,7 +65,8 @@ variable {n : Nat}
 namespace SwitchingGraph
 
 def EdgeScoped (g : SwitchingGraph n) : Prop :=
-  ∀ e ∈ g.edges, e.1 ∈ g.vertices ∧ e.2 ∈ g.vertices
+  g.edges.all (fun e =>
+    decide (e.1 ∈ g.vertices ∧ e.2 ∈ g.vertices)) = true
 
 /-- Enumerate every finite vertex subset; no external finset library needed. -/
 def allSubsets {α : Type} : List α → List (List α)
@@ -76,11 +77,12 @@ def allSubsets {α : Type} : List α → List (List α)
 
 /-- Every nontrivial vertex partition has a crossing edge. -/
 def Connected (g : SwitchingGraph n) : Prop :=
-  ∀ S ∈ allSubsets g.vertices,
-    S ≠ [] →
-    (g.vertices.filter (fun v => !S.contains v)) ≠ [] →
-    ∃ e ∈ g.edges,
-      (e.1 ∈ S ∧ e.2 ∉ S) ∨ (e.2 ∈ S ∧ e.1 ∉ S)
+  (allSubsets g.vertices).all (fun S =>
+    S.isEmpty ||
+    (g.vertices.filter (fun v => !S.contains v)).isEmpty ||
+    g.edges.any (fun e =>
+      decide ((e.1 ∈ S ∧ e.2 ∉ S) ∨
+        (e.2 ∈ S ∧ e.1 ∉ S)))) = true
 
 /-- Degree in the subgraph induced by S, counting edge occurrences.
 A loop contributes two incidences. -/
@@ -91,16 +93,16 @@ def degreeInside (g : SwitchingGraph n) (S : List (Fin n))
       (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)
     else 0)) 0
 
-/-- Finite undirected forests are exactly the graphs whose every nonempty
-induced subgraph has a vertex of degree at most one. This formulation
-also rejects loops and parallel-edge cycles. -/
+/-- A finite undirected graph is acyclic precisely when every nonempty
+induced subgraph has a vertex of degree at most one. -/
 def Forest (g : SwitchingGraph n) : Prop :=
   g.EdgeScoped ∧
-  ∀ S ∈ allSubsets g.vertices, S ≠ [] →
-    ∃ v ∈ S, g.degreeInside S v ≤ 1
+  (allSubsets g.vertices).all (fun S =>
+    S.isEmpty ||
+    S.any (fun v => decide (g.degreeInside S v ≤ 1))) = true
 
-/-- The standard finite tree characterization (nonempty connected graph
-with precisely |V|-1 edges), including edge multiplicities. -/
+/-- Finite-tree characterization for a scoped graph, retaining parallel
+edge multiplicity. -/
 def Tree (g : SwitchingGraph n) : Prop :=
   g.EdgeScoped ∧
   g.vertices ≠ [] ∧
@@ -137,22 +139,23 @@ link; introductions have the required formula labels; every link
 endpoint is live. Distinct occurrences may carry equal formulae. -/
 def WellFormed (p : ProofStructure n) : Prop :=
   p.live.Nodup ∧
-  (∀ e ∈ p.axioms,
-    e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
-    (p.label e.1).isAtom = true ∧
-    p.label e.2 = (p.label e.1).dual) ∧
-  (∀ l ∈ p.tensors,
-    l.principal ∈ p.live ∧ l.left ∈ p.live ∧ l.right ∈ p.live ∧
-    p.label l.principal =
-      .tensor (p.label l.left) (p.label l.right)) ∧
-  (∀ l ∈ p.pars,
-    l.principal ∈ p.live ∧ l.left ∈ p.live ∧ l.right ∈ p.live ∧
-    p.label l.principal =
-      .par (p.label l.left) (p.label l.right)) ∧
-  (∀ e ∈ p.cuts,
-    e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
-    p.label e.2 = (p.label e.1).dual) ∧
-  (∀ v ∈ p.live, p.introCount v = 1 ∧ p.useCount v ≤ 1)
+  p.axioms.all (fun e =>
+    decide (e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
+      (p.label e.1).isAtom = true ∧
+      p.label e.2 = (p.label e.1).dual)) = true ∧
+  p.tensors.all (fun l =>
+    decide (l.principal ∈ p.live ∧ l.left ∈ p.live ∧ l.right ∈ p.live ∧
+      p.label l.principal =
+        .tensor (p.label l.left) (p.label l.right))) = true ∧
+  p.pars.all (fun l =>
+    decide (l.principal ∈ p.live ∧ l.left ∈ p.live ∧ l.right ∈ p.live ∧
+      p.label l.principal =
+        .par (p.label l.left) (p.label l.right))) = true ∧
+  p.cuts.all (fun e =>
+    decide (e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
+      p.label e.2 = (p.label e.1).dual)) = true ∧
+  p.live.all (fun v =>
+    decide (p.introCount v = 1 ∧ p.useCount v ≤ 1)) = true
 
 /-- All choices of one retained premise per par link. -/
 def allChoices : Nat → List (List Bool)
@@ -178,15 +181,15 @@ def switching (p : ProofStructure n) (choices : List Bool) :
 condition absent from MIX. -/
 def CorrectMLL (p : ProofStructure n) : Prop :=
   p.WellFormed ∧
-  ∀ selection ∈ allChoices p.pars.length,
-    (p.switching selection).Tree
+  (allChoices p.pars.length).all (fun selection =>
+    decide ((p.switching selection).Tree)) = true
 
 /-- Danos--Regnier correctness for MLL+MIX: every switching is acyclic,
 but need not be connected. -/
 def CorrectMIX (p : ProofStructure n) : Prop :=
   p.WellFormed ∧
-  ∀ selection ∈ allChoices p.pars.length,
-    (p.switching selection).Forest
+  (allChoices p.pars.length).all (fun selection =>
+    decide ((p.switching selection).Forest)) = true
 
 /-- Atomic axiom-cut reduction. The cut's two selected axiom
 conclusions are removed, and their dual partners are joined by an
