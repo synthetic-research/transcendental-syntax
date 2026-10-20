@@ -465,6 +465,78 @@ private theorem availablePositionBound
       rfl
     simpa [hcount] using hlt
 
+/-- Complete finite ray inventory of the EXACT independent source
+translation: the two positive axiom stars and the one negative cut
+star, each with two indexed ray positions. This is a raw canonical
+presentation, not an assertion about arbitrarily alpha-renamed copies. -/
+private def canonicalCatalogRay (v : Fin 3) (i : Fin 2) :
+    SourceStellar.Term computationalSignature :=
+  if v.val = 0 then plus0.toSource.2 i
+  else if v.val = 1 then plus1.toSource.2 i
+  else minus.toSource.2 i
+
+/-- Neither of the two surviving atom locations (1 and 3) equals
+either cut location (0 or 2). -/
+private theorem freeLocation_neCut
+    (v : Fin 4) (hv : v = 1 ∨ v = 3) :
+    v ≠ 0 ∧ v ≠ 2 := by
+  rcases hv with rfl | rfl <;> decide
+
+/-- All SIX rays of the unaltered input constellation have been
+checked, in BOTH dependency-edge orientations. Neither of the two
+unused +c locations can interact with ANY ray from this canonical
+source catalogue: other +c rays fail by rigid signed polarity, and
+both -c cut rays fail by rigid unequal location.
+
+This does not assume (or establish) that an arbitrary new diagram
+occurrence has the canonical raw variable names. Lifting the result
+through the alpha quotient is the separate next saturation gate. -/
+theorem freeCannotMatchCanonicalCatalog
+    (loc : Fin 4) (hFree : loc = 1 ∨ loc = 3)
+    (v : Fin 3) (i : Fin 2) :
+    (¬ Dual computationalSelected
+      (ComputationalPolarity.positive.colourSource
+        (⟨loc, .root⟩ : LocatedPathTerm 4))
+      (canonicalCatalogRay v i)) ∧
+    (¬ Dual computationalSelected (canonicalCatalogRay v i)
+      (ComputationalPolarity.positive.colourSource
+        (⟨loc, .root⟩ : LocatedPathTerm 4))) := by
+  obtain ⟨hne0, hne2⟩ := freeLocation_neCut loc hFree
+  have vcases (w : Fin 3) : w = 0 ∨ w = 1 ∨ w = 2 := by
+    have hw := w.isLt
+    change w.val < 3 at hw
+    by_cases h0 : w.val = 0
+    · exact Or.inl (Fin.ext h0)
+    · by_cases h1 : w.val = 1
+      · exact Or.inr (Or.inl (Fin.ext h1))
+      · exact Or.inr (Or.inr (Fin.ext (by omega)))
+  have icases (j : Fin 2) : j = 0 ∨ j = 1 := by
+    have hj := j.isLt
+    change j.val < 2 at hj
+    by_cases h0 : j.val = 0
+    · exact Or.inl (Fin.ext h0)
+    · exact Or.inr (Fin.ext (by omega))
+  rcases vcases v with rfl | rfl | rfl
+  all_goals rcases icases i with rfl | rfl
+  all_goals constructor
+  all_goals first
+    | exact positive_positive_not_dual loc (0 : Fin 4) .root .root
+    | exact positive_positive_not_dual loc (1 : Fin 4) .root .root
+    | exact positive_positive_not_dual loc (2 : Fin 4) .root .root
+    | exact positive_positive_not_dual loc (3 : Fin 4) .root .root
+    | exact mismatched_locations_not_dual loc (0 : Fin 4)
+        hne0 .root .root
+    | exact mismatched_locations_not_dual loc (2 : Fin 4)
+        hne2 .root .root
+    | exact positive_positive_not_dual (0 : Fin 4) loc .root .root
+    | exact positive_positive_not_dual (1 : Fin 4) loc .root .root
+    | exact positive_positive_not_dual (2 : Fin 4) loc .root .root
+    | exact positive_positive_not_dual (3 : Fin 4) loc .root .root
+    | exact mismatched_locations_not_dual_reversed
+        (0 : Fin 4) loc hne0.symm .root .root
+    | exact mismatched_locations_not_dual_reversed
+        (2 : Fin 4) loc hne2.symm .root .root
+
 /-- EXHAUSTIVE free-ray census for the independently switching-correct
 atomic MLL cut diagram. No other vertex/position pair is free;
 particularly both cut-star positions are consumed, and the first
