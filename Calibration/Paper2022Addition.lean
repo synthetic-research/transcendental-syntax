@@ -158,6 +158,7 @@ private theorem opposite_add (pol : Bool) (x y z : Term σ) :
   funext j
   rcases fin3_cases j with hj | hj | hj
   all_goals subst j
+  all_goals rfl
 
 set_option linter.unusedSimpArgs false in
 private theorem baseDual :
@@ -302,11 +303,13 @@ private def graphMap : GraphHomomorphism Φ C graph where
     intro e
     rcases allEdges e with h | h | h
     all_goals subst e
-    preservesTarget := by
+    all_goals rfl
+  preservesTarget := by
     intro e
     rcases allEdges e with h | h | h
     all_goals subst e
-  
+    all_goals rfl
+
 private def presentation : DiagramPresentation Φ C :=
   ⟨graph, graphMap⟩
 
