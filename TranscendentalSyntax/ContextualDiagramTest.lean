@@ -2,6 +2,7 @@ import TranscendentalSyntax.Correctness
 import TranscendentalSyntax.RayInjectivity
 import TranscendentalSyntax.DiagramIncidence
 import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.RayInjectiveSaturation
 
 /-!
 # Track D — a shared contextual test as actual source stellar diagrams
@@ -571,5 +572,190 @@ theorem independentPrincipalActualisesC :
   all_goals
     funext i
     exact Fin.elim0 i
+
+
+/-!
+## No-colour boundary and saturation in the ray-injective source quotient
+
+This section reasons over ARBITRARY extensions and their independent
+bijections of raw star variables. No finite occurrence cutoff is imposed.
+-/
+
+private theorem cIsUnselected : ¬ HasSelectedColour C c := by
+  intro hc
+  simp [c, HasSelectedColour] at hc
+  obtain ⟨i, _⟩ := hc
+  exact Fin.elim0 i
+
+/-- Any raw presentation of our canonical alpha-quotient has exactly
+the ground ray c at the third port of the centre source template.
+In particular, alpha-renaming cannot manufacture a selected colour. -/
+private theorem anyPresentationC (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r : IndexedRay ε.raw 0)
+    (hp : r.index.val = 2) :
+    r.value = c := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming (diagram share) ε
+  rcases r with ⟨n, star, found, j⟩
+  have hstar : ε.raw 0 =
+      some (⟨3, renameStar (ρ 0).forward (centre share)⟩ : RawStar σ) := by
+    have hr := congrArg (fun Φ : RawConstellation σ => Φ 0) hρ
+    simpa [renameRawConstellation, renameRawStar, ambient] using hr.symm
+  have hh : (⟨n, star⟩ : RawStar σ) =
+      ⟨3, renameStar (ρ 0).forward (centre share)⟩ :=
+    Option.some.inj (found.symm.trans hstar)
+  cases hh
+  have h2 : j.val = 2 := hp
+  have h0 : j.val ≠ 0 := by omega
+  have h1 : j.val ≠ 1 := by omega
+  simp [IndexedRay.value, renameStar, centre, h0, h1, h2,
+    Term.rename, c]
+  all_goals
+    funext i
+    exact Fin.elim0 i
+
+/-- No admissible ray-injective extension can add an edge at the
+source endpoint of an existing vertex. A new edge would have to use
+the one free neutral c-port, but Dual requires a selected colour. -/
+private theorem noNewLeft (share : Bool)
+    {ε : DiagramOver (quotientOfRaw (ambient share)) C}
+    (f : DiagramEmbedding (diagram share) ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin 3)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hsrc : ε.diagram.presentation.graph.source e = f.vertex.forward v) :
+    ∃ t, f.edge.forward t = e := by
+  classical
+  apply Classical.byContradiction
+  intro hnot
+  have hnew : ∀ t, f.edge.forward t ≠ e := by
+    intro t ht
+    exact hnot ⟨t, ht⟩
+  have hp := new_left_edge_forces_free_port f hi v e hsrc hnew
+  have hc := onlyCFree share
+    ⟨v, (ε.diagram.presentation.leftPort e).position⟩ hp
+  have hv : v = (0 : Fin 3) := congrArg RayPort.vertex hc
+  have hpos : (ε.diagram.presentation.leftPort e).position = 2 :=
+    congrArg RayPort.position hc
+  have hlabel :
+      ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.source e) = 0 := by
+    calc
+      ε.diagram.presentation.map.vertex
+          (ε.diagram.presentation.graph.source e) =
+        ε.diagram.presentation.map.vertex (f.vertex.forward v) :=
+          congrArg ε.diagram.presentation.map.vertex hsrc
+      _ = (diagram share).diagram.presentation.map.vertex v :=
+          (f.starLabel v).symm
+      _ = 0 := by rw [hv]; rfl
+  have hs : (ε.diagram.presentation.map.edge e).source = 0 :=
+    (ε.diagram.presentation.map.preservesSource e).trans hlabel
+  let r : IndexedRay ε.raw 0 :=
+    hs ▸ (ε.diagram.presentation.map.edge e).left
+  have hrpos : r.index.val = 2 := by
+    have h : (ε.diagram.presentation.map.edge e).left.index.val = 2 := by
+      simpa [DiagramPresentation.leftPort] using hpos
+    change (hs ▸ (ε.diagram.presentation.map.edge e).left).index.val = 2
+    cases hs
+    exact h
+  have hrval : r.value =
+      (ε.diagram.presentation.map.edge e).left.value := by
+    change (hs ▸ (ε.diagram.presentation.map.edge e).left).value =
+      (ε.diagram.presentation.map.edge e).left.value
+    cases hs
+    rfl
+  have hselected : HasSelectedColour C r.value := by
+    rw [hrval]
+    exact (ε.diagram.presentation.map.edge e).dual.1
+  rw [anyPresentationC share ε r hrpos] at hselected
+  exact cIsUnselected hselected
+
+/-- Symmetric exclusion: an extension may reverse the orientation
+of the undirected dependency edge, and the proof covers that case. -/
+private theorem noNewRight (share : Bool)
+    {ε : DiagramOver (quotientOfRaw (ambient share)) C}
+    (f : DiagramEmbedding (diagram share) ε)
+    (hi : DiagramRayInjective ε)
+    (v : Fin 3)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hdst : ε.diagram.presentation.graph.target e = f.vertex.forward v) :
+    ∃ t, f.edge.forward t = e := by
+  classical
+  apply Classical.byContradiction
+  intro hnot
+  have hnew : ∀ t, f.edge.forward t ≠ e := by
+    intro t ht
+    exact hnot ⟨t, ht⟩
+  have hp := new_right_edge_forces_free_port f hi v e hdst hnew
+  have hc := onlyCFree share
+    ⟨v, (ε.diagram.presentation.rightPort e).position⟩ hp
+  have hv : v = (0 : Fin 3) := congrArg RayPort.vertex hc
+  have hpos : (ε.diagram.presentation.rightPort e).position = 2 :=
+    congrArg RayPort.position hc
+  have hlabel :
+      ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.target e) = 0 := by
+    calc
+      ε.diagram.presentation.map.vertex
+          (ε.diagram.presentation.graph.target e) =
+        ε.diagram.presentation.map.vertex (f.vertex.forward v) :=
+          congrArg ε.diagram.presentation.map.vertex hdst
+      _ = (diagram share).diagram.presentation.map.vertex v :=
+          (f.starLabel v).symm
+      _ = 0 := by rw [hv]; rfl
+  have hs : (ε.diagram.presentation.map.edge e).target = 0 :=
+    (ε.diagram.presentation.map.preservesTarget e).trans hlabel
+  let r : IndexedRay ε.raw 0 :=
+    hs ▸ (ε.diagram.presentation.map.edge e).right
+  have hrpos : r.index.val = 2 := by
+    have h : (ε.diagram.presentation.map.edge e).right.index.val = 2 := by
+      simpa [DiagramPresentation.rightPort] using hpos
+    change (hs ▸ (ε.diagram.presentation.map.edge e).right).index.val = 2
+    cases hs
+    exact h
+  have hrval : r.value =
+      (ε.diagram.presentation.map.edge e).right.value := by
+    change (hs ▸ (ε.diagram.presentation.map.edge e).right).value =
+      (ε.diagram.presentation.map.edge e).right.value
+    cases hs
+    rfl
+  have hselected : HasSelectedColour C r.value := by
+    rw [hrval]
+    exact (ε.diagram.presentation.map.edge e).dual.2.1
+  rw [anyPresentationC share ε r hrpos] at hselected
+  exact cIsUnselected hselected
+
+/-- The actual three-vertex connected diagram is saturated under
+ALL ray-injective connected finite extensions, not merely extensions
+within the three source occurrences already displayed. -/
+theorem contextualDiagramRayInjectiveSaturated (share : Bool) :
+    RayInjectiveSaturated
+      (⟨sourceDiagramOf (diagram share), rayInjective share⟩ :
+        RayInjectiveDiagram (quotientOfRaw (ambient share)) C) := by
+  let d : RayInjectiveDiagram (quotientOfRaw (ambient share)) C :=
+    ⟨sourceDiagramOf (diagram share), rayInjective share⟩
+  change RayInjectiveSaturated d
+  intro e hext
+  have hext' : SourceExtension d.val e.val := hext
+  obtain ⟨δ', ε', hd, he, ⟨f⟩⟩ := hext'
+  obtain ⟨g⟩ : Nonempty (DiagramEmbedding (diagram share) ε') :=
+    sourceExtension_all_presentations hext' (diagram share) ε' rfl he
+  have hi : DiagramRayInjective ε' := by
+    have h : (sourceDiagramOf ε').rayInjective := by
+      rw [he]
+      exact e.property
+    exact h
+  obtain ⟨iso⟩ : Nonempty (DiagramOverIso (diagram share) ε') :=
+    incidence_complete_embedding_is_iso g
+      (noNewLeft share g hi) (noNewRight share g hi)
+  have hEq : e.val = d.val := by
+    calc
+      e.val = sourceDiagramOf ε' := he.symm
+      _ = sourceDiagramOf (diagram share) :=
+        (sourceDiagram_eq_of_iso iso).symm
+      _ = d.val := rfl
+  change SourceExtension e.val d.val
+  rw [← hEq]
+  exact sourceExtension_refl e.val
 
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
