@@ -1875,4 +1875,126 @@ theorem saturatedDiagramHasOneOrTwoEdges (share : Bool)
   have hup := arbitraryConnectedDiagramAtMostTwoEdges share ε hi root hroot
   omega
 
+
+/-!
+## Completion step: a centre's p/q port determines its test label
+
+The previous bipartite theorem distinguished positive centre from
+negative test, but did not classify *which* test may consume each
+positive port. We strengthen it using the actual source Dual relation.
+-/
+
+/-- The p-ray of the centre in any raw alpha representative. -/
+private theorem anyPresentationCentrePRay (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r : IndexedRay ε.raw 0)
+    (hp : r.index.val = 0) :
+    ∃ ρ : VariablePermutation,
+      r.value = Term.rename ρ.forward (plusP (.var 0)) := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming (diagram share) ε
+  have hstar : ε.raw 0 =
+      some (⟨3, renameStar (ρ 0).forward (centre share)⟩ : RawStar σ) := by
+    have hr := congrArg (fun Φ : RawConstellation σ => Φ 0) hρ
+    simpa [diagram, presentedDiagramOver, renameRawConstellation,
+      renameRawStar, ambient] using hr.symm
+  rcases r with ⟨n, star, found, j⟩
+  have hh : (⟨n, star⟩ : RawStar σ) =
+      ⟨3, renameStar (ρ 0).forward (centre share)⟩ :=
+    Option.some.inj (found.symm.trans hstar)
+  cases hh
+  have hj : j = (0 : Fin 3) := Fin.ext hp
+  subst j
+  exact ⟨ρ 0, by rfl⟩
+
+/-- The q-ray of the centre in any raw alpha representative. -/
+private theorem anyPresentationCentreQRay (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r : IndexedRay ε.raw 0)
+    (hp : r.index.val = 1) :
+    ∃ ρ : VariablePermutation,
+      r.value = Term.rename ρ.forward
+        (plusQ (.var (if share then 0 else 1))) := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming (diagram share) ε
+  have hstar : ε.raw 0 =
+      some (⟨3, renameStar (ρ 0).forward (centre share)⟩ : RawStar σ) := by
+    have hr := congrArg (fun Φ : RawConstellation σ => Φ 0) hρ
+    simpa [diagram, presentedDiagramOver, renameRawConstellation,
+      renameRawStar, ambient] using hr.symm
+  rcases r with ⟨n, star, found, j⟩
+  have hh : (⟨n, star⟩ : RawStar σ) =
+      ⟨3, renameStar (ρ 0).forward (centre share)⟩ :=
+    Option.some.inj (found.symm.trans hstar)
+  cases hh
+  have hj : j = (1 : Fin 3) := Fin.ext hp
+  subst j
+  exact ⟨ρ 0, by rfl⟩
+
+/-- Opposite polarity is not enough: p and q are different
+selected colour identities, hence their heads cannot unify. -/
+private theorem pNotDualMinusQ :
+    ¬ Dual C (plusP (.var 0)) minusQ := by
+  intro hd
+  obtain ⟨_, _, θ, h⟩ := hd
+  simp [plusP, minusQ, a, b, Term.rename, Term.subst,
+    Term.opposite, Head.opposite] at h
+  all_goals cases h.1
+
+private theorem minusQNotDualP :
+    ¬ Dual C minusQ (plusP (.var 0)) := by
+  intro hd
+  obtain ⟨_, _, θ, h⟩ := hd
+  simp [plusP, minusQ, a, b, Term.rename, Term.subst,
+    Term.opposite, Head.opposite] at h
+  all_goals cases h.1
+
+private theorem qNotDualMinusP (share : Bool) :
+    ¬ Dual C (plusQ (.var (if share then 0 else 1))) minusP := by
+  intro hd
+  obtain ⟨_, _, θ, h⟩ := hd
+  simp [plusQ, minusP, a, b, Term.rename, Term.subst,
+    Term.opposite, Head.opposite] at h
+  all_goals cases h.1
+
+private theorem minusPNotDualQ (share : Bool) :
+    ¬ Dual C minusP (plusQ (.var (if share then 0 else 1))) := by
+  intro hd
+  obtain ⟨_, _, θ, h⟩ := hd
+  simp [plusQ, minusP, a, b, Term.rename, Term.subst,
+    Term.opposite, Head.opposite] at h
+  all_goals cases h.1
+
+/-- Actual source duality forbids a p-centre ray from interacting with
+the q-test ray, in either undirected edge orientation. -/
+private theorem pRayNeverPairsQTest (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r : IndexedRay ε.raw 0) (hp : r.index.val = 0)
+    (s : IndexedRay ε.raw 2) :
+    ¬ Dual C r.value s.value ∧ ¬ Dual C s.value r.value := by
+  obtain ⟨ρ, hr⟩ := anyPresentationCentrePRay share ε r hp
+  obtain ⟨τ, hs⟩ := anyPresentationNegativeQRay share ε s
+  rw [hr, hs]
+  constructor
+  · exact mt (dual_rename_iff C (plusP (.var 0)) minusQ ρ τ).mp
+      pNotDualMinusQ
+  · exact mt (dual_rename_iff C minusQ (plusP (.var 0)) τ ρ).mp
+      minusQNotDualP
+
+/-- Actual source duality also forbids the q-centre ray from pairing
+with the p-test, under arbitrary alpha presentations. -/
+private theorem qRayNeverPairsPTest (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (r : IndexedRay ε.raw 0) (hp : r.index.val = 1)
+    (s : IndexedRay ε.raw 1) :
+    ¬ Dual C r.value s.value ∧ ¬ Dual C s.value r.value := by
+  obtain ⟨ρ, hr⟩ := anyPresentationCentreQRay share ε r hp
+  obtain ⟨τ, hs⟩ := anyPresentationNegativePRay share ε s
+  rw [hr, hs]
+  constructor
+  · exact mt (dual_rename_iff C
+      (plusQ (.var (if share then 0 else 1))) minusP ρ τ).mp
+      (qNotDualMinusP share)
+  · exact mt (dual_rename_iff C minusP
+      (plusQ (.var (if share then 0 else 1))) τ ρ).mp
+      (minusPNotDualQ share)
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
