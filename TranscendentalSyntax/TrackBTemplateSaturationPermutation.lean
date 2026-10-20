@@ -88,14 +88,18 @@ theorem templateSimple_permute_iff
     · intro e f hef hpair
       apply hs.2 e f hef
       rcases hpair with ⟨hl, hr⟩ | ⟨hl, hr⟩
-      · exact Or.inl ⟨by simpa only [left] using
-          congrArg (templatePortPermute π) hl,
-          by simpa only [right] using
-            congrArg (templatePortPermute π) hr⟩
-      · exact Or.inr ⟨by simpa only [left, right] using
-          congrArg (templatePortPermute π) hl,
-          by simpa only [right, left] using
-            congrArg (templatePortPermute π) hr⟩
+      · left
+        constructor
+        · have h := congrArg (templatePortPermute π) hl
+          simpa only [left] using h
+        · have h := congrArg (templatePortPermute π) hr
+          simpa only [right] using h
+      · right
+        constructor
+        · have h := congrArg (templatePortPermute π) hl
+          simpa only [left, right] using h
+        · have h := congrArg (templatePortPermute π) hr
+          simpa only [right, left] using h
   · intro hs
     constructor
     · intro e he
