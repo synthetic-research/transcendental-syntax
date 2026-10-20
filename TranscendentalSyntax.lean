@@ -61,3 +61,4 @@ import TranscendentalSyntax.TrackBTemplatePairClassification
 import TranscendentalSyntax.TrackBTemplateEdgeBound
 import TranscendentalSyntax.TrackBTemplateFanSaturation
 import TranscendentalSyntax.TrackBTemplateSaturationEdgeCount
+import TranscendentalSyntax.TrackBTwoEdgeConnectivity
