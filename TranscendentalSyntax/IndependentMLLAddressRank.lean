@@ -50,6 +50,8 @@ end Formula
 
 namespace ProofStructure
 
+variable {n : Nat}
+
 /-- A labelled tensor principal is deeper than its left premise. -/
 theorem tensor_left_height_progress (p : ProofStructure n)
     (l : BinaryLink n)
