@@ -1,0 +1,127 @@
+import TranscendentalSyntax.Paper2022PrincipalInstanceBridge
+
+/-!
+# Track A2: The new-to-old scope map is NOT an alpha-isomorphism
+
+This is a source-level no-go theorem for *global reversal* of the
+scope-back map defined for the genuine nondeleting 2022 Phi+phi diagram.
+
+It does NOT assert that the actual free-ray output families fail to be
+equivalent: their terms inhabit a smaller, constrained subset of the
+new term algebra. It isolates a precise obstruction that any proposed
+reverse principal-actualisation proof must bypass.
+-/
+
+namespace TranscendentalSyntax.SourceStellar
+
+variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+
+/-- Any old term reembedded at the merged new vertex differs from an
+unsubstituted local variable at an untouched new vertex. This holds
+even when the two terms happen to represent the SAME old-scope value
+after scope-back, and irrespective of their source template labels. -/
+theorem DiagramOver.paper2022OldReembed_ne_untouchedVar
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (old : {v : Fin δ.diagram.presentation.graph.vertexCount //
+      v ≠ δ.diagram.presentation.graph.source e₀ ∧
+      v ≠ δ.diagram.presentation.graph.target e₀})
+    (t : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (x : Nat) :
+    δ.paper2022OldReembed e₀ t ≠
+      ScopedTerm.var
+        ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+          (.inl old)) x := by
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  have hdistinct : indices.vertex.backward (.inr ()) ≠
+      indices.vertex.backward (.inl old) := by
+    intro h
+    have hh := congrArg indices.vertex.forward h
+    rw [indices.vertex.rightInv, indices.vertex.rightInv] at hh
+    cases hh
+  cases t with
+  | var v y =>
+      change (ScopedTerm.var (indices.vertex.backward (.inr ()))
+          ((ScopeCode.forFin δ.diagram.presentation.graph.vertexCount).encode v y) :
+          ScopedTerm σ (Fin indices.vertexCount)) ≠
+        ScopedTerm.var (indices.vertex.backward (.inl old)) x
+      intro h
+      have hv : indices.vertex.backward (.inr ()) =
+          indices.vertex.backward (.inl old) := by
+        injection h with hv hx
+      exact hdistinct hv
+  | app head args =>
+      change (ScopedTerm.app head
+          (fun i => δ.paper2022OldReembed e₀ (args i)) :
+            ScopedTerm σ (Fin indices.vertexCount)) ≠
+          ScopedTerm.var (indices.vertex.backward (.inl old)) x
+      intro h
+      cases h
+
+/-- If even one old vertex is untouched, the genuine 2022 fusion's
+new-to-old scope-back map is NOT injective on the whole term algebra.
+
+The collision is explicit:
+  (a) a local variable at the untouched new vertex, and
+  (b) the old value of that variable *after the selected MGU*,
+      reembedded into the new fused vertex.
+
+The terms are distinct but map to exactly the same old-scoped term.
+No hypothesis that u fixes untouched variables is needed. -/
+theorem DiagramOver.paper2022ScopeBack_not_injective
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (old : {v : Fin δ.diagram.presentation.graph.vertexCount //
+      v ≠ δ.diagram.presentation.graph.source e₀ ∧
+      v ≠ δ.diagram.presentation.graph.target e₀})
+    (x : Nat) :
+    ¬ Function.Injective
+        (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)) := by
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let t := u.substitution old.val x
+  let fusedCopy := δ.paper2022OldReembed e₀ t
+  let untouched : ScopedTerm σ (Fin indices.vertexCount) :=
+    ScopedTerm.var (indices.vertex.backward (.inl old)) x
+  have hf : ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      fusedCopy = t :=
+    δ.paper2022OldReembed_scopeBack e₀ u t
+  have hu : ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
+      untouched = t := by
+    exact δ.paper2022ScopeBack_untouched_var e₀ u old x
+  intro hinj
+  have heq : fusedCopy = untouched := hinj (hf.trans hu.symm)
+  exact (δ.paper2022OldReembed_ne_untouchedVar e₀ old t x) heq
+
+/-- Consequently, there cannot be a global reverse term substitution
+that turns the concrete back map into the identity of the NEW variable
+supply. In particular, the source Nat code is not an arbitrary
+bidirectional alpha-renaming after a contraction with an untouched
+vertex. -/
+theorem DiagramOver.paper2022ScopeBack_no_global_reverse
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (old : {v : Fin δ.diagram.presentation.graph.vertexCount //
+      v ≠ δ.diagram.presentation.graph.source e₀ ∧
+      v ≠ δ.diagram.presentation.graph.target e₀})
+    (x : Nat) :
+    ¬ ∃ κ : Fin δ.diagram.presentation.graph.vertexCount → Nat →
+        ScopedTerm σ
+          (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
+      ∀ t : ScopedTerm σ
+        (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
+        ScopedTerm.changeScopes κ
+          (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u) t) = t := by
+  rintro ⟨κ, hκ⟩
+  apply δ.paper2022ScopeBack_not_injective e₀ u old x
+  intro a b hab
+  calc
+    a = ScopedTerm.changeScopes κ
+        (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u) a) := (hκ a).symm
+    _ = ScopedTerm.changeScopes κ
+        (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u) b) :=
+          congrArg (ScopedTerm.changeScopes κ) hab
+    _ = b := hκ b
+
+end TranscendentalSyntax.SourceStellar
