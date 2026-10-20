@@ -23,7 +23,12 @@ theorem connected_two_edges_share_endpoint
     g.source e₀ = g.target e₁ ∨
     g.target e₀ = g.source e₁ ∨
     g.target e₀ = g.target e₁ := by
-  by_contra h
+  by_cases h : g.source e₀ = g.source e₁ ∨
+      g.source e₀ = g.target e₁ ∨
+      g.target e₀ = g.source e₁ ∨
+      g.target e₀ = g.target e₁
+  · exact h
+  exfalso
   have edgeCases (e : Fin g.edgeCount) : e = e₀ ∨ e = e₁ := by
     by_cases hz : e = e₀
     · exact Or.inl hz
