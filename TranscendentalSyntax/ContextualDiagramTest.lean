@@ -2422,4 +2422,103 @@ private theorem canonicalEdgeMapInjectiveOfCentre (share : Bool)
     canonicalEdgeIndexEqCentrePort share ε hi root hr f] at h
   exact h
 
+
+/-!
+## One-edge diagrams embed into the complete candidate
+
+The canonical incidence theorem supplies a map of every source edge
+to a matching candidate edge. On a ONE-edge connected diagram, its
+vertex map is injective by the proved source-label separation, and
+its edge map is injective simply by cardinality.
+-/
+
+/-- A genuine quotient-compatible labelled graph embedding of any
+connected one-edge source diagram into the fully linked candidate,
+allowing all raw α-presentations and both edge orientations. -/
+def arbitraryOneEdgeEmbedding (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hone : ε.diagram.presentation.graph.edgeCount = 1) :
+    DiagramEmbedding ε (diagram share) where
+  vertex := {
+    forward := canonicalLabelVertex share ε
+    injective := by
+      intro u v h
+      exact arbitraryOneEdgeSourceLabelsInjective share ε hone
+        (congrArg Fin.val h)
+  }
+  edge := {
+    forward := canonicalCentreEdge share ε
+    injective := by
+      intro e f h
+      apply Fin.ext
+      have he := e.isLt
+      have hf := f.isLt
+      omega
+  }
+  starLabel := by
+    intro v
+    change ε.diagram.presentation.map.vertex v =
+      (canonicalLabelVertex share ε v).val
+    rfl
+  rayLink := by
+    intro e
+    exact canonicalRayLink share ε e
+
+/-- Every one-edge source diagram has a concrete extension to the
+full canonical two-edge source diagram, in the same α-quotient. -/
+theorem oneEdgeExtendsToCandidate (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hone : ε.diagram.presentation.graph.edgeCount = 1) :
+    SourceExtension (sourceDiagramOf ε)
+      (sourceDiagramOf (diagram share)) :=
+  ⟨ε, diagram share, rfl, rfl,
+    ⟨arbitraryOneEdgeEmbedding share ε hone⟩⟩
+
+/-- No one-edge ray-injective diagram is saturated; its extension
+has two edges and a backwards edge injection Fin 2 → Fin 1 cannot
+exist. This is independent of how the raw stars are alpha-renamed. -/
+theorem arbitraryOneEdgeNotRayInjectiveSaturated (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hone : ε.diagram.presentation.graph.edgeCount = 1)
+    (hi : DiagramRayInjective ε) :
+    ¬ RayInjectiveSaturated
+        (⟨sourceDiagramOf ε, hi⟩ :
+          RayInjectiveDiagram (quotientOfRaw (ambient share)) C) := by
+  intro hs
+  let candidate : RayInjectiveDiagram
+      (quotientOfRaw (ambient share)) C :=
+    ⟨sourceDiagramOf (diagram share), rayInjective share⟩
+  have hforward : RayInjectiveExtension
+      (⟨sourceDiagramOf ε, hi⟩ :
+        RayInjectiveDiagram (quotientOfRaw (ambient share)) C)
+      candidate :=
+    oneEdgeExtendsToCandidate share ε hone
+  have hback := hs candidate hforward
+  obtain ⟨embed⟩ : Nonempty (DiagramEmbedding (diagram share) ε) :=
+    sourceExtension_all_presentations hback (diagram share) ε rfl rfl
+  have heq : embed.edge.forward (0 : Fin 2) =
+      embed.edge.forward (1 : Fin 2) := by
+    apply Fin.ext
+    have h0 := (embed.edge.forward (0 : Fin 2)).isLt
+    have h1 := (embed.edge.forward (1 : Fin 2)).isLt
+    omega
+  have hbad : (0 : Fin 2) = 1 := embed.edge.injective heq
+  have hval := congrArg Fin.val hbad
+  simp at hval
+
+/-- The remaining saturated class, if any other than the candidate,
+must contain EXACTLY two edges. Singleton and one-edge classes are
+now constructively excluded, rather than merely bounded. -/
+theorem saturatedDiagramHasExactlyTwoEdges (share : Bool)
+    (ε : DiagramOver (quotientOfRaw (ambient share)) C)
+    (hi : DiagramRayInjective ε)
+    (hs : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ :
+        RayInjectiveDiagram (quotientOfRaw (ambient share)) C)) :
+    ε.diagram.presentation.graph.edgeCount = 2 := by
+  rcases saturatedDiagramHasOneOrTwoEdges share ε hi hs with hone | htwo
+  · exact False.elim (arbitraryOneEdgeNotRayInjectiveSaturated
+      share ε hone hi hs)
+  · exact htwo
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
