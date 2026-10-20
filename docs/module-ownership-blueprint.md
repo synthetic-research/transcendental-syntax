@@ -681,14 +681,12 @@ None of these is a theorem implied by another. Each is an interface or a constru
 - to `ContractionGraph`: `DiagramOver.retainedEdge_newVertex_eq` (from `CanonicalResidualVertexLabels`);
 - to `RayDuality`: `HasSelectedColour.subst` (from `ContractionDirect`).
 
+`PresentedDiagram.relabelByRawStars` (#45), which the residual also used, has a user again: since #111, `ContractionThesisUpdate` uses it to carry the step's diagram over to the thesis's updated constellation.
+
 ### Kept although nothing uses them
 
 - **`DiagramOver.Paper2022UntouchedStable`** (`Paper2022StrictDescent`, now `ContractionDescent`): `Paper2022AlphaDescent` uses it.
-- **The general transports that the residual used**, in `ContractionDescent` and the modules after it:
-  - `PresentedDiagram.relabelByRawStars` (#45);
-  - `PresentedDiagram.InstanceRelabelling`, with its lemmas on correctness, ray-injectivity, the objective fragment and ports (#48, #49).
-
-  Each transports a diagram to another constellation. Nothing has used them since #104.
+- **`PresentedDiagram.InstanceRelabelling`**, with its lemmas on correctness, ray-injectivity, the objective fragment and ports (#48, #49), in `ContractionDescent` and the modules after it. It transports a diagram to another constellation along substitution instances. Nothing has used it since #104.
 - **`DiagramOver.paper2022_rawStarAgreement_iff`** (`Paper2022StrictDescent`): #45's criterion for when a diagram descends to Φ+φ unchanged. It is a finding.
 - **The obstruction theorems of `Paper2022LinkedPortObstruction`** (#45), such as `DiagramOver.paper2022_no_changed_endpoint_at_oldPort`: findings.
 - **`DiagramOver.principalProblemSolution_exists_nullary` and `DiagramOver.paper2022Residual_principal_nullary`** (`NullaryPrincipalUnification`): the main library's only existence results with no extra hypothesis, because #60's general result is in the bridge.
