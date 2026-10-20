@@ -1636,7 +1636,9 @@ theorem arbitraryConnectedDiagramAtMostTwoEdges (share : Bool)
     (root : Fin ε.diagram.presentation.graph.vertexCount)
     (hr : ε.diagram.presentation.map.vertex root = 0) :
     ε.diagram.presentation.graph.edgeCount ≤ 2 := by
-  by_contra h
+  classical
+  apply Classical.byContradiction
+  intro h
   have hn : 3 ≤ ε.diagram.presentation.graph.edgeCount := by omega
   let e0 : Fin ε.diagram.presentation.graph.edgeCount := ⟨0, by omega⟩
   let e1 : Fin ε.diagram.presentation.graph.edgeCount := ⟨1, by omega⟩
