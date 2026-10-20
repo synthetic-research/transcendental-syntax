@@ -307,6 +307,30 @@ theorem any_first_selected_MGU_variableValued
     (RepeatedOccurrenceFreeRays.principal.solves e)
     principal_global_variableValued
 
+
+/-- The independent ORIGINAL leaf free-ray values remain DISTINCT
+after ANY selected first-edge principal MGU (either edge,
+either MGU orientation). If that MGU identified them, the known
+certified global source unifier could not later separate them.
+
+The statement compares old-scope selected-MGU images, and does NOT
+silently assert equality of their differently re-scoped source
+residual terms or independence after the second contraction. -/
+theorem any_first_selected_MGU_keeps_old_open_outputs_distinct
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
+    ScopedTerm.subst u.substitution (δ.freeRayTerm left) ≠
+      ScopedTerm.subst u.substitution (δ.freeRayTerm right) := by
+  apply u.separates_of_solution
+    RepeatedOccurrenceFreeRays.principal.substitution
+    (RepeatedOccurrenceFreeRays.principal.solves e)
+  change RepeatedOccurrenceFreeRays.principal.actualisation left ≠
+    RepeatedOccurrenceFreeRays.principal.actualisation right
+  rw [RepeatedOccurrenceFreeRays.canonical_principal_left,
+    RepeatedOccurrenceFreeRays.canonical_principal_right]
+  intro h
+  cases h
+
 /-- The actual two free occurrences of the repeated leaf template
 are bare variables, not the ground outputs covered by #75. -/
 theorem original_open_both :
