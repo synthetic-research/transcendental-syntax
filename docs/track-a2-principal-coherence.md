@@ -1,94 +1,83 @@
-# Track A2 — From exact free-ray transport to principal actualisation
+# Track A2 — Principal actualisation across genuine 2022 contraction
 
-**Issue:** #61 / #58 A2. **Status:** proof development; only the results with a reported passing Lean run should be called verified. The newest extensions in this branch need their own CI evidence.
+**Issues:** #58 (Gate A2), #61. **Proof:** `Paper2022ActualisationScopeTransport.lean`, `Paper2022PrincipalInstanceBridge.lean`, `Paper2022RetainedEdgeScopeTransport.lean`.  
+**Checked:** [Lean CI run 39269280287](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39269280287), commit `416ef5c70490840c184fb3aedd1e69caabd9187f` (root build, lint, axiom audit, import boundary and source bridge).  
+**Scientific status:** An unconditional **retained-equation transport** and a **one-way common-instance theorem** are proved in the stated fragment. Full principal-output equivalence and ES2022 Theorem 2.25 are **not** proved.
 
-## Scope of the mathematical statement
+## Source contract
 
-Fix a correct, ray-injective objective-prefix source diagram `δ`, a selected edge `e`, and a principal unifier `u` of its occurrence-indexed equation. Let `Δ` be the actual nondeleting Eng–Seiller 2022-style `Φ+φ` residual diagram, not an abstract contracted graph carrier.
+Let `δ` be a correct (`correct2022`), ray-injective, objective-prefix source diagram, `e₀` a selected edge, and `u` a principal unifier of the selected underlying equation. Let `Δ` be the **actual** nondeleting `Φ + φ` contracted diagram from `objectivePaper2022InstanceResidualDiagramOver`, rather than an auxiliary occurrence-expanded graph.
 
-- `p` is an original free ray occurrence.
-- `q = paper2022RealFreePortIso.forward p` is the actual residual free occurrence.
-- `τ = paper2022ScopeBack δ e u` maps newly scoped variables to old-scoped terms.
-- `r` solves the old-scoped **remainder equation family** after the selected-edge MGU.
-- `ν` is a principal solution of the **new diagram's** entire indexed equation family.
+The restrictions and repairs remain explicit: ray injectivity (ES2020 Def. 18/thesis §49.16, stronger than the literal simple-link condition of ES2022 Def. 2.16), occurrence-local free ports, edge-indexed equations, independent old diagram-variable scopes, and nondeleting ES2022 Def. 2.22 fusion. No subjective/nested-colour execution theorem is claimed.
 
-The source restrictions/repairs from #58 and #30 remain explicit: local ray injectivity (2020 / thesis rather than permissive literal 2022 simplicity), objective-prefix polarities, occurrence-local free rays, edge-indexed equations, and nondeleting `Φ+φ`. This is not the unrestricted thesis §49.38 theorem.
+The principal selected-edge MGU `u`, an **old-scope** principal solution `r` of the substituted remainder family, and a **new-scope** principal whole-diagram solution `ν` are independently specified. No general MGU existence assertion or solver output grammar invariant is hidden.
 
-## The two maps are not interchangeable
+## The first-stage free-ray square
 
-At the fused vertex, the new raw star contains terms that were substituted with `u` and reified using the **old** `ScopeCode.forFin`. Thus `τ` *decodes* those embedded old variables.
+For each actual free ray occurrence `p`, let `q = paper2022RealFreePortIso.forward p`. Define the concrete backward scope map `τ = paper2022ScopeBack δ e₀ u`. This map acts differently at the two kinds of new vertices:
 
-At an untouched vertex, the new raw source star was not replaced. Thus `τ` applies the selected-edge `u` to the original occurrence's local variables.
+- At the **fused vertex**, source Nat-variable codes embedded in the substituted star decode to the original old occurrence and local name.
+- At an **untouched vertex**, its unchanged source ray is sent through the selected MGU `u`, rather than incorrectly treating the retained template as already substituted.
 
-For all genuine free occurrences, the first-stage equality is:
-
-```text
-τ (Δ.freeRayTerm (portIso.forward p))
-  = ScopedTerm.subst u.substitution (δ.freeRayTerm p).
-```
-
-The underlying ray-value lemmas come from merged #66. PR #68 makes `τ` concrete and establishes its connection to the actual port correspondence.
-
-## An unconditional terminal calibration
-
-If `δ` has exactly one edge, then `Δ` has none. Identity is a principal solution of `Δ`; the selected-edge MGU `u` is a principal solution of `δ` itself. Consequently:
+For *every* real free ray (including repeated templates, self-loops, and surviving parallel edges), Lean verifies:
 
 ```text
-τ (principalActualisation Δ q) = principalActualisation δ p.
+τ (Δ.freeRayTerm q) = subst u.substitution (δ.freeRayTerm p).
 ```
 
-The new `paper2022_one_edge_actualisation_scopeBack` theorem states this for arbitrary free ray occurrences, including the selected self-loop case. No global-remainder coherence assumption is needed.
+This is `paper2022ScopeBack_actualFreeRay`. The underlying real-source ray-value and port-index correspondences were proved in merged #66 and #52.
 
-## General edge count: one useful weaker theorem
+## The terminal one-edge case
 
-A naïve desired equality would assume
+If the original graph contains one edge, its genuine residual has zero edges, and the identity substitution is a principal solution of `Δ`. The selected MGU `u` is a whole-principal solution for `δ`. Consequently, `paper2022_one_edge_actualisation_scopeBack` proves the exact principal actualisation square for all free occurrences, with no global coherence assumption.
+
+## Arbitrary edge count: retained-edge transport is now proved
+
+The crucial new result in `Paper2022RetainedEdgeScopeTransport.lean` covers **used link ports**, not only free ports.
+
+First, `paper2022RetainedSide_scopeBack` proves that the *fully coloured* selected ray of each surviving edge endpoint maps through `τ` to the original corresponding edge-end ray after `u`. The proof uses the actual nondeleting source's per-vertex instance selection, the position-certified retained-ray trace, and source Nat reification.
+
+Second, `selectedEdgePrincipal_plain` (preexisting in the source library) proves that **every selected principal unifier** of the erased underlying equation has plain images. Therefore recursive colour erasure commutes with applying `u`; no extra hypothesis of neutrality is needed. The new `paper2022RetainedSide_erasedScopeBack` and `paper2022RetainedEquation_scopeBack` lift the fully coloured endpoint result to BOTH sides of each residual *underlying equation*.
+
+Writing `old(e)` for the corresponding surviving old edge, Lean proves:
 
 ```text
-τ (ν.substitution w x) = r.substitution (τ(w,x))
+τ (Δ.underlyingEquation e).lhs
+    = (δ.underlyingEquation old(e)).substitute(u).lhs
+
+τ (Δ.underlyingEquation e).rhs
+    = (δ.underlyingEquation old(e)).substitute(u).rhs.
 ```
 
-for *arbitrarily chosen* principal solutions. That premise is neither implied by MGU existence nor automatically a consequence of the port bijection. Principal solutions are only canonical up to a factorization/renaming notion.
+Thus for ANY old remainder principal solution `r`, `r.solves` immediately discharges the former extra equation-adequacy premise `H_edge(r)`. This is the theorem `paper2022Remainder_edgeAdequacy`; it is not postulated.
 
-There is a more promising **common-instance** theorem. Reembed any old-scoped term into the new fused vertex using its old source Nat code, denoted `S`. Then `τ ∘ S = id` on old-scoped terms. Define a candidate new substitution:
+## General principal actualisation: one common instance
+
+An old-scoped term can be reembedded into the new fused vertex using the original collision-free Nat code. Write this section as `S`: `τ ∘ S = id` on old-scoped terms. From the old remainder solution `r`, construct the actual new-scoped substitution
 
 ```text
-lift(r)(w,x) = S( r( τ(w,x) ) ).
+lift(r)(w,x) = S(r(τ(w,x))).
 ```
 
-It obeys `τ ∘ lift(r) = r ∘ τ` on all terms. However, the lift is not asserted to be **principal**.
+The checked algebra establishes `τ ∘ lift(r) = r ∘ τ`. Combined with the **now proved** retained-equation transport, `lift(r)` solves the entire underlying problem of the genuine residual diagram. We do **not** assert that the lift is principal.
 
-Define the remaining edge-adequacy premise `H_edge(r)`: the old remainder solution `r`, after `τ`, satisfies **every actual new residual edge equation**, not merely the selected edge.
-
-1. `H_edge(r)` implies `lift(r)` is a genuine new-diagram solution, because `S` preserves equality of the evaluated source terms.
-2. Since `ν` is principal, there is **one new-scope substitution** `μ` such that `lift(r) = μ ∘ ν`.
-3. For **all** free ray occurrences `p` (using the same `μ`):
-   ```text
-   τ ( μ (ν.actualisation (portIso.forward p)) )
-     = (afterEquationFusion δ e u r).actualisation p.
-   ```
-
-This is an old-principal-output-as-instance theorem. It does **not** show `μ` is an α-renaming, reverse factorization, equality in a quotient, or a complete fusion–actualisation correspondence. The new `Paper2022PrincipalInstanceBridge.lean` formalizes exactly this conditional statement.
-
-## Next decisive mathematical obligation
-
-**Prove or refute `H_edge(r)` from the actual retained-link construction.** For every surviving edge end, transport the actual new source ray through `τ` and compare it with `u` applied to the corresponding old edge-end ray. Do this for both fused and untouched endpoints, including parallel edges that become loops.
-
-If the link-level equality holds, `r.solves` discharges `H_edge(r)` for free, and the common-instance theorem becomes a genuine source theorem. If it fails, construct a minimal source-level obstruction and identify which of the 2022/2020 repair conditions it violates.
-
-Even success here still leaves **principal-output equivalence**, not just one-way instantiation, as a separate gate. Track B controls execution witness and multiplicity equality and must not be silently preempted.
-
-## Explicit evidence separation
-
-- **Previously Lean-verified:** #66's two source-ray cases, actual forward free-port values, source encoding; and #68's earlier `paper2022ScopeBack_actualFreeRay` and conditional global-coherence theorem at successful run 39266078835.
-- **New in this continuation:** terminal one-edge theorem, old-scope reembedding and lifting, common-instance specialization, all on PR #68. **Verification pending new workflow evidence.**
-- **Not established:** universal residual edge adequacy `H_edge`, unqualified general principal actualisation equivalence, the full published theorem, subjective-colour execution, output multiplicity.
-
-### Source-law warning: erasure versus substitution
-
-The edge target is about **underlying** equations, not only coloured edge-end ray values. An equality between substituted *coloured* rays and their source representatives does not by itself give equality of their underlying equations if a substitution is allowed to introduce internally coloured constructors:
+For any separately supplied principal new-diagram solution `ν`, its universal property therefore factors `lift(r) = μ ∘ ν` through ONE common new-scope substitution `μ`. The new theorem `paper2022Principal_actualisation_commonInstance_source` gives, for **every free-ray occurrence p simultaneously**:
 
 ```text
-underlying(subst u t)  ?=  subst u (underlying t)
+τ ( μ (ν.actualisation (portIso.forward p)) )
+  = (afterEquationFusion δ e₀ u r).actualisation p.
 ```
 
-This commutation is automatic for substitutions whose images are fixed by colour erasure; it is not a law for arbitrary coloured substitutions. Thus the next source theorem must either derive the necessary neutrality of the chosen principal unifier from its objective, colour-erased equation, or state that neutrality explicitly as a restriction. This is a prospective proof obligation, **not** a discovered counterexample to the principal-unifier fragment.
+No extra `H_edge`, output-value-equality, or global-solution-coherence hypothesis remains. This is a **one-way uniform instance** result over the real source diagram.
+
+### Why this does not yet prove ES2022 Theorem 2.25
+
+The witness `μ` need not be a bijective α-renaming. A one-way substitution instance is weaker than mutual instantiation, equality in a justified quotient of output families, or invariance of execution-witness multiplicities. One cannot identify differently scoped arbitrarily chosen principal solutions by raw term equality.
+
+The comparison is valid under explicitly supplied selected-edge and remainder/new principal solutions; unconditional existence of general principal unifiers is not claimed. The full finite contraction induction, exact source output equivalence, the independent ES2022 Example 2.9 calibration, and ES2020 Example 24/cycle negative checks are separate gate obligations.
+
+## Next falsifiable target
+
+**Prove reverse principal-output factorization under a specified source-respecting quotient, or construct a minimal genuine source diagram showing that the reverse comparison fails.** In particular, test whether free-source variables introduced by the nondeleting `Φ+φ` construction admit extraneous degrees of freedom invisible to the old diagram's principal output.
+
+Keep output occurrence equivalence/multiplicity in Track B; no quotient choice should be imported into Track A without its own source specification. #58 remains the authoritative priority/exit tracker, and #30 the source-fidelity ledger.
