@@ -78,6 +78,19 @@ private abbrev V := Fin 3
 private def groundA : ScopedTerm σ V := .app (.plain 2) Fin.elim0
 private def groundB : ScopedTerm σ V := .app (.plain 3) Fin.elim0
 
+/-- Distinct neutral nullary constructors are unaffected by scoped substitution. -/
+private theorem groundA_subst (θ : V → Nat → ScopedTerm σ V) :
+    ScopedTerm.subst θ groundA = groundA := by
+  apply congrArg (ScopedTerm.app (.plain 2))
+  funext i
+  exact Fin.elim0 i
+
+private theorem groundB_subst (θ : V → Nat → ScopedTerm σ V) :
+    ScopedTerm.subst θ groundB = groundB := by
+  apply congrArg (ScopedTerm.app (.plain 3))
+  funext i
+  exact Fin.elim0 i
+
 private def unaryP (t : ScopedTerm σ V) : ScopedTerm σ V :=
   .app (.plain 0) (fun _ => t)
 
@@ -108,8 +121,7 @@ theorem shared_context_unsatisfiable :
     have h := hp
     simp [ScopedEquation.Satisfied, pEquation, unaryP,
       ScopedTerm.subst] at h
-    simpa [groundA, groundB, ScopedTerm.subst] using
-      (congrFun h (0 : Fin 1))
+    exact (congrFun h (0 : Fin 1)).trans (groundA_subst θ)
   have hb : θ 0 0 = groundB := by
     have h := hq
     simp [ScopedEquation.Satisfied, sharedQEquation, unaryQ,
@@ -133,9 +145,13 @@ theorem independent_context_satisfiable :
       ScopedEquation.Satisfied θ independentQEquation := by
   refine ⟨independentWitness, ?_, ?_⟩
   · simp [ScopedEquation.Satisfied, pEquation, unaryP,
-      independentWitness, ScopedTerm.subst, groundA, groundB]
+      independentWitness, ScopedTerm.subst, groundA]
+    funext i
+    exact (groundA_subst independentWitness).symm
   · simp [ScopedEquation.Satisfied, independentQEquation, unaryQ,
-      independentWitness, ScopedTerm.subst, groundA, groundB]
+      independentWitness, ScopedTerm.subst, groundB]
+    funext i
+    exact (groundB_subst independentWitness).symm
 
 /-- Precise falsification of portwise shape as a sufficient interface
 for the named contextual observation "joint equation solvability". -/
