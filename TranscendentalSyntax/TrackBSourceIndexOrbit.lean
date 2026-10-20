@@ -48,6 +48,18 @@ theorem swapQualifiedWitness_canonical (b : Bool) :
     swapQualifiedWitness (witnessOfBool b) = witnessOfBool (!b) := by
   simp [swapQualifiedWitness, qualifiedWitnessIndex_canonical]
 
+/-- The orbit action really corresponds, on both *canonical*
+one-edge witnesses, to the inventory-preserving permutation of
+source star indices; it is not an ordinary graph reindexing. -/
+theorem negativeSourceSwap_inventory_and_canonical_vertex_labels :
+    (∀ i, Φ (swapNegativeSource i) = Φ i) ∧
+    (∀ b : Bool, ∀ v : Fin 2,
+      swapNegativeSource ((graphMap b).vertex v) =
+        (graphMap (!b)).vertex v) := by
+  refine ⟨swapNegativeSource_preserves_phi, ?_⟩
+  intro b v
+  exact swapNegativeSource_carries_vertex_labels b v
+
 theorem swapQualifiedWitness_involutive (w : QualifiedGroundWitness) :
     swapQualifiedWitness (swapQualifiedWitness w) = w := by
   obtain ⟨b, rfl⟩ := witnessOfBool_bijective.2 w
