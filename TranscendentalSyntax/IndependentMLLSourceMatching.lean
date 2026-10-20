@@ -97,6 +97,70 @@ theorem matching_path_to_root_dual {n : Nat}
     SourceStellar.Term.rename, SourceStellar.Term.opposite, θ]
     using hwrapped
 
+/-- Read the rigid, uncoloured location-head symbol directly from a
+source computational c-ray. The argument of the p_v symbol need not
+be normalised or ground for this observation. This probe is only a
+structural invariant used in a *negative* matching proof, not an
+alternative definition of source Dual or of stellar execution. -/
+private def sourceCRayLocation? :
+    SourceStellar.Term computationalSignature → Option Nat
+  | .app (.colour _ 0 _) args =>
+      match args (0 : Fin 1) with
+      | .app (.plain f) _ => some f
+      | _ => none
+  | _ => none
+
+/-- Freshening and arbitrary source substitution do not change the
+outer rigid location symbol of a positive axiom ray. -/
+private theorem source_positive_location_stable {n : Nat}
+    (v : Fin n) (path : PathTerm)
+    (θ : Nat → SourceStellar.Term computationalSignature) :
+    sourceCRayLocation?
+      (SourceStellar.Term.subst θ
+        (SourceStellar.Term.rename (fun x => 2 * x)
+          (ComputationalPolarity.positive.colourSource
+            (⟨v, path⟩ : LocatedPathTerm n)))) =
+      some (5 + v.val) := by
+  rfl
+
+/-- The same rigid location head survives the source's independent
+odd-variable freshening and opposite-ray normalisation for -c. -/
+private theorem source_negative_location_stable {n : Nat}
+    (w : Fin n) (path : PathTerm)
+    (θ : Nat → SourceStellar.Term computationalSignature) :
+    sourceCRayLocation?
+      (SourceStellar.Term.subst θ
+        (SourceStellar.Term.opposite
+          (SourceStellar.Term.rename (fun x => 2 * x + 1)
+            (ComputationalPolarity.negative.colourSource
+              (⟨w, path⟩ : LocatedPathTerm n))))) =
+      some (5 + w.val) := by
+  rfl
+
+/-- Different source conclusion occurrences have *different rigid
+location function symbols*. Hence no first-order substitution can
+make their c-rays Dual, regardless of either ray's left/right paths.
+
+The conclusion identity is the source occurrence index; equal-valued
+formula labels at different indices do not change this obstruction. -/
+theorem mismatched_locations_not_dual {n : Nat}
+    (v w : Fin n) (hv : v ≠ w)
+    (axiomPath cutPath : PathTerm) :
+    ¬ SourceStellar.Dual computationalSelected
+      (ComputationalPolarity.positive.colourSource
+        (⟨v, axiomPath⟩ : LocatedPathTerm n))
+      (ComputationalPolarity.negative.colourSource
+        (⟨w, cutPath⟩ : LocatedPathTerm n)) := by
+  intro h
+  obtain ⟨_, _, θ, hEq⟩ := h
+  have hTags := congrArg sourceCRayLocation? hEq
+  rw [source_positive_location_stable v axiomPath θ,
+      source_negative_location_stable w cutPath θ] at hTags
+  have hval : v.val = w.val := by
+    have hnum : 5 + v.val = 5 + w.val := Option.some.inj hTags
+    omega
+  exact hv (Fin.ext hval)
+
 /-- The source is not allowed to conflate X of two different star
 occurrences merely because each template uses local variable 0. -/
 theorem independent_template_variables {m : Nat}
