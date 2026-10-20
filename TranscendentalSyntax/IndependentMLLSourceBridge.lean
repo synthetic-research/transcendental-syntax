@@ -59,7 +59,7 @@ def LocatedPathTerm.toSource {n : Nat} (a : LocatedPathTerm n) :
     SourceStellar.Term computationalSignature :=
   .app (.plain (5 + a.conclusion.val)) (fun _ => a.argument.toSource)
 
-/-- Plain +/- c colour of the source computational translation. -/
+/-- The signed c colour of the source computational translation. -/
 def ComputationalPolarity.toBool : ComputationalPolarity → Bool
   | .positive => true
   | .negative => false
