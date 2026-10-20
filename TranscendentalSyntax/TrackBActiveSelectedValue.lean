@@ -11,7 +11,7 @@ representatives of the raw source constellation.
 namespace TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
 
 /-- The only possible selected value at source 0/1/2/3 is respectively
-+c₀/-c₀/+c₁/-c₁. In particular neither uncoloured neutral a ray
+positive c₀, negative c₀, positive c₁, negative c₁. In particular neither uncoloured neutral a ray
 can be selected as an edge endpoint. -/
 theorem active_selected_value
     (δ : DiagramOver (quotientOfRaw activeRaw) activeColours)
