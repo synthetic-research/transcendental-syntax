@@ -943,7 +943,7 @@ theorem centreTemplateRaysNeverDual (share : Bool)
   obtain ⟨u, τ, hu, hs⟩ :=
     anyPresentationCentreRayPattern share ε s
   rw [hr, hs]
-  exact (dual_rename_iff C t u ρ τ).mp.mt
+  exact mt (dual_rename_iff C t u ρ τ).mp
     (canonicalCentreCannotDual share t u ht hu)
 
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
