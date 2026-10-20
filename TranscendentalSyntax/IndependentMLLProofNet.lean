@@ -1,3 +1,5 @@
+import TranscendentalSyntax.IndependentMLL
+
 /-!
 # Independent MLL proof structures, switchings, and cut steps
 
@@ -21,8 +23,6 @@ The reduction relation removes consumed formula occurrences. These are
 local proof-structure reductions, not stellar fusion or a proof of
 cut-elimination closure for *all* correct proof nets.
 -/
-
-import TranscendentalSyntax.IndependentMLL
 
 namespace TranscendentalSyntax.IndependentMLL
 
