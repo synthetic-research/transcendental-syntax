@@ -277,10 +277,10 @@ There is one row per module, grouped by responsibility.
 | `ContractionFreshIndex` | S | main | merge into `ContractionConstellation` (3) |  |
 | `Paper2022DirectInstanceDescent` | P | main | `ContractionResidual` (2) | the step itself |
 | `Paper2022ResidualCoherence` | P | main | `ContractionCorrectness` (2) |  |
-| `CoherentInstanceCorrectness` | S | main | merge into `ContractionCorrectness` (3) |  |
+| `CoherentInstanceCorrectness` | S | main | merge into `ContractionCorrectness` (3) | `PresentedDiagram.InstanceRelabelling.correct2022_of_coherent` retired in #134 |
 | `Paper2022ResidualIncidence` | P | main | `ContractionRayInjectivity` (2) |  |
 | `Paper2022ObjectiveFusionReady` | P | main | `ContractionIteration` (2) |  |
-| `Paper2022PrefixPreservation` | S | main | merge into `ContractionIteration` (3) |  |
+| `Paper2022PrefixPreservation` | S | main | merge into `ContractionIteration` (3) | `PresentedDiagram.InstanceRelabelling.objectivePrefixOnly` retired in #134 |
 | `Paper2022RealFreePortIso` | P | main | `ContractionFreePorts` (2) |  |
 | `Paper2022PrincipalResidual` | P | main | `ContractionPrincipalSolution` (2) |  |
 | `Paper2022TwoStepOrder` | P | main | `ContractionTwoStep` (2) |  |
@@ -297,7 +297,7 @@ There is one row per module, grouped by responsibility.
 | `Paper2022StrictDescent` | S | main | merge into `ContractionDescent` (3) | keeps #45's descent criterion; its restricted construction retired in #89 |
 | `Paper2022LinkedPortObstruction` | S | main | merge into `ContractionDescent` (3) | keeps #45's obstruction theorems |
 | `SourceInstancePortBridge` | S | main | merge into `ContractionDescent` (3) |  |
-| `SourceInstanceDiagramTransport` | S | main | merge into `ContractionDescent` (3) |  |
+| `SourceInstanceDiagramTransport` | S | main | merge into `ContractionDescent` (3) | its instance relabelling retired in #134 |
 | `SourceDualDescent` | S | main | merge into `ContractionDescent` (3) |  |
 
 ### Port decoding
@@ -689,7 +689,7 @@ A dependency check showed that the direct step used nothing from `PrefixResidual
 The first PR of the batch (#129) renames 44 declarations. It changes no module and no statement: comparing the elaborated type of all 2,016 public declarations before and after, up to the renaming, finds no difference. The rest of the batch follows #123:
 - the supporting modules, merged by responsibility;
 - `paper2022VertexInstance`, merged into `contractionVertexInstance`, which is an interface change recorded separately;
-- the decision about `PresentedDiagram.InstanceRelabelling`.
+- `PresentedDiagram.InstanceRelabelling`, which nothing had used since #104: retired in #134 (§6).
 
 **Part 2 (#130): supporting modules by responsibility.** The new import graph was planned and checked for cycles before any code moved:
 
@@ -864,10 +864,20 @@ None of these is a theorem implied by another. Each is an interface or a constru
 
 `PresentedDiagram.relabelByRawStars` (#45), which the residual also used, has a user again: since #111, `ContractionThesisUpdate` uses it to carry the step's diagram over to the thesis's updated constellation.
 
+#134 retired `PresentedDiagram.InstanceRelabelling` (#48, #49) on the same terms, after #123 left the choice open: keep it as a finding, or retire it. It is a construction, not a finding. It moves a presented diagram, with the same graph, to another constellation, along substitution instances at the edge ends. Its one job was to carry the residual diagram into Φ+φ, and #104 retired the residual. Its lemmas transfer correctness, ray-injectivity, the objective fragment and ports along it. No equivalence is claimed with what now does the job.
+
+| Declaration (module) | Kind | What does its job now |
+| --- | --- | --- |
+| `PresentedDiagram.InstanceRelabelling`, with `.toPresentedDiagram` and `.toDiagramOver` (`ContractionDescent`) | Construction: a diagram moved to another constellation along substitution instances | `DiagramOver.contractEdgeRealisation` (`ContractionResidual`), a `DiagramOver.ResidualEdgeRealisation` (`ContractionResidualEdges`), builds the step's diagram over Φ+φ directly |
+| `PresentedDiagram.InstanceRelabelling.correct2022_of_coherent` (`ContractionCorrectness`) | Theorem: correctness carried along one instance per vertex | `DiagramOver.contractEdge_correct2022`, with the instance `DiagramOver.contractionVertexInstance` at each contracted vertex |
+| `PresentedDiagram.InstanceRelabelling.portAtEdgeSide_eq`, `PresentedDiagram.InstanceRelabelling.rayInjective` (`ContractionRayInjectivity`) | Theorems: the relabelling keeps ports, hence ray-injectivity | `DiagramOver.contractEdge_rayInjective` |
+| `PresentedDiagram.InstanceRelabelling.objectivePrefixOnly` (`ContractionIteration`) | Theorem: the objective fragment reflected through the instances | `DiagramOver.contractEdge_prefixOnly` |
+
+The helpers these proofs shared stay, because the step's own proofs use them: `SourceDualDescent.dual_of_subst`, `ScopedTerm.subst_fromTerm_underlying_instance` and `Term.selectedPrefix_of_subst`.
+
 ### Kept although nothing uses them
 
 - **`DiagramOver.Paper2022UntouchedStable`** (`Paper2022StrictDescent`, now `ContractionDescent`): `Paper2022AlphaDescent` uses it.
-- **`PresentedDiagram.InstanceRelabelling`**, with its lemmas on correctness, ray-injectivity, the objective fragment and ports (#48, #49), in `ContractionDescent` and the modules after it. It transports a diagram to another constellation along substitution instances. Nothing has used it since #104.
 - **`DiagramOver.paper2022_rawStarAgreement_iff`** (`Paper2022StrictDescent`): #45's criterion for when a diagram descends to Φ+φ unchanged. It is a finding.
 - **The obstruction theorems of `Paper2022LinkedPortObstruction`** (#45), such as `DiagramOver.retainedTemplate_no_changed_endpoint_at_oldPort`: findings.
 - **`DiagramOver.principalProblemSolution_exists_nullary` and `DiagramOver.contractEdge_principal_nullary`** (`NullaryPrincipalUnification`): the main library's only existence results with no extra hypothesis, because #60's general result is in the bridge.
