@@ -126,8 +126,7 @@ theorem shared_context_unsatisfiable :
     have h := hq
     simp [ScopedEquation.Satisfied, sharedQEquation, unaryQ,
       ScopedTerm.subst] at h
-    simpa [groundA, groundB, ScopedTerm.subst] using
-      (congrFun h (0 : Fin 1))
+    exact (congrFun h (0 : Fin 1)).trans (groundB_subst θ)
   exact groundA_ne_groundB (ha.symm.trans hb)
 
 /-- One witness for the independent-port case: X := a and Y := b. -/
