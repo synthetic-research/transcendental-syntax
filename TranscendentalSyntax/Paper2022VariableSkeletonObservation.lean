@@ -21,8 +21,8 @@ namespace TranscendentalSyntax.SourceStellar
 of the vertex at which that raw star ray is re-scoped. All coloured
 heads and recursively nested subtrees are preserved literally. -/
 theorem ScopedTerm.variableSkeleton_fromTerm_scope_indep
-    {σ : Signature} {V : Type}
-    (v w : V) (t : Term σ) :
+    {σ : Signature} {V W : Type}
+    (v : V) (w : W) (t : Term σ) :
     ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm v t) =
       ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm w t) := by
   induction t with
