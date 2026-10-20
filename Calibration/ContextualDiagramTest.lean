@@ -3906,4 +3906,88 @@ theorem saturatedLiteralTemplateFreeIndexUnique
       (congrArg Subtype.val hqp)
 
 
+/-!
+## Faithful template-free-index qualification versus the existing carrier
+
+The earlier output qualification used a *genuine free occurrence
+witness*. We now define a distinct candidate that instead requires
+an index isolated in the paper's literal (template, ray-position)
+graph, together with a witnessed principal solution.
+
+The following equivalence for all saturated source classes is a
+substantive special-case index-descent fact: it does not identify the
+full published Ex output occurrence quotient, but it proves that
+the paper's printed free-ray indexing choice alone cannot change
+the qualified source-class census for this contextual fixture.
+-/
+
+/-- Candidate output qualification using a literal template-indexed
+free ray (ES2022 Notation 2.18), not the existing FreeRayWitness.
+A source diagram class counts only once; the raw representative,
+principal solution, and template free-ray index are witnesses. -/
+def LiteralTemplateOutputClass (share : Bool)
+    (d : SourceDiagram (quotientOfRaw (ambient share)) C) : Prop :=
+  ContextualTemplateSimpleSaturated share d ∧ d.correct2022 ∧
+    ∃ ε : DiagramOver (quotientOfRaw (ambient share)) C,
+      sourceDiagramOf ε = d ∧
+      ∃ (_u : ε.PrincipalProblemSolution) (t : TemplateRayPort),
+        LiteralTemplateFreeIndex share ε t
+
+/-- The literal-template-indexed execution qualification and the
+occurrence-indexed principal-ground-c qualification identify the
+SAME source diagram classes, for the full saturated p/q source domain.
+This uses the proven index correspondence and every-principal-c
+actualisation. No globally unproved output-quotient rule is assumed. -/
+theorem literalTemplateOutputIffQualifiedGroundC (share : Bool)
+    (d : SourceDiagram (quotientOfRaw (ambient share)) C) :
+    LiteralTemplateOutputClass share d ↔
+      TemplateQualifiedGroundCClass share d := by
+  constructor
+  · rintro ⟨hs, hc, ε, he, u, t, ht⟩
+    have hse : ContextualTemplateSimpleSaturated share
+        (sourceDiagramOf ε) := by
+      rw [he]
+      exact hs
+    obtain ⟨p, hp, _⟩ :=
+      (saturatedLiteralTemplateFreeIffOccurrenceFree share ε hse t).mp ht
+    obtain ⟨r, hr⟩ := ε.rawRayAtAvailablePort p hp.1
+    let w : ε.FreeRayWitness :=
+      ⟨p, r, hr, hp⟩
+    exact ⟨hs, hc, ε, he, u, w,
+      saturatedTemplateEveryPrincipalActualisesC share ε hse u w⟩
+  · rintro ⟨hs, hc, ε, he, u, w, _⟩
+    have hse : ContextualTemplateSimpleSaturated share
+        (sourceDiagramOf ε) := by
+      rw [he]
+      exact hs
+    let t := ε.diagram.presentation.mapTemplatePort w.port
+    have ht : LiteralTemplateFreeIndex share ε t :=
+      (saturatedLiteralTemplateFreeIffOccurrenceFree share ε hse t).mpr
+        ⟨w.port, w.free, rfl⟩
+    exact ⟨hs, hc, ε, he, u, t, ht⟩
+
+/-- Independently indexed p/q source context has exactly one
+qualified diagram class even if free rays are indexed LITERALLY
+by (source template, ray position) as printed in ES2022. -/
+theorem independentLiteralTemplateOutputExactlyOne :
+    ∃ d : SourceDiagram (quotientOfRaw (ambient false)) C,
+      LiteralTemplateOutputClass false d ∧
+      ∀ e : SourceDiagram (quotientOfRaw (ambient false)) C,
+        LiteralTemplateOutputClass false e → e = d := by
+  refine ⟨sourceDiagramOf (diagram false), ?_, ?_⟩
+  · exact (literalTemplateOutputIffQualifiedGroundC false _).mpr
+      independentTemplateQualifiedGroundC
+  · intro e he
+    exact allContextualTemplateSaturatedClassesAreCanonical false e he.1
+
+/-- The shared-variable context has no correct saturated diagram
+class even with the paper's literal template-ray free-index convention. -/
+theorem sharedLiteralTemplateOutputEmpty :
+    ¬ ∃ d : SourceDiagram (quotientOfRaw (ambient true)) C,
+      LiteralTemplateOutputClass true d := by
+  rintro ⟨d, hd⟩
+  exact sharedTemplateQualifiedGroundCEmpty
+    ⟨d, (literalTemplateOutputIffQualifiedGroundC true d).mp hd⟩
+
+
 end TranscendentalSyntax.SourceStellar.ContextualDiagramTest
