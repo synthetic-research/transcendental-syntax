@@ -210,6 +210,17 @@ def conclusions (p : ProofStructure n) : List (Fin n) :=
 def conclusionFormulas (p : ProofStructure n) : List Formula :=
   (p.conclusions).map p.label
 
+/-- Edge membership is symmetric for the undirected incidence graph,
+even though the stored representation chooses an endpoint order. -/
+def hasUndirectedEdge (es : List (Edge n)) (a b : Fin n) : Bool :=
+  es.contains (a, b) || es.contains (b, a)
+
+/-- Remove exactly one edge with the specified unordered endpoints. -/
+def eraseUndirectedEdge (es : List (Edge n)) (a b : Fin n) :
+    List (Edge n) :=
+  if es.contains (a, b) then es.erase (a, b)
+  else es.erase (b, a)
+
 /-- Atomic axiom-cut reduction. The cut's two selected axiom
 conclusions are removed, and their dual partners are joined by an
 axiom link. No other occurrences are renumbered. -/
@@ -217,7 +228,7 @@ def reduceAxiom (p : ProofStructure n)
     (x u y v : Fin n) : ProofStructure n :=
   { p with
     live := (p.live.erase x).erase y
-    axioms := ((p.axioms.erase (x, u)).erase (y, v)) ++ [(u, v)]
+    axioms := (eraseUndirectedEdge (eraseUndirectedEdge p.axioms x u) y v) ++ [(u, v)]
     cuts := p.cuts.erase (x, y) }
 
 /-- Principal tensor/par cut: delete the two principal occurrences and
@@ -229,7 +240,7 @@ def reduceTensorPar (p : ProofStructure n)
     live := (p.live.erase t.principal).erase q.principal
     tensors := p.tensors.erase t
     pars := p.pars.erase q
-    cuts := (p.cuts.erase (t.principal, q.principal)) ++
+    cuts := (eraseUndirectedEdge p.cuts t.principal q.principal) ++
       [(t.left, q.left), (t.right, q.right)] }
 
 end ProofStructure
@@ -240,9 +251,9 @@ redexes. This relation does not presuppose stellar validity. -/
 inductive CutStep : ProofStructure n → ProofStructure n → Prop where
   | axiom (p : ProofStructure n) (x u y v : Fin n)
       (hWF : p.WellFormed = true)
-      (hLeft : (x, u) ∈ p.axioms)
-      (hRight : (y, v) ∈ p.axioms)
-      (hCut : (x, y) ∈ p.cuts)
+      (hLeft : hasUndirectedEdge p.axioms x u = true)
+      (hRight : hasUndirectedEdge p.axioms y v = true)
+      (hCut : hasUndirectedEdge p.cuts x y = true)
       (hDual : p.label y = (p.label x).dual)
       (hDistinct : x ≠ y) :
       CutStep p (p.reduceAxiom x u y v)
@@ -250,7 +261,7 @@ inductive CutStep : ProofStructure n → ProofStructure n → Prop where
       (hWF : p.WellFormed = true)
       (hTensor : t ∈ p.tensors)
       (hPar : q ∈ p.pars)
-      (hCut : (t.principal, q.principal) ∈ p.cuts)
+      (hCut : hasUndirectedEdge p.cuts t.principal q.principal = true)
       (hDual : p.label q.principal =
         (p.label t.principal).dual) :
       CutStep p (p.reduceTensorPar t q)
@@ -320,6 +331,23 @@ theorem axiomCut_cutStep : CutStep axiomCut axiomCutReduced := by
     (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide)
 
+/-- Regression: link storage orientation must not affect atomic cut
+reduction or graph switching correctness. -/
+def reversedAxiomCut : ProofStructure 4 :=
+  { axiomCut with axioms := [(1, 0), (3, 2)], cuts := [(2, 0)] }
+
+def reversedAxiomCutReduced : ProofStructure 4 :=
+  reversedAxiomCut.reduceAxiom 0 1 2 3
+
+theorem reversedAxiomCut_correct : reversedAxiomCut.CorrectMLL = true := by decide
+theorem reversedAxiomCut_reduced_correct :
+    reversedAxiomCutReduced.CorrectMLL = true := by decide
+theorem reversedAxiomCut_step :
+    CutStep reversedAxiomCut reversedAxiomCutReduced := by
+  exact .axiom reversedAxiomCut 0 1 2 3
+    (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
+
 /-- A multiplicative tensor/par cut reduces to two premise cuts.
 The example is independently typed; it uses MIX because the second
 pair of axioms need not be connected before the reduction. -/
@@ -348,6 +376,23 @@ def multiplicativeReduced : ProofStructure 10 :=
 
 theorem multiplicativeCut_cutStep : CutStep multiplicativeCut multiplicativeReduced := by
   exact .tensorPar multiplicativeCut
+    { principal := 4, left := 0, right := 2 }
+    { principal := 9, left := 5, right := 7 }
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+
+/-- Regression: reversing a stored undirected principal cut does not
+prevent multiplicative reduction. -/
+def reversedMultiplicativeCut : ProofStructure 10 :=
+  { multiplicativeCut with cuts := [(9, 4)] }
+
+def reversedMultiplicativeReduced : ProofStructure 10 :=
+  reversedMultiplicativeCut.reduceTensorPar
+    { principal := 4, left := 0, right := 2 }
+    { principal := 9, left := 5, right := 7 }
+
+theorem reversedMultiplicativeCut_step :
+    CutStep reversedMultiplicativeCut reversedMultiplicativeReduced := by
+  exact .tensorPar reversedMultiplicativeCut
     { principal := 4, left := 0, right := 2 }
     { principal := 9, left := 5, right := 7 }
     (by decide) (by decide) (by decide) (by decide) (by decide)
