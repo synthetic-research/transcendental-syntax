@@ -1,5 +1,7 @@
 import TranscendentalSyntax.IndependentMLLSourceMatching
 import TranscendentalSyntax.DiagramCorrectness
+import TranscendentalSyntax.DiagramAdmissibility
+import TranscendentalSyntax.BinaryUnifierCorrespondence
 
 /-!
 # Switching-correct atomic MLL cut: source-diagram calibration (Track C2)
@@ -240,6 +242,66 @@ identity, not a computation of stellar fusion/actualisation. -/
 theorem secondResidualRay :
     plus1.toSource.2 (1 : Fin 2) =
       reductStar.toSource.2 (1 : Fin 2) := rfl
+
+/-- A source-diagram solution is more than a matching substitution:
+the complete TWO-equation problem has a principal unifier, by the
+certified source-scoped binary MGU theorem. This uses no finite-model
+solver or ad hoc choice of an equation orientation. -/
+theorem principalProblemSolution :
+    Nonempty δ.PrincipalProblemSolution :=
+  δ.principalProblemSolution_exists_certified correct2022
+
+/-- Exact occurrence-wise incidence: the two dependency edges use
+different ports of the negative cut star, and originate in different
+axiom stars. This is the stricter 2020/thesis admissibility contract,
+not a consequence of permissive 2022 SimpleRayLinks alone. -/
+theorem rayInjective : DiagramRayInjective δ := by
+  intro p e f he hf
+  change Fin 2 at e
+  change Fin 2 at f
+  by_cases h : e = f
+  · exact h
+  · have hne : e.val ≠ f.val := by
+      intro hv
+      exact h (Fin.ext hv)
+    have hcases :
+        (e = (0 : Fin 2) ∧ f = (1 : Fin 2)) ∨
+        (e = (1 : Fin 2) ∧ f = (0 : Fin 2)) := by
+      have heBound := e.isLt
+      have hfBound := f.isLt
+      change e.val < 2 at heBound
+      change f.val < 2 at hfBound
+      rcases Nat.eq_zero_or_pos e.val with hzero | hpos
+      · left
+        constructor
+        · exact Fin.ext hzero
+        · apply Fin.ext
+          omega
+      · right
+        constructor
+        · apply Fin.ext
+          omega
+        · apply Fin.ext
+          omega
+    rcases hcases with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · change
+        ((⟨(0 : Fin 3), 0⟩ : RayPort graph) = p ∨
+         (⟨(2 : Fin 3), 0⟩ : RayPort graph) = p) at he
+      change
+        ((⟨(1 : Fin 3), 0⟩ : RayPort graph) = p ∨
+         (⟨(2 : Fin 3), 1⟩ : RayPort graph) = p) at hf
+      rcases he with h0 | h0 <;> rcases hf with h1 | h1
+      all_goals have bad := h0.trans h1.symm
+      all_goals cases bad
+    · change
+        ((⟨(1 : Fin 3), 0⟩ : RayPort graph) = p ∨
+         (⟨(2 : Fin 3), 1⟩ : RayPort graph) = p) at he
+      change
+        ((⟨(0 : Fin 3), 0⟩ : RayPort graph) = p ∨
+         (⟨(2 : Fin 3), 0⟩ : RayPort graph) = p) at hf
+      rcases he with h1 | h1 <;> rcases hf with h0 | h0
+      all_goals have bad := h1.trans h0.symm
+      all_goals cases bad
 
 /-- One source-separated, checked atomic C2 calibration: the redex is
 switching-correct MLL, admits a genuine independent cut step, has the
