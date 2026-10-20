@@ -1,5 +1,5 @@
 import TranscendentalSyntax.DiagramCorrectness
-import TranscendentalSyntax.SourceInstanceDiagramTransport
+import TranscendentalSyntax.ContractionDescent
 import TranscendentalSyntax.ContractionResidual
 import TranscendentalSyntax.CanonicalResidualCorrectness
 

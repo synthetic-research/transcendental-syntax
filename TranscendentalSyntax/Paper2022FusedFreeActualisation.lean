@@ -1,4 +1,4 @@
-import TranscendentalSyntax.FusionFreeRayValues
+import TranscendentalSyntax.ContractionCarrierFreeRays
 import TranscendentalSyntax.CanonicalPortDecoder
 import TranscendentalSyntax.CanonicalResidualConstellation
 import TranscendentalSyntax.ContractionGraph

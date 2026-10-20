@@ -1,6 +1,6 @@
 # Descent from occurrence-expanded fusion to the literal 2022 source inventory
 
-> **Retired construction (20 October 2026, #89).** The conditional descent construction described below, `objectivePaper2022ResidualDiagramOver`, no longer exists. `DiagramOver.contractEdge` (#48), in [`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean), replaced it and needs no stability premise. The criterion `paper2022_rawStarAgreement_iff` and `Paper2022UntouchedStable` remain, in [`Paper2022StrictDescent`](../TranscendentalSyntax/Paper2022StrictDescent.lean).
+> **Retired construction (20 October 2026, #89).** The conditional descent construction described below, `objectivePaper2022ResidualDiagramOver`, no longer exists. `DiagramOver.contractEdge` (#48), in [`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean), replaced it and needs no stability premise. The criterion `paper2022_rawStarAgreement_iff` and `Paper2022UntouchedStable` remain, in [`Paper2022StrictDescent`](../TranscendentalSyntax/ContractionDescent.lean).
 
 **19 October 2026 · source-fidelity issue #30 · follows merged PRs #42–#44**
 

@@ -30,7 +30,7 @@ TranscendentalSyntax.ContractionPrincipalSolution	P	root
 TranscendentalSyntax.ContractionRayInjectivity	P	root
 TranscendentalSyntax.ContractionResidual	P	root
 TranscendentalSyntax.ContractionResidualEdges	S
-TranscendentalSyntax.ContractionStarTerms	S
+TranscendentalSyntax.ContractionCarrierFreeRays	S
 TranscendentalSyntax.ContractionStep	P	root
 TranscendentalSyntax.ContractionTwoStep	P	root
 TranscendentalSyntax.DiagramIdentity	P	root
@@ -48,13 +48,9 @@ TranscendentalSyntax.FinitePrincipalMGUExistence	P	root
 TranscendentalSyntax.FreeRays	P	root
 TranscendentalSyntax.FusionCanonical	S
 TranscendentalSyntax.FusionFinPositions	S
-TranscendentalSyntax.FusionFreePositionBridge	S
-TranscendentalSyntax.FusionFreeRayNaturality	S	root
-TranscendentalSyntax.FusionFreeRayValues	S
 TranscendentalSyntax.FusionLoop	P	root
 TranscendentalSyntax.FusionPositions	S
 TranscendentalSyntax.FusionRawStar	S
-TranscendentalSyntax.FusionSourceRayBridge	S	root
 TranscendentalSyntax.FusionStar	P	root
 TranscendentalSyntax.Indexing	S
 TranscendentalSyntax.NullaryPrincipalUnification	P	root
@@ -62,15 +58,9 @@ TranscendentalSyntax.ObjectiveCanonicalResidualDiagram	S
 TranscendentalSyntax.ObjectiveFragment	P	root
 TranscendentalSyntax.ObjectiveFusionSolvability	S
 TranscendentalSyntax.Paper2022ActualisationValueBridge	S
-TranscendentalSyntax.Paper2022AvailablePortDecode	S
-TranscendentalSyntax.Paper2022DecoderPortSafety	S
+TranscendentalSyntax.ContractionPortDecoder	S
 TranscendentalSyntax.Paper2022FusedFreeActualisation	S
-TranscendentalSyntax.Paper2022FusedFreePort	S
-TranscendentalSyntax.Paper2022InstanceEndpoints	S
-TranscendentalSyntax.Paper2022LinkedPortObstruction	S
-TranscendentalSyntax.Paper2022PortDecoderUnique	S
-TranscendentalSyntax.Paper2022StrictDescent	S
-TranscendentalSyntax.Paper2022UntouchedFreePorts	S
+TranscendentalSyntax.ContractionDescent	S
 TranscendentalSyntax.PermissiveSaturation	P	root
 TranscendentalSyntax.PolaritySubstitution	P	root
 TranscendentalSyntax.PrefixResidualRealisation	S
@@ -88,9 +78,6 @@ TranscendentalSyntax.ScopedElementaryUnification	P	root
 TranscendentalSyntax.ScopedGroundUnification	P	root
 TranscendentalSyntax.ScopedReification	S
 TranscendentalSyntax.ScopedUnifierReification	S
-TranscendentalSyntax.SourceDualDescent	S
-TranscendentalSyntax.SourceInstanceDiagramTransport	S
-TranscendentalSyntax.SourceInstancePortBridge	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.TracedRetainedSourceRays	S
 TranscendentalSyntax.UnderlyingEquations	P	root

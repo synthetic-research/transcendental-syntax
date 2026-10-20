@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022StrictDescent
+import TranscendentalSyntax.ContractionDescent
 import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
 
 /-!

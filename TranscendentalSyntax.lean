@@ -39,7 +39,3 @@ import TranscendentalSyntax.ContractionGroundValues
 import TranscendentalSyntax.PrincipalActualisationObservations
 import TranscendentalSyntax.ExternalGroundJointObservation
 import TranscendentalSyntax.ExternalOpenPairObservations
--- Supporting results that no public module imports yet; listed so that
--- the build and the axiom audit keep covering them (they serve #58 A2).
-import TranscendentalSyntax.FusionFreeRayNaturality
-import TranscendentalSyntax.FusionSourceRayBridge
