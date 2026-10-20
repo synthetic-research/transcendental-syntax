@@ -60,7 +60,7 @@ theorem samePortwiseShape :
   by_cases h0 : i.val = 0
   · simp [portwiseShape, sharedStar, independentStar, h0]
   · by_cases h1 : i.val = 1
-    · simp [portwiseShape, sharedStar, independentStar, h0, h1,
+    · simp [portwiseShape, sharedStar, independentStar, h1,
         positiveQ, Term.rename]
     · simp [portwiseShape, sharedStar, independentStar, h0, h1]
 
@@ -108,12 +108,14 @@ theorem shared_context_unsatisfiable :
     have h := hp
     simp [ScopedEquation.Satisfied, pEquation, unaryP,
       ScopedTerm.subst] at h
-    exact congrFun h (0 : Fin 1)
+    simpa [groundA, groundB, ScopedTerm.subst] using
+      (congrFun h (0 : Fin 1))
   have hb : θ 0 0 = groundB := by
     have h := hq
     simp [ScopedEquation.Satisfied, sharedQEquation, unaryQ,
       ScopedTerm.subst] at h
-    exact congrFun h (0 : Fin 1)
+    simpa [groundA, groundB, ScopedTerm.subst] using
+      (congrFun h (0 : Fin 1))
   exact groundA_ne_groundB (ha.symm.trans hb)
 
 /-- One witness for the independent-port case: X := a and Y := b. -/
@@ -130,8 +132,10 @@ theorem independent_context_satisfiable :
       ScopedEquation.Satisfied θ pEquation ∧
       ScopedEquation.Satisfied θ independentQEquation := by
   refine ⟨independentWitness, ?_, ?_⟩
-  · rfl
-  · rfl
+  · simp [ScopedEquation.Satisfied, pEquation, unaryP,
+      independentWitness, ScopedTerm.subst, groundA, groundB]
+  · simp [ScopedEquation.Satisfied, independentQEquation, unaryQ,
+      independentWitness, ScopedTerm.subst, groundA, groundB]
 
 /-- Precise falsification of portwise shape as a sufficient interface
 for the named contextual observation "joint equation solvability". -/
