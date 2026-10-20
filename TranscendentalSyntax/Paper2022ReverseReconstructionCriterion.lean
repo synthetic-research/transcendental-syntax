@@ -151,4 +151,78 @@ theorem DiagramOver.paper2022Principal_reverseInstance_of_reconstruction
           congrArg (ScopedTerm.subst ν.substitution) (hβFree p)
     _ = ν.actualisation q := rfl
 
+
+/-- The optimally scoped reverse criterion: ONE old-variable map into
+the actual new-variable supply must solve every original equation
+and must reproduce each *ACTUALISED* residual output under the
+genuine free-occurrence correspondence.
+
+This is strictly weaker than demanding equality to residual RAW ray
+terms before applying the new diagram's global principal substitution.
+
+The proof does not assume any new-principal/old-principal equality;
+it derives a common reverse instance from the universal property
+of the original principal solution in a different variable scope.
+There is still a real source-level existence obligation for β. -/
+theorem DiagramOver.paper2022Principal_reverseInstance_of_actualised_reconstruction
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u))
+    (ν : (δ.objectivePaper2022InstanceResidualDiagramOver
+      hi ho hc e₀ u).PrincipalProblemSolution)
+    (β : Fin δ.diagram.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ
+        (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount))
+    (hβEq : ∀ e,
+      ScopedTerm.substAcross β (δ.underlyingEquation e).lhs =
+      ScopedTerm.substAcross β (δ.underlyingEquation e).rhs)
+    (hβActual : ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+      ScopedTerm.substAcross β (δ.freeRayTerm p) =
+        ν.actualisation
+          ((δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p)) :
+    ∃ μ : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount →
+        Nat → ScopedTerm σ
+          (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
+      ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+        let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+        ScopedTerm.subst μ
+          (δ.paper2022OldReembed e₀
+            ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
+              δ e₀ u r).actualisation p)) =
+          ν.actualisation q := by
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let oldWhole := DiagramOver.PrincipalProblemSolution.afterEquationFusion
+    δ e₀ u r
+  let oldFamily : ScopedEquation.PrincipalFamilySolution
+      (fun e => δ.underlyingEquation e) := {
+    substitution := oldWhole.substitution
+    solves := oldWhole.solves
+    principal := oldWhole.principal
+  }
+  have hn : 0 < indices.vertexCount :=
+    Nat.lt_of_le_of_lt (Nat.zero_le _)
+      (indices.vertex.backward (.inr ())).isLt
+  obtain ⟨θ, hθ⟩ :=
+    ScopedEquation.PrincipalFamilySolution.factorAcrossFinite_term
+      (fun e => δ.underlyingEquation e) oldFamily
+      (δ.diagram.presentation.graph.source e₀)
+      indices.vertexCount hn β hβEq
+  let μ : Fin indices.vertexCount → Nat → ScopedTerm σ (Fin indices.vertexCount) :=
+    fun w x => ScopedTerm.substAcross θ (δ.paper2022ScopeBack e₀ u w x)
+  refine ⟨μ, ?_⟩
+  intro p
+  let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+  change ScopedTerm.subst μ
+      (δ.paper2022OldReembed e₀ (oldWhole.actualisation p)) =
+    ν.actualisation q
+  have hEval := δ.paper2022Reembed_evalAcross e₀ u θ
+    (oldWhole.actualisation p)
+  exact hEval.trans ((hθ (δ.freeRayTerm p)).symm.trans (hβActual p))
+
 end TranscendentalSyntax.SourceStellar
