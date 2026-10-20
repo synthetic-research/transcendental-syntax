@@ -322,9 +322,10 @@ theorem occurrence_fibre_nonempty_iff_not_closed
             intro hc
             exact hc ⟨_, hp⟩
       · intro hnot
-        have hf : HasFreePort d := by
-          by_contra hn
-          exact hnot hn
+        have hf : HasFreePort d :=
+          Classical.byContradiction (by
+            intro hn
+            exact hnot hn)
         obtain ⟨p, hp⟩ := hf
         exact ⟨freeRayOccurrenceOf ⟨d, p, hp⟩, rfl⟩
 
