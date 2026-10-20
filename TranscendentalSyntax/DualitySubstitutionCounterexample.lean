@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Duality
+import TranscendentalSyntax.RayDuality
 
 /-!
 # A source-syntax counterexample: duality is not substitution-stable

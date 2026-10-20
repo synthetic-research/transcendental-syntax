@@ -2,7 +2,7 @@ import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.AlphaCounterexamples
 import TranscendentalSyntax.ConstellationRenaming
 import TranscendentalSyntax.ConstellationQuotient
-import TranscendentalSyntax.Duality
+import TranscendentalSyntax.RayDuality
 import TranscendentalSyntax.DualitySubstitutionCounterexample
 import TranscendentalSyntax.PrincipalDualityCounterexample
 import TranscendentalSyntax.Diagrams
@@ -30,11 +30,12 @@ import TranscendentalSyntax.FusionPorts
 import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.PermissiveSaturation
 import TranscendentalSyntax.UnderlyingEquations
-import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.EquationRenaming
 import TranscendentalSyntax.EquationTransport
 import TranscendentalSyntax.EquationInvariance
-import TranscendentalSyntax.Fusion
+import TranscendentalSyntax.PrincipalUnification
+import TranscendentalSyntax.EquationReduction
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.FusionStar
 import TranscendentalSyntax.FusionLoop
@@ -54,7 +55,7 @@ import TranscendentalSyntax.FusionFreePositionBridge
 import TranscendentalSyntax.FusionFreeRayValues
 import TranscendentalSyntax.ColouredResidualCompatibility
 import TranscendentalSyntax.ColouredResidualRealisation
-import TranscendentalSyntax.PrefixOnlyDuality
+import TranscendentalSyntax.ObjectiveFragment
 import TranscendentalSyntax.PlainPrincipalUnifiers
 import TranscendentalSyntax.ScopedPrefixFusionDual
 import TranscendentalSyntax.PrefixResidualRealisation
@@ -135,7 +136,7 @@ import TranscendentalSyntax.ScopedGroundUnification
 
 import TranscendentalSyntax.ContextualSharingCounterexample
 
-import TranscendentalSyntax.EquationOrderConfluence
+import TranscendentalSyntax.EquationOrderIndependence
 
 import TranscendentalSyntax.Paper2022TwoStepOrder
 
@@ -143,7 +144,7 @@ import TranscendentalSyntax.Paper2022TwoStepRepeatedFixture
 
 import TranscendentalSyntax.Paper2022GroundValueConfluence
 
-import TranscendentalSyntax.SourceJointActualisationBehaviour
+import TranscendentalSyntax.PrincipalActualisationObservations
 import TranscendentalSyntax.OpenVariablePrincipalRepresentativeFixture
 
 import TranscendentalSyntax.ExternalGroundJointObservation

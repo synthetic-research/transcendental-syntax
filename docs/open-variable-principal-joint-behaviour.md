@@ -50,7 +50,7 @@ Lean theorem `literal_open_principal_output_not_canonical` proves this inequalit
 
 ## A stronger invariant than individual port marginals
 
-`SourceJointActualisationBehaviour.lean` defines
+`PrincipalActualisationObservations.lean` (formerly `SourceJointActualisationBehaviour.lean`) defines
 
 ```text
 JointRealisable(u, target) iff

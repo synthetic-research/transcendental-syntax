@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Duality
+import TranscendentalSyntax.RayDuality
 
 /-!
 # A sufficient colour-sensitive certificate for residual source Dual

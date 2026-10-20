@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Duality
+import TranscendentalSyntax.RayDuality
 
 /-!
 # Source-first stellar dependency and diagram presentations

@@ -61,7 +61,7 @@ So the condition **every selected edge permits a literal residual retaining all 
 
 ## Verified algebraic composition without choosing a graph-level fusion rule
 
-The independent `Fusion.lean` theorem `ScopedEquation.PrincipalFamilySolution.afterFusion` (both Lean CI checks green at `8b9db19b`) proves that a principal unifier of one selected equation, followed by a principal solution of the remaining **substituted indexed equations**, composes to a principal solution of the **whole** source problem.
+The independent `EquationReduction.lean` (formerly `Fusion.lean`) theorem `ScopedEquation.PrincipalFamilySolution.afterFusion` (both Lean CI checks green at `8b9db19b`) proves that a principal unifier of one selected equation, followed by a principal solution of the remaining **substituted indexed equations**, composes to a principal solution of the **whole** source problem.
 
 The `Actualisation.lean` theorem `DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation` (both checks green at `54589975`) proves the corresponding equality of **colour-preserving actualised free-ray terms** under that same sequential versus composed substitution.
 

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Fusion
+import TranscendentalSyntax.PrincipalUnification
 
 /-!
 # Principal unifiers only rename variables outside their equation

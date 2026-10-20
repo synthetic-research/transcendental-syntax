@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SourceJointActualisationBehaviour
+import TranscendentalSyntax.PrincipalActualisationObservations
 import TranscendentalSyntax.Paper2022GroundValueConfluence
 
 /-!

@@ -1,5 +1,5 @@
 import TranscendentalSyntax.DualitySubstitutionCounterexample
-import TranscendentalSyntax.Correctness
+import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.DiagramIncidence
 import TranscendentalSyntax.FusionCanonical
 

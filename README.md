@@ -35,11 +35,13 @@ about the substantive correctness of the old model follows from it.
 including moving the unchanged duality declarations out of diagram formation,
 and consolidating representative and equation invariance lemmas. Existing
 `TranscendentalSyntax.SourceStellar` declaration names and theorem statements
-remain intact; a semantic namespace audit is a separate task. See the
-[mathematical module ownership and dependency audit](docs/module-architecture-audit.md).
+remain intact at that historical checkpoint; a semantic namespace audit is a
+separate task. The [18 October module architecture audit](docs/module-architecture-audit.md)
+is a dated snapshot, not the current import/name inventory.
 The [module and API ownership blueprint](docs/module-ownership-blueprint.md)
 (#82) gives every module a role, maps the sources' notions and claims to
-canonical declarations, and plans the renames.
+canonical declarations, and records batch-1 (#85) module and
+fully qualified declaration-name migrations.
 The root modules describe the developing theory, not immutable copies
 of any single paper.
 
@@ -55,7 +57,7 @@ The [post-#23 literature and outstanding proof-gate ledger](docs/literature-firs
 records primary-source anchors, unresolved questions and falsification
 criteria. A green Lean build does not discharge these correspondence obligations.
 
-The newer primary modules `Fusion.lean` and `Actualisation.lean` now contain
+The newer primary modules `EquationReduction.lean` and `Actualisation.lean` now contain
 independent Lean-checked **partial** source operations: principal unification
 of one selected edge equation preserves global problem solvability when
 propagated to the remainder; a whole-problem principal solution evaluates
@@ -84,7 +86,7 @@ to the provisional `FiniteModel/` implementation. See the
 hypotheses and open gates.
 
 The equation-level construction `ScopedEquation.PrincipalFamilySolution.afterFusion`
-(in `Fusion.lean`) and the theorem
+(in `EquationReduction.lean`) and the theorem
 `DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation`
 (in `Actualisation.lean`) show that a
 principal selected-edge unifier followed by a principal remainder solution
