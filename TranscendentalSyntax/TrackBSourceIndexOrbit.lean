@@ -199,6 +199,19 @@ theorem qualified_index_policies_disagree_on_exactly_one :
     intro o
     exact sourceIndexOrbit_singleton o _
 
+/-- Both identity policies remain finite in the strong sense
+that Bool surjects onto the entire respective carrier. In this
+fixture, finiteness is unaffected while the exactly-one observation
+changes. These are *candidate* observations, not published poles. -/
+theorem both_index_policies_bool_covered :
+    (∃ f : Bool → QualifiedGroundWitness, Function.Surjective f) ∧
+    (∃ g : Bool → SourceIndexOrbit, Function.Surjective g) := by
+  constructor
+  · exact ⟨witnessOfBool, witnessOfBool_bijective.2⟩
+  · refine ⟨fun _ => sourceIndexOrbitProjection (witnessOfBool true), ?_⟩
+    intro q
+    exact ⟨true, sourceIndexOrbit_singleton _ q⟩
+
 /-- Two unequal witness occurrences with equal ground residuals
 are collapsed by the symmetry projection. Thus that projection
 cannot preserve original output occurrence identity. -/
