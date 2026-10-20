@@ -2114,8 +2114,9 @@ over arbitrary connected finite graphs and arbitrary alpha-equivalent
 presentations. It counts quotient classes, not raw graph enumerations
 or the paper's unrestricted 2022 execution witnesses. -/
 theorem exactlyOneRestrictedSaturated :
-    ∃! d : RayInjectiveDiagram (quotientOfRaw Φ) computationalSelected,
-      RayInjectiveSaturated d := by
+    ∃ d : RayInjectiveDiagram (quotientOfRaw Φ) computationalSelected,
+      RayInjectiveSaturated d ∧
+      ∀ e, RayInjectiveSaturated e → e = d := by
   refine ⟨restrictedDiagram, restrictedSaturated, ?_⟩
   intro d hd
   exact Subtype.ext (restrictedSaturated_unique d hd)
