@@ -2497,19 +2497,15 @@ private theorem canonicalPortUsedOfSourcePort (share : Bool)
   rcases canonicalRayLink share ε e with
     ⟨hl, hr⟩ | ⟨hl, hr⟩
   · rcases hp with he | he
-    · exact Or.inl (hl.symm.trans
-        (congrArg (fun q : RayPort ε.diagram.presentation.graph =>
-          mapPortBy (canonicalLabelVertex share ε) q) he))
-    · exact Or.inr (hr.symm.trans
-        (congrArg (fun q : RayPort ε.diagram.presentation.graph =>
-          mapPortBy (canonicalLabelVertex share ε) q) he))
+    · subst p
+      exact Or.inl hl.symm
+    · subst p
+      exact Or.inr hr.symm
   · rcases hp with he | he
-    · exact Or.inr (hl.symm.trans
-        (congrArg (fun q : RayPort ε.diagram.presentation.graph =>
-          mapPortBy (canonicalLabelVertex share ε) q) he))
-    · exact Or.inl (hr.symm.trans
-        (congrArg (fun q : RayPort ε.diagram.presentation.graph =>
-          mapPortBy (canonicalLabelVertex share ε) q) he))
+    · subst p
+      exact Or.inr hl.symm
+    · subst p
+      exact Or.inl hr.symm
 
 /-- For this fixed p/q ground context, the 2022-style
 template-simple condition ALREADY forces the older 2020
