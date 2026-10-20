@@ -46,6 +46,8 @@ Here the *vehicle* `Φ_ax` comes from axiom links and the cut constellation come
 
 **Boundary tests:** the positive cut examples in this PR; ES2022 Example 4.20; ES2022 Example 4.21 as a negative source witness. Our current axiom-only reduction is not yet enough for the general §4.2 simulation.
 
+**C2 joint-diagram calibration (implementation submitted, not yet Lean verified):** `IndependentMLLJointDiagram.lean` now constructs two explicit computational source stars, two indexed parallel dependency edges, a connected graph and distinct positive/negative ray ports. Its `rayInjective` goal establishes the stronger 2020-style port-use uniqueness, and `jointEquationsSolvable` supplies *one common scoped substitution* for both edge equations, implying `correct2022` for the displayed diagram. The fixture is **not** asserted to be the translation of a full well-formed MLL proof net; no global proof-net adequacy, reduction or source execution follows merely from this positive calibration. The existing matching proof `a9c1558d` also awaits queued CI. Once the diagram itself checks, next require a map from a specific `CutStep` redex to a concrete labelled diagram in its actual `sourceComputational?` constellation and prove a residual step relation in Track B's objective execution carrier.
+
 ### C2b. Correctness test — ES2022 Definition 4.27 and Theorem 4.31
 
 For a proof structure `S` with conclusion occurrences `v₁,…,vₙ`, the source criterion says `S` is MLL-certifiable iff, **for every switching** `φ`,
