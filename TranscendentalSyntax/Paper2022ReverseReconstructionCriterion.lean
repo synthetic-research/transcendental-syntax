@@ -41,10 +41,9 @@ theorem DiagramOver.paper2022Reembed_evalAcross
       (fun w x => ScopedTerm.substAcross θ (δ.paper2022ScopeBack e₀ u w x))
       (δ.paper2022OldReembed e₀ t) =
         ScopedTerm.substAcross θ t := by
-  change ScopedTerm.substAcross
+  rw [← ScopedTerm.substAcross_self
       (fun w x => ScopedTerm.substAcross θ (δ.paper2022ScopeBack e₀ u w x))
-      (δ.paper2022OldReembed e₀ t) =
-        ScopedTerm.substAcross θ t
+      (δ.paper2022OldReembed e₀ t)]
   rw [← ScopedTerm.substAcross_hetero_comp
     (δ.paper2022ScopeBack e₀ u) θ (δ.paper2022OldReembed e₀ t)]
   exact congrArg (ScopedTerm.substAcross θ)
@@ -125,10 +124,17 @@ theorem DiagramOver.paper2022Principal_reverseInstance_of_reconstruction
   have hcomp (t : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
       ScopedTerm.substAcross θpost t =
         ScopedTerm.subst ν.substitution (ScopedTerm.substAcross θ t) := by
-    change ScopedTerm.substAcross
-        (fun v x => ScopedTerm.substAcross ν.substitution (θ v x)) t =
-      ScopedTerm.substAcross ν.substitution (ScopedTerm.substAcross θ t)
-    exact (ScopedTerm.substAcross_hetero_comp θ ν.substitution t).symm
+    induction t with
+    | var v x => rfl
+    | app head args ih =>
+        change ScopedTerm.app head
+            (fun i => ScopedTerm.substAcross θpost (args i)) =
+          ScopedTerm.app head
+            (fun i => ScopedTerm.subst ν.substitution
+              (ScopedTerm.substAcross θ (args i)))
+        apply congrArg (ScopedTerm.app head)
+        funext i
+        exact ih i
   change ScopedTerm.subst μ
       (δ.paper2022OldReembed e₀ (oldWhole.actualisation p)) =
     ν.actualisation q
