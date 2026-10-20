@@ -111,7 +111,7 @@ Thus one **cannot** prove an unconditional theorem that arbitrary correct ray-in
 
 The prior study had separately verified (a) the unique new fused ray position and (b) the fully coloured actualisation value, but had not related them **at the new fused-star position**.
 
-The new [`FusionFreeRayValues.lean`](../TranscendentalSyntax/FusionFreeRayValues.lean) proves for an old free occurrence `p` at a selected endpoint:
+The new [`FusionFreeRayValues.lean`](../TranscendentalSyntax/ContractionCarrierFreeRays.lean) proves for an old free occurrence `p` at a selected endpoint:
 
 ```
 exists unique q : FusedStarPositions(e0),

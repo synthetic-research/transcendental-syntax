@@ -1,5 +1,4 @@
-import TranscendentalSyntax.Paper2022InstanceEndpoints
-import TranscendentalSyntax.SourceInstanceDiagramTransport
+import TranscendentalSyntax.ContractionDescent
 
 /-!
 # Unconditional objective diagram-level descent to the 2022 Φ+φ inventory

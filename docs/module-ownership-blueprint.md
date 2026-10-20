@@ -6,7 +6,7 @@ This is the first deliverable that #82 (§5) asks for: which module and declarat
 - a map from the sources' notions and claims to canonical Lean declarations (§2);
 - a precise account of the diagram-domain variants (§3).
 
-The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), batch 2's renames the same day (#87), and batch 3's retirements in #89. #91 then created the three libraries by role, replacing #81, and #92 made the root aggregate import only the public-theory modules. Batch 3's family merges followed in #94 and #95. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
+The document itself changed no Lean code. Renames, moves and retirements happen in the small batches of §5, each checked by building. Batch 1 was applied on 20 October 2026 (#84, #85, and #88 for the `Correspondence` rename), batch 2's renames the same day (#87), and batch 3's retirements in #89. #91 then created the three libraries by role, replacing #81, and #92 made the root aggregate import only the public-theory modules. Batch 3's family merges followed in #94, #95 and #96. §2 and §3 use the new names. §4 keeps the old names in its first column, as the mapping, and adds rows for the modules created since: `PrincipalUnification` (batch 1) and `ContractionStep` (#86).
 
 ## 1. Roles
 
@@ -19,7 +19,7 @@ Every module gets one of four roles:
 
 P and S modules belong in the main library, C modules in `Calibration` and X modules in `Experiments`, the libraries created in #91. One P module is a deliberate exception: the bridge `BinaryUnifierCorrespondence` (formerly `Correspondence`) stays outside the root library, so that the source theory never depends on the legacy binary solver. CI typechecks it and audits its axioms separately.
 
-Since #92, the root `TranscendentalSyntax.lean` imports exactly the P modules of the main library, as a curated index. It is not an export boundary: importing it still brings in every S declaration. It also lists `FusionFreeRayNaturality` and `FusionSourceRayBridge`, two S modules that no public module imports yet. Every other S module is reached through imports, and CI checks that every module of each library stays reachable from its aggregate.
+Since #92, the root `TranscendentalSyntax.lean` imports exactly the P modules of the main library, as a curated index. It is not an export boundary: importing it still brings in every S declaration. Until #96 it also listed `FusionFreeRayNaturality` and `FusionSourceRayBridge`, two S modules that no public module imported. They merged into `ContractionCarrierFreeRays`, which other modules import, so the root now lists only P modules. Every other S module is reached through imports, and CI checks that every module of each library stays reachable from its aggregate.
 
 Since #93, [`module-roles.tsv`](module-roles.tsv) holds every module's role in machine-readable form, together with whether the root imports it. CI checks the root, both aggregates and each module's library against it, so the root cannot drift from the roles. §4 below stays the readable mapping from old to new names.
 
@@ -29,7 +29,7 @@ Since #93, [`module-roles.tsv`](module-roles.tsv) holds every module's role in m
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
-Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, so there are now 115: 42 P, 46 S, 18 C and 9 X.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, so there are now 102: 42 P, 33 S, 18 C and 9 X. The main library went from 107 modules to 75.
 
 ## 2. From the sources to Lean
 
@@ -560,7 +560,7 @@ structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
 
 ### Batch 3: consolidation (#82 P2)
 
-The retirements went first, in #89. The merges were planned for after the A2 and B0 checkpoints, but a dry run (20 October 2026) showed they cost the open PRs only import lines: at most three per PR, none for #68, and no PR edits a module that merges. So they went ahead, in three PRs by area: #94 for the foundations, #95 for the contraction graph and constellation, then descent, decoders and free rays.
+The retirements went first, in #89. The merges were planned for after the A2 and B0 checkpoints, but a dry run (20 October 2026) showed they cost the open PRs only import lines: at most three per PR, none for #68, and no PR edits a module that merges. So they went ahead, in three PRs by area: #94 for the foundations, #95 for the contraction graph and constellation, and #96 for descent, decoders and free rays.
 
 The dry run also showed that four families, grouped by topic, would create import cycles, because their members sit at different stages of the contraction chain. They were adjusted:
 - `ObjectiveFragment` also takes `PlainPrincipalUnifiers`.
@@ -593,12 +593,12 @@ None of these is a theorem implied by another. Each is an interface or a constru
 | `DiagramOver.objectivePaper2022ResidualDiagramOver` and its presentation (`Paper2022StrictDescent`) | Construction under the premise `DiagramOver.Paper2022UntouchedStable` | <ul><li>**Replacement:** the more general `DiagramOver.contractEdge` (#48), which needs no such premise and lands in the same constellation.</li><li>**No equivalence claimed:** no theorem says the two diagrams agree when the premise holds.</li><li>**Uses:** nothing uses the restricted construction.</li></ul> |
 
 #91 deleted two more modules on the same terms, as #81 had proposed:
-- **`CanonicalPortTraceInjectivity`.** Its injectivity theorems are about port maps defined only in that module (`DiagramOver.nonloopSourcePortOriginal` and its loop counterpart). `DiagramOver.canonicalPortDecode_injective_on_some` (`Paper2022PortDecoderUnique`) proves the injectivity that the residual diagram actually uses, for the decoder.
+- **`CanonicalPortTraceInjectivity`.** Its injectivity theorems are about port maps defined only in that module (`DiagramOver.nonloopSourcePortOriginal` and its loop counterpart). `DiagramOver.canonicalPortDecode_injective_on_some` (`Paper2022PortDecoderUnique`, now `ContractionPortDecoder`) proves the injectivity that the residual diagram actually uses, for the decoder.
 - **`FusionConstellation`.** Its shifted constellations are a retired construction. `DiagramOver.withFusedStar`, with the canonical fused star, does the job now, and no equivalence is claimed.
 
 ### Kept although nothing uses them
 
-- **`DiagramOver.Paper2022UntouchedStable` and `PresentedDiagram.relabelByRawStars`** (`Paper2022StrictDescent`): `Paper2022AlphaDescent` uses them.
+- **`DiagramOver.Paper2022UntouchedStable` and `PresentedDiagram.relabelByRawStars`** (`Paper2022StrictDescent`, now `ContractionDescent`): `Paper2022AlphaDescent` uses them.
 - **`DiagramOver.paper2022_rawStarAgreement_iff`** (`Paper2022StrictDescent`): #45's criterion for when a diagram descends to Φ+φ unchanged. It is a finding.
 - **The obstruction theorems of `Paper2022LinkedPortObstruction`** (#45), such as `DiagramOver.paper2022_no_changed_endpoint_at_oldPort`: findings.
 - **`DiagramOver.principalProblemSolution_exists_nullary` and `DiagramOver.paper2022Residual_principal_nullary`** (`NullaryPrincipalUnification`): the main library's only existence results with no extra hypothesis, because #60's general result is in the bridge.
