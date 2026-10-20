@@ -1341,7 +1341,7 @@ private theorem cutNeighbours_sameAxiom_unique
         RayPort ε.diagram.presentation.graph) =
       ⟨c, if ε.diagram.presentation.map.vertex b = 0 then 0 else 1⟩ := by
     rw [← hb]
-  have hEdge : e = f := hi _ e f hePort (hportEq ▸ hfPort)
+  have hEdge : e = f := hi _ e f hePort (hportEq.symm ▸ hfPort)
   subst f
   have hne := anyPresentationGraph_noLoops ε e
   rcases he with ⟨hcs, hta⟩ | ⟨hct, hsa⟩
@@ -1369,16 +1369,22 @@ theorem anyRayInjectiveAxiomOccurrence_unique_of_cut
     a = b := by
   have haNot : a ≠ c := by
     intro h
-    rw [h, hc] at ha
-    rcases ha with h0 | h1 <;> cases h0
+    rcases ha with h0 | h1
+    · rw [h, hc] at h0
+      cases h0
+    · rw [h, hc] at h1
+      cases h1
   have hbNot : b ≠ c := by
     intro h
-    rw [h, ← hb] at hc
+    have hbc : ε.diagram.presentation.map.vertex b = 2 := by
+      rw [h]
+      exact hc
+    rw [← hb] at hbc
     rcases ha with h0 | h1
-    · rw [h0] at hc
-      cases hc
-    · rw [h1] at hc
-      cases hc
+    · rw [h0] at hbc
+      cases hbc
+    · rw [h1] at hbc
+      cases hbc
   have he := withinCutStar_walk ε hi c hc
     (ε.diagram.connected.2 c a) (Or.inl rfl)
   have hf := withinCutStar_walk ε hi c hc
