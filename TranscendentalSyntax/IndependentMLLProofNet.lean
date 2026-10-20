@@ -351,5 +351,20 @@ example : cyclicSwitching.WellFormed = true := by decide
 example : cyclicSwitching.CorrectMLL = false := by decide
 example : cyclicSwitching.CorrectMIX = false := by decide
 
+
+/-- Removing the cut from the preceding tensor/par configuration gives
+a genuine, well-formed MLL proof net: both par switchings are trees. -/
+def tensorParProof : ProofStructure 6 :=
+  { cyclicSwitching with cuts := [] }
+
+example : tensorParProof.WellFormed = true := by decide
+example : tensorParProof.CorrectMLL = true := by decide
+
+/-- The multiplicative redex and its contracted target are both
+well-formed independent proof structures. This checks the link and
+resource accounting separately from the cut-step constructor. -/
+example : multiplicativeCut.WellFormed = true := by decide
+example : multiplicativeReduced.WellFormed = true := by decide
+
 end Examples
 end TranscendentalSyntax.IndependentMLL
