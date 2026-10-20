@@ -53,6 +53,8 @@ class CheckTest(unittest.TestCase):
             "TranscendentalSyntax.lean": "import TranscendentalSyntax.Syntax\n",
             "TranscendentalSyntax/Syntax.lean": "def x := 1\n",
             "TranscendentalSyntax/FiniteModel/Term.lean": "def y := 1\n",
+            "TranscendentalSyntax/BinaryUnifierCorrespondence.lean":
+                f"import {FINITE_TERM}\n",
         }
         contents.update(files)
         for rel, text in contents.items():
@@ -155,7 +157,7 @@ class CheckTest(unittest.TestCase):
     def test_every_module_reachable_from_its_root(self):
         reachable = {"TranscendentalSyntax.lean": "import TranscendentalSyntax.Public\n",
                      "TranscendentalSyntax/Public.lean": "import TranscendentalSyntax.Syntax\n",
-                     "TranscendentalSyntax/BinaryUnifierCorrespondence.lean": "def b := 1\n"}
+                     "TranscendentalSyntax/BinaryUnifierCorrespondence.lean": f"import {FINITE_TERM}\ndef b := 1\n"}
         self.assertEqual(check(self.tree(reachable)), [])
         self.assertViolation(
             {**reachable, "TranscendentalSyntax/Orphan.lean": "def o := 1\n"},
@@ -166,8 +168,18 @@ class CheckTest(unittest.TestCase):
              "Calibration/Unlisted.lean": "def u := 1\n"},
             "Calibration/Unlisted.lean: not reachable from Calibration.lean")
 
+    def test_unreachable_finite_model_fails(self):
+        self.assertViolation(
+            {"TranscendentalSyntax/FiniteModel/Unused.lean": "def spare := 1\n"},
+            "Unused.lean: not reachable from TranscendentalSyntax.BinaryUnifierCorrespondence")
+
+    def test_unreachable_bridge_fails(self):
+        self.assertViolation(
+            {"TranscendentalSyntax/BinaryUnifierUnused.lean": "def spare := 1\n"},
+            "BinaryUnifierUnused.lean: not reachable from TranscendentalSyntax.BinaryUnifierCorrespondence")
+
     def test_module_roles(self):
-        roles = "# module, role, entry\nTranscendentalSyntax.Syntax\tP\troot\n"
+        roles = "# module, role, entry\nTranscendentalSyntax.Syntax\tP\troot\nTranscendentalSyntax.BinaryUnifierCorrespondence\tS\n"
         clean = {"docs/module-roles.tsv": roles}
         self.assertEqual(check(self.tree(clean)), [])
         self.assertViolation(

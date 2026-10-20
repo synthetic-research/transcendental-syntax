@@ -29,6 +29,41 @@ Since #93, [`module-roles.tsv`](module-roles.tsv) holds every module's role in m
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
+**Explicit scope exception — retired finite model (#132, 20 October 2026).**
+The preservation rule above governs the **active source-first libraries**
+(primary theory, supporting proofs, Calibration and Experiments). Issue
+[#132](https://github.com/synthetic-research/transcendental-syntax/issues/132)
+separately authorised retiring the **out-of-scope legacy** finite-model
+operational development, rather than asserting that each of its results is
+implied by a surviving source-level theorem. This is an intentional exception,
+not an application of the theorem-implication rule and not a precedent for
+removing independent source-calculus findings merely because they lack importers.
+
+At [the last complete checkpoint `9308316`](https://github.com/synthetic-research/transcendental-syntax/tree/9308316/TranscendentalSyntax/FiniteModel),
+the retirement inventory was **82 modules, 8,956 lines, 372 Lean theorems**:
+
+- **Study 20 diagram generation:** 47 modules, 5,484 lines. The checked
+  [`Study20Completeness.finite_connected_diagram_generates`](https://github.com/synthetic-research/transcendental-syntax/blob/9308316/TranscendentalSyntax/FiniteModel/Study20Completeness.lean)
+  is a distinct historical result, **not** replaced by a source-level
+  `DiagramOver` proof of thesis §50.7: it concerns connected,
+  ray-injective diagrams with links between distinct occurrences and
+  excludes self-links. The source-level obligation remains open in
+  [#30](https://github.com/synthetic-research/transcendental-syntax/issues/30).
+- **Study 21 residuals, renaming and solving order:** 26 modules,
+  2,904 lines, in the old finite-model representation. Related
+  source-level results exist, but equivalence to all retired statements
+  is **not claimed**.
+- **Examples and runtime samples:** 9 modules, 568 lines.
+
+Only the **18 certified binary-unification dependency modules** were
+retained in `TranscendentalSyntax/FiniteModel/`, because the separately
+built `BinaryUnifierCorrespondence` bridge needs them for general
+source-scoped MGU existence. The historical commit is the archival
+checkpoint; no new archival tag is required for this decision. Deleting
+legacy code from the active tree does **not** preserve those 372 theorems
+as currently checked declarations.
+
+
 Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, giving 106, and #98 added `ContractionDirect` (P), giving 107. #104 retired the occurrence-expanded residual diagram: it deleted ten supporting modules and folded `ContractionDirect` into `ContractionResidual`, giving 96, and #111 added `ContractionThesisUpdate` (P), giving 97, and #119 added the calibration `ThesisUpdateRepeatedPath` (C), giving 98. #130, part 2 of batch 4, merged, split or renamed eight supporting modules, so there are now 93: 43 P, 22 S, 19 C and 9 X, with 65 in the main library.
 
 ## 2. From the sources to Lean
@@ -419,6 +454,8 @@ Headers changed in the same batch:
 No open PR edits these files, so the header changes went first (#84).
 
 #### Audit of the `Correspondence` bridge (#82 P1)
+
+**#132:** The bridge retains the 18 binary-unification dependencies; the other 82 legacy modules were retired under the explicit scope exception in §1 above (historical checkpoint `9308316`). CI checks bridge reachability.
 
 The bridge connects the source calculus to the certified binary unifier of `FiniteModel`. It is the only module allowed to import `FiniteModel`, and no primary module may import it; the boundary check in CI enforces both. Its own imports are `FinitePrincipalMGUExistence`, `ScopedReification` and `FiniteModel.TotalExecutableUnifier`.
 
