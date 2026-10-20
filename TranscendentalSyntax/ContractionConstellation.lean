@@ -244,40 +244,40 @@ into the later occurrence-expanded source inventory:
 fused 0 ↦ 0, old template (i+1) ↦ (vertexCount+1+i).
 The occurrence-specific materialized block at 1..vertexCount is
 separate and not in this index map's image. -/
-def DiagramOver.paper2022ToExpandedIndex
+def DiagramOver.nondeletingToExpandedIndex
     (δ : DiagramOver Ψ A) : Nat → Nat
   | 0 => 0
   | i + 1 => δ.diagram.presentation.graph.vertexCount + 1 + i
 
-@[simp] theorem DiagramOver.paper2022ToExpandedIndex_zero
+@[simp] theorem DiagramOver.nondeletingToExpandedIndex_zero
     (δ : DiagramOver Ψ A) :
-    δ.paper2022ToExpandedIndex 0 = 0 := rfl
+    δ.nondeletingToExpandedIndex 0 = 0 := rfl
 
-@[simp] theorem DiagramOver.paper2022ToExpandedIndex_succ
+@[simp] theorem DiagramOver.nondeletingToExpandedIndex_succ
     (δ : DiagramOver Ψ A) (i : Nat) :
-    δ.paper2022ToExpandedIndex (i + 1) =
+    δ.nondeletingToExpandedIndex (i + 1) =
       δ.diagram.presentation.graph.vertexCount + 1 + i := rfl
 
 /-- The source-index correspondence is faithful even with infinitely
 many old star templates. No fresh unused Nat index is hypothesized. -/
-theorem DiagramOver.paper2022ToExpandedIndex_injective
+theorem DiagramOver.nondeletingToExpandedIndex_injective
     (δ : DiagramOver Ψ A) :
-    Function.Injective δ.paper2022ToExpandedIndex := by
+    Function.Injective δ.nondeletingToExpandedIndex := by
   intro i j hij
   cases i with
   | zero =>
       cases j with
       | zero => rfl
       | succ j =>
-          simp only [DiagramOver.paper2022ToExpandedIndex] at hij
+          simp only [DiagramOver.nondeletingToExpandedIndex] at hij
           omega
   | succ i =>
       cases j with
       | zero =>
-          simp only [DiagramOver.paper2022ToExpandedIndex] at hij
+          simp only [DiagramOver.nondeletingToExpandedIndex] at hij
           omega
       | succ j =>
-          simp only [DiagramOver.paper2022ToExpandedIndex] at hij
+          simp only [DiagramOver.nondeletingToExpandedIndex] at hij
           congr 1
           omega
 
@@ -290,7 +290,7 @@ theorem DiagramOver.withFusedStar_embeds
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
     (fused : RawStar σ) (i : Nat) :
     δ.occurrenceExpandedConstellation θ fused
-      (δ.paper2022ToExpandedIndex i) =
+      (δ.nondeletingToExpandedIndex i) =
     δ.withFusedStar fused i := by
   cases i with
   | zero => rfl
@@ -302,50 +302,50 @@ theorem DiagramOver.withFusedStar_embeds
 
 /-- Transport an ACTUAL IndexedRay, with its original ray position
 and complete coloured term, across the source-index injection. -/
-def IndexedRay.paper2022ToExpanded
+def IndexedRay.nondeletingToExpanded
     {δ : DiagramOver Ψ A}
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ} {i : Nat}
     (r : IndexedRay (δ.withFusedStar fused) i) :
     IndexedRay (δ.occurrenceExpandedConstellation θ fused)
-      (δ.paper2022ToExpandedIndex i) where
+      (δ.nondeletingToExpandedIndex i) where
   count := r.count
   star := r.star
   found := (δ.withFusedStar_embeds θ fused i).trans r.found
   index := r.index
 
-@[simp] theorem IndexedRay.paper2022ToExpanded_value
+@[simp] theorem IndexedRay.nondeletingToExpanded_value
     {δ : DiagramOver Ψ A}
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ} {i : Nat}
     (r : IndexedRay (δ.withFusedStar fused) i) :
-    (r.paper2022ToExpanded (θ := θ)).value = r.value := rfl
+    (r.nondeletingToExpanded (θ := θ)).value = r.value := rfl
 
-@[simp] theorem IndexedRay.paper2022ToExpanded_position
+@[simp] theorem IndexedRay.nondeletingToExpanded_position
     {δ : DiagramOver Ψ A}
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ} {i : Nat}
     (r : IndexedRay (δ.withFusedStar fused) i) :
-    (r.paper2022ToExpanded (θ := θ)).index.val = r.index.val := rfl
+    (r.nondeletingToExpanded (θ := θ)).index.val = r.index.val := rfl
 
 /-- The embedding also transports a source DEPENDENCY edge and its
 Dual proof without altering either endpoint's full coloured term,
 finite position, or polarity. This is edge inclusion, not equality
 of the two ambient dependency graphs. -/
-def DependencyEdge.paper2022ToExpanded
+def DependencyEdge.nondeletingToExpanded
     {δ : DiagramOver Ψ A}
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ}
     (d : DependencyEdge (δ.withFusedStar fused) A) :
     DependencyEdge (δ.occurrenceExpandedConstellation θ fused) A where
-  source := δ.paper2022ToExpandedIndex d.source
-  target := δ.paper2022ToExpandedIndex d.target
-  left := d.left.paper2022ToExpanded (θ := θ)
-  right := d.right.paper2022ToExpanded (θ := θ)
+  source := δ.nondeletingToExpandedIndex d.source
+  target := δ.nondeletingToExpandedIndex d.target
+  left := d.left.nondeletingToExpanded (θ := θ)
+  right := d.right.nondeletingToExpanded (θ := θ)
   dual := by simpa using d.dual
 
 /-- Any diagram homomorphism already valid over the paper-style
@@ -353,33 +353,33 @@ nondeleting Φ+φ inventory is valid, with the SAME graph and edge
 identities, after lifting each source index into the expanded family.
 This proves one-way inclusion of diagram representations; it does
 NOT prove every diagram over the larger expanded family descends. -/
-def GraphHomomorphism.paper2022ToExpanded
+def GraphHomomorphism.nondeletingToExpanded
     {δ : DiagramOver Ψ A}
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
     {fused : RawStar σ} {g : FiniteMultigraph}
     (h : GraphHomomorphism (δ.withFusedStar fused) A g) :
     GraphHomomorphism (δ.occurrenceExpandedConstellation θ fused) A g where
-  vertex := fun v => δ.paper2022ToExpandedIndex (h.vertex v)
+  vertex := fun v => δ.nondeletingToExpandedIndex (h.vertex v)
   vertexDefined := by
     intro v
     have hv := h.vertexDefined v
     unfold Occurs at hv ⊢
     rw [δ.withFusedStar_embeds θ fused]
     exact hv
-  edge := fun e => (h.edge e).paper2022ToExpanded (θ := θ)
+  edge := fun e => (h.edge e).nondeletingToExpanded (θ := θ)
   preservesSource := by
     intro e
-    exact congrArg δ.paper2022ToExpandedIndex (h.preservesSource e)
+    exact congrArg δ.nondeletingToExpandedIndex (h.preservesSource e)
   preservesTarget := by
     intro e
-    exact congrArg δ.paper2022ToExpandedIndex (h.preservesTarget e)
+    exact congrArg δ.nondeletingToExpandedIndex (h.preservesTarget e)
 
 /-- Full diagrams over the 2022 Φ+φ inventory lift to the expanded
 inventory with unchanged finite graph and ray-link simplicity. This
 is a strictly one-directional representation embedding, not an
 equivalence of executions, saturation, or source fusion rules. -/
-def PresentedDiagram.paper2022ToExpanded
+def PresentedDiagram.nondeletingToExpanded
     {δ : DiagramOver Ψ A}
     {θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)}
@@ -388,7 +388,7 @@ def PresentedDiagram.paper2022ToExpanded
     PresentedDiagram (δ.occurrenceExpandedConstellation θ fused) A where
   presentation := {
     graph := d.presentation.graph
-    map := d.presentation.map.paper2022ToExpanded (θ := θ)
+    map := d.presentation.map.nondeletingToExpanded (θ := θ)
   }
   connected := d.connected
   rayLinksSimple := by
@@ -414,13 +414,13 @@ source constellation's support or α-equivalence of source stars. -/
 theorem DiagramOver.expanded_extraOccurrence_not_from_paper
     (δ : DiagramOver Ψ A)
     (v : Fin δ.diagram.presentation.graph.vertexCount) :
-    ∀ i : Nat, δ.paper2022ToExpandedIndex i ≠ v.val + 1 := by
+    ∀ i : Nat, δ.nondeletingToExpandedIndex i ≠ v.val + 1 := by
   intro i
   cases i with
   | zero =>
       simp
   | succ i =>
-      simp only [DiagramOver.paper2022ToExpandedIndex]
+      simp only [DiagramOver.nondeletingToExpandedIndex]
       have hv := v.isLt
       omega
 
@@ -428,10 +428,10 @@ theorem DiagramOver.expanded_extraOccurrence_not_from_paper
 soon as the old diagram has a vertex. The theorem does not claim
 different α-equivalence classes of stars or a strict difference of
 dependency-edge sets: those are stronger questions. -/
-theorem DiagramOver.paper2022ToExpandedIndex_not_surjective
+theorem DiagramOver.nondeletingToExpandedIndex_not_surjective
     (δ : DiagramOver Ψ A)
     (v : Fin δ.diagram.presentation.graph.vertexCount) :
-    ¬ Function.Surjective δ.paper2022ToExpandedIndex := by
+    ¬ Function.Surjective δ.nondeletingToExpandedIndex := by
   intro h
   obtain ⟨i, hi⟩ := h (v.val + 1)
   exact δ.expanded_extraOccurrence_not_from_paper v i hi

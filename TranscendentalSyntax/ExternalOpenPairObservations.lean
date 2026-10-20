@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Paper2022ActualisationValueBridge
+import TranscendentalSyntax.ContractionFreePortValues
 
 /-!
 # A discriminating heterogeneous contextual test for open free rays

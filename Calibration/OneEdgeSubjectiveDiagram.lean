@@ -6,7 +6,7 @@ import TranscendentalSyntax.DiagramAdmissibility
 # Eng 2026, §49.50: the one-edge subjective diagram
 
 This uses the existing source-inspired SourceStellar mathematical
-objects, NOT the closed FiniteModel experiment.
+objects, not a separate finite-model interpretation.
 
 The left star has one ray -f(+g(X)), and the right star has
 the free neutral ray Y followed by the selected ray +f(Y).
