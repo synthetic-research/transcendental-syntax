@@ -125,6 +125,7 @@ private def graphMap : GraphHomomorphism Φ computationalSelected graph where
     · have h : v = (1 : Fin 2) := by
         apply Fin.ext
         have hb := v.isLt
+        change v.val < 2 at hb
         omega
       subst v
       rfl
@@ -132,9 +133,11 @@ private def graphMap : GraphHomomorphism Φ computationalSelected graph where
   preservesSource := by
     intro e
     simp [edgeMap, graph, link0, link1]
+    all_goals split_ifs <;> rfl
   preservesTarget := by
     intro e
     simp [edgeMap, graph, link0, link1]
+    all_goals split_ifs <;> rfl
 
 private theorem graphConnected : graph.Connected := by
   constructor
@@ -191,6 +194,8 @@ theorem rayInjective : DiagramRayInjective δ := by
         (e = (1 : Fin 2) ∧ f = (0 : Fin 2)) := by
       have heBound := e.isLt
       have hfBound := f.isLt
+      change e.val < 2 at heBound
+      change f.val < 2 at hfBound
       rcases Nat.eq_zero_or_pos e.val with h0 | hp
       · left
         constructor
@@ -253,6 +258,7 @@ theorem jointEquationsSolvable : δ.equationsSolvable := by
   · have he : e = (1 : Fin 2) := by
       apply Fin.ext
       have hb := e.isLt
+      change e.val < 2 at hb
       omega
     subst e
     rfl
