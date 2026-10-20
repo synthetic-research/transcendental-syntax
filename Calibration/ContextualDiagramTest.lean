@@ -2885,7 +2885,7 @@ theorem sourceCentresHaveSameLossyPortwiseShape :
   by_cases h0 : i.val = 0
   · simp [lossyPortwiseShape, centre, h0]
   · by_cases h1 : i.val = 1
-    · simp [lossyPortwiseShape, centre, h0, h1,
+    · simp [lossyPortwiseShape, centre, h1,
         plusQ, Term.rename]
     · simp [lossyPortwiseShape, centre, h0, h1]
 
