@@ -29,7 +29,7 @@ Since #93, [`module-roles.tsv`](module-roles.tsv) holds every module's role in m
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
-Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, giving 106, and #98 added `ContractionDirect` (P), so there are now 107: 43 P, 37 S, 18 C and 9 X.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, giving 106, and #98 added `ContractionDirect` (P), giving 107. #104 retired the occurrence-expanded residual diagram: it deleted ten supporting modules and folded `ContractionDirect` into `ContractionResidual`, so there are now 96: 42 P, 27 S, 18 C and 9 X.
 
 ## 2. From the sources to Lean
 
@@ -79,7 +79,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
 | Thesis §49.30 (fusion of two stars); ES2022 Figure 15 | `DiagramOver.fusedStarRay` (`FusionStar`); `DiagramOver.loopFusedRay` (`FusionLoop`) | Defined inside a diagram, with variables scoped by occurrence. Associativity (thesis §49.32) is not formalised. |
-| ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`EquationReduction`); `FiniteMultigraph.contractToFinite` (`ContractionGraph`); `DiagramOver.withFusedStar` (`ContractionConstellation`); `DiagramOver.contractEdge` (`ContractionResidual`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. `DiagramOver.contractEdgeDirect` (`ContractionDirect`) builds the same diagram without the occurrence-expanded residual (§5). |
+| ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`EquationReduction`); `FiniteMultigraph.contractToFinite` (`ContractionGraph`); `DiagramOver.withFusedStar` (`ContractionConstellation`); `DiagramOver.contractEdge` (`ContractionResidual`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. Since #104 it is built directly over Φ+φ, without the occurrence-expanded residual diagram (§5). |
 | Properties of one step | `DiagramOver.contractEdge_correct2022` (`ContractionCorrectness`); `DiagramOver.contractEdge_rayInjective` (`ContractionRayInjectivity`); `DiagramOver.ContractionReady.contractEdge`, `DiagramOver.contractEdge_edgeCount_lt` (`ContractionIteration`) | Proved on the same inputs. The result is again correct, ray-injective and objective, and has one edge fewer. |
 | The step as one object (§5) | `DiagramOver.ContractionStep`, `DiagramOver.ContractionStep.target`, `DiagramOver.ContractionStep.target_ready`, `DiagramOver.ContractionStep.target_edgeCount_lt`, `DiagramOver.ContractionStep.freePortIso`, `DiagramOver.ContractionStep.exists_for_edge` (`ContractionStep`) | Defined on the same inputs; its result is `DiagramOver.contractEdge`. The properties are proved. A step exists for a given edge assuming `SingleEquationMGUExists`. |
 | ES2022 Lemma 2.24; thesis §49.37 | `ScopedEquation.familySolvable_fusionRemainder_iff` (`EquationReduction`); `DiagramOver.contractEdgeFreePortIso` (`ContractionFreePorts`) | The equation and free-port parts are proved, on the same inputs. Open: the values at corresponding free ports, across the old and new variable scopes (#58 A2, #61; draft #68). |
@@ -248,7 +248,7 @@ There is one row per module, grouped by responsibility.
 | `Paper2022TwoStepOrder` | P | main | `ContractionTwoStep` (2) |  |
 | `Paper2022GroundValueConfluence` | P | main | `ContractionGroundValues` (2) |  |
 | `ContractionStep` | P | — | — | new in #86: `DiagramOver.ContractionStep` |
-| `ContractionDirect` | P | — | — | new in #98: the step built directly over Φ+φ, equal to `contractEdge` (§5) |
+| `ContractionDirect` | P | — | — | new in #98; folded into `ContractionResidual` in #104, which builds `contractEdge` directly (§5) |
 
 ### Descent to Φ+φ
 
@@ -293,22 +293,22 @@ There is one row per module, grouped by responsibility.
 | `ContractionResidualEdges` | S | main | — |  |
 | `ObjectiveFusionSolvability` | S | main | — |  |
 | `ColouredResidualCompatibility` | S | main | — |  |
-| `PrefixResidualRealisation` | S | main | — |  |
-| `PrincipalPrefixResidualCarrier` | S | main | — |  |
+| `PrefixResidualRealisation` | S | main | — | deleted in #104 |
+| `PrincipalPrefixResidualCarrier` | S | main | — | deleted in #104 |
 | `PrincipalRayErasureProvenance` | S | main | — |  |
 | `CanonicalSourceRayMembership` | S | main | — |  |
 | `RetainedEdgeFusionMembership` | S | main | — |  |
-| `CanonicalRetainedEdgeRouting` | S | main | `CanonicalResidualVertexLabels` (3) | routers retired and module renamed in #89 |
-| `RetainedEdgeOldRayValues` | S | main | — |  |
-| `RetainedEdgeCertifiedValues` | S | main | — |  |
-| `TracedRetainedSourceRays` | S | main | — |  |
-| `CanonicalTracedRetainedRays` | S | main | — |  |
-| `CanonicalRayErasedProvenance` | S | main | — | imported by `CertifiedObjectivePrefixReduction` since #89 |
+| `CanonicalRetainedEdgeRouting` | S | main | `CanonicalResidualVertexLabels` (3) | routers retired and module renamed in #89; deleted in #104, `DiagramOver.retainedEdge_newVertex_eq` moved to `ContractionGraph` |
+| `RetainedEdgeOldRayValues` | S | main | — | receives `DiagramOver.oldEdgeSideScopedTerm_eq` in #104 |
+| `RetainedEdgeCertifiedValues` | S | main | — | deleted in #104; `DiagramOver.expandedOldEdgeSideRay_value` moved to `ContractionDescent` |
+| `TracedRetainedSourceRays` | S | main | — | deleted in #104 |
+| `CanonicalTracedRetainedRays` | S | main | — | deleted in #104; `IndexedRay.exists_sourceIndex_transport` moved to `ContractionDescent` |
+| `CanonicalRayErasedProvenance` | S | main | — | imported by `CertifiedObjectivePrefixReduction` since #89; deleted in #104, `DiagramOver.oldEdgeSideScopedTerm_eq` moved to `RetainedEdgeOldRayValues` |
 | `CanonicalResidualDiagramObligations` | S | main | `CanonicalResidualConstellation` (3) | interface retired and module renamed in #89 |
 | `CertifiedResidualTwoGates` | S | main | — | deleted in #89 |
-| `CertifiedObjectivePrefixReduction` | S | main | — | interface retired in #89; `DiagramOver.ObjectivePrefixOnly` moved out in batch 1 |
-| `ObjectiveCanonicalResidualDiagram` | S | main | — |  |
-| `CanonicalResidualCorrectness` | S | main | — |  |
+| `CertifiedObjectivePrefixReduction` | S | main | — | interface retired in #89; `DiagramOver.ObjectivePrefixOnly` moved out in batch 1; deleted in #104 |
+| `ObjectiveCanonicalResidualDiagram` | S | main | — | deleted in #104 |
+| `CanonicalResidualCorrectness` | S | main | — | deleted in #104; `ScopedTerm.subst_fromTerm_constant` moved to `ContractionCorrectness` |
 | `FusionConstellation` | S | deleted | — | deleted in #91 |
 
 ### Calibration
@@ -344,7 +344,7 @@ There is one row per module, grouped by responsibility.
 | `SpaceToSpaceCandidate` | X | `Experiments` | — |  |
 | `ContextualSharingCounterexample` | X | `Experiments` | — |  |
 | `ColouredResidualRealisation` | X | `Experiments` | — |  |
-| `Paper2022AlphaDescent` | X | `Experiments` | — |  |
+| `Paper2022AlphaDescent` | X | `Experiments` | — | its two constructions over the residual retired in #104; its criterion theorems stay |
 | `Paper2022AlphaExperiment` | X | `Experiments` | — |  |
 
 ## 5. Batches
@@ -584,37 +584,37 @@ The batch does three things:
 - **Retire.** Done in #89: the declarations listed in §6.
 - **Leave the occurrence-expanded residual of §4 alone.**
   - The step over Φ+φ was built through this intermediate.
-  - #98 builds the step directly over Φ+φ instead (below). Retiring the family changes `contractEdge`'s definition, so it is a separate PR.
+  - #98 built the step directly over Φ+φ (below), and #104 then retired the residual diagram.
 
 #### Building the step directly over Φ+φ
 
-#98 builds the step without the occurrence-expanded residual diagram, as `DiagramOver.contractEdgeDirect` (`ContractionDirect`). It is a `ResidualEdgeRealisation` over Φ+φ:
+#98 built the step without the occurrence-expanded residual diagram, as a `ResidualEdgeRealisation` over Φ+φ:
 - **Rays.** At an untouched end, the ray is the old template ray at its old position. At the fused end, it is the fused star's ray for the old port.
 - **Duality.** `SourceDualDescent.dual_of_subst` reflects `Dual` from the θ-substituted old rays. Those are dual by the objective fragment, the plainness of the principal unifier and one common solution of the remaining equations (#38's theorem).
-- **Correctness.** `contractEdgeDirect_correct2022` carries the same common solution to each vertex by one substitution per vertex, as in #49.
-- **Equality.** `contractEdgeDirect_eq` proves it equal to `contractEdge`. At each edge end, both constructions' rays decode to the same old port, and the decoder is injective there.
+- **Correctness.** The same common solution is carried to each vertex by one substitution per vertex, as in #49.
+- **Equality.** #98 proved the result equal to the step built through the residual. At each edge end, both constructions' rays decode to the same old port, and the decoder is injective there.
 
-So the residual diagram is needed neither for the step nor for its correctness. A dependency check of the direct step shows what it still uses from the family:
-- **Facts about δ and θ alone:**
+A dependency check showed that the direct step used nothing from `PrefixResidualRealisation`, `PrincipalPrefixResidualCarrier`, `ObjectiveCanonicalResidualDiagram`, `CertifiedObjectivePrefixReduction` or `TracedRetainedSourceRays`, nor the certified and traced rays. It still needs, from the family:
+- **facts about δ and θ alone:**
   - remainder solvability (`ObjectiveFusionSolvability`);
   - erased provenance (`PrincipalRayErasureProvenance`);
   - old-ray values (`RetainedEdgeOldRayValues`);
   - fused-star membership and survivors (`CanonicalSourceRayMembership`, `RetainedEdgeFusionMembership`);
-  - the carrier `ResidualEdgeRealisation`.
-- **General lemmas and the fused star, which sit in family modules:**
-  - `IndexedRay.exists_sourceIndex_transport`, `ScopedTerm.subst_fromTerm_constant`, `DiagramOver.oldEdgeSideScopedTerm_eq` and `DiagramOver.retainedEdge_newVertex_eq`;
-  - the fused star itself, `DiagramOver.canonicalResidualRawStar`.
+  - the carrier `ResidualEdgeRealisation`;
+- **the fused star,** `DiagramOver.canonicalResidualRawStar`, and four general lemmas that sat in family modules.
 
-It uses nothing from `PrefixResidualRealisation`, `PrincipalPrefixResidualCarrier`, `ObjectiveCanonicalResidualDiagram`, `CertifiedObjectivePrefixReduction` or `TracedRetainedSourceRays`, nor the certified and traced rays.
-
-**The retirement PR** defines `contractEdge` as the direct step. It must:
-- move the general lemmas and the fused star out of the modules that go;
-- re-prove, for the direct rays, the three theorems that read the residual's rays:
-  - `objectiveCanonicalResidual_incidenceInjective`, behind `contractEdge_rayInjective`;
-  - `objectiveCanonicalResidual_prefixOnly`, behind `contractEdge_prefixOnly`;
-  - `paper2022Residual_endPort_decodes`;
-- decide about `Paper2022AlphaDescent` (X), which compares a coherent-α descent with the residual;
-- migrate #68. Its two proofs that unfold `contractEdge`, in `Paper2022ForwardRetainedRawTransport` and `Paper2022RetainedEdgeScopeTransport`, need only `contractEdge_edgeSide_instance`. #98 adds that lemma, and it holds under either definition.
+**#104 retired the residual diagram.** `contractEdge` (`ContractionResidual`) is now the direct step. #104:
+- **deleted ten supporting modules** (§6 says what each retired declaration did and what does its job now):
+  - `PrefixResidualRealisation` and `PrincipalPrefixResidualCarrier`;
+  - `ObjectiveCanonicalResidualDiagram` and `CanonicalResidualCorrectness`;
+  - `CertifiedObjectivePrefixReduction` and `CanonicalRayErasedProvenance`;
+  - `RetainedEdgeCertifiedValues`, `TracedRetainedSourceRays` and `CanonicalTracedRetainedRays`;
+  - `CanonicalResidualVertexLabels`;
+- **removed the residual-only lemmas** of `ContractionDescent`, and folded `ContractionDirect` into `ContractionResidual`;
+- **moved, unchanged,** the four general lemmas and one value lemma to the modules that use them (§6);
+- **re-proved** `contractEdge_correct2022`, `contractEdge_rayInjective`, `contractEdge_prefixOnly` and `paper2022Residual_endPort_decodes` for the direct rays, with their statements unchanged;
+- **kept** the occurrence-expanded constellation, `canonicalResidualConstellation`. #45's descent criterion and `Paper2022AlphaDescent` compare Φ+φ with it, and `Paper2022AlphaDescent` lost only its two constructions over the residual;
+- **changed what #68 needs.** Its two proofs that unfold `contractEdge`, in `Paper2022ForwardRetainedRawTransport` and `Paper2022RetainedEdgeScopeTransport`, now need `DiagramOver.contractEdge_edgeSide_instance` (`ContractionCorrectness`) in place of the residual's internals.
 
 ## 6. Declarations to retire, and a check of #81
 
@@ -634,9 +634,39 @@ None of these is a theorem implied by another. Each is an interface or a constru
 - **`CanonicalPortTraceInjectivity`.** Its injectivity theorems are about port maps defined only in that module (`DiagramOver.nonloopSourcePortOriginal` and its loop counterpart). `DiagramOver.canonicalPortDecode_injective_on_some` (`Paper2022PortDecoderUnique`, now `ContractionPortDecoder`) proves the injectivity that the residual diagram actually uses, for the decoder.
 - **`FusionConstellation`.** Its shifted constellations are a retired construction. `DiagramOver.withFusedStar`, with the canonical fused star, does the job now, and no equivalence is claimed.
 
+#104 retired the occurrence-expanded residual diagram on the same terms. `contractEdge` is now built directly over Φ+φ (§5), so the residual, and everything that served only it, had no job left. The table above names the traced construction as the replacement in several rows; #104 retired that construction too, and the direct step now does its job.
+
+| Declaration (module) | Kind | What does its job now |
+| --- | --- | --- |
+| `DiagramOver.objectiveCanonicalResidualCarrier`, `DiagramOver.objectiveCanonicalResidualPresentedDiagram`, `DiagramOver.objectiveCanonicalResidualDiagramOver` (`ObjectiveCanonicalResidualDiagram`) | Construction: the residual diagram, over the occurrence-expanded constellation | `DiagramOver.contractEdgeRealisation` (`ContractionResidual`), which realises the surviving edges over Φ+φ itself |
+| `DiagramOver.objectivePaper2022InstanceRelabelling` (`ContractionResidual`) | Construction: the relabelling of the residual into Φ+φ | The same realisation. `DiagramOver.contractEdge` is its diagram. |
+| `DiagramOver.PrincipalPrefixResidualCarrier` (`PrincipalPrefixResidualCarrier`) and `DiagramOver.PrefixResidualCertificate` (`PrefixResidualRealisation`), with their conversions | Interfaces: prefix shape and erased provenance of the residual's rays | `DiagramOver.substitutedEdgeSide_prefix`, `DiagramOver.substitutedEdgeSide_underlying` and `DiagramOver.substitutedEdgeSide_dual` (`ContractionResidual`), stated for the substituted old rays themselves |
+| `DiagramOver.canonicalTracedRetainedRay` and its lemmas (`CanonicalTracedRetainedRays`, `TracedRetainedSourceRays`); `DiagramOver.canonicalValueCertifiedRetainedRay` and its lemmas (`RetainedEdgeCertifiedValues`) | Constructions: the residual's rays | `DiagramOver.contractEdgeRay`, with `_instance`, `_port` and `_selectedColour` (`ContractionResidual`) |
+| `DiagramOver.principal_certifiedResidual_prefixRays` (`CertifiedObjectivePrefixReduction`), `DiagramOver.principal_certifiedRetainedRay_erasedProvenance` (`CanonicalRayErasedProvenance`) | Theorems about the certified rays | `DiagramOver.substitutedEdgeSide_prefix` and `DiagramOver.substitutedEdgeSide_underlying` |
+| `DiagramOver.canonicalResidualVertexLabel` (`CanonicalResidualVertexLabels`) | The residual's vertex labels | `DiagramOver.shiftedContractionVertexLabel` (`ContractionConstellation`), the labels in Φ+φ |
+| `DiagramOver.objectiveCanonicalResidual_correct2022` (`CanonicalResidualCorrectness`), `DiagramOver.paper2022InstanceRelabelling_coherentValue` (`ContractionCorrectness`) | Theorems: the residual's correctness, and the coherent instances that carried it to Φ+φ | `DiagramOver.contractEdge_correct2022`, proved without the residual, and `DiagramOver.contractEdge_edgeSide_instance` (`ContractionCorrectness`) |
+| `DiagramOver.objectiveCanonicalResidual_incidenceInjective` (`ContractionRayInjectivity`), `DiagramOver.objectiveCanonicalResidual_prefixOnly` (`ContractionIteration`) | Theorems about the residual | `DiagramOver.contractEdge_rayInjective` and `DiagramOver.contractEdge_prefixOnly`, proved without the residual |
+| `DiagramOver.paper2022_endpoint_instance_exists`, `DiagramOver.canonicalTracedRetainedRay_oldTemplate_instance` (`ContractionDescent`) | Lemmas for the relabelling | `DiagramOver.contractEdgeRay_exists` (`ContractionResidual`) |
+| `DiagramOver.objectivePaper2022AlphaResidualPresentedDiagram`, `DiagramOver.objectivePaper2022AlphaResidualDiagramOver` (`Paper2022AlphaDescent`) | Construction: a coherent-α descent of the residual into Φ+φ | Nothing: the step needs no descent. The module's criterion and obstruction theorems stay. |
+| `DiagramOver.contractEdgeDirect`, `DiagramOver.contractEdgeDirect_correct2022`, `DiagramOver.contractEdgeDirect_eq`, `DiagramOver.objectivePaper2022InstanceRelabelling_selectedRay_eq`, `IndexedRay.eq_of_position` (`ContractionDirect`, #98) | The direct step while the residual still existed, and its equality with the old step | `DiagramOver.contractEdge` and `DiagramOver.contractEdge_correct2022` |
+
+#104 moved six declarations, unchanged, because the step or a kept finding still uses them:
+- to `ContractionDescent`:
+  - `IndexedRay.exists_sourceIndex_transport` (from `CanonicalTracedRetainedRays`);
+  - `DiagramOver.expandedOldEdgeSideRay_value` (from `RetainedEdgeCertifiedValues`);
+- to `ContractionCorrectness`: `ScopedTerm.subst_fromTerm_constant` (from `CanonicalResidualCorrectness`);
+- to `RetainedEdgeOldRayValues`: `DiagramOver.oldEdgeSideScopedTerm_eq` (from `CanonicalRayErasedProvenance`);
+- to `ContractionGraph`: `DiagramOver.retainedEdge_newVertex_eq` (from `CanonicalResidualVertexLabels`);
+- to `RayDuality`: `HasSelectedColour.subst` (from `ContractionDirect`).
+
 ### Kept although nothing uses them
 
-- **`DiagramOver.Paper2022UntouchedStable` and `PresentedDiagram.relabelByRawStars`** (`Paper2022StrictDescent`, now `ContractionDescent`): `Paper2022AlphaDescent` uses them.
+- **`DiagramOver.Paper2022UntouchedStable`** (`Paper2022StrictDescent`, now `ContractionDescent`): `Paper2022AlphaDescent` uses it.
+- **The general transports that the residual used**, in `ContractionDescent` and the modules after it:
+  - `PresentedDiagram.relabelByRawStars` (#45);
+  - `PresentedDiagram.InstanceRelabelling`, with its lemmas on correctness, ray-injectivity, the objective fragment and ports (#48, #49).
+
+  Each transports a diagram to another constellation. Nothing has used them since #104.
 - **`DiagramOver.paper2022_rawStarAgreement_iff`** (`Paper2022StrictDescent`): #45's criterion for when a diagram descends to Φ+φ unchanged. It is a finding.
 - **The obstruction theorems of `Paper2022LinkedPortObstruction`** (#45), such as `DiagramOver.paper2022_no_changed_endpoint_at_oldPort`: findings.
 - **`DiagramOver.principalProblemSolution_exists_nullary` and `DiagramOver.paper2022Residual_principal_nullary`** (`NullaryPrincipalUnification`): the main library's only existence results with no extra hypothesis, because #60's general result is in the bridge.

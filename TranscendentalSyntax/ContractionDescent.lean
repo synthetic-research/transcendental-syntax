@@ -1,20 +1,18 @@
 import TranscendentalSyntax.ContractionOccurrenceStars
 import TranscendentalSyntax.ContractionConstellation
-import TranscendentalSyntax.RetainedEdgeCertifiedValues
-import TranscendentalSyntax.CanonicalTracedRetainedRays
 import TranscendentalSyntax.CanonicalResidualConstellation
 import TranscendentalSyntax.ContractionGraph
-import TranscendentalSyntax.ObjectiveCanonicalResidualDiagram
-import TranscendentalSyntax.ObjectiveFragment
+import TranscendentalSyntax.ContractionCarrierFreeRays
+import TranscendentalSyntax.RetainedEdgeOldRayValues
 
 /-!
-# Descent of the residual to Φ+φ
+# Descent to Φ+φ
 
-The residual of a contraction step is first built over the occurrence-expanded
-constellation and then relabelled into ES2022's Φ+φ. Duality descends from
-substitution instances, a diagram transports along instance relabelling, and
-every residual edge end finds its exact source ray in Φ+φ. The module also
-keeps #45's descent criterion and its obstruction theorems.
+Duality descends from substitution instances (`SourceDualDescent`); the
+contraction step uses this to build its links over Φ+φ. The module also
+keeps a general transport of diagrams along instance relabelling (#48), the
+old template rays of Φ+φ with their obstruction theorems, and #45's descent
+criterion.
 
 This module merges `SourceDualDescent`, `SourceInstanceDiagramTransport`, `Paper2022LinkedPortObstruction`, `SourceInstancePortBridge`, `Paper2022StrictDescent`, `Paper2022InstanceEndpoints` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
@@ -387,6 +385,27 @@ theorem DiagramOver.paper2022_no_changed_endpoint_at_oldPort
     fused e side ray hpos
   exact hchanged (hval.symm.trans hold)
 
+/-- At an old linked edge end, the individually substituted occurrence
+source star contains exactly the fully coloured reified old edge term. -/
+theorem DiagramOver.expandedOldEdgeSideRay_value
+    (δ : DiagramOver Ψ A)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (fused : RawStar σ)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool) :
+    (δ.expandedPortRay θ fused
+      (δ.portAtEdgeSide e side)
+      (δ.edgeSide_portAvailable e side)).value =
+      (ScopedTerm.subst θ
+        (δ.oldEdgeSideScopedTerm e side)).toSource
+          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) :=
+  δ.expandedPortRay_value θ fused
+    (δ.portAtEdgeSide e side)
+    (δ.edgeSide_portAvailable e side)
+    (δ.oldEdgeSideIndexedRay e side)
+    (δ.oldEdgeSideIndexedRay_position e side)
+
 /-- The actual expanded-source ray at this old edge port has the
 post-substitution value, while the literal paper-style old-template
 ray has the unaltered old value. It makes the two carriers'
@@ -412,20 +431,13 @@ end TranscendentalSyntax.SourceStellar
 
 
 /-!
-## Old-template rays instantiate to the canonical objective residual rays
-
-This is the concrete term bridge required for transporting a residual
-link back into the 2022 nondeleting Phi + phi source inventory.
+## Old-template rays instantiate to the occurrence-expanded rays
 
 The old template ray is an ACTUAL source IndexedRay at original source
 index and finite position. Its substituted occurrence instance agrees
-exactly with the retained ray in the occurrence-expanded construction.
-
-This theorem holds for arbitrary scoped substitutions; there is no
-assumed raw-star equality or coherent alpha-renaming.
-
-It does not yet construct all the finite source rays of the final
-contracted *paper-style* graph, or discharge residual correctness.
+exactly with the ray of the occurrence-expanded constellation at that
+port. This holds for arbitrary scoped substitutions; there is no assumed
+raw-star equality or coherent alpha-renaming.
 -/
 namespace TranscendentalSyntax.SourceStellar
 
@@ -458,43 +470,6 @@ theorem DiagramOver.paper2022_oldRay_expanded_instance
         (fun x => (θ (δ.portAtEdgeSide e side).vertex x).toSource
           (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
         (δ.oldEdgeSideIndexedRay e side).value
-  exact SourceDualDescent.toSource_subst_fromTerm _ θ _ _
-
-/-- Concrete retained-link endpoint source value is a substitution
-instance of a REAL old-template ray in the 2022 Phi + phi inventory.
-This holds for any residual linked edge end (fused or untouched), any
-original graph loop or parallel edge, and any scoped substitution.
-The destination source ray is still in the occurrence-expanded family;
-its descent to the 2022 inventory is a separate construction. -/
-theorem DiagramOver.canonicalTracedRetainedRay_oldTemplate_instance
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (e : Fin indices.edgeCount) (side : Bool) :
-    (δ.canonicalTracedRetainedRay hi e₀ indices θ e side).value =
-      Term.subst
-        (fun x => (θ
-          (δ.portAtEdgeSide (indices.edge.forward e).val side).vertex x
-            ).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
-        (δ.paper2022OldEdgeSideRay
-          (δ.canonicalResidualRawStar e₀ θ)
-          (indices.edge.forward e).val side).value := by
-  rw [δ.canonicalTracedRetainedRay_value]
-  change
-    (ScopedTerm.subst θ
-      (ScopedTerm.fromTerm
-        (δ.portAtEdgeSide (indices.edge.forward e).val side).vertex
-        (δ.oldEdgeSideIndexedRay (indices.edge.forward e).val side).value)).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) =
-      Term.subst
-        (fun x => (θ
-          (δ.portAtEdgeSide (indices.edge.forward e).val side).vertex x).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
-        (δ.oldEdgeSideIndexedRay (indices.edge.forward e).val side).value
   exact SourceDualDescent.toSource_subst_fromTerm _ θ _ _
 
 end TranscendentalSyntax.SourceStellar
@@ -676,20 +651,11 @@ end TranscendentalSyntax.SourceStellar
 
 
 /-!
-## Exact 2022 source rays at every canonical residual edge end
+## Moving indexed rays between source labels
 
-We transport the objective canonical contracted graph to the paper's
-NONDELETING Φ+φ, not to an occurrence-expanded constellation.
-At fused vertices the source ray is from the new fused template.
-At untouched vertices the source ray is from the ORIGINAL unchanged
-template, at exactly the same finite ray position.
-
-Every source ray is a real IndexedRay, even when old templates repeat,
-old edges turn into loops, or edge endpoint values coincide.
-The old, substituted canonical ray is an instance of the selected
-new ray. The selection does not assume untouched-star equality,
-coherent alpha renaming, or even that the scoped substitution is
-principal (except to obtain the original objective residual diagram).
+Transport along an equality of source labels changes neither a ray's
+value nor its position, and the ray at an old edge end carries a selected
+colour. The contraction step (`ContractionResidual`) uses all three facts.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -712,6 +678,19 @@ theorem IndexedRay.transportSource_position
   cases h
   rfl
 
+/-- Transport a proof-carrying IndexedRay existential across equality
+of its SOURCE label. The predicate records only the ray's full
+coloured value and natural finite position, both invariant under
+the proof-irrelevant equality transport. -/
+theorem IndexedRay.exists_sourceIndex_transport
+    {Φ : RawConstellation σ} {i j : Nat}
+    (h : i = j)
+    (P : Term σ → Nat → Prop)
+    (hex : ∃ r : IndexedRay Φ j, P r.value r.index.val) :
+    ∃ r : IndexedRay Φ i, P r.value r.index.val := by
+  cases h
+  exact hex
+
 /-- Every OLD linked edge-end ray contains a selected colour, by the
 actual source dependency-edge Dual witness. -/
 theorem DiagramOver.oldEdgeSide_selectedColour
@@ -722,152 +701,5 @@ theorem DiagramOver.oldEdgeSide_selectedColour
   cases side with
   | false => exact (δ.diagram.presentation.map.edge e).dual.1
   | true => exact (δ.diagram.presentation.map.edge e).dual.2.1
-
-/-- A genuine old-template/fused ray in the literal source Φ+φ can
-represent each canonical residual linked endpoint as a substitution
-instance, at exactly the same position in the contracted graph. -/
-theorem DiagramOver.paper2022_endpoint_instance_exists
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount)
-    (side : Bool) :
-    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-    let fused := δ.canonicalResidualRawStar e₀ u.substitution
-    let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-    let newV := if side then indices.toFiniteMultigraph.target e
-                else indices.toFiniteMultigraph.source e
-    let label := δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward newV)
-    ∃ (r : IndexedRay (δ.withFusedStar fused) label)
-      (μ : Nat → Term σ),
-      (if side then (d.presentation.map.edge e).right.value
-       else (d.presentation.map.edge e).left.value) =
-          Term.subst μ r.value ∧
-      r.index.val =
-        (if side then (d.presentation.map.edge e).right.index.val
-         else (d.presentation.map.edge e).left.index.val) ∧
-      HasSelectedColour A r.value := by
-  classical
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let fused := δ.canonicalResidualRawStar e₀ u.substitution
-  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-  let newV := if side then indices.toFiniteMultigraph.target e
-              else indices.toFiniteMultigraph.source e
-  let label := δ.shiftedContractionVertexLabel e₀
-    (indices.vertex.forward newV)
-  let ray := δ.canonicalTracedRetainedRay hi e₀ indices u.substitution e side
-  let p := δ.portAtEdgeSide (indices.edge.forward e).val side
-  have hval : (if side then (d.presentation.map.edge e).right.value
-      else (d.presentation.map.edge e).left.value) = ray.value := by
-    cases side <;> rfl
-  have hpos : (if side then (d.presentation.map.edge e).right.index.val
-      else (d.presentation.map.edge e).left.index.val) = ray.index.val := by
-    cases side <;> rfl
-  have hcolour : HasSelectedColour A ray.value := by
-    have hd := (d.presentation.map.edge e).dual
-    cases side with
-    | false => exact hd.1
-    | true => exact hd.2.1
-  have htrace := δ.canonicalTracedRetainedRay_port hi e₀
-    indices u.substitution e side
-  change δ.canonicalPortDecode e₀ indices
-    ⟨newV, ray.index.val⟩ = some p at htrace
-  cases hv : indices.vertex.forward newV with
-  | inr unitVal =>
-      cases unitVal
-      have hs : label = 0 := by
-        change δ.shiftedContractionVertexLabel e₀
-          (indices.vertex.forward newV) = 0
-        rw [hv]
-        rfl
-      have hx : δ.canonicalResidualVertexLabel e₀ indices newV = 0 := by
-        change δ.occurrenceContractedVertexLabel e₀
-          (indices.vertex.forward newV) = 0
-        rw [hv]
-        rfl
-      have hstar : (δ.withFusedStar fused) label =
-          (δ.canonicalResidualConstellation e₀ u.substitution)
-            (δ.canonicalResidualVertexLabel e₀ indices newV) := by
-        rw [hs, hx]
-        rfl
-      let newRay := ray.relocateByRawStar hstar
-      have idSubst : Term.subst (fun x => Term.var x) ray.value = ray.value := by
-        induction ray.value with
-        | var x => rfl
-        | app head args ih =>
-            change Term.app head
-              (fun i => Term.subst (fun x => Term.var x) (args i)) =
-                Term.app head args
-            apply congrArg (Term.app head)
-            funext i
-            exact ih i
-      refine ⟨newRay, (fun x => Term.var x), ?_, ?_, ?_⟩
-      · change (if side then (d.presentation.map.edge e).right.value
-          else (d.presentation.map.edge e).left.value) =
-          Term.subst (fun x => Term.var x) ray.value
-        rw [hval]
-        exact idSubst.symm
-      · change ray.index.val =
-          (if side then (d.presentation.map.edge e).right.index.val
-           else (d.presentation.map.edge e).left.index.val)
-        exact hpos.symm
-      · change HasSelectedColour A ray.value
-        exact hcolour
-  | inl old =>
-      have hvNew : indices.vertex.backward (.inl old) = newV := by
-        rw [← hv]
-        exact indices.vertex.leftInv newV
-      have hdecode : δ.canonicalPortDecode e₀ indices
-          ⟨indices.vertex.backward (.inl old), ray.index.val⟩ = some p := by
-        rw [hvNew]
-        exact htrace
-      rw [δ.canonicalPortDecode_untouched e₀
-        indices old ray.index.val] at hdecode
-      have hp := Option.some.inj hdecode
-      have hOldVertex : old.val = p.vertex :=
-        congrArg RayPort.vertex hp
-      have hOldPosition : ray.index.val = p.position :=
-        congrArg RayPort.position hp
-      have hlabel : label = δ.diagram.presentation.map.vertex p.vertex + 1 := by
-        change δ.shiftedContractionVertexLabel e₀
-          (indices.vertex.forward newV) =
-          δ.diagram.presentation.map.vertex p.vertex + 1
-        rw [hv]
-        change δ.diagram.presentation.map.vertex old.val + 1 =
-          δ.diagram.presentation.map.vertex p.vertex + 1
-        rw [hOldVertex]
-      let rawOld := δ.paper2022OldEdgeSideRay
-        fused (indices.edge.forward e).val side
-      let oldRay : IndexedRay (δ.withFusedStar fused) label :=
-        hlabel.symm ▸ rawOld
-      have hOldValue : oldRay.value = rawOld.value :=
-        IndexedRay.transportSource_value hlabel.symm rawOld
-      have hOldIndex : oldRay.index.val = rawOld.index.val :=
-        IndexedRay.transportSource_position hlabel.symm rawOld
-      let μ : Nat → Term σ := fun x =>
-        (u.substitution p.vertex x).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
-      refine ⟨oldRay, μ, ?_, ?_, ?_⟩
-      · change (if side then (d.presentation.map.edge e).right.value
-          else (d.presentation.map.edge e).left.value) =
-            Term.subst μ oldRay.value
-        rw [hval, hOldValue]
-        have hsub := δ.canonicalTracedRetainedRay_oldTemplate_instance
-          hi e₀ indices u.substitution e side
-        change ray.value = Term.subst μ rawOld.value at hsub
-        exact hsub
-      · change oldRay.index.val =
-          (if side then (d.presentation.map.edge e).right.index.val
-           else (d.presentation.map.edge e).left.index.val)
-        rw [hpos, hOldIndex, hOldPosition]
-        exact δ.paper2022OldEdgeSideRay_position fused
-          (indices.edge.forward e).val side
-      · change HasSelectedColour A oldRay.value
-        rw [hOldValue]
-        exact δ.oldEdgeSide_selectedColour
-          (indices.edge.forward e).val side
 
 end TranscendentalSyntax.SourceStellar

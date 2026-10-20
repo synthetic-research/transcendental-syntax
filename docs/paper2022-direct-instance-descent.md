@@ -1,5 +1,7 @@
 # Study 48 — Direct objective residual over the nondeleting 2022 Φ+φ
 
+> **Retired (20 October 2026, #104).** `DiagramOver.paper2022_endpoint_instance_exists` and `DiagramOver.objectivePaper2022InstanceRelabelling`, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
 19 October 2026. The primary source for the fusion inventory is Eng–Seiller (2022), Definition 2.22. The thesis §49.33 *global deletion* policy is different, and remains separately unresolved. This document is not a source-wide adequacy proof.
 
 ## Mathematical question

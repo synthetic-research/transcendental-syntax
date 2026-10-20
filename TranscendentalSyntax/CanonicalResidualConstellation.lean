@@ -5,15 +5,15 @@ import TranscendentalSyntax.FusionCanonical
 # The occurrence-expanded residual constellation
 
 `canonicalResidualRawStar` is the fused star of a selected edge, for both
-a non-loop and a self-loop. `canonicalResidualConstellation` is the
-occurrence-expanded constellation around it: the fused star, one
-separately substituted star per original occurrence, and the untouched
-ambient templates. It is a deliberate candidate index policy, the
-intermediate through which the step over Φ+φ is built.
+a non-loop and a self-loop; the contraction step puts it at index 0 of
+Φ+φ. `canonicalResidualConstellation` is the occurrence-expanded
+constellation around it: the fused star, one separately substituted star
+per original occurrence, and the untouched ambient templates. #45's
+descent criterion and `Paper2022AlphaDescent` compare Φ+φ with it.
 
-This module used to hold an interface of three obligations on routed
-rays. #89 retired it: `objectiveCanonicalResidualCarrier` proves all three
-for the traced rays (see the ownership blueprint, §6).
+The step over Φ+φ used to be built through a residual diagram over this
+constellation; #104 retired that construction (see the ownership
+blueprint, §6).
 -/
 
 namespace TranscendentalSyntax.SourceStellar

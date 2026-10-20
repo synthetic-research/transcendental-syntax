@@ -111,24 +111,9 @@ theorem PresentedDiagram.InstanceRelabelling.objectivePrefixOnly
   obtain ⟨right', hr', hpr'⟩ := hright
   exact ⟨pol, f, hf, left', right', hl', hr', hpl', hpr', ha, hb⟩
 
-/-- Actual occurrence-expanded canonical principal residual still
-belongs to the objective/prefix-only sublanguage. -/
-theorem DiagramOver.objectiveCanonicalResidual_prefixOnly
-    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    (δ.objectiveCanonicalResidualDiagramOver hi ho hc e₀ u).ObjectivePrefixOnly := by
-  intro e
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let c := δ.objectiveCanonicalResidualCarrier hi ho e₀ indices u
-  exact c.prefixRays e
-
-/-- Main 2022 syntax preservation result, on the exact nondeleting
-Φ+φ source diagram constructed in #48 and verified correct in #49.
-No extra post-fusion syntax assumptions are needed. -/
+/-- **The step stays in the objective fragment.** Each new edge end
+reflects the prefix shape of its substituted old ray through its vertex
+instance. -/
 theorem DiagramOver.contractEdge_prefixOnly
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
@@ -136,9 +121,24 @@ theorem DiagramOver.contractEdge_prefixOnly
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    (δ.contractEdge hi ho hc e₀ u).ObjectivePrefixOnly :=
-  (δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u).objectivePrefixOnly
-    (δ.objectiveCanonicalResidual_prefixOnly hi ho hc e₀ u)
+    (δ.contractEdge hi ho hc e₀ u).ObjectivePrefixOnly := by
+  intro e
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  obtain ⟨pol, f, hf, left, right, hl, hr, hpl, hpr, ha, hb⟩ :=
+    δ.substitutedEdgeSide_prefix ho e₀ u (indices.edge.forward e).val
+  obtain ⟨left', hl', hpl'⟩ := Term.selectedPrefix_of_subst A
+    (δ.contractEdgeRay hi e₀ indices u.substitution e false).value _
+    pol f hf left
+    (δ.contractEdgeRay_selectedColour hi e₀ indices u.substitution e false)
+    ((δ.contractEdgeRay_instance hi e₀ indices u.substitution e false).trans hl)
+    hpl
+  obtain ⟨right', hr', hpr'⟩ := Term.selectedPrefix_of_subst A
+    (δ.contractEdgeRay hi e₀ indices u.substitution e true).value _
+    (!pol) f hf right
+    (δ.contractEdgeRay_selectedColour hi e₀ indices u.substitution e true)
+    ((δ.contractEdgeRay_instance hi e₀ indices u.substitution e true).trans hr)
+    hpr
+  exact ⟨pol, f, hf, left', right', hl', hr', hpl', hpr', ha, hb⟩
 
 end TranscendentalSyntax.SourceStellar
 

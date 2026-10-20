@@ -873,4 +873,36 @@ theorem no_literalFusionPortTrace_of_shared
   exact ((literalFusionPortTrace_iff_safe δ e₀).mp ht
     e hne p hother) hconsumed
 
+/-- The graph's exact surviving edge-index bijection identifies the
+endpoint's new contracted vertex with contraction of its ORIGINAL
+source ray port. This is the bridge from old-port-based routing to
+new graph homomorphism edge endpoints. -/
+theorem DiagramOver.retainedEdge_newVertex_eq
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e : Fin indices.edgeCount) (side : Bool) :
+    indices.vertex.forward
+      (if side then indices.toFiniteMultigraph.target e
+        else indices.toFiniteMultigraph.source e) =
+      δ.diagram.presentation.graph.contractVertex e₀
+        (δ.portAtEdgeSide (indices.edge.forward e).val side).vertex := by
+  cases side with
+  | false =>
+      change indices.vertex.forward
+        (indices.vertex.backward
+          (δ.diagram.presentation.graph.contractedSource e₀
+            (indices.edge.forward e))) =
+        δ.diagram.presentation.graph.contractedSource e₀
+          (indices.edge.forward e)
+      exact indices.vertex.rightInv _
+  | true =>
+      change indices.vertex.forward
+        (indices.vertex.backward
+          (δ.diagram.presentation.graph.contractedTarget e₀
+            (indices.edge.forward e))) =
+        δ.diagram.presentation.graph.contractedTarget e₀
+          (indices.edge.forward e)
+      exact indices.vertex.rightInv _
+
 end TranscendentalSyntax.SourceStellar

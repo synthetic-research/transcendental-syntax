@@ -1,6 +1,8 @@
 # Diagram contraction: verified fragments and remaining source gates
 
-> **Retired interfaces (20 October 2026, #89).** `CanonicalPrefixResidualObligations`, `CanonicalCertifiedResidualGates` and the routed rays mentioned below no longer exist; the traced construction replaced them (`DiagramOver.objectiveCanonicalResidualCarrier` in [`ObjectiveCanonicalResidualDiagram`](../TranscendentalSyntax/ObjectiveCanonicalResidualDiagram.lean)). See the [ownership blueprint](module-ownership-blueprint.md), §6, for the current state.
+> **Retired (20 October 2026, #104).** `DiagramOver.objectiveCanonicalResidualCarrier`, `ObjectiveCanonicalResidualDiagram`, `PrincipalPrefixResidualCarrier`, `principal_certifiedResidual_prefixRays`, `TracedRetainedSourceRays` and others, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
+> **Retired interfaces (20 October 2026, #89).** `CanonicalPrefixResidualObligations`, `CanonicalCertifiedResidualGates` and the routed rays mentioned below no longer exist; the traced construction replaced them (`DiagramOver.objectiveCanonicalResidualCarrier` in `ObjectiveCanonicalResidualDiagram`). See the [ownership blueprint](module-ownership-blueprint.md), §6, for the current state.
 
 18 October 2026 · PR #23 · primary source: Eng, *An exegesis of transcendental syntax*, **HAL tel-04179276v2**, §§49.16, 49.21, 49.27, 49.30–49.38 (uploaded typeset PDF, March 2026). See [primary-PDF audit](thesis-2023-fusion-audit.md).
 

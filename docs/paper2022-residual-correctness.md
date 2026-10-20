@@ -1,5 +1,7 @@
 # Study 49 — Residual correctness after direct 2022 instance descent
 
+> **Retired (20 October 2026, #104).** `CanonicalResidualCorrectness`, `objectiveCanonicalResidual_correct2022` and `paper2022InstanceRelabelling_coherentValue`, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
 19 October 2026 · parent: merged PR #48 · source-fidelity tracking: issue #30.
 
 ## Mathematical question

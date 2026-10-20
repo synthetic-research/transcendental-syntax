@@ -1,5 +1,7 @@
 # Whole-inventory ray-port injectivity: supplementary theorem to PR #42
 
+> **Retired (20 October 2026, #104).** `TracedRetainedSourceRays`, `CanonicalTracedRetainedRays` and `objectiveCanonicalResidualPresentedDiagram`, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
 19 October 2026 · source port trace research, issue #30.
 
 ## What this PR proves

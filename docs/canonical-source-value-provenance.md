@@ -1,6 +1,8 @@
 # Principal canonical source reduction: full values before erasure
 
-> **Retired (20 October 2026, #89).** `CertifiedResidualTwoGates.lean` no longer exists; the traced construction, `DiagramOver.objectiveCanonicalResidualCarrier` in [`ObjectiveCanonicalResidualDiagram`](../TranscendentalSyntax/ObjectiveCanonicalResidualDiagram.lean), replaced its interface. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+> **Retired (20 October 2026, #104).** `DiagramOver.objectiveCanonicalResidualCarrier`, `ObjectiveCanonicalResidualDiagram`, `RetainedEdgeCertifiedValues`, `CanonicalRayErasedProvenance`, `CertifiedObjectivePrefixReduction` and others, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
+> **Retired (20 October 2026, #89).** `CertifiedResidualTwoGates.lean` no longer exists; the traced construction, `DiagramOver.objectiveCanonicalResidualCarrier` in `ObjectiveCanonicalResidualDiagram`, replaced its interface. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 
 19 October 2026 — PR #41, following merged PR #40 and tracking issue #30.
 

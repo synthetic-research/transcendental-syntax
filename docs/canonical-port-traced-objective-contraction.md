@@ -1,5 +1,7 @@
 # Canonical finite ray positions close the last source-port gate
 
+> **Retired (20 October 2026, #104).** `TracedRetainedSourceRays`, `CanonicalTracedRetainedRays`, `canonicalTracedRetainedRay_reflectsOldPort`, `ObjectiveCanonicalResidualDiagram` and `PrincipalPrefixResidualCarrier`, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
 **Research date:** 19 October 2026  
 **Track:** objective/prefix-only source diagram contraction, issue #30  
 **Predecessors:** PRs #38–#41
