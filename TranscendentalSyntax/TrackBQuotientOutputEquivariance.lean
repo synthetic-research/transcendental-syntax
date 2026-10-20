@@ -1,4 +1,4 @@
-import TranscendentalSyntax.TrackBTemplateSaturationPermutation
+import TranscendentalSyntax.TrackBRestrictedSaturationPermutation
 import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.DiagramCorrectness
 
