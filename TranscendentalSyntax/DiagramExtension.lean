@@ -9,7 +9,7 @@ The source extension relation is an injective labelled subgraph
 embedding (up to undirected orientation). It permits additional vertices
 (repeated occurrences of source stars) and additional edges, and does
 not presume a particular construction schedule. This is intentionally
-not the older FiniteModel structural-growth grammar.
+not an operational structural-growth grammar.
 
 Because source diagrams are quotient classes under graph isomorphism
 and independent bijective alpha-renamings, we define extension using

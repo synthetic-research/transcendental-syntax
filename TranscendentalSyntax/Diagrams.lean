@@ -4,7 +4,8 @@ import TranscendentalSyntax.RayDuality
 # Source-first stellar dependency and diagram presentations
 
 Eng–Seiller (2022), Definitions 2.11, 2.14 and 2.16. The graph
-homomorphism is **primitive** and does not arise from \`StructuralStep\`.
+homomorphism is **primitive** and not defined by an operational
+construction schedule.
 
 A presented diagram chooses concrete alpha representatives of its
 constellation. Independence of that choice, graph-isomorphism quotient,

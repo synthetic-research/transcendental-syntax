@@ -1,14 +1,13 @@
 import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.ContractionDescent
 import TranscendentalSyntax.ContractionResidual
-import TranscendentalSyntax.CanonicalResidualCorrectness
 
 /-!
 # Correctness after one contraction step
 
-The residual of a contraction step is correct in the sense of ES2022
-Def 2.23. Coherent instance substitutions, one per vertex, descend a common
-solution of the old equations to the new ones.
+A contraction step is correct in the sense of ES2022 Def 2.23. Coherent
+instance substitutions, one per vertex, carry one common solution of the
+remaining old equations to every new equation.
 
 This module merges `CoherentInstanceCorrectness`, `ContractionCorrectness` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
@@ -125,58 +124,128 @@ theorem PresentedDiagram.InstanceRelabelling.correct2022_of_coherent
   rw [← hl, ← hr]
   exact hθ e
 
+/-- Lifting the same source Nat substitution at every scope maps the
+reification of ANY original source term to its substituted image at
+one fixed output scope. This retains the sharing of variables that
+occurs across different residual vertices. -/
+theorem ScopedTerm.subst_fromTerm_constant
+    {σ : Signature} {ι : Type}
+    (η : Nat → Term σ) (root v : ι) (t : Term σ) :
+    ScopedTerm.subst (fun _ x => ScopedTerm.fromTerm root (η x))
+      (ScopedTerm.fromTerm v t) =
+      ScopedTerm.fromTerm root (Term.subst η t) := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change
+        ScopedTerm.app head
+          (fun i => ScopedTerm.subst
+            (fun _ x => ScopedTerm.fromTerm root (η x))
+            (ScopedTerm.fromTerm v (args i))) =
+        ScopedTerm.app head
+          (fun i => ScopedTerm.fromTerm root (Term.subst η (args i)))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
 end TranscendentalSyntax.SourceStellar
 
 
 /-!
-## The exact 2022 direct residual has vertex-coherent instance VALUES
+## The step is correct
 
-The #48 instance-relabelling proves one independently chosen instance
-witness for every linked edge end, enough to reflect Dual. Correctness
-needs a stronger fact: every chosen source ray term at each contracted
-vertex has the SAME substitution instance policy, regardless of edge.
-We recover it by the UNIQUE source-ray value at a fixed source star
-label and finite ray position. Thus no equality of the existentially
-chosen per-edge substitution functions is required.
+One substitution per contracted vertex carries a common solution of the
+remaining old equations to the new ones: the identity at the fused vertex,
+whose star already carries the selected unifier, and that unifier on an
+untouched occurrence's variables.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
-private theorem source_subst_id (t : Term σ) :
-    Term.subst (fun x => Term.var x) t = t := by
-  induction t with
-  | var x => rfl
-  | app head args ih =>
-      change Term.app head (fun i => Term.subst (fun x => Term.var x) (args i)) =
-        Term.app head args
-      apply congrArg (Term.app head)
-      funext i
-      exact ih i
-
-/-- ONE substitution policy per contracted vertex. At the new fused
-vertex it is identity, since that star already contains the selected
-unifier's substituted rays. At an untouched vertex it is the selected
-principal unifier instantiated in that original diagram occurrence's
-variables and reified in the original collision-free source Nat code. -/
-noncomputable def DiagramOver.paper2022VertexInstance
+/-- **The step is correct** in the sense of ES2022 Def 2.23. One solution
+of the remaining equations, carried to each vertex by its instance, solves
+every new equation. -/
+theorem DiagramOver.contractEdge_correct2022
     (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (w : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount) :
-    Nat → Term σ :=
-  match (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w with
-  | .inr _ => fun x => Term.var x
-  | .inl old => fun x =>
-      (u.substitution old.val x).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
+    (δ.contractEdge hi ho hc e₀ u).correct2022 := by
+  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  obtain ⟨η, hη⟩ :=
+    δ.principalContraction_reifiedRemainder_solvable hc e₀ u indices
+  let root : Fin indices.vertexCount := indices.vertex.backward (.inr ())
+  let μ : Fin indices.vertexCount → Nat → Term σ := fun w =>
+    δ.contractionVertexInstance e₀ u.substitution (indices.vertex.forward w)
+  let θ' : Fin indices.vertexCount → Nat →
+      ScopedTerm σ (Fin indices.vertexCount) :=
+    fun _ x => ScopedTerm.fromTerm root (η x)
+  let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+  let ψ : Fin indices.vertexCount → Nat →
+      ScopedTerm σ (Fin indices.vertexCount) :=
+    fun w x => ScopedTerm.subst θ'
+      (ScopedTerm.fromTerm w (Term.underlying (μ w x)))
+  change ∃ τ : Fin indices.vertexCount → Nat →
+      ScopedTerm σ (Fin indices.vertexCount),
+    ∀ e : Fin indices.edgeCount,
+      ScopedEquation.Satisfied τ
+        ((δ.contractEdge hi ho hc e₀ u).underlyingEquation e)
+  refine ⟨ψ, ?_⟩
+  intro e
+  have hside : ∀ (w : Fin indices.vertexCount) (r : Term σ) (side : Bool),
+      Term.subst (μ w) r =
+        δ.substitutedEdgeSide u.substitution (indices.edge.forward e).val side →
+      ScopedTerm.subst ψ (ScopedTerm.fromTerm w (Term.underlying r)) =
+        ScopedTerm.fromTerm root (Term.subst η
+          ((if side then
+              ((δ.underlyingEquation (indices.edge.forward e).val).substitute
+                u.substitution).rhs
+            else
+              ((δ.underlyingEquation (indices.edge.forward e).val).substitute
+                u.substitution).lhs).toSource code)) := by
+    intro w r side h
+    calc
+      ScopedTerm.subst ψ (ScopedTerm.fromTerm w (Term.underlying r)) =
+          ScopedTerm.subst θ'
+            (ScopedTerm.fromTerm w (Term.underlying (Term.subst (μ w) r))) :=
+        ScopedTerm.subst_fromTerm_underlying_instance θ' μ w r
+      _ = ScopedTerm.subst θ' (ScopedTerm.fromTerm w (Term.underlying
+            (δ.substitutedEdgeSide u.substitution
+              (indices.edge.forward e).val side))) := by
+        rw [h]
+      _ = ScopedTerm.fromTerm root (Term.subst η (Term.underlying
+            (δ.substitutedEdgeSide u.substitution
+              (indices.edge.forward e).val side))) :=
+        ScopedTerm.subst_fromTerm_constant η root w _
+      _ = _ := by
+        rw [δ.substitutedEdgeSide_underlying e₀ u _ side]
+  have hl : Term.subst (μ (indices.toFiniteMultigraph.source e))
+      (δ.contractEdgeRay hi e₀ indices u.substitution e false).value =
+      δ.substitutedEdgeSide u.substitution (indices.edge.forward e).val false :=
+    δ.contractEdgeRay_instance hi e₀ indices u.substitution e false
+  have hr : Term.subst (μ (indices.toFiniteMultigraph.target e))
+      (δ.contractEdgeRay hi e₀ indices u.substitution e true).value =
+      δ.substitutedEdgeSide u.substitution (indices.edge.forward e).val true :=
+    δ.contractEdgeRay_instance hi e₀ indices u.substitution e true
+  change
+    ScopedTerm.subst ψ (ScopedTerm.fromTerm (indices.toFiniteMultigraph.source e)
+      (Term.underlying
+        (δ.contractEdgeRay hi e₀ indices u.substitution e false).value)) =
+    ScopedTerm.subst ψ (ScopedTerm.fromTerm (indices.toFiniteMultigraph.target e)
+      (Term.underlying
+        (δ.contractEdgeRay hi e₀ indices u.substitution e true).value))
+  rw [hside _ _ false hl, hside _ _ true hr]
+  exact congrArg (ScopedTerm.fromTerm root) (hη e)
 
-/-- The full coloured endpoint value chosen in #48 is exactly the
-vertexwise instance of its actual 2022 Phi+phi source ray.
-Proof uses source ray INDEX and PORT, never a fabricated equality of
-old and substituted source star inventories. -/
-theorem DiagramOver.paper2022InstanceRelabelling_coherentValue
+/-- The value of every edge end of `contractEdge` under its vertex's instance
+(`contractionVertexInstance`, read along the canonical vertex isomorphism) is
+the substituted old ray. Later work can cite this instead of unfolding the
+step's construction. -/
+theorem DiagramOver.contractEdge_edgeSide_instance
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -186,155 +255,19 @@ theorem DiagramOver.paper2022InstanceRelabelling_coherentValue
     (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount)
     (side : Bool) :
     let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-    let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-    let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
-    let w := if side then indices.toFiniteMultigraph.target e
-        else indices.toFiniteMultigraph.source e
-    (if side then (d.presentation.map.edge e).right.value
-        else (d.presentation.map.edge e).left.value) =
-      Term.subst (δ.paper2022VertexInstance e₀ u w)
-        (c.selectedRay e side).value := by
-  classical
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-  let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
-  let w := if side then indices.toFiniteMultigraph.target e
-    else indices.toFiniteMultigraph.source e
-  let fused := δ.canonicalResidualRawStar e₀ u.substitution
-  let ray := δ.canonicalTracedRetainedRay hi e₀ indices u.substitution e side
-  let r := c.selectedRay e side
-  have hval : (if side then (d.presentation.map.edge e).right.value
-      else (d.presentation.map.edge e).left.value) = ray.value := by
+    let Δ := δ.contractEdge hi ho hc e₀ u
+    Term.subst (δ.contractionVertexInstance e₀ u.substitution (indices.vertex.forward
+        (if side then indices.toFiniteMultigraph.target e
+          else indices.toFiniteMultigraph.source e)))
+      (if side then (Δ.diagram.presentation.map.edge e).right.value
+       else (Δ.diagram.presentation.map.edge e).left.value) =
+      δ.substitutedEdgeSide u.substitution (indices.edge.forward e).val side := by
+  intro indices Δ
+  have hray : (if side then (Δ.diagram.presentation.map.edge e).right.value
+      else (Δ.diagram.presentation.map.edge e).left.value) =
+      (δ.contractEdgeRay hi e₀ indices u.substitution e side).value := by
     cases side <;> rfl
-  have hpos : r.index.val = ray.index.val := by
-    have hp := c.samePosition e side
-    change r.index.val =
-      (if side then (d.presentation.map.edge e).right.index.val
-       else (d.presentation.map.edge e).left.index.val) at hp
-    cases side <;> exact hp
-  let p := δ.portAtEdgeSide (indices.edge.forward e).val side
-  have htrace : δ.canonicalPortDecode e₀ indices
-      ⟨w, ray.index.val⟩ = some p :=
-    δ.canonicalTracedRetainedRay_port hi e₀ indices u.substitution e side
-  cases hv : indices.vertex.forward w with
-  | inr unitVal =>
-      cases unitVal
-      have hstar :
-          (δ.withFusedStar fused) (c.label w) =
-          (δ.canonicalResidualConstellation e₀ u.substitution)
-            (δ.canonicalResidualVertexLabel e₀ indices w) := by
-        change
-          (δ.withFusedStar fused)
-            (δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward w)) =
-          (δ.canonicalResidualConstellation e₀ u.substitution)
-            (δ.occurrenceContractedVertexLabel e₀ (indices.vertex.forward w))
-        rw [hv]
-        rfl
-      let fusedRay := ray.relocateByRawStar hstar
-      have hr : r.value = ray.value := by
-        calc
-          r.value = fusedRay.value :=
-            IndexedRay.value_eq_of_position r fusedRay
-              (hpos.trans (IndexedRay.relocateByRawStar_position ray hstar).symm)
-          _ = ray.value := IndexedRay.relocateByRawStar_value ray hstar
-      have hμ : δ.paper2022VertexInstance e₀ u w =
-          (fun x => Term.var x) := by
-        funext x
-        change
-          (match indices.vertex.forward w with
-           | .inr _ => (fun x => Term.var x)
-           | .inl j => (fun x => (u.substitution j.val x).toSource
-                (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))) x =
-            Term.var x
-        rw [hv]
-      change (if side then (d.presentation.map.edge e).right.value
-        else (d.presentation.map.edge e).left.value) =
-          Term.subst (δ.paper2022VertexInstance e₀ u w) r.value
-      calc
-        _ = ray.value := hval
-        _ = Term.subst (δ.paper2022VertexInstance e₀ u w) r.value := by
-          rw [hμ, hr, source_subst_id]
-  | inl old =>
-      have hvNew : indices.vertex.backward (.inl old) = w := by
-        rw [← hv]
-        exact indices.vertex.leftInv w
-      have hdecode : δ.canonicalPortDecode e₀ indices
-          ⟨indices.vertex.backward (.inl old), ray.index.val⟩ = some p := by
-        rw [hvNew]
-        exact htrace
-      rw [δ.canonicalPortDecode_untouched e₀ indices old ray.index.val] at hdecode
-      have hOldPair := Option.some.inj hdecode
-      have hOldVertex : old.val = p.vertex := congrArg RayPort.vertex hOldPair
-      have hOldPosition : ray.index.val = p.position :=
-        congrArg RayPort.position hOldPair
-      have hlabel : c.label w = δ.diagram.presentation.map.vertex p.vertex + 1 := by
-        change δ.shiftedContractionVertexLabel e₀
-          (indices.vertex.forward w) =
-          δ.diagram.presentation.map.vertex p.vertex + 1
-        rw [hv]
-        change δ.diagram.presentation.map.vertex old.val + 1 =
-          δ.diagram.presentation.map.vertex p.vertex + 1
-        rw [hOldVertex]
-      let oldRay := δ.paper2022OldEdgeSideRay fused
-        (indices.edge.forward e).val side
-      let atLabel : IndexedRay (δ.withFusedStar fused) (c.label w) :=
-        hlabel.symm ▸ oldRay
-      have hr : r.value = oldRay.value := by
-        calc
-          r.value = atLabel.value :=
-            IndexedRay.value_eq_of_position r atLabel (by
-              rw [hpos, IndexedRay.transportSource_position hlabel.symm oldRay,
-                δ.paper2022OldEdgeSideRay_position]
-              exact hOldPosition)
-          _ = oldRay.value := IndexedRay.transportSource_value hlabel.symm oldRay
-      have hμ : δ.paper2022VertexInstance e₀ u w =
-          (fun x => (u.substitution p.vertex x).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) := by
-        funext x
-        change
-          (match indices.vertex.forward w with
-           | .inr _ => (fun x => Term.var x)
-           | .inl j => (fun x => (u.substitution j.val x).toSource
-                (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))) x =
-            (u.substitution p.vertex x).toSource
-              (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
-        rw [hv]
-        change (u.substitution old.val x).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) =
-          (u.substitution p.vertex x).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
-        rw [hOldVertex]
-      have hinstance := δ.canonicalTracedRetainedRay_oldTemplate_instance
-        hi e₀ indices u.substitution e side
-      change ray.value =
-        Term.subst (fun x => (u.substitution p.vertex x).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
-          oldRay.value at hinstance
-      change (if side then (d.presentation.map.edge e).right.value
-        else (d.presentation.map.edge e).left.value) =
-          Term.subst (δ.paper2022VertexInstance e₀ u w) r.value
-      calc
-        _ = ray.value := hval
-        _ = Term.subst (δ.paper2022VertexInstance e₀ u w) r.value := by
-          rw [hμ, hr]
-          exact hinstance
-
-/-- The exact #48 2022 diagram inherits a single common solution from
-the correct canonical occurrence-expanded residual. No additional
-correctness hypothesis or per-edge unifier is supplied. -/
-theorem DiagramOver.contractEdge_correct2022
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    (δ.contractEdge hi ho hc e₀ u).correct2022 := by
-  let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
-  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
-  apply c.correct2022_of_coherent
-    (δ.objectiveCanonicalResidual_correct2022 hi ho hc e₀ u)
-    (δ.paper2022VertexInstance e₀ u)
-  exact δ.paper2022InstanceRelabelling_coherentValue hi ho hc e₀ u
+  rw [hray]
+  exact δ.contractEdgeRay_instance hi e₀ indices u.substitution e side
 
 end TranscendentalSyntax.SourceStellar

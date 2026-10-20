@@ -1,5 +1,7 @@
 # Study 50 — Objective/prefix-only preservation and iterability
 
+> **Retired (20 October 2026, #104).** `objectiveCanonicalResidual_prefixOnly`, named below, no longer exists. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
+
 19 October 2026 · follows merged #47, #48 and #49 · Eng–Seiller 2022 nondeleting Definition 2.22 · issue #30.
 
 ## Research question

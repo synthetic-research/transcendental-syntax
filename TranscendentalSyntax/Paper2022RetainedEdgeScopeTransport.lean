@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Paper2022PrincipalInstanceBridge
-import TranscendentalSyntax.PrincipalRayErasureProvenance
+import TranscendentalSyntax.ContractionRemainder
 
 /-!
 # Track A2 — retained-edge equation transport
@@ -87,7 +87,8 @@ theorem DiagramOver.paper2022ScopeBack_instance_var
       ScopedTerm.changeScopes
         (fun (_ : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount) k =>
           ScopedTerm.decodeFiniteCode n hn k)
-        (ScopedTerm.fromTerm w (δ.paper2022VertexInstance e₀ u w x)) := by
+        (ScopedTerm.fromTerm w (δ.contractionVertexInstance e₀ u.substitution
+          ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w) x)) := by
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let n := δ.diagram.presentation.graph.vertexCount
   let hn : 0 < n :=
@@ -102,15 +103,7 @@ theorem DiagramOver.paper2022ScopeBack_instance_var
           | .inr _ => ScopedTerm.decodeFiniteCode n hn x
           | .inl old => u.substitution old.val x) = _
         rw [hv]
-      have hinst : δ.paper2022VertexInstance e₀ u w x = Term.var x := by
-        unfold DiagramOver.paper2022VertexInstance
-        change (match indices.vertex.forward w with
-          | .inr _ => (fun x => Term.var x)
-          | .inl old => (fun x =>
-              (u.substitution old.val x).toSource (ScopeCode.forFin n))) x =
-          Term.var x
-        rw [hv]
-      rw [hback, hinst]
+      rw [hback, DiagramOver.contractionVertexInstance_fused]
       rfl
   | inl old =>
       have hback : δ.paper2022ScopeBack e₀ u w x =
@@ -119,16 +112,7 @@ theorem DiagramOver.paper2022ScopeBack_instance_var
           | .inr _ => ScopedTerm.decodeFiniteCode n hn x
           | .inl old' => u.substitution old'.val x) = _
         rw [hv]
-      have hinst : δ.paper2022VertexInstance e₀ u w x =
-          (u.substitution old.val x).toSource (ScopeCode.forFin n) := by
-        unfold DiagramOver.paper2022VertexInstance
-        change (match indices.vertex.forward w with
-          | .inr _ => (fun x => Term.var x)
-          | .inl old' => (fun x =>
-              (u.substitution old'.val x).toSource (ScopeCode.forFin n))) x =
-          (u.substitution old.val x).toSource (ScopeCode.forFin n)
-        rw [hv]
-      rw [hback,hinst]
+      rw [hback, DiagramOver.contractionVertexInstance_untouched]
       exact (ScopedTerm.changeScopes_from_reified n hn w
         (u.substitution old.val x)).symm
 
@@ -150,7 +134,8 @@ theorem DiagramOver.paper2022ScopeBack_instance_term
       (fun (_ : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount) k =>
         ScopedTerm.decodeFiniteCode n hn k)
       (ScopedTerm.fromTerm w
-        (Term.subst (δ.paper2022VertexInstance e₀ u w) t)) := by
+        (Term.subst (δ.contractionVertexInstance e₀ u.substitution
+          ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w)) t)) := by
   induction t with
   | var x =>
       exact δ.paper2022ScopeBack_instance_var e₀ u w x
@@ -165,7 +150,9 @@ theorem DiagramOver.paper2022ScopeBack_instance_term
                 (Nat.lt_of_le_of_lt (Nat.zero_le _)
                   (δ.diagram.presentation.graph.source e₀).isLt) k)
             (ScopedTerm.fromTerm w
-              (Term.subst (δ.paper2022VertexInstance e₀ u w) (args i))))
+              (Term.subst (δ.contractionVertexInstance e₀ u.substitution
+                ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w))
+                (args i))))
       apply congrArg (ScopedTerm.app head)
       funext i
       exact ih i
@@ -195,30 +182,19 @@ theorem DiagramOver.paper2022RetainedSide_scopeBack
       (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side) := by
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let c := δ.objectivePaper2022InstanceRelabelling hi ho hc e₀ u
-  let d := δ.objectiveCanonicalResidualPresentedDiagram hi ho hc e₀ u
   let w := if side then indices.toFiniteMultigraph.target e
     else indices.toFiniteMultigraph.source e
-  let t := (c.selectedRay e side).value
+  let t := (δ.contractEdgeRay hi e₀ indices u.substitution e side).value
   let n := δ.diagram.presentation.graph.vertexCount
   let code := ScopeCode.forFin n
   have hn : 0 < n :=
     Nat.lt_of_le_of_lt (Nat.zero_le _)
       (δ.diagram.presentation.graph.source e₀).isLt
-  have hinstance := δ.paper2022InstanceRelabelling_coherentValue
-    hi ho hc e₀ u e side
-  have hcanonical :
-      (if side then (d.presentation.map.edge e).right.value
-        else (d.presentation.map.edge e).left.value) =
+  have hinstance :
+      Term.subst (δ.contractionVertexInstance e₀ u.substitution (indices.vertex.forward w)) t =
       (ScopedTerm.subst u.substitution
-        (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side)).toSource code := by
-    cases side with
-    | false =>
-        exact δ.canonicalTracedRetainedRay_value
-          hi e₀ indices u.substitution e false
-    | true =>
-        exact δ.canonicalTracedRetainedRay_value
-          hi e₀ indices u.substitution e true
+        (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side)).toSource code :=
+    δ.contractEdgeRay_instance hi e₀ indices u.substitution e side
   have hsource : (if side then (Δ.diagram.presentation.map.edge e).right.value
       else (Δ.diagram.presentation.map.edge e).left.value) = t := by
     cases side <;> rfl
@@ -236,7 +212,8 @@ theorem DiagramOver.paper2022RetainedSide_scopeBack
         (fun (_ : Fin indices.vertexCount) k =>
           ScopedTerm.decodeFiniteCode n hn k)
         (ScopedTerm.fromTerm w
-          (Term.subst (δ.paper2022VertexInstance e₀ u w) t)) :=
+          (Term.subst (δ.contractionVertexInstance e₀ u.substitution
+            (indices.vertex.forward w)) t)) :=
       δ.paper2022ScopeBack_instance_term e₀ u w t
     _ = ScopedTerm.changeScopes
         (fun (_ : Fin indices.vertexCount) k =>
@@ -249,7 +226,7 @@ theorem DiagramOver.paper2022RetainedSide_scopeBack
             (fun (_ : Fin indices.vertexCount) k =>
               ScopedTerm.decodeFiniteCode n hn k)
             (ScopedTerm.fromTerm w t'))
-        exact hinstance.symm.trans hcanonical
+        exact hinstance
     _ = ScopedTerm.subst u.substitution
         (δ.oldEdgeSideScopedTerm (indices.edge.forward e).val side) :=
       ScopedTerm.changeScopes_from_reified n hn w _
