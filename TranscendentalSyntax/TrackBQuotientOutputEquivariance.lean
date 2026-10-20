@@ -231,4 +231,62 @@ theorem qualifiedRayInjectiveOutputPermute_involutive
   apply Subtype.ext
   exact sourceDiagramPermute_involutive π hinv hΨ w.val
 
+
+/-- An involutive map of the complete qualified carrier is
+simultaneously injective and surjective. This is a literal candidate
+source-witness CLASS multiplicity preservation theorem, not a
+claim about distinct derivation histories or free-ray occurrence
+multiplicity in the printed Ex operator. -/
+theorem qualifiedRayInjectiveOutputPermute_bijective
+    {τ : Signature} {Ψ : Constellation τ}
+    {A : Bool → Nat → Prop}
+    (π : Nat → Nat) (hinv : ∀ i, π (π i) = i)
+    (hΨ : ∀ i, Ψ (π i) = Ψ i) :
+    Function.Injective
+      (qualifiedRayInjectiveOutputPermute π hinv hΨ :
+        QualifiedRayInjectiveOutputCarrier Ψ A →
+        QualifiedRayInjectiveOutputCarrier Ψ A) ∧
+    Function.Surjective
+      (qualifiedRayInjectiveOutputPermute π hinv hΨ :
+        QualifiedRayInjectiveOutputCarrier Ψ A →
+        QualifiedRayInjectiveOutputCarrier Ψ A) := by
+  constructor
+  · intro x y h
+    have hh := congrArg
+      (qualifiedRayInjectiveOutputPermute π hinv hΨ) h
+    simpa only [qualifiedRayInjectiveOutputPermute_involutive] using hh
+  · intro y
+    exact ⟨qualifiedRayInjectiveOutputPermute π hinv hΨ y,
+      qualifiedRayInjectiveOutputPermute_involutive π hinv hΨ y⟩
+
+/-- For ANY star adjoined to the ground constellation, source
+index symmetry acts bijectively on ALL qualified, correct,
+ray-injective-saturated and principal-free-output-producing
+source-DIAGRAM CLASSES, including those using the new context.
+The carrier is explicitly our selected qualified 2020 candidate,
+not the author's unrestricted execution indexed family. -/
+theorem context_qualifiedRayInjectiveOutput_bijective
+    (context : RawStar σ) :
+    ∃ hΨ : ∀ i,
+      (quotientOfRaw (sourceIndicesWithFusedStar Φ context))
+        (swapUnderContext i) =
+      (quotientOfRaw (sourceIndicesWithFusedStar Φ context)) i,
+      Function.Injective
+        (qualifiedRayInjectiveOutputPermute swapUnderContext
+          swapUnderContext_involutive hΨ :
+          QualifiedRayInjectiveOutputCarrier
+            (quotientOfRaw (sourceIndicesWithFusedStar Φ context)) C →
+          QualifiedRayInjectiveOutputCarrier
+            (quotientOfRaw (sourceIndicesWithFusedStar Φ context)) C) ∧
+      Function.Surjective
+        (qualifiedRayInjectiveOutputPermute swapUnderContext
+          swapUnderContext_involutive hΨ :
+          QualifiedRayInjectiveOutputCarrier
+            (quotientOfRaw (sourceIndicesWithFusedStar Φ context)) C →
+          QualifiedRayInjectiveOutputCarrier
+            (quotientOfRaw (sourceIndicesWithFusedStar Φ context)) C) := by
+  obtain ⟨hΨ, _⟩ := context_full_sourceDiagram_permutation context
+  exact ⟨hΨ, qualifiedRayInjectiveOutputPermute_bijective
+    swapUnderContext swapUnderContext_involutive hΨ⟩
+
 end TranscendentalSyntax.SourceStellar.TrackBWitnessMultiplicity
