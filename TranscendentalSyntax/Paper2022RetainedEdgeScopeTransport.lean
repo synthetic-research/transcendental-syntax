@@ -103,11 +103,7 @@ theorem DiagramOver.paper2022ScopeBack_instance_var
           | .inl old => u.substitution old.val x) = _
         rw [hv]
       have hinst : δ.paper2022VertexInstance e₀ u w x = Term.var x := by
-        change (match indices.vertex.forward w with
-          | .inr _ => Term.var x
-          | .inl old => (u.substitution old.val x).toSource
-              (ScopeCode.forFin n)) = .var x
-        rw [hv]
+        simp [DiagramOver.paper2022VertexInstance, hv]
       rw [hback, hinst]
       rfl
   | inl old =>
@@ -119,11 +115,7 @@ theorem DiagramOver.paper2022ScopeBack_instance_var
         rw [hv]
       have hinst : δ.paper2022VertexInstance e₀ u w x =
           (u.substitution old.val x).toSource (ScopeCode.forFin n) := by
-        change (match indices.vertex.forward w with
-          | .inr _ => Term.var x
-          | .inl old' => (u.substitution old'.val x).toSource
-              (ScopeCode.forFin n)) = _
-        rw [hv]
+        simp [DiagramOver.paper2022VertexInstance, hv]
       rw [hback,hinst]
       exact (ScopedTerm.changeScopes_from_reified n hn w
         (u.substitution old.val x)).symm
@@ -308,8 +300,9 @@ theorem DiagramOver.paper2022RetainedSide_erasedScopeBack
         else (δ.underlyingEquation (indices.edge.forward e).val).lhs)
   calc
     _ = ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
-          ((ScopedTerm.fromTerm w ray).underlying) := by
-          rw [ScopedTerm.fromTerm_underlying]
+          ((ScopedTerm.fromTerm w ray).underlying) :=
+            congrArg (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u))
+              (ScopedTerm.fromTerm_underlying w ray)
     _ = (ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
           (ScopedTerm.fromTerm w ray)).underlying :=
             (ScopedTerm.changeScopes_underlying_plain
