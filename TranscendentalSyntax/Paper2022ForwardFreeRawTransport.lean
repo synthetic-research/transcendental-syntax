@@ -186,4 +186,35 @@ theorem DiagramOver.paper2022FreeRawTransport_source
       · intro h; exact hv (Or.inr h)
     exact δ.paper2022ForwardScope_untouched_free hi ho hc e₀ u p hne
 
+/-- Only the retained LINKED raw-equation correspondence is now
+required for full reverse principal actualisation instance.
+The selected old equation and ALL genuine free raw-ray occurrences
+are already discharged by the source construction itself. -/
+theorem DiagramOver.paper2022Principal_reverseInstance_of_retained_source
+    (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ)
+    (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (r : ScopedEquation.PrincipalFamilySolution
+      (ScopedEquation.fusionRemainder
+        (fun e => δ.underlyingEquation e) e₀ u))
+    (ν : (δ.objectivePaper2022InstanceResidualDiagramOver
+      hi ho hc e₀ u).PrincipalProblemSolution)
+    (hlinked : δ.Paper2022RetainedRawTransport hi ho hc e₀ u) :
+    ∃ μ : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount →
+        Nat → ScopedTerm σ
+          (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
+      ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+        let q := (δ.paper2022RealFreePortIso hi ho hc e₀ u).forward p
+        ScopedTerm.subst μ
+          (δ.paper2022OldReembed e₀
+            ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
+              δ e₀ u r).actualisation p)) =
+          ν.actualisation q :=
+  δ.paper2022Principal_reverseInstance_of_raw_source_transport
+    hi ho hc e₀ u r ν hlinked
+    (δ.paper2022FreeRawTransport_source hi ho hc e₀ u)
+
 end TranscendentalSyntax.SourceStellar
