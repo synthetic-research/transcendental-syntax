@@ -29,7 +29,7 @@ Since #93, [`module-roles.tsv`](module-roles.tsv) holds every module's role in m
 
 Having no users is not a reason. A counterexample to a reading of the sources is a finding, and it stays.
 
-Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, so there are now 106: 42 P, 37 S, 18 C and 9 X.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, giving 106, and #98 added `ContractionDirect` (P), so there are now 107: 43 P, 37 S, 18 C and 9 X.
 
 ## 2. From the sources to Lean
 
@@ -79,7 +79,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
 | Thesis §49.30 (fusion of two stars); ES2022 Figure 15 | `DiagramOver.fusedStarRay` (`FusionStar`); `DiagramOver.loopFusedRay` (`FusionLoop`) | Defined inside a diagram, with variables scoped by occurrence. Associativity (thesis §49.32) is not formalised. |
-| ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`EquationReduction`); `FiniteMultigraph.contractToFinite` (`ContractionGraph`); `DiagramOver.withFusedStar` (`ContractionConstellation`); `DiagramOver.contractEdge` (`ContractionResidual`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. |
+| ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`EquationReduction`); `FiniteMultigraph.contractToFinite` (`ContractionGraph`); `DiagramOver.withFusedStar` (`ContractionConstellation`); `DiagramOver.contractEdge` (`ContractionResidual`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. `DiagramOver.contractEdgeDirect` (`ContractionDirect`) builds the same diagram without the occurrence-expanded residual (§5). |
 | Properties of one step | `DiagramOver.contractEdge_correct2022` (`ContractionCorrectness`); `DiagramOver.contractEdge_rayInjective` (`ContractionRayInjectivity`); `DiagramOver.ContractionReady.contractEdge`, `DiagramOver.contractEdge_edgeCount_lt` (`ContractionIteration`) | Proved on the same inputs. The result is again correct, ray-injective and objective, and has one edge fewer. |
 | The step as one object (§5) | `DiagramOver.ContractionStep`, `DiagramOver.ContractionStep.target`, `DiagramOver.ContractionStep.target_ready`, `DiagramOver.ContractionStep.target_edgeCount_lt`, `DiagramOver.ContractionStep.freePortIso`, `DiagramOver.ContractionStep.exists_for_edge` (`ContractionStep`) | Defined on the same inputs; its result is `DiagramOver.contractEdge`. The properties are proved. A step exists for a given edge assuming `SingleEquationMGUExists`. |
 | ES2022 Lemma 2.24; thesis §49.37 | `ScopedEquation.familySolvable_fusionRemainder_iff` (`EquationReduction`); `DiagramOver.contractEdgeFreePortIso` (`ContractionFreePorts`) | The equation and free-port parts are proved, on the same inputs. Open: the values at corresponding free ports, across the old and new variable scopes (#58 A2, #61; draft #68). |
@@ -248,6 +248,7 @@ There is one row per module, grouped by responsibility.
 | `Paper2022TwoStepOrder` | P | main | `ContractionTwoStep` (2) |  |
 | `Paper2022GroundValueConfluence` | P | main | `ContractionGroundValues` (2) |  |
 | `ContractionStep` | P | — | — | new in #86: `DiagramOver.ContractionStep` |
+| `ContractionDirect` | P | — | — | new in #98: the step built directly over Φ+φ, equal to `contractEdge` (§5) |
 
 ### Descent to Φ+φ
 
@@ -582,9 +583,38 @@ The batch does three things:
 - **Merge.** Supporting modules merge into the modules named in §4's "merge into" entries.
 - **Retire.** Done in #89: the declarations listed in §6.
 - **Leave the occurrence-expanded residual of §4 alone.**
-  - The step over Φ+φ is currently built through this intermediate.
-  - Building the step directly over Φ+φ may now be possible, using `SourceDualDescent.dual_of_subst` and #49's coherent-instance correctness. That would retire most of this family.
-  - It changes proofs, so it is a separate task, to be decided after A2.
+  - The step over Φ+φ was built through this intermediate.
+  - #98 builds the step directly over Φ+φ instead (below). Retiring the family changes `contractEdge`'s definition, so it is a separate PR.
+
+#### Building the step directly over Φ+φ
+
+#98 builds the step without the occurrence-expanded residual diagram, as `DiagramOver.contractEdgeDirect` (`ContractionDirect`). It is a `ResidualEdgeRealisation` over Φ+φ:
+- **Rays.** At an untouched end, the ray is the old template ray at its old position. At the fused end, it is the fused star's ray for the old port.
+- **Duality.** `SourceDualDescent.dual_of_subst` reflects `Dual` from the θ-substituted old rays. Those are dual by the objective fragment, the plainness of the principal unifier and one common solution of the remaining equations (#38's theorem).
+- **Correctness.** `contractEdgeDirect_correct2022` carries the same common solution to each vertex by one substitution per vertex, as in #49.
+- **Equality.** `contractEdgeDirect_eq` proves it equal to `contractEdge`. At each edge end, both constructions' rays decode to the same old port, and the decoder is injective there.
+
+So the residual diagram is needed neither for the step nor for its correctness. A dependency check of the direct step shows what it still uses from the family:
+- **Facts about δ and θ alone:**
+  - remainder solvability (`ObjectiveFusionSolvability`);
+  - erased provenance (`PrincipalRayErasureProvenance`);
+  - old-ray values (`RetainedEdgeOldRayValues`);
+  - fused-star membership and survivors (`CanonicalSourceRayMembership`, `RetainedEdgeFusionMembership`);
+  - the carrier `ResidualEdgeRealisation`.
+- **General lemmas and the fused star, which sit in family modules:**
+  - `IndexedRay.exists_sourceIndex_transport`, `ScopedTerm.subst_fromTerm_constant`, `DiagramOver.oldEdgeSideScopedTerm_eq` and `DiagramOver.retainedEdge_newVertex_eq`;
+  - the fused star itself, `DiagramOver.canonicalResidualRawStar`.
+
+It uses nothing from `PrefixResidualRealisation`, `PrincipalPrefixResidualCarrier`, `ObjectiveCanonicalResidualDiagram`, `CertifiedObjectivePrefixReduction` or `TracedRetainedSourceRays`, nor the certified and traced rays.
+
+**The retirement PR** defines `contractEdge` as the direct step. It must:
+- move the general lemmas and the fused star out of the modules that go;
+- re-prove, for the direct rays, the three theorems that read the residual's rays:
+  - `objectiveCanonicalResidual_incidenceInjective`, behind `contractEdge_rayInjective`;
+  - `objectiveCanonicalResidual_prefixOnly`, behind `contractEdge_prefixOnly`;
+  - `paper2022Residual_endPort_decodes`;
+- decide about `Paper2022AlphaDescent` (X), which compares a coherent-α descent with the residual;
+- migrate #68. Its two proofs that unfold `contractEdge`, in `Paper2022ForwardRetainedRawTransport` and `Paper2022RetainedEdgeScopeTransport`, need only `contractEdge_edgeSide_instance`. #98 adds that lemma, and it holds under either definition.
 
 ## 6. Declarations to retire, and a check of #81
 
