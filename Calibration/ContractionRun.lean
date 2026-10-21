@@ -23,8 +23,9 @@ leaves' `X`.
   (`unifierLeft`): the left free ray becomes `f(Y)` at the fused vertex, and
   the right one stays `X` at the untouched vertex (`firstStep_freeRay_left`,
   `firstStep_freeRay_right`).
-- **Second step**, at the remaining link, with a renaming (`unifierRight`):
-  no edges remain.
+- **Second step**, at the remaining link, with a unifier that sends one
+  variable to another (`unifierRight`): it identifies the right leaf's `X` with
+  the fused vertex's `Z`. No edges remain.
 - **The run** (`run`) has two moves, one per edge. So
   `Reaches.actualisation_of_terminal` applies: one vertex remains, and its free
   rays are the actualisation up to equivalence along the composite free-port
@@ -32,8 +33,8 @@ leaves' `X`.
   and `W` for two distinct variables `V` and `W` (`terminal_freeRays`), as
   `f(Y)` and `Z` are.
 
-The diagram's shape is that of `RepeatedOccurrenceFreeRays`, whose hub
-`[−g(X), −g(Y)]` gives renamings only.
+The diagram's shape is that of `RepeatedOccurrenceFreeRays`. Its hub
+`[−g(X), −g(Y)]` gives only unifiers that send variables to variables.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.ContractionRun
@@ -489,8 +490,9 @@ private theorem unifierRight_other {w : Fin Δ.diagram.presentation.graph.vertex
   unfold unifierRightSubstitution
   exact ite_eq_right h
 
-/-- The remaining link's principal unifier, a renaming: `X` of the right leaf
-goes to the fused vertex's `Z`. -/
+/-- The remaining link's principal unifier. It sends a variable to a variable,
+but it is not a renaming: it identifies the right leaf's `X` with the fused
+vertex's `Z`, which it leaves fixed. -/
 noncomputable def unifierRight : ScopedEquation.PrincipalUnifier (Δ.underlyingEquation e₁) where
   substitution := unifierRightSubstitution
   solves := by
