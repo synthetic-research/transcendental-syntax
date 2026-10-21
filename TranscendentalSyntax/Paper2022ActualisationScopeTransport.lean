@@ -101,7 +101,7 @@ theorem DiagramOver.actualisation_changeScopes_of_naturality
     {σ : Signature} {Ψ Ω : Constellation σ}
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A) (Δ : DiagramOver Ω A)
-    (ports : IndexIso
+    (ports : IndexBijection
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q})
     (u : δ.PrincipalProblemSolution)
