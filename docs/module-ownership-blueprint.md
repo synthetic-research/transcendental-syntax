@@ -221,6 +221,7 @@ There is one row per module, grouped by responsibility.
 | `AlphaCounterexamples` | C | `Calibration` | — |  |
 | `ConstellationRenaming` | P | main | merge into `ConstellationIdentity` (3) |  |
 | `ConstellationQuotient` | P | main | merge into `ConstellationIdentity` (3) |  |
+| `ConstellationUnion` | P | — | — | new in #174: ES2022's disjoint union of constellations (Notation 2.10), moved from `ProofStructureVehicle` (#159's review), with its laws up to equivalence |
 | `Indexing` | S | main | — |  |
 | `PolaritySubstitution` | P | main | — |  |
 
@@ -371,7 +372,6 @@ There is one row per module, grouped by responsibility.
 | `PresentationSaturation` | P | — | — | new in #164: #135 gate 2, classes of diagrams, extension and saturation across equivalent presentations |
 | `PresentationExecution` | P | — | — | new in #166: #135 gate 3, the execution across equivalent presentations |
 | `DiagramCodes` | P | — | — | new in #167: #135 gate 4, codes for diagrams, and countability of their classes |
-| `ConstellationUnion` | P | — | — | new in #174: ES2022's union of constellations, moved from `ProofStructureVehicle` (#159's review), with its laws up to equivalence |
 
 ### Occurrence-expanded residual
 
