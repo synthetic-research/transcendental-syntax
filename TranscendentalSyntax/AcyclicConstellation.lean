@@ -42,7 +42,11 @@ Scope:
   `δ.raw`. That acyclicity does not depend on the chosen presentation is not
   proved here.
 - **Not formalised:** the rest of Lemma 3.11, that an acyclic constellation has
-  finitely many correct saturated diagrams.
+  finitely many correct saturated diagrams. As stated it needs a further
+  hypothesis: ES2022 Def 2.6 allows a countably infinite support, and an
+  infinite family of uncoloured one-ray stars is acyclic, with infinitely many
+  saturated one-vertex diagram classes, each correct. A continuation needs finite
+  support or another finiteness hypothesis.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
