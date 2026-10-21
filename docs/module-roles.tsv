@@ -99,6 +99,7 @@ Calibration.ExecutionMultiplicity	C
 Calibration.ExternalOpenPairFixture	C
 Calibration.ForestImmersion	C
 Calibration.HyperexecutionSelectionGate	C
+Calibration.InfiniteAcyclic	C
 Calibration.MatchableVsExecutable	C
 Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
