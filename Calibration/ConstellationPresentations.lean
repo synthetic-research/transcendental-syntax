@@ -34,6 +34,8 @@ ground stars `a = [+c]` and `b = [−c]`:
 - **Free rays are renamed, actualisations are not.** Transported, that free
   `+q(Y)` becomes `+q(X)`, but every principal solution, transported, actualises
   it to what the original solution gives `+q(Y)` (`triangle_transport_freeRay`).
+  With the explicit principal solution `principal`, which sends each star's `X`
+  to the centre's, both give `+q(Y)` itself (`triangle_principal_actualisation`).
 
 Equality of constellations keeps the occurrences and the order of each star's
 rays; equivalence of presentations forgets both, but not the multiplicity.
@@ -661,5 +663,53 @@ theorem triangle_transport_freeRay :
           u.actualisation ⟨freeQ, freeQ_free⟩ :=
   ⟨triangle.freeRayTerm_eq _, (triangle.transport triEquiv).freeRayTerm_eq _,
     fun u => u.transport_actualisation triEquiv _⟩
+
+/-- The centre of the triangle. -/
+private abbrev centreVertex : Fin triangle.diagram.presentation.graph.vertexCount := ⟨0, by decide⟩
+
+/-- **A principal solution of the triangle**: each star's `X` is the centre's,
+and every other variable stays. -/
+def principal : triangle.PrincipalProblemSolution where
+  substitution v x := if x = 0 then .var centreVertex 0 else .var v x
+  solves f := by rcases edges f with rfl | rfl <;> rfl
+  principal η hη := by
+    have e01 : η centreVertex 0 = η ⟨1, by decide⟩ 0 := by
+      have h := hη ⟨0, by decide⟩
+      change ScopedTerm.app (.plain 0) (fun _ => η centreVertex 0) =
+        ScopedTerm.app (.plain 0) (fun _ => η ⟨1, by decide⟩ 0) at h
+      injection h with _ hargs
+      exact congrFun hargs ⟨0, by decide⟩
+    have e20 : η ⟨2, by decide⟩ 0 = η centreVertex 0 := by
+      have h := hη ⟨1, by decide⟩
+      change ScopedTerm.app (.plain 1) (fun _ => η ⟨2, by decide⟩ 0) =
+        ScopedTerm.app (.plain 1) (fun _ => η centreVertex 0) at h
+      injection h with _ hargs
+      exact congrFun hargs ⟨0, by decide⟩
+    refine ⟨η, fun v x => ?_⟩
+    by_cases hx : x = 0
+    · subst hx
+      change η v 0 = η centreVertex 0
+      rcases vertices v with rfl | rfl | rfl
+      · rfl
+      · exact e01.symm
+      · exact e20
+    · change η v x = ScopedTerm.subst η (if x = 0 then _ else _)
+      rw [ite_eq_right hx]
+      rfl
+
+/-- **With an explicit principal solution**: the first leaf's `Y` is constrained
+by nothing, so the free `+q(Y)` actualises to itself; transported, it is `+q(X)`,
+and the transported solution actualises it to the same `+q(Y)`. -/
+theorem triangle_principal_actualisation :
+    principal.actualisation ⟨freeQ, freeQ_free⟩ = ScopedTerm.fromTerm ⟨1, by decide⟩ (qp 1) ∧
+      (principal.transport triEquiv).actualisation
+          ((triangle.transportFreePortBijection triEquiv).forward ⟨freeQ, freeQ_free⟩) =
+        ScopedTerm.fromTerm ⟨1, by decide⟩ (qp 1) := by
+  have h : principal.actualisation ⟨freeQ, freeQ_free⟩ =
+      ScopedTerm.fromTerm ⟨1, by decide⟩ (qp 1) := by
+    unfold DiagramOver.PrincipalProblemSolution.actualisation
+    rw [(triangle_transport_freeRay).1]
+    rfl
+  exact ⟨h, (principal.transport_actualisation triEquiv _).trans h⟩
 
 end TranscendentalSyntax.SourceStellar.ConstellationPresentations

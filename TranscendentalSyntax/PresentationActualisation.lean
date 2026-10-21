@@ -34,20 +34,6 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature}
 
-/-- Substituting after a local renaming is substituting with the renamed
-substitution. -/
-private theorem subst_renameLocal_forward {ι : Type} (ρ : ι → VariablePermutation)
-    (η : ι → Nat → ScopedTerm σ ι) (t : ScopedTerm σ ι) :
-    ScopedTerm.subst η (ScopedTerm.renameLocal ρ t) =
-      ScopedTerm.subst (fun v x => η v ((ρ v).forward x)) t := by
-  induction t with
-  | var v x => rfl
-  | app head args ih =>
-      change ScopedTerm.app head
-          (fun i => ScopedTerm.subst η (ScopedTerm.renameLocal ρ (args i))) =
-        ScopedTerm.app head (fun i => ScopedTerm.subst (fun v x => η v ((ρ v).forward x)) (args i))
-      exact congrArg (ScopedTerm.app head) (funext ih)
-
 variable {Ψ : Constellation σ} {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
   {Φ' : RawConstellation σ} (e : δ.raw.PresentationEquiv Φ')
 
@@ -73,7 +59,8 @@ def transport (u : δ.PrincipalProblemSolution) : (δ.transport e).PrincipalProb
       have h := hη f
       unfold ScopedEquation.Satisfied at h ⊢
       rw [δ.transport_underlyingEquation e f] at h
-      exact (subst_renameLocal_forward _ _ _).symm.trans (h.trans (subst_renameLocal_forward _ _ _))
+      exact (ScopedTerm.subst_renameLocal_forward _ _ _).symm.trans
+        (h.trans (ScopedTerm.subst_renameLocal_forward _ _ _))
     obtain ⟨μ, hμ⟩ := u.principal _ hη₀
     refine ⟨μ, fun v x => ?_⟩
     have h : η v ((e.vertexPermutation δ.diagram.presentation.map v).forward
@@ -91,7 +78,8 @@ def untransport (w : (δ.transport e).PrincipalProblemSolution) : δ.PrincipalPr
     have h := w.solves f
     unfold ScopedEquation.Satisfied at h ⊢
     rw [δ.transport_underlyingEquation e f] at h
-    exact (subst_renameLocal_forward _ _ _).symm.trans (h.trans (subst_renameLocal_forward _ _ _))
+    exact (ScopedTerm.subst_renameLocal_forward _ _ _).symm.trans
+      (h.trans (ScopedTerm.subst_renameLocal_forward _ _ _))
   principal η hη := by
     have hη' : ∀ f, ScopedEquation.Satisfied
         (fun v x => η v ((e.vertexPermutation δ.diagram.presentation.map v).backward x))
