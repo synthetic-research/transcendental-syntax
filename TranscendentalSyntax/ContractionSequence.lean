@@ -81,7 +81,7 @@ noncomputable def Move.target {s : ContractionStage σ A} (m : s.Move) :
 
 /-- A move's free-port bijection (`ContractionStep.freePortIso`). -/
 noncomputable def Move.freePortIso {s : ContractionStage σ A} (m : s.Move) :
-    IndexIso s.FreePorts m.target.FreePorts :=
+    IndexBijection s.FreePorts m.target.FreePorts :=
   m.step.freePortIso
 
 /-- A move removes one edge. -/
@@ -105,16 +105,16 @@ theorem Move.actualisation {s : ContractionStage σ A} (m : s.Move) :
 /-- **`n` moves lead from `s` to `t`**, with `i` the composite free-port
 bijection. -/
 inductive Reaches :
-    (s t : ContractionStage σ A) → IndexIso s.FreePorts t.FreePorts → Nat → Prop where
-  | refl (s : ContractionStage σ A) : Reaches s s (IndexIso.identity s.FreePorts) 0
+    (s t : ContractionStage σ A) → IndexBijection s.FreePorts t.FreePorts → Nat → Prop where
+  | refl (s : ContractionStage σ A) : Reaches s s (IndexBijection.identity s.FreePorts) 0
   | cons {s : ContractionStage σ A} (m : s.Move) {t : ContractionStage σ A}
-      {i : IndexIso m.target.FreePorts t.FreePorts} {n : Nat}
+      {i : IndexBijection m.target.FreePorts t.FreePorts} {n : Nat}
       (tail : Reaches m.target t i n) :
       Reaches s t (m.freePortIso.trans i) (n + 1)
 
 /-- Each move removes one edge. -/
 theorem Reaches.edgeCount {s t : ContractionStage σ A}
-    {i : IndexIso s.FreePorts t.FreePorts} {n : Nat} (h : s.Reaches t i n) :
+    {i : IndexBijection s.FreePorts t.FreePorts} {n : Nat} (h : s.Reaches t i n) :
     s.edgeCount = n + t.edgeCount := by
   induction h with
   | refl => omega
@@ -125,7 +125,7 @@ theorem Reaches.edgeCount {s t : ContractionStage σ A}
 /-- **A sequence of moves preserves the actualisation**, along its composite
 free-port bijection. -/
 theorem Reaches.actualisation {s t : ContractionStage σ A}
-    {i : IndexIso s.FreePorts t.FreePorts} {n : Nat} (h : s.Reaches t i n) :
+    {i : IndexBijection s.FreePorts t.FreePorts} {n : Nat} (h : s.Reaches t i n) :
     OutputEquivalentAlong i s.principal.actualisation t.principal.actualisation := by
   induction h with
   | refl s => exact OutputEquivalentAlong.refl _
@@ -143,7 +143,7 @@ theorem vertexCount_eq_one (t : ContractionStage σ A) (hz : t.edgeCount = 0) :
 equivalence along the identity (`PrincipalProblemSolution.ofNoEdges`). -/
 theorem actualisation_of_edgeCount_zero (t : ContractionStage σ A)
     (hz : t.edgeCount = 0) :
-    OutputEquivalentAlong (IndexIso.identity t.FreePorts) t.principal.actualisation
+    OutputEquivalentAlong (IndexBijection.identity t.FreePorts) t.principal.actualisation
       t.diagram.freeRayTerm := by
   obtain ⟨⟨μ, hμ⟩, ⟨κ, hκ⟩⟩ := t.principal.actualisations_mutual_instances
     (DiagramOver.PrincipalProblemSolution.ofNoEdges t.diagram hz)
@@ -160,7 +160,7 @@ The sequence has one move per edge, the last stage has one vertex, and its
 free rays are the first stage's actualisation, up to equivalence along the
 composite free-port bijection. -/
 theorem Reaches.actualisation_of_terminal {s t : ContractionStage σ A}
-    {i : IndexIso s.FreePorts t.FreePorts} {n : Nat}
+    {i : IndexBijection s.FreePorts t.FreePorts} {n : Nat}
     (h : s.Reaches t i n) (hz : t.edgeCount = 0) :
     n = s.edgeCount ∧ t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
       OutputEquivalentAlong i s.principal.actualisation t.diagram.freeRayTerm := by
@@ -185,10 +185,10 @@ without edges, in one move per edge. -/
 theorem exists_terminal
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     (s : ContractionStage σ A) :
-    ∃ (t : ContractionStage σ A) (i : IndexIso s.FreePorts t.FreePorts),
+    ∃ (t : ContractionStage σ A) (i : IndexBijection s.FreePorts t.FreePorts),
       s.Reaches t i s.edgeCount ∧ t.edgeCount = 0 := by
   suffices h : ∀ (n : Nat) (s : ContractionStage σ A), s.edgeCount = n →
-      ∃ (t : ContractionStage σ A) (i : IndexIso s.FreePorts t.FreePorts),
+      ∃ (t : ContractionStage σ A) (i : IndexBijection s.FreePorts t.FreePorts),
         s.Reaches t i n ∧ t.edgeCount = 0 from h _ s rfl
   intro n
   induction n using Nat.strongRecOn with
@@ -196,7 +196,7 @@ theorem exists_terminal
       intro s hn
       by_cases hz : n = 0
       · subst hz
-        exact ⟨s, IndexIso.identity _, Reaches.refl s, hn⟩
+        exact ⟨s, IndexBijection.identity _, Reaches.refl s, hn⟩
       · obtain ⟨m⟩ := Move.exists_of_positive_edgeCount hMGU s (by omega)
         have hm : m.target.edgeCount + 1 = n := hn ▸ m.edgeCount_target
         obtain ⟨t, i, path, ht⟩ := ih m.target.edgeCount (by omega) m.target rfl
@@ -211,7 +211,7 @@ its actualisation up to equivalence along the composite free-port bijection. -/
 theorem contraction_reaches_actualisation
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     (s : ContractionStage σ A) :
-    ∃ (t : ContractionStage σ A) (i : IndexIso s.FreePorts t.FreePorts),
+    ∃ (t : ContractionStage σ A) (i : IndexBijection s.FreePorts t.FreePorts),
       s.Reaches t i s.edgeCount ∧ t.edgeCount = 0 ∧
       t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
       OutputEquivalentAlong i s.principal.actualisation t.diagram.freeRayTerm := by

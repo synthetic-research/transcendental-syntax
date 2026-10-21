@@ -614,7 +614,7 @@ principal solution and any order of the moves, a sequence that removes every
 edge has three moves and ends at one vertex with one free ray, which is `4`. -/
 theorem every_sequence_ends_at_four (θ : δ.PrincipalProblemSolution)
     {t : ContractionStage σ C}
-    {i : IndexIso (⟨_, δ, ready, θ⟩ : ContractionStage σ C).FreePorts t.FreePorts}
+    {i : IndexBijection (⟨_, δ, ready, θ⟩ : ContractionStage σ C).FreePorts t.FreePorts}
     {n : Nat} (h : (⟨_, δ, ready, θ⟩ : ContractionStage σ C).Reaches t i n)
     (hz : t.edgeCount = 0) :
     n = 3 ∧ t.diagram.diagram.presentation.graph.vertexCount = 1 ∧

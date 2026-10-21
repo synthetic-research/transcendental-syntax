@@ -18,7 +18,7 @@ Rather than introduce an assumed PRINCIPAL SOLUTION OF THE WHOLE NEW DIAGRAM (wh
 
 For every `q : ScopedEquation σ V`, if some scoped substitution solves `q`, then a mathematical `ScopedEquation.PrincipalUnifier q` exists. The latter is defined by universal factorization through its substitution—not by selecting an arbitrary unifier.
 
-`ScopedEquation.PrincipalFamilySolution.reindex` carries the full universal factorization proof for a finite indexed equation family along any explicit `IndexIso` of equation *identities*. This preserves even duplicated equation values as separate indexed edges.
+`ScopedEquation.PrincipalFamilySolution.reindex` carries the full universal factorization proof for a finite indexed equation family along any explicit `IndexBijection` of equation *identities*. This preserves even duplicated equation values as separate indexed edges.
 
 `ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU` proves by induction on `n`:
 
@@ -40,7 +40,7 @@ This proof does not assume an executable unification algorithm, is not an axiom 
 
 `DiagramOver.paper2022Residual_principal_of_one_edge`: the exact source residual has **zero** indexed edges, so its identity scoped substitution is a principal solution **unconditionally**, independent of any global singleton-MGU existence theorem. This covers the selected self-loop as well as ordinary fusion.
 
-`DiagramOver.paper2022Residual_one_edge_actualisation` states the exact terminal residual actualisation under that principal solution at EVERY new free ray occurrence, paired with the old occurrence through Study 52's proved `IndexIso`: it is simply the new free ray's actual, fully coloured scoped term, because no equations remain.
+`DiagramOver.paper2022Residual_one_edge_actualisation` states the exact terminal residual actualisation under that principal solution at EVERY new free ray occurrence, paired with the old occurrence through Study 52's proved `IndexBijection`: it is simply the new free ray's actual, fully coloured scoped term, because no equations remain.
 
 ## Source fidelity and remaining gaps
 

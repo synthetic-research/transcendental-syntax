@@ -32,7 +32,7 @@ def DiagramOver.nonloopFusedRawStar
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (n : Nat)
-    (positions : IndexIso (Fin n) (δ.FusedStarPositions e₀))
+    (positions : IndexBijection (Fin n) (δ.FusedStarPositions e₀))
     (code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount))
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
@@ -45,7 +45,7 @@ theorem DiagramOver.nonloopFusedRawStar_ray
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (n : Nat)
-    (positions : IndexIso (Fin n) (δ.FusedStarPositions e₀))
+    (positions : IndexBijection (Fin n) (δ.FusedStarPositions e₀))
     (code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount))
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
@@ -66,7 +66,7 @@ def DiagramOver.loopFusedRawStar
     (hloop : δ.diagram.presentation.graph.source e₀ =
       δ.diagram.presentation.graph.target e₀)
     (n : Nat)
-    (positions : IndexIso (Fin n) (δ.LoopFusedPositions e₀ hloop))
+    (positions : IndexBijection (Fin n) (δ.LoopFusedPositions e₀ hloop))
     (code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount))
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
@@ -80,7 +80,7 @@ theorem DiagramOver.loopFusedRawStar_ray
     (hloop : δ.diagram.presentation.graph.source e₀ =
       δ.diagram.presentation.graph.target e₀)
     (n : Nat)
-    (positions : IndexIso (Fin n) (δ.LoopFusedPositions e₀ hloop))
+    (positions : IndexBijection (Fin n) (δ.LoopFusedPositions e₀ hloop))
     (code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount))
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
@@ -99,7 +99,7 @@ theorem DiagramOver.nonloopRawRay_afterEquationFusion
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (n : Nat)
-    (positions : IndexIso (Fin n) (δ.FusedStarPositions e₀))
+    (positions : IndexBijection (Fin n) (δ.FusedStarPositions e₀))
     (code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount))
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (r : ScopedEquation.PrincipalFamilySolution
@@ -128,7 +128,7 @@ theorem DiagramOver.loopRawRay_afterEquationFusion
     (hloop : δ.diagram.presentation.graph.source e₀ =
       δ.diagram.presentation.graph.target e₀)
     (n : Nat)
-    (positions : IndexIso (Fin n) (δ.LoopFusedPositions e₀ hloop))
+    (positions : IndexBijection (Fin n) (δ.LoopFusedPositions e₀ hloop))
     (code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount))
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (r : ScopedEquation.PrincipalFamilySolution
