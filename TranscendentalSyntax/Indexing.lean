@@ -6,6 +6,9 @@ stellarity, graph diagrams and fusion. It preserves no structure, like
 `VariablePermutation`, so it is called a bijection rather than an
 isomorphism. Used both for quotient transport and for the indexed positions
 of a fused star.
+
+Also the pigeonhole principle for `Fin` (`no_injection_fin_succ`), which both
+saturation modules use to rule out a strict extension that is an isomorphism.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -117,5 +120,34 @@ def ofNodup {α : Type} [DecidableEq α] (l : List α) (hl : l.Nodup) :
   rightInv a := Subtype.ext (List.getElem_idxOf (List.idxOf_lt_length_of_mem a.property))
 
 end IndexBijection
+
+/-- Pigeonhole principle for `Fin`, using only Lean core arithmetic. -/
+theorem no_injection_fin_succ :
+    ∀ (n : Nat) (f : Fin (n + 1) → Fin n), Function.Injective f → False
+  | 0, f, _ => Fin.elim0 (f 0)
+  | n + 1, f, hf => by
+    let a := f (Fin.last (n + 1))
+    have hne : ∀ i : Fin (n + 1), (f i.castSucc).val ≠ a.val := by
+      intro i h
+      have hcast := congrArg Fin.val (hf (Fin.ext h))
+      simp at hcast
+      omega
+    let g : Fin (n + 1) → Fin n := fun i =>
+      if h : (f i.castSucc).val < a.val then
+        ⟨(f i.castSucc).val, by have := a.isLt; omega⟩
+      else
+        ⟨(f i.castSucc).val - 1, by
+          have := (f i.castSucc).isLt; have := hne i; omega⟩
+    apply no_injection_fin_succ n g
+    intro i j hij
+    have hi := hne i
+    have hj := hne j
+    have hval : (f i.castSucc).val = (f j.castSucc).val := by
+      simp only [g] at hij
+      split at hij <;> split at hij <;>
+        simp only [Fin.mk.injEq] at hij <;> omega
+    have hcs := congrArg Fin.val (hf (Fin.ext hval))
+    simp at hcs
+    exact Fin.ext hcs
 
 end TranscendentalSyntax.SourceStellar

@@ -1,3 +1,5 @@
+import TranscendentalSyntax.ExactConstellations
+import TranscendentalSyntax.PresentationActualisation
 import TranscendentalSyntax.PresentationTransport
 
 /-!
@@ -19,6 +21,21 @@ ground stars `a = [+c]` and `b = [−c]`:
 - **Diagrams are transported.** The link `[a] — [b]`, transported along the swap
   of occurrences, exchanges its ends' labels (`link_transport_labels`) and stays
   ray-injective (`link_transport_rayInjective`).
+- **All three changes at once.** The diagram
+  `[−p(X), +q(Y)] — [+p(X), −q(X)] — [+q(X)]`, whose centre shares `X` between
+  its two rays, is transported along `triEquiv`: the occurrences rotate, the
+  first two stars' rays swap, and each star's variables are renamed by its own
+  permutation. Its vertices carry the rotated occurrences
+  (`triangle_transport_labels`), its edge ends sit at the swapped positions
+  (`triangle_transport_ports`), its rays are renamed star by star
+  (`triangle_transport_values`), its free `+q(Y)` moves from position `1` to `0`
+  (`triangle_transport_freePort`), and it stays ray-injective and correct
+  (`triangle_transport_rayInjective_correct`).
+- **Free rays are renamed, actualisations are not.** Transported, that free
+  `+q(Y)` becomes `+q(X)`, but every principal solution, transported, actualises
+  it to what the original solution gives `+q(Y)` (`triangle_transport_freeRay`).
+  With the explicit principal solution `principal`, which sends each star's `X`
+  to the centre's, both give `+q(Y)` itself (`triangle_principal_actualisation`).
 
 Equality of constellations keeps the occurrences and the order of each star's
 rays; equivalence of presentations forgets both, but not the multiplicity.
@@ -408,5 +425,291 @@ theorem link_transport_rayInjective : DiagramRayInjective (link.transport swapEq
     have hf : f.val < 1 := f.isLt
     have hg : g.val < 1 := g.isLt
     omega)
+
+/-! ## Transporting a diagram along all three changes -/
+
+/-- `−p(x)`. -/
+private def pn (x : Nat) : Term τ := .app (.colour false 0 (Or.inl rfl)) (fun _ => .var x)
+
+/-- `+q(x)`. -/
+private def qp (x : Nat) : Term τ := .app (.colour true 1 (Or.inr rfl)) (fun _ => .var x)
+
+/-- `[−p(X), +q(Y)]`. -/
+def leafP : RawStar τ := ⟨2, fun j => if j.val = 0 then pn 0 else qp 1⟩
+
+/-- `[+q(X)]`. -/
+def leafQ : RawStar τ := ⟨1, fun _ => qp 0⟩
+
+/-- `[+q(Y), −p(X)]` renamed by the transposition of `X` and `Y`: `[+q(X), −p(Y)]`. -/
+def leafPSwapped : RawStar τ := ⟨2, fun j => if j.val = 0 then qp 0 else pn 1⟩
+
+/-- `[+p(X), −q(X)] + [−p(X), +q(Y)] + [+q(X)]`. -/
+def tri : RawConstellation τ :=
+  fun i => if i = 0 then some shared else if i = 1 then some leafP
+    else if i = 2 then some leafQ else none
+
+/-- `[+q(X)] + [−q(Z), +p(Z)] + [+q(X), −p(Y)]`: the occurrences rotated, the
+first two stars' rays swapped, and each star's variables renamed on its own. -/
+def tri' : RawConstellation τ :=
+  fun i => if i = 0 then some leafQ else if i = 1 then some sharedSwapped
+    else if i = 2 then some leafPSwapped else none
+
+private theorem occurrence_tri {i : Nat} (h : (tri i).isSome) : i = 0 ∨ i = 1 ∨ i = 2 := by
+  by_cases h0 : i = 0
+  · exact Or.inl h0
+  · by_cases h1 : i = 1
+    · exact Or.inr (Or.inl h1)
+    · by_cases h2 : i = 2
+      · exact Or.inr (Or.inr h2)
+      · simp [tri, h0, h1, h2] at h
+
+private theorem occurrence_tri' {i : Nat} (h : (tri' i).isSome) : i = 0 ∨ i = 1 ∨ i = 2 := by
+  by_cases h0 : i = 0
+  · exact Or.inl h0
+  · by_cases h1 : i = 1
+    · exact Or.inr (Or.inl h1)
+    · by_cases h2 : i = 2
+      · exact Or.inr (Or.inr h2)
+      · simp [tri', h0, h1, h2] at h
+
+/-- The two rays of a two-ray star, swapped. -/
+private def swapTwo : IndexBijection (Fin 2) (Fin 2) where
+  forward j := ⟨1 - j.val, by have : j.val < 2 := j.isLt; omega⟩
+  backward j := ⟨1 - j.val, by have : j.val < 2 := j.isLt; omega⟩
+  leftInv j := Fin.ext (by have : j.val < 2 := j.isLt; change 1 - (1 - j.val) = j.val; omega)
+  rightInv j := Fin.ext (by have : j.val < 2 := j.isLt; change 1 - (1 - j.val) = j.val; omega)
+
+/-- `[−p(X), +q(Y)]` to `[+q(X), −p(Y)]`: the rays swap, and `X` and `Y` swap. -/
+private def leafVariantMap : leafP.VariantMap leafPSwapped where
+  rays := swapTwo
+  permutation := swap01
+  maps j := by
+    have hj : j.val = 0 ∨ j.val = 1 := by have : j.val < 2 := j.isLt; omega
+    change Term.rename swap01.forward (if j.val = 0 then pn 0 else qp 1) =
+      if 1 - j.val = 0 then qp 0 else pn 1
+    rcases hj with h | h <;> simp only [h] <;> rfl
+
+/-- The occurrences rotate: `0 ↦ 1 ↦ 2 ↦ 0`. -/
+private def rotate (i : tri.Occurrence) : tri'.Occurrence :=
+  if i.val = 0 then ⟨1, rfl⟩ else if i.val = 1 then ⟨2, rfl⟩ else ⟨0, rfl⟩
+
+private def unrotate (i : tri'.Occurrence) : tri.Occurrence :=
+  if i.val = 0 then ⟨2, rfl⟩ else if i.val = 1 then ⟨0, rfl⟩ else ⟨1, rfl⟩
+
+private def triStar : (i : tri.Occurrence) → (tri.starAt i).VariantMap (tri'.starAt (rotate i))
+  | ⟨0, _⟩ => sharedVariantMap
+  | ⟨1, _⟩ => leafVariantMap
+  | ⟨2, _⟩ => RawStar.VariantMap.refl leafQ
+  | ⟨n + 3, h⟩ => absurd h (by simp [tri])
+
+/-- **The three changes at once**: the occurrences rotate, the rays of the first
+two stars swap, and each star's variables are renamed by its own permutation. -/
+def triEquiv : tri.PresentationEquiv tri' where
+  occurrence :=
+    { forward := rotate
+      backward := unrotate
+      leftInv := by
+        rintro ⟨i, hi⟩
+        rcases occurrence_tri hi with rfl | rfl | rfl <;> rfl
+      rightInv := by
+        rintro ⟨i, hi⟩
+        rcases occurrence_tri' hi with rfl | rfl | rfl <;> rfl }
+  star := triStar
+
+private def B : Bool → Nat → Prop := fun _ _ => True
+
+/-- `+p(X)` at the centre, to `−p(X)` at the first leaf. -/
+private def pEdge : DependencyEdge tri B where
+  source := 0
+  target := 1
+  left := ⟨2, shared.2, rfl, ⟨0, by decide⟩⟩
+  right := ⟨2, leafP.2, rfl, ⟨0, by decide⟩⟩
+  dual := ⟨Or.inl trivial, Or.inl trivial, (fun _ => .var 0), rfl⟩
+
+/-- `+q(X)` at the second leaf, to `−q(X)` at the centre. -/
+private def qEdge : DependencyEdge tri B where
+  source := 2
+  target := 0
+  left := ⟨1, leafQ.2, rfl, ⟨0, by decide⟩⟩
+  right := ⟨2, shared.2, rfl, ⟨1, by decide⟩⟩
+  dual := ⟨Or.inl trivial, Or.inl trivial, (fun _ => .var 0), rfl⟩
+
+/-- The centre, vertex `0`, between the two leaves. -/
+private abbrev triGraph : FiniteMultigraph :=
+  { vertexCount := 3
+    edgeCount := 2
+    source := fun f => if f.val = 0 then 0 else 2
+    target := fun f => if f.val = 0 then 1 else 0 }
+
+private theorem vertices (v : Fin 3) : v = 0 ∨ v = 1 ∨ v = 2 := by
+  have : v.val < 3 := v.isLt
+  rcases (show v.val = 0 ∨ v.val = 1 ∨ v.val = 2 by omega) with h | h | h
+  · exact Or.inl (Fin.ext h)
+  · exact Or.inr (Or.inl (Fin.ext h))
+  · exact Or.inr (Or.inr (Fin.ext h))
+
+private theorem edges (f : Fin 2) : f = 0 ∨ f = 1 := by
+  have : f.val < 2 := f.isLt
+  rcases (show f.val = 0 ∨ f.val = 1 by omega) with h | h
+  · exact Or.inl (Fin.ext h)
+  · exact Or.inr (Fin.ext h)
+
+private def triMap : GraphHomomorphism tri B triGraph where
+  vertex v := v.val
+  vertexDefined v := by rcases vertices v with rfl | rfl | rfl <;> rfl
+  edge f := if f.val = 0 then pEdge else qEdge
+  preservesSource f := by rcases edges f with rfl | rfl <;> rfl
+  preservesTarget f := by rcases edges f with rfl | rfl <;> rfl
+
+private theorem toCentre (v : Fin 3) : triGraph.Walk v 0 := by
+  rcases vertices v with rfl | rfl | rfl
+  · exact .refl _
+  · exact .step (0 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+  · exact .step (1 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+
+private def triDiagram : PresentedDiagram tri B where
+  presentation := { graph := triGraph, map := triMap }
+  connected := ⟨by decide, fun u v => (toCentre u).trans (toCentre v).symm⟩
+  rayLinksSimple := by
+    letI : DecidableEq (RayPort triGraph) := inferInstance
+    unfold SimpleRayLinks
+    decide
+
+/-- The diagram `[−p(X), +q(Y)] — [+p(X), −q(X)] — [+q(X)]`: the centre's two
+rays, which share `X`, are linked to the two leaves; the first leaf's `+q(Y)` is
+free. -/
+def triangle : DiagramOver (quotientOfRaw tri) B := presentedDiagramOver triDiagram
+
+theorem triangle_rayInjective : DiagramRayInjective triangle :=
+  triangle.rayInjective_of_incidencePortInjective (by
+    rintro ⟨f, side⟩ ⟨g, other⟩ h
+    rcases edges f with rfl | rfl <;> rcases edges g with rfl | rfl
+    all_goals cases side <;> cases other
+    all_goals first
+      | rfl
+      | (exfalso; revert h; decide))
+
+theorem triangle_correct : triangle.correct2022 :=
+  triangle.correct2022_of_skeletons fun f => by rcases edges f with rfl | rfl <;> rfl
+
+/-- The first leaf's `+q(Y)`. -/
+def freeQ : RayPort triDiagram.presentation.graph := ⟨⟨1, by decide⟩, 1⟩
+
+theorem freeQ_free : FreePort triangle freeQ := by
+  refine ⟨(triangle.portAvailable_iff freeQ).mpr (by decide), ?_⟩
+  rintro ⟨f, hf | hf⟩ <;> rcases edges f with rfl | rfl <;>
+    exact absurd (congrArg (fun p => (p.vertex.val, p.position)) hf) (by decide)
+
+/-- **The transported vertices carry the rotated occurrences.** -/
+theorem triangle_transport_labels :
+    (triangle.transport triEquiv).diagram.presentation.map.vertex ⟨0, by decide⟩ = 1 ∧
+      (triangle.transport triEquiv).diagram.presentation.map.vertex ⟨1, by decide⟩ = 2 ∧
+      (triangle.transport triEquiv).diagram.presentation.map.vertex ⟨2, by decide⟩ = 0 :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- **The transported edge ends sit at the swapped positions**: the centre's
+`+p` and `−q` exchange positions `0` and `1`, and so do the first leaf's two rays;
+the second leaf, with one ray, keeps its position. -/
+theorem triangle_transport_ports :
+    (triangle.transport triEquiv).diagram.presentation.leftPort ⟨0, by decide⟩ =
+        ⟨⟨0, by decide⟩, 1⟩ ∧
+      (triangle.transport triEquiv).diagram.presentation.rightPort ⟨0, by decide⟩ =
+        ⟨⟨1, by decide⟩, 1⟩ ∧
+      (triangle.transport triEquiv).diagram.presentation.leftPort ⟨1, by decide⟩ =
+        ⟨⟨2, by decide⟩, 0⟩ ∧
+      (triangle.transport triEquiv).diagram.presentation.rightPort ⟨1, by decide⟩ =
+        ⟨⟨0, by decide⟩, 0⟩ :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **The transported rays are renamed star by star**: the centre's `X` becomes
+`Z`, while the first leaf's `X` becomes `Y`, so the `p`-link now joins `+p(Z)` to
+`−p(Y)`, and the `q`-link joins `+q(X)` to `−q(Z)`. -/
+theorem triangle_transport_values :
+    ((triangle.transport triEquiv).diagram.presentation.map.edge ⟨0, by decide⟩).left.value =
+        pv 1 ∧
+      ((triangle.transport triEquiv).diagram.presentation.map.edge ⟨0, by decide⟩).right.value =
+        pn 1 ∧
+      ((triangle.transport triEquiv).diagram.presentation.map.edge ⟨1, by decide⟩).left.value =
+        qp 0 ∧
+      ((triangle.transport triEquiv).diagram.presentation.map.edge ⟨1, by decide⟩).right.value =
+        qv 1 :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **The free ray moves with its star's ray bijection**: the first leaf's
+`+q(Y)`, at position `1`, is now at position `0`. -/
+theorem triangle_transport_freePort :
+    ((triangle.transportFreePortBijection triEquiv).forward ⟨freeQ, freeQ_free⟩).val =
+      ⟨⟨1, by decide⟩, 0⟩ :=
+  rfl
+
+/-- **Ray-injectivity and correctness are transported.** -/
+theorem triangle_transport_rayInjective_correct :
+    DiagramRayInjective (triangle.transport triEquiv) ∧
+      (triangle.transport triEquiv).correct2022 :=
+  ⟨triangle.transport_rayInjective triEquiv triangle_rayInjective,
+    (triangle.transport_correct2022_iff triEquiv).mpr triangle_correct⟩
+
+/-- **The free ray is renamed, its actualisation is not**: transported, the
+first leaf's free `+q(Y)` becomes `+q(X)`, and every principal solution,
+transported, actualises it to what the original solution gives `+q(Y)`. -/
+theorem triangle_transport_freeRay :
+    triangle.freeRayTerm ⟨freeQ, freeQ_free⟩ = ScopedTerm.fromTerm ⟨1, by decide⟩ (qp 1) ∧
+      (triangle.transport triEquiv).freeRayTerm
+          ((triangle.transportFreePortBijection triEquiv).forward ⟨freeQ, freeQ_free⟩) =
+        ScopedTerm.fromTerm ⟨1, by decide⟩ (qp 0) ∧
+      ∀ u : triangle.PrincipalProblemSolution,
+        (u.transport triEquiv).actualisation
+            ((triangle.transportFreePortBijection triEquiv).forward ⟨freeQ, freeQ_free⟩) =
+          u.actualisation ⟨freeQ, freeQ_free⟩ :=
+  ⟨triangle.freeRayTerm_eq _, (triangle.transport triEquiv).freeRayTerm_eq _,
+    fun u => u.transport_actualisation triEquiv _⟩
+
+/-- The centre of the triangle. -/
+private abbrev centreVertex : Fin triangle.diagram.presentation.graph.vertexCount := ⟨0, by decide⟩
+
+/-- **A principal solution of the triangle**: each star's `X` is the centre's,
+and every other variable stays. -/
+def principal : triangle.PrincipalProblemSolution where
+  substitution v x := if x = 0 then .var centreVertex 0 else .var v x
+  solves f := by rcases edges f with rfl | rfl <;> rfl
+  principal η hη := by
+    have e01 : η centreVertex 0 = η ⟨1, by decide⟩ 0 := by
+      have h := hη ⟨0, by decide⟩
+      change ScopedTerm.app (.plain 0) (fun _ => η centreVertex 0) =
+        ScopedTerm.app (.plain 0) (fun _ => η ⟨1, by decide⟩ 0) at h
+      injection h with _ hargs
+      exact congrFun hargs ⟨0, by decide⟩
+    have e20 : η ⟨2, by decide⟩ 0 = η centreVertex 0 := by
+      have h := hη ⟨1, by decide⟩
+      change ScopedTerm.app (.plain 1) (fun _ => η ⟨2, by decide⟩ 0) =
+        ScopedTerm.app (.plain 1) (fun _ => η centreVertex 0) at h
+      injection h with _ hargs
+      exact congrFun hargs ⟨0, by decide⟩
+    refine ⟨η, fun v x => ?_⟩
+    by_cases hx : x = 0
+    · subst hx
+      change η v 0 = η centreVertex 0
+      rcases vertices v with rfl | rfl | rfl
+      · rfl
+      · exact e01.symm
+      · exact e20
+    · change η v x = ScopedTerm.subst η (if x = 0 then _ else _)
+      rw [ite_eq_right hx]
+      rfl
+
+/-- **With an explicit principal solution**: the first leaf's `Y` is constrained
+by nothing, so the free `+q(Y)` actualises to itself; transported, it is `+q(X)`,
+and the transported solution actualises it to the same `+q(Y)`. -/
+theorem triangle_principal_actualisation :
+    principal.actualisation ⟨freeQ, freeQ_free⟩ = ScopedTerm.fromTerm ⟨1, by decide⟩ (qp 1) ∧
+      (principal.transport triEquiv).actualisation
+          ((triangle.transportFreePortBijection triEquiv).forward ⟨freeQ, freeQ_free⟩) =
+        ScopedTerm.fromTerm ⟨1, by decide⟩ (qp 1) := by
+  have h : principal.actualisation ⟨freeQ, freeQ_free⟩ =
+      ScopedTerm.fromTerm ⟨1, by decide⟩ (qp 1) := by
+    unfold DiagramOver.PrincipalProblemSolution.actualisation
+    rw [(triangle_transport_freeRay).1]
+    rfl
+  exact ⟨h, (principal.transport_actualisation triEquiv _).trans h⟩
 
 end TranscendentalSyntax.SourceStellar.ConstellationPresentations

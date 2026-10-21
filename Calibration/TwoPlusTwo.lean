@@ -3,10 +3,10 @@ import TranscendentalSyntax.ContractionSequence
 /-!
 # ES2022 Example 2.9: 2 + 2 = 4
 
-A calibration of the actualisation, and of `ContractionSequence`, on ES2022's
-addition example: Example 2.9, with the diagram of Figure 11(b) and the fusion
-of Figure 14. The diagram, and the values that solve its equations, come from
-#113 and #126.
+A calibration of the actualisation, of `ContractionSequence` and of the
+ray-injective execution, on ES2022's addition example: Example 2.9, with the
+diagram of Figure 11(b) and the fusion of Figure 14. The diagram, and the values
+that solve its equations, come from #113 and #126.
 
 **Fixture.** The constellation has three stars:
 - the fact `[+add(0, Y, Y)]`;
@@ -58,8 +58,30 @@ the rule's `+add` and `−add`. So under the literal template-indexed reading
 unsolvability is a result in the occurrence-simple reading, which
 `SimpleRayLinks` formalises.
 
-**Not here:** saturation and the class census of `Φ^{2+2}_N`, so its whole
-execution.
+**Its whole execution is `[4]`, once**, for the ray-injective execution
+(`RayInjectiveCorrectSaturatedDiagram`: ray-injective diagrams, ES2020 Def 18
+and thesis §49.16, as in `Execution`), not on the domain that ES2022's Def 2.16
+prints:
+- Figure 11(b)'s diagram is saturated among ray-injective diagrams
+  (`saturated`). Its only free ray is the query's `R`, which has no colour, so
+  every ray-injective extension of it is an isomorphism.
+- It is the only saturated, correct class (`saturated_correct_iff`). Saturation
+  uses every ray that some link could use (`not_rayInjectiveSaturated_of_linkable`):
+  the fact's ray, both of each rule's and the query's `−add`. Every link joins
+  a positive ray, the fact's or a rule's `+add`, to a negative one, a rule's or
+  the query's `−add`, and its equation equates their first arguments. So the
+  query occurs: otherwise each rule links on to a rule whose `X` has one more
+  `s`, and a rule whose `X` has the most cannot. Back from the query, the first
+  arguments force a rule with `X = 1`, then one with `X = 0`, then the fact,
+  and ray-injectivity and connectedness leave no other vertex or link. The fact
+  and the query cannot link, since `0` is not `2`.
+- So the execution has exactly one class (`classesBijectionUnit`), and its entry
+  is the star `[4]`, whatever hypothesis supplies the principal unifiers
+  (`rayInjectiveExecution_eq_four`, `whole_execution`).
+
+Classes are equal as `SourceDiagram`s, up to isomorphism of labelled diagrams
+and renaming of the raw stars, and the entry is equal as an
+`UnorderedAlphaStar`, up to α-equivalence and reindexing.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.TwoPlusTwo
@@ -1502,5 +1524,935 @@ theorem figure14_ends_at_four :
         figure14ThirdMove.target.diagram.freeRayTerm q = num 4 :=
   let h := every_sequence_ends_at_four principal figure14_run terminal_edgeCount
   ⟨terminal_edgeCount, h.2.1, h.2.2.1, h.2.2.2⟩
+
+/-! ## The census: the rays of every representative
+
+Every raw presentation of the constellation renames its three stars, so its rays
+at each index and position are renamings of the fact's `+add(0, Y, Y)`, the
+rule's `−add(X, Y, Z)` and `+add(s(X), Y, s(Z))`, and the query's
+`−add(2, 2, R)` and `R`. -/
+
+/-- The ray at a star index and position. -/
+private def baseRay : Nat → Nat → Term σ
+  | 0, _ => add true zero (.var 0) (.var 0)
+  | 1, 0 => add false (.var 0) (.var 1) (.var 2)
+  | 1, _ => add true (suc (.var 0)) (.var 1) (suc (.var 2))
+  | _, 0 => add false two two (.var 0)
+  | _, _ => .var 0
+
+/-- Every representative's raw presentation renames `Φ`'s stars. -/
+private theorem raw_renaming (ε : DiagramOver (quotientOfRaw Φ) C) :
+    ∃ ρ : Nat → VariablePermutation, renameRawConstellation ρ Φ = ε.raw := by
+  obtain ⟨ρ, hρ⟩ := diagramOver_raw_renaming δ ε
+  exact ⟨ρ, by simpa only [δ, presentedDiagramOver] using hρ⟩
+
+/-- The five rays: the fact's, the rule's two and the query's two. -/
+private def RayKind (i a : Nat) : Prop :=
+  (i = 0 ∧ a = 0) ∨ (i = 1 ∧ a = 0) ∨ (i = 1 ∧ a = 1) ∨ (i = 2 ∧ a = 0) ∨ (i = 2 ∧ a = 1)
+
+/-- Every ray of a representative is one of the five, renamed. -/
+private theorem ray_cases {ε : DiagramOver (quotientOfRaw Φ) C} {ρ : Nat → VariablePermutation}
+    (hρ : renameRawConstellation ρ Φ = ε.raw) {i : Nat} (r : IndexedRay ε.raw i) :
+    RayKind i r.index.val ∧ r.value = Term.rename (ρ i).forward (baseRay i r.index.val) := by
+  have hlt := r.index.isLt
+  by_cases h0 : i = 0
+  · subst i
+    have hs : ε.raw 0 = some ⟨1, renameStar (ρ 0).forward factStar⟩ := by
+      rw [← hρ]
+      simp [renameRawConstellation, renameRawStar, Φ]
+    have hc : r.count = 1 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+    have hp : r.index.val = 0 := by omega
+    let s : IndexedRay ε.raw 0 :=
+      { count := 1, star := renameStar (ρ 0).forward factStar, found := hs, index := 0 }
+    refine ⟨Or.inl ⟨rfl, hp⟩, ?_⟩
+    rw [IndexedRay.value_eq_of_position r s (by simpa [s] using hp)]
+    rfl
+  · by_cases h1 : i = 1
+    · subst i
+      have hs : ε.raw 1 = some ⟨2, renameStar (ρ 1).forward recursionStar⟩ := by
+        rw [← hρ]
+        simp [renameRawConstellation, renameRawStar, Φ]
+      have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+      have hb : r.index.val < 2 := by omega
+      let s : IndexedRay ε.raw 1 :=
+        { count := 2, star := renameStar (ρ 1).forward recursionStar, found := hs,
+          index := ⟨r.index.val, hb⟩ }
+      rw [IndexedRay.value_eq_of_position r s rfl]
+      by_cases hz : r.index.val = 0
+      · refine ⟨Or.inr (Or.inl ⟨rfl, hz⟩), ?_⟩
+        change Term.rename _ (recursionStar ⟨r.index.val, hb⟩) = _
+        simp only [recursionStar, hz]
+        rfl
+      · have h1' : r.index.val = 1 := by omega
+        refine ⟨Or.inr (Or.inr (Or.inl ⟨rfl, h1'⟩)), ?_⟩
+        change Term.rename _ (recursionStar ⟨r.index.val, hb⟩) = _
+        simp only [recursionStar, h1']
+        rfl
+    · by_cases h2 : i = 2
+      · subst i
+        have hs : ε.raw 2 = some ⟨2, renameStar (ρ 2).forward queryStar⟩ := by
+          rw [← hρ]
+          simp [renameRawConstellation, renameRawStar, Φ]
+        have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+        have hb : r.index.val < 2 := by omega
+        let s : IndexedRay ε.raw 2 :=
+          { count := 2, star := renameStar (ρ 2).forward queryStar, found := hs,
+            index := ⟨r.index.val, hb⟩ }
+        rw [IndexedRay.value_eq_of_position r s rfl]
+        by_cases hz : r.index.val = 0
+        · refine ⟨Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, hz⟩))), ?_⟩
+          change Term.rename _ (queryStar ⟨r.index.val, hb⟩) = _
+          simp only [queryStar, hz]
+          rfl
+        · have h1' : r.index.val = 1 := by omega
+          refine ⟨Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, h1'⟩))), ?_⟩
+          change Term.rename _ (queryStar ⟨r.index.val, hb⟩) = _
+          simp only [queryStar, h1']
+          rfl
+      · have hn : ε.raw i = none := by
+          rw [← hρ]
+          simp [renameRawConstellation, Φ, h0, h1, h2]
+        have hf := r.found
+        rw [hn] at hf
+        cases hf
+
+/-- The arguments of a dual pair of `add` rays. -/
+private theorem dual_add_args {p q : Bool} {x y z x' y' z' : Term σ}
+    (h : Dual C (add p x y z) (add q x' y' z')) :
+    p = !q ∧ ∃ θ : Nat → Term σ,
+      Term.subst θ (Term.rename (fun n => 2 * n) x) =
+        Term.subst θ (Term.opposite (Term.rename (fun n => 2 * n + 1) x')) := by
+  obtain ⟨_, _, θ, h⟩ := h
+  have hh := Term.app.inj h
+  refine ⟨?_, θ, ?_⟩
+  · have := hh.1
+    injection this
+  · have hargs := congrFun (eq_of_heq hh.2) (⟨0, by decide⟩ : Fin 3)
+    exact hargs
+
+private theorem subst_two (θ : Nat → Term σ) : Term.subst θ two = two := by
+  simp [two, one, suc_subst, zero_subst]
+
+private theorem zero_ne_two : zero ≠ two := by
+  intro h
+  injection h with hh
+  injection hh with hf
+  exact absurd hf (by decide)
+
+/-- **The six kinds of link**: the fact's ray to a rule's `−add`, a rule's `+add`
+to a rule's `−add` or to the query's `−add`, in either orientation. The fact and
+the query cannot link (`0` is not `2`), nor can rays of the same polarity, and
+`R` has no colour. -/
+private def LinkKind (i a j b : Nat) : Prop :=
+  (i = 0 ∧ a = 0 ∧ j = 1 ∧ b = 0) ∨ (i = 1 ∧ a = 1 ∧ j = 1 ∧ b = 0) ∨
+  (i = 1 ∧ a = 1 ∧ j = 2 ∧ b = 0) ∨ (i = 1 ∧ a = 0 ∧ j = 0 ∧ b = 0) ∨
+  (i = 1 ∧ a = 0 ∧ j = 1 ∧ b = 1) ∨ (i = 2 ∧ a = 0 ∧ j = 1 ∧ b = 1)
+
+private theorem link_kind_of_dual {i a j b : Nat} (hl : RayKind i a) (hr : RayKind j b)
+    (h : Dual C (baseRay i a) (baseRay j b)) : LinkKind i a j b := by
+  unfold RayKind at hl hr
+  rcases hl with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+  rcases hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  all_goals first
+    | (unfold LinkKind; decide)
+    | exact absurd (dual_add_args h).1 (by decide)
+    | exact absurd h.2.1 (fun h => h)
+    | exact absurd h.1 (fun h => h)
+    | (exfalso
+       obtain ⟨-, θ, hθ⟩ := dual_add_args h
+       simp only [zero_rename, zero_subst, zero_opposite] at hθ
+       exact zero_ne_two (hθ.trans (subst_two θ ▸ by
+         simp [two, one, suc_rename, suc_opposite, zero_rename, zero_opposite, suc_subst, zero_subst])))
+    | (exfalso
+       obtain ⟨-, θ, hθ⟩ := dual_add_args h
+       simp only [zero_rename, zero_subst, zero_opposite] at hθ
+       exact zero_ne_two (by
+         simpa [two, one, suc_rename, suc_opposite, zero_rename, zero_opposite, suc_subst, zero_subst] using hθ.symm))
+
+/-! ## The census: links and their equations -/
+
+/-- Every link of every representative is of one of the six kinds. -/
+private theorem link_kind (ε : DiagramOver (quotientOfRaw Φ) C)
+    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    LinkKind (ε.diagram.presentation.map.edge e).source
+      (ε.diagram.presentation.map.edge e).left.index.val
+      (ε.diagram.presentation.map.edge e).target
+      (ε.diagram.presentation.map.edge e).right.index.val := by
+  obtain ⟨ρ, hρ⟩ := raw_renaming ε
+  obtain ⟨hl, hlv⟩ := ray_cases hρ (ε.diagram.presentation.map.edge e).left
+  obtain ⟨hr, hrv⟩ := ray_cases hρ (ε.diagram.presentation.map.edge e).right
+  have hdual := (ε.diagram.presentation.map.edge e).dual
+  rw [hlv, hrv, dual_rename_iff] at hdual
+  exact link_kind_of_dual hl hr hdual
+
+/-- The first argument of a ray under a solution: `0` for the fact, the rule's
+`X` at its `−add` and `s(X)` at its `+add`, and `2` for the query. -/
+private def firstVal {n : Nat} (η : Fin n → Nat → ScopedTerm σ (Fin n))
+    (ρ : Nat → VariablePermutation) (v : Fin n) : Nat → Nat → ScopedTerm σ (Fin n)
+  | 0, _ => num 0
+  | 1, 0 => η v ((ρ 1).forward 0)
+  | 1, _ => sS (η v ((ρ 1).forward 0))
+  | _, _ => num 2
+
+/-- **A link's equation equates the first arguments of its two rays.** -/
+private theorem link_first {ε : DiagramOver (quotientOfRaw Φ) C} {ρ : Nat → VariablePermutation}
+    (hρ : renameRawConstellation ρ Φ = ε.raw)
+    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hη : ScopedEquation.Satisfied η (ε.underlyingEquation e)) :
+    firstVal η ρ (ε.diagram.presentation.graph.source e)
+        (ε.diagram.presentation.map.edge e).source
+        (ε.diagram.presentation.map.edge e).left.index.val =
+      firstVal η ρ (ε.diagram.presentation.graph.target e)
+        (ε.diagram.presentation.map.edge e).target
+        (ε.diagram.presentation.map.edge e).right.index.val := by
+  let d := ε.diagram.presentation.map.edge e
+  let s := ε.diagram.presentation.graph.source e
+  let t := ε.diagram.presentation.graph.target e
+  have hlv := (ray_cases hρ d.left).2
+  have hrv := (ray_cases hρ d.right).2
+  have h : ScopedTerm.subst η (ScopedTerm.fromTerm s (Term.underlying d.left.value)) =
+      ScopedTerm.subst η (ScopedTerm.fromTerm t (Term.underlying d.right.value)) := hη
+  rw [hlv, hrv] at h
+  have hk := link_kind ε e
+  unfold LinkKind at hk
+  rcases hk with ⟨hi, ha, hj, hb⟩ | ⟨hi, ha, hj, hb⟩ | ⟨hi, ha, hj, hb⟩ |
+      ⟨hi, ha, hj, hb⟩ | ⟨hi, ha, hj, hb⟩ | ⟨hi, ha, hj, hb⟩
+  all_goals
+    change firstVal η ρ s d.source d.left.index.val = firstVal η ρ t d.target d.right.index.val
+    rw [ha, hb] at h ⊢
+    rw [hi, hj] at h ⊢
+    have h0 := component h 0
+  · change ScopedTerm.subst η (ScopedTerm.fromTerm s (Term.underlying (Term.rename _ zero))) =
+      η t ((ρ 1).forward 0) at h0
+    rw [zero_rename, scoped_zero] at h0
+    exact h0
+  · exact h0
+  · change sS (η s ((ρ 1).forward 0)) =
+      ScopedTerm.subst η (ScopedTerm.fromTerm t (Term.underlying (Term.rename _ two))) at h0
+    rw [show Term.rename (ρ 2).forward two = two by simp [two, one, suc_rename, zero_rename],
+      scoped_two] at h0
+    exact h0
+  · change η s ((ρ 1).forward 0) =
+      ScopedTerm.subst η (ScopedTerm.fromTerm t (Term.underlying (Term.rename _ zero))) at h0
+    rw [zero_rename, scoped_zero] at h0
+    exact h0
+  · exact h0
+  · change ScopedTerm.subst η (ScopedTerm.fromTerm s (Term.underlying (Term.rename _ two))) =
+      sS (η t ((ρ 1).forward 0)) at h0
+    rw [show Term.rename (ρ 2).forward two = two by simp [two, one, suc_rename, zero_rename],
+      scoped_two] at h0
+    exact h0
+
+/-- A link's left port, from its ray's position. -/
+private theorem leftPort_eq {ε : DiagramOver (quotientOfRaw Φ) C}
+    {e : Fin ε.diagram.presentation.graph.edgeCount} {n : Nat}
+    (h : (ε.diagram.presentation.map.edge e).left.index.val = n) :
+    ε.diagram.presentation.leftPort e = ⟨ε.diagram.presentation.graph.source e, n⟩ := by
+  subst h
+  rfl
+
+/-- A link's right port, from its ray's position. -/
+private theorem rightPort_eq {ε : DiagramOver (quotientOfRaw Φ) C}
+    {e : Fin ε.diagram.presentation.graph.edgeCount} {n : Nat}
+    (h : (ε.diagram.presentation.map.edge e).right.index.val = n) :
+    ε.diagram.presentation.rightPort e = ⟨ε.diagram.presentation.graph.target e, n⟩ := by
+  subst h
+  rfl
+
+/-- The position of a star's positive ray: the fact's only ray, the rule's
+`+add`. -/
+private def plusPos : Nat → Nat
+  | 0 => 0
+  | _ => 1
+
+/-- **Every link joins a positive ray to a negative one**, with the same first
+argument: the fact's ray or a rule's `+add`, at a vertex `v`, to a rule's or the
+query's `−add`, at a vertex `w`. -/
+private theorem link_ends {ε : DiagramOver (quotientOfRaw Φ) C} {ρ : Nat → VariablePermutation}
+    (hρ : renameRawConstellation ρ Φ = ε.raw)
+    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hη : ScopedEquation.Satisfied η (ε.underlyingEquation e)) :
+    ∃ v w, (ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1) ∧
+      (ε.diagram.presentation.map.vertex w = 1 ∨ ε.diagram.presentation.map.vertex w = 2) ∧
+      SameUndirectedLink (ε.diagram.presentation.leftPort e) (ε.diagram.presentation.rightPort e)
+        ⟨v, plusPos (ε.diagram.presentation.map.vertex v)⟩ ⟨w, 0⟩ ∧
+      firstVal η ρ v (ε.diagram.presentation.map.vertex v)
+          (plusPos (ε.diagram.presentation.map.vertex v)) =
+        firstVal η ρ w (ε.diagram.presentation.map.vertex w) 0 := by
+  have hk := link_kind ε e
+  have hf := link_first hρ η e hη
+  have hs := (ε.diagram.presentation.map.preservesSource e).symm
+  have ht := (ε.diagram.presentation.map.preservesTarget e).symm
+  unfold LinkKind at hk
+  rcases hk with ⟨hi, ha, hj, hb⟩ | ⟨hi, ha, hj, hb⟩ | ⟨hi, ha, hj, hb⟩ |
+      ⟨hi, ha, hj, hb⟩ | ⟨hi, ha, hj, hb⟩ | ⟨hi, ha, hj, hb⟩
+  all_goals
+    rw [ha, hb] at hf
+    rw [hi, hj] at hf
+    rw [hi] at hs
+    rw [hj] at ht
+  · refine ⟨_, _, Or.inl hs, Or.inl ht, Or.inl ⟨?_, rightPort_eq hb⟩, ?_⟩
+    · rw [hs]
+      exact leftPort_eq ha
+    · rw [hs, ht]
+      exact hf
+  · refine ⟨_, _, Or.inr hs, Or.inl ht, Or.inl ⟨?_, rightPort_eq hb⟩, ?_⟩
+    · rw [hs]
+      exact leftPort_eq ha
+    · rw [hs, ht]
+      exact hf
+  · refine ⟨_, _, Or.inr hs, Or.inr ht, Or.inl ⟨?_, rightPort_eq hb⟩, ?_⟩
+    · rw [hs]
+      exact leftPort_eq ha
+    · rw [hs, ht]
+      exact hf
+  · refine ⟨_, _, Or.inl ht, Or.inl hs, Or.inr ⟨leftPort_eq ha, ?_⟩, ?_⟩
+    · rw [ht]
+      exact rightPort_eq hb
+    · rw [hs, ht]
+      exact hf.symm
+  · refine ⟨_, _, Or.inr ht, Or.inl hs, Or.inr ⟨leftPort_eq ha, ?_⟩, ?_⟩
+    · rw [ht]
+      exact rightPort_eq hb
+    · rw [hs, ht]
+      exact hf.symm
+  · refine ⟨_, _, Or.inr ht, Or.inr hs, Or.inr ⟨leftPort_eq ha, ?_⟩, ?_⟩
+    · rw [ht]
+      exact rightPort_eq hb
+    · rw [hs, ht]
+      exact hf.symm
+
+/-- The two ports of a link. -/
+private theorem used_of_link {ε : DiagramOver (quotientOfRaw Φ) C}
+    {e : Fin ε.diagram.presentation.graph.edgeCount} {p q : RayPort ε.diagram.presentation.graph}
+    (h : SameUndirectedLink (ε.diagram.presentation.leftPort e)
+      (ε.diagram.presentation.rightPort e) p q) :
+    PortUsedBy ε p e ∧ PortUsedBy ε q e := by
+  rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact ⟨Or.inl h1, Or.inr h2⟩
+  · exact ⟨Or.inr h2, Or.inl h1⟩
+
+/-- A port that a link uses is one of its two. -/
+private theorem port_of_used {ε : DiagramOver (quotientOfRaw Φ) C}
+    {e : Fin ε.diagram.presentation.graph.edgeCount} {p q r : RayPort ε.diagram.presentation.graph}
+    (h : SameUndirectedLink (ε.diagram.presentation.leftPort e)
+      (ε.diagram.presentation.rightPort e) p q)
+    (hr : PortUsedBy ε r e) : r = p ∨ r = q := by
+  rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hr with hr | hr
+  · exact Or.inl (hr.symm.trans h1)
+  · exact Or.inr (hr.symm.trans h2)
+  · exact Or.inr (hr.symm.trans h1)
+  · exact Or.inl (hr.symm.trans h2)
+
+/-! ## The census: what saturation forces
+
+A saturated representative uses every ray that some link could use
+(`not_rayInjectiveSaturated_of_linkable`): the fact's, both of every rule's and
+the query's `−add`. Only the query's `R`, which has no colour, can stay free. -/
+
+/-- A link of `Φ`, carried to a representative's raw presentation. -/
+private def linkOver {R : RawConstellation σ} {ρ : Nat → VariablePermutation}
+    (hρ : renameRawConstellation ρ Φ = R) (d : DependencyEdge Φ C) : DependencyEdge R C :=
+  hρ ▸ d.rename Φ C ρ
+
+/-- Carried over, a link keeps its star indices and ray positions. -/
+private theorem linkOver_ends {R : RawConstellation σ} {ρ : Nat → VariablePermutation}
+    (hρ : renameRawConstellation ρ Φ = R) (d : DependencyEdge Φ C) :
+    (linkOver hρ d).source = d.source ∧ (linkOver hρ d).target = d.target ∧
+      (linkOver hρ d).left.index.val = d.left.index.val ∧
+      (linkOver hρ d).right.index.val = d.right.index.val := by
+  subst hρ
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **A saturated representative uses every port that a link of `Φ` could use.** -/
+private theorem port_used {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
+    (hsat : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
+    (v : Fin ε.diagram.presentation.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ C)
+    (hd : cond out d.source d.target = ε.diagram.presentation.map.vertex v) :
+    PortIncident ε ⟨v, cond out d.left.index.val d.right.index.val⟩ := by
+  obtain ⟨ρ, hρ⟩ := raw_renaming ε
+  obtain ⟨hs, ht, hl, hr⟩ := linkOver_ends hρ d
+  refine Classical.byContradiction fun hfree =>
+    not_rayInjectiveSaturated_of_linkable ε hi v out (linkOver hρ d) ?_ ?_ hsat
+  · rw [hs, ht]
+    exact hd
+  · rw [hl, hr]
+    exact hfree
+
+/-- Every positive ray is used: the fact's could link a new rule's `−add`, and a
+rule's `+add` too. -/
+private theorem plus_used {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
+    (hsat : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
+    (v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hv : ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1) :
+    PortIncident ε ⟨v, plusPos (ε.diagram.presentation.map.vertex v)⟩ := by
+  rcases hv with hv | hv
+  · rw [hv]
+    exact port_used hi hsat v true baseLink hv.symm
+  · rw [hv]
+    exact port_used hi hsat v true recursiveLink hv.symm
+
+/-- Every negative ray is used: a rule's `−add` could link a new fact, and the
+query's a new rule's `+add`. -/
+private theorem minus_used {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
+    (hsat : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
+    (w : Fin ε.diagram.presentation.graph.vertexCount)
+    (hw : ε.diagram.presentation.map.vertex w = 1 ∨ ε.diagram.presentation.map.vertex w = 2) :
+    PortIncident ε ⟨w, 0⟩ := by
+  rcases hw with hw | hw
+  · exact port_used hi hsat w false baseLink hw.symm
+  · exact port_used hi hsat w false queryLink hw.symm
+
+/-- **The link at a positive ray** reaches a rule's or the query's `−add`, with
+the same first argument. -/
+private theorem succ_link {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
+    (hsat : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
+    {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
+    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e))
+    (v : Fin ε.diagram.presentation.graph.vertexCount)
+    (hv : ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1) :
+    ∃ w, (ε.diagram.presentation.map.vertex w = 1 ∨ ε.diagram.presentation.map.vertex w = 2) ∧
+      firstVal η ρ v (ε.diagram.presentation.map.vertex v)
+          (plusPos (ε.diagram.presentation.map.vertex v)) =
+        firstVal η ρ w (ε.diagram.presentation.map.vertex w) 0 := by
+  obtain ⟨e, he⟩ := plus_used hi hsat v hv
+  obtain ⟨v', w, -, hw, hl, hf⟩ := link_ends hρ η e (hη e)
+  rcases port_of_used hl he with h | h
+  · have hvv : v = v' := congrArg RayPort.vertex h
+    subst hvv
+    exact ⟨w, hw, hf⟩
+  · exfalso
+    have hvw : v = w := congrArg RayPort.vertex h
+    have hp : plusPos (ε.diagram.presentation.map.vertex v) = 0 := congrArg RayPort.position h
+    subst hvw
+    rcases hw with h' | h' <;> rw [h'] at hp <;> exact absurd hp (by decide)
+
+/-- **The link at a negative ray** comes from the fact's ray or a rule's `+add`,
+with the same first argument. -/
+private theorem pred_link {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
+    (hsat : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
+    {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
+    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e))
+    (w : Fin ε.diagram.presentation.graph.vertexCount)
+    (hw : ε.diagram.presentation.map.vertex w = 1 ∨ ε.diagram.presentation.map.vertex w = 2) :
+    ∃ e v, (ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1) ∧
+      SameUndirectedLink (ε.diagram.presentation.leftPort e) (ε.diagram.presentation.rightPort e)
+        ⟨v, plusPos (ε.diagram.presentation.map.vertex v)⟩ ⟨w, 0⟩ ∧
+      firstVal η ρ v (ε.diagram.presentation.map.vertex v)
+          (plusPos (ε.diagram.presentation.map.vertex v)) =
+        firstVal η ρ w (ε.diagram.presentation.map.vertex w) 0 := by
+  obtain ⟨e, he⟩ := minus_used hi hsat w hw
+  obtain ⟨v, w', hv, hw', hl, hf⟩ := link_ends hρ η e (hη e)
+  rcases port_of_used hl he with h | h
+  · exfalso
+    have hwv : w = v := congrArg RayPort.vertex h
+    have hp : 0 = plusPos (ε.diagram.presentation.map.vertex v) := congrArg RayPort.position h
+    subst hwv
+    rcases hw with h' | h' <;> rw [h'] at hp <;> exact absurd hp (by decide)
+  · have hww : w = w' := congrArg RayPort.vertex h
+    subst hww
+    exact ⟨e, v, hv, hl, hf⟩
+
+/-! ## The census: the chain back from the query -/
+
+/-- A representative has a star at the same indices as `Φ`. -/
+private theorem occurs_iff (ε : DiagramOver (quotientOfRaw Φ) C) (i : Nat) :
+    Occurs ε.raw i ↔ Occurs Φ i := by
+  obtain ⟨ρ, hρ⟩ := raw_renaming ε
+  rw [← hρ]
+  unfold Occurs renameRawConstellation
+  cases Φ i <;> simp
+
+/-- Every vertex carries the fact, the rule or the query. -/
+private theorem label_cases (ε : DiagramOver (quotientOfRaw Φ) C)
+    (v : Fin ε.diagram.presentation.graph.vertexCount) :
+    ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1 ∨
+      ε.diagram.presentation.map.vertex v = 2 := by
+  have hocc := (occurs_iff ε _).mp (ε.diagram.presentation.map.vertexDefined v)
+  by_cases h0 : ε.diagram.presentation.map.vertex v = 0
+  · exact Or.inl h0
+  · by_cases h1 : ε.diagram.presentation.map.vertex v = 1
+    · exact Or.inr (Or.inl h1)
+    · by_cases h2 : ε.diagram.presentation.map.vertex v = 2
+      · exact Or.inr (Or.inr h2)
+      · simp [Occurs, Φ, h0, h1, h2] at hocc
+
+/-- The number of `s` at the head of a scoped term. -/
+private def sDepth {ι : Type} : ScopedTerm σ ι → Nat
+  | .app (.plain 1) args => sDepth (args ⟨0, by decide⟩) + 1
+  | _ => 0
+
+private theorem sDepth_sS {ι : Type} (t : ScopedTerm σ ι) : sDepth (sS t) = sDepth t + 1 := rfl
+
+private theorem sS_inj {ι : Type} {t t' : ScopedTerm σ ι} (h : sS t = sS t') : t = t' :=
+  congrFun (eq_of_heq (ScopedTerm.app.inj h).2) ⟨0, by decide⟩
+
+private theorem sS_ne_zero {ι : Type} (t : ScopedTerm σ ι) : sS t ≠ num 0 := by
+  intro h
+  have hh := (ScopedTerm.app.inj h).1
+  injection hh with h'
+  exact absurd h' (by decide)
+
+/-- A function on a nonempty finite type has a largest value. -/
+private theorem exists_max {n : Nat} (hn : 0 < n) (f : Fin n → Nat) : ∃ v, ∀ w, f w ≤ f v := by
+  induction n with
+  | zero => exact absurd hn (Nat.lt_irrefl 0)
+  | succ k ih =>
+    by_cases hk : k = 0
+    · subst hk
+      refine ⟨⟨0, Nat.zero_lt_one⟩, fun w => ?_⟩
+      have hw : w = ⟨0, Nat.zero_lt_one⟩ := Fin.ext (by have := w.isLt; omega)
+      rw [hw]
+      exact Nat.le_refl _
+    · obtain ⟨v, hv⟩ := ih (Nat.pos_of_ne_zero hk) (fun w => f w.castSucc)
+      by_cases h : f (Fin.last k) ≤ f v.castSucc
+      · refine ⟨v.castSucc, fun w => ?_⟩
+        refine Fin.lastCases ?_ (fun w => ?_) w
+        · exact h
+        · exact hv w
+      · refine ⟨Fin.last k, fun w => ?_⟩
+        refine Fin.lastCases ?_ (fun w => ?_) w
+        · exact Nat.le_refl _
+        · have := hv w
+          omega
+
+/-- **A saturated, correct representative contains the query.** Otherwise every
+positive ray links a rule's `−add`, and along a link between rules `X` gains an
+`s`, so a rule whose `X` has the most would link one whose `X` has more. -/
+private theorem exists_query {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
+    (hsat : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
+    {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
+    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e)) :
+    ∃ q, ε.diagram.presentation.map.vertex q = 2 := by
+  refine Classical.byContradiction fun hnq => ?_
+  have hnq' : ∀ v, ε.diagram.presentation.map.vertex v ≠ 2 := fun v h => hnq ⟨v, h⟩
+  have step : ∀ v, ε.diagram.presentation.map.vertex v = 1 →
+      ∃ w, ε.diagram.presentation.map.vertex w = 1 ∧
+        sDepth (η w ((ρ 1).forward 0)) = sDepth (η v ((ρ 1).forward 0)) + 1 := by
+    intro v hv
+    obtain ⟨w, hw, hf⟩ := succ_link hi hsat hρ η hη v (Or.inr hv)
+    have hw1 := hw.resolve_right (hnq' w)
+    rw [hv, hw1] at hf
+    exact ⟨w, hw1, by rw [← sDepth_sS]; exact congrArg sDepth hf.symm⟩
+  have hn := ε.diagram.connected.1
+  obtain ⟨r, hr⟩ : ∃ r, ε.diagram.presentation.map.vertex r = 1 := by
+    let u : Fin ε.diagram.presentation.graph.vertexCount := ⟨0, hn⟩
+    rcases label_cases ε u with h | h | h
+    · obtain ⟨w, hw, -⟩ := succ_link hi hsat hρ η hη u (Or.inl h)
+      exact ⟨w, hw.resolve_right (hnq' w)⟩
+    · exact ⟨u, h⟩
+    · exact absurd h (hnq' u)
+  let f : Fin ε.diagram.presentation.graph.vertexCount → Nat := fun v =>
+    if ε.diagram.presentation.map.vertex v = 1 then sDepth (η v ((ρ 1).forward 0)) + 1 else 0
+  obtain ⟨m, hm⟩ := exists_max hn f
+  have hfr := hm r
+  have hm1 : ε.diagram.presentation.map.vertex m = 1 := by
+    refine Classical.byContradiction fun h => ?_
+    simp [f, hr, h] at hfr
+  obtain ⟨w, hw, hd⟩ := step m hm1
+  have hfw := hm w
+  simp only [f, hw, hm1, ite_true] at hfw
+  omega
+
+/-- A path fact — rule — rule — query in a representative, linked as in
+Figure 11(b): the fact's ray to the first rule's `−add`, its `+add` to the
+second rule's `−add`, and that rule's `+add` to the query's `−add`. -/
+private structure Chain (ε : DiagramOver (quotientOfRaw Φ) C) where
+  fact : Fin ε.diagram.presentation.graph.vertexCount
+  first : Fin ε.diagram.presentation.graph.vertexCount
+  second : Fin ε.diagram.presentation.graph.vertexCount
+  query : Fin ε.diagram.presentation.graph.vertexCount
+  link₀ : Fin ε.diagram.presentation.graph.edgeCount
+  link₁ : Fin ε.diagram.presentation.graph.edgeCount
+  link₂ : Fin ε.diagram.presentation.graph.edgeCount
+  fact_label : ε.diagram.presentation.map.vertex fact = 0
+  first_label : ε.diagram.presentation.map.vertex first = 1
+  second_label : ε.diagram.presentation.map.vertex second = 1
+  query_label : ε.diagram.presentation.map.vertex query = 2
+  rules_ne : first ≠ second
+  link₀_ports : SameUndirectedLink (ε.diagram.presentation.leftPort link₀)
+    (ε.diagram.presentation.rightPort link₀) ⟨fact, 0⟩ ⟨first, 0⟩
+  link₁_ports : SameUndirectedLink (ε.diagram.presentation.leftPort link₁)
+    (ε.diagram.presentation.rightPort link₁) ⟨first, 1⟩ ⟨second, 0⟩
+  link₂_ports : SameUndirectedLink (ε.diagram.presentation.leftPort link₂)
+    (ε.diagram.presentation.rightPort link₂) ⟨second, 1⟩ ⟨query, 0⟩
+
+/-- **The chain back from the query.** In a saturated, correct representative,
+the query's `−add` links a rule's `+add`, so that rule has `X = 1` (`s(X) = 2`);
+its `−add` links a rule with `X = 0`; and that rule's `−add` links the fact, the
+only positive ray whose first argument can be `0`. -/
+private theorem chain_of_saturated_correct {ε : DiagramOver (quotientOfRaw Φ) C}
+    (hi : DiagramRayInjective ε)
+    (hsat : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
+    {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
+    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e)) : Nonempty (Chain ε) := by
+  obtain ⟨q, hq⟩ := exists_query hi hsat hρ η hη
+  obtain ⟨l₂, r₂, hr₂, h₂, hf₂⟩ := pred_link hi hsat hρ η hη q (Or.inr hq)
+  rw [hq] at hf₂
+  have hr₂1 : ε.diagram.presentation.map.vertex r₂ = 1 := by
+    rcases hr₂ with h | h
+    · rw [h] at hf₂
+      exact absurd hf₂.symm (num_succ_ne_zero 1)
+    · exact h
+  rw [hr₂1] at hf₂ h₂
+  have hX₂ : η r₂ ((ρ 1).forward 0) = num 1 := sS_inj hf₂
+  obtain ⟨l₁, r₁, hr₁, h₁, hf₁⟩ := pred_link hi hsat hρ η hη r₂ (Or.inl hr₂1)
+  rw [hr₂1] at hf₁
+  change _ = η r₂ ((ρ 1).forward 0) at hf₁
+  rw [hX₂] at hf₁
+  have hr₁1 : ε.diagram.presentation.map.vertex r₁ = 1 := by
+    rcases hr₁ with h | h
+    · rw [h] at hf₁
+      exact absurd hf₁.symm (num_succ_ne_zero 0)
+    · exact h
+  rw [hr₁1] at hf₁ h₁
+  have hX₁ : η r₁ ((ρ 1).forward 0) = num 0 := sS_inj hf₁
+  obtain ⟨l₀, f₀, hf₀', h₀, hf₀⟩ := pred_link hi hsat hρ η hη r₁ (Or.inl hr₁1)
+  rw [hr₁1] at hf₀
+  change _ = η r₁ ((ρ 1).forward 0) at hf₀
+  rw [hX₁] at hf₀
+  have hfact : ε.diagram.presentation.map.vertex f₀ = 0 := by
+    rcases hf₀' with h | h
+    · exact h
+    · rw [h] at hf₀
+      exact absurd hf₀ (sS_ne_zero _)
+  rw [hfact] at h₀
+  have hne : r₁ ≠ r₂ := fun h => by
+    rw [h] at hX₁
+    exact num_succ_ne_zero 0 (hX₂.symm.trans hX₁)
+  exact ⟨{
+    fact := f₀, first := r₁, second := r₂, query := q
+    link₀ := l₀, link₁ := l₁, link₂ := l₂
+    fact_label := hfact, first_label := hr₁1, second_label := hr₂1, query_label := hq
+    rules_ne := hne
+    link₀_ports := h₀, link₁_ports := h₁, link₂_ports := h₂ }⟩
+
+/-- **No other link reaches the chain**: every edge at one of its vertices is
+one of its links, since each port it could use there is already used. -/
+private theorem Chain.closed {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
+    {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
+    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e)) (c : Chain ε)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (x : Fin ε.diagram.presentation.graph.vertexCount)
+    (hx : x = c.fact ∨ x = c.first ∨ x = c.second ∨ x = c.query)
+    (he : ε.diagram.presentation.graph.source e = x ∨ ε.diagram.presentation.graph.target e = x) :
+    e = c.link₀ ∨ e = c.link₁ ∨ e = c.link₂ := by
+  obtain ⟨v, w, hv, hw, hl, -⟩ := link_ends hρ η e (hη e)
+  obtain ⟨n, hn⟩ : ∃ n, PortUsedBy ε ⟨x, n⟩ e := by
+    rcases he with he | he
+    · exact ⟨_, Or.inl (by rw [← he]; rfl)⟩
+    · exact ⟨_, Or.inr (by rw [← he]; rfl)⟩
+  have u₀ := used_of_link c.link₀_ports
+  have u₁ := used_of_link c.link₁_ports
+  have u₂ := used_of_link c.link₂_ports
+  rcases port_of_used hl hn with h | h
+  · have hxv : x = v := congrArg RayPort.vertex h
+    have hnv : n = plusPos (ε.diagram.presentation.map.vertex v) := congrArg RayPort.position h
+    subst hxv hnv
+    rcases hx with rfl | rfl | rfl | rfl
+    · rw [c.fact_label] at hn
+      exact Or.inl (hi _ _ _ hn u₀.1)
+    · rw [c.first_label] at hn
+      exact Or.inr (Or.inl (hi _ _ _ hn u₁.1))
+    · rw [c.second_label] at hn
+      exact Or.inr (Or.inr (hi _ _ _ hn u₂.1))
+    · exfalso
+      rw [c.query_label] at hv
+      omega
+  · have hxw : x = w := congrArg RayPort.vertex h
+    have hn0 : n = 0 := congrArg RayPort.position h
+    subst hxw hn0
+    rcases hx with rfl | rfl | rfl | rfl
+    · exfalso
+      rw [c.fact_label] at hw
+      omega
+    · exact Or.inl (hi _ _ _ hn u₀.2)
+    · exact Or.inr (Or.inl (hi _ _ _ hn u₁.2))
+    · exact Or.inr (Or.inr (hi _ _ _ hn u₂.2))
+
+/-- The labels at a link's two ends, added up. -/
+private theorem link_labels {ε : DiagramOver (quotientOfRaw Φ) C}
+    {e : Fin ε.diagram.presentation.graph.edgeCount}
+    {a b : Fin ε.diagram.presentation.graph.vertexCount} {i j : Nat}
+    (h : SameUndirectedLink (ε.diagram.presentation.leftPort e)
+      (ε.diagram.presentation.rightPort e) ⟨a, i⟩ ⟨b, j⟩) :
+    ε.diagram.presentation.map.vertex (ε.diagram.presentation.graph.source e) +
+        ε.diagram.presentation.map.vertex (ε.diagram.presentation.graph.target e) =
+      ε.diagram.presentation.map.vertex a + ε.diagram.presentation.map.vertex b := by
+  rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have hs : ε.diagram.presentation.graph.source e = a := congrArg RayPort.vertex h1
+    have ht : ε.diagram.presentation.graph.target e = b := congrArg RayPort.vertex h2
+    rw [hs, ht]
+  · have hs : ε.diagram.presentation.graph.source e = b := congrArg RayPort.vertex h1
+    have ht : ε.diagram.presentation.graph.target e = a := congrArg RayPort.vertex h2
+    rw [hs, ht, Nat.add_comm]
+
+/-- Figure 11(b)'s diagram, embedded along the chain. -/
+private def Chain.embedding {ε : DiagramOver (quotientOfRaw Φ) C} (c : Chain ε) :
+    DiagramEmbedding δ ε where
+  vertex := {
+    forward := fun t => if t.val = 0 then c.fact else if t.val = 1 then c.first
+      else if t.val = 2 then c.second else c.query
+    injective := by
+      intro t t' h
+      have hl := congrArg ε.diagram.presentation.map.vertex h
+      have k₀ := c.fact_label
+      have k₁ := c.first_label
+      have k₂ := c.second_label
+      have k₃ := c.query_label
+      rcases allVertices t with rfl | rfl | rfl | rfl <;>
+        rcases allVertices t' with rfl | rfl | rfl | rfl
+      all_goals first
+        | rfl
+        | (exfalso; simp +decide at hl; omega)
+        | exact absurd (by simpa +decide using h) c.rules_ne
+        | exact absurd (by simpa +decide using h.symm) c.rules_ne }
+  edge := {
+    forward := fun t => if t.val = 0 then c.link₀ else if t.val = 1 then c.link₁ else c.link₂
+    injective := by
+      intro t t' h
+      have hsum := congrArg (fun e => ε.diagram.presentation.map.vertex
+        (ε.diagram.presentation.graph.source e) +
+          ε.diagram.presentation.map.vertex (ε.diagram.presentation.graph.target e)) h
+      have k₀ := link_labels c.link₀_ports
+      have k₁ := link_labels c.link₁_ports
+      have k₂ := link_labels c.link₂_ports
+      have l₀ := c.fact_label
+      have l₁ := c.first_label
+      have l₂ := c.second_label
+      have l₃ := c.query_label
+      rcases allEdges t with rfl | rfl | rfl <;> rcases allEdges t' with rfl | rfl | rfl
+      all_goals first
+        | rfl
+        | (exfalso; simp +decide at hsum; omega) }
+  starLabel := by
+    intro t
+    rcases allVertices t with rfl | rfl | rfl | rfl
+    · exact c.fact_label.symm
+    · exact c.first_label.symm
+    · exact c.second_label.symm
+    · exact c.query_label.symm
+  rayLink := by
+    intro t
+    rcases allEdges t with rfl | rfl | rfl
+    · exact SameUndirectedLink.symm c.link₀_ports
+    · exact SameUndirectedLink.symm c.link₁_ports
+    · exact SameUndirectedLink.symm c.link₂_ports
+
+/-- **A saturated, correct representative is Figure 11(b)'s diagram**, up to
+isomorphism: the chain embeds it, and no other link reaches the chain. -/
+private theorem iso_of_saturated_correct (ε : DiagramOver (quotientOfRaw Φ) C)
+    (hi : DiagramRayInjective ε)
+    (hsat : RayInjectiveSaturated
+      (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
+    (hc : ε.correct2022) : Nonempty (DiagramOverIsomorphism δ ε) := by
+  obtain ⟨ρ, hρ⟩ := raw_renaming ε
+  obtain ⟨η, hη⟩ := hc
+  obtain ⟨c⟩ := chain_of_saturated_correct hi hsat hρ η hη
+  have hx : ∀ t, c.embedding.vertex.forward t = c.fact ∨ c.embedding.vertex.forward t = c.first ∨
+      c.embedding.vertex.forward t = c.second ∨ c.embedding.vertex.forward t = c.query := by
+    intro t
+    rcases allVertices t with rfl | rfl | rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr (Or.inl rfl))
+    · exact Or.inr (Or.inr (Or.inr rfl))
+  have lift : ∀ e, e = c.link₀ ∨ e = c.link₁ ∨ e = c.link₂ → ∃ t, c.embedding.edge.forward t = e := by
+    rintro e (rfl | rfl | rfl)
+    · exact ⟨(0 : Fin 3), rfl⟩
+    · exact ⟨(1 : Fin 3), rfl⟩
+    · exact ⟨(2 : Fin 3), rfl⟩
+  exact incidence_complete_embedding_is_iso c.embedding
+    (fun t e he => lift e (c.closed hi hρ η hη e _ (hx t) (Or.inl he)))
+    (fun t e he => lift e (c.closed hi hρ η hη e _ (hx t) (Or.inr he)))
+
+/-! ## The census: Figure 11(b)'s diagram is saturated -/
+
+/-- No link uses the query's `R`, which has no colour. -/
+private theorem not_linkKind_R_left (j b : Nat) : ¬ LinkKind 2 1 j b := by
+  unfold LinkKind
+  omega
+
+private theorem not_linkKind_R_right (i a : Nat) : ¬ LinkKind i a 2 1 := by
+  unfold LinkKind
+  omega
+
+/-- In a ray-injective extension of Figure 11(b)'s diagram, every edge whose
+source is an embedded vertex is embedded: a new one would use a free ray there,
+so the query's `R`, which no link uses. -/
+private theorem lift_left (ε : DiagramOver (quotientOfRaw Φ) C) (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε) (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hsrc : ε.diagram.presentation.graph.source e = f.vertex.forward v) :
+    ∃ t, f.edge.forward t = e := by
+  refine Classical.byContradiction fun hnew => ?_
+  have hp := new_left_edge_forces_free_port f hi v e hsrc (fun t h => hnew ⟨t, h⟩)
+  have hq := freePort_eq_query ⟨_, hp⟩
+  have hv : v = (3 : Fin 4) := congrArg RayPort.vertex hq
+  have hpos : (ε.diagram.presentation.map.edge e).left.index.val = 1 :=
+    congrArg RayPort.position hq
+  have hlabel : (ε.diagram.presentation.map.edge e).source = 2 := by
+    rw [ε.diagram.presentation.map.preservesSource e, hsrc, ← f.starLabel v, hv]
+    rfl
+  have hk := link_kind ε e
+  rw [hpos] at hk
+  rw [hlabel] at hk
+  exact not_linkKind_R_left _ _ hk
+
+/-- The same for an edge whose target is an embedded vertex. -/
+private theorem lift_right (ε : DiagramOver (quotientOfRaw Φ) C) (f : DiagramEmbedding δ ε)
+    (hi : DiagramRayInjective ε) (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hdst : ε.diagram.presentation.graph.target e = f.vertex.forward v) :
+    ∃ t, f.edge.forward t = e := by
+  refine Classical.byContradiction fun hnew => ?_
+  have hp := new_right_edge_forces_free_port f hi v e hdst (fun t h => hnew ⟨t, h⟩)
+  have hq := freePort_eq_query ⟨_, hp⟩
+  have hv : v = (3 : Fin 4) := congrArg RayPort.vertex hq
+  have hpos : (ε.diagram.presentation.map.edge e).right.index.val = 1 :=
+    congrArg RayPort.position hq
+  have hlabel : (ε.diagram.presentation.map.edge e).target = 2 := by
+    rw [ε.diagram.presentation.map.preservesTarget e, hdst, ← f.starLabel v, hv]
+    rfl
+  have hk := link_kind ε e
+  rw [hpos] at hk
+  rw [hlabel] at hk
+  exact not_linkKind_R_right _ _ hk
+
+/-- Figure 11(b)'s diagram is ray-injective. -/
+theorem rayInjective : DiagramRayInjective δ := ready.rayInjective
+
+/-- **Figure 11(b)'s diagram is saturated** among ray-injective diagrams: its only
+free ray is the query's `R`, which no link can use, so every ray-injective
+extension of it is an isomorphism. -/
+theorem saturated :
+    RayInjectiveSaturated
+      (⟨sourceDiagramOf δ, rayInjective⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C) := by
+  intro e hext
+  have hextCopy := hext
+  obtain ⟨_, ε, _, he, _⟩ := hext
+  obtain ⟨f⟩ := sourceExtension_all_presentations hextCopy δ ε rfl he
+  have hi : DiagramRayInjective ε := by
+    have h : (sourceDiagramOf ε).rayInjective := by
+      rw [he]
+      exact e.property
+    exact h
+  obtain ⟨iso⟩ := incidence_complete_embedding_is_iso f (lift_left ε f hi) (lift_right ε f hi)
+  change SourceExtension e.val (sourceDiagramOf δ)
+  rw [← he, ← sourceDiagram_eq_of_iso iso]
+  exact sourceExtension_refl _
+
+/-! ## The census and the execution -/
+
+/-- **The census** (ES2022 Example 2.9, on the ray-injective domain): a
+ray-injective class is saturated and correct exactly when it is Figure 11(b)'s
+diagram, the path fact — rule — rule — query. -/
+theorem saturated_correct_iff (d : RayInjectiveDiagram (quotientOfRaw Φ) C) :
+    RayInjectiveSaturated d ∧ d.val.correct2022 ↔ d.val = sourceDiagramOf δ := by
+  constructor
+  · rintro ⟨hs, hc⟩
+    obtain ⟨x, hx⟩ := d
+    induction x using Quotient.inductionOn with
+    | _ ε =>
+      change DiagramRayInjective ε at hx
+      obtain ⟨iso⟩ := iso_of_saturated_correct ε hx hs hc
+      exact (sourceDiagram_eq_of_iso iso).symm
+  · intro h
+    have heq : d = ⟨sourceDiagramOf δ, rayInjective⟩ := Subtype.ext h
+    rw [heq]
+    exact ⟨saturated, correct2022⟩
+
+/-- The one correct saturated class. -/
+def correctSaturated : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C :=
+  ⟨⟨sourceDiagramOf δ, rayInjective⟩, saturated, correct2022⟩
+
+/-- **The execution has exactly one class**: a bijection with `Unit`. -/
+def classesBijectionUnit :
+    IndexBijection Unit (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) where
+  forward := fun _ => correctSaturated
+  backward := fun _ => ()
+  leftInv := fun _ => rfl
+  rightInv := fun d =>
+    Subtype.ext (Subtype.ext ((saturated_correct_iff d.val).mp d.property).symm)
+
+/-- The class's presentation by Figure 11(b)'s diagram and `principal`. -/
+def canonicalPresentation : correctSaturated.Presentation :=
+  ⟨δ, rfl, principal⟩
+
+/-- Its output is `[4]`, up to mutual instances. -/
+theorem canonical_output_equivalent :
+    OutputEquivalent canonicalPresentation.output
+      (fun _ : Unit => (num 4 : ScopedTerm σ (Fin 1))) := by
+  refine ⟨⟨fun _ => (), fun _ => ⟨queryResult, queryResult_free⟩,
+      fun p => Subtype.ext (freePort_eq_query p).symm, fun _ => rfl⟩,
+    ⟨fun _ _ => .var 0 0, fun p => ?_⟩, ⟨fun _ _ => .var (0 : Fin 4) 0, fun _ => ?_⟩⟩
+  · rw [show canonicalPresentation.output p = num 4 from principal_actualisation_eq_four principal p]
+    exact substAcross_num _ 4
+  · rw [show canonicalPresentation.output ⟨queryResult, queryResult_free⟩ = num 4 from
+      principal_actualisation_eq_four principal _]
+    exact substAcross_num _ 4
+
+/-- The numeral `4`, reified, is the source's `4`. -/
+private theorem toSource_num_four {ι : Type} (c : ScopeCode ι) :
+    (num 4 : ScopedTerm σ ι).toSource c = four := by
+  have h0 : (num 0 : ScopedTerm σ ι).toSource c = zero :=
+    congrArg (Term.app (.plain 2)) (funext fun i => Fin.elim0 i)
+  show suc (suc (suc (suc ((num 0 : ScopedTerm σ ι).toSource c)))) = four
+  rw [h0]
+  rfl
+
+/-- The one ray of a one-ray star. -/
+private def unitOrder : IndexBijection (Fin 1) Unit where
+  forward := fun _ => ()
+  backward := fun _ => 0
+  leftInv := fun i => Fin.ext (by have := i.isLt; show 0 = i.val; omega)
+  rightInv := fun _ => rfl
+
+/-- **Each entry of the execution is the star `[4]`**, up to α-equivalence and
+reindexing, whatever hypothesis supplies the principal unifiers. -/
+theorem rayInjectiveExecution_eq_four
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) :
+    rayInjectiveExecution hMGU d = Quotient.mk _ ⟨1, fun _ => four⟩ := by
+  obtain rfl : correctSaturated = d := classesBijectionUnit.rightInv d
+  rw [rayInjectiveExecution_eq hMGU canonicalPresentation]
+  have h := canonical_output_equivalent.variant.outputRawStar_variant
+    canonicalPresentation.diagram.freePortOrder unitOrder (ScopeCode.forFin _) (ScopeCode.forFin 1)
+  have hstar : outputRawStar unitOrder (ScopeCode.forFin 1)
+      (fun _ : Unit => (num 4 : ScopedTerm σ (Fin 1))) = ⟨1, fun _ => four⟩ :=
+    congrArg (Sigma.mk 1) (funext fun _ => toSource_num_four _)
+  rw [hstar] at h
+  exact Quotient.sound h
+
+/-- **ES2022 Example 2.9's ray-injective execution.** `Φ^{2+2}_N` has exactly
+one correct saturated class, Figure 11(b)'s diagram, and its entry is the star
+`[4]`: the execution is `[4]`, once. -/
+theorem whole_execution :
+    Nonempty (IndexBijection Unit (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C)) ∧
+    ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+      (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C),
+      rayInjectiveExecution hMGU d = Quotient.mk _ ⟨1, fun _ => four⟩ :=
+  ⟨⟨classesBijectionUnit⟩, rayInjectiveExecution_eq_four⟩
 
 end TranscendentalSyntax.SourceStellar.TwoPlusTwo

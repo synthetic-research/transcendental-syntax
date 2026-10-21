@@ -1,28 +1,35 @@
 import TranscendentalSyntax.ConstellationIdentity
 import TranscendentalSyntax.DiagramAdmissibility
+import TranscendentalSyntax.EquationInvariance
 import TranscendentalSyntax.RayDuality
 
 /-!
 # Transporting diagrams across equivalent presentations
 
-#135, gate 2 (first part). An equivalence of presentations
-(`RawConstellation.PresentationEquiv`) changes three things: the indices of the
-star occurrences, the order of each star's rays, and each star's variables. A
-diagram over one presentation is transported to the other:
+#135, gate 2 (structural part, free ports and correctness). An equivalence of
+presentations (`RawConstellation.PresentationEquiv`) changes three things: the
+indices of the star occurrences, the order of each star's rays, and each star's
+variables. A diagram over one presentation is transported to the other:
 - a ray moves to the corresponding occurrence and position, and its value is
   renamed by its star's permutation (`PresentationEquiv.ray_value`);
-- a dependency edge keeps its duality certificate, because duality is invariant
-  under renaming each side (`dual_rename`);
+- a dependency edge is transported with a duality certificate for its renamed
+  rays, because duality is invariant under renaming each side (`dual_rename`);
 - a graph homomorphism keeps its graph, with each vertex label moved by the
   occurrence bijection;
 - a port moves by its star's ray bijection, injectively on ray positions
   (`PresentationEquiv.port_injective`). So the simple ray-link condition
   (`PresentationEquiv.simpleRayLinks_presentation`) and ray-injectivity
-  (`DiagramOver.transport_rayInjective`) are transported.
+  (`DiagramOver.transport_rayInjective`) are transported;
+- a transported diagram's equations are the original ones, with each vertex's
+  variables renamed by its star's permutation
+  (`DiagramOver.transport_underlyingEquation`), so correctness is transported
+  both ways (`DiagramOver.transport_correct2022_iff`);
+- a port is available exactly when its position is below its star's number of
+  rays (`DiagramOver.portAvailable_iff`), and the free ports of a diagram and of
+  its transport correspond one to one (`DiagramOver.transportFreePortBijection`).
 
-This is the structural part of gate 2. Free ports, correctness, actualisation,
-extension and saturation, and coherence under composition, follow in later
-parts.
+Actualisation is transported in `PresentationActualisation`. Extension and
+saturation, and coherence under composition, are later parts of gate 2.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -82,8 +89,9 @@ theorem ray_value {i : Nat} (r : IndexedRay Φ i) :
   rw [r.value_eq]
   exact ((e.star r.occurrence).maps r.position).symm
 
-/-- A **dependency edge, transported**, with its duality certificate: both rays
-are renamed by their own stars' permutations (`dual_rename`). -/
+/-- A **dependency edge, transported**, with a duality certificate for the
+renamed rays: both rays are renamed by their own stars' permutations
+(`dual_rename`). -/
 def edge (d : DependencyEdge Φ A) : DependencyEdge Φ' A where
   source := (e.occurrence.forward d.left.occurrence).val
   target := (e.occurrence.forward d.right.occurrence).val
@@ -249,5 +257,156 @@ theorem DiagramOver.transport_rayInjective {σ : Signature} {Ψ : Constellation 
       ((pl g).symm.trans (hg.trans (hf.symm.trans (pr f))))))
   · exact h _ f g (Or.inr rfl) (Or.inr (e.port_injective _ (hr g) (hr f)
       ((pr g).symm.trans (hg.trans (hf.symm.trans (pr f))))))
+
+/-! ## Equations and correctness -/
+
+namespace RawConstellation.PresentationEquiv
+
+variable {σ : Signature} {Φ Φ' : RawConstellation σ} {A : Bool → Nat → Prop}
+  (e : PresentationEquiv Φ Φ')
+
+/-- The permutation of the star at each vertex. -/
+def vertexPermutation {g : FiniteMultigraph} (m : GraphHomomorphism Φ A g)
+    (v : Fin g.vertexCount) : VariablePermutation :=
+  (e.star (vertexOccurrence m v)).permutation
+
+private theorem permutation_congr {o o' : Φ.Occurrence} (h : o = o') :
+    (e.star o).permutation = (e.star o').permutation := by
+  subst h
+  rfl
+
+end RawConstellation.PresentationEquiv
+
+section Diagrams
+
+variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+  (δ : DiagramOver Ψ A) {Φ' : RawConstellation σ} (e : δ.raw.PresentationEquiv Φ')
+
+/-- **A transported diagram's equations are the original ones, renamed at each
+vertex by its star's permutation.** -/
+theorem DiagramOver.transport_underlyingEquation
+    (f : Fin δ.diagram.presentation.graph.edgeCount) :
+    (δ.transport e).underlyingEquation f =
+      ScopedEquation.renameLocal (e.vertexPermutation δ.diagram.presentation.map)
+        (δ.underlyingEquation f) := by
+  have hs : (δ.diagram.presentation.map.edge f).left.occurrence =
+      RawConstellation.PresentationEquiv.vertexOccurrence δ.diagram.presentation.map
+        (δ.diagram.presentation.graph.source f) :=
+    Subtype.ext (δ.diagram.presentation.map.preservesSource f)
+  have ht : (δ.diagram.presentation.map.edge f).right.occurrence =
+      RawConstellation.PresentationEquiv.vertexOccurrence δ.diagram.presentation.map
+        (δ.diagram.presentation.graph.target f) :=
+    Subtype.ext (δ.diagram.presentation.map.preservesTarget f)
+  change (⟨ScopedTerm.fromTerm (δ.diagram.presentation.graph.source f)
+        (Term.underlying (e.ray (δ.diagram.presentation.map.edge f).left).value),
+      ScopedTerm.fromTerm (δ.diagram.presentation.graph.target f)
+        (Term.underlying (e.ray (δ.diagram.presentation.map.edge f).right).value)⟩ :
+        ScopedEquation σ _) =
+    ⟨ScopedTerm.renameLocal _ (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source f)
+        (Term.underlying (δ.diagram.presentation.map.edge f).left.value)),
+      ScopedTerm.renameLocal _ (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target f)
+        (Term.underlying (δ.diagram.presentation.map.edge f).right.value))⟩
+  rw [e.ray_value, e.ray_value, Term.underlying_rename, Term.underlying_rename,
+    ScopedTerm.renameLocal_fromTerm, ScopedTerm.renameLocal_fromTerm]
+  unfold RawConstellation.PresentationEquiv.vertexPermutation
+  rw [← e.permutation_congr hs, ← e.permutation_congr ht]
+
+/-- **Correctness is transported** (ES2022 Def 2.23): renaming each vertex's
+variables neither creates nor destroys a solution
+(`ScopedEquation.familySolvable_renameLocal_iff`). -/
+theorem DiagramOver.transport_correct2022_iff :
+    (δ.transport e).correct2022 ↔ δ.correct2022 := by
+  change ScopedEquation.FamilySolvable (δ.transport e).underlyingEquation ↔
+    ScopedEquation.FamilySolvable δ.underlyingEquation
+  rw [show (δ.transport e).underlyingEquation =
+      fun f => ScopedEquation.renameLocal (e.vertexPermutation δ.diagram.presentation.map)
+        (δ.underlyingEquation f) from funext (δ.transport_underlyingEquation e)]
+  exact ScopedEquation.familySolvable_renameLocal_iff _ _
+
+end Diagrams
+
+/-! ## Free ports -/
+
+section FreePorts
+
+variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+  (δ : DiagramOver Ψ A) {Φ' : RawConstellation σ} (e : δ.raw.PresentationEquiv Φ')
+
+/-- A port is available exactly when its position is below the number of rays
+of its vertex's star. -/
+theorem DiagramOver.portAvailable_iff (p : RayPort δ.diagram.presentation.graph) :
+    PortAvailable δ p ↔ p.position <
+      (δ.raw.starAt (RawConstellation.PresentationEquiv.vertexOccurrence
+        δ.diagram.presentation.map p.vertex)).1 := by
+  have hΨ : Ψ (δ.diagram.presentation.map.vertex p.vertex) =
+      quotientOfRaw δ.raw (δ.diagram.presentation.map.vertex p.vertex) :=
+    congrFun δ.identifies.symm _
+  constructor
+  · rintro ⟨s, hs, hlt⟩
+    rw [hΨ] at hs
+    obtain ⟨x, hx, rfl⟩ := Option.map_eq_some_iff.mp hs
+    have hget : δ.raw.starAt (RawConstellation.PresentationEquiv.vertexOccurrence
+        δ.diagram.presentation.map p.vertex) = x := Option.get_of_eq_some _ hx
+    rw [hget]
+    exact hlt
+  · intro h
+    exact ⟨_, hΨ.trans (Option.map_eq_some_iff.mpr
+      ⟨_, Option.eq_some_of_isSome (δ.diagram.presentation.map.vertexDefined p.vertex), rfl⟩), h⟩
+
+private theorem port_available {p : RayPort δ.diagram.presentation.graph}
+    (hp : PortAvailable δ p) :
+    PortAvailable (δ.transport e) (e.port δ.diagram.presentation p) := by
+  refine ((δ.transport e).portAvailable_iff _).mpr ?_
+  unfold RawConstellation.PresentationEquiv.port
+  rw [dite_eq_left ((δ.portAvailable_iff p).mp hp)]
+  exact Fin.isLt _
+
+/-- A port of the transported diagram, moved back. -/
+private def unport (q : RayPort (δ.transport e).diagram.presentation.graph)
+    (hq : PortAvailable (δ.transport e) q) : RayPort δ.diagram.presentation.graph :=
+  ⟨q.vertex, ((e.star (RawConstellation.PresentationEquiv.vertexOccurrence
+    δ.diagram.presentation.map q.vertex)).rays.backward
+      ⟨q.position, ((δ.transport e).portAvailable_iff q).mp hq⟩).val⟩
+
+private theorem port_unport (q : RayPort (δ.transport e).diagram.presentation.graph)
+    (hq : PortAvailable (δ.transport e) q) :
+    e.port δ.diagram.presentation (unport δ e q hq) = q := by
+  obtain ⟨v, k⟩ := q
+  unfold RawConstellation.PresentationEquiv.port unport
+  dsimp only
+  rw [dite_eq_left (Fin.isLt _), (e.star _).rays.rightInv]
+  rfl
+
+private theorem unport_port (p : RayPort δ.diagram.presentation.graph)
+    (hp : PortAvailable δ p) : unport δ e (e.port _ p) (port_available δ e hp) = p :=
+  e.port_injective δ.diagram.presentation (Fin.isLt _) ((δ.portAvailable_iff p).mp hp)
+    (port_unport δ e _ _)
+
+/-- **The free ports correspond** across the transport (ES2022 Notation 2.18): a
+free port moves to a free port, and back. -/
+def DiagramOver.transportFreePortBijection :
+    IndexBijection {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
+      {q : RayPort (δ.transport e).diagram.presentation.graph // FreePort (δ.transport e) q} where
+  forward p := ⟨e.port δ.diagram.presentation p.val, by
+    have hlt := (δ.portAvailable_iff p.val).mp p.property.1
+    refine ⟨port_available δ e p.property.1, ?_⟩
+    rintro ⟨f, hf | hf⟩
+    · exact p.property.2 ⟨f, Or.inl (e.port_injective δ.diagram.presentation
+        (RawConstellation.PresentationEquiv.leftPort_lt δ.diagram.presentation f) hlt
+        ((e.leftPort_presentation δ.diagram.presentation f).symm.trans hf))⟩
+    · exact p.property.2 ⟨f, Or.inr (e.port_injective δ.diagram.presentation
+        (RawConstellation.PresentationEquiv.rightPort_lt δ.diagram.presentation f) hlt
+        ((e.rightPort_presentation δ.diagram.presentation f).symm.trans hf))⟩⟩
+  backward q := ⟨unport δ e q.val q.property.1, by
+    refine ⟨(δ.portAvailable_iff _).mpr (Fin.isLt _), ?_⟩
+    rintro ⟨f, hf | hf⟩
+    · exact q.property.2 ⟨f, Or.inl ((e.leftPort_presentation _ f).trans
+        ((congrArg (e.port _) hf).trans (port_unport δ e _ _)))⟩
+    · exact q.property.2 ⟨f, Or.inr ((e.rightPort_presentation _ f).trans
+        ((congrArg (e.port _) hf).trans (port_unport δ e _ _)))⟩⟩
+  leftInv p := Subtype.ext (unport_port δ e p.val p.property.1)
+  rightInv q := Subtype.ext (port_unport δ e q.val q.property.1)
+
+end FreePorts
 
 end TranscendentalSyntax.SourceStellar

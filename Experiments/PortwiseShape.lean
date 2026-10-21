@@ -10,7 +10,10 @@ time, and so forget which rays share a variable:
   for each position;
 - the **portwise shape** (`portwiseShape`), which renames every variable of
   each ray to `0`. It respects per-ray α-equivalence
-  (`portwiseShape_eq_of_perRayAlphaEq`).
+  (`portwiseShape_eq_of_perRayAlphaEq`), but it also forgets which arguments of
+  one ray share a variable: `[p(X, X)]` and `[p(X, Y)]` have the same shape
+  (`portwiseShape_aliased`) but are not per-ray α-equivalent
+  (`aliased_not_perRayAlphaEq`).
 
 Neither is α-equivalence (ES2022 Convention 2.5, thesis §48.12), which renames a
 star with one permutation shared by all its rays (`AlphaEq`), so it keeps the
@@ -77,6 +80,40 @@ private def swap01 : VariablePermutation where
   backward x := if x = 0 then 1 else if x = 1 then 0 else x
   leftInv x := by by_cases h0 : x = 0 <;> by_cases h1 : x = 1 <;> simp_all
   rightInv x := by by_cases h0 : x = 0 <;> by_cases h1 : x = 1 <;> simp_all
+
+/-! ## Sharing within one ray -/
+
+/-- One binary symbol `p`. -/
+private def τ : Signature where
+  arity := fun _ => 2
+  colourable := fun _ => False
+
+/-- `[p(X, X)]`: one ray whose two arguments share a variable. -/
+def aliased : Star τ 1 := fun _ => .app (.plain 0) (fun _ => .var 0)
+
+/-- `[p(X, Y)]`: one ray whose two arguments do not. -/
+def unaliased : Star τ 1 := fun _ => .app (.plain 0) (fun j => .var j.val)
+
+/-- **The portwise shape forgets sharing within a ray too**: `[p(X, X)]` and
+`[p(X, Y)]` both have the shape `[p(0, 0)]`. -/
+theorem portwiseShape_aliased : portwiseShape aliased = portwiseShape unaliased := rfl
+
+/-- **But they are not per-ray α-equivalent**: a permutation cannot send `X` to
+both `X` and `Y`. So the portwise shape is strictly coarser than per-ray
+α-equivalence. -/
+theorem aliased_not_perRayAlphaEq : ¬ PerRayAlphaEq aliased unaliased := by
+  intro h
+  obtain ⟨ρ, hρ⟩ := h 0
+  have hx0 : ρ.forward 0 = 0 := by
+    have := congrFun (eq_of_heq (Term.app.inj hρ).2) ⟨0, by decide⟩
+    injection this
+  have hx1 : ρ.forward 0 = 1 := by
+    have := congrFun (eq_of_heq (Term.app.inj hρ).2) ⟨1, by decide⟩
+    injection this
+  rw [hx0] at hx1
+  cases hx1
+
+/-! ## The two centres -/
 
 /-- **The two centres are per-ray α-equivalent**: `+q(X)` and `+q(Y)` are
 α-equivalent on their own, and the other rays are equal. -/
