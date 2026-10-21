@@ -48,7 +48,7 @@ The original mathematics determines the Lean declarations. No new module imports
 
 This update **preserves** the previously checked non-loop survivor theorem and its limits, but clarifies mathematical ownership:
 
-- `Indexing.lean` now defines generic `IndexIso`, without importing diagram models.
+- `Indexing.lean` now defines generic `IndexBijection`, without importing diagram models.
 - `FusionPositions.lean` owns `FusionRayPositions` (a disjoint union of each star's surviving indexed rays), `FusionPositionSurvives` and `fusionRayPositionsEquiv`. Nothing in this module assumes a diagram or defines a source fusion step.
 - `FusionPorts.lean` imports these generic indices and continues to prove the precise **literal port-survival** condition; its previous theorem names remain available.
 - `FusionStar.lean` preserves `fusionLocalSurvivor_iff_unique_position` and adds the explicit `fusedStarPortIso` between a non-loop selected edge's tagged surviving positions and independently characterized original surviving ray occurrences. It remains an **occurrence-scoped local family**, not a new source star or graph.

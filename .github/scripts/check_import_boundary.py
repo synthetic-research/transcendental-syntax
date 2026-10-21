@@ -12,8 +12,8 @@
 - Every module of a library must be reachable from the library's aggregate
   root (`TranscendentalSyntax.lean`, `Calibration.lean`, `Experiments.lean`),
   because Lake builds, and the axiom audits import, only what a root reaches.
-  FiniteModel and the bridge are exempt; CI builds and audits the bridge
-  separately.
+  Every FiniteModel and bridge module must instead be reachable from
+  BinaryUnifierCorrespondence, which CI builds and audits separately.
 - `docs/module-roles.tsv`, when present, lists every module of the three
   libraries with its role (P, S, C or X) and whether the root imports it
   directly. Each module must live in the library its role names, the root
@@ -154,6 +154,23 @@ def check(repo):
             for name in scan(module):
                 if is_finite(name) or is_bridge(name) or any(within(name, f) for f in forbidden):
                     report(module, f"{library} module imports {name}")
+
+    # The separate bridge build must reach every retained binary unifier module.
+    bridge_root = pkg / "BinaryUnifierCorrespondence.lean"
+    bridge_members = set(finite_dir.rglob("*.lean")) | set(pkg.glob("BinaryUnifier*.lean"))
+    seen, stack = set(), [bridge_root]
+    while stack:
+        path = stack.pop()
+        if path in seen or not path.exists():
+            continue
+        seen.add(path)
+        for name in scan(path):
+            target = repo / (name.replace(".", "/") + ".lean")
+            if target in bridge_members:
+                stack.append(target)
+    for module in sorted(bridge_members - seen):
+        report(module, "not reachable from TranscendentalSyntax.BinaryUnifierCorrespondence, "
+               "so it is neither built nor audited")
 
     for library in PROJECT_ROOTS:
         root, directory = repo / f"{library}.lean", repo / library

@@ -1,62 +1,20 @@
 # Study 21 — Fuel-free executable first-order unification
 
-## Result
+`TotalExecutableUnifier.solve` is a certified, fuel-free executable
+unifier for finite lists of equations over a binary free first-order term
+algebra (variables, atoms and pairs). It requires decidable equality on
+atom symbols and returns `TotalUnification.Result`: either a principal
+unification derivation certificate or a proof of impossibility.
 
-`TotalExecutableUnifier.solve` is a **fuel-free, executable,
-proof-producing** unifier for finite lists of equations between free
-first-order terms (variables, atoms and binary pairs). It requires
-only decidable equality for the atom symbols. There is no inconclusive
-outcome or user-supplied computation budget.
+`RecursiveUnification.decideBounded` terminates by a well-founded rank
+on active variables, term weight and orientation. The public solver uses
+`TotalExecutableUnifier.systemBound` and `systemBound_sound` to supply
+a verified finite variable bound.
 
-The two results have independent mathematical evidence:
-`solved μ certificate` carries a derivation proving the output is
-a most-general unifier; `impossible refutation` carries a proof
-that no substitution solves the equations.
-`TotalExecutableResults.solve_sound` establishes the guarantee.
+The independently built and audited `BinaryUnifierCorrespondence` bridge
+uses this solver to establish principal unifier existence for every solvable
+source-scoped single equation, for any signature. This is not a theorem
+about unrestricted stellar execution or fusion.
 
-## How termination is enforced
-
-`RecursiveUnification.decideBounded` uses `termination_by` on
-the previously proved lexicographic rank: distinct live variable
-count, total term weight, and a head-orientation bit. Every recursive
-reduction has a strictly decreasing rank certificate. Substitution
-may increase term size, but it strictly reduces the count of active
-variables.
-
-`TotalExecutableUnifier.systemBound` computes a finite upper bound
-on all variable indices. `systemBound_sound` establishes its
-correctness. The public `solve` function passes the computed bound
-and proof internally. The superseded noncomputable witness-search
-experiment has been deleted.
-
-## Runtime regression tests
-
-`TotalExecutableExamples.lean` evaluates the actual solver
-using `#eval` under Lean 4.24.0:
-
-| Example | Result |
-| --- | --- |
-| Empty system | Solved |
-| `X₀ = atom 4` | Solved |
-| `atom 4 = atom 5` | Impossible |
-| `X₀ = pair(X₀, atom 7)` | Impossible |
-| Compatible pair equation | Solved |
-| `X₀ = atom 4, X₀ = atom 5` | Impossible |
-
-The computed first three substitution entries for the simple
-successful example are `[atom 4, var 1, var 2]`.
-
-## Stellar consequences
-
-`TotalStellarUnification` applies the executable solver to compiled
-occurrence-scoped link equations. Under `WellFormedLinks`, a
-successful outcome yields a principal link solution whose indexed
-free-ray observations factor uniformly through one global
-substitution. An impossible outcome refutes `JointlyCorrect`.
-
-The remaining research is canonical **stellar actualisation**:
-equivalence under principal-unifier renaming, residual ordering or
-multiset interpretation, indexed execution-witness multiplicity,
-and extension beyond the restricted finite free-term fragment.
-A closed-form computational complexity bound is still open, but
-no longer blocks executable unification.
+The removed `TotalExecutableResults`, `TotalStellarUnification` and
+`TotalExecutableExamples` are historical: [commit `9308316`](https://github.com/synthetic-research/transcendental-syntax/tree/9308316/TranscendentalSyntax/FiniteModel).

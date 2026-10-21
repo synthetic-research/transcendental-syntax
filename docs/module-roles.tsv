@@ -14,8 +14,8 @@ TranscendentalSyntax.BinaryUnifierGrammar	S
 TranscendentalSyntax.BinaryUnifierReflection	S
 TranscendentalSyntax.BinaryUnifierCorrespondence	P
 TranscendentalSyntax.CanonicalPortDecoder	S
-TranscendentalSyntax.CanonicalResidualConstellation	S
-TranscendentalSyntax.CanonicalSourceRayMembership	S
+TranscendentalSyntax.ContractionFusedRays	S
+TranscendentalSyntax.ContractionActualisation	P	root
 TranscendentalSyntax.ContractionCorrectness	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
@@ -30,6 +30,7 @@ TranscendentalSyntax.ContractionRayInjectivity	P	root
 TranscendentalSyntax.ContractionResidual	P	root
 TranscendentalSyntax.ContractionResidualEdges	S
 TranscendentalSyntax.ContractionCarrierFreeRays	S
+TranscendentalSyntax.ContractionSequence	P	root
 TranscendentalSyntax.ContractionStep	P	root
 TranscendentalSyntax.ContractionThesisUpdate	P	root
 TranscendentalSyntax.ContractionTwoStep	P	root
@@ -42,10 +43,12 @@ TranscendentalSyntax.Diagrams	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
+TranscendentalSyntax.Execution	P	root
 TranscendentalSyntax.ExternalGroundJointObservation	P	root
 TranscendentalSyntax.ExternalOpenPairObservations	P	root
 TranscendentalSyntax.FinitePrincipalMGUExistence	P	root
 TranscendentalSyntax.FreeRays	P	root
+TranscendentalSyntax.ContractionScopes	S
 TranscendentalSyntax.FusionCanonical	S
 TranscendentalSyntax.FusionFinPositions	S
 TranscendentalSyntax.FusionLoop	P	root
@@ -55,21 +58,17 @@ TranscendentalSyntax.FusionStar	P	root
 TranscendentalSyntax.Indexing	S
 TranscendentalSyntax.NullaryPrincipalUnification	P	root
 TranscendentalSyntax.ObjectiveFragment	P	root
-TranscendentalSyntax.ObjectiveFusionSolvability	S
-TranscendentalSyntax.Paper2022ActualisationValueBridge	S
+TranscendentalSyntax.ContractionRemainder	S
+TranscendentalSyntax.ContractionFreePortValues	S
 TranscendentalSyntax.ContractionPortDecoder	S
-TranscendentalSyntax.Paper2022FusedFreeActualisation	S
 TranscendentalSyntax.ContractionDescent	S
 TranscendentalSyntax.PermissiveSaturation	P	root
 TranscendentalSyntax.PolaritySubstitution	P	root
 TranscendentalSyntax.PrincipalActualisationObservations	P	root
 TranscendentalSyntax.PrincipalOutsideRenaming	P	root
-TranscendentalSyntax.PrincipalRayErasureProvenance	S
 TranscendentalSyntax.PrincipalUnification	P	root
 TranscendentalSyntax.RayDuality	P	root
 TranscendentalSyntax.RayInjectiveSaturation	P	root
-TranscendentalSyntax.RetainedEdgeFusionMembership	S
-TranscendentalSyntax.RetainedEdgeOldRayValues	S
 TranscendentalSyntax.ScopedElementaryUnification	P	root
 TranscendentalSyntax.ScopedGroundUnification	P	root
 TranscendentalSyntax.ScopedReification	S
@@ -77,10 +76,12 @@ TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
+Calibration.ContractionRun	C
 Calibration.ContractionSourceLabels	C
 Calibration.DerivedStageDiagram	C
 Calibration.DualitySubstitutionCounterexample	C
 Calibration.Examples	C
+Calibration.ExecutionMultiplicity	C
 Calibration.ExternalOpenPairFixture	C
 Calibration.HyperexecutionSelectionGate	C
 Calibration.MatchableVsExecutable	C
@@ -94,6 +95,8 @@ Calibration.RepeatedOccurrenceFreeRays	C
 Calibration.SaturationExamples	C
 Calibration.SpaceToSpacePair	C
 Calibration.StageTwoResidual	C
+Calibration.ThesisUpdateRepeatedPath	C
+Calibration.TwoPlusTwo	C
 Experiments.ActiveColourErasure	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
@@ -134,3 +137,13 @@ TranscendentalSyntax.TrackBTemplateQualifiedFibre	S	root
 TranscendentalSyntax.TrackBTemplateFreeCorrespondence	S	root
 TranscendentalSyntax.TrackBSourceIndexOrbit	S	root
 TranscendentalSyntax.TrackBRepresentativeActualisation	S	root
+TranscendentalSyntax.TrackBOrbitObserverDescent	S	root
+TranscendentalSyntax.TrackBSourceContextSwap	S	root
+TranscendentalSyntax.TrackBContextEquivariance	S	root
+TranscendentalSyntax.TrackBContextActualisation	S	root
+TranscendentalSyntax.TrackBContextExtensionEquivariance	S	root
+TranscendentalSyntax.TrackBQuotientSourcePermutation	S	root
+TranscendentalSyntax.TrackBRestrictedSaturationPermutation	S	root
+TranscendentalSyntax.TrackBTemplateSaturationPermutation	S	root
+TranscendentalSyntax.TrackBQuotientOutputEquivariance	S	root
+TranscendentalSyntax.TrackBFreeRayOccurrenceQuotient	S	root

@@ -34,7 +34,7 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `ContractionFinIndexTotal` | **Proven unconditional** finite graph numerical reindexing, with non-loop vertex merge and self-loop vertex bijection; `contractToFinite_connected` | `ContractionReindex`, `FusionFinPositions` |
 | `RayLinkInterpretations` | Comparison of template-indexed and diagram-occurrence-indexed simple ray-link graphs; source-admissibility identity audit | `Diagrams` |
 | `DiagramRenaming` | Transport of indexed rays, dependency edges, and diagram presentations | `Diagrams` |
-| `Indexing` | Generic invertible index maps (`IndexIso`) independent of graph and fusion semantics | — |
+| `Indexing` | Generic invertible index maps (`IndexBijection`) independent of graph and fusion semantics | — |
 | `DiagramIsomorphism` | Labelled undirected graph isomorphism and fixed-presentation classes | `DiagramRenaming`, `Indexing` |
 | `DiagramClassRenaming` | Renaming operation on *fixed raw* diagram-isomorphism classes | `DiagramIsomorphism` |
 | `DiagramQuotient` | Combined graph and raw-α representative quotient `SourceDiagram` | `ConstellationQuotient`, `DiagramIsomorphism` |
@@ -62,7 +62,7 @@ The mathematical declaration namespace `TranscendentalSyntax.SourceStellar` and 
 | `ScopedReification` | Lean-core injective `Fin n × Nat → Nat` variable code, coloured scoped-term-to-source-term reification and erasure invariance | `UnderlyingEquations` |
 | `FusionPorts` | Source ray-port survival under a candidate contraction, literal residual trace iff safety, and 2020 ray-injectivity sufficiency | `RayInjectivity`, `FusionPositions` |
 | `Actualisation` | Principal whole-problem solution, exact free-ray output index, witnessed coloured residuals, universal instance property, and sequential/composed principal fusion equality on free-ray terms | `Fusion`, `FreeRays` |
-| `FusionStar` | Non-loop local fused-star ray family and explicit `IndexIso` to original local surviving ray ports; coloured substitution composition; restricted port trace | `Actualisation`, `FusionPorts` |
+| `FusionStar` | Non-loop local fused-star ray family and explicit `IndexBijection` to original local surviving ray ports; coloured substitution composition; restricted port trace | `Actualisation`, `FusionPorts` |
 | `FusionLoop` | Separate single-star two-ray deletion for a selected self-loop; source ray-count equality, distinct selected positions, survivor isomorphism and coloured substitution composition | `FusionStar`, `ContractionIncidence` |
 | `FusionRawStar` | Source `RawStar σ` constructors from checked scoped fusion terms, given explicit finite-index and name-code certificates; reified substitution-composition theorems | `ScopedReification`, `FusionLoop` |
 | `FusionConstellation` | Candidate raw and quotient constellations containing actual fused `RawStar`, with old source templates preserved under +1 shift | `FusionRawStar`, `ContractionFreshIndex` |
