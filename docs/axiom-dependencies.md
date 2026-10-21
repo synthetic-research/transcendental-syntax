@@ -26,9 +26,13 @@ The output is tab-delimited UTF-8 with a header:
 module<TAB>declaration<TAB>axioms
 ```
 
-Each declaration has **one row**. The third column contains a comma-separated
+Each distinct declaration name has **one row**. Repeated generated helper names
+listed by multiple imported module tables are deduplicated. The third column
+contains a comma-separated
 list of all its transitive axioms as reported by Lean's `collectAxioms`, or
-an empty string if none. The first column is the declaration's *owning module*.
+an empty string if none. The first column identifies the **first imported module
+table listing the declaration**, usually its defining module; a generated helper
+listed by several modules does not necessarily have an unambiguous owner.
 Primary/supporting `TranscendentalSyntax` declarations, Calibration,
 Experiments, `BinaryUnifier*`, and the retained `FiniteModel` dependency
 modules are included. Standard Lean declarations are traversed as needed but
@@ -40,6 +44,8 @@ do not have their own rows.
   `collectAxioms` for that declaration under this kernel/environment.
   It does **not** mean the theorem is foundation-free, executable, or
   semantically adequate for transcendental syntax.
+- Counts cover distinct Lean declaration **names**, including automatically
+  generated auxiliaries; they are not counts of public mathematical theorems.
 - An axiom in a row may enter through *transitive* dependencies; searching
   the declaration's source for `classical`, `Quotient`, `funext`, or
   `noncomputable` is neither a complete nor reliable substitute.
