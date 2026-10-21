@@ -39,10 +39,10 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
-/-- **A contraction step preserves the actualisation**, as mutual instances
-(thesis §49.37). For any principal solutions `θ` before the step and `ν` after
-it, one substitution carries each old output ray to the new one at its port,
-and one carries each new ray back. -/
+/-- **A contraction step preserves the actualisation**, as mutual instances:
+thesis §49.37's lemma, for ES2022's nondeleting step. For any principal
+solutions `θ` before the step and `ν` after it, one substitution carries each
+old output ray to the new one at its port, and one carries each new ray back. -/
 theorem DiagramOver.contractEdge_actualisation_instances
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
