@@ -30,6 +30,8 @@ jobs:
         run: lake env lean --run .github/scripts/CheckImports.lean
       - name: Audit axioms outside the root library
         run: lake env lean --run .github/scripts/CheckAxioms.lean
+      - name: Enforce zero axiom dependencies in constructive one-link experiment
+        run: lake env lean --run .github/scripts/CheckConstructiveOneLink.lean
       - name: Self-test the axiom audit on a planted sorry
         timeout-minutes: 10
         run: |
