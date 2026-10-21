@@ -92,7 +92,9 @@ theorem ScopedTerm.variableSkeleton_subst {V : Type} {θ : V → Nat → ScopedT
   | app head args ih =>
       exact congrArg (ScopedTerm.app head) (funext ih)
 
-private theorem ScopedTerm.subst_constant_eq_skeleton {V : Type} (anchor : V)
+/-- A substitution sending every variable to one variable sends a term to its
+skeleton, with that variable in place of the marker. -/
+theorem ScopedTerm.subst_constant_eq_skeleton {V : Type} (anchor : V)
     (t : ScopedTerm σ V) :
     ScopedTerm.subst (fun _ _ => ScopedTerm.var anchor 0) t =
       ScopedTerm.substAcross (fun (_ : Unit) (_ : Nat) => ScopedTerm.var anchor 0)
