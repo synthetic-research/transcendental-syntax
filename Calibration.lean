@@ -1,4 +1,5 @@
 import Calibration.AlphaCounterexamples
+import Calibration.ContractionRun
 import Calibration.ContractionSourceLabels
 import Calibration.DerivedStageDiagram
 import Calibration.DualitySubstitutionCounterexample

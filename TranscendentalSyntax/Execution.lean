@@ -56,43 +56,66 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-! ## Equivalent outputs -/
 
-/-- Two output families are **equivalent** when a bijection of their
-indices carries each ray to an instance of the corresponding ray, in both
-directions, by one substitution each way. -/
-def OutputEquivalent {ι κ V W : Type}
+/-- Two output families are **equivalent along** a bijection `e` of their
+indices: one substitution carries each ray to an instance at its image, and
+one carries each ray back. -/
+def OutputEquivalentAlong {ι κ V W : Type} (e : IndexIso ι κ)
     (f : ι → ScopedTerm σ V) (g : κ → ScopedTerm σ W) : Prop :=
-  ∃ e : IndexIso ι κ,
-    (∃ μ : V → Nat → ScopedTerm σ W,
+  (∃ μ : V → Nat → ScopedTerm σ W,
       ∀ i, ScopedTerm.substAcross μ (f i) = g (e.forward i)) ∧
     (∃ ν : W → Nat → ScopedTerm σ V,
       ∀ j, ScopedTerm.substAcross ν (g j) = f (e.backward j))
 
-theorem OutputEquivalent.refl {ι V : Type} (f : ι → ScopedTerm σ V) :
-    OutputEquivalent f f :=
-  ⟨IndexIso.identity ι,
-    ⟨fun v x => .var v x, fun i => ScopedTerm.substAcross_var (f i)⟩,
+/-- Two output families are **equivalent** when they are equivalent along some
+bijection of their indices: each ray goes to an instance of the corresponding
+ray, in both directions, by one substitution each way. -/
+def OutputEquivalent {ι κ V W : Type}
+    (f : ι → ScopedTerm σ V) (g : κ → ScopedTerm σ W) : Prop :=
+  ∃ e : IndexIso ι κ, OutputEquivalentAlong e f g
+
+theorem OutputEquivalentAlong.refl {ι V : Type} (f : ι → ScopedTerm σ V) :
+    OutputEquivalentAlong (IndexIso.identity ι) f f :=
+  ⟨⟨fun v x => .var v x, fun i => ScopedTerm.substAcross_var (f i)⟩,
     ⟨fun v x => .var v x, fun i => ScopedTerm.substAcross_var (f i)⟩⟩
 
-theorem OutputEquivalent.symm {ι κ V W : Type}
+theorem OutputEquivalentAlong.symm {ι κ V W : Type} {e : IndexIso ι κ}
     {f : ι → ScopedTerm σ V} {g : κ → ScopedTerm σ W}
-    (h : OutputEquivalent f g) : OutputEquivalent g f := by
-  obtain ⟨e, ⟨μ, hμ⟩, ⟨ν, hν⟩⟩ := h
-  exact ⟨e.symm, ⟨ν, hν⟩, ⟨μ, hμ⟩⟩
+    (h : OutputEquivalentAlong e f g) : OutputEquivalentAlong e.symm g f :=
+  ⟨h.2, h.1⟩
 
-theorem OutputEquivalent.trans {ι κ τ U V W : Type}
+theorem OutputEquivalentAlong.trans {ι κ τ U V W : Type}
+    {e₁ : IndexIso ι κ} {e₂ : IndexIso κ τ}
     {f : ι → ScopedTerm σ U} {g : κ → ScopedTerm σ V}
     {h : τ → ScopedTerm σ W}
-    (hfg : OutputEquivalent f g) (hgh : OutputEquivalent g h) :
-    OutputEquivalent f h := by
-  obtain ⟨e₁, ⟨μ₁, hμ₁⟩, ⟨ν₁, hν₁⟩⟩ := hfg
-  obtain ⟨e₂, ⟨μ₂, hμ₂⟩, ⟨ν₂, hν₂⟩⟩ := hgh
-  refine ⟨e₁.trans e₂,
-    ⟨fun u x => ScopedTerm.substAcross μ₂ (μ₁ u x), fun i => ?_⟩,
+    (hfg : OutputEquivalentAlong e₁ f g) (hgh : OutputEquivalentAlong e₂ g h) :
+    OutputEquivalentAlong (e₁.trans e₂) f h := by
+  obtain ⟨⟨μ₁, hμ₁⟩, ⟨ν₁, hν₁⟩⟩ := hfg
+  obtain ⟨⟨μ₂, hμ₂⟩, ⟨ν₂, hν₂⟩⟩ := hgh
+  refine ⟨⟨fun u x => ScopedTerm.substAcross μ₂ (μ₁ u x), fun i => ?_⟩,
     ⟨fun w x => ScopedTerm.substAcross ν₁ (ν₂ w x), fun k => ?_⟩⟩
   · rw [← ScopedTerm.substAcross_substAcross μ₁ μ₂ (f i), hμ₁ i, hμ₂]
     rfl
   · rw [← ScopedTerm.substAcross_substAcross ν₂ ν₁ (h k), hν₂ k, hν₁]
     rfl
+
+theorem OutputEquivalent.refl {ι V : Type} (f : ι → ScopedTerm σ V) :
+    OutputEquivalent f f :=
+  ⟨_, OutputEquivalentAlong.refl f⟩
+
+theorem OutputEquivalent.symm {ι κ V W : Type}
+    {f : ι → ScopedTerm σ V} {g : κ → ScopedTerm σ W}
+    (h : OutputEquivalent f g) : OutputEquivalent g f :=
+  let ⟨_, he⟩ := h
+  ⟨_, he.symm⟩
+
+theorem OutputEquivalent.trans {ι κ τ U V W : Type}
+    {f : ι → ScopedTerm σ U} {g : κ → ScopedTerm σ V}
+    {h : τ → ScopedTerm σ W}
+    (hfg : OutputEquivalent f g) (hgh : OutputEquivalent g h) :
+    OutputEquivalent f h :=
+  let ⟨_, h₁⟩ := hfg
+  let ⟨_, h₂⟩ := hgh
+  ⟨_, h₁.trans h₂⟩
 
 /-- Two output families are **variants**: a bijection of their indices, and one
 renaming of the variables that occur, injective and shared by every ray,

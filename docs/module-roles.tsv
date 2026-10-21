@@ -30,6 +30,7 @@ TranscendentalSyntax.ContractionRayInjectivity	P	root
 TranscendentalSyntax.ContractionResidual	P	root
 TranscendentalSyntax.ContractionResidualEdges	S
 TranscendentalSyntax.ContractionCarrierFreeRays	S
+TranscendentalSyntax.ContractionSequence	P	root
 TranscendentalSyntax.ContractionStep	P	root
 TranscendentalSyntax.ContractionThesisUpdate	P	root
 TranscendentalSyntax.ContractionTwoStep	P	root
@@ -75,6 +76,7 @@ TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
+Calibration.ContractionRun	C
 Calibration.ContractionSourceLabels	C
 Calibration.DerivedStageDiagram	C
 Calibration.DualitySubstitutionCounterexample	C

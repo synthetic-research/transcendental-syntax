@@ -41,8 +41,9 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-- **A contraction step preserves the actualisation**, as mutual instances:
 thesis §49.37's lemma, for ES2022's nondeleting step. For any principal
-solutions `θ` before the step and `ν` after it, one substitution carries each
-old output ray to the new one at its port, and one carries each new ray back. -/
+solutions `θ` before the step and `ν` after it, the outputs are equivalent
+along `contractEdgeFreePortIso`: one substitution carries each old output ray
+to the new one at its port, and one carries each new ray back. -/
 theorem DiagramOver.contractEdge_actualisation_instances
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -52,16 +53,8 @@ theorem DiagramOver.contractEdge_actualisation_instances
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (θ : δ.PrincipalProblemSolution)
     (ν : (δ.contractEdge hi ho hc e₀ u).PrincipalProblemSolution) :
-    (∃ μ : Fin δ.diagram.presentation.graph.vertexCount → Nat →
-        ScopedTerm σ
-          (Fin (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph.vertexCount),
-      ∀ p, ScopedTerm.substAcross μ (θ.actualisation p) =
-        ν.actualisation ((δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p)) ∧
-    (∃ η : Fin (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph.vertexCount →
-        Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
-      ∀ p, ScopedTerm.substAcross η
-          (ν.actualisation ((δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p)) =
-        θ.actualisation p) := by
+    OutputEquivalentAlong (δ.contractEdgeFreePortIso hi ho hc e₀ u)
+      θ.actualisation ν.actualisation := by
   let g := δ.diagram.presentation.graph
   let indices := g.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
@@ -83,7 +76,7 @@ theorem DiagramOver.contractEdge_actualisation_instances
   have hselected : ScopedTerm.substAcross F (δ.underlyingEquation e₀).lhs =
       ScopedTerm.substAcross F (δ.underlyingEquation e₀).rhs :=
     δ.contractEdgeForward_solves_selected e₀ u
-  constructor
+  refine ⟨?_, ?_⟩
   · -- `ν` after the forward map solves the old equations, so it factors
     -- through `θ`.
     let ζ : Fin g.vertexCount → Nat →
@@ -149,7 +142,9 @@ theorem DiagramOver.contractEdge_actualisation_instances
       obtain ⟨hl, hr⟩ := hedge e
       rw [← hl, ← hr, hGF, hGF]
       exact θ.solves _)
-    refine ⟨η, fun p => ?_⟩
+    refine ⟨η, fun q => ?_⟩
+    obtain ⟨p, rfl⟩ : ∃ p, ports.forward p = q := ⟨ports.backward q, ports.rightInv q⟩
+    rw [ports.leftInv]
     calc ScopedTerm.substAcross η (ν.actualisation (ports.forward p))
         = ScopedTerm.substAcross η (ScopedTerm.substAcross ν.substitution
             (Δ.freeRayTerm (ports.forward p))) := by
@@ -175,11 +170,8 @@ theorem DiagramOver.contractEdge_actualisation_outputEquivalent
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (θ : δ.PrincipalProblemSolution)
     (ν : (δ.contractEdge hi ho hc e₀ u).PrincipalProblemSolution) :
-    OutputEquivalent θ.actualisation ν.actualisation := by
-  obtain ⟨⟨μ, hμ⟩, ⟨η, hη⟩⟩ := δ.contractEdge_actualisation_instances hi ho hc e₀ u θ ν
-  refine ⟨δ.contractEdgeFreePortIso hi ho hc e₀ u, ⟨μ, hμ⟩, ⟨η, fun q => ?_⟩⟩
-  have h := hη ((δ.contractEdgeFreePortIso hi ho hc e₀ u).backward q)
-  rwa [(δ.contractEdgeFreePortIso hi ho hc e₀ u).rightInv] at h
+    OutputEquivalent θ.actualisation ν.actualisation :=
+  ⟨_, δ.contractEdge_actualisation_instances hi ho hc e₀ u θ ν⟩
 
 /-- **A contraction step preserves the actualisation**, as variant outputs
 (`OutputVariant`): the scoped form of the thesis's `⇓δ = ⇓δ′`. -/
