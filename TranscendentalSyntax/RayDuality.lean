@@ -202,4 +202,87 @@ theorem dual_rename_iff {σ : Signature}
     exact h'
   · exact dual_rename A r s ρ τ
 
+/-! ## Duality descends from substitution instances
+
+Once two rays carry selected colours, `Dual` between substitution instances of
+them gives `Dual` between them (`SourceDualDescent.dual_of_subst`). -/
+
+namespace SourceDualDescent
+
+variable {σ : Signature}
+
+theorem rename_subst (ρ : Nat → Nat) (μ : Nat → Term σ) (t : Term σ) :
+    Term.rename ρ (Term.subst μ t) =
+      Term.subst (fun x => Term.rename ρ (μ x)) t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change Term.app head (fun i => Term.rename ρ (Term.subst μ (args i))) =
+        Term.app head (fun i => Term.subst (fun x => Term.rename ρ (μ x)) (args i))
+      apply congrArg (Term.app head)
+      funext i
+      exact ih i
+
+theorem subst_subst (θ μ : Nat → Term σ) (t : Term σ) :
+    Term.subst θ (Term.subst μ t) =
+      Term.subst (fun x => Term.subst θ (μ x)) t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change Term.app head (fun i => Term.subst θ (Term.subst μ (args i))) =
+        Term.app head (fun i => Term.subst (fun x => Term.subst θ (μ x)) (args i))
+      apply congrArg (Term.app head)
+      funext i
+      exact ih i
+
+theorem opposite_subst (ν : Nat → Term σ) (t : Term σ) :
+    Term.opposite (Term.subst ν t) =
+      Term.subst (fun x => Term.opposite (ν x)) (Term.opposite t) := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change
+        Term.app head.opposite
+          (fun i => Term.opposite (Term.subst ν
+            (args (Fin.cast (Head.arity_opposite head) i)))) =
+        Term.app head.opposite
+          (fun i => Term.subst (fun x => Term.opposite (ν x))
+            (Term.opposite (args (Fin.cast (Head.arity_opposite head) i))))
+      apply congrArg (Term.app head.opposite)
+      funext i
+      exact ih _
+
+/-- `Dual` survives undoing a substitution at either endpoint, provided
+the uninstantiated rays still carry selected colours. -/
+theorem dual_of_subst (A : Bool → Nat → Prop) (μ ν : Nat → Term σ)
+    (r s : Term σ) (hr : HasSelectedColour A r) (hs : HasSelectedColour A s)
+    (h : Dual A (Term.subst μ r) (Term.subst ν s)) : Dual A r s := by
+  obtain ⟨_, _, θ, heq⟩ := h
+  let θ' : Nat → Term σ := fun x =>
+    if x % 2 = 0 then Term.subst θ (Term.rename (fun y => 2 * y) (μ (x / 2)))
+    else Term.subst θ (Term.opposite (Term.rename (fun y => 2 * y + 1) (ν (x / 2))))
+  refine ⟨hr, hs, θ', ?_⟩
+  have hl : Term.subst θ' (Term.rename (fun x => 2 * x) r) =
+      Term.subst θ (Term.rename (fun x => 2 * x) (Term.subst μ r)) := by
+    rw [Term.subst_rename, rename_subst, subst_subst]
+    congr 1
+    funext x
+    have h2 : (2 * x) % 2 = 0 := by omega
+    have h3 : (2 * x) / 2 = x := by omega
+    simp only [θ', h2, h3, ite_true]
+  have hr' : Term.subst θ' (Term.opposite (Term.rename (fun x => 2 * x + 1) s)) =
+      Term.subst θ (Term.opposite
+        (Term.rename (fun x => 2 * x + 1) (Term.subst ν s))) := by
+    rw [Term.opposite_rename, Term.subst_rename, rename_subst,
+      opposite_subst, subst_subst]
+    congr 1
+    funext x
+    have h2 : (2 * x + 1) % 2 ≠ 0 := by omega
+    have h3 : (2 * x + 1) / 2 = x := by omega
+    simp only [θ', h2, h3, ite_false]
+  rw [hl, hr']
+  exact heq
+
+end SourceDualDescent
+
 end TranscendentalSyntax.SourceStellar

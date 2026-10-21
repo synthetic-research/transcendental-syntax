@@ -1,3 +1,4 @@
+import TranscendentalSyntax.ExecutedColours
 import TranscendentalSyntax.ExecutionConstellation
 import TranscendentalSyntax.ObjectiveFragment
 
@@ -1001,12 +1002,6 @@ def PrefixRay {τ : Signature} (r : Term τ) : Prop :=
   ∃ (p : Bool) (f : Nat) (hf : τ.colourable f) (args : Fin (τ.arity f) → Term τ),
     r = .app (.colour p f hf) args ∧ ∀ i, PlainTerm (args i)
 
-private theorem plain_no_selectedColour {τ : Signature} {S : Bool → Nat → Prop} {t : Term τ}
-    (h : PlainTerm t) : ¬ HasSelectedColour S t := by
-  induction h with
-  | var x => exact fun h => h
-  | app f args _ ih => exact fun ⟨i, hi⟩ => ih i hi
-
 /-- **With selections closed under `op`, prefix rays have no mixed link**: a
 link for `A ∪ B` between prefix rays joins `c(…)` and `op(c)(…)`, so it is a
 link for `A` or for `B`. -/
@@ -1026,7 +1021,7 @@ theorem prefix_dual_union {τ : Signature} {A B : Bool → Nat → Prop}
   have hrc : A p f ∨ B p f := by
     rcases hcr with hc | ⟨i, hi⟩
     · exact hc
-    · exact (plain_no_selectedColour (hu i) hi).elim
+    · exact (PlainTerm.not_hasSelectedColour (hu i) hi).elim
   rcases hrc with ha | hb
   · exact Or.inl ⟨Or.inl ha, Or.inl (hA p f ha), θ, heq⟩
   · exact Or.inr ⟨Or.inl hb, Or.inl (hB p f hb), θ, heq⟩
