@@ -33,6 +33,14 @@ leaves' `X`.
   and `W` for two distinct variables `V` and `W` (`terminal_freeRays`), as
   `f(Y)` and `Z` are.
 
+- **The thesis's update** (thesis §49.33) cannot take the first step: the
+  untouched right leaf has the `leaf` template, as the contracted left leaf does
+  (`firstStep_templatesShared`). At the second step no other occurrence is left,
+  so its premise `ContractedTemplatesUnshared` holds, and thesis §49.37 holds
+  for it with the run's principal solutions before and after
+  (`secondStep_thesisUpdate_actualisation`). The premise holds there only
+  because no untouched occurrence remains.
+
 The diagram's shape is that of `RepeatedOccurrenceFreeRays`. Its hub
 `[−g(X), −g(Y)]` gives only unifiers that send variables to variables.
 -/
@@ -616,5 +624,83 @@ theorem terminal_freeRays :
     change ScopedTerm.fromTerm _ ((unifierRightSubstitution leaf₁ 0).toSource code) = _
     rw [unifierRight_leaf]
     rfl
+
+/-! ## The thesis's update -/
+
+/-- **The thesis's update cannot take the first step**: the untouched right
+leaf has the `leaf` template, as the contracted left leaf does. -/
+theorem firstStep_templatesShared : ¬ δ.ContractedTemplatesUnshared (0 : Fin 2) :=
+  fun h => (h rightLeaf.val rightLeaf.property.1 rightLeaf.property.2).1 rfl
+
+/-- A scoped term read off a source term has its variables in one scope. -/
+private theorem fromTerm_hasVar {v w : Fin Δ.diagram.presentation.graph.vertexCount} {x : Nat} :
+    ∀ t : Term σ, (ScopedTerm.fromTerm v t).HasVar w x → w = v
+  | .var _, h => h.1.symm
+  | .app _ args, ⟨i, h⟩ => fromTerm_hasVar (args i) h
+
+/-- After the first step, the remaining link runs from the right leaf to the
+fused vertex. -/
+private theorem ends_e₁ : Δ.diagram.presentation.graph.source e₁ = leaf₁ ∧
+    Δ.diagram.presentation.graph.target e₁ = root₁ := by
+  have hl : (Δ.underlyingEquation e₁).lhs.HasVar leaf₁ 0 := by
+    rw [(equation_after e₁).1]
+    exact ⟨⟨0, by decide⟩, rfl, rfl⟩
+  have hr : (Δ.underlyingEquation e₁).rhs.HasVar root₁ 4 := by
+    rw [(equation_after e₁).2]
+    exact ⟨⟨0, by decide⟩, rfl, rfl⟩
+  exact ⟨(fromTerm_hasVar _ hl).symm, (fromTerm_hasVar _ hr).symm⟩
+
+/-- After the first step, only the fused vertex and the right leaf remain. -/
+private theorem vertices_after (w : Fin Δ.diagram.presentation.graph.vertexCount) :
+    w = root₁ ∨ w = leaf₁ := by
+  have hw := indices₁.vertex.leftInv w
+  cases h : indices₁.vertex.forward w with
+  | inr u =>
+      left
+      rw [h] at hw
+      exact hw.symm
+  | inl v =>
+      right
+      have hv : v = rightLeaf := by
+        obtain ⟨v, h0, h1⟩ := v
+        apply Subtype.ext
+        have hlt := v.isLt
+        have hv0 : v.val ≠ 0 := fun hz => h0 (Fin.ext hz)
+        have hv1 : v.val ≠ 1 := fun hz => h1 (Fin.ext hz)
+        change v = (2 : Fin 3)
+        apply Fin.ext
+        change v.val < 3 at hlt
+        change v.val = 2
+        omega
+      rw [h, hv] at hw
+      exact hw.symm
+
+/-- At the second step no other occurrence is left, so none shares a
+contracted template. -/
+private theorem unshared : Δ.ContractedTemplatesUnshared e₁ := by
+  intro v hs ht
+  rcases vertices_after v with rfl | rfl
+  · exact absurd ends_e₁.2.symm ht
+  · exact absurd ends_e₁.1.symm hs
+
+/-- Index 3 is unused after the first step. -/
+private theorem fresh : Δ.raw 3 = none := rfl
+
+/-- **Thesis §49.37 on the thesis's own update, at the second step**
+(`thesisContractEdge_actualisation_instances`): the thesis's update applies
+there, and with the principal solutions before and after the step, its
+actualisation is the one before it, up to mutual instances along the free-port
+bijection. -/
+theorem secondStep_thesisUpdate_actualisation :
+    OutputEquivalentAlong
+      (Δ.thesisContractEdgeFreePortBijection secondStep.ready.rayInjective
+        secondStep.ready.prefixOnly secondStep.ready.correct e₁ unifierRight fresh unshared)
+      principalAfterFirst.actualisation
+      (DiagramOver.PrincipalProblemSolution.ofNoEdges
+        (Δ.thesisContractEdge secondStep.ready.rayInjective secondStep.ready.prefixOnly
+          secondStep.ready.correct e₁ unifierRight fresh unshared)
+        terminal_edgeCount).actualisation :=
+  Δ.thesisContractEdge_actualisation_instances _ _ _ e₁ unifierRight fresh unshared
+    principalAfterFirst _
 
 end TranscendentalSyntax.SourceStellar.ContractionRun
