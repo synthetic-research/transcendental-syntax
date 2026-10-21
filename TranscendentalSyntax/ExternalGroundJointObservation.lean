@@ -178,7 +178,7 @@ def DiagramOver.TwoStepContraction.ExternalGroundJointRealisable
       Nat → ScopedTerm σ Unit,
     ∀ p : δ.GroundFreePort,
       ScopedTerm.substAcross η
-        (r.actualisation (w.freePortIso.forward p.val)) = target p
+        (r.actualisation (w.freePortBijection.forward p.val)) = target p
 
 /-- A ground free-ray observation at the final ACTUAL source diagram
 is FORCED to the canonical original ground value, under ANY external
@@ -195,40 +195,40 @@ theorem DiagramOver.TwoStepContraction.externalGround_forced
        Nat → ScopedTerm σ Unit)
     (p : δ.GroundFreePort) :
     ScopedTerm.substAcross η
-      (r.actualisation (w.freePortIso.forward p.val)) =
+      (r.actualisation (w.freePortBijection.forward p.val)) =
         δ.originalGroundTarget p := by
   obtain ⟨hground, hvalue⟩ :=
     w.ground_free_value p.val p.property
   have hsub :
       ScopedTerm.subst r.substitution
-        (w.finalDiagram.freeRayTerm (w.freePortIso.forward p.val)) =
-      w.finalDiagram.freeRayTerm (w.freePortIso.forward p.val) :=
+        (w.finalDiagram.freeRayTerm (w.freePortBijection.forward p.val)) =
+      w.finalDiagram.freeRayTerm (w.freePortBijection.forward p.val) :=
     ScopedTerm.subst_ground r.substitution _ hground
   have hrground :
       ScopedTerm.Ground
-        (r.actualisation (w.freePortIso.forward p.val)) := by
+        (r.actualisation (w.freePortBijection.forward p.val)) := by
     change ScopedTerm.Ground
       (ScopedTerm.subst r.substitution
-        (w.finalDiagram.freeRayTerm (w.freePortIso.forward p.val)))
+        (w.finalDiagram.freeRayTerm (w.freePortBijection.forward p.val)))
     rw [hsub]
     exact hground
   calc
     ScopedTerm.substAcross η
-      (r.actualisation (w.freePortIso.forward p.val)) =
+      (r.actualisation (w.freePortBijection.forward p.val)) =
         ScopedTerm.fromTerm ()
-          ((r.actualisation (w.freePortIso.forward p.val)).toSource
+          ((r.actualisation (w.freePortBijection.forward p.val)).toSource
             (ScopeCode.forFin
               w.finalDiagram.diagram.presentation.graph.vertexCount)) :=
       ScopedTerm.ground_substAcross_external_reify _ η _ hrground
     _ = ScopedTerm.fromTerm ()
           ((w.finalDiagram.freeRayTerm
-            (w.freePortIso.forward p.val)).toSource
+            (w.freePortBijection.forward p.val)).toSource
             (ScopeCode.forFin
               w.finalDiagram.diagram.presentation.graph.vertexCount)) := by
           change ScopedTerm.fromTerm ()
               ((ScopedTerm.subst r.substitution
                 (w.finalDiagram.freeRayTerm
-                  (w.freePortIso.forward p.val))).toSource
+                  (w.freePortBijection.forward p.val))).toSource
                 (ScopeCode.forFin
                   w.finalDiagram.diagram.presentation.graph.vertexCount)) =
             _

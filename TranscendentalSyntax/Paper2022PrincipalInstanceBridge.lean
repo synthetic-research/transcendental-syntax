@@ -187,7 +187,7 @@ theorem DiagramOver.paper2022Principal_actualisation_commonInstance
         Nat → ScopedTerm σ
           (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-        let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+        let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
         ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
           (ScopedTerm.subst μ (ν.actualisation q)) =
           (DiagramOver.PrincipalProblemSolution.afterEquationFusion
@@ -200,7 +200,7 @@ theorem DiagramOver.paper2022Principal_actualisation_commonInstance
   obtain ⟨μ, hfactor⟩ := ν.principal lifted hlift
   refine ⟨μ, ?_⟩
   intro p
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   have hcomp (t : ScopedTerm σ (Fin Δ.diagram.presentation.graph.vertexCount)) :
       ScopedTerm.subst μ (ScopedTerm.subst ν.substitution t) =
         ScopedTerm.subst lifted t := by

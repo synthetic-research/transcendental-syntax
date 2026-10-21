@@ -472,11 +472,11 @@ give the same scoped underlying term, after both independent
 alpha-renaming of raw stars and reindexing diagram vertices.
 Unlike an equality axiom on diagram edges, the equality of terms
 is proved from raw-star membership and port-position identity. -/
-theorem DiagramOverIso.scopedRayTerm
+theorem DiagramOverIsomorphism.scopedRayTerm
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε)
+    (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     {v : Fin δ.diagram.presentation.graph.vertexCount}
@@ -514,12 +514,12 @@ theorem DiagramOverIso.scopedRayTerm
 target edge's actual equation, up to reversal of its two sides.
 This proves orientation compatibility using precisely the port-label
 isomorphism, without imposing equation equality as an extra field on
-\`DiagramOverIso\`. -/
-theorem DiagramOverIso.equation_correspondence
+\`DiagramOverIsomorphism\`. -/
+theorem DiagramOverIsomorphism.equation_correspondence
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε)
+    (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (e : Fin δ.diagram.presentation.graph.edgeCount) :
@@ -612,11 +612,11 @@ alpha representatives, different graph vertex and edge indices,
 and independently reversed undirected edges.
 
 No executable unifier and no representative-choice function is used. -/
-theorem DiagramOverIso.equationsSolvable_iff
+theorem DiagramOverIsomorphism.equationsSolvable_iff
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε) :
+    (h : DiagramOverIsomorphism δ ε) :
     δ.equationsSolvable ↔ ε.equationsSolvable := by
   obtain ⟨ρ, hraw⟩ := diagramOver_raw_renaming δ ε
   let ν : Fin δ.diagram.presentation.graph.vertexCount →
@@ -653,19 +653,19 @@ theorem DiagramOverIso.equationsSolvable_iff
 /-- Correctness for each source variant is stable under the combined
 diagram-isomorphism relation. The 2020 rule additionally transports
 the existence of a free ray. -/
-theorem DiagramOverIso.correct2022_iff
+theorem DiagramOverIsomorphism.correct2022_iff
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε) :
+    (h : DiagramOverIsomorphism δ ε) :
     δ.correct2022 ↔ ε.correct2022 :=
   h.equationsSolvable_iff
 
-theorem DiagramOverIso.correct2020_iff
+theorem DiagramOverIsomorphism.correct2020_iff
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε) :
+    (h : DiagramOverIsomorphism δ ε) :
     δ.correct2020 ↔ ε.correct2020 := by
   exact and_congr (hasFreePort_iso_iff h) h.equationsSolvable_iff
 

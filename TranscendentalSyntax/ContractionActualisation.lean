@@ -12,7 +12,7 @@ through Lemma 2.24.
 objective prefixes, so that the step `contractEdge` applies at an edge with a
 principal unifier `u`. For *any* principal solution `θ` of the diagram and
 *any* principal solution `ν` of the contracted diagram, the two outputs are
-mutual instances along `contractEdgeFreePortIso`. One substitution carries the
+mutual instances along `contractEdgeFreePortBijection`. One substitution carries the
 old output to the new, and one the new to the old
 (`contractEdge_actualisation_instances`). So they are equivalent
 (`contractEdge_actualisation_outputEquivalent`) and variants
@@ -42,7 +42,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- **A contraction step preserves the actualisation**, as mutual instances:
 thesis §49.37's lemma, for ES2022's nondeleting step. For any principal
 solutions `θ` before the step and `ν` after it, the outputs are equivalent
-along `contractEdgeFreePortIso`: one substitution carries each old output ray
+along `contractEdgeFreePortBijection`: one substitution carries each old output ray
 to the new one at its port, and one carries each new ray back. -/
 theorem DiagramOver.contractEdge_actualisation_instances
     (δ : DiagramOver Ψ A)
@@ -53,12 +53,12 @@ theorem DiagramOver.contractEdge_actualisation_instances
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (θ : δ.PrincipalProblemSolution)
     (ν : (δ.contractEdge hi ho hc e₀ u).PrincipalProblemSolution) :
-    OutputEquivalentAlong (δ.contractEdgeFreePortIso hi ho hc e₀ u)
+    OutputEquivalentAlong (δ.contractEdgeFreePortBijection hi ho hc e₀ u)
       θ.actualisation ν.actualisation := by
   let g := δ.diagram.presentation.graph
   let indices := g.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let ports := δ.contractEdgeFreePortIso hi ho hc e₀ u
+  let ports := δ.contractEdgeFreePortBijection hi ho hc e₀ u
   let F : Fin g.vertexCount → Nat →
       ScopedTerm σ (Fin Δ.diagram.presentation.graph.vertexCount) :=
     δ.contractEdgeForward e₀ u
@@ -160,7 +160,7 @@ theorem DiagramOver.contractEdge_actualisation_instances
           rfl
 
 /-- **A contraction step preserves the actualisation**, as equivalent outputs
-(`OutputEquivalent`), with the free-port bijection `contractEdgeFreePortIso`. -/
+(`OutputEquivalent`), with the free-port bijection `contractEdgeFreePortBijection`. -/
 theorem DiagramOver.contractEdge_actualisation_outputEquivalent
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)

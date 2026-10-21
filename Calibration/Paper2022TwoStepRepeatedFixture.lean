@@ -67,21 +67,21 @@ theorem distinct_free_after_two_steps
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction source_ready e₀ e₁ hne) :
-    w.freePortIso.forward
+    w.freePortBijection.forward
       ⟨RepeatedOccurrenceFreeRays.pLeft,
         RepeatedOccurrenceFreeRays.left_free⟩ ≠
-    w.freePortIso.forward
+    w.freePortBijection.forward
       ⟨RepeatedOccurrenceFreeRays.pRight,
         RepeatedOccurrenceFreeRays.right_free⟩ := by
   intro h
-  have hi := congrArg w.freePortIso.backward h
+  have hi := congrArg w.freePortBijection.backward h
   have he :
       (⟨RepeatedOccurrenceFreeRays.pLeft,
           RepeatedOccurrenceFreeRays.left_free⟩ :
         {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) =
       ⟨RepeatedOccurrenceFreeRays.pRight,
         RepeatedOccurrenceFreeRays.right_free⟩ := by
-    simpa only [w.freePortIso.leftInv] using hi
+    simpa only [w.freePortBijection.leftInv] using hi
   exact RepeatedOccurrenceFreeRays.distinct_free_occurrences
     (congrArg Subtype.val he)
 
@@ -93,16 +93,16 @@ theorem both_orders_preserve_distinct_free
       (0 : Fin 2) (1 : Fin 2) (by intro he; have hh := congrArg Fin.val he; omega))
     (w₁₀ : δ.TwoStepContraction source_ready
       (1 : Fin 2) (0 : Fin 2) (by intro he; have hh := congrArg Fin.val he; omega)) :
-    (w₀₁.freePortIso.forward
+    (w₀₁.freePortBijection.forward
         ⟨RepeatedOccurrenceFreeRays.pLeft,
           RepeatedOccurrenceFreeRays.left_free⟩ ≠
-      w₀₁.freePortIso.forward
+      w₀₁.freePortBijection.forward
         ⟨RepeatedOccurrenceFreeRays.pRight,
           RepeatedOccurrenceFreeRays.right_free⟩) ∧
-    (w₁₀.freePortIso.forward
+    (w₁₀.freePortBijection.forward
         ⟨RepeatedOccurrenceFreeRays.pLeft,
           RepeatedOccurrenceFreeRays.left_free⟩ ≠
-      w₁₀.freePortIso.forward
+      w₁₀.freePortBijection.forward
         ⟨RepeatedOccurrenceFreeRays.pRight,
           RepeatedOccurrenceFreeRays.right_free⟩) :=
   ⟨distinct_free_after_two_steps w₀₁,

@@ -98,7 +98,7 @@ theorem DiagramOver.contractEdge_fusedForward_freeRayTerm
     (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀) :
     let Δ := δ.contractEdge hi ho hc e₀ u
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     Δ.freeRayTerm q =
       ScopedTerm.fromTerm q.val.vertex
         ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource
@@ -107,7 +107,7 @@ theorem DiagramOver.contractEdge_fusedForward_freeRayTerm
   let Δ := δ.contractEdge hi ho hc e₀ u
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let fused := δ.fusedRawStar e₀ u.substitution
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   obtain ⟨j, hdecode, hvalue⟩ :=
     δ.fusedFreeRay_selectedPrincipal e₀ u p hv
   have hqdecode :
@@ -175,13 +175,13 @@ theorem DiagramOver.contractEdge_fusedForward_actualisation
     (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀) :
     let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     r.actualisation q =
       ScopedTerm.substAcross
         (fun v x => r.substitution q.val.vertex (code.encode v x))
         (ScopedTerm.subst u.substitution (δ.freeRayTerm p)) := by
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
   have hsource : Δ.freeRayTerm q =
       ScopedTerm.fromTerm q.val.vertex
@@ -219,7 +219,7 @@ theorem DiagramOver.contractEdge_untouchedForward_freeRayTerm
     (hv : p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
       p.val.vertex ≠ δ.diagram.presentation.graph.target e₀) :
     let Δ := δ.contractEdge hi ho hc e₀ u
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     Δ.freeRayTerm q =
       ScopedTerm.fromTerm q.val.vertex
         (Classical.choose
@@ -228,7 +228,7 @@ theorem DiagramOver.contractEdge_untouchedForward_freeRayTerm
   let Δ := δ.contractEdge hi ho hc e₀ u
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let fused := δ.fusedRawStar e₀ u.substitution
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   obtain ⟨q', hdecode, r, hrpos, hrvalue⟩ :=
     δ.contractEdge_untouchedFreeRay_is_free hi ho hc e₀ u p hv
   have hqdecode :
@@ -282,7 +282,7 @@ theorem DiagramOver.contractEdge_forward_freeRayTerm
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     let Δ := δ.contractEdge hi ho hc e₀ u
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     (p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀) ∧
       Δ.freeRayTerm q =

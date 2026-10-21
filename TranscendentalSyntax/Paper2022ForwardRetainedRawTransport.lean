@@ -320,7 +320,7 @@ theorem DiagramOver.paper2022Principal_reverseInstance_source
         Nat → ScopedTerm σ
           (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-        let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+        let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
         ScopedTerm.subst μ
           (δ.paper2022OldReembed e₀
             ((DiagramOver.PrincipalProblemSolution.afterEquationFusion

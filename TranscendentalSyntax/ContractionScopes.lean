@@ -183,7 +183,7 @@ theorem DiagramOver.contractEdgeBack_forward
 /-! ## Rays after the step -/
 
 /-- **Free rays.** The forward map carries each old free ray to the new free
-ray at its port (`contractEdgeFreePortIso`). -/
+ray at its port (`contractEdgeFreePortBijection`). -/
 theorem DiagramOver.contractEdgeForward_freeRayTerm
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -194,11 +194,11 @@ theorem DiagramOver.contractEdgeForward_freeRayTerm
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     ScopedTerm.substAcross (δ.contractEdgeForward e₀ u) (δ.freeRayTerm p) =
       (δ.contractEdge hi ho hc e₀ u).freeRayTerm
-        ((δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p) := by
+        ((δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p) := by
   classical
   let g := δ.diagram.presentation.graph
   let indices := g.canonicalContractionFinIndex e₀
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   have hqdecode : δ.canonicalPortDecode e₀ indices q.val = some p.val :=
     Classical.choose_spec (δ.contractEdge_original_free_rays_survive hi ho hc e₀ u p)
   let raw := Classical.choose (δ.rawRayAtAvailablePort p.val p.property.1)

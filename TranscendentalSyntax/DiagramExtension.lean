@@ -39,7 +39,7 @@ def trans {α β γ : Type}
     intro a b h
     exact f.injective (g.injective h)
 
-def ofIso {α β : Type}
+def ofBijection {α β : Type}
     (f : IndexBijection α β) : IndexEmbedding α β where
   forward := f.forward
   injective := by
@@ -94,10 +94,10 @@ def refl (δ : DiagramOver Ψ A) : DiagramEmbedding δ δ where
   starLabel := by intro v; rfl
   rayLink := by intro e; exact SameUndirectedLink.refl _ _
 
-def ofIso {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε) : DiagramEmbedding δ ε where
-  vertex := IndexEmbedding.ofIso h.vertex
-  edge := IndexEmbedding.ofIso h.edge
+def ofIsomorphism {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIsomorphism δ ε) : DiagramEmbedding δ ε where
+  vertex := IndexEmbedding.ofBijection h.vertex
+  edge := IndexEmbedding.ofBijection h.edge
   starLabel := h.starLabel
   rayLink := h.rayLink
 
@@ -146,12 +146,12 @@ theorem sourceExtension_all_presentations
     hδ.trans hd'.symm
   have hie : sourceDiagramOf ε' = sourceDiagramOf ε :=
     he'.trans hε.symm
-  obtain ⟨i⟩ : Nonempty (DiagramOverIso δ δ') :=
+  obtain ⟨i⟩ : Nonempty (DiagramOverIsomorphism δ δ') :=
     Quotient.exact hid
-  obtain ⟨j⟩ : Nonempty (DiagramOverIso ε' ε) :=
+  obtain ⟨j⟩ : Nonempty (DiagramOverIsomorphism ε' ε) :=
     Quotient.exact hie
-  exact ⟨(DiagramEmbedding.ofIso i).trans
-    (f.trans (DiagramEmbedding.ofIso j))⟩
+  exact ⟨(DiagramEmbedding.ofIsomorphism i).trans
+    (f.trans (DiagramEmbedding.ofIsomorphism j))⟩
 
 theorem sourceExtension_refl
     {σ : Signature} {Ψ : Constellation σ}
