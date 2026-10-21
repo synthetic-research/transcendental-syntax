@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
+import TranscendentalSyntax.ConstellationUnion
 import TranscendentalSyntax.RayDuality
 import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.DiagramAdmissibility

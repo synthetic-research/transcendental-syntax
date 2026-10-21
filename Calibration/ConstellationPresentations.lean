@@ -1,3 +1,4 @@
+import TranscendentalSyntax.ConstellationUnion
 import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.ExactConstellations
 import TranscendentalSyntax.PresentationActualisation
@@ -11,6 +12,9 @@ A calibration of `RawConstellation.PresentationEquiv` (#135, gate 1), on the two
 ground stars `a = [+c]` and `b = [−c]`:
 - **Occurrences can be reindexed.** `[a] + [b]` and `[b] + [a]` are equivalent
   presentations (`swap_equivalent`) of different constellations (`swap_ne`).
+- **Unions.** `[a] + [b]` is the union `[a] ⊎ [b]`, and `[b] + [a]` is
+  `[b] ⊎ [a]` (`ab_eq_union`, `ba_eq_union`), so the swap above is an instance
+  of the union's commutativity (`union_comm_equivalent`).
 - **Duplicates are kept.** `[a] + [a]` is not equivalent to `[a]`
   (`duplicate_not_equivalent`): an equivalence matches occurrences one to one,
   so the multiplicity that thesis §52.3 counts is preserved.
@@ -171,6 +175,36 @@ theorem duplicate_not_equivalent : ¬ aa.PresentationEquivalent a₀ := by
   have h' := congrArg e.occurrence.backward h
   rw [e.occurrence.leftInv, e.occurrence.leftInv] at h'
   exact absurd (congrArg Subtype.val h') (by decide)
+
+/-! ## Unions -/
+
+/-- `[b]`. -/
+def b₀ : RawConstellation σ := fun i => if i = 0 then some b else none
+
+/-- **`[a] + [b]` is the union `[a] ⊎ [b]`**: `[a]` at `0`, `[b]` at `1`. -/
+theorem ab_eq_union : ab = a₀.disjointUnion b₀ := by
+  funext k
+  match k with
+  | 0 => rfl
+  | 1 => rfl
+  | n + 2 =>
+      by_cases h : (n + 2) % 2 = 0 <;>
+        simp [ab, a₀, b₀, RawConstellation.disjointUnion, h]
+
+/-- **`[b] + [a]` is the union `[b] ⊎ [a]`.** -/
+theorem ba_eq_union : ba = b₀.disjointUnion a₀ := by
+  funext k
+  match k with
+  | 0 => rfl
+  | 1 => rfl
+  | n + 2 =>
+      by_cases h : (n + 2) % 2 = 0 <;>
+        simp [ba, a₀, b₀, RawConstellation.disjointUnion, h]
+
+/-- **So the swap is the union's commutativity.** -/
+theorem union_comm_equivalent : ab.PresentationEquivalent ba := by
+  rw [ab_eq_union, ba_eq_union]
+  exact ⟨RawConstellation.disjointUnion_comm a₀ b₀⟩
 
 /-! ## Reindexing rays -/
 
