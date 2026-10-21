@@ -278,7 +278,8 @@ the variables of each star, the order of each star's rays, and the indices at
 which the stars occur. An **equivalence of presentations**
 (`RawConstellation.PresentationEquiv`) changes all three: a bijection of the
 occurrences, and at each occurrence a variant map of the star. It is data, so it
-can be inverted and composed, and it moves ports and links (#135, gate 1).
+can be inverted and composed (#135, gate 1). It provides the maps that
+transporting ports and links across it needs; that transport is gate 2.
 Duplicated stars stay distinct occurrences, and the empty star is an occurrence.
 
 Two raw presentations of one `Constellation` are equivalent
