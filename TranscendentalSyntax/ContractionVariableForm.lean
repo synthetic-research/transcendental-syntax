@@ -1,5 +1,6 @@
 import TranscendentalSyntax.ContractionFreePortValues
 import TranscendentalSyntax.ContractionScopes
+import TranscendentalSyntax.ContractionSequence
 import TranscendentalSyntax.ContractionTwoStep
 
 /-!
@@ -17,6 +18,11 @@ keeps the skeleton of every surviving equation
 (`DiagramOver.contractEdge_underlyingEquation_variableSkeleton`), so when the
 second edge's two sides have the same skeleton, the second unifier is
 variable-valued too (`DiagramOver.TwoStepContraction.second_variableValued`).
+More generally, a diagram whose every equation has two sides with the same
+skeleton (`DiagramOver.SkeletonBalanced`) stays so after any step, so along any
+sequence of moves every unifier is variable-valued, every free ray keeps its
+skeleton, and bare variables stay bare (`ContractionStage.Reaches.skeletonBalanced`,
+`ContractionStage.Reaches.variableSkeleton`, `ContractionStage.Reaches.variableForm`).
 
 When does a principal unifier send variables to variables? Exactly when the
 equation has some solution that does
@@ -369,5 +375,71 @@ theorem DiagramOver.TwoStepContraction.variableSkeleton_crossOrder
         (w₁₀.finalDiagram.freeRayTerm (w₁₀.freePortBijection.forward p)) :=
   (w₀₁.variableSkeleton_after_two_steps h₀ h₁ p).trans
     (w₁₀.variableSkeleton_after_two_steps k₀ k₁ p).symm
+
+/-! ## Along a contraction sequence -/
+
+/-- A diagram is **skeleton-balanced**: the two sides of each of its equations
+have the same skeleton. -/
+def DiagramOver.SkeletonBalanced (δ : DiagramOver Ψ A) : Prop :=
+  ∀ e, ScopedTerm.VariableSkeleton (δ.underlyingEquation e).lhs =
+    ScopedTerm.VariableSkeleton (δ.underlyingEquation e).rhs
+
+/-- On a balanced diagram every principal unifier is variable-valued. -/
+theorem DiagramOver.SkeletonBalanced.variableValued {δ : DiagramOver Ψ A}
+    (h : δ.SkeletonBalanced) (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
+    ScopedTerm.VariableValued u.substitution :=
+  u.variableValued_of_skeleton (δ.diagram.presentation.graph.source e) (h e)
+
+/-- **A contraction step keeps a diagram balanced**: its unifier is
+variable-valued, so every surviving equation keeps its skeletons. -/
+theorem DiagramOver.SkeletonBalanced.contractEdge {δ : DiagramOver Ψ A}
+    (h : δ.SkeletonBalanced) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
+    (δ.contractEdge hi ho hc e₀ u).SkeletonBalanced := fun e => by
+  obtain ⟨hl, hr⟩ := δ.contractEdge_underlyingEquation_variableSkeleton hi ho hc e₀ u
+    (h.variableValued e₀ u) e
+  exact hl.trans ((h _).trans hr.symm)
+
+/-- **A balanced stage stays balanced along any sequence of moves.** -/
+theorem ContractionStage.Reaches.skeletonBalanced {s t : ContractionStage σ A}
+    {i : IndexBijection s.FreePorts t.FreePorts} {n : Nat} (h : s.Reaches t i n) :
+    s.diagram.SkeletonBalanced → t.diagram.SkeletonBalanced := by
+  induction h with
+  | refl => exact id
+  | cons m _ ih =>
+      intro hs
+      exact ih (hs.contractEdge _ _ _ m.step.edge m.step.unifier)
+
+/-- **From a balanced stage, every free ray keeps its skeleton** along any
+sequence of moves, whatever the principal unifiers chosen. -/
+theorem ContractionStage.Reaches.variableSkeleton {s t : ContractionStage σ A}
+    {i : IndexBijection s.FreePorts t.FreePorts} {n : Nat} (h : s.Reaches t i n) :
+    s.diagram.SkeletonBalanced → ∀ p : s.FreePorts,
+      ScopedTerm.VariableSkeleton (t.diagram.freeRayTerm (i.forward p)) =
+        ScopedTerm.VariableSkeleton (s.diagram.freeRayTerm p) := by
+  induction h with
+  | refl => exact fun _ _ => rfl
+  | cons m _ ih =>
+      intro hs p
+      exact (ih (hs.contractEdge _ _ _ m.step.edge m.step.unifier) _).trans
+        (DiagramOver.contractEdge_forward_variableSkeleton _ _ _ _ m.step.edge m.step.unifier
+          (hs.variableValued m.step.edge m.step.unifier) p)
+
+/-- **From a balanced stage, a bare-variable free ray stays a bare variable**
+along any sequence of moves. -/
+theorem ContractionStage.Reaches.variableForm {s t : ContractionStage σ A}
+    {i : IndexBijection s.FreePorts t.FreePorts} {n : Nat} (h : s.Reaches t i n) :
+    s.diagram.SkeletonBalanced → ∀ p : s.FreePorts,
+      ScopedTerm.VariableForm (s.diagram.freeRayTerm p) →
+        ScopedTerm.VariableForm (t.diagram.freeRayTerm (i.forward p)) := by
+  induction h with
+  | refl => exact fun _ _ hp => hp
+  | cons m _ ih =>
+      intro hs p hp
+      exact ih (hs.contractEdge _ _ _ m.step.edge m.step.unifier) _
+        (DiagramOver.contractEdge_forward_variableForm _ _ _ _ m.step.edge m.step.unifier
+          (hs.variableValued m.step.edge m.step.unifier) p hp)
 
 end TranscendentalSyntax.SourceStellar
