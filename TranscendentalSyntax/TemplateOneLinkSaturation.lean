@@ -59,7 +59,7 @@ theorem templateSimple_oneLink_embedding_is_iso
         (ε.diagram.presentation.rightTemplatePort (f.edge.forward t))
         (ε.diagram.presentation.leftTemplatePort e)
         (ε.diagram.presentation.rightTemplatePort e)) :
-    Nonempty (DiagramOverIso δ ε) := by
+    Nonempty (DiagramOverIsomorphism δ ε) := by
   have heq := templateSimple_uniqueEdgeImage f t ht hall
   apply incidence_complete_embedding_is_iso f
   · intro v e _

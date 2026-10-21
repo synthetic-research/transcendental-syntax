@@ -218,7 +218,7 @@ theorem activePairSourceClassesDistinct :
     sourceDiagramOf (activeDiagram true) ≠
       sourceDiagramOf (activeDiagram false) := by
   intro h
-  obtain ⟨iso⟩ : Nonempty (DiagramOverIso
+  obtain ⟨iso⟩ : Nonempty (DiagramOverIsomorphism
       (activeDiagram true) (activeDiagram false)) :=
     Quotient.exact h
   have hv := iso.starLabel (0 : Fin 2)

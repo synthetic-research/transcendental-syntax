@@ -969,7 +969,7 @@ theorem candidate_embedding_is_iso
     {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
     (f : DiagramEmbedding δ ε)
     (hi : DiagramRayInjective ε) :
-    Nonempty (DiagramOverIso δ ε) := by
+    Nonempty (DiagramOverIsomorphism δ ε) := by
   obtain ⟨hl, hr⟩ := candidate_incidence_complete f hi
   exact incidence_complete_embedding_is_iso f hl hr
 

@@ -117,12 +117,12 @@ theorem DiagramOver.contractEdge_one_edge_actualisation
     (hcount : δ.diagram.presentation.graph.edgeCount = 1)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     let Δ := δ.contractEdge hi ho hc e₀ u
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     (δ.contractEdge_principal_of_one_edge
        hi ho hc e₀ u hcount).actualisation q =
       Δ.freeRayTerm q := by
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   change (DiagramOver.PrincipalProblemSolution.ofNoEdges
       Δ (by
         rw [δ.contractEdge_edgeCount hi ho hc e₀ u, hcount])).actualisation q = Δ.freeRayTerm q

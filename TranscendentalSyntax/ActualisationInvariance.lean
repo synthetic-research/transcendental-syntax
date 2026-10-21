@@ -85,11 +85,11 @@ theorem ScopedTerm.subst_representativeTransport
 renamings of source templates and a permutation of diagram vertices.
 The previously verified scopedRayTerm theorem is for colour-ERASED
 equations; this theorem keeps the actual source ray colours. -/
-theorem DiagramOverIso.scopedFreeRayTerm
+theorem DiagramOverIsomorphism.scopedFreeRayTerm
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε)
+    (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (r : δ.FreeRayWitness)
@@ -142,11 +142,11 @@ solutions is transported exactly, including internal colours.
 The target substitution is the conjugate of the source substitution:
 this is a concrete, testable condition rather than an assertion
 about arbitrary choices of MGUs. -/
-theorem DiagramOverIso.actualiseAt_representativeTransport
+theorem DiagramOverIsomorphism.actualiseAt_representativeTransport
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε)
+    (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (u : δ.PrincipalProblemSolution)
@@ -359,7 +359,7 @@ complete source and target equation problems, under the explicit
 conjugation of scoped substitutions, suffices to transport an MGU.
 
 The remaining source-specific lemma should derive this equivalence
-from DiagramOverIso.equation_correspondence, which already accounts
+from DiagramOverIsomorphism.equation_correspondence, which already accounts
 for independent source-template alpha-renaming, vertex/edge
 reindexing and reversal of undirected links.
 -/
@@ -494,11 +494,11 @@ theorem ScopedEquation.representativeTransport_reflects
 /-- An actual diagram-isomorphism transports the entire solution of
 the underlying equation family, even when individual undirected edges
 are reversed and independently renamed source-star copies are used. -/
-theorem DiagramOverIso.solutions_transport_forward
+theorem DiagramOverIsomorphism.solutions_transport_forward
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε)
+    (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
@@ -538,11 +538,11 @@ theorem DiagramOverIso.solutions_transport_forward
 /-- The converse transports ANY target solution back to the source,
 not merely the principal target solution. This establishes a genuine
 bijection between the two complete equation-solution spaces. -/
-theorem DiagramOverIso.solutions_transport_backward
+theorem DiagramOverIsomorphism.solutions_transport_backward
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε)
+    (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (η : Fin ε.diagram.presentation.graph.vertexCount →
@@ -583,11 +583,11 @@ theorem DiagramOverIso.solutions_transport_backward
 transports to a PRINCIPAL solution of the complete target-diagram
 problem, for any alpha-related raw representatives and any labelled
 undirected diagram isomorphism. -/
-def DiagramOverIso.principalProblemSolution_transport
+def DiagramOverIsomorphism.principalProblemSolution_transport
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε)
+    (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (u : δ.PrincipalProblemSolution) :
@@ -626,11 +626,11 @@ transport of the source's actualised ray.
 In particular this covers diagrams with REPEATED source templates,
 whose occurrence identity cannot be replaced by a template-ray index.
 -/
-theorem DiagramOverIso.principalActualiseAt_transport
+theorem DiagramOverIsomorphism.principalActualiseAt_transport
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε)
+    (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (u : δ.PrincipalProblemSolution)

@@ -154,7 +154,7 @@ theorem silentNegative_distinctSourceClasses :
     sourceDiagramOf (silentNegativeDiagram false) := by
   intro h
   obtain ⟨iso⟩ : Nonempty
-      (DiagramOverIso (silentNegativeDiagram true)
+      (DiagramOverIsomorphism (silentNegativeDiagram true)
         (silentNegativeDiagram false)) := Quotient.exact h
   have hv := iso.starLabel (0 : Fin 1)
   simp [silentNegativeDiagram, silentGraph] at hv

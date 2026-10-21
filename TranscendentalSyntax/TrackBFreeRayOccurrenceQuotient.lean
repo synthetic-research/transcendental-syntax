@@ -17,7 +17,7 @@ The source calculus gives two identity layers:
 
 This file defines a genuine quotient of pairs
 (diagram representative, free occurrence port) by an actual
-DiagramOverIso transporting the specified ray port, and proves
+DiagramOverIsomorphism transporting the specified ray port, and proves
 its projection to SourceDiagram is well defined. We then prove
 the full source-index involution acts on those occurrence
 classes and commutes with the projection to diagram classes.
@@ -47,7 +47,7 @@ def freeRayOccurrenceRel
     {τ : Signature} {Ψ : Constellation τ}
     {A : Bool → Nat → Prop}
     (w z : FreeRayOccurrencePresentation Ψ A) : Prop :=
-  ∃ h : DiagramOverIso w.diagram z.diagram,
+  ∃ h : DiagramOverIsomorphism w.diagram z.diagram,
     mapRayPort h.vertex w.port = z.port
 
 theorem freeRayOccurrenceRel_refl
@@ -55,7 +55,7 @@ theorem freeRayOccurrenceRel_refl
     {A : Bool → Nat → Prop}
     (w : FreeRayOccurrencePresentation Ψ A) :
     freeRayOccurrenceRel w w := by
-  exact ⟨DiagramOverIso.refl w.diagram, mapRayPort_identity w.port⟩
+  exact ⟨DiagramOverIsomorphism.refl w.diagram, mapRayPort_identity w.port⟩
 
 theorem freeRayOccurrenceRel_symm
     {τ : Signature} {Ψ : Constellation τ}
@@ -64,7 +64,7 @@ theorem freeRayOccurrenceRel_symm
     (h : freeRayOccurrenceRel w z) :
     freeRayOccurrenceRel z w := by
   obtain ⟨iso, hport⟩ := h
-  refine ⟨DiagramOverIso.symm iso, ?_⟩
+  refine ⟨DiagramOverIsomorphism.symm iso, ?_⟩
   rw [← hport]
   exact mapRayPort_symm iso.vertex w.port
 
@@ -77,7 +77,7 @@ theorem freeRayOccurrenceRel_trans
     freeRayOccurrenceRel w t := by
   obtain ⟨iso, hp⟩ := h
   obtain ⟨j, hq⟩ := k
-  refine ⟨DiagramOverIso.trans iso j, ?_⟩
+  refine ⟨DiagramOverIsomorphism.trans iso j, ?_⟩
   change mapRayPort (iso.vertex.trans j.vertex) w.port = t.port
   rw [mapRayPort_comp, hp]
   exact hq
@@ -159,7 +159,7 @@ theorem freeRayOccurrenceRel_permute
     freeRayOccurrenceRel
       (w.permuteRaw π hinv hΨ) (z.permuteRaw π hinv hΨ) := by
   obtain ⟨iso, hp⟩ := h
-  exact ⟨DiagramOverIso.permuteRaw π hinv hΨ iso, hp⟩
+  exact ⟨DiagramOverIsomorphism.permuteRaw π hinv hΨ iso, hp⟩
 
 /-- Well-defined source-index action on the entire quotient
 of diagram/free-ray occurrences. -/
@@ -314,7 +314,7 @@ theorem occurrence_fibre_nonempty_iff_not_closed
         induction w using Quotient.inductionOn with
         | _ x =>
             change sourceDiagramOf x.diagram = sourceDiagramOf d at hw
-            obtain ⟨h⟩ : Nonempty (DiagramOverIso x.diagram d) :=
+            obtain ⟨h⟩ : Nonempty (DiagramOverIsomorphism x.diagram d) :=
               Quotient.exact hw
             have hp : FreePort d (mapRayPort h.vertex x.port) :=
               (freePort_iso_iff h x.port).mp x.free

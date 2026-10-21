@@ -300,7 +300,7 @@ theorem value_is_a (first : Bool) :
 /-- The two output-producing source diagrams are not isomorphic:
     their negative vertices carry different constellation indices. -/
 theorem noIso :
-    ¬ Nonempty (DiagramOverIso (diagram true) (diagram false)) := by
+    ¬ Nonempty (DiagramOverIsomorphism (diagram true) (diagram false)) := by
   rintro ⟨h⟩
   have hl := h.starLabel (1 : Fin 2)
   have hr : ∀ v : Fin 2,

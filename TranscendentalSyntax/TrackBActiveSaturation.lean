@@ -74,7 +74,7 @@ theorem active_oneLink_embedding_is_iso
     (ε : DiagramOver (quotientOfRaw activeRaw) activeColours)
     (f : DiagramEmbedding (activeDiagram first) ε)
     (ht : TemplateSimpleRayLinks ε.diagram.presentation) :
-    Nonempty (DiagramOverIso (activeDiagram first) ε) := by
+    Nonempty (DiagramOverIsomorphism (activeDiagram first) ε) := by
   cases first
   · let t : Fin (activeDiagram false).diagram.presentation.graph.edgeCount :=
       ⟨0, by decide⟩
