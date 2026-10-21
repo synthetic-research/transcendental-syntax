@@ -100,6 +100,26 @@ theorem ScopedTerm.subst_renameLocal
       funext i
       exact ih i
 
+/-- Substituting after a local renaming is substituting with the renamed
+substitution: the forward form of `ScopedTerm.subst_renameLocal`. -/
+theorem ScopedTerm.subst_renameLocal_forward
+    {σ : Signature} {ι : Type}
+    (ρ : ι → VariablePermutation)
+    (η : ι → Nat → ScopedTerm σ ι)
+    (t : ScopedTerm σ ι) :
+    ScopedTerm.subst η (ScopedTerm.renameLocal ρ t) =
+    ScopedTerm.subst (fun v x => η v ((ρ v).forward x)) t := by
+  induction t with
+  | var v x => rfl
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => ScopedTerm.subst η (ScopedTerm.renameLocal ρ (args i))) =
+        ScopedTerm.app head
+        (fun i => ScopedTerm.subst (fun v x => η v ((ρ v).forward x)) (args i))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
 /-- The inverse local variable renaming really is inverse
 (on terms), so solvability transport works in *both* directions. -/
 theorem ScopedTerm.renameLocal_symm
