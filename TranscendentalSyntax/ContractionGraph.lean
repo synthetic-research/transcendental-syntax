@@ -239,7 +239,7 @@ theorem FiniteMultigraph.contractVertex_injective_of_loop
 /-- For a selected graph self-loop the contraction vertex map is a
 bijection. In particular, it does not duplicate or collapse a second
 occurrence of the same source-star template. -/
-noncomputable def FiniteMultigraph.contractLoopVertexIso
+noncomputable def FiniteMultigraph.contractLoopVertexBijection
     (g : FiniteMultigraph) (e₀ : Fin g.edgeCount)
     (hloop : g.source e₀ = g.target e₀) :
     IndexBijection (Fin g.vertexCount) (g.ContractedVertices e₀) where
@@ -381,7 +381,7 @@ namespace TranscendentalSyntax.SourceStellar
 /-- Remove the source endpoint's finite index and use the remaining
 target endpoint as the unique representative of the merged vertex.
 Every other original graph vertex has exactly one slot. -/
-def FiniteMultigraph.nonloopContractedVertexIso
+def FiniteMultigraph.nonloopContractedVertexBijection
     (g : FiniteMultigraph)
     (e₀ : Fin g.edgeCount)
     (hne : g.source e₀ ≠ g.target e₀) :
@@ -452,13 +452,13 @@ noncomputable def FiniteMultigraph.canonicalContractionFinIndex
   · exact {
       vertexCount := g.vertexCount
       edgeCount := g.edgeCount - 1
-      vertex := g.contractLoopVertexIso e₀ h
+      vertex := g.contractLoopVertexBijection e₀ h
       edge := omitFinPosition e₀
     }
   · exact {
       vertexCount := g.vertexCount - 1
       edgeCount := g.edgeCount - 1
-      vertex := g.nonloopContractedVertexIso e₀ h
+      vertex := g.nonloopContractedVertexBijection e₀ h
       edge := omitFinPosition e₀
     }
 
@@ -664,7 +664,7 @@ def DiagramOver.transportResidualPort
 /-- Transporting back to the original nonconsumed port is a bijection;
 in particular graph contraction cannot silently merge equal source-star
 ray values from distinct old occurrences. -/
-def DiagramOver.contractedPortIso
+def DiagramOver.contractedPortBijection
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
     IndexBijection (δ.ResidualPort e₀) (δ.ContractedRayPort e₀) where

@@ -38,7 +38,7 @@ theorem DiagramOver.paper2022Principal_actualisations_mutual_fusedInstances_sour
         Nat → ScopedTerm σ
           (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-        let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+        let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
         ScopedTerm.subst μ (ν.actualisation q) =
           δ.paper2022OldReembed e₀
             ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
@@ -47,7 +47,7 @@ theorem DiagramOver.paper2022Principal_actualisations_mutual_fusedInstances_sour
         Nat → ScopedTerm σ
           (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-        let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+        let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
         ScopedTerm.subst κ
           (δ.paper2022OldReembed e₀
             ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
@@ -89,7 +89,7 @@ theorem DiagramOver.paper2022Principal_externalJointBehaviour_iff_source
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
         ScopedTerm.substAcross ξ
           (ν.actualisation
-            ((δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p)) = goal p) ↔
+            ((δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p)) = goal p) ↔
     (∃ η : Fin δ.diagram.presentation.graph.vertexCount →
         Nat → ScopedTerm σ W,
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
@@ -112,7 +112,7 @@ theorem DiagramOver.paper2022Principal_externalJointBehaviour_iff_source
         (δ.paper2022OldReembed e₀ (ScopedTerm.var v x))
     refine ⟨η, ?_⟩
     intro p
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     have hη (t : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
         ScopedTerm.substAcross η t =
           ScopedTerm.substAcross post (δ.paper2022OldReembed e₀ t) := by
@@ -147,7 +147,7 @@ theorem DiagramOver.paper2022Principal_externalJointBehaviour_iff_source
       fun w x => ScopedTerm.substAcross decode (μ w x)
     refine ⟨ξ, ?_⟩
     intro p
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     have hdecode (t : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
         ScopedTerm.substAcross decode (δ.paper2022OldReembed e₀ t) =
           ScopedTerm.substAcross η t := by

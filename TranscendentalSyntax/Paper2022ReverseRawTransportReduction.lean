@@ -117,7 +117,7 @@ def DiagramOver.Paper2022FreeRawTransport
     let Δ := δ.contractEdge hi ho hc e₀ u
     ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
       (δ.freeRayTerm p) =
-      Δ.freeRayTerm ((δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p)
+      Δ.freeRayTerm ((δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p)
 
 /-- The missing reverse principal-output implication now depends on
 only TWO precise source-local raw-transport properties:
@@ -150,7 +150,7 @@ theorem DiagramOver.paper2022Principal_reverseInstance_of_raw_source_transport
         Nat → ScopedTerm σ
           (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-        let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+        let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
         ScopedTerm.subst μ
           (δ.paper2022OldReembed e₀
             ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
@@ -185,9 +185,9 @@ theorem DiagramOver.paper2022Principal_reverseInstance_of_raw_source_transport
   have hβActual : ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
       ScopedTerm.substAcross β (δ.freeRayTerm p) =
         ν.actualisation
-          ((δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p) := by
+          ((δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p) := by
     intro p
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     rw [δ.paper2022ReconstructedSubstitution_term e₀ u ν.substitution]
     change ScopedTerm.subst ν.substitution
       (ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)

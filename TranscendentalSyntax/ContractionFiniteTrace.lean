@@ -58,9 +58,9 @@ noncomputable def Move.target {s : SourceStage σ A}
   ready := m.step.target_ready
   principal := m.nextPrincipal
 
-noncomputable def Move.freePortIso {s : SourceStage σ A}
+noncomputable def Move.freePortBijection {s : SourceStage σ A}
     (m : s.Move) : IndexBijection s.FreePorts m.target.FreePorts :=
-  m.step.freePortIso
+  m.step.freePortBijection
 
 theorem Move.edgeCount_lt {s : SourceStage σ A} (m : s.Move) :
     m.target.edgeCount < s.edgeCount :=
@@ -72,7 +72,7 @@ theorem Move.observes_iff {s : SourceStage σ A}
     (m : s.Move) {W : Type}
     (goal : s.FreePorts → ScopedTerm σ W) :
     s.Observes goal ↔
-      m.target.Observes (fun q => goal (m.freePortIso.backward q)) := by
+      m.target.Observes (fun q => goal (m.freePortBijection.backward q)) := by
   have h := m.step.externalJoint_iff
     m.remainder m.nextPrincipal s.principal goal
   constructor
@@ -80,23 +80,23 @@ theorem Move.observes_iff {s : SourceStage σ A}
     obtain ⟨ξ, hξ⟩ := h.mpr hold
     refine ⟨ξ, ?_⟩
     intro q
-    have hq := hξ (m.freePortIso.backward q)
+    have hq := hξ (m.freePortBijection.backward q)
     change ScopedTerm.substAcross ξ
       (m.target.principal.actualisation
-        (m.freePortIso.forward (m.freePortIso.backward q))) =
-      goal (m.freePortIso.backward q) at hq
-    have hcancel := m.freePortIso.rightInv q
+        (m.freePortBijection.forward (m.freePortBijection.backward q))) =
+      goal (m.freePortBijection.backward q) at hq
+    have hcancel := m.freePortBijection.rightInv q
     rw [hcancel] at hq
     exact hq
   · rintro ⟨ξ, hξ⟩
     apply h.mp
     refine ⟨ξ, ?_⟩
     intro p
-    have hp := hξ (m.freePortIso.forward p)
+    have hp := hξ (m.freePortBijection.forward p)
     change ScopedTerm.substAcross ξ
-      (m.nextPrincipal.actualisation (m.step.freePortIso.forward p)) =
-      goal (m.freePortIso.backward (m.freePortIso.forward p)) at hp
-    have hcancel := m.freePortIso.leftInv p
+      (m.nextPrincipal.actualisation (m.step.freePortBijection.forward p)) =
+      goal (m.freePortBijection.backward (m.freePortBijection.forward p)) at hp
+    have hcancel := m.freePortBijection.leftInv p
     rw [hcancel] at hp
     exact hp
 
@@ -144,7 +144,7 @@ inductive Reaches :
   | cons {s : SourceStage σ A} (m : s.Move) {t : SourceStage σ A}
       {i : IndexBijection m.target.FreePorts t.FreePorts}
       (tail : Reaches m.target t i) :
-      Reaches s t (m.freePortIso.trans i)
+      Reaches s t (m.freePortBijection.trans i)
 
 /-- Every concrete finite sequence of source contractions preserves
 the joint external output observations, composed along its genuine
@@ -159,7 +159,7 @@ theorem Reaches.observes_iff
   | refl => rfl
   | cons m tail ih =>
       exact (m.observes_iff goal).trans
-        (ih (fun q => goal (m.freePortIso.backward q)))
+        (ih (fun q => goal (m.freePortBijection.backward q)))
 
 /-- The measure used for induction is the EXACT number of graph-edge
 occurrences, not the cardinality of the unification equation set. -/
@@ -194,7 +194,7 @@ theorem exists_terminal
           exact m.edgeCount_lt
         obtain ⟨t, i, path, terminal⟩ :=
           smaller m.target.edgeCount hm m.target rfl
-        exact ⟨t, m.freePortIso.trans i, Reaches.cons m path, terminal⟩
+        exact ⟨t, m.freePortBijection.trans i, Reaches.cons m path, terminal⟩
   exact ih s.edgeCount s rfl
 
 end SourceStage

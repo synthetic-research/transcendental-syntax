@@ -75,13 +75,13 @@ theorem DiagramOver.ContractionStep.target_edgeCount_lt
 
 /-- Genuine free-port **occurrences** correspond bijectively. This is
 not an equality of their actualised source terms. -/
-noncomputable def DiagramOver.ContractionStep.freePortIso
+noncomputable def DiagramOver.ContractionStep.freePortBijection
     {δ : DiagramOver Ψ A} (s : δ.ContractionStep) :
     IndexBijection
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort s.target.diagram.presentation.graph //
         FreePort s.target q} :=
-  δ.contractEdgeFreePortIso
+  δ.contractEdgeFreePortBijection
     s.ready.rayInjective s.ready.prefixOnly s.ready.correct
     s.edge s.unifier
 
