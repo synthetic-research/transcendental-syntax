@@ -19,9 +19,13 @@ by numbers, the union interleaves the two families' indices
   (`RawConstellation.PresentationEquiv.disjointUnion`,
   `Constellation.PresentationEquivalent.disjointUnion`).
 - It is commutative and associative up to equivalence of presentations
-  (`RawConstellation.disjointUnion_comm`, `RawConstellation.disjointUnion_assoc`):
-  the interleaving is a choice of presentation, as the disjoint union of index
-  sets is commutative and associative only up to a bijection.
+  (`RawConstellation.disjointUnion_comm`, `RawConstellation.disjointUnion_assoc`),
+  with the constellation with no star as its unit
+  (`RawConstellation.disjointUnion_empty_left`, `_right`), and so are the unions
+  of constellations (`Constellation.disjointUnion_comm`, `_assoc`,
+  `_empty_left`, `_empty_right`): the interleaving is a choice of presentation,
+  as the disjoint union of index sets is commutative and associative only up to a
+  bijection.
 
 Also `RawConstellation.ofList`, a list of stars as a constellation. Both were in
 `ProofStructureVehicle` (#159), whose review suggested this neutral module; #135's
@@ -257,6 +261,62 @@ noncomputable def disjointUnion_assoc :
               (Sum.inr ((disjointUnionOccurrences Ψ Χ).forward o₂))
           cases (disjointUnionOccurrences Ψ Χ).forward o₂ <;> rfl)
 
+private theorem emptyConstellation_no_occurrence (o : (emptyConstellation σ).Occurrence) : False :=
+  absurd o.property (by simp [emptyConstellation])
+
+private def sumEmptyLeft {α β : Type} (h : α → False) : IndexBijection (α ⊕ β) β where
+  forward
+    | .inl a => (h a).elim
+    | .inr b => b
+  backward := .inr
+  leftInv s := by cases s with
+    | inl a => exact (h a).elim
+    | inr _ => rfl
+  rightInv _ := rfl
+
+private def sumEmptyRight {α β : Type} (h : β → False) : IndexBijection (α ⊕ β) α where
+  forward
+    | .inl a => a
+    | .inr b => (h b).elim
+  backward := .inl
+  leftInv s := by cases s with
+    | inl _ => rfl
+    | inr b => exact (h b).elim
+  rightInv _ := rfl
+
+/-- **The empty constellation is a unit of the union**, on the left, up to
+equivalence of presentations. -/
+noncomputable def disjointUnion_empty_left :
+    ((emptyConstellation σ).disjointUnion Φ).PresentationEquiv Φ :=
+  PresentationEquiv.ofOccurrences
+    ((disjointUnionOccurrences (emptyConstellation σ) Φ).trans
+      (sumEmptyLeft emptyConstellation_no_occurrence))
+    fun o => by
+      rw [disjointUnion_starAt (emptyConstellation σ) Φ o]
+      cases h : (disjointUnionOccurrences (emptyConstellation σ) Φ).forward o with
+      | inl o₁ => exact (emptyConstellation_no_occurrence o₁).elim
+      | inr o₂ =>
+          change Φ.starAt o₂ = Φ.starAt ((sumEmptyLeft emptyConstellation_no_occurrence).forward
+            ((disjointUnionOccurrences (emptyConstellation σ) Φ).forward o))
+          rw [h]
+          rfl
+
+/-- **And on the right.** -/
+noncomputable def disjointUnion_empty_right :
+    (Φ.disjointUnion (emptyConstellation σ)).PresentationEquiv Φ :=
+  PresentationEquiv.ofOccurrences
+    ((disjointUnionOccurrences Φ (emptyConstellation σ)).trans
+      (sumEmptyRight emptyConstellation_no_occurrence))
+    fun o => by
+      rw [disjointUnion_starAt Φ (emptyConstellation σ) o]
+      cases h : (disjointUnionOccurrences Φ (emptyConstellation σ)).forward o with
+      | inl o₁ =>
+          change Φ.starAt o₁ = Φ.starAt ((sumEmptyRight emptyConstellation_no_occurrence).forward
+            ((disjointUnionOccurrences Φ (emptyConstellation σ)).forward o))
+          rw [h]
+          rfl
+      | inr o₂ => exact (emptyConstellation_no_occurrence o₂).elim
+
 end RawConstellation
 
 /-! ## Constellations -/
@@ -281,5 +341,35 @@ theorem Constellation.PresentationEquivalent.disjointUnion {Ψ₁ Ψ₁' Ψ₂ �
   exact ⟨Φ₁.disjointUnion Φ₂, Φ₁'.disjointUnion Φ₂',
     by rw [quotientOfRaw_disjointUnion, hΦ₁, hΦ₂], by rw [quotientOfRaw_disjointUnion, hΦ₁', hΦ₂'],
     ⟨e₁.disjointUnion e₂⟩⟩
+
+/-- **The union of constellations is commutative**, up to equivalence of
+presentations. -/
+theorem Constellation.disjointUnion_comm (Ψ₁ Ψ₂ : Constellation σ) :
+    (Ψ₁.disjointUnion Ψ₂).PresentationEquivalent (Ψ₂.disjointUnion Ψ₁) :=
+  ⟨_, _, by simp only [quotientOfRaw_disjointUnion, quotientOfRaw_chosen],
+    by simp only [quotientOfRaw_disjointUnion, quotientOfRaw_chosen],
+    ⟨RawConstellation.disjointUnion_comm (chooseRawConstellation Ψ₁) (chooseRawConstellation Ψ₂)⟩⟩
+
+/-- **It is associative**, up to equivalence of presentations. -/
+theorem Constellation.disjointUnion_assoc (Ψ₁ Ψ₂ Ψ₃ : Constellation σ) :
+    ((Ψ₁.disjointUnion Ψ₂).disjointUnion Ψ₃).PresentationEquivalent
+      (Ψ₁.disjointUnion (Ψ₂.disjointUnion Ψ₃)) :=
+  ⟨_, _, by simp only [quotientOfRaw_disjointUnion, quotientOfRaw_chosen],
+    by simp only [quotientOfRaw_disjointUnion, quotientOfRaw_chosen],
+    ⟨RawConstellation.disjointUnion_assoc (chooseRawConstellation Ψ₁) (chooseRawConstellation Ψ₂)
+      (chooseRawConstellation Ψ₃)⟩⟩
+
+/-- **The constellation with no star is a unit**, on the left, up to equivalence of
+presentations. -/
+theorem Constellation.disjointUnion_empty_left (Ψ : Constellation σ) :
+    ((quotientOfRaw (emptyConstellation σ)).disjointUnion Ψ).PresentationEquivalent Ψ :=
+  ⟨_, _, by simp only [quotientOfRaw_disjointUnion, quotientOfRaw_chosen], quotientOfRaw_chosen Ψ,
+    ⟨RawConstellation.disjointUnion_empty_left (chooseRawConstellation Ψ)⟩⟩
+
+/-- **And on the right.** -/
+theorem Constellation.disjointUnion_empty_right (Ψ : Constellation σ) :
+    (Ψ.disjointUnion (quotientOfRaw (emptyConstellation σ))).PresentationEquivalent Ψ :=
+  ⟨_, _, by simp only [quotientOfRaw_disjointUnion, quotientOfRaw_chosen], quotientOfRaw_chosen Ψ,
+    ⟨RawConstellation.disjointUnion_empty_right (chooseRawConstellation Ψ)⟩⟩
 
 end TranscendentalSyntax.SourceStellar
