@@ -89,6 +89,7 @@ TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
+Calibration.ConfluenceCounterexample	C
 Calibration.ConstellationPresentations	C
 Calibration.ContextualSharingCensus	C
 Calibration.ContractionRun	C
