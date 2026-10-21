@@ -44,7 +44,8 @@ Source scope:
   (`VariablePermutation`): it need not be injective (`f(X, Y) = f(Z, Z)` has
   variable-valued solutions identifying `X` and `Y`), and nothing here shows
   that a diagram's solution keeps distinct variables distinct. Exactness of
-  whole constellations, and Lemma 3.13 itself, are not formalised here.
+  whole constellations, and the content of Lemma 3.13's proof, are in
+  `ExactConstellations`.
 - **What is not claimed.** Variable form says nothing about which variables
   two free rays share, so it is not output equivalence or confluence; and the
   cross-order statement is conditional on variable-valued unifiers in both

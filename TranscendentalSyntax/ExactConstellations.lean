@@ -26,7 +26,10 @@ Source scope:
   constellations (`Constellation.SkeletonExact`), and if some presentation of a
   constellation is exact, every diagram over it is correct, whatever
   presentation the diagram is built on
-  (`DiagramOver.correct2022_of_exactPresentation`).
+  (`DiagramOver.correct2022_of_exactPresentation`). Skeleton-exactness is a
+  sufficient condition for correctness, and no converse is claimed: a
+  skeleton-exact constellation need not have an exact presentation
+  (`ExactPresentations.sharedApart_no_exact_representative`).
 - **What Lemma 3.13 states** is more than its proof shows. Taken literally,
   `Diags_A(Φ) = CSatDiags_A(Φ)` says every diagram is also saturated, which
   fails. In the exact constellation with `[+c]` at index `0` and `[−c]` at every
