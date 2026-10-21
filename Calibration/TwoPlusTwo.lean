@@ -31,8 +31,25 @@ literal reading of ES2022 Def 2.16 as well.
 
 The output is ground, so here it is equal, not only a variant.
 
+**Figures 11(a) and 11(c) are not correct** (ES2022 Def 2.23: their equations
+have no solution). ES2022 draws them as the same path with the rule at one
+vertex (11(a), "0 recursive call") and at three (11(c), "2 recursive calls");
+11(b) has it at two. The fact gives the first rule `X = 0` and each further
+rule adds one, so the last rule's head is `add(k, …)` for `k` rules, and the
+query `add(2, …)` matches it only for `k = 2` (`not_correct2022_A`,
+`not_correct2022_C`). Both are diagrams over the same constellation, with
+occurrence-simple links; nothing here says whether they are saturated.
+
+The two readings of the simple ray-link graph of ES2022 Def 2.16 part here.
+Figure 11(a) is template-simple too (`templateSimple_A`), but 11(c) is not
+(`not_templateSimple_C`): its two recursion links join the same template ports,
+the rule's `+add` and `−add`. So under the literal template-indexed reading
+11(c) is not a diagram at all, although ES2022 draws it as one. Its
+unsolvability is a result in the occurrence-simple reading, which
+`SimpleRayLinks` formalises.
+
 **Not here:** saturation and the class census of `Φ^{2+2}_N`, so its whole
-execution; Figure 14's three steps as an explicit run; Figures 11(a) and 11(c).
+execution; Figure 14's three steps as an explicit run.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.TwoPlusTwo
@@ -627,5 +644,203 @@ theorem every_sequence_ends_at_four (θ : δ.PrincipalProblemSolution)
   · have hq := hμ (i.backward q)
     rw [i.rightInv, principal_actualisation_eq_four θ, substAcross_num] at hq
     exact hq.symm
+
+/-! ## Figures 11(a) and 11(c) are not correct -/
+
+/-- The scoped numerals are distinct: `n + 1` is never `0`. -/
+private theorem num_succ_ne_zero {ι : Type} (n : Nat) : (num (n + 1) : ScopedTerm σ ι) ≠ num 0 := by
+  intro h
+  have hh := (ScopedTerm.app.inj h).1
+  injection hh with h'
+  exact absurd h' (by decide)
+
+/-- Peeling one successor off both sides. -/
+private theorem num_succ_inj {ι : Type} {n m : Nat}
+    (h : (num (n + 1) : ScopedTerm σ ι) = num (m + 1)) : (num n : ScopedTerm σ ι) = num m :=
+  congrFun (eq_of_heq (ScopedTerm.app.inj h).2) ⟨0, by decide⟩
+
+/-- Figure 11(a)'s graph: fact — rule — query. -/
+private def graphA : FiniteMultigraph where
+  vertexCount := 3
+  edgeCount := 2
+  source := fun e => if e.val = 0 then 0 else 1
+  target := fun e => if e.val = 0 then 1 else 2
+
+private theorem allVerticesA (v : Fin 3) : v = 0 ∨ v = 1 ∨ v = 2 := fin3_cases v
+
+private theorem allEdgesA (e : Fin 2) : e = 0 ∨ e = 1 := by
+  have h : e.val < 2 := e.isLt
+  have k : e.val = 0 ∨ e.val = 1 := by omega
+  rcases k with k | k
+  · exact Or.inl (Fin.ext k)
+  · exact Or.inr (Fin.ext k)
+
+private theorem connectedA : graphA.Connected := by
+  have h10 : FiniteMultigraph.Walk graphA (1 : Fin 3) (0 : Fin 3) :=
+    .step (0 : Fin 2) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+  have h20 : FiniteMultigraph.Walk graphA (2 : Fin 3) (0 : Fin 3) :=
+    .step (v := (1 : Fin 3)) (1 : Fin 2) (Or.inr ⟨rfl, rfl⟩) h10
+  have toRoot : ∀ v : Fin 3, FiniteMultigraph.Walk graphA v (0 : Fin 3) := by
+    intro v
+    rcases allVerticesA v with hv | hv | hv
+    · subst v; exact .refl _
+    · subst v; exact h10
+    · subst v; exact h20
+  exact ⟨by decide, fun u v => (toRoot u).trans (toRoot v).symm⟩
+
+private def graphMapA : GraphHomomorphism Φ C graphA where
+  vertex := fun v => if v.val = 0 then 0 else if v.val = 2 then 2 else 1
+  vertexDefined := by
+    intro v
+    rcases allVerticesA v with h | h | h
+    all_goals (subst v; rfl)
+  edge := fun e => if e.val = 0 then baseLink else queryLink
+  preservesSource := by
+    intro e
+    rcases allEdgesA e with h | h
+    all_goals subst e
+    all_goals rfl
+  preservesTarget := by
+    intro e
+    rcases allEdgesA e with h | h
+    all_goals subst e
+    all_goals rfl
+
+private def presentationA : DiagramPresentation Φ C := ⟨graphA, graphMapA⟩
+
+private theorem simpleA : SimpleRayLinks presentationA := by
+  unfold SimpleRayLinks
+  decide
+
+/-- **Figure 11(a)**: fact — rule — query, with the rule at one vertex. -/
+def δA : DiagramOver (quotientOfRaw Φ) C :=
+  presentedDiagramOver ⟨presentationA, connectedA, simpleA⟩
+
+/-- Figure 11(a)'s equations have no solution. -/
+private theorem unsolvableA (η : Fin 3 → Nat → ScopedTerm σ (Fin 3))
+    (hη : ∀ e, ScopedEquation.Satisfied η (δA.underlyingEquation e)) : False := by
+  have a0 : ScopedTerm.subst η (ScopedTerm.fromTerm 0 (Term.underlying zero)) = η 1 0 :=
+    component (hη (0 : Fin 2)) 0
+  have c0 : (.app (.plain 1) (fun _ => η 1 0) : ScopedTerm σ (Fin 3)) =
+      ScopedTerm.subst η (ScopedTerm.fromTerm 2 (Term.underlying two)) :=
+    component (hη (1 : Fin 2)) 0
+  rw [scoped_zero] at a0
+  rw [scoped_two, ← a0] at c0
+  exact num_succ_ne_zero 0 (num_succ_inj c0).symm
+
+/-- **Figure 11(a) is not correct.** The fact gives the rule `X = 0`, so the
+rule's head is `add(1, …)`, which does not match the query's `add(2, …)`. -/
+theorem not_correct2022_A : ¬ δA.correct2022 := fun ⟨η, hη⟩ => unsolvableA η hη
+
+/-- Figure 11(a) is template-simple too: its two links join different template
+ports. -/
+theorem templateSimple_A : TemplateSimpleRayLinks δA.diagram.presentation := by
+  show TemplateSimpleRayLinks presentationA
+  unfold TemplateSimpleRayLinks
+  decide
+
+/-- Figure 11(c)'s graph: fact — rule — rule — rule — query. -/
+private def graphC : FiniteMultigraph where
+  vertexCount := 5
+  edgeCount := 4
+  source := fun e => if e.val = 0 then 0 else if e.val = 1 then 1 else if e.val = 2 then 2 else 3
+  target := fun e => if e.val = 0 then 1 else if e.val = 1 then 2 else if e.val = 2 then 3 else 4
+
+private theorem allVerticesC (v : Fin 5) : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 ∨ v = 4 := by
+  have h : v.val < 5 := v.isLt
+  have k : v.val = 0 ∨ v.val = 1 ∨ v.val = 2 ∨ v.val = 3 ∨ v.val = 4 := by omega
+  rcases k with k | k | k | k | k
+  · exact Or.inl (Fin.ext k)
+  · exact Or.inr (Or.inl (Fin.ext k))
+  · exact Or.inr (Or.inr (Or.inl (Fin.ext k)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (Fin.ext k))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Fin.ext k))))
+
+private theorem allEdgesC (e : Fin 4) : e = 0 ∨ e = 1 ∨ e = 2 ∨ e = 3 := by
+  have h : e.val < 4 := e.isLt
+  have k : e.val = 0 ∨ e.val = 1 ∨ e.val = 2 ∨ e.val = 3 := by omega
+  rcases k with k | k | k | k
+  · exact Or.inl (Fin.ext k)
+  · exact Or.inr (Or.inl (Fin.ext k))
+  · exact Or.inr (Or.inr (Or.inl (Fin.ext k)))
+  · exact Or.inr (Or.inr (Or.inr (Fin.ext k)))
+
+private theorem connectedC : graphC.Connected := by
+  have h10 : FiniteMultigraph.Walk graphC (1 : Fin 5) (0 : Fin 5) :=
+    .step (0 : Fin 4) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+  have h20 : FiniteMultigraph.Walk graphC (2 : Fin 5) (0 : Fin 5) :=
+    .step (v := (1 : Fin 5)) (1 : Fin 4) (Or.inr ⟨rfl, rfl⟩) h10
+  have h30 : FiniteMultigraph.Walk graphC (3 : Fin 5) (0 : Fin 5) :=
+    .step (v := (2 : Fin 5)) (2 : Fin 4) (Or.inr ⟨rfl, rfl⟩) h20
+  have h40 : FiniteMultigraph.Walk graphC (4 : Fin 5) (0 : Fin 5) :=
+    .step (v := (3 : Fin 5)) (3 : Fin 4) (Or.inr ⟨rfl, rfl⟩) h30
+  have toRoot : ∀ v : Fin 5, FiniteMultigraph.Walk graphC v (0 : Fin 5) := by
+    intro v
+    rcases allVerticesC v with hv | hv | hv | hv | hv
+    · subst v; exact .refl _
+    · subst v; exact h10
+    · subst v; exact h20
+    · subst v; exact h30
+    · subst v; exact h40
+  exact ⟨by decide, fun u v => (toRoot u).trans (toRoot v).symm⟩
+
+private def graphMapC : GraphHomomorphism Φ C graphC where
+  vertex := fun v => if v.val = 0 then 0 else if v.val = 4 then 2 else 1
+  vertexDefined := by
+    intro v
+    rcases allVerticesC v with h | h | h | h | h
+    all_goals (subst v; rfl)
+  edge := fun e => if e.val = 0 then baseLink else if e.val = 3 then queryLink
+    else recursiveLink
+  preservesSource := by
+    intro e
+    rcases allEdgesC e with h | h | h | h
+    all_goals subst e
+    all_goals rfl
+  preservesTarget := by
+    intro e
+    rcases allEdgesC e with h | h | h | h
+    all_goals subst e
+    all_goals rfl
+
+private def presentationC : DiagramPresentation Φ C := ⟨graphC, graphMapC⟩
+
+private theorem simpleC : SimpleRayLinks presentationC := by
+  unfold SimpleRayLinks
+  decide
+
+/-- **Figure 11(c)**: fact — rule — rule — rule — query, with the rule at three
+vertices. -/
+def δC : DiagramOver (quotientOfRaw Φ) C :=
+  presentedDiagramOver ⟨presentationC, connectedC, simpleC⟩
+
+/-- Figure 11(c)'s equations have no solution. -/
+private theorem unsolvableC (η : Fin 5 → Nat → ScopedTerm σ (Fin 5))
+    (hη : ∀ e, ScopedEquation.Satisfied η (δC.underlyingEquation e)) : False := by
+  have a0 : ScopedTerm.subst η (ScopedTerm.fromTerm 0 (Term.underlying zero)) = η 1 0 :=
+    component (hη (0 : Fin 4)) 0
+  have b0 : (.app (.plain 1) (fun _ => η 1 0) : ScopedTerm σ (Fin 5)) = η 2 0 :=
+    component (hη (1 : Fin 4)) 0
+  have b0' : (.app (.plain 1) (fun _ => η 2 0) : ScopedTerm σ (Fin 5)) = η 3 0 :=
+    component (hη (2 : Fin 4)) 0
+  have c0 : (.app (.plain 1) (fun _ => η 3 0) : ScopedTerm σ (Fin 5)) =
+      ScopedTerm.subst η (ScopedTerm.fromTerm 4 (Term.underlying two)) :=
+    component (hη (3 : Fin 4)) 0
+  rw [scoped_zero] at a0
+  rw [scoped_two, ← b0', ← b0, ← a0] at c0
+  exact num_succ_ne_zero 0 (num_succ_inj (num_succ_inj c0))
+
+/-- **Figure 11(c) is not correct.** The fact gives the first rule `X = 0`, so
+the rules' heads are `add(1, …)`, `add(2, …)` and `add(3, …)`; the last does not
+match the query's `add(2, …)`. -/
+theorem not_correct2022_C : ¬ δC.correct2022 := fun ⟨η, hη⟩ => unsolvableC η hη
+
+/-- **Figure 11(c) is not template-simple**: its two recursion links join the
+same template ports, the rule's `+add` and `−add`. It is a diagram only in the
+occurrence-simple reading of ES2022 Def 2.16. -/
+theorem not_templateSimple_C : ¬ TemplateSimpleRayLinks δC.diagram.presentation := by
+  show ¬ TemplateSimpleRayLinks presentationC
+  unfold TemplateSimpleRayLinks
+  decide
 
 end TranscendentalSyntax.SourceStellar.TwoPlusTwo
