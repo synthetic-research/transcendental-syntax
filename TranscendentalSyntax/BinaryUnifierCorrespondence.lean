@@ -2,6 +2,7 @@ import TranscendentalSyntax.BinaryUnifierGrammar
 import TranscendentalSyntax.FinitePrincipalMGUExistence
 import TranscendentalSyntax.ContractionStep
 import TranscendentalSyntax.Execution
+import TranscendentalSyntax.ContractionSequence
 
 /-!
 # The permitted bridge to the certified binary unifier
@@ -87,5 +88,16 @@ theorem RayInjectiveCorrectSaturatedDiagram.presentation_nonempty_certified
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (d : RayInjectiveCorrectSaturatedDiagram Ψ A) : Nonempty d.Presentation :=
   d.presentation_nonempty ScopedEquation.singleMGUExists_fin_certified
+
+/-- **ES2022 Theorem 2.25, thesis §49.38**, for any signature, with no separate
+MGU hypothesis (`ContractionStage.contraction_reaches_actualisation`). -/
+theorem ContractionStage.contraction_reaches_actualisation_certified
+    {A : Bool → Nat → Prop} (s : ContractionStage σ A) :
+    ∃ (t : ContractionStage σ A) (i : IndexIso s.FreePorts t.FreePorts),
+      s.Reaches t i s.edgeCount ∧ t.edgeCount = 0 ∧
+      t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
+      OutputEquivalentAlong i s.principal.actualisation t.diagram.freeRayTerm :=
+  ContractionStage.contraction_reaches_actualisation
+    ScopedEquation.singleMGUExists_fin_certified s
 
 end TranscendentalSyntax.SourceStellar
