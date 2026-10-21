@@ -51,3 +51,4 @@ import TranscendentalSyntax.PresentationSaturation
 import TranscendentalSyntax.PresentationTransport
 import TranscendentalSyntax.ProofStructures
 import TranscendentalSyntax.ProofStructureVehicle
+import TranscendentalSyntax.ProofStructureReduction
