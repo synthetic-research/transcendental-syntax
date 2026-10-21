@@ -202,7 +202,7 @@ def mapRayPort {g h : FiniteMultigraph}
     mapRayPort f.symm (mapRayPort f p) = p := by
   cases p with
   | mk v j =>
-      simp [mapRayPort, IndexBijection.symm, f.leftInv]
+      exact congrArg (fun w : Fin g.vertexCount => (⟨w, j⟩ : RayPort g)) (f.leftInv v)
 
 @[simp] theorem mapRayPort_comp {g h k : FiniteMultigraph}
     (f : IndexBijection (Fin g.vertexCount) (Fin h.vertexCount))
