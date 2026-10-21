@@ -20,6 +20,8 @@ of the leaf `[+g(X), X]`, whose two `X` rays are free.
   (`DiagramOver.TwoStepContraction.second_variableValued`).
 - So the two orders give each free ray the same skeleton, with no hypothesis
   left (`cross_order_same_skeletons`).
+- More generally the diagram is balanced (`balanced`), so every contraction run
+  from it keeps both free rays bare variables (`every_run_keeps_variable_form`).
 
 Adapted from #77's fixture.
 -/
@@ -113,5 +115,20 @@ theorem cross_order_same_skeletons
   DiagramOver.TwoStepContraction.variableSkeleton_crossOrder hne w₀₁ w₁₀ h₀
     (w₀₁.second_variableValued h₀ (edge_skeleton e₁)) k₀
     (w₁₀.second_variableValued k₀ (edge_skeleton e₀)) p
+
+/-- The diagram is balanced: each edge equates `g` of one variable on each
+side. -/
+theorem balanced : δ.SkeletonBalanced := edge_skeleton
+
+/-- **Every contraction run from the diagram keeps both free rays bare
+variables**, whatever principal unifiers and solutions it chooses
+(`ContractionStage.Reaches.variableForm`). -/
+theorem every_run_keeps_variable_form (θ : δ.PrincipalProblemSolution)
+    {t : ContractionStage _ _} {i} {n : Nat}
+    (h : (⟨_, δ, TwoStepRepeatedFixture.source_ready, θ⟩ : ContractionStage _ _).Reaches t i n) :
+    ScopedTerm.VariableForm (t.diagram.freeRayTerm (i.forward left)) ∧
+      ScopedTerm.VariableForm (t.diagram.freeRayTerm (i.forward right)) :=
+  ⟨h.variableForm balanced left free_rays_variableForm.1,
+    h.variableForm balanced right free_rays_variableForm.2⟩
 
 end TranscendentalSyntax.SourceStellar.RepeatedLeafVariableForm
