@@ -1,6 +1,5 @@
 import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.FreeRays
-import TranscendentalSyntax.PermissiveSaturation
 
 /-!
 # Closed ray-injective diagrams and maximality
