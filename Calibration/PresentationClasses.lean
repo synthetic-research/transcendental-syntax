@@ -1,3 +1,4 @@
+import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.PresentationSaturation
 
 /-!
@@ -10,7 +11,9 @@ occurrences are different classes (`single_ne`), and transporting along the swap
 exchanges them (`duplicate_transport_exchanges`), while transporting along the
 identity keeps them (`refl_transport`). So the correspondence of classes depends
 on the equivalence chosen, and repeated stars keep the classes built on them
-apart, as thesis §52.3's multiplicity needs.
+apart, as thesis §52.3's multiplicity needs. Their codes differ in the
+occurrence labelling the vertex (`single_codes`), so their classes get different
+numbers (`single_natCode_ne`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar.PresentationClasses
@@ -110,5 +113,17 @@ theorem refl_transport :
     SourceDiagram.transport (RawConstellation.PresentationEquiv.refl twice)
         (sourceDiagramOf (single 0 rfl)) = sourceDiagramOf (single 0 rfl) :=
   transport_single rfl rfl _ fun _ ho => ho
+
+/-- **The two one-vertex diagrams have different codes**: one vertex, no edges,
+and the occurrence `0` or `1`. -/
+theorem single_codes :
+    (single 0 rfl).diagram.code = [1, 0, 0] ∧ (single 1 rfl).diagram.code = [1, 0, 1] :=
+  ⟨rfl, rfl⟩
+
+/-- **So their classes get different numbers**, although their stars are equal:
+coding keeps classes apart as the execution's multiplicity needs. -/
+theorem single_natCode_ne :
+    (sourceDiagramOf (single 0 rfl)).natCode ≠ (sourceDiagramOf (single 1 rfl)).natCode :=
+  fun h => single_ne (SourceDiagram.natCode_injective h)
 
 end TranscendentalSyntax.SourceStellar.PresentationClasses
