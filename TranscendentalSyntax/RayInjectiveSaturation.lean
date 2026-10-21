@@ -1,5 +1,6 @@
 import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.FreeRays
+import TranscendentalSyntax.PermissiveSaturation
 
 /-!
 # Closed ray-injective diagrams and maximality
@@ -13,6 +14,12 @@ The proof has two mathematical stages:
    ray-injective extension (edge-boundary closure).
 2. Connectedness propagates this closure to all vertices; the
    inclusion is then a labelled graph isomorphism.
+
+In the other direction, a free port that some dependency edge can use
+rules out saturation: a new occurrence of the star at the edge's other
+end, linked there, extends the diagram strictly and keeps it
+ray-injective (`not_rayInjectiveSaturated_of_linkable`). So a saturated
+ray-injective diagram uses every port that a link could use.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -493,5 +500,372 @@ theorem new_right_edge_forces_free_port
   have he' : PortUsedBy ε (mapPortBy f.vertex.forward p) e :=
     Or.inr hport.symm
   exact hnew t (hi _ (f.edge.forward t) e ht' he')
+
+/-!
+## A new star occurrence at a free port
+
+If a ray-injective diagram has a free port that some dependency edge can use,
+it is not saturated among ray-injective diagrams: a new occurrence of the star
+at the edge's other end, linked there, gives a ray-injective diagram that
+strictly extends it (`not_rayInjectiveSaturated_of_linkable`). So a saturated
+ray-injective diagram uses every port that the dependency graph can link.
+-/
+
+private theorem leaf_castSucc_ne_last {n : Nat} (i : Fin n) : i.castSucc ≠ Fin.last n := by
+  intro h
+  have hv := congrArg Fin.val h
+  simp at hv
+  have := i.isLt
+  omega
+
+/-- One more vertex, joined to `v` by one more edge: from `v` to it when `out`
+holds, from it to `v` otherwise. -/
+def FiniteMultigraph.withLeaf (g : FiniteMultigraph) (v : Fin g.vertexCount) (out : Bool) :
+    FiniteMultigraph where
+  vertexCount := g.vertexCount + 1
+  edgeCount := g.edgeCount + 1
+  source := Fin.lastCases (cond out v.castSucc (Fin.last _)) (fun e => (g.source e).castSucc)
+  target := Fin.lastCases (cond out (Fin.last _) v.castSucc) (fun e => (g.target e).castSucc)
+
+/-- The new vertex carries the other end's star of the dependency edge `d`, and
+the new edge is `d`. -/
+def GraphHomomorphism.withLeaf {Φ : RawConstellation σ} {g : FiniteMultigraph}
+    (m : GraphHomomorphism Φ A g) (v : Fin g.vertexCount) (out : Bool)
+    (d : DependencyEdge Φ A) (hd : cond out d.source d.target = m.vertex v) :
+    GraphHomomorphism Φ A (g.withLeaf v out) where
+  vertex := Fin.lastCases (cond out d.target d.source) (fun w => m.vertex w)
+  vertexDefined := by
+    intro w
+    refine Fin.lastCases ?_ (fun w => ?_) w
+    · cases out
+      · simp only [Fin.lastCases_last]
+        exact Option.isSome_iff_exists.mpr ⟨_, d.left.found⟩
+      · simp only [Fin.lastCases_last]
+        exact Option.isSome_iff_exists.mpr ⟨_, d.right.found⟩
+    · simpa using m.vertexDefined w
+  edge := Fin.lastCases d (fun e => m.edge e)
+  preservesSource := by
+    intro e
+    refine Fin.lastCases ?_ (fun e => ?_) e
+    · cases out
+      · simp [FiniteMultigraph.withLeaf]
+      · simpa [FiniteMultigraph.withLeaf] using hd
+    · simpa [FiniteMultigraph.withLeaf] using m.preservesSource e
+  preservesTarget := by
+    intro e
+    refine Fin.lastCases ?_ (fun e => ?_) e
+    · cases out
+      · simpa [FiniteMultigraph.withLeaf] using hd
+      · simp [FiniteMultigraph.withLeaf]
+    · simpa [FiniteMultigraph.withLeaf] using m.preservesTarget e
+
+private theorem walk_castSucc_leaf {g : FiniteMultigraph} (v : Fin g.vertexCount) (out : Bool)
+    {u w : Fin g.vertexCount} (p : g.Walk u w) :
+    (g.withLeaf v out).Walk u.castSucc w.castSucc := by
+  induction p with
+  | refl w => exact .refl _
+  | step e adj tail ih =>
+      refine .step e.castSucc ?_ ih
+      rcases adj with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact Or.inl ⟨by simp [FiniteMultigraph.withLeaf, h1],
+          by simp [FiniteMultigraph.withLeaf, h2]⟩
+      · exact Or.inr ⟨by simp [FiniteMultigraph.withLeaf, h1],
+          by simp [FiniteMultigraph.withLeaf, h2]⟩
+
+/-- The new vertex hangs on `v`, so the graph stays connected. -/
+theorem FiniteMultigraph.withLeaf_connected {g : FiniteMultigraph} (v : Fin g.vertexCount)
+    (out : Bool) (hc : g.Connected) : (g.withLeaf v out).Connected := by
+  have hleaf : (g.withLeaf v out).Walk (Fin.last g.vertexCount) v.castSucc := by
+    refine .step (Fin.last g.edgeCount) ?_ (.refl _)
+    cases out
+    · exact Or.inl ⟨by simp [FiniteMultigraph.withLeaf], by simp [FiniteMultigraph.withLeaf]⟩
+    · exact Or.inr ⟨by simp [FiniteMultigraph.withLeaf], by simp [FiniteMultigraph.withLeaf]⟩
+  have toV : ∀ x : Fin (g.withLeaf v out).vertexCount, (g.withLeaf v out).Walk x v.castSucc := by
+    intro x
+    refine Fin.lastCases ?_ (fun x => ?_) x
+    · exact hleaf
+    · exact walk_castSucc_leaf v out (hc.2 x v)
+  exact ⟨Nat.succ_pos _, fun x y => (toV x).trans (toV y).symm⟩
+
+/-- The presentation with the new star occurrence and its link. -/
+def DiagramPresentation.withLeaf {Φ : RawConstellation σ} (δ : DiagramPresentation Φ A)
+    (v : Fin δ.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ A)
+    (hd : cond out d.source d.target = δ.map.vertex v) : DiagramPresentation Φ A :=
+  ⟨δ.graph.withLeaf v out, δ.map.withLeaf v out d hd⟩
+
+/-- The old edges keep their dependency edges. -/
+theorem GraphHomomorphism.withLeaf_edge_castSucc {Φ : RawConstellation σ} {g : FiniteMultigraph}
+    (m : GraphHomomorphism Φ A g) (v : Fin g.vertexCount) (out : Bool)
+    (d : DependencyEdge Φ A) (hd : cond out d.source d.target = m.vertex v) (e : Fin g.edgeCount) :
+    (m.withLeaf v out d hd).edge e.castSucc = m.edge e := by
+  simp [GraphHomomorphism.withLeaf]
+
+/-- The new edge carries `d`. -/
+theorem GraphHomomorphism.withLeaf_edge_last {Φ : RawConstellation σ} {g : FiniteMultigraph}
+    (m : GraphHomomorphism Φ A g) (v : Fin g.vertexCount) (out : Bool)
+    (d : DependencyEdge Φ A) (hd : cond out d.source d.target = m.vertex v) :
+    (m.withLeaf v out d hd).edge (Fin.last _) = d := by
+  simp [GraphHomomorphism.withLeaf]
+
+private theorem leaf_leftPort_castSucc {Φ : RawConstellation σ} (δ : DiagramPresentation Φ A)
+    (v : Fin δ.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ A)
+    (hd : cond out d.source d.target = δ.map.vertex v) (e : Fin δ.graph.edgeCount) :
+    (δ.withLeaf v out d hd).leftPort e.castSucc =
+      ⟨(δ.leftPort e).vertex.castSucc, (δ.leftPort e).position⟩ := by
+  show (⟨(δ.graph.withLeaf v out).source e.castSucc,
+      ((δ.map.withLeaf v out d hd).edge e.castSucc).left.index.val⟩ : RayPort _) = _
+  rw [GraphHomomorphism.withLeaf_edge_castSucc]
+  have hs : (δ.graph.withLeaf v out).source e.castSucc = (δ.graph.source e).castSucc := by
+    simp [FiniteMultigraph.withLeaf]
+  rw [hs]
+  rfl
+
+private theorem leaf_rightPort_castSucc {Φ : RawConstellation σ} (δ : DiagramPresentation Φ A)
+    (v : Fin δ.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ A)
+    (hd : cond out d.source d.target = δ.map.vertex v) (e : Fin δ.graph.edgeCount) :
+    (δ.withLeaf v out d hd).rightPort e.castSucc =
+      ⟨(δ.rightPort e).vertex.castSucc, (δ.rightPort e).position⟩ := by
+  show (⟨(δ.graph.withLeaf v out).target e.castSucc,
+      ((δ.map.withLeaf v out d hd).edge e.castSucc).right.index.val⟩ : RayPort _) = _
+  rw [GraphHomomorphism.withLeaf_edge_castSucc]
+  have ht : (δ.graph.withLeaf v out).target e.castSucc = (δ.graph.target e).castSucc := by
+    simp [FiniteMultigraph.withLeaf]
+  rw [ht]
+  rfl
+
+/-- The new edge's port at its source, and at its target. -/
+private theorem leaf_ports_last {Φ : RawConstellation σ} (δ : DiagramPresentation Φ A)
+    (v : Fin δ.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ A)
+    (hd : cond out d.source d.target = δ.map.vertex v) :
+    (δ.withLeaf v out d hd).leftPort (Fin.last _) =
+        ⟨cond out v.castSucc (Fin.last _), d.left.index.val⟩ ∧
+      (δ.withLeaf v out d hd).rightPort (Fin.last _) =
+        ⟨cond out (Fin.last _) v.castSucc, d.right.index.val⟩ := by
+  constructor
+  · show (⟨(δ.graph.withLeaf v out).source (Fin.last _),
+        ((δ.map.withLeaf v out d hd).edge (Fin.last _)).left.index.val⟩ : RayPort _) = _
+    rw [GraphHomomorphism.withLeaf_edge_last]
+    have hs : (δ.graph.withLeaf v out).source (Fin.last _) = cond out v.castSucc (Fin.last _) := by
+      simp [FiniteMultigraph.withLeaf]
+    rw [hs]
+    rfl
+  · show (⟨(δ.graph.withLeaf v out).target (Fin.last _),
+        ((δ.map.withLeaf v out d hd).edge (Fin.last _)).right.index.val⟩ : RayPort _) = _
+    rw [GraphHomomorphism.withLeaf_edge_last]
+    have ht : (δ.graph.withLeaf v out).target (Fin.last _) = cond out (Fin.last _) v.castSucc := by
+      simp [FiniteMultigraph.withLeaf]
+    rw [ht]
+    rfl
+
+private theorem leaf_port_castSucc_inj {g : FiniteMultigraph} (v : Fin g.vertexCount) (out : Bool)
+    {p q : RayPort g} (heq : (⟨p.vertex.castSucc, p.position⟩ : RayPort (g.withLeaf v out)) =
+      ⟨q.vertex.castSucc, q.position⟩) : p = q := by
+  obtain ⟨v, j⟩ := p
+  obtain ⟨w, k⟩ := q
+  have h1 : v = w := Fin.castSucc_inj.mp (congrArg RayPort.vertex heq)
+  have h2 : j = k := congrArg RayPort.position heq
+  subst h1 h2
+  rfl
+
+/-- One end of the new edge is at the new vertex, the other at `v`. -/
+private theorem leaf_new_end {Φ : RawConstellation σ} (δ : DiagramPresentation Φ A)
+    (v : Fin δ.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ A)
+    (hd : cond out d.source d.target = δ.map.vertex v) :
+    ((δ.withLeaf v out d hd).leftPort (Fin.last _)).vertex = Fin.last _ ∨
+      ((δ.withLeaf v out d hd).rightPort (Fin.last _)).vertex = Fin.last _ := by
+  rw [(leaf_ports_last δ v out d hd).1, (leaf_ports_last δ v out d hd).2]
+  cases out
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+/-- Ports of old edges stay on old vertices. -/
+private theorem leaf_old_ends {Φ : RawConstellation σ} (δ : DiagramPresentation Φ A)
+    (v : Fin δ.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ A)
+    (hd : cond out d.source d.target = δ.map.vertex v) (e : Fin δ.graph.edgeCount) :
+    ((δ.withLeaf v out d hd).leftPort e.castSucc).vertex ≠ Fin.last _ ∧
+      ((δ.withLeaf v out d hd).rightPort e.castSucc).vertex ≠ Fin.last _ := by
+  rw [leaf_leftPort_castSucc, leaf_rightPort_castSucc]
+  exact ⟨leaf_castSucc_ne_last _, leaf_castSucc_ne_last _⟩
+
+/-- The new link is new, so the simple ray-link condition survives. -/
+theorem DiagramPresentation.withLeaf_simple {Φ : RawConstellation σ} (δ : DiagramPresentation Φ A)
+    (v : Fin δ.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ A)
+    (hd : cond out d.source d.target = δ.map.vertex v) (hs : SimpleRayLinks δ) :
+    SimpleRayLinks (δ.withLeaf v out d hd) := by
+  have hends := leaf_ports_last δ v out d hd
+  constructor
+  · intro e
+    refine Fin.lastCases ?_ (fun e => ?_) e
+    · intro h
+      have hv := congrArg RayPort.vertex h
+      rw [hends.1, hends.2] at hv
+      cases out
+      · exact leaf_castSucc_ne_last v hv.symm
+      · exact leaf_castSucc_ne_last v hv
+    · intro h
+      rw [leaf_leftPort_castSucc, leaf_rightPort_castSucc] at h
+      exact hs.1 e (leaf_port_castSucc_inj v out h)
+  · have hnew : ∀ f : Fin δ.graph.edgeCount, ¬ SameUndirectedLink
+        ((δ.withLeaf v out d hd).leftPort (Fin.last _))
+        ((δ.withLeaf v out d hd).rightPort (Fin.last _))
+        ((δ.withLeaf v out d hd).leftPort f.castSucc)
+        ((δ.withLeaf v out d hd).rightPort f.castSucc) := by
+      intro f hsame
+      have hold := leaf_old_ends δ v out d hd f
+      rcases leaf_new_end δ v out d hd with hl | hr
+      · rcases hsame with ⟨h, _⟩ | ⟨h, _⟩
+        · exact hold.1 ((congrArg RayPort.vertex h).symm.trans hl)
+        · exact hold.2 ((congrArg RayPort.vertex h).symm.trans hl)
+      · rcases hsame with ⟨_, h⟩ | ⟨_, h⟩
+        · exact hold.2 ((congrArg RayPort.vertex h).symm.trans hr)
+        · exact hold.1 ((congrArg RayPort.vertex h).symm.trans hr)
+    intro e f hne hsame
+    revert hne hsame
+    refine Fin.lastCases ?_ (fun e => ?_) e <;>
+      refine Fin.lastCases ?_ (fun f => ?_) f
+    · intro hne
+      exact absurd rfl hne
+    · intro _ hsame
+      exact hnew f hsame
+    · intro _ hsame
+      exact hnew e (SameUndirectedLink.symm hsame)
+    · intro hne hsame
+      have hef : e ≠ f := fun h => hne (congrArg Fin.castSucc h)
+      apply hs.2 e f hef
+      rw [leaf_leftPort_castSucc, leaf_rightPort_castSucc,
+        leaf_leftPort_castSucc, leaf_rightPort_castSucc] at hsame
+      rcases hsame with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact Or.inl ⟨leaf_port_castSucc_inj v out h1, leaf_port_castSucc_inj v out h2⟩
+      · exact Or.inr ⟨leaf_port_castSucc_inj v out h1, leaf_port_castSucc_inj v out h2⟩
+
+/-- The diagram with a new occurrence of a star linked at `v` by `d`, over the
+same raw presentation. -/
+def DiagramOver.withLeaf (δ : DiagramOver Ψ A) (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (out : Bool) (d : DependencyEdge δ.raw A)
+    (hd : cond out d.source d.target = δ.diagram.presentation.map.vertex v) : DiagramOver Ψ A where
+  raw := δ.raw
+  identifies := δ.identifies
+  diagram :=
+    { presentation := δ.diagram.presentation.withLeaf v out d hd
+      connected := FiniteMultigraph.withLeaf_connected v out δ.diagram.connected
+      rayLinksSimple := DiagramPresentation.withLeaf_simple _ v out d hd δ.diagram.rayLinksSimple }
+
+/-- The diagram is a labelled subgraph of the one with the new occurrence. -/
+def DiagramOver.embedWithLeaf (δ : DiagramOver Ψ A)
+    (v : Fin δ.diagram.presentation.graph.vertexCount) (out : Bool) (d : DependencyEdge δ.raw A)
+    (hd : cond out d.source d.target = δ.diagram.presentation.map.vertex v) :
+    DiagramEmbedding δ (δ.withLeaf v out d hd) where
+  vertex := ⟨Fin.castSucc, fun _ _ h => Fin.castSucc_inj.mp h⟩
+  edge := ⟨Fin.castSucc, fun _ _ h => Fin.castSucc_inj.mp h⟩
+  starLabel := by
+    intro w
+    simp [DiagramOver.withLeaf, DiagramPresentation.withLeaf, GraphHomomorphism.withLeaf]
+  rayLink := by
+    intro e
+    exact Or.inl ⟨(leaf_leftPort_castSucc δ.diagram.presentation v out d hd e).symm,
+      (leaf_rightPort_castSucc δ.diagram.presentation v out d hd e).symm⟩
+
+private theorem rayPort_eq {g : FiniteMultigraph} {p : RayPort g} {w : Fin g.vertexCount}
+    {n : Nat} (hv : p.vertex = w) (hn : p.position = n) : p = ⟨w, n⟩ := by
+  cases p
+  cases hv
+  cases hn
+  rfl
+
+/-- If the port the new edge takes at `v` was free, the new diagram is still
+ray-injective. -/
+theorem DiagramOver.withLeaf_rayInjective (δ : DiagramOver Ψ A)
+    (v : Fin δ.diagram.presentation.graph.vertexCount) (out : Bool) (d : DependencyEdge δ.raw A)
+    (hd : cond out d.source d.target = δ.diagram.presentation.map.vertex v)
+    (hi : DiagramRayInjective δ)
+    (hfree : ¬ PortIncident δ ⟨v, cond out d.left.index.val d.right.index.val⟩) :
+    DiagramRayInjective (δ.withLeaf v out d hd) := by
+  let P := δ.diagram.presentation
+  have hends := leaf_ports_last P v out d hd
+  -- A port of an old edge that is also a port of the new edge is the new edge's port at `v`,
+  -- which no old edge uses.
+  have cross : ∀ (p : RayPort (δ.withLeaf v out d hd).diagram.presentation.graph)
+      (f : Fin P.graph.edgeCount),
+      PortUsedBy (δ.withLeaf v out d hd) p (Fin.last _) →
+      PortUsedBy (δ.withLeaf v out d hd) p f.castSucc → False := by
+    intro p f hnew hold
+    have hold' : p = ⟨(P.leftPort f).vertex.castSucc, (P.leftPort f).position⟩ ∨
+        p = ⟨(P.rightPort f).vertex.castSucc, (P.rightPort f).position⟩ := by
+      rcases hold with h | h
+      · exact Or.inl (h.symm.trans (leaf_leftPort_castSucc P v out d hd f))
+      · exact Or.inr (h.symm.trans (leaf_rightPort_castSucc P v out d hd f))
+    have hnew' : p = ⟨cond out v.castSucc (Fin.last _), d.left.index.val⟩ ∨
+        p = ⟨cond out (Fin.last _) v.castSucc, d.right.index.val⟩ := by
+      rcases hnew with h | h
+      · exact Or.inl (h.symm.trans hends.1)
+      · exact Or.inr (h.symm.trans hends.2)
+    apply hfree
+    refine ⟨f, ?_⟩
+    cases out
+    · rcases hnew' with h | h
+      · rcases hold' with h' | h'
+        · exact absurd (congrArg RayPort.vertex (h'.symm.trans h)) (leaf_castSucc_ne_last _)
+        · exact absurd (congrArg RayPort.vertex (h'.symm.trans h)) (leaf_castSucc_ne_last _)
+      · rcases hold' with h' | h'
+        · left
+          have hv := Fin.castSucc_inj.mp (congrArg RayPort.vertex (h'.symm.trans h))
+          have hpos := congrArg RayPort.position (h'.symm.trans h)
+          exact rayPort_eq hv hpos
+        · right
+          have hv := Fin.castSucc_inj.mp (congrArg RayPort.vertex (h'.symm.trans h))
+          have hpos := congrArg RayPort.position (h'.symm.trans h)
+          exact rayPort_eq hv hpos
+    · rcases hnew' with h | h
+      · rcases hold' with h' | h'
+        · left
+          have hv := Fin.castSucc_inj.mp (congrArg RayPort.vertex (h'.symm.trans h))
+          have hpos := congrArg RayPort.position (h'.symm.trans h)
+          exact rayPort_eq hv hpos
+        · right
+          have hv := Fin.castSucc_inj.mp (congrArg RayPort.vertex (h'.symm.trans h))
+          have hpos := congrArg RayPort.position (h'.symm.trans h)
+          exact rayPort_eq hv hpos
+      · rcases hold' with h' | h'
+        · exact absurd (congrArg RayPort.vertex (h'.symm.trans h)) (leaf_castSucc_ne_last _)
+        · exact absurd (congrArg RayPort.vertex (h'.symm.trans h)) (leaf_castSucc_ne_last _)
+  intro p e f he hf
+  revert he hf
+  refine Fin.lastCases ?_ (fun e => ?_) e <;>
+    refine Fin.lastCases ?_ (fun f => ?_) f
+  · intro _ _
+    rfl
+  · intro he hf
+    exact (cross p f he hf).elim
+  · intro he hf
+    exact (cross p e hf he).elim
+  · intro he hf
+    have toOld : ∀ g : Fin P.graph.edgeCount,
+        PortUsedBy (δ.withLeaf v out d hd) p g.castSucc →
+        ∃ q : RayPort P.graph, p = ⟨q.vertex.castSucc, q.position⟩ ∧ PortUsedBy δ q g := by
+      intro g hg
+      rcases hg with h | h
+      · exact ⟨P.leftPort g, h.symm.trans (leaf_leftPort_castSucc P v out d hd g), Or.inl rfl⟩
+      · exact ⟨P.rightPort g, h.symm.trans (leaf_rightPort_castSucc P v out d hd g), Or.inr rfl⟩
+    obtain ⟨q, hq, hqe⟩ := toOld e he
+    obtain ⟨q', hq', hqf⟩ := toOld f hf
+    have hqq : q = q' := leaf_port_castSucc_inj v out (hq.symm.trans hq')
+    subst hqq
+    exact congrArg Fin.castSucc (hi q e f hqe hqf)
+
+/-- **A free port that a dependency edge can link rules out saturation** among
+ray-injective diagrams: a new occurrence of the star at the edge's other end,
+linked there, gives a ray-injective diagram that strictly extends it. -/
+theorem not_rayInjectiveSaturated_of_linkable (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ)
+    (v : Fin δ.diagram.presentation.graph.vertexCount) (out : Bool) (d : DependencyEdge δ.raw A)
+    (hd : cond out d.source d.target = δ.diagram.presentation.map.vertex v)
+    (hfree : ¬ PortIncident δ ⟨v, cond out d.left.index.val d.right.index.val⟩) :
+    ¬ RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ : RayInjectiveDiagram Ψ A) := by
+  intro hsat
+  have hi' := δ.withLeaf_rayInjective v out d hd hi hfree
+  have hext : RayInjectiveExtension (⟨sourceDiagramOf δ, hi⟩ : RayInjectiveDiagram Ψ A)
+      ⟨sourceDiagramOf (δ.withLeaf v out d hd), hi'⟩ :=
+    ⟨δ, δ.withLeaf v out d hd, rfl, rfl, ⟨δ.embedWithLeaf v out d hd⟩⟩
+  obtain ⟨f⟩ := sourceExtension_all_presentations (hsat _ hext) (δ.withLeaf v out d hd) δ rfl rfl
+  exact no_injection_fin_succ _ f.vertex.forward f.vertex.injective
 
 end TranscendentalSyntax.SourceStellar
