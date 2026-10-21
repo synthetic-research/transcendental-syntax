@@ -634,7 +634,7 @@ theorem DiagramOver.contractEdge_newFree_decodes_oldFree
 
 /-- The exact 2022 source diagram's free rays are in BIJECTION with
 the original diagram's FREE ray OCCURRENCES, via the actual canonical
-port decoder. This is an isomorphism of occurrence-index families,
+port decoder. This is a bijection of occurrence-index families,
 not an assertion of equality between α-quotiented actualised stars.
 
 It handles self-loop fusion, new graph self-loops from parallel

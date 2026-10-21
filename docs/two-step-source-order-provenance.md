@@ -16,7 +16,7 @@ An explicit mathematical hypothesis guarantees single-equation principal unifier
 
 ## Verified construction
 
-ContractionTwoStep.lean introduces TwoStepContraction with two principal MGUs. The first is in the *original* graph's scoped variable supply; the second is in the *actual first residual diagram's* newly scoped variable supply. The second edge is selected by the original surviving edge index through the canonical omission isomorphism. It is never inferred from the textual value of an equation.
+ContractionTwoStep.lean introduces TwoStepContraction with two principal MGUs. The first is in the *original* graph's scoped variable supply; the second is in the *actual first residual diagram's* newly scoped variable supply. The second edge is selected by the original surviving edge index through the canonical omission bijection. It is never inferred from the textual value of an equation.
 
 The middle and final diagram are both the true nondeleting source update, not a proxy finite model. Theorems middle_ready and final_ready preserve correctness, local ray injectivity and objective prefix admissibility. Theorem final_edgeCount proves the exact final number of indexed edges is (n−1)−1, including parallel links and repeated equations.
 

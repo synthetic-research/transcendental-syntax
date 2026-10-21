@@ -205,7 +205,7 @@ noncomputable def DiagramOver.contractionVertexInstance
       fun x => (θ old.val x).toSource
         (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := rfl
 
-/-- **The vertex instance along the canonical vertex isomorphism.** The right
+/-- **The vertex instance along the canonical vertex bijection.** The right
 side is the case split by which the retired `paper2022VertexInstance e₀ u w`
 was defined, with `θ := u.substitution`. So this theorem is the transport
 between the two, the certificate for batch 4's one change of an elaborated

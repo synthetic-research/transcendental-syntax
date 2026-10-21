@@ -79,7 +79,7 @@ theorem ScopedTerm.subst_rescoped_selected
     (fun v x => η w (code.encode v x)) t
 
 /-- The actual Φ+φ free port selected by the verified old/new port
-isomorphism carries exactly the selected-edge substitution of the
+bijection carries exactly the selected-edge substitution of the
 original coloured free ray, reified with the OLD occurrence code,
 and then scoped at the NEW fused vertex.
 

@@ -12,7 +12,7 @@ We DO NOT replace the printed source definitions by fiat. The declarations below
 
 ## 1. Indexed free-ray preservation on the contracted graph carrier
 
-The previously checked `ContractionStarTerms.lean` constructs an index isomorphism:
+The previously checked `ContractionStarTerms.lean` constructs an index bijection:
 
 ```
 delta.contractedFreePortBijection(e0) :

@@ -24,7 +24,7 @@ namespace TranscendentalSyntax.SourceStellar
 
 /-- Pick the residual edge whose original identity is e₁ after
 removing the *different* original edge e₀. The canonical deletion
-isomorphism preserves multiplicity even for repeated equations,
+bijection preserves multiplicity even for repeated equations,
 parallel edges, loops and equal-valued rays. -/
 noncomputable def DiagramOver.contractEdgeSurvivorEdge
     {σ : Signature} {Ψ : Constellation σ}

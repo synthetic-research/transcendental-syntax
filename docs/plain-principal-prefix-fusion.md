@@ -94,7 +94,7 @@ The theorem `PrefixResidualCertificate.toResidualEdgeRealisation` **constructs**
 
 The first edge's principal substitution `u` solves that selected edge, **but need not make all other erased equations literally equal**. The next substitution `μ` witnesses that the remaining system is solvable.
 
-`DiagramOver.principalContraction_erasedRemainder_iff` is the source-graph indexed form of that fact: using the actual edge-index isomorphism of `ContractionFinIndex`, it proves that the whole diagram is 2022-correct if and only if the equations of the **contracted edge family** are jointly solvable after applying `u`. It handles repeated equations, graph self-loops and parallel edges without collapsing their identities.
+`DiagramOver.principalContraction_erasedRemainder_iff` is the source-graph indexed form of that fact: using the actual edge-index bijection of `ContractionFinIndex`, it proves that the whole diagram is 2022-correct if and only if the equations of the **contracted edge family** are jointly solvable after applying `u`. It handles repeated equations, graph self-loops and parallel edges without collapsing their identities.
 
 **Further proved in PR #38:** `ScopedUnifierReification.lean` now constructs `ScopedTerm.sourceSubstitution`, an actual `Nat → Term` continuation substitution on the source variables, and proves `toSource_subst`. This does **not** presume the arbitrary injective `ScopeCode` is surjective: names outside its image are left unchanged. `DiagramOver.principalContraction_reifiedRemainder_solvable` applies that map to produce **one common source Nat substitution** unifying every reified residual erased equation.
 

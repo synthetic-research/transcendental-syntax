@@ -24,7 +24,7 @@ For every `q : ScopedEquation σ V`, if some scoped substitution solves `q`, the
 
 > Under `SingleEquationMGUExists σ V`, every jointly solvable family `P : Fin n → ScopedEquation σ V` has a principal family solution.
 
-In the zero-equation case the identity substitution is principal for trivial reasons. In a successor case, a common original-family solver witnesses solvability of the first equation, so `SingleEquationMGUExists` produces its principal `u`. The previously checked `ScopedEquation.familySolvable_fusionRemainder_iff` ensures the substituted remainder is jointly solvable. Its Fin-index isomorphism `omitFinPosition` reduces `n+1` to `n` without losing edge multiplicities. The induction hypothesis yields a principal remainder solution. The previously checked `ScopedEquation.PrincipalFamilySolution.afterFusion` constructs and proves the factorization property of the composed full-family solution.
+In the zero-equation case the identity substitution is principal for trivial reasons. In a successor case, a common original-family solver witnesses solvability of the first equation, so `SingleEquationMGUExists` produces its principal `u`. The previously checked `ScopedEquation.familySolvable_fusionRemainder_iff` ensures the substituted remainder is jointly solvable. Its Fin-index bijection `omitFinPosition` reduces `n+1` to `n` without losing edge multiplicities. The induction hypothesis yields a principal remainder solution. The previously checked `ScopedEquation.PrincipalFamilySolution.afterFusion` constructs and proves the factorization property of the composed full-family solution.
 
 This proof does not assume an executable unification algorithm, is not an axiom of family principality, and does not use `sorry`.
 

@@ -170,7 +170,7 @@ theorem DiagramOver.fusionLocalSurvivor_iff_unique_position
     rw [hq] at hp
     exact hp
 
-/-- Explicit index isomorphism between the local two-star fusion
+/-- Explicit index bijection between the local two-star fusion
 positions and independently specified original surviving ray
 occurrences. It is only defined when the selected edge joins *distinct*
 diagram occurrences. Unlike ray-term equality, this is occurrence-

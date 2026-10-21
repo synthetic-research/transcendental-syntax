@@ -158,7 +158,7 @@ namespace TranscendentalSyntax.SourceStellar
 /-- The precise solvability statement for the residual indexed edge
 family of a contracted source diagram, conditional only on a selected
 edge MGU. The general algebraic fusion result is transported across
-the *actual graph contraction's* edge-index isomorphism. -/
+the *actual graph contraction's* edge-index bijection. -/
 theorem DiagramOver.principalContraction_erasedRemainder_iff
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}

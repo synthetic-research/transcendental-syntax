@@ -165,7 +165,7 @@ diagram, restricted to original ground free-ray occurrences.
 The witness η specializes ALL of that final source diagram's
 scoped variables into ONE common external Unit type. The target
 family is indexed by ORIGINAL ground ports using the verified
-two-step source free-port isomorphism. -/
+two-step source free-port bijection. -/
 def DiagramOver.TwoStepContraction.ExternalGroundJointRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A} {h : δ.ContractionReady}

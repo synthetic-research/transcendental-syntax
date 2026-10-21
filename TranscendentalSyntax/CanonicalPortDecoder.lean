@@ -13,7 +13,7 @@ Its domain is the *actual* new Fin-indexed graph's ray ports:
 - an untouched contracted vertex decodes to that same old occurrence
   with its old local ray index;
 - fused positions decode using the inverse of the proved canonical
-  nonloop two-star or self-loop one-star index isomorphism;
+  nonloop two-star or self-loop one-star index bijection;
 - indices outside the fused source ray count are rejected.
 
 The decoder never compares mathematical terms. Applying it to equal
