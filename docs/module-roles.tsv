@@ -96,6 +96,7 @@ Calibration.SaturationExamples	C
 Calibration.SpaceToSpacePair	C
 Calibration.StageTwoResidual	C
 Calibration.ThesisUpdateRepeatedPath	C
+Calibration.TwoPlusTwo	C
 Experiments.ActiveColourErasure	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
