@@ -21,11 +21,16 @@ exactly when the two sides have the same skeleton
 
 Source scope:
 - **Exactness.** ES2022 Def 3.9 calls a constellation exact when every equation
-  its dependency graph induces has the shape `t = t`. The proof of Lemma 3.13
-  (exact constellations have only correct diagrams) observes that the solution
-  of such a diagram's problem "must always be a renaming". Edge by edge, this is
-  `DiagramOver.variableValued_of_exactEdge`: at an edge whose two rays have the
-  same underlying term, every principal unifier is variable-valued. Exactness of
+  its dependency graph induces has the shape `t = t`. Lemma 3.13 states
+  `Diags_A(Φ) = CSatDiags_A(Φ)` for an exact Φ. Its proof shows every diagram
+  correct, remarking that the solution of a diagram's problem "must always be a
+  renaming": a substitution replacing variables by variables, in the sense of
+  Notation 2.4. Edge by edge, this is `DiagramOver.variableValued_of_exactEdge`:
+  at an edge whose two rays have the same underlying term, every principal
+  unifier is variable-valued. Variable-valued is not a bijective renaming
+  (`VariablePermutation`): it need not be injective (`f(X, Y) = f(Z, Z)` has
+  variable-valued solutions identifying `X` and `Y`), and nothing here shows
+  that a diagram's solution keeps distinct variables distinct. Exactness of
   whole constellations, and Lemma 3.13 itself, are not formalised here.
 - **What is not claimed.** Variable form says nothing about which variables
   two free rays share, so it is not output equivalence or confluence; and the
@@ -171,7 +176,8 @@ theorem ScopedEquation.PrincipalUnifier.variableValued_of_skeleton {V : Type}
 /-- **At an exact edge, every principal unifier is variable-valued.** The two
 rays of the edge have the same underlying term, so the equation equates two
 renamings of one term: the per-edge content of "the solution must always be a
-renaming" in the proof of ES2022 Lemma 3.13. -/
+renaming" in the proof of ES2022 Lemma 3.13, with renaming in the sense of
+Notation 2.4 (variables to variables, not necessarily injectively). -/
 theorem DiagramOver.variableValued_of_exactEdge {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
