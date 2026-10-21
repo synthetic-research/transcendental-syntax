@@ -92,6 +92,16 @@ def subst {σ : Signature} (θ : Nat → Term σ) : Term σ → Term σ
   | .var x => θ x
   | .app head args => .app head (fun i => subst θ (args i))
 
+/-- Substituting each variable by itself changes nothing. -/
+theorem subst_var {σ : Signature} (t : Term σ) :
+    subst (fun x => .var x) t = t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change Term.app head (fun i => subst (fun x => .var x) (args i)) =
+        Term.app head args
+      exact congrArg (Term.app head) (funext ih)
+
 end Term
 
 /-- Finite *indexed* rays, so two equal rays at distinct indices remain

@@ -24,6 +24,22 @@ namespace TranscendentalSyntax.SourceStellar
 variable {σ : Signature}
 
 
+/-- Scoping a reified term at one occurrence, then substituting, is a
+substitution of the original term through the code. -/
+theorem ScopedTerm.substAcross_fromTerm_toSource
+    {V W X : Type} (code : ScopeCode V) (w : W)
+    (η : W → Nat → ScopedTerm σ X) (t : ScopedTerm σ V) :
+    ScopedTerm.substAcross η (ScopedTerm.fromTerm w (t.toSource code)) =
+      ScopedTerm.substAcross (fun v x => η w (code.encode v x)) t := by
+  induction t with
+  | var v x => rfl
+  | app head args ih =>
+      change ScopedTerm.app head (fun i => ScopedTerm.substAcross η
+          (ScopedTerm.fromTerm w ((args i).toSource code))) =
+        ScopedTerm.app head (fun i => ScopedTerm.substAcross
+          (fun v x => η w (code.encode v x)) (args i))
+      exact congrArg (ScopedTerm.app head) (funext ih)
+
 /-- Reifying an old occurrence-scoped term into source Nat variables
 and then scoping it at a NEW occurrence is not identity transport.
 Applying a new-scope substitution to that freshly scoped raw term
@@ -38,19 +54,8 @@ theorem ScopedTerm.subst_rescoped_toSource
     ScopedTerm.subst η
       (ScopedTerm.fromTerm w (t.toSource code)) =
     ScopedTerm.substAcross (fun v x => η w (code.encode v x)) t := by
-  induction t with
-  | var v x =>
-      rfl
-  | app head args ih =>
-      change ScopedTerm.app head
-        (fun i => ScopedTerm.subst η
-          (ScopedTerm.fromTerm w ((args i).toSource code))) =
-        ScopedTerm.app head
-          (fun i => ScopedTerm.substAcross
-            (fun v x => η w (code.encode v x)) (args i))
-      apply congrArg (ScopedTerm.app head)
-      funext i
-      exact ih i
+  rw [← ScopedTerm.substAcross_sameScope]
+  exact ScopedTerm.substAcross_fromTerm_toSource code w η t
 
 /-- Consequently, applying the selected old-edge MGU before copying
 a raw ray to the new fused-vertex occurrence is exactly composition

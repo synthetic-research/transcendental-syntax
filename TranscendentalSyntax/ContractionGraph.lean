@@ -71,6 +71,13 @@ def FiniteMultigraph.contractVertex (g : FiniteMultigraph)
   · simp [FiniteMultigraph.contractVertex, h]
   · simp [FiniteMultigraph.contractVertex, h]
 
+@[simp] theorem FiniteMultigraph.contractVertex_untouched
+    (g : FiniteMultigraph) (e₀ : Fin g.edgeCount)
+    (v : {v : Fin g.vertexCount // v ≠ g.source e₀ ∧ v ≠ g.target e₀}) :
+    g.contractVertex e₀ v.val = .inl v := by
+  unfold FiniteMultigraph.contractVertex
+  rw [dite_eq_right v.property.1, dite_eq_right v.property.2]
+
 /-- Every new vertex has a preimage: no ghost or isolated artificial
 vertex has been introduced by the contraction. -/
 theorem FiniteMultigraph.contractVertex_surjective

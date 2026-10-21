@@ -41,3 +41,4 @@ import TranscendentalSyntax.PrincipalActualisationObservations
 import TranscendentalSyntax.ExternalGroundJointObservation
 import TranscendentalSyntax.ExternalOpenPairObservations
 import TranscendentalSyntax.Execution
+import TranscendentalSyntax.ContractionActualisation
