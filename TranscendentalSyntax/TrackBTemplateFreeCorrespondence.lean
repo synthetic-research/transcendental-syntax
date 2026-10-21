@@ -127,7 +127,7 @@ theorem vertexLabels_injective_of_iso
     {τ : Signature} {Ψ : Constellation τ}
     {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (iso : DiagramOverIso δ ε)
+    (iso : DiagramOverIsomorphism δ ε)
     (hδ : Function.Injective δ.diagram.presentation.map.vertex) :
     Function.Injective ε.diagram.presentation.map.vertex := by
   intro u v h

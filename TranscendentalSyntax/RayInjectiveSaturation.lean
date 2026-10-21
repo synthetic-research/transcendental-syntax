@@ -239,7 +239,7 @@ private theorem edge_embedding_surjective
 
 /-- An injective, surjective map between finite index types has
     a genuine two-sided inverse, not an asserted cardinal equality. -/
-private noncomputable def IndexEmbedding.toIso
+private noncomputable def IndexEmbedding.toBijection
     {α β : Type} (f : IndexEmbedding α β)
     (hs : Function.Surjective f.forward) : IndexBijection α β where
   forward := f.forward
@@ -259,12 +259,12 @@ theorem closed_embedding_is_iso
     (f : DiagramEmbedding δ ε)
     (hc : DiagramClosed δ)
     (hi : DiagramRayInjective ε) :
-    Nonempty (DiagramOverIso δ ε) := by
+    Nonempty (DiagramOverIsomorphism δ ε) := by
   let hv := vertex_embedding_surjective f hc hi
   let he := edge_embedding_surjective f hc hi
   exact ⟨{
-    vertex := f.vertex.toIso hv
-    edge := f.edge.toIso he
+    vertex := f.vertex.toBijection hv
+    edge := f.edge.toBijection he
     starLabel := f.starLabel
     rayLink := f.rayLink
   }⟩
@@ -326,7 +326,7 @@ theorem incidence_complete_embedding_is_iso
       (e : Fin ε.diagram.presentation.graph.edgeCount),
       ε.diagram.presentation.graph.target e = f.vertex.forward v →
         ∃ t, f.edge.forward t = e) :
-    Nonempty (DiagramOverIso δ ε) := by
+    Nonempty (DiagramOverIsomorphism δ ε) := by
   have image_walk
       {u v : Fin ε.diagram.presentation.graph.vertexCount}
       (w : FiniteMultigraph.Walk ε.diagram.presentation.graph u v) :
@@ -366,8 +366,8 @@ theorem incidence_complete_embedding_is_iso
       vertices_surjective (ε.diagram.presentation.graph.source e)
     exact liftLeft v e hv.symm
   exact ⟨{
-    vertex := f.vertex.toIso vertices_surjective
-    edge := f.edge.toIso edges_surjective
+    vertex := f.vertex.toBijection vertices_surjective
+    edge := f.edge.toBijection edges_surjective
     starLabel := f.starLabel
     rayLink := f.rayLink
   }⟩

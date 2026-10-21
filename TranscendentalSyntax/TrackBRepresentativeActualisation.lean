@@ -21,7 +21,7 @@ theorem allTemplateRepresentativesOneFreePort
         q = p := by
   have hc : sourceDiagramOf δ = sourceDiagramOf templateFan :=
     (ground_templateSimple_saturated_iff_fan _).mp hs
-  obtain ⟨h⟩ : Nonempty (DiagramOverIso δ templateFan) :=
+  obtain ⟨h⟩ : Nonempty (DiagramOverIsomorphism δ templateFan) :=
     Quotient.exact hc
   let root : RayPort δ.diagram.presentation.graph :=
     mapRayPort h.vertex.symm ⟨(0 : Fin 3), 0⟩
@@ -47,7 +47,7 @@ theorem allTemplateRepresentativesFreeRayGroundA
     (w : δ.FreeRayWitness) : w.ray.value = a := by
   have hc : sourceDiagramOf δ = sourceDiagramOf templateFan :=
     (ground_templateSimple_saturated_iff_fan _).mp hs
-  obtain ⟨h⟩ : Nonempty (DiagramOverIso δ templateFan) :=
+  obtain ⟨h⟩ : Nonempty (DiagramOverIsomorphism δ templateFan) :=
     Quotient.exact hc
   have hp : FreePort templateFan (mapRayPort h.vertex w.port) :=
     (freePort_iso_iff h w.port).mp w.free
@@ -108,7 +108,7 @@ theorem allTemplateRepresentativesCorrect2022
     δ.correct2022 := by
   have hc : sourceDiagramOf δ = sourceDiagramOf templateFan :=
     (ground_templateSimple_saturated_iff_fan _).mp hs
-  obtain ⟨h⟩ : Nonempty (DiagramOverIso δ templateFan) :=
+  obtain ⟨h⟩ : Nonempty (DiagramOverIsomorphism δ templateFan) :=
     Quotient.exact hc
   exact (h.correct2022_iff).mpr template_fan_correct2022
 

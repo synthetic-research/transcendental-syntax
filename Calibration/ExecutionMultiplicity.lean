@@ -8,7 +8,7 @@ Eng's thesis §52.3 (p. 259) prints
 produce the same star, and the execution keeps both. This module proves it
 for the ray-injective execution (`RayInjectiveCorrectSaturatedDiagram`):
 - the constellation has exactly two correct saturated classes, one through
-  each `[−c(X)]` (`rayInjectiveSaturated_iff`, `classesIsoBool`);
+  each `[−c(X)]` (`rayInjectiveSaturated_iff`, `classesBijectionBool`);
 - they are distinct classes, since diagrams keep the constellation indices of
   their stars (`distinctDiagramClasses`);
 - each has a presentation, with its principal unifier given explicitly
@@ -305,7 +305,7 @@ theorem actualiseAt_freeRay (first : Bool) :
 
 /-! ## The two classes are distinct -/
 
-theorem noIso : ¬ Nonempty (DiagramOverIso (diagram true) (diagram false)) := by
+theorem noIso : ¬ Nonempty (DiagramOverIsomorphism (diagram true) (diagram false)) := by
   rintro ⟨h⟩
   have hl := h.starLabel (1 : Fin 2)
   have hr : ∀ v : Fin 2, (diagram false).diagram.presentation.map.vertex v ≠ 1 := by
@@ -579,7 +579,7 @@ theorem iso_of_labelled_link (δ : DiagramOver (quotientOfRaw Φ) C)
       (⟨negV, 0⟩ : RayPort δ.diagram.presentation.graph)
       (δ.diagram.presentation.leftPort e₀)
       (δ.diagram.presentation.rightPort e₀)) :
-    Nonempty (DiagramOverIso (diagram first) δ) := by
+    Nonempty (DiagramOverIsomorphism (diagram first) δ) := by
   let vIso := IndexBijection.ofTwo posV negV hdifferent hexhaust
   let eIso := IndexBijection.ofUnique e₀ (fun e => rayInjective_edge_eq δ hi e₀ e)
   refine ⟨{ vertex := vIso, edge := eIso, starLabel := ?_, rayLink := ?_ }⟩
@@ -858,7 +858,7 @@ def correctSaturated (first : Bool) :
   ⟨⟨chosenDiagram first, rayInjective first⟩, candidate_saturated first, correct2022 first⟩
 
 /-- **The execution has exactly two classes**: a bijection with `Bool`. -/
-noncomputable def classesIsoBool :
+noncomputable def classesBijectionBool :
     IndexBijection Bool (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) := by
   classical
   exact {
@@ -910,14 +910,14 @@ theorem canonical_output_equivalent (first : Bool) :
 explicitly, so no MGU hypothesis is needed for this constellation. -/
 theorem presentation_exists (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) :
     Nonempty d.Presentation := by
-  obtain ⟨b, rfl⟩ : ∃ b, correctSaturated b = d := ⟨_, classesIsoBool.rightInv d⟩
+  obtain ⟨b, rfl⟩ : ∃ b, correctSaturated b = d := ⟨_, classesBijectionBool.rightInv d⟩
   exact ⟨canonicalPresentation b⟩
 
 /-- **Each class has output `[X]`**, up to a variant, whatever presentation is
 chosen. -/
 theorem output_variant_X (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C)
     (P : d.Presentation) : OutputVariant P.output starX := by
-  obtain ⟨b, rfl⟩ : ∃ b, correctSaturated b = d := ⟨_, classesIsoBool.rightInv d⟩
+  obtain ⟨b, rfl⟩ : ∃ b, correctSaturated b = d := ⟨_, classesBijectionBool.rightInv d⟩
   exact ((P.output_equivalent (canonicalPresentation b)).trans
     (canonical_output_equivalent b)).variant
 
@@ -932,6 +932,6 @@ theorem printed_example :
     (∀ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C, Nonempty d.Presentation) ∧
     ∀ (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) (P : d.Presentation),
       OutputVariant P.output starX :=
-  ⟨⟨classesIsoBool⟩, presentation_exists, output_variant_X⟩
+  ⟨⟨classesBijectionBool⟩, presentation_exists, output_variant_X⟩
 
 end TranscendentalSyntax.SourceStellar.ExecutionMultiplicity

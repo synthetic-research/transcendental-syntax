@@ -4,7 +4,7 @@ import TranscendentalSyntax.TrackBPairIso
 /-!
 # Track B1.0 — quotient normalization for one-edge ground diagrams
 
-This auxiliary theorem constructs an actual DiagramOverIso from
+This auxiliary theorem constructs an actual DiagramOverIsomorphism from
 structural evidence about an arbitrary ray-injective presentation:
 two distinct exhaustive endpoints, source-index labels 0 and 1/2,
 and the unordered pair of correct ray ports.
@@ -36,7 +36,7 @@ theorem iso_of_labelled_ground_link
       (⟨negV, 0⟩ : RayPort δ.diagram.presentation.graph)
       (δ.diagram.presentation.leftPort e₀)
       (δ.diagram.presentation.rightPort e₀)) :
-    Nonempty (DiagramOverIso (diagram first) δ) := by
+    Nonempty (DiagramOverIsomorphism (diagram first) δ) := by
   let vIso := endpointsIso posV negV hdifferent hexhaust
   let eIso := uniqueEdgeIso e₀
     (nonempty_rayInjective_has_only_one_edge δ hi e₀)

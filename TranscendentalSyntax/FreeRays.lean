@@ -49,7 +49,7 @@ def DiagramClosed (δ : DiagramOver Ψ A) : Prop :=
 /-- A graph isomorphism transports valid ray-index bounds, even when
     the two diagrams have different raw star presentations. -/
 theorem portAvailable_iso_iff
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
     (p : RayPort δ.diagram.presentation.graph) :
     PortAvailable δ p ↔
     PortAvailable ε (mapRayPort h.vertex p) := by
@@ -66,7 +66,7 @@ theorem portAvailable_iso_iff
 /-- Incidence transports in the forward direction even if a source
     edge is reversed by the undirected graph isomorphism. -/
 private theorem portIncident_map_forward
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
     (p : RayPort δ.diagram.presentation.graph)
     (hp : PortIncident δ p) :
     PortIncident ε (mapRayPort h.vertex p) := by
@@ -85,7 +85,7 @@ private theorem portIncident_map_forward
 
 /-- Full equivalence of ray-port incidence across graph isomorphism. -/
 theorem portIncident_iso_iff
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
     (p : RayPort δ.diagram.presentation.graph) :
     PortIncident δ p ↔
     PortIncident ε (mapRayPort h.vertex p) := by
@@ -100,7 +100,7 @@ theorem portIncident_iso_iff
     exact h'
 
 theorem freePort_iso_iff
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
     (p : RayPort δ.diagram.presentation.graph) :
     FreePort δ p ↔
     FreePort ε (mapRayPort h.vertex p) := by
@@ -109,7 +109,7 @@ theorem freePort_iso_iff
     (not_congr (portIncident_iso_iff h p))
 
 theorem hasFreePort_iso_iff
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε) :
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε) :
     HasFreePort δ ↔ HasFreePort ε := by
   constructor
   · rintro ⟨p, hp⟩
@@ -120,7 +120,7 @@ theorem hasFreePort_iso_iff
     exact (freePort_iso_iff h.symm p).mp hp
 
 theorem diagramClosed_iso_iff
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε) :
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε) :
     DiagramClosed δ ↔ DiagramClosed ε := by
   exact not_congr (hasFreePort_iso_iff h)
 

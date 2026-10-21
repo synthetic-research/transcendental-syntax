@@ -175,7 +175,7 @@ positions and independently specified original surviving ray
 occurrences. It is only defined when the selected edge joins *distinct*
 diagram occurrences. Unlike ray-term equality, this is occurrence-
 indexed and preserves duplicate ray values as distinct positions. -/
-noncomputable def DiagramOver.fusedStarPortIso
+noncomputable def DiagramOver.fusedStarPortBijection
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (hne : δ.diagram.presentation.graph.source e₀ ≠
