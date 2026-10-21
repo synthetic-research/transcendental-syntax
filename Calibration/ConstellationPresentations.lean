@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ExactConstellations
+import TranscendentalSyntax.PresentationActualisation
 import TranscendentalSyntax.PresentationTransport
 
 /-!
@@ -30,6 +31,9 @@ ground stars `a = [+c]` and `b = [−c]`:
   (`triangle_transport_values`), its free `+q(Y)` moves from position `1` to `0`
   (`triangle_transport_freePort`), and it stays ray-injective and correct
   (`triangle_transport_rayInjective_correct`).
+- **Free rays are renamed, actualisations are not.** Transported, that free
+  `+q(Y)` becomes `+q(X)`, but every principal solution, transported, actualises
+  it to what the original solution gives `+q(Y)` (`triangle_transport_freeRay`).
 
 Equality of constellations keeps the occurrences and the order of each star's
 rays; equivalence of presentations forgets both, but not the multiplicity.
@@ -642,5 +646,20 @@ theorem triangle_transport_rayInjective_correct :
       (triangle.transport triEquiv).correct2022 :=
   ⟨triangle.transport_rayInjective triEquiv triangle_rayInjective,
     (triangle.transport_correct2022_iff triEquiv).mpr triangle_correct⟩
+
+/-- **The free ray is renamed, its actualisation is not**: transported, the
+first leaf's free `+q(Y)` becomes `+q(X)`, and every principal solution,
+transported, actualises it to what the original solution gives `+q(Y)`. -/
+theorem triangle_transport_freeRay :
+    triangle.freeRayTerm ⟨freeQ, freeQ_free⟩ = ScopedTerm.fromTerm ⟨1, by decide⟩ (qp 1) ∧
+      (triangle.transport triEquiv).freeRayTerm
+          ((triangle.transportFreePortBijection triEquiv).forward ⟨freeQ, freeQ_free⟩) =
+        ScopedTerm.fromTerm ⟨1, by decide⟩ (qp 0) ∧
+      ∀ u : triangle.PrincipalProblemSolution,
+        (u.transport triEquiv).actualisation
+            ((triangle.transportFreePortBijection triEquiv).forward ⟨freeQ, freeQ_free⟩) =
+          u.actualisation ⟨freeQ, freeQ_free⟩ :=
+  ⟨triangle.freeRayTerm_eq _, (triangle.transport triEquiv).freeRayTerm_eq _,
+    fun u => u.transport_actualisation triEquiv _⟩
 
 end TranscendentalSyntax.SourceStellar.ConstellationPresentations

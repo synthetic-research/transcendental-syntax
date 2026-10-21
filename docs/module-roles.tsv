@@ -67,6 +67,7 @@ TranscendentalSyntax.ContractionPortDecoder	S
 TranscendentalSyntax.ContractionDescent	S
 TranscendentalSyntax.PermissiveSaturation	P	root
 TranscendentalSyntax.PolaritySubstitution	P	root
+TranscendentalSyntax.PresentationActualisation	P	root
 TranscendentalSyntax.PresentationTransport	P	root
 TranscendentalSyntax.PrincipalActualisationObservations	P	root
 TranscendentalSyntax.PrincipalOutsideRenaming	P	root

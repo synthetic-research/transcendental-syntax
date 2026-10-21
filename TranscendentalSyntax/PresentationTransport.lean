@@ -28,8 +28,8 @@ variables. A diagram over one presentation is transported to the other:
   rays (`DiagramOver.portAvailable_iff`), and the free ports of a diagram and of
   its transport correspond one to one (`DiagramOver.transportFreePortBijection`).
 
-Actualisation, extension and saturation, and coherence under composition, are
-later parts of gate 2.
+Actualisation is transported in `PresentationActualisation`. Extension and
+saturation, and coherence under composition, are later parts of gate 2.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
