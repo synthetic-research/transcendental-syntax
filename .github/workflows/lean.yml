@@ -30,6 +30,43 @@ jobs:
         run: lake env lean --run .github/scripts/CheckImports.lean
       - name: Audit axioms outside the root library
         run: lake env lean --run .github/scripts/CheckAxioms.lean
+      - name: Measure A1 theorem and complete axiom dependencies
+        run: |
+          lake env lean --run .github/scripts/ReportAxioms.lean > axiom-dependencies.tsv
+          python3 - <<'PY'
+          import csv
+          from collections import Counter
+          from pathlib import Path
+
+          with Path("axiom-dependencies.tsv").open(newline="") as handle:
+              rows = list(csv.reader(handle, delimiter="\t"))
+          assert rows and rows[0] == ["module", "declaration", "axioms"]
+          assert len(rows) > 1 and all(len(row) == 3 for row in rows[1:])
+          by_name = {row[1]: row for row in rows[1:]}
+          assert len(by_name) == len(rows) - 1, "duplicate declaration names"
+          for prefix in ("TranscendentalSyntax.", "Calibration.", "Experiments."):
+              assert any(row[0].startswith(prefix) for row in rows[1:]), prefix
+          assert any(
+              row[0].startswith("TranscendentalSyntax.BinaryUnifier")
+              for row in rows[1:]
+          ), "certified unifier bridge missing from report"
+          target = "TranscendentalSyntax.SourceStellar.Head.arity_opposite"
+          assert target in by_name, f"missing expected declaration: {target}"
+          target_axioms = by_name[target][2]
+          assert not target_axioms, f"A1 elimination failed: {target} uses {target_axioms}"
+          print(f"A1 verified: {target} has zero recorded axioms.")
+          counts = Counter(a for _, _, axioms in rows[1:] for a in axioms.split(",") if a)
+          print(f"Declarations: {len(by_name)}; empty: {sum(not row[2] for row in rows[1:])}")
+          for axiom in ("propext", "Classical.choice", "Quot.sound"):
+              print(f"{axiom}: {counts[axiom]}")
+          PY
+      - name: Upload A1 axiom dependency census
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-dependencies-a1
+          path: axiom-dependencies.tsv
+          if-no-files-found: ignore
       - name: Self-test the axiom audit on a planted sorry
         timeout-minutes: 10
         run: |
