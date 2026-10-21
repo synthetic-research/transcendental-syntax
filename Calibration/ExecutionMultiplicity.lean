@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Execution
+import TranscendentalSyntax.PresentationExecution
 
 /-!
 # Thesis §52.3: one output, counted twice
@@ -16,7 +16,12 @@ for the ray-injective execution (`RayInjectiveCorrectSaturatedDiagram`):
 - each has output `[X]`, up to a variant (one shared renaming and reindexing,
   `OutputVariant`), whatever presentation is chosen (`output_variant_X`);
 - so both entries of the execution are the star `[X]`
-  (`rayInjectiveExecution_eq_X`).
+  (`rayInjectiveExecution_eq_X`);
+- swapping the two `[−c(X)]` occurrences (`swapNegatives`) is an equivalence of
+  the constellation with itself, and the correspondence of classes it gives
+  exchanges the two classes, which keep the entry `[X]`
+  (`swap_exchanges_classes`): the execution is a family indexed by classes, not
+  a set of entries.
 
 So the multiplicity comes from the indices 1 and 2 of the two equal stars, not
 from their values. The census adapts the one #67 proved for the ground
@@ -946,5 +951,66 @@ theorem printed_example :
     ∀ (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) (P : d.Presentation),
       OutputVariant P.output starX :=
   ⟨⟨classesBijectionBool⟩, presentation_exists, output_variant_X⟩
+
+/-! ## Swapping the two `[−c(X)]` -/
+
+private theorem occurrence_Φ {i : Nat} (h : (Φ i).isSome) : i = 0 ∨ i = 1 ∨ i = 2 := by
+  by_cases h0 : i = 0
+  · exact Or.inl h0
+  · by_cases h1 : i = 1
+    · exact Or.inr (Or.inl h1)
+    · by_cases h2 : i = 2
+      · exact Or.inr (Or.inr h2)
+      · simp [Φ, h0, h1, h2] at h
+
+private def swapOcc (i : Φ.Occurrence) : Φ.Occurrence :=
+  if i.val = 1 then ⟨2, rfl⟩ else if i.val = 2 then ⟨1, rfl⟩ else i
+
+private theorem starAt_swap (i : Φ.Occurrence) : Φ.starAt i = Φ.starAt (swapOcc i) := by
+  obtain ⟨i, hi⟩ := i
+  rcases occurrence_Φ hi with rfl | rfl | rfl <;> rfl
+
+/-- **Swapping the two `[−c(X)]` occurrences**, an equivalence of the
+constellation with itself. -/
+def swapNegatives : Φ.PresentationEquiv Φ where
+  occurrence :=
+    { forward := swapOcc
+      backward := swapOcc
+      leftInv := by
+        rintro ⟨i, hi⟩
+        rcases occurrence_Φ hi with rfl | rfl | rfl <;> rfl
+      rightInv := by
+        rintro ⟨i, hi⟩
+        rcases occurrence_Φ hi with rfl | rfl | rfl <;> rfl }
+  star i := RawStar.VariantMap.ofEq (starAt_swap i)
+
+/-- The one-edge diagram through one `[−c(X)]`, transported along the swap, is
+the one through the other. -/
+private theorem swap_class (first : Bool) :
+    SourceDiagram.transport swapNegatives (chosenDiagram first) = chosenDiagram (!first) := by
+  change SourceDiagram.transport swapNegatives (sourceDiagramOf (presentedDiagramOver
+    (presented first))) = sourceDiagramOf (diagram (!first))
+  rw [SourceDiagram.transport_presented]
+  refine sourceDiagram_eq_of_iso
+    { vertex := IndexBijection.identity _
+      edge := IndexBijection.identity _
+      starLabel := fun v => ?_
+      rayLink := fun f => ?_ }
+  · rcases fin_two_cases v with rfl | rfl <;> cases first <;> rfl
+  · obtain rfl := fin_one_eq_zero f
+    cases first <;> exact Or.inl ⟨rfl, rfl⟩
+
+/-- **Swapping the two `[−c(X)]` exchanges the two classes**, and both keep the
+entry `[X]`: the correspondence of classes is a nontrivial permutation, and the
+execution is a family indexed by the classes, not a set of entries. -/
+theorem swap_exchanges_classes
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    (∀ first : Bool, (RayInjectiveCorrectSaturatedDiagram.transportBijection swapNegatives).forward
+        (correctSaturated first) = correctSaturated (!first)) ∧
+      ∀ first : Bool, rayInjectiveExecution hMGU
+        ((RayInjectiveCorrectSaturatedDiagram.transportBijection swapNegatives).forward
+          (correctSaturated first)) = Quotient.mk _ ⟨1, fun _ => X⟩ :=
+  ⟨fun first => Subtype.ext (Subtype.ext (swap_class first)),
+    fun _ => rayInjectiveExecution_eq_X hMGU _⟩
 
 end TranscendentalSyntax.SourceStellar.ExecutionMultiplicity

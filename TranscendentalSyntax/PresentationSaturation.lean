@@ -34,8 +34,8 @@ The correspondence depends on the equivalence: with repeated stars, an
 equivalence can exchange their occurrences, and so the classes built on them
 (`Calibration.PresentationClasses.duplicate_transport_exchanges`). Correctness,
 free ports and actualisations are transported in `PresentationTransport` and
-`PresentationActualisation`; the correspondence of the execution's classes and
-entries is gate 3.
+`PresentationActualisation`, and the execution's classes and entries
+correspond in `PresentationExecution`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

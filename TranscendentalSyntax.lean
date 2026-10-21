@@ -47,6 +47,7 @@ import TranscendentalSyntax.ContractionSequence
 import TranscendentalSyntax.ContractionVariableForm
 import TranscendentalSyntax.ExactConstellations
 import TranscendentalSyntax.PresentationActualisation
+import TranscendentalSyntax.PresentationExecution
 import TranscendentalSyntax.PresentationSaturation
 import TranscendentalSyntax.PresentationTransport
 import TranscendentalSyntax.ProofStructures

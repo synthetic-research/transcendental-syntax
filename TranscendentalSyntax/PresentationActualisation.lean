@@ -26,8 +26,8 @@ are renamed by its star's permutation
   (`DiagramOver.transport_outputVariant`): one renaming of the variables,
   injective and shared by every free ray.
 
-Extension and saturation are transported in `PresentationSaturation`; the
-correspondence of the execution's classes and entries is gate 3. Identity and
+Extension and saturation are transported in `PresentationSaturation`, and the
+execution's classes and entries correspond in `PresentationExecution`. Identity and
 composition laws for the free-port bijection and the solution translation are
 not proved.
 -/
