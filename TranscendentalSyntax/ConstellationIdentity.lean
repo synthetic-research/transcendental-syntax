@@ -8,7 +8,8 @@ Constellations up to α-equivalence (ES2022 Notation 2.4 and Convention 2.5;
 thesis §48.12): independent bijective renaming of each star, and raw
 presentations of quotient-level constellations. Stars are also identified up
 to α-equivalence and reindexing (`UnorderedAlphaStar`), which the execution's
-entries need.
+entries need, and constellations up to the reindexing of their occurrences as
+well (`RawConstellation.PresentationEquiv`).
 
 This module merges `ConstellationRenaming`, `ConstellationQuotient` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
@@ -284,5 +285,169 @@ theorem RawStar.variant_iff_alphaEq {σ : Signature} {a b : RawStar σ} :
     have h' := congrFun h (π.forward i)
     change Term.rename ρ.forward (a.2 (π.backward (π.forward i))) = b.2 (π.forward i) at h'
     rwa [π.leftInv] at h'
+
+/-!
+## Presentations of a constellation
+
+A constellation is presented by a raw constellation in three independent ways:
+the variables of each star, the order of each star's rays, and the indices at
+which the stars occur. An **equivalence of presentations**
+(`RawConstellation.PresentationEquiv`) changes all three: a bijection of the
+occurrences, and at each occurrence a variant map of the star. It is data, so it
+can be inverted and composed (#135, gate 1). It provides the maps that
+transporting ports and links across it needs; that transport is gate 2.
+Duplicated stars stay distinct occurrences, and the empty star is an occurrence.
+
+Two raw presentations of one `Constellation` are equivalent
+(`RawConstellation.presentationEquivalent_of_quotient_eq`), so the equivalence
+descends (`Constellation.PresentationEquivalent`). It is weaker than equality of
+constellations, which keeps the occurrences and the order of each star's rays.
+-/
+
+section Presentations
+
+variable {σ : Signature}
+
+/-- A **variant map** of raw stars: a bijection of their rays and a permutation of
+the variables carrying each ray to the corresponding one. It is the data of
+`RawStar.Variant`. -/
+structure RawStar.VariantMap (a b : RawStar σ) where
+  rays : IndexBijection (Fin a.1) (Fin b.1)
+  permutation : VariablePermutation
+  maps : ∀ i, Term.rename permutation.forward (a.2 i) = b.2 (rays.forward i)
+
+namespace RawStar.VariantMap
+
+theorem variant {a b : RawStar σ} (f : a.VariantMap b) : a.Variant b :=
+  ⟨f.rays, f.permutation, f.maps⟩
+
+def refl (a : RawStar σ) : a.VariantMap a :=
+  ⟨IndexBijection.identity _, VariablePermutation.identity, fun i => Term.rename_id (a.2 i)⟩
+
+def symm {a b : RawStar σ} (f : a.VariantMap b) : b.VariantMap a where
+  rays := f.rays.symm
+  permutation := f.permutation.symm
+  maps j := by
+    have h := congrArg (Term.rename f.permutation.backward) (f.maps (f.rays.backward j))
+    rw [f.rays.rightInv, Term.rename_comp] at h
+    have hid : (f.permutation.backward ∘ f.permutation.forward) = id := funext f.permutation.leftInv
+    rw [hid, Term.rename_id] at h
+    exact h.symm
+
+def trans {a b c : RawStar σ} (f : a.VariantMap b) (g : b.VariantMap c) : a.VariantMap c where
+  rays := f.rays.trans g.rays
+  permutation := f.permutation.trans g.permutation
+  maps i := by
+    change Term.rename (g.permutation.forward ∘ f.permutation.forward) (a.2 i) =
+      c.2 (g.rays.forward (f.rays.forward i))
+    rw [← Term.rename_comp, f.maps i, g.maps]
+
+/-- Equal raw stars are variants. -/
+def ofEq {a b : RawStar σ} (h : a = b) : a.VariantMap b := h ▸ refl a
+
+/-- A renamed star is a variant of the star. -/
+def rename (ρ : VariablePermutation) (a : RawStar σ) : a.VariantMap (renameRawStar ρ a) where
+  rays := IndexBijection.identity _
+  permutation := ρ
+  maps _ := rfl
+
+end RawStar.VariantMap
+
+/-- The **occurrences** of a raw constellation: the indices that carry a star,
+including the empty star. -/
+abbrev RawConstellation.Occurrence (Φ : RawConstellation σ) := {i : Nat // (Φ i).isSome}
+
+/-- The star at an occurrence. -/
+def RawConstellation.starAt (Φ : RawConstellation σ) (i : Φ.Occurrence) : RawStar σ :=
+  (Φ i.val).get i.property
+
+/-- An **equivalence of presentations** of constellations: a bijection of their
+occurrences, and a variant map between the stars at corresponding occurrences.
+It allows the three changes of presentation: renaming each star's variables,
+reindexing each star's rays, and reindexing the occurrences. -/
+structure RawConstellation.PresentationEquiv (Φ Φ' : RawConstellation σ) where
+  occurrence : IndexBijection Φ.Occurrence Φ'.Occurrence
+  star : ∀ i, (Φ.starAt i).VariantMap (Φ'.starAt (occurrence.forward i))
+
+namespace RawConstellation.PresentationEquiv
+
+def refl (Φ : RawConstellation σ) : PresentationEquiv Φ Φ :=
+  ⟨IndexBijection.identity _, fun _ => RawStar.VariantMap.refl _⟩
+
+def symm {Φ Φ' : RawConstellation σ} (e : PresentationEquiv Φ Φ') : PresentationEquiv Φ' Φ where
+  occurrence := e.occurrence.symm
+  star j := (RawStar.VariantMap.ofEq (congrArg Φ'.starAt (e.occurrence.rightInv j))).symm.trans
+    (e.star (e.occurrence.backward j)).symm
+
+def trans {Φ Φ' Φ'' : RawConstellation σ} (e : PresentationEquiv Φ Φ')
+    (f : PresentationEquiv Φ' Φ'') : PresentationEquiv Φ Φ'' where
+  occurrence := e.occurrence.trans f.occurrence
+  star i := (e.star i).trans (f.star (e.occurrence.forward i))
+
+/-- Renaming each star's variables is an equivalence of presentations. -/
+def rename (ρ : Nat → VariablePermutation) (Φ : RawConstellation σ) :
+    PresentationEquiv Φ (renameRawConstellation ρ Φ) where
+  occurrence :=
+    { forward := fun i => ⟨i.val, by
+        change (Option.map _ (Φ i.val)).isSome
+        rw [Option.isSome_map]
+        exact i.property⟩
+      backward := fun j => ⟨j.val, by
+        have h := j.property
+        change (Option.map _ (Φ j.val)).isSome at h
+        rwa [Option.isSome_map] at h⟩
+      leftInv := fun _ => rfl
+      rightInv := fun _ => rfl }
+  star i := (RawStar.VariantMap.rename (ρ i.val) _).trans
+    (RawStar.VariantMap.ofEq (Option.get_map).symm)
+
+end RawConstellation.PresentationEquiv
+
+/-- Two raw constellations are **equivalent presentations**. -/
+def RawConstellation.PresentationEquivalent (Φ Φ' : RawConstellation σ) : Prop :=
+  Nonempty (RawConstellation.PresentationEquiv Φ Φ')
+
+/-- Two raw presentations of one `Constellation` are equivalent: they differ by
+renaming each star's variables. -/
+theorem RawConstellation.presentationEquivalent_of_quotient_eq {Φ Φ' : RawConstellation σ}
+    (h : quotientOfRaw Φ = quotientOfRaw Φ') : Φ.PresentationEquivalent Φ' := by
+  obtain ⟨ρ, hρ⟩ := (quotientOfRaw_eq_iff_renaming Φ Φ').mp h
+  exact ⟨hρ ▸ RawConstellation.PresentationEquiv.rename ρ Φ⟩
+
+/-- Two constellations are **equivalent presentations** of one another when
+some, hence every, raw presentations of them are. -/
+def Constellation.PresentationEquivalent (Ψ Ψ' : Constellation σ) : Prop :=
+  ∃ Φ Φ' : RawConstellation σ, quotientOfRaw Φ = Ψ ∧ quotientOfRaw Φ' = Ψ' ∧
+    Φ.PresentationEquivalent Φ'
+
+theorem Constellation.presentationEquivalent_iff {Ψ Ψ' : Constellation σ}
+    {Φ Φ' : RawConstellation σ} (hΦ : quotientOfRaw Φ = Ψ) (hΦ' : quotientOfRaw Φ' = Ψ') :
+    Ψ.PresentationEquivalent Ψ' ↔ Φ.PresentationEquivalent Φ' := by
+  constructor
+  · rintro ⟨Φ₁, Φ₁', h₁, h₁', ⟨e⟩⟩
+    obtain ⟨a⟩ := RawConstellation.presentationEquivalent_of_quotient_eq (hΦ.trans h₁.symm)
+    obtain ⟨b⟩ := RawConstellation.presentationEquivalent_of_quotient_eq (h₁'.trans hΦ'.symm)
+    exact ⟨(a.trans e).trans b⟩
+  · exact fun h => ⟨Φ, Φ', hΦ, hΦ', h⟩
+
+theorem Constellation.PresentationEquivalent.refl (Ψ : Constellation σ) :
+    Ψ.PresentationEquivalent Ψ :=
+  ⟨_, _, quotientOfRaw_chosen Ψ, quotientOfRaw_chosen Ψ,
+    ⟨RawConstellation.PresentationEquiv.refl _⟩⟩
+
+theorem Constellation.PresentationEquivalent.symm {Ψ Ψ' : Constellation σ}
+    (h : Ψ.PresentationEquivalent Ψ') : Ψ'.PresentationEquivalent Ψ :=
+  let ⟨Φ, Φ', hΦ, hΦ', ⟨e⟩⟩ := h
+  ⟨Φ', Φ, hΦ', hΦ, ⟨e.symm⟩⟩
+
+theorem Constellation.PresentationEquivalent.trans {Ψ Ψ' Ψ'' : Constellation σ}
+    (h : Ψ.PresentationEquivalent Ψ') (h' : Ψ'.PresentationEquivalent Ψ'') :
+    Ψ.PresentationEquivalent Ψ'' := by
+  obtain ⟨Φ, Φ', hΦ, hΦ', ⟨e⟩⟩ := h
+  obtain ⟨Φ₂, Φ₂', h₂, h₂', ⟨f⟩⟩ := h'
+  obtain ⟨a⟩ := RawConstellation.presentationEquivalent_of_quotient_eq (hΦ'.trans h₂.symm)
+  exact ⟨Φ, Φ₂', hΦ, h₂', ⟨(e.trans a).trans f⟩⟩
+
+end Presentations
 
 end TranscendentalSyntax.SourceStellar
