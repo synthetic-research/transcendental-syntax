@@ -40,6 +40,14 @@ query `add(2, …)` matches it only for `k = 2` (`not_correct2022_A`,
 `not_correct2022_C`). Both are diagrams over the same constellation, with
 occurrence-simple links; nothing here says whether they are saturated.
 
+The two readings of the simple ray-link graph of ES2022 Def 2.16 part here.
+Figure 11(a) is template-simple too (`templateSimple_A`), but 11(c) is not
+(`not_templateSimple_C`): its two recursion links join the same template ports,
+the rule's `+add` and `−add`. So under the literal template-indexed reading
+11(c) is not a diagram at all, although ES2022 draws it as one. Its
+unsolvability is a result in the occurrence-simple reading, which
+`SimpleRayLinks` formalises.
+
 **Not here:** saturation and the class census of `Φ^{2+2}_N`, so its whole
 execution; Figure 14's three steps as an explicit run.
 -/
@@ -724,6 +732,13 @@ private theorem unsolvableA (η : Fin 3 → Nat → ScopedTerm σ (Fin 3))
 rule's head is `add(1, …)`, which does not match the query's `add(2, …)`. -/
 theorem not_correct2022_A : ¬ δA.correct2022 := fun ⟨η, hη⟩ => unsolvableA η hη
 
+/-- Figure 11(a) is template-simple too: its two links join different template
+ports. -/
+theorem templateSimple_A : TemplateSimpleRayLinks δA.diagram.presentation := by
+  show TemplateSimpleRayLinks presentationA
+  unfold TemplateSimpleRayLinks
+  decide
+
 /-- Figure 11(c)'s graph: fact — rule — rule — rule — query. -/
 private def graphC : FiniteMultigraph where
   vertexCount := 5
@@ -819,5 +834,13 @@ private theorem unsolvableC (η : Fin 5 → Nat → ScopedTerm σ (Fin 5))
 the rules' heads are `add(1, …)`, `add(2, …)` and `add(3, …)`; the last does not
 match the query's `add(2, …)`. -/
 theorem not_correct2022_C : ¬ δC.correct2022 := fun ⟨η, hη⟩ => unsolvableC η hη
+
+/-- **Figure 11(c) is not template-simple**: its two recursion links join the
+same template ports, the rule's `+add` and `−add`. It is a diagram only in the
+occurrence-simple reading of ES2022 Def 2.16. -/
+theorem not_templateSimple_C : ¬ TemplateSimpleRayLinks δC.diagram.presentation := by
+  show ¬ TemplateSimpleRayLinks presentationC
+  unfold TemplateSimpleRayLinks
+  decide
 
 end TranscendentalSyntax.SourceStellar.TwoPlusTwo
