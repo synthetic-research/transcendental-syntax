@@ -843,10 +843,12 @@ git grep -lP '(?<![A-Za-z0-9_\x27])(paper2022_oldTemplate_forces_endpoint_value|
 
 It changes no module and no statement: comparing the elaborated type of all 2,241 public declarations of the three libraries and the bridge, before and after and up to the renaming, finds no difference.
 
-Open PRs that use the old names migrate with:
+A branch written against the old names can be updated mechanically, from the checkout root. Only tracked Lean files that use them are edited:
 
-```
-perl -pi -e 's/(?<![A-Za-z0-9_\x27])IndexIso(?![A-Za-z0-9_\x27])/IndexBijection/g;
+```sh
+git grep -lzP '(?<![A-Za-z0-9_\x27])(IndexIso|positiveSourceIndexIso)(?![A-Za-z0-9_\x27])' -- '*.lean' |
+  xargs -0 perl -pi -e '
+    s/(?<![A-Za-z0-9_\x27])IndexIso(?![A-Za-z0-9_\x27])/IndexBijection/g;
     s/(?<![A-Za-z0-9_\x27])positiveSourceIndexIso(?![A-Za-z0-9_\x27])/positiveSourceIndexBijection/g;'
 ```
 
