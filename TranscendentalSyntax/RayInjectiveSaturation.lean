@@ -241,7 +241,7 @@ private theorem edge_embedding_surjective
     a genuine two-sided inverse, not an asserted cardinal equality. -/
 private noncomputable def IndexEmbedding.toIso
     {α β : Type} (f : IndexEmbedding α β)
-    (hs : Function.Surjective f.forward) : IndexIso α β where
+    (hs : Function.Surjective f.forward) : IndexBijection α β where
   forward := f.forward
   backward := fun y => Classical.choose (hs y)
   leftInv := by

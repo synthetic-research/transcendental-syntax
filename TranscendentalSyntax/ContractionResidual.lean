@@ -1,9 +1,7 @@
 import TranscendentalSyntax.ContractionDescent
 import TranscendentalSyntax.ContractionResidualEdges
-import TranscendentalSyntax.CanonicalSourceRayMembership
-import TranscendentalSyntax.RetainedEdgeFusionMembership
-import TranscendentalSyntax.ObjectiveFusionSolvability
-import TranscendentalSyntax.PrincipalRayErasureProvenance
+import TranscendentalSyntax.ContractionFusedRays
+import TranscendentalSyntax.ContractionRemainder
 import TranscendentalSyntax.CanonicalPortDecoder
 import TranscendentalSyntax.ObjectiveFragment
 
@@ -15,8 +13,8 @@ star at index 0, the old templates at `i + 1`. `contractEdge` builds that
 diagram as a `ResidualEdgeRealisation`:
 - at an untouched end, the ray is the old template ray at its old position;
 - at the fused end, it is the fused star's ray for the old port, taken from
-  `CanonicalSourceRayMembership` (index 0 holds the same raw star in Φ+φ and
-  in the occurrence-expanded constellation);
+  `ContractionFusedRays` (index 0 holds the same raw star in Φ+φ and in the
+  occurrence-expanded constellation);
 - `Dual` is reflected (`SourceDualDescent.dual_of_subst`) from the
   θ-substituted old rays. Those are dual by the objective fragment, the
   plainness of the principal unifier, and one common solution of the
@@ -48,17 +46,6 @@ correctness is in `ContractionCorrectness`.
 namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-
-private theorem subst_var_id (t : Term σ) :
-    Term.subst (fun x => Term.var x) t = t := by
-  induction t with
-  | var x => rfl
-  | app head args ih =>
-      change Term.app head (fun i => Term.subst
-        (fun x => Term.var x) (args i)) = Term.app head args
-      apply congrArg (Term.app head)
-      funext i
-      exact ih i
 
 /-- The old ray at one end of an edge after the scoped substitution θ,
 reified in the diagram's collision-free source code. -/
@@ -198,6 +185,45 @@ noncomputable def DiagramOver.contractionVertexInstance
   | .inl old => fun x => (θ old.val x).toSource
       (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
 
+@[simp] theorem DiagramOver.contractionVertexInstance_fused
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (t : Unit) :
+    δ.contractionVertexInstance e₀ θ (.inr t) = fun x => Term.var x := rfl
+
+@[simp] theorem DiagramOver.contractionVertexInstance_untouched
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (old : {v : Fin δ.diagram.presentation.graph.vertexCount //
+      v ≠ δ.diagram.presentation.graph.source e₀ ∧
+        v ≠ δ.diagram.presentation.graph.target e₀}) :
+    δ.contractionVertexInstance e₀ θ (.inl old) =
+      fun x => (θ old.val x).toSource
+        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := rfl
+
+/-- **The vertex instance along the canonical vertex isomorphism.** The right
+side is the case split by which the retired `paper2022VertexInstance e₀ u w`
+was defined, with `θ := u.substitution`. So this theorem is the transport
+between the two, the certificate for batch 4's one change of an elaborated
+statement (`contractEdge_edgeSide_instance`, #123). -/
+theorem DiagramOver.contractionVertexInstance_transport
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (w : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount) :
+    δ.contractionVertexInstance e₀ θ
+        ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w) =
+      match (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w with
+      | .inr _ => fun x => Term.var x
+      | .inl old => fun x => (θ old.val x).toSource
+          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+  cases (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w <;> rfl
+
 /-- At the fused end of a surviving edge, the fused star has a ray for
 the old port: its value is the substituted old ray, and its position
 decodes to that port. -/
@@ -213,7 +239,7 @@ theorem DiagramOver.fusedEndRay_exists
         δ.diagram.presentation.graph.source e₀ ∨
       (δ.portAtEdgeSide (indices.edge.forward e).val side).vertex =
         δ.diagram.presentation.graph.target e₀) :
-    ∃ r : IndexedRay (δ.withFusedStar (δ.canonicalResidualRawStar e₀ θ))
+    ∃ r : IndexedRay (δ.withFusedStar (δ.fusedRawStar e₀ θ))
         (δ.shiftedContractionVertexLabel e₀ (.inr ())),
       r.value = δ.substitutedEdgeSide θ (indices.edge.forward e).val side ∧
       δ.canonicalPortDecode e₀ indices
@@ -225,11 +251,11 @@ theorem DiagramOver.fusedEndRay_exists
   let p := δ.portAtEdgeSide old side
   by_cases hloop : g.source e₀ = g.target e₀
   · have hstar :
-        (δ.withFusedStar (δ.canonicalResidualRawStar e₀ θ))
+        (δ.withFusedStar (δ.fusedRawStar e₀ θ))
           (δ.shiftedContractionVertexLabel e₀ (.inr ())) =
         (δ.occurrenceExpandedConstellation θ
           (δ.loopCanonicalRawStar e₀ hloop θ)) 0 := by
-      have hF : δ.canonicalResidualRawStar e₀ θ =
+      have hF : δ.fusedRawStar e₀ θ =
           δ.loopCanonicalRawStar e₀ hloop θ := dite_eq_left hloop
       rw [hF]
       rfl
@@ -249,11 +275,11 @@ theorem DiagramOver.fusedEndRay_exists
     · exact (δ.canonicalPortDecode_loopFusion e₀ indices hloop q).trans
         (congrArg some hq)
   · have hstar :
-        (δ.withFusedStar (δ.canonicalResidualRawStar e₀ θ))
+        (δ.withFusedStar (δ.fusedRawStar e₀ θ))
           (δ.shiftedContractionVertexLabel e₀ (.inr ())) =
         (δ.occurrenceExpandedConstellation θ
           (δ.nonloopCanonicalRawStar e₀ θ)) 0 := by
-      have hF : δ.canonicalResidualRawStar e₀ θ =
+      have hF : δ.fusedRawStar e₀ θ =
           δ.nonloopCanonicalRawStar e₀ θ := dite_eq_right hloop
       rw [hF]
       rfl
@@ -281,7 +307,7 @@ theorem DiagramOver.contractEdgeRay_exists
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
     (e : Fin indices.edgeCount) (side : Bool) :
-    ∃ r : IndexedRay (δ.withFusedStar (δ.canonicalResidualRawStar e₀ θ))
+    ∃ r : IndexedRay (δ.withFusedStar (δ.fusedRawStar e₀ θ))
         (δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward
           (if side then indices.toFiniteMultigraph.target e
             else indices.toFiniteMultigraph.source e))),
@@ -310,7 +336,7 @@ theorem DiagramOver.contractEdgeRay_exists
       _ = indices.vertex.backward (g.contractVertex e₀ p.vertex) :=
         congrArg indices.vertex.backward hv
   have hlocal :
-      ∃ r : IndexedRay (δ.withFusedStar (δ.canonicalResidualRawStar e₀ θ))
+      ∃ r : IndexedRay (δ.withFusedStar (δ.fusedRawStar e₀ θ))
           (δ.shiftedContractionVertexLabel e₀ (g.contractVertex e₀ p.vertex)),
         Term.subst (δ.contractionVertexInstance e₀ θ
             (g.contractVertex e₀ p.vertex)) r.value =
@@ -331,7 +357,7 @@ theorem DiagramOver.contractEdgeRay_exists
         δ.fusedEndRay_exists hi e₀ indices θ e side hfused
       refine ⟨r, ?_, hdec, ?_⟩
       · change Term.subst (fun x => Term.var x) r.value = _
-        rw [subst_var_id, hval]
+        rw [Term.subst_var, hval]
       · have hcol := δ.substitutedEdgeSide_selectedColour (A := A) θ old side
         rw [← hval] at hcol
         exact hcol
@@ -340,11 +366,11 @@ theorem DiagramOver.contractEdgeRay_exists
       have hc : g.contractVertex e₀ p.vertex = .inl ⟨p.vertex, hs, ht⟩ := by
         simp [FiniteMultigraph.contractVertex, hs, ht]
       rw [hc]
-      refine ⟨δ.paper2022OldEdgeSideRay (δ.canonicalResidualRawStar e₀ θ) old side,
+      refine ⟨δ.retainedTemplateEdgeSideRay (δ.fusedRawStar e₀ θ) old side,
         ?_, ?_, ?_⟩
       · exact (δ.substitutedEdgeSide_eq_subst θ old side).symm
       · rw [δ.canonicalPortDecode_untouched e₀ indices ⟨p.vertex, hs, ht⟩,
-          δ.paper2022OldEdgeSideRay_position]
+          δ.retainedTemplateEdgeSideRay_position]
       · exact δ.oldEdgeSide_selectedColour old side
   let P : Term σ → Nat → Prop := fun value position =>
     Term.subst (δ.contractionVertexInstance e₀ θ
@@ -371,7 +397,7 @@ noncomputable def DiagramOver.contractEdgeRay
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
     (e : Fin indices.edgeCount) (side : Bool) :
-    IndexedRay (δ.withFusedStar (δ.canonicalResidualRawStar e₀ θ))
+    IndexedRay (δ.withFusedStar (δ.fusedRawStar e₀ θ))
       (δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward
         (if side then indices.toFiniteMultigraph.target e
           else indices.toFiniteMultigraph.source e))) :=
@@ -429,7 +455,7 @@ noncomputable def DiagramOver.contractEdgeRealisation
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     δ.ResidualEdgeRealisation e₀
       (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
-      (δ.withFusedStar (δ.canonicalResidualRawStar e₀ u.substitution)) where
+      (δ.withFusedStar (δ.fusedRawStar e₀ u.substitution)) where
   vertexLabel v := δ.shiftedContractionVertexLabel e₀
     ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward v)
   vertexDefined := δ.shiftedFinContractionVertexDefined e₀ _ _
@@ -459,7 +485,7 @@ noncomputable def DiagramOver.contractEdgePresentedDiagram
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     PresentedDiagram
       (δ.withFusedStar
-        (δ.canonicalResidualRawStar e₀ u.substitution)) A :=
+        (δ.fusedRawStar e₀ u.substitution)) A :=
   (δ.contractEdgeRealisation hi ho hc e₀ u).toPresentedDiagram hi
 
 /-- **One contraction step** (ES2022 Def 2.22, nondeleting): the diagram
@@ -475,7 +501,7 @@ noncomputable def DiagramOver.contractEdge
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     DiagramOver
       (quotientOfRaw (δ.withFusedStar
-        (δ.canonicalResidualRawStar e₀ u.substitution))) A :=
+        (δ.fusedRawStar e₀ u.substitution))) A :=
   (δ.contractEdgeRealisation hi ho hc e₀ u).toDiagramOver hi
 
 end TranscendentalSyntax.SourceStellar

@@ -26,7 +26,7 @@ namespace TranscendentalSyntax.SourceStellar
 removing the *different* original edge e₀. The canonical deletion
 isomorphism preserves multiplicity even for repeated equations,
 parallel edges, loops and equal-valued rays. -/
-noncomputable def DiagramOver.paper2022SurvivorEdge
+noncomputable def DiagramOver.contractEdgeSurvivorEdge
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
     (h : δ.ContractionReady)
@@ -52,7 +52,7 @@ structure DiagramOver.TwoStepContraction
   second : ScopedEquation.PrincipalUnifier
     ((δ.contractEdge
       h.rayInjective h.prefixOnly h.correct e₀ first).underlyingEquation
-        (δ.paper2022SurvivorEdge h e₀ e₁ hne first))
+        (δ.contractEdgeSurvivorEdge h e₀ e₁ hne first))
 
 /-- The genuinely constructed intermediate Φ+φ diagram. -/
 noncomputable def DiagramOver.TwoStepContraction.middle
@@ -87,7 +87,7 @@ noncomputable def DiagramOver.TwoStepContraction.finalDiagram
   w.middle.contractEdge
     w.middle_ready.rayInjective w.middle_ready.prefixOnly
     w.middle_ready.correct
-    (δ.paper2022SurvivorEdge h e₀ e₁ hne w.first)
+    (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
     w.second
 
 /-- Two physical contractions remain inside the same objective,
@@ -101,7 +101,7 @@ theorem DiagramOver.TwoStepContraction.final_ready
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
     w.finalDiagram.ContractionReady :=
   w.middle_ready.contractEdge
-    (δ.paper2022SurvivorEdge h e₀ e₁ hne w.first) w.second
+    (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first) w.second
 
 /-- The edge count decreases by exactly two **indexed** edges, even
 when the two underlying equations are textually the same. This is
@@ -114,7 +114,7 @@ theorem DiagramOver.TwoStepContraction.final_edgeCount
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
     w.finalDiagram.diagram.presentation.graph.edgeCount =
       (δ.diagram.presentation.graph.edgeCount - 1) - 1 := by
-  let e' := δ.paper2022SurvivorEdge h e₀ e₁ hne w.first
+  let e' := δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first
   calc
     w.finalDiagram.diagram.presentation.graph.edgeCount =
         w.middle.diagram.presentation.graph.edgeCount - 1 :=
@@ -139,7 +139,7 @@ noncomputable def DiagramOver.TwoStepContraction.freePortIso
     {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    IndexIso
+    IndexBijection
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort w.finalDiagram.diagram.presentation.graph //
         FreePort w.finalDiagram q} :=
@@ -148,7 +148,7 @@ noncomputable def DiagramOver.TwoStepContraction.freePortIso
   (w.middle.contractEdgeFreePortIso
     w.middle_ready.rayInjective w.middle_ready.prefixOnly
     w.middle_ready.correct
-    (δ.paper2022SurvivorEdge h e₀ e₁ hne w.first)
+    (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
     w.second)
 
 /-- The two-step free-ray inventory has no loss and no duplication
@@ -189,7 +189,7 @@ theorem DiagramOver.TwoStepContraction.exists_for_order
   let Δ := δ.contractEdge
     h.rayInjective h.prefixOnly h.correct e₀ u
   let hΔ : Δ.ContractionReady := h.contractEdge e₀ u
-  let next := δ.paper2022SurvivorEdge h e₀ e₁ hne u
+  let next := δ.contractEdgeSurvivorEdge h e₀ e₁ hne u
   obtain ⟨η, hη⟩ := hΔ.correct
   obtain ⟨r⟩ := hMGU _
     (Δ.underlyingEquation next) ⟨η, hη next⟩
@@ -207,7 +207,7 @@ noncomputable def DiagramOver.TwoStepContraction.crossOrderFreePortIso
     (hne : e₁ ≠ e₀)
     (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
     (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm) :
-    IndexIso
+    IndexBijection
       {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
         FreePort w₀₁.finalDiagram p}
       {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
@@ -249,7 +249,7 @@ theorem DiagramOver.objectiveTwoOrders_exist
     (hne : e₁ ≠ e₀) :
     ∃ w₀₁ : δ.TwoStepContraction h e₀ e₁ hne,
       ∃ w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm,
-        Nonempty (IndexIso
+        Nonempty (IndexBijection
           {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
             FreePort w₀₁.finalDiagram p}
           {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
@@ -273,7 +273,7 @@ theorem DiagramOver.objectiveTwoOrders_exist_nullary
     (hne : e₁ ≠ e₀) :
     ∃ w₀₁ : δ.TwoStepContraction h e₀ e₁ hne,
       ∃ w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm,
-        Nonempty (IndexIso
+        Nonempty (IndexBijection
           {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
             FreePort w₀₁.finalDiagram p}
           {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
@@ -310,7 +310,7 @@ noncomputable def DiagramOver.TwoStepContraction.secondStep
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
     w.middle.ContractionStep :=
-  ⟨w.middle_ready, δ.paper2022SurvivorEdge h e₀ e₁ hne w.first, w.second⟩
+  ⟨w.middle_ready, δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first, w.second⟩
 
 theorem DiagramOver.TwoStepContraction.firstStep_target
     {σ : Signature} {Ψ : Constellation σ}

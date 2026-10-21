@@ -4,7 +4,8 @@ import TranscendentalSyntax.RayDuality
 # Source-first stellar dependency and diagram presentations
 
 Eng–Seiller (2022), Definitions 2.11, 2.14 and 2.16. The graph
-homomorphism is **primitive** and does not arise from \`StructuralStep\`.
+homomorphism is **primitive** and not defined by an operational
+construction schedule.
 
 A presented diagram chooses concrete alpha representatives of its
 constellation. Independence of that choice, graph-isomorphism quotient,
@@ -82,6 +83,61 @@ theorem singleton_connected :
     have heq : u = v := Fin.ext (hu.trans hv.symm)
     subst v
     exact Walk.refl _
+
+/-- A connected graph with no edges has one vertex. -/
+theorem Connected.vertex_eq_of_edgeless {g : FiniteMultigraph}
+    (hc : g.Connected) (hz : g.edgeCount = 0) (u v : Fin g.vertexCount) :
+    u = v := by
+  induction hc.2 u v with
+  | refl _ => rfl
+  | step e _ _ _ => exact Fin.elim0 (hz ▸ e)
+
+/-- Each vertex meets at most one edge. Loops and parallel edges count. -/
+def UniqueIncidentEdge (g : FiniteMultigraph) : Prop :=
+  ∀ (v : Fin g.vertexCount) (e f : Fin g.edgeCount),
+    (g.source e = v ∨ g.target e = v) →
+    (g.source f = v ∨ g.target f = v) →
+    e = f
+
+/-- A walk from an end of an edge, in a graph where each vertex meets at most
+one edge, stays at the ends of that edge. -/
+theorem UniqueIncidentEdge.walk_endpoint {g : FiniteMultigraph}
+    (hu : g.UniqueIncidentEdge) (e₀ : Fin g.edgeCount)
+    {u v : Fin g.vertexCount} (w : Walk g u v)
+    (hmem : u = g.source e₀ ∨ u = g.target e₀) :
+    v = g.source e₀ ∨ v = g.target e₀ := by
+  induction w with
+  | refl _ => exact hmem
+  | step e adjacent _ ih =>
+      have he : e = e₀ := by
+        apply hu _ e e₀
+        · rcases adjacent with ⟨hs, _⟩ | ⟨ht, _⟩
+          · exact Or.inl hs.symm
+          · exact Or.inr ht.symm
+        · rcases hmem with hs | ht
+          · exact Or.inl hs.symm
+          · exact Or.inr ht.symm
+      subst e
+      apply ih
+      rcases adjacent with ⟨_, hd⟩ | ⟨_, hd⟩
+      · exact Or.inr hd
+      · exact Or.inl hd
+
+/-- A connected graph in which each vertex meets at most one edge has at most
+one edge. -/
+theorem Connected.edge_eq_of_uniqueIncidentEdge {g : FiniteMultigraph}
+    (hc : g.Connected) (hu : g.UniqueIncidentEdge) (e₀ : Fin g.edgeCount)
+    (e : Fin g.edgeCount) : e = e₀ := by
+  apply hu (g.source e) e e₀ (Or.inl rfl)
+  rcases hu.walk_endpoint e₀ (hc.2 (g.source e₀) (g.source e)) (Or.inl rfl) with h | h
+  · exact Or.inl h.symm
+  · exact Or.inr h.symm
+
+/-- Such a graph has no vertex besides the two ends of its edge. -/
+theorem Connected.vertex_endpoint_of_uniqueIncidentEdge {g : FiniteMultigraph}
+    (hc : g.Connected) (hu : g.UniqueIncidentEdge) (e₀ : Fin g.edgeCount)
+    (v : Fin g.vertexCount) : v = g.source e₀ ∨ v = g.target e₀ :=
+  hu.walk_endpoint e₀ (hc.2 (g.source e₀) v) (Or.inl rfl)
 
 end FiniteMultigraph
 
