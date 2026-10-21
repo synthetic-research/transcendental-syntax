@@ -41,6 +41,7 @@ jobs:
               rows = list(csv.reader(handle, delimiter="\t"))
           assert rows and rows[0] == ["module", "declaration", "axioms"]
           assert len(rows) > 1 and all(len(row) == 3 for row in rows[1:])
+          assert len({row[1] for row in rows[1:]}) == len(rows) - 1, "duplicate declaration names"
           for prefix in ("TranscendentalSyntax.", "Calibration.", "Experiments."):
               assert any(row[0].startswith(prefix) for row in rows[1:]), prefix
           assert any(
