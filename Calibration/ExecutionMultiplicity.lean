@@ -1,3 +1,4 @@
+import TranscendentalSyntax.ExecutedColours
 import TranscendentalSyntax.ExecutionConstellation
 
 /-!
@@ -24,7 +25,10 @@ for the ray-injective execution (`RayInjectiveCorrectSaturatedDiagram`):
   a set of entries;
 - the execution as a constellation is `[X] + [X]`: two occurrences, each with
   the star `[X]` (`printed_example_constellation`), and it is equivalent to the
-  printed `[X] + [X]` itself (`execution_equivalent_printed`).
+  printed `[X] + [X]` itself (`execution_equivalent_printed`);
+- the execution uses up the colour `c`: the constellation has a link for it, and
+  the execution has none (`execution_uses_colour`,
+  `rayInjectiveExecutionRaw_no_dependencyEdge`).
 
 So the multiplicity comes from the indices 1 and 2 of the two equal stars, not
 from their values. The census adapts the one #67 proved for the ground
@@ -1075,5 +1079,13 @@ theorem execution_equivalent_printed
   rw [← ofFamily_classNumber]
   exact rayInjectiveExecutionRaw_presentationEquivalent_of hMGU classNumber_injective
     fun d => (rayInjectiveExecution_eq_X hMGU d).symm
+
+/-- **The execution uses up the colour `c`**: the constellation has a link for it
+(`link`), and the execution has none (`rayInjectiveExecutionRaw_no_dependencyEdge`). -/
+theorem execution_uses_colour
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    Nonempty (DependencyEdge Φ C) ∧
+      ¬ Nonempty (DependencyEdge (rayInjectiveExecutionRaw hMGU Φ C) C) :=
+  ⟨⟨link true⟩, fun ⟨e⟩ => rayInjectiveExecutionRaw_no_dependencyEdge hMGU Φ C e⟩
 
 end TranscendentalSyntax.SourceStellar.ExecutionMultiplicity
