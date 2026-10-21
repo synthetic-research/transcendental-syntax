@@ -27,7 +27,7 @@ theorem splitFinTwo (w : Fin 2) :
 def endpointsIso {n : Nat}
     (u v : Fin n) (hne : u ≠ v)
     (hcover : ∀ x : Fin n, x = u ∨ x = v) :
-    IndexIso (Fin 2) (Fin n) where
+    IndexBijection (Fin 2) (Fin n) where
   forward := fun w => if w.val = 0 then u else v
   backward := fun x => if x = u then 0 else 1
   leftInv := by
@@ -49,7 +49,7 @@ def endpointsIso {n : Nat}
     elements are the chosen edge. -/
 def uniqueEdgeIso {n : Nat}
     (e₀ : Fin n) (hall : ∀ e : Fin n, e = e₀) :
-    IndexIso (Fin 1) (Fin n) where
+    IndexBijection (Fin 1) (Fin n) where
   forward := fun _ => e₀
   backward := fun _ => 0
   leftInv := by

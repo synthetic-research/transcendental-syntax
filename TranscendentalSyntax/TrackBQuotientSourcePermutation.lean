@@ -169,8 +169,8 @@ theorem sourceDiagramPermute_involutive
   | _ d =>
       apply sourceDiagram_eq_of_iso
       exact {
-        vertex := IndexIso.identity _
-        edge := IndexIso.identity _
+        vertex := IndexBijection.identity _
+        edge := IndexBijection.identity _
         starLabel := by
           intro v
           change π (π (d.diagram.presentation.map.vertex v)) =

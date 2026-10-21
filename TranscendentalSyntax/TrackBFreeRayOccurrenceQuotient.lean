@@ -190,8 +190,8 @@ theorem freeRayOccurrencePermute_involutive
   | _ w =>
       apply Quotient.sound
       refine ⟨{
-        vertex := IndexIso.identity _
-        edge := IndexIso.identity _
+        vertex := IndexBijection.identity _
+        edge := IndexBijection.identity _
         starLabel := by
           intro v
           change π (π (w.diagram.diagram.presentation.map.vertex v)) =
