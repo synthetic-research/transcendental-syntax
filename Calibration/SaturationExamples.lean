@@ -1,4 +1,5 @@
 import TranscendentalSyntax.DiagramCorrectness
+import TranscendentalSyntax.ExactConstellations
 import TranscendentalSyntax.RayInjectiveSaturation
 import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.DiagramAdmissibility
@@ -638,5 +639,92 @@ theorem distinctTemplateFan_robust_fusion_obstruction :
     ((literalFusionPortTrace_iff_safe distinctTemplateOver
       (0 : Fin 2)).mp t)
 
+/-! ## ES2022 Lemma 3.13
+
+The constellation `[+c] + [−c]` is exact (ES2022 Def 3.9): every ray's
+underlying term is `c`. So every diagram over it is correct
+(`DiagramOver.correct2022_of_exact`). Lemma 3.13's printed statement,
+`Diags_A(Φ) = CSatDiags_A(Φ)`, also says that every diagram is saturated, and
+that fails here: the one-vertex diagram `[+c]` extends to the base diagram. -/
+
+/-- Every ray of this constellation has the underlying term `c`. -/
+private theorem underlying_ray (i : Nat) (r : IndexedRay Φ i) :
+    Term.underlying r.value = .app (.plain 0) Fin.elim0 := by
+  obtain ⟨count, star, found, index⟩ := r
+  by_cases hi : i = 0
+  · simp only [Φ, hi, ite_true, plusStar, Option.some.injEq, Sigma.mk.injEq] at found
+    obtain ⟨rfl, h⟩ := found
+    cases h
+    exact congrArg (Term.app (.plain 0)) (funext fun j => Fin.elim0 j)
+  · simp only [Φ, hi, ite_false, minusStar, Option.some.injEq, Sigma.mk.injEq] at found
+    obtain ⟨rfl, h⟩ := found
+    cases h
+    exact congrArg (Term.app (.plain 0)) (funext fun j => Fin.elim0 j)
+
+/-- **The constellation is exact.** -/
+theorem exact : Φ.Exact A := fun d => (underlying_ray _ d.left).trans (underlying_ray _ d.right).symm
+
+/-- So every diagram presented over it is correct. -/
+theorem every_diagram_correct (d : PresentedDiagram Φ A) : (presentedDiagramOver d).correct2022 :=
+  (presentedDiagramOver d).correct2022_of_exact exact
+
+private abbrev singletonGraph : FiniteMultigraph :=
+  { vertexCount := 1
+    edgeCount := 0
+    source := Fin.elim0
+    target := Fin.elim0 }
+
+private def singletonMap : GraphHomomorphism Φ A singletonGraph :=
+  { vertex := fun _ => 0
+    vertexDefined := fun _ => rfl
+    edge := Fin.elim0
+    preservesSource := fun e => Fin.elim0 e
+    preservesTarget := fun e => Fin.elim0 e }
+
+/-- The one-vertex diagram `[+c]`. -/
+def singletonDiagram : PresentedDiagram Φ A :=
+  { presentation := { graph := singletonGraph, map := singletonMap }
+    connected := FiniteMultigraph.singleton_connected
+    rayLinksSimple := ⟨fun e => Fin.elim0 e, fun e => Fin.elim0 e⟩ }
+
+private abbrev singletonOver : DiagramOver Ψ A := presentedDiagramOver singletonDiagram
+
+private theorem singleton_rayInjective : (sourceDiagramOf singletonOver).rayInjective :=
+  fun _ e => Fin.elim0 e
+
+/-- The one-vertex diagram, in the ray-injective theory. -/
+def singletonInRayInjectiveTheory : RayInjectiveDiagram Ψ A :=
+  ⟨sourceDiagramOf singletonOver, singleton_rayInjective⟩
+
+private def includeSingleton : DiagramEmbedding singletonOver baseOver where
+  vertex :=
+    { forward := fun _ => ⟨0, by decide⟩
+      injective := by
+        intro a b _
+        apply Fin.ext
+        have ha : a.val < 1 := a.isLt
+        have hb : b.val < 1 := b.isLt
+        omega }
+  edge :=
+    { forward := fun e => Fin.elim0 e
+      injective := fun e => Fin.elim0 e }
+  starLabel := fun _ => rfl
+  rayLink := fun e => Fin.elim0 e
+
+/-- **ES2022 Lemma 3.13's printed statement fails**: the constellation is exact,
+the one-vertex diagram `[+c]` is correct and ray-injective, but it is not
+saturated among ray-injective diagrams, since it extends to the base diagram. -/
+theorem lemma3_13_statement_fails :
+    Φ.Exact A ∧ singletonOver.correct2022 ∧
+      ¬ RayInjectiveSaturated singletonInRayInjectiveTheory := by
+  refine ⟨exact, singletonOver.correct2022_of_exact exact, fun hsat => ?_⟩
+  have hback := hsat baseInRayInjectiveTheory ⟨singletonOver, baseOver, rfl, rfl, ⟨includeSingleton⟩⟩
+  obtain ⟨f⟩ := sourceExtension_all_presentations hback baseOver singletonOver rfl rfl
+  have h := f.vertex.injective (a₁ := ⟨0, by decide⟩) (a₂ := ⟨1, by decide⟩) (Fin.ext (by
+    have h0 := (f.vertex.forward ⟨0, by decide⟩).isLt
+    have h1 := (f.vertex.forward ⟨1, by decide⟩).isLt
+    change _ < 1 at h0 h1
+    omega))
+  exact absurd (congrArg Fin.val h) (by decide)
 
 end TranscendentalSyntax.SaturationExamples
