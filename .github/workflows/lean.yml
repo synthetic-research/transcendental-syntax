@@ -85,6 +85,86 @@ jobs:
             exit 1
           fi
           rm TranscendentalSyntax/AxiomAuditProbe.lean
+      # A2 same-revision control: leave A1 intact; restore the original
+      # proof of mapRayPort_symm in CI's disposable checkout only.
+      - name: Measure isolated A2 dependency reduction
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("TranscendentalSyntax/DiagramIdentity.lean")
+          source = path.read_text()
+          new = "      exact congrArg (fun w : Fin g.vertexCount => (⟨w, j⟩ : RayPort g)) (f.leftInv v)"
+          old = "      simp [mapRayPort, IndexBijection.symm, f.leftInv]"
+          assert source.count(new) == 1, "A2 replacement was not found exactly once"
+          path.write_text(source.replace(new, old))
+          PY
+          lake build
+          lake build TranscendentalSyntax.BinaryUnifierCorrespondence
+          lake env lean --run .github/scripts/ReportAxioms.lean > axiom-dependencies-a2-control.tsv
+          python3 - <<'PY' | tee axiom-a2-delta.txt
+          import csv
+          from collections import Counter
+          from pathlib import Path
+
+          def load(path):
+              with Path(path).open(newline="") as stream:
+                  rows = list(csv.DictReader(stream, delimiter="\t"))
+              names = {row["declaration"]: set(filter(None, row["axioms"].split(","))) for row in rows}
+              assert len(names) == len(rows), f"duplicate declarations in {path}"
+              return names
+
+          control = load("axiom-dependencies-a2-control.tsv")
+          changed = load("axiom-dependencies.tsv")
+          assert set(control) == set(changed), "A2 changed the inventory of declarations"
+          target = "TranscendentalSyntax.SourceStellar.mapRayPort_symm"
+          assert control[target] == {"propext"}, f"unexpected control: {control[target]}"
+          assert changed[target] == set(), f"target not axiom-free: {changed[target]}"
+          removed = {k: control[k] - changed[k] for k in control if control[k] - changed[k]}
+          added = {k: changed[k] - control[k] for k in control if changed[k] - control[k]}
+          print(f"Same-revision declarations: {len(control)}")
+          print(f"Declarations losing axioms: {len(removed)}")
+          print(f"Declarations gaining axioms: {len(added)}")
+          for label, group in (("A2 control", control), ("A1+A2", changed)):
+              counter = Counter(ax for axs in group.values() for ax in axs)
+              print(f"{label} axiom-free: {sum(not a for a in group.values())}")
+              for ax in ("propext", "Quot.sound", "Classical.choice"):
+                  print(f"{label} {ax}: {counter[ax]}")
+          for name in (
+              target,
+              "TranscendentalSyntax.SourceStellar.DiagramOverIsomorphism",
+              "TranscendentalSyntax.SourceStellar.SourceDiagram",
+              "TranscendentalSyntax.SourceStellar.rayInjectiveExecution",
+          ):
+              if name in control:
+                  print(f"{name}: {sorted(control[name])} -> {sorted(changed[name])}")
+          assert removed, "A2 removed no axiom dependencies"
+          assert not added, f"A2 gained axiom dependencies: {added}"
+          assert all(a == {"propext"} for a in removed.values()), "unexpected axiom removal"
+          PY
+          # Restore A2 so the following A1 control measures only A1, with
+          # the A2 change fixed in both arms.
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("TranscendentalSyntax/DiagramIdentity.lean")
+          source = path.read_text()
+          old = "      simp [mapRayPort, IndexBijection.symm, f.leftInv]"
+          new = "      exact congrArg (fun w : Fin g.vertexCount => (⟨w, j⟩ : RayPort g)) (f.leftInv v)"
+          assert source.count(old) == 1
+          path.write_text(source.replace(old, new))
+          PY
+          lake build
+          lake build TranscendentalSyntax.BinaryUnifierCorrespondence
+      - name: Upload A2 same-revision control and delta
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-a2-control-and-delta
+          path: |
+            axiom-dependencies-a2-control.tsv
+            axiom-a2-delta.txt
+          if-no-files-found: ignore
       # A disposable same-revision control: undo only the A1 proof change
       # inside the CI checkout, rebuild, and compare actual transitive axioms.
       # This never commits or changes the PR's checked-in source.
