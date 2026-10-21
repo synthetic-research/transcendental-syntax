@@ -39,7 +39,7 @@ source rays determine the natural canonical surviving-ray numbering. -/
 def DiagramOver.nonloopFusionIndex
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    IndexIso (Fin (δ.nonloopFusionRayCount e₀))
+    IndexBijection (Fin (δ.nonloopFusionRayCount e₀))
       (δ.FusedStarPositions e₀) :=
   fusionFinPositions
     (δ.diagram.presentation.map.edge e₀).left.index
@@ -122,7 +122,7 @@ def DiagramOver.loopFusionIndex
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (hloop : δ.diagram.presentation.graph.source e₀ =
       δ.diagram.presentation.graph.target e₀) :
-    IndexIso (Fin (δ.loopFusionRayCount e₀))
+    IndexBijection (Fin (δ.loopFusionRayCount e₀))
       (δ.LoopFusedPositions e₀ hloop) :=
   loopFinPositions
     (δ.diagram.presentation.map.edge e₀).left.index
@@ -189,5 +189,19 @@ theorem DiagramOver.loopCanonical_vertexDefined
       (δ.shiftedContractionVertexLabel e₀ v) :=
   δ.shiftedContractionVertexLabel_defined e₀
     (δ.loopCanonicalRawStar e₀ hloop θ) v
+
+/-- **The fused star of a selected edge**: the two-star fusion for a non-loop,
+the one-star fusion for a self-loop. The contraction step puts it at index 0
+of Φ+φ. -/
+noncomputable def DiagramOver.fusedRawStar
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    RawStar σ :=
+  if hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀ then
+    δ.loopCanonicalRawStar e₀ hloop θ
+  else δ.nonloopCanonicalRawStar e₀ θ
 
 end TranscendentalSyntax.SourceStellar

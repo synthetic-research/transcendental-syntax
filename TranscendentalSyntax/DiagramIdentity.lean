@@ -139,7 +139,7 @@ multigraph is *undirected*: a renaming may reverse an edge presentation.
 This definition preserves both indexed ray endpoints as an **unordered pair**,
 instead of imposing an accidental orientation on the source calculus.
 
-No operational finite-model module is imported. The equivalence below is
+The equivalence below is
 for a FIXED raw constellation presentation and set of colours. A separate
 representative-independence construction is still required to descend to a
 quotient-level constellation.
@@ -151,27 +151,27 @@ namespace TranscendentalSyntax.SourceStellar
 
 /-- Reindex diagram ray-occurrence vertices, but preserve *ray positions*. -/
 def mapRayPort {g h : FiniteMultigraph}
-    (f : IndexIso (Fin g.vertexCount) (Fin h.vertexCount))
+    (f : IndexBijection (Fin g.vertexCount) (Fin h.vertexCount))
     (p : RayPort g) : RayPort h :=
   ⟨f.forward p.vertex, p.position⟩
 
 @[simp] theorem mapRayPort_identity {g : FiniteMultigraph}
     (p : RayPort g) :
-    mapRayPort (IndexIso.identity (Fin g.vertexCount)) p = p := by
+    mapRayPort (IndexBijection.identity (Fin g.vertexCount)) p = p := by
   cases p
   rfl
 
 @[simp] theorem mapRayPort_symm {g h : FiniteMultigraph}
-    (f : IndexIso (Fin g.vertexCount) (Fin h.vertexCount))
+    (f : IndexBijection (Fin g.vertexCount) (Fin h.vertexCount))
     (p : RayPort g) :
     mapRayPort f.symm (mapRayPort f p) = p := by
   cases p with
   | mk v j =>
-      simp [mapRayPort, IndexIso.symm, f.leftInv]
+      simp [mapRayPort, IndexBijection.symm, f.leftInv]
 
 @[simp] theorem mapRayPort_comp {g h k : FiniteMultigraph}
-    (f : IndexIso (Fin g.vertexCount) (Fin h.vertexCount))
-    (j : IndexIso (Fin h.vertexCount) (Fin k.vertexCount))
+    (f : IndexBijection (Fin g.vertexCount) (Fin h.vertexCount))
+    (j : IndexBijection (Fin h.vertexCount) (Fin k.vertexCount))
     (p : RayPort g) :
     mapRayPort (f.trans j) p =
       mapRayPort j (mapRayPort f p) := rfl
@@ -225,10 +225,10 @@ end SameUndirectedLink
 structure DiagramIso {σ : Signature}
     {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
     (δ ε : PresentedDiagram Φ A) where
-  vertex : IndexIso
+  vertex : IndexBijection
     (Fin δ.presentation.graph.vertexCount)
     (Fin ε.presentation.graph.vertexCount)
-  edge : IndexIso
+  edge : IndexBijection
     (Fin δ.presentation.graph.edgeCount)
     (Fin ε.presentation.graph.edgeCount)
   starLabel : ∀ v,
@@ -247,8 +247,8 @@ variable {σ : Signature}
   {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
 
 def refl (δ : PresentedDiagram Φ A) : DiagramIso δ δ where
-  vertex := IndexIso.identity _
-  edge := IndexIso.identity _
+  vertex := IndexBijection.identity _
+  edge := IndexBijection.identity _
   starLabel := by intro v; rfl
   rayLink := by intro e; exact SameUndirectedLink.refl _ _
 

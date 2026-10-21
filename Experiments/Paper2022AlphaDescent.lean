@@ -103,29 +103,29 @@ theorem DiagramOver.paper2022_coherentAlpha_agreement
     (hcoherent : δ.Paper2022UntouchedCoherentAlpha e₀ θ ρ) :
     ∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
       δ.paper2022AlphaFusionRaw
-        (δ.canonicalResidualRawStar e₀ θ) ρ
+        (δ.fusedRawStar e₀ θ) ρ
         (δ.shiftedContractionVertexLabel e₀ w) =
-      δ.canonicalResidualConstellation e₀ θ
+      δ.fusedOccurrenceExpandedConstellation e₀ θ
         (δ.occurrenceContractedVertexLabel e₀ w) := by
   intro w
   cases w with
   | inr u =>
       cases u
       change δ.paper2022AlphaFusionRaw
-        (δ.canonicalResidualRawStar e₀ θ) ρ 0 =
-        some (δ.canonicalResidualRawStar e₀ θ)
+        (δ.fusedRawStar e₀ θ) ρ 0 =
+        some (δ.fusedRawStar e₀ θ)
       exact δ.paper2022AlphaFusionRaw_zero _ _
   | inl old =>
       change
         δ.paper2022AlphaFusionRaw
-          (δ.canonicalResidualRawStar e₀ θ) ρ
+          (δ.fusedRawStar e₀ θ) ρ
           (δ.diagram.presentation.map.vertex old.val + 1) =
         δ.occurrenceExpandedConstellation θ
-          (δ.canonicalResidualRawStar e₀ θ) (old.val.val + 1)
+          (δ.fusedRawStar e₀ θ) (old.val.val + 1)
       rw [δ.paper2022AlphaFusionRaw_succ,
         δ.occurrenceRawStar_found old.val,
         δ.occurrenceExpanded_oldVertex θ
-          (δ.canonicalResidualRawStar e₀ θ) old.val]
+          (δ.fusedRawStar e₀ θ) old.val]
       exact congrArg some
         (hcoherent old.val old.property.1 old.property.2).symm
 
@@ -142,23 +142,23 @@ theorem DiagramOver.paper2022_coherentAlpha_agreement_iff
     (ρ : Nat → VariablePermutation) :
     (∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
       δ.paper2022AlphaFusionRaw
-        (δ.canonicalResidualRawStar e₀ θ) ρ
+        (δ.fusedRawStar e₀ θ) ρ
         (δ.shiftedContractionVertexLabel e₀ w) =
-      δ.canonicalResidualConstellation e₀ θ
+      δ.fusedOccurrenceExpandedConstellation e₀ θ
         (δ.occurrenceContractedVertexLabel e₀ w)) ↔
       δ.Paper2022UntouchedCoherentAlpha e₀ θ ρ := by
   constructor
   · intro hagree v hv hw
     have h := hagree (Sum.inl ⟨v, hv, hw⟩)
     change δ.paper2022AlphaFusionRaw
-      (δ.canonicalResidualRawStar e₀ θ) ρ
+      (δ.fusedRawStar e₀ θ) ρ
         (δ.diagram.presentation.map.vertex v + 1) =
       δ.occurrenceExpandedConstellation θ
-        (δ.canonicalResidualRawStar e₀ θ) (v.val + 1) at h
+        (δ.fusedRawStar e₀ θ) (v.val + 1) at h
     rw [δ.paper2022AlphaFusionRaw_succ,
       δ.occurrenceRawStar_found v,
       δ.occurrenceExpanded_oldVertex θ
-        (δ.canonicalResidualRawStar e₀ θ) v] at h
+        (δ.fusedRawStar e₀ θ) v] at h
     exact (Option.some.inj h).symm
   · intro hcoherent
     exact δ.paper2022_coherentAlpha_agreement e₀ θ ρ hcoherent

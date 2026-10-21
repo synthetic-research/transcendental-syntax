@@ -49,7 +49,7 @@ reindex diagram vertices. The source and target scope types may
 be different. -/
 def ScopedTerm.representativeTransport
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (t : ScopedTerm σ V) : ScopedTerm σ W :=
   ScopedTerm.mapScope f.forward (ScopedTerm.renameLocal ν t)
@@ -58,7 +58,7 @@ def ScopedTerm.representativeTransport
 The inverse of the local renaming is essential on input variables. -/
 def ScopedTerm.representativeTransportSubst
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (θ : V → Nat → ScopedTerm σ V) :
     W → Nat → ScopedTerm σ W :=
@@ -70,7 +70,7 @@ This is not a colour-erased equation statement: the head constructors
 of the residual terms are unchanged. -/
 theorem ScopedTerm.subst_representativeTransport
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (θ : V → Nat → ScopedTerm σ V)
     (t : ScopedTerm σ V) :
@@ -184,7 +184,7 @@ The following operation conjugates BOTH input and output variables.
 source-local-alpha / graph-vertex-scope reindexing. -/
 def ScopedTerm.representativeConjugateSubst
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (θ : V → Nat → ScopedTerm σ V) :
     W → Nat → ScopedTerm σ W :=
@@ -198,7 +198,7 @@ terms. This is the naturality law required for preserving principal
 factorizations. -/
 theorem ScopedTerm.subst_representativeConjugate
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (θ : V → Nat → ScopedTerm σ V)
     (t : ScopedTerm σ V) :
@@ -231,7 +231,7 @@ representatives: the complete local-alpha / scope transport has
 an inverse, with inverse permutations at the reindexed vertices. -/
 theorem ScopedTerm.representativeTransport_leftInverse
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (t : ScopedTerm σ V) :
     ScopedTerm.representativeTransport f.symm
@@ -257,7 +257,7 @@ theorem ScopedTerm.representativeTransport_leftInverse
 /-- Also invertible on target-scoped terms. -/
 theorem ScopedTerm.representativeTransport_rightInverse
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (t : ScopedTerm σ W) :
     ScopedTerm.representativeTransport f ν
@@ -284,7 +284,7 @@ theorem ScopedTerm.representativeTransport_rightInverse
 not merely its evaluation on a selected free ray. -/
 theorem ScopedTerm.conjugateSubst_inverse_right
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (η : W → Nat → ScopedTerm σ W) :
     ScopedTerm.representativeConjugateSubst f ν
@@ -292,7 +292,7 @@ theorem ScopedTerm.conjugateSubst_inverse_right
         (fun w => (ν (f.backward w)).symm) η) = η := by
   funext w x
   unfold ScopedTerm.representativeConjugateSubst
-  dsimp only [IndexIso.symm, VariablePermutation.symm]
+  dsimp only [IndexBijection.symm, VariablePermutation.symm]
   simp only [f.rightInv]
   change ScopedTerm.representativeTransport f ν
     (ScopedTerm.representativeTransport f.symm
@@ -305,7 +305,7 @@ theorem ScopedTerm.conjugateSubst_inverse_right
 /-- Dual left-inverse on the original substitution family. -/
 theorem ScopedTerm.conjugateSubst_inverse_left
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (θ : V → Nat → ScopedTerm σ V) :
     ScopedTerm.representativeConjugateSubst f.symm
@@ -313,7 +313,7 @@ theorem ScopedTerm.conjugateSubst_inverse_left
       (ScopedTerm.representativeConjugateSubst f ν θ) = θ := by
   funext v x
   unfold ScopedTerm.representativeConjugateSubst
-  dsimp only [IndexIso.symm, VariablePermutation.symm]
+  dsimp only [IndexBijection.symm, VariablePermutation.symm]
   simp only [f.leftInv]
   change ScopedTerm.representativeTransport f.symm
     (fun z => (ν (f.backward z)).symm)
@@ -327,7 +327,7 @@ This equation is the algebraic content of preserving an MGU's
 universal factorization, not merely preserving solvability. -/
 theorem ScopedTerm.representativeConjugateSubst_comp
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (θ μ : V → Nat → ScopedTerm σ V) :
     ScopedTerm.representativeConjugateSubst f ν
@@ -374,7 +374,7 @@ def ScopedEquation.PrincipalFamilySolution.transport_of_solution_equiv
     {σ : Signature} {V W E F : Type}
     (p : E → ScopedEquation σ V)
     (q : F → ScopedEquation σ W)
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (u : ScopedEquation.PrincipalFamilySolution p)
     (forwardSolves :
@@ -425,7 +425,7 @@ def ScopedEquation.PrincipalFamilySolution.transport_of_solution_equiv
 a single scoped equation. -/
 def ScopedEquation.representativeTransport
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (q : ScopedEquation σ V) : ScopedEquation σ W :=
   ⟨ScopedTerm.representativeTransport f ν q.lhs,
@@ -435,7 +435,7 @@ def ScopedEquation.representativeTransport
 equation; both sides of the equation are transported, never erased. -/
 theorem ScopedEquation.representativeTransport_satisfied
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (θ : V → Nat → ScopedTerm σ V)
     (q : ScopedEquation σ V)
@@ -457,7 +457,7 @@ theorem ScopedEquation.representativeTransport_satisfied
 target terms and substitutions have a preferred raw presentation. -/
 theorem ScopedEquation.representativeTransport_reflects
     {σ : Signature} {V W : Type}
-    (f : IndexIso V W)
+    (f : IndexBijection V W)
     (ν : V → VariablePermutation)
     (η : W → Nat → ScopedTerm σ W)
     (q : ScopedEquation σ V)
