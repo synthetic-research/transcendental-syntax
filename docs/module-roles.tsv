@@ -8,6 +8,7 @@
 #          an S module is one only by explicit exemption.
 TranscendentalSyntax.Actualisation	P	root
 TranscendentalSyntax.ActualisationInvariance	P	root
+TranscendentalSyntax.AcyclicConstellation	P	root
 TranscendentalSyntax.BinaryUnifierDecoding	S
 TranscendentalSyntax.BinaryUnifierEncoding	S
 TranscendentalSyntax.BinaryUnifierGrammar	S
@@ -84,6 +85,7 @@ Calibration.DualitySubstitutionCounterexample	C
 Calibration.Examples	C
 Calibration.ExecutionMultiplicity	C
 Calibration.ExternalOpenPairFixture	C
+Calibration.ForestImmersion	C
 Calibration.HyperexecutionSelectionGate	C
 Calibration.MatchableVsExecutable	C
 Calibration.OneEdgeSubjectiveDiagram	C
