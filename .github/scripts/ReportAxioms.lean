@@ -21,8 +21,10 @@ primary/supporting theory, Calibration, Experiments, the bridge, and the
 retained FiniteModel modules imported by the bridge. Standard Lean imports
 are traversed as dependencies, but do not produce their own rows.
 
-The `module` column identifies the module that owns the declaration,
-not the module responsible for introducing its axioms. A separate
+Generated helper names can occur in multiple imported module tables;
+only the first occurrence is emitted. The `module` column gives that
+first table (usually, but not necessarily, the defining module), not
+which dependency introduced the axioms. A separate
 dependency-path analysis is needed for that question.
 -/
 
@@ -48,11 +50,17 @@ def main (_args : List String) : IO UInt32 := do
   let names := env.header.moduleNames
   let mut count := 0
   let mut dependent := 0
+  let mut duplicates := 0
+  let mut seen : NameHashSet := {}
   IO.println "module\tdeclaration\taxioms"
   for i in [0:names.size] do
     let modName := names[i]!
     unless inProject modName do continue
     for c in env.header.moduleData[i]!.constNames do
+      if seen.contains c then
+        duplicates := duplicates + 1
+        continue
+      seen := seen.insert c
       let axs := (collectAxioms c : StateM Environment (Array Name)).run' env
       let axiomNames := String.intercalate "," (axs.toList.map fun a => a.toString)
       IO.println s!"{modName}\t{c}\t{axiomNames}"
@@ -62,5 +70,5 @@ def main (_args : List String) : IO UInt32 := do
   if count == 0 then
     IO.eprintln "ReportAxioms: no project declarations found."
     return 1
-  IO.eprintln s!"Reported {count} project declarations; {dependent} have axiom dependencies."
+  IO.eprintln s!"Reported {count} distinct project declarations; {dependent} have axiom dependencies ({duplicates} repeated module-table entries skipped)."
   return 0
