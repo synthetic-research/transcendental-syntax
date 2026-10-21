@@ -34,7 +34,7 @@ and precisely the surviving tagged positions of the two old stars.
 No diagram, connectivity, ray term, or variable substitution is involved. -/
 def fusionRayPositionsEquiv {n m : Nat}
     (j : Fin n) (k : Fin m) :
-    IndexIso (FusionRayPositions j k)
+    IndexBijection (FusionRayPositions j k)
       {p : Fin n ⊕ Fin m // FusionPositionSurvives j k p} where
   forward
     | .inl a => ⟨.inl a.val, a.property⟩
@@ -78,8 +78,8 @@ def LoopPositionSurvives {n : Nat}
 subtype of the original indexed star, not a quotient by ray values. -/
 def loopFusionPositionsIso {n : Nat}
     (j k : Fin n) :
-    IndexIso (LoopFusionPositions j k)
+    IndexBijection (LoopFusionPositions j k)
       {a : Fin n // LoopPositionSurvives j k a} :=
-  IndexIso.identity _
+  IndexBijection.identity _
 
 end TranscendentalSyntax.SourceStellar

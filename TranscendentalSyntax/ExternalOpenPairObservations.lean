@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ContractionFreePortValues
+import TranscendentalSyntax.Actualisation
 
 /-!
 # A discriminating heterogeneous contextual test for open free rays
