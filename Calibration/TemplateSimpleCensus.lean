@@ -1,7 +1,7 @@
 import Calibration.ExecutionMultiplicity
 
 /-!
-# Thesis §52.3 read per template
+# Thesis §52.3 on the template-simple domain
 
 A calibration of ES2022 Def 2.16 read with ray ports per template
 (`SourceDiagram.templateSimple`), on the constellation of thesis §52.3,
@@ -9,10 +9,18 @@ A calibration of ES2022 Def 2.16 read with ray ports per template
 census on the ground instance `[a, +c] + [−c] + [−c]`; here it uses the fixture
 of `ExecutionMultiplicity`.
 
-Read per occurrence, with ray-injective diagrams, as the execution is, the
-constellation has two correct saturated classes, so `[X]` occurs twice, as the
-thesis prints (`ExecutionMultiplicity.printed_example`). Read per template, it
-has one:
+Three admissibility domains give three answers for this constellation:
+- **ray-injective** diagrams, the execution's domain, with the incidence
+  condition of ES2020 Def 18 and thesis §49.16: two correct saturated classes,
+  as the thesis prints (`ExecutionMultiplicity.printed_example`);
+- **template-simple** diagrams, Def 2.16 read with ports per template: one,
+  the fan's class (this module);
+- **occurrence-simple** diagrams alone, Def 2.16 read with ports per
+  occurrence: saturation degenerates, since no class with a link is saturated
+  (`not_structurallySaturated_of_edge`).
+
+So two against one comes from the choice of domain, not from the reading of
+the ports alone. On the template-simple domain:
 
 - **At most one link of each kind.** Every link joins the centre's `+c(X)` to
   the `−c(X)` of one of the two `[−c(X)]` (`templatePorts`). So in a
@@ -24,10 +32,15 @@ has one:
 - **One saturated class.** The fan's class is the only template-simple
   saturated class (`templateSimpleSaturated_iff`): diagrams with fewer links
   embed in a larger template-simple diagram that does not embed back.
-- **Output `[X]`, once.** The fan is correct, and every representative and
-  every principal solution of its class give output `[X]` up to a variant
-  (`fan_output_variant`). This folds in #120, which shows the same for the
-  ground instance.
+- **Output `[X]`, once among the class outputs.** The fan is correct, and every
+  representative and every principal solution of its class give output `[X]`
+  up to a variant (`fan_output_variant`). This is #120's independence of the
+  representative and the principal solution, on the symbolic constellation;
+  #120's ground statement is not specialised here.
+
+The counts are of classes and their outputs. The outputs are not reified into
+`RawStar`s, and the execution is not built as a constellation (#135), so
+nothing here is an equation `Ex(Φ) = [X]` in the published codomain.
 
 The fan is not ray-injective (`fan_not_rayInjective`): the centre's `+c(X)`
 carries both links. This calibrates the template reading of Def 2.16; it is not
@@ -634,7 +647,9 @@ private theorem fanPrincipal_output : OutputEquivalent fanPrincipal.actualisatio
   · exact hout.symm
 
 /-- **The fan's class has output `[X]`**, up to a variant, for every
-representative and every principal solution. This folds in #120. -/
+representative and every principal solution. This is #120's independence of
+the representative and the principal solution, on the symbolic constellation;
+#120's ground statement is not specialised here. -/
 theorem fan_output_variant (δ : DiagramOver (quotientOfRaw Φ) C)
     (hδ : sourceDiagramOf δ = fanClass) (θ : δ.PrincipalProblemSolution) :
     OutputVariant θ.actualisation starX := by
@@ -649,14 +664,18 @@ theorem fan_output_variant (δ : DiagramOver (quotientOfRaw Φ) C)
 
 /-! ## Two readings of Def 2.16 -/
 
-/-- **Thesis §52.3 under the two readings of ES2022 Def 2.16.**
-- Read per occurrence, with ray-injective diagrams, as the execution is, the
-  constellation has two correct saturated classes, as the thesis prints
+/-- **Thesis §52.3 on two admissibility domains.**
+- On ray-injective diagrams, the execution's domain, the constellation has two
+  correct saturated classes, as the thesis prints
   (`ExecutionMultiplicity.printed_example`).
-- Read per template, it has one, the fan's class, and every representative and
-  principal solution of it give output `[X]` up to a variant. So `[X]` occurs
-  once. -/
-theorem two_readings :
+- On template-simple diagrams it has one, the fan's class, and every
+  representative and principal solution of it give output `[X]` up to a
+  variant.
+
+The difference comes from the domains: ray-injectivity is an incidence
+condition, and template-simplicity one reading of Def 2.16's simple ray-link
+graph. The counts are of classes, and the outputs are not reified (#135). -/
+theorem two_domains :
     Nonempty (IndexBijection Bool (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C)) ∧
     (∀ d : SourceDiagram (quotientOfRaw Φ) C,
       TemplateSimpleSaturated d ∧ d.correct2022 ↔ d = fanClass) ∧

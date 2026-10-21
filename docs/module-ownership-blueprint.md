@@ -158,7 +158,7 @@ There are three readings of which ray links a diagram may have:
 | Reading | Declarations (module) | Source | Assumed by |
 | --- | --- | --- | --- |
 | Occurrence-simple | `SimpleRayLinks`, built into `PresentedDiagram` and so into every `DiagramOver` (`Diagrams`) | ES2022 Def 2.16, with ray ports taken per occurrence. No link joins a port to itself, and no two links join the same two ports, but one port may carry several links. | Every definition |
-| Template-simple | `TemplateSimpleRayLinks`, `SourceDiagram.templateSimple`, `templateSimple_iso_iff` (`DiagramAdmissibility`) | ES2022 Def 2.16 read literally: its IdRays(δ) = {(δ(x), j)} takes ports per star template. | Calibration only: under this reading, thesis §52.3's constellation has one correct saturated class, the fan, so `[X]` occurs once (`Calibration.TemplateSimpleCensus`, #144, from #67) |
+| Template-simple | `TemplateSimpleRayLinks`, `SourceDiagram.templateSimple`, `templateSimple_iso_iff` (`DiagramAdmissibility`) | ES2022 Def 2.16 read literally: its IdRays(δ) = {(δ(x), j)} takes ports per star template. | Calibration only: on the template-simple domain, thesis §52.3's constellation has one correct saturated class, the fan, against two on the execution's ray-injective domain. The count is of classes; outputs are not yet reified (`Calibration.TemplateSimpleCensus`, #144, from #67) |
 | Ray-injective | `DiagramRayInjective`, `RayInjectiveDiagram`, `SourceDiagram.rayInjective` (`DiagramAdmissibility`); `DiagramOver.IncidencePortInjective` (`DiagramAdmissibility`) | ES2020 Def 18; thesis §49.16. Each ray port carries at most one link end. | Every contraction result in §2 (`hi`), and the execution |
 
 The contraction results also assume `DiagramOver.ObjectivePrefixOnly` (`ho`): every link joins two rays that each have a coloured head and uncoloured arguments. Both sources restrict to this:
@@ -177,7 +177,7 @@ Proved relations:
 
 Not settled:
 - whether ES2022 intends its printed, template-simple domain (#30). Its own reasoning uses ray-injective diagrams: in Example 3.10(3), `−c(X)` "leads to the formation of two diagrams", and in the proof of Lemma 3.11, rays "must be uniquely connected". The execution takes the ray-injective domain for this reason (#135);
-- the template-level saturation results beyond thesis §52.3's example. For that example, #144 proves #67's census symbolically: one class read per template, against the two the thesis prints;
+- the template-level saturation results beyond thesis §52.3's example. For that example, #144 proves #67's census symbolically: one class on the template-simple domain, against the two of the ray-injective domain, which the thesis prints;
 - a minimal diagram presentation kept apart from these admissibility predicates, which #82 C asks for. The predicates above already keep the readings apart, so this needs no new class hierarchy.
 
 ## 4. Module ownership
@@ -389,7 +389,7 @@ There is one row per module, grouped by responsibility.
 | `ExecutionMultiplicity` | C | — | — | new in #138: thesis §52.3's printed example, adapted from #67 |
 | `ContractionRun` | C | — | — | new in #140: both steps of a three-vertex diagram, with a selected unifier that is not the identity (review of #139) |
 | `TwoPlusTwo` | C | — | — | new in #141: ES2022 Example 2.9, 2 + 2 = 4, from #113 and #126 |
-| `TemplateSimpleCensus` | C | — | — | new in #144: thesis §52.3 read per template, one saturated class, from #67 and #120 |
+| `TemplateSimpleCensus` | C | — | — | new in #144: thesis §52.3 on the template-simple domain, one saturated class, from #67 and #120's method |
 | `Paper2022OccurrenceExperiment` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6) |
 
 ### Experiments
