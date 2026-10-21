@@ -85,3 +85,86 @@ jobs:
             exit 1
           fi
           rm TranscendentalSyntax/AxiomAuditProbe.lean
+      # A disposable same-revision control: undo only the A1 proof change
+      # inside the CI checkout, rebuild, and compare actual transitive axioms.
+      # This never commits or changes the PR's checked-in source.
+      - name: Rebuild original proof and measure isolated A1 delta
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("TranscendentalSyntax/Syntax.lean")
+          source = path.read_text()
+          replacement = "  exact congrArg σ.arity (underlying_opposite s)\n"
+          original = "  simp [arity]\n"
+          assert source.count(replacement) == 1, "A1 proof body has changed"
+          path.write_text(source.replace(replacement, original))
+          PY
+          lake build
+          lake build TranscendentalSyntax.BinaryUnifierCorrespondence
+          lake env lean --run .github/scripts/ReportAxioms.lean > axiom-dependencies-a1-control.tsv
+          python3 - <<'PY' | tee axiom-a1-delta.txt
+          import csv
+          from collections import Counter
+          from pathlib import Path
+
+          def load(file):
+              with Path(file).open(newline="") as handle:
+                  rows = list(csv.DictReader(handle, delimiter="\t"))
+              assert rows and all(set(row) == {"module", "declaration", "axioms"} for row in rows)
+              names = {row["declaration"]: row for row in rows}
+              assert len(names) == len(rows), "duplicate declaration"
+              return names
+
+          def axioms(row):
+              return set(filter(None, row["axioms"].split(",")))
+
+          control = load("axiom-dependencies-a1-control.tsv")
+          changed = load("axiom-dependencies.tsv")
+          target = "TranscendentalSyntax.SourceStellar.Head.arity_opposite"
+          assert axioms(control[target]) == {"propext"}, control[target]
+          assert axioms(changed[target]) == set(), changed[target]
+          shared = set(control) & set(changed)
+          losses = {
+              name: axioms(control[name]) - axioms(changed[name])
+              for name in shared if axioms(control[name]) - axioms(changed[name])
+          }
+          gains = {
+              name: axioms(changed[name]) - axioms(control[name])
+              for name in shared if axioms(changed[name]) - axioms(control[name])
+          }
+          print(f"Same-revision control declarations: {len(control)}")
+          print(f"A1 declarations: {len(changed)}")
+          print(f"Shared declarations: {len(shared)}")
+          print(f"Control-only declarations: {len(set(control)-shared)}")
+          print(f"A1-only declarations: {len(set(changed)-shared)}")
+          print(f"Declarations losing at least one axiom: {len(losses)}")
+          print(f"Declarations gaining at least one axiom: {len(gains)}")
+          for label, rows in (("Control", control), ("A1", changed)):
+              counts = Counter(ax for row in rows.values() for ax in axioms(row))
+              print(f"{label} axiom-free: {sum(not axioms(row) for row in rows.values())}")
+              for ax in ("propext", "Quot.sound", "Classical.choice"):
+                  print(f"{label} {ax}: {counts[ax]}")
+          for name in (
+              target,
+              "TranscendentalSyntax.SourceStellar.Term.opposite",
+              "TranscendentalSyntax.SourceStellar.Dual",
+              "TranscendentalSyntax.SourceStellar.DependencyEdge",
+              "TranscendentalSyntax.SourceStellar.DiagramOver",
+              "TranscendentalSyntax.SourceStellar.SourceDiagram",
+              "TranscendentalSyntax.SourceStellar.rayInjectiveExecution",
+          ):
+              print(f"{name}: {sorted(axioms(control[name]))} -> {sorted(axioms(changed[name]))}")
+          assert len(losses) > 0, "A1 did not remove any axiom dependencies"
+          assert not gains, f"unexpected new axiom dependencies: {gains}"
+          assert all(lost == {"propext"} for lost in losses.values()), "unexpected removed axiom"
+          PY
+      - name: Upload same-revision A1 control and delta report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-a1-control-and-delta
+          path: |
+            axiom-dependencies-a1-control.tsv
+            axiom-a1-delta.txt
+          if-no-files-found: ignore
