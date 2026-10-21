@@ -64,7 +64,7 @@ legacy code from the active tree does **not** preserve those 372 theorems
 as currently checked declarations.
 
 
-Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, giving 106, and #98 added `ContractionDirect` (P), giving 107. #104 retired the occurrence-expanded residual diagram: it deleted ten supporting modules and folded `ContractionDirect` into `ContractionResidual`, giving 96, and #111 added `ContractionThesisUpdate` (P), giving 97, and #119 added the calibration `ThesisUpdateRepeatedPath` (C), giving 98. #130, part 2 of batch 4, merged, split or renamed eight supporting modules, so there are now 93: 43 P, 22 S, 19 C and 9 X, with 65 in the main library. #136 added `Execution` (P), giving 94: 44 P, 22 S, 19 C and 9 X, with 66 in the main library. #138 added the calibration `ExecutionMultiplicity` (C), giving 95. #139 added `ContractionActualisation` (P) and `ContractionScopes` (S), giving 97: 45 P, 23 S, 20 C and 9 X, with 68 in the main library. #140 added `ContractionSequence` (P) and the calibration `ContractionRun` (C), giving 99: 46 P, 23 S, 21 C and 9 X, with 69 in the main library. #141 added the calibration `TwoPlusTwo` (C), giving 100: 46 P, 23 S, 22 C and 9 X.
+Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, giving 106, and #98 added `ContractionDirect` (P), giving 107. #104 retired the occurrence-expanded residual diagram: it deleted ten supporting modules and folded `ContractionDirect` into `ContractionResidual`, giving 96, and #111 added `ContractionThesisUpdate` (P), giving 97, and #119 added the calibration `ThesisUpdateRepeatedPath` (C), giving 98. #130, part 2 of batch 4, merged, split or renamed eight supporting modules, so there are now 93: 43 P, 22 S, 19 C and 9 X, with 65 in the main library. #136 added `Execution` (P), giving 94: 44 P, 22 S, 19 C and 9 X, with 66 in the main library. #138 added the calibration `ExecutionMultiplicity` (C), giving 95. #139 added `ContractionActualisation` (P) and `ContractionScopes` (S), giving 97: 45 P, 23 S, 20 C and 9 X, with 68 in the main library. #140 added `ContractionSequence` (P) and the calibration `ContractionRun` (C), giving 99: 46 P, 23 S, 21 C and 9 X, with 69 in the main library. #141 added the calibration `TwoPlusTwo` (C), giving 100: 46 P, 23 S, 22 C and 9 X. #144 added the calibration `TemplateSimpleCensus` (C), giving 101: 46 P, 23 S, 23 C and 9 X.
 
 ## 2. From the sources to Lean
 
@@ -158,7 +158,7 @@ There are three readings of which ray links a diagram may have:
 | Reading | Declarations (module) | Source | Assumed by |
 | --- | --- | --- | --- |
 | Occurrence-simple | `SimpleRayLinks`, built into `PresentedDiagram` and so into every `DiagramOver` (`Diagrams`) | ES2022 Def 2.16, with ray ports taken per occurrence. No link joins a port to itself, and no two links join the same two ports, but one port may carry several links. | Every definition |
-| Template-simple | `TemplateSimpleRayLinks` (`DiagramAdmissibility`) | ES2022 Def 2.16 read literally: its IdRays(δ) = {(δ(x), j)} takes ports per star template. | No public theorem; calibration only |
+| Template-simple | `TemplateSimpleRayLinks`, `SourceDiagram.templateSimple`, `templateSimple_iso_iff` (`DiagramAdmissibility`) | ES2022 Def 2.16 read literally: its IdRays(δ) = {(δ(x), j)} takes ports per star template. | Calibration only: under this reading, thesis §52.3's constellation has one correct saturated class, the fan, so `[X]` occurs once (`Calibration.TemplateSimpleCensus`, #144, from #67) |
 | Ray-injective | `DiagramRayInjective`, `RayInjectiveDiagram`, `SourceDiagram.rayInjective` (`DiagramAdmissibility`); `DiagramOver.IncidencePortInjective` (`DiagramAdmissibility`) | ES2020 Def 18; thesis §49.16. Each ray port carries at most one link end. | Every contraction result in §2 (`hi`), and the execution |
 
 The contraction results also assume `DiagramOver.ObjectivePrefixOnly` (`ho`): every link joins two rays that each have a coloured head and uncoloured arguments. Both sources restrict to this:
@@ -177,7 +177,7 @@ Proved relations:
 
 Not settled:
 - whether ES2022 intends its printed, template-simple domain (#30). Its own reasoning uses ray-injective diagrams: in Example 3.10(3), `−c(X)` "leads to the formation of two diagrams", and in the proof of Lemma 3.11, rays "must be uniquely connected". The execution takes the ray-injective domain for this reason (#135);
-- the template-level saturation results in draft #67;
+- the template-level saturation results beyond thesis §52.3's example. For that example, #144 proves #67's census symbolically: one class read per template, against the two the thesis prints;
 - a minimal diagram presentation kept apart from these admissibility predicates, which #82 C asks for. The predicates above already keep the readings apart, so this needs no new class hierarchy.
 
 ## 4. Module ownership
@@ -389,6 +389,7 @@ There is one row per module, grouped by responsibility.
 | `ExecutionMultiplicity` | C | — | — | new in #138: thesis §52.3's printed example, adapted from #67 |
 | `ContractionRun` | C | — | — | new in #140: both steps of a three-vertex diagram, with a selected unifier that is not the identity (review of #139) |
 | `TwoPlusTwo` | C | — | — | new in #141: ES2022 Example 2.9, 2 + 2 = 4, from #113 and #126 |
+| `TemplateSimpleCensus` | C | — | — | new in #144: thesis §52.3 read per template, one saturated class, from #67 and #120 |
 | `Paper2022OccurrenceExperiment` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6) |
 
 ### Experiments

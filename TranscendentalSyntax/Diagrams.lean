@@ -92,6 +92,27 @@ theorem Connected.vertex_eq_of_edgeless {g : FiniteMultigraph}
   | refl _ => rfl
   | step e _ _ _ => exact Fin.elim0 (hz ▸ e)
 
+/-- In a connected graph, a set of vertices that contains one vertex and is
+closed along every edge contains every vertex. -/
+theorem Connected.forall_of_closed {g : FiniteMultigraph} (hc : g.Connected)
+    (S : Fin g.vertexCount → Prop) (v₀ : Fin g.vertexCount) (h₀ : S v₀)
+    (hclosed : ∀ e, S (g.source e) ↔ S (g.target e)) (v : Fin g.vertexCount) : S v := by
+  have along : ∀ {u w : Fin g.vertexCount}, Walk g u w → S u → S w := by
+    intro u w walk
+    induction walk with
+    | refl _ => exact id
+    | step e adjacent _ ih =>
+        intro hu
+        apply ih
+        rcases adjacent with ⟨hs, ht⟩ | ⟨ht, hs⟩
+        · rw [hs] at hu
+          rw [ht]
+          exact (hclosed e).mp hu
+        · rw [ht] at hu
+          rw [hs]
+          exact (hclosed e).mpr hu
+  exact along (hc.2 v₀ v) h₀
+
 /-- Each vertex meets at most one edge. Loops and parallel edges count. -/
 def UniqueIncidentEdge (g : FiniteMultigraph) : Prop :=
   ∀ (v : Fin g.vertexCount) (e f : Fin g.edgeCount),

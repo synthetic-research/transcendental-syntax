@@ -186,6 +186,72 @@ def SourceDiagram.rayInjective (d : SourceDiagram Ψ A) : Prop :=
 theorem sourceDiagram_rayInjective_of (δ : DiagramOver Ψ A) :
     (sourceDiagramOf δ).rayInjective = DiagramRayInjective δ := rfl
 
+/-- An isomorphism keeps each vertex's template and each ray's position, so it
+carries each link to a link with the same pair of template ports. -/
+private theorem templatePorts_iso {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    SameUndirectedLink (δ.diagram.presentation.leftTemplatePort e)
+      (δ.diagram.presentation.rightTemplatePort e)
+      (ε.diagram.presentation.leftTemplatePort (h.edge.forward e))
+      (ε.diagram.presentation.rightTemplatePort (h.edge.forward e)) := by
+  have hport : ∀ p : RayPort δ.diagram.presentation.graph,
+      ε.diagram.presentation.mapTemplatePort (mapRayPort h.vertex p) =
+        δ.diagram.presentation.mapTemplatePort p := by
+    intro p
+    change (⟨ε.diagram.presentation.map.vertex (h.vertex.forward p.vertex), p.position⟩ :
+        TemplateRayPort) = ⟨δ.diagram.presentation.map.vertex p.vertex, p.position⟩
+    rw [h.starLabel]
+  rcases h.rayLink e with ⟨hl, hr⟩ | ⟨hl, hr⟩
+  · refine Or.inl ⟨?_, ?_⟩
+    · change δ.diagram.presentation.mapTemplatePort _ =
+        ε.diagram.presentation.mapTemplatePort _
+      rw [← hl, hport]
+    · change δ.diagram.presentation.mapTemplatePort _ =
+        ε.diagram.presentation.mapTemplatePort _
+      rw [← hr, hport]
+  · refine Or.inr ⟨?_, ?_⟩
+    · change δ.diagram.presentation.mapTemplatePort _ =
+        ε.diagram.presentation.mapTemplatePort _
+      rw [← hl, hport]
+    · change δ.diagram.presentation.mapTemplatePort _ =
+        ε.diagram.presentation.mapTemplatePort _
+      rw [← hr, hport]
+
+private theorem templateSimple_iso_forward {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIso δ ε) (hδ : TemplateSimpleRayLinks δ.diagram.presentation) :
+    TemplateSimpleRayLinks ε.diagram.presentation := by
+  have hpair : ∀ e', SameUndirectedLink
+      (δ.diagram.presentation.leftTemplatePort (h.edge.backward e'))
+      (δ.diagram.presentation.rightTemplatePort (h.edge.backward e'))
+      (ε.diagram.presentation.leftTemplatePort e')
+      (ε.diagram.presentation.rightTemplatePort e') := by
+    intro e'
+    have k := templatePorts_iso h (h.edge.backward e')
+    rwa [h.edge.rightInv] at k
+  refine ⟨fun e' heq => ?_, fun e' f' hne hsame => ?_⟩
+  · rcases hpair e' with ⟨hl, hr⟩ | ⟨hl, hr⟩
+    · exact hδ.1 _ (hl.trans (heq.trans hr.symm))
+    · exact hδ.1 _ (hl.trans (heq.symm.trans hr.symm))
+  · have hne' : h.edge.backward e' ≠ h.edge.backward f' := fun k => hne (by
+      rw [← h.edge.rightInv e', ← h.edge.rightInv f', k])
+    exact hδ.2 _ _ hne' (((hpair e').trans hsame).trans (hpair f').symm)
+
+/-- **Template-simplicity is invariant under diagram isomorphism.** -/
+theorem templateSimple_iso_iff {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε) :
+    TemplateSimpleRayLinks δ.diagram.presentation ↔
+      TemplateSimpleRayLinks ε.diagram.presentation :=
+  ⟨templateSimple_iso_forward h, templateSimple_iso_forward h.symm⟩
+
+/-- ES2022 Def 2.16 read with ray ports per template, on diagram classes. It is
+a calibration domain (`Calibration.TemplateSimpleCensus`), not the execution's,
+which is ray-injective. -/
+def SourceDiagram.templateSimple (d : SourceDiagram Ψ A) : Prop :=
+  Quotient.liftOn d (fun δ => TemplateSimpleRayLinks δ.diagram.presentation)
+    (by
+      intro δ ε h
+      obtain ⟨i⟩ := h
+      exact propext (templateSimple_iso_iff i))
+
 /-- A separately named ray-injective subtheory. This is a *restriction*
     of the existing source-diagram classes, not a claim that the two
     published definitions agree. -/

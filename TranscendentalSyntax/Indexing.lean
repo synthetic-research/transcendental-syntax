@@ -67,6 +67,35 @@ def ofTwo {n : Nat} (u v : Fin n) (hne : u ≠ v)
     · subst x
       simp [Ne.symm hne]
 
+/-- `Fin n` with exactly three elements `u`, `v` and `w` is `Fin 3`. -/
+def ofThree {n : Nat} (u v w : Fin n) (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
+    (hcover : ∀ x : Fin n, x = u ∨ x = v ∨ x = w) : IndexBijection (Fin 3) (Fin n) where
+  forward := fun i => if i.val = 0 then u else if i.val = 1 then v else w
+  backward := fun x => if x = u then 0 else if x = v then 1 else 2
+  leftInv := by
+    intro i
+    have hi := i.isLt
+    have hcases : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 := by omega
+    rcases hcases with h | h | h
+    · have : i = 0 := Fin.ext h
+      subst this
+      simp
+    · have : i = 1 := Fin.ext h
+      subst this
+      simp [Ne.symm huv]
+    · have : i = 2 := Fin.ext h
+      subst this
+      simp [Ne.symm huw, Ne.symm hvw]
+  rightInv := by
+    intro x
+    rcases hcover x with hx | hx | hx
+    · subst x
+      simp
+    · subst x
+      simp [Ne.symm huv]
+    · subst x
+      simp [Ne.symm huw, Ne.symm hvw]
+
 /-- `Fin n` with a single element is `Fin 1`. -/
 def ofUnique {n : Nat} (e₀ : Fin n) (hall : ∀ e : Fin n, e = e₀) :
     IndexBijection (Fin 1) (Fin n) where
