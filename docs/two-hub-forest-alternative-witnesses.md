@@ -5,7 +5,7 @@ Continues [Study 17 / merged PR #122](https://github.com/synthetic-research/tran
 
 **Primary source:** Boris Eng and Thomas Seiller, [_Stellar Resolution: Multiplicatives_](https://arxiv.org/pdf/2007.16077v1), 2020, **Defs. 2–5, 8, 10–13, 15–19, 22–25, 27 and 29**, especially the source's rendered PDF p. 5 (Def. 18, Notation 19, Def. 22, Def. 23). We use **finite connected ray-injective diagrams**, **star-occurrence-local variables**, saturation among **all diagrams, including incorrect ones**, and correctness requiring a global first-order MGU **and nonempty free rays**. This does **not** import ES2022's simple-ray-link graph, subjective rays or arbitrary source equivalence.
 
-**Status:** A complete **elementary structural lemma** for finite potential-interaction **forests**, a **fixed two-hub** exact witness-factorization theorem, and independent bounded Python checks. **No Lean theorem**, no unrestricted diagram enumerator, and no assertion that ES2020 Def. 27 resolves equal-valued output multiplicity. See [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58) (sole theorem/priorities), [#99](https://github.com/synthetic-research/transcendental-syntax/issues/99) (source research), #30 (errata), #17 (proven Lean correspondence).
+**Status:** A complete **elementary structural lemma** for finite potential-interaction **forests**, a **fixed two-hub** exact witness-factorization theorem, and independent bounded Python checks. The §3 forest immersion lemma is now a Lean theorem (`DiagramOver.vertex_injective_of_acyclic`, #151). Otherwise **no Lean theorem**, no unrestricted diagram enumerator, and no assertion that ES2020 Def. 27 resolves equal-valued output multiplicity. See [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58) (sole theorem/priorities), [#99](https://github.com/synthetic-research/transcendental-syntax/issues/99) (source research), #30 (errata), #17 (proven Lean correspondence).
 
 ## 1. Why two hubs sharing ordinary leaves are not a meaningful stress test
 
@@ -68,6 +68,8 @@ The correct bridge has \(X=Y=Z=0\) and residual \([u(0),t(0),v(0),q,s_0]\). Thus
 **Lemma (forest immersion).** Suppose a finite ES2020 source's *entire ray-position-labelled potential-interaction multigraph* \(G\) is a **forest**, with loops and parallel edges treated as cycles. Then **every finite connected ray-injective diagram over the source uses each source-template vertex at most once**. Its graph is isomorphic to a connected subtree of \(G\) in which no source ray position is used by two selected edges.
 
 **Proof:** Pick a simple path in a hypothetical diagram between two different occurrences mapped to the **same** source-template vertex. Its image under the graph homomorphism is a closed walk in the source forest. Because the map is **ray-injective**, two consecutive edges along this path cannot map to the same source edge and immediately backtrack at the middle occurrence: that would reuse the same local ray position. Every nontrivial closed walk in a forest has an immediate backtrack. Contradiction. Thus source-template vertices are not repeated. The selected edge set is a connected subtree, and the port-use condition is inherited from the diagram.
+
+*Lean (#151):* `DiagramOver.vertex_injective_of_acyclic` in `TranscendentalSyntax/AcyclicConstellation.lean`, for the dependency graph of ES2022 Def 2.14, where it is the first step of the proof of ES2022 Lemma 3.11. `Calibration.ForestImmersion` shows that ray-injectivity and acyclicity are both needed.
 
 **Saturation criterion:** such a subtree is saturated iff there is **no** potential source edge from a vertex of the subtree to a vertex *outside* it whose ray position at the included endpoint remains unused. Because the source graph is a tree/forest, there is no other way to add an eligible edge or source occurrence without violating ray injectivity. **Global joint unifiability is NOT part of this criterion**; that is checked separately for correctness.
 
@@ -136,7 +138,7 @@ Three independently implemented checks:
 - Two ground-identical D₀ source occurrences: **two distinct correct bridge witnesses of one identical residual value**; witness-counted multiset differs from value support.
 - **80** independently generated family cases, each compared against **both** graph enumerators and the **separate factored join** for saturated count, globally correct count and complete counted residual values.
 
-These finite runs corroborate the proofs; there is **no Lean theorem**, complete general stellar interpreter, verified proof of ES2020 output-multiset semantics or full mathematical type/logic model.
+These finite runs corroborate the proofs. Apart from the §3 lemma (#151), there is **no Lean theorem**, complete general stellar interpreter, verified proof of ES2020 output-multiset semantics or full mathematical type/logic model.
 
 ## 6. Next meaningful falsification
 

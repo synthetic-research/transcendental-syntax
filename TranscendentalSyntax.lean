@@ -3,6 +3,7 @@ import TranscendentalSyntax.ConstellationIdentity
 import TranscendentalSyntax.RayDuality
 import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.DiagramAdmissibility
+import TranscendentalSyntax.AcyclicConstellation
 import TranscendentalSyntax.DiagramIdentity
 import TranscendentalSyntax.DiagramQuotient
 import TranscendentalSyntax.FreeRays
@@ -44,3 +45,4 @@ import TranscendentalSyntax.Execution
 import TranscendentalSyntax.ContractionActualisation
 import TranscendentalSyntax.ContractionSequence
 import TranscendentalSyntax.ContractionVariableForm
+import TranscendentalSyntax.ExactConstellations
