@@ -1,4 +1,3 @@
-import TranscendentalSyntax.ContractionDescent
 import TranscendentalSyntax.ExecutionConstellation
 import TranscendentalSyntax.ObjectiveFragment
 
@@ -29,8 +28,8 @@ where both rays have the same colour in `B`, since that asks for more. It is on
 the ray-injective domain, with ES2022's correctness, under `hMGU`. It does not give
 the proof's next step, `Ex_{A∪B}(Ex_B(Φ)) = Ex_A(Ex_B(Φ))`: under the library's
 reading, a ray coloured only in `A` and one coloured only in `B` can be
-`(A∪B)`-dual, and `Calibration.ConfluenceCounterexample` shows that the step
-fails. Only that no link for `B` remains is shown here.
+`(A∪B)`-dual, and `Calibration.ConfluenceCounterexample` (#175) shows that the
+step fails. Only that no link for `B` remains is shown here.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -64,20 +63,6 @@ theorem HasSelectedColour.of_subst_plain {A : Bool → Nat → Prop} {μ : Nat �
 
 /-! ## Rays of the execution -/
 
-/-- Reifying a substituted ray of one vertex is substituting the reified terms into
-the ray. -/
-theorem ScopedTerm.toSource_subst_fromTerm {ι : Type} (c : ScopeCode ι)
-    (θ : ι → Nat → ScopedTerm σ ι) (v : ι) (t : Term σ) :
-    (ScopedTerm.subst θ (ScopedTerm.fromTerm v t)).toSource c =
-      Term.subst (fun x => (θ v x).toSource c) t := by
-  induction t with
-  | var x => rfl
-  | app head args ih =>
-      change Term.app head
-          (fun i => (ScopedTerm.subst θ (ScopedTerm.fromTerm v (args i))).toSource c) =
-        Term.app head (fun i => Term.subst (fun x => (θ v x).toSource c) (args i))
-      exact congrArg (Term.app head) (funext ih)
-
 variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-- **An output ray is a plain instance of a free ray**: the ray at the free
@@ -92,7 +77,7 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_toSource
     Classical.choose_spec (P.diagram.rawRayAtAvailablePort p.val p.property.1),
     fun x => (P.solution.substitution p.val.vertex x).toSource (ScopeCode.forFin _),
     fun _ => PlainScopedTerm.toSource _ (P.solution.plain_substitution _ _),
-    ScopedTerm.toSource_subst_fromTerm _ _ _ _⟩
+    SourceDualDescent.toSource_subst_fromTerm _ _ _ _⟩
 
 variable {Φ : RawConstellation σ}
 
