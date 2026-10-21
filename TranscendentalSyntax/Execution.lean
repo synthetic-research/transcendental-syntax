@@ -54,8 +54,13 @@ Source scope:
   bridge `BinaryUnifierCorrespondence` proves for every signature.
 
 Not here: concealing and noise filtering (ES2022 Defs 2.28–2.29), and the
-execution as a constellation, which needs an enumeration of the classes and
-is what ES2022 Lemma 3.17, Thm 3.18 and Def 5.1 use (#135).
+execution as a constellation, which ES2022 Lemma 3.17, Thm 3.18 and Def 5.1
+use (#135). Enumerating the classes is not enough for that. The entries are
+stars up to reindexing, while the stars of a `Constellation` keep their ray
+positions (`IndexedAlphaStar`), to which the dependency graph and diagrams
+refer. It needs either constellations up to reindexing, with those
+constructions shown invariant, or a chosen order of each entry's rays, with
+later operations shown invariant under changing it.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

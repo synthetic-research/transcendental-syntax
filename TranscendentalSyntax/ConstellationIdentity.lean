@@ -196,10 +196,13 @@ theorem quotientOfRaw_eq_iff_renaming {σ : Signature}
 ES2022 Def 2.3 and thesis §48.10 index a star by an arbitrary finite set. The
 thesis writes it as an unordered sequence `[r₁, ..., rₙ]` (ES2022: as a clause),
 and the actualisation of a diagram is indexed by its free ray occurrences
-(ES2022 Def 2.23). Comparing the
-stars that different diagrams produce therefore identifies stars up to
-reindexing as well as α-equivalence. `AlphaStar` keeps the positions of the
-rays; `UnorderedAlphaStar` forgets them.
+(ES2022 Def 2.23). Comparing the stars that different diagrams produce
+therefore identifies stars up to reindexing as well as α-equivalence.
+`AlphaStar` keeps the positions of the rays; `UnorderedAlphaStar` forgets them.
+
+This is a chosen treatment of arbitrary finite index sets. Constructions on
+`AlphaStar`, such as the dependency graph and diagrams, refer to ray positions,
+and nothing here shows them invariant under reindexing.
 -/
 
 /-- Two raw stars are **variants**: a bijection of their ray indices and a
