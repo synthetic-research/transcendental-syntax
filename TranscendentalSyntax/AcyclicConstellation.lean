@@ -45,7 +45,9 @@ Scope:
   rename its variables, carries non-backtracking walks to non-backtracking walks,
   both ways (`DependencyAcyclic.presentationEquiv_iff`). So it is a property of
   the constellation, unlike literal exactness
-  (`Calibration.ExactPresentations.renamed_not_exact`).
+  (`Calibration.ExactPresentations.renamed_not_exact`), and the lemma applies to
+  every diagram over a constellation with some acyclic presentation
+  (`DiagramOver.vertex_injective_of_acyclicPresentation`).
 - **Not formalised:** the rest of Lemma 3.11, that an acyclic constellation has
   finitely many correct saturated diagrams. As stated it needs a further
   hypothesis: ES2022 Def 2.6 allows a countably infinite support, and an
@@ -415,6 +417,21 @@ reorder each star's rays and rename its variables. -/
 theorem DependencyAcyclic.presentationEquiv_iff (e : Φ.PresentationEquiv Φ') :
     DependencyAcyclic Φ A ↔ DependencyAcyclic Φ' A :=
   ⟨DependencyAcyclic.of_presentationEquiv e.symm, DependencyAcyclic.of_presentationEquiv e⟩
+
+/-- **Over a constellation**: if some presentation of a diagram's constellation
+is acyclic, so is the diagram's own presentation. -/
+theorem DiagramOver.raw_acyclic {Ψ : Constellation σ} (δ : DiagramOver Ψ A)
+    (hΦ : quotientOfRaw Φ = Ψ) (h : DependencyAcyclic Φ A) : DependencyAcyclic δ.raw A :=
+  let ⟨e⟩ := RawConstellation.presentationEquivalent_of_quotient_eq (hΦ.trans δ.identifies.symm)
+  (DependencyAcyclic.presentationEquiv_iff e).mp h
+
+/-- **The forest lemma over a constellation**: if some presentation of it is
+acyclic, every ray-injective diagram over it is injective on its vertices, whatever
+presentation the diagram is built on. -/
+theorem DiagramOver.vertex_injective_of_acyclicPresentation {Ψ : Constellation σ}
+    (δ : DiagramOver Ψ A) (hΦ : quotientOfRaw Φ = Ψ) (h : DependencyAcyclic Φ A)
+    (hi : DiagramRayInjective δ) : Function.Injective δ.diagram.presentation.map.vertex :=
+  δ.vertex_injective_of_acyclic (δ.raw_acyclic hΦ h) hi
 
 end Presentations
 
