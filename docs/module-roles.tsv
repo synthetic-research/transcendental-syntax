@@ -95,6 +95,7 @@ Calibration.RepeatedOccurrenceFreeRays	C
 Calibration.SaturationExamples	C
 Calibration.SpaceToSpacePair	C
 Calibration.StageTwoResidual	C
+Calibration.TemplateSimpleCensus	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TwoPlusTwo	C
 Experiments.ActiveColourErasure	X
