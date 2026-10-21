@@ -428,7 +428,7 @@ private noncomputable abbrev leaf₁ : Fin Δ.diagram.presentation.graph.vertexC
 /-- **After the first step, the left free ray is `f(Y)`**, at the fused vertex:
 the selected unifier has specialised it. -/
 theorem firstStep_freeRay_left :
-    Δ.freeRayTerm (firstStep.freePortIso.forward ⟨pLeft, left_free⟩) =
+    Δ.freeRayTerm (firstStep.freePortBijection.forward ⟨pLeft, left_free⟩) =
       fS (.var root₁ 1) := by
   refine (δ.contractEdgeForward_freeRayTerm ready.rayInjective ready.prefixOnly
     ready.correct (0 : Fin 2) unifierLeft ⟨pLeft, left_free⟩).symm.trans ?_
@@ -439,7 +439,7 @@ theorem firstStep_freeRay_left :
 /-- **After the first step, the right free ray is still `X`**, at the untouched
 vertex. -/
 theorem firstStep_freeRay_right :
-    Δ.freeRayTerm (firstStep.freePortIso.forward ⟨pRight, right_free⟩) =
+    Δ.freeRayTerm (firstStep.freePortBijection.forward ⟨pRight, right_free⟩) =
       .var leaf₁ 0 := by
   refine (δ.contractEdgeForward_freeRayTerm ready.rayInjective ready.prefixOnly
     ready.correct (0 : Fin 2) unifierLeft ⟨pRight, right_free⟩).symm.trans ?_
@@ -554,7 +554,7 @@ noncomputable def secondMove : firstMove.target.Move :=
 
 /-- **The run**: two moves, one per edge. -/
 theorem run : stage.Reaches secondMove.target
-    (firstMove.freePortIso.trans (secondMove.freePortIso.trans (IndexBijection.identity _))) 2 :=
+    (firstMove.freePortBijection.trans (secondMove.freePortBijection.trans (IndexBijection.identity _))) 2 :=
   .cons firstMove (.cons secondMove (.refl _))
 
 /-- **The run reaches the actualisation**: it has one move per edge, one vertex
@@ -564,7 +564,7 @@ theorem run_reaches_actualisation :
     2 = stage.edgeCount ∧
       secondMove.target.diagram.diagram.presentation.graph.vertexCount = 1 ∧
       OutputEquivalentAlong
-        (firstMove.freePortIso.trans (secondMove.freePortIso.trans (IndexBijection.identity _)))
+        (firstMove.freePortBijection.trans (secondMove.freePortBijection.trans (IndexBijection.identity _)))
         principal.actualisation secondMove.target.diagram.freeRayTerm :=
   run.actualisation_of_terminal terminal_edgeCount
 
@@ -586,17 +586,17 @@ and `Z`. -/
 theorem terminal_freeRays :
     ∃ a b : Nat, a ≠ b ∧
       secondMove.target.diagram.freeRayTerm
-          (secondMove.freePortIso.forward (firstMove.freePortIso.forward ⟨pLeft, left_free⟩)) =
+          (secondMove.freePortBijection.forward (firstMove.freePortBijection.forward ⟨pLeft, left_free⟩)) =
         fS (.var root₂ a) ∧
       secondMove.target.diagram.freeRayTerm
-          (secondMove.freePortIso.forward (firstMove.freePortIso.forward ⟨pRight, right_free⟩)) =
+          (secondMove.freePortBijection.forward (firstMove.freePortBijection.forward ⟨pRight, right_free⟩)) =
         .var root₂ b := by
   let code := ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount
   refine ⟨code.encode root₁ 1, code.encode root₁ 4,
     fun h => absurd (code.injective h).2 (by decide), ?_, ?_⟩
   · refine (Δ.contractEdgeForward_freeRayTerm firstStep.target_ready.rayInjective
       firstStep.target_ready.prefixOnly firstStep.target_ready.correct e₁ unifierRight
-      (firstStep.freePortIso.forward ⟨pLeft, left_free⟩)).symm.trans ?_
+      (firstStep.freePortBijection.forward ⟨pLeft, left_free⟩)).symm.trans ?_
     rw [firstStep_freeRay_left]
     have h := Δ.contractEdgeForward_fromTerm_fused e₁ unifierRight root₁
       (Or.inr ends_after.2.symm) (.var 1)
@@ -609,7 +609,7 @@ theorem terminal_freeRays :
     rfl
   · refine (Δ.contractEdgeForward_freeRayTerm firstStep.target_ready.rayInjective
       firstStep.target_ready.prefixOnly firstStep.target_ready.correct e₁ unifierRight
-      (firstStep.freePortIso.forward ⟨pRight, right_free⟩)).symm.trans ?_
+      (firstStep.freePortBijection.forward ⟨pRight, right_free⟩)).symm.trans ?_
     rw [firstStep_freeRay_right]
     refine (Δ.contractEdgeForward_fromTerm_fused e₁ unifierRight leaf₁
       (Or.inl ends_after.1.symm) (.var 0)).trans ?_

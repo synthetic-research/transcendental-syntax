@@ -55,7 +55,7 @@ theorem templateSimple_fan_embedding_is_iso
     (ε : DiagramOver (quotientOfRaw Φ) C)
     (f : DiagramEmbedding templateFan ε)
     (ht : TemplateSimpleRayLinks ε.diagram.presentation) :
-    Nonempty (DiagramOverIso templateFan ε) := by
+    Nonempty (DiagramOverIsomorphism templateFan ε) := by
   have hbound := templateSimple_edgeCount_le_two ε ht
   have hedges : Function.Surjective f.edge.forward :=
     finTwoEmbedding_surjective f.edge hbound

@@ -139,7 +139,7 @@ def DiagramRayInjective (δ : DiagramOver Ψ A) : Prop :=
 /-- Transport usage of a specific edge along a labelled, undirected
     graph isomorphism, including possible reversal of that edge. -/
 private theorem portUsedBy_iso_forward
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
     (p : RayPort δ.diagram.presentation.graph)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (hp : PortUsedBy δ p e) :
@@ -155,7 +155,7 @@ private theorem portUsedBy_iso_forward
 /-- Injectivity depends on ray-occurrence incidence, not on graph
     presentation or edge orientation. -/
 private theorem rayInjective_iso_forward
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
     (hi : DiagramRayInjective δ) :
     DiagramRayInjective ε := by
   intro p e f he hf
@@ -167,7 +167,7 @@ private theorem rayInjective_iso_forward
   simpa only [h.edge.rightInv] using hforward
 
 theorem rayInjective_iso_iff
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε) :
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε) :
     DiagramRayInjective δ ↔ DiagramRayInjective ε := by
   constructor
   · exact rayInjective_iso_forward h

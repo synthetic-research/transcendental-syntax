@@ -12,7 +12,7 @@ Instead, reindex the WHOLE raw family: Γ^π(i)=Γ(π i).
 For an involution π, an old source occurrence i becomes π i, and
 the old exact raw ray is still available at the new index.
 If Ψ(π i)=Ψ i at the alpha-quotient level, this defines an action
-on *every* DiagramOver Ψ A, respects DiagramOverIso, and descends
+on *every* DiagramOver Ψ A, respects DiagramOverIsomorphism, and descends
 to SourceDiagram Ψ A without selecting a canonical raw representative.
 
 The source diagram extension preorder, and its maximality predicate
@@ -119,14 +119,14 @@ def DiagramOver.permuteRaw
 /-- Every diagram isomorphism survives *simultaneous reindexing* of
 different raw representatives, not just those individually fixed
 by π. Diagram graph vertices and edges are still renamed only by
-the original DiagramOverIso maps. -/
-def DiagramOverIso.permuteRaw
+the original DiagramOverIsomorphism maps. -/
+def DiagramOverIsomorphism.permuteRaw
     {τ : Signature} {Ψ : Constellation τ}
     {A : Bool → Nat → Prop} {d e : DiagramOver Ψ A}
     (π : Nat → Nat) (hinv : ∀ i, π (π i) = i)
     (hΨ : ∀ i, Ψ (π i) = Ψ i)
-    (h : DiagramOverIso d e) :
-    DiagramOverIso
+    (h : DiagramOverIsomorphism d e) :
+    DiagramOverIsomorphism
       (DiagramOver.permuteRaw π hinv hΨ d)
       (DiagramOver.permuteRaw π hinv hΨ e) where
   vertex := h.vertex
@@ -152,7 +152,7 @@ def sourceDiagramPermute
       intro d e h
       obtain ⟨iso⟩ := h
       exact sourceDiagram_eq_of_iso
-        (DiagramOverIso.permuteRaw π hinv hΨ iso))
+        (DiagramOverIsomorphism.permuteRaw π hinv hΨ iso))
 
 /-- Applying the permutation twice returns the *same labelled
 source-diagram quotient class*, even when raw representatives are

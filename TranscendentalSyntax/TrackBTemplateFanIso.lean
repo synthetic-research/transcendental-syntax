@@ -132,7 +132,7 @@ theorem templateFan_iso_of_ports
       ⟨neg2, 0⟩
       (δ.diagram.presentation.leftPort edge2)
       (δ.diagram.presentation.rightPort edge2)) :
-    Nonempty (DiagramOverIso templateFan δ) := by
+    Nonempty (DiagramOverIsomorphism templateFan δ) := by
   obtain ⟨emb⟩ := templateFan_embedding_of_ports δ pos neg1 neg2
     edge1 edge2 hpos hneg1 hneg2 hedges hport1 hport2
   exact templateSimple_fan_embedding_is_iso δ emb ht

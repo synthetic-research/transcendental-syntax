@@ -76,7 +76,7 @@ def LoopPositionSurvives {n : Nat}
 
 /-- As with ordinary fusion, the loop inventory is a mathematical
 subtype of the original indexed star, not a quotient by ray values. -/
-def loopFusionPositionsIso {n : Nat}
+def loopFusionPositionsBijection {n : Nat}
     (j k : Fin n) :
     IndexBijection (LoopFusionPositions j k)
       {a : Fin n // LoopPositionSurvives j k a} :=
