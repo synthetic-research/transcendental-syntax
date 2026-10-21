@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ConstellationIdentity
+import TranscendentalSyntax.PresentationTransport
 
 /-!
 # Equivalent presentations of a constellation
@@ -16,6 +16,9 @@ ground stars `a = [+c]` and `b = [−c]`:
   `[−q(Z), +p(Z)]` (`sharedVariantMap`), but not of `[−q(Z), +p(W)]`
   (`shared_not_variant_unshared`): the variables shared between rays are kept.
 - **The empty star is an occurrence** (`emptyStar_not_equivalent`).
+- **Diagrams are transported.** The link `[a] — [b]`, transported along the swap
+  of occurrences, exchanges its ends' labels (`link_transport_labels`) and stays
+  ray-injective (`link_transport_rayInjective`).
 
 Equality of constellations keeps the occurrences and the order of each star's
 rays; equivalence of presentations forgets both, but not the multiplicity.
@@ -328,5 +331,82 @@ theorem emptyStar_not_equivalent : ¬ emptyAt0.PresentationEquivalent noStars :=
   rintro ⟨e⟩
   have h := (e.occurrence.forward ⟨0, rfl⟩).property
   exact absurd h (by simp [noStars])
+
+/-! ## Transporting a diagram -/
+
+/-- The colour `c` is selected, with either polarity. -/
+private def A : Bool → Nat → Prop := fun _ f => f = 0
+
+private theorem plus_minus_dual : Dual A plus minus := by
+  refine ⟨Or.inl rfl, Or.inl rfl, (fun x => Term.var x), ?_⟩
+  dsimp [plus, minus, Term.rename, Term.subst, Term.opposite, Head.opposite]
+  apply congrArg (Term.app (Head.colour true 0 rfl : Head σ))
+  funext i
+  exact Fin.elim0 i
+
+/-- The link from `[a]`'s `+c` to `[b]`'s `−c`. -/
+private def linkEdge : DependencyEdge ab A where
+  source := 0
+  target := 1
+  left := ⟨1, fun _ => plus, rfl, ⟨0, by decide⟩⟩
+  right := ⟨1, fun _ => minus, rfl, ⟨0, by decide⟩⟩
+  dual := plus_minus_dual
+
+private abbrev linkGraph : FiniteMultigraph :=
+  { vertexCount := 2
+    edgeCount := 1
+    source := fun _ => ⟨0, by decide⟩
+    target := fun _ => ⟨1, by decide⟩ }
+
+private def linkMap : GraphHomomorphism ab A linkGraph where
+  vertex v := v.val
+  vertexDefined v := by
+    have hv : v.val < 2 := v.isLt
+    rcases (show v.val = 0 ∨ v.val = 1 by omega) with h | h <;> simp [Occurs, ab, h]
+  edge _ := linkEdge
+  preservesSource _ := rfl
+  preservesTarget _ := rfl
+
+private theorem linkConnected : linkGraph.Connected := by
+  constructor
+  · decide
+  · intro u v
+    have split (w : Fin 2) : w = (0 : Fin 2) ∨ w = (1 : Fin 2) := by
+      by_cases h : w.val = 0
+      · left; exact Fin.ext h
+      · right; apply Fin.ext; have := w.isLt; omega
+    rcases split u with rfl | rfl
+    · rcases split v with rfl | rfl
+      · exact .refl _
+      · exact .step (0 : Fin 1) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    · rcases split v with rfl | rfl
+      · exact .step (0 : Fin 1) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+      · exact .refl _
+
+private def linkDiagram : PresentedDiagram ab A where
+  presentation := { graph := linkGraph, map := linkMap }
+  connected := linkConnected
+  rayLinksSimple := by
+    letI : DecidableEq (RayPort linkGraph) := inferInstance
+    unfold SimpleRayLinks
+    decide
+
+/-- The diagram `[a] — [b]`, linking `+c` to `−c`. -/
+def link : DiagramOver (quotientOfRaw ab) A := presentedDiagramOver linkDiagram
+
+/-- **Transported along the swap of occurrences**, the link's ends exchange their
+labels: its first vertex now carries index `1`, and its second index `0`. -/
+theorem link_transport_labels :
+    (link.transport swapEquiv).diagram.presentation.map.vertex ⟨0, by decide⟩ = 1 ∧
+      (link.transport swapEquiv).diagram.presentation.map.vertex ⟨1, by decide⟩ = 0 :=
+  ⟨rfl, rfl⟩
+
+/-- **And it stays ray-injective**, as every transported diagram does
+(`DiagramOver.transport_rayInjective`). -/
+theorem link_transport_rayInjective : DiagramRayInjective (link.transport swapEquiv) :=
+  link.transport_rayInjective swapEquiv fun _ f g _ _ => Fin.ext (by
+    have hf : f.val < 1 := f.isLt
+    have hg : g.val < 1 := g.isLt
+    omega)
 
 end TranscendentalSyntax.SourceStellar.ConstellationPresentations
