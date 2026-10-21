@@ -1,3 +1,4 @@
+import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.ExactConstellations
 import TranscendentalSyntax.PresentationActualisation
 import TranscendentalSyntax.PresentationSaturation
@@ -40,6 +41,9 @@ ground stars `a = [+c]` and `b = [−c]`:
 - **Classes are transported.** The triangle's class, whatever α-representative
   presents it, is transported along `triEquiv` to the class of the transported
   triangle (`triangle_class_transport`).
+- **Codes.** A presented diagram's code lists its graph, its occurrences and its
+  ray positions (`link_code`); the triangle's and its transport's differ in the
+  rotated occurrences and the swapped positions (`triangle_codes`).
 
 Equality of constellations keeps the occurrences and the order of each star's
 rays; equivalence of presentations forgets both, but not the multiplicity.
@@ -732,5 +736,18 @@ theorem triangle_class_transport (ρ : Nat → VariablePermutation) :
   refine ⟨h, ?_⟩
   rw [renamedDiagram_eq B ρ triDiagram]
   exact h
+
+/-! ## Codes -/
+
+/-- **The link's code**: two vertices and one edge, from vertex `0` to vertex `1`,
+on the occurrences `0` and `1`, at ray position `0` at both ends. -/
+theorem link_code : linkDiagram.code = [2, 1, 0, 1, 0, 1, 0, 0] := rfl
+
+/-- **The triangle's code, and its transport's**: the same graph, the occurrences
+rotated, and the swapped ray positions at the centre and the first leaf. -/
+theorem triangle_codes :
+    triDiagram.code = [3, 2, 0, 2, 1, 0, 0, 1, 2, 0, 0, 0, 1] ∧
+      (triEquiv.presentedDiagram triDiagram).code = [3, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 1, 0] :=
+  ⟨rfl, rfl⟩
 
 end TranscendentalSyntax.SourceStellar.ConstellationPresentations
