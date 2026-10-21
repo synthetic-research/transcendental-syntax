@@ -78,17 +78,6 @@ theorem PlainTerm.subst_closed {σ : Signature}
         (fun i => ih i)
 
 
-private theorem term_subst_id {σ : Signature} (t : Term σ) :
-    Term.subst (fun x => Term.var x) t = t := by
-  induction t with
-  | var x => rfl
-  | app head args ih =>
-      change Term.app head (fun i => Term.subst
-        (fun x => Term.var x) (args i)) = Term.app head args
-      apply congrArg (Term.app head)
-      funext i
-      exact ih i
-
 /-- For outer-opposite, internally plain rays, equality after
 colour erasure already entails full opposite-colour unification.
 This is precisely the fragment used in the worked 2022 paper. -/
@@ -135,7 +124,7 @@ theorem prefix_joint_of_erased_equality
         funext i
         exact (congrFun huv i).trans (hv i).opposite_eq.symm
   refine ⟨Or.inl hp, Or.inl hn, (fun x => Term.var x), ?_⟩
-  rw [term_subst_id, term_subst_id]
+  rw [Term.subst_var, Term.subst_var]
   exact hfull
 
 

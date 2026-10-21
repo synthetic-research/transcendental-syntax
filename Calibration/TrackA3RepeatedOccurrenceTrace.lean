@@ -56,7 +56,7 @@ occurrence. The claim concerns the actual occurrence identities,
 not substitution equality of their displayed terms. -/
 theorem distinct_after_any_trace
     {t : SourceStage _ _}
-    {i : IndexIso sourceStage.FreePorts t.FreePorts}
+    {i : IndexBijection sourceStage.FreePorts t.FreePorts}
     (_path : SourceStage.Reaches sourceStage t i) :
     i.forward left ≠ i.forward right := by
   intro h

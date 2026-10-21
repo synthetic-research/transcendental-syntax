@@ -39,10 +39,10 @@ structure DiagramOver {σ : Signature}
 structure DiagramOverIso {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ ε : DiagramOver Ψ A) where
-  vertex : IndexIso
+  vertex : IndexBijection
     (Fin δ.diagram.presentation.graph.vertexCount)
     (Fin ε.diagram.presentation.graph.vertexCount)
-  edge : IndexIso
+  edge : IndexBijection
     (Fin δ.diagram.presentation.graph.edgeCount)
     (Fin ε.diagram.presentation.graph.edgeCount)
   starLabel : ∀ v,
@@ -60,8 +60,8 @@ namespace DiagramOverIso
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 def refl (δ : DiagramOver Ψ A) : DiagramOverIso δ δ where
-  vertex := IndexIso.identity _
-  edge := IndexIso.identity _
+  vertex := IndexBijection.identity _
+  edge := IndexBijection.identity _
   starLabel := by intro v; rfl
   rayLink := by intro e; exact SameUndirectedLink.refl _ _
 
@@ -158,8 +158,8 @@ theorem renamedDiagram_eq {σ : Signature}
     sourceDiagramOf (presentedDiagramOver δ) := by
   apply sourceDiagram_eq_of_iso
   exact {
-    vertex := IndexIso.identity _
-    edge := IndexIso.identity _
+    vertex := IndexBijection.identity _
+    edge := IndexBijection.identity _
     starLabel := by intro v; rfl
     rayLink := by
       intro e

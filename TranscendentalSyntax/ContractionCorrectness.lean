@@ -1,5 +1,4 @@
 import TranscendentalSyntax.DiagramCorrectness
-import TranscendentalSyntax.ContractionDescent
 import TranscendentalSyntax.ContractionResidual
 
 /-!
@@ -11,7 +10,8 @@ remaining old equations to every new equation.
 
 This module merges `CoherentInstanceCorrectness`, `ContractionCorrectness` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
-their declarations are unchanged.
+their declarations are unchanged, except that #134 retired
+`PresentedDiagram.InstanceRelabelling.correct2022_of_coherent`.
 -/
 
 /-!
@@ -24,6 +24,10 @@ one instance substitution PER GRAPH VERTEX that is shared between
 all edge ends meeting that occurrence, together with one old source
 diagram equation solution. The conclusion constructs ONE solution
 of every new source edge equation, not per-edge solutions.
+
+That general theorem, for any instance relabelling, was retired in #134.
+The step's own case is `contractEdge_correct2022` below, which uses the two
+transport lemmas kept here.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -60,69 +64,6 @@ theorem ScopedTerm.subst_fromTerm_underlying_instance
       apply congrArg (ScopedTerm.app (.plain head.underlying))
       funext i
       exact ih i
-
-/-- A source diagram's CORRECTNESS descends through real source-ray
-instance transport when the actual instantiated endpoint VALUES are obtained from one
-substitution shared by each graph vertex. There is no assumed new solution, no equality between
-raw stars and no restriction on nested coloured constructors: full
-colour erasure is handled by the transport lemma above. -/
-theorem PresentedDiagram.InstanceRelabelling.correct2022_of_coherent
-    {σ : Signature} {Φ Φ' : RawConstellation σ}
-    {A : Bool → Nat → Prop}
-    {d : PresentedDiagram Φ A}
-    (c : d.InstanceRelabelling Φ')
-    (hc : (presentedDiagramOver d).correct2022)
-    (μ : Fin d.presentation.graph.vertexCount → Nat → Term σ)
-    (hcoherent :
-      ∀ e side,
-        (if side then (d.presentation.map.edge e).right.value
-         else (d.presentation.map.edge e).left.value) =
-        Term.subst
-          (μ (if side then d.presentation.graph.target e
-              else d.presentation.graph.source e))
-          (c.selectedRay e side).value) :
-    c.toDiagramOver.correct2022 := by
-  change ∃ ν : Fin d.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin d.presentation.graph.vertexCount),
-    ∀ e : Fin d.presentation.graph.edgeCount,
-      ScopedEquation.Satisfied ν
-        ((presentedDiagramOver d).underlyingEquation e) at hc
-  obtain ⟨θ, hθ⟩ := hc
-  let ψ : Fin d.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin d.presentation.graph.vertexCount) :=
-    fun v x => ScopedTerm.subst θ
-      (ScopedTerm.fromTerm v (Term.underlying (μ v x)))
-  change ∃ ν : Fin d.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin d.presentation.graph.vertexCount),
-    ∀ e : Fin d.presentation.graph.edgeCount,
-      ScopedEquation.Satisfied ν ((c.toDiagramOver).underlyingEquation e)
-  refine ⟨ψ, ?_⟩
-  intro e
-  have hl :
-      (d.presentation.map.edge e).left.value =
-        Term.subst (μ (d.presentation.graph.source e))
-          (c.selectedRay e false).value := by
-    simpa using hcoherent e false
-  have hr :
-      (d.presentation.map.edge e).right.value =
-        Term.subst (μ (d.presentation.graph.target e))
-          (c.selectedRay e true).value := by
-    simpa using hcoherent e true
-  change
-    ScopedTerm.subst (fun w x => ScopedTerm.subst θ
-      (ScopedTerm.fromTerm w (Term.underlying (μ w x))))
-      (ScopedTerm.fromTerm (d.presentation.graph.source e)
-        (Term.underlying (c.selectedRay e false).value)) =
-    ScopedTerm.subst (fun w x => ScopedTerm.subst θ
-      (ScopedTerm.fromTerm w (Term.underlying (μ w x))))
-      (ScopedTerm.fromTerm (d.presentation.graph.target e)
-        (Term.underlying (c.selectedRay e true).value))
-  rw [ScopedTerm.subst_fromTerm_underlying_instance θ μ
-        (d.presentation.graph.source e) (c.selectedRay e false).value,
-      ScopedTerm.subst_fromTerm_underlying_instance θ μ
-        (d.presentation.graph.target e) (c.selectedRay e true).value]
-  rw [← hl, ← hr]
-  exact hθ e
 
 /-- Lifting the same source Nat substitution at every scope maps the
 reification of ANY original source term to its substituted image at

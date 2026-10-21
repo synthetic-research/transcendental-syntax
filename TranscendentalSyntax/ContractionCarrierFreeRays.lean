@@ -91,7 +91,7 @@ selected self-loops and untouched repeated source-star occurrences. -/
 def DiagramOver.contractedFreePortIso
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    IndexIso
+    IndexBijection
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       (δ.ContractedFreePort e₀) where
   forward := δ.transportFreePort e₀

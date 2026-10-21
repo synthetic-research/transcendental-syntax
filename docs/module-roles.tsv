@@ -15,6 +15,7 @@ TranscendentalSyntax.BinaryUnifierReflection	S
 TranscendentalSyntax.BinaryUnifierCorrespondence	P
 TranscendentalSyntax.CanonicalPortDecoder	S
 TranscendentalSyntax.ContractionFusedRays	S
+TranscendentalSyntax.ContractionActualisation	P	root
 TranscendentalSyntax.ContractionCorrectness	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
@@ -29,6 +30,7 @@ TranscendentalSyntax.ContractionRayInjectivity	P	root
 TranscendentalSyntax.ContractionResidual	P	root
 TranscendentalSyntax.ContractionResidualEdges	S
 TranscendentalSyntax.ContractionCarrierFreeRays	S
+TranscendentalSyntax.ContractionSequence	P	root
 TranscendentalSyntax.ContractionStep	P	root
 TranscendentalSyntax.ContractionThesisUpdate	P	root
 TranscendentalSyntax.ContractionTwoStep	P	root
@@ -41,10 +43,12 @@ TranscendentalSyntax.Diagrams	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
+TranscendentalSyntax.Execution	P	root
 TranscendentalSyntax.ExternalGroundJointObservation	P	root
 TranscendentalSyntax.ExternalOpenPairObservations	P	root
 TranscendentalSyntax.FinitePrincipalMGUExistence	P	root
 TranscendentalSyntax.FreeRays	P	root
+TranscendentalSyntax.ContractionScopes	S
 TranscendentalSyntax.FusionCanonical	S
 TranscendentalSyntax.FusionFinPositions	S
 TranscendentalSyntax.FusionLoop	P	root
@@ -72,10 +76,12 @@ TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
+Calibration.ContractionRun	C
 Calibration.ContractionSourceLabels	C
 Calibration.DerivedStageDiagram	C
 Calibration.DualitySubstitutionCounterexample	C
 Calibration.Examples	C
+Calibration.ExecutionMultiplicity	C
 Calibration.ExternalOpenPairFixture	C
 Calibration.HyperexecutionSelectionGate	C
 Calibration.MatchableVsExecutable	C
@@ -90,6 +96,7 @@ Calibration.SaturationExamples	C
 Calibration.SpaceToSpacePair	C
 Calibration.StageTwoResidual	C
 Calibration.ThesisUpdateRepeatedPath	C
+Calibration.TwoPlusTwo	C
 Experiments.ActiveColourErasure	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X

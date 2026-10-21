@@ -39,7 +39,7 @@ source rays determine the natural canonical surviving-ray numbering. -/
 def DiagramOver.nonloopFusionIndex
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    IndexIso (Fin (δ.nonloopFusionRayCount e₀))
+    IndexBijection (Fin (δ.nonloopFusionRayCount e₀))
       (δ.FusedStarPositions e₀) :=
   fusionFinPositions
     (δ.diagram.presentation.map.edge e₀).left.index
@@ -122,7 +122,7 @@ def DiagramOver.loopFusionIndex
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (hloop : δ.diagram.presentation.graph.source e₀ =
       δ.diagram.presentation.graph.target e₀) :
-    IndexIso (Fin (δ.loopFusionRayCount e₀))
+    IndexBijection (Fin (δ.loopFusionRayCount e₀))
       (δ.LoopFusedPositions e₀ hloop) :=
   loopFinPositions
     (δ.diagram.presentation.map.edge e₀).left.index

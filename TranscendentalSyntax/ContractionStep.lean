@@ -77,7 +77,7 @@ theorem DiagramOver.ContractionStep.target_edgeCount_lt
 not an equality of their actualised source terms. -/
 noncomputable def DiagramOver.ContractionStep.freePortIso
     {δ : DiagramOver Ψ A} (s : δ.ContractionStep) :
-    IndexIso
+    IndexBijection
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort s.target.diagram.presentation.graph //
         FreePort s.target q} :=
@@ -86,18 +86,19 @@ noncomputable def DiagramOver.ContractionStep.freePortIso
     s.edge s.unifier
 
 /-- A correct eligible diagram has a step at *any chosen indexed edge*
-when solvable single equations admit principal unifiers. No choice of a
-global principal residual solution is assumed. -/
+when solvable single equations admit principal unifiers: a step whose edge
+is the chosen one. No choice of a global principal residual solution is
+assumed. -/
 theorem DiagramOver.ContractionStep.exists_for_edge
     (δ : DiagramOver Ψ A)
     (h : δ.ContractionReady)
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
       (Fin δ.diagram.presentation.graph.vertexCount))
     (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    Nonempty δ.ContractionStep := by
+    ∃ s : δ.ContractionStep, s.edge = e := by
   obtain ⟨θ, hθ⟩ := h.correct
   obtain ⟨u⟩ := hMGU (δ.underlyingEquation e) ⟨θ, hθ e⟩
-  exact ⟨{ ready := h, edge := e, unifier := u }⟩
+  exact ⟨{ ready := h, edge := e, unifier := u }, rfl⟩
 
 /-- If the source graph has any edge and its single-equation MGU
 obligation is met, an eligible diagram admits at least one contraction.
@@ -109,6 +110,7 @@ theorem DiagramOver.ContractionStep.exists_of_positive_edgeCount
       (Fin δ.diagram.presentation.graph.vertexCount))
     (hpos : 0 < δ.diagram.presentation.graph.edgeCount) :
     Nonempty δ.ContractionStep :=
-  DiagramOver.ContractionStep.exists_for_edge δ h hMGU ⟨0, hpos⟩
+  let ⟨s, _⟩ := DiagramOver.ContractionStep.exists_for_edge δ h hMGU ⟨0, hpos⟩
+  ⟨s⟩
 
 end TranscendentalSyntax.SourceStellar
