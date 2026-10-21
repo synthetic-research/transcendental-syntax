@@ -222,7 +222,7 @@ end SameUndirectedLink
     (constellation index) is preserved. Each edge's two *ray ports*
     are preserved up to flipping orientation. Port labels include the
     ray index and the graph vertex, so graph incidence follows. -/
-structure DiagramIso {σ : Signature}
+structure DiagramIsomorphism {σ : Signature}
     {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
     (δ ε : PresentedDiagram Φ A) where
   vertex : IndexBijection
@@ -241,19 +241,19 @@ structure DiagramIso {σ : Signature}
       (ε.presentation.leftPort (edge.forward e))
       (ε.presentation.rightPort (edge.forward e))
 
-namespace DiagramIso
+namespace DiagramIsomorphism
 
 variable {σ : Signature}
   {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
 
-def refl (δ : PresentedDiagram Φ A) : DiagramIso δ δ where
+def refl (δ : PresentedDiagram Φ A) : DiagramIsomorphism δ δ where
   vertex := IndexBijection.identity _
   edge := IndexBijection.identity _
   starLabel := by intro v; rfl
   rayLink := by intro e; exact SameUndirectedLink.refl _ _
 
 def symm {δ ε : PresentedDiagram Φ A}
-    (h : DiagramIso δ ε) : DiagramIso ε δ where
+    (h : DiagramIsomorphism δ ε) : DiagramIsomorphism ε δ where
   vertex := h.vertex.symm
   edge := h.edge.symm
   starLabel := by
@@ -271,8 +271,8 @@ def symm {δ ε : PresentedDiagram Φ A}
     exact k''
 
 def trans {δ ε ζ : PresentedDiagram Φ A}
-    (h : DiagramIso δ ε) (k : DiagramIso ε ζ) :
-    DiagramIso δ ζ where
+    (h : DiagramIsomorphism δ ε) (k : DiagramIsomorphism ε ζ) :
+    DiagramIsomorphism δ ζ where
   vertex := h.vertex.trans k.vertex
   edge := h.edge.trans k.edge
   starLabel := by
@@ -285,7 +285,7 @@ def trans {δ ε ζ : PresentedDiagram Φ A}
     exact SameUndirectedLink.trans h'
       (k.rayLink (h.edge.forward e))
 
-end DiagramIso
+end DiagramIsomorphism
 
 /-- Diagram identity under vertex and edge renaming, INCLUDING reversal
     of undirected edges; this relation is proved an equivalence, rather
@@ -293,10 +293,10 @@ end DiagramIso
 def diagramSetoid {σ : Signature}
     (Φ : RawConstellation σ) (A : Bool → Nat → Prop) :
     Setoid (PresentedDiagram Φ A) where
-  r := fun δ ε => Nonempty (DiagramIso δ ε)
-  iseqv := ⟨(fun δ => ⟨DiagramIso.refl δ⟩),
-    (fun ⟨h⟩ => ⟨DiagramIso.symm h⟩),
-    (fun ⟨h⟩ ⟨k⟩ => ⟨DiagramIso.trans h k⟩)⟩
+  r := fun δ ε => Nonempty (DiagramIsomorphism δ ε)
+  iseqv := ⟨(fun δ => ⟨DiagramIsomorphism.refl δ⟩),
+    (fun ⟨h⟩ => ⟨DiagramIsomorphism.symm h⟩),
+    (fun ⟨h⟩ ⟨k⟩ => ⟨DiagramIsomorphism.trans h k⟩)⟩
 
 /-- Diagram isomorphism classes for a *fixed raw* constellation. -/
 abbrev DiagramClass {σ : Signature}
@@ -310,7 +310,7 @@ def diagramClassOf {σ : Signature}
 
 theorem diagramClass_eq_of_iso {σ : Signature}
     {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
-    {δ ε : PresentedDiagram Φ A} (h : DiagramIso δ ε) :
+    {δ ε : PresentedDiagram Φ A} (h : DiagramIsomorphism δ ε) :
     diagramClassOf δ = diagramClassOf ε :=
   Quotient.sound ⟨h⟩
 
@@ -334,12 +334,12 @@ namespace TranscendentalSyntax.SourceStellar
 
 /-- Labelled, unoriented diagram isomorphism is stable under independent
     source-star α-renamings. No requirement for edge orientation is added. -/
-def DiagramIso.rename {σ : Signature}
+def DiagramIsomorphism.rename {σ : Signature}
     (Φ : RawConstellation σ) (A : Bool → Nat → Prop)
     (ρ : Nat → VariablePermutation)
     {δ ε : PresentedDiagram Φ A}
-    (i : DiagramIso δ ε) :
-    DiagramIso (δ.rename Φ A ρ) (ε.rename Φ A ρ) where
+    (i : DiagramIsomorphism δ ε) :
+    DiagramIsomorphism (δ.rename Φ A ρ) (ε.rename Φ A ρ) where
   vertex := i.vertex
   edge := i.edge
   starLabel := by

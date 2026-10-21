@@ -139,7 +139,7 @@ def DiagramRayInjective (δ : DiagramOver Ψ A) : Prop :=
 /-- Transport usage of a specific edge along a labelled, undirected
     graph isomorphism, including possible reversal of that edge. -/
 private theorem portUsedBy_iso_forward
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
     (p : RayPort δ.diagram.presentation.graph)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (hp : PortUsedBy δ p e) :
@@ -155,7 +155,7 @@ private theorem portUsedBy_iso_forward
 /-- Injectivity depends on ray-occurrence incidence, not on graph
     presentation or edge orientation. -/
 private theorem rayInjective_iso_forward
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
     (hi : DiagramRayInjective δ) :
     DiagramRayInjective ε := by
   intro p e f he hf
@@ -167,7 +167,7 @@ private theorem rayInjective_iso_forward
   simpa only [h.edge.rightInv] using hforward
 
 theorem rayInjective_iso_iff
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε) :
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε) :
     DiagramRayInjective δ ↔ DiagramRayInjective ε := by
   constructor
   · exact rayInjective_iso_forward h
@@ -188,7 +188,7 @@ theorem sourceDiagram_rayInjective_of (δ : DiagramOver Ψ A) :
 
 /-- An isomorphism keeps each vertex's template and each ray's position, so it
 carries each link to a link with the same pair of template ports. -/
-private theorem templatePorts_iso {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+private theorem templatePorts_iso {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
     (e : Fin δ.diagram.presentation.graph.edgeCount) :
     SameUndirectedLink (δ.diagram.presentation.leftTemplatePort e)
       (δ.diagram.presentation.rightTemplatePort e)
@@ -218,7 +218,7 @@ private theorem templatePorts_iso {δ ε : DiagramOver Ψ A} (h : DiagramOverIso
       rw [← hr, hport]
 
 private theorem templateSimple_iso_forward {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε) (hδ : TemplateSimpleRayLinks δ.diagram.presentation) :
+    (h : DiagramOverIsomorphism δ ε) (hδ : TemplateSimpleRayLinks δ.diagram.presentation) :
     TemplateSimpleRayLinks ε.diagram.presentation := by
   have hpair : ∀ e', SameUndirectedLink
       (δ.diagram.presentation.leftTemplatePort (h.edge.backward e'))
@@ -237,7 +237,7 @@ private theorem templateSimple_iso_forward {δ ε : DiagramOver Ψ A}
     exact hδ.2 _ _ hne' (((hpair e').trans hsame).trans (hpair f').symm)
 
 /-- **Template-simplicity is invariant under diagram isomorphism.** -/
-theorem templateSimple_iso_iff {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε) :
+theorem templateSimple_iso_iff {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε) :
     TemplateSimpleRayLinks δ.diagram.presentation ↔
       TemplateSimpleRayLinks ε.diagram.presentation :=
   ⟨templateSimple_iso_forward h, templateSimple_iso_forward h.symm⟩

@@ -308,7 +308,7 @@ private theorem fan_iso_of (δ : DiagramOver (quotientOfRaw Φ) C)
     (hcentre : positiveEnd δ two = positiveEnd δ one)
     (hedges : ∀ e, e = one ∨ e = two)
     (hvertices : ∀ v, v = positiveEnd δ one ∨ v = negativeEnd δ one ∨ v = negativeEnd δ two) :
-    Nonempty (DiagramOverIso fan δ) := by
+    Nonempty (DiagramOverIsomorphism fan δ) := by
   have hne : one ≠ two := fun h => by rw [h, htwo] at hone; exact absurd hone (by decide)
   have hneg : negativeEnd δ one ≠ negativeEnd δ two := by
     intro h
@@ -340,7 +340,7 @@ other vertex is reachable. -/
 theorem fan_of_two_links (δ : DiagramOver (quotientOfRaw Φ) C)
     (hδ : TemplateSimpleRayLinks δ.diagram.presentation)
     (h2 : δ.diagram.presentation.graph.edgeCount = 2) :
-    Nonempty (DiagramOverIso fan δ) := by
+    Nonempty (DiagramOverIsomorphism fan δ) := by
   have hconn := δ.diagram.connected
   let e0 : Fin δ.diagram.presentation.graph.edgeCount := ⟨0, by omega⟩
   let e1 : Fin δ.diagram.presentation.graph.edgeCount := ⟨1, by omega⟩
@@ -681,7 +681,7 @@ theorem two_domains :
       TemplateSimpleSaturated d ∧ d.correct2022 ↔ d = fanClass) ∧
     ∀ (δ : DiagramOver (quotientOfRaw Φ) C), sourceDiagramOf δ = fanClass →
       ∀ θ : δ.PrincipalProblemSolution, OutputVariant θ.actualisation starX := by
-  refine ⟨⟨classesIsoBool⟩, fun d => ⟨fun h => (templateSimpleSaturated_iff d).mp h.1, ?_⟩,
+  refine ⟨⟨classesBijectionBool⟩, fun d => ⟨fun h => (templateSimpleSaturated_iff d).mp h.1, ?_⟩,
     fan_output_variant⟩
   rintro rfl
   exact ⟨fan_templateSimpleSaturated, fan_correct2022⟩

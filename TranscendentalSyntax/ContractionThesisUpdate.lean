@@ -326,8 +326,8 @@ theorem DiagramOver.thesisContractEdge_freePort_iff
     exact ⟨⟨s, hstar.symm.trans hs, hlt⟩, hfree⟩
 
 /-- The free ports of the old diagram correspond exactly to those of the
-thesis's step, as they do for the step (`contractEdgeFreePortIso`). -/
-noncomputable def DiagramOver.thesisContractEdgeFreePortIso
+thesis's step, as they do for the step (`contractEdgeFreePortBijection`). -/
+noncomputable def DiagramOver.thesisContractEdgeFreePortBijection
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)
@@ -341,7 +341,7 @@ noncomputable def DiagramOver.thesisContractEdgeFreePortIso
       {q : RayPort
          (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).diagram.presentation.graph //
        FreePort (δ.thesisContractEdge hi ho hc e₀ u hfresh hun) q} :=
-  (δ.contractEdgeFreePortIso hi ho hc e₀ u).trans
+  (δ.contractEdgeFreePortBijection hi ho hc e₀ u).trans
     ((IndexBijection.identity _).subtypeIff _ _
       (δ.thesisContractEdge_freePort_iff hi ho hc e₀ u hfresh hun))
 

@@ -18,7 +18,7 @@ The `substAcross_sameScope` and `externalJoint_self_iff` theorems additionally p
 
 The ground portion of the original diagram's interface is `DiagramOver.GroundFreePort`: true original *occurrence-indexed* free rays whose complete **fully coloured** source term has no variables. `originalGroundTarget` represents their original term in a shared external scope `Unit`, through the injective source `ScopeCode.forFin`.
 
-`TwoStepContraction.ExternalGroundJointRealisable w r target` tests the **genuine** final source diagram after two distinct Fin-indexed contractions in the order recorded by `w`, choosing a final principal solution `r`; it indexes targets by original ground free ports and follows the **actual old-to-final free-port bijection** `w.freePortIso`. One heterogeneous substitution of the entire *final* scoped variable supply into `Unit` must match every target together.
+`TwoStepContraction.ExternalGroundJointRealisable w r target` tests the **genuine** final source diagram after two distinct Fin-indexed contractions in the order recorded by `w`, choosing a final principal solution `r`; it indexes targets by original ground free ports and follows the **actual old-to-final free-port bijection** `w.freePortBijection`. One heterogeneous substitution of the entire *final* scoped variable supply into `Unit` must match every target together.
 
 The lemma `ScopedTerm.ground_substAcross_external_reify` shows, by induction over arbitrary-arity constructors, that any heterogeneous substitution of a ground source-scoped term gives exactly its scope-independent fully coloured source reification in the external `Unit` scope.
 

@@ -10,7 +10,7 @@ We study the explicitly declared *occurrence-indexed* reconstruction. Its free-r
 
 ## 1. Necessary transport data
 
-Let `delta` and `epsilon` be two presentations of one source-diagram class over the same alpha-quotiented constellation. A diagram isomorphism `h : DiagramOverIso delta epsilon` comprises bijections on graph vertices and edges preserving source-star labels and undirected selected ray incidences. Let `rho : Nat -> VariablePermutation` witness a bijective renaming of the raw source-star representative at each source-star index.
+Let `delta` and `epsilon` be two presentations of one source-diagram class over the same alpha-quotiented constellation. A diagram isomorphism `h : DiagramOverIsomorphism delta epsilon` comprises bijections on graph vertices and edges preserving source-star labels and undirected selected ray incidences. Let `rho : Nat -> VariablePermutation` witness a bijective renaming of the raw source-star representative at each source-star index.
 
 Crucially, local renaming at a **diagram occurrence** is
 
@@ -26,7 +26,7 @@ The transported term is
 T(t) = mapScope(h.vertex.forward, renameLocal(nu,t)).
 ```
 
-The theorem `DiagramOverIso.scopedFreeRayTerm` checks
+The theorem `DiagramOverIsomorphism.scopedFreeRayTerm` checks
 
 ```
 T(scopedFreeRay_delta(p)) = scopedFreeRay_epsilon(h(p))
@@ -64,19 +64,19 @@ These distinctions are essential. A principal solution is universal among all eq
 
 ## 3. Complete equation-family correspondence
 
-Existing `DiagramOverIso.equation_correspondence` proves that each complete underlying source equation is carried to its target equation **or its endpoint reversal**, respecting the graph's edge-index bijection. The extension theorems `solutions_transport_forward` and `solutions_transport_backward` establish an actual bijection of their solution sets, not merely simultaneous solvability.
+Existing `DiagramOverIsomorphism.equation_correspondence` proves that each complete underlying source equation is carried to its target equation **or its endpoint reversal**, respecting the graph's edge-index bijection. The extension theorems `solutions_transport_forward` and `solutions_transport_backward` establish an actual bijection of their solution sets, not merely simultaneous solvability.
 
 The generic `PrincipalFamilySolution.transport_of_solution_equiv` transfers the universal factorization property along that proven solution-space bijection.
 
-Consequently the theorem `DiagramOverIso.principalProblemSolution_transport` constructs a **principal target solution** from any source principal solution, with the exact conjugated substitution above. There is no new assumption that a target MGU just happens to exist.
+Consequently the theorem `DiagramOverIsomorphism.principalProblemSolution_transport` constructs a **principal target solution** from any source principal solution, with the exact conjugated substitution above. There is no new assumption that a target MGU just happens to exist.
 
-The final pointwise square, `DiagramOverIso.principalActualiseAt_transport`, states for corresponding *free occurrence rays*:
+The final pointwise square, `DiagramOverIsomorphism.principalActualiseAt_transport`, states for corresponding *free occurrence rays*:
 
 ```
 actualiseAt_epsilon(theta^T, h(p)) = T(actualiseAt_delta(theta,p)).
 ```
 
-It includes all selected source-star alpha representatives, all vertex/edge enumerations, and reversed undirected edge orientations admitted by `DiagramOverIso`.
+It includes all selected source-star alpha representatives, all vertex/edge enumerations, and reversed undirected edge orientations admitted by `DiagramOverIsomorphism`.
 
 **Lean CI verification:** the full connected proof chain, including `principalActualiseAt_transport`, passed at code commit [`a0f0e7df`](https://github.com/synthetic-research/transcendental-syntax/commit/a0f0e7dff4e3020208e0f2477e116c487732b458), [successful workflow 39163858665](https://github.com/synthetic-research/transcendental-syntax/actions/runs/39163858665). This verifies the conditional and actual-diagram proof obligations above without unproved axioms beyond Lean's logical foundations and the explicitly defined source-inspired axioms/structures.
 

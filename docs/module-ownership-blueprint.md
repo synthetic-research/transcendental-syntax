@@ -83,7 +83,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | --- | --- | --- |
 | ES2022 Def 2.11; ES2020 Def 15; thesis §49.7 | `Dual`, `HasSelectedColour`, `dual_rename_iff` (`RayDuality`) | Defined, with the two rays renamed apart, which is how #58 reads ES2022 Example 2.13. `Dual` is not stable under substitution (`DualitySubstitutionCounterexample`). |
 | ES2022 Defs 2.14, 2.16; ES2020 Defs 16, 18; thesis §§49.10, 49.16 | `FiniteMultigraph`, `GraphHomomorphism`, `DiagramPresentation`, `SimpleRayLinks`, `PresentedDiagram` (`Diagrams`); `DiagramOver`, `SourceDiagram` (`DiagramQuotient`) | Defined, with ray ports indexed by occurrence. §3 compares the other readings. |
-| ES2022 Def 2.16 (graphs up to renaming); thesis §49.20 | `DiagramIso`, `DiagramClass` (`DiagramIdentity`); `DiagramOverIso` (`DiagramQuotient`) | Defined. Graphs are undirected, so an isomorphism may reverse an edge. |
+| ES2022 Def 2.16 (graphs up to renaming); thesis §49.20 | `DiagramIsomorphism`, `DiagramClass` (`DiagramIdentity`); `DiagramOverIsomorphism` (`DiagramQuotient`) | Defined. Graphs are undirected, so an isomorphism may reverse an edge. |
 | ES2022 Notation 2.18; ES2020 Notation 19; thesis §49.21 | `FreePort`, `DiagramClosed`, `SourceDiagram.closed` (`FreeRays`) | Defined per occurrence and ray position. The printed reading, indexed by template, merges the free rays of repeated occurrences, whose values can differ (`RepeatedOccurrenceFreeRays`). |
 | ES2022 Def 2.19, Prop 2.20; ES2020 Def 23; thesis §§49.23–49.24 | `SourceExtension`, `sourceExtension_preorder`, `StructurallySaturated` (`DiagramExtension`) | Prop 2.20 proved. What saturation means depends on the reading (§3). |
 
@@ -92,8 +92,8 @@ Each row names a source notion or claim, its canonical declarations with their m
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
 | ES2022 Def 2.21; ES2020 Def 22; thesis §49.27 | `ScopedTerm`, `ScopedEquation`, `DiagramOver.underlyingEquation`, `DiagramOver.underlyingProblem`, `DiagramOver.equationsSolvable` (`UnderlyingEquations`) | Defined, with one equation per edge occurrence and one variable scope per vertex. This refines the printed set of equations (#58 A). |
-| ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (correct diagrams) | `DiagramOver.correct2022`, `DiagramOver.correct2020`, `closed_solvable_separates_correctness` (`DiagramCorrectness`); `DiagramOverIso.correct2022_iff`, `SourceDiagram.correct2022` (`EquationInvariance`) | Defined for both editions. ES2020 also requires a free ray, so the two differ on closed diagrams. |
-| ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (actualisation) | `DiagramOver.PrincipalProblemSolution` with its `actualisation` and `actualisations_mutual_instances` (`Actualisation`); `DiagramOverIso.principalProblemSolution_transport` (`ActualisationInvariance`) | Defined from an explicit principal solution. Any two principal solutions give actualisations that are instances of each other. |
+| ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (correct diagrams) | `DiagramOver.correct2022`, `DiagramOver.correct2020`, `closed_solvable_separates_correctness` (`DiagramCorrectness`); `DiagramOverIsomorphism.correct2022_iff`, `SourceDiagram.correct2022` (`EquationInvariance`) | Defined for both editions. ES2020 also requires a free ray, so the two differ on closed diagrams. |
+| ES2022 Def 2.23; ES2020 Def 25; thesis §49.34 (actualisation) | `DiagramOver.PrincipalProblemSolution` with its `actualisation` and `actualisations_mutual_instances` (`Actualisation`); `DiagramOverIsomorphism.principalProblemSolution_transport` (`ActualisationInvariance`) | Defined from an explicit principal solution. Any two principal solutions give actualisations that are instances of each other. |
 
 ### Unification
 
@@ -119,8 +119,8 @@ These hypotheses restrict the domain. Ray-injectivity is the condition of ES2020
 | ES2022 Def 2.22; thesis §49.33 (one step on a diagram) | `ScopedEquation.fusionRemainder` (`EquationReduction`); `FiniteMultigraph.contractToFinite` (`ContractionGraph`); `DiagramOver.withFusedStar` (`ContractionConstellation`); `DiagramOver.contractEdge` (`ContractionResidual`) | Defined on the same inputs. The step lands in ES2022's nondeleting Φ+φ, not in the thesis's deleting update. Since #104 it is built directly over Φ+φ, without the occurrence-expanded residual diagram (§5). |
 | Thesis §49.33 (its constellation update) | `DiagramOver.thesisContractionConstellation`, `DiagramOver.thesisContractEdge`, `DiagramOver.ContractedTemplatesUnshared`, `DiagramOver.thesisLoopStar`, `DiagramOver.thesisNonloopStar` (`ContractionThesisUpdate`) | Defined on the same inputs, given a fresh index and the condition that no untouched occurrence shares a contracted template. Under that condition, on the contracted diagram, it is the step relabelled, so correctness, ray-injectivity, the objective fragment and the free-port bijection all transfer. The merged vertex's rays are renumbered: the thesis keeps their original indices, and `loopCanonicalRawStar_eq_thesisLoopStar` and `nonloopCanonicalRawStar_eq_thesisNonloopStar` give the bijection. The whole constellations still differ, since the thesis deletes templates that Φ+φ keeps. Without the condition, the printed update deletes another occurrence's star for a non-loop (`thesisContraction_strands`) and changes it for a self-loop (`thesisContraction_rewrites_changes`). The condition need not hold at all: `Calibration.ThesisUpdateRepeatedPath` is a correct diagram on which no edge satisfies it. |
 | Properties of one step | `DiagramOver.contractEdge_correct2022` (`ContractionCorrectness`); `DiagramOver.contractEdge_rayInjective` (`ContractionRayInjectivity`); `DiagramOver.ContractionReady.contractEdge`, `DiagramOver.contractEdge_edgeCount_lt` (`ContractionIteration`) | Proved on the same inputs. The result is again correct, ray-injective and objective, and has one edge fewer. |
-| The step as one object (§5) | `DiagramOver.ContractionStep`, `DiagramOver.ContractionStep.target`, `DiagramOver.ContractionStep.target_ready`, `DiagramOver.ContractionStep.target_edgeCount_lt`, `DiagramOver.ContractionStep.freePortIso`, `DiagramOver.ContractionStep.exists_for_edge` (`ContractionStep`) | Defined on the same inputs; its result is `DiagramOver.contractEdge`. The properties are proved. A step at any given edge exists, one whose `edge` is that edge, assuming `SingleEquationMGUExists`, and for every signature in the bridge (`DiagramOver.ContractionStep.exists_for_edge_certified`). |
-| Thesis §49.37; ES2022 Lemma 2.24 | `DiagramOver.contractEdge_actualisation_instances`, `DiagramOver.contractEdge_actualisation_outputEquivalent`, `DiagramOver.contractEdge_actualisation_outputVariant` (`ContractionActualisation`); `DiagramOver.contractEdgeForward`, `DiagramOver.contractEdgeBack` (`ContractionScopes`); `ScopedEquation.familySolvable_fusionRemainder_iff` (`EquationReduction`); `DiagramOver.contractEdgeFreePortIso` (`ContractionFreePorts`) | Proved on the same inputs, for the nondeleting step: for any principal solutions before and after the step, the outputs are mutual instances along the free-port bijection, so variants. This is conditional on the two principal solutions, and compares scoped families, not `AlphaStar`s. The transfer to the thesis's update (§49.33) is not proved. The proof uses the universal property of principal solutions, not the confluence of unification that the thesis cites (#139, from draft #68). |
+| The step as one object (§5) | `DiagramOver.ContractionStep`, `DiagramOver.ContractionStep.target`, `DiagramOver.ContractionStep.target_ready`, `DiagramOver.ContractionStep.target_edgeCount_lt`, `DiagramOver.ContractionStep.freePortBijection`, `DiagramOver.ContractionStep.exists_for_edge` (`ContractionStep`) | Defined on the same inputs; its result is `DiagramOver.contractEdge`. The properties are proved. A step at any given edge exists, one whose `edge` is that edge, assuming `SingleEquationMGUExists`, and for every signature in the bridge (`DiagramOver.ContractionStep.exists_for_edge_certified`). |
+| Thesis §49.37; ES2022 Lemma 2.24 | `DiagramOver.contractEdge_actualisation_instances`, `DiagramOver.contractEdge_actualisation_outputEquivalent`, `DiagramOver.contractEdge_actualisation_outputVariant` (`ContractionActualisation`); `DiagramOver.contractEdgeForward`, `DiagramOver.contractEdgeBack` (`ContractionScopes`); `ScopedEquation.familySolvable_fusionRemainder_iff` (`EquationReduction`); `DiagramOver.contractEdgeFreePortBijection` (`ContractionFreePorts`) | Proved on the same inputs, for the nondeleting step: for any principal solutions before and after the step, the outputs are mutual instances along the free-port bijection, so variants. This is conditional on the two principal solutions, and compares scoped families, not `AlphaStar`s. The transfer to the thesis's update (§49.33) is not proved. The proof uses the universal property of principal solutions, not the confluence of unification that the thesis cites (#139, from draft #68). |
 | ES2022 Thm 2.25; thesis §49.38 | `ContractionStage`, `ContractionStage.Reaches`, `ContractionStage.Reaches.actualisation`, `ContractionStage.Reaches.actualisation_of_terminal`, `ContractionStage.contraction_reaches_actualisation` (`ContractionSequence`); `ContractionStage.contraction_reaches_actualisation_certified` (bridge); `DiagramOver.contractEdge_one_edge_actualisation` (`ContractionPrincipalSolution`); `DiagramOver.TwoStepContraction.ground_actualisation_cross_order` (`ContractionGroundValues`) | Proved on the same inputs, for the nondeleting step. Every sequence of steps that removes every edge, in any order, has one step per edge and ends at one vertex, whose free rays are the actualisation up to equivalence along the composite free-port bijection. Such a sequence exists assuming `SingleEquationMGUExists`, and for every signature in the bridge. The principal solutions at each stage are part of the sequence. `Calibration.ContractionRun` runs both steps of a three-vertex diagram (#140, from draft #107). `Calibration.TwoPlusTwo` checks ES2022 Example 2.9 (Figures 11(b) and 14): every solution sends `R` to `4`, every principal actualisation is `[4]`, and every contraction sequence ends at `[4]` (#141, from drafts #113 and #126). |
 | Thesis §§49.35–49.36 (termination and confluence of contraction) | `DiagramOver.contractEdge_edgeCount_lt`; `DiagramOver.objectiveTwoOrders_exist` (`ContractionTwoStep`); `EquationOrderIndependence.any_two_first_choices_coherent`, `DiagramOver.sourceEquationOrders_actualisations_coherent` (`EquationOrderIndependence`) | Partly proved: <ul><li>each step removes an edge;</li><li>two steps can be taken in either order, with a free-port bijection between the results, assuming `SingleEquationMGUExists`;</li><li>for the equations alone, any solving order gives results that are instances of each other.</li></ul> Open: confluence in general. |
 
@@ -138,7 +138,7 @@ On the ray-injective domain of §3, with ES2022's correctness, so closed diagram
 | --- | --- | --- |
 | ES2022 Notation 2.26; thesis §49.41 (correct saturated diagrams) | `RayInjectiveCorrectSaturatedDiagram` (`Execution`) | Defined: the classes that are ray-injective, saturated over every ray-injective extension, and correct. It counts diagram classes, not construction schedules or output values. |
 | ES2022 Def 2.27; thesis §§49.42, 52.3 (execution) | `RayInjectiveCorrectSaturatedDiagram.Presentation` with `output`, `output_variant` and `presentation_nonempty`; `RayInjectiveCorrectSaturatedDiagram.chosenPresentation`; `OutputVariant`, `OutputEquivalent`, `OutputEquivalent.variant` (`Execution`) | Defined, indexed by class, so two classes with the same output count twice, as §52.3 prints. Every representative and every principal solution of a class give variant outputs: one renaming of the variables, injective and shared by all free rays, and a bijection of free ports. This is the scoped form of α-equivalence with reindexing; identifying it with `AlphaStar` equality, after reifying outputs into `RawStar`s, is pending. A presentation exists assuming `SingleEquationMGUExists`, and for every signature in the bridge (`RayInjectiveCorrectSaturatedDiagram.presentation_nonempty_certified`). A chosen presentation is a means of construction, not the execution. |
-| Thesis §52.3 (its printed example) | `ExecutionMultiplicity.printed_example`, `ExecutionMultiplicity.classesIsoBool`, `ExecutionMultiplicity.output_variant_X` (`Calibration`) | Proved in the ray-injective domain: `[X, +c(X)] + [−c(X)] + [−c(X)]` has exactly two correct saturated classes, one through each `[−c(X)]`. Each has a presentation, with no MGU hypothesis, and each has output `[X]` up to a variant (`OutputVariant`), so `[X]` occurs twice. The outputs are scoped families; equality of `RawStar`s in a constellation waits for reification. It adapts #67's census of the ground constellation `[a, +c] + [−c] + [−c]`. |
+| Thesis §52.3 (its printed example) | `ExecutionMultiplicity.printed_example`, `ExecutionMultiplicity.classesBijectionBool`, `ExecutionMultiplicity.output_variant_X` (`Calibration`) | Proved in the ray-injective domain: `[X, +c(X)] + [−c(X)] + [−c(X)]` has exactly two correct saturated classes, one through each `[−c(X)]`. Each has a presentation, with no MGU hypothesis, and each has output `[X]` up to a variant (`OutputVariant`), so `[X]` occurs twice. The outputs are scoped families; equality of `RawStar`s in a constellation waits for reification. It adapts #67's census of the ground constellation `[a, +c] + [−c] + [−c]`. |
 | Thesis §52.4; ES2022 p. 42 (closed diagrams) | `RayInjectiveCorrectSaturatedDiagram.ofClosed`, `RayInjectiveCorrectSaturatedDiagram.ofClosed_output_empty` (`Execution`) | Proved: a closed, correct, ray-injective diagram is a class, and its output has no rays. As a star it is the empty star, once outputs are reified. |
 
 ### Not yet formalised
@@ -532,7 +532,7 @@ The glossary gains one line: ES2022's fusion (Def 2.22) is the thesis's diagram 
 | `DiagramOver.objectivePaper2022Residual_edgeCount_lt` | `DiagramOver.contractEdge_edgeCount_lt` |
 | `DiagramOver.ObjectiveFusionReady` | `DiagramOver.ContractionReady` |
 | `DiagramOver.ObjectiveFusionReady.closed_under_paper2022` | `DiagramOver.ContractionReady.contractEdge` |
-| `DiagramOver.paper2022RealFreePortIso` | `DiagramOver.contractEdgeFreePortIso` |
+| `DiagramOver.paper2022RealFreePortIso` | `DiagramOver.contractEdgeFreePortBijection` |
 | `DiagramOver.ObjectiveTwoStep` | `DiagramOver.TwoStepContraction` |
 
 #### Qualified declaration names affected by batch 2
@@ -549,7 +549,7 @@ These are all 36 public declarations whose fully qualified names changed in #87,
 | `DiagramOver.ObjectiveFusionReady.rayInjective` | `DiagramOver.ContractionReady.rayInjective` |
 | `DiagramOver.ObjectiveTwoStep` | `DiagramOver.TwoStepContraction` |
 | `DiagramOver.ObjectiveTwoStep.ExternalGroundJointRealisable` | `DiagramOver.TwoStepContraction.ExternalGroundJointRealisable` |
-| `DiagramOver.ObjectiveTwoStep.crossOrderFreePortIso` | `DiagramOver.TwoStepContraction.crossOrderFreePortIso` |
+| `DiagramOver.ObjectiveTwoStep.crossOrderFreePortIso` | `DiagramOver.TwoStepContraction.crossOrderFreePortBijection` |
 | `DiagramOver.ObjectiveTwoStep.crossOrder_original_provenance` | `DiagramOver.TwoStepContraction.crossOrder_original_provenance` |
 | `DiagramOver.ObjectiveTwoStep.exists_for_order` | `DiagramOver.TwoStepContraction.exists_for_order` |
 | `DiagramOver.ObjectiveTwoStep.externalGround_crossOrder_iff` | `DiagramOver.TwoStepContraction.externalGround_crossOrder_iff` |
@@ -559,7 +559,7 @@ These are all 36 public declarations whose fully qualified names changed in #87,
 | `DiagramOver.ObjectiveTwoStep.final_edgeCount` | `DiagramOver.TwoStepContraction.final_edgeCount` |
 | `DiagramOver.ObjectiveTwoStep.final_ready` | `DiagramOver.TwoStepContraction.final_ready` |
 | `DiagramOver.ObjectiveTwoStep.first` | `DiagramOver.TwoStepContraction.first` |
-| `DiagramOver.ObjectiveTwoStep.freePortIso` | `DiagramOver.TwoStepContraction.freePortIso` |
+| `DiagramOver.ObjectiveTwoStep.freePortIso` | `DiagramOver.TwoStepContraction.freePortBijection` |
 | `DiagramOver.ObjectiveTwoStep.free_port_no_loss_no_duplication` | `DiagramOver.TwoStepContraction.free_port_no_loss_no_duplication` |
 | `DiagramOver.ObjectiveTwoStep.ground_actualisation_cross_order` | `DiagramOver.TwoStepContraction.ground_actualisation_cross_order` |
 | `DiagramOver.ObjectiveTwoStep.ground_free_value` | `DiagramOver.TwoStepContraction.ground_free_value` |
@@ -576,7 +576,7 @@ These are all 36 public declarations whose fully qualified names changed in #87,
 | `DiagramOver.objectivePaper2022Residual_edgeCount_lt` | `DiagramOver.contractEdge_edgeCount_lt` |
 | `DiagramOver.paper2022FusionRaw` | `DiagramOver.withFusedStar` |
 | `DiagramOver.paper2022FusionRaw_embeds` | `DiagramOver.withFusedStar_embeds` |
-| `DiagramOver.paper2022RealFreePortIso` | `DiagramOver.contractEdgeFreePortIso` |
+| `DiagramOver.paper2022RealFreePortIso` | `DiagramOver.contractEdgeFreePortBijection` |
 
 A branch written against the old names can be updated mechanically:
 
@@ -594,7 +594,7 @@ git grep -lE 'Paper2022(FusionEmbedding|DirectInstanceDescent|ResidualCoherence|
     s/\bobjectivePaper2022InstanceResidual_(correct2022|rayInjective|prefixOnly)\b/contractEdge_$1/g;
     s/\bobjectivePaper2022Residual_edgeCount(_lt)?\b/contractEdge_edgeCount$1/g;
     s/\bpaper2022FusionRaw(_embeds)?\b/withFusedStar$1/g;
-    s/\bObjectiveFusionReady\b/ContractionReady/g; s/\bpaper2022RealFreePortIso\b/contractEdgeFreePortIso/g;
+    s/\bObjectiveFusionReady\b/ContractionReady/g; s/\bpaper2022RealFreePortIso\b/contractEdgeFreePortBijection/g;
     s/\bObjectiveTwoStep\b/TwoStepContraction/g'
 ```
 
@@ -618,14 +618,14 @@ structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
 - **A record whose result is a definition.** The record holds a step's input; its result is computed:
   `s.target := δ.contractEdge s.ready.rayInjective s.ready.prefixOnly s.ready.correct s.edge s.unifier`.
   So the steps are exactly the graph of `contractEdge`. A relation between two given diagrams would need a dependent pair, because the result's constellation, Φ+φ, depends on the step.
-- **Properties are theorems, not fields.** `target_ready`, `target_edgeCount_lt` and `freePortIso` are theorems about the record. Preserving actualisation is not part of the definition; it stays the theorem that A2 and A3 must prove.
+- **Properties are theorems, not fields.** `target_ready`, `target_edgeCount_lt` and `freePortBijection` are theorems about the record. Preserving actualisation is not part of the definition; it stays the theorem that A2 and A3 must prove.
 - **The source version stays visible.** The `ready` field carries three conditions:
   - correctness in the sense of ES2022;
   - ray-injectivity in the sense of ES2020 Def 18 and thesis §49.16;
   - the objective fragment of ES2022 p. 9.
 
   The result lies in ES2022's nondeleting Φ+φ, and the docstrings say so.
-- **Two steps compose.** `DiagramOver.TwoStepContraction` (formerly `ObjectiveTwoStep`) holds two unifiers. Since #90 it also exposes them as two `ContractionStep`s, `firstStep` and `secondStep`. By definition, its middle and final diagrams are their results and its free-port bijection is their composition (`firstStep_target`, `secondStep_target`, `freePortIso_eq_trans`).
+- **Two steps compose.** `DiagramOver.TwoStepContraction` (formerly `ObjectiveTwoStep`) holds two unifiers. Since #90 it also exposes them as two `ContractionStep`s, `firstStep` and `secondStep`. By definition, its middle and final diagrams are their results and its free-port bijection is their composition (`firstStep_target`, `secondStep_target`, `freePortBijection_eq_trans`).
 - **No path type yet.** The induction to zero edges can recurse on the edge count, using `target_edgeCount_lt`.
 
 ### Batch 3: consolidation (#82 P2)
@@ -840,7 +840,7 @@ git grep -lP '(?<![A-Za-z0-9_\x27])(paper2022_oldTemplate_forces_endpoint_value|
 
 ### Batch 5: `IndexBijection` (#135, 3b)
 
-`IndexIso` is a bare bijection between index types. It preserves no structure, like `VariablePermutation`, so #135 renames it `IndexBijection`. #142 renames it together with its namespace (`identity`, `symm`, `trans`, `ofTwo`, `ofUnique`, `sum`, `subtypeIff`), and `positiveSourceIndexIso` becomes `positiveSourceIndexBijection`. Functions named after the bijection they return, such as `contractEdgeFreePortIso` and `DiagramOverIso.freePortIso`, keep their names.
+`IndexIso` is a bare bijection between index types. It preserves no structure, like `VariablePermutation`, so #135 renames it `IndexBijection`. #142 renames it together with its namespace (`identity`, `symm`, `trans`, `ofTwo`, `ofUnique`, `sum`, `subtypeIff`), and `positiveSourceIndexIso` becomes `positiveSourceIndexBijection`. Functions named after the bijection they return, such as `contractEdgeFreePortIso` and `DiagramOverIso.freePortIso`, kept their names until batch 6.
 
 It changes no module and no statement: comparing the elaborated type of all 2,241 public declarations of the three libraries and the bridge, before and after and up to the renaming, finds no difference.
 
@@ -851,6 +851,34 @@ git grep -lzP '(?<![A-Za-z0-9_\x27])(IndexIso|positiveSourceIndexIso)(?![A-Za-z0
   xargs -0 perl -pi -e '
     s/(?<![A-Za-z0-9_\x27])IndexIso(?![A-Za-z0-9_\x27])/IndexBijection/g;
     s/(?<![A-Za-z0-9_\x27])positiveSourceIndexIso(?![A-Za-z0-9_\x27])/positiveSourceIndexBijection/g;'
+```
+
+### Batch 6: `Bijection` and `Isomorphism` names (#143)
+
+After #142, `Iso` in a name could mean a bare bijection or a real isomorphism. #145 spells out both, as the other structure names are spelled out (`GraphHomomorphism`, `DiagramEmbedding`, `VariablePermutation`):
+- **Bijections (#143, part A).** 17 public declarations that return or consume a bare `IndexBijection` go from `…Iso` to `…Bijection`:
+  - the free-port bijections: `freePortIso` on `DiagramOver.ContractionStep`, `DiagramOver.TwoStepContraction`, `DiagramOverIso` and `ContractionStage.Move`, with `freePortIso_eq_trans`, `crossOrderFreePortIso`, `contractEdgeFreePortIso`, `contractedFreePortIso` and `thesisContractEdgeFreePortIso`;
+  - the port, vertex and position bijections: `contractedPortIso`, `fusedStarPortIso`, `loopFusedPortIso`, `contractLoopVertexIso`, `nonloopContractedVertexIso` and `loopFusionPositionsIso`;
+  - `IndexEmbedding.ofIso`, which becomes `IndexEmbedding.ofBijection`, and the calibration's `classesIsoBool`, which becomes `classesBijectionBool`.
+
+  The private `IndexEmbedding.toIso` becomes `toBijection`.
+- **Isomorphisms.** `DiagramIso` and `DiagramOverIso` become `DiagramIsomorphism` and `DiagramOverIsomorphism`, together with their namespaces. `DiagramEmbedding.ofIso`, which takes a `DiagramOverIso`, becomes `DiagramEmbedding.ofIsomorphism`. This amends #143's part C, which kept the short names. Theorem names keep the short word, as in `sourceDiagram_eq_of_iso` and `rayInjective_iso_iff`. After this batch, every `iso` left in a declaration name denotes a real isomorphism.
+
+It changes no module and no statement. Every changed Lean line is its old line with the new names, except one stale docstring reference. Comparing the elaborated types of all 2,266 public declarations of the three libraries and the bridge, before and after and up to the renaming, finds no difference. In the batch tables above, old names are as they were, and new names are in the current spelling.
+
+A branch written against the old names can be updated mechanically, from the checkout root. Only tracked Lean files that use them are edited. The last three substitutions rename the two `ofIso` definitions, which are declared inside their namespaces, and the private `toIso`:
+
+```sh
+git grep -lzP '(?<![A-Za-z0-9_\x27])(freePortIso|freePortIso_eq_trans|crossOrderFreePortIso|contractEdgeFreePortIso|contractedFreePortIso|thesisContractEdgeFreePortIso|contractedPortIso|fusedStarPortIso|loopFusedPortIso|contractLoopVertexIso|nonloopContractedVertexIso|loopFusionPositionsIso|classesIsoBool|DiagramIso|DiagramOverIso|ofIso|toIso)(?![A-Za-z0-9_\x27])' -- '*.lean' |
+  xargs -0 -r perl -pi -e '
+    s/(?<![A-Za-z0-9_\x27])(freePort|crossOrderFreePort|contractEdgeFreePort|contractedFreePort|thesisContractEdgeFreePort|contractedPort|fusedStarPort|loopFusedPort|contractLoopVertex|nonloopContractedVertex|loopFusionPositions)Iso(?=_eq_trans(?![A-Za-z0-9_\x27])|(?![A-Za-z0-9_\x27]))/$1Bijection/g;
+    s/(?<![A-Za-z0-9_\x27])classesIsoBool(?![A-Za-z0-9_\x27])/classesBijectionBool/g;
+    s/(?<![A-Za-z0-9_\x27])(Diagram|DiagramOver)Iso(?![A-Za-z0-9_\x27])/$1Isomorphism/g;
+    s/IndexEmbedding\.ofIso(?![A-Za-z0-9_\x27])/IndexEmbedding.ofBijection/g;
+    s/DiagramEmbedding\.ofIso(?![A-Za-z0-9_\x27])/DiagramEmbedding.ofIsomorphism/g;
+    s/^def ofIso \{α β : Type\}/def ofBijection {α β : Type}/;
+    s/^def ofIso \{δ ε : DiagramOver /def ofIsomorphism {δ ε : DiagramOver /;
+    s/\.toIso(?![A-Za-z0-9_\x27])/.toBijection/g;'
 ```
 
 ## 6. Declarations to retire, and a check of #81
