@@ -22,7 +22,9 @@ More generally, a diagram whose every equation has two sides with the same
 skeleton (`DiagramOver.SkeletonBalanced`) stays so after any step, so along any
 sequence of moves every unifier is variable-valued, every free ray keeps its
 skeleton, and bare variables stay bare (`ContractionStage.Reaches.skeletonBalanced`,
-`ContractionStage.Reaches.variableSkeleton`, `ContractionStage.Reaches.variableForm`).
+`ContractionStage.Reaches.variableSkeleton`, `ContractionStage.Reaches.variableForm`):
+a term is a bare variable exactly when its skeleton is one
+(`ScopedTerm.variableForm_iff_skeleton`).
 
 When does a principal unifier send variables to variables? Exactly when the
 equation has some solution that does
@@ -42,7 +44,8 @@ Source scope:
   (`VariablePermutation`): it need not be injective (`f(X, Y) = f(Z, Z)` has
   variable-valued solutions identifying `X` and `Y`), and nothing here shows
   that a diagram's solution keeps distinct variables distinct. Exactness of
-  whole constellations, and Lemma 3.13 itself, are not formalised here.
+  whole constellations, and the content of Lemma 3.13's proof, are in
+  `ExactConstellations`.
 - **What is not claimed.** Variable form says nothing about which variables
   two free rays share, so it is not output equivalence or confluence; and the
   cross-order statement is conditional on variable-valued unifiers in both
@@ -73,6 +76,13 @@ constructor, colour and polarity kept. -/
 def ScopedTerm.VariableSkeleton {V : Type} : ScopedTerm σ V → ScopedTerm σ Unit
   | .var _ _ => .var () 0
   | .app head args => .app head (fun i => VariableSkeleton (args i))
+
+/-- A term is a bare variable exactly when its skeleton is the marker. -/
+theorem ScopedTerm.variableForm_iff_skeleton {V : Type} (t : ScopedTerm σ V) :
+    ScopedTerm.VariableForm t ↔ ScopedTerm.VariableSkeleton t = .var () 0 := by
+  cases t with
+  | var => exact ⟨fun _ => rfl, fun _ => trivial⟩
+  | app head args => exact ⟨False.elim, fun h => nomatch h⟩
 
 theorem ScopedTerm.variableForm_of_subst {V : Type} (θ : V → Nat → ScopedTerm σ V)
     (t : ScopedTerm σ V) (h : ScopedTerm.VariableForm (ScopedTerm.subst θ t)) :
@@ -428,18 +438,14 @@ theorem ContractionStage.Reaches.variableSkeleton {s t : ContractionStage σ A}
           (hs.variableValued m.step.edge m.step.unifier) p)
 
 /-- **From a balanced stage, a bare-variable free ray stays a bare variable**
-along any sequence of moves. -/
+along any sequence of moves: its skeleton stays the marker
+(`ScopedTerm.variableForm_iff_skeleton`). -/
 theorem ContractionStage.Reaches.variableForm {s t : ContractionStage σ A}
     {i : IndexBijection s.FreePorts t.FreePorts} {n : Nat} (h : s.Reaches t i n) :
     s.diagram.SkeletonBalanced → ∀ p : s.FreePorts,
       ScopedTerm.VariableForm (s.diagram.freeRayTerm p) →
-        ScopedTerm.VariableForm (t.diagram.freeRayTerm (i.forward p)) := by
-  induction h with
-  | refl => exact fun _ _ hp => hp
-  | cons m _ ih =>
-      intro hs p hp
-      exact ih (hs.contractEdge _ _ _ m.step.edge m.step.unifier) _
-        (DiagramOver.contractEdge_forward_variableForm _ _ _ _ m.step.edge m.step.unifier
-          (hs.variableValued m.step.edge m.step.unifier) p hp)
+        ScopedTerm.VariableForm (t.diagram.freeRayTerm (i.forward p)) :=
+  fun hs p hp => (ScopedTerm.variableForm_iff_skeleton _).mpr
+    ((h.variableSkeleton hs p).trans ((ScopedTerm.variableForm_iff_skeleton _).mp hp))
 
 end TranscendentalSyntax.SourceStellar
