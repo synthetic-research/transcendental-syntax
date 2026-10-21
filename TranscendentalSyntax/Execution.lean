@@ -9,9 +9,12 @@ import TranscendentalSyntax.RayInjectiveSaturation
 The execution of a constellation (ES2022 Notation 2.26 and Def 2.27,
 thesis §§49.41–49.42): its correct saturated diagrams, each actualised.
 It is defined on a restricted domain, ray-injective diagrams, and the names
-say so (`RayInjectiveCorrectSaturatedDiagram`, `rayInjectiveExecution`): it is
-not the whole of ES2022's `Ex`, whose Def 2.16 admits diagrams in which one
-ray carries several links.
+say so (`RayInjectiveCorrectSaturatedDiagram`): it is not the whole of ES2022's
+`Ex`, whose Def 2.16 admits diagrams in which one ray carries several links.
+Here the execution is the family indexed by these classes whose entry at a
+class is the output of any of its presentations. A presentation can be chosen
+(`RayInjectiveCorrectSaturatedDiagram.chosenPresentation`), but the chosen one
+is a means of construction, not the execution.
 
 Source scope:
 - **Domain.** Diagrams are ray-injective (ES2020 Def 18, thesis §49.16),
@@ -30,12 +33,14 @@ Source scope:
 - **Outputs.** The output of a class is the actualisation of a
   representative under a principal solution (ES2022 Def 2.23), indexed by
   the representative's free ports. Every representative and
-  every principal solution of a class give the same output up to α and
-  reindexing (`RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant`):
-  one renaming of the variables that occur, injective and shared by every free
-  ray, and a bijection of free ports (`OutputVariant`). The proof goes through
-  mutual instances (`OutputEquivalent`), which are variants
-  (`OutputEquivalent.variant`).
+  every principal solution of a class give variant outputs
+  (`RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant`): one
+  renaming of the variables that occur, injective and shared by every free ray,
+  and a bijection of free ports (`OutputVariant`). This is the form α-equivalence
+  with reindexing takes on scoped output families. Identifying it with equality
+  in `AlphaStar` needs the outputs reified into `RawStar`s, a later step (#135).
+  The proof goes through mutual instances (`OutputEquivalent`), which are
+  variants (`OutputEquivalent.variant`).
 - **Existence.** A class has a presentation when single equations have
   principal unifiers (`ScopedEquation.SingleEquationMGUExists`), which the
   bridge `BinaryUnifierCorrespondence` proves for every signature.
@@ -91,8 +96,9 @@ theorem OutputEquivalent.trans {ι κ τ U V W : Type}
 
 /-- Two output families are **variants**: a bijection of their indices, and one
 renaming of the variables that occur, injective and shared by every ray,
-carrying each ray to the corresponding one. This is the α-equivalence of stars
-(ES2022 Convention 2.5), together with reindexing. -/
+carrying each ray to the corresponding one. This is the scoped-family form of
+the α-equivalence of stars (ES2022 Convention 2.5) with reindexing. It is not
+yet equality in `AlphaStar`: that needs the families reified into `RawStar`s. -/
 def OutputVariant {ι κ V W : Type}
     (f : ι → ScopedTerm σ V) (g : κ → ScopedTerm σ W) : Prop :=
   ∃ e : IndexIso ι κ, ∃ μ : V → Nat → ScopedTerm σ W,
@@ -270,9 +276,9 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_equivalent
     ((h.principalProblemSolution_transport ρ hraw P.solution).actualisation_outputEquivalent
       Q.solution)
 
-/-- **Every presentation of a class gives the same output up to α and
-reindexing**: one renaming of the variables, shared by all free rays, and a
-bijection of free ports. -/
+/-- **Every presentation of a class gives a variant output** (`OutputVariant`):
+one renaming of the variables, shared by all free rays, and a bijection of free
+ports. -/
 theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant
     {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (P Q : d.Presentation) :
     OutputVariant P.output Q.output :=
@@ -291,12 +297,11 @@ theorem RayInjectiveCorrectSaturatedDiagram.presentation_nonempty
   obtain ⟨u⟩ := δ.principalProblemSolution_exists_of_singleMGU hc (hMGU _)
   exact ⟨⟨δ, hδ, u⟩⟩
 
-/-- **The execution** (ES2022 Def 2.27, thesis §49.42), on the
-ray-injective domain and given principal unifiers for single equations: a
-presentation of each correct saturated class. Its outputs do not depend on
-which presentation is chosen, up to α and reindexing
-(`Presentation.output_variant`). -/
-noncomputable def rayInjectiveExecution
+/-- A presentation of a correct saturated class, chosen given principal
+unifiers for single equations. It is a means of construction, not the
+execution: the execution's entry at the class is the output of any
+presentation, and every two give variant outputs (`Presentation.output_variant`). -/
+noncomputable def RayInjectiveCorrectSaturatedDiagram.chosenPresentation
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     (d : RayInjectiveCorrectSaturatedDiagram Ψ A) : d.Presentation :=
   Classical.choice (d.presentation_nonempty hMGU)
@@ -311,9 +316,10 @@ def RayInjectiveCorrectSaturatedDiagram.ofClosed (δ : DiagramOver Ψ A)
   ⟨⟨sourceDiagramOf δ, hi⟩,
     rayInjective_closed_implies_saturated ⟨sourceDiagramOf δ, hi⟩ hclosed, hc⟩
 
-/-- The output of a closed class has no rays. It is the empty star, which
-thesis §52.4 keeps in the execution and which ES2022 obtains from closed
-cyclic diagrams (p. 42). -/
+/-- The output of a closed class has no rays: its index type is empty. As a star
+it is the empty star, which thesis §52.4 keeps in the execution and ES2022
+obtains from closed cyclic diagrams (p. 42); constructing it as a `RawStar`
+waits for the reification of outputs. -/
 theorem RayInjectiveCorrectSaturatedDiagram.ofClosed_output_empty (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (hclosed : DiagramClosed δ)
     (hc : δ.correct2022) (P : (ofClosed δ hi hclosed hc).Presentation)
