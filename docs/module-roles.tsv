@@ -86,6 +86,7 @@ Calibration.ContractionSourceLabels	C
 Calibration.DerivedStageDiagram	C
 Calibration.DualitySubstitutionCounterexample	C
 Calibration.Examples	C
+Calibration.ExactPresentations	C
 Calibration.ExecutionMultiplicity	C
 Calibration.ExternalOpenPairFixture	C
 Calibration.ForestImmersion	C

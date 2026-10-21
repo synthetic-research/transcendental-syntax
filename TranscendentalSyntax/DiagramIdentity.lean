@@ -63,6 +63,41 @@ def DependencyEdge.rename {σ : Signature}
       exact dual_rename A e.left.value e.right.value
         (ρ e.source) (ρ e.target) e.dual }
 
+/-- A ray of a renamed constellation is a renamed ray of the original. -/
+def IndexedRay.unrename {σ : Signature}
+    (Φ : RawConstellation σ) (ρ : Nat → VariablePermutation)
+    {i : Nat} (r : IndexedRay (renameRawConstellation ρ Φ) i) :
+    IndexedRay Φ i :=
+  { count := r.count
+    star := renameStar (ρ i).backward r.star
+    found := (congrFun (renameRawConstellation_symm ρ Φ) i).symm.trans
+      (congrArg (Option.map (renameRawStar (ρ i).symm)) r.found)
+    index := r.index }
+
+/-- Renaming back renames the ray's value back. -/
+theorem IndexedRay.unrename_value {σ : Signature}
+    (Φ : RawConstellation σ) (ρ : Nat → VariablePermutation)
+    {i : Nat} (r : IndexedRay (renameRawConstellation ρ Φ) i) :
+    (r.unrename Φ ρ).value = Term.rename (ρ i).backward r.value := rfl
+
+/-- A dependency edge of a renamed constellation is a renamed edge of the
+    original, with its duality certificate transported back. -/
+def DependencyEdge.unrename {σ : Signature}
+    (Φ : RawConstellation σ) (A : Bool → Nat → Prop)
+    (ρ : Nat → VariablePermutation)
+    (e : DependencyEdge (renameRawConstellation ρ Φ) A) :
+    DependencyEdge Φ A :=
+  { source := e.source
+    target := e.target
+    left := e.left.unrename Φ ρ
+    right := e.right.unrename Φ ρ
+    dual := by
+      change Dual A
+        (Term.rename (ρ e.source).backward e.left.value)
+        (Term.rename (ρ e.target).backward e.right.value)
+      exact dual_rename A e.left.value e.right.value
+        (ρ e.source).symm (ρ e.target).symm e.dual }
+
 /-- An independently defined graph homomorphism remains one when every
     source star changes its raw variable names bijectively. -/
 def GraphHomomorphism.rename {σ : Signature}
