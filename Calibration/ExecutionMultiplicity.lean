@@ -11,6 +11,8 @@ for the ray-injective execution (`RayInjectiveCorrectSaturatedDiagram`):
   each `[−c(X)]` (`rayInjectiveSaturated_iff`, `classesIsoBool`);
 - they are distinct classes, since diagrams keep the constellation indices of
   their stars (`distinctDiagramClasses`);
+- each has a presentation, with its principal unifier given explicitly
+  (`presentation_exists`);
 - each has output `[X]`, up to a variant (one shared renaming and reindexing,
   `OutputVariant`), whatever presentation is chosen (`output_variant_X`).
 
@@ -904,6 +906,13 @@ theorem canonical_output_equivalent (first : Bool) :
     rfl
   · exact hout.symm
 
+/-- Every class has a presentation, with its principal unifier given
+explicitly, so no MGU hypothesis is needed for this constellation. -/
+theorem presentation_exists (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) :
+    Nonempty d.Presentation := by
+  obtain ⟨b, rfl⟩ : ∃ b, correctSaturated b = d := ⟨_, classesIsoBool.rightInv d⟩
+  exact ⟨canonicalPresentation b⟩
+
 /-- **Each class has output `[X]`**, up to a variant, whatever presentation is
 chosen. -/
 theorem output_variant_X (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C)
@@ -913,12 +922,16 @@ theorem output_variant_X (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw
     (canonical_output_equivalent b)).variant
 
 /-- **Thesis §52.3, for the ray-injective execution.**
-`[X, +c(X)] + [−c(X)] + [−c(X)]` has exactly two correct saturated classes, and
-each has output `[X]` up to a variant: `[X]` occurs twice. -/
+`[X, +c(X)] + [−c(X)] + [−c(X)]` has exactly two correct saturated classes. Each
+has a presentation, with no MGU hypothesis, and the output of every
+presentation is `[X]` up to a variant: `[X]` occurs twice. The outputs are
+scoped families; equality of `RawStar`s waits for the reification of outputs
+(#135). -/
 theorem printed_example :
     Nonempty (IndexIso Bool (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C)) ∧
+    (∀ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C, Nonempty d.Presentation) ∧
     ∀ (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) (P : d.Presentation),
       OutputVariant P.output starX :=
-  ⟨⟨classesIsoBool⟩, output_variant_X⟩
+  ⟨⟨classesIsoBool⟩, presentation_exists, output_variant_X⟩
 
 end TranscendentalSyntax.SourceStellar.ExecutionMultiplicity
