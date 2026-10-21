@@ -54,3 +54,4 @@ import TranscendentalSyntax.ProofStructures
 import TranscendentalSyntax.ProofStructureVehicle
 import TranscendentalSyntax.ProofStructureReduction
 import TranscendentalSyntax.DiagramCodes
+import TranscendentalSyntax.ExecutionConstellation
