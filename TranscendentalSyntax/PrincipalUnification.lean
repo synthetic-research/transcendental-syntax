@@ -37,6 +37,89 @@ theorem ScopedTerm.subst_comp {σ : Signature} {ι : Type}
       funext i
       exact ih i
 
+/-- An explicit *heterogeneous* substitution: unlike ordinary
+ScopedTerm.subst, its input variables belong to V while its output
+terms belong to W. This is necessary when an original diagram and
+its contracted residual have differently sized vertex supplies. -/
+def ScopedTerm.substAcross {σ : Signature} {V W : Type}
+    (η : V → Nat → ScopedTerm σ W) : ScopedTerm σ V → ScopedTerm σ W
+  | .var v x => η v x
+  | .app head args => .app head (fun i => substAcross η (args i))
+
+/-- Applying a cross-scope substitution after an old-scope
+endomorphism gives the same result as composing each variable image.
+The intermediate substitution *must* remain old-scoped. -/
+theorem ScopedTerm.substAcross_comp
+    {σ : Signature} {V W : Type} (u : V → Nat → ScopedTerm σ V)
+    (η : V → Nat → ScopedTerm σ W)
+    (t : ScopedTerm σ V) :
+    substAcross η (ScopedTerm.subst u t) =
+    substAcross (fun v x => substAcross η (u v x)) t := by
+  induction t with
+  | var v x => rfl
+  | app head args ih =>
+      change ScopedTerm.app head
+        (fun i => substAcross η (ScopedTerm.subst u (args i))) =
+        ScopedTerm.app head
+          (fun i => substAcross (fun v x => substAcross η (u v x)) (args i))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- When the external observer chooses precisely the source's own
+vertex scope, heterogeneous substitution specializes to ordinary
+source substitution. No quotient or scope identification is hidden
+in the new observation interface. -/
+theorem ScopedTerm.substAcross_sameScope
+    {σ : Signature} {V : Type}
+    (η : V → Nat → ScopedTerm σ V)
+    (t : ScopedTerm σ V) :
+    ScopedTerm.substAcross η t = ScopedTerm.subst η t := by
+  induction t with
+  | var v x => rfl
+  | app head args ih =>
+      change ScopedTerm.app head
+          (fun i => ScopedTerm.substAcross η (args i)) =
+        ScopedTerm.app head
+          (fun i => ScopedTerm.subst η (args i))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- Two cross-scope substitutions in a row are one, whose variable images
+are substituted. -/
+theorem ScopedTerm.substAcross_substAcross
+    {σ : Signature} {U V W : Type}
+    (μ : U → Nat → ScopedTerm σ V) (η : V → Nat → ScopedTerm σ W)
+    (t : ScopedTerm σ U) :
+    ScopedTerm.substAcross η (ScopedTerm.substAcross μ t) =
+      ScopedTerm.substAcross (fun u x => ScopedTerm.substAcross η (μ u x)) t := by
+  induction t with
+  | var u x => rfl
+  | app head args ih =>
+      change ScopedTerm.app head
+          (fun i => ScopedTerm.substAcross η (ScopedTerm.substAcross μ (args i))) =
+        ScopedTerm.app head
+          (fun i => ScopedTerm.substAcross
+            (fun u x => ScopedTerm.substAcross η (μ u x)) (args i))
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
+/-- Substituting every variable by itself changes nothing. -/
+theorem ScopedTerm.substAcross_var {σ : Signature} {V : Type}
+    (t : ScopedTerm σ V) :
+    ScopedTerm.substAcross (fun v x => ScopedTerm.var v x) t = t := by
+  induction t with
+  | var v x => rfl
+  | app head args ih =>
+      change ScopedTerm.app head
+          (fun i => ScopedTerm.substAcross (fun v x => ScopedTerm.var v x) (args i)) =
+        ScopedTerm.app head args
+      apply congrArg (ScopedTerm.app head)
+      funext i
+      exact ih i
+
 /-- The factorisation condition used by the word *principal*: every
 unifier of q is an instance of this one. No algorithm is assumed. -/
 structure ScopedEquation.PrincipalUnifier {σ : Signature} {ι : Type}
