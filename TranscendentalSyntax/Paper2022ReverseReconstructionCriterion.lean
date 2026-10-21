@@ -84,12 +84,12 @@ theorem DiagramOver.paper2022Principal_reverseInstance_of_reconstruction
       ScopedTerm.substAcross β (δ.freeRayTerm p) =
       (δ.contractEdge
         hi ho hc e₀ u).freeRayTerm
-        ((δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p)) :
+        ((δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p)) :
     ∃ μ : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount →
         Nat → ScopedTerm σ
           (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-        let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+        let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
         ScopedTerm.subst μ
           (δ.paper2022OldReembed e₀
             ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
@@ -120,7 +120,7 @@ theorem DiagramOver.paper2022Principal_reverseInstance_of_reconstruction
     fun w x => ScopedTerm.substAcross θpost (δ.paper2022ScopeBack e₀ u w x)
   refine ⟨μ, ?_⟩
   intro p
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   have hfact := hθ (δ.freeRayTerm p)
   have hcomp (t : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
       ScopedTerm.substAcross θpost t =
@@ -180,12 +180,12 @@ theorem DiagramOver.paper2022Principal_reverseInstance_of_actualised_reconstruct
     (hβActual : ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
       ScopedTerm.substAcross β (δ.freeRayTerm p) =
         ν.actualisation
-          ((δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p)) :
+          ((δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p)) :
     ∃ μ : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount →
         Nat → ScopedTerm σ
           (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-        let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+        let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
         ScopedTerm.subst μ
           (δ.paper2022OldReembed e₀
             ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
@@ -212,7 +212,7 @@ theorem DiagramOver.paper2022Principal_reverseInstance_of_actualised_reconstruct
     fun w x => ScopedTerm.substAcross θ (δ.paper2022ScopeBack e₀ u w x)
   refine ⟨μ, ?_⟩
   intro p
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   change ScopedTerm.subst μ
       (δ.paper2022OldReembed e₀ (oldWhole.actualisation p)) =
     ν.actualisation q

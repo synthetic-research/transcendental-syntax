@@ -81,7 +81,7 @@ theorem DiagramOver.ContractionStep.externalJoint_iff
         Nat → ScopedTerm σ W,
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
         ScopedTerm.substAcross ξ
-          (ν.actualisation (s.freePortIso.forward p)) = goal p) ↔
+          (ν.actualisation (s.freePortBijection.forward p)) = goal p) ↔
       old.ExternalJoint goal := by
   have hA := δ.paper2022Principal_externalJointBehaviour_iff_source
     s.ready.rayInjective s.ready.prefixOnly s.ready.correct

@@ -88,7 +88,7 @@ def DiagramOver.originalFreePort
 /-- Exact occurrence-indexed preservation of every free ray under
 deletion and contraction of any one selected graph edge, including
 selected self-loops and untouched repeated source-star occurrences. -/
-def DiagramOver.contractedFreePortIso
+def DiagramOver.contractedFreePortBijection
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
     IndexBijection
@@ -104,7 +104,7 @@ def DiagramOver.contractedFreePortIso
     intro p
     apply Subtype.ext
     apply Subtype.ext
-    exact (δ.contractedPortIso e₀).rightInv p.val.val
+    exact (δ.contractedPortBijection e₀).rightInv p.val.val
 
 /-- Read a source ray from the original raw star indexed by the port's
 specific *old occurrence* and position, retaining its full colours and
@@ -839,7 +839,7 @@ the CONTRACTED OCCURRENCE CARRIER. It does not claim that a post-fusion
 source constellation and dependency-edge map always exist.
 
 Previous proofs separately established:
-- contractedFreePortIso : original free occurrences <-> contracted free
+- contractedFreePortBijection : original free occurrences <-> contracted free
   occurrences, including self-loops and repeated source templates;
 - contractedFreeSourceRay_eq : coloured source ray term is unchanged
   on a transported free occurrence in original vertex scopes;
@@ -881,7 +881,7 @@ theorem DiagramOver.contractedFreePort_afterEquationFusion
         (δ.contractedSourceRay e₀ p.val)) := by
   let old := δ.originalFreePort e₀ p
   have hback : δ.transportFreePort e₀ old = p :=
-    (δ.contractedFreePortIso e₀).rightInv p
+    (δ.contractedFreePortBijection e₀).rightInv p
   have hterm := δ.contractedFreeSourceRay_eq e₀ old
   rw [hback] at hterm
   rw [hterm]
@@ -920,16 +920,16 @@ theorem DiagramOver.contractedFreePort_no_loss_no_duplication
        ∃ p, δ.transportFreePort e₀ p = q) := by
   constructor
   · intro p q h
-    have hh := congrArg (δ.contractedFreePortIso e₀).backward h
+    have hh := congrArg (δ.contractedFreePortBijection e₀).backward h
     calc
-      p = (δ.contractedFreePortIso e₀).backward
-          (δ.transportFreePort e₀ p) := ((δ.contractedFreePortIso e₀).leftInv p).symm
-      _ = (δ.contractedFreePortIso e₀).backward
+      p = (δ.contractedFreePortBijection e₀).backward
+          (δ.transportFreePort e₀ p) := ((δ.contractedFreePortBijection e₀).leftInv p).symm
+      _ = (δ.contractedFreePortBijection e₀).backward
           (δ.transportFreePort e₀ q) := hh
-      _ = q := (δ.contractedFreePortIso e₀).leftInv q
+      _ = q := (δ.contractedFreePortBijection e₀).leftInv q
   · intro q
     exact ⟨δ.originalFreePort e₀ q,
-      (δ.contractedFreePortIso e₀).rightInv q⟩
+      (δ.contractedFreePortBijection e₀).rightInv q⟩
 
 end TranscendentalSyntax.SourceStellar
 
