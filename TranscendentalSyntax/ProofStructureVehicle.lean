@@ -1,3 +1,4 @@
+import TranscendentalSyntax.ConstellationUnion
 import TranscendentalSyntax.ProofStructures
 import TranscendentalSyntax.Syntax
 
@@ -26,7 +27,8 @@ does not exclude but Remark 4.7's inductive reading does.
 the cuts one star `[−c.p_{e⃖}(X), −c.p_{e⃗}(X)]` for each cut, its two rays sharing
 the variable `X`. Stars are indexed by the positions of their links in the link
 lists, so equal links stay distinct stars. The disjoint union `⊎`
-(`RawConstellation.disjointUnion`) interleaves two constellations' indices.
+(`RawConstellation.disjointUnion`, in `ConstellationUnion`) interleaves two
+constellations' indices.
 
 Adapted from #65 (Track C2), which kept addresses and stars as abstract data;
 here they are terms and constellations of the stellar syntax. Not here: Lemma
@@ -108,17 +110,6 @@ def coloured (positive : Bool) (t : Term signature) : Term signature :=
 /-- The star `[t, u]`. -/
 def binaryStar (t u : Term signature) : RawStar signature :=
   ⟨2, fun i => if i.val = 0 then t else u⟩
-
-/-- A list of stars as a constellation, indexed by their positions in the list. -/
-def _root_.TranscendentalSyntax.SourceStellar.RawConstellation.ofList {σ : Signature}
-    (stars : List (RawStar σ)) : RawConstellation σ :=
-  fun i => stars[i]?
-
-/-- The **disjoint union** `Φ ⊎ Ψ` of two constellations, interleaving their
-indices. -/
-def _root_.TranscendentalSyntax.SourceStellar.RawConstellation.disjointUnion {σ : Signature}
-    (Φ Ψ : RawConstellation σ) : RawConstellation σ :=
-  fun k => if k % 2 = 0 then Φ (k / 2) else Ψ (k / 2)
 
 namespace ProofStructure
 

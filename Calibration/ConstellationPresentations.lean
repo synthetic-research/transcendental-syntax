@@ -1,4 +1,5 @@
 import TranscendentalSyntax.AcyclicConstellation
+import TranscendentalSyntax.ConstellationUnion
 import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.ExactConstellations
 import TranscendentalSyntax.PresentationActualisation
@@ -12,6 +13,11 @@ A calibration of `RawConstellation.PresentationEquiv` (#135, gate 1), on the two
 ground stars `a = [+c]` and `b = [−c]`:
 - **Occurrences can be reindexed.** `[a] + [b]` and `[b] + [a]` are equivalent
   presentations (`swap_equivalent`) of different constellations (`swap_ne`).
+- **Unions.** `[a] + [b]` is the union `[a] ⊎ [b]`, and `[b] + [a]` is
+  `[b] ⊎ [a]` (`ab_eq_union`, `ba_eq_union`), so the swap above is an instance
+  of the union's commutativity (`union_comm_equivalent`). The union keeps equal
+  stars apart: `[a] + [a]` is `[a] ⊎ [a]` (`aa_eq_union`), not equivalent to `[a]`
+  (`union_duplicate_not_equivalent`).
 - **Duplicates are kept.** `[a] + [a]` is not equivalent to `[a]`
   (`duplicate_not_equivalent`): an equivalence matches occurrences one to one,
   so the multiplicity that thesis §52.3 counts is preserved.
@@ -20,7 +26,8 @@ ground stars `a = [+c]` and `b = [−c]`:
 - **One permutation serves the whole star.** `[+p(X), −q(X)]` is a variant of
   `[−q(Z), +p(Z)]` (`sharedVariantMap`), but not of `[−q(Z), +p(W)]`
   (`shared_not_variant_unshared`): the variables shared between rays are kept.
-- **The empty star is an occurrence** (`emptyStar_not_equivalent`).
+- **The empty star is an occurrence** (`emptyStar_not_equivalent`), and a union
+  keeps it (`union_emptyStar_not_equivalent`).
 - **Diagrams are transported.** The link `[a] — [b]`, transported along the swap
   of occurrences, exchanges its ends' labels (`link_transport_labels`) and stays
   ray-injective (`link_transport_rayInjective`).
@@ -176,6 +183,51 @@ theorem duplicate_not_equivalent : ¬ aa.PresentationEquivalent a₀ := by
   have h' := congrArg e.occurrence.backward h
   rw [e.occurrence.leftInv, e.occurrence.leftInv] at h'
   exact absurd (congrArg Subtype.val h') (by decide)
+
+/-! ## Unions -/
+
+/-- `[b]`. -/
+def b₀ : RawConstellation σ := fun i => if i = 0 then some b else none
+
+/-- **`[a] + [b]` is the union `[a] ⊎ [b]`**: `[a]` at `0`, `[b]` at `1`. -/
+theorem ab_eq_union : ab = a₀.disjointUnion b₀ := by
+  funext k
+  match k with
+  | 0 => rfl
+  | 1 => rfl
+  | n + 2 =>
+      by_cases h : (n + 2) % 2 = 0 <;>
+        simp [ab, a₀, b₀, RawConstellation.disjointUnion, h]
+
+/-- **`[b] + [a]` is the union `[b] ⊎ [a]`.** -/
+theorem ba_eq_union : ba = b₀.disjointUnion a₀ := by
+  funext k
+  match k with
+  | 0 => rfl
+  | 1 => rfl
+  | n + 2 =>
+      by_cases h : (n + 2) % 2 = 0 <;>
+        simp [ba, a₀, b₀, RawConstellation.disjointUnion, h]
+
+/-- **So the swap is the union's commutativity.** -/
+theorem union_comm_equivalent : ab.PresentationEquivalent ba := by
+  rw [ab_eq_union, ba_eq_union]
+  exact ⟨RawConstellation.disjointUnion_comm a₀ b₀⟩
+
+/-- **`[a] + [a]` is the union `[a] ⊎ [a]`.** -/
+theorem aa_eq_union : aa = a₀.disjointUnion a₀ := by
+  funext k
+  match k with
+  | 0 => rfl
+  | 1 => rfl
+  | n + 2 =>
+      by_cases h : (n + 2) % 2 = 0 <;>
+        simp [aa, a₀, RawConstellation.disjointUnion, h]
+
+/-- **The union keeps equal stars apart**: `[a] ⊎ [a]` is not equivalent to `[a]`. -/
+theorem union_duplicate_not_equivalent : ¬ (a₀.disjointUnion a₀).PresentationEquivalent a₀ := by
+  rw [← aa_eq_union]
+  exact duplicate_not_equivalent
 
 /-! ## Reindexing rays -/
 
@@ -361,6 +413,12 @@ theorem emptyStar_not_equivalent : ¬ emptyAt0.PresentationEquivalent noStars :=
   rintro ⟨e⟩
   have h := (e.occurrence.forward ⟨0, rfl⟩).property
   exact absurd h (by simp [noStars])
+
+/-- **A union keeps it**: `[] ⊎ ∅` is equivalent to `[]`, by the unit law, so it is
+not equivalent to the constellation with no star. -/
+theorem union_emptyStar_not_equivalent :
+    ¬ (emptyAt0.disjointUnion noStars).PresentationEquivalent noStars :=
+  fun ⟨e⟩ => emptyStar_not_equivalent ⟨(RawConstellation.disjointUnion_empty_right emptyAt0).symm.trans e⟩
 
 /-! ## Transporting a diagram -/
 
