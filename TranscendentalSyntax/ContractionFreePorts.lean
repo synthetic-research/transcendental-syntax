@@ -647,7 +647,7 @@ noncomputable def DiagramOver.contractEdgeFreePortIso
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    IndexIso
+    IndexBijection
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort
          (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph //

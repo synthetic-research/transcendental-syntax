@@ -59,7 +59,7 @@ noncomputable def Move.target {s : SourceStage σ A}
   principal := m.nextPrincipal
 
 noncomputable def Move.freePortIso {s : SourceStage σ A}
-    (m : s.Move) : IndexIso s.FreePorts m.target.FreePorts :=
+    (m : s.Move) : IndexBijection s.FreePorts m.target.FreePorts :=
   m.step.freePortIso
 
 theorem Move.edgeCount_lt {s : SourceStage σ A} (m : s.Move) :
@@ -138,11 +138,11 @@ theorem Move.exists_of_positive_edgeCount
 composite bijection on FREE RAY OCCURRENCES. The induction does not
 identify intermediate scoped variable types. -/
 inductive Reaches :
-    (s t : SourceStage σ A) → IndexIso s.FreePorts t.FreePorts → Prop where
+    (s t : SourceStage σ A) → IndexBijection s.FreePorts t.FreePorts → Prop where
   | refl (s : SourceStage σ A) :
-      Reaches s s (IndexIso.identity s.FreePorts)
+      Reaches s s (IndexBijection.identity s.FreePorts)
   | cons {s : SourceStage σ A} (m : s.Move) {t : SourceStage σ A}
-      {i : IndexIso m.target.FreePorts t.FreePorts}
+      {i : IndexBijection m.target.FreePorts t.FreePorts}
       (tail : Reaches m.target t i) :
       Reaches s t (m.freePortIso.trans i)
 
@@ -150,7 +150,7 @@ inductive Reaches :
 the joint external output observations, composed along its genuine
 occurrence-level free-port bijections. -/
 theorem Reaches.observes_iff
-    {s t : SourceStage σ A} {i : IndexIso s.FreePorts t.FreePorts}
+    {s t : SourceStage σ A} {i : IndexBijection s.FreePorts t.FreePorts}
     (h : s.Reaches t i) {W : Type}
     (goal : s.FreePorts → ScopedTerm σ W) :
     s.Observes goal ↔
@@ -176,17 +176,17 @@ theorem exists_terminal
     (hMGU : ∀ n : Nat,
       ScopedEquation.SingleEquationMGUExists σ (Fin n))
     (s : SourceStage σ A) :
-    ∃ (t : SourceStage σ A) (i : IndexIso s.FreePorts t.FreePorts),
+    ∃ (t : SourceStage σ A) (i : IndexBijection s.FreePorts t.FreePorts),
       s.Reaches t i ∧ t.edgeCount = 0 := by
   have ih : ∀ n : Nat, ∀ s : SourceStage σ A, s.edgeCount = n →
-      ∃ (t : SourceStage σ A) (i : IndexIso s.FreePorts t.FreePorts),
+      ∃ (t : SourceStage σ A) (i : IndexBijection s.FreePorts t.FreePorts),
         s.Reaches t i ∧ t.edgeCount = 0 := by
     intro n
     induction n using Nat.strongRecOn with
     | ind n smaller =>
       intro s hn
       by_cases hz : s.edgeCount = 0
-      · exact ⟨s, IndexIso.identity s.FreePorts, Reaches.refl s, hz⟩
+      · exact ⟨s, IndexBijection.identity s.FreePorts, Reaches.refl s, hz⟩
       · obtain ⟨m⟩ := Move.exists_of_positive_edgeCount s hMGU
           (Nat.pos_of_ne_zero hz)
         have hm : m.target.edgeCount < n := by

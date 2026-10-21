@@ -40,7 +40,7 @@ def trans {α β γ : Type}
     exact f.injective (g.injective h)
 
 def ofIso {α β : Type}
-    (f : IndexIso α β) : IndexEmbedding α β where
+    (f : IndexBijection α β) : IndexEmbedding α β where
   forward := f.forward
   injective := by
     intro a b h

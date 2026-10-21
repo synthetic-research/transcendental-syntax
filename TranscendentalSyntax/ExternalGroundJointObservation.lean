@@ -91,25 +91,6 @@ theorem DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff
       _ = target p := hη p
 
 
-/-- When the external observer chooses precisely the source's own
-vertex scope, heterogeneous substitution specializes to ordinary
-source substitution. No quotient or scope identification is hidden
-in the new observation interface. -/
-theorem ScopedTerm.substAcross_sameScope
-    {σ : Signature} {V : Type}
-    (η : V → Nat → ScopedTerm σ V)
-    (t : ScopedTerm σ V) :
-    ScopedTerm.substAcross η t = ScopedTerm.subst η t := by
-  induction t with
-  | var v x => rfl
-  | app head args ih =>
-      change ScopedTerm.app head
-          (fun i => ScopedTerm.substAcross η (args i)) =
-        ScopedTerm.app head
-          (fun i => ScopedTerm.subst η (args i))
-      apply congrArg (ScopedTerm.app head)
-      funext i
-      exact ih i
 
 /-- The heterogeneous definition is a CONSERVATIVE extension of
 the prior, verified #74 joint-observation predicate: choosing the

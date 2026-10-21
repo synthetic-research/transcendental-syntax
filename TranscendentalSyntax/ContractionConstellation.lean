@@ -40,8 +40,8 @@ variable {σ : Signature} {A : Bool → Nat → Prop}
 countable index universe and the nonzero new labels. This matters:
 we are not assuming that the old constellation has finite support or
 contains an unused natural number. -/
-def positiveSourceIndexIso :
-    IndexIso Nat {i : Nat // i ≠ 0} where
+def positiveSourceIndexBijection :
+    IndexBijection Nat {i : Nat // i ≠ 0} where
   forward := fun i => ⟨i + 1, by omega⟩
   backward := fun j => j.val - 1
   leftInv := by

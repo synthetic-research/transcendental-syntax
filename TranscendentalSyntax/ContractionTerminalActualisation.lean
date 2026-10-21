@@ -73,7 +73,7 @@ theorem exists_terminal_jointActualisation
       ScopedEquation.SingleEquationMGUExists σ (Fin n))
     (s : SourceStage σ A) :
     ∃ (t : SourceStage σ A)
-      (i : IndexIso s.FreePorts t.FreePorts),
+      (i : IndexBijection s.FreePorts t.FreePorts),
       t.edgeCount = 0 ∧
       ∀ {W : Type} (goal : s.FreePorts → ScopedTerm σ W),
         s.Observes goal ↔

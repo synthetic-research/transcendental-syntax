@@ -16,7 +16,7 @@ The previously checked `ContractionStarTerms.lean` constructs an index isomorphi
 
 ```
 delta.contractedFreePortIso(e0) :
-  IndexIso (FreeOccurrence(delta)) (ContractedFreeOccurrence(delta,e0))
+  IndexBijection (FreeOccurrence(delta)) (ContractedFreeOccurrence(delta,e0))
 ```
 
 It is valid whether `e0` connects distinct vertices or is a self-loop. It does not identify two positions because their ray terms, variable names, or source template labels agree. It transports the ORIGINAL ray occurrence and position.

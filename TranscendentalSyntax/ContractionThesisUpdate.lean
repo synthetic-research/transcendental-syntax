@@ -336,13 +336,13 @@ noncomputable def DiagramOver.thesisContractEdgeFreePortIso
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat} (hfresh : δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
-    IndexIso
+    IndexBijection
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort
          (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).diagram.presentation.graph //
        FreePort (δ.thesisContractEdge hi ho hc e₀ u hfresh hun) q} :=
   (δ.contractEdgeFreePortIso hi ho hc e₀ u).trans
-    ((IndexIso.identity _).subtypeIff _ _
+    ((IndexBijection.identity _).subtypeIff _ _
       (δ.thesisContractEdge_freePort_iff hi ho hc e₀ u hfresh hun))
 
 /-- The thesis's step leaves a diagram ready for another `contractEdge` step.
