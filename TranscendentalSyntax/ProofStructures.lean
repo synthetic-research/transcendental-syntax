@@ -19,7 +19,7 @@ distinct.
 **Cut elimination** follows Figure 21d. The ax/cut step contracts an axiom
 `Ax(v₀, v₁)` against a cut `(v₁, v₂)` only when `v₀ ≠ v₂`, the condition in the
 proof of ES2022 Lemma 4.18: a cut between the two conclusions of one axiom, the
-vicious circle, does not reduce. The ⊗/` step replaces a cut between a tensor
+vicious circle, does not reduce. The ⊗/⅋ step replaces a cut between a tensor
 and a par conclusion by two cuts on their premises.
 
 **Correctness** is the Danos–Regnier criterion: every switching graph is a
@@ -195,7 +195,7 @@ def reduceAxiom (p : ProofStructure n) (x u y v : Fin n) : ProofStructure n :=
     axioms := eraseUndirectedEdge (eraseUndirectedEdge p.axioms x u) y v ++ [(u, v)]
     cuts := eraseUndirectedEdge p.cuts x y }
 
-/-- The ⊗/` reduct: the cut between the conclusions of the tensor `t` and the par
+/-- The ⊗/⅋ reduct: the cut between the conclusions of the tensor `t` and the par
 `q` is removed, with both links and both conclusions, and their premises are cut
 left to left and right to right. -/
 def reduceTensorPar (p : ProofStructure n) (t q : BinaryLink n) : ProofStructure n :=
@@ -220,7 +220,7 @@ inductive CutStep : ProofStructure n → ProofStructure n → Prop where
       (hCut : ProofStructure.hasUndirectedEdge p.cuts x y = true)
       (hCircle : u ≠ y) :
       CutStep p (p.reduceAxiom x u y v)
-  /-- ⊗/`: a cut between a tensor and a par conclusion becomes two cuts on their
+  /-- ⊗/⅋: a cut between a tensor and a par conclusion becomes two cuts on their
   premises. -/
   | tensorPar (p : ProofStructure n) (t q : BinaryLink n)
       (hWF : p.WellFormed = true)

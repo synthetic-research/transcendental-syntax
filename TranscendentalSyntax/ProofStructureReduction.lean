@@ -16,16 +16,16 @@ of its proof calls `S` "a new proof-structure".
 - **Every step keeps a typing** (`CutStep.wellTyped`), the typing that
   Figure 24's translation of sequent proofs gives (`ProofStructure.WellTyped`;
   Def 4.5 labels positions, and Def 4.6's proof-nets are such translations).
-- **On a well-typed structure the ⊗/` step keeps well-formedness**
+- **On a well-typed structure the ⊗/⅋ step keeps well-formedness**
   (`ProofStructure.reduceTensorPar_wellFormed`), so every step from a
   well-typed structure gives a well-formed one (`CutStep.wellFormed`). The two
   new cuts join dual formulas, and in a well-typed structure the formula at a
   position says which link introduces it.
 - **Every step keeps the conclusions** (`CutStep.conclusions`), in order.
 
-Without a typing, the ⊗/` step can break Def 4.1's constraint on cuts: it cuts
+Without a typing, the ⊗/⅋ step can break Def 4.1's constraint on cuts: it cuts
 the tensor's premises against the par's, whatever links introduce them
-(`Calibration.ProofStructureExamples.untypable₁_not_wellFormed`). So the ⊗/`
+(`Calibration.ProofStructureExamples.untypable₁_not_wellFormed`). So the ⊗/⅋
 reduct of an unlabelled proof-structure need not be a proof-structure, although
 Lemma 4.18 reads `R ↝ S` between proof-structures. The reduct of a well-typed
 one is, and the translations of sequent proofs (Figure 24), Def 4.6's
@@ -536,9 +536,9 @@ theorem reduceAxiom_wellFormed (p : ProofStructure n) (x u y v : Fin n)
     simp only [total]
     omega
 
-/-! ## The ⊗/` step -/
+/-! ## The ⊗/⅋ step -/
 
-/-- **On a well-typed structure, the ⊗/` step keeps well-formedness.** The cut
+/-- **On a well-typed structure, the ⊗/⅋ step keeps well-formedness.** The cut
 between the tensor's and the par's conclusions goes, with both links and both
 conclusions; the two new cuts join premises with dual formulas, and in a
 well-typed structure dual formulas sit at a par and a tensor conclusion, or at
@@ -741,7 +741,7 @@ end ProofStructure
 open ProofStructure in
 /-- **Every cut step keeps a typing**: the ax/cut step's new axiom joins the
 other ends of two axioms cut against each other, which carry an atom and its
-dual; the ⊗/` step's new cuts join the premises of a tensor and a par cut against
+dual; the ⊗/⅋ step's new cuts join the premises of a tensor and a par cut against
 each other, which carry dual formulas. -/
 theorem CutStep.wellTyped {p q : ProofStructure n} (h : CutStep p q) {label : Fin n → Formula}
     (hTyped : p.WellTyped label = true) : q.WellTyped label = true := by
@@ -790,7 +790,7 @@ theorem CutStep.wellTyped {p q : ProofStructure n} (h : CutStep p q) {label : Fi
 open ProofStructure in
 /-- **Every cut step from a well-typed structure gives a well-formed one**: the
 ax/cut step needs no typing (`ProofStructure.reduceAxiom_wellFormed`), and the
-⊗/` step needs it (`ProofStructure.reduceTensorPar_wellFormed`). -/
+⊗/⅋ step needs it (`ProofStructure.reduceTensorPar_wellFormed`). -/
 theorem CutStep.wellFormed {p q : ProofStructure n} (h : CutStep p q) {label : Fin n → Formula}
     (hTyped : p.WellTyped label = true) : q.WellFormed = true := by
   cases h with

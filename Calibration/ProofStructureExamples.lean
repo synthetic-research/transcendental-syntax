@@ -8,17 +8,19 @@ A calibration of `ProofStructures` and `ProofStructureVehicle`, with ES2022's
 own numbering of positions (position `0` is unused).
 
 - **Example 4.20, correct cut elimination.** `example420` has the axioms
-  `(1, 2)`, `(3, 4)` and `(5, 6)`, the par `7 = 1 ` 2`, the tensor `8 = 4 ⊗ 5`,
+  `(1, 2)`, `(3, 4)` and `(5, 6)`, the par `7 = 1 ⅋ 2`, the tensor `8 = 4 ⊗ 5`,
   and the cut `(7, 8)`. It is well typed, with conclusions `X₁` and `X₁⊥`
   (`example420_wellTyped`), and correct for MLL (`example420_correctMLL`): a
-  ⊗/` cut in an MLL proof-net. Its computational content is the one printed
-  (`example420_vehicle`, `example420_cuts`). One ⊗/` step and two ax/cut steps
+  ⊗/⅋ cut in an MLL proof-net. Its computational content is the one printed
+  (`example420_vehicle`, `example420_cuts`). One ⊗/⅋ step and two ax/cut steps
   (`example420_reduces`) reach the single axiom `(3, 6)`, keeping the conclusions
-  `3` and `6` (`example420_normal`).
+  `3` and `6` (`example420_normal`). Each step keeps the structure well formed
+  and typed by the same labelling, as the general theorems say
+  (`example420_steps_typed`).
 - **Example 4.21, incorrect cut elimination.** `example421` has the axioms
-  `(1, 2)` and `(3, 4)`, the par `5 = 1 ` 3`, the tensor `6 = 2 ⊗ 4`, and the cut
+  `(1, 2)` and `(3, 4)`, the par `5 = 1 ⅋ 3`, the tensor `6 = 2 ⊗ 4`, and the cut
   `(5, 6)`. Its computational content is the one printed (`example421_vehicle`),
-  and it is not correct even for MLL+MIX (`example421_not_correctMIX`). Its ⊗/`
+  and it is not correct even for MLL+MIX (`example421_not_correctMIX`). Its ⊗/⅋
   step (`example421_step`) gives two axioms, each cut against itself: vicious
   circles. No cut step applies to them (`example421_irreducible`); the reduct that
   #65's cut step allowed is not even well formed (`viciousReduct_not_wellFormed`).
@@ -27,7 +29,7 @@ own numbering of positions (position `0` is unused).
 - **Cut elimination needs the typing.** `untypable` is well formed
   (`untypable_wellFormed`), but no labelling types it
   (`untypable_not_wellTyped`): its cut joins the tensor `9 = 7 ⊗ 5` to the par
-  `10 = 8 ` 6`, whose left premise `8 = 2 ⊗ 4` is a tensor too. Its ⊗/` step
+  `10 = 8 ⅋ 6`, whose left premise `8 = 2 ⊗ 4` is a tensor too. Its ⊗/⅋ step
   (`untypable_step`) cuts `7` against `8`, two tensor conclusions, so the reduct
   breaks Def 4.1's constraint on cuts (`untypable₁_not_wellFormed`). From a
   well-typed structure, no step does (`CutStep.wellFormed`).
@@ -79,7 +81,7 @@ theorem example420_cuts :
     example420.cutConstellation =
       RawConstellation.ofList [binaryStar (ray false (7 : Fin 9) []) (ray false (8 : Fin 9) [])] := rfl
 
-/-- The ⊗/` step: the cuts `(4, 1)` and `(5, 2)` replace `(7, 8)`. -/
+/-- The ⊗/⅋ step: the cuts `(4, 1)` and `(5, 2)` replace `(7, 8)`. -/
 def example420₁ : ProofStructure 9 := example420.reduceTensorPar ⟨8, 4, 5⟩ ⟨7, 1, 2⟩
 
 /-- The first ax/cut step: the cut `(4, 1)` contracts, giving the axiom `(2, 3)`. -/
@@ -95,6 +97,20 @@ theorem example420_reduces :
   ⟨.tensorPar _ _ _ (by decide) (by decide) (by decide) (by decide),
     .axiomCut _ 1 2 4 3 (by decide) (by decide) (by decide) (by decide) (by decide),
     .axiomCut _ 2 3 5 6 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+
+/-- **Each step keeps the structure well formed and well typed, and keeps its
+conclusions** (`CutStep.wellFormed`, `CutStep.wellTyped`, `CutStep.conclusions`):
+the positive side of `untypable`'s failure, starting with a typed ⊗/⅋ step. -/
+theorem example420_steps_typed :
+    example420₁.WellFormed = true ∧ example420₁.WellTyped label420 = true ∧
+      example420₂.WellFormed = true ∧ example420₂.WellTyped label420 = true ∧
+      example420₃.WellFormed = true ∧ example420₃.WellTyped label420 = true ∧
+      example420₃.conclusions = example420.conclusions := by
+  obtain ⟨s₁, s₂, s₃⟩ := example420_reduces
+  have t₁ := s₁.wellTyped example420_wellTyped
+  have t₂ := s₂.wellTyped t₁
+  exact ⟨s₁.wellFormed example420_wellTyped, t₁, s₂.wellFormed t₁, t₂, s₃.wellFormed t₂,
+    s₃.wellTyped t₂, (s₃.conclusions.trans s₂.conclusions).trans s₁.conclusions⟩
 
 /-- **They end at the axiom `(3, 6)`**, with no cut, the conclusions `3` and `6`
 kept, and an MLL proof-net. -/
@@ -123,7 +139,7 @@ theorem example421_vehicle :
 /-- **Example 4.21 is not correct**, even for MLL+MIX: a switching has a cycle. -/
 theorem example421_not_correctMIX : example421.CorrectMIX = false := by decide
 
-/-- Its ⊗/` reduct: two axioms, each cut against itself. -/
+/-- Its ⊗/⅋ reduct: two axioms, each cut against itself. -/
 def example421₁ : ProofStructure 7 := example421.reduceTensorPar ⟨6, 2, 4⟩ ⟨5, 1, 3⟩
 
 theorem example421_step : CutStep example421 example421₁ :=
@@ -167,7 +183,7 @@ theorem mix_only : mixOnly.CorrectMIX = true ∧ mixOnly.CorrectMLL = false := b
 
 /-- A well-formed structure that no labelling types: the axioms `(1, 2)`, `(3, 4)`
 and `(5, 6)`, the tensors `7 = 1 ⊗ 3`, `8 = 2 ⊗ 4` and `9 = 7 ⊗ 5`, the par
-`10 = 8 ` 6`, and the cut `(9, 10)`. -/
+`10 = 8 ⅋ 6`, and the cut `(9, 10)`. -/
 def untypable : ProofStructure 11 where
   live := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   axioms := [(1, 2), (3, 4), (5, 6)]
@@ -197,7 +213,7 @@ theorem untypable_not_wellTyped (label : Fin 11 → Formula) :
       rw [h8, h7] at h87
       cases h87
 
-/-- Its ⊗/` reduct: the cuts `(7, 8)` and `(5, 6)` replace `(9, 10)`. -/
+/-- Its ⊗/⅋ reduct: the cuts `(7, 8)` and `(5, 6)` replace `(9, 10)`. -/
 def untypable₁ : ProofStructure 11 := untypable.reduceTensorPar ⟨9, 7, 5⟩ ⟨10, 8, 6⟩
 
 theorem untypable_step : CutStep untypable untypable₁ :=
