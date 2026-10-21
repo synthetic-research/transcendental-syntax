@@ -641,8 +641,9 @@ theorem distinctTemplateFan_robust_fusion_obstruction :
 
 /-! ## ES2022 Lemma 3.13
 
-The constellation `[+c] + [−c]` is exact (ES2022 Def 3.9): every ray's
-underlying term is `c`. So every diagram over it is correct
+This constellation has `[+c]` at index `0` and `[−c]` at every other index, so
+countably many occurrences of `[−c]`; the counterexample below uses only indices
+`0` and `1`. It is exact (ES2022 Def 3.9): every ray's underlying term is `c`. So every diagram over it is correct
 (`DiagramOver.correct2022_of_exact`). Lemma 3.13's printed statement,
 `Diags_A(Φ) = CSatDiags_A(Φ)`, also says that every diagram is saturated, and
 that fails here: the one-vertex diagram `[+c]` extends to the base diagram. -/

@@ -24,8 +24,10 @@ Source scope:
   representatives; the skeleton condition does not.
 - **What Lemma 3.13 states** is more than its proof shows. Taken literally,
   `Diags_A(Φ) = CSatDiags_A(Φ)` says every diagram is also saturated, which
-  fails: in the exact constellation `[+c] + [−c]`, the one-vertex diagram `[+c]`
-  is correct but not saturated (`SaturationExamples.lemma3_13_statement_fails`).
+  fails. In the exact constellation with `[+c]` at index `0` and `[−c]` at every
+  other index, the one-vertex diagram `[+c]` is correct but not saturated: it
+  extends to the diagram linking it to the `[−c]` at index `1`
+  (`SaturationExamples.lemma3_13_statement_fails`).
   The result here is the proof's content: every diagram is correct (ES2022
   Def 2.23).
 -/
