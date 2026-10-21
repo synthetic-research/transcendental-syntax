@@ -88,6 +88,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | ES2022 Def 2.16 (graphs up to renaming); thesis §49.20 | `DiagramIsomorphism`, `DiagramClass` (`DiagramIdentity`); `DiagramOverIsomorphism` (`DiagramQuotient`) | Defined. Graphs are undirected, so an isomorphism may reverse an edge. |
 | ES2022 Notation 2.18; ES2020 Notation 19; thesis §49.21 | `FreePort`, `DiagramClosed`, `SourceDiagram.closed` (`FreeRays`) | Defined per occurrence and ray position. The printed reading, indexed by template, merges the free rays of repeated occurrences, whose values can differ (`RepeatedOccurrenceFreeRays`). |
 | ES2022 Def 2.19, Prop 2.20; ES2020 Def 23; thesis §§49.23–49.24 | `SourceExtension`, `sourceExtension_preorder`, `StructurallySaturated` (`DiagramExtension`) | Prop 2.20 proved. What saturation means depends on the reading (§3). |
+| ES2022 Def 3.9 (acyclic), Lemma 3.11 (its first step); ES2020 Def 18 | `DependencyDart`, `DependencyWalk`, `DependencyAcyclic`, `DiagramOver.vertex_injective_of_acyclic` (`AcyclicConstellation`); `ForestImmersion.acyclic`, `ForestImmersion.sharedRay_not_injective`, `ForestImmersion.repeated_not_acyclic` (`Calibration`) | Proved, from #124's forest immersion lemma: over a raw constellation whose dependency graph is acyclic, every ray-injective diagram is injective on its vertices. Acyclic means no closed non-backtracking walk of positive length, the standard equivalent of having no cycle when loops and parallel links count; that equivalence is not formalised. Both hypotheses are needed: an occurrence-simple diagram over a forest can share a ray and repeat a star, and parallel links let a ray-injective diagram repeat one. The rest of Lemma 3.11, finitely many correct saturated diagrams, is not formalised. |
 
 ### Equations, correctness and actualisation
 
@@ -127,6 +128,7 @@ These hypotheses restrict the domain. Ray-injectivity is the condition of ES2020
 | ES2022 Thm 2.25; thesis §49.38 | `ContractionStage`, `ContractionStage.Reaches`, `ContractionStage.Reaches.actualisation`, `ContractionStage.Reaches.actualisation_of_terminal`, `ContractionStage.contraction_reaches_actualisation` (`ContractionSequence`); `ContractionStage.contraction_reaches_actualisation_certified` (bridge); `DiagramOver.contractEdge_one_edge_actualisation` (`ContractionPrincipalSolution`); `DiagramOver.TwoStepContraction.ground_actualisation_cross_order` (`ContractionGroundValues`) | Proved on the same inputs, for the nondeleting step. Every sequence of steps that removes every edge, in any order, has one step per edge and ends at one vertex, whose free rays are the actualisation up to equivalence along the composite free-port bijection. Such a sequence exists assuming `SingleEquationMGUExists`, and for every signature in the bridge. The principal solutions at each stage are part of the sequence. `Calibration.ContractionRun` runs both steps of a three-vertex diagram (#140, from draft #107). `Calibration.TwoPlusTwo` checks ES2022 Example 2.9 (Figures 11(b) and 14): every solution sends `R` to `4`, every principal actualisation is `[4]`, and every contraction sequence ends at `[4]` (#141, from drafts #113 and #126). |
 | Thesis §§49.35–49.36 (termination and confluence of contraction) | `DiagramOver.contractEdge_edgeCount_lt`; `DiagramOver.objectiveTwoOrders_exist` (`ContractionTwoStep`); `EquationOrderIndependence.any_two_first_choices_coherent`, `DiagramOver.sourceEquationOrders_actualisations_coherent` (`EquationOrderIndependence`) | Partly proved: <ul><li>each step removes an edge;</li><li>two steps can be taken in either order, with a free-port bijection between the results, assuming `SingleEquationMGUExists`;</li><li>for the equations alone, any solving order gives results that are instances of each other.</li></ul> Open: confluence in general. |
 | ES2022 Def 3.9 and the proof of Lemma 3.13 (exact edges); the step of Def 2.22 | `ScopedEquation.variableValued_solution_iff_skeleton`, `ScopedEquation.PrincipalUnifier.variableValued_of_solution`, `DiagramOver.variableValued_of_exactEdge`, `DiagramOver.contractEdge_forward_variableForm`, `DiagramOver.contractEdge_forward_variableSkeleton`, `DiagramOver.TwoStepContraction.variableSkeleton_crossOrder` (`ContractionVariableForm`); `RepeatedLeafVariableForm` (`Calibration`) | Proved. Under variable-valued principal unifiers, a step keeps bare-variable free rays bare and every free ray's skeleton. At an exact edge every principal unifier is variable-valued, the per-edge content of the remark in Lemma 3.13's proof that "the solution must always be a renaming", in Notation 2.4's sense of variables to variables. That is not a bijective renaming, since it need not be injective. Exactness of whole constellations, and Lemma 3.13 itself (`Diags_A(Φ) = CSatDiags_A(Φ)`), are not formalised. The two-order statement is conditional on variable-valued unifiers in both orders and concerns skeletons only, not shared variables. |
+| ES2022 Def 3.9 and Lemma 3.13 (exact constellations) | `RawConstellation.Exact`, `DiagramOver.correct2022_of_skeletons`, `DiagramOver.correct2022_of_exact` (`ExactConstellations`); `SaturationExamples.exact`, `SaturationExamples.lemma3_13_statement_fails` (`Calibration`) | Proved: every diagram over an exact constellation is correct, which is what Lemma 3.13's proof shows. More generally, so is every diagram whose equations have two sides with the same skeleton, which does not depend on the stars' representatives. Exactness is stated on a raw presentation, as Def 3.9 reads literally. The printed statement `Diags_A(Φ) = CSatDiags_A(Φ)` also claims saturation, which fails: in `SaturationExamples`' exact constellation, with `[+c]` at index 0 and `[−c]` at every other index, the one-vertex diagram `[+c]` is correct but not saturated. The counterexample uses only indices 0 and 1. |
 
 ### Observations
 
@@ -220,6 +222,7 @@ There is one row per module, grouped by responsibility.
 | `Extension` | P | main | `DiagramExtension` (2) |  |
 | `PermissiveSaturation` | P | main | — |  |
 | `RayInjectiveSaturation` | P | main | — |  |
+| `AcyclicConstellation` | P | — | — | new in #151: ES2022 Def 3.9's acyclicity and the first step of Lemma 3.11, from #124 |
 
 ### Equations, correctness and actualisation
 
@@ -343,6 +346,7 @@ There is one row per module, grouped by responsibility.
 | `ContractionActualisation` | P | — | — | new in #139: §49.37's invariance for ES2022's nondeleting step, from #68 |
 | `ContractionSequence` | P | — | — | new in #140: ES2022 Thm 2.25 and thesis §49.38 for the step, from #107 |
 | `ContractionVariableForm` | P | — | — | new in #149: the step keeps bare-variable free rays under variable-valued unifiers, from #77 |
+| `ExactConstellations` | P | — | — | new in #150: ES2022 Def 3.9's exactness, and Lemma 3.13's content (every diagram correct) |
 
 ### Occurrence-expanded residual
 
@@ -396,6 +400,7 @@ There is one row per module, grouped by responsibility.
 | `ContractionRun` | C | — | — | new in #140: both steps of a three-vertex diagram, with a selected unifier that is not the identity (review of #139) |
 | `TwoPlusTwo` | C | — | — | new in #141: ES2022 Example 2.9, 2 + 2 = 4, from #113 and #126 |
 | `TemplateSimpleCensus` | C | — | — | new in #144: thesis §52.3 on the template-simple domain, one saturated class, from #67 and #120's method |
+| `ForestImmersion` | C | — | — | new in #151: the forest lemma on a forest, and why it needs both ray-injectivity and acyclicity |
 | `Paper2022OccurrenceExperiment` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6) |
 
 ### Experiments

@@ -7,6 +7,7 @@ import Calibration.DualitySubstitutionCounterexample
 import Calibration.Examples
 import Calibration.ExecutionMultiplicity
 import Calibration.ExternalOpenPairFixture
+import Calibration.ForestImmersion
 import Calibration.HyperexecutionSelectionGate
 import Calibration.MatchableVsExecutable
 import Calibration.OneEdgeSubjectiveDiagram
