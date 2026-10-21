@@ -77,6 +77,7 @@ TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
+Calibration.ConstellationPresentations	C
 Calibration.ContractionRun	C
 Calibration.ContractionSourceLabels	C
 Calibration.DerivedStageDiagram	C

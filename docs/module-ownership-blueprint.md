@@ -77,6 +77,7 @@ Each row names a source notion or claim, its canonical declarations with their m
 | ES2022 Defs 2.1–2.3, 2.6; thesis §§48.2, 48.7, 48.10, 48.14 | `Signature`, `Term`, `RawStar`, `RawConstellation` (`Syntax`) | Defined. Nested colours, any arity, and repeated rays and stars are all allowed. |
 | ES2022 Notation 2.4, Convention 2.5; thesis §48.12 | `AlphaEq`, `alphaSetoid`, `Constellation`, `quotientOfRaw` (`Syntax`); `quotientOfRaw_eq_iff_renaming` (`ConstellationIdentity`) | Defined, reading α-equivalence as bijective renaming. Read literally, the relation is not symmetric (`AlphaCounterexamples`). |
 | ES2022 Def 2.3 with Convention 2.5; thesis §§48.10, 48.13 (stars up to α and reindexing) | `RawStar.Variant`, `UnorderedAlphaStar`, `UnorderedAlphaStar.empty`, `RawStar.variant_iff_alphaEq` (`ConstellationIdentity`); `VariablePermutation.exists_extending` (`Syntax`) | Defined. Both sources index a star by an arbitrary finite set (the thesis writes it as an unordered sequence), and ⇓δ is indexed by free(δ), so the stars of different diagrams compare up to reindexing as well as α. Two raw stars are variants exactly when, after reindexing one, they are equal in `AlphaStar`. |
+| ES2022 Def 2.6 with Convention 2.5; thesis §48.14 (presentations of a constellation) | `RawStar.VariantMap`, `RawConstellation.Occurrence`, `RawConstellation.starAt`, `RawConstellation.PresentationEquiv` with `refl`, `symm`, `trans` and `rename`, `RawConstellation.PresentationEquivalent`, `RawConstellation.presentationEquivalent_of_quotient_eq`, `Constellation.PresentationEquivalent` (`ConstellationIdentity`); `ConstellationPresentations` (`Calibration`) | Defined (#135, gate 1): a bijection of the occurrences, and a variant map of the star at each, so the variables, the order of each star's rays and the indices of the occurrences can all change. Duplicates stay distinct occurrences. It is data, with identity, inverse and composition, and two raw presentations of one `Constellation` are equivalent. It is weaker than equality of constellations: `[a] + [b]` and `[b] + [a]` are equivalent but different. Transport of diagrams across it is gate 2. |
 
 ### Rays and diagrams
 
@@ -391,6 +392,7 @@ There is one row per module, grouped by responsibility.
 | `Paper2022TwoStepRepeatedFixture` | C | `Calibration` | — |  |
 | `ExternalOpenPairFixture` | C | `Calibration` | — | new in #91, split from `ExternalOpenPairObservations` |
 | `ExecutionMultiplicity` | C | — | — | new in #138: thesis §52.3's printed example, adapted from #67 |
+| `ConstellationPresentations` | C | — | — | new in #155: equivalent presentations of a constellation (#135, gate 1) |
 | `ContractionRun` | C | — | — | new in #140: both steps of a three-vertex diagram, with a selected unifier that is not the identity (review of #139) |
 | `TwoPlusTwo` | C | — | — | new in #141: ES2022 Example 2.9, 2 + 2 = 4, from #113 and #126 |
 | `TemplateSimpleCensus` | C | — | — | new in #144: thesis §52.3 on the template-simple domain, one saturated class, from #67 and #120's method |
