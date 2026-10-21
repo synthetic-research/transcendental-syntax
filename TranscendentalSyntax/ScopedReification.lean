@@ -127,4 +127,26 @@ theorem ScopedTerm.toSource_congr {σ : Signature} {ι : Type}
     (h : t = u) : t.toSource code = u.toSource code :=
   congrArg (ScopedTerm.toSource code) h
 
+namespace SourceDualDescent
+
+variable {σ : Signature}
+
+/-- Re-encoding a substituted scoped copy is a plain substitution
+instance of the original source term. -/
+theorem toSource_subst_fromTerm {ι : Type} (code : ScopeCode ι)
+    (θ : ι → Nat → ScopedTerm σ ι) (v : ι) (u : Term σ) :
+    (ScopedTerm.subst θ (ScopedTerm.fromTerm v u)).toSource code =
+      Term.subst (fun x => (θ v x).toSource code) u := by
+  induction u with
+  | var x => rfl
+  | app head args ih =>
+      change Term.app head
+          (fun i => (ScopedTerm.subst θ (ScopedTerm.fromTerm v (args i))).toSource code) =
+        Term.app head (fun i => Term.subst (fun x => (θ v x).toSource code) (args i))
+      apply congrArg (Term.app head)
+      funext i
+      exact ih i
+
+end SourceDualDescent
+
 end TranscendentalSyntax.SourceStellar
