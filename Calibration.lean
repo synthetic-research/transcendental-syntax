@@ -6,6 +6,7 @@ import Calibration.ContractionSourceLabels
 import Calibration.DerivedStageDiagram
 import Calibration.DualitySubstitutionCounterexample
 import Calibration.Examples
+import Calibration.ExactPresentations
 import Calibration.ExecutionMultiplicity
 import Calibration.ExternalOpenPairFixture
 import Calibration.ForestImmersion
@@ -16,6 +17,7 @@ import Calibration.OpenVariablePrincipalRepresentativeFixture
 import Calibration.Paper2022OccurrenceExperiment
 import Calibration.Paper2022TwoStepRepeatedFixture
 import Calibration.PrincipalDualityCounterexample
+import Calibration.ProofStructureExamples
 import Calibration.ReinsertedChainDiagram
 import Calibration.RepeatedLeafVariableForm
 import Calibration.RepeatedOccurrenceFreeRays

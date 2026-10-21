@@ -1,0 +1,283 @@
+/-!
+# MLL formulas and proof-structures
+
+ES2022 §4.1 and §4.3: multiplicative linear logic formulas (Figure 21a),
+proof-structures (Def 4.1), their conclusions and atoms (Notation 4.4), a
+typing of their positions (Def 4.5 and Figure 24), cut elimination
+(Figure 21d), and the Danos–Regnier criterion (Def 4.23 and the criterion
+stated after it).
+
+A proof-structure is a finite directed hypergraph on formula *positions*,
+`Fin n`, with axiom, tensor, par and cut links. As in Def 4.1 it is
+unlabelled: "only location matters". Formulas label positions in a separate
+layer (`ProofStructure.WellTyped`), the typing that the translation of sequent
+proofs (Figure 24) produces; Def 4.5 itself allows any labelling. Positions
+keep their identity: cut elimination removes the consumed positions from `live`
+without renumbering the others, and equal formulas at distinct positions stay
+distinct.
+
+**Cut elimination** follows Figure 21d. The ax/cut step contracts an axiom
+`Ax(v₀, v₁)` against a cut `(v₁, v₂)` only when `v₀ ≠ v₂`, the condition in the
+proof of ES2022 Lemma 4.18: a cut between the two conclusions of one axiom, the
+vicious circle, does not reduce. The ⊗/` step replaces a cut between a tensor
+and a par conclusion by two cuts on their premises.
+
+**Correctness** is the Danos–Regnier criterion: every switching graph is a
+tree (MLL) or a forest (MLL+MIX). That the proof-nets of Def 4.6, the
+translations of sequent proofs, are exactly these structures is the criterion's
+theorem, which is not proved here.
+
+Adapted from #65 (Track C1), whose structures were labelled only and whose cut
+step accepted the vicious circle. Not here: the sequent calculus and its
+translation (Figure 24), Lemma 4.18 and Theorem 4.19 (the execution simulates
+cut elimination), and the stellar interpretation of correctness (§4.3).
+-/
+
+namespace TranscendentalSyntax.MLL
+
+/-- **MLL formulas** (ES2022 Figure 21a): atoms `Xᵢ` and their negations, tensor
+and par. -/
+inductive Formula where
+  | atom (i : Nat)
+  | negAtom (i : Nat)
+  | tensor (a b : Formula)
+  | par (a b : Formula)
+  deriving DecidableEq, Repr
+
+namespace Formula
+
+/-- Linear negation, by involution and the De Morgan laws. -/
+def dual : Formula → Formula
+  | .atom i => .negAtom i
+  | .negAtom i => .atom i
+  | .tensor a b => .par (dual a) (dual b)
+  | .par a b => .tensor (dual a) (dual b)
+
+theorem dual_dual (a : Formula) : a.dual.dual = a := by
+  induction a with
+  | atom => rfl
+  | negAtom => rfl
+  | tensor a b iha ihb => simp only [dual, iha, ihb]
+  | par a b iha ihb => simp only [dual, iha, ihb]
+
+/-- An atom or a negated atom. -/
+def IsAtomic : Formula → Bool
+  | .atom _ | .negAtom _ => true
+  | _ => false
+
+end Formula
+
+/-- Two positions joined by a link: an axiom's two conclusions, or a cut's two
+sources. The link is undirected; the order is only how it is stored. -/
+abbrev Edge (n : Nat) := Fin n × Fin n
+
+/-- A tensor or par link: its conclusion and its left and right premises
+(ES2022 Convention 4.2). -/
+structure BinaryLink (n : Nat) where
+  principal : Fin n
+  left : Fin n
+  right : Fin n
+  deriving DecidableEq, Repr
+
+/-- A **proof-structure** (ES2022 Def 4.1) on the positions `Fin n`: the live
+positions, and the axiom, tensor, par and cut links. Links are kept in lists, so
+equal links stay distinct. -/
+structure ProofStructure (n : Nat) where
+  live : List (Fin n)
+  axioms : List (Edge n)
+  tensors : List (BinaryLink n)
+  pars : List (BinaryLink n)
+  cuts : List (Edge n)
+
+variable {n : Nat}
+
+namespace ProofStructure
+
+private def nodupB : List (Fin n) → Bool
+  | [] => true
+  | x :: xs => !xs.contains x && nodupB xs
+
+/-- How many times `v` is the target of a link: an end of an axiom, or the
+conclusion of a tensor or par link. -/
+def introCount (p : ProofStructure n) (v : Fin n) : Nat :=
+  p.axioms.foldl (fun k e => k + (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)) 0 +
+    (p.tensors.filter (fun l => l.principal == v)).length +
+    (p.pars.filter (fun l => l.principal == v)).length
+
+/-- How many times `v` is the source of a link: a premise of a tensor or par
+link, or an end of a cut. -/
+def useCount (p : ProofStructure n) (v : Fin n) : Nat :=
+  (p.tensors ++ p.pars).foldl
+      (fun k l => k + (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0)) 0 +
+    p.cuts.foldl (fun k e => k + (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)) 0
+
+/-- `v` is an **atom** (ES2022 Notation 4.4): a conclusion of an axiom. -/
+def IsAtom (p : ProofStructure n) (v : Fin n) : Bool :=
+  p.axioms.any (fun e => e.1 == v || e.2 == v)
+
+/-- `v` is the conclusion of a tensor link. -/
+def IsTensorConclusion (p : ProofStructure n) (v : Fin n) : Bool :=
+  p.tensors.any (fun l => l.principal == v)
+
+/-- `v` is the conclusion of a par link. -/
+def IsParConclusion (p : ProofStructure n) (v : Fin n) : Bool :=
+  p.pars.any (fun l => l.principal == v)
+
+/-- The constraints of **ES2022 Def 4.1**: every link joins live positions, each
+live position is the target of exactly one link and the source of at most one,
+and each cut joins the conclusion of a par link to that of a tensor link, or
+two atoms. -/
+def WellFormed (p : ProofStructure n) : Bool :=
+  nodupB p.live &&
+    p.axioms.all (fun e => p.live.contains e.1 && p.live.contains e.2) &&
+    (p.tensors ++ p.pars).all (fun l =>
+      p.live.contains l.principal && p.live.contains l.left && p.live.contains l.right) &&
+    p.cuts.all (fun e => p.live.contains e.1 && p.live.contains e.2 &&
+      ((p.IsParConclusion e.1 && p.IsTensorConclusion e.2) ||
+        (p.IsTensorConclusion e.1 && p.IsParConclusion e.2) ||
+        (p.IsAtom e.1 && p.IsAtom e.2))) &&
+    p.live.all (fun v => p.introCount v == 1 && decide (p.useCount v ≤ 1))
+
+/-- A labelling of the positions is **well typed**, as the translation of
+sequent proofs (ES2022 Figure 24) makes it: an axiom joins an atom to its
+negation, a tensor or par conclusion carries the connective of its premises, and
+a cut joins dual formulas. Def 4.5 itself allows any labelling. -/
+def WellTyped (p : ProofStructure n) (label : Fin n → Formula) : Bool :=
+  p.axioms.all (fun e => (label e.1).IsAtomic && label e.2 == (label e.1).dual) &&
+    p.tensors.all (fun l => label l.principal == .tensor (label l.left) (label l.right)) &&
+    p.pars.all (fun l => label l.principal == .par (label l.left) (label l.right)) &&
+    p.cuts.all (fun e => label e.2 == (label e.1).dual)
+
+/-- The **conclusions** (ES2022 Notation 4.4): the live positions that are the
+source of no link, in order. -/
+def conclusions (p : ProofStructure n) : List (Fin n) :=
+  p.live.filter (fun v => p.useCount v == 0)
+
+/-! ## Cut elimination -/
+
+/-- The link list has a link between `a` and `b`, in either order. -/
+def hasUndirectedEdge (es : List (Edge n)) (a b : Fin n) : Bool :=
+  es.contains (a, b) || es.contains (b, a)
+
+/-- Remove one link between `a` and `b`, in either order. -/
+def eraseUndirectedEdge (es : List (Edge n)) (a b : Fin n) : List (Edge n) :=
+  if es.contains (a, b) then es.erase (a, b) else es.erase (b, a)
+
+/-- The ax/cut reduct: the cut `(x, y)` and the axioms `Ax(x, u)` and `Ax(y, v)`
+are removed, with the positions `x` and `y`, and an axiom `Ax(u, v)` is added. -/
+def reduceAxiom (p : ProofStructure n) (x u y v : Fin n) : ProofStructure n :=
+  { p with
+    live := (p.live.erase x).erase y
+    axioms := eraseUndirectedEdge (eraseUndirectedEdge p.axioms x u) y v ++ [(u, v)]
+    cuts := eraseUndirectedEdge p.cuts x y }
+
+/-- The ⊗/` reduct: the cut between the conclusions of the tensor `t` and the par
+`q` is removed, with both links and both conclusions, and their premises are cut
+left to left and right to right. -/
+def reduceTensorPar (p : ProofStructure n) (t q : BinaryLink n) : ProofStructure n :=
+  { p with
+    live := (p.live.erase t.principal).erase q.principal
+    tensors := p.tensors.erase t
+    pars := p.pars.erase q
+    cuts := eraseUndirectedEdge p.cuts t.principal q.principal ++
+      [(t.left, q.left), (t.right, q.right)] }
+
+end ProofStructure
+
+/-- **Cut elimination** (ES2022 Figure 21d), on well-formed proof-structures. -/
+inductive CutStep : ProofStructure n → ProofStructure n → Prop where
+  /-- ax/cut: the cut `(x, y)` contracts with the axioms `Ax(x, u)` and
+  `Ax(y, v)`, provided `u ≠ y`, so that the cut does not join the two conclusions
+  of one axiom (the condition `v₀ ≠ v₂` in the proof of ES2022 Lemma 4.18). -/
+  | axiomCut (p : ProofStructure n) (x u y v : Fin n)
+      (hWF : p.WellFormed = true)
+      (hLeft : ProofStructure.hasUndirectedEdge p.axioms x u = true)
+      (hRight : ProofStructure.hasUndirectedEdge p.axioms y v = true)
+      (hCut : ProofStructure.hasUndirectedEdge p.cuts x y = true)
+      (hCircle : u ≠ y) :
+      CutStep p (p.reduceAxiom x u y v)
+  /-- ⊗/`: a cut between a tensor and a par conclusion becomes two cuts on their
+  premises. -/
+  | tensorPar (p : ProofStructure n) (t q : BinaryLink n)
+      (hWF : p.WellFormed = true)
+      (hTensor : t ∈ p.tensors)
+      (hPar : q ∈ p.pars)
+      (hCut : ProofStructure.hasUndirectedEdge p.cuts t.principal q.principal = true) :
+      CutStep p (p.reduceTensorPar t q)
+
+/-! ## The Danos–Regnier criterion -/
+
+/-- An undirected graph on positions, its edges kept with multiplicity. -/
+structure SwitchingGraph (n : Nat) where
+  vertices : List (Fin n)
+  edges : List (Edge n)
+
+namespace SwitchingGraph
+
+/-- Every subset of a list. -/
+def allSubsets {α : Type} : List α → List (List α)
+  | [] => [[]]
+  | x :: xs =>
+      let rest := allSubsets xs
+      rest ++ rest.map (x :: ·)
+
+/-- Every edge joins two of the graph's vertices. -/
+def edgesScoped (g : SwitchingGraph n) : Bool :=
+  g.edges.all (fun e => g.vertices.contains e.1 && g.vertices.contains e.2)
+
+/-- No partition of the vertices into two nonempty parts has no edge across. -/
+def connected (g : SwitchingGraph n) : Bool :=
+  (allSubsets g.vertices).all (fun s =>
+    s.isEmpty || (g.vertices.filter (fun v => !s.contains v)).isEmpty ||
+      g.edges.any (fun e => (s.contains e.1 && !s.contains e.2) ||
+        (s.contains e.2 && !s.contains e.1)))
+
+/-- The degree of `v` in the subgraph induced by `s`: a loop counts twice, and
+parallel edges separately. -/
+def degreeIn (g : SwitchingGraph n) (s : List (Fin n)) (v : Fin n) : Nat :=
+  g.edges.foldl (fun k e =>
+    k + (if s.contains e.1 && s.contains e.2 then
+      (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0) else 0)) 0
+
+/-- **Acyclic**: every nonempty induced subgraph has a vertex of degree at most
+one. -/
+def forest (g : SwitchingGraph n) : Bool :=
+  g.edgesScoped && (allSubsets g.vertices).all (fun s =>
+    s.isEmpty || s.any (fun v => decide (g.degreeIn s v ≤ 1)))
+
+/-- A nonempty connected graph with one edge fewer than vertices. -/
+def tree (g : SwitchingGraph n) : Bool :=
+  g.edgesScoped && !g.vertices.isEmpty && g.connected &&
+    g.edges.length + 1 == g.vertices.length
+
+end SwitchingGraph
+
+namespace ProofStructure
+
+/-- Every choice of a premise for each par link. -/
+def allChoices : Nat → List (List Bool)
+  | 0 => [[]]
+  | k + 1 => (allChoices k).map (false :: ·) ++ (allChoices k).map (true :: ·)
+
+/-- The **switching graph** of a choice of premises (ES2022 Def 4.23): the axiom,
+tensor and cut links, and for each par link the edge to its chosen premise. -/
+def switching (p : ProofStructure n) (choices : List Bool) : SwitchingGraph n :=
+  { vertices := p.live
+    edges := p.axioms ++
+      p.tensors.flatMap (fun l => [(l.principal, l.left), (l.principal, l.right)]) ++
+      (p.pars.zip choices).map (fun (l, right) =>
+        if right then (l.principal, l.right) else (l.principal, l.left)) ++
+      p.cuts }
+
+/-- **Correct for MLL** (the Danos–Regnier criterion): well formed, and every
+switching graph is a tree. -/
+def CorrectMLL (p : ProofStructure n) : Bool :=
+  p.WellFormed && (allChoices p.pars.length).all (fun c => (p.switching c).tree)
+
+/-- **Correct for MLL+MIX**: well formed, and every switching graph is a forest. -/
+def CorrectMIX (p : ProofStructure n) : Bool :=
+  p.WellFormed && (allChoices p.pars.length).all (fun c => (p.switching c).forest)
+
+end ProofStructure
+
+end TranscendentalSyntax.MLL
