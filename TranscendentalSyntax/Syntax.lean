@@ -56,7 +56,7 @@ theorem opposite_involutive {σ : Signature} (s : Head σ) :
 
 @[simp] theorem arity_opposite {σ : Signature} (s : Head σ) :
     (opposite s).arity = s.arity := by
-  simp [arity]
+  exact congrArg σ.arity (underlying_opposite s)
 
 end Head
 
