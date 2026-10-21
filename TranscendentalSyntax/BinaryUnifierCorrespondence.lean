@@ -69,20 +69,20 @@ theorem ScopedEquation.singleMGUExists_fin_certified (n : Nat) :
     ScopedEquation.SingleEquationMGUExists σ (Fin n) :=
   ScopedEquation.singleMGUExists_fromCertifiedBinary (ScopeCode.forFin n)
 
-/-- A contraction step exists at every edge of every correct, ray-injective,
-objective diagram (`DiagramOver.ContractionStep.exists_for_edge`), for any
-signature. -/
+/-- A contraction step at any chosen edge of a correct, ray-injective,
+objective diagram: a step whose edge is the chosen one
+(`DiagramOver.ContractionStep.exists_for_edge`), for any signature. -/
 theorem DiagramOver.ContractionStep.exists_for_edge_certified
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A) (h : δ.ContractionReady)
     (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    Nonempty δ.ContractionStep :=
+    ∃ s : δ.ContractionStep, s.edge = e :=
   DiagramOver.ContractionStep.exists_for_edge δ h
     (ScopedEquation.singleMGUExists_fin_certified _) e
 
-/-- Every correct saturated class has a presentation, for any signature, so
-`RayInjectiveCorrectSaturatedDiagram.chosenPresentation` applies with no MGU
-hypothesis. -/
+/-- Every correct saturated class has a presentation, for any signature, with
+no separate MGU hypothesis. To choose one, pass `singleMGUExists_fin_certified`
+to `RayInjectiveCorrectSaturatedDiagram.chosenPresentation`. -/
 theorem RayInjectiveCorrectSaturatedDiagram.presentation_nonempty_certified
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (d : RayInjectiveCorrectSaturatedDiagram Ψ A) : Nonempty d.Presentation :=
