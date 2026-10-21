@@ -47,17 +47,6 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
-private theorem subst_var_id (t : Term σ) :
-    Term.subst (fun x => Term.var x) t = t := by
-  induction t with
-  | var x => rfl
-  | app head args ih =>
-      change Term.app head (fun i => Term.subst
-        (fun x => Term.var x) (args i)) = Term.app head args
-      apply congrArg (Term.app head)
-      funext i
-      exact ih i
-
 /-- The old ray at one end of an edge after the scoped substitution θ,
 reified in the diagram's collision-free source code. -/
 noncomputable def DiagramOver.substitutedEdgeSide
@@ -368,7 +357,7 @@ theorem DiagramOver.contractEdgeRay_exists
         δ.fusedEndRay_exists hi e₀ indices θ e side hfused
       refine ⟨r, ?_, hdec, ?_⟩
       · change Term.subst (fun x => Term.var x) r.value = _
-        rw [subst_var_id, hval]
+        rw [Term.subst_var, hval]
       · have hcol := δ.substitutedEdgeSide_selectedColour (A := A) θ old side
         rw [← hval] at hcol
         exact hcol

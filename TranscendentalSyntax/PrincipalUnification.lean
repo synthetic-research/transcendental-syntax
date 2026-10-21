@@ -1,4 +1,5 @@
 import TranscendentalSyntax.UnderlyingEquations
+import TranscendentalSyntax.ScopedReification
 
 /-!
 # Principal unifiers
@@ -175,5 +176,46 @@ structure ScopedEquation.PrincipalFamilySolution
     (∀ e, ScopedEquation.Satisfied η (P e)) →
     ∃ μ : ι → Nat → ScopedTerm σ ι,
       ∀ v x, η v x = ScopedTerm.subst μ (substitution v x)
+
+/-- **Principality across scopes.** A principal solution of a family over a
+nonempty scope also factors every solution valued in a finite scope `Fin n`.
+Encode that scope's variables at one occurrence (`ScopeCode.forFin`), factor
+there, and decode. Adapted from #68's `factorAcrossFinite`. -/
+theorem ScopedEquation.PrincipalFamilySolution.factor_substAcross
+    {σ : Signature} {ι κ : Type} {P : κ → ScopedEquation σ ι}
+    (θ : ScopedEquation.PrincipalFamilySolution P) (root : ι) {n : Nat}
+    (ζ : ι → Nat → ScopedTerm σ (Fin n))
+    (hζ : ∀ e, ScopedTerm.substAcross ζ (P e).lhs =
+      ScopedTerm.substAcross ζ (P e).rhs) :
+    ∃ ρ : ι → Nat → ScopedTerm σ (Fin n),
+      ∀ v x, ζ v x = ScopedTerm.substAcross ρ (θ.substitution v x) := by
+  let enc : Fin n → Nat → ScopedTerm σ ι :=
+    fun w y => .var root ((ScopeCode.forFin n).encode w y)
+  -- With no variables in `Fin n`, `ζ root 0` is a closed term.
+  let dec : ι → Nat → ScopedTerm σ (Fin n) := fun _ k =>
+    if h : 0 < n then
+      .var (ScopeCode.forFinDecode n h k).1 (ScopeCode.forFinDecode n h k).2
+    else ζ root 0
+  have hround : ∀ t : ScopedTerm σ (Fin n),
+      ScopedTerm.substAcross dec (ScopedTerm.substAcross enc t) = t := by
+    intro t
+    rw [ScopedTerm.substAcross_substAcross]
+    conv => rhs; rw [← ScopedTerm.substAcross_var t]
+    congr 1
+    funext w y
+    change dec root ((ScopeCode.forFin n).encode w y) = .var w y
+    simp only [dec, dite_eq_left w.pos, ScopeCode.forFinDecode_encode]
+  obtain ⟨μ, hμ⟩ := θ.principal
+    (fun v x => ScopedTerm.substAcross enc (ζ v x)) (by
+      intro e
+      change ScopedTerm.subst _ (P e).lhs = ScopedTerm.subst _ (P e).rhs
+      rw [← ScopedTerm.substAcross_sameScope, ← ScopedTerm.substAcross_sameScope,
+        ← ScopedTerm.substAcross_substAcross ζ enc,
+        ← ScopedTerm.substAcross_substAcross ζ enc, hζ e])
+  refine ⟨fun v x => ScopedTerm.substAcross dec (μ v x), fun v x => ?_⟩
+  have hv : ScopedTerm.substAcross enc (ζ v x) =
+      ScopedTerm.subst μ (θ.substitution v x) := hμ v x
+  rw [← hround (ζ v x), hv, ← ScopedTerm.substAcross_sameScope,
+    ScopedTerm.substAcross_substAcross]
 
 end TranscendentalSyntax.SourceStellar

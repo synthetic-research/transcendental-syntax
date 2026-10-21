@@ -15,6 +15,7 @@ TranscendentalSyntax.BinaryUnifierReflection	S
 TranscendentalSyntax.BinaryUnifierCorrespondence	P
 TranscendentalSyntax.CanonicalPortDecoder	S
 TranscendentalSyntax.ContractionFusedRays	S
+TranscendentalSyntax.ContractionActualisation	P	root
 TranscendentalSyntax.ContractionCorrectness	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
@@ -46,6 +47,7 @@ TranscendentalSyntax.ExternalGroundJointObservation	P	root
 TranscendentalSyntax.ExternalOpenPairObservations	P	root
 TranscendentalSyntax.FinitePrincipalMGUExistence	P	root
 TranscendentalSyntax.FreeRays	P	root
+TranscendentalSyntax.ContractionScopes	S
 TranscendentalSyntax.FusionCanonical	S
 TranscendentalSyntax.FusionFinPositions	S
 TranscendentalSyntax.FusionLoop	P	root

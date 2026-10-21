@@ -41,6 +41,20 @@ def ScopeCode.forFin (n : Nat) : ScopeCode (Fin n) where
       exact Nat.add_right_cancel h
     exact ⟨Fin.ext hv, Nat.mul_left_cancel hn hm⟩
 
+/-- Decoding for `ScopeCode.forFin n`, when there is an occurrence: the
+code `k` names local variable `k / n` of occurrence `k % n`. -/
+def ScopeCode.forFinDecode (n : Nat) (hn : 0 < n) (k : Nat) : Fin n × Nat :=
+  (⟨k % n, Nat.mod_lt k hn⟩, k / n)
+
+theorem ScopeCode.forFinDecode_encode (n : Nat) (hn : 0 < n) (v : Fin n)
+    (x : Nat) :
+    ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x) = (v, x) := by
+  have hmod : (n * x + v.val) % n = v.val := by
+    rw [Nat.mul_add_mod, Nat.mod_eq_of_lt v.isLt]
+  have hdiv : (n * x + v.val) / n = x := by
+    rw [Nat.mul_add_div hn, Nat.div_eq_of_lt v.isLt, Nat.add_zero]
+  exact Prod.ext (Fin.ext hmod) hdiv
+
 /-- Genuine source term obtained by recoding each scoped variable
 using the supplied injective name allocation. -/
 def ScopedTerm.toSource {σ : Signature} {ι : Type}
