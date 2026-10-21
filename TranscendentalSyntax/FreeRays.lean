@@ -154,4 +154,62 @@ theorem not_closed_of_no_edges
     simpa [hzero] using e.isLt
   omega
 
+/-! ## An order of the free ports -/
+
+/-- The size of the star at a vertex, which bounds its available ports. -/
+private def DiagramOver.portBound (δ : DiagramOver Ψ A)
+    (v : Fin δ.diagram.presentation.graph.vertexCount) : Nat :=
+  match Ψ (δ.diagram.presentation.map.vertex v) with
+  | some s => s.1
+  | none => 0
+
+private theorem DiagramOver.position_lt_portBound {δ : DiagramOver Ψ A}
+    {p : RayPort δ.diagram.presentation.graph} (h : PortAvailable δ p) :
+    p.position < δ.portBound p.vertex := by
+  obtain ⟨s, hs, hlt⟩ := h
+  unfold DiagramOver.portBound
+  rw [hs]
+  exact hlt
+
+/-- The free ports of a diagram, each listed once. -/
+noncomputable def DiagramOver.freePortList (δ : DiagramOver Ψ A) :
+    List (RayPort δ.diagram.presentation.graph) :=
+  ((List.finRange δ.diagram.presentation.graph.vertexCount).flatMap fun v =>
+      (List.range (δ.portBound v)).map fun j => ⟨v, j⟩).filter
+    fun p => @decide (FreePort δ p) (Classical.propDecidable _)
+
+theorem DiagramOver.mem_freePortList {δ : DiagramOver Ψ A}
+    {p : RayPort δ.diagram.presentation.graph} :
+    p ∈ δ.freePortList ↔ FreePort δ p := by
+  unfold DiagramOver.freePortList
+  rw [List.mem_filter, @decide_eq_true_iff _ (Classical.propDecidable _)]
+  refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
+  rw [List.mem_flatMap]
+  exact ⟨p.vertex, List.mem_finRange _,
+    List.mem_map.mpr ⟨p.position, List.mem_range.mpr (position_lt_portBound h.1), rfl⟩⟩
+
+private theorem DiagramOver.freePortList_nodup (δ : DiagramOver Ψ A) : δ.freePortList.Nodup := by
+  apply List.Nodup.sublist List.filter_sublist
+  rw [List.nodup_iff_pairwise_ne, List.pairwise_flatMap]
+  refine ⟨fun v _ => ?_, ?_⟩
+  · rw [List.pairwise_map]
+    exact (List.nodup_iff_pairwise_ne.mp List.nodup_range).imp
+      fun h heq => h (congrArg RayPort.position heq)
+  · refine (List.nodup_iff_pairwise_ne.mp (List.nodup_finRange _)).imp ?_
+    intro v w hvw p hp q hq heq
+    obtain ⟨j, -, rfl⟩ := List.mem_map.mp hp
+    obtain ⟨k, -, rfl⟩ := List.mem_map.mp hq
+    exact hvw (congrArg RayPort.vertex heq)
+
+/-- An **order of the free ports**: their positions in `freePortList`. The
+    actualisation of a diagram is indexed by its free ports (ES2022
+    Def 2.23); reifying it as a `RawStar` needs them numbered. -/
+noncomputable def DiagramOver.freePortOrder (δ : DiagramOver Ψ A) :
+    IndexBijection (Fin δ.freePortList.length) {p // FreePort δ p} :=
+  (IndexBijection.ofNodup δ.freePortList δ.freePortList_nodup).trans
+    { forward := fun p => ⟨p.val, mem_freePortList.mp p.property⟩
+      backward := fun p => ⟨p.val, mem_freePortList.mpr p.property⟩
+      leftInv := fun _ => rfl
+      rightInv := fun _ => rfl }
+
 end TranscendentalSyntax.SourceStellar

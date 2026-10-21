@@ -24,8 +24,9 @@ old output to the new, and one the new to the old
   the contracted diagram under `ContractedTemplatesUnshared`
   (`thesisContractEdge`). The transfer to that update is not proved here.
 - **Equality.** The thesis writes `⇓δ = ⇓δ′`. Here the outputs are scoped
-  families compared as variants (`OutputVariant`). Equality in `AlphaStar`
-  waits for the reification of outputs (#135).
+  families compared as variants (`OutputVariant`). Reified into stars, they
+  are equal up to α-equivalence and reindexing, and in `AlphaStar` once their
+  free ports are ordered compatibly (`outputVariant_iff_alphaStar`).
 - **Evidence.** Both principal solutions are inputs, so the result is
   conditional on them. It does not claim that they exist.
 - **Proof.** The thesis appeals to the confluence of unification

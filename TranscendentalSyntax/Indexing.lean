@@ -108,6 +108,14 @@ def ofUnique {n : Nat} (e₀ : Fin n) (hall : ∀ e : Fin n, e = e₀) :
     omega
   rightInv := fun e => (hall e).symm
 
+/-- The members of a list without repetitions, numbered by their positions. -/
+def ofNodup {α : Type} [DecidableEq α] (l : List α) (hl : l.Nodup) :
+    IndexBijection (Fin l.length) {a : α // a ∈ l} where
+  forward i := ⟨l[i], List.getElem_mem i.isLt⟩
+  backward a := ⟨l.idxOf a.val, List.idxOf_lt_length_of_mem a.property⟩
+  leftInv i := Fin.ext (hl.idxOf_getElem i.val i.isLt)
+  rightInv a := Subtype.ext (List.getElem_idxOf (List.idxOf_lt_length_of_mem a.property))
+
 end IndexBijection
 
 end TranscendentalSyntax.SourceStellar

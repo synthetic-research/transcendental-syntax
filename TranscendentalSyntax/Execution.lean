@@ -11,8 +11,9 @@ thesis §§49.41–49.42): its correct saturated diagrams, each actualised.
 It is defined on a restricted domain, ray-injective diagrams, and the names
 say so (`RayInjectiveCorrectSaturatedDiagram`): it is not the whole of ES2022's
 `Ex`, whose Def 2.16 admits diagrams in which one ray carries several links.
-Here the execution is the family indexed by these classes whose entry at a
-class is the output of any of its presentations. A presentation can be chosen
+Here the execution (`rayInjectiveExecution`) is the family indexed by these
+classes whose entry at a class is the output of any of its presentations, as a
+star up to α-equivalence and reindexing. A presentation can be chosen
 (`RayInjectiveCorrectSaturatedDiagram.chosenPresentation`), but the chosen one
 is a means of construction, not the execution.
 
@@ -37,10 +38,17 @@ Source scope:
   (`RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant`): one
   renaming of the variables that occur, injective and shared by every free ray,
   and a bijection of free ports (`OutputVariant`). This is the form α-equivalence
-  with reindexing takes on scoped output families. Identifying it with equality
-  in `AlphaStar` needs the outputs reified into `RawStar`s, a later step (#135).
-  The proof goes through mutual instances (`OutputEquivalent`), which are
-  variants (`OutputEquivalent.variant`).
+  with reindexing takes on scoped output families. The proof goes through
+  mutual instances (`OutputEquivalent`), which are variants
+  (`OutputEquivalent.variant`).
+- **Stars.** Reified into `RawStar`s, output variants are exactly the stars
+  equal up to α-equivalence and reindexing
+  (`outputVariant_iff_outputRawStar_variant`), and equal in `AlphaStar` once
+  their free ports are ordered compatibly (`outputVariant_iff_alphaStar`).
+  ES2022 Def 2.3 and thesis §48.10 index a star by an arbitrary finite set (the
+  thesis writes it as an unordered sequence), and ⇓δ is indexed by free(δ), so
+  the execution's entries are stars up to both (`UnorderedAlphaStar`). A closed
+  class's entry is the empty star (`rayInjectiveExecution_ofClosed`).
 - **Existence.** A class has a presentation when single equations have
   principal unifiers (`ScopedEquation.SingleEquationMGUExists`), which the
   bridge `BinaryUnifierCorrespondence` proves for every signature.
@@ -120,8 +128,9 @@ theorem OutputEquivalent.trans {ι κ τ U V W : Type}
 /-- Two output families are **variants**: a bijection of their indices, and one
 renaming of the variables that occur, injective and shared by every ray,
 carrying each ray to the corresponding one. This is the scoped-family form of
-the α-equivalence of stars (ES2022 Convention 2.5) with reindexing. It is not
-yet equality in `AlphaStar`: that needs the families reified into `RawStar`s. -/
+the α-equivalence of stars (ES2022 Convention 2.5) with reindexing. Reified into
+`RawStar`s, it is equality up to α-equivalence and reindexing
+(`outputVariant_iff_outputRawStar_variant`). -/
 def OutputVariant {ι κ V W : Type}
     (f : ι → ScopedTerm σ V) (g : κ → ScopedTerm σ W) : Prop :=
   ∃ e : IndexBijection ι κ, ∃ μ : V → Nat → ScopedTerm σ W,
@@ -340,9 +349,7 @@ def RayInjectiveCorrectSaturatedDiagram.ofClosed (δ : DiagramOver Ψ A)
     rayInjective_closed_implies_saturated ⟨sourceDiagramOf δ, hi⟩ hclosed, hc⟩
 
 /-- The output of a closed class has no rays: its index type is empty. As a star
-it is the empty star, which thesis §52.4 keeps in the execution and ES2022
-obtains from closed cyclic diagrams (p. 42); constructing it as a `RawStar`
-waits for the reification of outputs. -/
+it is the empty star (`rayInjectiveExecution_ofClosed`). -/
 theorem RayInjectiveCorrectSaturatedDiagram.ofClosed_output_empty (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (hclosed : DiagramClosed δ)
     (hc : δ.correct2022) (P : (ofClosed δ hi hclosed hc).Presentation)
@@ -351,5 +358,276 @@ theorem RayInjectiveCorrectSaturatedDiagram.ofClosed_output_empty (δ : DiagramO
   have hclass : sourceDiagramOf P.diagram = sourceDiagramOf δ := P.represents
   obtain ⟨h⟩ := Quotient.exact hclass
   exact hclosed ⟨mapRayPort h.vertex p.val, (freePort_iso_iff h p.val).mp p.property⟩
+
+/-! ## Reified outputs -/
+
+/-- The scoped variables of a term, in order of occurrence. -/
+private def ScopedTerm.varList {V : Type} : ScopedTerm σ V → List (V × Nat)
+  | .var v x => [(v, x)]
+  | .app _ args => (List.finRange _).flatMap fun i => varList (args i)
+
+private theorem ScopedTerm.mem_varList {V : Type} {v : V} {x : Nat} :
+    ∀ {t : ScopedTerm σ V}, t.HasVar v x → (v, x) ∈ t.varList
+  | .var w y, h => by
+      obtain ⟨rfl, rfl⟩ := h
+      exact List.mem_singleton.mpr rfl
+  | .app _ args, ⟨i, h⟩ => List.mem_flatMap.mpr ⟨i, List.mem_finRange i, mem_varList h⟩
+
+private theorem ScopedTerm.hasVar_of_mem_varList {V : Type} {v : V} {x : Nat} :
+    ∀ {t : ScopedTerm σ V}, (v, x) ∈ t.varList → t.HasVar v x
+  | .var w y, h => by
+      cases List.mem_singleton.mp h
+      exact ⟨rfl, rfl⟩
+  | .app _ args, h => by
+      obtain ⟨i, -, hi⟩ := List.mem_flatMap.mp h
+      exact ⟨i, hasVar_of_mem_varList hi⟩
+
+/-- The code of a scoped variable, and `0` for an application. -/
+private def ScopedTerm.varCode {W : Type} (c : ScopeCode W) : ScopedTerm σ W → Nat
+  | .var w y => c.encode w y
+  | .app _ _ => 0
+
+/-- Reifying, then renaming the codes, is reifying after a substitution by
+variables that matches the renaming. -/
+private theorem ScopedTerm.rename_toSource {V W : Type} (c : ScopeCode V) (c' : ScopeCode W)
+    (μ : V → Nat → ScopedTerm σ W) (ρ : Nat → Nat) :
+    ∀ t : ScopedTerm σ V,
+      (∀ v x, t.HasVar v x → ∃ w y, μ v x = .var w y ∧ ρ (c.encode v x) = c'.encode w y) →
+      Term.rename ρ (t.toSource c) = (ScopedTerm.substAcross μ t).toSource c'
+  | .var v x, h => by
+      obtain ⟨w, y, hμ, hρ⟩ := h v x ⟨rfl, rfl⟩
+      change Term.var (ρ (c.encode v x)) = (μ v x).toSource c'
+      rw [hμ, hρ]
+      rfl
+  | .app head args, h => by
+      change Term.app head (fun i => Term.rename ρ ((args i).toSource c)) =
+        Term.app head (fun i => (ScopedTerm.substAcross μ (args i)).toSource c')
+      exact congrArg (Term.app head) (funext fun i =>
+        rename_toSource c c' μ ρ (args i) fun v x hv => h v x ⟨i, hv⟩)
+
+/-- The **star of an output family**: its rays in the order `o`, each scoped
+variable recoded injectively by `c` (`ScopedTerm.toSource`). This is how an
+actualisation, indexed by free ray occurrences (ES2022 Def 2.23), becomes a
+`RawStar`. -/
+def outputRawStar {ι V : Type} {n : Nat} (o : IndexBijection (Fin n) ι) (c : ScopeCode V)
+    (f : ι → ScopedTerm σ V) : RawStar σ :=
+  ⟨n, fun i => (f (o.forward i)).toSource c⟩
+
+/-- **Variant outputs reify to variant stars**, whatever the orders of their
+indices and the codes of their variables. The renaming of the variables that
+occur extends to a permutation of all of them
+(`VariablePermutation.exists_extending`). -/
+theorem OutputVariant.outputRawStar_variant {ι κ V W : Type} {n m : Nat}
+    {f : ι → ScopedTerm σ V} {g : κ → ScopedTerm σ W} (h : OutputVariant f g)
+    (o : IndexBijection (Fin n) ι) (o' : IndexBijection (Fin m) κ)
+    (c : ScopeCode V) (c' : ScopeCode W) :
+    (outputRawStar o c f).Variant (outputRawStar o' c' g) := by
+  obtain ⟨e, μ, hμ, hvar, hinj⟩ := h
+  let L : List (Nat × Nat) := (List.finRange n).flatMap fun i =>
+    (f (o.forward i)).varList.map fun p => (c.encode p.1 p.2, ScopedTerm.varCode c' (μ p.1 p.2))
+  have hmem : ∀ q ∈ L, ∃ i v x, (f i).HasVar v x ∧
+      q = (c.encode v x, ScopedTerm.varCode c' (μ v x)) := by
+    intro q hq
+    obtain ⟨i, -, hi⟩ := List.mem_flatMap.mp hq
+    obtain ⟨⟨v, x⟩, hvx, rfl⟩ := List.mem_map.mp hi
+    exact ⟨o.forward i, v, x, ScopedTerm.hasVar_of_mem_varList hvx, rfl⟩
+  have hL : ∀ p ∈ L, ∀ q ∈ L, p.1 = q.1 ↔ p.2 = q.2 := by
+    intro p hp q hq
+    obtain ⟨i, v, x, hvx, rfl⟩ := hmem p hp
+    obtain ⟨i', v', x', hvx', rfl⟩ := hmem q hq
+    obtain ⟨w, y, hw⟩ := hvar i v x hvx
+    obtain ⟨w', y', hw'⟩ := hvar i' v' x' hvx'
+    constructor
+    · intro h
+      obtain ⟨rfl, rfl⟩ := c.injective h
+      rfl
+    · intro h
+      change ScopedTerm.varCode c' (μ v x) = ScopedTerm.varCode c' (μ v' x') at h
+      rw [hw, hw'] at h
+      obtain ⟨rfl, rfl⟩ := c'.injective h
+      obtain ⟨rfl, rfl⟩ := hinj i i' v x v' x' hvx hvx' (hw.trans hw'.symm)
+      rfl
+  obtain ⟨ρ, hρ⟩ := VariablePermutation.exists_extending L hL
+  refine ⟨o.trans (e.trans o'.symm), ρ, fun i => ?_⟩
+  change Term.rename ρ.forward ((f (o.forward i)).toSource c) =
+    (g (o'.forward (o'.backward (e.forward (o.forward i))))).toSource c'
+  rw [o'.rightInv, ← hμ]
+  apply ScopedTerm.rename_toSource
+  intro v x hvx
+  obtain ⟨w, y, hw⟩ := hvar _ v x hvx
+  refine ⟨w, y, hw, ?_⟩
+  have hq : (c.encode v x, ScopedTerm.varCode c' (μ v x)) ∈ L :=
+    List.mem_flatMap.mpr ⟨i, List.mem_finRange i,
+      List.mem_map.mpr ⟨(v, x), ScopedTerm.mem_varList hvx, rfl⟩⟩
+  rw [hρ _ hq, hw]
+  rfl
+
+/-- A substitution by variables read off a renaming of the codes. -/
+private noncomputable def ScopedTerm.codeSubstitution {V W : Type} [Nonempty W]
+    (c : ScopeCode V) (c' : ScopeCode W) (ρ : Nat → Nat) : V → Nat → ScopedTerm σ W :=
+  fun v x => open Classical in
+    if h : ∃ p : W × Nat, c'.encode p.1 p.2 = ρ (c.encode v x) then
+      .var (Classical.choose h).1 (Classical.choose h).2
+    else .var (Classical.choice inferInstance) 0
+
+private theorem ScopedTerm.codeSubstitution_eq {V W : Type} [Nonempty W]
+    {c : ScopeCode V} {c' : ScopeCode W} {ρ : Nat → Nat} {v : V} {x : Nat} {w : W} {y : Nat}
+    (h : c'.encode w y = ρ (c.encode v x)) :
+    ScopedTerm.codeSubstitution (σ := σ) c c' ρ v x = .var w y := by
+  have hex : ∃ p : W × Nat, c'.encode p.1 p.2 = ρ (c.encode v x) := ⟨(w, y), h⟩
+  unfold ScopedTerm.codeSubstitution
+  rw [dite_eq_left hex]
+  obtain ⟨hw, hy⟩ := c'.injective ((Classical.choose_spec hex).trans h.symm)
+  rw [hw, hy]
+
+/-- If renaming the codes of one reified term gives another, the code
+substitution carries the first term to the second, sending each of its
+variables to a variable whose code is the renamed one. -/
+private theorem ScopedTerm.substAcross_of_rename_toSource {V W : Type} [Nonempty W]
+    (c : ScopeCode V) (c' : ScopeCode W) (ρ : Nat → Nat) :
+    ∀ (t : ScopedTerm σ V) (t' : ScopedTerm σ W),
+      Term.rename ρ (t.toSource c) = t'.toSource c' →
+      ScopedTerm.substAcross (ScopedTerm.codeSubstitution c c' ρ) t = t' ∧
+        ∀ v x, t.HasVar v x → ∃ w y, c'.encode w y = ρ (c.encode v x)
+  | .var v x, .var w y, h => by
+      have hc : c'.encode w y = ρ (c.encode v x) := by
+        injection h with h
+        exact h.symm
+      exact ⟨ScopedTerm.codeSubstitution_eq hc, fun v' x' hv => by
+        obtain ⟨rfl, rfl⟩ := hv
+        exact ⟨w, y, hc⟩⟩
+  | .var _ _, .app _ _, h => by cases h
+  | .app _ _, .var _ _, h => by cases h
+  | .app head args, .app head' args', h => by
+      injection h with hhead hargs
+      subst hhead
+      have hargs := eq_of_heq hargs
+      have hi : ∀ i, Term.rename ρ ((args i).toSource c) = (args' i).toSource c' :=
+        fun i => congrFun hargs i
+      refine ⟨?_, ?_⟩
+      · change ScopedTerm.app head (fun i => ScopedTerm.substAcross _ (args i)) =
+          ScopedTerm.app head args'
+        exact congrArg (ScopedTerm.app head) (funext fun i =>
+          (substAcross_of_rename_toSource c c' ρ (args i) (args' i) (hi i)).1)
+      · rintro v x ⟨i, hv⟩
+        exact (substAcross_of_rename_toSource c c' ρ (args i) (args' i) (hi i)).2 v x hv
+
+/-- **Variant stars come from variant outputs.** -/
+private theorem outputVariant_of_outputRawStar_variant {ι κ V W : Type} {n m : Nat} [Nonempty W]
+    {f : ι → ScopedTerm σ V} {g : κ → ScopedTerm σ W}
+    (o : IndexBijection (Fin n) ι) (o' : IndexBijection (Fin m) κ)
+    (c : ScopeCode V) (c' : ScopeCode W)
+    (h : (outputRawStar o c f).Variant (outputRawStar o' c' g)) : OutputVariant f g := by
+  obtain ⟨π, ρ, hρ⟩ := h
+  have hj : ∀ j, Term.rename ρ.forward ((f j).toSource c) =
+      (g (o'.forward (π.forward (o.backward j)))).toSource c' := by
+    intro j
+    have := hρ (o.backward j)
+    change Term.rename ρ.forward ((f (o.forward (o.backward j))).toSource c) = _ at this
+    rwa [o.rightInv] at this
+  let μ := ScopedTerm.codeSubstitution (σ := σ) c c' ρ.forward
+  refine ⟨o.symm.trans (π.trans o'), μ, fun j => ?_, ?_, ?_⟩
+  · exact (ScopedTerm.substAcross_of_rename_toSource c c' ρ.forward _ _ (hj j)).1
+  · intro j v x hv
+    obtain ⟨w, y, hw⟩ :=
+      (ScopedTerm.substAcross_of_rename_toSource c c' ρ.forward _ _ (hj j)).2 v x hv
+    exact ⟨w, y, ScopedTerm.codeSubstitution_eq hw⟩
+  · intro j j' v x v' x' hv hv' heq
+    obtain ⟨w, y, hw⟩ :=
+      (ScopedTerm.substAcross_of_rename_toSource c c' ρ.forward _ _ (hj j)).2 v x hv
+    obtain ⟨w', y', hw'⟩ :=
+      (ScopedTerm.substAcross_of_rename_toSource c c' ρ.forward _ _ (hj j')).2 v' x' hv'
+    change ScopedTerm.codeSubstitution c c' ρ.forward v x =
+      ScopedTerm.codeSubstitution c c' ρ.forward v' x' at heq
+    rw [ScopedTerm.codeSubstitution_eq hw, ScopedTerm.codeSubstitution_eq hw'] at heq
+    injection heq with hww hyy
+    subst hww
+    subst hyy
+    have hcode : ρ.forward (c.encode v x) = ρ.forward (c.encode v' x') := hw.symm.trans hw'
+    have := congrArg ρ.backward hcode
+    rw [ρ.leftInv, ρ.leftInv] at this
+    exact c.injective this
+
+/-- **Output variants are exactly variant stars**: in any orders of the indices
+and any codes of the variables, two output families are variants
+(`OutputVariant`) exactly when their stars are (`RawStar.Variant`). The second
+family's scope is nonempty, so that its substitution has a value at each
+variable that does not occur. -/
+theorem outputVariant_iff_outputRawStar_variant {ι κ V W : Type} {n m : Nat} [Nonempty W]
+    {f : ι → ScopedTerm σ V} {g : κ → ScopedTerm σ W}
+    (o : IndexBijection (Fin n) ι) (o' : IndexBijection (Fin m) κ)
+    (c : ScopeCode V) (c' : ScopeCode W) :
+    OutputVariant f g ↔ (outputRawStar o c f).Variant (outputRawStar o' c' g) :=
+  ⟨fun h => h.outputRawStar_variant o o' c c',
+    outputVariant_of_outputRawStar_variant o o' c c'⟩
+
+/-- **Output variants are equal in `AlphaStar` once their indices are ordered
+compatibly**: two output families are variants exactly when, for some
+reordering `π` of the first family's indices, their stars are equal as
+α-classes (ES2022 Convention 2.5, thesis §48.13). -/
+theorem outputVariant_iff_alphaStar {ι κ V W : Type} {n m : Nat} [Nonempty W]
+    {f : ι → ScopedTerm σ V} {g : κ → ScopedTerm σ W}
+    (o : IndexBijection (Fin n) ι) (o' : IndexBijection (Fin m) κ)
+    (c : ScopeCode V) (c' : ScopeCode W) :
+    OutputVariant f g ↔ ∃ π : IndexBijection (Fin n) (Fin m),
+      Quotient.mk (alphaSetoid σ m) (fun j => (f (o.forward (π.backward j))).toSource c) =
+        Quotient.mk (alphaSetoid σ m) (fun j => (g (o'.forward j)).toSource c') := by
+  rw [outputVariant_iff_outputRawStar_variant o o' c c', RawStar.variant_iff_alphaEq]
+  exact ⟨fun ⟨π, h⟩ => ⟨π, Quotient.sound h⟩, fun ⟨π, h⟩ => ⟨π, Quotient.exact h⟩⟩
+
+/-! ## The execution's entries -/
+
+/-- The **output star** of a presentation: its output reified with the free
+ports in `freePortOrder` and the occurrences coded by `ScopeCode.forFin`, up to
+α-equivalence and reindexing (`UnorderedAlphaStar`). -/
+noncomputable def RayInjectiveCorrectSaturatedDiagram.Presentation.outputStar
+    {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (P : d.Presentation) :
+    UnorderedAlphaStar σ :=
+  Quotient.mk _ (outputRawStar P.diagram.freePortOrder (ScopeCode.forFin _) P.output)
+
+/-- **Every presentation of a class has the same output star**: neither the
+representative, nor the principal solution, nor the order of the free ports
+matters (`Presentation.output_variant`). -/
+theorem RayInjectiveCorrectSaturatedDiagram.Presentation.outputStar_eq
+    {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (P Q : d.Presentation) :
+    P.outputStar = Q.outputStar :=
+  Quotient.sound ((P.output_variant Q).outputRawStar_variant _ _ _ _)
+
+/-- The **ray-injective execution** (ES2022 Def 2.27, thesis §49.42, on the
+ray-injective domain): the family indexed by the correct saturated classes whose
+entry at a class is the output star of any of its presentations
+(`rayInjectiveExecution_eq`). Two classes with the same star count twice
+(thesis §52.3). The hypothesis supplies principal unifiers for single
+equations, which the bridge proves for every signature
+(`ScopedEquation.singleMGUExists_fin_certified`). -/
+noncomputable def rayInjectiveExecution
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (d : RayInjectiveCorrectSaturatedDiagram Ψ A) : UnorderedAlphaStar σ :=
+  (d.chosenPresentation hMGU).outputStar
+
+/-- The execution's entry at a class is the output star of each of its
+presentations. -/
+theorem rayInjectiveExecution_eq
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (P : d.Presentation) :
+    rayInjectiveExecution hMGU d = P.outputStar :=
+  (d.chosenPresentation hMGU).outputStar_eq P
+
+/-- **A closed class's entry is the empty star** `[]`, which thesis §52.4 keeps
+in the execution and ES2022 obtains from closed cyclic diagrams (p. 42). -/
+theorem rayInjectiveExecution_ofClosed
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (hclosed : DiagramClosed δ)
+    (hc : δ.correct2022) :
+    rayInjectiveExecution hMGU (RayInjectiveCorrectSaturatedDiagram.ofClosed δ hi hclosed hc) =
+      UnorderedAlphaStar.empty := by
+  let P := (RayInjectiveCorrectSaturatedDiagram.ofClosed δ hi hclosed hc).chosenPresentation hMGU
+  have hlen : P.diagram.freePortList.length = 0 := by
+    cases hl : P.diagram.freePortList with
+    | nil => rfl
+    | cons p _ =>
+        exact (RayInjectiveCorrectSaturatedDiagram.ofClosed_output_empty δ hi hclosed hc P
+          ⟨p, DiagramOver.mem_freePortList.mp (hl ▸ List.mem_cons_self)⟩).elim
+  exact Quotient.sound (RawStar.variant_empty hlen)
 
 end TranscendentalSyntax.SourceStellar
