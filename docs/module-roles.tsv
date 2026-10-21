@@ -70,6 +70,8 @@ TranscendentalSyntax.PolaritySubstitution	P	root
 TranscendentalSyntax.PrincipalActualisationObservations	P	root
 TranscendentalSyntax.PrincipalOutsideRenaming	P	root
 TranscendentalSyntax.PrincipalUnification	P	root
+TranscendentalSyntax.ProofStructureVehicle	P	root
+TranscendentalSyntax.ProofStructures	P	root
 TranscendentalSyntax.RayDuality	P	root
 TranscendentalSyntax.RayInjectiveSaturation	P	root
 TranscendentalSyntax.ScopedElementaryUnification	P	root
@@ -97,6 +99,7 @@ Calibration.OpenVariablePrincipalRepresentativeFixture	C
 Calibration.Paper2022OccurrenceExperiment	C
 Calibration.Paper2022TwoStepRepeatedFixture	C
 Calibration.PrincipalDualityCounterexample	C
+Calibration.ProofStructureExamples	C
 Calibration.ReinsertedChainDiagram	C
 Calibration.RepeatedLeafVariableForm	C
 Calibration.RepeatedOccurrenceFreeRays	C
