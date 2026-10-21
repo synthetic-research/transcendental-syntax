@@ -1,23 +1,342 @@
 import TranscendentalSyntax.ContractionOccurrenceStars
 import TranscendentalSyntax.ContractionConstellation
-import TranscendentalSyntax.CanonicalResidualConstellation
 import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.ContractionCarrierFreeRays
-import TranscendentalSyntax.RetainedEdgeOldRayValues
+import TranscendentalSyntax.DiagramAdmissibility
+import TranscendentalSyntax.FusionLoop
+import TranscendentalSyntax.FusionStar
+import TranscendentalSyntax.FusionCanonical
 
 /-!
 # Descent to Φ+φ
 
 Duality descends from substitution instances (`SourceDualDescent`); the
 contraction step uses this to build its links over Φ+φ. The module also
-keeps a general transport of diagrams along instance relabelling (#48), the
-old template rays of Φ+φ with their obstruction theorems, and #45's descent
-criterion.
+keeps the old template rays of Φ+φ with their obstruction theorems, and #45's
+descent criterion.
 
 This module merges `SourceDualDescent`, `SourceInstanceDiagramTransport`, `Paper2022LinkedPortObstruction`, `SourceInstancePortBridge`, `Paper2022StrictDescent`, `Paper2022InstanceEndpoints` (batch 3 of the
-ownership blueprint, #82). Their module docstrings follow as sections, and
-their declarations are unchanged.
+ownership blueprint, #82), and `RetainedEdgeOldRayValues` and the
+constellation of `CanonicalResidualConstellation` (batch 4, #123). Their
+module docstrings follow as sections, and their declarations are unchanged.
+`SourceInstanceDiagramTransport`'s section, the instance relabelling, was
+retired in #134.
 -/
+
+/-!
+## Original occurrence witnesses of canonical retained source rays
+
+For a source edge, a diagram-port position denotes an actual member
+of its chosen source RawStar. The two local fusion families likewise
+have genuine old IndexedRay membership at their original occurrence,
+not just an untyped array lookup. By comparing indexed membership at
+equal old ray ports we can prove *full coloured value* provenance,
+prior to erasing source colours or applying a principal MGU.
+
+All port equalities below compare graph-occurrence identities and
+positions, never mere equality of source ray values.
+-/
+
+namespace TranscendentalSyntax.SourceStellar
+
+variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+
+/-- The *old* source-indexed ray selected by an arbitrary graph-edge
+end, transported across the original source graph homomorphism. -/
+def DiagramOver.oldEdgeSideIndexedRay
+    (δ : DiagramOver Ψ A)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool) :
+    IndexedRay δ.raw
+      (δ.diagram.presentation.map.vertex
+        (δ.portAtEdgeSide e side).vertex) := by
+  cases side with
+  | false =>
+      let edge := δ.diagram.presentation.map.edge e
+      change IndexedRay δ.raw
+        (δ.diagram.presentation.map.vertex
+          (δ.diagram.presentation.graph.source e))
+      exact {
+        count := edge.left.count
+        star := edge.left.star
+        index := edge.left.index
+        found := by
+          rw [← δ.diagram.presentation.map.preservesSource e]
+          exact edge.left.found
+      }
+  | true =>
+      let edge := δ.diagram.presentation.map.edge e
+      change IndexedRay δ.raw
+        (δ.diagram.presentation.map.vertex
+          (δ.diagram.presentation.graph.target e))
+      exact {
+        count := edge.right.count
+        star := edge.right.star
+        index := edge.right.index
+        found := by
+          rw [← δ.diagram.presentation.map.preservesTarget e]
+          exact edge.right.found
+      }
+
+/-- The old source ray at a graph edge end occupies exactly its
+original local ray-port position, for both sides and graph loops. -/
+theorem DiagramOver.oldEdgeSideIndexedRay_position
+    (δ : DiagramOver Ψ A)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool) :
+    (δ.oldEdgeSideIndexedRay e side).index.val =
+      (δ.portAtEdgeSide e side).position := by
+  cases side <;> rfl
+
+/-- Old coloured source term of the edge-end witness, with its
+actual diagram-occurrence scope. -/
+def DiagramOver.oldEdgeSideScopedTerm
+    (δ : DiagramOver Ψ A)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool) :
+    ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+  ScopedTerm.fromTerm (δ.portAtEdgeSide e side).vertex
+    (δ.oldEdgeSideIndexedRay e side).value
+
+/-- The old source edge-end ScopedTerm agrees definitionally with
+the original edge's exact source/target occurrence and fully coloured
+indexed source ray, for both ends of any old graph loop. -/
+theorem DiagramOver.oldEdgeSideScopedTerm_eq
+    (δ : DiagramOver Ψ A)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool) :
+    δ.oldEdgeSideScopedTerm e side =
+      if side then
+        ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+          (δ.diagram.presentation.map.edge e).right.value
+      else
+        ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+          (δ.diagram.presentation.map.edge e).left.value := by
+  cases side <;> rfl
+
+/-- A local surviving ray of non-loop fusion is also an actual
+old source ray, indexed at its exact ORIGINAL endpoint occurrence. -/
+def DiagramOver.nonloopFusedOldIndexedRay
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (q : δ.FusedStarPositions e₀) :
+    IndexedRay δ.raw
+      (δ.diagram.presentation.map.vertex
+        (δ.fusedStarOriginalPort e₀ q).vertex) := by
+  cases q with
+  | inl j =>
+      let edge := δ.diagram.presentation.map.edge e₀
+      change IndexedRay δ.raw
+        (δ.diagram.presentation.map.vertex
+          (δ.diagram.presentation.graph.source e₀))
+      exact {
+        count := edge.left.count
+        star := edge.left.star
+        index := j.val
+        found := by
+          rw [← δ.diagram.presentation.map.preservesSource e₀]
+          exact edge.left.found
+      }
+  | inr k =>
+      let edge := δ.diagram.presentation.map.edge e₀
+      change IndexedRay δ.raw
+        (δ.diagram.presentation.map.vertex
+          (δ.diagram.presentation.graph.target e₀))
+      exact {
+        count := edge.right.count
+        star := edge.right.star
+        index := k.val
+        found := by
+          rw [← δ.diagram.presentation.map.preservesTarget e₀]
+          exact edge.right.found
+      }
+
+/-- Substituted non-loop fused terms are exactly substitutions of
+the real OLD IndexedRay at their original occurrence-scoped port. -/
+theorem DiagramOver.fusedStarRay_from_oldIndexedRay
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (q : δ.FusedStarPositions e₀) :
+    δ.fusedStarRay e₀ θ q =
+      ScopedTerm.subst θ
+        (ScopedTerm.fromTerm
+          (δ.fusedStarOriginalPort e₀ q).vertex
+          (δ.nonloopFusedOldIndexedRay e₀ q).value) := by
+  cases q with
+  | inl j => rfl
+  | inr k => rfl
+
+/-- Local original port index agrees with the explicit old source
+IndexedRay index for each non-loop canonical fusion survivor. -/
+theorem DiagramOver.nonloopFusedOldIndexedRay_position
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (q : δ.FusedStarPositions e₀) :
+    (δ.nonloopFusedOldIndexedRay e₀ q).index.val =
+      (δ.fusedStarOriginalPort e₀ q).position := by
+  cases q with
+  | inl j => rfl
+  | inr k => rfl
+
+/-- In a self-loop, both consumed ends are rays of ONE old
+occurrence. Each survivor therefore also indexes the LEFT side's
+old source star, without constructing a second input star. -/
+def DiagramOver.loopFusedOldIndexedRay
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (q : δ.LoopFusedPositions e₀ hloop) :
+    IndexedRay δ.raw
+      (δ.diagram.presentation.map.vertex
+        (δ.loopFusedOriginalPort e₀ hloop q).vertex) := by
+  let edge := δ.diagram.presentation.map.edge e₀
+  change IndexedRay δ.raw
+    (δ.diagram.presentation.map.vertex
+      (δ.diagram.presentation.graph.source e₀))
+  exact {
+    count := edge.left.count
+    star := edge.left.star
+    index := q.val
+    found := by
+      rw [← δ.diagram.presentation.map.preservesSource e₀]
+      exact edge.left.found
+  }
+
+/-- Self-loop fused ray value is substitution of its exact
+old source ray and original occurrence scope. -/
+theorem DiagramOver.loopFusedRay_from_oldIndexedRay
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (q : δ.LoopFusedPositions e₀ hloop) :
+    δ.loopFusedRay e₀ hloop θ q =
+      ScopedTerm.subst θ
+        (ScopedTerm.fromTerm
+          (δ.loopFusedOriginalPort e₀ hloop q).vertex
+          (δ.loopFusedOldIndexedRay e₀ hloop q).value) := rfl
+
+theorem DiagramOver.loopFusedOldIndexedRay_position
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (q : δ.LoopFusedPositions e₀ hloop) :
+    (δ.loopFusedOldIndexedRay e₀ hloop q).index.val =
+      (δ.loopFusedOriginalPort e₀ hloop q).position := rfl
+
+/-- Under equal OLD diagram ray ports, actual old source ray
+memberships have the same value, independent of how those members
+were obtained (from an old linked end, or from a fusion survivor). -/
+theorem IndexedRay.value_eq_of_occurrencePort
+    {Φ : RawConstellation σ} {g : FiniteMultigraph}
+    (vertex : Fin g.vertexCount → Nat)
+    (p q : RayPort g)
+    (rp : IndexedRay Φ (vertex p.vertex))
+    (rq : IndexedRay Φ (vertex q.vertex))
+    (hp : rp.index.val = p.position)
+    (hq : rq.index.val = q.position)
+    (heq : p = q) :
+    rp.value = rq.value := by
+  cases heq
+  exact IndexedRay.value_eq_of_position rp rq (hp.trans hq.symm)
+
+/-- A local non-loop surviving fused ray reads precisely the
+substituted old LINKED endpoint at any matching original occurrence
+port. It is valid for arbitrary retained edges and arbitrary
+occurrence-scoped substitutions, not just MGUs. -/
+theorem DiagramOver.fusedStarRay_matches_oldEdgeEnd
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (q : δ.FusedStarPositions e₀)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool)
+    (hp : δ.fusedStarOriginalPort e₀ q =
+      δ.portAtEdgeSide e side) :
+    δ.fusedStarRay e₀ θ q =
+      ScopedTerm.subst θ (δ.oldEdgeSideScopedTerm e side) := by
+  rw [δ.fusedStarRay_from_oldIndexedRay e₀ θ q]
+  have hv := congrArg RayPort.vertex hp
+  have hr : (δ.nonloopFusedOldIndexedRay e₀ q).value =
+      (δ.oldEdgeSideIndexedRay e side).value :=
+    IndexedRay.value_eq_of_occurrencePort
+      δ.diagram.presentation.map.vertex
+      (δ.fusedStarOriginalPort e₀ q)
+      (δ.portAtEdgeSide e side)
+      (δ.nonloopFusedOldIndexedRay e₀ q)
+      (δ.oldEdgeSideIndexedRay e side)
+      (δ.nonloopFusedOldIndexedRay_position e₀ q)
+      (δ.oldEdgeSideIndexedRay_position e side) hp
+  rw [hr, hv]
+  rfl
+
+/-- Matching original source ray ports also give identical fully
+coloured reified values for canonical *self-loop* survivors. -/
+theorem DiagramOver.loopFusedRay_matches_oldEdgeEnd
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hloop : δ.diagram.presentation.graph.source e₀ =
+      δ.diagram.presentation.graph.target e₀)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (q : δ.LoopFusedPositions e₀ hloop)
+    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (side : Bool)
+    (hp : δ.loopFusedOriginalPort e₀ hloop q =
+      δ.portAtEdgeSide e side) :
+    δ.loopFusedRay e₀ hloop θ q =
+      ScopedTerm.subst θ (δ.oldEdgeSideScopedTerm e side) := by
+  rw [δ.loopFusedRay_from_oldIndexedRay e₀ hloop θ q]
+  have hv := congrArg RayPort.vertex hp
+  have hr : (δ.loopFusedOldIndexedRay e₀ hloop q).value =
+      (δ.oldEdgeSideIndexedRay e side).value :=
+    IndexedRay.value_eq_of_occurrencePort
+      δ.diagram.presentation.map.vertex
+      (δ.loopFusedOriginalPort e₀ hloop q)
+      (δ.portAtEdgeSide e side)
+      (δ.loopFusedOldIndexedRay e₀ hloop q)
+      (δ.oldEdgeSideIndexedRay e side)
+      (δ.loopFusedOldIndexedRay_position e₀ hloop q)
+      (δ.oldEdgeSideIndexedRay_position e side) hp
+  rw [hr, hv]
+  rfl
+
+end TranscendentalSyntax.SourceStellar
+
+/-!
+## The occurrence-expanded constellation around the fused star
+
+`fusedOccurrenceExpandedConstellation` is the occurrence-expanded
+constellation around a step's fused star: the fused star, one separately
+substituted star per original occurrence, and the untouched ambient
+templates. #45's descent criterion below and `Paper2022AlphaDescent` compare
+Φ+φ with it. The step over Φ+φ used to be built through a residual diagram
+over this constellation; #104 retired that construction, not this model.
+-/
+
+namespace TranscendentalSyntax.SourceStellar
+
+variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+
+/-- The actual residual constellation, with a canonical fused star,
+independently substituted old graph occurrences and intact ambient
+source templates. It is a deliberate candidate index policy. -/
+noncomputable def DiagramOver.fusedOccurrenceExpandedConstellation
+    (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (θ : Fin δ.diagram.presentation.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    RawConstellation σ :=
+  δ.occurrenceExpandedConstellation θ (δ.fusedRawStar e₀ θ)
+
+end TranscendentalSyntax.SourceStellar
 
 /-!
 ## Duality descends from substitution instances
@@ -145,141 +464,6 @@ end TranscendentalSyntax.SourceStellar.SourceDualDescent
 
 
 /-!
-## A source-diagram transport principle based on substitution instances
-
-Unlike `PresentedDiagram.relabelByRawStars` from PR #45, this theorem
-does NOT require equality of old and new stars. It keeps actual
-individually indexed new source rays, assumes their values instantiate
-to the OLD edge rays, and reflects the old Dual witnesses backwards.
-
-Important scope:
-- This is a generic sufficient carrier; it is not an automatic
-  construction of the needed source membership / instance witnesses.
-- The new graph has exactly the same labelled finite incidence and
-  linked ray positions as the old graph.
-- Dual is the explicitly formalised existential source Dual judgment.
-- No per-template or per-occurrence alpha coherence is assumed.
-- No correctness or principal substitution is assumed.
--/
-namespace TranscendentalSyntax.SourceStellar
-
-variable {σ : Signature} {Φ : RawConstellation σ}
-variable {A : Bool → Nat → Prop}
-
-/-- An actual new source carrier whose selected rays are individually
-valid template/source members, with the OLD edge terms obtainable by
-independently instantiating each new edge endpoint ray. The direction
-of this instance equation is essential for the duality reflection. -/
-structure PresentedDiagram.InstanceRelabelling
-    (d : PresentedDiagram Φ A) (Φ' : RawConstellation σ) where
-  label : Fin d.presentation.graph.vertexCount → Nat
-  defined : ∀ v, Occurs Φ' (label v)
-  selectedRay : (e : Fin d.presentation.graph.edgeCount) →
-    (side : Bool) →
-    IndexedRay Φ'
-      (label (if side then d.presentation.graph.target e
-        else d.presentation.graph.source e))
-  instantiateRay : (e : Fin d.presentation.graph.edgeCount) →
-    (side : Bool) → Nat → Term σ
-  valueInstance : ∀ e side,
-    (if side then (d.presentation.map.edge e).right.value
-      else (d.presentation.map.edge e).left.value) =
-      Term.subst (instantiateRay e side) (selectedRay e side).value
-  selectedColour : ∀ e side,
-    HasSelectedColour A (selectedRay e side).value
-  samePosition : ∀ e side,
-    (selectedRay e side).index.val =
-      (if side then (d.presentation.map.edge e).right.index.val
-       else (d.presentation.map.edge e).left.index.val)
-
-/-- A genuine source dependency graph does not require equality of
-fully substituted stars: genuine new indexed rays plus duality
-reflection through endpoint substitutions suffice.
-
-All connection, finite graph, edge identities and simple-link proofs
-are transported (simple-link preservation uses actual finite ray
-POSITIONS, not the equality of ray terms). -/
-def PresentedDiagram.InstanceRelabelling.toPresentedDiagram
-    {d : PresentedDiagram Φ A} {Φ' : RawConstellation σ}
-    (c : d.InstanceRelabelling Φ') : PresentedDiagram Φ' A := by
-  let g := d.presentation.graph
-  let h : GraphHomomorphism Φ' A g := {
-    vertex := c.label
-    vertexDefined := c.defined
-    edge := fun e => {
-      source := c.label (g.source e)
-      target := c.label (g.target e)
-      left := c.selectedRay e false
-      right := c.selectedRay e true
-      dual := by
-        have hd := (d.presentation.map.edge e).dual
-        have hl := c.valueInstance e false
-        have hr := c.valueInstance e true
-        change (d.presentation.map.edge e).left.value =
-          Term.subst (c.instantiateRay e false) (c.selectedRay e false).value at hl
-        change (d.presentation.map.edge e).right.value =
-          Term.subst (c.instantiateRay e true) (c.selectedRay e true).value at hr
-        rw [hl, hr] at hd
-        exact SourceDualDescent.dual_of_subst A
-          (c.instantiateRay e false) (c.instantiateRay e true)
-          (c.selectedRay e false).value (c.selectedRay e true).value
-          (c.selectedColour e false) (c.selectedColour e true) hd
-    }
-    preservesSource := by intro e; rfl
-    preservesTarget := by intro e; rfl
-  }
-  let p : DiagramPresentation Φ' A := {
-    graph := g
-    map := h
-  }
-  have hl : ∀ e : Fin g.edgeCount,
-      p.leftPort e = d.presentation.leftPort e := by
-    intro e
-    change
-      (⟨g.source e, (c.selectedRay e false).index.val⟩ : RayPort g) =
-        ⟨g.source e, (d.presentation.map.edge e).left.index.val⟩
-    exact congrArg (fun j : Nat => (⟨g.source e, j⟩ : RayPort g))
-      (c.samePosition e false)
-  have hr : ∀ e : Fin g.edgeCount,
-      p.rightPort e = d.presentation.rightPort e := by
-    intro e
-    change
-      (⟨g.target e, (c.selectedRay e true).index.val⟩ : RayPort g) =
-        ⟨g.target e, (d.presentation.map.edge e).right.index.val⟩
-    exact congrArg (fun j : Nat => (⟨g.target e, j⟩ : RayPort g))
-      (c.samePosition e true)
-  exact {
-    presentation := p
-    connected := d.connected
-    rayLinksSimple := by
-      constructor
-      · intro e
-        change p.leftPort e ≠ p.rightPort e
-        rw [hl e, hr e]
-        exact d.rayLinksSimple.1 e
-      · intro e f hne
-        change ¬ ((p.leftPort e = p.leftPort f ∧
-          p.rightPort e = p.rightPort f) ∨
-          (p.leftPort e = p.rightPort f ∧
-           p.rightPort e = p.leftPort f))
-        rw [hl e, hl f, hr e, hr f]
-        exact d.rayLinksSimple.2 e f hne
-  }
-
-
-/-- The transported diagram is also a genuine diagram over the
-alpha-quotient of the NEW source, without equating the old and new
-constellation quotient or silently changing the source index policy. -/
-def PresentedDiagram.InstanceRelabelling.toDiagramOver
-    {d : PresentedDiagram Φ A} {Φ' : RawConstellation σ}
-    (c : d.InstanceRelabelling Φ') :
-    DiagramOver (quotientOfRaw Φ') A :=
-  presentedDiagramOver c.toPresentedDiagram
-
-end TranscendentalSyntax.SourceStellar
-
-
-/-!
 ## Literal 2022 Φ+φ old-template rays: a strict-position obstruction
 
 The old source template at index (i+1) in the paper's nondeleting
@@ -302,7 +486,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- The actual old source IndexedRay also lives at the old-template
 summand of paper-style Φ+φ, preserving exactly the same numeric
 position and fully coloured value. -/
-def DiagramOver.paper2022OldEdgeSideRay
+def DiagramOver.retainedTemplateEdgeSideRay
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool) :
@@ -317,18 +501,18 @@ def DiagramOver.paper2022OldEdgeSideRay
     found := r.found
   }
 
-@[simp] theorem DiagramOver.paper2022OldEdgeSideRay_value
+@[simp] theorem DiagramOver.retainedTemplateEdgeSideRay_value
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool) :
-    (δ.paper2022OldEdgeSideRay fused e side).value =
+    (δ.retainedTemplateEdgeSideRay fused e side).value =
       (δ.oldEdgeSideIndexedRay e side).value := rfl
 
-@[simp] theorem DiagramOver.paper2022OldEdgeSideRay_position
+@[simp] theorem DiagramOver.retainedTemplateEdgeSideRay_position
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool) :
-    (δ.paper2022OldEdgeSideRay fused e side).index.val =
+    (δ.retainedTemplateEdgeSideRay fused e side).index.val =
       (δ.portAtEdgeSide e side).position :=
   δ.oldEdgeSideIndexedRay_position e side
 
@@ -336,7 +520,7 @@ def DiagramOver.paper2022OldEdgeSideRay
 with the same original finite position is forced to have the old
 coloured value. There is NO freedom to pick a different ray with
 the substituted value at that position. -/
-theorem DiagramOver.paper2022_oldTemplate_forces_endpoint_value
+theorem DiagramOver.retainedTemplate_forces_endpoint_value
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool)
@@ -347,10 +531,10 @@ theorem DiagramOver.paper2022_oldTemplate_forces_endpoint_value
       (δ.portAtEdgeSide e side).position) :
     r.value = (δ.oldEdgeSideIndexedRay e side).value := by
   calc
-    r.value = (δ.paper2022OldEdgeSideRay fused e side).value :=
+    r.value = (δ.retainedTemplateEdgeSideRay fused e side).value :=
       IndexedRay.value_eq_of_position r
-        (δ.paper2022OldEdgeSideRay fused e side)
-        (hpos.trans (δ.paper2022OldEdgeSideRay_position fused e side).symm)
+        (δ.retainedTemplateEdgeSideRay fused e side)
+        (hpos.trans (δ.retainedTemplateEdgeSideRay_position fused e side).symm)
     _ = (δ.oldEdgeSideIndexedRay e side).value := rfl
 
 /-- A specified CHANGE in the coloured source-ray value after
@@ -360,7 +544,7 @@ value at the original template's label in literal Φ+φ.
 This is a precise obstruction to the *fixed old-label / old-port*
 descent policy. It is not a universal refutation of the paper's
 operation, because other source-label interpretations may exist. -/
-theorem DiagramOver.paper2022_no_changed_endpoint_at_oldPort
+theorem DiagramOver.retainedTemplate_no_changed_endpoint_at_oldPort
     (δ : DiagramOver Ψ A)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool)
@@ -381,7 +565,7 @@ theorem DiagramOver.paper2022_no_changed_endpoint_at_oldPort
           (δ.oldEdgeSideScopedTerm e side)).toSource
             (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
   rintro ⟨ray, hpos, hval⟩
-  have hold := δ.paper2022_oldTemplate_forces_endpoint_value
+  have hold := δ.retainedTemplate_forces_endpoint_value
     fused e side ray hpos
   exact hchanged (hval.symm.trans hold)
 
@@ -423,7 +607,7 @@ theorem DiagramOver.expanded_vs_paper_oldPort_value
     (ScopedTerm.subst θ
       (δ.oldEdgeSideScopedTerm e side)).toSource
         (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
-    (δ.paper2022OldEdgeSideRay fused e side).value =
+    (δ.retainedTemplateEdgeSideRay fused e side).value =
       (δ.oldEdgeSideIndexedRay e side).value :=
   ⟨δ.expandedOldEdgeSideRay_value θ fused e side, rfl⟩
 
@@ -447,7 +631,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 old-occurrence ray by an explicit SOURCE substitution. The right side
 has the unchanged raw old-template ray of the literal 2022 Phi + phi
 summand (not an invented substituted source member). -/
-theorem DiagramOver.paper2022_oldRay_expanded_instance
+theorem DiagramOver.retainedTemplateRay_expanded_instance
     (δ : DiagramOver Ψ A)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (side : Bool)
@@ -459,7 +643,7 @@ theorem DiagramOver.paper2022_oldRay_expanded_instance
     Term.subst
       (fun x => (θ (δ.portAtEdgeSide e side).vertex x).toSource
         (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
-      (δ.paper2022OldEdgeSideRay fused e side).value := by
+      (δ.retainedTemplateEdgeSideRay fused e side).value := by
   rw [δ.expandedOldEdgeSideRay_value θ fused e side]
   change
     (ScopedTerm.subst θ
@@ -613,9 +797,9 @@ theorem DiagramOver.paper2022_rawStarAgreement_iff
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
     (∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
-      δ.withFusedStar (δ.canonicalResidualRawStar e₀ θ)
+      δ.withFusedStar (δ.fusedRawStar e₀ θ)
         (δ.shiftedContractionVertexLabel e₀ w) =
-      δ.canonicalResidualConstellation e₀ θ
+      δ.fusedOccurrenceExpandedConstellation e₀ θ
         (δ.occurrenceContractedVertexLabel e₀ w)) ↔
       δ.Paper2022UntouchedStable e₀ θ := by
   constructor
@@ -625,12 +809,12 @@ theorem DiagramOver.paper2022_rawStarAgreement_iff
         δ.raw (δ.diagram.presentation.map.vertex v) =
         some (δ.substitutedOccurrenceRawStar v θ) := by
       simpa [DiagramOver.withFusedStar,
-        DiagramOver.canonicalResidualConstellation,
+        DiagramOver.fusedOccurrenceExpandedConstellation,
         DiagramOver.shiftedContractionVertexLabel,
         DiagramOver.occurrenceContractedVertexLabel,
         sourceIndicesWithFusedStar,
         δ.occurrenceExpanded_oldVertex θ
-          (δ.canonicalResidualRawStar e₀ θ) v] using h
+          (δ.fusedRawStar e₀ θ) v] using h
     rw [δ.occurrenceRawStar_found v] at hL
     exact (Option.some.inj hL).symm
   · intro hstable w
@@ -641,9 +825,9 @@ theorem DiagramOver.paper2022_rawStarAgreement_iff
     | inl old =>
         change δ.raw (δ.diagram.presentation.map.vertex old.val) =
           δ.occurrenceExpandedConstellation θ
-            (δ.canonicalResidualRawStar e₀ θ) (old.val.val + 1)
+            (δ.fusedRawStar e₀ θ) (old.val.val + 1)
         rw [δ.occurrenceExpanded_oldVertex θ
-          (δ.canonicalResidualRawStar e₀ θ) old.val]
+          (δ.fusedRawStar e₀ θ) old.val]
         rw [hstable old.val old.property.1 old.property.2]
         exact δ.occurrenceRawStar_found old.val
 

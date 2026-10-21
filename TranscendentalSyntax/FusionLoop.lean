@@ -191,7 +191,7 @@ noncomputable def DiagramOver.loopFusedPortIso
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (hloop : δ.diagram.presentation.graph.source e₀ =
       δ.diagram.presentation.graph.target e₀) :
-    IndexIso (δ.LoopFusedPositions e₀ hloop)
+    IndexBijection (δ.LoopFusedPositions e₀ hloop)
       {p : RayPort δ.diagram.presentation.graph //
         δ.LoopLocalSurvivor e₀ hloop p} where
   forward := fun q =>

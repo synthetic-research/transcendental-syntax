@@ -1,13 +1,20 @@
 import TranscendentalSyntax.BinaryUnifierGrammar
 import TranscendentalSyntax.FinitePrincipalMGUExistence
+import TranscendentalSyntax.ContractionStep
+import TranscendentalSyntax.Execution
+import TranscendentalSyntax.ContractionSequence
 
 /-!
 # The permitted bridge to the certified binary unifier
 
 Stage 8 of the bridge, and its public results: principal unifiers exist for every
 solvable equation, every finite solvable family and every correct diagram, for
-any signature. The stages that prove them are `BinaryUnifierEncoding`,
-`BinaryUnifierDecoding`, `BinaryUnifierReflection` and `BinaryUnifierGrammar`.
+any signature. So the main library's results that assume
+`SingleEquationMGUExists` hold here without it: a contraction step exists at every
+edge of a ready diagram, and every correct saturated class has a presentation,
+so the output of every class of the ray-injective execution is defined. The
+stages that prove them are `BinaryUnifierEncoding`, `BinaryUnifierDecoding`,
+`BinaryUnifierReflection` and `BinaryUnifierGrammar`.
 
 The bridge modules are the only ones allowed to import `FiniteModel`, and no
 primary module may import them.
@@ -56,5 +63,41 @@ theorem DiagramOver.principalProblemSolution_exists_certified
     ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
   exact δ.principalProblemSolution_exists_of_singleMGU hc
     (ScopedEquation.singleMGUExists_fromCertifiedBinary code)
+
+/-- Principal unifiers of single equations exist in every finite vertex
+scope. This is the hypothesis that the main library's existence results take. -/
+theorem ScopedEquation.singleMGUExists_fin_certified (n : Nat) :
+    ScopedEquation.SingleEquationMGUExists σ (Fin n) :=
+  ScopedEquation.singleMGUExists_fromCertifiedBinary (ScopeCode.forFin n)
+
+/-- A contraction step at any chosen edge of a correct, ray-injective,
+objective diagram: a step whose edge is the chosen one
+(`DiagramOver.ContractionStep.exists_for_edge`), for any signature. -/
+theorem DiagramOver.ContractionStep.exists_for_edge_certified
+    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A) (h : δ.ContractionReady)
+    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    ∃ s : δ.ContractionStep, s.edge = e :=
+  DiagramOver.ContractionStep.exists_for_edge δ h
+    (ScopedEquation.singleMGUExists_fin_certified _) e
+
+/-- Every correct saturated class has a presentation, for any signature, with
+no separate MGU hypothesis. To choose one, pass `singleMGUExists_fin_certified`
+to `RayInjectiveCorrectSaturatedDiagram.chosenPresentation`. -/
+theorem RayInjectiveCorrectSaturatedDiagram.presentation_nonempty_certified
+    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (d : RayInjectiveCorrectSaturatedDiagram Ψ A) : Nonempty d.Presentation :=
+  d.presentation_nonempty ScopedEquation.singleMGUExists_fin_certified
+
+/-- **ES2022 Theorem 2.25, thesis §49.38**, for any signature, with no separate
+MGU hypothesis (`ContractionStage.contraction_reaches_actualisation`). -/
+theorem ContractionStage.contraction_reaches_actualisation_certified
+    {A : Bool → Nat → Prop} (s : ContractionStage σ A) :
+    ∃ (t : ContractionStage σ A) (i : IndexBijection s.FreePorts t.FreePorts),
+      s.Reaches t i s.edgeCount ∧ t.edgeCount = 0 ∧
+      t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
+      OutputEquivalentAlong i s.principal.actualisation t.diagram.freeRayTerm :=
+  ContractionStage.contraction_reaches_actualisation
+    ScopedEquation.singleMGUExists_fin_certified s
 
 end TranscendentalSyntax.SourceStellar

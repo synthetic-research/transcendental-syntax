@@ -180,7 +180,7 @@ noncomputable def DiagramOver.fusedStarPortIso
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (hne : δ.diagram.presentation.graph.source e₀ ≠
       δ.diagram.presentation.graph.target e₀) :
-    IndexIso (δ.FusedStarPositions e₀)
+    IndexBijection (δ.FusedStarPositions e₀)
       {p : RayPort δ.diagram.presentation.graph //
         δ.FusionLocalSurvivor e₀ p} where
   forward := fun q =>
