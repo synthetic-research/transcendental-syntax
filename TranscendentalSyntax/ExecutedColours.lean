@@ -8,7 +8,8 @@ The proof of ES2022 Thm 3.18 (p. 29) says that `Ex_B(Φ)` "already uses all
 colours in `B`". On the ray-injective domain this holds: the execution for `B`
 has no link for `B` (`rayInjectiveExecutionRaw_no_dependencyEdge`), in any
 presentation (`rayInjectiveExecution_no_dependencyEdge_of_equivalent`,
-`rayInjectiveExecutionConstellation_no_dependencyEdge`).
+`rayInjectiveExecutionConstellation_no_dependencyEdge`). This is about links: a
+free ray with a colour in `B` can remain in the execution, with no ray to link to.
 
 The proof goes back from a ray of the execution to the ray it actualises:
 - each ray of the execution is, up to renaming, the actualisation of a free ray
@@ -22,10 +23,13 @@ The proof goes back from a ray of the execution to the ray it actualises:
   saturated class, which a new occurrence of a star could use
   (`not_rayInjectiveSaturated_of_linkable`).
 
-Scope: proved for the library's `Dual`, where each of the two rays has some
-colour in `B`, one reading of ES2022 Def 2.11. It then also holds for the reading
-where both rays have the same colour in `B`, since that asks for more. It is on
-the ray-injective domain, with ES2022's correctness, under `hMGU`. It does not give
+Scope: proved for the execution built with the library's `Dual`, where each of
+the two rays has some colour in `B`, one reading of ES2022 Def 2.11. Duality with
+a colour in `B` that both rays share asks for more, so this execution has no such
+link either. An execution built with that duality has other diagrams, saturation
+and entries; the same argument is expected to work for it, but that is not
+formalised. It is on the ray-injective domain, with ES2022's correctness, under
+`hMGU`. It does not give
 the proof's next step, `Ex_{A∪B}(Ex_B(Φ)) = Ex_A(Ex_B(Φ))`: under the library's
 reading, a ray coloured only in `A` and one coloured only in `B` can be
 `(A∪B)`-dual, and `Calibration.ConfluenceCounterexample` (#175) shows that the
