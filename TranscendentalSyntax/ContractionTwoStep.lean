@@ -139,7 +139,7 @@ noncomputable def DiagramOver.TwoStepContraction.freePortIso
     {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    IndexIso
+    IndexBijection
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort w.finalDiagram.diagram.presentation.graph //
         FreePort w.finalDiagram q} :=
@@ -207,7 +207,7 @@ noncomputable def DiagramOver.TwoStepContraction.crossOrderFreePortIso
     (hne : e₁ ≠ e₀)
     (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
     (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm) :
-    IndexIso
+    IndexBijection
       {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
         FreePort w₀₁.finalDiagram p}
       {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
@@ -249,7 +249,7 @@ theorem DiagramOver.objectiveTwoOrders_exist
     (hne : e₁ ≠ e₀) :
     ∃ w₀₁ : δ.TwoStepContraction h e₀ e₁ hne,
       ∃ w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm,
-        Nonempty (IndexIso
+        Nonempty (IndexBijection
           {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
             FreePort w₀₁.finalDiagram p}
           {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
@@ -273,7 +273,7 @@ theorem DiagramOver.objectiveTwoOrders_exist_nullary
     (hne : e₁ ≠ e₀) :
     ∃ w₀₁ : δ.TwoStepContraction h e₀ e₁ hne,
       ∃ w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm,
-        Nonempty (IndexIso
+        Nonempty (IndexBijection
           {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
             FreePort w₀₁.finalDiagram p}
           {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //

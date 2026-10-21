@@ -52,7 +52,7 @@ def removeOmitted {n : Nat} (j : Fin n)
 
 /-- Explicit invertible enumeration after deleting a position. -/
 def omitFinPosition {n : Nat} (j : Fin n) :
-    IndexIso (Fin (n - 1)) {p : Fin n // p ≠ j} where
+    IndexBijection (Fin (n - 1)) {p : Fin n // p ≠ j} where
   forward := fun k => ⟨insertOmitted j k, insertOmitted_ne j k⟩
   backward := removeOmitted j
   leftInv := by
@@ -96,7 +96,7 @@ def finiteSumBackward (n m : Nat) : Fin n ⊕ Fin m →
 /-- Independent sums of finite ray families are canonically numbered
 as one Fin-indexed family. -/
 def finiteSumPositions (n m : Nat) :
-    IndexIso (Fin (n + m)) (Fin n ⊕ Fin m) where
+    IndexBijection (Fin (n + m)) (Fin n ⊕ Fin m) where
   forward := finiteSumForward n m
   backward := finiteSumBackward n m
   leftInv := by
@@ -120,9 +120,9 @@ def finiteSumPositions (n m : Nat) :
         simp [h]
 
 /-- Invertible reindexing is compatible with tagged disjoint sum. -/
-def IndexIso.sum {α β γ δ : Type}
-    (f : IndexIso α β) (g : IndexIso γ δ) :
-    IndexIso (α ⊕ γ) (β ⊕ δ) where
+def IndexBijection.sum {α β γ δ : Type}
+    (f : IndexBijection α β) (g : IndexBijection γ δ) :
+    IndexBijection (α ⊕ γ) (β ⊕ δ) where
   forward
     | .inl a => .inl (f.forward a)
     | .inr c => .inr (g.forward c)
@@ -152,17 +152,17 @@ def IndexIso.sum {α β γ δ : Type}
 two-star fusion: if the source stars have n and m rays, the residual
 star has exactly (n-1)+(m-1) independent ray positions. -/
 def fusionFinPositions {n m : Nat} (j : Fin n) (k : Fin m) :
-    IndexIso (Fin ((n - 1) + (m - 1)))
+    IndexBijection (Fin ((n - 1) + (m - 1)))
       (FusionRayPositions j k) :=
   (finiteSumPositions (n - 1) (m - 1)).trans
     ((omitFinPosition j).sum (omitFinPosition k))
 
 /-- Restrict an index isomorphism to predicates that it transports.
 This is generic finite-index machinery, not a stellar-specific axiom. -/
-def IndexIso.subtypeIff {α β : Type}
-    (f : IndexIso α β) (P : α → Prop) (Q : β → Prop)
+def IndexBijection.subtypeIff {α β : Type}
+    (f : IndexBijection α β) (P : α → Prop) (Q : β → Prop)
     (h : ∀ a, P a ↔ Q (f.forward a)) :
-    IndexIso {a : α // P a} {b : β // Q b} where
+    IndexBijection {a : α // P a} {b : β // Q b} where
   forward := fun a => ⟨f.forward a.val, (h a.val).mp a.property⟩
   backward := fun b => ⟨f.backward b.val, (h _).mpr (by
     rw [f.rightInv]
@@ -180,7 +180,7 @@ def IndexIso.subtypeIff {α β : Type}
 finite positions or using classical choice. -/
 def flattenTwoSubtypes {α : Type}
     (P Q : α → Prop) :
-    IndexIso {b : {a : α // P a} // Q b.val}
+    IndexBijection {b : {a : α // P a} // Q b.val}
       {a : α // P a ∧ Q a} where
   forward := fun b => ⟨b.val.val, b.val.property, b.property⟩
   backward := fun a => ⟨⟨a.val, a.property.1⟩, a.property.2⟩
@@ -200,7 +200,7 @@ This is exactly a canonical `Fin ((n-1)-1)` enumeration of the
 surviving single-star rays; no second copy of the star is introduced. -/
 def loopFinPositions {n : Nat}
     (j k : Fin n) (hne : j ≠ k) :
-    IndexIso (Fin ((n - 1) - 1)) (LoopFusionPositions j k) := by
+    IndexBijection (Fin ((n - 1) - 1)) (LoopFusionPositions j k) := by
   let f := omitFinPosition j
   have hkj : k ≠ j := Ne.symm hne
   let kpos : Fin (n - 1) := f.backward ⟨k, hkj⟩

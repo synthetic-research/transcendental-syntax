@@ -10,7 +10,7 @@ We prove the complete index correspondence **on the actual quotient-level `Diagr
 
 ## Main result
 
-`DiagramOver.contractEdgeFreePortIso` is a genuine `IndexIso` between:
+`DiagramOver.contractEdgeFreePortIso` is a genuine `IndexBijection` between:
 
 1. `{p : RayPort δ.diagram.presentation.graph // FreePort δ p}`: **all old free ray occurrences**; and
 2. `{q : RayPort Δ.diagram.presentation.graph // FreePort Δ q}`, where `Δ = δ.contractEdge hi ho hc e₀ u`: **all new free ray occurrences**.
@@ -37,7 +37,7 @@ Both directions are characterized by the **same** partial source-port decoder `�
 
 `ContractionFreePorts.lean` proves `paper2022Residual_newFree_decodes_oldFree`: take any actual new `FreePort`; its source availability gives a decoded old available ray. This ray cannot be selected/consumed. If it were incident to any other original edge, the old surviving edge's corresponding new endpoint would decode to the same old port. Injectivity of the decoder then identifies it with the proposed new free port, contradicting the new `FreePort` condition. Therefore that decoded old ray is genuinely free.
 
-This proof is on the ACTUAL surviving new edge identities, not on an abstract incidence assumption or term-equivalent relabelling. `contractEdgeFreePortIso` uses classical unique choice only after the two existence statements, and verifies both `IndexIso.leftInv` and `IndexIso.rightInv` from decoding, injectivity, and source occurrence identity.
+This proof is on the ACTUAL surviving new edge identities, not on an abstract incidence assumption or term-equivalent relabelling. `contractEdgeFreePortIso` uses classical unique choice only after the two existence statements, and verifies both `IndexBijection.leftInv` and `IndexBijection.rightInv` from decoding, injectivity, and source occurrence identity.
 
 ## What this proves, and what it does not
 
