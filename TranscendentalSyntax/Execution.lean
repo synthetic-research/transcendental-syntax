@@ -61,8 +61,10 @@ positions (`IndexedAlphaStar`), to which the dependency graph and diagrams
 refer. #135 takes a chosen order of each entry's rays, with later operations
 shown invariant under changing the presentation. The correct saturated classes
 and their entries are invariant under every equivalence of presentations
-(`rayInjectiveExecution_transport`, in `PresentationExecution`); an
-enumeration of the classes is still to come.
+(`rayInjectiveExecution_transport`, in `PresentationExecution`), and the
+execution is placed in a constellation, independently of the choices up to that
+equivalence (`rayInjectiveExecutionConstellation`, in
+`ExecutionConstellation`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
