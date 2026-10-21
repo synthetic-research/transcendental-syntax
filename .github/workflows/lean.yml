@@ -30,6 +30,29 @@ jobs:
         run: lake env lean --run .github/scripts/CheckImports.lean
       - name: Audit axioms outside the root library
         run: lake env lean --run .github/scripts/CheckAxioms.lean
+      - name: Report actual transitive axiom dependencies
+        run: |
+          lake env lean --run .github/scripts/ReportAxioms.lean > axiom-dependencies.tsv
+          python3 - <<'PY'
+          import csv
+          from pathlib import Path
+
+          with Path("axiom-dependencies.tsv").open(newline="") as handle:
+              rows = list(csv.reader(handle, delimiter="\t"))
+          assert rows and rows[0] == ["module", "declaration", "axioms"]
+          assert len(rows) > 1 and all(len(row) == 3 for row in rows[1:])
+          for prefix in ("TranscendentalSyntax.", "Calibration.", "Experiments."):
+              assert any(row[0].startswith(prefix) for row in rows[1:]), prefix
+          assert any(
+              row[0].startswith("TranscendentalSyntax.BinaryUnifier")
+              for row in rows[1:]
+          ), "certified unifier bridge missing from report"
+          PY
+      - name: Upload axiom dependency census
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-dependencies
+          path: axiom-dependencies.tsv
       - name: Self-test the axiom audit on a planted sorry
         timeout-minutes: 10
         run: |
