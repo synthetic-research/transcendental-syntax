@@ -1,5 +1,6 @@
 import TranscendentalSyntax.ContractionVariableForm
 import TranscendentalSyntax.DiagramCorrectness
+import TranscendentalSyntax.PresentationTransport
 
 /-!
 # Exact constellations have only correct diagrams
@@ -22,7 +23,10 @@ Source scope:
   dependency edge have the same underlying term, in their stars' own variable
   names. Since stars are taken up to α, that reading depends on the
   representatives (`Calibration.ExactPresentations`); the skeleton condition
-  does not (`RawConstellation.SkeletonExact.rename`). So it descends to
+  does not (`RawConstellation.SkeletonExact.rename`), nor on the order of each
+  star's rays or the indices of the occurrences: any equivalence of
+  presentations keeps it (`RawConstellation.SkeletonExact.presentationEquiv`,
+  `Constellation.SkeletonExact.of_presentationEquivalent`). So it descends to
   constellations (`Constellation.SkeletonExact`), and if some presentation of a
   constellation is exact, every diagram over it is correct, whatever
   presentation the diagram is built on
@@ -110,12 +114,42 @@ theorem RawConstellation.SkeletonExact.rename {Φ : RawConstellation σ} {A : Bo
     variableSkeleton_fromTerm_rename] at hd
   exact hd
 
+/-- **Skeleton-exactness does not depend on the presentation**: an equivalence of
+presentations, which can also reorder each star's rays and reindex the
+occurrences, keeps it. Each edge of the new presentation pulls back to one of
+the old, whose rays are the new ones renamed. -/
+theorem RawConstellation.SkeletonExact.presentationEquiv {Φ Φ' : RawConstellation σ}
+    {A : Bool → Nat → Prop} (h : Φ.SkeletonExact A) (e : Φ.PresentationEquiv Φ') :
+    Φ'.SkeletonExact A := fun d => by
+  have hd := h (e.symm.edge d)
+  change ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm ()
+      (Term.underlying (e.symm.ray d.left).value)) =
+    ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm ()
+      (Term.underlying (e.symm.ray d.right).value)) at hd
+  rw [e.symm.ray_value, e.symm.ray_value, Term.underlying_rename, Term.underlying_rename,
+    variableSkeleton_fromTerm_rename, variableSkeleton_fromTerm_rename] at hd
+  exact hd
+
 /-- A constellation is **skeleton-exact** when some presentation of it is. Then
 every presentation is (`DiagramOver.raw_skeletonExact`). -/
 def Constellation.SkeletonExact (Ψ : Constellation σ) (A : Bool → Nat → Prop) : Prop :=
   ∃ Φ : RawConstellation σ, quotientOfRaw Φ = Ψ ∧ Φ.SkeletonExact A
 
 variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+
+/-- **Equivalent presentations are skeleton-exact together.** -/
+theorem Constellation.SkeletonExact.of_presentationEquivalent {Ψ Ψ' : Constellation σ}
+    {A : Bool → Nat → Prop} (h : Ψ.SkeletonExact A) (he : Ψ.PresentationEquivalent Ψ') :
+    Ψ'.SkeletonExact A := by
+  obtain ⟨Φ, Φ', hΦ, hΦ', ⟨e⟩⟩ := he
+  obtain ⟨Φ₀, hΦ₀, hex⟩ := h
+  obtain ⟨ρ, hρ⟩ := (quotientOfRaw_eq_iff_renaming Φ₀ Φ).mp (hΦ₀.trans hΦ.symm)
+  exact ⟨Φ', hΦ', (hρ ▸ hex.rename ρ).presentationEquiv e⟩
+
+theorem Constellation.skeletonExact_iff_of_presentationEquivalent {Ψ Ψ' : Constellation σ}
+    {A : Bool → Nat → Prop} (he : Ψ.PresentationEquivalent Ψ') :
+    Ψ.SkeletonExact A ↔ Ψ'.SkeletonExact A :=
+  ⟨fun h => h.of_presentationEquivalent he, fun h => h.of_presentationEquivalent he.symm⟩
 
 /-- Every diagram's own presentation of a skeleton-exact constellation is
 skeleton-exact. -/
