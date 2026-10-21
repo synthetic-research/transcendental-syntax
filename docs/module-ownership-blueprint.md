@@ -398,7 +398,7 @@ There is one row per module, grouped by responsibility.
 | `ExternalOpenPairFixture` | C | `Calibration` | — | new in #91, split from `ExternalOpenPairObservations` |
 | `ExecutionMultiplicity` | C | — | — | new in #138: thesis §52.3's printed example, adapted from #67 |
 | `ContractionRun` | C | — | — | new in #140: both steps of a three-vertex diagram, with a selected unifier that is not the identity (review of #139) |
-| `TwoPlusTwo` | C | — | — | new in #141: ES2022 Example 2.9, 2 + 2 = 4, from #113 and #126 |
+| `TwoPlusTwo` | C | — | — | new in #141: ES2022 Example 2.9, 2 + 2 = 4, from #113 and #126; its census and whole execution in #161 |
 | `TemplateSimpleCensus` | C | — | — | new in #144: thesis §52.3 on the template-simple domain, one saturated class, from #67 and #120's method |
 | `ForestImmersion` | C | — | — | new in #151: the forest lemma on a forest, and why it needs both ray-injectivity and acyclicity |
 | `ContextualSharingCensus` | C | — | — | new in #154: a shared variable decides the execution against a context, from #69 |
