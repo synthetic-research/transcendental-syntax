@@ -5,6 +5,7 @@ import Calibration.ContractionSourceLabels
 import Calibration.DerivedStageDiagram
 import Calibration.DualitySubstitutionCounterexample
 import Calibration.Examples
+import Calibration.ExactPresentations
 import Calibration.ExecutionMultiplicity
 import Calibration.ExternalOpenPairFixture
 import Calibration.ForestImmersion

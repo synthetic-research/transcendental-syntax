@@ -42,6 +42,22 @@ def renameRawConstellation {σ : Signature}
     RawConstellation σ :=
   fun i => (Φ i).map (renameRawStar (ρ i))
 
+/-- Renaming each star back undoes the renaming. -/
+theorem renameRawConstellation_symm {σ : Signature}
+    (ρ : Nat → VariablePermutation) (Φ : RawConstellation σ) :
+    renameRawConstellation (fun i => (ρ i).symm) (renameRawConstellation ρ Φ) = Φ := by
+  funext i
+  change ((Φ i).map (renameRawStar (ρ i))).map (renameRawStar (ρ i).symm) = Φ i
+  cases Φ i with
+  | none => rfl
+  | some s =>
+      obtain ⟨n, t⟩ := s
+      change some (⟨n, renameStar (ρ i).backward (renameStar (ρ i).forward t)⟩ : RawStar σ) =
+        some ⟨n, t⟩
+      rw [renameStar_comp]
+      have hid : ((ρ i).backward ∘ (ρ i).forward) = id := funext (ρ i).leftInv
+      rw [hid, renameStar_id]
+
 theorem alphaClassOfRaw_rename {σ : Signature}
     (ρ : VariablePermutation) (s : RawStar σ) :
     alphaClassOfRaw (renameRawStar ρ s) = alphaClassOfRaw s := by

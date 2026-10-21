@@ -21,7 +21,12 @@ Source scope:
   (`RawConstellation.Exact`), as Def 3.9 reads literally: the two rays of each
   dependency edge have the same underlying term, in their stars' own variable
   names. Since stars are taken up to α, that reading depends on the
-  representatives; the skeleton condition does not.
+  representatives (`Calibration.ExactPresentations`); the skeleton condition
+  does not (`RawConstellation.SkeletonExact.rename`). So it descends to
+  constellations (`Constellation.SkeletonExact`), and if some presentation of a
+  constellation is exact, every diagram over it is correct, whatever
+  presentation the diagram is built on
+  (`DiagramOver.correct2022_of_exactPresentation`).
 - **What Lemma 3.13 states** is more than its proof shows. Taken literally,
   `Diags_A(Φ) = CSatDiags_A(Φ)` says every diagram is also saturated, which
   fails. In the exact constellation with `[+c]` at index `0` and `[−c]` at every
@@ -66,5 +71,74 @@ theorem DiagramOver.correct2022_of_exact (δ : DiagramOver Ψ A)
       ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm _ _)
     rw [h (δ.diagram.presentation.map.edge e)]
     exact ScopedTerm.variableSkeleton_fromTerm _ _ _
+
+/-! ## Exactness that does not depend on the representatives -/
+
+/-- A **skeleton-exact** presentation: the two rays of every dependency edge have
+the same skeleton (`ScopedTerm.VariableSkeleton`). Unlike `RawConstellation.Exact`,
+it does not depend on the stars' variables (`SkeletonExact.rename`). -/
+def RawConstellation.SkeletonExact (Φ : RawConstellation σ) (A : Bool → Nat → Prop) : Prop :=
+  ∀ d : DependencyEdge Φ A,
+    ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm () (Term.underlying d.left.value)) =
+      ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm () (Term.underlying d.right.value))
+
+/-- An exact presentation is skeleton-exact. -/
+theorem RawConstellation.Exact.skeletonExact {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
+    (h : Φ.Exact A) : Φ.SkeletonExact A := fun d => by rw [h d]
+
+/-- Renaming a term's variables does not change its skeleton. -/
+private theorem variableSkeleton_fromTerm_rename (ρ : Nat → Nat) (t : Term σ) :
+    ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm () (Term.rename ρ t)) =
+      ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm () t) := by
+  induction t with
+  | var => rfl
+  | app head args ih => exact congrArg (ScopedTerm.app head) (funext ih)
+
+/-- **Skeleton-exactness does not depend on the stars' variables.** -/
+theorem RawConstellation.SkeletonExact.rename {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
+    (h : Φ.SkeletonExact A) (ρ : Nat → VariablePermutation) :
+    (renameRawConstellation ρ Φ).SkeletonExact A := fun d => by
+  have hd := h (d.unrename Φ A ρ)
+  change ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm ()
+      (Term.underlying (Term.rename (ρ d.source).backward d.left.value))) =
+    ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm ()
+      (Term.underlying (Term.rename (ρ d.target).backward d.right.value))) at hd
+  rw [Term.underlying_rename, Term.underlying_rename, variableSkeleton_fromTerm_rename,
+    variableSkeleton_fromTerm_rename] at hd
+  exact hd
+
+/-- A constellation is **skeleton-exact** when some presentation of it is. Then
+every presentation is (`DiagramOver.raw_skeletonExact`). -/
+def Constellation.SkeletonExact (Ψ : Constellation σ) (A : Bool → Nat → Prop) : Prop :=
+  ∃ Φ : RawConstellation σ, quotientOfRaw Φ = Ψ ∧ Φ.SkeletonExact A
+
+variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+
+/-- Every diagram's own presentation of a skeleton-exact constellation is
+skeleton-exact. -/
+theorem DiagramOver.raw_skeletonExact (δ : DiagramOver Ψ A) (h : Ψ.SkeletonExact A) :
+    δ.raw.SkeletonExact A := by
+  obtain ⟨Φ, hΦ, hex⟩ := h
+  obtain ⟨ρ, hρ⟩ := (quotientOfRaw_eq_iff_renaming Φ δ.raw).mp (hΦ.trans δ.identifies.symm)
+  rw [← hρ]
+  exact hex.rename ρ
+
+/-- **Every diagram over a skeleton-exact constellation is correct**, whatever
+the presentation it is built on. -/
+theorem DiagramOver.correct2022_of_skeletonExact (δ : DiagramOver Ψ A)
+    (h : Ψ.SkeletonExact A) : δ.correct2022 :=
+  δ.correct2022_of_skeletons fun e => by
+    have hd := δ.raw_skeletonExact h (δ.diagram.presentation.map.edge e)
+    change ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm _ _) =
+      ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm _ _)
+    rw [ScopedTerm.variableSkeleton_fromTerm (δ.diagram.presentation.graph.source e) (),
+      ScopedTerm.variableSkeleton_fromTerm (δ.diagram.presentation.graph.target e) ()]
+    exact hd
+
+/-- **ES2022 Lemma 3.13's content, for any presentation**: if some presentation
+of a constellation is exact, every diagram over it is correct. -/
+theorem DiagramOver.correct2022_of_exactPresentation (δ : DiagramOver Ψ A)
+    {Φ : RawConstellation σ} (hΦ : quotientOfRaw Φ = Ψ) (hex : Φ.Exact A) : δ.correct2022 :=
+  δ.correct2022_of_skeletonExact ⟨Φ, hΦ, hex.skeletonExact⟩
 
 end TranscendentalSyntax.SourceStellar
