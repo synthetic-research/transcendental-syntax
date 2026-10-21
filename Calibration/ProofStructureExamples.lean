@@ -1,3 +1,4 @@
+import TranscendentalSyntax.ProofStructureReduction
 import TranscendentalSyntax.ProofStructureVehicle
 
 /-!
@@ -23,6 +24,13 @@ own numbering of positions (position `0` is unused).
   #65's cut step allowed is not even well formed (`viciousReduct_not_wellFormed`).
 - **MIX.** Two unconnected axioms are correct for MLL+MIX but not for MLL
   (`mix_only`).
+- **Cut elimination needs the typing.** `untypable` is well formed
+  (`untypable_wellFormed`), but no labelling types it
+  (`untypable_not_wellTyped`): its cut joins the tensor `9 = 7 ⊗ 5` to the par
+  `10 = 8 ` 6`, whose left premise `8 = 2 ⊗ 4` is a tensor too. Its ⊗/` step
+  (`untypable_step`) cuts `7` against `8`, two tensor conclusions, so the reduct
+  breaks Def 4.1's constraint on cuts (`untypable₁_not_wellFormed`). From a
+  well-typed structure, no step does (`CutStep.wellFormed`).
 -/
 
 namespace TranscendentalSyntax.MLL.ProofStructureExamples
@@ -154,5 +162,52 @@ def mixOnly : ProofStructure 4 where
 /-- **Correct for MLL+MIX, not for MLL**: its switching graph is a forest, not a
 tree. -/
 theorem mix_only : mixOnly.CorrectMIX = true ∧ mixOnly.CorrectMLL = false := by decide
+
+/-! ## Cut elimination without a typing -/
+
+/-- A well-formed structure that no labelling types: the axioms `(1, 2)`, `(3, 4)`
+and `(5, 6)`, the tensors `7 = 1 ⊗ 3`, `8 = 2 ⊗ 4` and `9 = 7 ⊗ 5`, the par
+`10 = 8 ` 6`, and the cut `(9, 10)`. -/
+def untypable : ProofStructure 11 where
+  live := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  axioms := [(1, 2), (3, 4), (5, 6)]
+  tensors := [⟨7, 1, 3⟩, ⟨8, 2, 4⟩, ⟨9, 7, 5⟩]
+  pars := [⟨10, 8, 6⟩]
+  cuts := [(9, 10)]
+
+/-- **It is well formed** (ES2022 Def 4.1): its cut joins a tensor conclusion to
+a par conclusion. -/
+theorem untypable_wellFormed : untypable.WellFormed = true := by decide
+
+/-- **No labelling types it**: the cut makes the par's left premise `8` dual to
+the tensor's left premise `7`, but both are tensor conclusions. -/
+theorem untypable_not_wellTyped (label : Fin 11 → Formula) :
+    untypable.WellTyped label = false := by
+  cases h : untypable.WellTyped label with
+  | false => rfl
+  | true =>
+      obtain ⟨-, hten, hpar, hcut⟩ := (wellTyped_iff untypable label).mp h
+      have h7 : label 7 = .tensor (label 1) (label 3) := hten ⟨7, 1, 3⟩ (by decide)
+      have h8 : label 8 = .tensor (label 2) (label 4) := hten ⟨8, 2, 4⟩ (by decide)
+      have h9 : label 9 = .tensor (label 7) (label 5) := hten ⟨9, 7, 5⟩ (by decide)
+      have h10 : label 10 = .par (label 8) (label 6) := hpar ⟨10, 8, 6⟩ (by decide)
+      have hc : label 10 = (label 9).dual := hcut (9, 10) (by decide)
+      rw [h10, h9] at hc
+      injection hc with h87
+      rw [h8, h7] at h87
+      cases h87
+
+/-- Its ⊗/` reduct: the cuts `(7, 8)` and `(5, 6)` replace `(9, 10)`. -/
+def untypable₁ : ProofStructure 11 := untypable.reduceTensorPar ⟨9, 7, 5⟩ ⟨10, 8, 6⟩
+
+theorem untypable_step : CutStep untypable untypable₁ :=
+  .tensorPar _ _ _ (by decide) (by decide) (by decide) (by decide)
+
+/-- **The reduct is not well formed**: its cut `(7, 8)` joins two tensor
+conclusions, which Def 4.1 does not allow. -/
+theorem untypable₁_not_wellFormed :
+    untypable₁.WellFormed = false ∧ (7, 8) ∈ untypable₁.cuts ∧
+      untypable₁.IsTensorConclusion 7 = true ∧ untypable₁.IsTensorConclusion 8 = true := by
+  decide
 
 end TranscendentalSyntax.MLL.ProofStructureExamples

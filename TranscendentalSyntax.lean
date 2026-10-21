@@ -48,3 +48,4 @@ import TranscendentalSyntax.ContractionVariableForm
 import TranscendentalSyntax.ExactConstellations
 import TranscendentalSyntax.ProofStructures
 import TranscendentalSyntax.ProofStructureVehicle
+import TranscendentalSyntax.ProofStructureReduction

@@ -28,9 +28,11 @@ translations of sequent proofs, are exactly these structures is the criterion's
 theorem, which is not proved here.
 
 Adapted from #65 (Track C1), whose structures were labelled only and whose cut
-step accepted the vicious circle. Not here: the sequent calculus and its
-translation (Figure 24), Lemma 4.18 and Theorem 4.19 (the execution simulates
-cut elimination), and the stellar interpretation of correctness (§4.3).
+step accepted the vicious circle. What a cut step keeps (well-formedness,
+a typing, the conclusions) is in `ProofStructureReduction`. Not here: the
+sequent calculus and its translation (Figure 24), Lemma 4.18 and Theorem 4.19
+(the execution simulates cut elimination), and the stellar interpretation of
+correctness (§4.3).
 -/
 
 namespace TranscendentalSyntax.MLL
@@ -137,6 +139,28 @@ def WellFormed (p : ProofStructure n) : Bool :=
         (p.IsTensorConclusion e.1 && p.IsParConclusion e.2) ||
         (p.IsAtom e.1 && p.IsAtom e.2))) &&
     p.live.all (fun v => p.introCount v == 1 && decide (p.useCount v ≤ 1))
+
+private theorem nodupB_iff : ∀ l : List (Fin n), nodupB l = true ↔ l.Nodup
+  | [] => by simp [nodupB]
+  | x :: xs => by
+      rw [List.nodup_cons, ← nodupB_iff xs]
+      simp [nodupB]
+
+/-- **Def 4.1's constraints, stated as propositions**: the live positions are
+distinct, every link joins live positions, every cut joins a par conclusion to a
+tensor conclusion or two atoms, and each live position is the target of exactly
+one link and the source of at most one. -/
+theorem wellFormed_iff (p : ProofStructure n) : p.WellFormed = true ↔
+    p.live.Nodup ∧
+      (∀ e ∈ p.axioms, e.1 ∈ p.live ∧ e.2 ∈ p.live) ∧
+      (∀ l ∈ p.tensors ++ p.pars, l.principal ∈ p.live ∧ l.left ∈ p.live ∧ l.right ∈ p.live) ∧
+      (∀ e ∈ p.cuts, e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
+        ((p.IsParConclusion e.1 = true ∧ p.IsTensorConclusion e.2 = true) ∨
+          (p.IsTensorConclusion e.1 = true ∧ p.IsParConclusion e.2 = true) ∨
+          (p.IsAtom e.1 = true ∧ p.IsAtom e.2 = true))) ∧
+      (∀ v ∈ p.live, p.introCount v = 1 ∧ p.useCount v ≤ 1) := by
+  simp only [WellFormed, Bool.and_eq_true, Bool.or_eq_true, nodupB_iff, List.all_eq_true,
+    List.contains_iff_mem, beq_iff_eq, decide_eq_true_eq, and_assoc, or_assoc]
 
 /-- A labelling of the positions is **well typed**, as the translation of
 sequent proofs (ES2022 Figure 24) makes it: an axiom joins an atom to its

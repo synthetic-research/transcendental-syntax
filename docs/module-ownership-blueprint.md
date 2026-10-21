@@ -153,6 +153,7 @@ On the ray-injective domain of §3, with ES2022's correctness, so closed diagram
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
 | ES2022 Figure 21a, Def 4.1, Notation 4.4, Def 4.5, Figure 21d (formulas, proof-structures, cut elimination) | `Formula`, `ProofStructure` with `WellFormed`, `WellTyped` and `conclusions`, `CutStep` (`ProofStructures`) | Defined. Proof-structures are unlabelled, as in Def 4.1, and `WellTyped` is the typing that Figure 24's translation produces. The ax/cut step requires the axiom's other conclusion to differ from the cut's other end, as in the proof of Lemma 4.18, so a vicious circle does not reduce. From #65, whose structures were labelled only and whose cut step accepted the vicious circle. |
+| ES2022 Def 4.1 and Figure 21d (what cut elimination keeps); Lemma 4.18's statement | `ProofStructure.wellFormed_iff` (`ProofStructures`); `ProofStructure.reduceAxiom_wellFormed`, `ProofStructure.reduceTensorPar_wellFormed`, `CutStep.wellFormed`, `CutStep.wellTyped`, `CutStep.conclusions`, `ProofStructure.wellTyped_iff`, `ProofStructure.isAtom_iff`, `ProofStructure.isTensorConclusion_iff`, `ProofStructure.isParConclusion_iff` (`ProofStructureReduction`); `ProofStructureExamples.untypable_wellFormed`, `ProofStructureExamples.untypable_not_wellTyped`, `ProofStructureExamples.untypable_step`, `ProofStructureExamples.untypable₁_not_wellFormed` (`Calibration`) | Proved: the ax/cut step keeps well-formedness with no typing; every step keeps a typing, and the conclusions in order; and every step from a well-formed, well-typed structure gives a well-formed one. Without a typing, the ⊗/` step can break Def 4.1's constraint on cuts, since it cuts the tensor's premises against the par's whatever links introduce them: `untypable` is well formed, but its reduct cuts two tensor conclusions. So the ⊗/` reduct of an unlabelled proof-structure need not be a proof-structure, although Lemma 4.18 reads `R ↝ S` between proof-structures. The reduct of a well-typed one is, and Def 4.6's proof-nets, the translations of sequent proofs (Figure 24), are well typed; the translation is not formalised. Termination, confluence and the preservation of the correctness criterion are not formalised. |
 | ES2022 Def 4.23 and the Danos–Regnier criterion (§4.3) | `ProofStructure.switching`, `ProofStructure.CorrectMLL`, `ProofStructure.CorrectMIX` (`ProofStructures`) | Defined by the criterion: every switching graph is a tree (MLL) or a forest (MLL+MIX). That this characterises the proof-nets of Def 4.6 is not proved. |
 | ES2022 Defs 4.8, 4.9, 4.16 and 4.17 (addresses, the vehicle) | `ProofStructure.address?`, `signature`, `ProofStructure.vehicle?`, `ProofStructure.cutConstellation`, `ProofStructure.computationalContent?`, `RawConstellation.disjointUnion` (`ProofStructureVehicle`) | Defined, as constellations of the stellar syntax. `p` is indexed by positions, as Def 4.9 and Def 4.17 use it, although the basis on p. 34 lists `p_A` for formulas. Addresses are partial: `none` on a directed cycle of tensor and par links, which Def 4.1 allows and Remark 4.7 excludes. |
 | ES2022 Examples 4.20 and 4.21 | `ProofStructureExamples` (`Calibration`) | Proved: 4.20 is an MLL proof-net, with a cut between a par and a tensor, whose vehicle and cuts are the printed ones and whose three cut steps reach `Ax(3, 6)`. 4.21 is not correct, and its reduct, two vicious circles, has no cut step. |
@@ -390,6 +391,7 @@ There is one row per module, grouped by responsibility.
 | --- | --- | --- | --- | --- |
 | `ProofStructures` | P | — | — | new in #159: ES2022 §4.1's MLL formulas, proof-structures and cut elimination, and the Danos–Regnier criterion, from #65 |
 | `ProofStructureVehicle` | P | — | — | new in #159: ES2022 Defs 4.9 and 4.17, the addresses and the vehicle, from #65 |
+| `ProofStructureReduction` | P | — | — | new in #165: what ES2022's cut elimination keeps of a proof-structure, from the review of #159 |
 
 ### Calibration
 
@@ -420,7 +422,7 @@ There is one row per module, grouped by responsibility.
 | `TemplateSimpleCensus` | C | — | — | new in #144: thesis §52.3 on the template-simple domain, one saturated class, from #67 and #120's method |
 | `ForestImmersion` | C | — | — | new in #151: the forest lemma on a forest, and why it needs both ray-injectivity and acyclicity |
 | `ContextualSharingCensus` | C | — | — | new in #154: a shared variable decides the execution against a context, from #69 |
-| `ProofStructureExamples` | C | — | — | new in #159: ES2022 Examples 4.20 and 4.21 |
+| `ProofStructureExamples` | C | — | — | new in #159: ES2022 Examples 4.20 and 4.21; an untypable structure whose ⊗/` reduct is not well formed in #165 |
 | `Paper2022OccurrenceExperiment` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6) |
 
 ### Experiments
