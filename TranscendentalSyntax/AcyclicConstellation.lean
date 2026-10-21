@@ -1,4 +1,5 @@
 import TranscendentalSyntax.DiagramAdmissibility
+import TranscendentalSyntax.PresentationTransport
 
 /-!
 # Acyclic constellations and the forest lemma
@@ -39,8 +40,12 @@ Scope:
   with parallel links can repeat a star
   (`Calibration.ForestImmersion.repeated_not_acyclic`).
 - **Representative.** The hypothesis is on the diagram's raw presentation
-  `δ.raw`. That acyclicity does not depend on the chosen presentation is not
-  proved here.
+  `δ.raw`, but acyclicity does not depend on the presentation: an equivalence of
+  presentations, which can reindex the occurrences, reorder each star's rays and
+  rename its variables, carries non-backtracking walks to non-backtracking walks,
+  both ways (`DependencyAcyclic.presentationEquiv_iff`). So it is a property of
+  the constellation, unlike literal exactness
+  (`Calibration.ExactPresentations.renamed_not_exact`).
 - **Not formalised:** the rest of Lemma 3.11, that an acyclic constellation has
   finitely many correct saturated diagrams. As stated it needs a further
   hypothesis: ES2022 Def 2.6 allows a countably infinite support, and an
@@ -252,5 +257,165 @@ theorem DiagramOver.vertex_injective_of_acyclic (δ : DiagramOver Ψ A)
     exact hxy.symm
 
 end Diagram
+
+/-! ## Acyclicity does not depend on the presentation -/
+
+section Presentations
+
+variable {σ : Signature} {A : Bool → Nat → Prop} {Φ Φ' : RawConstellation σ}
+
+namespace DependencyDart
+
+/-- The ray a traversal leaves by, with its star's index. -/
+def tailRay (t : DependencyDart Φ A) : Σ i, IndexedRay Φ i :=
+  if t.reverse then ⟨_, t.link.right⟩ else ⟨_, t.link.left⟩
+
+/-- The ray a traversal arrives by, with its star's index. -/
+def headRay (t : DependencyDart Φ A) : Σ i, IndexedRay Φ i :=
+  if t.reverse then ⟨_, t.link.left⟩ else ⟨_, t.link.right⟩
+
+theorem tail_eq (t : DependencyDart Φ A) : t.tail = t.tailRay.1 := by
+  unfold tail tailRay
+  cases t.reverse <;> rfl
+
+theorem head_eq (t : DependencyDart Φ A) : t.head = t.headRay.1 := by
+  unfold head headRay
+  cases t.reverse <;> rfl
+
+theorem tailPosition_eq (t : DependencyDart Φ A) : t.tailPosition = t.tailRay.2.index.val := by
+  unfold tailPosition tailRay
+  cases t.reverse <;> rfl
+
+theorem headPosition_eq (t : DependencyDart Φ A) : t.headPosition = t.headRay.2.index.val := by
+  unfold headPosition headRay
+  cases t.reverse <;> rfl
+
+end DependencyDart
+
+namespace RawConstellation.PresentationEquiv
+
+variable (e : Φ.PresentationEquiv Φ')
+
+/-- A ray with its star's index, transported. -/
+def rayEnd (x : Σ i, IndexedRay Φ i) : Σ i, IndexedRay Φ' i :=
+  ⟨_, e.ray x.2⟩
+
+/-- **Transported rays lie in the same star exactly when the rays do.** -/
+theorem rayEnd_index_eq_iff (x y : Σ i, IndexedRay Φ i) :
+    (e.rayEnd x).1 = (e.rayEnd y).1 ↔ x.1 = y.1 := by
+  constructor
+  · intro h
+    have hocc : e.occurrence.forward x.2.occurrence = e.occurrence.forward y.2.occurrence :=
+      Subtype.ext h
+    have := congrArg (fun o => (e.occurrence.backward o).val) hocc
+    simp only [e.occurrence.leftInv] at this
+    exact this
+  · intro h
+    change (e.occurrence.forward x.2.occurrence).val = (e.occurrence.forward y.2.occurrence).val
+    rw [show x.2.occurrence = y.2.occurrence from Subtype.ext h]
+
+/-- A ray bijection, at equal occurrences, matches positions exactly when it
+matches their images. -/
+private theorem rays_forward_val_iff {o o' : Φ.Occurrence} (h : o = o')
+    (k : Fin (Φ.starAt o).1) (k' : Fin (Φ.starAt o').1) :
+    ((e.star o).rays.forward k).val = ((e.star o').rays.forward k').val ↔ k.val = k'.val := by
+  subst h
+  constructor
+  · intro hk
+    exact congrArg Fin.val (((e.star o).rays.leftInv k).symm.trans
+      ((congrArg (e.star o).rays.backward (Fin.ext hk)).trans ((e.star o).rays.leftInv k')))
+  · intro hk
+    rw [Fin.ext hk]
+
+/-- **In one star, transported rays are at the same position exactly when the
+rays are.** -/
+theorem rayEnd_position_eq_iff (x y : Σ i, IndexedRay Φ i) (h : x.1 = y.1) :
+    (e.rayEnd x).2.index.val = (e.rayEnd y).2.index.val ↔ x.2.index.val = y.2.index.val :=
+  e.rays_forward_val_iff (Subtype.ext h) x.2.position y.2.position
+
+/-- A traversal, transported. -/
+def dart (t : DependencyDart Φ A) : DependencyDart Φ' A :=
+  ⟨e.edge t.link, t.reverse⟩
+
+theorem dart_tailRay (t : DependencyDart Φ A) : (e.dart t).tailRay = e.rayEnd t.tailRay := by
+  obtain ⟨d, rev⟩ := t
+  cases rev <;> rfl
+
+theorem dart_headRay (t : DependencyDart Φ A) : (e.dart t).headRay = e.rayEnd t.headRay := by
+  obtain ⟨d, rev⟩ := t
+  cases rev <;> rfl
+
+theorem dart_tail_head_iff (t u : DependencyDart Φ A) :
+    (e.dart u).tail = (e.dart t).head ↔ u.tail = t.head := by
+  rw [DependencyDart.tail_eq, DependencyDart.head_eq, DependencyDart.tail_eq,
+    DependencyDart.head_eq, e.dart_tailRay, e.dart_headRay]
+  exact e.rayEnd_index_eq_iff _ _
+
+theorem dart_head_tail_iff (t u : DependencyDart Φ A) :
+    (e.dart u).head = (e.dart t).tail ↔ u.head = t.tail := by
+  rw [DependencyDart.tail_eq, DependencyDart.head_eq, DependencyDart.tail_eq,
+    DependencyDart.head_eq, e.dart_tailRay, e.dart_headRay]
+  exact e.rayEnd_index_eq_iff _ _
+
+/-- **A traversal traverses another back exactly when their transports do.** -/
+theorem dart_reverses_iff (t u : DependencyDart Φ A) :
+    (e.dart t).Reverses (e.dart u) ↔ t.Reverses u := by
+  unfold DependencyDart.Reverses
+  constructor
+  · rintro ⟨h1, h2, h3, h4⟩
+    have h1' := (e.dart_tail_head_iff t u).mp h1
+    have h3' := (e.dart_head_tail_iff t u).mp h3
+    rw [DependencyDart.tailPosition_eq, DependencyDart.headPosition_eq, e.dart_tailRay,
+      e.dart_headRay] at h2
+    rw [DependencyDart.tailPosition_eq, DependencyDart.headPosition_eq, e.dart_tailRay,
+      e.dart_headRay] at h4
+    rw [DependencyDart.tail_eq, DependencyDart.head_eq] at h1'
+    rw [DependencyDart.tail_eq, DependencyDart.head_eq] at h3'
+    refine ⟨(e.dart_tail_head_iff t u).mp h1, ?_, (e.dart_head_tail_iff t u).mp h3, ?_⟩
+    · rw [DependencyDart.tailPosition_eq, DependencyDart.headPosition_eq]
+      exact (e.rayEnd_position_eq_iff _ _ h1').mp h2
+    · rw [DependencyDart.tailPosition_eq, DependencyDart.headPosition_eq]
+      exact (e.rayEnd_position_eq_iff _ _ h3').mp h4
+  · rintro ⟨h1, h2, h3, h4⟩
+    have h1' := h1
+    have h3' := h3
+    rw [DependencyDart.tail_eq, DependencyDart.head_eq] at h1'
+    rw [DependencyDart.tail_eq, DependencyDart.head_eq] at h3'
+    refine ⟨(e.dart_tail_head_iff t u).mpr h1, ?_, (e.dart_head_tail_iff t u).mpr h3, ?_⟩
+    · rw [DependencyDart.tailPosition_eq, DependencyDart.headPosition_eq, e.dart_tailRay,
+        e.dart_headRay]
+      rw [DependencyDart.tailPosition_eq, DependencyDart.headPosition_eq] at h2
+      exact (e.rayEnd_position_eq_iff _ _ h1').mpr h2
+    · rw [DependencyDart.tailPosition_eq, DependencyDart.headPosition_eq, e.dart_tailRay,
+        e.dart_headRay]
+      rw [DependencyDart.tailPosition_eq, DependencyDart.headPosition_eq] at h4
+      exact (e.rayEnd_position_eq_iff _ _ h3').mpr h4
+
+/-- **A non-backtracking walk, transported**, is one. -/
+theorem dart_walk {t l : DependencyDart Φ A} (h : DependencyWalk t l) :
+    DependencyWalk (e.dart t) (e.dart l) := by
+  induction h with
+  | single t => exact .single _
+  | cons chain forward _ ih =>
+      exact .cons ((e.dart_tail_head_iff _ _).mpr chain)
+        (fun hrev => forward ((e.dart_reverses_iff _ _).mp hrev)) ih
+
+end RawConstellation.PresentationEquiv
+
+/-- **Acyclicity is reflected by an equivalence of presentations**: a cycle in
+the original presentation is transported to one in the other. -/
+theorem DependencyAcyclic.of_presentationEquiv (e : Φ.PresentationEquiv Φ')
+    (h : DependencyAcyclic Φ' A) : DependencyAcyclic Φ A := by
+  intro t l hw hcycle
+  exact h _ _ (e.dart_walk hw) ((e.dart_head_tail_iff t l).mpr hcycle)
+
+/-- **Acyclicity does not depend on the presentation** (ES2022 Def 3.9): it is
+kept by every equivalence of presentations, which can reindex the occurrences,
+reorder each star's rays and rename its variables. -/
+theorem DependencyAcyclic.presentationEquiv_iff (e : Φ.PresentationEquiv Φ') :
+    DependencyAcyclic Φ A ↔ DependencyAcyclic Φ' A :=
+  ⟨DependencyAcyclic.of_presentationEquiv e.symm, DependencyAcyclic.of_presentationEquiv e⟩
+
+end Presentations
 
 end TranscendentalSyntax.SourceStellar
