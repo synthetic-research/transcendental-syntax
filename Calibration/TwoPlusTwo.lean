@@ -5,8 +5,8 @@ import TranscendentalSyntax.ContractionSequence
 
 A calibration of the actualisation, of `ContractionSequence` and of the
 ray-injective execution, on ES2022's addition example: Example 2.9, with the
-diagram of Figure 11(b) and the fusion of Figure 14. The diagram, and the values that solve its equations, come from
-#113 and #126.
+diagram of Figure 11(b) and the fusion of Figure 14. The diagram, and the values
+that solve its equations, come from #113 and #126.
 
 **Fixture.** The constellation has three stars:
 - the fact `[+add(0, Y, Y)]`;
