@@ -34,6 +34,7 @@ TranscendentalSyntax.ContractionSequence	P	root
 TranscendentalSyntax.ContractionStep	P	root
 TranscendentalSyntax.ContractionThesisUpdate	P	root
 TranscendentalSyntax.ContractionTwoStep	P	root
+TranscendentalSyntax.ContractionVariableForm	P	root
 TranscendentalSyntax.DiagramIdentity	P	root
 TranscendentalSyntax.DiagramCorrectness	P	root
 TranscendentalSyntax.DiagramExtension	P	root
@@ -91,6 +92,7 @@ Calibration.Paper2022OccurrenceExperiment	C
 Calibration.Paper2022TwoStepRepeatedFixture	C
 Calibration.PrincipalDualityCounterexample	C
 Calibration.ReinsertedChainDiagram	C
+Calibration.RepeatedLeafVariableForm	C
 Calibration.RepeatedOccurrenceFreeRays	C
 Calibration.SaturationExamples	C
 Calibration.SpaceToSpacePair	C
