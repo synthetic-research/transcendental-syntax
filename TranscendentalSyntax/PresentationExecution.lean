@@ -22,6 +22,9 @@ and reindexing (`UnorderedAlphaStar`). Along an equivalence of presentations
 - so **corresponding classes have equal entries**
   (`rayInjectiveExecution_transport`).
 
+The identity acts trivially on the classes, and composites act in turn
+(`RayInjectiveCorrectSaturatedDiagram.transport_refl`, `transport_trans`).
+
 The execution is therefore the same family, reindexed by a bijection of its
 classes, in every equivalent presentation. The bijection depends on the
 equivalence (`Calibration.PresentationClasses`), and it keeps classes with equal
@@ -59,6 +62,19 @@ noncomputable def RayInjectiveCorrectSaturatedDiagram.transportBijection
   backward := RayInjectiveCorrectSaturatedDiagram.transport e.symm
   leftInv d := Subtype.ext (Subtype.ext (SourceDiagram.transport_symm_transport e d.val.val))
   rightInv d := Subtype.ext (Subtype.ext (SourceDiagram.transport_transport_symm e d.val.val))
+
+/-- **Transporting along the identity changes no class.** -/
+theorem RayInjectiveCorrectSaturatedDiagram.transport_refl
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) A) :
+    d.transport (RawConstellation.PresentationEquiv.refl Φ) = d :=
+  Subtype.ext (Subtype.ext (SourceDiagram.transport_refl d.val.val))
+
+/-- **Transporting along a composite is transporting along each in turn.** -/
+theorem RayInjectiveCorrectSaturatedDiagram.transport_trans {Φ'' : RawConstellation σ}
+    (e₁ : Φ.PresentationEquiv Φ') (e₂ : Φ'.PresentationEquiv Φ'')
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) A) :
+    d.transport (e₁.trans e₂) = (d.transport e₁).transport e₂ :=
+  Subtype.ext (Subtype.ext (SourceDiagram.transport_trans e₁ e₂ d.val.val))
 
 /-- A **presentation, transported**: the representative re-presented and
 transported, with its principal solution. -/
