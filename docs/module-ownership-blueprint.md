@@ -147,6 +147,15 @@ On the ray-injective domain of §3, with ES2022's correctness, so closed diagram
 | ES2022 Def 2.27 against a context (issue #64, Track D) | `ContextualSharingCensus.saturated_iff`, `ContextualSharingCensus.shared_no_class`, `ContextualSharingCensus.independent_unique`, `ContextualSharingCensus.rayInjectiveExecution_independent` (`Calibration`); `PortwiseShape.execution_not_portwise` (`Experiments`) | Proved in the ray-injective domain: `[+p(X), +q(X), c]` and `[+p(X), +q(Y), c]`, each tested by `[−p(a)] + [−q(b)]`, have one saturated class, the full two-link diagram. With the shared variable it is not correct, so the execution is empty. With independent variables there is one class, whose entry is `[c]`. An interface that reads each ray on its own (`portwiseShape`, which is not α-equivalence) identifies the two centres, so it cannot predict whether the execution has a class. From #69. |
 | Thesis §52.4; ES2022 p. 42 (closed diagrams) | `RayInjectiveCorrectSaturatedDiagram.ofClosed`, `RayInjectiveCorrectSaturatedDiagram.ofClosed_output_empty`, `rayInjectiveExecution_ofClosed` (`Execution`) | Proved: a closed, correct, ray-injective diagram is a class, and its output has no rays. Its entry in the execution is the empty star (`rayInjectiveExecution_ofClosed`). |
 
+### Proofs (ES2022 §4)
+
+| Source | Declarations (module) | Status |
+| --- | --- | --- |
+| ES2022 Figure 21a, Def 4.1, Notation 4.4, Def 4.5, Figure 21d (formulas, proof-structures, cut elimination) | `Formula`, `ProofStructure` with `WellFormed`, `WellTyped` and `conclusions`, `CutStep` (`ProofStructures`) | Defined. Proof-structures are unlabelled, as in Def 4.1, and `WellTyped` is the typing that Figure 24's translation produces. The ax/cut step requires the axiom's other conclusion to differ from the cut's other end, as in the proof of Lemma 4.18, so a vicious circle does not reduce. From #65, whose structures were labelled only and whose cut step accepted the vicious circle. |
+| ES2022 Def 4.23 and the Danos–Regnier criterion (§4.3) | `ProofStructure.switching`, `ProofStructure.CorrectMLL`, `ProofStructure.CorrectMIX` (`ProofStructures`) | Defined by the criterion: every switching graph is a tree (MLL) or a forest (MLL+MIX). That this characterises the proof-nets of Def 4.6 is not proved. |
+| ES2022 Defs 4.8, 4.9, 4.16 and 4.17 (addresses, the vehicle) | `ProofStructure.address?`, `signature`, `ProofStructure.vehicle?`, `ProofStructure.cutConstellation`, `ProofStructure.computationalContent?`, `RawConstellation.disjointUnion` (`ProofStructureVehicle`) | Defined, as constellations of the stellar syntax. `p` is indexed by positions, as Def 4.9 and Def 4.17 use it, although the basis on p. 34 lists `p_A` for formulas. Addresses are partial: `none` on a directed cycle of tensor and par links, which Def 4.1 allows and Remark 4.7 excludes. |
+| ES2022 Examples 4.20 and 4.21 | `ProofStructureExamples` (`Calibration`) | Proved: 4.20 is an MLL proof-net, with a cut between a par and a tensor, whose vehicle and cuts are the printed ones and whose three cut steps reach `Ax(3, 6)`. 4.21 is not correct, and its reduct, two vicious circles, has no cut step. |
+
 ### Not yet formalised
 
 | Source | Status |
@@ -154,7 +163,7 @@ On the ray-injective domain of §3, with ES2022's correctness, so closed diagram
 | ES2022 Defs 2.28–2.29; thesis §§49.43–49.46, 49.52 (concealing, noise filtering, hyperexecution); the execution as a constellation | Not formalised (#135). `Calibration` reproduces parts of the example in thesis §§49.50–49.53. |
 | ES2022 Lemma 3.17, Thm 3.18 (partial pre-execution, confluence) | Not formalised (#58 B0). |
 | ES2022 §3 (logic programs, Turing machines, tile systems) | Not formalised. |
-| ES2022 §4 (MLL; Thms 4.19, 4.31) | Not on `main`. Draft #65 starts an independent MLL (#58 C1). |
+| ES2022 §4: the sequent calculus and its translation (Figure 24), Lemma 4.18 and Thm 4.19 (simulation of cut elimination), §4.3's stellar correctness and Thm 4.31 | Not formalised. A first slice, from #65, is above (#159). |
 | ES2022 §§5–6 (orthogonality Def 5.1, behaviours Defs 5.10–5.11, Thms 5.20, 5.21, 6.7, 6.11, 6.12) | Not formalised (#58 B1, C3). |
 
 ## 3. Diagram domain
@@ -374,6 +383,13 @@ There is one row per module, grouped by responsibility.
 | `CanonicalResidualCorrectness` | S | main | — | deleted in #104; `ScopedTerm.subst_fromTerm_constant` moved to `ContractionCorrectness` |
 | `FusionConstellation` | S | deleted | — | deleted in #91 |
 
+### Proofs
+
+| Module | Role | #81 | Proposed | Note |
+| --- | --- | --- | --- | --- |
+| `ProofStructures` | P | — | — | new in #159: ES2022 §4.1's MLL formulas, proof-structures and cut elimination, and the Danos–Regnier criterion, from #65 |
+| `ProofStructureVehicle` | P | — | — | new in #159: ES2022 Defs 4.9 and 4.17, the addresses and the vehicle, from #65 |
+
 ### Calibration
 
 | Module | Role | #81 | Proposed | Note |
@@ -401,6 +417,7 @@ There is one row per module, grouped by responsibility.
 | `TemplateSimpleCensus` | C | — | — | new in #144: thesis §52.3 on the template-simple domain, one saturated class, from #67 and #120's method |
 | `ForestImmersion` | C | — | — | new in #151: the forest lemma on a forest, and why it needs both ray-injectivity and acyclicity |
 | `ContextualSharingCensus` | C | — | — | new in #154: a shared variable decides the execution against a context, from #69 |
+| `ProofStructureExamples` | C | — | — | new in #159: ES2022 Examples 4.20 and 4.21 |
 | `Paper2022OccurrenceExperiment` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6) |
 
 ### Experiments
