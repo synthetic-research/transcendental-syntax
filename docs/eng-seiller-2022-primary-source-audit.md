@@ -106,6 +106,8 @@ under the literally printed **set** construction. Theorem 2.25's step count is t
 
 This is proved for every principal-unifier hypothesis, on the ray-injective domain with ES2022's correctness, and up to presentation equivalence, hence also for equality. Under the reading "both rays have the same colour \(c\in A\)", the example's two rays are not dual for any colours, and it does not bear on the theorem.
 
+The two rays have internal colours. Def. 2.2 allows them, but the paper says right after it (p. 9) that it only uses prefix-coloured rays. So this refutes Thm. 3.18 for the rays of Def. 2.2, which its "for any constellation" covers, and not within the prefix-only fragment. **M —** within that fragment, a link joins \(c(\dots)\) and \(\mathrm{op}(c)(\dots)\). If \(A\) and \(B\) are closed under \(\mathrm{op}\), every \((A\cup B)\)-link is an \(A\)-link or a \(B\)-link. If they are not, as Def. 2.1's signed colours allow (\(A=\{+a\}\), \(B=\{-a\}\)), \([+a(X)]+[-a(Y)]\) has a mixed link.
+
 **O — proof gap to audit:** Lemma 3.17's inverse uses the "confluence of fusion" obtained by appeal to Thm. 2.25. But confluence of **first-order unification steps** does not, without the admissibility and output-carrier arguments, produce a bijection on well-formed **source diagrams**. The paper's proof does not separately exhibit the full occurrence/multiplicity transport demanded by the literal relaxed admissibility. This is an issue of **unproved correspondence under the source as printed**, not a blanket assertion that all constrained confluence is false.
 
 ## 5. Externally specified MLL correctness, not circular "types" (§4)

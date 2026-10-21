@@ -54,6 +54,16 @@ in common, so they are not dual for any colours, and this example does not bear
 on Thm 3.18. Def 3.15 (shared variables) is not formalised: the proof's choice
 `Φ′ := ∅` makes its condition trivial.
 
+The two rays carry their colours inside the plain symbol `f`. Def 2.2 allows such
+internal colours, but the paper says right after it (p. 9) that it only uses rays
+with colours as prefix, `c(t₁, …, tₙ)` with uncoloured `tᵢ`. So this example
+refutes Thm 3.18 for the rays of Def 2.2, which its "for any constellation"
+covers, and not within that prefix-only fragment. There, a link joins rays
+`c(…)` and `op(c)(…)`. If `A` and `B` are closed under `op`, as here, every
+`(A∪B)`-link is then an `A`-link or a `B`-link, and this obstruction disappears.
+If they are not, as Def 2.1's signed colours allow (`A = {+a}`, `B = {−a}`),
+`[+a(X)] + [−a(Y)]` has a mixed link. Neither observation is formalised here.
+
 Scope: ES2022's execution (Def 2.27, p. 17) on ray-injective diagrams (ES2020
 Def 18), with ES2022's correctness, as in `Execution`, placed in a constellation
 by `rayInjectiveExecutionRaw` (#135, gate 4). This is a calibration for #135's
