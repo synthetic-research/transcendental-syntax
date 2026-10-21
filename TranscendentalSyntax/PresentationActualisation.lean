@@ -26,8 +26,10 @@ are renamed by its star's permutation
   (`DiagramOver.transport_outputVariant`): one renaming of the variables,
   injective and shared by every free ray.
 
-Extension and saturation, so the correspondence of the execution's classes,
-and coherence under composition, are later parts of gate 2.
+Extension and saturation are transported in `PresentationSaturation`; the
+correspondence of the execution's classes and entries is gate 3. Identity and
+composition laws for the free-port bijection and the solution translation are
+not proved.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

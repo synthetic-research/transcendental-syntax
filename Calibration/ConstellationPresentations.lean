@@ -1,5 +1,6 @@
 import TranscendentalSyntax.ExactConstellations
 import TranscendentalSyntax.PresentationActualisation
+import TranscendentalSyntax.PresentationSaturation
 import TranscendentalSyntax.PresentationTransport
 
 /-!
@@ -36,6 +37,9 @@ ground stars `a = [+c]` and `b = [−c]`:
   it to what the original solution gives `+q(Y)` (`triangle_transport_freeRay`).
   With the explicit principal solution `principal`, which sends each star's `X`
   to the centre's, both give `+q(Y)` itself (`triangle_principal_actualisation`).
+- **Classes are transported.** The triangle's class, whatever α-representative
+  presents it, is transported along `triEquiv` to the class of the transported
+  triangle (`triangle_class_transport`).
 
 Equality of constellations keeps the occurrences and the order of each star's
 rays; equivalence of presentations forgets both, but not the multiplicity.
@@ -711,5 +715,22 @@ theorem triangle_principal_actualisation :
     rw [(triangle_transport_freeRay).1]
     rfl
   exact ⟨h, (principal.transport_actualisation triEquiv _).trans h⟩
+
+/-- **The triangle's class is transported with it**: transporting its class along
+`triEquiv` gives the class of the transported triangle, computed above, and so
+does transporting the class of any α-renamed presentation of it. -/
+theorem triangle_class_transport (ρ : Nat → VariablePermutation) :
+    SourceDiagram.transport triEquiv (sourceDiagramOf triangle) =
+        sourceDiagramOf (triangle.transport triEquiv) ∧
+      SourceDiagram.transport triEquiv
+          (sourceDiagramOf ({ raw := renameRawConstellation ρ tri
+                              identifies := quotientOfRaw_rename tri ρ
+                              diagram := triDiagram.rename tri B ρ } :
+            DiagramOver (quotientOfRaw tri) B)) =
+        sourceDiagramOf (triangle.transport triEquiv) := by
+  have h := SourceDiagram.transport_presented triEquiv triDiagram
+  refine ⟨h, ?_⟩
+  rw [renamedDiagram_eq B ρ triDiagram]
+  exact h
 
 end TranscendentalSyntax.SourceStellar.ConstellationPresentations

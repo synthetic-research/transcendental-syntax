@@ -20,20 +20,22 @@ the transports of different representatives must fit together:
 
 So a class is transported by re-presenting any representative on the source
 presentation, by renaming its stars (`DiagramOver.represent`), and transporting
-it (`SourceDiagram.transport`). Transporting back undoes it, both ways, so the
+it (`SourceDiagram.transport`); a diagram already presented there is simply
+transported (`SourceDiagram.transport_presented`). Transporting back undoes it, both ways, so the
 classes correspond one to one (`SourceDiagram.transportBijection`); transporting
 along the identity changes nothing (`SourceDiagram.transport_refl`), and along a
 composite is transporting along each in turn (`SourceDiagram.transport_trans`).
-These laws hold for classes, not for diagram records. Extension
-(`SourceExtension.transport`), ray-injectivity
+These laws hold for classes, not for diagram records. Extension, both ways
+(`SourceExtension.transport_iff`), ray-injectivity
 (`SourceDiagram.rayInjective_transport_iff`) and saturation among ray-injective
 diagrams (`RayInjectiveSaturated.transport_iff`) are transported.
 
 The correspondence depends on the equivalence: with repeated stars, an
 equivalence can exchange their occurrences, and so the classes built on them
 (`Calibration.PresentationClasses.duplicate_transport_exchanges`). Correctness,
-free ports and actualisations are transported separately (#163); the
-correspondence of the execution's classes and entries is gate 3.
+free ports and actualisations are transported in `PresentationTransport` and
+`PresentationActualisation`; the correspondence of the execution's classes and
+entries is gate 3.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -95,6 +97,17 @@ theorem Fixes.trans {E₁ : R.PresentationEquiv R'} {E₂ : R'.PresentationEquiv
     (h₁ : E₁.Fixes) (h₂ : E₂.Fixes) : (E₁.trans E₂).Fixes where
   occurrence o := (h₂.occurrence _).trans (h₁.occurrence o)
   rays o k := (h₂.rays _ _).trans (h₁.rays o k)
+
+/-- An equivalence that fixes, followed by an equivalence, agrees with that
+equivalence. -/
+theorem Fixes.agree_self {E : R.PresentationEquiv Φ} (h : E.Fixes) (e : Φ.PresentationEquiv Φ') :
+    (E.trans e).Agree e where
+  occurrence o₁ o₂ ho := by
+    change (e.occurrence.forward (E.occurrence.forward o₁)).val =
+      (e.occurrence.forward o₂).val
+    rw [show E.occurrence.forward o₁ = o₂ from Subtype.ext ((h.occurrence o₁).trans ho)]
+  rays o₁ o₂ ho k₁ k₂ hk :=
+    e.rays_forward_congr (Subtype.ext ((h.occurrence o₁).trans ho)) _ _ ((h.rays o₁ k₁).trans hk)
 
 /-- An equivalence that fixes, inserted between two equivalences, changes
 nothing they do. -/
@@ -451,6 +464,15 @@ theorem SourceDiagram.transport_transport_symm (e : Φ.PresentationEquiv Φ')
       (DiagramOver.transportFixesIsomorphism δ
         ((DiagramOver.represent_fixes _ rfl).symm_trans (DiagramOver.represent_fixes _ rfl) e)))
 
+/-- **A diagram presented on `Φ` itself**: its class is transported by
+transporting it. -/
+theorem SourceDiagram.transport_presented (e : Φ.PresentationEquiv Φ')
+    (D : PresentedDiagram Φ A) :
+    SourceDiagram.transport e (sourceDiagramOf (presentedDiagramOver D)) =
+      sourceDiagramOf ((presentedDiagramOver D).transport e) :=
+  sourceDiagram_eq_of_iso ((DiagramOverIsomorphism.refl _).transport
+    ((DiagramOver.represent_fixes _ rfl).agree_self e))
+
 /-- **Transporting along the identity changes nothing.** -/
 theorem SourceDiagram.transport_refl (d : SourceDiagram (quotientOfRaw Φ) A) :
     SourceDiagram.transport (RawConstellation.PresentationEquiv.refl Φ) d = d := by
@@ -487,6 +509,16 @@ theorem SourceExtension.transport (e : Φ.PresentationEquiv Φ')
   obtain ⟨δ, ε, rfl, rfl, ⟨g⟩⟩ := h
   exact ⟨_, _, rfl, rfl, ⟨g.transport
     ((DiagramOver.represent_fixes _ rfl).agree_trans (DiagramOver.represent_fixes _ rfl) e)⟩⟩
+
+/-- **Extension is reflected as well**: transported classes extend one another
+exactly when the classes do. -/
+theorem SourceExtension.transport_iff (e : Φ.PresentationEquiv Φ')
+    {d d' : SourceDiagram (quotientOfRaw Φ) A} :
+    SourceExtension (SourceDiagram.transport e d) (SourceDiagram.transport e d') ↔
+      SourceExtension d d' := by
+  refine ⟨fun h => ?_, SourceExtension.transport e⟩
+  have h' := SourceExtension.transport e.symm h
+  rwa [SourceDiagram.transport_symm_transport, SourceDiagram.transport_symm_transport] at h'
 
 /-- **Ray-injectivity is transported.** -/
 theorem SourceDiagram.rayInjective_transport (e : Φ.PresentationEquiv Φ')
