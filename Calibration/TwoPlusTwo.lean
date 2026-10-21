@@ -30,6 +30,9 @@ literal reading of ES2022 Def 2.16 as well.
   ray, `4`. This applies `ContractionStage.Reaches.actualisation_of_terminal`.
 
 The output is ground, so here it is equal, not only a variant.
+
+**Not here:** saturation and the class census of `Φ^{2+2}_N`, so its whole
+execution; Figure 14's three steps as an explicit run; Figures 11(a) and 11(c).
 -/
 
 namespace TranscendentalSyntax.SourceStellar.TwoPlusTwo
@@ -615,13 +618,12 @@ theorem every_sequence_ends_at_four (θ : δ.PrincipalProblemSolution)
     {n : Nat} (h : (⟨_, δ, ready, θ⟩ : ContractionStage σ C).Reaches t i n)
     (hz : t.edgeCount = 0) :
     n = 3 ∧ t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
-      (∀ q q' : t.FreePorts, q = q') ∧
+      (∃ q : t.FreePorts, ∀ q' : t.FreePorts, q' = q) ∧
       ∀ q : t.FreePorts, t.diagram.freeRayTerm q = num 4 := by
   obtain ⟨hn, hv, ⟨μ, hμ⟩, -⟩ := h.actualisation_of_terminal hz
-  refine ⟨hn, hv, fun q q' => ?_, fun q => ?_⟩
-  · rw [← i.rightInv q, ← i.rightInv q']
-    exact congrArg i.forward (Subtype.ext
-      ((freePort_eq_query (i.backward q)).trans (freePort_eq_query (i.backward q')).symm))
+  refine ⟨hn, hv, ⟨i.forward ⟨queryResult, queryResult_free⟩, fun q' => ?_⟩, fun q => ?_⟩
+  · rw [← i.rightInv q']
+    exact congrArg i.forward (Subtype.ext (freePort_eq_query (i.backward q')))
   · have hq := hμ (i.backward q)
     rw [i.rightInv, principal_actualisation_eq_four θ, substAcross_num] at hq
     exact hq.symm
