@@ -23,34 +23,6 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature}
 
-/-- An explicit *heterogeneous* substitution: unlike ordinary
-ScopedTerm.subst, its input variables belong to V while its output
-terms belong to W. This is necessary when an original diagram and
-its contracted residual have differently sized vertex supplies. -/
-def ScopedTerm.substAcross {V W : Type}
-    (η : V → Nat → ScopedTerm σ W) : ScopedTerm σ V → ScopedTerm σ W
-  | .var v x => η v x
-  | .app head args => .app head (fun i => substAcross η (args i))
-
-/-- Applying a cross-scope substitution after an old-scope
-endomorphism gives the same result as composing each variable image.
-The intermediate substitution *must* remain old-scoped. -/
-theorem ScopedTerm.substAcross_comp
-    {V W : Type} (u : V → Nat → ScopedTerm σ V)
-    (η : V → Nat → ScopedTerm σ W)
-    (t : ScopedTerm σ V) :
-    substAcross η (ScopedTerm.subst u t) =
-    substAcross (fun v x => substAcross η (u v x)) t := by
-  induction t with
-  | var v x => rfl
-  | app head args ih =>
-      change ScopedTerm.app head
-        (fun i => substAcross η (ScopedTerm.subst u (args i))) =
-        ScopedTerm.app head
-          (fun i => substAcross (fun v x => substAcross η (u v x)) (args i))
-      apply congrArg (ScopedTerm.app head)
-      funext i
-      exact ih i
 
 /-- Reifying an old occurrence-scoped term into source Nat variables
 and then scoping it at a NEW occurrence is not identity transport.
