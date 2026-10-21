@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ContractionScopes
+import TranscendentalSyntax.ContractionThesisUpdate
 import TranscendentalSyntax.Execution
 
 /-!
@@ -22,7 +23,8 @@ old output to the new, and one the new to the old
 - **Step.** The step is ES2022's nondeleting Φ+φ (Def 2.22). The thesis
   states the lemma for its own update (§49.33), which agrees with this step on
   the contracted diagram under `ContractedTemplatesUnshared`
-  (`thesisContractEdge`). The transfer to that update is not proved here.
+  (`thesisContractEdge`). The lemma transfers to that update there
+  (`thesisContractEdge_actualisation_instances`).
 - **Equality.** The thesis writes `⇓δ = ⇓δ′`. Here the outputs are scoped
   families compared as variants (`OutputVariant`). Reified into stars, they
   are equal up to α-equivalence and reindexing, and in `AlphaStar` once their
@@ -187,5 +189,79 @@ theorem DiagramOver.contractEdge_actualisation_outputVariant
     (ν : (δ.contractEdge hi ho hc e₀ u).PrincipalProblemSolution) :
     OutputVariant θ.actualisation ν.actualisation :=
   (δ.contractEdge_actualisation_outputEquivalent hi ho hc e₀ u θ ν).variant
+
+/-! ## The thesis's update -/
+
+/-- A principal solution of the thesis's step is one of the step's: their
+equations are the same. -/
+private def DiagramOver.thesisContractEdgeSolution
+    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none) (hun : δ.ContractedTemplatesUnshared e₀)
+    (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution) :
+    (δ.contractEdge hi ho hc e₀ u).PrincipalProblemSolution :=
+  ⟨ν.substitution, ν.solves, ν.principal⟩
+
+/-- At each free port, the thesis's step and the step actualise to the same
+ray: the ray is looked up in the same star. -/
+private theorem DiagramOver.thesisContractEdge_actualisation_eq
+    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none) (hun : δ.ContractedTemplatesUnshared e₀)
+    (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution)
+    (q : {q : RayPort (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph //
+      FreePort (δ.contractEdge hi ho hc e₀ u) q}) :
+    ν.actualisation ⟨q.val, (δ.thesisContractEdge_freePort_iff hi ho hc e₀ u hfresh hun q.val).mp q.property⟩ =
+      (δ.thesisContractEdgeSolution hi ho hc e₀ u hfresh hun ν).actualisation q := by
+  obtain ⟨r, hr⟩ := (δ.contractEdge hi ho hc e₀ u).exists_freeRayWitness q
+  let r' : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).FreeRayWitness :=
+    { port := r.port
+      ray := { count := r.ray.count, star := r.ray.star,
+               found := (δ.thesisContractionConstellation_agrees e₀ _ hfresh hun _).trans r.ray.found,
+               index := r.ray.index }
+      position_eq := r.position_eq
+      free := (δ.thesisContractEdge_freePort_iff hi ho hc e₀ u hfresh hun r.port).mp r.free }
+  have hq : q = ⟨r.port, r.free⟩ := Subtype.ext hr.symm
+  subst hq
+  rw [(δ.thesisContractEdgeSolution hi ho hc e₀ u hfresh hun ν).actualisation_witness r]
+  exact ν.actualisation_witness r'
+
+/-- **Thesis §49.37 for the thesis's own update** (§49.33), where no untouched
+occurrence uses a contracted template (`ContractedTemplatesUnshared`). For any
+principal solutions before and after the step, the outputs are mutual instances
+along the free-port bijection (`thesisContractEdgeFreePortBijection`). The
+thesis's step has the step's equations, so its principal solutions are the
+step's, and its free rays look up the same stars; the result follows from
+`contractEdge_actualisation_instances`. -/
+theorem DiagramOver.thesisContractEdge_actualisation_instances
+    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none) (hun : δ.ContractedTemplatesUnshared e₀)
+    (θ : δ.PrincipalProblemSolution)
+    (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution) :
+    OutputEquivalentAlong (δ.thesisContractEdgeFreePortBijection hi ho hc e₀ u hfresh hun)
+      θ.actualisation ν.actualisation := by
+  obtain ⟨⟨μ, hμ⟩, ⟨κ, hκ⟩⟩ := δ.contractEdge_actualisation_instances hi ho hc e₀ u θ
+    (δ.thesisContractEdgeSolution hi ho hc e₀ u hfresh hun ν)
+  refine ⟨⟨μ, fun p => ?_⟩, ⟨κ, fun q => ?_⟩⟩
+  · exact (hμ p).trans (δ.thesisContractEdge_actualisation_eq hi ho hc e₀ u hfresh hun ν _).symm
+  · exact (congrArg (ScopedTerm.substAcross κ)
+      (δ.thesisContractEdge_actualisation_eq hi ho hc e₀ u hfresh hun ν
+        ⟨q.val, (δ.thesisContractEdge_freePort_iff hi ho hc e₀ u hfresh hun q.val).mpr
+          q.property⟩)).trans (hκ _)
+
+/-- **The thesis's step preserves the actualisation**, as variant outputs. -/
+theorem DiagramOver.thesisContractEdge_actualisation_outputVariant
+    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    {iw : Nat} (hfresh : δ.raw iw = none) (hun : δ.ContractedTemplatesUnshared e₀)
+    (θ : δ.PrincipalProblemSolution)
+    (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution) :
+    OutputVariant θ.actualisation ν.actualisation :=
+  OutputEquivalent.variant ⟨_, δ.thesisContractEdge_actualisation_instances hi ho hc e₀ u hfresh hun θ ν⟩
 
 end TranscendentalSyntax.SourceStellar
