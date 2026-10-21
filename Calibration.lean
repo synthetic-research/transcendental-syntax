@@ -14,6 +14,7 @@ import Calibration.Paper2022OccurrenceExperiment
 import Calibration.Paper2022TwoStepRepeatedFixture
 import Calibration.PrincipalDualityCounterexample
 import Calibration.ReinsertedChainDiagram
+import Calibration.RepeatedLeafVariableForm
 import Calibration.RepeatedOccurrenceFreeRays
 import Calibration.SaturationExamples
 import Calibration.SpaceToSpacePair
