@@ -68,6 +68,7 @@ TranscendentalSyntax.ContractionDescent	S
 TranscendentalSyntax.PermissiveSaturation	P	root
 TranscendentalSyntax.PolaritySubstitution	P	root
 TranscendentalSyntax.PresentationActualisation	P	root
+TranscendentalSyntax.PresentationSaturation	P	root
 TranscendentalSyntax.PresentationTransport	P	root
 TranscendentalSyntax.PrincipalActualisationObservations	P	root
 TranscendentalSyntax.PrincipalOutsideRenaming	P	root
@@ -100,6 +101,7 @@ Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
 Calibration.Paper2022OccurrenceExperiment	C
 Calibration.Paper2022TwoStepRepeatedFixture	C
+Calibration.PresentationClasses	C
 Calibration.PrincipalDualityCounterexample	C
 Calibration.ProofStructureExamples	C
 Calibration.ReinsertedChainDiagram	C
