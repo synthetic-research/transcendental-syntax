@@ -16,17 +16,21 @@ every signature and every selection of colours:
   constellation has a dependency edge (`no_dependencyEdge`), and the dependency
   graph is acyclic (`acyclic`), vacuously;
 - the one-vertex diagram on each index is ray-injective and correct (it has no
-  equations) and saturated among ray-injective diagrams: an extension has no
-  edge, so it is the same one vertex (`single_saturated`);
-- diagrams on different indices are different classes (`singleClass_injective`),
+  equations) and saturated among all diagrams: an extension has no edge, so it
+  is the same one vertex (`single_structurallySaturated`); so it is saturated
+  among ray-injective diagrams too (`single_saturated`);
+- diagrams on different indices are different classes (`single_class_injective`),
   so the correct saturated classes are infinite: no numbering of them by a
-  finite set is injective (`classes_not_finite`).
+  finite set is injective. This holds both for the classes saturated among all
+  diagrams, ES2022 Defs 2.16, 2.19 and 2.23 as printed
+  (`structural_classes_not_finite`), and for those of the ray-injective domain
+  (`RayInjectiveCorrectSaturatedDiagram`, ES2020 Def 18 and thesis §49.16, with
+  ES2022's correctness, as in `Execution`; `classes_not_finite`).
 
-Scope: the classes are those of the ray-injective domain
-(`RayInjectiveCorrectSaturatedDiagram`, ES2020 Def 18 and thesis §49.16), with
-ES2022's correctness, as in `Execution`. The forest lemma itself needs no finite
-support. A continuation of Lemma 3.11 needs finitely many stars, or another proven
-finiteness hypothesis.
+Scope: the counterexample is to Lemma 3.11's finiteness as printed, which has no
+finite-support hypothesis. The forest lemma itself needs no finite support. A
+continuation of Lemma 3.11 needs finitely many stars, or another proven
+finiteness hypothesis; it is not proved here.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.InfiniteAcyclic
@@ -103,11 +107,11 @@ theorem single_rayInjective (n : Nat) : DiagramRayInjective (single (σ := σ) (
 theorem single_correct (n : Nat) : (single (σ := σ) (A := A) n).correct2022 :=
   ⟨fun v x => .var v x, fun f => Fin.elim0 f⟩
 
-/-- **It is saturated** among ray-injective diagrams: an extension has no edge, so
+/-- **It is saturated among all diagrams** (`StructurallySaturated`, ES2022 Def
+2.19 on the occurrence-simple diagrams of Def 2.16): an extension has no edge, so
 every edge of it at the embedded vertex lifts, vacuously, and it is isomorphic. -/
-theorem single_saturated (n : Nat) :
-    RayInjectiveSaturated (⟨sourceDiagramOf (single (σ := σ) (A := A) n), single_rayInjective n⟩ :
-      RayInjectiveDiagram (quotientOfRaw (infinitelyVariable σ)) A) := by
+theorem single_structurallySaturated (n : Nat) :
+    StructurallySaturated (sourceDiagramOf (single (σ := σ) (A := A) n)) := by
   intro e hext
   have hextCopy := hext
   obtain ⟨_, ε, _, he, _⟩ := hext
@@ -115,9 +119,14 @@ theorem single_saturated (n : Nat) :
   obtain ⟨iso⟩ := incidence_complete_embedding_is_iso f
     (fun _ g _ => (no_dependencyEdge ε (ε.diagram.presentation.map.edge g)).elim)
     (fun _ g _ => (no_dependencyEdge ε (ε.diagram.presentation.map.edge g)).elim)
-  change SourceExtension e.val (sourceDiagramOf (single n))
   rw [← he, ← sourceDiagram_eq_of_iso iso]
   exact sourceExtension_refl _
+
+/-- **So it is saturated among ray-injective diagrams** too. -/
+theorem single_saturated (n : Nat) :
+    RayInjectiveSaturated (⟨sourceDiagramOf (single (σ := σ) (A := A) n), single_rayInjective n⟩ :
+      RayInjectiveDiagram (quotientOfRaw (infinitelyVariable σ)) A) :=
+  fun e hext => single_structurallySaturated n e.val hext
 
 /-- The correct saturated class of the one-vertex diagram on the index `n`. -/
 def singleClass (n : Nat) :
@@ -126,13 +135,15 @@ def singleClass (n : Nat) :
 
 /-- **Different indices give different classes**: an isomorphism keeps each
 vertex's index. -/
-theorem singleClass_injective :
-    Function.Injective (singleClass (σ := σ) (A := A)) := by
+theorem single_class_injective :
+    Function.Injective fun n => sourceDiagramOf (single (σ := σ) (A := A) n) := by
   intro n m h
-  have h' : sourceDiagramOf (single (σ := σ) (A := A) n) = sourceDiagramOf (single m) :=
-    congrArg (fun d => d.val.val) h
-  obtain ⟨iso⟩ := Quotient.exact h'
+  obtain ⟨iso⟩ := Quotient.exact h
   exact iso.starLabel ⟨0, Nat.zero_lt_one⟩
+
+theorem singleClass_injective :
+    Function.Injective (singleClass (σ := σ) (A := A)) :=
+  fun _ _ h => single_class_injective (congrArg (fun d => d.val.val) h)
 
 /-- **The correct saturated classes are infinite**, although the constellation is
 acyclic: no numbering of them by a finite set is injective. -/
@@ -142,5 +153,17 @@ theorem classes_not_finite :
   rintro ⟨k, g, hg⟩
   exact no_injection_fin_succ k (fun i => g (singleClass i.val))
     fun i j h => Fin.ext (singleClass_injective (hg h))
+
+/-- **Without ray-injectivity too**: the correct classes saturated among all
+diagrams (ES2022 Defs 2.16, 2.19 and 2.23 as printed) are infinite. -/
+theorem structural_classes_not_finite :
+    ¬ ∃ k : Nat, ∃ g : {d : SourceDiagram (quotientOfRaw (infinitelyVariable σ)) A //
+        StructurallySaturated d ∧ d.correct2022} → Fin k, Function.Injective g := by
+  rintro ⟨k, g, hg⟩
+  let c : Nat → {d : SourceDiagram (quotientOfRaw (infinitelyVariable σ)) A //
+      StructurallySaturated d ∧ d.correct2022} :=
+    fun n => ⟨sourceDiagramOf (single n), single_structurallySaturated n, single_correct n⟩
+  have hc : Function.Injective c := fun _ _ h => single_class_injective (congrArg Subtype.val h)
+  exact no_injection_fin_succ k (fun i => g (c i.val)) fun i j h => Fin.ext (hc (hg h))
 
 end TranscendentalSyntax.SourceStellar.InfiniteAcyclic
