@@ -17,12 +17,12 @@ def main : IO UInt32 := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{ module := `Experiments.ConstructiveOneLink }] {} 0
   let declarations : List Name := [
-    ``TranscendentalSyntax.SourceStellar.ConstructiveOneLink.Linkable.reverse,
-    ``TranscendentalSyntax.SourceStellar.ConstructiveOneLink.Output.observes_iff,
-    ``TranscendentalSyntax.SourceStellar.ConstructiveOneLink.reverse_preserves_observation,
-    ``TranscendentalSyntax.SourceStellar.ConstructiveOneLink.output_distinct_occurrences,
-    ``TranscendentalSyntax.SourceStellar.ConstructiveOneLink.concrete_link,
-    ``TranscendentalSyntax.SourceStellar.ConstructiveOneLink.concrete_equal_residuals_distinct_occurrences
+    "TranscendentalSyntax.SourceStellar.ConstructiveOneLink.Linkable.reverse".toName,
+    "TranscendentalSyntax.SourceStellar.ConstructiveOneLink.Output.observes_iff".toName,
+    "TranscendentalSyntax.SourceStellar.ConstructiveOneLink.reverse_preserves_observation".toName,
+    "TranscendentalSyntax.SourceStellar.ConstructiveOneLink.output_distinct_occurrences".toName,
+    "TranscendentalSyntax.SourceStellar.ConstructiveOneLink.concrete_link".toName,
+    "TranscendentalSyntax.SourceStellar.ConstructiveOneLink.concrete_equal_residuals_distinct_occurrences".toName
   ]
   let mut failures := 0
   for c in declarations do
