@@ -296,14 +296,14 @@ theorem DiagramOver.paper2022ScopeBack_actualFreeRay
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     let Δ := δ.contractEdge hi ho hc e₀ u
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
       (Δ.freeRayTerm q) =
       ScopedTerm.subst u.substitution (δ.freeRayTerm p) := by
   classical
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   have hqdecode : δ.canonicalPortDecode e₀ indices q.val = some p.val :=
     Classical.choose_spec
       (δ.contractEdge_original_free_rays_survive hi ho hc e₀ u p)
@@ -383,13 +383,13 @@ theorem DiagramOver.paper2022ScopeBack_actualisation_of_globalCoherence
       ScopedTerm.subst r.substitution
         (δ.paper2022ScopeBack e₀ u w x))
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
       (ν.actualisation q) =
       (DiagramOver.PrincipalProblemSolution.afterEquationFusion
         δ e₀ u r).actualisation p := by
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
       (ScopedTerm.subst ν.substitution (Δ.freeRayTerm q)) =
     (DiagramOver.PrincipalProblemSolution.afterEquationFusion
@@ -421,13 +421,13 @@ theorem DiagramOver.paper2022_one_edge_actualisation_scopeBack
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hcount : δ.diagram.presentation.graph.edgeCount = 1)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)
       ((δ.contractEdge_principal_of_one_edge
         hi ho hc e₀ u hcount).actualisation q) =
       (δ.selectedPrincipal_full_of_one_edge e₀ hcount u).actualisation p := by
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   have hid := δ.contractEdge_one_edge_actualisation
     hi ho hc e₀ u hcount p
   change ScopedTerm.changeScopes (δ.paper2022ScopeBack e₀ u)

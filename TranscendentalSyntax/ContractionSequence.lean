@@ -79,10 +79,10 @@ noncomputable def Move.target {s : ContractionStage σ A} (m : s.Move) :
   ready := m.step.target_ready
   principal := m.nextPrincipal
 
-/-- A move's free-port bijection (`ContractionStep.freePortIso`). -/
-noncomputable def Move.freePortIso {s : ContractionStage σ A} (m : s.Move) :
+/-- A move's free-port bijection (`ContractionStep.freePortBijection`). -/
+noncomputable def Move.freePortBijection {s : ContractionStage σ A} (m : s.Move) :
     IndexBijection s.FreePorts m.target.FreePorts :=
-  m.step.freePortIso
+  m.step.freePortBijection
 
 /-- A move removes one edge. -/
 theorem Move.edgeCount_target {s : ContractionStage σ A} (m : s.Move) :
@@ -96,7 +96,7 @@ theorem Move.edgeCount_target {s : ContractionStage σ A} (m : s.Move) :
 /-- **A move preserves the actualisation**, along its free-port bijection
 (`DiagramOver.contractEdge_actualisation_instances`). -/
 theorem Move.actualisation {s : ContractionStage σ A} (m : s.Move) :
-    OutputEquivalentAlong m.freePortIso s.principal.actualisation
+    OutputEquivalentAlong m.freePortBijection s.principal.actualisation
       m.target.principal.actualisation :=
   s.diagram.contractEdge_actualisation_instances m.step.ready.rayInjective
     m.step.ready.prefixOnly m.step.ready.correct m.step.edge m.step.unifier
@@ -110,7 +110,7 @@ inductive Reaches :
   | cons {s : ContractionStage σ A} (m : s.Move) {t : ContractionStage σ A}
       {i : IndexBijection m.target.FreePorts t.FreePorts} {n : Nat}
       (tail : Reaches m.target t i n) :
-      Reaches s t (m.freePortIso.trans i) (n + 1)
+      Reaches s t (m.freePortBijection.trans i) (n + 1)
 
 /-- Each move removes one edge. -/
 theorem Reaches.edgeCount {s t : ContractionStage σ A}
@@ -200,7 +200,7 @@ theorem exists_terminal
       · obtain ⟨m⟩ := Move.exists_of_positive_edgeCount hMGU s (by omega)
         have hm : m.target.edgeCount + 1 = n := hn ▸ m.edgeCount_target
         obtain ⟨t, i, path, ht⟩ := ih m.target.edgeCount (by omega) m.target rfl
-        refine ⟨t, m.freePortIso.trans i, ?_, ht⟩
+        refine ⟨t, m.freePortBijection.trans i, ?_, ht⟩
         rw [← hm]
         exact Reaches.cons m path
 

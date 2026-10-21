@@ -36,7 +36,7 @@ structure DiagramOver {σ : Signature}
     The raw star-index equality is guaranteed by the ambient quotient
     constellation; the graph isomorphism need only preserve those indices
     and the two ray positions (up to reversing undirected edges). -/
-structure DiagramOverIso {σ : Signature}
+structure DiagramOverIsomorphism {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ ε : DiagramOver Ψ A) where
   vertex : IndexBijection
@@ -55,18 +55,18 @@ structure DiagramOverIso {σ : Signature}
       (ε.diagram.presentation.leftPort (edge.forward e))
       (ε.diagram.presentation.rightPort (edge.forward e))
 
-namespace DiagramOverIso
+namespace DiagramOverIsomorphism
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
-def refl (δ : DiagramOver Ψ A) : DiagramOverIso δ δ where
+def refl (δ : DiagramOver Ψ A) : DiagramOverIsomorphism δ δ where
   vertex := IndexBijection.identity _
   edge := IndexBijection.identity _
   starLabel := by intro v; rfl
   rayLink := by intro e; exact SameUndirectedLink.refl _ _
 
 def symm {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε) : DiagramOverIso ε δ where
+    (h : DiagramOverIsomorphism δ ε) : DiagramOverIsomorphism ε δ where
   vertex := h.vertex.symm
   edge := h.edge.symm
   starLabel := by
@@ -84,8 +84,8 @@ def symm {δ ε : DiagramOver Ψ A}
     exact k''
 
 def trans {δ ε ζ : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε) (k : DiagramOverIso ε ζ) :
-    DiagramOverIso δ ζ where
+    (h : DiagramOverIsomorphism δ ε) (k : DiagramOverIsomorphism ε ζ) :
+    DiagramOverIsomorphism δ ζ where
   vertex := h.vertex.trans k.vertex
   edge := h.edge.trans k.edge
   starLabel := by
@@ -98,7 +98,7 @@ def trans {δ ε ζ : DiagramOver Ψ A}
     exact SameUndirectedLink.trans hk
       (k.rayLink (h.edge.forward e))
 
-end DiagramOverIso
+end DiagramOverIsomorphism
 
 /-- Genuine quotient by **both** choices:
     * different α-equivalent representatives of the ambient constellation;
@@ -110,10 +110,10 @@ end DiagramOverIso
 def diagramOverSetoid {σ : Signature}
     (Ψ : Constellation σ) (A : Bool → Nat → Prop) :
     Setoid (DiagramOver Ψ A) where
-  r := fun δ ε => Nonempty (DiagramOverIso δ ε)
-  iseqv := ⟨(fun δ => ⟨DiagramOverIso.refl δ⟩),
-    (fun ⟨h⟩ => ⟨DiagramOverIso.symm h⟩),
-    (fun ⟨h⟩ ⟨k⟩ => ⟨DiagramOverIso.trans h k⟩)⟩
+  r := fun δ ε => Nonempty (DiagramOverIsomorphism δ ε)
+  iseqv := ⟨(fun δ => ⟨DiagramOverIsomorphism.refl δ⟩),
+    (fun ⟨h⟩ => ⟨DiagramOverIsomorphism.symm h⟩),
+    (fun ⟨h⟩ ⟨k⟩ => ⟨DiagramOverIsomorphism.trans h k⟩)⟩
 
 /-- Source-diagram classes are defined directly over an α-constellation;
     constructing this type does not choose any raw representatives. -/
@@ -129,7 +129,7 @@ def sourceDiagramOf {σ : Signature}
 theorem sourceDiagram_eq_of_iso {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε) :
+    (h : DiagramOverIsomorphism δ ε) :
     sourceDiagramOf δ = sourceDiagramOf ε :=
   Quotient.sound ⟨h⟩
 
@@ -168,7 +168,7 @@ theorem renamedDiagram_eq {σ : Signature}
 
 /-- For any two presentations over the same α-constellation, there
     exist independent bijective star renamings between the raw inputs.
-    Thus \`DiagramOverIso\` cannot identify semantically unrelated star
+    Thus \`DiagramOverIsomorphism\` cannot identify semantically unrelated star
     inventories merely by forgetting ray terms. -/
 theorem diagramOver_raw_renaming {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}

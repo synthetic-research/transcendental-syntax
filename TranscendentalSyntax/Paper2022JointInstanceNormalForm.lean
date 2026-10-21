@@ -141,7 +141,7 @@ theorem DiagramOver.paper2022Principal_jointBehaviour_inclusion
         Nat → ScopedTerm σ
           (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-        let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+        let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
         ScopedTerm.subst κ (ν.actualisation q) =
           δ.paper2022OldReembed e₀ (goal p) := by
   obtain ⟨μ, hμ⟩ := δ.paper2022Principal_actualisation_fusedNormalForm
@@ -152,7 +152,7 @@ theorem DiagramOver.paper2022Principal_jointBehaviour_inclusion
         δ e₀ u r).actualisation p) goal).mp hgoal
   refine ⟨fun w x => ScopedTerm.subst ρ (μ w x), ?_⟩
   intro p
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   change ScopedTerm.subst (fun w x => ScopedTerm.subst ρ (μ w x))
       (ν.actualisation q) = δ.paper2022OldReembed e₀ (goal p)
   calc

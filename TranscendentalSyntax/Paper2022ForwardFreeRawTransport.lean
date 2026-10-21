@@ -12,7 +12,7 @@ old-variable forward policy:
    retained new vertex, WITHOUT first applying the selected MGU.
 
 All equalities concern the real occurrence-indexed source ports
-certified by contractEdgeFreePortIso.
+certified by contractEdgeFreePortBijection.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -60,13 +60,13 @@ theorem DiagramOver.paper2022ForwardScope_fused_free
     (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
       p.val.vertex = δ.diagram.presentation.graph.target e₀) :
     let Δ := δ.contractEdge hi ho hc e₀ u
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
       (δ.freeRayTerm p) = Δ.freeRayTerm q := by
   classical
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   obtain ⟨j, hdecode, _⟩ := δ.fusedFreeRay_selectedPrincipal e₀ u p hv
   have hqdecode : δ.canonicalPortDecode e₀ indices q.val = some p.val := by
     exact Classical.choose_spec
@@ -113,13 +113,13 @@ theorem DiagramOver.paper2022ForwardScope_untouched_free
     (hv : p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
       p.val.vertex ≠ δ.diagram.presentation.graph.target e₀) :
     let Δ := δ.contractEdge hi ho hc e₀ u
-    let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     ScopedTerm.substAcross (δ.paper2022ForwardScope e₀ u)
       (δ.freeRayTerm p) = Δ.freeRayTerm q := by
   classical
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   let old : {v : Fin δ.diagram.presentation.graph.vertexCount //
     v ≠ δ.diagram.presentation.graph.source e₀ ∧
     v ≠ δ.diagram.presentation.graph.target e₀} := ⟨p.val.vertex, hv⟩
@@ -198,7 +198,7 @@ theorem DiagramOver.paper2022Principal_reverseInstance_of_retained_source
         Nat → ScopedTerm σ
           (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount),
       ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-        let q := (δ.contractEdgeFreePortIso hi ho hc e₀ u).forward p
+        let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
         ScopedTerm.subst μ
           (δ.paper2022OldReembed e₀
             ((DiagramOver.PrincipalProblemSolution.afterEquationFusion

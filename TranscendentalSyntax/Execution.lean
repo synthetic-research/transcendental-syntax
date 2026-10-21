@@ -186,8 +186,8 @@ theorem DiagramOver.exists_freeRayWitness (δ : DiagramOver Ψ A)
   exact ⟨⟨p.val, r, hr, p.property⟩, rfl⟩
 
 /-- The free ports of two isomorphic diagrams correspond. -/
-def DiagramOverIso.freePortIso {δ ε : DiagramOver Ψ A}
-    (h : DiagramOverIso δ ε) :
+def DiagramOverIsomorphism.freePortBijection {δ ε : DiagramOver Ψ A}
+    (h : DiagramOverIsomorphism δ ε) :
     IndexBijection {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort ε.diagram.presentation.graph // FreePort ε q} where
   forward p := ⟨mapRayPort h.vertex p.val, (freePort_iso_iff h p.val).mp p.property⟩
@@ -212,8 +212,8 @@ theorem DiagramOver.PrincipalProblemSolution.actualisation_outputEquivalent
 renaming of the raw stars (`principalProblemSolution_transport`) has an
 actualisation equivalent to the original, along the isomorphism's
 free-port bijection. -/
-theorem DiagramOverIso.actualisation_outputEquivalent
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIso δ ε)
+theorem DiagramOverIsomorphism.actualisation_outputEquivalent
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (u : δ.PrincipalProblemSolution) :
@@ -222,30 +222,30 @@ theorem DiagramOverIso.actualisation_outputEquivalent
   let ν : Fin δ.diagram.presentation.graph.vertexCount → VariablePermutation :=
     fun v => ρ (δ.diagram.presentation.map.vertex v)
   let u' := h.principalProblemSolution_transport ρ hraw u
-  have hpoint : ∀ p, u'.actualisation (h.freePortIso.forward p) =
+  have hpoint : ∀ p, u'.actualisation (h.freePortBijection.forward p) =
       ScopedTerm.representativeTransport h.vertex ν (u.actualisation p) := by
     intro p
     obtain ⟨r, hr⟩ := δ.exists_freeRayWitness p
-    obtain ⟨s, hs⟩ := ε.exists_freeRayWitness (h.freePortIso.forward p)
+    obtain ⟨s, hs⟩ := ε.exists_freeRayWitness (h.freePortBijection.forward p)
     have hu : u.actualisation p = u.actualiseAt r := by
       have hp : p = ⟨r.port, r.free⟩ := Subtype.ext hr.symm
       rw [hp]
       exact u.actualisation_witness r
-    have hu' : u'.actualisation (h.freePortIso.forward p) = u'.actualiseAt s := by
-      have hq : h.freePortIso.forward p = ⟨s.port, s.free⟩ := Subtype.ext hs.symm
+    have hu' : u'.actualisation (h.freePortBijection.forward p) = u'.actualiseAt s := by
+      have hq : h.freePortBijection.forward p = ⟨s.port, s.free⟩ := Subtype.ext hs.symm
       rw [hq]
       exact u'.actualisation_witness s
     rw [hu', hu]
     exact h.principalActualiseAt_transport ρ hraw u r s (by rw [hr, hs]; rfl)
-  refine ⟨h.freePortIso,
+  refine ⟨h.freePortBijection,
     ⟨fun v x => ScopedTerm.var (h.vertex.forward v) ((ν v).forward x), fun p => ?_⟩,
     ⟨fun w x => ScopedTerm.var (h.vertex.backward w)
       ((ν (h.vertex.backward w)).backward x), fun q => ?_⟩⟩
   · rw [hpoint p, ScopedTerm.representativeTransport_eq_substAcross]
   · have hq : u'.actualisation q = ScopedTerm.representativeTransport h.vertex ν
-        (u.actualisation (h.freePortIso.backward q)) := by
-      have := hpoint (h.freePortIso.backward q)
-      rwa [h.freePortIso.rightInv] at this
+        (u.actualisation (h.freePortBijection.backward q)) := by
+      have := hpoint (h.freePortBijection.backward q)
+      rwa [h.freePortBijection.rightInv] at this
     have hinv : ∀ t : ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount),
         ScopedTerm.substAcross
         (fun w x => ScopedTerm.var (h.vertex.backward w)
