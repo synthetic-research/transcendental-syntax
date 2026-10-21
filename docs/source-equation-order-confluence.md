@@ -18,7 +18,7 @@ See `TranscendentalSyntax/EquationOrderIndependence.lean` (formerly `EquationOrd
 
 **`SelectedFirst`** records a mathematically principal unifier of the explicitly chosen initial equation and a mathematically principal solution of its substituted `fusionRemainder`. Unlike an abstract final solution, this data witnesses the actual **selected-first** computation. Its `full` solution is constructed by the source equation `afterFusion` theorem.
 
-**`selectedFirst_exists`** establishes that for **every** `e : Fin n`, such a selection-first pair exists whenever `P` is jointly solvable and `SingleEquationMGUExists σ V` holds. It reindexes the surviving equations by the certified omission isomorphism `Fin (n-1) ≃ {k : Fin n // k ≠ e}`, invokes the pre-existing finite-family induction on the substituted remainder, and reassembles the original indexed system. Duplicate original equations remain distinct indices.
+**`selectedFirst_exists`** establishes that for **every** `e : Fin n`, such a selection-first pair exists whenever `P` is jointly solvable and `SingleEquationMGUExists σ V` holds. It reindexes the surviving equations by the certified omission bijection `Fin (n-1) ≃ {k : Fin n // k ≠ e}`, invokes the pre-existing finite-family induction on the substituted remainder, and reassembles the original indexed system. Duplicate original equations remain distinct indices.
 
 **`selectedFirst_mutual_factorization`** proves that for **any** two choices and any chosen principal remainder witnesses `a,b`, there are substitutions `μ,ν` with
 

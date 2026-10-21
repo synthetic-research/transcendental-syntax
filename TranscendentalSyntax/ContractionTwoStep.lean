@@ -24,7 +24,7 @@ namespace TranscendentalSyntax.SourceStellar
 
 /-- Pick the residual edge whose original identity is e₁ after
 removing the *different* original edge e₀. The canonical deletion
-isomorphism preserves multiplicity even for repeated equations,
+bijection preserves multiplicity even for repeated equations,
 parallel edges, loops and equal-valued rays. -/
 noncomputable def DiagramOver.contractEdgeSurvivorEdge
     {σ : Signature} {Ψ : Constellation σ}
@@ -133,7 +133,7 @@ theorem DiagramOver.TwoStepContraction.final_edgeCount
 final free port has exactly one ORIGINAL free occurrence, including
 when different initial stars reused identical templates or ray values.
 The output here is the exact port INDEX, not a value-level isomorphism. -/
-noncomputable def DiagramOver.TwoStepContraction.freePortIso
+noncomputable def DiagramOver.TwoStepContraction.freePortBijection
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     {h : δ.ContractionReady}
@@ -143,9 +143,9 @@ noncomputable def DiagramOver.TwoStepContraction.freePortIso
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort w.finalDiagram.diagram.presentation.graph //
         FreePort w.finalDiagram q} :=
-  (δ.contractEdgeFreePortIso
+  (δ.contractEdgeFreePortBijection
     h.rayInjective h.prefixOnly h.correct e₀ w.first).trans
-  (w.middle.contractEdgeFreePortIso
+  (w.middle.contractEdgeFreePortBijection
     w.middle_ready.rayInjective w.middle_ready.prefixOnly
     w.middle_ready.correct
     (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
@@ -160,16 +160,16 @@ theorem DiagramOver.TwoStepContraction.free_port_no_loss_no_duplication
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
     (∀ p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-      w.freePortIso.forward p = w.freePortIso.forward q → p = q) ∧
+      w.freePortBijection.forward p = w.freePortBijection.forward q → p = q) ∧
     (∀ q : {q : RayPort w.finalDiagram.diagram.presentation.graph //
         FreePort w.finalDiagram q},
-      ∃ p, w.freePortIso.forward p = q) := by
+      ∃ p, w.freePortBijection.forward p = q) := by
   constructor
   · intro p q hp
-    have hh := congrArg w.freePortIso.backward hp
-    simpa only [w.freePortIso.leftInv] using hh
+    have hh := congrArg w.freePortBijection.backward hp
+    simpa only [w.freePortBijection.leftInv] using hh
   · intro q
-    exact ⟨w.freePortIso.backward q, w.freePortIso.rightInv q⟩
+    exact ⟨w.freePortBijection.backward q, w.freePortBijection.rightInv q⟩
 
 /-- Every ordered pair of distinct ORIGINAL edges gives a
 proof-carrying two-step path of actual source diagrams, provided
@@ -199,7 +199,7 @@ theorem DiagramOver.TwoStepContraction.exists_for_order
 types* are canonically related by transporting through ORIGINAL free
 ports. We do not claim final raw ray equality, alpha equivalence,
 identical output multiplicity or confluence of stellar execution. -/
-noncomputable def DiagramOver.TwoStepContraction.crossOrderFreePortIso
+noncomputable def DiagramOver.TwoStepContraction.crossOrderFreePortBijection
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     {h : δ.ContractionReady}
@@ -212,7 +212,7 @@ noncomputable def DiagramOver.TwoStepContraction.crossOrderFreePortIso
         FreePort w₀₁.finalDiagram p}
       {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
         FreePort w₁₀.finalDiagram q} :=
-  w₀₁.freePortIso.symm.trans w₁₀.freePortIso
+  w₀₁.freePortBijection.symm.trans w₁₀.freePortBijection
 
 /-- The cross-order bijection preserves the exact ORIGINAL occurrence
 used as provenance, not merely the same number of output positions. -/
@@ -226,14 +226,14 @@ theorem DiagramOver.TwoStepContraction.crossOrder_original_provenance
     (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm)
     (q : {q : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
       FreePort w₀₁.finalDiagram q}) :
-    w₁₀.freePortIso.backward
-      ((w₀₁.crossOrderFreePortIso hne w₁₀).forward q) =
-      w₀₁.freePortIso.backward q := by
+    w₁₀.freePortBijection.backward
+      ((w₀₁.crossOrderFreePortBijection hne w₁₀).forward q) =
+      w₀₁.freePortBijection.backward q := by
   change
-    w₁₀.freePortIso.backward
-      (w₁₀.freePortIso.forward (w₀₁.freePortIso.backward q)) =
-      w₀₁.freePortIso.backward q
-  exact w₁₀.freePortIso.leftInv _
+    w₁₀.freePortBijection.backward
+      (w₁₀.freePortBijection.forward (w₀₁.freePortBijection.backward q)) =
+      w₀₁.freePortBijection.backward q
+  exact w₁₀.freePortBijection.leftInv _
 
 /-- Under explicit scope-independent singleton MGU existence,
 both source-valid contraction paths are available for every two
@@ -258,7 +258,7 @@ theorem DiagramOver.objectiveTwoOrders_exist
     DiagramOver.TwoStepContraction.exists_for_order δ h hMGU e₀ e₁ hne
   obtain ⟨w₁₀⟩ :=
     DiagramOver.TwoStepContraction.exists_for_order δ h hMGU e₁ e₀ hne.symm
-  exact ⟨w₀₁, w₁₀, ⟨w₀₁.crossOrderFreePortIso hne w₁₀⟩⟩
+  exact ⟨w₀₁, w₁₀, ⟨w₀₁.crossOrderFreePortBijection hne w₁₀⟩⟩
 
 /-- In the genuinely nullary source fragment, the finite-scope
 single-equation MGU existence hypothesis is *discharged* by the
@@ -331,13 +331,13 @@ theorem DiagramOver.TwoStepContraction.secondStep_target
   rfl
 
 /-- The two-step free-port bijection is the composition of the steps'. -/
-theorem DiagramOver.TwoStepContraction.freePortIso_eq_trans
+theorem DiagramOver.TwoStepContraction.freePortBijection_eq_trans
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     {h : δ.ContractionReady}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    w.freePortIso = w.firstStep.freePortIso.trans w.secondStep.freePortIso :=
+    w.freePortBijection = w.firstStep.freePortBijection.trans w.secondStep.freePortBijection :=
   rfl
 
 end TranscendentalSyntax.SourceStellar

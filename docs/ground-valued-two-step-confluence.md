@@ -20,7 +20,7 @@ The source-only Lean module `TranscendentalSyntax/ContractionGroundValues.lean` 
 - `Term.ground_fromTerm_toSource`: re-scoping and reifying a ground source term returns **exactly the original source term**, regardless of the chosen scope code.
 - `ScopedTerm.toSource_ground` and `ScopedTerm.ground_from_reified`: colour-preserving groundness survives arbitrary occurrence-code reification.
 
-The key one-step theorem, `DiagramOver.paper2022GroundFree_value`, uses the **real** `paper2022AllForward_freeRayTerm` disjunction. At a fused vertex, the selected MGU leaves the ground old term literally unchanged, and reification introduces no new variables. At an untouched vertex, the source template is unchanged and its re-scoped free ray has exactly the same ground source value. Both cases use the actual source port returned by `contractEdgeFreePortIso`.
+The key one-step theorem, `DiagramOver.paper2022GroundFree_value`, uses the **real** `paper2022AllForward_freeRayTerm` disjunction. At a fused vertex, the selected MGU leaves the ground old term literally unchanged, and reification introduces no new variables. At an untouched vertex, the source template is unchanged and its re-scoped free ray has exactly the same ground source value. Both cases use the actual source port returned by `contractEdgeFreePortBijection`.
 
 `paper2022GroundFree_actualisation` additionally shows that **any** chosen principal residual solution returns the same ground source value on that actual port: arbitrary substitution cannot change a ground term.
 

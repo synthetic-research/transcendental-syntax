@@ -157,7 +157,7 @@ def fusionFinPositions {n m : Nat} (j : Fin n) (k : Fin m) :
   (finiteSumPositions (n - 1) (m - 1)).trans
     ((omitFinPosition j).sum (omitFinPosition k))
 
-/-- Restrict an index isomorphism to predicates that it transports.
+/-- Restrict an index bijection to predicates that it transports.
 This is generic finite-index machinery, not a stellar-specific axiom. -/
 def IndexBijection.subtypeIff {α β : Type}
     (f : IndexBijection α β) (P : α → Prop) (Q : β → Prop)

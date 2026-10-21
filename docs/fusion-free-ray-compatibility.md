@@ -12,10 +12,10 @@ We DO NOT replace the printed source definitions by fiat. The declarations below
 
 ## 1. Indexed free-ray preservation on the contracted graph carrier
 
-The previously checked `ContractionStarTerms.lean` constructs an index isomorphism:
+The previously checked `ContractionStarTerms.lean` constructs an index bijection:
 
 ```
-delta.contractedFreePortIso(e0) :
+delta.contractedFreePortBijection(e0) :
   IndexBijection (FreeOccurrence(delta)) (ContractedFreeOccurrence(delta,e0))
 ```
 
@@ -26,7 +26,7 @@ The new `FusionFreeRayNaturality.lean` makes the bijective correspondence operat
 ```
 old free occurrence p
        |                               |
-       | contractedFreePortIso         | actualise
+       | contractedFreePortBijection         | actualise
        v                               v
 contracted free occurrence p'       principal actualised value
        |                               ^

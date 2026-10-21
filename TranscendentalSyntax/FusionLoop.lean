@@ -185,8 +185,8 @@ theorem DiagramOver.loopFusedOriginalPort_injective
   exact Subtype.ext hpos
 
 /-- The complete, exact one-star survivor-index correspondence for a
-self-loop, separate from `fusedStarPortIso` for two vertices. -/
-noncomputable def DiagramOver.loopFusedPortIso
+self-loop, separate from `fusedStarPortBijection` for two vertices. -/
+noncomputable def DiagramOver.loopFusedPortBijection
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (hloop : δ.diagram.presentation.graph.source e₀ =

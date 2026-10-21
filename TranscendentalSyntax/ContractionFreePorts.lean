@@ -10,7 +10,7 @@ import TranscendentalSyntax.FusionCanonical
 # Free ports of the contracted diagram
 
 Free ray occurrences of the step's diagram over Φ+φ (`contractEdge`)
-correspond exactly to those of the old diagram (`contractEdgeFreePortIso`). Fused-endpoint and untouched
+correspond exactly to those of the old diagram (`contractEdgeFreePortBijection`). Fused-endpoint and untouched
 free rays survive, and no new free ray appears.
 
 This module merges `Paper2022FusedFreePort`, `Paper2022UntouchedFreePorts`, `ContractionFreePorts` (batch 3 of the
@@ -634,13 +634,13 @@ theorem DiagramOver.contractEdge_newFree_decodes_oldFree
 
 /-- The exact 2022 source diagram's free rays are in BIJECTION with
 the original diagram's FREE ray OCCURRENCES, via the actual canonical
-port decoder. This is an isomorphism of occurrence-index families,
+port decoder. This is a bijection of occurrence-index families,
 not an assertion of equality between α-quotiented actualised stars.
 
 It handles self-loop fusion, new graph self-loops from parallel
 surviving edges, repeated old source templates, and duplicated
 ray VALUES by preserving each distinct finite port identity. -/
-noncomputable def DiagramOver.contractEdgeFreePortIso
+noncomputable def DiagramOver.contractEdgeFreePortBijection
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectivePrefixOnly)

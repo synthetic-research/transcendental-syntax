@@ -24,7 +24,7 @@ finite fused star it returns none. But when it returns a valid old
 occurrence port, its preimage is unique, even when two ray terms are
 equal or several old vertices carry a single source-star template.
 
-This is a fact about the finite ray position isomorphisms, not about
+This is a fact about the finite ray position bijections, not about
 coloured term content, unification, or principal solutions.
 -/
 

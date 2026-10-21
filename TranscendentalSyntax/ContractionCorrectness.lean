@@ -183,7 +183,7 @@ theorem DiagramOver.contractEdge_correct2022
   exact congrArg (ScopedTerm.fromTerm root) (hη e)
 
 /-- The value of every edge end of `contractEdge` under its vertex's instance
-(`contractionVertexInstance`, read along the canonical vertex isomorphism) is
+(`contractionVertexInstance`, read along the canonical vertex bijection) is
 the substituted old ray. Later work can cite this instead of unfolding the
 step's construction. -/
 theorem DiagramOver.contractEdge_edgeSide_instance

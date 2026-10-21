@@ -63,7 +63,7 @@ property proves that its substituted remainder is jointly solvable.
 The induction hypothesis gives a principal remainder solution,
 which the *already verified* afterFusion theorem composes into a
 principal solution of the complete family. The edge reindexing is
-the checked Fin (n-1) omission isomorphism and preserves repeated
+the checked Fin (n-1) omission bijection and preserves repeated
 equations as distinct graph edge identities. -/
 theorem ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
     {σ : Signature} {V : Type}
