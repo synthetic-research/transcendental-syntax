@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ContractionFreePortValues
+import TranscendentalSyntax.ContractionScopes
 import TranscendentalSyntax.ContractionTwoStep
 
 /-!
@@ -11,7 +12,11 @@ ray that is a bare variable stays one after the step
 of every free ray is unchanged (`DiagramOver.contractEdge_forward_variableSkeleton`).
 Both compose along two steps, and, given variable-valued unifiers in both
 orders, the two orders give free rays with the same skeleton
-(`DiagramOver.TwoStepContraction.variableSkeleton_crossOrder`).
+(`DiagramOver.TwoStepContraction.variableSkeleton_crossOrder`). The step also
+keeps the skeleton of every surviving equation
+(`DiagramOver.contractEdge_underlyingEquation_variableSkeleton`), so when the
+second edge's two sides have the same skeleton, the second unifier is
+variable-valued too (`DiagramOver.TwoStepContraction.second_variableValued`).
 
 When does a principal unifier send variables to variables? Exactly when the
 equation has some solution that does
@@ -236,7 +241,79 @@ theorem DiagramOver.contractEdge_forward_variableSkeleton (δ : DiagramOver Ψ A
   · rw [hvalue]
     exact ScopedTerm.variableSkeleton_fromTerm _ p.val.vertex _
 
+/-- A cross-scope substitution by variables keeps the skeleton. -/
+private theorem ScopedTerm.variableSkeleton_substAcross {V W : Type}
+    {θ : V → Nat → ScopedTerm σ W} (hθ : ∀ v x, ScopedTerm.VariableForm (θ v x))
+    (t : ScopedTerm σ V) :
+    ScopedTerm.VariableSkeleton (ScopedTerm.substAcross θ t) =
+      ScopedTerm.VariableSkeleton t := by
+  induction t with
+  | var v x =>
+      have h := hθ v x
+      change ScopedTerm.VariableSkeleton (θ v x) = _
+      cases hval : θ v x with
+      | var => rfl
+      | app => rw [hval] at h; exact h.elim
+  | app head args ih =>
+      exact congrArg (ScopedTerm.app head) (funext ih)
+
+/-- With a variable-valued unifier, the step's forward map sends variables to
+variables. -/
+private theorem DiagramOver.contractEdgeForward_variableForm (δ : DiagramOver Ψ A)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (hv : ScopedTerm.VariableValued u.substitution) (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (x : Nat) : ScopedTerm.VariableForm (δ.contractEdgeForward e₀ u v x) := by
+  unfold DiagramOver.contractEdgeForward
+  split
+  · rw [ScopedTerm.variableForm_fromTerm_toSource]
+    exact hv v x
+  · trivial
+
+/-- **The skeleton of every surviving equation is unchanged** by a contraction
+step whose principal unifier is variable-valued. -/
+theorem DiagramOver.contractEdge_underlyingEquation_variableSkeleton (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly) (hc : δ.correct2022)
+    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
+    (hv : ScopedTerm.VariableValued u.substitution)
+    (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount) :
+    ScopedTerm.VariableSkeleton ((δ.contractEdge hi ho hc e₀ u).underlyingEquation e).lhs =
+        ScopedTerm.VariableSkeleton (δ.underlyingEquation
+          ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward e).val).lhs ∧
+      ScopedTerm.VariableSkeleton ((δ.contractEdge hi ho hc e₀ u).underlyingEquation e).rhs =
+        ScopedTerm.VariableSkeleton (δ.underlyingEquation
+          ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward e).val).rhs := by
+  obtain ⟨hl, hr⟩ := δ.contractEdgeForward_underlyingEquation hi ho hc e₀ u e
+  have hF := δ.contractEdgeForward_variableForm e₀ u hv
+  exact ⟨(congrArg ScopedTerm.VariableSkeleton hl).symm.trans
+      (ScopedTerm.variableSkeleton_substAcross hF _),
+    (congrArg ScopedTerm.VariableSkeleton hr).symm.trans
+      (ScopedTerm.variableSkeleton_substAcross hF _)⟩
+
 /-! ## Two steps, and the two orders -/
+
+/-- **The second unifier is variable-valued** when the first is and the second
+edge's two sides have the same skeleton: the first step keeps that skeleton. -/
+theorem DiagramOver.TwoStepContraction.second_variableValued
+    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} {hne : e₁ ≠ e₀}
+    (w : δ.TwoStepContraction h e₀ e₁ hne)
+    (h₀ : ScopedTerm.VariableValued w.first.substitution)
+    (hs : ScopedTerm.VariableSkeleton (δ.underlyingEquation e₁).lhs =
+      ScopedTerm.VariableSkeleton (δ.underlyingEquation e₁).rhs) :
+    ScopedTerm.VariableValued w.second.substitution := by
+  have hfwd : ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward
+      (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)).val = e₁ := by
+    unfold DiagramOver.contractEdgeSurvivorEdge
+    rw [(δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.rightInv]
+  obtain ⟨hl, hr⟩ := δ.contractEdge_underlyingEquation_variableSkeleton h.rayInjective
+    h.prefixOnly h.correct e₀ w.first h₀ (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
+  rw [hfwd] at hl hr
+  exact w.second.variableValued_of_skeleton
+    ((δ.contractEdge h.rayInjective h.prefixOnly h.correct e₀ w.first).diagram.presentation.graph.source
+      (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first))
+    (hl.trans (hs.trans hr.symm))
 
 /-- Along two steps with variable-valued unifiers, a bare-variable free ray
 stays a bare variable. -/

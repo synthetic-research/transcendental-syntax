@@ -80,6 +80,7 @@ TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
 Calibration.ConstellationPresentations	C
+Calibration.ContextualSharingCensus	C
 Calibration.ContractionRun	C
 Calibration.ContractionSourceLabels	C
 Calibration.DerivedStageDiagram	C
@@ -111,5 +112,6 @@ Experiments.DynamicPortExposure	X
 Experiments.Paper2022AlphaDescent	X
 Experiments.Paper2022AlphaExperiment	X
 Experiments.PolarityOrientationExample	X
+Experiments.PortwiseShape	X
 Experiments.SelectiveColourErasure	X
 Experiments.SpaceToSpaceCandidate	X
