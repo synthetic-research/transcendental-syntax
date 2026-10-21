@@ -11,8 +11,10 @@ correct saturated classes, with entries up to α and reindexing
 constellation, and #135 decided to give it one as a chosen presentation.
 
 A family of raw stars becomes a raw constellation by placing each star at a
-number, by an injective numbering (`RawConstellation.ofFamily`), and two such
-families related by a bijection of their indices and variants of their stars give
+number (`RawConstellation.ofFamily`). The numbering must be injective for the
+occurrences to be the family's indices (`RawConstellation.ofFamilyOccurrences`):
+otherwise stars that share a number are lost. Two families numbered injectively
+and related by a bijection of their indices and variants of their stars give
 equivalent presentations (`RawConstellation.ofFamilyEquiv`, #155). The execution
 is placed at the classes' codes (`DiagramCodes`), with a chosen raw star for each
 entry (`rayInjectiveExecutionRaw`, `rayInjectiveExecutionConstellation`):
@@ -60,7 +62,10 @@ variable {ι κ : Type}
 
 open Classical in
 /-- A **family of raw stars placed in a constellation**: the star of `i` at the
-number `code i`, and no star elsewhere. -/
+number `code i`, and no star elsewhere. Only an injective numbering keeps the
+family: if two indices share a number, the star of one of them is chosen there
+and the others are lost. So the occurrences and the equivalences below assume
+`Function.Injective code`. -/
 noncomputable def RawConstellation.ofFamily (code : ι → Nat) (star : ι → RawStar σ) :
     RawConstellation σ :=
   fun k => if h : ∃ i, code i = k then some (star (Classical.choose h)) else none

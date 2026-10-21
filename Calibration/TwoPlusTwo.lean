@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ContractionSequence
-import TranscendentalSyntax.PresentationExecution
+import TranscendentalSyntax.ExecutionConstellation
 
 /-!
 # ES2022 Example 2.9: 2 + 2 = 4
@@ -80,6 +80,8 @@ prints:
   is the star `[4]`, whatever hypothesis supplies the principal unifiers
   (`rayInjectiveExecution_eq_four`, `whole_execution`). The same holds in every
   equivalent presentation of `Φ^{2+2}_N` (`whole_execution_presentations`).
+- As a constellation, the execution is `[4]` itself, up to equivalence of
+  presentations (`execution_equivalent_fourOnce`).
 
 Classes are equal as `SourceDiagram`s, up to isomorphism of labelled diagrams
 and renaming of the raw stars, and the entry is equal as an
@@ -2473,5 +2475,33 @@ theorem whole_execution_presentations {Φ' : RawConstellation σ}
     (RayInjectiveCorrectSaturatedDiagram.transportBijection e)⟩, fun hMGU d => ?_⟩
   rw [← (RayInjectiveCorrectSaturatedDiagram.transportBijection e).rightInv d]
   exact (rayInjectiveExecution_transport hMGU e _).trans (rayInjectiveExecution_eq_four hMGU _)
+
+/-! ## As a constellation -/
+
+/-- `[4]`, once: the star `[4]` at `0`. -/
+def fourOnce : RawConstellation σ :=
+  fun i => if i = 0 then some ⟨1, fun _ => four⟩ else none
+
+/-- The one class, numbered `0`, with the raw star `[4]` for its entry, is
+`fourOnce`. -/
+private theorem ofFamily_zero :
+    RawConstellation.ofFamily (fun _ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C => 0)
+      (fun _ => ⟨1, fun _ => four⟩) = fourOnce := by
+  funext k
+  unfold RawConstellation.ofFamily fourOnce
+  by_cases hk : k = 0
+  · rw [dite_eq_left ⟨correctSaturated, hk.symm⟩, ite_eq_left hk]
+  · rw [dite_eq_right (fun ⟨_, hd⟩ => hk hd.symm), ite_eq_right hk]
+
+/-- **ES2022 Example 2.9's execution is `[4]`**, once, up to equivalence of
+presentations: number the one class `0`, and present its entry by `[4]`
+(`rayInjectiveExecutionRaw_presentationEquivalent_of`). -/
+theorem execution_equivalent_fourOnce
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    (rayInjectiveExecutionRaw hMGU Φ C).PresentationEquivalent fourOnce := by
+  rw [← ofFamily_zero]
+  exact rayInjectiveExecutionRaw_presentationEquivalent_of hMGU
+    (fun d d' _ => (classesBijectionUnit.rightInv d).symm.trans (classesBijectionUnit.rightInv d'))
+    fun d => (rayInjectiveExecution_eq_four hMGU d).symm
 
 end TranscendentalSyntax.SourceStellar.TwoPlusTwo

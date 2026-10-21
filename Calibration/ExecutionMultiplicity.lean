@@ -23,7 +23,8 @@ for the ray-injective execution (`RayInjectiveCorrectSaturatedDiagram`):
   (`swap_exchanges_classes`): the execution is a family indexed by classes, not
   a set of entries;
 - the execution as a constellation is `[X] + [X]`: two occurrences, each with
-  the star `[X]` (`printed_example_constellation`).
+  the star `[X]` (`printed_example_constellation`), and it is equivalent to the
+  printed `[X] + [X]` itself (`execution_equivalent_printed`).
 
 So the multiplicity comes from the indices 1 and 2 of the two equal stars, not
 from their values. The census adapts the one #67 proved for the ground
@@ -1026,5 +1027,53 @@ theorem printed_example_constellation
         Quotient.mk _ ⟨1, fun _ => X⟩ :=
   ⟨⟨classesBijectionBool.trans (rayInjectiveExecutionRaw_occurrences hMGU).symm⟩,
     fun o => (rayInjectiveExecutionRaw_starAt hMGU o).trans (rayInjectiveExecution_eq_X hMGU _)⟩
+
+/-- `[X] + [X]`, as thesis §52.3 prints the execution: the star `[X]` at `0` and
+at `1`. -/
+def printedExecution : RawConstellation σ :=
+  fun i => if i < 2 then some ⟨1, fun _ => X⟩ else none
+
+/-- The classes numbered `0` and `1`, by the census. -/
+private noncomputable def classNumber (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) :
+    Nat :=
+  (classesBijectionBool.backward d).toNat
+
+private theorem classNumber_injective : Function.Injective classNumber := by
+  intro d d' h
+  have hb : classesBijectionBool.backward d = classesBijectionBool.backward d' := by
+    unfold classNumber at h
+    cases hd : classesBijectionBool.backward d <;> cases hd' : classesBijectionBool.backward d' <;>
+      simp_all
+  rw [← classesBijectionBool.rightInv d, ← classesBijectionBool.rightInv d', hb]
+
+private theorem classNumber_forward (b : Bool) :
+    classNumber (classesBijectionBool.forward b) = b.toNat :=
+  congrArg Bool.toNat (classesBijectionBool.leftInv b)
+
+/-- The classes, numbered `0` and `1`, with the raw star `[X]` for each entry,
+are `printedExecution`. -/
+private theorem ofFamily_classNumber :
+    RawConstellation.ofFamily classNumber (fun _ => ⟨1, fun _ => X⟩) = printedExecution := by
+  funext k
+  unfold RawConstellation.ofFamily printedExecution
+  by_cases hk : k < 2
+  · have hex : ∃ d, classNumber d = k := by
+      obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
+      · exact ⟨_, classNumber_forward false⟩
+      · exact ⟨_, classNumber_forward true⟩
+    rw [dite_eq_left hex, ite_eq_left hk]
+  · have hex : ¬ ∃ d, classNumber d = k := fun ⟨d, hd⟩ =>
+      hk (hd ▸ Nat.lt_succ_of_le (Bool.toNat_le _))
+    rw [dite_eq_right hex, ite_eq_right hk]
+
+/-- **Thesis §52.3's execution is `[X] + [X]`** as printed, up to equivalence of
+presentations: number the two classes `0` and `1`, and present each entry by
+`[X]` (`rayInjectiveExecutionRaw_presentationEquivalent_of`). -/
+theorem execution_equivalent_printed
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    (rayInjectiveExecutionRaw hMGU Φ C).PresentationEquivalent printedExecution := by
+  rw [← ofFamily_classNumber]
+  exact rayInjectiveExecutionRaw_presentationEquivalent_of hMGU classNumber_injective
+    fun d => (rayInjectiveExecution_eq_X hMGU d).symm
 
 end TranscendentalSyntax.SourceStellar.ExecutionMultiplicity
