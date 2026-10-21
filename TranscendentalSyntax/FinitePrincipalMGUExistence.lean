@@ -37,7 +37,7 @@ universal factorization. No variable/scope transport is involved. -/
 def ScopedEquation.PrincipalFamilySolution.reindex
     {σ : Signature} {V E F : Type}
     (P : E → ScopedEquation σ V)
-    (index : IndexIso F E)
+    (index : IndexBijection F E)
     (u : ScopedEquation.PrincipalFamilySolution (fun i => P (index.forward i))) :
     ScopedEquation.PrincipalFamilySolution P where
   substitution := u.substitution

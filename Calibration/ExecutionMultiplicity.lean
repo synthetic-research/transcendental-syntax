@@ -580,8 +580,8 @@ theorem iso_of_labelled_link (δ : DiagramOver (quotientOfRaw Φ) C)
       (δ.diagram.presentation.leftPort e₀)
       (δ.diagram.presentation.rightPort e₀)) :
     Nonempty (DiagramOverIso (diagram first) δ) := by
-  let vIso := IndexIso.ofTwo posV negV hdifferent hexhaust
-  let eIso := IndexIso.ofUnique e₀ (fun e => rayInjective_edge_eq δ hi e₀ e)
+  let vIso := IndexBijection.ofTwo posV negV hdifferent hexhaust
+  let eIso := IndexBijection.ofUnique e₀ (fun e => rayInjective_edge_eq δ hi e₀ e)
   refine ⟨{ vertex := vIso, edge := eIso, starLabel := ?_, rayLink := ?_ }⟩
   · intro v
     rcases fin_two_cases v with hv | hv
@@ -595,11 +595,11 @@ theorem iso_of_labelled_link (δ : DiagramOver (quotientOfRaw Φ) C)
     have he : e = (0 : Fin 1) := fin_one_eq_zero e
     rw [he]
     cases first
-    · simpa [vIso, eIso, IndexIso.ofTwo, IndexIso.ofUnique, mapRayPort, diagram,
+    · simpa [vIso, eIso, IndexBijection.ofTwo, IndexBijection.ofUnique, mapRayPort, diagram,
         presented, presentedDiagramOver, graph, graphMap, link, positiveAt,
         negativeAtTwo, DiagramPresentation.leftPort, DiagramPresentation.rightPort]
         using hports
-    · simpa [vIso, eIso, IndexIso.ofTwo, IndexIso.ofUnique, mapRayPort, diagram,
+    · simpa [vIso, eIso, IndexBijection.ofTwo, IndexBijection.ofUnique, mapRayPort, diagram,
         presented, presentedDiagramOver, graph, graphMap, link, positiveAt,
         negativeAtOne, DiagramPresentation.leftPort, DiagramPresentation.rightPort]
         using hports
@@ -859,7 +859,7 @@ def correctSaturated (first : Bool) :
 
 /-- **The execution has exactly two classes**: a bijection with `Bool`. -/
 noncomputable def classesIsoBool :
-    IndexIso Bool (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) := by
+    IndexBijection Bool (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) := by
   classical
   exact {
     forward := correctSaturated
@@ -928,7 +928,7 @@ presentation is `[X]` up to a variant: `[X]` occurs twice. The outputs are
 scoped families; equality of `RawStar`s waits for the reification of outputs
 (#135). -/
 theorem printed_example :
-    Nonempty (IndexIso Bool (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C)) ∧
+    Nonempty (IndexBijection Bool (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C)) ∧
     (∀ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C, Nonempty d.Presentation) ∧
     ∀ (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) (P : d.Presentation),
       OutputVariant P.output starX :=

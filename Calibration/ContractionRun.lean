@@ -554,7 +554,7 @@ noncomputable def secondMove : firstMove.target.Move :=
 
 /-- **The run**: two moves, one per edge. -/
 theorem run : stage.Reaches secondMove.target
-    (firstMove.freePortIso.trans (secondMove.freePortIso.trans (IndexIso.identity _))) 2 :=
+    (firstMove.freePortIso.trans (secondMove.freePortIso.trans (IndexBijection.identity _))) 2 :=
   .cons firstMove (.cons secondMove (.refl _))
 
 /-- **The run reaches the actualisation**: it has one move per edge, one vertex
@@ -564,7 +564,7 @@ theorem run_reaches_actualisation :
     2 = stage.edgeCount ∧
       secondMove.target.diagram.diagram.presentation.graph.vertexCount = 1 ∧
       OutputEquivalentAlong
-        (firstMove.freePortIso.trans (secondMove.freePortIso.trans (IndexIso.identity _)))
+        (firstMove.freePortIso.trans (secondMove.freePortIso.trans (IndexBijection.identity _)))
         principal.actualisation secondMove.target.diagram.freeRayTerm :=
   run.actualisation_of_terminal terminal_edgeCount
 

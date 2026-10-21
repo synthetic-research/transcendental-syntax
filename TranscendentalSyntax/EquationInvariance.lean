@@ -266,7 +266,7 @@ namespace TranscendentalSyntax.SourceStellar
 on the entire first-order term, not only at variable leaves. -/
 theorem ScopedTerm.mapScope_inverse
     {σ : Signature} {ι κ : Type}
-    (f : IndexIso ι κ) (t : ScopedTerm σ ι) :
+    (f : IndexBijection ι κ) (t : ScopedTerm σ ι) :
     ScopedTerm.mapScope f.backward
       (ScopedTerm.mapScope f.forward t) = t := by
   induction t with
@@ -288,14 +288,14 @@ diagram vertex indices. This is a full first-order substitution:
 its outputs, as well as its input variables, are reindexed. -/
 def ScopedTerm.transportSubst
     {σ : Signature} {ι κ : Type}
-    (f : IndexIso ι κ)
+    (f : IndexBijection ι κ)
     (θ : ι → Nat → ScopedTerm σ ι) :
     κ → Nat → ScopedTerm σ κ :=
   fun w x => ScopedTerm.mapScope f.forward (θ (f.backward w) x)
 
 theorem ScopedTerm.subst_mapScope
     {σ : Signature} {ι κ : Type}
-    (f : IndexIso ι κ)
+    (f : IndexBijection ι κ)
     (θ : ι → Nat → ScopedTerm σ ι)
     (t : ScopedTerm σ ι) :
     ScopedTerm.subst (ScopedTerm.transportSubst f θ)
@@ -330,7 +330,7 @@ def ScopedEquation.mapScope
 of a solution; the proof transports the substitution itself. -/
 theorem ScopedEquation.familySolvable_mapScope_forward
     {σ : Signature} {ι κ η : Type}
-    (f : IndexIso ι κ) (P : η → ScopedEquation σ ι)
+    (f : IndexBijection ι κ) (P : η → ScopedEquation σ ι)
     (h : ScopedEquation.FamilySolvable P) :
     ScopedEquation.FamilySolvable
       (fun e => ScopedEquation.mapScope f.forward (P e)) := by
@@ -348,7 +348,7 @@ theorem ScopedEquation.familySolvable_mapScope_forward
 Both directions are genuine solution transports. -/
 theorem ScopedEquation.familySolvable_mapScope_iff
     {σ : Signature} {ι κ η : Type}
-    (f : IndexIso ι κ) (P : η → ScopedEquation σ ι) :
+    (f : IndexBijection ι κ) (P : η → ScopedEquation σ ι) :
     ScopedEquation.FamilySolvable
       (fun e => ScopedEquation.mapScope f.forward (P e)) ↔
     ScopedEquation.FamilySolvable P := by
@@ -379,7 +379,7 @@ does not change the universal equation constraint. This is separate
 from the transport of graph *vertex* scopes above. -/
 theorem ScopedEquation.familySolvable_reindex_iff
     {σ : Signature} {ι η κ : Type}
-    (j : IndexIso η κ) (P : η → ScopedEquation σ ι) :
+    (j : IndexBijection η κ) (P : η → ScopedEquation σ ι) :
     ScopedEquation.FamilySolvable (fun e : κ => P (j.backward e)) ↔
       ScopedEquation.FamilySolvable P := by
   constructor
@@ -644,7 +644,7 @@ theorem DiagramOverIso.equationsSolvable_iff
   have hindex : ScopedEquation.FamilySolvable R ↔
       ε.equationsSolvable := by
     simpa only [R, DiagramOver.equationsSolvable,
-      ScopedEquation.FamilySolvable, IndexIso.symm] using
+      ScopedEquation.FamilySolvable, IndexBijection.symm] using
       (ScopedEquation.familySolvable_reindex_iff h.edge.symm
         (fun e => ε.underlyingEquation e))
   change ScopedEquation.FamilySolvable P ↔ ε.equationsSolvable

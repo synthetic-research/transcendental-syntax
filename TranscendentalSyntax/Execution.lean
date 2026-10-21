@@ -59,7 +59,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- Two output families are **equivalent along** a bijection `e` of their
 indices: one substitution carries each ray to an instance at its image, and
 one carries each ray back. -/
-def OutputEquivalentAlong {ι κ V W : Type} (e : IndexIso ι κ)
+def OutputEquivalentAlong {ι κ V W : Type} (e : IndexBijection ι κ)
     (f : ι → ScopedTerm σ V) (g : κ → ScopedTerm σ W) : Prop :=
   (∃ μ : V → Nat → ScopedTerm σ W,
       ∀ i, ScopedTerm.substAcross μ (f i) = g (e.forward i)) ∧
@@ -71,20 +71,20 @@ bijection of their indices: each ray goes to an instance of the corresponding
 ray, in both directions, by one substitution each way. -/
 def OutputEquivalent {ι κ V W : Type}
     (f : ι → ScopedTerm σ V) (g : κ → ScopedTerm σ W) : Prop :=
-  ∃ e : IndexIso ι κ, OutputEquivalentAlong e f g
+  ∃ e : IndexBijection ι κ, OutputEquivalentAlong e f g
 
 theorem OutputEquivalentAlong.refl {ι V : Type} (f : ι → ScopedTerm σ V) :
-    OutputEquivalentAlong (IndexIso.identity ι) f f :=
+    OutputEquivalentAlong (IndexBijection.identity ι) f f :=
   ⟨⟨fun v x => .var v x, fun i => ScopedTerm.substAcross_var (f i)⟩,
     ⟨fun v x => .var v x, fun i => ScopedTerm.substAcross_var (f i)⟩⟩
 
-theorem OutputEquivalentAlong.symm {ι κ V W : Type} {e : IndexIso ι κ}
+theorem OutputEquivalentAlong.symm {ι κ V W : Type} {e : IndexBijection ι κ}
     {f : ι → ScopedTerm σ V} {g : κ → ScopedTerm σ W}
     (h : OutputEquivalentAlong e f g) : OutputEquivalentAlong e.symm g f :=
   ⟨h.2, h.1⟩
 
 theorem OutputEquivalentAlong.trans {ι κ τ U V W : Type}
-    {e₁ : IndexIso ι κ} {e₂ : IndexIso κ τ}
+    {e₁ : IndexBijection ι κ} {e₂ : IndexBijection κ τ}
     {f : ι → ScopedTerm σ U} {g : κ → ScopedTerm σ V}
     {h : τ → ScopedTerm σ W}
     (hfg : OutputEquivalentAlong e₁ f g) (hgh : OutputEquivalentAlong e₂ g h) :
@@ -124,7 +124,7 @@ the α-equivalence of stars (ES2022 Convention 2.5) with reindexing. It is not
 yet equality in `AlphaStar`: that needs the families reified into `RawStar`s. -/
 def OutputVariant {ι κ V W : Type}
     (f : ι → ScopedTerm σ V) (g : κ → ScopedTerm σ W) : Prop :=
-  ∃ e : IndexIso ι κ, ∃ μ : V → Nat → ScopedTerm σ W,
+  ∃ e : IndexBijection ι κ, ∃ μ : V → Nat → ScopedTerm σ W,
     (∀ i, ScopedTerm.substAcross μ (f i) = g (e.forward i)) ∧
     (∀ i v x, (f i).HasVar v x → ∃ w y, μ v x = ScopedTerm.var w y) ∧
     (∀ i i' v x v' x', (f i).HasVar v x → (f i').HasVar v' x' →
@@ -160,7 +160,7 @@ theorem OutputEquivalent.variant {ι κ V W : Type}
 /-- The joint α-renaming and reindexing of `representativeTransport` is a
 cross-scope substitution by variables. -/
 theorem ScopedTerm.representativeTransport_eq_substAcross {V W : Type}
-    (f : IndexIso V W) (ν : V → VariablePermutation) (t : ScopedTerm σ V) :
+    (f : IndexBijection V W) (ν : V → VariablePermutation) (t : ScopedTerm σ V) :
     ScopedTerm.representativeTransport f ν t =
       ScopedTerm.substAcross
         (fun v x => ScopedTerm.var (f.forward v) ((ν v).forward x)) t := by
@@ -188,7 +188,7 @@ theorem DiagramOver.exists_freeRayWitness (δ : DiagramOver Ψ A)
 /-- The free ports of two isomorphic diagrams correspond. -/
 def DiagramOverIso.freePortIso {δ ε : DiagramOver Ψ A}
     (h : DiagramOverIso δ ε) :
-    IndexIso {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
+    IndexBijection {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort ε.diagram.presentation.graph // FreePort ε q} where
   forward p := ⟨mapRayPort h.vertex p.val, (freePort_iso_iff h p.val).mp p.property⟩
   backward q := ⟨mapRayPort h.vertex.symm q.val,
@@ -202,7 +202,7 @@ theorem DiagramOver.PrincipalProblemSolution.actualisation_outputEquivalent
     {δ : DiagramOver Ψ A} (u v : δ.PrincipalProblemSolution) :
     OutputEquivalent u.actualisation v.actualisation := by
   obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ := u.actualisations_mutual_instances v
-  refine ⟨IndexIso.identity _, ⟨μ, fun p => ?_⟩, ⟨ν, fun p => ?_⟩⟩
+  refine ⟨IndexBijection.identity _, ⟨μ, fun p => ?_⟩, ⟨ν, fun p => ?_⟩⟩
   · rw [ScopedTerm.substAcross_sameScope]
     exact hμ p
   · rw [ScopedTerm.substAcross_sameScope]

@@ -242,7 +242,7 @@ occurrence of the same source-star template. -/
 noncomputable def FiniteMultigraph.contractLoopVertexIso
     (g : FiniteMultigraph) (e₀ : Fin g.edgeCount)
     (hloop : g.source e₀ = g.target e₀) :
-    IndexIso (Fin g.vertexCount) (g.ContractedVertices e₀) where
+    IndexBijection (Fin g.vertexCount) (g.ContractedVertices e₀) where
   forward := g.contractVertex e₀
   backward := fun p => Classical.choose (g.contractVertex_surjective e₀ p)
   leftInv := by
@@ -281,8 +281,8 @@ structure FiniteMultigraph.ContractionFinIndex
     (g : FiniteMultigraph) (e₀ : Fin g.edgeCount) where
   vertexCount : Nat
   edgeCount : Nat
-  vertex : IndexIso (Fin vertexCount) (g.ContractedVertices e₀)
-  edge : IndexIso (Fin edgeCount) (g.ContractedEdges e₀)
+  vertex : IndexBijection (Fin vertexCount) (g.ContractedVertices e₀)
+  edge : IndexBijection (Fin edgeCount) (g.ContractedEdges e₀)
 
 /-- Source-level Fin-indexed multigraph presenting exactly the
 contracted graph and exactly the surviving original edges. -/
@@ -385,7 +385,7 @@ def FiniteMultigraph.nonloopContractedVertexIso
     (g : FiniteMultigraph)
     (e₀ : Fin g.edgeCount)
     (hne : g.source e₀ ≠ g.target e₀) :
-    IndexIso (Fin (g.vertexCount - 1)) (g.ContractedVertices e₀) := by
+    IndexBijection (Fin (g.vertexCount - 1)) (g.ContractedVertices e₀) := by
   let omission := omitFinPosition (g.source e₀)
   let target : {p : Fin g.vertexCount // p ≠ g.source e₀} :=
     ⟨g.target e₀, hne.symm⟩
@@ -667,7 +667,7 @@ ray values from distinct old occurrences. -/
 def DiagramOver.contractedPortIso
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    IndexIso (δ.ResidualPort e₀) (δ.ContractedRayPort e₀) where
+    IndexBijection (δ.ResidualPort e₀) (δ.ContractedRayPort e₀) where
   forward := δ.transportResidualPort e₀
   backward := DiagramOver.ContractedRayPort.original
   leftInv := by intro p; rfl

@@ -77,7 +77,7 @@ theorem DiagramOver.ContractionStep.target_edgeCount_lt
 not an equality of their actualised source terms. -/
 noncomputable def DiagramOver.ContractionStep.freePortIso
     {δ : DiagramOver Ψ A} (s : δ.ContractionStep) :
-    IndexIso
+    IndexBijection
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
       {q : RayPort s.target.diagram.presentation.graph //
         FreePort s.target q} :=

@@ -93,7 +93,7 @@ theorem RayInjectiveCorrectSaturatedDiagram.presentation_nonempty_certified
 MGU hypothesis (`ContractionStage.contraction_reaches_actualisation`). -/
 theorem ContractionStage.contraction_reaches_actualisation_certified
     {A : Bool → Nat → Prop} (s : ContractionStage σ A) :
-    ∃ (t : ContractionStage σ A) (i : IndexIso s.FreePorts t.FreePorts),
+    ∃ (t : ContractionStage σ A) (i : IndexBijection s.FreePorts t.FreePorts),
       s.Reaches t i s.edgeCount ∧ t.edgeCount = 0 ∧
       t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
       OutputEquivalentAlong i s.principal.actualisation t.diagram.freeRayTerm :=
