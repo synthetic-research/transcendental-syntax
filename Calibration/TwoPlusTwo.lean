@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ContractionSequence
+import TranscendentalSyntax.PresentationExecution
 
 /-!
 # ES2022 Example 2.9: 2 + 2 = 4
@@ -77,7 +78,8 @@ prints:
   and the query cannot link, since `0` is not `2`.
 - So the execution has exactly one class (`classesBijectionUnit`), and its entry
   is the star `[4]`, whatever hypothesis supplies the principal unifiers
-  (`rayInjectiveExecution_eq_four`, `whole_execution`).
+  (`rayInjectiveExecution_eq_four`, `whole_execution`). The same holds in every
+  equivalent presentation of `Φ^{2+2}_N` (`whole_execution_presentations`).
 
 Classes are equal as `SourceDiagram`s, up to isomorphism of labelled diagrams
 and renaming of the raw stars, and the entry is equal as an
@@ -2454,5 +2456,22 @@ theorem whole_execution :
       (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C),
       rayInjectiveExecution hMGU d = Quotient.mk _ ⟨1, fun _ => four⟩ :=
   ⟨⟨classesBijectionUnit⟩, rayInjectiveExecution_eq_four⟩
+
+/-! ## In every equivalent presentation -/
+
+/-- **ES2022 Example 2.9's execution in every equivalent presentation**: however
+`Φ^{2+2}_N` is presented, with its stars reindexed, their rays reordered and their
+variables renamed, its ray-injective execution has exactly one class, and its
+entry is the star `[4]` (`rayInjectiveExecution_transport`). -/
+theorem whole_execution_presentations {Φ' : RawConstellation σ}
+    (e : Φ.PresentationEquiv Φ') :
+    Nonempty (IndexBijection Unit (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ') C)) ∧
+    ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+      (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ') C),
+      rayInjectiveExecution hMGU d = Quotient.mk _ ⟨1, fun _ => four⟩ := by
+  refine ⟨⟨classesBijectionUnit.trans
+    (RayInjectiveCorrectSaturatedDiagram.transportBijection e)⟩, fun hMGU d => ?_⟩
+  rw [← (RayInjectiveCorrectSaturatedDiagram.transportBijection e).rightInv d]
+  exact (rayInjectiveExecution_transport hMGU e _).trans (rayInjectiveExecution_eq_four hMGU _)
 
 end TranscendentalSyntax.SourceStellar.TwoPlusTwo

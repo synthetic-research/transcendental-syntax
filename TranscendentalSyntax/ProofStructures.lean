@@ -19,7 +19,7 @@ distinct.
 **Cut elimination** follows Figure 21d. The ax/cut step contracts an axiom
 `Ax(v₀, v₁)` against a cut `(v₁, v₂)` only when `v₀ ≠ v₂`, the condition in the
 proof of ES2022 Lemma 4.18: a cut between the two conclusions of one axiom, the
-vicious circle, does not reduce. The ⊗/` step replaces a cut between a tensor
+vicious circle, does not reduce. The ⊗/⅋ step replaces a cut between a tensor
 and a par conclusion by two cuts on their premises.
 
 **Correctness** is the Danos–Regnier criterion: every switching graph is a
@@ -28,9 +28,11 @@ translations of sequent proofs, are exactly these structures is the criterion's
 theorem, which is not proved here.
 
 Adapted from #65 (Track C1), whose structures were labelled only and whose cut
-step accepted the vicious circle. Not here: the sequent calculus and its
-translation (Figure 24), Lemma 4.18 and Theorem 4.19 (the execution simulates
-cut elimination), and the stellar interpretation of correctness (§4.3).
+step accepted the vicious circle. What a cut step keeps (well-formedness,
+a typing, the conclusions) is in `ProofStructureReduction`. Not here: the
+sequent calculus and its translation (Figure 24), Lemma 4.18 and Theorem 4.19
+(the execution simulates cut elimination), and the stellar interpretation of
+correctness (§4.3).
 -/
 
 namespace TranscendentalSyntax.MLL
@@ -138,6 +140,28 @@ def WellFormed (p : ProofStructure n) : Bool :=
         (p.IsAtom e.1 && p.IsAtom e.2))) &&
     p.live.all (fun v => p.introCount v == 1 && decide (p.useCount v ≤ 1))
 
+private theorem nodupB_iff : ∀ l : List (Fin n), nodupB l = true ↔ l.Nodup
+  | [] => by simp [nodupB]
+  | x :: xs => by
+      rw [List.nodup_cons, ← nodupB_iff xs]
+      simp [nodupB]
+
+/-- **Def 4.1's constraints, stated as propositions**: the live positions are
+distinct, every link joins live positions, every cut joins a par conclusion to a
+tensor conclusion or two atoms, and each live position is the target of exactly
+one link and the source of at most one. -/
+theorem wellFormed_iff (p : ProofStructure n) : p.WellFormed = true ↔
+    p.live.Nodup ∧
+      (∀ e ∈ p.axioms, e.1 ∈ p.live ∧ e.2 ∈ p.live) ∧
+      (∀ l ∈ p.tensors ++ p.pars, l.principal ∈ p.live ∧ l.left ∈ p.live ∧ l.right ∈ p.live) ∧
+      (∀ e ∈ p.cuts, e.1 ∈ p.live ∧ e.2 ∈ p.live ∧
+        ((p.IsParConclusion e.1 = true ∧ p.IsTensorConclusion e.2 = true) ∨
+          (p.IsTensorConclusion e.1 = true ∧ p.IsParConclusion e.2 = true) ∨
+          (p.IsAtom e.1 = true ∧ p.IsAtom e.2 = true))) ∧
+      (∀ v ∈ p.live, p.introCount v = 1 ∧ p.useCount v ≤ 1) := by
+  simp only [WellFormed, Bool.and_eq_true, Bool.or_eq_true, nodupB_iff, List.all_eq_true,
+    List.contains_iff_mem, beq_iff_eq, decide_eq_true_eq, and_assoc, or_assoc]
+
 /-- A labelling of the positions is **well typed**, as the translation of
 sequent proofs (ES2022 Figure 24) makes it: an axiom joins an atom to its
 negation, a tensor or par conclusion carries the connective of its premises, and
@@ -171,7 +195,7 @@ def reduceAxiom (p : ProofStructure n) (x u y v : Fin n) : ProofStructure n :=
     axioms := eraseUndirectedEdge (eraseUndirectedEdge p.axioms x u) y v ++ [(u, v)]
     cuts := eraseUndirectedEdge p.cuts x y }
 
-/-- The ⊗/` reduct: the cut between the conclusions of the tensor `t` and the par
+/-- The ⊗/⅋ reduct: the cut between the conclusions of the tensor `t` and the par
 `q` is removed, with both links and both conclusions, and their premises are cut
 left to left and right to right. -/
 def reduceTensorPar (p : ProofStructure n) (t q : BinaryLink n) : ProofStructure n :=
@@ -196,7 +220,7 @@ inductive CutStep : ProofStructure n → ProofStructure n → Prop where
       (hCut : ProofStructure.hasUndirectedEdge p.cuts x y = true)
       (hCircle : u ≠ y) :
       CutStep p (p.reduceAxiom x u y v)
-  /-- ⊗/`: a cut between a tensor and a par conclusion becomes two cuts on their
+  /-- ⊗/⅋: a cut between a tensor and a par conclusion becomes two cuts on their
   premises. -/
   | tensorPar (p : ProofStructure n) (t q : BinaryLink n)
       (hWF : p.WellFormed = true)
