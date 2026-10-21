@@ -28,35 +28,6 @@ port pair.
 
 namespace TranscendentalSyntax.SourceStellar
 
-/-- Pigeonhole principle for `Fin`, using only Lean core arithmetic. -/
-theorem no_injection_fin_succ :
-    ∀ (n : Nat) (f : Fin (n + 1) → Fin n), Function.Injective f → False
-  | 0, f, _ => Fin.elim0 (f 0)
-  | n + 1, f, hf => by
-    let a := f (Fin.last (n + 1))
-    have hne : ∀ i : Fin (n + 1), (f i.castSucc).val ≠ a.val := by
-      intro i h
-      have hcast := congrArg Fin.val (hf (Fin.ext h))
-      simp at hcast
-      omega
-    let g : Fin (n + 1) → Fin n := fun i =>
-      if h : (f i.castSucc).val < a.val then
-        ⟨(f i.castSucc).val, by have := a.isLt; omega⟩
-      else
-        ⟨(f i.castSucc).val - 1, by
-          have := (f i.castSucc).isLt; have := hne i; omega⟩
-    apply no_injection_fin_succ n g
-    intro i j hij
-    have hi := hne i
-    have hj := hne j
-    have hval : (f i.castSucc).val = (f j.castSucc).val := by
-      simp only [g] at hij
-      split at hij <;> split at hij <;>
-        simp only [Fin.mk.injEq] at hij <;> omega
-    have hcs := congrArg Fin.val (hf (Fin.ext hval))
-    simp at hcs
-    exact Fin.ext hcs
-
 private theorem castSucc_ne_last {n : Nat} (i : Fin n) :
     i.castSucc ≠ Fin.last n := by
   intro h
