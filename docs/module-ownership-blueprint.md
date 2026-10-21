@@ -445,7 +445,7 @@ There is one row per module, grouped by responsibility.
 | `ProofStructureExamples` | C | — | — | new in #159: ES2022 Examples 4.20 and 4.21; an untypable structure whose ⊗/⅋ reduct is not well formed in #165 |
 | `PresentationClasses` | C | — | — | new in #164: transporting classes depends on the equivalence; repeated stars keep their classes apart |
 | `InfiniteAcyclic` | C | — | — | new in #169: an acyclic constellation with infinitely many correct saturated classes, so Lemma 3.11 needs finite support |
-| `ConfluenceCounterexample` | C | — | — | new in #175: ES2022 Thm 3.18 fails as printed, on rays with internal colours, by a link that is neither an `A`-link nor a `B`-link (#135, gate 5); #PRNUM: for any two such one-ray stars, and on prefix rays with signed selections not closed under `op` |
+| `ConfluenceCounterexample` | C | — | — | new in #175: ES2022 Thm 3.18 fails as printed, on rays with internal colours, by a link that is neither an `A`-link nor a `B`-link (#135, gate 5); #178: for any two such one-ray stars, and on prefix rays with signed selections not closed under `op` |
 | `Paper2022OccurrenceExperiment` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6) |
 
 ### Experiments

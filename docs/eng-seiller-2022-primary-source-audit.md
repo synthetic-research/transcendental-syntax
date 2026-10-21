@@ -108,7 +108,7 @@ This is proved for every principal-unifier hypothesis, on the ray-injective doma
 
 The two rays have internal colours. Def. 2.2 allows them, but the paper says right after it (p. 9) that it only uses prefix-coloured rays. So this example refutes Thm. 3.18 for the rays of Def. 2.2, which its "for any constellation" covers, and not within the prefix-only fragment.
 
-**L — Within the prefix-only fragment** (`ConfluenceCounterexample.Prefix`, `ConfluenceCounterexample.prefix_dual_union`, #PRNUM), a link joins \(c(\dots)\) and \(\mathrm{op}(c)(\dots)\).
+**L — Within the prefix-only fragment** (`ConfluenceCounterexample.Prefix`, `ConfluenceCounterexample.prefix_dual_union`, #178), a link joins \(c(\dots)\) and \(\mathrm{op}(c)(\dots)\).
 - If \(A\) and \(B\) are closed under \(\mathrm{op}\), every \((A\cup B)\)-link between prefix rays is an \(A\)-link or a \(B\)-link, so this obstruction disappears. Whether Thm. 3.18 then holds is not formalised.
 - If they are not, as Def. 2.1's signed colours allow, the theorem fails within the fragment too. With \(\Phi=[+a(X)]+[-a(Y)]\), \(A=\{+a\}\) and \(B=\{-a\}\), two disjoint sets of colours, \(-a(Y)\) has no colour in \(A\) and \(+a(X)\) none in \(B\), but the two rays are \(\{\pm a\}\)-dual. The same failures follow, under the same scope.
 
