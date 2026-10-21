@@ -1,3 +1,4 @@
+import TranscendentalSyntax.Indexing
 import TranscendentalSyntax.Syntax
 
 /-!
@@ -5,7 +6,9 @@ import TranscendentalSyntax.Syntax
 
 Constellations up to α-equivalence (ES2022 Notation 2.4 and Convention 2.5;
 thesis §48.12): independent bijective renaming of each star, and raw
-presentations of quotient-level constellations.
+presentations of quotient-level constellations. Stars are also identified up
+to α-equivalence and reindexing (`UnorderedAlphaStar`), which the execution's
+entries need.
 
 This module merges `ConstellationRenaming`, `ConstellationQuotient` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
@@ -187,5 +190,83 @@ theorem quotientOfRaw_eq_iff_renaming {σ : Signature}
     rw [← hρ]
     exact (quotientOfRaw_rename Φ ρ).symm
 
+/-!
+## Stars up to α-equivalence and reindexing
+
+ES2022 Def 2.3 and thesis §48.10 index a star by an arbitrary finite set. The
+thesis writes it as an unordered sequence `[r₁, ..., rₙ]` (ES2022: as a clause),
+and the actualisation of a diagram is indexed by its free ray occurrences
+(ES2022 Def 2.23). Comparing the stars that different diagrams produce
+therefore identifies stars up to reindexing as well as α-equivalence.
+`AlphaStar` keeps the positions of the rays; `UnorderedAlphaStar` forgets them.
+
+This is a chosen treatment of arbitrary finite index sets. Constructions on
+`AlphaStar`, such as the dependency graph and diagrams, refer to ray positions,
+and nothing here shows them invariant under reindexing.
+-/
+
+/-- Two raw stars are **variants**: a bijection of their ray indices and a
+    permutation of the variables carry each ray to the corresponding one. -/
+def RawStar.Variant {σ : Signature} (a b : RawStar σ) : Prop :=
+  ∃ π : IndexBijection (Fin a.1) (Fin b.1), ∃ ρ : VariablePermutation,
+    ∀ i, Term.rename ρ.forward (a.2 i) = b.2 (π.forward i)
+
+theorem RawStar.Variant.refl {σ : Signature} (a : RawStar σ) : a.Variant a :=
+  ⟨IndexBijection.identity _, VariablePermutation.identity,
+    fun i => Term.rename_id (a.2 i)⟩
+
+theorem RawStar.Variant.symm {σ : Signature} {a b : RawStar σ} (h : a.Variant b) :
+    b.Variant a := by
+  obtain ⟨π, ρ, hρ⟩ := h
+  refine ⟨π.symm, ρ.symm, fun j => ?_⟩
+  have h := congrArg (Term.rename ρ.backward) (hρ (π.backward j))
+  rw [π.rightInv, Term.rename_comp] at h
+  have hid : (ρ.backward ∘ ρ.forward) = id := funext ρ.leftInv
+  rw [hid, Term.rename_id] at h
+  exact h.symm
+
+theorem RawStar.Variant.trans {σ : Signature} {a b c : RawStar σ}
+    (h₁ : a.Variant b) (h₂ : b.Variant c) : a.Variant c := by
+  obtain ⟨π₁, ρ₁, h₁⟩ := h₁
+  obtain ⟨π₂, ρ₂, h₂⟩ := h₂
+  refine ⟨π₁.trans π₂, ρ₁.trans ρ₂, fun i => ?_⟩
+  change Term.rename (ρ₂.forward ∘ ρ₁.forward) (a.2 i) = c.2 (π₂.forward (π₁.forward i))
+  rw [← Term.rename_comp, h₁ i, h₂]
+
+def RawStar.variantSetoid (σ : Signature) : Setoid (RawStar σ) where
+  r := RawStar.Variant
+  iseqv := ⟨RawStar.Variant.refl, RawStar.Variant.symm, RawStar.Variant.trans⟩
+
+/-- **Stars up to α-equivalence and reindexing**: the stars of ES2022 Def 2.3
+    and thesis §48.10, indexed by arbitrary finite sets, up to α-equivalence
+    (ES2022 Convention 2.5, thesis §48.13) and the choice of index set. -/
+abbrev UnorderedAlphaStar (σ : Signature) := Quotient (RawStar.variantSetoid σ)
+
+/-- The empty star `[]`. -/
+def UnorderedAlphaStar.empty {σ : Signature} : UnorderedAlphaStar σ :=
+  Quotient.mk _ ⟨0, Fin.elim0⟩
+
+/-- A raw star without rays is the empty star. -/
+theorem RawStar.variant_empty {σ : Signature} {a : RawStar σ} (h : a.1 = 0) :
+    a.Variant ⟨0, Fin.elim0⟩ :=
+  ⟨⟨fun i => absurd i.isLt (by omega), Fin.elim0, fun i => absurd i.isLt (by omega),
+      fun i => i.elim0⟩,
+    VariablePermutation.identity, fun i => absurd i.isLt (by omega)⟩
+
+/-- Two raw stars are variants exactly when, after reindexing one of them,
+    they are equal in `AlphaStar`. -/
+theorem RawStar.variant_iff_alphaEq {σ : Signature} {a b : RawStar σ} :
+    a.Variant b ↔ ∃ π : IndexBijection (Fin a.1) (Fin b.1),
+      AlphaEq (fun j => a.2 (π.backward j)) b.2 := by
+  constructor
+  · rintro ⟨π, ρ, h⟩
+    refine ⟨π, ρ, funext fun j => ?_⟩
+    change Term.rename ρ.forward (a.2 (π.backward j)) = b.2 j
+    rw [h, π.rightInv]
+  · rintro ⟨π, ρ, h⟩
+    refine ⟨π, ρ, fun i => ?_⟩
+    have h' := congrFun h (π.forward i)
+    change Term.rename ρ.forward (a.2 (π.backward (π.forward i))) = b.2 (π.forward i) at h'
+    rwa [π.leftInv] at h'
 
 end TranscendentalSyntax.SourceStellar

@@ -14,7 +14,9 @@ for the ray-injective execution (`RayInjectiveCorrectSaturatedDiagram`):
 - each has a presentation, with its principal unifier given explicitly
   (`presentation_exists`);
 - each has output `[X]`, up to a variant (one shared renaming and reindexing,
-  `OutputVariant`), whatever presentation is chosen (`output_variant_X`).
+  `OutputVariant`), whatever presentation is chosen (`output_variant_X`);
+- so both entries of the execution are the star `[X]`
+  (`rayInjectiveExecution_eq_X`).
 
 So the multiplicity comes from the indices 1 and 2 of the two equal stars, not
 from their values. The census adapts the one #67 proved for the ground
@@ -921,12 +923,23 @@ theorem output_variant_X (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw
   exact ((P.output_equivalent (canonicalPresentation b)).trans
     (canonical_output_equivalent b)).variant
 
+/-- **Each entry of the execution is the star `[X]`**, up to α-equivalence and
+reindexing, whatever hypothesis supplies the principal unifiers. -/
+theorem rayInjectiveExecution_eq_X
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C) :
+    rayInjectiveExecution hMGU d = Quotient.mk _ ⟨1, fun _ => X⟩ := by
+  obtain ⟨P⟩ := presentation_exists d
+  rw [rayInjectiveExecution_eq hMGU P]
+  exact Quotient.sound ((output_variant_X d P).outputRawStar_variant _
+    ⟨fun _ => (), fun _ => 0, fun i => Fin.ext (by have := i.isLt; show 0 = i.val; omega),
+      fun _ => rfl⟩ _ (ScopeCode.forFin 1))
+
 /-- **Thesis §52.3, for the ray-injective execution.**
 `[X, +c(X)] + [−c(X)] + [−c(X)]` has exactly two correct saturated classes. Each
 has a presentation, with no MGU hypothesis, and the output of every
-presentation is `[X]` up to a variant: `[X]` occurs twice. The outputs are
-scoped families; equality of `RawStar`s waits for the reification of outputs
-(#135). -/
+presentation is `[X]` up to a variant: `[X]` occurs twice. As stars, both
+entries of the execution are `[X]` (`rayInjectiveExecution_eq_X`). -/
 theorem printed_example :
     Nonempty (IndexBijection Bool (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C)) ∧
     (∀ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) C, Nonempty d.Presentation) ∧

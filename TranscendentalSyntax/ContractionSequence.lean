@@ -34,8 +34,9 @@ lead from `s` to `t`, with `i` the composite free-port bijection.
   ES2022 writes `|P(δ)|`. With the equations indexed by edges, as here, that is
   the same number; read as a set of equations it can be smaller.
 - **Equality:** equivalence along the composite free-port bijection, so the
-  outputs are variants (`OutputEquivalent.variant`). Equality in `AlphaStar`
-  waits for the reification of outputs (#135).
+  outputs are variants (`OutputEquivalent.variant`). Reified into stars, they
+  are equal up to α-equivalence and reindexing, and in `AlphaStar` once their
+  free ports are ordered compatibly (`outputVariant_iff_alphaStar`).
 - **Evidence:** the principal solutions at each stage are part of the
   sequence. Their existence, and that of the steps' unifiers, needs
   `SingleEquationMGUExists`.

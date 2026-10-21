@@ -209,6 +209,56 @@ def trans (ρ τ : VariablePermutation) : VariablePermutation where
     change τ.forward (ρ.forward (ρ.backward (τ.backward x))) = x
     rw [ρ.rightInv, τ.rightInv]
 
+/-- The transposition of two variables, as a function. -/
+private def swapFun (a b x : Nat) : Nat :=
+  if x = a then b else if x = b then a else x
+
+private theorem swapFun_swapFun (a b x : Nat) : swapFun a b (swapFun a b x) = x := by
+  unfold swapFun
+  by_cases h1 : x = a <;> by_cases h2 : x = b <;> by_cases h3 : b = a <;> simp_all
+
+/-- The transposition of two variables. -/
+private def swap (a b : Nat) : VariablePermutation where
+  forward := swapFun a b
+  backward := swapFun a b
+  leftInv := swapFun_swapFun a b
+  rightInv := swapFun_swapFun a b
+
+/-- **A finite partial bijection of the variables extends to a permutation of
+    all of them.** The pairs of `L` agree in their first components exactly
+    when they agree in their second ones. -/
+theorem exists_extending :
+    ∀ L : List (Nat × Nat), (∀ p ∈ L, ∀ q ∈ L, p.1 = q.1 ↔ p.2 = q.2) →
+      ∃ ρ : VariablePermutation, ∀ p ∈ L, ρ.forward p.1 = p.2
+  | [], _ => ⟨identity, fun _ h => nomatch h⟩
+  | (a, b) :: L, hL => by
+    obtain ⟨ρ, hρ⟩ := exists_extending L fun p hp q hq =>
+      hL p (List.mem_cons_of_mem _ hp) q (List.mem_cons_of_mem _ hq)
+    by_cases hold : ∃ q ∈ L, q.1 = a
+    · obtain ⟨q, hq, hqa⟩ := hold
+      have hqb : q.2 = b :=
+        (hL q (List.mem_cons_of_mem _ hq) (a, b) List.mem_cons_self).mp hqa
+      refine ⟨ρ, fun p hp => ?_⟩
+      rcases List.mem_cons.mp hp with rfl | hp
+      · change ρ.forward a = b
+        rw [← hqa, hρ q hq, hqb]
+      · exact hρ p hp
+    · refine ⟨ρ.trans (swap (ρ.forward a) b), fun p hp => ?_⟩
+      change swapFun (ρ.forward a) b (ρ.forward p.1) = p.2
+      rcases List.mem_cons.mp hp with rfl | hp
+      · simp [swapFun]
+      · have hpa : p.1 ≠ a := fun h => hold ⟨p, hp, h⟩
+        have h1 : p.2 ≠ ρ.forward a := by
+          rw [← hρ p hp]
+          intro h
+          apply hpa
+          have := congrArg ρ.backward h
+          rwa [ρ.leftInv, ρ.leftInv] at this
+        have h2 : p.2 ≠ b := fun h =>
+          hpa ((hL p (List.mem_cons_of_mem _ hp) (a, b) List.mem_cons_self).mpr h)
+        rw [hρ p hp]
+        simp [swapFun, h1, h2]
+
 end VariablePermutation
 
 theorem renameStar_id {σ : Signature} {n : Nat}
