@@ -11,6 +11,7 @@ import Calibration.ExecutionMultiplicity
 import Calibration.ExternalOpenPairFixture
 import Calibration.ForestImmersion
 import Calibration.HyperexecutionSelectionGate
+import Calibration.InfiniteAcyclic
 import Calibration.MatchableVsExecutable
 import Calibration.OneEdgeSubjectiveDiagram
 import Calibration.OpenVariablePrincipalRepresentativeFixture

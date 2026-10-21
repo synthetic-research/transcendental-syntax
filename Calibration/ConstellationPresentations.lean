@@ -1,3 +1,4 @@
+import TranscendentalSyntax.AcyclicConstellation
 import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.ExactConstellations
 import TranscendentalSyntax.PresentationActualisation
@@ -44,6 +45,10 @@ ground stars `a = [+c]` and `b = [−c]`:
 - **Codes.** A presented diagram's code lists its graph, its occurrences and its
   ray positions (`link_code`); the triangle's and its transport's differ in the
   rotated occurrences and the swapped positions (`triangle_codes`).
+- **Cycles are transported.** The triangle's dependency graph has a closed
+  non-backtracking walk, from the centre to the first leaf by `p` and back by
+  the leaf's free `+q(Y)` to the centre's `−q(X)`, so it is not acyclic, and
+  neither is its transport's (`triangle_not_acyclic`).
 
 Equality of constellations keeps the occurrences and the order of each star's
 rays; equivalence of presentations forgets both, but not the multiplicity.
@@ -749,5 +754,26 @@ theorem triangle_codes :
     triDiagram.code = [3, 2, 0, 2, 1, 0, 0, 1, 2, 0, 0, 0, 1] ∧
       (triEquiv.presentedDiagram triDiagram).code = [3, 2, 0, 2, 1, 0, 1, 2, 0, 1, 0, 1, 0] :=
   ⟨rfl, rfl⟩
+
+/-! ## Cycles -/
+
+/-- `+q(Y)` at the first leaf, to `−q(X)` at the centre: a second link between
+them, by other rays. -/
+private def qBack : DependencyEdge tri B where
+  source := 1
+  target := 0
+  left := ⟨2, leafP.2, rfl, ⟨1, by decide⟩⟩
+  right := ⟨2, shared.2, rfl, ⟨1, by decide⟩⟩
+  dual := ⟨Or.inl trivial, Or.inl trivial, (fun _ => .var 0), rfl⟩
+
+/-- **The triangle's dependency graph has a cycle, and so does its transport's**:
+the centre's `+p(X)` to the first leaf's `−p(X)`, then the leaf's `+q(Y)` back to
+the centre's `−q(X)`, a closed walk that never traverses a link back
+(`DependencyAcyclic.presentationEquiv_iff`). -/
+theorem triangle_not_acyclic : ¬ DependencyAcyclic tri B ∧ ¬ DependencyAcyclic tri' B := by
+  have h : ¬ DependencyAcyclic tri B := fun hacyclic =>
+    hacyclic ⟨pEdge, false⟩ ⟨qBack, false⟩
+      (.cons rfl (fun hrev => absurd hrev.2.1 (by decide)) (.single _)) rfl
+  exact ⟨h, fun h' => h ((DependencyAcyclic.presentationEquiv_iff triEquiv).mpr h')⟩
 
 end TranscendentalSyntax.SourceStellar.ConstellationPresentations
