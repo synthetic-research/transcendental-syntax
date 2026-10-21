@@ -1,4 +1,5 @@
 import Calibration.AlphaCounterexamples
+import Calibration.ConfluenceCounterexample
 import Calibration.ConstellationPresentations
 import Calibration.ContextualSharingCensus
 import Calibration.ContractionRun
