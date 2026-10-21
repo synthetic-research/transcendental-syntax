@@ -120,6 +120,38 @@ theorem ScopedTerm.substAcross_var {σ : Signature} {V : Type}
       funext i
       exact ih i
 
+/-- The variable `x` of scope `v` occurs in a scoped term. -/
+def ScopedTerm.HasVar {σ : Signature} {V : Type} (v : V) (x : Nat) :
+    ScopedTerm σ V → Prop
+  | .var w y => w = v ∧ y = x
+  | .app _ args => ∃ i, ScopedTerm.HasVar v x (args i)
+
+/-- If substituting `μ` and then `ν` gives a term back, `μ` sends each of
+its variables to a variable, which `ν` sends back. -/
+theorem ScopedTerm.substAcross_roundTrip_var {σ : Signature} {U V : Type}
+    (μ : U → Nat → ScopedTerm σ V) (ν : V → Nat → ScopedTerm σ U)
+    {t : ScopedTerm σ U}
+    (h : ScopedTerm.substAcross ν (ScopedTerm.substAcross μ t) = t)
+    {u : U} {x : Nat} (hx : t.HasVar u x) :
+    ∃ w y, μ u x = ScopedTerm.var w y ∧ ν w y = ScopedTerm.var u x := by
+  induction t with
+  | var u' x' =>
+      obtain ⟨rfl, rfl⟩ := hx
+      change ScopedTerm.substAcross ν (μ u' x') = ScopedTerm.var u' x' at h
+      cases hμ : μ u' x' with
+      | var w y =>
+          rw [hμ] at h
+          exact ⟨w, y, rfl, h⟩
+      | app head args =>
+          rw [hμ] at h
+          cases h
+  | app head args ih =>
+      obtain ⟨i, hi⟩ := hx
+      have hargs : (fun i => ScopedTerm.substAcross ν
+          (ScopedTerm.substAcross μ (args i))) = args :=
+        eq_of_heq (ScopedTerm.app.inj h).2
+      exact ih i (congrFun hargs i) hi
+
 /-- The factorisation condition used by the word *principal*: every
 unifier of q is an instance of this one. No algorithm is assumed. -/
 structure ScopedEquation.PrincipalUnifier {σ : Signature} {ι : Type}
