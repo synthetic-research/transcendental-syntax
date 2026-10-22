@@ -34,13 +34,12 @@ Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, for
 diagram presented on the raw `Φ`, in the fragment of #184 (`ContractionHypotheses`),
 as in #186 and #187. The round trip is per representative. The contraction is
 defined on representatives, not on classes: it depends on `δ` and on the
-isomorphisms `contractionPartIso` chosen for its parts. A hand example on #135,
-recorded in `PartialExecutionClasses` and not formalised, indicates that the
-expansion on classes is not injective; then it has no two-sided inverse on
-classes, and read on classes, `ϕ⁻¹(ϕ(δ)) = δ` fails. Being onto, it has right
-inverses, chosen classically, but none of them is given by a contraction that
-respects isomorphism. New mathematics: both sources assert
-the round trips without proof.
+isomorphisms `contractionPartIso` chosen for its parts. The expansion on classes
+is not injective (`MultiplicityCounterexample.expansionClass_not_injective`,
+#PRNUM), so it has no two-sided inverse on classes, and read on classes,
+`ϕ⁻¹(ϕ(δ)) = δ` fails. Being onto, it has right inverses, chosen classically, but
+none of them is given by a contraction that respects isomorphism. New
+mathematics: both sources assert the round trips without proof.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -244,8 +243,8 @@ theorem exists_expandedDiagram_eq (hobj : Φ.Objective) (hA : OpClosed A) (hB : 
 
 /-- **The expansion on classes is onto**, under the fragment and hypotheses of #184
 (`expansionClass`): a correct saturated class over `Φ` for `A ∪ B` is the expansion
-class of its contraction's class. A hand example on #135 indicates that it is not
-injective (`PartialExecutionClasses`). -/
+class of its contraction's class. It is not injective
+(`MultiplicityCounterexample.expansionClass_not_injective`). -/
 theorem expansionClass_surjective (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B)
     (hdisj : ∀ p f, A p f → ¬ B p f) (hsep : Φ.Separated A B) (hnorm : Φ.Normalising B) :
     Function.Surjective (expansionClass hMGU hobj hA hB hdisj hsep hnorm) := by

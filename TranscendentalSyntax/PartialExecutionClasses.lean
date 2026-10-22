@@ -25,16 +25,15 @@ Lemma 3.17 and thesis Lemma 64.9 (#135, gate 5, core part 4d):
   Under the fragment and hypotheses of #184, a class over `Ex_B(Φ)` has an
   expansion class over `Φ` (`expansionClass`): the class of the expansion of any
   presentation of it on the raw `Ex_B(Φ)` (`expansionClass_eq`).
-- **Not injective, by hand.** This module proves that the expansion is a map on
-  classes, not that it is injective, and a hand example on #135 indicates it is
-  not. A class for `B` can have an automorphism that swaps free rays, so two
-  diagrams over `Ex_B(Φ)` that are not isomorphic can have isomorphic expansions:
-  the 2-cycle of `[+b(x), −b(x), +a(y)]`, linked to a `d`-star and an `e`-star in
-  either order. With a census of all classes with that entry on both sides, two
-  against one, this would make Lemma 3.17 fail with multiplicities even under the
-  hypotheses of #184, leaving only its set reading, ES2022 Def 2.27's
-  `{⇓δ | δ ∈ CSatDiags_A(Φ)}`. Neither the example nor the census is formalised
-  here.
+- **Not injective.** This module proves that the expansion is a map on classes,
+  not that it is injective, and it is not
+  (`MultiplicityCounterexample.expansionClass_not_injective`, #PRNUM). A class for
+  `B` can have an automorphism that swaps free rays, so two diagrams over
+  `Ex_B(Φ)` that are not isomorphic can have isomorphic expansions: the 2-cycle of
+  `[+b(x), −b(x), +a(y)]`, linked to a `d`-star and an `e`-star in either order.
+  With the census there, at least two classes against one with such an entry,
+  Lemma 3.17 fails with multiplicities even under the hypotheses of #184, leaving
+  only its set reading, ES2022 Def 2.27's `{⇓δ | δ ∈ CSatDiags_A(Φ)}`.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, as in
 #186. The isomorphisms are over one constellation and keep ray positions; that the
