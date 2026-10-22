@@ -29,6 +29,7 @@ import Calibration.PrincipalDualityCounterexample
 import Calibration.PrincipalStages
 import Calibration.ProofStructureExamples
 import Calibration.ReinsertedChainDiagram
+import Calibration.RenamingSeparationExamples
 import Calibration.RepeatedLeafVariableForm
 import Calibration.RepeatedOccurrenceFreeRays
 import Calibration.SaturationExamples
