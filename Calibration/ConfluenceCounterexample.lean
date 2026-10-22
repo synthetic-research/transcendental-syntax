@@ -71,15 +71,25 @@ With selections closed under `op`, prefix rays have no mixed link: a link for
 `A ∪ B` between prefix rays joins `c(…)` and `op(c)(…)`, so it is a link for `A`
 or for `B` (`prefix_dual_union`). So within the prefix-only fragment, with such
 selections, this obstruction disappears; whether Thm 3.18 then holds is not
-formalised.
+formalised here.
+
+On prefix rays, `Dual`'s condition is the one thesis §49.10 uses, that all
+colours of both rays lie in the selection: each ray has one colour. So the
+prefix example also bears on the thesis's Thm 64.10, which takes arbitrary
+disjoint sets of signed colours: under §49.10, `+a(X)` and `−a(Y)` are linked
+for `{+a, −a}` and for neither `{+a}` nor `{−a}`. For rays with internal colours
+`Dual` and §49.10 differ, and nothing here formalises §49.10 itself.
 
 Equivalent presentations (`RawConstellation.PresentationEquivalent`) may rename
 each star's variables, reorder its rays and reindex the occurrences, and equal
 constellations are equivalent presentations
 (`RawConstellation.presentationEquivalent_of_quotient_eq`), so the executions
-differ in every finer sense too. Under reading (b) the two rays of either
-example share no colour, so they are not dual for any colours, and the examples
-do not bear on Thm 3.18. Def 3.15 (shared variables) is not formalised: the
+differ in every finer sense too. Under reading (b), with "the same colour" a
+signed colour, the two rays of either example share none, so they are not dual
+for any colours, and the examples do not bear on Thm 3.18. That reading relates
+no two prefix rays at all, as their heads have opposite signs, whereas ES2022
+Example 2.13 writes `+c(X) ⋈_{c} −c(0)` with the colour name `c`; with a common
+colour name instead, reading (b) agrees with (a) on prefix rays. Def 3.15 (shared variables) is not formalised: the
 proof's choice `Φ′ := ∅` makes its condition trivial.
 
 Scope: ES2022's execution (Def 2.27, p. 17) on ray-injective diagrams (ES2020
