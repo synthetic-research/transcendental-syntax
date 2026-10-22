@@ -1,4 +1,4 @@
-import TranscendentalSyntax.DiagramGluing
+import TranscendentalSyntax.DiagramDecomposition
 import TranscendentalSyntax.ExecutionIdempotence
 
 /-!
@@ -60,6 +60,10 @@ proved for that domain. Not formalised here: that executing for `A` first gives 
 either, so that the order of execution matters; by hand, `Ex_A(Φ)` is
 `[+b(X), +c(X)] + [−b(0)] + [−c(1)]`, and its only saturated diagram for `B`
 needs `X = 0` and `X = 1`. A calibration for #135's gate 5.
+
+The path is also glued from its two `B`-pairs (`pathGluing`, `DiagramGluing`), and
+decomposes for `B` back into them, two parts and one link (`path_decomposition`,
+`DiagramDecomposition`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar.PreExecutionCounterexample
@@ -1054,5 +1058,26 @@ theorem path_rayInjective : DiagramRayInjective (pathGluing.diagramOver rfl) := 
   change e.val < (pathGluing.part i).presentation.graph.edgeCount at he
   change f.val < (pathGluing.part i).presentation.graph.edgeCount at hf
   omega
+
+/-! ## Decomposing the path -/
+
+/-- The `a`-link is not a link for `B`: `+a(X)` has no colour in `B`. -/
+theorem aLink_not_dual_SB : ¬ Dual SB (aLink SAB SAB_a).left.value (aLink SAB SAB_a).right.value := by
+  rintro ⟨h, -, -⟩
+  change HasSelectedColour SB (colA true (.var 0)) at h
+  rcases h with h | ⟨_, h⟩
+  · change (2 : Nat) = 3 ∨ (2 : Nat) = 4 at h
+    omega
+  · exact h
+
+/-- **The path decomposes for `B` into the two `B`-pairs, joined by the
+`a`-link**: its decomposition has two parts and one link
+(`Gluing.partCorrespondence`, `Gluing.linkCorrespondence`), and each part is its
+pair, up to isomorphism (`Gluing.partIsomorphism`). -/
+theorem path_decomposition :
+    Nonempty (IndexBijection (Fin 2) (Fin ((pathGluing.diagramOver rfl).partCount SB))) ∧
+      Nonempty (IndexBijection (Fin 1) (Fin ((pathGluing.diagramOver rfl).links SB).length)) :=
+  ⟨⟨pathGluing.partCorrespondence rfl fun _ => aLink_not_dual_SB⟩,
+    ⟨pathGluing.linkCorrespondence rfl fun _ => aLink_not_dual_SB⟩⟩
 
 end TranscendentalSyntax.SourceStellar.PreExecutionCounterexample
