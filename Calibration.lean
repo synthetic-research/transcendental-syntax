@@ -30,6 +30,7 @@ import Calibration.PrincipalStages
 import Calibration.ProofStructureExamples
 import Calibration.ProofStructureTestExamples
 import Calibration.ProofStructureTestExecutionExamples
+import Calibration.ProofStructureTestNormalisationExamples
 import Calibration.ReinsertedChainDiagram
 import Calibration.RenamingSeparationExamples
 import Calibration.RepeatedLeafVariableForm
