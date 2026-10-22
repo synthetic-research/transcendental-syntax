@@ -7,7 +7,9 @@ Semantic separation (H1′, `RawConstellation.RenamesSelected`, #197) says that
 executing for `B` only renames each free ray with a colour in `A`. It quantifies
 over every correct saturated class for `B` and every presentation of it, so it is
 hard to check directly. This module gives a condition on the rays of the
-constellation alone that implies it:
+constellation alone that implies it. It is sufficient, not necessary: it asks
+about every pair of rays that could be linked for `B`, not only the links of the
+classes that occur, so a constellation can fail it and still satisfy H1′.
 - **Renaming links** (`RawConstellation.RenamingLinked`): any two rays dual for `B`
   have colour-erased terms that are variants, one the other renamed by a
   permutation. Then every diagram for `B` has a solution that only identifies
@@ -27,11 +29,12 @@ constellation alone that implies it:
   (`RawConstellation.RenamingLinked.of_quotient_eq`,
   `RawConstellation.SelectedAtMostOneVariable.of_quotient_eq`).
 
-Neither this condition nor H1 (`RawConstellation.Separated`) implies the other. A
-star may share a variable between a ray with a colour in `A` and one with a colour
-in `B`, as long as the links for `B` only rename: `RenamingSeparationExamples`
-(`Calibration`) checks a constellation that meets this condition and H2 but not
-H1. Conversely, by inspection, #187's constellation
+This condition does not imply H1 (`RawConstellation.Separated`): a star may share
+a variable between a ray with a colour in `A` and one with a colour in `B`, as long
+as the links for `B` only rename, and `RenamingSeparationExamples` (`Calibration`)
+checks a constellation that meets this condition and H2 but not H1. With H1 ⇒ H1′
+(#197), that makes H1′ strictly weaker than H1. That H1 does not imply this
+condition is by inspection only, not formalised: #187's constellation
 `[+a(X), +b(Y)] + [−b(0)] + [−a(Z)]` is separated, but its link `+b(Y)`, `−b(0)`
 instantiates `Y`, so it is not renaming-linked.
 
