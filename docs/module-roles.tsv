@@ -55,6 +55,7 @@ TranscendentalSyntax.PartialExecutionContraction	P	root
 TranscendentalSyntax.PartialExecutionClasses	P	root
 TranscendentalSyntax.PartialExecutionEntries	P	root
 TranscendentalSyntax.PartialExecutionRoundTrip	P	root
+TranscendentalSyntax.PartialExecutionSets	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
@@ -118,6 +119,7 @@ Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
 Calibration.Paper2022OccurrenceExperiment	C
 Calibration.Paper2022TwoStepRepeatedFixture	C
+Calibration.PartialConfluenceExamples	C
 Calibration.PartialContractionExamples	C
 Calibration.PartialExpansionExamples	C
 Calibration.PreExecutionCounterexample	C
