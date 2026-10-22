@@ -51,6 +51,7 @@ TranscendentalSyntax.ExecutedColours	P	root
 TranscendentalSyntax.ExecutionIdempotence	P	root
 TranscendentalSyntax.PartialExecutionFragment	P	root
 TranscendentalSyntax.PartialExecutionExpansion	P	root
+TranscendentalSyntax.PartialExecutionContraction	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
@@ -114,6 +115,7 @@ Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
 Calibration.Paper2022OccurrenceExperiment	C
 Calibration.Paper2022TwoStepRepeatedFixture	C
+Calibration.PartialContractionExamples	C
 Calibration.PartialExpansionExamples	C
 Calibration.PreExecutionCounterexample	C
 Calibration.PresentationClasses	C
