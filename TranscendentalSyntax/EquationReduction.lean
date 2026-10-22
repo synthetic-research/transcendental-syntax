@@ -27,8 +27,10 @@ Principal solutions also compose by sub-families
 (`PrincipalFamilySolution.compose`): solving part of a problem first and the
 rest, with that solution substituted, afterwards gives a principal solution of
 the whole, and the whole is solvable exactly when the rest is
-(`PrincipalFamilySolution.solvable_sum_iff`). This is what actualising a diagram
-in stages needs (#135, gate 5).
+(`PrincipalFamilySolution.solvable_sum_iff`). This is the equation side of
+comparing a diagram's actualisation in stages with its actualisation at once
+(#135, gate 5); that comparison itself, with its diagrams, ports and saturation,
+is not proved here.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
