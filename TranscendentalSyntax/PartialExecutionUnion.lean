@@ -7,7 +7,8 @@ import TranscendentalSyntax.PartialExecutionSets
 ES2022 Lemma 3.17 states `Ex_{A∪B}(Ex_B(Φ) ⊎ Φ′) = Ex_{A∪B}(Φ ⊎ Φ′)` under Def
 3.15's condition `Φ ⋒_{A∪B} Φ′ = ∅`, and thesis Lemma 64.9 under §64.7's condition
 on shared rays. `PartialExecutionSets` (#191) proves the case `Φ′ = ∅` as sets of
-entries, in #184's fragment under separation (H1) and normalisation (H2). This
+entries, in #184's fragment under semantic separation (H1′, which H1 implies) and
+normalisation (H2). This
 module proves the case where no ray of `Φ′` has a colour in `B`
 (`RawConstellation.NoSelectedRay`):
 - **`Φ′` stays as it is.** Nothing links `Φ′` to `Φ` for `B`, and `Φ′` has no
@@ -16,11 +17,16 @@ module proves the case where no ray of `Φ′` has a colour in `B`
   and keeps `Φ′`, up to equivalence of presentations, multiplicities included
   (`rayInjectiveExecutionRaw_disjointUnion_noSelectedRay`, by `ExecutionUnion` and
   #179).
-- **The hypotheses pass to the union.** Objectivity of `Φ` and `Φ′`, and
-  separation and normalisation for `B` of `Φ`, give them for `Φ ⊎ Φ′`
-  (`Objective.disjointUnion`, `Separated.disjointUnion`,
+- **The hypotheses pass to the union.** Objectivity of `Φ` and `Φ′`, and H1′ and
+  normalisation for `B` of `Φ`, give them for `Φ ⊎ Φ′`
+  (`Objective.disjointUnion`, `RenamesSelected.disjointUnion`,
   `Normalising.disjointUnion`): the stars of `Φ′` have no ray for `B`, and each is
-  a class on its own.
+  a class on its own. For H1′, a class over the union lies on one side, as its
+  links for `B` join stars of `Φ`: on `Φ′`'s, no link meets a free ray's vertex, so the ray is only
+  renamed; on `Φ`'s, relabelled onto the even half of its raw presentation, it is a
+  class over `Φ` with the same principal solution and outputs. H1 passes too
+  (`Separated.disjointUnion`), and so does having no ray for `B`
+  (`NoSelectedRay.of_quotient_eq`).
 - **Lemma 3.17 with `Φ′`, as sets.** #191's theorems for `Φ ⊎ Φ′`, with equivalent
   presentations having the same entries, give `Ex_{A∪B}(Ex_B(Φ) ⊎ Φ′)` and
   `Ex_{A∪B}(Φ ⊎ Φ′)` the same set of entries
@@ -31,7 +37,7 @@ module proves the case where no ray of `Φ′` has a colour in `B`
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, in
 #184's fragment (objective `Φ` and `Φ′`, disjoint selections closed under `op`),
-with H1 and H2 for `B` on `Φ`. The equalities are of sets of α-classes of stars up
+with H1′ and H2 for `B` on `Φ`. The equalities are of sets of α-classes of stars up
 to reindexing, so they do not compare multiplicities; only the first stage,
 `Ex_B(Φ ⊎ Φ′)` against `Ex_B(Φ) ⊎ Φ′`, is an equivalence with multiplicities.
 Def 3.15's condition is not assumed: `NoSelectedRay`, a different sufficient
@@ -96,6 +102,189 @@ theorem RawConstellation.Separated.disjointUnion (h : Φ.Separated A B) (h' : Φ
   rcases Nat.mod_two_eq_zero_or_one k with hk | hk
   · exact h (rayLeft r hk) (rayLeft s hk) x hA hB hr
   · exact (h' (rayRight s hk) hB).elim
+
+/-- **No ray for `B` is a property of the constellation**: renaming variables keeps
+colours. -/
+theorem RawConstellation.NoSelectedRay.of_quotient_eq {R : RawConstellation σ}
+    (h : Φ'.NoSelectedRay B) (hq : quotientOfRaw R = quotientOfRaw Φ') : R.NoSelectedRay B := by
+  obtain ⟨e⟩ := RawConstellation.presentationEquivalent_of_quotient_eq hq
+  intro j s hs
+  apply h (e.ray s)
+  rw [e.ray_value s]
+  exact hs.rename _
+
+/-- The union's constellation at an even index is `Φ`'s at half of it. -/
+private theorem quotientOfRaw_disjointUnion_of_even {k : Nat} (hk : k % 2 = 0) :
+    quotientOfRaw (Φ.disjointUnion Φ') k = quotientOfRaw Φ (k / 2) := by
+  unfold quotientOfRaw
+  rw [RawConstellation.disjointUnion_of_even Φ Φ' hk]
+
+/-- The even half of a presentation of `Φ ⊎ Φ'` presents `Φ`. -/
+private theorem quotient_evenHalf {R : RawConstellation σ}
+    (hR : quotientOfRaw R = quotientOfRaw (Φ.disjointUnion Φ')) :
+    quotientOfRaw (fun i => R (2 * i)) = quotientOfRaw Φ := by
+  funext i
+  have h := congrFun hR (2 * i)
+  unfold quotientOfRaw at h ⊢
+  rw [RawConstellation.disjointUnion_even] at h
+  exact h
+
+/-- And its odd half presents `Φ'`. -/
+private theorem quotient_oddHalf {R : RawConstellation σ}
+    (hR : quotientOfRaw R = quotientOfRaw (Φ.disjointUnion Φ')) :
+    quotientOfRaw (fun i => R (2 * i + 1)) = quotientOfRaw Φ' := by
+  funext i
+  have h := congrFun hR (2 * i + 1)
+  unfold quotientOfRaw at h ⊢
+  rw [RawConstellation.disjointUnion_odd] at h
+  exact h
+
+/-- In a presentation of `Φ ⊎ Φ'`, a ray at an odd index has no colour in `B`, when
+`Φ'` has none. -/
+private theorem not_selected_of_odd {R : RawConstellation σ} (h' : Φ'.NoSelectedRay B)
+    (hR : quotientOfRaw R = quotientOfRaw (Φ.disjointUnion Φ')) {k : Nat} (hk : k % 2 = 1)
+    (s : IndexedRay R k) : ¬ HasSelectedColour B s.value := by
+  have hodd : RawConstellation.NoSelectedRay (fun i => R (2 * i + 1)) B :=
+    h'.of_quotient_eq (quotient_oddHalf hR)
+  have hk' : (fun i => R (2 * i + 1)) (k / 2) = R k := by
+    show R (2 * (k / 2) + 1) = R k
+    congr 1
+    omega
+  exact hodd (s.relabel hk')
+
+/-- So a link for `B` there joins two even indices. -/
+private theorem dependencyEdge_even {R : RawConstellation σ} (h' : Φ'.NoSelectedRay B)
+    (hR : quotientOfRaw R = quotientOfRaw (Φ.disjointUnion Φ')) (d : DependencyEdge R B) :
+    d.source % 2 = 0 ∧ d.target % 2 = 0 := by
+  constructor
+  · rcases Nat.mod_two_eq_zero_or_one d.source with h | h
+    · exact h
+    · exact (not_selected_of_odd h' hR h d.left d.dual.1).elim
+  · rcases Nat.mod_two_eq_zero_or_one d.target with h | h
+    · exact h
+    · exact (not_selected_of_odd h' hR h d.right d.dual.2.1).elim
+
+/-- And a diagram for `B` with one even label has only even labels: it is connected,
+and its edges join even labels. -/
+private theorem labels_even {R : RawConstellation σ} (h' : Φ'.NoSelectedRay B)
+    (hR : quotientOfRaw R = quotientOfRaw (Φ.disjointUnion Φ')) (δ : PresentedDiagram R B)
+    {u : Fin δ.presentation.graph.vertexCount} (hu : δ.presentation.map.vertex u % 2 = 0)
+    (v : Fin δ.presentation.graph.vertexCount) : δ.presentation.map.vertex v % 2 = 0 := by
+  have key : ∀ a b, FiniteMultigraph.Walk δ.presentation.graph a b →
+      δ.presentation.map.vertex a % 2 = 0 → δ.presentation.map.vertex b % 2 = 0 := by
+    intro a b w
+    induction w with
+    | refl => exact id
+    | step e adjacent _ ih =>
+        intro _
+        apply ih
+        have he := dependencyEdge_even h' hR (δ.presentation.map.edge e)
+        rw [δ.presentation.map.preservesSource e, δ.presentation.map.preservesTarget e] at he
+        rcases adjacent with ⟨_, hv⟩ | ⟨_, hv⟩
+        · rw [hv]
+          exact he.2
+        · rw [hv]
+          exact he.1
+  exact key u v (δ.connected.2 u v) hu
+
+/-- **H1′ passes to the union** when `Φ'` has no ray for `B`. A class for `B` over
+`Φ ⊎ Φ'` lies on one side. On `Φ'`'s side no link meets the free ray's vertex, so its
+variables occur in no equation and it is only renamed
+(`RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_not_occurs`).
+On `Φ`'s side, relabelled onto the even half of its raw presentation, it is a class
+over `Φ` with the same principal solution and the same outputs, where H1′ applies. -/
+theorem RawConstellation.RenamesSelected.disjointUnion (h : Φ.RenamesSelected A B)
+    (h' : Φ'.NoSelectedRay B) : (Φ.disjointUnion Φ').RenamesSelected A B := by
+  intro d P
+  obtain ⟨⟨R, hR, δ⟩, hrep, u⟩ := P
+  intro p r hr hA
+  rcases Nat.mod_two_eq_zero_or_one (δ.presentation.map.vertex p.val.vertex) with hk | hk
+  · -- `Φ`'s side: relabel onto the even half.
+    have heven := labels_even h' hR δ hk
+    let R₁ : RawConstellation σ := fun i => R (2 * i)
+    have hg : ∀ v, R₁ (δ.presentation.map.vertex v / 2) = R (δ.presentation.map.vertex v) := by
+      intro v
+      show R (2 * (δ.presentation.map.vertex v / 2)) = R (δ.presentation.map.vertex v)
+      congr 1
+      have := heven v
+      omega
+    let D : DiagramOver (quotientOfRaw (Φ.disjointUnion Φ')) B := ⟨R, hR, δ⟩
+    let D₁ : DiagramOver (quotientOfRaw Φ) B :=
+      ⟨R₁, quotient_evenHalf hR, δ.relabel (fun k => k / 2) hg⟩
+    have hiD : DiagramRayInjective D := by
+      have h0 := d.val.property
+      rw [← hrep] at h0
+      exact h0
+    have hcD : D.correct2022 := by
+      have h0 := d.property.2
+      rw [← hrep] at h0
+      exact h0
+    have hsat : RayInjectiveSaturated
+        (⟨sourceDiagramOf D, hiD⟩ : RayInjectiveDiagram (quotientOfRaw (Φ.disjointUnion Φ')) B) :=
+      (Subtype.ext hrep : (⟨sourceDiagramOf D, hiD⟩ :
+        RayInjectiveDiagram (quotientOfRaw (Φ.disjointUnion Φ')) B) = d.val) ▸ d.property.1
+    have hsD := (rayInjectiveSaturated_iff_freePort_not_linkable D hiD).mp hsat
+    have hav : ∀ q, PortAvailable D₁ q ↔ PortAvailable D q := by
+      intro q
+      unfold PortAvailable
+      change (∃ s : IndexedAlphaStar σ,
+          quotientOfRaw Φ (δ.presentation.map.vertex q.vertex / 2) = some s ∧ q.position < s.1) ↔
+        (∃ s : IndexedAlphaStar σ,
+          quotientOfRaw (Φ.disjointUnion Φ') (δ.presentation.map.vertex q.vertex) = some s ∧
+            q.position < s.1)
+      rw [quotientOfRaw_disjointUnion_of_even (heven q.vertex)]
+    have hlink : ∀ q, D₁.Linkable q → D.Linkable q := by
+      rintro q ⟨out, e, he, hpos⟩
+      refine ⟨out, e.relabel (fun i => 2 * i) rfl rfl, ?_, hpos⟩
+      have hq := heven q.vertex
+      cases out with
+      | true =>
+          change e.source = δ.presentation.map.vertex q.vertex / 2 at he
+          change 2 * e.source = δ.presentation.map.vertex q.vertex
+          omega
+      | false =>
+          change e.target = δ.presentation.map.vertex q.vertex / 2 at he
+          change 2 * e.target = δ.presentation.map.vertex q.vertex
+          omega
+    have hiD₁ : DiagramRayInjective D₁ := hiD
+    have hsD₁ : RayInjectiveSaturated
+        (⟨sourceDiagramOf D₁, hiD₁⟩ : RayInjectiveDiagram (quotientOfRaw Φ) B) :=
+      (rayInjectiveSaturated_iff_freePort_not_linkable D₁ hiD₁).mpr fun q hq hl =>
+        hsD q ⟨(hav q).mp hq.1, hq.2⟩ (hlink q hl)
+    let dΦ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B :=
+      ⟨⟨sourceDiagramOf D₁, hiD₁⟩, hsD₁, hcD⟩
+    let PΦ : dΦ.Presentation := ⟨D₁, rfl, ⟨u.substitution, u.solves, u.principal⟩⟩
+    let pΦ : {q : RayPort D₁.diagram.presentation.graph // FreePort D₁ q} :=
+      ⟨p.val, (hav p.val).mpr p.property.1, p.property.2⟩
+    let rΦ : IndexedRay R₁ (δ.presentation.map.vertex p.val.vertex / 2) :=
+      r.relabel (hg p.val.vertex)
+    obtain ⟨π, hπ⟩ := h PΦ pΦ rΦ hr hA
+    refine ⟨π, ?_⟩
+    have e₁ : D.freeRayTerm p = ScopedTerm.fromTerm p.val.vertex r.value :=
+      DiagramOver.freeRayTerm_witness (δ := D) ⟨p.val, r, hr, p.property⟩
+    have e₂ : D₁.freeRayTerm pΦ = ScopedTerm.fromTerm p.val.vertex r.value :=
+      DiagramOver.freeRayTerm_witness (δ := D₁) ⟨p.val, rΦ, hr, pΦ.property⟩
+    change (ScopedTerm.subst u.substitution (D.freeRayTerm p)).toSource _ = _
+    rw [e₁, ← e₂]
+    exact hπ
+  · -- `Φ'`'s side: no link meets the vertex, so no equation mentions its variables.
+    refine RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_not_occurs
+      (⟨⟨R, hR, δ⟩, hrep, u⟩ : d.Presentation) p r hr ?_
+    rintro x - ⟨e, he⟩
+    have hee := dependencyEdge_even h' hR (δ.presentation.map.edge e)
+    rcases he with he | he
+    · change (ScopedTerm.fromTerm (δ.presentation.graph.source e)
+        (Term.underlying (δ.presentation.map.edge e).left.value)).HasVar _ _ at he
+      obtain ⟨hv, -⟩ := ScopedTerm.HasVar.of_fromTerm he
+      have h1 := hee.1
+      rw [δ.presentation.map.preservesSource e, hv] at h1
+      omega
+    · change (ScopedTerm.fromTerm (δ.presentation.graph.target e)
+        (Term.underlying (δ.presentation.map.edge e).right.value)).HasVar _ _ at he
+      obtain ⟨hv, -⟩ := ScopedTerm.HasVar.of_fromTerm he
+      have h1 := hee.2
+      rw [δ.presentation.map.preservesTarget e, hv] at h1
+      omega
 
 /-- **And so does normalisation for `B`**: a star of `Φ` lies in a class of `Φ`,
 moved to the union (`RayInjectiveCorrectSaturatedDiagram.inl`), and a star of `Φ'`
@@ -177,32 +366,32 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
   {Φ Φ' : RawConstellation σ} {A B : Bool → Nat → Prop}
 
 /-- **ES2022 Lemma 3.17 with `Φ′`, as sets, when `Φ′` has no ray for `B`**: in the
-fragment, under H1 and H2 for `B` on `Φ`, `Ex_{A∪B}(Ex_B(Φ) ⊎ Φ′)` and
+fragment, under H1′ and H2 for `B` on `Φ`, `Ex_{A∪B}(Ex_B(Φ) ⊎ Φ′)` and
 `Ex_{A∪B}(Φ ⊎ Φ′)` have the same set of entries, α-classes of stars up to
 reindexing, without multiplicities. It is #191's case `Φ′ = ∅` applied to
 `Φ ⊎ Φ′`, whose execution for `B` is `Ex_B(Φ) ⊎ Φ′`. -/
 theorem rayInjectiveExecutionEntries_expansion_disjointUnion (hobj : Φ.Objective)
     (hobj' : Φ'.Objective) (hA : OpClosed A) (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f)
-    (hsep : Φ.Separated A B) (hnorm : Φ.Normalising B) (h' : Φ'.NoSelectedRay B) :
+    (hren : Φ.RenamesSelected A B) (hnorm : Φ.Normalising B) (h' : Φ'.NoSelectedRay B) :
     rayInjectiveExecutionEntries hMGU ((rayInjectiveExecutionRaw hMGU Φ B).disjointUnion Φ')
         (fun p f => A p f ∨ B p f) =
       rayInjectiveExecutionEntries hMGU (Φ.disjointUnion Φ') (fun p f => A p f ∨ B p f) :=
   (rayInjectiveExecutionEntries_presentationEquiv hMGU
       (rayInjectiveExecutionRaw_disjointUnion_noSelectedRay hMGU h')).symm.trans
     (rayInjectiveExecutionEntries_expansion hMGU (hobj.disjointUnion hobj') hA hB hdisj
-      (hsep.disjointUnion h') (hnorm.disjointUnion h'))
+      (hren.disjointUnion h') (hnorm.disjointUnion h'))
 
 /-- **And with `Ex_A` outside**: `Ex_A(Ex_B(Φ) ⊎ Φ′)` and `Ex_{A∪B}(Φ ⊎ Φ′)` have the
 same set of entries. -/
 theorem rayInjectiveExecutionEntries_stages_disjointUnion (hobj : Φ.Objective)
     (hobj' : Φ'.Objective) (hA : OpClosed A) (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f)
-    (hsep : Φ.Separated A B) (hnorm : Φ.Normalising B) (h' : Φ'.NoSelectedRay B) :
+    (hren : Φ.RenamesSelected A B) (hnorm : Φ.Normalising B) (h' : Φ'.NoSelectedRay B) :
     rayInjectiveExecutionEntries hMGU ((rayInjectiveExecutionRaw hMGU Φ B).disjointUnion Φ') A =
       rayInjectiveExecutionEntries hMGU (Φ.disjointUnion Φ') (fun p f => A p f ∨ B p f) :=
   (rayInjectiveExecutionEntries_presentationEquiv hMGU
       (rayInjectiveExecutionRaw_disjointUnion_noSelectedRay hMGU h')).symm.trans
     (rayInjectiveExecutionEntries_stages hMGU (hobj.disjointUnion hobj') hA hB hdisj
-      (hsep.disjointUnion h') (hnorm.disjointUnion h'))
+      (hren.disjointUnion h') (hnorm.disjointUnion h'))
 
 end Lemma
 

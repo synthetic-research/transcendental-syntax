@@ -33,12 +33,13 @@ Lemma 64.9 (its "star expansion"), for the repaired version planned on #135
   part's equations and every link's (`liftSolution_solves`).
 - **Saturation.** If `Δ` is saturated, so is its expansion
   (`expandedDiagram_saturated`), when `Φ` is objective, `A` and `B` are disjoint
-  and closed under `op`, `Φ` is separated (H1) and normalising for `B` (H2), the
-  fragment and hypotheses of #184. No free port of the expansion can be linked
+  and closed under `op`, `Φ` meets H1′ (`RawConstellation.RenamesSelected`, which
+  separation, H1, implies) and is normalising for `B` (H2), the fragment and
+  hypotheses of #184. No free port of the expansion can be linked
   (`rayInjectiveSaturated_of_not_linkable`, #185): a link for `B` there would
   extend its part's class (`not_linkable_B`); a link from a ray with a colour in
   `A` would extend `Δ`, as the partner ray is a free ray of some class for `B`
-  (`exists_freeRay_of_normalising`) and, by separation, the two outputs are dual
+  (`exists_freeRay_of_normalising`) and, by H1′, the two outputs are dual
   renamings of the rays (`not_linkable_A`); an uncoloured ray has no link.
 - With nothing executed first, normalisation and separation hold
   (`RawConstellation.normalising_empty`, `RawConstellation.separated_empty`).
@@ -713,11 +714,11 @@ theorem not_linkable_B (v : Fin δ.presentation.graph.vertexCount)
         ((vertexClass hMGU δ v).aligned_saturated hMGU)
 
 /-- **A link for `A ∪ B` from a ray with a colour in `A`, at a free port of a part
-that no link uses, contradicts `Δ`'s saturation**, under separation and
-normalisation: the partner ray is a free ray of a class for `B`, and the two
+that no link uses, contradicts `Δ`'s saturation**, under H1′ and normalisation:
+the partner ray is a free ray of a class for `B`, and the two
 outputs, renamings of the rays, are dual in `Ex_B(Φ)`. -/
 theorem not_linkable_A (hobj : Φ.Objective) (hdisj : ∀ p f, A p f → ¬ B p f)
-    (hsep : Φ.Separated A B) (hnorm : Φ.Normalising B)
+    (hren : Φ.RenamesSelected A B) (hnorm : Φ.Normalising B)
     (hi : DiagramRayInjective (presentedDiagramOver δ))
     (hsat : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
       RayInjectiveDiagram _ (fun p f => A p f ∨ B p f)))
@@ -750,7 +751,7 @@ theorem not_linkable_A (hobj : Φ.Objective) (hdisj : ∀ p f, A p f → ¬ B p 
   have hAt' : HasSelectedColour A t'.value := htv ▸ hAt
   cases out with
   | true =>
-      have h := (P.output_dual_iff (fun p f => A p f ∨ B p f) hsep P' q q' s hs t' ht' hAs hAt').mpr
+      have h := (P.output_dual_iff (fun p f => A p f ∨ B p f) hren P' q q' s hs t' ht' hAs hAt').mpr
         (htv ▸ hdual)
       rw [← hEk, ← hEk'] at h
       let e : DependencyEdge (rayInjectiveExecutionRaw hMGU Φ B) (fun p f => A p f ∨ B p f) :=
@@ -762,7 +763,7 @@ theorem not_linkable_A (hobj : Φ.Objective) (hdisj : ∀ p f, A p f → ¬ B p 
       exact not_rayInjectiveSaturated_of_linkable (presentedDiagramOver δ) hi v true e rfl
         (port_free_of_noLink hMGU δ v q hnolink) hsat
   | false =>
-      have h := (P'.output_dual_iff (fun p f => A p f ∨ B p f) hsep P q' q t' ht' s hs hAt' hAs).mpr
+      have h := (P'.output_dual_iff (fun p f => A p f ∨ B p f) hren P q' q t' ht' s hs hAt' hAs).mpr
         (htv ▸ hdual)
       rw [← hEk, ← hEk'] at h
       let e : DependencyEdge (rayInjectiveExecutionRaw hMGU Φ B) (fun p f => A p f ∨ B p f) :=
@@ -774,14 +775,14 @@ theorem not_linkable_A (hobj : Φ.Objective) (hdisj : ∀ p f, A p f → ¬ B p 
       exact not_rayInjectiveSaturated_of_linkable (presentedDiagramOver δ) hi v false e rfl
         (port_free_of_noLink hMGU δ v q hnolink) hsat
 
-/-- **If `Δ` is saturated, so is its expansion**, inside the fragment, under
-separation and normalisation (`expandedDiagram_saturated`): no free port of the
+/-- **If `Δ` is saturated, so is its expansion**, inside the fragment, under H1′
+and normalisation (`expandedDiagram_saturated`): no free port of the
 expansion can be linked (`rayInjectiveSaturated_of_not_linkable`). A link for `B`
 there would extend its part's class; a link from a ray with a colour in `A` would
 extend `Δ`; an uncoloured ray has no link. -/
 theorem expandedDiagram_saturated (hi : DiagramRayInjective (presentedDiagramOver δ))
     (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f)
-    (hsep : Φ.Separated A B) (hnorm : Φ.Normalising B)
+    (hren : Φ.RenamesSelected A B) (hnorm : Φ.Normalising B)
     (hsat : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
       RayInjectiveDiagram _ (fun p f => A p f ∨ B p f))) :
     RayInjectiveSaturated (⟨sourceDiagramOf (expandedDiagram hMGU δ hi),
@@ -803,7 +804,7 @@ theorem expandedDiagram_saturated (hi : DiagramRayInjective (presentedDiagramOve
       obtain ⟨hpart, hnolink⟩ := ((expansion hMGU δ hi).freePort_embed_iff rfl v a pos).mp hqfree
       let q : {p // FreePort ((vertexClass hMGU δ v).aligned hMGU).diagram p} := ⟨⟨a, pos⟩, hpart⟩
       rcases ObjectiveRay.dual_union hA hB (hobj d.left) (hobj d.right) d.dual with hAd | hBd
-      · exact not_linkable_A hMGU δ hobj hdisj hsep hnorm hi hsat v q hnolink
+      · exact not_linkable_A hMGU δ hobj hdisj hren hnorm hi hsat v q hnolink
           (d.left.renameIndex hd') hpos d.right hAd.1 hAd.2.1 true d.dual
       · exact not_linkable_B hMGU δ v q (d.left.renameIndex hd') hpos d.right true hBd
   | false =>
@@ -814,7 +815,7 @@ theorem expandedDiagram_saturated (hi : DiagramRayInjective (presentedDiagramOve
       obtain ⟨hpart, hnolink⟩ := ((expansion hMGU δ hi).freePort_embed_iff rfl v a pos).mp hqfree
       let q : {p // FreePort ((vertexClass hMGU δ v).aligned hMGU).diagram p} := ⟨⟨a, pos⟩, hpart⟩
       rcases ObjectiveRay.dual_union hA hB (hobj d.left) (hobj d.right) d.dual with hAd | hBd
-      · exact not_linkable_A hMGU δ hobj hdisj hsep hnorm hi hsat v q hnolink
+      · exact not_linkable_A hMGU δ hobj hdisj hren hnorm hi hsat v q hnolink
           (d.right.renameIndex hd') hpos d.left hAd.2.1 hAd.1 false d.dual
       · exact not_linkable_B hMGU δ v q (d.right.renameIndex hd') hpos d.left false hBd
 

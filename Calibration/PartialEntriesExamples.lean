@@ -1298,7 +1298,7 @@ theorem contraction_entry :
       Quotient.mk _ sharedStar :=
   (rayInjectiveExecution_expansion hMGU _ _ _ _
       (expandedDiagram_saturated hMGU _ _ free_objective (fun _ _ h => h) (fun _ _ h => h)
-        free_hypotheses.disjoint free_separated free_normalising.2
+        free_hypotheses.disjoint free_separated.renamesSelected free_normalising.2
         (contraction_saturated hMGU free_hypotheses))).trans
     ((congrArg (rayInjectiveExecution hMGU)
       (Subtype.ext (Subtype.ext (sourceDiagramOf_expandedDiagram_contraction hMGU
@@ -1375,8 +1375,8 @@ theorem shared_entry :
       rayInjectiveExecutionEntries hMGU (rayInjectiveExecutionRaw hMGU Φfree Sb) SA
         (Quotient.mk _ sharedStar) := by
   have hconf := rayInjectiveExecutionEntries_confluence hMGU free_objective (fun _ _ h => h)
-    (fun _ _ h => h) free_hypotheses.disjoint free_separated free_normalising.1
-    free_normalising.2
+    (fun _ _ h => h) free_hypotheses.disjoint free_separated.renamesSelected
+    (RawConstellation.Separated.renamesSelected free_separated.symm) free_normalising.1 free_normalising.2
   have h : rayInjectiveExecutionEntries hMGU Φfree (fun p f => SA p f ∨ Sb p f)
       (Quotient.mk _ sharedStar) :=
     ⟨freeClass, free_entry hMGU⟩

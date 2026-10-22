@@ -19,7 +19,8 @@ The constellation is `Φ = [+b(x), −b(x), +a(y)] + [−a(z), d(z)] + [−a(z),
 `A = {a}` and `B = {b}`, both polarities of each, and `d`, `e` uncoloured:
 - **The hypotheses hold.** `Φ` is objective (`objective`); the selections are colour
   names, closed under `op` and disjoint (`SA_opClosed`, `SB_opClosed`, `SA_SB_disjoint`);
-  `Φ` is separated (H1, `separated`), as `x` and `y` are different variables; and it is
+  `Φ` is separated (H1, `separated`), as `x` and `y` are different variables, so it
+  meets H1′, which the theorems of #191 use (`renamesSelected`); and it is
   normalising for `B` (H2, `normalising`): `[+b(x), −b(x), +a(y)]` lies in the 2-cycle
   `C`, two copies with each `+b(x)` linked to the other's `−b(x)` (`cycleClass`), and
   the other two stars are classes on their own (`singleClass`). Under `hMGU` it is
@@ -1193,6 +1194,11 @@ theorem separated : Φ.Separated SA SB := by
     rcases hs' with h | h <;> rw [h] at hs <;> obtain ⟨_, hy⟩ := hs <;> change 0 = x at hy <;> omega
   · omega
 
+/-- **So `Φ` meets H1′**, which the repaired partial execution uses
+(`RawConstellation.Separated.renamesSelected`). -/
+theorem renamesSelected : Φ.RenamesSelected SA SB :=
+  separated.renamesSelected
+
 /-- **`Φ` is normalising for `B`** (H2): `[+b(x), −b(x), +a(y)]` lies in `C`, and
 the other two stars are classes on their own. -/
 theorem normalising : Φ.Normalising SB := by
@@ -1959,17 +1965,17 @@ private theorem expandedClass_delta {kD kE : Fin ((ExB hMGU).starAt (occC hMGU))
     (hcover : ∀ k, k = kD ∨ k = kE) :
     (expandedClass hMGU (delta hMGU kD kE) (delta_rayInjective hk) delta_correct
       (expandedDiagram_saturated hMGU (delta hMGU kD kE) (delta_rayInjective hk) objective
-        SA_opClosed SB_opClosed SA_SB_disjoint separated normalising
+        SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected normalising
         (delta_saturated hk hcover))).val.val =
       sourceDiagramOf cycleDEOver := by
   obtain ⟨u⟩ := DiagramOver.principalProblemSolution_exists_of_singleMGU
     (presentedDiagramOver (delta hMGU kD kE)) delta_correct (hMGU _)
   have hentry := rayInjectiveExecution_expansion_of_fragment hMGU (delta hMGU kD kE)
     (delta_rayInjective hk) delta_correct (delta_saturated hk hcover) objective SA_opClosed
-    SB_opClosed SA_SB_disjoint separated normalising
+    SB_opClosed SA_SB_disjoint renamesSelected normalising
   let X := expandedClass hMGU (delta hMGU kD kE) (delta_rayInjective hk) delta_correct
     (expandedDiagram_saturated hMGU (delta hMGU kD kE) (delta_rayInjective hk) objective
-      SA_opClosed SB_opClosed SA_SB_disjoint separated normalising (delta_saturated hk hcover))
+      SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected normalising (delta_saturated hk hcover))
   let occ := rayInjectiveExecutionRaw_occurrences hMGU (Φ := Φ) (A := SAB)
   have hX : DEStar ((rayInjectiveExecutionRaw hMGU Φ SAB).starAt (occ.backward X)) :=
     deStar_of_entry hMGU _ (⟨presentedDiagramOver (delta hMGU kD kE), rfl, u⟩ :
@@ -1991,7 +1997,7 @@ theorem one_occurrence :
   have hentry := rayInjectiveExecution_expansion_of_fragment hMGU
     (delta hMGU (posC hMGU 0) (posC hMGU 1)) (delta_rayInjective (posC_ne hMGU)) delta_correct
     (delta_saturated (posC_ne hMGU) (posC_cases hMGU))
-    objective SA_opClosed SB_opClosed SA_SB_disjoint separated normalising
+    objective SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected normalising
   let occ := rayInjectiveExecutionRaw_occurrences hMGU (Φ := Φ) (A := SAB)
   have h := deStar_of_entry hMGU (occ.backward _) (⟨presentedDiagramOver (delta hMGU (posC hMGU 0)
       (posC hMGU 1)), rfl, u⟩ : (deltaOne hMGU).Presentation) (delta_heads _ _ u)
@@ -2002,15 +2008,15 @@ theorem one_occurrence :
 classes over `Ex_B(Φ)` with one expansion class over `Φ`, the class of `D`. -/
 theorem expansionClass_not_injective :
     deltaOne hMGU ≠ deltaTwo hMGU ∧
-      expansionClass hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint separated normalising
+      expansionClass hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected normalising
           (deltaOne hMGU) =
-        expansionClass hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint separated normalising
+        expansionClass hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected normalising
           (deltaTwo hMGU) := by
   refine ⟨deltaOne_ne_deltaTwo hMGU, Subtype.ext (Subtype.ext ?_)⟩
-  rw [expansionClass_eq hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint separated normalising
+  rw [expansionClass_eq hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected normalising
       (deltaOne hMGU) (delta hMGU (posC hMGU 0) (posC hMGU 1)) rfl
       (delta_rayInjective (posC_ne hMGU)),
-    expansionClass_eq hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint separated normalising
+    expansionClass_eq hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected normalising
       (deltaTwo hMGU) (delta hMGU (posC hMGU 1) (posC hMGU 0)) rfl
       (delta_rayInjective (posC_ne hMGU).symm)]
   exact (expandedClass_delta hMGU (posC_ne hMGU) (posC_cases hMGU)).trans
@@ -2023,10 +2029,10 @@ include hMGU in
 each star lies in its part for `A`
 (`RawConstellation.Normalising.of_contractionHypotheses_swap`). -/
 theorem normalising_SA : Φ.Normalising SA := by
-  let X := expansionClass hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint separated
+  let X := expansionClass hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected
     normalising (deltaOne hMGU)
   have hX : X.val.val = sourceDiagramOf cycleDEOver := by
-    rw [expansionClass_eq hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint separated
+    rw [expansionClass_eq hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected
       normalising (deltaOne hMGU) (delta hMGU (posC hMGU 0) (posC hMGU 1)) rfl
       (delta_rayInjective (posC_ne hMGU))]
     exact expandedClass_delta hMGU (posC_ne hMGU) (posC_cases hMGU)
@@ -2053,11 +2059,11 @@ theorem deltaOne_deltaTwo_entry :
   have h₁ := rayInjectiveExecution_expansion_of_fragment hMGU
     (delta hMGU (posC hMGU 0) (posC hMGU 1)) (delta_rayInjective (posC_ne hMGU)) delta_correct
     (delta_saturated (posC_ne hMGU) (posC_cases hMGU))
-    objective SA_opClosed SB_opClosed SA_SB_disjoint separated normalising
+    objective SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected normalising
   have h₂ := rayInjectiveExecution_expansion_of_fragment hMGU
     (delta hMGU (posC hMGU 1) (posC hMGU 0)) (delta_rayInjective (posC_ne hMGU).symm) delta_correct
     (delta_saturated (posC_ne hMGU).symm fun k => (posC_cases hMGU k).symm)
-    objective SA_opClosed SB_opClosed SA_SB_disjoint separated normalising
+    objective SA_opClosed SB_opClosed SA_SB_disjoint renamesSelected normalising
   refine h₁.trans (Eq.trans ?_ h₂.symm)
   exact congrArg (rayInjectiveExecution hMGU) (Subtype.ext (Subtype.ext
     ((expandedClass_delta hMGU (posC_ne hMGU) (posC_cases hMGU)).trans
