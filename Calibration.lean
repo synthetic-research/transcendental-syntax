@@ -28,6 +28,7 @@ import Calibration.PresentationClasses
 import Calibration.PrincipalDualityCounterexample
 import Calibration.PrincipalStages
 import Calibration.ProofStructureExamples
+import Calibration.ProofStructureTestExamples
 import Calibration.ReinsertedChainDiagram
 import Calibration.RepeatedLeafVariableForm
 import Calibration.RepeatedOccurrenceFreeRays
