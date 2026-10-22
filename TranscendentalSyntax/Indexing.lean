@@ -119,7 +119,51 @@ def ofNodup {α : Type} [DecidableEq α] (l : List α) (hl : l.Nodup) :
   leftInv i := Fin.ext (hl.idxOf_getElem i.val i.isLt)
   rightInv a := Subtype.ext (List.getElem_idxOf (List.idxOf_lt_length_of_mem a.property))
 
+/-- A list without repetitions that contains every element numbers the whole type
+by positions. -/
+def ofComplete {α : Type} [DecidableEq α] (l : List α) (hl : l.Nodup) (hall : ∀ a, a ∈ l) :
+    IndexBijection (Fin l.length) α where
+  forward i := l[i]
+  backward a := ⟨l.idxOf a, List.idxOf_lt_length_of_mem (hall a)⟩
+  leftInv i := Fin.ext (hl.idxOf_getElem i.val i.isLt)
+  rightInv a := List.getElem_idxOf (List.idxOf_lt_length_of_mem (hall a))
+
+theorem backward_injective {α β : Type} (f : IndexBijection α β) :
+    Function.Injective f.backward := fun x y h => by
+  rw [← f.rightInv x, ← f.rightInv y, h]
+
+theorem forward_injective {α β : Type} (f : IndexBijection α β) :
+    Function.Injective f.forward := fun x y h => by
+  rw [← f.leftInv x, ← f.leftInv y, h]
+
 end IndexBijection
+
+/-- Every element of every member of a finite family, listed member by member:
+`⟨0, 0⟩, …, ⟨0, n 0 - 1⟩, ⟨1, 0⟩, …`. -/
+def sigmaList {m : Nat} (n : Fin m → Nat) : List (Σ i : Fin m, Fin (n i)) :=
+  (List.finRange m).flatMap fun i => (List.finRange (n i)).map fun a => ⟨i, a⟩
+
+theorem mem_sigmaList {m : Nat} (n : Fin m → Nat) (x : Σ i : Fin m, Fin (n i)) :
+    x ∈ sigmaList n := by
+  obtain ⟨i, a⟩ := x
+  exact List.mem_flatMap.mpr ⟨i, List.mem_finRange i,
+    List.mem_map.mpr ⟨a, List.mem_finRange a, rfl⟩⟩
+
+private theorem fst_of_mem {m : Nat} {n : Fin m → Nat} {i : Fin m}
+    {x : Σ i : Fin m, Fin (n i)} (h : x ∈ (List.finRange (n i)).map fun a => ⟨i, a⟩) :
+    x.1 = i := by
+  obtain ⟨a, -, rfl⟩ := List.mem_map.mp h
+  rfl
+
+theorem sigmaList_nodup {m : Nat} (n : Fin m → Nat) : (sigmaList n).Nodup := by
+  refine List.pairwise_flatMap.mpr ⟨fun i _ => ?_, ?_⟩
+  · refine List.Pairwise.map (fun a => (⟨i, a⟩ : Σ i : Fin m, Fin (n i))) ?_
+      (List.nodup_finRange (n i))
+    intro a b hab h
+    exact hab (eq_of_heq (Sigma.mk.inj h).2)
+  · refine (List.nodup_finRange m).imp ?_
+    intro i j hij x hx y hy hxy
+    exact hij ((fst_of_mem hx).symm.trans ((congrArg Sigma.fst hxy).trans (fst_of_mem hy)))
 
 /-- Pigeonhole principle for `Fin`, using only Lean core arithmetic. -/
 theorem no_injection_fin_succ :
