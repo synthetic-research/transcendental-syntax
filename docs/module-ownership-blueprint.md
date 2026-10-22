@@ -205,7 +205,7 @@ Proved relations:
 - **Template-simple implies occurrence-simple:** `templateSimple_implies_occurrenceSimple`.
 - **The converse fails:** `SaturationExamples.extended_not_template_simple` is occurrence-simple but not template-simple.
 - **The two forms of ray-injectivity agree:** `DiagramOver.rayInjective_iff_incidencePortInjective`. Read literally, the condition of thesis §49.16 is contradictory for a self-loop, so the incidence form counts the two ends of an edge separately.
-- **Without ray-injectivity, saturation degenerates.** Under occurrence-simple links, no diagram with an edge is saturated (`not_structurallySaturated_of_edge`). A closed ray-injective diagram, by contrast, is saturated (`rayInjective_closed_implies_saturated`), and a saturated one uses every port that some link could use (`not_rayInjectiveSaturated_of_linkable`).
+- **Without ray-injectivity, saturation degenerates.** Under occurrence-simple links, no diagram with an edge is saturated (`not_structurallySaturated_of_edge`). A closed ray-injective diagram, by contrast, is saturated (`rayInjective_closed_implies_saturated`), and a saturated one uses every port that some link could use (`not_rayInjectiveSaturated_of_linkable`). Conversely, one with no linkable free port is saturated, so saturation among ray-injective diagrams is exactly the absence of a linkable free port (`DiagramOver.Linkable`, `rayInjectiveSaturated_of_not_linkable`, `rayInjectiveSaturated_iff_not_linkable`, with `FreePort` `rayInjectiveSaturated_iff_freePort_not_linkable`, #185; calibrated by `InfiniteAcyclic.single_saturated_of_not_linkable`).
 - **Without ray-injectivity, contraction can lose track of ports.** `SaturationExamples.distinctTemplateFan_robust_fusion_obstruction` gives a correct, template-simple diagram in which contracting one edge leaves no trace of its ports.
 - **Free rays must be counted per occurrence.** `RepeatedOccurrenceFreeRays` has a ray-injective, template-simple diagram that uses one star twice. Two distinct free occurrences share a template ray but actualise to different values.
 - **The editions' notions of correctness differ:** `correct2020_implies_correct2022`. A closed solvable diagram is correct in the 2022 sense only (`closed_solvable_separates_correctness`).
@@ -251,7 +251,7 @@ There is one row per module, grouped by responsibility.
 | `FreeRays` | P | main | — |  |
 | `Extension` | P | main | `DiagramExtension` (2) |  |
 | `PermissiveSaturation` | P | main | — |  |
-| `RayInjectiveSaturation` | P | main | — |  |
+| `RayInjectiveSaturation` | P | main | — | #185: saturation is the absence of a linkable free port |
 | `AcyclicConstellation` | P | — | — | new in #151: ES2022 Def 3.9's acyclicity and the first step of Lemma 3.11, from #124 |
 
 ### Equations, correctness and actualisation

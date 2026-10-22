@@ -18,7 +18,8 @@ every signature and every selection of colours:
 - the one-vertex diagram on each index is ray-injective and correct (it has no
   equations) and saturated among all diagrams: an extension has no edge, so it
   is the same one vertex (`single_structurallySaturated`); so it is saturated
-  among ray-injective diagrams too (`single_saturated`);
+  among ray-injective diagrams too (`single_saturated`), as also follows from
+  its having no linkable port (`single_saturated_of_not_linkable`);
 - diagrams on different indices are different classes (`single_class_injective`),
   so the correct saturated classes are infinite: no numbering of them by a
   finite set is injective. This holds both for the classes saturated among all
@@ -127,6 +128,14 @@ theorem single_saturated (n : Nat) :
     RayInjectiveSaturated (⟨sourceDiagramOf (single (σ := σ) (A := A) n), single_rayInjective n⟩ :
       RayInjectiveDiagram (quotientOfRaw (infinitelyVariable σ)) A) :=
   fun e hext => single_structurallySaturated n e.val hext
+
+/-- **The same, by the criterion of linkable ports**: no presentation has a
+dependency edge, so no port of `single n` is linkable
+(`rayInjectiveSaturated_of_not_linkable`). -/
+theorem single_saturated_of_not_linkable (n : Nat) :
+    RayInjectiveSaturated (⟨sourceDiagramOf (single (σ := σ) (A := A) n), single_rayInjective n⟩ :
+      RayInjectiveDiagram (quotientOfRaw (infinitelyVariable σ)) A) :=
+  rayInjectiveSaturated_of_not_linkable _ _ fun _ _ ⟨_, d, _, _⟩ => no_dependencyEdge _ d
 
 /-- The correct saturated class of the one-vertex diagram on the index `n`. -/
 def singleClass (n : Nat) :

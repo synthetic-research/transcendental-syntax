@@ -18,7 +18,15 @@ In the other direction, a free port that some dependency edge can use
 rules out saturation: a new occurrence of the star at the edge's other
 end, linked there, extends the diagram strictly and keeps it
 ray-injective (`not_rayInjectiveSaturated_of_linkable`). So a saturated
-ray-injective diagram uses every port that a link could use.
+ray-injective diagram uses every port that a link could use. Conversely, a
+ray-injective diagram with no free port that a dependency edge could link is
+saturated (`rayInjectiveSaturated_of_not_linkable`): saturation among
+ray-injective diagrams (ES2020 Def 18 with ES2022 Def 2.19) is exactly the
+absence of a linkable free port (`DiagramOver.Linkable`,
+`rayInjectiveSaturated_iff_not_linkable`, and with `FreePort`,
+`rayInjectiveSaturated_iff_freePort_not_linkable`, as a linkable port is
+available, `DiagramOver.Linkable.portAvailable`). This concerns maximality only,
+not correctness, and decides nothing.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -866,5 +874,135 @@ theorem not_rayInjectiveSaturated_of_linkable (δ : DiagramOver Ψ A) (hi : Diag
     ⟨δ, δ.withLeaf v out d hd, rfl, rfl, ⟨δ.embedWithLeaf v out d hd⟩⟩
   obtain ⟨f⟩ := sourceExtension_all_presentations (hsat _ hext) (δ.withLeaf v out d hd) δ rfl rfl
   exact no_injection_fin_succ _ f.vertex.forward f.vertex.injective
+
+/-! ## Saturation is the absence of a linkable free port -/
+
+/-- A port of `δ` is **linkable** when a dependency edge of `δ`'s raw presentation
+has an end at the port's occurrence and ray position, in either orientation
+(`out`), as in `not_rayInjectiveSaturated_of_linkable`. -/
+def DiagramOver.Linkable (δ : DiagramOver Ψ A) (p : RayPort δ.diagram.presentation.graph) :
+    Prop :=
+  ∃ (out : Bool) (d : DependencyEdge δ.raw A),
+    cond out d.source d.target = δ.diagram.presentation.map.vertex p.vertex ∧
+      cond out d.left.index.val d.right.index.val = p.position
+
+/-- A dependency edge of one raw presentation of a constellation gives one of any
+other, with the same occurrences and ray positions: the stars only rename their
+variables. -/
+private theorem dependencyEdge_of_quotient_eq {R R' : RawConstellation σ}
+    (h : quotientOfRaw R = quotientOfRaw R') (d : DependencyEdge R A) :
+    ∃ d' : DependencyEdge R' A, d'.source = d.source ∧ d'.target = d.target ∧
+      d'.left.index.val = d.left.index.val ∧ d'.right.index.val = d.right.index.val := by
+  obtain ⟨ρ, hρ⟩ := (quotientOfRaw_eq_iff_renaming R R').mp h
+  subst hρ
+  exact ⟨d.rename R A ρ, rfl, rfl, rfl, rfl⟩
+
+/-- Linkability is carried by an isomorphism of diagrams. -/
+theorem DiagramOver.Linkable.iso {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
+    {p : RayPort δ.diagram.presentation.graph} (hp : δ.Linkable p) :
+    ε.Linkable (mapRayPort h.vertex p) := by
+  obtain ⟨out, d, hd, hk⟩ := hp
+  obtain ⟨d', hs, ht, hl, hr⟩ :=
+    dependencyEdge_of_quotient_eq (δ.identifies.trans ε.identifies.symm) d
+  refine ⟨out, d', ?_, ?_⟩
+  · show cond out d'.source d'.target =
+      ε.diagram.presentation.map.vertex (h.vertex.forward p.vertex)
+    rw [hs, ht, ← h.starLabel p.vertex]
+    exact hd
+  · show cond out d'.left.index.val d'.right.index.val = p.position
+    rw [hl, hr]
+    exact hk
+
+/-- A port of an old vertex that a new edge of an extension uses is linkable: the
+new edge carries a dependency edge with an end there. -/
+private theorem linkable_of_extension_edge {δ ε : DiagramOver Ψ A} (f : DiagramEmbedding δ ε)
+    (v : Fin δ.diagram.presentation.graph.vertexCount) (out : Bool)
+    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (hv : cond out (ε.diagram.presentation.graph.source e)
+      (ε.diagram.presentation.graph.target e) = f.vertex.forward v) :
+    δ.Linkable ⟨v, cond out (ε.diagram.presentation.map.edge e).left.index.val
+      (ε.diagram.presentation.map.edge e).right.index.val⟩ := by
+  let d := ε.diagram.presentation.map.edge e
+  obtain ⟨d', hs, ht, hl, hr⟩ :=
+    dependencyEdge_of_quotient_eq (ε.identifies.trans δ.identifies.symm) d
+  refine ⟨out, d', ?_, ?_⟩
+  · show cond out d'.source d'.target = δ.diagram.presentation.map.vertex v
+    rw [hs, ht, f.starLabel v, ← hv]
+    cases out
+    · exact ε.diagram.presentation.map.preservesTarget e
+    · exact ε.diagram.presentation.map.preservesSource e
+  · show cond out d'.left.index.val d'.right.index.val = cond out d.left.index.val d.right.index.val
+    rw [hl, hr]
+
+/-- **With no linkable free port, a ray-injective diagram is saturated** among
+ray-injective diagrams: a new edge of an extension at an old vertex goes through
+a free port of the old diagram (`new_left_edge_forces_free_port`), and the
+dependency edge it carries would link that port. -/
+theorem rayInjectiveSaturated_of_not_linkable (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ)
+    (h : ∀ p, ¬ PortIncident δ p → ¬ δ.Linkable p) :
+    RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ : RayInjectiveDiagram Ψ A) := by
+  apply rayInjective_sealed_implies_saturated
+  intro δ' ε hδ' f hiε
+  obtain ⟨iso⟩ := Quotient.exact hδ'
+  have key : ∀ p : RayPort δ'.diagram.presentation.graph,
+      ¬ PortIncident δ' p → δ'.Linkable p → False := fun p hfree hlink =>
+    h (mapRayPort iso.vertex p) (fun hinc => hfree ((portIncident_iso_iff iso p).mpr hinc))
+      (hlink.iso iso)
+  constructor
+  · intro v e hsrc
+    by_cases hold : ∃ t, f.edge.forward t = e
+    · exact hold
+    · exact (key _ (new_left_edge_forces_free_port f hiε v e hsrc fun t ht => hold ⟨t, ht⟩).2
+        (linkable_of_extension_edge f v true e hsrc)).elim
+  · intro v e hdst
+    by_cases hold : ∃ t, f.edge.forward t = e
+    · exact hold
+    · exact (key _ (new_right_edge_forces_free_port f hiε v e hdst fun t ht => hold ⟨t, ht⟩).2
+        (linkable_of_extension_edge f v false e hdst)).elim
+
+/-- **Saturation is the absence of a linkable free port**, among ray-injective
+diagrams (ES2020 Def 18 with ES2022 Def 2.19). -/
+theorem rayInjectiveSaturated_iff_not_linkable (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ) :
+    RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ : RayInjectiveDiagram Ψ A) ↔
+      ∀ p, ¬ PortIncident δ p → ¬ δ.Linkable p :=
+  ⟨fun hsat p hfree ⟨out, d, hd, hk⟩ =>
+    not_rayInjectiveSaturated_of_linkable δ hi p.vertex out d hd (by rw [hk]; exact hfree) hsat,
+   rayInjectiveSaturated_of_not_linkable δ hi⟩
+
+
+/-- A port is available where the raw presentation has a ray at its occurrence and
+position. -/
+theorem portAvailable_of_ray (δ : DiagramOver Ψ A) (p : RayPort δ.diagram.presentation.graph)
+    (r : IndexedRay δ.raw (δ.diagram.presentation.map.vertex p.vertex))
+    (hr : r.index.val = p.position) : PortAvailable δ p := by
+  refine ⟨⟨r.count, Quotient.mk (alphaSetoid σ r.count) r.star⟩, ?_, hr ▸ r.index.isLt⟩
+  have hid := congrArg (fun C : Constellation σ => C (δ.diagram.presentation.map.vertex p.vertex))
+    δ.identifies
+  apply hid.symm.trans
+  simp [quotientOfRaw, r.found, alphaClassOfRaw]
+
+/-- **A linkable port is available**: the dependency edge's end is a ray there. -/
+theorem DiagramOver.Linkable.portAvailable {δ : DiagramOver Ψ A}
+    {p : RayPort δ.diagram.presentation.graph} (h : δ.Linkable p) : PortAvailable δ p := by
+  obtain ⟨out, d, hd, hk⟩ := h
+  cases out with
+  | false =>
+      exact portAvailable_of_ray δ p
+        { count := d.right.count, star := d.right.star, found := hd ▸ d.right.found,
+          index := d.right.index } hk
+  | true =>
+      exact portAvailable_of_ray δ p
+        { count := d.left.count, star := d.left.star, found := hd ▸ d.left.found,
+          index := d.left.index } hk
+
+/-- **Saturation is the absence of a linkable free port**, phrased with `FreePort`:
+a linkable port is available, so it is free exactly when no edge uses it. -/
+theorem rayInjectiveSaturated_iff_freePort_not_linkable (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ) :
+    RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ : RayInjectiveDiagram Ψ A) ↔
+      ∀ p, FreePort δ p → ¬ δ.Linkable p := by
+  rw [rayInjectiveSaturated_iff_not_linkable δ hi]
+  exact ⟨fun h p hp => h p hp.2, fun h p hni hl => h p ⟨hl.portAvailable, hni⟩ hl⟩
 
 end TranscendentalSyntax.SourceStellar
