@@ -61,3 +61,4 @@ import TranscendentalSyntax.ExecutionConstellation
 import TranscendentalSyntax.ExecutedColours
 import TranscendentalSyntax.ExecutionIdempotence
 import TranscendentalSyntax.PartialExecutionFragment
+import TranscendentalSyntax.PartialExecutionExpansion
