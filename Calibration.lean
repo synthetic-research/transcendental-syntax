@@ -32,6 +32,7 @@ import Calibration.ReinsertedChainDiagram
 import Calibration.RepeatedLeafVariableForm
 import Calibration.RepeatedOccurrenceFreeRays
 import Calibration.SaturationExamples
+import Calibration.SharedRayCounterexample
 import Calibration.SpaceToSpacePair
 import Calibration.StageTwoResidual
 import Calibration.TemplateSimpleCensus
