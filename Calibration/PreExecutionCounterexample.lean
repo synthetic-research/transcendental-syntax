@@ -14,9 +14,12 @@ This module refutes both with `Φ′ = ∅`, inside the fragment both sources us
 every ray is a colour applied to uncoloured arguments (ES2022 p. 9, after
 Def 2.2; the thesis's objective rays, §48.7), and the selections are sets of
 colour names, closed under `op` (`selections_opClosed`), as ES2022 Example 2.13
-writes `⋈_{c}` and the thesis `Ex_{c}`. So, unlike `ConfluenceCounterexample`
-(#175), it does not depend on how Def 2.11 is read: in this fragment the
-readings agree.
+writes `⋈_{c}` and the thesis `Ex_{c}`. With selections of colour names, both
+polarities included, the library's `Dual`, a common colour name and the thesis's
+§49.10 select the same links on these rays, so, unlike `ConfluenceCounterexample`
+(#175), it does not turn on that choice. Read with one signed colour common to
+both rays, Def 2.11 would select none of the three links, as their heads have
+opposite signs, and the example would not apply.
 
 The constellation is `Φ = [+a(X), +b(X)] + [−b(0)] + [−a(Y), +c(Y)] + [−c(1)]`,
 with `A = {a}` and `B = {b, c}`, disjoint (`SA_SB_disjoint`):
@@ -36,9 +39,10 @@ with `A = {a}` and `B = {b, c}`, disjoint (`SA_SB_disjoint`):
   (`theorem3_18_fails`). Equal constellations are equivalent presentations, so
   they differ as constellations too.
 
-Where the printed proofs break: both expand each star of `Ex_B(Φ)` back into its
-producing diagram (ES2022's "blow-up", the thesis's "star expansion") and assert
-that the result is saturated. Expanding `[+a(0)]` gives `[+a(X), +b(X)]` linked
+Where the printed proofs break: the proof of Lemma 3.17 (and of the thesis's
+Lemma 64.9) expands each star of `Ex_B(Φ)` back into its producing diagram
+(ES2022's "blow-up", the thesis's "star expansion") and asserts that the result
+is saturated; the proof of Thm 3.18 applies Lemma 3.17 with `Φ′ = ∅`. Expanding `[+a(0)]` gives `[+a(X), +b(X)]` linked
 to `[−b(0)]`, whose `+a(X)` can still be linked to `[−a(Y), +c(Y)]` in `Φ`:
 executing for `B` erased that link, but `Φ` still has it, so the expanded diagram
 is not saturated. The condition on shared variables or rays only concerns `Φ′`,
@@ -47,7 +51,11 @@ and is vacuous for `Φ′ = ∅`.
 Scope: ES2022's execution (Def 2.27) on ray-injective diagrams (ES2020 Def 18),
 with ES2022's correctness (Def 2.23) and structural saturation (Def 2.19), as in
 `Execution`, placed in a constellation by `rayInjectiveExecutionRaw` (#135,
-gate 4). Not formalised here: that executing for `A` first gives no occurrence
+gate 4). This is the library's reconstruction of the intended execution, not the
+literal ES2022 Def 2.16, which asks only for a simple ray-link graph (a
+discrepancy recorded on #30): there, the used `b`-ray of the `B`-pair could take a
+second `[−b(0)]`, so the pair would not be saturated, and the failure is not
+proved for that domain. Not formalised here: that executing for `A` first gives no occurrence
 either, so that the order of execution matters; by hand, `Ex_A(Φ)` is
 `[+b(X), +c(X)] + [−b(0)] + [−c(1)]`, and its only saturated diagram for `B`
 needs `X = 0` and `X = 1`. A calibration for #135's gate 5.
