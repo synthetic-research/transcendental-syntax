@@ -36,14 +36,19 @@ of the execution as a constellation, up to α and reindexing), in the fragment o
 - **Lemma 3.17 with `Φ′ = ∅`, as sets.** A class over `Ex_B(Φ)` and its expansion
   class have the same entry (`rayInjectiveExecution_expansionClass`, by #188), and
   every correct saturated class over `Φ` for `A ∪ B` is an expansion class (#190),
-  so `Ex_{A∪B}(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` have the same entries
+  so `Ex_{A∪B}(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` have the same set of entries
   (`rayInjectiveExecutionEntries_expansion`), and so have `Ex_A(Ex_B(Φ))` and
   `Ex_{A∪B}(Φ)` (`rayInjectiveExecutionEntries_stages`).
 - **Thm 3.18, as sets.** With H1, which is symmetric
   (`RawConstellation.Separated.symm`), and H2 for both `A` and `B`,
-  `Ex_B(Ex_A(Φ))`, `Ex_{A∪B}(Φ)` and `Ex_A(Ex_B(Φ))` have the same entries
+  `Ex_B(Ex_A(Φ))`, `Ex_{A∪B}(Φ)` and `Ex_A(Ex_B(Φ))` have the same set of entries
   (`rayInjectiveExecutionEntries_confluence`): `B ∪ A` and `A ∪ B` are one
   selection.
+- **In any presentation.** Equivalent presentations have the same entries
+  (`rayInjectiveExecutionEntries_presentationEquiv`, by #166), so Thm 3.18 as sets
+  holds however `Ex_A(Φ)` and `Ex_B(Φ)` are presented, with their occurrences
+  reindexed, each star's rays reindexed and its variables renamed
+  (`rayInjectiveExecutionEntries_confluence_of_presentationEquiv`).
 - **Normalisation from one diagram.** A ray-injective, correct, saturated diagram
   over `Φ` for `A ∪ B` in the fragment with a vertex at every star of `Φ` makes
   `Φ` normalising for `B`, each star lying in its part for `B`
@@ -55,7 +60,7 @@ Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, wit
 `Φ′ = ∅`, in the fragment of #184 (objective `Φ`, disjoint selections closed
 under `op`), with separation (H1) and normalisation (H2), for `B` in Lemma 3.17
 and for both in Thm 3.18. The equalities are of sets of α-classes of stars up to
-reindexing. Without the fragment, Thm 3.18 fails by a mixed link, on rays with
+reindexing, so they do not compare multiplicities. Without the fragment, Thm 3.18 fails by a mixed link, on rays with
 internal colours (#175) or with signed selections not closed under `op` (#178);
 inside it, Lemma 3.17 with `Φ′ = ∅` and Thm 3.18 fail without H1 (#180), and, by a
 hand example on #135, Lemma 3.17 fails without H2. With multiplicities, as
@@ -275,6 +280,16 @@ theorem rayInjectiveExecutionEntries_reselect {R : RawConstellation σ}
       fun ⟨d, hd⟩ =>
         ⟨d.reselect h.symm, (rayInjectiveExecution_reselect hMGU h.symm d).trans hd⟩⟩
 
+/-- **Equivalent presentations have the same entries**: corresponding classes have
+equal entries (`rayInjectiveExecution_transport`). -/
+theorem rayInjectiveExecutionEntries_presentationEquiv {R R' : RawConstellation σ}
+    {S : Bool → Nat → Prop} (e : R.PresentationEquiv R') :
+    rayInjectiveExecutionEntries hMGU R S = rayInjectiveExecutionEntries hMGU R' S :=
+  funext fun _ => propext
+    ⟨fun ⟨d, hd⟩ => ⟨d.transport e, (rayInjectiveExecution_transport hMGU e d).trans hd⟩,
+      fun ⟨d, hd⟩ =>
+        ⟨d.transport e.symm, (rayInjectiveExecution_transport hMGU e.symm d).trans hd⟩⟩
+
 end Entries
 
 /-! ## The step of Thm 3.18 -/
@@ -332,9 +347,9 @@ theorem rayInjectiveExecution_expansionClass (hobj : Φ.Objective) (hA : OpClose
     (congrArg (rayInjectiveExecution hMGU) (Subtype.ext (Subtype.ext D.onRaw_class)))
 
 /-- **Lemma 3.17 with `Φ′ = ∅`, as sets**: in the fragment, under H1 and H2 for
-`B`, `Ex_{A∪B}(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` have the same entries. Expansion keeps
-entries, and every class over `Φ` is an expansion class
-(`expansionClass_surjective`). -/
+`B`, `Ex_{A∪B}(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` have the same set of entries, α-classes
+of stars up to reindexing, without multiplicities. Expansion keeps entries, and
+every class over `Φ` is an expansion class (`expansionClass_surjective`). -/
 theorem rayInjectiveExecutionEntries_expansion (hobj : Φ.Objective) (hA : OpClosed A)
     (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f) (hsep : Φ.Separated A B)
     (hnorm : Φ.Normalising B) :
@@ -349,8 +364,8 @@ theorem rayInjectiveExecutionEntries_expansion (hobj : Φ.Objective) (hA : OpClo
         ⟨D, (rayInjectiveExecution_expansionClass hMGU hobj hA hB hdisj hsep hnorm D).symm.trans
           ((congrArg (rayInjectiveExecution hMGU) hD).trans hd)⟩⟩
 
-/-- **So `Ex_A(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` have the same entries**, by the step of
-Thm 3.18. -/
+/-- **So `Ex_A(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` have the same set of entries**, by the
+step of Thm 3.18. -/
 theorem rayInjectiveExecutionEntries_stages (hobj : Φ.Objective) (hA : OpClosed A)
     (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f) (hsep : Φ.Separated A B)
     (hnorm : Φ.Normalising B) :
@@ -374,7 +389,8 @@ theorem RawConstellation.Separated.symm (h : Φ.Separated A B) : Φ.Separated B 
   fun r s x hB hA hr hs => h s r x hA hB hs hr
 
 /-- **Thm 3.18, as sets**: in the fragment, under H1 and H2 for both selections,
-`Ex_B(Ex_A(Φ))`, `Ex_{A∪B}(Φ)` and `Ex_A(Ex_B(Φ))` have the same entries. -/
+`Ex_B(Ex_A(Φ))`, `Ex_{A∪B}(Φ)` and `Ex_A(Ex_B(Φ))` have the same set of entries,
+α-classes of stars up to reindexing, without multiplicities. -/
 theorem rayInjectiveExecutionEntries_confluence (hobj : Φ.Objective) (hA : OpClosed A)
     (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f) (hsep : Φ.Separated A B)
     (hnormA : Φ.Normalising A) (hnormB : Φ.Normalising B) :
@@ -388,6 +404,22 @@ theorem rayInjectiveExecutionEntries_confluence (hobj : Φ.Objective) (hA : OpCl
   rw [← hswap]
   exact rayInjectiveExecutionEntries_stages hMGU hobj hB hA (fun p f hb ha => hdisj p f ha hb)
     hsep.symm hnormA
+
+/-- **Thm 3.18, as sets, in any presentation of `Ex_A(Φ)` and `Ex_B(Φ)`**:
+equivalent presentations have the same entries
+(`rayInjectiveExecutionEntries_presentationEquiv`). -/
+theorem rayInjectiveExecutionEntries_confluence_of_presentationEquiv
+    {ΦA ΦB : RawConstellation σ} (eA : (rayInjectiveExecutionRaw hMGU Φ A).PresentationEquiv ΦA)
+    (eB : (rayInjectiveExecutionRaw hMGU Φ B).PresentationEquiv ΦB) (hobj : Φ.Objective)
+    (hA : OpClosed A) (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f)
+    (hsep : Φ.Separated A B) (hnormA : Φ.Normalising A) (hnormB : Φ.Normalising B) :
+    rayInjectiveExecutionEntries hMGU ΦA B =
+        rayInjectiveExecutionEntries hMGU Φ (fun p f => A p f ∨ B p f) ∧
+      rayInjectiveExecutionEntries hMGU ΦB A =
+        rayInjectiveExecutionEntries hMGU Φ (fun p f => A p f ∨ B p f) :=
+  let h := rayInjectiveExecutionEntries_confluence hMGU hobj hA hB hdisj hsep hnormA hnormB
+  ⟨(rayInjectiveExecutionEntries_presentationEquiv hMGU eA).symm.trans h.1,
+    (rayInjectiveExecutionEntries_presentationEquiv hMGU eB).symm.trans h.2⟩
 
 end Confluence
 
