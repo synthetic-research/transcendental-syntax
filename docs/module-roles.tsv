@@ -122,6 +122,7 @@ Calibration.Paper2022OccurrenceExperiment	C
 Calibration.Paper2022TwoStepRepeatedFixture	C
 Calibration.PartialConfluenceExamples	C
 Calibration.PartialContractionExamples	C
+Calibration.PartialEntriesExamples	C
 Calibration.PartialExpansionExamples	C
 Calibration.PreExecutionCounterexample	C
 Calibration.PresentationClasses	C
