@@ -131,6 +131,7 @@ Calibration.ReinsertedChainDiagram	C
 Calibration.RepeatedLeafVariableForm	C
 Calibration.RepeatedOccurrenceFreeRays	C
 Calibration.SaturationExamples	C
+Calibration.SharedRayCounterexample	C
 Calibration.SpaceToSpacePair	C
 Calibration.StageTwoResidual	C
 Calibration.TemplateSimpleCensus	C
