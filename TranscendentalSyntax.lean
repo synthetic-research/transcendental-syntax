@@ -57,3 +57,4 @@ import TranscendentalSyntax.ProofStructureReduction
 import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.ExecutionConstellation
 import TranscendentalSyntax.ExecutedColours
+import TranscendentalSyntax.ExecutionIdempotence
