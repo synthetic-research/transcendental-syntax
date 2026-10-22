@@ -31,6 +31,10 @@ entry (`rayInjectiveExecutionRaw`, `rayInjectiveExecutionConstellation`):
   gate 3; in particular two raw presentations of one constellation do
   (`rayInjectiveExecutionConstellation_presentationEquivalent_of_eq`).
 
+A class can be presented on the raw constellation itself, by a chosen
+representative renamed onto it (`RayInjectiveCorrectSaturatedDiagram.onRaw`, with
+its class, ray-injectivity, correctness and saturation; from #189).
+
 So the execution as a constellation is defined up to the equivalence of gate 1,
 and does not depend on the choices made to build it. Not here: composition
 (Lemma 3.17, Thm 3.18, Def 3.15), which is gate 5.
@@ -129,6 +133,47 @@ noncomputable def RawConstellation.ofFamilyEquiv {code : ι → Nat} {code' : κ
         ((RawConstellation.ofFamilyOccurrences hc' star').rightInv _))).symm))
 
 end Family
+
+/-! ## Classes on the raw constellation -/
+
+section OnRaw
+
+variable {R : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- **A class, presented on the raw constellation**: a chosen representative,
+renamed onto it. -/
+noncomputable def RayInjectiveCorrectSaturatedDiagram.onRaw
+    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) : PresentedDiagram R S :=
+  D.val.val.rep.onRaw
+
+theorem RayInjectiveCorrectSaturatedDiagram.onRaw_class
+    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) :
+    sourceDiagramOf (presentedDiagramOver D.onRaw) = D.val.val :=
+  (DiagramOver.onRaw_class _).trans (SourceDiagram.rep_class _)
+
+theorem RayInjectiveCorrectSaturatedDiagram.onRaw_rayInjective
+    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) :
+    DiagramRayInjective (presentedDiagramOver D.onRaw) := by
+  have h := D.val.property
+  rw [← D.onRaw_class] at h
+  exact h
+
+theorem RayInjectiveCorrectSaturatedDiagram.onRaw_correct
+    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) :
+    (presentedDiagramOver D.onRaw).correct2022 := by
+  have h := D.property.2
+  rw [← D.onRaw_class] at h
+  exact h
+
+theorem RayInjectiveCorrectSaturatedDiagram.onRaw_saturated
+    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver D.onRaw),
+      D.onRaw_rayInjective⟩ : RayInjectiveDiagram (quotientOfRaw R) S) := by
+  have h := D.property.1
+  rwa [show D.val = ⟨sourceDiagramOf (presentedDiagramOver D.onRaw), D.onRaw_rayInjective⟩ from
+    Subtype.ext D.onRaw_class.symm] at h
+
+end OnRaw
 
 /-! ## The execution -/
 
