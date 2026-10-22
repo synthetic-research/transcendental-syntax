@@ -32,11 +32,17 @@ module proves the case where no ray of `Φ′` has a colour in `B`
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, in
 #184's fragment (objective `Φ` and `Φ′`, disjoint selections closed under `op`),
 with H1 and H2 for `B` on `Φ`. The equalities are of sets of α-classes of stars up
-to reindexing, so they do not compare multiplicities. Def 3.15's condition is not
-needed: `Φ′` has no ray coloured in `B`, so executing `Φ` for `B` first takes
-nothing that `Φ′` could link to. Not here: `Φ′` with rays coloured in `B`, the case
-Lemma 5.2 uses with `B` all colours, where Def 3.15's condition is not enough
-(#135); that is (P2) on #135, still open.
+to reindexing, so they do not compare multiplicities; only the first stage,
+`Ex_B(Φ ⊎ Φ′)` against `Ex_B(Φ) ⊎ Φ′`, is an equivalence with multiplicities.
+Def 3.15's condition is not assumed: `NoSelectedRay`, a different sufficient
+condition, takes its place, since with no ray of `Φ′` coloured in `B`, executing `Φ`
+for `B` first takes nothing that `Φ′` could link to. Neither implies the other: `Φ′`
+may share variables with `Φ` through links for `A`, or have rays for `B` that link
+nowhere. Nor is `NoSelectedRay` necessary: the first stage only uses that nothing
+links `Φ′` to `Φ` for `B` and that `Φ′` has no link of its own for `B`
+(`rayInjectiveExecutionRaw_disjointUnion_unlinked`). Not here: `Φ′` with rays
+coloured in `B` that link to `Φ`, the case Lemma 5.2 uses with `B` all colours,
+where Def 3.15's condition is not enough (#194); that is (P2) on #135, still open.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
