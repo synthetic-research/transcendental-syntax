@@ -27,14 +27,21 @@ ES2022 Lemma 3.17 proposed on #135 uses about that fragment:
   `rayInjectiveExecutionRaw_ray_renamed`): their variables occur in no
   equation, and a principal solution sends such variables to distinct
   variables (`ScopedEquation.PrincipalFamilySolution.outside_var`,
-  `ScopedEquation.PrincipalFamilySolution.outside_injective`). So links for `A`
-  survive the execution for `B` (`dual_rename_iff`);
+  `ScopedEquation.PrincipalFamilySolution.outside_injective`,
+  `DiagramOver.not_occursInFamily_of_separated`). One renaming serves all of a
+  presentation's free rays with a colour in `A` at once, so shared variables
+  stay shared (`RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant_selected`).
+  So links for `A` survive the execution for `B` (`dual_rename_iff`,
+  `RayInjectiveCorrectSaturatedDiagram.Presentation.output_dual_iff`);
 - **normalisation** (H2, `RawConstellation.Normalising`): every star lies in a
-  correct saturated class for `B`.
+  correct saturated class for `B`. It is a property of the constellation
+  (`RawConstellation.Normalising.of_quotient_eq`).
 
-H1 and H2 are the hypotheses of the repair proposed on #135: #180 shows that
-without H1 the lemma fails, and the hand example there that it fails without H2.
-New mathematics: the sources state neither hypothesis.
+H1 and H2 are the hypotheses of the repair proposed on #135, which they
+motivate: #180 shows that Lemma 3.17 fails for a constellation that is not
+separated, and the hand example on #135 that it fails for one that is separated
+but not normalising. Neither necessity nor sufficiency of the full repair is
+proved yet. New mathematics: the sources state neither hypothesis.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -390,6 +397,34 @@ private def IndexedRay.reindex {R : RawConstellation σ} {i j : Nat} (h : i = j)
     (r : IndexedRay R i) : IndexedRay R j :=
   { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
 
+/-- **Under H1, the variables of a ray with a colour in `A` occur in no equation**
+of a diagram for `B`, at the ray's vertex: every ray linked there has a colour in
+`B`, and shares no variable with it. -/
+theorem DiagramOver.not_occursInFamily_of_separated {R : RawConstellation σ}
+    (δ : DiagramOver (quotientOfRaw R) B) (hsep : δ.raw.Separated A B)
+    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (r : IndexedRay δ.raw (δ.diagram.presentation.map.vertex v))
+    (hA : HasSelectedColour A r.value) {x : Nat} (hx : r.value.HasVar x) :
+    ¬ ScopedEquation.OccursInFamily (fun e => δ.underlyingEquation e) v x := by
+  intro ⟨e, he⟩
+  rcases he with he | he
+  · change (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+      (Term.underlying (δ.diagram.presentation.map.edge e).left.value)).HasVar _ _ at he
+    obtain ⟨hv, hx'⟩ := ScopedTerm.HasVar.of_fromTerm he
+    have hidx : (δ.diagram.presentation.map.edge e).source =
+        δ.diagram.presentation.map.vertex v := by
+      rw [δ.diagram.presentation.map.preservesSource e, hv]
+    exact hsep r ((δ.diagram.presentation.map.edge e).left.reindex hidx) x hA
+      (δ.diagram.presentation.map.edge e).dual.1 hx hx'.of_underlying
+  · change (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+      (Term.underlying (δ.diagram.presentation.map.edge e).right.value)).HasVar _ _ at he
+    obtain ⟨hv, hx'⟩ := ScopedTerm.HasVar.of_fromTerm he
+    have hidx : (δ.diagram.presentation.map.edge e).target =
+        δ.diagram.presentation.map.vertex v := by
+      rw [δ.diagram.presentation.map.preservesTarget e, hv]
+    exact hsep r ((δ.diagram.presentation.map.edge e).right.reindex hidx) x hA
+      (δ.diagram.presentation.map.edge e).dual.2.1 hx hx'.of_underlying
+
 /-- **Executing for `B` only renames a free ray with a colour in `A`**, under H1:
 its variables occur in no equation of the diagram, since the rays linked at its
 vertex have colours in `B`, so the principal solution sends them to distinct
@@ -412,25 +447,8 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed
   -- The variables of `r`, at its vertex, occur in no equation.
   have hout : ∀ x, r.value.HasVar x →
       ¬ ScopedEquation.OccursInFamily (fun e => P.diagram.underlyingEquation e)
-        p.val.vertex x := by
-    intro x hx ⟨e, he⟩
-    rcases he with he | he
-    · change (ScopedTerm.fromTerm (P.diagram.diagram.presentation.graph.source e)
-        (Term.underlying (P.diagram.diagram.presentation.map.edge e).left.value)).HasVar _ _ at he
-      obtain ⟨hv, hx'⟩ := ScopedTerm.HasVar.of_fromTerm he
-      have hidx : (P.diagram.diagram.presentation.map.edge e).source =
-          P.diagram.diagram.presentation.map.vertex p.val.vertex := by
-        rw [P.diagram.diagram.presentation.map.preservesSource e, hv]
-      exact hsep' r ((P.diagram.diagram.presentation.map.edge e).left.reindex hidx) x hA
-        (P.diagram.diagram.presentation.map.edge e).dual.1 hx hx'.of_underlying
-    · change (ScopedTerm.fromTerm (P.diagram.diagram.presentation.graph.target e)
-        (Term.underlying (P.diagram.diagram.presentation.map.edge e).right.value)).HasVar _ _ at he
-      obtain ⟨hv, hx'⟩ := ScopedTerm.HasVar.of_fromTerm he
-      have hidx : (P.diagram.diagram.presentation.map.edge e).target =
-          P.diagram.diagram.presentation.map.vertex p.val.vertex := by
-        rw [P.diagram.diagram.presentation.map.preservesTarget e, hv]
-      exact hsep' r ((P.diagram.diagram.presentation.map.edge e).right.reindex hidx) x hA
-        (P.diagram.diagram.presentation.map.edge e).dual.2.1 hx hx'.of_underlying
+        p.val.vertex x :=
+    fun x hx => P.diagram.not_occursInFamily_of_separated hsep' p.val.vertex r hA hx
   -- The output is the ray with the principal solution substituted.
   let r₀ := Classical.choose (P.diagram.rawRayAtAvailablePort p.val p.property.1)
   have hr₀ : r₀.index.val = p.val.position :=
@@ -537,6 +555,50 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_dual_iff
   rw [hπ, hπ']
   exact dual_rename_iff S _ _ π π'
 
+/-- The free ports of a presentation whose rays have a colour in `A`. -/
+abbrev RayInjectiveCorrectSaturatedDiagram.Presentation.SelectedPort (A : Bool → Nat → Prop)
+    {Ψ : Constellation σ} {d : RayInjectiveCorrectSaturatedDiagram Ψ B} (P : d.Presentation) :
+    Type :=
+  {p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p} //
+    ∃ r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex),
+      r.index.val = p.val.position ∧ HasSelectedColour A r.value}
+
+/-- **One renaming for every free ray with a colour in `A`** (under H1): restricted
+to those free ports, the output is a variant of the free rays themselves, by the
+principal solution, which renames their variables injectively, all at once. So
+variables shared between these rays stay shared, and distinct ones distinct. -/
+theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant_selected
+    (hsep : Φ.Separated A B) {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B}
+    (P : d.Presentation) :
+    OutputVariant (fun p : P.SelectedPort A => P.diagram.freeRayTerm p.val)
+      (fun p : P.SelectedPort A => P.output p.val) := by
+  classical
+  have hsep' : P.diagram.raw.Separated A B := hsep.of_quotient_eq P.diagram.identifies.symm
+  let u : ScopedEquation.PrincipalFamilySolution (fun e => P.diagram.underlyingEquation e) :=
+    { substitution := P.solution.substitution
+      solves := P.solution.solves
+      principal := P.solution.principal }
+  have hout : ∀ (p : P.SelectedPort A) v x,
+      (P.diagram.freeRayTerm p.val).HasVar v x →
+      ¬ ScopedEquation.OccursInFamily (fun e => P.diagram.underlyingEquation e) v x := by
+    intro p v x hv
+    obtain ⟨r, hr, hA⟩ := p.property
+    let r₀ := Classical.choose (P.diagram.rawRayAtAvailablePort p.val.val p.val.property.1)
+    have hr₀ : r₀.index.val = p.val.val.position :=
+      Classical.choose_spec (P.diagram.rawRayAtAvailablePort p.val.val p.val.property.1)
+    have hterm : P.diagram.freeRayTerm p.val =
+        ScopedTerm.fromTerm p.val.val.vertex r.value := by
+      change ScopedTerm.fromTerm p.val.val.vertex r₀.value = _
+      rw [IndexedRay.value_eq_of_position r₀ r (hr₀.trans hr.symm)]
+    rw [hterm] at hv
+    obtain ⟨rfl, hx⟩ := ScopedTerm.HasVar.of_fromTerm hv
+    exact P.diagram.not_occursInFamily_of_separated hsep' _ r hA hx
+  refine ⟨IndexBijection.identity _, P.solution.substitution, fun p => ?_,
+    fun p v x hv => u.outside_var (hout p v x hv),
+    fun p p' v x v' x' hv hv' heq => u.outside_injective (hout p v x hv) (hout p' v' x' hv') heq⟩
+  rw [ScopedTerm.substAcross_sameScope]
+  rfl
+
 end Renamed
 
 /-! ## Normalisation -/
@@ -547,5 +609,25 @@ def RawConstellation.Normalising (Φ : RawConstellation σ) (B : Bool → Nat �
   ∀ o : Φ.Occurrence, ∃ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B,
     ∃ δ : DiagramOver (quotientOfRaw Φ) B, sourceDiagramOf δ = d.val.val ∧
       ∃ v, δ.diagram.presentation.map.vertex v = o.val
+
+/-- **Normalisation is a property of the constellation**: it holds for any raw
+presentation of the same constellation. -/
+theorem RawConstellation.Normalising.of_quotient_eq {Φ Φ' : RawConstellation σ}
+    {B : Bool → Nat → Prop} (h : Φ.Normalising B) (hq : quotientOfRaw Φ = quotientOfRaw Φ') :
+    Φ'.Normalising B := by
+  have key : ∀ (Ψ : Constellation σ) (_ : quotientOfRaw Φ = Ψ) (i : Nat), (Φ i).isSome →
+      ∃ d : RayInjectiveCorrectSaturatedDiagram Ψ B, ∃ δ : DiagramOver Ψ B,
+        sourceDiagramOf δ = d.val.val ∧ ∃ v, δ.diagram.presentation.map.vertex v = i := by
+    intro Ψ hΨ i hi
+    subst hΨ
+    exact h ⟨i, hi⟩
+  intro o
+  have hi : (Φ o.val).isSome := by
+    have h' := congrFun hq o.val
+    unfold quotientOfRaw at h'
+    have := congrArg Option.isSome h'
+    simp only [Option.isSome_map] at this
+    exact this.trans o.property
+  exact key _ hq o.val hi
 
 end TranscendentalSyntax.SourceStellar
