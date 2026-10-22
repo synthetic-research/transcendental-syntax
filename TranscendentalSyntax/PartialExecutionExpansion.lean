@@ -29,8 +29,8 @@ Lemma 64.9 (its "star expansion"), for the repaired version planned on #135
   diagram (`expandedDiagram`) is ray-injective (`expandedDiagram_rayInjective`).
 - **Correctness.** If `Δ` is correct, so is its expansion
   (`expandedDiagram_correct`): the parts' principal solutions, followed by `Δ`'s
-  solution read through the variants of its stars, solve every part's equations
-  and every link's.
+  solution read through the variants of its stars (`liftSolution`), solve every
+  part's equations and every link's (`liftSolution_solves`).
 - **Saturation.** If `Δ` is saturated, so is its expansion
   (`expandedDiagram_saturated`), when `Φ` is objective, `A` and `B` are disjoint
   and closed under `op`, `Φ` is separated (H1) and normalising for `B` (H2), the
@@ -513,32 +513,56 @@ theorem endEquation_side {W : Type}
   rw [hund, ScopedTerm.subst_fromTerm_rename_toSource, ScopedTerm.substAcross_substAcross]
   rfl
 
-/-- **If `Δ` is correct, so is its expansion**: the parts' principal solutions,
-followed by `Δ`'s solution read through the variants of its stars, solve the
-expansion's equations. -/
-theorem expandedDiagram_correct (hi : DiagramRayInjective (presentedDiagramOver δ))
-    (hc : (presentedDiagramOver δ).correct2022) :
-    (expandedDiagram hMGU δ hi).correct2022 := by
-  obtain ⟨τ, hτ⟩ := hc
+/-- **The parts' principal solutions, followed by a substitution `τ` on `Δ`'s
+vertices** read through the variants of the stars and moved to the expansion's
+scope by `κ`: at a vertex of a part, the part's principal solution, then `τ`. -/
+noncomputable def liftSolution (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (τ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
+    (κ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount)) :
+    Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount) :=
+  fun w x => ScopedTerm.substAcross
+    (partLift hMGU δ τ κ ((expansion hMGU δ hi).vertexNumbering.forward w).1)
+    (((vertexClass hMGU δ ((expansion hMGU δ hi).vertexNumbering.forward w).1).aligned
+      hMGU).solution.substitution ((expansion hMGU δ hi).vertexNumbering.forward w).2 x)
+
+/-- At a vertex of a part, it is the part's principal solution followed by `partLift`. -/
+theorem liftSolution_embed (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (τ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
+    (κ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount))
+    (v : Fin δ.presentation.graph.vertexCount) (a : Fin (partSize hMGU δ v)) (x : Nat) :
+    liftSolution hMGU δ hi τ κ ((expansion hMGU δ hi).embed v a) x =
+      ScopedTerm.substAcross (partLift hMGU δ τ κ v)
+        (((vertexClass hMGU δ v).aligned hMGU).solution.substitution a x) := by
+  show ScopedTerm.substAcross
+      (partLift hMGU δ τ κ ((expansion hMGU δ hi).vertexNumbering.forward
+        ((expansion hMGU δ hi).vertexNumbering.backward ⟨v, a⟩)).1)
+      (((vertexClass hMGU δ ((expansion hMGU δ hi).vertexNumbering.forward
+        ((expansion hMGU δ hi).vertexNumbering.backward ⟨v, a⟩)).1).aligned
+          hMGU).solution.substitution
+        ((expansion hMGU δ hi).vertexNumbering.forward
+          ((expansion hMGU δ hi).vertexNumbering.backward ⟨v, a⟩)).2 x) = _
+  rw [(expansion hMGU δ hi).vertexNumbering.rightInv]
+
+/-- **It solves the expansion** when `τ` solves `Δ`, whatever `κ` is. -/
+theorem liftSolution_solves (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (τ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
+    (hτ : ∀ g, ScopedEquation.Satisfied τ ((presentedDiagramOver δ).underlyingEquation g))
+    (κ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount)) :
+    ∀ e, ScopedEquation.Satisfied (liftSolution hMGU δ hi τ κ)
+      ((expandedDiagram hMGU δ hi).underlyingEquation e) := by
   let G := expansion hMGU δ hi
-  have hN : 0 < G.graph.vertexCount := (G.graph_connected G.skeleton_connected).1
-  let κ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin G.graph.vertexCount) := fun _ y => .var ⟨0, hN⟩ y
   let θ := fun v : Fin δ.presentation.graph.vertexCount =>
     ((vertexClass hMGU δ v).aligned hMGU).solution.substitution
-  let Θ : Fin G.graph.vertexCount → Nat → ScopedTerm σ (Fin G.graph.vertexCount) := fun w x =>
-    ScopedTerm.substAcross (partLift hMGU δ τ κ (G.vertexNumbering.forward w).1)
-      (θ (G.vertexNumbering.forward w).1 (G.vertexNumbering.forward w).2 x)
-  have hΘ : ∀ v a x, Θ (G.embed v a) x =
-      ScopedTerm.substAcross (partLift hMGU δ τ κ v) (θ v a x) := by
-    intro v a x
-    show ScopedTerm.substAcross
-        (partLift hMGU δ τ κ (G.vertexNumbering.forward (G.vertexNumbering.backward ⟨v, a⟩)).1)
-        (θ (G.vertexNumbering.forward (G.vertexNumbering.backward ⟨v, a⟩)).1
-          (G.vertexNumbering.forward (G.vertexNumbering.backward ⟨v, a⟩)).2 x) = _
-    rw [G.vertexNumbering.rightInv]
-  refine ⟨Θ, (G.satisfied_iff rfl Θ).mpr ⟨fun v f => ?_, fun g => ?_⟩⟩
-  · have hfun : (fun a x => Θ (G.embed v a) x) =
+  have hΘ := liftSolution_embed hMGU δ hi τ κ
+  refine (G.satisfied_iff rfl _).mpr ⟨fun v f => ?_, fun g => ?_⟩
+  · have hfun : (fun a x => liftSolution hMGU δ hi τ κ (G.embed v a) x) =
         fun a x => ScopedTerm.substAcross (partLift hMGU δ τ κ v) (θ v a x) := by
       funext a x
       exact hΘ v a x
@@ -548,15 +572,29 @@ theorem expandedDiagram_correct (hi : DiagramRayInjective (presentedDiagramOver 
         (((vertexClass hMGU δ v).aligned hMGU).solution.solves f)).trans
         (ScopedTerm.substAcross_comp (θ v) (partLift hMGU δ τ κ v) _))
   · rw [G.underlyingEquation_linkEdge rfl g]
-    change ScopedTerm.subst Θ (ScopedTerm.fromTerm (G.embed _ (endPort hMGU δ g true).val.vertex)
-        (Term.underlying (endSource hMGU δ g true).value)) =
-      ScopedTerm.subst Θ (ScopedTerm.fromTerm (G.embed _ (endPort hMGU δ g false).val.vertex)
-        (Term.underlying (endSource hMGU δ g false).value))
-    exact (ScopedTerm.subst_fromTerm_of_eq Θ _ (θ _) _ _ (hΘ _ _) _).trans
+    change ScopedTerm.subst (liftSolution hMGU δ hi τ κ)
+        (ScopedTerm.fromTerm (G.embed _ (endPort hMGU δ g true).val.vertex)
+          (Term.underlying (endSource hMGU δ g true).value)) =
+      ScopedTerm.subst (liftSolution hMGU δ hi τ κ)
+        (ScopedTerm.fromTerm (G.embed _ (endPort hMGU δ g false).val.vertex)
+          (Term.underlying (endSource hMGU δ g false).value))
+    exact (ScopedTerm.subst_fromTerm_of_eq _ _ (θ _) _ _ (hΘ _ _) _).trans
       ((endEquation_side hMGU δ τ κ g true).symm.trans
         ((congrArg (ScopedTerm.substAcross κ) (hτ g)).trans
           ((endEquation_side hMGU δ τ κ g false).trans
-            (ScopedTerm.subst_fromTerm_of_eq Θ _ (θ _) _ _ (hΘ _ _) _).symm)))
+            (ScopedTerm.subst_fromTerm_of_eq _ _ (θ _) _ _ (hΘ _ _) _).symm)))
+
+/-- **If `Δ` is correct, so is its expansion**: the parts' principal solutions,
+followed by `Δ`'s solution read through the variants of its stars, solve the
+expansion's equations (`liftSolution_solves`). -/
+theorem expandedDiagram_correct (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (hc : (presentedDiagramOver δ).correct2022) :
+    (expandedDiagram hMGU δ hi).correct2022 := by
+  obtain ⟨τ, hτ⟩ := hc
+  have hN : 0 < (expansion hMGU δ hi).graph.vertexCount :=
+    ((expansion hMGU δ hi).graph_connected (expansion hMGU δ hi).skeleton_connected).1
+  exact ⟨liftSolution hMGU δ hi τ (fun _ y => .var ⟨0, hN⟩ y),
+    liftSolution_solves hMGU δ hi τ hτ _⟩
 
 /-! ### Saturation -/
 

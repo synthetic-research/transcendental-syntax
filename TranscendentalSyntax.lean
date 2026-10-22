@@ -64,3 +64,4 @@ import TranscendentalSyntax.PartialExecutionFragment
 import TranscendentalSyntax.PartialExecutionExpansion
 import TranscendentalSyntax.PartialExecutionContraction
 import TranscendentalSyntax.PartialExecutionClasses
+import TranscendentalSyntax.PartialExecutionEntries

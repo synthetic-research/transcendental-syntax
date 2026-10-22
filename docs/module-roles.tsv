@@ -53,6 +53,7 @@ TranscendentalSyntax.PartialExecutionFragment	P	root
 TranscendentalSyntax.PartialExecutionExpansion	P	root
 TranscendentalSyntax.PartialExecutionContraction	P	root
 TranscendentalSyntax.PartialExecutionClasses	P	root
+TranscendentalSyntax.PartialExecutionEntries	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
