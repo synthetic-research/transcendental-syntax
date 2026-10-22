@@ -3,9 +3,18 @@ import TranscendentalSyntax.ExecutedColours
 /-!
 # Executing again changes nothing
 
-Thesis §49.57 says that execution is always idempotent for objective
-constellations. On the ray-injective domain, with ES2022's correctness, under
-`hMGU`, it holds for every constellation:
+Thesis §49.55 proves that execution is idempotent for objective constellations,
+and §49.57 warns that it can be lost with internal colours, as in the example of
+§§49.50–49.53. Here, on the ray-injective domain, with ES2022's correctness and
+structural saturation, under `hMGU`, it holds for every constellation, because of
+how this library executes: underlying equations erase every colour
+(`DiagramOver.underlyingEquation`, the formal `⌊·⌋` of thesis §48.7), so
+principal solutions are plain (`PrincipalProblemSolution.plain_substitution`),
+and execution leaves no link for its selection (#176). The thesis's worked
+examples keep inner colours instead; that discrepancy is open on #30 ("The thesis
+defines ⌊·⌋ two ways"), and nothing here settles the thesis's behaviour with
+internal colours, or its iterated and hyper execution (§§49.50–49.61).
+
 - **no links, no change**: if a raw constellation `R` has no link for `S`, no
   presentation of it has one (`DiagramOver.no_edge_of_unlinked`), so every
   diagram over it is one star (`DiagramOver.vertexCount_eq_one_of_unlinked`).
@@ -20,10 +29,10 @@ constellations. On the ray-injective domain, with ES2022's correctness, under
   link for `A` is a link for `B` (`Dual.mono`).
 
 No objectivity hypothesis is needed, since the absence of links for `B` needs
-none. When `A ⊆ B`, `A ∪ B` is `B`, so ES2022 Lemma 3.17 with `Φ′ = ∅`,
-`Ex_{A∪B}(Ex_B(Φ)) = Ex_{A∪B}(Φ)`, is idempotence; Lemma 5.2 uses Lemma 3.17
-with `A ∪ B` all colours. Lemma 3.17 for disjoint `A` and `B` is a separate
-matter.
+none. In this calculus, the case `A ⊆ B` of ES2022 Lemma 3.17 with `Φ′ = ∅`,
+`Ex_{A∪B}(Ex_B(Φ)) = Ex_{A∪B}(Φ)`, is an instance: `A ∪ B` is then `B`. Lemma 5.2
+uses Lemma 3.17 with `A ∪ B` all colours. Lemma 3.17 for disjoint `A` and `B` is
+a separate matter.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
