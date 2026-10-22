@@ -246,15 +246,15 @@ theorem exists_expandedDiagram_eq (hobj : Φ.Objective) (hA : OpClosed A) (hB : 
 class of its contraction's class. It is not injective
 (`MultiplicityCounterexample.expansionClass_not_injective`). -/
 theorem expansionClass_surjective (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B)
-    (hdisj : ∀ p f, A p f → ¬ B p f) (hsep : Φ.Separated A B) (hnorm : Φ.Normalising B) :
-    Function.Surjective (expansionClass hMGU hobj hA hB hdisj hsep hnorm) := by
+    (hdisj : ∀ p f, A p f → ¬ B p f) (hren : Φ.RenamesSelected A B) (hnorm : Φ.Normalising B) :
+    Function.Surjective (expansionClass hMGU hobj hA hB hdisj hren hnorm) := by
   intro D
   have h := D.onRaw_contractionHypotheses hobj hA hB hdisj
   refine ⟨⟨⟨sourceDiagramOf (presentedDiagramOver (contraction hMGU h)),
     contraction_rayInjective hMGU h⟩, contraction_saturated hMGU h, contraction_correct hMGU h⟩, ?_⟩
   apply Subtype.ext
   apply Subtype.ext
-  exact (expansionClass_eq hMGU hobj hA hB hdisj hsep hnorm _ (contraction hMGU h) rfl
+  exact (expansionClass_eq hMGU hobj hA hB hdisj hren hnorm _ (contraction hMGU h) rfl
     (contraction_rayInjective hMGU h)).trans
     ((sourceDiagramOf_expandedDiagram_contraction hMGU h).trans D.onRaw_class)
 

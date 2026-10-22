@@ -50,7 +50,7 @@ theorem expansion_correct_saturated
           RayInjectiveDiagram (quotientOfRaw Φ) (fun p f => SA p f ∨ False)) :=
   ⟨expandedDiagram_correct hMGU δ hi hc,
     expandedDiagram_saturated hMGU δ hi objective (fun _ _ h => h) opClosed_empty
-      (fun _ _ _ h => h) (Φ.separated_empty SA) Φ.normalising_empty hsat⟩
+      (fun _ _ _ h => h) (RawConstellation.Separated.renamesSelected (Φ.separated_empty SA)) Φ.normalising_empty hsat⟩
 
 /-- **Every correct saturated diagram over `Ex_∅(Φ)` for `{±a}` has the entry of its
 expansion** (`rayInjectiveExecution_expansion_of_fragment`). -/
@@ -65,7 +65,7 @@ theorem expansion_entry
       rayInjectiveExecution hMGU
         (expandedClass hMGU δ hi hc (expansion_correct_saturated hMGU δ hi hc hsat).2) :=
   rayInjectiveExecution_expansion_of_fragment hMGU δ hi hc hsat objective (fun _ _ h => h)
-    opClosed_empty (fun _ _ _ h => h) (Φ.separated_empty SA) Φ.normalising_empty
+    opClosed_empty (fun _ _ _ h => h) (RawConstellation.Separated.renamesSelected (Φ.separated_empty SA)) Φ.normalising_empty
 
 /-- **Each part of the expansion is one star**: with nothing executed, every class
 for the empty selection has one vertex. -/

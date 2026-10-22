@@ -323,26 +323,26 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
 presentation on the raw `Ex_B(Φ)`, correct and saturated under the fragment and
 hypotheses of #184. -/
 noncomputable def expansionClass (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B)
-    (hdisj : ∀ p f, A p f → ¬ B p f) (hsep : Φ.Separated A B) (hnorm : Φ.Normalising B)
+    (hdisj : ∀ p f, A p f → ¬ B p f) (hren : Φ.RenamesSelected A B) (hnorm : Φ.Normalising B)
     (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (rayInjectiveExecutionRaw hMGU Φ B))
       (fun p f => A p f ∨ B p f)) :
     RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) (fun p f => A p f ∨ B p f) :=
   ⟨⟨sourceDiagramOf (expandedDiagram hMGU D.onRaw D.onRaw_rayInjective),
       expandedDiagram_rayInjective hMGU D.onRaw D.onRaw_rayInjective⟩,
-    expandedDiagram_saturated hMGU D.onRaw D.onRaw_rayInjective hobj hA hB hdisj hsep hnorm
+    expandedDiagram_saturated hMGU D.onRaw D.onRaw_rayInjective hobj hA hB hdisj hren hnorm
       D.onRaw_saturated,
     expandedDiagram_correct hMGU D.onRaw D.onRaw_rayInjective D.onRaw_correct⟩
 
 /-- **The expansion on classes does not depend on the representative**: it is the
 class of the expansion of any presentation of the class on the raw `Ex_B(Φ)`. -/
 theorem expansionClass_eq (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B)
-    (hdisj : ∀ p f, A p f → ¬ B p f) (hsep : Φ.Separated A B) (hnorm : Φ.Normalising B)
+    (hdisj : ∀ p f, A p f → ¬ B p f) (hren : Φ.RenamesSelected A B) (hnorm : Φ.Normalising B)
     (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (rayInjectiveExecutionRaw hMGU Φ B))
       (fun p f => A p f ∨ B p f))
     (δ : PresentedDiagram (rayInjectiveExecutionRaw hMGU Φ B) (fun p f => A p f ∨ B p f))
     (hδ : sourceDiagramOf (presentedDiagramOver δ) = D.val.val)
     (hi : DiagramRayInjective (presentedDiagramOver δ)) :
-    (expansionClass hMGU hobj hA hB hdisj hsep hnorm D).val.val =
+    (expansionClass hMGU hobj hA hB hdisj hren hnorm D).val.val =
       sourceDiagramOf (expandedDiagram hMGU δ hi) := by
   obtain ⟨iso⟩ := Quotient.exact (D.onRaw_class.trans hδ.symm)
   exact sourceDiagram_eq_of_iso (expansionIsomorphism hMGU iso D.onRaw_rayInjective hi)

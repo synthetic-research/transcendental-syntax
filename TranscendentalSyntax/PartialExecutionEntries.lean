@@ -28,8 +28,8 @@ thesis Lemma 64.9, with `Φ′ = ∅`, for the repaired version planned on #135
 - **Equal entries.** When `Δ` and its expansion are saturated, their classes
   (`presentedClass`, `expandedClass`) have equal entries in `rayInjectiveExecution`,
   as α-classes of stars up to reindexing (`rayInjectiveExecution_expansion`). In
-  #184's fragment, under separation (H1) and normalisation for `B` (H2), the
-  expansion's saturation follows from `Δ`'s
+  #184's fragment, under semantic separation (H1′, which H1 implies) and
+  normalisation for `B` (H2), the expansion's saturation follows from `Δ`'s
   (`rayInjectiveExecution_expansion_of_fragment`, by `expandedDiagram_saturated`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, for a
@@ -506,7 +506,7 @@ theorem rayInjectiveExecution_expansion (hi : DiagramRayInjective (presentedDiag
         ⟨expandedDiagram hMGU δ hi, rfl, uX⟩).symm)
 
 /-- **Equal entries in the fragment**: with objective stars, disjoint op-closed
-selections, and `Φ` separated and normalising, the expansion of a saturated diagram
+selections, and `Φ` meeting H1′ and normalising, the expansion of a saturated diagram
 is saturated (`expandedDiagram_saturated`). -/
 theorem rayInjectiveExecution_expansion_of_fragment
     (hi : DiagramRayInjective (presentedDiagramOver δ))
@@ -514,10 +514,10 @@ theorem rayInjectiveExecution_expansion_of_fragment
     (hsat : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
       RayInjectiveDiagram _ (fun p f => A p f ∨ B p f)))
     (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f)
-    (hsep : Φ.Separated A B) (hnorm : Φ.Normalising B) :
+    (hren : Φ.RenamesSelected A B) (hnorm : Φ.Normalising B) :
     rayInjectiveExecution hMGU (presentedClass hMGU δ hi hc hsat) =
       rayInjectiveExecution hMGU (expandedClass hMGU δ hi hc
-        (expandedDiagram_saturated hMGU δ hi hobj hA hB hdisj hsep hnorm hsat)) :=
+        (expandedDiagram_saturated hMGU δ hi hobj hA hB hdisj hren hnorm hsat)) :=
   rayInjectiveExecution_expansion hMGU δ hi hc hsat _
 
 end Entries

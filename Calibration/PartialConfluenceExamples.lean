@@ -153,7 +153,7 @@ theorem path_lemma :
         (fun p f => SA p f ∨ Sb p f) =
       rayInjectiveExecutionEntries hMGU Φpath (fun p f => SA p f ∨ Sb p f) :=
   rayInjectiveExecutionEntries_expansion hMGU path_objective (fun _ _ h => h) (fun _ _ h => h)
-    path_hypotheses.disjoint path_separated path_normalising.2
+    path_hypotheses.disjoint path_separated.renamesSelected path_normalising.2
 
 /-- **Thm 3.18, as sets**: `Ex_B(Ex_A(Φ))`, `Ex_{A∪B}(Φ)` and `Ex_A(Ex_B(Φ))` have
 the same entries. -/
@@ -163,7 +163,8 @@ theorem path_confluence :
       rayInjectiveExecutionEntries hMGU (rayInjectiveExecutionRaw hMGU Φpath Sb) SA =
         rayInjectiveExecutionEntries hMGU Φpath (fun p f => SA p f ∨ Sb p f) :=
   rayInjectiveExecutionEntries_confluence hMGU path_objective (fun _ _ h => h) (fun _ _ h => h)
-    path_hypotheses.disjoint path_separated path_normalising.1 path_normalising.2
+    path_hypotheses.disjoint path_separated.renamesSelected (RawConstellation.Separated.renamesSelected path_separated.symm)
+    path_normalising.1 path_normalising.2
 
 /-! ## The empty star -/
 
