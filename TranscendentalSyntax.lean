@@ -56,6 +56,8 @@ import TranscendentalSyntax.ProofStructureVehicle
 import TranscendentalSyntax.ProofStructureReduction
 import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.DiagramGluing
+import TranscendentalSyntax.DiagramDecomposition
 import TranscendentalSyntax.ExecutionConstellation
 import TranscendentalSyntax.ExecutedColours
 import TranscendentalSyntax.ExecutionIdempotence
+import TranscendentalSyntax.PartialExecutionFragment

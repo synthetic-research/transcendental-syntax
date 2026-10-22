@@ -45,9 +45,11 @@ TranscendentalSyntax.DiagramQuotient	P	root
 TranscendentalSyntax.Diagrams	P	root
 TranscendentalSyntax.DiagramCodes	P	root
 TranscendentalSyntax.DiagramGluing	P	root
+TranscendentalSyntax.DiagramDecomposition	P	root
 TranscendentalSyntax.ExecutionConstellation	P	root
 TranscendentalSyntax.ExecutedColours	P	root
 TranscendentalSyntax.ExecutionIdempotence	P	root
+TranscendentalSyntax.PartialExecutionFragment	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
