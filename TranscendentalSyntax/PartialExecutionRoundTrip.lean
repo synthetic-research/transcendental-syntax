@@ -36,8 +36,10 @@ as in #186 and #187. The round trip is per representative. The contraction is
 defined on representatives, not on classes: it depends on `δ` and on the
 isomorphisms `contractionPartIso` chosen for its parts. A hand example on #135,
 recorded in `PartialExecutionClasses` and not formalised, indicates that the
-expansion on classes is not injective; then no inverse of it on classes exists,
-and read on classes, `ϕ⁻¹(ϕ(δ)) = δ` fails. New mathematics: both sources assert
+expansion on classes is not injective; then it has no two-sided inverse on
+classes, and read on classes, `ϕ⁻¹(ϕ(δ)) = δ` fails. Being onto, it has right
+inverses, chosen classically, but none of them is given by a contraction that
+respects isomorphism. New mathematics: both sources assert
 the round trips without proof.
 -/
 
