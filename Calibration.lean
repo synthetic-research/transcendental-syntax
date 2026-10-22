@@ -14,6 +14,7 @@ import Calibration.ForestImmersion
 import Calibration.HyperexecutionSelectionGate
 import Calibration.InfiniteAcyclic
 import Calibration.MatchableVsExecutable
+import Calibration.MultiplicityCounterexample
 import Calibration.OneEdgeSubjectiveDiagram
 import Calibration.OpenVariablePrincipalRepresentativeFixture
 import Calibration.Paper2022OccurrenceExperiment
