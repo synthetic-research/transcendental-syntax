@@ -10,7 +10,8 @@ A diagram for a selection `S`, and a smaller selection `S₀`, decompose into
 - **Components** of a finite multigraph along the edges satisfying a predicate
   are numbered by their least vertices (`FiniteMultigraph.component`): two
   vertices are in one component exactly when such edges join them
-  (`FiniteMultigraph.component_eq_iff`).
+  (`FiniteMultigraph.component_eq_iff`). They are found classically, by deciding
+  reachability, not by a traversal algorithm, so they are noncomputable.
 - **The parts** are diagrams for `S₀` on the components
   (`DiagramOver.decompositionPart`): connected, with simple ray links, and
   ray-injective when the diagram is (`DiagramOver.decompositionPart_rayInjective`).
