@@ -38,10 +38,12 @@ ES2022 Lemma 3.17 proposed on #135 uses about that fragment:
   (`RawConstellation.Separated.renamesSelected`), and it is a property of the
   constellation (`RawConstellation.RenamesSelected.of_quotient_eq`). Each such ray
   has its own renaming: H1′ does not give one renaming shared by all of them, which
-  `output_variant_selected` still needs H1 for. That H1′ can hold without H1 is a
-  hand check on #135, not formalised here: ES2022 Def 4.27's test stars
-  `[−addr_S(v, X), +c.p_v(g·X)]` break H1, while every link inside a test unifies
-  `g·X` with `g·X′`. Under H1′, links for `A` survive the execution for `B`
+  `output_variant_selected` still needs H1 for. H1′ can hold without H1, when the
+  links for `B` only rename: `PartialExecutionRenaming` gives such a condition, and
+  `RenamingSeparationExamples` (`Calibration`) a constellation meeting it but not
+  H1. By hand, not formalised: ES2022 Def 4.27's cut-free test stars
+  `[−addr_S(v, X), +c.p_v(g·X)]` break H1, while every link inside such a test
+  unifies `g·X` with `g·X′`. Under H1′, links for `A` survive the execution for `B`
   (`dual_rename_iff`,
   `RayInjectiveCorrectSaturatedDiagram.Presentation.output_dual_iff`), and a ray of
   the execution with a colour in `A` is a renamed free ray
@@ -439,26 +441,24 @@ theorem DiagramOver.not_occursInFamily_of_separated {R : RawConstellation σ}
     exact hsep r ((δ.diagram.presentation.map.edge e).right.reindex hidx) x hA
       (δ.diagram.presentation.map.edge e).dual.2.1 hx hx'.of_underlying
 
-/-- **A free ray whose variables occur in no equation is only renamed** by the
-execution: the principal solution sends those variables to distinct variables
-(`ScopedEquation.PrincipalFamilySolution.outside_var`, `outside_injective`), and
-that renaming extends to a permutation. -/
-theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_not_occurs
+/-- **A free ray whose variables the principal solution sends to distinct
+variables is only renamed** by the execution: that injection extends to a
+permutation (`VariablePermutation.exists_extending`), and the output is the ray
+with the principal solution substituted. -/
+theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_var_injective
     {Ψ : Constellation σ} {S : Bool → Nat → Prop} {d : RayInjectiveCorrectSaturatedDiagram Ψ S}
     (P : d.Presentation)
     (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p})
     (r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex))
     (hr : r.index.val = p.val.position)
-    (hout : ∀ x, r.value.HasVar x →
-      ¬ ScopedEquation.OccursInFamily (fun e => P.diagram.underlyingEquation e)
-        p.val.vertex x) :
+    (hvar : ∀ x, r.value.HasVar x →
+      ∃ w y, P.solution.substitution p.val.vertex x = .var w y)
+    (hinj : ∀ x x', r.value.HasVar x → r.value.HasVar x' →
+      P.solution.substitution p.val.vertex x = P.solution.substitution p.val.vertex x' →
+        x = x') :
     ∃ π : VariablePermutation,
       (P.output p).toSource (ScopeCode.forFin _) = Term.rename π.forward r.value := by
   classical
-  let u : ScopedEquation.PrincipalFamilySolution (fun e => P.diagram.underlyingEquation e) :=
-    { substitution := P.solution.substitution
-      solves := P.solution.solves
-      principal := P.solution.principal }
   -- The output is the ray with the principal solution substituted.
   let r₀ := Classical.choose (P.diagram.rawRayAtAvailablePort p.val p.property.1)
   have hr₀ : r₀.index.val = p.val.position :=
@@ -471,9 +471,6 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_not_o
   rw [hsub, hval]
   -- On the ray's variables, that substitution is an injective renaming.
   let c := ScopeCode.forFin P.diagram.diagram.presentation.graph.vertexCount
-  have hvar : ∀ x, r.value.HasVar x →
-      ∃ w y, P.solution.substitution p.val.vertex x = .var w y :=
-    fun x hx => u.outside_var (hout x hx)
   let code : Nat → Nat := fun x =>
     match P.solution.substitution p.val.vertex x with
     | .var w y => c.encode w y
@@ -496,7 +493,7 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_not_o
       change code x = code x' at h
       simp only [code, hw, hw'] at h
       obtain ⟨rfl, rfl⟩ := c.injective h
-      exact (u.outside_injective (hout x hxv) (hout x' hxv') (hw.trans hw'.symm)).2
+      exact hinj x x' hxv hxv' (hw.trans hw'.symm)
   obtain ⟨π, hπ⟩ := VariablePermutation.exists_extending L hL
   refine ⟨π, ?_⟩
   rw [Term.rename_eq_subst]
@@ -508,6 +505,60 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_not_o
   rw [hπx, hw]
   simp only [code, hw]
   rfl
+
+/-- **A free ray whose variables occur in no equation is only renamed** by the
+execution: the principal solution sends those variables to distinct variables
+(`ScopedEquation.PrincipalFamilySolution.outside_var`, `outside_injective`), and
+that renaming extends to a permutation
+(`RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_var_injective`). -/
+theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_not_occurs
+    {Ψ : Constellation σ} {S : Bool → Nat → Prop} {d : RayInjectiveCorrectSaturatedDiagram Ψ S}
+    (P : d.Presentation)
+    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p})
+    (r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex))
+    (hr : r.index.val = p.val.position)
+    (hout : ∀ x, r.value.HasVar x →
+      ¬ ScopedEquation.OccursInFamily (fun e => P.diagram.underlyingEquation e)
+        p.val.vertex x) :
+    ∃ π : VariablePermutation,
+      (P.output p).toSource (ScopeCode.forFin _) = Term.rename π.forward r.value := by
+  let u : ScopedEquation.PrincipalFamilySolution (fun e => P.diagram.underlyingEquation e) :=
+    { substitution := P.solution.substitution
+      solves := P.solution.solves
+      principal := P.solution.principal }
+  exact P.output_renamed_of_var_injective p r hr (fun x hx => u.outside_var (hout x hx))
+    fun x x' hx hx' h => (u.outside_injective (hout x hx) (hout x' hx') h).2
+
+/-- **A solution that sends a free ray's variables to distinct variables makes the
+principal solution do so**, so the ray is only renamed: the solution factors
+through the principal one, a compound term stays compound under a substitution,
+and equal images under the principal solution stay equal under the solution. -/
+theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_solution
+    {Ψ : Constellation σ} {S : Bool → Nat → Prop} {d : RayInjectiveCorrectSaturatedDiagram Ψ S}
+    (P : d.Presentation)
+    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p})
+    (r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex))
+    (hr : r.index.val = p.val.position)
+    (ρ : Fin P.diagram.diagram.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin P.diagram.diagram.presentation.graph.vertexCount))
+    (hρ : ∀ e, ScopedEquation.Satisfied ρ (P.diagram.underlyingEquation e))
+    (hvar : ∀ x, r.value.HasVar x → ∃ w y, ρ p.val.vertex x = .var w y)
+    (hinj : ∀ x x', r.value.HasVar x → r.value.HasVar x' →
+      ρ p.val.vertex x = ρ p.val.vertex x' → x = x') :
+    ∃ π : VariablePermutation,
+      (P.output p).toSource (ScopeCode.forFin _) = Term.rename π.forward r.value := by
+  obtain ⟨μ, hμ⟩ := P.solution.principal ρ hρ
+  refine P.output_renamed_of_var_injective p r hr (fun x hx => ?_)
+    fun x x' hx hx' h => hinj x x' hx hx' ?_
+  · obtain ⟨w, y, hw⟩ := hvar x hx
+    have h := hμ p.val.vertex x
+    rw [hw] at h
+    cases hθ : P.solution.substitution p.val.vertex x with
+    | var w' y' => exact ⟨w', y', rfl⟩
+    | app head args =>
+        rw [hθ] at h
+        cases h
+  · rw [hμ p.val.vertex x, hμ p.val.vertex x', h]
 
 /-- **Executing for `B` only renames a free ray with a colour in `A`**, under H1:
 its variables occur in no equation of the diagram, since the rays linked at its
@@ -530,9 +581,11 @@ with a colour in `A`. At every presentation of every correct saturated class for
 It is what the repaired partial execution uses (`output_dual_iff`, and through it
 the saturation of the expansion, #186). H1 implies it
 (`RawConstellation.Separated.renamesSelected`). Each ray gets its own renaming;
-no renaming common to all of them is asserted. That it can hold without H1 is a
-hand check on #135, not formalised: in the tests of ES2022 Def 4.27, the stars
-`[−addr_S(v, X), +c.p_v(g·X)]` break H1, while every link inside a test unifies
+no renaming common to all of them is asserted. It can hold without H1, when the
+links for `B` only rename (`RawConstellation.RenamingLinked.renamesSelected`, with a
+non-separated example in `RenamingSeparationExamples`). By hand, not formalised:
+the cut-free tests of ES2022 Def 4.27 are such a case, whose stars
+`[−addr_S(v, X), +c.p_v(g·X)]` break H1, while every link inside them unifies
 `g·X` with `g·X′`. -/
 def RawConstellation.RenamesSelected (Φ : RawConstellation σ) (A B : Bool → Nat → Prop) :
     Prop :=

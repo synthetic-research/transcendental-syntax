@@ -58,6 +58,7 @@ TranscendentalSyntax.PartialExecutionRoundTrip	P	root
 TranscendentalSyntax.PartialExecutionSets	P	root
 TranscendentalSyntax.ExecutionUnion	P	root
 TranscendentalSyntax.PartialExecutionUnion	P	root
+TranscendentalSyntax.PartialExecutionRenaming	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
@@ -134,6 +135,7 @@ Calibration.PrincipalStages	C
 Calibration.ProofStructureExamples	C
 Calibration.ProofStructureTestExamples	C
 Calibration.ReinsertedChainDiagram	C
+Calibration.RenamingSeparationExamples	C
 Calibration.RepeatedLeafVariableForm	C
 Calibration.RepeatedOccurrenceFreeRays	C
 Calibration.SaturationExamples	C
