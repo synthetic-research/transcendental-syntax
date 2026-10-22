@@ -60,16 +60,16 @@ Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, wit
 `Φ′ = ∅`, in the fragment of #184 (objective `Φ`, disjoint selections closed
 under `op`), with separation (H1) and normalisation (H2), for `B` in Lemma 3.17
 and for both in Thm 3.18. The equalities are of sets of α-classes of stars up to
-reindexing, so they do not compare multiplicities. Without the fragment, Thm 3.18 fails by a mixed link, on rays with
-internal colours (#175) or with signed selections not closed under `op` (#178);
-inside it, Lemma 3.17 with `Φ′ = ∅` and Thm 3.18 fail without H1 (#180), and, by a
-hand example on #135, Lemma 3.17 fails without H2. With multiplicities, as
-equivalent presentations, only the step of Thm 3.18 is proved here: another hand
-example on #135, recorded in `PartialExecutionClasses`, indicates that Lemma 3.17
-fails with multiplicities even under these hypotheses, and its census is not
-formalised here. New mathematics: the sources state neither H1 nor H2, and
-their proofs build a bijection of classes, where here the expansion is only shown
-to keep entries and to be onto.
+reindexing, so they do not compare multiplicities. Without the fragment, Thm 3.18
+fails by a mixed link, on rays with internal colours (#175) or with signed
+selections not closed under `op` (#178); inside it, Lemma 3.17 with `Φ′ = ∅` and
+Thm 3.18 fail without H1 (#180), and, by a hand example on #135, Lemma 3.17 fails
+without H2. With multiplicities, as equivalent presentations, only the step of
+Thm 3.18 is proved here: Lemma 3.17, and Thm 3.18's `Ex_A(Ex_B(Φ)) = Ex_{A∪B}(Φ)`,
+fail with multiplicities even under these hypotheses (`MultiplicityCounterexample`,
+#192). New mathematics: the sources state neither H1 nor H2, and their proofs
+build a bijection of classes, where here the expansion is only shown to keep
+entries and to be onto.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
