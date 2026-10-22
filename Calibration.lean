@@ -21,6 +21,7 @@ import Calibration.Paper2022TwoStepRepeatedFixture
 import Calibration.PreExecutionCounterexample
 import Calibration.PresentationClasses
 import Calibration.PrincipalDualityCounterexample
+import Calibration.PrincipalStages
 import Calibration.ProofStructureExamples
 import Calibration.ReinsertedChainDiagram
 import Calibration.RepeatedLeafVariableForm
