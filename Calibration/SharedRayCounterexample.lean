@@ -12,15 +12,17 @@ exactly when `Ex(Φ) ⊥ Φ′`. Figure 20, the paper's reason for the condition
 `X`, accessible from both. This module removes the variable: `Φ = [+c] + [−c]` and
 `Φ′ = [−c]`, with `A = B` every colour. Here that is only `c`, so it gives the same
 links as `{±c}`, Figure 20's `Ex_{c}`.
-- **Def 3.15 sees nothing** (`no_variable`): no ray of `Φ ⊎ Φ′` has a variable, and
-  every reading of Def 3.15 asks for `X ∈ vars(r′)` for some ray `r′`, so
-  `Φ ⋒_{A∪B} Φ′ = ∅` under each.
+- **Def 3.15 sees nothing.** No ray of `Φ ⊎ Φ′` has a variable (`no_variable`).
+  Def 3.15 is not formalised here; read as printed, under any of its path readings,
+  it collects variables `X ∈ vars(r′)` of rays `r′`, so `Φ ⋒_{A∪B} Φ′ = ∅`. That
+  last step is a reading of the definition, not a theorem.
 - **The ray `+c` is shared** (`shared_ray`): it can be linked both to the `[−c]` of
   `Φ` and to that of `Φ′`. So thesis §64.7's set of shared rays, the condition of the
   thesis's Lemma 64.9, is not empty, and the thesis's statement is not refuted here.
-- **Every star of `Ex(Φ)` is empty** (`executionΦ_count`), and there is one
-  (`executionΦ_occurrence`): every ray of `Φ` can be linked, so a saturated diagram is
-  closed (`closed_of_saturated`), whatever its shape.
+- **Every star of `Ex(Φ)` is empty** (`executionΦ_count`), and `Ex(Φ)` has at least
+  one occurrence (`executionΦ_occurrence`; their number is not counted): every ray of
+  `Φ` can be linked, so a saturated diagram is closed (`closed_of_saturated`),
+  whatever its shape.
 - **So nothing links in `Ex(Φ) ⊎ Φ′`** (`executedUnion_no_edge`), and `Ex(Ex(Φ) ⊎ Φ′)`
   has the entries `[]` and `[−c]` (`empty_entry_after`, `minus_entry`). But
   **`Ex(Φ ⊎ Φ′)` has only `[]`** (`union_entries`): every ray of `Φ ⊎ Φ′` can be
@@ -150,9 +152,10 @@ theorem union_ray {i : Nat} (r : IndexedRay (Φ.disjointUnion Φ') i) : ∃ p, r
       cases hf
   exact key union_eq r
 
-/-- **No ray of `Φ ⊎ Φ′` has a variable**, so ES2022 Def 3.15's
-`Φ ⋒_{A∪B} Φ′` is empty: whatever paths it allows, a variable `X` in it occurs in
-a ray `r′` of `Φ ⊎ Φ′` (`X ∈ vars(r′)`). -/
+/-- **No ray of `Φ ⊎ Φ′` has a variable.** Read as printed, whatever paths it
+allows, ES2022 Def 3.15 puts in `Φ ⋒_{A∪B} Φ′` only variables `X` of rays `r′` of
+`Φ ⊎ Φ′` (`X ∈ vars(r′)`), so that set is empty here; Def 3.15 itself is not
+formalised. -/
 theorem no_variable {i : Nat} (r : IndexedRay (Φ.disjointUnion Φ') i) (x : Nat) :
     ¬ r.value.HasVar x := by
   obtain ⟨p, hp⟩ := union_ray r
