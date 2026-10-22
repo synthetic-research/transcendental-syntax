@@ -1,3 +1,4 @@
+import TranscendentalSyntax.DiagramGluing
 import TranscendentalSyntax.ExecutionIdempotence
 
 /-!
@@ -925,5 +926,133 @@ theorem theorem3_18_fails (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUE
       (rayInjectiveExecutionRaw hMGU (rayInjectiveExecutionRaw hMGU Φ SB) SA)
       (rayInjectiveExecutionRaw hMGU Φ SAB) :=
   not_equivalent hMGU SA
+
+/-! ## The two `B`-pairs, glued -/
+
+/-- `[−a(Y), +c(Y)]` and `[−c(1)]`, linked by `c`. -/
+def cPairPresented : PresentedDiagram Φ SB where
+  presentation :=
+    { graph := pairGraph
+      map :=
+        { vertex := fun v => v.val + 2
+          vertexDefined := fun v => by
+            rcases fin_two_cases v with hv | hv <;> subst v <;> rfl
+          edge := fun _ => cLink SB SB_c
+          preservesSource := fun _ => rfl
+          preservesTarget := fun _ => rfl } }
+  connected := pairGraph_connected
+  rayLinksSimple := by
+    constructor
+    · intro e
+      have he : e = (0 : Fin 1) := fin_one_eq_zero e
+      subst e
+      decide
+    · intro e f h
+      exact False.elim (h (Fin.ext (by
+        have he := e.isLt
+        have hf := f.isLt
+        change e.val < 1 at he
+        change f.val < 1 at hf
+        omega)))
+
+/-- The two `B`-pairs. -/
+def pathPart : Fin 2 → PresentedDiagram Φ SB
+  | ⟨0, _⟩ => pairPresented
+  | _ => cPairPresented
+
+/-- **The two `B`-pairs, glued by the `a`-link** from `[+a(X), +b(X)]` to
+`[−a(Y), +c(Y)]`: the four-vertex path
+`[−b(0)] — [+a(X), +b(X)] — [−a(Y), +c(Y)] — [−c(1)]` over `A ∪ B`
+(`DiagramGluing`). Its equations ask for `X = 0`, `X = Y` and `Y = 1`, which have
+no solution; that is not formalised for this glued diagram, but `no_class` proves
+that no saturated diagram for `A ∪ B` is correct. -/
+def pathGluing : Gluing Φ SB SAB where
+  mono := fun _ _ h => Or.inr h
+  parts := 2
+  part := pathPart
+  links := 1
+  linkSource := fun _ => 0
+  linkTarget := fun _ => 1
+  sourceVertex := fun _ => ⟨0, by decide⟩
+  targetVertex := fun _ => ⟨0, by decide⟩
+  link := fun _ => aLink SAB SAB_a
+  link_source := fun _ => rfl
+  link_target := fun _ => rfl
+  skeleton_connected := pairGraph_connected
+  ends_free := by
+    intro j b
+    have hj : j = 0 := fin_one_eq_zero j
+    subst hj
+    rintro ⟨⟨fv, hfv⟩, hf⟩
+    cases b
+    all_goals
+      have hfv' : fv = 0 := by
+        change fv < 1 at hfv
+        omega
+      subst hfv'
+      rcases hf with hf | hf
+    · have h := congrArg RayPort.position hf
+      change (1 : Nat) = 0 at h
+      exact absurd h (by decide)
+    · have h := congrArg (fun p => p.vertex.val) hf
+      change (1 : Nat) = 0 at h
+      exact absurd h (by decide)
+    · have h := congrArg RayPort.position hf
+      change (1 : Nat) = 0 at h
+      exact absurd h (by decide)
+    · have h := congrArg (fun p => p.vertex.val) hf
+      change (1 : Nat) = 0 at h
+      exact absurd h (by decide)
+  ends_distinct := by
+    intro j b j' b' h
+    have hj : j = 0 := fin_one_eq_zero j
+    have hj' : j' = 0 := fin_one_eq_zero j'
+    subst hj hj'
+    refine ⟨rfl, ?_⟩
+    cases b <;> cases b' <;> first | rfl | (revert h; decide)
+
+/-- It has the four stars of `Φ`, and three edges. -/
+theorem path_counts : pathGluing.graph.vertexCount = 4 ∧ pathGluing.graph.edgeCount = 3 :=
+  ⟨rfl, rfl⟩
+
+/-- Its vertices carry the four stars, `[+a(X), +b(X)]` and `[−b(0)]` from the first
+pair and `[−a(Y), +c(Y)]` and `[−c(1)]` from the second. -/
+theorem path_labels :
+    pathGluing.homomorphism.vertex (pathGluing.embed ⟨0, by decide⟩ ⟨0, by decide⟩) = 0 ∧
+    pathGluing.homomorphism.vertex (pathGluing.embed ⟨0, by decide⟩ ⟨1, by decide⟩) = 1 ∧
+    pathGluing.homomorphism.vertex (pathGluing.embed ⟨1, by decide⟩ ⟨0, by decide⟩) = 2 ∧
+    pathGluing.homomorphism.vertex (pathGluing.embed ⟨1, by decide⟩ ⟨1, by decide⟩) = 3 :=
+  ⟨pathGluing.label_embed _ _, pathGluing.label_embed _ _, pathGluing.label_embed _ _,
+    pathGluing.label_embed _ _⟩
+
+/-- The `a`-link joins the `+a(X)` of the first pair's first vertex to the `−a(Y)`
+of the second pair's first vertex. -/
+theorem path_link_ports :
+    pathGluing.presentation.leftPort (pathGluing.linkEdge ⟨0, by decide⟩) =
+        ⟨pathGluing.embed ⟨0, by decide⟩ ⟨0, by decide⟩, 0⟩ ∧
+      pathGluing.presentation.rightPort (pathGluing.linkEdge ⟨0, by decide⟩) =
+        ⟨pathGluing.embed ⟨1, by decide⟩ ⟨0, by decide⟩, 0⟩ := by
+  constructor
+  · show (⟨pathGluing.graph.source (pathGluing.linkEdge ⟨0, by decide⟩),
+      (pathGluing.homomorphism.edge (pathGluing.linkEdge ⟨0, by decide⟩)).left.index.val⟩ : RayPort _) = _
+    rw [pathGluing.source_linkEdge, pathGluing.edge_linkEdge]
+    rfl
+  · show (⟨pathGluing.graph.target (pathGluing.linkEdge ⟨0, by decide⟩),
+      (pathGluing.homomorphism.edge (pathGluing.linkEdge ⟨0, by decide⟩)).right.index.val⟩ : RayPort _) = _
+    rw [pathGluing.target_linkEdge, pathGluing.edge_linkEdge]
+    rfl
+
+/-- **It is ray-injective**, as both pairs are. -/
+theorem path_rayInjective : DiagramRayInjective (pathGluing.diagramOver rfl) := by
+  apply pathGluing.rayInjective
+  intro i p e f _ _
+  apply Fin.ext
+  have he := e.isLt
+  have hf := f.isLt
+  have hcount : (pathGluing.part i).presentation.graph.edgeCount = 1 := by
+    rcases fin_two_cases i with rfl | rfl <;> rfl
+  change e.val < (pathGluing.part i).presentation.graph.edgeCount at he
+  change f.val < (pathGluing.part i).presentation.graph.edgeCount at hf
+  omega
 
 end TranscendentalSyntax.SourceStellar.PreExecutionCounterexample

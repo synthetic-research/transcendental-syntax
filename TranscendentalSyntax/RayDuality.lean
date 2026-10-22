@@ -53,6 +53,22 @@ def Dual {σ : Signature} (A : Bool → Nat → Prop)
     Term.subst θ (Term.opposite
       (Term.rename (fun x => 2 * x + 1) s))
 
+/-- A selected colour stays selected in a larger selection. -/
+theorem HasSelectedColour.mono {σ : Signature} {A B : Bool → Nat → Prop}
+    (h : ∀ p f, A p f → B p f) :
+    {t : Term σ} → HasSelectedColour A t → HasSelectedColour B t
+  | .var _, ht => ht
+  | .app (.plain _) _, ⟨i, hi⟩ => ⟨i, HasSelectedColour.mono h hi⟩
+  | .app (.colour p f _) _, ht => by
+      rcases ht with hp | ⟨i, hi⟩
+      · exact Or.inl (h p f hp)
+      · exact Or.inr ⟨i, HasSelectedColour.mono h hi⟩
+
+/-- **A link for a selection is a link for any larger one.** -/
+theorem Dual.mono {σ : Signature} {A B : Bool → Nat → Prop} (h : ∀ p f, A p f → B p f)
+    {r s : Term σ} (hd : Dual A r s) : Dual B r s :=
+  ⟨HasSelectedColour.mono h hd.1, HasSelectedColour.mono h hd.2.1, hd.2.2⟩
+
 namespace Term
 
 theorem subst_rename {σ : Signature} (t : Term σ)
