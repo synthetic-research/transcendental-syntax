@@ -1,10 +1,12 @@
 import Calibration.PreExecutionCounterexample
 import TranscendentalSyntax.PartialExecutionContraction
+import TranscendentalSyntax.PartialExecutionRoundTrip
 
 /-!
 # Contracting into an execution
 
-Calibrations of `PartialExecutionContraction` (#135, gate 5, core part 4c).
+Calibrations of `PartialExecutionContraction` and `PartialExecutionRoundTrip` (#135,
+gate 5, core parts 4c and 4d).
 
 **Nothing executed first.** On #180's constellation
 `Φ = [+a(X), +b(X)] + [−b(0)] + [−a(Y), +c(Y)] + [−c(1)]`, which is objective
@@ -29,7 +31,11 @@ Calibrations of `PartialExecutionContraction` (#135, gate 5, core part 4c).
 - so its contraction has two vertices and one edge (`pathContraction_counts`),
   from the part of the `B`-pair to that of `[−a(Z)]`, at the ports of `+a(X)` and
   `−a(Z)` (`pathContraction_edge`), and it is correct and saturated
-  (`pathContraction_correct_saturated`).
+  (`pathContraction_correct_saturated`);
+- expanding the contraction gives the path back, up to isomorphism
+  (`pathRoundTrip`), so in its class (`pathRoundTrip_class`): the isomorphism sends
+  the expansion's one link to the `a`-link (`pathRoundTrip_link`), and the vertex of
+  the part of `[−a(Z)]` to `[−a(Z)]` (`pathRoundTrip_vertexNegA`).
 
 The rays of the execution at the edge's ends depend on the chosen variants of the
 stars of `Ex_B(Φ)`, so the positions there are not computed.
@@ -514,5 +520,47 @@ theorem pathContraction_correct_saturated :
         contraction_rayInjective hMGU path_hypotheses⟩ :
           RayInjectiveDiagram _ (fun p f => SA p f ∨ Sb p f)) :=
   ⟨contraction_correct hMGU path_hypotheses, contraction_saturated hMGU path_hypotheses⟩
+
+/-! ### The round trip -/
+
+/-- **Expanding the contraction of the path gives the path back**, up to isomorphism
+(`expansionContractionIsomorphism`). -/
+noncomputable def pathRoundTrip :
+    DiagramOverIsomorphism (expandedDiagram hMGU (contraction hMGU path_hypotheses)
+      (contraction_rayInjective hMGU path_hypotheses)) (presentedDiagramOver pathPresented) :=
+  expansionContractionIsomorphism hMGU path_hypotheses
+
+/-- **So the path is in the class of the expansion of its contraction.** -/
+theorem pathRoundTrip_class :
+    sourceDiagramOf (expandedDiagram hMGU (contraction hMGU path_hypotheses)
+      (contraction_rayInjective hMGU path_hypotheses)) =
+      sourceDiagramOf (presentedDiagramOver pathPresented) :=
+  sourceDiagram_eq_of_iso (pathRoundTrip hMGU)
+
+/-- **The round trip sends the expansion's one link to the `a`-link**, edge `1`
+(`expansionContractionIsomorphism_linkEdge`). -/
+theorem pathRoundTrip_link (j : Fin ((presentedDiagramOver pathPresented).links Sb).length) :
+    (pathRoundTrip hMGU).edge.forward ((contractionExpansion hMGU path_hypotheses).linkEdge j) =
+      1 :=
+  (expansionContractionIsomorphism_linkEdge hMGU path_hypotheses j).trans (path_linkAt j)
+
+/-- **And the vertex of the part of `[−a(Z)]` to vertex `2`, `[−a(Z)]`**, whatever the
+part's isomorphism: that part has no other vertex
+(`expansionContractionIsomorphism_embed`). -/
+theorem pathRoundTrip_vertexNegA
+    (a : Fin ((contractionExpansion hMGU path_hypotheses).vertexCount
+      ((presentedDiagramOver pathPresented).partOf Sb 2))) :
+    (pathRoundTrip hMGU).vertex.forward ((contractionExpansion hMGU path_hypotheses).embed
+      ((presentedDiagramOver pathPresented).partOf Sb 2) a) = 2 := by
+  have only : ∀ v : Fin (presentedDiagramOver pathPresented).diagram.presentation.graph.vertexCount,
+      (presentedDiagramOver pathPresented).partOf Sb v =
+        (presentedDiagramOver pathPresented).partOf Sb 2 → v = 2 := by
+    intro v hv
+    rcases fin_three_cases v with rfl | rfl | rfl
+    · exact absurd hv.symm component_two
+    · exact absurd (component_one.symm.trans hv).symm component_two
+    · rfl
+  exact (expansionContractionIsomorphism_embed hMGU path_hypotheses _ a).trans
+    (only _ ((presentedDiagramOver pathPresented).partOf_partVertex _ _))
 
 end TranscendentalSyntax.SourceStellar.PartialContractionExamples
