@@ -13,8 +13,9 @@ constant `g` keeps the test's terms apart from the vehicle's, so that the cut st
 `[−c.p_{e⃖}(X), −c.p_{e⃗}(X)]` link to the test's rays `+c.p_v(g·X)` as to the
 vehicle's `+c.p_v(X)`.
 
-**The test** (`ProofStructure.test?`) has, for a switching given as one choice per
-par link (`true` for the right premise, as in `ProofStructure.switching`):
+**The test** (`ProofStructure.test?`) has, for a switching given as exactly one
+choice per par link (`true` for the right premise, as in `ProofStructure.switching`;
+any other number of choices gives `none`, `ProofStructure.test?_eq_none_of_length_ne`):
 - for each atom `v`, the star `[−t.addr_S(v, X), +c.p_v(g·X)]`
   (`ProofStructure.atomTestStar?`), when `v` has an address;
 - for each tensor link `v = u ⊗ w`, the star `[−c.p_u(g·X), −c.p_w(g·X), +c.p_v(g·X)]`
@@ -33,7 +34,8 @@ by *links* instead, which the proof of Lemma 4.28 notes is equivalent: the atoms
 in the order of the axioms, each axiom's two ends in turn, then the tensor links,
 the par links (each giving two stars), the conclusions and the cuts. In a
 well-formed structure each live position is the conclusion of exactly one link,
-so the two listings differ only by reindexing. Def 4.27 writes `out(e) = {u, w}`
+so the two listings should differ only by reindexing; that is not proved here.
+Def 4.27 writes `out(e) = {u, w}`
 for the two premises of a tensor or par link; Def 4.23 and the proof of Lemma 4.28
 make the premises `in(e)`, which is how `u` and `w` are read here. The address
 ray `−addr_S(v, X)` is coloured `−t`, as the proof of Prop 5.7 writes it
@@ -102,15 +104,24 @@ def parTestStars (l : BinaryLink n) (right : Bool) : List (RawStar signature) :=
 def conclusionTestStar (v : Fin n) : RawStar signature :=
   binaryStar (coloured false (located v gX)) (located v X)
 
-/-- **The test** `Φ_S^{test(ϕ)}` of a switching (ES2022 Def 4.27), given as one
-choice per par link, `true` for the right premise, as in `switching`: the atoms'
-stars, in the order of the axioms, then the tensor links', the par links', the
-conclusions' and the cuts', when every atom has an address. -/
+/-- **The test** `Φ_S^{test(ϕ)}` of a switching (ES2022 Def 4.27), given as exactly
+one choice per par link, `true` for the right premise, as in `switching`: the
+atoms' stars, in the order of the axioms, then the tensor links', the par links',
+the conclusions' and the cuts', when every atom has an address. With fewer or more
+choices than par links it is `none`, rather than a test with par stars missing. -/
 def test? (p : ProofStructure n) (choices : List Bool) : Option (RawConstellation signature) :=
-  ((p.axioms.flatMap fun e => [e.1, e.2]).mapM p.atomTestStar?).map fun atoms =>
-    RawConstellation.ofList (atoms ++ p.tensors.map tensorTestStar ++
-      (p.pars.zip choices).flatMap (fun lc => parTestStars lc.1 lc.2) ++
-      p.conclusions.map conclusionTestStar ++ p.cuts.map cutStar)
+  if choices.length = p.pars.length then
+    ((p.axioms.flatMap fun e => [e.1, e.2]).mapM p.atomTestStar?).map fun atoms =>
+      RawConstellation.ofList (atoms ++ p.tensors.map tensorTestStar ++
+        (p.pars.zip choices).flatMap (fun lc => parTestStars lc.1 lc.2) ++
+        p.conclusions.map conclusionTestStar ++ p.cuts.map cutStar)
+  else none
+
+/-- **A test needs exactly one choice per par link.** -/
+theorem test?_eq_none_of_length_ne {p : ProofStructure n} {choices : List Bool}
+    (h : choices.length ≠ p.pars.length) : p.test? choices = none := by
+  unfold test?
+  simp [h]
 
 /-- **The vehicle the tests face**, `+t.Φ^ax_S` (ES2022 §4.3; Def 4.17 with Def
 4.16's full colouration by `t`). -/
@@ -326,6 +337,8 @@ theorem test?_testStar {p : ProofStructure n} {choices : List Bool}
     {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
     ∃ L : List (RawStar signature), Φ = RawConstellation.ofList L ∧ ∀ s ∈ L, TestStar s := by
   unfold test? at h
+  split at h
+  case isFalse => simp at h
   cases hm : (p.axioms.flatMap fun e => [e.1, e.2]).mapM p.atomTestStar? with
   | none => simp [hm] at h
   | some atoms =>

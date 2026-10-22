@@ -106,6 +106,13 @@ theorem example420_test_right :
         unaryStar (cRay false (1 : Fin 9)),
         binaryStar (cRay false (2 : Fin 9)) (cRay true (7 : Fin 9))] ++ rest420)) := rfl
 
+/-- **An incomplete switching gives no test**: Example 4.20 has one par link, so with
+no choice for it `test?` is `none`, not a test without par stars. -/
+theorem example420_test_missing : example420.test? [] = none := rfl
+
+/-- **Nor does a surplus choice**: Figure 29's structure has no par link. -/
+theorem figure29_test_surplus : figure29.test? [true] = none := rfl
+
 /-- **The facts of `ProofStructureTests`, on Example 4.20**: for each switching, the
 test is objective and gives the same links for `{±c} ∪ {±t}` as for `{±c}`, and the
 vehicle it faces is objective with no ray coloured `c`. -/
