@@ -22,6 +22,13 @@ actualisation. Unlike a bare existential solution, a principal unifier
 (`PrincipalUnification`) requires that *every* other solution factor
 through it. The declarations `fusionRemainder` and `afterFusion` keep
 ES2022's word.
+
+Principal solutions also compose by sub-families
+(`PrincipalFamilySolution.compose`): solving part of a problem first and the
+rest, with that solution substituted, afterwards gives a principal solution of
+the whole, and the whole is solvable exactly when the rest is
+(`PrincipalFamilySolution.solvable_sum_iff`). This is what actualising a diagram
+in stages needs (#135, gate 5).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -164,5 +171,90 @@ def ScopedEquation.PrincipalFamilySolution.afterFusion
             (ScopedTerm.subst r.substitution (u.substitution v x)) :=
         (ScopedTerm.subst_comp r.substitution ν
           (u.substitution v x)).symm
+
+/-- **Principal solutions compose.** A principal solution `u` of one sub-family,
+then a principal solution `r` of the other sub-family with `u` substituted, give
+the principal solution `r ∘ u` of the two together. This generalises
+`afterFusion` from one equation to a sub-family: solving part of a problem first
+and the rest afterwards is solving it at once. -/
+def ScopedEquation.PrincipalFamilySolution.compose
+    {σ : Signature} {ι κ₁ κ₂ : Type}
+    {P₁ : κ₁ → ScopedEquation σ ι} {P₂ : κ₂ → ScopedEquation σ ι}
+    (u : ScopedEquation.PrincipalFamilySolution P₁)
+    (r : ScopedEquation.PrincipalFamilySolution
+      (fun e => (P₂ e).substitute u.substitution)) :
+    ScopedEquation.PrincipalFamilySolution (Sum.elim P₁ P₂) where
+  substitution := fun v x => ScopedTerm.subst r.substitution (u.substitution v x)
+  solves := by
+    intro e
+    cases e with
+    | inl e =>
+        have h := congrArg (ScopedTerm.subst r.substitution) (u.solves e)
+        change ScopedTerm.subst r.substitution (ScopedTerm.subst u.substitution (P₁ e).lhs) =
+          ScopedTerm.subst r.substitution (ScopedTerm.subst u.substitution (P₁ e).rhs) at h
+        rw [ScopedTerm.subst_comp, ScopedTerm.subst_comp] at h
+        exact h
+    | inr e =>
+        have h := r.solves e
+        change ScopedTerm.subst r.substitution (ScopedTerm.subst u.substitution (P₂ e).lhs) =
+          ScopedTerm.subst r.substitution (ScopedTerm.subst u.substitution (P₂ e).rhs) at h
+        rw [ScopedTerm.subst_comp, ScopedTerm.subst_comp] at h
+        exact h
+  principal := by
+    intro η hη
+    obtain ⟨μ, hfactor⟩ := u.principal η (fun e => hη (.inl e))
+    have hf : (fun v x => ScopedTerm.subst μ (u.substitution v x)) = η := by
+      funext v x
+      exact (hfactor v x).symm
+    have hμsolves : ∀ e, ScopedEquation.Satisfied μ ((P₂ e).substitute u.substitution) := by
+      intro e
+      change ScopedTerm.subst μ (ScopedTerm.subst u.substitution (P₂ e).lhs) =
+        ScopedTerm.subst μ (ScopedTerm.subst u.substitution (P₂ e).rhs)
+      rw [ScopedTerm.subst_comp, ScopedTerm.subst_comp, hf]
+      exact hη (.inr e)
+    obtain ⟨ν, hν⟩ := r.principal μ hμsolves
+    refine ⟨ν, fun v x => ?_⟩
+    have hμ : μ = fun v x => ScopedTerm.subst ν (r.substitution v x) := by
+      funext v x
+      exact hν v x
+    rw [hfactor v x, hμ]
+    exact (ScopedTerm.subst_comp r.substitution ν (u.substitution v x)).symm
+
+/-- **Solving in stages is solving at once**: the two sub-families together are
+solvable exactly when the first is solvable by its principal solution's
+instances and the second, with that solution substituted, is solvable. -/
+theorem ScopedEquation.PrincipalFamilySolution.solvable_sum_iff
+    {σ : Signature} {ι κ₁ κ₂ : Type}
+    {P₁ : κ₁ → ScopedEquation σ ι} {P₂ : κ₂ → ScopedEquation σ ι}
+    (u : ScopedEquation.PrincipalFamilySolution P₁) :
+    (∃ η : ι → Nat → ScopedTerm σ ι, ∀ e, ScopedEquation.Satisfied η (Sum.elim P₁ P₂ e)) ↔
+      ∃ μ : ι → Nat → ScopedTerm σ ι,
+        ∀ e, ScopedEquation.Satisfied μ ((P₂ e).substitute u.substitution) := by
+  constructor
+  · rintro ⟨η, hη⟩
+    obtain ⟨μ, hfactor⟩ := u.principal η (fun e => hη (.inl e))
+    have hf : (fun v x => ScopedTerm.subst μ (u.substitution v x)) = η := by
+      funext v x
+      exact (hfactor v x).symm
+    refine ⟨μ, fun e => ?_⟩
+    change ScopedTerm.subst μ (ScopedTerm.subst u.substitution (P₂ e).lhs) =
+      ScopedTerm.subst μ (ScopedTerm.subst u.substitution (P₂ e).rhs)
+    rw [ScopedTerm.subst_comp, ScopedTerm.subst_comp, hf]
+    exact hη (.inr e)
+  · rintro ⟨μ, hμ⟩
+    refine ⟨fun v x => ScopedTerm.subst μ (u.substitution v x), fun e => ?_⟩
+    cases e with
+    | inl e =>
+        have h := congrArg (ScopedTerm.subst μ) (u.solves e)
+        change ScopedTerm.subst μ (ScopedTerm.subst u.substitution (P₁ e).lhs) =
+          ScopedTerm.subst μ (ScopedTerm.subst u.substitution (P₁ e).rhs) at h
+        rw [ScopedTerm.subst_comp, ScopedTerm.subst_comp] at h
+        exact h
+    | inr e =>
+        have h := hμ e
+        change ScopedTerm.subst μ (ScopedTerm.subst u.substitution (P₂ e).lhs) =
+          ScopedTerm.subst μ (ScopedTerm.subst u.substitution (P₂ e).rhs) at h
+        rw [ScopedTerm.subst_comp, ScopedTerm.subst_comp] at h
+        exact h
 
 end TranscendentalSyntax.SourceStellar
