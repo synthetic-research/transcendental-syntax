@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ExecutedColours
+import TranscendentalSyntax.PartialExecutionFragment
 import TranscendentalSyntax.ExecutionConstellation
 import TranscendentalSyntax.ObjectiveFragment
 
@@ -55,7 +55,8 @@ Two instances:
   Lemma 3.17 with `Φ′ = ∅` holds (`lemma3_17_instance`). The rays carry their
   colours inside the plain symbol `f`. Def 2.2 allows such internal colours,
   but the paper says right after it (p. 9) that it only uses rays with colours
-  as prefix, `c(t₁, …, tₙ)` with uncoloured `tᵢ` (`PrefixRay`).
+  as prefix, `c(t₁, …, tₙ)` with uncoloured `tᵢ` (`PrefixRay`, in
+  `PartialExecutionFragment`).
 - **Prefix rays**, with selections not closed under `op`: `Prefix.Φ =
   [+a(X)] + [−a(Y)]`, whose rays are prefix rays (`Prefix.prefixRays`), with
   `A = {+a}` and `B = {−a}`. Def 2.1 makes colours signed, `+f` and `−f` with
@@ -69,9 +70,9 @@ Two instances:
 
 With selections closed under `op`, prefix rays have no mixed link: a link for
 `A ∪ B` between prefix rays joins `c(…)` and `op(c)(…)`, so it is a link for `A`
-or for `B` (`prefix_dual_union`). So within the prefix-only fragment, with such
-selections, this obstruction disappears; whether Thm 3.18 then holds is not
-formalised here.
+or for `B` (`prefix_dual_union`, in `PartialExecutionFragment`). So within the
+prefix-only fragment, with such selections, this obstruction disappears; whether
+Thm 3.18 then holds is not formalised here.
 
 On prefix rays, `Dual`'s condition is the one thesis §49.10 uses, that all
 colours of both rays lie in the selection: each ray has one colour. So the
@@ -1003,38 +1004,6 @@ theorem proof_step_fails (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUEx
       (rayInjectiveExecutionRaw hMGU (rayInjectiveExecutionRaw hMGU Φ SB) SAB)
       (rayInjectiveExecutionRaw hMGU (rayInjectiveExecutionRaw hMGU Φ SB) SA) :=
   TwoStars.proof_step_fails not_dual_SA not_dual_SB dual_SAB pair_correct hMGU
-
-/-! ## The prefix-only fragment -/
-
-/-- A ray of the prefix-only fragment, which ES2022 says after Def 2.2 (p. 9) is
-the only one it uses: a coloured head over uncoloured arguments. -/
-def PrefixRay {τ : Signature} (r : Term τ) : Prop :=
-  ∃ (p : Bool) (f : Nat) (hf : τ.colourable f) (args : Fin (τ.arity f) → Term τ),
-    r = .app (.colour p f hf) args ∧ ∀ i, PlainTerm (args i)
-
-/-- **With selections closed under `op`, prefix rays have no mixed link**: a
-link for `A ∪ B` between prefix rays joins `c(…)` and `op(c)(…)`, so it is a
-link for `A` or for `B`. -/
-theorem prefix_dual_union {τ : Signature} {A B : Bool → Nat → Prop}
-    (hA : ∀ p f, A p f → A (!p) f) (hB : ∀ p f, B p f → B (!p) f)
-    {r s : Term τ} (hr : PrefixRay r) (hs : PrefixRay s)
-    (h : Dual (fun p f => A p f ∨ B p f) r s) : Dual A r s ∨ Dual B r s := by
-  obtain ⟨p, f, hf, u, rfl, hu⟩ := hr
-  obtain ⟨q, g, hg, v, rfl, -⟩ := hs
-  obtain ⟨hcr, -, θ, heq⟩ := h
-  have hhead := heq
-  injection hhead with hhead
-  injection hhead with hpq hfg
-  subst hfg
-  have hq : q = !p := by rw [hpq, Bool.not_not]
-  subst hq
-  have hrc : A p f ∨ B p f := by
-    rcases hcr with hc | ⟨i, hi⟩
-    · exact hc
-    · exact (PlainTerm.not_hasSelectedColour (hu i) hi).elim
-  rcases hrc with ha | hb
-  · exact Or.inl ⟨Or.inl ha, Or.inl (hA p f ha), θ, heq⟩
-  · exact Or.inr ⟨Or.inl hb, Or.inl (hB p f hb), θ, heq⟩
 
 /-! ## Prefix rays: `[+a(X)] + [−a(Y)]` -/
 

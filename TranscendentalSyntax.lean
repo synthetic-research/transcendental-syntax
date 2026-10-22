@@ -59,3 +59,4 @@ import TranscendentalSyntax.DiagramGluing
 import TranscendentalSyntax.ExecutionConstellation
 import TranscendentalSyntax.ExecutedColours
 import TranscendentalSyntax.ExecutionIdempotence
+import TranscendentalSyntax.PartialExecutionFragment

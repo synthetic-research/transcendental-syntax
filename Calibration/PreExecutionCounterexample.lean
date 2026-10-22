@@ -1,5 +1,6 @@
 import TranscendentalSyntax.DiagramGluing
 import TranscendentalSyntax.ExecutionIdempotence
+import TranscendentalSyntax.PartialExecutionFragment
 
 /-!
 # ES2022 Lemma 3.17 and Thm 3.18 fail inside the head-coloured fragment
@@ -39,6 +40,10 @@ with `A = {a}` and `B = {b, c}`, disjoint (`SA_SB_disjoint`):
   of `Ex_{A∪B}(Φ)` (`lemma3_17_fails`), and nor is `Ex_A(Ex_B(Φ))`
   (`theorem3_18_fails`). Equal constellations are equivalent presentations, so
   they differ as constellations too.
+- **The hypotheses of the repair proposed on #135.** The example is in the
+  fragment (`objective`, `selections_opClosed`) but not separated
+  (`not_separated`): `X` occurs in `+a(X)` and in `+b(X)`. With `+b(Y)` instead,
+  `[+a(X), +b(Y)] + [−b(0)]` is separated (`separated`).
 
 Where the printed proofs break: the proof of Lemma 3.17 (and of the thesis's
 Lemma 64.9) expands each star of `Ex_B(Φ)` back into its producing diagram
@@ -926,6 +931,120 @@ theorem theorem3_18_fails (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUE
       (rayInjectiveExecutionRaw hMGU (rayInjectiveExecutionRaw hMGU Φ SB) SA)
       (rayInjectiveExecutionRaw hMGU Φ SAB) :=
   not_equivalent hMGU SA
+
+/-! ## The hypotheses of the repair -/
+
+private theorem rename_identity :
+    renameRawConstellation (fun _ => VariablePermutation.identity) Φ = Φ := by
+  funext i
+  unfold renameRawConstellation
+  cases Φ i with
+  | none => rfl
+  | some s =>
+      change some ⟨s.1, renameStar id s.2⟩ = some s
+      congr 1
+      exact Sigma.ext rfl (heq_of_eq (funext fun k => Term.rename_id (s.2 k)))
+
+private theorem plain_zero : PlainTerm zero :=
+  PlainTerm.app (σ := σ) 0 Fin.elim0 fun i => (i : Fin 0).elim0
+
+private theorem plain_one : PlainTerm one :=
+  PlainTerm.app (σ := σ) 1 Fin.elim0 fun i => (i : Fin 0).elim0
+
+private theorem baseRay_objective {i k : Nat} (h : RayKind i k) : ObjectiveRay (baseRay i k) := by
+  rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact .inr ⟨true, 2, Or.inl rfl, fun _ => .var 0, rfl, fun _ => .var 0⟩
+  · exact .inr ⟨true, 3, Or.inr (Or.inl rfl), fun _ => .var 0, rfl, fun _ => .var 0⟩
+  · exact .inr ⟨false, 3, Or.inr (Or.inl rfl), fun _ => zero, rfl, fun _ => plain_zero⟩
+  · exact .inr ⟨false, 2, Or.inl rfl, fun _ => .var 0, rfl, fun _ => .var 0⟩
+  · exact .inr ⟨true, 4, Or.inr (Or.inr rfl), fun _ => .var 0, rfl, fun _ => .var 0⟩
+  · exact .inr ⟨false, 4, Or.inr (Or.inr rfl), fun _ => one, rfl, fun _ => plain_one⟩
+
+/-- **The example is in the fragment**: every ray is a colour applied to an
+uncoloured argument. -/
+theorem objective : Φ.Objective := by
+  intro i r
+  obtain ⟨hk, hv⟩ := ray_cases rename_identity r
+  rw [hv]
+  exact (baseRay_objective hk).rename _
+
+/-- **It is not separated** (H1 fails): `X` occurs in `+a(X)` and in `+b(X)`, two
+rays of one star, with colours in `A` and in `B`. -/
+theorem not_separated : ¬ Φ.Separated SA SB :=
+  fun h => h rayAPos rayBPos 0 (Or.inl rfl) (Or.inl (Or.inl rfl)) ⟨⟨0, by decide⟩, rfl⟩
+    ⟨⟨0, by decide⟩, rfl⟩
+
+/-- `[+a(X), +b(Y)]`. -/
+def starSep : Star σ 2 := fun j => if j.val = 0 then colA true (.var 0) else colB true (.var 1)
+
+/-- `[+a(X), +b(Y)] + [−b(0)]`: the example with `+b(Y)` for `+b(X)`. -/
+def Φsep : RawConstellation σ := fun i =>
+  if i = 0 then some ⟨2, starSep⟩ else if i = 1 then some ⟨1, starB⟩ else none
+
+private theorem sep_ray {i : Nat} (r : IndexedRay Φsep i) :
+    (i = 0 ∧ r.value = colA true (.var 0)) ∨ (i = 0 ∧ r.value = colB true (.var 1)) ∨
+      (i = 1 ∧ r.value = colB false zero) := by
+  have hlt := r.index.isLt
+  by_cases h0 : i = 0
+  · subst i
+    have hs : Φsep 0 = some ⟨2, starSep⟩ := rfl
+    have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+    have hb : r.index.val < 2 := by omega
+    let s : IndexedRay Φsep 0 := { count := 2, star := starSep, found := hs, index := ⟨r.index.val, hb⟩ }
+    rw [IndexedRay.value_eq_of_position r s rfl]
+    by_cases hz : r.index.val = 0
+    · refine .inl ⟨rfl, ?_⟩
+      change starSep ⟨r.index.val, hb⟩ = _
+      simp only [starSep, hz]
+      rfl
+    · refine .inr (.inl ⟨rfl, ?_⟩)
+      change starSep ⟨r.index.val, hb⟩ = _
+      simp only [starSep, hz]
+      rfl
+  · by_cases h1 : i = 1
+    · subst i
+      have hs : Φsep 1 = some ⟨1, starB⟩ := rfl
+      have hc : r.count = 1 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+      let s : IndexedRay Φsep 1 := { count := 1, star := starB, found := hs, index := 0 }
+      refine .inr (.inr ⟨rfl, ?_⟩)
+      rw [IndexedRay.value_eq_of_position r s (by simp [s]; omega)]
+      rfl
+    · have hn : Φsep i = none := by simp [Φsep, h0, h1]
+      have hf := r.found
+      rw [hn] at hf
+      cases hf
+
+/-- **With `+b(Y)`, it is separated** (H1 holds): the only ray with a colour in `A`
+is `+a(X)`, and the only ones with a colour in `B` are `+b(Y)` and `−b(0)`. -/
+theorem separated : Φsep.Separated SA SB := by
+  intro i r s x hA hB hr hs
+  rcases sep_ray r with ⟨rfl, hrv⟩ | ⟨rfl, hrv⟩ | ⟨rfl, hrv⟩
+  · rw [hrv] at hr
+    obtain ⟨_, hx⟩ := hr
+    change 0 = x at hx
+    subst hx
+    rcases sep_ray s with ⟨-, hsv⟩ | ⟨-, hsv⟩ | ⟨h, -⟩
+    · rw [hsv] at hB
+      rcases hB with hb | ⟨_, hb⟩
+      · change (2 = 3 ∨ 2 = 4) at hb
+        omega
+      · exact hb
+    · rw [hsv] at hs
+      obtain ⟨_, hx⟩ := hs
+      change 1 = 0 at hx
+      omega
+    · omega
+  · rw [hrv] at hA
+    rcases hA with ha | ⟨_, ha⟩
+    · change 3 = 2 at ha
+      omega
+    · exact ha
+  · rw [hrv] at hA
+    rcases hA with ha | ⟨_, ha⟩
+    · change 3 = 2 at ha
+      omega
+    · obtain ⟨i, _⟩ := ha
+      exact Fin.elim0 i
 
 /-! ## The two `B`-pairs, glued -/
 
