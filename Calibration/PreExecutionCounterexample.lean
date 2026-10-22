@@ -1,4 +1,4 @@
-import TranscendentalSyntax.ExecutionConstellation
+import TranscendentalSyntax.ExecutionIdempotence
 
 /-!
 # ES2022 Lemma 3.17 and Thm 3.18 fail inside the head-coloured fragment
@@ -881,72 +881,6 @@ theorem executionB_no_link (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGU
     (S : Bool → Nat → Prop) (e : DependencyEdge (rayInjectiveExecutionRaw hMGU Φ SB) S) : False :=
   not_dual_ground (executionB_ray hMGU e.left) (executionB_ray hMGU e.right) e.dual
 
-/-! ## Over a constellation with no link, every star is a class -/
-
-section Single
-
-variable {S : Bool → Nat → Prop} {R : RawConstellation σ}
-
-/-- The one-vertex diagram on the occurrence `i` of `R`. -/
-def singlePresented (S : Bool → Nat → Prop) (R : RawConstellation σ) (i : Nat)
-    (hi : (R i).isSome) : PresentedDiagram R S where
-  presentation :=
-    { graph := ⟨1, 0, Fin.elim0, Fin.elim0⟩
-      map :=
-        { vertex := fun _ => i
-          vertexDefined := fun _ => hi
-          edge := Fin.elim0
-          preservesSource := fun f => Fin.elim0 f
-          preservesTarget := fun f => Fin.elim0 f } }
-  connected := FiniteMultigraph.singleton_connected
-  rayLinksSimple := ⟨fun f => Fin.elim0 f, fun f => Fin.elim0 f⟩
-
-/-- The one-vertex diagram on the occurrence `i` of `R`. -/
-def single (S : Bool → Nat → Prop) (R : RawConstellation σ) (i : Nat) (hi : (R i).isSome) :
-    DiagramOver (quotientOfRaw R) S :=
-  presentedDiagramOver (singlePresented S R i hi)
-
-theorem single_rayInjective (i : Nat) (hi : (R i).isSome) :
-    DiagramRayInjective (single S R i hi) :=
-  fun _ f => Fin.elim0 f
-
-theorem single_correct (i : Nat) (hi : (R i).isSome) : (single S R i hi).correct2022 :=
-  ⟨fun v x => .var v x, fun f => Fin.elim0 f⟩
-
-/-- With no link in `R`, no diagram over it has an edge. -/
-private theorem no_edge_of (hno : DependencyEdge R S → False)
-    (ε : DiagramOver (quotientOfRaw R) S) (d : DependencyEdge ε.raw S) : False := by
-  obtain ⟨ρ, hρ⟩ := (quotientOfRaw_eq_iff_renaming R ε.raw).mp ε.identifies.symm
-  have d' : DependencyEdge (renameRawConstellation ρ R) S := by
-    rw [hρ]
-    exact d
-  exact hno (DependencyEdge.unrename R S ρ d')
-
-/-- **With no link in `R`, a one-vertex diagram is saturated**: an extension has
-no edge, so it is the same vertex. -/
-theorem single_saturated (hno : DependencyEdge R S → False) (i : Nat) (hi : (R i).isSome) :
-    RayInjectiveSaturated
-      (⟨sourceDiagramOf (single S R i hi), single_rayInjective i hi⟩ :
-        RayInjectiveDiagram (quotientOfRaw R) S) := by
-  intro e hext
-  have hextCopy := hext
-  obtain ⟨_, ε, _, he, _⟩ := hext
-  obtain ⟨f⟩ := sourceExtension_all_presentations hextCopy (single S R i hi) ε rfl he
-  obtain ⟨iso⟩ := incidence_complete_embedding_is_iso f
-    (fun _ g _ => (no_edge_of hno ε (ε.diagram.presentation.map.edge g)).elim)
-    (fun _ g _ => (no_edge_of hno ε (ε.diagram.presentation.map.edge g)).elim)
-  change SourceExtension e.val (sourceDiagramOf (single S R i hi))
-  rw [← he, ← sourceDiagram_eq_of_iso iso]
-  exact sourceExtension_refl _
-
-/-- The class of the one-vertex diagram on `i`. -/
-def singleClass (hno : DependencyEdge R S → False) (i : Nat) (hi : (R i).isSome) :
-    RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S :=
-  ⟨⟨sourceDiagramOf (single S R i hi), single_rayInjective i hi⟩, single_saturated hno i hi,
-    single_correct i hi⟩
-
-end Single
-
 /-! ## Pre-execution and confluence fail -/
 
 /-- The occurrence of `Ex_B(Φ)` for the class of `[+a(X), +b(X)]` linked to
@@ -957,13 +891,13 @@ noncomputable def pairOccurrence
   (rayInjectiveExecutionRaw_occurrences hMGU).backward pairClass
 
 /-- **After `Ex_B`, executing for any colours leaves an occurrence**: `Ex_B(Φ)`
-has no link, so its star at `pairOccurrence` is a class on its own. -/
+has no link, so its star at `pairOccurrence` is a class on its own
+(`RayInjectiveCorrectSaturatedDiagram.single`, #179). -/
 theorem execution_after_B_nonempty
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) (S : Bool → Nat → Prop) :
     Nonempty (rayInjectiveExecutionRaw hMGU (rayInjectiveExecutionRaw hMGU Φ SB) S).Occurrence :=
   ⟨(rayInjectiveExecutionRaw_occurrences hMGU).backward
-    (singleClass (executionB_no_link hMGU S) (pairOccurrence hMGU).val
-      (pairOccurrence hMGU).property)⟩
+    (RayInjectiveCorrectSaturatedDiagram.single (executionB_no_link hMGU S) (pairOccurrence hMGU))⟩
 
 /-- An equivalence of presentations would carry that occurrence to one of
 `Ex_{A∪B}(Φ)`, which has none. -/
