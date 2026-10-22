@@ -22,7 +22,10 @@ The constellation is `Φ = [+b(x), −b(x), +a(y)] + [−a(z), d(z)] + [−a(z),
   `Φ` is separated (H1, `separated`), as `x` and `y` are different variables; and it is
   normalising for `B` (H2, `normalising`): `[+b(x), −b(x), +a(y)]` lies in the 2-cycle
   `C`, two copies with each `+b(x)` linked to the other's `−b(x)` (`cycleClass`), and
-  the other two stars are classes on their own (`singleClass`).
+  the other two stars are classes on their own (`singleClass`). Under `hMGU` it is
+  normalising for `A` too (`normalising_SA`), through the class of `D` below, which
+  has a vertex at every star; so H2 holds for both selections, as #191's
+  `rayInjectiveExecutionEntries_confluence` asks.
 - **The stars of `Ex_B(Φ)`.** The star at an occurrence is a variant of its class's
   output, so its positions are the free ports of a representative and each ray is a
   renamed plain instance of the free ray there (`posOf`, `posOf_ray`, from #186's
@@ -61,7 +64,7 @@ Scope: ES2022's execution (Def 2.27) on ray-injective diagrams (ES2020 Def 18), 
 family indexed by correct saturated classes (thesis §52.3), placed in a constellation by
 `rayInjectiveExecutionRaw` (#135, gate 4), for every `hMGU`. So ES2022 Lemma 3.17 with
 `Φ′ = ∅` and thesis Lemma 64.9 fail in this reading even in the fragment and under H1
-and H2, and so do ES2022 Thm 3.18's and thesis Thm 64.10's
+and H2 for both selections, and so do ES2022 Thm 3.18's and thesis Thm 64.10's
 `Ex_A(Ex_B(Φ)) = Ex_{A∪B}(Φ)`. The reading with equal entries counted once, ES2022 Def 2.27's
 `{⇓δ | δ ∈ CSatDiags_A(Φ)}` and #135's target, is not refuted here: both sides have an
 occurrence with one `d`-ray and one `e`-ray. Counted: at least two such occurrences of
@@ -2012,6 +2015,36 @@ theorem expansionClass_not_injective :
       (delta_rayInjective (posC_ne hMGU).symm)]
   exact (expandedClass_delta hMGU (posC_ne hMGU) (posC_cases hMGU)).trans
     (expandedClass_delta hMGU (posC_ne hMGU).symm fun k => (posC_cases hMGU k).symm).symm
+
+include hMGU in
+/-- **`Φ` is normalising for `A` too**, so it meets H2 for both selections, as #191's
+`rayInjectiveExecutionEntries_confluence` asks: the class of `D`, the expansion of
+`Δ₁`, is correct and saturated for `A ∪ B` and has a vertex at every star of `Φ`, so
+each star lies in its part for `A`
+(`RawConstellation.Normalising.of_contractionHypotheses_swap`). -/
+theorem normalising_SA : Φ.Normalising SA := by
+  let X := expansionClass hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint separated
+    normalising (deltaOne hMGU)
+  have hX : X.val.val = sourceDiagramOf cycleDEOver := by
+    rw [expansionClass_eq hMGU objective SA_opClosed SB_opClosed SA_SB_disjoint separated
+      normalising (deltaOne hMGU) (delta hMGU (posC hMGU 0) (posC hMGU 1)) rfl
+      (delta_rayInjective (posC_ne hMGU))]
+    exact expandedClass_delta hMGU (posC_ne hMGU) (posC_cases hMGU)
+  obtain ⟨i⟩ : Nonempty (DiagramOverIsomorphism cycleDEOver (presentedDiagramOver X.onRaw)) :=
+    Quotient.exact (hX.symm.trans X.onRaw_class.symm)
+  refine RawConstellation.Normalising.of_contractionHypotheses_swap
+    (X.onRaw_contractionHypotheses objective SA_opClosed SB_opClosed SA_SB_disjoint) fun o => ?_
+  have ho : o.val < 3 := by
+    have h := o.property
+    by_cases hlt : o.val < 3
+    · exact hlt
+    · simp [Φ, hlt] at h
+  obtain ⟨w, hw⟩ : ∃ w : Fin 4, cycleDEMap.vertex w = o.val := by
+    rcases (by omega : o.val = 0 ∨ o.val = 1 ∨ o.val = 2) with h | h | h
+    · exact ⟨0, by rw [h]; rfl⟩
+    · exact ⟨2, by rw [h]; rfl⟩
+    · exact ⟨3, by rw [h]; rfl⟩
+  exact ⟨i.vertex.forward w, (i.starLabel w).symm.trans hw⟩
 
 /-- **`Δ₁` and `Δ₂` have one entry**: each has its expansion's (#188), and the
 expansions are one class. -/
