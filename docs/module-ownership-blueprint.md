@@ -391,7 +391,7 @@ There is one row per module, grouped by responsibility.
 | `PartialExecutionFragment` | P | — | — | new in #184: #135 gate 5 core part 4a, the fragment (objective rays, selections closed under `op`) and the hypotheses H1 and H2 of the repaired partial execution |
 | `PartialExecutionExpansion` | P | — | — | new in #186: #135 gate 5 core part 4b, expanding a diagram over `Ex_B(Φ)` into a correct saturated diagram over `Φ` |
 | `PartialExecutionContraction` | P | — | — | new in #187: #135 gate 5 core part 4c, contracting a correct saturated diagram over `Φ` for `A ∪ B` into one over `Ex_B(Φ)` |
-| `PartialExecutionEntries` | P | — | — | new in #PRNUM: #135 gate 5 core part 4d, a diagram over `Ex_B(Φ)` and its expansion have equal entries |
+| `PartialExecutionEntries` | P | — | — | new in #188: #135 gate 5 core part 4d, a diagram over `Ex_B(Φ)` and its expansion have equal entries |
 | `DiagramGluing` | P | — | — | new in #182: #135 gate 5 core, gluing diagrams along free ports |
 | `DiagramDecomposition` | P | — | — | new in #183: #135 gate 5 core, decomposing a diagram into its parts for a smaller selection |
 
@@ -463,7 +463,7 @@ There is one row per module, grouped by responsibility.
 | `InfiniteAcyclic` | C | — | — | new in #169: an acyclic constellation with infinitely many correct saturated classes, so Lemma 3.11 needs finite support |
 | `ConfluenceCounterexample` | C | — | — | new in #175: ES2022 Thm 3.18 fails as printed, on rays with internal colours, by a link that is neither an `A`-link nor a `B`-link (#135, gate 5); #178: for any two such one-ray stars, and on prefix rays with signed selections not closed under `op` |
 | `PreExecutionCounterexample` | C | — | — | new in #180: ES2022 Lemma 3.17 with `Φ′ = ∅` and Thm 3.18 fail inside the head-coloured fragment, with name selections (#135, gate 5) |
-| `PartialExpansionExamples` | C | — | — | new in #186: the expansion with nothing executed first, on #180's constellation (#135, gate 5); its equal entries in #PRNUM |
+| `PartialExpansionExamples` | C | — | — | new in #186: the expansion with nothing executed first, on #180's constellation (#135, gate 5); its equal entries in #188 |
 | `PartialContractionExamples` | C | — | — | new in #187: the contraction with nothing executed first, on #180's constellation, and of a path with a part of two stars (#135, gate 5) |
 | `PrincipalStages` | C | — | — | new in #181: solving equations in stages, `X = f(Y)` then `Y = c`, and a clash found at the second stage (#135, gate 5) |
 | `Paper2022OccurrenceExperiment` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6) |
