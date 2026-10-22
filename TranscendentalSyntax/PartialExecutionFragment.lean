@@ -36,10 +36,12 @@ ES2022 Lemma 3.17 proposed on #135 uses about that fragment:
   `B` only renames each free ray with a colour in `A`, which is all that the
   repaired partial execution uses. H1 implies it
   (`RawConstellation.Separated.renamesSelected`), and it is a property of the
-  constellation (`RawConstellation.RenamesSelected.of_quotient_eq`). It holds
-  without H1 when the links for `B` only rename: ES2022 Def 4.27's test stars
+  constellation (`RawConstellation.RenamesSelected.of_quotient_eq`). Each such ray
+  has its own renaming: H1′ does not give one renaming shared by all of them, which
+  `output_variant_selected` still needs H1 for. That H1′ can hold without H1 is a
+  hand check on #135, not formalised here: ES2022 Def 4.27's test stars
   `[−addr_S(v, X), +c.p_v(g·X)]` break H1, while every link inside a test unifies
-  `g·X` with `g·X′` (#135). Under H1′, links for `A` survive the execution for `B`
+  `g·X` with `g·X′`. Under H1′, links for `A` survive the execution for `B`
   (`dual_rename_iff`,
   `RayInjectiveCorrectSaturatedDiagram.Presentation.output_dual_iff`), and a ray of
   the execution with a colour in `A` is a renamed free ray
@@ -527,10 +529,11 @@ with a colour in `A`. At every presentation of every correct saturated class for
 `B`, the output at a free port whose ray has a colour in `A` is that ray, renamed.
 It is what the repaired partial execution uses (`output_dual_iff`, and through it
 the saturation of the expansion, #186). H1 implies it
-(`RawConstellation.Separated.renamesSelected`), and it also holds without H1 when
-the links for `B` only rename the variables they share with rays for `A`, as in
-the tests of ES2022 Def 4.27, whose stars `[−addr_S(v, X), +c.p_v(g·X)]` break H1
-while every link inside a test unifies `g·X` with `g·X′` (#135). -/
+(`RawConstellation.Separated.renamesSelected`). Each ray gets its own renaming;
+no renaming common to all of them is asserted. That it can hold without H1 is a
+hand check on #135, not formalised: in the tests of ES2022 Def 4.27, the stars
+`[−addr_S(v, X), +c.p_v(g·X)]` break H1, while every link inside a test unifies
+`g·X` with `g·X′`. -/
 def RawConstellation.RenamesSelected (Φ : RawConstellation σ) (A B : Bool → Nat → Prop) :
     Prop :=
   ∀ {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B} (P : d.Presentation)
