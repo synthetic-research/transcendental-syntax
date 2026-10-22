@@ -115,6 +115,7 @@ Calibration.ForestImmersion	C
 Calibration.HyperexecutionSelectionGate	C
 Calibration.InfiniteAcyclic	C
 Calibration.MatchableVsExecutable	C
+Calibration.MultiplicityCounterexample	C
 Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
 Calibration.Paper2022OccurrenceExperiment	C
