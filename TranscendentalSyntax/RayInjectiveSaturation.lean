@@ -23,7 +23,10 @@ ray-injective diagram with no free port that a dependency edge could link is
 saturated (`rayInjectiveSaturated_of_not_linkable`): saturation among
 ray-injective diagrams (ES2020 Def 18 with ES2022 Def 2.19) is exactly the
 absence of a linkable free port (`DiagramOver.Linkable`,
-`rayInjectiveSaturated_iff_not_linkable`).
+`rayInjectiveSaturated_iff_not_linkable`, and with `FreePort`,
+`rayInjectiveSaturated_iff_freePort_not_linkable`, as a linkable port is
+available, `DiagramOver.Linkable.portAvailable`). This concerns maximality only,
+not correctness, and decides nothing.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -966,5 +969,40 @@ theorem rayInjectiveSaturated_iff_not_linkable (δ : DiagramOver Ψ A)
   ⟨fun hsat p hfree ⟨out, d, hd, hk⟩ =>
     not_rayInjectiveSaturated_of_linkable δ hi p.vertex out d hd (by rw [hk]; exact hfree) hsat,
    rayInjectiveSaturated_of_not_linkable δ hi⟩
+
+
+/-- A port is available where the raw presentation has a ray at its occurrence and
+position. -/
+theorem portAvailable_of_ray (δ : DiagramOver Ψ A) (p : RayPort δ.diagram.presentation.graph)
+    (r : IndexedRay δ.raw (δ.diagram.presentation.map.vertex p.vertex))
+    (hr : r.index.val = p.position) : PortAvailable δ p := by
+  refine ⟨⟨r.count, Quotient.mk (alphaSetoid σ r.count) r.star⟩, ?_, hr ▸ r.index.isLt⟩
+  have hid := congrArg (fun C : Constellation σ => C (δ.diagram.presentation.map.vertex p.vertex))
+    δ.identifies
+  apply hid.symm.trans
+  simp [quotientOfRaw, r.found, alphaClassOfRaw]
+
+/-- **A linkable port is available**: the dependency edge's end is a ray there. -/
+theorem DiagramOver.Linkable.portAvailable {δ : DiagramOver Ψ A}
+    {p : RayPort δ.diagram.presentation.graph} (h : δ.Linkable p) : PortAvailable δ p := by
+  obtain ⟨out, d, hd, hk⟩ := h
+  cases out with
+  | false =>
+      exact portAvailable_of_ray δ p
+        { count := d.right.count, star := d.right.star, found := hd ▸ d.right.found,
+          index := d.right.index } hk
+  | true =>
+      exact portAvailable_of_ray δ p
+        { count := d.left.count, star := d.left.star, found := hd ▸ d.left.found,
+          index := d.left.index } hk
+
+/-- **Saturation is the absence of a linkable free port**, phrased with `FreePort`:
+a linkable port is available, so it is free exactly when no edge uses it. -/
+theorem rayInjectiveSaturated_iff_freePort_not_linkable (δ : DiagramOver Ψ A)
+    (hi : DiagramRayInjective δ) :
+    RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ : RayInjectiveDiagram Ψ A) ↔
+      ∀ p, FreePort δ p → ¬ δ.Linkable p := by
+  rw [rayInjectiveSaturated_iff_not_linkable δ hi]
+  exact ⟨fun h p hp => h p hp.2, fun h p hni hl => h p ⟨hl.portAvailable, hni⟩ hl⟩
 
 end TranscendentalSyntax.SourceStellar
