@@ -20,7 +20,7 @@ thesis Lemma 64.9, with `Φ′ = ∅`, for the repaired version planned on #135
   ports, whichever principal solutions are chosen. A principal solution of the
   expansion factors through each part's, and the factors, read through the
   variants of the stars, solve `Δ` (`expansion_output_instance`). Conversely, the
-  parts' principal solutions followed by `Δ`'s (`liftSolution`) solve the
+  parts' principal solutions followed by `Δ`'s (`liftSolution`, #186) solve the
   expansion (`liftSolution_solves`), once `Δ`'s variables are coded injectively at
   one vertex, which decoding undoes (`presented_output_instance`). So the outputs
   are equivalent along the bijection of free ports (`expansion_outputEquivalent`),
@@ -394,77 +394,6 @@ theorem expansion_output_instance (hi : DiagramRayInjective (presentedDiagramOve
   refine Eq.trans ?_
     (congrArg (ScopedTerm.subst uX.substitution) (freeRayTerm_expanded hMGU δ hi p)).symm
   exact (ScopedTerm.subst_fromTerm_of_eq uX.substitution _ _ _ (μ _) (hμ _ _) _).symm
-
-/-- **The parts' principal solutions, followed by a substitution `τ` on `Δ`'s
-vertices** read through the variants of the stars and moved to the expansion's
-scope by `κ`: at a vertex of a part, the part's principal solution, then `τ`. -/
-noncomputable def liftSolution (hi : DiagramRayInjective (presentedDiagramOver δ))
-    (τ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
-    (κ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount)) :
-    Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount) :=
-  fun w x => ScopedTerm.substAcross
-    (partLift hMGU δ τ κ ((expansion hMGU δ hi).vertexNumbering.forward w).1)
-    (((vertexClass hMGU δ ((expansion hMGU δ hi).vertexNumbering.forward w).1).aligned
-      hMGU).solution.substitution ((expansion hMGU δ hi).vertexNumbering.forward w).2 x)
-
-/-- At a vertex of a part, it is the part's principal solution followed by `partLift`. -/
-theorem liftSolution_embed (hi : DiagramRayInjective (presentedDiagramOver δ))
-    (τ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
-    (κ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount))
-    (v : Fin δ.presentation.graph.vertexCount) (a : Fin (partSize hMGU δ v)) (x : Nat) :
-    liftSolution hMGU δ hi τ κ ((expansion hMGU δ hi).embed v a) x =
-      ScopedTerm.substAcross (partLift hMGU δ τ κ v)
-        (((vertexClass hMGU δ v).aligned hMGU).solution.substitution a x) := by
-  show ScopedTerm.substAcross
-      (partLift hMGU δ τ κ ((expansion hMGU δ hi).vertexNumbering.forward
-        ((expansion hMGU δ hi).vertexNumbering.backward ⟨v, a⟩)).1)
-      (((vertexClass hMGU δ ((expansion hMGU δ hi).vertexNumbering.forward
-        ((expansion hMGU δ hi).vertexNumbering.backward ⟨v, a⟩)).1).aligned
-          hMGU).solution.substitution
-        ((expansion hMGU δ hi).vertexNumbering.forward
-          ((expansion hMGU δ hi).vertexNumbering.backward ⟨v, a⟩)).2 x) = _
-  rw [(expansion hMGU δ hi).vertexNumbering.rightInv]
-
-/-- **It solves the expansion** when `τ` solves `Δ`, whatever `κ` is. -/
-theorem liftSolution_solves (hi : DiagramRayInjective (presentedDiagramOver δ))
-    (τ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
-    (hτ : ∀ g, ScopedEquation.Satisfied τ ((presentedDiagramOver δ).underlyingEquation g))
-    (κ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount)) :
-    ∀ e, ScopedEquation.Satisfied (liftSolution hMGU δ hi τ κ)
-      ((expandedDiagram hMGU δ hi).underlyingEquation e) := by
-  let G := expansion hMGU δ hi
-  let θ := fun v : Fin δ.presentation.graph.vertexCount =>
-    ((vertexClass hMGU δ v).aligned hMGU).solution.substitution
-  have hΘ := liftSolution_embed hMGU δ hi τ κ
-  refine (G.satisfied_iff rfl _).mpr ⟨fun v f => ?_, fun g => ?_⟩
-  · have hfun : (fun a x => liftSolution hMGU δ hi τ κ (G.embed v a) x) =
-        fun a x => ScopedTerm.substAcross (partLift hMGU δ τ κ v) (θ v a x) := by
-      funext a x
-      exact hΘ v a x
-    rw [hfun]
-    exact (ScopedTerm.substAcross_comp (θ v) (partLift hMGU δ τ κ v) _).symm.trans
-      ((congrArg (ScopedTerm.substAcross (partLift hMGU δ τ κ v))
-        (((vertexClass hMGU δ v).aligned hMGU).solution.solves f)).trans
-        (ScopedTerm.substAcross_comp (θ v) (partLift hMGU δ τ κ v) _))
-  · rw [G.underlyingEquation_linkEdge rfl g]
-    change ScopedTerm.subst (liftSolution hMGU δ hi τ κ)
-        (ScopedTerm.fromTerm (G.embed _ (endPort hMGU δ g true).val.vertex)
-          (Term.underlying (endSource hMGU δ g true).value)) =
-      ScopedTerm.subst (liftSolution hMGU δ hi τ κ)
-        (ScopedTerm.fromTerm (G.embed _ (endPort hMGU δ g false).val.vertex)
-          (Term.underlying (endSource hMGU δ g false).value))
-    exact (ScopedTerm.subst_fromTerm_of_eq _ _ (θ _) _ _ (hΘ _ _) _).trans
-      ((endEquation_side hMGU δ τ κ g true).symm.trans
-        ((congrArg (ScopedTerm.substAcross κ) (hτ g)).trans
-          ((endEquation_side hMGU δ τ κ g false).trans
-            (ScopedTerm.subst_fromTerm_of_eq _ _ (θ _) _ _ (hΘ _ _) _).symm)))
 
 /-- **`Δ`'s output is an instance of the expansion's output.** The parts' principal
 solutions followed by `Δ`'s, moved to one vertex of the expansion by an injective
