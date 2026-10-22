@@ -36,7 +36,7 @@ as in #186 and #187. The round trip is per representative. The contraction is
 defined on representatives, not on classes: it depends on `δ` and on the
 isomorphisms `contractionPartIso` chosen for its parts. The expansion on classes
 is not injective (`MultiplicityCounterexample.expansionClass_not_injective`,
-#PRNUM), so it has no two-sided inverse on classes, and read on classes,
+#192), so it has no two-sided inverse on classes, and read on classes,
 `ϕ⁻¹(ϕ(δ)) = δ` fails. Being onto, it has right inverses, chosen classically, but
 none of them is given by a contraction that respects isomorphism. New
 mathematics: both sources assert the round trips without proof.

@@ -27,7 +27,7 @@ Lemma 3.17 and thesis Lemma 64.9 (#135, gate 5, core part 4d):
   presentation of it on the raw `Ex_B(Φ)` (`expansionClass_eq`).
 - **Not injective.** This module proves that the expansion is a map on classes,
   not that it is injective, and it is not
-  (`MultiplicityCounterexample.expansionClass_not_injective`, #PRNUM). A class for
+  (`MultiplicityCounterexample.expansionClass_not_injective`, #192). A class for
   `B` can have an automorphism that swaps free rays, so two diagrams over
   `Ex_B(Φ)` that are not isomorphic can have isomorphic expansions: the 2-cycle of
   `[+b(x), −b(x), +a(y)]`, linked to a `d`-star and an `e`-star in either order.

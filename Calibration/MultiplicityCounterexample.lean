@@ -1,5 +1,6 @@
 import TranscendentalSyntax.PartialExecutionClasses
 import TranscendentalSyntax.PartialExecutionEntries
+import TranscendentalSyntax.PartialExecutionSets
 
 /-!
 # Lemma 3.17 fails with multiplicities, under separation and normalisation
@@ -49,6 +50,9 @@ The constellation is `Φ = [+b(x), −b(x), +a(y)] + [−a(z), d(z)] + [−a(z),
   with one `d`-ray and one `e`-ray (`occurrence_eq_of_deStar`, `one_occurrence`).
 - Hence `Ex_{A∪B}(Ex_B(Φ))` is not an equivalent presentation of `Ex_{A∪B}(Φ)`
   (`lemma3_17_fails`), nor the same constellation (`lemma3_17_fails_constellation`).
+  Nor is `Ex_A(Ex_B(Φ))`, an equivalent presentation of `Ex_{A∪B}(Ex_B(Φ))` by #191's
+  step (`rayInjectiveExecutionRaw_after`), so Thm 3.18's
+  `Ex_A(Ex_B(Φ)) = Ex_{A∪B}(Φ)` fails too (`theorem3_18_fails`).
   The expansion on classes (#189) maps `Δ₁` and `Δ₂` to `D`'s class
   (`expansionClass_not_injective`): they differ only in which free port of `C` each link
   leaves from, and swapping the copies of `C` relates their expansions.
@@ -57,7 +61,8 @@ Scope: ES2022's execution (Def 2.27) on ray-injective diagrams (ES2020 Def 18), 
 family indexed by correct saturated classes (thesis §52.3), placed in a constellation by
 `rayInjectiveExecutionRaw` (#135, gate 4), for every `hMGU`. So ES2022 Lemma 3.17 with
 `Φ′ = ∅` and thesis Lemma 64.9 fail in this reading even in the fragment and under H1
-and H2. The reading with equal entries counted once, ES2022 Def 2.27's
+and H2, and so do ES2022 Thm 3.18's and thesis Thm 64.10's
+`Ex_A(Ex_B(Φ)) = Ex_{A∪B}(Φ)`. The reading with equal entries counted once, ES2022 Def 2.27's
 `{⇓δ | δ ∈ CSatDiags_A(Φ)}` and #135's target, is not refuted here: both sides have an
 occurrence with one `d`-ray and one `e`-ray. Counted: at least two such occurrences of
 `Ex_{A∪B}(Ex_B(Φ))` and exactly one of `Ex_{A∪B}(Φ)`. Not counted: whether
@@ -1917,6 +1922,18 @@ theorem lemma3_17_fails_constellation :
       (rayInjectiveExecutionConstellation hMGU (rayInjectiveExecutionRaw hMGU Φ SB) SAB)
       (rayInjectiveExecutionConstellation hMGU Φ SAB) :=
   fun h => lemma3_17_fails hMGU ((Constellation.presentationEquivalent_iff rfl rfl).mp h)
+
+/-- **And Thm 3.18's `Ex_A(Ex_B(Φ)) = Ex_{A∪B}(Φ)` fails, counting classes**:
+`Ex_{A∪B}(Ex_B(Φ))` and `Ex_A(Ex_B(Φ))` are equivalent presentations
+(`rayInjectiveExecutionRaw_after`), so `Ex_A(Ex_B(Φ))` is not one of `Ex_{A∪B}(Φ)`.
+Under these hypotheses, `rayInjectiveExecutionEntries_stages` proves the equation as
+sets of entries. -/
+theorem theorem3_18_fails :
+    ¬ RawConstellation.PresentationEquivalent
+      (rayInjectiveExecutionRaw hMGU (rayInjectiveExecutionRaw hMGU Φ SB) SA)
+      (rayInjectiveExecutionRaw hMGU Φ SAB) :=
+  fun ⟨e⟩ => lemma3_17_fails hMGU
+    ⟨(rayInjectiveExecutionRaw_after hMGU objective SA_opClosed SB_opClosed).trans e⟩
 
 /-! ## One occurrence, and the expansion is not injective -/
 
