@@ -41,11 +41,13 @@ Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, as 
 expansion commutes with other raw presentations of `Ex_B(Φ)`, which reindex its
 occurrences or the rays of its stars (#155), is a separate matter. New mathematics: the proofs of Lemma 3.17 and Lemma 64.9 treat the expansion
 as a map on diagrams, and do not check that it respects isomorphism. Not here: the
-contraction on classes. The contraction of #187 numbers the ports at a vertex
-through a variant chosen for its part's own output star (`contractionVariant`),
-and nothing relates the choices for isomorphic parts, so nothing here shows that
-isomorphic diagrams have isomorphic contractions. The round trips and the entries
-are later steps.
+contraction on classes. The contraction numbers the ports at a vertex through an
+isomorphism chosen between its part and its class's aligned diagram
+(`contractionPartIso`), and nothing relates the choices for isomorphic diagrams, so
+nothing here shows that isomorphic diagrams have isomorphic contractions.
+Expanding the contraction gives the diagram back (`PartialExecutionRoundTrip`), and
+a diagram over `Ex_B(Φ)` and its expansion have equal entries
+(`PartialExecutionEntries`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar

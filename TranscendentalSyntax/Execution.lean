@@ -226,6 +226,33 @@ theorem DiagramOver.PrincipalProblemSolution.actualisation_outputEquivalent
   · rw [ScopedTerm.substAcross_sameScope]
     exact hν p
 
+/-- **A transported principal solution actualises a free ray to the transport of
+its actualisation**: at the corresponding free port, along the isomorphism's
+free-port bijection, the actualised ray is the original one, renamed locally and
+moved along the isomorphism (`principalActualiseAt_transport`). -/
+theorem DiagramOverIsomorphism.actualisation_transport
+    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
+    (ρ : Nat → VariablePermutation)
+    (hraw : renameRawConstellation ρ δ.raw = ε.raw)
+    (u : δ.PrincipalProblemSolution)
+    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (h.principalProblemSolution_transport ρ hraw u).actualisation (h.freePortBijection.forward p) =
+      ScopedTerm.representativeTransport h.vertex
+        (fun v => ρ (δ.diagram.presentation.map.vertex v)) (u.actualisation p) := by
+  let u' := h.principalProblemSolution_transport ρ hraw u
+  obtain ⟨r, hr⟩ := δ.exists_freeRayWitness p
+  obtain ⟨s, hs⟩ := ε.exists_freeRayWitness (h.freePortBijection.forward p)
+  have hu : u.actualisation p = u.actualiseAt r := by
+    have hp : p = ⟨r.port, r.free⟩ := Subtype.ext hr.symm
+    rw [hp]
+    exact u.actualisation_witness r
+  have hu' : u'.actualisation (h.freePortBijection.forward p) = u'.actualiseAt s := by
+    have hq : h.freePortBijection.forward p = ⟨s.port, s.free⟩ := Subtype.ext hs.symm
+    rw [hq]
+    exact u'.actualisation_witness s
+  rw [hu', hu]
+  exact h.principalActualiseAt_transport ρ hraw u r s (by rw [hr, hs]; rfl)
+
 /-- A principal solution transported along a diagram isomorphism and a
 renaming of the raw stars (`principalProblemSolution_transport`) has an
 actualisation equivalent to the original, along the isomorphism's
@@ -241,20 +268,8 @@ theorem DiagramOverIsomorphism.actualisation_outputEquivalent
     fun v => ρ (δ.diagram.presentation.map.vertex v)
   let u' := h.principalProblemSolution_transport ρ hraw u
   have hpoint : ∀ p, u'.actualisation (h.freePortBijection.forward p) =
-      ScopedTerm.representativeTransport h.vertex ν (u.actualisation p) := by
-    intro p
-    obtain ⟨r, hr⟩ := δ.exists_freeRayWitness p
-    obtain ⟨s, hs⟩ := ε.exists_freeRayWitness (h.freePortBijection.forward p)
-    have hu : u.actualisation p = u.actualiseAt r := by
-      have hp : p = ⟨r.port, r.free⟩ := Subtype.ext hr.symm
-      rw [hp]
-      exact u.actualisation_witness r
-    have hu' : u'.actualisation (h.freePortBijection.forward p) = u'.actualiseAt s := by
-      have hq : h.freePortBijection.forward p = ⟨s.port, s.free⟩ := Subtype.ext hs.symm
-      rw [hq]
-      exact u'.actualisation_witness s
-    rw [hu', hu]
-    exact h.principalActualiseAt_transport ρ hraw u r s (by rw [hr, hs]; rfl)
+      ScopedTerm.representativeTransport h.vertex ν (u.actualisation p) :=
+    h.actualisation_transport ρ hraw u
   refine ⟨h.freePortBijection,
     ⟨fun v x => ScopedTerm.var (h.vertex.forward v) ((ν v).forward x), fun p => ?_⟩,
     ⟨fun w x => ScopedTerm.var (h.vertex.backward w)

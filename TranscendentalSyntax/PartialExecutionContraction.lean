@@ -19,11 +19,16 @@ of `Φ` by fusion along `B`) and thesis Lemma 64.9 (`φ⁻¹`, which fuses first
   or ends a link of `δ`, which is for `A`, so its ray has no colour in `B`. The
   part presents its class (`contractionClass`, `contractionPresentation`), at an
   occurrence of `Ex_B(Φ)` (`contractionOcc`).
-- **Ports.** The star of `Ex_B(Φ)` at that occurrence is a variant of the part's
-  output star (`contractionVariant`), so its ray positions are the part's free
-  ports (`contractionPort`), and each ray, renamed, is the output there
-  (`contractionPort_value`). The ends of the links of `δ` are free ports of their
-  parts (`linkEndLocal_free`).
+- **Ports.** The part is isomorphic to its class's aligned diagram
+  (`contractionPartIso`), and presents the class with that diagram's principal
+  solution, transported (`contractionPresentation`). The star of `Ex_B(Φ)` at the
+  occurrence is a variant of the aligned diagram's output star (`execVariant`),
+  so of the part's too (`contractionVariant`), as the two outputs are variants
+  along the isomorphism (`DiagramOverIsomorphism.outputVariantMap`). So its ray
+  positions are the part's free ports (`contractionPort`), numbered as the
+  expansion numbers them, through the isomorphism (`contractionPort_forward`),
+  and each ray, renamed, is the output there (`contractionPort_value`). The ends
+  of the links of `δ` are free ports of their parts (`linkEndLocal_free`).
 - **One solution at the links.** A solution of `δ`, moved to a part, factors
   through the part's principal solution
   (`ScopedEquation.PrincipalFamilySolution.factor_substAcross`), and the factors,
@@ -58,8 +63,10 @@ constellation is in the fragment, though not separated, and has no correct
 saturated diagram for `A ∪ B` to contract. It is new mathematics, not a source
 definition: both proofs fuse along `B` first, by the confluence of fusion (which
 ES2022 derives from its Thm 2.25; thesis Corollary 49.36), and assert that the
-result is correct and saturated. Not here: that isomorphic diagrams have
-isomorphic contractions, and the round trips with the expansion (#135, core part
+result is correct and saturated. Expanding the contraction gives `δ` back, up to
+isomorphism (`PartialExecutionRoundTrip`). Not here: that isomorphic diagrams have
+isomorphic contractions. The isomorphisms `contractionPartIso` are chosen part by
+part, and nothing relates the choices for isomorphic diagrams (#135, core part
 4d).
 -/
 
@@ -160,6 +167,96 @@ theorem dual_prefix_of_erased_instances (S : Bool → Nat → Prop) (pol : Bool)
   rw [((hu i).subst_closed μ hμ).underlying_eq, ((hv i).subst_closed ν hν).underlying_eq,
     SourceDualDescent.subst_subst, SourceDualDescent.subst_subst, hημ, hην]
   exact hi
+
+/-! ## Outputs of isomorphic diagrams -/
+
+/-- Renaming every star by the identity leaves a raw constellation as it is. -/
+theorem renameRawConstellation_identity (Φ : RawConstellation σ) :
+    renameRawConstellation (fun _ => VariablePermutation.identity) Φ = Φ := by
+  funext i
+  change (Φ i).map (renameRawStar VariablePermutation.identity) = Φ i
+  cases Φ i with
+  | none => rfl
+  | some s => exact congrArg some (congrArg (Sigma.mk s.1) (renameStar_id s.2))
+
+/-- Encoding a decoded code gives the code back. -/
+theorem ScopeCode.forFin_encode_forFinDecode (n : Nat) (hn : 0 < n) (k : Nat) :
+    (ScopeCode.forFin n).encode (ScopeCode.forFinDecode n hn k).1
+      (ScopeCode.forFinDecode n hn k).2 = k :=
+  Nat.div_add_mod k n
+
+/-- **The codes of variables, moved along a bijection of the scopes and local
+renamings**: the code of variable `x` of scope `v` goes to that of variable `ν v x`
+of scope `f v`. -/
+def ScopeCode.forFinPermutation {n m : Nat} (hn : 0 < n) (hm : 0 < m)
+    (f : IndexBijection (Fin n) (Fin m)) (ν : Fin n → VariablePermutation) :
+    VariablePermutation where
+  forward k := (ScopeCode.forFin m).encode (f.forward (ScopeCode.forFinDecode n hn k).1)
+    ((ν (ScopeCode.forFinDecode n hn k).1).forward (ScopeCode.forFinDecode n hn k).2)
+  backward k := (ScopeCode.forFin n).encode (f.backward (ScopeCode.forFinDecode m hm k).1)
+    ((ν (f.backward (ScopeCode.forFinDecode m hm k).1)).backward
+      (ScopeCode.forFinDecode m hm k).2)
+  leftInv k := by
+    simp only [ScopeCode.forFinDecode_encode, IndexBijection.leftInv,
+      VariablePermutation.leftInv]
+    exact ScopeCode.forFin_encode_forFinDecode n hn k
+  rightInv k := by
+    simp only [ScopeCode.forFinDecode_encode, IndexBijection.rightInv,
+      VariablePermutation.rightInv]
+    exact ScopeCode.forFin_encode_forFinDecode m hm k
+
+theorem ScopeCode.forFinPermutation_encode {n m : Nat} (hn : 0 < n) (hm : 0 < m)
+    (f : IndexBijection (Fin n) (Fin m)) (ν : Fin n → VariablePermutation) (v : Fin n)
+    (x : Nat) :
+    (ScopeCode.forFinPermutation hn hm f ν).forward ((ScopeCode.forFin n).encode v x) =
+      (ScopeCode.forFin m).encode (f.forward v) ((ν v).forward x) := by
+  show (ScopeCode.forFin m).encode (f.forward (ScopeCode.forFinDecode n hn _).1)
+    ((ν (ScopeCode.forFinDecode n hn _).1).forward (ScopeCode.forFinDecode n hn _).2) = _
+  rw [ScopeCode.forFinDecode_encode]
+
+/-- Moving a scoped term along a bijection of the scopes and local renamings, then
+reifying it, renames the reified term by `ScopeCode.forFinPermutation`. -/
+theorem ScopedTerm.toSource_representativeTransport {n m : Nat} (hn : 0 < n) (hm : 0 < m)
+    (f : IndexBijection (Fin n) (Fin m)) (ν : Fin n → VariablePermutation)
+    (t : ScopedTerm σ (Fin n)) :
+    (ScopedTerm.representativeTransport f ν t).toSource (ScopeCode.forFin m) =
+      Term.rename (ScopeCode.forFinPermutation hn hm f ν).forward
+        (t.toSource (ScopeCode.forFin n)) := by
+  induction t with
+  | var v x => exact congrArg Term.var (ScopeCode.forFinPermutation_encode hn hm f ν v x).symm
+  | app head args ih =>
+      change Term.app head
+          (fun i => (ScopedTerm.representativeTransport f ν (args i)).toSource _) =
+        Term.app head (fun i => Term.rename _ ((args i).toSource _))
+      exact congrArg (Term.app head) (funext ih)
+
+section OutputVariant
+
+variable {Ψ : Constellation σ} {S : Bool → Nat → Prop} {δ ε : DiagramOver Ψ S}
+
+/-- **The reified outputs of isomorphic diagrams are variant stars**, with the
+first's principal solution transported to the second: rays correspond along the
+free-port bijection, and variables by `ScopeCode.forFinPermutation`
+(`DiagramOverIsomorphism.actualisation_transport`). -/
+def DiagramOverIsomorphism.outputVariantMap (h : DiagramOverIsomorphism δ ε)
+    (ρ : Nat → VariablePermutation) (hraw : renameRawConstellation ρ δ.raw = ε.raw)
+    (u : δ.PrincipalProblemSolution) {n m : Nat}
+    (o : IndexBijection (Fin n) {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (o' : IndexBijection (Fin m) {q : RayPort ε.diagram.presentation.graph // FreePort ε q}) :
+    (outputRawStar o (ScopeCode.forFin _) u.actualisation).VariantMap
+      (outputRawStar o' (ScopeCode.forFin _)
+        (h.principalProblemSolution_transport ρ hraw u).actualisation) where
+  rays := o.trans (h.freePortBijection.trans o'.symm)
+  permutation := ScopeCode.forFinPermutation δ.diagram.connected.1 ε.diagram.connected.1
+    h.vertex fun v => ρ (δ.diagram.presentation.map.vertex v)
+  maps i := by
+    change Term.rename _ ((u.actualisation (o.forward i)).toSource _) =
+      ((h.principalProblemSolution_transport ρ hraw u).actualisation
+        (o'.forward (o'.backward (h.freePortBijection.forward (o.forward i))))).toSource _
+    rw [o'.rightInv, h.actualisation_transport]
+    exact (ScopedTerm.toSource_representativeTransport _ _ _ _ _).symm
+
+end OutputVariant
 
 /-! ## The parts are classes -/
 
@@ -310,14 +407,6 @@ noncomputable def contractionClass (k : Fin ((presentedDiagramOver δ).partCount
       h.disjoint k,
     contractionPart_correct δ h.correct k⟩
 
-/-- **The part presents its class**, with a principal solution of its equations. -/
-noncomputable def contractionPresentation (k : Fin ((presentedDiagramOver δ).partCount B)) :
-    (contractionClass h k).Presentation where
-  diagram := contractionPart δ k
-  represents := rfl
-  solution := Classical.choice ((contractionPart δ k).principalProblemSolution_exists_of_singleMGU
-    (contractionPart_correct δ h.correct k) (hMGU _))
-
 /-- The occurrence of the execution for `B` at a part's class. -/
 noncomputable def contractionOcc (k : Fin ((presentedDiagramOver δ).partCount B)) :
     (rayInjectiveExecutionRaw hMGU Φ B).Occurrence :=
@@ -328,21 +417,68 @@ theorem contractionOcc_class (k : Fin ((presentedDiagramOver δ).partCount B)) :
       contractionClass h k :=
   (rayInjectiveExecutionRaw_occurrences hMGU).rightInv _
 
+/-- **The aligned diagram of a part's class is isomorphic to the part**
+(`RayInjectiveCorrectSaturatedDiagram.aligned`), as both present the class: a
+chosen isomorphism, from the aligned diagram onto the part. -/
+noncomputable def contractionPartIso (k : Fin ((presentedDiagramOver δ).partCount B)) :
+    DiagramOverIsomorphism ((execClass hMGU (contractionOcc hMGU h k)).aligned hMGU).diagram
+      (contractionPart δ k) :=
+  Classical.choice (Quotient.exact
+    (((execClass hMGU (contractionOcc hMGU h k)).aligned hMGU).represents.trans
+      (congrArg (fun d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B => d.val.val)
+        (contractionOcc_class hMGU h k))))
+
+/-- **The part presents its class**, with the aligned diagram's principal solution,
+transported along the part's isomorphism. -/
+noncomputable def contractionPresentation (k : Fin ((presentedDiagramOver δ).partCount B)) :
+    (contractionClass h k).Presentation where
+  diagram := contractionPart δ k
+  represents := rfl
+  solution := (contractionPartIso hMGU h k).principalProblemSolution_transport
+    (fun _ => VariablePermutation.identity) (renameRawConstellation_identity Φ)
+    ((execClass hMGU (contractionOcc hMGU h k)).aligned hMGU).solution
+
 /-- **The star of the execution at a part's occurrence is a variant of the part's
-output star**, as data. -/
+output star**, as data: of the aligned diagram's output star (`execVariant`), which
+is a variant of the part's along the part's isomorphism
+(`DiagramOverIsomorphism.outputVariantMap`). -/
 noncomputable def contractionVariant (k : Fin ((presentedDiagramOver δ).partCount B)) :
     ((rayInjectiveExecutionRaw hMGU Φ B).starAt (contractionOcc hMGU h k)).VariantMap
       (outputRawStar (contractionPart δ k).freePortOrder (ScopeCode.forFin _)
         (contractionPresentation hMGU h k).output) :=
-  RawStar.Variant.toVariantMap (Quotient.exact ((rayInjectiveExecutionRaw_starAt hMGU _).trans
-    ((congrArg (rayInjectiveExecution hMGU) (contractionOcc_class hMGU h k)).trans
-      (rayInjectiveExecution_eq hMGU (contractionPresentation hMGU h k)))))
+  (execVariant hMGU (contractionOcc hMGU h k)).trans
+    ((contractionPartIso hMGU h k).outputVariantMap _ _ _ _ _)
 
 /-- **The ray positions of that star are the part's free ports.** -/
 noncomputable def contractionPort (k : Fin ((presentedDiagramOver δ).partCount B)) :
     IndexBijection (Fin ((rayInjectiveExecutionRaw hMGU Φ B).starAt (contractionOcc hMGU h k)).1)
       {p // FreePort (contractionPart δ k) p} :=
   (contractionVariant hMGU h k).rays.trans (contractionPart δ k).freePortOrder
+
+/-- **They are numbered as the expansion numbers them**: a position goes to the
+free port of the aligned diagram there (`execPort`), carried to the part by its
+isomorphism. -/
+theorem contractionPort_forward (k : Fin ((presentedDiagramOver δ).partCount B))
+    (z : Fin ((rayInjectiveExecutionRaw hMGU Φ B).starAt (contractionOcc hMGU h k)).1) :
+    (contractionPort hMGU h k).forward z =
+      (contractionPartIso hMGU h k).freePortBijection.forward
+        ((execPort hMGU (contractionOcc hMGU h k)).forward z) :=
+  (contractionPart δ k).freePortOrder.rightInv _
+
+/-- A free port of the part is at the position of the corresponding free port of
+the aligned diagram. -/
+theorem contractionPort_backward (k : Fin ((presentedDiagramOver δ).partCount B))
+    (q : {p // FreePort (contractionPart δ k) p}) :
+    (contractionPort hMGU h k).backward q =
+      (execPort hMGU (contractionOcc hMGU h k)).backward
+        ((contractionPartIso hMGU h k).freePortBijection.backward q) := by
+  show (execVariant hMGU (contractionOcc hMGU h k)).rays.backward
+      (((execClass hMGU (contractionOcc hMGU h k)).aligned hMGU).diagram.freePortOrder.backward
+        ((contractionPartIso hMGU h k).freePortBijection.backward
+          ((contractionPart δ k).freePortOrder.forward
+            ((contractionPart δ k).freePortOrder.backward q)))) = _
+  rw [(contractionPart δ k).freePortOrder.rightInv]
+  rfl
 
 /-- The ray at a position, renamed by the variant's permutation, is the part's
 output at the corresponding free port. -/
