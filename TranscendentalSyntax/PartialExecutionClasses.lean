@@ -1,5 +1,5 @@
-import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.DiagramGluing
+import TranscendentalSyntax.ExecutionConstellation
 import TranscendentalSyntax.FusionFinPositions
 import TranscendentalSyntax.PartialExecutionExpansion
 
@@ -311,47 +311,6 @@ noncomputable def expansionIsomorphism (hi : DiagramRayInjective (presentedDiagr
   (expansionGluingIsomorphism hMGU iso hi hi').glued rfl
 
 end Expansion
-
-/-! ## Classes on the raw constellation -/
-
-section OnRaw
-
-variable {R : RawConstellation σ} {S : Bool → Nat → Prop}
-
-/-- **A class, presented on the raw constellation**: a chosen representative,
-renamed onto it. -/
-noncomputable def RayInjectiveCorrectSaturatedDiagram.onRaw
-    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) : PresentedDiagram R S :=
-  D.val.val.rep.onRaw
-
-theorem RayInjectiveCorrectSaturatedDiagram.onRaw_class
-    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) :
-    sourceDiagramOf (presentedDiagramOver D.onRaw) = D.val.val :=
-  (DiagramOver.onRaw_class _).trans (SourceDiagram.rep_class _)
-
-theorem RayInjectiveCorrectSaturatedDiagram.onRaw_rayInjective
-    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) :
-    DiagramRayInjective (presentedDiagramOver D.onRaw) := by
-  have h := D.val.property
-  rw [← D.onRaw_class] at h
-  exact h
-
-theorem RayInjectiveCorrectSaturatedDiagram.onRaw_correct
-    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) :
-    (presentedDiagramOver D.onRaw).correct2022 := by
-  have h := D.property.2
-  rw [← D.onRaw_class] at h
-  exact h
-
-theorem RayInjectiveCorrectSaturatedDiagram.onRaw_saturated
-    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) :
-    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver D.onRaw),
-      D.onRaw_rayInjective⟩ : RayInjectiveDiagram (quotientOfRaw R) S) := by
-  have h := D.property.1
-  rwa [show D.val = ⟨sourceDiagramOf (presentedDiagramOver D.onRaw), D.onRaw_rayInjective⟩ from
-    Subtype.ext D.onRaw_class.symm] at h
-
-end OnRaw
 
 /-! ## The expansion on classes -/
 

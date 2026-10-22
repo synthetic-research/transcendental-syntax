@@ -67,3 +67,5 @@ import TranscendentalSyntax.PartialExecutionClasses
 import TranscendentalSyntax.PartialExecutionEntries
 import TranscendentalSyntax.PartialExecutionRoundTrip
 import TranscendentalSyntax.PartialExecutionSets
+import TranscendentalSyntax.ExecutionUnion
+import TranscendentalSyntax.PartialExecutionUnion
