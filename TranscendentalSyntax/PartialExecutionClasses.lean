@@ -25,16 +25,21 @@ Lemma 3.17 and thesis Lemma 64.9 (#135, gate 5, core part 4d):
   Under the fragment and hypotheses of #184, a class over `Ex_B(Φ)` has an
   expansion class over `Φ` (`expansionClass`): the class of the expansion of any
   presentation of it on the raw `Ex_B(Φ)` (`expansionClass_eq`).
-- **Not injective.** A class for `B` can have an automorphism that swaps free
-  rays, so two diagrams over `Ex_B(Φ)` that are not isomorphic can have
-  isomorphic expansions. The example on #135 is the 2-cycle of
-  `[+b(x), −b(x), +a(y)]`, linked to a `d`-star and an `e`-star in either order. So
-  Lemma 3.17 with multiplicities fails even under the hypotheses of #184, and
-  only its set reading, ES2022 Def 2.27's `{⇓δ | δ ∈ CSatDiags_A(Φ)}`, can hold.
-  That is checked by hand, not formalised here.
+- **Not injective, by hand.** This module proves that the expansion is a map on
+  classes, not that it is injective, and a hand example on #135 indicates it is
+  not. A class for `B` can have an automorphism that swaps free rays, so two
+  diagrams over `Ex_B(Φ)` that are not isomorphic can have isomorphic expansions:
+  the 2-cycle of `[+b(x), −b(x), +a(y)]`, linked to a `d`-star and an `e`-star in
+  either order. With a census of all classes with that entry on both sides, two
+  against one, this would make Lemma 3.17 fail with multiplicities even under the
+  hypotheses of #184, leaving only its set reading, ES2022 Def 2.27's
+  `{⇓δ | δ ∈ CSatDiags_A(Φ)}`. Neither the example nor the census is formalised
+  here.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, as in
-#186. New mathematics: the proofs of Lemma 3.17 and Lemma 64.9 treat the expansion
+#186. The isomorphisms are over one constellation and keep ray positions; that the
+expansion commutes with other raw presentations of `Ex_B(Φ)`, which reindex its
+occurrences or the rays of its stars (#155), is a separate matter. New mathematics: the proofs of Lemma 3.17 and Lemma 64.9 treat the expansion
 as a map on diagrams, and do not check that it respects isomorphism. Not here: the
 contraction on classes. The contraction of #187 numbers the ports at a vertex
 through a variant chosen for its part's own output star (`contractionVariant`),
