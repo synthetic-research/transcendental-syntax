@@ -961,8 +961,11 @@ def pathPart : Fin 2 → PresentedDiagram Φ SB
   | _ => cPairPresented
 
 /-- **The two `B`-pairs, glued by the `a`-link** from `[+a(X), +b(X)]` to
-`[−a(Y), +c(Y)]`: the path `[−b(0)] — [+a(X), +b(X)] — [−a(Y), +c(Y)] — [−c(1)]`,
-the one saturated diagram for `A ∪ B` (`DiagramGluing`). -/
+`[−a(Y), +c(Y)]`: the four-vertex path
+`[−b(0)] — [+a(X), +b(X)] — [−a(Y), +c(Y)] — [−c(1)]` over `A ∪ B`
+(`DiagramGluing`). Its equations ask for `X = 0`, `X = Y` and `Y = 1`, which have
+no solution; that is not formalised for this glued diagram, but `no_class` proves
+that no saturated diagram for `A ∪ B` is correct. -/
 def pathGluing : Gluing Φ SB SAB where
   mono := fun _ _ h => Or.inr h
   parts := 2

@@ -6,7 +6,8 @@ import TranscendentalSyntax.PrincipalUnification
 # Gluing diagrams along free ports
 
 Diagrams over one raw constellation, the **parts**, can be glued into one
-diagram by **links** between free ports of theirs (`Gluing`). The parts are
+diagram by **links** between free ports of theirs (`Gluing`); a link may also
+join two ports of the same part. The parts are
 diagrams for a selection `S₀`, and the links and the glued diagram are for a
 larger selection `S`. The glued graph has the parts' vertices and edges, and one
 edge per link (`GluingData.graph`, `GluingData.presentation`):
@@ -26,10 +27,15 @@ edge per link (`GluingData.graph`, `GluingData.presentation`):
 - a port of it is free exactly when it is a free port of its part that no link
   uses (`Gluing.freePort_embed_iff`).
 
-This is the expansion step of the correspondence behind partial execution, ES2022
-Lemma 3.17 and thesis Lemma 64.9: a diagram over `Ex_B(Φ)` expands into the
-`B`-diagrams of its stars, glued along its links (#135, gate 5, core part 2). It
-is new implementation mathematics, not a source definition.
+This is the graph side of the expansion step of the correspondence behind
+partial execution, ES2022 Lemma 3.17 and thesis Lemma 64.9: a diagram over
+`Ex_B(Φ)` expands into the `B`-diagrams of its stars, glued along its links (#135,
+gate 5, core part 2). It is new implementation mathematics, not a source
+definition. It targets the ray-injective reconstruction: no two link ends share a
+port, and no part edge uses one, whereas ES2022 Def 2.16 literally allows several
+edges at one port. The links are given here; lifting them from a diagram over
+`Ex_B(Φ)`, and showing that an expansion is correct and saturated, are later
+steps.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
