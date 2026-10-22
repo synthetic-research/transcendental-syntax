@@ -35,49 +35,6 @@ principal plainness was proved for ANY source underlying edge MGU.
 
 namespace TranscendentalSyntax.SourceStellar
 
-/-- Tagging source variables by their diagram occurrence commutes
-with fully recursive colour erasure, including internal colours. -/
-theorem ScopedTerm.fromTerm_underlying
-    {σ : Signature} {ι : Type}
-    (v : ι) (r : Term σ) :
-    ScopedTerm.fromTerm v (Term.underlying r) =
-      (ScopedTerm.fromTerm v r).underlying := by
-  induction r with
-  | var x => rfl
-  | app head args ih =>
-      change ScopedTerm.app (.plain head.underlying)
-          (fun i => ScopedTerm.fromTerm v (Term.underlying (args i))) =
-        ScopedTerm.app (.plain head.underlying)
-          (fun i => (ScopedTerm.fromTerm v (args i)).underlying)
-      apply congrArg (ScopedTerm.app (.plain head.underlying))
-      funext i
-      exact ih i
-
-/-- A source MGU is plain on variable images, so fully recursive
-colour erasure of the substituted term equals substitution applied
-to the already erased term. -/
-theorem ScopedTerm.underlying_subst_plain
-    {σ : Signature} {ι : Type}
-    (θ : ι → Nat → ScopedTerm σ ι)
-    (hθ : ∀ v x, PlainScopedTerm (θ v x))
-    (t : ScopedTerm σ ι) :
-    (ScopedTerm.subst θ t).underlying =
-      ScopedTerm.subst θ (t.underlying) := by
-  have hfun :
-      (fun v x => ScopedTerm.eraseColours (θ v x)) = θ := by
-    funext v x
-    exact (hθ v x).eraseColours_eq
-  calc
-    (ScopedTerm.subst θ t).underlying =
-        ScopedTerm.eraseColours (ScopedTerm.subst θ t) :=
-      (ScopedTerm.eraseColours_eq_underlying _).symm
-    _ = ScopedTerm.subst
-          (fun v x => ScopedTerm.eraseColours (θ v x))
-          (ScopedTerm.eraseColours t) :=
-      ScopedTerm.eraseColours_subst θ t
-    _ = ScopedTerm.subst θ (t.underlying) := by
-      rw [hfun, ScopedTerm.eraseColours_eq_underlying]
-
 /-- The actual Nat-variable source reification of a substituted
 coloured old ray has erasure equal to the reification of its
 substituted underlying source ray, without relying on a graph
