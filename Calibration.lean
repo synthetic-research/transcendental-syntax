@@ -20,6 +20,7 @@ import Calibration.Paper2022OccurrenceExperiment
 import Calibration.Paper2022TwoStepRepeatedFixture
 import Calibration.PartialConfluenceExamples
 import Calibration.PartialContractionExamples
+import Calibration.PartialEntriesExamples
 import Calibration.PartialExpansionExamples
 import Calibration.PreExecutionCounterexample
 import Calibration.PresentationClasses
