@@ -1,5 +1,5 @@
 import Calibration.TestMembershipExamples
-import TranscendentalSyntax.CorrectionGraphs
+import TranscendentalSyntax.CorrectionGraphsCuts
 import TranscendentalSyntax.ProofStructureTestUnion
 
 /-!

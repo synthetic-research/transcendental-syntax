@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CorrectionGraphs
+import TranscendentalSyntax.CorrectionGraphsCuts
 import TranscendentalSyntax.DependencyCycles
 import TranscendentalSyntax.ProofStructureTestUnion
 
@@ -248,12 +248,13 @@ theorem union_conditions (hwf : p.WellFormed = true) (hcut : p.cuts = [])
     RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hR hV)⟩
 
 /-- **A structure with a live position puts a star in the union**: the star that carries the
-position's positive `c`-key (#234's `union_carries_of_keyInUse`). -/
+position's positive `c`-key (#243's `gUnion_carries_of_keyInUse`). -/
 theorem union_occurrence (hwf : p.WellFormed = true) (hcut : p.cuts = [])
     (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) (hlive : p.live ≠ []) :
     Nonempty (R.disjointUnion V).Occurrence := by
   obtain ⟨u, hu⟩ := List.exists_mem_of_ne_nil _ hlive
-  obtain ⟨k, r, -⟩ := union_carries_of_keyInUse hwf hcut hR hV (κ := .c true u) hu
+  obtain ⟨k, r, -⟩ := gUnion_carries_of_keyInUse hwf hR hV (κ := .c true u) hu
+  rw [gUnion_of_cuts_eq_nil hcut hR hV] at r
   exact ⟨⟨k, r.isSome⟩⟩
 
 /-- **A structure with a conclusion has a live position.** -/

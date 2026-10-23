@@ -1,7 +1,7 @@
 import Calibration.ProofStructureTestExamples
 import Calibration.SequentTestsExamples
 import Calibration.TestMembershipExamples
-import TranscendentalSyntax.CorrectionGraphs
+import TranscendentalSyntax.CorrectionGraphsCuts
 
 /-!
 # Correction graphs and the structural realisation of tests
