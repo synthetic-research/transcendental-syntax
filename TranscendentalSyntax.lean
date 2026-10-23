@@ -75,3 +75,5 @@ import TranscendentalSyntax.PartialExecutionUnion
 import TranscendentalSyntax.PartialExecutionRenaming
 import TranscendentalSyntax.PartialExecutionNormalisation
 import TranscendentalSyntax.ExecutionRecolouring
+import TranscendentalSyntax.Orthogonality
+import TranscendentalSyntax.ProofStructureOrthogonality
