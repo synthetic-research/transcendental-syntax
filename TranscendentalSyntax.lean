@@ -82,6 +82,7 @@ import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.ExecutionSplitting
 import TranscendentalSyntax.ExecutionHeadRenaming
 import TranscendentalSyntax.ExecutionOneVariable
+import TranscendentalSyntax.CyclicCovers
 import TranscendentalSyntax.Orthogonality
 import TranscendentalSyntax.ProofStructureOrthogonality
 import TranscendentalSyntax.ProofStructureCoverage
