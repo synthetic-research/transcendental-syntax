@@ -18,9 +18,10 @@ Calibrations of `StellarCorrectnessMix` (#135: the MLL+MIX criterion read on set
   `ProofStructure.not_orthogonalFin_of_cycle_reach`. This is the switching that
   `ProofStructure.chainChoices` builds from the cycle's vertex `4`, whose label `X ⊗ X⊥` is the
   cycle's largest (`attached_chainChoices`).
-- **So `detached` fails the criterion on sets** (`detached_not_mix_on_sets`), as it fails
-  `CorrectMIX` (#240's `detached_not_correctMIX`), by
-  `ProofStructure.correctMIX_iff_orthogonalFin`.
+- **So `detached` fails the criterion on sets** (`detached_not_mix_on_sets`), directly from the
+  switching `[true]`, whose test and vehicle exist by #222, without the general criterion. It
+  agrees with the criterion, since `detached` fails `CorrectMIX` (#240's
+  `detached_not_correctMIX`, `detached_not_mix_on_sets_iff`).
 
 Scope: as in `StellarCorrectnessMix`: the ray-injective reconstruction, with entries under `hMGU`.
 -/
@@ -65,9 +66,23 @@ theorem attached_not_orthogonalFin {R V : RawConstellation signature}
   not_orthogonalFin_of_cycle_reach hMGU detached_wellFormed detached_cutFree hR hV attached_cycle
     (x := 4) (by decide) (by rw [detached_conclusions]; decide) attached_reach
 
-/-- **`detached` fails the MLL+MIX criterion on sets of entries**: not every switching has
-finitely many entries, since it is not MLL+MIX-correct. -/
+/-- **`detached` fails the MLL+MIX criterion on sets of entries**: the switching `[true]`, whose
+test and vehicle exist by #222, has infinitely many entries (`attached_not_orthogonalFin`).
+This does not go through `correctMIX_iff_orthogonalFin`; that theorem agrees, since
+`detached` is not MLL+MIX-correct (`detached_not_mix_on_sets_iff`). -/
 theorem detached_not_mix_on_sets :
+    ¬ ∀ (choices : List Bool) (R V : RawConstellation signature),
+      detached.test? choices = some R → detached.testVehicle? = some V →
+        OrthogonalFin hMGU selectCT R V := fun h => by
+  obtain ⟨R, hR⟩ := Option.isSome_iff_exists.mp
+    (test?_isSome detached_wellFormed detached_wellTyped (choices := [true]) rfl)
+  obtain ⟨V, hV⟩ := Option.isSome_iff_exists.mp
+    (testVehicle?_isSome detached_wellFormed detached_wellTyped)
+  exact attached_not_orthogonalFin hMGU hR hV (h [true] R V hR hV)
+
+/-- **The same through the general criterion**: `detached` is not MLL+MIX-correct, so
+`correctMIX_iff_orthogonalFin` gives the failure too. -/
+theorem detached_not_mix_on_sets_iff :
     ¬ ∀ (choices : List Bool) (R V : RawConstellation signature),
       detached.test? choices = some R → detached.testVehicle? = some V →
         OrthogonalFin hMGU selectCT R V := fun h => by
