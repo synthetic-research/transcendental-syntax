@@ -2,7 +2,7 @@
 
 Formalisation research on stellar resolution, interaction, saturation, and mathematical meaning.
 
-This repository is an exploratory Lean 4 development. Earlier finite-model experiments are preserved in Git history; current research is **literature-first**, and neither the complete transcendental-syntax programme nor Eng–Seiller's full stellar-resolution semantics has been formalised. The [primary-literature map and post-#23 proof-gate ledger](docs/literature-first-post23-2026.md) provides the source-first research overview.
+This repository is an exploratory Lean 4 development. Earlier finite-model experiments are preserved in Git history; current research is **literature-first**, and neither the complete transcendental-syntax programme nor Eng–Seiller's full stellar-resolution semantics has been formalised. The [module and API ownership blueprint](docs/module-ownership-blueprint.md) is the current theorem-to-source ledger: its §2 maps each source result to its declarations, hypotheses and kind of evidence, and its "Not yet formalised" table lists what remains open. The [primary-literature map and post-#23 proof-gate ledger](docs/literature-first-post23-2026.md) is a dated overview from 19 October 2026.
 
 ## Research libraries and certified unifier
 
@@ -81,7 +81,8 @@ was merged on 19 October 2026; merging does not certify source
 faithfulness, and the adequacy theorems remain open.
 The [post-#23 literature and outstanding proof-gate ledger](docs/literature-first-post23-2026.md)
 records primary-source anchors, unresolved questions and falsification
-criteria. A green Lean build does not discharge these correspondence obligations.
+criteria as of 19 October 2026; for the current status, see the
+[blueprint](docs/module-ownership-blueprint.md). A green Lean build does not discharge these correspondence obligations.
 
 The newer primary modules `EquationReduction.lean` and `Actualisation.lean` now contain
 independent Lean-checked **partial** source operations: principal unification
@@ -102,14 +103,17 @@ example; see [the explicit source-indexing audit](docs/fusion-ray-link-identity.
 *literal endpoint-preserving contraction interpretation*; alternative
 operational conventions require explicit source evidence.
 
-These results
-**do not yet** establish the published graph-contraction fusion rule, a
-canonical quotient of actualised residual stars, source execution,
-principal-unifier existence for every solvable diagram, or a connection
-to the provisional `FiniteModel/` implementation. See the
-[source crosswalk](docs/source-first-2022.md) and
-[module architecture](docs/module-architecture-audit.md) for the exact
-hypotheses and open gates.
+These were the first results, in October 2026. Later work formalised the
+published contraction step and its termination in the actualisation (ES2022
+Thm 2.25, #139–#140), the source execution as a constellation of diagram
+classes (#136, #171), principal-unifier existence through the certified
+unifier (#60, #137), and ES2022's results through Prop 5.9 (#244). The
+provisional `FiniteModel/` was removed apart from the bridge's unifier
+modules (#133). The [blueprint](docs/module-ownership-blueprint.md)'s §2
+records each result with its hypotheses, and its "Not yet formalised" table
+lists what remains; the [source crosswalk](docs/source-first-2022.md) and the
+[module architecture audit](docs/module-architecture-audit.md) are dated
+snapshots.
 
 The equation-level construction `ScopedEquation.PrincipalFamilySolution.afterFusion`
 (in `EquationReduction.lean`) and the theorem
@@ -190,4 +194,4 @@ Use Greek Unicode identifiers for mathematical metavariables in Lean proofs and 
 4. State hypotheses for restricted theorems (fixed versus fresh occurrences, ray injectivity, acyclicity, sealed colours, context language).
 5. Avoid `sorry` and unsupported axioms for accepted core results (CI's axiom audit enforces this for the default build).
 
-See [source-first proof ledger](docs/literature-first-post23-2026.md) for provenance, coverage and next proof obligations, and [research workflow](docs/research-workflow.md) for how targets are planned, reviewed and merged.
+See the [blueprint](docs/module-ownership-blueprint.md)'s §2 for provenance and coverage, and its "Not yet formalised" table for the open proof obligations; the [source-first proof ledger](docs/literature-first-post23-2026.md) is a dated overview. See the [research workflow](docs/research-workflow.md) for how targets are planned, reviewed and merged.
