@@ -71,14 +71,30 @@ Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `P
 
 **Detailed source claims, hypotheses, declaration lists and evidence classifications are in the [unabridged source-to-Lean inventory](source-declaration-inventory.md).** This index is intentionally compact; the original research data was preserved rather than summarised away.
 
-- [Syntax and identity](source-declaration-inventory.md#syntax-and-identity)
-- [Rays and diagrams](source-declaration-inventory.md#rays-and-diagrams)
-- [Equations, correctness and actualisation](source-declaration-inventory.md#equations-correctness-and-actualisation)
-- [Unification](source-declaration-inventory.md#unification)
-- [Fusion and contraction](source-declaration-inventory.md#fusion-and-contraction)
-- [Observations](source-declaration-inventory.md#observations)
-- [Execution](source-declaration-inventory.md#execution)
-- [Proofs (ES2022 §4)](source-declaration-inventory.md#proofs-es2022-4)
+### Syntax and identity
+
+[Complete source-to-Lean declarations and evidence](source-declaration-inventory.md#syntax-and-identity)
+### Rays and diagrams
+
+[Complete source-to-Lean declarations and evidence](source-declaration-inventory.md#rays-and-diagrams)
+### Equations, correctness and actualisation
+
+[Complete source-to-Lean declarations and evidence](source-declaration-inventory.md#equations-correctness-and-actualisation)
+### Unification
+
+[Complete source-to-Lean declarations and evidence](source-declaration-inventory.md#unification)
+### Fusion and contraction
+
+[Complete source-to-Lean declarations and evidence](source-declaration-inventory.md#fusion-and-contraction)
+### Observations
+
+[Complete source-to-Lean declarations and evidence](source-declaration-inventory.md#observations)
+### Execution
+
+[Complete source-to-Lean declarations and evidence](source-declaration-inventory.md#execution)
+### Proofs (ES2022 §4)
+
+[Complete source-to-Lean declarations and evidence](source-declaration-inventory.md#proofs-es2022-4)
 
 The following outstanding-claims table stays in the main blueprint because it is the quickest source-oriented companion to the live gate list in [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58).
 
