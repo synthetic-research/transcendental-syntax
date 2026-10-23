@@ -80,7 +80,7 @@ climb of Def 4.9.
 
 Scope: ES2022 Defs 5.4 and 5.6, with the readings above. Not here: Prop 5.7's
 comparison of executions and the renaming of `p` into `q` (#135, PRs (i) and (iii)), and
-Prop 5.9, which also needs Cor 4.32.
+Prop 5.9, assembled in `LogicalCorrectness`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

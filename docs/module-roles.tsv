@@ -137,6 +137,7 @@ TranscendentalSyntax.ProofStructureTestUnionCuts	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
+TranscendentalSyntax.LogicalCorrectness	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
@@ -212,6 +213,7 @@ Calibration.TestMembershipExamples	C
 Calibration.ProofStructureTestUnionExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
+Calibration.LogicalCorrectnessExamples	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TreeComponentsExamples	C
 Calibration.PartialExecutionTreesExamples	C
