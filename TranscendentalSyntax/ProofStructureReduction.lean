@@ -33,7 +33,9 @@ proof-nets, are well typed; the translation itself is not formalised.
 
 Not here: termination and confluence of cut elimination, and the correctness
 criterion's preservation. Lemma 4.18, on the execution of the translations, is in
-`ProofStructureAxiomCut` and `ProofStructureTensorPar` (#212, #213).
+`ProofStructureAxiomCut` and `ProofStructureTensorPar` (#212, #213), for the
+ray-injective execution under `hMGU`: its ax/cut case as sets of entries, its ⊗/⅋
+case as an equivalence of presentations.
 -/
 
 namespace TranscendentalSyntax.MLL

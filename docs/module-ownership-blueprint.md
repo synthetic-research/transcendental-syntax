@@ -878,6 +878,14 @@ A dependency check showed that the direct step used nothing from `PrefixResidual
   #45's criterion, `DiagramOver.Paper2022UntouchedStable` and `DiagramOver.paper2022_rawStarAgreement_iff`, keeps its names, because the edition is its content.
 - **(C) A retired construction's name on a model still in use:** `canonicalResidualConstellation` becomes `fusedOccurrenceExpandedConstellation`. #104 retired the residual diagram over it, not the model.
 
+**Edition names that stay** (#135's naming criterion; the reviews of #226 and #229). A name keeps its edition only where the edition is its content, as the classification above decides. These families remain:
+- **The thesis's update against ES2022's step:** `thesisContractEdge` and the `thesisContraction…` declarations, the module `ContractionThesisUpdate` and the calibration `ThesisUpdateRepeatedPath`. Thesis §49.33 updates the constellation differently from ES2022 Def 2.22, whose nondeleting step is `contractEdge`.
+- **The two editions' correctness:** `correct2020`, `correct2022` and the lemmas named after them. ES2020 Def 25 and ES2022 Def 2.23 differ (`correct2020_implies_correct2022`, `closed_solvable_separates_correctness`). Here the edition is a suffix, not a prefix.
+- **#45's criterion:** `DiagramOver.Paper2022UntouchedStable` and `DiagramOver.paper2022_rawStarAgreement_iff`, as above.
+- **The experiments `Paper2022AlphaDescent` and `Paper2022AlphaExperiment`**, with their `paper2022…` declarations. They weaken #45's criterion to a coherent α-descent into ES2022's nondeleting Φ+φ, so the edition is their content too.
+
+The calibrations `Paper2022OccurrenceExperiment` and `Paper2022TwoStepRepeatedFixture` had no such reason, and #229 renames them.
+
 The first PR of the batch (#129) renames 44 declarations. It changes no module and no statement: comparing the elaborated type of all 2,016 public declarations before and after, up to the renaming, finds no difference. The rest of the batch follows #123:
 - the supporting modules, merged by responsibility;
 - `paper2022VertexInstance`, merged into `contractionVertexInstance`, which is an interface change recorded separately;
