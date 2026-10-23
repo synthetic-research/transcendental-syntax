@@ -31,8 +31,9 @@ Calibrations of `ExecutionMatching` (#135, T5).
   - **Two different symbols**, as `f` and `g`: no assignment solves the links
     (`mismatch_not_linksSolvedBy`). So matching links on a tree component need not have
     a solving assignment: both matchings instantiate the middle star, from its two
-    sides, and the propagation from a root that the module header describes needs every
-    matching to instantiate the end farther from the root.
+    sides. The propagation from a root that the module header proposes, with every
+    matching instantiating the end farther from the root, is one sufficient strategy; this
+    example does not show that the orientation is necessary.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`.
 -/

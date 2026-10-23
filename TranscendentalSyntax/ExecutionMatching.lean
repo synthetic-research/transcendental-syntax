@@ -36,11 +36,11 @@ the links of a cut star do.
   its variable. Equal links are the matchings with `ρ = X`
   (`RawConstellation.EqualLinked.matchingLinked`). A matching is solved by putting `u`
   for the variable of the instance and `ρ[u]` for that of the general side, and by
-  nothing else (`Term.subst_matching`, `Term.subst_matching_iff`). So along a tree whose
-  matchings all instantiate the end farther from a root, composing the `ρ`s from the
-  root gives an assignment solving the links. That propagation is not formalised: the
-  theorems take the assignment as data. Without the orientation it can fail even on a
-  tree, where a star matched from two sides is a unification problem. In
+  nothing else (`Term.subst_matching`, `Term.subst_matching_iff`). One sufficient
+  strategy, proposed for #135's T5 and not formalised: along a tree whose matchings all
+  instantiate the end farther from a root, compose the `ρ`s from the root. The theorems
+  take the assignment as data. Matchings alone are not enough, even on a tree, where a
+  star matched from two sides is a unification problem. In
   `[a(X), +c(p(f(X)))] + [−c(p(Y)), −c(q(Y))] + [+c(q(g(Z))), b(Z)]` for `{±c}`, whose
   component is a tree and whose links are matchings, the middle star would need
   `Y = f(X)` and `Y = g(Z)`, so no assignment solves the links
