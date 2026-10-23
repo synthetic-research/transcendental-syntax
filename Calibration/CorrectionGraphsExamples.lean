@@ -1,5 +1,6 @@
 import Calibration.ProofStructureTestExamples
 import Calibration.SequentTestsExamples
+import Calibration.TestMembershipExamples
 import TranscendentalSyntax.CorrectionGraphs
 
 /-!
@@ -23,6 +24,13 @@ Lemma 4.28) on two cut-free structures, `⊢ X⊥ ⅋ X` and ES2022 Figure 29's 
   (`figure29_dependencyCycle`), Figure 29's "computational cycle (a loop in a program)", so the
   dependency graph is not acyclic (`figure29_not_dependencyAcyclic`), though it is connected
   (`figure29_linkConnected`).
+- **An independent census** (#234's review). For `⊢ X⊥ ⅋ X` and either switching, #225's
+  classification of the rays of the test beside the vehicle gives every link directly
+  (`census_links`, `censusLinks`), with no use of Lemma 4.28. Compared with the switching graph
+  (`parAxiom_switching_edges`), every link passes through the vehicle's star from an end of the
+  axiom, joins the stars of the ends of the par's kept edge, or hangs off a leaf, the par's
+  detached star or the conclusion's; and every edge is realised, the axiom's by two links
+  through the vehicle's star (`census_matches_switching`).
 -/
 
 namespace TranscendentalSyntax.MLL.CorrectionGraphsExamples
@@ -136,5 +144,93 @@ theorem figure29_linkConnected {R V : RawConstellation signature}
     (hR : figure29.test? [] = some R) (hV : figure29.testVehicle? = some V) :
     (R.disjointUnion V).LinkConnected selectCT :=
   (linkConnected_iff_connected figure29_wellFormed rfl hR hV).mpr figure29_connected
+
+/-! ## An independent census for `⊢ X⊥ ⅋ X` -/
+
+section Census
+
+open ProofStructureTestExecutionExamples TestMembershipExamples
+
+/-- **The switching graph of `⊢ X⊥ ⅋ X`**: the axiom's edge `(0, 1)`, and the edge from the
+par `2` to the premise the switching keeps. -/
+theorem parAxiom_switching_edges (b : Bool) :
+    (parAxiom.switching [b]).edges = [(0, 1), (2, if b then 1 else 0)] := by
+  cases b <;> rfl
+
+/-- **The links of `⊢ X⊥ ⅋ X`'s test beside its vehicle**, for the switching `b`, as
+`(star, position, star, position)`, each in both orientations: the atoms' address rays to the
+vehicle's star `1`, the atoms' `+c` rays to the par's two stars, and the par's `+c.p₂` to the
+conclusion's star `8`. -/
+def censusLinks : Bool → List (Nat × Nat × Nat × Nat)
+  | false => [(0, 0, 1, 0), (1, 0, 0, 0), (1, 1, 2, 0), (2, 0, 1, 1), (0, 1, 4, 0), (4, 0, 0, 1),
+      (2, 1, 6, 0), (6, 0, 2, 1), (4, 1, 8, 0), (8, 0, 4, 1)]
+  | true => [(0, 0, 1, 0), (1, 0, 0, 0), (1, 1, 2, 0), (2, 0, 1, 1), (0, 1, 4, 0), (4, 0, 0, 1),
+      (2, 1, 6, 0), (6, 0, 2, 1), (6, 1, 8, 0), (8, 0, 6, 1)]
+
+set_option synthInstance.maxSize 4096 in
+/-- The census against #225's table of links, by `decide`. The nested bounded quantifiers need
+a larger instance search. -/
+private theorem census_check (b : Bool) : ∀ i < 9, ∀ n < 2, ∀ j < 9, ∀ m < 2,
+    RayKind b i n → RayKind b j m → (linkB i n j m = true ↔ (i, n, j, m) ∈ censusLinks b) := by
+  cases b <;> decide
+
+/-- **Every link of the union, by direct case analysis** (#234's review): two rays are linked
+exactly when they form one of the census's oriented pairs. This reads #225's classification of
+the union's rays and links (`TestMembershipExamples.ray_cases`, `dual_iff'`), not Lemma 4.28. -/
+theorem census_links (b : Bool) {i j : Nat} (r : IndexedRay (U b) i) (s : IndexedRay (U b) j) :
+    Dual selectCT r.value s.value ↔ (i, r.index.val, j, s.index.val) ∈ censusLinks b := by
+  rw [dual_iff' r s]
+  have hr := (ray_cases r).1
+  have hs := (ray_cases s).1
+  have hr' := hr.anyRay
+  have hs' := hs.anyRay
+  unfold AnyRay at hr' hs'
+  exact census_check b i (by omega) r.index.val hr'.2 j (by omega) s.index.val hs'.2 hr hs
+
+/-- The position of `S^ϕ` that a star of the union stands for: the atoms' stars `0` and `2` for
+`0` and `1`, and the par's star with `+c.p₂` for `2`. The vehicle's star `1` carries the axiom's
+edge; the par's detached star and the conclusion's star `8` are leaves. -/
+def starPosition : Bool → Nat → Option Nat
+  | _, 0 => some 0
+  | _, 2 => some 1
+  | false, 4 => some 2
+  | true, 6 => some 2
+  | _, _ => none
+
+/-- An end of the axiom `(0, 1)`. -/
+def axiomEnd (u : Nat) : Bool := u == 0 || u == 1
+
+/-- A link matches `S^ϕ` when it joins the vehicle's star to the star of an end of the axiom,
+joins the stars of the two ends of another edge of the switching graph, or joins a position's
+star to a leaf. -/
+def linkMatches (b : Bool) (l : Nat × Nat × Nat × Nat) : Bool :=
+  if l.1 == 1 then (starPosition b l.2.2.1).any axiomEnd
+  else if l.2.2.1 == 1 then (starPosition b l.1).any axiomEnd
+  else match starPosition b l.1, starPosition b l.2.2.1 with
+    | some u, some w => ((parAxiom.switching [b]).edges.filter (· != (0, 1))).any fun e =>
+        (e.1.val == u && e.2.val == w) || (e.1.val == w && e.2.val == u)
+    | some _, none => true
+    | none, some _ => true
+    | none, none => false
+
+/-- An edge of `S^ϕ` is realised: the axiom's by links from the stars of both its ends to the
+vehicle's star, another by a link between the stars of its ends. -/
+def edgeRealised (b : Bool) (e : Edge 3) : Bool :=
+  if e == (0, 1) then
+    (censusLinks b).any (fun l => l.2.2.1 == 1 && starPosition b l.1 == some 0) &&
+      (censusLinks b).any (fun l => l.2.2.1 == 1 && starPosition b l.1 == some 1)
+  else (censusLinks b).any fun l =>
+    starPosition b l.1 == some e.1.val && starPosition b l.2.2.1 == some e.2.val
+
+/-- **The census matches the switching graph** (Lemma 4.28 on this instance, checked
+independently): every link of the union passes through the vehicle's star from an end of the
+axiom, joins the ends of another edge of `S^ϕ`, or hangs off a leaf; and every edge of `S^ϕ` is
+realised, the axiom's by its two links through the vehicle's star. -/
+theorem census_matches_switching (b : Bool) :
+    (censusLinks b).all (linkMatches b) = true ∧
+      (parAxiom.switching [b]).edges.all (edgeRealised b) = true := by
+  cases b <;> decide
+
+end Census
 
 end TranscendentalSyntax.MLL.CorrectionGraphsExamples
