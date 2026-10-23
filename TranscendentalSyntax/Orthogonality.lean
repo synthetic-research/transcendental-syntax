@@ -58,8 +58,8 @@ execution (#135), under `hMGU`, the union being #174's `⊎`.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. Not here:
 the symmetry of `⊥^R`, which needs the star of uncoloured rays of `Φ₂ ⊎ Φ₁` to be a
-reordering of that of `Φ₁ ⊎ Φ₂`; orthogonals and behaviours (Defs 5.10–5.11); and
-Lemma 5.2, which fails as printed (#194). For the tests of well-formed cut-free
+reordering of that of `Φ₁ ⊎ Φ₂`; orthogonals and behaviours (Defs 5.10–5.11), which are
+in `Behaviours`; and Lemma 5.2, which fails as printed (#194). For the tests of well-formed cut-free
 proof-structures against their vehicles, Lemma 5.2 holds for `⊥^fin` and `⊥^1` read on
 sets of entries (`ProofStructureOrthogonality`).
 -/
