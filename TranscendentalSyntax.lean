@@ -88,3 +88,4 @@ import TranscendentalSyntax.ProofStructureAxiomCut
 import TranscendentalSyntax.ProofStructureCutElimination
 import TranscendentalSyntax.SequentTests
 import TranscendentalSyntax.Behaviours
+import TranscendentalSyntax.SequentTestCorrespondence
