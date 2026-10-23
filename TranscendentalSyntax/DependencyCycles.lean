@@ -9,8 +9,10 @@ import TranscendentalSyntax.PartialExecutionTreeComponents
 classes. This module finds that diagram from the dependency graph `D[Φ; B]`, under #202's
 conditions: bounded support (`RawConstellation.SupportBelow`), unique partners
 (`RawConstellation.UniquePartners`) and renaming links (`RawConstellation.RenamingLinked`,
-#199). Equal links (#209's `RawConstellation.EqualLinked`, which tests and vehicles have)
-give renaming links.
+#199). Equal links (#209's `RawConstellation.EqualLinked`, which cut-free tests and vehicles
+have) give renaming links. Of the renaming links, each result needs only that every diagram
+is correct (`RawConstellation.DiagramsCorrect`, #236): the forms `…_of_diagramsCorrect`,
+which a test with cuts beside its vehicle meets (`ProofStructureTestUnionCuts`).
 
 - **Closed walks in a graph** (`FiniteMultigraph.NonBacktracking`, with
   `FiniteMultigraph.dartTail` and `FiniteMultigraph.dartHead`): a walk through traversals
@@ -395,26 +397,33 @@ section Classes
 variable {Φ : RawConstellation σ} {B : Bool → Nat → Prop} {N : Nat}
 
 /-- **A closed walk of `D[Φ; B]` that does not go back gives infinitely many correct
-saturated classes**, under bounded support, unique partners and renaming links: the
-diagram of its component (#202) is correct, saturated and ray-injective, and has an
-edge on a cycle, so its cyclic covers (#231) are infinitely many classes. -/
-theorem RawConstellation.not_finiteClasses_of_closedWalk (hN : Φ.SupportBelow N)
-    (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) {t l : DependencyDart Φ B}
-    (hw : DependencyWalk t l) (hcl : l.head = t.tail) : ¬ Φ.FiniteClasses B := by
+saturated classes**, under bounded support and unique partners, when every diagram is
+correct (`RawConstellation.DiagramsCorrect`): the diagram of its component (#202) is
+correct, saturated and ray-injective, and has an edge on a cycle, so its cyclic covers
+(#231) are infinitely many classes. -/
+theorem RawConstellation.not_finiteClasses_of_closedWalk_of_diagramsCorrect
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
+    {t l : DependencyDart Φ B} (hw : DependencyWalk t l) (hcl : l.head = t.tail) :
+    ¬ Φ.FiniteClasses B := by
   obtain ⟨e, he⟩ := Φ.exists_onCycle_of_closedWalk hN hup hw hcl
   exact RawConstellation.not_finiteClasses_of_onCycle
     (presentedDiagramOver (Φ.componentDiagram N t.tail hN hup t.tail_isSome))
     (Φ.componentDiagram_rayInjective hN hup t.tail_isSome)
-    (Φ.componentDiagram_saturated hN hup t.tail_isSome)
-    (Φ.componentDiagram_correct hN hup hlink t.tail_isSome) e he
+    (Φ.componentDiagram_saturated hN hup t.tail_isSome) (hcorr _) e he
 
-/-- **With a free ray in its component, it gives infinitely many entries**: a ray of the
-component with no colour in `B` is at a free port of the component's diagram (#209's
-`RawConstellation.componentDiagram_freePort_iff`), so the covers' entries have ever more
-rays. -/
-theorem RawConstellation.not_finiteEntries_of_closedWalk
+/-- **The same under renaming links**, which make every diagram correct. -/
+theorem RawConstellation.not_finiteClasses_of_closedWalk (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) {t l : DependencyDart Φ B}
+    (hw : DependencyWalk t l) (hcl : l.head = t.tail) : ¬ Φ.FiniteClasses B :=
+  Φ.not_finiteClasses_of_closedWalk_of_diagramsCorrect hN hup hlink.diagramsCorrect hw hcl
+
+/-- **With a free ray in its component, it gives infinitely many entries**, when every
+diagram is correct: a ray of the component with no colour in `B` is at a free port of
+the component's diagram (#209's `RawConstellation.componentDiagram_freePort_iff`), so the
+covers' entries have ever more rays. -/
+theorem RawConstellation.not_finiteEntries_of_closedWalk_of_diagramsCorrect
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
-    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B)
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
     {t l : DependencyDart Φ B} (hw : DependencyWalk t l) (hcl : l.head = t.tail)
     (hfree : ∃ j, j ∈ Φ.component B N t.tail ∧
       ∃ r : IndexedRay Φ j, ¬ HasSelectedColour B r.value) :
@@ -424,37 +433,73 @@ theorem RawConstellation.not_finiteEntries_of_closedWalk
   refine not_finiteEntries_of_onCycle hMGU
     (presentedDiagramOver (Φ.componentDiagram N t.tail hN hup t.tail_isSome))
     (Φ.componentDiagram_rayInjective hN hup t.tail_isSome)
-    (Φ.componentDiagram_saturated hN hup t.tail_isSome)
-    (Φ.componentDiagram_correct hN hup hlink t.tail_isSome) e he
+    (Φ.componentDiagram_saturated hN hup t.tail_isSome) (hcorr _) e he
     ⟨⟨Φ.componentVertex N t.tail hj, r.index.val⟩, ?_⟩
   exact (Φ.componentDiagram_freePort_iff hN hup t.tail_isSome
     ⟨Φ.componentVertex N t.tail hj, r.index.val⟩
     ⟨r.count, r.star, (congrArg Φ (Φ.componentVertex_label hj)).trans r.found, r.index⟩
     rfl).mpr hr
 
-/-- **A cycle of `D[Φ; B]` gives infinitely many correct saturated classes**: a
-dependency graph that is not acyclic has a closed walk that does not go back. -/
-theorem RawConstellation.not_finiteClasses_of_not_acyclic (hN : Φ.SupportBelow N)
-    (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) (h : ¬ DependencyAcyclic Φ B) :
-    ¬ Φ.FiniteClasses B := by
+/-- **The same under renaming links.** -/
+theorem RawConstellation.not_finiteEntries_of_closedWalk
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B)
+    {t l : DependencyDart Φ B} (hw : DependencyWalk t l) (hcl : l.head = t.tail)
+    (hfree : ∃ j, j ∈ Φ.component B N t.tail ∧
+      ∃ r : IndexedRay Φ j, ¬ HasSelectedColour B r.value) :
+    ¬ FiniteEntries (rayInjectiveExecutionEntries hMGU Φ B) :=
+  Φ.not_finiteEntries_of_closedWalk_of_diagramsCorrect hMGU hN hup hlink.diagramsCorrect hw hcl
+    hfree
+
+/-- **A cycle of `D[Φ; B]` gives infinitely many correct saturated classes**, when every
+diagram is correct: a dependency graph that is not acyclic has a closed walk that does not
+go back. -/
+theorem RawConstellation.not_finiteClasses_of_not_acyclic_of_diagramsCorrect
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
+    (h : ¬ DependencyAcyclic Φ B) : ¬ Φ.FiniteClasses B := by
   obtain ⟨t, ht⟩ := Classical.not_forall.mp h
   obtain ⟨l, hl⟩ := Classical.not_forall.mp ht
   obtain ⟨hw, hcl⟩ := not_imp.mp hl
-  exact Φ.not_finiteClasses_of_closedWalk hN hup hlink hw (Classical.not_not.mp hcl)
+  exact Φ.not_finiteClasses_of_closedWalk_of_diagramsCorrect hN hup hcorr hw
+    (Classical.not_not.mp hcl)
 
-/-- **An acyclic dependency graph gives finitely many classes** (ES2022 Lemma 3.11's
-conclusion, under these conditions): every component is then a tree, so every class is
-the class of a component (#207's `RawConstellation.exists_eq_componentClass`), and the
-components are those of the stars below `N`. -/
-theorem RawConstellation.finiteClasses_of_dependencyAcyclic (hN : Φ.SupportBelow N)
-    (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) (h : DependencyAcyclic Φ B) :
-    Φ.FiniteClasses B := by
+/-- **The same under renaming links.** -/
+theorem RawConstellation.not_finiteClasses_of_not_acyclic (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) (h : ¬ DependencyAcyclic Φ B) :
+    ¬ Φ.FiniteClasses B :=
+  Φ.not_finiteClasses_of_not_acyclic_of_diagramsCorrect hN hup hlink.diagramsCorrect h
+
+/-- **An acyclic dependency graph gives finitely many classes**, when every diagram is
+correct (ES2022 Lemma 3.11's conclusion, under these conditions): every component is then
+a tree, so every class is the class of a component
+(`RawConstellation.exists_eq_componentClassOf`), and the components are those of the stars
+below `N`. -/
+theorem RawConstellation.finiteClasses_of_dependencyAcyclic_of_diagramsCorrect
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
+    (h : DependencyAcyclic Φ B) : Φ.FiniteClasses B := by
   classical
   refine ⟨(List.range N).filterMap fun i => if hi : (Φ i).isSome then
-      some (Φ.componentClass hN hup hlink ⟨i, hi⟩) else none, fun d => ?_⟩
-  obtain ⟨o, rfl⟩ := Φ.exists_eq_componentClass hN hup hlink (fun o => h.treeComponent N o.val) d
+      some (Φ.componentClassOf hN hup hcorr ⟨i, hi⟩) else none, fun d => ?_⟩
+  obtain ⟨o, rfl⟩ :=
+    Φ.exists_eq_componentClassOf hN hup hcorr (fun o => h.treeComponent N o.val) d
   rw [List.mem_filterMap]
   exact ⟨o.val, List.mem_range.mpr (hN o.val o.property), by simp [o.property]⟩
+
+/-- **The same under renaming links** (#207's `RawConstellation.exists_eq_componentClass`). -/
+theorem RawConstellation.finiteClasses_of_dependencyAcyclic (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) (h : DependencyAcyclic Φ B) :
+    Φ.FiniteClasses B :=
+  Φ.finiteClasses_of_dependencyAcyclic_of_diagramsCorrect hN hup hlink.diagramsCorrect h
+
+/-- **ES2022 Cor 4.32's first point, from the dependency graph, counting classes**, when
+every diagram is correct: under bounded support and unique partners, `Φ` has finitely many
+correct saturated classes for `B` exactly when `D[Φ; B]` is acyclic. -/
+theorem RawConstellation.finiteClasses_iff_dependencyAcyclic_of_diagramsCorrect
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B) :
+    Φ.FiniteClasses B ↔ DependencyAcyclic Φ B :=
+  ⟨fun hf => Classical.byContradiction fun h =>
+      Φ.not_finiteClasses_of_not_acyclic_of_diagramsCorrect hN hup hcorr h hf,
+    Φ.finiteClasses_of_dependencyAcyclic_of_diagramsCorrect hN hup hcorr⟩
 
 /-- **ES2022 Cor 4.32's first point, from the dependency graph, counting classes**: under
 bounded support, unique partners and renaming links, `Φ` has finitely many correct
@@ -462,9 +507,14 @@ saturated classes for `B` exactly when `D[Φ; B]` is acyclic. -/
 theorem RawConstellation.finiteClasses_iff_dependencyAcyclic (hN : Φ.SupportBelow N)
     (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) :
     Φ.FiniteClasses B ↔ DependencyAcyclic Φ B :=
-  ⟨fun hf => Classical.byContradiction fun h =>
-      Φ.not_finiteClasses_of_not_acyclic hN hup hlink h hf,
-    Φ.finiteClasses_of_dependencyAcyclic hN hup hlink⟩
+  Φ.finiteClasses_iff_dependencyAcyclic_of_diagramsCorrect hN hup hlink.diagramsCorrect
+
+/-- **Finitely many classes give an acyclic dependency graph**, when every diagram is
+correct. -/
+theorem RawConstellation.dependencyAcyclic_of_finiteClasses_of_diagramsCorrect
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
+    (h : Φ.FiniteClasses B) : DependencyAcyclic Φ B :=
+  (Φ.finiteClasses_iff_dependencyAcyclic_of_diagramsCorrect hN hup hcorr).mp h
 
 /-- **Finitely many classes give an acyclic dependency graph**, under the same
 conditions. -/
@@ -485,6 +535,12 @@ theorem RawConstellation.SingleClass.finiteClasses (h : Φ.SingleClass B) : Φ.F
   ⟨[d], fun d' => by
     rw [hd d']
     exact List.mem_singleton_self d⟩
+
+/-- **A single class gives an acyclic dependency graph**, when every diagram is correct. -/
+theorem RawConstellation.dependencyAcyclic_of_singleClass_of_diagramsCorrect
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
+    (h : Φ.SingleClass B) : DependencyAcyclic Φ B :=
+  Φ.dependencyAcyclic_of_finiteClasses_of_diagramsCorrect hN hup hcorr h.finiteClasses
 
 /-- **A single class gives an acyclic dependency graph**, under the same conditions: the
 side of ES2022 Thm 4.31's (⇐) half that the execution's size decides. -/

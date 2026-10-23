@@ -103,4 +103,6 @@ import TranscendentalSyntax.ProofStructureTestExistence
 import TranscendentalSyntax.SequentTestClasses
 import TranscendentalSyntax.SwitchingGraphWalks
 import TranscendentalSyntax.CorrectionGraphs
+import TranscendentalSyntax.CorrectionGraphsCuts
+import TranscendentalSyntax.ProofStructureTestUnionCuts
 import TranscendentalSyntax.ProofStructureTestUnion
