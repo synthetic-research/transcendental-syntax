@@ -28,6 +28,11 @@ jobs:
         run: lake build TranscendentalSyntax.BinaryUnifierCorrespondence
       - name: Check that every project import is used
         run: lake env lean --run .github/scripts/CheckImports.lean
+      - name: Check the declarations named in the blueprint's ledger
+        run: |
+          python3 .github/scripts/test_check_blueprint_ledger.py
+          lake env lean --run .github/scripts/ListDeclarations.lean > "$RUNNER_TEMP/declarations.tsv"
+          python3 .github/scripts/check_blueprint_ledger.py "$RUNNER_TEMP/declarations.tsv"
       - name: Audit axioms outside the root library
         run: lake env lean --run .github/scripts/CheckAxioms.lean
       - name: Self-test the axiom audit on a planted sorry
