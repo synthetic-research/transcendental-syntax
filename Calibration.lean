@@ -16,6 +16,7 @@ import Calibration.InfiniteAcyclic
 import Calibration.MatchableVsExecutable
 import Calibration.MultiplicityCounterexample
 import Calibration.OneEdgeSubjectiveDiagram
+import Calibration.OneVariableExamples
 import Calibration.OpenVariablePrincipalRepresentativeFixture
 import Calibration.OrthogonalityExamples
 import Calibration.Paper2022OccurrenceExperiment

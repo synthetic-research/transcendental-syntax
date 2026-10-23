@@ -63,6 +63,7 @@ TranscendentalSyntax.PartialExecutionNormalisation	P	root
 TranscendentalSyntax.PartialExecutionTreeComponents	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
+TranscendentalSyntax.ExecutionOneVariable	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
@@ -131,6 +132,7 @@ Calibration.InfiniteAcyclic	C
 Calibration.MatchableVsExecutable	C
 Calibration.MultiplicityCounterexample	C
 Calibration.OneEdgeSubjectiveDiagram	C
+Calibration.OneVariableExamples	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
 Calibration.OrthogonalityExamples	C
 Calibration.Paper2022OccurrenceExperiment	C
