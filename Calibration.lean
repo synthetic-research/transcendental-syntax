@@ -42,6 +42,7 @@ import Calibration.RepeatedOccurrenceFreeRays
 import Calibration.SaturationExamples
 import Calibration.SharedRayCounterexample
 import Calibration.SpaceToSpacePair
+import Calibration.SplittingExamples
 import Calibration.StageTwoResidual
 import Calibration.TemplateSimpleCensus
 import Calibration.ThesisUpdateRepeatedPath
