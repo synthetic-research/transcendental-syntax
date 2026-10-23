@@ -84,10 +84,11 @@ each for a stated reason, and can be read at commit
 
 The 18 remaining `FiniteModel/` modules provide binary terms, finite unification,
 proof-carrying decisions, termination and the fuel-free solver
-`TotalExecutableUnifier.solve`. The separately built and audited
-`BinaryUnifierCorrespondence` bridge proves source-scoped single-equation
-MGU existence for every signature. The primary library continues to require
-this as an explicit hypothesis instead of importing the bridge.
+`TotalExecutableUnifier.solve`. The `BinaryUnifierCorrespondence` bridge,
+which CI builds separately and audits with the libraries, proves
+source-scoped single-equation MGU existence for every signature. The primary
+library continues to require this as an explicit hypothesis instead of
+importing the bridge.
 
 Retained documentation: [principal unification](docs/study21-finite-principal-unification.md),
 [decisions](docs/study21-certified-unification-decisions.md),
@@ -129,17 +130,19 @@ Actions workflow runs the same build on pushes and pull requests, typechecks
 the bridge, and enforces the import boundaries above. Both builds use
 `lake build --wfail`, so any warning fails CI, including those of Lean's
 default linters and of its extra linter set (`linter.extra` in
-`lakefile.toml`). The workflow audits the axioms of every declaration in the
+`lakefile.toml`); the linters run in the build, and there is no separate lint
+step. The workflow audits the axioms of every declaration in the
 three libraries, the bridge and its `FiniteModel` modules
 (`.github/scripts/CheckAxioms.lean`): it fails on `sorry`, `native_decide`, or
 any axiom other than `propext`, `Classical.choice` and `Quot.sound`, and a
 self-test checks that the audit reports a `sorry` planted in a new module of
-each library. It also
-checks that every module of each library is reachable from the library's
-aggregate root, so that nothing drops out of the build,
-and that every project module uses each module it imports
-(`.github/scripts/CheckImports.lean`),
-so imports record real dependencies rather than the order modules were written.
+each library. It also checks that every module of each library is reachable
+from the library's aggregate root, so that nothing drops out of the build;
+that every project module uses each module it imports
+(`.github/scripts/CheckImports.lean`), so imports record real dependencies
+rather than the order modules were written; and that every declaration the
+blueprint's §2 names exists in one of the modules its row files it under
+(`.github/scripts/check_blueprint_ledger.py`).
 
 ## Language convention
 
@@ -153,6 +156,6 @@ Use Greek Unicode identifiers for mathematical metavariables in Lean proofs and 
 2. Keep *structural saturation* distinct from *global correctness*, even if an additional link makes the global equations inconsistent.
 3. Do not silently identify indexed execution witnesses with sets of residual results.
 4. State hypotheses for restricted theorems (fixed versus fresh occurrences, ray injectivity, acyclicity, sealed colours, context language).
-5. Avoid `sorry` and unsupported axioms for accepted core results (CI's axiom audit enforces this for the default build).
+5. Avoid `sorry` and unsupported axioms for accepted core results (CI's axiom audit enforces this in all three libraries and the bridge).
 
 See the [blueprint](docs/module-ownership-blueprint.md)'s §2 for provenance and coverage, and its "Not yet formalised" table for the open proof obligations; the [source-first proof ledger](docs/literature-first-post23-2026.md) is a dated overview. See the [research workflow](docs/research-workflow.md) for how targets are planned, reviewed and merged.
