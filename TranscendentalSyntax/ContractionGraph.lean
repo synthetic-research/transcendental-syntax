@@ -242,17 +242,9 @@ occurrence of the same source-star template. -/
 noncomputable def FiniteMultigraph.contractLoopVertexBijection
     (g : FiniteMultigraph) (e₀ : Fin g.edgeCount)
     (hloop : g.source e₀ = g.target e₀) :
-    IndexBijection (Fin g.vertexCount) (g.ContractedVertices e₀) where
-  forward := g.contractVertex e₀
-  backward := fun p => Classical.choose (g.contractVertex_surjective e₀ p)
-  leftInv := by
-    intro v
-    exact (g.contractVertex_injective_of_loop e₀ hloop)
-      (Classical.choose_spec
-        (g.contractVertex_surjective e₀ (g.contractVertex e₀ v)))
-  rightInv := by
-    intro p
-    exact Classical.choose_spec (g.contractVertex_surjective e₀ p)
+    IndexBijection (Fin g.vertexCount) (g.ContractedVertices e₀) :=
+  IndexBijection.ofBijective (g.contractVertex e₀) (g.contractVertex_injective_of_loop e₀ hloop)
+    (g.contractVertex_surjective e₀)
 
 end TranscendentalSyntax.SourceStellar
 

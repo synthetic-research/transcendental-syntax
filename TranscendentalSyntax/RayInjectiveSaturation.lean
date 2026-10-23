@@ -251,21 +251,6 @@ private theorem edge_embedding_surjective
     (ε.diagram.presentation.graph.source e)
   exact edge_lift_left f hc hi v e hv.symm
 
-/-- An injective, surjective map between finite index types has
-    a genuine two-sided inverse, not an asserted cardinal equality. -/
-private noncomputable def IndexEmbedding.toBijection
-    {α β : Type} (f : IndexEmbedding α β)
-    (hs : Function.Surjective f.forward) : IndexBijection α β where
-  forward := f.forward
-  backward := fun y => Classical.choose (hs y)
-  leftInv := by
-    intro x
-    apply f.injective
-    exact Classical.choose_spec (hs (f.forward x))
-  rightInv := by
-    intro y
-    exact Classical.choose_spec (hs y)
-
 /-- The structural core: any ray-injective extension of a closed
     diagram is an isomorphism of labelled undirected diagrams. -/
 theorem closed_embedding_is_iso
@@ -277,8 +262,8 @@ theorem closed_embedding_is_iso
   let hv := vertex_embedding_surjective f hc hi
   let he := edge_embedding_surjective f hc hi
   exact ⟨{
-    vertex := f.vertex.toBijection hv
-    edge := f.edge.toBijection he
+    vertex := IndexBijection.ofBijective f.vertex.forward f.vertex.injective hv
+    edge := IndexBijection.ofBijective f.edge.forward f.edge.injective he
     starLabel := f.starLabel
     rayLink := f.rayLink
   }⟩
@@ -380,8 +365,9 @@ theorem incidence_complete_embedding_is_iso
       vertices_surjective (ε.diagram.presentation.graph.source e)
     exact liftLeft v e hv.symm
   exact ⟨{
-    vertex := f.vertex.toBijection vertices_surjective
-    edge := f.edge.toBijection edges_surjective
+    vertex := IndexBijection.ofBijective f.vertex.forward f.vertex.injective
+      vertices_surjective
+    edge := IndexBijection.ofBijective f.edge.forward f.edge.injective edges_surjective
     starLabel := f.starLabel
     rayLink := f.rayLink
   }⟩

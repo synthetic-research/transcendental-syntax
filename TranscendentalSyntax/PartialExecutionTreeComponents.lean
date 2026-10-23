@@ -84,14 +84,6 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature}
 
-/-- A **bijection from an injective and surjective map**, with a chosen inverse. -/
-noncomputable def IndexBijection.ofBijective {α β : Type} (f : α → β)
-    (hinj : Function.Injective f) (hsurj : ∀ b, ∃ a, f a = b) : IndexBijection α β where
-  forward := f
-  backward b := Classical.choose (hsurj b)
-  leftInv a := hinj (Classical.choose_spec (hsurj (f a)))
-  rightInv b := Classical.choose_spec (hsurj b)
-
 /-! ## The stars of a component, as a constellation -/
 
 section Restriction

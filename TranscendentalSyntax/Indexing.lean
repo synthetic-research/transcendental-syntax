@@ -5,7 +5,9 @@ An explicitly invertible change of index type, independent of
 stellarity, graph diagrams and fusion. It preserves no structure, like
 `VariablePermutation`, so it is called a bijection rather than an
 isomorphism. Used both for quotient transport and for the indexed positions
-of a fused star.
+of a fused star. An injective and surjective map gives one, with a chosen
+inverse (`IndexBijection.ofBijective`); the other constructors here give the
+inverse explicitly.
 
 Also the pigeonhole principle for `Fin` (`no_injection_fin_succ`), which both
 saturation modules use to rule out a strict extension that is an isomorphism.
@@ -127,6 +129,14 @@ def ofComplete {α : Type} [DecidableEq α] (l : List α) (hl : l.Nodup) (hall :
   backward a := ⟨l.idxOf a, List.idxOf_lt_length_of_mem (hall a)⟩
   leftInv i := Fin.ext (hl.idxOf_getElem i.val i.isLt)
   rightInv a := List.getElem_idxOf (List.idxOf_lt_length_of_mem (hall a))
+
+/-- A **bijection from an injective and surjective map**, with a chosen inverse. -/
+noncomputable def ofBijective {α β : Type} (f : α → β)
+    (hinj : Function.Injective f) (hsurj : ∀ b, ∃ a, f a = b) : IndexBijection α β where
+  forward := f
+  backward b := Classical.choose (hsurj b)
+  leftInv a := hinj (Classical.choose_spec (hsurj (f a)))
+  rightInv b := Classical.choose_spec (hsurj b)
 
 theorem backward_injective {α β : Type} (f : IndexBijection α β) :
     Function.Injective f.backward := fun x y h => by
