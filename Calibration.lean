@@ -31,6 +31,7 @@ import Calibration.PrincipalDualityCounterexample
 import Calibration.PrincipalStages
 import Calibration.ProofStructureExamples
 import Calibration.ProofStructurePerCutExamples
+import Calibration.ProofStructureTensorParExamples
 import Calibration.ProofStructureTestExamples
 import Calibration.ProofStructureTestExecutionExamples
 import Calibration.ProofStructureTestNormalisationExamples
