@@ -100,6 +100,7 @@ TranscendentalSyntax.ProofStructureCoverage	P	root
 TranscendentalSyntax.ProofStructurePerCut	P	root
 TranscendentalSyntax.ProofStructureTensorPar	P	root
 TranscendentalSyntax.ProofStructureAxiomCut	P	root
+TranscendentalSyntax.ProofStructureCutElimination	P	root
 TranscendentalSyntax.ProofStructureReduction	P	root
 TranscendentalSyntax.ProofStructureTests	P	root
 TranscendentalSyntax.ProofStructureTestExecution	P	root
@@ -151,6 +152,7 @@ Calibration.ProofStructureExamples	C
 Calibration.ProofStructurePerCutExamples	C
 Calibration.ProofStructureTensorParExamples	C
 Calibration.ProofStructureAxiomCutExamples	C
+Calibration.ProofStructureCutEliminationExamples	C
 Calibration.ProofStructureTestExamples	C
 Calibration.ProofStructureTestExecutionExamples	C
 Calibration.ProofStructureTestNormalisationExamples	C
