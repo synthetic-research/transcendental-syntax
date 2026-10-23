@@ -8,9 +8,11 @@ homomorphism is **primitive** and not defined by an operational
 construction schedule.
 
 A presented diagram chooses concrete alpha representatives of its
-constellation. Independence of that choice, graph-isomorphism quotient,
-and exact source saturation are separate proof obligations; this module
-does not claim those theorems or a complete diagram API.
+constellation. Its ray links are occurrence-simple (`SimpleRayLinks`), the
+library's own reading of Definition 2.16, which no source defines. This
+module does not treat the choice of representatives, the isomorphism
+quotient or saturation: `DiagramQuotient` (`DiagramOver`, `SourceDiagram`),
+`DiagramExtension` and `DiagramAdmissibility` do.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -35,9 +37,7 @@ inductive Walk (g : FiniteMultigraph) :
         (u = g.target e ∧ v = g.source e))
       (tail : Walk g v w) : Walk g u w
 
-/-- Nonempty connected finite multigraph, as specified in Definition
-    2.16. Unlike operational reachability, this is independent of any
-    particular diagram-building grammar. -/
+/-- Walks compose. -/
 theorem Walk.trans {g : FiniteMultigraph}
     {u v w : Fin g.vertexCount}
     (p : Walk g u v) (q : Walk g v w) :
@@ -59,6 +59,9 @@ theorem Walk.symm {g : FiniteMultigraph}
       · exact Or.inr ⟨h.2, h.1⟩
       · exact Or.inl ⟨h.2, h.1⟩
 
+/-- Nonempty connected finite multigraph, as specified in Definition
+    2.16. Unlike operational reachability, this is independent of any
+    particular diagram-building grammar. -/
 def Connected (g : FiniteMultigraph) : Prop :=
   0 < g.vertexCount ∧
   ∀ u v : Fin g.vertexCount, Walk g u v
@@ -247,9 +250,14 @@ def DiagramPresentation.rightPort {σ : Signature}
     (e : Fin δ.graph.edgeCount) : RayPort δ.graph :=
   ⟨δ.graph.target e, (δ.map.edge e).right.index.val⟩
 
-/-- The simple **ray-link graph** condition from Definition 2.16:
-    no ray-vertex loop, no repeated unordered pair. This deliberately
-    does NOT require port degree at most one. -/
+/-- **Occurrence-simple ray links**: no link joins a ray port to itself, and
+    no two links join the same unordered pair of ports, with ray ports taken
+    per diagram occurrence. This deliberately does NOT require port degree
+    at most one. It is the library's own reading of the simplicity
+    condition of ES2022 Def 2.16; no source defines it. ES2022 Def 2.16
+    indexes ray ports by star template (`TemplateSimpleRayLinks`, in
+    `DiagramAdmissibility`), and ES2020 Def 18 and thesis §49.16 ask for
+    ray-injectivity (`DiagramRayInjective`). -/
 def SimpleRayLinks {σ : Signature}
     {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramPresentation Φ A) : Prop :=
@@ -261,9 +269,11 @@ def SimpleRayLinks {σ : Signature}
         δ.rightPort e = δ.leftPort f))
 
 /-- Source-level diagram formation for a *chosen raw presentation*:
-    graph homomorphism, nonempty connected domain, and simple ray-link
-    graph. Its relationship to alpha-quotiented constellations awaits a
-    representative-independence theorem. -/
+    graph homomorphism, nonempty connected domain, and occurrence-simple
+    ray links. Over an alpha-quotiented constellation a diagram is a
+    `DiagramOver`, and its class under graph isomorphism and renaming of
+    the raw stars is a `SourceDiagram` (both in `DiagramQuotient`);
+    renaming the raw stars gives the same class (`renamedDiagram_eq`). -/
 structure PresentedDiagram {σ : Signature}
     (Φ : RawConstellation σ) (A : Bool → Nat → Prop) where
   presentation : DiagramPresentation Φ A

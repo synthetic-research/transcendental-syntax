@@ -1,13 +1,24 @@
 import TranscendentalSyntax.Syntax
 
 /-!
-# Stability of source-ray duality under independent alpha-renaming
+# Duality between rays
 
-The selected-colour condition and dual-ray unification must not depend
-on arbitrary names of variables in either source star. The following
-is a mathematical theorem for the *bijective* interpretation of
-alpha-renaming, not a claim that every step of the paper's calculus
-already descends to the quotient.
+Duality between rays (`Dual`, ES2022 Def 2.11), for a selection `A` of
+signed colours: each ray carries a colour of `A` (`HasSelectedColour`), and
+the first ray unifies with the opposite of the second once the two are
+renamed apart. ES2020 Def 15 and thesis §49.10 state the colour condition
+differently; `Dual`'s docstring compares them.
+
+- **Renaming.** Duality does not depend on the names of the variables of
+  either star, under the bijective reading of α-renaming
+  (`dual_rename_iff`).
+- **Selections and instances.** A link for a selection is a link for every
+  larger one (`Dual.mono`), and duality between substitution instances of
+  two rays with selected colours gives duality between the rays
+  (`SourceDualDescent.dual_of_subst`).
+- **ES2022 Prop 2.12.** Duality is symmetric (`Dual.symm`), and no ray is
+  dual to itself (`not_dual_self`), which is stronger than the printed
+  "not reflexive".
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -39,11 +50,19 @@ theorem HasSelectedColour.subst {σ : Signature} {A : Bool → Nat → Prop}
           · exact Or.inl hp
           · exact Or.inr ⟨i, ih i hi⟩
 
-/-- The source-inspired duality judgment (Definition 2.11).
-    The two variable sets are freshly renamed into disjoint even/odd
-    namespaces *before* first-order unification; a solution is stated
-    semantically rather than by appealing to the old executable solver.
-    \`A\` can distinguish signed colours. -/
+/-- **Duality between rays**, ES2022 Def 2.11: each ray has a colour of
+    the selection `A`, and `r` unifies with the opposite of `s`. The two
+    variable sets are freshly renamed into disjoint even/odd namespaces
+    *before* first-order unification, which is how #58 reads ES2022
+    Example 2.13; a solution is stated semantically rather than by an
+    executable solver. `A` can distinguish signed colours.
+
+    ES2020 Def 15 asks instead for one colour shared by the two rays, with
+    opposite polarities at their heads, and thesis §49.10 for every colour
+    of both rays to be in the selection. All three agree on objective rays
+    with selections closed under `op`. `Dual` differs from §49.10 on rays
+    with internal colours, and from ES2020's shared colour on selections
+    not closed under `op`. -/
 def Dual {σ : Signature} (A : Bool → Nat → Prop)
     (r s : Term σ) : Prop :=
   HasSelectedColour A r ∧

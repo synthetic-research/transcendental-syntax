@@ -5,8 +5,10 @@ import TranscendentalSyntax.DiagramExtension
 # Diagram admissibility
 
 The readings of which ray links a diagram may have (ownership blueprint §3):
-occurrence-simple and template-simple links (ES2022 Def 2.16), and
-ray-injectivity (ES2020 Def 18; thesis §49.16) with its per-incidence form.
+occurrence-simple links (`SimpleRayLinks`, the library's own reading, which no
+source defines), template-simple links (the multigraph reading of ES2022
+Def 2.16), and ray-injectivity (ES2020 Def 18; thesis §49.16) with its
+per-incidence form.
 
 This module merges `RayLinkInterpretations`, `RayInjectivity`, `DiagramIncidence` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
@@ -22,9 +24,17 @@ while its surrounding examples allow multiple occurrences of a star.
 Here δ(x) is a *source-constellation star index* as a graph
 homomorphism value, whereas a diagram vertex x is an occurrence.
 
-Consequently a literal reading identifies (x, j) and (y, j)
-whenever δ(x) = δ(y), whereas the current SimpleRayLinks in
-Diagrams.lean distinguishes the two occurrences.
+Consequently the printed ports identify (x, j) and (y, j) whenever
+δ(x) = δ(y), whereas `SimpleRayLinks` in `Diagrams` distinguishes the two
+occurrences; that occurrence-simple condition is the library's own reading,
+which no source defines.
+
+Def 2.16 then takes the ray linking graph's edges as a set, (j, j′) ∈ E
+when some edge of Gδ has label (j, j′), and asks that this graph be simple.
+Read fully literally, that condition constrains nothing: a set has no
+repeated pairs, and a loop would link a ray to itself, which no duality
+allows (`not_dual_self`). `TemplateSimpleRayLinks` is the multigraph
+reading, with one link per edge of Gδ.
 
 This module states the two different constraints explicitly.
 It does not declare either to be the author's final intention,
@@ -58,10 +68,14 @@ def DiagramPresentation.rightTemplatePort
     (e : Fin δ.graph.edgeCount) : TemplateRayPort :=
   δ.mapTemplatePort (δ.rightPort e)
 
-/-- Literal template-index interpretation of 2022's simple ray-link
-graph: no loop and no repeated unordered pair of (source star, ray)
-ports. It can be strictly stronger than the existing
-occurrence-indexed SimpleRayLinks. -/
+/-- **Template-simple ray links**: no loop and no repeated unordered pair
+of (source star, ray) ports. This is the multigraph reading of ES2022
+Def 2.16, with ray ports indexed by star template and one link per edge of
+the diagram's graph; read fully literally, Def 2.16's E is a set, so its
+simplicity condition constrains nothing. Template-simplicity implies the
+occurrence-indexed `SimpleRayLinks` (`templateSimple_implies_occurrenceSimple`)
+and can be strictly stronger
+(`SaturationExamples.extended_not_template_simple`, in `Calibration`). -/
 def TemplateSimpleRayLinks
     {σ : Signature} {Φ : RawConstellation σ}
     {A : Bool → Nat → Prop}
@@ -104,15 +118,20 @@ Eng–Seiller, *Stellar Resolution: Multiplicatives* (2020),
 Definition 18, explicitly requires injectivity of the assignment from
 edges incident at a star occurrence to the ray used by that edge.
 
-The permissive simple-ray-link condition of Eng–Seiller (2022),
-Definition 2.16, is already represented by \`PresentedDiagram\`.
-We do NOT silently replace it.  We define a restricted subtheory
-on the existing canonical quotient and prove its independence from
-graph enumerations, edge orientation, and bijective alpha presentations.
+`PresentedDiagram` has the permissive occurrence-simple condition
+(`SimpleRayLinks`), the library's own reading of Eng–Seiller (2022),
+Definition 2.16. We do NOT silently replace it.  We define a restricted
+subtheory on the existing canonical quotient and prove its independence
+from graph enumerations, edge orientation, and bijective alpha
+presentations.
 
-Comparison with the thesis's exact later convention (including loops,
-repeated occurrences, and choice of colours) remains a source-audit
-obligation, rather than being smuggled in as a definition.
+Thesis §49.16 asks for the same injectivity at each vertex of the
+diagram, that is at each occurrence. Read literally, its distinctness
+condition is contradictory for a self-loop; the last section counts the two
+ends of an edge separately
+(`DiagramOver.rayInjective_iff_incidencePortInjective`). Its colour
+condition (§49.10) differs from `Dual` on rays with internal colours (see
+`Dual`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -120,7 +139,7 @@ namespace TranscendentalSyntax.SourceStellar
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-- An indexed edge uses a ray port if that port is one of its endpoints.
-    Unlike \`PortIncident\`, we retain the particular edge identity. -/
+    Unlike `PortIncident`, we retain the particular edge identity. -/
 def PortUsedBy (δ : DiagramOver Ψ A)
     (p : RayPort δ.diagram.presentation.graph)
     (e : Fin δ.diagram.presentation.graph.edgeCount) : Prop :=
@@ -388,8 +407,9 @@ theorem DiagramOver.rayInjective_of_incidencePortInjective
 
 /-- The two existing conditions on PresentedDiagram amount exactly
 to an injective *endpoint-incidence* map on the ray-port occurrences.
-This gives a usable non-loop/loop-aware interface for future
-contraction without claiming to have resolved the thesis wording. -/
+This is the loop-aware interface the contraction step uses
+(`ContractionResidualEdges`, `ContractionRayInjectivity`), without claiming
+to have resolved the thesis wording. -/
 theorem DiagramOver.rayInjective_iff_incidencePortInjective
     (δ : DiagramOver Ψ A) :
     DiagramRayInjective δ ↔ δ.IncidencePortInjective := by
