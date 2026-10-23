@@ -1,6 +1,7 @@
 import Calibration.BehavioursExamples
 import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.PartialExecutionTreeComponents
+import TranscendentalSyntax.ProofStructureTestClasses
 
 /-!
 # The test of `⊢ X⊥ ⅋ X` passes against its vehicle
@@ -33,11 +34,14 @@ at `1`.
 - **Membership.** The behaviour `{Ψ}^⊥` (`vehicleBehaviour`) contains `Φ`, and so, by
   #218's equivalence (`BehavioursExamples.parAxiom_lemma5_12`), `Ex(Φ)`, for `⊥^fin` and
   `⊥^1` read on sets of entries (`parAxiom_test_mem`). Counting classes, it contains `Φ`
-  (`parAxiom_test_mem_classes`).
+  (`parAxiom_test_mem_classes`) and, by #224's transfers, `Ex(Φ)`
+  (`parAxiom_execution_mem_classes`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU` for entries.
 `Roots` is #204's, as printed, for the presentation `Φ ⊎ Ψ`. Not here: whether `{Ψ}^⊥`
-contains `Ex(Φ)` for `⊥^R`, or for the readings that count classes.
+contains `Ex(Φ)` for `⊥^R`. The stars of `Ex(Φ)` are chosen representatives, and `Roots`
+depends on the presentation (#223), so that needs those representatives' uncoloured rays,
+not only the class bijection that serves `⊥^fin` and `⊥^1`.
 -/
 
 namespace TranscendentalSyntax.MLL.TestMembershipExamples
@@ -882,5 +886,22 @@ theorem parAxiom_test_mem_classes (b : Bool) :
   refine ⟨?_, ?_⟩ <;> rintro _ rfl
   · exact (orthogonalFinClasses_comm selectCT _ _).mp (orthogonalFinClasses b)
   · exact (orthogonalOneClasses_comm selectCT _ _).mp (orthogonalOneClasses b)
+
+/-- **Counting classes, the behaviour of the vehicle contains the test's execution too**, for
+`⊥^fin` and `⊥^1`, by #224's transfers (`test_vehicle_orthogonalFinClasses_iff`,
+`test_vehicle_orthogonalOneClasses_iff`), which keep the producing classes. -/
+theorem parAxiom_execution_mem_classes (b : Bool) :
+    vehicleBehaviour (OrthogonalFinClasses selectCT)
+        (rayInjectiveExecutionRaw hMGU (Φ b) selectCT) ∧
+      vehicleBehaviour (OrthogonalOneClasses selectCT)
+        (rayInjectiveExecutionRaw hMGU (Φ b) selectCT) := by
+  have hwf : parAxiom.WellFormed = true := by decide
+  refine ⟨?_, ?_⟩ <;> rintro _ rfl
+  · exact (orthogonalFinClasses_comm selectCT _ _).mp
+      ((test_vehicle_orthogonalFinClasses_iff hMGU hwf parAxiom_cutFree (parAxiom_test b)
+        parAxiom_vehicle).mp (orthogonalFinClasses b))
+  · exact (orthogonalOneClasses_comm selectCT _ _).mp
+      ((test_vehicle_orthogonalOneClasses_iff hMGU hwf parAxiom_cutFree (parAxiom_test b)
+        parAxiom_vehicle).mp (orthogonalOneClasses b))
 
 end TranscendentalSyntax.MLL.TestMembershipExamples
