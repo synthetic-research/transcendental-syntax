@@ -16,35 +16,39 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           test: false
-          # Runs `lake lint`: Lake's builtin linters plus Lean's extra linter set
-          # (`builtinLint` and `linter.extra` in lakefile.toml).
-          lint: true
-          # Fails on `sorry`, `native_decide`, or any axiom other than
-          # propext, Classical.choice and Quot.sound. It audits the root
-          # library only; CheckAxioms.lean below audits the other libraries
-          # and the bridge.
-          axiom-audit: true
+          # Any warning fails the build, including those of Lean's default
+          # linters and of its extra linter set (`linter.extra` in lakefile.toml).
+          build-args: --wfail
+          # No separate lint step: `lake lint` runs no environment linters here
+          # and only repeats the build's linter warnings.
+          lint: false
       - name: Explicitly typecheck permitted source–finite-model bridge
-        run: lake build TranscendentalSyntax.BinaryUnifierCorrespondence
+        run: lake build --wfail TranscendentalSyntax.BinaryUnifierCorrespondence
       - name: Check that every project import is used
         run: lake env lean --run .github/scripts/CheckImports.lean
-      - name: Audit axioms outside the root library
+      - name: Audit the axioms of every library and the bridge
         run: lake env lean --run .github/scripts/CheckAxioms.lean
-      - name: Self-test the axiom audit on a planted sorry
+      - name: Self-test the axiom audit on a sorry planted in each library
         timeout-minutes: 10
         run: |
-          printf 'theorem axiomAuditProbe : False := sorry\n' > TranscendentalSyntax/AxiomAuditProbe.lean
-          lake build TranscendentalSyntax.AxiomAuditProbe
-          # Pass only if the audit fails *and* reports the planted declaration,
-          # so an unrelated failure of the audit cannot pass this step.
-          if out=$(lake env lean --run .github/scripts/CheckAxioms.lean TranscendentalSyntax.AxiomAuditProbe 2>&1); then
+          libraries="TranscendentalSyntax Calibration Experiments"
+          for lib in $libraries; do
+            printf 'theorem %s.axiomAuditProbe : False := sorry\n' "$lib" > "$lib/AxiomAuditProbe.lean"
+            lake build "$lib.AxiomAuditProbe"
+          done
+          # Run the audit as above, naming no module, so that it must find the
+          # probes itself. Pass only if it fails *and* reports every planted
+          # declaration, so an unrelated failure of the audit cannot pass this step.
+          if out=$(lake env lean --run .github/scripts/CheckAxioms.lean 2>&1); then
             echo "$out"
             echo "CheckAxioms.lean did not fail on the planted sorry"
             exit 1
           fi
           echo "$out"
-          if ! grep -qF "axiomAuditProbe depends on [sorryAx]" <<< "$out"; then
-            echo "CheckAxioms.lean failed without reporting the planted sorry"
-            exit 1
-          fi
-          rm TranscendentalSyntax/AxiomAuditProbe.lean
+          for lib in $libraries; do
+            if ! grep -qF "$lib.axiomAuditProbe depends on [sorryAx]" <<< "$out"; then
+              echo "CheckAxioms.lean did not report the sorry planted in $lib"
+              exit 1
+            fi
+          done
+          for lib in $libraries; do rm "$lib/AxiomAuditProbe.lean"; done
