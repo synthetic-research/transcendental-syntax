@@ -12,8 +12,9 @@ colour for each cut, and shows through `ExecutionRecolouring`'s transport that i
 executes as `Φ^comp_S` does.
 
 - **Cut colours.** The signature (`ProofStructureVehicle`) has a unary colour `c_k`,
-  the symbol `7 + 2k` (`cutColour`), for each `k`; the positions' `p_v` take the even
-  symbols `6 + 2v`. A cut is keyed by its first stored premise: the cut `(e⃖, e⃗)` is
+  the symbol `7 + 4k` (`cutColour`), for each `k`; the positions' `p_v` take the even
+  symbols `6 + 2v`, and the symbols `9 + 4m` are left to the vertices of sequents'
+  syntax trees (`SequentTests`). A cut is keyed by its first stored premise: the cut `(e⃖, e⃗)` is
   coloured `c_{e⃖}`. Cut elimination (`ProofStructures`) keeps the positions and leaves
   the cuts it does not reduce as they are, so such a cut keeps its key and its colour;
   the ⊗/⅋ step's new cuts are keyed by the tensor's premises. Under Def 4.1 each
@@ -66,8 +67,8 @@ variable {n : Nat}
 
 /-! ## Cut colours -/
 
-/-- The symbol `7 + 2k` of the colour `c_k` of the cut keyed by the position `k`. -/
-def cutColour (k : Nat) : Nat := 7 + 2 * k
+/-- The symbol `7 + 4k` of the colour `c_k` of the cut keyed by the position `k`. -/
+def cutColour (k : Nat) : Nat := 7 + 4 * k
 
 /-- Cut colours are colours of the signature. -/
 theorem cutColour_colourable (k : Nat) : signature.colourable (cutColour k) :=

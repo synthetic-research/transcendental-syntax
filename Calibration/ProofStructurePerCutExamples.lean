@@ -9,7 +9,7 @@ A calibration of `ProofStructurePerCut` on ES2022 Example 4.20
 `0` is unused), as in `ProofStructureExamples`.
 
 - **The per-cut translation.** Example 4.20's one cut, `(7, 8)`, is keyed by its first
-  premise `7`, so it is coloured `c₇` (symbol `21`). The rays at the cut's premises `7`
+  premise `7`, so it is coloured `c₇` (symbol `35`). The rays at the cut's premises `7`
   and `8` take that colour, and the others keep `c`. So the computational content
   `[+c.p₇(l·X), +c.p₇(r·X)] + [+c.p₃(X), +c.p₈(l·X)] + [+c.p₈(r·X), +c.p₆(X)]
   + [−c.p₇(X), −c.p₈(X)]` (`example420_computationalContent`) is translated to

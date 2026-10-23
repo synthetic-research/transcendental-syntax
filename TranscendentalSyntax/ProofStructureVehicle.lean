@@ -16,9 +16,11 @@ and `r`, and a unary `p_v` for each position `v`. ES2022 lists `p_A` for
 formulas `A` in that basis, but its addresses (Def 4.9, Example 4.10) and the
 vehicle (Def 4.17) index `p` by positions, as here. The signature also has what
 §4.3's tests use (`ProofStructureTests`): the colour `t`, for testing, and the
-constant `g`; and a colour for each cut key, which `ProofStructurePerCut` uses to
-colour each cut apart. Positions and cut colours take the even and the odd
-symbols from `6` on.
+constant `g`; a colour for each cut key, which `ProofStructurePerCut` uses to
+colour each cut apart; and a unary symbol for each vertex of a sequent's syntax
+tree, which `SequentTests` uses for ES2022 Def 5.4's tests of a sequent. From `6`
+on, positions take the even symbols `6 + 2v` (`positionSymbol`), cut colours the
+symbols `7 + 4k`, and sequent vertices the symbols `9 + 4m`.
 
 **Addresses.** The path address of an atom (Def 4.9) is the route of left and
 right premises from the conclusion that the atom lies above (Def 4.8), in the
@@ -83,12 +85,13 @@ end ProofStructure
 /-- The signature of ES2022's translation of proofs (p. 34): the colour `c`
 (symbol `0`, unary), the binary `·` (`1`), the constants `l` (`2`) and `r` (`3`),
 the colour `t` (`4`, unary) and the constant `g` (`5`) of §4.3's tests, a unary
-`p_v` (symbol `6 + 2v`) for each position `v`, and a unary colour (symbol
-`7 + 2k`) for each `k`, which `ProofStructurePerCut` gives to the cut keyed by the
-position `k`. -/
+`p_v` (symbol `6 + 2v`) for each position `v`, a unary colour (symbol `7 + 4k`)
+for each `k`, which `ProofStructurePerCut` gives to the cut keyed by the position
+`k`, and a unary `q_m` (symbol `9 + 4m`) for each `m`, which `SequentTests` gives
+to the vertex of a sequent's syntax tree coded by `m`. -/
 def signature : Signature where
   arity := fun f => if f = 1 then 2 else if f = 2 ∨ f = 3 ∨ f = 5 then 0 else 1
-  colourable := fun f => f = 0 ∨ f = 4 ∨ (7 ≤ f ∧ f % 2 = 1)
+  colourable := fun f => f = 0 ∨ f = 4 ∨ (7 ≤ f ∧ f % 4 = 3)
 
 /-- The two colours of ES2022 §4: `c`, for computation (symbol `0`), and `t`, for
 testing (symbol `4`, §4.3). -/
@@ -123,9 +126,16 @@ def pathTerm : List Branch → Term signature
   | [] => X
   | b :: bs => dot (branchTerm b) (pathTerm bs)
 
+/-- The symbol `6 + 2v` of the position `v`. -/
+def positionSymbol (v : Nat) : Nat := 6 + 2 * v
+
 /-- `p_v(t)`. -/
 def located (v : Fin n) (t : Term signature) : Term signature :=
   .app (.plain (6 + 2 * v.val)) (fun _ => t)
+
+/-- `p_v` is the position's symbol. -/
+theorem located_eq (v : Fin n) (t : Term signature) :
+    located v t = .app (.plain (positionSymbol v.val)) (fun _ => t) := rfl
 
 /-- `+k.t` or `−k.t` (ES2022 Notation 4.12), for the colour `k`. -/
 def colouredWith (k : Colour) (positive : Bool) (t : Term signature) : Term signature :=

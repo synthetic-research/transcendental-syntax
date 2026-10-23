@@ -1308,7 +1308,7 @@ theorem colourAt_eq_cutColour {w : Fin n} {k : Nat} (h : p.colourAt w = cutColou
   cases hf : p.cuts.find? (fun e => e.1 == w || e.2 == w) with
   | none =>
       simp only [hf] at h
-      change 0 = 7 + 2 * k at h
+      change 0 = 7 + 4 * k at h
       omega
   | some e =>
       simp only [hf] at h

@@ -114,6 +114,7 @@ TranscendentalSyntax.RayInjectiveSaturation	P	root
 TranscendentalSyntax.ScopedElementaryUnification	P	root
 TranscendentalSyntax.ScopedGroundUnification	P	root
 TranscendentalSyntax.ScopedReification	S
+TranscendentalSyntax.SequentTests	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
@@ -162,6 +163,7 @@ Calibration.RenamingSeparationExamples	C
 Calibration.RepeatedLeafVariableForm	C
 Calibration.RepeatedOccurrenceFreeRays	C
 Calibration.SaturationExamples	C
+Calibration.SequentTestsExamples	C
 Calibration.SharedRayCounterexample	C
 Calibration.SpaceToSpacePair	C
 Calibration.SplittingExamples	C
