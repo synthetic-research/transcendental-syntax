@@ -24,6 +24,11 @@ jobs:
           # library only; CheckAxioms.lean below audits the other libraries
           # and the bridge.
           axiom-audit: true
+      - name: Check focused source import profiles
+        run: |
+          lake env lean .github/scripts/ImportSource.lean
+          lake env lean .github/scripts/ImportExecution.lean
+          lake env lean .github/scripts/ImportOrthogonality.lean
       - name: Explicitly typecheck permitted source–finite-model bridge
         run: lake build TranscendentalSyntax.BinaryUnifierCorrespondence
       - name: Check that every project import is used
