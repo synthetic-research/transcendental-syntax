@@ -116,10 +116,12 @@ TranscendentalSyntax.ScopedElementaryUnification	P	root
 TranscendentalSyntax.ScopedGroundUnification	P	root
 TranscendentalSyntax.ScopedReification	S
 TranscendentalSyntax.SequentTests	P	root
+TranscendentalSyntax.Behaviours	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
+Calibration.BehavioursExamples	C
 Calibration.ConfluenceCounterexample	C
 Calibration.ConstellationPresentations	C
 Calibration.ContextualSharingCensus	C
