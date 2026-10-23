@@ -127,6 +127,8 @@ TranscendentalSyntax.SequentTestCorrespondence	P	root
 TranscendentalSyntax.RootsOrthogonality	P	root
 TranscendentalSyntax.ProofStructureTestExistence	P	root
 TranscendentalSyntax.SequentTestClasses	P	root
+TranscendentalSyntax.SwitchingGraphWalks	P	root
+TranscendentalSyntax.CorrectionGraphs	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
@@ -188,6 +190,7 @@ Calibration.SequentTestsLiteralExamples	C
 Calibration.SequentTestCorrespondenceExamples	C
 Calibration.ProofStructureTestExistenceExamples	C
 Calibration.SequentTestClassesExamples	C
+Calibration.CorrectionGraphsExamples	C
 Calibration.SharedRayCounterexample	C
 Calibration.SpaceToSpacePair	C
 Calibration.SplittingExamples	C

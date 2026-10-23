@@ -98,3 +98,5 @@ import TranscendentalSyntax.SequentTestCorrespondence
 import TranscendentalSyntax.RootsOrthogonality
 import TranscendentalSyntax.ProofStructureTestExistence
 import TranscendentalSyntax.SequentTestClasses
+import TranscendentalSyntax.SwitchingGraphWalks
+import TranscendentalSyntax.CorrectionGraphs
