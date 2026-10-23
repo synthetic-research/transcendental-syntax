@@ -4,9 +4,9 @@ import TranscendentalSyntax.ExecutionRecolouring
 # Recolouring a selected link
 
 A calibration of `ExecutionRecolouring` (#205, #135). The signature has the plain
-unary symbol `d` (`0`); every other symbol is a unary colour, among them `c` (`1`) and
-`e` (`2`). For a colour `k`, let `Φ_k = [+k(X), d(X)] + [−k(Y)]`, with the selection
-`{±k}`:
+unary symbol `d` (`0`); every other symbol is a unary colour, among them `c` (`1`), `e`
+(`2`) and `b` (`3`). The last example uses a second signature, `σ₂`. For a colour
+`k`, let `Φ_k = [+k(X), d(X)] + [−k(Y)]`, with the selection `{±k}`:
 - **Any two are related by a recolouring** (`recolouring`). They have the same shape.
   In each, two rays are dual exactly when they are `+k(X)` and `−k(Y)`
   (`dual_iff_linkKind`). The link's equations, `k(X) = k(Y)` and `k'(X) = k'(Y)`, have
@@ -28,6 +28,33 @@ unary symbol `d` (`0`); every other symbol is a unary colour, among them `c` (`1
   `[+k(X)]` (`single_entry`). The class for `Ψ_c` corresponds to that for `Ψ_e`
   (`single_across`), but their entries, `[+c(X)]` and `[+e(X)]`, differ
   (`single_entry_ne`).
+
+**A path of two links, one recoloured** (from #205's review). With `b` the colour `3`
+and a colour `k ≠ b`, let `Φpath_k = [+k(X), d(X)] + [−k(Y), +b(Y)] + [−b(Z), d(Z)]`,
+with the selection `{±k, ±b}`:
+- Any two, for colours other than `b`, are related by a recolouring
+  (`path_recolouring`). The `k`-link is renamed (`SameLinkSolutions.rename_head`). The
+  `b`-link and the free rays `d(X)` and `d(Z)` are unchanged (`path_unchanged`).
+- So `Φpath_c` and `Φpath_e` have equivalent executions and the same entries
+  (`path_executions_c_e`, `path_entries_c_e`): a component with two links, one
+  recoloured, and free rays that survive.
+
+**Without the solutions clause: a change of arity** (from #205's review). In the
+signature `σ₂`, `c` is a unary colour and `e` a binary one (`arity_c_ne_e`). Let
+`Ac = [+c(X), d(X)] + [−c(Y), d(Z)]`, with `{±c}`, and
+`Ae = [+e(X, X), d(X)] + [−e(Y, Z), d(Z)]`, with `{±e}`:
+- They have the same shape (`arity_shape`) and the same links, between their rays at
+  position `0` (`arity_dual_iff`, through `dual_e`). Every ray that changes is linkable
+  (`arity_linkable_of_ne`).
+- But the link's solutions differ (`arity_not_sameLinkSolutions`): `c(X) = c(Y)` leaves
+  `Z` free, while `e(X, X) = e(Y, Z)` identifies it with `X` and `Y`. So they do not
+  correspond link for link (`arity_not_linkCorrespondence`): the solutions clause is
+  not implied by the others, and `rename_head`, which needs equal arities, does not
+  apply.
+- By hand, not formalised: each execution has one class, with the entries
+  `[d(X), d(Z)]` and `[d(X), d(X)]`, which are not variants. So without the solutions
+  clause the entries could change. Computing them needs hand-built principal solutions
+  for stars with two variables, which this calibration does not attempt.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. Entries
 are stars up to α and reindexing (`UnorderedAlphaStar`).
@@ -247,6 +274,212 @@ theorem underlying_ne :
   injection h with hh
   injection hh with hf
   exact absurd hf (by decide)
+
+/-! ## A path of two links, one recoloured -/
+
+/-- `[−k(Y), +b(Y)]`, where `b` is the colour `3`. -/
+def starNegKPosB (k : Nat) (hk : k ≠ 0) : Star σ 2 := fun j =>
+  if j.val = 0 then col k hk false (.var 0) else col 3 (by decide) true (.var 0)
+
+/-- `[−b(Z), d(Z)]`. -/
+def starNegBD : Star σ 2 := fun j =>
+  if j.val = 0 then col 3 (by decide) false (.var 0) else symD (.var 0)
+
+/-- `Φpath_k = [+k(X), d(X)] + [−k(Y), +b(Y)] + [−b(Z), d(Z)]`: a path of two links,
+`k` and then `b`. -/
+def Φpath (k : Nat) (hk : k ≠ 0) : RawConstellation σ := fun i =>
+  if i = 0 then some ⟨2, starKD k hk⟩ else if i = 1 then some ⟨2, starNegKPosB k hk⟩
+  else if i = 2 then some ⟨2, starNegBD⟩ else none
+
+/-- The colours `k` and `b`, with either polarity. -/
+def SelPath (k : Nat) : Bool → Nat → Prop := fun _ f => f = k ∨ f = 3
+
+/-- The rays of `Φpath_k`, by star and position. -/
+def pathRay (k : Nat) (hk : k ≠ 0) : Nat → Nat → Term σ
+  | 0, 0 => col k hk true (.var 0)
+  | 0, _ => symD (.var 0)
+  | 1, 0 => col k hk false (.var 0)
+  | 1, _ => col 3 (by decide) true (.var 0)
+  | _, 0 => col 3 (by decide) false (.var 0)
+  | _, _ => symD (.var 0)
+
+/-- The six rays: two at each of the three stars. -/
+def PathRayKind (i n : Nat) : Prop := (i = 0 ∨ i = 1 ∨ i = 2) ∧ (n = 0 ∨ n = 1)
+
+/-- Every ray of `Φpath_k` is one of the six. -/
+theorem path_ray_cases {k : Nat} {hk : k ≠ 0} {i : Nat} (r : IndexedRay (Φpath k hk) i) :
+    PathRayKind i r.index.val ∧ r.value = pathRay k hk i r.index.val := by
+  have hlt := r.index.isLt
+  by_cases h0 : i = 0
+  · subst i
+    have hs : Φpath k hk 0 = some ⟨2, starKD k hk⟩ := rfl
+    have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+    have hb : r.index.val < 2 := by omega
+    let s : IndexedRay (Φpath k hk) 0 :=
+      { count := 2, star := starKD k hk, found := hs, index := ⟨r.index.val, hb⟩ }
+    rw [IndexedRay.value_eq_of_position r s rfl]
+    refine ⟨⟨.inl rfl, by omega⟩, ?_⟩
+    change starKD k hk ⟨r.index.val, hb⟩ = pathRay k hk 0 r.index.val
+    by_cases hz : r.index.val = 0
+    · simp only [starKD, hz]
+      rfl
+    · simp only [starKD, hz]
+      rw [show r.index.val = 1 by omega]
+      rfl
+  · by_cases h1 : i = 1
+    · subst i
+      have hs : Φpath k hk 1 = some ⟨2, starNegKPosB k hk⟩ := rfl
+      have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+      have hb : r.index.val < 2 := by omega
+      let s : IndexedRay (Φpath k hk) 1 :=
+        { count := 2, star := starNegKPosB k hk, found := hs, index := ⟨r.index.val, hb⟩ }
+      rw [IndexedRay.value_eq_of_position r s rfl]
+      refine ⟨⟨.inr (.inl rfl), by omega⟩, ?_⟩
+      change starNegKPosB k hk ⟨r.index.val, hb⟩ = pathRay k hk 1 r.index.val
+      by_cases hz : r.index.val = 0
+      · simp only [starNegKPosB, hz]
+        rfl
+      · simp only [starNegKPosB, hz]
+        rw [show r.index.val = 1 by omega]
+        rfl
+    · by_cases h2 : i = 2
+      · subst i
+        have hs : Φpath k hk 2 = some ⟨2, starNegBD⟩ := rfl
+        have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+        have hb : r.index.val < 2 := by omega
+        let s : IndexedRay (Φpath k hk) 2 :=
+          { count := 2, star := starNegBD, found := hs, index := ⟨r.index.val, hb⟩ }
+        rw [IndexedRay.value_eq_of_position r s rfl]
+        refine ⟨⟨.inr (.inr rfl), by omega⟩, ?_⟩
+        change starNegBD ⟨r.index.val, hb⟩ = pathRay k hk 2 r.index.val
+        by_cases hz : r.index.val = 0
+        · simp only [starNegBD, hz]
+          rfl
+        · simp only [starNegBD, hz]
+          rw [show r.index.val = 1 by omega]
+          rfl
+      · have hn : Φpath k hk i = none := by simp [Φpath, h0, h1, h2]
+        have hf := r.found
+        rw [hn] at hf
+        cases hf
+
+/-- The two links of `Φpath_k`, `+k(X)` to `−k(Y)` and `+b(Y)` to `−b(Z)`, in either
+orientation. -/
+def PathLinkKind (i n j m : Nat) : Prop :=
+  (i = 0 ∧ n = 0 ∧ j = 1 ∧ m = 0) ∨ (i = 1 ∧ n = 0 ∧ j = 0 ∧ m = 0) ∨
+    (i = 1 ∧ n = 1 ∧ j = 2 ∧ m = 0) ∨ (i = 2 ∧ n = 0 ∧ j = 1 ∧ m = 1)
+
+/-- **Two rays of `Φpath_k` are dual for `{±k, ±b}` exactly when they form one of its
+two links**, when `k` is not `b`. -/
+theorem path_dual_iff {k : Nat} {hk : k ≠ 0} (hk3 : k ≠ 3) {i n j m : Nat}
+    (hl : PathRayKind i n) (hr : PathRayKind j m) :
+    Dual (SelPath k) (pathRay k hk i n) (pathRay k hk j m) ↔ PathLinkKind i n j m := by
+  obtain ⟨hi, hn⟩ := hl
+  obtain ⟨hj, hm⟩ := hr
+  rcases hi with rfl | rfl | rfl <;> rcases hn with rfl | rfl <;>
+    rcases hj with rfl | rfl | rfl <;> rcases hm with rfl | rfl
+  all_goals first
+    | exact ⟨fun _ => by unfold PathLinkKind; decide,
+        fun _ => ⟨.inl (.inl rfl), .inl (.inl rfl), fun _ => .var 0, rfl⟩⟩
+    | exact ⟨fun _ => by unfold PathLinkKind; decide,
+        fun _ => ⟨.inl (.inr rfl), .inl (.inr rfl), fun _ => .var 0, rfl⟩⟩
+    | exact ⟨fun h => absurd (dual_heads h).1 (by decide),
+        fun h => absurd h (by unfold PathLinkKind; decide)⟩
+    | exact ⟨fun h => absurd (dual_heads h).2 hk3,
+        fun h => absurd h (by unfold PathLinkKind; decide)⟩
+    | exact ⟨fun h => absurd (dual_heads h).2.symm hk3,
+        fun h => absurd h (by unfold PathLinkKind; decide)⟩
+    | exact ⟨fun h => absurd h.1 (not_selected_symD 0),
+        fun h => absurd h (by unfold PathLinkKind; decide)⟩
+    | exact ⟨fun h => absurd h.2.1 (not_selected_symD 0),
+        fun h => absurd h (by unfold PathLinkKind; decide)⟩
+
+/-- `Φpath_k` and `Φpath_k'` have the same shape. -/
+private theorem path_shape_eq (k k' : Nat) (hk : k ≠ 0) (hk' : k' ≠ 0) (i : Nat) :
+    (Φpath k hk i).map Sigma.fst = (Φpath k' hk' i).map Sigma.fst := by
+  by_cases h0 : i = 0
+  · subst h0
+    rfl
+  · by_cases h1 : i = 1
+    · subst h1
+      rfl
+    · by_cases h2 : i = 2
+      · subst h2
+        rfl
+      · simp [Φpath, h0, h1, h2]
+
+/-- **Recolouring one link of the path** (`k` to `k'`, `b` kept): the rays at the same
+positions are dual exactly when they form a link; the `k`-link's equations `k(X) = k(Y)`
+and `k'(X) = k'(Y)` have the same solutions, and the `b`-link's are unchanged; and the
+rays that change, `+k(X)` and `−k(Y)`, form the `k`-link. -/
+theorem path_recolouring (k k' : Nat) (hk : k ≠ 0) (hk' : k' ≠ 0) (hk3 : k ≠ 3)
+    (hk'3 : k' ≠ 3) :
+    (Φpath k hk).Recolouring (Φpath k' hk') (SelPath k) (SelPath k') where
+  shape := path_shape_eq k k' hk hk'
+  dual_iff r s r' s' hr hs := by
+    obtain ⟨hl, hlv⟩ := path_ray_cases r
+    obtain ⟨hm, hsv⟩ := path_ray_cases s
+    rw [hlv, hsv, (path_ray_cases r').2, (path_ray_cases s').2, ← hr, ← hs]
+    exact (path_dual_iff hk3 hl hm).trans (path_dual_iff (hk := hk') hk'3 hl hm).symm
+  solutions r s r' s' hr hs hd := by
+    obtain ⟨hl, hlv⟩ := path_ray_cases r
+    obtain ⟨hm, hsv⟩ := path_ray_cases s
+    rw [hlv, hsv] at hd
+    rw [hlv, hsv, (path_ray_cases r').2, (path_ray_cases s').2, ← hr, ← hs]
+    rcases (path_dual_iff hk3 hl hm).mp hd with ⟨rfl, hn, rfl, hm'⟩ | ⟨rfl, hn, rfl, hm'⟩ |
+        ⟨rfl, hn, rfl, hm'⟩ | ⟨rfl, hn, rfl, hm'⟩ <;> rw [hn, hm']
+    · exact SameLinkSolutions.rename_head (f := k) (g := k') rfl (a := fun _ => .var 0)
+        (b := fun _ => .var 0) (a' := fun _ => .var 0) (b' := fun _ => .var 0) rfl rfl rfl rfl
+        (fun _ => rfl) (fun _ => rfl)
+    · exact SameLinkSolutions.rename_head (f := k) (g := k') rfl (a := fun _ => .var 0)
+        (b := fun _ => .var 0) (a' := fun _ => .var 0) (b' := fun _ => .var 0) rfl rfl rfl rfl
+        (fun _ => rfl) (fun _ => rfl)
+    · exact SameLinkSolutions.of_underlying rfl rfl
+    · exact SameLinkSolutions.of_underlying rfl rfl
+  linkable_of_ne r r' hr hne := by
+    obtain ⟨⟨hi, hn⟩, hlv⟩ := path_ray_cases r
+    have hlv' := (path_ray_cases r').2
+    rcases hi with rfl | rfl | rfl <;> rcases hn with hn | hn
+    · refine ⟨1, { count := 2, star := starNegKPosB k hk, found := rfl, index := 0 }, ?_⟩
+      rw [hlv, hn]
+      exact (path_dual_iff hk3 ⟨.inl rfl, .inl rfl⟩ ⟨.inr (.inl rfl), .inl rfl⟩).mpr
+        (.inl ⟨rfl, rfl, rfl, rfl⟩)
+    · exfalso
+      apply hne
+      rw [hlv, hlv', ← hr, hn]
+      rfl
+    · refine ⟨0, { count := 2, star := starKD k hk, found := rfl, index := 0 }, ?_⟩
+      rw [hlv, hn]
+      exact (path_dual_iff hk3 ⟨.inr (.inl rfl), .inl rfl⟩ ⟨.inl rfl, .inl rfl⟩).mpr
+        (.inr (.inl ⟨rfl, rfl, rfl, rfl⟩))
+    all_goals
+      exfalso
+      apply hne
+      rw [hlv, hlv', ← hr, hn]
+      rfl
+
+/-- **The rest of the path is unchanged**: the `b`-link's rays `+b(Y)` and `−b(Z)`, and
+the free rays `d(X)` and `d(Z)`. -/
+theorem path_unchanged (k k' : Nat) (hk : k ≠ 0) (hk' : k' ≠ 0) :
+    pathRay k hk 1 1 = pathRay k' hk' 1 1 ∧ pathRay k hk 2 0 = pathRay k' hk' 2 0 ∧
+      pathRay k hk 0 1 = pathRay k' hk' 0 1 ∧ pathRay k hk 2 1 = pathRay k' hk' 2 1 :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **So `Φpath_c` and `Φpath_e` have equivalent executions**, for `{±c, ±b}` and
+`{±e, ±b}`: their correct saturated classes correspond, with equal entries,
+multiplicities included. -/
+noncomputable def path_executions_c_e :
+    (rayInjectiveExecutionRaw hMGU (Φpath 1 (by decide)) (SelPath 1)).PresentationEquiv
+      (rayInjectiveExecutionRaw hMGU (Φpath 2 (by decide)) (SelPath 2)) :=
+  rayInjectiveExecutionRaw_recolour hMGU
+    (path_recolouring 1 2 (by decide) (by decide) (by decide) (by decide))
+
+/-- **And the same entries.** -/
+theorem path_entries_c_e :
+    rayInjectiveExecutionEntries hMGU (Φpath 1 (by decide)) (SelPath 1) =
+      rayInjectiveExecutionEntries hMGU (Φpath 2 (by decide)) (SelPath 2) :=
+  rayInjectiveExecutionEntries_recolour hMGU
+    (path_recolouring 1 2 (by decide) (by decide) (by decide) (by decide))
 
 /-! ## Without the linkability clause -/
 
@@ -482,5 +715,316 @@ theorem single_entry_ne {k k' : Nat} (hk : k ≠ 0) (hk' : k' ≠ 0) (hne : k �
   injection h0 with hh
   injection hh with hp hkk
   exact hne hkk.symm
+
+/-! ## Without the solutions clause: a change of arity -/
+
+/-- The signature `σ₂`: the plain unary `d` (`0`), the unary colour `c` (`1`) and the
+binary colour `e` (`2`). -/
+def σ₂ : Signature where
+  arity := fun f => if f = 2 then 2 else 1
+  colourable := fun f => f = 1 ∨ f = 2
+
+/-- `±c(t)`, in `σ₂`. -/
+def colC₂ (p : Bool) (t : Term σ₂) : Term σ₂ := .app (.colour p 1 (Or.inl rfl)) (fun _ => t)
+
+/-- `±e(t, u)`, in `σ₂`. -/
+def colE₂ (p : Bool) (t u : Term σ₂) : Term σ₂ :=
+  .app (.colour p 2 (Or.inr rfl)) (fun i => if i.val = 0 then t else u)
+
+/-- `d(t)`, in `σ₂`. -/
+def symD₂ (t : Term σ₂) : Term σ₂ := .app (.plain 0) (fun _ => t)
+
+/-- **`c` and `e` have different arities**, so `SameLinkSolutions.rename_head` does not
+apply to a link renamed from `c` to `e`. -/
+theorem arity_c_ne_e : σ₂.arity 1 ≠ σ₂.arity 2 := by decide
+
+/-- `[+c(X), d(X)]`. -/
+def starCD : Star σ₂ 2 := fun j => if j.val = 0 then colC₂ true (.var 0) else symD₂ (.var 0)
+
+/-- `[−c(Y), d(Z)]`. -/
+def starNegCD : Star σ₂ 2 := fun j =>
+  if j.val = 0 then colC₂ false (.var 0) else symD₂ (.var 1)
+
+/-- `[+e(X, X), d(X)]`. -/
+def starED : Star σ₂ 2 := fun j =>
+  if j.val = 0 then colE₂ true (.var 0) (.var 0) else symD₂ (.var 0)
+
+/-- `[−e(Y, Z), d(Z)]`. -/
+def starNegED : Star σ₂ 2 := fun j =>
+  if j.val = 0 then colE₂ false (.var 0) (.var 1) else symD₂ (.var 1)
+
+/-- `Ac = [+c(X), d(X)] + [−c(Y), d(Z)]`. -/
+def Ac : RawConstellation σ₂ := fun i =>
+  if i = 0 then some ⟨2, starCD⟩ else if i = 1 then some ⟨2, starNegCD⟩ else none
+
+/-- `Ae = [+e(X, X), d(X)] + [−e(Y, Z), d(Z)]`. -/
+def Ae : RawConstellation σ₂ := fun i =>
+  if i = 0 then some ⟨2, starED⟩ else if i = 1 then some ⟨2, starNegED⟩ else none
+
+/-- The colour `c`, with either polarity. -/
+def SelC : Bool → Nat → Prop := fun _ f => f = 1
+
+/-- The colour `e`, with either polarity. -/
+def SelE : Bool → Nat → Prop := fun _ f => f = 2
+
+/-- The rays of `Ac`, by star and position. -/
+def rayC : Nat → Nat → Term σ₂
+  | 0, 0 => colC₂ true (.var 0)
+  | 0, _ => symD₂ (.var 0)
+  | _, 0 => colC₂ false (.var 0)
+  | _, _ => symD₂ (.var 1)
+
+/-- The rays of `Ae`, by star and position. -/
+def rayE : Nat → Nat → Term σ₂
+  | 0, 0 => colE₂ true (.var 0) (.var 0)
+  | 0, _ => symD₂ (.var 0)
+  | _, 0 => colE₂ false (.var 0) (.var 1)
+  | _, _ => symD₂ (.var 1)
+
+/-- The four rays of each: two at each of the two stars. -/
+def ArityRayKind (i n : Nat) : Prop := (i = 0 ∨ i = 1) ∧ (n = 0 ∨ n = 1)
+
+/-- Every ray of `Ac` is one of its four. -/
+theorem ac_ray_cases {i : Nat} (r : IndexedRay Ac i) :
+    ArityRayKind i r.index.val ∧ r.value = rayC i r.index.val := by
+  have hlt := r.index.isLt
+  by_cases h0 : i = 0
+  · subst i
+    have hs : Ac 0 = some ⟨2, starCD⟩ := rfl
+    have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+    have hb : r.index.val < 2 := by omega
+    let s : IndexedRay Ac 0 :=
+      { count := 2, star := starCD, found := hs, index := ⟨r.index.val, hb⟩ }
+    rw [IndexedRay.value_eq_of_position r s rfl]
+    refine ⟨⟨.inl rfl, by omega⟩, ?_⟩
+    change starCD ⟨r.index.val, hb⟩ = rayC 0 r.index.val
+    by_cases hz : r.index.val = 0
+    · simp only [starCD, hz]
+      rfl
+    · simp only [starCD, hz]
+      rw [show r.index.val = 1 by omega]
+      rfl
+  · by_cases h1 : i = 1
+    · subst i
+      have hs : Ac 1 = some ⟨2, starNegCD⟩ := rfl
+      have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+      have hb : r.index.val < 2 := by omega
+      let s : IndexedRay Ac 1 :=
+        { count := 2, star := starNegCD, found := hs, index := ⟨r.index.val, hb⟩ }
+      rw [IndexedRay.value_eq_of_position r s rfl]
+      refine ⟨⟨.inr rfl, by omega⟩, ?_⟩
+      change starNegCD ⟨r.index.val, hb⟩ = rayC 1 r.index.val
+      by_cases hz : r.index.val = 0
+      · simp only [starNegCD, hz]
+        rfl
+      · simp only [starNegCD, hz]
+        rw [show r.index.val = 1 by omega]
+        rfl
+    · have hn : Ac i = none := by simp [Ac, h0, h1]
+      have hf := r.found
+      rw [hn] at hf
+      cases hf
+
+/-- Every ray of `Ae` is one of its four. -/
+theorem ae_ray_cases {i : Nat} (r : IndexedRay Ae i) :
+    ArityRayKind i r.index.val ∧ r.value = rayE i r.index.val := by
+  have hlt := r.index.isLt
+  by_cases h0 : i = 0
+  · subst i
+    have hs : Ae 0 = some ⟨2, starED⟩ := rfl
+    have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+    have hb : r.index.val < 2 := by omega
+    let s : IndexedRay Ae 0 :=
+      { count := 2, star := starED, found := hs, index := ⟨r.index.val, hb⟩ }
+    rw [IndexedRay.value_eq_of_position r s rfl]
+    refine ⟨⟨.inl rfl, by omega⟩, ?_⟩
+    change starED ⟨r.index.val, hb⟩ = rayE 0 r.index.val
+    by_cases hz : r.index.val = 0
+    · simp only [starED, hz]
+      rfl
+    · simp only [starED, hz]
+      rw [show r.index.val = 1 by omega]
+      rfl
+  · by_cases h1 : i = 1
+    · subst i
+      have hs : Ae 1 = some ⟨2, starNegED⟩ := rfl
+      have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+      have hb : r.index.val < 2 := by omega
+      let s : IndexedRay Ae 1 :=
+        { count := 2, star := starNegED, found := hs, index := ⟨r.index.val, hb⟩ }
+      rw [IndexedRay.value_eq_of_position r s rfl]
+      refine ⟨⟨.inr rfl, by omega⟩, ?_⟩
+      change starNegED ⟨r.index.val, hb⟩ = rayE 1 r.index.val
+      by_cases hz : r.index.val = 0
+      · simp only [starNegED, hz]
+        rfl
+      · simp only [starNegED, hz]
+        rw [show r.index.val = 1 by omega]
+        rfl
+    · have hn : Ae i = none := by simp [Ae, h0, h1]
+      have hf := r.found
+      rw [hn] at hf
+      cases hf
+
+/-- The head of a term of `σ₂`, if any. -/
+private def headOf₂ : Term σ₂ → Option (Head σ₂)
+  | .var _ => none
+  | .app h _ => some h
+
+/-- **Dual rays of `σ₂` with colours at their heads have opposite polarities of one
+colour.** -/
+private theorem dual_heads₂ {S : Bool → Nat → Prop} {p q : Bool} {k k' : Nat}
+    {hk : σ₂.colourable k} {hk' : σ₂.colourable k'}
+    {f : Fin (Head.arity (Head.colour p k hk : Head σ₂)) → Term σ₂}
+    {g : Fin (Head.arity (Head.colour q k' hk' : Head σ₂)) → Term σ₂}
+    (h : Dual S (.app (.colour p k hk) f) (.app (.colour q k' hk') g)) : p = !q ∧ k = k' := by
+  obtain ⟨-, -, θ, hθ⟩ := h
+  have hh := congrArg headOf₂ hθ
+  change some (Head.colour p k hk) = some (Head.colour (!q) k' hk') at hh
+  injection hh with hh
+  injection hh with hp hk
+  exact ⟨hp, hk⟩
+
+/-- `d(t)` has no selected colour, when `t` is a variable. -/
+private theorem not_selected_symD₂ {S : Bool → Nat → Prop} (x : Nat) :
+    ¬ HasSelectedColour S (symD₂ (.var x)) := by
+  rintro ⟨_, h⟩
+  exact h
+
+/-- **`+e(X, X)` and `−e(Y, Z)` are dual**: one substitution sends `X`, `Y` and `Z`
+to one variable. -/
+theorem dual_e : Dual SelE (colE₂ true (.var 0) (.var 0)) (colE₂ false (.var 0) (.var 1)) := by
+  refine ⟨.inl rfl, .inl rfl, fun _ => .var 0, ?_⟩
+  show Term.app (.colour true 2 (Or.inr rfl)) _ = Term.app (.colour true 2 (Or.inr rfl)) _
+  congr 1
+  funext i
+  obtain ⟨n, hn⟩ := i
+  rcases n with _ | _ | n
+  · rfl
+  · rfl
+  · exact absurd hn (by change ¬ (n + 1 + 1 < 2); omega)
+
+/-- The link of `Ac` and `Ae`: the two rays at position `0`, in either orientation. -/
+def ArityLinkKind (i n j m : Nat) : Prop :=
+  (i = 0 ∧ n = 0 ∧ j = 1 ∧ m = 0) ∨ (i = 1 ∧ n = 0 ∧ j = 0 ∧ m = 0)
+
+/-- **Two rays of `Ac` are dual for `{±c}` exactly when they form its link.** -/
+theorem ac_dual_iff {i n j m : Nat} (hl : ArityRayKind i n) (hr : ArityRayKind j m) :
+    Dual SelC (rayC i n) (rayC j m) ↔ ArityLinkKind i n j m := by
+  obtain ⟨hi, hn⟩ := hl
+  obtain ⟨hj, hm⟩ := hr
+  rcases hi with rfl | rfl <;> rcases hn with rfl | rfl <;>
+    rcases hj with rfl | rfl <;> rcases hm with rfl | rfl
+  all_goals first
+    | exact ⟨fun _ => by unfold ArityLinkKind; decide,
+        fun _ => ⟨.inl rfl, .inl rfl, fun _ => .var 0, rfl⟩⟩
+    | exact ⟨fun h => absurd (dual_heads₂ h).1 (by decide),
+        fun h => absurd h (by unfold ArityLinkKind; decide)⟩
+    | exact ⟨fun h => absurd h.1 (not_selected_symD₂ _),
+        fun h => absurd h (by unfold ArityLinkKind; decide)⟩
+    | exact ⟨fun h => absurd h.2.1 (not_selected_symD₂ _),
+        fun h => absurd h (by unfold ArityLinkKind; decide)⟩
+
+/-- **Two rays of `Ae` are dual for `{±e}` exactly when they form its link.** -/
+theorem ae_dual_iff {i n j m : Nat} (hl : ArityRayKind i n) (hr : ArityRayKind j m) :
+    Dual SelE (rayE i n) (rayE j m) ↔ ArityLinkKind i n j m := by
+  obtain ⟨hi, hn⟩ := hl
+  obtain ⟨hj, hm⟩ := hr
+  rcases hi with rfl | rfl <;> rcases hn with rfl | rfl <;>
+    rcases hj with rfl | rfl <;> rcases hm with rfl | rfl
+  all_goals first
+    | exact ⟨fun _ => by unfold ArityLinkKind; decide, fun _ => dual_e⟩
+    | exact ⟨fun _ => by unfold ArityLinkKind; decide, fun _ => dual_e.symm⟩
+    | exact ⟨fun h => absurd (dual_heads₂ h).1 (by decide),
+        fun h => absurd h (by unfold ArityLinkKind; decide)⟩
+    | exact ⟨fun h => absurd h.1 (not_selected_symD₂ _),
+        fun h => absurd h (by unfold ArityLinkKind; decide)⟩
+    | exact ⟨fun h => absurd h.2.1 (not_selected_symD₂ _),
+        fun h => absurd h (by unfold ArityLinkKind; decide)⟩
+
+/-- **`Ac` and `Ae` have the same shape.** -/
+theorem arity_shape (i : Nat) : (Ac i).map Sigma.fst = (Ae i).map Sigma.fst := by
+  by_cases h0 : i = 0
+  · subst h0
+    rfl
+  · by_cases h1 : i = 1
+    · subst h1
+      rfl
+    · simp [Ac, Ae, h0, h1]
+
+/-- **The rays at the same positions are dual in `Ac` exactly when they are in `Ae`**:
+both have the one link, between their rays at position `0`. -/
+theorem arity_dual_iff {i j : Nat} (r : IndexedRay Ac i) (s : IndexedRay Ac j)
+    (r' : IndexedRay Ae i) (s' : IndexedRay Ae j) (hr : r.index.val = r'.index.val)
+    (hs : s.index.val = s'.index.val) :
+    Dual SelC r.value s.value ↔ Dual SelE r'.value s'.value := by
+  obtain ⟨hl, hlv⟩ := ac_ray_cases r
+  obtain ⟨hm, hsv⟩ := ac_ray_cases s
+  rw [hlv, hsv, (ae_ray_cases r').2, (ae_ray_cases s').2, ← hr, ← hs]
+  exact (ac_dual_iff hl hm).trans (ae_dual_iff hl hm).symm
+
+/-- **Every ray that changes is linkable in `Ac`**: the rays that change, `+c(X)` and
+`−c(Y)`, form its link. -/
+theorem arity_linkable_of_ne {i : Nat} (r : IndexedRay Ac i) (r' : IndexedRay Ae i)
+    (hr : r.index.val = r'.index.val) (hne : r.value ≠ r'.value) :
+    ∃ (j : Nat) (s : IndexedRay Ac j), Dual SelC r.value s.value := by
+  obtain ⟨⟨hi, hn⟩, hlv⟩ := ac_ray_cases r
+  have hlv' := (ae_ray_cases r').2
+  rcases hi with rfl | rfl <;> rcases hn with hn | hn
+  · refine ⟨1, { count := 2, star := starNegCD, found := rfl, index := 0 }, ?_⟩
+    rw [hlv, hn]
+    exact (ac_dual_iff ⟨.inl rfl, .inl rfl⟩ ⟨.inr rfl, .inl rfl⟩).mpr (.inl ⟨rfl, rfl, rfl, rfl⟩)
+  · exfalso
+    apply hne
+    rw [hlv, hlv', ← hr, hn]
+    rfl
+  · refine ⟨0, { count := 2, star := starCD, found := rfl, index := 0 }, ?_⟩
+    rw [hlv, hn]
+    exact (ac_dual_iff ⟨.inr rfl, .inl rfl⟩ ⟨.inl rfl, .inl rfl⟩).mpr
+      (.inr ⟨rfl, rfl, rfl, rfl⟩)
+  · exfalso
+    apply hne
+    rw [hlv, hlv', ← hr, hn]
+    rfl
+
+/-- **But the link's solutions differ**: `c(X) = c(Y)` identifies `X` and `Y` and leaves
+`Z` free, while `e(X, X) = e(Y, Z)` also identifies `Z` with them. Placed at two vertices
+`0` and `1`, the substitution sending `Y` at `1` to `X` at `0`, and fixing every other
+variable, solves the first and not the second. -/
+theorem arity_not_sameLinkSolutions :
+    ¬ SameLinkSolutions (colC₂ true (.var 0)) (colC₂ false (.var 0))
+      (colE₂ true (.var 0) (.var 0)) (colE₂ false (.var 0) (.var 1)) := by
+  intro h
+  let θ : Fin 2 → Nat → ScopedTerm σ₂ (Fin 2) :=
+    fun v x => if v = 1 ∧ x = 0 then .var 0 0 else .var v x
+  have hc : ScopedEquation.Satisfied θ
+      ⟨ScopedTerm.fromTerm (0 : Fin 2) (Term.underlying (colC₂ true (.var 0))),
+        ScopedTerm.fromTerm (1 : Fin 2) (Term.underlying (colC₂ false (.var 0)))⟩ := by
+    show ScopedTerm.app (.plain 1) (fun _ => θ 0 0) = ScopedTerm.app (.plain 1) (fun _ => θ 1 0)
+    rfl
+  have he := (h (Fin 2) 0 1 θ).mp hc
+  have he' : ScopedTerm.app (.plain 2) (fun i : Fin (σ₂.arity 2) =>
+        ScopedTerm.subst θ (ScopedTerm.fromTerm (0 : Fin 2)
+          (Term.underlying (if i.val = 0 then (.var 0 : Term σ₂) else .var 0)))) =
+      ScopedTerm.app (.plain 2) (fun i : Fin (σ₂.arity 2) =>
+        ScopedTerm.subst θ (ScopedTerm.fromTerm (1 : Fin 2)
+          (Term.underlying (if i.val = 0 then (.var 0 : Term σ₂) else .var 1)))) := he
+  have h1 := congrFun (eq_of_heq (ScopedTerm.app.inj he').2) ⟨1, by decide⟩
+  change ScopedTerm.var (0 : Fin 2) 0 = ScopedTerm.var (1 : Fin 2) 1 at h1
+  injection h1 with h2
+  exact absurd h2 (by decide)
+
+/-- **So `Ac` and `Ae` do not correspond link for link**, although they have the same
+shape, the same links and every ray that changes is linkable: the solutions clause of
+`RawConstellation.LinkCorrespondence` is not implied by the others. -/
+theorem arity_not_linkCorrespondence : ¬ Ac.LinkCorrespondence Ae SelC SelE := by
+  intro h
+  apply arity_not_sameLinkSolutions
+  have hd : Dual SelC (rayC 0 0) (rayC 1 0) :=
+    (ac_dual_iff ⟨.inl rfl, .inl rfl⟩ ⟨.inr rfl, .inl rfl⟩).mpr (.inl ⟨rfl, rfl, rfl, rfl⟩)
+  exact h.solutions (i := 0) (j := 1) { count := 2, star := starCD, found := rfl, index := 0 }
+    { count := 2, star := starNegCD, found := rfl, index := 0 }
+    { count := 2, star := starED, found := rfl, index := 0 }
+    { count := 2, star := starNegED, found := rfl, index := 0 } rfl rfl hd
 
 end TranscendentalSyntax.SourceStellar.RecolouringExamples
