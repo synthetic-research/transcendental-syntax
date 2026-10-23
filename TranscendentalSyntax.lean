@@ -85,6 +85,7 @@ import TranscendentalSyntax.ExecutionHeadRenaming
 import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.CyclicCovers
 import TranscendentalSyntax.ExecutionMatching
+import TranscendentalSyntax.DependencyCycles
 import TranscendentalSyntax.Orthogonality
 import TranscendentalSyntax.ProofStructureOrthogonality
 import TranscendentalSyntax.ProofStructureCoverage
