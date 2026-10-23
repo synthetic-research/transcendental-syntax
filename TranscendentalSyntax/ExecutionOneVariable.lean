@@ -41,9 +41,12 @@ atoms, each link joins `+c.p_v(X)` and `−c.p_v(X)`, which have one colour-eras
 With #207's census, the entry of the axiom–cut–axiom class is then the star of the two
 axioms' other rays, the axiom of the reduct.
 
-Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. New
-implementation mathematics: the sources compute such entries by hand, by fusion. The
-two conditions are sufficient, not necessary. Where a link instantiates a variable,
+Scope: the ray-injective reconstruction of ES2022's execution. The principal solution
+is built without any MGU hypothesis; the entry theorems take `hMGU` only because
+`rayInjectiveExecution` does. One variable means exactly one variable in every ray:
+it excludes closed rays and rays with a second variable. New implementation
+mathematics: the sources compute such entries by hand, by fusion. The two conditions
+are sufficient, not necessary. Where a link instantiates a variable,
 the entry is in general not the star of the free rays: by hand, not formalised,
 `[+c(f(X)), d(X)] + [−c(Y), e(Y)]` for `{±c}` has the entry `[d(X), e(f(X))]`.
 -/
