@@ -152,11 +152,6 @@ def ScopedEquation.renameLocal {σ : Signature} {ι : Type}
   ⟨ScopedTerm.renameLocal ρ q.lhs,
    ScopedTerm.renameLocal ρ q.rhs⟩
 
-def ScopedEquation.FamilySolvable {σ : Signature}
-    {ι κ : Type} (P : κ → ScopedEquation σ ι) : Prop :=
-  ∃ θ : ι → Nat → ScopedTerm σ ι,
-    ∀ e, ScopedEquation.Satisfied θ (P e)
-
 /-- Every simultaneous bijective local renaming preserves and reflects
 solvability of *any* indexed equation family. -/
 theorem ScopedEquation.familySolvable_renameLocal_iff
@@ -665,11 +660,8 @@ theorem DiagramOverIsomorphism.equationsSolvable_iff
       ScopedEquation.FamilySolvable R :=
     ScopedEquation.familySolvable_pointwise_swap_iff Q R hcor
   have hindex : ScopedEquation.FamilySolvable R ↔
-      ε.equationsSolvable := by
-    simpa only [R, DiagramOver.equationsSolvable,
-      ScopedEquation.FamilySolvable, IndexBijection.symm] using
-      (ScopedEquation.familySolvable_reindex_iff h.edge.symm
-        (fun e => ε.underlyingEquation e))
+      ε.equationsSolvable :=
+    ScopedEquation.familySolvable_reindex_iff h.edge.symm ε.underlyingEquation
   change ScopedEquation.FamilySolvable P ↔ ε.equationsSolvable
   exact hlocal.symm.trans (hlink.trans hindex)
 

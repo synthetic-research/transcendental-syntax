@@ -1,5 +1,4 @@
 import TranscendentalSyntax.BinaryUnifierEncoding
-import TranscendentalSyntax.EquationInvariance
 
 /-!
 # Faithful decoding of the source grammar
