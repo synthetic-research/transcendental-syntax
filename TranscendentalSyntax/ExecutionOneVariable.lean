@@ -34,6 +34,11 @@ Then:
   in the selection (`RawConstellation.componentDiagram_freePort_iff`), so the entry of
   a component's class is the star of the component's rays with no colour in the
   selection.
+- **Ground free rays** (`rayInjectiveExecution_ground`, `rayInjectiveExecution_ground_eq`):
+  when no free ray of a class has a variable, its entry is the star of its free rays,
+  whatever its links and its other rays, since any principal solution fixes a ground term
+  (`ScopedTerm.subst_fromTerm_of_ground`). This covers classes that one variable
+  excludes, such as those whose free rays are constants (#211's review).
 
 The use is ES2022 Lemma 4.18's ax/cut case (#135, Thm 4.19 step 3). The translation's
 rays `±c.p_w(π·X)` all have the one variable `X`. For the colour of a cut between two
@@ -44,9 +49,10 @@ axioms' other rays, the axiom of the reduct.
 Scope: the ray-injective reconstruction of ES2022's execution. The principal solution
 is built without any MGU hypothesis; the entry theorems take `hMGU` only because
 `rayInjectiveExecution` does. One variable means exactly one variable in every ray:
-it excludes closed rays and rays with a second variable. New implementation
-mathematics: the sources compute such entries by hand, by fusion. The two conditions
-are sufficient, not necessary. Where a link instantiates a variable,
+it excludes closed rays and rays with a second variable. The ground form needs neither
+condition, only ground free rays; its principal solution comes from `hMGU`. New
+implementation mathematics: the sources compute such entries by hand, by fusion. The
+conditions are sufficient, not necessary. Where a link instantiates a variable,
 the entry is in general not the star of the free rays: by hand, not formalised,
 `[+c(f(X)), d(X)] + [−c(Y), e(Y)]` for `{±c}` has the entry `[d(X), e(f(X))]`.
 -/
@@ -346,6 +352,97 @@ theorem rayInjectiveExecution_oneVariable_onRaw
   rayInjectiveExecution_oneVariable_freeRayStar hMGU _ D.onRaw_class hU hE
 
 end Entry
+
+/-! ## Ground free rays -/
+
+section Ground
+
+variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+
+/-- **A substitution fixes a ground term**, reified at any scope. -/
+theorem ScopedTerm.subst_fromTerm_of_ground {V : Type} (η : V → Nat → ScopedTerm σ V) (v : V)
+    {t : Term σ} (ht : ∀ x, ¬ t.HasVar x) :
+    ScopedTerm.subst η (ScopedTerm.fromTerm v t) = ScopedTerm.fromTerm v t := by
+  induction t with
+  | var y => exact absurd rfl (ht y)
+  | app head args ih =>
+      change ScopedTerm.app head (fun i => ScopedTerm.subst η (ScopedTerm.fromTerm v (args i))) =
+        ScopedTerm.app head (fun i => ScopedTerm.fromTerm v (args i))
+      exact congrArg (ScopedTerm.app head) (funext fun i => ih i fun x hx => ht x ⟨i, hx⟩)
+
+/-- **A ground term is the same at every scope.** -/
+theorem ScopedTerm.fromTerm_of_ground {V : Type} (v w : V) {t : Term σ}
+    (ht : ∀ x, ¬ t.HasVar x) : ScopedTerm.fromTerm v t = ScopedTerm.fromTerm w t := by
+  induction t with
+  | var y => exact absurd rfl (ht y)
+  | app head args ih =>
+      change ScopedTerm.app head (fun i => ScopedTerm.fromTerm v (args i)) =
+        ScopedTerm.app head (fun i => ScopedTerm.fromTerm w (args i))
+      exact congrArg (ScopedTerm.app head) (funext fun i => ih i fun x hx => ht x ⟨i, hx⟩)
+
+/-- **The entry of a class whose free rays are ground is the star of its free rays**: for
+any representative `δ` and any order `ord` of its free ports, when no free ray has a
+variable. Any principal solution fixes a ground term, so the output at each free port is
+the ray there, whatever the links and the other rays: neither one variable nor equal links
+is needed. -/
+theorem rayInjectiveExecution_ground
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (δ : DiagramOver Ψ A)
+    (hδ : sourceDiagramOf δ = d.val.val)
+    (hG : ∀ (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) (x : Nat),
+      ¬ (δ.freeRayValue p).HasVar x)
+    {n : Nat}
+    (ord : IndexBijection (Fin n) {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    rayInjectiveExecution hMGU d = Quotient.mk _ ⟨n, fun i => δ.freeRayValue (ord.forward i)⟩ := by
+  have hc : δ.correct2022 := by
+    have h := d.property.2
+    rw [← hδ] at h
+    exact h
+  obtain ⟨u⟩ := δ.principalProblemSolution_exists_of_singleMGU hc (hMGU _)
+  let o : Fin δ.diagram.presentation.graph.vertexCount := ⟨0, δ.diagram.connected.1⟩
+  let P : d.Presentation := ⟨δ, hδ, u⟩
+  let g : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} → ScopedTerm σ (Fin 1) :=
+    fun p => ScopedTerm.fromTerm 0 (δ.freeRayValue p)
+  have hact : ∀ p, P.output p = ScopedTerm.fromTerm p.val.vertex (δ.freeRayValue p) :=
+    fun p => ScopedTerm.subst_fromTerm_of_ground _ _ (hG p)
+  have hout : OutputEquivalent P.output g := by
+    refine ⟨IndexBijection.identity _, ⟨fun _ x => .var 0 x, fun p => ?_⟩,
+      ⟨fun _ x => .var o x, fun p => ?_⟩⟩
+    · change ScopedTerm.substAcross _ (P.output p) = g p
+      rw [hact p]
+      exact substAcross_fromTerm _ _ _
+    · change ScopedTerm.substAcross _ (g p) = P.output p
+      rw [hact p, substAcross_fromTerm]
+      exact ScopedTerm.fromTerm_of_ground _ _ (hG p)
+  have hstar : outputRawStar ord (ScopeCode.forFin 1) g =
+      ⟨n, fun i => δ.freeRayValue (ord.forward i)⟩ :=
+    congrArg (Sigma.mk n) (funext fun i =>
+      (ScopedTerm.toSource_fromTerm (ScopeCode.forFin 1) (0 : Fin 1) _).trans
+        (Term.rename_eq_self fun x hx => absurd hx (hG _ x)))
+  have h := hout.variant.outputRawStar_variant δ.freePortOrder ord (ScopeCode.forFin _)
+    (ScopeCode.forFin 1)
+  rw [hstar] at h
+  exact (rayInjectiveExecution_eq hMGU P).trans (Quotient.sound h)
+
+/-- **The entry is a given ground star**, when the rays at the free ports, in some order,
+are its rays. -/
+theorem rayInjectiveExecution_ground_eq
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (δ : DiagramOver Ψ A)
+    (hδ : sourceDiagramOf δ = d.val.val) {n : Nat} (s : Star σ n)
+    (hg : ∀ (i : Fin n) (x : Nat), ¬ (s i).HasVar x)
+    (ord : IndexBijection (Fin n) {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (hs : ∀ i, δ.freeRayValue (ord.forward i) = s i) :
+    rayInjectiveExecution hMGU d = Quotient.mk _ ⟨n, s⟩ := by
+  have hG : ∀ (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) (x : Nat),
+      ¬ (δ.freeRayValue p).HasVar x := fun p x => by
+    rw [← ord.rightInv p, hs]
+    exact hg _ x
+  rw [rayInjectiveExecution_ground hMGU δ hδ hG ord]
+  exact congrArg (fun t : Star σ n => (Quotient.mk _ ⟨n, t⟩ : UnorderedAlphaStar σ))
+    (funext hs)
+
+end Ground
 
 /-! ## The free ports of a component's diagram -/
 
