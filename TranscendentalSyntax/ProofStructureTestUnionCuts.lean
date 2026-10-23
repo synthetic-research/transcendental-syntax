@@ -127,8 +127,6 @@ theorem RawConstellation.CutMatched.diagramsCorrect {Φ : RawConstellation σ}
   (presentedDiagramOver δ).correct2022_of_linksSolvedBy hU
     (RawConstellation.LinksSolvedBy.diagram (hC.linksSolvedBy hU))
 
-/-! ## Classes when every diagram is correct -/
-
 end TranscendentalSyntax.SourceStellar
 
 namespace TranscendentalSyntax.MLL

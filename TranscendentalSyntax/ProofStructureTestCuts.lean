@@ -79,7 +79,7 @@ theorem signature_arity_position (k : Nat) : signature.arity (6 + 2 * k) = 1 := 
     · rfl
 
 /-- **`p_v(t)` determines `v` and `t`.** -/
-private theorem located_injective {v v' : Fin n} {t t' : Term signature}
+theorem located_injective {v v' : Fin n} {t t' : Term signature}
     (h : located v t = located v' t') :
     v = v' ∧ t = t' := by
   have hv : v = v' := by

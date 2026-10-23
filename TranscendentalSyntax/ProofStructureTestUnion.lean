@@ -1,6 +1,7 @@
 import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.ProofStructureReduction
 import TranscendentalSyntax.ProofStructureTestClasses
+import TranscendentalSyntax.ProofStructureTestCuts
 import TranscendentalSyntax.RootsOrthogonality
 
 /-!
@@ -273,23 +274,6 @@ theorem prefix_of_subst_pathTerm (θ θ' : Nat → Term signature) :
       rcases prefix_of_subst_pathTerm θ θ' h1 with h' | h'
       · exact Or.inl (List.cons_prefix_cons.mpr ⟨rfl, h'⟩)
       · exact Or.inr (List.cons_prefix_cons.mpr ⟨rfl, h'⟩)
-
-/-- The symbol `p_c` is unary. -/
-private theorem arity_p (c : Fin n) : signature.arity (6 + 2 * c.val) = 1 := by
-  show (if 6 + 2 * c.val = 1 then 2 else if 6 + 2 * c.val = 2 ∨ 6 + 2 * c.val = 3 ∨
-    6 + 2 * c.val = 5 then 0 else 1) = 1
-  rw [ite_eq_right_iff.mpr (fun h => absurd h (by omega)),
-    ite_eq_right_iff.mpr (fun h => absurd h (by omega))]
-
-/-- **`p_c(u)` determines `c` and `u`.** -/
-theorem located_injective {c c' : Fin n} {u u' : Term signature}
-    (h : located c u = located c' u') : c = c' ∧ u = u' := by
-  have hc : c = c' := by
-    have := Head.plain.inj (Term.app.inj h).1
-    exact Fin.ext (by omega)
-  subst hc
-  exact ⟨rfl, congrFun (eq_of_heq (Term.app.inj h).2)
-    ⟨0, by show 0 < signature.arity (6 + 2 * c.val); rw [arity_p]; decide⟩⟩
 
 /-- **`±k.u` determines its colour, its sign and `u`.** -/
 theorem colouredWith_injective {k k' : Colour} {b b' : Bool} {u u' : Term signature}
@@ -662,7 +646,7 @@ theorem hasVar_zero_gX : gX.HasVar 0 := ⟨⟨1, by decide⟩, rfl⟩
 /-- `p_c(t)` has the variables of `t`. -/
 theorem hasVar_of_located {x : Nat} (c : Fin n) {t : Term signature} (h : t.HasVar x) :
     (located c t).HasVar x :=
-  ⟨⟨0, by show 0 < signature.arity (6 + 2 * c.val); rw [arity_p]; decide⟩, h⟩
+  ⟨⟨0, by show 0 < signature.arity (6 + 2 * c.val); rw [signature_arity_position]; decide⟩, h⟩
 
 /-- `±k.t` has the variables of `t`. -/
 theorem hasVar_of_colouredWith {x : Nat} (k : Colour) (b : Bool) {t : Term signature}

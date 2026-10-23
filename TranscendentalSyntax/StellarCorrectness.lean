@@ -289,7 +289,7 @@ theorem orthogonalFin_of_forest (hwf : p.WellFormed = true) (_hcut : p.cuts = []
 /-- **ES2022 Cor 4.32 (first point), on sets of entries, exactly**: the union of a test and its
 vehicle has finitely many entries exactly when each of its components that is not a tree is
 closed (`RawConstellation.finiteEntries_iff_closedComponents`). For a test, the closed
-components are those without a conclusion's star (#237's `union_unselected`): a switched par
+components are those without a conclusion's star (`union_unselected_withCuts`): a switched par
 can detach a sub-net with a cycle, and its classes then all have the entry `[]`. -/
 theorem orthogonalFin_iff_closedComponents (hwf : p.WellFormed = true) (hcut : p.cuts = [])
     (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) {N : Nat}
