@@ -70,6 +70,7 @@ TranscendentalSyntax.ExecutionHeadRenaming	P	root
 TranscendentalSyntax.ExecutionOneVariable	P	root
 TranscendentalSyntax.CyclicCovers	P	root
 TranscendentalSyntax.ExecutionMatching	P	root
+TranscendentalSyntax.DependencyCycles	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
@@ -142,6 +143,7 @@ Calibration.ContextualSharingCensus	C
 Calibration.ContractionRun	C
 Calibration.ContractionSourceLabels	C
 Calibration.CyclicCoversExamples	C
+Calibration.DependencyCyclesExamples	C
 Calibration.DerivedStageDiagram	C
 Calibration.DualitySubstitutionCounterexample	C
 Calibration.Examples	C
