@@ -292,23 +292,6 @@ theorem DiagramOver.PrincipalProblemSolution.actualisation_factor
     exact (hμ v x).symm
   rw [hf]
 
-/-- A principal solution also factors every solution valued in another
-finite scope: `ScopedEquation.PrincipalFamilySolution.factor_substAcross`,
-for the diagram's equations. -/
-theorem DiagramOver.PrincipalProblemSolution.factor_substAcross
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
-    (u : δ.PrincipalProblemSolution)
-    (root : Fin δ.diagram.presentation.graph.vertexCount) {n : Nat}
-    (ζ : Fin δ.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin n))
-    (hζ : ∀ e, ScopedTerm.substAcross ζ (δ.underlyingEquation e).lhs =
-      ScopedTerm.substAcross ζ (δ.underlyingEquation e).rhs) :
-    ∃ ρ : Fin δ.diagram.presentation.graph.vertexCount → Nat →
-        ScopedTerm σ (Fin n),
-      ∀ v x, ζ v x = ScopedTerm.substAcross ρ (u.substitution v x) :=
-  ScopedEquation.PrincipalFamilySolution.factor_substAcross u root ζ hζ
-
 /-- The zero-edge actualisation is the unchanged occurrence-scoped
 free-ray family. No principal-unifier algorithm is involved. -/
 theorem DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation
