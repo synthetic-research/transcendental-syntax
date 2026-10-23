@@ -57,6 +57,7 @@ import Calibration.SpaceToSpacePair
 import Calibration.SplittingExamples
 import Calibration.StageTwoResidual
 import Calibration.TemplateSimpleCensus
+import Calibration.TestMembershipExamples
 import Calibration.ThesisUpdateRepeatedPath
 import Calibration.TreeComponentsExamples
 import Calibration.PartialExecutionTreesExamples
