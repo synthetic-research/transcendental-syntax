@@ -133,6 +133,7 @@ TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.SwitchingGraphWalks	P	root
 TranscendentalSyntax.CorrectionGraphs	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
+TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
@@ -205,6 +206,7 @@ Calibration.StageTwoResidual	C
 Calibration.TemplateSimpleCensus	C
 Calibration.TestMembershipExamples	C
 Calibration.ProofStructureTestUnionExamples	C
+Calibration.StellarCorrectnessExamples	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TreeComponentsExamples	C
 Calibration.PartialExecutionTreesExamples	C
