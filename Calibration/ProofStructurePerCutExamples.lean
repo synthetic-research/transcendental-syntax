@@ -15,13 +15,13 @@ A calibration of `ProofStructurePerCut` on ES2022 Example 4.20
   + [−c.p₇(X), −c.p₈(X)]` (`example420_computationalContent`) is translated to
   `[+c₇.p₇(l·X), +c₇.p₇(r·X)] + [+c.p₃(X), +c₇.p₈(l·X)] + [+c₇.p₈(r·X), +c.p₆(X)]
   + [−c₇.p₇(X), −c₇.p₈(X)]` (`example420_perCutContent`), both by `rfl`.
-- **The recolouring.** Example 4.20 is well formed (`example420_wellFormed`), and the
-  cut's premises have atoms above them, `1` above `7` and `4` above `8`
-  (`example420_cutsCovered`). So the per-cut translation is a recolouring of the
-  computational content, for `{±c}` on the original and `{±c}` with every cut colour
-  on the translation (`example420_recolouring`), and the two execute to equivalent
-  presentations with the same set of entries (`example420_executionRaw`,
-  `example420_executionEntries`).
+- **The recolouring.** Example 4.20 is well formed (`example420_wellFormed`), so the
+  cut's premises have atoms above them (`cutsCovered_of_wellFormed`): `1` above `7` and
+  `4` above `8`, as `decide` also checks (`example420_cutsCovered`). So the per-cut
+  translation is a recolouring of the computational content, for `{±c}` on the
+  original and `{±c}` with every cut colour on the translation
+  (`example420_recolouring`), and the two execute to equivalent presentations with the
+  same set of entries (`example420_executionRaw`, `example420_executionEntries`).
 - **Keys are stable.** The ⊗/⅋ step (`ProofStructureExamples.example420₁`) replaces
   the cut by `(4, 1)` and `(5, 2)`, coloured `c₄` and `c₅`
   (`example420₁_perCutContent`). The first ax/cut step
@@ -74,7 +74,8 @@ theorem example420_perCutContent : example420.perCutContent? = some perCut420 :=
 theorem example420_wellFormed : example420.WellFormed = true := by decide
 
 /-- **Its cut premises have atoms above them**: `1`, with the address `p₇(l·X)`, above `7`,
-and `4`, with the address `p₈(l·X)`, above `8`. -/
+and `4`, with the address `p₈(l·X)`, above `8`. Def 4.1 gives this in general
+(`cutsCovered_of_wellFormed`); here it is computed. -/
 theorem example420_cutsCovered : example420.CutsCovered := by
   unfold CutsCovered
   decide
@@ -82,8 +83,8 @@ theorem example420_cutsCovered : example420.CutsCovered := by
 /-- **The per-cut translation of Example 4.20 is a recolouring** of its computational
 content. -/
 theorem example420_recolouring : content420.Recolouring perCut420 selectC selectPerCut :=
-  recolouring_perCutContent example420_wellFormed example420_cutsCovered
-    example420_computationalContent example420_perCutContent
+  recolouring_perCutContent example420_wellFormed example420_computationalContent
+    example420_perCutContent
 
 section Executions
 
@@ -93,15 +94,15 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (
 noncomputable def example420_executionRaw :
     (rayInjectiveExecutionRaw hMGU content420 selectC).PresentationEquiv
       (rayInjectiveExecutionRaw hMGU perCut420 selectPerCut) :=
-  executionRaw_perCutContent hMGU example420_wellFormed example420_cutsCovered
-    example420_computationalContent example420_perCutContent
+  executionRaw_perCutContent hMGU example420_wellFormed example420_computationalContent
+    example420_perCutContent
 
 /-- **And they have the same set of entries.** -/
 theorem example420_executionEntries :
     rayInjectiveExecutionEntries hMGU content420 selectC =
       rayInjectiveExecutionEntries hMGU perCut420 selectPerCut :=
-  executionEntries_perCutContent hMGU example420_wellFormed example420_cutsCovered
-    example420_computationalContent example420_perCutContent
+  executionEntries_perCutContent hMGU example420_wellFormed example420_computationalContent
+    example420_perCutContent
 
 end Executions
 

@@ -93,6 +93,7 @@ TranscendentalSyntax.PresentationTransport	P	root
 TranscendentalSyntax.PrincipalActualisationObservations	P	root
 TranscendentalSyntax.PrincipalOutsideRenaming	P	root
 TranscendentalSyntax.PrincipalUnification	P	root
+TranscendentalSyntax.ProofStructureCoverage	P	root
 TranscendentalSyntax.ProofStructurePerCut	P	root
 TranscendentalSyntax.ProofStructureReduction	P	root
 TranscendentalSyntax.ProofStructureTests	P	root

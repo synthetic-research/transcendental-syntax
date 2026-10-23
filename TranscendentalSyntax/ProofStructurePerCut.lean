@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ExecutionRecolouring
+import TranscendentalSyntax.ProofStructureCoverage
 import TranscendentalSyntax.ProofStructureTests
 
 /-!
@@ -39,7 +40,9 @@ executes as `Φ^comp_S` does.
 - **A recolouring** (`ProofStructure.recolouring_perCutContent`). A ray that changes is
   at a premise `w` of a cut, and it is linkable: an axiom ray `+c.p_w(π·X)` to the
   cut's `−c.p_w(X)` (`dual_axiom_cut`), and a cut ray `−c.p_w(X)` to the axiom ray of
-  an atom above `w`, which the hypothesis `ProofStructure.CutsCovered` provides.
+  an atom above `w`. Def 4.1 provides that atom: every cut premise has one
+  (`ProofStructure.CutsCovered`, `ProofStructure.cutsCovered_of_wellFormed`, through
+  `ProofStructureCoverage`).
 - **So the executions agree** (`ProofStructure.executionRaw_perCutContent`,
   `ProofStructure.executionEntries_perCutContent`): with all its colours selected, the
   translation executes to an equivalent presentation of the execution of `Φ^comp_S` for
@@ -47,11 +50,9 @@ executes as `Φ^comp_S` does.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU` for the
 executions. The hypotheses are Def 4.1's structural premise (`WellFormed`; no typing or
-proof-net correctness), the computational content being constructed, which needs every
-atom to have an address, and `CutsCovered`. By hand, not formalised: Def 4.1 implies
-`CutsCovered`, since following premises up from a cut premise cannot revisit a position,
-each being the source of at most one link, so it reaches an atom, whose address is at
-that premise. ES2022 does not define the colouring; Lemma 4.18's proof only mentions it,
+proof-net correctness) and the computational content being constructed, which needs
+every atom to have an address. ES2022 does not define the colouring; Lemma 4.18's proof
+only mentions it,
 so this is a reconstruction. Coloured per cut, a cut can be selected on its own, as
 #191's repaired partial execution needs for the cut being reduced (#135). Not here: cut
 steps on the translation, Lemma 4.18 and Thm 4.19.
@@ -571,6 +572,17 @@ def CutsCovered (p : ProofStructure n) : Prop :=
   ∀ e ∈ p.cuts, (∃ a : Fin n, (p.address? a).map Prod.fst = some e.1) ∧
     ∃ a : Fin n, (p.address? a).map Prod.fst = some e.2
 
+/-- **Def 4.1 gives coverage**: going up from a cut premise reaches an atom whose address
+is at that premise (`exists_address_at_cut`). -/
+theorem cutsCovered_of_wellFormed {p : ProofStructure n} (hwf : p.WellFormed = true) :
+    p.CutsCovered := by
+  intro e he
+  constructor
+  · obtain ⟨a, π, h⟩ := exists_address_at_cut hwf he (Or.inl rfl)
+    exact ⟨a, by rw [h]; rfl⟩
+  · obtain ⟨a, π, h⟩ := exists_address_at_cut hwf he (Or.inr rfl)
+    exact ⟨a, by rw [h]; rfl⟩
+
 /-- The star of an axiom, when both its ends have addresses. -/
 theorem axiomStar?_eq_some {p : ProofStructure n} {e : Edge n} {s : RawStar signature}
     (h : p.axiomStar? e = some s) :
@@ -638,11 +650,11 @@ theorem exists_cutRay {p : ProofStructure n} (Φ : RawConstellation signature) {
 
 /-- **The colouring per cut is a recolouring** of `Φ^comp_S` (ES2022 Def 4.17), for `{±c}`
 on `Φ^comp_S` and `{±c}` with every cut colour on its colouring, in a well-formed
-structure whose cut premises have atoms above them. A ray that changes is at a premise
-`w` of a cut, and it is linkable: an axiom ray `+c.p_w(π·X)` to the cut's `−c.p_w(X)`,
-and a cut ray `−c.p_w(X)` to the axiom ray of an atom above `w`. -/
+structure. A ray that changes is at a premise `w` of a cut, and it is linkable: an axiom
+ray `+c.p_w(π·X)` to the cut's `−c.p_w(X)`, and a cut ray `−c.p_w(X)` to the axiom ray of
+an atom above `w`, which Def 4.1 provides (`cutsCovered_of_wellFormed`). -/
 theorem recolouring_perCutContent {p : ProofStructure n} (hwf : p.WellFormed = true)
-    (hcov : p.CutsCovered) {R R' : RawConstellation signature}
+    {R R' : RawConstellation signature}
     (hR : p.computationalContent? = some R) (hR' : p.perCutContent? = some R') :
     R.Recolouring R' selectC selectPerCut where
   toLinkCorrespondence := (computationalContent?_recoloured hwf hR hR').linkCorrespondence
@@ -665,8 +677,8 @@ theorem recolouring_perCutContent {p : ProofStructure n} (hwf : p.WellFormed = t
       obtain ⟨e, he, hw⟩ := exists_cut_of_colourAt_ne hc
       have hcov' : ∃ a : Fin n, (p.address? a).map Prod.fst = some w := by
         rcases hw with rfl | rfl
-        · exact (hcov e he).1
-        · exact (hcov e he).2
+        · exact (cutsCovered_of_wellFormed hwf e he).1
+        · exact (cutsCovered_of_wellFormed hwf e he).2
       obtain ⟨a, ha⟩ := hcov'
       obtain ⟨⟨w', π⟩, ha', hw'⟩ := Option.map_eq_some_iff.mp ha
       cases hw'
@@ -679,19 +691,19 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (
 to an equivalent presentation of the execution of `Φ^comp_S` for `{±c}`, multiplicities
 included. -/
 noncomputable def executionRaw_perCutContent {p : ProofStructure n}
-    (hwf : p.WellFormed = true) (hcov : p.CutsCovered) {R R' : RawConstellation signature}
+    (hwf : p.WellFormed = true) {R R' : RawConstellation signature}
     (hR : p.computationalContent? = some R) (hR' : p.perCutContent? = some R') :
     (rayInjectiveExecutionRaw hMGU R selectC).PresentationEquiv
       (rayInjectiveExecutionRaw hMGU R' selectPerCut) :=
-  rayInjectiveExecutionRaw_recolour hMGU (recolouring_perCutContent hwf hcov hR hR')
+  rayInjectiveExecutionRaw_recolour hMGU (recolouring_perCutContent hwf hR hR')
 
 /-- **And they have the same set of entries.** -/
 theorem executionEntries_perCutContent {p : ProofStructure n} (hwf : p.WellFormed = true)
-    (hcov : p.CutsCovered) {R R' : RawConstellation signature}
+    {R R' : RawConstellation signature}
     (hR : p.computationalContent? = some R) (hR' : p.perCutContent? = some R') :
     rayInjectiveExecutionEntries hMGU R selectC =
       rayInjectiveExecutionEntries hMGU R' selectPerCut :=
-  rayInjectiveExecutionEntries_recolour hMGU (recolouring_perCutContent hwf hcov hR hR')
+  rayInjectiveExecutionEntries_recolour hMGU (recolouring_perCutContent hwf hR hR')
 
 end ProofStructure
 

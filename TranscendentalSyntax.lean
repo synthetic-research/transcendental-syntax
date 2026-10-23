@@ -77,4 +77,5 @@ import TranscendentalSyntax.PartialExecutionNormalisation
 import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.Orthogonality
 import TranscendentalSyntax.ProofStructureOrthogonality
+import TranscendentalSyntax.ProofStructureCoverage
 import TranscendentalSyntax.ProofStructurePerCut
