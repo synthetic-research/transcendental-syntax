@@ -14,10 +14,10 @@ have) give renaming links. Of the renaming links, each result needs only that ev
 is correct (`RawConstellation.DiagramsCorrect`, #236): the forms `…_of_diagramsCorrect`,
 which a test with cuts beside its vehicle meets (`ProofStructureTestUnionCuts`).
 
-- **Closed walks in a graph** (`FiniteMultigraph.NonBacktracking`, with
-  `FiniteMultigraph.dartTail` and `FiniteMultigraph.dartHead`): a walk through traversals
-  of edges, each leaving where the previous one arrived, none traversing back the edge
-  just traversed. A closed one has an edge on a cycle, loops and parallel edges counting
+- **Closed walks in a graph** (`FiniteMultigraph.NonBacktracking`, in
+  `AcyclicConstellation`): a walk through traversals of edges, each leaving where the
+  previous one arrived, none traversing back the edge just traversed. A closed one has an
+  edge on a cycle, loops and parallel edges counting
   (`FiniteMultigraph.NonBacktracking.exists_onCycle`). The proof is by induction on the
   length: cut the walk where it next uses its first edge. Such a walk splits at any point
   (`FiniteMultigraph.NonBacktracking.split`), and one that does not use an edge avoids it
@@ -85,47 +85,6 @@ variable {σ : Signature}
 namespace FiniteMultigraph
 
 variable {g : FiniteMultigraph}
-
-/-- The vertex a traversal of an edge leaves: its source, or its target when the edge
-is traversed backwards. -/
-def dartTail (g : FiniteMultigraph) (d : Fin g.edgeCount × Bool) : Fin g.vertexCount :=
-  if d.2 then g.target d.1 else g.source d.1
-
-/-- The vertex a traversal of an edge reaches. -/
-def dartHead (g : FiniteMultigraph) (d : Fin g.edgeCount × Bool) : Fin g.vertexCount :=
-  if d.2 then g.source d.1 else g.target d.1
-
-/-- A traversal goes from one end of its edge to the other. -/
-theorem dart_ends (d : Fin g.edgeCount × Bool) :
-    (g.dartTail d = g.source d.1 ∧ g.dartHead d = g.target d.1) ∨
-      (g.dartTail d = g.target d.1 ∧ g.dartHead d = g.source d.1) := by
-  obtain ⟨e, b⟩ := d
-  cases b
-  · exact Or.inl ⟨rfl, rfl⟩
-  · exact Or.inr ⟨rfl, rfl⟩
-
-/-- Traversing an edge back leaves where the traversal arrived. -/
-theorem dartTail_reverse (e : Fin g.edgeCount) (b : Bool) :
-    g.dartTail (e, !b) = g.dartHead (e, b) := by
-  cases b <;> rfl
-
-/-- **A walk that does not go back**, from `u` to `v`, through the traversals `ds`: each
-traversal leaves where the previous one arrived, and none traverses back the edge just
-traversed. -/
-def NonBacktracking (g : FiniteMultigraph) (u v : Fin g.vertexCount) :
-    List (Fin g.edgeCount × Bool) → Prop
-  | [] => False
-  | [d] => g.dartTail d = u ∧ g.dartHead d = v
-  | d :: d' :: ds => g.dartTail d = u ∧ g.dartTail d' = g.dartHead d ∧ d' ≠ (d.1, !d.2) ∧
-      NonBacktracking g (g.dartHead d) v (d' :: ds)
-
-/-- It leaves `u` by its first traversal. -/
-theorem NonBacktracking.start {u v : Fin g.vertexCount} {d : Fin g.edgeCount × Bool}
-    {ds : List (Fin g.edgeCount × Bool)} (h : g.NonBacktracking u v (d :: ds)) :
-    g.dartTail d = u := by
-  cases ds with
-  | nil => exact h.1
-  | cons _ _ => exact h.1
 
 /-- **A walk that does not go back splits** into two such walks, at any point. -/
 theorem NonBacktracking.split {v : Fin g.vertexCount} :
