@@ -31,8 +31,9 @@ every ray that changes is linkable in `R` for `S`: it is dual to some ray of `R`
 - **Along a recolouring, corresponding classes have the same entry**
   (`rayInjectiveExecution_recolour`): in a saturated diagram no free port is
   linkable, so the ray at a free port does not change, and the outputs coincide,
-  with the same principal solution. So the executions are equivalent
-  (`rayInjectiveExecutionRaw_recolour`) and have the same entries
+  with the same principal solution. So the executions are equivalent presentations,
+  through the class bijection, multiplicities included
+  (`rayInjectiveExecutionRaw_recolour`), and have the same entries
   (`rayInjectiveExecutionEntries_recolour`).
 
 Both relations are symmetric (`RawConstellation.LinkCorrespondence.symm`,
@@ -49,17 +50,23 @@ and renaming the head symbol of both sides of an equation `f(t₁, …) = f(u₁
 them (`SameLinkSolutions.rename_head`). Equal colour-erased terms are a special case
 (`SameLinkSolutions.of_underlying`).
 
-**The linkability clause is needed for entries**, not for the correspondence of
-classes: a ray that is free in a saturated diagram appears in its entry, colour
+**Without the linkability clause, entries can change**, though classes still
+correspond: a ray that is free in a saturated diagram appears in its entry, colour
 included. `[+c(X)]` and `[+e(X)]`, for `{±c}` and `{±e}`, correspond link for link,
 as nothing is linkable in either, but the entries of their corresponding classes are
-`[+c(X)]` and `[+e(X)]`, as `RecolouringExamples` (`Calibration`) shows.
+`[+c(X)]` and `[+e(X)]`, as `RecolouringExamples` (`Calibration`) shows. So the
+clause cannot be dropped from the theorem. It is a sufficient condition, not a
+description of the changes that keep entries: it asks for a link somewhere in `R`,
+not in every diagram.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU` for
 entries. New implementation mathematics, not in the sources. It is meant for ES2022
 Lemma 4.18, whose proof uses "a colouring ϕ depending on whether the ray is related
-to a cut or not": coloured per cut, the cut being reduced becomes selectable, and
-#191's partial execution applies (#135). It also gives a route to #135's (P2),
+to a cut or not". Coloured per cut, the cut being reduced would become selectable, so
+that #191's partial execution could apply (#135). That needs the per-cut colouring
+to be a recolouring of Def 4.17's translation: every dual pair corresponding, the
+links' solutions kept, and every recoloured ray linkable. None of this is proved
+here, nor any part of Lemma 4.18. The theorem also gives a route to #135's (P2),
 partial execution with a second constellation whose rays share colours with the
 first, wherever the signature has fresh colours.
 -/
