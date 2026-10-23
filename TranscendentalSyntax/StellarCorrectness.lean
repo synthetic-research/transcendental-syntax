@@ -46,7 +46,9 @@ many classes).
     `ProofStructure.forest_connected_iff_orthogonalRoots`).
 - **MLL+MIX** (`ProofStructure.correctMIX_iff_orthogonalFinClasses`): `CorrectMIX` exactly when
   every test beside its vehicle has finitely many classes. On sets, `CorrectMIX` gives finitely
-  many entries (`ProofStructure.orthogonalFin_of_correctMIX`); the converse is not formalised.
+  many entries (`ProofStructure.orthogonalFin_of_correctMIX`); the converse holds over all
+  switchings, since another switching reattaches a detached cycle to a conclusion
+  (`StellarCorrectnessMix`).
 - **Membership** (`ProofStructure.mem_of_correctMLL`): for an MLL-correct structure, the behaviour
   of the vehicle contains each test and its execution, for `⊥^fin` and `⊥^1`, in both readings.
 - **General facts:** sizes of stars (`UnorderedAlphaStar.size_mk`,

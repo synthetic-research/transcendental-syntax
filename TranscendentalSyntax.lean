@@ -105,3 +105,4 @@ import TranscendentalSyntax.SwitchingGraphWalks
 import TranscendentalSyntax.CorrectionGraphs
 import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
+import TranscendentalSyntax.StellarCorrectnessMix
