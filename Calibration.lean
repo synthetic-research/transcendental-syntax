@@ -5,6 +5,7 @@ import Calibration.ConstellationPresentations
 import Calibration.ContextualSharingCensus
 import Calibration.ContractionRun
 import Calibration.ContractionSourceLabels
+import Calibration.CutStepExamples
 import Calibration.CyclicCoversExamples
 import Calibration.DependencyCyclesExamples
 import Calibration.DerivedStageDiagram
