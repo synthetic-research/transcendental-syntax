@@ -67,6 +67,7 @@ TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
 TranscendentalSyntax.ExecutionHeadRenaming	P	root
 TranscendentalSyntax.ExecutionOneVariable	P	root
+TranscendentalSyntax.ExecutionMatching	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
@@ -146,10 +147,12 @@ Calibration.ForestImmersion	C
 Calibration.HyperexecutionSelectionGate	C
 Calibration.InfiniteAcyclic	C
 Calibration.MatchableVsExecutable	C
+Calibration.MatchingExamples	C
 Calibration.MultiplicityCounterexample	C
 Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OneVariableExamples	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
+Calibration.OrientedTreeExamples	C
 Calibration.OrthogonalityExamples	C
 Calibration.OccurrenceSpecialisationFixture	C
 Calibration.TwoStepRepeatedFixture	C
