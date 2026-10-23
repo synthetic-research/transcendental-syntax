@@ -144,7 +144,7 @@ These hypotheses restrict the domain. Ray-injectivity is the condition of ES2020
 
 | Source | Declarations (module) | Status |
 | --- | --- | --- |
-| None: these are not the behaviours of ES2022 §5 | `DiagramOver.PrincipalProblemSolution.jointRealisable_iff` (`PrincipalActualisationObservations`); `DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff` (`ExternalGroundJointObservation`) | Proved: the joint values that the free rays can take do not depend on which principal solution is chosen. |
+| None: these are not the behaviours of ES2022 §5 | `DiagramOver.PrincipalProblemSolution.realisable_iff`, `DiagramOver.PrincipalProblemSolution.jointRealisable_iff` (`PrincipalActualisationObservations`); `DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff` (`ExternalGroundJointObservation`) | Proved: the joint values that the free rays can take do not depend on which principal solution is chosen. `realisable_iff` states this for any free ports and targets in any scope; `jointRealisable_iff`, `pairRealisable_iff`, `externalJointRealisable_iff` and `externalPairRealisable_iff` are its cases. |
 
 ### Execution
 
@@ -446,6 +446,7 @@ There is one row per module, grouped by responsibility.
 | `PresentationExecution` | P | — | — | new in #166: #135 gate 3, the execution across equivalent presentations |
 | `DiagramCodes` | P | — | — | new in #167: #135 gate 4, codes for diagrams, and countability of their classes |
 | `ExecutionConstellation` | P | — | — | new in #171: #135 gate 4, the execution as a constellation, independent of its choices; #195: a class presented on the raw constellation, moved here from `PartialExecutionClasses` |
+| `ExecutionEntries` | P | — | — | new in #252: the execution's entries as a set, and selections giving the same links give equivalent executions; moved from `PartialExecutionSets` |
 | `ExecutedColours` | P | — | — | new in #176: #135 gate 5, the execution for `B` has no link for `B` |
 | `ExecutionIdempotence` | P | — | — | new in #179: #135 gate 5, executing again changes nothing #207: a class of the one-vertex diagram has its star as its entry even when other stars are linked (`rayInjectiveExecution_of_single`). |
 | `PartialExecutionFragment` | P | — | — | new in #184: #135 gate 5 core part 4a, the fragment (objective rays, selections closed under `op`) and the hypotheses H1 and H2 of the repaired partial execution; #197: semantic separation H1′, which the repaired partial execution uses |
@@ -454,7 +455,7 @@ There is one row per module, grouped by responsibility.
 | `PartialExecutionEntries` | P | — | — | new in #188: #135 gate 5 core part 4d, a diagram over `Ex_B(Φ)` and its expansion have equal entries |
 | `PartialExecutionClasses` | P | — | — | new in #189: #135 gate 5 core part 4d, isomorphism invariance of the gluing and the expansion, and the expansion on classes |
 | `PartialExecutionRoundTrip` | P | — | — | new in #190: #135 gate 5 core part 4d, expanding the contraction gives the diagram back, and every correct saturated class is an expansion |
-| `PartialExecutionSets` | P | — | — | new in #191: #135 gate 5, ES2022 Lemma 3.17 with `Φ′ = ∅` and Thm 3.18 as sets of entries, in the fragment under H1′ and H2; selections giving the same links give equivalent executions |
+| `PartialExecutionSets` | P | — | — | new in #191: #135 gate 5, ES2022 Lemma 3.17 with `Φ′ = ∅` and Thm 3.18 as sets of entries, in the fragment under H1′ and H2; #252: the entries set and the selections giving the same links are now in `ExecutionEntries` |
 | `ExecutionUnion` | P | — | — | new in #195: #135 gate 5, executing a union with no link across it executes each side |
 | `PartialExecutionUnion` | P | — | — | new in #195: #135 gate 5, ES2022 Lemma 3.17 with `Φ′` that has no ray coloured in `B`, as sets of entries; #227: the lemmas on unions of selections, from `ProofStructureAxiomCut` |
 | `PartialExecutionRenaming` | P | — | — | new in #199: #135 gate 5, a local sufficient condition for semantic separation (H1′): renaming links for `B`, and at most one variable per ray with a colour in `A` |
