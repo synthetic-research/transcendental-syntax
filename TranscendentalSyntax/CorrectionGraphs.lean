@@ -487,17 +487,6 @@ theorem axiomStarWith?_t_eq {e : Edge n} {st : RawStar signature}
           refine ⟨rfl, rfl, ?_⟩
           rw [← h, keyRay_t h₁, keyRay_t h₂]
 
-/-- **The vehicle's stars**, one per axiom. -/
-theorem testVehicle?_stars {V : RawConstellation signature} (hV : p.testVehicle? = some V) :
-    ∃ Vs : List (RawStar signature), p.axioms.mapM (p.axiomStarWith? .t) = some Vs ∧
-      V = RawConstellation.ofList Vs := by
-  unfold testVehicle? vehicleWith? at hV
-  cases hm : p.axioms.mapM (p.axiomStarWith? .t) with
-  | none => simp [hm] at hV
-  | some Vs =>
-      simp only [hm, Option.map_some, Option.some.injEq] at hV
-      exact ⟨Vs, rfl, hV.symm⟩
-
 /-- A ray at a star of a union, as a ray of one part, at the same position. -/
 theorem _root_.TranscendentalSyntax.SourceStellar.IndexedRay.disjointUnion_parts
     {Φ Ψ : RawConstellation signature} {k : Nat}

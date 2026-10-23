@@ -411,6 +411,18 @@ theorem testVehicle?_noSelectedRay {p : ProofStructure n} {Φ : RawConstellation
     exact absurd hc (by decide)
   · exact PlainTerm.not_hasSelectedColour ha hi
 
+/-- **The vehicle's stars**, one per axiom. -/
+theorem testVehicle?_stars {p : ProofStructure n} {V : RawConstellation signature}
+    (hV : p.testVehicle? = some V) :
+    ∃ Vs : List (RawStar signature), p.axioms.mapM (p.axiomStarWith? .t) = some Vs ∧
+      V = RawConstellation.ofList Vs := by
+  unfold testVehicle? vehicleWith? at hV
+  cases hm : p.axioms.mapM (p.axiomStarWith? .t) with
+  | none => simp [hm] at hV
+  | some Vs =>
+      simp only [hm, Option.map_some, Option.some.injEq] at hV
+      exact ⟨Vs, rfl, hV.symm⟩
+
 end ProofStructure
 
 end TranscendentalSyntax.MLL
