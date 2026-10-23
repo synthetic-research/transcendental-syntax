@@ -48,6 +48,7 @@ TranscendentalSyntax.DiagramCodes	P	root
 TranscendentalSyntax.DiagramGluing	P	root
 TranscendentalSyntax.DiagramDecomposition	P	root
 TranscendentalSyntax.ExecutionConstellation	P	root
+TranscendentalSyntax.ExecutionEntries	P	root
 TranscendentalSyntax.ExecutedColours	P	root
 TranscendentalSyntax.ExecutionIdempotence	P	root
 TranscendentalSyntax.PartialExecutionFragment	P	root
