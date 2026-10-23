@@ -107,6 +107,7 @@ TranscendentalSyntax.ProofStructureReduction	P	root
 TranscendentalSyntax.ProofStructureTests	P	root
 TranscendentalSyntax.ProofStructureTestExecution	P	root
 TranscendentalSyntax.ProofStructureTestNormalisation	P	root
+TranscendentalSyntax.ProofStructureTestTrees	P	root
 TranscendentalSyntax.Orthogonality	P	root
 TranscendentalSyntax.ProofStructureOrthogonality	P	root
 TranscendentalSyntax.ProofStructureVehicle	P	root
@@ -162,6 +163,7 @@ Calibration.ProofStructureCutEliminationExamples	C
 Calibration.ProofStructureTestExamples	C
 Calibration.ProofStructureTestExecutionExamples	C
 Calibration.ProofStructureTestNormalisationExamples	C
+Calibration.ProofStructureTestTreesExamples	C
 Calibration.RecolouringExamples	C
 Calibration.HeadRenamingExamples	C
 Calibration.ReinsertedChainDiagram	C
