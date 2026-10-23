@@ -21,6 +21,7 @@ TranscendentalSyntax.ContractionCorrectness	P	root
 TranscendentalSyntax.ColouredResidualCompatibility	S
 TranscendentalSyntax.ConstellationIdentity	P	root
 TranscendentalSyntax.ConstellationUnion	P	root
+TranscendentalSyntax.ConstellationLists	P	root
 TranscendentalSyntax.ContractionGraph	S
 TranscendentalSyntax.ContractionConstellation	P	root
 TranscendentalSyntax.ContractionFreePorts	P	root

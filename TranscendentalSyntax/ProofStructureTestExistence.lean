@@ -31,12 +31,12 @@ and states #217's results with nothing assumed about them.
   each the conclusion of one link (Def 4.1), and distinct conclusions have distinct names
   (#216). So Prop 5.7's quantifier over the structure's switchings can be read through the
   sequent's, as #217's statements do.
-- **ES2022 Prop 5.7, up to the renaming of roots, as quantified**
-  (`ProofStructure.exists_sequentTest_entries`): for every switching of the structure there
-  are a switching `ϕ` of the sequent `⊢ Γ` of its conclusions' labels that gives it, and the
-  adapters `Φ`, adapters in Def 5.6's sense for the vehicle beside the sequent's test, such
-  that the entries of `Ex(Test(⊢ Γ)^ϕ ⊎ Φ)` are those of `Ex(Φ_S^{test(ϕ)})`, renamed by #217's
-  `μ`.
+- **ES2022 Prop 5.7's existential form, restricted to well-typed cut-free structures and up
+  to the renaming of roots** (`ProofStructure.exists_sequentTest_entries`): for every
+  switching of the structure there are a switching `ϕ` of the sequent `⊢ Γ` of its
+  conclusions' labels that gives it, and the adapters `Φ`, adapters in Def 5.6's sense for the
+  vehicle beside the sequent's test, such that the entries of `Ex(Test(⊢ Γ)^ϕ ⊎ Φ)` are those
+  of `Ex(Φ_S^{test(ϕ)})`, renamed by #217's `μ`.
 - **Lemma 5.2 in Prop 5.9's instance (i), with nothing assumed**
   (`ProofStructure.sequentTest_vehicle_entries_of_wellTyped`, and the orthogonality
   statements `ProofStructure.sequentTest_vehicle_orthogonalFin_of_wellTyped`,
@@ -57,7 +57,9 @@ existential witnesses, on that restricted domain.
   and its §69.20 says the atomic translations correspond to adapters.
 - `SequentTests` moves the atoms' stars to the adapters and keeps every conclusion star,
   atomic or not. Neither edition states exactly this convention, and #219 shows the
-  literal 2022 reading breaks Prop 5.7. As in #217, the equality is of sets of entries, up to the renaming of roots, and the
+  literal 2022 reading breaks Prop 5.7.
+
+As in #217, the equality is of sets of entries, up to the renaming of roots, and the
 orthogonality relations are `⊥^fin` and `⊥^1` read on sets.
 -/
 
@@ -284,11 +286,12 @@ theorem exists_switchingOf (hwf : p.WellFormed = true) (hcf : p.cuts = [])
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
-/-- **ES2022 Prop 5.7, up to the renaming of roots, as quantified**: for every switching of a
-cut-free well-typed structure, with its conclusions labelled by `Γ`, there are a switching `ϕ`
-of the sequent `⊢ Γ` that gives it, the structure's test `Φ_S^{test(ϕ)}`, and its adapters `Φ`,
-adapters in Def 5.6's sense for the vehicle `+t.Φ^ax_S` beside `Test(⊢ Γ)^ϕ`, such that the
-entries of `Ex(Test(⊢ Γ)^ϕ ⊎ Φ)` are those of `Ex(Φ_S^{test(ϕ)})`, renamed by #217's `μ`. -/
+/-- **ES2022 Prop 5.7's existential form, restricted to well-typed cut-free structures and up
+to the renaming of roots**: for every switching of a cut-free well-typed structure, with its
+conclusions labelled by `Γ`, there are a switching `ϕ` of the sequent `⊢ Γ` that gives it, the
+structure's test `Φ_S^{test(ϕ)}`, and its adapters `Φ`, adapters in Def 5.6's sense for the
+vehicle `+t.Φ^ax_S` beside `Test(⊢ Γ)^ϕ`, such that the entries of `Ex(Test(⊢ Γ)^ϕ ⊎ Φ)` are
+those of `Ex(Φ_S^{test(ϕ)})`, renamed by #217's `μ`. -/
 theorem exists_sequentTest_entries (hwf : p.WellFormed = true) (hcf : p.cuts = [])
     {label : Fin n → Formula} (hty : p.WellTyped label = true) {Γ : List Formula}
     (hΓ : p.conclusions.map label = Γ) {choices : List Bool}

@@ -1,3 +1,4 @@
+import TranscendentalSyntax.ConstellationLists
 import TranscendentalSyntax.PartialExecutionUnion
 import TranscendentalSyntax.ProofStructureVehicle
 
@@ -223,35 +224,6 @@ theorem TestRay.dual_selectC {r s : Term signature} (hr : TestRay r) (hs : TestR
     · exact ⟨Or.inl rfl, Or.inl rfl, θ, hθ⟩
     · exact absurd hs' (PlainTerm.not_hasSelectedColour hps)
   · exact absurd hr' (PlainTerm.not_hasSelectedColour hpr)
-
-/-! ## Constellations of lists of stars -/
-
-/-- A ray of a constellation given by a list of stars is a ray of one of them. -/
-theorem RawConstellation.ofList_ray {σ : Signature} {L : List (RawStar σ)} {i : Nat}
-    (r : IndexedRay (RawConstellation.ofList L) i) : ∃ s ∈ L, ∃ k, r.value = s.2 k :=
-  ⟨⟨r.count, r.star⟩, List.mem_of_getElem? r.found, r.index, rfl⟩
-
-/-- What `List.mapM` returns in `Option` comes from the list, entry by entry. -/
-theorem List.exists_of_mapM_eq_some {α β : Type} {f : α → Option β} :
-    ∀ {L : List α} {L' : List β}, L.mapM f = some L' → ∀ b ∈ L', ∃ a ∈ L, f a = some b
-  | [], L', h, b, hb => by
-      simp only [List.mapM_nil] at h
-      cases h
-      cases hb
-  | a :: as, L', h, b, hb => by
-      rw [List.mapM_cons] at h
-      cases hfa : f a with
-      | none => simp [hfa] at h
-      | some b₀ =>
-          cases hrest : as.mapM f with
-          | none => simp [hfa, hrest] at h
-          | some bs =>
-              have h' : b₀ :: bs = L' := by simpa [hfa, hrest] using h
-              subst h'
-              rcases List.mem_cons.mp hb with rfl | hb
-              · exact ⟨a, List.mem_cons_self .., hfa⟩
-              · obtain ⟨a', ha', hfa'⟩ := List.exists_of_mapM_eq_some hrest b hb
-                exact ⟨a', List.mem_cons_of_mem _ ha', hfa'⟩
 
 /-! ## The stars of a test -/
 

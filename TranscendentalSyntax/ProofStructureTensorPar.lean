@@ -1,3 +1,4 @@
+import TranscendentalSyntax.ConstellationLists
 import TranscendentalSyntax.ExecutionSplitting
 import TranscendentalSyntax.ProofStructureCoverage
 import TranscendentalSyntax.ProofStructurePerCut
@@ -15,9 +16,9 @@ presentations (the design on #135, comment 6357691897).
 
 - **The redex's cut star moves to the end** (`ProofStructure.content_moved`,
   `ProofStructure.cutsMoved`). The cut stars are reordered with the redex's last
-  (`ofList_moveToEnd`), and its rays are put in the order `[−c.p_x(X), −c.p_y(X)]`
-  (`ProofStructure.redexStar`), swapped when the cut is stored as `(y, x)`
-  (`ProofStructure.redexCutVariant`, `binaryStar_swap`).
+  (`ofList_moveToEnd`, in `ConstellationLists`), and its rays are put in the order
+  `[−c.p_x(X), −c.p_y(X)]` (`ProofStructure.redexStar`), swapped when the cut is stored
+  as `(y, x)` (`ProofStructure.redexCutVariant`, `binaryStar_swap`).
 - **The cut star splits** (`ProofStructure.movedContent_splitting`, a #210
   `RawConstellation.Splitting`) into `[−c.p_x(l·X), −c.p_y(l·X)]` and
   `[−c.p_x(r·X), −c.p_y(r·X)]`, along the shapes `l·Y` and `r·Y` of the signature
@@ -374,120 +375,6 @@ theorem sameLinkSolutions_relocate (x x' : Fin n) (b : Branch) {u v : Term signa
     (underlying_coloured_located_cons β' x b hv) (underlying_coloured_located β x' hu)
     (underlying_coloured_located β' x' hv)
 
-/-! ### Lists of stars -/
-
-theorem ofList_isSome_iff {σ : Signature} (L : List (RawStar σ)) (i : Nat) :
-    ((RawConstellation.ofList L) i).isSome = true ↔ i < L.length := by
-  show (L[i]?).isSome = true ↔ _
-  cases h : L[i]? with
-  | none =>
-      simp only [Option.isSome_none, Bool.false_eq_true, false_iff, Nat.not_lt]
-      exact List.getElem?_eq_none_iff.mp h
-  | some s =>
-      simp only [Option.isSome_some, true_iff]
-      exact Nat.lt_of_not_le fun hle => by
-        rw [List.getElem?_eq_none hle] at h
-        cases h
-
-/-- Stars found at two occurrences of the same entry are equal. -/
-theorem starAt_eq_of_eq {σ : Signature} {Φ Ψ : RawConstellation σ} {o : Φ.Occurrence}
-    {o' : Ψ.Occurrence} (h : Φ o.val = Ψ o'.val) : Φ.starAt o = Ψ.starAt o' :=
-  Option.get_of_eq_some _ (h.trans (Option.some_get o'.property).symm)
-
-/-- The star at an occurrence of a constellation is the one found there. -/
-theorem starAt_of_eq_some {σ : Signature} {Φ : RawConstellation σ} {o : Φ.Occurrence}
-    {s : RawStar σ} (h : Φ o.val = some s) : Φ.starAt o = s :=
-  Option.get_of_eq_some _ h
-
-/-- Where a move to the end sends a position: before `m` it stays, `m` goes to `len`, and
-after `m` it moves back by one. -/
-private def moveFwd (m len i : Nat) : Nat := if i < m then i else if i = m then len else i - 1
-
-/-- And back. -/
-private def moveBwd (m len j : Nat) : Nat := if j < m then j else if j = len then m else j + 1
-
-/-- **Moving a star of a list to the end**, as a variant of it, is an equivalence of
-presentations. -/
-noncomputable def ofList_moveToEnd {σ : Signature} (A B : List (RawStar σ)) {a b : RawStar σ}
-    (h : a.VariantMap b) :
-    (RawConstellation.ofList (A ++ a :: B)).PresentationEquiv
-      (RawConstellation.ofList (A ++ B ++ [b])) where
-  occurrence :=
-    { forward := fun o => ⟨moveFwd A.length (A.length + B.length) o.val, by
-        have ho := (ofList_isSome_iff _ _).mp o.property
-        simp only [List.length_append, List.length_cons] at ho
-        refine (ofList_isSome_iff _ _).mpr ?_
-        simp only [List.length_append, List.length_singleton, moveFwd]
-        split
-        · omega
-        · split <;> omega⟩
-      backward := fun o => ⟨moveBwd A.length (A.length + B.length) o.val, by
-        have ho := (ofList_isSome_iff _ _).mp o.property
-        simp only [List.length_append, List.length_singleton] at ho
-        refine (ofList_isSome_iff _ _).mpr ?_
-        simp only [List.length_append, List.length_cons, moveBwd]
-        split
-        · omega
-        · split <;> omega⟩
-      leftInv := fun o => Subtype.ext (by
-        have ho := (ofList_isSome_iff _ _).mp o.property
-        simp only [List.length_append, List.length_cons] at ho
-        show moveBwd A.length (A.length + B.length) (moveFwd A.length (A.length + B.length) o.val) =
-          o.val
-        unfold moveFwd moveBwd
-        by_cases h₁ : o.val < A.length
-        · simp [h₁]
-        · by_cases h₂ : o.val = A.length
-          · have h₃ : ¬ A.length + B.length < A.length := by omega
-            simp only [h₂, h₃, Nat.lt_irrefl, ↓reduceIte]
-          · have h₃ : ¬ o.val - 1 < A.length := by omega
-            have h₄ : ¬ o.val - 1 = A.length + B.length := by omega
-            simp only [h₁, h₂, h₃, h₄, ↓reduceIte]
-            omega)
-      rightInv := fun o => Subtype.ext (by
-        have ho := (ofList_isSome_iff _ _).mp o.property
-        simp only [List.length_append, List.length_singleton] at ho
-        show moveFwd A.length (A.length + B.length) (moveBwd A.length (A.length + B.length) o.val) =
-          o.val
-        unfold moveFwd moveBwd
-        by_cases h₁ : o.val < A.length
-        · simp [h₁]
-        · by_cases h₂ : o.val = A.length + B.length
-          · have h₄ : ¬ A.length + B.length < A.length := by omega
-            simp only [h₂, h₄, Nat.lt_irrefl, ↓reduceIte]
-          · have h₃ : ¬ o.val + 1 < A.length := by omega
-            have h₄ : ¬ o.val + 1 = A.length := by omega
-            simp only [h₁, h₂, h₃, h₄, ↓reduceIte]
-            omega) }
-  star o :=
-    if h₁ : o.val < A.length then
-      RawStar.VariantMap.ofEq (starAt_eq_of_eq (by
-        show (A ++ a :: B)[o.val]? = (A ++ B ++ [b])[moveFwd A.length (A.length + B.length) o.val]?
-        rw [show moveFwd A.length (A.length + B.length) o.val = o.val by simp [moveFwd, h₁],
-          List.getElem?_append_left h₁, List.append_assoc, List.getElem?_append_left h₁]))
-    else if h₂ : o.val = A.length then
-      (RawStar.VariantMap.ofEq (starAt_of_eq_some (by
-          show (A ++ a :: B)[o.val]? = some a
-          rw [h₂, List.getElem?_append_right (Nat.le_refl _)]
-          simp))).trans
-        (h.trans (RawStar.VariantMap.ofEq (starAt_of_eq_some (by
-          show (A ++ B ++ [b])[moveFwd A.length (A.length + B.length) o.val]? = some b
-          rw [show moveFwd A.length (A.length + B.length) o.val = A.length + B.length by
-              simp [moveFwd, h₂],
-            List.getElem?_append_right (by simp)]
-          simp)).symm))
-    else
-      RawStar.VariantMap.ofEq (starAt_eq_of_eq (by
-        have ho := (ofList_isSome_iff _ _).mp o.property
-        simp only [List.length_append, List.length_cons] at ho
-        show (A ++ a :: B)[o.val]? = (A ++ B ++ [b])[moveFwd A.length (A.length + B.length) o.val]?
-        rw [show moveFwd A.length (A.length + B.length) o.val = o.val - 1 by
-            simp [moveFwd, h₁, h₂],
-          List.getElem?_append_right (by omega), List.append_assoc,
-          List.getElem?_append_right (by omega),
-          show o.val - A.length = (o.val - 1 - A.length) + 1 by omega, List.getElem?_cons_succ,
-          List.getElem?_append_left (by omega)]))
-
 /-- **A binary star with its rays swapped** is a variant of it. -/
 def binaryStar_swap (a b : Term signature) : (binaryStar a b).VariantMap (binaryStar b a) where
   rays :=
@@ -799,23 +686,11 @@ theorem isAtom_par_principal : p.IsAtom q.principal = false := by
       rcases hend with h' | h' <;> simp [endCount, h']
     omega
 
-/-- **What `parent?` returns**: a link of which the position is a premise, on that side. -/
+/-- **What `parent?` returns**: a link of which the position is a premise, on that side
+(`parent?_eq_some`, in `ProofStructureCoverage`). -/
 theorem parent?_spec {c w : Fin n} {b : Branch} (h : p.parent? c = some (w, b)) :
-    ∃ l ∈ p.tensors ++ p.pars, l.principal = w ∧ l.premise b = c := by
-  unfold parent? at h
-  cases hf : (p.tensors ++ p.pars).find? (fun l => l.left == c || l.right == c) with
-  | none => simp [hf] at h
-  | some l =>
-      rw [hf] at h
-      simp only [Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      refine ⟨l, List.mem_of_find?_eq_some hf, rfl, ?_⟩
-      have hp := List.find?_some hf
-      simp only [Bool.or_eq_true, beq_iff_eq] at hp
-      by_cases hl : l.left = c
-      · simp [hl, BinaryLink.premise]
-      · simp only [beq_iff_eq, hl, ↓reduceIte, BinaryLink.premise]
-        exact hp.resolve_left hl
+    ∃ l ∈ p.tensors ++ p.pars, l.principal = w ∧ l.premise b = c :=
+  parent?_eq_some h
 
 include hwf ht in
 /-- **A position whose parent is the tensor's conclusion is a premise of the tensor.** -/
@@ -907,19 +782,6 @@ section Reduct
 
 variable {p : ProofStructure n} {t q : BinaryLink n}
 
-/-- `find?` ignores an erased element that fails the predicate. -/
-private theorem find?_erase_of_false {α : Type} [BEq α] [LawfulBEq α] {P : α → Bool} {a : α}
-    (ha : P a = false) : ∀ L : List α, (L.erase a).find? P = L.find? P
-  | [] => rfl
-  | b :: L => by
-      by_cases hb : b = a
-      · subst hb
-        rw [List.erase_cons_head]
-        simp [ha]
-      · rw [List.erase_cons_tail (by simpa using hb)]
-        simp only [List.find?_cons]
-        rw [find?_erase_of_false ha L]
-
 /-- **A position that is a premise of neither the tensor nor the par keeps its parent.** -/
 theorem parent?_reduceTensorPar_of_ne {c : Fin n} (hct : ∀ b, c ≠ t.premise b)
     (hcq : ∀ b, c ≠ q.premise b) : (p.reduceTensorPar t q).parent? c = p.parent? c := by
@@ -936,8 +798,8 @@ theorem parent?_reduceTensorPar_of_ne {c : Fin n} (hct : ∀ b, c ≠ t.premise 
   have hfind : (p.tensors.erase t ++ p.pars.erase q).find? (fun l => l.left == c || l.right == c) =
       (p.tensors ++ p.pars).find? (fun l => l.left == c || l.right == c) := by
     rw [List.find?_append, List.find?_append,
-      find?_erase_of_false (P := fun l : BinaryLink n => l.left == c || l.right == c) hPt,
-      find?_erase_of_false (P := fun l : BinaryLink n => l.left == c || l.right == c) hPq]
+      List.find?_erase_of_false (P := fun l : BinaryLink n => l.left == c || l.right == c) hPt,
+      List.find?_erase_of_false (P := fun l : BinaryLink n => l.left == c || l.right == c) hPq]
   unfold parent?
   exact congrArg (fun o => match o with
     | none => none

@@ -22,7 +22,7 @@ A calibration of `ProofStructureAxiomCut` on ES2022 Example 4.20
   and its ray `−c₇.p₇(X)` is linked for `{±c₇}` to both `+c₇.p₇(l·X)` and `+c₇.p₇(r·X)`.
   So `UniquePartners` fails for that colour (`perCut420_not_uniquePartners`): #207's census,
   which the ax/cut case uses at a cut between two atoms, does not apply to a ⊗/⅋ cut's
-  colour, and Lemma 4.18's ⊗/⅋ case takes another route (#135).
+  colour, and Lemma 4.18's ⊗/⅋ case takes another route (`ProofStructureTensorPar`, #213).
 -/
 
 namespace TranscendentalSyntax.MLL.ProofStructureAxiomCutExamples
