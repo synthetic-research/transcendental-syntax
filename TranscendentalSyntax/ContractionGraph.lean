@@ -2,7 +2,6 @@ import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.Indexing
 import TranscendentalSyntax.FusionFinPositions
 import TranscendentalSyntax.DiagramAdmissibility
-import TranscendentalSyntax.FreeRays
 
 /-!
 # The graph of one contraction step
@@ -14,7 +13,7 @@ ray ports, and the module records which ports survive.
 
 This module merges `ContractionCarrier`, `ContractionReindex`, `ContractionFinIndexTotal`, `ContractionIncidence`, `ContractionRayPorts`, `FusionPorts` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
-their declarations are unchanged.
+the merge left their declarations unchanged.
 -/
 
 /-!
@@ -32,8 +31,8 @@ For an edge between *distinct* vertices, the two vertices are replaced
 by one merged vertex; for a graph self-loop, no vertex is deleted.
 The connectedness theorem treats both cases uniformly. This constructs
 a graph carrier and proves its connectivity, NOT a new
-`PresentedDiagram`, whose homomorphism into a new source constellation
-has not yet been supplied.
+`PresentedDiagram`: `contractEdge` (`ContractionResidual`) supplies the
+homomorphism into Φ+φ.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -266,11 +265,10 @@ identities. A source `FiniteMultigraph`, however, numbers them by
 finite reindexing data and constructs an honest `FiniteMultigraph`
 from it, proving that graph walks and connectivity transport.
 
-The structure `ContractionFinIndex` is explicit reindexing input.
-This module does not yet prove the existence of those index
-bijections for every graph. Thus `toFiniteMultigraph` is an
-*unconditional construction from an index certificate*, not an
-unconditional full stellar diagram contraction.
+The structure `ContractionFinIndex` is explicit reindexing input, and
+`toFiniteMultigraph` is a construction from such an index certificate.
+The next section proves that a certificate exists for every graph and
+selected edge (`canonicalContractionFinIndex`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -365,9 +363,9 @@ end TranscendentalSyntax.SourceStellar
 /-!
 ## Canonical, unconditional numeric reindexing of a contracted graph
 
-Previous `ContractionReindex.lean` constructed a true Fin-indexed
-graph given `ContractionFinIndex` data. Here that data is *proved to
-exist* for every selected graph edge:
+The previous section constructs a true Fin-indexed graph given
+`ContractionFinIndex` data. Here that data is *proved to exist* for
+every selected graph edge:
 - edge identities are `Fin (edgeCount-1)`, deleting only e₀;
 - for a selected **self-loop**, vertices are still `Fin vertexCount`;
 - for an edge joining **distinct** vertices, exactly one vertex slot is
@@ -469,15 +467,6 @@ noncomputable def FiniteMultigraph.contractToFinite
     FiniteMultigraph :=
   (g.canonicalContractionFinIndex e₀).toFiniteMultigraph
 
-/-- The unconditional numeric graph contraction preserves
-connectedness of the original graph for either selected-edge case. -/
-theorem FiniteMultigraph.contractToFinite_connected
-    (g : FiniteMultigraph)
-    (e₀ : Fin g.edgeCount)
-    (hc : g.Connected) :
-    (g.contractToFinite e₀).Connected :=
-  (g.canonicalContractionFinIndex e₀).connected hc
-
 end TranscendentalSyntax.SourceStellar
 
 
@@ -485,13 +474,14 @@ end TranscendentalSyntax.SourceStellar
 ## Surviving edge-end incidences on the contracted graph carrier
 
 On a ray-injective diagram, all *unselected* edge identities keep their
-two original ray ports after removing one selected edge. Each old port
-is attached to the image of its original vertex under graph contraction.
+two original ray ports after removing one selected edge
+(`residualEndpointPort`): neither is consumed
+(`residualEndpoint_ne_consumed`).
 
 The proof is valid for both inter-vertex contraction and the self-loop
-case, and retains parallel edges. It does not yet give new ray positions
-on the fused source star or reestablish the complete dependency-graph
-homomorphism into a modified constellation (Eng's thesis §49.33).
+case, and retains parallel edges. The ports' positions on the fused star
+are in `ContractionFusedRays`, and `contractEdge` (`ContractionResidual`)
+builds the contracted diagram over Φ+φ.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -518,49 +508,6 @@ def DiagramOver.residualEndpointPort
       e.val e₀ (δ.portAtEdgeSide_usedBy e.val side)
       hconsumed)⟩
 
-/-- The residual ray port is attached to the correct new graph vertex.
-The statement works whether the edge becomes a loop after contraction
-or was already a loop before contraction. -/
-theorem DiagramOver.residualEndpoint_vertex
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (e : δ.diagram.presentation.graph.ContractedEdges e₀)
-    (side : Bool) :
-    δ.diagram.presentation.graph.contractVertex e₀
-      (δ.residualEndpointPort hi e₀ e side).val.vertex =
-    if side then
-      δ.diagram.presentation.graph.contractedTarget e₀ e
-    else
-      δ.diagram.presentation.graph.contractedSource e₀ e := by
-  cases side <;>
-    rfl
-
-/-- No two different unconsumed edge-end incidences can become the same
-surviving original port. Port identity retains the original occurrence
-and position even when graph vertices are contracted together. -/
-theorem DiagramOver.residualEndpoint_injective
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    Function.Injective
-      (fun es : δ.diagram.presentation.graph.ContractedEdges e₀ × Bool =>
-        δ.residualEndpointPort hi e₀ es.1 es.2) := by
-  intro x y hxy
-  rcases x with ⟨e, s⟩
-  rcases y with ⟨f, t⟩
-  have hp : δ.portAtEdgeSide e.val s =
-      δ.portAtEdgeSide f.val t :=
-    congrArg Subtype.val hxy
-  have heq : (e.val, s) = (f.val, t) :=
-    (δ.incidencePortInjective_of_rayInjective hi) hp
-  have hedge : e = f :=
-    Subtype.ext (congrArg Prod.fst heq)
-  cases hedge
-  have hside : s = t := congrArg Prod.snd heq
-  cases hside
-  rfl
-
 /-- Edge endpoints cannot use either consumed port; any
 literal port-preserving reindexing of the contracted graph has this
 necessary well-definedness property automatically. -/
@@ -573,179 +520,6 @@ theorem DiagramOver.residualEndpoint_ne_consumed
     ¬ PortUsedBy δ
       (δ.portAtEdgeSide e.val side) e₀ :=
   (δ.residualEndpointPort hi e₀ e side).property
-
-/-- Incidence in the residual graph, measured by old occurrence
-ports and the explicitly retained edge identities. The selected edge
-is no longer an inhabitant of `ContractedEdges`. -/
-def DiagramOver.ResidualPortIncident
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : δ.ResidualPort e₀) : Prop :=
-  ∃ e : δ.diagram.presentation.graph.ContractedEdges e₀,
-    PortUsedBy δ p.val e.val
-
-/-- For an original ray occurrence other than the two consumed ports,
-removing the selected edge leaves its link-incidence predicate exactly
-unchanged. This does *not* depend on ray-injectivity: a consumed port
-has already been ruled out by the residual-port subtype. -/
-theorem DiagramOver.residualPortIncident_iff_original
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : δ.ResidualPort e₀) :
-    δ.ResidualPortIncident e₀ p ↔ PortIncident δ p.val := by
-  constructor
-  · rintro ⟨e, he⟩
-    exact ⟨e.val, he⟩
-  · rintro ⟨e, he⟩
-    have hne : e ≠ e₀ := by
-      intro heq
-      cases heq
-      exact p.property he
-    exact ⟨⟨e, hne⟩, he⟩
-
-/-- Preservation of **diagram-occurrence** free-ray status on every
-surviving old port. This is a partial-result lemma for a future
-actualisation proof; it does not identify this local `FreePort` with
-the global dependency-graph-degree expression printed in thesis
-§49.21, nor provide the new constellation's free-ray family. -/
-theorem DiagramOver.residualPort_free_iff_original
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : δ.ResidualPort e₀) :
-    (PortAvailable δ p.val ∧
-      ¬ δ.ResidualPortIncident e₀ p) ↔
-      FreePort δ p.val := by
-  unfold FreePort
-  exact and_congr Iff.rfl
-    (not_congr (δ.residualPortIncident_iff_original e₀ p))
-
-end TranscendentalSyntax.SourceStellar
-
-
-/-!
-## Ray ports on the contracted graph carrier
-
-A contracted ray port records the *new* graph vertex together with the
-specific surviving ray position of an *original diagram occurrence*.
-The locality equality is part of the type. This does not identify two
-old ports that happen to share one source-star template or ray value.
-
-All surviving ports are carried over, not just the endpoints of
-surviving edges, so original free-ray occurrences are retained as
-well. This makes the topology-to-ray bridge explicit for both selected
-self-loops and non-loop edges. No claim is made yet that the resulting
-types have been repacked into Fin-indexed source stars or that the
-updated constellation defines a source diagram.
--/
-
-namespace TranscendentalSyntax.SourceStellar
-
-variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-
-/-- Ray occurrence in the residual graph: an old nonconsumed port
-attached to the exact image of its old graph vertex under contraction. -/
-structure DiagramOver.ContractedRayPort (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) where
-  vertex : δ.diagram.presentation.graph.ContractedVertices e₀
-  original : δ.ResidualPort e₀
-  located : vertex =
-    δ.diagram.presentation.graph.contractVertex e₀ original.val.vertex
-
-/-- Canonical lift of any surviving occurrence to its new graph vertex,
-without discarding occurrence identity or the old position. -/
-def DiagramOver.transportResidualPort
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : δ.ResidualPort e₀) : δ.ContractedRayPort e₀ where
-  vertex := δ.diagram.presentation.graph.contractVertex e₀ p.val.vertex
-  original := p
-  located := rfl
-
-/-- Transporting back to the original nonconsumed port is a bijection;
-in particular graph contraction cannot silently merge equal source-star
-ray values from distinct old occurrences. -/
-def DiagramOver.contractedPortBijection
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    IndexBijection (δ.ResidualPort e₀) (δ.ContractedRayPort e₀) where
-  forward := δ.transportResidualPort e₀
-  backward := DiagramOver.ContractedRayPort.original
-  leftInv := by intro p; rfl
-  rightInv := by
-    intro p
-    cases p with
-    | mk v o h =>
-      cases h
-      rfl
-
-/-- A surviving edge end is genuinely a port *at the corresponding
-new endpoint vertex*, even for an edge that becomes a graph loop. -/
-def DiagramOver.contractedEndpointPort
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (e : δ.diagram.presentation.graph.ContractedEdges e₀)
-    (side : Bool) : δ.ContractedRayPort e₀ :=
-  δ.transportResidualPort e₀ (δ.residualEndpointPort hi e₀ e side)
-
-theorem DiagramOver.contractedEndpointPort_vertex
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (e : δ.diagram.presentation.graph.ContractedEdges e₀)
-    (side : Bool) :
-    (δ.contractedEndpointPort hi e₀ e side).vertex =
-    if side then
-      δ.diagram.presentation.graph.contractedTarget e₀ e
-    else
-      δ.diagram.presentation.graph.contractedSource e₀ e := by
-  cases side <;> rfl
-
-/-- Distinct retained (edge, side) incidences cannot map to an
-identical contracted ray port, even if their graph vertices have
-been identified by the contraction. -/
-theorem DiagramOver.contractedEndpointPort_injective
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    Function.Injective
-      (fun es : δ.diagram.presentation.graph.ContractedEdges e₀ × Bool =>
-        δ.contractedEndpointPort hi e₀ es.1 es.2) := by
-  intro x y h
-  apply δ.residualEndpoint_injective hi e₀
-  exact congrArg DiagramOver.ContractedRayPort.original h
-
-/-- The exact residual-edge incidence predicate uses original
-edge identities, but it is now attached to a contracted ray port. -/
-def DiagramOver.ContractedPortIncident
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : δ.ContractedRayPort e₀) : Prop :=
-  ∃ e : δ.diagram.presentation.graph.ContractedEdges e₀,
-    PortUsedBy δ p.original.val e.val
-
-/-- The graph contraction leaves the *old occurrence-local* incidence
-status unchanged on every surviving ray, including unused rays.
-This does not equate the predicate with Eng's dependency-graph degree
-formula for free(δ) in thesis §49.21. -/
-theorem DiagramOver.contractedPortIncident_iff_original
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : δ.ContractedRayPort e₀) :
-    δ.ContractedPortIncident e₀ p ↔
-      PortIncident δ p.original.val := by
-  exact δ.residualPortIncident_iff_original e₀ p.original
-
-/-- Every available, originally free ray occurrence remains free as a
-contracted port, not just the endpoints of linked rays. -/
-theorem DiagramOver.contractedPortFree_iff_original
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : δ.ContractedRayPort e₀) :
-    (PortAvailable δ p.original.val ∧
-      ¬ δ.ContractedPortIncident e₀ p) ↔
-      FreePort δ p.original.val := by
-  exact δ.residualPort_free_iff_original e₀ p.original
 
 end TranscendentalSyntax.SourceStellar
 

@@ -13,9 +13,11 @@ The finite unification theorem reduces existence of a *principal*
 whole residual-diagram solution to SINGLE-EQUATION MGU existence in
 the new contracted graph's occurrence-variable supply.
 
-We keep that genuine outstanding mathematical theorem as an
-explicit hypothesis, not a new axiom or an assumption that the
-residual equation family itself has a principal solution.
+We keep single-equation MGU existence as an explicit hypothesis, not a
+new axiom or an assumption that the residual equation family itself has
+a principal solution. The bridge proves it for every signature
+(`ScopedEquation.singleMGUExists_fin_certified`, in
+`BinaryUnifierCorrespondence`), which the main library does not import.
 
 An edge-free terminal residual, in particular the contraction of a
 one-edge original diagram, needs NO MGU-existence hypothesis:
@@ -34,7 +36,11 @@ variable type.
 This is not a circular global-MGU assumption: the existence of the
 common residual solution follows from #49, and principality of
 finite equation families follows from the induction in Study 53.
-Unconditional first-order one-equation MGU existence remains open. -/
+The hypothesis holds for every signature in the bridge
+(`ScopedEquation.singleMGUExists_fin_certified`, `BinaryUnifierCorrespondence`),
+and in the main library for nullary signatures
+(`ScopedEquation.singleMGUExists_of_nullary`, which
+`DiagramOver.contractEdge_principal_nullary` applies). -/
 theorem DiagramOver.contractEdge_principal_of_singleMGU
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -52,30 +58,6 @@ theorem DiagramOver.contractEdge_principal_of_singleMGU
      hi ho hc e₀ u).principalProblemSolution_exists_of_singleMGU
       (δ.contractEdge_correct2022
         hi ho hc e₀ u) hMGU
-
-/-- For a source diagram with exactly ONE selected graph edge,
-the selected-edge MGU is already a PRINCIPAL solution of the whole
-original diagram, not merely a single link unifier. This covers a
-selected self-loop as well as an edge joining two vertices. -/
-def DiagramOver.selectedPrincipal_full_of_one_edge
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hcount : δ.diagram.presentation.graph.edgeCount = 1)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    δ.PrincipalProblemSolution where
-  substitution := u.substitution
-  solves := by
-    intro e
-    have h : e = e₀ := by
-      apply Fin.ext
-      have he := e.isLt
-      have he₀ := e₀.isLt
-      omega
-    subst e
-    exact u.solves
-  principal := by
-    intro η hη
-    exact u.principal η (hη e₀)
 
 /-- Contracting the only edge leaves a genuinely edge-FREE source
 diagram, not merely a hypothetical empty equation remainder. Its

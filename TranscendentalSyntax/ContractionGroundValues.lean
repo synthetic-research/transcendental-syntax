@@ -13,8 +13,12 @@ its source-term construction (fused and untouched).
 The condition is that an ORIGINAL *free ray* contains no variables.
 For such a ray, a selected MGU cannot modify its constructors, and
 Nat reification cannot introduce variable names. Its *fully coloured*
-ground source term is preserved through one step, through two steps
-in either order, and under ANY later residual principal solution.
+ground source term is preserved through one step and through two steps
+in either order (`DiagramOver.contractEdge_groundFree_value`,
+`DiagramOver.TwoStepContraction.ground_free_value`). A ground term is
+fixed by every substitution (`ScopedTerm.subst_ground`), so it is also
+the value under ANY later residual principal solution
+(`DiagramOver.TwoStepContraction.ground_actualisation_cross_order`).
 
 This does not establish source confluence for non-ground rays, other
 stars or full stellar execution witnesses. No source equations are
@@ -75,17 +79,6 @@ theorem ScopedTerm.toSource_ground
   | app head args ih =>
       intro i
       exact ih i (ht i)
-
-/-- Groundness of a fully coloured ray is preserved by reification
-into any target occurrence, without any choice of variable rename. -/
-theorem ScopedTerm.ground_from_reified
-    {σ : Signature} {V W : Type}
-    (code : ScopeCode V) (w : W)
-    (t : ScopedTerm σ V) (ht : ScopedTerm.Ground t) :
-    ScopedTerm.Ground
-      (ScopedTerm.fromTerm w (t.toSource code)) :=
-  (ScopedTerm.fromTerm_ground_iff w (t.toSource code)).mpr
-    (ScopedTerm.toSource_ground code t ht)
 
 /-- The fundamental one-step B0 ground-value theorem on the genuine
 nondeleting Phi+phi source diagram. For ANY selected principal MGU and
@@ -153,40 +146,6 @@ theorem DiagramOver.contractEdge_groundFree_value
     · rw [hh, hold]
       rw [Term.ground_fromTerm_toSource q.val.vertex newCode raw hraw]
       exact (Term.ground_fromTerm_toSource p.val.vertex oldCode raw hraw).symm
-
-/-- The one-step *actualisation*, even under an arbitrary chosen
-principal solution of the genuine residual equation problem, returns
-exactly the same fully coloured ground source value on this port. -/
-theorem DiagramOver.contractEdge_groundFree_actualisation
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop}
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (r : (δ.contractEdge
-      hi ho hc e₀ u).PrincipalProblemSolution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hg : ScopedTerm.Ground (δ.freeRayTerm p)) :
-    let Δ := δ.contractEdge hi ho hc e₀ u
-    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
-    (r.actualisation q).toSource
-      (ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount) =
-    (δ.freeRayTerm p).toSource
-      (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
-  let Δ := δ.contractEdge hi ho hc e₀ u
-  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
-  obtain ⟨hground, hraw⟩ :=
-    δ.contractEdge_groundFree_value hi ho hc e₀ u p hg
-  change
-    (ScopedTerm.subst r.substitution (Δ.freeRayTerm q)).toSource
-        (ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount) =
-      (δ.freeRayTerm p).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
-  rw [ScopedTerm.subst_ground r.substitution (Δ.freeRayTerm q) hground]
-  exact hraw
 
 /-- Along BOTH actual contractions, every originally ground free
 ray stays ground and retains the exact same fully coloured source

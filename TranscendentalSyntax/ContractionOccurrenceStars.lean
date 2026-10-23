@@ -9,15 +9,20 @@ A source-template index can label multiple independent diagram
 occurrences. They have separate variable scopes and a substitution can
 specialise their otherwise equal source star templates differently.
 
-Consequently simply preserving the original raw template for each
-unaffected occurrence (as the earlier candidate
-`sourceIndicesWithFusedStar` did) is not sufficient for post-fusion
-dependency-edge fidelity.
+This module constructs the substituted source RawStar for *each original
+diagram occurrence*, even when source templates repeat, and the
+occurrence-expanded constellation that holds them
+(`occurrenceExpandedConstellation`). There is no assumption that the
+original constellation has unused indices or finite support.
 
-This module constructs the genuine substituted source RawStar for
-*each original diagram occurrence*, even when source templates repeat.
-There is no assumption that the original constellation has unused
-indices or finite support.
+The contraction step does not need these stars. It keeps every raw
+template unchanged, in ES2022's nondeleting Φ+φ
+(`sourceIndicesWithFusedStar`), and carries the substitution at each
+untouched occurrence by one instance per vertex
+(`contractionVertexInstance`, `ContractionResidual`); its proofs of
+duality and correctness go through these instances. #45's descent
+criterion compares Φ+φ with the occurrence-expanded constellation
+(`DiagramOver.paper2022_rawStarAgreement_iff`, `ContractionDescent`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -69,19 +74,6 @@ ray positions of that diagram occurrence. -/
     (δ.substitutedOccurrenceRawStar v θ).1 =
       (δ.occurrenceRawStar v).1 := rfl
 
-/-- Every materialized source ray is literally the corresponding
-original ray, occurrence-scoped, substituted and reified. -/
-theorem DiagramOver.substitutedOccurrenceRawStar_ray
-    (δ : DiagramOver Ψ A)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (j : Fin (δ.occurrenceRawStar v).1) :
-    (δ.substitutedOccurrenceRawStar v θ).2 j =
-      (ScopedTerm.subst θ
-        (ScopedTerm.fromTerm v ((δ.occurrenceRawStar v).2 j))).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := rfl
-
 /-- A canonical source-index inventory for a candidate contraction:
 0 has the fused source star, indices 1..N hold individually
 substituted *old diagram occurrences*, and indices N+1+i preserve
@@ -112,24 +104,6 @@ theorem DiagramOver.occurrenceExpanded_oldVertex
   unfold DiagramOver.occurrenceExpandedConstellation
   simp [v.isLt]
 
-/-- The entire ambient old template inventory survives at a distinct
-offset, regardless of its support or of duplicate old occurrences. -/
-theorem DiagramOver.occurrenceExpanded_oldTemplate
-    (δ : DiagramOver Ψ A)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (fused : RawStar σ)
-    (i : Nat) :
-    δ.occurrenceExpandedConstellation θ fused
-      (δ.diagram.presentation.graph.vertexCount + 1 + i) =
-      δ.raw i := by
-  have hnot : ¬ δ.diagram.presentation.graph.vertexCount + i <
-      δ.diagram.presentation.graph.vertexCount := by omega
-  have hadd : δ.diagram.presentation.graph.vertexCount + 1 + i =
-      (δ.diagram.presentation.graph.vertexCount + i) + 1 := by omega
-  rw [hadd]
-  simp [DiagramOver.occurrenceExpandedConstellation, hnot]
-
 /-- The fused vertex has label 0, and every untouched vertex has the
 index of its own *individually substituted occurrence*, rather than
 merely the original source template shared by other occurrences. -/
@@ -139,28 +113,6 @@ def DiagramOver.occurrenceContractedVertexLabel
     δ.diagram.presentation.graph.ContractedVertices e₀ → Nat
   | .inr _ => 0
   | .inl v => v.val.val + 1
-
-/-- The actual fused source star and all occurrence-specific
-substituted source stars are defined at every contracted vertex. -/
-theorem DiagramOver.occurrenceContractedVertex_defined
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (fused : RawStar σ)
-    (v : δ.diagram.presentation.graph.ContractedVertices e₀) :
-    Occurs (δ.occurrenceExpandedConstellation θ fused)
-      (δ.occurrenceContractedVertexLabel e₀ v) := by
-  cases v with
-  | inr u =>
-      cases u
-      change (some fused).isSome = true
-      rfl
-  | inl u =>
-      change (δ.occurrenceExpandedConstellation θ fused
-        (u.val.val + 1)).isSome = true
-      rw [δ.occurrenceExpanded_oldVertex θ fused u.val]
-      rfl
 
 /-- An available old ray port is necessarily in bounds of its
 *actual chosen raw source-star representative* at that occurrence.
