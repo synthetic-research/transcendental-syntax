@@ -95,6 +95,7 @@ TranscendentalSyntax.PrincipalUnification	P	root
 TranscendentalSyntax.ProofStructureReduction	P	root
 TranscendentalSyntax.ProofStructureTests	P	root
 TranscendentalSyntax.ProofStructureTestExecution	P	root
+TranscendentalSyntax.ProofStructureTestNormalisation	P	root
 TranscendentalSyntax.ProofStructureVehicle	P	root
 TranscendentalSyntax.ProofStructures	P	root
 TranscendentalSyntax.RayDuality	P	root
@@ -137,6 +138,7 @@ Calibration.PrincipalStages	C
 Calibration.ProofStructureExamples	C
 Calibration.ProofStructureTestExamples	C
 Calibration.ProofStructureTestExecutionExamples	C
+Calibration.ProofStructureTestNormalisationExamples	C
 Calibration.ReinsertedChainDiagram	C
 Calibration.RenamingSeparationExamples	C
 Calibration.RepeatedLeafVariableForm	C
