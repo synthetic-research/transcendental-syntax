@@ -59,7 +59,7 @@ abbrev Sb : Bool → Nat → Prop := PartialContractionExamples.Sb
 
 /-- The rays of `Φ`, each with the variable `0`: `+a(X)` and `+b(X)` at star `0`,
 `−b(Y)` at star `1` and `−a(Z)` at star `2`. -/
-private theorem shared_ray_cases {i : Nat} (r : IndexedRay Φshared i) :
+theorem shared_ray_cases {i : Nat} (r : IndexedRay Φshared i) :
     (i = 0 ∧ r.index.val = 0 ∧ r.value = colA true (.var 0)) ∨
       (i = 0 ∧ r.index.val = 1 ∧ r.value = colB true (.var 0)) ∨
       (i = 1 ∧ r.index.val = 0 ∧ r.value = colB false (.var 0)) ∨
@@ -403,7 +403,7 @@ theorem shared_supportBelow : Φshared.SupportBelow 3 := by
     cases hi
 
 /-- `a` is not selected by `B`. -/
-private theorem not_selected_a_b (p : Bool) : ¬ HasSelectedColour Sb (colA p (.var 0)) := by
+theorem not_selected_a_b (p : Bool) : ¬ HasSelectedColour Sb (colA p (.var 0)) := by
   rintro (hc | ⟨_, hc⟩)
   · change (2 : Nat) = 3 at hc
     omega

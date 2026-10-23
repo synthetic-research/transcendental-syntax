@@ -21,7 +21,9 @@ internal colours, or its iterated and hyper execution (§§49.50–49.61).
   The correct saturated classes are then the occurrences of `R`
   (`unlinkedCensus`), each entry is the star at its occurrence
   (`rayInjectiveExecution_unlinked`), and the execution is `R` again, up to
-  equivalence of presentations (`rayInjectiveExecutionRaw_unlinked`);
+  equivalence of presentations (`rayInjectiveExecutionRaw_unlinked`). The entry
+  of a class of the one-vertex diagram on a star is that star even when other
+  stars are linked (`rayInjectiveExecution_of_single`);
 - **idempotence**: the execution for `B` has no link for `B`
   (`rayInjectiveExecutionRaw_no_dependencyEdge`), so executing it again for `B`
   gives it back (`rayInjectiveExecutionRaw_idempotent`), and so does executing it
@@ -216,16 +218,19 @@ private theorem substAcross_fromTerm {V W : Type} (v : V) (w : W) (t : Term σ) 
         ScopedTerm.app head (fun i => ScopedTerm.fromTerm w (args i))
       exact congrArg (ScopedTerm.app head) (funext ih)
 
-/-- The class on `o`, presented by its own diagram, with no edge to solve. -/
-private noncomputable def singlePresentation (hR : DependencyEdge R S → False)
-    (o : R.Occurrence) : (RayInjectiveCorrectSaturatedDiagram.single hR o).Presentation :=
-  ⟨DiagramOver.single S o, rfl, .ofNoEdges _ rfl⟩
+/-- A class of the one-vertex diagram on `o`, presented by that diagram, with no
+edge to solve. -/
+private noncomputable def singlePresentation
+    {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S} {o : R.Occurrence}
+    (hd : sourceDiagramOf (DiagramOver.single S o) = d.val.val) : d.Presentation :=
+  ⟨DiagramOver.single S o, hd, .ofNoEdges _ rfl⟩
 
 /-- Its output is the star on `o`, ray by ray. -/
-private theorem single_output (hR : DependencyEdge R S → False) (o : R.Occurrence) :
-    OutputEquivalent (singlePresentation hR o).output
+private theorem single_output {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S}
+    {o : R.Occurrence} (hd : sourceDiagramOf (DiagramOver.single S o) = d.val.val) :
+    OutputEquivalent (singlePresentation hd).output
       (fun k : Fin (R.starAt o).1 => ScopedTerm.fromTerm (0 : Fin 1) ((R.starAt o).2 k)) := by
-  have hout : ∀ p, (singlePresentation hR o).output p =
+  have hout : ∀ p, (singlePresentation hd).output p =
       ScopedTerm.fromTerm p.val.vertex ((R.starAt o).2 ((singlePorts o).forward p)) :=
     fun p => (DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation
       (DiagramOver.single S o) rfl p).trans (DiagramOver.freeRayTerm_eq _ p)
@@ -235,12 +240,13 @@ private theorem single_output (hR : DependencyEdge R S → False) (o : R.Occurre
     exact substAcross_fromTerm _ _ _
   · exact (substAcross_fromTerm _ _ _).trans (hout ((singlePorts o).backward k)).symm
 
-/-- **With no link, the entry of the class on `o` is the star at `o`.** -/
-theorem rayInjectiveExecution_single
+/-- **The entry of a class of the one-vertex diagram on `o` is the star at `o`**,
+whatever links the other stars have. -/
+theorem rayInjectiveExecution_of_single
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
-    (hR : DependencyEdge R S → False) (o : R.Occurrence) :
-    rayInjectiveExecution hMGU (RayInjectiveCorrectSaturatedDiagram.single hR o) =
-      Quotient.mk _ (R.starAt o) := by
+    {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S} {o : R.Occurrence}
+    (hd : sourceDiagramOf (DiagramOver.single S o) = d.val.val) :
+    rayInjectiveExecution hMGU d = Quotient.mk _ (R.starAt o) := by
   have hcode : (ScopeCode.forFin 1).encode (0 : Fin 1) = id := funext fun x => by
     show 1 * x + 0 = x
     omega
@@ -249,11 +255,19 @@ theorem rayInjectiveExecution_single
     congrArg (Sigma.mk (R.starAt o).1) (funext fun k =>
       (ScopedTerm.toSource_fromTerm (ScopeCode.forFin 1) (0 : Fin 1) ((R.starAt o).2 k)).trans
         (by rw [hcode, Term.rename_id]; rfl))
-  have h := (single_output hR o).variant.outputRawStar_variant
+  have h := (single_output hd).variant.outputRawStar_variant
     (DiagramOver.single S o).freePortOrder (IndexBijection.identity _) (ScopeCode.forFin _)
     (ScopeCode.forFin 1)
   rw [hstar] at h
-  exact (rayInjectiveExecution_eq hMGU (singlePresentation hR o)).trans (Quotient.sound h)
+  exact (rayInjectiveExecution_eq hMGU (singlePresentation hd)).trans (Quotient.sound h)
+
+/-- **With no link, the entry of the class on `o` is the star at `o`.** -/
+theorem rayInjectiveExecution_single
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (hR : DependencyEdge R S → False) (o : R.Occurrence) :
+    rayInjectiveExecution hMGU (RayInjectiveCorrectSaturatedDiagram.single hR o) =
+      Quotient.mk _ (R.starAt o) :=
+  rayInjectiveExecution_of_single hMGU rfl
 
 /-- **So the entry of each class is the star at its occurrence.** -/
 theorem rayInjectiveExecution_unlinked
