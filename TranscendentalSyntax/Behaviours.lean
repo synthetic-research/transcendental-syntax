@@ -60,9 +60,10 @@ the shared-*variable* condition of its Lemma 5.2, does not see a ray without var
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. `⊥^fin` and
 `⊥^1` are read on sets of entries; the thesis's readings, which count classes, are not
-here. `⊥^R` is left out, since its `Roots` depend on the presentation (#204), a design
-question open on #135. Pre-behaviours are sets of raw constellations, as presented; for
-`⊥^fin` and `⊥^1`, behaviours do not distinguish equivalent presentations.
+here. `⊥^R` is in `RootsOrthogonality`: #135 kept it on presentations, as printed, and
+its behaviours do distinguish equivalent presentations. Pre-behaviours are sets of raw
+constellations, as presented; for `⊥^fin` and `⊥^1`, behaviours do not distinguish
+equivalent presentations.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
