@@ -9,7 +9,9 @@ ES2022 Def 3.9 calls a constellation **acyclic** when its dependency graph
 of acyclic constellations) opens with: a diagram over an acyclic constellation
 "must be injective on the vertices", so no star is duplicated. #124 states and
 proves this step as the forest immersion lemma, for ES2020's ray-injective
-diagrams (`docs/two-hub-forest-alternative-witnesses.md`, §3).
+diagrams (`docs/two-hub-forest-alternative-witnesses.md`, §3). Thesis §62.12
+states it as a proposition, for finite constellations and its own diagrams,
+which are ray-injective (§49.16).
 
 - **Acyclicity** (`DependencyAcyclic`). A link of `D[Φ; A]` is a pair of dual
   rays (`DependencyEdge`), so loops and parallel links are representable. Here
@@ -19,11 +21,14 @@ diagrams (`docs/two-hub-forest-alternative-witnesses.md`, §3).
   does not depend on which orientation represents a link. For a multigraph,
   with loops and parallel edges counting as cycles, having no such walk is the
   standard characterisation of having no cycle; that equivalence is not
-  formalised here.
+  formalised here. The cycles meant are thesis §C.1.8's, whose edges are
+  distinct: ES2022 Def B.8's closed paths, read literally, would make every
+  constellation with a link cyclic.
 - **The lemma** (`DiagramOver.vertex_injective_of_acyclic`). Over a raw
   constellation whose dependency graph is acyclic, every ray-injective diagram
-  (ES2020 Def 18; thesis §49.16) is injective on its vertices. Diagrams are
-  connected by definition (ES2022 Def 2.16).
+  (ES2020 Def 18; thesis §49.16) is injective on its vertices: thesis §62.12,
+  without its finiteness hypothesis. Diagrams are connected by definition
+  (ES2022 Def 2.16).
 - **The proof** follows #124's. Two vertices with the same label are joined by a
   walk in the diagram; cancelling every immediate backtrack leaves a
   non-backtracking walk. Ray-injectivity makes its image in `D[Φ; A]`
@@ -32,28 +37,39 @@ diagrams (`docs/two-hub-forest-alternative-witnesses.md`, §3).
   forbids.
 
 Scope:
-- **Ray-injectivity is needed.** ES2022 Def 2.16 asks only for occurrence-simple
-  links, which allow one ray occurrence to carry two links; then the lemma fails
-  even over a forest (`Calibration.ForestImmersion.sharedRay_not_injective`).
-  The proof of Lemma 3.11 says that rays "must be uniquely connected".
+- **Ray-injectivity is needed on the occurrence-simple reading.** The library reads
+  ES2022 Def 2.16's simple ray-linking graph on ray occurrences (`SimpleRayLinks`),
+  which lets one ray occurrence carry two links. That reading is the library's own: no
+  source defines it. On it the lemma fails even over a forest
+  (`ForestImmersion.sharedRay_not_injective`, `Calibration`). On the template-simple
+  reading (`TemplateSimpleRayLinks`) it holds without ray-injectivity (#30, finding
+  13, checked in Lean outside the library). The proof of Lemma 3.11 says that rays
+  "must be uniquely connected".
 - **Acyclicity is needed**, as a ray-injective diagram over a dependency graph
   with parallel links can repeat a star
-  (`Calibration.ForestImmersion.repeated_not_acyclic`).
+  (`ForestImmersion.repeated_not_acyclic`, `Calibration`).
 - **Representative.** The hypothesis is on the diagram's raw presentation
   `δ.raw`, but acyclicity does not depend on the presentation: an equivalence of
   presentations, which can reindex the occurrences, reorder each star's rays and
   rename its variables, carries non-backtracking walks to non-backtracking walks,
   both ways (`DependencyAcyclic.presentationEquiv_iff`). So it is a property of
   the constellation, unlike literal exactness
-  (`Calibration.ExactPresentations.renamed_not_exact`), and the lemma applies to
+  (`ExactPresentations.renamed_not_exact`, `Calibration`), and the lemma applies to
   every diagram over a constellation with some acyclic presentation
   (`DiagramOver.vertex_injective_of_acyclicPresentation`).
-- **Not formalised:** the rest of Lemma 3.11, that an acyclic constellation has
-  finitely many correct saturated diagrams. As stated it needs a further
-  hypothesis: ES2022 Def 2.6 allows a countably infinite support, and an
-  infinite family of uncoloured one-ray stars is acyclic, with infinitely many
-  saturated one-vertex diagram classes, each correct. A continuation needs finite
-  support or another finiteness hypothesis.
+- **The rest of Lemma 3.11**, that an acyclic constellation has finitely many
+  correct saturated diagrams, fails as stated, with no finiteness hypothesis:
+  ES2022 Def 2.6 allows a countably infinite support, and an infinite family of
+  uncoloured one-ray stars is acyclic, with infinitely many correct saturated
+  classes, among ray-injective diagrams and among all diagrams
+  (`InfiniteAcyclic.classes_not_finite`, `InfiniteAcyclic.structural_classes_not_finite`,
+  `Calibration`). Thesis §62.13 assumes the constellation finite. `DependencyCycles`
+  proves the conclusion, counting classes, under bounded support, unique partners and
+  correct diagrams
+  (`RawConstellation.finiteClasses_of_dependencyAcyclic_of_diagramsCorrect`).
+  Unique partners excludes ES2022's own Example 3.10(3), which is acyclic and
+  non-deterministic, and §62.13's general statement, for every finite acyclic
+  constellation, is not formalised.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -109,7 +125,12 @@ end Dependency
 
 /-- The dependency graph `D[Φ; A]` is **acyclic** (ES2022 Def 3.9, with respect to
 the colours `A`): no non-backtracking walk of positive length returns to the
-star it started from. -/
+star it started from. Def 3.9 takes its cycles from ES2022 Def B.8, where a cycle
+is any closed path: read literally, going along a link and back is one, and every
+constellation with a link is cyclic. The cycles meant are thesis §C.1.8's, whose
+edges are distinct, and which non-backtracking closed walks characterise (a
+standard fact, not formalised here); positive length excludes §C.1.8's paths of
+length 0, which are cycles as printed. -/
 def DependencyAcyclic {σ : Signature} (Φ : RawConstellation σ)
     (A : Bool → Nat → Prop) : Prop :=
   ∀ t l : DependencyDart Φ A, DependencyWalk t l → l.head ≠ t.tail
@@ -244,9 +265,10 @@ private theorem imageDart_walk (δ : DiagramOver Ψ A) (hinc : δ.IncidencePortI
       refine .cons ?_ (imageDart_forward δ hinc chain forward) ih
       rw [imageDart_tail, imageDart_head, chain]
 
-/-- **The forest lemma** (ES2022 Lemma 3.11, its first step; #124): over a raw
-constellation whose dependency graph is acyclic, every ray-injective diagram is
-injective on its vertices, so it uses each star at most once. -/
+/-- **The forest lemma** (ES2022 Lemma 3.11, its first step; thesis §62.12; #124):
+over a raw constellation whose dependency graph is acyclic, every ray-injective
+diagram is injective on its vertices, so it uses each star at most once. Unlike
+§62.12, it does not assume the constellation finite. -/
 theorem DiagramOver.vertex_injective_of_acyclic (δ : DiagramOver Ψ A)
     (hacyclic : DependencyAcyclic δ.raw A) (hi : DiagramRayInjective δ) :
     Function.Injective δ.diagram.presentation.map.vertex := by

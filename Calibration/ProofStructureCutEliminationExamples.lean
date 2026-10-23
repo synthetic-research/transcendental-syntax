@@ -29,7 +29,9 @@ numbering of positions (position `0` is unused), as in `ProofStructureExamples`.
   two are distinct entries (`star01_ne_star23`): renaming variables keeps the positions.
   Its content is computed by `rfl`: its vehicle beside the constellation of its cuts,
   which is empty (`twoAxioms_computationalContent`, #219's review). So the theorem holds
-  with no hypothesis left (`twoAxioms_content_entries`).
+  for the computed content, with `hMGU` as its only hypothesis
+  (`twoAxioms_content_entries`), which the bridge proves for every signature
+  (`ScopedEquation.singleMGUExists_fin_certified`).
 - **In zero steps, with a repeated axiom** (#214's review). `repeatedAxiom` has the axiom
   `(0, 1)` twice, so its vehicle has the star `[+c.p₀(X), +c.p₁(X)]` at two occurrences
   (`repeatedAxiom_vehicle`). It is not well formed (`repeatedAxiom_not_wellFormed`), which
@@ -144,8 +146,9 @@ theorem twoAxioms_computationalContent :
       some ((RawConstellation.ofList [star01, star23]).disjointUnion
         (RawConstellation.ofList [])) := rfl
 
-/-- **Thm 4.19 in zero steps, with no hypothesis left**: the entries of the execution of
-its computed content are exactly its two axiom stars. -/
+/-- **Thm 4.19 in zero steps, for the computed content**: the entries of the execution of
+its computed content are exactly its two axiom stars. The only hypothesis left is
+`hMGU`. -/
 theorem twoAxioms_content_entries :
     rayInjectiveExecutionEntries hMGU
         ((RawConstellation.ofList [star01, star23]).disjointUnion (RawConstellation.ofList []))

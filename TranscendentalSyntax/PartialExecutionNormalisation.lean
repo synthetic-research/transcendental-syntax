@@ -40,12 +40,27 @@ beyond the bounded support.
 
 The condition is meant for the tests of ES2022 Def 4.27 (#198): in a well-formed
 cut-free proof-structure, each `c`-ray `±c.p_v(g·X)` of a test is dual for `{±c}`
-exactly to the ray `∓c.p_v(g·X)` of opposite sign with the same `v`. That
-instantiation is the next step on #135, after #201.
+exactly to the ray `∓c.p_v(g·X)` of opposite sign with the same `v`. #203 proves
+that instantiation (`ProofStructure.test?_uniquePartners`,
+`ProofStructure.test?_normalising`, in `ProofStructureTestNormalisation`).
 
-Scope: the ray-injective reconstruction of ES2022's diagrams and execution. New
-mathematics: the sources state neither H2 nor this condition. It is sufficient, not
-necessary: a star may lie in a correct saturated class without every ray having a
+Scope: the ray-injective reconstruction of ES2022's diagrams and execution. The three
+conditions are thesis §62.9's classes, one of them strengthened:
+- bounded support, for some `N`, is finiteness;
+- renaming links are exactness, and that they make every diagram correct
+  (`RawConstellation.RenamingLinked.diagramsCorrect`) is §62.14, for every diagram rather
+  than only the saturated ones;
+- unique partners is stronger than determinism, which only asks that no ray be branching,
+  of degree above one (§49.14): unique partners asks every ray with a colour in `B` to
+  have degree exactly one, so that none of them is free.
+
+When a component is a tree, its diagram is moreover the only ray-injective saturated
+diagram through its stars, up to isomorphism, and its class is correct
+(`RawConstellation.TreeComponent.iso`, `RawConstellation.componentClass`, in
+`PartialExecutionTreeComponents`): thesis §62.16 for that component, and the monovalent
+case of ES2022 Lemma 3.12, under unique partners. New mathematics: no source states H2,
+nor that the three conditions give it without acyclicity. The condition is sufficient,
+not necessary: a star may lie in a correct saturated class without every ray having a
 unique partner.
 -/
 
@@ -57,12 +72,15 @@ variable {σ : Signature}
 
 section Conditions
 
-/-- **Bounded support**: every star of `Φ` is at an index below `N`. -/
+/-- **Bounded support**: every star of `Φ` is at an index below `N`. Some `N` bounds the
+support exactly when `Φ` is finite in thesis §62.9's sense. -/
 def RawConstellation.SupportBelow (Φ : RawConstellation σ) (N : Nat) : Prop :=
   ∀ i, (Φ i).isSome → i < N
 
 /-- **Unique partners for `B`**: every ray of `Φ` with a colour in `B` is dual for
-`B` to exactly one ray of `Φ`, at one star occurrence and one position. -/
+`B` to exactly one ray of `Φ`, at one star occurrence and one position, so it has
+degree one (thesis §49.14). That is stronger than thesis §62.9's determinism, which
+only asks that no ray have degree above one. -/
 def RawConstellation.UniquePartners (Φ : RawConstellation σ) (B : Bool → Nat → Prop) : Prop :=
   ∀ {i : Nat} (r : IndexedRay Φ i), HasSelectedColour B r.value →
     ∃ (j : Nat) (s : IndexedRay Φ j), Dual B r.value s.value ∧
@@ -676,7 +694,8 @@ def RawConstellation.DiagramsCorrect (Φ : RawConstellation σ) (B : Bool → Na
   ∀ δ : PresentedDiagram Φ B, (presentedDiagramOver δ).correct2022
 
 /-- **Renaming links make every diagram correct**, by the solution that only identifies
-variables (#199). -/
+variables (#199): thesis §62.14, that an exact constellation's saturated diagrams are
+correct, for every diagram. -/
 theorem RawConstellation.RenamingLinked.diagramsCorrect (hlink : Φ.RenamingLinked B) :
     Φ.DiagramsCorrect B :=
   fun δ => ⟨_, (presentedDiagramOver δ).renamingSolution_solves hlink⟩

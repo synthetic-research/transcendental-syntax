@@ -14,9 +14,12 @@ uncoloured rays in Φ". ES2022 writes `Ex` without `A` in `⊥^R`; the thesis wr
 `Ex_C`, which is followed here. This module states them on the library's ray-injective
 execution (#135), under `hMGU`, the union being #174's `⊎`.
 - **Two readings of `|Ex|`.** ES2022 Def 2.27 writes the execution as a set,
-  `{⇓δ | δ ∈ CSatDiags_A(Φ)}`, so its `|Ex|` counts entries. The thesis's §69.4 writes
-  `|AEx_C(Φ₁ ⊎ Φ₂)| = 1` with its abstract execution, which keeps one entry for each
-  producing diagram (§52.3, `ExecutionMultiplicity`), so it counts classes. Both are
+  `{⇓δ | δ ∈ CSatDiags_A(Φ)}`, so read literally its `|Ex|` counts entries. ES2022 itself
+  intends multiplicities, though: right after Def 2.27 it makes constellations indexed
+  families "to allow a quantitative analysis in the normal form", to "count how many
+  times a given star appeared", and its Example 4.21 writes `Σ_{i=1}^∞ []`. The thesis's
+  §69.4 writes `|AEx_C(Φ₁ ⊎ Φ₂)| = 1` with its abstract execution, which keeps one entry
+  for each producing diagram (§52.3, `ExecutionMultiplicity`), so it counts classes. Both are
   stated: on sets of entries (`FiniteEntries`, `SingleEntry`, through #191's
   `rayInjectiveExecutionEntries`), and on correct saturated classes
   (`RawConstellation.FiniteClasses`, `RawConstellation.SingleClass`). Counting classes
@@ -60,8 +63,9 @@ Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. Not
 the symmetry of `⊥^R`, which is in `RootsOrthogonality`; orthogonals and behaviours
 (Defs 5.10–5.11), which are in `Behaviours`; and Lemma 5.2, which fails as printed
 (#194). For the tests of well-formed cut-free proof-structures against their vehicles,
-Lemma 5.2 holds for `⊥^fin` and `⊥^1` read on sets of entries
-(`ProofStructureOrthogonality`).
+Lemma 5.2 holds for `⊥^fin` and `⊥^1`, on sets of entries (`ProofStructureOrthogonality`)
+and counting classes (`ProofStructureTestClasses`), and for structures with cuts too
+(`ProofStructureTestCuts`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
