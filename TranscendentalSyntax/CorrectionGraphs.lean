@@ -59,8 +59,10 @@ and switching graphs. Lemma 4.28's `≃` is not stated as an isomorphism of grap
 is the correspondence above and its two consequences, acyclicity and connectivity, each an exact
 equivalence. Structures with cuts, whose cut stars join the test to the computational content,
 are a later step. Def 4.24's certifiability, a labelling making `S` a proof-net, is reached only
-through the criterion: Thms 4.25 and 4.26, which ES2022 cites, are not proved, so `CorrectMIX`
-and `CorrectMLL` stand for MLL+MIX- and MLL-certifiability.
+through the criterion: Thms 4.25 and 4.26, which ES2022 cites, are not proved. On the
+well-typed structures assumed here, `CorrectMIX` and `CorrectMLL` stand for MLL+MIX- and
+MLL-certifiability. On untyped structures they do not: Thms 4.25 and 4.26, read for unlabelled
+structures, fail with cuts (`CertifiabilityExamples.untypedCorrect`, `Calibration`, #250).
 -/
 
 namespace TranscendentalSyntax.MLL

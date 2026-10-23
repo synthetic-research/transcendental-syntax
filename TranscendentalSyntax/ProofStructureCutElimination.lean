@@ -44,7 +44,11 @@ case is proved as sets (#191, #195); its ⊗/⅋ case keeps multiplicities. The 
 the constructed content of `R` and a reduction to a cut-free `S`. No typing and no
 proof-net correctness are assumed: every cut step already requires its source to be well
 formed (`CutStep`), so the theorem holds for any reduction sequence to a cut-free
-structure, which is more general than ES2022's "MLL+MIX proof-net R of normal form S".
+structure. That covers ES2022's "MLL+MIX proof-net R of normal form S" when `R`'s axioms are
+atomic, the reading of `ProofStructure.WellTyped`. A proof-net with a compound axiom is
+outside it: its ⊗/⅋ step can cut a tensor conclusion against an axiom conclusion, which Def
+4.1 forbids, so no reduction reaches a cut-free structure
+(`CompoundAxiomExamples.compoundAxiom_no_cutFree`, `Calibration`, #250).
 Termination and confluence of cut elimination are not formalised: the normal form is the
 `S` given with its reduction. Example 4.20's whole reduction is checked in
 `ProofStructureCutEliminationExamples` (`Calibration`).
@@ -368,9 +372,9 @@ theorem executionEntries_cutElimination {R S : ProofStructure n}
   obtain ⟨ΦS, hΦS, e⟩ := hRS.executionEntries hMGU hR
   exact ⟨ΦS, hΦS, e.trans (executionEntries_of_cuts_nil hMGU hS hΦS)⟩
 
-/-- **ES2022 Thm 4.19 in its printed form, `Ex(Φ^comp_R) = Φ^ax_S`, as sets of entries**:
+/-- **ES2022 Thm 4.19 with the vehicle, `Ex(Φ^comp_R) = +c.Φ^ax_S`, as sets of entries**:
 the entries of the execution of `R`'s content are the stars of the vehicle of the cut-free
-`S`, coloured `+c` by Def 4.16's full colouration. -/
+`S`, coloured `+c` by Def 4.16's full colouration. The printed `Φ^ax_S` omits that colour. -/
 theorem executionEntries_cutElimination_vehicle {R S : ProofStructure n}
     {ΦR : RawConstellation signature} (hR : R.computationalContent? = some ΦR)
     (hRS : CutStep.Reduces R S) (hS : S.cuts = []) :

@@ -68,8 +68,10 @@ These results do not need a cut: they cover cut-free structures too.
 
 Scope: ES2022 Defs 4.22–4.27, Lemma 4.28, Thm 4.31 and Cor 4.32 with cuts, on the ray-injective
 reconstruction of execution, with `hMGU` for entries, for well-formed structures whose test and
-vehicle are constructed (well typed for the criterion; MLL-certifiability is `CorrectMLL`, as in
-#234). Thm 4.31 holds counting classes, as its proof counts ("infinitely many closed diagrams
+vehicle are constructed, and well typed for the criterion. On typed structures MLL-certifiability
+is `CorrectMLL`, as in #234. With cuts, the typing is what makes it so:
+`CertifiabilityExamples.untypedCorrect` (`Calibration`, #250) is well formed and `CorrectMLL`,
+passes each test by the per-switching results here, which need no typing, and has no typing. Thm 4.31 holds counting classes, as its proof counts ("infinitely many closed diagrams
 normalising into the empty star"), and on sets of entries when `Concl(S)` is not empty. When it
 is empty, the theorem's equation reads `Ex = []`, which the vicious circle meets on sets though
 it is not MLL-certifiable. The proof's step "a component has no conclusion (because of cuts);

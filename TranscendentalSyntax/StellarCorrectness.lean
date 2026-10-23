@@ -5,10 +5,10 @@ import TranscendentalSyntax.ProofStructureTestUnion
 /-!
 # The stellar correctness criterion: ES2022 Thm 4.31 and Cor 4.32
 
-ES2022 Thm 4.31 (thesis Thm 68.19) tests a proof-structure `S` by executing, for each switching
+ES2022 Thm 4.31 tests a proof-structure `S` by executing, for each switching
 `ϕ`, its test beside its vehicle, `Φ_ϕ = Φ_S^{test(ϕ)} ⊎ +t.Φ^ax_S` for `{±c, ±t}`: `S` is
 MLL-certifiable exactly when every `Ex(Φ_ϕ)` is the star of its conclusions' roots
-`[p_{v₁}(X), …, p_{vₙ}(X)]`. Cor 4.32 (thesis Cor 68.21) reads, for one switching, an acyclic
+`[p_{v₁}(X), …, p_{vₙ}(X)]`. Cor 4.32 reads, for one switching, an acyclic
 `S^ϕ` as `|Ex_A(Φ_ϕ)| < ∞`, a tree as `|Ex(Φ_ϕ)| = 1`, and a tree again as `Φ_ϕ` normalising
 into the star of its uncoloured rays. This module assembles both, for well-formed cut-free
 structures, from #234's Lemma 4.28 (the dependency graph of `Φ_ϕ` is acyclic, or connected,
@@ -57,11 +57,15 @@ many classes).
   (`RawConstellation.component_subset_of_closed`) and inside an acyclic part
   (`RawConstellation.treeComponent_of_subset`).
 
-Scope: ES2022 Thm 4.31 and Cor 4.32 (thesis Thm 68.19 and Cor 68.21), for well-formed cut-free
-structures, as the library reconstructs them: the ray-injective execution, with entries under
-`hMGU` and #204's `Roots`, as printed. `CorrectMLL` and `CorrectMIX` (`ProofStructures`: every
-switching graph a tree, or a forest) stand for MLL- and MLL+MIX-certifiability; ES2022 cites
-Thms 4.25 and 4.26, which are not proved. Both readings of `|Ex|` are given: they agree on Thm
+Scope: ES2022 Thm 4.31 and Cor 4.32, for well-formed, well-typed, cut-free structures, as the
+library reconstructs them: the ray-injective execution, with entries under `hMGU` and #204's
+`Roots`, as printed. `CorrectMLL` and `CorrectMIX` (`ProofStructures`: every switching graph a
+tree, or a forest) stand for MLL- and MLL+MIX-certifiability on these typed structures, through
+Thms 4.25 and 4.26, which ES2022 cites and which are not proved. Read for unlabelled structures,
+the printed criterion fails with cuts: `CertifiabilityExamples.untypedCorrect` (`Calibration`)
+passes every test and has no typing (#250). Thesis Thm 68.19 and Cor 68.21 state the criterion in
+another encoding, which is not formalised: vertex symbols as colours with no constant `g`, the
+head-polarised vehicle `Φ^ax+`, and a pre-executed test. Both readings of `|Ex|` are given: they agree on Thm
 4.31 and on Cor 4.32's second and third points, and part ways on its first point, where the
 reading on sets misses cycles in closed components. That failure is proved in this
 reconstruction. ES2022's Def 2.27 takes every correct saturated diagram, not only the
@@ -496,10 +500,10 @@ theorem PassesTest.entries {R V : RawConstellation signature} (h : PassesTest hM
   · rintro rfl
     exact ⟨d, he⟩
 
-/-- **ES2022 Thm 4.31, counting classes** (thesis Thm 68.19): a well-formed, well-typed,
-cut-free structure is MLL-correct (`CorrectMLL`: every switching graph is a tree) exactly when
-it has a live position and, for every switching, its test beside its vehicle passes: exactly one
-correct saturated class, whose entry is `[p_{v₁}(X), …, p_{vₙ}(X)]`. (⇒) is #234's Lemma 4.28
+/-- **ES2022 Thm 4.31, counting classes**: a well-formed, well-typed, cut-free structure is
+MLL-correct (`CorrectMLL`: every switching graph is a tree) exactly when it has a live position
+and, for every switching, its test beside its vehicle passes: exactly one correct saturated
+class, whose entry is `[p_{v₁}(X), …, p_{vₙ}(X)]`. (⇒) is #234's Lemma 4.28
 with #237. (⇐): one class makes the dependency graph acyclic (#238) and connected (#237), and
 Lemma 4.28 carries both back to `S^ϕ`. -/
 theorem correctMLL_iff_passesTest (hwf : p.WellFormed = true) (hcut : p.cuts = [])
