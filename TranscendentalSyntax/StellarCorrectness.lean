@@ -61,7 +61,11 @@ structures, as the library reconstructs them: the ray-injective execution, with 
 switching graph a tree, or a forest) stand for MLL- and MLL+MIX-certifiability; ES2022 cites
 Thms 4.25 and 4.26, which are not proved. Both readings of `|Ex|` are given: they agree on Thm
 4.31 and on Cor 4.32's second and third points, and part ways on its first point, where the
-reading on sets misses cycles in closed components. Structures with cuts are #135's T5.
+reading on sets misses cycles in closed components. That failure is proved in this
+reconstruction. ES2022's Def 2.27 takes every correct saturated diagram, not only the
+ray-injective ones; that its execution fails the same way is not shown here, though the
+printed proof's step from infinitely many diagrams to infinitely many entries is the gap.
+Structures with cuts are #135's T5.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

@@ -19,8 +19,9 @@ Calibrations of `StellarCorrectness` (#135's T4: ES2022 Thm 4.31 and Cor 4.32).
   (`tensorUnderPar_orthogonalRoots`) and the vehicle's behaviour containing each test and its
   execution (`tensorUnderPar_mem`). That is the positive executed nested fixture #230's review
   asked for.
-- **Cor 4.32's first point fails on sets of entries, without cuts**
-  (`cor4_32_first_point_fails_on_sets`). `detached`, labelled `⊢ Y⊥, Y ⅋ (X ⊗ X⊥)`, has the
+- **In this reconstruction, Cor 4.32's first point fails on sets of entries, without cuts**
+  (`cor4_32_first_point_fails_on_sets`). This is the ray-injective execution; for ES2022's
+  execution over every correct saturated diagram (Def 2.27) it is not shown. `detached`, labelled `⊢ Y⊥, Y ⅋ (X ⊗ X⊥)`, has the
   axioms `(0, 1)` and `(2, 3)`, the tensor `4 = 0 ⊗ 1` and the par `5 = 2 ⅋ 4`. Switched to keep
   `2`, its switching graph has the cycle `0, 1, 4`, detached from the conclusions
   (`detached_not_forest`). So its test has infinitely many classes
