@@ -148,8 +148,8 @@ Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OneVariableExamples	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
 Calibration.OrthogonalityExamples	C
-Calibration.Paper2022OccurrenceExperiment	C
-Calibration.Paper2022TwoStepRepeatedFixture	C
+Calibration.OccurrenceSpecialisationFixture	C
+Calibration.TwoStepRepeatedFixture	C
 Calibration.PartialConfluenceExamples	C
 Calibration.PartialContractionExamples	C
 Calibration.PartialEntriesExamples	C

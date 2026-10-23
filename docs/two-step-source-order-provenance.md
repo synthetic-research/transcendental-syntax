@@ -24,7 +24,7 @@ Theorem freePortBijection composes the two existing genuine old/new occurrence-l
 
 ## Concrete repeated-template regression
 
-The separately checked source diagram in RepeatedOccurrenceFreeRays.lean has TWO copies of the same leaf template, whose free rays have the *same* displayed template/position pair but are distinct graph-occurrence ports. Paper2022TwoStepRepeatedFixture.lean independently proves that this existing two-edge diagram satisfies ObjectivePrefixOnly (both linked rays have opposite coloured unary heads with plain arguments), combining the previously checked correctness and ray injectivity into an actual ContractionReady witness.
+The separately checked source diagram in RepeatedOccurrenceFreeRays.lean has TWO copies of the same leaf template, whose free rays have the *same* displayed template/position pair but are distinct graph-occurrence ports. TwoStepRepeatedFixture.lean (formerly Paper2022TwoStepRepeatedFixture.lean) independently proves that this existing two-edge diagram satisfies ObjectivePrefixOnly (both linked rays have opposite coloured unary heads with plain arguments), combining the previously checked correctness and ray injectivity into an actual ContractionReady witness.
 
 For **each actual two-step proof-carrying route**, distinct_free_after_two_steps proves that the two corresponding final free port occurrences are not equal. The both_orders_preserve_distinct_free theorem checks that simultaneously for the two explicitly opposite edge orders. This is a concrete source graph regression that fails under a lossy template-indexed free-ray representation. It does not assume the two routes' substitutions or values are equal, and the choice of each principal MGU is still supplied as proof-carrying data.
 

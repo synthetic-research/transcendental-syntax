@@ -20,8 +20,8 @@ import Calibration.OneEdgeSubjectiveDiagram
 import Calibration.OneVariableExamples
 import Calibration.OpenVariablePrincipalRepresentativeFixture
 import Calibration.OrthogonalityExamples
-import Calibration.Paper2022OccurrenceExperiment
-import Calibration.Paper2022TwoStepRepeatedFixture
+import Calibration.OccurrenceSpecialisationFixture
+import Calibration.TwoStepRepeatedFixture
 import Calibration.PartialConfluenceExamples
 import Calibration.PartialContractionExamples
 import Calibration.PartialEntriesExamples

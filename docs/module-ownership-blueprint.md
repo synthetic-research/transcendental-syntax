@@ -511,7 +511,7 @@ There is one row per module, grouped by responsibility.
 | `ContractionSourceLabels` | C | `Calibration` | — | thesis §49.33's deletion policy |
 | `ThesisUpdateRepeatedPath` | C | `Calibration` | — | new in #119: thesis §49.33's printed update can take no step on a path of three occurrences of one template |
 | `OpenVariablePrincipalRepresentativeFixture` | C | `Calibration` | — |  |
-| `Paper2022TwoStepRepeatedFixture` | C | `Calibration` | — |  |
+| `TwoStepRepeatedFixture` | C | `Calibration` | — | renamed from `Paper2022TwoStepRepeatedFixture` in #229, matching its namespace (#135's exit criteria) |
 | `ExternalOpenPairFixture` | C | `Calibration` | — | new in #91, split from `ExternalOpenPairObservations` |
 | `ExactPresentations` | C | — | — | new in #158: literal exactness depends on the presentation; skeleton-exactness does not, and does not give an exact presentation |
 | `ExecutionMultiplicity` | C | — | — | new in #138: thesis §52.3's printed example, adapted from #67 |
@@ -557,7 +557,7 @@ There is one row per module, grouped by responsibility.
 | `OneVariableExamples` | C | — | — | new in #209: thesis §52.3's entries `[X]` again, by the general lemma; the path `[a(X), +d(X)] + [−d(X), −e(X)] + [+e(X), f(X)]` has the entry `[a(X), f(X)]` (#135, Thm 4.19) |
 | `PrincipalStages` | C | — | — | new in #181: solving equations in stages, `X = f(Y)` then `Y = c`, and a clash found at the second stage (#135, gate 5) |
 | `MultiplicityCounterexample` | C | — | — | new in #192: ES2022 Lemma 3.17 with `Φ′ = ∅` and thesis Lemma 64.9 fail with multiplicities under separation and normalisation, and so does Thm 3.18's `Ex_A(Ex_B(Φ)) = Ex_{A∪B}(Φ)`; the expansion on classes is not injective (#135, gate 5) |
-| `Paper2022OccurrenceExperiment` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6) |
+| `OccurrenceSpecialisationFixture` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6), as `Paper2022OccurrenceExperiment`; renamed in #229 (#135's exit criteria) |
 
 ### Experiments
 
@@ -1116,7 +1116,7 @@ The helpers these proofs shared stay, because the step's own proofs use them: `S
 
 #81's libraries agree with the roles above except for two modules:
 - **`DynamicPortExposure`.** #81 puts it in `Calibration`, but its results are stated in terms of a proposed coloured equation, Y = +g(X). The thesis's §49.27 equation is the erased Y = g(X). By #81's own rule, that makes the module an experiment.
-- **`Paper2022OccurrenceExperiment`.** #81 puts it in `Experiments`, but it tests the sources' own nondeleting Φ+φ: an unchanged template cannot carry two different specialisations. That makes it calibration.
+- **`Paper2022OccurrenceExperiment`** (now `OccurrenceSpecialisationFixture`, #229). #81 puts it in `Experiments`, but it tests the sources' own nondeleting Φ+φ: an unchanged template cannot carry two different specialisations. That makes it calibration.
 
 #91, which replaced #81, places both modules by role.
 
