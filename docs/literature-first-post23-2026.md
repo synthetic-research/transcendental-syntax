@@ -2,6 +2,8 @@
 
 **19 October 2026 · literature-first research note · no new formalisation claimed**
 
+> **Dated snapshot.** This note records the state of 19 October 2026, and some of its open gates have since closed (for example, cut-elimination simulation, ES2022 Thm 4.19, is #214). For the current status, see the [module and API ownership blueprint](module-ownership-blueprint.md): its §2 maps source results to declarations, and its "Not yet formalised" table lists what remains.
+
 ## Scope and evidence discipline
 
 PR [#23](https://github.com/synthetic-research/transcendental-syntax/pull/23) is **merged**. Its Lean-checked statements are results *in their explicitly specified mathematical carriers*, not certification of fidelity to every printed source. The earlier request to leave #23 draft/unmerged in several historical ledgers is obsolete. This note does not restart the FiniteModel programme, introduce a new implementation architecture, or infer a new kernel interface.
