@@ -74,3 +74,4 @@ import TranscendentalSyntax.ExecutionUnion
 import TranscendentalSyntax.PartialExecutionUnion
 import TranscendentalSyntax.PartialExecutionRenaming
 import TranscendentalSyntax.PartialExecutionNormalisation
+import TranscendentalSyntax.ExecutionRecolouring

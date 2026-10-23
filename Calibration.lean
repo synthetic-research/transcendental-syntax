@@ -31,6 +31,7 @@ import Calibration.ProofStructureExamples
 import Calibration.ProofStructureTestExamples
 import Calibration.ProofStructureTestExecutionExamples
 import Calibration.ProofStructureTestNormalisationExamples
+import Calibration.RecolouringExamples
 import Calibration.ReinsertedChainDiagram
 import Calibration.RenamingSeparationExamples
 import Calibration.RepeatedLeafVariableForm
