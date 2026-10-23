@@ -15,8 +15,9 @@ numbering of positions (position `0` is unused), as in `ProofStructureExamples`.
 - **Thm 4.19 for it** (`example420_cutElimination`): the execution of Example 4.20's
   computational content `[+c.p₇(l·X), +c.p₇(r·X)] + [+c.p₃(X), +c.p₈(l·X)]
   + [+c.p₈(r·X), +c.p₆(X)] + [−c.p₇(X), −c.p₈(X)]`
-  (`ProofStructurePerCutExamples.content420`) for `{±c}` has exactly one entry, the star
-  `[+c.p₃(X), +c.p₆(X)]` of the normal form's axiom, up to α and reindexing. Nothing is
+  (`ProofStructurePerCutExamples.content420`) for `{±c}` has exactly one distinct entry,
+  the star `[+c.p₃(X), +c.p₆(X)]` of the normal form's axiom, up to α and reindexing. As
+  sets of entries: how many classes produce it is not computed. Nothing is
   computed by hand: the general theorem chains Lemma 4.18's ⊗/⅋ case
   (`ProofStructureTensorPar`) and ax/cut case (#212) along the three steps, and ends with
   the cut-free structure's execution.
@@ -49,8 +50,9 @@ theorem example420₃_vehicle :
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
 /-- **ES2022 Thm 4.19 for Example 4.20, as sets of entries**: the execution of its
-computational content for `{±c}` has exactly one entry, the star `[+c.p₃(X), +c.p₆(X)]` of
-its normal form's axiom. -/
+computational content for `{±c}` has exactly one distinct entry, the star
+`[+c.p₃(X), +c.p₆(X)]` of its normal form's axiom. How many classes produce it is not
+computed. -/
 theorem example420_cutElimination :
     rayInjectiveExecutionEntries hMGU content420 selectC = fun s =>
       s = Quotient.mk _ (binaryStar (ray true (3 : Fin 9) []) (ray true (6 : Fin 9) [])) := by
