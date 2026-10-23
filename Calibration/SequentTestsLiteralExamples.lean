@@ -1,7 +1,8 @@
 import Calibration.SequentTestsExamples
 import TranscendentalSyntax.ExecutionHeadRenaming
 import TranscendentalSyntax.ExecutionOneVariable
-import TranscendentalSyntax.ProofStructureCutElimination
+import TranscendentalSyntax.PartialExecutionTreeComponents
+import TranscendentalSyntax.ProofStructureTensorPar
 import TranscendentalSyntax.ProofStructureTestNormalisation
 
 /-!
@@ -29,15 +30,27 @@ and keeps the conclusion stars. Here `v☀` is removed whole at an atomic vertex
   and `p₀(X)` (`atom_freePort_iff`), so its entry is `[−t.p₀(X), p₀(X)]`
   (`atomClass_entry`, #209's lemma), an entry of the test's execution for `{±c, ±t}` too
   (`testAx_entry`, through #198's `test?_sameLinks`).
-- **So Prop 5.7 fails under the literal reading, even up to a renaming of heads**
-  (`literal_prop_5_7_fails`). The entries of `Ex(Test(⊢ X⊥, X)^ϕ ⊎ Φ)` are the adapters,
-  all of whose rays are coloured; the structure's test has an entry with the uncoloured root
-  `p₀(X)`, and a renaming of heads (#215) keeps a root uncoloured. No renaming makes one
-  execution's entries the other's renamed, as #217's comparison does under `SequentTests`'
-  reading.
+- **So, read literally, Prop 5.7 fails for `⊢ X⊥, X` with any adapters, even up to a renaming
+  of heads.** Prop 5.7 asks for some constellation of adapters `Φ`. The literal test of
+  `⊢ X⊥, X` is empty, so every ray of `Test(⊢ X⊥, X)^ϕ ⊎ Φ` is one of `Φ`'s, and an
+  adapter's rays have colours at their heads (Def 5.6). For any constellation all of whose
+  rays are coloured, every ray of every entry of its execution is coloured
+  (`rayInjectiveExecution_hasSelectedColour`, in `ExecutedColours`): each is a ray of the
+  constellation up to renaming, with the principal solution's terms substituted. The
+  structure's test has an entry with the uncoloured root `p₀(X)`, and a renaming of heads
+  (#215) keeps a root uncoloured. So no renaming makes one execution's entries the other's
+  renamed, as #217's comparison does under `SequentTests`' reading: for every constellation of
+  coloured rays in place of `Φ` and every selection on the sequent's side
+  (`literal_prop_5_7_fails_coloured`), for every constellation of adapters
+  (`literal_prop_5_7_fails_any_adapters`), and for the axiom's own adapters
+  (`literal_prop_5_7_fails`).
 
-Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. The literal
-reading is defined here only, to calibrate the choice; `SequentTests` keeps its reading.
+Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, with the
+structure's test executed for `{±c, ±t}`. The sequent is `⊢ X⊥, X`, the one Prop 5.7's proof
+takes (`Γ := ∆`). Prop 5.7 asks for some sequent too, and other sequents are not covered: the
+literal test of a sequent with a compound formula keeps that formula's conclusion star, whose
+root is uncoloured. The literal reading is defined here only, to calibrate the choice;
+`SequentTests` keeps its reading.
 -/
 
 namespace TranscendentalSyntax.MLL.SequentTestsLiteralExamples
@@ -532,77 +545,87 @@ theorem testAx_entry : rayInjectiveExecutionEntries hMGU testAx selectCT (Quotie
 
 /-! ## Prop 5.7 under the literal reading -/
 
-/-- A star **has a plain ray**: a ray with a plain symbol at its head, such as a root. -/
-private def HasPlainRay (a : RawStar signature) : Prop :=
-  ∃ k f args, a.2 k = Term.app (.plain f) args
+/-- A term in which a colour occurs has a colour among all colours. -/
+private theorem hasSelectedColour_of_hasColour {t : Term signature} (h : t.hasColour = true) :
+    HasSelectedColour (fun _ _ => True) t := by
+  induction t with
+  | var x => cases h
+  | app head args ih =>
+      cases head with
+      | plain f =>
+          obtain ⟨i, -, hi⟩ := List.any_eq_true.mp h
+          exact ⟨i, ih i hi⟩
+      | colour p f hf => exact Or.inl trivial
 
-/-- Variants keep plain rays: renaming variables keeps heads. -/
-private theorem hasPlainRay_of_variant {a b : RawStar signature} (h : a.Variant b)
-    (ha : HasPlainRay a) : HasPlainRay b := by
-  obtain ⟨π, ρ, hρ⟩ := h
-  obtain ⟨k, f, args, hk⟩ := ha
-  exact ⟨π.forward k, f, fun i => Term.rename ρ.forward (args i), by rw [← hρ k, hk]; rfl⟩
-
-/-- An adapter has no plain ray: both its rays are coloured. -/
-private theorem adapterStar_not_hasPlainRay (v : Fin 2) (w : SequentVertex) :
-    ¬ HasPlainRay (adapterStar v [] w) := by
-  rintro ⟨k, f, args, hk⟩
-  by_cases h : k.val = 0
-  · change (if k.val = 0 then colouredWith .t false (located v (pathTerm [])) else
-      vertexRay true w) = _ at hk
-    simp only [h, ite_true] at hk
-    injection hk with hh
-    cases hh
-  · change (if k.val = 0 then colouredWith .t false (located v (pathTerm [])) else
-      vertexRay true w) = _ at hk
-    simp only [h, ite_false] at hk
-    injection hk with hh
-    cases hh
-
-/-- Every star of the literal test beside the adapters is an adapter. -/
-private theorem literalT_star {ϕ : SequentVertex → Bool} (o : (literalT ϕ).Occurrence) :
-    ¬ HasPlainRay ((literalT ϕ).starAt o) := by
-  obtain ⟨i, hi⟩ := o
+/-- A ray of the literal test of `⊢ X⊥, X` beside `A` is a ray of `A`: that test is empty. -/
+private theorem literal_ray {ϕ : SequentVertex → Bool} {A : RawConstellation signature}
+    {i : Nat} (r : IndexedRay ((sequentTestLiteral axiomSequent ϕ).disjointUnion A) i) :
+    ∃ r' : IndexedRay A (i / 2), r'.value = r.value := by
   by_cases h : i % 2 = 0
-  · exfalso
-    simp [literalT, RawConstellation.disjointUnion, h, axiom_sequentTestLiteral,
-      RawConstellation.ofList] at hi
-  · have hs : literalT ϕ i = adaptersAx (i / 2) := by
-      simp [literalT, RawConstellation.disjointUnion, h]
-    have hi' : i / 2 = 0 ∨ i / 2 = 1 := by
-      have hsome := hi
-      rw [hs] at hsome
-      simp [adaptersAx, RawConstellation.ofList] at hsome
-      omega
-    change ¬ HasPlainRay ((literalT ϕ i).get hi)
-    rcases hi' with h' | h'
-    · have hst : (literalT ϕ i).get hi = adapterStar (0 : Fin 2) [] (0, []) := by
-        simp [hs, h', adaptersAx, RawConstellation.ofList]
-      rw [hst]
-      exact adapterStar_not_hasPlainRay 0 (0, [])
-    · have hst : (literalT ϕ i).get hi = adapterStar (1 : Fin 2) [] (1, []) := by
-        simp [hs, h', adaptersAx, RawConstellation.ofList]
-      rw [hst]
-      exact adapterStar_not_hasPlainRay 1 (1, [])
+  · have hf := r.found
+    simp [RawConstellation.disjointUnion, h, axiom_sequentTestLiteral,
+      RawConstellation.ofList] at hf
+  · have hs : (sequentTestLiteral axiomSequent ϕ).disjointUnion A i = A (i / 2) := by
+      simp [RawConstellation.disjointUnion, h]
+    exact ⟨{ count := r.count, star := r.star, found := hs ▸ r.found, index := r.index }, rfl⟩
 
-/-- **Read literally, Prop 5.7 fails for `⊢ X⊥, X`, even up to a renaming of heads.** The
-test of `⊢ X⊥, X` is empty, so the literal test beside the adapters has no link
-(`literalT_unlinked`): its execution's entries are the adapters, whose rays are all
-coloured. The structure's test has the entry `[−t.p₀(X), p₀(X)]` (`testAx_entry`), with the
-uncoloured root `p₀(X)`, and a renaming of heads keeps a root uncoloured. So no renaming `μ`
-makes the entries of `Ex(Test(⊢ X⊥, X)^ϕ ⊎ Φ)` those of `Ex(Φ_S^{test})` renamed. -/
-theorem literal_prop_5_7_fails (ϕ : SequentVertex → Bool) (μ : HeadRenaming signature) :
-    ¬ ∀ s, rayInjectiveExecutionEntries hMGU (literalT ϕ) selectCT s ↔
+/-- **Read literally, Prop 5.7 fails for `⊢ X⊥, X` with any constellation of coloured rays in
+place of the adapters, even up to a renaming of heads**, for every selection `S` of the colours
+that the execution beside the test links. The literal test of `⊢ X⊥, X` is empty, so every ray
+of `Test(⊢ X⊥, X)^ϕ ⊎ A` is a ray of `A`, and coloured; so is every ray of every entry of its
+execution (`rayInjectiveExecution_hasSelectedColour`). The structure's test has the entry
+`[−t.p₀(X), p₀(X)]` (`testAx_entry`), and a renaming of heads keeps the root `p₀(X)`
+uncoloured. So no renaming `μ` makes the entries of `Ex(Test(⊢ X⊥, X)^ϕ ⊎ A)` those of
+`Ex(Φ_S^{test})` renamed. -/
+theorem literal_prop_5_7_fails_coloured (ϕ : SequentVertex → Bool) (μ : HeadRenaming signature)
+    (S : Bool → Nat → Prop) {A : RawConstellation signature}
+    (hA : ∀ {i : Nat} (r : IndexedRay A i), r.value.hasColour = true) :
+    ¬ ∀ s, rayInjectiveExecutionEntries hMGU
+        ((sequentTestLiteral axiomSequent ϕ).disjointUnion A) S s ↔
       ∃ t, rayInjectiveExecutionEntries hMGU testAx selectCT t ∧
         UnorderedAlphaStar.mapHeads μ t = s := by
   intro H
-  have hs := (H _).mpr ⟨_, testAx_entry hMGU, rfl⟩
-  rw [rayInjectiveExecutionEntries_unlinked hMGU (literalT_unlinked ϕ)] at hs
-  obtain ⟨o, ho⟩ := hs
-  rw [UnorderedAlphaStar.mapHeads_mk] at ho
-  have hv : ((literalT ϕ).starAt o).Variant (μ.star starTRoot) := Quotient.exact ho
-  refine literalT_star o (hasPlainRay_of_variant (RawStar.Variant.symm hv) ?_)
-  exact ⟨⟨1, Nat.one_lt_two⟩, μ.map (6 + 2 * (0 : Fin 2).val),
-    fun i => X, rfl⟩
+  obtain ⟨d, hd⟩ := (H _).mpr ⟨_, testAx_entry hMGU, rfl⟩
+  have hc : ∀ {i : Nat} (r : IndexedRay ((sequentTestLiteral axiomSequent ϕ).disjointUnion A) i),
+      HasSelectedColour (fun _ _ => True) r.value := fun r => by
+    obtain ⟨r', hr'⟩ := literal_ray r
+    exact hr' ▸ hasSelectedColour_of_hasColour (hA r')
+  -- The second ray of the renamed entry is the renamed root `p₀(X)`, with no colour.
+  obtain ⟨_, h⟩ := rayInjectiveExecution_hasSelectedColour hMGU hc d
+    ((UnorderedAlphaStar.mapHeads_mk μ starTRoot).symm.trans hd.symm) ⟨1, Nat.one_lt_two⟩
+  exact h
+
+/-- **So it fails with every constellation of adapters** (Def 5.6, `RawConstellation.IsAdapter`),
+whatever constellation `W` they adapt: an adapter's rays have colours at their heads. `W` is
+arbitrary because the readings differ on it: read literally, Def 5.6's adapters for the vehicle
+`+t.Φ^ax_S` beside the test of `⊢ X⊥, X` adapt the vehicle alone, since that test is empty,
+while the axiom's own adapters adapt the vehicle beside `SequentTests`' test
+(`SequentTestsExamples.axiom_isAdapter`). -/
+theorem literal_prop_5_7_fails_any_adapters (ϕ : SequentVertex → Bool)
+    (μ : HeadRenaming signature) (S : Bool → Nat → Prop) {W A : RawConstellation signature}
+    (hA : ∀ {i : Nat} {s : RawStar signature}, A i = some s → W.IsAdapter s) :
+    ¬ ∀ s, rayInjectiveExecutionEntries hMGU
+        ((sequentTestLiteral axiomSequent ϕ).disjointUnion A) S s ↔
+      ∃ t, rayInjectiveExecutionEntries hMGU testAx selectCT t ∧
+        UnorderedAlphaStar.mapHeads μ t = s :=
+  literal_prop_5_7_fails_coloured hMGU ϕ μ S fun r => by
+    obtain ⟨p, f, hf, args, h⟩ := ((hA r.found).2 r.index).1
+    have h' : r.value = .app (.colour p f hf) args := h
+    rw [h']
+    rfl
+
+/-- **Read literally, Prop 5.7 fails for `⊢ X⊥, X` with its axiom's adapters, even up to a
+renaming of heads**: the case of `literal_prop_5_7_fails_coloured` for `{±c, ±t}` and the
+adapters `adaptersAx`, whose rays are `−t.p_v(X)` and `+c.q_w(g·X)`. -/
+theorem literal_prop_5_7_fails (ϕ : SequentVertex → Bool) (μ : HeadRenaming signature) :
+    ¬ ∀ s, rayInjectiveExecutionEntries hMGU (literalT ϕ) selectCT s ↔
+      ∃ t, rayInjectiveExecutionEntries hMGU testAx selectCT t ∧
+        UnorderedAlphaStar.mapHeads μ t = s :=
+  literal_prop_5_7_fails_coloured hMGU ϕ μ selectCT fun r => by
+    rcases adapter_ray r with ⟨v, hv⟩ | ⟨w, hw⟩
+    · rw [hv]
+      rfl
+    · rw [hw]
+      rfl
 
 end TranscendentalSyntax.MLL.SequentTestsLiteralExamples
