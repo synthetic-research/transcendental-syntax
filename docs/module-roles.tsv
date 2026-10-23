@@ -211,6 +211,7 @@ Calibration.ProofStructureTestUnionExamples	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TreeComponentsExamples	C
 Calibration.PartialExecutionTreesExamples	C
+Calibration.TwoParsExamples	C
 Calibration.TwoPlusTwo	C
 Calibration.UniquePartnersExamples	C
 Experiments.ActiveColourErasure	X
