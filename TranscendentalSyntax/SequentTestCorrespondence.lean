@@ -358,22 +358,12 @@ theorem parent?_eq_none_of_conclusion {c : Fin n} (hc : c ∈ p.conclusions) :
       obtain ⟨w, b⟩ := wb
       obtain ⟨l, hl, -, hlb⟩ := parent?_eq_some h
       have hu : p.useCount c = 0 := by simpa using (List.mem_filter.mp hc).2
-      unfold useCount at hu
-      rw [foldl_links c] at hu
-      have hle : ∀ (ls : List (BinaryLink n)), l ∈ ls →
-          0 < (ls.map fun l => (if l.left = c then 1 else 0) + (if l.right = c then 1 else 0)).sum := by
-        intro ls
-        induction ls with
-        | nil => intro h; cases h
-        | cons y ys ih =>
-            intro hmem
-            simp only [List.map_cons, List.sum_cons]
-            rcases List.mem_cons.mp hmem with rfl | hmem
-            · cases b <;> simp only [BinaryLink.premise] at hlb <;> simp only [hlb, ite_true] <;>
-                split <;> omega
-            · have := ih hmem
-              omega
-      have := hle _ hl
+      rw [useCount_eq_sum] at hu
+      have hlc : l.left = c ∨ l.right = c := by
+        cases b
+        · exact .inl hlb
+        · exact .inr hlb
+      have := Nat.le_trans (premiseCount_pos hlc) (le_sum_map_of_mem (premiseCount c) hl)
       omega
 
 /-- The climb from a root stays there. -/

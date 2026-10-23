@@ -540,13 +540,17 @@ theorem count_true_testKeyList_test {p : ProofStructure n} {choices : List Bool}
     (hatoms : (p.axioms.flatMap fun e => [e.1, e.2]).mapM p.atomTestStar? = some atoms)
     (v : Fin n) :
     (testKeyList (testStars p choices atoms)).count (true, v) = p.introCount v := by
-  rw [count_testKeyList_test hlen hatoms, count_map_true, count_cutKeys_true]
-  unfold introCount
-  rw [foldl_ends, length_filter_eq_sum, length_filter_eq_sum]
+  rw [count_testKeyList_test hlen hatoms, count_map_true, count_cutKeys_true, introCount_eq_sum,
+    sum_map_endCount]
   have hc : ∀ w : Fin n, ([(false, w)] : List (Bool × Fin n)).count (true, v) = 0 := by
     intro w
     simp
-  simp only [count_linkKeys_true, hc, sum_map_zero]
+  have hl : (fun l : BinaryLink n => (linkKeys l).count (true, v)) = principalCount v :=
+    funext fun l => by
+      rw [count_linkKeys_true]
+      by_cases h : l.principal = v <;> simp [principalCount, h]
+  rw [hl]
+  simp only [hc, sum_map_zero]
   omega
 
 /-- **A negative key is counted as often as its position is the source of a link or an
@@ -557,14 +561,16 @@ theorem count_false_testKeyList_test {p : ProofStructure n} {choices : List Bool
     (v : Fin n) :
     (testKeyList (testStars p choices atoms)).count (false, v) =
       p.useCount v + p.conclusions.count v := by
-  rw [count_testKeyList_test hlen hatoms, count_map_true_false, count_cutKeys_false]
-  unfold useCount
-  rw [foldl_links, foldl_ends, List.map_append, List.sum_append]
+  rw [count_testKeyList_test hlen hatoms, count_map_true_false, count_cutKeys_false,
+    useCount_eq_sum, sum_map_endCount, List.map_append, List.sum_append]
   have hc : ∀ w : Fin n, ([(false, w)] : List (Bool × Fin n)).count (false, v) =
       if w = v then 1 else 0 := by
     intro w
     by_cases h : w = v <;> simp [h]
-  simp only [count_linkKeys_false, hc, sum_map_ite_eq]
+  have hl : (fun l : BinaryLink n => (linkKeys l).count (false, v)) = premiseCount v :=
+    funext fun l => count_linkKeys_false l v
+  rw [hl]
+  simp only [hc, sum_map_ite_eq]
   omega
 
 /-! ## What well-formedness gives, cuts allowed -/
@@ -575,24 +581,18 @@ variable {p : ProofStructure n}
 theorem live_of_useCount_pos_withCuts (hwf : p.WellFormed = true) {v : Fin n}
     (h : 0 < p.useCount v) : v ∈ p.live := by
   obtain ⟨-, -, hlk, hcut, -⟩ := (wellFormed_iff p).mp hwf
-  unfold useCount at h
-  rw [foldl_links, foldl_ends] at h
-  by_cases hl : 0 < ((p.tensors ++ p.pars).map
-      (fun l => (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0))).sum
+  rw [useCount_eq_sum] at h
+  by_cases hl : 0 < ((p.tensors ++ p.pars).map (premiseCount v)).sum
   · obtain ⟨l, hl, hpos⟩ := exists_of_sum_pos hl
     by_cases h1 : l.left = v
     · exact h1 ▸ (hlk l hl).2.1
     · by_cases h2 : l.right = v
       · exact h2 ▸ (hlk l hl).2.2
-      · simp only [h1, h2, ite_false] at hpos
-        exact absurd hpos (by decide)
-  · have hc : 0 < (p.cuts.flatMap fun e => [e.1, e.2]).count v := by omega
-    obtain ⟨e, he, hve⟩ := List.mem_flatMap.mp (List.count_pos_iff.mp hc)
-    rcases List.mem_cons.mp hve with rfl | hve
+      · exact absurd hpos (by simp [premiseCount, h1, h2])
+  · obtain ⟨e, he, hpos⟩ := exists_of_sum_pos (f := endCount v) (l := p.cuts) (by omega)
+    rcases end_of_endCount_pos hpos with rfl | rfl
     · exact (hcut e he).1
-    · rw [List.mem_singleton] at hve
-      subst hve
-      exact (hcut e he).2.1
+    · exact (hcut e he).2.1
 
 /-- **In a well-formed structure, every key of a test occurs at most once**, cuts
 allowed. -/

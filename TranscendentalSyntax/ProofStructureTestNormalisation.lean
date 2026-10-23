@@ -70,11 +70,6 @@ private def headPolarity : Term signature → Bool
   | .app (.colour p _ _) _ => p
   | _ => false
 
-/-- The symbol of a term's head. -/
-private def headSymbol : Term signature → Nat
-  | .app h _ => h.underlying
-  | .var _ => 0
-
 /-- The symbol right under the head of a term, when the head has an argument. -/
 private def innerSymbol : Term signature → Nat
   | .var _ => 0
@@ -201,38 +196,6 @@ theorem countP_ge_two {α : Type} {p : α → Bool} :
           omega
         · have := countP_ge_two hnd.2 ha' hb' hab hpa hpb
           omega
-
-/-- An entry of a list bounds its term in the sum over the list: `le_sum_map_of_mem`, by
-index. -/
-theorem le_sum_map_of_getElem? {α : Type} {g : α → Nat} :
-    ∀ {L : List α} {i : Nat} {a : α}, L[i]? = some a → g a ≤ (L.map g).sum :=
-  fun h => le_sum_map_of_mem g (List.mem_of_getElem? h)
-
-/-- Two entries of a list at different places bound their terms' sum. -/
-theorem add_le_sum_map {α : Type} {g : α → Nat} :
-    ∀ {L : List α} {i j : Nat} {a b : α}, i ≠ j → L[i]? = some a → L[j]? = some b →
-      g a + g b ≤ (L.map g).sum
-  | [], _, _, _, _, _, h, _ => by simp at h
-  | x :: L, 0, 0, _, _, hij, _, _ => absurd rfl hij
-  | x :: L, 0, j + 1, a, b, _, ha, hb => by
-      simp only [List.getElem?_cons_zero, Option.some.injEq] at ha
-      subst ha
-      simp only [List.getElem?_cons_succ] at hb
-      have := le_sum_map_of_getElem? (g := g) hb
-      simp only [List.map_cons, List.sum_cons]
-      omega
-  | x :: L, i + 1, 0, a, b, _, ha, hb => by
-      simp only [List.getElem?_cons_zero, Option.some.injEq] at hb
-      subst hb
-      simp only [List.getElem?_cons_succ] at ha
-      have := le_sum_map_of_getElem? (g := g) ha
-      simp only [List.map_cons, List.sum_cons]
-      omega
-  | x :: L, i + 1, j + 1, a, b, hij, ha, hb => by
-      simp only [List.getElem?_cons_succ] at ha hb
-      have := add_le_sum_map (g := g) (fun h => hij (by rw [h])) ha hb
-      simp only [List.map_cons, List.sum_cons]
-      omega
 
 theorem count_pos_keysOfStar {s : RawStar signature} {k : Fin s.1} {κ : Bool × Fin n}
     (h : cKey (s.2 k) = some κ) : 0 < (keysOfStar s).count κ :=
@@ -499,31 +462,6 @@ theorem sum_map_zero {α : Type} : ∀ l : List α, (l.map (fun _ => (0 : Nat)))
   | [] => rfl
   | _ :: l => by simp only [List.map_cons, List.sum_cons, sum_map_zero l]
 
-theorem sum_map_ite_eq (v : Fin n) : ∀ l : List (Fin n),
-    (l.map (fun w => if w = v then 1 else 0)).sum = l.count v
-  | [] => rfl
-  | w :: l => by
-      simp only [List.map_cons, List.sum_cons, List.count_cons, sum_map_ite_eq v l]
-      by_cases h : w = v
-      · simp only [h, ite_true, BEq.rfl]
-        omega
-      · simp [h]
-
-theorem foldl_ends (v : Fin n) : ∀ (axs : List (Edge n)) (a : Nat),
-    axs.foldl (fun k e => k + (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)) a =
-      a + (axs.flatMap fun e => [e.1, e.2]).count v
-  | [], a => by simp
-  | e :: axs, a => by
-      rw [List.foldl_cons, foldl_ends v axs, List.flatMap_cons, List.count_append]
-      simp only [List.count_cons, List.count_nil]
-      by_cases h1 : e.1 = v <;> by_cases h2 : e.2 = v <;> simp [h1, h2] <;> omega
-
-/-- `useCount`'s fold over the tensor and par links, as a sum: a case of `foldl_add_add`. -/
-theorem foldl_links (v : Fin n) : ∀ (ls : List (BinaryLink n)) (a : Nat),
-    ls.foldl (fun k l => k + (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0)) a =
-      a + (ls.map (fun l => (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0))).sum :=
-  foldl_add_add _ _
-
 namespace ProofStructure
 
 theorem count_linkKeys_true (l : BinaryLink n) (v : Fin n) :
@@ -546,13 +484,16 @@ theorem count_true_keyList_test {p : ProofStructure n} {choices : List Bool}
         (p.pars.zip choices).flatMap (fun lc => parTestStars lc.1 lc.2) ++
         p.conclusions.map conclusionTestStar ++ p.cuts.map cutStar)).count (true, v) =
       p.introCount v := by
-  rw [count_keyList_test hlen hatoms hcut, count_map_true]
-  unfold introCount
-  rw [foldl_ends, length_filter_eq_sum, length_filter_eq_sum]
+  rw [count_keyList_test hlen hatoms hcut, count_map_true, introCount_eq_sum, sum_map_endCount]
   have hc : ∀ w : Fin n, ([(false, w)] : List (Bool × Fin n)).count (true, v) = 0 := by
     intro w
     simp
-  simp only [count_linkKeys_true, hc, sum_map_zero]
+  have hl : (fun l : BinaryLink n => (linkKeys l).count (true, v)) = principalCount v :=
+    funext fun l => by
+      rw [count_linkKeys_true]
+      by_cases h : l.principal = v <;> simp [principalCount, h]
+  rw [hl]
+  simp only [hc, sum_map_zero]
   omega
 
 /-- **A negative key is counted as often as its position is the source of a link,
@@ -565,14 +506,16 @@ theorem count_false_keyList_test {p : ProofStructure n} {choices : List Bool}
         (p.pars.zip choices).flatMap (fun lc => parTestStars lc.1 lc.2) ++
         p.conclusions.map conclusionTestStar ++ p.cuts.map cutStar)).count (false, v) =
       p.useCount v + p.conclusions.count v := by
-  rw [count_keyList_test hlen hatoms hcut, count_map_true_false]
-  unfold useCount
-  rw [hcut, List.foldl_nil, foldl_links, List.map_append, List.sum_append]
+  rw [count_keyList_test hlen hatoms hcut, count_map_true_false, useCount_eq_sum, hcut,
+    List.map_nil, List.sum_nil, List.map_append, List.sum_append]
   have hc : ∀ w : Fin n, ([(false, w)] : List (Bool × Fin n)).count (false, v) =
       if w = v then 1 else 0 := by
     intro w
     by_cases h : w = v <;> simp [h]
-  simp only [count_linkKeys_false, hc, sum_map_ite_eq]
+  have hl : (fun l : BinaryLink n => (linkKeys l).count (false, v)) = premiseCount v :=
+    funext fun l => count_linkKeys_false l v
+  rw [hl]
+  simp only [hc, sum_map_ite_eq]
   omega
 
 /-! ## What well-formedness gives -/
@@ -597,17 +540,13 @@ theorem live_of_introCount_pos (hwf : p.WellFormed = true) {v : Fin n}
 theorem live_of_useCount_pos (hwf : p.WellFormed = true) (hcut : p.cuts = []) {v : Fin n}
     (h : 0 < p.useCount v) : v ∈ p.live := by
   obtain ⟨-, -, hlk, -, -⟩ := (wellFormed_iff p).mp hwf
-  unfold useCount at h
-  rw [hcut, List.foldl_nil, foldl_links] at h
-  obtain ⟨l, hl, hpos⟩ := exists_of_sum_pos
-    (f := fun l : BinaryLink n => (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0))
-    (l := p.tensors ++ p.pars) (by omega)
+  rw [useCount_eq_sum, hcut, List.map_nil, List.sum_nil, Nat.add_zero] at h
+  obtain ⟨l, hl, hpos⟩ := exists_of_sum_pos h
   by_cases h1 : l.left = v
   · exact h1 ▸ (hlk l hl).2.1
   · by_cases h2 : l.right = v
     · exact h2 ▸ (hlk l hl).2.2
-    · simp only [h1, h2, ite_false] at hpos
-      exact absurd hpos (by decide)
+    · exact absurd hpos (by simp [premiseCount, h1, h2])
 
 theorem count_conclusions (hwf : p.WellFormed = true) {v : Fin n} :
     p.conclusions.count v = if v ∈ p.live ∧ p.useCount v = 0 then 1 else 0 := by

@@ -158,6 +158,12 @@ def colouredWith (k : Colour) (positive : Bool) (t : Term signature) : Term sign
 def coloured (positive : Bool) (t : Term signature) : Term signature :=
   colouredWith .c positive t
 
+/-- The symbol at the head of a term, colour or not; `0` for a variable. Terms with
+different head symbols differ. -/
+def headSymbol : Term signature → Nat
+  | .app h _ => h.underlying
+  | .var _ => 0
+
 /-- The star `[t, u]`. -/
 def binaryStar (t u : Term signature) : RawStar signature :=
   ⟨2, fun i => if i.val = 0 then t else u⟩
