@@ -87,6 +87,13 @@ theorem arity_of_colourable {f : Nat} (h : signature.colourable f) : signature.a
     rw [ite_eq_right_iff.mpr (fun h => absurd h (by omega)),
       ite_eq_right_iff.mpr (fun h => absurd h (by omega))]
 
+/-- The symbol `p_w` is unary. -/
+theorem arity_located (w : Fin n) : signature.arity (6 + 2 * w.val) = 1 := by
+  show (if 6 + 2 * w.val = 1 then 2 else if 6 + 2 * w.val = 2 ∨ 6 + 2 * w.val = 3 ∨
+    6 + 2 * w.val = 5 then 0 else 1) = 1
+  rw [ite_eq_right_iff.mpr (fun h => absurd h (by omega)),
+    ite_eq_right_iff.mpr (fun h => absurd h (by omega))]
+
 /-- `+f.t` or `−f.t`, for a colourable symbol `f`. -/
 def colouredBy (f : Nat) (hf : signature.colourable f) (positive : Bool) (t : Term signature) :
     Term signature :=
@@ -321,50 +328,27 @@ theorem perCutRay_eq_of_colourAt {p : ProofStructure n} {w : Fin n}
 
 /-! ## The cut keys of a well-formed structure -/
 
-private theorem foldl_ends_add (w : Fin n) : ∀ (L : List (Edge n)) (a : Nat),
-    L.foldl (fun k e => k + (if e.1 = w then 1 else 0) + (if e.2 = w then 1 else 0)) a =
-      a + L.foldl (fun k e => k + (if e.1 = w then 1 else 0) + (if e.2 = w then 1 else 0)) 0
-  | [], a => by simp
-  | e :: L, a => by
-      have h₁ := foldl_ends_add w L (a + (if e.1 = w then 1 else 0) + (if e.2 = w then 1 else 0))
-      have h₂ := foldl_ends_add w L (0 + (if e.1 = w then 1 else 0) + (if e.2 = w then 1 else 0))
-      rw [List.foldl_cons, List.foldl_cons, h₁, h₂]
-      omega
-
-private theorem one_le_foldl_ends {w : Fin n} : ∀ {L : List (Edge n)} {e : Edge n}, e ∈ L →
-    (e.1 = w ∨ e.2 = w) →
-    1 ≤ L.foldl (fun k e => k + (if e.1 = w then 1 else 0) + (if e.2 = w then 1 else 0)) 0
-  | e₀ :: L, e, he, hw => by
-      rw [List.foldl_cons, foldl_ends_add]
-      rcases List.mem_cons.mp he with rfl | he'
-      · rcases hw with h | h <;> simp [h] <;> omega
-      · have := one_le_foldl_ends he' hw
-        omega
-
 /-- In a list of edges with `w` as an end at most once, the first edge with the end `w` is
 any edge with that end. -/
-private theorem find?_eq_of_foldl_ends_le {w : Fin n} : ∀ {L : List (Edge n)} {e : Edge n},
-    e ∈ L → (e.1 = w ∨ e.2 = w) →
-    L.foldl (fun k e => k + (if e.1 = w then 1 else 0) + (if e.2 = w then 1 else 0)) 0 ≤ 1 →
-    L.find? (fun e => e.1 == w || e.2 == w) = some e
+private theorem find?_eq_of_sum_endCount_le {w : Fin n} :
+    ∀ {L : List (Edge n)} {e : Edge n}, e ∈ L → (e.1 = w ∨ e.2 = w) →
+      (L.map (endCount w)).sum ≤ 1 → L.find? (fun e => e.1 == w || e.2 == w) = some e
   | e₀ :: L, e, he, hw, hc => by
-      rw [List.foldl_cons, foldl_ends_add] at hc
+      rw [List.map_cons, List.sum_cons] at hc
       rw [List.find?_cons]
       by_cases h₀ : e₀.1 = w ∨ e₀.2 = w
       · have hb : (e₀.1 == w || e₀.2 == w) = true := by simpa using h₀
         rw [hb]
         rcases List.mem_cons.mp he with rfl | he'
         · rfl
-        · have := one_le_foldl_ends he' hw
-          rcases h₀ with h | h <;> simp [h] at hc <;> omega
+        · have h₁ := endCount_pos h₀
+          have h₂ := Nat.le_trans (endCount_pos hw) (le_sum_map_of_mem (endCount w) he')
+          omega
       · have hb : (e₀.1 == w || e₀.2 == w) = false := by simpa using h₀
         rw [hb]
         rcases List.mem_cons.mp he with rfl | he'
         · exact absurd hw h₀
-        · refine find?_eq_of_foldl_ends_le he' hw ?_
-          simp only [not_or] at h₀
-          simp [h₀.1, h₀.2] at hc
-          omega
+        · exact find?_eq_of_sum_endCount_le he' hw (by omega)
 
 /-- **Under Def 4.1, a cut's premises take its colour**: in a well-formed structure each
 position is the source of at most one link, so a cut is the only one with either of its
@@ -377,9 +361,9 @@ theorem colourAt_of_mem_cuts {p : ProofStructure n} (hwf : p.WellFormed = true) 
   have key : ∀ w, (e.1 = w ∨ e.2 = w) → w ∈ p.live → p.colourAt w = cutColour e.1.val := by
     intro w hw hl
     have hu := (hlive w hl).2
-    unfold useCount at hu
+    rw [useCount_eq_sum] at hu
     unfold colourAt
-    rw [find?_eq_of_foldl_ends_le he hw (by omega)]
+    rw [find?_eq_of_sum_endCount_le he hw (by omega)]
   exact ⟨key e.1 (Or.inl rfl) h₁, key e.2 (Or.inr rfl) h₂⟩
 
 /-! ## Recolouring ray by ray -/

@@ -130,13 +130,6 @@ theorem objectiveRay_colouredBy {f : Nat} {hf : signature.colourable f} {b : Boo
     {t : Term signature} (ht : PlainTerm t) : ObjectiveRay (colouredBy f hf b t) :=
   Or.inr ⟨b, f, hf, fun _ => t, rfl, fun _ => ht⟩
 
-/-- The symbol `p_v` is unary. -/
-theorem arity_located (v : Fin n) : signature.arity (6 + 2 * v.val) = 1 := by
-  show (if 6 + 2 * v.val = 1 then 2 else if 6 + 2 * v.val = 2 ∨ 6 + 2 * v.val = 3 ∨
-    6 + 2 * v.val = 5 then 0 else 1) = 1
-  rw [ite_eq_right_iff.mpr (fun h => absurd h (by omega)),
-    ite_eq_right_iff.mpr (fun h => absurd h (by omega))]
-
 /-- A path term has the variable `X`. -/
 theorem hasVar_pathTerm : ∀ π : List Branch, (pathTerm π).HasVar 0
   | [] => rfl
@@ -694,120 +687,14 @@ theorem triple_union_entries {Φ : RawConstellation signature}
 
 end TripleExecution
 
-/-! ## Counting the links at a position -/
-
-section Counting
-
-/-- The sum of `w` over a list. -/
-private def total {α : Type} (w : α → Nat) : List α → Nat
-  | [] => 0
-  | a :: as => w a + total w as
-
-private theorem le_total {α : Type} (w : α → Nat) {l : List α} {a : α} (h : a ∈ l) :
-    w a ≤ total w l := by
-  induction l with
-  | nil => cases h
-  | cons b l ih =>
-      cases h with
-      | head => simp only [total]; omega
-      | tail _ h => have := ih h; simp only [total]; omega
-
-private theorem total_erase {α : Type} [BEq α] [LawfulBEq α] (w : α → Nat) {l : List α}
-    {a : α} (h : a ∈ l) : total w l = w a + total w (l.erase a) := by
-  induction l with
-  | nil => exact absurd h List.not_mem_nil
-  | cons b l ih =>
-      rw [List.erase_cons]
-      by_cases hb : b = a
-      · subst hb
-        simp only [beq_self_eq_true, ite_true, total]
-      · have hba : (b == a) = false := beq_eq_false_iff_ne.mpr hb
-        simp only [hba, Bool.false_eq_true, ite_false, total]
-        rw [ih (List.mem_of_ne_of_mem (Ne.symm hb) h)]
-        omega
-
-/-- A member and a member of the rest count separately, even if they are equal. -/
-private theorem add_le_total_erase {α : Type} [BEq α] [LawfulBEq α] (w : α → Nat) {l : List α}
-    {a b : α} (ha : a ∈ l) (hb : b ∈ l.erase a) : w a + w b ≤ total w l := by
-  rw [total_erase w ha]
-  have := le_total w hb
-  omega
-
-/-- The ends of the link `e` at `v`. -/
-private def ends (e : Edge n) (v : Fin n) : Nat :=
-  (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)
-
-/-- Whether the link `l` concludes at `v`. -/
-private def heads (l : BinaryLink n) (v : Fin n) : Nat :=
-  if l.principal = v then 1 else 0
-
-private theorem foldl_ends (es : List (Edge n)) (v : Fin n) (k : Nat) :
-    es.foldl (fun k e => k + (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)) k =
-      k + total (fun e => ends e v) es := by
-  induction es generalizing k with
-  | nil => rfl
-  | cons e es ih =>
-      rw [List.foldl_cons, ih]
-      simp only [total, ends]
-      omega
-
-private theorem length_filter_heads (ls : List (BinaryLink n)) (v : Fin n) :
-    (ls.filter (fun l => l.principal == v)).length = total (fun l => heads l v) ls := by
-  induction ls with
-  | nil => rfl
-  | cons l ls ih =>
-      by_cases h : l.principal = v
-      · simp [h, total, heads, ih]
-        omega
-      · simp [h, total, heads, ih]
-
-private theorem introCount_ge (p : ProofStructure n) (v : Fin n) :
-    total (fun e => ends e v) p.axioms + total (fun l => heads l v) p.tensors +
-      total (fun l => heads l v) p.pars = p.introCount v := by
-  unfold ProofStructure.introCount
-  rw [foldl_ends, length_filter_heads, length_filter_heads, Nat.zero_add]
-
-private theorem useCount_ge (p : ProofStructure n) (v : Fin n) :
-    total (fun e => ends e v) p.cuts ≤ p.useCount v := by
-  unfold ProofStructure.useCount
-  rw [foldl_ends (p.cuts) v 0, Nat.zero_add]
-  omega
-
-private theorem ends_left {e : Edge n} {a b : Fin n} (h : e = (a, b) ∨ e = (b, a)) :
-    1 ≤ ends e a := by
-  rcases h with rfl | rfl <;> simp [ends]
-
-private theorem ends_right {e : Edge n} {a b : Fin n} (h : e = (a, b) ∨ e = (b, a)) :
-    1 ≤ ends e b := by
-  rcases h with rfl | rfl <;> simp [ends]
-
-private theorem ends_eq_zero {e : Edge n} {w : Fin n} (h : ends e w = 0) : e.1 ≠ w ∧ e.2 ≠ w := by
-  unfold ends at h
-  constructor
-  · intro h₁
-    simp [h₁] at h
-  · intro h₂
-    simp [h₂] at h
-
-end Counting
-
 /-! ## An ax/cut redex -/
 
 section Redex
 
-variable {p : ProofStructure n} {x u y v : Fin n}
+open ProofStructure (counts_of_live endCount introCount_eq_sum ne_of_endCount_eq_zero
+  one_le_endCount_left one_le_endCount_right principalCount principalCount_of_eq useCount_eq_sum)
 
-/-- The link of a list with ends `a` and `b`, in either order, and the list without it. -/
-theorem eraseUndirectedEdge_spec {es : List (Edge n)} {a b : Fin n}
-    (h : ProofStructure.hasUndirectedEdge es a b = true) :
-    ∃ e ∈ es, (e = (a, b) ∨ e = (b, a)) ∧ ProofStructure.eraseUndirectedEdge es a b = es.erase e := by
-  unfold ProofStructure.eraseUndirectedEdge
-  by_cases hab : (a, b) ∈ es
-  · exact ⟨(a, b), hab, Or.inl rfl, by simp [hab]⟩
-  · have hba : (b, a) ∈ es := by
-      unfold ProofStructure.hasUndirectedEdge at h
-      simpa [hab] using h
-    exact ⟨(b, a), hba, Or.inr rfl, by simp [hab]⟩
+variable {p : ProofStructure n} {x u y v : Fin n}
 
 /-- **An ax/cut redex**, as its links are stored: the axioms `e₁ = Ax(x, u)` and
 `e₂ = Ax(y, v)` and the cut `e₃ = (x, y)`, each in either orientation, and the lists of
@@ -831,20 +718,15 @@ private theorem cut_live (hwf : p.WellFormed = true) {e : Edge n} (he : e ∈ p.
   let h := ((ProofStructure.wellFormed_iff p).mp hwf).2.2.2.1 e he
   ⟨h.1, h.2.1⟩
 
-/-- Def 4.1's counts at a live position. -/
-private theorem counts (hwf : p.WellFormed = true) {w : Fin n} (hw : w ∈ p.live) :
-    p.introCount w = 1 ∧ p.useCount w ≤ 1 :=
-  ((ProofStructure.wellFormed_iff p).mp hwf).2.2.2.2 w hw
-
 /-- **The two ends of a cut differ** in a well-formed structure. -/
 theorem cut_ends_ne (hwf : p.WellFormed = true) {e : Edge n} (he : e ∈ p.cuts) : e.1 ≠ e.2 := by
   intro h
   have hl := (cut_live hwf he).1
-  have hu := (counts hwf hl).2
-  have h₁ := le_total (fun e' => ends e' e.1) he
-  have h₂ := useCount_ge p e.1
-  have h₃ : ends e e.1 = 2 := by
-    simp [ends, h]
+  have hu := (counts_of_live hwf hl).2
+  have h₁ := le_sum_map_of_mem (endCount e.1) he
+  have h₂ := useCount_eq_sum p e.1
+  have h₃ : endCount e.1 e = 2 := by
+    simp [endCount, h]
   omega
 
 /-- **The redex exists**, given the step's hypotheses. -/
@@ -864,11 +746,7 @@ theorem AxiomCutRedex.exists (hwf : p.WellFormed = true)
   have hne : e₂' ≠ e₁ := by
     rintro rfl
     rcases ho₂' with rfl | rfl <;> rcases ho₁ with h | h <;> injection h <;> simp_all
-  have hRight' : ProofStructure.hasUndirectedEdge (p.axioms.erase e₁) y v = true := by
-    unfold ProofStructure.hasUndirectedEdge
-    rcases ho₂' with rfl | rfl
-    · simp [(List.mem_erase_of_ne hne).mpr h₂']
-    · simp [(List.mem_erase_of_ne hne).mpr h₂']
+  have hRight' := hasUndirectedEdge_of_mem ((List.mem_erase_of_ne hne).mpr h₂') ho₂'
   obtain ⟨e₂, h₂, ho₂, hc₂⟩ := eraseUndirectedEdge_spec hRight'
   refine ⟨⟨e₁, e₂, e₃, h₁, h₂, h₃, ho₁, ho₂, ho₃, ?_, hc₃⟩⟩
   show ProofStructure.eraseUndirectedEdge (ProofStructure.eraseUndirectedEdge p.axioms x u) y v ++
@@ -902,34 +780,34 @@ theorem x_ne_y : x ≠ y := by
   · exact Ne.symm this
 
 include hwf r in
-private theorem axioms_x : total (fun e => ends e x) p.axioms ≤ 1 := by
-  have h := introCount_ge p x
-  have := (counts hwf (r.x_live hwf)).1
+private theorem axioms_x : (p.axioms.map (endCount x)).sum ≤ 1 := by
+  have h := introCount_eq_sum p x
+  have := (counts_of_live hwf (r.x_live hwf)).1
   omega
 
 include hwf r in
-private theorem axioms_y : total (fun e => ends e y) p.axioms ≤ 1 := by
-  have h := introCount_ge p y
-  have := (counts hwf (r.y_live hwf)).1
+private theorem axioms_y : (p.axioms.map (endCount y)).sum ≤ 1 := by
+  have h := introCount_eq_sum p y
+  have := (counts_of_live hwf (r.y_live hwf)).1
   omega
 
 include hwf r in
 /-- **No other axiom has `x` as an end.** -/
 theorem not_x_of_mem {e : Edge n} (he : e ∈ p.axioms.erase r.e₁) : e.1 ≠ x ∧ e.2 ≠ x := by
-  have h₁ := add_le_total_erase (fun e => ends e x) r.mem₁ he
-  have h₂ := ends_left r.or₁
+  have h₁ := add_le_sum_map_of_mem_erase (endCount x) r.mem₁ he
+  have h₂ := one_le_endCount_left r.or₁
   have h₃ := r.axioms_x hwf
-  exact ends_eq_zero (by omega)
+  exact ne_of_endCount_eq_zero (by omega)
 
 include hwf r in
 /-- **No axiom but the two of the redex has `y` as an end.** -/
 theorem not_y_of_mem {e : Edge n} (he : e ∈ (p.axioms.erase r.e₁).erase r.e₂) :
     e.1 ≠ y ∧ e.2 ≠ y := by
-  have h₀ := total_erase (fun e => ends e y) r.mem₁
-  have h₁ := add_le_total_erase (fun e => ends e y) r.mem₂ he
-  have h₂ := ends_left r.or₂
+  have h₀ := sum_map_erase (endCount y) r.mem₁
+  have h₁ := add_le_sum_map_of_mem_erase (endCount y) r.mem₂ he
+  have h₂ := one_le_endCount_left r.or₂
   have h₃ := r.axioms_y hwf
-  exact ends_eq_zero (by omega)
+  exact ne_of_endCount_eq_zero (by omega)
 
 include hwf r in
 /-- **The other axioms avoid both ends of the cut.** -/
@@ -943,25 +821,25 @@ include hwf r in
 /-- `u` is neither end of the cut. -/
 theorem u_ne_x : u ≠ x := by
   rintro rfl
-  have h₂ : ends r.e₁ u = 2 := by rcases r.or₁ with h | h <;> rw [h] <;> simp [ends]
-  have h₁ := le_total (fun e => ends e u) r.mem₁
+  have h₂ : endCount u r.e₁ = 2 := by rcases r.or₁ with h | h <;> rw [h] <;> simp [endCount]
+  have h₁ := le_sum_map_of_mem (endCount u) r.mem₁
   have h₃ := r.axioms_x hwf
   omega
 
 include hwf r in
 theorem v_ne_x : v ≠ x := by
   rintro rfl
-  have h₁ := add_le_total_erase (fun e => ends e v) r.mem₁ r.mem₂
-  have h₂ := ends_left r.or₁
-  have h₃ := ends_right r.or₂
+  have h₁ := add_le_sum_map_of_mem_erase (endCount v) r.mem₁ r.mem₂
+  have h₂ := one_le_endCount_left r.or₁
+  have h₃ := one_le_endCount_right r.or₂
   have h₄ := r.axioms_x hwf
   omega
 
 include hwf r in
 theorem v_ne_y : v ≠ y := by
   rintro rfl
-  have h₂ : ends r.e₂ v = 2 := by rcases r.or₂ with h | h <;> rw [h] <;> simp [ends]
-  have h₁ := le_total (fun e => ends e v) (List.mem_of_mem_erase r.mem₂)
+  have h₂ : endCount v r.e₂ = 2 := by rcases r.or₂ with h | h <;> rw [h] <;> simp [endCount]
+  have h₁ := le_sum_map_of_mem (endCount v) (List.mem_of_mem_erase r.mem₂)
   have h₃ := r.axioms_y hwf
   omega
 
@@ -969,37 +847,37 @@ include hwf r in
 /-- **No other cut has an end of this one.** -/
 theorem cut_not_xy {e : Edge n} (he : e ∈ p.cuts.erase r.e₃) :
     e.1 ≠ x ∧ e.2 ≠ x ∧ e.1 ≠ y ∧ e.2 ≠ y := by
-  have hx₁ := add_le_total_erase (fun e => ends e x) r.mem₃ he
-  have hx₂ := ends_left r.or₃
-  have hx₃ := useCount_ge p x
-  have hx₄ := (counts hwf (r.x_live hwf)).2
-  have hy₁ := add_le_total_erase (fun e => ends e y) r.mem₃ he
-  have hy₂ := ends_right r.or₃
-  have hy₃ := useCount_ge p y
-  have hy₄ := (counts hwf (r.y_live hwf)).2
-  have hx := ends_eq_zero (e := e) (w := x) (by omega)
-  have hy := ends_eq_zero (e := e) (w := y) (by omega)
+  have hx₁ := add_le_sum_map_of_mem_erase (endCount x) r.mem₃ he
+  have hx₂ := one_le_endCount_left r.or₃
+  have hx₃ := useCount_eq_sum p x
+  have hx₄ := (counts_of_live hwf (r.x_live hwf)).2
+  have hy₁ := add_le_sum_map_of_mem_erase (endCount y) r.mem₃ he
+  have hy₂ := one_le_endCount_right r.or₃
+  have hy₃ := useCount_eq_sum p y
+  have hy₄ := (counts_of_live hwf (r.y_live hwf)).2
+  have hx := ne_of_endCount_eq_zero (e := e) (v := x) (by omega)
+  have hy := ne_of_endCount_eq_zero (e := e) (v := y) (by omega)
   exact ⟨hx.1, hx.2, hy.1, hy.2⟩
 
 include hwf r in
 /-- **No tensor or par link concludes at an end of the cut**: both are atoms. -/
 theorem not_principal {l : BinaryLink n} (hl : l ∈ p.tensors ++ p.pars) :
     l.principal ≠ x ∧ l.principal ≠ y := by
-  have key : ∀ w, w ∈ p.live → 1 ≤ total (fun e => ends e w) p.axioms → l.principal ≠ w := by
+  have key : ∀ w, w ∈ p.live → 1 ≤ (p.axioms.map (endCount w)).sum → l.principal ≠ w := by
     intro w hw ha hpw
-    have h := introCount_ge p w
-    have hc := (counts hwf hw).1
+    have h := introCount_eq_sum p w
+    have hc := (counts_of_live hwf hw).1
     rcases List.mem_append.mp hl with ht | hp'
-    · have := le_total (fun l => heads l w) ht
-      have hh : heads l w = 1 := by simp [heads, hpw]
+    · have := le_sum_map_of_mem (principalCount w) ht
+      have hh := principalCount_of_eq hpw
       omega
-    · have := le_total (fun l => heads l w) hp'
-      have hh : heads l w = 1 := by simp [heads, hpw]
+    · have := le_sum_map_of_mem (principalCount w) hp'
+      have hh := principalCount_of_eq hpw
       omega
   refine ⟨key x (r.x_live hwf) ?_, key y (r.y_live hwf) ?_⟩
-  · exact Nat.le_trans (ends_left r.or₁) (le_total (fun e => ends e x) r.mem₁)
-  · exact Nat.le_trans (ends_left r.or₂)
-      (le_total (fun e => ends e y) (List.mem_of_mem_erase r.mem₂))
+  · exact Nat.le_trans (one_le_endCount_left r.or₁) (le_sum_map_of_mem (endCount x) r.mem₁)
+  · exact Nat.le_trans (one_le_endCount_left r.or₂)
+      (le_sum_map_of_mem (endCount y) (List.mem_of_mem_erase r.mem₂))
 
 end AxiomCutRedex
 
