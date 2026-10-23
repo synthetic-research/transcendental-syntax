@@ -49,8 +49,8 @@ axiom bullet's star is removed, and every conclusion star is kept). Instance (i)
 stated for `T` itself, with no renaming; the renamed test appears only in its proof. The
 renaming of roots enters a statement only where `T` is compared with the structure's test:
 their classes correspond one to one (#224), while their entries correspond up to the renaming
-(#217). Not here: `⊥^R`; structures with cuts; and Prop 5.9 itself, whose other half is Cor
-4.32 (§4.3's Thm 4.31), not formalised.
+(#217). Not here: structures with cuts. `⊥^R`'s transfer and Prop 5.9 itself, with #240's Cor
+4.32, are in `LogicalCorrectness`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

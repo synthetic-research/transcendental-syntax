@@ -69,6 +69,7 @@ import Calibration.TestMembershipExamples
 import Calibration.ProofStructureTestUnionExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
+import Calibration.LogicalCorrectnessExamples
 import Calibration.ThesisUpdateRepeatedPath
 import Calibration.TreeComponentsExamples
 import Calibration.PartialExecutionTreesExamples

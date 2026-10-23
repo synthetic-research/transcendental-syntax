@@ -71,9 +71,9 @@ that renaming (#135, the note's first reading point). That is enough for `⊥^fi
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, for cut-free
 well-formed proof-structures, well typed with their conclusions labelled by `Γ`, with
 `SequentTests`' reading of Def 5.4 (only the axiom bullet's star is rejected). Equality is of
-sets of entries. Not here: `⊥^R`, whose `Roots` would need the same renaming on both sides;
-the readings that count classes; Prop 5.9 itself, whose other half is Cor 4.32 (§4.3's
-Thm 4.31), not formalised; and structures with cuts.
+sets of entries. Not here: `⊥^R`, whose `Roots` need the same renaming on both sides, and
+Prop 5.9 itself, both in `LogicalCorrectness`; the readings that count classes; and structures
+with cuts.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
