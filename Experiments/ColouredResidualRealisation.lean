@@ -25,7 +25,7 @@ The certificate is NOT asserted to follow from Eng's ordinary
 colour-erased 2022 correctness or from the thesis §49.37 definition.
 -/
 
-namespace TranscendentalSyntax.SourceStellar
+namespace TranscendentalSyntax.SourceStellar.ColouredResidualRealisation
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
@@ -74,7 +74,7 @@ def DiagramOver.ColouredResidualCertificate.toResidualEdgeRealisation
     {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
     {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
-    (c : δ.ColouredResidualCertificate e₀ indices Φ') :
+    (c : DiagramOver.ColouredResidualCertificate δ e₀ indices Φ') :
     δ.ResidualEdgeRealisation e₀ indices Φ' where
   vertexLabel := c.vertexLabel
   vertexDefined := c.vertexDefined
@@ -96,7 +96,7 @@ def DiagramOver.ColouredResidualCertificate.toPresentedDiagram
     {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
     {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
-    (c : δ.ColouredResidualCertificate e₀ indices Φ')
+    (c : DiagramOver.ColouredResidualCertificate δ e₀ indices Φ')
     (hi : DiagramRayInjective δ) :
     PresentedDiagram Φ' A :=
   c.toResidualEdgeRealisation.toPresentedDiagram hi
@@ -108,9 +108,9 @@ def DiagramOver.ColouredResidualCertificate.toDiagramOver
     {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
     {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
-    (c : δ.ColouredResidualCertificate e₀ indices Φ')
+    (c : DiagramOver.ColouredResidualCertificate δ e₀ indices Φ')
     (hi : DiagramRayInjective δ) :
     DiagramOver (quotientOfRaw Φ') A :=
   c.toResidualEdgeRealisation.toDiagramOver hi
 
-end TranscendentalSyntax.SourceStellar
+end TranscendentalSyntax.SourceStellar.ColouredResidualRealisation

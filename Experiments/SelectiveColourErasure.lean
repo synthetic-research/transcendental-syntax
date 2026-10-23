@@ -16,7 +16,7 @@ diagnostic, NOT a claim that Girard or Eng used this definition and
 NOT an implementation of stellar fusion.
 -/
 
-namespace TranscendentalSyntax.SourceStellar.Term
+namespace TranscendentalSyntax.SourceStellar.SelectiveColourErasure.Term
 
 /-- Erase only the selected term's outermost constructor polarity.
     The internal subterms are not recursively changed. -/
@@ -29,15 +29,15 @@ def eraseOuter {σ : Signature} : Term σ → Term σ
 theorem eraseOuter_eq_underlying_of_neutral_args
     {σ : Signature} (head : Head σ)
     (args : Fin head.arity → Term σ)
-    (hargs : ∀ i, underlying (args i) = args i) :
+    (hargs : ∀ i, Term.underlying (args i) = args i) :
     eraseOuter (.app head args) =
-      underlying (.app head args) := by
+      Term.underlying (.app head args) := by
   change
     Term.app (.plain head.underlying) args =
       Term.app (.plain head.underlying)
-        (fun i => underlying (args i))
+        (fun i => Term.underlying (args i))
   apply congrArg (Term.app (.plain head.underlying))
   funext i
   exact (hargs i).symm
 
-end TranscendentalSyntax.SourceStellar.Term
+end TranscendentalSyntax.SourceStellar.SelectiveColourErasure.Term

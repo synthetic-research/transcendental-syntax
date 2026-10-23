@@ -73,7 +73,7 @@ theorem each_occurrence_is_alpha :
       reified (1 : Fin 2) = renameRawStar ρ template) := by
   constructor
   · exact ⟨VariablePermutation.identity, by
-      rw [identity_reification_first, renameRawStar_identity]⟩
+      rw [identity_reification_first, Paper2022AlphaDescent.renameRawStar_identity]⟩
   · exact ⟨swapPermutation, identity_reification_second⟩
 
 /-- Inspect the first ray of a nonempty raw star, with a dummy

@@ -57,21 +57,21 @@ private def activeF : Nat → Bool
 /-- Two otherwise different candidate erasures happen to coincide
     *on this particular input*. They are not extensionally equal. -/
 theorem stage_agrees_outer_on_selected_left :
-    Term.eraseActive activeF negativeF =
-      Term.eraseOuter negativeF := by
+    ActiveColourErasure.Term.eraseActive activeF negativeF =
+      SelectiveColourErasure.Term.eraseOuter negativeF := by
   rfl
 
 theorem stage_agrees_outer_on_selected_right :
-    Term.eraseActive activeF positiveF =
-      Term.eraseOuter positiveF := by
+    ActiveColourErasure.Term.eraseActive activeF positiveF =
+      SelectiveColourErasure.Term.eraseOuter positiveF := by
   rfl
 
 /-- An active-±f first stage admits an ordinary equation solution
     which preserves the +g subterm. This matches thesis §49.50's
     *example*, but is not the thesis's published §49.27 operation. -/
 theorem active_f_stage_unifies :
-    Term.subst θRight (Term.eraseActive activeF negativeF) =
-      Term.subst θRight (Term.eraseActive activeF positiveF) := by
+    Term.subst θRight (ActiveColourErasure.Term.eraseActive activeF negativeF) =
+      Term.subst θRight (ActiveColourErasure.Term.eraseActive activeF positiveF) := by
   rfl
 
 /-- A source-opposite dual pair can carry *opposite* inactive internal
@@ -92,10 +92,11 @@ theorem opposite_duality_of_internally_opposite_pair :
     without an additional matching rule. -/
 theorem active_f_stage_rejects_source_dual
     (θ : Nat → Term σ) :
-    Term.subst θ (Term.eraseActive activeF negativeF) ≠
-      Term.subst θ (Term.eraseActive activeF positiveFOfNegativeG) := by
+    Term.subst θ (ActiveColourErasure.Term.eraseActive activeF negativeF) ≠
+      Term.subst θ (ActiveColourErasure.Term.eraseActive activeF positiveFOfNegativeG) := by
   intro h
-  simp [Term.subst, Term.eraseActive, Head.eraseActive, activeF,
+  simp [Term.subst, ActiveColourErasure.Term.eraseActive,
+    ActiveColourErasure.Head.eraseActive, activeF,
     negativeF, positiveFOfNegativeG, positiveG, negativeG] at h
   have hh := congrFun h (0 : Fin 1)
   simp at hh
@@ -109,8 +110,8 @@ private def positiveFOfPositiveG : Term σ :=
 
 /-- Stage-projected syntactic equality succeeds on these terms. -/
 theorem active_f_stage_accepts_source_nondual :
-    Term.eraseActive activeF negativeF =
-      Term.eraseActive activeF positiveFOfPositiveG := by
+    ActiveColourErasure.Term.eraseActive activeF negativeF =
+      ActiveColourErasure.Term.eraseActive activeF positiveFOfPositiveG := by
   rfl
 
 /-- The published 2022 opposite-normalised equation has no solution
@@ -136,14 +137,14 @@ private def activeG : Nat → Bool
     full colour erasure, irrespective of projection order. No result
     about unification-driven interaction order follows. -/
 theorem active_f_then_g_fully_erased :
-    Term.eraseActive activeG
-      (Term.eraseActive activeF negativeF) =
+    ActiveColourErasure.Term.eraseActive activeG
+      (ActiveColourErasure.Term.eraseActive activeF negativeF) =
       Term.underlying negativeF := by
   rfl
 
 theorem active_g_then_f_fully_erased :
-    Term.eraseActive activeF
-      (Term.eraseActive activeG negativeF) =
+    ActiveColourErasure.Term.eraseActive activeF
+      (ActiveColourErasure.Term.eraseActive activeG negativeF) =
       Term.underlying negativeF := by
   rfl
 
@@ -151,8 +152,8 @@ theorem active_g_then_f_fully_erased :
     ordinary equality with positive g still present in the argument.
     This deliberately differs from the thesis §49.27 full erasure. -/
 theorem selective_erasure_unifies :
-    Term.subst θRight (Term.eraseOuter negativeF) =
-      Term.subst θRight (Term.eraseOuter positiveF) := by
+    Term.subst θRight (SelectiveColourErasure.Term.eraseOuter negativeF) =
+      Term.subst θRight (SelectiveColourErasure.Term.eraseOuter positiveF) := by
   rfl
 
 /-- The free neutral ray becomes the positive internally coloured
