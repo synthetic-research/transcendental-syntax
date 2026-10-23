@@ -44,8 +44,13 @@ hypothesis:
   (`ProofStructure.test_vehicle_oneEntry_iff_of_wellFormed`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, for
-well-formed cut-free proof-structures, the setting of Prop 5.7 and Prop 5.9. The
-identity is of sets of entries. Not here: Prop 5.9's other instance, Def 5.4's tests
+well-formed cut-free proof-structures; Prop 5.7 and Prop 5.9 concern cut-free ones.
+The statements are conditional on the test and the vehicle being constructed
+(`test? choices = some Φ`, `testVehicle? = some Ψ`), which needs every atom to have
+an address: `WellFormed` alone does not ensure that, since Def 4.1 does not exclude
+directed cycles of tensor and par links. `WellFormed` is Def 4.1's structural
+premise only; no proof-net correctness (`CorrectMLL`, `CorrectMIX`) or typing is
+assumed or concluded. The identity is of sets of entries. Not here: Prop 5.9's other instance, Def 5.4's tests
 of a sequent with Prop 5.7's adapters; ⊥_R, which also involves `Roots`; multiplicities;
 and structures with cuts, whose cut stars `[−c.p_u(X), −c.p_w(X)]` are not linked to the
 test's rays by renamings.
