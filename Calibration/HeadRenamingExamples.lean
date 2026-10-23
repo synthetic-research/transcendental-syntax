@@ -28,7 +28,9 @@ signature has the unary colour `c` (`0`) and the plain unary symbols `r` (`1`) a
   its entry is `[f(X)]` (`linkClass_entry`, #209's lemma): the execution of `Φ_f` has exactly
   the entry `[f(X)]` (`entries_eq`). From `Φ_r`'s computed entry alone, the transport gives
   `Φ_{r′}` the entry `[r′(X)]`, which is what the direct computation gives
-  (`entries_swap_agrees`).
+  (`entries_swap_agrees`). `entries_two_paths` puts the two paths side by side: the
+  transported characterisation, the direct one, and the equality of the image under `μ`
+  of `Φ_r`'s entries with the directly computed set.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. Entries
 are stars up to α and reindexing (`UnorderedAlphaStar`).
@@ -515,5 +517,30 @@ theorem entries_swap_agrees
     exact mapHeads_rX
   · rintro rfl
     exact ⟨_, by rw [entries_eq 1 hMGU], mapHeads_rX⟩
+
+/-- **The two paths to the entries of `Φ_{r′}`, side by side** (#219's review). Through
+the transport from `Φ_r`'s computed entries (`entries_swap`, `entries_eq 1`), `Φ_{r′}` has
+exactly the entry `[r′(X)]`; computed directly (`entries_eq 2`), it has exactly the entry
+`[r′(X)]`; and the image under `μ` of `Φ_r`'s entries, computed from `entries_eq 1` alone,
+is the directly computed set. -/
+theorem entries_two_paths
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    (∀ s, rayInjectiveExecutionEntries hMGU (Φ 2) Sel s ↔
+        s = Quotient.mk _ ⟨1, fun _ => sym 2 (.var 0)⟩) ∧
+      rayInjectiveExecutionEntries hMGU (Φ 2) Sel =
+        (fun s => s = Quotient.mk _ ⟨1, fun _ => sym 2 (.var 0)⟩) ∧
+      (fun s => ∃ t, rayInjectiveExecutionEntries hMGU (Φ 1) Sel t ∧
+          UnorderedAlphaStar.mapHeads swap t = s) =
+        rayInjectiveExecutionEntries hMGU (Φ 2) Sel := by
+  refine ⟨entries_swap_agrees hMGU, entries_eq 2 hMGU, ?_⟩
+  rw [entries_eq 1 hMGU, entries_eq 2 hMGU]
+  funext s
+  apply propext
+  constructor
+  · rintro ⟨t, ht, rfl⟩
+    rw [ht]
+    exact mapHeads_rX
+  · rintro rfl
+    exact ⟨_, rfl, mapHeads_rX⟩
 
 end TranscendentalSyntax.SourceStellar.HeadRenamingExamples

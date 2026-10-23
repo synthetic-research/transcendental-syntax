@@ -17,7 +17,10 @@ chooses.
 - **Each step is the climb's, reversed** (`ProofStructure.parent?_premise`,
   `ProofStructure.parent?_ascend`): a premise is the source of at most one link, so its
   parent is the conclusion of the link it was reached through, on the side it was
-  reached by.
+  reached by. Conversely, with no hypothesis, what `parent?` returns is the conclusion of a
+  link with the position as its premise on the side returned
+  (`ProofStructure.parent?_eq_some`, moved here from `SequentTests` (#216) as the one copy
+  of that lemma).
 - **No position is visited twice from a root** (`ProofStructure.ascend_ne`): a repeat
   would make the position before it, and so the root itself, a premise. So the walk
   stops within `n` steps (`ProofStructure.exists_stop`), at a live position that no
@@ -218,6 +221,29 @@ theorem parent?_premise {p : ProofStructure n} (hwf : p.WellFormed = true) {l : 
           have := le_total (fun l'' => premises l'' (l'.premise .right)) hl
           omega
         simp [BinaryLink.premise, hne]
+
+/-- The tensor or par link of which `v` is a premise, as `parent?` finds it: its conclusion
+is the parent, and `v` is its premise on the side found. -/
+theorem parent?_eq_some {p : ProofStructure n} {v w : Fin n} {b : Branch}
+    (h : p.parent? v = some (w, b)) :
+    ∃ l ∈ p.tensors ++ p.pars, l.principal = w ∧ l.premise b = v := by
+  unfold parent? at h
+  cases hf : (p.tensors ++ p.pars).find? (fun l => l.left == v || l.right == v) with
+  | none => simp [hf] at h
+  | some l =>
+      simp only [hf, Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨hw, hb⟩ := h
+      refine ⟨l, List.mem_of_find?_eq_some hf, hw, ?_⟩
+      have hp := List.find?_some hf
+      by_cases hl : l.left = v
+      · simp only [hl, beq_self_eq_true, ite_true] at hb
+        subst hb
+        exact hl
+      · have hr : l.right = v := by simpa [hl] using hp
+        have hlb : (l.left == v) = false := by simpa using hl
+        simp only [hlb, Bool.false_eq_true, ite_false] at hb
+        subst hb
+        exact hr
 
 /-- A cut premise is a **root**: the premise of no tensor or par link. -/
 theorem parent?_eq_none_of_mem_cuts {p : ProofStructure n} (hwf : p.WellFormed = true)

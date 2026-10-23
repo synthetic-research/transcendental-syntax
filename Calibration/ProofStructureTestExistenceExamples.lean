@@ -14,9 +14,10 @@ none computed.
   `+t.Φ^ax_S`, its computational content, its adapters, and its test for each switching.
 - **Every switching of the structure comes from one of the sequent**
   (`parAxiom_switching`).
-- **ES2022 Prop 5.7, up to the renaming of roots, as quantified** (`parAxiom_prop_5_7`): for each
-  switching, a switching of `⊢ X⊥ ⅋ X`, the test and the adapters, adapters for the vehicle
-  beside the sequent's test, whose executions' entries correspond by `μ`.
+- **ES2022 Prop 5.7's existential form, restricted to well-typed cut-free structures and up
+  to the renaming of roots** (`parAxiom_prop_5_7`): for each switching, a switching of
+  `⊢ X⊥ ⅋ X`, the test and the adapters, adapters for the vehicle beside the sequent's test,
+  whose executions' entries correspond by `μ`.
 - **Lemma 5.2 in Prop 5.9's instance (i)** (`parAxiom_instance_i`): for every switching `ϕ` of
   the sequent, the identity of entries, and `⊥^fin` and `⊥^1` against the vehicle carried to
   the execution and to the structure's test.
@@ -45,10 +46,11 @@ theorem parAxiom_switching (b : Bool) : ∃ ϕ : SequentVertex → Bool, parAxio
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
-/-- **ES2022 Prop 5.7 for `⊢ X⊥ ⅋ X`, up to the renaming of roots, as quantified**: for each
-switching of the structure, a switching `ϕ` of the sequent that gives it, the test, the adapters
-and the vehicle, the adapters being adapters for the vehicle beside `Test(⊢ X⊥ ⅋ X)^ϕ`, and the
-entries of `Ex(Test(⊢ X⊥ ⅋ X)^ϕ ⊎ Φ)` those of `Ex(Φ_S^{test(ϕ)})` renamed. -/
+/-- **ES2022 Prop 5.7's existential form, restricted to well-typed cut-free structures and up
+to the renaming of roots, for `⊢ X⊥ ⅋ X`**: for each switching of the structure, a switching
+`ϕ` of the sequent that gives it, the test, the adapters and the vehicle, the adapters being
+adapters for the vehicle beside `Test(⊢ X⊥ ⅋ X)^ϕ`, and the entries of
+`Ex(Test(⊢ X⊥ ⅋ X)^ϕ ⊎ Φ)` those of `Ex(Φ_S^{test(ϕ)})` renamed. -/
 theorem parAxiom_prop_5_7 (b : Bool) :
     ∃ (ϕ : SequentVertex → Bool) (R A V : RawConstellation signature),
       parAxiom.switchingOf ϕ = [b] ∧ parAxiom.test? [b] = some R ∧ parAxiom.adapters? = some A ∧

@@ -12,7 +12,7 @@ This PR establishes an independent **negative calibration** of that naive demand
 
 ## Source diagram and two principal witnesses
 
-`RepeatedOccurrenceFreeRays.lean` already supplies an actual **connected, ray-injective, correct2022 source diagram** with two graph edges and three vertices. `Paper2022TwoStepRepeatedFixture.lean` independently verifies it is `ObjectivePrefixOnly`.
+`RepeatedOccurrenceFreeRays.lean` already supplies an actual **connected, ray-injective, correct2022 source diagram** with two graph edges and three vertices. `TwoStepRepeatedFixture.lean` (formerly `Paper2022TwoStepRepeatedFixture.lean`) independently verifies it is `ObjectivePrefixOnly`.
 
 The graph has two distinct copies of the SAME leaf source-star template and one hub. It has the following fully erased equation constraints (source signatures include coloured opposite unary g heads; their linked equations erase colours):
 
