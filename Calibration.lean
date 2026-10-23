@@ -15,10 +15,12 @@ import Calibration.ForestImmersion
 import Calibration.HyperexecutionSelectionGate
 import Calibration.InfiniteAcyclic
 import Calibration.MatchableVsExecutable
+import Calibration.MatchingExamples
 import Calibration.MultiplicityCounterexample
 import Calibration.OneEdgeSubjectiveDiagram
 import Calibration.OneVariableExamples
 import Calibration.OpenVariablePrincipalRepresentativeFixture
+import Calibration.OrientedTreeExamples
 import Calibration.OrthogonalityExamples
 import Calibration.OccurrenceSpecialisationFixture
 import Calibration.TwoStepRepeatedFixture

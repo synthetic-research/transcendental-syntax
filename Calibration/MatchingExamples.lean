@@ -1,0 +1,904 @@
+import TranscendentalSyntax.ExecutionMatching
+import TranscendentalSyntax.PartialExecutionTreeComponents
+
+/-!
+# Entries when links instantiate variables
+
+Calibrations of `ExecutionMatching` (#135, T5).
+
+- **#209's regression,** `Φ = [+c(f(X)), d(X)] + [−c(Y), e(Y)]` with `{±c}`. Its one link
+  matches `−c(Y)` against `+c(f(X))`, putting `f(X)` for `Y`
+  (`instantiating_matchingLinked`). So its links are not equal, nor renamings
+  (`instantiating_not_equalLinked`, `instantiating_not_renamingLinked`), and neither
+  #209's lemma nor #202's correctness applies. The assignment of `X` to the first star
+  and `f(X)` to the second solves the links (`instantiating_linksSolvedBy`), so the
+  class of the whole constellation is correct (`instantiatingClass`). Its entry is
+  `[d(X), e(f(X))]` (`instantiating_entry`). That is not the star of its free rays,
+  `[d(X), e(X)]` (`instantiating_entry_ne_freeRays`), which #209's lemma would give, nor
+  `[d(X), e(Y)]` (`instantiating_entry_ne_separate`). This proves the hand computation
+  in #209's header.
+- **A star between two others,** `Φ = [a(X), +c(p(g₁(X)))] + [−c(p(X)), −c(q(X))] +
+  [+c(q(g₂(X))), b(X)]` with `{±c}`, for plain symbols `g₁` and `g₂`. Its links are
+  matchings that put `g₁(X)` and `g₂(X)` for the middle star's variable
+  (`cut_matchingLinked`), and its component is a tree (`cut_treeComponent`, by #207's
+  criterion).
+  - **A cut star,** with `g` on both sides: the shape of a test's cut star between two
+    of the test's links. The links pass through the cut star (`cutStar_cutMatched`), and
+    are not equal (`cutStar_not_equalLinked`). The entry of the whole constellation's
+    class is `[a(X), b(X)]` (`cutStar_entry`), the star of its free rays. Every class's
+    entry is the star of its own free rays (`cutStar_entries`), since every ray of the
+    cut star is linkable (`cut_linkable`).
+  - **Two different symbols**, as `f` and `g`: no assignment solves the links
+    (`mismatch_not_linksSolvedBy`). So matching links on a tree component need not have
+    a solving assignment: both matchings instantiate the middle star, from its two
+    sides. The propagation from a root that the module header proposes, with every
+    matching instantiating the end farther from the root, is one sufficient strategy; this
+    example does not show that the orientation is necessary.
+
+Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`.
+-/
+
+namespace TranscendentalSyntax.SourceStellar.MatchingExamples
+
+/-- Unary symbols: the colour `c` (`0`), and the plain `f` (`1`), `d` (`2`), `e` (`3`),
+`g` (`4`), `p` (`5`), `q` (`6`), `a` (`7`) and `b` (`8`). -/
+def σ : Signature where
+  arity := fun _ => 1
+  colourable := fun f => f = 0
+
+/-- The selection `{±c}`. -/
+def Sel : Bool → Nat → Prop := fun _ f => f = 0
+
+/-- The variable `X`. -/
+def X : Term σ := .var 0
+
+/-- A plain symbol applied to a term. -/
+def sym (f : Nat) (t : Term σ) : Term σ := .app (.plain f) (fun _ => t)
+
+/-- `±c(t)`. -/
+def col (pos : Bool) (t : Term σ) : Term σ := .app (.colour pos 0 rfl) (fun _ => t)
+
+/-! ## Stars of two rays -/
+
+section Pairs
+
+/-- `N` stars of two rays each: `ray i 0` and `ray i 1` at the star `i`. -/
+def pairs (N : Nat) (ray : Nat → Nat → Term σ) : RawConstellation σ :=
+  fun i => if i < N then some ⟨2, fun j => ray i j.val⟩ else none
+
+variable {N : Nat} {ray : Nat → Nat → Term σ}
+
+theorem pairs_of_lt {i : Nat} (hi : i < N) :
+    pairs N ray i = some ⟨2, fun j => ray i j.val⟩ := by
+  simp [pairs, hi]
+
+/-- The ray at a star and a position. -/
+def canon (N : Nat) (ray : Nat → Nat → Term σ) (i n : Nat) (hi : i < N) (hn : n < 2) :
+    IndexedRay (pairs N ray) i :=
+  { count := 2, star := fun j => ray i j.val, found := pairs_of_lt hi, index := ⟨n, hn⟩ }
+
+/-- **Every ray is at a star below `N` and a position below 2.** -/
+theorem ray_cases {i : Nat} (r : IndexedRay (pairs N ray) i) :
+    i < N ∧ r.index.val < 2 ∧ r.value = ray i r.index.val := by
+  have hi : i < N := by
+    by_cases h : i < N
+    · exact h
+    · have hf := r.found
+      simp [pairs, h] at hf
+  have hc : r.count = 2 :=
+    congrArg Sigma.fst (Option.some.inj (r.found.symm.trans (pairs_of_lt hi)))
+  have hb : r.index.val < 2 := by omega
+  exact ⟨hi, hb, IndexedRay.value_eq_of_position r (canon N ray i r.index.val hi hb) rfl⟩
+
+/-- **Bounded support**: the stars are below `N`. -/
+theorem pairs_supportBelow : (pairs N ray).SupportBelow N := by
+  intro i hi
+  by_cases h : i < N
+  · exact h
+  · simp [pairs, h] at hi
+
+/-- A ray at a star, as a ray at a vertex labelled by that star. -/
+def atLabel {i j : Nat} (h : j = i) (r : IndexedRay (pairs N ray) i) :
+    IndexedRay (pairs N ray) j :=
+  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
+
+end Pairs
+
+/-! ## Rays -/
+
+section Rays
+
+theorem hasVar_X {x : Nat} : X.HasVar x ↔ x = 0 :=
+  ⟨fun h => h.symm, fun h => h.symm⟩
+
+theorem hasVar_sym {f x : Nat} {t : Term σ} : (sym f t).HasVar x ↔ t.HasVar x :=
+  ⟨fun ⟨_, h⟩ => h, fun h => ⟨⟨0, Nat.zero_lt_one⟩, h⟩⟩
+
+theorem hasVar_col {p : Bool} {x : Nat} {t : Term σ} : (col p t).HasVar x ↔ t.HasVar x :=
+  ⟨fun ⟨_, h⟩ => h, fun h => ⟨⟨0, Nat.zero_lt_one⟩, h⟩⟩
+
+/-- A term whose variables are exactly `0` has the one variable `0`. -/
+theorem oneVar_of {t : Term σ} (h : ∀ x, t.HasVar x ↔ x = 0) :
+    t.HasVar 0 ∧ ∀ x, t.HasVar x → x = 0 :=
+  ⟨(h 0).mpr rfl, fun x hx => (h x).mp hx⟩
+
+/-- A plain symbol applied to `X` has no selected colour. -/
+theorem not_selected_sym {S : Bool → Nat → Prop} (f : Nat) : ¬ HasSelectedColour S (sym f X) := by
+  rintro ⟨_, h⟩
+  exact h
+
+/-- The head of a term, if any. -/
+private def headOf : Term σ → Option (Head σ)
+  | .var _ => none
+  | .app h _ => some h
+
+/-- **Dual rays coloured at their heads have opposite polarities.** -/
+theorem dual_polarity {S : Bool → Nat → Prop} {p q : Bool} {t u : Term σ}
+    (h : Dual S (col p t) (col q u)) : p = !q := by
+  obtain ⟨-, -, θ, hθ⟩ := h
+  have hh := congrArg headOf hθ
+  change some (Head.colour p 0 rfl) = some (Head.colour (!q) 0 rfl) at hh
+  injection hh with hh
+  injection hh with hp _
+
+/-- **Dual rays `±c(f(t))` and `±c(f′(u))` have one plain symbol under the colour.** -/
+theorem dual_symbol {S : Bool → Nat → Prop} {p q : Bool} {f f' : Nat} {t u : Term σ}
+    (h : Dual S (col p (sym f t)) (col q (sym f' u))) : f = f' := by
+  obtain ⟨-, -, θ, hθ⟩ := h
+  have hargs := eq_of_heq (Term.app.inj hθ).2
+  have h0 := (Term.app.inj (congrFun hargs ⟨0, Nat.zero_lt_one⟩)).1
+  change Head.plain f = Head.plain f' at h0
+  injection h0
+
+private theorem fin_two_cases (j : Fin 2) : j = 0 ∨ j = 1 := by
+  have := j.isLt
+  by_cases h : j.val = 0
+  · exact .inl (Fin.ext h)
+  · exact .inr (Fin.ext (by omega))
+
+end Rays
+
+/-! ## #209's regression -/
+
+section Instantiating
+
+/-- The rays, by star and position: `[+c(f(X)), d(X)]` and `[−c(Y), e(Y)]`, with `Y`
+written `X`. -/
+def rayI : Nat → Nat → Term σ
+  | 0, 0 => col true (sym 1 X)
+  | 0, _ => sym 2 X
+  | _, 0 => col false X
+  | _, _ => sym 3 X
+
+/-- `Φ = [+c(f(X)), d(X)] + [−c(Y), e(Y)]`. -/
+abbrev ΦI : RawConstellation σ := pairs 2 rayI
+
+/-- The one link, `+c(f(X))` to `−c(Y)`, in either orientation. -/
+def LinkKindI (i n j m : Nat) : Prop :=
+  (i = 0 ∧ n = 0 ∧ j = 1 ∧ m = 0) ∨ (i = 1 ∧ n = 0 ∧ j = 0 ∧ m = 0)
+
+/-- `+c(f(X))` and `−c(Y)` are dual, by `Y := f(X)`. -/
+theorem dualI : Dual Sel (col true (sym 1 X)) (col false X) :=
+  ⟨Or.inl rfl, Or.inl rfl, fun x => if x = 0 then X else sym 1 X, rfl⟩
+
+theorem dualI_canon : Dual Sel (canon 2 rayI 0 0 (by decide) (by decide)).value
+    (canon 2 rayI 1 0 (by decide) (by decide)).value :=
+  dualI
+
+/-- **Two rays are dual for `{±c}` exactly when they form the link.** -/
+theorem dual_iff_linkKindI {i n j m : Nat} (hl : i < 2 ∧ n < 2) (hr : j < 2 ∧ m < 2) :
+    Dual Sel (rayI i n) (rayI j m) ↔ LinkKindI i n j m := by
+  obtain ⟨hi, hn⟩ := hl
+  obtain ⟨hj, hm⟩ := hr
+  have hi' : i = 0 ∨ i = 1 := by omega
+  have hn' : n = 0 ∨ n = 1 := by omega
+  have hj' : j = 0 ∨ j = 1 := by omega
+  have hm' : m = 0 ∨ m = 1 := by omega
+  rcases hi' with rfl | rfl <;> rcases hn' with rfl | rfl <;>
+    rcases hj' with rfl | rfl <;> rcases hm' with rfl | rfl
+  all_goals first
+    | exact ⟨fun _ => by unfold LinkKindI; decide, fun _ => dualI⟩
+    | exact ⟨fun _ => by unfold LinkKindI; decide, fun _ => dualI.symm⟩
+    | exact ⟨fun h => absurd (dual_polarity h) (by decide),
+        fun h => absurd h (by unfold LinkKindI; decide)⟩
+    | exact ⟨fun h => absurd h.1 (not_selected_sym _),
+        fun h => absurd h (by unfold LinkKindI; decide)⟩
+    | exact ⟨fun h => absurd h.2.1 (not_selected_sym _),
+        fun h => absurd h (by unfold LinkKindI; decide)⟩
+
+/-- Dual rays of `Φ` form the link. -/
+theorem linkKindI_of_dual {i j : Nat} {r : IndexedRay ΦI i} {s : IndexedRay ΦI j}
+    (hd : Dual Sel r.value s.value) : LinkKindI i r.index.val j s.index.val := by
+  obtain ⟨hi, hn, hrv⟩ := ray_cases r
+  obtain ⟨hj, hm, hsv⟩ := ray_cases s
+  rw [hrv, hsv] at hd
+  exact (dual_iff_linkKindI ⟨hi, hn⟩ ⟨hj, hm⟩).mp hd
+
+/-- **Every ray has the one variable `X`.** -/
+theorem instantiating_oneVariable : ΦI.OneVariable := by
+  intro i r
+  obtain ⟨hi, hn, hv⟩ := ray_cases r
+  rw [hv]
+  have hi' : i = 0 ∨ i = 1 := by omega
+  have hn' : r.index.val = 0 ∨ r.index.val = 1 := by omega
+  rcases hi' with rfl | rfl <;> rcases hn' with h | h <;> rw [h] <;>
+    exact oneVar_of fun x => by simp only [rayI, hasVar_col, hasVar_sym, hasVar_X]
+
+/-- **The link is a matching**: `+c(f(X))` is `−c(Y)` with `f(X)` put for `Y`, after
+erasing colours. -/
+theorem instantiating_matchingLinked : ΦI.MatchingLinked Sel := by
+  intro i j s s' hd
+  refine ⟨sym 1 X, oneVar_of fun x => by simp only [hasVar_sym, hasVar_X], ?_⟩
+  have hk := linkKindI_of_dual hd
+  rw [(ray_cases s).2.2, (ray_cases s').2.2]
+  rcases hk with ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ <;> rw [h₁, h₂]
+  · exact .inr rfl
+  · exact .inl rfl
+
+/-- **The link is not equal**: `c(f(X))` is not `c(X)`. -/
+theorem instantiating_not_equalLinked : ¬ ΦI.EqualLinked Sel := by
+  intro h
+  have h1 := h _ _ dualI_canon
+  have h2 := congrFun (eq_of_heq (Term.app.inj h1).2) ⟨0, Nat.zero_lt_one⟩
+  cases h2
+
+/-- **Nor a renaming**, with one variable (#209). -/
+theorem instantiating_not_renamingLinked : ¬ ΦI.RenamingLinked Sel := fun h =>
+  instantiating_not_equalLinked
+    (RawConstellation.RenamingLinked.equalLinked instantiating_oneVariable h)
+
+/-- The assignment: `f(X)` at the star of `−c(Y)`, `X` elsewhere. -/
+def κI (i : Nat) : Term σ := if i = 1 then sym 1 X else X
+
+/-- **The assignment solves the link**: both rays become `c(f(X))`. -/
+theorem instantiating_linksSolvedBy : ΦI.LinksSolvedBy Sel κI := by
+  intro i j s s' hd
+  have hk := linkKindI_of_dual hd
+  rw [(ray_cases s).2.2, (ray_cases s').2.2]
+  rcases hk with ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ <;> rw [h₁, h₂] <;> rfl
+
+theorem instantiating_supportBelow : ΦI.SupportBelow 2 := pairs_supportBelow
+
+/-- **Every ray with a colour in `{±c}` has one partner.** -/
+theorem instantiating_uniquePartners : ΦI.UniquePartners Sel := by
+  intro i r hsel
+  obtain ⟨hi, hn, hv⟩ := ray_cases r
+  have hex : ∃ j m, j < 2 ∧ m < 2 ∧ LinkKindI i r.index.val j m := by
+    have hi' : i = 0 ∨ i = 1 := by omega
+    have hn' : r.index.val = 0 ∨ r.index.val = 1 := by omega
+    rcases hi' with rfl | rfl <;> rcases hn' with h | h
+    · exact ⟨1, 0, by decide, by decide, by unfold LinkKindI; omega⟩
+    · rw [hv, h] at hsel
+      exact absurd hsel (not_selected_sym 2)
+    · exact ⟨0, 0, by decide, by decide, by unfold LinkKindI; omega⟩
+    · rw [hv, h] at hsel
+      exact absurd hsel (not_selected_sym 3)
+  obtain ⟨j, m, hj, hm, hk⟩ := hex
+  refine ⟨j, canon 2 rayI j m hj hm, ?_, fun j' s' hd' => ?_⟩
+  · rw [hv]
+    exact (dual_iff_linkKindI ⟨hi, hn⟩ ⟨hj, hm⟩).mpr hk
+  · have hk' := linkKindI_of_dual hd'
+    change j' = j ∧ s'.index.val = m
+    unfold LinkKindI at hk hk'
+    omega
+
+/-- **The class of the whole constellation**: #202's diagram of the component of
+`[+c(f(X)), d(X)]`, correct by the assignment. -/
+noncomputable def instantiatingClass :
+    RayInjectiveCorrectSaturatedDiagram (quotientOfRaw ΦI) Sel :=
+  ⟨⟨sourceDiagramOf (presentedDiagramOver
+      (ΦI.componentDiagram 2 0 instantiating_supportBelow instantiating_uniquePartners rfl)),
+    ΦI.componentDiagram_rayInjective instantiating_supportBelow instantiating_uniquePartners rfl⟩,
+    ΦI.componentDiagram_saturated instantiating_supportBelow instantiating_uniquePartners rfl,
+    ΦI.componentDiagram_correct_of_linksSolvedBy instantiating_supportBelow
+      instantiating_uniquePartners instantiating_oneVariable instantiating_linksSolvedBy rfl⟩
+
+/-- The diagram of `instantiatingClass`. -/
+noncomputable abbrev instantiatingDiagram : DiagramOver (quotientOfRaw ΦI) Sel :=
+  presentedDiagramOver
+    (ΦI.componentDiagram 2 0 instantiating_supportBelow instantiating_uniquePartners rfl)
+
+theorem instantiating_zero_mem : 0 ∈ ΦI.component Sel 2 0 :=
+  ΦI.self_mem_component instantiating_supportBelow rfl
+
+theorem instantiating_one_mem : 1 ∈ ΦI.component Sel 2 0 :=
+  ΦI.mem_component_of_linked instantiating_supportBelow instantiating_zero_mem
+    ⟨_, _, dualI_canon⟩
+
+/-- The vertices of `[+c(f(X)), d(X)]` and `[−c(Y), e(Y)]`. -/
+noncomputable abbrev u0 : Fin (ΦI.component Sel 2 0).length :=
+  ΦI.componentVertex 2 0 instantiating_zero_mem
+noncomputable abbrev u1 : Fin (ΦI.component Sel 2 0).length :=
+  ΦI.componentVertex 2 0 instantiating_one_mem
+
+theorem label_u0 : instantiatingDiagram.diagram.presentation.map.vertex u0 = 0 :=
+  ΦI.componentVertex_label instantiating_zero_mem
+
+theorem label_u1 : instantiatingDiagram.diagram.presentation.map.vertex u1 = 1 :=
+  ΦI.componentVertex_label instantiating_one_mem
+
+theorem u0_ne_u1 : u0 ≠ u1 := by
+  intro h
+  have h' := congrArg instantiatingDiagram.diagram.presentation.map.vertex h
+  rw [label_u0, label_u1] at h'
+  exact absurd h' (by decide)
+
+theorem eq_u0 {v : Fin (ΦI.component Sel 2 0).length}
+    (h : instantiatingDiagram.diagram.presentation.map.vertex v = 0) : v = u0 :=
+  ΦI.component_vertex_inj (h.trans label_u0.symm)
+
+theorem eq_u1 {v : Fin (ΦI.component Sel 2 0).length}
+    (h : instantiatingDiagram.diagram.presentation.map.vertex v = 1) : v = u1 :=
+  ΦI.component_vertex_inj (h.trans label_u1.symm)
+
+/-- The rays with no colour in `{±c}` are `d(X)` and `e(Y)`. -/
+private theorem instantiating_unselected {i : Nat} (r : IndexedRay ΦI i)
+    (h : ¬ HasSelectedColour Sel r.value) :
+    (i = 0 ∧ r.index.val = 1) ∨ (i = 1 ∧ r.index.val = 1) := by
+  obtain ⟨hi, hn, hv⟩ := ray_cases r
+  rw [hv] at h
+  have hi' : i = 0 ∨ i = 1 := by omega
+  have hn' : r.index.val = 0 ∨ r.index.val = 1 := by omega
+  rcases hi' with rfl | rfl <;> rcases hn' with h' | h' <;> rw [h'] at h
+  · exact absurd (Or.inl rfl) h
+  · exact .inl ⟨rfl, h'⟩
+  · exact absurd (Or.inl rfl) h
+  · exact .inr ⟨rfl, h'⟩
+
+/-- **A port of the diagram is free exactly when it is `d(X)` or `e(Y)`.** -/
+theorem instantiating_freePort_iff (p : RayPort instantiatingDiagram.diagram.presentation.graph) :
+    FreePort instantiatingDiagram p ↔
+      (p.vertex = u0 ∧ p.position = 1) ∨ (p.vertex = u1 ∧ p.position = 1) := by
+  constructor
+  · intro hp
+    obtain ⟨r, hr⟩ := instantiatingDiagram.rawRayAtAvailablePort p hp.1
+    have hsel := (ΦI.componentDiagram_freePort_iff instantiating_supportBelow
+      instantiating_uniquePartners rfl p r hr).mp hp
+    rcases instantiating_unselected r hsel with ⟨hi, hn⟩ | ⟨hi, hn⟩
+    · exact .inl ⟨eq_u0 hi, hr ▸ hn⟩
+    · exact .inr ⟨eq_u1 hi, hr ▸ hn⟩
+  · rintro (⟨hv, hpos⟩ | ⟨hv, hpos⟩)
+    · obtain ⟨w, k⟩ := p
+      change w = u0 at hv
+      change k = 1 at hpos
+      subst hv hpos
+      exact (ΦI.componentDiagram_freePort_iff instantiating_supportBelow
+        instantiating_uniquePartners rfl ⟨u0, 1⟩
+        (atLabel label_u0 (canon 2 rayI 0 1 (by decide) (by decide))) rfl).mpr
+        (not_selected_sym 2)
+    · obtain ⟨w, k⟩ := p
+      change w = u1 at hv
+      change k = 1 at hpos
+      subst hv hpos
+      exact (ΦI.componentDiagram_freePort_iff instantiating_supportBelow
+        instantiating_uniquePartners rfl ⟨u1, 1⟩
+        (atLabel label_u1 (canon 2 rayI 1 1 (by decide) (by decide))) rfl).mpr
+        (not_selected_sym 3)
+
+/-- The free port `d(X)`. -/
+noncomputable def portD : {p : RayPort instantiatingDiagram.diagram.presentation.graph //
+    FreePort instantiatingDiagram p} :=
+  ⟨⟨u0, 1⟩, (instantiating_freePort_iff _).mpr (.inl ⟨rfl, rfl⟩)⟩
+
+/-- The free port `e(Y)`. -/
+noncomputable def portE : {p : RayPort instantiatingDiagram.diagram.presentation.graph //
+    FreePort instantiatingDiagram p} :=
+  ⟨⟨u1, 1⟩, (instantiating_freePort_iff _).mpr (.inr ⟨rfl, rfl⟩)⟩
+
+open Classical in
+/-- The free ports of the diagram, `d(X)` first. -/
+noncomputable def instantiatingOrder :
+    IndexBijection (Fin 2) {p : RayPort instantiatingDiagram.diagram.presentation.graph //
+      FreePort instantiatingDiagram p} where
+  forward j := if j.val = 0 then portD else portE
+  backward p := if p.val.vertex = u0 then 0 else 1
+  leftInv j := by
+    rcases fin_two_cases j with rfl | rfl
+    · exact ite_eq_left_iff.mpr fun h => absurd rfl h
+    · exact ite_eq_right_iff.mpr fun h => absurd h (Ne.symm u0_ne_u1)
+  rightInv p := by
+    rcases (instantiating_freePort_iff p.val).mp p.property with ⟨hv, hpos⟩ | ⟨hv, hpos⟩
+    · have hb : (if p.val.vertex = u0 then (0 : Fin 2) else 1) = 0 :=
+        ite_eq_left_iff.mpr fun h => absurd hv h
+      show (if (if p.val.vertex = u0 then (0 : Fin 2) else 1).val = 0 then portD else portE) = p
+      rw [hb]
+      obtain ⟨⟨w, k⟩, hp⟩ := p
+      change w = u0 at hv
+      change k = 1 at hpos
+      subst hv hpos
+      rfl
+    · have hne : p.val.vertex ≠ u0 := hv ▸ Ne.symm u0_ne_u1
+      have hb : (if p.val.vertex = u0 then (0 : Fin 2) else 1) = 1 :=
+        ite_eq_right_iff.mpr fun h => absurd h hne
+      show (if (if p.val.vertex = u0 then (0 : Fin 2) else 1).val = 0 then portD else portE) = p
+      rw [hb]
+      obtain ⟨⟨w, k⟩, hp⟩ := p
+      change w = u1 at hv
+      change k = 1 at hpos
+      subst hv hpos
+      rfl
+
+/-- The free rays are `d(X)` and `e(Y)`, written with `X`. -/
+theorem instantiating_freeRayValue_d : instantiatingDiagram.freeRayValue portD = sym 2 X :=
+  instantiatingDiagram.freeRayValue_eq portD
+    (atLabel label_u0 (canon 2 rayI 0 1 (by decide) (by decide))) rfl
+
+theorem instantiating_freeRayValue_e : instantiatingDiagram.freeRayValue portE = sym 3 X :=
+  instantiatingDiagram.freeRayValue_eq portE
+    (atLabel label_u1 (canon 2 rayI 1 1 (by decide) (by decide))) rfl
+
+/-- The star `[d(X), e(f(X))]`. -/
+def starDEf : Star σ 2 := fun j => if j.val = 0 then sym 2 X else sym 3 (sym 1 X)
+
+/-- **The entry of the whole constellation is `[d(X), e(f(X))]`**: the free rays, with
+`f(X)` put for the variable of `e(Y)`. -/
+theorem instantiating_entry
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    rayInjectiveExecution hMGU instantiatingClass = Quotient.mk _ ⟨2, starDEf⟩ := by
+  refine rayInjectiveExecution_linksSolvedBy_eq hMGU instantiatingDiagram rfl
+    instantiating_oneVariable _
+    (RawConstellation.LinksSolvedBy.diagram (δ := instantiatingDiagram)
+      instantiating_linksSolvedBy) u0 (by
+        show κI (instantiatingDiagram.diagram.presentation.map.vertex u0) = X
+        rw [label_u0]
+        rfl) starDEf instantiatingOrder fun j => ?_
+  rcases fin_two_cases j with rfl | rfl
+  · show Term.subst (fun _ => κI (instantiatingDiagram.diagram.presentation.map.vertex u0))
+        (instantiatingDiagram.freeRayValue portD) = sym 2 X
+    rw [label_u0, instantiating_freeRayValue_d]
+    rfl
+  · show Term.subst (fun _ => κI (instantiatingDiagram.diagram.presentation.map.vertex u1))
+        (instantiatingDiagram.freeRayValue portE) = sym 3 (sym 1 X)
+    rw [label_u1, instantiating_freeRayValue_e]
+    rfl
+
+/-- `[d(X), e(f(X))]` is not a variant of a star of `d` and `e` applied to variables. -/
+private theorem starDEf_ne {b : Star σ 2}
+    (hb : ∀ j, ∃ y, b j = sym 2 (.var y) ∨ b j = sym 3 (.var y)) :
+    (Quotient.mk _ ⟨2, starDEf⟩ : UnorderedAlphaStar σ) ≠ Quotient.mk _ ⟨2, b⟩ := by
+  intro h
+  obtain ⟨π, ρ, hρ⟩ := Quotient.exact h
+  have h1 : Term.rename ρ.forward (starDEf 1) = b (π.forward 1) := hρ 1
+  obtain ⟨y, hy | hy⟩ := hb (π.forward 1)
+  · rw [hy] at h1
+    have hh := (Term.app.inj h1).1
+    change Head.plain 3 = Head.plain 2 at hh
+    injection hh with hh
+    exact absurd hh (by decide)
+  · rw [hy] at h1
+    have h0 := congrFun (eq_of_heq (Term.app.inj h1).2) ⟨0, Nat.zero_lt_one⟩
+    cases h0
+
+/-- **The entry is not the star of the free rays**, `[d(X), e(X)]`: the conclusion of
+#209's lemma fails here. -/
+theorem instantiating_entry_ne_freeRays
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    rayInjectiveExecution hMGU instantiatingClass ≠ Quotient.mk _
+      ⟨2, fun j => instantiatingDiagram.freeRayValue (instantiatingOrder.forward j)⟩ := by
+  rw [instantiating_entry]
+  refine starDEf_ne fun j => ⟨0, ?_⟩
+  rcases fin_two_cases j with rfl | rfl
+  · exact .inl instantiating_freeRayValue_d
+  · exact .inr instantiating_freeRayValue_e
+
+/-- The star `[d(X), e(Y)]`. -/
+def starDY : Star σ 2 := fun j => if j.val = 0 then sym 2 X else sym 3 (.var 1)
+
+/-- **Nor `[d(X), e(Y)]`**, the free rays with their variables kept apart. -/
+theorem instantiating_entry_ne_separate
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    rayInjectiveExecution hMGU instantiatingClass ≠ Quotient.mk _ ⟨2, starDY⟩ := by
+  rw [instantiating_entry]
+  refine starDEf_ne fun j => ?_
+  rcases fin_two_cases j with rfl | rfl
+  · exact ⟨0, .inl rfl⟩
+  · exact ⟨1, .inr rfl⟩
+
+end Instantiating
+
+/-! ## A cut star -/
+
+section CutStar
+
+/-- The rays, by star and position: `[a(X), +c(p(g₁(X)))]`, `[−c(p(X)), −c(q(X))]` and
+`[+c(q(g₂(X))), b(X)]`, for plain symbols `g₁` and `g₂`. -/
+def rayK (g₁ g₂ : Nat) : Nat → Nat → Term σ
+  | 0, 0 => sym 7 X
+  | 0, _ => col true (sym 5 (sym g₁ X))
+  | 1, 0 => col false (sym 5 X)
+  | 1, _ => col false (sym 6 X)
+  | _, 0 => col true (sym 6 (sym g₂ X))
+  | _, _ => sym 8 X
+
+/-- `Φ = [a(X), +c(p(g₁(X)))] + [−c(p(X)), −c(q(X))] + [+c(q(g₂(X))), b(X)]`. -/
+abbrev ΦK (g₁ g₂ : Nat) : RawConstellation σ := pairs 3 (rayK g₁ g₂)
+
+/-- The two links, `+c(p(g₁(X)))` to `−c(p(X))` and `−c(q(X))` to `+c(q(g₂(X)))`, in
+either orientation. -/
+def LinkKindK (i n j m : Nat) : Prop :=
+  (i = 0 ∧ n = 1 ∧ j = 1 ∧ m = 0) ∨ (i = 1 ∧ n = 0 ∧ j = 0 ∧ m = 1) ∨
+    (i = 1 ∧ n = 1 ∧ j = 2 ∧ m = 0) ∨ (i = 2 ∧ n = 0 ∧ j = 1 ∧ m = 1)
+
+variable {g₁ g₂ : Nat}
+
+/-- `+c(p(g₁(X)))` and `−c(p(X))` are dual, by putting `g₁(X)` for the second `X`. -/
+theorem dualKp : Dual Sel (col true (sym 5 (sym g₁ X))) (col false (sym 5 X)) :=
+  ⟨Or.inl rfl, Or.inl rfl, fun x => if x = 0 then X else sym g₁ X, rfl⟩
+
+/-- `−c(q(X))` and `+c(q(g₂(X)))` are dual, by putting `g₂(X)` for the first `X`. -/
+theorem dualKq : Dual Sel (col false (sym 6 X)) (col true (sym 6 (sym g₂ X))) :=
+  ⟨Or.inl rfl, Or.inl rfl, fun x => if x = 0 then sym g₂ X else X, rfl⟩
+
+theorem dualKp_canon : Dual Sel (canon 3 (rayK g₁ g₂) 0 1 (by decide) (by decide)).value
+    (canon 3 (rayK g₁ g₂) 1 0 (by decide) (by decide)).value :=
+  dualKp
+
+theorem dualKq_canon : Dual Sel (canon 3 (rayK g₁ g₂) 1 1 (by decide) (by decide)).value
+    (canon 3 (rayK g₁ g₂) 2 0 (by decide) (by decide)).value :=
+  dualKq
+
+/-- **Two rays are dual for `{±c}` exactly when they form one of the two links.** -/
+theorem dual_iff_linkKindK {i n j m : Nat} (hl : i < 3 ∧ n < 2) (hr : j < 3 ∧ m < 2) :
+    Dual Sel (rayK g₁ g₂ i n) (rayK g₁ g₂ j m) ↔ LinkKindK i n j m := by
+  obtain ⟨hi, hn⟩ := hl
+  obtain ⟨hj, hm⟩ := hr
+  have hi' : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  have hn' : n = 0 ∨ n = 1 := by omega
+  have hj' : j = 0 ∨ j = 1 ∨ j = 2 := by omega
+  have hm' : m = 0 ∨ m = 1 := by omega
+  rcases hi' with rfl | rfl | rfl <;> rcases hn' with rfl | rfl <;>
+    rcases hj' with rfl | rfl | rfl <;> rcases hm' with rfl | rfl
+  all_goals first
+    | exact ⟨fun _ => by unfold LinkKindK; decide, fun _ => dualKp⟩
+    | exact ⟨fun _ => by unfold LinkKindK; decide, fun _ => dualKp.symm⟩
+    | exact ⟨fun _ => by unfold LinkKindK; decide, fun _ => dualKq⟩
+    | exact ⟨fun _ => by unfold LinkKindK; decide, fun _ => dualKq.symm⟩
+    | exact ⟨fun h => absurd (dual_polarity h) (by decide),
+        fun h => absurd h (by unfold LinkKindK; decide)⟩
+    | exact ⟨fun h => absurd (dual_symbol h) (by decide),
+        fun h => absurd h (by unfold LinkKindK; decide)⟩
+    | exact ⟨fun h => absurd h.1 (not_selected_sym _),
+        fun h => absurd h (by unfold LinkKindK; decide)⟩
+    | exact ⟨fun h => absurd h.2.1 (not_selected_sym _),
+        fun h => absurd h (by unfold LinkKindK; decide)⟩
+
+/-- Dual rays of `Φ` form a link. -/
+theorem linkKindK_of_dual {i j : Nat} {r : IndexedRay (ΦK g₁ g₂) i}
+    {s : IndexedRay (ΦK g₁ g₂) j} (hd : Dual Sel r.value s.value) :
+    LinkKindK i r.index.val j s.index.val := by
+  obtain ⟨hi, hn, hrv⟩ := ray_cases r
+  obtain ⟨hj, hm, hsv⟩ := ray_cases s
+  rw [hrv, hsv] at hd
+  exact (dual_iff_linkKindK ⟨hi, hn⟩ ⟨hj, hm⟩).mp hd
+
+/-- **Every ray has the one variable `X`.** -/
+theorem cut_oneVariable : (ΦK g₁ g₂).OneVariable := by
+  intro i r
+  obtain ⟨hi, hn, hv⟩ := ray_cases r
+  rw [hv]
+  have hi' : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  have hn' : r.index.val = 0 ∨ r.index.val = 1 := by omega
+  rcases hi' with rfl | rfl | rfl <;> rcases hn' with h | h <;> rw [h] <;>
+    exact oneVar_of fun x => by simp only [rayK, hasVar_col, hasVar_sym, hasVar_X]
+
+/-- **The links are matchings**: `+c(p(g₁(X)))` is `−c(p(X))` with `g₁(X)` put for `X`,
+and `+c(q(g₂(X)))` is `−c(q(X))` with `g₂(X)` put for `X`, after erasing colours. -/
+theorem cut_matchingLinked : (ΦK g₁ g₂).MatchingLinked Sel := by
+  intro i j s s' hd
+  have hk := linkKindK_of_dual hd
+  rw [(ray_cases s).2.2, (ray_cases s').2.2]
+  have hvar : ∀ g : Nat, (sym g X).HasVar 0 ∧ ∀ x, (sym g X).HasVar x → x = 0 := fun _ =>
+    oneVar_of fun x => by simp only [hasVar_sym, hasVar_X]
+  rcases hk with ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ |
+      ⟨rfl, h₁, rfl, h₂⟩ <;> rw [h₁, h₂]
+  · exact ⟨sym g₁ X, hvar g₁, .inr rfl⟩
+  · exact ⟨sym g₁ X, hvar g₁, .inl rfl⟩
+  · exact ⟨sym g₂ X, hvar g₂, .inl rfl⟩
+  · exact ⟨sym g₂ X, hvar g₂, .inr rfl⟩
+
+theorem cut_supportBelow : (ΦK g₁ g₂).SupportBelow 3 := pairs_supportBelow
+
+/-- **Every ray with a colour in `{±c}` has one partner.** -/
+theorem cut_uniquePartners : (ΦK g₁ g₂).UniquePartners Sel := by
+  intro i r hsel
+  obtain ⟨hi, hn, hv⟩ := ray_cases r
+  have hex : ∃ j m, j < 3 ∧ m < 2 ∧ LinkKindK i r.index.val j m := by
+    have hi' : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+    have hn' : r.index.val = 0 ∨ r.index.val = 1 := by omega
+    rcases hi' with rfl | rfl | rfl <;> rcases hn' with h | h
+    · rw [hv, h] at hsel
+      exact absurd hsel (not_selected_sym 7)
+    · exact ⟨1, 0, by decide, by decide, by unfold LinkKindK; omega⟩
+    · exact ⟨0, 1, by decide, by decide, by unfold LinkKindK; omega⟩
+    · exact ⟨2, 0, by decide, by decide, by unfold LinkKindK; omega⟩
+    · exact ⟨1, 1, by decide, by decide, by unfold LinkKindK; omega⟩
+    · rw [hv, h] at hsel
+      exact absurd hsel (not_selected_sym 8)
+  obtain ⟨j, m, hj, hm, hk⟩ := hex
+  refine ⟨j, canon 3 (rayK g₁ g₂) j m hj hm, ?_, fun j' s' hd' => ?_⟩
+  · rw [hv]
+    exact (dual_iff_linkKindK ⟨hi, hn⟩ ⟨hj, hm⟩).mpr hk
+  · have hk' := linkKindK_of_dual hd'
+    change j' = j ∧ s'.index.val = m
+    unfold LinkKindK at hk hk'
+    omega
+
+/-- At a star of `Φ`, the rays with a colour in `{±c}` are at the position `k`. -/
+private theorem cut_atMostOne {i k : Nat} (hk : ∀ r : IndexedRay (ΦK g₁ g₂) i,
+      HasSelectedColour Sel r.value → r.index.val = k) :
+    (ΦK g₁ g₂).AtMostOneSelected Sel i :=
+  fun r s hr hs => (hk r hr).trans (hk s hs).symm
+
+/-- **The dependency graph is acyclic**, so every component is a tree: each link has an
+end at `[a(X), +c(p(g₁(X)))]` or `[+c(q(g₂(X))), b(X)]`, which have one ray for `{±c}`
+(#207's criterion). -/
+theorem cut_dependencyAcyclic : DependencyAcyclic (ΦK g₁ g₂) Sel := by
+  have zero : (ΦK g₁ g₂).AtMostOneSelected Sel 0 := cut_atMostOne (k := 1) fun r hr => by
+    obtain ⟨-, hn, hv⟩ := ray_cases r
+    rw [hv] at hr
+    have hn' : r.index.val = 0 ∨ r.index.val = 1 := by omega
+    rcases hn' with h | h
+    · rw [h] at hr
+      exact absurd hr (not_selected_sym 7)
+    · exact h
+  have two : (ΦK g₁ g₂).AtMostOneSelected Sel 2 := cut_atMostOne (k := 0) fun r hr => by
+    obtain ⟨-, hn, hv⟩ := ray_cases r
+    rw [hv] at hr
+    have hn' : r.index.val = 0 ∨ r.index.val = 1 := by omega
+    rcases hn' with h | h
+    · exact h
+    · rw [h] at hr
+      exact absurd hr (not_selected_sym 8)
+  refine RawConstellation.UniquePartners.dependencyAcyclic cut_uniquePartners fun d => ?_
+  have hk := linkKindK_of_dual d.dual
+  unfold LinkKindK at hk
+  rcases hk with ⟨h, -, -, -⟩ | ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩ | ⟨h, -, -, -⟩
+  · exact .inl (h ▸ zero)
+  · exact .inr (h ▸ zero)
+  · exact .inr (h ▸ two)
+  · exact .inl (h ▸ two)
+
+/-- **Every component is a tree** (#207). -/
+theorem cut_treeComponent (N o : Nat) : (ΦK g₁ g₂).TreeComponent Sel N o :=
+  DependencyAcyclic.treeComponent cut_dependencyAcyclic N o
+
+/-- **Every ray of the middle star is linkable.** -/
+theorem cut_linkable {i : Nat} (s : IndexedRay (ΦK g₁ g₂) i) (hi : i = 1) :
+    ∃ (j : Nat) (s' : IndexedRay (ΦK g₁ g₂) j), Dual Sel s.value s'.value := by
+  subst hi
+  obtain ⟨-, hn, hv⟩ := ray_cases s
+  rw [hv]
+  have hn' : s.index.val = 0 ∨ s.index.val = 1 := by omega
+  rcases hn' with h | h <;> rw [h]
+  · exact ⟨0, _, (dualKp_canon (g₁ := g₁) (g₂ := g₂)).symm⟩
+  · exact ⟨2, _, dualKq_canon (g₁ := g₁) (g₂ := g₂)⟩
+
+/-- **With two different symbols, no assignment solves the links**, although they are
+matchings (`cut_matchingLinked`) and the component is a tree (`cut_treeComponent`):
+the middle star's variable would be both `g₁(X)` and `g₂(X′)`. So matching links on a
+tree need not propagate without conflict: here both matchings instantiate the middle
+star, from its two sides. -/
+theorem mismatch_not_linksSolvedBy (hg : g₁ ≠ g₂) (κ : Nat → Term σ) :
+    ¬ (ΦK g₁ g₂).LinksSolvedBy Sel κ := by
+  intro h
+  have h1 := h _ _ dualKp_canon
+  have h2 := h _ _ dualKq_canon
+  have e1 := congrFun (eq_of_heq (Term.app.inj
+    (congrFun (eq_of_heq (Term.app.inj h1).2) ⟨0, Nat.zero_lt_one⟩)).2) ⟨0, Nat.zero_lt_one⟩
+  have e2 := congrFun (eq_of_heq (Term.app.inj
+    (congrFun (eq_of_heq (Term.app.inj h2).2) ⟨0, Nat.zero_lt_one⟩)).2) ⟨0, Nat.zero_lt_one⟩
+  have hh := (Term.app.inj (e1.trans e2)).1
+  change Head.plain g₁ = Head.plain g₂ at hh
+  injection hh with hh
+  exact hg hh
+
+/-- **With one symbol `g` on both sides, the links pass through the cut star**, the
+star `1`: they match its rays `−c(p(X))` and `−c(q(X))` against `+c(p(g(X)))` and
+`+c(q(g(X)))`, which put `g(X)` for its variable from both sides. -/
+theorem cutStar_cutMatched (g : Nat) :
+    (ΦK g g).CutMatched Sel (fun i => i = 1) (fun _ => sym g X) where
+  not_both s s' hd hi hj := by
+    have hk := linkKindK_of_dual hd
+    unfold LinkKindK at hk
+    omega
+  equal s s' hd hi hj := by
+    have hk := linkKindK_of_dual hd
+    unfold LinkKindK at hk
+    omega
+  matching s s' hd hi hj := by
+    have hk := linkKindK_of_dual hd
+    rw [(ray_cases s).2.2, (ray_cases s').2.2]
+    rcases hk with ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ |
+        ⟨rfl, h₁, rfl, h₂⟩
+    · rw [h₁, h₂]
+      rfl
+    · exact absurd rfl hi
+    · exact absurd rfl hi
+    · rw [h₁, h₂]
+      rfl
+
+/-- **The links are not equal**: `c(p(g(X)))` is not `c(p(X))`. -/
+theorem cutStar_not_equalLinked (g : Nat) : ¬ (ΦK g g).EqualLinked Sel := by
+  intro h
+  have h1 := h _ _ dualKp_canon
+  have h2 := congrFun (eq_of_heq (Term.app.inj h1).2) ⟨0, Nat.zero_lt_one⟩
+  have h3 := congrFun (eq_of_heq (Term.app.inj h2).2) ⟨0, Nat.zero_lt_one⟩
+  cases h3
+
+/-- **Every entry is the star of the free rays of its class**, presented on `Φ`, since
+every ray of the cut star is linkable. -/
+theorem cutStar_entries (g : Nat)
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (ΦK g g)) Sel) :
+    rayInjectiveExecution hMGU D = Quotient.mk _ (presentedDiagramOver D.onRaw).freeRayStar :=
+  rayInjectiveExecution_cutMatched_onRaw hMGU cut_oneVariable (cutStar_cutMatched g)
+    (fun s hi => cut_linkable s hi) D
+
+/-- **The class of the whole constellation**, with `g` the symbol `4`: #202's diagram of
+the component of `[a(X), +c(p(g(X)))]`, correct by the cut star's terms. -/
+noncomputable def cutStarClass : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (ΦK 4 4)) Sel :=
+  ⟨⟨sourceDiagramOf (presentedDiagramOver
+      ((ΦK 4 4).componentDiagram 3 0 cut_supportBelow cut_uniquePartners rfl)),
+    (ΦK 4 4).componentDiagram_rayInjective cut_supportBelow cut_uniquePartners rfl⟩,
+    (ΦK 4 4).componentDiagram_saturated cut_supportBelow cut_uniquePartners rfl,
+    (ΦK 4 4).componentDiagram_correct_of_linksSolvedBy cut_supportBelow cut_uniquePartners
+      cut_oneVariable ((cutStar_cutMatched 4).linksSolvedBy cut_oneVariable) rfl⟩
+
+/-- The diagram of `cutStarClass`. -/
+noncomputable abbrev cutStarDiagram : DiagramOver (quotientOfRaw (ΦK 4 4)) Sel :=
+  presentedDiagramOver ((ΦK 4 4).componentDiagram 3 0 cut_supportBelow cut_uniquePartners rfl)
+
+theorem cutStar_zero_mem : 0 ∈ (ΦK 4 4).component Sel 3 0 :=
+  (ΦK 4 4).self_mem_component cut_supportBelow rfl
+
+theorem cutStar_one_mem : 1 ∈ (ΦK 4 4).component Sel 3 0 :=
+  (ΦK 4 4).mem_component_of_linked cut_supportBelow cutStar_zero_mem ⟨_, _, dualKp_canon⟩
+
+theorem cutStar_two_mem : 2 ∈ (ΦK 4 4).component Sel 3 0 :=
+  (ΦK 4 4).mem_component_of_linked cut_supportBelow cutStar_one_mem ⟨_, _, dualKq_canon⟩
+
+/-- The vertices of `[a(X), +c(p(g(X)))]` and `[+c(q(g(X))), b(X)]`. -/
+noncomputable abbrev w0 : Fin ((ΦK 4 4).component Sel 3 0).length :=
+  (ΦK 4 4).componentVertex 3 0 cutStar_zero_mem
+noncomputable abbrev w2 : Fin ((ΦK 4 4).component Sel 3 0).length :=
+  (ΦK 4 4).componentVertex 3 0 cutStar_two_mem
+
+theorem label_w0 : cutStarDiagram.diagram.presentation.map.vertex w0 = 0 :=
+  (ΦK 4 4).componentVertex_label cutStar_zero_mem
+
+theorem label_w2 : cutStarDiagram.diagram.presentation.map.vertex w2 = 2 :=
+  (ΦK 4 4).componentVertex_label cutStar_two_mem
+
+theorem w0_ne_w2 : w0 ≠ w2 := by
+  intro h
+  have h' := congrArg cutStarDiagram.diagram.presentation.map.vertex h
+  rw [label_w0, label_w2] at h'
+  exact absurd h' (by decide)
+
+theorem eq_w0 {v : Fin ((ΦK 4 4).component Sel 3 0).length}
+    (h : cutStarDiagram.diagram.presentation.map.vertex v = 0) : v = w0 :=
+  (ΦK 4 4).component_vertex_inj (h.trans label_w0.symm)
+
+theorem eq_w2 {v : Fin ((ΦK 4 4).component Sel 3 0).length}
+    (h : cutStarDiagram.diagram.presentation.map.vertex v = 2) : v = w2 :=
+  (ΦK 4 4).component_vertex_inj (h.trans label_w2.symm)
+
+/-- The rays with no colour in `{±c}` are `a(X)` and `b(X)`. -/
+private theorem cutStar_unselected {i : Nat} (r : IndexedRay (ΦK 4 4) i)
+    (h : ¬ HasSelectedColour Sel r.value) :
+    (i = 0 ∧ r.index.val = 0) ∨ (i = 2 ∧ r.index.val = 1) := by
+  obtain ⟨hi, hn, hv⟩ := ray_cases r
+  rw [hv] at h
+  have hi' : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  have hn' : r.index.val = 0 ∨ r.index.val = 1 := by omega
+  rcases hi' with rfl | rfl | rfl <;> rcases hn' with h' | h' <;> rw [h'] at h
+  · exact .inl ⟨rfl, h'⟩
+  · exact absurd (Or.inl rfl) h
+  · exact absurd (Or.inl rfl) h
+  · exact absurd (Or.inl rfl) h
+  · exact absurd (Or.inl rfl) h
+  · exact .inr ⟨rfl, h'⟩
+
+/-- **A port of the diagram is free exactly when it is `a(X)` or `b(X)`.** -/
+theorem cutStar_freePort_iff (p : RayPort cutStarDiagram.diagram.presentation.graph) :
+    FreePort cutStarDiagram p ↔
+      (p.vertex = w0 ∧ p.position = 0) ∨ (p.vertex = w2 ∧ p.position = 1) := by
+  constructor
+  · intro hp
+    obtain ⟨r, hr⟩ := cutStarDiagram.rawRayAtAvailablePort p hp.1
+    have hsel := ((ΦK 4 4).componentDiagram_freePort_iff cut_supportBelow
+      cut_uniquePartners rfl p r hr).mp hp
+    rcases cutStar_unselected r hsel with ⟨hi, hn⟩ | ⟨hi, hn⟩
+    · exact .inl ⟨eq_w0 hi, hr ▸ hn⟩
+    · exact .inr ⟨eq_w2 hi, hr ▸ hn⟩
+  · rintro (⟨hv, hpos⟩ | ⟨hv, hpos⟩)
+    · obtain ⟨w, k⟩ := p
+      change w = w0 at hv
+      change k = 0 at hpos
+      subst hv hpos
+      exact ((ΦK 4 4).componentDiagram_freePort_iff cut_supportBelow cut_uniquePartners rfl
+        ⟨w0, 0⟩ (atLabel label_w0 (canon 3 (rayK 4 4) 0 0 (by decide) (by decide))) rfl).mpr
+        (not_selected_sym 7)
+    · obtain ⟨w, k⟩ := p
+      change w = w2 at hv
+      change k = 1 at hpos
+      subst hv hpos
+      exact ((ΦK 4 4).componentDiagram_freePort_iff cut_supportBelow cut_uniquePartners rfl
+        ⟨w2, 1⟩ (atLabel label_w2 (canon 3 (rayK 4 4) 2 1 (by decide) (by decide))) rfl).mpr
+        (not_selected_sym 8)
+
+/-- The free port `a(X)`. -/
+noncomputable def portA :
+    {p : RayPort cutStarDiagram.diagram.presentation.graph // FreePort cutStarDiagram p} :=
+  ⟨⟨w0, 0⟩, (cutStar_freePort_iff _).mpr (.inl ⟨rfl, rfl⟩)⟩
+
+/-- The free port `b(X)`. -/
+noncomputable def portB :
+    {p : RayPort cutStarDiagram.diagram.presentation.graph // FreePort cutStarDiagram p} :=
+  ⟨⟨w2, 1⟩, (cutStar_freePort_iff _).mpr (.inr ⟨rfl, rfl⟩)⟩
+
+open Classical in
+/-- The free ports of the diagram, `a(X)` first. -/
+noncomputable def cutStarOrder :
+    IndexBijection (Fin 2)
+      {p : RayPort cutStarDiagram.diagram.presentation.graph // FreePort cutStarDiagram p} where
+  forward j := if j.val = 0 then portA else portB
+  backward p := if p.val.vertex = w0 then 0 else 1
+  leftInv j := by
+    rcases fin_two_cases j with rfl | rfl
+    · exact ite_eq_left_iff.mpr fun h => absurd rfl h
+    · exact ite_eq_right_iff.mpr fun h => absurd h (Ne.symm w0_ne_w2)
+  rightInv p := by
+    rcases (cutStar_freePort_iff p.val).mp p.property with ⟨hv, hpos⟩ | ⟨hv, hpos⟩
+    · have hb : (if p.val.vertex = w0 then (0 : Fin 2) else 1) = 0 :=
+        ite_eq_left_iff.mpr fun h => absurd hv h
+      show (if (if p.val.vertex = w0 then (0 : Fin 2) else 1).val = 0 then portA else portB) = p
+      rw [hb]
+      obtain ⟨⟨w, k⟩, hp⟩ := p
+      change w = w0 at hv
+      change k = 0 at hpos
+      subst hv hpos
+      rfl
+    · have hne : p.val.vertex ≠ w0 := hv ▸ Ne.symm w0_ne_w2
+      have hb : (if p.val.vertex = w0 then (0 : Fin 2) else 1) = 1 :=
+        ite_eq_right_iff.mpr fun h => absurd h hne
+      show (if (if p.val.vertex = w0 then (0 : Fin 2) else 1).val = 0 then portA else portB) = p
+      rw [hb]
+      obtain ⟨⟨w, k⟩, hp⟩ := p
+      change w = w2 at hv
+      change k = 1 at hpos
+      subst hv hpos
+      rfl
+
+/-- **No free ray is at the cut star.** -/
+theorem cutStar_free_not_cut
+    (p : {p : RayPort cutStarDiagram.diagram.presentation.graph // FreePort cutStarDiagram p}) :
+    ¬ (fun i => i = 1) (cutStarDiagram.diagram.presentation.map.vertex p.val.vertex) := by
+  rcases (cutStar_freePort_iff p.val).mp p.property with ⟨hv, -⟩ | ⟨hv, -⟩
+  · show ¬ cutStarDiagram.diagram.presentation.map.vertex p.val.vertex = 1
+    rw [hv, label_w0]
+    decide
+  · show ¬ cutStarDiagram.diagram.presentation.map.vertex p.val.vertex = 1
+    rw [hv, label_w2]
+    decide
+
+/-- The star `[a(X), b(X)]`. -/
+def starAB : Star σ 2 := fun j => if j.val = 0 then sym 7 X else sym 8 X
+
+/-- **The entry of the whole constellation is `[a(X), b(X)]`**: its free rays, unchanged,
+by the cut-star theorem. -/
+theorem cutStar_entry (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    rayInjectiveExecution hMGU cutStarClass = Quotient.mk _ ⟨2, starAB⟩ := by
+  rw [rayInjectiveExecution_cutMatched hMGU cutStarDiagram rfl cut_oneVariable
+    (cutStar_cutMatched 4) cutStar_free_not_cut cutStarOrder]
+  refine congrArg (fun t : Star σ 2 => (Quotient.mk _ ⟨2, t⟩ : UnorderedAlphaStar σ))
+    (funext fun j => ?_)
+  rcases fin_two_cases j with rfl | rfl
+  · exact cutStarDiagram.freeRayValue_eq portA
+      (atLabel label_w0 (canon 3 (rayK 4 4) 0 0 (by decide) (by decide))) rfl
+  · exact cutStarDiagram.freeRayValue_eq portB
+      (atLabel label_w2 (canon 3 (rayK 4 4) 2 1 (by decide) (by decide))) rfl
+
+end CutStar
+
+end TranscendentalSyntax.SourceStellar.MatchingExamples

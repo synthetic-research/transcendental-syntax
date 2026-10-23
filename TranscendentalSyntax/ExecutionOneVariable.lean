@@ -53,8 +53,8 @@ it excludes closed rays and rays with a second variable. The ground form needs n
 condition, only ground free rays; its principal solution comes from `hMGU`. New
 implementation mathematics: the sources compute such entries by hand, by fusion. The
 conditions are sufficient, not necessary. Where a link instantiates a variable,
-the entry is in general not the star of the free rays: by hand, not formalised,
-`[+c(f(X)), d(X)] + [−c(Y), e(Y)]` for `{±c}` has the entry `[d(X), e(f(X))]`.
+the entry is in general not the star of the free rays: `[+c(f(X)), d(X)] + [−c(Y), e(Y)]`
+for `{±c}` has the entry `[d(X), e(f(X))]`, which `ExecutionMatching` computes (#232).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
