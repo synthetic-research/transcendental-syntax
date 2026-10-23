@@ -575,29 +575,6 @@ theorem adapters_isAdapter {p : ProofStructure n} {V A : RawConstellation signat
 
 /-! ## The name of a position -/
 
-/-- The tensor or par link of which `v` is a premise, as `parent?` finds it: its conclusion
-is the parent, and `v` is its premise on the side found. -/
-theorem parent?_eq_some {p : ProofStructure n} {v w : Fin n} {b : Branch}
-    (h : p.parent? v = some (w, b)) :
-    ∃ l ∈ p.tensors ++ p.pars, l.principal = w ∧ l.premise b = v := by
-  unfold parent? at h
-  cases hf : (p.tensors ++ p.pars).find? (fun l => l.left == v || l.right == v) with
-  | none => simp [hf] at h
-  | some l =>
-      simp only [hf, Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨hw, hb⟩ := h
-      refine ⟨l, List.mem_of_find?_eq_some hf, hw, ?_⟩
-      have hp := List.find?_some hf
-      by_cases hl : l.left = v
-      · simp only [hl, beq_self_eq_true, ite_true] at hb
-        subst hb
-        exact hl
-      · have hr : l.right = v := by simpa [hl] using hp
-        have hlb : (l.left == v) = false := by simpa using hl
-        simp only [hlb, Bool.false_eq_true, ite_false] at hb
-        subst hb
-        exact hr
-
 /-- A list with two different members has at least two entries. -/
 private theorem two_le_length_of_ne {α : Type} {l : List α} {a b : α} (ha : a ∈ l) (hb : b ∈ l)
     (hab : a ≠ b) : 2 ≤ l.length := by

@@ -3,7 +3,8 @@ import TranscendentalSyntax.ContractionFreePortValues
 /-!
 # The scopes of a contraction step
 
-A contraction step (`contractEdge`, ES2022's nondeleting Φ+φ) moves the old
+A contraction step (`contractEdge`, ES2022's nondeleting Φ+φ, Def 2.22; the thesis's
+update is §49.33) moves the old
 diagram's variables to new scopes. The fused star holds the selected unifier's
 images of the two endpoints' variables, encoded by `ScopeCode.forFin`. An
 untouched star keeps its rays and its names. Two maps record this, adapted
@@ -23,6 +24,10 @@ The forward map is not a renaming: it applies the unifier at the endpoints.
 The back map is not its inverse, since it applies the unifier at untouched
 vertices. `ContractionActualisation` uses both to compare the actualisations
 before and after the step.
+
+Source scope and evidence: Lean-checked maps and lemmas, supporting
+`ContractionActualisation`'s step theorem (thesis §49.37, ES2022 Lemma 2.24), taken
+from #68 by parts in #139 (#135, Track A).
 -/
 
 namespace TranscendentalSyntax.SourceStellar

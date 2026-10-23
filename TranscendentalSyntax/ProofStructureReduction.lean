@@ -31,9 +31,11 @@ Lemma 4.18 reads `R ↝ S` between proof-structures. The reduct of a well-typed
 one is, and the translations of sequent proofs (Figure 24), Def 4.6's
 proof-nets, are well typed; the translation itself is not formalised.
 
-Not here: termination and confluence of cut elimination, the correctness
-criterion's preservation, and Lemma 4.18 itself (the execution of the
-translations).
+Not here: termination and confluence of cut elimination, and the correctness
+criterion's preservation. Lemma 4.18, on the execution of the translations, is in
+`ProofStructureAxiomCut` and `ProofStructureTensorPar` (#212, #213), for the
+ray-injective execution under `hMGU`: its ax/cut case as sets of entries, its ⊗/⅋
+case as an equivalence of presentations.
 -/
 
 namespace TranscendentalSyntax.MLL

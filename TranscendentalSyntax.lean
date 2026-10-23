@@ -1,6 +1,7 @@
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
 import TranscendentalSyntax.ConstellationUnion
+import TranscendentalSyntax.ConstellationLists
 import TranscendentalSyntax.RayDuality
 import TranscendentalSyntax.Diagrams
 import TranscendentalSyntax.DiagramAdmissibility
@@ -95,3 +96,4 @@ import TranscendentalSyntax.Behaviours
 import TranscendentalSyntax.SequentTestCorrespondence
 import TranscendentalSyntax.RootsOrthogonality
 import TranscendentalSyntax.ProofStructureTestExistence
+import TranscendentalSyntax.SequentTestClasses

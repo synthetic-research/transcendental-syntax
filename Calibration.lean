@@ -21,8 +21,8 @@ import Calibration.OneEdgeSubjectiveDiagram
 import Calibration.OneVariableExamples
 import Calibration.OpenVariablePrincipalRepresentativeFixture
 import Calibration.OrthogonalityExamples
-import Calibration.Paper2022OccurrenceExperiment
-import Calibration.Paper2022TwoStepRepeatedFixture
+import Calibration.OccurrenceSpecialisationFixture
+import Calibration.TwoStepRepeatedFixture
 import Calibration.PartialConfluenceExamples
 import Calibration.PartialContractionExamples
 import Calibration.PartialEntriesExamples
@@ -53,11 +53,13 @@ import Calibration.SequentTestsExamples
 import Calibration.SequentTestsLiteralExamples
 import Calibration.SequentTestCorrespondenceExamples
 import Calibration.ProofStructureTestExistenceExamples
+import Calibration.SequentTestClassesExamples
 import Calibration.SharedRayCounterexample
 import Calibration.SpaceToSpacePair
 import Calibration.SplittingExamples
 import Calibration.StageTwoResidual
 import Calibration.TemplateSimpleCensus
+import Calibration.TestMembershipExamples
 import Calibration.ThesisUpdateRepeatedPath
 import Calibration.TreeComponentsExamples
 import Calibration.PartialExecutionTreesExamples
