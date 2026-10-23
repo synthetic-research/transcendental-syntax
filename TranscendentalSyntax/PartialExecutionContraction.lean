@@ -91,11 +91,6 @@ theorem ScopedTerm.substAcross_fromTerm_of_eq {ι κ W : Type} (ζ : ι → Nat 
           (ScopedTerm.subst θ (ScopedTerm.fromTerm v (args i))))
       exact congrArg (ScopedTerm.app head) (funext ih)
 
-/-- A ray at an index, under another name of the index. -/
-private def IndexedRay.atIndex {R : RawConstellation σ} {i j : Nat} (h : i = j)
-    (r : IndexedRay R i) : IndexedRay R j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 /-! ## Prefix rays -/
 
 /-- **Objective rays dual for `S` are a colour and its opposite**, both in `S`,
@@ -336,14 +331,14 @@ private theorem part_not_linkable (hi : DiagramRayInjective (presentedDiagramOve
         rw [δ.presentation.map.preservesSource e]
         exact congrArg (fun q : RayPort δ.presentation.graph => δ.presentation.map.vertex q.vertex) he
       have hval : (δ.presentation.map.edge e).left.value = s.value :=
-        IndexedRay.value_eq_of_position ((δ.presentation.map.edge e).left.atIndex hsrc) s
+        IndexedRay.value_eq_of_position ((δ.presentation.map.edge e).left.castOcc hsrc) s
           ((congrArg RayPort.position he).trans hs.symm)
       exact ObjectiveRay.not_hasSelectedColour_of_disjoint hdisj (hobj _) hAe.1 (hval ▸ hsB)
     · have htgt : (δ.presentation.map.edge e).target = δ.presentation.map.vertex P.vertex := by
         rw [δ.presentation.map.preservesTarget e]
         exact congrArg (fun q : RayPort δ.presentation.graph => δ.presentation.map.vertex q.vertex) he
       have hval : (δ.presentation.map.edge e).right.value = s.value :=
-        IndexedRay.value_eq_of_position ((δ.presentation.map.edge e).right.atIndex htgt) s
+        IndexedRay.value_eq_of_position ((δ.presentation.map.edge e).right.castOcc htgt) s
           ((congrArg RayPort.position he).trans hs.symm)
       exact ObjectiveRay.not_hasSelectedColour_of_disjoint hdisj (hobj _) hAe.2.1 (hval ▸ hsB)
   · -- The port is free in the diagram, where a link contradicts saturation.
@@ -368,10 +363,10 @@ theorem contractionPart_saturated (hi : DiagramRayInjective (presentedDiagramOve
     ⟨out, d.mono fun _ _ h => Or.inr h, hd, hpos⟩
   cases out with
   | true =>
-      exact part_not_linkable δ hi hsat hobj hA hB hdisj k p hp (d.left.atIndex hd) hpos d.dual.1
+      exact part_not_linkable δ hi hsat hobj hA hB hdisj k p hp (d.left.castOcc hd) hpos d.dual.1
         hlink
   | false =>
-      exact part_not_linkable δ hi hsat hobj hA hB hdisj k p hp (d.right.atIndex hd) hpos d.dual.2.1
+      exact part_not_linkable δ hi hsat hobj hA hB hdisj k p hp (d.right.castOcc hd) hpos d.dual.2.1
         hlink
 
 end Parts
@@ -510,9 +505,9 @@ noncomputable abbrev linkEndVertex (j : Fin ((presentedDiagramOver δ).links B).
 /-- The ray of the diagram at an end of a link, at its vertex. -/
 noncomputable def linkEndRay (j : Fin ((presentedDiagramOver δ).links B).length) :
     (b : Bool) → IndexedRay Φ (δ.presentation.map.vertex (linkEndVertex j b))
-  | true => (δ.presentation.map.edge ((presentedDiagramOver δ).linkAt B j)).left.atIndex
+  | true => (δ.presentation.map.edge ((presentedDiagramOver δ).linkAt B j)).left.castOcc
       (δ.presentation.map.preservesSource _)
-  | false => (δ.presentation.map.edge ((presentedDiagramOver δ).linkAt B j)).right.atIndex
+  | false => (δ.presentation.map.edge ((presentedDiagramOver δ).linkAt B j)).right.castOcc
       (δ.presentation.map.preservesTarget _)
 
 /-- The port of the diagram at an end of a link. -/
@@ -577,7 +572,7 @@ noncomputable def linkEndPos (j : Fin ((presentedDiagramOver δ).links B).length
 noncomputable def linkEndSource (j : Fin ((presentedDiagramOver δ).links B).length) (b : Bool) :
     IndexedRay Φ ((contractionPart δ (linkEndPart j b)).diagram.presentation.map.vertex
       (linkEndLocal j b).vertex) :=
-  (linkEndRay j b).atIndex
+  (linkEndRay j b).castOcc
     (congrArg δ.presentation.map.vertex ((presentedDiagramOver δ).partVertex_localVertex _).symm)
 
 include h in
@@ -1030,9 +1025,9 @@ theorem contraction_saturated :
   rintro ⟨k, z⟩ hnotinc ⟨out, e, he, hpos⟩
   cases out with
   | true =>
-      exact contraction_not_linkable hMGU h k z hnotinc (e.left.atIndex he) hpos e.right true e.dual
+      exact contraction_not_linkable hMGU h k z hnotinc (e.left.castOcc he) hpos e.right true e.dual
   | false =>
-      exact contraction_not_linkable hMGU h k z hnotinc (e.right.atIndex he) hpos e.left false e.dual
+      exact contraction_not_linkable hMGU h k z hnotinc (e.right.castOcc he) hpos e.left false e.dual
 
 end Contraction
 
