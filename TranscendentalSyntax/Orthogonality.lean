@@ -21,9 +21,10 @@ execution (#135), under `hMGU`, the union being #174's `⊎`.
   `rayInjectiveExecutionEntries`), and on correct saturated classes
   (`RawConstellation.FiniteClasses`, `RawConstellation.SingleClass`). Counting classes
   bounds counting entries (`finiteEntries_of_finiteClasses`,
-  `singleEntry_of_singleClass`), not conversely: in #194's calibration
-  `[+c] + [−c] + [−c]` has one entry (formal there), from two classes, one through
-  each `[−c]` (by hand, not formalised). The readings part ways for
+  `singleEntry_of_singleClass`), not conversely: thesis §52.3's printed
+  `[X, +c(X)] + [−c(X)] + [−c(X)]` has a single entry, `[X]`, from exactly two classes,
+  one through each `[−c(X)]`
+  (`OrthogonalityExamples.multiplicity_singleEntry_not_singleClass`, `Calibration`). The readings part ways for
   Lemma 5.2: with multiplicities, the repaired partial execution fails even where its
   set version holds (#192), and as sets Lemma 5.2 fails under Def 3.15's condition
   (#194).
@@ -38,7 +39,8 @@ execution (#135), under `hMGU`, the union being #174's `⊎`.
   corresponding classes (#166, `RawConstellation.FiniteClasses.of_presentationEquiv`,
   `RawConstellation.SingleClass.of_presentationEquiv`).
 - **The star of uncoloured rays.** `RawConstellation.roots` follows the text: the
-  rays of the stars below a bound `N` in which no colour occurs (`Term.hasColour`),
+  rays of the stars below a bound `N` in which no colour occurs at any depth
+  (`Term.hasColour`), as ES2022 Def 2.2 and thesis §48 define uncoloured rays,
   in order of index, put in one star with their variables as they are
   (`RawConstellation.rootRays`). It does not depend on `N` once `N` bounds the support
   (`RawConstellation.roots_eq_of_supportBelow`). As printed, `Roots` depends on the

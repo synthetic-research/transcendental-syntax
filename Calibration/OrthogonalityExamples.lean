@@ -1,9 +1,10 @@
+import Calibration.ExecutionMultiplicity
 import Calibration.ProofStructureTestNormalisationExamples
 import Calibration.SharedRayCounterexample
 import TranscendentalSyntax.ProofStructureOrthogonality
 
 /-!
-# Orthogonality: three calibrations
+# Orthogonality: four calibrations
 
 Calibrations of `Orthogonality` and `ProofStructureOrthogonality` (ES2022 Def 5.1 and
 Lemma 5.2, thesis §69.4 and Lemma 69.8; #135):
@@ -20,6 +21,11 @@ Lemma 5.2, thesis §69.4 and Lemma 69.8; #135):
   Def 5.1 and thesis §69.4 define `Roots` on a constellation, so as printed it is
   not a function of the constellation; the sources' uses give every star the one
   variable `X` (thesis Figure 70.1).
+- **One entry, two classes.** Thesis §52.3's `[X, +c(X)] + [−c(X)] + [−c(X)]` has
+  exactly two correct saturated classes, both with the entry `[X]`
+  (`ExecutionMultiplicity`), so its execution has a single entry but not a single
+  class (`multiplicity_singleEntry_not_singleClass`): the set reading and the class
+  reading of `|Ex|` differ.
 
 Scope: as in `Orthogonality`: the ray-injective reconstruction of ES2022's execution,
 under `hMGU`; the orthogonality judgements are read on sets of entries.
@@ -162,5 +168,28 @@ theorem roots_depends_on_presentation :
     injection this with hx
     exact absurd hx (by decide)
   · exact hne (ha.trans hb.symm)
+
+/-! ## A single entry from two classes -/
+
+/-- **One entry, two classes**: in thesis §52.3's printed constellation
+`[X, +c(X)] + [−c(X)] + [−c(X)]` (`ExecutionMultiplicity`), the two correct saturated
+classes, one through each `[−c(X)]`, both have the entry `[X]`. So its execution has a
+single entry but not a single class: counting entries, as ES2022 does, and counting
+classes, as the thesis does, part ways. -/
+theorem multiplicity_singleEntry_not_singleClass
+    (hMGU' : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists ExecutionMultiplicity.σ (Fin n)) :
+    SingleEntry
+        (rayInjectiveExecutionEntries hMGU' ExecutionMultiplicity.Φ ExecutionMultiplicity.C) ∧
+      ¬ ExecutionMultiplicity.Φ.SingleClass ExecutionMultiplicity.C := by
+  refine ⟨⟨Quotient.mk _ ⟨1, fun _ => ExecutionMultiplicity.X⟩, fun s => ⟨fun ⟨d, hd⟩ =>
+      hd.symm.trans (ExecutionMultiplicity.rayInjectiveExecution_eq_X hMGU' d), fun hs =>
+      ⟨ExecutionMultiplicity.classesBijectionBool.forward true,
+        (ExecutionMultiplicity.rayInjectiveExecution_eq_X hMGU' _).trans hs.symm⟩⟩⟩, ?_⟩
+  rintro ⟨d, hd⟩
+  have ht := ExecutionMultiplicity.classesBijectionBool.leftInv true
+  have hf := ExecutionMultiplicity.classesBijectionBool.leftInv false
+  rw [hd (ExecutionMultiplicity.classesBijectionBool.forward true)] at ht
+  rw [hd (ExecutionMultiplicity.classesBijectionBool.forward false)] at hf
+  exact Bool.noConfusion (ht.symm.trans hf)
 
 end TranscendentalSyntax.SourceStellar.OrthogonalityExamples
