@@ -30,6 +30,12 @@ numbering of positions (position `0` is unused), as in `ProofStructureExamples`.
   Its content is computed by `rfl`: its vehicle beside the constellation of its cuts,
   which is empty (`twoAxioms_computationalContent`, #219's review). So the theorem holds
   with no hypothesis left (`twoAxioms_content_entries`).
+- **In zero steps, with a repeated axiom** (#214's review). `repeatedAxiom` has the axiom
+  `(0, 1)` twice, so its vehicle has the star `[+c.p₀(X), +c.p₁(X)]` at two occurrences
+  (`repeatedAxiom_vehicle`). It is not well formed (`repeatedAxiom_not_wellFormed`), which
+  the empty reduction does not ask; a well-formed structure has no two equal axiom stars.
+  Thm 4.19 then gives one entry, the star (`repeatedAxiom_cutElimination`): the equality
+  is of sets of entries, as `starEntries` reads them.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, as sets of
 entries.
@@ -174,5 +180,60 @@ theorem star01_ne_star23 :
       rw [h3] at h0
       exact position_of_rename h0
   rcases hv with h | h <;> exact absurd h (by decide)
+
+/-! ## Zero steps, a repeated axiom -/
+
+/-- The axiom `(0, 1)` twice, and no other link. It is not well formed
+(`repeatedAxiom_not_wellFormed`): `0` and `1` each end two axioms. In a well-formed structure
+no two axiom stars are equal, since each position ends one axiom and a star records the
+positions of its axiom; Thm 4.19 in zero steps asks no well-formedness. -/
+def repeatedAxiom : ProofStructure 2 where
+  live := [0, 1]
+  axioms := [(0, 1), (0, 1)]
+  tensors := []
+  pars := []
+  cuts := []
+
+theorem repeatedAxiom_not_wellFormed : repeatedAxiom.WellFormed = false := by decide
+
+/-- The star `[+c.p₀(X), +c.p₁(X)]` of the axiom `(0, 1)`. -/
+def repeatedStar : RawStar signature :=
+  binaryStar (ray true (0 : Fin 2) []) (ray true (1 : Fin 2) [])
+
+/-- **Its vehicle has that star twice**, at two occurrences. -/
+theorem repeatedAxiom_vehicle :
+    repeatedAxiom.vehicle? = some (RawConstellation.ofList [repeatedStar, repeatedStar]) := rfl
+
+/-- Its content, computed: the vehicle beside no cut. -/
+theorem repeatedAxiom_computationalContent :
+    repeatedAxiom.computationalContent? =
+      some ((RawConstellation.ofList [repeatedStar, repeatedStar]).disjointUnion
+        (RawConstellation.ofList [])) := rfl
+
+/-- **Thm 4.19 in zero steps reads the two equal stars as one entry** (#214's review): the
+entries of the execution are exactly `[+c.p₀(X), +c.p₁(X)]`, although the vehicle has it at
+two occurrences. That is the set reading of `starEntries`; how many classes produce the
+entry is not computed. -/
+theorem repeatedAxiom_cutElimination :
+    rayInjectiveExecutionEntries hMGU
+        ((RawConstellation.ofList [repeatedStar, repeatedStar]).disjointUnion
+          (RawConstellation.ofList []))
+        selectC =
+      fun s => s = Quotient.mk _ repeatedStar := by
+  obtain ⟨V, hV, e⟩ := executionEntries_cutElimination_vehicle hMGU
+    repeatedAxiom_computationalContent (CutStep.Reduces.refl _) rfl
+  rw [repeatedAxiom_vehicle] at hV
+  obtain rfl := Option.some.inj hV
+  rw [e]
+  funext s
+  apply propext
+  rw [RawConstellation.starEntries_ofList]
+  constructor
+  · rintro ⟨a, ha, rfl⟩
+    rcases List.mem_cons.mp ha with rfl | ha
+    · rfl
+    · rw [List.mem_singleton.mp ha]
+  · rintro rfl
+    exact ⟨_, List.mem_cons_self, rfl⟩
 
 end TranscendentalSyntax.MLL.ProofStructureCutEliminationExamples
