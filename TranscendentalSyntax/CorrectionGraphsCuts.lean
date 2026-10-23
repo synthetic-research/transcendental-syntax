@@ -2051,16 +2051,6 @@ end Union
 
 /-! ## The union and the union with `g·X` have the same links -/
 
-/-- **Dual rays with colours at their heads and plain arguments have opposite polarities of one
-colour.** -/
-theorem colouredWith_dual_plain {A : Bool → Nat → Prop} {k k' : Colour} {b b' : Bool}
-    {u u' : Term signature} (hu : PlainTerm u) (hu' : PlainTerm u')
-    (h : Dual A (colouredWith k b u) (colouredWith k' b' u')) : b = !b' ∧ k = k' := by
-  rw [colouredWith_eq_colouredBy, colouredWith_eq_colouredBy, dual_colouredBy_iff hu hu'] at h
-  obtain ⟨-, -, hb, hk, -⟩ := h
-  refine ⟨hb, ?_⟩
-  cases k <;> cases k' <;> first | rfl | exact absurd hk (by decide)
-
 /-- **A key's ray of the form `±c.p_v(g·X)` is the key `c ± v`'s.** -/
 theorem keyRay_eq_coloured {κ : RayKey n} (hκ : p.KeyInUse κ) {b : Bool} {v : Fin n}
     (h : p.keyRay κ = coloured b (located v gX)) : κ = .c b v := by
@@ -2085,8 +2075,6 @@ theorem dual_cutRay_iff (hwf : p.WellFormed = true) (hR : p.test? choices = some
     (hv : v ∈ p.live) :
     Dual selectCT (coloured false (located v X)) s'.value ↔
       Dual selectCT (coloured false (located v gX)) s'.value := by
-  have hplainX : PlainTerm (located v X : Term signature) := plainTerm_located v plainTerm_X
-  have hplaingX : PlainTerm (located v gX : Term signature) := plainTerm_located v plainTerm_gX
   constructor
   · intro h
     obtain ⟨κ, hκ, hs⟩ := gUnion_ray_keyed hwf hR hV s' h.2.1
@@ -2103,8 +2091,7 @@ theorem dual_cutRay_iff (hwf : p.WellFormed = true) (hR : p.test? choices = some
     | t b a =>
         obtain ⟨⟨c, π⟩, hcπ⟩ := Option.isSome_iff_exists.mp hκ.2
         rw [keyRay_t hcπ] at h
-        exact absurd (colouredWith_dual_plain hplainX
-          (plainTerm_located c (plainTerm_pathTerm π)) h).2 (by decide)
+        exact absurd (colouredWith_dual h).2 (by decide)
   · intro h
     obtain ⟨κ, hκ, hs⟩ := gUnion_ray_keyed hwf hR hV s' h.2.1
     rw [hs] at h ⊢
@@ -2145,11 +2132,9 @@ theorem gUnion_linkPattern (hwf : p.WellFormed = true) (hR : p.test? choices = s
         rw [hr', hs', hva, hwb, gRay_X, gRay_X]
         constructor
         · intro h
-          exact absurd (colouredWith_dual_plain (plainTerm_located v plainTerm_X)
-            (plainTerm_located w plainTerm_X) h).1 (by decide)
+          exact absurd (colouredWith_dual h).1 (by decide)
         · intro h
-          exact absurd (colouredWith_dual_plain (plainTerm_located v plainTerm_gX)
-            (plainTerm_located w plainTerm_gX) h).1 (by decide)
+          exact absurd (colouredWith_dual h).1 (by decide)
       · rw [hr', hva, gRay_X]
         have hss : s.value = s'.value := by rw [hs', gRay_of_not hb]
         rw [hss]
