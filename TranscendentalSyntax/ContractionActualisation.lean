@@ -198,7 +198,10 @@ private def DiagramOver.thesisContractEdgeSolution
     (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
     (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none) (hun : δ.ContractedTemplatesUnshared e₀)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀)
     (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution) :
     (δ.contractEdge hi ho hc e₀ u).PrincipalProblemSolution :=
   ⟨ν.substitution, ν.solves, ν.principal⟩
@@ -209,7 +212,10 @@ private theorem DiagramOver.thesisContractEdge_actualisation_eq
     (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
     (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none) (hun : δ.ContractedTemplatesUnshared e₀)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀)
     (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution)
     (q : {q : RayPort (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph //
       FreePort (δ.contractEdge hi ho hc e₀ u) q}) :
@@ -239,7 +245,10 @@ theorem DiagramOver.thesisContractEdge_actualisation_instances
     (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
     (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none) (hun : δ.ContractedTemplatesUnshared e₀)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀)
     (θ : δ.PrincipalProblemSolution)
     (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution) :
     OutputEquivalentAlong (δ.thesisContractEdgeFreePortBijection hi ho hc e₀ u hfresh hun)
@@ -258,7 +267,10 @@ theorem DiagramOver.thesisContractEdge_actualisation_outputVariant
     (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
     (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none) (hun : δ.ContractedTemplatesUnshared e₀)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hun : δ.ContractedTemplatesUnshared e₀)
     (θ : δ.PrincipalProblemSolution)
     (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution) :
     OutputVariant θ.actualisation ν.actualisation :=
