@@ -117,26 +117,36 @@ private theorem getElem?_ends : ∀ (L : List (Edge n)) (j : Nat) (x : Bool),
         List.getElem?_cons_succ]
       exact getElem?_ends L j x
 
+/-- **When the ends of a list of edges do not repeat, a position is one end of one edge.** -/
+theorem axiomEnd_inj_of_nodup {L : List (Edge n)} (hnd : (L.flatMap fun e => [e.1, e.2]).Nodup)
+    {j j' : Nat} (hj : j < L.length) (hj' : j' < L.length) {x x' : Bool}
+    (h : axiomEnd L[j] x = axiomEnd L[j'] x') : j = j' ∧ x = x' := by
+  have h₁ := getElem?_ends L j x
+  have h₂ := getElem?_ends L j' x'
+  rw [List.getElem?_eq_getElem hj, Option.map_some] at h₁
+  rw [List.getElem?_eq_getElem hj', Option.map_some, ← h] at h₂
+  have hlen : 2 * j + (if x then 1 else 0) < (L.flatMap fun e => [e.1, e.2]).length :=
+    (List.getElem?_eq_some_iff.mp h₁).1
+  have := hnd.getElem?_inj hlen |>.mp (h₁.trans h₂.symm)
+  revert this
+  cases x <;> cases x' <;> simp <;> omega
+
+/-- An end of an edge of a list is in the list of its ends. -/
+theorem axiomEnd_mem_flatMap {L : List (Edge n)} {j : Nat} (hj : j < L.length) (x : Bool) :
+    axiomEnd L[j] x ∈ L.flatMap fun e => [e.1, e.2] :=
+  List.mem_of_getElem? ((getElem?_ends L j x).trans
+    (by rw [List.getElem?_eq_getElem hj, Option.map_some]))
+
 /-- **An atom is one end of one axiom.** -/
 theorem axiomEnd_inj (hwf : p.WellFormed = true) {j j' : Nat} (hj : j < p.axioms.length)
     (hj' : j' < p.axioms.length) {x x' : Bool}
-    (h : axiomEnd p.axioms[j] x = axiomEnd p.axioms[j'] x') : j = j' ∧ x = x' := by
-  have h₁ := getElem?_ends p.axioms j x
-  have h₂ := getElem?_ends p.axioms j' x'
-  rw [List.getElem?_eq_getElem hj, Option.map_some] at h₁
-  rw [List.getElem?_eq_getElem hj', Option.map_some, ← h] at h₂
-  have hlen : 2 * j + (if x then 1 else 0) <
-      (p.axioms.flatMap fun e => [e.1, e.2]).length :=
-    (List.getElem?_eq_some_iff.mp h₁).1
-  have := (nodup_ends hwf).getElem?_inj hlen |>.mp (h₁.trans h₂.symm)
-  revert this
-  cases x <;> cases x' <;> simp <;> omega
+    (h : axiomEnd p.axioms[j] x = axiomEnd p.axioms[j'] x') : j = j' ∧ x = x' :=
+  axiomEnd_inj_of_nodup (nodup_ends hwf) hj hj' h
 
 /-- An end of an axiom is an end of the list of ends. -/
 theorem axiomEnd_mem_ends {j : Nat} (hj : j < p.axioms.length) (x : Bool) :
     axiomEnd p.axioms[j] x ∈ p.axioms.flatMap fun e => [e.1, e.2] :=
-  List.mem_of_getElem? ((getElem?_ends p.axioms j x).trans
-    (by rw [List.getElem?_eq_getElem hj, Option.map_some]))
+  axiomEnd_mem_flatMap hj x
 
 /-- **An address determines its atom.** -/
 theorem eq_of_address (hwf : p.WellFormed = true) {a a' : Fin n} {cπ : Fin n × List Branch}
@@ -1443,26 +1453,26 @@ def _root_.TranscendentalSyntax.SourceStellar.RawConstellation.LinkConnected
     (Φ : RawConstellation signature) (A : Bool → Nat → Prop) : Prop :=
   ∀ i j, (Φ i).isSome → (Φ j).isSome → Φ.LinkReach A i j
 
-theorem _root_.TranscendentalSyntax.SourceStellar.RawConstellation.Linked.symm
-    {Φ : RawConstellation signature} {A : Bool → Nat → Prop} {i j : Nat} (h : Φ.Linked A i j) :
+theorem _root_.TranscendentalSyntax.SourceStellar.RawConstellation.Linked.symm {σ : Signature}
+    {Φ : RawConstellation σ} {A : Bool → Nat → Prop} {i j : Nat} (h : Φ.Linked A i j) :
     Φ.Linked A j i := by
   obtain ⟨r, s, hd⟩ := h
   exact ⟨s, r, hd.symm⟩
 
-theorem _root_.TranscendentalSyntax.SourceStellar.RawConstellation.LinkReach.trans
-    {Φ : RawConstellation signature} {A : Bool → Nat → Prop} {i j k : Nat}
+theorem _root_.TranscendentalSyntax.SourceStellar.RawConstellation.LinkReach.trans {σ : Signature}
+    {Φ : RawConstellation σ} {A : Bool → Nat → Prop} {i j k : Nat}
     (h₁ : Φ.LinkReach A i j) (h₂ : Φ.LinkReach A j k) : Φ.LinkReach A i k := by
   induction h₂ with
   | refl => exact h₁
   | tail _ hl ih => exact .tail ih hl
 
-theorem _root_.TranscendentalSyntax.SourceStellar.RawConstellation.LinkReach.single
-    {Φ : RawConstellation signature} {A : Bool → Nat → Prop} {i j : Nat} (h : Φ.Linked A i j) :
+theorem _root_.TranscendentalSyntax.SourceStellar.RawConstellation.LinkReach.single {σ : Signature}
+    {Φ : RawConstellation σ} {A : Bool → Nat → Prop} {i j : Nat} (h : Φ.Linked A i j) :
     Φ.LinkReach A i j :=
   .tail .refl h
 
-theorem _root_.TranscendentalSyntax.SourceStellar.RawConstellation.LinkReach.symm
-    {Φ : RawConstellation signature} {A : Bool → Nat → Prop} {i j : Nat}
+theorem _root_.TranscendentalSyntax.SourceStellar.RawConstellation.LinkReach.symm {σ : Signature}
+    {Φ : RawConstellation σ} {A : Bool → Nat → Prop} {i j : Nat}
     (h : Φ.LinkReach A i j) : Φ.LinkReach A j i := by
   induction h with
   | refl => exact .refl
@@ -1593,7 +1603,8 @@ def Carries (p : ProofStructure n) (Φ : RawConstellation signature) (k : Nat) (
     Prop :=
   ∃ r : IndexedRay Φ k, r.value = p.keyRay κ
 
-private theorem carries_of_eq {Φ : RawConstellation signature} {i j : Nat} (h : i = j)
+/-- A ray with a key's value, at a star given by an equal index, makes that star carry the key. -/
+theorem carries_of_eq {Φ : RawConstellation signature} {i j : Nat} (h : i = j)
     {κ : RayKey n} (r : IndexedRay Φ i) (hr : r.value = p.keyRay κ) : p.Carries Φ j κ := by
   subst h
   exact ⟨r, hr⟩

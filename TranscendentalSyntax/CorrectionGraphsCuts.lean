@@ -1132,18 +1132,6 @@ theorem edge_cases_withCuts {choices : List Bool} (d : (p.switching choices).Dar
 
 /-! ## The ends of the cuts -/
 
-private theorem getElem?_ends' : ∀ (L : List (Edge n)) (j : Nat) (x : Bool),
-    (L.flatMap fun e => [e.1, e.2])[2 * j + (if x then 1 else 0)]? =
-      L[j]?.map (fun e => axiomEnd e x)
-  | [], j, x => by simp
-  | e :: L, 0, x => by cases x <;> simp [axiomEnd]
-  | e :: L, j + 1, x => by
-      rw [List.flatMap_cons, show 2 * (j + 1) + (if x then 1 else 0) =
-        (2 * j + (if x then 1 else 0)) + 1 + 1 by omega]
-      simp only [List.cons_append, List.nil_append, List.getElem?_cons_succ,
-        List.getElem?_cons_succ]
-      exact getElem?_ends' L j x
-
 /-- How often a position is used: as a premise of a tensor or par link, and as an end of a
 cut. -/
 theorem useCount_eq_withCuts (v : Fin n) : p.useCount v =
@@ -1174,22 +1162,13 @@ theorem nodup_cut_ends (hwf : p.WellFormed = true) :
 /-- **A position is one end of one cut.** -/
 theorem cutEnd_inj (hwf : p.WellFormed = true) {j j' : Nat} (hj : j < p.cuts.length)
     (hj' : j' < p.cuts.length) {x x' : Bool}
-    (h : axiomEnd p.cuts[j] x = axiomEnd p.cuts[j'] x') : j = j' ∧ x = x' := by
-  have h₁ := getElem?_ends' p.cuts j x
-  have h₂ := getElem?_ends' p.cuts j' x'
-  rw [List.getElem?_eq_getElem hj, Option.map_some] at h₁
-  rw [List.getElem?_eq_getElem hj', Option.map_some, ← h] at h₂
-  have hlen : 2 * j + (if x then 1 else 0) < (p.cuts.flatMap fun e => [e.1, e.2]).length :=
-    (List.getElem?_eq_some_iff.mp h₁).1
-  have := (nodup_cut_ends hwf).getElem?_inj hlen |>.mp (h₁.trans h₂.symm)
-  revert this
-  cases x <;> cases x' <;> simp <;> omega
+    (h : axiomEnd p.cuts[j] x = axiomEnd p.cuts[j'] x') : j = j' ∧ x = x' :=
+  axiomEnd_inj_of_nodup (nodup_cut_ends hwf) hj hj' h
 
 /-- An end of a cut is in the list of cut ends. -/
 theorem cutEnd_mem {j : Nat} (hj : j < p.cuts.length) (x : Bool) :
     axiomEnd p.cuts[j] x ∈ p.cuts.flatMap fun e => [e.1, e.2] :=
-  List.mem_of_getElem? ((getElem?_ends' p.cuts j x).trans
-    (by rw [List.getElem?_eq_getElem hj, Option.map_some]))
+  axiomEnd_mem_flatMap hj x
 
 /-- An end of a cut is live. -/
 theorem cutEnd_live (hwf : p.WellFormed = true) {j : Nat} (hj : j < p.cuts.length) (x : Bool) :
@@ -1198,22 +1177,6 @@ theorem cutEnd_live (hwf : p.WellFormed = true) {j : Nat} (hj : j < p.cuts.lengt
   cases x
   · exact (live_of_mem_cuts hwf (List.getElem_mem hj)).1
   · exact (live_of_mem_cuts hwf (List.getElem_mem hj)).2
-
-private theorem le_sum_of_mem' : ∀ {l : List Nat} {a : Nat}, a ∈ l → a ≤ l.sum
-  | _ :: _, _, .head _ => by simp
-  | b :: l, a, .tail _ h => by
-      have := le_sum_of_mem' h
-      simp only [List.sum_cons]
-      omega
-
-private theorem exists_pos_of_sum_pos : ∀ {l : List Nat}, 0 < l.sum → ∃ a ∈ l, 0 < a
-  | [], h => by simp at h
-  | a :: l, h => by
-      by_cases ha : 0 < a
-      · exact ⟨a, List.mem_cons_self, ha⟩
-      · obtain ⟨b, hb, hb'⟩ :=
-          exists_pos_of_sum_pos (l := l) (by simp only [List.sum_cons] at h; omega)
-        exact ⟨b, List.mem_cons_of_mem _ hb, hb'⟩
 
 /-- **A kept premise is no end of a cut**: a position is used at most once. -/
 theorem not_premise_of_cutEnd (hwf : p.WellFormed = true) {choices : List Bool} {w u : Fin n}
@@ -1239,7 +1202,9 @@ theorem not_premise_of_cutEnd (hwf : p.WellFormed = true) {choices : List Bool} 
         omega
       · have : (if l.right = u then 1 else 0) = 1 := by simp [h]
         omega
-    exact Nat.lt_of_lt_of_le hpos (le_sum_of_mem' (List.mem_map.mpr ⟨l, hl, rfl⟩))
+    obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp hl
+    exact Nat.lt_of_lt_of_le hpos (le_sum_map_of_getElem? (g := fun l : BinaryLink n =>
+      (if l.left = u then 1 else 0) + (if l.right = u then 1 else 0)) hi)
   omega
 
 /-! ## The keys of traversals of `S^ϕ`, cuts allowed -/
@@ -1364,8 +1329,7 @@ theorem nodup_kept_premises_cuts (hwf : p.WellFormed = true) (choices : List Boo
         (if l.right = u then 1 else 0))).sum = 0 := by
       apply Nat.eq_zero_of_not_pos
       intro hpos
-      obtain ⟨x, hx, hxpos⟩ := exists_pos_of_sum_pos hpos
-      obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hx
+      obtain ⟨l, hl, hxpos⟩ := exists_of_sum_pos hpos
       obtain ⟨-, -, hlk, -, -⟩ := (wellFormed_iff p).mp hwf
       have h := hlk l hl
       by_cases h1 : l.left = u
@@ -1452,11 +1416,6 @@ theorem incKeyCuts_reverse_of_kept {choices : List Bool} {d : (p.switching choic
 section Union
 
 variable {choices : List Bool} {R V : RawConstellation signature}
-
-private theorem carries_of_eq' {Φ : RawConstellation signature} {i j : Nat} (h : i = j)
-    {κ : RayKey n} (r : IndexedRay Φ i) (hr : r.value = p.keyRay κ) : p.Carries Φ j κ := by
-  subst h
-  exact ⟨r, hr⟩
 
 /-- **The keys a star of the union with `g·X` carries are a list of `starKeysCuts`.** -/
 theorem gUnion_keys_of_carries (hwf : p.WellFormed = true) (hR : p.test? choices = some R)
@@ -1640,8 +1599,8 @@ theorem exists_dependencyWalk_of_walk_gUnion (hwf : p.WellFormed = true)
       obtain ⟨t', l'', hw', ht', hl''⟩ := ih
       have hκ' := keyInUse_incKeyCuts hwf hR d'
       have hκr := keyInUse_incKeyCuts hwf hR ((p.switching choices).reverse d)
-      have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq' t'.tail_eq.symm _ ht')
-      have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq' l₀.head_eq.symm _ hl₀)
+      have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq t'.tail_eq.symm _ ht')
+      have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq l₀.head_eq.symm _ hl₀)
       rw [SwitchingGraph.tail_reverse, ← chain] at hc₂
       obtain ⟨r₁, hr₁⟩ := hc₁
       obtain ⟨r₂, hr₂⟩ := hc₂
@@ -1665,8 +1624,8 @@ theorem exists_dependencyCycle_of_hasCycle_gUnion (hwf : p.WellFormed = true)
     ∃ t l : DependencyDart (p.gUnion R V) selectCT, DependencyWalk t l ∧ l.head = t.tail := by
   obtain ⟨d, l, hw, hcl⟩ := h
   obtain ⟨t, l', hw', ht, hl'⟩ := exists_dependencyWalk_of_walk_gUnion hwf hR hV hw
-  have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq' t.tail_eq.symm _ ht)
-  have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq' l'.head_eq.symm _ hl')
+  have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq t.tail_eq.symm _ ht)
+  have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq l'.head_eq.symm _ hl')
   rw [SwitchingGraph.tail_reverse, hcl] at hc₂
   obtain ⟨r₁, hr₁⟩ := hc₁
   obtain ⟨r₂, hr₂⟩ := hc₂
@@ -1692,9 +1651,9 @@ theorem cycle_two_keys_gUnion (hwf : p.WellFormed = true) (hR : p.test? choices 
   obtain ⟨κ, hκ, hxt, hxh⟩ := gUnion_dart_keys hwf hR hV x
   obtain ⟨κy, hκy, hyt, hyh⟩ := gUnion_dart_keys hwf hR hV y
   refine ⟨κ, κy.comp, fun h => ?_, hκ, hκy.comp,
-    carries_of_eq' x.tail_eq.symm _ hxt, carries_of_eq' (y.head_eq.symm.trans hyx) _ hyh,
-    ⟨z, hz, carries_of_eq' (x.head_eq.symm.trans hzx.symm) _ hxh⟩,
-    ⟨y, hy, carries_of_eq' y.tail_eq.symm _ (by rw [RayKey.comp_comp]; exact hyt)⟩⟩
+    carries_of_eq x.tail_eq.symm _ hxt, carries_of_eq (y.head_eq.symm.trans hyx) _ hyh,
+    ⟨z, hz, carries_of_eq (x.head_eq.symm.trans hzx.symm) _ hxh⟩,
+    ⟨y, hy, carries_of_eq y.tail_eq.symm _ (by rw [RayKey.comp_comp]; exact hyt)⟩⟩
   subst h
   obtain ⟨h1, h2⟩ := gUnion_key_unique hwf hR hV hκ x.tailRay.2 y.headRay.2 hxt hyh
   exact hrev (gUnion_reverses hwf hR hV hyx.symm
@@ -2040,8 +1999,8 @@ theorem gUnion_reach_linkReach (hwf : p.WellFormed = true) (hR : p.test? choices
       exact .refl
   | step d _ ih =>
       obtain ⟨t, l, hw, ht, hl⟩ := exists_dependencyWalk_of_dart_gUnion hwf hR hV d
-      have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq' t.tail_eq.symm _ ht)
-      have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq' l.head_eq.symm _ hl)
+      have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq t.tail_eq.symm _ ht)
+      have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq l.head_eq.symm _ hl)
       rw [SwitchingGraph.tail_reverse] at hc₂
       obtain ⟨r, hr⟩ := hk
       obtain ⟨r₁, hr₁⟩ := hc₁

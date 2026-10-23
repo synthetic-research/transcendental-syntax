@@ -84,19 +84,6 @@ section Closed
 
 variable {σ : Signature} {Φ : RawConstellation σ} {B : Bool → Nat → Prop} {N : Nat}
 
-private theorem linkReach_trans' {i j k : Nat} (h₁ : Φ.LinkReach B i j)
-    (h₂ : Φ.LinkReach B j k) : Φ.LinkReach B i k := by
-  induction h₂ with
-  | refl => exact h₁
-  | tail _ hl ih => exact .tail ih hl
-
-private theorem linkReach_symm' {i j : Nat} (h : Φ.LinkReach B i j) : Φ.LinkReach B j i := by
-  induction h with
-  | refl => exact .refl
-  | tail _ hl ih =>
-      obtain ⟨r, s, hd⟩ := hl
-      exact linkReach_trans' (.tail .refl ⟨s, r, hd.symm⟩) ih
-
 /-- The number of rays of a star's class is the star's. -/
 theorem UnorderedAlphaStar.size_mk (a : RawStar σ) :
     UnorderedAlphaStar.size (Quotient.mk (RawStar.variantSetoid σ) a) = a.1 :=
@@ -177,7 +164,7 @@ theorem RawConstellation.finiteEntries_iff_closedComponents
     obtain ⟨hjN, hjs, hoj⟩ := Φ.mem_component.mp hjK
     exact RawConstellation.not_finiteEntries_of_closedWalk hMGU hN hup hlink hw.unrestrict
       (Classical.not_not.mp hcyc)
-      ⟨j, Φ.mem_component.mpr ⟨hjN, hjs, linkReach_trans' (linkReach_symm' hot) hoj⟩, r, hr⟩ hf
+      ⟨j, Φ.mem_component.mpr ⟨hjN, hjs, hot.symm.trans hoj⟩, r, hr⟩ hf
   · intro h
     refine ⟨UnorderedAlphaStar.empty :: (List.range N).filterMap (fun i =>
         if hi : (Φ i).isSome then

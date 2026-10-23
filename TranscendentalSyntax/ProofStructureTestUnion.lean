@@ -1,3 +1,4 @@
+import TranscendentalSyntax.DependencyCycles
 import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.ProofStructureOrthogonality
 import TranscendentalSyntax.ProofStructureTestClasses
@@ -31,8 +32,8 @@ proves the stellar half for well-formed cut-free structures: from the dependency
   are also the uncoloured rays, so `Roots(Φ ⊎ Ψ)` is the star of the conclusions' roots
   `[p_{v₁}(X), …, p_{vₙ}(X)]` (`ProofStructure.rootsStar`, `ProofStructure.union_roots`).
 - **An acyclic graph** (`DependencyAcyclic`): every component is a tree, so the classes are the
-  components' (#207), finitely many (`RawConstellation.finiteClasses_of_trees`), and
-  `Φ ⊥^fin Ψ` holds in both readings
+  components' (#207), finitely many (`DependencyCycles`'
+  `RawConstellation.finiteClasses_of_dependencyAcyclic`), and `Φ ⊥^fin Ψ` holds in both readings
   (`ProofStructure.test_vehicle_orthogonalFinClasses_of_acyclic`). The entry of each
   component's class is the star of the roots of the conclusions whose stars it contains
   (`ProofStructure.componentClass_entry`, by #209).
@@ -77,17 +78,6 @@ namespace TranscendentalSyntax.SourceStellar
 section TreeClasses
 
 variable {σ : Signature} {Φ : RawConstellation σ} {B : Bool → Nat → Prop} {N : Nat}
-
-/-- **When every component is a tree, there are finitely many classes**: each is the class of
-a component (#207's census), and each component has a star below the support's bound. -/
-theorem RawConstellation.finiteClasses_of_trees (hN : Φ.SupportBelow N)
-    (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B)
-    (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val) : Φ.FiniteClasses B := by
-  refine ⟨(List.range N).filterMap fun i =>
-    if h : (Φ i).isSome then some (Φ.componentClass hN hup hlink ⟨i, h⟩) else none, fun d => ?_⟩
-  obtain ⟨o, rfl⟩ := Φ.exists_eq_componentClass hN hup hlink htree d
-  exact List.mem_filterMap.mpr ⟨o.val, List.mem_range.mpr (hN o.val o.property),
-    by simp [o.property]⟩
 
 /-- **When every component is a tree and one star reaches all, there is one class**, its
 component's. -/
@@ -1755,9 +1745,9 @@ theorem test_vehicle_orthogonalFinClasses_of_acyclic (hwf : p.WellFormed = true)
     (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) :
     OrthogonalFinClasses selectCT Φ Ψ :=
   let ⟨_, hN⟩ := test_vehicle_supportBelow hΦ hΨ
-  RawConstellation.finiteClasses_of_trees hN (test_vehicle_uniquePartners hwf hcut hΦ hΨ)
-    (RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hΦ hΨ))
-    (test_vehicle_treeComponent hacyc _)
+  RawConstellation.finiteClasses_of_dependencyAcyclic hN
+    (test_vehicle_uniquePartners hwf hcut hΦ hΨ)
+    (RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hΦ hΨ)) hacyc
 
 /-- **So `Φ ⊥^fin Ψ` on sets of entries too.** -/
 theorem test_vehicle_orthogonalFin_of_acyclic (hwf : p.WellFormed = true) (hcut : p.cuts = [])

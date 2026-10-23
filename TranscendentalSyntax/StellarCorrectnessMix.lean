@@ -345,16 +345,6 @@ theorem live_of_parent? (hwf : p.WellFormed = true) {v w : Fin n} {b : Branch}
   obtain ⟨l, hl, rfl, -⟩ := parent?_eq_some hp
   exact (((wellFormed_iff p).mp hwf).2.2.1 l hl).1
 
-private theorem le_sum_of_mem : ∀ {xs : List Nat} {x : Nat}, x ∈ xs → x ≤ xs.sum
-  | [], _, h => absurd h List.not_mem_nil
-  | y :: ys, x, h => by
-      rcases List.mem_cons.mp h with rfl | h
-      · simp only [List.sum_cons]
-        omega
-      · have := le_sum_of_mem h
-        simp only [List.sum_cons]
-        omega
-
 /-- **Down the chain below `x`, the new switching graph reaches a conclusion**: the labels grow
 at each step, so the chain stops, at a live position with no parent, which in a cut-free
 structure is a conclusion. -/
@@ -364,7 +354,8 @@ theorem reach_conclusion (hwf : p.WellFormed = true) (hcut : p.cuts = [])
     ∃ r ∈ p.conclusions, (p.switching (p.chainChoices x c)).Reach v r := by
   let M := ((List.finRange n).map fun u => fsize (label u)).sum
   have hM : ∀ u : Fin n, fsize (label u) ≤ M := fun u =>
-    le_sum_of_mem (List.mem_map_of_mem (List.mem_finRange u))
+    let ⟨_, hi⟩ := List.mem_iff_getElem?.mp (List.mem_finRange u)
+    le_sum_map_of_getElem? (g := fun u => fsize (label u)) hi
   suffices h : ∀ (m : Nat) (v : Fin n), p.OnChain x v → v ∈ p.live →
       M - fsize (label v) ≤ m → ∃ r ∈ p.conclusions, (p.switching (p.chainChoices x c)).Reach v r
     from h _ v hv hlive (Nat.le_refl _)
@@ -391,11 +382,6 @@ theorem reach_conclusion (hwf : p.WellFormed = true) (hcut : p.cuts = [])
           exact ⟨r, hr, (reach_parent hwf hcut hty hc hv hp).trans hreach⟩
 
 /-! ## A cycle joined to a conclusion -/
-
-private theorem carries_of_eq' {Φ : RawConstellation signature} {i j : Nat} (h : i = j)
-    {κ : RayKey n} (r : IndexedRay Φ i) (hr : r.value = p.keyRay κ) : p.Carries Φ j κ := by
-  subst h
-  exact ⟨r, hr⟩
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
@@ -424,8 +410,8 @@ theorem not_orthogonalFin_of_cycle_reach (hwf : p.WellFormed = true) (hcut : p.c
   obtain ⟨t, l', hwalk, ht, hl'⟩ := exists_dependencyWalk_of_walk hwf hcut hR hV hw
   have hdlive : (p.switching choices).tail d ∈ p.live :=
     SwitchingGraph.tail_mem_of_edgesScoped (switching_edgesScoped hwf choices) d
-  have hc₁ := union_carries_incKey hwf hcut hR hV (carries_of_eq' t.tail_eq.symm _ ht)
-  have hc₂ := union_carries_incKey hwf hcut hR hV (carries_of_eq' l'.head_eq.symm _ hl')
+  have hc₁ := union_carries_incKey hwf hcut hR hV (carries_of_eq t.tail_eq.symm _ ht)
+  have hc₂ := union_carries_incKey hwf hcut hR hV (carries_of_eq l'.head_eq.symm _ hl')
   rw [SwitchingGraph.tail_reverse] at hc₂
   simp only [List.head_cons] at hcl
   rw [hcl] at hc₂
