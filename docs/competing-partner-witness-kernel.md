@@ -130,7 +130,7 @@ It is a total associative commutative monoid on \(\mathcal F_1\). Define \(\oper
 
 ## 5. Independently run bounded verification
 
-The companion [\`scripts/competing_partner_witness_microcheck.py\`](../scripts/competing_partner_witness_microcheck.py) uses the Python standard library. It implements:
+The companion [`scripts/competing_partner_witness_microcheck.py`](../scripts/competing_partner_witness_microcheck.py) uses the Python standard library. It implements:
 
 1. first-order terms/variables, scoped template occurrences, an **occurs-check unifier** and exact one-/two-vertex ES2020 diagram saturation;
 2. an **independent indexed-source occurrence enumerator** that returns each producing witness separately;

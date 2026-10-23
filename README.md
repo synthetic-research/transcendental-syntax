@@ -2,20 +2,42 @@
 
 Formalisation research on stellar resolution, interaction, saturation, and mathematical meaning.
 
-This repository is an exploratory Lean 4 development. Earlier finite-model experiments are preserved in Git history; current research is **literature-first**, and neither the complete transcendental-syntax programme nor Eng–Seiller's full stellar-resolution semantics has been formalised. The [module and API ownership blueprint](docs/module-ownership-blueprint.md) is the current theorem-to-source ledger: its §2 maps each source result to its declarations, hypotheses and kind of evidence, and its "Not yet formalised" table lists what remains open. The [primary-literature map and post-#23 proof-gate ledger](docs/literature-first-post23-2026.md) is a dated overview from 19 October 2026.
+This repository is an exploratory Lean 4 formalisation of Eng–Seiller's stellar resolution, with no dependency beyond Lean itself. Neither the complete transcendental-syntax programme nor Eng–Seiller's full stellar-resolution semantics has been formalised.
 
-## Research libraries and certified unifier
+## Start here
 
-- **Primary mathematical research:** the evolving formalisation is located
-  directly under `TranscendentalSyntax/*.lean`, with conceptual filenames
-  such as `Syntax.lean`, `Diagrams.lean` and `UnderlyingEquations.lean`.
-  No `SourceStellar*` filename prefix or intermediary `Stellar/` directory
-  is needed. Source versions and unresolved definitional choices are
-  documented and made mathematically explicit, not hidden by the file layout.
+- **What is proved:** the [module and API ownership blueprint](docs/module-ownership-blueprint.md) is the theorem-to-source ledger. Its §2 maps each source result to its declarations, hypotheses and kind of evidence, its "Not yet formalised" table lists what remains, and its §3 compares the readings of which ray links a diagram may have. The next section outlines it.
+- **The documents:** the [index of `docs/`](docs/README.md) separates the current references from the dated research notes.
+- **The code:** `TranscendentalSyntax.lean`, `Calibration.lean` and `Experiments.lean` are the roots of the three libraries described below, and `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` states the bridge's public results. [`docs/module-roles.tsv`](docs/module-roles.tsv) records each module's role.
+- **Namespaces:** in the primary library, the stellar calculus, from stars and diagrams to execution, orthogonality and behaviours, is in `TranscendentalSyntax.SourceStellar`, and ES2022 §§4–5's proof-structures, cut elimination, switching graphs, tests, correctness criteria, tests of a sequent and logical correctness are in `TranscendentalSyntax.MLL`. The certified unifier's declarations are directly in `TranscendentalSyntax`.
+- **How work is planned and reviewed:** the [research workflow](docs/research-workflow.md).
+
+## What is proved, and in what scope
+
+This is an outline of the blueprint's §2, where each result carries its own hypotheses. Lean checks the proofs; that a definition means what its source means is a separate claim, which the blueprint records row by row.
+
+- **Sources.** The main source is ES2022: Eng and Seiller, *Multiplicative linear logic from a resolution-based tile system*, arXiv:2207.08465v1. Eng's thesis (*An exegesis of transcendental syntax*, HAL tel-04179276v2) and ES2020 (Eng and Seiller, *Stellar resolution: multiplicatives*, arXiv:2007.16077v1) are compared where they differ, and each result names its edition.
+- **Domain.** The execution is the ray-injective reconstruction of ES2022 Def 2.27: each ray port of a diagram carries at most one link end (ES2020 Def 18, thesis §49.16), and correctness is ES2022's, so closed diagrams count. ES2022 Def 2.16 asks only for simple ray links, so these results do not cover every diagram ES2022 admits. Contraction results also assume correct diagrams whose links join rays with a coloured head and uncoloured arguments (the objective fragment).
+- **Principal unifiers.** Results that need them assume `hMGU`: every single equation has a principal unifier (`ScopedEquation.SingleEquationMGUExists`). The primary library proves this for the variable, ground and nullary cases, and the `BinaryUnifierCorrespondence` bridge for every signature (`ScopedEquation.singleMGUExists_fin_certified`). The primary library does not import the bridge, so its theorems keep `hMGU` as a hypothesis.
+- **Two readings of `|Ex|`.** ES2022 Def 2.27 writes the execution as a set, `{⇓δ | δ ∈ CSatDiags_A(Φ)}`, while the thesis counts correct saturated diagrams (§52.3, §69.4). A result about the execution states its reading: sets of entries (stars up to α-equivalence and reindexing) or counting classes. Some hold in one reading only.
+
+Within this scope:
+- **Stellar calculus (ES2022 §2):** stars, constellations, duality, diagrams, free rays, saturation, equations, correctness and actualisation are defined; Props 2.12 and 2.20 and the invariance of these notions across presentations are proved, and ES2022 Example 2.9's correct diagrams are checked.
+- **Contraction:** a step at an edge (ES2022 Def 2.22, with thesis §49.33's loop clause) keeps correctness, ray-injectivity and objectivity, and the actualisations before and after it are variants (thesis §49.37). Every sequence of steps that removes every edge ends at the actualisation, up to equivalence (ES2022 Thm 2.25, thesis §49.38).
+- **Execution:** ES2022 Def 2.27, its invariance under presentation, and the executions of ES2022 Example 2.9 and thesis §52.3. ES2022 Lemma 3.17 and Thm 3.18 fail as printed (#175, #180); restricted forms hold in a fragment, on sets of entries and, under further hypotheses, counting classes.
+- **Proofs (ES2022 §§4–5):** proof-structures and cut elimination; Lemma 4.18 and Thm 4.19 as sets of entries; Def 4.27's tests and Lemma 4.28; Thm 4.31 and Cor 4.32 for well-formed, well-typed structures, with stated exceptions on sets of entries; Def 5.1's orthogonalities in both readings, and behaviours (Defs 5.10–5.11, Prop 5.13); Prop 5.7; and Def 5.8 and Prop 5.9 for well-formed, well-typed, cut-free structures, with the structure's own sequent and adapters. Read literally, Prop 5.9 fails (#244). Lemma 5.2 fails as printed, for `⊥^1` on sets of entries (#194), and holds for `⊥^fin` and `⊥^1` in the two instances that Prop 5.9's proof uses, for those structures.
+
+Not formalised, among others: ES2022 Defs 2.28–2.29 (concealing, noise filtering) and the thesis's hyperexecution; ES2022 §3's simulations of logic programs, Turing machines and tile systems; the sequent calculus and its translation (Figure 24), and Thms 4.25–4.26; and Thms 5.20–5.21 and §6's Thms 6.7, 6.11 and 6.12. The blueprint's table lists the rest.
+
+## Libraries
+
+- **Primary library:** `TranscendentalSyntax/*.lean`, with conceptual
+  filenames such as `Syntax.lean`, `Diagrams.lean` and `UnderlyingEquations.lean`.
   It holds the source calculus's definitions, notions defined from them, and
   general theorems about them, whether or not a research target in
   [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58)
-  uses them yet. The root `TranscendentalSyntax.lean` is a curated index:
+  uses them yet. Its modules describe the developing theory, not immutable
+  copies of any single paper. The root `TranscendentalSyntax.lean` is a curated index:
   it imports the public-theory modules directly, and supporting modules
   arrive through their imports. It is not an export boundary, since
   importing it still brings in every supporting declaration.
@@ -46,92 +68,17 @@ not import `Calibration` or `Experiments`, and `Calibration` must not import
 substantive correctness of the old model follows from them.
 
 The [module and API ownership blueprint](docs/module-ownership-blueprint.md)
-assigns each module its library by role. A module that nothing uses is not
+assigns each module its library by role, and its §5 records the renames of
+each batch. A module that nothing uses is not
 thereby superseded. Two modules were removed when the libraries were split,
 each for a stated reason, and can be read at commit
 [`7c5e058`](https://github.com/synthetic-research/transcendental-syntax/tree/7c5e058/TranscendentalSyntax):
 - `CanonicalPortTraceInjectivity`: its injectivity theorems concern port
   maps defined only in that module. `DiagramOver.canonicalPortDecode_injective_on_some`
-  (`Paper2022PortDecoderUnique.lean`) proves the injectivity the residual
-  diagram actually uses.
+  (`ContractionPortDecoder.lean`) proves the injectivity that the contraction
+  step's port decoding uses.
 - `FusionConstellation`: an obsolete operational candidate. Its shifted
   constellations were replaced by `DiagramOver.withFusedStar`, ES2022's Φ+φ.
-
-**Namespace scope:** source PR #23 (merged 19 October 2026) reorganised **module ownership and imports**,
-including moving the unchanged duality declarations out of diagram formation,
-and consolidating representative and equation invariance lemmas. Existing
-`TranscendentalSyntax.SourceStellar` declaration names and theorem statements
-remain intact at that historical checkpoint; a semantic namespace audit is a
-separate task. The [18 October module architecture audit](docs/module-architecture-audit.md)
-is a dated snapshot, not the current import/name inventory.
-The [module and API ownership blueprint](docs/module-ownership-blueprint.md)
-(#82) gives every module a role, maps the sources' notions and claims to
-canonical declarations, and records the module and fully qualified
-declaration-name migrations of batch 1 (#85) and batch 2 (#87).
-The root modules describe the developing theory, not immutable copies
-of any single paper.
-
-### Independent source research
-
-The [source-first reconstruction](docs/source-first-2022.md) defines
-mathematical stars, α-equivalence, dependency graph homomorphisms and
-source diagram presentations without importing FiniteModel.
-[Research PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23)
-was merged on 19 October 2026; merging does not certify source
-faithfulness, and the adequacy theorems remain open.
-The [post-#23 literature and outstanding proof-gate ledger](docs/literature-first-post23-2026.md)
-records primary-source anchors, unresolved questions and falsification
-criteria as of 19 October 2026; for the current status, see the
-[blueprint](docs/module-ownership-blueprint.md). A green Lean build does not discharge these correspondence obligations.
-
-The newer primary modules `EquationReduction.lean` and `Actualisation.lean` now contain
-independent Lean-checked **partial** source operations: principal unification
-of one selected edge equation preserves global problem solvability when
-propagated to the remainder; a whole-problem principal solution evaluates
-an indexed family of exactly the diagram's free rays. `ContractionGraph.lean` (formerly `FusionPorts.lean`)
-characterises literal port survival, and `SaturationExamples.distinctTemplateFan`
-supplies a **negative result**:
-this **three-source-index** two-edge fan is simple under both the
-source-template and diagram-occurrence ray-port readings, has solvable
-equations, and
-cannot retain its unfused edge's original endpoint after the first
-fusion consumes that same indexed ray. The 2020 ray-injective domain
-excludes this obstruction. The earlier fan using a *repeated negative
-source-star index* is simple only under the occurrence-indexed
-interpretation and was insufficient as an unconditional 2022 source
-example; see [the explicit source-indexing audit](docs/fusion-ray-link-identity.md). This proves non-totality only of the
-*literal endpoint-preserving contraction interpretation*; alternative
-operational conventions require explicit source evidence.
-
-These were the first results, in October 2026. Later work formalised the
-published contraction step and its termination in the actualisation (ES2022
-Thm 2.25, #139–#140), the source execution as a constellation of diagram
-classes (#136, #171), principal-unifier existence through the certified
-unifier (#60, #137), and ES2022's results through Prop 5.9 (#244). The
-provisional `FiniteModel/` was removed apart from the bridge's unifier
-modules (#133). The [blueprint](docs/module-ownership-blueprint.md)'s §2
-records each result with its hypotheses, and its "Not yet formalised" table
-lists what remains; the [source crosswalk](docs/source-first-2022.md) and the
-[module architecture audit](docs/module-architecture-audit.md) are dated
-snapshots.
-
-The equation-level construction `ScopedEquation.PrincipalFamilySolution.afterFusion`
-(in `EquationReduction.lean`) and the theorem
-`DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation`
-(in `Actualisation.lean`) show that a
-principal selected-edge unifier followed by a principal remainder solution
-composes to a principal solution of the original problem, and produces
-identical **coloured free-ray terms** under sequential versus composed
-substitution. Both Lean builds passed at `54589975`. These are conditional
-mathematical results, not a constructed source graph contraction.
-
-`not_structurallySaturated_of_edge` (in `PermissiveSaturation.lean`) shows
-that the permissive `StructurallySaturated` predicate is degenerate: under
-the occurrence-indexed simple ray-link condition used by `PresentedDiagram`,
-no diagram with an edge is saturated, because any edge can be copied onto
-a fresh occurrence of its target star. `SaturationExamples.closed_but_not_saturated`
-is one instance. The restricted `RayInjectiveSaturated` is unaffected, and
-`rayInjective_closed_implies_saturated` proves closed ⇒ saturated there.
 
 ## Certified binary unifier
 
@@ -153,9 +100,19 @@ covered connected ray-injective diagrams whose links join distinct occurrences.
 This restricted result excludes self-links. Thesis §50.7 has **not** been
 formalised at the `DiagramOver` source level; see [#30](https://github.com/synthetic-research/transcendental-syntax/issues/30).
 
+## History
+
+The source-first foundations were merged in
+[PR #23](https://github.com/synthetic-research/transcendental-syntax/pull/23)
+on 19 October 2026. The [source crosswalk](docs/source-first-2022.md) from
+that PR, the [primary-literature map and proof-gate ledger](docs/literature-first-post23-2026.md)
+and the [module architecture audit](docs/module-architecture-audit.md) are
+dated snapshots from 18–19 October 2026, kept as records; the
+[index of `docs/`](docs/README.md) lists the other dated research notes.
+
 ## References
 
-The [research bibliography](docs/references.md) collects the publications and source links cited in *Transcendental Syntax Research*, Studies 1–57, with study cross-references and clearly marked unresolved references. It is a literature index, not a record of Lean-verified results; see the [source-first proof ledger](docs/literature-first-post23-2026.md) for that provenance.
+The [research bibliography](docs/references.md) collects the publications and source links cited in *Transcendental Syntax Research*, Studies 1–57, with study cross-references and clearly marked unresolved references. It is a literature index, not a record of Lean-verified results; see the [blueprint](docs/module-ownership-blueprint.md) for that provenance.
 
 ## Build
 

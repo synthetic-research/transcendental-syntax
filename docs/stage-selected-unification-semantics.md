@@ -24,7 +24,7 @@ Define \(E_A(t)\) recursively:
 - neutral head \(f\): preserve \(f\) and recursively apply \(E_A\) to each argument;
 - signed head \(\pm f\): replace it by neutral \(f\) **iff \(f\in A\)**; otherwise preserve the sign, recursively applying \(E_A\) to each argument.
 
-These are **term projections**, not a complete stellar reduction. In the existing Lean source syntax see [\`ActiveColourErasure.lean\`](../Experiments/ActiveColourErasure.lean). The extreme cases are already Lean-verified:
+These are **term projections**, not a complete stellar reduction. In the existing Lean source syntax see [`ActiveColourErasure.lean`](../Experiments/ActiveColourErasure.lean). The extreme cases are already Lean-verified:
 
 \[
 E_\varnothing(t)=t,\qquad E_{\mathrm{all}}(t)=\lfloor t\rfloor.
@@ -67,7 +67,7 @@ Therefore for \(A\)-normal \(\theta\),
 E_A(\theta(s))=E_A(\theta(t)).
 \]
 
-These equalities are implemented as **\`eraseActive_subst\`** and **\`eraseActive_subst_of_fixed_images\`** in the source Lean module. Compiler verification must be checked on the final PR head; the source proposition and its proof are independent of the tooling.
+These equalities are implemented as **`eraseActive_subst`** and **`eraseActive_subst_of_fixed_images`** in the source Lean module. Compiler verification must be checked on the final PR head; the source proposition and its proof are independent of the tooling.
 
 ### Proposition 2: normalized principal solutions exist whenever the stage problem is ordinarily unifiable
 
@@ -152,7 +152,7 @@ Thus, writing \(\operatorname{Dual}_{\mathrm{op}}\) for the 2022 opposite-ray ex
 
 **Source scope:** Eng–Seiller (2022) explicitly works with prefix-only rays for its MLL results, so these subjective examples challenge neither those theorems nor the source-defined **existential** duality predicate. They show that **our proposed stage-projected ordinary equation is not an equivalent implementation of that predicate**. For the thesis §49.10, all internal colours on a linked ray must be included in its eligibility set \(C\); this is a separate check, never silently replaced with \(A\).
 
-The source-native [\`PolarityOrientationExample.lean\`](../Experiments/PolarityOrientationExample.lean) contains a **Lean-checked proof** of the opposite-ray identity for D, universal failure of the projected equation in D, literal projected equality in S, and universal failure of the opposite equation in S. These are *term-equality* propositions, not full source diagram actualisation theorems. The branch-wide Lean CI succeeded at commit \`eddee021\`; the general relative-principality theorem remains paper-level.
+The source-native [`PolarityOrientationExample.lean`](../Experiments/PolarityOrientationExample.lean) contains a **Lean-checked proof** of the opposite-ray identity for D, universal failure of the projected equation in D, literal projected equality in S, and universal failure of the opposite equation in S. These are *term-equality* propositions, not full source diagram actualisation theorems. The branch-wide Lean CI succeeded at commit `eddee021`; the general relative-principality theorem remains paper-level.
 
 ## 3. The correct *proposed* two-judgment interface
 
