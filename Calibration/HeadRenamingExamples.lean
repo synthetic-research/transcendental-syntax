@@ -386,10 +386,6 @@ theorem eq_v0 {v : Fin ((Φ f).component Sel 2 0).length}
     (h : (linkDiagram f).diagram.presentation.map.vertex v = 0) : v = v0 f :=
   (Φ f).component_vertex_inj (h.trans (label_v0 f).symm)
 
-/-- A ray at a star, as a ray at a vertex labelled by that star. -/
-private def atLabel {i j : Nat} (h : j = i) (r : IndexedRay (Φ f) i) : IndexedRay (Φ f) j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 /-- The one ray with no colour in `{±c}` is `f(X)`. -/
 private theorem unselected_ray {i : Nat} (r : IndexedRay (Φ f) i)
     (h : ¬ HasSelectedColour Sel r.value) : i = 0 ∧ r.index.val = 1 := by
@@ -416,7 +412,7 @@ theorem freePort_iff (p : RayPort (linkDiagram f).diagram.presentation.graph) :
     change k = 1 at hpos
     subst hv hpos
     exact ((Φ f).componentDiagram_freePort_iff (supportBelow f) (uniquePartners f)
-      (zero_isSome f) ⟨v0 f, 1⟩ (atLabel f (label_v0 f) (rootRay f)) rfl).mpr
+      (zero_isSome f) ⟨v0 f, 1⟩ ((rootRay f).castOcc (label_v0 f).symm) rfl).mpr
       (fun ⟨_, hs⟩ => hs)
 
 /-- The free port `f(X)`. -/
@@ -444,7 +440,7 @@ theorem linkClass_entry (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExi
     rayInjectiveExecution hMGU (linkClass f) = Quotient.mk _ ⟨1, fun _ => sym f (.var 0)⟩ :=
   rayInjectiveExecution_oneVariable_eq hMGU (linkDiagram f) rfl (oneVariable f)
     (equalLinked f) (fun _ => sym f (.var 0)) (linkOrder f) fun _ =>
-      (linkDiagram f).freeRayValue_eq (portF f) (atLabel f (label_v0 f) (rootRay f)) rfl
+      (linkDiagram f).freeRayValue_eq (portF f) ((rootRay f).castOcc (label_v0 f).symm) rfl
 
 /-- A ray of `Φ_f` with a colour in `{±c}` is at position `0` of its star. -/
 private theorem selected_index {i : Nat} (r : IndexedRay (Φ f) i)

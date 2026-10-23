@@ -411,10 +411,6 @@ theorem v0_ne_v2 : v0 ≠ v2 := by
   rw [label_v0, label_v2] at h'
   exact absurd h' (by decide)
 
-/-- A ray at a star, as a ray at a vertex labelled by that star. -/
-private def atLabel {i j : Nat} (h : j = i) (r : IndexedRay testAx i) : IndexedRay testAx j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 /-- The rays of the component with no colour in `{±c}`. -/
 private theorem unselected_ray {i : Nat} (r : IndexedRay testAx i)
     (hK : i ∈ testAx.component selectC 4 0) (h : ¬ HasSelectedColour selectC r.value) :
@@ -468,14 +464,14 @@ theorem atom_freePort_iff (p : RayPort atomDiagram.diagram.presentation.graph) :
       change k = 0 at hpos
       subst hv hpos
       exact (testAx.componentDiagram_freePort_iff testAx_supportBelow testAx_uniquePartners
-        testAx_zero ⟨v0, 0⟩ (atLabel label_v0 rayT0) rfl).mpr
+        testAx_zero ⟨v0, 0⟩ (rayT0.castOcc label_v0.symm) rfl).mpr
         (not_selected_t 0)
     · obtain ⟨w, k⟩ := p
       change w = v2 at hv
       change k = 1 at hpos
       subst hv hpos
       exact (testAx.componentDiagram_freePort_iff testAx_supportBelow testAx_uniquePartners
-        testAx_zero ⟨v2, 1⟩ (atLabel label_v2 rayRoot0) rfl).mpr
+        testAx_zero ⟨v2, 1⟩ (rayRoot0.castOcc label_v2.symm) rfl).mpr
         (not_selected_root 0)
 
 /-- The free port `−t.p₀(X)`. -/
@@ -539,9 +535,9 @@ theorem atomClass_entry : rayInjectiveExecution hMGU atomClass = Quotient.mk _ s
     testAx_equalLinked starTRoot.2 atomOrder fun j => ?_
   rcases fin_two_cases j with rfl | rfl
   · exact atomDiagram.freeRayValue_eq portT
-      (atLabel label_v0 rayT0) rfl
+      (rayT0.castOcc label_v0.symm) rfl
   · exact atomDiagram.freeRayValue_eq portRoot
-      (atLabel label_v2 rayRoot0) rfl
+      (rayRoot0.castOcc label_v2.symm) rfl
 
 /-- **So `[−t.p₀(X), p₀(X)]` is an entry of the test's execution**, for `{±c, ±t}` as for
 `{±c}`: the test has no `t`-link (#198's `test?_sameLinks`). -/

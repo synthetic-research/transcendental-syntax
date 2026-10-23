@@ -97,11 +97,6 @@ theorem pairs_supportBelow : (pairs N ray).SupportBelow N := by
   · exact h
   · simp [pairs, h] at hi
 
-/-- A ray at a star, as a ray at a vertex labelled by that star. -/
-def atLabel {i j : Nat} (h : j = i) (r : IndexedRay (pairs N ray) i) :
-    IndexedRay (pairs N ray) j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 end Pairs
 
 /-! ## Rays -/
@@ -364,7 +359,7 @@ theorem instantiating_freePort_iff (p : RayPort instantiatingDiagram.diagram.pre
       subst hv hpos
       exact (ΦI.componentDiagram_freePort_iff instantiating_supportBelow
         instantiating_uniquePartners rfl ⟨u0, 1⟩
-        (atLabel label_u0 (canon 2 rayI 0 1 (by decide) (by decide))) rfl).mpr
+        ((canon 2 rayI 0 1 (by decide) (by decide)).castOcc label_u0.symm) rfl).mpr
         (not_selected_sym 2)
     · obtain ⟨w, k⟩ := p
       change w = u1 at hv
@@ -372,7 +367,7 @@ theorem instantiating_freePort_iff (p : RayPort instantiatingDiagram.diagram.pre
       subst hv hpos
       exact (ΦI.componentDiagram_freePort_iff instantiating_supportBelow
         instantiating_uniquePartners rfl ⟨u1, 1⟩
-        (atLabel label_u1 (canon 2 rayI 1 1 (by decide) (by decide))) rfl).mpr
+        ((canon 2 rayI 1 1 (by decide) (by decide)).castOcc label_u1.symm) rfl).mpr
         (not_selected_sym 3)
 
 /-- The free port `d(X)`. -/
@@ -421,11 +416,11 @@ noncomputable def instantiatingOrder :
 /-- The free rays are `d(X)` and `e(Y)`, written with `X`. -/
 theorem instantiating_freeRayValue_d : instantiatingDiagram.freeRayValue portD = sym 2 X :=
   instantiatingDiagram.freeRayValue_eq portD
-    (atLabel label_u0 (canon 2 rayI 0 1 (by decide) (by decide))) rfl
+    ((canon 2 rayI 0 1 (by decide) (by decide)).castOcc label_u0.symm) rfl
 
 theorem instantiating_freeRayValue_e : instantiatingDiagram.freeRayValue portE = sym 3 X :=
   instantiatingDiagram.freeRayValue_eq portE
-    (atLabel label_u1 (canon 2 rayI 1 1 (by decide) (by decide))) rfl
+    ((canon 2 rayI 1 1 (by decide) (by decide)).castOcc label_u1.symm) rfl
 
 /-- The star `[d(X), e(f(X))]`. -/
 def starDEf : Star σ 2 := fun j => if j.val = 0 then sym 2 X else sym 3 (sym 1 X)
@@ -817,14 +812,14 @@ theorem cutStar_freePort_iff (p : RayPort cutStarDiagram.diagram.presentation.gr
       change k = 0 at hpos
       subst hv hpos
       exact ((ΦK 4 4).componentDiagram_freePort_iff cut_supportBelow cut_uniquePartners rfl
-        ⟨w0, 0⟩ (atLabel label_w0 (canon 3 (rayK 4 4) 0 0 (by decide) (by decide))) rfl).mpr
+        ⟨w0, 0⟩ ((canon 3 (rayK 4 4) 0 0 (by decide) (by decide)).castOcc label_w0.symm) rfl).mpr
         (not_selected_sym 7)
     · obtain ⟨w, k⟩ := p
       change w = w2 at hv
       change k = 1 at hpos
       subst hv hpos
       exact ((ΦK 4 4).componentDiagram_freePort_iff cut_supportBelow cut_uniquePartners rfl
-        ⟨w2, 1⟩ (atLabel label_w2 (canon 3 (rayK 4 4) 2 1 (by decide) (by decide))) rfl).mpr
+        ⟨w2, 1⟩ ((canon 3 (rayK 4 4) 2 1 (by decide) (by decide)).castOcc label_w2.symm) rfl).mpr
         (not_selected_sym 8)
 
 /-- The free port `a(X)`. -/
@@ -895,9 +890,9 @@ theorem cutStar_entry (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExist
     (funext fun j => ?_)
   rcases fin_two_cases j with rfl | rfl
   · exact cutStarDiagram.freeRayValue_eq portA
-      (atLabel label_w0 (canon 3 (rayK 4 4) 0 0 (by decide) (by decide))) rfl
+      ((canon 3 (rayK 4 4) 0 0 (by decide) (by decide)).castOcc label_w0.symm) rfl
   · exact cutStarDiagram.freeRayValue_eq portB
-      (atLabel label_w2 (canon 3 (rayK 4 4) 2 1 (by decide) (by decide))) rfl
+      ((canon 3 (rayK 4 4) 2 1 (by decide) (by decide)).castOcc label_w2.symm) rfl
 
 end CutStar
 
