@@ -14,7 +14,7 @@ This index separates the documents that describe the repository as it is from da
 
 ## Dated notes
 
-Each note records what was found at its date. Declaration names, statuses and open questions in it may have changed since, and the blueprint has the current ones. The date is the one the note states, or, marked "added", the date of the commit that added a note that states none. The banner column names the kind of banner a note opens with: dated (it cites modules since renamed or removed, or is a snapshot), retired (it names constructions since retired) or corrected (a later note corrects or supersedes it).
+Each note records what was found at its date. Declaration names, statuses and open questions in it may have changed since, and the blueprint has the current ones. The date is the one the note states, or, marked "added", the date of the commit that added a note that states none. The banner column names the kind of banner a note opens with: dated (it cites modules or declarations since renamed or removed, or is a snapshot), retired (it names constructions since retired) or corrected (a later note corrects or supersedes it).
 
 Some notes have a companion Python script in [`scripts/`](../scripts): a bounded check, not a Lean proof, run by hand with `python3 scripts/<name>.py`. CI does not run them.
 
@@ -57,14 +57,14 @@ Studies of fusion, of the contraction step over ES2022's Φ+φ and of free rays.
 | 19 October 2026 | [Canonical fused source stars: Lean-checked bridge, 19 October 2026](fused-raw-star-bridge.md) | dated |
 | 19 October 2026 | [Residual stellar dependency edges: exact proof gate](residual-dependency-edge-gate.md) | dated |
 | 19 October 2026 | [Principal fusion and residual duality: a fully checked counterexample](principal-duality-counterexample.md) |  |
-| 19 October 2026 | [Source-fidelity comparison: 2022 `Φ + φ` and occurrence expansion](2022-fusion-source-inventory-embedding.md) | retired |
+| 19 October 2026 | [Source-fidelity comparison: 2022 `Φ + φ` and occurrence expansion](2022-fusion-source-inventory-embedding.md) | dated, retired |
 | 19 October 2026 | [Descent from occurrence-expanded fusion to the literal 2022 source inventory](paper2022-strict-descent.md) | dated, retired |
 | 19 October 2026 (added) | [PR #46 — Coherent alpha-descent into the 2022 nondeleting constellation](paper2022-coherent-alpha-descent.md) | retired |
 | 19 October 2026 | [Source-fidelity #30: descent by instance reflection, not raw-star equality](paper2022-instance-duality-descent.md) | dated, retired |
 | 19 October 2026 | [Study 50 — Objective/prefix-only preservation and iterability](paper2022-objective-iterability.md) | retired |
 | 19 October 2026 | [Study 51 — Actual free rays of the 2022 fused source and the first actualisation square](paper2022-fused-free-actualisation.md) | dated |
 | 19 October 2026 | [Study 52 — Actual free-occurrence equivalence after 2022 Φ+φ fusion](paper2022-real-free-port-equivalence.md) | dated |
-| 19 October 2026 | [Study 53 — Principal residual solutions: isolating the first-order MGU obligation](paper2022-principal-residual-existence.md) |  |
+| 19 October 2026 | [Study 53 — Principal residual solutions: isolating the first-order MGU obligation](paper2022-principal-residual-existence.md) | dated |
 | 19 October 2026 | [Old/new occurrence scope in ES2022 Φ+φ actualisation](paper2022-rescoped-actualisation-values.md) |  |
 | 19 October 2026 | [Study — Plain principal unifiers and prefix-only residual source diagrams](plain-principal-prefix-fusion.md) | dated, retired |
 | 19 October 2026 | [Prefix-only stellar duality versus internally coloured fusion](prefix-only-duality-source-audit.md) | dated, retired |
@@ -79,7 +79,7 @@ The route from the certified binary unifier to principal unifiers for source equ
 
 | Date | Note | Banner |
 | --- | --- | --- |
-| 19 October 2026 | [Study 54 — Scoped first-order unification: elementary MGUs and a complete nullary fragment](scoped-single-equation-unification.md) |  |
+| 19 October 2026 | [Study 54 — Scoped first-order unification: elementary MGUs and a complete nullary fragment](scoped-single-equation-unification.md) | dated |
 | 19 October 2026 | [Study 55 — Certified binary-unifier bridge for source-scoped terms](scoped-binary-unifier-correspondence.md) |  |
 | 19 October 2026 | [Study 56 — Faithful source-term decoding and the exact grammar gate](scoped-binary-source-decoding.md) |  |
 | 19 October 2026 | [Study 57 — Universal principality reflection needs no well-formed factor substitutions](binary-principal-factorization-reflection.md) |  |
@@ -94,7 +94,7 @@ Orders of contraction, and what an observer of the free rays can distinguish, mo
 | --- | --- | --- |
 | 19 October 2026 | [Equation-order coherence is not execution confluence](source-equation-order-confluence.md) | dated |
 | 19 October 2026 | [Two real Φ+φ contractions: an occurrence-provenance diamond](two-step-source-order-provenance.md) | dated |
-| 19 October 2026 | [A value-level two-step fusion diamond for ground free rays](ground-valued-two-step-confluence.md) |  |
+| 19 October 2026 | [A value-level two-step fusion diamond for ground free rays](ground-valued-two-step-confluence.md) | dated |
 | 19 October 2026 | [B0: open-variable principal outputs and joint observational invariance](open-variable-principal-joint-behaviour.md) | dated |
 | 20 October 2026 (added) | [Open-variable external contextual test: distinct output support versus shared variables](open-variable-external-support-test.md) |  |
 | 20 October 2026 (added) | [Heterogeneous joint observations across real source fusion paths](external-ground-joint-observation.md) |  |
@@ -107,7 +107,7 @@ Rays with internal colours, colour erasure, and the thesis's iterated execution.
 | Date | Note | Banner |
 | --- | --- | --- |
 | 19 October 2026 | [Subjective stellar execution: a polarity-erasure separation and a source-defined alternative](subjective-interaction-erasure-gate.md) | corrected |
-| 19 October 2026 | [Subjective fusion: polarity reversal, substitution and operational unification](subjective-fusion-rule-disambiguation.md) | corrected |
+| 19 October 2026 | [Subjective fusion: polarity reversal, substitution and operational unification](subjective-fusion-rule-disambiguation.md) | dated, corrected |
 | 19 October 2026 | [A four-rule semantic audit of polarised unification](polarised-unification-four-rule-audit.md) |  |
 | 19 October 2026 | [Source-fidelity test: a three-vertex path obstructs coloured residual links](thesis-fusion-three-vertex-path.md) | corrected |
 | 19 October 2026 | [Girard's staged colours versus Eng's recursive underlying erasure](girard-staged-colour-erasure-source-trace.md) |  |

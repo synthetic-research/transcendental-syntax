@@ -1,5 +1,7 @@
 # Source-fidelity comparison: 2022 `Φ + φ` and occurrence expansion
 
+> **Dated note (19 October 2026):** cites declarations since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names. #264 removed the embedding of Φ+φ into the occurrence-expanded constellation that this note describes.
+
 > **Retired (20 October 2026, #104).** `objectiveCanonicalResidualPresentedDiagram`, named below, no longer exists. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 
 19 October 2026 · issue #30 · primary Eng–Seiller (2022) arXiv:2207.08465v1, Definitions 2.3–2.6, 2.16, 2.21–2.25, PDF pp. 9, 12, 14–16; Boris Eng, *An exegesis of transcendental syntax*, HAL tel-04179276v2, §§49.16, 49.18, 49.27, 49.33 (previously audited against typeset source PDF in [thesis audit](thesis-2023-fusion-audit.md)).

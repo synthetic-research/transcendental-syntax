@@ -1,5 +1,7 @@
 # A value-level two-step fusion diamond for ground free rays
 
+> **Dated note (19 October 2026):** cites modules and declarations since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names. `ScopedTerm.ground_from_reified`, removed in #264, follows from `ScopedTerm.fromTerm_ground_iff` and `ScopedTerm.toSource_ground`.
+
 19 October 2026 · [#58 Gate B0.2](https://github.com/synthetic-research/transcendental-syntax/issues/58) · [PR #73](https://github.com/synthetic-research/transcendental-syntax/pull/73)
 
 ## What is being tested

@@ -1,5 +1,7 @@
 # Study 53 — Principal residual solutions: isolating the first-order MGU obligation
 
+> **Dated note (19 October 2026):** cites declarations since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names. `DiagramOver.selectedPrincipal_full_of_one_edge` was removed in #264; nothing used it.
+
 19 October 2026 · follows merged PR #52 · continuation toward Eng–Seiller (2022), Lemma 2.24 · research issue #30.
 
 ## Precise problem
