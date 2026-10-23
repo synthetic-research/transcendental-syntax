@@ -1,8 +1,10 @@
+import TranscendentalSyntax.Orthogonality
+
 /-!
 Import-profile smoke test: entry-set and class-count observations.
 This deliberately does not import the full TranscendentalSyntax aggregate.
 -/
-import TranscendentalSyntax.Orthogonality
+
 
 #check TranscendentalSyntax.SourceStellar.FiniteEntries
 #check TranscendentalSyntax.SourceStellar.SingleEntry
