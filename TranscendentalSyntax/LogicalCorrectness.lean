@@ -86,7 +86,12 @@ variable {n : Nat}
 
 /-- **The type of a sequent** (ES2022 Def 5.8), for an orthogonality `O` and a constellation of
 adapters `A`: the constellations orthogonal, for `O`, to every test of `⊢ Γ` beside `A`, the
-orthogonal of `Tests(⊢ Γ)` with `A` (Def 5.4). `⊢ Φ : Γ` is `sequentType O Γ A Φ`. -/
+orthogonal of `Tests(⊢ Γ)` with `A` (Def 5.4). `⊢ Φ : Γ` is `sequentType O Γ A Φ`.
+
+Caution: that a structure's vehicle has *some* type does not make the structure correct.
+The criterion holds only for the structure's own sequent and adapters, as the theorems below
+assume (`hΓ`, `hA`, `hV`): Figure 29's own vehicle and adapters type it by the correct
+`⊢ X⊥ ⅋ X` (`LogicalCorrectnessExamples.prop5_9_literal_fails`). -/
 def sequentType (O : RawConstellation signature → RawConstellation signature → Prop)
     (Γ : List Formula) (A : RawConstellation signature) : PreBehaviour signature :=
   PreBehaviour.orthogonal O fun T => ∃ ϕ : SequentVertex → Bool,
