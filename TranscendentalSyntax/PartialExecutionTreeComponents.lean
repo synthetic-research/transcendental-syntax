@@ -56,7 +56,9 @@ for `RawConstellation.DiagramsCorrect`).
 - **The census**, when every component is a tree:
   - every class is a component's class (`RawConstellation.exists_eq_componentClass`),
     and two stars have one class exactly when they are linked
-    (`RawConstellation.componentClass_eq_iff`);
+    (`RawConstellation.componentClass_eq_iff`); the same when every diagram is correct
+    (`RawConstellation.exists_eq_componentClassOf`,
+    `RawConstellation.componentClassOf_eq_iff`);
   - given one star of each component, the classes correspond one to one to them
     (`RawConstellation.componentCensus`);
   - so `rayInjectiveExecutionRaw hMGU Φ B` is presented, up to equivalence, by one star
@@ -707,6 +709,51 @@ theorem RawConstellation.exists_eq_componentClass (hN : Φ.SupportBelow N)
     ⟨d.onRaw.presentation.map.vertex v, d.onRaw.presentation.map.vertexDefined v⟩
   exact ⟨o, (htree o).eq_componentClass (o := o) hN hup hlink
     ⟨presentedDiagramOver d.onRaw, d.onRaw_class, v, rfl⟩⟩
+
+/-- **When every component is a tree, every class is a component's class**, when every
+diagram is correct. -/
+theorem RawConstellation.exists_eq_componentClassOf (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
+    (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val)
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B) :
+    ∃ o : Φ.Occurrence, d = Φ.componentClassOf hN hup hcorr o := by
+  let v : Fin d.onRaw.presentation.graph.vertexCount := ⟨0, d.onRaw.connected.1⟩
+  let o : Φ.Occurrence :=
+    ⟨d.onRaw.presentation.map.vertex v, d.onRaw.presentation.map.vertexDefined v⟩
+  exact ⟨o, (htree o).eq_componentClassOf (o := o) hN hup hcorr
+    ⟨presentedDiagramOver d.onRaw, d.onRaw_class, v, rfl⟩⟩
+
+/-- **The stars of a component's class are the stars of the component**, when every
+diagram is correct. -/
+theorem RawConstellation.componentClassOf_hasVertexAt_iff (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B) (o : Φ.Occurrence) {j : Nat} :
+    (Φ.componentClassOf hN hup hcorr o).HasVertexAt j ↔ j ∈ Φ.component B N o.val := by
+  constructor
+  · intro h
+    obtain ⟨w, hw⟩ :=
+      h.of_class (presentedDiagramOver (Φ.componentDiagram N o.val hN hup o.property)) rfl
+    rw [← hw]
+    exact List.getElem_mem w.isLt
+  · intro hj
+    exact ⟨_, rfl, Φ.componentVertex N o.val hj, Φ.componentVertex_label hj⟩
+
+/-- **When every component is a tree, two stars have one component class exactly when
+they are linked**, when every diagram is correct. -/
+theorem RawConstellation.componentClassOf_eq_iff (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
+    (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val) (o o' : Φ.Occurrence) :
+    Φ.componentClassOf hN hup hcorr o = Φ.componentClassOf hN hup hcorr o' ↔
+      Φ.LinkReach B o.val o'.val := by
+  constructor
+  · intro h
+    have hv := (Φ.componentClassOf_hasVertexAt_iff hN hup hcorr o').mpr
+      (Φ.self_mem_component hN o'.property)
+    rw [← h] at hv
+    exact (Φ.mem_component.mp ((Φ.componentClassOf_hasVertexAt_iff hN hup hcorr o).mp hv)).2.2
+  · intro h
+    exact (htree o').eq_componentClassOf hN hup hcorr
+      ((Φ.componentClassOf_hasVertexAt_iff hN hup hcorr o).mpr
+        (Φ.mem_component.mpr ⟨hN _ o'.property, o'.property, h⟩))
 
 /-- **When every component is a tree, two stars have one component class exactly when
 they are linked.** -/
