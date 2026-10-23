@@ -45,9 +45,18 @@ This module states them for the library's ray-injective execution, for #204's `�
     orthogonality's own colours (`lemma5_12_orthogonalFin_of_sameLinks`,
     `lemma5_12_orthogonalOne_of_sameLinks`).
 
-**Lemma 5.12 fails as printed.** Its proof needs Lemma 5.2 for every test, and Lemma 5.2
-fails (#194). In `BehavioursExamples` (`Calibration`), the behaviour `{[−c]}^⊥` for `⊥^1`
-contains #194's `Φ = [+c] + [−c]` but not `Ex(Φ)`.
+**ES2022's Lemma 5.12 fails on sets of entries.** Its proof needs Lemma 5.2 for every
+test, and Lemma 5.2 fails there (#194). In `BehavioursExamples` (`Calibration`), the
+behaviour `{[−c]}^⊥` for `⊥^1` contains #194's `Φ = [+c] + [−c]` but not `Ex(Φ)`. This
+refutes the lemma only under the literal set-of-distinct-entries reading of the execution
+(ES2022 Def 2.27 writes a set, but keeps multiplicities after it, as thesis §52.3 does).
+The class-counting version is not decided here. By hand, in that fixture both sides fail
+when classes are counted, since `Φ ⊎ [−c]` and `Ex(Φ) ⊎ [−c]` each have two classes. The
+thesis's analogue, §69.31 (tel-04179276v2), assumes `⋒_C(Φ, Φ′) = ∅` for every test
+`Φ′ ∈ A^⊥`. Its `⋒` is §64.7's set of shared *rays*, the rays reachable from both
+constellations. #194's fixture shares `+c`, so §69.31's premise excludes it, as it does
+for Lemma 64.9 (#194). ES2022's Lemma 5.12 states no such premise, and ES2022's Def 3.15,
+the shared-*variable* condition of its Lemma 5.2, does not see a ray without variables.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. `⊥^fin` and
 `⊥^1` are read on sets of entries; the thesis's readings, which count classes, are not
