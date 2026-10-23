@@ -301,4 +301,79 @@ theorem dual_of_subst (A : Bool → Nat → Prop) (μ ν : Nat → Term σ)
 
 end SourceDualDescent
 
+/-! ## Symmetry and irreflexivity of duality -/
+
+/-- **Flipping every polarity twice changes nothing.** -/
+theorem Term.opposite_opposite {σ : Signature} (t : Term σ) :
+    Term.opposite (Term.opposite t) = t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      cases head with
+      | plain f =>
+          exact congrArg (Term.app (.plain f)) (funext fun i => ih i)
+      | colour p f hf =>
+          cases p
+          · exact congrArg (Term.app (.colour false f hf)) (funext fun i => ih i)
+          · exact congrArg (Term.app (.colour true f hf)) (funext fun i => ih i)
+
+/-- **Duality is symmetric** (ES2022 Prop 2.12): a unifier of `r` with the
+opposite of `s` gives one of `s` with the opposite of `r`, by flipping every
+polarity and exchanging the even and odd variables. -/
+theorem Dual.symm {σ : Signature} {A : Bool → Nat → Prop} {r s : Term σ}
+    (h : Dual A r s) : Dual A s r := by
+  obtain ⟨hr, hs, θ, hθ⟩ := h
+  refine ⟨hs, hr, fun x => Term.opposite (θ (if x % 2 = 0 then x + 1 else x - 1)), ?_⟩
+  have h1 : Term.subst (fun x => θ (2 * x)) r =
+      Term.subst (fun x => θ (2 * x + 1)) (Term.opposite s) := by
+    have h := hθ
+    rw [Term.subst_rename, Term.opposite_rename, Term.subst_rename] at h
+    exact h
+  have h2 := congrArg Term.opposite h1
+  rw [SourceDualDescent.opposite_subst, SourceDualDescent.opposite_subst,
+    Term.opposite_opposite] at h2
+  rw [Term.subst_rename, Term.opposite_rename, Term.subst_rename]
+  have e1 : (fun x => Term.opposite (θ (if (2 * x) % 2 = 0 then 2 * x + 1 else 2 * x - 1))) =
+      fun x => Term.opposite (θ (2 * x + 1)) := by
+    funext x
+    have hx : (2 * x) % 2 = 0 := by omega
+    simp only [hx, ite_true]
+  have e2 : (fun x =>
+      Term.opposite (θ (if (2 * x + 1) % 2 = 0 then 2 * x + 1 + 1 else 2 * x + 1 - 1))) =
+      fun x => Term.opposite (θ (2 * x)) := by
+    funext x
+    have hx : (2 * x + 1) % 2 ≠ 0 := by omega
+    have hx' : 2 * x + 1 - 1 = 2 * x := by omega
+    simp only [hx, ite_false, hx']
+  rw [e1, e2]
+  exact h2.symm
+
+/-- A term with a colour selected by `A` is never unified with its own opposite:
+the two have the same shape, and at a coloured head their polarities differ. -/
+private theorem subst_rename_ne_opposite {σ : Signature} {A : Bool → Nat → Prop}
+    (θ : Nat → Term σ) (f g : Nat → Nat) :
+    (t : Term σ) → HasSelectedColour A t →
+      Term.subst θ (Term.rename f t) ≠ Term.subst θ (Term.rename g (Term.opposite t))
+  | .var _, ht => ht.elim
+  | .app (.plain h) args, ⟨i, hi⟩ => fun heq => by
+      have heq' : Term.app (.plain h) (fun j => Term.subst θ (Term.rename f (args j))) =
+          Term.app (.plain h) (fun j => Term.subst θ (Term.rename g (Term.opposite (args j)))) :=
+        heq
+      injection heq' with _ hargs
+      exact subst_rename_ne_opposite θ f g (args i) hi (congrFun hargs i)
+  | .app (.colour p h hh) args, _ => fun heq => by
+      cases p
+      · injection heq with hhead
+        injection hhead with hp
+        cases hp
+      · injection heq with hhead
+        injection hhead with hp
+        cases hp
+
+/-- **No ray is dual to itself.** -/
+theorem not_dual_self {σ : Signature} (A : Bool → Nat → Prop) (r : Term σ) : ¬ Dual A r r := by
+  rintro ⟨hr, -, θ, hθ⟩
+  rw [Term.opposite_rename] at hθ
+  exact subst_rename_ne_opposite θ _ _ r hr hθ
+
 end TranscendentalSyntax.SourceStellar

@@ -72,3 +72,4 @@ import TranscendentalSyntax.PartialExecutionSets
 import TranscendentalSyntax.ExecutionUnion
 import TranscendentalSyntax.PartialExecutionUnion
 import TranscendentalSyntax.PartialExecutionRenaming
+import TranscendentalSyntax.PartialExecutionNormalisation

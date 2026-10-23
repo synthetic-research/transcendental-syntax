@@ -1,5 +1,5 @@
 import Calibration.PartialContractionExamples
-import TranscendentalSyntax.PartialExecutionRenaming
+import TranscendentalSyntax.PartialExecutionNormalisation
 import TranscendentalSyntax.PartialExecutionSets
 
 /-!
@@ -20,6 +20,11 @@ the repaired partial execution covers a case that H1 excluded. The constellation
   correct and saturated for `A ∪ B` (`sharedPath_hypotheses`) and has a vertex at
   every star (`sharedPath_vertex`). `Φ` is objective (`shared_objective`), and the
   selections are closed under `op` and disjoint.
+- **H2 again, from unique partners** (`normalising_of_uniquePartners`): every ray
+  with a colour in `A` or in `B` has exactly one partner (`uniquePartners_a`,
+  `uniquePartners_b`), the support is bounded (`shared_supportBelow`) and the links
+  only rename, so `RawConstellation.UniquePartners.normalising` gives H2 without
+  building the path.
 - **So #191's theorems apply**: Lemma 3.17 with `Φ′ = ∅` as sets
   (`shared_lemma`) and Thm 3.18 as sets (`shared_confluence`). The path uses every
   ray, so it is closed (`sharedPath_closed`), and the empty star, its entry, is an
@@ -382,5 +387,103 @@ theorem empty_entry :
         sharedPath_correct⟩
   exact ⟨Eq.mpr (congrFun (shared_confluence hMGU).1 _) h,
     Eq.mpr (congrFun (shared_confluence hMGU).2 _) h⟩
+
+/-! ## Normalisation from unique partners -/
+
+/-- **`Φ` has bounded support**: its stars are at `0`, `1` and `2`. -/
+theorem shared_supportBelow : Φshared.SupportBelow 3 := by
+  intro i hi
+  by_cases hlt : i < 3
+  · exact hlt
+  · have h0 : i ≠ 0 := by omega
+    have h1 : i ≠ 1 := by omega
+    have h2 : i ≠ 2 := by omega
+    have hn : Φshared i = none := by simp [Φshared, h0, h1, h2]
+    rw [hn] at hi
+    cases hi
+
+/-- `a` is not selected by `B`. -/
+private theorem not_selected_a_b (p : Bool) : ¬ HasSelectedColour Sb (colA p (.var 0)) := by
+  rintro (hc | ⟨_, hc⟩)
+  · change (2 : Nat) = 3 at hc
+    omega
+  · exact hc
+
+/-- `b` is not selected by `A`. -/
+private theorem not_selected_b_a (p : Bool) : ¬ HasSelectedColour SA (colB p (.var 0)) := by
+  rintro (hc | ⟨_, hc⟩)
+  · change (3 : Nat) = 2 at hc
+    omega
+  · exact hc
+
+/-- **Every ray with a colour in `B` has one partner**: `+b(X)` and `−b(Y)` are each
+other's, and no ray is dual to itself (`not_dual_self`). -/
+theorem uniquePartners_b : Φshared.UniquePartners Sb := by
+  intro i r hr
+  rcases shared_ray_cases r with ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ <;> rw [h] at hr
+  · exact (not_selected_a_b true hr).elim
+  · refine ⟨1, negB, ?_, fun j' s' hd => ?_⟩
+    · rw [h]
+      exact ⟨Or.inl rfl, Or.inl rfl, fun _ => .var 0, rfl⟩
+    · rw [h] at hd
+      rcases shared_ray_cases s' with ⟨-, -, h'⟩ | ⟨-, -, h'⟩ | ⟨hj, hk, -⟩ | ⟨-, -, h'⟩
+      · rw [h'] at hd
+        exact (not_selected_a_b true hd.2.1).elim
+      · rw [h'] at hd
+        exact (not_dual_self Sb _ hd).elim
+      · exact ⟨hj, hk⟩
+      · rw [h'] at hd
+        exact (not_selected_a_b false hd.2.1).elim
+  · refine ⟨0, sharedB, ?_, fun j' s' hd => ?_⟩
+    · rw [h]
+      exact ⟨Or.inl rfl, Or.inl rfl, fun _ => .var 0, rfl⟩
+    · rw [h] at hd
+      rcases shared_ray_cases s' with ⟨-, -, h'⟩ | ⟨hj, hk, -⟩ | ⟨-, -, h'⟩ | ⟨-, -, h'⟩
+      · rw [h'] at hd
+        exact (not_selected_a_b true hd.2.1).elim
+      · exact ⟨hj, hk⟩
+      · rw [h'] at hd
+        exact (not_dual_self Sb _ hd).elim
+      · rw [h'] at hd
+        exact (not_selected_a_b false hd.2.1).elim
+  · exact (not_selected_a_b false hr).elim
+
+/-- **Every ray with a colour in `A` has one partner**: `+a(X)` and `−a(Z)`. -/
+theorem uniquePartners_a : Φshared.UniquePartners SA := by
+  intro i r hr
+  rcases shared_ray_cases r with ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ <;> rw [h] at hr
+  · refine ⟨2, negA, ?_, fun j' s' hd => ?_⟩
+    · rw [h]
+      exact ⟨Or.inl rfl, Or.inl rfl, fun _ => .var 0, rfl⟩
+    · rw [h] at hd
+      rcases shared_ray_cases s' with ⟨-, -, h'⟩ | ⟨-, -, h'⟩ | ⟨-, -, h'⟩ | ⟨hj, hk, -⟩
+      · rw [h'] at hd
+        exact (not_dual_self SA _ hd).elim
+      · rw [h'] at hd
+        exact (not_selected_b_a true hd.2.1).elim
+      · rw [h'] at hd
+        exact (not_selected_b_a false hd.2.1).elim
+      · exact ⟨hj, hk⟩
+  · exact (not_selected_b_a true hr).elim
+  · exact (not_selected_b_a false hr).elim
+  · refine ⟨0, sharedA, ?_, fun j' s' hd => ?_⟩
+    · rw [h]
+      exact ⟨Or.inl rfl, Or.inl rfl, fun _ => .var 0, rfl⟩
+    · rw [h] at hd
+      rcases shared_ray_cases s' with ⟨hj, hk, -⟩ | ⟨-, -, h'⟩ | ⟨-, -, h'⟩ | ⟨-, -, h'⟩
+      · exact ⟨hj, hk⟩
+      · rw [h'] at hd
+        exact (not_selected_b_a true hd.2.1).elim
+      · rw [h'] at hd
+        exact (not_selected_b_a false hd.2.1).elim
+      · rw [h'] at hd
+        exact (not_dual_self SA _ hd).elim
+
+/-- **H2 for both selections, again**, now from unique partners and renaming links
+(`RawConstellation.UniquePartners.normalising`), without building the path: each
+star lies in the diagram of its component. -/
+theorem normalising_of_uniquePartners : Φshared.Normalising SA ∧ Φshared.Normalising Sb :=
+  ⟨uniquePartners_a.normalising shared_supportBelow renamingLinked_a,
+    uniquePartners_b.normalising shared_supportBelow renamingLinked_b⟩
 
 end TranscendentalSyntax.SourceStellar.RenamingSeparationExamples

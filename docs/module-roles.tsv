@@ -59,6 +59,7 @@ TranscendentalSyntax.PartialExecutionSets	P	root
 TranscendentalSyntax.ExecutionUnion	P	root
 TranscendentalSyntax.PartialExecutionUnion	P	root
 TranscendentalSyntax.PartialExecutionRenaming	P	root
+TranscendentalSyntax.PartialExecutionNormalisation	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
@@ -147,6 +148,7 @@ Calibration.StageTwoResidual	C
 Calibration.TemplateSimpleCensus	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TwoPlusTwo	C
+Calibration.UniquePartnersExamples	C
 Experiments.ActiveColourErasure	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
