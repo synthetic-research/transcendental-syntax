@@ -31,7 +31,14 @@ every signature and every selection of colours:
 Scope: the counterexample is to Lemma 3.11's finiteness as printed, which has no
 finite-support hypothesis. The forest lemma itself needs no finite support. A
 continuation of Lemma 3.11 needs finitely many stars, or another proven
-finiteness hypothesis; it is not proved here.
+finiteness hypothesis. `DependencyCycles` proves one on the ray-injective domain: a
+constellation whose dependency graph is acyclic, with bounded support
+(`RawConstellation.SupportBelow`), unique partners (`RawConstellation.UniquePartners`)
+and every diagram correct (`RawConstellation.DiagramsCorrect`), has finitely many
+correct saturated classes
+(`RawConstellation.finiteClasses_of_dependencyAcyclic_of_diagramsCorrect`). Unique
+partners excludes ES2022's own Example 3.10(3), which is acyclic and has a ray with two
+partners. With finitely many stars alone, Lemma 3.11 is not formalised.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.InfiniteAcyclic
