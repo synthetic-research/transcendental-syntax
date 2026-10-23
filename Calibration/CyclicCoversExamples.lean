@@ -34,13 +34,15 @@ Thm 68.19 and Cor 68.21).
     `figure29_not_orthogonalFin`, `figure29_not_orthogonalOne`). Through #224's and
     #204's instances of Lemma 5.2, `Ex(Φ) ⊎ Ψ` fails `⊥^fin` in both readings too
     (`figure29_execution_not_orthogonalFin`).
-  - **Figure 30** (thesis Figure 68.3) is the cover with two levels. Every ray of `Φ ⊎ Ψ`
-    has the one variable `X` (`union29_oneVariable`), and linked rays have one
-    colour-erased term (`union29_equalLinked`), so by #209 the entry of the cover with
-    `k + 1` levels is `[p₃(X), …, p₃(X)]`, with `k + 1` roots (`cover29_entry`,
-    `cover29_size`). The caption prints `[p₃(X₉), p₃(X₁₀)]`, with two variables, which the
-    equations of the cycle identify: the entry is not a variant of the printed star
-    (`figure30_caption`).
+  - **Figure 30** (thesis Figure 68.3) unfolds the cycle twice. The constructed cover with
+    two levels corresponds to that unfolding; the drawing itself is not encoded, so no
+    theorem identifies the two. Every ray of `Φ ⊎ Ψ` has the one variable `X`
+    (`union29_oneVariable`), and linked rays have one colour-erased term
+    (`union29_equalLinked`), so by #209 the entry of the cover with `k + 1` levels is
+    `[p₃(X), …, p₃(X)]`, with `k + 1` roots (`cover29_entry`, `cover29_size`). The caption
+    prints `[p₃(X₉), p₃(X₁₀)]`, with two variables, and the cover's entry is not a variant
+    of it (`figure30_caption`). That the drawing's own equations identify `X₉` and `X₁₀`
+    is read from the figure, not formalised.
 
 Scope: the ray-injective reconstruction of ES2022's execution, the entries under `hMGU`,
 with `{±c, ±t}` for Figure 29. Figure 29's diagram is built and checked here; Lemma
@@ -539,8 +541,8 @@ abbrev cover29 (k : Nat) : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw un
     diagram29_rayInjective diagram29_saturated diagram29_correct edge29 diagram29_onCycle k
 
 /-- **The entry of the cover with `k + 1` levels has `k + 1` rays**, one root `p₃` for each
-copy of the conclusion's star. With two levels it is Figure 30's diagram, with two
-roots. -/
+copy of the conclusion's star. With two levels it corresponds to Figure 30's
+unfolding, with two roots. -/
 theorem cover29_size (k : Nat) : (rayInjectiveExecution hMGU (cover29 k)).size = k + 1 :=
   (rayInjectiveExecution_cyclicCover_size _ _ _ _ _ _ hMGU k).trans
     (by rw [diagram29_freePortList_length, Nat.mul_one])
@@ -758,10 +760,11 @@ theorem cover29_entry (k : Nat) :
   exact (coverDiagram29 k).freeRayValue_eq _
     ⟨2, conclusionStar29.2, hlabel ▸ rfl, ⟨1, by decide⟩⟩ rfl
 
-/-- **Figure 30's caption is not its diagram's entry**: the caption gives
-`[p₃(X₉), p₃(X₁₀)]`, with two variables, but the equations of the cycle identify every
-variable of the diagram, and its entry `[p₃(X), p₃(X)]` (`cover29_entry`, two levels) is
-not a variant of the printed star. -/
+/-- **Figure 30's caption is not the entry of the constructed unfolding**: the caption
+gives `[p₃(X₉), p₃(X₁₀)]`, with two variables. The constructed cover with two levels, which
+corresponds to Figure 30's unfolding, has the entry `[p₃(X), p₃(X)]` (`cover29_entry`),
+which is not a variant of the printed star. That the published drawing's own equations
+identify `X₉` and `X₁₀` is read from the figure, not formalised. -/
 theorem figure30_caption :
     rayInjectiveExecution hMGU (cover29 1) ≠
       Quotient.mk _
