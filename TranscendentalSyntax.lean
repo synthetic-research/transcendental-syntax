@@ -60,6 +60,7 @@ import TranscendentalSyntax.ProofStructureTestExecution
 import TranscendentalSyntax.ProofStructureTestNormalisation
 import TranscendentalSyntax.ProofStructureTestTrees
 import TranscendentalSyntax.ProofStructureTestClasses
+import TranscendentalSyntax.ProofStructureTestCuts
 import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.DiagramGluing
 import TranscendentalSyntax.DiagramDecomposition
@@ -77,6 +78,7 @@ import TranscendentalSyntax.ExecutionUnion
 import TranscendentalSyntax.PartialExecutionUnion
 import TranscendentalSyntax.PartialExecutionRenaming
 import TranscendentalSyntax.PartialExecutionNormalisation
+import TranscendentalSyntax.PartialExecutionAbsorption
 import TranscendentalSyntax.PartialExecutionTreeComponents
 import TranscendentalSyntax.PartialExecutionTrees
 import TranscendentalSyntax.ExecutionRecolouring
@@ -85,6 +87,7 @@ import TranscendentalSyntax.ExecutionHeadRenaming
 import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.CyclicCovers
 import TranscendentalSyntax.ExecutionMatching
+import TranscendentalSyntax.DependencyCycles
 import TranscendentalSyntax.Orthogonality
 import TranscendentalSyntax.ProofStructureOrthogonality
 import TranscendentalSyntax.ProofStructureCoverage
@@ -98,3 +101,5 @@ import TranscendentalSyntax.SequentTestCorrespondence
 import TranscendentalSyntax.RootsOrthogonality
 import TranscendentalSyntax.ProofStructureTestExistence
 import TranscendentalSyntax.SequentTestClasses
+import TranscendentalSyntax.SwitchingGraphWalks
+import TranscendentalSyntax.CorrectionGraphs

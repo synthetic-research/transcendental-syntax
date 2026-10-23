@@ -43,7 +43,8 @@ By hand, not formalised: the cut-free tests of ES2022 Def 4.27 meet it, with
 `p_v(g·X)` with `p_v(g·X′)` and every `t`-ray `−addr_S(v, X)` has one variable.
 Tests with cuts do not: a cut star `[−c.p(X), −c.p(X)]` against `+c.p(g·X′)` is
 not a renaming link, as its own variable is instantiated. That leaves the `t`-rays
-renamed, so H1′ should still hold there, by a finer argument not given here.
+renamed, and H1′ still holds there, by the weaker absorbed links of
+`PartialExecutionAbsorption` (`ProofStructureTestCuts`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, as in
 `PartialExecutionFragment`. New mathematics: the sources state neither H1′ nor

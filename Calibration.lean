@@ -7,6 +7,7 @@ import Calibration.ContractionRun
 import Calibration.ContractionSourceLabels
 import Calibration.CutStepExamples
 import Calibration.CyclicCoversExamples
+import Calibration.DependencyCyclesExamples
 import Calibration.DerivedStageDiagram
 import Calibration.DualitySubstitutionCounterexample
 import Calibration.Examples
@@ -44,6 +45,7 @@ import Calibration.ProofStructureTestExecutionExamples
 import Calibration.ProofStructureTestNormalisationExamples
 import Calibration.ProofStructureTestTreesExamples
 import Calibration.ProofStructureTestClassesExamples
+import Calibration.ProofStructureTestCutsExamples
 import Calibration.RecolouringExamples
 import Calibration.HeadRenamingExamples
 import Calibration.ReinsertedChainDiagram
@@ -57,6 +59,7 @@ import Calibration.SequentTestsLiteralExamples
 import Calibration.SequentTestCorrespondenceExamples
 import Calibration.ProofStructureTestExistenceExamples
 import Calibration.SequentTestClassesExamples
+import Calibration.CorrectionGraphsExamples
 import Calibration.SharedRayCounterexample
 import Calibration.SpaceToSpacePair
 import Calibration.SplittingExamples
