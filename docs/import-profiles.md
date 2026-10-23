@@ -21,7 +21,7 @@ The top-level `import TranscendentalSyntax` builds the **full theorem corpus**. 
 - The current execution carrier is qualified by **ray injectivity**, not all diagrams that could be admitted under ES2022's literal simple-link reading. It keeps **diagram-class multiplicity** even when residual values coincide.
 - `Orthogonality` distinguishes finite/single **sets of execution values** from finite/single **diagram classes**. The raw-root observation `OrthogonalRoots` remains **presentation-sensitive**; do not promote it to a quotient-level semantic invariant (research gate #58 B1.6).
 - `LogicalCorrectness` formalises conditional, scoped MLL results; importing it is not evidence of a foundational or source-complete reconstruction.
-- For every claim used in research, cite its **edition, fragment and hypotheses** from the [source-to-declaration inventory](source-declaration-inventory.md) (on the separate documentation PR #249 until merged) or the existing [ownership blueprint](module-ownership-blueprint.md).
+- For every claim used in research, cite its **edition, fragment and hypotheses** from the [ownership blueprint](module-ownership-blueprint.md) on `main`, or from the [separately proposed detailed source inventory in PR #249](https://github.com/synthetic-research/transcendental-syntax/pull/249) after that PR is merged.
 - To compile *every* research theorem, calibration, experiment, and the separate unifier bridge, keep using the aggregate builds; no profile supersedes the [CI axiom/import checks](../.github/workflows/lean.yml).
 
 ## Compile-isolation checks
