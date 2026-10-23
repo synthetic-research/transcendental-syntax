@@ -94,6 +94,8 @@ TranscendentalSyntax.PresentationTransport	P	root
 TranscendentalSyntax.PrincipalActualisationObservations	P	root
 TranscendentalSyntax.PrincipalOutsideRenaming	P	root
 TranscendentalSyntax.PrincipalUnification	P	root
+TranscendentalSyntax.ProofStructureCoverage	P	root
+TranscendentalSyntax.ProofStructurePerCut	P	root
 TranscendentalSyntax.ProofStructureReduction	P	root
 TranscendentalSyntax.ProofStructureTests	P	root
 TranscendentalSyntax.ProofStructureTestExecution	P	root
@@ -141,6 +143,7 @@ Calibration.PresentationClasses	C
 Calibration.PrincipalDualityCounterexample	C
 Calibration.PrincipalStages	C
 Calibration.ProofStructureExamples	C
+Calibration.ProofStructurePerCutExamples	C
 Calibration.ProofStructureTestExamples	C
 Calibration.ProofStructureTestExecutionExamples	C
 Calibration.ProofStructureTestNormalisationExamples	C
