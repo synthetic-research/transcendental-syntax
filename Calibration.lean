@@ -46,6 +46,7 @@ import Calibration.RepeatedLeafVariableForm
 import Calibration.RepeatedOccurrenceFreeRays
 import Calibration.SaturationExamples
 import Calibration.SequentTestsExamples
+import Calibration.SequentTestsLiteralExamples
 import Calibration.SequentTestCorrespondenceExamples
 import Calibration.SharedRayCounterexample
 import Calibration.SpaceToSpacePair
@@ -54,5 +55,6 @@ import Calibration.StageTwoResidual
 import Calibration.TemplateSimpleCensus
 import Calibration.ThesisUpdateRepeatedPath
 import Calibration.TreeComponentsExamples
+import Calibration.PartialExecutionTreesExamples
 import Calibration.TwoPlusTwo
 import Calibration.UniquePartnersExamples

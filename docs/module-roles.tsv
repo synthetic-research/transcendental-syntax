@@ -61,6 +61,7 @@ TranscendentalSyntax.PartialExecutionUnion	P	root
 TranscendentalSyntax.PartialExecutionRenaming	P	root
 TranscendentalSyntax.PartialExecutionNormalisation	P	root
 TranscendentalSyntax.PartialExecutionTreeComponents	P	root
+TranscendentalSyntax.PartialExecutionTrees	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
 TranscendentalSyntax.ExecutionHeadRenaming	P	root
@@ -169,6 +170,7 @@ Calibration.RepeatedLeafVariableForm	C
 Calibration.RepeatedOccurrenceFreeRays	C
 Calibration.SaturationExamples	C
 Calibration.SequentTestsExamples	C
+Calibration.SequentTestsLiteralExamples	C
 Calibration.SequentTestCorrespondenceExamples	C
 Calibration.SharedRayCounterexample	C
 Calibration.SpaceToSpacePair	C
@@ -177,6 +179,7 @@ Calibration.StageTwoResidual	C
 Calibration.TemplateSimpleCensus	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TreeComponentsExamples	C
+Calibration.PartialExecutionTreesExamples	C
 Calibration.TwoPlusTwo	C
 Calibration.UniquePartnersExamples	C
 Experiments.ActiveColourErasure	X
