@@ -43,6 +43,9 @@ matchings instead, and the switching graph through `CorrectionGraphsCuts`' Lemma
   and a tree exactly when it has one class
   (`ProofStructure.test_vehicle_tree_iff_singleClass_withCuts`), whose entry is the star of its
   uncoloured rays (`ProofStructure.test_vehicle_tree_iff_orthogonalRootsClasses_withCuts`).
+  Over all switchings, `CorrectMIX` exactly when every test has finitely many classes
+  (`ProofStructure.correctMIX_iff_orthogonalFinClasses_withCuts`). On sets of entries that fails
+  with cuts: the vicious circle is not MLL+MIX-correct, yet its one test has one entry, `[]`.
 - **Thm 4.31, counting classes** (`ProofStructure.correctMLL_iff_tests_withCuts`): `CorrectMLL`
   exactly when there is a live position and each test has one class, whose entry is the
   conclusions' roots. For (⇐), a cycle of a switching graph gives infinitely many classes
@@ -999,6 +1002,22 @@ theorem test_vehicle_forest_iff_finiteClasses_withCuts (hwf : p.WellFormed = tru
   exact ((R.disjointUnion V).finiteClasses_iff_dependencyAcyclic_of_diagramsCorrect hN
     (test_vehicle_uniquePartners_withCuts hwf hR hV)
     (test_vehicle_diagramsCorrect_withCuts hwf hR hV)).symm
+
+/-- **The MLL+MIX criterion with cuts, counting classes**: a well-formed, well-typed structure,
+with or without cuts, is MLL+MIX-correct exactly when every test beside the vehicle has
+finitely many classes. Read on sets of entries it fails with cuts: the vicious circle
+(`ProofStructureTestUnionCutsExamples.vicious_mix_set_reading`). -/
+theorem correctMIX_iff_orthogonalFinClasses_withCuts (hwf : p.WellFormed = true)
+    {label : Fin n → Formula} (hty : p.WellTyped label = true) :
+    p.CorrectMIX = true ↔ ∀ (choices : List Bool) (R V : RawConstellation signature),
+      p.test? choices = some R → p.testVehicle? = some V →
+        OrthogonalFinClasses selectCT R V := by
+  rw [correctMIX_iff_dependencyAcyclic_withCuts hwf hty]
+  refine ⟨fun h choices R V hR hV => ?_, fun h choices R V hR hV => ?_⟩
+  · exact (test_vehicle_forest_iff_finiteClasses_withCuts hwf hR hV).mp
+      ((dependencyAcyclic_iff_forest_withCuts hwf hR hV).mp (h choices R V hR hV))
+  · exact (dependencyAcyclic_iff_forest_withCuts hwf hR hV).mpr
+      ((test_vehicle_forest_iff_finiteClasses_withCuts hwf hR hV).mpr (h choices R V hR hV))
 
 /-- **ES2022 Cor 4.32's second point, cuts allowed, counting classes**: for a structure with a
 live position, the switching graph is a tree exactly when the union has exactly one class. -/

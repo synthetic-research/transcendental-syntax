@@ -25,7 +25,9 @@ Lemma 4.28 and Thm 4.31 for structures with cuts.
   - Every class has the empty entry (`vicious_entry`), so on sets of entries `⊥^R` and `⊥^fin`
     hold while counting classes `⊥^fin` fails (`vicious_orthogonal`).
   - So on sets of entries it passes each of its tests (`vicious_set_reading`): Thm 4.31 (⇐)
-    fails on sets for a structure with no conclusion.
+    fails on sets for a structure with no conclusion. So does the MLL+MIX criterion on sets,
+    which #242 proves without cuts: the vicious circle is not MLL+MIX-correct, yet its one
+    test has finitely many entries (`vicious_mix_set_reading`).
 - **ES2022 Example 4.21**, not even MLL+MIX-correct and with no conclusion, passes each test on
   sets of entries (`example421_set_reading`). Counting classes some test fails
   (`example421_class_reading`).
@@ -207,6 +209,21 @@ theorem vicious_set_reading :
     let ⟨o⟩ := union_occurrence_of_live_withCuts vicious_wellFormed hR hV (by decide)
     test_vehicle_orthogonalRoots_of_conclusions_eq_nil hMGU vicious_wellFormed hR hV
       vicious_conclusions o⟩
+
+/-- **The MLL+MIX criterion fails on sets of entries with cuts** (#243's review): the vicious
+circle has no par, so one switching, and it is not MLL+MIX-correct, yet that switching's test
+has finitely many entries, the one entry `[]`. So #242's criterion on sets does not extend to
+structures with cuts without a further hypothesis; counting classes it does
+(`correctMIX_iff_orthogonalFinClasses_withCuts`). -/
+theorem vicious_mix_set_reading :
+    vicious.CorrectMIX = false ∧
+      ∀ (choices : List Bool) (R V : RawConstellation signature),
+        vicious.test? choices = some R → vicious.testVehicle? = some V →
+          OrthogonalFin hMGU selectCT R V := by
+  refine ⟨by decide, fun choices R V hR hV => ?_⟩
+  obtain ⟨s, hs⟩ := OrthogonalRoots.orthogonalOne hMGU selectCT
+    ((vicious_set_reading hMGU).2 choices R V hR hV)
+  exact ⟨[s], fun s' hs' => List.mem_singleton.mpr ((hs s').mp hs')⟩
 
 /-! ## ES2022 Example 4.21 -/
 
