@@ -63,6 +63,7 @@ TranscendentalSyntax.PartialExecutionNormalisation	P	root
 TranscendentalSyntax.PartialExecutionTreeComponents	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
+TranscendentalSyntax.ExecutionHeadRenaming	P	root
 TranscendentalSyntax.ExecutionOneVariable	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
@@ -158,6 +159,7 @@ Calibration.ProofStructureTestExamples	C
 Calibration.ProofStructureTestExecutionExamples	C
 Calibration.ProofStructureTestNormalisationExamples	C
 Calibration.RecolouringExamples	C
+Calibration.HeadRenamingExamples	C
 Calibration.ReinsertedChainDiagram	C
 Calibration.RenamingSeparationExamples	C
 Calibration.RepeatedLeafVariableForm	C
