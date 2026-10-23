@@ -29,10 +29,12 @@ theorem, which is not proved here.
 
 Adapted from #65 (Track C1), whose structures were labelled only and whose cut
 step accepted the vicious circle. What a cut step keeps (well-formedness,
-a typing, the conclusions) is in `ProofStructureReduction`. Not here: the
-sequent calculus and its translation (Figure 24), Lemma 4.18 and Theorem 4.19
-(the execution simulates cut elimination), and the stellar interpretation of
-correctness (§4.3).
+a typing, the conclusions) is in `ProofStructureReduction`. Lemma 4.18 and
+Theorem 4.19, that the execution simulates cut elimination, are in
+`ProofStructureAxiomCut`, `ProofStructureTensorPar` and
+`ProofStructureCutElimination` (#212–#214), and Def 4.27's tests in
+`ProofStructureTests` (#198). Not here: the sequent calculus and its translation
+(Figure 24), and §4.3's stellar correctness criterion (Thm 4.31).
 -/
 
 namespace TranscendentalSyntax.MLL

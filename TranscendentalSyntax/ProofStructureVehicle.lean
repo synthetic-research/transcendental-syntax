@@ -38,8 +38,10 @@ lists, so equal links stay distinct stars. The disjoint union `⊎`
 constellations' indices.
 
 Adapted from #65 (Track C2), which kept addresses and stars as abstract data;
-here they are terms and constellations of the stellar syntax. Not here: Lemma
-4.18 and Theorem 4.19, that the execution simulates cut elimination.
+here they are terms and constellations of the stellar syntax. Lemma 4.18 and
+Theorem 4.19, that the execution simulates cut elimination, are proved from these
+translations in `ProofStructureAxiomCut`, `ProofStructureTensorPar` and
+`ProofStructureCutElimination` (#212–#214).
 -/
 
 namespace TranscendentalSyntax.MLL
