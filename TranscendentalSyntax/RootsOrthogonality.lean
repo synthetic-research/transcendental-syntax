@@ -52,8 +52,7 @@ executions have the one entry `[a(X), f(X)]`, but the roots are `[a(X), f(X)]` a
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, with `⊥^R`
 read on sets of entries or counting classes: the printed formula, over raw presentations,
-not over the quotient. The non-invariance witness is stated for the set reading; the
-class-counting one is not stated separately. Not here:
+not over the quotient. The non-invariance witness is stated in both readings. Not here:
 Lemma 5.12 for `⊥^R`. Its statement compares `Roots(Ex(Φ) ⊎ Φ′)` with `Roots(Φ ⊎ Φ′)`,
 and the stars of `Ex(Φ)` are chosen representatives, so their roots depend on that choice;
 the lemma needs a presentation of the execution first.

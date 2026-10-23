@@ -61,12 +61,16 @@ TranscendentalSyntax.ExecutionUnion	P	root
 TranscendentalSyntax.PartialExecutionUnion	P	root
 TranscendentalSyntax.PartialExecutionRenaming	P	root
 TranscendentalSyntax.PartialExecutionNormalisation	P	root
+TranscendentalSyntax.PartialExecutionAbsorption	P	root
 TranscendentalSyntax.PartialExecutionTreeComponents	P	root
 TranscendentalSyntax.PartialExecutionTrees	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
 TranscendentalSyntax.ExecutionHeadRenaming	P	root
 TranscendentalSyntax.ExecutionOneVariable	P	root
+TranscendentalSyntax.CyclicCovers	P	root
+TranscendentalSyntax.ExecutionMatching	P	root
+TranscendentalSyntax.DependencyCycles	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
 TranscendentalSyntax.EquationReduction	P	root
@@ -110,6 +114,7 @@ TranscendentalSyntax.ProofStructureTestExecution	P	root
 TranscendentalSyntax.ProofStructureTestNormalisation	P	root
 TranscendentalSyntax.ProofStructureTestTrees	P	root
 TranscendentalSyntax.ProofStructureTestClasses	P	root
+TranscendentalSyntax.ProofStructureTestCuts	P	root
 TranscendentalSyntax.Orthogonality	P	root
 TranscendentalSyntax.ProofStructureOrthogonality	P	root
 TranscendentalSyntax.ProofStructureVehicle	P	root
@@ -138,6 +143,8 @@ Calibration.ConstellationPresentations	C
 Calibration.ContextualSharingCensus	C
 Calibration.ContractionRun	C
 Calibration.ContractionSourceLabels	C
+Calibration.CyclicCoversExamples	C
+Calibration.DependencyCyclesExamples	C
 Calibration.DerivedStageDiagram	C
 Calibration.DualitySubstitutionCounterexample	C
 Calibration.Examples	C
@@ -148,10 +155,12 @@ Calibration.ForestImmersion	C
 Calibration.HyperexecutionSelectionGate	C
 Calibration.InfiniteAcyclic	C
 Calibration.MatchableVsExecutable	C
+Calibration.MatchingExamples	C
 Calibration.MultiplicityCounterexample	C
 Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OneVariableExamples	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
+Calibration.OrientedTreeExamples	C
 Calibration.OrthogonalityExamples	C
 Calibration.OccurrenceSpecialisationFixture	C
 Calibration.TwoStepRepeatedFixture	C
@@ -173,6 +182,7 @@ Calibration.ProofStructureTestExecutionExamples	C
 Calibration.ProofStructureTestNormalisationExamples	C
 Calibration.ProofStructureTestTreesExamples	C
 Calibration.ProofStructureTestClassesExamples	C
+Calibration.ProofStructureTestCutsExamples	C
 Calibration.RecolouringExamples	C
 Calibration.HeadRenamingExamples	C
 Calibration.ReinsertedChainDiagram	C

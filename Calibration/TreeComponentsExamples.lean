@@ -1,5 +1,6 @@
 import Calibration.RenamingSeparationExamples
 import Calibration.UniquePartnersExamples
+import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.PartialExecutionTreeComponents
 
 /-!
@@ -30,7 +31,12 @@ Two more, from #207's review, with `{±a, ±b, ±c}`:
   has at most one ray for the selection (`two_atMostOneSelected`), so `Φtwo` is acyclic
   (`two_acyclic`). One star of each path (`twoOcc`) gives the census: two classes
   (`two_census`), and `Ex(Φtwo)` is presented by the two paths' entries, at `0` and `2`
-  (`two_execution`). The entries are not computed.
+  (`two_execution`). Those entries are the paths' constants, `[0]` and `[1]`
+  (`two_entry`), so `Ex(Φtwo)` is `[0] + [1]` (`two_execution_computed`; #211's review).
+  #209's lemma does not apply, since the constants have no variable
+  (`two_not_oneVariable`); the lemma for ground free rays does
+  (`rayInjectiveExecution_ground_eq`). A port of a path's diagram is free exactly when it
+  is the path's constant (`two_freePort_iff`).
 - **A tree without leaf ends.** `Φfour = [+a(X), 0] + [−a(X), +b(X)] + [−b(X), +c(X)] +
   [−c(X), 1]` is a path of three links (`four_dual_iff`). Its middle link joins two
   stars with two rays each for the selection (`four_not_atMostOneSelected_one`,
@@ -47,7 +53,9 @@ Two more, from #207's review, with `{±a, ±b, ±c}`:
   So the census applies to it, with unique partners (`four_uniquePartners`): one class
   (`four_census`), and `Ex(Φfour)` is presented by its entry (`four_execution`). The
   census's hypothesis, that every component is a tree, holds where the sufficient
-  condition for acyclicity does not.
+  condition for acyclicity does not. The entry is `[0, 1]`, the path's two constants
+  (`four_entry`, `four_execution_computed`; #211's review), again by the lemma for
+  ground free rays, since one variable fails (`four_not_oneVariable`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar.TreeComponentsExamples
@@ -344,6 +352,19 @@ private theorem not_selected_constant {S : Bool → Nat → Prop} {c : Nat}
   change i.val < (if c < 2 then 0 else 1) at h
   simp [hc] at h
 
+/-- A constant, `0` or `1`, has no variable. -/
+private theorem constant_ground {c : Nat} {args : Fin (σ.arity c) → Term σ} (hc : c < 2)
+    (x : Nat) : ¬ (Term.app (.plain c) args : Term σ).HasVar x := by
+  rintro ⟨i, -⟩
+  have h := i.isLt
+  change i.val < (if c < 2 then 0 else 1) at h
+  simp [hc] at h
+
+/-- A ray at a star, as a ray at a vertex labelled by that star. -/
+private def atLabel {Φ : RawConstellation σ} {i j : Nat} (h : j = i) (r : IndexedRay Φ i) :
+    IndexedRay Φ j :=
+  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
+
 end Helpers
 
 /-! ## Two paths apart -/
@@ -622,7 +643,7 @@ noncomputable def two_census :
     two_cover two_separate
 
 /-- **`Ex(Φtwo)` has one star for each path**: at `0` the entry of the `a`-path, at `2`
-that of the `b`-path. The entries are not computed. -/
+that of the `b`-path. The entries are computed below (`two_entry`). -/
 theorem two_execution :
     (rayInjectiveExecutionRaw hMGU Φtwo SAB).PresentationEquivalent
       (RawConstellation.ofFamily (fun b : Bool => if b then 2 else 0) fun b =>
@@ -635,6 +656,150 @@ theorem two_execution :
     cases b <;> cases b' <;> first | rfl | (simp at h)
   · intro b
     exact UnorderedAlphaStar.rep_spec _
+
+/-! ### The entries, computed (#211's review) -/
+
+/-- **`Φtwo`'s rays fail one variable**, so #209's lemma does not apply: the constant `0`
+has no variable. -/
+theorem two_not_oneVariable : ¬ Φtwo.OneVariable := by
+  intro h
+  have h0 := (h ({ count := 2, star := starPosA0, found := rfl, index := 1 } :
+    IndexedRay Φtwo 0)).1
+  change zero.HasVar 0 at h0
+  exact constant_ground (c := 0) (by decide) 0 h0
+
+/-- The diagram of the component of `twoOcc b`: the path `[+a(X), 0] — [−a(Y)]`, or
+`[+b(Z), 1] — [−b(W)]`. -/
+noncomputable abbrev twoDiagram (b : Bool) : DiagramOver (quotientOfRaw Φtwo) SAB :=
+  presentedDiagramOver (Φtwo.componentDiagram 4 (twoOcc b).val two_supportBelow
+    two_uniquePartners (twoOcc b).property)
+
+theorem twoOcc_mem (b : Bool) : (twoOcc b).val ∈ Φtwo.component SAB 4 (twoOcc b).val :=
+  Φtwo.self_mem_component two_supportBelow (twoOcc b).property
+
+/-- The vertex of `[+a(X), 0]`, or of `[+b(Z), 1]`. -/
+noncomputable abbrev twoHead (b : Bool) : Fin (Φtwo.component SAB 4 (twoOcc b).val).length :=
+  Φtwo.componentVertex 4 (twoOcc b).val (twoOcc_mem b)
+
+theorem twoHead_label (b : Bool) :
+    (twoDiagram b).diagram.presentation.map.vertex (twoHead b) = (twoOcc b).val :=
+  Φtwo.componentVertex_label (twoOcc_mem b)
+
+/-- The constant of the path of `twoOcc b`: `0`, or `1`. -/
+def twoConstant (b : Bool) : Term σ := if b then one else zero
+
+/-- The constant, as the second ray of the star of `twoOcc b`. -/
+def twoConstantRay : (b : Bool) → IndexedRay Φtwo (twoOcc b).val
+  | true => { count := 2, star := starPosB1, found := rfl, index := 1 }
+  | false => { count := 2, star := starPosA0, found := rfl, index := 1 }
+
+theorem twoConstantRay_value (b : Bool) : (twoConstantRay b).value = twoConstant b := by
+  cases b <;> rfl
+
+theorem twoConstant_not_selected (b : Bool) : ¬ HasSelectedColour SAB (twoConstant b) := by
+  cases b
+  · exact not_selected_constant (c := 0) (by decide)
+  · exact not_selected_constant (c := 1) (by decide)
+
+theorem twoConstant_ground (b : Bool) (x : Nat) : ¬ (twoConstant b).HasVar x := by
+  cases b
+  · exact constant_ground (c := 0) (by decide) x
+  · exact constant_ground (c := 1) (by decide) x
+
+/-- The rays of `Φtwo` with no colour in the selection are the two constants. -/
+private theorem two_unselected {i : Nat} (r : IndexedRay Φtwo i)
+    (h : ¬ HasSelectedColour SAB r.value) :
+    (i = 0 ∧ r.index.val = 1) ∨ (i = 2 ∧ r.index.val = 1) := by
+  obtain ⟨hk, hv⟩ := two_ray_cases r
+  rw [hv] at h
+  unfold TwoRayKind at hk
+  rcases hk with ⟨rfl, hn⟩ | ⟨rfl, hn⟩ | ⟨rfl, hn⟩ | ⟨rfl, hn⟩ | ⟨rfl, hn⟩ | ⟨rfl, hn⟩ <;>
+    rw [hn] at h
+  · exact absurd (Or.inl (Or.inl rfl)) h
+  · exact .inl ⟨rfl, hn⟩
+  · exact absurd (Or.inl (Or.inl rfl)) h
+  · exact absurd (Or.inl (Or.inr (Or.inl rfl))) h
+  · exact .inr ⟨rfl, hn⟩
+  · exact absurd (Or.inl (Or.inr (Or.inl rfl))) h
+
+/-- **A port of a path's diagram is free exactly when it is the path's constant.** -/
+theorem two_freePort_iff (b : Bool) (p : RayPort (twoDiagram b).diagram.presentation.graph) :
+    FreePort (twoDiagram b) p ↔ p.vertex = twoHead b ∧ p.position = 1 := by
+  constructor
+  · intro hp
+    obtain ⟨r, hr⟩ := (twoDiagram b).rawRayAtAvailablePort p hp.1
+    have hsel := (Φtwo.componentDiagram_freePort_iff two_supportBelow two_uniquePartners
+      (twoOcc b).property p r hr).mp hp
+    have hmem : (twoDiagram b).diagram.presentation.map.vertex p.vertex ∈
+        Φtwo.component SAB 4 (twoOcc b).val :=
+      List.getElem_mem p.vertex.isLt
+    obtain ⟨-, -, hreach⟩ := Φtwo.mem_component.mp hmem
+    have hvertex : (twoDiagram b).diagram.presentation.map.vertex p.vertex = (twoOcc b).val →
+        p.vertex = twoHead b := fun h =>
+      Φtwo.component_vertex_inj (h.trans (twoHead_label b).symm)
+    rcases two_unselected r hsel with ⟨hi, hn⟩ | ⟨hi, hn⟩
+    · cases b
+      · exact ⟨hvertex hi, hr ▸ hn⟩
+      · have h23 := two_reach' (.inl rfl) hreach
+        rw [hi] at h23
+        omega
+    · cases b
+      · have h01 := two_reach (.inl rfl) hreach
+        rw [hi] at h01
+        omega
+      · exact ⟨hvertex hi, hr ▸ hn⟩
+  · rintro ⟨hv, hpos⟩
+    obtain ⟨w, k⟩ := p
+    change w = twoHead b at hv
+    change k = 1 at hpos
+    subst hv hpos
+    refine (Φtwo.componentDiagram_freePort_iff two_supportBelow two_uniquePartners
+      (twoOcc b).property ⟨twoHead b, 1⟩ (atLabel (twoHead_label b) (twoConstantRay b))
+      (by cases b <;> rfl)).mpr ?_
+    change ¬ HasSelectedColour SAB (twoConstantRay b).value
+    rw [twoConstantRay_value]
+    exact twoConstant_not_selected b
+
+/-- The one free port of a path's diagram, its constant. -/
+noncomputable def twoPort (b : Bool) :
+    {p : RayPort (twoDiagram b).diagram.presentation.graph // FreePort (twoDiagram b) p} :=
+  ⟨⟨twoHead b, 1⟩, (two_freePort_iff b _).mpr ⟨rfl, rfl⟩⟩
+
+/-- The free ports of a path's diagram: its constant alone. -/
+noncomputable def twoOrder (b : Bool) :
+    IndexBijection (Fin 1)
+      {p : RayPort (twoDiagram b).diagram.presentation.graph // FreePort (twoDiagram b) p} where
+  forward _ := twoPort b
+  backward _ := 0
+  leftInv j := Fin.ext (by have := j.isLt; show 0 = j.val; omega)
+  rightInv p := by
+    obtain ⟨hv, hpos⟩ := (two_freePort_iff b p.val).mp p.property
+    obtain ⟨⟨w, k⟩, hp⟩ := p
+    change w = twoHead b at hv
+    change k = 1 at hpos
+    subst hv hpos
+    rfl
+
+/-- **The entry of each path is its constant**, `[0]` for the `a`-path and `[1]` for the
+`b`-path, by the lemma for ground free rays (`rayInjectiveExecution_ground_eq`). -/
+theorem two_entry (b : Bool) :
+    rayInjectiveExecution hMGU (Φtwo.componentClass two_supportBelow two_uniquePartners
+      two_renamingLinked (twoOcc b)) = Quotient.mk _ ⟨1, fun _ => twoConstant b⟩ :=
+  rayInjectiveExecution_ground_eq hMGU (twoDiagram b) rfl (fun _ => twoConstant b)
+    (fun _ x => twoConstant_ground b x) (twoOrder b) fun _ =>
+      ((twoDiagram b).freeRayValue_eq (twoPort b) (atLabel (twoHead_label b) (twoConstantRay b))
+        (by cases b <;> rfl)).trans (twoConstantRay_value b)
+
+/-- **So `Ex(Φtwo)` is `[0] + [1]`**, at `0` and `2`: two classes, with different entries. -/
+theorem two_execution_computed :
+    (rayInjectiveExecutionRaw hMGU Φtwo SAB).PresentationEquivalent
+      (RawConstellation.ofFamily (fun b : Bool => if b then 2 else 0) fun b =>
+        (⟨1, fun _ => twoConstant b⟩ : RawStar σ)) := by
+  refine rayInjectiveExecutionRaw_presentationEquivalent_components hMGU
+    two_supportBelow two_uniquePartners two_renamingLinked two_trees twoOcc two_cover
+    two_separate ?_ fun b => (two_entry hMGU b).symm
+  intro b b' h
+  cases b <;> cases b' <;> first | rfl | (simp at h)
 
 end TwoPaths
 
@@ -964,7 +1129,8 @@ noncomputable def four_census :
   Φfour.componentCensus four_supportBelow four_uniquePartners four_renamingLinked four_trees
     (fun _ => ⟨0, rfl⟩) four_cover (fun _ _ _ => rfl)
 
-/-- **`Ex(Φfour)` has one star**, the entry of the whole path, which is not computed. -/
+/-- **`Ex(Φfour)` has one star**, the entry of the whole path, computed below
+(`four_entry`). -/
 theorem four_execution :
     (rayInjectiveExecutionRaw hMGU Φfour SAB).PresentationEquivalent
       (RawConstellation.ofFamily (fun _ : Unit => 0) fun _ =>
@@ -975,6 +1141,177 @@ theorem four_execution :
     four_cover (fun _ _ _ => rfl) (fun _ _ _ => rfl) ?_
   intro _
   exact UnorderedAlphaStar.rep_spec _
+
+/-! ### The entry, computed (#211's review) -/
+
+/-- **`Φfour`'s rays fail one variable** too: the constant `0` has no variable. -/
+theorem four_not_oneVariable : ¬ Φfour.OneVariable := by
+  intro h
+  have h0 := (h ({ count := 2, star := starPosA0, found := rfl, index := 1 } :
+    IndexedRay Φfour 0)).1
+  change zero.HasVar 0 at h0
+  exact constant_ground (c := 0) (by decide) 0 h0
+
+/-- The diagram of the whole path. -/
+noncomputable abbrev fourDiagram : DiagramOver (quotientOfRaw Φfour) SAB :=
+  presentedDiagramOver (Φfour.componentDiagram 4 0 four_supportBelow four_uniquePartners rfl)
+
+theorem four_zero_mem : 0 ∈ Φfour.component SAB 4 0 :=
+  Φfour.self_mem_component four_supportBelow rfl
+
+theorem four_three_mem : 3 ∈ Φfour.component SAB 4 0 := by
+  obtain ⟨_, h⟩ := four_cover ⟨3, rfl⟩
+  exact Φfour.mem_component.mpr ⟨by decide, rfl, h⟩
+
+/-- The vertices of `[+a(X), 0]` and `[−c(X), 1]`. -/
+noncomputable abbrev fourFirst : Fin (Φfour.component SAB 4 0).length :=
+  Φfour.componentVertex 4 0 four_zero_mem
+noncomputable abbrev fourLast : Fin (Φfour.component SAB 4 0).length :=
+  Φfour.componentVertex 4 0 four_three_mem
+
+theorem fourFirst_label : fourDiagram.diagram.presentation.map.vertex fourFirst = 0 :=
+  Φfour.componentVertex_label four_zero_mem
+
+theorem fourLast_label : fourDiagram.diagram.presentation.map.vertex fourLast = 3 :=
+  Φfour.componentVertex_label four_three_mem
+
+theorem fourFirst_ne_fourLast : fourFirst ≠ fourLast := by
+  intro h
+  have h' := congrArg fourDiagram.diagram.presentation.map.vertex h
+  rw [fourFirst_label, fourLast_label] at h'
+  exact absurd h' (by decide)
+
+/-- The constant `0`, as the second ray of `[+a(X), 0]`. -/
+def fourZeroRay : IndexedRay Φfour 0 := { count := 2, star := starPosA0, found := rfl, index := 1 }
+
+/-- The constant `1`, as the second ray of `[−c(X), 1]`. -/
+def fourOneRay : IndexedRay Φfour 3 := { count := 2, star := starNegC1, found := rfl, index := 1 }
+
+/-- The rays of `Φfour` with no colour in the selection are its two constants. -/
+private theorem four_unselected {i : Nat} (r : IndexedRay Φfour i)
+    (h : ¬ HasSelectedColour SAB r.value) :
+    (i = 0 ∧ r.index.val = 1) ∨ (i = 3 ∧ r.index.val = 1) := by
+  obtain ⟨⟨hi, hn⟩, hv⟩ := four_ray_cases r
+  rw [hv] at h
+  rcases hi with rfl | rfl | rfl | rfl <;> rcases hn with hn | hn <;> rw [hn] at h
+  · exact absurd (Or.inl (Or.inl rfl)) h
+  · exact .inl ⟨rfl, hn⟩
+  · exact absurd (Or.inl (Or.inl rfl)) h
+  · exact absurd (Or.inl (Or.inr (Or.inl rfl))) h
+  · exact absurd (Or.inl (Or.inr (Or.inl rfl))) h
+  · exact absurd (Or.inl (Or.inr (Or.inr rfl))) h
+  · exact absurd (Or.inl (Or.inr (Or.inr rfl))) h
+  · exact .inr ⟨rfl, hn⟩
+
+/-- **A port of the path's diagram is free exactly when it is one of its two
+constants.** -/
+theorem four_freePort_iff (p : RayPort fourDiagram.diagram.presentation.graph) :
+    FreePort fourDiagram p ↔
+      (p.vertex = fourFirst ∧ p.position = 1) ∨ (p.vertex = fourLast ∧ p.position = 1) := by
+  constructor
+  · intro hp
+    obtain ⟨r, hr⟩ := fourDiagram.rawRayAtAvailablePort p hp.1
+    have hsel := (Φfour.componentDiagram_freePort_iff four_supportBelow four_uniquePartners
+      rfl p r hr).mp hp
+    rcases four_unselected r hsel with ⟨hi, hn⟩ | ⟨hi, hn⟩
+    · exact .inl ⟨Φfour.component_vertex_inj (hi.trans fourFirst_label.symm), hr ▸ hn⟩
+    · exact .inr ⟨Φfour.component_vertex_inj (hi.trans fourLast_label.symm), hr ▸ hn⟩
+  · rintro (⟨hv, hpos⟩ | ⟨hv, hpos⟩)
+    · obtain ⟨w, k⟩ := p
+      change w = fourFirst at hv
+      change k = 1 at hpos
+      subst hv hpos
+      refine (Φfour.componentDiagram_freePort_iff four_supportBelow four_uniquePartners rfl
+        ⟨fourFirst, 1⟩ (atLabel fourFirst_label fourZeroRay) rfl).mpr ?_
+      change ¬ HasSelectedColour SAB zero
+      exact not_selected_constant (c := 0) (by decide)
+    · obtain ⟨w, k⟩ := p
+      change w = fourLast at hv
+      change k = 1 at hpos
+      subst hv hpos
+      refine (Φfour.componentDiagram_freePort_iff four_supportBelow four_uniquePartners rfl
+        ⟨fourLast, 1⟩ (atLabel fourLast_label fourOneRay) rfl).mpr ?_
+      change ¬ HasSelectedColour SAB one
+      exact not_selected_constant (c := 1) (by decide)
+
+/-- The free port `0`. -/
+noncomputable def fourPortZero :
+    {p : RayPort fourDiagram.diagram.presentation.graph // FreePort fourDiagram p} :=
+  ⟨⟨fourFirst, 1⟩, (four_freePort_iff _).mpr (.inl ⟨rfl, rfl⟩)⟩
+
+/-- The free port `1`. -/
+noncomputable def fourPortOne :
+    {p : RayPort fourDiagram.diagram.presentation.graph // FreePort fourDiagram p} :=
+  ⟨⟨fourLast, 1⟩, (four_freePort_iff _).mpr (.inr ⟨rfl, rfl⟩)⟩
+
+private theorem fin_two_cases (j : Fin 2) : j = 0 ∨ j = 1 := by
+  have := j.isLt
+  by_cases h : j.val = 0
+  · exact .inl (Fin.ext h)
+  · exact .inr (Fin.ext (by omega))
+
+open Classical in
+/-- The free ports of the path's diagram, `0` first. -/
+noncomputable def fourOrder :
+    IndexBijection (Fin 2)
+      {p : RayPort fourDiagram.diagram.presentation.graph // FreePort fourDiagram p} where
+  forward j := if j.val = 0 then fourPortZero else fourPortOne
+  backward p := if p.val.vertex = fourFirst then 0 else 1
+  leftInv j := by
+    rcases fin_two_cases j with rfl | rfl
+    · exact ite_eq_left_iff.mpr fun h => absurd rfl h
+    · exact ite_eq_right_iff.mpr fun h => absurd h (Ne.symm fourFirst_ne_fourLast)
+  rightInv p := by
+    rcases (four_freePort_iff p.val).mp p.property with ⟨hv, hpos⟩ | ⟨hv, hpos⟩
+    · have hb : (if p.val.vertex = fourFirst then (0 : Fin 2) else 1) = 0 :=
+        ite_eq_left_iff.mpr fun h => absurd hv h
+      show (if (if p.val.vertex = fourFirst then (0 : Fin 2) else 1).val = 0 then fourPortZero
+        else fourPortOne) = p
+      rw [hb]
+      obtain ⟨⟨w, k⟩, hp⟩ := p
+      change w = fourFirst at hv
+      change k = 1 at hpos
+      subst hv hpos
+      rfl
+    · have hne : p.val.vertex ≠ fourFirst := hv ▸ Ne.symm fourFirst_ne_fourLast
+      have hb : (if p.val.vertex = fourFirst then (0 : Fin 2) else 1) = 1 :=
+        ite_eq_right_iff.mpr fun h => absurd h hne
+      show (if (if p.val.vertex = fourFirst then (0 : Fin 2) else 1).val = 0 then fourPortZero
+        else fourPortOne) = p
+      rw [hb]
+      obtain ⟨⟨w, k⟩, hp⟩ := p
+      change w = fourLast at hv
+      change k = 1 at hpos
+      subst hv hpos
+      rfl
+
+/-- The star `[0, 1]`. -/
+def fourEntryStar : Star σ 2 := fun j => if j.val = 0 then zero else one
+
+/-- **The entry of the path is `[0, 1]`**, its two constants, by the lemma for ground free
+rays (`rayInjectiveExecution_ground_eq`). -/
+theorem four_entry :
+    rayInjectiveExecution hMGU (Φfour.componentClass four_supportBelow four_uniquePartners
+      four_renamingLinked ⟨0, rfl⟩) = Quotient.mk _ ⟨2, fourEntryStar⟩ := by
+  refine rayInjectiveExecution_ground_eq hMGU fourDiagram rfl fourEntryStar (fun j x => ?_)
+    fourOrder fun j => ?_
+  · rcases fin_two_cases j with rfl | rfl
+    · show ¬ zero.HasVar x
+      exact constant_ground (c := 0) (by decide) x
+    · show ¬ one.HasVar x
+      exact constant_ground (c := 1) (by decide) x
+  · rcases fin_two_cases j with rfl | rfl
+    · exact fourDiagram.freeRayValue_eq fourPortZero (atLabel fourFirst_label fourZeroRay) rfl
+    · exact fourDiagram.freeRayValue_eq fourPortOne (atLabel fourLast_label fourOneRay) rfl
+
+/-- **So `Ex(Φfour)` is the one star `[0, 1]`.** -/
+theorem four_execution_computed :
+    (rayInjectiveExecutionRaw hMGU Φfour SAB).PresentationEquivalent
+      (RawConstellation.ofFamily (fun _ : Unit => 0) fun _ =>
+        (⟨2, fourEntryStar⟩ : RawStar σ)) :=
+  rayInjectiveExecutionRaw_presentationEquivalent_components hMGU
+    four_supportBelow four_uniquePartners four_renamingLinked four_trees (fun _ => ⟨0, rfl⟩)
+    four_cover (fun _ _ _ => rfl) (fun _ _ _ => rfl) fun _ => (four_entry hMGU).symm
 
 end FourPath
 

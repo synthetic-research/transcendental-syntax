@@ -16,7 +16,10 @@ on the rays of `Φ` alone:
   terms of any two rays dual for `B` are variants.
 
 Under them every star lies in a correct saturated class for `B`
-(`RawConstellation.UniquePartners.normalising`). The class is that of the star's
+(`RawConstellation.UniquePartners.normalising`). Of the renaming links, the proof only
+uses that every diagram is correct (`RawConstellation.DiagramsCorrect`), so the
+general statement takes that instead
+(`RawConstellation.UniquePartners.normalising_of_diagramsCorrect`). The class is that of the star's
 **component** (`RawConstellation.componentDiagram`): the stars it reaches through
 links for `B` (`RawConstellation.component`), each once, with one edge for each pair
 of partners, oriented from the smaller of their positions, compared as pairs of a
@@ -661,20 +664,44 @@ section Normalisation
 
 variable {Φ : RawConstellation σ} {B : Bool → Nat → Prop}
 
-/-- **Unique partners and renaming links give normalisation** (H2): with bounded
+/-- **Every diagram for `B` is correct**: each diagram presented over `Φ` has a
+solution of its equations. Renaming links give it
+(`RawConstellation.RenamingLinked.diagramsCorrect`), and so do links that instantiate only
+stars all of whose rays are linked, as a cut star's are
+(`RawConstellation.AbsorbedLinked.diagramsCorrect`, in `PartialExecutionAbsorption`).
+Normalisation needs no more of the links than this
+(`RawConstellation.UniquePartners.normalising_of_diagramsCorrect`). -/
+def RawConstellation.DiagramsCorrect (Φ : RawConstellation σ) (B : Bool → Nat → Prop) :
+    Prop :=
+  ∀ δ : PresentedDiagram Φ B, (presentedDiagramOver δ).correct2022
+
+/-- **Renaming links make every diagram correct**, by the solution that only identifies
+variables (#199). -/
+theorem RawConstellation.RenamingLinked.diagramsCorrect (hlink : Φ.RenamingLinked B) :
+    Φ.DiagramsCorrect B :=
+  fun δ => ⟨_, (presentedDiagramOver δ).renamingSolution_solves hlink⟩
+
+/-- **Unique partners and correct diagrams give normalisation** (H2): with bounded
 support, every star lies in a correct saturated class for `B`, the class of its
 component's diagram (`RawConstellation.componentDiagram`), which has a vertex at
 it. -/
-theorem RawConstellation.UniquePartners.normalising {N : Nat} (hN : Φ.SupportBelow N)
-    (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) : Φ.Normalising B := by
+theorem RawConstellation.UniquePartners.normalising_of_diagramsCorrect {N : Nat}
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B) :
+    Φ.Normalising B := by
   intro o
   have hoK := Φ.self_mem_component (B := B) hN o.property
   exact ⟨⟨⟨sourceDiagramOf (presentedDiagramOver (Φ.componentDiagram N o.val hN hup o.property)),
       Φ.componentDiagram_rayInjective hN hup o.property⟩,
       Φ.componentDiagram_saturated hN hup o.property,
-      Φ.componentDiagram_correct hN hup hlink o.property⟩,
+      hcorr _⟩,
     presentedDiagramOver (Φ.componentDiagram N o.val hN hup o.property), rfl,
     Φ.componentVertex N o.val hoK, Φ.componentVertex_label hoK⟩
+
+/-- **Unique partners and renaming links give normalisation** (H2), through correct
+diagrams. -/
+theorem RawConstellation.UniquePartners.normalising {N : Nat} (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) : Φ.Normalising B :=
+  hup.normalising_of_diagramsCorrect hN hlink.diagramsCorrect
 
 end Normalisation
 

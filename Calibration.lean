@@ -5,6 +5,8 @@ import Calibration.ConstellationPresentations
 import Calibration.ContextualSharingCensus
 import Calibration.ContractionRun
 import Calibration.ContractionSourceLabels
+import Calibration.CyclicCoversExamples
+import Calibration.DependencyCyclesExamples
 import Calibration.DerivedStageDiagram
 import Calibration.DualitySubstitutionCounterexample
 import Calibration.Examples
@@ -15,10 +17,12 @@ import Calibration.ForestImmersion
 import Calibration.HyperexecutionSelectionGate
 import Calibration.InfiniteAcyclic
 import Calibration.MatchableVsExecutable
+import Calibration.MatchingExamples
 import Calibration.MultiplicityCounterexample
 import Calibration.OneEdgeSubjectiveDiagram
 import Calibration.OneVariableExamples
 import Calibration.OpenVariablePrincipalRepresentativeFixture
+import Calibration.OrientedTreeExamples
 import Calibration.OrthogonalityExamples
 import Calibration.OccurrenceSpecialisationFixture
 import Calibration.TwoStepRepeatedFixture
@@ -40,6 +44,7 @@ import Calibration.ProofStructureTestExecutionExamples
 import Calibration.ProofStructureTestNormalisationExamples
 import Calibration.ProofStructureTestTreesExamples
 import Calibration.ProofStructureTestClassesExamples
+import Calibration.ProofStructureTestCutsExamples
 import Calibration.RecolouringExamples
 import Calibration.HeadRenamingExamples
 import Calibration.ReinsertedChainDiagram

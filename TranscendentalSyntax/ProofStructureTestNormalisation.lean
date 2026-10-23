@@ -51,9 +51,10 @@ an address: `WellFormed` alone does not ensure that, since Def 4.1 does not excl
 directed cycles of tensor and par links. `WellFormed` is Def 4.1's structural
 premise only; no proof-net correctness (`CorrectMLL`, `CorrectMIX`) or typing is
 assumed or concluded. The identity is of sets of entries. Not here: Prop 5.9's other instance, Def 5.4's tests
-of a sequent with Prop 5.7's adapters; ⊥_R, which also involves `Roots`; multiplicities;
-and structures with cuts, whose cut stars `[−c.p_u(X), −c.p_w(X)]` are not linked to the
-test's rays by renamings.
+of a sequent with Prop 5.7's adapters; ⊥_R, which also involves `Roots`; and
+multiplicities. Structures with cuts, whose cut stars `[−c.p_u(X), −c.p_w(X)]` are not
+linked to the test's rays by renamings, are in `ProofStructureTestCuts`, which counts a cut
+star's rays as keys too.
 -/
 
 namespace TranscendentalSyntax.MLL
