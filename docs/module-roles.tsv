@@ -119,6 +119,7 @@ TranscendentalSyntax.ScopedReification	S
 TranscendentalSyntax.SequentTests	P	root
 TranscendentalSyntax.Behaviours	P	root
 TranscendentalSyntax.SequentTestCorrespondence	P	root
+TranscendentalSyntax.RootsOrthogonality	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
@@ -168,6 +169,7 @@ Calibration.ReinsertedChainDiagram	C
 Calibration.RenamingSeparationExamples	C
 Calibration.RepeatedLeafVariableForm	C
 Calibration.RepeatedOccurrenceFreeRays	C
+Calibration.RootsOrthogonalityExamples	C
 Calibration.SaturationExamples	C
 Calibration.SequentTestsExamples	C
 Calibration.SequentTestsLiteralExamples	C

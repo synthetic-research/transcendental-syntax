@@ -44,6 +44,7 @@ import Calibration.ReinsertedChainDiagram
 import Calibration.RenamingSeparationExamples
 import Calibration.RepeatedLeafVariableForm
 import Calibration.RepeatedOccurrenceFreeRays
+import Calibration.RootsOrthogonalityExamples
 import Calibration.SaturationExamples
 import Calibration.SequentTestsExamples
 import Calibration.SequentTestsLiteralExamples
