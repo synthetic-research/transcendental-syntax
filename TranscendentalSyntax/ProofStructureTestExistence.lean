@@ -57,7 +57,9 @@ existential witnesses, on that restricted domain.
   and its §69.20 says the atomic translations correspond to adapters.
 - `SequentTests` moves the atoms' stars to the adapters and keeps every conclusion star,
   atomic or not. Neither edition states exactly this convention, and #219 shows the
-  literal 2022 reading breaks Prop 5.7. As in #217, the equality is of sets of entries, up to the renaming of roots, and the
+  literal 2022 reading breaks Prop 5.7.
+
+As in #217, the equality is of sets of entries, up to the renaming of roots, and the
 orthogonality relations are `⊥^fin` and `⊥^1` read on sets.
 -/
 
