@@ -230,3 +230,4 @@ Experiments.PolarityOrientationExample	X
 Experiments.PortwiseShape	X
 Experiments.SelectiveColourErasure	X
 Experiments.SpaceToSpaceCandidate	X
+Calibration.SourceObservationCongruence	C
