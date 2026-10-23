@@ -135,6 +135,8 @@ TranscendentalSyntax.CorrectionGraphs	P	root
 TranscendentalSyntax.CorrectionGraphsCuts	P	root
 TranscendentalSyntax.ProofStructureTestUnionCuts	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
+TranscendentalSyntax.StellarCorrectness	P	root
+TranscendentalSyntax.StellarCorrectnessMix	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
@@ -208,6 +210,8 @@ Calibration.StageTwoResidual	C
 Calibration.TemplateSimpleCensus	C
 Calibration.TestMembershipExamples	C
 Calibration.ProofStructureTestUnionExamples	C
+Calibration.StellarCorrectnessExamples	C
+Calibration.StellarCorrectnessMixExamples	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TreeComponentsExamples	C
 Calibration.PartialExecutionTreesExamples	C

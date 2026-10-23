@@ -106,3 +106,5 @@ import TranscendentalSyntax.CorrectionGraphs
 import TranscendentalSyntax.CorrectionGraphsCuts
 import TranscendentalSyntax.ProofStructureTestUnionCuts
 import TranscendentalSyntax.ProofStructureTestUnion
+import TranscendentalSyntax.StellarCorrectness
+import TranscendentalSyntax.StellarCorrectnessMix
