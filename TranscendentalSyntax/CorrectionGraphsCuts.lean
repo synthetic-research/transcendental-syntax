@@ -204,7 +204,7 @@ theorem gRay_X (v : Fin n) :
   have h : ∃ w : Fin n, coloured false (located v X) = coloured false (located w X) := ⟨v, rfl⟩
   rw [dite_eq_left h]
   exact congrArg (fun w => coloured false (located w gX))
-    (located_eq_located (colouredWith_inj (Classical.choose_spec h)).2.2).symm
+    (located_injective (colouredWith_injective (Classical.choose_spec h)).2.2).1.symm
 
 theorem gRay_of_not {t : Term signature} (h : ¬ ∃ v : Fin n, t = coloured false (located v X)) :
     gRay (n := n) t = t := by
@@ -281,11 +281,11 @@ theorem gRay_keyRay (κ : RayKey n) : gRay (n := n) (p.keyRay κ) = p.keyRay κ 
       cases ha : p.address? a with
       | none =>
           simp only [keyRay, ha] at hw
-          exact absurd (colouredWith_inj hw).2.1 (by decide)
+          exact absurd (colouredWith_injective hw).1 (by decide)
       | some cπ =>
           obtain ⟨c, π⟩ := cπ
           rw [keyRay_t ha] at hw
-          exact absurd (colouredWith_inj hw).2.1 (by decide)
+          exact absurd (colouredWith_injective hw).1 (by decide)
 
 /-- The **union with `g·X` in its cut stars**: `Φ_S^{test(ϕ)} ⊎ +t.Φ^ax_S` with every cut
 star's `−c.p_v(X)` replaced by `−c.p_v(g·X)` (`gRay`). It has the same pattern of links as
@@ -491,15 +491,10 @@ theorem keyInUse_of_mem_starKeysCuts (hwf : p.WellFormed = true) {choices : List
     · exact (live_of_mem_cuts hwf he).1
     · exact (live_of_mem_cuts hwf he).2
 
-/-- `±c.u` has its colour selected for `{±c} ∪ {±t}`. -/
-theorem hasSelectedColour_c' (b : Bool) (u : Term signature) :
-    HasSelectedColour selectCT (coloured b u) :=
-  Or.inl (Or.inl rfl)
-
 /-- **A key's ray has its colour selected** for `{±c} ∪ {±t}`. -/
 theorem keyRay_selected (κ : RayKey n) : HasSelectedColour selectCT (p.keyRay κ) := by
   cases κ with
-  | c b v => exact hasSelectedColour_c' b _
+  | c b v => exact hasSelectedColour_colouredWith .c b _
   | t b a =>
       cases ha : p.address? a with
       | none =>
@@ -2076,7 +2071,7 @@ theorem keyRay_eq_coloured {κ : RayKey n} (hκ : p.KeyInUse κ) {b : Bool} {v :
   | t b' a =>
       obtain ⟨⟨c, π⟩, hcπ⟩ := Option.isSome_iff_exists.mp hκ.2
       rw [keyRay_t hcπ] at h
-      exact absurd (colouredWith_inj h).2.1 (by decide)
+      exact absurd (colouredWith_injective h).1 (by decide)
 
 section Union
 
@@ -2137,7 +2132,7 @@ theorem gUnion_linkPattern (hwf : p.WellFormed = true) (hR : p.test? choices = s
       rw [hw, gRay_X] at hx'
       have hsel : HasSelectedColour selectCT x'.value := by
         rw [hx']
-        exact hasSelectedColour_c' false _
+        exact hasSelectedColour_colouredWith .c false _
       obtain ⟨κ, hκ, hκv⟩ := gUnion_ray_keyed hwf hR hV x' hsel
       have := keyRay_eq_coloured hκ (hκv.symm.trans hx')
       subst this

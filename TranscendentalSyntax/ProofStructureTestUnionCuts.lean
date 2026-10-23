@@ -158,7 +158,7 @@ theorem hasSelectedColour_gRay {t : Term signature} (h : HasSelectedColour selec
   by_cases hc : ∃ v : Fin n, t = coloured false (located v X)
   · obtain ⟨v, rfl⟩ := hc
     rw [gRay_X]
-    exact hasSelectedColour_c' false _
+    exact hasSelectedColour_colouredWith .c false _
   · rw [gRay_of_not hc]
     exact h
 
@@ -369,7 +369,7 @@ theorem union_cutStar_ray (hwf : p.WellFormed = true) (hR : p.test? choices = so
       obtain ⟨i, hi, -⟩ := r.value_of_found r.found
       obtain ⟨c, π, hc⟩ := testVehicle?_star hV hst i
       rw [hr, hc] at hi
-      exact absurd (colouredWith_inj hi).2.1 (by decide)
+      exact absurd (colouredWith_injective hi).1 (by decide)
   rcases union_ray_cases_withCuts hwf hR hV s with hc | ⟨κ, hκ, hs⟩ | ⟨w, -, hs⟩
   · exact hc
   · exfalso
@@ -380,12 +380,13 @@ theorem union_cutStar_ray (hwf : p.WellFormed = true) (hR : p.test? choices = so
         obtain ⟨⟨c, π⟩, hcπ⟩ := Option.isSome_iff_exists.mp hκ.2
         rw [keyRay_t hcπ] at hcut
         obtain ⟨w, x, h⟩ := hcut
-        exact absurd (colouredWith_inj h).2.1 (by decide)
+        exact absurd (colouredWith_injective h).1 (by decide)
   · exfalso
     rw [hs] at hcut
     obtain ⟨w', x, h⟩ := hcut
-    exact PlainTerm.not_hasSelectedColour (plainTerm_located w plainTerm_X)
-      (h ▸ hasSelectedColour_c' false _)
+    have hsel : HasSelectedColour selectCT (coloured false (located w' (Term.var x))) :=
+      hasSelectedColour_colouredWith .c false _
+    exact PlainTerm.not_hasSelectedColour (plainTerm_located w plainTerm_X) (h ▸ hsel)
 
 /-- **#232's matchings, for a test with cuts beside its vehicle**, with the cut stars for `C`
 and `g·X` for `ρ`: no two cut stars are linked, two links outside the cut stars join one
@@ -453,7 +454,7 @@ theorem componentDiagram_freePort_not_cutStar (hwf : p.WellFormed = true)
     q.property
   obtain ⟨v, hv⟩ := union_cutStar_ray hwf hR hV hC r
   rw [hv] at hsel
-  exact hsel (hasSelectedColour_c' false _)
+  exact hsel (hasSelectedColour_colouredWith .c false _)
 
 /-- **The entry of a component that contains every conclusion's star is the star of the
 conclusions' roots**, cuts allowed: its free rays, which are the roots (#209), unchanged by
@@ -892,7 +893,7 @@ theorem test_vehicle_entry_of_conclusions_eq_nil (hwf : p.WellFormed = true)
     intro k r
     rcases union_ray_cases_withCuts hwf hR hV r with ⟨v, hv⟩ | ⟨κ, -, hκ⟩ | ⟨w, hw, -⟩
     · rw [hv]
-      exact hasSelectedColour_c' false _
+      exact hasSelectedColour_colouredWith .c false _
     · rw [hκ]
       exact keyRay_selected κ
     · rw [hnil] at hw

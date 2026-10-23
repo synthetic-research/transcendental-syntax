@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ProofStructureTestExistence
+import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.SwitchingGraphWalks
 
 /-!
@@ -8,15 +9,17 @@ ES2022 Lemma 4.28 (structural realisation): for a proof-structure `S` and a swit
 `D[+t.Φ^ax_S ⊎ Φ_S^{test(ϕ)}] ≃ S^ϕ`. Its proof matches each hyperedge of `S^ϕ` with its star and
 each vertex with a pair of matchable rays of opposite colours. This module sets up that matching
 for a well-formed structure whose test (#198's `ProofStructure.test?`) and vehicle
-(`ProofStructure.testVehicle?`) are constructed, with the colours `{±c} ∪ {±t}` (`selectCT`).
-`CorrectionGraphsCuts` proves the lemma from it, with or without cuts.
+(`ProofStructure.testVehicle?`) are constructed, with the colours `{±c} ∪ {±t}` (`selectCT`),
+reading rays and addresses through `ProofStructureTestUnion`. `CorrectionGraphsCuts` proves the
+lemma from it, with or without cuts.
 
 - **Keys.** Each selected ray of the union has a key (`RayKey`, `ProofStructure.keyRay`): `c b v`
   for `±c.p_v(g·X)`, and `t b a` for the address ray `±t.addr_S(a, X)` of an atom `a`. A key's
   ray determines the key among the keys in use (`ProofStructure.KeyInUse`,
   `ProofStructure.keyRay_inj`), and rays of keys in use are linked exactly when their keys are
   complementary (`ProofStructure.dual_keyRay_comp`, `ProofStructure.eq_comp_of_dual_keyRay`),
-  since no address of an atom extends another's (`ProofStructure.eq_nil_of_address_append`).
+  since no address of an atom extends another's (`ProofStructure.eq_nil_of_address_append`, from
+  `ProofStructure.address?_prefix`).
 - **The stars by their keys** (`ProofStructure.starKeys`): an atom's `[−t, +c]`, a tensor link's
   `[−c, −c, +c]`, a switched par link's `[−c, +c]` and `[−c]`, a conclusion's `[−c]` (its root is
   uncoloured), and an axiom's vehicle star `[+t, +t]`. What a star's keys say about the switching
@@ -55,15 +58,6 @@ variable {p : ProofStructure n}
 
 /-! ## Atoms and their addresses -/
 
-/-- How often a position is a target: as an end of an axiom, and as the conclusion of a tensor
-or par link. -/
-theorem introCount_eq (v : Fin n) : p.introCount v =
-    (p.axioms.flatMap fun e => [e.1, e.2]).count v +
-      (p.tensors.filter (fun l => l.principal == v)).length +
-      (p.pars.filter (fun l => l.principal == v)).length := by
-  unfold introCount
-  rw [foldl_ends, Nat.zero_add]
-
 /-- **Each atom is the end of one axiom, once**: in a well-formed structure, the ends of the
 axioms, listed as `test?` lists the atoms, are distinct. -/
 theorem nodup_ends (hwf : p.WellFormed = true) :
@@ -72,7 +66,8 @@ theorem nodup_ends (hwf : p.WellFormed = true) :
   intro v
   by_cases hv : v ∈ p.live
   · have h1 := (((wellFormed_iff p).mp hwf).2.2.2.2 v hv).1
-    rw [introCount_eq] at h1
+    rw [introCount_eq_count] at h1
+    unfold axiomEnds at h1
     omega
   · rw [List.count_eq_zero.mpr]
     · omega
@@ -130,65 +125,14 @@ theorem axiomEnd_mem_ends {j : Nat} (hj : j < p.axioms.length) (x : Bool) :
 theorem eq_of_address (hwf : p.WellFormed = true) {a a' : Fin n} {cπ : Fin n × List Branch}
     (ha : p.address? a = some cπ) (ha' : p.address? a' = some cπ) : a = a' := by
   obtain ⟨c, π⟩ := cπ
-  have hc : ∀ {b : Fin n}, p.address? b = some (c, π) → p.descend c π = some b := by
-    intro b hb
-    unfold address? at hb
-    split at hb
-    · obtain ⟨π', hπ, -, hd⟩ := climb_descend hwf n b [] hb
-      rw [List.append_nil] at hπ
-      rw [hπ]
-      exact hd
-    · cases hb
-  exact Option.some.inj ((hc ha).symm.trans (hc ha'))
+  exact (address?_prefix hwf (ρ := []) ha (by rwa [List.append_nil])).2
 
 /-- **No address of an atom extends another's**: below an atom there is no tensor or par
 link to descend into. -/
 theorem eq_nil_of_address_append (hwf : p.WellFormed = true) {a a' c : Fin n}
     {π ρ : List Branch} (ha : p.address? a = some (c, π))
-    (ha' : p.address? a' = some (c, π ++ ρ)) : ρ = [] := by
-  have hd : ∀ {b : Fin n} {σ : List Branch}, p.address? b = some (c, σ) →
-      p.descend c σ = some b := by
-    intro b σ hb
-    unfold address? at hb
-    split at hb
-    · obtain ⟨σ', hσ, -, hd⟩ := climb_descend hwf n b [] hb
-      rw [List.append_nil] at hσ
-      rw [hσ]
-      exact hd
-    · cases hb
-  have h := hd ha'
-  rw [descend_append, hd ha, Option.bind_some] at h
-  match ρ, h with
-  | [], _ => rfl
-  | b :: ρ', h =>
-      exfalso
-      unfold descend at h
-      cases hi : p.introducer? a with
-      | none => rw [hi] at h; cases h
-      | some l =>
-          obtain ⟨hl, hla⟩ := introducer?_spec hi
-          have hatom := isAtom_of_address ha
-          unfold IsAtom at hatom
-          obtain ⟨e, he, hea⟩ := List.any_eq_true.mp hatom
-          have hea' : e.1 = a ∨ e.2 = a := by
-            simp only [Bool.or_eq_true, beq_iff_eq] at hea
-            exact hea
-          have hlive := mem_live_of_mem_axioms hwf he hea'
-          have h1 := (((wellFormed_iff p).mp hwf).2.2.2.2 a hlive).1
-          rw [introCount_eq] at h1
-          have hend : 1 ≤ (p.axioms.flatMap fun e => [e.1, e.2]).count a :=
-            List.count_pos_iff.mpr (List.mem_flatMap.mpr ⟨e, he, by
-              rcases hea' with h | h <;> simp [h]⟩)
-          have hlk : 1 ≤ (p.tensors.filter (fun l => l.principal == a)).length +
-              (p.pars.filter (fun l => l.principal == a)).length := by
-            rcases List.mem_append.mp hl with hl | hl
-            · have : 0 < (p.tensors.filter (fun l => l.principal == a)).length :=
-                List.length_pos_iff_exists_mem.mpr ⟨l, List.mem_filter.mpr ⟨hl, by simp [hla]⟩⟩
-              omega
-            · have : 0 < (p.pars.filter (fun l => l.principal == a)).length :=
-                List.length_pos_iff_exists_mem.mpr ⟨l, List.mem_filter.mpr ⟨hl, by simp [hla]⟩⟩
-              omega
-          omega
+    (ha' : p.address? a' = some (c, π ++ ρ)) : ρ = [] :=
+  (address?_prefix hwf ha ha').1
 
 end ProofStructure
 
@@ -231,62 +175,6 @@ theorem dot_inj {t u t' u' : Term signature} (h : dot t u = dot t' u') : t = t' 
   have h' := eq_of_heq (Term.app.inj h).2
   exact ⟨by simpa using congrFun h' ⟨0, by decide⟩, by simpa using congrFun h' ⟨1, by decide⟩⟩
 
-/-- The argument of a term whose head takes one. -/
-private def argument : Term signature → Term signature
-  | .var x => .var x
-  | .app h args => if hpos : 0 < h.arity then args ⟨0, hpos⟩ else .var 0
-
-private theorem argument_colouredWith (k : Colour) (b : Bool) (t : Term signature) :
-    argument (colouredWith k b t) = t := by
-  cases k <;> rfl
-
-/-- `±k.t` determines its sign, its colour and `t`. -/
-theorem colouredWith_inj {k k' : Colour} {b b' : Bool} {t t' : Term signature}
-    (h : colouredWith k b t = colouredWith k' b' t') : b = b' ∧ k = k' ∧ t = t' := by
-  have hh := Head.colour.inj (Term.app.inj h).1
-  refine ⟨hh.1, ?_, ?_⟩
-  · cases k <;> cases k' <;> first | rfl | exact absurd hh.2 (by decide)
-  · rw [← argument_colouredWith k b t, h, argument_colouredWith]
-
-/-- `p_v(t)` determines `v`. -/
-theorem located_eq_located {v v' : Fin n} {t t' : Term signature}
-    (h : located v t = located v' t') : v = v' := by
-  have := Head.plain.inj (Term.app.inj h).1
-  exact Fin.ext (by omega)
-
-/-- **A route is determined by its path term.** -/
-theorem pathTerm_inj : ∀ {π π' : List Branch}, pathTerm π = pathTerm π' → π = π'
-  | [], [], _ => rfl
-  | [], _ :: _, h => by cases h
-  | _ :: _, [], h => by cases h
-  | b :: bs, b' :: bs', h => by
-      rw [pathTerm_cons, pathTerm_cons] at h
-      rw [branch_eq_of_dot h, pathTerm_inj (dot_inj h).2]
-
-/-- `b₁ · (b₂ · (… · t))`: a path term with `t` in place of `X`. -/
-private def pathOn : List Branch → Term signature → Term signature
-  | [], t => t
-  | b :: bs, t => dot (branchTerm b) (pathOn bs t)
-
-private theorem subst_pathTerm_eq (θ : Nat → Term signature) :
-    ∀ π : List Branch, Term.subst θ (pathTerm π) = pathOn π (θ 0)
-  | [] => rfl
-  | b :: bs => by
-      rw [pathTerm_cons, subst_dot, subst_branchTerm, subst_pathTerm_eq θ bs]
-      rfl
-
-/-- **Two path terms unify only when one route extends the other.** -/
-private theorem prefix_of_pathOn_eq : ∀ {π π' : List Branch} {t t' : Term signature},
-    pathOn π t = pathOn π' t' → π <+: π' ∨ π' <+: π
-  | [], _, _, _, _ => Or.inl List.nil_prefix
-  | _ :: _, [], _, _, _ => Or.inr List.nil_prefix
-  | b :: bs, b' :: bs', t, t', h => by
-      have hb := branch_eq_of_dot h
-      subst hb
-      rcases prefix_of_pathOn_eq (dot_inj h).2 with h | h
-      · exact Or.inl (List.cons_prefix_cons.mpr ⟨rfl, h⟩)
-      · exact Or.inr (List.cons_prefix_cons.mpr ⟨rfl, h⟩)
-
 namespace ProofStructure
 
 variable {p : ProofStructure n}
@@ -323,23 +211,23 @@ theorem keyRay_inj (hwf : p.WellFormed = true) {κ κ' : RayKey n} (hκ : p.KeyI
       | t b' a' =>
           obtain ⟨cπ', hcπ'⟩ := Option.isSome_iff_exists.mp hκ'.2
           rw [keyRay_c, keyRay_t hcπ'] at h
-          exact absurd (colouredWith_inj h).2.1 (by decide)
+          exact absurd (colouredWith_injective h).1 (by decide)
   | t b a =>
       obtain ⟨cπ, hcπ⟩ := Option.isSome_iff_exists.mp hκ.2
       cases κ' with
       | c b' v' =>
           rw [keyRay_c, keyRay_t hcπ] at h
-          exact absurd (colouredWith_inj h).2.1 (by decide)
+          exact absurd (colouredWith_injective h).1 (by decide)
       | t b' a' =>
           obtain ⟨cπ', hcπ'⟩ := Option.isSome_iff_exists.mp hκ'.2
           rw [keyRay_t hcπ, keyRay_t hcπ'] at h
-          obtain ⟨hb, -, hargs⟩ := colouredWith_inj h
-          have hc : cπ.1 = cπ'.1 := located_eq_located hargs
+          obtain ⟨-, hb, hargs⟩ := colouredWith_injective h
+          have hc : cπ.1 = cπ'.1 := (located_injective hargs).1
           obtain ⟨c, π⟩ := cπ
           obtain ⟨c', π'⟩ := cπ'
           simp only at hc
           subst hc
-          have hπ := pathTerm_inj (located_inj hargs)
+          have hπ := pathTerm_injective (located_injective hargs).2
           subst hπ
           rw [hb, eq_of_address hwf hcπ hcπ']
 
@@ -421,9 +309,8 @@ theorem eq_comp_of_dual_keyRay (hwf : p.WellFormed = true) {κ κ' : RayKey n}
           rw [((plainTerm_located c (plainTerm_pathTerm π')).rename _).opposite_eq,
             Term.subst_rename, Term.subst_rename, subst_located, subst_located] at hθ
           have hπ := located_inj hθ
-          rw [subst_pathTerm_eq, subst_pathTerm_eq] at hπ
           have hππ : π = π' := by
-            rcases prefix_of_pathOn_eq hπ with ⟨ρ, hρ⟩ | ⟨ρ, hρ⟩
+            rcases prefix_of_subst_pathTerm _ _ hπ with ⟨ρ, hρ⟩ | ⟨ρ, hρ⟩
             · subst hρ
               rw [eq_nil_of_address_append hwf hcπ hcπ', List.append_nil]
             · subst hρ
