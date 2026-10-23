@@ -27,9 +27,15 @@ stars and its middle one.
   (`rootsBehaviour_distinguishes`), although they present one constellation. For `⊥^1`,
   both are orthogonal to `T` (`orthogonalOne_both`), as #218's invariance under
   presentations requires.
+- **Counting classes, the same** (#223's review). `Ψa ⊥^R T` counting classes
+  (`Ψa_orthogonalRootsClasses`): the path's one correct saturated class has the roots as
+  its entry. Not `Ψb ⊥^R T` (`Ψb_not_orthogonalRootsClasses`), since counting classes
+  implies the reading on sets. So the behaviour `{T}^⊥` for `⊥^R` counting classes also
+  contains `Ψa` and not `Ψb` (`rootsClassesBehaviour_distinguishes`). For `⊥^1` counting
+  classes, both are orthogonal to `T` (`orthogonalOneClasses_both`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, with `⊥^R`
-read on sets of entries, as printed.
+read on sets of entries and counting classes, as printed.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.RootsOrthogonalityExamples
@@ -337,6 +343,51 @@ theorem orthogonalOne_both : OrthogonalOne hMGU Sel Ψa T ∧ OrthogonalOne hMGU
     exact path_entries hMGU s
   · rw [Ψb_union_entries hMGU]
     exact path_entries hMGU s
+
+/-! ### Counting classes -/
+
+/-- **`Ψa ⊥^R T`, counting classes**: `Ψa ⊎ T` is the path, whose one correct saturated
+class is the path's, and that class's entry `[a(X), f(X)]` is the roots. -/
+theorem Ψa_orthogonalRootsClasses : OrthogonalRootsClasses hMGU Sel Ψa T := by
+  refine ⟨3, ?_, ?_⟩
+  · rw [Ψa_union]
+    exact path_supportBelow
+  · rw [Ψa_union_roots, Ψa_union]
+    exact ⟨pathClass, path_class_eq, path_entry hMGU⟩
+
+/-- **Not `Ψb ⊥^R T`, counting classes**: counting classes implies the reading on sets,
+which fails. -/
+theorem Ψb_not_orthogonalRootsClasses : ¬ OrthogonalRootsClasses hMGU Sel Ψb T :=
+  fun h => Ψb_not_orthogonalRoots hMGU (OrthogonalRootsClasses.orthogonalRoots hMGU Sel h)
+
+/-- **The behaviour `{T}^⊥` for `⊥^R`, counting classes.** -/
+def rootsClassesBehaviour : PreBehaviour σ :=
+  PreBehaviour.orthogonal (OrthogonalRootsClasses hMGU Sel) (fun Ψ => Ψ = T)
+
+/-- **Counting classes, a behaviour for `⊥^R` still distinguishes the two presentations**:
+`{T}^⊥` contains `Ψa` and not `Ψb`, by the symmetry of `⊥^R` counting classes. -/
+theorem rootsClassesBehaviour_distinguishes :
+    PreBehaviour.IsBehaviour (OrthogonalRootsClasses hMGU Sel) (rootsClassesBehaviour hMGU) ∧
+      quotientOfRaw Ψa = quotientOfRaw Ψb ∧ rootsClassesBehaviour hMGU Ψa ∧
+        ¬ rootsClassesBehaviour hMGU Ψb := by
+  refine ⟨⟨_, rfl⟩, Ψa_Ψb_quotient, fun Ψ hΨ => ?_, fun h => ?_⟩
+  · subst hΨ
+    exact (orthogonalRootsClasses_comm hMGU Sel _ Ψa).mpr (Ψa_orthogonalRootsClasses hMGU)
+  · exact Ψb_not_orthogonalRootsClasses hMGU
+      ((orthogonalRootsClasses_comm hMGU Sel T Ψb).mp (h T rfl))
+
+/-- **For `⊥^1` counting classes, both are orthogonal to `T`**: both unions present the
+path, whose one correct saturated class is the path's. -/
+theorem orthogonalOneClasses_both :
+    OrthogonalOneClasses Sel Ψa T ∧ OrthogonalOneClasses Sel Ψb T := by
+  have hpath : Φ.SingleClass Sel := ⟨pathClass, path_class_eq⟩
+  refine ⟨?_, ?_⟩
+  · unfold OrthogonalOneClasses
+    rw [Ψa_union]
+    exact hpath
+  · unfold OrthogonalOneClasses RawConstellation.SingleClass
+    rw [Ψb_union_quotient]
+    exact hpath
 
 end Presentations
 

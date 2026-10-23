@@ -19,6 +19,7 @@ import Calibration.MultiplicityCounterexample
 import Calibration.OneEdgeSubjectiveDiagram
 import Calibration.OneVariableExamples
 import Calibration.OpenVariablePrincipalRepresentativeFixture
+import Calibration.OrientedTreeExamples
 import Calibration.OrthogonalityExamples
 import Calibration.OccurrenceSpecialisationFixture
 import Calibration.TwoStepRepeatedFixture

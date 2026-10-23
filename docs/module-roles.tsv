@@ -149,6 +149,7 @@ Calibration.MultiplicityCounterexample	C
 Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OneVariableExamples	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
+Calibration.OrientedTreeExamples	C
 Calibration.OrthogonalityExamples	C
 Calibration.OccurrenceSpecialisationFixture	C
 Calibration.TwoStepRepeatedFixture	C
