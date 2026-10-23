@@ -86,3 +86,4 @@ import TranscendentalSyntax.ProofStructurePerCut
 import TranscendentalSyntax.ProofStructureTensorPar
 import TranscendentalSyntax.ProofStructureAxiomCut
 import TranscendentalSyntax.ProofStructureCutElimination
+import TranscendentalSyntax.SequentTests
