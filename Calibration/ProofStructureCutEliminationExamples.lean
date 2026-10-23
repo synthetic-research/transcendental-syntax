@@ -27,6 +27,9 @@ numbering of positions (position `0` is unused), as in `ProofStructureExamples`.
   says that the execution of its content has as entries exactly its two axiom stars,
   `[+c.p₀(X), +c.p₁(X)]` and `[+c.p₂(X), +c.p₃(X)]` (`twoAxioms_cutElimination`), and the
   two are distinct entries (`star01_ne_star23`): renaming variables keeps the positions.
+  Its content is computed by `rfl`: its vehicle beside the constellation of its cuts,
+  which is empty (`twoAxioms_computationalContent`, #219's review). So the theorem holds
+  with no hypothesis left (`twoAxioms_content_entries`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, as sets of
 entries.
@@ -121,6 +124,22 @@ theorem twoAxioms_cutElimination {Φ : RawConstellation signature}
   · rintro (rfl | rfl)
     · exact ⟨_, List.mem_cons_self, rfl⟩
     · exact ⟨_, List.mem_cons_of_mem _ (List.mem_singleton_self _), rfl⟩
+
+/-- **Its content, computed**: its vehicle beside the constellation of its cuts, which is
+empty. -/
+theorem twoAxioms_computationalContent :
+    twoAxioms.computationalContent? =
+      some ((RawConstellation.ofList [star01, star23]).disjointUnion
+        (RawConstellation.ofList [])) := rfl
+
+/-- **Thm 4.19 in zero steps, with no hypothesis left**: the entries of the execution of
+its computed content are exactly its two axiom stars. -/
+theorem twoAxioms_content_entries :
+    rayInjectiveExecutionEntries hMGU
+        ((RawConstellation.ofList [star01, star23]).disjointUnion (RawConstellation.ofList []))
+        selectC =
+      fun s => s = Quotient.mk _ star01 ∨ s = Quotient.mk _ star23 :=
+  twoAxioms_cutElimination hMGU twoAxioms_computationalContent
 
 /-- Renaming keeps the position of a coloured located ray. -/
 private theorem position_of_rename {ρ : Nat → Nat} {b b' : Bool} {v w : Fin 4}
