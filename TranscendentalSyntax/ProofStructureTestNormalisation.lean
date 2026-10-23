@@ -90,7 +90,7 @@ theorem coloured_located_inj {b b' : Bool} {v v' : Fin n}
   have hb := congrArg headPolarity h
   have hv := congrArg innerSymbol h
   change b = b' at hb
-  change 6 + v.val = 6 + v'.val at hv
+  change 6 + 2 * v.val = 6 + 2 * v'.val at hv
   exact ⟨hb, Fin.ext (by omega)⟩
 
 open Classical in

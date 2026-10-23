@@ -275,7 +275,7 @@ theorem located_eq_of_dual {b b' : Bool} {v v' : Fin n}
     (h : Dual selectC (coloured b (located v gX)) (coloured b' (located v' gX))) : v = v' := by
   obtain ⟨-, -, θ, hθ⟩ := h
   have h' := congrArg innerSymbol hθ
-  change 6 + v.val = 6 + v'.val at h'
+  change 6 + 2 * v.val = 6 + 2 * v'.val at h'
   exact Fin.ext (by omega)
 
 namespace ProofStructure
