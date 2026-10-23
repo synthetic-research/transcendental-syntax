@@ -21,10 +21,11 @@ Calibrations of `ExecutionOneVariable` (#135, the plan for ES2022 Thm 4.19).
   the axiom–cut–axiom class of Lemma 4.18's ax/cut case.
 - **Two free rays with one value** (#209's review), `Ψ = [a(X), +d(X)] + [−d(X), a(X)]`.
   Its links are unique and equal, and its rays have the one variable `X`
-  (`repeated_uniquePartners`, `repeated_equalLinked`, `repeated_oneVariable`). Its one
-  class (`repeatedClass`) has two free ports, the two copies of `a(X)`
-  (`repeated_freePort_iff`), so its entry is `[a(X), a(X)]` (`repeated_entry`). That is not
-  `[a(X)]` (`starAA_ne_single`): the entry keeps the free ports, not their distinct values.
+  (`repeated_uniquePartners`, `repeated_equalLinked`, `repeated_oneVariable`). The
+  constructed component class (`repeatedClass`) has two free ports, the two copies of
+  `a(X)` (`repeated_freePort_iff`), so its entry is `[a(X), a(X)]` (`repeated_entry`). That
+  is not `[a(X)]` (`starAA_ne_single`): the entry keeps the free ports, not their distinct
+  values. No census shows that this class is the only one.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`.
 -/

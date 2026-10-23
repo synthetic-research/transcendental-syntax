@@ -38,9 +38,10 @@ asked. In Example 4.20 the ax/cut steps only meet atoms whose addresses are empt
 - **Thm 4.19, end to end.** Two ⊗/⅋ steps and four ax/cut steps reduce `twoCuts` to its
   normal form, the axioms `(10, 13)`, `(11, 14)` and `(15, 12)` under the tensors
   `18 = 13 ⊗ 14` and `19 = 18 ⊗ 15`, with no cut (`twoCuts_reduces`, `twoCutsNormal_axioms`,
-  `twoCutsNormal_cuts`). So the execution of `twoCutsContent` for `{±c}` has exactly three
-  entries, the normal form's axiom stars `[+c.p₁₀(X), +c.p₁₉(l·l·X)]`,
-  `[+c.p₁₁(X), +c.p₁₉(l·r·X)]` and `[+c.p₁₉(r·X), +c.p₁₂(X)]` (`twoCuts_cutElimination`).
+  `twoCutsNormal_cuts`). So the entries of `twoCutsContent`'s execution for `{±c}` are
+  exactly the normal form's axiom stars `[+c.p₁₀(X), +c.p₁₉(l·l·X)]`,
+  `[+c.p₁₁(X), +c.p₁₉(l·r·X)]` and `[+c.p₁₉(r·X), +c.p₁₂(X)]` (`twoCuts_cutElimination`). That
+  the three are pairwise distinct is not proved here.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. Lemma 4.18's
 ax/cut case and Thm 4.19 are equalities of sets of entries; the ⊗/⅋ case is an equivalence
@@ -238,9 +239,10 @@ theorem twoCutsNormal_vehicle :
       [axiomStarAt 10 [] 19 [.left, .left], axiomStarAt 11 [] 19 [.left, .right],
         axiomStarAt 19 [.right] 12 []]) := rfl
 
-/-- **ES2022 Thm 4.19 for `twoCuts`, as sets of entries**: the execution of its
-computational content for `{±c}` has exactly the three entries of its normal form's axioms.
-How many classes produce each is not computed. -/
+/-- **ES2022 Thm 4.19 for `twoCuts`, as sets of entries**: the entries of the execution of its
+computational content for `{±c}` are exactly the stars of its normal form's three axioms.
+Their pairwise distinctness is not proved, and how many classes produce each is not
+computed. -/
 theorem twoCuts_cutElimination :
     rayInjectiveExecutionEntries hMGU twoCutsContent selectC = fun s =>
       s = Quotient.mk _ (axiomStarAt 10 [] 19 [.left, .left]) ∨
