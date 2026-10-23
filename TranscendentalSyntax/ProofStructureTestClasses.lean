@@ -58,8 +58,9 @@ cut-free proof-structures; instance (i) also needs the typing. ES2022's Lemma 5.
 5.12, read counting classes as the thesis's §69.4 and Lemma 69.8 do, hold for these tests,
 though not in general (#192): the tests' components are trees. Not here: the sequent's test
 against its own execution counting classes, which would need the renamed test's acyclicity;
-`⊥^R`; structures with cuts; and Prop 5.9 itself, whose other half is Cor 4.32 (§4.3's
-Thm 4.31), not formalised.
+`⊥^R`; and Prop 5.9 itself, whose other half is Cor 4.32 (§4.3's Thm 4.31), not
+formalised. Instance (ii) and its corollaries hold for structures with cuts too
+(`ProofStructureTestCuts`), through #220's theorem for correct diagrams.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

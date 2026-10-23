@@ -50,11 +50,14 @@ classes is injective when every component for `B` is a tree with unique partners
 
 **The hypotheses.** #184's fragment (objective rays, disjoint selections closed under
 `op`), H1′, and, for `B`: a bound on the support, unique partners, renaming links, and
-every component a tree. Normalisation (H2) follows from the middle three (#202). The tree
-is what injectivity needs: unique partners and renaming links make a component's class
-the only one at its stars only when the component is a tree (#207's `loop_two_classes`),
-and with two copies of a star in one class an automorphism can swap free rays, as in
-#192 (`PartialExecutionTreesExamples`, `Calibration`).
+every component a tree. Normalisation (H2) follows from the middle three (#202). Of the
+renaming links, the proof only uses that every diagram for `B` is correct
+(`RawConstellation.DiagramsCorrect`): the versions named `…_of_diagramsCorrect` take that
+instead, as the tests with cuts need (`ProofStructureTestCuts`), and the statements with
+renaming links follow. The tree is what injectivity needs: unique partners and renaming
+links make a component's class the only one at its stars only when the component is a tree
+(#207's `loop_two_classes`), and with two copies of a star in one class an automorphism can
+swap free rays, as in #192 (`PartialExecutionTreesExamples`, `Calibration`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. New
 implementation mathematics: thesis Lemma 64.9 and Thm 64.10 count classes and fail in
@@ -236,9 +239,10 @@ theorem execClass_vertex_injective {N : Nat} (hN : Φ.SupportBelow N)
     (Φ.mem_component_of_vertex hN _ (v₀ := a₀) rfl)
 
 /-- **Over tree components, two classes with a star in common are one**: both are
-the class of that star's component (#207). -/
-theorem execClass_eq_of_label {N : Nat} (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B)
-    (hlink : Φ.RenamingLinked B) (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val)
+the class of that star's component (#207), when every diagram for `B` is correct. -/
+theorem execClass_eq_of_label_of_diagramsCorrect {N : Nat} (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
+    (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val)
     {o o' : (rayInjectiveExecutionRaw hMGU Φ B).Occurrence}
     (a : Fin ((execClass hMGU o).alignedDiagram hMGU).presentation.graph.vertexCount)
     (a' : Fin ((execClass hMGU o').alignedDiagram hMGU).presentation.graph.vertexCount)
@@ -246,14 +250,25 @@ theorem execClass_eq_of_label {N : Nat} (hN : Φ.SupportBelow N) (hup : Φ.Uniqu
       ((execClass hMGU o).alignedDiagram hMGU).presentation.map.vertex a) : o = o' := by
   let s : Φ.Occurrence := ⟨((execClass hMGU o).alignedDiagram hMGU).presentation.map.vertex a,
     ((execClass hMGU o).alignedDiagram hMGU).presentation.map.vertexDefined a⟩
-  have h1 : execClass hMGU o = Φ.componentClass hN hup hlink s :=
-    (htree s).eq_componentClass hN hup hlink
+  have h1 : execClass hMGU o = Φ.componentClassOf hN hup hcorr s :=
+    (htree s).eq_componentClassOf hN hup hcorr
       ⟨((execClass hMGU o).aligned hMGU).diagram, ((execClass hMGU o).aligned hMGU).represents, a, rfl⟩
-  have h2 : execClass hMGU o' = Φ.componentClass hN hup hlink s :=
-    (htree s).eq_componentClass hN hup hlink
+  have h2 : execClass hMGU o' = Φ.componentClassOf hN hup hcorr s :=
+    (htree s).eq_componentClassOf hN hup hcorr
       ⟨((execClass hMGU o').aligned hMGU).diagram, ((execClass hMGU o').aligned hMGU).represents,
         a', h⟩
   exact (rayInjectiveExecutionRaw_occurrences hMGU).forward_injective (h1.trans h2.symm)
+
+/-- **Over tree components, two classes with a star in common are one**, with renaming
+links. -/
+theorem execClass_eq_of_label {N : Nat} (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B)
+    (hlink : Φ.RenamingLinked B) (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val)
+    {o o' : (rayInjectiveExecutionRaw hMGU Φ B).Occurrence}
+    (a : Fin ((execClass hMGU o).alignedDiagram hMGU).presentation.graph.vertexCount)
+    (a' : Fin ((execClass hMGU o').alignedDiagram hMGU).presentation.graph.vertexCount)
+    (h : ((execClass hMGU o').alignedDiagram hMGU).presentation.map.vertex a' =
+      ((execClass hMGU o).alignedDiagram hMGU).presentation.map.vertex a) : o = o' :=
+  execClass_eq_of_label_of_diagramsCorrect hMGU hN hup hlink.diagramsCorrect htree a a' h
 
 /-- Over tree components, two vertices with one star, of the aligned diagrams of one
 class, are one vertex. -/
@@ -374,28 +389,48 @@ theorem label_expansionIsoLocal (i : Fin δ₁.presentation.graph.vertexCount)
       (hl.symm.trans ((expansion hMGU δ₁ hi₁).label_embed i a)))
 
 variable {N : Nat} (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B)
-  (hlink : Φ.RenamingLinked B) (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val)
+  (hcorr : Φ.DiagramsCorrect B) (hlink : Φ.RenamingLinked B)
+  (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val)
 
-include hN hup hlink htree in
+include hN hup hcorr htree in
 /-- **Corresponding vertices are at one star of the execution**: their classes share a
 star, and over tree components that makes them one class. -/
-theorem vertexOcc_expansionIsoPart (i : Fin δ₁.presentation.graph.vertexCount) :
+theorem vertexOcc_expansionIsoPart_of_diagramsCorrect
+    (i : Fin δ₁.presentation.graph.vertexCount) :
     vertexOcc hMGU δ₁ i = vertexOcc hMGU δ₂ (expansionIsoPart hMGU hi₁ hi₂ F i) := by
   obtain ⟨a', ha'⟩ := exists_expansionIsoLocal hMGU hi₁ hi₂ F i ⟨0, ((expansion hMGU δ₁ hi₁).part i).connected.1⟩
-  exact execClass_eq_of_label hMGU hN hup hlink htree _ a'
+  exact execClass_eq_of_label_of_diagramsCorrect hMGU hN hup hcorr htree _ a'
     (label_expansionIsoLocal hMGU hi₁ hi₂ F i _ a' ha')
 
 include hN hup hlink htree in
+/-- **Corresponding vertices are at one star of the execution**, with renaming links. -/
+theorem vertexOcc_expansionIsoPart (i : Fin δ₁.presentation.graph.vertexCount) :
+    vertexOcc hMGU δ₁ i = vertexOcc hMGU δ₂ (expansionIsoPart hMGU hi₁ hi₂ F i) :=
+  vertexOcc_expansionIsoPart_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hlink.diagramsCorrect htree
+    i
+
+include hN hup hcorr htree in
 /-- **The isomorphism is the identity inside each part**: the parts at corresponding
 vertices are the aligned diagram of one class, and over tree components that diagram
 uses each star once. -/
+theorem expansionIsoLocal_val_of_diagramsCorrect (i : Fin δ₁.presentation.graph.vertexCount)
+    (a : Fin ((expansion hMGU δ₁ hi₁).vertexCount i))
+    (a' : Fin ((expansion hMGU δ₂ hi₂).vertexCount (expansionIsoPart hMGU hi₁ hi₂ F i)))
+    (h : F.vertex.forward ((expansion hMGU δ₁ hi₁).embed i a) =
+      (expansion hMGU δ₂ hi₂).embed (expansionIsoPart hMGU hi₁ hi₂ F i) a') : a'.val = a.val :=
+  execClass_vertex_val hMGU hN htree
+    (vertexOcc_expansionIsoPart_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hcorr htree i) a a'
+    (label_expansionIsoLocal hMGU hi₁ hi₂ F i a a' h)
+
+include hN hup hlink htree in
+/-- **The isomorphism is the identity inside each part**, with renaming links. -/
 theorem expansionIsoLocal_val (i : Fin δ₁.presentation.graph.vertexCount)
     (a : Fin ((expansion hMGU δ₁ hi₁).vertexCount i))
     (a' : Fin ((expansion hMGU δ₂ hi₂).vertexCount (expansionIsoPart hMGU hi₁ hi₂ F i)))
     (h : F.vertex.forward ((expansion hMGU δ₁ hi₁).embed i a) =
       (expansion hMGU δ₂ hi₂).embed (expansionIsoPart hMGU hi₁ hi₂ F i) a') : a'.val = a.val :=
-  execClass_vertex_val hMGU hN htree (vertexOcc_expansionIsoPart hMGU hi₁ hi₂ F hN hup hlink htree i) a a'
-    (label_expansionIsoLocal hMGU hi₁ hi₂ F i a a' h)
+  expansionIsoLocal_val_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hlink.diagramsCorrect htree i a
+    a' h
 
 /-- The link of the second expansion that the isomorphism sends a link of the first
 to: links are the edges not for `B`, which the isomorphism keeps. -/
@@ -440,10 +475,10 @@ noncomputable def expansionIsoEdges :
   leftInv := expansionIsoLink_back hMGU hi₁ hi₂ F
   rightInv g := expansionIsoLink_back hMGU hi₂ hi₁ F.symm g
 
-include hN hup hlink htree in
+include hN hup hcorr htree in
 /-- **Corresponding ends of links come from corresponding ports**: the part's vertex is
 kept, and so is the free port, which is one position of the star of the execution. -/
-theorem expansionIso_port {g : Fin δ₁.presentation.graph.edgeCount} {b : Bool}
+theorem expansionIso_port_of_diagramsCorrect {g : Fin δ₁.presentation.graph.edgeCount} {b : Bool}
     {g' : Fin δ₂.presentation.graph.edgeCount} {b' : Bool}
     (h : mapRayPort F.vertex
         (cond b ((expansion hMGU δ₁ hi₁).presentation.leftPort ((expansion hMGU δ₁ hi₁).linkEdge g))
@@ -476,9 +511,11 @@ theorem expansionIso_port {g : Fin δ₁.presentation.graph.edgeCount} {b : Bool
       subst hj
       rw [eq_of_heq hxy]
     exact key hpart _ _ hσ.2
-  have hloc := expansionIsoLocal_val hMGU hi₁ hi₂ F hN hup hlink htree _ _ a' ha'
+  have hloc :=
+    expansionIsoLocal_val_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hcorr htree _ _ a' ha'
   have hocc : vertexOcc hMGU δ₁ (endVertex hMGU δ₁ g b) = vertexOcc hMGU δ₂ (endVertex hMGU δ₂ g' b') :=
-    (vertexOcc_expansionIsoPart hMGU hi₁ hi₂ F hN hup hlink htree _).trans (congrArg (vertexOcc hMGU δ₂) hpart)
+    (vertexOcc_expansionIsoPart_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hcorr htree _).trans
+      (congrArg (vertexOcc hMGU δ₂) hpart)
   have hk := execPort_val_eq hMGU hocc (endRay hMGU δ₁ g b).position (endRay hMGU δ₂ g' b').position
     (hloc.symm.trans hval) hp
   refine RayPort.ext ?_ ?_
@@ -486,22 +523,47 @@ theorem expansionIso_port {g : Fin δ₁.presentation.graph.edgeCount} {b : Bool
       (hpart.trans (edgePort_vertex hMGU δ₂ g' b').symm)
   · exact (endRay_index hMGU δ₁ g b).symm.trans (hk.trans (endRay_index hMGU δ₂ g' b'))
 
+include hN hup hlink htree in
+/-- **Corresponding ends of links come from corresponding ports**, with renaming links. -/
+theorem expansionIso_port {g : Fin δ₁.presentation.graph.edgeCount} {b : Bool}
+    {g' : Fin δ₂.presentation.graph.edgeCount} {b' : Bool}
+    (h : mapRayPort F.vertex
+        (cond b ((expansion hMGU δ₁ hi₁).presentation.leftPort ((expansion hMGU δ₁ hi₁).linkEdge g))
+          ((expansion hMGU δ₁ hi₁).presentation.rightPort ((expansion hMGU δ₁ hi₁).linkEdge g))) =
+      cond b' ((expansion hMGU δ₂ hi₂).presentation.leftPort ((expansion hMGU δ₂ hi₂).linkEdge g'))
+        ((expansion hMGU δ₂ hi₂).presentation.rightPort ((expansion hMGU δ₂ hi₂).linkEdge g'))) :
+    mapRayPort (expansionIsoVertices hMGU hi₁ hi₂ F)
+        (cond b (δ₁.presentation.leftPort g) (δ₁.presentation.rightPort g)) =
+      cond b' (δ₂.presentation.leftPort g') (δ₂.presentation.rightPort g') :=
+  expansionIso_port_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hlink.diagramsCorrect htree h
+
 /-- **Isomorphic expansions come from isomorphic diagrams**, over tree components:
 the parts and links of the expansions correspond, each part to the part of one class,
 by the identity on its vertices. -/
-noncomputable def isoOfExpansions :
+noncomputable def isoOfExpansions_of_diagramsCorrect :
     DiagramOverIsomorphism (presentedDiagramOver δ₁) (presentedDiagramOver δ₂) where
   vertex := expansionIsoVertices hMGU hi₁ hi₂ F
   edge := expansionIsoEdges hMGU hi₁ hi₂ F
-  starLabel v := congrArg Subtype.val (vertexOcc_expansionIsoPart hMGU hi₁ hi₂ F hN hup hlink htree v)
+  starLabel v := congrArg Subtype.val
+    (vertexOcc_expansionIsoPart_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hcorr htree v)
   rayLink g := by
     have hr := F.rayLink ((expansion hMGU δ₁ hi₁).linkEdge g)
     rw [expansionIsoLink_spec hMGU hi₁ hi₂ F g] at hr
     rcases hr with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact Or.inl ⟨expansionIso_port hMGU hi₁ hi₂ F hN hup hlink htree (b := true) (b' := true) h1,
-        expansionIso_port hMGU hi₁ hi₂ F hN hup hlink htree (b := false) (b' := false) h2⟩
-    · exact Or.inr ⟨expansionIso_port hMGU hi₁ hi₂ F hN hup hlink htree (b := true) (b' := false) h1,
-        expansionIso_port hMGU hi₁ hi₂ F hN hup hlink htree (b := false) (b' := true) h2⟩
+    · exact Or.inl ⟨expansionIso_port_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hcorr htree
+          (b := true) (b' := true) h1,
+        expansionIso_port_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hcorr htree
+          (b := false) (b' := false) h2⟩
+    · exact Or.inr ⟨expansionIso_port_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hcorr htree
+          (b := true) (b' := false) h1,
+        expansionIso_port_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hcorr htree
+          (b := false) (b' := true) h2⟩
+
+/-- **Isomorphic expansions come from isomorphic diagrams**, over tree components, with
+renaming links. -/
+noncomputable def isoOfExpansions :
+    DiagramOverIsomorphism (presentedDiagramOver δ₁) (presentedDiagramOver δ₂) :=
+  isoOfExpansions_of_diagramsCorrect hMGU hi₁ hi₂ F hN hup hlink.diagramsCorrect htree
 
 end Injective
 
@@ -513,10 +575,12 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
   {Φ : RawConstellation σ} {A B : Bool → Nat → Prop} {N : Nat}
 
 /-- **Over tree components, the expansion on classes is injective**: isomorphic
-expansions come from isomorphic diagrams over `Ex_B(Φ)` (`isoOfExpansions`). -/
-theorem expansionClass_injective (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B)
+expansions come from isomorphic diagrams over `Ex_B(Φ)` (`isoOfExpansions`), when every
+diagram for `B` is correct. -/
+theorem expansionClass_injective_of_diagramsCorrect (hobj : Φ.Objective) (hA : OpClosed A)
+    (hB : OpClosed B)
     (hdisj : ∀ p f, A p f → ¬ B p f) (hren : Φ.RenamesSelected A B) (hnorm : Φ.Normalising B)
-    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B)
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
     (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val) :
     Function.Injective (expansionClass hMGU hobj hA hB hdisj hren hnorm) := by
   intro D₁ D₂ h
@@ -527,11 +591,39 @@ theorem expansionClass_injective (hobj : Φ.Objective) (hA : OpClosed A) (hB : O
   apply Subtype.ext
   apply Subtype.ext
   exact D₁.onRaw_class.symm.trans
-    ((sourceDiagram_eq_of_iso (isoOfExpansions hMGU _ _ F hN hup hlink htree)).trans D₂.onRaw_class)
+    ((sourceDiagram_eq_of_iso (isoOfExpansions_of_diagramsCorrect hMGU _ _ F hN hup hcorr htree)).trans
+      D₂.onRaw_class)
+
+/-- **Over tree components, the expansion on classes is injective**, with renaming
+links. -/
+theorem expansionClass_injective (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B)
+    (hdisj : ∀ p f, A p f → ¬ B p f) (hren : Φ.RenamesSelected A B) (hnorm : Φ.Normalising B)
+    (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B)
+    (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val) :
+    Function.Injective (expansionClass hMGU hobj hA hB hdisj hren hnorm) :=
+  expansionClass_injective_of_diagramsCorrect hMGU hobj hA hB hdisj hren hnorm hN hup
+    hlink.diagramsCorrect htree
 
 /-- **Over tree components, the expansion on classes is a bijection**: injective, and
-onto by #190. Normalisation (H2) follows from the unique partners and renaming links
-(#202). -/
+onto by #190, when every diagram for `B` is correct. Normalisation (H2) follows from
+the unique partners and the correct diagrams (#202). -/
+noncomputable def expansionClassBijection_of_diagramsCorrect (hobj : Φ.Objective)
+    (hA : OpClosed A) (hB : OpClosed B)
+    (hdisj : ∀ p f, A p f → ¬ B p f) (hren : Φ.RenamesSelected A B) (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
+    (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val) :
+    IndexBijection
+      (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (rayInjectiveExecutionRaw hMGU Φ B))
+        (fun p f => A p f ∨ B p f))
+      (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) (fun p f => A p f ∨ B p f)) :=
+  IndexBijection.ofBijective _
+    (expansionClass_injective_of_diagramsCorrect hMGU hobj hA hB hdisj hren
+      (hup.normalising_of_diagramsCorrect hN hcorr) hN hup hcorr htree)
+    (expansionClass_surjective hMGU hobj hA hB hdisj hren
+      (hup.normalising_of_diagramsCorrect hN hcorr))
+
+/-- **Over tree components, the expansion on classes is a bijection**, with renaming
+links. -/
 noncomputable def expansionClassBijection (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B)
     (hdisj : ∀ p f, A p f → ¬ B p f) (hren : Φ.RenamesSelected A B) (hN : Φ.SupportBelow N)
     (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B)
@@ -540,13 +632,31 @@ noncomputable def expansionClassBijection (hobj : Φ.Objective) (hA : OpClosed A
       (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (rayInjectiveExecutionRaw hMGU Φ B))
         (fun p f => A p f ∨ B p f))
       (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) (fun p f => A p f ∨ B p f)) :=
-  IndexBijection.ofBijective _
-    (expansionClass_injective hMGU hobj hA hB hdisj hren (hup.normalising hN hlink) hN hup hlink htree)
-    (expansionClass_surjective hMGU hobj hA hB hdisj hren (hup.normalising hN hlink))
+  expansionClassBijection_of_diagramsCorrect hMGU hobj hA hB hdisj hren hN hup
+    hlink.diagramsCorrect htree
 
 /-- **Lemma 3.17 with `Φ′ = ∅`, counting classes, over tree components**:
 `Ex_{A∪B}(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` are equivalent presentations, multiplicities
-included. The classes correspond by the expansion, with equal entries (#188). -/
+included, when every diagram for `B` is correct. The classes correspond by the expansion,
+with equal entries (#188). -/
+noncomputable def rayInjectiveExecutionRaw_expansion_ofTrees_of_diagramsCorrect
+    (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f)
+    (hren : Φ.RenamesSelected A B) (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B)
+    (hcorr : Φ.DiagramsCorrect B) (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val) :
+    (rayInjectiveExecutionRaw hMGU (rayInjectiveExecutionRaw hMGU Φ B)
+        (fun p f => A p f ∨ B p f)).PresentationEquiv
+      (rayInjectiveExecutionRaw hMGU Φ (fun p f => A p f ∨ B p f)) :=
+  RawConstellation.ofFamilyEquiv RayInjectiveCorrectSaturatedDiagram.natCode_injective
+    RayInjectiveCorrectSaturatedDiagram.natCode_injective
+    (expansionClassBijection_of_diagramsCorrect hMGU hobj hA hB hdisj hren hN hup hcorr htree)
+    fun D => Quotient.exact ((UnorderedAlphaStar.rep_spec _).trans
+      ((rayInjectiveExecution_expansionClass hMGU hobj hA hB hdisj hren
+        (hup.normalising_of_diagramsCorrect hN hcorr) D).symm.trans
+          (UnorderedAlphaStar.rep_spec _).symm))
+
+/-- **Lemma 3.17 with `Φ′ = ∅`, counting classes, over tree components**:
+`Ex_{A∪B}(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` are equivalent presentations, multiplicities included,
+with renaming links. -/
 noncomputable def rayInjectiveExecutionRaw_expansion_ofTrees (hobj : Φ.Objective)
     (hA : OpClosed A) (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f)
     (hren : Φ.RenamesSelected A B) (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B)
@@ -554,25 +664,33 @@ noncomputable def rayInjectiveExecutionRaw_expansion_ofTrees (hobj : Φ.Objectiv
     (rayInjectiveExecutionRaw hMGU (rayInjectiveExecutionRaw hMGU Φ B)
         (fun p f => A p f ∨ B p f)).PresentationEquiv
       (rayInjectiveExecutionRaw hMGU Φ (fun p f => A p f ∨ B p f)) :=
-  RawConstellation.ofFamilyEquiv RayInjectiveCorrectSaturatedDiagram.natCode_injective
-    RayInjectiveCorrectSaturatedDiagram.natCode_injective
-    (expansionClassBijection hMGU hobj hA hB hdisj hren hN hup hlink htree)
-    fun D => Quotient.exact ((UnorderedAlphaStar.rep_spec _).trans
-      ((rayInjectiveExecution_expansionClass hMGU hobj hA hB hdisj hren
-        (hup.normalising hN hlink) D).symm.trans (UnorderedAlphaStar.rep_spec _).symm))
+  rayInjectiveExecutionRaw_expansion_ofTrees_of_diagramsCorrect hMGU hobj hA hB hdisj hren hN hup
+    hlink.diagramsCorrect htree
 
 /-- **The step of Thm 3.18, counting classes, over tree components**:
 `Ex_A(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` are equivalent presentations, multiplicities
-included. No link of `Ex_B(Φ)` is for `B` (#176), so `A` and `A ∪ B` link it alike
-(#191). -/
+included, when every diagram for `B` is correct. No link of `Ex_B(Φ)` is for `B` (#176),
+so `A` and `A ∪ B` link it alike (#191). -/
+noncomputable def rayInjectiveExecutionRaw_stages_ofTrees_of_diagramsCorrect
+    (hobj : Φ.Objective) (hA : OpClosed A) (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f)
+    (hren : Φ.RenamesSelected A B) (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B)
+    (hcorr : Φ.DiagramsCorrect B) (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val) :
+    (rayInjectiveExecutionRaw hMGU (rayInjectiveExecutionRaw hMGU Φ B) A).PresentationEquiv
+      (rayInjectiveExecutionRaw hMGU Φ (fun p f => A p f ∨ B p f)) :=
+  (rayInjectiveExecutionRaw_after hMGU hobj hA hB).symm.trans
+    (rayInjectiveExecutionRaw_expansion_ofTrees_of_diagramsCorrect hMGU hobj hA hB hdisj hren hN
+      hup hcorr htree)
+
+/-- **The step of Thm 3.18, counting classes, over tree components**, with renaming
+links. -/
 noncomputable def rayInjectiveExecutionRaw_stages_ofTrees (hobj : Φ.Objective)
     (hA : OpClosed A) (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f)
     (hren : Φ.RenamesSelected A B) (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B)
     (hlink : Φ.RenamingLinked B) (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val) :
     (rayInjectiveExecutionRaw hMGU (rayInjectiveExecutionRaw hMGU Φ B) A).PresentationEquiv
       (rayInjectiveExecutionRaw hMGU Φ (fun p f => A p f ∨ B p f)) :=
-  (rayInjectiveExecutionRaw_after hMGU hobj hA hB).symm.trans
-    (rayInjectiveExecutionRaw_expansion_ofTrees hMGU hobj hA hB hdisj hren hN hup hlink htree)
+  rayInjectiveExecutionRaw_stages_ofTrees_of_diagramsCorrect hMGU hobj hA hB hdisj hren hN hup
+    hlink.diagramsCorrect htree
 
 end Classes
 
@@ -585,8 +703,25 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
 
 /-- **Lemma 3.17 with `Φ′`, counting classes, over tree components**: when no ray of `Φ′`
 has a colour in `B`, `Ex_{A∪B}(Ex_B(Φ) ⊎ Φ′)` and `Ex_{A∪B}(Φ ⊎ Φ′)` are equivalent
-presentations, multiplicities included. Executing `Φ ⊎ Φ′` for `B` executes `Φ` and
-keeps `Φ′` (#195), and the tree hypotheses are asked of the union. -/
+presentations, multiplicities included, when every diagram over the union for `B` is
+correct. Executing `Φ ⊎ Φ′` for `B` executes `Φ` and keeps `Φ′` (#195), and the tree
+hypotheses are asked of the union. -/
+theorem rayInjectiveExecutionRaw_expansion_disjointUnion_ofTrees_of_diagramsCorrect
+    (hobj : Φ.Objective) (hobj' : Φ'.Objective) (hA : OpClosed A) (hB : OpClosed B)
+    (hdisj : ∀ p f, A p f → ¬ B p f) (hren : Φ.RenamesSelected A B) (h' : Φ'.NoSelectedRay B)
+    (hN : (Φ.disjointUnion Φ').SupportBelow N) (hup : (Φ.disjointUnion Φ').UniquePartners B)
+    (hcorr : (Φ.disjointUnion Φ').DiagramsCorrect B)
+    (htree : ∀ o : (Φ.disjointUnion Φ').Occurrence, (Φ.disjointUnion Φ').TreeComponent B N o.val) :
+    (rayInjectiveExecutionRaw hMGU ((rayInjectiveExecutionRaw hMGU Φ B).disjointUnion Φ')
+        (fun p f => A p f ∨ B p f)).PresentationEquivalent
+      (rayInjectiveExecutionRaw hMGU (Φ.disjointUnion Φ') (fun p f => A p f ∨ B p f)) := by
+  obtain ⟨e⟩ := rayInjectiveExecutionRaw_presentationEquiv hMGU (A := fun p f => A p f ∨ B p f)
+    (rayInjectiveExecutionRaw_disjointUnion_noSelectedRay hMGU h').symm
+  exact ⟨e.trans (rayInjectiveExecutionRaw_expansion_ofTrees_of_diagramsCorrect hMGU
+    (hobj.disjointUnion hobj') hA hB hdisj (hren.disjointUnion h') hN hup hcorr htree)⟩
+
+/-- **Lemma 3.17 with `Φ′`, counting classes, over tree components**, with renaming links
+in the union. -/
 theorem rayInjectiveExecutionRaw_expansion_disjointUnion_ofTrees (hobj : Φ.Objective)
     (hobj' : Φ'.Objective) (hA : OpClosed A) (hB : OpClosed B) (hdisj : ∀ p f, A p f → ¬ B p f)
     (hren : Φ.RenamesSelected A B) (h' : Φ'.NoSelectedRay B)
@@ -595,11 +730,9 @@ theorem rayInjectiveExecutionRaw_expansion_disjointUnion_ofTrees (hobj : Φ.Obje
     (htree : ∀ o : (Φ.disjointUnion Φ').Occurrence, (Φ.disjointUnion Φ').TreeComponent B N o.val) :
     (rayInjectiveExecutionRaw hMGU ((rayInjectiveExecutionRaw hMGU Φ B).disjointUnion Φ')
         (fun p f => A p f ∨ B p f)).PresentationEquivalent
-      (rayInjectiveExecutionRaw hMGU (Φ.disjointUnion Φ') (fun p f => A p f ∨ B p f)) := by
-  obtain ⟨e⟩ := rayInjectiveExecutionRaw_presentationEquiv hMGU (A := fun p f => A p f ∨ B p f)
-    (rayInjectiveExecutionRaw_disjointUnion_noSelectedRay hMGU h').symm
-  exact ⟨e.trans (rayInjectiveExecutionRaw_expansion_ofTrees hMGU (hobj.disjointUnion hobj') hA hB
-    hdisj (hren.disjointUnion h') hN hup hlink htree)⟩
+      (rayInjectiveExecutionRaw hMGU (Φ.disjointUnion Φ') (fun p f => A p f ∨ B p f)) :=
+  rayInjectiveExecutionRaw_expansion_disjointUnion_ofTrees_of_diagramsCorrect hMGU hobj hobj' hA
+    hB hdisj hren h' hN hup hlink.diagramsCorrect htree
 
 end Union
 
