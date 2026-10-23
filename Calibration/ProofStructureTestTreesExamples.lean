@@ -17,9 +17,17 @@ A calibration of `ProofStructureTestTrees`.
     most one ray for `B`, does not apply (`tensorTensor_not_leafEnd`).
   - The oriented criterion does: the test is acyclic (`tensorTensor_dependencyAcyclic`),
     and every component is a tree (`tensorTensor_treeComponent`).
+- **A parent cycle** (#221's review). `parentCycle` has the axiom `(0, 1)`, the tensor
+  `2 = 3 ⊗ 0` and the par `3 = 2 ⅋ 1`. It is well formed (`parentCycle_wellFormed`), but
+  `2` and `3` are each other's parent (`parentCycle_parentIter`), so it has no conclusion
+  (`parentCycle_conclusions`) and no typing (`parentCycle_not_wellTyped`), its atoms have
+  no address (`parentCycle_address`), and it has no test for any choice of premises
+  (`parentCycle_test`). So `parentIter_ne_self`'s
+  premise that every atom has an address does not follow from well-formedness
+  (`parentCycle_address_needed`); in `test?_upAcyclic`, a constructed test supplies it.
 
 Scope: as in `ProofStructureTestTrees`: the ray-injective reconstruction of ES2022's
-dependency graphs, for well-formed cut-free proof-structures.
+dependency graphs, for well-formed cut-free proof-structures whose tests are constructed.
 -/
 
 namespace TranscendentalSyntax.MLL.ProofStructureTestTreesExamples
@@ -104,5 +112,64 @@ theorem tensorTensor_dependencyAcyclic : DependencyAcyclic tensorTensorTest sele
 /-- **So its components are trees.** -/
 theorem tensorTensor_treeComponent (N o : Nat) : tensorTensorTest.TreeComponent selectC N o :=
   test?_treeComponent tensorTensor_wellFormed tensorTensor_cutFree tensorTensor_test N o
+
+/-! ## A parent cycle -/
+
+/-- **A parent cycle**: the axiom `(0, 1)`, the tensor `2 = 3 ⊗ 0` and the par `3 = 2 ⅋ 1`,
+and no cut. Each of `2` and `3` is a premise of the other's link. -/
+def parentCycle : ProofStructure 4 where
+  live := [0, 1, 2, 3]
+  axioms := [(0, 1)]
+  tensors := [⟨2, 3, 0⟩]
+  pars := [⟨3, 2, 1⟩]
+  cuts := []
+
+/-- **It is well formed** (ES2022 Def 4.1): every position is the target of exactly one link
+and the source of exactly one. -/
+theorem parentCycle_wellFormed : parentCycle.WellFormed = true := by decide
+
+theorem parentCycle_cutFree : parentCycle.cuts = [] := rfl
+
+/-- **It has no conclusion.** -/
+theorem parentCycle_conclusions : parentCycle.conclusions = [] := by decide
+
+/-- **No labelling types it**: the label of `2` would be a proper subformula of itself. -/
+theorem parentCycle_not_wellTyped (label : Fin 4 → Formula) :
+    parentCycle.WellTyped label = false := by
+  cases h : parentCycle.WellTyped label with
+  | false => rfl
+  | true =>
+    simp [WellTyped, parentCycle] at h
+    obtain ⟨⟨-, h2⟩, h3⟩ := h
+    rw [h3] at h2
+    have hs := congrArg sizeOf h2
+    simp at hs
+    omega
+
+/-- **Iterated parents return**: two steps below `2` is `2` again. -/
+theorem parentCycle_parentIter : parentCycle.parentIter 2 2 = some 2 := rfl
+
+/-- **So its atoms have no address**: climbing from them never reaches a conclusion. -/
+theorem parentCycle_address : parentCycle.address? 0 = none ∧ parentCycle.address? 1 = none :=
+  ⟨rfl, rfl⟩
+
+/-- **And it has no test**, for any choice of premises. -/
+theorem parentCycle_test (choices : List Bool) : parentCycle.test? choices = none := by
+  match choices with
+  | [] => exact test?_eq_none_of_length_ne (by decide)
+  | [b] => cases b <;> rfl
+  | _ :: _ :: _ => exact test?_eq_none_of_length_ne (by simp [parentCycle])
+
+/-- **`parentIter_ne_self` needs its address premise** (#221's review): `parentCycle` is
+well formed, an iterated parent returns to its start, and some atom has no address. So
+well-formedness alone does not give the premise, which `test? = some Φ` supplies in
+`test?_upAcyclic`. -/
+theorem parentCycle_address_needed :
+    parentCycle.WellFormed = true ∧ parentCycle.parentIter (1 + 1) 2 = some 2 ∧
+      ¬ ∀ a : Fin 4, parentCycle.IsAtom a = true → (parentCycle.address? a).isSome :=
+  ⟨parentCycle_wellFormed, parentCycle_parentIter, fun h => by
+    have h0 := h 0 rfl
+    rw [parentCycle_address.1] at h0
+    exact absurd h0 (by decide)⟩
 
 end TranscendentalSyntax.MLL.ProofStructureTestTreesExamples

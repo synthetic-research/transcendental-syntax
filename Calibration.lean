@@ -5,6 +5,7 @@ import Calibration.ConstellationPresentations
 import Calibration.ContextualSharingCensus
 import Calibration.ContractionRun
 import Calibration.ContractionSourceLabels
+import Calibration.CutStepExamples
 import Calibration.CyclicCoversExamples
 import Calibration.DependencyCyclesExamples
 import Calibration.DerivedStageDiagram
@@ -65,6 +66,7 @@ import Calibration.SplittingExamples
 import Calibration.StageTwoResidual
 import Calibration.TemplateSimpleCensus
 import Calibration.TestMembershipExamples
+import Calibration.ProofStructureTestUnionExamples
 import Calibration.ThesisUpdateRepeatedPath
 import Calibration.TreeComponentsExamples
 import Calibration.PartialExecutionTreesExamples

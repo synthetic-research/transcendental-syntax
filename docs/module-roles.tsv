@@ -132,6 +132,7 @@ TranscendentalSyntax.ProofStructureTestExistence	P	root
 TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.SwitchingGraphWalks	P	root
 TranscendentalSyntax.CorrectionGraphs	P	root
+TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
@@ -142,6 +143,7 @@ Calibration.ConstellationPresentations	C
 Calibration.ContextualSharingCensus	C
 Calibration.ContractionRun	C
 Calibration.ContractionSourceLabels	C
+Calibration.CutStepExamples	C
 Calibration.CyclicCoversExamples	C
 Calibration.DependencyCyclesExamples	C
 Calibration.DerivedStageDiagram	C
@@ -202,6 +204,7 @@ Calibration.SplittingExamples	C
 Calibration.StageTwoResidual	C
 Calibration.TemplateSimpleCensus	C
 Calibration.TestMembershipExamples	C
+Calibration.ProofStructureTestUnionExamples	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TreeComponentsExamples	C
 Calibration.PartialExecutionTreesExamples	C
