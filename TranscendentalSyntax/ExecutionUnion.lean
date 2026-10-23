@@ -12,13 +12,12 @@ side:
 - **Relabelling.** A diagram over `R` moves along an index map `g` to one over
   `R'`, where `R'` has at `g i` the star `R` has at each label `i`
   (`PresentedDiagram.relabel`). The graph, rays, positions and underlying equations
-  stay, so ray-injectivity, correctness, the ports that edges use, the available
-  and free ports and the free rays are those of the original
-  (`relabel_rayInjective_iff`, `relabel_correct_iff`, `relabel_portIncident_iff`,
-  `relabel_portAvailable_iff`, `relabel_freePort_iff`, `relabel_freeRayTerm`).
-  Isomorphic diagrams relabel to isomorphic ones
-  (`DiagramOverIsomorphism.relabel`), relabelling back gives the original up to
-  isomorphism (`relabelBackIsomorphism`), and a class keeps its entry
+  stay: it is a map that keeps the ports (`PresentedDiagram.relabelMap`, a
+  `PresentedDiagram.PortMap`), so ray-injectivity, correctness, the ports that edges
+  use, the available and free ports and the free rays are those of the original, by
+  the lemmas on port maps in `ExecutionConstellation`. Isomorphic diagrams relabel to
+  isomorphic ones (`DiagramOverIsomorphism.relabel`), relabelling back gives the
+  original up to isomorphism (`relabelBackIsomorphism`), and a class keeps its entry
   (`rayInjectiveExecution_relabel`).
 - **One side.** With no link across, a dependency edge of the union joins two
   indices of the same parity (`NoLinkAcross.parity`), so a diagram over the union,
@@ -76,64 +75,33 @@ def DependencyEdge.relabel (g : Nat → Nat) (d : DependencyEdge R S)
   right := d.right.relabel ht
   dual := d.dual
 
-/-- A diagram over `R` **relabelled along `g`** into one over `R'`, where `R'` has at
-`g i` the star that `R` has at each label `i` of the diagram: the same graph, rays
-and positions. -/
+/-- The **port map that relabels** a diagram over `R` along `g` into `R'`, where `R'` has at
+`g i` the star that `R` has at each label `i` of the diagram: each ray stays, at its
+position. -/
+def PresentedDiagram.relabelMap (δ : PresentedDiagram R S) (g : Nat → Nat)
+    (hg : ∀ v, R' (g (δ.presentation.map.vertex v)) = R (δ.presentation.map.vertex v)) :
+    δ.PortMap R' S where
+  map :=
+    { vertex := fun v => g (δ.presentation.map.vertex v)
+      vertexDefined := fun v => by
+        unfold Occurs
+        rw [hg v]
+        exact δ.presentation.map.vertexDefined v
+      edge := fun e => (δ.presentation.map.edge e).relabel g
+        (by rw [δ.presentation.map.preservesSource e]; exact hg _)
+        (by rw [δ.presentation.map.preservesTarget e]; exact hg _)
+      preservesSource := fun e => congrArg g (δ.presentation.map.preservesSource e)
+      preservesTarget := fun e => congrArg g (δ.presentation.map.preservesTarget e) }
+  shape v := congrArg (Option.map Sigma.fst) (hg v).symm
+  left_index _ := rfl
+  right_index _ := rfl
+
+/-- A diagram over `R` **relabelled along `g`** into one over `R'`, by `relabelMap`: the
+same graph, rays and positions. -/
 def PresentedDiagram.relabel (δ : PresentedDiagram R S) (g : Nat → Nat)
     (hg : ∀ v, R' (g (δ.presentation.map.vertex v)) = R (δ.presentation.map.vertex v)) :
-    PresentedDiagram R' S where
-  presentation :=
-    { graph := δ.presentation.graph
-      map :=
-        { vertex := fun v => g (δ.presentation.map.vertex v)
-          vertexDefined := fun v => by
-            unfold Occurs
-            rw [hg v]
-            exact δ.presentation.map.vertexDefined v
-          edge := fun e => (δ.presentation.map.edge e).relabel g
-            (by rw [δ.presentation.map.preservesSource e]; exact hg _)
-            (by rw [δ.presentation.map.preservesTarget e]; exact hg _)
-          preservesSource := fun e => congrArg g (δ.presentation.map.preservesSource e)
-          preservesTarget := fun e => congrArg g (δ.presentation.map.preservesTarget e) } }
-  connected := δ.connected
-  rayLinksSimple := δ.rayLinksSimple
-
-variable {δ : PresentedDiagram R S} {g : Nat → Nat}
-  {hg : ∀ v, R' (g (δ.presentation.map.vertex v)) = R (δ.presentation.map.vertex v)}
-
-/-- **Relabelling keeps ray-injectivity**: the ports are the same. -/
-theorem PresentedDiagram.relabel_rayInjective_iff :
-    DiagramRayInjective (presentedDiagramOver (δ.relabel g hg)) ↔
-      DiagramRayInjective (presentedDiagramOver δ) :=
-  Iff.rfl
-
-/-- **And correctness**: the underlying equations are the same. -/
-theorem PresentedDiagram.relabel_correct_iff :
-    (presentedDiagramOver (δ.relabel g hg)).correct2022 ↔ (presentedDiagramOver δ).correct2022 :=
-  Iff.rfl
-
-/-- **And the ports that edges use.** -/
-theorem PresentedDiagram.relabel_portIncident_iff
-    (p : RayPort δ.presentation.graph) :
-    PortIncident (presentedDiagramOver (δ.relabel g hg)) p ↔
-      PortIncident (presentedDiagramOver δ) p :=
-  Iff.rfl
-
-/-- **And the available ports**: the stars at corresponding labels are the same. -/
-theorem PresentedDiagram.relabel_portAvailable_iff
-    (p : RayPort δ.presentation.graph) :
-    PortAvailable (presentedDiagramOver (δ.relabel g hg)) p ↔
-      PortAvailable (presentedDiagramOver δ) p := by
-  change (∃ s, quotientOfRaw R' (g (δ.presentation.map.vertex p.vertex)) = some s ∧ _) ↔
-    (∃ s, quotientOfRaw R (δ.presentation.map.vertex p.vertex) = some s ∧ _)
-  unfold quotientOfRaw
-  rw [hg]
-
-/-- **And the free ports.** -/
-theorem PresentedDiagram.relabel_freePort_iff
-    (p : RayPort δ.presentation.graph) :
-    FreePort (presentedDiagramOver (δ.relabel g hg)) p ↔ FreePort (presentedDiagramOver δ) p :=
-  and_congr (PresentedDiagram.relabel_portAvailable_iff p) Iff.rfl
+    PresentedDiagram R' S :=
+  (δ.relabelMap g hg).diagram
 
 /-- **Isomorphic diagrams relabel to isomorphic diagrams**, by the same bijections. -/
 def DiagramOverIsomorphism.relabel {δ ε : PresentedDiagram R S}
@@ -141,11 +109,8 @@ def DiagramOverIsomorphism.relabel {δ ε : PresentedDiagram R S}
     (hδ : ∀ v, R' (g (δ.presentation.map.vertex v)) = R (δ.presentation.map.vertex v))
     (hε : ∀ v, R' (g (ε.presentation.map.vertex v)) = R (ε.presentation.map.vertex v)) :
     DiagramOverIsomorphism (presentedDiagramOver (δ.relabel g hδ))
-      (presentedDiagramOver (ε.relabel g hε)) where
-  vertex := h.vertex
-  edge := h.edge
-  starLabel v := congrArg g (h.starLabel v)
-  rayLink e := h.rayLink e
+      (presentedDiagramOver (ε.relabel g hε)) :=
+  (δ.relabelMap g hδ).isomorphism h (ε.relabelMap g hε) fun v => congrArg g (h.starLabel v)
 
 /-- **Relabelling back**, along a left inverse of `g` on the labels, gives a diagram
 isomorphic to the original. -/
@@ -154,11 +119,8 @@ def PresentedDiagram.relabelBackIsomorphism (δ : PresentedDiagram R S) (g g' : 
     (hg' : ∀ v, R (g' (g (δ.presentation.map.vertex v))) = R' (g (δ.presentation.map.vertex v)))
     (hgg : ∀ v, g' (g (δ.presentation.map.vertex v)) = δ.presentation.map.vertex v) :
     DiagramOverIsomorphism (presentedDiagramOver ((δ.relabel g hg).relabel g' hg'))
-      (presentedDiagramOver δ) where
-  vertex := IndexBijection.identity _
-  edge := IndexBijection.identity _
-  starLabel v := hgg v
-  rayLink _ := SameUndirectedLink.refl _ _
+      (presentedDiagramOver δ) :=
+  (δ.relabelMap g hg).backIsomorphism ((δ.relabel g hg).relabelMap g' hg') hgg
 
 end Relabel
 
@@ -324,9 +286,7 @@ theorem PresentedDiagram.inl_saturated_iff (h : Ψ₁.NoLinkAcross Ψ₂ S) (D :
         RayInjectiveDiagram (quotientOfRaw (Ψ₁.disjointUnion Ψ₂)) S) ↔
       RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver D), hi⟩ :
         RayInjectiveDiagram (quotientOfRaw Ψ₁) S) :=
-  (rayInjectiveSaturated_iff_not_linkable (presentedDiagramOver (D.inl Ψ₂)) hi).trans
-    ((forall_congr' fun p => imp_congr Iff.rfl (not_congr (D.inl_linkable_iff h p))).trans
-      (rayInjectiveSaturated_iff_not_linkable (presentedDiagramOver D) hi).symm)
+  (D.relabelMap _ _).saturated_iff hi fun p _ => D.inl_linkable_iff h p
 
 /-- **And over `Ψ₂`.** -/
 theorem PresentedDiagram.inr_saturated_iff (h : Ψ₁.NoLinkAcross Ψ₂ S) (D : PresentedDiagram Ψ₂ S)
@@ -335,9 +295,7 @@ theorem PresentedDiagram.inr_saturated_iff (h : Ψ₁.NoLinkAcross Ψ₂ S) (D :
         RayInjectiveDiagram (quotientOfRaw (Ψ₁.disjointUnion Ψ₂)) S) ↔
       RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver D), hi⟩ :
         RayInjectiveDiagram (quotientOfRaw Ψ₂) S) :=
-  (rayInjectiveSaturated_iff_not_linkable (presentedDiagramOver (D.inr Ψ₁)) hi).trans
-    ((forall_congr' fun p => imp_congr Iff.rfl (not_congr (D.inr_linkable_iff h p))).trans
-      (rayInjectiveSaturated_iff_not_linkable (presentedDiagramOver D) hi).symm)
+  (D.relabelMap _ _).saturated_iff hi fun p _ => D.inr_linkable_iff h p
 
 /-- **Back and forth on the left is the identity**, up to isomorphism. -/
 def PresentedDiagram.toLeft_inl_isomorphism (D : PresentedDiagram (Ψ₁.disjointUnion Ψ₂) S)
@@ -388,22 +346,9 @@ section Entries
 
 variable {R R' : RawConstellation σ} {S : Bool → Nat → Prop}
 
-/-- **A relabelled free port carries the same ray.** -/
-theorem PresentedDiagram.relabel_freeRayTerm {D : PresentedDiagram R S} {g : Nat → Nat}
-    {hg : ∀ v, R' (g (D.presentation.map.vertex v)) = R (D.presentation.map.vertex v)}
-    (p : RayPort D.presentation.graph) (hp : FreePort (presentedDiagramOver D) p)
-    (hp' : FreePort (presentedDiagramOver (D.relabel g hg)) p) :
-    (presentedDiagramOver (D.relabel g hg)).freeRayTerm ⟨p, hp'⟩ =
-      (presentedDiagramOver D).freeRayTerm ⟨p, hp⟩ := by
-  obtain ⟨r, hr⟩ := (presentedDiagramOver D).rawRayAtAvailablePort p hp.1
-  rw [DiagramOver.freeRayTerm_witness (δ := presentedDiagramOver (D.relabel g hg))
-      ⟨p, r.relabel (hg p.vertex), hr, hp'⟩,
-    DiagramOver.freeRayTerm_witness (δ := presentedDiagramOver D) ⟨p, r, hr, hp⟩]
-  rfl
-
-/-- **Relabelling keeps the entry**: a diagram's class and the class of its
-relabelling have the same entry, since a principal solution of one is a principal
-solution of the other and the free rays are the same. -/
+/-- **Relabelling keeps the entry**: a diagram's class and the class of its relabelling
+have the same entry, since a principal solution of one is a principal solution of the
+other and the free rays are the same (`rayInjectiveExecution_portMap_of_solutions`). -/
 theorem rayInjectiveExecution_relabel
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     {D : PresentedDiagram R S} {g : Nat → Nat}
@@ -412,32 +357,9 @@ theorem rayInjectiveExecution_relabel
     (hc : sourceDiagramOf (presentedDiagramOver D) = c.val.val)
     (c' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R') S)
     (hc' : sourceDiagramOf (presentedDiagramOver (D.relabel g hg)) = c'.val.val) :
-    rayInjectiveExecution hMGU c' = rayInjectiveExecution hMGU c := by
-  have hcorrect : (presentedDiagramOver D).correct2022 := by
-    have h := c.property.2
-    rw [← hc] at h
-    exact h
-  obtain ⟨u⟩ :=
-    (presentedDiagramOver D).principalProblemSolution_exists_of_singleMGU hcorrect (hMGU _)
-  let u' : (presentedDiagramOver (D.relabel g hg)).PrincipalProblemSolution :=
-    ⟨u.substitution, u.solves, u.principal⟩
-  have hout : OutputEquivalent u'.actualisation u.actualisation :=
-    ⟨{ forward := fun p => ⟨p.val,
-          (PresentedDiagram.relabel_freePort_iff (δ := D) (g := g) (hg := hg) p.val).mp p.property⟩
-       backward := fun p => ⟨p.val,
-          (PresentedDiagram.relabel_freePort_iff (δ := D) (g := g) (hg := hg) p.val).mpr p.property⟩
-       leftInv := fun _ => rfl
-       rightInv := fun _ => rfl },
-      ⟨fun v x => .var v x, fun p => (ScopedTerm.substAcross_var _).trans (congrArg
-        (ScopedTerm.subst u.substitution)
-          (PresentedDiagram.relabel_freeRayTerm (D := D) (hg := hg) p.val _ p.property))⟩,
-      ⟨fun v x => .var v x, fun p => (ScopedTerm.substAcross_var _).trans (congrArg
-        (ScopedTerm.subst u.substitution)
-          (PresentedDiagram.relabel_freeRayTerm (D := D) (hg := hg) p.val p.property _).symm)⟩⟩
-  rw [rayInjectiveExecution_eq hMGU
-      (⟨presentedDiagramOver (D.relabel g hg), hc', u'⟩ : c'.Presentation),
-    rayInjectiveExecution_eq hMGU (⟨presentedDiagramOver D, hc, u⟩ : c.Presentation)]
-  exact Quotient.sound (hout.variant.outputRawStar_variant _ _ _ _)
+    rayInjectiveExecution hMGU c' = rayInjectiveExecution hMGU c :=
+  rayInjectiveExecution_portMap_of_solutions hMGU (D.relabelMap g hg) hc hc'
+    (fun _ _ => Iff.rfl) fun p _ r hr => ⟨r.relabel (hg p.vertex), hr, rfl⟩
 
 end Entries
 

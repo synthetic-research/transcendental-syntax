@@ -31,6 +31,11 @@ every other star. The links must fix the branch:
   (`PresentedDiagram.SplitsAlong`). The branches that a solution gives the copies of `u`
   qualify (`PresentedDiagram.splitsAlong_branchOf`): a link forces a branch, and the
   solution takes it.
+- **Ports.** Both moves keep the ports (`PresentedDiagram.unsplitMap`,
+  `PresentedDiagram.splitWithMap`, maps of `ExecutionConstellation`'s
+  `PresentedDiagram.PortMap`): an instance of a star has as many rays as the star
+  (`RawConstellation.Splitting.shape_split`, `RawConstellation.Splitting.shape_unsplit`),
+  so ray-injectivity and the available and free ports are kept.
 - **Equations.** Stripping `b·` from the value of `X` at the copies of `u` turns the
   equations of a split diagram into those of the diagram
   (`PresentedDiagram.splitWith_satisfied_iff`). Putting it back does the converse
@@ -55,9 +60,10 @@ inverse (`RayInjectiveCorrectSaturatedDiagram.unsplitStar_splitStar`,
 **Corresponding classes have the same entry** (`rayInjectiveExecution_splitStar`). Stripping
 `b·` from a principal solution gives a principal solution of the split diagram
 (`PresentedDiagram.splitPrincipal`). The free rays are away from the copies of `u`, so
-they are the same rays under the same values. The executions are therefore equivalent
-presentations, multiplicities included (`rayInjectiveExecutionRaw_splitStar`), with the same
-entries (`rayInjectiveExecutionEntries_splitStar`).
+they are the same rays under the same values (`rayInjectiveExecution_portMap`). The
+executions are therefore equivalent presentations, multiplicities included
+(`rayInjectiveExecutionRaw_splitStar`), with the same entries
+(`rayInjectiveExecutionEntries_splitStar`).
 
 **Contexts** (`TermContext`). Replacing a ground context on both sides of a link keeps
 its solutions (`SameLinkSolutions.replace_context`), since both equations say that the
@@ -499,26 +505,43 @@ theorem RawConstellation.Splitting.occurs_unsplit (h : R.Splitting R' S sh i j u
     · rw [h.other k hki hkj] at hk
       simpa [unsplitLabel, hkj] using hk
 
+/-- **A split keeps the number of rays** of the star at an occurrence other than `j`,
+moved along a branch. -/
+theorem RawConstellation.Splitting.shape_split (h : R.Splitting R' S sh i j u) (b : Bool)
+    {k : Nat} (hk : k ≠ j) : (R k).map Sigma.fst = (R' (splitLabel i j b k)).map Sigma.fst := by
+  by_cases hki : k = i
+  · subst hki
+    rw [h.at_i]
+    cases b
+    · simp only [splitLabel, ite_true, Bool.false_eq_true, ite_false]
+      rw [h.split_right]
+      rfl
+    · simp only [splitLabel, ite_true]
+      rw [h.split_left]
+      rfl
+  · simp only [splitLabel, hki, ite_false]
+    rw [h.other k hki hk]
+
+/-- **And so does moving back.** -/
+theorem RawConstellation.Splitting.shape_unsplit (h : R.Splitting R' S sh i j u) (k : Nat) :
+    (R' k).map Sigma.fst = (R (unsplitLabel i j k)).map Sigma.fst := by
+  have hk : unsplitLabel i j k ≠ j := by
+    unfold unsplitLabel
+    split
+    · exact h.ne
+    · assumption
+  have hs := h.shape_split (decide (k = i)) hk
+  rw [splitLabel_unsplitLabel h.ne] at hs
+  exact hs.symm
+
 /-- The star an occurrence of `R'` comes from has as many rays. -/
 theorem RawConstellation.Splitting.count_unsplit (h : R.Splitting R' S sh i j u) {k : Nat}
     (r : IndexedRay R' k) :
     (R.starAt ⟨unsplitLabel i j k, h.occurs_unsplit r.occurrence.property⟩).1 = r.count := by
-  have key : ∀ (k' : Nat) (hk' : (R k').isSome) (s : RawStar σ), R k' = some s →
-      R.starAt ⟨k', hk'⟩ = s := fun _ _ _ hs => Option.get_of_eq_some _ hs
-  have hR : ∃ s : RawStar σ, R (unsplitLabel i j k) = some s ∧ s.1 = r.count := by
-    by_cases hkj : k = j
-    · have hf : R' j = some ⟨r.count, r.star⟩ := hkj ▸ r.found
-      exact ⟨u, by simp [unsplitLabel, hkj, h.at_i],
-        congrArg Sigma.fst (Option.some.inj (h.split_right.symm.trans hf))⟩
-    · by_cases hki : k = i
-      · have hf : R' i = some ⟨r.count, r.star⟩ := hki ▸ r.found
-        exact ⟨u, by simp [unsplitLabel, hki, h.at_i],
-          congrArg Sigma.fst (Option.some.inj (h.split_left.symm.trans hf))⟩
-      · refine ⟨⟨r.count, r.star⟩, ?_, rfl⟩
-        simp only [unsplitLabel, hkj, ite_false]
-        exact (h.other k hki hkj).symm.trans r.found
-  obtain ⟨s, hs, hc⟩ := hR
-  exact (congrArg Sigma.fst (key _ _ s hs)).trans hc
+  have hs := h.shape_unsplit k
+  rw [r.found] at hs
+  obtain ⟨s, hsR, hc⟩ := Option.map_eq_some_iff.mp hs.symm
+  exact (congrArg Sigma.fst (Option.get_of_eq_some _ hsR)).trans hc
 
 /-- A **ray of `R'`, back in `R`**: the ray at the same position of the star its
 occurrence comes from. -/
@@ -818,22 +841,27 @@ def DependencyEdge.unsplit (h : R.Splitting R' S sh i j u) (d : DependencyEdge R
   right := d.right.unsplit h
   dual := d.left.dual_unsplit h d.right d.dual
 
-/-- A **diagram over `R'`, back in `R`**: the same graph and ray positions, each vertex
-labelled `j` relabelled `i`. -/
+/-- The **port map moving a diagram over `R'` back to `R`**: each vertex labelled `j`
+relabelled `i`, each ray replaced by its ray back in `R` (`IndexedRay.unsplit`). -/
+def PresentedDiagram.unsplitMap (h : R.Splitting R' S sh i j u) (δ : PresentedDiagram R' S) :
+    δ.PortMap R S where
+  map :=
+    { vertex := fun v => unsplitLabel i j (δ.presentation.map.vertex v)
+      vertexDefined := fun v => h.occurs_unsplit (δ.presentation.map.vertexDefined v)
+      edge := fun e => (δ.presentation.map.edge e).unsplit h
+      preservesSource := fun e =>
+        congrArg (unsplitLabel i j) (δ.presentation.map.preservesSource e)
+      preservesTarget := fun e =>
+        congrArg (unsplitLabel i j) (δ.presentation.map.preservesTarget e) }
+  shape _ := h.shape_unsplit _
+  left_index _ := rfl
+  right_index _ := rfl
+
+/-- A **diagram over `R'`, back in `R`**, by `unsplitMap`: the same graph and ray
+positions, each vertex labelled `j` relabelled `i`. -/
 def PresentedDiagram.unsplit (h : R.Splitting R' S sh i j u) (δ : PresentedDiagram R' S) :
-    PresentedDiagram R S where
-  presentation :=
-    { graph := δ.presentation.graph
-      map :=
-        { vertex := fun v => unsplitLabel i j (δ.presentation.map.vertex v)
-          vertexDefined := fun v => h.occurs_unsplit (δ.presentation.map.vertexDefined v)
-          edge := fun e => (δ.presentation.map.edge e).unsplit h
-          preservesSource := fun e =>
-            congrArg (unsplitLabel i j) (δ.presentation.map.preservesSource e)
-          preservesTarget := fun e =>
-            congrArg (unsplitLabel i j) (δ.presentation.map.preservesTarget e) } }
-  connected := δ.connected
-  rayLinksSimple := δ.rayLinksSimple
+    PresentedDiagram R S :=
+  (δ.unsplitMap h).diagram
 
 /-- A **dependency edge, split** along the branches of its ends, given that the split
 rays are still dual. -/
@@ -854,60 +882,34 @@ def PresentedDiagram.SplitsAlong (h : R.Splitting R' S sh i j u) (δ : Presented
     ((δ.presentation.map.edge e).left.split h (br (δ.presentation.graph.source e))).value
     ((δ.presentation.map.edge e).right.split h (br (δ.presentation.graph.target e))).value
 
-/-- A **diagram over `R`, split** along the branches `br` of its vertices: the same
-graph and ray positions, each vertex labelled `i` relabelled `i` or `j` by its branch. -/
+/-- The **port map splitting** a diagram over `R` along the branches `br` of its vertices:
+each vertex labelled `i` relabelled `i` or `j` by its branch, each ray replaced by its
+split (`IndexedRay.split`). -/
+def PresentedDiagram.splitWithMap (h : R.Splitting R' S sh i j u) (δ : PresentedDiagram R S)
+    (br : Fin δ.presentation.graph.vertexCount → Bool) (hbr : δ.SplitsAlong h br) :
+    δ.PortMap R' S where
+  map :=
+    { vertex := fun v => splitLabel i j (br v) (δ.presentation.map.vertex v)
+      vertexDefined := fun v => h.occurs_split (br v) (δ.presentation.map.vertexDefined v)
+      edge := fun e => (δ.presentation.map.edge e).split h
+        (br (δ.presentation.graph.source e)) (br (δ.presentation.graph.target e)) (hbr e)
+      preservesSource := fun e => by
+        show splitLabel i j _ (δ.presentation.map.edge e).source = _
+        rw [δ.presentation.map.preservesSource e]
+      preservesTarget := fun e => by
+        show splitLabel i j _ (δ.presentation.map.edge e).target = _
+        rw [δ.presentation.map.preservesTarget e] }
+  shape v := h.shape_split (br v) (h.ne_j_of_occurs (δ.presentation.map.vertexDefined v))
+  left_index _ := rfl
+  right_index _ := rfl
+
+/-- A **diagram over `R`, split** along the branches `br` of its vertices, by
+`splitWithMap`: the same graph and ray positions, each vertex labelled `i` relabelled `i`
+or `j` by its branch. -/
 def PresentedDiagram.splitWith (h : R.Splitting R' S sh i j u) (δ : PresentedDiagram R S)
     (br : Fin δ.presentation.graph.vertexCount → Bool) (hbr : δ.SplitsAlong h br) :
-    PresentedDiagram R' S where
-  presentation :=
-    { graph := δ.presentation.graph
-      map :=
-        { vertex := fun v => splitLabel i j (br v) (δ.presentation.map.vertex v)
-          vertexDefined := fun v => h.occurs_split (br v) (δ.presentation.map.vertexDefined v)
-          edge := fun e => (δ.presentation.map.edge e).split h
-            (br (δ.presentation.graph.source e)) (br (δ.presentation.graph.target e)) (hbr e)
-          preservesSource := fun e => by
-            show splitLabel i j _ (δ.presentation.map.edge e).source = _
-            rw [δ.presentation.map.preservesSource e]
-          preservesTarget := fun e => by
-            show splitLabel i j _ (δ.presentation.map.edge e).target = _
-            rw [δ.presentation.map.preservesTarget e] } }
-  connected := δ.connected
-  rayLinksSimple := δ.rayLinksSimple
-
-/-! ### Ports -/
-
-theorem PresentedDiagram.splitWith_portAvailable_iff (h : R.Splitting R' S sh i j u)
-    (δ : PresentedDiagram R S) (br : Fin δ.presentation.graph.vertexCount → Bool)
-    (hbr : δ.SplitsAlong h br) (p : RayPort δ.presentation.graph) :
-    PortAvailable (presentedDiagramOver (δ.splitWith h br hbr)) p ↔
-      PortAvailable (presentedDiagramOver δ) p := by
-  constructor
-  · intro hp
-    obtain ⟨r, hr⟩ := (presentedDiagramOver (δ.splitWith h br hbr)).rawRayAtAvailablePort p hp
-    refine portAvailable_of_ray (presentedDiagramOver δ) p
-      ((r.unsplit h).castOcc (unsplitLabel_splitLabel h.ne
-        (h.ne_j_of_occurs (δ.presentation.map.vertexDefined p.vertex)) _)) ?_
-    exact (IndexedRay.castOcc_index _ _).trans hr
-  · intro hp
-    obtain ⟨r, hr⟩ := (presentedDiagramOver δ).rawRayAtAvailablePort p hp
-    exact portAvailable_of_ray (presentedDiagramOver (δ.splitWith h br hbr)) p
-      (r.split h (br p.vertex)) hr
-
-theorem PresentedDiagram.unsplit_portAvailable_iff (h : R.Splitting R' S sh i j u)
-    (δ : PresentedDiagram R' S) (p : RayPort δ.presentation.graph) :
-    PortAvailable (presentedDiagramOver (δ.unsplit h)) p ↔
-      PortAvailable (presentedDiagramOver δ) p := by
-  constructor
-  · intro hp
-    obtain ⟨r, hr⟩ := (presentedDiagramOver (δ.unsplit h)).rawRayAtAvailablePort p hp
-    refine portAvailable_of_ray (presentedDiagramOver δ) p
-      ((r.split h (decide (δ.presentation.map.vertex p.vertex = i))).castOcc
-        (splitLabel_unsplitLabel h.ne _)) ?_
-    exact (IndexedRay.castOcc_index _ _).trans hr
-  · intro hp
-    obtain ⟨r, hr⟩ := (presentedDiagramOver δ).rawRayAtAvailablePort p hp
-    exact portAvailable_of_ray (presentedDiagramOver (δ.unsplit h)) p (r.unsplit h) hr
+    PresentedDiagram R' S :=
+  (δ.splitWithMap h br hbr).diagram
 
 /-! ### Equations -/
 
@@ -1044,16 +1046,15 @@ theorem PresentedDiagram.splitWith_saturated (h : R.Splitting R' S sh i j u)
       RayInjectiveDiagram (quotientOfRaw R) S)) :
     RayInjectiveSaturated
       (⟨sourceDiagramOf (presentedDiagramOver (δ.splitWith h br hbr)), hi⟩ :
-      RayInjectiveDiagram (quotientOfRaw R') S) := by
-  refine (rayInjectiveSaturated_iff_not_linkable
-    (presentedDiagramOver (δ.splitWith h br hbr)) hi).mpr fun p hp hl => ?_
-  have hl' : R'.RayLinkableAt S
-      (splitLabel i j (br p.vertex) (δ.presentation.map.vertex p.vertex)) p.position :=
-    ((δ.splitWith h br hbr).linkable_iff p).mp hl
-  have hback := h.rayLinkableAt_unsplit hl'
-  rw [unsplitLabel_splitLabel h.ne
-    (h.ne_j_of_occurs (δ.presentation.map.vertexDefined p.vertex))] at hback
-  exact (rayInjectiveSaturated_iff_not_linkable _ hi).mp hsat p hp ((δ.linkable_iff p).mpr hback)
+      RayInjectiveDiagram (quotientOfRaw R') S) :=
+  (δ.splitWithMap h br hbr).saturated hi hsat fun p _ hl => by
+    have hl' : R'.RayLinkableAt S
+        (splitLabel i j (br p.vertex) (δ.presentation.map.vertex p.vertex)) p.position :=
+      ((δ.splitWith h br hbr).linkable_iff p).mp hl
+    have hback := h.rayLinkableAt_unsplit hl'
+    rw [unsplitLabel_splitLabel h.ne
+      (h.ne_j_of_occurs (δ.presentation.map.vertexDefined p.vertex))] at hback
+    exact (δ.linkable_iff p).mpr hback
 
 /-- **A diagram back in `R` is saturated when the diagram is**: a linkable port back in
 `R` is linkable in the diagram, at a ray of `u_l` or `u_r` since those are linkable,
@@ -1063,31 +1064,29 @@ theorem PresentedDiagram.unsplit_saturated (h : R.Splitting R' S sh i j u)
     (hsat : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
       RayInjectiveDiagram (quotientOfRaw R') S)) :
     RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver (δ.unsplit h)), hi⟩ :
-      RayInjectiveDiagram (quotientOfRaw R) S) := by
-  refine (rayInjectiveSaturated_iff_not_linkable
-    (presentedDiagramOver (δ.unsplit h)) hi).mpr fun p hp hl => ?_
-  have hl' : R.RayLinkableAt S (unsplitLabel i j (δ.presentation.map.vertex p.vertex))
-      p.position := ((δ.unsplit h).linkable_iff p).mp hl
-  apply (rayInjectiveSaturated_iff_not_linkable _ hi).mp hsat p hp
-  refine (δ.linkable_iff p).mpr ?_
-  by_cases hu : unsplitLabel i j (δ.presentation.map.vertex p.vertex) = i
-  · obtain ⟨r, hr, -⟩ := hl'
-    have hc : r.count = u.1 := r.count_eq_of_found (by rw [hu]; exact h.at_i)
-    have hpos : p.position < u.1 := by
-      have := r.index.isLt
-      omega
-    have hl'' := h.rayLinkableAt_split (decide (δ.presentation.map.vertex p.vertex = i)) hpos
-    have heq : splitLabel i j (decide (δ.presentation.map.vertex p.vertex = i)) i =
-        δ.presentation.map.vertex p.vertex := by
-      have := splitLabel_unsplitLabel h.ne (δ.presentation.map.vertex p.vertex)
-      rwa [hu] at this
-    rwa [heq] at hl''
-  · have hkj : δ.presentation.map.vertex p.vertex ≠ j := fun hkj =>
-      hu (by simp [unsplitLabel, hkj])
-    have hk : unsplitLabel i j (δ.presentation.map.vertex p.vertex) =
-        δ.presentation.map.vertex p.vertex := by simp [unsplitLabel, hkj]
-    rw [hk] at hl' hu
-    exact h.rayLinkableAt_keep hu hl'
+      RayInjectiveDiagram (quotientOfRaw R) S) :=
+  (δ.unsplitMap h).saturated hi hsat fun p _ hl => by
+    have hl' : R.RayLinkableAt S (unsplitLabel i j (δ.presentation.map.vertex p.vertex))
+        p.position := ((δ.unsplit h).linkable_iff p).mp hl
+    refine (δ.linkable_iff p).mpr ?_
+    by_cases hu : unsplitLabel i j (δ.presentation.map.vertex p.vertex) = i
+    · obtain ⟨r, hr, -⟩ := hl'
+      have hc : r.count = u.1 := r.count_eq_of_found (by rw [hu]; exact h.at_i)
+      have hpos : p.position < u.1 := by
+        have := r.index.isLt
+        omega
+      have hl'' := h.rayLinkableAt_split (decide (δ.presentation.map.vertex p.vertex = i)) hpos
+      have heq : splitLabel i j (decide (δ.presentation.map.vertex p.vertex = i)) i =
+          δ.presentation.map.vertex p.vertex := by
+        have := splitLabel_unsplitLabel h.ne (δ.presentation.map.vertex p.vertex)
+        rwa [hu] at this
+      rwa [heq] at hl''
+    · have hkj : δ.presentation.map.vertex p.vertex ≠ j := fun hkj =>
+        hu (by simp [unsplitLabel, hkj])
+      have hk : unsplitLabel i j (δ.presentation.map.vertex p.vertex) =
+          δ.presentation.map.vertex p.vertex := by simp [unsplitLabel, hkj]
+      rw [hk] at hl' hu
+      exact h.rayLinkableAt_keep hu hl'
 
 /-- **In a saturated diagram over `R`, every ray of a copy of `u` is linked**: it is
 linkable. -/
@@ -1216,17 +1215,6 @@ theorem ScopedTerm.renameLocal_of_fixed {V : Type} (ν : V → VariablePermutati
         ScopedTerm.app head args
       exact congrArg _ (funext ih)
 
-/-- **Isomorphic diagrams over `R'` move back to isomorphic diagrams**, by the same
-bijections. -/
-def DiagramOverIsomorphism.unsplit (h : R.Splitting R' S sh i j u) {δ ε : PresentedDiagram R' S}
-    (f : DiagramOverIsomorphism (presentedDiagramOver δ) (presentedDiagramOver ε)) :
-    DiagramOverIsomorphism (presentedDiagramOver (δ.unsplit h))
-      (presentedDiagramOver (ε.unsplit h)) where
-  vertex := f.vertex
-  edge := f.edge
-  starLabel v := congrArg (unsplitLabel i j) (f.starLabel v)
-  rayLink := f.rayLink
-
 /-- **Isomorphic diagrams over `R` split along matching branches are isomorphic**, by the
 same bijections. -/
 def DiagramOverIsomorphism.splitWith (h : R.Splitting R' S sh i j u)
@@ -1236,10 +1224,8 @@ def DiagramOverIsomorphism.splitWith (h : R.Splitting R' S sh i j u)
     (brε : Fin ε.presentation.graph.vertexCount → Bool) (hbrε : ε.SplitsAlong h brε)
     (hbr : ∀ v, δ.presentation.map.vertex v = i → brδ v = brε (f.vertex.forward v)) :
     DiagramOverIsomorphism (presentedDiagramOver (δ.splitWith h brδ hbrδ))
-      (presentedDiagramOver (ε.splitWith h brε hbrε)) where
-  vertex := f.vertex
-  edge := f.edge
-  starLabel v := by
+      (presentedDiagramOver (ε.splitWith h brε hbrε)) :=
+  (δ.splitWithMap h brδ hbrδ).isomorphism f (ε.splitWithMap h brε hbrε) fun v => by
     show splitLabel i j (brδ v) (δ.presentation.map.vertex v) =
       splitLabel i j (brε (f.vertex.forward v)) (ε.presentation.map.vertex (f.vertex.forward v))
     have hl : δ.presentation.map.vertex v = ε.presentation.map.vertex (f.vertex.forward v) :=
@@ -1248,19 +1234,15 @@ def DiagramOverIsomorphism.splitWith (h : R.Splitting R' S sh i j u)
     by_cases hv : δ.presentation.map.vertex v = i
     · rw [hbr v hv]
     · simp [splitLabel, hv]
-  rayLink := f.rayLink
 
 /-- **Moving a split diagram back gives the diagram back**, up to isomorphism. -/
 def PresentedDiagram.unsplitSplitIsomorphism (h : R.Splitting R' S sh i j u)
     (δ : PresentedDiagram R S) (br : Fin δ.presentation.graph.vertexCount → Bool)
     (hbr : δ.SplitsAlong h br) :
     DiagramOverIsomorphism (presentedDiagramOver ((δ.splitWith h br hbr).unsplit h))
-      (presentedDiagramOver δ) where
-  vertex := IndexBijection.identity _
-  edge := IndexBijection.identity _
-  starLabel v := unsplitLabel_splitLabel h.ne
-    (h.ne_j_of_occurs (δ.presentation.map.vertexDefined v)) _
-  rayLink _ := SameUndirectedLink.refl _ _
+      (presentedDiagramOver δ) :=
+  (δ.splitWithMap h br hbr).backIsomorphism ((δ.splitWith h br hbr).unsplitMap h) fun v =>
+    unsplitLabel_splitLabel h.ne (h.ne_j_of_occurs (δ.presentation.map.vertexDefined v)) _
 
 /-- **Splitting a diagram moved back, along the branches of its labels, gives it back**,
 up to isomorphism. -/
@@ -1269,10 +1251,8 @@ def PresentedDiagram.splitUnsplitIsomorphism (h : R.Splitting R' S sh i j u)
     (hbr : (δ.unsplit h).SplitsAlong h br)
     (hbrv : ∀ v, unsplitLabel i j (δ.presentation.map.vertex v) = i → br v = δ.branches i v) :
     DiagramOverIsomorphism (presentedDiagramOver ((δ.unsplit h).splitWith h br hbr))
-      (presentedDiagramOver δ) where
-  vertex := IndexBijection.identity _
-  edge := IndexBijection.identity _
-  starLabel v := by
+      (presentedDiagramOver δ) :=
+  (δ.unsplitMap h).backIsomorphism ((δ.unsplit h).splitWithMap h br hbr) fun v => by
     show splitLabel i j (br v) (unsplitLabel i j (δ.presentation.map.vertex v)) =
       δ.presentation.map.vertex v
     by_cases hu : unsplitLabel i j (δ.presentation.map.vertex v) = i
@@ -1284,7 +1264,6 @@ def PresentedDiagram.splitUnsplitIsomorphism (h : R.Splitting R' S sh i j u)
         simp [unsplitLabel, hkj]
       rw [hk] at hu ⊢
       simp [splitLabel, hu]
-  rayLink _ := SameUndirectedLink.refl _ _
 
 /-- **Isomorphic saturated diagrams over `R` give the copies of `u` the same branches**: a
 solution of one moves to a solution of the other, which every solution's branches
@@ -1383,13 +1362,14 @@ theorem RayInjectiveCorrectSaturatedDiagram.splitStar_class (h : R.Splitting R' 
     c.onRaw.branchOf_iso h f c.onRaw_rayInjective c.onRaw_saturated c.solution_solves hθ v hv)
 
 /-- **The class back in `R` is that of any representative on the raw constellation,
-moved back.** -/
+moved back**: isomorphic diagrams over `R'` move back to isomorphic diagrams. -/
 theorem RayInjectiveCorrectSaturatedDiagram.unsplitStar_class (h : R.Splitting R' S sh i j u)
     (c : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R') S) (δ : PresentedDiagram R' S)
     (hδ : sourceDiagramOf (presentedDiagramOver δ) = c.val.val) :
     (c.unsplitStar h).val.val = sourceDiagramOf (presentedDiagramOver (δ.unsplit h)) := by
   obtain ⟨f⟩ := Quotient.exact (c.onRaw_class.trans hδ.symm)
-  exact sourceDiagram_eq_of_iso (f.unsplit h)
+  exact sourceDiagram_eq_of_iso ((c.onRaw.unsplitMap h).isomorphism f (δ.unsplitMap h) fun v =>
+    congrArg (unsplitLabel i j) (f.starLabel v))
 
 /-- **Splitting a class and moving it back gives it back.** -/
 theorem RayInjectiveCorrectSaturatedDiagram.unsplitStar_splitStar (h : R.Splitting R' S sh i j u)
@@ -1435,14 +1415,6 @@ section Entries
 
 variable {R R' : RawConstellation σ} {S : Bool → Nat → Prop} {sh : Shapes σ} {i j : Nat}
   {u : RawStar σ}
-
-/-- **The free ports of a split diagram are those of the diagram.** -/
-theorem PresentedDiagram.splitWith_freePort_iff (h : R.Splitting R' S sh i j u)
-    (δ : PresentedDiagram R S) (br : Fin δ.presentation.graph.vertexCount → Bool)
-    (hbr : δ.SplitsAlong h br) (p : RayPort δ.presentation.graph) :
-    FreePort (presentedDiagramOver (δ.splitWith h br hbr)) p ↔
-      FreePort (presentedDiagramOver δ) p :=
-  and_congr (δ.splitWith_portAvailable_iff h br hbr p) Iff.rfl
 
 /-- **In a saturated diagram over `R`, no free port is at a copy of `u`.** -/
 theorem PresentedDiagram.not_split_of_free (h : R.Splitting R' S sh i j u)
@@ -1503,61 +1475,21 @@ theorem rayInjectiveExecution_splitWith
         sh.Shaped (fun v => δ.presentation.map.vertex v = i) br θ)
     (c' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R') S)
     (hc' : sourceDiagramOf (presentedDiagramOver (δ.splitWith h br hbr)) = c'.val.val) :
-    rayInjectiveExecution hMGU c' = rayInjectiveExecution hMGU c := by
-  have hcorrect : (presentedDiagramOver δ).correct2022 := by
-    have h0 := c.property.2
-    rw [← hc] at h0
-    exact h0
-  have hi : DiagramRayInjective (presentedDiagramOver δ) := by
-    have h0 := c.val.property
-    rw [← hc] at h0
-    exact h0
-  have hsat : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
-      RayInjectiveDiagram (quotientOfRaw R) S) := by
-    have hv : (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
-        RayInjectiveDiagram (quotientOfRaw R) S) = c.val := Subtype.ext hc
-    rw [hv]
-    exact c.property.1
-  obtain ⟨w⟩ := (presentedDiagramOver δ).principalProblemSolution_exists_of_singleMGU
-    hcorrect (hMGU _)
-  let w' := δ.splitPrincipal h br hbr w (hshape _ w.solves)
-  have hterm : ∀ (p : RayPort δ.presentation.graph)
-      (hp : FreePort (presentedDiagramOver δ) p)
-      (hp' : FreePort (presentedDiagramOver (δ.splitWith h br hbr)) p),
-      w'.actualisation ⟨p, hp'⟩ = w.actualisation ⟨p, hp⟩ := by
-    intro p hp hp'
-    have hv := δ.not_split_of_free h hi hsat hp
-    obtain ⟨r, hr⟩ := (presentedDiagramOver δ).rawRayAtAvailablePort p hp.1
-    have hval : (r.split h (br p.vertex)).value = r.value :=
-      (IndexedRay.split_value h _ r).trans (ite_eq_right hv)
-    show ScopedTerm.subst (sh.stripAt (V := Fin δ.presentation.graph.vertexCount)
+    rayInjectiveExecution hMGU c' = rayInjectiveExecution hMGU c :=
+  rayInjectiveExecution_portMap hMGU (δ.splitWithMap h br hbr) hc hc'
+    (fun w => δ.splitPrincipal h br hbr w (hshape _ w.solves)) fun w p hp hp' => by
+      have hv := δ.not_split_of_free h (c.rayInjective_of_class hc) (c.saturated_of_class hc) hp
+      obtain ⟨r, hr⟩ := (presentedDiagramOver δ).rawRayAtAvailablePort p hp.1
+      show ScopedTerm.subst (sh.stripAt (V := Fin δ.presentation.graph.vertexCount)
           (fun v => δ.presentation.map.vertex v = i) w.substitution)
-        ((presentedDiagramOver (δ.splitWith h br hbr)).freeRayTerm ⟨p, hp'⟩) =
-      ScopedTerm.subst w.substitution ((presentedDiagramOver δ).freeRayTerm ⟨p, hp⟩)
-    rw [DiagramOver.freeRayTerm_witness (δ := presentedDiagramOver (δ.splitWith h br hbr))
-        ⟨p, r.split h (br p.vertex), hr, hp'⟩,
-      DiagramOver.freeRayTerm_witness (δ := presentedDiagramOver δ) ⟨p, r, hr, hp⟩]
-    show ScopedTerm.subst (sh.stripAt (V := Fin δ.presentation.graph.vertexCount)
-          (fun v => δ.presentation.map.vertex v = i) w.substitution)
-        (ScopedTerm.fromTerm p.vertex (r.split h (br p.vertex)).value) =
-      ScopedTerm.subst w.substitution (ScopedTerm.fromTerm p.vertex r.value)
-    rw [hval]
-    exact ScopedTerm.subst_fromTerm_congr (fun x => sh.stripAt_of_not
-      (P := fun v : Fin δ.presentation.graph.vertexCount => δ.presentation.map.vertex v = i)
-      w.substitution hv x) _
-  have hout : OutputEquivalent w'.actualisation w.actualisation :=
-    ⟨{ forward := fun p => ⟨p.val, (δ.splitWith_freePort_iff h br hbr p.val).mp p.property⟩
-       backward := fun p => ⟨p.val, (δ.splitWith_freePort_iff h br hbr p.val).mpr p.property⟩
-       leftInv := fun _ => rfl
-       rightInv := fun _ => rfl },
-      ⟨fun v x => .var v x, fun p =>
-        (ScopedTerm.substAcross_var _).trans (hterm p.val _ p.property)⟩,
-      ⟨fun v x => .var v x, fun p =>
-        (ScopedTerm.substAcross_var _).trans (hterm p.val p.property _).symm⟩⟩
-  rw [rayInjectiveExecution_eq hMGU
-      (⟨presentedDiagramOver (δ.splitWith h br hbr), hc', w'⟩ : c'.Presentation),
-    rayInjectiveExecution_eq hMGU (⟨presentedDiagramOver δ, hc, w⟩ : c.Presentation)]
-  exact Quotient.sound (hout.variant.outputRawStar_variant _ _ _ _)
+          ((presentedDiagramOver (δ.splitWithMap h br hbr).diagram).freeRayTerm ⟨p, hp'⟩) =
+        ScopedTerm.subst w.substitution ((presentedDiagramOver δ).freeRayTerm ⟨p, hp⟩)
+      rw [(δ.splitWithMap h br hbr).freeRayTerm p hp hp' fun r' hr' => ⟨r'.split h (br p.vertex),
+          hr', (IndexedRay.split_value h _ r').trans (ite_eq_right hv)⟩,
+        DiagramOver.freeRayTerm_witness (δ := presentedDiagramOver δ) ⟨p, r, hr, hp⟩]
+      exact ScopedTerm.subst_fromTerm_congr (fun x => sh.stripAt_of_not
+        (P := fun v : Fin δ.presentation.graph.vertexCount => δ.presentation.map.vertex v = i)
+        w.substitution hv x) _
 
 /-- **A class and its split have the same entry.** -/
 theorem rayInjectiveExecution_splitStar

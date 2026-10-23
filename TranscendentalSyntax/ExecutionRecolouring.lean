@@ -18,21 +18,23 @@ every ray that changes is linkable in `R` for `S`: it is dual to some ray of `R`
 
 - **Diagrams move across** (`PresentedDiagram.across`): the same graph, vertex labels
   and ray positions, each ray replaced by the ray of `R'` at its position
-  (`IndexedRay.across`), with the duality proofs carried by the links. Isomorphic
-  diagrams move to isomorphic ones (`DiagramOverIsomorphism.across`), and moving back
-  gives the diagram back up to isomorphism (`PresentedDiagram.acrossBackIsomorphism`).
+  (`IndexedRay.across`), with the duality proofs carried by the links. This is a map
+  that keeps the ports (`PresentedDiagram.acrossMap`, a `PresentedDiagram.PortMap` of
+  `ExecutionConstellation`), so isomorphic diagrams move to isomorphic ones, and
+  moving back gives the diagram back up to isomorphism.
 - **Ray-injectivity, correctness and saturation are kept**: the ports are the same,
   the underlying equations have the same solutions
   (`PresentedDiagram.across_satisfied_iff`), and a port is linkable in one exactly
   when it is in the other (`PresentedDiagram.across_linkable_iff`), so saturation
-  agrees by #185's criterion (`PresentedDiagram.across_saturated_iff`).
+  agrees by #185's criterion (`PresentedDiagram.PortMap.saturated_iff`).
 - **So the correct saturated classes correspond one to one**
   (`RayInjectiveCorrectSaturatedDiagram.acrossBijection`).
 - **Along a recolouring, corresponding classes have the same entry**
   (`rayInjectiveExecution_recolour`): in a saturated diagram no free port is
-  linkable, so the ray at a free port does not change, and the outputs coincide,
-  with the same principal solution. So the executions are equivalent presentations,
-  through the class bijection, multiplicities included
+  linkable, so the ray at a free port does not change
+  (`PresentedDiagram.across_value_of_free`), and the outputs coincide, with the same
+  principal solution (`rayInjectiveExecution_portMap_of_solutions`). So the executions
+  are equivalent presentations, through the class bijection, multiplicities included
   (`rayInjectiveExecutionRaw_recolour`), and have the same entries
   (`rayInjectiveExecutionEntries_recolour`).
 
@@ -265,33 +267,28 @@ def DependencyEdge.across (h : R.LinkCorrespondence R' S S') (d : DependencyEdge
   right := d.right.across h.shape
   dual := (h.dual_iff d.left d.right _ _ rfl rfl).mp d.dual
 
-/-- A **diagram, across**: the same graph, vertex labels and ray positions. -/
+/-- The **port map moving a diagram across**: the same vertex labels, each edge replaced by
+the edge between the rays of `R'` at the same positions (`DependencyEdge.across`). -/
+def PresentedDiagram.acrossMap (h : R.LinkCorrespondence R' S S') (δ : PresentedDiagram R S) :
+    δ.PortMap R' S' where
+  map :=
+    { vertex := δ.presentation.map.vertex
+      vertexDefined := fun v =>
+        RawConstellation.occurs_of_shape h.shape (δ.presentation.map.vertexDefined v)
+      edge := fun e => (δ.presentation.map.edge e).across h
+      preservesSource := δ.presentation.map.preservesSource
+      preservesTarget := δ.presentation.map.preservesTarget }
+  shape _ := h.shape _
+  left_index _ := rfl
+  right_index _ := rfl
+
+/-- A **diagram, across**, by `acrossMap`: the same graph, vertex labels and ray
+positions. -/
 def PresentedDiagram.across (h : R.LinkCorrespondence R' S S') (δ : PresentedDiagram R S) :
-    PresentedDiagram R' S' where
-  presentation :=
-    { graph := δ.presentation.graph
-      map :=
-        { vertex := δ.presentation.map.vertex
-          vertexDefined := fun v =>
-            RawConstellation.occurs_of_shape h.shape (δ.presentation.map.vertexDefined v)
-          edge := fun e => (δ.presentation.map.edge e).across h
-          preservesSource := δ.presentation.map.preservesSource
-          preservesTarget := δ.presentation.map.preservesTarget } }
-  connected := δ.connected
-  rayLinksSimple := δ.rayLinksSimple
+    PresentedDiagram R' S' :=
+  (δ.acrossMap h).diagram
 
 variable {h : R.LinkCorrespondence R' S S'} {δ : PresentedDiagram R S}
-
-/-- **Moving across keeps ray-injectivity**: the ports are the same. -/
-theorem PresentedDiagram.across_rayInjective_iff :
-    DiagramRayInjective (presentedDiagramOver (δ.across h)) ↔
-      DiagramRayInjective (presentedDiagramOver δ) :=
-  Iff.rfl
-
-/-- **And the ports that edges use.** -/
-theorem PresentedDiagram.across_portIncident_iff (p : RayPort δ.presentation.graph) :
-    PortIncident (presentedDiagramOver (δ.across h)) p ↔ PortIncident (presentedDiagramOver δ) p :=
-  Iff.rfl
 
 /-- **The underlying equations have the same solutions**: each is the equation of a
 link. -/
@@ -307,34 +304,6 @@ theorem PresentedDiagram.across_satisfied_iff
     (δ.presentation.map.edge e).dual _ (δ.presentation.graph.source e)
     (δ.presentation.graph.target e) θ).symm
 
-/-- **So correctness is the same.** -/
-theorem PresentedDiagram.across_correct_iff :
-    (presentedDiagramOver (δ.across h)).correct2022 ↔ (presentedDiagramOver δ).correct2022 :=
-  ⟨fun ⟨θ, hθ⟩ => ⟨θ, fun e =>
-      (PresentedDiagram.across_satisfied_iff (h := h) θ e).mp (hθ e)⟩,
-    fun ⟨θ, hθ⟩ => ⟨θ, fun e =>
-      (PresentedDiagram.across_satisfied_iff (h := h) θ e).mpr (hθ e)⟩⟩
-
-/-- **And the available ports**: the stars have the same number of rays. -/
-theorem PresentedDiagram.across_portAvailable_iff (p : RayPort δ.presentation.graph) :
-    PortAvailable (presentedDiagramOver (δ.across h)) p ↔
-      PortAvailable (presentedDiagramOver δ) p := by
-  refine (DiagramOver.portAvailable_iff (δ := presentedDiagramOver (δ.across h)) p).trans
-    (Iff.trans ?_ (DiagramOver.portAvailable_iff (δ := presentedDiagramOver δ) p).symm)
-  have hc : ((presentedDiagramOver (δ.across h)).raw.starAt
-        (RawConstellation.PresentationEquiv.vertexOccurrence
-          (presentedDiagramOver (δ.across h)).diagram.presentation.map p.vertex)).1 =
-      ((presentedDiagramOver δ).raw.starAt
-        (RawConstellation.PresentationEquiv.vertexOccurrence
-          (presentedDiagramOver δ).diagram.presentation.map p.vertex)).1 :=
-    (RawConstellation.starAt_count_of_shape h.shape _ _ rfl).symm
-  rw [hc]
-
-/-- **And the free ports.** -/
-theorem PresentedDiagram.across_freePort_iff (p : RayPort δ.presentation.graph) :
-    FreePort (presentedDiagramOver (δ.across h)) p ↔ FreePort (presentedDiagramOver δ) p :=
-  and_congr (PresentedDiagram.across_portAvailable_iff p) Iff.rfl
-
 /-- **A port is linkable in one exactly when it is in the other**: a link at the
 port's ray in one constellation is a link at the ray at the same position in the
 other. -/
@@ -343,50 +312,7 @@ theorem PresentedDiagram.across_linkable_iff (p : RayPort δ.presentation.graph)
   ⟨fun ⟨out, d, hd, hk⟩ => ⟨out, d.across h.symm, hd, hk⟩,
     fun ⟨out, d, hd, hk⟩ => ⟨out, d.across h, hd, hk⟩⟩
 
-/-- **So saturation is the same**, by #185's criterion: it is the absence of a
-linkable port that no edge uses. -/
-theorem PresentedDiagram.across_saturated_iff (hi : DiagramRayInjective (presentedDiagramOver δ)) :
-    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver (δ.across h)), hi⟩ :
-        RayInjectiveDiagram (quotientOfRaw R') S') ↔
-      RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
-        RayInjectiveDiagram (quotientOfRaw R) S) :=
-  (rayInjectiveSaturated_iff_not_linkable (presentedDiagramOver (δ.across h)) hi).trans
-    ((forall_congr' fun p => imp_congr Iff.rfl
-      (not_congr (PresentedDiagram.across_linkable_iff (h := h) p))).trans
-      (rayInjectiveSaturated_iff_not_linkable (presentedDiagramOver δ) hi).symm)
-
 end Correspondence
-
-/-! ## Isomorphisms -/
-
-section Isomorphisms
-
-variable {R R' : RawConstellation σ} {S S' : Bool → Nat → Prop}
-
-/-- **Isomorphic diagrams move to isomorphic diagrams**, by the same bijections: an
-isomorphism mentions only vertex labels and ray positions. -/
-def DiagramOverIsomorphism.across (h : R.LinkCorrespondence R' S S')
-    {δ ε : PresentedDiagram R S}
-    (i : DiagramOverIsomorphism (presentedDiagramOver δ) (presentedDiagramOver ε)) :
-    DiagramOverIsomorphism (presentedDiagramOver (δ.across h))
-      (presentedDiagramOver (ε.across h)) where
-  vertex := i.vertex
-  edge := i.edge
-  starLabel := i.starLabel
-  rayLink := i.rayLink
-
-/-- **Moving back gives the diagram back**, up to isomorphism: the same graph, labels
-and ray positions. -/
-def PresentedDiagram.acrossBackIsomorphism (h : R.LinkCorrespondence R' S S')
-    (δ : PresentedDiagram R S) :
-    DiagramOverIsomorphism (presentedDiagramOver ((δ.across h).across h.symm))
-      (presentedDiagramOver δ) where
-  vertex := IndexBijection.identity _
-  edge := IndexBijection.identity _
-  starLabel _ := rfl
-  rayLink _ := SameUndirectedLink.refl _ _
-
-end Isomorphisms
 
 /-! ## Classes -/
 
@@ -400,26 +326,31 @@ noncomputable def RayInjectiveCorrectSaturatedDiagram.across (h : R.LinkCorrespo
     (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) :
     RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R') S' :=
   ⟨⟨sourceDiagramOf (presentedDiagramOver (d.onRaw.across h)), d.onRaw_rayInjective⟩,
-    (PresentedDiagram.across_saturated_iff (h := h) d.onRaw_rayInjective).mpr d.onRaw_saturated,
-    PresentedDiagram.across_correct_iff.mpr d.onRaw_correct⟩
+    ((d.onRaw.acrossMap h).saturated_iff d.onRaw_rayInjective fun p _ =>
+      PresentedDiagram.across_linkable_iff p).mpr d.onRaw_saturated,
+    ((d.onRaw.acrossMap h).correct_iff PresentedDiagram.across_satisfied_iff).mpr
+      d.onRaw_correct⟩
 
 /-- **The class across is that of any representative on the raw constellation, moved
-across.** -/
+across**: isomorphic diagrams move to isomorphic diagrams, as an isomorphism mentions only
+vertex labels and ray positions. -/
 theorem RayInjectiveCorrectSaturatedDiagram.across_class (h : R.LinkCorrespondence R' S S')
     (c : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) (δ : PresentedDiagram R S)
     (hδ : sourceDiagramOf (presentedDiagramOver δ) = c.val.val) :
     (c.across h).val.val = sourceDiagramOf (presentedDiagramOver (δ.across h)) := by
   obtain ⟨j⟩ := Quotient.exact (c.onRaw_class.trans hδ.symm)
-  exact sourceDiagram_eq_of_iso (j.across h)
+  exact sourceDiagram_eq_of_iso ((c.onRaw.acrossMap h).isomorphism j (δ.acrossMap h) j.starLabel)
 
-/-- **Moving a class across and back gives it back.** -/
+/-- **Moving a class across and back gives it back**: moving a diagram across and back
+restores its labels. -/
 theorem RayInjectiveCorrectSaturatedDiagram.across_across (h : R.LinkCorrespondence R' S S')
     (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) :
     (d.across h).across h.symm = d :=
   Subtype.ext (Subtype.ext
     ((RayInjectiveCorrectSaturatedDiagram.across_class h.symm (d.across h)
         (d.onRaw.across h) rfl).trans
-      ((sourceDiagram_eq_of_iso (d.onRaw.acrossBackIsomorphism h)).trans d.onRaw_class)))
+      ((sourceDiagram_eq_of_iso ((d.onRaw.acrossMap h).backIsomorphism
+        ((d.onRaw.across h).acrossMap h.symm) fun _ => rfl)).trans d.onRaw_class)))
 
 /-- **The correct saturated classes of two constellations that correspond link for link
 correspond one to one.** -/
@@ -454,26 +385,9 @@ theorem PresentedDiagram.across_value_of_free (hi : DiagramRayInjective (present
   exact (rayInjectiveSaturated_iff_not_linkable (presentedDiagramOver δ) hi).mp hsat p hp.2
     ⟨true, ⟨_, j, r, s, hd⟩, rfl, hr⟩
 
-/-- **So a free port carries the same ray in a saturated diagram and in its
-recolouring.** -/
-theorem PresentedDiagram.across_freeRayTerm (hi : DiagramRayInjective (presentedDiagramOver δ))
-    (hsat : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
-      RayInjectiveDiagram (quotientOfRaw R) S))
-    (p : RayPort δ.presentation.graph) (hp : FreePort (presentedDiagramOver δ) p)
-    (hp' : FreePort (presentedDiagramOver (δ.across h.toLinkCorrespondence)) p) :
-    (presentedDiagramOver (δ.across h.toLinkCorrespondence)).freeRayTerm ⟨p, hp'⟩ =
-      (presentedDiagramOver δ).freeRayTerm ⟨p, hp⟩ := by
-  obtain ⟨r, hr⟩ := (presentedDiagramOver δ).rawRayAtAvailablePort p hp.1
-  rw [DiagramOver.freeRayTerm_witness
-      (δ := presentedDiagramOver (δ.across h.toLinkCorrespondence))
-      ⟨p, r.across h.shape, hr, hp'⟩,
-    DiagramOver.freeRayTerm_witness (δ := presentedDiagramOver δ) ⟨p, r, hr, hp⟩]
-  exact congrArg (ScopedTerm.fromTerm p.vertex)
-    (PresentedDiagram.across_value_of_free (h := h) hi hsat p hp r hr)
-
 /-- **A class and the class of a recoloured representative have the same entry**: a
 principal solution of one is one of the other, since the equations have the same
-solutions, and the free rays are the same. -/
+solutions, and the free rays are the same (`rayInjectiveExecution_portMap_of_solutions`). -/
 theorem rayInjectiveExecution_recolour
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     (c : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S)
@@ -481,48 +395,11 @@ theorem rayInjectiveExecution_recolour
     (c' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R') S')
     (hc' : sourceDiagramOf (presentedDiagramOver (δ.across h.toLinkCorrespondence)) =
       c'.val.val) :
-    rayInjectiveExecution hMGU c' = rayInjectiveExecution hMGU c := by
-  have hcorrect : (presentedDiagramOver δ).correct2022 := by
-    have h0 := c.property.2
-    rw [← hc] at h0
-    exact h0
-  have hi : DiagramRayInjective (presentedDiagramOver δ) := by
-    have h0 := c.val.property
-    rw [← hc] at h0
-    exact h0
-  have hsat : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
-      RayInjectiveDiagram (quotientOfRaw R) S) := by
-    have hv : (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
-        RayInjectiveDiagram (quotientOfRaw R) S) = c.val := Subtype.ext hc
-    rw [hv]
-    exact c.property.1
-  obtain ⟨u⟩ :=
-    (presentedDiagramOver δ).principalProblemSolution_exists_of_singleMGU hcorrect (hMGU _)
-  let u' : (presentedDiagramOver (δ.across h.toLinkCorrespondence)).PrincipalProblemSolution :=
-    ⟨u.substitution,
-      fun e => (PresentedDiagram.across_satisfied_iff (h := h.toLinkCorrespondence) _ e).mpr
-        (u.solves e),
-      fun η hη => u.principal η fun e =>
-        (PresentedDiagram.across_satisfied_iff (h := h.toLinkCorrespondence) η e).mp (hη e)⟩
-  have hout : OutputEquivalent u'.actualisation u.actualisation :=
-    ⟨{ forward := fun p => ⟨p.val,
-          (PresentedDiagram.across_freePort_iff (h := h.toLinkCorrespondence) (δ := δ)
-            p.val).mp p.property⟩
-       backward := fun p => ⟨p.val,
-          (PresentedDiagram.across_freePort_iff (h := h.toLinkCorrespondence) (δ := δ)
-            p.val).mpr p.property⟩
-       leftInv := fun _ => rfl
-       rightInv := fun _ => rfl },
-      ⟨fun v x => .var v x, fun p => (ScopedTerm.substAcross_var _).trans (congrArg
-        (ScopedTerm.subst u.substitution)
-          (PresentedDiagram.across_freeRayTerm (h := h) hi hsat p.val _ p.property))⟩,
-      ⟨fun v x => .var v x, fun p => (ScopedTerm.substAcross_var _).trans (congrArg
-        (ScopedTerm.subst u.substitution)
-          (PresentedDiagram.across_freeRayTerm (h := h) hi hsat p.val p.property _).symm)⟩⟩
-  rw [rayInjectiveExecution_eq hMGU
-      (⟨presentedDiagramOver (δ.across h.toLinkCorrespondence), hc', u'⟩ : c'.Presentation),
-    rayInjectiveExecution_eq hMGU (⟨presentedDiagramOver δ, hc, u⟩ : c.Presentation)]
-  exact Quotient.sound (hout.variant.outputRawStar_variant _ _ _ _)
+    rayInjectiveExecution hMGU c' = rayInjectiveExecution hMGU c :=
+  rayInjectiveExecution_portMap_of_solutions hMGU (δ.acrossMap h.toLinkCorrespondence) hc hc'
+    (PresentedDiagram.across_satisfied_iff (h := h.toLinkCorrespondence))
+    fun p hp r hr => ⟨r.across h.shape, hr, PresentedDiagram.across_value_of_free (h := h)
+      (c.rayInjective_of_class hc) (c.saturated_of_class hc) p hp r hr⟩
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
 
