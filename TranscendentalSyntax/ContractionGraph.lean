@@ -12,8 +12,9 @@ the result is renumbered as a finite multigraph. Unselected edges keep their
 ray ports, and the module records which ports survive.
 
 This module merges `ContractionCarrier`, `ContractionReindex`, `ContractionFinIndexTotal`, `ContractionIncidence`, `ContractionRayPorts`, `FusionPorts` (batch 3 of the
-ownership blueprint, #82). Their module docstrings follow as sections, and
-the merge left their declarations unchanged.
+ownership blueprint, #82). The members that still have declarations here
+keep their module docstrings as sections, and the merge left their
+declarations unchanged.
 -/
 
 /-!

@@ -13,8 +13,7 @@ step's diagram over Φ+φ, and their bijection with the old ones, are in
 `ContractionFreePorts`.
 
 This module merges `ContractionStarTerms`, `FusionFreePositionBridge`, `FusionFreeRayValues`, `FusionFreeRayNaturality`, `FusionSourceRayBridge` (batch 3 of the
-ownership blueprint, #82). Their module docstrings follow as sections, and
-the merge left their declarations unchanged.
+ownership blueprint, #82).
 -/
 
 /-!
