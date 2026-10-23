@@ -39,6 +39,7 @@ import Calibration.ProofStructureTestExamples
 import Calibration.ProofStructureTestExecutionExamples
 import Calibration.ProofStructureTestNormalisationExamples
 import Calibration.ProofStructureTestTreesExamples
+import Calibration.ProofStructureTestClassesExamples
 import Calibration.RecolouringExamples
 import Calibration.HeadRenamingExamples
 import Calibration.ReinsertedChainDiagram
