@@ -1,12 +1,13 @@
 import TranscendentalSyntax.CorrectionGraphsCuts
 import TranscendentalSyntax.DependencyCycles
 import TranscendentalSyntax.ExecutionMatching
+import TranscendentalSyntax.ProofStructureOrthogonality
 import TranscendentalSyntax.ProofStructureTestUnion
 
 /-!
-# The union of a test with cuts and its vehicle
+# The union of a test and its vehicle: its classes, with or without cuts
 
-ES2022 Thm 4.31 and Cor 4.32 for proof-structures with cuts. Def 4.27's test
+ES2022 Thm 4.31 and Cor 4.32 for proof-structures with or without cuts. Def 4.27's test
 `Φ = Φ_S^{test(ϕ)}` has a cut star `[−c.p_u(X), −c.p_w(X)]` for each cut, beside the vehicle
 `Ψ = +t.Φ^ax_S`. A cut star's ray is linked to `+c.p_u(g·X)` by instantiating its own variable,
 so #237's equal links fail (#236). This module reads `Φ ⊎ Ψ` for `{±c} ∪ {±t}` through #232's
@@ -29,10 +30,11 @@ matchings instead, and the switching graph through `CorrectionGraphsCuts`' Lemma
   `ProofStructure.test_vehicle_diagramsCorrect_withCuts`), and #238's cycles apply, in their
   forms for correct diagrams.
 - **The free rays.** The rays with no colour in `{±c} ∪ {±t}` are still the conclusions' roots
-  (`ProofStructure.union_unselected_withCuts`), and so are the uncoloured ones:
-  `Roots(Φ ⊎ Ψ)` is `[p_{v₁}(X), …, p_{vₙ}(X)]` (`ProofStructure.union_roots_withCuts`). No
-  free port is at a cut star (`ProofStructure.componentDiagram_freePort_not_cutStar`), so by
-  #232 a class's entry is the star of its free rays, unchanged.
+  (`ProofStructureTestUnion`'s `ProofStructure.union_unselected_withCuts`), and so are the
+  uncoloured ones: `Roots(Φ ⊎ Ψ)` is `[p_{v₁}(X), …, p_{vₙ}(X)]`
+  (`ProofStructure.union_roots_withCuts`). No free port is at a cut star
+  (`ProofStructure.componentDiagram_freePort_not_cutStar`), so by #232 a class's entry is the
+  star of its free rays, unchanged.
 - **Thm 4.31 (⇒).** An acyclic dependency graph in which one star reaches every star gives one
   class, whose entry is `[p_{v₁}(X), …, p_{vₙ}(X)]`
   (`ProofStructure.test_vehicle_entries_of_connected_withCuts`). So a well-typed MLL-correct
@@ -64,7 +66,13 @@ matchings instead, and the switching graph through `CorrectionGraphsCuts`' Lemma
   empty entry, the star of the conclusions' roots. A cyclic structure with no conclusion, such
   as the vicious circle, passes each test on sets of entries, with infinitely many classes.
 
-These results do not need a cut: they cover cut-free structures too.
+These results do not need a cut: they cover cut-free structures too. #237's statements for
+cut-free structures are their case `p.cuts = []`, or follow from them
+(`ProofStructure.test_vehicle_uniquePartners`, `ProofStructure.test_vehicle_entries_of_connected`,
+`ProofStructure.componentClass_entry_ne` and the others, at the end). What rests on renaming
+links, which hold only without cuts, keeps its own proof: the entry of each component's class
+(`ProofStructure.componentClass_entry`, by #209) and the memberships
+(`ProofStructure.test_vehicle_mem_of_connected`, by #204 and #224).
 
 Scope: ES2022 Defs 4.22–4.27, Lemma 4.28, Thm 4.31 and Cor 4.32 with cuts, on the ray-injective
 reconstruction of execution, with `hMGU` for entries, for well-formed structures whose test and
@@ -72,7 +80,8 @@ vehicle are constructed, and well typed for the criterion. ES2022 identifies `Co
 MLL-certifiability through Thm 4.26, which it cites and which is not proved here. With cuts,
 that needs a typing: `CertifiabilityExamples.untypedCorrect` (`Calibration`, #250) is well
 formed and `CorrectMLL`, passes each test by the per-switching results here, which need no
-typing, and has no typing, so it is not certifiable. Thm 4.31 holds counting classes, as its proof counts ("infinitely many closed diagrams
+typing, and has no typing, so it is not certifiable.
+Thm 4.31 holds counting classes, as its proof counts ("infinitely many closed diagrams
 normalising into the empty star"), and on sets of entries when `Concl(S)` is not empty. When it
 is empty, the theorem's equation reads `Ex = []`, which the vicious circle meets on sets though
 it is not MLL-certifiable. The proof's step "a component has no conclusion (because of cuts);
@@ -120,32 +129,6 @@ theorem RawConstellation.CutMatched.diagramsCorrect {Φ : RawConstellation σ}
 
 /-! ## Classes when every diagram is correct -/
 
-section TreeClasses
-
-variable {Φ : RawConstellation σ} {B : Bool → Nat → Prop} {N : Nat}
-
-/-- **When every component is a tree and one star reaches all, there is one class**, its
-component's, when every diagram is correct. -/
-theorem RawConstellation.singleClass_of_reach_of_diagramsCorrect (hN : Φ.SupportBelow N)
-    (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
-    (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val) (o : Φ.Occurrence)
-    (hconn : ∀ o' : Φ.Occurrence, Φ.LinkReach B o.val o'.val) : Φ.SingleClass B :=
-  ⟨Φ.componentClassOf hN hup hcorr o, fun d => by
-    obtain ⟨o', rfl⟩ := Φ.exists_eq_componentClassOf hN hup hcorr htree d
-    exact ((Φ.componentClassOf_eq_iff hN hup hcorr htree o o').mpr (hconn o')).symm⟩
-
-/-- **When every component is a tree, two stars that do not reach each other have two
-classes**, when every diagram is correct. -/
-theorem RawConstellation.not_singleClass_of_not_reach_of_diagramsCorrect (hN : Φ.SupportBelow N)
-    (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
-    (htree : ∀ o : Φ.Occurrence, Φ.TreeComponent B N o.val) {o o' : Φ.Occurrence}
-    (hsep : ¬ Φ.LinkReach B o.val o'.val) : ¬ Φ.SingleClass B := by
-  rintro ⟨d, hd⟩
-  exact hsep ((Φ.componentClassOf_eq_iff hN hup hcorr htree o o').mp
-    ((hd _).trans (hd _).symm))
-
-end TreeClasses
-
 end TranscendentalSyntax.SourceStellar
 
 namespace TranscendentalSyntax.MLL
@@ -159,20 +142,6 @@ namespace ProofStructure
 variable {p : ProofStructure n}
 
 /-! ## Terms -/
-
-private theorem hasVar_located' {x : Nat} (c : Fin n) {t : Term signature} (h : t.HasVar x) :
-    (located c t).HasVar x :=
-  ⟨⟨0, by show 0 < signature.arity (6 + 2 * c.val); rw [signature_arity_position]; decide⟩, h⟩
-
-private theorem hasVar_colouredWith' {x : Nat} (k : Colour) (b : Bool) {t : Term signature}
-    (h : t.HasVar x) : (colouredWith k b t).HasVar x :=
-  ⟨⟨0, by cases k <;> exact Nat.one_pos⟩, h⟩
-
-private theorem hasVar_zero_gX' : gX.HasVar 0 := ⟨⟨1, by decide⟩, rfl⟩
-
-private theorem hasVar_zero_pathTerm' : ∀ π : List Branch, (pathTerm π).HasVar 0
-  | [] => rfl
-  | _ :: π => ⟨⟨1, by decide⟩, hasVar_zero_pathTerm' π⟩
 
 /-- **`gRay` keeps a positive ray**: only a cut star's `−c.p_v(X)` moves. -/
 theorem gRay_eq_coloured_true {t u : Term signature} (h : gRay (n := n) t = coloured true u) :
@@ -355,18 +324,18 @@ theorem test_vehicle_oneVariable_withCuts (hwf : p.WellFormed = true)
   intro k r
   rcases union_ray_cases_withCuts hwf hR hV r with ⟨v, hr⟩ | ⟨κ, hκ, hr⟩ | ⟨w, -, hr⟩ <;>
     rw [hr]
-  · exact ⟨hasVar_colouredWith' _ _ (hasVar_located' v rfl),
+  · exact ⟨hasVar_of_colouredWith _ _ (hasVar_of_located v rfl),
       onlyX_colouredWith _ _ (onlyX_located v onlyX_X)⟩
   · cases κ with
     | c b v =>
-        exact ⟨hasVar_colouredWith' _ _ (hasVar_located' v hasVar_zero_gX'),
+        exact ⟨hasVar_of_colouredWith _ _ (hasVar_of_located v hasVar_zero_gX),
           onlyX_colouredWith _ _ (onlyX_located v onlyX_gX)⟩
     | t b a =>
         obtain ⟨⟨c, π⟩, hcπ⟩ := Option.isSome_iff_exists.mp hκ.2
         rw [keyRay_t hcπ]
-        exact ⟨hasVar_colouredWith' _ _ (hasVar_located' c (hasVar_zero_pathTerm' π)),
+        exact ⟨hasVar_of_colouredWith _ _ (hasVar_of_located c (hasVar_zero_pathTerm π)),
           onlyX_colouredWith _ _ (onlyX_located c (onlyX_pathTerm π))⟩
-  · exact ⟨hasVar_located' w rfl, onlyX_located w onlyX_X⟩
+  · exact ⟨hasVar_of_located w rfl, onlyX_located w onlyX_X⟩
 
 /-! ## The cut stars -/
 
@@ -458,326 +427,6 @@ theorem test_vehicle_diagramsCorrect_withCuts (hwf : p.WellFormed = true)
     (test_vehicle_oneVariable_withCuts hwf hR hV)
 
 end Union
-
-/-! ## The free ports of a component, cuts allowed: the conclusions' roots -/
-
-/-- **Every ray of a cut star is selected.** -/
-theorem cutStar_selected (e : Edge n) (k : Fin (cutStar e).1) :
-    HasSelectedColour selectCT ((cutStar e).2 k) := by
-  change HasSelectedColour selectCT
-    (if k.val = 0 then coloured false (located e.1 X) else coloured false (located e.2 X))
-  split <;> exact hasSelectedColour_c' false _
-
-/-- **Every ray of a cut star is coloured.** -/
-theorem cutStar_hasColour (e : Edge n) (k : Fin (cutStar e).1) :
-    ((cutStar e).2 k).hasColour = true := by
-  change (if k.val = 0 then coloured false (located e.1 X)
-    else coloured false (located e.2 X)).hasColour = true
-  split <;> rfl
-
-section Ports
-
-variable {choices : List Bool} {atoms : List (RawStar signature)} {Ψ : RawConstellation signature}
-  {N o : Nat}
-
-/-- **The `i`-th conclusion's star** is the test's star at `|prefix| + i`, cuts allowed: the cut
-stars come after the conclusions'. -/
-theorem testStars_getElem?_conclusion_withCuts {i : Nat} (hi : i < p.conclusions.length) :
-    (testStars p choices atoms)[(testPrefix p choices atoms).length + i]? =
-      some (conclusionTestStar p.conclusions[i]) := by
-  change ((testPrefix p choices atoms ++ p.conclusions.map conclusionTestStar) ++
-    p.cuts.map cutStar)[(testPrefix p choices atoms).length + i]? = _
-  rw [List.getElem?_append_left (by rw [List.length_append, List.length_map]; omega),
-    List.getElem?_append_right (by omega),
-    show (testPrefix p choices atoms).length + i - (testPrefix p choices atoms).length = i by omega,
-    List.getElem?_map, List.getElem?_eq_getElem hi]
-  rfl
-
-/-- The `i`-th conclusion's star, in the union, cuts allowed. -/
-theorem union_conclusion_withCuts {i : Nat} (hi : i < p.conclusions.length) :
-    testUnion p choices atoms Ψ (conclusionIndex p choices atoms i) =
-      some (conclusionTestStar p.conclusions[i]) := by
-  unfold conclusionIndex testUnion
-  rw [RawConstellation.disjointUnion_even]
-  exact testStars_getElem?_conclusion_withCuts hi
-
-/-- The `i`-th conclusion's star, as an occurrence of the union, cuts allowed. -/
-def conclusionOccWithCuts {i : Nat} (hi : i < p.conclusions.length) :
-    (testUnion p choices atoms Ψ).Occurrence :=
-  ⟨conclusionIndex p choices atoms i, by rw [union_conclusion_withCuts hi]; rfl⟩
-
-/-- **The `i`-th conclusion's root** `p_{vᵢ}(X)`, a ray of the union, cuts allowed. -/
-def rootRayWithCuts {i : Nat} (hi : i < p.conclusions.length) :
-    IndexedRay (testUnion p choices atoms Ψ) (conclusionIndex p choices atoms i) :=
-  ⟨2, (conclusionTestStar p.conclusions[i]).2, union_conclusion_withCuts hi, ⟨1, by decide⟩⟩
-
-theorem rootRayWithCuts_value {i : Nat} (hi : i < p.conclusions.length) :
-    (rootRayWithCuts (choices := choices) (atoms := atoms) (Ψ := Ψ) hi).value =
-      located p.conclusions[i] X :=
-  rfl
-
-/-- **The rays of a test with cuts beside its vehicle with no colour in `{±c} ∪ {±t}` are the
-conclusions' roots**: the ray `p_{vᵢ}(X)` at position `1` of the `i`-th conclusion's star. The
-cut stars' rays are coloured. -/
-theorem union_unselected_withCuts (hatoms : p.axiomEnds.mapM p.atomTestStar? = some atoms)
-    (hΨ : p.testVehicle? = some Ψ) {j : Nat} (r : IndexedRay (testUnion p choices atoms Ψ) j)
-    (h : ¬ HasSelectedColour selectCT r.value) :
-    ∃ (i : Nat) (hi : i < p.conclusions.length), j = conclusionIndex p choices atoms i ∧
-      r.index.val = 1 ∧ r.value = located p.conclusions[i] X := by
-  have hsplit : testStars p choices atoms =
-      (testPrefix p choices atoms ++ p.conclusions.map conclusionTestStar) ++
-        p.cuts.map cutStar := rfl
-  rcases Nat.mod_two_eq_zero_or_one j with hj | hj
-  · have hf : testUnion p choices atoms Ψ j = (testStars p choices atoms)[j / 2]? :=
-      RawConstellation.disjointUnion_of_even _ _ hj
-    by_cases h1 : j / 2 < (testPrefix p choices atoms).length
-    · exfalso
-      obtain ⟨st, hst⟩ : ∃ st, (testPrefix p choices atoms)[j / 2]? = some st :=
-        ⟨_, List.getElem?_eq_getElem h1⟩
-      have hL : (testStars p choices atoms)[j / 2]? = some st := by
-        rw [hsplit, List.getElem?_append_left (by rw [List.length_append]; omega),
-          List.getElem?_append_left h1]
-        exact hst
-      obtain ⟨k, hk, -⟩ := r.value_of_found (hf.trans hL)
-      obtain ⟨k', b, u, hu⟩ := testPrefix_coloured hatoms st (List.mem_of_getElem? hst) k
-      rw [hk, hu] at h
-      exact h (hasSelectedColour_colouredWith k' b u)
-    · by_cases h2 : j / 2 < (testPrefix p choices atoms).length + p.conclusions.length
-      · have hi : j / 2 - (testPrefix p choices atoms).length < p.conclusions.length := by omega
-        have hq : (testPrefix p choices atoms).length +
-            (j / 2 - (testPrefix p choices atoms).length) = j / 2 := by omega
-        have hL := testStars_getElem?_conclusion_withCuts (choices := choices) (atoms := atoms) hi
-        rw [hq] at hL
-        obtain ⟨k, hk, hkr⟩ := r.value_of_found (hf.trans hL)
-        refine ⟨_, hi, by unfold conclusionIndex; omega, ?_⟩
-        change r.value = (if k.val = 0 then coloured false (located _ gX) else located _ X) at hk
-        by_cases hk0 : k.val = 0
-        · rw [hk, ite_eq_left_iff.mpr (fun h' => absurd hk0 h')] at h
-          exact absurd (hasSelectedColour_colouredWith .c false _) h
-        · rw [hk, ite_eq_right_iff.mpr (fun h' => absurd h' hk0)]
-          refine ⟨?_, rfl⟩
-          have := k.isLt
-          change k.val < 2 at this
-          omega
-      · exfalso
-        by_cases h3 : j / 2 < (testPrefix p choices atoms).length + p.conclusions.length +
-            p.cuts.length
-        · have hm : j / 2 - ((testPrefix p choices atoms).length + p.conclusions.length) <
-              p.cuts.length := by omega
-          have hL : (testStars p choices atoms)[j / 2]? = some (cutStar
-              p.cuts[j / 2 - ((testPrefix p choices atoms).length + p.conclusions.length)]) := by
-            rw [hsplit, List.getElem?_append_right
-              (by rw [List.length_append, List.length_map]; omega),
-              List.length_append, List.length_map, List.getElem?_map, List.getElem?_eq_getElem hm]
-            rfl
-          obtain ⟨k, hk, -⟩ := r.value_of_found (hf.trans hL)
-          rw [hk] at h
-          exact h (cutStar_selected _ k)
-        · have hlen : (testStars p choices atoms).length ≤ j / 2 := by
-            rw [hsplit, List.length_append, List.length_append, List.length_map, List.length_map]
-            omega
-          rw [List.getElem?_eq_none hlen] at hf
-          have := r.found
-          rw [hf] at this
-          cases this
-  · exfalso
-    obtain ⟨k, hk, -⟩ := r.value_of_found (st := ⟨r.count, r.star⟩) r.found
-    have hΨj : Ψ (j / 2) = some ⟨r.count, r.star⟩ :=
-      (RawConstellation.disjointUnion_of_odd _ _ hj).symm.trans r.found
-    obtain ⟨c, π, hc⟩ := testVehicle?_star hΨ hΨj k
-    rw [hk, hc] at h
-    exact h (hasSelectedColour_colouredWith .t true _)
-
-variable (hN : (testUnion p choices atoms Ψ).SupportBelow N)
-  (hup : (testUnion p choices atoms Ψ).UniquePartners selectCT)
-  (ho : (testUnion p choices atoms Ψ o).isSome)
-
-/-- **The `i`-th conclusion's root is a free port** of the diagram of a component that contains
-its star, cuts allowed. -/
-theorem rootPort_free_withCuts {i : Nat} (hi : i < p.conclusions.length)
-    (hm : conclusionIndex p choices atoms i ∈
-      (testUnion p choices atoms Ψ).component selectCT N o) :
-    FreePort (presentedDiagramOver ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho))
-      ⟨(testUnion p choices atoms Ψ).componentVertex N o hm, 1⟩ :=
-  ((testUnion p choices atoms Ψ).componentDiagram_freePort_iff hN hup ho
-    ⟨(testUnion p choices atoms Ψ).componentVertex N o hm, 1⟩
-    ((rootRayWithCuts hi).relabel (congrArg (testUnion p choices atoms Ψ)
-      ((testUnion p choices atoms Ψ).componentVertex_label hm))) rfl).mpr
-    fun h => PlainTerm.not_hasSelectedColour (plainTerm_located p.conclusions[i] plainTerm_X) h
-
-/-- **Every free port of a component's diagram is a conclusion's root**, cuts allowed. -/
-theorem freePort_root_withCuts (hatoms : p.axiomEnds.mapM p.atomTestStar? = some atoms)
-    (hΨ : p.testVehicle? = some Ψ)
-    (q : {q : RayPort
-        ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho).presentation.graph //
-      FreePort (presentedDiagramOver
-        ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho)) q}) :
-    ∃ (i : Nat) (hi : i < p.conclusions.length),
-      ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho).presentation.map.vertex
-        q.val.vertex = conclusionIndex p choices atoms i ∧
-      q.val.position = 1 ∧
-      (presentedDiagramOver
-          ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho)).freeRayValue q =
-        located p.conclusions[i] X := by
-  obtain ⟨r, hr⟩ := (presentedDiagramOver
-    ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho)).rawRayAtAvailablePort
-      q.val q.property.1
-  have hsel := ((testUnion p choices atoms Ψ).componentDiagram_freePort_iff hN hup ho q.val r hr).mp
-    q.property
-  obtain ⟨i, hi, hj, hidx, hval⟩ := union_unselected_withCuts hatoms hΨ r hsel
-  exact ⟨i, hi, hj, hr ▸ hidx,
-    ((presentedDiagramOver
-      ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho)).freeRayValue_eq
-        q r hr).trans hval⟩
-
-/-- **When a component contains every conclusion's star, its free ports are the conclusions'
-roots, one for each conclusion**, cuts allowed. -/
-noncomputable def rootPortsWithCuts (hatoms : p.axiomEnds.mapM p.atomTestStar? = some atoms)
-    (hΨ : p.testVehicle? = some Ψ)
-    (hall : ∀ (i : Nat) (_ : i < p.conclusions.length),
-      conclusionIndex p choices atoms i ∈ (testUnion p choices atoms Ψ).component selectCT N o) :
-    IndexBijection (Fin (conclusionRoots p).length)
-      {q : RayPort
-          ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho).presentation.graph //
-        FreePort (presentedDiagramOver
-          ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho)) q} where
-  forward i := ⟨⟨(testUnion p choices atoms Ψ).componentVertex N o
-    (hall i.val lt_of_conclusionRoots), 1⟩,
-      rootPort_free_withCuts hN hup ho lt_of_conclusionRoots _⟩
-  backward q := ⟨((testUnion p choices atoms Ψ).componentDiagram N o hN hup
-      ho).presentation.map.vertex q.val.vertex / 2 - (testPrefix p choices atoms).length, by
-    obtain ⟨i, hi, hj, -, -⟩ := freePort_root_withCuts hN hup ho hatoms hΨ q
-    rw [hj]
-    have h : (conclusionRoots p).length = p.conclusions.length := List.length_map _
-    unfold conclusionIndex
-    omega⟩
-  leftInv i := by
-    apply Fin.ext
-    have hl : ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho).presentation.map.vertex
-        ((testUnion p choices atoms Ψ).componentVertex N o (hall i.val lt_of_conclusionRoots)) =
-          conclusionIndex p choices atoms i.val :=
-      (testUnion p choices atoms Ψ).componentVertex_label (hall i.val lt_of_conclusionRoots)
-    show ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho).presentation.map.vertex
-        ((testUnion p choices atoms Ψ).componentVertex N o (hall i.val lt_of_conclusionRoots)) / 2 -
-      (testPrefix p choices atoms).length = i.val
-    rw [hl]
-    unfold conclusionIndex
-    omega
-  rightInv q := by
-    obtain ⟨i, hi, hj, hpos, -⟩ := freePort_root_withCuts hN hup ho hatoms hΨ q
-    obtain ⟨⟨w, k⟩, hq⟩ := q
-    change ((testUnion p choices atoms Ψ).componentDiagram N o hN hup
-      ho).presentation.map.vertex w = conclusionIndex p choices atoms i at hj
-    change k = 1 at hpos
-    subst hpos
-    apply Subtype.ext
-    show (⟨(testUnion p choices atoms Ψ).componentVertex N o _, 1⟩ : RayPort _) = ⟨w, 1⟩
-    congr 1
-    apply (testUnion p choices atoms Ψ).component_vertex_inj
-    have hl := (testUnion p choices atoms Ψ).componentVertex_label
-      (hall (((testUnion p choices atoms Ψ).componentDiagram N o hN hup
-        ho).presentation.map.vertex w / 2 - (testPrefix p choices atoms).length) (by
-          rw [hj]
-          unfold conclusionIndex
-          omega))
-    refine hl.trans ?_
-    show _ = ((testUnion p choices atoms Ψ).componentDiagram N o hN hup
-      ho).presentation.map.vertex w
-    rw [hj]
-    unfold conclusionIndex
-    omega
-
-/-- **The free ray of `rootPortsWithCuts` at `i` is the `i`-th conclusion's root.** -/
-theorem freeRayValue_rootPorts_withCuts (hatoms : p.axiomEnds.mapM p.atomTestStar? = some atoms)
-    (hΨ : p.testVehicle? = some Ψ)
-    (hall : ∀ (i : Nat) (_ : i < p.conclusions.length),
-      conclusionIndex p choices atoms i ∈ (testUnion p choices atoms Ψ).component selectCT N o)
-    (i : Fin (conclusionRoots p).length) :
-    (presentedDiagramOver
-        ((testUnion p choices atoms Ψ).componentDiagram N o hN hup ho)).freeRayValue
-          ((rootPortsWithCuts hN hup ho hatoms hΨ hall).forward i) =
-      (conclusionRoots p).get i := by
-  refine ((presentedDiagramOver ((testUnion p choices atoms Ψ).componentDiagram N o hN hup
-    ho)).freeRayValue_eq ((rootPortsWithCuts hN hup ho hatoms hΨ hall).forward i)
-      ((rootRayWithCuts lt_of_conclusionRoots).relabel (congrArg (testUnion p choices atoms Ψ)
-        ((testUnion p choices atoms Ψ).componentVertex_label (hall i.val lt_of_conclusionRoots))))
-      rfl).trans ?_
-  show located (p.conclusions[i.val]'lt_of_conclusionRoots) X = (conclusionRoots p).get i
-  rw [List.get_eq_getElem]
-  simp only [conclusionRoots, List.getElem_map]
-
-end Ports
-
-/-! ## The star of uncoloured rays, cuts allowed -/
-
-/-- **The uncoloured rays of a test with cuts beside its vehicle are the conclusions' roots**,
-in order, below any even bound past the test's stars: the cut stars' rays are coloured. -/
-theorem union_rootRays_withCuts {choices : List Bool} {atoms : List (RawStar signature)}
-    (hatoms : p.axiomEnds.mapM p.atomTestStar? = some atoms) {Ψ : RawConstellation signature}
-    (hΨ : p.testVehicle? = some Ψ) {K : Nat} (hK : (testStars p choices atoms).length ≤ K) :
-    ((RawConstellation.ofList (testStars p choices atoms)).disjointUnion Ψ).rootRays (2 * K) =
-      conclusionRoots p := by
-  have hΨc : ∀ i, Ψ.uncolouredRaysAt i = [] := by
-    intro i
-    unfold RawConstellation.uncolouredRaysAt
-    cases hi : Ψ i with
-    | none => rfl
-    | some st =>
-        apply filter_starRays_eq_nil
-        intro k
-        obtain ⟨c, π, hc⟩ := testVehicle?_star hΨ hi k
-        rw [hc]
-        rfl
-  have hsplit : testStars p choices atoms =
-      (testPrefix p choices atoms ++ p.conclusions.map conclusionTestStar) ++
-        p.cuts.map cutStar := rfl
-  rw [rootRays_disjointUnion_of_coloured hΨc, rootRays_ofList, List.take_of_length_le hK,
-    hsplit, List.flatMap_append, List.flatMap_append]
-  have hpre : (testPrefix p choices atoms).flatMap
-      (fun s => (starRays s.1 s.2).filter fun t => !t.hasColour) = [] := by
-    rw [List.flatMap_eq_nil_iff]
-    intro st hst
-    apply filter_starRays_eq_nil
-    intro k
-    obtain ⟨k', b, u, hu⟩ := testPrefix_coloured hatoms st hst k
-    rw [hu]
-    rfl
-  have hcuts : (p.cuts.map cutStar).flatMap
-      (fun s => (starRays s.1 s.2).filter fun t => !t.hasColour) = [] := by
-    rw [List.flatMap_eq_nil_iff]
-    intro st hst
-    obtain ⟨e, -, rfl⟩ := List.mem_map.mp hst
-    exact filter_starRays_eq_nil (cutStar_hasColour e)
-  rw [hpre, hcuts, List.nil_append, List.append_nil, List.flatMap_map]
-  unfold conclusionRoots
-  induction p.conclusions with
-  | nil => rfl
-  | cons w ws ih =>
-      rw [List.flatMap_cons, ih, List.map_cons]
-      have hw : (starRays (conclusionTestStar w).1 (conclusionTestStar w).2).filter
-          (fun t => !t.hasColour) = [located w X] := by
-        change [coloured false (located w gX), located w X].filter (fun t => !t.hasColour) = _
-        rw [List.filter_cons, List.filter_cons, List.filter_nil,
-          PlainTerm.hasColour_eq_false (plainTerm_located w plainTerm_X)]
-        rfl
-      rw [hw]
-      rfl
-
-/-- **`Roots` of a test with cuts beside its vehicle is the star of the conclusions' roots**,
-below any bound of its support. -/
-theorem union_roots_withCuts {choices : List Bool} {Φ Ψ : RawConstellation signature}
-    (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ) {N : Nat}
-    (hN : (Φ.disjointUnion Ψ).SupportBelow N) : (Φ.disjointUnion Ψ).roots N = rootsStar p := by
-  obtain ⟨-, atoms, hatoms, hΦL⟩ := test?_stars hΦ
-  obtain ⟨M, -, hΨM⟩ := testVehicle?_stars hΨ
-  have hΦL' : Φ = RawConstellation.ofList (testStars p choices atoms) := hΦL
-  subst hΦL'
-  have hK := union_supportBelow (L := testStars p choices atoms) (M := M)
-  rw [← hΨM] at hK
-  rw [RawConstellation.roots_eq_of_supportBelow hN hK]
-  unfold RawConstellation.roots
-  rw [union_rootRays_withCuts hatoms hΨ (by omega)]
-  rfl
 
 /-! ## The classes of a test with cuts beside its vehicle -/
 
@@ -1283,6 +932,336 @@ theorem test_vehicle_orthogonalRoots_of_conclusions_eq_nil (hwf : p.WellFormed =
         (test_vehicle_diagramsCorrect_withCuts hwf hR hV) o)⟩
 
 end Theorem
+
+/-! ## Without cuts
+
+#237's statements for cut-free structures: the case `p.cuts = []` of those above, or read from
+them. Renaming links (`ProofStructure.test_vehicle_equalLinked`) hold without cuts only. -/
+
+/-- **Unique partners in a test beside its vehicle** (#202's `RawConstellation.UniquePartners`),
+for `{±c} ∪ {±t}`, for a well-formed cut-free structure: the case `p.cuts = []` of
+`test_vehicle_uniquePartners_withCuts`. -/
+theorem test_vehicle_uniquePartners (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
+    (hΨ : p.testVehicle? = some Ψ) : (Φ.disjointUnion Ψ).UniquePartners selectCT :=
+  test_vehicle_uniquePartners_withCuts hwf hΦ hΨ
+
+/-! ### The classes of a test beside its vehicle -/
+
+section Classes
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **The entry of a component that contains every conclusion's star is the star of the
+conclusions' roots** `[p_{v₁}(X), …, p_{vₙ}(X)]`, for a cut-free structure: the case
+`p.cuts = []` of `componentClassOf_entry_rootsStar_withCuts`. -/
+theorem componentClass_entry_rootsStar (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+    {choices : List Bool} {atoms : List (RawStar signature)} {Ψ : RawConstellation signature}
+    (hΦ : p.test? choices = some (RawConstellation.ofList (testStars p choices atoms)))
+    (hatoms : p.axiomEnds.mapM p.atomTestStar? = some atoms) (hΨ : p.testVehicle? = some Ψ)
+    {N : Nat} (hN : ((RawConstellation.ofList (testStars p choices atoms)).disjointUnion
+      Ψ).SupportBelow N)
+    (o : ((RawConstellation.ofList (testStars p choices atoms)).disjointUnion Ψ).Occurrence)
+    (hall : ∀ (i : Nat) (_ : i < p.conclusions.length), conclusionIndex p choices atoms i ∈
+      ((RawConstellation.ofList (testStars p choices atoms)).disjointUnion Ψ).component selectCT
+        N o.val) :
+    rayInjectiveExecution hMGU (((RawConstellation.ofList (testStars p choices atoms)).disjointUnion
+      Ψ).componentClass hN (test_vehicle_uniquePartners hwf hcut hΦ hΨ)
+        (RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hΦ hΨ)) o) =
+      rootsStar p := by
+  rw [RawConstellation.componentClass_eq_componentClassOf]
+  exact componentClassOf_entry_rootsStar_withCuts hMGU hwf hΦ hatoms hΨ hN o hall
+
+end Classes
+
+section Distinct
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **The entries of two components differ** when one contains the first conclusion's star and
+the other does not: the first entry has the root `p_{v₀}(X)`, and every ray of the second is the
+root of a conclusion whose star it contains. The case `p.cuts = []` of
+`componentClassOf_entry_ne_withCuts`. -/
+theorem componentClass_entry_ne (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+    {choices : List Bool} {atoms : List (RawStar signature)} {Ψ : RawConstellation signature}
+    (hΦ : p.test? choices = some (RawConstellation.ofList (testStars p choices atoms)))
+    (hatoms : p.axiomEnds.mapM p.atomTestStar? = some atoms) (hΨ : p.testVehicle? = some Ψ)
+    {N : Nat} (hN : (testUnion p choices atoms Ψ).SupportBelow N)
+    (_htree : ∀ o : (testUnion p choices atoms Ψ).Occurrence,
+      (testUnion p choices atoms Ψ).TreeComponent selectCT N o.val)
+    (h0 : 0 < p.conclusions.length) {o : (testUnion p choices atoms Ψ).Occurrence}
+    (hsep : ¬ (testUnion p choices atoms Ψ).LinkReach selectCT (conclusionIndex p choices atoms 0)
+      o.val) :
+    rayInjectiveExecution hMGU ((testUnion p choices atoms Ψ).componentClass hN
+        (test_vehicle_uniquePartners hwf hcut hΦ hΨ)
+        (RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hΦ hΨ))
+        (conclusionOcc hcut h0)) ≠
+      rayInjectiveExecution hMGU ((testUnion p choices atoms Ψ).componentClass hN
+        (test_vehicle_uniquePartners hwf hcut hΦ hΨ)
+        (RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hΦ hΨ))
+          o) := by
+  rw [RawConstellation.componentClass_eq_componentClassOf,
+    RawConstellation.componentClass_eq_componentClassOf]
+  exact componentClassOf_entry_ne_withCuts hMGU hwf hΦ hatoms hΨ hN h0 hsep
+
+
+/-- **The entry of each component's class is the star of the roots of the conclusions whose stars
+it contains**: it is the star of the free rays of the component's diagram (#209), each of which
+is a conclusion's root `p_{vᵢ}(X)` whose star lies in the component, and each such root is one of
+them. -/
+theorem componentClass_entry (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+    {choices : List Bool} {atoms : List (RawStar signature)} {Ψ : RawConstellation signature}
+    (hΦ : p.test? choices = some (RawConstellation.ofList (testStars p choices atoms)))
+    (hatoms : p.axiomEnds.mapM p.atomTestStar? = some atoms) (hΨ : p.testVehicle? = some Ψ)
+    {N : Nat} (hN : (testUnion p choices atoms Ψ).SupportBelow N)
+    (o : (testUnion p choices atoms Ψ).Occurrence) :
+    rayInjectiveExecution hMGU ((testUnion p choices atoms Ψ).componentClass hN
+        (test_vehicle_uniquePartners hwf hcut hΦ hΨ)
+        (RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hΦ hΨ)) o) =
+      Quotient.mk _ (presentedDiagramOver ((testUnion p choices atoms Ψ).componentDiagram N o.val hN
+        (test_vehicle_uniquePartners hwf hcut hΦ hΨ) o.property)).freeRayStar ∧
+    (∀ k, ∃ (i : Nat) (hi : i < p.conclusions.length),
+      conclusionIndex p choices atoms i ∈ (testUnion p choices atoms Ψ).component selectCT N o.val ∧
+      (presentedDiagramOver ((testUnion p choices atoms Ψ).componentDiagram N o.val hN
+        (test_vehicle_uniquePartners hwf hcut hΦ hΨ) o.property)).freeRayStar.2 k =
+          located p.conclusions[i] X) ∧
+    ∀ (i : Nat) (hi : i < p.conclusions.length),
+      conclusionIndex p choices atoms i ∈ (testUnion p choices atoms Ψ).component selectCT N o.val →
+        ∃ k, (presentedDiagramOver ((testUnion p choices atoms Ψ).componentDiagram N o.val hN
+          (test_vehicle_uniquePartners hwf hcut hΦ hΨ) o.property)).freeRayStar.2 k =
+            located p.conclusions[i] X := by
+  have hup : (testUnion p choices atoms Ψ).UniquePartners selectCT :=
+    test_vehicle_uniquePartners hwf hcut hΦ hΨ
+  let δ := presentedDiagramOver ((testUnion p choices atoms Ψ).componentDiagram N o.val hN hup
+    o.property)
+  refine ⟨rayInjectiveExecution_oneVariable_freeRayStar hMGU δ rfl
+    (test_vehicle_oneVariable hcut hΦ hΨ) (test_vehicle_equalLinked hwf hcut hΦ hΨ), fun k => ?_,
+    fun i hi hm => ?_⟩
+  · obtain ⟨i, hi, hj, -, hv⟩ := freePort_root_withCuts hN hup o.property hatoms hΨ
+      (δ.freePortOrder.forward k)
+    refine ⟨i, hi, ?_, hv⟩
+    rw [← hj]
+    exact List.getElem_mem _
+  · let q : {q // FreePort δ q} := ⟨_, rootPort_free_withCuts hN hup o.property hi hm⟩
+    refine ⟨δ.freePortOrder.backward q, ?_⟩
+    change δ.freeRayValue (δ.freePortOrder.forward (δ.freePortOrder.backward q)) = _
+    rw [δ.freePortOrder.rightInv]
+    exact δ.freeRayValue_eq q ((rootRayWithCuts hi).relabel (congrArg (testUnion p choices atoms Ψ)
+      ((testUnion p choices atoms Ψ).componentVertex_label hm))) rfl
+
+end Distinct
+
+/-! ### The theorems, for a test and its vehicle -/
+
+section Union
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  {choices : List Bool} {Φ Ψ : RawConstellation signature}
+
+/-- **ES2022 Cor 4.32 (first point, one direction), from the dependency graph**: when the
+union of a test and its vehicle has an acyclic dependency graph, it has finitely many classes,
+one for each component, so `Φ ⊥^fin Ψ` counting classes. -/
+theorem test_vehicle_orthogonalFinClasses_of_acyclic (hwf : p.WellFormed = true)
+    (hcut : p.cuts = []) (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) :
+    OrthogonalFinClasses selectCT Φ Ψ :=
+  let ⟨_, hN⟩ := test_vehicle_supportBelow hΦ hΨ
+  RawConstellation.finiteClasses_of_dependencyAcyclic hN
+    (test_vehicle_uniquePartners hwf hcut hΦ hΨ)
+    (RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hΦ hΨ)) hacyc
+
+/-- **So `Φ ⊥^fin Ψ` on sets of entries too.** -/
+theorem test_vehicle_orthogonalFin_of_acyclic (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+    (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) : OrthogonalFin hMGU selectCT Φ Ψ :=
+  OrthogonalFinClasses.orthogonalFin hMGU selectCT
+    (test_vehicle_orthogonalFinClasses_of_acyclic hwf hcut hΦ hΨ hacyc)
+
+/-- **ES2022 Thm 4.31 (⇒), from the dependency graph**: when the union of a test and its vehicle
+has an acyclic dependency graph in which one star reaches every star, it has exactly one class,
+and its execution has exactly one entry, the star of the conclusions' roots
+`[p_{v₁}(X), …, p_{vₙ}(X)]`. The case `p.cuts = []` of
+`test_vehicle_entries_of_connected_withCuts`. -/
+theorem test_vehicle_entries_of_connected (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) (o : (Φ.disjointUnion Ψ).Occurrence)
+    (hconn : ∀ o' : (Φ.disjointUnion Ψ).Occurrence,
+      (Φ.disjointUnion Ψ).LinkReach selectCT o.val o'.val) :
+    ∃ N, (Φ.disjointUnion Ψ).SupportBelow N ∧
+      ∃ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Φ.disjointUnion Ψ)) selectCT,
+        (∀ d', d' = d) ∧ rayInjectiveExecution hMGU d = rootsStar p :=
+  test_vehicle_entries_of_connected_withCuts hMGU hwf hΦ hΨ hacyc o hconn
+
+
+/-- **ES2022 Thm 4.31's equation, from the dependency graph**: the execution of the union has
+exactly one entry, `[p_{v₁}(X), …, p_{vₙ}(X)]`. The case `p.cuts = []` of
+`test_vehicle_entries_eq_rootsStar_withCuts`. -/
+theorem test_vehicle_entries_eq_rootsStar (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) (o : (Φ.disjointUnion Ψ).Occurrence)
+    (hconn : ∀ o' : (Φ.disjointUnion Ψ).Occurrence,
+      (Φ.disjointUnion Ψ).LinkReach selectCT o.val o'.val) :
+    ∀ s, rayInjectiveExecutionEntries hMGU (Φ.disjointUnion Ψ) selectCT s ↔ s = rootsStar p :=
+  test_vehicle_entries_eq_rootsStar_withCuts hMGU hwf hΦ hΨ hacyc o hconn
+
+/-- **`Φ ⊥^R Ψ`, counting classes** (thesis §69.4), when the union's dependency graph is acyclic
+and one star reaches every star: the one class's entry is the star of the conclusions' roots,
+which is `Roots(Φ ⊎ Ψ)`. The case `p.cuts = []` of
+`test_vehicle_orthogonalRootsClasses_of_connected_withCuts`. -/
+theorem test_vehicle_orthogonalRootsClasses_of_connected (hwf : p.WellFormed = true)
+    (_hcut : p.cuts = []) (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) (o : (Φ.disjointUnion Ψ).Occurrence)
+    (hconn : ∀ o' : (Φ.disjointUnion Ψ).Occurrence,
+      (Φ.disjointUnion Ψ).LinkReach selectCT o.val o'.val) :
+    OrthogonalRootsClasses hMGU selectCT Φ Ψ :=
+  test_vehicle_orthogonalRootsClasses_of_connected_withCuts hMGU hwf hΦ hΨ hacyc o hconn
+
+/-- **`Φ ⊥^1 Ψ`, counting classes.** -/
+theorem test_vehicle_orthogonalOneClasses_of_connected (hwf : p.WellFormed = true)
+    (hcut : p.cuts = []) (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) (o : (Φ.disjointUnion Ψ).Occurrence)
+    (hconn : ∀ o' : (Φ.disjointUnion Ψ).Occurrence,
+      (Φ.disjointUnion Ψ).LinkReach selectCT o.val o'.val) :
+    OrthogonalOneClasses selectCT Φ Ψ :=
+  let ⟨_, hN⟩ := test_vehicle_supportBelow hΦ hΨ
+  RawConstellation.singleClass_of_reach hN (test_vehicle_uniquePartners hwf hcut hΦ hΨ)
+    (RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hΦ hΨ))
+    (test_vehicle_treeComponent hacyc _) o hconn
+
+/-- **`Φ ⊥^R Ψ`, on sets of entries.** -/
+theorem test_vehicle_orthogonalRoots_of_connected (hwf : p.WellFormed = true)
+    (hcut : p.cuts = []) (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) (o : (Φ.disjointUnion Ψ).Occurrence)
+    (hconn : ∀ o' : (Φ.disjointUnion Ψ).Occurrence,
+      (Φ.disjointUnion Ψ).LinkReach selectCT o.val o'.val) :
+    OrthogonalRoots hMGU selectCT Φ Ψ :=
+  OrthogonalRootsClasses.orthogonalRoots hMGU selectCT
+    (test_vehicle_orthogonalRootsClasses_of_connected hMGU hwf hcut hΦ hΨ hacyc o hconn)
+
+/-- **`Φ ⊥^1 Ψ`, on sets of entries.** -/
+theorem test_vehicle_orthogonalOne_of_connected (hwf : p.WellFormed = true)
+    (hcut : p.cuts = []) (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) (o : (Φ.disjointUnion Ψ).Occurrence)
+    (hconn : ∀ o' : (Φ.disjointUnion Ψ).Occurrence,
+      (Φ.disjointUnion Ψ).LinkReach selectCT o.val o'.val) :
+    OrthogonalOne hMGU selectCT Φ Ψ :=
+  OrthogonalRoots.orthogonalOne hMGU selectCT
+    (test_vehicle_orthogonalRoots_of_connected hMGU hwf hcut hΦ hΨ hacyc o hconn)
+
+/-- **The behaviour of the vehicle contains the test and its execution**, for `⊥^fin` and `⊥^1`,
+on sets of entries and counting classes, when the union's dependency graph is acyclic and one star
+reaches every star: the test by `Φ ⊥ Ψ` and symmetry, its execution by Lemma 5.2's instance for
+tests (#204 on sets, #224 counting classes). -/
+theorem test_vehicle_mem_of_connected (hwf : p.WellFormed = true)
+    (hcut : p.cuts = []) (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) (o : (Φ.disjointUnion Ψ).Occurrence)
+    (hconn : ∀ o' : (Φ.disjointUnion Ψ).Occurrence,
+      (Φ.disjointUnion Ψ).LinkReach selectCT o.val o'.val) :
+    (∀ O ∈ [OrthogonalFin hMGU selectCT, OrthogonalOne hMGU selectCT,
+        OrthogonalFinClasses selectCT, OrthogonalOneClasses selectCT],
+      PreBehaviour.orthogonal O (fun Φ' => Φ' = Ψ) Φ ∧
+        PreBehaviour.orthogonal O (fun Φ' => Φ' = Ψ)
+          (rayInjectiveExecutionRaw hMGU Φ selectCT)) := by
+  have hfin := test_vehicle_orthogonalFin_of_acyclic hMGU hwf hcut hΦ hΨ hacyc
+  have hone := test_vehicle_orthogonalOne_of_connected hMGU hwf hcut hΦ hΨ hacyc o hconn
+  have hfinc := test_vehicle_orthogonalFinClasses_of_acyclic hwf hcut hΦ hΨ hacyc
+  have honec := test_vehicle_orthogonalOneClasses_of_connected hwf hcut hΦ hΨ hacyc o hconn
+  intro O hO
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hO
+  rcases hO with rfl | rfl | rfl | rfl <;> refine ⟨?_, ?_⟩ <;> rintro _ rfl
+  · exact (orthogonalFin_comm hMGU selectCT _ _).mp hfin
+  · exact (vehicle_test_orthogonalFin_iff hMGU hwf hcut hΦ hΨ).mp
+      ((orthogonalFin_comm hMGU selectCT _ _).mp hfin)
+  · exact (orthogonalOne_comm hMGU selectCT _ _).mp hone
+  · exact (vehicle_test_orthogonalOne_iff hMGU hwf hcut hΦ hΨ).mp
+      ((orthogonalOne_comm hMGU selectCT _ _).mp hone)
+  · exact (orthogonalFinClasses_comm selectCT _ _).mp hfinc
+  · exact (vehicle_test_orthogonalFinClasses_iff hMGU hwf hcut hΦ hΨ).mp
+      ((orthogonalFinClasses_comm selectCT _ _).mp hfinc)
+  · exact (orthogonalOneClasses_comm selectCT _ _).mp honec
+  · exact (vehicle_test_orthogonalOneClasses_iff hMGU hwf hcut hΦ hΨ).mp
+      ((orthogonalOneClasses_comm selectCT _ _).mp honec)
+
+/-- **ES2022 Cor 4.32's MIX side, counting classes, from the dependency graph**: when the
+union's dependency graph is acyclic and two stars do not reach each other, the union has at
+least two classes, so neither `Φ ⊥^1 Ψ` nor `Φ ⊥^R Ψ` counting classes; `Φ ⊥^fin Ψ` still holds
+(`test_vehicle_orthogonalFinClasses_of_acyclic`). -/
+theorem test_vehicle_not_orthogonalOneClasses_of_disconnected (hwf : p.WellFormed = true)
+    (hcut : p.cuts = []) (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) {o o' : (Φ.disjointUnion Ψ).Occurrence}
+    (hsep : ¬ (Φ.disjointUnion Ψ).LinkReach selectCT o.val o'.val) :
+    ¬ OrthogonalOneClasses selectCT Φ Ψ ∧ ¬ OrthogonalRootsClasses hMGU selectCT Φ Ψ := by
+  obtain ⟨_, hN⟩ := test_vehicle_supportBelow hΦ hΨ
+  have h := RawConstellation.not_singleClass_of_not_reach hN
+    (test_vehicle_uniquePartners hwf hcut hΦ hΨ)
+    (RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hΦ hΨ))
+    (test_vehicle_treeComponent hacyc _) hsep
+  exact ⟨h, fun ⟨_, _, d, hd, _⟩ => h ⟨d, hd⟩⟩
+
+/-- **The same on sets of entries**, when the structure has a conclusion: the class of the first
+conclusion's star has the root `p_{v₀}(X)` in its entry, and a class whose component does not
+contain that star has not. A component may contain no conclusion's star: switching a par
+detaches a premise's side, and the entry of such a component is the empty star. -/
+theorem test_vehicle_not_orthogonalOne_of_disconnected (hwf : p.WellFormed = true)
+    (hcut : p.cuts = []) (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ)
+    (hacyc : DependencyAcyclic (Φ.disjointUnion Ψ) selectCT) {o o' : (Φ.disjointUnion Ψ).Occurrence}
+    (hsep : ¬ (Φ.disjointUnion Ψ).LinkReach selectCT o.val o'.val) (hc : p.conclusions ≠ []) :
+    ¬ OrthogonalOne hMGU selectCT Φ Ψ ∧ ¬ OrthogonalRoots hMGU selectCT Φ Ψ := by
+  obtain ⟨-, atoms, hatoms, hΦL⟩ := test?_stars hΦ
+  have hΦL' : Φ = RawConstellation.ofList (testStars p choices atoms) := hΦL
+  subst hΦL'
+  obtain ⟨N, hN⟩ := test_vehicle_supportBelow hΦ hΨ
+  have hup : (testUnion p choices atoms Ψ).UniquePartners selectCT :=
+    test_vehicle_uniquePartners hwf hcut hΦ hΨ
+  have hlink : (testUnion p choices atoms Ψ).RenamingLinked selectCT :=
+    RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hΦ hΨ)
+  have htree : ∀ o : (testUnion p choices atoms Ψ).Occurrence,
+      (testUnion p choices atoms Ψ).TreeComponent selectCT N o.val :=
+    test_vehicle_treeComponent hacyc N
+  have h0 : 0 < p.conclusions.length := List.length_pos_iff.mpr hc
+  let m₀ := conclusionOcc (choices := choices) (atoms := atoms) (Ψ := Ψ) hcut h0
+  -- one of the two stars is not reached from the first conclusion's star
+  have hsep' : ∃ o'' : (testUnion p choices atoms Ψ).Occurrence,
+      ¬ (testUnion p choices atoms Ψ).LinkReach selectCT m₀.val o''.val := by
+    by_cases h₁ : (testUnion p choices atoms Ψ).LinkReach selectCT m₀.val o.val
+    · by_cases h₂ : (testUnion p choices atoms Ψ).LinkReach selectCT m₀.val o'.val
+      · exfalso
+        apply hsep
+        have e₁ := ((testUnion p choices atoms Ψ).componentClass_eq_iff hN hup hlink htree m₀
+          o).mpr h₁
+        have e₂ := ((testUnion p choices atoms Ψ).componentClass_eq_iff hN hup hlink htree m₀
+          o').mpr h₂
+        exact ((testUnion p choices atoms Ψ).componentClass_eq_iff hN hup hlink htree o o').mp
+          (e₁.symm.trans e₂)
+      · exact ⟨o', h₂⟩
+    · exact ⟨o, h₁⟩
+  obtain ⟨o'', ho''⟩ := hsep'
+  have hne := componentClass_entry_ne hMGU hwf hcut hΦ hatoms hΨ hN htree h0 ho''
+  have hone :
+      ¬ OrthogonalOne hMGU selectCT (RawConstellation.ofList (testStars p choices atoms)) Ψ := by
+    rintro ⟨s₀, hs₀⟩
+    exact hne (((hs₀ _).mp ⟨_, rfl⟩).trans ((hs₀ _).mp ⟨_, rfl⟩).symm)
+  exact ⟨hone, fun h => hone (OrthogonalRoots.orthogonalOne hMGU selectCT h)⟩
+
+
+/-- **The same with nothing assumed constructed**, for a well-typed structure (#222): for each
+switching, the test and the vehicle exist, and if their union's dependency graph is acyclic with
+one star reaching every star, its execution has exactly one entry, `[p_{v₁}(X), …, p_{vₙ}(X)]`. -/
+theorem test_vehicle_entries_eq_rootsStar_of_wellTyped (hwf : p.WellFormed = true)
+    (hcut : p.cuts = []) {label : Fin n → Formula} (hty : p.WellTyped label = true)
+    (hlen : choices.length = p.pars.length) :
+    ∃ Φ Ψ : RawConstellation signature, p.test? choices = some Φ ∧ p.testVehicle? = some Ψ ∧
+      (DependencyAcyclic (Φ.disjointUnion Ψ) selectCT → ∀ o : (Φ.disjointUnion Ψ).Occurrence,
+        (∀ o' : (Φ.disjointUnion Ψ).Occurrence,
+          (Φ.disjointUnion Ψ).LinkReach selectCT o.val o'.val) →
+            ∀ s, rayInjectiveExecutionEntries hMGU (Φ.disjointUnion Ψ) selectCT s ↔
+              s = rootsStar p) := by
+  obtain ⟨Φ, hΦ⟩ := Option.isSome_iff_exists.mp (test?_isSome hwf hty hlen)
+  obtain ⟨Ψ, hΨ⟩ := Option.isSome_iff_exists.mp (testVehicle?_isSome hwf hty)
+  exact ⟨Φ, Ψ, hΦ, hΨ, fun hacyc o hconn =>
+    test_vehicle_entries_eq_rootsStar hMGU hwf hcut hΦ hΨ hacyc o hconn⟩
+
+end Union
 
 end ProofStructure
 
