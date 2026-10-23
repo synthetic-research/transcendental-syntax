@@ -83,3 +83,4 @@ import TranscendentalSyntax.ProofStructureOrthogonality
 import TranscendentalSyntax.ProofStructureCoverage
 import TranscendentalSyntax.ProofStructurePerCut
 import TranscendentalSyntax.ProofStructureTensorPar
+import TranscendentalSyntax.ProofStructureAxiomCut
