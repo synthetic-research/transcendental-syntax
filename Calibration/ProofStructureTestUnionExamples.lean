@@ -1,4 +1,5 @@
 import Calibration.TestMembershipExamples
+import TranscendentalSyntax.CorrectionGraphs
 import TranscendentalSyntax.ProofStructureTestUnion
 
 /-!
@@ -28,6 +29,19 @@ and no other link, so all four positions are conclusions (`mix_test`, `mix_vehic
 - The first atom's star does not reach the third's (`mix_not_reach`).
 - So, by the general theorems, `⊥^fin` holds in both readings, and neither `⊥^1` nor `⊥^R` holds
   in either (`mix_orthogonality`).
+
+**A component with no conclusion** (#237's review). `nestedPars` is `⊢ (X ⅋ X⊥) ⅋ (Y ⅋ Y⊥)`:
+the axioms `(0, 1)` and `(3, 4)`, the pars `2 = 0 ⅋ 1` and `5 = 3 ⅋ 4`, and the par `6 = 2 ⅋ 5`
+(`nestedPars_facts`). The switching that keeps every left premise detaches `5`, with the par and
+the axiom above it.
+- Its correction graph is acyclic but not connected (`nestedPars_forest`,
+  `nestedPars_not_connected`). By #234's Lemma 4.28, so is the union's dependency graph.
+- The component through the conclusion's star has the entry `[p₆(X)]`, the star of the
+  conclusions' roots. Some other component contains no conclusion's star, and its entry is the
+  empty star: a switched par can detach a component with no conclusion. The two classes
+  differ, and so do their entries (`nestedPars_detached`).
+- So `⊥^fin` holds in both readings, and `⊥^1` in neither. The reading on sets uses the
+  conclusion `6`: two components with no conclusion would both have the empty star.
 
 Scope: the ray-injective reconstruction, under `hMGU` for entries.
 -/
@@ -368,5 +382,142 @@ theorem mix_orthogonality
       mix_acyclic, h1, h2, h3, h4⟩
 
 end Mix
+
+/-! ## A component that a switched par detaches -/
+
+section Detached
+
+/-- **`⊢ (X ⅋ X⊥) ⅋ (Y ⅋ Y⊥)`**: the axioms `(0, 1)` and `(3, 4)`, the pars `2 = 0 ⅋ 1` and
+`5 = 3 ⅋ 4`, and the par `6 = 2 ⅋ 5` below them. -/
+def nestedPars : ProofStructure 7 where
+  live := [0, 1, 2, 3, 4, 5, 6]
+  axioms := [(0, 1), (3, 4)]
+  tensors := []
+  pars := [⟨2, 0, 1⟩, ⟨5, 3, 4⟩, ⟨6, 2, 5⟩]
+  cuts := []
+
+/-- The labels `X`, `X⊥`, `X ⅋ X⊥`, `Y`, `Y⊥`, `Y ⅋ Y⊥` and `(X ⅋ X⊥) ⅋ (Y ⅋ Y⊥)`. -/
+def nestedParsLabel (v : Fin 7) : Formula :=
+  if v.val = 0 then .atom 0 else if v.val = 1 then .negAtom 0
+  else if v.val = 2 then .par (.atom 0) (.negAtom 0) else if v.val = 3 then .atom 1
+  else if v.val = 4 then .negAtom 1 else if v.val = 5 then .par (.atom 1) (.negAtom 1)
+  else .par (.par (.atom 0) (.negAtom 0)) (.par (.atom 1) (.negAtom 1))
+
+/-- **Well formed and typed, with the one conclusion `6`.** -/
+theorem nestedPars_facts :
+    nestedPars.WellFormed = true ∧ nestedPars.WellTyped nestedParsLabel = true ∧
+      nestedPars.conclusions = [6] := by
+  decide
+
+/-- The switching that keeps every par's left premise: the par `6` keeps `2` and detaches `5`,
+with the par `5` and the axiom `(3, 4)` above it. -/
+def leftChoices : List Bool := [false, false, false]
+
+/-- **Its correction graph is acyclic**, by the library's check. -/
+theorem nestedPars_forest : (nestedPars.switching leftChoices).forest = true := by decide
+
+/-- **But not connected**: `5` and what lies above it are cut off from `6`. -/
+theorem nestedPars_not_connected : (nestedPars.switching leftChoices).connected = false := by
+  decide
+
+/-- A star with no ray is the empty star. -/
+private theorem star_eq_empty {s : RawStar signature} (h : s.1 = 0) : s = ⟨0, Fin.elim0⟩ := by
+  obtain ⟨c, f⟩ := s
+  change c = 0 at h
+  subst h
+  congr
+  funext k
+  exact k.elim0
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **A switched par detaches a component with no conclusion** (#237's review). For the switching
+that keeps every left premise, the union of `nestedPars`'s test and vehicle is acyclic but not
+connected, by #234's Lemma 4.28 and the checks above. Its component through the conclusion's
+star has the star of the conclusions' roots, `[p₆(X)]`, as its entry
+(`componentClass_entry_rootsStar`). Some other component contains no conclusion's star, so its
+entry is the empty star (`componentClass_entry`). The two classes differ, and so do their
+entries (`componentClass_entry_ne`, which needs the conclusion). So `⊥^fin` holds in both
+readings, and `⊥^1` in neither. -/
+theorem nestedPars_detached :
+    ∃ R V : RawConstellation signature, nestedPars.test? leftChoices = some R ∧
+      nestedPars.testVehicle? = some V ∧
+      DependencyAcyclic (R.disjointUnion V) selectCT ∧
+      ¬ (R.disjointUnion V).LinkConnected selectCT ∧
+      (∃ d₁ d₂ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (R.disjointUnion V)) selectCT,
+        d₁ ≠ d₂ ∧ rayInjectiveExecution hMGU d₁ = rootsStar nestedPars ∧
+          rayInjectiveExecution hMGU d₂ = Quotient.mk _ ⟨0, Fin.elim0⟩) ∧
+      OrthogonalFinClasses selectCT R V ∧ OrthogonalFin hMGU selectCT R V ∧
+      ¬ OrthogonalOneClasses selectCT R V ∧ ¬ OrthogonalOne hMGU selectCT R V := by
+  obtain ⟨hwf, hty, hconc⟩ := nestedPars_facts
+  have hcut : nestedPars.cuts = [] := rfl
+  obtain ⟨R, hR⟩ := Option.isSome_iff_exists.mp
+    (test?_isSome hwf hty (choices := leftChoices) rfl)
+  obtain ⟨V, hV⟩ := Option.isSome_iff_exists.mp (testVehicle?_isSome hwf hty)
+  have hacyc : DependencyAcyclic (R.disjointUnion V) selectCT :=
+    (dependencyAcyclic_iff_forest hwf hcut hR hV).mpr nestedPars_forest
+  have hdisc : ¬ (R.disjointUnion V).LinkConnected selectCT := fun h => by
+    have hc := (linkConnected_iff_connected hwf hcut hR hV).mp h
+    rw [nestedPars_not_connected] at hc
+    exact absurd hc (by decide)
+  have hpair : ∃ o o' : (R.disjointUnion V).Occurrence,
+      ¬ (R.disjointUnion V).LinkReach selectCT o.val o'.val :=
+    Classical.byContradiction fun hno => hdisc fun i j hi hj =>
+      Classical.byContradiction fun hr => hno ⟨⟨i, hi⟩, ⟨j, hj⟩, hr⟩
+  obtain ⟨o, o', hsep⟩ := hpair
+  have hcne : nestedPars.conclusions ≠ [] := by rw [hconc]; exact List.cons_ne_nil _ _
+  have hfin := test_vehicle_orthogonalFinClasses_of_acyclic hwf hcut hR hV hacyc
+  have hfin' := test_vehicle_orthogonalFin_of_acyclic hMGU hwf hcut hR hV hacyc
+  have hone := (test_vehicle_not_orthogonalOneClasses_of_disconnected hMGU hwf hcut hR hV hacyc
+    hsep).1
+  have hone' := (test_vehicle_not_orthogonalOne_of_disconnected hMGU hwf hcut hR hV hacyc hsep
+    hcne).1
+  obtain ⟨-, atoms, hatoms, hRL⟩ := test?_stars hR
+  have hRL' : R = RawConstellation.ofList (testStars nestedPars leftChoices atoms) := hRL
+  subst hRL'
+  obtain ⟨N, hN⟩ := test_vehicle_supportBelow hR hV
+  have hup : (testUnion nestedPars leftChoices atoms V).UniquePartners selectCT :=
+    test_vehicle_uniquePartners hwf hcut hR hV
+  have hlink : (testUnion nestedPars leftChoices atoms V).RenamingLinked selectCT :=
+    RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hR hV)
+  have htree : ∀ o : (testUnion nestedPars leftChoices atoms V).Occurrence,
+      (testUnion nestedPars leftChoices atoms V).TreeComponent selectCT N o.val :=
+    test_vehicle_treeComponent hacyc N
+  have h0 : 0 < nestedPars.conclusions.length := by rw [hconc]; decide
+  let m₀ := conclusionOcc (choices := leftChoices) (atoms := atoms) (Ψ := V) hcut h0
+  -- a star that the conclusion's star does not reach
+  have hsep' : ∃ o'' : (testUnion nestedPars leftChoices atoms V).Occurrence,
+      ¬ (testUnion nestedPars leftChoices atoms V).LinkReach selectCT m₀.val o''.val := by
+    by_cases h₁ : (testUnion nestedPars leftChoices atoms V).LinkReach selectCT m₀.val o.val
+    · by_cases h₂ : (testUnion nestedPars leftChoices atoms V).LinkReach selectCT m₀.val o'.val
+      · exact absurd (h₁.symm.trans h₂) hsep
+      · exact ⟨o', h₂⟩
+    · exact ⟨o, h₁⟩
+  obtain ⟨o'', ho''⟩ := hsep'
+  refine ⟨_, V, hR, hV, hacyc, hdisc, ⟨(testUnion nestedPars leftChoices atoms V).componentClass
+      hN hup hlink m₀, (testUnion nestedPars leftChoices atoms V).componentClass hN hup hlink o'',
+      fun h => componentClass_entry_ne hMGU hwf hcut hR hatoms hV hN htree h0 ho''
+        (congrArg (rayInjectiveExecution hMGU) h), ?_, ?_⟩, hfin, hfin', hone, hone'⟩
+  · refine componentClass_entry_rootsStar hMGU hwf hcut hR hatoms hV hN m₀ fun i hi => ?_
+    have hi0 : i = 0 := by
+      rw [hconc] at hi
+      simp only [List.length_cons, List.length_nil] at hi
+      omega
+    subst hi0
+    exact (testUnion nestedPars leftChoices atoms V).self_mem_component hN m₀.property
+  · obtain ⟨hentry, hfree, -⟩ := componentClass_entry hMGU hwf hcut hR hatoms hV hN o''
+    rw [hentry]
+    congr 1
+    apply star_eq_empty
+    refine Nat.eq_zero_of_not_pos fun hpos => ?_
+    obtain ⟨i, hi, hmem, -⟩ := hfree ⟨0, hpos⟩
+    have hi0 : i = 0 := by
+      rw [hconc] at hi
+      simp only [List.length_cons, List.length_nil] at hi
+      omega
+    subst hi0
+    exact ho'' ((testUnion nestedPars leftChoices atoms V).mem_component.mp hmem).2.2.symm
+
+end Detached
 
 end TranscendentalSyntax.MLL.ProofStructureTestUnionExamples

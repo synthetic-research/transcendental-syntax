@@ -25,6 +25,13 @@ those theorems are kept.
     (`figure29_orthogonalFinClasses_iff`). The root `p₃(X)` lies in the cycle's component
     (`six_mem_component`), so `⊥^fin` on sets of entries fails too
     (`figure29_cycle_not_orthogonalFin`).
+- **Two parallel links** (#238's review). In `[+a(X), +b(X)] + [−a(X), −b(X)]` with
+  `{±a, ±b}` (`Φpar`), the two stars are joined twice, by `+a(X)` to `−a(X)` and by `+b(X)`
+  to `−b(X)` (`par_parallel`). #202's conditions hold (`par_supportBelow`,
+  `par_uniquePartners`, `par_renamingLinked`), and the two links form a closed walk of
+  length two that does not go back (`par_walk`), with no loop. So an edge of the component's
+  diagram lies on a cycle (`par_onCycle`), and `Φpar` lies in infinitely many classes
+  (`par_not_finiteClasses`): the bridge counts parallel edges as a cycle.
 
 Scope: the ray-injective reconstruction of ES2022's execution, the entries under `hMGU`.
 Unique partners for a test beside its vehicle are checked here for Figure 29 only; for
@@ -293,5 +300,198 @@ theorem figure29_cycle_not_orthogonalFin : ¬ OrthogonalFin hMGU selectCT test29
     ⟨6, six_mem_component, rayAt29 6 conclusionStar29 rfl 1 (by decide), root_unselected⟩
 
 end Figure29
+
+/-! ## Two parallel links -/
+
+section Parallel
+
+open PreExecutionCounterexample
+
+/-- `[−a(X), −b(X)]`. -/
+def starNegAB : Star σ 2 := fun j => if j.val = 0 then colA false (.var 0) else colB false (.var 0)
+
+/-- `Φ = [+a(X), +b(X)] + [−a(X), −b(X)]`: two stars, which `+a(X)` to `−a(X)` and `+b(X)` to
+`−b(X)` join twice. -/
+def Φpar : RawConstellation σ := fun i =>
+  if i = 0 then some ⟨2, starAB⟩ else if i = 1 then some ⟨2, starNegAB⟩ else none
+
+/-- The colours `a` and `b`, with either polarity. -/
+abbrev Sab : Bool → Nat → Prop := fun _ f => f = 2 ∨ f = 3
+
+/-- The rays of `Φpar`, by star and position. -/
+def parRay : Nat → Nat → Term σ
+  | 0, 0 => colA true (.var 0)
+  | 0, _ => colB true (.var 0)
+  | _, 0 => colA false (.var 0)
+  | _, _ => colB false (.var 0)
+
+/-- **Every ray of `Φpar`, by star and position.** -/
+theorem par_ray_cases {i : Nat} (r : IndexedRay Φpar i) :
+    (i = 0 ∨ i = 1) ∧ r.index.val < 2 ∧ r.value = parRay i r.index.val := by
+  have hlt := r.index.isLt
+  by_cases h0 : i = 0
+  · subst i
+    have hs : Φpar 0 = some ⟨2, starAB⟩ := rfl
+    have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+    have hb : r.index.val < 2 := by omega
+    let s : IndexedRay Φpar 0 :=
+      { count := 2, star := starAB, found := hs, index := ⟨r.index.val, hb⟩ }
+    refine ⟨.inl rfl, hb, ?_⟩
+    rw [IndexedRay.value_eq_of_position r s rfl]
+    change starAB ⟨r.index.val, hb⟩ = _
+    rcases (by omega : r.index.val = 0 ∨ r.index.val = 1) with h | h <;>
+      simp only [starAB, h] <;> rfl
+  · by_cases h1 : i = 1
+    · subst i
+      have hs : Φpar 1 = some ⟨2, starNegAB⟩ := rfl
+      have hc : r.count = 2 := congrArg Sigma.fst (Option.some.inj (r.found.symm.trans hs))
+      have hb : r.index.val < 2 := by omega
+      let s : IndexedRay Φpar 1 :=
+        { count := 2, star := starNegAB, found := hs, index := ⟨r.index.val, hb⟩ }
+      refine ⟨.inr rfl, hb, ?_⟩
+      rw [IndexedRay.value_eq_of_position r s rfl]
+      change starNegAB ⟨r.index.val, hb⟩ = _
+      rcases (by omega : r.index.val = 0 ∨ r.index.val = 1) with h | h <;>
+        simp only [starNegAB, h] <;> rfl
+    · have hn : Φpar i = none := by simp [Φpar, h0, h1]
+      have hf := r.found
+      rw [hn] at hf
+      cases hf
+
+/-- **`Φpar` has bounded support**: its stars are at `0` and `1`. -/
+theorem par_supportBelow : Φpar.SupportBelow 2 := by
+  intro i hi
+  by_cases h : i < 2
+  · exact h
+  · have hn : Φpar i = none := by simp [Φpar, show i ≠ 0 by omega, show i ≠ 1 by omega]
+    rw [hn] at hi
+    cases hi
+
+/-- The head of a term, if any. -/
+private def parHeadOf : Term σ → Option (Head σ)
+  | .var _ => none
+  | .app h _ => some h
+
+/-- **Dual rays have opposite polarities of one colour at their heads.** -/
+private theorem par_dual_heads {p q : Bool} {k k' : Nat} {hk : σ.colourable k}
+    {hk' : σ.colourable k'} {f : Fin (Head.arity (Head.colour p k hk : Head σ)) → Term σ}
+    {g : Fin (Head.arity (Head.colour q k' hk' : Head σ)) → Term σ}
+    (h : Dual Sab (.app (.colour p k hk) f) (.app (.colour q k' hk') g)) : p = !q ∧ k = k' := by
+  obtain ⟨-, -, θ, hθ⟩ := h
+  have hh := congrArg parHeadOf hθ
+  change some (Head.colour p k hk) = some (Head.colour (!q) k' hk') at hh
+  injection hh with hh
+  injection hh with hp hk
+  exact ⟨hp, hk⟩
+
+/-- The partner of a ray of `Φpar`: the ray of its colour on the other star. -/
+def parPartner : Nat → Nat → Nat × Nat
+  | 0, n => (1, n)
+  | _, n => (0, n)
+
+/-- **Two rays of `Φpar` are linked exactly as partners**: a link needs opposite polarities of
+one colour. -/
+theorem par_dual {i j : Nat} (r : IndexedRay Φpar i) (s : IndexedRay Φpar j)
+    (hd : Dual Sab r.value s.value) : parPartner i r.index.val = (j, s.index.val) := by
+  obtain ⟨hi, hn, hr⟩ := par_ray_cases r
+  obtain ⟨hj, hm, hs⟩ := par_ray_cases s
+  rw [hr, hs] at hd
+  rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
+    rcases (by omega : r.index.val = 0 ∨ r.index.val = 1) with hn' | hn' <;>
+    rcases (by omega : s.index.val = 0 ∨ s.index.val = 1) with hm' | hm' <;>
+    rw [hn', hm'] at hd <;> rw [hn', hm'] <;>
+    first
+      | rfl
+      | exact absurd (par_dual_heads hd).1 (by decide)
+      | exact absurd (par_dual_heads hd).2 (by decide)
+
+/-- `+a(X)`. -/
+def parPosA : IndexedRay Φpar 0 := { count := 2, star := starAB, found := rfl, index := 0 }
+
+/-- `+b(X)`. -/
+def parPosB : IndexedRay Φpar 0 := { count := 2, star := starAB, found := rfl, index := 1 }
+
+/-- `−a(X)`. -/
+def parNegA : IndexedRay Φpar 1 := { count := 2, star := starNegAB, found := rfl, index := 0 }
+
+/-- `−b(X)`. -/
+def parNegB : IndexedRay Φpar 1 := { count := 2, star := starNegAB, found := rfl, index := 1 }
+
+/-- `±a(X)` and `∓a(X)` are dual. -/
+private theorem par_dual_a (p : Bool) : Dual Sab (colA p (.var 0)) (colA (!p) (.var 0)) := by
+  cases p <;> exact ⟨Or.inl (Or.inl rfl), Or.inl (Or.inl rfl), fun _ => .var 0, rfl⟩
+
+/-- `±b(X)` and `∓b(X)` are dual. -/
+private theorem par_dual_b (p : Bool) : Dual Sab (colB p (.var 0)) (colB (!p) (.var 0)) := by
+  cases p <;> exact ⟨Or.inl (Or.inr rfl), Or.inl (Or.inr rfl), fun _ => .var 0, rfl⟩
+
+/-- **Every ray has one partner.** -/
+theorem par_uniquePartners : Φpar.UniquePartners Sab := by
+  intro i r _
+  have hex : ∃ (j : Nat) (s : IndexedRay Φpar j), Dual Sab r.value s.value := by
+    obtain ⟨hi, hn, hr⟩ := par_ray_cases r
+    rw [hr]
+    rcases hi with rfl | rfl <;>
+      rcases (by omega : r.index.val = 0 ∨ r.index.val = 1) with hn' | hn' <;> rw [hn']
+    · exact ⟨1, parNegA, par_dual_a true⟩
+    · exact ⟨1, parNegB, par_dual_b true⟩
+    · exact ⟨0, parPosA, par_dual_a false⟩
+    · exact ⟨0, parPosB, par_dual_b false⟩
+  obtain ⟨j, s, hd⟩ := hex
+  refine ⟨j, s, hd, fun j' s' hd' => ?_⟩
+  have h := (par_dual r s hd).symm.trans (par_dual r s' hd')
+  exact ⟨(congrArg Prod.fst h).symm, (congrArg Prod.snd h).symm⟩
+
+/-- Erasing colours, a ray of `Φpar` depends only on its position. -/
+private theorem par_underlying (i n : Nat) :
+    Term.underlying (parRay i n) = Term.underlying (parRay 0 n) := by
+  cases i <;> cases n <;> rfl
+
+/-- **The links only rename**: linked rays erase to one term. -/
+theorem par_renamingLinked : Φpar.RenamingLinked Sab := by
+  intro i j s s' hd
+  refine ⟨VariablePermutation.identity, ?_⟩
+  have hpos := congrArg Prod.snd (par_dual s s' hd)
+  have hp : s'.index.val = s.index.val := by
+    obtain ⟨hi, -, -⟩ := par_ray_cases s
+    rcases hi with rfl | rfl <;> exact hpos.symm
+  rw [(par_ray_cases s').2.2, (par_ray_cases s).2.2, hp, par_underlying j, par_underlying i]
+  exact (Term.rename_id _).symm
+
+/-- The link `+a(X)` to `−a(X)`. -/
+def parLinkA : DependencyEdge Φpar Sab :=
+  { source := 0, target := 1, left := parPosA, right := parNegA, dual := par_dual_a true }
+
+/-- The link `+b(X)` to `−b(X)`. -/
+def parLinkB : DependencyEdge Φpar Sab :=
+  { source := 0, target := 1, left := parPosB, right := parNegB, dual := par_dual_b true }
+
+/-- **The two links are parallel**: both join the star `0` to the star `1`, by different rays. -/
+theorem par_parallel : parLinkA.source = parLinkB.source ∧ parLinkA.target = parLinkB.target ∧
+    parLinkA.left.index.val ≠ parLinkB.left.index.val :=
+  ⟨rfl, rfl, by decide⟩
+
+/-- **A closed walk of length two**: along `+a(X)` to `−a(X)`, then back along `−b(X)` to
+`+b(X)`. It does not go back, since it leaves the star `1` by another ray than it arrived by. -/
+theorem par_walk :
+    DependencyWalk (⟨parLinkA, false⟩ : DependencyDart Φpar Sab) ⟨parLinkB, true⟩ :=
+  .cons (u := ⟨parLinkB, true⟩) rfl (fun h => absurd h.2.1 (by decide)) (.single _)
+
+/-- **So the dependency graph is not acyclic**, although it has no loop. -/
+theorem par_not_acyclic : ¬ DependencyAcyclic Φpar Sab :=
+  fun h => h _ _ par_walk rfl
+
+/-- **An edge of the component's diagram lies on a cycle** (#238's bridge): the two parallel
+edges of the diagram that has both stars once. -/
+theorem par_onCycle :
+    ∃ e, (Φpar.componentGraph 2 0 par_supportBelow par_uniquePartners).OnCycle e :=
+  Φpar.exists_onCycle_of_closedWalk par_supportBelow par_uniquePartners par_walk rfl
+
+/-- **So `Φpar` lies in infinitely many classes**, from its dependency graph alone. -/
+theorem par_not_finiteClasses : ¬ Φpar.FiniteClasses Sab :=
+  Φpar.not_finiteClasses_of_closedWalk par_supportBelow par_uniquePartners par_renamingLinked
+    par_walk rfl
+
+end Parallel
 
 end TranscendentalSyntax.SourceStellar.DependencyCyclesExamples

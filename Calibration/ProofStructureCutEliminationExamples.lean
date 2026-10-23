@@ -36,6 +36,12 @@ numbering of positions (position `0` is unused), as in `ProofStructureExamples`.
   the empty reduction does not ask; a well-formed structure has no two equal axiom stars.
   Thm 4.19 then gives one entry, the star (`repeatedAxiom_cutElimination`): the equality
   is of sets of entries, as `starEntries` reads them.
+- **Two classes behind that one entry** (#235's review). The content has no link for `{±c}`
+  (`repeatedContent_unlinked`), so by #179's census its classes are its occurrences: exactly
+  two, the one-vertex diagrams on the star's two occurrences, which differ
+  (`repeated_classes`). Both have the entry `[+c.p₀(X), +c.p₁(X)]` (`repeated_entry`). So
+  counting classes the execution has two, while as a set it has one entry
+  (`repeated_two_classes_one_entry`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, as sets of
 entries.
@@ -235,5 +241,89 @@ theorem repeatedAxiom_cutElimination :
     · rw [List.mem_singleton.mp ha]
   · rintro rfl
     exact ⟨_, List.mem_cons_self, rfl⟩
+
+/-! ## Two classes behind the one entry -/
+
+/-- `repeatedAxiom`'s content: the star `[+c.p₀(X), +c.p₁(X)]` twice, beside no cut. -/
+abbrev repeatedContent : RawConstellation signature :=
+  (RawConstellation.ofList [repeatedStar, repeatedStar]).disjointUnion (RawConstellation.ofList [])
+
+/-- **It has no link for `{±c}`**: its rays are positive `c`-rays (#214's lemma). -/
+theorem repeatedContent_unlinked : DependencyEdge repeatedContent selectC → False :=
+  no_dependencyEdge_of_cuts_nil rfl repeatedAxiom_computationalContent
+
+/-- **Its stars are at `0` and `2`**: the vehicle's two occurrences, at even indices. -/
+theorem repeatedContent_occ {i : Nat} (h : (repeatedContent i).isSome) : i = 0 ∨ i = 2 := by
+  unfold repeatedContent RawConstellation.disjointUnion RawConstellation.ofList at h
+  split at h
+  · have hlt : i / 2 < [repeatedStar, repeatedStar].length := by
+      by_cases hl : i / 2 < [repeatedStar, repeatedStar].length
+      · exact hl
+      · rw [List.getElem?_eq_none (Nat.le_of_not_lt hl)] at h
+        cases h
+    simp only [List.length_cons, List.length_nil] at hlt
+    omega
+  · rw [List.getElem?_eq_none (by simp)] at h
+    cases h
+
+/-- The first occurrence of the star. -/
+def repeatedOcc₀ : repeatedContent.Occurrence := ⟨0, rfl⟩
+
+/-- The second occurrence of the star. -/
+def repeatedOcc₁ : repeatedContent.Occurrence := ⟨2, rfl⟩
+
+/-- The class of the one-vertex diagram on an occurrence (#179). -/
+noncomputable def repeatedClass (o : repeatedContent.Occurrence) :
+    RayInjectiveCorrectSaturatedDiagram (quotientOfRaw repeatedContent) selectC :=
+  RayInjectiveCorrectSaturatedDiagram.single repeatedContent_unlinked o
+
+/-- **Exactly two classes**, by #179's census of an unlinked constellation: every class is the
+diagram on one of the two occurrences, and the two differ. -/
+theorem repeated_classes :
+    (∀ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw repeatedContent) selectC,
+      d = repeatedClass repeatedOcc₀ ∨ d = repeatedClass repeatedOcc₁) ∧
+    repeatedClass repeatedOcc₀ ≠ repeatedClass repeatedOcc₁ := by
+  refine ⟨fun d => ?_, fun h => ?_⟩
+  · have hl := (unlinkedCensus repeatedContent_unlinked).leftInv d
+    rcases repeatedContent_occ ((unlinkedCensus repeatedContent_unlinked).forward d).property
+      with h0 | h2
+    · left
+      rw [← hl]
+      exact congrArg (RayInjectiveCorrectSaturatedDiagram.single repeatedContent_unlinked)
+        (Subtype.ext h0)
+    · right
+      rw [← hl]
+      exact congrArg (RayInjectiveCorrectSaturatedDiagram.single repeatedContent_unlinked)
+        (Subtype.ext h2)
+  · have h' := congrArg (fun d => ((unlinkedCensus repeatedContent_unlinked).forward d).val) h
+    simp only [repeatedClass] at h'
+    rw [show (unlinkedCensus repeatedContent_unlinked).forward
+          (RayInjectiveCorrectSaturatedDiagram.single repeatedContent_unlinked repeatedOcc₀) =
+          repeatedOcc₀ from (unlinkedCensus repeatedContent_unlinked).rightInv _,
+      show (unlinkedCensus repeatedContent_unlinked).forward
+          (RayInjectiveCorrectSaturatedDiagram.single repeatedContent_unlinked repeatedOcc₁) =
+          repeatedOcc₁ from (unlinkedCensus repeatedContent_unlinked).rightInv _] at h'
+    exact absurd h' (by decide)
+
+/-- **Both classes have the entry `[+c.p₀(X), +c.p₁(X)]`**: each is the star at its
+occurrence. -/
+theorem repeated_entry (o : repeatedContent.Occurrence) :
+    rayInjectiveExecution hMGU (repeatedClass o) = Quotient.mk _ repeatedStar := by
+  rw [repeatedClass, rayInjectiveExecution_single hMGU repeatedContent_unlinked o]
+  obtain ⟨i, hi⟩ := o
+  rcases repeatedContent_occ hi with rfl | rfl <;>
+    exact congrArg _ (Option.get_of_mem hi rfl)
+
+/-- **Two classes, one entry** (#235's review): the content has exactly two correct saturated
+classes, which differ, and both have the entry `[+c.p₀(X), +c.p₁(X)]`. So counting classes
+`|Ex| = 2`, while the set of entries, `repeatedAxiom_cutElimination`'s, has one element: the
+set reading collapses the two classes. -/
+theorem repeated_two_classes_one_entry :
+    (∃ d₁ d₂ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw repeatedContent) selectC,
+      d₁ ≠ d₂ ∧ ∀ d, d = d₁ ∨ d = d₂) ∧
+    ∀ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw repeatedContent) selectC,
+      rayInjectiveExecution hMGU d = Quotient.mk _ repeatedStar := by
+  refine ⟨⟨_, _, repeated_classes.2, repeated_classes.1⟩, fun d => ?_⟩
+  rcases repeated_classes.1 d with rfl | rfl <;> exact repeated_entry hMGU _
 
 end TranscendentalSyntax.MLL.ProofStructureCutEliminationExamples
