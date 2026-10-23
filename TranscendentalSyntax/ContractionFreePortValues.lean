@@ -16,7 +16,12 @@ supply to that re-scoped raw ray. It is deliberately distinct from:
 * the equivalence/quotient of the resulting execution stars.
 
 The possibility of fresh residual substitutions modifying the newly
-embedded old codes is central to the remaining A2 proof obligation.
+embedded old codes was central to Track A2's proof obligation. #139 took the
+step theorem from #68 by parts (`ContractionActualisation`, thesis §49.37):
+the outputs before and after the step are mutual instances, given the
+supplied principal solutions.
+
+Evidence: Lean-checked.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

@@ -186,6 +186,7 @@ Calibration.SpaceToSpacePair	C
 Calibration.SplittingExamples	C
 Calibration.StageTwoResidual	C
 Calibration.TemplateSimpleCensus	C
+Calibration.TestMembershipExamples	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TreeComponentsExamples	C
 Calibration.PartialExecutionTreesExamples	C
