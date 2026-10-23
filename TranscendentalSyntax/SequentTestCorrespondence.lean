@@ -1,5 +1,5 @@
+import TranscendentalSyntax.ConstellationLists
 import TranscendentalSyntax.ExecutionHeadRenaming
-import TranscendentalSyntax.ProofStructureAxiomCut
 import TranscendentalSyntax.ProofStructureTestNormalisation
 import TranscendentalSyntax.SequentTests
 

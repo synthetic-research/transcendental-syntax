@@ -378,43 +378,6 @@ theorem parentIter_succ' (p : ProofStructure n) (k : Nat) (v : Fin n) :
       obtain ⟨w', b⟩ := wb
       exact parentIter_succ_of_parent? h 0
 
-/-- A position found by `parent?` is the premise of a tensor or par link, on the side found. -/
-private theorem premise_of_parent? {p : ProofStructure n} {v w : Fin n} {b : Branch}
-    (h : p.parent? v = some (w, b)) : ∃ l ∈ p.tensors ++ p.pars, l.premise b = v := by
-  unfold parent? at h
-  cases hf : (p.tensors ++ p.pars).find? (fun l => l.left == v || l.right == v) with
-  | none => simp [hf] at h
-  | some l =>
-      simp only [hf, Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨-, hb⟩ := h
-      refine ⟨l, List.mem_of_find?_eq_some hf, ?_⟩
-      have hp := List.find?_some hf
-      by_cases hl : l.left = v
-      · simp only [hl, beq_self_eq_true, ite_true] at hb
-        subst hb
-        exact hl
-      · have hr : l.right = v := by simpa [hl] using hp
-        have hlb : (l.left == v) = false := by simpa using hl
-        simp only [hlb, Bool.false_eq_true, ite_false] at hb
-        subst hb
-        exact hr
-
-/-- What `List.mapM` returns in `Option` has an entry for every element. -/
-private theorem exists_of_mapM_eq_some' {α β : Type} {f : α → Option β} :
-    ∀ {L : List α} {L' : List β}, L.mapM f = some L' → ∀ a ∈ L, ∃ b, f a = some b
-  | [], _, _, a, ha => absurd ha (List.not_mem_nil)
-  | x :: xs, L', h, a, ha => by
-      rw [List.mapM_cons] at h
-      cases hx : f x with
-      | none => simp [hx] at h
-      | some bx =>
-          cases hxs : xs.mapM f with
-          | none => simp [hx, hxs] at h
-          | some bxs =>
-              rcases List.mem_cons.mp ha with rfl | ha'
-              · exact ⟨bx, hx⟩
-              · exact exists_of_mapM_eq_some' hxs a ha'
-
 /-- A map that is injective on a list without duplicates gives a list without duplicates. -/
 private theorem nodup_map_of_inj {α β : Type} {f : α → β} :
     ∀ {l : List α}, l.Nodup → (∀ a ∈ l, ∀ b ∈ l, f a = f b → a = b) → (l.map f).Nodup
@@ -537,7 +500,7 @@ theorem parentIter_ne_self (hwf : p.WellFormed = true)
         simp at h1
     | some wb =>
         obtain ⟨w, b⟩ := wb
-        obtain ⟨l, hl, hlb⟩ := premise_of_parent? hpx
+        obtain ⟨l, hl, -, hlb⟩ := parent?_eq_some hpx
         have hlive : x ∈ p.live := by
           have := ((wellFormed_iff p).mp hwf).2.2.1 l hl
           cases b
@@ -813,7 +776,7 @@ theorem test?_address {choices : List Bool} {Φ : RawConstellation signature}
     refine List.mem_flatMap.mpr ⟨e, he, ?_⟩
     simp only [Bool.or_eq_true, beq_iff_eq] at hea
     rcases hea with h | h <;> simp [h]
-  obtain ⟨st, hst⟩ := exists_of_mapM_eq_some' hatoms a hmem
+  obtain ⟨st, hst⟩ := List.mapM_some_of_mem hatoms hmem
   unfold atomTestStar? at hst
   cases hadd : p.address? a with
   | none => simp [hadd] at hst

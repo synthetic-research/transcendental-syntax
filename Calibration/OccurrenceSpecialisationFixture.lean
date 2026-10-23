@@ -2,7 +2,7 @@ import TranscendentalSyntax.ContractionConstellation
 import TranscendentalSyntax.ScopedReification
 
 /-!
-# Concrete two-occurrence source-template specialization experiment
+# Concrete two-occurrence source-template specialisation fixture
 
 Both diagram occurrences begin with the SAME source RawStar containing
 the variable ray X. Two independent occurrence-scoped substitutions
@@ -16,7 +16,7 @@ to published Theorem 2.25. The substitution here is arbitrary,
 not asserted to be a selected-edge principal unifier.
 -/
 
-namespace TranscendentalSyntax.SourceStellar.Paper2022OccurrenceExperiment
+namespace TranscendentalSyntax.SourceStellar.OccurrenceSpecialisationFixture
 
 private def σ : Signature where
   arity := fun _ => 0
@@ -116,4 +116,4 @@ theorem paper_cannot_host_first_value_at_old_position :
       _ = Term.app (.plain 0) Fin.elim0 := first_substitutedRay
   cases heq
 
-end TranscendentalSyntax.SourceStellar.Paper2022OccurrenceExperiment
+end TranscendentalSyntax.SourceStellar.OccurrenceSpecialisationFixture

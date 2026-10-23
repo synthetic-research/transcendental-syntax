@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ContractionVariableForm
-import Calibration.Paper2022TwoStepRepeatedFixture
+import Calibration.TwoStepRepeatedFixture
 
 /-!
 # Bare-variable free rays survive contraction: a calibration

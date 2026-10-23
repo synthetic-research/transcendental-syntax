@@ -34,6 +34,11 @@ module proves the case where no ray of `Φ′` has a colour in `B`
   `Ex_A(Ex_B(Φ) ⊎ Φ′)` too (`rayInjectiveExecutionEntries_stages_disjointUnion`).
 - **The entries of a union** with no link across are those of its two sides
   (`rayInjectiveExecutionEntries_disjointUnion`).
+- **Unions of selections.** A colour selected by `A ∪ B` is selected by one of them
+  (`hasSelectedColour_or`). With no ray for `B`, adding `B` to a selection changes no
+  link (`RawConstellation.NoSelectedRay.sameLinks_or`). A union of constellations with
+  no ray for `B` has none (`RawConstellation.NoSelectedRay.disjointUnion`). These were
+  moved here from `ProofStructureAxiomCut` (#212), next to `NoSelectedRay`.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, in
 #184's fragment (objective `Φ` and `Φ′`, disjoint selections closed under `op`),
@@ -394,5 +399,65 @@ theorem rayInjectiveExecutionEntries_stages_disjointUnion (hobj : Φ.Objective)
       (hren.disjointUnion h') (hnorm.disjointUnion h'))
 
 end Lemma
+
+/-! ## Selections -/
+
+section Selections
+
+variable {A B : Bool → Nat → Prop}
+
+/-- **A colour selected by a union of selections** is selected by one of them. -/
+theorem hasSelectedColour_or :
+    ∀ {t : Term σ}, HasSelectedColour (fun p f => A p f ∨ B p f) t ↔
+      HasSelectedColour A t ∨ HasSelectedColour B t
+  | .var _ => ⟨fun h => h.elim, fun h => h.elim (fun h => h) (fun h => h)⟩
+  | .app (.plain _) args => by
+      change (∃ i, HasSelectedColour (fun p f => A p f ∨ B p f) (args i)) ↔
+        (∃ i, HasSelectedColour A (args i)) ∨ ∃ i, HasSelectedColour B (args i)
+      constructor
+      · rintro ⟨i, hi⟩
+        rcases hasSelectedColour_or.mp hi with h | h
+        · exact .inl ⟨i, h⟩
+        · exact .inr ⟨i, h⟩
+      · rintro (⟨i, h⟩ | ⟨i, h⟩)
+        · exact ⟨i, hasSelectedColour_or.mpr (.inl h)⟩
+        · exact ⟨i, hasSelectedColour_or.mpr (.inr h)⟩
+  | .app (.colour p f _) args => by
+      change ((A p f ∨ B p f) ∨ ∃ i, HasSelectedColour (fun p f => A p f ∨ B p f) (args i)) ↔
+        (A p f ∨ ∃ i, HasSelectedColour A (args i)) ∨ (B p f ∨ ∃ i, HasSelectedColour B (args i))
+      constructor
+      · rintro ((h | h) | ⟨i, hi⟩)
+        · exact .inl (.inl h)
+        · exact .inr (.inl h)
+        · rcases hasSelectedColour_or.mp hi with h | h
+          · exact .inl (.inr ⟨i, h⟩)
+          · exact .inr (.inr ⟨i, h⟩)
+      · rintro ((h | ⟨i, h⟩) | (h | ⟨i, h⟩))
+        · exact .inl (.inl h)
+        · exact .inr ⟨i, hasSelectedColour_or.mpr (.inl h)⟩
+        · exact .inl (.inr h)
+        · exact .inr ⟨i, hasSelectedColour_or.mpr (.inr h)⟩
+
+/-- **With no ray for `B`, adding `B` to a selection changes no link.** -/
+theorem RawConstellation.NoSelectedRay.sameLinks_or {R : RawConstellation σ}
+    (h : R.NoSelectedRay B) : R.SameLinks A (fun p f => A p f ∨ B p f) := by
+  intro i j r s
+  unfold Dual
+  rw [hasSelectedColour_or, hasSelectedColour_or]
+  constructor
+  · rintro ⟨h₁, h₂, h₃⟩
+    exact ⟨.inl h₁, .inl h₂, h₃⟩
+  · rintro ⟨h₁, h₂, h₃⟩
+    exact ⟨h₁.resolve_right (h r), h₂.resolve_right (h s), h₃⟩
+
+/-- **A union of constellations with no ray for `B` has none.** -/
+theorem RawConstellation.NoSelectedRay.disjointUnion {Φ Φ' : RawConstellation σ}
+    (h : Φ.NoSelectedRay B) (h' : Φ'.NoSelectedRay B) : (Φ.disjointUnion Φ').NoSelectedRay B := by
+  intro k r
+  rcases Nat.mod_two_eq_zero_or_one k with hk | hk
+  · exact h (r.relabel (RawConstellation.disjointUnion_of_even Φ Φ' hk).symm)
+  · exact h' (r.relabel (RawConstellation.disjointUnion_of_odd Φ Φ' hk).symm)
+
+end Selections
 
 end TranscendentalSyntax.SourceStellar

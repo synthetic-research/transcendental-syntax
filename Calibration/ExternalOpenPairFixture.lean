@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ExternalOpenPairObservations
-import Calibration.Paper2022TwoStepRepeatedFixture
+import Calibration.TwoStepRepeatedFixture
 import TranscendentalSyntax.ScopedGroundUnification
 
 /-!
