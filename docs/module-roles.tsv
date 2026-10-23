@@ -132,6 +132,8 @@ TranscendentalSyntax.ProofStructureTestExistence	P	root
 TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.SwitchingGraphWalks	P	root
 TranscendentalSyntax.CorrectionGraphs	P	root
+TranscendentalSyntax.CorrectionGraphsCuts	P	root
+TranscendentalSyntax.ProofStructureTestUnionCuts	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -187,6 +189,7 @@ Calibration.ProofStructureTestNormalisationExamples	C
 Calibration.ProofStructureTestTreesExamples	C
 Calibration.ProofStructureTestClassesExamples	C
 Calibration.ProofStructureTestCutsExamples	C
+Calibration.ProofStructureTestUnionCutsExamples	C
 Calibration.RecolouringExamples	C
 Calibration.HeadRenamingExamples	C
 Calibration.ReinsertedChainDiagram	C
