@@ -21,7 +21,6 @@ colours `{±c} ∪ {±t}`:
   `orthogonalOne_comm`): `Ψ ⊥ Φ` exactly when `Ψ ⊥ Ex(Φ)`
   (`ProofStructure.vehicle_test_orthogonalFin_iff`,
   `ProofStructure.vehicle_test_orthogonalOne_iff`).
-- #201's `OneEntry` is `SingleEntry` for this signature (`oneEntry_iff_singleEntry`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, for
 well-formed cut-free proof-structures, on sets of entries. Not here: the readings that
@@ -37,11 +36,6 @@ namespace TranscendentalSyntax.MLL
 open SourceStellar
 
 variable {n : Nat} {p : ProofStructure n}
-
-/-- **#201's `OneEntry` is `SingleEntry`**, for this signature. -/
-theorem oneEntry_iff_singleEntry (E : UnorderedAlphaStar signature → Prop) :
-    OneEntry E ↔ SingleEntry E :=
-  Iff.rfl
 
 namespace ProofStructure
 

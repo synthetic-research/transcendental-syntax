@@ -7,12 +7,15 @@ import TranscendentalSyntax.Indexing
 
 When two diagram presentations denote the same diagram (ES2022 Def 2.16,
 graphs up to renaming; thesis §49.20): transport along α-renaming of the raw
-stars, labelled undirected graph isomorphism, and the induced action on
-isomorphism classes.
+stars, and the ray-port maps and unordered links from which `DiagramQuotient`
+builds labelled undirected graph isomorphism (`DiagramOverIsomorphism`) and
+the source-diagram classes (`SourceDiagram`).
 
 This module merges `DiagramRenaming`, `DiagramIsomorphism`, `DiagramClassRenaming` (batch 3 of the
-ownership blueprint, #82). Their module docstrings follow as sections, and
-their declarations are unchanged.
+ownership blueprint, #82). The module docstrings of the first two follow as
+sections. Diagram classes are taken once, over every raw representative of an
+α-constellation (`SourceDiagram`), so no classes of a fixed raw presentation
+are defined here.
 -/
 
 /-!
@@ -23,8 +26,10 @@ simple-ray-link condition are unchanged by independent alpha-renaming
 of the raw star presentation. This is a substantive descent theorem
 under the explicitly chosen bijective interpretation of α-equivalence.
 
-This is not yet invariance under graph isomorphism, arbitrary quotient
-representatives, or the source's extension/saturation relation.
+`DiagramQuotient` takes diagrams up to graph isomorphism and change of raw
+representative (`SourceDiagram`), using this transport for the latter
+(`renamedDiagram_eq`); `DiagramExtension` defines extension and structural
+saturation on those classes.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -171,13 +176,13 @@ end TranscendentalSyntax.SourceStellar
 Eng–Seiller 2022, Definition 2.16, p. 13 explicitly identifies a diagram's
 finite graph up to renaming its vertices and edges. Crucially the dependency
 multigraph is *undirected*: a renaming may reverse an edge presentation.
-This definition preserves both indexed ray endpoints as an **unordered pair**,
-instead of imposing an accidental orientation on the source calculus.
+An isomorphism therefore preserves both indexed ray endpoints of an edge as an
+**unordered pair** (`SameUndirectedLink`), instead of imposing an accidental
+orientation on the source calculus, and moves ray ports along its vertex
+bijection without changing their ray positions (`mapRayPort`).
 
-The equivalence below is
-for a FIXED raw constellation presentation and set of colours. A separate
-representative-independence construction is still required to descend to a
-quotient-level constellation.
+The isomorphism itself is `DiagramOverIsomorphism` (`DiagramQuotient`),
+between presentations over any raw representatives of one α-constellation.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -248,154 +253,5 @@ theorem map {α β : Type} (f : α → β) {a b c d : α}
   · exact Or.inr ⟨congrArg f had, congrArg f hbc⟩
 
 end SameUndirectedLink
-
-/-- An isomorphism of source **labelled undirected diagrams**. This is
-    independent of how the underlying finite graph happened to be
-    represented by natural-number vertex and edge indices.
-
-    \`vertex\` and \`edge\` are bijections. The star occurrence label
-    (constellation index) is preserved. Each edge's two *ray ports*
-    are preserved up to flipping orientation. Port labels include the
-    ray index and the graph vertex, so graph incidence follows. -/
-structure DiagramIsomorphism {σ : Signature}
-    {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
-    (δ ε : PresentedDiagram Φ A) where
-  vertex : IndexBijection
-    (Fin δ.presentation.graph.vertexCount)
-    (Fin ε.presentation.graph.vertexCount)
-  edge : IndexBijection
-    (Fin δ.presentation.graph.edgeCount)
-    (Fin ε.presentation.graph.edgeCount)
-  starLabel : ∀ v,
-    δ.presentation.map.vertex v =
-    ε.presentation.map.vertex (vertex.forward v)
-  rayLink : ∀ e,
-    SameUndirectedLink
-      (mapRayPort vertex (δ.presentation.leftPort e))
-      (mapRayPort vertex (δ.presentation.rightPort e))
-      (ε.presentation.leftPort (edge.forward e))
-      (ε.presentation.rightPort (edge.forward e))
-
-namespace DiagramIsomorphism
-
-variable {σ : Signature}
-  {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
-
-def refl (δ : PresentedDiagram Φ A) : DiagramIsomorphism δ δ where
-  vertex := IndexBijection.identity _
-  edge := IndexBijection.identity _
-  starLabel := by intro v; rfl
-  rayLink := by intro e; exact SameUndirectedLink.refl _ _
-
-def symm {δ ε : PresentedDiagram Φ A}
-    (h : DiagramIsomorphism δ ε) : DiagramIsomorphism ε δ where
-  vertex := h.vertex.symm
-  edge := h.edge.symm
-  starLabel := by
-    intro v
-    have k := h.starLabel (h.vertex.backward v)
-    rw [h.vertex.rightInv] at k
-    exact k.symm
-  rayLink := by
-    intro e
-    have k := h.rayLink (h.edge.backward e)
-    have k' := SameUndirectedLink.map
-      (mapRayPort h.vertex.symm) k
-    have k'' := SameUndirectedLink.symm k'
-    simp [mapRayPort_symm, h.edge.rightInv] at k''
-    exact k''
-
-def trans {δ ε ζ : PresentedDiagram Φ A}
-    (h : DiagramIsomorphism δ ε) (k : DiagramIsomorphism ε ζ) :
-    DiagramIsomorphism δ ζ where
-  vertex := h.vertex.trans k.vertex
-  edge := h.edge.trans k.edge
-  starLabel := by
-    intro v
-    exact (h.starLabel v).trans (k.starLabel (h.vertex.forward v))
-  rayLink := by
-    intro e
-    have h' := SameUndirectedLink.map
-      (mapRayPort k.vertex) (h.rayLink e)
-    exact SameUndirectedLink.trans h'
-      (k.rayLink (h.edge.forward e))
-
-end DiagramIsomorphism
-
-/-- Diagram identity under vertex and edge renaming, INCLUDING reversal
-    of undirected edges; this relation is proved an equivalence, rather
-    than assumed by treating diagrams as lists or edge schedules. -/
-def diagramSetoid {σ : Signature}
-    (Φ : RawConstellation σ) (A : Bool → Nat → Prop) :
-    Setoid (PresentedDiagram Φ A) where
-  r := fun δ ε => Nonempty (DiagramIsomorphism δ ε)
-  iseqv := ⟨(fun δ => ⟨DiagramIsomorphism.refl δ⟩),
-    (fun ⟨h⟩ => ⟨DiagramIsomorphism.symm h⟩),
-    (fun ⟨h⟩ ⟨k⟩ => ⟨DiagramIsomorphism.trans h k⟩)⟩
-
-/-- Diagram isomorphism classes for a *fixed raw* constellation. -/
-abbrev DiagramClass {σ : Signature}
-    (Φ : RawConstellation σ) (A : Bool → Nat → Prop) :=
-  Quotient (diagramSetoid Φ A)
-
-def diagramClassOf {σ : Signature}
-    {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
-    (δ : PresentedDiagram Φ A) : DiagramClass Φ A :=
-  Quotient.mk (diagramSetoid Φ A) δ
-
-theorem diagramClass_eq_of_iso {σ : Signature}
-    {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
-    {δ ε : PresentedDiagram Φ A} (h : DiagramIsomorphism δ ε) :
-    diagramClassOf δ = diagramClassOf ε :=
-  Quotient.sound ⟨h⟩
-
-end TranscendentalSyntax.SourceStellar
-
-
-/-!
-## Descent of source diagram isomorphism along α-representative changes
-
-A bijective variable renaming can be chosen independently for every
-source-star index. It preserves each dependency label's ray *index*,
-the source graph homomorphism and link-incidence. Therefore changing the
-raw representatives also acts on the diagram isomorphism quotient.
-
-This is a mathematically defined action between quotients indexed by
-raw constellation presentations. The remaining quotient over *all*
-presentations of a fixed alpha-constellation is NOT constructed here.
--/
-
-namespace TranscendentalSyntax.SourceStellar
-
-/-- Labelled, unoriented diagram isomorphism is stable under independent
-    source-star α-renamings. No requirement for edge orientation is added. -/
-def DiagramIsomorphism.rename {σ : Signature}
-    (Φ : RawConstellation σ) (A : Bool → Nat → Prop)
-    (ρ : Nat → VariablePermutation)
-    {δ ε : PresentedDiagram Φ A}
-    (i : DiagramIsomorphism δ ε) :
-    DiagramIsomorphism (δ.rename Φ A ρ) (ε.rename Φ A ρ) where
-  vertex := i.vertex
-  edge := i.edge
-  starLabel := by
-    intro v
-    exact i.starLabel v
-  rayLink := by
-    intro e
-    exact i.rayLink e
-
-/-- A rigorously well-defined map on **isomorphism classes**, rather
-    than a function defined on arbitrary representative edge lists. -/
-def renameDiagramClass {σ : Signature}
-    (Φ : RawConstellation σ) (A : Bool → Nat → Prop)
-    (ρ : Nat → VariablePermutation)
-    (d : DiagramClass Φ A) :
-    DiagramClass (renameRawConstellation ρ Φ) A :=
-  Quotient.liftOn d
-    (fun δ => diagramClassOf (δ.rename Φ A ρ))
-    (by
-      intro δ ε h
-      obtain ⟨i⟩ := h
-      exact diagramClass_eq_of_iso (i.rename Φ A ρ))
 
 end TranscendentalSyntax.SourceStellar

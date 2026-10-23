@@ -24,13 +24,13 @@ Previous `PrefixOnlyDuality.lean` (now `ObjectiveFragment.lean`) addressed (2) *
 
 ## 1. A plainness theorem for arbitrary principal solutions
 
-New [`PlainPrincipalUnifiers.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) defines `PlainScopedTerm` for terms with only plain function heads (any occurrence-scoped variables allowed), and colour erasure `ScopedTerm.eraseColours`.
+New [`PlainPrincipalUnifiers.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) defines `PlainScopedTerm` for terms with only plain function heads (any occurrence-scoped variables allowed); colour erasure is `ScopedTerm.underlying` ([`ScopedReification.lean`](../TranscendentalSyntax/ScopedReification.lean)).
 
 Lean checks:
 
-- `eraseColours_plain`: erasing an arbitrary term produces a plain term;
+- `underlying_plain`: erasing an arbitrary term produces a plain term;
 - `PlainScopedTerm.of_subst`: if substituting into a term yields a plain result, **the original term must have been plain**; no variable substitution can remove an existing coloured function symbol;
-- `eraseColours_subst`: erasure commutes with substitution when variable images are erased too;
+- `underlying_subst`: erasure commutes with substitution when variable images are erased too;
 - `ScopedEquation.erase_solution_plain`: **any** solution of an entirely plain indexed equation family can be converted to a plain solution by erasing its images.
 
 The main theorem `ScopedEquation.PrincipalFamilySolution.plain_substitution` states for a plain equation family `P` and ANY principal family solution `u`:
