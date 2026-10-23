@@ -72,5 +72,6 @@ import Calibration.StellarCorrectnessMixExamples
 import Calibration.ThesisUpdateRepeatedPath
 import Calibration.TreeComponentsExamples
 import Calibration.PartialExecutionTreesExamples
+import Calibration.TwoParsExamples
 import Calibration.TwoPlusTwo
 import Calibration.UniquePartnersExamples
