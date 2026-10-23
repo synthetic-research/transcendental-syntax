@@ -521,13 +521,9 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_not_o
       ¬ ScopedEquation.OccursInFamily (fun e => P.diagram.underlyingEquation e)
         p.val.vertex x) :
     ∃ π : VariablePermutation,
-      (P.output p).toSource (ScopeCode.forFin _) = Term.rename π.forward r.value := by
-  let u : ScopedEquation.PrincipalFamilySolution (fun e => P.diagram.underlyingEquation e) :=
-    { substitution := P.solution.substitution
-      solves := P.solution.solves
-      principal := P.solution.principal }
-  exact P.output_renamed_of_var_injective p r hr (fun x hx => u.outside_var (hout x hx))
-    fun x x' hx hx' h => (u.outside_injective (hout x hx) (hout x' hx') h).2
+      (P.output p).toSource (ScopeCode.forFin _) = Term.rename π.forward r.value :=
+  P.output_renamed_of_var_injective p r hr (fun x hx => P.solution.outside_var (hout x hx))
+    fun x x' hx hx' h => (P.solution.outside_injective (hout x hx) (hout x' hx') h).2
 
 /-- **A solution that sends a free ray's variables to distinct variables makes the
 principal solution do so**, so the ray is only renamed: the solution factors
@@ -685,10 +681,6 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant_selected
       (fun p : P.SelectedPort A => P.output p.val) := by
   classical
   have hsep' : P.diagram.raw.Separated A B := hsep.of_quotient_eq P.diagram.identifies.symm
-  let u : ScopedEquation.PrincipalFamilySolution (fun e => P.diagram.underlyingEquation e) :=
-    { substitution := P.solution.substitution
-      solves := P.solution.solves
-      principal := P.solution.principal }
   have hout : ∀ (p : P.SelectedPort A) v x,
       (P.diagram.freeRayTerm p.val).HasVar v x →
       ¬ ScopedEquation.OccursInFamily (fun e => P.diagram.underlyingEquation e) v x := by
@@ -705,8 +697,9 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant_selected
     obtain ⟨rfl, hx⟩ := ScopedTerm.HasVar.of_fromTerm hv
     exact P.diagram.not_occursInFamily_of_separated hsep' _ r hA hx
   refine ⟨IndexBijection.identity _, P.solution.substitution, fun p => ?_,
-    fun p v x hv => u.outside_var (hout p v x hv),
-    fun p p' v x v' x' hv hv' heq => u.outside_injective (hout p v x hv) (hout p' v' x' hv') heq⟩
+    fun p v x hv => P.solution.outside_var (hout p v x hv),
+    fun p p' v x v' x' hv hv' heq =>
+      P.solution.outside_injective (hout p v x hv) (hout p' v' x' hv') heq⟩
   rw [ScopedTerm.substAcross_sameScope]
   rfl
 

@@ -327,12 +327,7 @@ theorem expansion_output_instance (hi : DiagramRayInjective (presentedDiagramOve
         ∀ a x, uX.substitution (G.embed v a) x = ScopedTerm.substAcross μ
           (((vertexClass hMGU δ v).aligned hMGU).solution.substitution a x) := by
     intro v
-    let θ : ScopedEquation.PrincipalFamilySolution
-        (fun f => ((vertexClass hMGU δ v).aligned hMGU).diagram.underlyingEquation f) :=
-      { substitution := ((vertexClass hMGU δ v).aligned hMGU).solution.substitution
-        solves := ((vertexClass hMGU δ v).aligned hMGU).solution.solves
-        principal := ((vertexClass hMGU δ v).aligned hMGU).solution.principal }
-    exact θ.factor_substAcross
+    exact ((vertexClass hMGU δ v).aligned hMGU).solution.factor_substAcross
       ⟨0, ((vertexClass hMGU δ v).aligned hMGU).diagram.diagram.connected.1⟩
       (fun a x => uX.substitution (G.embed v a) x) (fun f => hsol.1 v f)
   let μ := fun v => Classical.choose (hfac v)
@@ -374,10 +369,7 @@ theorem expansion_output_instance (hi : DiagramRayInjective (presentedDiagramOve
     have hlink := hsol.2 g
     rw [G.underlyingEquation_linkEdge rfl g] at hlink
     exact (side true).trans (hlink.trans (side false).symm)
-  let uDfam : ScopedEquation.PrincipalFamilySolution
-      (fun g => (presentedDiagramOver δ).underlyingEquation g) :=
-    { substitution := uD.substitution, solves := uD.solves, principal := uD.principal }
-  obtain ⟨l, hl⟩ := uDfam.factor_substAcross ⟨0, δ.connected.1⟩ ν hB
+  obtain ⟨l, hl⟩ := uD.factor_substAcross ⟨0, δ.connected.1⟩ ν hB
   refine ⟨l, fun p => ?_⟩
   have hν : (fun v x => ScopedTerm.substAcross l (uD.substitution v x)) = ν :=
     funext fun v => funext fun x => (hl v x).symm
