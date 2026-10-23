@@ -285,7 +285,7 @@ There is one row per module, grouped by responsibility.
 | `ConstellationUnion` | P | — | — | new in #174: ES2022's disjoint union of constellations (Notation 2.10), moved from `ProofStructureVehicle` (#159's review), with its laws up to equivalence |
 | `ConstellationLists` | P | — | — | new in #227: general helpers on constellations given by lists of stars and on `mapM` in `Option`, extracted from `ProofStructureTests` (#198), `ProofStructureAxiomCut` (#212) and `ProofStructureTensorPar` (#213), as the reviews of #212, #213, #217 and #221 asked, with names and statements unchanged |
 | `Indexing` | S | main | — |  |
-| `PolaritySubstitution` | P | main | — | deleted for #252, unused: `SourceDualDescent.opposite_subst` (`RayDuality`) states its substitution law |
+| `PolaritySubstitution` | P | main | — | deleted in #258, unused: `SourceDualDescent.opposite_subst` (`RayDuality`) states its substitution law |
 
 ### Rays and diagrams
 
@@ -334,7 +334,7 @@ There is one row per module, grouped by responsibility.
 | `NullaryPrincipalUnification` | P | main | — |  |
 | `FinitePrincipalMGUExistence` | P | main | — |  |
 | `PlainPrincipalUnifiers` | P | main | merge into `ObjectiveFragment` (3) | added to the family by the dry run (§5) |
-| `PrincipalOutsideRenaming` | P | main | — | deleted for #252, unused: its results are the one-equation case of `ScopedEquation.PrincipalFamilySolution.outside_factor`, `outside_var` and `outside_injective` (`PartialExecutionFragment`) |
+| `PrincipalOutsideRenaming` | P | main | — | deleted in #258, unused: its results are the one-equation case of `ScopedEquation.PrincipalFamilySolution.outside_factor`, `outside_var` and `outside_injective` (`PartialExecutionFragment`) |
 | `ScopedReification` | S | main | — |  |
 | `ScopedUnifierReification` | S | main | — |  |
 | `EquationOrderConfluence` | P | main | `EquationOrderIndependence` (1) | order independence of equation solving, not ES2022 Thm 3.18 confluence |
@@ -1169,7 +1169,7 @@ The helpers these proofs shared stay, because the step's own proofs use them: `S
 - **`DiagramOver.paper2022_rawStarAgreement_iff`** (`Paper2022StrictDescent`): #45's criterion for when a diagram descends to Φ+φ unchanged. It is a finding.
 - **The obstruction theorems of `Paper2022LinkedPortObstruction`** (#45), such as `DiagramOver.retainedTemplate_no_changed_endpoint_at_oldPort`: findings.
 - **`Gluing.partIsomorphism`** (`DiagramDecomposition`): decomposing a gluing whose links are not for `S₀` gives back each of its parts, up to isomorphism, as §2's decomposition row states. `PreExecutionCounterexample.path_decomposition` (`Calibration`) cites it.
-- **`ScopedEquation.principalGroundGround` and `ScopedEquation.principalVarGround`** (`ScopedGroundUnification`): principal unifiers, in any signature, for a solvable equation between two ground terms and for a variable against a ground term. §2 names them as the main library's existence results for the ground cases. `ScopedEquation.principalGroundVar`, the second with its sides swapped, was removed for #252: `ScopedEquation.PrincipalUnifier.swap` gives it.
+- **`ScopedEquation.principalGroundGround` and `ScopedEquation.principalVarGround`** (`ScopedGroundUnification`): principal unifiers, in any signature, for a solvable equation between two ground terms and for a variable against a ground term. §2 names them as the main library's existence results for the ground cases. `ScopedEquation.principalGroundVar`, the second with its sides swapped, was removed in #258: `ScopedEquation.PrincipalUnifier.swap` gives it.
 - **`DiagramOver.principalProblemSolution_exists_nullary` and `DiagramOver.contractEdge_principal_nullary`** (`NullaryPrincipalUnification`): the main library's only existence results with no extra hypothesis, because #60's general result is in the bridge.
 
 ### Where #81 disagrees with these roles
