@@ -67,8 +67,10 @@ when every component is a tree, `Ex_B(Φ)` has one star for each component.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. The
 census is an equivalence of presentations, so classes with equal entries stay
-distinct stars (thesis §52.3). Uniqueness needs the tree: a loop's star lies in two
-correct saturated classes (`TreeComponentsExamples.loop_two_classes`). New
+distinct stars (thesis §52.3). Without the tree, uniqueness can fail: a loop's star
+lies in two correct saturated classes (`TreeComponentsExamples.loop_two_classes`).
+That is one cyclic example, not a claim about every cycle, and the condition for
+acyclicity above is sufficient, not necessary. New
 implementation mathematics for the census of `Ex_B(Ψ_R)`; the instantiation for
 `Ψ_R` and the rest of Lemma 4.18 are not here.
 -/
