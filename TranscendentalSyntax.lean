@@ -58,6 +58,7 @@ import TranscendentalSyntax.ProofStructureTests
 import TranscendentalSyntax.ProofStructureTestExecution
 import TranscendentalSyntax.ProofStructureTestNormalisation
 import TranscendentalSyntax.ProofStructureTestTrees
+import TranscendentalSyntax.ProofStructureTestClasses
 import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.DiagramGluing
 import TranscendentalSyntax.DiagramDecomposition
