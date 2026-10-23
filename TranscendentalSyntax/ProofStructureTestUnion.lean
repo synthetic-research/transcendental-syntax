@@ -1,7 +1,6 @@
 import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.ProofStructureReduction
 import TranscendentalSyntax.ProofStructureTestClasses
-import TranscendentalSyntax.ProofStructureTestCuts
 import TranscendentalSyntax.RootsOrthogonality
 
 /-!

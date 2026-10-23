@@ -1,5 +1,4 @@
 import TranscendentalSyntax.CorrectionGraphs
-import TranscendentalSyntax.ProofStructureTestCuts
 
 /-!
 # Correction graphs and the structural realisation of tests
