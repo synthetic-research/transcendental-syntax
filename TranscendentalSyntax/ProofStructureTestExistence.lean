@@ -45,10 +45,19 @@ and states #217's results with nothing assumed about them.
   `ProofStructure.sequentTest_test_orthogonalOne_of_wellTyped`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, for cut-free
-well-formed proof-structures, well typed with their conclusions labelled by `Γ`: Prop 5.7's
-and Prop 5.9's setting, with `SequentTests`' reading of Def 5.4. A typing is what excludes the
-cycles of tensor and par links that Def 4.1 allows and that would leave an atom without an
-address. As in #217, the equality is of sets of entries, up to the renaming of roots, and the
+well-formed proof-structures, well typed with their conclusions labelled by `Γ`. That is a
+restriction of Prop 5.7's domain: ES2022's Prop 5.7 assumes only "a cut-free
+proof-structure". The typing excludes the cycles of tensor and par links that Def 4.1 allows
+and that would leave an atom without an address. So Prop 5.7 holds here with the source's
+existential witnesses, on that restricted domain.
+
+**The reading of Def 5.4** (`SequentTests`) is a reconstruction between two editions.
+- ES2022's Def 5.4 excludes the atomic vertices' translations.
+- The thesis's §69.15 (tel-04179276v2) indexes the test by every vertex, `Test[v] := v⋆`,
+  and its §69.20 says the atomic translations correspond to adapters.
+- `SequentTests` moves the atoms' stars to the adapters and keeps every conclusion star,
+  atomic or not. Neither edition states exactly this convention, and #219 shows the
+  literal 2022 reading breaks Prop 5.7. As in #217, the equality is of sets of entries, up to the renaming of roots, and the
 orthogonality relations are `⊥^fin` and `⊥^1` read on sets.
 -/
 
