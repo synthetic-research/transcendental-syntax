@@ -50,6 +50,7 @@ import Calibration.SaturationExamples
 import Calibration.SequentTestsExamples
 import Calibration.SequentTestsLiteralExamples
 import Calibration.SequentTestCorrespondenceExamples
+import Calibration.ProofStructureTestExistenceExamples
 import Calibration.SharedRayCounterexample
 import Calibration.SpaceToSpacePair
 import Calibration.SplittingExamples

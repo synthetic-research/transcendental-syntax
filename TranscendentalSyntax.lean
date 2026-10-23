@@ -92,3 +92,4 @@ import TranscendentalSyntax.ProofStructureCutElimination
 import TranscendentalSyntax.SequentTests
 import TranscendentalSyntax.Behaviours
 import TranscendentalSyntax.SequentTestCorrespondence
+import TranscendentalSyntax.ProofStructureTestExistence
