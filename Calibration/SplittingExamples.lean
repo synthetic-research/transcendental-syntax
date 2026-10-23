@@ -16,6 +16,12 @@ plain unary `a` and `e`. The selection is `{±c, ±d}`.
     it (`dual_split_atom`).
 - **So `R` and `R'` have equivalent executions** (`executions_split`) and the same entries
   (`entries_split`), with no class computed.
+- **Beside unrelated free rays** (#210's review). In `Ru`, `R`'s first atom has a third ray
+  `h(Y)`, with no colour and a variable that no link touches, and `[g(X), h(Y)]`, a star
+  with no colour linked to nothing, is at `5`. The split, with `u_r` at the fresh `6`,
+  still meets the contract (`splittingU`): a link of a ray of `u` reaches only the atoms
+  of its colour (`linkU`), and every other star stays. So `Ru` and its split have
+  equivalent executions and the same entries (`executionsU_split`, `entriesU_split`).
 - **Without forcing.** The link of `−c(X)` with `+c(Y)` forces no branch (`not_forces`):
   `X = Y = Z` solves its equation with `X` a variable. By hand, splitting `[−c(X)]` in
   `[+c(Y), a(Y)] + [−c(X)]` changes the execution: its one class, with entry `[a(X)]`,
@@ -313,6 +319,147 @@ noncomputable def executions_split :
 theorem entries_split :
     rayInjectiveExecutionEntries hMGU R Sel = rayInjectiveExecutionEntries hMGU R' Sel :=
   rayInjectiveExecutionEntries_splitStar hMGU splitting
+
+/-! ## Beside unrelated free rays (#210's review) -/
+
+/-- `Y`. -/
+def Y : Term σ := .var 1
+
+/-- The atom `[+c(l·X), a(X), h(Y)]`: `R`'s first atom with a third ray `h(Y)`, which has no
+colour and a variable that no link touches. -/
+def atomH : Star σ 3 := fun m =>
+  if m.val = 0 then col 0 colourable_c true (sh.term true X)
+  else if m.val = 1 then plainApp 5 X else plainApp 8 Y
+
+/-- `[g(X), h(Y)]`: a star with no colour, linked to nothing. -/
+def lone : Star σ 2 := fun m => if m.val = 0 then plainApp 7 X else plainApp 8 Y
+
+/-- `Ru`: `R` with its first atom `[+c(l·X), a(X), h(Y)]`, and `[g(X), h(Y)]` at `5`. -/
+def Ru : RawConstellation σ := fun k =>
+  if k = 0 then some ⟨3, atomH⟩ else if k = 5 then some ⟨2, lone⟩ else R k
+
+/-- `Ru'`: `u` split into `u_l` at `4` and `u_r` at the fresh `6`. -/
+def Ru' : RawConstellation σ := fun k =>
+  if k = 4 then some (sh.instantiateStar true cut)
+  else if k = 6 then some (sh.instantiateStar false cut)
+  else Ru k
+
+/-- The kinds of rays of `Ru`: `+k(b·X)`, a plain `f` of a variable, or `−k(X)`. -/
+def RayKindU (t : Term σ) : Prop :=
+  (∃ (k : Nat) (hk : σ.colourable k) (b : Bool), t = col k hk true (sh.term b X)) ∨
+    (∃ f x : Nat, t = plainApp f (.var x)) ∨
+    (∃ (k : Nat) (hk : σ.colourable k), t = col k hk false X)
+
+theorem RayKind.kindU {t : Term σ} (h : RayKind t) : RayKindU t := by
+  rcases h with h | ⟨f, hf⟩ | h
+  · exact .inl h
+  · exact .inr (.inl ⟨f, 0, hf⟩)
+  · exact .inr (.inr h)
+
+/-- The ray of a star of `Ru` at a position. -/
+private theorem rayU_value {k n : Nat} {star : Star σ n} {r : IndexedRay Ru k}
+    (hs : Ru k = some ⟨n, star⟩) : ∃ m : Fin n, r.value = star m := by
+  have hc : r.count = n := r.count_eq_of_found hs
+  have hlt : r.index.val < n := hc ▸ r.index.isLt
+  refine ⟨⟨r.index.val, hlt⟩, ?_⟩
+  let s : IndexedRay Ru k :=
+    { count := n, star := star, found := hs, index := ⟨r.index.val, hlt⟩ }
+  exact IndexedRay.value_eq_of_position r s rfl
+
+/-- Away from `0` and `5`, `Ru` is `R`. -/
+theorem Ru_of_ne {k : Nat} (h0 : k ≠ 0) (h5 : k ≠ 5) : Ru k = R k := by
+  simp [Ru, h0, h5]
+
+/-- A ray of `Ru` away from `0` and `5`, as a ray of `R`. -/
+private def toR {k : Nat} (h0 : k ≠ 0) (h5 : k ≠ 5) (r : IndexedRay Ru k) : IndexedRay R k :=
+  { count := r.count, star := r.star, found := (Ru_of_ne h0 h5) ▸ r.found, index := r.index }
+
+/-- **Every ray of `Ru` is of one of the three kinds.** -/
+theorem rayU_kind {k : Nat} (r : IndexedRay Ru k) : RayKindU r.value := by
+  by_cases h0 : k = 0
+  · subst h0
+    obtain ⟨m, hm⟩ := rayU_value (r := r) (rfl : Ru 0 = some ⟨3, atomH⟩)
+    rw [hm]
+    by_cases hm0 : m.val = 0
+    · exact .inl ⟨0, colourable_c, true, by simp [atomH, hm0]⟩
+    · by_cases hm1 : m.val = 1
+      · exact .inr (.inl ⟨5, 0, by simp [atomH, hm1]; rfl⟩)
+      · exact .inr (.inl ⟨8, 1, by simp [atomH, hm0, hm1]; rfl⟩)
+  by_cases h5 : k = 5
+  · subst h5
+    obtain ⟨m, hm⟩ := rayU_value (r := r) (rfl : Ru 5 = some ⟨2, lone⟩)
+    rw [hm]
+    by_cases hm0 : m.val = 0
+    · exact .inr (.inl ⟨7, 0, by simp [lone, hm0]; rfl⟩)
+    · exact .inr (.inl ⟨8, 1, by simp [lone, hm0]; rfl⟩)
+  exact (ray_kind (toR h0 h5 r)).kindU
+
+/-- **Every ray of `u` is `−c(X)` or `−d(X)`**, in `Ru` too. -/
+theorem cutU_ray (r : IndexedRay Ru 4) :
+    ∃ (k : Nat) (hk : σ.colourable k), r.value = col k hk false X :=
+  cut_ray (toR (by decide) (by decide) r)
+
+/-- A plain term of a variable has no colour. -/
+theorem not_dual_plainVar {r : Term σ} (f x : Nat) : ¬ Dual Sel r (plainApp f (.var x)) := by
+  rintro ⟨-, ⟨_, hs⟩, -⟩
+  exact hs
+
+/-- **The links of a ray of `u` in `Ru` are with the atoms of its colour**, and each forces
+its atom's branch: the unrelated rays have no colour, so no link reaches them. -/
+theorem linkU {k : Nat} (r : IndexedRay Ru 4) (s : IndexedRay Ru k)
+    (hd : Dual Sel r.value s.value) :
+    ∃ b, Dual Sel (sh.instantiate b r.value) s.value ∧ sh.Forces b r.value s.value := by
+  obtain ⟨k₁, hk₁, hr⟩ := cutU_ray r
+  rw [hr] at hd ⊢
+  rcases rayU_kind s with ⟨k₂, hk₂, b, hs⟩ | ⟨f, x, hs⟩ | ⟨k₂, hk₂, hs⟩
+  · rw [hs] at hd ⊢
+    obtain rfl := (dual_col_heads hd).2
+    exact ⟨b, (instantiate_cut k₁ hk₁ b).symm ▸ dual_split_atom k₁ hk₁ b,
+      forces_cut_atom k₁ hk₁ b⟩
+  · rw [hs] at hd
+    exact absurd hd (not_dual_plainVar f x)
+  · rw [hs] at hd
+    exact absurd (dual_col_heads hd).1 (by decide)
+
+/-- **`Ru'` splits `Ru` at `u`**, beside the unrelated free rays `h(Y)`, `g(X)` and `h(Y)`. -/
+theorem splittingU : Ru.Splitting Ru' Sel sh 4 6 cut where
+  ne := by decide
+  at_i := rfl
+  at_j := rfl
+  split_left := rfl
+  split_right := rfl
+  other k h4 h6 := by simp [Ru', h4, h6]
+  nonempty := by decide
+  no_self r s hd := by
+    obtain ⟨k₁, hk₁, hr⟩ := cutU_ray r
+    obtain ⟨k₂, hk₂, hs⟩ := cutU_ray s
+    rw [hr, hs] at hd
+    exact absurd (dual_col_heads hd).1 (by decide)
+  link r s hd := linkU r s hd
+  linkable b r := by
+    obtain ⟨k, hk, hr⟩ := cutU_ray r
+    rw [hr, instantiate_cut]
+    rcases hk with rfl | rfl <;> cases b
+    · exact ⟨2, { count := 2, star := atom 0 colourable_c false 5, found := rfl, index := 0 },
+        dual_split_atom 0 colourable_c false⟩
+    · exact ⟨0, { count := 3, star := atomH, found := rfl, index := 0 },
+        dual_split_atom 0 colourable_c true⟩
+    · exact ⟨3, { count := 2, star := atom 1 colourable_d false 6, found := rfl, index := 0 },
+        dual_split_atom 1 colourable_d false⟩
+    · exact ⟨1, { count := 2, star := atom 1 colourable_d true 6, found := rfl, index := 0 },
+        dual_split_atom 1 colourable_d true⟩
+
+/-- **`Ru` and its split have equivalent executions**, multiplicities included, with the
+unrelated free rays. -/
+noncomputable def executionsU_split :
+    (rayInjectiveExecutionRaw hMGU Ru Sel).PresentationEquiv
+      (rayInjectiveExecutionRaw hMGU Ru' Sel) :=
+  rayInjectiveExecutionRaw_splitStar hMGU splittingU
+
+/-- **And the same entries.** -/
+theorem entriesU_split :
+    rayInjectiveExecutionEntries hMGU Ru Sel = rayInjectiveExecutionEntries hMGU Ru' Sel :=
+  rayInjectiveExecutionEntries_splitStar hMGU splittingU
 
 /-! ## Without forcing -/
 
