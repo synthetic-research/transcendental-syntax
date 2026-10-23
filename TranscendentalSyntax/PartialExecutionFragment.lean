@@ -413,11 +413,6 @@ theorem ScopedTerm.HasVar.of_fromTerm {ι : Type} {w v : ι} {x : Nat} {t : Term
       obtain ⟨hw, hx⟩ := ih i hi
       exact ⟨hw, i, hx⟩
 
-/-- A ray at an index, under another name of the index. -/
-private def IndexedRay.reindex {R : RawConstellation σ} {i j : Nat} (h : i = j)
-    (r : IndexedRay R i) : IndexedRay R j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 /-- **Under H1, the variables of a ray with a colour in `A` occur in no equation**
 of a diagram for `B`, at the ray's vertex: every ray linked there has a colour in
 `B`, and shares no variable with it. -/
@@ -435,7 +430,7 @@ theorem DiagramOver.not_occursInFamily_of_separated {R : RawConstellation σ}
     have hidx : (δ.diagram.presentation.map.edge e).source =
         δ.diagram.presentation.map.vertex v := by
       rw [δ.diagram.presentation.map.preservesSource e, hv]
-    exact hsep r ((δ.diagram.presentation.map.edge e).left.reindex hidx) x hA
+    exact hsep r ((δ.diagram.presentation.map.edge e).left.castOcc hidx) x hA
       (δ.diagram.presentation.map.edge e).dual.1 hx hx'.of_underlying
   · change (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
       (Term.underlying (δ.diagram.presentation.map.edge e).right.value)).HasVar _ _ at he
@@ -443,7 +438,7 @@ theorem DiagramOver.not_occursInFamily_of_separated {R : RawConstellation σ}
     have hidx : (δ.diagram.presentation.map.edge e).target =
         δ.diagram.presentation.map.vertex v := by
       rw [δ.diagram.presentation.map.preservesTarget e, hv]
-    exact hsep r ((δ.diagram.presentation.map.edge e).right.reindex hidx) x hA
+    exact hsep r ((δ.diagram.presentation.map.edge e).right.castOcc hidx) x hA
       (δ.diagram.presentation.map.edge e).dual.2.1 hx hx'.of_underlying
 
 /-- **A free ray whose variables the principal solution sends to distinct

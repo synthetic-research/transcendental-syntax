@@ -200,6 +200,15 @@ theorem IndexedRay.value_eq_of_position
           cases hj
           rfl
 
+/-- A ray at an occurrence equal to another, as a ray there. Its count, star and
+position are the original ray's, by definition. -/
+def IndexedRay.castOcc {σ : Signature} {Φ : RawConstellation σ} {k k' : Nat} (hk : k = k')
+    (r : IndexedRay Φ k) : IndexedRay Φ k' :=
+  { count := r.count, star := r.star, found := hk ▸ r.found, index := r.index }
+
+@[simp] theorem IndexedRay.castOcc_index {σ : Signature} {Φ : RawConstellation σ} {k k' : Nat}
+    (hk : k = k') (r : IndexedRay Φ k) : (r.castOcc hk).index.val = r.index.val :=
+  rfl
 
 /-- One labelled edge of the (possibly infinite) dependency multigraph.
     The two rays and their duality witness are part of the edge data,
