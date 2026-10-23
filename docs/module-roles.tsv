@@ -167,6 +167,7 @@ Calibration.RepeatedLeafVariableForm	C
 Calibration.RepeatedOccurrenceFreeRays	C
 Calibration.SaturationExamples	C
 Calibration.SequentTestsExamples	C
+Calibration.SequentTestsLiteralExamples	C
 Calibration.SequentTestCorrespondenceExamples	C
 Calibration.SharedRayCounterexample	C
 Calibration.SpaceToSpacePair	C
