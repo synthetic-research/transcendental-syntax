@@ -17,6 +17,7 @@ import Calibration.MatchableVsExecutable
 import Calibration.MultiplicityCounterexample
 import Calibration.OneEdgeSubjectiveDiagram
 import Calibration.OpenVariablePrincipalRepresentativeFixture
+import Calibration.OrthogonalityExamples
 import Calibration.Paper2022OccurrenceExperiment
 import Calibration.Paper2022TwoStepRepeatedFixture
 import Calibration.PartialConfluenceExamples

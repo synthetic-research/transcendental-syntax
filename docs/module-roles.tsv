@@ -96,6 +96,8 @@ TranscendentalSyntax.ProofStructureReduction	P	root
 TranscendentalSyntax.ProofStructureTests	P	root
 TranscendentalSyntax.ProofStructureTestExecution	P	root
 TranscendentalSyntax.ProofStructureTestNormalisation	P	root
+TranscendentalSyntax.Orthogonality	P	root
+TranscendentalSyntax.ProofStructureOrthogonality	P	root
 TranscendentalSyntax.ProofStructureVehicle	P	root
 TranscendentalSyntax.ProofStructures	P	root
 TranscendentalSyntax.RayDuality	P	root
@@ -125,6 +127,7 @@ Calibration.MatchableVsExecutable	C
 Calibration.MultiplicityCounterexample	C
 Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OpenVariablePrincipalRepresentativeFixture	C
+Calibration.OrthogonalityExamples	C
 Calibration.Paper2022OccurrenceExperiment	C
 Calibration.Paper2022TwoStepRepeatedFixture	C
 Calibration.PartialConfluenceExamples	C
