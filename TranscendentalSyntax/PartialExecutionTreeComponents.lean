@@ -13,7 +13,10 @@ module proves the census in general, under #202's conditions: bounded support
 (`RawConstellation.SupportBelow`), unique partners (`RawConstellation.UniquePartners`)
 and renaming links (`RawConstellation.RenamingLinked`). A component whose dependency
 graph is a tree is then the only correct saturated class containing its stars, so
-when every component is a tree, `Ex_B(Φ)` has one star for each component.
+when every component is a tree, `Ex_B(Φ)` has one star for each component. Of the
+renaming links, the component's class only needs every diagram to be correct
+(`RawConstellation.componentClassOf`, `RawConstellation.TreeComponent.eq_componentClassOf`,
+for `RawConstellation.DiagramsCorrect`).
 
 - **Tree components** (`RawConstellation.TreeComponent`): the constellation of the
   component's stars alone (`RawConstellation.restrict`) is acyclic for `B` in #151's
@@ -660,6 +663,33 @@ theorem RawConstellation.TreeComponent.eq_componentClass {o : Φ.Occurrence}
     (htree : Φ.TreeComponent B N o.val) (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B)
     (hlink : Φ.RenamingLinked B) {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B}
     (hd : d.HasVertexAt o.val) : d = Φ.componentClass hN hup hlink o := by
+  obtain ⟨v, hv⟩ := hd.of_class (presentedDiagramOver d.onRaw) d.onRaw_class
+  exact Subtype.ext (Subtype.ext (d.onRaw_class.symm.trans (sourceDiagram_eq_of_iso
+    (htree.iso hN hup o.property d.onRaw d.onRaw_rayInjective d.onRaw_saturated hv))))
+
+/-- The **class of the component** of `o`, when every diagram for `B` is correct
+(`RawConstellation.DiagramsCorrect`): the class of the component's diagram, as in
+`RawConstellation.componentClass`, which is the case of renaming links
+(`RawConstellation.componentClass_eq_componentClassOf`). -/
+noncomputable def RawConstellation.componentClassOf (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B) (o : Φ.Occurrence) :
+    RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B :=
+  ⟨⟨sourceDiagramOf (presentedDiagramOver (Φ.componentDiagram N o.val hN hup o.property)),
+      Φ.componentDiagram_rayInjective hN hup o.property⟩,
+    Φ.componentDiagram_saturated hN hup o.property, hcorr _⟩
+
+/-- With renaming links, the two are one class. -/
+theorem RawConstellation.componentClass_eq_componentClassOf (hN : Φ.SupportBelow N)
+    (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) (o : Φ.Occurrence) :
+    Φ.componentClass hN hup hlink o = Φ.componentClassOf hN hup hlink.diagramsCorrect o :=
+  rfl
+
+/-- **A tree component's class is the only correct saturated class at its stars**, when
+every diagram is correct. -/
+theorem RawConstellation.TreeComponent.eq_componentClassOf {o : Φ.Occurrence}
+    (htree : Φ.TreeComponent B N o.val) (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B)
+    (hcorr : Φ.DiagramsCorrect B) {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B}
+    (hd : d.HasVertexAt o.val) : d = Φ.componentClassOf hN hup hcorr o := by
   obtain ⟨v, hv⟩ := hd.of_class (presentedDiagramOver d.onRaw) d.onRaw_class
   exact Subtype.ext (Subtype.ext (d.onRaw_class.symm.trans (sourceDiagram_eq_of_iso
     (htree.iso hN hup o.property d.onRaw d.onRaw_rayInjective d.onRaw_saturated hv))))

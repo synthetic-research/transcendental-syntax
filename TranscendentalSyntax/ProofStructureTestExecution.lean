@@ -21,8 +21,9 @@ its vehicle, as sets of entries, given normalisation (H2) for the test:
   test with `A = {±t}` and `B = {±c}` (`ProofStructure.test?_renamesSelected`).
   Cuts break this: a cut star's ray `−c.p_u(X)` links to the test's `+c.p_u(g·X′)`,
   and `X` against `g·X′` is no renaming. The cut's own variable is instantiated
-  there, which leaves the `t`-rays renamed, so H1′ should still hold with cuts by a
-  finer argument, not given here; Prop 5.7 and Prop 5.9 assume cut-free structures.
+  there, which leaves the `t`-rays renamed, so H1′ still holds with cuts, by the
+  absorbed links of `PartialExecutionAbsorption` (`ProofStructureTestCuts`); Prop 5.7
+  and Prop 5.9 assume cut-free structures.
 - **Complete switchings.** A switching with one choice per par link, as
   `ProofStructure.allChoices` lists them, gives a test as soon as every atom has an
   address (`ProofStructure.test?_complete`), and its par links give exactly two stars

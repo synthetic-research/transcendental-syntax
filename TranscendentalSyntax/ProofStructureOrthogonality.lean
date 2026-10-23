@@ -28,7 +28,8 @@ well-formed cut-free proof-structures, on sets of entries. Not here: the reading
 count classes, for which #192 shows that such identities can fail; `⊥^R`, whose star of
 uncoloured rays is taken in a given presentation and is not shown to agree between
 `Ex(Φ) ⊎ Ψ` and `Φ ⊎ Ψ`; and Prop 5.9's other instance, Def 5.4's tests of a sequent with
-Prop 5.7's adapters.
+Prop 5.7's adapters. For structures with cuts, see `ProofStructureTestCuts`
+(`ProofStructure.test_vehicle_orthogonalFin_iff_withCuts`, and the like).
 -/
 
 namespace TranscendentalSyntax.MLL

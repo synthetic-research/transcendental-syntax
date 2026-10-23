@@ -54,7 +54,8 @@ proof-structures whose test is constructed; no typing or correctness. New implem
 mathematics: ES2022 does not state it. The criterion is sufficient, not necessary. It is a
 step towards Lemma 5.2's instances counting classes (#135, comment 6361688848): with #207's
 census, a test's partial execution for `c` keeps its classes; the recombination counting
-classes is not here.
+classes is not here. `ProofStructureTestCuts` lifts the cut-free restriction: a cut star has
+no positive ray, so no step up leaves it.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
