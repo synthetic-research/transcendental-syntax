@@ -28,6 +28,8 @@ jobs:
         run: lake build TranscendentalSyntax.BinaryUnifierCorrespondence
       - name: Check that every project import is used
         run: lake env lean --run .github/scripts/CheckImports.lean
+      - name: Report module coupling (read-only)
+        run: python3 scripts/report_module_coupling.py
       - name: Audit axioms outside the root library
         run: lake env lean --run .github/scripts/CheckAxioms.lean
       - name: Self-test the axiom audit on a planted sorry
