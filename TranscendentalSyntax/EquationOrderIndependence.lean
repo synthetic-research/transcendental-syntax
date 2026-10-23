@@ -254,10 +254,8 @@ def DiagramOver.sourceOrderPrincipal
     (δ : DiagramOver Ψ A)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (w : SelectedFirst δ.underlyingProblem e) :
-    δ.PrincipalProblemSolution where
-  substitution := w.full.substitution
-  solves := w.full.solves
-  principal := w.full.principal
+    δ.PrincipalProblemSolution :=
+  w.full
 
 /-- For any two selected graph edges, both orders of the equation
 elimination path exist and produce mutually uniform instances of

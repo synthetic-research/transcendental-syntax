@@ -120,14 +120,8 @@ theorem DiagramOver.principalProblemSolution_exists_of_singleMGU
     (hc : δ.correct2022)
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
       (Fin δ.diagram.presentation.graph.vertexCount)) :
-    Nonempty δ.PrincipalProblemSolution := by
-  obtain ⟨u⟩ :=
-    ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
-      hMGU δ.diagram.presentation.graph.edgeCount δ.underlyingProblem hc
-  exact ⟨{
-    substitution := u.substitution
-    solves := u.solves
-    principal := u.principal
-  }⟩
+    Nonempty δ.PrincipalProblemSolution :=
+  ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
+    hMGU δ.diagram.presentation.graph.edgeCount δ.underlyingEquation hc
 
 end TranscendentalSyntax.SourceStellar

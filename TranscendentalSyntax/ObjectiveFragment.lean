@@ -470,15 +470,9 @@ theorem DiagramOver.PrincipalProblemSolution.plain_substitution
     {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution) :
-    ∀ v x, PlainScopedTerm (u.substitution v x) := by
-  let P := fun e : Fin δ.diagram.presentation.graph.edgeCount =>
-    δ.underlyingEquation e
-  let pu : ScopedEquation.PrincipalFamilySolution P :=
-    { substitution := u.substitution
-      solves := u.solves
-      principal := u.principal }
-  exact pu.plain_substitution
-    (δ.underlyingEquation_is_plain)
+    ∀ v x, PlainScopedTerm (u.substitution v x) :=
+  ScopedEquation.PrincipalFamilySolution.plain_substitution u
+    δ.underlyingEquation_is_plain
 
 /-- The plainness result applies already to ANY selected-edge MGU,
 independently of whether the complete diagram is solvable. -/
