@@ -51,9 +51,11 @@ disjoint. No ray of `+t.Φ^ax_S` has a colour in `{±c}`
 negative, so nothing links inside the test for `t`, and `{±c} ∪ {±t}` and `{±c}`
 give the same links on it (`ProofStructure.test?_sameLinks`).
 
-Not here: H1′ (`RawConstellation.RenamesSelected`) and H2 for the test and `{±c}`,
-and through them Prop 5.9's instance of Lemma 5.2, the next steps on #135; Def
-5.4's tests of a sequent and Prop 5.7's adapters; Lemma 4.28 and Thm 4.31.
+H1′ (`RawConstellation.RenamesSelected`) and H2 for the test and `{±c}`, and through
+them Prop 5.9's instance of Lemma 5.2, are in `ProofStructureTestExecution`,
+`ProofStructureTestNormalisation` and `ProofStructureTestCuts`; Def 5.4's tests of a
+sequent and Prop 5.7's adapters in `SequentTests`; Lemma 4.28 in `CorrectionGraphs` and
+`CorrectionGraphsCuts`, and Thm 4.31 in `StellarCorrectness`.
 -/
 
 namespace TranscendentalSyntax.MLL
