@@ -50,7 +50,7 @@ theorem weight_flip_eq (t : Term Symbol) (x : Nat)
     (rest : List (Equation Symbol)) :
     totalWeight ((t,Term.var x)::rest) =
       totalWeight ((Term.var x,t)::rest) := by
-  simp [totalWeight,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc]
+  simp [totalWeight,Nat.add_comm,Nat.add_assoc]
 
 /-- The final component is one precisely when the head equation has
     a non-variable left side and a variable right side. -/

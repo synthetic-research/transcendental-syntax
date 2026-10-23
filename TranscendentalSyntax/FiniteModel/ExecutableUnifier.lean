@@ -97,7 +97,7 @@ def findMGU [DecidableEq Symbol]
 theorem solveFuel_principal [DecidableEq Symbol]
     (fuel : Nat) (eqs : List (Equation Symbol))
     (result : Certified eqs)
-    (h : solveFuel fuel eqs = some result) :
+    (_h : solveFuel fuel eqs = some result) :
     Principal eqs result.val := by
   exact Derivation.principal result.property
 

@@ -49,7 +49,7 @@ theorem ScopedTerm.encode_repairBinary_on
       (repairBinarySubstitution code ν v x) =
       ν (code.encode v x) := by
   classical
-  simp [repairBinarySubstitution, dif_pos h,
+  simp [repairBinarySubstitution, dite_eq_left h,
     ScopedTerm.encode_decodeBinary]
 
 /-- **Automatic contextual reflection**: if applying an ARBITRARY
@@ -230,7 +230,7 @@ theorem ScopedEquation.singleMGUExists_of_binarySolverGrammar
         (TranscendentalSyntax.FiniteUnification.Derivation.principal cert) hg'⟩
   | impossible ref =>
       have hg' : False := by
-        simpa only [hresult] using hg
+        simp only [hresult] at hg
       exact False.elim hg'
 
 end TranscendentalSyntax.SourceStellar

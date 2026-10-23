@@ -114,6 +114,7 @@ theorem exists_decisive (eqs : List (Equation Symbol)) :
   obtain ⟨N,hN⟩ := exists_within eqs
   exact exists_decisive_within N eqs hN
 
+set_option linter.extra.unusedDecidableInType false in
 /-- A finite complete answer is a disjunction of a principality
     certificate and a refutation. The cases are mutually exclusive
     by the prior soundness results. -/
