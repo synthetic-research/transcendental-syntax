@@ -1,6 +1,5 @@
-import TranscendentalSyntax.CorrectionGraphsCuts
 import TranscendentalSyntax.DependencyCycles
-import TranscendentalSyntax.ProofStructureTestUnion
+import TranscendentalSyntax.ProofStructureTestUnionCuts
 
 /-!
 # The stellar correctness criterion: ES2022 Thm 4.31 and Cor 4.32
@@ -10,24 +9,22 @@ ES2022 Thm 4.31 tests a proof-structure `S` by executing, for each switching
 MLL-certifiable exactly when every `Ex(Φ_ϕ)` is the star of its conclusions' roots
 `[p_{v₁}(X), …, p_{vₙ}(X)]`. Cor 4.32 reads, for one switching, an acyclic
 `S^ϕ` as `|Ex_A(Φ_ϕ)| < ∞`, a tree as `|Ex(Φ_ϕ)| = 1`, and a tree again as `Φ_ϕ` normalising
-into the star of its uncoloured rays. This module assembles both, for well-formed cut-free
-structures, from #234's Lemma 4.28 (the dependency graph of `Φ_ϕ` is acyclic, or connected,
-exactly when `S^ϕ` is), #237 (an acyclic union has one class per component, and a connected one
-the roots' star as entry) and #231 with #238 (a cycle of the dependency graph gives infinitely
-many classes).
+into the star of its uncoloured rays. This module states both for well-formed cut-free
+structures. Most statements are the case `p.cuts = []` of `ProofStructureTestUnionCuts`', which
+rest on Lemma 4.28 (`CorrectionGraphsCuts`: the dependency graph of `Φ_ϕ` is acyclic, or
+connected, exactly when `S^ϕ` is), the classes of a union with correct diagrams, and #231 with
+#238 (a cycle of the dependency graph gives infinitely many classes). Renaming links, which hold
+only without cuts (`ProofStructure.union_conditions`), give what is proper to cut-free
+structures: the exact first point of Cor 4.32 on sets, and the memberships.
 
 - **Thm 4.31, counting classes** (`ProofStructure.correctMLL_iff_passesTest`): a well-formed,
   well-typed, cut-free structure is `CorrectMLL` exactly when it has a live position and, for
   every switching, the test beside its vehicle has exactly one correct saturated class, whose
-  entry is the roots' star (`ProofStructure.PassesTest`). One class makes the dependency graph
-  acyclic (#238) and connected (#237).
+  entry is the roots' star (`ProofStructure.PassesTest`).
 - **Thm 4.31, on sets of entries** (`ProofStructure.correctMLL_iff_passesTestEntries`), for a
   structure with a conclusion: the execution's one entry is the roots' star
   (`ProofStructure.PassesTestEntries`). A cycle whose component has a free ray gives infinitely
-  many entries. A cycle in a closed component (`RawConstellation.ClosedComponent`: no free ray)
-  gives the entry `[]` (`RawConstellation.entry_eq_empty_of_closedComponent`), which a
-  conclusion's root tells apart from the roots' star
-  (`ProofStructure.union_acyclic_of_singleEntry`).
+  many entries, and a component without the first conclusion's star an entry without its root.
 - **Thm 4.31 through `⊥^R`** (`ProofStructure.correctMLL_iff_orthogonalRootsClasses`,
   `ProofStructure.correctMLL_iff_orthogonalRoots`), with #204's `Roots`, as printed.
 - **Cor 4.32, for each switching:**
@@ -35,9 +32,12 @@ many classes).
     (`ProofStructure.forest_iff_orthogonalFinClasses`);
   - first point, on sets of entries: an acyclic `S^ϕ` gives finitely many entries
     (`ProofStructure.orthogonalFin_of_forest`), and exactly, the entries are finitely many when
-    every component that is not a tree is closed (`ProofStructure.orthogonalFin_iff_closedComponents`,
-    from the general `RawConstellation.finiteEntries_iff_closedComponents`). So the converse
-    fails on sets: a switched par can detach a sub-net with a cycle, without any cut
+    every component that is not a tree is closed
+    (`ProofStructure.orthogonalFin_iff_closedComponents`, from the general
+    `RawConstellation.finiteEntries_iff_closedComponents`: a cycle in a closed component
+    (`RawConstellation.ClosedComponent`: no free ray) gives the entry `[]`,
+    `RawConstellation.entry_eq_empty_of_closedComponent`). So the converse fails on sets: a
+    switched par can detach a sub-net with a cycle, without any cut
     (`StellarCorrectnessExamples.cor4_32_first_point_fails_on_sets`);
   - second point: acyclic and connected exactly when `⊥^1`, counting classes, for a structure
     with a live position (`ProofStructure.forest_connected_iff_orthogonalOneClasses`), and on
@@ -67,13 +67,13 @@ nonempty structure (`ProofStructures`). Read for unlabelled structures, the prin
 fails with cuts: `CertifiabilityExamples.untypedCorrect` (`Calibration`) passes every test and
 has no typing (#250). Thesis Thm 68.19 and Cor 68.21 state the criterion in
 another encoding, which is not formalised: vertex symbols as colours with no constant `g`, the
-head-polarised vehicle `Φ^ax+`, and a pre-executed test. Both readings of `|Ex|` are given: they agree on Thm
-4.31 and on Cor 4.32's second and third points, and part ways on its first point, where the
-reading on sets misses cycles in closed components. That failure is proved in this
-reconstruction. ES2022's Def 2.27 takes every correct saturated diagram, not only the
+head-polarised vehicle `Φ^ax+`, and a pre-executed test. Both readings of `|Ex|` are given:
+they agree on Thm 4.31 and on Cor 4.32's second and third points, and part ways on its first
+point, where the reading on sets misses cycles in closed components. That failure is proved in
+this reconstruction. ES2022's Def 2.27 takes every correct saturated diagram, not only the
 ray-injective ones; that its execution fails the same way is not shown here, though the
 printed proof's step from infinitely many diagrams to infinitely many entries is the gap.
-Structures with cuts are #135's T5.
+Structures with cuts are `ProofStructureTestUnionCuts`'.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -238,7 +238,8 @@ section Union
 variable {choices : List Bool} {R V : RawConstellation signature}
 
 /-- **#202's three conditions for a test beside its vehicle** (#237): bounded support, unique
-partners, and renaming links, from equal links. -/
+partners, and renaming links, from equal links. Renaming links need a cut-free structure: a cut
+star's ray is linked by instantiating its own variable (#236). -/
 theorem union_conditions (hwf : p.WellFormed = true) (hcut : p.cuts = [])
     (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) :
     ∃ N, (R.disjointUnion V).SupportBelow N ∧ (R.disjointUnion V).UniquePartners selectCT ∧
@@ -246,106 +247,6 @@ theorem union_conditions (hwf : p.WellFormed = true) (hcut : p.cuts = [])
   let ⟨N, hN⟩ := test_vehicle_supportBelow hR hV
   ⟨N, hN, test_vehicle_uniquePartners hwf hcut hR hV,
     RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hR hV)⟩
-
-/-- **A structure with a live position puts a star in the union**: the star that carries the
-position's positive `c`-key (#243's `gUnion_carries_of_keyInUse`). -/
-theorem union_occurrence (hwf : p.WellFormed = true) (hcut : p.cuts = [])
-    (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) (hlive : p.live ≠ []) :
-    Nonempty (R.disjointUnion V).Occurrence := by
-  obtain ⟨u, hu⟩ := List.exists_mem_of_ne_nil _ hlive
-  obtain ⟨k, r, -⟩ := gUnion_carries_of_keyInUse hwf hR hV (κ := .c true u) hu
-  rw [gUnion_of_cuts_eq_nil hcut hR hV] at r
-  exact ⟨⟨k, r.isSome⟩⟩
-
-/-- **A structure with a conclusion has a live position.** -/
-theorem live_ne_nil_of_conclusions (hc : p.conclusions ≠ []) : p.live ≠ [] := fun h =>
-  hc (by unfold conclusions; rw [h]; rfl)
-
-/-- **One class makes the union's dependency graph acyclic** (#238's
-`RawConstellation.dependencyAcyclic_of_singleClass`). -/
-theorem union_acyclic_of_singleClass (hwf : p.WellFormed = true) (hcut : p.cuts = [])
-    (hR : p.test? choices = some R) (hV : p.testVehicle? = some V)
-    (h : (R.disjointUnion V).SingleClass selectCT) : DependencyAcyclic (R.disjointUnion V) selectCT :=
-  let ⟨_, hN, hup, hlink⟩ := union_conditions hwf hcut hR hV
-  RawConstellation.dependencyAcyclic_of_singleClass hN hup hlink h
-
-/-- **And connected**: when the graph is acyclic, two stars that do not reach each other have
-two component classes (#237's `RawConstellation.not_singleClass_of_not_reach`). -/
-theorem union_linkConnected_of_singleClass (hwf : p.WellFormed = true) (hcut : p.cuts = [])
-    (hR : p.test? choices = some R) (hV : p.testVehicle? = some V)
-    (h : (R.disjointUnion V).SingleClass selectCT) :
-    (R.disjointUnion V).LinkConnected selectCT := by
-  obtain ⟨N, hN, hup, hlink⟩ := union_conditions hwf hcut hR hV
-  have hac := union_acyclic_of_singleClass hwf hcut hR hV h
-  intro i j hi hj
-  exact Classical.byContradiction fun hsep => RawConstellation.not_singleClass_of_not_reach hN hup
-    hlink (fun o => hac.treeComponent N o.val) (o := ⟨i, hi⟩) (o' := ⟨j, hj⟩) hsep h
-
-variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
-
-/-- **One entry, counted as a set, makes the union's dependency graph acyclic**, when the
-structure has a conclusion. A cycle whose component has a free ray gives infinitely many
-entries (#238). A cycle in a closed component gives the entry `[]`
-(`RawConstellation.entry_eq_empty_of_closedComponent`), while the first conclusion's component
-gives an entry with its root (#237's `componentClass_entry`): two entries. -/
-theorem union_acyclic_of_singleEntry (hwf : p.WellFormed = true) (hcut : p.cuts = [])
-    (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) (hc : p.conclusions ≠ [])
-    (h : SingleEntry (rayInjectiveExecutionEntries hMGU (R.disjointUnion V) selectCT)) :
-    DependencyAcyclic (R.disjointUnion V) selectCT := by
-  obtain ⟨-, atoms, hatoms, hRL⟩ := test?_stars hR
-  have hRL' : R = RawConstellation.ofList (testStars p choices atoms) := hRL
-  subst hRL'
-  obtain ⟨N, hN, hup, hlink⟩ := union_conditions hwf hcut hR hV
-  obtain ⟨s, hs⟩ := h
-  have hfin : FiniteEntries (rayInjectiveExecutionEntries hMGU (testUnion p choices atoms V)
-      selectCT) := ⟨[s], fun s' hs' => by rw [(hs s').mp hs']; exact List.mem_singleton_self _⟩
-  intro t l hw hcyc
-  by_cases hfree : ∃ j, j ∈ (testUnion p choices atoms V).component selectCT N t.tail ∧
-      ∃ r : IndexedRay (testUnion p choices atoms V) j, ¬ HasSelectedColour selectCT r.value
-  · exact RawConstellation.not_finiteEntries_of_closedWalk hMGU hN hup hlink hw hcyc hfree hfin
-  · have hcl : (testUnion p choices atoms V).ClosedComponent selectCT N t.tail := fun j hj r =>
-      Classical.byContradiction fun hr => hfree ⟨j, hj, r, hr⟩
-    let ot : (testUnion p choices atoms V).Occurrence := ⟨t.tail, t.tail_isSome⟩
-    have hv := (((testUnion p choices atoms V).componentClass_hasVertexAt_iff hN hup hlink ot).mpr
-      ((testUnion p choices atoms V).self_mem_component hN ot.property)).of_class _
-        ((testUnion p choices atoms V).componentClass hN hup hlink ot).onRaw_class
-    have he₁ := (testUnion p choices atoms V).entry_eq_empty_of_closedComponent hMGU hN hup _ hv hcl
-    have h0 : 0 < p.conclusions.length := List.length_pos_iff.mpr hc
-    have hentry := componentClass_entry hMGU hwf hcut hR hatoms hV hN (conclusionOcc hcut h0)
-    obtain ⟨k, -⟩ := hentry.2.2 0 h0
-      ((testUnion p choices atoms V).self_mem_component hN (conclusionOcc hcut h0).property)
-    have e₀ := (hs _).mp ⟨(testUnion p choices atoms V).componentClass hN hup hlink
-      (conclusionOcc hcut h0), rfl⟩
-    have e₁ := (hs _).mp ⟨(testUnion p choices atoms V).componentClass hN hup hlink ot, rfl⟩
-    have hsize := congrArg UnorderedAlphaStar.size (e₀.trans e₁.symm)
-    rw [hentry.1, he₁] at hsize
-    rw [UnorderedAlphaStar.size_mk, UnorderedAlphaStar.size_empty] at hsize
-    have hk := k.isLt
-    omega
-
-/-- **And connected**: two stars that do not reach each other, in an acyclic graph, give two
-entries when the structure has a conclusion (#237). -/
-theorem union_linkConnected_of_singleEntry (hwf : p.WellFormed = true) (hcut : p.cuts = [])
-    (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) (hc : p.conclusions ≠ [])
-    (h : SingleEntry (rayInjectiveExecutionEntries hMGU (R.disjointUnion V) selectCT)) :
-    (R.disjointUnion V).LinkConnected selectCT := by
-  have hac := union_acyclic_of_singleEntry hMGU hwf hcut hR hV hc h
-  intro i j hi hj
-  exact Classical.byContradiction fun hsep => (test_vehicle_not_orthogonalOne_of_disconnected hMGU
-    hwf hcut hR hV hac (o := ⟨i, hi⟩) (o' := ⟨j, hj⟩) hsep hc).1 h
-
-/-- **An acyclic connected union passes the test** (#237's
-`test_vehicle_entries_of_connected`), when the structure has a live position. -/
-theorem union_passes_of_acyclic_connected (hwf : p.WellFormed = true) (hcut : p.cuts = [])
-    (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) (hlive : p.live ≠ [])
-    (hac : DependencyAcyclic (R.disjointUnion V) selectCT)
-    (hcon : (R.disjointUnion V).LinkConnected selectCT) :
-    ∃ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (R.disjointUnion V)) selectCT,
-      (∀ d', d' = d) ∧ rayInjectiveExecution hMGU d = rootsStar p := by
-  obtain ⟨o⟩ := union_occurrence hwf hcut hR hV hlive
-  obtain ⟨-, -, d, hd, he⟩ := test_vehicle_entries_of_connected hMGU hwf hcut hR hV hac o
-    (fun o' => hcon o.val o'.val o.property o'.property)
-  exact ⟨d, hd, he⟩
 
 end Union
 
@@ -357,42 +258,33 @@ variable {choices : List Bool} {R V : RawConstellation signature}
 
 /-- **ES2022 Cor 4.32 (first point), counting classes**: for a well-formed cut-free structure
 and a switching, `S^ϕ` is acyclic exactly when the union of the test and its vehicle has
-finitely many correct saturated classes, `Φ ⊥^fin Ψ` counting classes. Lemma 4.28 (#234) and
-#238. -/
-theorem forest_iff_orthogonalFinClasses (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+finitely many correct saturated classes, `Φ ⊥^fin Ψ` counting classes. The case `p.cuts = []` of
+`test_vehicle_forest_iff_finiteClasses_withCuts`. -/
+theorem forest_iff_orthogonalFinClasses (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) :
-    (p.switching choices).forest = true ↔ OrthogonalFinClasses selectCT R V := by
-  obtain ⟨N, hN, hup, hlink⟩ := union_conditions hwf hcut hR hV
-  rw [← dependencyAcyclic_iff_forest hwf hcut hR hV]
-  exact (orthogonalFinClasses_iff_dependencyAcyclic hN hup hlink).symm
+    (p.switching choices).forest = true ↔ OrthogonalFinClasses selectCT R V :=
+  test_vehicle_forest_iff_finiteClasses_withCuts hwf hR hV
 
 /-- **ES2022 Cor 4.32 (second point), counting classes**: for a structure with a live position,
 `S^ϕ` is acyclic and connected exactly when the union has exactly one class, `Φ ⊥^1 Ψ`
-counting classes. -/
+counting classes. The case `p.cuts = []` of `test_vehicle_tree_iff_singleClass_withCuts`. -/
 theorem forest_connected_iff_orthogonalOneClasses (hwf : p.WellFormed = true)
-    (hcut : p.cuts = []) (hR : p.test? choices = some R) (hV : p.testVehicle? = some V)
+    (_hcut : p.cuts = []) (hR : p.test? choices = some R) (hV : p.testVehicle? = some V)
     (hlive : p.live ≠ []) :
     ((p.switching choices).forest = true ∧ (p.switching choices).connected = true) ↔
-      OrthogonalOneClasses selectCT R V := by
-  rw [← dependencyAcyclic_iff_forest hwf hcut hR hV, ← linkConnected_iff_connected hwf hcut hR hV]
-  constructor
-  · rintro ⟨hac, hcon⟩
-    obtain ⟨o⟩ := union_occurrence hwf hcut hR hV hlive
-    exact test_vehicle_orthogonalOneClasses_of_connected hwf hcut hR hV hac o
-      (fun o' => hcon o.val o'.val o.property o'.property)
-  · intro h
-    exact ⟨union_acyclic_of_singleClass hwf hcut hR hV h,
-      union_linkConnected_of_singleClass hwf hcut hR hV h⟩
+      OrthogonalOneClasses selectCT R V :=
+  test_vehicle_tree_iff_singleClass_withCuts hwf hR hV hlive
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
 /-- **ES2022 Cor 4.32 (first point), on sets of entries, one way**: an acyclic `S^ϕ` gives
-finitely many entries (#237). The converse fails: see `orthogonalFin_iff_closedComponents`. -/
-theorem orthogonalFin_of_forest (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+finitely many classes, so finitely many entries. The converse fails: see
+`orthogonalFin_iff_closedComponents`. -/
+theorem orthogonalFin_of_forest (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     (hR : p.test? choices = some R) (hV : p.testVehicle? = some V)
     (h : (p.switching choices).forest = true) : OrthogonalFin hMGU selectCT R V :=
-  test_vehicle_orthogonalFin_of_acyclic hMGU hwf hcut hR hV
-    ((dependencyAcyclic_iff_forest hwf hcut hR hV).mpr h)
+  OrthogonalFinClasses.orthogonalFin hMGU selectCT
+    ((test_vehicle_forest_iff_finiteClasses_withCuts hwf hR hV).mp h)
 
 /-- **ES2022 Cor 4.32 (first point), on sets of entries, exactly**: the union of a test and its
 vehicle has finitely many entries exactly when each of its components that is not a tree is
@@ -410,54 +302,37 @@ theorem orthogonalFin_iff_closedComponents (hwf : p.WellFormed = true) (hcut : p
     (RawConstellation.EqualLinked.renamingLinked (test_vehicle_equalLinked hwf hcut hR hV))
 
 /-- **ES2022 Cor 4.32 (second point), on sets of entries**: for a structure with a conclusion,
-`S^ϕ` is acyclic and connected exactly when the execution has exactly one entry, `Φ ⊥^1 Ψ`. -/
-theorem forest_connected_iff_orthogonalOne (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+`S^ϕ` is acyclic and connected exactly when the execution has exactly one entry, `Φ ⊥^1 Ψ`.
+(⇒) by the third point; (⇐) by `test_vehicle_dependency_of_singleEntry_withCuts`. -/
+theorem forest_connected_iff_orthogonalOne (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) (hc : p.conclusions ≠ []) :
     ((p.switching choices).forest = true ∧ (p.switching choices).connected = true) ↔
       OrthogonalOne hMGU selectCT R V := by
-  rw [← dependencyAcyclic_iff_forest hwf hcut hR hV, ← linkConnected_iff_connected hwf hcut hR hV]
-  constructor
-  · rintro ⟨hac, hcon⟩
-    obtain ⟨o⟩ := union_occurrence hwf hcut hR hV (live_ne_nil_of_conclusions hc)
-    exact test_vehicle_orthogonalOne_of_connected hMGU hwf hcut hR hV hac o
-      (fun o' => hcon o.val o'.val o.property o'.property)
-  · intro h
-    exact ⟨union_acyclic_of_singleEntry hMGU hwf hcut hR hV hc h,
-      union_linkConnected_of_singleEntry hMGU hwf hcut hR hV hc h⟩
+  have h0 : 0 < p.conclusions.length := List.length_pos_iff.mpr hc
+  refine ⟨fun h => OrthogonalRoots.orthogonalOne hMGU selectCT
+    ((test_vehicle_tree_iff_orthogonalRoots_withCuts hMGU hwf hR hV h0).mp h), fun h => ?_⟩
+  obtain ⟨hac, hcon⟩ := test_vehicle_dependency_of_singleEntry_withCuts hMGU hwf hR hV h0 h
+  exact ⟨(dependencyAcyclic_iff_forest_withCuts hwf hR hV).mp hac,
+    (linkConnected_iff_connected_withCuts hwf hR hV).mp hcon⟩
 
 /-- **ES2022 Cor 4.32 (third point), counting classes**: for a structure with a live position,
 `S^ϕ` is acyclic and connected exactly when the union normalises into the star of its uncoloured
-rays, `Φ ⊥^R Ψ` counting classes (#204's `Roots`, as printed). -/
+rays, `Φ ⊥^R Ψ` counting classes (#204's `Roots`, as printed). The case `p.cuts = []` of
+`test_vehicle_tree_iff_orthogonalRootsClasses_withCuts`. -/
 theorem forest_connected_iff_orthogonalRootsClasses (hwf : p.WellFormed = true)
-    (hcut : p.cuts = []) (hR : p.test? choices = some R) (hV : p.testVehicle? = some V)
+    (_hcut : p.cuts = []) (hR : p.test? choices = some R) (hV : p.testVehicle? = some V)
     (hlive : p.live ≠ []) :
     ((p.switching choices).forest = true ∧ (p.switching choices).connected = true) ↔
-      OrthogonalRootsClasses hMGU selectCT R V := by
-  constructor
-  · intro h
-    have hac := (dependencyAcyclic_iff_forest hwf hcut hR hV).mpr h.1
-    have hcon := (linkConnected_iff_connected hwf hcut hR hV).mpr h.2
-    obtain ⟨o⟩ := union_occurrence hwf hcut hR hV hlive
-    exact test_vehicle_orthogonalRootsClasses_of_connected hMGU hwf hcut hR hV hac o
-      (fun o' => hcon o.val o'.val o.property o'.property)
-  · rintro ⟨_, _, d, hd, _⟩
-    exact (forest_connected_iff_orthogonalOneClasses hwf hcut hR hV hlive).mpr ⟨d, hd⟩
+      OrthogonalRootsClasses hMGU selectCT R V :=
+  test_vehicle_tree_iff_orthogonalRootsClasses_withCuts hMGU hwf hR hV hlive
 
-/-- **ES2022 Cor 4.32 (third point), on sets of entries**, for a structure with a conclusion. -/
-theorem forest_connected_iff_orthogonalRoots (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+/-- **ES2022 Cor 4.32 (third point), on sets of entries**, for a structure with a conclusion. The
+case `p.cuts = []` of `test_vehicle_tree_iff_orthogonalRoots_withCuts`. -/
+theorem forest_connected_iff_orthogonalRoots (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) (hc : p.conclusions ≠ []) :
     ((p.switching choices).forest = true ∧ (p.switching choices).connected = true) ↔
-      OrthogonalRoots hMGU selectCT R V := by
-  constructor
-  · intro h
-    have hac := (dependencyAcyclic_iff_forest hwf hcut hR hV).mpr h.1
-    have hcon := (linkConnected_iff_connected hwf hcut hR hV).mpr h.2
-    obtain ⟨o⟩ := union_occurrence hwf hcut hR hV (live_ne_nil_of_conclusions hc)
-    exact test_vehicle_orthogonalRoots_of_connected hMGU hwf hcut hR hV hac o
-      (fun o' => hcon o.val o'.val o.property o'.property)
-  · intro h
-    exact (forest_connected_iff_orthogonalOne hMGU hwf hcut hR hV hc).mpr
-      (OrthogonalRoots.orthogonalOne hMGU selectCT h)
+      OrthogonalRoots hMGU selectCT R V :=
+  test_vehicle_tree_iff_orthogonalRoots_withCuts hMGU hwf hR hV (List.length_pos_iff.mpr hc)
 
 end Corollary
 
@@ -493,44 +368,25 @@ theorem PassesTest.entries {R V : RawConstellation signature} (h : PassesTest hM
 /-- **ES2022 Thm 4.31, counting classes**: a well-formed, well-typed, cut-free structure is
 MLL-correct (`CorrectMLL`: every switching graph is a tree) exactly when it has a live position
 and, for every switching, its test beside its vehicle passes: exactly one correct saturated
-class, whose entry is `[p_{v₁}(X), …, p_{vₙ}(X)]`. (⇒) is #234's Lemma 4.28
-with #237. (⇐): one class makes the dependency graph acyclic (#238) and connected (#237), and
-Lemma 4.28 carries both back to `S^ϕ`. -/
-theorem correctMLL_iff_passesTest (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+class, whose entry is `[p_{v₁}(X), …, p_{vₙ}(X)]`. The case `p.cuts = []` of
+`correctMLL_iff_tests_withCuts`. -/
+theorem correctMLL_iff_passesTest (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     {label : Fin n → Formula} (hty : p.WellTyped label = true) :
     p.CorrectMLL = true ↔ p.live ≠ [] ∧
       ∀ (choices : List Bool) (R V : RawConstellation signature),
-        p.test? choices = some R → p.testVehicle? = some V → PassesTest hMGU p R V := by
-  rw [correctMLL_iff_dependency hwf hcut hty]
-  constructor
-  · rintro ⟨hne, h⟩
-    exact ⟨hne, fun choices R V hR hV => union_passes_of_acyclic_connected hMGU hwf hcut hR hV hne
-      (h choices R V hR hV).1 (h choices R V hR hV).2⟩
-  · rintro ⟨hne, h⟩
-    refine ⟨hne, fun choices R V hR hV => ?_⟩
-    obtain ⟨d, hd, -⟩ := h choices R V hR hV
-    exact ⟨union_acyclic_of_singleClass hwf hcut hR hV ⟨d, hd⟩,
-      union_linkConnected_of_singleClass hwf hcut hR hV ⟨d, hd⟩⟩
+        p.test? choices = some R → p.testVehicle? = some V → PassesTest hMGU p R V :=
+  correctMLL_iff_tests_withCuts hMGU hwf hty
 
 /-- **ES2022 Thm 4.31, on sets of entries**, for a structure with a conclusion: MLL-correct
 exactly when, for every switching, the execution of the test beside its vehicle has exactly one
-entry, `[p_{v₁}(X), …, p_{vₙ}(X)]`. For (⇐), a cycle whose component has a free ray gives
-infinitely many entries; one in a closed component gives the entry `[]`
-(`union_acyclic_of_singleEntry`). -/
-theorem correctMLL_iff_passesTestEntries (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+entry, `[p_{v₁}(X), …, p_{vₙ}(X)]`. The case `p.cuts = []` of `correctMLL_iff_entries_withCuts`:
+for (⇐), a cycle whose component has a free ray gives infinitely many entries, and one in a
+closed component gives the entry `[]`. -/
+theorem correctMLL_iff_passesTestEntries (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     {label : Fin n → Formula} (hty : p.WellTyped label = true) (hc : p.conclusions ≠ []) :
     p.CorrectMLL = true ↔ ∀ (choices : List Bool) (R V : RawConstellation signature),
-      p.test? choices = some R → p.testVehicle? = some V → PassesTestEntries hMGU p R V := by
-  constructor
-  · intro h choices R V hR hV
-    exact (((correctMLL_iff_passesTest hMGU hwf hcut hty).mp h).2 choices R V hR hV).entries hMGU
-  · intro h
-    refine (correctMLL_iff_dependency hwf hcut hty).mpr
-      ⟨live_ne_nil_of_conclusions hc, fun choices R V hR hV => ?_⟩
-    have hs : SingleEntry (rayInjectiveExecutionEntries hMGU (R.disjointUnion V) selectCT) :=
-      ⟨_, h choices R V hR hV⟩
-    exact ⟨union_acyclic_of_singleEntry hMGU hwf hcut hR hV hc hs,
-      union_linkConnected_of_singleEntry hMGU hwf hcut hR hV hc hs⟩
+      p.test? choices = some R → p.testVehicle? = some V → PassesTestEntries hMGU p R V :=
+  correctMLL_iff_entries_withCuts hMGU hwf hty (List.length_pos_iff.mpr hc)
 
 /-- **Thm 4.31 through `⊥^R`, counting classes** (Cor 4.32's third point, for every switching):
 MLL-correct exactly when the structure has a live position and, for every switching, the test
@@ -580,8 +436,8 @@ theorem mem_of_correctMLL (hwf : p.WellFormed = true) (hcut : p.cuts = [])
         OrthogonalFinClasses selectCT, OrthogonalOneClasses selectCT],
       PreBehaviour.orthogonal O (fun Φ' => Φ' = V) R ∧
         PreBehaviour.orthogonal O (fun Φ' => Φ' = V) (rayInjectiveExecutionRaw hMGU R selectCT) := by
-  obtain ⟨hne, hd⟩ := (correctMLL_iff_dependency hwf hcut hty).mp h
-  obtain ⟨o⟩ := union_occurrence hwf hcut hR hV hne
+  obtain ⟨hne, hd⟩ := (correctMLL_iff_dependency_withCuts hwf hty).mp h
+  obtain ⟨o⟩ := union_occurrence_of_live_withCuts hwf hR hV hne
   exact test_vehicle_mem_of_connected hMGU hwf hcut hR hV (hd choices R V hR hV).1 o
     (fun o' => (hd choices R V hR hV).2 o.val o'.val o.property o'.property)
 
@@ -591,23 +447,16 @@ end Criterion
 
 section Mix
 
-/-- **The MLL+MIX criterion, counting classes** (Cor 4.32's first point with #234's
-`correctMIX_iff_dependencyAcyclic`): a well-formed, well-typed, cut-free structure is
-MLL+MIX-correct (`CorrectMIX`: every switching graph is a forest) exactly when, for every
-switching, its test beside its vehicle has finitely many classes, `Φ ⊥^fin Ψ` counting
-classes. -/
-theorem correctMIX_iff_orthogonalFinClasses (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+/-- **The MLL+MIX criterion, counting classes** (Cor 4.32's first point over all switchings): a
+well-formed, well-typed, cut-free structure is MLL+MIX-correct (`CorrectMIX`: every switching
+graph is a forest) exactly when, for every switching, its test beside its vehicle has finitely
+many classes, `Φ ⊥^fin Ψ` counting classes. The case `p.cuts = []` of
+`correctMIX_iff_orthogonalFinClasses_withCuts`. -/
+theorem correctMIX_iff_orthogonalFinClasses (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     {label : Fin n → Formula} (hty : p.WellTyped label = true) :
     p.CorrectMIX = true ↔ ∀ (choices : List Bool) (R V : RawConstellation signature),
-      p.test? choices = some R → p.testVehicle? = some V → OrthogonalFinClasses selectCT R V := by
-  rw [correctMIX_iff_dependencyAcyclic hwf hcut hty]
-  constructor
-  · intro h choices R V hR hV
-    obtain ⟨N, hN, hup, hlink⟩ := union_conditions hwf hcut hR hV
-    exact (orthogonalFinClasses_iff_dependencyAcyclic hN hup hlink).mpr (h choices R V hR hV)
-  · intro h choices R V hR hV
-    obtain ⟨N, hN, hup, hlink⟩ := union_conditions hwf hcut hR hV
-    exact (orthogonalFinClasses_iff_dependencyAcyclic hN hup hlink).mp (h choices R V hR hV)
+      p.test? choices = some R → p.testVehicle? = some V → OrthogonalFinClasses selectCT R V :=
+  correctMIX_iff_orthogonalFinClasses_withCuts hwf hty
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 

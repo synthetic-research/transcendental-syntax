@@ -24,8 +24,8 @@ its test beside its vehicle has finitely many entries
   graph down to a conclusion (`ProofStructure.reach_conclusion`).
 - **A cycle joined to a conclusion gives infinitely many entries**
   (`ProofStructure.not_orthogonalFin_of_cycle_reach`). The cycle lifts to a closed walk of the
-  dependency graph (#234), whose component holds the conclusion's star and so its root, a free
-  ray; #238 then gives ever longer entries.
+  dependency graph (Lemma 4.28's correspondence, `CorrectionGraphsCuts`), whose component holds
+  the conclusion's star and so its root, a free ray; #238 then gives ever longer entries.
 - **General facts:** a list of traversals moved to another graph whose edges agree on them
   (`DartChain.map_of`, `SwitchingGraph.dartCycle_of_agree`), and the vertices of a chain joined
   to its first one (`SwitchingGraph.reach_of_dartChain`).

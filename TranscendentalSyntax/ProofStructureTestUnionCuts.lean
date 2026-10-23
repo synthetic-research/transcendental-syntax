@@ -981,15 +981,9 @@ theorem union_occurrence_of_live_withCuts (hwf : p.WellFormed = true) {choices :
   exact ⟨⟨k, RawConstellation.occurs_of_shape (gUnion_linkPattern hwf hR hV).symm.shape
     r.occurrence.property⟩⟩
 
-/-- A structure with a conclusion has a live position. -/
-private theorem live_ne_nil_of_conclusions (h0 : 0 < p.conclusions.length) : p.live ≠ [] := by
-  intro hnil
-  have hc : p.conclusions = [] := by
-    unfold conclusions
-    rw [hnil]
-    rfl
-  rw [hc] at h0
-  exact Nat.lt_irrefl 0 h0
+/-- **A structure with a conclusion has a live position.** -/
+theorem live_ne_nil_of_conclusions (hc : p.conclusions ≠ []) : p.live ≠ [] := fun h =>
+  hc (by unfold conclusions; rw [h]; rfl)
 
 section Corollary
 
@@ -1120,7 +1114,8 @@ theorem test_vehicle_tree_iff_orthogonalRoots_withCuts (hwf : p.WellFormed = tru
   constructor
   · rintro ⟨hacyc, hconn⟩
     obtain ⟨N, hN⟩ := test_vehicle_supportBelow hR hV
-    obtain ⟨o⟩ := union_occurrence_of_live_withCuts hwf hR hV (live_ne_nil_of_conclusions h0)
+    obtain ⟨o⟩ := union_occurrence_of_live_withCuts hwf hR hV
+      (live_ne_nil_of_conclusions (List.ne_nil_of_length_pos h0))
     refine ⟨N, hN, ?_⟩
     rw [union_roots_withCuts hR hV hN]
     exact test_vehicle_entries_eq_rootsStar_withCuts hMGU hwf hR hV hacyc o
@@ -1197,8 +1192,8 @@ theorem correctMLL_of_singleEntry_withCuts (hwf : p.WellFormed = true)
       p.testVehicle? = some V →
         SingleEntry (rayInjectiveExecutionEntries hMGU (R.disjointUnion V) selectCT)) :
     p.CorrectMLL = true :=
-  (correctMLL_iff_dependency_withCuts hwf hty).mpr ⟨live_ne_nil_of_conclusions h0,
-    fun choices R V hR hV =>
+  (correctMLL_iff_dependency_withCuts hwf hty).mpr
+    ⟨live_ne_nil_of_conclusions (List.ne_nil_of_length_pos h0), fun choices R V hR hV =>
       test_vehicle_dependency_of_singleEntry_withCuts hMGU hwf hR hV h0 (h choices R V hR hV)⟩
 
 /-- **ES2022 Thm 4.31, on sets of entries, cuts allowed, for a structure with a conclusion**:
