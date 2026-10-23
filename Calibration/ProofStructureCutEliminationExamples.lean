@@ -21,6 +21,12 @@ numbering of positions (position `0` is unused), as in `ProofStructureExamples`.
   computed by hand: the general theorem chains Lemma 4.18's ⊗/⅋ case
   (`ProofStructureTensorPar`) and ax/cut case (#212) along the three steps, and ends with
   the cut-free structure's execution.
+- **In zero steps, with two axioms** (#214's review). The structure `twoAxioms` has the
+  axioms `(0, 1)` and `(2, 3)`, its four positions conclusions, and no cut
+  (`twoAxioms_wellFormed`). With the empty reduction (`CutStep.Reduces.refl`), Thm 4.19
+  says that the execution of its content has as entries exactly its two axiom stars,
+  `[+c.p₀(X), +c.p₁(X)]` and `[+c.p₂(X), +c.p₃(X)]` (`twoAxioms_cutElimination`), and the
+  two are distinct entries (`star01_ne_star23`): renaming variables keeps the positions.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, as sets of
 entries.
@@ -69,5 +75,85 @@ theorem example420_cutElimination :
     rw [List.mem_singleton.mp ha]
   · rintro rfl
     exact ⟨_, List.mem_singleton_self _, rfl⟩
+
+/-! ## Zero steps, two axioms -/
+
+/-- The axioms `(0, 1)` and `(2, 3)`, every position a conclusion, and no cut. -/
+def twoAxioms : ProofStructure 4 where
+  live := [0, 1, 2, 3]
+  axioms := [(0, 1), (2, 3)]
+  tensors := []
+  pars := []
+  cuts := []
+
+theorem twoAxioms_wellFormed : twoAxioms.WellFormed = true := by decide
+
+/-- The star `[+c.p₀(X), +c.p₁(X)]` of the first axiom. -/
+def star01 : RawStar signature := binaryStar (ray true (0 : Fin 4) []) (ray true (1 : Fin 4) [])
+
+/-- The star `[+c.p₂(X), +c.p₃(X)]` of the second axiom. -/
+def star23 : RawStar signature := binaryStar (ray true (2 : Fin 4) []) (ray true (3 : Fin 4) [])
+
+/-- **Its vehicle is its two axiom stars.** -/
+theorem twoAxioms_vehicle :
+    twoAxioms.vehicle? = some (RawConstellation.ofList [star01, star23]) := rfl
+
+/-- **Thm 4.19 in zero steps**: the entries of the execution of its content are exactly its
+two axiom stars. -/
+theorem twoAxioms_cutElimination {Φ : RawConstellation signature}
+    (hΦ : twoAxioms.computationalContent? = some Φ) :
+    rayInjectiveExecutionEntries hMGU Φ selectC = fun s =>
+      s = Quotient.mk _ star01 ∨ s = Quotient.mk _ star23 := by
+  obtain ⟨V, hV, e⟩ := executionEntries_cutElimination_vehicle hMGU hΦ
+    (CutStep.Reduces.refl _) rfl
+  rw [twoAxioms_vehicle] at hV
+  obtain rfl := Option.some.inj hV
+  rw [e]
+  funext s
+  apply propext
+  rw [RawConstellation.starEntries_ofList]
+  constructor
+  · rintro ⟨a, ha, rfl⟩
+    rcases List.mem_cons.mp ha with rfl | ha
+    · exact .inl rfl
+    · rw [List.mem_singleton.mp ha]
+      exact .inr rfl
+  · rintro (rfl | rfl)
+    · exact ⟨_, List.mem_cons_self, rfl⟩
+    · exact ⟨_, List.mem_cons_of_mem _ (List.mem_singleton_self _), rfl⟩
+
+/-- Renaming keeps the position of a coloured located ray. -/
+private theorem position_of_rename {ρ : Nat → Nat} {b b' : Bool} {v w : Fin 4}
+    {t u : Term signature}
+    (h : Term.rename ρ (coloured b (located v t)) = coloured b' (located w u)) :
+    v.val = w.val := by
+  simp only [coloured, colouredWith, located, Term.rename] at h
+  injection h with _ hargs
+  have hf := congrFun hargs ⟨0, Nat.zero_lt_one⟩
+  injection hf with hp _
+  injection hp with h'
+  omega
+
+/-- **The two entries are distinct**: a variant of `[+c.p₀(X), +c.p₁(X)]` keeps the positions
+`0` and `1`. -/
+theorem star01_ne_star23 :
+    (Quotient.mk _ star01 : UnorderedAlphaStar signature) ≠ Quotient.mk _ star23 := by
+  intro h
+  obtain ⟨π, ρ, hρ⟩ := Quotient.exact h
+  have h0 : Term.rename ρ.forward (ray true (0 : Fin 4) []) =
+      star23.2 (π.forward ⟨0, Nat.zero_lt_two⟩) := hρ ⟨0, Nat.zero_lt_two⟩
+  have hv : (0 : Fin 4).val = 2 ∨ (0 : Fin 4).val = 3 := by
+    by_cases hz : (π.forward ⟨0, Nat.zero_lt_two⟩).val = 0
+    · left
+      have h2 : star23.2 (π.forward ⟨0, Nat.zero_lt_two⟩) = ray true (2 : Fin 4) [] := by
+        simp [star23, binaryStar, hz]
+      rw [h2] at h0
+      exact position_of_rename h0
+    · right
+      have h3 : star23.2 (π.forward ⟨0, Nat.zero_lt_two⟩) = ray true (3 : Fin 4) [] := by
+        simp [star23, binaryStar, hz]
+      rw [h3] at h0
+      exact position_of_rename h0
+  rcases hv with h | h <;> exact absurd h (by decide)
 
 end TranscendentalSyntax.MLL.ProofStructureCutEliminationExamples

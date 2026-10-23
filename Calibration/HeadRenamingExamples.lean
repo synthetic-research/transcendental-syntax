@@ -1,4 +1,6 @@
 import TranscendentalSyntax.ExecutionHeadRenaming
+import TranscendentalSyntax.ExecutionOneVariable
+import TranscendentalSyntax.PartialExecutionTreeComponents
 
 /-!
 # Renaming the head of an unlinked ray
@@ -17,9 +19,19 @@ signature has the unary colour `c` (`0`) and the plain unary symbols `r` (`1`) a
 - **`μ` changes entries**: it takes `[r(X)]` to `[r′(X)]` (`mapHeads_rX`), and the two
   are not variants (`rX_ne_r'X`). So #205's recolouring, which keeps every entry, does
   not relate `Φ_r` and `Φ_{r′}`: their unlinked ray changes (`not_recolouring`).
+- **The entries, computed** (#215's review). Every ray of `Φ_f` has the one variable `X`
+  (`oneVariable`), and its link joins `+c(X)` and `−c(Y)`, both `c(X)` once colours are
+  erased (`equalLinked`). Each of the two has one partner (`uniquePartners`), and each star
+  at most one ray in `{±c}` (`atMostOneSelected`), so the dependency graph is acyclic
+  (`acyclic`, by #207's criterion) and every correct saturated class is the link's
+  (`eq_linkClass`, #207's census). The link's one free ray is `f(X)` (`freePort_iff`), so
+  its entry is `[f(X)]` (`linkClass_entry`, #209's lemma): the execution of `Φ_f` has exactly
+  the entry `[f(X)]` (`entries_eq`). From `Φ_r`'s computed entry alone, the transport gives
+  `Φ_{r′}` the entry `[r′(X)]`, which is what the direct computation gives
+  (`entries_swap_agrees`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. Entries
-are stars up to α and reindexing (`UnorderedAlphaStar`). The classes are not computed.
+are stars up to α and reindexing (`UnorderedAlphaStar`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar.HeadRenamingExamples
@@ -276,5 +288,232 @@ theorem not_recolouring : ¬ (Φ 1).Recolouring (Φ 2) Sel Sel := by
     ⟨-, h1, -, -⟩ | ⟨h0, -, -, -⟩
   · exact absurd h1 (by decide)
   · exact absurd h0 (by decide)
+
+/-! ## The entry, computed -/
+
+section Entry
+
+variable (f : Nat)
+
+/-- **Every ray of `Φ_f` has the one variable `X`.** -/
+theorem oneVariable : (Φ f).OneVariable := by
+  intro i r
+  obtain ⟨hk, hv⟩ := ray_cases r
+  rw [hv]
+  rcases hk with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ <;> rw [h] <;>
+    exact ⟨⟨⟨0, Nat.zero_lt_one⟩, rfl⟩, fun x ⟨_, hx⟩ => hx.symm⟩
+
+/-- **Its link joins `+c(X)` and `−c(Y)`, whose colour-erased terms are both `c(X)`.** -/
+theorem equalLinked : (Φ f).EqualLinked Sel := by
+  intro i j s s' hd
+  obtain ⟨hl, hlv⟩ := ray_cases s
+  obtain ⟨hm, hsv⟩ := ray_cases s'
+  rw [hlv, hsv] at hd ⊢
+  rcases (dual_iff_linkKind f hl hm).mp hd with ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ <;>
+    rw [h₁, h₂] <;> rfl
+
+/-- Its stars are at `0` and `1`. -/
+theorem supportBelow : (Φ f).SupportBelow 2 := by
+  intro i hi
+  by_cases h0 : i = 0
+  · omega
+  · by_cases h1 : i = 1
+    · omega
+    · simp [Φ, h0, h1] at hi
+
+/-- **Each of `+c(X)` and `−c(Y)` has one partner, the other.** -/
+theorem uniquePartners : (Φ f).UniquePartners Sel := by
+  intro i r hsel
+  obtain ⟨hk, hv⟩ := ray_cases r
+  rcases hk with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩
+  · refine ⟨1, negRay f, ?_, fun j' s' hd' => ?_⟩
+    · rw [hv, h]
+      exact (dual_iff_linkKind f (.inl ⟨rfl, rfl⟩) (.inr (.inr ⟨rfl, rfl⟩))).mpr
+        (.inl ⟨rfl, rfl, rfl, rfl⟩)
+    · obtain ⟨hm, hsv⟩ := ray_cases s'
+      rw [hv, h, hsv] at hd'
+      rcases (dual_iff_linkKind f (.inl ⟨rfl, rfl⟩) hm).mp hd' with
+        ⟨-, -, rfl, h₂⟩ | ⟨h₁, -, -, -⟩
+      · exact ⟨rfl, h₂⟩
+      · exact absurd h₁ (by decide)
+  · rw [hv, h] at hsel
+    exact absurd hsel (fun ⟨_, hs⟩ => hs)
+  · refine ⟨0, posRay f, ?_, fun j' s' hd' => ?_⟩
+    · rw [hv, h]
+      exact (dual_iff_linkKind f (.inr (.inr ⟨rfl, rfl⟩)) (.inl ⟨rfl, rfl⟩)).mpr
+        (.inr ⟨rfl, rfl, rfl, rfl⟩)
+    · obtain ⟨hm, hsv⟩ := ray_cases s'
+      rw [hv, h, hsv] at hd'
+      rcases (dual_iff_linkKind f (.inr (.inr ⟨rfl, rfl⟩)) hm).mp hd' with
+        ⟨h₁, -, -, -⟩ | ⟨-, -, rfl, h₂⟩
+      · exact absurd h₁ (by decide)
+      · exact ⟨rfl, h₂⟩
+
+/-- The star `0` is present. -/
+theorem zero_isSome : (Φ f 0).isSome := rfl
+
+/-- **The class of the link**: #202's diagram of the component of `[+c(X), f(X)]`, correct
+by equal links. -/
+noncomputable def linkClass : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Φ f)) Sel :=
+  (Φ f).componentClass (supportBelow f) (uniquePartners f) (RawConstellation.EqualLinked.renamingLinked (equalLinked f))
+    ⟨0, zero_isSome f⟩
+
+/-- Its diagram. -/
+noncomputable abbrev linkDiagram : DiagramOver (quotientOfRaw (Φ f)) Sel :=
+  presentedDiagramOver ((Φ f).componentDiagram 2 0 (supportBelow f) (uniquePartners f)
+    (zero_isSome f))
+
+theorem zero_mem : 0 ∈ (Φ f).component Sel 2 0 :=
+  (Φ f).self_mem_component (supportBelow f) (zero_isSome f)
+
+theorem one_mem : 1 ∈ (Φ f).component Sel 2 0 := by
+  have hd : Dual Sel (posRay f).value (negRay f).value :=
+    (dual_iff_linkKind f (.inl ⟨rfl, rfl⟩) (.inr (.inr ⟨rfl, rfl⟩))).mpr
+      (.inl ⟨rfl, rfl, rfl, rfl⟩)
+  exact (Φ f).mem_component_of_linked (supportBelow f) (zero_mem f) ⟨_, _, hd⟩
+
+/-- The vertex of `[+c(X), f(X)]`. -/
+noncomputable abbrev v0 : Fin ((Φ f).component Sel 2 0).length :=
+  (Φ f).componentVertex 2 0 (zero_mem f)
+
+theorem label_v0 : (linkDiagram f).diagram.presentation.map.vertex (v0 f) = 0 :=
+  (Φ f).componentVertex_label (zero_mem f)
+
+/-- A vertex labelled by the star `0` is `v0`. -/
+theorem eq_v0 {v : Fin ((Φ f).component Sel 2 0).length}
+    (h : (linkDiagram f).diagram.presentation.map.vertex v = 0) : v = v0 f :=
+  (Φ f).component_vertex_inj (h.trans (label_v0 f).symm)
+
+/-- A ray at a star, as a ray at a vertex labelled by that star. -/
+private def atLabel {i j : Nat} (h : j = i) (r : IndexedRay (Φ f) i) : IndexedRay (Φ f) j :=
+  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
+
+/-- The one ray with no colour in `{±c}` is `f(X)`. -/
+private theorem unselected_ray {i : Nat} (r : IndexedRay (Φ f) i)
+    (h : ¬ HasSelectedColour Sel r.value) : i = 0 ∧ r.index.val = 1 := by
+  obtain ⟨hk, hv⟩ := ray_cases r
+  rw [hv] at h
+  rcases hk with ⟨rfl, h'⟩ | ⟨rfl, h'⟩ | ⟨rfl, h'⟩ <;> rw [h'] at h
+  · exact absurd (Or.inl rfl) h
+  · exact ⟨rfl, h'⟩
+  · exact absurd (Or.inl rfl) h
+
+/-- **A port of the link's diagram is free exactly when it is `f(X)`.** -/
+theorem freePort_iff (p : RayPort (linkDiagram f).diagram.presentation.graph) :
+    FreePort (linkDiagram f) p ↔ p.vertex = v0 f ∧ p.position = 1 := by
+  constructor
+  · intro hp
+    obtain ⟨r, hr⟩ := (linkDiagram f).rawRayAtAvailablePort p hp.1
+    have hsel := ((Φ f).componentDiagram_freePort_iff (supportBelow f) (uniquePartners f)
+      (zero_isSome f) p r hr).mp hp
+    obtain ⟨hi, hn⟩ := unselected_ray f r hsel
+    exact ⟨eq_v0 f hi, hr ▸ hn⟩
+  · rintro ⟨hv, hpos⟩
+    obtain ⟨w, k⟩ := p
+    change w = v0 f at hv
+    change k = 1 at hpos
+    subst hv hpos
+    exact ((Φ f).componentDiagram_freePort_iff (supportBelow f) (uniquePartners f)
+      (zero_isSome f) ⟨v0 f, 1⟩ (atLabel f (label_v0 f) (rootRay f)) rfl).mpr
+      (fun ⟨_, hs⟩ => hs)
+
+/-- The free port `f(X)`. -/
+noncomputable def portF :
+    {p : RayPort (linkDiagram f).diagram.presentation.graph // FreePort (linkDiagram f) p} :=
+  ⟨⟨v0 f, 1⟩, (freePort_iff f _).mpr ⟨rfl, rfl⟩⟩
+
+/-- The one free port. -/
+noncomputable def linkOrder :
+    IndexBijection (Fin 1)
+      {p : RayPort (linkDiagram f).diagram.presentation.graph // FreePort (linkDiagram f) p} where
+  forward _ := portF f
+  backward _ := 0
+  leftInv j := Fin.ext (by have := j.isLt; omega)
+  rightInv p := by
+    obtain ⟨hv, hpos⟩ := (freePort_iff f p.val).mp p.property
+    obtain ⟨⟨w, k⟩, hp⟩ := p
+    change w = v0 f at hv
+    change k = 1 at hpos
+    subst hv hpos
+    rfl
+
+/-- **The entry of the link's class is `[f(X)]`**: its one free ray, by #209's lemma. -/
+theorem linkClass_entry (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    rayInjectiveExecution hMGU (linkClass f) = Quotient.mk _ ⟨1, fun _ => sym f (.var 0)⟩ :=
+  rayInjectiveExecution_oneVariable_eq hMGU (linkDiagram f) rfl (oneVariable f)
+    (equalLinked f) (fun _ => sym f (.var 0)) (linkOrder f) fun _ =>
+      (linkDiagram f).freeRayValue_eq (portF f) (atLabel f (label_v0 f) (rootRay f)) rfl
+
+/-- A ray of `Φ_f` with a colour in `{±c}` is at position `0` of its star. -/
+private theorem selected_index {i : Nat} (r : IndexedRay (Φ f) i)
+    (h : HasSelectedColour Sel r.value) : r.index.val = 0 := by
+  obtain ⟨hk, hv⟩ := ray_cases r
+  rcases hk with ⟨rfl, hn⟩ | ⟨rfl, hn⟩ | ⟨rfl, hn⟩
+  · exact hn
+  · rw [hv, hn] at h
+    exact absurd h (fun ⟨_, hs⟩ => hs)
+  · exact hn
+
+/-- **Every star of `Φ_f` has at most one ray in `{±c}`.** -/
+theorem atMostOneSelected (i : Nat) : (Φ f).AtMostOneSelected Sel i := fun r s hr hs =>
+  (selected_index f r hr).trans (selected_index f s hs).symm
+
+/-- **So its dependency graph is acyclic**, by #207's leaf-end criterion. -/
+theorem acyclic : DependencyAcyclic (Φ f) Sel :=
+  RawConstellation.UniquePartners.dependencyAcyclic (uniquePartners f)
+    fun d => .inl (atMostOneSelected f d.source)
+
+/-- **Every correct saturated class of `Φ_f` is the link's**: #207's census, both stars
+being in the one tree component. -/
+theorem eq_linkClass (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Φ f)) Sel) :
+    d = linkClass f := by
+  have htree : ∀ o : (Φ f).Occurrence, (Φ f).TreeComponent Sel 2 o.val :=
+    fun o => DependencyAcyclic.treeComponent (acyclic f) 2 o.val
+  obtain ⟨o, rfl⟩ := (Φ f).exists_eq_componentClass (supportBelow f) (uniquePartners f)
+    (RawConstellation.EqualLinked.renamingLinked (equalLinked f)) htree d
+  refine ((htree o).eq_componentClass (supportBelow f) (uniquePartners f)
+    (RawConstellation.EqualLinked.renamingLinked (equalLinked f)) ?_).symm
+  refine ((Φ f).componentClass_hasVertexAt_iff (supportBelow f) (uniquePartners f)
+    (RawConstellation.EqualLinked.renamingLinked (equalLinked f)) ⟨0, zero_isSome f⟩).mpr ?_
+  have ho : o.val = 0 ∨ o.val = 1 := by
+    have := supportBelow f o.val o.property
+    omega
+  rcases ho with h | h <;> rw [h]
+  · exact zero_mem f
+  · exact one_mem f
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **The execution of `Φ_f` has exactly one entry, `[f(X)]`.** -/
+theorem entries_eq :
+    rayInjectiveExecutionEntries hMGU (Φ f) Sel = fun s =>
+      s = Quotient.mk _ ⟨1, fun _ => sym f (.var 0)⟩ := by
+  funext s
+  apply propext
+  constructor
+  · rintro ⟨d, rfl⟩
+    rw [eq_linkClass f d]
+    exact linkClass_entry f hMGU
+  · rintro rfl
+    exact ⟨linkClass f, linkClass_entry f hMGU⟩
+
+end Entry
+
+/-- **The transport predicts the computed entries.** From `Φ_r`'s computed entry `[r(X)]`
+alone, `entries_swap` gives `Φ_{r′}` the one entry `[r′(X)]`, which is what the direct
+computation gives (`entries_eq`). -/
+theorem entries_swap_agrees
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (s : UnorderedAlphaStar σ) :
+    rayInjectiveExecutionEntries hMGU (Φ 2) Sel s ↔
+      s = Quotient.mk _ ⟨1, fun _ => sym 2 (.var 0)⟩ := by
+  rw [entries_swap hMGU s]
+  constructor
+  · rintro ⟨t, ht, rfl⟩
+    rw [entries_eq 1 hMGU] at ht
+    rw [ht]
+    exact mapHeads_rX
+  · rintro rfl
+    exact ⟨_, by rw [entries_eq 1 hMGU], mapHeads_rX⟩
 
 end TranscendentalSyntax.SourceStellar.HeadRenamingExamples
