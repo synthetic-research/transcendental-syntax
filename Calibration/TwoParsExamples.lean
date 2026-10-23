@@ -12,6 +12,9 @@ apart by their formula's index as well as by their path.
 - **The structure** (`twoPars`): the axioms `(0, 1)`, `(3, 4)` and `(6, 7)`, the pars
   `2 = 0 ⅋ 1` and `5 = 3 ⅋ 4`, and the tensor `8 = 6 ⊗ 5`, with no cut. Its conclusions `2`, `7`
   and `8` are labelled by `⊢ X⊥ ⅋ X, Y⊥, Y ⊗ (X⊥ ⅋ X)` (`twoPars_facts`, by `decide`).
+- **The repeated label is named apart** (`twoPars_names`, by `decide`): the conclusion `2` is
+  the sequent's vertex `(0, ε)` and the tensor's right premise `5` is `(2, r)`, both labelled
+  `X⊥ ⅋ X`. This checks the naming directly, not through the theorems it serves.
 - **Its constellations exist** (`twoPars_constructed`), for each of its four switchings.
 - **Prop 5.7's existential form, up to the renaming of roots** (`twoPars_prop_5_7`): for each
   switching of the structure, a switching of the sequent gives it, and the entries of the
@@ -60,6 +63,18 @@ def twoParsSequent : List Formula :=
 theorem twoPars_facts :
     twoPars.WellFormed = true ∧ twoPars.WellTyped twoParsLabel = true ∧
       twoPars.conclusions.map twoParsLabel = twoParsSequent := by
+  decide
+
+/-- **The two occurrences of `X⊥ ⅋ X` are named apart** (#239's review): the conclusion `2`
+is the sequent's vertex `(0, ε)` and the tensor's right premise `5` is `(2, r)`, although
+both are labelled `X⊥ ⅋ X`; their atoms are named below them, `0` and `1` as `(0, l)` and
+`(0, r)`, `3` and `4` as `(2, r·l)` and `(2, r·r)`. -/
+theorem twoPars_names :
+    twoParsLabel 2 = twoParsLabel 5 ∧
+      twoPars.name? 2 = some (0, []) ∧ twoPars.name? 5 = some (2, [.right]) ∧
+      twoPars.name? 0 = some (0, [.left]) ∧ twoPars.name? 1 = some (0, [.right]) ∧
+      twoPars.name? 3 = some (2, [.right, .left]) ∧
+      twoPars.name? 4 = some (2, [.right, .right]) := by
   decide
 
 /-- **It is correct for MLL+MIX but not for MLL**: its switching graphs are forests, but the
