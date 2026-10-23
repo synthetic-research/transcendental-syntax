@@ -8,10 +8,21 @@ ES2022 Def 5.1 and thesis §69.4's third relation, `Φ₁ ⊥^R Φ₂` when the 
 as printed (`OrthogonalRoots`, `OrthogonalRootsClasses`), and shows that `Roots` depends on
 the presentation: rays of different stars that use one variable name share it
 (`OrthogonalityExamples.roots_depends_on_presentation`, `Calibration`). #135 decided, in
-comment 6361655605, to keep `⊥^R` so, a relation on presentations, rather than restrict
-the presentations or carry their scoping, which would change what thesis Figure 70.1
-computes. #218's behaviours are sets of raw constellations, so nothing forces a quotient.
-This module completes `⊥^R` on that reading.
+comment 6361655605, to keep `⊥^R` so. "As printed" fixes the formula, not the domain. The
+literal `Roots` formula is deliberately read over raw presentations. So `⊥^R` is a relation
+on presentations, and it does not descend to the α-quotiented constellations
+(`quotientOfRaw`) that the execution works with elsewhere: `RootsOrthogonalityExamples`
+gives two raw constellations with one quotient that `⊥^R` separates. Every later use of
+`⊥^R` (behaviours as types, tensors, adequacy, Lemma 5.12) therefore needs an explicit
+presentation policy. #218's behaviours are sets of raw constellations, so they can carry
+it.
+
+The alternatives were to restrict the presentations or to carry each star's variable
+scope with the input. Against carrying the scope: in thesis Figure 70.1, keeping each
+star's variables apart would give the roots `[3(X), 6(Y)]`, where the execution gives
+`[3(X), 6(X)]`, so `⊥^R` would fail on the thesis's own example. That is a hand analysis
+and a design judgement, not a consequence the sources state. This module completes `⊥^R`
+on the reading chosen.
 
 - **Permuted lists** (`List.Perm.exists_indexBijection`): a permutation of a list is a
   bijection of its positions carrying each entry to an equal one. So permuted lists of rays
@@ -40,7 +51,9 @@ executions have the one entry `[a(X), f(X)]`, but the roots are `[a(X), f(X)]` a
 `[a(X), f(Y)]`.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, with `⊥^R`
-read on sets of entries or counting classes, as printed, on presentations. Not here:
+read on sets of entries or counting classes: the printed formula, over raw presentations,
+not over the quotient. The non-invariance witness is stated for the set reading; the
+class-counting one is not stated separately. Not here:
 Lemma 5.12 for `⊥^R`. Its statement compares `Roots(Ex(Φ) ⊎ Φ′)` with `Roots(Φ ⊎ Φ′)`,
 and the stars of `Ex(Φ)` are chosen representatives, so their roots depend on that choice;
 the lemma needs a presentation of the execution first.
