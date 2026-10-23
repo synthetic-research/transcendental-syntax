@@ -60,6 +60,7 @@ import Calibration.SplittingExamples
 import Calibration.StageTwoResidual
 import Calibration.TemplateSimpleCensus
 import Calibration.TestMembershipExamples
+import Calibration.ProofStructureTestUnionExamples
 import Calibration.ThesisUpdateRepeatedPath
 import Calibration.TreeComponentsExamples
 import Calibration.PartialExecutionTreesExamples
