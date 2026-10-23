@@ -123,6 +123,7 @@ TranscendentalSyntax.Behaviours	P	root
 TranscendentalSyntax.SequentTestCorrespondence	P	root
 TranscendentalSyntax.RootsOrthogonality	P	root
 TranscendentalSyntax.ProofStructureTestExistence	P	root
+TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
@@ -180,6 +181,7 @@ Calibration.SequentTestsExamples	C
 Calibration.SequentTestsLiteralExamples	C
 Calibration.SequentTestCorrespondenceExamples	C
 Calibration.ProofStructureTestExistenceExamples	C
+Calibration.SequentTestClassesExamples	C
 Calibration.SharedRayCounterexample	C
 Calibration.SpaceToSpacePair	C
 Calibration.SplittingExamples	C
