@@ -60,10 +60,12 @@ many classes).
 Scope: ES2022 Thm 4.31 and Cor 4.32, for well-formed, well-typed, cut-free structures, as the
 library reconstructs them: the ray-injective execution, with entries under `hMGU` and #204's
 `Roots`, as printed. `CorrectMLL` and `CorrectMIX` (`ProofStructures`: every switching graph a
-tree, or a forest) stand for MLL- and MLL+MIX-certifiability on these typed structures, through
-Thms 4.25 and 4.26, which ES2022 cites and which are not proved. Read for unlabelled structures,
-the printed criterion fails with cuts: `CertifiabilityExamples.untypedCorrect` (`Calibration`)
-passes every test and has no typing (#250). Thesis Thm 68.19 and Cor 68.21 state the criterion in
+tree, or a forest) are the criterion's conditions. ES2022 identifies them with MLL- and
+MLL+MIX-certifiability through Thms 4.26 and 4.25, which it cites and which are not proved
+here; read for the library's structures, those need at least a typing and, for MLL+MIX, a
+nonempty structure (`ProofStructures`). Read for unlabelled structures, the printed criterion
+fails with cuts: `CertifiabilityExamples.untypedCorrect` (`Calibration`) passes every test and
+has no typing (#250). Thesis Thm 68.19 and Cor 68.21 state the criterion in
 another encoding, which is not formalised: vertex symbols as colours with no constant `g`, the
 head-polarised vehicle `Φ^ax+`, and a pre-executed test. Both readings of `|Ex|` are given: they agree on Thm
 4.31 and on Cor 4.32's second and third points, and part ways on its first point, where the

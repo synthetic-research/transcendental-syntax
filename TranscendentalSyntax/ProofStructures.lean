@@ -25,12 +25,15 @@ vicious circle, does not reduce. The ⊗/⅋ step replaces a cut between a tenso
 and a par conclusion by two cuts on their premises.
 
 **Correctness** is the Danos–Regnier criterion: every switching graph is a
-tree (MLL) or a forest (MLL+MIX). On typable structures these are exactly the
-proof-nets of Def 4.6, the translations of sequent proofs: that is the criterion's
-theorem, which ES2022 cites as Thms 4.25 and 4.26 and which is not proved here.
-Without a typing it fails. Def 4.1 lets a cut join any par conclusion to any tensor
-conclusion, and a structure can then meet the criterion without translating any
-proof (`CertifiabilityExamples.untypedCorrect`, `Calibration`).
+tree (MLL) or a forest (MLL+MIX). ES2022 Thms 4.26 and 4.25 identify these with
+MLL- and MLL+MIX-certifiability (Def 4.24), citing Danos–Regnier and Fleury–Retoré
+for the proofs. The library proves neither, and read for its structures they need at
+least two conditions. One is a typing: Def 4.1 lets a cut join any par conclusion to
+any tensor conclusion, and a structure can then meet the criterion without
+translating any proof (`CertifiabilityExamples.untypedCorrect`, `Calibration`). The
+other, for MLL+MIX, is a nonempty structure: Figure 23's MIX rule is binary, so the
+empty structure, which is well formed, vacuously well typed and correct for MLL+MIX,
+translates no proof (`CertifiabilityExamples.emptyStructure_correct`).
 
 Adapted from #65 (Track C1), whose structures were labelled only and whose cut
 step accepted the vicious circle. What a cut step keeps (well-formedness,
@@ -307,15 +310,18 @@ def switching (p : ProofStructure n) (choices : List Bool) : SwitchingGraph n :=
       p.cuts }
 
 /-- **Correct for MLL** (the Danos–Regnier criterion): well formed, and every
-switching graph is a tree. On typable structures this is MLL-certifiability (Def
-4.24), by ES2022 Thm 4.26, which is cited and not proved here; without a typing it is
-not (`CertifiabilityExamples.untypedCorrect`, `Calibration`). -/
+switching graph is a tree. ES2022 Thm 4.26 identifies this with MLL-certifiability
+(Def 4.24), citing Danos–Regnier. That is not proved here, and it needs at least a
+typing (`CertifiabilityExamples.untypedCorrect`, `Calibration`). -/
 def CorrectMLL (p : ProofStructure n) : Bool :=
   p.WellFormed && (allChoices p.pars.length).all (fun c => (p.switching c).tree)
 
-/-- **Correct for MLL+MIX**: well formed, and every switching graph is a forest. On
-typable structures this is MLL+MIX-certifiability, by ES2022 Thm 4.25, which is cited
-and not proved here. -/
+/-- **Correct for MLL+MIX**: well formed, and every switching graph is a forest.
+ES2022 Thm 4.25 identifies this with MLL+MIX-certifiability (Def 4.24), citing
+Fleury–Retoré. That is not proved here, and it needs at least a typing and a nonempty
+structure: Figure 23's MIX rule is binary, so the empty structure is `CorrectMIX` and
+vacuously well typed but translates no proof
+(`CertifiabilityExamples.emptyStructure_correct`, `Calibration`). -/
 def CorrectMIX (p : ProofStructure n) : Bool :=
   p.WellFormed && (allChoices p.pars.length).all (fun c => (p.switching c).forest)
 

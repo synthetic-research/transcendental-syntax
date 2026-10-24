@@ -1,27 +1,37 @@
 import TranscendentalSyntax.ProofStructureCutElimination
 
 /-!
-# A proof-net with a compound axiom
+# A structure translating a proof with a compound axiom
 
 ES2022's axiom rule `⊢ A, A⊥` (Figures 21b and 24) is for any formula `A`, while the library's
 typing (`ProofStructure.WellTyped`) asks for atomic axioms, a reading of the translated proofs
 as η-expanded. This calibration shows what that reading avoids (#250).
 
-`compoundAxiom` is the MLL proof of `⊢ X⊥, Y⊥, Z⊥, (X ⊗ Y) ⊗ Z` that cuts
-`X⊥, Y⊥, Z⊥ ⊢ (X ⊗ Y) ⊗ Z` against `⊢ (X⊥ ⅋ Y⊥) ⅋ Z⊥, (X ⊗ Y) ⊗ Z`, whose axiom `(8, 9)` is on
-the compound pair `X⊥ ⅋ Y⊥, X ⊗ Y`: the axioms `(0, 1)`, `(2, 3)`, `(5, 6)`, `(8, 9)` and
-`(10, 11)`, the tensors `4 = 1 ⊗ 3`, `7 = 4 ⊗ 6` and `12 = 9 ⊗ 11`, the par `13 = 8 ⅋ 10`, and the
-cut `(7, 13)`.
+`compoundAxiom` has the axioms `(0, 1)`, `(2, 3)`, `(5, 6)`, `(8, 9)` and `(10, 11)`, the tensors
+`4 = 1 ⊗ 3`, `7 = 4 ⊗ 6` and `12 = 9 ⊗ 11`, the par `13 = 8 ⅋ 10`, and the cut `(7, 13)`. By
+hand, it is the translation (Figure 24) of this MLL proof of `⊢ X⊥, Y⊥, Z⊥, (X ⊗ Y) ⊗ Z`, with
+each formula's position in brackets:
+- from the axioms `⊢ X⊥ [0], X [1]` and `⊢ Y⊥ [2], Y [3]`, a tensor gives
+  `⊢ X⊥, Y⊥, X ⊗ Y [4]`, and with the axiom `⊢ Z⊥ [5], Z [6]` another gives
+  `⊢ X⊥, Y⊥, Z⊥, (X ⊗ Y) ⊗ Z [7]`;
+- from the axiom `⊢ X⊥ ⅋ Y⊥ [8], X ⊗ Y [9]`, on a compound formula, and the axiom
+  `⊢ Z⊥ [10], Z [11]`, a tensor gives `⊢ X⊥ ⅋ Y⊥, Z⊥, (X ⊗ Y) ⊗ Z [12]`, and a par gives
+  `⊢ (X⊥ ⅋ Y⊥) ⅋ Z⊥ [13], (X ⊗ Y) ⊗ Z`;
+- a cut on `[7]` and `[13]` gives `⊢ X⊥ [0], Y⊥ [2], Z⊥ [5], (X ⊗ Y) ⊗ Z [12]`.
+
+The library does not formalise Figure 24's translation, so that correspondence is not checked
+here. What is checked is about the structure and its labelling:
 - It is well formed and correct for MLL (`compoundAxiom_correctMLL`).
-- `compoundLabel` meets every typing constraint except that the axiom `(8, 9)` joins compound
-  formulas (`compoundLabel_typed`), so the structure is not `WellTyped`
-  (`compoundAxiom_not_wellTyped`).
+- `compoundLabel`, the labelling of the proof above, meets every typing constraint, and the
+  axiom `(8, 9)` joins compound formulas (`compoundLabel_typed`).
+- No labelling makes it `WellTyped` (`compoundAxiom_not_wellTyped`): the cut and the par force
+  position `8` to carry the dual of the tensor at `4`, so the axiom `(8, 9)` never joins atoms.
 - Its content is constructed (`compoundAxiom_content`), but its only cut step, ⊗/⅋
   (`compoundAxiom_step_eq`), cuts the tensor conclusion `4` against the axiom conclusion `8`,
   which Def 4.1 forbids (`compoundStep_not_wellFormed`), and no step applies after it
   (`compoundStep_irreducible`). So no reduction reaches a cut-free structure
-  (`compoundAxiom_no_cutFree`), and Thm 4.19 (`executionEntries_cutElimination`) does not reach
-  this proof-net.
+  (`compoundAxiom_no_cutFree`), and Thm 4.19 (`executionEntries_cutElimination`), which asks for
+  a reduction to a cut-free structure, says nothing about it.
 
 With `WellTyped`'s atomic axioms, every step keeps Def 4.1 (`CutStep.wellFormed`).
 -/
@@ -30,8 +40,8 @@ namespace TranscendentalSyntax.MLL.CompoundAxiomExamples
 
 open ProofStructure
 
-/-- An MLL proof of `⊢ X⊥, Y⊥, Z⊥, (X ⊗ Y) ⊗ Z` with a cut, whose axiom `(8, 9)` is on the
-compound pair `X⊥ ⅋ Y⊥, X ⊗ Y`. -/
+/-- The structure of the MLL proof of `⊢ X⊥, Y⊥, Z⊥, (X ⊗ Y) ⊗ Z` in the module docstring,
+whose axiom `(8, 9)` is on the compound pair `X⊥ ⅋ Y⊥, X ⊗ Y`; the correspondence is by hand. -/
 def compoundAxiom : ProofStructure 14 where
   live := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
   axioms := [(0, 1), (2, 3), (5, 6), (8, 9), (10, 11)]
@@ -78,8 +88,20 @@ theorem compoundLabel_typed :
       (compoundLabel 8).IsAtomic = false := by
   decide
 
-theorem compoundAxiom_not_wellTyped : compoundAxiom.WellTyped compoundLabel = false := by
-  decide
+/-- **No labelling makes it well typed.** The cut `(7, 13)` and the par `13 = 8 ⅋ 10` force
+position `8` to carry the dual of the tensor at `4`, so the axiom `(8, 9)` never joins atoms. -/
+theorem compoundAxiom_not_wellTyped (label : Fin 14 → Formula) :
+    compoundAxiom.WellTyped label = false := by
+  rcases h : compoundAxiom.WellTyped label
+  · rfl
+  · exfalso
+    simp only [WellTyped, compoundAxiom, List.all_cons, List.all_nil, Bool.and_true,
+      Bool.and_eq_true, beq_iff_eq] at h
+    obtain ⟨⟨⟨⟨-, -, -, ⟨h8, -⟩, -⟩, h4, h7, -⟩, h13⟩, hcut⟩ := h
+    rw [h13, h7, h4] at hcut
+    simp only [Formula.dual, Formula.par.injEq] at hcut
+    rw [hcut.1] at h8
+    simp [Formula.IsAtomic] at h8
 
 /-- Its computational content is constructed. -/
 theorem compoundAxiom_content : compoundAxiom.computationalContent?.isSome = true := by decide
@@ -123,7 +145,7 @@ theorem compoundAxiom_step_eq (q : ProofStructure 14) (h : CutStep compoundAxiom
       · rfl
       · exact absurd hCut (by decide)
 
-/-- **No reduction of this MLL proof-net reaches a cut-free structure**, so Thm 4.19
+/-- **No reduction of this structure reaches a cut-free structure**, so Thm 4.19
 (`executionEntries_cutElimination`) says nothing about it. -/
 theorem compoundAxiom_no_cutFree (S : ProofStructure 14) (h : CutStep.Reduces compoundAxiom S) :
     S.cuts ≠ [] := by

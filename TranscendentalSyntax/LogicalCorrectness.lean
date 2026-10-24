@@ -80,10 +80,11 @@ formalised.
 
 Scope: ES2022 Defs 5.4–5.8 and Prop 5.9, for well-formed, well-typed, cut-free structures, with
 `SequentTests`' reading of Def 5.4 (#216), on the ray-injective reconstruction of ES2022's
-execution, with entries under `hMGU`. On these well-typed structures, `CorrectMLL` and
-`CorrectMIX` stand for MLL- and MLL+MIX-certifiability (Def 4.24), through Thms 4.25 and 4.26,
-which ES2022 cites without proving them and which fail for unlabelled structures with cuts
-(`CertifiabilityExamples.untypedCorrect`, `Calibration`, #250).
+execution, with entries under `hMGU`. `CorrectMLL` and `CorrectMIX` are the criterion's
+conditions. ES2022 identifies them with MLL- and MLL+MIX-certifiability (Def 4.24) through Thms
+4.26 and 4.25, which it cites without proving them. Those need at least a typing, since they
+fail for unlabelled structures with cuts (`CertifiabilityExamples.untypedCorrect`,
+`Calibration`, #250), and, for MLL+MIX, a nonempty structure (`ProofStructures`).
 `Roots` is #204's, as printed, for the presentations at hand: the sequent's test beside the
 adapters and the vehicle, and the structure's test beside the vehicle. Not here: structures with
 cuts (#243 has Thm 4.31 with cuts).

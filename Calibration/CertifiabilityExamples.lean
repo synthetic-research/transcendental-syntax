@@ -20,10 +20,10 @@ to atomic axioms is calibrated in `CompoundAxiomExamples`.
   `untypedCorrect_passes_entries`). But no labelling meets even the tensor, par and cut
   constraints (`untypedCorrect_no_labelling`): the cut would make the tensor `12` dual to the
   tensor `4`. So the structure translates no sequent proof and is not MLL-certifiable. Read
-  for unlabelled structures, Thms 4.25 and 4.26 and the (⇐) of Thm 4.31 fail. The library's
-  criterion theorems assume a typing, which is what makes `CorrectMLL` and `CorrectMIX`
-  stand for certifiability when there are cuts. By hand, not formalised: without cuts, a
-  structure whose tests exist is typable, by labelling each axiom with a fresh atom.
+  for unlabelled structures, Thms 4.25 and 4.26 and the (⇐) of Thm 4.31 fail, so with cuts
+  they need at least a typing. The library's criterion theorems assume one; they do not prove
+  Thms 4.25 and 4.26, which ES2022 cites. By hand, not formalised: without cuts, a structure
+  whose tests exist is typable, by labelling each axiom with a fresh atom.
 - **ES2022 Prop 4.30 fails** (`noConclusion`). Prop 4.30 says that a connected correctness
   hypergraph with no conclusion is cyclic. `noConclusion` has the pars `6 = 0 ⅋ 1`,
   `7 = 2 ⅋ 3` and `8 = 6 ⅋ 7`, the tensor `9 = 4 ⊗ 5`, the axioms `(0, 4)`, `(2, 5)` and
@@ -36,7 +36,9 @@ to atomic axioms is calibrated in `CompoundAxiomExamples`.
   pars, so every switching graph has as many edges as vertices, and so a cycle.
 - **The empty structure** (`emptyStructure`) is well formed, well typed with no positions to
   label, and correct for MLL+MIX but not for MLL (`emptyStructure_correct`,
-  `emptyStructure_wellTyped`), though the binary MIX rule (Figure 23) proves no empty sequent.
+  `emptyStructure_wellTyped`). The MIX rule (Figure 23) is binary and proves no empty sequent,
+  so the structure is not MLL+MIX-certifiable: read for typed structures, Thm 4.25 also needs
+  a nonempty structure.
 -/
 
 namespace TranscendentalSyntax.MLL.CertifiabilityExamples
