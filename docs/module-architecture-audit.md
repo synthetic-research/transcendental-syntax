@@ -1,7 +1,10 @@
 # Mathematical module ownership and dependency audit
 
 **Historical snapshot — 18 October 2026 (PR #23).** This document
-records the module names and dependency decisions at that checkpoint. It is
+records the module names and dependency decisions at that checkpoint. Its
+fixed-presentation diagram classes (`DiagramIsomorphism`, `DiagramClass`) are
+retired: the current model is in
+[`DiagramQuotient`](../TranscendentalSyntax/DiagramQuotient.lean). It is
 **not the current import or public API inventory** after the batch-1 renames
 and declaration moves in [PR #85](https://github.com/synthetic-research/transcendental-syntax/pull/85).
 For the current source-to-declaration map, module ownership, and exact

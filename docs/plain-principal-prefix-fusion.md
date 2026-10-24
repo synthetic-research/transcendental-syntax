@@ -26,7 +26,7 @@ Previous `PrefixOnlyDuality.lean` (now `ObjectiveFragment.lean`) addressed (2) *
 
 ## 1. A plainness theorem for arbitrary principal solutions
 
-New [`PlainPrincipalUnifiers.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) defines `PlainScopedTerm` for terms with only plain function heads (any occurrence-scoped variables allowed); colour erasure is `ScopedTerm.underlying` ([`ScopedReification.lean`](../TranscendentalSyntax/ScopedReification.lean)).
+New [`ObjectiveFragment.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) (then `PlainPrincipalUnifiers.lean`) defines `PlainScopedTerm` for terms with only plain function heads (any occurrence-scoped variables allowed); colour erasure is `ScopedTerm.underlying` ([`ScopedReification.lean`](../TranscendentalSyntax/ScopedReification.lean)).
 
 Lean checks:
 

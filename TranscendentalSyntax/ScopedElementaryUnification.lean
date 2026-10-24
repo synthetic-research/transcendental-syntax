@@ -30,6 +30,18 @@ at any depth (the negation of `ScopedTerm.HasVar`). -/
 def ScopedTerm.Absent (v : V) (x : Nat) (t : ScopedTerm σ V) : Prop :=
   ¬ t.HasVar v x
 
+/-- The occurs check on a variable: it fails exactly at `x` of scope `v`. -/
+theorem ScopedTerm.absent_var (v w : V) (x y : Nat) :
+    ScopedTerm.Absent (σ := σ) v x (.var w y) ↔ ¬ (w = v ∧ y = x) := Iff.rfl
+
+/-- The occurs check on an application holds exactly when it holds for every argument.
+With `ScopedTerm.absent_var`, these are the two clauses of the recursive occurs check, so
+`Absent` is that check, by induction on terms. -/
+theorem ScopedTerm.absent_app (v : V) (x : Nat) (head : Head σ)
+    (args : Fin head.arity → ScopedTerm σ V) :
+    ScopedTerm.Absent v x (.app head args) ↔ ∀ i, ScopedTerm.Absent v x (args i) := by
+  simp [ScopedTerm.Absent, ScopedTerm.HasVar]
+
 /-- An acyclic singleton assignment in the scoped variable supply.
 All other occurrence-variable pairs remain syntactically unchanged. -/
 noncomputable def ScopedTerm.single
