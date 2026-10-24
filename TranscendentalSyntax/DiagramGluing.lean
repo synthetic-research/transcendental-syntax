@@ -12,8 +12,9 @@ diagrams for a selection `S₀`, and the links and the glued diagram are for a
 larger selection `S`. The glued graph has the parts' vertices and edges, and one
 edge per link (`GluingData.graph`, `GluingData.presentation`):
 - its vertices are numbered by a list of pairs of a part and one of its vertices
-  (`sigmaList`, `IndexBijection.ofComplete`), so each part embeds
-  (`GluingData.embed`, `GluingData.embedEdge`, `Gluing.partEmbedding`);
+  (`sigmaList`, `IndexBijection.ofComplete`), so each part embeds with its stars
+  and rays (`GluingData.embed`, `GluingData.embedEdge`, `GluingData.label_embed`,
+  `GluingData.edge_embedEdge`);
 - it is connected when the **skeleton**, with one vertex per part and one edge
   per link, is connected (`GluingData.graph_connected`), and its ray links are
   simple when every end of a link is a port of its part that no edge of the part
@@ -52,20 +53,6 @@ def DependencyEdge.mono {Φ : RawConstellation σ} {S₀ S : Bool → Nat → Pr
   left := d.left
   right := d.right
   dual := Dual.mono h d.dual
-
-/-- The same diagram, for a larger selection. -/
-def PresentedDiagram.mono {Φ : RawConstellation σ} {S₀ S : Bool → Nat → Prop}
-    (h : ∀ p f, S₀ p f → S p f) (δ : PresentedDiagram Φ S₀) : PresentedDiagram Φ S where
-  presentation :=
-    { graph := δ.presentation.graph
-      map :=
-        { vertex := δ.presentation.map.vertex
-          vertexDefined := δ.presentation.map.vertexDefined
-          edge := fun e => (δ.presentation.map.edge e).mono h
-          preservesSource := δ.presentation.map.preservesSource
-          preservesTarget := δ.presentation.map.preservesTarget } }
-  connected := δ.connected
-  rayLinksSimple := δ.rayLinksSimple
 
 /-- Moving the scopes of a term and then substituting is substituting across
 scopes. -/
@@ -694,23 +681,6 @@ theorem freePort_embed_iff (i : Fin G.parts) (a : Fin (G.vertexCount i)) (pos : 
     rintro (hu | ⟨j, b, hj⟩)
     · exact hn hu
     · exact hl j b hj
-
-/-! ### The parts embed -/
-
-/-- A part, for the larger selection. -/
-def partLifted (i : Fin G.parts) : PresentedDiagram Φ S := (G.part i).mono G.mono
-
-/-- **Each part is a sub-diagram of the glued diagram.** -/
-def partEmbedding (i : Fin G.parts) :
-    DiagramEmbedding (⟨Φ, hΨ, G.partLifted i⟩ : DiagramOver Ψ S) (G.diagramOver hΨ) where
-  vertex := ⟨G.embed i, G.embed_injective i⟩
-  edge := ⟨G.embedEdge i, G.embedEdge_injective i⟩
-  starLabel v := (G.label_embed i v).symm
-  rayLink f := Or.inl
-    ⟨RayPort.ext (G.source_embedEdge i f).symm
-      (congrArg (fun d : DependencyEdge Φ S => d.left.index.val) (G.edge_embedEdge i f).symm),
-    RayPort.ext (G.target_embedEdge i f).symm
-      (congrArg (fun d : DependencyEdge Φ S => d.right.index.val) (G.edge_embedEdge i f).symm)⟩
 
 end Gluing
 
