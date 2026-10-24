@@ -138,3 +138,58 @@ the `ContextualSharingCensus` actual execution fixture, and the
 A proof of **presentation invariance** is a necessary condition for
 quotient descent, not proof of *full abstraction*, adequacy, or quantum
 reconstruction.
+
+
+## Context-indexed execution-entry carrier and a compositional quotient
+
+The new section in Calibration/SourceObservationCongruence.lean introduces
+ContextualEntryObservation hMGU A R T, defined by the actual source
+ray-injective execution ENTRY SET of R ⊎ T. A given process R is thus
+observed against *every* raw source constellation T of the same
+signature, with one fixed selected-colour set A.
+
+ContextuallyEntryEquivalent R S requires equality of these entry sets
+at EVERY test T. This is a candidate *contextual observation
+equivalence*, not an assumption that the original presentation
+quotient already preserves arbitrary extra data. It explicitly
+keeps the choice of context and does not reduce the output to unary
+port marginals or to a single numeric result.
+
+The calibration proves:
+
+- Every original RawConstellation.PresentationEquiv induces
+  ContextuallyEntryEquivalent, by the source's original
+  presentation transport theorem.
+- ContextualEntryEquivalent is an equivalence relation (setoid).
+- Appending a raw constellation on either side preserves this
+  equivalence. The proof uses the original associator and commutor
+  of disjoint union, which are presentation equivalences, rather
+  than assuming the selected numerical index interleavings are
+  literally equal.
+- Therefore the original source disjoint union defines a binary
+  operation on the quotient ContextualEntryClass of raw
+  presentations by ALL-context entry equality. The operation is
+  well-defined on representatives, not chosen by fiat.
+- Against ContextualSharingCensus, the shared-X fixture has no
+  correct saturated class, while the independent-X/Y fixture has
+  the source output [c]. The resulting contextual observations
+  distinguish them. This is a source-semantic *sensitivity check*
+  against losing joint-variable constraints, not proof of full
+  abstraction.
+
+**Limitations:** The construction fixes σ, A and hMGU, uses the
+ray-injective source execution of Def. 2.27, and records SETS of
+distinct output stars. It does not yet give a canonical finite data
+structure for the contextual behaviour, make class multiplicity
+recoverable from that set, or establish full abstraction for any
+independent definition of process interaction. It is a
+**well-defined compositional observational quotient for disjoint
+union**, not a repaired as-printed Roots observation, and not
+a quantum amplitude/Hilbert-space construction. It does not
+determine whether all potential source contexts are physically
+admissible tests.
+
+The core research questions remain which tests to admit, whether
+joint substitution correlations can be represented finitely
+and compositionally, and what extra conditions would select
+a canonical observation. No source primitive is modified here.
