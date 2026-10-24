@@ -13,10 +13,14 @@ necessarily produces a representable source term. A total
 "classically repaired" source substitution therefore agrees with
 the binary factor on every variable that matters to that input.
 
-This removes the SECOND transfer gate from Study 56: universal
-factorization is reflected AUTOMATICALLY once the selected binary
-MGU itself is source-representable. Only output-grammar closure of
-the certified solver remains open.
+So universal factorization is reflected AUTOMATICALLY once the selected
+binary MGU itself is source-representable
+(`ScopedEquation.principalOfRepresentableBinary`). The certified solver's
+MGU is source-representable: its output respects the source grammar
+(`ScopedEquation.certifiedBinaryMGU_grammar`, in `BinaryUnifierGrammar`), so
+single equations have principal unifiers
+(`ScopedEquation.singleMGUExists_of_binarySolverGrammar`, below, applied in
+`BinaryUnifierCorrespondence`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -132,9 +136,13 @@ UNIVERSAL MOST-GENERALITY over ALL source substitutions, without
 assuming any representability of the binary postsubstitutions.
 The latter is automatically resolved by contextual repair above.
 
-The only remaining assumption is representability of the CHOSEN
-binary MGU's variable images. Source-native MGU existence does not
-follow until the certified solver's grammar-preservation is proved. -/
+The only assumption is representability of the CHOSEN binary MGU's
+variable images. For the certified solver's MGU it is proved in
+`BinaryUnifierGrammar` (`ScopedEquation.certifiedBinaryMGU_grammar`), which
+gives source MGU existence
+(`ScopedEquation.singleMGUExists_of_binarySolverGrammar`, below;
+`ScopedEquation.singleMGUExists_fromCertifiedBinary`, in
+`BinaryUnifierCorrespondence`). -/
 noncomputable def ScopedEquation.principalOfRepresentableBinary
     (code : ScopeCode V)
     (q : ScopedEquation σ V)
@@ -190,10 +198,12 @@ noncomputable def ScopedEquation.principalOfRepresentableBinary
   exact (ScopedTerm.reflect_binarySubst_of_encodedResult
     code ν (θ v x) (η v x) hresult).symm
 
-/-- The exact remaining computational obligation is named directly
-against the certified total solver. A future proof of this
-property, combined with the preceding COMPLETE principality
-reflection, discharges the source singleton-MGU existence gate.
+/-- The grammar property of the certified total solver's output: on every
+solvable source equation it succeeds, and its images of the encoded source
+variables are in the source grammar. It is proved in `BinaryUnifierGrammar`
+(`ScopedEquation.certifiedBinaryMGU_grammar`). Combined with the preceding
+COMPLETE principality reflection, it discharges the singleton-MGU existence
+hypothesis (`ScopedEquation.singleMGUExists_of_binarySolverGrammar`).
 
 The quantifier ranges only over SOLVABLE source equations, so there
 is no promise of decoded output for impossible inputs. -/

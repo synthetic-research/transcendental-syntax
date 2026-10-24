@@ -7,21 +7,44 @@ import TranscendentalSyntax.FreeRays
 Eng–Seiller (2022), Definition 2.23. Actualisation takes the
 *free ray occurrences* of a correct diagram and applies a principal
 solution of its entire occurrence-scoped underlying equation problem.
+The free rays are indexed per occurrence and ray position, as in ES2020
+Def 25; ES2022 indexes them by star template (Notation 2.18; see `FreeRays`).
 
 This module constructs a **witnessed** residual family:
 - every residual has an actual diagram-vertex/ray-position identity;
 - ray contents retain internal colours (equations alone erase colours);
 - the witness of a principal solution is **explicit**, not selected
   through the mere fact that some solution exists;
-- no old executable unifier is imported.
+- no executable unifier is imported.
 
-The historical notation \`solution(P)\` presupposes an MGU. Our earlier
-\`equationsSolvable\` only asserted that an arbitrary solution exists,
-so defining actualisation from it by \`Classical.choose\` would be
-unjustified. This explicit interface is the mathematically sound
-intermediate layer. Quotient-level identity of residual *stars*,
-principal unifier existence, and equivalence with diagram fusion
-remain open.
+The sources' `solution(P)` presupposes a principal solution, while
+`equationsSolvable` only asserts that some solution exists, so defining
+actualisation from it by `Classical.choose` would be unjustified. The
+principal solution is therefore an input here. What depends on it is proved
+in later modules:
+- **Independence of the principal solution.** Two principal solutions give
+  actualisations that are mutual instances (`actualisations_mutual_instances`,
+  below), hence variants (`OutputEquivalent.variant`, in `Execution`).
+  A principal solution and its transport along a diagram isomorphism give
+  equivalent actualisations
+  (`DiagramOverIsomorphism.actualisation_outputEquivalent`, in `Execution`),
+  so every presentation of a ray-injective correct saturated class gives a variant output,
+  and the same star up to α-equivalence and reindexing
+  (`RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant`,
+  `RayInjectiveCorrectSaturatedDiagram.Presentation.outputStar_eq`).
+- **Existence.** A correct diagram has a principal solution when single
+  equations have principal unifiers
+  (`DiagramOver.principalProblemSolution_exists_of_singleMGU`, in
+  `FinitePrincipalMGUExistence`). The bridge proves this for every signature
+  (`DiagramOver.principalProblemSolution_exists_certified`, in
+  `BinaryUnifierCorrespondence`).
+- **Contraction** (ES2022's fusion, Def 2.22, nondeleting). On ray-injective,
+  objective, correct diagrams, a step preserves the actualisation
+  (`DiagramOver.contractEdge_actualisation_instances`, in
+  `ContractionActualisation`), and every sequence of steps that removes every
+  edge reaches it, up to equivalence along the free-port bijection
+  (`ContractionStage.Reaches.actualisation_of_terminal`, in
+  `ContractionSequence`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -155,7 +178,7 @@ theorem DiagramOver.PrincipalProblemSolution.ofNoEdges_actualise
 /-- Every available quotient-level port corresponds to a *real* indexed
 ray at the same position in the chosen raw star presentation. This
 step is essential before actualisation can be indexed by exactly the
-source's \`free(δ)\` rather than an auxiliary list of ray witnesses. -/
+source's `free(δ)` rather than an auxiliary list of ray witnesses. -/
 theorem DiagramOver.rawRayAtAvailablePort
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)

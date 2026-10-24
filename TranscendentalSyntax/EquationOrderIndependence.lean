@@ -4,8 +4,13 @@ import TranscendentalSyntax.FinitePrincipalMGUExistence
 /-!
 # Principal equation solving is order-independent up to common instances
 
-A deliberately bounded calibration of the confluence problem named in
-Eng--Seiller 2022, Theorem 3.18 (see Issue #58, gate B0).
+This module concerns the order in which equations are solved. ES2022
+Thm A.6 and thesis §B.2.4 state that the unification algorithm is
+confluent: a solvable problem has a unique solution up to renaming
+(ES2022), and every partial execution from a solvable problem extends to a
+successful one (thesis). Here the order is the choice of the equation
+solved first; the Martelli–Montanari rules themselves (ES2022 Def A.5,
+thesis §B.2.1) are not formalised.
 
 The *source first-order equation layer* admits a precise order
 independence result: choose ANY indexed equation as the first equation;
@@ -13,14 +18,18 @@ solve it principally, then solve its substituted indexed remainder
 principally. Regardless of the first choice, the two completed
 substitutions universally factor through one another. In particular
 they produce mutually uniform instances of every indexed family of
-fully coloured observation terms.
+fully coloured observation terms. The proof uses only that both completed
+substitutions are principal, so any two principal solutions are related in
+the same way (compare `actualisations_mutual_instances`).
 
-This is **not** stellar-execution confluence: we neither construct
-contracted source diagrams nor compare execution output occurrences.
-The source fragment here has explicit first-order syntactic equality,
-not subjective colour matching. The singleton-MGU existence
-hypothesis is visible because the certified general theorem currently
-lives behind the source/FiniteModel import boundary.
+This is **not** the confluence of execution (ES2022 Thm 3.18): we neither
+construct contracted source diagrams nor compare execution output
+occurrences. The source fragment here has explicit first-order syntactic
+equality, not subjective colour matching. The singleton-MGU existence
+hypothesis is visible because primary modules may not import the bridge,
+which proves it for every signature
+(`ScopedEquation.singleMGUExists_fromCertifiedBinary`, in
+`BinaryUnifierCorrespondence`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar

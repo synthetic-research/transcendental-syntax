@@ -23,9 +23,13 @@ This is the first explicit descent result for the chosen bijective
 interpretation of Convention 2.5: changing variable names separately
 in each indexed star leaves the quotient-level constellation unchanged.
 
-It is NOT yet a theorem that the labelled dependency graph, diagrams,
-saturation, or execution descend to the quotient. Those further
-invariance statements need separate proof.
+The rest descends in later modules: duality, and with it the links of the
+dependency graph (`dual_rename_iff`, in `RayDuality`); diagrams
+(`PresentedDiagram.rename`, in `DiagramIdentity`; `SourceDiagram`, in
+`DiagramQuotient`); extension and saturation (`SourceExtension`, in
+`DiagramExtension`; `RayInjectiveSaturated`, in `DiagramAdmissibility`); and
+the ray-injective execution, indexed by classes of ray-injective correct saturated
+diagrams over the quotient (`rayInjectiveExecution`, in `Execution`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -101,9 +105,11 @@ onto the chosen bijective alpha-quotient. Every quotient constellation
 has a raw presentation; representative selection is classical and is
 not a source-level computation.
 
-This is *not yet* a definition of canonical diagram identity across
-distinct raw presentations. That construction must further quotient
-the transported labelled graph isomorphism relation.
+Diagram identity across distinct raw presentations is defined in
+`DiagramQuotient`: `SourceDiagram` quotients the diagrams over a
+constellation by labelled graph isomorphism, and the raw presentations of
+two such diagrams differ by independent renamings of the stars
+(`diagramOver_raw_renaming`, from `quotientOfRaw_eq_iff_renaming` below).
 -/
 
 namespace TranscendentalSyntax.SourceStellar

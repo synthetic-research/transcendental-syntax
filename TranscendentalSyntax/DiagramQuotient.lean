@@ -9,7 +9,7 @@ constellation; its chosen graph has finitely indexed vertices and edges.
 Two such presentations denote the same diagram exactly when a labelled
 undirected graph isomorphism preserves star-occurrence labels and ray
 positions. Because both raw constellations represent the same alpha
-family, the theorem \`quotientOfRaw_eq_iff_renaming\` ensures independent
+family, the theorem `quotientOfRaw_eq_iff_renaming` ensures independent
 bijective source-star renamings between them, and earlier theorems
 transport dependency and diagram validity along those renamings.
 
@@ -105,7 +105,7 @@ end DiagramOverIsomorphism
     * different vertex/edge enumerations and orientations of the
       finite labelled undirected diagram.
 
-    The \`Nonempty\` converts the Type of isomorphism certificates to
+    The `Nonempty` converts the Type of isomorphism certificates to
     a proposition, as required for a proof-irrelevant quotient setoid. -/
 def diagramOverSetoid {σ : Signature}
     (Ψ : Constellation σ) (A : Bool → Nat → Prop) :
@@ -168,7 +168,7 @@ theorem renamedDiagram_eq {σ : Signature}
 
 /-- For any two presentations over the same α-constellation, there
     exist independent bijective star renamings between the raw inputs.
-    Thus \`DiagramOverIsomorphism\` cannot identify semantically unrelated star
+    Thus `DiagramOverIsomorphism` cannot identify semantically unrelated star
     inventories merely by forgetting ray terms. -/
 theorem diagramOver_raw_renaming {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}

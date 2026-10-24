@@ -6,7 +6,7 @@ import TranscendentalSyntax.DiagramQuotient
 Eng–Seiller (2020), Definition 22; Eng–Seiller (2022),
 Definition 2.21. These independently specify one equation for every
 selected graph link, after making every *diagram vertex* a distinct
-scope of first-order variables. The source's intended \`X_v\`
+scope of first-order variables. The source's intended `X_v`
 renaming is represented intrinsically by variables (v, X), rather
 than by an arbitrary pairing/encoding into natural numbers.
 
