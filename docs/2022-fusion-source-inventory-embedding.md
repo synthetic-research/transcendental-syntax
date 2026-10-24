@@ -1,6 +1,8 @@
 # Source-fidelity comparison: 2022 `Φ + φ` and occurrence expansion
 
-> **Dated note (19 October 2026):** cites declarations since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names. #264 removed the embedding of Φ+φ into the occurrence-expanded constellation that this note describes.
+> **Dated note (19 October 2026):** cites declarations since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+>
+> **Removed in #264.** The maps named below that embed Φ+φ into the occurrence-expanded constellation (`paper2022ToExpandedIndex_injective`, `paper2022ToExpandedIndex_not_surjective` and the four `paper2022ToExpanded`, later `nondeletingToExpanded…`), `withFusedStar_embeds`, `expanded_extraOccurrence_present` and `expanded_extraOccurrence_not_from_paper` no longer exist. They have no successor: the step is built over Φ+φ itself (`DiagramOver.contractEdge`, `ContractionResidual`). #45's criterion, `DiagramOver.paper2022_rawStarAgreement_iff` (`ContractionDescent`), still compares the two constellations.
 
 > **Retired (20 October 2026, #104).** `objectiveCanonicalResidualPresentedDiagram`, named below, no longer exists. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 

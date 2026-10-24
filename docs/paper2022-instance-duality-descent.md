@@ -1,6 +1,8 @@
 # Source-fidelity #30: descent by instance reflection, not raw-star equality
 
 > **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+>
+> **Removed in #264 and #258.** `substitutedOccurrence_ray_instance`, removed in #264, is `SourceDualDescent.toSource_subst_fromTerm` (`ScopedReification`) for an occurrence star. `PrincipalOutsideRenaming.lean` and its theorems, removed in #258, are the one-equation case of `ScopedEquation.PrincipalFamilySolution.outside_factor`, `outside_var` and `outside_injective` (`PartialExecutionFragment`).
 
 > **Retired (20 October 2026, #104).** `canonicalTracedRetainedRay_oldTemplate_instance`, named below, no longer exists. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. `PresentedDiagram.InstanceRelabelling` and its conversions, also named below, were retired in #134. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 

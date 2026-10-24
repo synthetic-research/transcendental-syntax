@@ -12,6 +12,8 @@ old-to-new qualified declaration names, use the
 [module and API ownership blueprint](module-ownership-blueprint.md).
 The old module names below are deliberately retained as historical evidence.
 
+**Removed in #264.** `contractToFinite_connected`, named below, no longer exists; it is `FiniteMultigraph.ContractionFinIndex.connected` (`ContractionGraph`) applied to `FiniteMultigraph.canonicalContractionFinIndex`.
+
 Status: **structural research refactor**, 18 October 2026, PR #23 (merged). This is not a theorem of source adequacy or a declaration that the research calculus has been definitively selected.
 
 ## Decision

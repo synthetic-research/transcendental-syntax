@@ -1,6 +1,8 @@
 # Shared-ray fusion: source-variant and ray-port identity audit
 
 > **Dated note (18 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+>
+> **Removed in #264.** `rayInjective_fusion_endpoint_trace`, named below, no longer exists; it follows from `literalFusionPortTrace_iff_safe` and `fusionPortSafe_of_rayInjective` (`ContractionGraph`).
 
 **Checkpoint:** 18 October 2026 · PR #23 · Source-first research. This is a source interpretation and counterexample study, **not** a repair to the 2022 publication or a new definition of stellar execution.
 

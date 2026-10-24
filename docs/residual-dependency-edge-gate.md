@@ -1,6 +1,8 @@
 # Residual stellar dependency edges: exact proof gate
 
 > **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+>
+> **Removed in #264.** `occurrenceContractedVertex_defined`, named below, no longer exists. It concerned the occurrence-expanded constellation and has no successor; the step's own vertex labels have stars in Φ+φ by `DiagramOver.shiftedContractionVertexLabel_defined` (`ContractionConstellation`).
 
 19 October 2026 · PR #23 · source: Boris Eng, *An exegesis of transcendental syntax*, primary typeset HAL `tel-04179276v2`, particularly §§49.16, 49.27, 49.30–49.38, alongside Eng–Seiller's 2022 Definitions 2.11, 2.16, 2.21–2.25.
 

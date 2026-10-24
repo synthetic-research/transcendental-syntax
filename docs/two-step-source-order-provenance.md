@@ -1,6 +1,8 @@
 # Two real Φ+φ contractions: an occurrence-provenance diamond
 
 > **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+>
+> **Removed in #264.** `final_ready`, `free_port_no_loss_no_duplication` and `crossOrder_original_provenance`, named below, no longer exist. The first is `DiagramOver.ContractionReady.contractEdge` (`ContractionIteration`) applied to `DiagramOver.TwoStepContraction.middle_ready`, and the other two follow from the inverse laws of `DiagramOver.TwoStepContraction.freePortBijection` (`ContractionTwoStep`), which remains with `middle_ready`, `final_edgeCount`, `crossOrderFreePortBijection`, `exists_for_order` and `objectiveTwoOrders_exist`. The nullary discharge, `objectiveTwoOrders_exist_nullary`, also removed, follows from `objectiveTwoOrders_exist` with `ScopedEquation.singleMGUExists_of_nullary` (`NullaryPrincipalUnification`).
 
 19 October 2026 · Gate B0 · source fragment of Eng–Seiller 2022
 
