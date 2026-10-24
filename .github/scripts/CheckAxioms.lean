@@ -31,7 +31,8 @@ Run from the repository root after `lake build` and
 
 Extra module names on the command line are imported and audited too. CI checks
 that the audit, run as above, reports a `sorry` planted in a new module of
-each library.
+each library, and, in the main library's, a `native_decide`, a project `axiom`,
+a use of it and a use of that use.
 -/
 
 open Lean

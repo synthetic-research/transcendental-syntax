@@ -28,27 +28,45 @@ jobs:
         run: lake env lean --run .github/scripts/CheckImports.lean
       - name: Audit the axioms of every library and the bridge
         run: lake env lean --run .github/scripts/CheckAxioms.lean
-      - name: Self-test the axiom audit on a sorry planted in each library
+      - name: Self-test the axiom audit on forbidden declarations planted in each library
         timeout-minutes: 10
         run: |
           libraries="TranscendentalSyntax Calibration Experiments"
           for lib in $libraries; do
             printf 'theorem %s.axiomAuditProbe : False := sorry\n' "$lib" > "$lib/AxiomAuditProbe.lean"
-            lake build "$lib.AxiomAuditProbe"
           done
+          # The main library's probe also plants the other forbidden pathways: a
+          # `native_decide`, a project axiom, a use of it, and a use of that use.
+          cat >> TranscendentalSyntax/AxiomAuditProbe.lean <<'EOF'
+          theorem TranscendentalSyntax.axiomAuditNativeProbe : 2 + 2 = 4 := by native_decide
+          axiom TranscendentalSyntax.axiomAuditAxiomProbe : 1 = 2
+          theorem TranscendentalSyntax.axiomAuditUseProbe : 1 = 2 :=
+            TranscendentalSyntax.axiomAuditAxiomProbe
+          theorem TranscendentalSyntax.axiomAuditTransitiveProbe : 2 = 1 :=
+            TranscendentalSyntax.axiomAuditUseProbe.symm
+          EOF
+          for lib in $libraries; do lake build "$lib.AxiomAuditProbe"; done
           # Run the audit as above, naming no module, so that it must find the
           # probes itself. Pass only if it fails *and* reports every planted
           # declaration, so an unrelated failure of the audit cannot pass this step.
           if out=$(lake env lean --run .github/scripts/CheckAxioms.lean 2>&1); then
             echo "$out"
-            echo "CheckAxioms.lean did not fail on the planted sorry"
+            echo "CheckAxioms.lean did not fail on the planted declarations"
             exit 1
           fi
           echo "$out"
-          for lib in $libraries; do
-            if ! grep -qF "$lib.axiomAuditProbe depends on [sorryAx]" <<< "$out"; then
-              echo "CheckAxioms.lean did not report the sorry planted in $lib"
+          while IFS= read -r line; do
+            if ! grep -qF "$line" <<< "$out"; then
+              echo "CheckAxioms.lean did not report: $line"
               exit 1
             fi
-          done
+          done <<'EOF'
+          TranscendentalSyntax.axiomAuditProbe depends on [sorryAx]
+          Calibration.axiomAuditProbe depends on [sorryAx]
+          Experiments.axiomAuditProbe depends on [sorryAx]
+          TranscendentalSyntax.axiomAuditNativeProbe depends on [
+          TranscendentalSyntax.axiomAuditAxiomProbe depends on [TranscendentalSyntax.axiomAuditAxiomProbe]
+          TranscendentalSyntax.axiomAuditUseProbe depends on [TranscendentalSyntax.axiomAuditAxiomProbe]
+          TranscendentalSyntax.axiomAuditTransitiveProbe depends on [TranscendentalSyntax.axiomAuditAxiomProbe]
+          EOF
           for lib in $libraries; do rm "$lib/AxiomAuditProbe.lean"; done

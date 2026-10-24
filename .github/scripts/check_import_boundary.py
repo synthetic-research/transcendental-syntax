@@ -11,9 +11,11 @@
   bridge; `Experiments` modules must not import FiniteModel or the bridge.
 - Every module of a library must be reachable from the library's aggregate
   root (`TranscendentalSyntax.lean`, `Calibration.lean`, `Experiments.lean`),
-  because Lake builds, and the axiom audits import, only what a root reaches.
-  Every FiniteModel and bridge module must instead be reachable from
-  BinaryUnifierCorrespondence, which CI builds and audits separately.
+  because Lake builds only what a root reaches, and the library is what the
+  roots expose. Every FiniteModel and bridge module must instead be reachable
+  from BinaryUnifierCorrespondence, which CI builds separately. The axiom
+  audit does not rely on reachability: `CheckAxioms.lean` finds every module
+  in the source tree.
 - `docs/module-roles.tsv`, when present, lists every module of the three
   libraries with its role (P, S, C or X) and whether the root imports it
   directly. Each module must live in the library its role names, the root
