@@ -37,7 +37,7 @@ theorem ScopedTerm.absent_of_nullary_app
     (head : Head σ)
     (args : Fin head.arity → ScopedTerm σ V) :
     ScopedTerm.Absent v x (.app head args) := by
-  intro i
+  rintro ⟨i, -⟩
   have heq : head.arity = 0 := hz head.underlying
   exact Fin.elim0 (heq ▸ i)
 

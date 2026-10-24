@@ -998,9 +998,9 @@ allowed. -/
 theorem test_vehicle_oneEntry_iff_withCuts (hwf : p.WellFormed = true) {choices : List Bool}
     {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
     (hΨ : p.testVehicle? = some Ψ) :
-    OneEntry (rayInjectiveExecutionEntries hMGU
+    SingleEntry (rayInjectiveExecutionEntries hMGU
         ((rayInjectiveExecutionRaw hMGU Φ selectCT).disjointUnion Ψ) selectCT) ↔
-      OneEntry (rayInjectiveExecutionEntries hMGU (Φ.disjointUnion Ψ) selectCT) := by
+      SingleEntry (rayInjectiveExecutionEntries hMGU (Φ.disjointUnion Ψ) selectCT) := by
   rw [test_vehicle_entries_withCuts hMGU hwf hΦ hΨ]
 
 /-- **Lemma 5.2 for `⊥^fin`, on sets of entries, for a test against its vehicle**, cuts

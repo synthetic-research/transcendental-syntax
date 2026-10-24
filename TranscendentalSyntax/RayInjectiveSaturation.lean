@@ -516,6 +516,9 @@ it is not saturated among ray-injective diagrams: a new occurrence of the star
 at the edge's other end, linked there, gives a ray-injective diagram that
 strictly extends it (`not_rayInjectiveSaturated_of_linkable`). So a saturated
 ray-injective diagram uses every port that the dependency graph can link.
+
+The construction (`DiagramOver.withLeaf`) needs neither ray-injectivity nor a
+free port; `PermissiveSaturation` applies it at an occupied port.
 -/
 
 private theorem leaf_castSucc_ne_last {n : Nat} (i : Fin n) : i.castSucc ≠ Fin.last n := by

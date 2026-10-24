@@ -56,7 +56,8 @@ theorem ScopedTerm.ground_absent
       exact False.elim ht
   | app head args ih =>
       change ∀ i, ScopedTerm.Ground (args i) at ht
-      exact fun i => ih i (ht i)
+      rintro ⟨i, hi⟩
+      exact ih i (ht i) hi
 
 /-- A solvable equation between TWO ground source terms must already
 be literally equal. Thus identity substitution is principal for
