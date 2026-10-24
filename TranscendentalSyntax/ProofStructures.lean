@@ -10,8 +10,10 @@ stated after it).
 A proof-structure is a finite directed hypergraph on formula *positions*,
 `Fin n`, with axiom, tensor, par and cut links. As in Def 4.1 it is
 unlabelled: "only location matters". Formulas label positions in a separate
-layer (`ProofStructure.WellTyped`), the typing that the translation of sequent
-proofs (Figure 24) produces; Def 4.5 itself allows any labelling. Positions
+layer (`ProofStructure.WellTyped`): the typing that the translation of sequent
+proofs (Figure 24) produces when their axioms are atomic. Figure 24 translates an
+axiom on any formula, so the typing also reads proofs as η-expanded (#250). Def 4.5
+itself allows any labelling. Positions
 keep their identity: cut elimination removes the consumed positions from `live`
 without renumbering the others, and equal formulas at distinct positions stay
 distinct.
@@ -23,9 +25,15 @@ vicious circle, does not reduce. The ⊗/⅋ step replaces a cut between a tenso
 and a par conclusion by two cuts on their premises.
 
 **Correctness** is the Danos–Regnier criterion: every switching graph is a
-tree (MLL) or a forest (MLL+MIX). That the proof-nets of Def 4.6, the
-translations of sequent proofs, are exactly these structures is the criterion's
-theorem, which is not proved here.
+tree (MLL) or a forest (MLL+MIX). ES2022 Thms 4.26 and 4.25 identify these with
+MLL- and MLL+MIX-certifiability (Def 4.24), citing Danos–Regnier and Fleury–Retoré
+for the proofs. The library proves neither, and read for its structures they need at
+least two conditions. One is a typing: Def 4.1 lets a cut join any par conclusion to
+any tensor conclusion, and a structure can then meet the criterion without
+translating any proof (`CertifiabilityExamples.untypedCorrect`, `Calibration`). The
+other, for MLL+MIX, is a nonempty structure: Figure 23's MIX rule is binary, so the
+empty structure, which is well formed, vacuously well typed and correct for MLL+MIX,
+translates no proof (`CertifiabilityExamples.emptyStructure_correct`).
 
 Adapted from #65 (Track C1), whose structures were labelled only and whose cut
 step accepted the vicious circle. What a cut step keeps (well-formedness,
@@ -165,10 +173,15 @@ theorem wellFormed_iff (p : ProofStructure n) : p.WellFormed = true ↔
   simp only [WellFormed, Bool.and_eq_true, Bool.or_eq_true, nodupB_iff, List.all_eq_true,
     List.contains_iff_mem, beq_iff_eq, decide_eq_true_eq, and_assoc, or_assoc]
 
-/-- A labelling of the positions is **well typed**, as the translation of
-sequent proofs (ES2022 Figure 24) makes it: an axiom joins an atom to its
-negation, a tensor or par conclusion carries the connective of its premises, and
-a cut joins dual formulas. Def 4.5 itself allows any labelling. -/
+/-- A labelling of the positions is **well typed**: an axiom joins an atom to
+its negation, a tensor or par conclusion carries the connective of its premises,
+and a cut joins dual formulas. This is the typing that the translation of sequent
+proofs (ES2022 Figure 24) gives when their axioms are atomic. Figure 24 translates
+an axiom `⊢ A, A⊥` on any formula, so asking for atoms is a reading, which treats
+proofs as η-expanded; Notation 4.4 calls the axioms' conclusions atoms. A proof with
+a compound axiom is not well typed here, and its cut elimination can leave Def 4.1
+(`CompoundAxiomExamples.compoundAxiom_no_cutFree`, `Calibration`). Def 4.5 itself
+allows any labelling. -/
 def WellTyped (p : ProofStructure n) (label : Fin n → Formula) : Bool :=
   p.axioms.all (fun e => (label e.1).IsAtomic && label e.2 == (label e.1).dual) &&
     p.tensors.all (fun l => label l.principal == .tensor (label l.left) (label l.right)) &&
@@ -297,11 +310,18 @@ def switching (p : ProofStructure n) (choices : List Bool) : SwitchingGraph n :=
       p.cuts }
 
 /-- **Correct for MLL** (the Danos–Regnier criterion): well formed, and every
-switching graph is a tree. -/
+switching graph is a tree. ES2022 Thm 4.26 identifies this with MLL-certifiability
+(Def 4.24), citing Danos–Regnier. That is not proved here, and it needs at least a
+typing (`CertifiabilityExamples.untypedCorrect`, `Calibration`). -/
 def CorrectMLL (p : ProofStructure n) : Bool :=
   p.WellFormed && (allChoices p.pars.length).all (fun c => (p.switching c).tree)
 
-/-- **Correct for MLL+MIX**: well formed, and every switching graph is a forest. -/
+/-- **Correct for MLL+MIX**: well formed, and every switching graph is a forest.
+ES2022 Thm 4.25 identifies this with MLL+MIX-certifiability (Def 4.24), citing
+Fleury–Retoré. That is not proved here, and it needs at least a typing and a nonempty
+structure: Figure 23's MIX rule is binary, so the empty structure is `CorrectMIX` and
+vacuously well typed but translates no proof
+(`CertifiabilityExamples.emptyStructure_correct`, `Calibration`). -/
 def CorrectMIX (p : ProofStructure n) : Bool :=
   p.WellFormed && (allChoices p.pars.length).all (fun c => (p.switching c).forest)
 

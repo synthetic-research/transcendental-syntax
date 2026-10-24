@@ -187,7 +187,7 @@ including exact witness-indexed **counts** of produced residual values under the
 
 ## 6. Independent executable finite verification
 
-Companion **[\`scripts/two_port_alternative_witness_microcheck.py\`](../scripts/two_port_alternative_witness_microcheck.py)**, Python standard library only, was created and **executed locally**.
+Companion **[`scripts/two_port_alternative_witness_microcheck.py`](../scripts/two_port_alternative_witness_microcheck.py)**, Python standard library only, was created and **executed locally**.
 
 The script uses **two logically separate observers**:
 

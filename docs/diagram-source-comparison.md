@@ -1,5 +1,7 @@
 # Diagram definitions: source-selection audit (2020 / 2022 / thesis)
 
+> **Dated note (18 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 > **Repository layout (18 October 2026):** The primary mathematical modules are directly under `TranscendentalSyntax/`, with concise conceptual filenames (such as `Syntax.lean`, `Diagrams.lean`, and `UnderlyingEquations.lean`). `FiniteModel/` is provisional earlier research, not a permanent peer calculus. The reorganization also corrected dependency direction and consolidated related proofs; existing Lean declaration names, theorem statements and the `TranscendentalSyntax.SourceStellar` namespace are preserved. See [module audit](module-architecture-audit.md).
 
 Status: **two mathematically different admissibility conditions**;

@@ -1,5 +1,7 @@
 # Source-fidelity #30: descent by instance reflection, not raw-star equality
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 > **Retired (20 October 2026, #104).** `canonicalTracedRetainedRay_oldTemplate_instance`, named below, no longer exists. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. `PresentedDiagram.InstanceRelabelling` and its conversions, also named below, were retired in #134. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 
 > **Removed (#258).** `PrincipalOutsideRenaming.lean`, ported below, no longer exists. Its `principal_factor`, `principal_var_outside` and `principal_injective_outside` are the one-equation case of `ScopedEquation.PrincipalFamilySolution.outside_factor`, `outside_var` and `outside_injective` in [`PartialExecutionFragment`](../TranscendentalSyntax/PartialExecutionFragment.lean). `untouched_vertex_renamed` also needs that a vertex outside the selected edge's endpoints contributes no variable to its equation (`ScopedTerm.HasVar.of_fromTerm`, same module).

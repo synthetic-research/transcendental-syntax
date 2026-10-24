@@ -1,5 +1,7 @@
 # Canonical fused source stars: Lean-checked bridge, 19 October 2026
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 **Research status:** Source-only mathematical Lean development, PR #23. Primary source is Boris Eng, *An exegesis of transcendental syntax*, HAL tel-04179276v2 (18 March 2026), especially §§49.16, 49.27, 49.30–49.38. The user's uploaded typeset PDF was directly examined in the preceding audit. This document describes *our* candidate representation and proofs, not a claim that the thesis specifies the same scope/index encoding.
 
 ## What changed

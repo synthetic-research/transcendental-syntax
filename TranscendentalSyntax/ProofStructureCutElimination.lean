@@ -43,10 +43,15 @@ is of sets of entries, α-classes of stars up to reindexing, because Lemma 4.18'
 case is proved as sets (#191, #195); its ⊗/⅋ case keeps multiplicities. The hypotheses are
 the constructed content of `R` and a reduction to a cut-free `S`. No typing and no
 proof-net correctness are assumed: every cut step already requires its source to be well
-formed (`CutStep`), so the theorem holds for any reduction sequence to a cut-free
-structure, which is more general than ES2022's "MLL+MIX proof-net R of normal form S".
-Termination and confluence of cut elimination are not formalised: the normal form is the
-`S` given with its reduction. Example 4.20's whole reduction is checked in
+formed (`CutStep`), so the theorem holds along any supplied reduction sequence to a cut-free
+structure. So it is the simulation half of ES2022 Thm 4.19, conditional on that reduction,
+not the whole theorem. The rest is not formalised: Figure 24's translation of proofs, and the
+existence of a reduction to a cut-free normal form (termination; confluence is not proved
+either). When `R` is well typed (`ProofStructure.WellTyped`, whose axioms are atomic), every
+step stays within Def 4.1 (`CutStep.wellFormed`). With a compound axiom a step can leave it: a
+structure translating a proof with a compound axiom can cut a tensor conclusion against an
+axiom conclusion, so no reduction reaches a cut-free structure
+(`CompoundAxiomExamples.compoundAxiom_no_cutFree`, `Calibration`, #250). Example 4.20's whole reduction is checked in
 `ProofStructureCutEliminationExamples` (`Calibration`).
 -/
 
@@ -356,10 +361,11 @@ theorem CutStep.Reduces.executionEntries {p q : ProofStructure n} (h : CutStep.R
       obtain ⟨R', h', e'⟩ := ih h₁
       exact ⟨R', h', e₁.trans e'⟩
 
-/-- **ES2022 Thm 4.19, as sets of entries**: when the computational content of `R` is
-constructed and `R` reduces to a cut-free `S`, the content of `S` is constructed, and the
-entries of the execution of `R`'s content for `{±c}` are the stars of `S`'s content. No
-typing is assumed: every cut step requires its source to be well formed. -/
+/-- **ES2022 Thm 4.19, as sets of entries, along a supplied reduction**: when the computational
+content of `R` is constructed and `R` reduces to a cut-free `S`, the content of `S` is
+constructed, and the entries of the execution of `R`'s content for `{±c}` are the stars of
+`S`'s content. No typing is assumed: every cut step requires its source to be well formed.
+The reduction is a hypothesis: that one exists is not proved here. -/
 theorem executionEntries_cutElimination {R S : ProofStructure n}
     {ΦR : RawConstellation signature} (hR : R.computationalContent? = some ΦR)
     (hRS : CutStep.Reduces R S) (hS : S.cuts = []) :
@@ -368,9 +374,9 @@ theorem executionEntries_cutElimination {R S : ProofStructure n}
   obtain ⟨ΦS, hΦS, e⟩ := hRS.executionEntries hMGU hR
   exact ⟨ΦS, hΦS, e.trans (executionEntries_of_cuts_nil hMGU hS hΦS)⟩
 
-/-- **ES2022 Thm 4.19 in its printed form, `Ex(Φ^comp_R) = Φ^ax_S`, as sets of entries**:
+/-- **ES2022 Thm 4.19 with the vehicle, `Ex(Φ^comp_R) = +c.Φ^ax_S`, as sets of entries**:
 the entries of the execution of `R`'s content are the stars of the vehicle of the cut-free
-`S`, coloured `+c` by Def 4.16's full colouration. -/
+`S`, coloured `+c` by Def 4.16's full colouration. The printed `Φ^ax_S` omits that colour. -/
 theorem executionEntries_cutElimination_vehicle {R S : ProofStructure n}
     {ΦR : RawConstellation signature} (hR : R.computationalContent? = some ΦR)
     (hRS : CutStep.Reduces R S) (hS : S.cuts = []) :

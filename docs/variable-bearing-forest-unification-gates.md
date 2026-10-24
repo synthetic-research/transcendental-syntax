@@ -178,7 +178,7 @@ Under the strengthened guard, an associative algebra still requires a mathematic
 
 ## 7. Reproducibility and next gate
 
-**Companion executed fixture:** \`python scripts/variable_forest_unification_fixture.py\`; stdlib only. It:
+**Companion executed fixture:** `python scripts/variable_forest_unification_fixture.py`; stdlib only. It:
 
 - uses an explicit first-order term structure with star-local variable renaming;
 - computes principal solutions with occurs check on selected diagrams;

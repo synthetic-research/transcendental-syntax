@@ -1,5 +1,7 @@
 # Two real Φ+φ contractions: an occurrence-provenance diamond
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 19 October 2026 · Gate B0 · source fragment of Eng–Seiller 2022
 
 ## Question
