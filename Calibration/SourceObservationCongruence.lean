@@ -1,3 +1,4 @@
+import Calibration.ContextualSharingCensus
 import Calibration.OrthogonalityExamples
 import Calibration.RootsOrthogonalityExamples
 import TranscendentalSyntax.Orthogonality
@@ -243,5 +244,191 @@ theorem roots_spectrum_nonunique :
   refine ⟨OrthogonalityExamples.Φsame.roots 2,
     OrthogonalityExamples.Φapart.roots 2,
     ⟨_, rfl, rfl⟩, ⟨_, heq.symm, rfl⟩, hne⟩
+
+
+/-!
+## A context-indexed, source-faithful observational carrier
+
+The carrier records the actual source execution-entry SET after
+union with every possible test constellation of this signature.
+Equality of this entire observation family is proved a congruence
+for both sides of source union. That is stronger than comparing
+isolated results, but does not establish full abstraction for all
+possible source operations or any quantum interpretation.
+-/
+
+/-- The actual source execution-entry predicate in a test context. -/
+def ContextualEntryObservation
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop) (R T : RawConstellation σ) :
+    UnorderedAlphaStar σ → Prop :=
+  rayInjectiveExecutionEntries hMGU (R.disjointUnion T) A
+
+/-- A process equivalence requires equal execution-entry sets in
+EVERY source disjoint-union context. This is not assumed to coincide
+with source presentation equivalence or with physical equivalence. -/
+def ContextuallyEntryEquivalent
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop) (R S : RawConstellation σ) : Prop :=
+  ∀ T, ContextualEntryObservation hMGU A R T =
+    ContextualEntryObservation hMGU A S T
+
+/-- Original source presentation equivalence implies observational
+indistinguishability under ALL those union contexts. -/
+theorem presentation_implies_contextual_equivalence
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (e : Φ.PresentationEquiv Φ') :
+    ContextuallyEntryEquivalent hMGU A Φ Φ' := by
+  intro T
+  exact entries_preserved_in_right_context hMGU (Ψ := T) e
+
+/-- Equivalence is established from equality of the entire family,
+rather than stipulated through a new interpretation axiom. -/
+def contextualEntrySetoid
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop) : Setoid (RawConstellation σ) where
+  r := ContextuallyEntryEquivalent hMGU A
+  iseqv :=
+    ⟨(fun _ _ => rfl),
+      (fun _ _ h T => (h T).symm),
+      (fun _ _ _ h k T => (h T).trans (k T))⟩
+
+/-- Right union contexts preserve contextual observational equality.
+The associator is a source presentation equivalence, not literal
+equality of index interleavings. -/
+theorem contextual_equivalence_union_right
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (h : ContextuallyEntryEquivalent hMGU A Φ Φ')
+    (T : RawConstellation σ) :
+    ContextuallyEntryEquivalent hMGU A
+      (Φ.disjointUnion T) (Φ'.disjointUnion T) := by
+  intro U
+  calc
+    ContextualEntryObservation hMGU A (Φ.disjointUnion T) U =
+        ContextualEntryObservation hMGU A Φ (T.disjointUnion U) :=
+      rayInjectiveExecutionEntries_presentationEquiv hMGU
+        (RawConstellation.disjointUnion_assoc Φ T U)
+    _ = ContextualEntryObservation hMGU A Φ' (T.disjointUnion U) :=
+      h (T.disjointUnion U)
+    _ = ContextualEntryObservation hMGU A (Φ'.disjointUnion T) U :=
+      (rayInjectiveExecutionEntries_presentationEquiv hMGU
+        (RawConstellation.disjointUnion_assoc Φ' T U)).symm
+
+/-- Left union contexts also preserve equality: commute the source
+union, use right congruence, then commute it back. -/
+theorem contextual_equivalence_union_left
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (h : ContextuallyEntryEquivalent hMGU A Φ Φ')
+    (T : RawConstellation σ) :
+    ContextuallyEntryEquivalent hMGU A
+      (T.disjointUnion Φ) (T.disjointUnion Φ') := by
+  intro U
+  calc
+    ContextualEntryObservation hMGU A (T.disjointUnion Φ) U =
+        ContextualEntryObservation hMGU A (Φ.disjointUnion T) U :=
+      entries_preserved_in_right_context hMGU
+        (RawConstellation.disjointUnion_comm T Φ)
+    _ = ContextualEntryObservation hMGU A (Φ'.disjointUnion T) U :=
+      contextual_equivalence_union_right hMGU h T U
+    _ = ContextualEntryObservation hMGU A (T.disjointUnion Φ') U :=
+      (entries_preserved_in_right_context hMGU
+        (RawConstellation.disjointUnion_comm T Φ')).symm
+
+/-- Congruence in both arguments of the actual source disjoint union,
+including constellations whose ray colours permit linking. -/
+theorem contextual_equivalence_union
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (h₁ : ContextuallyEntryEquivalent hMGU A Φ Φ')
+    {T T' : RawConstellation σ}
+    (h₂ : ContextuallyEntryEquivalent hMGU A T T') :
+    ContextuallyEntryEquivalent hMGU A
+      (Φ.disjointUnion T) (Φ'.disjointUnion T') := by
+  intro U
+  exact (contextual_equivalence_union_right hMGU h₁ T U).trans
+    (contextual_equivalence_union_left hMGU h₂ Φ' U)
+
+/-- Observational equivalence classes of genuine source
+constellations under all union tests, not a quotient that silently
+chooses one representative of the printed Roots observation. -/
+abbrev ContextualEntryClass
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop) : Type :=
+  Quotient (contextualEntrySetoid hMGU A)
+
+/-- Source disjoint union genuinely lifts to a binary operation
+on contextual observation classes, by the congruence theorem. -/
+noncomputable def contextualClassUnion
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop)
+    (x y : ContextualEntryClass hMGU A) :
+    ContextualEntryClass hMGU A :=
+  Quotient.liftOn₂ x y
+    (fun R S => Quotient.mk (contextualEntrySetoid hMGU A)
+      (R.disjointUnion S))
+    (by
+      intro R R' S S' hR hS
+      apply Quotient.sound
+      exact contextual_equivalence_union hMGU hR hS)
+
+/-!
+## Actual joint source-variable witness
+
+In the upstream ContextualSharingCensus, two rays sharing X cannot
+both match two different ground constants, whereas independently
+scoped X and Y can. The failure/success is a fact about CORRECT
+SATURATED SOURCE DIAGRAMS, not a stipulated phase interpretation.
+-/
+
+/-- Our contextual carrier distinguishes the actual source
+joint-variable census: shared-variable execution is empty but the
+independent-variable execution has the entry [c]. This witness
+tests the carrier against the relevant sharing information. -/
+theorem contextual_entries_detect_variable_sharing
+    (hMGU : ∀ n : Nat,
+      ScopedEquation.SingleEquationMGUExists ContextualSharingCensus.σ (Fin n)) :
+    ¬ ContextuallyEntryEquivalent hMGU ContextualSharingCensus.C
+        (ContextualSharingCensus.Φ true)
+        (ContextualSharingCensus.Φ false) := by
+  intro h
+  let s : UnorderedAlphaStar ContextualSharingCensus.σ :=
+    Quotient.mk _ ⟨1, fun _ => ContextualSharingCensus.c⟩
+  have hWitness :
+      rayInjectiveExecutionEntries hMGU
+        (ContextualSharingCensus.Φ false)
+        ContextualSharingCensus.C s :=
+    ⟨ContextualSharingCensus.independentClass,
+      ContextualSharingCensus.rayInjectiveExecution_independent
+        hMGU ContextualSharingCensus.independentClass⟩
+  have hF := rayInjectiveExecutionEntries_presentationEquiv hMGU
+    (RawConstellation.disjointUnion_empty_right (ContextualSharingCensus.Φ false))
+  have hT := rayInjectiveExecutionEntries_presentationEquiv hMGU
+    (RawConstellation.disjointUnion_empty_right (ContextualSharingCensus.Φ true))
+  have hJoint :
+      ContextualEntryObservation hMGU ContextualSharingCensus.C
+        (ContextualSharingCensus.Φ false)
+        (emptyConstellation ContextualSharingCensus.σ) s := by
+    change rayInjectiveExecutionEntries hMGU
+      ((ContextualSharingCensus.Φ false).disjointUnion
+        (emptyConstellation ContextualSharingCensus.σ))
+      ContextualSharingCensus.C s
+    rw [hF]
+    exact hWitness
+  have hEq := congrFun (h (emptyConstellation ContextualSharingCensus.σ)) s
+  have hShared :
+      ContextualEntryObservation hMGU ContextualSharingCensus.C
+        (ContextualSharingCensus.Φ true)
+        (emptyConstellation ContextualSharingCensus.σ) s := by
+    rw [hEq]
+    exact hJoint
+  have hActual :
+      rayInjectiveExecutionEntries hMGU
+        (ContextualSharingCensus.Φ true) ContextualSharingCensus.C s := by
+    change rayInjectiveExecutionEntries hMGU
+      ((ContextualSharingCensus.Φ true).disjointUnion
+        (emptyConstellation ContextualSharingCensus.σ))
+      ContextualSharingCensus.C s at hShared
+    rwa [hT] at hShared
+  obtain ⟨d, _⟩ := hActual
+  exact ContextualSharingCensus.shared_no_class d
 
 end TranscendentalSyntax.SourceStellar.SourceObservationCongruence
