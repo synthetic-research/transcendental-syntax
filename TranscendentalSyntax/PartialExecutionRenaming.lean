@@ -12,10 +12,14 @@ about every pair of rays that could be linked for `B`, not only the links of the
 classes that occur, so a constellation can fail it and still satisfy H1′.
 - **Renaming links** (`RawConstellation.RenamingLinked`): any two rays dual for `B`
   have colour-erased terms that are variants, one the other renamed by a
-  permutation. Then every diagram for `B` has a solution that only identifies
-  variables (`DiagramOver.renamingSolution`, `DiagramOver.renamingSolution_solves`):
-  each link's equation holds once the variables it matches are sent to one chosen
-  representative.
+  permutation, which is thesis §62.9's exactness: the colour-erased rays at each
+  link are α-equivalent. It is not ES2022 Def 3.9's wording, which asks each
+  induced equation to have the shape `t ?= t`. Read literally, on the stars' own
+  terms, that is syntactic identity, which depends on the presentation and is
+  stronger; the library follows the thesis. Then every diagram for `B` has a
+  solution that only identifies variables (`DiagramOver.renamingSolution`,
+  `DiagramOver.renamingSolution_solves`): each link's equation holds once the
+  variables it matches are sent to one chosen representative.
 - **Principality transfer**
   (`RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_solution`,
   in `PartialExecutionFragment`): a solution that sends a free ray's variables to
@@ -38,17 +42,23 @@ condition is by inspection only, not formalised: #187's constellation
 `[+a(X), +b(Y)] + [−b(0)] + [−a(Z)]` is separated, but its link `+b(Y)`, `−b(0)`
 instantiates `Y`, so it is not renaming-linked.
 
-By hand, not formalised: the cut-free tests of ES2022 Def 4.27 meet it, with
-`A = {±t}` and `B = {±c}`, since every link inside such a test unifies
-`p_v(g·X)` with `p_v(g·X′)` and every `t`-ray `−addr_S(v, X)` has one variable.
+The cut-free tests of ES2022 Def 4.27 meet it, with `A = {±t}` and `B = {±c}`
+(#201, in `ProofStructureTestExecution`: `ProofStructure.test?_renamingLinked`,
+`ProofStructure.test?_renamesSelected`): every link inside such a test unifies
+`p_v(g·X)` with `p_v(g·X′)`, and every `t`-ray `−addr_S(v, X)` has one variable.
 Tests with cuts do not: a cut star `[−c.p(X), −c.p(X)]` against `+c.p(g·X′)` is
 not a renaming link, as its own variable is instantiated. That leaves the `t`-rays
 renamed, and H1′ still holds there, by the weaker absorbed links of
 `PartialExecutionAbsorption` (`ProofStructureTestCuts`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, as in
-`PartialExecutionFragment`. New mathematics: the sources state neither H1′ nor
-this condition.
+`PartialExecutionFragment`. Renaming links are a source notion, thesis §62.9's
+exactness (not ES2022 Def 3.9's literal `t ?= t`, above), and that they make every
+diagram correct
+(`RawConstellation.RenamingLinked.diagramsCorrect`, in `PartialExecutionNormalisation`)
+is thesis §62.14, for every diagram rather than only the saturated ones. New
+mathematics: no source states H1′, nor that exactness with at most one variable in
+each ray coloured in `A` implies it.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -62,7 +72,10 @@ section Conditions
 variable {Φ Φ' : RawConstellation σ} {A B : Bool → Nat → Prop}
 
 /-- **Renaming links for `B`**: any two rays dual for `B` have colour-erased terms
-that are variants, one the other renamed by a permutation. -/
+that are variants, one the other renamed by a permutation. This is thesis §62.9's
+exactness: the two colour-erased rays at each link of `D[Φ; B]` are α-equivalent.
+ES2022 Def 3.9's literal `t ?= t`, syntactic identity in a fixed presentation, is
+stronger. -/
 def RawConstellation.RenamingLinked (Φ : RawConstellation σ) (B : Bool → Nat → Prop) : Prop :=
   ∀ {i j : Nat} (s : IndexedRay Φ i) (s' : IndexedRay Φ j), Dual B s.value s'.value →
     ∃ π : VariablePermutation,

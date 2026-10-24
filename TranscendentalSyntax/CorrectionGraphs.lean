@@ -58,9 +58,11 @@ library's tests (#198, whose stars Def 4.27 gives by vertex and which are listed
 and switching graphs. Lemma 4.28's `≃` is not stated as an isomorphism of graphs: what is proved
 is the correspondence above and its two consequences, acyclicity and connectivity, each an exact
 equivalence. Structures with cuts, whose cut stars join the test to the computational content,
-are a later step. Def 4.24's certifiability, a labelling making `S` a proof-net, is reached only
-through the criterion: Thms 4.25 and 4.26, which ES2022 cites, are not proved, so `CorrectMIX`
-and `CorrectMLL` stand for MLL+MIX- and MLL-certifiability.
+are a later step. Def 4.24's certifiability, a labelling making `S` a proof-net, is not reached:
+Thms 4.25 and 4.26, which ES2022 cites, are not proved. Read for the library's structures they
+need at least a typing, since they fail for unlabelled structures with cuts
+(`CertifiabilityExamples.untypedCorrect`, `Calibration`, #250), and, for MLL+MIX, a nonempty
+structure, since binary MIX certifies no empty one (`CertifiabilityExamples.emptyStructure_correct`).
 -/
 
 namespace TranscendentalSyntax.MLL

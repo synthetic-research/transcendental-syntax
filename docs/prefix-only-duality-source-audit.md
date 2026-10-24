@@ -1,5 +1,7 @@
 # Prefix-only stellar duality versus internally coloured fusion
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 > **Retired (20 October 2026, #104).** `toCertificate` and `PrefixResidualCertificate`, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 
 19 October 2026 — source-critical follow-up to the source-Dual preservation obstruction in `PrincipalDualityCounterexample.lean`.

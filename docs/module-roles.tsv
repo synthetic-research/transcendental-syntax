@@ -214,6 +214,8 @@ Calibration.ProofStructureTestUnionExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C
+Calibration.CertifiabilityExamples	C
+Calibration.CompoundAxiomExamples	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TreeComponentsExamples	C
 Calibration.PartialExecutionTreesExamples	C

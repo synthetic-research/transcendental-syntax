@@ -168,7 +168,7 @@ Companion script: [ground one-port enumerator](../scripts/ground_one_port_stella
 
 The computations were **actually executed locally** and passed. These finite numbers **corroborate** the elementary general proofs; the mathematical conclusions do not rest on sampling. The script is **not a general solver** for ES2020, ES2022, subjective rays, occurrence-scoped MGUs or the entire constellation language.
 
-Run: \`python scripts/ground_one_port_stellar_microcheck.py\` (no dependencies).
+Run: `python scripts/ground_one_port_stellar_microcheck.py` (no dependencies).
 
 ## 6. What this changes—and what it does not
 

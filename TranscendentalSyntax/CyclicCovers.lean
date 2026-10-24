@@ -58,11 +58,14 @@ covers.
 Scope: general stellar mathematics on the ray-injective reconstruction of ES2022's
 execution, the entries under `hMGU`. Classes are counted up to diagram isomorphism, and
 entries are stars up to α and reindexing. The hypothesis is a correct saturated diagram
-with an edge on a cycle. That a cycle of `D[Φ]` gives one is not proved: it needs a
-correct saturated diagram through the cycle, which `CyclicCoversExamples` builds by hand
-for Figure 29, and which Lemma 4.28 would give for every test. Not here: Thm 4.31,
-Cor 4.32 and Prop 4.30 themselves. New implementation mathematics: the sources unfold
-cycles by hand.
+with an edge on a cycle. `DependencyCycles` finds one from a cycle of `D[Φ; B]` under
+bounded support, unique partners and correct diagrams: the diagram of the cycle's
+component (`RawConstellation.exists_onCycle_of_closedWalk`,
+`RawConstellation.not_finiteClasses_of_closedWalk_of_diagramsCorrect`). Outside those
+conditions, that a cycle of `D[Φ]` gives such a diagram is not proved.
+`CyclicCoversExamples` builds one explicitly for Figure 29. Not here: Thm 4.31 and
+Cor 4.32, which `StellarCorrectness` assembles, and Prop 4.30, false as printed (#30).
+New implementation mathematics: the sources unfold cycles by hand.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

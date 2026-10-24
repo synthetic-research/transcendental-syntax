@@ -53,15 +53,27 @@ which a test with cuts beside its vehicle meets (`ProofStructureTestUnionCuts`).
 
 Scope: ES2022 Cor 4.32's first point, `D[Φ]` acyclic exactly when `|Ex_A(Φ)| < ∞` (thesis
 Cor 68.21), counting classes as thesis §69.4 does, and the step of Thm 4.31's (⇐) half
-(thesis Thm 68.19) from the execution's size to an acyclic dependency graph. General
-stellar mathematics on the ray-injective reconstruction, the entries under `hMGU`; the
-direction from acyclicity is ES2022 Lemma 3.11's conclusion under the three conditions.
-Not here: Lemma 4.28, which relates `D[Φ]` to the correctness hypergraph `S^ϕ`, and the
-three conditions for a test beside its vehicle for `{±c, ±t}`, which
-`DependencyCyclesExamples` checks by hand for Figure 29. Counting entries as a set, a cycle
-whose component has no free ray gives the one entry `[]`
-(`CyclicCoversExamples.loop_singleEntry`), so for sets the converse needs a free ray. New
-implementation mathematics.
+(thesis Thm 68.19) from the execution's size to an acyclic dependency graph, both under the
+three conditions. General stellar mathematics on the ray-injective reconstruction, the
+entries under `hMGU`.
+- **The direction from acyclicity** is ES2022 Lemma 3.11's conclusion (thesis §62.13's),
+  finitely many correct saturated classes, but proved only under bounded support, unique
+  partners and correct diagrams
+  (`RawConstellation.finiteClasses_of_dependencyAcyclic_of_diagramsCorrect`). Unique
+  partners excludes ES2022's own Example 3.10(3), `[X, −c(X)] + [+c(f(Y))] + [+c(g(Y))]`,
+  which is acyclic and non-deterministic: its ray `−c(X)` has two partners. §62.13's
+  general statement, for every finite acyclic constellation, is not formalised.
+- **Not here:** Lemma 4.28, which relates `D[Φ]` to the correctness hypergraph `S^ϕ`
+  (`ProofStructure.dependencyAcyclic_iff_forest`, in `CorrectionGraphs`), and the three
+  conditions for a test beside its vehicle for `{±c, ±t}`, which `ProofStructureTestUnion`
+  proves for well-formed cut-free structures (`ProofStructure.test_vehicle_supportBelow`,
+  `ProofStructure.test_vehicle_uniquePartners`, `ProofStructure.test_vehicle_equalLinked`)
+  and `DependencyCyclesExamples` (`Calibration`) checks for Figure 29.
+- **Entries.** Counting entries as a set, a cycle whose component has no free ray gives the
+  one entry `[]` (`CyclicCoversExamples.loop_singleEntry`, `Calibration`), so for sets the
+  converse needs a free ray.
+
+The proofs, through a component's diagram, are new implementation mathematics.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -469,11 +481,12 @@ theorem RawConstellation.not_finiteClasses_of_not_acyclic (hN : Φ.SupportBelow 
     ¬ Φ.FiniteClasses B :=
   Φ.not_finiteClasses_of_not_acyclic_of_diagramsCorrect hN hup hlink.diagramsCorrect h
 
-/-- **An acyclic dependency graph gives finitely many classes**, when every diagram is
-correct (ES2022 Lemma 3.11's conclusion, under these conditions): every component is then
-a tree, so every class is the class of a component
-(`RawConstellation.exists_eq_componentClassOf`), and the components are those of the stars
-below `N`. -/
+/-- **An acyclic dependency graph gives finitely many classes**, under bounded support and
+unique partners, when every diagram is correct: every component is then a tree, so every
+class is the class of a component (`RawConstellation.exists_eq_componentClassOf`), and the
+components are those of the stars below `N`. This is ES2022 Lemma 3.11's conclusion
+(thesis §62.13's) under these conditions only: unique partners excludes ES2022's own
+Example 3.10(3), which is acyclic and non-deterministic. -/
 theorem RawConstellation.finiteClasses_of_dependencyAcyclic_of_diagramsCorrect
     (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (hcorr : Φ.DiagramsCorrect B)
     (h : DependencyAcyclic Φ B) : Φ.FiniteClasses B := by

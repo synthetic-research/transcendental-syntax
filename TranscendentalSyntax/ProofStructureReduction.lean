@@ -13,9 +13,9 @@ of its proof calls `S` "a new proof-structure".
 
 - **The ax/cut step keeps well-formedness**, with no typing
   (`ProofStructure.reduceAxiom_wellFormed`).
-- **Every step keeps a typing** (`CutStep.wellTyped`), the typing that
-  Figure 24's translation of sequent proofs gives (`ProofStructure.WellTyped`;
-  Def 4.5 labels positions, and Def 4.6's proof-nets are such translations).
+- **Every step keeps a typing** (`CutStep.wellTyped`): `ProofStructure.WellTyped`,
+  the typing that Figure 24's translation gives to sequent proofs whose axioms
+  are atomic (Def 4.5 labels positions).
 - **On a well-typed structure the ⊗/⅋ step keeps well-formedness**
   (`ProofStructure.reduceTensorPar_wellFormed`), so every step from a
   well-typed structure gives a well-formed one (`CutStep.wellFormed`). The two
@@ -28,8 +28,11 @@ the tensor's premises against the par's, whatever links introduce them
 (`Calibration.ProofStructureExamples.untypable₁_not_wellFormed`). So the ⊗/⅋
 reduct of an unlabelled proof-structure need not be a proof-structure, although
 Lemma 4.18 reads `R ↝ S` between proof-structures. The reduct of a well-typed
-one is, and the translations of sequent proofs (Figure 24), Def 4.6's
-proof-nets, are well typed; the translation itself is not formalised.
+one is. The translations (Figure 24) of sequent proofs with atomic axioms are
+well typed. A proof with a compound axiom is not, and its ⊗/⅋ step can cut a
+tensor conclusion against an axiom conclusion, which Def 4.1 forbids
+(`CompoundAxiomExamples.compoundStep_not_wellFormed`, `Calibration`, #250). The
+translation itself is not formalised.
 
 Not here: termination and confluence of cut elimination, and the correctness
 criterion's preservation. Lemma 4.18, on the execution of the translations, is in

@@ -52,11 +52,15 @@ executes as `Φ^comp_S` does.
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU` for the
 executions. The hypotheses are Def 4.1's structural premise (`WellFormed`; no typing or
 proof-net correctness) and the computational content being constructed, which needs
-every atom to have an address. ES2022 does not define the colouring; Lemma 4.18's proof
-only mentions it,
-so this is a reconstruction. Coloured per cut, a cut can be selected on its own, as
-#191's repaired partial execution needs for the cut being reduced (#135). Not here: cut
-steps on the translation, Lemma 4.18 and Thm 4.19.
+every atom to have an address. ES2022 does not define the colouring, which Lemma 4.18's
+proof only mentions, so this is a reconstruction on ES2022's `Φ^comp_S`. Thesis §66.11
+does define a colouring, in its own translation: its `µ` gives an address `c(t)` the
+vertex symbol as colour, `+c(t)`, when `c` is a premise of a cut, and leaves every other
+address uncoloured, so each premise of a cut has its own colour. Here each cut has one
+colour. Coloured per cut, a cut can be selected on its own, as #191's repaired partial
+execution needs for the cut being reduced (#135). Not here: cut steps on the
+translation and Lemma 4.18, whose two cases are in `ProofStructureAxiomCut` and
+`ProofStructureTensorPar`, and Thm 4.19, in `ProofStructureCutElimination`.
 -/
 
 namespace TranscendentalSyntax.MLL

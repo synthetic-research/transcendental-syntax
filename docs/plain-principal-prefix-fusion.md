@@ -1,5 +1,7 @@
 # Study — Plain principal unifiers and prefix-only residual source diagrams
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 > **Retired (20 October 2026, #104).** `PrefixResidualRealisation`, `PrefixResidualCertificate`, `toResidualEdgeRealisation`, `PrincipalPrefixResidualCarrier` and `toCertificate`, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 
 19 October 2026. Scope: Eng–Seiller 2022 source definitions compared with an explicit, checked occurrence-scoped Lean reconstruction.

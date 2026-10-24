@@ -1,5 +1,7 @@
 # Source-fidelity #30: descent by instance reflection, not raw-star equality
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 > **Retired (20 October 2026, #104).** `canonicalTracedRetainedRay_oldTemplate_instance`, named below, no longer exists. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. `PresentedDiagram.InstanceRelabelling` and its conversions, also named below, were retired in #134. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 
 19 October 2026. Primary source: Eng–Seiller 2022, Definitions 2.11 and 2.22–2.25. Separate from the globally deleting update in Eng's thesis §49.33.

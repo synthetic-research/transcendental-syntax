@@ -204,7 +204,7 @@ The **measurement is an experimental choice**, not one prescribed by stellar res
 
 ## 6. Executable bounded diagnostics and independent theorem status
 
-Companion: [\`scripts/typed_one_port_stellar_microcheck.py\`](../scripts/typed_one_port_stellar_microcheck.py) (Python standard library only; exact one-/two-vertex diagram enumerator for this source fragment). **Executed locally** with:
+Companion: [`scripts/typed_one_port_stellar_microcheck.py`](../scripts/typed_one_port_stellar_microcheck.py) (Python standard library only; exact one-/two-vertex diagram enumerator for this source fragment). **Executed locally** with:
 
 - **75** internally well-owned raw sources of 0, 1 or 2 stars from a 12-star vocabulary;
 - **73 distinct generated typed states**, counting \(\bot\);

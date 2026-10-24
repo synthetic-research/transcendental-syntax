@@ -24,7 +24,7 @@ The previous [DynamicPortExposure.lean](../Experiments/DynamicPortExposure.lean)
 
 ## 2. Actual derived-diagram object, not just a free-standing unification pair
 
-The new [DerivedStageDiagram.lean](../Calibration/DerivedStageDiagram.lean) constructs a *real* \`DiagramOver\` over a derived two-star raw constellation:
+The new [DerivedStageDiagram.lean](../Calibration/DerivedStageDiagram.lean) constructs a *real* `DiagramOver` over a derived two-star raw constellation:
 
 \[
 \Psi_{\rm raw}(0)=[+g(X_0)],\qquad
@@ -42,7 +42,7 @@ The diagram has:
 - simple links, **ray-injective** edge usage, and the stronger injectivity of the indexed endpoint-incidence map;
 - exactly the unconsumed **right-hand constant a** at port \((1,1)\). The new theorems `onlyFreePort` and `uniqueFreePortIndex` prove *every* free port has this identity, not only that the exhibited free port exists.
 
-The Lean proofs include \`gEndpointsDistinct\`, \`rayInjective\`, \`endpointIncidenceInjective\`, and \`aPortFree\`.
+The Lean proofs include `gEndpointsDistinct`, `rayInjective`, `endpointIncidenceInjective`, and `aPortFree`.
 
 ### Source-fidelity qualification about ray positions
 
@@ -62,7 +62,7 @@ The ordinary principal solution is
 \mu_0(X_0)=g(X_1),\qquad \mu_0(X_1)=X_1.
 \]
 
-The new development constructs this substitution as \`principal : δ.PrincipalProblemSolution\`, proves it is a solution to the **entire indexed equation family** (one edge here), and proves every other solution factors through it.
+The new development constructs this substitution as `principal : δ.PrincipalProblemSolution`, proves it is a solution to the **entire indexed equation family** (one edge here), and proves every other solution factors through it.
 
 It separately verifies **2022 diagram correctness**, **the earlier 2020 correctness with a free ray**, and the witnessed *source-style* actualisation
 
