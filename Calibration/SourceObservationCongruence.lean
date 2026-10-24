@@ -1,4 +1,5 @@
 import Calibration.OrthogonalityExamples
+import Calibration.RootsOrthogonalityExamples
 import TranscendentalSyntax.Orthogonality
 
 /-!
@@ -124,5 +125,123 @@ theorem roots_no_quotient_observer :
     _ = observe (quotientOfRaw OrthogonalityExamples.Φapart) :=
       congrArg observe heq
     _ = OrthogonalityExamples.Φapart.roots 2 := h _
+
+
+/-!
+## A fixed test separates equivalent presentations
+
+The much stronger counterexample below uses the source's REAL
+execution-based Roots orthogonality, not just the bare Roots star.
+Even with one fixed test and the selected colour set, no
+constellation-level predicate can agree with all raw test outcomes.
+This refutes a deterministic quotient repair of the as-printed
+reading, under both entry-count and diagram-class semantics.
+-/
+
+/-- Source-specific counterexample to treating the printed Roots
+orthogonality against a fixed context as a predicate on the
+quotient constellation. Both presentations have the same quotient,
+but the very same test accepts one and rejects the other. -/
+theorem roots_orthogonality_no_quotient_test
+    (hMGU : ∀ n : Nat,
+      ScopedEquation.SingleEquationMGUExists OneVariableExamples.σ (Fin n)) :
+    ¬ ∃ accepts : Constellation OneVariableExamples.σ → Prop,
+      ∀ R : RawConstellation OneVariableExamples.σ,
+        accepts (quotientOfRaw R) ↔
+          OrthogonalRoots hMGU OneVariableExamples.Sel
+            R RootsOrthogonalityExamples.T := by
+  rintro ⟨accepts, h⟩
+  have ha : accepts (quotientOfRaw RootsOrthogonalityExamples.Ψa) :=
+    (h _).2 (RootsOrthogonalityExamples.Ψa_orthogonalRoots hMGU)
+  have hb : accepts (quotientOfRaw RootsOrthogonalityExamples.Ψb) :=
+    RootsOrthogonalityExamples.Ψa_Ψb_quotient ▸ ha
+  exact RootsOrthogonalityExamples.Ψb_not_orthogonalRoots hMGU ((h _).1 hb)
+
+/-- The counterexample remains valid when the observation counts
+distinct correct saturated source classes instead of just output
+entries: multiplying the witnesses does not repair Roots descent. -/
+theorem roots_classes_no_quotient_test
+    (hMGU : ∀ n : Nat,
+      ScopedEquation.SingleEquationMGUExists OneVariableExamples.σ (Fin n)) :
+    ¬ ∃ accepts : Constellation OneVariableExamples.σ → Prop,
+      ∀ R : RawConstellation OneVariableExamples.σ,
+        accepts (quotientOfRaw R) ↔
+          OrthogonalRootsClasses hMGU OneVariableExamples.Sel
+            R RootsOrthogonalityExamples.T := by
+  rintro ⟨accepts, h⟩
+  have ha : accepts (quotientOfRaw RootsOrthogonalityExamples.Ψa) :=
+    (h _).2 (RootsOrthogonalityExamples.Ψa_orthogonalRootsClasses hMGU)
+  have hb : accepts (quotientOfRaw RootsOrthogonalityExamples.Ψb) :=
+    RootsOrthogonalityExamples.Ψa_Ψb_quotient ▸ ha
+  exact RootsOrthogonalityExamples.Ψb_not_orthogonalRootsClasses hMGU ((h _).1 hb)
+
+/-!
+## A diagnostic quotient-level completion, not a source repair
+
+The original data support TWO canonical predicate-valued
+completions, obtained by quantifying over representatives.
+"May" and "must" are well-defined by construction, but they
+disagree for the same concrete constellation and fixed test.
+Neither is justified as the intended physical/source observation.
+-/
+
+/-- MAY: at least one presentation of this constellation passes the
+source's printed, execution-based Roots test. -/
+def MayOrthogonalRoots
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop) (Q : Constellation σ)
+    (T : RawConstellation σ) : Prop :=
+  ∃ R : RawConstellation σ,
+    quotientOfRaw R = Q ∧ OrthogonalRoots hMGU A R T
+
+/-- MUST: every raw presentation of the same constellation passes
+that fixed Roots test. A universal policy is different from MAY. -/
+def MustOrthogonalRoots
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop) (Q : Constellation σ)
+    (T : RawConstellation σ) : Prop :=
+  ∀ R : RawConstellation σ,
+    quotientOfRaw R = Q → OrthogonalRoots hMGU A R T
+
+/-- Both policies are quotient-level predicates, yet their values
+disagree on the SOURCE example: the class represented by Ψa/Ψb
+MAY pass the single fixed test T but does not MUST pass it. -/
+theorem may_but_not_must_roots
+    (hMGU : ∀ n : Nat,
+      ScopedEquation.SingleEquationMGUExists OneVariableExamples.σ (Fin n)) :
+    MayOrthogonalRoots hMGU OneVariableExamples.Sel
+        (quotientOfRaw RootsOrthogonalityExamples.Ψa)
+        RootsOrthogonalityExamples.T ∧
+      ¬ MustOrthogonalRoots hMGU OneVariableExamples.Sel
+        (quotientOfRaw RootsOrthogonalityExamples.Ψa)
+        RootsOrthogonalityExamples.T := by
+  constructor
+  · exact ⟨_, rfl, RootsOrthogonalityExamples.Ψa_orthogonalRoots hMGU⟩
+  · intro hall
+    exact RootsOrthogonalityExamples.Ψb_not_orthogonalRoots hMGU
+      (hall _ RootsOrthogonalityExamples.Ψa_Ψb_quotient.symm)
+
+/-- Every source output of Roots on an arbitrary raw presentation
+of Q is included in this *set-valued diagnostic*. This does NOT
+choose a consistent sharing policy or reconstruct contextual
+execution. -/
+def RootSpectrum (Q : Constellation σ) (N : Nat)
+    (s : UnorderedAlphaStar σ) : Prop :=
+  ∃ R : RawConstellation σ,
+    quotientOfRaw R = Q ∧ R.roots N = s
+
+/-- The spectrum of the source fixture is NOT a singleton: the same
+quotient constellation admits both shared and unshared cross-star
+variable readings under the original Roots formula. -/
+theorem roots_spectrum_nonunique :
+    ∃ s t : UnorderedAlphaStar OrthogonalityExamples.rootsσ,
+      RootSpectrum (quotientOfRaw OrthogonalityExamples.Φsame) 2 s ∧
+      RootSpectrum (quotientOfRaw OrthogonalityExamples.Φsame) 2 t ∧
+      s ≠ t := by
+  obtain ⟨heq, hne⟩ :=
+    OrthogonalityExamples.roots_depends_on_presentation
+  refine ⟨OrthogonalityExamples.Φsame.roots 2,
+    OrthogonalityExamples.Φapart.roots 2,
+    ⟨_, rfl, rfl⟩, ⟨_, heq.symm, rfl⟩, hne⟩
 
 end TranscendentalSyntax.SourceStellar.SourceObservationCongruence
