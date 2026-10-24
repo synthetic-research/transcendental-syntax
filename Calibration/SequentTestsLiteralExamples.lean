@@ -30,11 +30,16 @@ and keeps the conclusion stars. Here `v☀` is removed whole at an atomic vertex
   and `p₀(X)` (`atom_freePort_iff`), so its entry is `[−t.p₀(X), p₀(X)]`
   (`atomClass_entry`, #209's lemma), an entry of the test's execution for `{±c, ±t}` too
   (`testAx_entry`, through #198's `test?_sameLinks`).
-- **So, read literally, Prop 5.7 fails for `⊢ X⊥, X` with any adapters, even up to a renaming
-  of heads.** Prop 5.7 asks for some constellation of adapters `Φ`. The literal test of
-  `⊢ X⊥, X` is empty, so every ray of `Test(⊢ X⊥, X)^ϕ ⊎ Φ` is one of `Φ`'s, and an
-  adapter's rays have colours at their heads (Def 5.6). For any constellation all of whose
-  rays are coloured, every ray of every entry of its execution is coloured
+- **So, read literally, the sequent that Prop 5.7's proof takes, `⊢ X⊥, X` (`Γ := ∆`), admits
+  no adapters, even up to a renaming of heads.** That refutes the proof's choice of sequent,
+  not the proposition, which asks for some sequent and some constellation of adapters `Φ`
+  (see Scope). The literal test of `⊢ X⊥, X` is empty, so every ray of
+  `Test(⊢ X⊥, X)^ϕ ⊎ Φ` is one of `Φ`'s. An adapter's rays have opposite polarities to rays of
+  the constellation (Def 5.6), so each has a colour: at its head for the library's adapters
+  (`RawConstellation.IsAdapter`), and possibly only inside it, as Def 2.2 allows. Here a
+  coloured ray is one with a colour anywhere (`Term.hasColour`), which covers both. For any
+  constellation all of whose rays are coloured, every ray of every entry of its execution is
+  coloured
   (`rayInjectiveExecution_hasSelectedColour`, in `ExecutedColours`): each is a ray of the
   constellation up to renaming, with the principal solution's terms substituted. The
   structure's test has an entry with the uncoloured root `p₀(X)`, and a renaming of heads
@@ -47,9 +52,13 @@ and keeps the conclusion stars. Here `v☀` is removed whole at an atomic vertex
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, with the
 structure's test executed for `{±c, ±t}`. The sequent is `⊢ X⊥, X`, the one Prop 5.7's proof
-takes (`Γ := ∆`). Prop 5.7 asks for some sequent too, and other sequents are not covered: the
-literal test of a sequent with a compound formula keeps that formula's conclusion star, whose
-root is uncoloured. The literal reading is defined here only, to calibrate the choice;
+takes (`Γ := ∆`). What is proved is that no constellation of coloured rays, adapters among
+them, gives Prop 5.7's equality for that sequent. Prop 5.7 asks for some sequent as well, and
+whether some other sequent and adapters give it is open: the literal test of a sequent with a
+compound formula keeps that formula's conclusion star, whose root is uncoloured, so the
+argument here does not apply. The literal reading is one reading of Def 5.4's wording, the
+removal of the atomic vertices' stars, and these results say nothing against other
+reconstructions of it. The literal reading is defined here only, to calibrate the choice;
 `SequentTests` keeps its reading.
 -/
 
@@ -569,9 +578,10 @@ private theorem literal_ray {ϕ : SequentVertex → Bool} {A : RawConstellation 
       simp [RawConstellation.disjointUnion, h]
     exact ⟨{ count := r.count, star := r.star, found := hs ▸ r.found, index := r.index }, rfl⟩
 
-/-- **Read literally, Prop 5.7 fails for `⊢ X⊥, X` with any constellation of coloured rays in
-place of the adapters, even up to a renaming of heads**, for every selection `S` of the colours
-that the execution beside the test links. The literal test of `⊢ X⊥, X` is empty, so every ray
+/-- **Read literally, the sequent `⊢ X⊥, X` of Prop 5.7's proof admits no constellation of
+coloured rays in place of the adapters, even up to a renaming of heads**, for every selection
+`S` of the colours that the execution beside the test links. A coloured ray has a colour
+anywhere in it (`Term.hasColour`), so rays with only internal colours count. The literal test of `⊢ X⊥, X` is empty, so every ray
 of `Test(⊢ X⊥, X)^ϕ ⊎ A` is a ray of `A`, and coloured; so is every ray of every entry of its
 execution (`rayInjectiveExecution_hasSelectedColour`). The structure's test has the entry
 `[−t.p₀(X), p₀(X)]` (`testAx_entry`), and a renaming of heads keeps the root `p₀(X)`
@@ -595,8 +605,10 @@ theorem literal_prop_5_7_fails_coloured (ϕ : SequentVertex → Bool) (μ : Head
     ((UnorderedAlphaStar.mapHeads_mk μ starTRoot).symm.trans hd.symm) ⟨1, Nat.one_lt_two⟩
   exact h
 
-/-- **So it fails with every constellation of adapters** (Def 5.6, `RawConstellation.IsAdapter`),
-whatever constellation `W` they adapt: an adapter's rays have colours at their heads. `W` is
+/-- **So no constellation of adapters in the library's sense works** (`RawConstellation.IsAdapter`,
+Def 5.6 with colours at the rays' heads), whatever constellation `W` they adapt. Def 5.6's
+adapters whose rays have only internal colours are covered by `literal_prop_5_7_fails_coloured`,
+since each of their rays has a colour somewhere. `W` is
 arbitrary because the readings differ on it: read literally, Def 5.6's adapters for the vehicle
 `+t.Φ^ax_S` beside the test of `⊢ X⊥, X` adapt the vehicle alone, since that test is empty,
 while the axiom's own adapters adapt the vehicle beside `SequentTests`' test
@@ -614,8 +626,8 @@ theorem literal_prop_5_7_fails_any_adapters (ϕ : SequentVertex → Bool)
     rw [h']
     rfl
 
-/-- **Read literally, Prop 5.7 fails for `⊢ X⊥, X` with its axiom's adapters, even up to a
-renaming of heads**: the case of `literal_prop_5_7_fails_coloured` for `{±c, ±t}` and the
+/-- **Read literally, the axiom's own adapters do not work for `⊢ X⊥, X`, even up to a renaming
+of heads**: the case of `literal_prop_5_7_fails_coloured` for `{±c, ±t}` and the
 adapters `adaptersAx`, whose rays are `−t.p_v(X)` and `+c.q_w(g·X)`. -/
 theorem literal_prop_5_7_fails (ϕ : SequentVertex → Bool) (μ : HeadRenaming signature) :
     ¬ ∀ s, rayInjectiveExecutionEntries hMGU (literalT ϕ) selectCT s ↔
