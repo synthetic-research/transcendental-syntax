@@ -433,4 +433,89 @@ theorem contextual_entries_detect_variable_sharing
   obtain ⟨d, _⟩ := hActual
   exact ContextualSharingCensus.shared_no_class d
 
+
+/-!
+## Sharing detected by one NONEMPTY external context
+
+The previous census sensitivity statement compares the two already
+assembled source executions at the empty context. We now genuinely
+decompose the SAME original census into a subject and a fixed,
+nonempty source test. The subject contains the centre star and the
+q(a/b) side's existing q(b) test; the external context supplies
+the p(a) test. Under the source's exact union indexing, the result
+is definitionally the census input after a finite index check.
+Nothing is added to, or removed from, the original source calculus.
+-/
+
+/-- Centre with the q-side test, leaving p(a) as an external probe. -/
+def sharingSubject (b : Bool) : RawConstellation ContextualSharingCensus.σ :=
+  fun i =>
+    if i = 0 then (ContextualSharingCensus.Φ b) 0
+    else if i = 1 then (ContextualSharingCensus.Φ b) 2
+    else none
+
+/-- The fixed, nonempty p-side source test. -/
+def sharingProbe : RawConstellation ContextualSharingCensus.σ :=
+  fun i => if i = 0 then (ContextualSharingCensus.Φ false) 1 else none
+
+/-- This is a literal split of the actual census at its 0,1,2
+indices, not an abstract analogy. Both subjects use the SAME probe. -/
+theorem sharing_subject_probe_is_census (b : Bool) :
+    (sharingSubject b).disjointUnion sharingProbe =
+      ContextualSharingCensus.Φ b := by
+  funext k
+  match k with
+  | 0 => rfl
+  | 1 => rfl
+  | 2 => rfl
+  | k + 3 =>
+    have h0 : k + 3 ≠ 0 := by omega
+    have h1 : k + 3 ≠ 1 := by omega
+    have h2 : k + 3 ≠ 2 := by omega
+    by_cases he : (k + 3) % 2 = 0
+    · have hd0 : (k + 3) / 2 ≠ 0 := by omega
+      have hd1 : (k + 3) / 2 ≠ 1 := by omega
+      simp [RawConstellation.disjointUnion, he, sharingSubject,
+        hd0, hd1, ContextualSharingCensus.Φ, h0, h1, h2]
+    · have hd0 : (k + 3) / 2 ≠ 0 := by omega
+      simp [RawConstellation.disjointUnion, he, sharingProbe,
+        hd0, ContextualSharingCensus.Φ, h0, h1, h2]
+
+/-- A genuinely EXTERNAL fixed source test separates the same
+sharing variants. The result uses the source's real
+correct-saturated diagram census and its output theorem. -/
+theorem fixed_probe_detects_variable_sharing
+    (hMGU : ∀ n : Nat,
+      ScopedEquation.SingleEquationMGUExists ContextualSharingCensus.σ (Fin n)) :
+    ¬ ContextuallyEntryEquivalent hMGU ContextualSharingCensus.C
+        (sharingSubject true) (sharingSubject false) := by
+  intro h
+  let s : UnorderedAlphaStar ContextualSharingCensus.σ :=
+    Quotient.mk _ ⟨1, fun _ => ContextualSharingCensus.c⟩
+  have hind :
+      ContextualEntryObservation hMGU ContextualSharingCensus.C
+        (sharingSubject false) sharingProbe s := by
+    change rayInjectiveExecutionEntries hMGU
+      ((sharingSubject false).disjointUnion sharingProbe)
+      ContextualSharingCensus.C s
+    rw [sharing_subject_probe_is_census]
+    exact ⟨ContextualSharingCensus.independentClass,
+      ContextualSharingCensus.rayInjectiveExecution_independent
+        hMGU ContextualSharingCensus.independentClass⟩
+  have hEq := congrFun (h sharingProbe) s
+  have hshared :
+      ContextualEntryObservation hMGU ContextualSharingCensus.C
+        (sharingSubject true) sharingProbe s := by
+    rw [hEq]
+    exact hind
+  have hactual :
+      rayInjectiveExecutionEntries hMGU
+        (ContextualSharingCensus.Φ true) ContextualSharingCensus.C s := by
+    change rayInjectiveExecutionEntries hMGU
+      ((sharingSubject true).disjointUnion sharingProbe)
+      ContextualSharingCensus.C s at hshared
+    rwa [sharing_subject_probe_is_census] at hshared
+  obtain ⟨d, _⟩ := hactual
+  exact ContextualSharingCensus.shared_no_class d
+
 end TranscendentalSyntax.SourceStellar.SourceObservationCongruence
