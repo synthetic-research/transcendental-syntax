@@ -469,17 +469,16 @@ theorem sharing_subject_probe_is_census (b : Bool) :
   | 1 => rfl
   | 2 => rfl
   | k + 3 =>
-    have h0 : k + 3 ≠ 0 := by omega
     have h1 : k + 3 ≠ 1 := by omega
     have h2 : k + 3 ≠ 2 := by omega
     by_cases he : (k + 3) % 2 = 0
     · have hd0 : (k + 3) / 2 ≠ 0 := by omega
       have hd1 : (k + 3) / 2 ≠ 1 := by omega
       simp [RawConstellation.disjointUnion, he, sharingSubject,
-        hd0, hd1, ContextualSharingCensus.Φ, h0, h1, h2]
+        hd0, hd1, ContextualSharingCensus.Φ, h1, h2]
     · have hd0 : (k + 3) / 2 ≠ 0 := by omega
       simp [RawConstellation.disjointUnion, he, sharingProbe,
-        hd0, ContextualSharingCensus.Φ, h0, h1, h2]
+        hd0, ContextualSharingCensus.Φ, h1, h2]
 
 /-- A genuinely EXTERNAL fixed source test separates the same
 sharing variants. The result uses the source's real
