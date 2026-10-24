@@ -95,13 +95,11 @@ TranscendentalSyntax.ContractionFreePortValues	S
 TranscendentalSyntax.ContractionPortDecoder	S
 TranscendentalSyntax.ContractionDescent	S
 TranscendentalSyntax.PermissiveSaturation	P	root
-TranscendentalSyntax.PolaritySubstitution	P	root
 TranscendentalSyntax.PresentationActualisation	P	root
 TranscendentalSyntax.PresentationExecution	P	root
 TranscendentalSyntax.PresentationSaturation	P	root
 TranscendentalSyntax.PresentationTransport	P	root
 TranscendentalSyntax.PrincipalActualisationObservations	P	root
-TranscendentalSyntax.PrincipalOutsideRenaming	P	root
 TranscendentalSyntax.PrincipalUnification	P	root
 TranscendentalSyntax.ProofStructureCoverage	P	root
 TranscendentalSyntax.ProofStructurePerCut	P	root
@@ -214,6 +212,8 @@ Calibration.ProofStructureTestUnionExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C
+Calibration.CertifiabilityExamples	C
+Calibration.CompoundAxiomExamples	C
 Calibration.ThesisUpdateRepeatedPath	C
 Calibration.TreeComponentsExamples	C
 Calibration.PartialExecutionTreesExamples	C

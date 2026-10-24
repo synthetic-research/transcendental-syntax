@@ -289,17 +289,12 @@ to a *plain* indexed equation family is necessarily plain-valued,
 even if it was specified in the ambient language that permits
 internal signed colour constructors. This closes the distinct
 "chosen MGU might introduce coloured substitutions" loophole.
+
+Colour erasure is `ScopedTerm.underlying` (`ScopedReification`), which
+erases every signed head, internal ones included.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
-
-/-- Erase every signed head, including internal signed heads. -/
-def ScopedTerm.eraseColours {σ : Signature} {ι : Type} :
-    ScopedTerm σ ι → ScopedTerm σ ι
-  | .var v x => .var v x
-  | .app head args =>
-      .app (.plain head.underlying)
-        (fun i => eraseColours (args i))
 
 /-- Scoped first-order term with no signed head at ANY depth. -/
 inductive PlainScopedTerm {σ : Signature} {ι : Type} :
@@ -310,23 +305,23 @@ inductive PlainScopedTerm {σ : Signature} {ι : Type} :
       (h : ∀ i, PlainScopedTerm (args i)) :
       PlainScopedTerm (.app (.plain f) args)
 
-theorem ScopedTerm.eraseColours_plain {σ : Signature} {ι : Type}
+theorem ScopedTerm.underlying_plain {σ : Signature} {ι : Type}
     (t : ScopedTerm σ ι) :
-    PlainScopedTerm (ScopedTerm.eraseColours t) := by
+    PlainScopedTerm (ScopedTerm.underlying t) := by
   induction t with
   | var v x => exact .var v x
   | app head args ih =>
       exact .app head.underlying
-        (fun i => eraseColours (args i)) (fun i => ih i)
+        (fun i => ScopedTerm.underlying (args i)) (fun i => ih i)
 
-theorem PlainScopedTerm.eraseColours_eq {σ : Signature} {ι : Type}
+theorem PlainScopedTerm.underlying_eq {σ : Signature} {ι : Type}
     {t : ScopedTerm σ ι} (h : PlainScopedTerm t) :
-    ScopedTerm.eraseColours t = t := by
+    ScopedTerm.underlying t = t := by
   induction h with
   | var v x => rfl
   | app f args h ih =>
       change ScopedTerm.app (.plain f)
-          (fun i => ScopedTerm.eraseColours (args i)) =
+          (fun i => ScopedTerm.underlying (args i)) =
         ScopedTerm.app (.plain f) args
       apply congrArg (ScopedTerm.app (.plain f))
       funext i
@@ -355,24 +350,24 @@ theorem PlainScopedTerm.of_subst
 
 /-- Erasure commutes with any substitution, when BOTH input terms and
 substituted variable values are erased. -/
-theorem ScopedTerm.eraseColours_subst
+theorem ScopedTerm.underlying_subst
     {σ : Signature} {ι : Type}
     (θ : ι → Nat → ScopedTerm σ ι)
     (t : ScopedTerm σ ι) :
-    ScopedTerm.eraseColours (ScopedTerm.subst θ t) =
+    ScopedTerm.underlying (ScopedTerm.subst θ t) =
     ScopedTerm.subst
-      (fun v x => ScopedTerm.eraseColours (θ v x))
-      (ScopedTerm.eraseColours t) := by
+      (fun v x => ScopedTerm.underlying (θ v x))
+      (ScopedTerm.underlying t) := by
   induction t with
   | var v x => rfl
   | app head args ih =>
       change ScopedTerm.app (.plain head.underlying)
-          (fun i => ScopedTerm.eraseColours
+          (fun i => ScopedTerm.underlying
             (ScopedTerm.subst θ (args i))) =
         ScopedTerm.app (.plain head.underlying)
           (fun i => ScopedTerm.subst
-            (fun v x => ScopedTerm.eraseColours (θ v x))
-            (ScopedTerm.eraseColours (args i)))
+            (fun v x => ScopedTerm.underlying (θ v x))
+            (ScopedTerm.underlying (args i)))
       apply congrArg (ScopedTerm.app (.plain head.underlying))
       funext i
       exact ih i
@@ -387,18 +382,18 @@ theorem ScopedEquation.erase_solution_plain
     (θ : ι → Nat → ScopedTerm σ ι)
     (hθ : ∀ e, ScopedEquation.Satisfied θ (P e)) :
     ∀ e, ScopedEquation.Satisfied
-      (fun v x => ScopedTerm.eraseColours (θ v x))
+      (fun v x => ScopedTerm.underlying (θ v x))
       (P e) := by
   intro e
-  have eq := congrArg ScopedTerm.eraseColours (hθ e)
-  change ScopedTerm.eraseColours
+  have eq := congrArg ScopedTerm.underlying (hθ e)
+  change ScopedTerm.underlying
       (ScopedTerm.subst θ (P e).lhs) =
-    ScopedTerm.eraseColours
+    ScopedTerm.underlying
       (ScopedTerm.subst θ (P e).rhs) at eq
-  rw [ScopedTerm.eraseColours_subst,
-      ScopedTerm.eraseColours_subst,
-      (hP e).1.eraseColours_eq,
-      (hP e).2.eraseColours_eq] at eq
+  rw [ScopedTerm.underlying_subst,
+      ScopedTerm.underlying_subst,
+      (hP e).1.underlying_eq,
+      (hP e).2.underlying_eq] at eq
   exact eq
 
 /-- Core new result: an MGU for a plain equation FAMILY cannot
@@ -412,13 +407,13 @@ theorem ScopedEquation.PrincipalFamilySolution.plain_substitution
       PlainScopedTerm (P e).rhs) :
     ∀ v x, PlainScopedTerm (u.substitution v x) := by
   let η : ι → Nat → ScopedTerm σ ι :=
-    fun v x => ScopedTerm.eraseColours (u.substitution v x)
+    fun v x => ScopedTerm.underlying (u.substitution v x)
   have hη : ∀ e, ScopedEquation.Satisfied η (P e) :=
     ScopedEquation.erase_solution_plain P hP u.substitution u.solves
   obtain ⟨μ, hfactor⟩ := u.principal η hη
   intro v x
   have hp : PlainScopedTerm (η v x) :=
-    ScopedTerm.eraseColours_plain (u.substitution v x)
+    ScopedTerm.underlying_plain (u.substitution v x)
   rw [hfactor v x] at hp
   exact PlainScopedTerm.of_subst μ (u.substitution v x) hp
 
@@ -523,26 +518,6 @@ that all surviving linked ports have a reconstructed dependency edge.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
-
-/-- The colour-erasure operation used in the principal plainness
-proof is definitionally equivalent on each source constructor to the
-existing source-equation erasure in ScopedReification. This lemma
-makes the source-fidelity connection explicit rather than relying on
-two independently named functions. -/
-theorem ScopedTerm.eraseColours_eq_underlying
-    {σ : Signature} {ι : Type}
-    (t : ScopedTerm σ ι) :
-    ScopedTerm.eraseColours t = ScopedTerm.underlying t := by
-  induction t with
-  | var v x => rfl
-  | app head args ih =>
-      change ScopedTerm.app (.plain head.underlying)
-          (fun i => ScopedTerm.eraseColours (args i)) =
-        ScopedTerm.app (.plain head.underlying)
-          (fun i => ScopedTerm.underlying (args i))
-      apply congrArg (ScopedTerm.app (.plain head.underlying))
-      funext i
-      exact ih i
 
 /-- Reifying independently scoped plain terms preserves their
 uncoloured status. The source variable allocator cannot inject
@@ -741,18 +716,9 @@ theorem ScopedTerm.underlying_subst_plain
     (ScopedTerm.subst θ t).underlying =
       ScopedTerm.subst θ (t.underlying) := by
   have hfun :
-      (fun v x => ScopedTerm.eraseColours (θ v x)) = θ := by
+      (fun v x => ScopedTerm.underlying (θ v x)) = θ := by
     funext v x
-    exact (hθ v x).eraseColours_eq
-  calc
-    (ScopedTerm.subst θ t).underlying =
-        ScopedTerm.eraseColours (ScopedTerm.subst θ t) :=
-      (ScopedTerm.eraseColours_eq_underlying _).symm
-    _ = ScopedTerm.subst
-          (fun v x => ScopedTerm.eraseColours (θ v x))
-          (ScopedTerm.eraseColours t) :=
-      ScopedTerm.eraseColours_subst θ t
-    _ = ScopedTerm.subst θ (t.underlying) := by
-      rw [hfun, ScopedTerm.eraseColours_eq_underlying]
+    exact (hθ v x).underlying_eq
+  rw [ScopedTerm.underlying_subst, hfun]
 
 end TranscendentalSyntax.SourceStellar

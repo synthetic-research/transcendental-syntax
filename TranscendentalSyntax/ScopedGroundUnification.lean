@@ -56,7 +56,8 @@ theorem ScopedTerm.ground_absent
       exact False.elim ht
   | app head args ih =>
       change ∀ i, ScopedTerm.Ground (args i) at ht
-      exact fun i => ih i (ht i)
+      rintro ⟨i, hi⟩
+      exact ih i (ht i) hi
 
 /-- A solvable equation between TWO ground source terms must already
 be literally equal. Thus identity substitution is principal for
@@ -85,7 +86,9 @@ noncomputable def ScopedEquation.principalGroundGround
 
 /-- A scoped variable can be assigned an arbitrary GROUND term of
 any finite nesting depth without an occurs check; the groundness
-theorem proves the required absence and the solver is principal. -/
+theorem proves the required absence and the solver is principal.
+The equation with its sides swapped is principal by
+`ScopedEquation.PrincipalUnifier.swap`. -/
 noncomputable def ScopedEquation.principalVarGround
     (v : V) (x : Nat) (rhs : ScopedTerm σ V)
     (hg : ScopedTerm.Ground rhs) :
@@ -93,13 +96,5 @@ noncomputable def ScopedEquation.principalVarGround
       (⟨.var v x, rhs⟩ : ScopedEquation σ V) :=
   ScopedEquation.principalVarEquation v x rhs
     (ScopedTerm.ground_absent v x rhs hg)
-
-/-- The symmetric variable equation is equally principal. -/
-noncomputable def ScopedEquation.principalGroundVar
-    (v : V) (x : Nat) (lhs : ScopedTerm σ V)
-    (hg : ScopedTerm.Ground lhs) :
-    ScopedEquation.PrincipalUnifier
-      (⟨lhs, .var v x⟩ : ScopedEquation σ V) :=
-  (ScopedEquation.principalVarGround v x lhs hg).swap
 
 end TranscendentalSyntax.SourceStellar

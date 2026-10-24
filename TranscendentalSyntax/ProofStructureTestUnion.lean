@@ -53,9 +53,9 @@ proves the stellar half for well-formed cut-free structures: from the dependency
     conclusion's star has `p_{v₀}(X)` in its entry, and a component without that star has not
     (`ProofStructure.componentClass_entry_ne`).
   - A component may contain no conclusion's star at all. Switching a par detaches its other
-    premise's side, and such a component's entry is the empty star. By hand, not formalised: in
+    premise's side, and such a component's entry is the empty star. In
     `⊢ (X ⅋ X⊥) ⅋ (Y ⅋ Y⊥)` with every par switched left, the side of `Y ⅋ Y⊥` is a component
-    with no conclusion.
+    with no conclusion (`ProofStructureTestUnionExamples.nestedPars_detached`, `Calibration`).
 
 Scope: ES2022 Thm 4.31's (⇒) direction, and Cor 4.32's implications from an acyclic dependency
 graph to finitely many classes, and from an acyclic connected one to a single entry, the star of
@@ -65,7 +65,9 @@ reconstruction of ES2022's execution, under `hMGU` for entries, for well-formed 
 structures whose test and vehicle are constructed (or well typed). `Roots` is #204's, as
 printed, for the presentation `Φ ⊎ Ψ`. The local facts are new implementation mathematics; the
 entries are those ES2022 computes by hand. Not here: the converses (a cycle gives infinitely many
-classes, #135's T3), structures with cuts (T5), and Thm 4.31 itself, stated for `S^ϕ` (T4).
+classes, #135's T3), which are in `DependencyCycles`; Thm 4.31 itself, stated for `S^ϕ` (T4),
+which `StellarCorrectness` assembles; and structures with cuts (T5), which are in
+`ProofStructureTestUnionCuts`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

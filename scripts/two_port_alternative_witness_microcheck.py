@@ -125,7 +125,7 @@ def from_source(src):
     b = Counter((t.value, t.neutral) for t in src.leaves if t.side == 'b')
     return Kernel(src.hub,
                   tuple(sorted((v, n, m) for (v, n), m in a.items())),
-                  tuple(sorted((v, n, m) for (v, n), m in b.items()))
+                  tuple(sorted((v, n, m) for (v, n), m in b.items())))
 
 
 def add_rows(x, y):

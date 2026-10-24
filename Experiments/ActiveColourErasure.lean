@@ -14,7 +14,7 @@ mathematical *diagnostic*, NOT a claim that this is the definition
 of underlying erasure or fusion in Eng's thesis §§49.27/49.30.
 -/
 
-namespace TranscendentalSyntax.SourceStellar
+namespace TranscendentalSyntax.SourceStellar.ActiveColourErasure
 
 namespace Head
 
@@ -35,7 +35,7 @@ theorem arity_eraseActive {σ : Signature}
   cases head with
   | plain f => rfl
   | colour p f h =>
-      cases hv : active f <;> simp [eraseActive, hv, arity, underlying]
+      cases hv : active f <;> simp [eraseActive, hv, Head.arity, Head.underlying]
 
 end Head
 
@@ -55,7 +55,7 @@ def eraseActive {σ : Signature}
     erasure *published* by Eng's thesis §48.7. -/
 theorem eraseActive_all {σ : Signature}
     (t : Term σ) :
-    eraseActive (fun _ => true) t = underlying t := by
+    eraseActive (fun _ => true) t = Term.underlying t := by
   induction t with
   | var x => rfl
   | app head args ih =>
@@ -64,7 +64,7 @@ theorem eraseActive_all {σ : Signature}
           change Term.app (.plain f)
               (fun i => eraseActive (fun _ => true) (args i)) =
             Term.app (.plain f)
-              (fun i => underlying (args i))
+              (fun i => Term.underlying (args i))
           apply congrArg (Term.app (.plain f))
           funext i
           exact ih i
@@ -72,7 +72,7 @@ theorem eraseActive_all {σ : Signature}
           change Term.app (.plain f)
               (fun i => eraseActive (fun _ => true) (args i)) =
             Term.app (.plain f)
-              (fun i => underlying (args i))
+              (fun i => Term.underlying (args i))
           apply congrArg (Term.app (.plain f))
           funext i
           exact ih i
@@ -107,8 +107,8 @@ theorem eraseActive_none {σ : Signature}
     nested internal polarities, not just prefix-only objective rays. -/
 theorem eraseActive_subst {σ : Signature}
     (active : Nat → Bool) (θ : Nat → Term σ) (t : Term σ) :
-    eraseActive active (subst θ t) =
-      subst (fun x => eraseActive active (θ x)) (eraseActive active t) := by
+    eraseActive active (Term.subst θ t) =
+      Term.subst (fun x => eraseActive active (θ x)) (eraseActive active t) := by
   induction t with
   | var x => rfl
   | app head args ih =>
@@ -116,9 +116,9 @@ theorem eraseActive_subst {σ : Signature}
       | plain f =>
           change
             Term.app (.plain f)
-              (fun i => eraseActive active (subst θ (args i))) =
+              (fun i => eraseActive active (Term.subst θ (args i))) =
             Term.app (.plain f)
-              (fun i => subst (fun x => eraseActive active (θ x))
+              (fun i => Term.subst (fun x => eraseActive active (θ x))
                 (eraseActive active (args i)))
           apply congrArg (Term.app (.plain f))
           funext i
@@ -143,8 +143,8 @@ compiler-verified idempotence theorem from this file.
 theorem eraseActive_subst_of_fixed_images {σ : Signature}
     (active : Nat → Bool) (θ : Nat → Term σ) (t : Term σ)
     (hθ : ∀ x, eraseActive active (θ x) = θ x) :
-    eraseActive active (subst θ t) =
-      subst θ (eraseActive active t) := by
+    eraseActive active (Term.subst θ t) =
+      Term.subst θ (eraseActive active t) := by
   rw [eraseActive_subst]
   have heq : (fun x => eraseActive active (θ x)) = θ := by
     funext x
@@ -159,12 +159,13 @@ theorem eraseActive_projected_eq_iff {σ : Signature}
     (active : Nat → Bool) (θ : Nat → Term σ)
     (s t : Term σ)
     (hθ : ∀ x, eraseActive active (θ x) = θ x) :
-    (subst θ (eraseActive active s) =
-       subst θ (eraseActive active t)) ↔
-      (eraseActive active (subst θ s) =
-       eraseActive active (subst θ t)) := by
+    (Term.subst θ (eraseActive active s) =
+       Term.subst θ (eraseActive active t)) ↔
+      (eraseActive active (Term.subst θ s) =
+       eraseActive active (Term.subst θ t)) := by
   rw [eraseActive_subst_of_fixed_images active θ s hθ]
   rw [eraseActive_subst_of_fixed_images active θ t hθ]
 
 end Term
-end TranscendentalSyntax.SourceStellar
+
+end TranscendentalSyntax.SourceStellar.ActiveColourErasure

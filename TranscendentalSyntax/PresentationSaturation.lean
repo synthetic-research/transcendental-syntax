@@ -22,8 +22,9 @@ So a class is transported by re-presenting any representative on the source
 presentation, by renaming its stars (`DiagramOver.represent`), and transporting
 it (`SourceDiagram.transport`); a diagram already presented there is simply
 transported (`SourceDiagram.transport_presented`). Transporting back undoes it, both ways, so the
-classes correspond one to one (`SourceDiagram.transportBijection`); transporting
-along the identity changes nothing (`SourceDiagram.transport_refl`), and along a
+classes correspond one to one (`SourceDiagram.transport_symm_transport`,
+`SourceDiagram.transport_transport_symm`); transporting along the identity
+changes nothing (`SourceDiagram.transport_refl`), and along a
 composite is transporting along each in turn (`SourceDiagram.transport_trans`).
 These laws hold for classes, not for diagram records. Extension, both ways
 (`SourceExtension.transport_iff`), ray-injectivity
@@ -492,14 +493,6 @@ theorem SourceDiagram.transport_trans {Φ'' : RawConstellation σ} (e₁ : Φ.Pr
     exact sourceDiagram_eq_of_iso (((DiagramOverIsomorphism.refl δ).transport
       ((δ.represent rfl).agree_insert e₁ (DiagramOver.represent_fixes _ rfl) e₂)).trans
       (DiagramOver.transportTransIsomorphism δ _ _).symm)
-
-/-- **The source diagrams correspond** across an equivalence of presentations. -/
-noncomputable def SourceDiagram.transportBijection (e : Φ.PresentationEquiv Φ') :
-    IndexBijection (SourceDiagram (quotientOfRaw Φ) A) (SourceDiagram (quotientOfRaw Φ') A) where
-  forward := SourceDiagram.transport e
-  backward := SourceDiagram.transport e.symm
-  leftInv := SourceDiagram.transport_symm_transport e
-  rightInv := SourceDiagram.transport_transport_symm e
 
 /-- **Extension is transported**: an embedding of representatives, transported,
 is an embedding. -/

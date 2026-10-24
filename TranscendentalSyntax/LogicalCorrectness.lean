@@ -3,7 +3,7 @@ import TranscendentalSyntax.StellarCorrectnessMix
 /-!
 # Logical correctness through the type of a sequent: ES2022 Prop 5.9
 
-ES2022 Prop 5.9 (thesis §69.15) reformulates logical correctness with the tests of a sequent:
+ES2022 Prop 5.9 reformulates logical correctness with the tests of a sequent:
 "A cut-free proof-structure `S` is MLL-certifiable if and only if there exists a sequent `⊢ Γ`
 and a constellation of adapters `Φ` such that `⊢ +t.Φ^ax_S : Γ` with `⊥ ∈ {⊥^1, ⊥^R}`. The same
 statement holds for MLL+MIX w.r.t. `⊥^fin`." Its proof goes from the sequent's tests to the
@@ -67,10 +67,24 @@ as above. By hand, not formalised: with the structure's own sequent but other ad
 too, since adapters can attach the axioms' ends to the atoms of a correct linking of the same
 sequent, for example `⊢ X⊥, X ⊗ (X⊥ ⅋ X)` linked crosswise.
 
+**Def 5.8's adapters.** "For a set of adapters" can be read with ∃ or with ∀. Under ∀, by hand,
+the empty set of adapters already breaks (⇒) for `⊥^1` and `⊥^R`: nothing then links the vehicle
+to the test, so their union has more than one class. Under ∃, the literal (⇐) fails, as above.
+The theorems here take a third reading: the structure's own adapters, as Prop 5.7's proof builds
+them (`ProofStructure.adapters?`).
+
+The thesis's counterpart, §69.23 (tel-04179276v2), differs from ES2022's Prop 5.9. It types
+against `Ex(Φ^φ_{⊢Γ} ⊎ Φ_µ)^⊥` (§69.22), with the head-polarised vehicle `Φ^ax+`, and asks of
+an adapter `[r, r′]` that `op(r)` and `op(r′)` not be dual (§69.19). That version is not
+formalised.
+
 Scope: ES2022 Defs 5.4–5.8 and Prop 5.9, for well-formed, well-typed, cut-free structures, with
 `SequentTests`' reading of Def 5.4 (#216), on the ray-injective reconstruction of ES2022's
-execution, with entries under `hMGU`. `CorrectMLL` and `CorrectMIX` stand for MLL- and
-MLL+MIX-certifiability (Def 4.24), since ES2022 cites Thms 4.25 and 4.26 without proving them.
+execution, with entries under `hMGU`. `CorrectMLL` and `CorrectMIX` are the criterion's
+conditions. ES2022 identifies them with MLL- and MLL+MIX-certifiability (Def 4.24) through Thms
+4.26 and 4.25, which it cites without proving them. Those need at least a typing, since they
+fail for unlabelled structures with cuts (`CertifiabilityExamples.untypedCorrect`,
+`Calibration`, #250), and, for MLL+MIX, a nonempty structure (`ProofStructures`).
 `Roots` is #204's, as printed, for the presentations at hand: the sequent's test beside the
 adapters and the vehicle, and the structure's test beside the vehicle. Not here: structures with
 cuts (#243 has Thm 4.31 with cuts).
@@ -86,7 +100,9 @@ variable {n : Nat}
 
 /-- **The type of a sequent** (ES2022 Def 5.8), for an orthogonality `O` and a constellation of
 adapters `A`: the constellations orthogonal, for `O`, to every test of `⊢ Γ` beside `A`, the
-orthogonal of `Tests(⊢ Γ)` with `A` (Def 5.4). `⊢ Φ : Γ` is `sequentType O Γ A Φ`.
+orthogonal of `Tests(⊢ Γ)` with `A` (Def 5.4). `⊢ Φ : Γ` is `sequentType O Γ A Φ`, with `A` a
+parameter: Prop 5.9 quantifies over it existentially, and the theorems below take the
+structure's own adapters.
 
 Caution: that a structure's vehicle has *some* type does not make the structure correct.
 The criterion holds only for the structure's own sequent and adapters, as the theorems below

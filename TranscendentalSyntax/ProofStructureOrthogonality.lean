@@ -21,15 +21,18 @@ colours `{±c} ∪ {±t}`:
   `orthogonalOne_comm`): `Ψ ⊥ Φ` exactly when `Ψ ⊥ Ex(Φ)`
   (`ProofStructure.vehicle_test_orthogonalFin_iff`,
   `ProofStructure.vehicle_test_orthogonalOne_iff`).
-- #201's `OneEntry` is `SingleEntry` for this signature (`oneEntry_iff_singleEntry`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, for
-well-formed cut-free proof-structures, on sets of entries. Not here: the readings that
-count classes, for which #192 shows that such identities can fail; `⊥^R`, whose star of
-uncoloured rays is taken in a given presentation and is not shown to agree between
-`Ex(Φ) ⊎ Ψ` and `Φ ⊎ Ψ`; and Prop 5.9's other instance, Def 5.4's tests of a sequent with
-Prop 5.7's adapters. For structures with cuts, see `ProofStructureTestCuts`
-(`ProofStructure.test_vehicle_orthogonalFin_iff_withCuts`, and the like).
+well-formed cut-free proof-structures, on sets of entries. Counting classes, the same
+identities, which #192 shows can fail in general, hold for these tests too
+(`ProofStructureTestClasses`: `ProofStructure.test_vehicle_orthogonalFinClasses_iff`,
+`ProofStructure.test_vehicle_orthogonalOneClasses_iff`, and the like). Prop 5.9's other
+instance, Def 5.4's tests of a sequent with Prop 5.7's adapters, is in
+`SequentTestCorrespondence` (`ProofStructure.sequentTest_vehicle_orthogonalFin_iff`, and
+the like). Not here: `⊥^R`, whose star of uncoloured rays is taken in a given presentation
+and is not shown to agree between `Ex(Φ) ⊎ Ψ` and `Φ ⊎ Ψ`. For structures with cuts, see
+`ProofStructureTestCuts` (`ProofStructure.test_vehicle_orthogonalFin_iff_withCuts`, and the
+like).
 -/
 
 namespace TranscendentalSyntax.MLL
@@ -37,11 +40,6 @@ namespace TranscendentalSyntax.MLL
 open SourceStellar
 
 variable {n : Nat} {p : ProofStructure n}
-
-/-- **#201's `OneEntry` is `SingleEntry`**, for this signature. -/
-theorem oneEntry_iff_singleEntry (E : UnorderedAlphaStar signature → Prop) :
-    OneEntry E ↔ SingleEntry E :=
-  Iff.rfl
 
 namespace ProofStructure
 

@@ -1,5 +1,7 @@
 # Study — Plain principal unifiers and prefix-only residual source diagrams
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 > **Retired (20 October 2026, #104).** `PrefixResidualRealisation`, `PrefixResidualCertificate`, `toResidualEdgeRealisation`, `PrincipalPrefixResidualCarrier` and `toCertificate`, named below, no longer exist. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 
 19 October 2026. Scope: Eng–Seiller 2022 source definitions compared with an explicit, checked occurrence-scoped Lean reconstruction.
@@ -24,13 +26,13 @@ Previous `PrefixOnlyDuality.lean` (now `ObjectiveFragment.lean`) addressed (2) *
 
 ## 1. A plainness theorem for arbitrary principal solutions
 
-New [`PlainPrincipalUnifiers.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) defines `PlainScopedTerm` for terms with only plain function heads (any occurrence-scoped variables allowed), and colour erasure `ScopedTerm.eraseColours`.
+New [`ObjectiveFragment.lean`](../TranscendentalSyntax/ObjectiveFragment.lean) (then `PlainPrincipalUnifiers.lean`) defines `PlainScopedTerm` for terms with only plain function heads (any occurrence-scoped variables allowed); colour erasure is `ScopedTerm.underlying` ([`ScopedReification.lean`](../TranscendentalSyntax/ScopedReification.lean)).
 
 Lean checks:
 
-- `eraseColours_plain`: erasing an arbitrary term produces a plain term;
+- `underlying_plain`: erasing an arbitrary term produces a plain term;
 - `PlainScopedTerm.of_subst`: if substituting into a term yields a plain result, **the original term must have been plain**; no variable substitution can remove an existing coloured function symbol;
-- `eraseColours_subst`: erasure commutes with substitution when variable images are erased too;
+- `underlying_subst`: erasure commutes with substitution when variable images are erased too;
 - `ScopedEquation.erase_solution_plain`: **any** solution of an entirely plain indexed equation family can be converted to a plain solution by erasing its images.
 
 The main theorem `ScopedEquation.PrincipalFamilySolution.plain_substitution` states for a plain equation family `P` and ANY principal family solution `u`:

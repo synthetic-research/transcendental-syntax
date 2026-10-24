@@ -122,7 +122,7 @@ This is an exact **factored, three-branch relational join** of source-template a
 
 ## 5. Independent verification: two graph algorithms plus a factored observer
 
-Companion script: [\`scripts/two_hub_alternatives_microcheck.py\`](../scripts/two_hub_alternatives_microcheck.py), stdlib only.
+Companion script: [`scripts/two_hub_alternatives_microcheck.py`](../scripts/two_hub_alternatives_microcheck.py), stdlib only.
 
 Three independently implemented checks:
 

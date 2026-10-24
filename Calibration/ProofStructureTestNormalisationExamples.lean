@@ -58,9 +58,9 @@ theorem parAxiom_entries_of_wellFormed (b : Bool) :
 theorem parAxiom_oneEntry_iff (b : Bool) :
     ∃ Φ Ψ : RawConstellation signature,
       parAxiom.test? [b] = some Φ ∧ parAxiom.testVehicle? = some Ψ ∧
-        (OneEntry (rayInjectiveExecutionEntries hMGU
+        (SingleEntry (rayInjectiveExecutionEntries hMGU
             ((rayInjectiveExecutionRaw hMGU Φ selectCT).disjointUnion Ψ) selectCT) ↔
-          OneEntry (rayInjectiveExecutionEntries hMGU (Φ.disjointUnion Ψ) selectCT)) := by
+          SingleEntry (rayInjectiveExecutionEntries hMGU (Φ.disjointUnion Ψ) selectCT)) := by
   obtain ⟨⟨Φ, hΦ⟩, -⟩ := parAxiom_test_complete b
   exact ⟨Φ, _, hΦ, parAxiom_testVehicle,
     test_vehicle_oneEntry_iff_of_wellFormed hMGU parAxiom_wellFormed parAxiom_cutFree hΦ

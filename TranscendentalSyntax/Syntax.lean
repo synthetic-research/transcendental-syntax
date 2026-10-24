@@ -2,7 +2,7 @@
 # Eng–Seiller (2022), §2.2: source stellar syntax
 
 An independent mathematical signature, not an encoding of the retained
-legacy binary term algebra \`TranscendentalSyntax.Term\`.
+legacy binary term algebra `TranscendentalSyntax.Term`.
 
 Source: Eng and Seiller, *Multiplicative Linear Logic from a
 Resolution-Based Tile System*, arXiv:2207.08465v1, Definitions 2.1–2.6.
@@ -15,7 +15,7 @@ primitive here; no "all rays must have a polarised head" assumption.
 namespace TranscendentalSyntax.SourceStellar
 
 /-- A countable signature is coded by natural-number symbol identities;
-    \`arity\` covers plain and signed symbols via their underlying symbol.
+    `arity` covers plain and signed symbols via their underlying symbol.
     The colours are the selected underlying function symbols. Variables
     likewise range over natural numbers (Definition 2.1). -/
 structure Signature where

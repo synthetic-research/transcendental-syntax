@@ -28,8 +28,9 @@ well-formedness, typing and correctness checked by `decide`, with no execution c
   conclusion and not whether a link is a tensor or a par. So Figure 29's vehicle, with its own
   adapters, adapters in Def 5.6's sense for it beside every test of `⊢ X⊥ ⅋ X`, has the type
   `⊢ X⊥ ⅋ X` for `⊥^1`, `⊥^R` and `⊥^fin`, counting classes and on sets of entries, while Figure
-  29 is not MLL-correct. Prop 5.9's (⇐) needs the sequent of the structure's conclusions, which its
-  proof takes from Prop 5.7.
+  29 is neither MLL- nor MLL+MIX-correct. So both the MLL statement and the MLL+MIX one fail.
+  Prop 5.9's (⇐) needs the sequent of the structure's conclusions, which its proof takes from
+  Prop 5.7.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with entries under `hMGU`, and
 `SequentTests`' reading of Def 5.4 (#216).
@@ -157,12 +158,12 @@ theorem figure29Par_adapters :
   rfl
 
 open ProofStructureTestExamples SequentTestsExamples in
-/-- **ES2022 Prop 5.9's (⇐), read literally, fails.** Figure 29 is not MLL-correct, yet its
-vehicle, with its own adapters, adapters in Def 5.6's sense for it beside every test of
+/-- **ES2022 Prop 5.9's (⇐), read literally, fails**, for MLL and for MLL+MIX. Figure 29 is
+neither MLL- nor MLL+MIX-correct, yet its vehicle, with its own adapters, adapters in Def 5.6's sense for it beside every test of
 `⊢ X⊥ ⅋ X`, has the type `⊢ X⊥ ⅋ X` for `⊥^1`, for `⊥^R` and for `⊥^fin`, counting classes and on
 sets of entries: these are its twin's vehicle and adapters, and the twin is MLL-correct. -/
 theorem prop5_9_literal_fails :
-    figure29.CorrectMLL = false ∧
+    figure29.CorrectMLL = false ∧ figure29.CorrectMIX = false ∧
       ∃ A V : RawConstellation signature, figure29.adapters? = some A ∧
         figure29.testVehicle? = some V ∧
         (∀ (ϕ : SequentVertex → Bool) {i : Nat} {s : RawStar signature}, A i = some s →
@@ -176,7 +177,8 @@ theorem prop5_9_literal_fails :
   obtain ⟨hwf, hty, hΓ, hmll, hmix⟩ := figure29Par_facts
   obtain ⟨A, hA⟩ := Option.isSome_iff_exists.mp (adapters?_isSome hwf hty)
   obtain ⟨V, hV⟩ := Option.isSome_iff_exists.mp (testVehicle?_isSome hwf hty)
-  refine ⟨CorrectionGraphsExamples.figure29_not_correctMLL, A, V,
+  refine ⟨CorrectionGraphsExamples.figure29_not_correctMLL,
+    ProofStructureTestExamples.figure29_not_correctMIX, A, V,
     figure29Par_adapters.symm.trans hA, figure29Par_vehicle.symm.trans hV,
     fun ϕ _ _ hs => adapters_isAdapter_of_typed hwf rfl hty hΓ hV hA ϕ hs,
     ((correctMLL_iff_sequentType_orthogonalOneClasses hwf rfl hty hΓ hA hV).mp hmll).2,

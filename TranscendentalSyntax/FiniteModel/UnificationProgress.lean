@@ -67,7 +67,7 @@ theorem absent_subst_single (x : Nat)
       by_cases hz : z = x
       · subst z
         simpa [Term.single,Term.subst] using h
-      · simpa [Term.single,Term.subst,Term.Absent,hz] using hz
+      · simp [Term.single,Term.subst,Term.Absent,hz]
   | atom a =>
       trivial
   | pair a b ha hb =>
@@ -164,7 +164,7 @@ theorem activeCount_strict
       simp only [activeCount]
       by_cases hxn : x = n
       · subst x
-        simp only [if_neg hxa, if_pos hxb]
+        simp only [ite_eq_right hxa, ite_eq_left hxb]
         omega
       · have hn : x < n := by omega
         have hlt := ih hn

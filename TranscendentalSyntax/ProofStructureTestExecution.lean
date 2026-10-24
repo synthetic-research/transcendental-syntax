@@ -1,3 +1,4 @@
+import TranscendentalSyntax.Orthogonality
 import TranscendentalSyntax.PartialExecutionRenaming
 import TranscendentalSyntax.ProofStructureTests
 
@@ -418,10 +419,6 @@ end ProofStructure
 Lemma 5.2. -/
 def selectCT : Bool → Nat → Prop := fun b f => selectC b f ∨ selectT b f
 
-/-- **⊥₁ read on the set of entries** (ES2022 Def 5.1's `|Ex(Φ₁ ⊎ Φ₂)| = 1`, counting
-equal entries once): the set has exactly one element. -/
-def OneEntry (E : UnorderedAlphaStar signature → Prop) : Prop := ∃ s, ∀ s', E s' ↔ s' = s
-
 namespace ProofStructure
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
@@ -451,14 +448,15 @@ theorem test_vehicle_entries {p : ProofStructure n} {choices : List Bool}
       (RawConstellation.PresentationEquiv.refl Ψ))).trans h195
 
 /-- **So `Φ ⊥₁ Ψ` exactly when `Ex(Φ) ⊥₁ Ψ`**, ⊥₁ read on the sets of entries
-(`OneEntry`): Lemma 5.2 for ⊥₁ in Prop 5.9's instance, under the hypotheses of
+(`SingleEntry`: ES2022 Def 5.1's `|Ex(Φ₁ ⊎ Φ₂)| = 1`, counting equal entries once):
+Lemma 5.2 for ⊥₁ in Prop 5.9's instance, under the hypotheses of
 `test_vehicle_entries`. -/
 theorem test_vehicle_oneEntry_iff {p : ProofStructure n} {choices : List Bool}
     {Φ Ψ : RawConstellation signature} (hcut : p.cuts = []) (hΦ : p.test? choices = some Φ)
     (hΨ : p.testVehicle? = some Ψ) (hnorm : Φ.Normalising selectC) :
-    OneEntry (rayInjectiveExecutionEntries hMGU
+    SingleEntry (rayInjectiveExecutionEntries hMGU
         ((rayInjectiveExecutionRaw hMGU Φ selectCT).disjointUnion Ψ) selectCT) ↔
-      OneEntry (rayInjectiveExecutionEntries hMGU (Φ.disjointUnion Ψ) selectCT) := by
+      SingleEntry (rayInjectiveExecutionEntries hMGU (Φ.disjointUnion Ψ) selectCT) := by
   rw [test_vehicle_entries hMGU hcut hΦ hΨ hnorm]
 
 end ProofStructure

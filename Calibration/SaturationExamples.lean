@@ -493,7 +493,7 @@ theorem extended_failure_coexists_with_source_admissibility :
 
 
 /-!
-## Template-distinct fan: robustness to the paper's \`δ(x)\` port notation
+## Template-distinct fan: robustness to the paper's `δ(x)` port notation
 
 Definition 2.16 indexes the ray-link graph with pairs (δ(x), j),
 while the current DiagramPresentation.SimpleRayLinks uses (x, j).

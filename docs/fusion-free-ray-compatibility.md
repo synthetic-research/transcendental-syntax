@@ -1,5 +1,7 @@
 # Study continuation — Fusion preserves occurrence-free rays and their actualised values
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 19 October 2026. Scope: source-inspired formal calculus, following the checked `principalActualiseAt_transport` theorem.
 
 ## Motivation and source boundary

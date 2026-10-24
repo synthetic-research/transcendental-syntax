@@ -1,5 +1,7 @@
 # Study 51 — Actual free rays of the 2022 fused source and the first actualisation square
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 19 October 2026 · continuation of merged PRs #47–#50 · source fidelity issue #30.
 
 ## Question and discipline

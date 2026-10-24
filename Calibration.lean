@@ -71,6 +71,8 @@ import Calibration.ProofStructureTestUnionExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
+import Calibration.CertifiabilityExamples
+import Calibration.CompoundAxiomExamples
 import Calibration.ThesisUpdateRepeatedPath
 import Calibration.TreeComponentsExamples
 import Calibration.PartialExecutionTreesExamples

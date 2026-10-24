@@ -31,19 +31,19 @@ Thus, **the source itself warns that subjective interactions, diagram structure 
 
 ## 2. A paired erasure test: identical underlying input, opposite residual-duality verdicts
 
-Define neutral constant \`g\`, its polarised signed variants \`+g\`, \`−g\`, unary bases \`f,h\` with opposite signed variants, and independent source stars/vertices:
+Define neutral constant `g`, its polarised signed variants `+g`, `−g`, unary bases `f,h` with opposite signed variants, and independent source stars/vertices:
 
-\`\`\`text
+```text
 A       := [+f(X), +h(X), g]
 B       := [g, -f(-g)]
 
 C_good  := [-h(g)]
 C_bad   := [-h(-g)]
-\`\`\`
+```
 
-For either initial constellation \`Φ_good:=A+B+C_good\` or \`Φ_bad:=A+B+C_bad\`, take the **same labelled three-vertex path** with edges \`e_f\` connecting \`A[0]\` to \`B[1]\`, and \`e_h\` connecting \`A[1]\` to \`C[0]\`. Use all signed colours as selected; choose the same independent vertex variable scopes. No repeated templates, ray reuse, parallel edges or original self-loops occur. The selected endpoints even have different local position numbers on each edge.
+For either initial constellation `Φ_good:=A+B+C_good` or `Φ_bad:=A+B+C_bad`, take the **same labelled three-vertex path** with edges `e_f` connecting `A[0]` to `B[1]`, and `e_h` connecting `A[1]` to `C[0]`. Use all signed colours as selected; choose the same independent vertex variable scopes. No repeated templates, ray reuse, parallel edges or original self-loops occur. The selected endpoints even have different local position numbers on each edge.
 
-**(a) Identical erasures.** Writing \`E\` for recursive polarity erasure (2022 Definition 2.2; thesis §48.7), we have
+**(a) Identical erasures.** Writing `E` for recursive polarity erasure (2022 Definition 2.2; thesis §48.7), we have
 
 \[
  E(\Phi_{\mathrm{good}})=E(\Phi_{\mathrm{bad}}):
@@ -52,8 +52,8 @@ For either initial constellation \`Φ_good:=A+B+C_good\` or \`Φ_bad:=A+B+C_bad\
 
 Both initial selected edges exist by the 2022 opposite-ray Definition 2.11:
 
-- \`+f(X)\` is dual to \`−f(−g)\` via the independent matching substitution \`X↦+g\`.
-- \`+h(X)\` is dual to \`−h(g)\` via \`X↦g\`, and to \`−h(−g)\` via \`X↦+g\`.
+- `+f(X)` is dual to `−f(−g)` via the independent matching substitution `X↦+g`.
+- `+h(X)` is dual to `−h(g)` via `X↦g`, and to `−h(−g)` via `X↦+g`.
 
 Consequently, **both initial dependency graphs have the same two available polarised links** and the fixed paths are structurally admissible under the 2022 simple-link condition; their corresponding per-vertex occurrence-port assignments also satisfy the thesis's stated non-loop ray-injectivity and distinct-endpoint checks. This does **not** claim that every thesis notation convention is already formally reconciled.
 
@@ -63,18 +63,18 @@ Consequently, **both initial dependency graphs have the same two available polar
 P(\delta)=\{f(X)=f(g),\quad h(X)=h(g)\}.
 \]
 
-Hence both are **correct** according to the 2022 Definition 2.23 / thesis §49.34 solvability predicate. The first selected edge \`e_f\` has ordinary principal erased unifier \(\mu=\{X\mapsto g\}\).
+Hence both are **correct** according to the 2022 Definition 2.23 / thesis §49.34 solvability predicate. The first selected edge `e_f` has ordinary principal erased unifier \(\mu=\{X\mapsto g\}\).
 
-**(c) Opposite residual verdicts.** Follow the selected-edge fusion's **literal** ray deletion and substitution, preserving the remaining \`e_h\` connection to the third source star:
+**(c) Opposite residual verdicts.** Follow the selected-edge fusion's **literal** ray deletion and substitution, preserving the remaining `e_h` connection to the third source star:
 
-- **Good:** retained pair \`+h(g)\` and \`−h(g)\`; it **is dual** (its polarity-opposite equation is \`h(g)=h(g)\`).
-- **Bad:** retained pair \`+h(g)\` and \`−h(−g)\`; it is **not dual** (its opposite equation would require \`g=+g\` between distinct ground symbols).
+- **Good:** retained pair `+h(g)` and `−h(g)`; it **is dual** (its polarity-opposite equation is `h(g)=h(g)`).
+- **Bad:** retained pair `+h(g)` and `−h(−g)`; it is **not dual** (its opposite equation would require `g=+g` between distinct ground symbols).
 
 Every erased term, original graph incidence, chosen erased-MGU, and underlying solvability judgment is equal in the two tests, yet **the validity of the retained coloured dependency edge differs**.
 
 ### Proposition (failure of factorisation through polarity erasure)
 
-Let \(\mathrm{ValidResidualLink}_e(\Phi,\delta)\) assert whether the surviving link \`e_h\` after the *literal* selected-edge erased-MGU fusion is a valid 2022 Definition 2.11 dependency link. There is **no function** of only the erased constellation, its selected labelled incidence graph, and its selected-edge erased-MGU which computes \(\mathrm{ValidResidualLink}_e\) for **all** general nested-colour source constellations.
+Let \(\mathrm{ValidResidualLink}_e(\Phi,\delta)\) assert whether the surviving link `e_h` after the *literal* selected-edge erased-MGU fusion is a valid 2022 Definition 2.11 dependency link. There is **no function** of only the erased constellation, its selected labelled incidence graph, and its selected-edge erased-MGU which computes \(\mathrm{ValidResidualLink}_e\) for **all** general nested-colour source constellations.
 
 **Proof.** Those three inputs coincide for \(\Phi_{\rm good}\) and \(\Phi_{\rm bad}\) while the truth value differs. \(\square\)
 
@@ -82,15 +82,15 @@ This is **not** a no-go theorem against any algorithm using the full coloured so
 
 ### A further noteworthy asymmetry
 
-The **bad** constellation's two original coloured links actually admit **one simultaneous coloured duality witness**, \(\tau(X)=+g\); the **good** constellation's original two opposite-ray equations cannot be satisfied by the same single substitution (the \`f\` edge forces \`X=+g\`, whereas the \`h\` edge forces \`X=g\`). Nevertheless it is the **good** source that remains a valid linked diagram after applying the *erased* MGU. Therefore **the existence of a global coloured witness is neither a sufficient criterion for this reduction's closure nor a useful surrogate for its actual principal erased substitution**. This result is about the given reduction/observable; it does not imply joint-colour coherence is irrelevant for another explicitly defined calculus.
+The **bad** constellation's two original coloured links actually admit **one simultaneous coloured duality witness**, \(\tau(X)=+g\); the **good** constellation's original two opposite-ray equations cannot be satisfied by the same single substitution (the `f` edge forces `X=+g`, whereas the `h` edge forces `X=g`). Nevertheless it is the **good** source that remains a valid linked diagram after applying the *erased* MGU. Therefore **the existence of a global coloured witness is neither a sufficient criterion for this reduction's closure nor a useful surrogate for its actual principal erased substitution**. This result is about the given reduction/observable; it does not imply joint-colour coherence is irrelevant for another explicitly defined calculus.
 
 ### Independent verification level
 
-The two concrete cases and the required equalities/inequalities were checked with a small immutable free-term constructor evaluation in this research session (recursive \`op\`, \`erase\`, and simultaneous variable substitution). The proof above is elementary on paper; **no new Lean formalisation or proof of a complete source diagram-contraction type is claimed**.
+The two concrete cases and the required equalities/inequalities were checked with a small immutable free-term constructor evaluation in this research session (recursive `op`, `erase`, and simultaneous variable substitution). The proof above is elementary on paper; **no new Lean formalisation or proof of a complete source diagram-contraction type is claimed**.
 
 ## 3. Why a 'coloured lift' is a mathematical change, not a patch to the unifier
 
-Let \(\mu(X)=g\) be the ordinary principal solution of the erased \`f(X)=f(g)\`. In the bad constellation, the proposed \(\tau(X)=+g\) makes the original **coloured** selected and retained links compatible via polarity inversion, and satisfies \(\,E(\tau(X))=\mu(X)\). But \(\tau\) itself is **not** a substitution solution of the erased syntactic equation:
+Let \(\mu(X)=g\) be the ordinary principal solution of the erased `f(X)=f(g)`. In the bad constellation, the proposed \(\tau(X)=+g\) makes the original **coloured** selected and retained links compatible via polarity inversion, and satisfies \(\,E(\tau(X))=\mu(X)\). But \(\tau\) itself is **not** a substitution solution of the erased syntactic equation:
 
 \[
 \tau(f(X))=f(+g)\ne f(g)=\tau(f(g)).
@@ -137,18 +137,18 @@ The hyperexecution definition has now been located and analysed below. The remai
 After writing the initial note, I read the thesis's **§§49.50–49.61 (PDF pp. 246–249)** directly. This resolves the previously stated *locate hyperexecution's definition* task.
 
 **§49.50 gives the two mechanisms of internal polarity:**
-- **exposure:** the fusion of \`[-f(+g(X))]\` with \`[X,+f(X)]\` turns the formerly unpolarised free ray \`X\` into a newly polarised ray \`+g(X)\`;
-- **synchronisation:** using that unlocked ray requires a prior \`f\`-coloured interaction, so the internal colour acts as a staging dependency.
+- **exposure:** the fusion of `[-f(+g(X))]` with `[X,+f(X)]` turns the formerly unpolarised free ray `X` into a newly polarised ray `+g(X)`;
+- **synchronisation:** using that unlocked ray requires a prior `f`-coloured interaction, so the internal colour acts as a staging dependency.
 
 **§49.51 explains an expressivity limit of fixed diagram evaluation:** the abstract one-pass result can expose *new* matchable rays which were not linked in its original dependency graph. It presents the source constellation
 
-\`\`\`text
+```text
 [-f(+g(X))] + [X,+f(X)] + [-g(X),+f(X),a].
-\`\`\`
+```
 
-**§§49.52–49.53 define and exemplify *iterated execution* and *hyperexecution*.** Repeated execution can reincorporate appropriate source stars; the example has first-stage output \`[+g(X)] + [-g(+g(X)),a]\` (variables of the two stars are α-renamed independently) and eventually the two outputs \`[a] + [a]\` after the second stage. This is a **source-given example**, not an independent proof of correctness for every subjective constellation.
+**§§49.52–49.53 define and exemplify *iterated execution* and *hyperexecution*.** Repeated execution can reincorporate appropriate source stars; the example has first-stage output `[+g(X)] + [-g(+g(X)),a]` (variables of the two stars are α-renamed independently) and eventually the two outputs `[a] + [a]` after the second stage. This is a **source-given example**, not an independent proof of correctness for every subjective constellation.
 
-**§49.54, Proposition *Objective full evaluation*, and §49.55, Corollary *Idempotence of abstract execution*:** for objective constellations, the thesis states that full objective evaluation leaves no further internally matchable pairs and that \`AEx_C(AEx_C(Φ))=AEx_C(Φ)\`. The stated proofs use the paper's own meanings of source-free rays and saturation; **our earlier source-fidelity concerns in §49.21 and §49.33 remain**. We should cite these as *published claims*, not independently repaired theorems.
+**§49.54, Proposition *Objective full evaluation*, and §49.55, Corollary *Idempotence of abstract execution*:** for objective constellations, the thesis states that full objective evaluation leaves no further internally matchable pairs and that `AEx_C(AEx_C(Φ))=AEx_C(Φ)`. The stated proofs use the paper's own meanings of source-free rays and saturation; **our earlier source-fidelity concerns in §49.21 and §49.33 remain**. We should cite these as *published claims*, not independently repaired theorems.
 
 **§§49.56–49.58:** establish a stability/idempotence barrier **conditional on** the iterated sequence reaching a fixed point. **§49.59 poses** whether every constellation stabilises at some finite stage; **§§49.60–49.61 explicitly give a proposed negative example** where fresh interactions continue to appear. The author's formulation in §§49.59–49.61 should be reported in this order: the question is stated, then a non-stabilisation example is supplied, rather than treating it as an unqualified still-open conjecture.
 
@@ -160,16 +160,16 @@ These three source-defined objects must remain distinct:
 
 | Layer | Thesis definition or claim | Dependence on §49.33 graph fusion |
 | --- | --- | --- |
-| **Denotational/abstract** | \`AEx\` (§49.42): actualise all **correct saturated diagrams** | **Not required for the *definition*.** Requires valid diagram and actualisation predicates, whose own ambiguities are separately audited |
+| **Denotational/abstract** | `AEx` (§49.42): actualise all **correct saturated diagrams** | **Not required for the *definition*.** Requires valid diagram and actualisation predicates, whose own ambiguities are separately audited |
 | **Operational diagram contraction** | §§49.30–49.38: compute a diagram's actualisation by successive edge fusions, preserving a valid residual diagram | **Exactly the gate** challenged by our objective/subjective coloured-link example |
-| **Iterated/hyperexecution** | §49.52: iterate \`AEx\` with selected old-star reinsertion to capture newly unlocked interactions; defined at a finite fixed point | **Depends on \`AEx\` as a mathematical input**, not on a new proof that the §49.33 operational contractions always produce well-formed diagrams |
+| **Iterated/hyperexecution** | §49.52: iterate `AEx` with selected old-star reinsertion to capture newly unlocked interactions; defined at a finite fixed point | **Depends on `AEx` as a mathematical input**, not on a new proof that the §49.33 operational contractions always produce well-formed diagrams |
 | **Interactive execution** | §51.9–§51.10: run local active-star interactions, possibly producing redundant histories | Not proved equivalent to subjective hyperexecution; §51.18 explicitly exposes a mismatch |
 
 Thus a defect in the *operational graph-contraction theorem* **does not automatically invalidate the mathematical definition of abstract or hyperexecution**. Nor does the existence of that abstract definition establish a valid operational implementation for subjective rays.
 
 ### Scope and next task after actually finding the primary hyperexecution passage
 
-The forward research question is now precise: **can we give a source-faithful operational semantics for the \`§49.52\` iterated/hyperexecution observation**, distinguishing (1) fresh internal-polarity links, (2) reintroduced template copies, (3) distinct output multiplicities \`[a]+[a]\`, and (4) cases where no finite fixed point exists, **without falsely claiming equivalence to the initial §51.9 interactive strategy**?
+The forward research question is now precise: **can we give a source-faithful operational semantics for the `§49.52` iterated/hyperexecution observation**, distinguishing (1) fresh internal-polarity links, (2) reintroduced template copies, (3) distinct output multiplicities `[a]+[a]`, and (4) cases where no finite fixed point exists, **without falsely claiming equivalence to the initial §51.9 interactive strategy**?
 
 The §49.53 and §51.18 examples should be our first cross-checks, *followed by* a theorem or counterexample relating two explicitly selected semantics. The thesis's evidence supports neither a universal terminating subjective evaluator nor a universally sufficient finite provenance tag.
 

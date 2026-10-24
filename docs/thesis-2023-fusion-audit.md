@@ -1,5 +1,7 @@
 # Eng thesis §49: direct audit of the 2026 HAL v2 PDF
 
+> **Dated note (18 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 **Primary-source status, 18 October 2026: VERIFIED IN UPLOADED TYPESET PDF.** The researcher provided the actual 443-page *An exegesis of transcendental syntax*, cover marked **HAL tel-04179276v2, submitted 18 March 2026**. The edition note (PDF p. 5, printed p. 4) states that only English prose was revised, with **no changes to definitions, proofs, technical content or scientific claims**. Sections §49.10–§49.38 were extracted and checked against rendered pages of this **primary v2 typeset PDF**; the older third-party 2023 transcription is no longer the evidence basis for the findings below. We have not read and audited the *entire* 443-page thesis.
 
 Official records: [HAL v2](https://hal.science/tel-04179276v2), [HAL record](https://hal.science/tel-04179276).

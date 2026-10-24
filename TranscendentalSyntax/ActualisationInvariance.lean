@@ -24,8 +24,14 @@ renaming, and that substitution/actualisation commute with this
 transport.
 
 The resulting equality is at the level of transported, witnessed
-principal-substitution candidates. Principality and the complete
-quotient-level output equivalence are separate requirements.
+substitutions. That a transported principal solution is again principal is
+proved in the last section
+(`DiagramOverIsomorphism.principalProblemSolution_transport`,
+`DiagramOverIsomorphism.principalActualiseAt_transport`). In `Execution`, a
+principal solution and its transport give equivalent outputs along the
+isomorphism (`DiagramOverIsomorphism.actualisation_outputEquivalent`), so
+every presentation of a correct saturated class gives a variant output
+(`RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -352,16 +358,19 @@ end TranscendentalSyntax.SourceStellar
 /-!
 ## Transport of principal equation-family solutions
 
-This module establishes the universal factorization part of
+This section establishes the universal factorization part of
 representative invariance without assuming an executable MGU
 algorithm. A mathematical equivalence of the solution sets of the
 complete source and target equation problems, under the explicit
 conjugation of scoped substitutions, suffices to transport an MGU.
 
-The remaining source-specific lemma should derive this equivalence
-from DiagramOverIsomorphism.equation_correspondence, which already accounts
-for independent source-template alpha-renaming, vertex/edge
-reindexing and reversal of undirected links.
+For diagrams, this equivalence is derived from
+`DiagramOverIsomorphism.equation_correspondence`, which accounts for
+independent source-template alpha-renaming, vertex/edge reindexing and
+reversal of undirected links (`DiagramOverIsomorphism.solutions_transport_forward`,
+`DiagramOverIsomorphism.solutions_transport_backward`). So a principal
+solution transports along every diagram isomorphism
+(`DiagramOverIsomorphism.principalProblemSolution_transport`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
