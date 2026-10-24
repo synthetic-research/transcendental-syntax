@@ -94,6 +94,19 @@ class RowsTest(unittest.TestCase):
         rows, problems = ledger_rows(lines)
         self.assertEqual((rows, problems), ([(7, "`A` (`M`)")], []))
 
+    def test_an_edited_header_fails(self):
+        # One ledger table keeps its header and the other loses it: the second table
+        # must fail the check, not drop out of it.
+        for header in ("| Source | Declarations | Status |",
+                       "| Sources | Declarations (module) | Status |",
+                       "| Source | Declarations (module) | Status | Notes |"):
+            with self.subTest(header=header):
+                lines = ("## 2. Ledger\n" + HEADER + "| a | `A` (`M`) | s |\n\n" + header +
+                         "\n| --- | --- | --- |\n| b | `B` (`M`) | s |\n").splitlines()
+                rows, problems = ledger_rows(lines)
+                self.assertEqual(rows, [(4, "`A` (`M`)")])
+                self.assertEqual([number for number, _ in problems], [6])
+
     def test_fails_closed(self):
         self.assertEqual(ledger_rows(["# T"])[1], [(None, "no section starting with '## 2.'")])
         self.assertTrue(ledger_rows(["## 2. Ledger", "text"])[1])

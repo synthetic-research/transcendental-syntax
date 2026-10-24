@@ -21,7 +21,11 @@ The check fails if, in the declarations column of §2:
   under, or it is filed under no module;
 - a group's module name names no module;
 - a row does not have three cells, as GitHub splits it, or the column has an
-  unmatched backtick or parenthesis.
+  unmatched backtick or parenthesis;
+- a table of §2 has any header other than the ledger's or
+  `| Source | Status |`, the header of the table of what is not yet
+  formalised, which names no declarations. So a ledger table whose header is
+  edited fails the check instead of dropping out of it.
 
 A name matches a declaration whose full name ends with it, component by
 component: `PresentationEquiv.refl` matches
@@ -47,6 +51,7 @@ from pathlib import Path
 
 BLUEPRINT = Path("docs/module-ownership-blueprint.md")
 HEADER = ["Source", "Declarations (module)", "Status"]
+OTHER_HEADERS = (["Source", "Status"],)
 LIBRARIES = ("Calibration", "Experiments")
 MODULE_PREFIXES = ("TranscendentalSyntax.", "Calibration.", "Experiments.",
                    "TranscendentalSyntax.FiniteModel.")
@@ -199,15 +204,21 @@ def ledger_rows(lines):
         return [], [(None, "no section starting with '## 2.'")]
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")),
                len(lines))
-    rows, problems, in_ledger, tables = [], [], False, 0
+    rows, problems, in_table, in_ledger, tables = [], [], False, False, 0
     for i in range(start, end):
         line, number = lines[i], i + 1
         if not line.startswith("|"):
-            in_ledger = False
+            in_table = in_ledger = False
             continue
         cells = split_cells(line)
-        if cells == HEADER:
-            in_ledger, tables = True, tables + 1
+        if not in_table:
+            in_table = True
+            if cells == HEADER:
+                in_ledger, tables = True, tables + 1
+            elif cells not in OTHER_HEADERS:
+                problems.append((number, f"a table headed | {' | '.join(cells)} |, where §2 "
+                                 f"allows only | {' | '.join(HEADER)} | and "
+                                 f"| {' | '.join(OTHER_HEADERS[0])} |"))
             continue
         if not in_ledger or all(set(c) <= set("-: ") for c in cells):
             continue
