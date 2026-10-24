@@ -21,9 +21,13 @@ which are ray-injective (§49.16).
   does not depend on which orientation represents a link. For a multigraph,
   with loops and parallel edges counting as cycles, having no such walk is the
   standard characterisation of having no cycle; that equivalence is not
-  formalised here. The cycles meant are thesis §C.1.8's, whose edges are
-  distinct: ES2022 Def B.8's closed paths, read literally, would make every
-  constellation with a link cyclic.
+  formalised here. ES2022's wording leaves the notion of cycle open: Def B.5's
+  paths need not have distinct vertices or edges, so Def B.8's cycles, any closed
+  path, would read literally make every constellation with a link cyclic. Graph
+  theory usually takes paths to be simple, and thesis §C.1.8 says so: distinct
+  edges, and distinct vertices but for the two ends. That is a reading of
+  ES2022's wording, not the authors' stated intent; the library's criterion is the
+  one above, no non-backtracking closed walk of positive length.
 - **The lemma** (`DiagramOver.vertex_injective_of_acyclic`). Over a raw
   constellation whose dependency graph is acyclic, every ray-injective diagram
   (ES2020 Def 18; thesis §49.16) is injective on its vertices: thesis §62.12,
@@ -126,11 +130,13 @@ end Dependency
 /-- The dependency graph `D[Φ; A]` is **acyclic** (ES2022 Def 3.9, with respect to
 the colours `A`): no non-backtracking walk of positive length returns to the
 star it started from. Def 3.9 takes its cycles from ES2022 Def B.8, where a cycle
-is any closed path: read literally, going along a link and back is one, and every
-constellation with a link is cyclic. The cycles meant are thesis §C.1.8's, whose
-edges are distinct, and which non-backtracking closed walks characterise (a
-standard fact, not formalised here); positive length excludes §C.1.8's paths of
-length 0, which are cycles as printed. -/
+is any closed path, and Def B.5's paths need not be simple: read literally, going
+along a link and back is one, and every constellation with a link is cyclic. That
+is an ambiguity of the wording, which this definition resolves as graph theory
+usually does and as thesis §C.1.8 states: a cycle's edges are distinct, and
+non-backtracking closed walks characterise such cycles (a standard fact, not
+formalised here). Positive length excludes §C.1.8's paths of length 0, which are
+cycles as printed. -/
 def DependencyAcyclic {σ : Signature} (Φ : RawConstellation σ)
     (A : Bool → Nat → Prop) : Prop :=
   ∀ t l : DependencyDart Φ A, DependencyWalk t l → l.head ≠ t.tail

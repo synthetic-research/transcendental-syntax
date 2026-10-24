@@ -47,12 +47,16 @@ that instantiation (`ProofStructure.test?_uniquePartners`,
 Scope: the ray-injective reconstruction of ES2022's diagrams and execution. The three
 conditions are thesis §62.9's classes, one of them strengthened:
 - bounded support, for some `N`, is finiteness;
-- renaming links are exactness, and that they make every diagram correct
-  (`RawConstellation.RenamingLinked.diagramsCorrect`) is §62.14, for every diagram rather
-  than only the saturated ones;
-- unique partners is stronger than determinism, which only asks that no ray be branching,
-  of degree above one (§49.14): unique partners asks every ray with a colour in `B` to
-  have degree exactly one, so that none of them is free.
+- renaming links are the thesis's exactness, α-equivalent rays at each link, and that they
+  make every diagram correct (`RawConstellation.RenamingLinked.diagramsCorrect`) is §62.14,
+  for every diagram rather than only the saturated ones. ES2022 Def 3.9's exactness, each
+  induced equation of the shape `t ?= t`, read literally is syntactic identity in a fixed
+  presentation, which is stronger;
+- unique partners is stronger than the thesis's determinism, which only asks that no ray be
+  branching, of degree above one (§49.14): unique partners asks every ray with a colour in
+  `B` to have degree exactly one, so that none of them is free. "Deterministic" is the
+  thesis's word here: ES2022 Def 3.9 also calls replicating constellations deterministic,
+  and their rays can branch.
 
 When a component is a tree, its diagram is moreover the only ray-injective saturated
 diagram through its stars, up to isomorphism, and its class is correct

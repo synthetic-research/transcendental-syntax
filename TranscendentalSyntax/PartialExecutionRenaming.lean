@@ -12,7 +12,11 @@ about every pair of rays that could be linked for `B`, not only the links of the
 classes that occur, so a constellation can fail it and still satisfy H1′.
 - **Renaming links** (`RawConstellation.RenamingLinked`): any two rays dual for `B`
   have colour-erased terms that are variants, one the other renamed by a
-  permutation, which is thesis §62.9's exactness. Then every diagram for `B` has a
+  permutation, which is thesis §62.9's exactness: the colour-erased rays at each
+  link are α-equivalent. It is not ES2022 Def 3.9's wording, which asks each
+  induced equation to have the shape `t ?= t`. Read literally, on the stars' own
+  terms, that is syntactic identity, which depends on the presentation and is
+  stronger; the library follows the thesis. Then every diagram for `B` has a
   solution that only identifies variables (`DiagramOver.renamingSolution`,
   `DiagramOver.renamingSolution_solves`): each link's equation holds once the
   variables it matches are sent to one chosen representative.
@@ -49,7 +53,8 @@ renamed, and H1′ still holds there, by the weaker absorbed links of
 
 Scope: the ray-injective reconstruction of ES2022's execution, as in
 `PartialExecutionFragment`. Renaming links are a source notion, thesis §62.9's
-exactness, and that they make every diagram correct
+exactness (not ES2022 Def 3.9's literal `t ?= t`, above), and that they make every
+diagram correct
 (`RawConstellation.RenamingLinked.diagramsCorrect`, in `PartialExecutionNormalisation`)
 is thesis §62.14, for every diagram rather than only the saturated ones. New
 mathematics: no source states H1′, nor that exactness with at most one variable in
@@ -68,7 +73,9 @@ variable {Φ Φ' : RawConstellation σ} {A B : Bool → Nat → Prop}
 
 /-- **Renaming links for `B`**: any two rays dual for `B` have colour-erased terms
 that are variants, one the other renamed by a permutation. This is thesis §62.9's
-exactness: the two colour-erased rays at each link of `D[Φ; B]` are α-equivalent. -/
+exactness: the two colour-erased rays at each link of `D[Φ; B]` are α-equivalent.
+ES2022 Def 3.9's literal `t ?= t`, syntactic identity in a fixed presentation, is
+stronger. -/
 def RawConstellation.RenamingLinked (Φ : RawConstellation σ) (B : Bool → Nat → Prop) : Prop :=
   ∀ {i j : Nat} (s : IndexedRay Φ i) (s' : IndexedRay Φ j), Dual B s.value s'.value →
     ∃ π : VariablePermutation,

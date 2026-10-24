@@ -52,7 +52,8 @@ refutes the lemma only under the literal set-of-distinct-entries reading of the 
 (ES2022 Def 2.27 writes a set, but keeps multiplicities after it, as thesis §52.3 does).
 In that fixture both sides fail when classes are counted, since `Φ ⊎ [−c]` and
 `Ex(Φ) ⊎ [−c]` each have two classes (by hand). Counting classes, the general lemma is
-open in Lean, with a counterexample by hand (#30): for `A = {[−c, −d]}^⊥`, with `⊥^1` or
+open in Lean, with a counterexample by hand, not checked in Lean (#30): for
+`A = {[−c, −d]}^⊥`, with `⊥^1` or
 `⊥^fin`, the constellation `Φ = [+c, +d] + [−c]` is not in `A`, since `Φ ⊎ [−c, −d]` has
 a closed correct saturated class for every even cycle, but `Ex(Φ) = [+d]` is, since
 `[+d] ⊎ [−c, −d]` has one class. The thesis's analogue, §69.31 (tel-04179276v2), assumes
