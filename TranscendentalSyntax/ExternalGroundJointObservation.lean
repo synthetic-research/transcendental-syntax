@@ -20,11 +20,17 @@ We prove:
       free-ray observations have exactly the same joint external
       behavior under EITHER edge order;
   (3) the source of that equivalence is an explicit forced target
-      family. Ground-only output behavior cannot witness the failure
-      of the missing open-variable A2 reverse scope transport.
+      family: every external substitution fixes a ground ray, so a
+      ground observation passes exactly when it asks for the original
+      values (`externalGround_iff_original`). Ground observations
+      therefore say nothing about rays with variables. For those, the
+      outputs before and after a contraction step are mutual instances
+      (`DiagramOver.contractEdge_actualisation_instances`, in
+      `ContractionActualisation`), whose reverse instance goes through
+      the back map `DiagramOver.contractEdgeBack` (`ContractionScopes`).
 
-No full execution confluence, output-counting or global inverse of
-the A2 scope-back map is asserted.
+No confluence of execution (ES2022 Thm 3.18) and no output counting is
+asserted.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -269,7 +275,12 @@ GROUND ports agrees, measured in the SAME external target syntax.
 The two proof-carrying routes have separate vertex variable types,
 selected edge MGUs and final principal witnesses; no unproved
 cross-scope bijection or reverse principal factorization is used.
-This is a genuine (restricted) contextual confluence theorem. -/
+The statement is about ground rays only: both sides are equivalent to the
+target asking for the original ground values
+(`externalGround_iff_original`), since every substitution fixes a ground
+ray. Rays with variables are compared by the step theorem
+`DiagramOver.contractEdge_actualisation_instances`
+(`ContractionActualisation`). -/
 theorem DiagramOver.TwoStepContraction.externalGround_crossOrder_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A} {h : δ.ContractionReady}

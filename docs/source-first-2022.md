@@ -1,6 +1,6 @@
 # Source-first stellar formalisation — Eng–Seiller 2022
 
-> **Dated note (18 October 2026):** a snapshot of the ES2022 source crosswalk from PR #23. It cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names and status.
+> **Dated note (18 October 2026):** a snapshot of the ES2022 source crosswalk from PR #23. It cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names and status. Its fixed-presentation diagram classes (`DiagramIsomorphism`, `DiagramClass`) are retired: the current model is `DiagramOverIsomorphism` and `SourceDiagram` in [`DiagramQuotient`](../TranscendentalSyntax/DiagramQuotient.lean).
 
 > **Repository layout (18 October 2026):** The primary mathematical modules are directly under `TranscendentalSyntax/`, with concise conceptual filenames (such as `Syntax.lean`, `Diagrams.lean`, and `UnderlyingEquations.lean`). `FiniteModel/` is provisional earlier research, not a permanent peer calculus. The reorganization also corrected dependency direction and consolidated related proofs; existing Lean declaration names, theorem statements and the `TranscendentalSyntax.SourceStellar` namespace are preserved. See [module audit](module-architecture-audit.md).
 

@@ -3,8 +3,13 @@ import TranscendentalSyntax.DiagramQuotient
 /-!
 # Free rays and closedness on the quotient of source diagrams
 
-Eng–Seiller 2022, Notation 2.18 defines free rays as isolated
-ray-occurrence vertices of the diagram's ray linking graph.
+Free rays are taken per star occurrence, as ES2020 Notation 19 defines
+them: a ray of an occurrence that no link uses. ES2022 Notation 2.18 defines
+free(δ) as the isolated vertices of the ray linking graph, whose vertices
+Def 2.16 indexes by star template, so in ES2022 repeated occurrences of a
+star share their free rays, although these can actualise to different values
+(`RepeatedOccurrenceFreeRays.same_source_ray_distinct_actualised_values`,
+in `Calibration`).
 The definition below counts every star occurrence and ray *position*,
 not only distinct ray term values. Its closedness judgment is proved
 invariant under independent α-renamings and graph isomorphism and
@@ -34,8 +39,8 @@ def PortIncident (δ : DiagramOver Ψ A)
     δ.diagram.presentation.leftPort e = p ∨
     δ.diagram.presentation.rightPort e = p
 
-/-- Notation 2.18: a free ray exists at an actual ray occurrence and
-    has no incident ray-link edge. -/
+/-- A **free ray**, per occurrence as in ES2020 Notation 19: it exists at
+    an actual ray occurrence and has no incident ray-link edge. -/
 def FreePort (δ : DiagramOver Ψ A)
     (p : RayPort δ.diagram.presentation.graph) : Prop :=
   PortAvailable δ p ∧ ¬ PortIncident δ p

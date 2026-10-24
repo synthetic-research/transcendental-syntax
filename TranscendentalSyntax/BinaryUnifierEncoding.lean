@@ -16,9 +16,12 @@ colours/polarities are retained in the tag.
 The variable encoder is any injective ScopeCode, including the existing
 collision-free ScopeCode.forFin for actual diagram occurrence scopes.
 We prove that arbitrary scoped substitutions commute with compilation.
-This is a necessary but not sufficient condition for importing a
-binary principal unifier: closure of binary outputs under the grammar
-and transport of arbitrary factor substitutions still need proof.
+This is necessary but not sufficient for importing a binary principal
+unifier. The later stages supply the rest: reflection of the factor
+substitutions (`ScopedTerm.reflect_binarySubst_of_encodedResult`, in
+`BinaryUnifierReflection`), and closure of the certified solver's output
+under the source grammar (`ScopedEquation.certifiedBinaryMGU_grammar`, in
+`BinaryUnifierGrammar`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -134,8 +137,11 @@ theorem ScopedTerm.encodeBinary_subst
 
 /-- Every SOURCE unifier of a scoped equation gives a BINARY unifier
 of its arity-tagged encoding. This is a sound source-to-finite-model
-direction; the converse still needs grammatical closure of the
-binary unifier's substitution images. -/
+direction. Conversely, a binary unifier whose images of the encoded
+variables are in the source grammar gives a source unifier
+(`ScopedEquation.binarySolves_reflectRepresentable`, in
+`BinaryUnifierDecoding`); an arbitrary binary unifier need not be
+decodable (`ScopedEquation.binarySolution_not_necessarily_representable`). -/
 theorem ScopedEquation.binaryEncoding_solved
     (code : ScopeCode V)
     (q : ScopedEquation σ V)
@@ -163,9 +169,12 @@ theorem ScopedEquation.binaryEncoding_solved
 
 /-- Thus a certified total binary unifier can NEVER report its
 mathematically refuted 'impossible' branch for a solvable original
-source equation. No decoding of its successful principal substitution
-is claimed; that separate closure requirement is the central
-remaining transfer obstacle. -/
+source equation. Its successful principal substitution is decoded in
+later stages: it stays in the source grammar
+(`ScopedEquation.certifiedBinaryMGU_grammar`, in `BinaryUnifierGrammar`),
+so it gives a principal source unifier
+(`ScopedEquation.principalOfRepresentableBinary`, in
+`BinaryUnifierReflection`). -/
 theorem ScopedEquation.binarySolver_noFalseRefutation
     (code : ScopeCode V)
     (q : ScopedEquation σ V)
@@ -188,10 +197,13 @@ theorem ScopedEquation.binarySolver_noFalseRefutation
         (ScopedEquation.binaryEncoding_solved code q θ hθ)).elim
 
 
+set_option linter.extra.unusedDecidableInType false in
 /-- The certified TOTAL binary solver returns a genuinely PRINCIPAL
 binary unifier whenever the ORIGINAL scoped equation is solvable.
 The binary most-generality is relative to ALL binary substitutions.
-This result does not yet decode that MGU back into scoped syntax. -/
+This result does not decode that MGU into scoped syntax;
+`ScopedEquation.principalOfRepresentableBinary` (`BinaryUnifierReflection`)
+does, given the grammar invariant of `BinaryUnifierGrammar`. -/
 theorem ScopedEquation.binaryPrincipal_of_sourceSolvable
     (code : ScopeCode V)
     (q : ScopedEquation σ V)
@@ -213,15 +225,20 @@ theorem ScopedEquation.binaryPrincipal_of_sourceSolvable
       exact False.elim
         (refutation _ (ScopedEquation.binaryEncoding_solved code q θ hθ))
 
+set_option linter.extra.unusedDecidableInType false in
 /-- An actual UNIVERSAL factorization theorem for the compiled
 source problem. Every original scoped unifier is an instance of the
 certified binary principal unifier, with ONE common binary
 postsubstitution across all occurrence variables.
 
-The factorizing substitution and the binary MGU are not proved to
-remain inside the image of the arbitrary-arity source compiler.
-That grammatical closure is exactly the remaining MGU transfer
-obligation, not something silently assumed by this theorem. -/
+This theorem neither assumes nor proves that the factorizing
+substitution and the binary MGU stay inside the image of the
+arbitrary-arity source compiler. For the certified solver's MGU this is
+`ScopedEquation.certifiedBinaryMGU_grammar` (`BinaryUnifierGrammar`). For
+a factorizing substitution only its values on the variables that occur
+matter, and those are reflected into source syntax
+(`ScopedTerm.reflect_binarySubst_of_encodedResult`, in
+`BinaryUnifierReflection`). -/
 theorem ScopedEquation.binaryPrincipal_factors_all_scoped
     (code : ScopeCode V)
     (q : ScopedEquation σ V)

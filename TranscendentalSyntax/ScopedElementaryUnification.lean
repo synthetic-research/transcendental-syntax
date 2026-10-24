@@ -15,19 +15,32 @@ the designated occurrence-variable to the proposed RHS, with all
 other variables fixed. Principality is UNIVERSAL factorization, not
 merely satisfaction under one chosen solution.
 
-The general one-equation MGU existence theorem remains open.
+The general one-equation existence theorem, for every signature and every
+scope with an injective coding into `Nat`, is
+`ScopedEquation.singleMGUExists_fromCertifiedBinary`, in the
+`BinaryUnifierCorrespondence` bridge.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {V : Type}
 
-/-- The exact occurrence-variable (v,x) does not appear in a term,
-including in any of the arbitrary-arity function arguments. -/
-def ScopedTerm.Absent (v : V) (x : Nat) :
-    ScopedTerm σ V → Prop
-  | .var w y => ¬ (w = v ∧ y = x)
-  | .app head args => ∀ i : Fin head.arity, Absent v x (args i)
+/-- The occurs check: the variable `x` of scope `v` does not occur in a term,
+at any depth (the negation of `ScopedTerm.HasVar`). -/
+def ScopedTerm.Absent (v : V) (x : Nat) (t : ScopedTerm σ V) : Prop :=
+  ¬ t.HasVar v x
+
+/-- The occurs check on a variable: it fails exactly at `x` of scope `v`. -/
+theorem ScopedTerm.absent_var (v w : V) (x y : Nat) :
+    ScopedTerm.Absent (σ := σ) v x (.var w y) ↔ ¬ (w = v ∧ y = x) := Iff.rfl
+
+/-- The occurs check on an application holds exactly when it holds for every argument.
+With `ScopedTerm.absent_var`, these are the two clauses of the recursive occurs check, so
+`Absent` is that check, by induction on terms. -/
+theorem ScopedTerm.absent_app (v : V) (x : Nat) (head : Head σ)
+    (args : Fin head.arity → ScopedTerm σ V) :
+    ScopedTerm.Absent v x (.app head args) ↔ ∀ i, ScopedTerm.Absent v x (args i) := by
+  simp [ScopedTerm.Absent, ScopedTerm.HasVar]
 
 /-- An acyclic singleton assignment in the scoped variable supply.
 All other occurrence-variable pairs remain syntactically unchanged. -/
@@ -60,13 +73,12 @@ theorem ScopedTerm.subst_single_of_absent
       change ¬ (w = v ∧ y = x) at h
       exact ScopedTerm.single_other v w x y rhs h
   | app head args ih =>
-      change ∀ i, ScopedTerm.Absent v x (args i) at h
       change ScopedTerm.app head
         (fun i => ScopedTerm.subst (ScopedTerm.single v x rhs) (args i)) =
         ScopedTerm.app head args
       apply congrArg (ScopedTerm.app head)
       funext i
-      exact ih i (h i)
+      exact ih i (fun hi => h ⟨i, hi⟩)
 
 /-- The elementary equation X=t has a fully mathematical principal
 unifier whenever X is absent from t. This includes nested colours

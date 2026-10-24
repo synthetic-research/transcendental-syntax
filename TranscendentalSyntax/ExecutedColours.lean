@@ -23,6 +23,14 @@ The proof goes back from a ray of the execution to the ray it actualises:
   saturated class, which a new occurrence of a star could use
   (`not_rayInjectiveSaturated_of_linkable`).
 
+**No colour is lost either.** Going back the same way, if every ray of `Φ` has a
+colour in `C`, so does every ray of every entry of its execution, for any selection
+(`rayInjectiveExecution_hasSelectedColour`): a presentation renames the variables of
+each star of `Φ` (`DiagramOver.raw_hasSelectedColour`), and substitution and renaming
+keep colours. So the execution of a constellation all of whose rays are coloured has
+no uncoloured ray. `Calibration.SequentTestsLiteralExamples` uses this against
+Prop 5.7 under a literal reading of ES2022 Def 5.4 (#250).
+
 Scope: proved for the execution built with the library's `Dual`, where each of
 the two rays has some colour in `B`, one reading of ES2022 Def 2.11. Duality with
 a colour in `B` that both rays share asks for more, so this execution has no such
@@ -33,7 +41,7 @@ formalised. It is on the ray-injective domain, with ES2022's correctness, under
 the proof's next step, `Ex_{A∪B}(Ex_B(Φ)) = Ex_A(Ex_B(Φ))`: under the library's
 reading, a ray coloured only in `A` and one coloured only in `B` can be
 `(A∪B)`-dual, and `Calibration.ConfluenceCounterexample` (#175) shows that the
-step fails. Only that no link for `B` remains is shown here.
+step fails. Of the proof's steps, only that no link for `B` remains is shown here.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -175,5 +183,43 @@ theorem rayInjectiveExecutionConstellation_no_dependencyEdge
     (e : DependencyEdge R B) : False :=
   rayInjectiveExecution_no_dependencyEdge_of_equivalent hMGU
     (RawConstellation.presentationEquivalent_of_quotient_eq hR) e
+
+/-! ## Colours kept -/
+
+/-- **The rays of a presentation of `Φ` have a colour in `C` when those of `Φ` do**: the
+presentation renames the variables of each star (`quotientOfRaw_eq_iff_renaming`), and
+renaming keeps colours (`hasSelectedColour_rename`). -/
+theorem DiagramOver.raw_hasSelectedColour {C : Bool → Nat → Prop}
+    (hΦ : ∀ {i : Nat} (r : IndexedRay Φ i), HasSelectedColour C r.value)
+    (δ : DiagramOver (quotientOfRaw Φ) A) {i : Nat} (r : IndexedRay δ.raw i) :
+    HasSelectedColour C r.value := by
+  obtain ⟨ρ, hρ⟩ := (quotientOfRaw_eq_iff_renaming δ.raw Φ).mp δ.identifies
+  let renamed : IndexedRay Φ i :=
+    { count := r.count
+      star := renameStar (ρ i).forward r.star
+      found := (congrFun hρ i).symm.trans (r.rename δ.raw ρ).found
+      index := r.index }
+  exact (hasSelectedColour_rename C (ρ i).forward r.value).mp (hΦ renamed)
+
+/-- **If every ray of `Φ` has a colour in `C`, so does every ray of every entry of its
+execution**, for any selection `A` and in every representative of the entry. A ray of an
+entry is, up to renaming, a free ray of a presentation of its class with the principal
+solution's terms substituted (`Presentation.output_toSource`), and substitution and renaming
+keep colours (`HasSelectedColour.subst`, `hasSelectedColour_rename`). With `C` holding every
+colour: if every ray of `Φ` is coloured, so is every ray of the execution. -/
+theorem rayInjectiveExecution_hasSelectedColour
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) {C : Bool → Nat → Prop}
+    (hΦ : ∀ {i : Nat} (r : IndexedRay Φ i), HasSelectedColour C r.value)
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) A) {a : RawStar σ}
+    (ha : (Quotient.mk _ a : UnorderedAlphaStar σ) = rayInjectiveExecution hMGU d)
+    (k : Fin a.1) : HasSelectedColour C (a.2 k) := by
+  let P := d.chosenPresentation hMGU
+  obtain ⟨π, ρ, hρ⟩ := Quotient.exact ha
+  obtain ⟨r, -, μ, -, hout⟩ := P.output_toSource (P.diagram.freePortOrder.forward (π.forward k))
+  refine (hasSelectedColour_rename C ρ.forward (a.2 k)).mp ?_
+  rw [hρ k]
+  change HasSelectedColour C ((P.output _).toSource (ScopeCode.forFin _))
+  rw [hout]
+  exact (DiagramOver.raw_hasSelectedColour hΦ P.diagram r).subst μ
 
 end TranscendentalSyntax.SourceStellar

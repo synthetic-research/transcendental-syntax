@@ -10,7 +10,7 @@ binary relation is not symmetric, hence cannot itself be the setoid
 used in Convention 2.5.
 
 This module gives an independent finite counterexample. The preceding
-\`AlphaEq\` relation uses actual bijections and is an equivalence, but
+`AlphaEq` relation uses actual bijections and is an equivalence, but
 the source-faithfulness of replacing the paper's wording by bijections
 remains a research choice, not a theorem about the paper.
 -/
@@ -62,7 +62,7 @@ theorem oneWayRenaming_not_symmetric :
     ¬ OneWayRenaming collapsed separate :=
   ⟨can_collapse, cannot_split⟩
 
-/-- By contrast, the bijective \`AlphaEq\` quotient preserves
+/-- By contrast, the bijective `AlphaEq` quotient preserves
     distinctions between variable-occurrence patterns. -/
 theorem not_alphaEq_collapsed_separate :
     ¬ AlphaEq collapsed separate := by

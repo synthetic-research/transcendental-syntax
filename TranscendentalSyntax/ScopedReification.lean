@@ -92,8 +92,9 @@ theorem ScopedTerm.toSource_fromTerm {σ : Signature} {ι : Type}
       funext i
       exact ih i
 
-/-- Erase the selected colours but retain all original function
-symbols and every occurrence-scoped variable. -/
+/-- Erase every colour, internal ones included, but retain all original
+function symbols and every occurrence-scoped variable: the scoped form of
+`Term.underlying`. -/
 def ScopedTerm.underlying {σ : Signature} {ι : Type} :
     ScopedTerm σ ι → ScopedTerm σ ι
   | .var v x => .var v x

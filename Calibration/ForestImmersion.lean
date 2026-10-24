@@ -13,10 +13,16 @@ its first step; #124).
   (`vertex_injective`).
 - **A shared ray.** Over the same forest, the path
   `[+a(X)] — [−a(X)] — [+a(X)]` links both occurrences of the first star to the
-  one ray of the second. Its links are occurrence-simple, so it is a diagram in
-  the sense of ES2022 Def 2.16, but it is not ray-injective
+  one ray of the second. Its links are occurrence-simple (`SimpleRayLinks`, the
+  library's own reading of ES2022 Def 2.16, which no source defines), so it is
+  a diagram on that reading, but it is not ray-injective
   (`sharedRay_not_rayInjective`), and it uses the first star twice
-  (`sharedRay_not_injective`). So the lemma needs ray-injectivity.
+  (`sharedRay_not_injective`). So on the occurrence-simple reading the lemma
+  needs ray-injectivity. On the template-simple reading
+  (`TemplateSimpleRayLinks`) the path is not a diagram, since its two links
+  join the same two template ports, and there the forest step holds without
+  ray-injectivity (#30, finding 13, by a Lean proof posted there, not in the
+  library).
 - **Parallel links.** The leaf — hub — leaf diagram of
   `RepeatedOccurrenceFreeRays` is ray-injective
   (`RepeatedOccurrenceFreeRays.rayInjective`) and uses the leaf twice

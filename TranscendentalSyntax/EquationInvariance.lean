@@ -19,12 +19,13 @@ their declarations are unchanged.
 
 A source star may be renamed bijectively and independently at each
 constellation index. In a diagram, each *vertex occurrence* must use
-its own renamed variable scope. This file establishes the relevant
+its own renamed variable scope. This section establishes the relevant
 term- and equation-level transport independently of the finite solver.
 
-The graph-isomorphism theorem and full descent to source-diagram
-classes remain separate obligations; no quotient invariance is
-asserted until those are proved.
+Invariance under graph isomorphism is proved in the last section
+(`DiagramOverIsomorphism.equationsSolvable_iff`), and with it the descent of
+both editions' correctness to source-diagram classes
+(`SourceDiagram.correct2022`, `SourceDiagram.correct2020`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -238,9 +239,10 @@ the actual source diagram's underlying problem*, not merely
 solvability of arbitrary syntactically renamed equation lists.
 
 Both diagrams have the same finite vertex and edge occurrences; the
-ambient alpha constellation is unchanged by \`quotientOfRaw_rename\`.
-Graph *reindexing* is an independent theorem still required before
-this property descends to the full source-diagram quotient. -/
+ambient alpha constellation is unchanged by `quotientOfRaw_rename`.
+Graph reindexing is treated separately; with it, solvability is invariant
+under diagram isomorphism (`DiagramOverIsomorphism.equationsSolvable_iff`)
+and descends to source-diagram classes. -/
 theorem equationsSolvable_renameRaw
     {σ : Signature} (Φ : RawConstellation σ)
     (A : Bool → Nat → Prop)
@@ -275,9 +277,10 @@ The theorems here establish that transport without assuming unification
 algorithm correctness or treating variables from different occurrences
 as interchangeable.
 
-A separate source-level lemma must prove that the actual edge equation
-family of a graph isomorphism satisfies the relation used here,
-including undirected edge reversal.
+The next section shows that the actual edge equations of a diagram
+isomorphism are related this way, up to reversing each undirected edge
+(`DiagramOverIsomorphism.equation_correspondence`,
+`ScopedEquation.familySolvable_pointwise_swap_iff`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -534,7 +537,7 @@ theorem DiagramOverIsomorphism.scopedRayTerm
 target edge's actual equation, up to reversal of its two sides.
 This proves orientation compatibility using precisely the port-label
 isomorphism, without imposing equation equality as an extra field on
-\`DiagramOverIsomorphism\`. -/
+`DiagramOverIsomorphism`. -/
 theorem DiagramOverIsomorphism.equation_correspondence
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}

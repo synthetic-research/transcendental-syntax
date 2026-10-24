@@ -89,8 +89,10 @@ theorem RayInjectiveCorrectSaturatedDiagram.presentation_nonempty_certified
     (d : RayInjectiveCorrectSaturatedDiagram Ψ A) : Nonempty d.Presentation :=
   d.presentation_nonempty ScopedEquation.singleMGUExists_fin_certified
 
-/-- **ES2022 Theorem 2.25, thesis §49.38**, for any signature, with no separate
-MGU hypothesis (`ContractionStage.contraction_reaches_actualisation`). -/
+/-- **ES2022 Theorem 2.25, thesis §49.38**, on diagrams ready for contraction
+(ray-injective, with objective prefixes only, and correct, as `ContractionStage`
+requires) and with ES2022's nondeleting step, for any signature, with no
+separate MGU hypothesis (`ContractionStage.contraction_reaches_actualisation`). -/
 theorem ContractionStage.contraction_reaches_actualisation_certified
     {A : Bool → Nat → Prop} (s : ContractionStage σ A) :
     ∃ (t : ContractionStage σ A) (i : IndexBijection s.FreePorts t.FreePorts),

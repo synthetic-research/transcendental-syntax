@@ -15,10 +15,13 @@ representatives. `Calibration.ExternalOpenPairFixture` instantiates it on
 the connected, locally ray-injective, correct2022, objective-prefix
 two-edge source diagram with repeated leaf-star templates.
 
-This establishes the missing open-variable OBSERVER TEST, not yet its
-preservation between separately contracted source diagrams. In
-particular, no global inverse of A2's noninjective scope-back map is
-assumed or postulated.
+This establishes the open-variable OBSERVER TEST. Its preservation by a
+contraction step is not stated for this predicate. The step theorem it would
+follow from is `DiagramOver.contractEdge_actualisation_instances`
+(`ContractionActualisation`): the outputs before and after a step are mutual
+instances along the free-port bijection, and the reverse instance goes
+through the back map `DiagramOver.contractEdgeBack` (`ContractionScopes`),
+which is not an inverse of the forward map; no inverse is needed.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

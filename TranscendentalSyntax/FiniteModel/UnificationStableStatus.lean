@@ -40,7 +40,7 @@ theorem check_stable (eqs : List (Equation Symbol))
   | solved μ cert =>
       cases hr2 : decideFuel later eqs with
       | solved ν other =>
-          simp [status,hr1,hr2]
+          simp [status]
       | impossible refutation =>
           exact False.elim
             (refutation μ (Derivation.principal cert).1)
@@ -52,7 +52,7 @@ theorem check_stable (eqs : List (Equation Symbol))
           exact False.elim
             (refutation ν (Derivation.principal cert).1)
       | impossible other =>
-          simp [status,hr1,hr2]
+          simp [status]
       | exhausted =>
           simp [status,hr2] at hn
   | exhausted =>

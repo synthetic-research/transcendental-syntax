@@ -118,7 +118,6 @@ decreasing_by
     | exact orient_atom_smaller N _ _ _
     | exact orient_pair_smaller N _ _ _ _
     | exact pair_smaller N _ _ _ _ _
-    | assumption
 
 end RecursiveUnification
 end TranscendentalSyntax

@@ -22,7 +22,7 @@ contraction step is now built directly over Φ+φ; the criterion and its
 obstruction theorems remain.
 -/
 
-namespace TranscendentalSyntax.SourceStellar
+namespace TranscendentalSyntax.SourceStellar.Paper2022AlphaDescent
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
@@ -50,7 +50,7 @@ def DiagramOver.paper2022AlphaFusionRaw
 @[simp] theorem DiagramOver.paper2022AlphaFusionRaw_zero
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (ρ : Nat → VariablePermutation) :
-    δ.paper2022AlphaFusionRaw fused ρ 0 = some fused := by
+    DiagramOver.paper2022AlphaFusionRaw δ fused ρ 0 = some fused := by
   simp [DiagramOver.paper2022AlphaFusionRaw, renameRawConstellation,
     DiagramOver.withFusedStar, sourceIndicesWithFusedStar,
     renameRawStar_identity]
@@ -58,7 +58,7 @@ def DiagramOver.paper2022AlphaFusionRaw
 @[simp] theorem DiagramOver.paper2022AlphaFusionRaw_succ
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (ρ : Nat → VariablePermutation) (i : Nat) :
-    δ.paper2022AlphaFusionRaw fused ρ (i + 1) =
+    DiagramOver.paper2022AlphaFusionRaw δ fused ρ (i + 1) =
       (δ.raw i).map (renameRawStar (ρ i)) := rfl
 
 /-- This is a *representative change*, not an enlargement or change
@@ -66,7 +66,7 @@ to the alpha-quotiented 2022 nondeleting constellation. -/
 theorem DiagramOver.paper2022AlphaFusionRaw_sameQuotient
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
     (ρ : Nat → VariablePermutation) :
-    quotientOfRaw (δ.paper2022AlphaFusionRaw fused ρ) =
+    quotientOfRaw (DiagramOver.paper2022AlphaFusionRaw δ fused ρ) =
       quotientOfRaw (δ.withFusedStar fused) := by
   exact quotientOfRaw_rename (δ.withFusedStar fused)
     (fun i => match i with
@@ -100,9 +100,9 @@ theorem DiagramOver.paper2022_coherentAlpha_agreement
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
     (ρ : Nat → VariablePermutation)
-    (hcoherent : δ.Paper2022UntouchedCoherentAlpha e₀ θ ρ) :
+    (hcoherent : DiagramOver.Paper2022UntouchedCoherentAlpha δ e₀ θ ρ) :
     ∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
-      δ.paper2022AlphaFusionRaw
+      DiagramOver.paper2022AlphaFusionRaw δ
         (δ.fusedRawStar e₀ θ) ρ
         (δ.shiftedContractionVertexLabel e₀ w) =
       δ.fusedOccurrenceExpandedConstellation e₀ θ
@@ -111,18 +111,18 @@ theorem DiagramOver.paper2022_coherentAlpha_agreement
   cases w with
   | inr u =>
       cases u
-      change δ.paper2022AlphaFusionRaw
+      change DiagramOver.paper2022AlphaFusionRaw δ
         (δ.fusedRawStar e₀ θ) ρ 0 =
         some (δ.fusedRawStar e₀ θ)
-      exact δ.paper2022AlphaFusionRaw_zero _ _
+      exact DiagramOver.paper2022AlphaFusionRaw_zero δ _ _
   | inl old =>
       change
-        δ.paper2022AlphaFusionRaw
+        DiagramOver.paper2022AlphaFusionRaw δ
           (δ.fusedRawStar e₀ θ) ρ
           (δ.diagram.presentation.map.vertex old.val + 1) =
         δ.occurrenceExpandedConstellation θ
           (δ.fusedRawStar e₀ θ) (old.val.val + 1)
-      rw [δ.paper2022AlphaFusionRaw_succ,
+      rw [DiagramOver.paper2022AlphaFusionRaw_succ δ,
         δ.occurrenceRawStar_found old.val,
         δ.occurrenceExpanded_oldVertex θ
           (δ.fusedRawStar e₀ θ) old.val]
@@ -141,27 +141,27 @@ theorem DiagramOver.paper2022_coherentAlpha_agreement_iff
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
     (ρ : Nat → VariablePermutation) :
     (∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
-      δ.paper2022AlphaFusionRaw
+      DiagramOver.paper2022AlphaFusionRaw δ
         (δ.fusedRawStar e₀ θ) ρ
         (δ.shiftedContractionVertexLabel e₀ w) =
       δ.fusedOccurrenceExpandedConstellation e₀ θ
         (δ.occurrenceContractedVertexLabel e₀ w)) ↔
-      δ.Paper2022UntouchedCoherentAlpha e₀ θ ρ := by
+      DiagramOver.Paper2022UntouchedCoherentAlpha δ e₀ θ ρ := by
   constructor
   · intro hagree v hv hw
     have h := hagree (Sum.inl ⟨v, hv, hw⟩)
-    change δ.paper2022AlphaFusionRaw
+    change DiagramOver.paper2022AlphaFusionRaw δ
       (δ.fusedRawStar e₀ θ) ρ
         (δ.diagram.presentation.map.vertex v + 1) =
       δ.occurrenceExpandedConstellation θ
         (δ.fusedRawStar e₀ θ) (v.val + 1) at h
-    rw [δ.paper2022AlphaFusionRaw_succ,
+    rw [DiagramOver.paper2022AlphaFusionRaw_succ δ,
       δ.occurrenceRawStar_found v,
       δ.occurrenceExpanded_oldVertex θ
         (δ.fusedRawStar e₀ θ) v] at h
     exact (Option.some.inj h).symm
   · intro hcoherent
-    exact δ.paper2022_coherentAlpha_agreement e₀ θ ρ hcoherent
+    exact DiagramOver.paper2022_coherentAlpha_agreement δ e₀ θ ρ hcoherent
 
 /-- Coherence forces any two untouched vertices referencing the
 SAME original source-template index to have literally EQUAL substituted
@@ -174,7 +174,7 @@ theorem DiagramOver.coherentAlpha_sameTemplate_sameSubstituted
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
     (ρ : Nat → VariablePermutation)
-    (hcoherent : δ.Paper2022UntouchedCoherentAlpha e₀ θ ρ)
+    (hcoherent : DiagramOver.Paper2022UntouchedCoherentAlpha δ e₀ θ ρ)
     (v w : Fin δ.diagram.presentation.graph.vertexCount)
     (hv₁ : v ≠ δ.diagram.presentation.graph.source e₀)
     (hv₂ : v ≠ δ.diagram.presentation.graph.target e₀)
@@ -225,10 +225,10 @@ theorem DiagramOver.no_coherentAlpha_of_divergentOccurrences
     (hdifferent : δ.substitutedOccurrenceRawStar v θ ≠
       δ.substitutedOccurrenceRawStar w θ) :
     ¬ ∃ ρ : Nat → VariablePermutation,
-      δ.Paper2022UntouchedCoherentAlpha e₀ θ ρ := by
+      DiagramOver.Paper2022UntouchedCoherentAlpha δ e₀ θ ρ := by
   rintro ⟨ρ, hcoherent⟩
   exact hdifferent
-    (δ.coherentAlpha_sameTemplate_sameSubstituted e₀ θ ρ
+    (DiagramOver.coherentAlpha_sameTemplate_sameSubstituted δ e₀ θ ρ
       hcoherent v w hv₁ hv₂ hw₁ hw₂ hlabel)
 
 /-- Strict untouched stability from #45 is a special case of
@@ -239,10 +239,10 @@ theorem DiagramOver.paper2022_strict_implies_coherentAlpha
     (θ : Fin δ.diagram.presentation.graph.vertexCount →
       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
     (hstable : δ.Paper2022UntouchedStable e₀ θ) :
-    δ.Paper2022UntouchedCoherentAlpha e₀ θ
+    DiagramOver.Paper2022UntouchedCoherentAlpha δ e₀ θ
       (fun _ => VariablePermutation.identity) := by
   intro v hv hw
   rw [renameRawStar_identity]
   exact hstable v hv hw
 
-end TranscendentalSyntax.SourceStellar
+end TranscendentalSyntax.SourceStellar.Paper2022AlphaDescent
