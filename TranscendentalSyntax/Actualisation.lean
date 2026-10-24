@@ -28,7 +28,7 @@ in later modules:
   A principal solution and its transport along a diagram isomorphism give
   equivalent actualisations
   (`DiagramOverIsomorphism.actualisation_outputEquivalent`, in `Execution`),
-  so every presentation of a correct saturated class gives a variant output,
+  so every presentation of a ray-injective correct saturated class gives a variant output,
   and the same star up to α-equivalence and reindexing
   (`RayInjectiveCorrectSaturatedDiagram.Presentation.output_variant`,
   `RayInjectiveCorrectSaturatedDiagram.Presentation.outputStar_eq`).

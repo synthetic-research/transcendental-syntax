@@ -27,7 +27,9 @@ homomorphism value, whereas a diagram vertex x is an occurrence.
 Consequently the printed ports identify (x, j) and (y, j) whenever
 δ(x) = δ(y), whereas `SimpleRayLinks` in `Diagrams` distinguishes the two
 occurrences; that occurrence-simple condition is the library's own reading,
-which no source defines.
+which no source defines. ES2022's Figure 11(c) (Example 2.17), which repeats one
+star with links reusing a port pair of the star, admits only links between
+occurrences, so neither reading transcribes all of the paper.
 
 Def 2.16 then takes the ray linking graph's edges as a set, (j, j′) ∈ E
 when some edge of Gδ has label (j, j′), and asks that this graph be simple.

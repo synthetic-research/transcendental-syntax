@@ -28,8 +28,8 @@ dependency graph (`dual_rename_iff`, in `RayDuality`); diagrams
 (`PresentedDiagram.rename`, in `DiagramIdentity`; `SourceDiagram`, in
 `DiagramQuotient`); extension and saturation (`SourceExtension`, in
 `DiagramExtension`; `RayInjectiveSaturated`, in `DiagramAdmissibility`); and
-the execution, indexed by classes of diagrams over the quotient
-(`rayInjectiveExecution`, in `Execution`).
+the ray-injective execution, indexed by classes of ray-injective correct saturated
+diagrams over the quotient (`rayInjectiveExecution`, in `Execution`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar

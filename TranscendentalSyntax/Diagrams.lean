@@ -9,7 +9,8 @@ construction schedule.
 
 A presented diagram chooses concrete alpha representatives of its
 constellation. Its ray links are occurrence-simple (`SimpleRayLinks`), the
-library's own reading of Definition 2.16, which no source defines. This
+library's own reading of Definition 2.16, which no source defines, though
+ES2022's Figure 11(c) supports links between occurrences (`SimpleRayLinks`). This
 module does not treat the choice of representatives, the isomorphism
 quotient or saturation: `DiagramQuotient` (`DiagramOver`, `SourceDiagram`),
 `DiagramExtension` and `DiagramAdmissibility` do.
@@ -255,9 +256,14 @@ def DiagramPresentation.rightPort {σ : Signature}
     per diagram occurrence. This deliberately does NOT require port degree
     at most one. It is the library's own reading of the simplicity
     condition of ES2022 Def 2.16; no source defines it. ES2022 Def 2.16
-    indexes ray ports by star template (`TemplateSimpleRayLinks`, in
-    `DiagramAdmissibility`), and ES2020 Def 18 and thesis §49.16 ask for
-    ray-injectivity (`DiagramRayInjective`). -/
+    indexes ray ports by star template and takes the links as a set
+    (`TemplateSimpleRayLinks`, in `DiagramAdmissibility`, its reading as a
+    multigraph), and ES2020 Def 18 and thesis §49.16 ask for ray-injectivity
+    (`DiagramRayInjective`). ES2022's examples point the other way: Figure 11(c)
+    (Example 2.17) draws repeated occurrences of one star whose links reuse a
+    port pair of the star, which only links between occurrences admit. Neither
+    this reading nor the template-simple one transcribes all of the paper's
+    prose and examples. -/
 def SimpleRayLinks {σ : Signature}
     {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramPresentation Φ A) : Prop :=
