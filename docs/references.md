@@ -4,7 +4,7 @@ Sources cited in *Transcendental Syntax Research*, Studies 1–57. Direct links 
 
 **Coverage:** 52 directly linked publications, books, or theses; 4 Stellogen software or documentation resources; and 27 further explicitly named works without a recoverable direct link. The exported studies also contain 402 inline citation tags referring to 447 unique source identifiers whose original destinations are not all preserved. This bibliography is therefore complete for extractable publication links, **not** a verified exhaustive bibliography of every cited work.
 
-Publication titles and URLs below are preserved from the study exports; they have not been independently reverified. Use the [source-first proof ledger](literature-first-post23-2026.md) for the Lean development's mathematical provenance, verified scope, and outstanding proof obligations.
+Publication titles and URLs below are preserved from the study exports; they have not been independently reverified. Use the [module and API ownership blueprint](module-ownership-blueprint.md) for the Lean development's mathematical provenance, verified scope, and outstanding proof obligations.
 
 ## Directly linked publications
 

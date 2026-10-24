@@ -49,7 +49,7 @@ def Targets.es2022Lemma2_24 : Prop := ...
 theorem Targets.es2022Lemma2_24_holds : Targets.es2022Lemma2_24 := ...
 ```
 
-The statement is reviewed and merged first, and proofs follow in later PRs. Targets will live in one flat module, `TranscendentalSyntax/Targets.lean`, following #15; it is added in a separate PR.
+The statement is reviewed and merged first, and proofs follow in later PRs. The library has no separate `Targets` module: the [blueprint](module-ownership-blueprint.md)'s §2 records each target with the declarations that state and prove it, and its "Not yet formalised" table lists the targets not yet formalised.
 
 [leanblueprint](https://github.com/PatrickMassot/leanblueprint) can render the graph from the informal statements and their `\lean{…}` references. [checkdecls](https://github.com/PatrickMassot/checkdecls) checks that every referenced declaration exists.
 
@@ -68,7 +68,7 @@ The statement is reviewed and merged first, and proofs follow in later PRs. Targ
 
 ## 3. One source of truth for status
 
-- Current status lives in #58's checkboxes and, once it exists, in the blueprint. Nowhere else.
+- Current status lives in #58's checkboxes and in the [blueprint](module-ownership-blueprint.md). Nowhere else.
 - Research notes in `docs/` record what was found and why.
   - They do not carry "current status", "next steps" or "still open" sections that a later PR would have to correct.
   - When a claim is superseded, replace it rather than appending a correction banner.

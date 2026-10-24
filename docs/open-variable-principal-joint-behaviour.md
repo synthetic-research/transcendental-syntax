@@ -1,5 +1,7 @@
 # B0: open-variable principal outputs and joint observational invariance
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 19 October 2026 · [Issue #58, B0.2/B0.3](https://github.com/synthetic-research/transcendental-syntax/issues/58) · [PR #74](https://github.com/synthetic-research/transcendental-syntax/pull/74)
 
 ## The operational question

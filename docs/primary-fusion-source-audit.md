@@ -1,5 +1,7 @@
 # Primary-paper audit: diagram formation, fusion, and actualisation (18 October 2026)
 
+> **Dated note (18 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 > **Superseding update (18 October 2026):** The researcher uploaded the **actual 2026 HAL v2 typeset thesis**. Sections §49.10–§49.38 have now been directly read, including page images. See [direct primary-PDF audit](thesis-2023-fusion-audit.md). Historical access failures and reliance on the 2023 third-party transcription are no longer the evidence basis for thesis claims.
 
 **Provenance update (18 October 2026):** The researcher has now uploaded the **actual typeset 2026 HAL v2 thesis** (443 PDF pages, `tel-04179276v2`). Its §§49.10–49.38, including rendered mathematical pages, have been read directly. Refer to [the updated thesis v2 audit](thesis-2023-fusion-audit.md) for primary verification. The older statements below about inaccessible thesis PDFs, pending primary verification, and reliance on a secondary transcription describe the **earlier access state only** and are superseded.

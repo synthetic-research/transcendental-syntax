@@ -1,5 +1,7 @@
 # Shared-ray fusion: source-variant and ray-port identity audit
 
+> **Dated note (18 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 **Checkpoint:** 18 October 2026 · PR #23 · Source-first research. This is a source interpretation and counterexample study, **not** a repair to the 2022 publication or a new definition of stellar execution.
 
 **Additional accessible primary evidence:** Eng's own [2023 PhD defense slides](https://engboris.refl.fr/documents/slides_phd.pdf) (slides labelled 10/21 and 12/21, displayed on PDF pages 55–56 and 69–71) directly illustrate **local fusion of two stars** by solving the selected equation and substituting in the remaining rays, and state **associativity of successful fusion** up to α-equivalence. This is primary author material, but **not the thesis text or a definition of arbitrary shared-ray graph contraction**. The thesis manuscript still cannot be independently opened at the HAL site.

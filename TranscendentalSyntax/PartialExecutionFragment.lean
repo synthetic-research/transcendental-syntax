@@ -41,10 +41,12 @@ ES2022 Lemma 3.17 proposed on #135 uses about that fragment:
   `output_variant_selected` still needs H1 for. H1′ can hold without H1, when the
   links for `B` only rename: `PartialExecutionRenaming` gives such a condition, and
   `RenamingSeparationExamples` (`Calibration`) a constellation meeting it but not
-  H1. By hand, not formalised: ES2022 Def 4.27's cut-free test stars
-  `[−addr_S(v, X), +c.p_v(g·X)]` break H1, while every link inside such a test
-  unifies `g·X` with `g·X′`. Under H1′, links for `A` survive the execution for `B`
-  (`dual_rename_iff`,
+  H1. ES2022 Def 4.27's cut-free test stars `[−addr_S(v, X), +c.p_v(g·X)]` share `X`
+  between a `t`-ray and a `c`-ray, so they break H1 (by inspection), while every link
+  inside such a test unifies `g·X` with `g·X′`: the tests are renaming-linked and meet
+  H1′ (#201's `ProofStructure.test?_renamingLinked` and
+  `ProofStructure.test?_renamesSelected`, in `ProofStructureTestExecution`). Under H1′,
+  links for `A` survive the execution for `B` (`dual_rename_iff`,
   `RayInjectiveCorrectSaturatedDiagram.Presentation.output_dual_iff`), and a ray of
   the execution with a colour in `A` is a renamed free ray
   (`rayInjectiveExecutionRaw_ray_renamed`);
@@ -56,8 +58,11 @@ H1 (or H1′) and H2 are the hypotheses of the repair proposed on #135, which th
 motivate: #180 shows that Lemma 3.17 fails for a constellation that is not
 separated, where executing for `B` instantiates a ray with a colour in `A`, so H1′
 fails too; and the hand example on #135 that it fails for one that is separated
-but not normalising. Neither necessity nor sufficiency of the full repair is
-proved yet. New mathematics: the sources state neither hypothesis.
+but not normalising. In the fragment, H1′ and H2 for `B` give Lemma 3.17 with
+`Φ′ = ∅` as sets of entries, and H1′ both ways with H2 for `A` and for `B` give
+Thm 3.18 as sets of entries (`PartialExecutionSets`); with multiplicities both fail
+(#192). Neither hypothesis is shown necessary beyond these examples. New mathematics:
+the sources state neither hypothesis.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -583,10 +588,10 @@ the saturation of the expansion, #186). H1 implies it
 (`RawConstellation.Separated.renamesSelected`). Each ray gets its own renaming;
 no renaming common to all of them is asserted. It can hold without H1, when the
 links for `B` only rename (`RawConstellation.RenamingLinked.renamesSelected`, with a
-non-separated example in `RenamingSeparationExamples`). By hand, not formalised:
-the cut-free tests of ES2022 Def 4.27 are such a case, whose stars
-`[−addr_S(v, X), +c.p_v(g·X)]` break H1, while every link inside them unifies
-`g·X` with `g·X′`. -/
+non-separated example in `RenamingSeparationExamples`). The cut-free tests of ES2022
+Def 4.27 are such a case (#201's `ProofStructure.test?_renamesSelected`): their stars
+`[−addr_S(v, X), +c.p_v(g·X)]` break H1, while every link inside them unifies `g·X`
+with `g·X′`. -/
 def RawConstellation.RenamesSelected (Φ : RawConstellation σ) (A B : Bool → Nat → Prop) :
     Prop :=
   ∀ {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B} (P : d.Presentation)

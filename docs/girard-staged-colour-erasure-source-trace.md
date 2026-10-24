@@ -6,7 +6,7 @@
 
 ## Question, scope and source boundaries
 
-**Question:** Is the inability of Eng's *literal recursively erased* underlying equation to expose \`+g(X)\` in thesis §49.50 a failure of ordinary principal unification, or a mismatch between *which polarities a given interaction eliminates* and *which the source's underlying-equation function erases*?
+**Question:** Is the inability of Eng's *literal recursively erased* underlying equation to expose `+g(X)` in thesis §49.50 a failure of ordinary principal unification, or a mismatch between *which polarities a given interaction eliminates* and *which the source's underlying-equation function erases*?
 
 This note consults Girard's **original publicly accessible primary PDFs**, rather than attributing intended general subjective-ray semantics to them:
 
@@ -45,7 +45,7 @@ This extension of the term grammar creates an **additional source-level adequacy
 Let the neutral bases \(f,g\) be unary, with distinct polarised variants \(\pm f,\pm g\). We distinguish these operations on signed terms:
 
 - **\(E_{\rm all}\), recursive erasure (PUBLISHED thesis §48.7/§49.27):** replace *every* signed function symbol by its neutral base recursively.
-- **\(E_{\rm outer}\), only outer-head erasure (OUR DIAGNOSTIC):** replace the term's *outermost* signed constructor by its base; do not modify subterms. This is formally named \`Term.eraseOuter\` in [SelectiveColourErasure.lean](../Experiments/SelectiveColourErasure.lean).
+- **\(E_{\rm outer}\), only outer-head erasure (OUR DIAGNOSTIC):** replace the term's *outermost* signed constructor by its base; do not modify subterms. This is formally named `Term.eraseOuter` in [SelectiveColourErasure.lean](../Experiments/SelectiveColourErasure.lean).
 - **\(E_{C}\), erasure of selected active colours (PROPOSED GENERALISATION):** given a specified active family of colour bases \(C\), recursively erase signs **only of bases in \(C\)**, leaving all other signed symbols intact. Girard II supports a choice of active colour families in its own prefix-colour setting, but **does not supply this generalized recursive nested-colour function or a theorem for it**.
 
 For the **single selected interaction at issue**, both \(E_{\rm outer}\) and \(E_{\{f\}}\) erase the outer \(\pm f\) and retain the internal \(+g\). They are **not the same operation in general**, e.g. if several active signed \(f\)'s occur at different depths. Do **not** globally equate them by definition.
@@ -78,7 +78,7 @@ Under the **candidate selected/outer projection**, one obtains:
 
 This does reproduce the published §49.50 example's **coloured output** using ordinary first-order unification on **a different equation**.
 
-**Exact inference:** *there exists a plausible colour-sensitive projection of the selected equation that agrees with the worked example while the source's printed \(E_{\rm all}\) does not*. That is **not yet** a reconciliation with the thesis's **published** definition, nor a proof that §49.50 uses \(\theta\) as an instance of §49.30's \`solution\` on the thesis's entire domain.
+**Exact inference:** *there exists a plausible colour-sensitive projection of the selected equation that agrees with the worked example while the source's printed \(E_{\rm all}\) does not*. That is **not yet** a reconciliation with the thesis's **published** definition, nor a proof that §49.50 uses \(\theta\) as an instance of §49.30's `solution` on the thesis's entire domain.
 
 ## 3. Positive exact result: conservative agreement on objective rays
 
@@ -92,9 +92,9 @@ Let \(r=h(t_1,\ldots,t_n)\) with every argument \(t_i\) completely uncoloured, s
 
 This is formalised **for arbitrary signature arities and arbitrary outer heads** as
 
-\`\`\`lean
+```lean
 Term.eraseOuter_eq_underlying_of_neutral_args
-\`\`\`
+```
 
 in [SelectiveColourErasure.lean](../Experiments/SelectiveColourErasure.lean). This is a precise theorem-level reason that the **published** recursive projection and the **proposed** root projection coincide in the earlier objective/prefix-only fragment; they do *not* coincide on the subjective one-edge input above.
 
@@ -119,7 +119,7 @@ Simply defining \(E_{\rm outer}\) *instead* of \(E_{\rm all}\) would be a **chan
 
 **Ruled out mathematically:** the §49.50 output \([+g(X)]\) cannot arise from a principal or nonprincipal **ordinary syntactic solution of §49.27's printed recursively erased equation**. The stronger universal source-graph Lean theorem proves this for every solution of the one-link instance.
 
-**Not ruled out:** an additional colour-retaining reconstruction rule, an explicitly staged active-colour projection, or a distinct meaning of §49.30's coloured \`solution\`. These are **unproved explanations**, not silently inserted assumptions.
+**Not ruled out:** an additional colour-retaining reconstruction rule, an explicitly staged active-colour projection, or a distinct meaning of §49.30's coloured `solution`. These are **unproved explanations**, not silently inserted assumptions.
 
 **Next proof-critical task:** Check the source's treatment of **selected colour sets \(C\)** throughout §49 and Girard III/IV's use of internally marked locations. Establish (or refute) a precise soundness and principal-solution relation for **stage-selected coloured equations** on a stated fragment, then separately test **commutation/order dependence** for two different colour families. Do not replace the thesis without an explicit statement of the revised axiomatics and the observational goal.
 
@@ -133,7 +133,7 @@ Simply defining \(E_{\rm outer}\) *instead* of \(E_{\rm all}\) would be a **chan
 
 ## 6. Added Lean boundary tests for selected active colour families
 
-To make the Girard-II-inspired *selection* question precise **without attributing a new definition to Eng**, [\`Experiments/ActiveColourErasure.lean\`](../Experiments/ActiveColourErasure.lean) now defines
+To make the Girard-II-inspired *selection* question precise **without attributing a new definition to Eng**, [`Experiments/ActiveColourErasure.lean`](../Experiments/ActiveColourErasure.lean) now defines
 
 \[
 E_A(t) := \text{recursively erase only constructors whose colour base belongs to the active family }A.
@@ -148,9 +148,9 @@ E_{\varnothing}(t)=t,\qquad
 E_{\text{all}}(t)=\lfloor t\rfloor.
 \]
 
-They appear as **\`Term.eraseActive_none\`** and **\`Term.eraseActive_all\`**.
+They appear as **`Term.eraseActive_none`** and **`Term.eraseActive_all`**.
 
-The companion [\`PolarityOrientationExample.lean\`](../Experiments/PolarityOrientationExample.lean) specialises to the thesis §49.50 ray \(-f(+g(X))\). For the first stage activating \(\pm f\) but *not* \(\pm g\),
+The companion [`PolarityOrientationExample.lean`](../Experiments/PolarityOrientationExample.lean) specialises to the thesis §49.50 ray \(-f(+g(X))\). For the first stage activating \(\pm f\) but *not* \(\pm g\),
 
 \[
 E_{\{f\}}(-f(+g(X)))=f(+g(X)),
@@ -166,7 +166,7 @@ E_{\{g\}}(E_{\{f\}}(-f(+g(X))))
 =E_{\{f\}}(E_{\{g\}}(-f(+g(X)))).
 \]
 
-The concrete equalities are checked by \`active_f_stage_unifies\`, \`active_f_then_g_fully_erased\` and \`active_g_then_f_fully_erased\`.
+The concrete equalities are checked by `active_f_stage_unifies`, `active_f_then_g_fully_erased` and `active_g_then_f_fully_erased`.
 
 **Do not conflate projection commutation with Church–Rosser of execution.** These facts concern substitutions-free symbol transformations; execution additionally creates diagrams, unifies terms, consumes rays, exposes new interfaces and can change available matches. Girard II §2.4 *explicitly qualifies* the broad Church–Rosser picture for multicolour elimination. Nothing in these elementary Lean results proves that multi-stage *stellar interaction* is confluent.
 

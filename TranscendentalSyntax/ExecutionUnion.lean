@@ -37,8 +37,15 @@ side:
   #179).
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), under
-`hMGU`. New implementation mathematics for #135's gate 5, where Lemma 3.17 with
-`Φ′ ≠ ∅` executes a union; no source states it.
+`hMGU`. The main result (`rayInjectiveExecutionRaw_disjointUnion`) is ES2022 Lemma 3.14
+(independence of connected components) for two blocks with no link across, each a union
+of components. ES2022 states it as a union of sets, `Ex_A(Φ) = ⋃ Ex_A(Φ_i)`; thesis
+§62.17 states it with `⊎`, keeping multiplicities, as here. Its case where `Ψ₂` has no
+link at all, so that every star of `Ψ₂` is isolated, is thesis §62.18 (independence of
+isolated stars), for all those stars at once
+(`rayInjectiveExecutionRaw_disjointUnion_unlinked`). The relabelling of diagrams is
+implementation mathematics. #135's gate 5 uses the result where Lemma 3.17 with
+`Φ′ ≠ ∅` executes a union.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -692,9 +699,9 @@ private theorem sum_starAt
       exact (rayInjectiveExecutionRaw_starAt hMGU _).trans
         (congrArg _ ((rayInjectiveExecutionRaw_occurrences hMGU).rightInv c))
 
-/-- **Executing a union with no link across executes each side**: the execution of
-`Ψ₁ ⊎ Ψ₂` is an equivalent presentation of the union of the executions,
-multiplicities included. -/
+/-- **Executing a union with no link across executes each side** (ES2022 Lemma 3.14 and
+thesis §62.17, for two blocks): the execution of `Ψ₁ ⊎ Ψ₂` is an equivalent presentation
+of the union of the executions, multiplicities included. -/
 noncomputable def rayInjectiveExecutionRaw_disjointUnion (h : Ψ₁.NoLinkAcross Ψ₂ S) :
     (rayInjectiveExecutionRaw hMGU (Ψ₁.disjointUnion Ψ₂) S).PresentationEquiv
       ((rayInjectiveExecutionRaw hMGU Ψ₁ S).disjointUnion (rayInjectiveExecutionRaw hMGU Ψ₂ S)) :=
@@ -708,7 +715,8 @@ noncomputable def rayInjectiveExecutionRaw_disjointUnion (h : Ψ₁.NoLinkAcross
       ((rayInjectiveExecution_split hMGU h _).symm.trans (sum_starAt hMGU _).symm))
 
 /-- **If moreover `Ψ₂` has no link at all, the execution keeps it as it is**
-(`rayInjectiveExecutionRaw_unlinked`, #179). -/
+(thesis §62.18, for all of `Ψ₂`'s stars at once; `rayInjectiveExecutionRaw_unlinked`,
+#179). -/
 noncomputable def rayInjectiveExecutionRaw_disjointUnion_unlinked (h : Ψ₁.NoLinkAcross Ψ₂ S)
     (h₂ : DependencyEdge Ψ₂ S → False) :
     (rayInjectiveExecutionRaw hMGU (Ψ₁.disjointUnion Ψ₂) S).PresentationEquiv
