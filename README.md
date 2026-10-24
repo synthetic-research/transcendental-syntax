@@ -126,13 +126,17 @@ lake build
 This compiles the three libraries, `TranscendentalSyntax`, `Calibration`
 and `Experiments`; `FiniteModel/` is not imported by any of them. A GitHub
 Actions workflow runs the same build on pushes and pull requests, typechecks
-the bridge, enforces the import boundaries above, runs
-`lake lint` with Lake's builtin linters and Lean's extra linter set
-(`builtinLint` and `linter.extra` in `lakefile.toml`), and audits axioms in
-every library and in the bridge: it fails on `sorry`, `native_decide`, or any
-axiom other than `propext`, `Classical.choice` and `Quot.sound`. It also
+the bridge, and enforces the import boundaries above. Both builds use
+`lake build --wfail`, so any warning fails CI, including those of Lean's
+default linters and of its extra linter set (`linter.extra` in
+`lakefile.toml`). The workflow audits the axioms of every declaration in the
+three libraries, the bridge and its `FiniteModel` modules
+(`.github/scripts/CheckAxioms.lean`): it fails on `sorry`, `native_decide`, or
+any axiom other than `propext`, `Classical.choice` and `Quot.sound`, and a
+self-test checks that the audit reports a `sorry` planted in a new module of
+each library. It also
 checks that every module of each library is reachable from the library's
-aggregate root, so that nothing drops out of the build or the axiom audit,
+aggregate root, so that nothing drops out of the build,
 and that every project module uses each module it imports
 (`.github/scripts/CheckImports.lean`),
 so imports record real dependencies rather than the order modules were written.

@@ -188,6 +188,7 @@ theorem ScopedEquation.binarySolver_noFalseRefutation
         (ScopedEquation.binaryEncoding_solved code q θ hθ)).elim
 
 
+set_option linter.extra.unusedDecidableInType false in
 /-- The certified TOTAL binary solver returns a genuinely PRINCIPAL
 binary unifier whenever the ORIGINAL scoped equation is solvable.
 The binary most-generality is relative to ALL binary substitutions.
@@ -213,6 +214,7 @@ theorem ScopedEquation.binaryPrincipal_of_sourceSolvable
       exact False.elim
         (refutation _ (ScopedEquation.binaryEncoding_solved code q θ hθ))
 
+set_option linter.extra.unusedDecidableInType false in
 /-- An actual UNIVERSAL factorization theorem for the compiled
 source problem. Every original scoped unifier is an instance of the
 certified binary principal unifier, with ONE common binary
