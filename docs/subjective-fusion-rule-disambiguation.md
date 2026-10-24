@@ -235,7 +235,7 @@ We **do not adjudicate** these explanations by preference. In particular, the th
 
 The existing source-syntax module
 
-- [\`TranscendentalSyntax/PolaritySubstitution.lean\`](../TranscendentalSyntax/PolaritySubstitution.lean) proves the polarity-twisted substitution law, and
+- [`TranscendentalSyntax/RayDuality.lean`](../TranscendentalSyntax/RayDuality.lean) proves the polarity-twisted substitution law, `SourceDualDescent.opposite_subst`: reversing the polarity of `t` under `ν` is reversing `t` under the reversed images `fun x => Term.opposite (ν x)`. It replaces `Term.opposite_subst` of the former `PolaritySubstitution.lean`, removed in #258; and
 - [\`Experiments/PolarityOrientationExample.lean\`](../Experiments/PolarityOrientationExample.lean) supplies oriented equation witnesses, an erased equation witness, and proof that the two one-edge residual rays cannot be made equal by variable renaming.
 
 These are **compiler-checked term-algebra calculations when the commit's CI succeeds**. They do **not** yet encode source §49.33's entire typed contraction diagram, nor an execution/orthogonality theorem. The discussion above is a **mathematical source analysis** using the original definitions and an explicit example, not a replacement source calculus.

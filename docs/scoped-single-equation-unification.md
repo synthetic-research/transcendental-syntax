@@ -2,6 +2,8 @@
 
 19 October 2026 · follows merged PR #53 · continuation toward Eng–Seiller (2022) Lemma 2.24 · issue #30.
 
+> **Removed (#258).** `ScopedEquation.principalGroundVar`, named below, no longer exists: it was `ScopedEquation.PrincipalUnifier.swap` applied to `ScopedEquation.principalVarGround`, which remains in [`ScopedGroundUnification`](../TranscendentalSyntax/ScopedGroundUnification.lean).
+
 ## Research question and source constraints
 
 Study 53 showed that a mathematical theorem `ScopedEquation.SingleEquationMGUExists σ V` implies existence of PRINCIPAL unifiers for all finite solvable indexed equation families by induction, and consequently a principal solution of #48's **actual** 2022 nondeleting `Φ+φ` residual, conditional on that theorem in the **new** contracted occurrence-variable scope.
