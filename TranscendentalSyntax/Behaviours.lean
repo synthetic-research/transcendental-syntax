@@ -50,20 +50,28 @@ test, and Lemma 5.2 fails there (#194). In `BehavioursExamples` (`Calibration`),
 behaviour `{[−c]}^⊥` for `⊥^1` contains #194's `Φ = [+c] + [−c]` but not `Ex(Φ)`. This
 refutes the lemma only under the literal set-of-distinct-entries reading of the execution
 (ES2022 Def 2.27 writes a set, but keeps multiplicities after it, as thesis §52.3 does).
-The class-counting version is not decided here. By hand, in that fixture both sides fail
-when classes are counted, since `Φ ⊎ [−c]` and `Ex(Φ) ⊎ [−c]` each have two classes. The
-thesis's analogue, §69.31 (tel-04179276v2), assumes `⋒_C(Φ, Φ′) = ∅` for every test
-`Φ′ ∈ A^⊥`. Its `⋒` is §64.7's set of shared *rays*, the rays reachable from both
-constellations. #194's fixture shares `+c`, so §69.31's premise excludes it, as it does
-for Lemma 64.9 (#194). ES2022's Lemma 5.12 states no such premise, and ES2022's Def 3.15,
-the shared-*variable* condition of its Lemma 5.2, does not see a ray without variables.
+In that fixture both sides fail when classes are counted, since `Φ ⊎ [−c]` and
+`Ex(Φ) ⊎ [−c]` each have two classes (by hand). Counting classes, the general lemma is
+open in Lean, with a counterexample by hand, not checked in Lean (#30): for
+`A = {[−c, −d]}^⊥`, with `⊥^1` or
+`⊥^fin`, the constellation `Φ = [+c, +d] + [−c]` is not in `A`, since `Φ ⊎ [−c, −d]` has
+a closed correct saturated class for every even cycle, but `Ex(Φ) = [+d]` is, since
+`[+d] ⊎ [−c, −d]` has one class. The thesis's analogue, §69.31 (tel-04179276v2), assumes
+`⋒_C(Φ, Φ′) = ∅` for every test `Φ′ ∈ A^⊥`. Its `⋒` is §64.7's set of shared *rays*, the
+rays reachable from both constellations. #194's fixture shares `+c`, so §69.31's premise
+excludes it, as it does for Lemma 64.9 (#194). ES2022's Lemma 5.12 states no such
+premise, and ES2022's Def 3.15, the shared-*variable* condition of its Lemma 5.2, does not
+see a ray without variables.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`. `⊥^fin` and
-`⊥^1` are read on sets of entries; the thesis's readings, which count classes, are not
-here. `⊥^R` is in `RootsOrthogonality`: #135 kept it on presentations, as printed, and
-its behaviours do distinguish equivalent presentations. Pre-behaviours are sets of raw
-constellations, as presented; for `⊥^fin` and `⊥^1`, behaviours do not distinguish
-equivalent presentations.
+`⊥^1` are read on sets of entries. Counting classes, as the thesis's readings do,
+`ProofStructureTestClasses` proves Lemma 5.12 for the test of a well-formed cut-free
+proof-structure and the behaviour `{Ψ}^⊥` of its vehicle
+(`ProofStructure.test_lemma5_12_orthogonalFinClasses`,
+`ProofStructure.test_lemma5_12_orthogonalOneClasses`). `⊥^R` is in `RootsOrthogonality`:
+#135 kept it on presentations, as printed, and its behaviours do distinguish equivalent
+presentations. Pre-behaviours are sets of raw constellations, as presented; for `⊥^fin`
+and `⊥^1`, behaviours do not distinguish equivalent presentations.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
