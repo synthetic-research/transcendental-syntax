@@ -290,8 +290,8 @@ def contextualEntrySetoid
   r := ContextuallyEntryEquivalent hMGU A
   iseqv :=
     ⟨(fun _ _ => rfl),
-      (fun _ _ h T => (h T).symm),
-      (fun _ _ _ h k T => (h T).trans (k T))⟩
+      (fun h T => (h T).symm),
+      (fun h k T => (h T).trans (k T))⟩
 
 /-- Right union contexts preserve contextual observational equality.
 The associator is a source presentation equivalence, not literal
@@ -399,9 +399,11 @@ theorem contextual_entries_detect_variable_sharing
     ⟨ContextualSharingCensus.independentClass,
       ContextualSharingCensus.rayInjectiveExecution_independent
         hMGU ContextualSharingCensus.independentClass⟩
-  have hF := rayInjectiveExecutionEntries_presentationEquiv hMGU
+  have hF := rayInjectiveExecutionEntries_presentationEquiv
+    (S := ContextualSharingCensus.C) hMGU
     (RawConstellation.disjointUnion_empty_right (ContextualSharingCensus.Φ false))
-  have hT := rayInjectiveExecutionEntries_presentationEquiv hMGU
+  have hT := rayInjectiveExecutionEntries_presentationEquiv
+    (S := ContextualSharingCensus.C) hMGU
     (RawConstellation.disjointUnion_empty_right (ContextualSharingCensus.Φ true))
   have hJoint :
       ContextualEntryObservation hMGU ContextualSharingCensus.C
