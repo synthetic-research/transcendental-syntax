@@ -45,44 +45,6 @@ theorem ScopedTerm.substAcross_fromTerm_toSource
           (fun v x => η w (code.encode v x)) (args i))
       exact congrArg (ScopedTerm.app head) (funext ih)
 
-/-- Reifying an old occurrence-scoped term into source Nat variables
-and then scoping it at a NEW occurrence is not identity transport.
-Applying a new-scope substitution to that freshly scoped raw term
-is *exactly* a heterogeneous old-term substitution in which (v,x)
-is interpreted through the code allocated to the original occurrence.
-
-This is a literal source-colour-preserving identity for arbitrary
-ranked constructors; the code does not erase signed heads. -/
-theorem ScopedTerm.subst_rescoped_toSource
-    {V W : Type} (code : ScopeCode V) (w : W)
-    (η : W → Nat → ScopedTerm σ W) (t : ScopedTerm σ V) :
-    ScopedTerm.subst η
-      (ScopedTerm.fromTerm w (t.toSource code)) =
-    ScopedTerm.substAcross (fun v x => η w (code.encode v x)) t := by
-  rw [← ScopedTerm.substAcross_sameScope]
-  exact ScopedTerm.substAcross_fromTerm_toSource code w η t
-
-/-- Consequently, applying the selected old-edge MGU before copying
-a raw ray to the new fused-vertex occurrence is exactly composition
-of *heterogeneous* substitution with an old-scope MGU. -/
-theorem ScopedTerm.subst_rescoped_selected
-    {V W : Type} (code : ScopeCode V) (w : W)
-    (u : V → Nat → ScopedTerm σ V)
-    (η : W → Nat → ScopedTerm σ W)
-    (t : ScopedTerm σ V) :
-    ScopedTerm.subst η
-      (ScopedTerm.fromTerm w
-        ((ScopedTerm.subst u t).toSource code)) =
-    ScopedTerm.substAcross
-      (fun v x =>
-        ScopedTerm.substAcross
-          (fun v' y => η w (code.encode v' y))
-          (u v x)) t := by
-  rw [ScopedTerm.subst_rescoped_toSource code w η
-    (ScopedTerm.subst u t)]
-  exact ScopedTerm.substAcross_comp u
-    (fun v x => η w (code.encode v x)) t
-
 /-- The actual Φ+φ free port selected by the verified old/new port
 bijection carries exactly the selected-edge substitution of the
 original coloured free ray, reified with the OLD occurrence code,
@@ -160,52 +122,6 @@ theorem DiagramOver.contractEdge_fusedForward_freeRayTerm
         (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
   apply congrArg (ScopedTerm.fromTerm q.val.vertex)
   exact heq.trans (hrvalue.trans hvalue)
-
-/-- The forward old/new free-port bijection therefore computes the
-fused-vertex part of *every* principal residual actualisation by a
-precise two-stage term substitution, without identifying old and
-new vertex scopes. The residual principal solution is an explicit
-input and may replace the embedded old codes. -/
-theorem DiagramOver.contractEdge_fusedForward_actualisation
-    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
-    (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (r : (δ.contractEdge
-      hi ho hc e₀ u).PrincipalProblemSolution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
-      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
-    let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
-    let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
-    r.actualisation q =
-      ScopedTerm.substAcross
-        (fun v x => r.substitution q.val.vertex (code.encode v x))
-        (ScopedTerm.subst u.substitution (δ.freeRayTerm p)) := by
-  let Δ := δ.contractEdge hi ho hc e₀ u
-  let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
-  let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
-  have hsource : Δ.freeRayTerm q =
-      ScopedTerm.fromTerm q.val.vertex
-        ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource code) :=
-    δ.contractEdge_fusedForward_freeRayTerm hi ho hc e₀ u p hv
-  change ScopedTerm.subst r.substitution (Δ.freeRayTerm q) =
-    ScopedTerm.substAcross
-      (fun v x => r.substitution q.val.vertex (code.encode v x))
-      (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
-  calc
-    ScopedTerm.subst r.substitution (Δ.freeRayTerm q) =
-      ScopedTerm.subst r.substitution
-        (ScopedTerm.fromTerm q.val.vertex
-          ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource code)) :=
-      congrArg _ hsource
-    _ = _ := ScopedTerm.subst_rescoped_toSource code
-      q.val.vertex r.substitution
-      (ScopedTerm.subst u.substitution (δ.freeRayTerm p))
-
 
 /-- The untouched branch of the same genuine source-port bijection.
 The new paper-style Φ+φ constellation retains the old raw template

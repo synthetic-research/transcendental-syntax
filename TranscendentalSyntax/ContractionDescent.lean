@@ -10,15 +10,18 @@ import TranscendentalSyntax.FusionCanonical
 /-!
 # Descent to Φ+φ
 
-Duality descends from substitution instances (`SourceDualDescent`); the
-contraction step uses this to build its links over Φ+φ. The module also
-keeps the old template rays of Φ+φ with their obstruction theorems, and #45's
-descent criterion.
+The old rays at the ends of an edge, and the survivors of the fused star
+as old rays, with their values under a substitution: the contraction step
+builds its links over Φ+φ from them, reflecting duality from substitution
+instances (`SourceDualDescent.dual_of_subst`, in `RayDuality`). The module
+also keeps the old template rays of Φ+φ with their obstruction theorems,
+and #45's descent criterion.
 
 This module merges `SourceDualDescent`, `SourceInstanceDiagramTransport`, `Paper2022LinkedPortObstruction`, `SourceInstancePortBridge`, `Paper2022StrictDescent`, `Paper2022InstanceEndpoints` (batch 3 of the
 ownership blueprint, #82), and `RetainedEdgeOldRayValues` and the
-constellation of `CanonicalResidualConstellation` (batch 4, #123). Their
-module docstrings follow as sections, and their declarations are unchanged.
+constellation of `CanonicalResidualConstellation` (batch 4, #123). The
+members that still have declarations here keep their module docstrings as
+sections, and the merge left their declarations unchanged.
 `SourceInstanceDiagramTransport`'s section, the instance relabelling, was
 retired in #134.
 -/
@@ -337,43 +340,6 @@ noncomputable def DiagramOver.fusedOccurrenceExpandedConstellation
   δ.occurrenceExpandedConstellation θ (δ.fusedRawStar e₀ θ)
 
 end TranscendentalSyntax.SourceStellar
-
-/-!
-## Duality descends from substitution instances
-
-Every substituted untouched ray of the occurrence-expanded
-constellation is a substitution instance of its original template ray
-(`substitutedOccurrence_ray_instance`). Once the original rays carry
-selected colours, `Dual` is closed downward under substitution at
-either endpoint (`dual_of_subst`, in `RayDuality`). So relabelling
-untouched vertices back to their templates keeps every residual edge
-`Dual`, with no stability or α condition.
--/
-
-namespace TranscendentalSyntax.SourceStellar.SourceDualDescent
-open TranscendentalSyntax.SourceStellar
-
-variable {σ : Signature}
-
-/-- Every ray of the occurrence-expanded copy of a vertex is a
-substitution instance of the vertex's original template ray, for any
-scoped substitution θ (principal or not). -/
-theorem substitutedOccurrence_ray_instance
-    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    (δ : DiagramOver Ψ A)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (j : Fin (δ.occurrenceRawStar v).1) :
-    (δ.substitutedOccurrenceRawStar v θ).2 j =
-      Term.subst (fun x => (θ v x).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
-        ((δ.occurrenceRawStar v).2 j) :=
-  toSource_subst_fromTerm _ θ v _
-
-
-end TranscendentalSyntax.SourceStellar.SourceDualDescent
-
 
 /-!
 ## Literal 2022 Φ+φ old-template rays: a strict-position obstruction

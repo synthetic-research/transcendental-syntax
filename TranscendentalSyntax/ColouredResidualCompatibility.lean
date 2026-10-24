@@ -65,24 +65,4 @@ theorem dual_of_jointColouredInstance
     rw [hk]
   exact heven.trans (heq.trans hodd.symm)
 
-/-- A SINGLE global colour-compatible residual substitution is
-sufficient for EVERY surviving linked ray-pair to remain Dual.
-
-This cannot be inferred from an ordinary erased principal unifier:
-the checked principal-fusion counterexample has individually dual old
-edges but no consistent coloured witness for the retained pair. -/
-theorem dual_family_of_joint_coloured_solution
-    {σ : Signature} {E : Type}
-    (A : Bool → Nat → Prop)
-    (left right : E → Term σ)
-    (hleft : ∀ e, HasSelectedColour A (left e))
-    (hright : ∀ e, HasSelectedColour A (right e))
-    (η : Nat → Term σ)
-    (hη : ∀ e, Term.subst η (left e) =
-      Term.subst η (Term.opposite (right e))) :
-    ∀ e, Dual A (left e) (right e) := by
-  intro e
-  apply dual_of_jointColouredInstance A
-  exact ⟨hleft e, hright e, η, hη e⟩
-
 end TranscendentalSyntax.SourceStellar

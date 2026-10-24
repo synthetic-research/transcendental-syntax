@@ -1,5 +1,4 @@
 import TranscendentalSyntax.FusionFinPositions
-import TranscendentalSyntax.ContractionConstellation
 import TranscendentalSyntax.FusionRawStar
 
 /-!
@@ -13,14 +12,15 @@ The source ray counts determine the precise new cardinality:
 `ScopeCode.forFin` supplies the verified collision-free Nat coding.
 
 This constructs the actual post-substitution coloured source RawStar
-and a candidate RawConstellation without accepting either an indexing
-or variable-coding certificate from callers. The `θ` parameter is
-the mathematical solution of the selected equation, not assumed to
-exist for arbitrary source diagrams.
+without accepting either an indexing or variable-coding certificate from
+callers, for a non-loop and for a self-loop, and dispatches between the
+two (`fusedRawStar`). The `θ` parameter is the mathematical solution of
+the selected equation, not assumed to exist for arbitrary source diagrams.
 
-The essential remaining gap is still graph/source correspondence:
-the ambient source template policy is candidate, and dependency-edge
-duality plus reindexed link positions are not proved here.
+The constellation and the links are built elsewhere: the step puts
+`fusedRawStar` at index 0 of ES2022's nondeleting Φ+φ (`withFusedStar`,
+`ContractionConstellation`), and `contractEdge` (`ContractionResidual`)
+proves the reindexed links dual and builds the contracted diagram.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -73,40 +73,6 @@ theorem DiagramOver.nonloopCanonicalRawStar_ray
   δ.nonloopFusedRawStar_ray e₀
     (δ.nonloopFusionRayCount e₀) (δ.nonloopFusionIndex e₀)
     (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) θ p
-
-/-- Candidate source constellation, with all old templates preserved
-at shifted positive indices and the actual fused source RawStar at 0.
-This is a genuine raw constellation, not a diagram-level theorem. -/
-def DiagramOver.nonloopCanonicalConstellation
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
-    RawConstellation σ :=
-  sourceIndicesWithFusedStar δ.raw (δ.nonloopCanonicalRawStar e₀ θ)
-
-/-- The fused star's literal source ray count is precisely the
-expected sum of the two deleted inventories. -/
-theorem DiagramOver.nonloopCanonical_rayCount
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
-    (δ.nonloopCanonicalRawStar e₀ θ).1 =
-      δ.nonloopFusionRayCount e₀ := rfl
-
-/-- Validity of every contracted vertex's source-star label under
-the explicitly **candidate** source-index policy. -/
-theorem DiagramOver.nonloopCanonical_vertexDefined
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (v : δ.diagram.presentation.graph.ContractedVertices e₀) :
-    Occurs (δ.nonloopCanonicalConstellation e₀ θ)
-      (δ.shiftedContractionVertexLabel e₀ v) :=
-  δ.shiftedContractionVertexLabel_defined e₀
-    (δ.nonloopCanonicalRawStar e₀ θ) v
 
 /-- Canonical surviving-ray count for **one** original star with
 two different selected self-loop positions removed. -/
@@ -161,34 +127,6 @@ theorem DiagramOver.loopCanonicalRawStar_ray
   δ.loopFusedRawStar_ray e₀ hloop
     (δ.loopFusionRayCount e₀) (δ.loopFusionIndex e₀ hloop)
     (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) θ p
-
-/-- Candidate updated source constellation in the self-loop case,
-with an actual source RawStar at 0 and all unrelated old templates
-shifted intact to positive indices. -/
-def DiagramOver.loopCanonicalConstellation
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
-    RawConstellation σ :=
-  sourceIndicesWithFusedStar δ.raw (δ.loopCanonicalRawStar e₀ hloop θ)
-
-/-- Candidate contracted graph vertices remain source-labelled by
-existing stars after this canonical self-loop fusion. -/
-theorem DiagramOver.loopCanonical_vertexDefined
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (v : δ.diagram.presentation.graph.ContractedVertices e₀) :
-    Occurs (δ.loopCanonicalConstellation e₀ hloop θ)
-      (δ.shiftedContractionVertexLabel e₀ v) :=
-  δ.shiftedContractionVertexLabel_defined e₀
-    (δ.loopCanonicalRawStar e₀ hloop θ) v
 
 /-- **The fused star of a selected edge**: the two-star fusion for a non-loop,
 the one-star fusion for a self-loop. The contraction step puts it at index 0

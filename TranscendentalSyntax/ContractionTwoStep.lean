@@ -1,5 +1,6 @@
-import TranscendentalSyntax.NullaryPrincipalUnification
-import TranscendentalSyntax.ContractionStep
+import TranscendentalSyntax.FinitePrincipalMGUExistence
+import TranscendentalSyntax.ContractionIteration
+import TranscendentalSyntax.ContractionFreePorts
 
 /-!
 # Two genuine objective source contractions: a partial operational diamond
@@ -90,19 +91,6 @@ noncomputable def DiagramOver.TwoStepContraction.finalDiagram
     (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
     w.second
 
-/-- Two physical contractions remain inside the same objective,
-correct and ray-injective source fragment. In particular, the next
-step does not rely on arbitrary assumptions about the new graph. -/
-theorem DiagramOver.TwoStepContraction.final_ready
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
-    {h : δ.ContractionReady}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
-    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    w.finalDiagram.ContractionReady :=
-  w.middle_ready.contractEdge
-    (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first) w.second
-
 /-- The edge count decreases by exactly two **indexed** edges, even
 when the two underlying equations are textually the same. This is
 not the paper's equation-*set* cardinality. -/
@@ -151,26 +139,6 @@ noncomputable def DiagramOver.TwoStepContraction.freePortBijection
     (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
     w.second)
 
-/-- The two-step free-ray inventory has no loss and no duplication
-of original *occurrences*, irrespective of principal representative. -/
-theorem DiagramOver.TwoStepContraction.free_port_no_loss_no_duplication
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
-    {h : δ.ContractionReady}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
-    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    (∀ p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
-      w.freePortBijection.forward p = w.freePortBijection.forward q → p = q) ∧
-    (∀ q : {q : RayPort w.finalDiagram.diagram.presentation.graph //
-        FreePort w.finalDiagram q},
-      ∃ p, w.freePortBijection.forward p = q) := by
-  constructor
-  · intro p q hp
-    have hh := congrArg w.freePortBijection.backward hp
-    simpa only [w.freePortBijection.leftInv] using hh
-  · intro q
-    exact ⟨w.freePortBijection.backward q, w.freePortBijection.rightInv q⟩
-
 /-- Every ordered pair of distinct ORIGINAL edges gives a
 proof-carrying two-step path of actual source diagrams, provided
 single-equation principal unifiers exist in every finite scoped
@@ -214,27 +182,6 @@ noncomputable def DiagramOver.TwoStepContraction.crossOrderFreePortBijection
         FreePort w₁₀.finalDiagram q} :=
   w₀₁.freePortBijection.symm.trans w₁₀.freePortBijection
 
-/-- The cross-order bijection preserves the exact ORIGINAL occurrence
-used as provenance, not merely the same number of output positions. -/
-theorem DiagramOver.TwoStepContraction.crossOrder_original_provenance
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
-    {h : δ.ContractionReady}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
-    (hne : e₁ ≠ e₀)
-    (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
-    (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm)
-    (q : {q : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
-      FreePort w₀₁.finalDiagram q}) :
-    w₁₀.freePortBijection.backward
-      ((w₀₁.crossOrderFreePortBijection hne w₁₀).forward q) =
-      w₀₁.freePortBijection.backward q := by
-  change
-    w₁₀.freePortBijection.backward
-      (w₁₀.freePortBijection.forward (w₀₁.freePortBijection.backward q)) =
-      w₀₁.freePortBijection.backward q
-  exact w₁₀.freePortBijection.leftInv _
-
 /-- Under explicit scope-independent singleton MGU existence,
 both source-valid contraction paths are available for every two
 distinct original edge occurrences and preserve a bijective free
@@ -259,85 +206,5 @@ theorem DiagramOver.objectiveTwoOrders_exist
   obtain ⟨w₁₀⟩ :=
     DiagramOver.TwoStepContraction.exists_for_order δ h hMGU e₁ e₀ hne.symm
   exact ⟨w₀₁, w₁₀, ⟨w₀₁.crossOrderFreePortBijection hne w₁₀⟩⟩
-
-/-- In the genuinely nullary source fragment, the finite-scope
-single-equation MGU existence hypothesis is *discharged* by the
-checked nullary Robinson cases. Hence both physical routes exist
-without assuming a higher-level theorem about global MGUs. -/
-theorem DiagramOver.objectiveTwoOrders_exist_nullary
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
-    (h : δ.ContractionReady)
-    (hz : σ.Nullary)
-    (e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hne : e₁ ≠ e₀) :
-    ∃ w₀₁ : δ.TwoStepContraction h e₀ e₁ hne,
-      ∃ w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm,
-        Nonempty (IndexBijection
-          {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
-            FreePort w₀₁.finalDiagram p}
-          {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
-            FreePort w₁₀.finalDiagram q}) := by
-  exact δ.objectiveTwoOrders_exist h
-    (fun n => ScopedEquation.singleMGUExists_of_nullary
-      (V := Fin n) hz)
-    e₀ e₁ hne
-
-/-!
-### The two steps as one-step contractions
-
-A two-step contraction is two composed `ContractionStep`s. Its middle and
-final diagrams are, by definition, the results of these steps, and its
-free-port bijection is the composition of theirs.
--/
-
-/-- The first step, as a one-step contraction of the original diagram. -/
-def DiagramOver.TwoStepContraction.firstStep
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
-    {h : δ.ContractionReady}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
-    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    δ.ContractionStep :=
-  ⟨h, e₀, w.first⟩
-
-/-- The second step, as a one-step contraction of the middle diagram at
-the survivor of the second selected edge. -/
-noncomputable def DiagramOver.TwoStepContraction.secondStep
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
-    {h : δ.ContractionReady}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
-    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    w.middle.ContractionStep :=
-  ⟨w.middle_ready, δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first, w.second⟩
-
-theorem DiagramOver.TwoStepContraction.firstStep_target
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
-    {h : δ.ContractionReady}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
-    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    w.firstStep.target = w.middle :=
-  rfl
-
-theorem DiagramOver.TwoStepContraction.secondStep_target
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
-    {h : δ.ContractionReady}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
-    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    w.secondStep.target = w.finalDiagram :=
-  rfl
-
-/-- The two-step free-port bijection is the composition of the steps'. -/
-theorem DiagramOver.TwoStepContraction.freePortBijection_eq_trans
-    {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
-    {h : δ.ContractionReady}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
-    {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    w.freePortBijection = w.firstStep.freePortBijection.trans w.secondStep.freePortBijection :=
-  rfl
 
 end TranscendentalSyntax.SourceStellar

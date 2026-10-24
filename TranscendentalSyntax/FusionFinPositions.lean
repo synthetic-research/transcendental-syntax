@@ -1,4 +1,5 @@
 import TranscendentalSyntax.FusionPositions
+import TranscendentalSyntax.Indexing
 
 /-!
 # Canonical finite numbering of source star positions
