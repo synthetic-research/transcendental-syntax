@@ -1,5 +1,7 @@
 # Study continuation: repeated star occurrences and descent of free-ray identity
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 19 October 2026 — source-first research for PR #26.
 
 ## 1. Exact source anchors and what they do **not** determine

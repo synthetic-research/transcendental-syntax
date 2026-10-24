@@ -4,9 +4,9 @@
 
 ## 0. Exact source and claim boundary
 
-The thesis **Appendix B.1.1–B.1.3 and B.2.1–B.2.3** (original uploaded 2026 HAL v2 PDF, PDF pp. **396–400**) introduces a general signature with an arbitrary symbol-compatibility relation but **explicitly specialises the appendix** to \`f ~ g\` iff \`f=g\` in §B.1.3. §B.1.9 defines a solution by **literal syntactic equality after applying the substitution**. §B.2.1 lists *Clear, Open, Orient, Replace*. The familiar unification algorithm correctness theorem of §B.2.3 is stated and cited there in that ordinary-equality setting.
+The thesis **Appendix B.1.1–B.1.3 and B.2.1–B.2.3** (original uploaded 2026 HAL v2 PDF, PDF pp. **396–400**) introduces a general signature with an arbitrary symbol-compatibility relation but **explicitly specialises the appendix** to `f ~ g` iff `f=g` in §B.1.3. §B.1.9 defines a solution by **literal syntactic equality after applying the substitution**. §B.2.1 lists *Clear, Open, Orient, Replace*. The familiar unification algorithm correctness theorem of §B.2.3 is stated and cited there in that ordinary-equality setting.
 
-The thesis's **§48.2** (PDF p. 229) chooses a different, polarised compatibility: two symbols of the same neutral base match only if they are **both neutral** or **oppositely signed**. The precise way to extend all of Appendix B.1.9/B.2.1/B.2.3 to that new relation is **not automatically supplied** by the ordinary-equality result. §49.7 (PDF p. 234) invokes compatible-symbol α-unification, §49.27/§49.34 (pp. 239, 243) use **colour-erased** underlying equations, and §49.50 (p. 246) provides the test output \`[+g(X)]\` from a subjective one-edge interaction.
+The thesis's **§48.2** (PDF p. 229) chooses a different, polarised compatibility: two symbols of the same neutral base match only if they are **both neutral** or **oppositely signed**. The precise way to extend all of Appendix B.1.9/B.2.1/B.2.3 to that new relation is **not automatically supplied** by the ordinary-equality result. §49.7 (PDF p. 234) invokes compatible-symbol α-unification, §49.27/§49.34 (pp. 239, 243) use **colour-erased** underlying equations, and §49.50 (p. 246) provides the test output `[+g(X)]` from a subjective one-edge interaction.
 
 The 2022 Eng–Seiller paper [arXiv:2207.08465v1](https://arxiv.org/pdf/2207.08465), Definition 2.11 (PDF p. 11) and Definitions 2.21–2.23 (PDF pp. 14–15), similarly distinguishes **opposite-normalised** link duality from **erased** diagram unification; its worked scope explicitly uses only prefix-coloured rays. That paper's mathematical results are **not** being refuted here.
 
@@ -14,7 +14,7 @@ The 2022 Eng–Seiller paper [arXiv:2207.08465v1](https://arxiv.org/pdf/2207.084
 
 ## 1. Three explicit candidate satisfaction relations
 
-Assume a first-order term grammar with variables \`X,Y,...\`, neutral symbols \`f,g,a,...\` and symbols \`+f,-f\` over each neutral base. Write \(\sim\) for §48.2 polarised symbol compatibility; in the finite examples below \`a,+a,-a\` are **distinct nullary symbols** of the same underlying base. Assume arities match whenever the corresponding symbols are compared.
+Assume a first-order term grammar with variables `X,Y,...`, neutral symbols `f,g,a,...` and symbols `+f,-f` over each neutral base. Write \(\sim\) for §48.2 polarised symbol compatibility; in the finite examples below `a,+a,-a` are **distinct nullary symbols** of the same underlying base. Assume arities match whenever the corresponding symbols are compared.
 
 Given a substitution \(\theta\), consider:
 
@@ -43,7 +43,7 @@ We transcribe only the relevant shape of thesis **§B.2.1**; \(\sqcup\) denotes 
 \end{array}
 \]
 
-The source writes an awkward side condition for *Orient* (printed \`t ∉ vars(t)\`); we do **not** silently substitute a standard occurs check. Our argument about *Orient* uses only the symmetry of a single equation and remains valid **wherever the printed rule is applicable**.
+The source writes an awkward side condition for *Orient* (printed `t ∉ vars(t)`); we do **not** silently substitute a standard occurs check. Our argument about *Orient* uses only the symmetry of a single equation and remains valid **wherever the printed rule is applicable**.
 
 ### The result (individual rule semantics, not an assertion of global algorithm completeness)
 
@@ -109,7 +109,7 @@ For erased equality, the images \(\{E(\theta X),E(\theta t)\}\) obey ordinary sy
 
 ### 2.5 Erasure supports rule soundness but not automatic algorithm completeness
 
-Erased satisfaction equates neutral \`a\` and polarised \`+a\` because \(E(+a)=E(a)=a\). Consider
+Erased satisfaction equates neutral `a` and polarised `+a` because \(E(+a)=E(a)=a\). Consider
 
 \[
 Q=\{+a\stackrel?=a\}.
@@ -174,7 +174,7 @@ The source example \([-f(+g(X))]+[Y,+f(Y)]\mapsto[+g(X)]\) is reproduced by exte
 \text{erased actualisation/observation}.
 \]
 
-The next *source-first* task is to determine whether the published generalised \`solution\` notation is meant operationally (successful Open/Clear/Orient/Replace reduction), as a compatible-head relation, or as a different directed equality-like judgment. **Do not silently substitute one of these candidate relations into the published §49 theorem.** Once that is settled, formulate a new lemma connecting the selected substitution to the final residual and its observational meaning.
+The next *source-first* task is to determine whether the published generalised `solution` notation is meant operationally (successful Open/Clear/Orient/Replace reduction), as a compatible-head relation, or as a different directed equality-like judgment. **Do not silently substitute one of these candidate relations into the published §49 theorem.** Once that is settled, formulate a new lemma connecting the selected substitution to the final residual and its observational meaning.
 
 ## References
 

@@ -1,5 +1,7 @@
 # Equation-order coherence is not execution confluence
 
+> **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 19 October 2026 · [Issue #58, Gate B0](https://github.com/synthetic-research/transcendental-syntax/issues/58) · source-level calibration toward Eng–Seiller 2022 §3.
 
 ## Mathematical target

@@ -34,7 +34,7 @@ Eng §49.10 only permits dependency edges between dual **polarised** source rays
 \boxed{\neg\operatorname{Dual}_C(X,-g(X))\quad\text{for every }C}.
 \]
 
-After the first fusion exposes \(+g(X)\), the newly generated ray **is** alpha-dual to the intermediate \(-g(+g(X))\), as already established in [SpaceToSpacePair.lean](../Calibration/SpaceToSpacePair.lean). The contrast has now been encoded in [SpaceToSpaceCandidate.lean](../Experiments/SpaceToSpaceCandidate.lean) as \`original_g_link_not_admissible\` (uniform in \(C\)) versus \`exposed_g_link_is_matchable\` (the intermediate instance). Check the corresponding CI result before describing those declarations as compiled.
+After the first fusion exposes \(+g(X)\), the newly generated ray **is** alpha-dual to the intermediate \(-g(+g(X))\), as already established in [SpaceToSpacePair.lean](../Calibration/SpaceToSpacePair.lean). The contrast has now been encoded in [SpaceToSpaceCandidate.lean](../Experiments/SpaceToSpaceCandidate.lean) as `original_g_link_not_admissible` (uniform in \(C\)) versus `exposed_g_link_is_matchable` (the intermediate instance). Check the corresponding CI result before describing those declarations as compiled.
 
 **Consequence:** Freshening two copies of the reference \([-f(+g(X))]\) template may eliminate the **reused f-port** problem described in §2, but **it does NOT make the new g-edge into a legal link in any diagram over the unchanged original reference constellation \(\Phi\)**. That g-edge is *created by previous substitution* and is available only in an **evolved constellation / repeated or dynamic execution**. This is precisely the phenomenon Eng discusses in §§49.50–49.53 and 51.17–51.18.
 
@@ -54,11 +54,11 @@ The *proposal*, not a quote from Eng, operates on two **distinct indexed interac
 4. a principal solution of the one-edge argument equation in **independently scoped** variable supplies \((p,x)\) and \((q,y)\);
 5. a residual star consisting of exactly the **nonconsumed** ray occurrences, with the solution applied and a declared occurrence/provenance interpretation.
 
-This does NOT yet define a general inference rule: the key unresolved question is whether the candidate equation in (3) implements the source's intended coloured \`solution\`. The rule is an **explicitly constrained mathematical test**, not asserted to be well-defined on arbitrary subjective constellations or on α-quotients.
+This does NOT yet define a general inference rule: the key unresolved question is whether the candidate equation in (3) implements the source's intended coloured `solution`. The rule is an **explicitly constrained mathematical test**, not asserted to be well-defined on arbitrary subjective constellations or on α-quotients.
 
 ### Instance on §51.18
 
-Take \(P=[+g(X_P)]\) and \(Q=[-g(+g(X_Q)),a]\), where \(X_P,X_Q\) are **different occurrence-scoped variables**. One candidate way to match the selected outer \(+g\) / \(-g\) heads is to use Appendix B's compatible-head \`Open\` idea, asking for ordinary syntactic equality of the remaining arguments:
+Take \(P=[+g(X_P)]\) and \(Q=[-g(+g(X_Q)),a]\), where \(X_P,X_Q\) are **different occurrence-scoped variables**. One candidate way to match the selected outer \(+g\) / \(-g\) heads is to use Appendix B's compatible-head `Open` idea, asking for ordinary syntactic equality of the remaining arguments:
 
 \[
 X_P\stackrel?=+g(X_Q).
@@ -80,10 +80,10 @@ Removing the selected ray of the one-ray \(P\) and the first ray of two-ray \(Q\
 
 Since \(a\) is a ground term, **every** substitution \(\eta\) (including a different source-normalised orientation) satisfies \(\eta(a)=a\). The local *output* is therefore insensitive to the polarity-orientation ambiguity that obstructed the earlier [+g(X)] versus [g(X)] example. This does **not** make the chosen coloured witness source-canonical.
 
-The companion Lean file [\`SpaceToSpaceCandidate.lean\`](../Experiments/SpaceToSpaceCandidate.lean) encodes:
+The companion Lean file [`SpaceToSpaceCandidate.lean`](../Experiments/SpaceToSpaceCandidate.lean) encodes:
 - two distinct indexed intermediate star **occurrences** with different ray positions;
 - the candidate **scoped** argument equation \(X_P=+g(X_Q)\);
-- a **principal unifier** in the existing \`ScopedEquation.PrincipalUnifier\` interface and its universal factorisation;
+- a **principal unifier** in the existing `ScopedEquation.PrincipalUnifier` interface and its universal factorisation;
 - substitution invariance of the free ground ray and the indexed one-ray output \([a]\).
 
 **CI status:** the file is claimed Lean-checked only after the current PR's corresponding build succeeds. This is *not* a mechanised §51.9 executor, graph contraction, or theorem that the proposed transition preserves actualisation.
@@ -130,7 +130,7 @@ No equivalence of the three general predicates is asserted here; the earlier [fo
 ## 4. Exact proof obligations for the next study
 
 1. **Freshness/gluing gate:** Construct each initial partial source diagram represented by \(P\) and \(Q\) with distinct occurrence IDs. Then explicitly construct a **NEXT-STAGE** graph/constellation where the newly polarised g-ray is available and an interaction-space g-edge may be added; test local incidence injectivity, connectivity and equations there, not in the unchanged source graph. In parallel, show that identifying the two original f-port occurrences fails incidence injectivity. A raw \([a]\) result does **not** certify either.
-2. **Semantic matching gate:** Compare the stage candidate \(X_P=+g(X_Q)\) with the source's §49.30 generalized-coloured \`solution\`, the opposite-normalised unifier \(X_P=-g(X_Q)\) in the 2022 definition, and the erased equation \(X_P=g(X_Q)\) of §49.27. Although all three leave \(a\) unchanged, they are *different substitutions* and may affect any other surviving ray.
+2. **Semantic matching gate:** Compare the stage candidate \(X_P=+g(X_Q)\) with the source's §49.30 generalized-coloured `solution`, the opposite-normalised unifier \(X_P=-g(X_Q)\) in the 2022 definition, and the erased equation \(X_P=g(X_Q)\) of §49.27. Although all three leave \(a\) unchanged, they are *different substitutions* and may affect any other surviving ray.
 3. **Trace adequacy gate:** Define when two extension traces describe one diagram up to source-equivalence, preserving **occurrence multiplicities** and avoiding repeated consumption of a port. The published §51.15 proof relies on §§49.36 and 49.38, whose source fidelity is already open; do not use it circularly as an independent justification.
 4. **Execution control gate:** Do not assume the enlarged rule terminates or is confluent. Source §§51.19–51.20 and Girard II caution against that leap; assess only stated finite traces first.
 

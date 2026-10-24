@@ -136,7 +136,7 @@ Thus the **bare associative-product + unary real measurement** assumptions of Ga
 
 ## 6. Exact finite checks, independent of an unverified source theorem
 
-Companion: [\`scripts/symbolic_forest_constraint_microcheck.py\`](../scripts/symbolic_forest_constraint_microcheck.py), Python standard library only, with first-order terms, occurs-check MGUs, star-local scopes, a **direct flat source-graph oracle** independently implemented from the symbolic composition algorithm, exact source guard, historical original-port inventory, pending equations, and final observation.
+Companion: [`scripts/symbolic_forest_constraint_microcheck.py`](../scripts/symbolic_forest_constraint_microcheck.py), Python standard library only, with first-order terms, occurs-check MGUs, star-local scopes, a **direct flat source-graph oracle** independently implemented from the symbolic composition algorithm, exact source guard, historical original-port inventory, pending equations, and final observation.
 
 **Executed and passed locally (not Lean):**
 
