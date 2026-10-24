@@ -3,7 +3,6 @@ import TranscendentalSyntax.ContractionCarrierFreeRays
 import TranscendentalSyntax.CanonicalPortDecoder
 import TranscendentalSyntax.ContractionGraph
 import TranscendentalSyntax.ContractionConstellation
-import TranscendentalSyntax.ScopedUnifierReification
 import TranscendentalSyntax.FusionCanonical
 
 /-!
@@ -15,8 +14,8 @@ free rays survive, and no new free ray appears.
 
 This module merges `Paper2022FusedFreePort`, `Paper2022UntouchedFreePorts`, `ContractionFreePorts` (batch 3 of the
 ownership blueprint, #82) and `Paper2022FusedFreeActualisation` (batch 4,
-#123). Their module docstrings follow as sections, and their declarations are
-unchanged.
+#123). Their module docstrings follow as sections, and the merge left their
+declarations unchanged.
 -/
 
 /-!
@@ -32,40 +31,15 @@ one genuine, position-traced ray of that actual new source star.
 
 The result holds for any selected substitution, and specializes to
 the principal selected-edge substitution in the objective fragment.
-It is intentionally NOT yet an equality of global principal
-actualisations (Lemma 2.24), because that additionally requires
-transporting a principal remainder solution across the NEW
-occurrence-variable scopes and preserving all free-ray indices.
+It is not by itself the preservation of actualisation (thesis §49.37):
+that is `contractEdge_actualisation_instances` (`ContractionActualisation`),
+which compares principal solutions before and after the step, across the
+NEW occurrence-variable scopes, along `contractEdgeFreePortBijection`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-
-/-- A real source ray of the nondeleting 2022 Φ+φ at the freshly
-allocated fused source-star index zero. In particular, it is NOT a
-ray of the artificial occurrence-expanded constellation. -/
-def DiagramOver.fusedStarIndexedRay
-    (δ : DiagramOver Ψ A)
-    (fused : RawStar σ)
-    (j : Fin fused.1) :
-    IndexedRay (δ.withFusedStar fused) 0 where
-  count := fused.1
-  star := fused.2
-  found := rfl
-  index := j
-
-@[simp] theorem DiagramOver.fusedStarIndexedRay_value
-    (δ : DiagramOver Ψ A)
-    (fused : RawStar σ)
-    (j : Fin fused.1) :
-    (δ.fusedStarIndexedRay fused j).value = fused.2 j := rfl
-
-@[simp] theorem DiagramOver.fusedStarIndexedRay_position
-    (δ : DiagramOver Ψ A)
-    (fused : RawStar σ)
-    (j : Fin fused.1) :
-    (δ.fusedStarIndexedRay fused j).index.val = j.val := rfl
 
 /-- Every old free occurrence at an endpoint of the selected edge is
 present in the actual new fused star's Fin-indexed ray inventory,
@@ -157,61 +131,6 @@ theorem DiagramOver.fusedFreeRay_selectedPrincipal
     (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
     u.substitution p hv
 
-
-/-- The principal selected-edge MGU followed by a principal solution
-of the remaining OLD-scoped equation family commutes with evaluating
-each actual indexed free ray of the 2022 fused source star.
-
-This is an exact **fully coloured, source-Nat-variable** instance
-identity at a unique old-port-decoded position. It uses the existing
-verified source reification of substitutions and the original
-principal equation-family fusion theorem.
-
-Important: the composed substitution is expressed in the ORIGINAL
-diagram's collision-free variable scope. This does not establish
-that it is a principal solution for the newly constructed residual
-diagram's different occurrence scopes. -/
-theorem DiagramOver.fusedFreeRay_afterEquationFusion
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (r : ScopedEquation.PrincipalFamilySolution
-      (ScopedEquation.fusionRemainder
-        (fun e => δ.underlyingEquation e) e₀ u))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
-      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
-    let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
-    ∃ j : Fin (δ.fusedRawStar e₀ u.substitution).1,
-      δ.canonicalPortDecode e₀
-        (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
-        ⟨(δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
-          (.inr ()), j.val⟩ = some p.val ∧
-      Term.subst (ScopedTerm.sourceSubstitution code r.substitution)
-        (δ.fusedStarIndexedRay
-          (δ.fusedRawStar e₀ u.substitution) j).value =
-        ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
-            δ e₀ u r).actualisation p).toSource code := by
-  classical
-  let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
-  obtain ⟨j, hdecode, hvalue⟩ :=
-    δ.fusedFreeRay_selectedPrincipal e₀ u p hv
-  refine ⟨j, hdecode, ?_⟩
-  calc
-    Term.subst (ScopedTerm.sourceSubstitution code r.substitution)
-        (δ.fusedStarIndexedRay
-          (δ.fusedRawStar e₀ u.substitution) j).value =
-      Term.subst (ScopedTerm.sourceSubstitution code r.substitution)
-        ((ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource code) := by
-          rw [hvalue]
-    _ = (ScopedTerm.subst r.substitution
-          (ScopedTerm.subst u.substitution (δ.freeRayTerm p))).toSource code :=
-      (ScopedTerm.toSource_subst code r.substitution
-        (ScopedTerm.subst u.substitution (δ.freeRayTerm p))).symm
-    _ = ((DiagramOver.PrincipalProblemSolution.afterEquationFusion
-          δ e₀ u r).actualisation p).toSource code := by
-      rw [DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
-        δ e₀ u r p]
 
 end TranscendentalSyntax.SourceStellar
 
@@ -338,8 +257,9 @@ The port decodes to exactly that old occurrence and its value
 implements the selected MGU's first actualisation stage.
 
 This does not assert a global principal solution of the new diagram,
-or free-ray coverage at untouched vertices: those are separate steps
-before the full published actualisation Lemma 2.24. -/
+or free-ray coverage at untouched vertices. The untouched case is
+`contractEdge_untouchedFreeRay_is_free`, and the preservation of
+actualisation (thesis §49.37) is `contractEdge_actualisation_instances`. -/
 theorem DiagramOver.contractEdge_fusedFreeRay_is_free
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -415,8 +335,9 @@ substitution applied at the retained raw template), at the SAME
 finite position. It is genuinely FREE in the new diagram.
 
 This is not an equality of original and new *scoped* actualisations:
-the new vertex has a different scope, and the principal global
-residual unifier is not yet constructed. -/
+the new vertex has a different scope. `contractEdge_actualisation_instances`
+(`ContractionActualisation`) relates the actualisations, given principal
+solutions before and after the step. -/
 theorem DiagramOver.contractEdge_untouchedFreeRay_is_free
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -499,8 +420,9 @@ of the exact #48 2022 Φ+φ source diagram.
 
 The decoder preserves original OCCURRENCE identity, not merely
 (source-template-label,position), so this does not collapse repeated
-templates. This is a surjective-in-the-reverse-direction relation:
-new free occurrences are not yet proven to have no extras. -/
+templates. The converse, that every new free occurrence decodes to an
+original one, is `contractEdge_newFree_decodes_oldFree`; together they
+give `contractEdgeFreePortBijection`. -/
 theorem DiagramOver.contractEdge_original_free_rays_survive
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
@@ -558,7 +480,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-- Every genuinely FREE occurrence of #48's exact paper-style
 nondeleting Φ+φ residual decodes to an originally FREE occurrence.
-This is the converse of all_original_free_rays_survive.
+This is the converse of `contractEdge_original_free_rays_survive`.
 
 No extra post-fusion solvability or principal-equation solution
 hypothesis occurs; only the original objective fragment's premises

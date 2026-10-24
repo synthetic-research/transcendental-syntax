@@ -12,9 +12,8 @@ ES2022 Def 2.22 lands a contraction step in the nondeleting Φ+φ: the fused
 star at index 0, the old templates at `i + 1`. `contractEdge` builds that
 diagram as a `ResidualEdgeRealisation`:
 - at an untouched end, the ray is the old template ray at its old position;
-- at the fused end, it is the fused star's ray for the old port, taken from
-  `ContractionFusedRays` (index 0 holds the same raw star in Φ+φ and in the
-  occurrence-expanded constellation);
+- at the fused end, it is the fused star's ray for the old port, at index 0
+  of Φ+φ (`fusedStarIndexedRay`, `ContractionFusedRays`);
 - `Dual` is reflected (`SourceDualDescent.dual_of_subst`) from the
   θ-substituted old rays. Those are dual by the objective fragment, the
   plainness of the principal unifier, and one common solution of the
@@ -30,10 +29,17 @@ not a verified implementation of thesis §§49.33–49.38:
   (`IΦ′ := IΦ − {i, i′}`), which can strand other occurrences of them
   (§49.18). Keeping the templates is a choice between the two formulations,
   and no equivalence with the deleting update is claimed;
-- a self-loop consumes two distinct rays of its one star, a formal reading
-  of the thesis's incident-edge notation (§§49.16, 49.18);
-- free rays are counted per diagram occurrence (ES2022 Notation 2.18), not by
-  the ambient degree that thesis §49.21 prints.
+- a self-loop's two ends are two distinct rays of its one star, a formal
+  reading of the thesis's incident-edge notation (§§49.16, 49.18). ES2022
+  Def 2.22 has no separate case for a self-loop, and read literally it fuses
+  two copies of the star. The step follows thesis §49.33's clause for
+  `v = v′` instead: the star loses the two linked rays and θ is applied to
+  the others. The result goes to index 0 of Φ+φ, not in place, so the step
+  combines ES2022 Def 2.22's target constellation with the thesis's loop
+  clause;
+- free rays are counted per diagram occurrence, as in ES2020 Notation 19.
+  ES2022 Notation 2.18 indexes them by template (`IdRays(δ)`, Def 2.16), and
+  thesis §49.21 prints them by their ambient degree.
 
 Until #104 the step was built through an occurrence-expanded residual
 diagram, then relabelled into Φ+φ. #98 built it directly and proved the two
@@ -250,15 +256,9 @@ theorem DiagramOver.fusedEndRay_exists
   let old := (indices.edge.forward e).val
   let p := δ.portAtEdgeSide old side
   by_cases hloop : g.source e₀ = g.target e₀
-  · have hstar :
-        (δ.withFusedStar (δ.fusedRawStar e₀ θ))
-          (δ.shiftedContractionVertexLabel e₀ (.inr ())) =
-        (δ.occurrenceExpandedConstellation θ
-          (δ.loopCanonicalRawStar e₀ hloop θ)) 0 := by
-      have hF : δ.fusedRawStar e₀ θ =
-          δ.loopCanonicalRawStar e₀ hloop θ := dite_eq_left hloop
-      rw [hF]
-      rfl
+  · have hF : δ.fusedRawStar e₀ θ = δ.loopCanonicalRawStar e₀ hloop θ :=
+      dite_eq_left hloop
+    rw [hF]
     have hs : p.vertex = g.source e₀ := by
       rcases hv with h | h
       · exact h
@@ -266,30 +266,26 @@ theorem DiagramOver.fusedEndRay_exists
     have hp := δ.retainedEndpoint_is_loopSurvivor hi e₀ hloop
       (indices.edge.forward e) side hs
     obtain ⟨q, hq⟩ := δ.loopLocalSurvivor_has_position e₀ hloop p hp
-    refine ⟨(δ.loopCanonicalIndexedRay e₀ hloop θ q).relocateByRawStar hstar,
-      ?_, ?_⟩
-    · change (δ.loopCanonicalIndexedRay e₀ hloop θ q).value = _
-      rw [δ.loopCanonicalIndexedRay_value]
+    refine ⟨δ.fusedStarIndexedRay (δ.loopCanonicalRawStar e₀ hloop θ)
+      ((δ.loopFusionIndex e₀ hloop).backward q), ?_, ?_⟩
+    · change (δ.loopCanonicalRawStar e₀ hloop θ).2
+          ((δ.loopFusionIndex e₀ hloop).backward q) = _
+      rw [δ.loopCanonicalRawStar_ray]
       unfold DiagramOver.substitutedEdgeSide
       rw [δ.loopFusedRay_matches_oldEdgeEnd e₀ hloop θ q old side hq]
     · exact (δ.canonicalPortDecode_loopFusion e₀ indices hloop q).trans
         (congrArg some hq)
-  · have hstar :
-        (δ.withFusedStar (δ.fusedRawStar e₀ θ))
-          (δ.shiftedContractionVertexLabel e₀ (.inr ())) =
-        (δ.occurrenceExpandedConstellation θ
-          (δ.nonloopCanonicalRawStar e₀ θ)) 0 := by
-      have hF : δ.fusedRawStar e₀ θ =
-          δ.nonloopCanonicalRawStar e₀ θ := dite_eq_right hloop
-      rw [hF]
-      rfl
+  · have hF : δ.fusedRawStar e₀ θ = δ.nonloopCanonicalRawStar e₀ θ :=
+      dite_eq_right hloop
+    rw [hF]
     have hp := δ.retainedEndpoint_is_nonloopSurvivor hi e₀ hloop
       (indices.edge.forward e) side hv
     obtain ⟨q, hq⟩ := δ.localSurvivor_has_position e₀ p hp
-    refine ⟨(δ.nonloopCanonicalIndexedRay e₀ θ q).relocateByRawStar hstar,
-      ?_, ?_⟩
-    · change (δ.nonloopCanonicalIndexedRay e₀ θ q).value = _
-      rw [δ.nonloopCanonicalIndexedRay_value]
+    refine ⟨δ.fusedStarIndexedRay (δ.nonloopCanonicalRawStar e₀ θ)
+      ((δ.nonloopFusionIndex e₀).backward q), ?_, ?_⟩
+    · change (δ.nonloopCanonicalRawStar e₀ θ).2
+          ((δ.nonloopFusionIndex e₀).backward q) = _
+      rw [δ.nonloopCanonicalRawStar_ray]
       unfold DiagramOver.substitutedEdgeSide
       rw [δ.fusedStarRay_matches_oldEdgeEnd e₀ θ q old side hq]
     · exact (δ.canonicalPortDecode_nonloopFusion e₀ indices hloop q).trans
@@ -488,10 +484,11 @@ noncomputable def DiagramOver.contractEdgePresentedDiagram
         (δ.fusedRawStar e₀ u.substitution)) A :=
   (δ.contractEdgeRealisation hi ho hc e₀ u).toPresentedDiagram hi
 
-/-- **One contraction step** (ES2022 Def 2.22, nondeleting): the diagram
-over Φ+φ obtained by contracting edge `e₀` of a ray-injective, objective,
-correct diagram with the principal unifier `u`. It is not the thesis's
-deleting update (§49.33); the module docstring states the source scope. -/
+/-- **One contraction step**: the diagram over ES2022 Def 2.22's nondeleting
+Φ+φ obtained by contracting edge `e₀` of a ray-injective, objective, correct
+diagram with the principal unifier `u`, using thesis §49.33's clause when
+`e₀` is a self-loop. It is not the thesis's deleting update (§49.33); the
+module docstring states the source scope. -/
 noncomputable def DiagramOver.contractEdge
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)

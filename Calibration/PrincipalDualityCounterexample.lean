@@ -1,6 +1,7 @@
 import TranscendentalSyntax.DiagramCorrectness
 import TranscendentalSyntax.DiagramAdmissibility
 import TranscendentalSyntax.FusionCanonical
+import TranscendentalSyntax.PrincipalUnification
 
 /-!
 # Principal equation unification does not automatically preserve Dual

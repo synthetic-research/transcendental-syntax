@@ -1,4 +1,5 @@
 import TranscendentalSyntax.FusionCanonical
+import TranscendentalSyntax.ContractionGraph
 
 /-!
 # Decode genuine canonical source-ray POSITIONS back into old occurrence ports

@@ -777,17 +777,17 @@ These are all 36 public declarations whose fully qualified names changed in #87,
 | `DiagramOver.ObjectiveTwoStep` | `DiagramOver.TwoStepContraction` |
 | `DiagramOver.ObjectiveTwoStep.ExternalGroundJointRealisable` | `DiagramOver.TwoStepContraction.ExternalGroundJointRealisable` |
 | `DiagramOver.ObjectiveTwoStep.crossOrderFreePortIso` | `DiagramOver.TwoStepContraction.crossOrderFreePortBijection` |
-| `DiagramOver.ObjectiveTwoStep.crossOrder_original_provenance` | `DiagramOver.TwoStepContraction.crossOrder_original_provenance` |
+| `DiagramOver.ObjectiveTwoStep.crossOrder_original_provenance` | `DiagramOver.TwoStepContraction.crossOrder_original_provenance` (removed in #264) |
 | `DiagramOver.ObjectiveTwoStep.exists_for_order` | `DiagramOver.TwoStepContraction.exists_for_order` |
 | `DiagramOver.ObjectiveTwoStep.externalGround_crossOrder_iff` | `DiagramOver.TwoStepContraction.externalGround_crossOrder_iff` |
 | `DiagramOver.ObjectiveTwoStep.externalGround_forced` | `DiagramOver.TwoStepContraction.externalGround_forced` |
 | `DiagramOver.ObjectiveTwoStep.externalGround_iff_original` | `DiagramOver.TwoStepContraction.externalGround_iff_original` |
 | `DiagramOver.ObjectiveTwoStep.finalDiagram` | `DiagramOver.TwoStepContraction.finalDiagram` |
 | `DiagramOver.ObjectiveTwoStep.final_edgeCount` | `DiagramOver.TwoStepContraction.final_edgeCount` |
-| `DiagramOver.ObjectiveTwoStep.final_ready` | `DiagramOver.TwoStepContraction.final_ready` |
+| `DiagramOver.ObjectiveTwoStep.final_ready` | `DiagramOver.TwoStepContraction.final_ready` (removed in #264) |
 | `DiagramOver.ObjectiveTwoStep.first` | `DiagramOver.TwoStepContraction.first` |
 | `DiagramOver.ObjectiveTwoStep.freePortIso` | `DiagramOver.TwoStepContraction.freePortBijection` |
-| `DiagramOver.ObjectiveTwoStep.free_port_no_loss_no_duplication` | `DiagramOver.TwoStepContraction.free_port_no_loss_no_duplication` |
+| `DiagramOver.ObjectiveTwoStep.free_port_no_loss_no_duplication` | `DiagramOver.TwoStepContraction.free_port_no_loss_no_duplication` (removed in #264) |
 | `DiagramOver.ObjectiveTwoStep.ground_actualisation_cross_order` | `DiagramOver.TwoStepContraction.ground_actualisation_cross_order` |
 | `DiagramOver.ObjectiveTwoStep.ground_free_value` | `DiagramOver.TwoStepContraction.ground_free_value` |
 | `DiagramOver.ObjectiveTwoStep.middle` | `DiagramOver.TwoStepContraction.middle` |
@@ -802,7 +802,7 @@ These are all 36 public declarations whose fully qualified names changed in #87,
 | `DiagramOver.objectivePaper2022Residual_edgeCount` | `DiagramOver.contractEdge_edgeCount` |
 | `DiagramOver.objectivePaper2022Residual_edgeCount_lt` | `DiagramOver.contractEdge_edgeCount_lt` |
 | `DiagramOver.paper2022FusionRaw` | `DiagramOver.withFusedStar` |
-| `DiagramOver.paper2022FusionRaw_embeds` | `DiagramOver.withFusedStar_embeds` |
+| `DiagramOver.paper2022FusionRaw_embeds` | `DiagramOver.withFusedStar_embeds` (removed in #264) |
 | `DiagramOver.paper2022RealFreePortIso` | `DiagramOver.contractEdgeFreePortBijection` |
 
 A branch written against the old names can be updated mechanically:
@@ -852,7 +852,7 @@ structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
   - the objective fragment of ES2022 p. 9.
 
   The result lies in ES2022's nondeleting Φ+φ, and the docstrings say so.
-- **Two steps compose.** `DiagramOver.TwoStepContraction` (formerly `ObjectiveTwoStep`) holds two unifiers. Since #90 it also exposes them as two `ContractionStep`s, `firstStep` and `secondStep`. By definition, its middle and final diagrams are their results and its free-port bijection is their composition (`firstStep_target`, `secondStep_target`, `freePortBijection_eq_trans`).
+- **Two steps compose.** `DiagramOver.TwoStepContraction` (formerly `ObjectiveTwoStep`) holds two unifiers. #90 also exposed them as two `ContractionStep`s, `firstStep` and `secondStep`, whose results were by definition its middle and final diagrams, and whose free-port bijections composed to its own (`firstStep_target`, `secondStep_target`, `freePortBijection_eq_trans`). #264 removed that view, which nothing used: `ContractionStage.Reaches` (`ContractionSequence`) composes any number of steps.
 - **No path type yet.** The induction to zero edges can recurse on the edge count, using `target_edgeCount_lt`.
 
 ### Batch 3: consolidation (#82 P2)
@@ -926,7 +926,7 @@ A dependency check showed that the direct step used nothing from `PrefixResidual
 #104 retired the residual diagram, which left 47 declarations named after the edition (`paper2022…`) or after the retired residual (`canonicalResidual…`). The review of #123 classified them by meaning, not by name, and a public name that loses a source distinction is rejected even if Lean typechecks:
 - **(A) Historical prefixes on the step's own results** take the step's vocabulary, for example `contractEdge_endPort_decodes`, and `fusedRawStar` for the fused star. `contractEdge` is ES2022's nondeleting step and `thesisContractEdge` the thesis's update, so the names keep that distinction.
 - **(B) Names that carry a source contrast** get descriptive names:
-  - the comparison map from the nondeleting Φ+φ into the occurrence-expanded inventory becomes `nondeletingToExpanded…`;
+  - the comparison map from the nondeleting Φ+φ into the occurrence-expanded inventory becomes `nondeletingToExpanded…` (removed in #264);
   - the ray in Φ+φ's retained-template summand, and the obstructions about it, become `retainedTemplate…`.
 
   #45's criterion, `DiagramOver.Paper2022UntouchedStable` and `DiagramOver.paper2022_rawStarAgreement_iff`, keeps its names, because the edition is its content.
@@ -972,16 +972,16 @@ Names are relative to `TranscendentalSyntax.SourceStellar`.
 | --- | --- |
 | `DiagramOver.canonicalResidualRawStar` | `DiagramOver.fusedRawStar` |
 | `DiagramOver.paper2022AllForward_freeRayTerm` | `DiagramOver.contractEdge_forward_freeRayTerm` |
-| `DiagramOver.paper2022FusedForward_actualisation` | `DiagramOver.contractEdge_fusedForward_actualisation` |
+| `DiagramOver.paper2022FusedForward_actualisation` | `DiagramOver.contractEdge_fusedForward_actualisation` (removed in #264) |
 | `DiagramOver.paper2022FusedForward_freeRayTerm` | `DiagramOver.contractEdge_fusedForward_freeRayTerm` |
-| `DiagramOver.paper2022FusedFreeRay_afterEquationFusion` | `DiagramOver.fusedFreeRay_afterEquationFusion` |
+| `DiagramOver.paper2022FusedFreeRay_afterEquationFusion` | `DiagramOver.fusedFreeRay_afterEquationFusion` (removed in #264) |
 | `DiagramOver.paper2022FusedFreeRay_is_free` | `DiagramOver.contractEdge_fusedFreeRay_is_free` |
 | `DiagramOver.paper2022FusedFreeRay_selectedPrincipal` | `DiagramOver.fusedFreeRay_selectedPrincipal` |
 | `DiagramOver.paper2022FusedFreeRay_subst` | `DiagramOver.fusedFreeRay_subst` |
 | `DiagramOver.paper2022FusedIndexedRay` | `DiagramOver.fusedStarIndexedRay` |
 | `DiagramOver.paper2022FusedIndexedRay_position` | `DiagramOver.fusedStarIndexedRay_position` |
 | `DiagramOver.paper2022FusedIndexedRay_value` | `DiagramOver.fusedStarIndexedRay_value` |
-| `DiagramOver.paper2022GroundFree_actualisation` | `DiagramOver.contractEdge_groundFree_actualisation` |
+| `DiagramOver.paper2022GroundFree_actualisation` | `DiagramOver.contractEdge_groundFree_actualisation` (removed in #264) |
 | `DiagramOver.paper2022GroundFree_value` | `DiagramOver.contractEdge_groundFree_value` |
 | `DiagramOver.paper2022Residual_available_decodes` | `DiagramOver.contractEdge_available_decodes` |
 | `DiagramOver.paper2022Residual_endPort_decodes` | `DiagramOver.contractEdge_endPort_decodes` |
@@ -1001,23 +1001,23 @@ Names are relative to `TranscendentalSyntax.SourceStellar`.
 
 | Before | After |
 | --- | --- |
-| `DependencyEdge.paper2022ToExpanded` | `DependencyEdge.nondeletingToExpanded` |
+| `DependencyEdge.paper2022ToExpanded` | `DependencyEdge.nondeletingToExpanded` (removed in #264) |
 | `DiagramOver.paper2022OldEdgeSideRay` | `DiagramOver.retainedTemplateEdgeSideRay` |
 | `DiagramOver.paper2022OldEdgeSideRay_position` | `DiagramOver.retainedTemplateEdgeSideRay_position` |
 | `DiagramOver.paper2022OldEdgeSideRay_value` | `DiagramOver.retainedTemplateEdgeSideRay_value` |
-| `DiagramOver.paper2022ToExpandedIndex` | `DiagramOver.nondeletingToExpandedIndex` |
-| `DiagramOver.paper2022ToExpandedIndex_injective` | `DiagramOver.nondeletingToExpandedIndex_injective` |
-| `DiagramOver.paper2022ToExpandedIndex_not_surjective` | `DiagramOver.nondeletingToExpandedIndex_not_surjective` |
-| `DiagramOver.paper2022ToExpandedIndex_succ` | `DiagramOver.nondeletingToExpandedIndex_succ` |
-| `DiagramOver.paper2022ToExpandedIndex_zero` | `DiagramOver.nondeletingToExpandedIndex_zero` |
+| `DiagramOver.paper2022ToExpandedIndex` | `DiagramOver.nondeletingToExpandedIndex` (removed in #264) |
+| `DiagramOver.paper2022ToExpandedIndex_injective` | `DiagramOver.nondeletingToExpandedIndex_injective` (removed in #264) |
+| `DiagramOver.paper2022ToExpandedIndex_not_surjective` | `DiagramOver.nondeletingToExpandedIndex_not_surjective` (removed in #264) |
+| `DiagramOver.paper2022ToExpandedIndex_succ` | `DiagramOver.nondeletingToExpandedIndex_succ` (removed in #264) |
+| `DiagramOver.paper2022ToExpandedIndex_zero` | `DiagramOver.nondeletingToExpandedIndex_zero` (removed in #264) |
 | `DiagramOver.paper2022_no_changed_endpoint_at_oldPort` | `DiagramOver.retainedTemplate_no_changed_endpoint_at_oldPort` |
 | `DiagramOver.paper2022_oldRay_expanded_instance` | `DiagramOver.retainedTemplateRay_expanded_instance` |
 | `DiagramOver.paper2022_oldTemplate_forces_endpoint_value` | `DiagramOver.retainedTemplate_forces_endpoint_value` |
-| `GraphHomomorphism.paper2022ToExpanded` | `GraphHomomorphism.nondeletingToExpanded` |
-| `IndexedRay.paper2022ToExpanded` | `IndexedRay.nondeletingToExpanded` |
-| `IndexedRay.paper2022ToExpanded_position` | `IndexedRay.nondeletingToExpanded_position` |
-| `IndexedRay.paper2022ToExpanded_value` | `IndexedRay.nondeletingToExpanded_value` |
-| `PresentedDiagram.paper2022ToExpanded` | `PresentedDiagram.nondeletingToExpanded` |
+| `GraphHomomorphism.paper2022ToExpanded` | `GraphHomomorphism.nondeletingToExpanded` (removed in #264) |
+| `IndexedRay.paper2022ToExpanded` | `IndexedRay.nondeletingToExpanded` (removed in #264) |
+| `IndexedRay.paper2022ToExpanded_position` | `IndexedRay.nondeletingToExpanded_position` (removed in #264) |
+| `IndexedRay.paper2022ToExpanded_value` | `IndexedRay.nondeletingToExpanded_value` (removed in #264) |
+| `PresentedDiagram.paper2022ToExpanded` | `PresentedDiagram.nondeletingToExpanded` (removed in #264) |
 
 (C) A model still in use:
 
@@ -1075,7 +1075,7 @@ git grep -lP '(?<![A-Za-z0-9_\x27])(paper2022_oldTemplate_forces_endpoint_value|
 
 ### Batch 5: `IndexBijection` (#135, 3b)
 
-`IndexIso` is a bare bijection between index types. It preserves no structure, like `VariablePermutation`, so #135 renames it `IndexBijection`. #142 renames it together with its namespace (`identity`, `symm`, `trans`, `ofTwo`, `ofUnique`, `sum`, `subtypeIff`), and `positiveSourceIndexIso` becomes `positiveSourceIndexBijection`. Functions named after the bijection they return, such as `contractEdgeFreePortIso` and `DiagramOverIso.freePortIso`, kept their names until batch 6.
+`IndexIso` is a bare bijection between index types. It preserves no structure, like `VariablePermutation`, so #135 renames it `IndexBijection`. #142 renames it together with its namespace (`identity`, `symm`, `trans`, `ofTwo`, `ofUnique`, `sum`, `subtypeIff`), and `positiveSourceIndexIso` becomes `positiveSourceIndexBijection` (removed in #264). Functions named after the bijection they return, such as `contractEdgeFreePortIso` and `DiagramOverIso.freePortIso`, kept their names until batch 6.
 
 It changes no module and no statement: comparing the elaborated type of all 2,241 public declarations of the three libraries and the bridge, before and after and up to the renaming, finds no difference.
 

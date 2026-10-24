@@ -1,4 +1,5 @@
-import TranscendentalSyntax.ContractionStep
+import TranscendentalSyntax.ContractionIteration
+import TranscendentalSyntax.ContractionFreePorts
 
 /-!
 # The thesis's constellation update after a contraction step
@@ -362,17 +363,6 @@ theorem DiagramOver.ContractionReady.thesisContractEdge
   { correct := δ.thesisContractEdge_correct2022 _ _ _ e₀ u hfresh hun
     rayInjective := δ.thesisContractEdge_rayInjective _ _ _ e₀ u hfresh hun
     prefixOnly := δ.thesisContractEdge_prefixOnly _ _ _ e₀ u hfresh hun }
-
-/-- The thesis's step as the target of a `ContractionStep`. -/
-noncomputable def DiagramOver.ContractionStep.thesisTarget
-    {δ : DiagramOver Ψ A} (s : δ.ContractionStep)
-    {iw : Nat} (hfresh : δ.raw iw = none)
-    (hun : δ.ContractedTemplatesUnshared s.edge) :
-    DiagramOver
-      (quotientOfRaw (δ.thesisContractionConstellation s.edge
-        (δ.fusedRawStar s.edge s.unifier.substitution) iw)) A :=
-  δ.thesisContractEdge s.ready.rayInjective s.ready.prefixOnly s.ready.correct
-    s.edge s.unifier hfresh hun
 
 /-- **Without the condition, a non-loop's update strands an occurrence.** If
 an untouched occurrence shares a contracted template, the thesis's label for

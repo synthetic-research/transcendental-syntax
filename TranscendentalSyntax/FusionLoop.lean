@@ -1,20 +1,22 @@
-import TranscendentalSyntax.Actualisation
 import TranscendentalSyntax.FusionPositions
+import TranscendentalSyntax.UnderlyingEquations
 
 /-!
 # One-star self-loop fusion: source-term and ray-index fragment
 
-Eng's 2026 thesis §49.33 separately describes contracting a graph
-self-loop: one and the same diagram occurrence loses *both* linked
+Thesis §49.33 separately describes contracting a graph self-loop
+(`v = v′`): one and the same diagram occurrence loses *both* linked
 ray positions, and its remaining coloured rays are substituted.
-There must not be a spurious second copy of the occurrence.
+There must not be a spurious second copy of the occurrence. ES2022
+Def 2.22 has no separate case for a self-loop, and read literally for
+`v = v′` it would form one (`φ₁ = φ₂ = Φ[δ(v)]`).
 
 This module uses the original diagram homomorphism to prove the two
 endpoint rays refer to the *same indexed source star* (including equal
-ray counts), then implements the single-star residual inventory and
-its substitution composition. This is local source syntax with
-occurrence-scoped variables, NOT a new source constellation or complete
-graph-homomorphism update.
+ray counts), then implements the single-star residual inventory and its
+substituted rays. This is local source syntax with occurrence-scoped
+variables, NOT a new source constellation or complete graph-homomorphism
+update.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -184,34 +186,6 @@ theorem DiagramOver.loopFusedOriginalPort_injective
     Fin.ext (congrArg RayPort.position hpq)
   exact Subtype.ext hpos
 
-/-- The complete, exact one-star survivor-index correspondence for a
-self-loop, separate from `fusedStarPortBijection` for two vertices. -/
-noncomputable def DiagramOver.loopFusedPortBijection
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀) :
-    IndexBijection (δ.LoopFusedPositions e₀ hloop)
-      {p : RayPort δ.diagram.presentation.graph //
-        δ.LoopLocalSurvivor e₀ hloop p} where
-  forward := fun q =>
-    ⟨δ.loopFusedOriginalPort e₀ hloop q,
-      δ.loopFusedOriginalPort_local e₀ hloop q⟩
-  backward := fun p =>
-    Classical.choose (δ.loopLocalSurvivor_has_position
-      e₀ hloop p.val p.property)
-  leftInv := by
-    intro q
-    apply δ.loopFusedOriginalPort_injective e₀ hloop
-    exact Classical.choose_spec (δ.loopLocalSurvivor_has_position
-      e₀ hloop (δ.loopFusedOriginalPort e₀ hloop q)
-      (δ.loopFusedOriginalPort_local e₀ hloop q))
-  rightInv := by
-    intro p
-    apply Subtype.ext
-    exact Classical.choose_spec (δ.loopLocalSurvivor_has_position
-      e₀ hloop p.val p.property)
-
 /-- The coloured ray at a surviving position of the *single* original
 star, with variables scoped to the one existing diagram occurrence. -/
 def DiagramOver.loopFusedRay
@@ -227,46 +201,5 @@ def DiagramOver.loopFusedRay
     (ScopedTerm.fromTerm
       (δ.diagram.presentation.graph.source e₀)
       ((δ.diagram.presentation.map.edge e₀).left.star p.val))
-
-theorem DiagramOver.loopFusedRay_subst_comp
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (θ μ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (p : δ.LoopFusedPositions e₀ hloop) :
-    ScopedTerm.subst μ (δ.loopFusedRay e₀ hloop θ p) =
-    δ.loopFusedRay e₀ hloop
-      (fun v x => ScopedTerm.subst μ (θ v x)) p :=
-  ScopedTerm.subst_comp θ μ
-    (ScopedTerm.fromTerm
-      (δ.diagram.presentation.graph.source e₀)
-      ((δ.diagram.presentation.map.edge e₀).left.star p.val))
-
-/-- Equation-first versus composed principal solution also agrees on
-all single-star surviving coloured rays of a self-loop. This is only
-the substitution fragment, not thesis §49.37's diagram theorem. -/
-theorem DiagramOver.loopFusedRay_afterEquationFusion
-    (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (r : ScopedEquation.PrincipalFamilySolution
-      (ScopedEquation.fusionRemainder
-        (fun e => δ.underlyingEquation e) e₀ u))
-    (p : δ.LoopFusedPositions e₀ hloop) :
-    δ.loopFusedRay e₀ hloop
-      (DiagramOver.PrincipalProblemSolution.afterEquationFusion
-        δ e₀ u r).substitution p =
-    ScopedTerm.subst r.substitution
-      (δ.loopFusedRay e₀ hloop u.substitution p) := by
-  change δ.loopFusedRay e₀ hloop
-      (fun v x => ScopedTerm.subst r.substitution (u.substitution v x)) p =
-    ScopedTerm.subst r.substitution
-      (δ.loopFusedRay e₀ hloop u.substitution p)
-  exact (δ.loopFusedRay_subst_comp e₀ hloop
-    u.substitution r.substitution p).symm
 
 end TranscendentalSyntax.SourceStellar
