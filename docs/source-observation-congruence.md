@@ -193,3 +193,31 @@ The core research questions remain which tests to admit, whether
 joint substitution correlations can be represented finitely
 and compositionally, and what extra conditions would select
 a canonical observation. No source primitive is modified here.
+
+
+### A nonempty fixed source probe detects variable sharing
+
+The earlier sensitivity check evaluated two *already combined* census
+constellations against the empty context. The stronger
+sharing_subject_probe_is_census and fixed_probe_detects_variable_sharing
+theorems now split the ACTUAL source census into two subjects and
+ONE common **nonempty** external probe:
+
+- Each subject contains [+p(X), +q(X), c] or [+p(X), +q(Y), c]
+  together with the q-side ground test [-q(b)].
+- The external context contains the fixed p-side test [-p(a)].
+- The source's literal disjoint-union indexing reconstructs the
+  original three-star Φ true or Φ false exactly, not merely up to
+  a proposed modelling analogy.
+- For the same fixed test and selection C, source execution is
+  empty in the shared-X case and has the actual entry [c] in
+  the independent-X/Y case, by the existing census of correct
+  saturated diagram classes.
+
+Thus the contextual observation carrier does detect a real
+cross-boundary sharing constraint. This does **not** imply that
+all joint-variable correlations are recoverable from a finite
+set of stored stars, or that the carrier is fully abstract for
+every intended interaction. It remains a function of all
+admissible tests; finite presentation and more general composition
+are separate research targets.
