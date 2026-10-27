@@ -72,11 +72,11 @@ the cuts' edges, as Def 4.23's do. Lemma 4.28's `≃` is not stated as an isomor
 the correspondence gives its two consequences, acyclicity and connectivity, each an exact
 equivalence. The union with `g·X` is a device of the proof, not a constellation of the sources: it
 has the union's links but not their solutions. Def 4.24's certifiability, a labelling making `S` a
-proof-net, is reached only through the criterion: Thms 4.25 and 4.26, which ES2022 cites, are not
-proved. On the well-typed structures assumed here, `CorrectMIX` and `CorrectMLL` stand for
-MLL+MIX- and MLL-certifiability. On untyped structures they do not: Thms 4.25 and 4.26, read for
-unlabelled structures, fail with cuts (`CertifiabilityExamples.untypedCorrect`, `Calibration`,
-#250). Thm 4.31 is `ProofStructureTestUnionCuts`'. New implementation mathematics.
+proof-net, is not reached: Thms 4.25 and 4.26, which ES2022 cites, are not proved. Read for the
+library's structures they need at least a typing, since they fail for unlabelled structures with
+cuts (`CertifiabilityExamples.untypedCorrect`, `Calibration`, #250), and, for MLL+MIX, a nonempty
+structure, since binary MIX certifies no empty one (`CertifiabilityExamples.emptyStructure_correct`).
+Thm 4.31 is `ProofStructureTestUnionCuts`'. New implementation mathematics.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
