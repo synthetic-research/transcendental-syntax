@@ -1,5 +1,9 @@
 # A value-level two-step fusion diamond for ground free rays
 
+> **Dated note (19 October 2026):** cites modules and declarations since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+>
+> **Removed in #264.** `ScopedTerm.ground_from_reified` and `paper2022GroundFree_actualisation` (later `DiagramOver.contractEdge_groundFree_actualisation`) no longer exist. The first follows from `ScopedTerm.fromTerm_ground_iff` and `ScopedTerm.toSource_ground` (`ContractionGroundValues`), and the second from `DiagramOver.contractEdge_groundFree_value` (`ContractionGroundValues`) with `ScopedTerm.subst_ground` (`ScopedGroundUnification`).
+
 19 October 2026 · [#58 Gate B0.2](https://github.com/synthetic-research/transcendental-syntax/issues/58) · [PR #73](https://github.com/synthetic-research/transcendental-syntax/pull/73)
 
 ## What is being tested

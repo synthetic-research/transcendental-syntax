@@ -63,12 +63,15 @@ entries under `hMGU`.
   partners excludes ES2022's own Example 3.10(3), `[X, −c(X)] + [+c(f(Y))] + [+c(g(Y))]`,
   which is acyclic and non-deterministic: its ray `−c(X)` has two partners. §62.13's
   general statement, for every finite acyclic constellation, is not formalised.
-- **Not here:** Lemma 4.28, which relates `D[Φ]` to the correctness hypergraph `S^ϕ`
-  (`ProofStructure.dependencyAcyclic_iff_forest`, in `CorrectionGraphs`), and the three
+- **Not here:** Lemma 4.28's consequences for acyclicity, connectivity and cycles, which
+  relate `D[Φ]` to the correctness hypergraph `S^ϕ`
+  (`ProofStructure.dependencyAcyclic_iff_forest`, in `CorrectionGraphsCuts`; the printed
+  equivalence of hypergraphs is not formalised as an isomorphism), and the three
   conditions for a test beside its vehicle for `{±c, ±t}`, which `ProofStructureTestUnion`
-  proves for well-formed cut-free structures (`ProofStructure.test_vehicle_supportBelow`,
-  `ProofStructure.test_vehicle_uniquePartners`, `ProofStructure.test_vehicle_equalLinked`)
-  and `DependencyCyclesExamples` (`Calibration`) checks for Figure 29.
+  (`ProofStructure.test_vehicle_supportBelow`, `ProofStructure.test_vehicle_equalLinked`) and
+  `ProofStructureTestUnionCuts` (`ProofStructure.test_vehicle_uniquePartners`) prove for
+  well-formed cut-free structures, and `DependencyCyclesExamples` (`Calibration`) checks for
+  Figure 29.
 - **Entries.** Counting entries as a set, a cycle whose component has no free ray gives the
   one entry `[]` (`CyclicCoversExamples.loop_singleEntry`, `Calibration`), so for sets the
   converse needs a free ray.

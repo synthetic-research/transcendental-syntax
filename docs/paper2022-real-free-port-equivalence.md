@@ -1,6 +1,8 @@
 # Study 52 — Actual free-occurrence equivalence after 2022 Φ+φ fusion
 
 > **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+>
+> **Removed in #264.** `ContractedFreePort`, the abstract carrier named below, no longer exists and has no successor. The correspondence that this note proves on the step's diagram over Φ+φ is `DiagramOver.contractEdgeFreePortBijection` (`ContractionFreePorts`).
 
 19 October 2026 · follows merged PR #51 · Eng–Seiller (2022), Definitions 2.16, 2.18, 2.22–2.23 · issue #30.
 

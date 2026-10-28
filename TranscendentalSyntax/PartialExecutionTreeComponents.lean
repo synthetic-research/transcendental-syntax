@@ -504,7 +504,11 @@ each of them, since it is saturated (`RawConstellation.UniquePartners.exists_ver
 and only one, since the component is a tree
 (`RawConstellation.TreeComponent.vertex_injective`). Each edge joins two partners,
 so it is an edge of the component's diagram, and ray-injectivity on both sides makes
-this a bijection. Correctness is not needed. -/
+this a bijection. Correctness is not needed.
+
+This is the uniqueness in thesis §62.16 for the component, and the monovalent case of
+ES2022 Lemma 3.12, on the ray-injective domain and under unique partners, which asks
+more than monovalence. -/
 noncomputable def RawConstellation.TreeComponent.iso (htree : Φ.TreeComponent B N o)
     (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B) (ho : (Φ o).isSome)
     (δ : PresentedDiagram Φ B) (hi : DiagramRayInjective (presentedDiagramOver δ))
@@ -626,7 +630,10 @@ theorem RayInjectiveCorrectSaturatedDiagram.HasVertexAt.of_class {Ψ : Constella
   exact ⟨iso.vertex.forward v, (iso.starLabel v).symm.trans hv⟩
 
 /-- The **class of the component** of `o`: the class of the component's diagram,
-correct and saturated (#202). -/
+correct and saturated (#202). When the component is a tree, it is the only correct
+saturated class at its stars (`RawConstellation.TreeComponent.eq_componentClass`):
+thesis §62.16 for that component, renaming links being its exactness, and the monovalent
+case of ES2022 Lemma 3.12, under unique partners. -/
 noncomputable def RawConstellation.componentClass (hN : Φ.SupportBelow N)
     (hup : Φ.UniquePartners B) (hlink : Φ.RenamingLinked B) (o : Φ.Occurrence) :
     RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B :=

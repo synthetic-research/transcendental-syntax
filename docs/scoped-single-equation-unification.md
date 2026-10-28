@@ -1,8 +1,8 @@
 # Study 54 — Scoped first-order unification: elementary MGUs and a complete nullary fragment
 
-19 October 2026 · follows merged PR #53 · continuation toward Eng–Seiller (2022) Lemma 2.24 · issue #30.
+> **Dated note (19 October 2026):** cites declarations since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names. `ScopedEquation.principalGroundVar`, removed in #258, is `ScopedEquation.PrincipalUnifier.swap` of `ScopedEquation.principalVarGround`.
 
-> **Removed (#258).** `ScopedEquation.principalGroundVar`, named below, no longer exists: it was `ScopedEquation.PrincipalUnifier.swap` applied to `ScopedEquation.principalVarGround`, which remains in [`ScopedGroundUnification`](../TranscendentalSyntax/ScopedGroundUnification.lean).
+19 October 2026 · follows merged PR #53 · continuation toward Eng–Seiller (2022) Lemma 2.24 · issue #30.
 
 ## Research question and source constraints
 

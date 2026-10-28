@@ -34,8 +34,13 @@ those theorems are kept.
   (`par_not_finiteClasses`): the bridge counts parallel edges as a cycle.
 
 Scope: the ray-injective reconstruction of ES2022's execution, the entries under `hMGU`.
-Unique partners for a test beside its vehicle are checked here for Figure 29 only; for
-every test they would follow from Lemma 4.28's correspondence, not formalised here.
+Here #202's conditions are checked by hand for Figure 29's test beside its vehicle. For
+every well-formed proof-structure whose test and vehicle are constructed,
+`ProofStructureTestUnionCuts` proves unique partners, with or without cuts, through
+`CorrectionGraphs`' keys (`ProofStructure.test_vehicle_uniquePartners_withCuts`,
+`ProofStructure.test_vehicle_uniquePartners`), and `ProofStructureTestUnion` proves bounded
+support and, without cuts, equal links (`ProofStructure.test_vehicle_supportBelow`,
+`ProofStructure.test_vehicle_equalLinked`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar.DependencyCyclesExamples

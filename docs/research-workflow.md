@@ -49,7 +49,7 @@ def Targets.es2022Lemma2_24 : Prop := ...
 theorem Targets.es2022Lemma2_24_holds : Targets.es2022Lemma2_24 := ...
 ```
 
-The statement is reviewed and merged first, and proofs follow in later PRs. The library has no separate `Targets` module: the [blueprint](module-ownership-blueprint.md)'s §2 records each target with the declarations that state and prove it, and its "Not yet formalised" table lists the targets not yet formalised.
+The statement is reviewed and merged first, and proofs follow in later PRs. The library has no separate `Targets` module: the [blueprint](module-ownership-blueprint.md)'s §2 records each target with the declarations that state and prove it, and its "Not yet formalised" table lists the targets not yet formalised. CI checks that every declaration §2 names exists in one of the modules its row files it under (`.github/scripts/check_blueprint_ledger.py`).
 
 [leanblueprint](https://github.com/PatrickMassot/leanblueprint) can render the graph from the informal statements and their `\lean{…}` references. [checkdecls](https://github.com/PatrickMassot/checkdecls) checks that every referenced declaration exists.
 
@@ -87,14 +87,15 @@ The project has three libraries, and each module belongs to exactly one:
 - The root `TranscendentalSyntax.lean` is a curated index of the public-theory modules. It imports them directly, and supporting modules arrive through their imports. It hides nothing: importing it still brings in every supporting declaration.
   - `docs/module-roles.tsv` records each module's role and whether the root imports it. A new module gets a line there.
   - CI checks the root, both aggregates and each module's library against that file (`.github/scripts/check_import_boundary.py`).
-  - CI also checks that every module of each library is reachable from its aggregate, because Lake builds, and the axiom audits import, only what a root reaches.
+  - CI also checks that every module of each library is reachable from its aggregate, because Lake builds only what a root reaches, and the axiom audit, which imports every `.lean` file under the libraries' directories, fails on a module that was not built.
 - Where a module goes depends on what its statements are about, not on whether a target uses it yet. The [ownership blueprint](module-ownership-blueprint.md) records each module's role. A module that mixes general theorems with fixture-specific results or results under a candidate premise is split.
 - `TranscendentalSyntax/FiniteModel/` is legacy, outside all three libraries. The bridge, the `TranscendentalSyntax/BinaryUnifier*.lean` modules, is the only code that may import it. The bridge proves target-serving results about the certified binary unifier, and stays outside the root so that the source theory never depends on the legacy solver.
 - That nothing uses a module does not make it superseded. A PR deletes a module only when a named theorem replaces it, or when it is an operational candidate the project has retired, and says which.
 - A PR that supersedes a construction deletes it, or explains in the PR why both must stay.
 - Import only the modules you use. CI fails when a project module imports a module it references nothing from (`.github/scripts/CheckImports.lean`). An import needed for a reason the check cannot see, such as notation, ends with `-- import-check: keep`.
 - CI enforces the import rules in the table (`.github/scripts/check_import_boundary.py`).
-- CI audits axioms in every library and in the bridge. `lean-action` audits the root library, and `.github/scripts/CheckAxioms.lean` audits the rest; a CI self-test checks that it reports a planted `sorry`.
+- CI builds with `lake build --wfail`, so any warning fails it, including those of Lean's linters; the linters run in the build, and there is no separate lint step.
+- CI audits the axioms of every declaration in the three libraries and the bridge, with the `FiniteModel` modules the bridge imports (`.github/scripts/CheckAxioms.lean`). Only `propext`, `Classical.choice` and `Quot.sound` are allowed, so `sorry` and `native_decide` fail it. A self-test plants a `sorry` in a new module of each library and checks that the audit reports all three.
 
 ## 5. Merge rules
 

@@ -1,6 +1,8 @@
 # Study 51 — Actual free rays of the 2022 fused source and the first actualisation square
 
 > **Dated note (19 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+>
+> **Removed in #264.** `paper2022FusedFreeRay_afterEquationFusion` (later `DiagramOver.fusedFreeRay_afterEquationFusion`) no longer exists; it follows from `DiagramOver.fusedFreeRay_selectedPrincipal` (`ContractionFreePorts`), `ScopedTerm.toSource_subst` (`ScopedUnifierReification`) and `DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation` (`Actualisation`). `contractedFreePortBijection`, the carrier bijection named below, has no successor; the free-port correspondence on the step's diagram over Φ+φ is `DiagramOver.contractEdgeFreePortBijection` (`ContractionFreePorts`), and actualisation `DiagramOver.contractEdge_actualisation_instances` (`ContractionActualisation`).
 
 19 October 2026 · continuation of merged PRs #47–#50 · source fidelity issue #30.
 

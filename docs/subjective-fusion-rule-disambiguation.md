@@ -1,5 +1,7 @@
 # Subjective fusion: polarity reversal, substitution and operational unification
 
+> **Dated note (19 October 2026):** written before #258 removed `PolaritySubstitution`. Its substitution law is `SourceDualDescent.opposite_subst` (`RayDuality`), which the Lean evidence below links to; see the [blueprint](module-ownership-blueprint.md) for current names.
+
 > **New four-rule proof gate (19 October 2026):** The [standalone Open/Clear/Orient/Replace semantic audit](polarised-unification-four-rule-audit.md) now explicitly defines three candidate satisfaction relations and gives a complete rule-by-rule matrix. Under **strict recursive compatibility**, both *Clear* and *Replace* are **not sound** (Replace has an unsatisfiable-to-satisfiable two-equation example). Under **literal syntactic equality**, polarised *Open* is not sound. **Erased equality** preserves individual rewrites but makes the unchanged compatibility-guarded algorithm incomplete for some erased-solvable coloured equations. These are **statements about explicitly proposed semantics**, not refutations of the appendix's equality-only theorem or attribution of a new intended rule to Eng. Read that note before assuming a generalized `solution` semantics. 
 
 
