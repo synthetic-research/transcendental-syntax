@@ -36,7 +36,8 @@ which are ray-injective (§49.16).
 - **The proof** follows #124's. Two vertices with the same label are joined by a
   walk in the diagram; cancelling every immediate backtrack leaves a walk that
   does not go back (`FiniteMultigraph.NonBacktracking`, through traversals of
-  edges, `FiniteMultigraph.dartTail` and `FiniteMultigraph.dartHead`).
+  edges, `FiniteMultigraph.dartTail` and `FiniteMultigraph.dartHead`, all in
+  `Diagrams`).
   Ray-injectivity makes its image in `D[Φ; A]` non-backtracking: at each vertex
   the walk arrives and leaves by different edge ends, so by different rays. The
   image is closed, which acyclicity forbids.
@@ -142,52 +143,14 @@ def DependencyAcyclic {σ : Signature} (Φ : RawConstellation σ)
     (A : Bool → Nat → Prop) : Prop :=
   ∀ t l : DependencyDart Φ A, DependencyWalk t l → l.head ≠ t.tail
 
-/-! ## Walks in a graph that do not go back -/
+/-! ## Walks in a graph that do not go back
+
+The traversals and the walks themselves are in `Diagrams`; here, every walk between two
+vertices gives one that does not go back. -/
 
 namespace FiniteMultigraph
 
 variable {g : FiniteMultigraph}
-
-/-- The vertex a traversal of an edge leaves: its source, or its target when the edge
-is traversed backwards. -/
-def dartTail (g : FiniteMultigraph) (d : Fin g.edgeCount × Bool) : Fin g.vertexCount :=
-  if d.2 then g.target d.1 else g.source d.1
-
-/-- The vertex a traversal of an edge reaches. -/
-def dartHead (g : FiniteMultigraph) (d : Fin g.edgeCount × Bool) : Fin g.vertexCount :=
-  if d.2 then g.source d.1 else g.target d.1
-
-/-- A traversal goes from one end of its edge to the other. -/
-theorem dart_ends (d : Fin g.edgeCount × Bool) :
-    (g.dartTail d = g.source d.1 ∧ g.dartHead d = g.target d.1) ∨
-      (g.dartTail d = g.target d.1 ∧ g.dartHead d = g.source d.1) := by
-  obtain ⟨e, b⟩ := d
-  cases b
-  · exact Or.inl ⟨rfl, rfl⟩
-  · exact Or.inr ⟨rfl, rfl⟩
-
-/-- Traversing an edge back leaves where the traversal arrived. -/
-theorem dartTail_reverse (e : Fin g.edgeCount) (b : Bool) :
-    g.dartTail (e, !b) = g.dartHead (e, b) := by
-  cases b <;> rfl
-
-/-- **A walk that does not go back**, from `u` to `v`, through the traversals `ds`: each
-traversal leaves where the previous one arrived, and none traverses back the edge just
-traversed. -/
-def NonBacktracking (g : FiniteMultigraph) (u v : Fin g.vertexCount) :
-    List (Fin g.edgeCount × Bool) → Prop
-  | [] => False
-  | [d] => g.dartTail d = u ∧ g.dartHead d = v
-  | d :: d' :: ds => g.dartTail d = u ∧ g.dartTail d' = g.dartHead d ∧ d' ≠ (d.1, !d.2) ∧
-      NonBacktracking g (g.dartHead d) v (d' :: ds)
-
-/-- It leaves `u` by its first traversal. -/
-theorem NonBacktracking.start {u v : Fin g.vertexCount} {d : Fin g.edgeCount × Bool}
-    {ds : List (Fin g.edgeCount × Bool)} (h : g.NonBacktracking u v (d :: ds)) :
-    g.dartTail d = u := by
-  cases ds with
-  | nil => exact h.1
-  | cons _ _ => exact h.1
 
 /-- Prefixing one traversal to a walk that does not go back, cancelling it if the walk
 starts by traversing it back. -/
