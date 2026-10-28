@@ -48,7 +48,9 @@ Source scope:
   ES2022 Def 2.3 and thesis §48.10 index a star by an arbitrary finite set (the
   thesis writes it as an unordered sequence), and ⇓δ is indexed by free(δ), so
   the execution's entries are stars up to both (`UnorderedAlphaStar`). A closed
-  class's entry is the empty star (`rayInjectiveExecution_ofClosed`).
+  class's entry is the empty star (`rayInjectiveExecution_ofClosed`). Two classes,
+  over any constellations, have the same entry when presentations of them have
+  equivalent outputs (`rayInjectiveExecution_eq_of_outputEquivalent`).
 - **Existence.** A class has a presentation when single equations have
   principal unifiers (`ScopedEquation.SingleEquationMGUExists`), which the
   bridge `BinaryUnifierCorrespondence` proves for every signature.
@@ -133,6 +135,15 @@ theorem OutputEquivalent.trans {ι κ τ U V W : Type}
   let ⟨_, h₁⟩ := hfg
   let ⟨_, h₂⟩ := hgh
   ⟨_, h₁.trans h₂⟩
+
+/-- **Families equal along a bijection of their indices are equivalent**, by the identity
+substitution both ways. -/
+theorem OutputEquivalent.of_eq {ι κ V : Type} {f : ι → ScopedTerm σ V}
+    {g : κ → ScopedTerm σ V} (e : IndexBijection ι κ) (h : ∀ i, f i = g (e.forward i)) :
+    OutputEquivalent f g :=
+  ⟨e, ⟨fun v x => .var v x, fun i => (ScopedTerm.substAcross_var _).trans (h i)⟩,
+    ⟨fun v x => .var v x, fun j => (ScopedTerm.substAcross_var _).trans
+      ((h _).trans (congrArg g (e.rightInv j))).symm⟩⟩
 
 /-- Two output families are **variants**: a bijection of their indices, and one
 renaming of the variables that occur, injective and shared by every ray,
@@ -302,6 +313,32 @@ not. -/
 abbrev RayInjectiveCorrectSaturatedDiagram (Ψ : Constellation σ) (A : Bool → Nat → Prop) :=
   {d : RayInjectiveDiagram Ψ A // RayInjectiveSaturated d ∧ d.val.correct2022}
 
+/-- **A representative of a class is ray-injective**, as the class is. -/
+theorem RayInjectiveCorrectSaturatedDiagram.rayInjective_of_class
+    (d : RayInjectiveCorrectSaturatedDiagram Ψ A) {δ : DiagramOver Ψ A}
+    (hδ : sourceDiagramOf δ = d.val.val) : DiagramRayInjective δ := by
+  have h := d.val.property
+  rw [← hδ] at h
+  exact h
+
+/-- **And correct.** -/
+theorem RayInjectiveCorrectSaturatedDiagram.correct_of_class
+    (d : RayInjectiveCorrectSaturatedDiagram Ψ A) {δ : DiagramOver Ψ A}
+    (hδ : sourceDiagramOf δ = d.val.val) : δ.correct2022 := by
+  have h := d.property.2
+  rw [← hδ] at h
+  exact h
+
+/-- **And saturated.** -/
+theorem RayInjectiveCorrectSaturatedDiagram.saturated_of_class
+    (d : RayInjectiveCorrectSaturatedDiagram Ψ A) {δ : DiagramOver Ψ A}
+    (hδ : sourceDiagramOf δ = d.val.val) :
+    RayInjectiveSaturated
+      (⟨sourceDiagramOf δ, d.rayInjective_of_class hδ⟩ : RayInjectiveDiagram Ψ A) := by
+  have h := d.property.1
+  rwa [show d.val = ⟨sourceDiagramOf δ, d.rayInjective_of_class hδ⟩ from
+    Subtype.ext hδ.symm] at h
+
 /-- A **presentation** of a correct saturated class: a representative
 diagram and a principal solution of its equations. -/
 structure RayInjectiveCorrectSaturatedDiagram.Presentation (d : RayInjectiveCorrectSaturatedDiagram Ψ A) where
@@ -346,11 +383,8 @@ theorem RayInjectiveCorrectSaturatedDiagram.presentation_nonempty
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     (d : RayInjectiveCorrectSaturatedDiagram Ψ A) : Nonempty d.Presentation := by
   obtain ⟨δ, hδ⟩ := Quotient.exists_rep d.val.val
-  have hc : δ.correct2022 := by
-    have h := d.property.2
-    rw [← hδ] at h
-    exact h
-  obtain ⟨u⟩ := δ.principalProblemSolution_exists_of_singleMGU hc (hMGU _)
+  obtain ⟨u⟩ :=
+    δ.principalProblemSolution_exists_of_singleMGU (d.correct_of_class hδ) (hMGU _)
   exact ⟨⟨δ, hδ, u⟩⟩
 
 /-- A presentation of a correct saturated class, chosen given principal
@@ -636,6 +670,19 @@ theorem rayInjectiveExecution_eq
     {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (P : d.Presentation) :
     rayInjectiveExecution hMGU d = P.outputStar :=
   (d.chosenPresentation hMGU).outputStar_eq P
+
+/-- **Classes with presentations of equivalent outputs have the same entry**, over any
+two constellations and selections: equivalent outputs are variants
+(`OutputEquivalent.variant`). -/
+theorem rayInjectiveExecution_eq_of_outputEquivalent
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {Ψ' : Constellation σ} {A' : Bool → Nat → Prop}
+    {d : RayInjectiveCorrectSaturatedDiagram Ψ A} {d' : RayInjectiveCorrectSaturatedDiagram Ψ' A'}
+    (P : d.Presentation) (P' : d'.Presentation)
+    (h : OutputEquivalent P'.output P.output) :
+    rayInjectiveExecution hMGU d' = rayInjectiveExecution hMGU d := by
+  rw [rayInjectiveExecution_eq hMGU P', rayInjectiveExecution_eq hMGU P]
+  exact Quotient.sound (h.variant.outputRawStar_variant _ _ _ _)
 
 /-- **A closed class's entry is the empty star** `[]`, which thesis §52.4 keeps
 in the execution and ES2022 obtains from closed cyclic diagrams (p. 42). -/

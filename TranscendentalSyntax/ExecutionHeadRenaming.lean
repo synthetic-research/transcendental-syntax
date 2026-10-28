@@ -356,50 +356,20 @@ theorem rayInjectiveExecution_recolourUpTo
       c'.val.val) :
     rayInjectiveExecution hMGU c' =
       UnorderedAlphaStar.mapHeads μ (rayInjectiveExecution hMGU c) := by
-  have hcorrect : (presentedDiagramOver δ).correct2022 := by
-    have h0 := c.property.2
-    rw [← hc] at h0
-    exact h0
-  have hi : DiagramRayInjective (presentedDiagramOver δ) := by
-    have h0 := c.val.property
-    rw [← hc] at h0
-    exact h0
-  have hsat : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
-      RayInjectiveDiagram (quotientOfRaw R) S) := by
-    have hv : (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
-        RayInjectiveDiagram (quotientOfRaw R) S) = c.val := Subtype.ext hc
-    rw [hv]
-    exact c.property.1
-  obtain ⟨u⟩ :=
-    (presentedDiagramOver δ).principalProblemSolution_exists_of_singleMGU hcorrect (hMGU _)
-  let u' : (presentedDiagramOver (δ.across h.toLinkCorrespondence)).PrincipalProblemSolution :=
-    ⟨u.substitution,
-      fun e => (PresentedDiagram.across_satisfied_iff (h := h.toLinkCorrespondence) _ e).mpr
-        (u.solves e),
-      fun η hη => u.principal η fun e =>
-        (PresentedDiagram.across_satisfied_iff (h := h.toLinkCorrespondence) η e).mp (hη e)⟩
-  have hout : OutputEquivalent u'.actualisation (fun p => μ.scopedTerm (u.actualisation p)) :=
-    ⟨{ forward := fun p => ⟨p.val,
-          (PresentedDiagram.across_freePort_iff (h := h.toLinkCorrespondence) (δ := δ)
-            p.val).mp p.property⟩
-       backward := fun p => ⟨p.val,
-          (PresentedDiagram.across_freePort_iff (h := h.toLinkCorrespondence) (δ := δ)
-            p.val).mpr p.property⟩
-       leftInv := fun _ => rfl
-       rightInv := fun _ => rfl },
-      ⟨fun v x => .var v x, fun p => (ScopedTerm.substAcross_var _).trans
-        (PresentedDiagram.across_output_upTo (h := h) hi hsat p.val _ p.property
-          u.substitution)⟩,
-      ⟨fun v x => .var v x, fun p => (ScopedTerm.substAcross_var _).trans
-        (PresentedDiagram.across_output_upTo (h := h) hi hsat p.val p.property _
-          u.substitution).symm⟩⟩
-  rw [rayInjectiveExecution_eq hMGU
-      (⟨presentedDiagramOver (δ.across h.toLinkCorrespondence), hc', u'⟩ : c'.Presentation),
-    rayInjectiveExecution_eq hMGU (⟨presentedDiagramOver δ, hc, u⟩ : c.Presentation)]
+  let m := δ.acrossMap h.toLinkCorrespondence
+  obtain ⟨u⟩ := (presentedDiagramOver δ).principalProblemSolution_exists_of_singleMGU
+    (c.correct_of_class hc) (hMGU _)
+  let u' := m.principalProblemSolution
+    (PresentedDiagram.across_satisfied_iff (h := h.toLinkCorrespondence)) u
+  rw [rayInjectiveExecution_eq hMGU (⟨_, hc', u'⟩ : c'.Presentation),
+    rayInjectiveExecution_eq hMGU (⟨_, hc, u⟩ : c.Presentation)]
   change Quotient.mk _ (outputRawStar _ (ScopeCode.forFin _) u'.actualisation) =
     Quotient.mk _ (μ.star (outputRawStar _ (ScopeCode.forFin _) u.actualisation))
   rw [HeadRenaming.star_outputRawStar]
-  exact Quotient.sound (hout.variant.outputRawStar_variant _ _ _ _)
+  exact Quotient.sound ((OutputEquivalent.of_eq m.freePortBijection fun p =>
+    PresentedDiagram.across_output_upTo (h := h) (c.rayInjective_of_class hc)
+      (c.saturated_of_class hc) p.val _ p.property u.substitution).variant.outputRawStar_variant
+        _ _ _ _)
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
 
