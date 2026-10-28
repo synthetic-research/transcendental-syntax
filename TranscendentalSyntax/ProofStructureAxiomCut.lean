@@ -495,11 +495,6 @@ theorem eq_tripleV2 {v : Fin ((triple k x y αu αv).component (selectCut k) 3 0
     (h : (tripleDiagram hxy hu hv).diagram.presentation.map.vertex v = 2) : v = tripleV2 :=
   RawConstellation.component_vertex_inj (h.trans (tripleV2_label hxy hu hv).symm)
 
-/-- A ray at a star, as a ray at a vertex labelled by that star. -/
-private def atLabel {i j : Nat} (h : j = i) (r : IndexedRay (triple k x y αu αv) i) :
-    IndexedRay (triple k x y αu αv) j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 /-- The rays of the triple without the colour `c_k` are `α_u` and `α_v`. -/
 private theorem triple_unselected {i : Nat} (r : IndexedRay (triple k x y αu αv) i)
     (h : ¬ HasSelectedColour (selectCut k) r.value) :
@@ -535,7 +530,7 @@ theorem triple_freePort_iff (p : RayPort (tripleDiagram hxy hu hv).diagram.prese
       subst hvx hpos
       exact (RawConstellation.componentDiagram_freePort_iff triple_supportBelow
         (triple_uniquePartners hxy hu hv) triple_zero ⟨tripleV0, 0⟩
-        (atLabel (tripleV0_label hxy hu hv) (tripleCanon 0 0 (by decide) (by decide))) rfl).mpr
+        ((tripleCanon 0 0 (by decide) (by decide)).castOcc (tripleV0_label hxy hu hv).symm) rfl).mpr
         hu.not_selected
     · obtain ⟨w, m⟩ := p
       change w = tripleV2 at hvx
@@ -543,7 +538,7 @@ theorem triple_freePort_iff (p : RayPort (tripleDiagram hxy hu hv).diagram.prese
       subst hvx hpos
       exact (RawConstellation.componentDiagram_freePort_iff triple_supportBelow
         (triple_uniquePartners hxy hu hv) triple_zero ⟨tripleV2, 1⟩
-        (atLabel (tripleV2_label hxy hu hv) (tripleCanon 2 1 (by decide) (by decide))) rfl).mpr
+        ((tripleCanon 2 1 (by decide) (by decide)).castOcc (tripleV2_label hxy hu hv).symm) rfl).mpr
         hv.not_selected
 
 /-- The free port `α_u`. -/
@@ -617,9 +612,9 @@ theorem triple_entry :
     (tripleOrder hxy hu hv) fun j => ?_
   rcases fin_two_cases j with rfl | rfl
   · exact (tripleDiagram hxy hu hv).freeRayValue_eq (triplePortU hxy hu hv)
-      (atLabel (tripleV0_label hxy hu hv) (tripleCanon 0 0 (by decide) (by decide))) rfl
+      ((tripleCanon 0 0 (by decide) (by decide)).castOcc (tripleV0_label hxy hu hv).symm) rfl
   · exact (tripleDiagram hxy hu hv).freeRayValue_eq (triplePortV hxy hu hv)
-      (atLabel (tripleV2_label hxy hu hv) (tripleCanon 2 1 (by decide) (by decide))) rfl
+      ((tripleCanon 2 1 (by decide) (by decide)).castOcc (tripleV2_label hxy hu hv).symm) rfl
 
 /-- One star at `0`, as a family over one index. -/
 theorem ofFamily_unit (c : RawStar signature) :
