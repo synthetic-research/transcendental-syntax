@@ -41,17 +41,20 @@ plays no part. A condition on shared variables cannot see this; one on shared ra
 like thesis §64.7, does. The example is in #184's fragment: its rays are colours
 applied to no argument, and the selection is closed under `op`.
 
-With multiplicities, by hand and not formalised here:
-- `Ex(Φ ⊎ Φ′)` has two classes, one through each `[−c]`, and `Ex(Ex(Φ) ⊎ Φ′)` has two
-  entries, `[]` and `[−c]`. So neither `Φ ⊥₁ Φ′` nor `Ex(Φ) ⊥₁ Φ′` holds, and this
-  example does not refute Lemma 5.2 with multiplicities.
-- For that, take `Φ = [+c, +d] + [−c]` and `Φ′ = [−c, −d]`. A saturated diagram over
-  `Φ ⊎ Φ′` uses every ray, which leaves no `[−c]` of `Φ` and as many `[+c, +d]` as
-  `[−c, −d]`, linked alternately by `c` and `d` in a cycle (correct diagrams may have
-  cycles). There is one such class for every even length, so `Ex(Φ ⊎ Φ′)` has
-  infinitely many classes, all with entry `[]`. Meanwhile `Ex(Φ) = [+d]` and
-  `Ex([+d] + [−c, −d]) = [−c]`, one class. So with multiplicities Lemma 5.2 fails for
-  ⊥₁ and ⊥_fin. As sets, both sides have one entry, and that example refutes nothing.
+With multiplicities:
+- By hand and not formalised here, `Ex(Φ ⊎ Φ′)` has two classes, one through each `[−c]`,
+  and `Ex(Ex(Φ) ⊎ Φ′)` has two entries, `[]` and `[−c]`. So neither `Φ ⊥₁ Φ′` nor
+  `Ex(Φ) ⊥₁ Φ′` holds, and this example does not refute Lemma 5.2 with multiplicities.
+- For that, take `Φ = [+c, +d] + [−c]` and `Φ′ = [−c, −d]`, which
+  `BehavioursClassesExamples` (`Calibration`) checks. Every class of `Φ ⊎ Φ′` is closed,
+  and `[+c, +d]` and `[−c, −d]`, linked alternately by `c` and `d` in a cycle, give one
+  class for every even length (correct diagrams may have cycles), so `Ex(Φ ⊎ Φ′)` has
+  infinitely many classes, all with entry `[]`. Meanwhile `Ex(Φ)` presents `[+d]`, and
+  `Ex(Ex(Φ) ⊎ Φ′)` presents `[−c]`, from one class. So with multiplicities Lemma 5.2 fails
+  for ⊥₁ and ⊥_fin, and so does Lemma 5.12
+  (`BehavioursClassesExamples.finClasses_lemma5_12_fails`,
+  `BehavioursClassesExamples.oneClasses_lemma5_12_fails`). As sets, both sides have one
+  entry, and that example refutes nothing.
 
 Scope: ES2022's execution (Def 2.27) on ray-injective diagrams (ES2020 Def 18), with
 ES2022's correctness (Def 2.23) and structural saturation (Def 2.19), as in

@@ -36,14 +36,16 @@ constellation is `Φ = [+c, +d] + [−c]` and the test `Φ′ = [−c, −d]`.
   class, and so one for every colour (`unionΨ_singleClass`, `Ψ_orthogonalOneClasses`).
   Equivalent presentations have corresponding classes, so `Ex(Φ)` is orthogonal to `Φ′` for
   `⊥^1` and `⊥^fin`, counting classes (`execution_orthogonalOneClasses`,
-  `execution_orthogonalFinClasses`). Executing `Φ` first uses up `+c` against `Φ`'s own
-  `[−c]`, which breaks the cycle with the test.
+  `execution_orthogonalFinClasses`). That class, `[+d]` linked to `[−c, −d]` by `d`
+  (`minusClass`), has the entry `[−c]` (`minusClass_entry`), so `Ex(Ex(Φ) ⊎ Φ′)` presents
+  `[−c]` (`executedUnion_presentationEquivalent`). Executing `Φ` first uses up `+c` against
+  `Φ`'s own `[−c]`, which breaks the cycle with the test.
 - **So ES2022's Lemma 5.12 fails counting classes**, for `⊥^fin` and for `⊥^1`: the behaviour
   `{Φ′}^⊥` contains `Ex(Φ)` but not `Φ` (`finClasses_lemma5_12_fails`,
   `oneClasses_lemma5_12_fails`). `BehavioursExamples.sharedRay_lemma5_12_fails` refutes the
   lemma on sets of entries, with #194's fixture. The same two orthogonalities are those that
-  `SharedRayCounterexample` compares by hand for this fixture, for Lemma 5.2 with
-  multiplicities: `Φ ⊥ Φ′` fails and `Ex(Φ) ⊥ Φ′` holds.
+  `SharedRayCounterexample` compares for this fixture, for Lemma 5.2 with multiplicities:
+  `Φ ⊥ Φ′` fails and `Ex(Φ) ⊥ Φ′` holds.
 - **On sets of entries the test does not separate them.** Every class of `Φ ⊎ Φ′` is closed
   (`union_closed`), so `Ex(Φ ⊎ Φ′)` has the one entry `[]` (`union_entry`), and `Φ` and
   `Ex(Φ)` are both orthogonal to `Φ′` for `⊥^1` and `⊥^fin` read on sets
@@ -214,6 +216,113 @@ private theorem rayInjective_of_ends {Ψ₀ : Constellation σ} {A : Bool → Na
   · exact Or.inr (Or.inl (he.trans hf.symm))
   · exact Or.inr (Or.inr (Or.inl (he.trans hf.symm)))
   · exact Or.inr (Or.inr (Or.inr (he.trans hf.symm)))
+
+/-! ## One link between two stars -/
+
+section OneLink
+
+/-- One edge between two vertices. -/
+def pairGraph : FiniteMultigraph where
+  vertexCount := 2
+  edgeCount := 1
+  source _ := 0
+  target _ := 1
+
+/-- **A link from the star at `0` to the star at `1`, as a diagram**: each star once. -/
+def linkDiagram {R : RawConstellation σ} (h0 : (R 0).isSome) (h1 : (R 1).isSome)
+    (d : DependencyEdge R S) (hs : d.source = 0) (ht : d.target = 1) : PresentedDiagram R S where
+  presentation :=
+    { graph := pairGraph
+      map :=
+        { vertex := fun v => v.val
+          vertexDefined := fun v => by
+            rcases fin2_cases v with rfl | rfl
+            · exact h0
+            · exact h1
+          edge := fun _ => d
+          preservesSource := fun _ => hs
+          preservesTarget := fun _ => ht } }
+  connected := ⟨Nat.zero_lt_two, fun u v => by
+    rcases fin2_cases u with rfl | rfl <;> rcases fin2_cases v with rfl | rfl
+    · exact .refl _
+    · exact .step (0 : Fin 1) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    · exact .step (0 : Fin 1) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+    · exact .refl _⟩
+  rayLinksSimple := ⟨fun _ h => Nat.zero_ne_one (congrArg (fun q => q.vertex.val) h),
+    fun e f hef => absurd (Fin.ext (by
+      have he := e.isLt
+      have hf := f.isLt
+      change e.val < 1 at he
+      change f.val < 1 at hf
+      omega)) hef⟩
+
+variable {R : RawConstellation σ} {h0 : (R 0).isSome} {h1 : (R 1).isSome}
+  {d : DependencyEdge R S} {hs : d.source = 0} {ht : d.target = 1}
+
+/-- **A one-link diagram is ray-injective**: it has one link. -/
+theorem linkDiagram_rayInjective :
+    DiagramRayInjective (presentedDiagramOver (linkDiagram h0 h1 d hs ht)) :=
+  fun _ e f _ _ => Fin.ext (by
+    have he := e.isLt
+    have hf := f.isLt
+    change e.val < 1 at he
+    change f.val < 1 at hf
+    omega)
+
+/-- **A one-link diagram is saturated** (#185's criterion) when every link of `R` joins the
+two rays its link joins: the only linkable ports are then the ends of its link. -/
+theorem linkDiagram_saturated {a b : Nat}
+    (hends : ∀ d' : DependencyEdge R S,
+      (d'.source = 0 ∧ d'.left.index.val = a ∧ d'.target = 1 ∧ d'.right.index.val = b) ∨
+        (d'.source = 1 ∧ d'.left.index.val = b ∧ d'.target = 0 ∧ d'.right.index.val = a))
+    (ha : d.left.index.val = a) (hb : d.right.index.val = b) :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver (linkDiagram h0 h1 d hs ht)),
+      linkDiagram_rayInjective⟩ : RayInjectiveDiagram (quotientOfRaw R) S) := by
+  apply rayInjectiveSaturated_of_not_linkable
+  rintro ⟨v, k⟩ hfree ⟨out, d', hd, hk⟩
+  apply hfree
+  have hv : cond out d'.source d'.target = v.val := hd
+  have hk' : cond out d'.left.index.val d'.right.index.val = k := hk
+  rcases hends d' with ⟨hs', hl, ht', hr⟩ | ⟨hs', hl, ht', hr⟩ <;> cases out <;>
+    simp only [cond] at hv hk'
+  · obtain rfl : v = ⟨1, Nat.one_lt_two⟩ := Fin.ext (show v.val = 1 by omega)
+    exact ⟨⟨0, Nat.zero_lt_one⟩,
+      Or.inr (congrArg (RayPort.mk _) (show d.right.index.val = k by omega))⟩
+  · obtain rfl : v = ⟨0, Nat.zero_lt_two⟩ := Fin.ext (show v.val = 0 by omega)
+    exact ⟨⟨0, Nat.zero_lt_one⟩,
+      Or.inl (congrArg (RayPort.mk _) (show d.left.index.val = k by omega))⟩
+  · obtain rfl : v = ⟨0, Nat.zero_lt_two⟩ := Fin.ext (show v.val = 0 by omega)
+    exact ⟨⟨0, Nat.zero_lt_one⟩,
+      Or.inl (congrArg (RayPort.mk _) (show d.left.index.val = k by omega))⟩
+  · obtain rfl : v = ⟨1, Nat.one_lt_two⟩ := Fin.ext (show v.val = 1 by omega)
+    exact ⟨⟨0, Nat.zero_lt_one⟩,
+      Or.inr (congrArg (RayPort.mk _) (show d.right.index.val = k by omega))⟩
+
+end OneLink
+
+/-- **A constellation with one class executes to the one star of its entry**, up to
+presentation, multiplicities included. -/
+theorem presentationEquivalent_ofList_of_class
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {R : RawConstellation σ} {A : Bool → Nat → Prop}
+    {D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A} (hD : ∀ d, d = D)
+    {s : RawStar σ} (hs : rayInjectiveExecution hMGU D = Quotient.mk _ s) :
+    (rayInjectiveExecutionRaw hMGU R A).PresentationEquivalent (RawConstellation.ofList [s]) := by
+  have h := rayInjectiveExecutionRaw_presentationEquivalent_of hMGU (code := fun _ => 0)
+    (fun d d' _ => (hD d).trans (hD d').symm) (star := fun _ => s) fun d => by rw [hD d, hs]
+  have hfam : RawConstellation.ofFamily
+      (fun _ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A => 0)
+      (fun _ => s) = RawConstellation.ofList [s] := by
+    funext k
+    unfold RawConstellation.ofFamily
+    by_cases hk : k = 0
+    · subst hk
+      rw [dite_eq_left ⟨D, rfl⟩]
+      rfl
+    · rw [dite_eq_right (fun ⟨_, h⟩ => hk h.symm)]
+      exact (List.getElem?_eq_none (by simp; omega)).symm
+  rw [hfam] at h
+  exact h
 
 /-! ## `Φ ⊎ Φ′`: a correct saturated class for every even cycle -/
 
@@ -456,33 +565,11 @@ def pairLink : DependencyEdge Φ S where
   right := rayAt Φ_one 0 Nat.zero_lt_one
   dual := dual_ray_iff.mpr ⟨trivial, trivial, rfl, rfl⟩
 
-/-- One edge between two vertices. -/
-def pairGraph : FiniteMultigraph where
-  vertexCount := 2
-  edgeCount := 1
-  source _ := 0
-  target _ := 1
-
 /-- **`[+c, +d]` linked to `[−c]` by `c`**, as a diagram. -/
-def pairDiagram : PresentedDiagram Φ S where
-  presentation :=
-    { graph := pairGraph
-      map :=
-        { vertex := fun v => v.val
-          vertexDefined := fun v => by rcases fin2_cases v with rfl | rfl <;> rfl
-          edge := fun _ => pairLink
-          preservesSource := fun _ => rfl
-          preservesTarget := fun _ => rfl } }
-  connected := ⟨by decide, fun u v => by
-    rcases fin2_cases u with rfl | rfl <;> rcases fin2_cases v with rfl | rfl
-    · exact .refl _
-    · exact .step (0 : Fin 1) (Or.inl ⟨rfl, rfl⟩) (.refl _)
-    · exact .step (0 : Fin 1) (Or.inr ⟨rfl, rfl⟩) (.refl _)
-    · exact .refl _⟩
-  rayLinksSimple := ⟨by decide, by decide⟩
+def pairDiagram : PresentedDiagram Φ S := linkDiagram rfl rfl pairLink rfl rfl
 
 theorem pair_rayInjective : DiagramRayInjective (presentedDiagramOver pairDiagram) :=
-  rayInjective_of_ends _ (by decide)
+  linkDiagram_rayInjective
 
 /-- **The pair is correct** (`equalLinked`). -/
 theorem pair_correct : (presentedDiagramOver pairDiagram).correct2022 :=
@@ -506,26 +593,8 @@ theorem Φ_link_ends (d : DependencyEdge Φ S) :
 which are linked, and `+d` has no partner. -/
 theorem pair_saturated :
     RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver pairDiagram),
-      pair_rayInjective⟩ : RayInjectiveDiagram (quotientOfRaw Φ) S) := by
-  apply rayInjectiveSaturated_of_not_linkable
-  rintro ⟨v, k⟩ hfree ⟨out, d, hd, hk⟩
-  apply hfree
-  have hv : cond out d.source d.target = v.val := hd
-  have hk' : cond out d.left.index.val d.right.index.val = k := hk
-  rcases Φ_link_ends d with ⟨hs, hl, ht, hr⟩ | ⟨hs, hl, ht, hr⟩ <;> cases out <;>
-    simp only [cond] at hv hk'
-  · obtain rfl : v = ⟨1, by decide⟩ := Fin.ext (show v.val = 1 by omega)
-    obtain rfl : k = 0 := by omega
-    exact ⟨⟨0, by decide⟩, Or.inr rfl⟩
-  · obtain rfl : v = ⟨0, by decide⟩ := Fin.ext (show v.val = 0 by omega)
-    obtain rfl : k = 0 := by omega
-    exact ⟨⟨0, by decide⟩, Or.inl rfl⟩
-  · obtain rfl : v = ⟨0, by decide⟩ := Fin.ext (show v.val = 0 by omega)
-    obtain rfl : k = 0 := by omega
-    exact ⟨⟨0, by decide⟩, Or.inl rfl⟩
-  · obtain rfl : v = ⟨1, by decide⟩ := Fin.ext (show v.val = 1 by omega)
-    obtain rfl : k = 0 := by omega
-    exact ⟨⟨0, by decide⟩, Or.inr rfl⟩
+      pair_rayInjective⟩ : RayInjectiveDiagram (quotientOfRaw Φ) S) :=
+  linkDiagram_saturated Φ_link_ends rfl rfl
 
 /-- `+d` of `[+c, +d]`. -/
 def portD : RayPort (presentedDiagramOver pairDiagram).diagram.presentation.graph :=
@@ -599,23 +668,8 @@ theorem execution_entries (s : UnorderedAlphaStar σ) :
 /-- **`Ex(Φ)` is `[+d]`, up to presentation**, multiplicities included: `Φ` has one class,
 whose entry is `[+d]`. -/
 theorem execution_presentationEquivalent :
-    (rayInjectiveExecutionRaw hMGU Φ S).PresentationEquivalent Ψ := by
-  have h := rayInjectiveExecutionRaw_presentationEquivalent_of hMGU (code := fun _ => 0)
-    (fun d d' _ => (Φ_class_eq d).trans (Φ_class_eq d').symm)
-    (star := fun _ => single 1 true) fun d => by rw [Φ_class_eq d, pairClass_entry]
-  have hfam : RawConstellation.ofFamily
-      (fun _ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) S => 0)
-      (fun _ => single 1 true) = Ψ := by
-    funext k
-    unfold RawConstellation.ofFamily
-    by_cases hk : k = 0
-    · subst hk
-      rw [dite_eq_left ⟨pairClass, rfl⟩]
-      rfl
-    · rw [dite_eq_right (fun ⟨_, h⟩ => hk h.symm)]
-      exact (List.getElem?_eq_none (by simp; omega)).symm
-  rw [hfam] at h
-  exact h
+    (rayInjectiveExecutionRaw hMGU Φ S).PresentationEquivalent Ψ :=
+  presentationEquivalent_ofList_of_class hMGU Φ_class_eq (pairClass_entry hMGU)
 
 end Execution
 
@@ -720,6 +774,118 @@ for the two selections correspond. -/
 theorem unionΨ_singleClass : unionΨ.SingleClass S :=
   RawConstellation.SingleClass.of_classBijection
     (RayInjectiveCorrectSaturatedDiagram.reselectBijection unionΨ_sameLinks) unionΨ_singleClass_Sd
+
+
+/-- `+d` of `[+d]` linked to `−d` of `[−c, −d]`, for every colour. -/
+def minusLink : DependencyEdge unionΨ S where
+  source := 0
+  target := 1
+  left := rayAt unionΨ_zero 0 Nat.zero_lt_one
+  right := rayAt unionΨ_one 1 (by decide)
+  dual := dual_ray_iff.mpr ⟨trivial, trivial, rfl, rfl⟩
+
+/-- **`[+d]` linked to `[−c, −d]` by `d`**, as a diagram. -/
+def minusDiagram : PresentedDiagram unionΨ S := linkDiagram rfl rfl minusLink rfl rfl
+
+theorem minus_rayInjective : DiagramRayInjective (presentedDiagramOver minusDiagram) :=
+  linkDiagram_rayInjective
+
+/-- **It is correct** (`equalLinked`). -/
+theorem minus_correct : (presentedDiagramOver minusDiagram).correct2022 :=
+  RawConstellation.RenamingLinked.diagramsCorrect (@renamingLinked unionΨ S) minusDiagram
+
+/-- **A link of `[+d] + [−c, −d]` for every colour joins `+d` and `−d`**, in either
+orientation. -/
+theorem unionΨ_link_ends (d : DependencyEdge unionΨ S) :
+    (d.source = 0 ∧ d.left.index.val = 0 ∧ d.target = 1 ∧ d.right.index.val = 1) ∨
+      (d.source = 1 ∧ d.left.index.val = 1 ∧ d.target = 0 ∧ d.right.index.val = 0) := by
+  have hd := d.dual
+  rcases unionΨ_ray d.left with ⟨hl, hl', hlv⟩ | ⟨hl, hl', hlv⟩ | ⟨hl, hl', hlv⟩ <;>
+    rcases unionΨ_ray d.right with ⟨hr, hr', hrv⟩ | ⟨hr, hr', hrv⟩ | ⟨hr, hr', hrv⟩ <;>
+    rw [hlv, hrv] at hd <;> obtain ⟨-, -, hf, hp⟩ := dual_ray_iff.mp hd
+  all_goals first
+    | exact absurd hp (by decide)
+    | exact absurd hf (by decide)
+    | exact .inl ⟨hl, hl', hr, hr'⟩
+    | exact .inr ⟨hl, hl', hr, hr'⟩
+
+/-- **It is saturated** (#185's criterion): the only linkable ports are `+d` and `−d`, which
+are linked, and `−c` has no partner. -/
+theorem minus_saturated :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver minusDiagram),
+      minus_rayInjective⟩ : RayInjectiveDiagram (quotientOfRaw unionΨ) S) :=
+  linkDiagram_saturated unionΨ_link_ends rfl rfl
+
+/-- `−c` of `[−c, −d]`. -/
+def portMinusC : RayPort (presentedDiagramOver minusDiagram).diagram.presentation.graph :=
+  ⟨⟨1, by decide⟩, 0⟩
+
+/-- **Its one free port is `−c`.** -/
+theorem minus_freePort_iff
+    (p : RayPort (presentedDiagramOver minusDiagram).diagram.presentation.graph) :
+    FreePort (presentedDiagramOver minusDiagram) p ↔ p = portMinusC := by
+  constructor
+  · rintro ⟨havail, hfree⟩
+    obtain ⟨r, hr⟩ := (presentedDiagramOver minusDiagram).rawRayAtAvailablePort p havail
+    obtain ⟨v, k⟩ := p
+    have hk : r.index.val = k := hr
+    rcases unionΨ_ray r with ⟨hi, h0, -⟩ | ⟨hi, h0, -⟩ | ⟨hi, h1, -⟩
+    · obtain rfl : v = ⟨0, by decide⟩ := Fin.ext hi
+      obtain rfl : k = 0 := hk ▸ h0
+      exact (hfree ⟨⟨0, by decide⟩, Or.inl rfl⟩).elim
+    · obtain rfl : v = ⟨1, by decide⟩ := Fin.ext hi
+      obtain rfl : k = 0 := hk ▸ h0
+      rfl
+    · obtain rfl : v = ⟨1, by decide⟩ := Fin.ext hi
+      obtain rfl : k = 1 := hk ▸ h1
+      exact (hfree ⟨⟨0, by decide⟩, Or.inr rfl⟩).elim
+  · rintro rfl
+    refine ⟨portAvailable_of_ray _ _ (rayAt unionΨ_one 0 (by decide)) rfl, ?_⟩
+    rintro ⟨e, h⟩
+    revert h
+    revert e
+    decide
+
+/-- Its free ports, in order: `−c`. -/
+def minusOrder :
+    IndexBijection (Fin 1) {p // FreePort (presentedDiagramOver minusDiagram) p} where
+  forward _ := ⟨portMinusC, (minus_freePort_iff _).mpr rfl⟩
+  backward _ := 0
+  leftInv i := Fin.ext (by have := i.isLt; omega)
+  rightInv p := Subtype.ext ((minus_freePort_iff p.val).mp p.property).symm
+
+/-- **The class of `[+d]` linked to `[−c, −d]`**, for every colour. -/
+def minusClass : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw unionΨ) S :=
+  ⟨⟨sourceDiagramOf (presentedDiagramOver minusDiagram), minus_rayInjective⟩, minus_saturated,
+    minus_correct⟩
+
+/-- **Every correct saturated class of `[+d] + [−c, −d]` is that one.** -/
+theorem unionΨ_class_eq (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw unionΨ) S) :
+    d = minusClass := by
+  obtain ⟨d₀, hd₀⟩ := unionΨ_singleClass
+  exact (hd₀ d).trans (hd₀ minusClass).symm
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **Its entry is `[−c]`**: its one free ray, which is ground. -/
+theorem minusClass_entry :
+    rayInjectiveExecution hMGU minusClass = Quotient.mk _ (single 0 false) :=
+  rayInjectiveExecution_ground_eq hMGU (presentedDiagramOver minusDiagram) rfl
+    (fun _ => ray 0 false) (fun _ => ray_noVar 0 false) minusOrder fun i =>
+      (presentedDiagramOver minusDiagram).freeRayValue_eq (minusOrder.forward i)
+        (rayAt unionΨ_one 0 (by decide)) rfl
+
+/-- **`Ex(Ex(Φ) ⊎ Φ′)` is `[−c]`, up to presentation**, multiplicities included:
+`Ex(Φ) ⊎ Φ′` presents `[+d] + [−c, −d]`, whose one class has the entry `[−c]`. -/
+theorem executedUnion_presentationEquivalent :
+    (rayInjectiveExecutionRaw hMGU ((rayInjectiveExecutionRaw hMGU Φ S).disjointUnion Φ')
+      S).PresentationEquivalent (RawConstellation.ofList [single 0 false]) := by
+  obtain ⟨e⟩ := execution_presentationEquivalent hMGU
+  obtain ⟨e₁⟩ := rayInjectiveExecutionRaw_presentationEquiv hMGU (A := S)
+    (e.disjointUnion (RawConstellation.PresentationEquiv.refl Φ'))
+  obtain ⟨e₂⟩ := presentationEquivalent_ofList_of_class hMGU unionΨ_class_eq
+    (minusClass_entry hMGU)
+  exact ⟨e₁.trans e₂⟩
 
 end Executed
 

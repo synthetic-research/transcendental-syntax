@@ -5,8 +5,8 @@ import TranscendentalSyntax.Behaviours
 # Behaviours: Lemma 5.12, failing and holding
 
 Calibrations of `Behaviours` (ES2022 Defs 5.10–5.11, Prop 5.13 and Lemma 5.12; #135):
-- **ES2022's Lemma 5.12 fails on sets of entries**, its literal set reading; the
-  class-counting version is not decided here. #194's `Φ = [+c] + [−c]` and
+- **ES2022's Lemma 5.12 fails on sets of entries**, its literal set reading; counting
+  classes, `BehavioursClassesExamples` refutes it too. #194's `Φ = [+c] + [−c]` and
   `Φ′ = [−c]`, with every colour selected. The behaviour `{Φ′}^⊥` for `⊥^1`
   (`sharedRayBehaviour`) contains `Φ`, but not `Ex(Φ)` (`sharedRay_lemma5_12_fails`).
   This is #194's failure of Lemma 5.2 (`OrthogonalityExamples.sharedRay_lemma5_2_fails`):
