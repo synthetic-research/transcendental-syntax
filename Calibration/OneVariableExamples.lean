@@ -348,10 +348,6 @@ theorem eq_v2 {v : Fin (Φ.component Sel 3 0).length}
     (h : pathDiagram.diagram.presentation.map.vertex v = 2) : v = v2 :=
   Φ.component_vertex_inj (h.trans label_v2.symm)
 
-/-- A ray at a star, as a ray at a vertex labelled by that star. -/
-private def atLabel {i j : Nat} (h : j = i) (r : IndexedRay Φ i) : IndexedRay Φ j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 /-- The rays with no colour in `{±d, ±e}` are `a(X)` and `f(X)`. -/
 private theorem unselected_ray {i : Nat} (r : IndexedRay Φ i)
     (h : ¬ HasSelectedColour Sel r.value) :
@@ -386,14 +382,14 @@ theorem path_freePort_iff (p : RayPort pathDiagram.diagram.presentation.graph) :
       change k = 0 at hpos
       subst hv hpos
       exact (Φ.componentDiagram_freePort_iff path_supportBelow path_uniquePartners path_zero
-        ⟨v0, 0⟩ (atLabel label_v0 (canon 0 0 (by decide) (by decide))) rfl).mpr
+        ⟨v0, 0⟩ ((canon 0 0 (by decide) (by decide)).castOcc label_v0.symm) rfl).mpr
         (not_selected_plainX 0)
     · obtain ⟨w, k⟩ := p
       change w = v2 at hv
       change k = 1 at hpos
       subst hv hpos
       exact (Φ.componentDiagram_freePort_iff path_supportBelow path_uniquePartners path_zero
-        ⟨v2, 1⟩ (atLabel label_v2 (canon 2 1 (by decide) (by decide))) rfl).mpr
+        ⟨v2, 1⟩ ((canon 2 1 (by decide) (by decide)).castOcc label_v2.symm) rfl).mpr
         (not_selected_plainX 1)
 
 /-- The free port `a(X)`. -/
@@ -456,9 +452,9 @@ theorem path_entry (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists �
     path_equalLinked starAF pathOrder fun j => ?_
   rcases fin_two_cases j with rfl | rfl
   · exact pathDiagram.freeRayValue_eq portA
-      (atLabel label_v0 (canon 0 0 (by decide) (by decide))) rfl
+      ((canon 0 0 (by decide) (by decide)).castOcc label_v0.symm) rfl
   · exact pathDiagram.freeRayValue_eq portF
-      (atLabel label_v2 (canon 2 1 (by decide) (by decide))) rfl
+      ((canon 2 1 (by decide) (by decide)).castOcc label_v2.symm) rfl
 
 end Path
 
@@ -633,10 +629,6 @@ theorem eq_w1 {v : Fin (Ψ.component Sel 2 0).length}
     (h : repeatedDiagram.diagram.presentation.map.vertex v = 1) : v = w1 :=
   Ψ.component_vertex_inj (h.trans label_w1.symm)
 
-/-- A ray of `Ψ` at a star, as a ray at a vertex labelled by that star. -/
-private def atLabelΨ {i j : Nat} (h : j = i) (r : IndexedRay Ψ i) : IndexedRay Ψ j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 /-- The rays of `Ψ` with no colour in `{±d, ±e}` are its two copies of `a(X)`. -/
 private theorem repeated_unselected_ray {i : Nat} (r : IndexedRay Ψ i)
     (h : ¬ HasSelectedColour Sel r.value) :
@@ -669,14 +661,14 @@ theorem repeated_freePort_iff (p : RayPort repeatedDiagram.diagram.presentation.
       change k = 0 at hpos
       subst hv hpos
       exact (Ψ.componentDiagram_freePort_iff repeated_supportBelow repeated_uniquePartners
-        repeated_zero ⟨w0, 0⟩ (atLabelΨ label_w0 (canonΨ 0 0 (by decide) (by decide)))
+        repeated_zero ⟨w0, 0⟩ ((canonΨ 0 0 (by decide) (by decide)).castOcc label_w0.symm)
         rfl).mpr (not_selected_plainX 0)
     · obtain ⟨w, k⟩ := p
       change w = w1 at hv
       change k = 1 at hpos
       subst hv hpos
       exact (Ψ.componentDiagram_freePort_iff repeated_supportBelow repeated_uniquePartners
-        repeated_zero ⟨w1, 1⟩ (atLabelΨ label_w1 (canonΨ 1 1 (by decide) (by decide)))
+        repeated_zero ⟨w1, 1⟩ ((canonΨ 1 1 (by decide) (by decide)).castOcc label_w1.symm)
         rfl).mpr (not_selected_plainX 0)
 
 /-- The free port `a(X)` of the first star. -/
@@ -736,9 +728,9 @@ theorem repeated_entry (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExis
     repeated_equalLinked starAA repeatedOrder fun j => ?_
   rcases fin_two_cases j with rfl | rfl
   · exact repeatedDiagram.freeRayValue_eq portFirst
-      (atLabelΨ label_w0 (canonΨ 0 0 (by decide) (by decide))) rfl
+      ((canonΨ 0 0 (by decide) (by decide)).castOcc label_w0.symm) rfl
   · exact repeatedDiagram.freeRayValue_eq portSecond
-      (atLabelΨ label_w1 (canonΨ 1 1 (by decide) (by decide))) rfl
+      ((canonΨ 1 1 (by decide) (by decide)).castOcc label_w1.symm) rfl
 
 /-- **`[a(X), a(X)]` is not `[a(X)]`**: a variant keeps the number of rays. -/
 theorem starAA_ne_single :

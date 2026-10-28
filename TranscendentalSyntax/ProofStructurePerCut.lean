@@ -141,11 +141,6 @@ theorem dual_colouredBy_iff {A : Bool → Nat → Prop} {f g : Nat} {hf : signat
         (fun _ => Term.subst θ (Term.opposite (Term.rename (fun x => 2 * x + 1) u')))
     rw [hθ]
 
-/-- The symbol at the head of a term. -/
-private def headSymbol : Term signature → Nat
-  | .var _ => 0
-  | .app h _ => h.underlying
-
 /-- **Unifying `p_w(t)` with `p_{w′}(t′)` forces `w = w′`.** -/
 theorem eq_of_located_unify {w w' : Fin n} {t t' : Term signature} {θ : Nat → Term signature}
     {ρ ρ' : Nat → Nat}

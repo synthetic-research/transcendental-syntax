@@ -976,14 +976,8 @@ theorem DiagramOver.Linkable.portAvailable {δ : DiagramOver Ψ A}
     {p : RayPort δ.diagram.presentation.graph} (h : δ.Linkable p) : PortAvailable δ p := by
   obtain ⟨out, d, hd, hk⟩ := h
   cases out with
-  | false =>
-      exact portAvailable_of_ray δ p
-        { count := d.right.count, star := d.right.star, found := hd ▸ d.right.found,
-          index := d.right.index } hk
-  | true =>
-      exact portAvailable_of_ray δ p
-        { count := d.left.count, star := d.left.star, found := hd ▸ d.left.found,
-          index := d.left.index } hk
+  | false => exact portAvailable_of_ray δ p (d.right.castOcc hd) hk
+  | true => exact portAvailable_of_ray δ p (d.left.castOcc hd) hk
 
 /-- **Saturation is the absence of a linkable free port**, phrased with `FreePort`:
 a linkable port is available, so it is free exactly when no edge uses it. -/

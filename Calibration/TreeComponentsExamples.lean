@@ -360,11 +360,6 @@ private theorem constant_ground {c : Nat} {args : Fin (σ.arity c) → Term σ} 
   change i.val < (if c < 2 then 0 else 1) at h
   simp [hc] at h
 
-/-- A ray at a star, as a ray at a vertex labelled by that star. -/
-private def atLabel {Φ : RawConstellation σ} {i j : Nat} (h : j = i) (r : IndexedRay Φ i) :
-    IndexedRay Φ j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 end Helpers
 
 /-! ## Two paths apart -/
@@ -754,7 +749,7 @@ theorem two_freePort_iff (b : Bool) (p : RayPort (twoDiagram b).diagram.presenta
     change k = 1 at hpos
     subst hv hpos
     refine (Φtwo.componentDiagram_freePort_iff two_supportBelow two_uniquePartners
-      (twoOcc b).property ⟨twoHead b, 1⟩ (atLabel (twoHead_label b) (twoConstantRay b))
+      (twoOcc b).property ⟨twoHead b, 1⟩ ((twoConstantRay b).castOcc (twoHead_label b).symm)
       (by cases b <;> rfl)).mpr ?_
     change ¬ HasSelectedColour SAB (twoConstantRay b).value
     rw [twoConstantRay_value]
@@ -787,8 +782,9 @@ theorem two_entry (b : Bool) :
       two_renamingLinked (twoOcc b)) = Quotient.mk _ ⟨1, fun _ => twoConstant b⟩ :=
   rayInjectiveExecution_ground_eq hMGU (twoDiagram b) rfl (fun _ => twoConstant b)
     (fun _ x => twoConstant_ground b x) (twoOrder b) fun _ =>
-      ((twoDiagram b).freeRayValue_eq (twoPort b) (atLabel (twoHead_label b) (twoConstantRay b))
-        (by cases b <;> rfl)).trans (twoConstantRay_value b)
+      ((twoDiagram b).freeRayValue_eq (twoPort b)
+        ((twoConstantRay b).castOcc (twoHead_label b).symm) (by cases b <;> rfl)).trans
+          (twoConstantRay_value b)
 
 /-- **So `Ex(Φtwo)` is `[0] + [1]`**, at `0` and `2`: two classes, with different entries. -/
 theorem two_execution_computed :
@@ -1222,7 +1218,7 @@ theorem four_freePort_iff (p : RayPort fourDiagram.diagram.presentation.graph) :
       change k = 1 at hpos
       subst hv hpos
       refine (Φfour.componentDiagram_freePort_iff four_supportBelow four_uniquePartners rfl
-        ⟨fourFirst, 1⟩ (atLabel fourFirst_label fourZeroRay) rfl).mpr ?_
+        ⟨fourFirst, 1⟩ (fourZeroRay.castOcc fourFirst_label.symm) rfl).mpr ?_
       change ¬ HasSelectedColour SAB zero
       exact not_selected_constant (c := 0) (by decide)
     · obtain ⟨w, k⟩ := p
@@ -1230,7 +1226,7 @@ theorem four_freePort_iff (p : RayPort fourDiagram.diagram.presentation.graph) :
       change k = 1 at hpos
       subst hv hpos
       refine (Φfour.componentDiagram_freePort_iff four_supportBelow four_uniquePartners rfl
-        ⟨fourLast, 1⟩ (atLabel fourLast_label fourOneRay) rfl).mpr ?_
+        ⟨fourLast, 1⟩ (fourOneRay.castOcc fourLast_label.symm) rfl).mpr ?_
       change ¬ HasSelectedColour SAB one
       exact not_selected_constant (c := 1) (by decide)
 
@@ -1301,8 +1297,8 @@ theorem four_entry :
     · show ¬ one.HasVar x
       exact constant_ground (c := 1) (by decide) x
   · rcases fin_two_cases j with rfl | rfl
-    · exact fourDiagram.freeRayValue_eq fourPortZero (atLabel fourFirst_label fourZeroRay) rfl
-    · exact fourDiagram.freeRayValue_eq fourPortOne (atLabel fourLast_label fourOneRay) rfl
+    · exact fourDiagram.freeRayValue_eq fourPortZero (fourZeroRay.castOcc fourFirst_label.symm) rfl
+    · exact fourDiagram.freeRayValue_eq fourPortOne (fourOneRay.castOcc fourLast_label.symm) rfl
 
 /-- **So `Ex(Φfour)` is the one star `[0, 1]`.** -/
 theorem four_execution_computed :

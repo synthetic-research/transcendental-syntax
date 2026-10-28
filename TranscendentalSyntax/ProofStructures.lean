@@ -209,8 +209,10 @@ end ProofStructure
 over the lists of links, `(l.map f).sum`, with one term for each link:
 `ProofStructure.endCount` for an axiom or a cut, `ProofStructure.principalCount` for the
 conclusion of a tensor or par link, and `ProofStructure.premiseCount` for its premises.
-Def 4.1's constraints at a live position (`ProofStructure.counts_of_live`) then bound sums,
-and the lemmas on sums below bound the terms of single links. -/
+The axioms' or the cuts' share is also how often the position occurs among their ends
+(`ProofStructure.sum_map_endCount`). Def 4.1's constraints at a live position
+(`ProofStructure.counts_of_live`) then bound sums, and the lemmas on sums below bound the
+terms of single links. -/
 
 /-- A left fold that adds two terms for each entry, as a sum. -/
 theorem foldl_add_add {α : Type} (x y : α → Nat) : ∀ (l : List α) (a : Nat),
@@ -270,11 +272,65 @@ theorem add_le_sum_map_of_mem_erase {α : Type} [BEq α] [LawfulBEq α] (f : α 
   have := le_sum_map_of_mem f hb
   omega
 
+/-- An entry of a list bounds its term in the sum over the list: `le_sum_map_of_mem`, by
+index. -/
+theorem le_sum_map_of_getElem? {α : Type} {g : α → Nat} :
+    ∀ {L : List α} {i : Nat} {a : α}, L[i]? = some a → g a ≤ (L.map g).sum :=
+  fun h => le_sum_map_of_mem g (List.mem_of_getElem? h)
+
+/-- Two entries of a list at different places bound their terms' sum. -/
+theorem add_le_sum_map {α : Type} {g : α → Nat} :
+    ∀ {L : List α} {i j : Nat} {a b : α}, i ≠ j → L[i]? = some a → L[j]? = some b →
+      g a + g b ≤ (L.map g).sum
+  | [], _, _, _, _, _, h, _ => by simp at h
+  | x :: L, 0, 0, _, _, hij, _, _ => absurd rfl hij
+  | x :: L, 0, j + 1, a, b, _, ha, hb => by
+      simp only [List.getElem?_cons_zero, Option.some.injEq] at ha
+      subst ha
+      simp only [List.getElem?_cons_succ] at hb
+      have := le_sum_map_of_getElem? (g := g) hb
+      simp only [List.map_cons, List.sum_cons]
+      omega
+  | x :: L, i + 1, 0, a, b, _, ha, hb => by
+      simp only [List.getElem?_cons_zero, Option.some.injEq] at hb
+      subst hb
+      simp only [List.getElem?_cons_succ] at ha
+      have := le_sum_map_of_getElem? (g := g) ha
+      simp only [List.map_cons, List.sum_cons]
+      omega
+  | x :: L, i + 1, j + 1, a, b, hij, ha, hb => by
+      simp only [List.getElem?_cons_succ] at ha hb
+      have := add_le_sum_map (g := g) (fun h => hij (by rw [h])) ha hb
+      simp only [List.map_cons, List.sum_cons]
+      omega
+
+/-- Counting the entries equal to `v` one by one gives their count. -/
+theorem sum_map_ite_eq (v : Fin n) : ∀ l : List (Fin n),
+    (l.map (fun w => if w = v then 1 else 0)).sum = l.count v
+  | [] => rfl
+  | w :: l => by
+      simp only [List.map_cons, List.sum_cons, List.count_cons, sum_map_ite_eq v l]
+      by_cases h : w = v
+      · simp only [h, ite_true, BEq.rfl]
+        omega
+      · simp [h]
+
 namespace ProofStructure
 
 /-- How many ends of the link `e` are `v`: none, one, or two when `e` joins `v` to itself. -/
 def endCount (v : Fin n) (e : Edge n) : Nat :=
   (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)
+
+/-- **The ends at `v` of a list of axioms or cuts, counted link by link**, are the
+occurrences of `v` among their ends. -/
+theorem sum_map_endCount (v : Fin n) : ∀ es : List (Edge n),
+    (es.map (endCount v)).sum = (es.flatMap fun e => [e.1, e.2]).count v
+  | [] => rfl
+  | e :: es => by
+      rw [List.map_cons, List.sum_cons, sum_map_endCount v es, List.flatMap_cons,
+        List.count_append]
+      simp only [endCount, List.count_cons, List.count_nil]
+      by_cases h1 : e.1 = v <;> by_cases h2 : e.2 = v <;> simp [h1, h2]
 
 /-- How many premises of the tensor or par link `l` are `v`. -/
 def premiseCount (v : Fin n) (l : BinaryLink n) : Nat :=

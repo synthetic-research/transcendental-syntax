@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Behaviours
 import TranscendentalSyntax.PartialExecutionTrees
+import TranscendentalSyntax.ProofStructureTestCuts
 import TranscendentalSyntax.ProofStructureTestTrees
 import TranscendentalSyntax.SequentTestCorrespondence
 
@@ -13,8 +14,8 @@ invariant under execution, and ES2022's Lemma 5.12, that a constellation is in a
 exactly when its execution is. Counting classes both fail in general: the repaired Lemma 3.17
 loses multiplicities (#192). #220 shows that it keeps them when every component for the
 executed colours is a tree with unique partners, and #221 that the components of a test are
-trees. This module puts the two together for the tests of well-formed cut-free
-proof-structures (#135, comment 6361688848, PR (c)).
+trees. This module puts the two together for the tests of well-formed proof-structures, with
+or without cuts (#135, comment 6361688848, PR (c)).
 
 - **Beside a constellation with no ray for `B`** (general). When `Ψ` has no ray with a
   colour in `B`, every link of `Φ ⊎ Ψ` for `B` is a link of `Φ`, at even indices. So bounded
@@ -33,14 +34,18 @@ proof-structures (#135, comment 6361688848, PR (c)).
   (`lemma5_12_orthogonalFinClasses_of_executions`, `lemma5_12_orthogonalOneClasses_of_tests`,
   and the like), through #218's behaviours.
 - **Lemma 5.2's instance (ii), counting classes**
-  (`ProofStructure.test_vehicle_executionRaw_presentationEquivalent`): for a well-formed
-  cut-free structure, its test `Φ` for a switching and the vehicle `Ψ = +t.Φ^ax_S`,
+  (`ProofStructure.test_vehicle_executionRaw_presentationEquivalent_withCuts`): for a
+  well-formed structure, its test `Φ` for a switching and the vehicle `Ψ = +t.Φ^ax_S`,
   `Ex(Ex(Φ) ⊎ Ψ)` and `Ex(Φ ⊎ Ψ)` are equivalent presentations, multiplicities included,
-  `Ex` executing for `{±c} ∪ {±t}`. It is #220's union theorem for `B = {±c}` and
-  `A = {±t}`, with the union's hypotheses from the test's (#203, #201, #221) and the vehicle
-  having no `c`-ray (#198). So `Φ ⊥ Ψ` exactly when `Ex(Φ) ⊥ Ψ`, either way round, for
-  `⊥^fin` and `⊥^1` counting classes (`ProofStructure.test_vehicle_orthogonalFinClasses_iff`,
-  `ProofStructure.vehicle_test_orthogonalOneClasses_iff`, and the like).
+  `Ex` executing for `{±c} ∪ {±t}`. It is #220's union theorem for correct diagrams, for
+  `B = {±c}` and `A = {±t}`: the union has bounded support and unique partners for `{±c}`,
+  its diagrams are correct by the absorbed links (`ProofStructureTestCuts`), and its
+  components are trees, since the test's are (#203, #221) and the vehicle has no `c`-ray
+  (#198). So `Φ ⊥ Ψ` exactly when `Ex(Φ) ⊥ Ψ`, either way round, for `⊥^fin` and `⊥^1`
+  counting classes (`ProofStructure.test_vehicle_orthogonalFinClasses_iff_withCuts`,
+  `ProofStructure.vehicle_test_orthogonalOneClasses_iff_withCuts`, and the like). #224's
+  statements without cuts (`ProofStructure.test_vehicle_executionRaw_presentationEquivalent`,
+  and the like) are their case `p.cuts = []`.
 - **Instance (i) against instance (ii), counting classes**
   (`ProofStructure.sequentTest_test_orthogonalFinClasses_iff`,
   `ProofStructure.sequentTest_test_orthogonalOneClasses_iff`): for a cut-free well-typed
@@ -49,17 +54,16 @@ proof-structures (#135, comment 6361688848, PR (c)).
   renaming of roots gives a bijection of the classes (#205's `acrossBijection`), and #217's
   equivalence of presentations matches the renamed test with the sequent's.
 - **Lemma 5.12 counting classes, for the tests**
-  (`ProofStructure.test_lemma5_12_orthogonalFinClasses`,
-  `ProofStructure.test_lemma5_12_orthogonalOneClasses`): the behaviour `{Ψ}^⊥` of the
-  vehicle contains the test exactly when it contains its execution.
+  (`ProofStructure.test_lemma5_12_orthogonalFinClasses_withCuts`,
+  `ProofStructure.test_lemma5_12_orthogonalOneClasses_withCuts`): the behaviour `{Ψ}^⊥` of
+  the vehicle contains the test exactly when it contains its execution.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, for well-formed
-cut-free proof-structures; instance (i) also needs the typing. ES2022's Lemma 5.2 and Lemma
-5.12, read counting classes as the thesis's §69.4 and Lemma 69.8 do, hold for these tests,
-though not in general (#192): the tests' components are trees. Not here: the sequent's test
-against its own execution counting classes, which would need the renamed test's acyclicity;
-`⊥^R`, whose transfer is in `LogicalCorrectness`, with Prop 5.9 itself. Instance (ii) and its corollaries hold for structures with cuts too
-(`ProofStructureTestCuts`), through #220's theorem for correct diagrams.
+proof-structures; instance (i) also needs the typing, and no cuts. ES2022's Lemma 5.2 and
+Lemma 5.12, read counting classes as the thesis's §69.4 and Lemma 69.8 do, hold for these
+tests, though not in general (#192): the tests' components are trees. The sequent's test
+against its own execution counting classes, through the renamed test's acyclicity, is in
+`SequentTestClasses`; `⊥^R`'s transfer and Prop 5.9 itself are in `LogicalCorrectness`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -345,15 +349,14 @@ theorem vehicleWith?_supportBelow {k : Colour} {Ψ : RawConstellation signature}
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
-/-- **Lemma 5.2's instance (ii), counting classes**: for a well-formed cut-free structure,
-its test `Φ` for a switching and the vehicle `Ψ = +t.Φ^ax_S`, `Ex(Ex(Φ) ⊎ Ψ)` and
-`Ex(Φ ⊎ Ψ)` are equivalent presentations, multiplicities included, `Ex` executing for
-`{±c} ∪ {±t}`. It is #220's union theorem for `B = {±c}` and `A = {±t}`: the union has
-bounded support, unique partners and renaming links for `{±c}`, and its components are trees,
-since the test's are (#203, #201, #221) and the vehicle has no `c`-ray (#198). As nothing
-links for `t` inside the test, `Ex(Φ)` and `Ex_c(Φ)` are equivalent presentations (#191). -/
-theorem test_vehicle_executionRaw_presentationEquivalent (hwf : p.WellFormed = true)
-    (hcut : p.cuts = []) {choices : List Bool} {Φ Ψ : RawConstellation signature}
+/-- **Lemma 5.2's instance (ii), counting classes, cuts allowed**: for a well-formed
+proof-structure, its test `Φ` for a switching and the vehicle `Ψ = +t.Φ^ax_S`,
+`Ex(Ex(Φ) ⊎ Ψ)` and `Ex(Φ ⊎ Ψ)` are equivalent presentations, multiplicities included, `Ex`
+executing for `{±c} ∪ {±t}`. #224's route, through #220's union theorem for correct
+diagrams: the union's diagrams are correct by the absorbed links, and its components are
+trees since the test's are. -/
+theorem test_vehicle_executionRaw_presentationEquivalent_withCuts (hwf : p.WellFormed = true)
+    {choices : List Bool} {Φ Ψ : RawConstellation signature}
     (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ) :
     (rayInjectiveExecutionRaw hMGU ((rayInjectiveExecutionRaw hMGU Φ selectCT).disjointUnion Ψ)
         selectCT).PresentationEquivalent
@@ -361,13 +364,13 @@ theorem test_vehicle_executionRaw_presentationEquivalent (hwf : p.WellFormed = t
   have h' : Ψ.NoSelectedRay selectC := testVehicle?_noSelectedRay hΨ
   obtain ⟨N, hN⟩ := test?_supportBelow hΦ
   obtain ⟨M, hM⟩ := vehicleWith?_supportBelow hΨ
-  have h220 := rayInjectiveExecutionRaw_expansion_disjointUnion_ofTrees hMGU (test?_objective hΦ)
-    (vehicleWith?_objective hΨ) selectT_opClosed selectC_opClosed
-    (fun b f ht hc => selectC_selectT_disjoint b f hc ht) (test?_renamesSelected hcut hΦ) h'
+  have h220 := rayInjectiveExecutionRaw_expansion_disjointUnion_ofTrees_of_diagramsCorrect hMGU
+    (test?_objective hΦ) (vehicleWith?_objective hΨ) selectT_opClosed selectC_opClosed
+    (fun b f ht hc => selectC_selectT_disjoint b f hc ht) (test?_renamesSelected_withCuts hΦ) h'
     (hN.disjointUnion hM)
-    (RawConstellation.UniquePartners.disjointUnion (test?_uniquePartners hwf hcut hΦ) h')
-    (RawConstellation.RenamingLinked.disjointUnion (test?_renamingLinked hcut hΦ) h')
-    (fun o => ((test?_dependencyAcyclic hwf hcut hΦ).disjointUnion h').treeComponent _ o.val)
+    (RawConstellation.UniquePartners.disjointUnion (test?_uniquePartners_withCuts hwf hΦ) h')
+    ((test?_absorbedLinked hΦ).disjointUnion h' (testVehicle?_not_cutRay hΨ)).diagramsCorrect
+    (fun o => ((test?_dependencyAcyclic_withCuts hwf hΦ).disjointUnion h').treeComponent _ o.val)
   have hswap : (fun b f => selectT b f ∨ selectC b f) = selectCT :=
     funext fun _ => funext fun _ => propext or_comm
   rw [hswap] at h220
@@ -377,67 +380,130 @@ theorem test_vehicle_executionRaw_presentationEquivalent (hwf : p.WellFormed = t
       (RawConstellation.PresentationEquiv.refl Ψ))
   exact ⟨e₀.trans e₁⟩
 
+/-- **Lemma 5.2's instance (ii), counting classes, without cuts**: the case `p.cuts = []` of
+`test_vehicle_executionRaw_presentationEquivalent_withCuts`. -/
+theorem test_vehicle_executionRaw_presentationEquivalent (hwf : p.WellFormed = true)
+    (_hcut : p.cuts = []) {choices : List Bool} {Φ Ψ : RawConstellation signature}
+    (hΦ : p.test? choices = some Φ) (hΨ : p.testVehicle? = some Ψ) :
+    (rayInjectiveExecutionRaw hMGU ((rayInjectiveExecutionRaw hMGU Φ selectCT).disjointUnion Ψ)
+        selectCT).PresentationEquivalent
+      (rayInjectiveExecutionRaw hMGU (Φ.disjointUnion Ψ) selectCT) :=
+  test_vehicle_executionRaw_presentationEquivalent_withCuts hMGU hwf hΦ hΨ
+
 /-- **So the test beside the vehicle and its execution beside the vehicle have finitely many
-classes together.** -/
-theorem test_vehicle_finiteClasses_iff (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+classes together**, cuts allowed. -/
+theorem test_vehicle_finiteClasses_iff_withCuts (hwf : p.WellFormed = true)
     {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
     (hΨ : p.testVehicle? = some Ψ) :
     ((rayInjectiveExecutionRaw hMGU Φ selectCT).disjointUnion Ψ).FiniteClasses selectCT ↔
       (Φ.disjointUnion Ψ).FiniteClasses selectCT :=
   RawConstellation.FiniteClasses.iff_of_executionEquivalent hMGU
-    (test_vehicle_executionRaw_presentationEquivalent hMGU hwf hcut hΦ hΨ)
+    (test_vehicle_executionRaw_presentationEquivalent_withCuts hMGU hwf hΦ hΨ)
 
-/-- **And exactly one class together.** -/
-theorem test_vehicle_singleClass_iff (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+/-- **Finitely many classes together**, without cuts. -/
+theorem test_vehicle_finiteClasses_iff (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
+    (hΨ : p.testVehicle? = some Ψ) :
+    ((rayInjectiveExecutionRaw hMGU Φ selectCT).disjointUnion Ψ).FiniteClasses selectCT ↔
+      (Φ.disjointUnion Ψ).FiniteClasses selectCT :=
+  test_vehicle_finiteClasses_iff_withCuts hMGU hwf hΦ hΨ
+
+/-- **And exactly one class together**, cuts allowed. -/
+theorem test_vehicle_singleClass_iff_withCuts (hwf : p.WellFormed = true)
     {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
     (hΨ : p.testVehicle? = some Ψ) :
     ((rayInjectiveExecutionRaw hMGU Φ selectCT).disjointUnion Ψ).SingleClass selectCT ↔
       (Φ.disjointUnion Ψ).SingleClass selectCT :=
   RawConstellation.SingleClass.iff_of_executionEquivalent hMGU
-    (test_vehicle_executionRaw_presentationEquivalent hMGU hwf hcut hΦ hΨ)
+    (test_vehicle_executionRaw_presentationEquivalent_withCuts hMGU hwf hΦ hΨ)
 
-/-- **Lemma 5.2 for `⊥^fin` counting classes, for a test against its vehicle**: `Φ ⊥^fin Ψ`
-exactly when `Ex(Φ) ⊥^fin Ψ`. -/
-theorem test_vehicle_orthogonalFinClasses_iff (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+/-- **Exactly one class together**, without cuts. -/
+theorem test_vehicle_singleClass_iff (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
+    (hΨ : p.testVehicle? = some Ψ) :
+    ((rayInjectiveExecutionRaw hMGU Φ selectCT).disjointUnion Ψ).SingleClass selectCT ↔
+      (Φ.disjointUnion Ψ).SingleClass selectCT :=
+  test_vehicle_singleClass_iff_withCuts hMGU hwf hΦ hΨ
+
+/-- **Lemma 5.2 for `⊥^fin` counting classes, for a test against its vehicle**, cuts
+allowed. -/
+theorem test_vehicle_orthogonalFinClasses_iff_withCuts (hwf : p.WellFormed = true)
     {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
     (hΨ : p.testVehicle? = some Ψ) :
     OrthogonalFinClasses selectCT Φ Ψ ↔
       OrthogonalFinClasses selectCT (rayInjectiveExecutionRaw hMGU Φ selectCT) Ψ :=
-  (test_vehicle_finiteClasses_iff hMGU hwf hcut hΦ hΨ).symm
+  (test_vehicle_finiteClasses_iff_withCuts hMGU hwf hΦ hΨ).symm
 
-/-- **Lemma 5.2 for `⊥^1` counting classes, for a test against its vehicle.** -/
-theorem test_vehicle_orthogonalOneClasses_iff (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+/-- **Lemma 5.2 for `⊥^fin` counting classes, for a test against its vehicle**, without
+cuts: `Φ ⊥^fin Ψ` exactly when `Ex(Φ) ⊥^fin Ψ`. -/
+theorem test_vehicle_orthogonalFinClasses_iff (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
+    (hΨ : p.testVehicle? = some Ψ) :
+    OrthogonalFinClasses selectCT Φ Ψ ↔
+      OrthogonalFinClasses selectCT (rayInjectiveExecutionRaw hMGU Φ selectCT) Ψ :=
+  test_vehicle_orthogonalFinClasses_iff_withCuts hMGU hwf hΦ hΨ
+
+/-- **Lemma 5.2 for `⊥^1` counting classes, for a test against its vehicle**, cuts
+allowed. -/
+theorem test_vehicle_orthogonalOneClasses_iff_withCuts (hwf : p.WellFormed = true)
     {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
     (hΨ : p.testVehicle? = some Ψ) :
     OrthogonalOneClasses selectCT Φ Ψ ↔
       OrthogonalOneClasses selectCT (rayInjectiveExecutionRaw hMGU Φ selectCT) Ψ :=
-  (test_vehicle_singleClass_iff hMGU hwf hcut hΦ hΨ).symm
+  (test_vehicle_singleClass_iff_withCuts hMGU hwf hΦ hΨ).symm
+
+/-- **Lemma 5.2 for `⊥^1` counting classes, for a test against its vehicle**, without
+cuts. -/
+theorem test_vehicle_orthogonalOneClasses_iff (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
+    (hΨ : p.testVehicle? = some Ψ) :
+    OrthogonalOneClasses selectCT Φ Ψ ↔
+      OrthogonalOneClasses selectCT (rayInjectiveExecutionRaw hMGU Φ selectCT) Ψ :=
+  test_vehicle_orthogonalOneClasses_iff_withCuts hMGU hwf hΦ hΨ
 
 /-- **The same for the vehicle against the test**, by symmetry, for `⊥^fin` counting
-classes. -/
-theorem vehicle_test_orthogonalFinClasses_iff (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+classes, cuts allowed. -/
+theorem vehicle_test_orthogonalFinClasses_iff_withCuts (hwf : p.WellFormed = true)
     {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
     (hΨ : p.testVehicle? = some Ψ) :
     OrthogonalFinClasses selectCT Ψ Φ ↔
       OrthogonalFinClasses selectCT Ψ (rayInjectiveExecutionRaw hMGU Φ selectCT) := by
   rw [orthogonalFinClasses_comm selectCT Ψ Φ,
     orthogonalFinClasses_comm selectCT Ψ (rayInjectiveExecutionRaw hMGU Φ selectCT)]
-  exact test_vehicle_orthogonalFinClasses_iff hMGU hwf hcut hΦ hΨ
+  exact test_vehicle_orthogonalFinClasses_iff_withCuts hMGU hwf hΦ hΨ
 
-/-- **The same for the vehicle against the test**, by symmetry, for `⊥^1` counting
-classes. -/
-theorem vehicle_test_orthogonalOneClasses_iff (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+/-- **The same for the vehicle against the test**, for `⊥^fin` counting classes, without
+cuts. -/
+theorem vehicle_test_orthogonalFinClasses_iff (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
+    (hΨ : p.testVehicle? = some Ψ) :
+    OrthogonalFinClasses selectCT Ψ Φ ↔
+      OrthogonalFinClasses selectCT Ψ (rayInjectiveExecutionRaw hMGU Φ selectCT) :=
+  vehicle_test_orthogonalFinClasses_iff_withCuts hMGU hwf hΦ hΨ
+
+/-- **The same for the vehicle against the test**, by symmetry, for `⊥^1` counting classes,
+cuts allowed. -/
+theorem vehicle_test_orthogonalOneClasses_iff_withCuts (hwf : p.WellFormed = true)
     {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
     (hΨ : p.testVehicle? = some Ψ) :
     OrthogonalOneClasses selectCT Ψ Φ ↔
       OrthogonalOneClasses selectCT Ψ (rayInjectiveExecutionRaw hMGU Φ selectCT) := by
   rw [orthogonalOneClasses_comm selectCT Ψ Φ,
     orthogonalOneClasses_comm selectCT Ψ (rayInjectiveExecutionRaw hMGU Φ selectCT)]
-  exact test_vehicle_orthogonalOneClasses_iff hMGU hwf hcut hΦ hΨ
+  exact test_vehicle_orthogonalOneClasses_iff_withCuts hMGU hwf hΦ hΨ
 
-/-- **Lemma 5.12 for `⊥^fin` counting classes, for the tests**: the behaviour `{Ψ}^⊥` of the
-vehicle contains the test `Φ` exactly when it contains `Ex(Φ)`. -/
-theorem test_lemma5_12_orthogonalFinClasses (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+/-- **The same for the vehicle against the test**, for `⊥^1` counting classes, without
+cuts. -/
+theorem vehicle_test_orthogonalOneClasses_iff (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
+    (hΨ : p.testVehicle? = some Ψ) :
+    OrthogonalOneClasses selectCT Ψ Φ ↔
+      OrthogonalOneClasses selectCT Ψ (rayInjectiveExecutionRaw hMGU Φ selectCT) :=
+  vehicle_test_orthogonalOneClasses_iff_withCuts hMGU hwf hΦ hΨ
+
+/-- **Lemma 5.12 for `⊥^fin` counting classes, for the tests**, cuts allowed: the behaviour
+`{Ψ}^⊥` of the vehicle contains the test `Φ` exactly when it contains `Ex(Φ)`. -/
+theorem test_lemma5_12_orthogonalFinClasses_withCuts (hwf : p.WellFormed = true)
     {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
     (hΨ : p.testVehicle? = some Ψ) :
     PreBehaviour.orthogonal (OrthogonalFinClasses selectCT) (fun Φ' => Φ' = Ψ) Φ ↔
@@ -445,10 +511,20 @@ theorem test_lemma5_12_orthogonalFinClasses (hwf : p.WellFormed = true) (hcut : 
         (rayInjectiveExecutionRaw hMGU Φ selectCT) := by
   refine lemma5_12_orthogonalFinClasses_of_executions hMGU ?_
   rintro _ rfl
-  exact test_vehicle_executionRaw_presentationEquivalent hMGU hwf hcut hΦ hΨ
+  exact test_vehicle_executionRaw_presentationEquivalent_withCuts hMGU hwf hΦ hΨ
 
-/-- **Lemma 5.12 for `⊥^1` counting classes, for the tests.** -/
-theorem test_lemma5_12_orthogonalOneClasses (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+/-- **Lemma 5.12 for `⊥^fin` counting classes, for the tests**, without cuts: the behaviour
+`{Ψ}^⊥` of the vehicle contains the test `Φ` exactly when it contains `Ex(Φ)`. -/
+theorem test_lemma5_12_orthogonalFinClasses (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
+    (hΨ : p.testVehicle? = some Ψ) :
+    PreBehaviour.orthogonal (OrthogonalFinClasses selectCT) (fun Φ' => Φ' = Ψ) Φ ↔
+      PreBehaviour.orthogonal (OrthogonalFinClasses selectCT) (fun Φ' => Φ' = Ψ)
+        (rayInjectiveExecutionRaw hMGU Φ selectCT) :=
+  test_lemma5_12_orthogonalFinClasses_withCuts hMGU hwf hΦ hΨ
+
+/-- **Lemma 5.12 for `⊥^1` counting classes, for the tests**, cuts allowed. -/
+theorem test_lemma5_12_orthogonalOneClasses_withCuts (hwf : p.WellFormed = true)
     {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
     (hΨ : p.testVehicle? = some Ψ) :
     PreBehaviour.orthogonal (OrthogonalOneClasses selectCT) (fun Φ' => Φ' = Ψ) Φ ↔
@@ -456,7 +532,16 @@ theorem test_lemma5_12_orthogonalOneClasses (hwf : p.WellFormed = true) (hcut : 
         (rayInjectiveExecutionRaw hMGU Φ selectCT) := by
   refine lemma5_12_orthogonalOneClasses_of_executions hMGU ?_
   rintro _ rfl
-  exact test_vehicle_executionRaw_presentationEquivalent hMGU hwf hcut hΦ hΨ
+  exact test_vehicle_executionRaw_presentationEquivalent_withCuts hMGU hwf hΦ hΨ
+
+/-- **Lemma 5.12 for `⊥^1` counting classes, for the tests**, without cuts. -/
+theorem test_lemma5_12_orthogonalOneClasses (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {choices : List Bool} {Φ Ψ : RawConstellation signature} (hΦ : p.test? choices = some Φ)
+    (hΨ : p.testVehicle? = some Ψ) :
+    PreBehaviour.orthogonal (OrthogonalOneClasses selectCT) (fun Φ' => Φ' = Ψ) Φ ↔
+      PreBehaviour.orthogonal (OrthogonalOneClasses selectCT) (fun Φ' => Φ' = Ψ)
+        (rayInjectiveExecutionRaw hMGU Φ selectCT) :=
+  test_lemma5_12_orthogonalOneClasses_withCuts hMGU hwf hΦ hΨ
 
 /-- **Instance (i) against instance (ii), counting classes**: for a cut-free well-typed
 structure whose conclusions are labelled by `Γ`, a switching `ϕ` of `ST(⊢ Γ)` and its switching

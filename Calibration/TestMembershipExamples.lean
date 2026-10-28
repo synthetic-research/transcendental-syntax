@@ -721,11 +721,6 @@ theorem U_eight (b : Bool) : U b 8 = some (binaryStar (cr false 2) root) := by c
 def rootRay (b : Bool) : IndexedRay (U b) 8 :=
   { count := 2, star := (binaryStar (cr false 2) root).2, found := U_eight b, index := 1 }
 
-/-- A ray at a star, as a ray at a vertex labelled by that star. -/
-private def atLabel {b : Bool} {i j : Nat} (h : j = i) (r : IndexedRay (U b) i) :
-    IndexedRay (U b) j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 /-- **The one ray with no colour in `{±c, ±t}` is the root.** -/
 private theorem unselected_ray {b : Bool} {i : Nat} (r : IndexedRay (U b) i)
     (h : ¬ HasSelectedColour selectCT r.value) : i = 8 ∧ r.index.val = 1 := by
@@ -752,7 +747,7 @@ theorem freePort_iff (b : Bool) (p : RayPort (pathDiagram b).diagram.presentatio
     change k = 1 at hpos
     subst hv hpos
     exact ((U b).componentDiagram_freePort_iff (supportBelow b) (uniquePartners b)
-      (zero_isSome b) ⟨v8 b, 1⟩ (atLabel (label_v8 b) (rootRay b)) rfl).mpr
+      (zero_isSome b) ⟨v8 b, 1⟩ ((rootRay b).castOcc (label_v8 b).symm) rfl).mpr
       not_selected_root
 
 /-- The free port, the root. -/
@@ -783,7 +778,7 @@ theorem pathClass_entry (b : Bool) :
     rayInjectiveExecution hMGU (pathClass b) = Quotient.mk _ ⟨1, fun _ => root⟩ :=
   rayInjectiveExecution_oneVariable_eq hMGU (pathDiagram b) rfl (oneVariable b)
     (equalLinked b) (fun _ => root) (rootOrder b) fun _ =>
-      (pathDiagram b).freeRayValue_eq (portRoot b) (atLabel (label_v8 b) (rootRay b)) rfl
+      (pathDiagram b).freeRayValue_eq (portRoot b) ((rootRay b).castOcc (label_v8 b).symm) rfl
 
 /-- **The execution of the union has exactly one entry, `[p₂(X)]`.** -/
 theorem entries_eq (b : Bool) :

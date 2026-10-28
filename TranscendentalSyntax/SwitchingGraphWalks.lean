@@ -423,33 +423,6 @@ private theorem degreeIn_eq_sum (s : List (Fin n)) (v : Fin n) :
   unfold degreeIn
   rw [foldl_edgeDegree, Nat.zero_add]
 
-private theorem le_sum_map {α : Type} {f : α → Nat} :
-    ∀ {L : List α} {i : Nat} (hi : i < L.length), f L[i] ≤ (L.map f).sum
-  | _ :: _, 0, _ => by simp
-  | _ :: L, i + 1, hi => by
-      have := le_sum_map (f := f) (L := L) (i := i) (by simp at hi; omega)
-      simp only [List.getElem_cons_succ, List.map_cons, List.sum_cons]
-      omega
-
-private theorem add_le_sum_map {α : Type} {f : α → Nat} :
-    ∀ {L : List α} {i j : Nat} (hi : i < L.length) (hj : j < L.length), i ≠ j →
-      f L[i] + f L[j] ≤ (L.map f).sum
-  | [], _, _, hi, _, _ => absurd hi (Nat.not_lt_zero _)
-  | _ :: _, 0, 0, _, _, hij => absurd rfl hij
-  | _ :: L, 0, j + 1, _, hj, _ => by
-      have := le_sum_map (f := f) (L := L) (i := j) (by simp at hj; omega)
-      simp only [List.getElem_cons_zero, List.getElem_cons_succ, List.map_cons, List.sum_cons]
-      omega
-  | _ :: L, i + 1, 0, hi, _, _ => by
-      have := le_sum_map (f := f) (L := L) (i := i) (by simp at hi; omega)
-      simp only [List.getElem_cons_zero, List.getElem_cons_succ, List.map_cons, List.sum_cons]
-      omega
-  | _ :: L, i + 1, j + 1, hi, hj, hij => by
-      have := add_le_sum_map (f := f) (L := L) (i := i) (j := j) (by simp at hi; omega)
-        (by simp at hj; omega) (fun h => hij (by rw [h]))
-      simp only [List.getElem_cons_succ, List.map_cons, List.sum_cons]
-      omega
-
 private theorem sum_map_eq_of_zero {α : Type} {f : α → Nat} :
     ∀ {L : List α} {i : Nat} (hi : i < L.length),
       (∀ (j : Nat) (hj : j < L.length), j ≠ i → f L[j] = 0) → (L.map f).sum = f L[i]
@@ -543,7 +516,7 @@ theorem two_le_degreeIn {s : List (Fin n)} {v : Fin n} {x y : g.Dart} (hxy : x �
     obtain ⟨j', b'⟩ := y
     simp only at hi hb
     subst hi
-    refine Nat.le_trans ?_ (le_sum_map (f := edgeDegree s v) j.isLt)
+    refine Nat.le_trans ?_ (le_sum_map_of_mem (edgeDegree s v) (List.getElem_mem j.isLt))
     have hin := (inside_iff j b).mp hxs
     unfold edgeDegree
     simp only [hin, ite_true]
@@ -556,8 +529,8 @@ theorem two_le_degreeIn {s : List (Fin n)} {v : Fin n} {x y : g.Dart} (hxy : x �
       rw [tail_false] at hy
       simp [hx, hy]
     · exact absurd rfl hb
-  · have := add_le_sum_map (f := edgeDegree s v) x.1.isLt y.1.isLt
-      (fun h => hi (Fin.ext h))
+  · have := add_le_sum_map (g := edgeDegree s v) (fun h => hi (Fin.ext h))
+      (List.getElem?_eq_getElem x.1.isLt) (List.getElem?_eq_getElem y.1.isLt)
     have h1 := edgeDegree_pos hx hxs
     have h2 := edgeDegree_pos hy hys
     omega
@@ -809,10 +782,6 @@ theorem connected_eq_true_iff (hsc : g.edgesScoped = true) :
 
 /-! ## Trees -/
 
-private theorem sum_map_erase {α : Type} [BEq α] [LawfulBEq α] {L : List α} {e : α} (he : e ∈ L)
-    (f : α → Nat) : (L.map f).sum = f e + ((L.erase e).map f).sum := by
-  rw [((List.perm_cons_erase he).map f).sum_nat, List.map_cons, List.sum_cons]
-
 private theorem sum_map_add {α : Type} (f g : α → Nat) :
     ∀ L : List α, (L.map fun x => f x + g x).sum = (L.map f).sum + (L.map g).sum
   | [] => rfl
@@ -828,18 +797,6 @@ private theorem sum_map_le {α : Type} {f g : α → Nat} :
       have := sum_map_le (L := L) fun y hy => h y (List.mem_cons_of_mem _ hy)
       have := h x List.mem_cons_self
       omega
-
-private theorem sum_map_ite_eq' {v : Fin n} :
-    ∀ L : List (Fin n), (L.map fun w => if v = w then 1 else 0).sum = L.count v
-  | [] => rfl
-  | w :: L => by
-      simp only [List.map_cons, List.sum_cons, List.count_cons, sum_map_ite_eq' L]
-      by_cases h : v = w
-      · subst h
-        simp only [ite_true, BEq.rfl]
-        omega
-      · simp only [h, ite_false, beq_iff_eq, Ne.symm h]
-        omega
 
 /-- In a graph whose edges join its vertices, an edge counts at its ends among all vertices. -/
 private theorem edgeDegree_vertices (hsc : g.edgesScoped = true) {e : Edge n} (he : e ∈ g.edges)
@@ -874,8 +831,8 @@ theorem sum_degreeIn_vertices (hsc : g.edgesScoped = true) (hnd : g.vertices.Nod
         have hends := (List.all_eq_true.mp hsc) e he
         rw [Bool.and_eq_true, List.contains_iff_mem, List.contains_iff_mem] at hends
         have h2 : (g.vertices.map fun v => edgeDegree g.vertices v e).sum = 2 := by
-          simp only [edgeDegree_vertices hsc he]
-          rw [sum_map_add, sum_map_ite_eq', sum_map_ite_eq', hnd.count_of_mem hends.1,
+          simp only [edgeDegree_vertices hsc he, @eq_comm _ e.1, @eq_comm _ e.2]
+          rw [sum_map_add, sum_map_ite_eq, sum_map_ite_eq, hnd.count_of_mem hends.1,
             hnd.count_of_mem hends.2]
         rw [h2, List.length_cons]
         omega
@@ -913,7 +870,7 @@ theorem exists_isLeaf (hsc : g.edgesScoped = true) {v : Fin n} (h : g.degreeIn g
       obtain ⟨e, he, rfl⟩ := List.mem_map.mp hk
       exact Nat.eq_zero_of_not_pos fun hp => hne ⟨e, he, hp⟩
     omega
-  rw [sum_map_erase he] at h
+  rw [sum_map_erase _ he] at h
   have hrest : ∀ e' ∈ g.edges.erase e, edgeDegree g.vertices v e' = 0 := by
     intro e' he'
     have : ((g.edges.erase e).map (edgeDegree g.vertices v)).sum = 0 := by omega
@@ -937,7 +894,7 @@ def removeLeaf (g : SwitchingGraph n) (v : Fin n) (e : Edge n) : SwitchingGraph 
 private theorem degreeIn_removeLeaf {v : Fin n} {e : Edge n} (he : e ∈ g.edges)
     (s : List (Fin n)) (w : Fin n) :
     g.degreeIn s w = edgeDegree s w e + (g.removeLeaf v e).degreeIn s w := by
-  rw [degreeIn_eq_sum, degreeIn_eq_sum, sum_map_erase he]
+  rw [degreeIn_eq_sum, degreeIn_eq_sum, sum_map_erase _ he]
   rfl
 
 theorem IsLeaf.edgesScoped {v : Fin n} {e : Edge n} (hsc : g.edgesScoped = true)
@@ -1057,7 +1014,8 @@ theorem IsLeaf.connected {v : Fin n} {e : Edge n} (hsc : g.edgesScoped = true)
 theorem one_le_degreeIn {s : List (Fin n)} {v : Fin n} {x : g.Dart} (hx : g.tail x = v)
     (hxs : g.Inside s x) : 1 ≤ g.degreeIn s v := by
   rw [degreeIn_eq_sum]
-  exact Nat.le_trans (edgeDegree_pos hx hxs) (le_sum_map (f := edgeDegree s v) x.1.isLt)
+  exact Nat.le_trans (edgeDegree_pos hx hxs)
+    (le_sum_map_of_mem (edgeDegree s v) (List.getElem_mem x.1.isLt))
 
 /-- A leaf has degree one. -/
 theorem IsLeaf.degreeIn {v : Fin n} {e : Edge n} (hsc : g.edgesScoped = true) (hl : g.IsLeaf v e) :
@@ -1189,7 +1147,7 @@ theorem edges_length_of_forest : ∀ (m : Nat) (g : SwitchingGraph n), g.vertice
           · rw [List.mem_singleton] at hy
             subst hy
             have h2 : 2 ≤ g.degreeIn [y] y := by
-              rw [degreeIn_eq_sum, sum_map_erase he]
+              rw [degreeIn_eq_sum, sum_map_erase _ he]
               unfold edgeDegree
               simp [hends.1, hends.2]
             have := of_decide_eq_true hdeg

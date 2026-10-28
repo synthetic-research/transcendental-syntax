@@ -6,8 +6,8 @@ import TranscendentalSyntax.ProofStructureTestNormalisation
 # The components of a test are trees
 
 #135's plan for Lemma 5.2 counting classes (comment 6361688848) needs the tests of
-well-formed cut-free proof-structures to have tree components, so that #207's census keeps
-their classes. #207's leaf-end criterion does not show it: a tensor's premise can be another
+well-formed proof-structures to have tree components, so that #207's census keeps their
+classes. #207's leaf-end criterion does not show it: a tensor's premise can be another
 tensor's conclusion, and then a link joins two stars with three `c`-rays each
 (`ProofStructureTestTreesExamples.tensorTensor_not_leafEnd`, `Calibration`). This module
 proves it through a general criterion.
@@ -32,30 +32,31 @@ proves it through a general criterion.
     and arrive by one ray, but the walk leaves its highest star by another ray than the one
     it arrived by.
 - **For tests**, with `B = {±c}`, the positive rays are `+c.p_v(g·X)` (`testPositive`).
-  - A link joins `±c.p_v(g·X)` to `∓c.p_v(g·X)`, so it has one positive end
-    (`ProofStructure.test?_oriented`).
+  - A link joins `±c.p_v(g·X)` to `∓c.p_v(g·X)`, or `+c.p_v(g·X)` to a cut star's
+    `−c.p_v(X)`, so it has one positive end (`ProofStructure.test?_oriented_withCuts`).
   - Each star of a test has at most one positive `c`-ray. A star with a negative one at `v`
     and a positive one at `v′` is the star of the link with the premise `v` and the
-    conclusion `v′` (`ProofStructure.TestStarShape`, `ProofStructure.test?_shape`,
-    `ProofStructure.test?_atMostOnePositive`).
-  - So the steps up follow the parents of positions (`ProofStructure.parentIter`), and
-    coming back would make a cycle of parents (`ProofStructure.test?_upAcyclic`). Def 4.1
+    conclusion `v′`, and a cut star has no positive ray (`ProofStructure.TestStarShape`,
+    `ProofStructure.test?_shape_withCuts`, `ProofStructure.test?_atMostOnePositive_withCuts`).
+  - So no step up leaves a cut star, the steps up follow the parents of positions
+    (`ProofStructure.parentIter`), and coming back would make a cycle of parents
+    (`ProofStructure.test?_upAcyclic_withCuts`). Def 4.1
     allows a cycle of tensor and par links, but not once every atom has an address
     (`ProofStructure.parentIter_ne_self`), as a constructed test ensures
     (`ProofStructure.test?_address`). The positions whose parents reach the cycle would be
     live and no atom, so each would conclude a link whose two premises are among them:
     twice as many premises as positions, each a premise once.
-  - With #203's unique partners, the test of a well-formed cut-free structure is acyclic
-    for `{±c}` (`ProofStructure.test?_dependencyAcyclic`), and every component is a tree
-    (`ProofStructure.test?_treeComponent`).
+  - With the unique partners of `ProofStructureTestNormalisation`, the test of a well-formed
+    structure is acyclic for `{±c}` (`ProofStructure.test?_dependencyAcyclic_withCuts`), and
+    every component is a tree (`ProofStructure.test?_treeComponent_withCuts`). #221's
+    statements without cuts (`ProofStructure.test?_dependencyAcyclic`, and the like) are
+    their case `p.cuts = []`.
 
-Scope: the dependency graphs of the ray-injective reconstruction, for well-formed cut-free
+Scope: the dependency graphs of the ray-injective reconstruction, for well-formed
 proof-structures whose test is constructed; no typing or correctness. New implementation
-mathematics: ES2022 does not state it. The criterion is sufficient, not necessary. It is a
-step towards Lemma 5.2's instances counting classes (#135, comment 6361688848): with #207's
-census, a test's partial execution for `c` keeps its classes; the recombination counting
-classes is not here. `ProofStructureTestCuts` lifts the cut-free restriction: a cut star has
-no positive ray, so no step up leaves it.
+mathematics: ES2022 does not state it. The criterion is sufficient, not necessary. With
+#207's census, a test's partial execution for `c` keeps its classes; Lemma 5.2's instances
+counting classes are in `ProofStructureTestClasses`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -717,21 +718,74 @@ theorem conclusionTestStar_shape (w : Fin n) : TestStarShape p (conclusionTestSt
     · exact hplain _ _ h
   exact ⟨fun k _ v _ hk _ => absurd hk (hnot k v), fun _ k' _ v' _ hk' => absurd hk' (hnot k' v')⟩
 
-/-- **Every star of the test of a well-formed cut-free structure has that shape.** -/
-theorem test?_shape (hwf : p.WellFormed = true) (hcut : p.cuts = []) {choices : List Bool}
+/-- **A cut star has the shape of a test's star** (#221's `TestStarShape`): it has no `c`-ray
+`±c.p_v(g·X)`. -/
+theorem cutStar_shape (e : Edge n) : TestStarShape p (cutStar e) := by
+  have hne : ∀ (k : Fin (cutStar e).1) (b : Bool) (v : Fin n),
+      (cutStar e).2 k ≠ coloured b (located v gX) := by
+    intro k b v hk
+    change (if k.val = 0 then coloured false (located e.1 X)
+      else coloured false (located e.2 X)) = coloured b (located v gX) at hk
+    by_cases h0 : k.val = 0
+    · rw [ite_eq_left_iff.mpr fun h' => absurd h0 h'] at hk
+      exact coloured_gX_ne_X hk.symm
+    · rw [ite_eq_right_iff.mpr fun h' => absurd h' h0] at hk
+      exact coloured_gX_ne_X hk.symm
+  exact ⟨fun k _ v _ hk _ => absurd hk (hne k true v),
+    fun k _ v _ hk _ => absurd hk (hne k false v)⟩
+
+/-- **Every star of the test of a well-formed structure has that shape**, cuts allowed. -/
+theorem test?_shape_withCuts (hwf : p.WellFormed = true) {choices : List Bool}
     {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
     ∃ L : List (RawStar signature), Φ = RawConstellation.ofList L ∧
       ∀ st ∈ L, TestStarShape p st := by
   obtain ⟨-, atoms, hatoms, rfl⟩ := test?_stars h
   refine ⟨_, rfl, fun st hst => ?_⟩
   simp only [List.mem_append, List.mem_map, List.mem_flatMap] at hst
-  rcases hst with (((hs | ⟨l, hl, rfl⟩) | ⟨lc, hlc, hs⟩) | ⟨w, -, rfl⟩) | ⟨e, he, rfl⟩
+  rcases hst with (((hs | ⟨l, hl, rfl⟩) | ⟨lc, hlc, hs⟩) | ⟨w, -, rfl⟩) | ⟨e, -, rfl⟩
   · obtain ⟨v, -, hv⟩ := List.exists_of_mapM_eq_some hatoms st hs
     exact atomTestStar?_shape hv
   · exact tensorTestStar_shape hwf hl
   · exact parTestStars_shape hwf (List.of_mem_zip hlc).1 lc.2 st hs
   · exact conclusionTestStar_shape w
-  · simp [hcut] at he
+  · exact cutStar_shape e
+
+/-- **Every star of the test of a well-formed cut-free structure has that shape**: the case
+`p.cuts = []` of `test?_shape_withCuts`. -/
+theorem test?_shape (hwf : p.WellFormed = true) (_hcut : p.cuts = []) {choices : List Bool}
+    {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
+    ∃ L : List (RawStar signature), Φ = RawConstellation.ofList L ∧
+      ∀ st ∈ L, TestStarShape p st :=
+  test?_shape_withCuts hwf h
+
+/-- **No star of a test has a cut star's ray beside a positive ray**: a cut star has no
+positive ray, and the other stars have no cut star's ray. -/
+def NoCutBesidePositive (st : RawStar signature) : Prop :=
+  ∀ (k k' : Fin st.1) (w v : Fin n), st.2 k = coloured false (located w X) →
+    st.2 k' = coloured true (located v gX) → False
+
+theorem test?_noCutBesidePositive {choices : List Bool} {Φ : RawConstellation signature}
+    (h : p.test? choices = some Φ) :
+    ∃ L : List (RawStar signature), Φ = RawConstellation.ofList L ∧
+      ∀ st ∈ L, NoCutBesidePositive (n := n) st := by
+  have hfree : ∀ st : RawStar signature, CutFreeTestStar (n := n) st →
+      NoCutBesidePositive (n := n) st := fun st hst k _ w _ hk _ =>
+    (hst k).not_cutRay (hk ▸ cutRay_X w)
+  exact test?_forall (fun _ _ hv => hfree _ (atomTestStar?_cutFree hv))
+    (fun _ => hfree _ (cutFreeTestStar_ternary (cutFreeTestRay_c false _)
+      (cutFreeTestRay_c false _) (cutFreeTestRay_c true _)))
+    (fun l b st hs => hfree _ (parTestStars_cutFree l b st hs))
+    (fun v => hfree _ (cutFreeTestStar_binary (cutFreeTestRay_c false v)
+      (Or.inr (Or.inr (plainTerm_located v plainTerm_X)))))
+    (fun e _ _ k' _ v _ hk' => by
+      change (if k'.val = 0 then coloured false (located e.1 X)
+        else coloured false (located e.2 X)) = coloured true (located v gX) at hk'
+      by_cases h0 : k'.val = 0
+      · rw [ite_eq_left_iff.mpr fun h' => absurd h0 h'] at hk'
+        exact coloured_gX_ne_X hk'.symm
+      · rw [ite_eq_right_iff.mpr fun h' => absurd h' h0] at hk'
+        exact coloured_gX_ne_X hk'.symm)
+    h
 
 /-- Two positive rays at one star of a test are at one position. -/
 private theorem pos_pos_index {L : List (RawStar signature)}
@@ -766,6 +820,21 @@ private theorem neg_pos_parent {L : List (RawStar signature)}
           have hmem : (⟨ns, sts⟩ : RawStar signature) ∈ L := List.mem_of_getElem? hs'
           exact (hL _ hmem).2 ks kr w v' hs hr
 
+/-- A cut star's ray and a positive ray are never at one star of a test. -/
+private theorem cut_pos_false {L : List (RawStar signature)}
+    (hL : ∀ st ∈ L, NoCutBesidePositive (n := n) st) {i : Nat}
+    (s r : IndexedRay (RawConstellation.ofList L) i) {w v : Fin n}
+    (hs : s.value = coloured false (located w X)) (hr : r.value = coloured true (located v gX)) :
+    False := by
+  cases s with
+  | mk ns sts hs' ks =>
+      cases r with
+      | mk nr str hr' kr =>
+          have hst : (⟨ns, sts⟩ : RawStar signature) = ⟨nr, str⟩ :=
+            Option.some.inj (hs'.symm.trans hr')
+          cases hst
+          exact hL _ (List.mem_of_getElem? hs') ks kr w v hs hr
+
 /-- `test?` succeeded, so **every atom has an address**. -/
 theorem test?_address {choices : List Bool} {Φ : RawConstellation signature}
     (h : p.test? choices = some Φ) {a : Fin n} (ha : p.IsAtom a = true) :
@@ -783,112 +852,162 @@ theorem test?_address {choices : List Bool} {Φ : RawConstellation signature}
   | none => simp [hadd] at hst
   | some _ => rfl
 
-/-- **Links in a test are oriented** by their positive ends, `+c.p_v(g·X)`: a link joins
-`±c.p_v(g·X)` to `∓c.p_v(g·X)`. -/
-theorem test?_oriented (hcut : p.cuts = []) {choices : List Bool}
-    {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
-    Φ.Oriented selectC (testPositive n) := by
-  obtain ⟨L, rfl, hL⟩ := test?_cutFreeRay hcut h
+/-- **Links in a test are oriented** by their positive ends, `+c.p_v(g·X)`, cuts allowed: a
+link joins `±c.p_v(g·X)` to `∓c.p_v(g·X)`, or `+c.p_v(g·X)` to a cut star's `−c.p_v(X)`. -/
+theorem test?_oriented_withCuts {choices : List Bool} {Φ : RawConstellation signature}
+    (h : p.test? choices = some Φ) : Φ.Oriented selectC (testPositive n) := by
+  obtain ⟨L, rfl, hL⟩ := test?_cutTestRay h
   intro i j r s hd
-  have hr : CutFreeTestRay (n := n) r.value := by
-    obtain ⟨st, hst, k, hk⟩ := RawConstellation.ofList_ray r
-    exact hk ▸ hL st hst k
-  have hs : CutFreeTestRay (n := n) s.value := by
-    obtain ⟨st, hst, k, hk⟩ := RawConstellation.ofList_ray s
-    exact hk ▸ hL st hst k
-  obtain ⟨b, v, hrv⟩ := hr.of_selectC hd.1
-  obtain ⟨b', v', hsv⟩ := hs.of_selectC hd.2.1
-  rw [hrv, hsv] at hd ⊢
-  obtain ⟨rfl, -⟩ := eq_not_of_dual_c hd
-  rw [testPositive_coloured_iff, testPositive_coloured_iff]
-  cases b <;> simp
+  have hX : ∀ w : Fin n, ¬ testPositive n (coloured false (located w X)) :=
+    fun w ⟨_, hu⟩ => coloured_gX_ne_X hu.symm
+  rcases (ofList_cutTestRay hL r).of_selectC hd.1 with ⟨b, v, hrv⟩ | ⟨v, hrv⟩ <;>
+    rcases (ofList_cutTestRay hL s).of_selectC hd.2.1 with ⟨b', v', hsv⟩ | ⟨v', hsv⟩
+  · rw [hrv, hsv] at hd ⊢
+    obtain ⟨rfl, -⟩ := eq_not_of_dual_located hd
+    rw [testPositive_coloured_iff, testPositive_coloured_iff]
+    cases b <;> simp
+  · rw [hrv, hsv] at hd ⊢
+    obtain ⟨hb, -⟩ := eq_not_of_dual_located hd
+    rw [testPositive_coloured_iff]
+    cases b
+    · exact absurd hb (by decide)
+    · exact ⟨fun _ => hX v', fun _ => rfl⟩
+  · rw [hrv, hsv] at hd ⊢
+    obtain ⟨hb', -⟩ := eq_not_of_dual_located hd
+    rw [testPositive_coloured_iff, hb']
+    exact ⟨fun h' => absurd h' (hX v), fun h' => absurd rfl h'⟩
+  · rw [hrv, hsv] at hd
+    exact absurd hd (not_dual_X_X v v')
 
-/-- **At most one positive ray at each star of a test.** -/
-theorem test?_atMostOnePositive (hwf : p.WellFormed = true) (hcut : p.cuts = [])
-    {choices : List Bool} {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
+/-- **Links in a cut-free test are oriented** by their positive ends: the case `p.cuts = []`
+of `test?_oriented_withCuts`. -/
+theorem test?_oriented (_hcut : p.cuts = []) {choices : List Bool}
+    {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
+    Φ.Oriented selectC (testPositive n) :=
+  test?_oriented_withCuts h
+
+/-- **At most one positive ray at each star of a test**, cuts allowed. -/
+theorem test?_atMostOnePositive_withCuts (hwf : p.WellFormed = true) {choices : List Bool}
+    {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
     Φ.AtMostOnePositive selectC (testPositive n) := by
-  obtain ⟨L, rfl, hL⟩ := test?_shape hwf hcut h
+  obtain ⟨L, rfl, hL⟩ := test?_shape_withCuts hwf h
   intro i r s _ _ hr hs
   obtain ⟨v, hrv⟩ := hr
   obtain ⟨v', hsv⟩ := hs
   exact pos_pos_index hL r s hrv hsv
 
-/-- **The steps up in a test never return.** A step up goes from a star's positive ray
-`+c.p_v(g·X)` to the star holding `−c.p_v(g·X)`, whose positive ray, if any, is at the
-conclusion of the link of which `v` is a premise. So a path of steps up from a star follows
-the parents of its positive ray's position, and coming back would make a cycle of parents,
-which `parentIter_ne_self` excludes. -/
-theorem test?_upAcyclic (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+/-- **At most one positive ray at each star of a cut-free test**: the case `p.cuts = []` of
+`test?_atMostOnePositive_withCuts`. -/
+theorem test?_atMostOnePositive (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     {choices : List Bool} {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
+    Φ.AtMostOnePositive selectC (testPositive n) :=
+  test?_atMostOnePositive_withCuts hwf h
+
+/-- **The steps up in a test never return**, cuts allowed. A step up from a star's positive
+ray `+c.p_v(g·X)` arrives at `−c.p_v(g·X)` or at a cut star's `−c.p_v(X)`; a cut star has no
+positive ray, so no step up leaves it, and the steps up follow the parents of positions as
+in the cut-free case (#221). -/
+theorem test?_upAcyclic_withCuts (hwf : p.WellFormed = true) {choices : List Bool}
+    {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
     Φ.UpAcyclic selectC (testPositive n) := by
-  obtain ⟨L, hΦ, hL⟩ := test?_shape hwf hcut h
-  obtain ⟨L', hΦ', hL'⟩ := test?_cutFreeRay hcut h
+  obtain ⟨L, hΦ, hL⟩ := test?_shape_withCuts hwf h
+  obtain ⟨L', hΦ', hL'⟩ := test?_cutTestRay h
+  obtain ⟨L'', hΦ'', hL''⟩ := test?_noCutBesidePositive h
   have hLL : L' = L := List.ext_getElem? fun i => congrFun (hΦ'.symm.trans hΦ) i
+  have hLL' : L'' = L := List.ext_getElem? fun i => congrFun (hΦ''.symm.trans hΦ) i
   subst hLL
+  have hcut : ∀ st ∈ L', NoCutBesidePositive (n := n) st :=
+    fun st hst => hL'' st (by rw [hLL']; exact hst)
   have haddr : ∀ a : Fin n, p.IsAtom a = true → (p.address? a).isSome :=
     fun a ha => test?_address h ha
   subst hΦ'
-  have hray : ∀ {j : Nat} (s : IndexedRay (RawConstellation.ofList L') j),
-      CutFreeTestRay (n := n) s.value := by
-    intro j s
-    obtain ⟨st, hst, k, hk⟩ := RawConstellation.ofList_ray s
-    exact hk ▸ hL' st hst k
   have hneg : ∀ {j : Nat} (s : IndexedRay (RawConstellation.ofList L') j) {v : Fin n},
       Dual selectC (coloured true (located v gX)) s.value →
-        s.value = coloured false (located v gX) := by
+        s.value = coloured false (located v gX) ∨ s.value = coloured false (located v X) := by
     intro j s v hd
-    obtain ⟨b', v', hs⟩ := (hray s).of_selectC hd.2.1
-    rw [hs] at hd ⊢
-    obtain ⟨hb, hv⟩ := eq_not_of_dual_c hd
-    rw [hb, hv]
-    rfl
+    rcases (ofList_cutTestRay hL' s).of_selectC hd.2.1 with ⟨b', v', hs⟩ | ⟨v', hs⟩
+    · rw [hs] at hd ⊢
+      obtain ⟨hb, hv⟩ := eq_not_of_dual_located hd
+      rw [hb, hv]
+      exact Or.inl rfl
+    · rw [hs] at hd ⊢
+      obtain ⟨-, hv⟩ := eq_not_of_dual_located hd
+      rw [hv]
+      exact Or.inr rfl
   have inv : ∀ {x m y : Nat} {k : Nat × Nat},
       (RawConstellation.ofList L').UpPath selectC (testPositive n) x m y k → 0 < m →
         ∃ (v₀ w : Fin n) (r₀ : IndexedRay (RawConstellation.ofList L') x)
           (s : IndexedRay (RawConstellation.ofList L') y),
           r₀.value = coloured true (located v₀ gX) ∧ p.parentIter (m - 1) v₀ = some w ∧
-            s.key = k ∧ s.value = coloured false (located w gX) := by
+            s.key = k ∧ (s.value = coloured false (located w gX) ∨
+              s.value = coloured false (located w X)) := by
     intro x m y k hp
     induction hp with
     | nil => exact fun h0 => absurd h0 (Nat.lt_irrefl 0)
     | @snoc m y z k₀ k hp hs ih =>
         intro _
         obtain ⟨r, s, ⟨v, hrv⟩, hd, hsk⟩ := hs
-        have hsv : s.value = coloured false (located v gX) := hneg s (hrv ▸ hd)
+        have hsv := hneg s (hrv ▸ hd)
         by_cases hm : m = 0
         · subst hm
           obtain rfl := hp.eq_of_zero
           exact ⟨v, v, r, s, hrv, rfl, hsk, hsv⟩
         · obtain ⟨v₀, w, r₀, s₀, hr₀, hiter, -, hs₀⟩ := ih (Nat.pos_of_ne_zero hm)
-          obtain ⟨b, hb⟩ := neg_pos_parent hL s₀ r hs₀ hrv
-          obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-          refine ⟨v₀, v, r₀, s, hr₀, ?_, hsk, hsv⟩
-          rw [show m' + 1 + 1 - 1 = m' + 1 by omega, parentIter_succ']
-          rw [show m' + 1 - 1 = m' by omega] at hiter
-          rw [hiter]
-          simp [hb]
+          rcases hs₀ with hs₀ | hs₀
+          · obtain ⟨b, hb⟩ := neg_pos_parent hL s₀ r hs₀ hrv
+            obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+            refine ⟨v₀, v, r₀, s, hr₀, ?_, hsk, hsv⟩
+            rw [show m' + 1 + 1 - 1 = m' + 1 by omega, parentIter_succ']
+            rw [show m' + 1 - 1 = m' by omega] at hiter
+            rw [hiter]
+            simp [hb]
+          · exact (cut_pos_false hcut s₀ r hs₀ hrv).elim
   intro x m k hp
   obtain ⟨v₀, w, r₀, s, hr₀, hiter, -, hs⟩ := inv hp (Nat.succ_pos m)
-  obtain ⟨b, hb⟩ := neg_pos_parent hL s r₀ hs hr₀
-  apply parentIter_ne_self hwf haddr v₀ m
-  rw [parentIter_succ']
-  rw [show m + 1 - 1 = m by omega] at hiter
-  rw [hiter]
-  simp [hb]
+  rcases hs with hs | hs
+  · obtain ⟨b, hb⟩ := neg_pos_parent hL s r₀ hs hr₀
+    apply parentIter_ne_self hwf haddr v₀ m
+    rw [parentIter_succ']
+    rw [show m + 1 - 1 = m by omega] at hiter
+    rw [hiter]
+    simp [hb]
+  · exact cut_pos_false hcut s r₀ hs hr₀
+
+/-- **The steps up in a cut-free test never return**: the case `p.cuts = []` of
+`test?_upAcyclic_withCuts`. -/
+theorem test?_upAcyclic (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {choices : List Bool} {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
+    Φ.UpAcyclic selectC (testPositive n) :=
+  test?_upAcyclic_withCuts hwf h
+
+/-- **The dependency graph of a test is acyclic** for `{±c}`, cuts allowed: by #221's
+oriented criterion, with the unique partners above. -/
+theorem test?_dependencyAcyclic_withCuts (hwf : p.WellFormed = true) {choices : List Bool}
+    {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
+    DependencyAcyclic Φ selectC :=
+  RawConstellation.UniquePartners.dependencyAcyclic_of_oriented
+    (test?_uniquePartners_withCuts hwf h) (test?_oriented_withCuts h)
+    (test?_atMostOnePositive_withCuts hwf h) (test?_upAcyclic_withCuts hwf h)
 
 /-- **The dependency graph of a test is acyclic** for `{±c}`, for a well-formed cut-free
-structure: by the oriented criterion, with #203's unique partners. -/
-theorem test?_dependencyAcyclic (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+structure: the case `p.cuts = []` of `test?_dependencyAcyclic_withCuts`. -/
+theorem test?_dependencyAcyclic (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     {choices : List Bool} {Φ : RawConstellation signature} (h : p.test? choices = some Φ) :
     DependencyAcyclic Φ selectC :=
-  RawConstellation.UniquePartners.dependencyAcyclic_of_oriented (test?_uniquePartners hwf hcut h)
-    (test?_oriented hcut h) (test?_atMostOnePositive hwf hcut h) (test?_upAcyclic hwf hcut h)
+  test?_dependencyAcyclic_withCuts hwf h
 
-/-- **So every component of a test is a tree** (#207's `TreeComponent`). -/
-theorem test?_treeComponent (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+/-- **So every component of a test is a tree** (#207's `TreeComponent`), cuts allowed. -/
+theorem test?_treeComponent_withCuts (hwf : p.WellFormed = true) {choices : List Bool}
+    {Φ : RawConstellation signature} (h : p.test? choices = some Φ) (N o : Nat) :
+    Φ.TreeComponent selectC N o :=
+  (test?_dependencyAcyclic_withCuts hwf h).treeComponent N o
+
+/-- **So every component of a cut-free test is a tree** (#207's `TreeComponent`): the case
+`p.cuts = []` of `test?_treeComponent_withCuts`. -/
+theorem test?_treeComponent (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     {choices : List Bool} {Φ : RawConstellation signature} (h : p.test? choices = some Φ)
     (N o : Nat) : Φ.TreeComponent selectC N o :=
-  (test?_dependencyAcyclic hwf hcut h).treeComponent N o
+  test?_treeComponent_withCuts hwf h N o
 
 end ProofStructure
 
