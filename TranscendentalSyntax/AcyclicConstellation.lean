@@ -34,11 +34,13 @@ which are ray-injective (§49.16).
   without its finiteness hypothesis. Diagrams are connected by definition
   (ES2022 Def 2.16).
 - **The proof** follows #124's. Two vertices with the same label are joined by a
-  walk in the diagram; cancelling every immediate backtrack leaves a
-  non-backtracking walk. Ray-injectivity makes its image in `D[Φ; A]`
-  non-backtracking: at each vertex the walk arrives and leaves by different
-  edge ends, so by different rays. The image is closed, which acyclicity
-  forbids.
+  walk in the diagram; cancelling every immediate backtrack leaves a walk that
+  does not go back (`FiniteMultigraph.NonBacktracking`, through traversals of
+  edges, `FiniteMultigraph.dartTail` and `FiniteMultigraph.dartHead`, all in
+  `Diagrams`).
+  Ray-injectivity makes its image in `D[Φ; A]` non-backtracking: at each vertex
+  the walk arrives and leaves by different edge ends, so by different rays. The
+  image is closed, which acyclicity forbids.
 
 Scope:
 - **Ray-injectivity is needed on the occurrence-simple reading.** The library reads
@@ -141,63 +143,58 @@ def DependencyAcyclic {σ : Signature} (Φ : RawConstellation σ)
     (A : Bool → Nat → Prop) : Prop :=
   ∀ t l : DependencyDart Φ A, DependencyWalk t l → l.head ≠ t.tail
 
-/-! ## Walks in a diagram -/
+/-! ## Walks in a graph that do not go back
 
-section Diagram
+The traversals and the walks themselves are in `Diagrams`; here, every walk between two
+vertices gives one that does not go back. -/
 
-/-- The vertex a traversal of an edge leaves: its source, or its target when the
-edge is traversed backwards. -/
-private def dartTail (g : FiniteMultigraph) (d : Fin g.edgeCount × Bool) :
-    Fin g.vertexCount :=
-  if d.2 then g.target d.1 else g.source d.1
+namespace FiniteMultigraph
 
-/-- The vertex a traversal of an edge reaches. -/
-private def dartHead (g : FiniteMultigraph) (d : Fin g.edgeCount × Bool) :
-    Fin g.vertexCount :=
-  if d.2 then g.source d.1 else g.target d.1
+variable {g : FiniteMultigraph}
 
-/-- A walk in a finite multigraph that never traverses an edge and then
-immediately traverses it back. -/
-private inductive DartWalk (g : FiniteMultigraph) :
-    Fin g.edgeCount × Bool → Fin g.edgeCount × Bool → Prop
-  | single (d : Fin g.edgeCount × Bool) : DartWalk g d d
-  | cons {d d' l : Fin g.edgeCount × Bool} (chain : dartTail g d' = dartHead g d)
-      (forward : d' ≠ (d.1, !d.2)) (rest : DartWalk g d' l) : DartWalk g d l
+/-- Prefixing one traversal to a walk that does not go back, cancelling it if the walk
+starts by traversing it back. -/
+private theorem extendNonBacktracking {u v w : Fin g.vertexCount}
+    (d : Fin g.edgeCount × Bool) (hu : g.dartTail d = u) (hv : g.dartHead d = v)
+    (ih : v = w ∨ ∃ ds, g.NonBacktracking v w ds) :
+    u = w ∨ ∃ ds, g.NonBacktracking u w ds := by
+  rcases ih with rfl | ⟨ds, h⟩
+  · exact Or.inr ⟨[d], hu, hv⟩
+  · cases ds with
+    | nil => exact h.elim
+    | cons d' ds =>
+        by_cases hback : d' = (d.1, !d.2)
+        · subst hback
+          have hrev : g.dartHead (d.1, !d.2) = u := by
+            rw [← hu]
+            obtain ⟨e, b⟩ := d
+            cases b <;> rfl
+          cases ds with
+          | nil => exact Or.inl (hrev.symm.trans h.2)
+          | cons d'' ds =>
+              refine Or.inr ⟨d'' :: ds, ?_⟩
+              rw [← hrev]
+              exact h.2.2.2
+        · refine Or.inr ⟨d :: d' :: ds, hu, h.start.trans hv.symm, hback, ?_⟩
+          rw [hv]
+          exact h
 
-private theorem dartHead_reverse (g : FiniteMultigraph) (d : Fin g.edgeCount × Bool) :
-    dartHead g (d.1, !d.2) = dartTail g d := by
-  rcases d with ⟨e, b⟩
-  cases b <;> rfl
-
-/-- Prefixing one traversal to a walk, cancelling it if the walk starts by
-traversing it back. -/
-private theorem extendDartWalk {g : FiniteMultigraph} {u v w : Fin g.vertexCount}
-    (d : Fin g.edgeCount × Bool) (hu : dartTail g d = u) (hv : dartHead g d = v)
-    (ih : v = w ∨ ∃ t l, DartWalk g t l ∧ dartTail g t = v ∧ dartHead g l = w) :
-    u = w ∨ ∃ t l, DartWalk g t l ∧ dartTail g t = u ∧ dartHead g l = w := by
-  rcases ih with rfl | ⟨t, l, hw, ht, hl⟩
-  · exact Or.inr ⟨d, d, .single d, hu, hv⟩
-  · by_cases hback : t = (d.1, !d.2)
-    · subst hback
-      rcases hw with _ | ⟨chain, _, rest⟩
-      · left
-        rw [← hl, dartHead_reverse, hu]
-      · right
-        refine ⟨_, l, rest, ?_, hl⟩
-        rw [chain, dartHead_reverse, hu]
-    · exact Or.inr ⟨d, l, .cons (ht.trans hv.symm) hback hw, hu, hl⟩
-
-/-- **Two vertices joined by a walk are equal or joined by a non-backtracking
-walk.** -/
-private theorem exists_dartWalk {g : FiniteMultigraph} {u w : Fin g.vertexCount}
-    (walk : FiniteMultigraph.Walk g u w) :
-    u = w ∨ ∃ t l, DartWalk g t l ∧ dartTail g t = u ∧ dartHead g l = w := by
+/-- **Two vertices joined by a walk are equal or joined by a walk that does not go
+back**, by cancelling every immediate backtrack. -/
+private theorem exists_nonBacktracking {u w : Fin g.vertexCount} (walk : g.Walk u w) :
+    u = w ∨ ∃ ds, g.NonBacktracking u w ds := by
   induction walk with
   | refl _ => exact Or.inl rfl
   | step e adjacent _ ih =>
       rcases adjacent with ⟨hs, ht⟩ | ⟨ht, hs⟩
-      · exact extendDartWalk (e, false) hs.symm ht.symm ih
-      · exact extendDartWalk (e, true) ht.symm hs.symm ih
+      · exact extendNonBacktracking (e, false) hs.symm ht.symm ih
+      · exact extendNonBacktracking (e, true) ht.symm hs.symm ih
+
+end FiniteMultigraph
+
+/-! ## Walks in a diagram -/
+
+section Diagram
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
@@ -211,7 +208,7 @@ private def imageDart (δ : DiagramOver Ψ A)
 private theorem imageDart_tail (δ : DiagramOver Ψ A)
     (d : Fin δ.diagram.presentation.graph.edgeCount × Bool) :
     (imageDart δ d).tail =
-      δ.diagram.presentation.map.vertex (dartTail δ.diagram.presentation.graph d) := by
+      δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.dartTail d) := by
   rcases d with ⟨e, b⟩
   cases b
   · exact δ.diagram.presentation.map.preservesSource e
@@ -220,7 +217,7 @@ private theorem imageDart_tail (δ : DiagramOver Ψ A)
 private theorem imageDart_head (δ : DiagramOver Ψ A)
     (d : Fin δ.diagram.presentation.graph.edgeCount × Bool) :
     (imageDart δ d).head =
-      δ.diagram.presentation.map.vertex (dartHead δ.diagram.presentation.graph d) := by
+      δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.dartHead d) := by
   rcases d with ⟨e, b⟩
   cases b
   · exact δ.diagram.presentation.map.preservesTarget e
@@ -231,7 +228,7 @@ leaves by. -/
 private theorem portAtEdgeSide_tail (δ : DiagramOver Ψ A)
     (d : Fin δ.diagram.presentation.graph.edgeCount × Bool) :
     δ.portAtEdgeSide d.1 d.2 =
-      ⟨dartTail δ.diagram.presentation.graph d, (imageDart δ d).tailPosition⟩ := by
+      ⟨δ.diagram.presentation.graph.dartTail d, (imageDart δ d).tailPosition⟩ := by
   rcases d with ⟨e, b⟩
   cases b <;> rfl
 
@@ -240,7 +237,7 @@ arrives by. -/
 private theorem portAtEdgeSide_head (δ : DiagramOver Ψ A)
     (d : Fin δ.diagram.presentation.graph.edgeCount × Bool) :
     δ.portAtEdgeSide d.1 (!d.2) =
-      ⟨dartHead δ.diagram.presentation.graph d, (imageDart δ d).headPosition⟩ := by
+      ⟨δ.diagram.presentation.graph.dartHead d, (imageDart δ d).headPosition⟩ := by
   rcases d with ⟨e, b⟩
   cases b <;> rfl
 
@@ -249,8 +246,8 @@ back leaves by a different ray from the one its predecessor arrived by, so its
 image does not traverse back its predecessor's image. -/
 private theorem imageDart_forward (δ : DiagramOver Ψ A) (hinc : δ.IncidencePortInjective)
     {d d' : Fin δ.diagram.presentation.graph.edgeCount × Bool}
-    (chain : dartTail δ.diagram.presentation.graph d' =
-      dartHead δ.diagram.presentation.graph d)
+    (chain : δ.diagram.presentation.graph.dartTail d' =
+      δ.diagram.presentation.graph.dartHead d)
     (forward : d' ≠ (d.1, !d.2)) :
     ¬ (imageDart δ d).Reverses (imageDart δ d') := by
   rintro ⟨-, hpos, -, -⟩
@@ -259,17 +256,20 @@ private theorem imageDart_forward (δ : DiagramOver Ψ A) (hinc : δ.IncidencePo
     rw [portAtEdgeSide_tail, portAtEdgeSide_head, chain, hpos]
   exact hinc hport
 
-/-- A non-backtracking walk in a ray-injective diagram maps to a
-non-backtracking walk in the dependency graph. -/
-private theorem imageDart_walk (δ : DiagramOver Ψ A) (hinc : δ.IncidencePortInjective)
-    {d l : Fin δ.diagram.presentation.graph.edgeCount × Bool}
-    (hw : DartWalk δ.diagram.presentation.graph d l) :
-    DependencyWalk (imageDart δ d) (imageDart δ l) := by
-  induction hw with
-  | single _ => exact .single _
-  | cons chain forward _ ih =>
-      refine .cons ?_ (imageDart_forward δ hinc chain forward) ih
-      rw [imageDart_tail, imageDart_head, chain]
+/-- A walk that does not go back, in a ray-injective diagram, maps to a
+non-backtracking walk in the dependency graph, from the image of its first traversal
+to a traversal that reaches the image of its end. -/
+private theorem imageDart_walk (δ : DiagramOver Ψ A) (hinc : δ.IncidencePortInjective) :
+    ∀ {u v : Fin δ.diagram.presentation.graph.vertexCount}
+      (d : Fin δ.diagram.presentation.graph.edgeCount × Bool)
+      (ds : List (Fin δ.diagram.presentation.graph.edgeCount × Bool)),
+      δ.diagram.presentation.graph.NonBacktracking u v (d :: ds) →
+        ∃ l, DependencyWalk (imageDart δ d) l ∧ l.head = δ.diagram.presentation.map.vertex v
+  | _, _, d, [], h => ⟨imageDart δ d, .single _, by rw [imageDart_head, h.2]⟩
+  | _, _, d, d' :: ds, h => by
+      obtain ⟨l, hw, hl⟩ := imageDart_walk δ hinc d' ds h.2.2.2
+      refine ⟨l, .cons ?_ (imageDart_forward δ hinc h.2.1 h.2.2.1) hw, hl⟩
+      rw [imageDart_tail, imageDart_head, h.2.1]
 
 /-- **The forest lemma** (ES2022 Lemma 3.11, its first step; thesis §62.12; #124):
 over a raw constellation whose dependency graph is acyclic, every ray-injective
@@ -279,11 +279,15 @@ theorem DiagramOver.vertex_injective_of_acyclic (δ : DiagramOver Ψ A)
     (hacyclic : DependencyAcyclic δ.raw A) (hi : DiagramRayInjective δ) :
     Function.Injective δ.diagram.presentation.map.vertex := by
   intro x y hxy
-  rcases exists_dartWalk (δ.diagram.connected.2 x y) with h | ⟨t, l, hw, ht, hl⟩
+  rcases FiniteMultigraph.exists_nonBacktracking (δ.diagram.connected.2 x y) with
+    h | ⟨_ | ⟨d, ds⟩, hw⟩
   · exact h
+  · exact hw.elim
   · exfalso
-    apply hacyclic _ _ (imageDart_walk δ (δ.incidencePortInjective_of_rayInjective hi) hw)
-    rw [imageDart_head, imageDart_tail, hl, ht]
+    obtain ⟨l, hl, hhead⟩ :=
+      imageDart_walk δ (δ.incidencePortInjective_of_rayInjective hi) d ds hw
+    apply hacyclic _ _ hl
+    rw [hhead, imageDart_tail, hw.start]
     exact hxy.symm
 
 end Diagram

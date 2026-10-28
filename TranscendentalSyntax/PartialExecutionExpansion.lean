@@ -253,11 +253,6 @@ end Terms
 
 /-! ## The expansion -/
 
-/-- A ray at an index, under another name of the index. -/
-private def IndexedRay.renameIndex {R : RawConstellation σ} {i j : Nat} (h : i = j)
-    (r : IndexedRay R i) : IndexedRay R j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 section Expansion
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
@@ -280,8 +275,8 @@ noncomputable def endRay (g : Fin δ.presentation.graph.edgeCount) :
     (b : Bool) → IndexedRay (rayInjectiveExecutionRaw hMGU Φ B)
       (δ.presentation.map.vertex (cond b (δ.presentation.graph.source g)
         (δ.presentation.graph.target g)))
-  | true => (δ.presentation.map.edge g).left.renameIndex (δ.presentation.map.preservesSource g)
-  | false => (δ.presentation.map.edge g).right.renameIndex (δ.presentation.map.preservesTarget g)
+  | true => (δ.presentation.map.edge g).left.castOcc (δ.presentation.map.preservesSource g)
+  | false => (δ.presentation.map.edge g).right.castOcc (δ.presentation.map.preservesTarget g)
 
 /-- The vertex of an end of an edge. -/
 abbrev endVertex (g : Fin δ.presentation.graph.edgeCount) (b : Bool) :
@@ -661,7 +656,7 @@ theorem exists_freeRay_of_normalising (hobj : Φ.Objective) (hdisj : ∀ p f, A 
   obtain ⟨iso⟩ := Quotient.exact hcls
   let w := iso.vertex.forward v'
   have hw : D.diagram.presentation.map.vertex w = j := (iso.starLabel v').symm.trans hv'
-  let t' : IndexedRay Φ (D.diagram.presentation.map.vertex w) := t.renameIndex hw.symm
+  let t' : IndexedRay Φ (D.diagram.presentation.map.vertex w) := t.castOcc hw.symm
   have hnotB : ¬ HasSelectedColour B t.value :=
     ObjectiveRay.not_hasSelectedColour_of_disjoint hdisj (hobj t) hAt
   have hfree : FreePort D ⟨w, t.index.val⟩ := by
@@ -672,7 +667,7 @@ theorem exists_freeRay_of_normalising (hobj : Φ.Objective) (hdisj : ∀ p f, A 
         exact congrArg (fun p : RayPort D.diagram.presentation.graph =>
           D.diagram.presentation.map.vertex p.vertex) he
       have hval : (D.diagram.presentation.map.edge e).left.value = t.value :=
-        IndexedRay.value_eq_of_position ((D.diagram.presentation.map.edge e).left.renameIndex hsrc) t'
+        IndexedRay.value_eq_of_position ((D.diagram.presentation.map.edge e).left.castOcc hsrc) t'
           (congrArg RayPort.position he)
       exact hnotB (hval ▸ (D.diagram.presentation.map.edge e).dual.1)
     · have htgt : (D.diagram.presentation.map.edge e).target = D.diagram.presentation.map.vertex w := by
@@ -680,7 +675,7 @@ theorem exists_freeRay_of_normalising (hobj : Φ.Objective) (hdisj : ∀ p f, A 
         exact congrArg (fun p : RayPort D.diagram.presentation.graph =>
           D.diagram.presentation.map.vertex p.vertex) he
       have hval : (D.diagram.presentation.map.edge e).right.value = t.value :=
-        IndexedRay.value_eq_of_position ((D.diagram.presentation.map.edge e).right.renameIndex htgt) t'
+        IndexedRay.value_eq_of_position ((D.diagram.presentation.map.edge e).right.castOcc htgt) t'
           (congrArg RayPort.position he)
       exact hnotB (hval ▸ (D.diagram.presentation.map.edge e).dual.2.1)
   exact ⟨o, ⟨⟨w, t.index.val⟩, hfree⟩, t', rfl, rfl⟩
@@ -800,24 +795,24 @@ theorem expandedDiagram_saturated (hi : DiagramRayInjective (presentedDiagramOve
       have hd' : d.source = ((vertexClass hMGU δ v).alignedDiagram hMGU).presentation.map.vertex a :=
         hd.trans hlabel
       have hqfree : FreePort (expandedDiagram hMGU δ hi) ⟨(expansion hMGU δ hi).embed v a, pos⟩ :=
-        ⟨portAvailable_of_ray _ _ (d.left.renameIndex hd) hpos, hq⟩
+        ⟨portAvailable_of_ray _ _ (d.left.castOcc hd) hpos, hq⟩
       obtain ⟨hpart, hnolink⟩ := ((expansion hMGU δ hi).freePort_embed_iff rfl v a pos).mp hqfree
       let q : {p // FreePort ((vertexClass hMGU δ v).aligned hMGU).diagram p} := ⟨⟨a, pos⟩, hpart⟩
       rcases ObjectiveRay.dual_union hA hB (hobj d.left) (hobj d.right) d.dual with hAd | hBd
       · exact not_linkable_A hMGU δ hobj hdisj hren hnorm hi hsat v q hnolink
-          (d.left.renameIndex hd') hpos d.right hAd.1 hAd.2.1 true d.dual
-      · exact not_linkable_B hMGU δ v q (d.left.renameIndex hd') hpos d.right true hBd
+          (d.left.castOcc hd') hpos d.right hAd.1 hAd.2.1 true d.dual
+      · exact not_linkable_B hMGU δ v q (d.left.castOcc hd') hpos d.right true hBd
   | false =>
       have hd' : d.target = ((vertexClass hMGU δ v).alignedDiagram hMGU).presentation.map.vertex a :=
         hd.trans hlabel
       have hqfree : FreePort (expandedDiagram hMGU δ hi) ⟨(expansion hMGU δ hi).embed v a, pos⟩ :=
-        ⟨portAvailable_of_ray _ _ (d.right.renameIndex hd) hpos, hq⟩
+        ⟨portAvailable_of_ray _ _ (d.right.castOcc hd) hpos, hq⟩
       obtain ⟨hpart, hnolink⟩ := ((expansion hMGU δ hi).freePort_embed_iff rfl v a pos).mp hqfree
       let q : {p // FreePort ((vertexClass hMGU δ v).aligned hMGU).diagram p} := ⟨⟨a, pos⟩, hpart⟩
       rcases ObjectiveRay.dual_union hA hB (hobj d.left) (hobj d.right) d.dual with hAd | hBd
       · exact not_linkable_A hMGU δ hobj hdisj hren hnorm hi hsat v q hnolink
-          (d.right.renameIndex hd') hpos d.left hAd.2.1 hAd.1 false d.dual
-      · exact not_linkable_B hMGU δ v q (d.right.renameIndex hd') hpos d.left false hBd
+          (d.right.castOcc hd') hpos d.left hAd.2.1 hAd.1 false d.dual
+      · exact not_linkable_B hMGU δ v q (d.right.castOcc hd') hpos d.left false hBd
 
 end Expansion
 

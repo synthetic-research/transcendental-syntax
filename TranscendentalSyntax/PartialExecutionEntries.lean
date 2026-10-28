@@ -259,11 +259,6 @@ theorem freeRayTerm_presented (p : {p // FreePort (presentedDiagramOver δ) p}) 
     ((Term.rename_backward_forward _ _).symm.trans
       (congrArg (Term.rename _) (execPort_value hMGU _ (freePosition hMGU δ p))))
 
-/-- A ray at an index, under another name of the index. -/
-private def IndexedRay.reindexEq {R : RawConstellation σ} {i j : Nat} (h : i = j)
-    (r : IndexedRay R i) : IndexedRay R j :=
-  { count := r.count, star := r.star, found := h ▸ r.found, index := r.index }
-
 /-- **A free ray of the expansion is the free ray of its part**, at the
 corresponding free port. -/
 theorem freeRayTerm_expanded (hi : DiagramRayInjective (presentedDiagramOver δ))
@@ -278,7 +273,7 @@ theorem freeRayTerm_expanded (hi : DiagramRayInjective (presentedDiagramOver δ)
       (((vertexClass hMGU δ p.val.vertex).aligned hMGU).diagram.freeRay
         (partPortOf hMGU δ p)).value :=
     IndexedRay.value_eq_of_position _
-      (IndexedRay.reindexEq hlabel.symm
+      (IndexedRay.castOcc hlabel.symm
         (((vertexClass hMGU δ p.val.vertex).aligned hMGU).diagram.freeRay (partPortOf hMGU δ p)))
       (((expandedDiagram hMGU δ hi).freeRay_index (expansionPort hMGU δ hi p)).trans
         (DiagramOver.freeRay_index ((vertexClass hMGU δ p.val.vertex).aligned hMGU).diagram

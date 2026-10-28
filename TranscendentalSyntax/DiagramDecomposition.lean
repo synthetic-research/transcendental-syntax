@@ -1042,18 +1042,15 @@ variable (G)
 links are not for `S₀`. -/
 noncomputable def linkCorrespondence
     (hlinks : ∀ j, ¬ Dual S₀ (G.link j).left.value (G.link j).right.value) :
-    IndexBijection (Fin G.links) (Fin ((G.diagramOver hΨ).links S₀).length) where
-  forward j := ((G.diagramOver hΨ).linkNumbering S₀).backward
+    IndexBijection (Fin G.links) (Fin ((G.diagramOver hΨ).links S₀).length) :=
+  let number j := ((G.diagramOver hΨ).linkNumbering S₀).backward
     ⟨G.linkEdge j, FiniteMultigraph.mem_linkList.mpr (not_partEdge_linkEdge hΨ hlinks j)⟩
-  backward l := Classical.choose (exists_linkEdge hΨ l)
-  leftInv j := by
-    apply linkEdge_injective
-    refine (Classical.choose_spec (exists_linkEdge hΨ _)).trans ?_
-    exact (G.diagramOver hΨ).linkAt_backward _ _
-  rightInv l := by
-    apply (G.diagramOver hΨ).linkAt_injective
-    refine ((G.diagramOver hΨ).linkAt_backward _ _).trans ?_
-    exact Classical.choose_spec (exists_linkEdge hΨ l)
+  have hnumber : ∀ j, (G.diagramOver hΨ).linkAt S₀ (number j) = G.linkEdge j := fun _ =>
+    (G.diagramOver hΨ).linkAt_backward _ _
+  IndexBijection.ofBijective number
+    (fun j j' h => linkEdge_injective ((hnumber j).symm.trans ((congrArg _ h).trans (hnumber j'))))
+    fun l => (exists_linkEdge hΨ l).imp fun j hj =>
+      (G.diagramOver hΨ).linkAt_injective ((hnumber j).trans hj)
 
 variable {G}
 

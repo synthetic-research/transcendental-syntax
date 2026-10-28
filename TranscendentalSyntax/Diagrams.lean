@@ -7,6 +7,11 @@ Eng–Seiller (2022), Definitions 2.11, 2.14 and 2.16. The graph
 homomorphism is **primitive** and not defined by an operational
 construction schedule.
 
+Finite multigraphs come with walks, traversals of an edge in either direction
+(`FiniteMultigraph.dartTail`, `FiniteMultigraph.dartHead`) and walks that do not
+go back (`FiniteMultigraph.NonBacktracking`), which the acyclicity argument in
+`AcyclicConstellation` and the cycle argument in `DependencyCycles` use.
+
 A presented diagram chooses concrete alpha representatives of its
 constellation. Its ray links are occurrence-simple (`SimpleRayLinks`), the
 library's own reading of Definition 2.16, which no source defines, though
@@ -164,6 +169,55 @@ theorem Connected.vertex_endpoint_of_uniqueIncidentEdge {g : FiniteMultigraph}
     (v : Fin g.vertexCount) : v = g.source e₀ ∨ v = g.target e₀ :=
   hu.walk_endpoint e₀ (hc.2 (g.source e₀) v) (Or.inl rfl)
 
+/-! ## Traversals of edges, and walks that do not go back -/
+
+section Traversals
+
+variable {g : FiniteMultigraph}
+
+/-- The vertex a traversal of an edge leaves: its source, or its target when the edge
+is traversed backwards. -/
+def dartTail (g : FiniteMultigraph) (d : Fin g.edgeCount × Bool) : Fin g.vertexCount :=
+  if d.2 then g.target d.1 else g.source d.1
+
+/-- The vertex a traversal of an edge reaches. -/
+def dartHead (g : FiniteMultigraph) (d : Fin g.edgeCount × Bool) : Fin g.vertexCount :=
+  if d.2 then g.source d.1 else g.target d.1
+
+/-- A traversal goes from one end of its edge to the other. -/
+theorem dart_ends (d : Fin g.edgeCount × Bool) :
+    (g.dartTail d = g.source d.1 ∧ g.dartHead d = g.target d.1) ∨
+      (g.dartTail d = g.target d.1 ∧ g.dartHead d = g.source d.1) := by
+  obtain ⟨e, b⟩ := d
+  cases b
+  · exact Or.inl ⟨rfl, rfl⟩
+  · exact Or.inr ⟨rfl, rfl⟩
+
+/-- Traversing an edge back leaves where the traversal arrived. -/
+theorem dartTail_reverse (e : Fin g.edgeCount) (b : Bool) :
+    g.dartTail (e, !b) = g.dartHead (e, b) := by
+  cases b <;> rfl
+
+/-- **A walk that does not go back**, from `u` to `v`, through the traversals `ds`: each
+traversal leaves where the previous one arrived, and none traverses back the edge just
+traversed. -/
+def NonBacktracking (g : FiniteMultigraph) (u v : Fin g.vertexCount) :
+    List (Fin g.edgeCount × Bool) → Prop
+  | [] => False
+  | [d] => g.dartTail d = u ∧ g.dartHead d = v
+  | d :: d' :: ds => g.dartTail d = u ∧ g.dartTail d' = g.dartHead d ∧ d' ≠ (d.1, !d.2) ∧
+      NonBacktracking g (g.dartHead d) v (d' :: ds)
+
+/-- It leaves `u` by its first traversal. -/
+theorem NonBacktracking.start {u v : Fin g.vertexCount} {d : Fin g.edgeCount × Bool}
+    {ds : List (Fin g.edgeCount × Bool)} (h : g.NonBacktracking u v (d :: ds)) :
+    g.dartTail d = u := by
+  cases ds with
+  | nil => exact h.1
+  | cons _ _ => exact h.1
+
+end Traversals
+
 end FiniteMultigraph
 
 /-- A ray at a named constellation index carries its actual finite
@@ -200,6 +254,20 @@ theorem IndexedRay.value_eq_of_position
           cases hj
           rfl
 
+/-- A ray at an occurrence equal to another, as a ray there. Its count, star and
+position are the original ray's, by definition. -/
+def IndexedRay.castOcc {σ : Signature} {Φ : RawConstellation σ} {k k' : Nat} (hk : k = k')
+    (r : IndexedRay Φ k) : IndexedRay Φ k' :=
+  { count := r.count, star := r.star, found := hk ▸ r.found, index := r.index }
+
+@[simp] theorem IndexedRay.castOcc_index {σ : Signature} {Φ : RawConstellation σ} {k k' : Nat}
+    (hk : k = k') (r : IndexedRay Φ k) : (r.castOcc hk).index.val = r.index.val :=
+  rfl
+
+/-- Reindexing an occurrence keeps the ray. -/
+@[simp] theorem IndexedRay.castOcc_value {σ : Signature} {Φ : RawConstellation σ} {k k' : Nat}
+    (hk : k = k') (r : IndexedRay Φ k) : (r.castOcc hk).value = r.value :=
+  rfl
 
 /-- One labelled edge of the (possibly infinite) dependency multigraph.
     The two rays and their duality witness are part of the edge data,

@@ -799,16 +799,6 @@ theorem RawConstellation.Splitting.occurs_split (h : R.Splitting R' S sh i j u) 
     rw [h.other k hki hkj]
     exact hk
 
-/-- A ray at an occurrence equal to another, as a ray there. -/
-def IndexedRay.castOcc {Φ : RawConstellation σ} {k k' : Nat} (hk : k = k') (r : IndexedRay Φ k) :
-    IndexedRay Φ k' :=
-  hk ▸ r
-
-@[simp] theorem IndexedRay.castOcc_index {Φ : RawConstellation σ} {k k' : Nat} (hk : k = k')
-    (r : IndexedRay Φ k) : (r.castOcc hk).index.val = r.index.val := by
-  subst hk
-  rfl
-
 /-- A **dependency edge, back in `R`.** -/
 def DependencyEdge.unsplit (h : R.Splitting R' S sh i j u) (d : DependencyEdge R' S) :
     DependencyEdge R S where
