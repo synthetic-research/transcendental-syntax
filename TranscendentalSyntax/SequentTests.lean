@@ -78,9 +78,9 @@ climb of Def 4.9.
   matching labels, and its tensor and par conclusions correspond to the tensor and par
   vertices (`ProofStructure.name?_correspondence`).
 
-Scope: ES2022 Defs 5.4 and 5.6, with the readings above. Not here: Prop 5.7's
-comparison of executions and the renaming of `p` into `q` (#135, PRs (i) and (iii)), and
-Prop 5.9, assembled in `LogicalCorrectness`.
+Scope: ES2022 Defs 5.4 and 5.6, with the readings above. Prop 5.7's comparison of
+executions and the renaming of `p` into `q` are in `SequentTestCorrespondence`, and Prop 5.9
+is assembled in `LogicalCorrectness`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

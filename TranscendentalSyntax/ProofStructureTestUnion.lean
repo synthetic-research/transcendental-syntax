@@ -1,7 +1,6 @@
 import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.ProofStructureReduction
 import TranscendentalSyntax.ProofStructureTestClasses
-import TranscendentalSyntax.ProofStructureTestCuts
 import TranscendentalSyntax.RootsOrthogonality
 
 /-!
@@ -199,11 +198,6 @@ private def headPol : Term signature → Bool
   | .app (.colour p _ _) _ => p
   | _ => false
 
-/-- The symbol of a term's head. -/
-private def headSym : Term signature → Nat
-  | .app h _ => h.underlying
-  | .var _ => 0
-
 /-- The first argument of a term, when its head has one. -/
 private def arg0 : Term signature → Term signature
   | .var x => .var x
@@ -220,7 +214,7 @@ theorem colouredWith_dual {A : Bool → Nat → Prop} {k k' : Colour} {b b' : Bo
     b' = !b ∧ k = k' := by
   obtain ⟨-, -, θ, hθ⟩ := h
   have hb := congrArg headPol hθ
-  have hk := congrArg headSym hθ
+  have hk := congrArg headSymbol hθ
   change b = !b' at hb
   change k.symbol = k'.symbol at hk
   refine ⟨by rw [hb, Bool.not_not], ?_⟩
@@ -235,7 +229,7 @@ theorem hasSelectedColour_colouredWith (k : Colour) (b : Bool) (u : Term signatu
 
 /-- **`l` and `r` differ.** -/
 theorem branchTerm_injective {b b' : Branch} (h : branchTerm b = branchTerm b') : b = b' := by
-  have hs := congrArg headSym h
+  have hs := congrArg headSymbol h
   cases b <;> cases b' <;> first | rfl | exact absurd hs (by decide)
 
 /-- **A route is determined by its term.** -/
@@ -258,9 +252,10 @@ theorem prefix_of_subst_pathTerm (θ θ' : Nat → Term signature) :
   | [], _, _ => Or.inl List.nil_prefix
   | _ :: _, [], _ => Or.inr List.nil_prefix
   | b :: π, b' :: π', h => by
-      have h0 := congrArg (fun t => headSym (arg0 t)) h
+      have h0 := congrArg (fun t => headSymbol (arg0 t)) h
       have h1 := congrArg arg1 h
-      change headSym (Term.subst θ (branchTerm b)) = headSym (Term.subst θ' (branchTerm b')) at h0
+      change headSymbol (Term.subst θ (branchTerm b)) =
+        headSymbol (Term.subst θ' (branchTerm b')) at h0
       change Term.subst θ (pathTerm π) = Term.subst θ' (pathTerm π') at h1
       have hb : b = b' := by
         cases b <;> cases b'
@@ -360,15 +355,6 @@ theorem live_of_mem_axiomEnds (hwf : p.WellFormed = true) {v : Fin n} (h : v ∈
   · exact (hax e he).1
   · exact (hax e he).2
 
-/-- How many times `v` is the target of a link, split into the axioms' share and the tensor
-and par links'. -/
-theorem introCount_eq_count (v : Fin n) :
-    p.introCount v = p.axiomEnds.count v + (p.tensors.filter (fun l => l.principal == v)).length +
-      (p.pars.filter (fun l => l.principal == v)).length := by
-  unfold introCount axiomEnds
-  rw [foldl_ends]
-  omega
-
 /-- **No tensor or par link concludes at an atom**, in a well-formed structure. -/
 theorem introducer?_eq_none_of_isAtom (hwf : p.WellFormed = true) {v : Fin n}
     (h : p.IsAtom v = true) : p.introducer? v = none := by
@@ -379,14 +365,14 @@ theorem introducer?_eq_none_of_isAtom (hwf : p.WellFormed = true) {v : Fin n}
       obtain ⟨hl, hlv⟩ := introducer?_spec hi
       have hmem := mem_axiomEnds_of_isAtom h
       have hc := (((wellFormed_iff p).mp hwf).2.2.2.2 v (live_of_mem_axiomEnds hwf hmem)).1
-      rw [introCount_eq_count] at hc
+      rw [introCount_eq_sum, sum_map_endCount] at hc
       have h1 := List.count_pos_iff.mpr hmem
+      unfold axiomEnds at h1
+      have h2 := principalCount_of_eq hlv
       rcases List.mem_append.mp hl with hl | hl
-      · have : 0 < (p.tensors.filter (fun l => l.principal == v)).length :=
-          List.length_filter_pos_iff.mpr ⟨l, hl, by simp [hlv]⟩
+      · have := le_sum_map_of_mem (principalCount v) hl
         omega
-      · have : 0 < (p.pars.filter (fun l => l.principal == v)).length :=
-          List.length_filter_pos_iff.mpr ⟨l, hl, by simp [hlv]⟩
+      · have := le_sum_map_of_mem (principalCount v) hl
         omega
 
 /-- **An atom's address leads back to it**: its conclusion is a root, and descending from the

@@ -66,8 +66,7 @@ theorem nodup_ends (hwf : p.WellFormed = true) :
   intro v
   by_cases hv : v ∈ p.live
   · have h1 := (((wellFormed_iff p).mp hwf).2.2.2.2 v hv).1
-    rw [introCount_eq_count] at h1
-    unfold axiomEnds at h1
+    rw [introCount_eq_sum, sum_map_endCount] at h1
     omega
   · rw [List.count_eq_zero.mpr]
     · omega

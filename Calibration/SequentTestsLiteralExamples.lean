@@ -3,7 +3,7 @@ import TranscendentalSyntax.ExecutionHeadRenaming
 import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.PartialExecutionTreeComponents
 import TranscendentalSyntax.ProofStructurePerCut
-import TranscendentalSyntax.ProofStructureTestNormalisation
+import TranscendentalSyntax.ProofStructureTestExecution
 
 /-!
 # Def 5.4 read literally, on `⊢ X⊥, X`

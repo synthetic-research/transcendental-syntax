@@ -1,10 +1,13 @@
 import Calibration.ProofStructureExamples
+import TranscendentalSyntax.ProofStructureTestClasses
 import TranscendentalSyntax.ProofStructureTestCuts
 
 /-!
 # Tests with a cut
 
-A calibration of `ProofStructureTestCuts` (#135, T5) on two structures with a cut.
+A calibration of the tests with cuts (#135, T5: `ProofStructureTestNormalisation`,
+`ProofStructureTestCuts`, `ProofStructureTestTrees` and `ProofStructureTestClasses`) on two
+structures with a cut.
 
 - **The ax/cut redex** (`axCut`): the axioms `(0, 1)` and `(2, 3)` and the cut `(1, 2)`, the
   shape of ES2022 Lemma 4.18's ax/cut case. It is well formed (`axCut_wellFormed`, by

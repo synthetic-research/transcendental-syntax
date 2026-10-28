@@ -1,5 +1,4 @@
 import TranscendentalSyntax.CorrectionGraphs
-import TranscendentalSyntax.ProofStructureTestCuts
 
 /-!
 # Correction graphs and the structural realisation of tests
@@ -1137,15 +1136,6 @@ theorem edge_cases_withCuts {choices : List Bool} (d : (p.switching choices).Dar
 
 /-! ## The ends of the cuts -/
 
-/-- How often a position is used: as a premise of a tensor or par link, and as an end of a
-cut. -/
-theorem useCount_eq_withCuts (v : Fin n) : p.useCount v =
-    ((p.tensors ++ p.pars).map (fun l => (if l.left = v then 1 else 0) +
-      (if l.right = v then 1 else 0))).sum + (p.cuts.flatMap fun e => [e.1, e.2]).count v := by
-  unfold useCount
-  rw [foldl_links, foldl_ends]
-  omega
-
 /-- **Each end of a cut is the end of one cut, once.** -/
 theorem nodup_cut_ends (hwf : p.WellFormed = true) :
     (p.cuts.flatMap fun e => [e.1, e.2]).Nodup := by
@@ -1153,7 +1143,7 @@ theorem nodup_cut_ends (hwf : p.WellFormed = true) :
   intro v
   by_cases hv : v ∈ p.live
   · have h1 := (((wellFormed_iff p).mp hwf).2.2.2.2 v hv).2
-    rw [useCount_eq_withCuts] at h1
+    rw [useCount_eq_sum, sum_map_endCount] at h1
     omega
   · rw [List.count_eq_zero.mpr]
     · omega
@@ -1188,10 +1178,9 @@ theorem not_premise_of_cutEnd (hwf : p.WellFormed = true) {choices : List Bool} 
     (h : p.PremiseEdge choices w u) (hu : u ∈ p.cuts.flatMap fun e => [e.1, e.2]) : False := by
   have hlive := (h.live hwf).2
   have h1 := (((wellFormed_iff p).mp hwf).2.2.2.2 u hlive).2
-  rw [useCount_eq_withCuts] at h1
+  rw [useCount_eq_sum, sum_map_endCount] at h1
   have hc : 0 < (p.cuts.flatMap fun e => [e.1, e.2]).count u := List.count_pos_iff.mpr hu
-  have hl : 0 < ((p.tensors ++ p.pars).map (fun l => (if l.left = u then 1 else 0) +
-      (if l.right = u then 1 else 0))).sum := by
+  have hl : 1 ≤ ((p.tensors ++ p.pars).map (premiseCount u)).sum := by
     have hmem : ∃ l ∈ p.tensors ++ p.pars, l.left = u ∨ l.right = u := by
       rcases h with ⟨l, hl, -, hlu⟩ | ⟨l, b, hlb, -, hlu⟩
       · exact ⟨l, List.mem_append_left _ hl, hlu⟩
@@ -1201,15 +1190,7 @@ theorem not_premise_of_cutEnd (hwf : p.WellFormed = true) {choices : List Bool} 
         · exact .inl hlu
         · exact .inr hlu
     obtain ⟨l, hl, hlu⟩ := hmem
-    have hpos : 0 < (if l.left = u then 1 else 0) + (if l.right = u then 1 else 0) := by
-      rcases hlu with h | h
-      · have : (if l.left = u then 1 else 0) = 1 := by simp [h]
-        omega
-      · have : (if l.right = u then 1 else 0) = 1 := by simp [h]
-        omega
-    obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp hl
-    exact Nat.lt_of_lt_of_le hpos (le_sum_map_of_getElem? (g := fun l : BinaryLink n =>
-      (if l.left = u then 1 else 0) + (if l.right = u then 1 else 0)) hi)
+    exact Nat.le_trans (premiseCount_pos hlu) (le_sum_map_of_mem (premiseCount u) hl)
   omega
 
 /-! ## The keys of traversals of `S^ϕ`, cuts allowed -/
@@ -1293,26 +1274,23 @@ theorem keyInUse_incKeyCuts (hwf : p.WellFormed = true) {choices : List Bool}
 
 /-- A switching keeps a position as a premise at most as often as the links have it as one. -/
 private theorem count_chosen_le (u : Fin n) : ∀ (ls : List (BinaryLink n)) (cs : List Bool),
-    ((ls.zip cs).map (fun lb => lb.1.chosen lb.2)).count u ≤
-      (ls.map (fun l => (if l.left = u then 1 else 0) + (if l.right = u then 1 else 0))).sum
+    ((ls.zip cs).map (fun lb => lb.1.chosen lb.2)).count u ≤ (ls.map (premiseCount u)).sum
   | [], _ => by simp
   | _ :: _, [] => by simp
   | l :: ls, b :: cs => by
       have := count_chosen_le u ls cs
       simp only [List.zip_cons_cons, List.map_cons, List.count_cons, List.sum_cons]
-      have hhead : (if (l.chosen b == u) = true then 1 else 0) ≤
-          (if l.left = u then 1 else 0) + (if l.right = u then 1 else 0) := by
-        unfold BinaryLink.chosen
+      have hhead : (if (l.chosen b == u) = true then 1 else 0) ≤ premiseCount u l := by
+        unfold BinaryLink.chosen premiseCount
         cases b <;> by_cases h1 : l.left = u <;> by_cases h2 : l.right = u <;> simp [h1, h2]
       omega
 
 private theorem count_flatMap_premises (u : Fin n) : ∀ ls : List (BinaryLink n),
-    (ls.flatMap fun l => [l.left, l.right]).count u =
-      (ls.map (fun l => (if l.left = u then 1 else 0) + (if l.right = u then 1 else 0))).sum
+    (ls.flatMap fun l => [l.left, l.right]).count u = (ls.map (premiseCount u)).sum
   | [] => by simp
   | l :: ls => by
       rw [List.flatMap_cons, List.count_append, count_flatMap_premises u ls]
-      simp only [List.map_cons, List.sum_cons, List.count_cons, List.count_nil]
+      simp only [List.map_cons, List.sum_cons, List.count_cons, List.count_nil, premiseCount]
       by_cases h1 : l.left = u <;> by_cases h2 : l.right = u <;> simp [h1, h2]
 
 /-- **A switching keeps each position as a premise at most once**, cuts allowed. -/
@@ -1328,13 +1306,12 @@ theorem nodup_kept_premises_cuts (hwf : p.WellFormed = true) (choices : List Boo
     rfl
   rw [hmap, List.count_append, count_flatMap_premises]
   have hle := count_chosen_le u p.pars choices
-  have huse := useCount_eq_withCuts (p := p) u
+  have huse := useCount_eq_sum p u
   rw [List.map_append, List.sum_append] at huse
   by_cases hu : u ∈ p.live
   · have := (((wellFormed_iff p).mp hwf).2.2.2.2 u hu).2
     omega
-  · have hlinks : ((p.tensors ++ p.pars).map (fun l => (if l.left = u then 1 else 0) +
-        (if l.right = u then 1 else 0))).sum = 0 := by
+  · have hlinks : ((p.tensors ++ p.pars).map (premiseCount u)).sum = 0 := by
       apply Nat.eq_zero_of_not_pos
       intro hpos
       obtain ⟨l, hl, hxpos⟩ := exists_of_sum_pos hpos
@@ -1344,7 +1321,7 @@ theorem nodup_kept_premises_cuts (hwf : p.WellFormed = true) (choices : List Boo
       · exact hu (h1 ▸ h.2.1)
       · by_cases h2 : l.right = u
         · exact hu (h2 ▸ h.2.2)
-        · simp [h1, h2] at hxpos
+        · simp [premiseCount, h1, h2] at hxpos
     rw [List.map_append, List.sum_append] at hlinks
     omega
 
