@@ -1,6 +1,8 @@
 # Primary-paper audit: diagram formation, fusion, and actualisation (18 October 2026)
 
 > **Dated note (18 October 2026):** cites modules since renamed or removed; see the [blueprint](module-ownership-blueprint.md) for current names.
+>
+> **Removed in #276.** `underlyingProblem`, named below, no longer exists. The edge-indexed family it named is `DiagramOver.underlyingEquation` (`UnderlyingEquations`), taken as a function of the edge.
 
 > **Superseding update (18 October 2026):** The researcher uploaded the **actual 2026 HAL v2 typeset thesis**. Sections §49.10–§49.38 have now been directly read, including page images. See [direct primary-PDF audit](thesis-2023-fusion-audit.md). Historical access failures and reliance on the 2023 third-party transcription are no longer the evidence basis for thesis claims.
 
