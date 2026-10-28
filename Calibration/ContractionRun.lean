@@ -683,7 +683,8 @@ private theorem unshared : Δ.ContractedTemplatesUnshared e₁ := by
   · exact absurd ends_e₁.2.symm ht
   · exact absurd ends_e₁.1.symm hs
 
-/-- Index 3 is unused after the first step. -/
+/-- Index 3 is unused after the first step. The second step is not at a
+self-loop, so the thesis's update puts the fused star there. -/
 private theorem fresh : Δ.raw 3 = none := rfl
 
 /-- **Thesis §49.37 on the thesis's own update, at the second step**
@@ -694,13 +695,14 @@ bijection. -/
 theorem secondStep_thesisUpdate_actualisation :
     OutputEquivalentAlong
       (Δ.thesisContractEdgeFreePortBijection secondStep.ready.rayInjective
-        secondStep.ready.prefixOnly secondStep.ready.correct e₁ unifierRight fresh unshared)
+        secondStep.ready.prefixOnly secondStep.ready.correct e₁ unifierRight (fun _ => fresh)
+        unshared)
       principalAfterFirst.actualisation
       (DiagramOver.PrincipalProblemSolution.ofNoEdges
         (Δ.thesisContractEdge secondStep.ready.rayInjective secondStep.ready.prefixOnly
-          secondStep.ready.correct e₁ unifierRight fresh unshared)
+          secondStep.ready.correct e₁ unifierRight (fun _ => fresh) unshared)
         terminal_edgeCount).actualisation :=
-  Δ.thesisContractEdge_actualisation_instances _ _ _ e₁ unifierRight fresh unshared
+  Δ.thesisContractEdge_actualisation_instances _ _ _ e₁ unifierRight (fun _ => fresh) unshared
     principalAfterFirst _
 
 end TranscendentalSyntax.SourceStellar.ContractionRun

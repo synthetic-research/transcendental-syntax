@@ -2,32 +2,30 @@ import TranscendentalSyntax.PrincipalActualisationObservations
 import TranscendentalSyntax.ContractionGroundValues
 
 /-!
-# Heterogeneous joint observations and two-route ground contextual adequacy
+# External joint observations, and ground observations after two steps
 
-Source-scope types genuinely differ after nondeleting ES2022 Phi+phi
-fusion. Hence old and residual output terms should NOT be compared by
-pretending their internal vertex-variable types are equal.
-
-An external observer instead supplies a *single shared target scope*
-W, plus ONE coherent substitution of each source's entire variable
-supply into that scope. This makes fully coloured output constraints
-comparable without conflating internal occurrence identities.
-
-We prove:
-  (1) complete external joint behavior is independent of principal
-      representative for any diagram, any target scope W;
-  (2) for ACTUAL two-step Phi+phi source paths, ALL originally GROUND
-      free-ray observations have exactly the same joint external
-      behavior under EITHER edge order;
-  (3) the source of that equivalence is an explicit forced target
-      family: every external substitution fixes a ground ray, so a
-      ground observation passes exactly when it asks for the original
-      values (`externalGround_iff_original`). Ground observations
-      therefore say nothing about rays with variables. For those, the
-      outputs before and after a contraction step are mutual instances
-      (`DiagramOver.contractEdge_actualisation_instances`, in
-      `ContractionActualisation`), whose reverse instance goes through
-      the back map `DiagramOver.contractEdgeBack` (`ContractionScopes`).
+A contraction step (`contractEdge`, ES2022 Def 2.22's nondeleting Φ+φ)
+changes the diagram's vertices, so the variables of the outputs before and
+after it have different scopes. An external observation therefore takes its
+targets in a scope `W` of its own, and passes when one substitution of all of
+the diagram's variables into `W` carries every free ray's actualisation to its
+target (`ExternalJointRealisable`). With `W` the diagram's own scope it is the
+joint observation of `PrincipalActualisationObservations`
+(`externalJoint_self_iff`).
+- **Principal solutions.** Whether an external observation passes does not
+  depend on the principal solution (`externalJointRealisable_iff`, a case of
+  `realisable_iff`).
+- **Ground rays after two steps.** Every substitution fixes a ground term. So,
+  after two contraction steps, an observation in `Unit` of the free rays whose
+  value in the original diagram is ground passes exactly when it asks for
+  those original values (`externalGround_iff_original`), and the two orders of
+  the steps pass the same such observations
+  (`externalGround_crossOrder_iff`). This is a consequence of groundness, not
+  a confluence result, and it says nothing about rays with variables. For
+  those, the outputs before and after a contraction step are mutual instances
+  (`DiagramOver.contractEdge_actualisation_instances`, in
+  `ContractionActualisation`), whose reverse instance goes through the back
+  map `DiagramOver.contractEdgeBack` (`ContractionScopes`).
 
 No confluence of execution (ES2022 Thm 3.18) and no output counting is
 asserted.
@@ -35,13 +33,10 @@ asserted.
 
 namespace TranscendentalSyntax.SourceStellar
 
-/-- Heterogeneous joint observation with external variables of
-ARBITRARY scope W. One common cross-scope substitution specializes
-every fully coloured free-ray term of this diagram simultaneously.
-
-Unlike the older JointRealisable, W need not equal the diagram's
-vertex index type. The observer can therefore use the SAME target
-term family to interrogate diagrams with different internal scopes. -/
+/-- An observation with targets in a scope `W` of its own: one substitution of
+the diagram's variables into `W` carries every free ray's actualisation to its
+target. Since `W` need not be the diagram's scope, one family of targets can
+observe diagrams whose variables have different scopes. -/
 def DiagramOver.PrincipalProblemSolution.ExternalJointRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
@@ -53,10 +48,8 @@ def DiagramOver.PrincipalProblemSolution.ExternalJointRealisable
       Nat → ScopedTerm σ W,
     ∀ p, ScopedTerm.substAcross η (u.actualisation p) = target p
 
-/-- Representative independence holds even for an EXTERNAL
-heterogeneous observation scope. Every factoring substitution is
-composed once before reading all ports; there is no per-port
-existential choice of a different context. -/
+/-- Whether an external observation passes does not depend on the principal
+solution: `realisable_iff` at every free port. -/
 theorem DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
@@ -65,43 +58,11 @@ theorem DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff
     (target : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
       ScopedTerm σ W) :
     u.ExternalJointRealisable target ↔
-      v.ExternalJointRealisable target := by
-  obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ :=
-    u.actualisations_mutual_instances v
-  constructor
-  · rintro ⟨η, hη⟩
-    refine ⟨fun w x => ScopedTerm.substAcross η (ν w x), ?_⟩
-    intro p
-    calc
-      ScopedTerm.substAcross
-          (fun w x => ScopedTerm.substAcross η (ν w x))
-          (v.actualisation p) =
-        ScopedTerm.substAcross η
-          (ScopedTerm.subst ν (v.actualisation p)) :=
-        (ScopedTerm.substAcross_comp ν η _).symm
-      _ = ScopedTerm.substAcross η (u.actualisation p) :=
-        congrArg (ScopedTerm.substAcross η) (hν p)
-      _ = target p := hη p
-  · rintro ⟨η, hη⟩
-    refine ⟨fun w x => ScopedTerm.substAcross η (μ w x), ?_⟩
-    intro p
-    calc
-      ScopedTerm.substAcross
-          (fun w x => ScopedTerm.substAcross η (μ w x))
-          (u.actualisation p) =
-        ScopedTerm.substAcross η
-          (ScopedTerm.subst μ (u.actualisation p)) :=
-        (ScopedTerm.substAcross_comp μ η _).symm
-      _ = ScopedTerm.substAcross η (v.actualisation p) :=
-        congrArg (ScopedTerm.substAcross η) (hμ p)
-      _ = target p := hη p
+      v.ExternalJointRealisable target :=
+  u.realisable_iff v (fun p => p) target
 
-
-
-/-- The heterogeneous definition is a CONSERVATIVE extension of
-the prior, verified #74 joint-observation predicate: choosing the
-original source variable scope reproduces the old relation exactly,
-with the SAME single coherent witnessing substitution. -/
+/-- With the diagram's own scope as `W`, an external observation is the joint
+observation `JointRealisable`, with the same witness. -/
 theorem DiagramOver.PrincipalProblemSolution.externalJoint_self_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
@@ -241,14 +202,9 @@ theorem DiagramOver.TwoStepContraction.externalGround_forced
           rw [hsub]
     _ = δ.originalGroundTarget p := congrArg (ScopedTerm.fromTerm ()) hvalue
 
-/-- A complete classification of ALL simultaneously attainable
-ground-only observation assignments of ANY two-step source result:
-the context passes if and only if it requests EVERY original
-ground output's literal fully coloured value.
-
-This is a much stronger quantification than equality for one
-selected test, and is independent of both chosen MGUs and final
-principal representative. Its target is a common external scope. -/
+/-- After two contraction steps, a ground observation passes exactly when it
+asks for the original values, whatever the selected unifiers and the final
+principal solution (`externalGround_forced`). -/
 theorem DiagramOver.TwoStepContraction.externalGround_iff_original
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
@@ -268,13 +224,8 @@ theorem DiagramOver.TwoStepContraction.externalGround_iff_original
     exact (w.externalGround_forced r
       (fun _ _ => ScopedTerm.var () 0) p).trans (ht p).symm
 
-/-- For TWO different physical source Phi+phi contraction orders,
-the complete simultaneously realisable behavior on all original
-GROUND ports agrees, measured in the SAME external target syntax.
-
-The two proof-carrying routes have separate vertex variable types,
-selected edge MGUs and final principal witnesses; no unproved
-cross-scope bijection or reverse principal factorization is used.
+/-- The two orders of two contraction steps pass the same ground
+observations, with their own selected unifiers and final principal solutions.
 The statement is about ground rays only: both sides are equivalent to the
 target asking for the original ground values
 (`externalGround_iff_original`), since every substitution fixes a ground

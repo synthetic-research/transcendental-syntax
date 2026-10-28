@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Actualisation
+import TranscendentalSyntax.PrincipalActualisationObservations
 
 /-!
 # A discriminating heterogeneous contextual test for open free rays
@@ -10,8 +11,9 @@ assign a specified pair of values to two distinct ORIGINAL free
 occurrences.
 
 This file proves a two-variable criterion (independent vs shared
-support) for such tests, and proves its independence from chosen principal
-representatives. `Calibration.ExternalOpenPairFixture` instantiates it on
+support) for such tests. Whether a test passes does not depend on the
+principal solution (`externalPairRealisable_iff`, a case of
+`realisable_iff`). `Calibration.ExternalOpenPairFixture` instantiates it on
 the connected, locally ray-injective, correct2022, objective-prefix
 two-edge source diagram with repeated leaf-star templates.
 
@@ -42,10 +44,8 @@ def DiagramOver.PrincipalProblemSolution.ExternalPairRealisable
     ScopedTerm.substAcross η (u.actualisation p) = a ∧
     ScopedTerm.substAcross η (u.actualisation q) = b
 
-/-- Every mathematical principal solution of the SAME source diagram
-has precisely the same heterogeneous paired contextual behavior.
-The proof has a *single witness across both observations* in both
-directions, not independent existential marginal substitutions. -/
+/-- Whether two targets in an external scope are realisable together does not
+depend on the principal solution: `realisable_iff` at the two ports. -/
 theorem DiagramOver.PrincipalProblemSolution.externalPairRealisable_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
@@ -55,53 +55,9 @@ theorem DiagramOver.PrincipalProblemSolution.externalPairRealisable_iff
     (a b : ScopedTerm σ W) :
     u.ExternalPairRealisable p q a b ↔
       v.ExternalPairRealisable p q a b := by
-  obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ :=
-    u.actualisations_mutual_instances v
-  constructor
-  · rintro ⟨η, hp, hq⟩
-    refine ⟨fun w x => ScopedTerm.substAcross η (ν w x), ?_, ?_⟩
-    · calc
-        ScopedTerm.substAcross
-          (fun w x => ScopedTerm.substAcross η (ν w x))
-          (v.actualisation p) =
-            ScopedTerm.substAcross η
-              (ScopedTerm.subst ν (v.actualisation p)) :=
-          (ScopedTerm.substAcross_comp ν η _).symm
-        _ = ScopedTerm.substAcross η (u.actualisation p) :=
-          congrArg (ScopedTerm.substAcross η) (hν p)
-        _ = a := hp
-    · calc
-        ScopedTerm.substAcross
-          (fun w x => ScopedTerm.substAcross η (ν w x))
-          (v.actualisation q) =
-            ScopedTerm.substAcross η
-              (ScopedTerm.subst ν (v.actualisation q)) :=
-          (ScopedTerm.substAcross_comp ν η _).symm
-        _ = ScopedTerm.substAcross η (u.actualisation q) :=
-          congrArg (ScopedTerm.substAcross η) (hν q)
-        _ = b := hq
-  · rintro ⟨η, hp, hq⟩
-    refine ⟨fun w x => ScopedTerm.substAcross η (μ w x), ?_, ?_⟩
-    · calc
-        ScopedTerm.substAcross
-          (fun w x => ScopedTerm.substAcross η (μ w x))
-          (u.actualisation p) =
-            ScopedTerm.substAcross η
-              (ScopedTerm.subst μ (u.actualisation p)) :=
-          (ScopedTerm.substAcross_comp μ η _).symm
-        _ = ScopedTerm.substAcross η (v.actualisation p) :=
-          congrArg (ScopedTerm.substAcross η) (hμ p)
-        _ = a := hp
-    · calc
-        ScopedTerm.substAcross
-          (fun w x => ScopedTerm.substAcross η (μ w x))
-          (u.actualisation q) =
-            ScopedTerm.substAcross η
-              (ScopedTerm.subst μ (u.actualisation q)) :=
-          (ScopedTerm.substAcross_comp μ η _).symm
-        _ = ScopedTerm.substAcross η (v.actualisation q) :=
-          congrArg (ScopedTerm.substAcross η) (hμ q)
-        _ = b := hq
+  have h := u.realisable_iff v (fun c => cond c q p) (fun c => cond c b a)
+  simp only [Bool.forall_bool, Bool.cond_false, Bool.cond_true] at h
+  exact h
 
 /-- If two fully coloured principal free-ray outputs are DISTINCT
 variable occurrences (v,x) and (w,y), a SINGLE external substitution

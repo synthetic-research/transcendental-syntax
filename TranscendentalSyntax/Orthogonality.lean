@@ -1,6 +1,6 @@
 import TranscendentalSyntax.ConstellationUnion
+import TranscendentalSyntax.ExecutionEntries
 import TranscendentalSyntax.PartialExecutionNormalisation
-import TranscendentalSyntax.PartialExecutionSets
 import TranscendentalSyntax.PresentationExecution
 
 /-!

@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ExecutionConstellation
-import TranscendentalSyntax.PartialExecutionSets
+import TranscendentalSyntax.ExecutionEntries
 
 /-!
 # Recolouring a constellation

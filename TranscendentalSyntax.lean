@@ -63,6 +63,7 @@ import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.DiagramGluing
 import TranscendentalSyntax.DiagramDecomposition
 import TranscendentalSyntax.ExecutionConstellation
+import TranscendentalSyntax.ExecutionEntries
 import TranscendentalSyntax.ExecutedColours
 import TranscendentalSyntax.ExecutionIdempotence
 import TranscendentalSyntax.PartialExecutionFragment

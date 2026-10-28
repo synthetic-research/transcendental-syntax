@@ -45,8 +45,11 @@ because §49.18 allows repeated occurrences of a template:
   (`thesisContraction_rewrites`), which for the step's star differs from its
   own (`thesisContraction_rewrites_changes`).
 
-The thesis's own choices are kept: the fresh index `iw` is a parameter, as
-in §49.33, rather than the shift by one that `withFusedStar` uses.
+The thesis's own choices are kept. The index `iw` of a non-loop's fused star
+is a parameter, rather than the shift by one that `withFusedStar` uses, and it
+must be fresh only for a non-loop (`source e₀ ≠ target e₀ → δ.raw iw = none`),
+as in §49.33. A self-loop's update keeps the index set, so `thesisContractEdge`
+applies at a self-loop even when every index holds a star.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -56,7 +59,8 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- The constellation printed in thesis §49.33 after contracting `e₀` with
 the fused star `fused`. For a non-loop, the templates of both endpoints are
 deleted and `fused` is put at `iw`; for a self-loop, the endpoint's template
-is replaced by `fused`. The thesis takes `iw` fresh (`δ.raw iw = none`). -/
+is replaced by `fused`, and `iw` is not used. For a non-loop the thesis takes
+`iw` fresh (`δ.raw iw = none`). -/
 def DiagramOver.thesisContractionConstellation
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
@@ -184,11 +188,14 @@ theorem DiagramOver.vertex_ne_of_fresh
   simp [Occurs, hfresh] at hv
 
 /-- Under the condition, the thesis's constellation has at each thesis label
-the star that Φ+φ has at the step's label. -/
+the star that Φ+φ has at the step's label. The index `iw` must be fresh only
+for a non-loop. -/
 theorem DiagramOver.thesisContractionConstellation_agrees
     (δ : DiagramOver Ψ A)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (fused : RawStar σ) {iw : Nat} (hfresh : δ.raw iw = none)
+    (fused : RawStar σ) {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀)
     (w : δ.diagram.presentation.graph.ContractedVertices e₀) :
     δ.thesisContractionConstellation e₀ fused iw
@@ -207,13 +214,13 @@ theorem DiagramOver.thesisContractionConstellation_agrees
   | inl v =>
       obtain ⟨old, hs, ht⟩ := v
       obtain ⟨hi, hi'⟩ := hun old hs ht
-      have hw := δ.vertex_ne_of_fresh hfresh old
       by_cases hloop : δ.diagram.presentation.graph.source e₀ =
           δ.diagram.presentation.graph.target e₀
       · simp [DiagramOver.thesisContractionConstellation,
           DiagramOver.thesisContractionVertexLabel, hloop, hi',
           DiagramOver.withFusedStar, DiagramOver.shiftedContractionVertexLabel]
-      · simp [DiagramOver.thesisContractionConstellation,
+      · have hw := δ.vertex_ne_of_fresh (hfresh hloop) old
+        simp [DiagramOver.thesisContractionConstellation,
           DiagramOver.thesisContractionVertexLabel, hloop, hi, hi', hw,
           DiagramOver.withFusedStar, DiagramOver.shiftedContractionVertexLabel]
 
@@ -229,7 +236,9 @@ noncomputable def DiagramOver.thesisContractEdgePresentedDiagram
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     PresentedDiagram
       (δ.thesisContractionConstellation e₀
@@ -248,7 +257,9 @@ noncomputable def DiagramOver.thesisContractEdge
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     DiagramOver
       (quotientOfRaw (δ.thesisContractionConstellation e₀
@@ -265,7 +276,9 @@ theorem DiagramOver.thesisContractEdge_correct2022
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).correct2022 :=
   δ.contractEdge_correct2022 hi ho hc e₀ u
@@ -278,7 +291,9 @@ theorem DiagramOver.thesisContractEdge_rayInjective
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     DiagramRayInjective (δ.thesisContractEdge hi ho hc e₀ u hfresh hun) :=
   δ.contractEdge_rayInjective hi ho hc e₀ u
@@ -292,7 +307,9 @@ theorem DiagramOver.thesisContractEdge_prefixOnly
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).ObjectivePrefixOnly :=
   δ.contractEdge_prefixOnly hi ho hc e₀ u
@@ -306,7 +323,9 @@ theorem DiagramOver.thesisContractEdge_freePort_iff
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀)
     (q : RayPort (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph) :
     FreePort (δ.contractEdge hi ho hc e₀ u) q ↔
@@ -335,7 +354,9 @@ noncomputable def DiagramOver.thesisContractEdgeFreePortBijection
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     IndexBijection
       {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
@@ -356,7 +377,9 @@ theorem DiagramOver.ContractionReady.thesisContractEdge
     (h : δ.ContractionReady)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    {iw : Nat} (hfresh : δ.raw iw = none)
+    {iw : Nat}
+    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
+      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     (δ.thesisContractEdge h.rayInjective h.prefixOnly h.correct e₀ u
       hfresh hun).ContractionReady :=

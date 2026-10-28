@@ -1,4 +1,5 @@
 import TranscendentalSyntax.ExecutionRecolouring
+import TranscendentalSyntax.PartialExecutionContraction
 
 /-!
 # Splitting a star

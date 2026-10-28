@@ -1,5 +1,7 @@
 # Heterogeneous joint observations across real source fusion paths
 
+> **Current reading.** The "ground-fragment cross-order contextual theorem" below, `externalGround_crossOrder_iff` (`ExternalGroundJointObservation`), follows only from groundness: every substitution fixes a ground term, so both orders pass exactly the observations that ask for the original values. It is not a confluence result, and it says nothing about rays with variables. For those, the outputs before and after a contraction step are mutual instances (`DiagramOver.contractEdge_actualisation_instances`, `ContractionActualisation`). The principal-solution invariance below is now one theorem, `DiagramOver.PrincipalProblemSolution.realisable_iff` (`PrincipalActualisationObservations`).
+
 ## Question
 
 The merged B0 results distinguish equation-order principality (#71), actual two-step nondeleting Phi+phi source paths with original free-port provenance (#72), identical original-ground values (#73), and noncanonical literal principal output names even for the same open-variable diagram (#74). A2's still-active [#68](https://github.com/synthetic-research/transcendental-syntax/pull/68) additionally supplies a one-way old/new principal-output common-instance map, but checks that the concrete scope-back map need not be globally invertible when untouched vertices remain. It has not established reverse factorization on actual output support.
