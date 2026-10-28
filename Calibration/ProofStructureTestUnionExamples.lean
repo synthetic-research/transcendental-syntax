@@ -1,6 +1,6 @@
 import Calibration.TestMembershipExamples
-import TranscendentalSyntax.CorrectionGraphs
-import TranscendentalSyntax.ProofStructureTestUnion
+import TranscendentalSyntax.CorrectionGraphsCuts
+import TranscendentalSyntax.ProofStructureTestUnionCuts
 
 /-!
 # The general test-union theorems on `⊢ X⊥ ⅋ X`, against #225's computation

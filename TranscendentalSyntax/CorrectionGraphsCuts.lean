@@ -2,17 +2,16 @@ import TranscendentalSyntax.CorrectionGraphs
 import TranscendentalSyntax.ProofStructureTestCuts
 
 /-!
-# Correction graphs with cuts
+# Correction graphs and the structural realisation of tests
 
-ES2022 Lemma 4.28 (structural realisation), `D[+t.Φ^ax_S ⊎ Φ_S^{test(ϕ)}] ≃ S^ϕ`, for
-proof-structures with cuts. Def 4.23's correctness hypergraph keeps a cut's hyperedge as an edge
+ES2022 Lemma 4.28 (structural realisation), `D[+t.Φ^ax_S ⊎ Φ_S^{test(ϕ)}] ≃ S^ϕ`, for a
+well-formed proof-structure, with or without cuts, whose test and vehicle are constructed, with
+the colours `{±c} ∪ {±t}`. Def 4.23's correctness hypergraph keeps a cut's hyperedge as an edge
 between its two premises, and so does the library's switching graph (`ProofStructure.switching`,
 whose edges are the axioms, the kept premise edges and the cuts,
 `ProofStructure.switching_edges_cuts`). Def 4.27 adds to the test a cut star
-`[−c.p←e(X), −c.p→e(X)]` for each cut (`cutStar`, in #198's `ProofStructure.test?`). #234
-proved what Thm 4.31 takes from Lemma 4.28 for cut-free structures; this module proves it with
-cuts, for a well-formed structure whose test and vehicle are constructed, with the colours
-`{±c} ∪ {±t}`.
+`[−c.p←e(X), −c.p→e(X)]` for each cut (`cutStar`, in #198's `ProofStructure.test?`). The proof
+reads the union through `CorrectionGraphs`' keys.
 
 - **The union with `g·X`.** A cut star's ray `−c.p_v(X)` is linked to `+c.p_v(g·X)` by
   instantiating its own variable, so the union is not renaming-linked (#236). Putting `g·X` for
@@ -22,35 +21,62 @@ cuts, for a well-formed structure whose test and vehicle are constructed, with t
   (`RawConstellation.LinkPattern`, `ProofStructure.gUnion_linkPattern`): the same occurrences,
   as many rays at each, and rays dual in one exactly when they are in the other. So the
   dependency graph's acyclicity and connectivity transfer (`DependencyAcyclic.linkPattern_iff`,
-  `RawConstellation.LinkConnected.linkPattern_iff`).
+  `RawConstellation.LinkConnected.linkPattern_iff`). Without cuts the union with `g·X` is the
+  union (`ProofStructure.gUnion_of_cuts_eq_nil`).
 - **Keys.** With the cut stars' keys (`ProofStructure.starKeysCuts`), each key in use is carried
   by exactly one ray of the union with `g·X` (`ProofStructure.gUnion_key_unique`,
   `ProofStructure.gUnion_carries_of_keyInUse`): #236 counts a cut's end as a use of its premise.
-- **The correspondence.** A traversal of `S^ϕ` has a key at the vertex it leaves
-  (`ProofStructure.incKeyCuts`): as in #234 along an axiom's edge or a kept premise edge, and
-  the positive `c`-key of its tail along a cut's edge (`ProofStructure.cutDart`). So a cut's
-  edge passes through its cut star, as an axiom's edge passes through its vehicle star.
-  Different traversals have different keys (`ProofStructure.incKeyCuts_inj`): a cut's end is no
-  premise of a link, and no two cuts share an end (`ProofStructure.cutEnd_inj`).
-- **Lemma 4.28 with cuts**: `DependencyAcyclic` exactly when `S^ϕ` is a forest
+- **The correspondence.** A traversal of an edge of `S^ϕ` has a key at the vertex it leaves
+  (`ProofStructure.incKeyCuts`): the negative `t`-key of an axiom's end; `−c.p_u` at a link's
+  conclusion, along the edge to a premise `u` that the switching keeps
+  (`ProofStructure.PremiseEdge`), and `+c.p_u` at `u`; and the positive `c`-key of its tail along
+  a cut's edge (`ProofStructure.cutDart`). Different traversals have different keys
+  (`ProofStructure.incKeyCuts_inj`): a cut's end is no premise of a link, and no two cuts share an
+  end (`ProofStructure.cutEnd_inj`). A traversal's key is carried by the star of the vertex it
+  leaves, the star of that vertex's positive `c`-key (`ProofStructure.gUnion_carries_incKey`). So
+  the dependency graph is `S^ϕ` with each axiom's edge passing through its vehicle star and each
+  cut's edge through its cut star, and leaves added: the conclusions' stars and the par links'
+  detached premises.
+- **From `S^ϕ` to the dependency graph**
+  (`ProofStructure.exists_dependencyWalk_of_walk_gUnion`): a non-backtracking walk lifts, an edge
+  to a premise as one link, and an axiom or a cut as two links through its vehicle or cut star. So
+  a cycle of `S^ϕ` gives a closed non-backtracking walk of the dependency graph
+  (`ProofStructure.exists_dependencyCycle_of_hasCycle_withCuts`), as the proof of Thm 4.31 uses.
+- **From the dependency graph to `S^ϕ`**
+  (`ProofStructure.forest_eq_false_of_dependencyWalk_gUnion`): a closed non-backtracking walk is
+  cut to a cycle (`DependencyWalk.exists_dartCycle`), whose stars are each left and entered by
+  rays of two different keys (`ProofStructure.cycle_two_keys_gUnion`), the keys of two traversals
+  of `S^ϕ`. So the positions whose stars lie on the cycle have degree at least two among
+  themselves, and the forest check fails.
+- **Lemma 4.28**: `DependencyAcyclic` exactly when `S^ϕ` is a forest
   (`ProofStructure.dependencyAcyclic_iff_forest_withCuts`,
-  `ProofStructure.dependencyAcyclic_iff_not_hasCycle_withCuts`), a cycle of `S^ϕ` lifting to a
-  closed non-backtracking walk of the dependency graph
-  (`ProofStructure.exists_dependencyCycle_of_hasCycle_withCuts`); and the dependency graph is
-  connected exactly when `S^ϕ` is (`ProofStructure.linkConnected_iff_connected_withCuts`).
-- **The criterion through the tests**, for a well-formed, well-typed structure, cuts allowed:
+  `ProofStructure.dependencyAcyclic_iff_not_hasCycle_withCuts`), and the dependency graph is
+  connected (`RawConstellation.LinkConnected`) exactly when `S^ϕ` is
+  (`ProofStructure.linkConnected_iff_connected_withCuts`).
+- **The criterion through the tests**, for a well-formed, well-typed structure:
   `CorrectMIX` exactly when every test's dependency graph beside the vehicle is acyclic
   (`ProofStructure.correctMIX_iff_dependencyAcyclic_withCuts`), and `CorrectMLL` exactly when
   the structure has a live position and every such graph is acyclic and connected
-  (`ProofStructure.correctMLL_iff_dependency_withCuts`).
+  (`ProofStructure.correctMLL_iff_dependency_withCuts`, through `SwitchingGraphWalks`'
+  `ProofStructure.correctMLL_iff`).
+- **Without cuts**, #234's statements are the case `p.cuts = []` of these:
+  `ProofStructure.dependencyAcyclic_iff_forest`,
+  `ProofStructure.dependencyAcyclic_iff_not_hasCycle`,
+  `ProofStructure.exists_dependencyCycle_of_hasCycle`,
+  `ProofStructure.linkConnected_iff_connected`, `ProofStructure.correctMIX_iff_dependencyAcyclic`,
+  `ProofStructure.correctMIX_connected_iff` and `ProofStructure.correctMLL_iff_dependency`.
 
-Scope: ES2022 Defs 4.22–4.27 and Lemma 4.28 with cuts, for well-formed structures, with the
-library's tests and switching graphs; `CorrectMLL` and `CorrectMIX` already range over switching
-graphs with the cuts' edges, as Def 4.23's do. As in #234, Lemma 4.28's `≃` is not stated as an
-isomorphism of graphs: the correspondence gives its two consequences, acyclicity and
-connectivity, each an exact equivalence. The union with `g·X` is a device of the proof, not a
-constellation of the sources: it has the union's links but not their solutions. Thm 4.31 with
-cuts is `ProofStructureTestUnionCuts`'. New implementation mathematics.
+Scope: ES2022 Defs 4.22–4.27 and Lemma 4.28, for well-formed structures, with the library's
+tests and switching graphs; `CorrectMLL` and `CorrectMIX` already range over switching graphs with
+the cuts' edges, as Def 4.23's do. Lemma 4.28's `≃` is not stated as an isomorphism of graphs:
+the correspondence gives its two consequences, acyclicity and connectivity, each an exact
+equivalence. The union with `g·X` is a device of the proof, not a constellation of the sources: it
+has the union's links but not their solutions. Def 4.24's certifiability, a labelling making `S` a
+proof-net, is not reached: Thms 4.25 and 4.26, which ES2022 cites, are not proved. Read for the
+library's structures they need at least a typing, since they fail for unlabelled structures with
+cuts (`CertifiabilityExamples.untypedCorrect`, `Calibration`, #250), and, for MLL+MIX, a nonempty
+structure, since binary MIX certifies no empty one (`CertifiabilityExamples.emptyStructure_correct`).
+Thm 4.31 is `ProofStructureTestUnionCuts`'. New implementation mathematics.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -178,7 +204,7 @@ theorem gRay_X (v : Fin n) :
   have h : ∃ w : Fin n, coloured false (located v X) = coloured false (located w X) := ⟨v, rfl⟩
   rw [dite_eq_left h]
   exact congrArg (fun w => coloured false (located w gX))
-    (located_eq_located (colouredWith_inj (Classical.choose_spec h)).2.2).symm
+    (located_injective (colouredWith_injective (Classical.choose_spec h)).2.2).1.symm
 
 theorem gRay_of_not {t : Term signature} (h : ¬ ∃ v : Fin n, t = coloured false (located v X)) :
     gRay (n := n) t = t := by
@@ -255,11 +281,11 @@ theorem gRay_keyRay (κ : RayKey n) : gRay (n := n) (p.keyRay κ) = p.keyRay κ 
       cases ha : p.address? a with
       | none =>
           simp only [keyRay, ha] at hw
-          exact absurd (colouredWith_inj hw).2.1 (by decide)
+          exact absurd (colouredWith_injective hw).1 (by decide)
       | some cπ =>
           obtain ⟨c, π⟩ := cπ
           rw [keyRay_t ha] at hw
-          exact absurd (colouredWith_inj hw).2.1 (by decide)
+          exact absurd (colouredWith_injective hw).1 (by decide)
 
 /-- The **union with `g·X` in its cut stars**: `Φ_S^{test(ϕ)} ⊎ +t.Φ^ax_S` with every cut
 star's `−c.p_v(X)` replaced by `−c.p_v(g·X)` (`gRay`). It has the same pattern of links as
@@ -277,7 +303,7 @@ theorem cutStar_mapRays_gRay (e : Edge n) :
   rw [binaryStar_mapRays, gRay_X, gRay_X]
   rfl
 
-private theorem length_of_mapM' {α β : Type} {f : α → Option β} :
+private theorem length_of_mapM {α β : Type} {f : α → Option β} :
     ∀ {L : List α} {M : List β}, L.mapM f = some M → M.length = L.length
   | [], M, h => by
       simp only [List.mapM_nil, Option.pure_def, Option.some.injEq] at h
@@ -293,13 +319,13 @@ private theorem length_of_mapM' {α β : Type} {f : α → Option β} :
           | some bs =>
               have h' : b :: bs = M := by simpa [hfa, hrest] using h
               subst h'
-              simp [length_of_mapM' hrest]
+              simp [length_of_mapM hrest]
 
-private theorem exists_of_mapM_getElem?' {α β : Type} {f : α → Option β} {L : List α}
+private theorem exists_of_mapM_getElem? {α β : Type} {f : α → Option β} {L : List α}
     {M : List β} (h : L.mapM f = some M) {m : Nat} {b : β} (hb : M[m]? = some b) :
     ∃ (hm : m < L.length), f L[m] = some b := by
   have hm : m < L.length := by
-    rw [← length_of_mapM' h]
+    rw [← length_of_mapM h]
     exact (List.getElem?_eq_some_iff.mp hb).1
   obtain ⟨b', hb', hf⟩ := List.mapM_getElem? h (List.getElem?_eq_getElem hm)
   rw [hb] at hb'
@@ -311,8 +337,11 @@ section Union
 variable {choices : List Bool} {R V : RawConstellation signature}
 
 /-- **The stars of `Φ_S^{test(ϕ)} ⊎ +t.Φ^ax_S` with `g·X` in its cut stars, by their keys**
-(Def 4.27 and §4.3), cuts allowed: #234's six kinds (`ProofStructure.union_star_cases`), and,
-for each cut `e`, `[−c.p_{e⃖}(g·X), −c.p_{e⃗}(g·X)]`. -/
+(Def 4.27 and §4.3): an atom's star `[−t.addr_S(v, X), +c.p_v(g·X)]`, a tensor link's
+`[−c.p_u(g·X), −c.p_w(g·X), +c.p_v(g·X)]`, a switched par link's star `[−c.p_u(g·X), +c.p_v(g·X)]`
+on its kept premise `u` and `[−c.p_w(g·X)]` on the other, a conclusion's `[−c.p_v(g·X), p_v(X)]`,
+for each cut `e` the star `[−c.p_{e⃖}(g·X), −c.p_{e⃗}(g·X)]`, and, at the odd index `2j + 1`, the
+`j`-th axiom's vehicle star `[+t.addr_S(e⃖, X), +t.addr_S(e⃗, X)]`. -/
 theorem gUnion_star_cases (hR : p.test? choices = some R) (hV : p.testVehicle? = some V)
     {k : Nat} {st : RawStar signature} (h : p.gUnion R V k = some st) :
     k % 2 = 0 ∧ ((∃ v ∈ p.axioms.flatMap (fun e => [e.1, e.2]), (p.address? v).isSome ∧
@@ -371,7 +400,7 @@ theorem gUnion_star_cases (hR : p.test? choices = some R) (hV : p.testVehicle? =
       exact .inr (.inr (.inr (.inr (.inr ⟨e, he, cutStar_mapRays_gRay e⟩))))
   · rw [ite_eq_right hk] at h₀
     obtain ⟨Vs, hVs, rfl⟩ := testVehicle?_stars hV
-    obtain ⟨hj, hst⟩ := exists_of_mapM_getElem?' hVs h₀
+    obtain ⟨hj, hst⟩ := exists_of_mapM_getElem? hVs h₀
     obtain ⟨h₁, h₂, rfl⟩ := axiomStarWith?_t_eq hst
     refine .inr ⟨k / 2, hj, by omega, h₁, h₂, ?_⟩
     rw [binaryStar_mapRays, gRay_keyRay, gRay_keyRay]
@@ -380,7 +409,7 @@ end Union
 
 /-! ## The keys of the stars, cuts allowed -/
 
-/-- **The keys of the stars of the union with `g·X` in its cut stars**: #234's
+/-- **The keys of the stars of the union with `g·X` in its cut stars**: `CorrectionGraphs`'
 `ProofStructure.starKeys`, and, for each cut, its star's `[−c, −c]`. -/
 def starKeysCuts (p : ProofStructure n) (choices : List Bool) : List (List (RayKey n)) :=
   p.starKeys choices ++ p.cuts.map (fun e => [.c false e.1, .c false e.2])
@@ -462,15 +491,10 @@ theorem keyInUse_of_mem_starKeysCuts (hwf : p.WellFormed = true) {choices : List
     · exact (live_of_mem_cuts hwf he).1
     · exact (live_of_mem_cuts hwf he).2
 
-/-- `±c.u` has its colour selected for `{±c} ∪ {±t}`. -/
-theorem hasSelectedColour_c' (b : Bool) (u : Term signature) :
-    HasSelectedColour selectCT (coloured b u) :=
-  Or.inl (Or.inl rfl)
-
 /-- **A key's ray has its colour selected** for `{±c} ∪ {±t}`. -/
 theorem keyRay_selected (κ : RayKey n) : HasSelectedColour selectCT (p.keyRay κ) := by
   cases κ with
-  | c b v => exact hasSelectedColour_c' b _
+  | c b v => exact hasSelectedColour_colouredWith .c b _
   | t b a =>
       cases ha : p.address? a with
       | none =>
@@ -482,25 +506,6 @@ theorem keyRay_selected (κ : RayKey n) : HasSelectedColour selectCT (p.keyRay �
           exact Or.inl (Or.inr rfl)
 
 /-! ## The stars of the union with `g·X` in its cut stars, by their keys -/
-
-private theorem binaryStar_cases' {t u : Term signature} (i : Fin (binaryStar t u).1) :
-    (binaryStar t u).2 i = t ∨ (binaryStar t u).2 i = u := by
-  change (if i.val = 0 then t else u) = t ∨ (if i.val = 0 then t else u) = u
-  by_cases h : i.val = 0
-  · exact .inl (ite_eq_left h)
-  · exact .inr (ite_eq_right h)
-
-private theorem ternaryStar_cases' {t u w : Term signature} (i : Fin (ternaryStar t u w).1) :
-    (ternaryStar t u w).2 i = t ∨ (ternaryStar t u w).2 i = u ∨ (ternaryStar t u w).2 i = w := by
-  change (if i.val = 0 then t else if i.val = 1 then u else w) = t ∨
-    (if i.val = 0 then t else if i.val = 1 then u else w) = u ∨
-    (if i.val = 0 then t else if i.val = 1 then u else w) = w
-  by_cases h0 : i.val = 0
-  · exact .inl (ite_eq_left h0)
-  · rw [ite_eq_right h0]
-    by_cases h1 : i.val = 1
-    · exact .inr (.inl (ite_eq_left h1))
-    · exact .inr (.inr (ite_eq_right h1))
 
 theorem binaryStar_index_cases {t u : Term signature} (i : Fin (binaryStar t u).1) :
     (i.val = 0 ∧ (binaryStar t u).2 i = t) ∨ (i.val = 1 ∧ (binaryStar t u).2 i = u) := by
@@ -547,7 +552,7 @@ theorem gUnion_star_keys (hR : p.test? choices = some R) (hV : p.testVehicle? = 
           (binaryStar (p.keyRay κ₁) (p.keyRay κ₂)).2 i = p.keyRay κ := by
     rintro κ₁ κ₂ ks rfl hks
     refine ⟨_, hks, fun i => .inl ?_, fun κ hκ => ?_⟩
-    · rcases binaryStar_cases' i with h | h
+    · rcases binaryStar_index_cases i with ⟨-, h⟩ | ⟨-, h⟩
       · exact ⟨_, by simp, h⟩
       · exact ⟨_, by simp, h⟩
     · simp only [List.mem_cons, List.not_mem_nil, or_false] at hκ
@@ -559,7 +564,7 @@ theorem gUnion_star_keys (hR : p.test? choices = some R) (hV : p.testVehicle? = 
   · exact hbin _ _ _ rfl (mem_starKeysCuts.mpr (.inl (mem_starKeys.mpr (.inl ⟨v, hv, rfl⟩))))
   · refine ⟨_, mem_starKeysCuts.mpr (.inl (mem_starKeys.mpr (.inr (.inl ⟨l, hl, rfl⟩)))),
       fun i => .inl ?_, fun κ hκ => ?_⟩
-    · rcases ternaryStar_cases' i with h | h | h
+    · rcases ternaryStar_index_cases i with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩
       · exact ⟨_, by simp, h⟩
       · exact ⟨_, by simp, h⟩
       · exact ⟨_, by simp, h⟩
@@ -578,7 +583,7 @@ theorem gUnion_star_keys (hR : p.test? choices = some R) (hV : p.testVehicle? = 
     exact ⟨⟨0, (by decide : 0 < 1)⟩, rfl⟩
   · refine ⟨_, mem_starKeysCuts.mpr (.inl (mem_starKeys.mpr
       (.inr (.inr (.inr (.inr (.inl ⟨v, hv, rfl⟩))))))), fun i => ?_, fun κ hκ => ?_⟩
-    · rcases binaryStar_cases' i with h | h
+    · rcases binaryStar_index_cases i with ⟨-, h⟩ | ⟨-, h⟩
       · exact .inl ⟨_, List.mem_singleton_self _, h⟩
       · rw [h]
         exact .inr (plainTerm_located v plainTerm_X)
@@ -625,7 +630,7 @@ theorem gUnion_ray_c (hwf : p.WellFormed = true) (hR : p.test? choices = some R)
   refine ⟨hk, ⟨r.count, r.star, (gUnion_even k hk).symm.trans r.found, r.index⟩, rfl, rfl⟩
 
 /-- The keys of the stars, by kind, are in use. -/
-private theorem keyInUse_kinds' (hwf : p.WellFormed = true) :
+private theorem keyInUse_kinds (hwf : p.WellFormed = true) :
     (∀ l ∈ p.tensors, ∀ b, p.KeyInUse (.c b l.left) ∧ p.KeyInUse (.c b l.right) ∧
         p.KeyInUse (.c b l.principal)) ∧
       (∀ l b, (l, b) ∈ p.pars.zip choices → ∀ b', p.KeyInUse (.c b' (l.chosen b)) ∧
@@ -654,7 +659,7 @@ theorem gUnion_ray_t_false (hwf : p.WellFormed = true) (hR : p.test? choices = s
     r.index.val = 0 ∧ ∃ r₁ : IndexedRay (p.gUnion R V) k, r₁.value = p.keyRay (.c true a) := by
   have hends : ∀ w ∈ p.axioms.flatMap (fun e => [e.1, e.2]), (p.address? w).isSome :=
     fun w hw => address?_isSome_of_test? hR hw
-  obtain ⟨hT, hP, hC, hA, hX⟩ := keyInUse_kinds' (choices := choices) hwf
+  obtain ⟨hT, hP, hC, hA, hX⟩ := keyInUse_kinds (choices := choices) hwf
   have hne : ∀ {κ : RayKey n}, p.KeyInUse κ → (∀ x, κ ≠ .t false x) →
       p.keyRay κ ≠ p.keyRay (.t false a) := fun hκ hκt h =>
     hκt a (keyRay_inj hwf hκ ha h)
@@ -700,7 +705,7 @@ theorem gUnion_ray_t_true (hwf : p.WellFormed = true) (hR : p.test? choices = so
       r.index.val = (if x then 1 else 0) ∧ axiomEnd p.axioms[j] x = a := by
   have hends : ∀ w ∈ p.axioms.flatMap (fun e => [e.1, e.2]), (p.address? w).isSome :=
     fun w hw => address?_isSome_of_test? hR hw
-  obtain ⟨hT, hP, hC, hA, hX⟩ := keyInUse_kinds' (choices := choices) hwf
+  obtain ⟨hT, hP, hC, hA, hX⟩ := keyInUse_kinds (choices := choices) hwf
   have hne : ∀ {κ : RayKey n}, p.KeyInUse κ → (∀ x, κ ≠ .t true x) →
       p.keyRay κ ≠ p.keyRay (.t true a) := fun hκ hκt h =>
     hκt a (keyRay_inj hwf hκ ha h)
@@ -740,8 +745,8 @@ theorem gUnion_ray_t_true (hwf : p.WellFormed = true) (hR : p.test? choices = so
       exact ⟨j, hj, true, hk, hi.trans h1, rfl⟩
 
 /-- **Each key in use is carried by at most one ray of the union with `g·X`**, cuts allowed.
-For `c`-keys this is #236's count of keys of a test with cuts, which `gRay` keeps; for
-`t`-keys it is #234's argument. -/
+For `c`-keys this is #236's count of keys of a test with cuts, which `gRay` keeps; a `t`-key's
+ray is at a fixed place of its atom's star or of its axiom's vehicle star. -/
 theorem gUnion_key_unique (hwf : p.WellFormed = true) (hR : p.test? choices = some R)
     (hV : p.testVehicle? = some V) {κ : RayKey n} (hκ : p.KeyInUse κ) {k k' : Nat}
     (r : IndexedRay (p.gUnion R V) k) (r' : IndexedRay (p.gUnion R V) k')
@@ -1132,18 +1137,6 @@ theorem edge_cases_withCuts {choices : List Bool} (d : (p.switching choices).Dar
 
 /-! ## The ends of the cuts -/
 
-private theorem getElem?_ends' : ∀ (L : List (Edge n)) (j : Nat) (x : Bool),
-    (L.flatMap fun e => [e.1, e.2])[2 * j + (if x then 1 else 0)]? =
-      L[j]?.map (fun e => axiomEnd e x)
-  | [], j, x => by simp
-  | e :: L, 0, x => by cases x <;> simp [axiomEnd]
-  | e :: L, j + 1, x => by
-      rw [List.flatMap_cons, show 2 * (j + 1) + (if x then 1 else 0) =
-        (2 * j + (if x then 1 else 0)) + 1 + 1 by omega]
-      simp only [List.cons_append, List.nil_append, List.getElem?_cons_succ,
-        List.getElem?_cons_succ]
-      exact getElem?_ends' L j x
-
 /-- How often a position is used: as a premise of a tensor or par link, and as an end of a
 cut. -/
 theorem useCount_eq_withCuts (v : Fin n) : p.useCount v =
@@ -1174,22 +1167,13 @@ theorem nodup_cut_ends (hwf : p.WellFormed = true) :
 /-- **A position is one end of one cut.** -/
 theorem cutEnd_inj (hwf : p.WellFormed = true) {j j' : Nat} (hj : j < p.cuts.length)
     (hj' : j' < p.cuts.length) {x x' : Bool}
-    (h : axiomEnd p.cuts[j] x = axiomEnd p.cuts[j'] x') : j = j' ∧ x = x' := by
-  have h₁ := getElem?_ends' p.cuts j x
-  have h₂ := getElem?_ends' p.cuts j' x'
-  rw [List.getElem?_eq_getElem hj, Option.map_some] at h₁
-  rw [List.getElem?_eq_getElem hj', Option.map_some, ← h] at h₂
-  have hlen : 2 * j + (if x then 1 else 0) < (p.cuts.flatMap fun e => [e.1, e.2]).length :=
-    (List.getElem?_eq_some_iff.mp h₁).1
-  have := (nodup_cut_ends hwf).getElem?_inj hlen |>.mp (h₁.trans h₂.symm)
-  revert this
-  cases x <;> cases x' <;> simp <;> omega
+    (h : axiomEnd p.cuts[j] x = axiomEnd p.cuts[j'] x') : j = j' ∧ x = x' :=
+  axiomEnd_inj_of_nodup (nodup_cut_ends hwf) hj hj' h
 
 /-- An end of a cut is in the list of cut ends. -/
 theorem cutEnd_mem {j : Nat} (hj : j < p.cuts.length) (x : Bool) :
     axiomEnd p.cuts[j] x ∈ p.cuts.flatMap fun e => [e.1, e.2] :=
-  List.mem_of_getElem? ((getElem?_ends' p.cuts j x).trans
-    (by rw [List.getElem?_eq_getElem hj, Option.map_some]))
+  axiomEnd_mem_flatMap hj x
 
 /-- An end of a cut is live. -/
 theorem cutEnd_live (hwf : p.WellFormed = true) {j : Nat} (hj : j < p.cuts.length) (x : Bool) :
@@ -1198,22 +1182,6 @@ theorem cutEnd_live (hwf : p.WellFormed = true) {j : Nat} (hj : j < p.cuts.lengt
   cases x
   · exact (live_of_mem_cuts hwf (List.getElem_mem hj)).1
   · exact (live_of_mem_cuts hwf (List.getElem_mem hj)).2
-
-private theorem le_sum_of_mem' : ∀ {l : List Nat} {a : Nat}, a ∈ l → a ≤ l.sum
-  | _ :: _, _, .head _ => by simp
-  | b :: l, a, .tail _ h => by
-      have := le_sum_of_mem' h
-      simp only [List.sum_cons]
-      omega
-
-private theorem exists_pos_of_sum_pos : ∀ {l : List Nat}, 0 < l.sum → ∃ a ∈ l, 0 < a
-  | [], h => by simp at h
-  | a :: l, h => by
-      by_cases ha : 0 < a
-      · exact ⟨a, List.mem_cons_self, ha⟩
-      · obtain ⟨b, hb, hb'⟩ :=
-          exists_pos_of_sum_pos (l := l) (by simp only [List.sum_cons] at h; omega)
-        exact ⟨b, List.mem_cons_of_mem _ hb, hb'⟩
 
 /-- **A kept premise is no end of a cut**: a position is used at most once. -/
 theorem not_premise_of_cutEnd (hwf : p.WellFormed = true) {choices : List Bool} {w u : Fin n}
@@ -1239,14 +1207,18 @@ theorem not_premise_of_cutEnd (hwf : p.WellFormed = true) {choices : List Bool} 
         omega
       · have : (if l.right = u then 1 else 0) = 1 := by simp [h]
         omega
-    exact Nat.lt_of_lt_of_le hpos (le_sum_of_mem' (List.mem_map.mpr ⟨l, hl, rfl⟩))
+    obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp hl
+    exact Nat.lt_of_lt_of_le hpos (le_sum_map_of_getElem? (g := fun l : BinaryLink n =>
+      (if l.left = u then 1 else 0) + (if l.right = u then 1 else 0)) hi)
   omega
 
 /-! ## The keys of traversals of `S^ϕ`, cuts allowed -/
 
-/-- **The key of a traversal of an edge of `S^ϕ`**, cuts allowed, at the vertex it leaves: as
-in #234 for an axiom and a kept premise edge (`ProofStructure.incKey`), and the positive
-`c`-key of the vertex it leaves for a cut, whose star links to the cut star. -/
+/-- **The key of a traversal of an edge of `S^ϕ`**, at the vertex it leaves: the negative
+`t`-key of an axiom's end; along the edge from a link's conclusion to a premise `u` it keeps,
+`−c.p_u` at the conclusion and `+c.p_u` at `u`; and the positive `c`-key of the vertex it leaves
+for a cut, whose star links to the cut star. These are the rays of ES2022 Lemma 4.28's
+correspondence, "a correspondence between `v, u₁, …, u_k` and rays of `e☀`". -/
 def incKeyCuts (p : ProofStructure n) (choices : List Bool) (d : (p.switching choices).Dart) :
     RayKey n :=
   if d.1.val < p.axioms.length then .t false ((p.switching choices).tail d)
@@ -1319,14 +1291,14 @@ theorem keyInUse_incKeyCuts (hwf : p.WellFormed = true) {choices : List Bool}
   · rw [incKeyCuts_cutDart]
     exact cutEnd_live hwf hj x
 
-/-- **A switching keeps each position as a premise at most once**, cuts allowed. -/
-private theorem count_chosen_le' (u : Fin n) : ∀ (ls : List (BinaryLink n)) (cs : List Bool),
+/-- A switching keeps a position as a premise at most as often as the links have it as one. -/
+private theorem count_chosen_le (u : Fin n) : ∀ (ls : List (BinaryLink n)) (cs : List Bool),
     ((ls.zip cs).map (fun lb => lb.1.chosen lb.2)).count u ≤
       (ls.map (fun l => (if l.left = u then 1 else 0) + (if l.right = u then 1 else 0))).sum
   | [], _ => by simp
   | _ :: _, [] => by simp
   | l :: ls, b :: cs => by
-      have := count_chosen_le' u ls cs
+      have := count_chosen_le u ls cs
       simp only [List.zip_cons_cons, List.map_cons, List.count_cons, List.sum_cons]
       have hhead : (if (l.chosen b == u) = true then 1 else 0) ≤
           (if l.left = u then 1 else 0) + (if l.right = u then 1 else 0) := by
@@ -1334,15 +1306,16 @@ private theorem count_chosen_le' (u : Fin n) : ∀ (ls : List (BinaryLink n)) (c
         cases b <;> by_cases h1 : l.left = u <;> by_cases h2 : l.right = u <;> simp [h1, h2]
       omega
 
-private theorem count_flatMap_premises' (u : Fin n) : ∀ ls : List (BinaryLink n),
+private theorem count_flatMap_premises (u : Fin n) : ∀ ls : List (BinaryLink n),
     (ls.flatMap fun l => [l.left, l.right]).count u =
       (ls.map (fun l => (if l.left = u then 1 else 0) + (if l.right = u then 1 else 0))).sum
   | [] => by simp
   | l :: ls => by
-      rw [List.flatMap_cons, List.count_append, count_flatMap_premises' u ls]
+      rw [List.flatMap_cons, List.count_append, count_flatMap_premises u ls]
       simp only [List.map_cons, List.sum_cons, List.count_cons, List.count_nil]
       by_cases h1 : l.left = u <;> by_cases h2 : l.right = u <;> simp [h1, h2]
 
+/-- **A switching keeps each position as a premise at most once**, cuts allowed. -/
 theorem nodup_kept_premises_cuts (hwf : p.WellFormed = true) (choices : List Bool) :
     ((p.keptEdges choices).map Prod.snd).Nodup := by
   rw [List.nodup_iff_count]
@@ -1353,8 +1326,8 @@ theorem nodup_kept_premises_cuts (hwf : p.WellFormed = true) (choices : List Boo
     unfold keptEdges
     simp only [List.map_append, List.map_flatMap, List.map_map]
     rfl
-  rw [hmap, List.count_append, count_flatMap_premises']
-  have hle := count_chosen_le' u p.pars choices
+  rw [hmap, List.count_append, count_flatMap_premises]
+  have hle := count_chosen_le u p.pars choices
   have huse := useCount_eq_withCuts (p := p) u
   rw [List.map_append, List.sum_append] at huse
   by_cases hu : u ∈ p.live
@@ -1364,8 +1337,7 @@ theorem nodup_kept_premises_cuts (hwf : p.WellFormed = true) (choices : List Boo
         (if l.right = u then 1 else 0))).sum = 0 := by
       apply Nat.eq_zero_of_not_pos
       intro hpos
-      obtain ⟨x, hx, hxpos⟩ := exists_pos_of_sum_pos hpos
-      obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hx
+      obtain ⟨l, hl, hxpos⟩ := exists_of_sum_pos hpos
       obtain ⟨-, -, hlk, -, -⟩ := (wellFormed_iff p).mp hwf
       have h := hlk l hl
       by_cases h1 : l.left = u
@@ -1452,11 +1424,6 @@ theorem incKeyCuts_reverse_of_kept {choices : List Bool} {d : (p.switching choic
 section Union
 
 variable {choices : List Bool} {R V : RawConstellation signature}
-
-private theorem carries_of_eq' {Φ : RawConstellation signature} {i j : Nat} (h : i = j)
-    {κ : RayKey n} (r : IndexedRay Φ i) (hr : r.value = p.keyRay κ) : p.Carries Φ j κ := by
-  subst h
-  exact ⟨r, hr⟩
 
 /-- **The keys a star of the union with `g·X` carries are a list of `starKeysCuts`.** -/
 theorem gUnion_keys_of_carries (hwf : p.WellFormed = true) (hR : p.test? choices = some R)
@@ -1640,8 +1607,8 @@ theorem exists_dependencyWalk_of_walk_gUnion (hwf : p.WellFormed = true)
       obtain ⟨t', l'', hw', ht', hl''⟩ := ih
       have hκ' := keyInUse_incKeyCuts hwf hR d'
       have hκr := keyInUse_incKeyCuts hwf hR ((p.switching choices).reverse d)
-      have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq' t'.tail_eq.symm _ ht')
-      have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq' l₀.head_eq.symm _ hl₀)
+      have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq t'.tail_eq.symm _ ht')
+      have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq l₀.head_eq.symm _ hl₀)
       rw [SwitchingGraph.tail_reverse, ← chain] at hc₂
       obtain ⟨r₁, hr₁⟩ := hc₁
       obtain ⟨r₂, hr₂⟩ := hc₂
@@ -1665,8 +1632,8 @@ theorem exists_dependencyCycle_of_hasCycle_gUnion (hwf : p.WellFormed = true)
     ∃ t l : DependencyDart (p.gUnion R V) selectCT, DependencyWalk t l ∧ l.head = t.tail := by
   obtain ⟨d, l, hw, hcl⟩ := h
   obtain ⟨t, l', hw', ht, hl'⟩ := exists_dependencyWalk_of_walk_gUnion hwf hR hV hw
-  have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq' t.tail_eq.symm _ ht)
-  have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq' l'.head_eq.symm _ hl')
+  have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq t.tail_eq.symm _ ht)
+  have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq l'.head_eq.symm _ hl')
   rw [SwitchingGraph.tail_reverse, hcl] at hc₂
   obtain ⟨r₁, hr₁⟩ := hc₁
   obtain ⟨r₂, hr₂⟩ := hc₂
@@ -1692,9 +1659,9 @@ theorem cycle_two_keys_gUnion (hwf : p.WellFormed = true) (hR : p.test? choices 
   obtain ⟨κ, hκ, hxt, hxh⟩ := gUnion_dart_keys hwf hR hV x
   obtain ⟨κy, hκy, hyt, hyh⟩ := gUnion_dart_keys hwf hR hV y
   refine ⟨κ, κy.comp, fun h => ?_, hκ, hκy.comp,
-    carries_of_eq' x.tail_eq.symm _ hxt, carries_of_eq' (y.head_eq.symm.trans hyx) _ hyh,
-    ⟨z, hz, carries_of_eq' (x.head_eq.symm.trans hzx.symm) _ hxh⟩,
-    ⟨y, hy, carries_of_eq' y.tail_eq.symm _ (by rw [RayKey.comp_comp]; exact hyt)⟩⟩
+    carries_of_eq x.tail_eq.symm _ hxt, carries_of_eq (y.head_eq.symm.trans hyx) _ hyh,
+    ⟨z, hz, carries_of_eq (x.head_eq.symm.trans hzx.symm) _ hxh⟩,
+    ⟨y, hy, carries_of_eq y.tail_eq.symm _ (by rw [RayKey.comp_comp]; exact hyt)⟩⟩
   subst h
   obtain ⟨h1, h2⟩ := gUnion_key_unique hwf hR hV hκ x.tailRay.2 y.headRay.2 hxt hyh
   exact hrev (gUnion_reverses hwf hR hV hyx.symm
@@ -2040,8 +2007,8 @@ theorem gUnion_reach_linkReach (hwf : p.WellFormed = true) (hR : p.test? choices
       exact .refl
   | step d _ ih =>
       obtain ⟨t, l, hw, ht, hl⟩ := exists_dependencyWalk_of_dart_gUnion hwf hR hV d
-      have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq' t.tail_eq.symm _ ht)
-      have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq' l.head_eq.symm _ hl)
+      have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq t.tail_eq.symm _ ht)
+      have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq l.head_eq.symm _ hl)
       rw [SwitchingGraph.tail_reverse] at hc₂
       obtain ⟨r, hr⟩ := hk
       obtain ⟨r₁, hr₁⟩ := hc₁
@@ -2084,21 +2051,6 @@ end Union
 
 /-! ## The union and the union with `g·X` have the same links -/
 
-
-
-private theorem colouredWith_eq_colouredBy' (k : Colour) (b : Bool) (u : Term signature) :
-    colouredWith k b u = colouredBy k.symbol k.colourable b u := rfl
-
-/-- **Dual rays with colours at their heads and plain arguments have opposite polarities of one
-colour.** -/
-theorem colouredWith_dual_plain {A : Bool → Nat → Prop} {k k' : Colour} {b b' : Bool}
-    {u u' : Term signature} (hu : PlainTerm u) (hu' : PlainTerm u')
-    (h : Dual A (colouredWith k b u) (colouredWith k' b' u')) : b = !b' ∧ k = k' := by
-  rw [colouredWith_eq_colouredBy', colouredWith_eq_colouredBy', dual_colouredBy_iff hu hu'] at h
-  obtain ⟨-, -, hb, hk, -⟩ := h
-  refine ⟨hb, ?_⟩
-  cases k <;> cases k' <;> first | rfl | exact absurd hk (by decide)
-
 /-- **A key's ray of the form `±c.p_v(g·X)` is the key `c ± v`'s.** -/
 theorem keyRay_eq_coloured {κ : RayKey n} (hκ : p.KeyInUse κ) {b : Bool} {v : Fin n}
     (h : p.keyRay κ = coloured b (located v gX)) : κ = .c b v := by
@@ -2109,7 +2061,7 @@ theorem keyRay_eq_coloured {κ : RayKey n} (hκ : p.KeyInUse κ) {b : Bool} {v :
   | t b' a =>
       obtain ⟨⟨c, π⟩, hcπ⟩ := Option.isSome_iff_exists.mp hκ.2
       rw [keyRay_t hcπ] at h
-      exact absurd (colouredWith_inj h).2.1 (by decide)
+      exact absurd (colouredWith_injective h).1 (by decide)
 
 section Union
 
@@ -2123,8 +2075,6 @@ theorem dual_cutRay_iff (hwf : p.WellFormed = true) (hR : p.test? choices = some
     (hv : v ∈ p.live) :
     Dual selectCT (coloured false (located v X)) s'.value ↔
       Dual selectCT (coloured false (located v gX)) s'.value := by
-  have hplainX : PlainTerm (located v X : Term signature) := plainTerm_located v plainTerm_X
-  have hplaingX : PlainTerm (located v gX : Term signature) := plainTerm_located v plainTerm_gX
   constructor
   · intro h
     obtain ⟨κ, hκ, hs⟩ := gUnion_ray_keyed hwf hR hV s' h.2.1
@@ -2141,8 +2091,7 @@ theorem dual_cutRay_iff (hwf : p.WellFormed = true) (hR : p.test? choices = some
     | t b a =>
         obtain ⟨⟨c, π⟩, hcπ⟩ := Option.isSome_iff_exists.mp hκ.2
         rw [keyRay_t hcπ] at h
-        exact absurd (colouredWith_dual_plain hplainX
-          (plainTerm_located c (plainTerm_pathTerm π)) h).2 (by decide)
+        exact absurd (colouredWith_dual h).2 (by decide)
   · intro h
     obtain ⟨κ, hκ, hs⟩ := gUnion_ray_keyed hwf hR hV s' h.2.1
     rw [hs] at h ⊢
@@ -2170,7 +2119,7 @@ theorem gUnion_linkPattern (hwf : p.WellFormed = true) (hR : p.test? choices = s
       rw [hw, gRay_X] at hx'
       have hsel : HasSelectedColour selectCT x'.value := by
         rw [hx']
-        exact hasSelectedColour_c' false _
+        exact hasSelectedColour_colouredWith .c false _
       obtain ⟨κ, hκ, hκv⟩ := gUnion_ray_keyed hwf hR hV x' hsel
       have := keyRay_eq_coloured hκ (hκv.symm.trans hx')
       subst this
@@ -2183,11 +2132,9 @@ theorem gUnion_linkPattern (hwf : p.WellFormed = true) (hR : p.test? choices = s
         rw [hr', hs', hva, hwb, gRay_X, gRay_X]
         constructor
         · intro h
-          exact absurd (colouredWith_dual_plain (plainTerm_located v plainTerm_X)
-            (plainTerm_located w plainTerm_X) h).1 (by decide)
+          exact absurd (colouredWith_dual h).1 (by decide)
         · intro h
-          exact absurd (colouredWith_dual_plain (plainTerm_located v plainTerm_gX)
-            (plainTerm_located w plainTerm_gX) h).1 (by decide)
+          exact absurd (colouredWith_dual h).1 (by decide)
       · rw [hr', hva, gRay_X]
         have hss : s.value = s'.value := by rw [hs', gRay_of_not hb]
         rw [hss]
@@ -2201,6 +2148,20 @@ theorem gUnion_linkPattern (hwf : p.WellFormed = true) (hR : p.test? choices = s
         exact ⟨fun h => (dual_cutRay_iff hwf hR hV r' hw).mp h.symm |>.symm,
           fun h => ((dual_cutRay_iff hwf hR hV r' hw).mpr h.symm).symm⟩
       · rw [hr', hs', gRay_of_not ha, gRay_of_not hb]
+
+/-- **Without cuts, the union with `g·X` is the union**: no ray of a cut-free test
+(`ProofStructure.test?_cutFreeRay`) or of the vehicle is a cut star's ray, so `gRay` fixes every
+ray. -/
+theorem gUnion_of_cuts_eq_nil (hcut : p.cuts = []) (hR : p.test? choices = some R)
+    (hV : p.testVehicle? = some V) : p.gUnion R V = R.disjointUnion V := by
+  obtain ⟨L, rfl, hL⟩ := test?_cutFreeRay hcut hR
+  unfold gUnion
+  rw [RawConstellation.mapRays_disjointUnion]
+  congr 1 <;> refine RawConstellation.mapRays_eq_self fun r => gRay_of_not ?_ <;>
+    rintro ⟨v, hv⟩
+  · exact (hL _ (List.mem_of_getElem? r.found) r.index).not_cutRay
+      (show CutRay r.value by rw [hv]; exact cutRay_X v)
+  · exact testVehicle?_not_cutRay hV r (hv ▸ cutRay_X v)
 
 /-! ## Lemma 4.28, cuts allowed -/
 
@@ -2287,6 +2248,102 @@ theorem correctMLL_iff_dependency_withCuts (hwf : p.WellFormed = true)
     obtain ⟨V, hV⟩ := Option.isSome_iff_exists.mp (testVehicle?_isSome hwf hty)
     exact ⟨(dependencyAcyclic_iff_forest_withCuts hwf hR hV).mp (h c R V hR hV).1,
       (linkConnected_iff_connected_withCuts hwf hR hV).mp (h c R V hR hV).2⟩
+
+/-! ## Without cuts
+
+#234's statements for cut-free structures are the case `p.cuts = []` of those above. -/
+
+section Union
+
+variable {choices : List Bool} {R V : RawConstellation signature}
+
+/-- **A cycle of `S^ϕ` lifts to a closed non-backtracking walk of the dependency graph of the
+union**, for a cut-free structure: the case `p.cuts = []` of
+`exists_dependencyCycle_of_hasCycle_withCuts`. -/
+theorem exists_dependencyCycle_of_hasCycle (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    (hR : p.test? choices = some R) (hV : p.testVehicle? = some V)
+    (h : (p.switching choices).HasCycle) :
+    ∃ t l : DependencyDart (R.disjointUnion V) selectCT, DependencyWalk t l ∧ l.head = t.tail :=
+  exists_dependencyCycle_of_hasCycle_withCuts hwf hR hV h
+
+/-- **ES2022 Lemma 4.28, for acyclicity**: for a well-formed cut-free structure and a switching,
+the dependency graph of `Φ_S^{test(ϕ)} ⊎ +t.Φ^ax_S`, for the colours `{±c} ∪ {±t}`, is acyclic
+exactly when the switching graph `S^ϕ` passes the library's forest check
+(`SwitchingGraph.forest`, that is, has no cycle: `SwitchingGraph.forest_eq_true_iff`). The case
+`p.cuts = []` of `dependencyAcyclic_iff_forest_withCuts`. -/
+theorem dependencyAcyclic_iff_forest (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) :
+    DependencyAcyclic (R.disjointUnion V) selectCT ↔ (p.switching choices).forest = true :=
+  dependencyAcyclic_iff_forest_withCuts hwf hR hV
+
+/-- **Lemma 4.28 for acyclicity, in terms of cycles**: the dependency graph is acyclic exactly
+when `S^ϕ` has no cycle. -/
+theorem dependencyAcyclic_iff_not_hasCycle (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) :
+    DependencyAcyclic (R.disjointUnion V) selectCT ↔ ¬ (p.switching choices).HasCycle :=
+  dependencyAcyclic_iff_not_hasCycle_withCuts hwf hR hV
+
+/-- **ES2022 Lemma 4.28, for connectivity**: for a well-formed cut-free structure and a
+switching, the dependency graph of `Φ_S^{test(ϕ)} ⊎ +t.Φ^ax_S`, for the colours `{±c} ∪ {±t}`,
+is connected exactly when the switching graph `S^ϕ` passes the library's connectivity check
+(`SwitchingGraph.connected`, that is, any two live positions are joined:
+`SwitchingGraph.connected_eq_true_iff`). The case `p.cuts = []` of
+`linkConnected_iff_connected_withCuts`. -/
+theorem linkConnected_iff_connected (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    (hR : p.test? choices = some R) (hV : p.testVehicle? = some V) :
+    (R.disjointUnion V).LinkConnected selectCT ↔ (p.switching choices).connected = true :=
+  linkConnected_iff_connected_withCuts hwf hR hV
+
+end Union
+
+/-- **Correctness for MLL+MIX through the tests** (the condition of ES2022 Thm 4.25, read
+through Lemma 4.28): a well-formed, well-typed, cut-free structure passes the library's MLL+MIX
+criterion (`CorrectMIX`, every switching graph a forest) exactly when, for every switching, the
+dependency graph of its test beside its vehicle is acyclic. The case `p.cuts = []` of
+`correctMIX_iff_dependencyAcyclic_withCuts`. -/
+theorem correctMIX_iff_dependencyAcyclic (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {label : Fin n → Formula} (hty : p.WellTyped label = true) :
+    p.CorrectMIX = true ↔ ∀ (choices : List Bool) (R V : RawConstellation signature),
+      p.test? choices = some R → p.testVehicle? = some V →
+        DependencyAcyclic (R.disjointUnion V) selectCT :=
+  correctMIX_iff_dependencyAcyclic_withCuts hwf hty
+
+/-- **Correctness for MLL, in the form of ES2022 Thm 4.26, through the tests**: a well-formed,
+well-typed, cut-free structure is correct for MLL+MIX with every switching graph connected
+exactly when, for every switching, the dependency graph of its test beside its vehicle is
+acyclic and connected. -/
+theorem correctMIX_connected_iff (hwf : p.WellFormed = true) (hcut : p.cuts = [])
+    {label : Fin n → Formula} (hty : p.WellTyped label = true) :
+    (p.CorrectMIX = true ∧ ∀ choices : List Bool, choices.length = p.pars.length →
+        (p.switching choices).connected = true) ↔
+      ∀ (choices : List Bool) (R V : RawConstellation signature),
+        p.test? choices = some R → p.testVehicle? = some V →
+          DependencyAcyclic (R.disjointUnion V) selectCT ∧
+            (R.disjointUnion V).LinkConnected selectCT := by
+  rw [correctMIX_iff_dependencyAcyclic hwf hcut hty]
+  constructor
+  · rintro ⟨hac, hcon⟩ choices R V hR hV
+    exact ⟨hac choices R V hR hV, (linkConnected_iff_connected_withCuts hwf hR hV).mpr
+      (hcon choices (test?_stars hR).1)⟩
+  · intro h
+    refine ⟨fun choices R V hR hV => (h choices R V hR hV).1, fun choices hc => ?_⟩
+    obtain ⟨R, hR⟩ := Option.isSome_iff_exists.mp (test?_isSome hwf hty hc)
+    obtain ⟨V, hV⟩ := Option.isSome_iff_exists.mp (testVehicle?_isSome hwf hty)
+    exact (linkConnected_iff_connected_withCuts hwf hR hV).mp (h choices R V hR hV).2
+
+/-- **Correctness for MLL through the tests** (the condition of ES2022 Thm 4.26, read through
+Lemma 4.28): a well-formed, well-typed, cut-free structure passes the library's MLL criterion
+(`CorrectMLL`, every switching graph a tree) exactly when it has a live position and, for every
+switching, the dependency graph of its test beside its vehicle is acyclic and connected. The
+case `p.cuts = []` of `correctMLL_iff_dependency_withCuts`. -/
+theorem correctMLL_iff_dependency (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
+    {label : Fin n → Formula} (hty : p.WellTyped label = true) :
+    p.CorrectMLL = true ↔ p.live ≠ [] ∧
+      ∀ (choices : List Bool) (R V : RawConstellation signature),
+        p.test? choices = some R → p.testVehicle? = some V →
+          DependencyAcyclic (R.disjointUnion V) selectCT ∧
+            (R.disjointUnion V).LinkConnected selectCT :=
+  correctMLL_iff_dependency_withCuts hwf hty
 
 end ProofStructure
 

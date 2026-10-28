@@ -24,8 +24,8 @@ its test beside its vehicle has finitely many entries
   graph down to a conclusion (`ProofStructure.reach_conclusion`).
 - **A cycle joined to a conclusion gives infinitely many entries**
   (`ProofStructure.not_orthogonalFin_of_cycle_reach`). The cycle lifts to a closed walk of the
-  dependency graph (#234), whose component holds the conclusion's star and so its root, a free
-  ray; #238 then gives ever longer entries.
+  dependency graph (Lemma 4.28's correspondence, `CorrectionGraphsCuts`), whose component holds
+  the conclusion's star and so its root, a free ray; #238 then gives ever longer entries.
 - **General facts:** a list of traversals moved to another graph whose edges agree on them
   (`DartChain.map_of`, `SwitchingGraph.dartCycle_of_agree`), and the vertices of a chain joined
   to its first one (`SwitchingGraph.reach_of_dartChain`).
@@ -345,16 +345,6 @@ theorem live_of_parent? (hwf : p.WellFormed = true) {v w : Fin n} {b : Branch}
   obtain ⟨l, hl, rfl, -⟩ := parent?_eq_some hp
   exact (((wellFormed_iff p).mp hwf).2.2.1 l hl).1
 
-private theorem le_sum_of_mem : ∀ {xs : List Nat} {x : Nat}, x ∈ xs → x ≤ xs.sum
-  | [], _, h => absurd h List.not_mem_nil
-  | y :: ys, x, h => by
-      rcases List.mem_cons.mp h with rfl | h
-      · simp only [List.sum_cons]
-        omega
-      · have := le_sum_of_mem h
-        simp only [List.sum_cons]
-        omega
-
 /-- **Down the chain below `x`, the new switching graph reaches a conclusion**: the labels grow
 at each step, so the chain stops, at a live position with no parent, which in a cut-free
 structure is a conclusion. -/
@@ -363,8 +353,10 @@ theorem reach_conclusion (hwf : p.WellFormed = true) (hcut : p.cuts = [])
     (hc : c.length = p.pars.length) {v : Fin n} (hv : p.OnChain x v) (hlive : v ∈ p.live) :
     ∃ r ∈ p.conclusions, (p.switching (p.chainChoices x c)).Reach v r := by
   let M := ((List.finRange n).map fun u => fsize (label u)).sum
-  have hM : ∀ u : Fin n, fsize (label u) ≤ M := fun u =>
-    le_sum_of_mem (List.mem_map_of_mem (List.mem_finRange u))
+  have hM : ∀ u : Fin n, fsize (label u) ≤ M := by
+    intro u
+    obtain ⟨_, hi⟩ := List.mem_iff_getElem?.mp (List.mem_finRange u)
+    exact le_sum_map_of_getElem? (g := fun u => fsize (label u)) hi
   suffices h : ∀ (m : Nat) (v : Fin n), p.OnChain x v → v ∈ p.live →
       M - fsize (label v) ≤ m → ∃ r ∈ p.conclusions, (p.switching (p.chainChoices x c)).Reach v r
     from h _ v hv hlive (Nat.le_refl _)
@@ -392,17 +384,14 @@ theorem reach_conclusion (hwf : p.WellFormed = true) (hcut : p.cuts = [])
 
 /-! ## A cycle joined to a conclusion -/
 
-private theorem carries_of_eq' {Φ : RawConstellation signature} {i j : Nat} (h : i = j)
-    {κ : RayKey n} (r : IndexedRay Φ i) (hr : r.value = p.keyRay κ) : p.Carries Φ j κ := by
-  subst h
-  exact ⟨r, hr⟩
-
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
 /-- **A cycle of `S^ϕ` joined to a conclusion gives infinitely many entries**: the cycle lifts
-to a closed walk of the dependency graph of the test beside its vehicle (#234), and the
-component of that walk holds the conclusion's star (#234's `union_reach_linkReach` and
-`union_linkReach_intro`), whose root is a free ray. #238 then gives ever longer entries. -/
+to a closed walk of the dependency graph of the test beside its vehicle, and the component of that
+walk holds the conclusion's star, whose root is a free ray. Both are read off the union with
+`g·X` (#243's `exists_dependencyWalk_of_walk_gUnion`, `gUnion_reach_linkReach` and
+`gUnion_linkReach_intro`), which has the union's pattern of links. #238 then gives ever longer
+entries. -/
 theorem not_orthogonalFin_of_cycle_reach (hwf : p.WellFormed = true) (hcut : p.cuts = [])
     {choices : List Bool} {R V : RawConstellation signature} (hR : p.test? choices = some R)
     (hV : p.testVehicle? = some V) {cs : List (p.switching choices).Dart}
@@ -410,6 +399,8 @@ theorem not_orthogonalFin_of_cycle_reach (hwf : p.WellFormed = true) (hcut : p.c
       (p.switching choices).Backtracks cs)
     {x r : Fin n} (hx : x ∈ cs.map (p.switching choices).tail) (hr : r ∈ p.conclusions)
     (hreach : (p.switching choices).Reach x r) : ¬ OrthogonalFin hMGU selectCT R V := by
+  have hpat := (gUnion_linkPattern hwf hR hV).symm
+  have hg := gUnion_of_cuts_eq_nil hcut hR hV
   obtain ⟨-, atoms, hatoms, hRL⟩ := test?_stars hR
   have hRL' : R = RawConstellation.ofList (testStars p choices atoms) := hRL
   subst hRL'
@@ -421,36 +412,40 @@ theorem not_orthogonalFin_of_cycle_reach (hwf : p.WellFormed = true) (hcut : p.c
     | nil => exact absurd rfl hne
     | cons d ds => exact ⟨d, ds, rfl⟩
   have hw := SwitchingGraph.walk_of_chain hch
-  obtain ⟨t, l', hwalk, ht, hl'⟩ := exists_dependencyWalk_of_walk hwf hcut hR hV hw
+  obtain ⟨t, l', hwalk, ht, hl'⟩ := exists_dependencyWalk_of_walk_gUnion hwf hR hV hw
   have hdlive : (p.switching choices).tail d ∈ p.live :=
     SwitchingGraph.tail_mem_of_edgesScoped (switching_edgesScoped hwf choices) d
-  have hc₁ := union_carries_incKey hwf hcut hR hV (carries_of_eq' t.tail_eq.symm _ ht)
-  have hc₂ := union_carries_incKey hwf hcut hR hV (carries_of_eq' l'.head_eq.symm _ hl')
+  have hc₁ := gUnion_carries_incKey hwf hR hV (carries_of_eq t.tail_eq.symm _ ht)
+  have hc₂ := gUnion_carries_incKey hwf hR hV (carries_of_eq l'.head_eq.symm _ hl')
   rw [SwitchingGraph.tail_reverse] at hc₂
   simp only [List.head_cons] at hcl
   rw [hcl] at hc₂
   obtain ⟨r₁, hr₁⟩ := hc₁
   obtain ⟨r₂, hr₂⟩ := hc₂
   have hclosed : l'.head = t.tail :=
-    (union_key_unique hwf hcut hR hV (κ := .c true _) hdlive r₂ r₁ hr₂ hr₁).1
+    (gUnion_key_unique hwf hR hV (κ := .c true _) hdlive r₂ r₁ hr₂ hr₁).1
   -- the start of the walk reaches `x`, on the cycle, and so the conclusion `r`
   obtain ⟨e, he, rfl⟩ := List.mem_map.mp hx
   have hreach' := (SwitchingGraph.reach_of_dartChain hch e he).trans hreach
   have hrlive : r ∈ p.live := (List.mem_filter.mp hr).1
-  obtain ⟨k₀, hk₀⟩ := union_carries_of_keyInUse hwf hcut hR hV (κ := .c true r) hrlive
-  have hlr₁ := union_reach_linkReach hwf hcut hR hV hreach' hdlive ⟨r₁, hr₁⟩ hk₀
+  obtain ⟨k₀, hk₀⟩ := gUnion_carries_of_keyInUse hwf hR hV (κ := .c true r) hrlive
+  have hlr₁ := gUnion_reach_linkReach hwf hR hV hreach' hdlive ⟨r₁, hr₁⟩ hk₀
   -- the conclusion's star carries `−c.p_r(g·X)`, next to the star of `+c.p_r(g·X)`
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hr
   let kc := conclusionIndex p choices atoms i
-  have hkc : p.Carries (testUnion p choices atoms V) kc (.c false p.conclusions[i]) :=
-    ⟨⟨2, (conclusionTestStar p.conclusions[i]).2, union_conclusion hcut hi, ⟨0, by decide⟩⟩, rfl⟩
-  have hlr₂ := union_linkReach_intro hwf hcut hR hV (κ := .c false p.conclusions[i]) hrlive hkc hk₀
+  have hkc : p.Carries (p.gUnion (RawConstellation.ofList (testStars p choices atoms)) V) kc
+      (.c false p.conclusions[i]) := by
+    rw [hg]
+    exact ⟨⟨2, (conclusionTestStar p.conclusions[i]).2, union_conclusion hcut hi, ⟨0, by decide⟩⟩,
+      rfl⟩
+  have hlr₂ := gUnion_linkReach_intro hwf hR hV (κ := .c false p.conclusions[i]) hrlive hkc hk₀
   have hlink' : (testUnion p choices atoms V).LinkReach selectCT t.tail kc :=
-    RawConstellation.LinkReach.trans hlr₁ (RawConstellation.LinkReach.symm hlr₂)
+    (hlr₁.trans hlr₂.symm).of_linkPattern hpat
   have hkcs : (testUnion p choices atoms V kc).isSome := by
     rw [union_conclusion hcut hi]
     rfl
-  refine RawConstellation.not_finiteEntries_of_closedWalk hMGU hN hup hlink hwalk hclosed
+  refine RawConstellation.not_finiteEntries_of_closedWalk hMGU hN hup hlink
+    (hwalk.acrossPattern hpat) hclosed
     ⟨kc, RawConstellation.mem_component.mpr ⟨hN kc hkcs, hkcs, hlink'⟩, rootRay hcut hi, ?_⟩
   rw [rootRay_value]
   exact PlainTerm.not_hasSelectedColour (plainTerm_located _ plainTerm_X)
