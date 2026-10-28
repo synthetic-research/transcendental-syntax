@@ -853,7 +853,7 @@ theorem test?_uniquePartners (hwf : p.WellFormed = true) (_hcut : p.cuts = [])
     Φ.UniquePartners selectC :=
   test?_uniquePartners_withCuts hwf h
 
-/-! ## Normalisation of a cut-free test -/
+/-! ## Bounded support, and normalisation of a cut-free test -/
 
 /-- **A test has bounded support**: its stars are those of a list. -/
 theorem test?_supportBelow {choices : List Bool} {Φ : RawConstellation signature}
