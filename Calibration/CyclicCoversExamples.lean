@@ -47,10 +47,10 @@ Thm 68.19 and Cor 68.21).
 
 Scope: the ray-injective reconstruction of ES2022's execution, the entries under `hMGU`,
 with `{±c, ±t}` for Figure 29. Figure 29's diagram is built by hand and checked here. For
-a well-formed proof-structure whose test and vehicle are constructed, Lemma 4.28's
-correspondence lifts a cycle of the switching graph `S^ϕ` to a closed walk of the
-dependency graph that does not go back
-(`ProofStructure.exists_dependencyCycle_of_hasCycle_withCuts`, in `CorrectionGraphsCuts`).
+a well-formed proof-structure whose test and vehicle are constructed, a cycle of the
+switching graph `S^ϕ` lifts to a closed walk of the dependency graph that does not go back
+(`ProofStructure.exists_dependencyCycle_of_hasCycle_withCuts`, in `CorrectionGraphsCuts`),
+one of the consequences of Lemma 4.28's correspondence proved there.
 `DependencyCycles` turns that walk into such a diagram, the diagram of the walk's
 component, with an edge on a cycle (`RawConstellation.exists_onCycle_of_closedWalk`),
 given bounded support, unique partners and correct diagrams, which

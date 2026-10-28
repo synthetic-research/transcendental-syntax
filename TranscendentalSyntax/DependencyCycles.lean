@@ -63,8 +63,10 @@ entries under `hMGU`.
   partners excludes ES2022's own Example 3.10(3), `[X, −c(X)] + [+c(f(Y))] + [+c(g(Y))]`,
   which is acyclic and non-deterministic: its ray `−c(X)` has two partners. §62.13's
   general statement, for every finite acyclic constellation, is not formalised.
-- **Not here:** Lemma 4.28, which relates `D[Φ]` to the correctness hypergraph `S^ϕ`
-  (`ProofStructure.dependencyAcyclic_iff_forest`, in `CorrectionGraphsCuts`), and the three
+- **Not here:** Lemma 4.28's consequences for acyclicity, connectivity and cycles, which
+  relate `D[Φ]` to the correctness hypergraph `S^ϕ`
+  (`ProofStructure.dependencyAcyclic_iff_forest`, in `CorrectionGraphsCuts`; the printed
+  equivalence of hypergraphs is not formalised as an isomorphism), and the three
   conditions for a test beside its vehicle for `{±c, ±t}`, which `ProofStructureTestUnion`
   (`ProofStructure.test_vehicle_supportBelow`, `ProofStructure.test_vehicle_equalLinked`) and
   `ProofStructureTestUnionCuts` (`ProofStructure.test_vehicle_uniquePartners`) prove for
