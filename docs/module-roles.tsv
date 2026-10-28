@@ -146,6 +146,7 @@ Calibration.ConfluenceCounterexample	C
 Calibration.ConstellationPresentations	C
 Calibration.ContextualSharingCensus	C
 Calibration.ContractionRun	C
+Calibration.ContractionSelfLoopFullSupport	C
 Calibration.ContractionSourceLabels	C
 Calibration.CutStepExamples	C
 Calibration.CyclicCoversExamples	C
