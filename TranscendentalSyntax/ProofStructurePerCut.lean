@@ -87,13 +87,6 @@ theorem arity_of_colourable {f : Nat} (h : signature.colourable f) : signature.a
     rw [ite_eq_right_iff.mpr (fun h => absurd h (by omega)),
       ite_eq_right_iff.mpr (fun h => absurd h (by omega))]
 
-/-- The symbol `p_w` is unary. -/
-theorem arity_located (w : Fin n) : signature.arity (6 + 2 * w.val) = 1 := by
-  show (if 6 + 2 * w.val = 1 then 2 else if 6 + 2 * w.val = 2 ∨ 6 + 2 * w.val = 3 ∨
-    6 + 2 * w.val = 5 then 0 else 1) = 1
-  rw [ite_eq_right_iff.mpr (fun h => absurd h (by omega)),
-    ite_eq_right_iff.mpr (fun h => absurd h (by omega))]
-
 /-- `+f.t` or `−f.t`, for a colourable symbol `f`. -/
 def colouredBy (f : Nat) (hf : signature.colourable f) (positive : Bool) (t : Term signature) :
     Term signature :=
