@@ -33,15 +33,15 @@ a statement about the **printed global-index interpretation**, not
 a claim that Eng intended that reading. -/
 theorem DiagramOver.deletedTemplate_strands_repeatedOccurrence
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (u : Fin δ.diagram.presentation.graph.vertexCount)
+    (e₀ : Fin δ.graph.edgeCount)
+    (u : Fin δ.graph.vertexCount)
     (same : δ.diagram.presentation.map.vertex u =
       δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e₀))
+        (δ.graph.source e₀))
     (rawNew : RawConstellation σ)
     (deleted : rawNew
       (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e₀)) = none) :
+        (δ.graph.source e₀)) = none) :
     ¬ Occurs rawNew (δ.diagram.presentation.map.vertex u) := by
   simp [Occurs, same, deleted]
 
@@ -58,7 +58,7 @@ theorem DiagramOver.fresh_is_not_existingOccurrence
     (δ : DiagramOver Ψ A)
     (fresh : Nat)
     (hfresh : δ.raw fresh = none)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) :
+    (v : Fin δ.graph.vertexCount) :
     δ.diagram.presentation.map.vertex v ≠ fresh := by
   intro hv
   have he := δ.diagram.presentation.map.vertexDefined v
@@ -72,7 +72,7 @@ theorem DiagramOver.freshPolicy_keeps_oldStar
     (δ : DiagramOver Ψ A)
     (fresh : Nat) (hfresh : δ.raw fresh = none)
     (fused : RawStar σ)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) :
+    (v : Fin δ.graph.vertexCount) :
     δ.constellationWithFreshFusedStar fresh fused
       (δ.diagram.presentation.map.vertex v) =
       δ.raw (δ.diagram.presentation.map.vertex v) := by
@@ -84,9 +84,9 @@ the fused template; untouched graph vertices keep their original
 source labels, even if some originally shared one template index. -/
 def DiagramOver.contractedVertexSourceLabel
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (fresh : Nat) :
-    δ.diagram.presentation.graph.ContractedVertices e₀ → Nat
+    δ.graph.ContractedVertices e₀ → Nat
   | .inr _ => fresh
   | .inl v => δ.diagram.presentation.map.vertex v.val
 
@@ -95,11 +95,11 @@ constellation, for both self-loop and non-loop contraction.
 No constraint disallows repeated old templates. -/
 theorem DiagramOver.contractedVertexSourceLabel_defined
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (fresh : Nat)
     (hfresh : δ.raw fresh = none)
     (fused : RawStar σ)
-    (v : δ.diagram.presentation.graph.ContractedVertices e₀) :
+    (v : δ.graph.ContractedVertices e₀) :
     Occurs (δ.constellationWithFreshFusedStar fresh fused)
       (δ.contractedVertexSourceLabel e₀ fresh v) := by
   cases v with
@@ -121,8 +121,8 @@ API, over the nondeleting candidate source constellation. The edge
 part (and dependency-edge duality) remains an open obligation. -/
 def DiagramOver.reindexedContractionVertexLabels
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (fresh : Nat) (_fused : RawStar σ) :
     Fin indices.vertexCount → Nat :=
   fun v => δ.contractedVertexSourceLabel e₀ fresh
@@ -134,8 +134,8 @@ This witnesses the `vertexDefined` field of a prospective
 GraphHomomorphism, though it supplies no edge map or duality. -/
 theorem DiagramOver.reindexedContractionVertexDefined
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (fresh : Nat)
     (hfresh : δ.raw fresh = none)
     (fused : RawStar σ) :

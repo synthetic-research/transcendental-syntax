@@ -736,7 +736,7 @@ theorem triangle_transport_freeRay :
     fun u => u.transport_actualisation triEquiv _⟩
 
 /-- The centre of the triangle. -/
-private abbrev centreVertex : Fin triangle.diagram.presentation.graph.vertexCount := ⟨0, by decide⟩
+private abbrev centreVertex : Fin triangle.graph.vertexCount := ⟨0, by decide⟩
 
 /-- **A principal solution of the triangle**: each star's `X` is the centre's,
 and every other variable stays. -/

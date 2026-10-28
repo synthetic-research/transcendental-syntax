@@ -238,11 +238,11 @@ theorem DiagramOver.transport_rayInjective {σ : Signature} {Ψ : Constellation 
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A) {Φ' : RawConstellation σ}
     (e : δ.raw.PresentationEquiv Φ') (h : DiagramRayInjective δ) :
     DiagramRayInjective (δ.transport e) := by
-  have pl : ∀ f : Fin δ.diagram.presentation.graph.edgeCount,
+  have pl : ∀ f : Fin δ.graph.edgeCount,
       (e.presentation δ.diagram.presentation).leftPort f =
         e.port δ.diagram.presentation (δ.diagram.presentation.leftPort f) :=
     e.leftPort_presentation δ.diagram.presentation
-  have pr : ∀ f : Fin δ.diagram.presentation.graph.edgeCount,
+  have pr : ∀ f : Fin δ.graph.edgeCount,
       (e.presentation δ.diagram.presentation).rightPort f =
         e.port δ.diagram.presentation (δ.diagram.presentation.rightPort f) :=
     e.rightPort_presentation δ.diagram.presentation
@@ -286,26 +286,26 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- **A transported diagram's equations are the original ones, renamed at each
 vertex by its star's permutation.** -/
 theorem DiagramOver.transport_underlyingEquation
-    (f : Fin δ.diagram.presentation.graph.edgeCount) :
+    (f : Fin δ.graph.edgeCount) :
     (δ.transport e).underlyingEquation f =
       ScopedEquation.renameLocal (e.vertexPermutation δ.diagram.presentation.map)
         (δ.underlyingEquation f) := by
   have hs : (δ.diagram.presentation.map.edge f).left.occurrence =
       RawConstellation.PresentationEquiv.vertexOccurrence δ.diagram.presentation.map
-        (δ.diagram.presentation.graph.source f) :=
+        (δ.graph.source f) :=
     Subtype.ext (δ.diagram.presentation.map.preservesSource f)
   have ht : (δ.diagram.presentation.map.edge f).right.occurrence =
       RawConstellation.PresentationEquiv.vertexOccurrence δ.diagram.presentation.map
-        (δ.diagram.presentation.graph.target f) :=
+        (δ.graph.target f) :=
     Subtype.ext (δ.diagram.presentation.map.preservesTarget f)
-  change (⟨ScopedTerm.fromTerm (δ.diagram.presentation.graph.source f)
+  change (⟨ScopedTerm.fromTerm (δ.graph.source f)
         (Term.underlying (e.ray (δ.diagram.presentation.map.edge f).left).value),
-      ScopedTerm.fromTerm (δ.diagram.presentation.graph.target f)
+      ScopedTerm.fromTerm (δ.graph.target f)
         (Term.underlying (e.ray (δ.diagram.presentation.map.edge f).right).value)⟩ :
         ScopedEquation σ _) =
-    ⟨ScopedTerm.renameLocal _ (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source f)
+    ⟨ScopedTerm.renameLocal _ (ScopedTerm.fromTerm (δ.graph.source f)
         (Term.underlying (δ.diagram.presentation.map.edge f).left.value)),
-      ScopedTerm.renameLocal _ (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target f)
+      ScopedTerm.renameLocal _ (ScopedTerm.fromTerm (δ.graph.target f)
         (Term.underlying (δ.diagram.presentation.map.edge f).right.value))⟩
   rw [e.ray_value, e.ray_value, Term.underlying_rename, Term.underlying_rename,
     ScopedTerm.renameLocal_fromTerm, ScopedTerm.renameLocal_fromTerm]
@@ -335,7 +335,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-- A port is available exactly when its position is below the number of rays
 of its vertex's star. -/
-theorem DiagramOver.portAvailable_iff (p : RayPort δ.diagram.presentation.graph) :
+theorem DiagramOver.portAvailable_iff (p : RayPort δ.graph) :
     PortAvailable δ p ↔ p.position <
       (δ.raw.starAt (RawConstellation.PresentationEquiv.vertexOccurrence
         δ.diagram.presentation.map p.vertex)).1 := by
@@ -354,7 +354,7 @@ theorem DiagramOver.portAvailable_iff (p : RayPort δ.diagram.presentation.graph
     exact ⟨_, hΨ.trans (Option.map_eq_some_iff.mpr
       ⟨_, Option.eq_some_of_isSome (δ.diagram.presentation.map.vertexDefined p.vertex), rfl⟩), h⟩
 
-private theorem port_available {p : RayPort δ.diagram.presentation.graph}
+private theorem port_available {p : RayPort δ.graph}
     (hp : PortAvailable δ p) :
     PortAvailable (δ.transport e) (e.port δ.diagram.presentation p) := by
   refine ((δ.transport e).portAvailable_iff _).mpr ?_
@@ -363,13 +363,13 @@ private theorem port_available {p : RayPort δ.diagram.presentation.graph}
   exact Fin.isLt _
 
 /-- A port of the transported diagram, moved back. -/
-private def unport (q : RayPort (δ.transport e).diagram.presentation.graph)
-    (hq : PortAvailable (δ.transport e) q) : RayPort δ.diagram.presentation.graph :=
+private def unport (q : RayPort (δ.transport e).graph)
+    (hq : PortAvailable (δ.transport e) q) : RayPort δ.graph :=
   ⟨q.vertex, ((e.star (RawConstellation.PresentationEquiv.vertexOccurrence
     δ.diagram.presentation.map q.vertex)).rays.backward
       ⟨q.position, ((δ.transport e).portAvailable_iff q).mp hq⟩).val⟩
 
-private theorem port_unport (q : RayPort (δ.transport e).diagram.presentation.graph)
+private theorem port_unport (q : RayPort (δ.transport e).graph)
     (hq : PortAvailable (δ.transport e) q) :
     e.port δ.diagram.presentation (unport δ e q hq) = q := by
   obtain ⟨v, k⟩ := q
@@ -378,7 +378,7 @@ private theorem port_unport (q : RayPort (δ.transport e).diagram.presentation.g
   rw [dite_eq_left (Fin.isLt _), (e.star _).rays.rightInv]
   rfl
 
-private theorem unport_port (p : RayPort δ.diagram.presentation.graph)
+private theorem unport_port (p : RayPort δ.graph)
     (hp : PortAvailable δ p) : unport δ e (e.port _ p) (port_available δ e hp) = p :=
   e.port_injective δ.diagram.presentation (Fin.isLt _) ((δ.portAvailable_iff p).mp hp)
     (port_unport δ e _ _)
@@ -386,8 +386,8 @@ private theorem unport_port (p : RayPort δ.diagram.presentation.graph)
 /-- **The free ports correspond** across the transport (ES2022 Notation 2.18): a
 free port moves to a free port, and back. -/
 def DiagramOver.transportFreePortBijection :
-    IndexBijection {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
-      {q : RayPort (δ.transport e).diagram.presentation.graph // FreePort (δ.transport e) q} where
+    IndexBijection {p : RayPort δ.graph // FreePort δ p}
+      {q : RayPort (δ.transport e).graph // FreePort (δ.transport e) q} where
   forward p := ⟨e.port δ.diagram.presentation p.val, by
     have hlt := (δ.portAvailable_iff p.val).mp p.property.1
     refine ⟨port_available δ e p.property.1, ?_⟩

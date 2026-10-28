@@ -144,10 +144,10 @@ def δ : DiagramOver (quotientOfRaw Φ) C :=
   presentedDiagramOver presented
 
 /-- The self-loop. -/
-abbrev e₀ : Fin δ.diagram.presentation.graph.edgeCount := (0 : Fin 1)
+abbrev e₀ : Fin δ.graph.edgeCount := (0 : Fin 1)
 
-theorem loop : δ.diagram.presentation.graph.source e₀ =
-    δ.diagram.presentation.graph.target e₀ := rfl
+theorem loop : δ.graph.source e₀ =
+    δ.graph.target e₀ := rfl
 
 /-- **Every index holds a star.** -/
 theorem full_support : ∀ i, δ.raw i ≠ none :=
@@ -160,8 +160,8 @@ theorem no_fresh_index : ¬ ∃ iw, δ.raw iw = none :=
 
 /-- **At a self-loop the freshness premise holds for every index.** -/
 theorem fresh_of_loop (iw : Nat) :
-    δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none :=
+    δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none :=
   fun h => absurd loop h
 
 /-- The two edge ends occupy two different ports. -/
@@ -238,12 +238,12 @@ theorem thesisStep_constellation (iw k : Nat) :
 
 /-- The result has one vertex: a self-loop's contraction keeps the vertices. -/
 theorem thesisStep_vertexCount (iw : Nat) :
-    (thesisStep iw).diagram.presentation.graph.vertexCount = 1 :=
+    (thesisStep iw).graph.vertexCount = 1 :=
   rfl
 
 /-- The result has no edge. -/
 theorem thesisStep_edgeCount (iw : Nat) :
-    (thesisStep iw).diagram.presentation.graph.edgeCount = 0 :=
+    (thesisStep iw).graph.edgeCount = 0 :=
   δ.contractEdge_edgeCount inDomain.rayInjective inDomain.objectiveLinks inDomain.correct e₀ unifier
 
 /-- The result is still in `ContractionDomain`. It has no edge
@@ -258,8 +258,8 @@ theorem selfLoop_step_without_fresh_index :
     (¬ ∃ iw, δ.raw iw = none) ∧
       ∀ iw : Nat,
         (∀ k, δ.thesisContractionConstellation e₀ fusedStar iw k ≠ none) ∧
-          (thesisStep iw).diagram.presentation.graph.vertexCount = 1 ∧
-          (thesisStep iw).diagram.presentation.graph.edgeCount = 0 := by
+          (thesisStep iw).graph.vertexCount = 1 ∧
+          (thesisStep iw).graph.edgeCount = 0 := by
   refine ⟨no_fresh_index, fun iw => ⟨fun k => ?_, thesisStep_vertexCount iw,
     thesisStep_edgeCount iw⟩⟩
   rw [thesisStep_constellation iw k]

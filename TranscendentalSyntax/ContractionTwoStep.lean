@@ -31,12 +31,12 @@ noncomputable def DiagramOver.contractEdgeSurvivorEdge
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
     (h : δ.ContractionDomain)
-    (e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ e₁ : Fin δ.graph.edgeCount)
     (hne : e₁ ≠ e₀)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     Fin (δ.contractEdge
-      h.rayInjective h.objectiveLinks h.correct e₀ u).diagram.presentation.graph.edgeCount :=
-  (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.backward
+      h.rayInjective h.objectiveLinks h.correct e₀ u).graph.edgeCount :=
+  (δ.graph.canonicalContractionFinIndex e₀).edge.backward
     ⟨e₁, hne⟩
 
 /-- A proof-carrying sequence of *two actual source fusion steps*
@@ -47,7 +47,7 @@ structure DiagramOver.TwoStepContraction
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
     (h : δ.ContractionDomain)
-    (e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ e₁ : Fin δ.graph.edgeCount)
     (hne : e₁ ≠ e₀) where
   first : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)
   second : ScopedEquation.PrincipalUnifier
@@ -60,7 +60,7 @@ noncomputable def DiagramOver.TwoStepContraction.middle
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :=
   δ.contractEdge
     h.rayInjective h.objectiveLinks h.correct e₀ w.first
@@ -71,7 +71,7 @@ theorem DiagramOver.TwoStepContraction.middle_inDomain
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
     w.middle.ContractionDomain :=
   h.contractEdge e₀ w.first
@@ -83,7 +83,7 @@ noncomputable def DiagramOver.TwoStepContraction.finalDiagram
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :=
   w.middle.contractEdge
     w.middle_inDomain.rayInjective w.middle_inDomain.objectiveLinks
@@ -98,22 +98,22 @@ theorem DiagramOver.TwoStepContraction.final_edgeCount
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
-    w.finalDiagram.diagram.presentation.graph.edgeCount =
-      (δ.diagram.presentation.graph.edgeCount - 1) - 1 := by
+    w.finalDiagram.graph.edgeCount =
+      (δ.graph.edgeCount - 1) - 1 := by
   let e' := δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first
   calc
-    w.finalDiagram.diagram.presentation.graph.edgeCount =
-        w.middle.diagram.presentation.graph.edgeCount - 1 :=
+    w.finalDiagram.graph.edgeCount =
+        w.middle.graph.edgeCount - 1 :=
       w.middle.contractEdge_edgeCount
         w.middle_inDomain.rayInjective w.middle_inDomain.objectiveLinks
         w.middle_inDomain.correct e' w.second
-    _ = (δ.diagram.presentation.graph.edgeCount - 1) - 1 := by
+    _ = (δ.graph.edgeCount - 1) - 1 := by
       change
         (δ.contractEdge
-          h.rayInjective h.objectiveLinks h.correct e₀ w.first).diagram.presentation.graph.edgeCount - 1 =
-        (δ.diagram.presentation.graph.edgeCount - 1) - 1
+          h.rayInjective h.objectiveLinks h.correct e₀ w.first).graph.edgeCount - 1 =
+        (δ.graph.edgeCount - 1) - 1
       rw [δ.contractEdge_edgeCount
         h.rayInjective h.objectiveLinks h.correct e₀ w.first]
 
@@ -125,11 +125,11 @@ noncomputable def DiagramOver.TwoStepContraction.freePortBijection
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀} (w : δ.TwoStepContraction h e₀ e₁ hne) :
     IndexBijection
-      {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
-      {q : RayPort w.finalDiagram.diagram.presentation.graph //
+      {p : RayPort δ.graph // FreePort δ p}
+      {q : RayPort w.finalDiagram.graph //
         FreePort w.finalDiagram q} :=
   (δ.contractEdgeFreePortBijection
     h.rayInjective h.objectiveLinks h.correct e₀ w.first).trans
@@ -149,7 +149,7 @@ theorem DiagramOver.TwoStepContraction.exists_for_order
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
     (h : δ.ContractionDomain)
     (hMGU : ∀ n, ScopedEquation.SingleEquationMGUExists σ (Fin n))
-    (e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ e₁ : Fin δ.graph.edgeCount)
     (hne : e₁ ≠ e₀) :
     Nonempty (δ.TwoStepContraction h e₀ e₁ hne) := by
   obtain ⟨θ, hθ⟩ := h.correct
@@ -171,14 +171,14 @@ noncomputable def DiagramOver.TwoStepContraction.crossOrderFreePortBijection
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     (hne : e₁ ≠ e₀)
     (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
     (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm) :
     IndexBijection
-      {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
+      {p : RayPort w₀₁.finalDiagram.graph //
         FreePort w₀₁.finalDiagram p}
-      {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
+      {q : RayPort w₁₀.finalDiagram.graph //
         FreePort w₁₀.finalDiagram q} :=
   w₀₁.freePortBijection.symm.trans w₁₀.freePortBijection
 
@@ -192,14 +192,14 @@ theorem DiagramOver.objectiveTwoOrders_exist
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
     (h : δ.ContractionDomain)
     (hMGU : ∀ n, ScopedEquation.SingleEquationMGUExists σ (Fin n))
-    (e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ e₁ : Fin δ.graph.edgeCount)
     (hne : e₁ ≠ e₀) :
     ∃ w₀₁ : δ.TwoStepContraction h e₀ e₁ hne,
       ∃ w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm,
         Nonempty (IndexBijection
-          {p : RayPort w₀₁.finalDiagram.diagram.presentation.graph //
+          {p : RayPort w₀₁.finalDiagram.graph //
             FreePort w₀₁.finalDiagram p}
-          {q : RayPort w₁₀.finalDiagram.diagram.presentation.graph //
+          {q : RayPort w₁₀.finalDiagram.graph //
             FreePort w₁₀.finalDiagram q}) := by
   obtain ⟨w₀₁⟩ :=
     DiagramOver.TwoStepContraction.exists_for_order δ h hMGU e₀ e₁ hne

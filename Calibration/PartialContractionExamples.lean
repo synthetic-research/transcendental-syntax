@@ -87,7 +87,7 @@ theorem contraction_correct_saturated (δ : PresentedDiagram Φ (fun p f => SA p
 /-- **Each part is one star**: with nothing executed, no part has a link. -/
 theorem part_single (δ : PresentedDiagram Φ (fun p f => SA p f ∨ False))
     (k : Fin ((presentedDiagramOver δ).partCount (fun _ _ => False))) :
-    (contractionPart δ k).diagram.presentation.graph.vertexCount = 1 :=
+    (contractionPart δ k).graph.vertexCount = 1 :=
   DiagramOver.vertexCount_eq_one_of_unlinked no_link_empty (contractionPart δ k)
 
 /-! ## A part of two stars -/
@@ -328,14 +328,14 @@ theorem path_hypotheses : ContractionHypotheses (A := SA) (B := Sb) pathPresente
 
 /-! ### Its parts and its link -/
 
-private instance : NeZero (presentedDiagramOver pathPresented).diagram.presentation.graph.vertexCount :=
+private instance : NeZero (presentedDiagramOver pathPresented).graph.vertexCount :=
   ⟨by decide⟩
 
-private instance : NeZero (presentedDiagramOver pathPresented).diagram.presentation.graph.edgeCount :=
+private instance : NeZero (presentedDiagramOver pathPresented).graph.edgeCount :=
   ⟨by decide⟩
 
 private theorem edge_cases
-    (e : Fin (presentedDiagramOver pathPresented).diagram.presentation.graph.edgeCount) :
+    (e : Fin (presentedDiagramOver pathPresented).graph.edgeCount) :
     e = 0 ∨ e = 1 :=
   fin_two_cases e
 
@@ -356,8 +356,8 @@ private theorem not_partEdge_a : ¬ (presentedDiagramOver pathPresented).PartEdg
 /-- A walk along edges for `B` from or to vertex `2` stays there: they join only
 vertices `0` and `1`. -/
 private theorem walk_two
-    {u w : Fin (presentedDiagramOver pathPresented).diagram.presentation.graph.vertexCount}
-    (h : (presentedDiagramOver pathPresented).diagram.presentation.graph.PWalk
+    {u w : Fin (presentedDiagramOver pathPresented).graph.vertexCount}
+    (h : (presentedDiagramOver pathPresented).graph.PWalk
       ((presentedDiagramOver pathPresented).PartEdge Sb) u w) : u = 2 ↔ w = 2 := by
   induction h with
   | refl _ => exact Iff.rfl
@@ -367,7 +367,7 @@ private theorem walk_two
           exact ⟨fun h => absurd h (by decide), fun h => absurd (ih.mpr h) (by decide)⟩
       · exact absurd he not_partEdge_a
 
-private theorem walk_10 : (presentedDiagramOver pathPresented).diagram.presentation.graph.PWalk
+private theorem walk_10 : (presentedDiagramOver pathPresented).graph.PWalk
     ((presentedDiagramOver pathPresented).PartEdge Sb) 1 0 :=
   .step 0 partEdge_b (Or.inr ⟨rfl, rfl⟩) (.refl _)
 
@@ -377,30 +377,30 @@ private theorem head_eq_of_eq {α : Type} {l : List α} (h : l ≠ []) {a : α} 
   rfl
 
 /-- Vertex `0` represents its part: it comes first. -/
-private theorem rep_zero : (presentedDiagramOver pathPresented).diagram.presentation.graph.rep
+private theorem rep_zero : (presentedDiagramOver pathPresented).graph.rep
     ((presentedDiagramOver pathPresented).PartEdge Sb) 0 = 0 := by
   unfold FiniteMultigraph.rep
   apply head_eq_of_eq
   unfold FiniteMultigraph.reachable
-  rw [show List.finRange (presentedDiagramOver pathPresented).diagram.presentation.graph.vertexCount =
+  rw [show List.finRange (presentedDiagramOver pathPresented).graph.vertexCount =
     0 :: [1, 2] from rfl, List.filter_cons_of_pos]
-  simpa using (FiniteMultigraph.PWalk.refl 0 : (presentedDiagramOver pathPresented).diagram.presentation.graph.PWalk
+  simpa using (FiniteMultigraph.PWalk.refl 0 : (presentedDiagramOver pathPresented).graph.PWalk
     ((presentedDiagramOver pathPresented).PartEdge Sb) 0 0)
 
-private theorem rep_one : (presentedDiagramOver pathPresented).diagram.presentation.graph.rep
+private theorem rep_one : (presentedDiagramOver pathPresented).graph.rep
     ((presentedDiagramOver pathPresented).PartEdge Sb) 1 = 0 :=
   (FiniteMultigraph.rep_eq_of_walk walk_10).trans rep_zero
 
-private theorem rep_two : (presentedDiagramOver pathPresented).diagram.presentation.graph.rep
+private theorem rep_two : (presentedDiagramOver pathPresented).graph.rep
     ((presentedDiagramOver pathPresented).PartEdge Sb) 2 = 2 :=
   ((walk_two (FiniteMultigraph.walk_rep 2)).mp rfl)
 
-private theorem reps_eq : (presentedDiagramOver pathPresented).diagram.presentation.graph.reps
+private theorem reps_eq : (presentedDiagramOver pathPresented).graph.reps
     ((presentedDiagramOver pathPresented).PartEdge Sb) = [0, 2] := by
-  have h01 : (0 : Fin (presentedDiagramOver pathPresented).diagram.presentation.graph.vertexCount) ≠ 1 := by
+  have h01 : (0 : Fin (presentedDiagramOver pathPresented).graph.vertexCount) ≠ 1 := by
     decide
   unfold FiniteMultigraph.reps
-  rw [show List.finRange (presentedDiagramOver pathPresented).diagram.presentation.graph.vertexCount =
+  rw [show List.finRange (presentedDiagramOver pathPresented).graph.vertexCount =
     [0, 1, 2] from rfl]
   simp [rep_zero, rep_one, rep_two, h01]
 
@@ -420,41 +420,41 @@ theorem path_parts :
       ((presentedDiagramOver pathPresented).partOf Sb 1).val = 0 ∧
       ((presentedDiagramOver pathPresented).partOf Sb 2).val = 1 ∧
       (contractionPart pathPresented
-        ((presentedDiagramOver pathPresented).partOf Sb 0)).diagram.presentation.graph.vertexCount = 2 ∧
+        ((presentedDiagramOver pathPresented).partOf Sb 0)).graph.vertexCount = 2 ∧
       (contractionPart pathPresented
-        ((presentedDiagramOver pathPresented).partOf Sb 2)).diagram.presentation.graph.vertexCount = 1 := by
-  have hrange : List.finRange (presentedDiagramOver pathPresented).diagram.presentation.graph.vertexCount =
+        ((presentedDiagramOver pathPresented).partOf Sb 2)).graph.vertexCount = 1 := by
+  have hrange : List.finRange (presentedDiagramOver pathPresented).graph.vertexCount =
       [0, 1, 2] := rfl
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · show ((presentedDiagramOver pathPresented).diagram.presentation.graph.reps
+  · show ((presentedDiagramOver pathPresented).graph.reps
       ((presentedDiagramOver pathPresented).PartEdge Sb)).length = 2
     rw [reps_eq]
     rfl
-  · show ((presentedDiagramOver pathPresented).diagram.presentation.graph.reps
+  · show ((presentedDiagramOver pathPresented).graph.reps
       ((presentedDiagramOver pathPresented).PartEdge Sb)).idxOf
-        ((presentedDiagramOver pathPresented).diagram.presentation.graph.rep
+        ((presentedDiagramOver pathPresented).graph.rep
           ((presentedDiagramOver pathPresented).PartEdge Sb) 0) = 0
     rw [reps_eq, rep_zero]
     rfl
-  · show ((presentedDiagramOver pathPresented).diagram.presentation.graph.reps
+  · show ((presentedDiagramOver pathPresented).graph.reps
       ((presentedDiagramOver pathPresented).PartEdge Sb)).idxOf
-        ((presentedDiagramOver pathPresented).diagram.presentation.graph.rep
+        ((presentedDiagramOver pathPresented).graph.rep
           ((presentedDiagramOver pathPresented).PartEdge Sb) 1) = 0
     rw [reps_eq, rep_one]
     rfl
-  · show ((presentedDiagramOver pathPresented).diagram.presentation.graph.reps
+  · show ((presentedDiagramOver pathPresented).graph.reps
       ((presentedDiagramOver pathPresented).PartEdge Sb)).idxOf
-        ((presentedDiagramOver pathPresented).diagram.presentation.graph.rep
+        ((presentedDiagramOver pathPresented).graph.rep
           ((presentedDiagramOver pathPresented).PartEdge Sb) 2) = 1
     rw [reps_eq, rep_two]
     rfl
-  · show ((presentedDiagramOver pathPresented).diagram.presentation.graph.componentVertices
+  · show ((presentedDiagramOver pathPresented).graph.componentVertices
       ((presentedDiagramOver pathPresented).PartEdge Sb)
         ((presentedDiagramOver pathPresented).partOf Sb 0)).length = 2
     unfold FiniteMultigraph.componentVertices
     rw [hrange]
     simp [component_one, component_two]
-  · show ((presentedDiagramOver pathPresented).diagram.presentation.graph.componentVertices
+  · show ((presentedDiagramOver pathPresented).graph.componentVertices
       ((presentedDiagramOver pathPresented).PartEdge Sb)
         ((presentedDiagramOver pathPresented).partOf Sb 2)).length = 1
     unfold FiniteMultigraph.componentVertices
@@ -464,7 +464,7 @@ theorem path_parts :
 private theorem links_eq : (presentedDiagramOver pathPresented).links Sb = [1] := by
   show FiniteMultigraph.linkList _ _ = _
   unfold FiniteMultigraph.linkList
-  rw [show List.finRange (presentedDiagramOver pathPresented).diagram.presentation.graph.edgeCount =
+  rw [show List.finRange (presentedDiagramOver pathPresented).graph.edgeCount =
     [0, 1] from rfl]
   simp [partEdge_b, not_partEdge_a]
 
@@ -552,7 +552,7 @@ theorem pathRoundTrip_vertexNegA
       ((presentedDiagramOver pathPresented).partOf Sb 2))) :
     (pathRoundTrip hMGU).vertex.forward ((contractionExpansion hMGU path_hypotheses).embed
       ((presentedDiagramOver pathPresented).partOf Sb 2) a) = 2 := by
-  have only : ∀ v : Fin (presentedDiagramOver pathPresented).diagram.presentation.graph.vertexCount,
+  have only : ∀ v : Fin (presentedDiagramOver pathPresented).graph.vertexCount,
       (presentedDiagramOver pathPresented).partOf Sb v =
         (presentedDiagramOver pathPresented).partOf Sb 2 → v = 2 := by
     intro v hv

@@ -898,7 +898,7 @@ theorem test_vehicle_entry_of_conclusions_eq_nil (hwf : p.WellFormed = true)
       exact nomatch hw
   have hup : (R.disjointUnion V).UniquePartners selectCT :=
     test_vehicle_uniquePartners_withCuts hwf hR hV
-  have hnone : ∀ q : {q : RayPort (presentedDiagramOver d.onRaw).diagram.presentation.graph //
+  have hnone : ∀ q : {q : RayPort (presentedDiagramOver d.onRaw).graph //
       FreePort (presentedDiagramOver d.onRaw) q}, False := by
     intro q
     obtain ⟨r, hr⟩ := (presentedDiagramOver d.onRaw).rawRayAtAvailablePort q.val q.property.1

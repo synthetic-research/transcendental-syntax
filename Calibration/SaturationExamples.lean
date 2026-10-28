@@ -196,7 +196,7 @@ private theorem all_stars_one_ray (i : Nat) :
     simp [Ψ, quotientOfRaw, Φ, hi, minusStar, alphaClassOfRaw]
 
 private theorem available_position_zero (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : PortAvailable δ p) : p.position = 0 := by
   obtain ⟨s, hs, hlt⟩ := hp
   obtain ⟨t, ht⟩ :=
@@ -252,7 +252,7 @@ private def includeBase : DiagramEmbedding baseOver extendedOver where
       injective := by
         intro a b h
         apply Fin.ext
-        exact congrArg (fun w : Fin extendedOver.diagram.presentation.graph.vertexCount => w.val) h }
+        exact congrArg (fun w : Fin extendedOver.graph.vertexCount => w.val) h }
   edge :=
     { forward := fun e => ⟨e.val, by
         have hb : e.val < 1 := by
@@ -264,7 +264,7 @@ private def includeBase : DiagramEmbedding baseOver extendedOver where
       injective := by
         intro a b h
         apply Fin.ext
-        exact congrArg (fun w : Fin extendedOver.diagram.presentation.graph.edgeCount => w.val) h }
+        exact congrArg (fun w : Fin extendedOver.graph.edgeCount => w.val) h }
   starLabel := by intro v; rfl
   rayLink := by
     intro e

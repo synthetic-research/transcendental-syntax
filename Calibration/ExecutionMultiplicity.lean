@@ -210,7 +210,7 @@ theorem xFree (first : Bool) : FreePort (diagram first) ⟨(0 : Fin 2), 0⟩ := 
     · change (0 : Nat) < 2
       decide
   · rintro ⟨e, he⟩
-    have hn : ∀ e : Fin (diagram first).diagram.presentation.graph.edgeCount,
+    have hn : ∀ e : Fin (diagram first).graph.edgeCount,
         (diagram first).diagram.presentation.leftPort e ≠ ⟨(0 : Fin 2), 0⟩ ∧
         (diagram first).diagram.presentation.rightPort e ≠ ⟨(0 : Fin 2), 0⟩ := by
       cases first <;> decide
@@ -220,7 +220,7 @@ theorem xFree (first : Bool) : FreePort (diagram first) ⟨(0 : Fin 2), 0⟩ := 
 
 /-- `X` is the only free ray. -/
 theorem onlyFree (first : Bool)
-    (p : RayPort (diagram first).diagram.presentation.graph)
+    (p : RayPort (diagram first).graph)
     (hp : FreePort (diagram first) p) : p = ⟨(0 : Fin 2), 0⟩ := by
   obtain ⟨⟨s, hs, hlt⟩, hnot⟩ := hp
   rcases p with ⟨v, k⟩
@@ -253,9 +253,9 @@ theorem onlyFree (first : Bool)
 /-- The equation of the link is `c(X₀) = c(X₁)`, so a substitution solves it
 exactly when it identifies the two variables. -/
 theorem satisfied_iff (first : Bool)
-    (η : Fin (diagram first).diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (diagram first).diagram.presentation.graph.vertexCount))
-    (e : Fin (diagram first).diagram.presentation.graph.edgeCount) :
+    (η : Fin (diagram first).graph.vertexCount → Nat →
+      ScopedTerm σ (Fin (diagram first).graph.vertexCount))
+    (e : Fin (diagram first).graph.edgeCount) :
     ScopedEquation.Satisfied η ((diagram first).underlyingEquation e) ↔
       η (0 : Fin 2) 0 = η (1 : Fin 2) 0 := by
   have he : e = (0 : Fin 1) := fin_one_eq_zero e
@@ -464,7 +464,7 @@ private theorem minus_not_self_dual : ¬ Dual C minus minus := by
 
 /-- Every link joins the star at index 0 to one at index 1 or 2. -/
 theorem edge_has_positive_and_negative (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     ((δ.diagram.presentation.map.edge e).source = 0 ∧
       (δ.diagram.presentation.map.edge e).target ≠ 0) ∨
     ((δ.diagram.presentation.map.edge e).source ≠ 0 ∧
@@ -487,7 +487,7 @@ theorem edge_has_positive_and_negative (δ : DiagramOver (quotientOfRaw Φ) C)
 
 /-- Every vertex is labelled 0, 1 or 2. -/
 theorem vertex_label_three (δ : DiagramOver (quotientOfRaw Φ) C)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) :
+    (v : Fin δ.graph.vertexCount) :
     δ.diagram.presentation.map.vertex v = 0 ∨
     δ.diagram.presentation.map.vertex v = 1 ∨
     δ.diagram.presentation.map.vertex v = 2 := by
@@ -504,26 +504,26 @@ theorem vertex_label_three (δ : DiagramOver (quotientOfRaw Φ) C)
 
 /-- The position of the one ray of each star that can be linked. -/
 def chosenPosition (δ : DiagramOver (quotientOfRaw Φ) C)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) : Nat :=
+    (v : Fin δ.graph.vertexCount) : Nat :=
   if δ.diagram.presentation.map.vertex v = 0 then 1 else 0
 
 /-- Every link end uses the linkable ray of its star. -/
 theorem linked_positions_unique (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     (δ.diagram.presentation.leftPort e).position =
-      chosenPosition δ (δ.diagram.presentation.graph.source e) ∧
+      chosenPosition δ (δ.graph.source e) ∧
     (δ.diagram.presentation.rightPort e).position =
-      chosenPosition δ (δ.diagram.presentation.graph.target e) := by
+      chosenPosition δ (δ.graph.target e) := by
   constructor
   · change (δ.diagram.presentation.map.edge e).left.index.val =
         if δ.diagram.presentation.map.vertex
-            (δ.diagram.presentation.graph.source e) = 0 then 1 else 0
+            (δ.graph.source e) = 0 then 1 else 0
     rw [← δ.diagram.presentation.map.preservesSource e]
     exact selected_ray_position δ (δ.diagram.presentation.map.edge e).left
       (δ.diagram.presentation.map.edge e).dual.1
   · change (δ.diagram.presentation.map.edge e).right.index.val =
         if δ.diagram.presentation.map.vertex
-            (δ.diagram.presentation.graph.target e) = 0 then 1 else 0
+            (δ.graph.target e) = 0 then 1 else 0
     rw [← δ.diagram.presentation.map.preservesTarget e]
     exact selected_ray_position δ (δ.diagram.presentation.map.edge e).right
       (δ.diagram.presentation.map.edge e).dual.2.1
@@ -531,53 +531,53 @@ theorem linked_positions_unique (δ : DiagramOver (quotientOfRaw Φ) C)
 /-- In a ray-injective diagram, each vertex meets at most one edge. -/
 theorem rayInjective_uniqueIncidentEdge (δ : DiagramOver (quotientOfRaw Φ) C)
     (hi : DiagramRayInjective δ) :
-    δ.diagram.presentation.graph.UniqueIncidentEdge := by
+    δ.graph.UniqueIncidentEdge := by
   have hl := fun e => (linked_positions_unique δ e).1
   have hr := fun e => (linked_positions_unique δ e).2
   intro v e f he hf
-  have used (k : Fin δ.diagram.presentation.graph.edgeCount)
-      (hk : δ.diagram.presentation.graph.source k = v ∨
-        δ.diagram.presentation.graph.target k = v) :
+  have used (k : Fin δ.graph.edgeCount)
+      (hk : δ.graph.source k = v ∨
+        δ.graph.target k = v) :
       PortUsedBy δ ⟨v, chosenPosition δ v⟩ k := by
     rcases hk with hs | ht
     · left
-      change (⟨δ.diagram.presentation.graph.source k,
+      change (⟨δ.graph.source k,
         (δ.diagram.presentation.leftPort k).position⟩ :
-          RayPort δ.diagram.presentation.graph) = ⟨v, chosenPosition δ v⟩
+          RayPort δ.graph) = ⟨v, chosenPosition δ v⟩
       rw [hl k, hs]
     · right
-      change (⟨δ.diagram.presentation.graph.target k,
+      change (⟨δ.graph.target k,
         (δ.diagram.presentation.rightPort k).position⟩ :
-          RayPort δ.diagram.presentation.graph) = ⟨v, chosenPosition δ v⟩
+          RayPort δ.graph) = ⟨v, chosenPosition δ v⟩
       rw [hr k, ht]
   exact hi ⟨v, chosenPosition δ v⟩ e f (used e he) (used f hf)
 
 /-- No link is a loop: both its ends would be the one linkable ray. -/
 theorem edge_distinct_vertices (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    δ.diagram.presentation.graph.source e ≠ δ.diagram.presentation.graph.target e := by
+    (e : Fin δ.graph.edgeCount) :
+    δ.graph.source e ≠ δ.graph.target e := by
   intro hs
   apply δ.diagram.rayLinksSimple.1 e
-  change (⟨δ.diagram.presentation.graph.source e,
+  change (⟨δ.graph.source e,
       (δ.diagram.presentation.leftPort e).position⟩ :
-      RayPort δ.diagram.presentation.graph) =
-    ⟨δ.diagram.presentation.graph.target e,
+      RayPort δ.graph) =
+    ⟨δ.graph.target e,
       (δ.diagram.presentation.rightPort e).position⟩
   rw [(linked_positions_unique δ e).1, (linked_positions_unique δ e).2, hs]
 
 /-- A connected ray-injective diagram has at most one edge. -/
 theorem rayInjective_edge_eq (δ : DiagramOver (quotientOfRaw Φ) C)
-    (hi : DiagramRayInjective δ) (e₀ e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (hi : DiagramRayInjective δ) (e₀ e : Fin δ.graph.edgeCount) :
     e = e₀ :=
   δ.diagram.connected.edge_eq_of_uniqueIncidentEdge
     (rayInjective_uniqueIncidentEdge δ hi) e₀ e
 
 /-- Its vertices are the two ends of that edge. -/
 theorem rayInjective_vertex_endpoint (δ : DiagramOver (quotientOfRaw Φ) C)
-    (hi : DiagramRayInjective δ) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) :
-    v = δ.diagram.presentation.graph.source e₀ ∨
-      v = δ.diagram.presentation.graph.target e₀ :=
+    (hi : DiagramRayInjective δ) (e₀ : Fin δ.graph.edgeCount)
+    (v : Fin δ.graph.vertexCount) :
+    v = δ.graph.source e₀ ∨
+      v = δ.graph.target e₀ :=
   δ.diagram.connected.vertex_endpoint_of_uniqueIncidentEdge
     (rayInjective_uniqueIncidentEdge δ hi) e₀ v
 
@@ -586,14 +586,14 @@ theorem rayInjective_vertex_endpoint (δ : DiagramOver (quotientOfRaw Φ) C)
 /-- A ray-injective one-edge diagram linking position 1 of a vertex labelled 0
 to position 0 of a vertex labelled 1 (`first`) or 2 is the canonical one. -/
 theorem iso_of_labelled_link (δ : DiagramOver (quotientOfRaw Φ) C)
-    (hi : DiagramRayInjective δ) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (first : Bool) (posV negV : Fin δ.diagram.presentation.graph.vertexCount)
+    (hi : DiagramRayInjective δ) (e₀ : Fin δ.graph.edgeCount)
+    (first : Bool) (posV negV : Fin δ.graph.vertexCount)
     (hdifferent : posV ≠ negV) (hexhaust : ∀ v, v = posV ∨ v = negV)
     (hpositive : δ.diagram.presentation.map.vertex posV = 0)
     (hnegative : δ.diagram.presentation.map.vertex negV = if first then 1 else 2)
     (hports : SameUndirectedLink
-      (⟨posV, 1⟩ : RayPort δ.diagram.presentation.graph)
-      (⟨negV, 0⟩ : RayPort δ.diagram.presentation.graph)
+      (⟨posV, 1⟩ : RayPort δ.graph)
+      (⟨negV, 0⟩ : RayPort δ.graph)
       (δ.diagram.presentation.leftPort e₀)
       (δ.diagram.presentation.rightPort e₀)) :
     Nonempty (DiagramOverIsomorphism (diagram first) δ) := by
@@ -623,12 +623,12 @@ theorem iso_of_labelled_link (δ : DiagramOver (quotientOfRaw Φ) C)
 
 /-- The ports of a link oriented from the star at index 0. -/
 theorem ports_of_positive_source (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
-    (hpos : δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e) = 0)
-    (hneg : δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.target e) ≠ 0) :
+    (e : Fin δ.graph.edgeCount)
+    (hpos : δ.diagram.presentation.map.vertex (δ.graph.source e) = 0)
+    (hneg : δ.diagram.presentation.map.vertex (δ.graph.target e) ≠ 0) :
     SameUndirectedLink
-      (⟨δ.diagram.presentation.graph.source e, 1⟩ : RayPort δ.diagram.presentation.graph)
-      (⟨δ.diagram.presentation.graph.target e, 0⟩ : RayPort δ.diagram.presentation.graph)
+      (⟨δ.graph.source e, 1⟩ : RayPort δ.graph)
+      (⟨δ.graph.target e, 0⟩ : RayPort δ.graph)
       (δ.diagram.presentation.leftPort e) (δ.diagram.presentation.rightPort e) := by
   have hl : (δ.diagram.presentation.leftPort e).position = 1 := by
     rw [(linked_positions_unique δ e).1]
@@ -637,23 +637,23 @@ theorem ports_of_positive_source (δ : DiagramOver (quotientOfRaw Φ) C)
     rw [(linked_positions_unique δ e).2]
     simp [chosenPosition, hneg]
   refine Or.inl ⟨?_, ?_⟩
-  · change (⟨δ.diagram.presentation.graph.source e, 1⟩ :
-        RayPort δ.diagram.presentation.graph) =
-      ⟨δ.diagram.presentation.graph.source e, (δ.diagram.presentation.leftPort e).position⟩
+  · change (⟨δ.graph.source e, 1⟩ :
+        RayPort δ.graph) =
+      ⟨δ.graph.source e, (δ.diagram.presentation.leftPort e).position⟩
     rw [hl]
-  · change (⟨δ.diagram.presentation.graph.target e, 0⟩ :
-        RayPort δ.diagram.presentation.graph) =
-      ⟨δ.diagram.presentation.graph.target e, (δ.diagram.presentation.rightPort e).position⟩
+  · change (⟨δ.graph.target e, 0⟩ :
+        RayPort δ.graph) =
+      ⟨δ.graph.target e, (δ.diagram.presentation.rightPort e).position⟩
     rw [hr]
 
 /-- The ports of a link oriented towards the star at index 0. -/
 theorem ports_of_positive_target (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
-    (hneg : δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e) ≠ 0)
-    (hpos : δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.target e) = 0) :
+    (e : Fin δ.graph.edgeCount)
+    (hneg : δ.diagram.presentation.map.vertex (δ.graph.source e) ≠ 0)
+    (hpos : δ.diagram.presentation.map.vertex (δ.graph.target e) = 0) :
     SameUndirectedLink
-      (⟨δ.diagram.presentation.graph.target e, 1⟩ : RayPort δ.diagram.presentation.graph)
-      (⟨δ.diagram.presentation.graph.source e, 0⟩ : RayPort δ.diagram.presentation.graph)
+      (⟨δ.graph.target e, 1⟩ : RayPort δ.graph)
+      (⟨δ.graph.source e, 0⟩ : RayPort δ.graph)
       (δ.diagram.presentation.leftPort e) (δ.diagram.presentation.rightPort e) := by
   have hl : (δ.diagram.presentation.leftPort e).position = 0 := by
     rw [(linked_positions_unique δ e).1]
@@ -662,22 +662,22 @@ theorem ports_of_positive_target (δ : DiagramOver (quotientOfRaw Φ) C)
     rw [(linked_positions_unique δ e).2]
     simp [chosenPosition, hpos]
   refine Or.inr ⟨?_, ?_⟩
-  · change (⟨δ.diagram.presentation.graph.target e, 1⟩ :
-        RayPort δ.diagram.presentation.graph) =
-      ⟨δ.diagram.presentation.graph.target e, (δ.diagram.presentation.rightPort e).position⟩
+  · change (⟨δ.graph.target e, 1⟩ :
+        RayPort δ.graph) =
+      ⟨δ.graph.target e, (δ.diagram.presentation.rightPort e).position⟩
     rw [hr]
-  · change (⟨δ.diagram.presentation.graph.source e, 0⟩ :
-        RayPort δ.diagram.presentation.graph) =
-      ⟨δ.diagram.presentation.graph.source e, (δ.diagram.presentation.leftPort e).position⟩
+  · change (⟨δ.graph.source e, 0⟩ :
+        RayPort δ.graph) =
+      ⟨δ.graph.source e, (δ.diagram.presentation.leftPort e).position⟩
     rw [hl]
 
 /-- Every ray-injective diagram with an edge is in one of the two classes,
 whatever its presentation and the orientation of its edge. -/
 theorem any_nonempty_rayInjective_is_chosen (δ : DiagramOver (quotientOfRaw Φ) C)
-    (hi : DiagramRayInjective δ) (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
+    (hi : DiagramRayInjective δ) (e₀ : Fin δ.graph.edgeCount) :
     sourceDiagramOf δ = chosenDiagram true ∨ sourceDiagramOf δ = chosenDiagram false := by
-  let src := δ.diagram.presentation.graph.source e₀
-  let dst := δ.diagram.presentation.graph.target e₀
+  let src := δ.graph.source e₀
+  let dst := δ.graph.target e₀
   have hdiff : src ≠ dst := edge_distinct_vertices δ e₀
   have hcover : ∀ v, v = src ∨ v = dst := rayInjective_vertex_endpoint δ hi e₀
   have hleftLabel : (δ.diagram.presentation.map.edge e₀).source =
@@ -716,8 +716,8 @@ theorem any_nonempty_rayInjective_is_chosen (δ : DiagramOver (quotientOfRaw Φ)
 /-- An edgeless diagram embeds in the canonical diagram at a vertex with its
 label. -/
 private def zeroEdgeEmbedding (δ : DiagramOver (quotientOfRaw Φ) C)
-    (hz : δ.diagram.presentation.graph.edgeCount = 0)
-    (root : Fin δ.diagram.presentation.graph.vertexCount)
+    (hz : δ.graph.edgeCount = 0)
+    (root : Fin δ.graph.vertexCount)
     (first : Bool) (target : Fin 2)
     (hlabel : δ.diagram.presentation.map.vertex root =
       (diagram first).diagram.presentation.map.vertex target) :
@@ -736,9 +736,9 @@ private def zeroEdgeEmbedding (δ : DiagramOver (quotientOfRaw Φ) C)
 
 /-- Every edgeless diagram extends to one of the two. -/
 theorem zeroEdge_embeds_in_chosen (δ : DiagramOver (quotientOfRaw Φ) C)
-    (hz : δ.diagram.presentation.graph.edgeCount = 0) :
+    (hz : δ.graph.edgeCount = 0) :
     ∃ first : Bool, SourceExtension (sourceDiagramOf δ) (chosenDiagram first) := by
-  let root : Fin δ.diagram.presentation.graph.vertexCount := ⟨0, δ.diagram.connected.1⟩
+  let root : Fin δ.graph.vertexCount := ⟨0, δ.diagram.connected.1⟩
   rcases vertex_label_three δ root with h0 | h1 | h2
   · exact ⟨true, δ, diagram true, rfl, rfl, ⟨zeroEdgeEmbedding δ hz root true 0 h0⟩⟩
   · exact ⟨true, δ, diagram true, rfl, rfl, ⟨zeroEdgeEmbedding δ hz root true 1 h1⟩⟩
@@ -746,7 +746,7 @@ theorem zeroEdge_embeds_in_chosen (δ : DiagramOver (quotientOfRaw Φ) C)
 
 /-- The canonical diagrams do not embed back into an edgeless one. -/
 theorem zeroEdge_no_reverse (δ : DiagramOver (quotientOfRaw Φ) C)
-    (hz : δ.diagram.presentation.graph.edgeCount = 0) (first : Bool) :
+    (hz : δ.graph.edgeCount = 0) (first : Bool) :
     ¬ SourceExtension (chosenDiagram first) (sourceDiagramOf δ) := by
   intro hext
   obtain ⟨f⟩ := sourceExtension_all_presentations hext (diagram first) δ rfl rfl
@@ -754,7 +754,7 @@ theorem zeroEdge_no_reverse (δ : DiagramOver (quotientOfRaw Φ) C)
 
 /-- No edgeless diagram is saturated. -/
 theorem zeroEdge_not_rayInjective_saturated (δ : DiagramOver (quotientOfRaw Φ) C)
-    (hi : DiagramRayInjective δ) (hz : δ.diagram.presentation.graph.edgeCount = 0) :
+    (hi : DiagramRayInjective δ) (hz : δ.graph.edgeCount = 0) :
     ¬ RayInjectiveSaturated
       (⟨sourceDiagramOf δ, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C) := by
   intro hs
@@ -776,9 +776,9 @@ private theorem ray_index_cast_position {raw : RawConstellation σ} {i j : Nat}
 canonical edge would have to use the free ray `X`, which has no colour. -/
 private theorem left_new_impossible (first : Bool) (ε : DiagramOver (quotientOfRaw Φ) C)
     (f : DiagramEmbedding (diagram first) ε) (hi : DiagramRayInjective ε)
-    (v : Fin (diagram first).diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hsrc : ε.diagram.presentation.graph.source e = f.vertex.forward v) :
+    (v : Fin (diagram first).graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hsrc : ε.graph.source e = f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
   classical
   by_cases hnew : ∃ t, f.edge.forward t = e
@@ -803,9 +803,9 @@ private theorem left_new_impossible (first : Bool) (ε : DiagramOver (quotientOf
 /-- The same at the target of an edge. -/
 private theorem right_new_impossible (first : Bool) (ε : DiagramOver (quotientOfRaw Φ) C)
     (f : DiagramEmbedding (diagram first) ε) (hi : DiagramRayInjective ε)
-    (v : Fin (diagram first).diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hdst : ε.diagram.presentation.graph.target e = f.vertex.forward v) :
+    (v : Fin (diagram first).graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hdst : ε.graph.target e = f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
   classical
   by_cases hnew : ∃ t, f.edge.forward t = e
@@ -858,7 +858,7 @@ theorem rayInjectiveSaturated_iff (d : RayInjectiveDiagram (quotientOfRaw Φ) C)
     induction x using Quotient.inductionOn with
     | _ δ =>
       change DiagramRayInjective δ at hx
-      by_cases hz : δ.diagram.presentation.graph.edgeCount = 0
+      by_cases hz : δ.graph.edgeCount = 0
       · exact False.elim (zeroEdge_not_rayInjective_saturated δ hx hz hs)
       · exact any_nonempty_rayInjective_is_chosen δ hx ⟨0, Nat.pos_of_ne_zero hz⟩
   · rintro (h | h)

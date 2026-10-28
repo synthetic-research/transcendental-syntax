@@ -22,7 +22,7 @@ theorem DiagramOver.contractEdge_rayInjective
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     DiagramRayInjective
       (δ.contractEdge hi ho hc e₀ u) := by

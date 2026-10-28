@@ -140,35 +140,35 @@ theorem fan_not_rayInjective : ¬ DiagramRayInjective fan := by
 
 /-- The index of the `[−c(X)]` at an edge's negative end: 1 or 2. -/
 def negativeTemplate (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) : Nat :=
-  if δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e) = 0 then
-    δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.target e)
-  else δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e)
+    (e : Fin δ.graph.edgeCount) : Nat :=
+  if δ.diagram.presentation.map.vertex (δ.graph.source e) = 0 then
+    δ.diagram.presentation.map.vertex (δ.graph.target e)
+  else δ.diagram.presentation.map.vertex (δ.graph.source e)
 
 /-- One end of every edge is at the centre, the other at a `[−c(X)]`. -/
 private theorem end_labels (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    (δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e) = 0 ∧
-      δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.target e) ≠ 0) ∨
-    (δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e) ≠ 0 ∧
-      δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.target e) = 0) := by
+    (e : Fin δ.graph.edgeCount) :
+    (δ.diagram.presentation.map.vertex (δ.graph.source e) = 0 ∧
+      δ.diagram.presentation.map.vertex (δ.graph.target e) ≠ 0) ∨
+    (δ.diagram.presentation.map.vertex (δ.graph.source e) ≠ 0 ∧
+      δ.diagram.presentation.map.vertex (δ.graph.target e) = 0) := by
   have hs := δ.diagram.presentation.map.preservesSource e
   have ht := δ.diagram.presentation.map.preservesTarget e
   rw [← hs, ← ht]
   exact edge_has_positive_and_negative δ e
 
 theorem negativeTemplate_cases (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     negativeTemplate δ e = 1 ∨ negativeTemplate δ e = 2 := by
   unfold negativeTemplate
   rcases end_labels δ e with ⟨h0, h1⟩ | ⟨h0, h1⟩
   · rw [ite_eq_left h0]
-    rcases vertex_label_three δ (δ.diagram.presentation.graph.target e) with h | h | h
+    rcases vertex_label_three δ (δ.graph.target e) with h | h | h
     · exact absurd h h1
     · exact Or.inl h
     · exact Or.inr h
   · rw [ite_eq_right h0]
-    rcases vertex_label_three δ (δ.diagram.presentation.graph.source e) with h | h | h
+    rcases vertex_label_three δ (δ.graph.source e) with h | h | h
     · exact absurd h h0
     · exact Or.inl h
     · exact Or.inr h
@@ -176,15 +176,15 @@ theorem negativeTemplate_cases (δ : DiagramOver (quotientOfRaw Φ) C)
 /-- **Every link joins the centre's `+c(X)` to a `−c(X)`**: its template ports are
 `(0, 1)` and `(negativeTemplate, 0)`. -/
 theorem templatePorts (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     SameUndirectedLink (δ.diagram.presentation.leftTemplatePort e)
       (δ.diagram.presentation.rightTemplatePort e)
       ⟨0, 1⟩ ⟨negativeTemplate δ e, 0⟩ := by
   have hpos := linked_positions_unique δ e
   change SameUndirectedLink
-    (⟨δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e),
+    (⟨δ.diagram.presentation.map.vertex (δ.graph.source e),
       (δ.diagram.presentation.leftPort e).position⟩ : TemplateRayPort)
-    ⟨δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.target e),
+    ⟨δ.diagram.presentation.map.vertex (δ.graph.target e),
       (δ.diagram.presentation.rightPort e).position⟩ _ _
   rw [hpos.1, hpos.2]
   unfold negativeTemplate chosenPosition
@@ -198,7 +198,7 @@ theorem templatePorts (δ : DiagramOver (quotientOfRaw Φ) C)
 to the same `[−c(X)]` are equal. -/
 theorem negativeTemplate_injective (δ : DiagramOver (quotientOfRaw Φ) C)
     (hδ : TemplateSimpleRayLinks δ.diagram.presentation)
-    {e f : Fin δ.diagram.presentation.graph.edgeCount}
+    {e f : Fin δ.graph.edgeCount}
     (h : negativeTemplate δ e = negativeTemplate δ f) : e = f := by
   apply Classical.byContradiction
   intro hne
@@ -210,13 +210,13 @@ theorem negativeTemplate_injective (δ : DiagramOver (quotientOfRaw Φ) C)
 /-- So a template-simple diagram has at most two links. -/
 theorem edgeCount_le_two (δ : DiagramOver (quotientOfRaw Φ) C)
     (hδ : TemplateSimpleRayLinks δ.diagram.presentation) :
-    δ.diagram.presentation.graph.edgeCount ≤ 2 := by
+    δ.graph.edgeCount ≤ 2 := by
   apply Classical.byContradiction
   intro hlt
-  have h3 : 2 < δ.diagram.presentation.graph.edgeCount := by omega
-  let e0 : Fin δ.diagram.presentation.graph.edgeCount := ⟨0, by omega⟩
-  let e1 : Fin δ.diagram.presentation.graph.edgeCount := ⟨1, by omega⟩
-  let e2 : Fin δ.diagram.presentation.graph.edgeCount := ⟨2, h3⟩
+  have h3 : 2 < δ.graph.edgeCount := by omega
+  let e0 : Fin δ.graph.edgeCount := ⟨0, by omega⟩
+  let e1 : Fin δ.graph.edgeCount := ⟨1, by omega⟩
+  let e2 : Fin δ.graph.edgeCount := ⟨2, h3⟩
   have d01 : e0 ≠ e1 := fun h => (by decide : (0 : Nat) ≠ 1) (congrArg Fin.val h)
   have d02 : e0 ≠ e2 := fun h => (by decide : (0 : Nat) ≠ 2) (congrArg Fin.val h)
   have d12 : e1 ≠ e2 := fun h => (by decide : (1 : Nat) ≠ 2) (congrArg Fin.val h)
@@ -230,22 +230,22 @@ theorem edgeCount_le_two (δ : DiagramOver (quotientOfRaw Φ) C)
 
 /-- An edge's end at the centre. -/
 def positiveEnd (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    Fin δ.diagram.presentation.graph.vertexCount :=
-  if δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e) = 0 then
-    δ.diagram.presentation.graph.source e
-  else δ.diagram.presentation.graph.target e
+    (e : Fin δ.graph.edgeCount) :
+    Fin δ.graph.vertexCount :=
+  if δ.diagram.presentation.map.vertex (δ.graph.source e) = 0 then
+    δ.graph.source e
+  else δ.graph.target e
 
 /-- An edge's end at a `[−c(X)]`. -/
 def negativeEnd (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    Fin δ.diagram.presentation.graph.vertexCount :=
-  if δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e) = 0 then
-    δ.diagram.presentation.graph.target e
-  else δ.diagram.presentation.graph.source e
+    (e : Fin δ.graph.edgeCount) :
+    Fin δ.graph.vertexCount :=
+  if δ.diagram.presentation.map.vertex (δ.graph.source e) = 0 then
+    δ.graph.target e
+  else δ.graph.source e
 
 private theorem label_positiveEnd (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     δ.diagram.presentation.map.vertex (positiveEnd δ e) = 0 := by
   unfold positiveEnd
   rcases end_labels δ e with ⟨h0, -⟩ | ⟨h0, h1⟩
@@ -255,15 +255,15 @@ private theorem label_positiveEnd (δ : DiagramOver (quotientOfRaw Φ) C)
     exact h1
 
 private theorem label_negativeEnd (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     δ.diagram.presentation.map.vertex (negativeEnd δ e) = negativeTemplate δ e := by
   unfold negativeEnd negativeTemplate
-  by_cases h0 : δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e) = 0
+  by_cases h0 : δ.diagram.presentation.map.vertex (δ.graph.source e) = 0
   · rw [ite_eq_left h0, ite_eq_left h0]
   · rw [ite_eq_right h0, ite_eq_right h0]
 
 private theorem positiveEnd_ne_negativeEnd (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e f : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e f : Fin δ.graph.edgeCount) :
     positiveEnd δ e ≠ negativeEnd δ f := by
   intro h
   have k := (label_positiveEnd δ e).symm.trans ((congrArg _ h).trans (label_negativeEnd δ f))
@@ -271,13 +271,13 @@ private theorem positiveEnd_ne_negativeEnd (δ : DiagramOver (quotientOfRaw Φ) 
 
 /-- The two ends of an edge are its positive and its negative end. -/
 private theorem ends (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    (δ.diagram.presentation.graph.source e = positiveEnd δ e ∧
-        δ.diagram.presentation.graph.target e = negativeEnd δ e) ∨
-      (δ.diagram.presentation.graph.source e = negativeEnd δ e ∧
-        δ.diagram.presentation.graph.target e = positiveEnd δ e) := by
+    (e : Fin δ.graph.edgeCount) :
+    (δ.graph.source e = positiveEnd δ e ∧
+        δ.graph.target e = negativeEnd δ e) ∨
+      (δ.graph.source e = negativeEnd δ e ∧
+        δ.graph.target e = positiveEnd δ e) := by
   unfold positiveEnd negativeEnd
-  by_cases h0 : δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e) = 0
+  by_cases h0 : δ.diagram.presentation.map.vertex (δ.graph.source e) = 0
   · rw [ite_eq_left h0, ite_eq_left h0]
     exact Or.inl ⟨rfl, rfl⟩
   · rw [ite_eq_right h0, ite_eq_right h0]
@@ -286,10 +286,10 @@ private theorem ends (δ : DiagramOver (quotientOfRaw Φ) C)
 /-- An edge's ports: the centre's `+c(X)` at position 1, and the `−c(X)` at
 position 0. -/
 private theorem ends_ports (δ : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     SameUndirectedLink
-      (⟨positiveEnd δ e, 1⟩ : RayPort δ.diagram.presentation.graph)
-      (⟨negativeEnd δ e, 0⟩ : RayPort δ.diagram.presentation.graph)
+      (⟨positiveEnd δ e, 1⟩ : RayPort δ.graph)
+      (⟨negativeEnd δ e, 0⟩ : RayPort δ.graph)
       (δ.diagram.presentation.leftPort e) (δ.diagram.presentation.rightPort e) := by
   unfold positiveEnd negativeEnd
   rcases end_labels δ e with ⟨h0, h1⟩ | ⟨h0, h1⟩
@@ -303,7 +303,7 @@ private theorem ends_ports (δ : DiagramOver (quotientOfRaw Φ) C)
 /-- A diagram with two links of different kinds, on one centre, and no other
 vertex, is the fan. -/
 private theorem fan_iso_of (δ : DiagramOver (quotientOfRaw Φ) C)
-    (one two : Fin δ.diagram.presentation.graph.edgeCount)
+    (one two : Fin δ.graph.edgeCount)
     (hone : negativeTemplate δ one = 1) (htwo : negativeTemplate δ two = 2)
     (hcentre : positiveEnd δ two = positiveEnd δ one)
     (hedges : ∀ e, e = one ∨ e = two)
@@ -329,7 +329,7 @@ private theorem fan_iso_of (δ : DiagramOver (quotientOfRaw Φ) C)
     rcases fin_two_cases e with h | h <;> subst e
     · exact ends_ports δ one
     · change SameUndirectedLink
-        (⟨positiveEnd δ one, 1⟩ : RayPort δ.diagram.presentation.graph)
+        (⟨positiveEnd δ one, 1⟩ : RayPort δ.graph)
         ⟨negativeEnd δ two, 0⟩ _ _
       rw [← hcentre]
       exact ends_ports δ two
@@ -339,15 +339,15 @@ different kinds; connectivity puts their positive ends on one centre; and no
 other vertex is reachable. -/
 theorem fan_of_two_links (δ : DiagramOver (quotientOfRaw Φ) C)
     (hδ : TemplateSimpleRayLinks δ.diagram.presentation)
-    (h2 : δ.diagram.presentation.graph.edgeCount = 2) :
+    (h2 : δ.graph.edgeCount = 2) :
     Nonempty (DiagramOverIsomorphism fan δ) := by
   have hconn := δ.diagram.connected
-  let e0 : Fin δ.diagram.presentation.graph.edgeCount := ⟨0, by omega⟩
-  let e1 : Fin δ.diagram.presentation.graph.edgeCount := ⟨1, by omega⟩
+  let e0 : Fin δ.graph.edgeCount := ⟨0, by omega⟩
+  let e1 : Fin δ.graph.edgeCount := ⟨1, by omega⟩
   have hne : e0 ≠ e1 := fun h => (by decide : (0 : Nat) ≠ 1) (congrArg Fin.val h)
   have hkinds : negativeTemplate δ e0 ≠ negativeTemplate δ e1 :=
     fun h => hne (negativeTemplate_injective δ hδ h)
-  have hedges : ∀ e : Fin δ.diagram.presentation.graph.edgeCount, e = e0 ∨ e = e1 := by
+  have hedges : ∀ e : Fin δ.graph.edgeCount, e = e0 ∨ e = e1 := by
     intro e
     have he := e.isLt
     rcases Nat.lt_or_ge e.val 1 with h | h
@@ -416,7 +416,7 @@ theorem fan_templateSimpleSaturated : TemplateSimpleSaturated fanClass := by
   | _ ε =>
     obtain ⟨f⟩ := sourceExtension_all_presentations hext fan ε rfl rfl
     have hle := edgeCount_le_two ε he
-    have hcover : ∀ e' : Fin ε.diagram.presentation.graph.edgeCount,
+    have hcover : ∀ e' : Fin ε.graph.edgeCount,
         ∃ t, f.edge.forward t = e' := by
       intro e'
       have hdiff : f.edge.forward (0 : Fin 2) ≠ f.edge.forward (1 : Fin 2) := fun h =>
@@ -478,14 +478,14 @@ private theorem chosen_templateSimple (first : Bool) : (chosenDiagram first).tem
 /-- Below two links, a template-simple class is not saturated: it embeds in a
 larger template-simple class that does not embed back. -/
 private theorem not_saturated_of_lt_two (δ : DiagramOver (quotientOfRaw Φ) C)
-    (hlt : δ.diagram.presentation.graph.edgeCount < 2) :
+    (hlt : δ.graph.edgeCount < 2) :
     ¬ TemplateSimpleSaturated (sourceDiagramOf δ) := by
   rintro ⟨-, hsat⟩
-  rcases Nat.lt_or_ge δ.diagram.presentation.graph.edgeCount 1 with h0 | h1
-  · have hz : δ.diagram.presentation.graph.edgeCount = 0 := by omega
+  rcases Nat.lt_or_ge δ.graph.edgeCount 1 with h0 | h1
+  · have hz : δ.graph.edgeCount = 0 := by omega
     obtain ⟨first, hext⟩ := zeroEdge_embeds_in_chosen δ hz
     exact zeroEdge_no_reverse δ hz first (hsat _ (chosen_templateSimple first) hext)
-  · have hone : δ.diagram.presentation.graph.edgeCount = 1 := by omega
+  · have hone : δ.graph.edgeCount = 1 := by omega
     have hi : DiagramRayInjective δ := by
       intro p e f _ _
       apply Fin.ext
@@ -519,7 +519,7 @@ theorem templateSimpleSaturated_iff (d : SourceDiagram (quotientOfRaw Φ) C) :
     | _ δ =>
       have hδ : TemplateSimpleRayLinks δ.diagram.presentation := hd.1
       have hle := edgeCount_le_two δ hδ
-      by_cases h2 : δ.diagram.presentation.graph.edgeCount = 2
+      by_cases h2 : δ.graph.edgeCount = 2
       · obtain ⟨i⟩ := fan_of_two_links δ hδ h2
         exact (sourceDiagram_eq_of_iso i).symm
       · exact absurd hd (not_saturated_of_lt_two δ (by omega))
@@ -581,7 +581,7 @@ theorem fan_correct2022 : fan.correct2022 :=
   ⟨fanPrincipal.substitution, fanPrincipal.solves⟩
 
 /-- The centre's `X` is the fan's only free ray. -/
-private theorem fan_onlyFree (p : RayPort fan.diagram.presentation.graph)
+private theorem fan_onlyFree (p : RayPort fan.graph)
     (hp : FreePort fan p) : p = ⟨(0 : Fin 3), 0⟩ := by
   obtain ⟨⟨s, hs, hlt⟩, hnot⟩ := hp
   rcases p with ⟨v, k⟩
@@ -618,7 +618,7 @@ private theorem fan_xFree : FreePort fan ⟨(0 : Fin 3), 0⟩ := by
   constructor
   · exact ⟨alphaClassOfRaw (⟨2, centre⟩ : RawStar σ), rfl, by change (0 : Nat) < 2; decide⟩
   · rintro ⟨e, he⟩
-    have hn : ∀ e : Fin fan.diagram.presentation.graph.edgeCount,
+    have hn : ∀ e : Fin fan.graph.edgeCount,
         fan.diagram.presentation.leftPort e ≠ ⟨(0 : Fin 3), 0⟩ ∧
         fan.diagram.presentation.rightPort e ≠ ⟨(0 : Fin 3), 0⟩ := by
       decide

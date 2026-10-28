@@ -34,8 +34,8 @@ edge family. This is strictly stronger than original correctness and
 is not fabricated by reusing independent old Dual witnesses. -/
 structure DiagramOver.ColouredResidualCertificate
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (Φ' : RawConstellation σ) where
   vertexLabel : Fin indices.vertexCount → Nat
   vertexDefined : ∀ v, Occurs Φ' (vertexLabel v)
@@ -71,8 +71,8 @@ No Dual field is assumed; it is PROVED from the single coherent,
 colour-sensitive substitution and the selected-colour conditions. -/
 def DiagramOver.ColouredResidualCertificate.toResidualEdgeRealisation
     {δ : DiagramOver Ψ A}
-    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
-    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
+    {e₀ : Fin δ.graph.edgeCount}
+    {indices : δ.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
     (c : DiagramOver.ColouredResidualCertificate δ e₀ indices Φ') :
     δ.ResidualEdgeRealisation e₀ indices Φ' where
@@ -93,8 +93,8 @@ constructs an actual connected, simple-ray-link source diagram in
 the new constellation, not merely a contracted graph carrier. -/
 def DiagramOver.ColouredResidualCertificate.toPresentedDiagram
     {δ : DiagramOver Ψ A}
-    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
-    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
+    {e₀ : Fin δ.graph.edgeCount}
+    {indices : δ.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
     (c : DiagramOver.ColouredResidualCertificate δ e₀ indices Φ')
     (hi : DiagramRayInjective δ) :
@@ -105,8 +105,8 @@ def DiagramOver.ColouredResidualCertificate.toPresentedDiagram
 be registered under its actual alpha-quotiented raw constellation. -/
 def DiagramOver.ColouredResidualCertificate.toDiagramOver
     {δ : DiagramOver Ψ A}
-    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
-    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
+    {e₀ : Fin δ.graph.edgeCount}
+    {indices : δ.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
     (c : DiagramOver.ColouredResidualCertificate δ e₀ indices Φ')
     (hi : DiagramRayInjective δ) :

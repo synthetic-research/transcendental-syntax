@@ -445,7 +445,7 @@ theorem eq_v2 {v : Fin (testAx.component selectC 4 0).length}
 
 /-- **A port of the component's diagram is free exactly when it carries `−t.p₀(X)` or the
 root `p₀(X)`.** -/
-theorem atom_freePort_iff (p : RayPort atomDiagram.diagram.presentation.graph) :
+theorem atom_freePort_iff (p : RayPort atomDiagram.graph) :
     FreePort atomDiagram p ↔
       (p.vertex = v0 ∧ p.position = 0) ∨ (p.vertex = v2 ∧ p.position = 1) := by
   constructor
@@ -476,12 +476,12 @@ theorem atom_freePort_iff (p : RayPort atomDiagram.diagram.presentation.graph) :
 
 /-- The free port `−t.p₀(X)`. -/
 noncomputable def portT :
-    {p : RayPort atomDiagram.diagram.presentation.graph // FreePort atomDiagram p} :=
+    {p : RayPort atomDiagram.graph // FreePort atomDiagram p} :=
   ⟨⟨v0, 0⟩, (atom_freePort_iff _).mpr (.inl ⟨rfl, rfl⟩)⟩
 
 /-- The free port `p₀(X)`. -/
 noncomputable def portRoot :
-    {p : RayPort atomDiagram.diagram.presentation.graph // FreePort atomDiagram p} :=
+    {p : RayPort atomDiagram.graph // FreePort atomDiagram p} :=
   ⟨⟨v2, 1⟩, (atom_freePort_iff _).mpr (.inr ⟨rfl, rfl⟩)⟩
 
 private theorem fin_two_cases (j : Fin 2) : j = 0 ∨ j = 1 := by
@@ -494,7 +494,7 @@ open Classical in
 /-- The two free ports, `−t.p₀(X)` first. -/
 noncomputable def atomOrder :
     IndexBijection (Fin 2)
-      {p : RayPort atomDiagram.diagram.presentation.graph // FreePort atomDiagram p} where
+      {p : RayPort atomDiagram.graph // FreePort atomDiagram p} where
   forward j := if j.val = 0 then portT else portRoot
   backward p := if p.val.vertex = v0 then 0 else 1
   leftInv j := by

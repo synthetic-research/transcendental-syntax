@@ -64,7 +64,7 @@ theorem source_inDomain : δ.ContractionDomain :=
 collapse after ANY proof-carrying two-step fusion path. The indices
 are real occurrence ports, not values or original source labels. -/
 theorem distinct_free_after_two_steps
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction source_inDomain e₀ e₁ hne) :
     w.freePortBijection.forward
@@ -78,7 +78,7 @@ theorem distinct_free_after_two_steps
   have he :
       (⟨RepeatedOccurrenceFreeRays.pLeft,
           RepeatedOccurrenceFreeRays.left_free⟩ :
-        {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) =
+        {p : RayPort δ.graph // FreePort δ p}) =
       ⟨RepeatedOccurrenceFreeRays.pRight,
         RepeatedOccurrenceFreeRays.right_free⟩ := by
     simpa only [w.freePortBijection.leftInv] using hi

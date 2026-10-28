@@ -104,7 +104,7 @@ theorem DiagramOver.contractEdge_principal_nullary
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hz : σ.Nullary) :
     Nonempty

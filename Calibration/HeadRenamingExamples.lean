@@ -397,7 +397,7 @@ private theorem unselected_ray {i : Nat} (r : IndexedRay (Φ f) i)
   · exact absurd (Or.inl rfl) h
 
 /-- **A port of the link's diagram is free exactly when it is `f(X)`.** -/
-theorem freePort_iff (p : RayPort (linkDiagram f).diagram.presentation.graph) :
+theorem freePort_iff (p : RayPort (linkDiagram f).graph) :
     FreePort (linkDiagram f) p ↔ p.vertex = v0 f ∧ p.position = 1 := by
   constructor
   · intro hp
@@ -417,13 +417,13 @@ theorem freePort_iff (p : RayPort (linkDiagram f).diagram.presentation.graph) :
 
 /-- The free port `f(X)`. -/
 noncomputable def portF :
-    {p : RayPort (linkDiagram f).diagram.presentation.graph // FreePort (linkDiagram f) p} :=
+    {p : RayPort (linkDiagram f).graph // FreePort (linkDiagram f) p} :=
   ⟨⟨v0 f, 1⟩, (freePort_iff f _).mpr ⟨rfl, rfl⟩⟩
 
 /-- The one free port. -/
 noncomputable def linkOrder :
     IndexBijection (Fin 1)
-      {p : RayPort (linkDiagram f).diagram.presentation.graph // FreePort (linkDiagram f) p} where
+      {p : RayPort (linkDiagram f).graph // FreePort (linkDiagram f) p} where
   forward _ := portF f
   backward _ := 0
   leftInv j := Fin.ext (by have := j.isLt; omega)

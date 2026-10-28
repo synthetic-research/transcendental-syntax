@@ -98,7 +98,7 @@ theorem multiplicity_equalLinked : Φ.EqualLinked C := by
 /-- The one free port of each class's diagram, in order. -/
 private def multiplicityOrder (first : Bool) :
     IndexBijection (Fin 1)
-      {p : RayPort (diagram first).diagram.presentation.graph // FreePort (diagram first) p} where
+      {p : RayPort (diagram first).graph // FreePort (diagram first) p} where
   forward _ := ⟨⟨(0 : Fin 2), 0⟩, xFree first⟩
   backward _ := 0
   leftInv i := Fin.ext (by have := i.isLt; omega)
@@ -365,7 +365,7 @@ private theorem unselected_ray {i : Nat} (r : IndexedRay Φ i)
   · exact .inr ⟨rfl, h'⟩
 
 /-- **A port of the path's diagram is free exactly when it is `a(X)` or `f(X)`.** -/
-theorem path_freePort_iff (p : RayPort pathDiagram.diagram.presentation.graph) :
+theorem path_freePort_iff (p : RayPort pathDiagram.graph) :
     FreePort pathDiagram p ↔
       (p.vertex = v0 ∧ p.position = 0) ∨ (p.vertex = v2 ∧ p.position = 1) := by
   constructor
@@ -394,12 +394,12 @@ theorem path_freePort_iff (p : RayPort pathDiagram.diagram.presentation.graph) :
 
 /-- The free port `a(X)`. -/
 noncomputable def portA :
-    {p : RayPort pathDiagram.diagram.presentation.graph // FreePort pathDiagram p} :=
+    {p : RayPort pathDiagram.graph // FreePort pathDiagram p} :=
   ⟨⟨v0, 0⟩, (path_freePort_iff _).mpr (.inl ⟨rfl, rfl⟩)⟩
 
 /-- The free port `f(X)`. -/
 noncomputable def portF :
-    {p : RayPort pathDiagram.diagram.presentation.graph // FreePort pathDiagram p} :=
+    {p : RayPort pathDiagram.graph // FreePort pathDiagram p} :=
   ⟨⟨v2, 1⟩, (path_freePort_iff _).mpr (.inr ⟨rfl, rfl⟩)⟩
 
 private theorem fin_two_cases (j : Fin 2) : j = 0 ∨ j = 1 := by
@@ -412,7 +412,7 @@ open Classical in
 /-- The free ports of the path's diagram, `a(X)` first. -/
 noncomputable def pathOrder :
     IndexBijection (Fin 2)
-      {p : RayPort pathDiagram.diagram.presentation.graph // FreePort pathDiagram p} where
+      {p : RayPort pathDiagram.graph // FreePort pathDiagram p} where
   forward j := if j.val = 0 then portA else portF
   backward p := if p.val.vertex = v0 then 0 else 1
   leftInv j := by
@@ -644,7 +644,7 @@ private theorem repeated_unselected_ray {i : Nat} (r : IndexedRay Ψ i)
   · exact .inr ⟨rfl, h'⟩
 
 /-- **A port of the diagram is free exactly when it is one of the two copies of `a(X)`.** -/
-theorem repeated_freePort_iff (p : RayPort repeatedDiagram.diagram.presentation.graph) :
+theorem repeated_freePort_iff (p : RayPort repeatedDiagram.graph) :
     FreePort repeatedDiagram p ↔
       (p.vertex = w0 ∧ p.position = 0) ∨ (p.vertex = w1 ∧ p.position = 1) := by
   constructor
@@ -673,12 +673,12 @@ theorem repeated_freePort_iff (p : RayPort repeatedDiagram.diagram.presentation.
 
 /-- The free port `a(X)` of the first star. -/
 noncomputable def portFirst :
-    {p : RayPort repeatedDiagram.diagram.presentation.graph // FreePort repeatedDiagram p} :=
+    {p : RayPort repeatedDiagram.graph // FreePort repeatedDiagram p} :=
   ⟨⟨w0, 0⟩, (repeated_freePort_iff _).mpr (.inl ⟨rfl, rfl⟩)⟩
 
 /-- The free port `a(X)` of the second star. -/
 noncomputable def portSecond :
-    {p : RayPort repeatedDiagram.diagram.presentation.graph // FreePort repeatedDiagram p} :=
+    {p : RayPort repeatedDiagram.graph // FreePort repeatedDiagram p} :=
   ⟨⟨w1, 1⟩, (repeated_freePort_iff _).mpr (.inr ⟨rfl, rfl⟩)⟩
 
 open Classical in
@@ -686,7 +686,7 @@ open Classical in
 rays have one value. -/
 noncomputable def repeatedOrder :
     IndexBijection (Fin 2)
-      {p : RayPort repeatedDiagram.diagram.presentation.graph // FreePort repeatedDiagram p} where
+      {p : RayPort repeatedDiagram.graph // FreePort repeatedDiagram p} where
   forward j := if j.val = 0 then portFirst else portSecond
   backward p := if p.val.vertex = w0 then 0 else 1
   leftInv j := by

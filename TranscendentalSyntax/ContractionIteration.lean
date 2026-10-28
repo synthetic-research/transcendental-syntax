@@ -95,11 +95,11 @@ theorem DiagramOver.contractEdge_objectiveLinks
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     (δ.contractEdge hi ho hc e₀ u).ObjectiveLinks := by
   intro e
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
   obtain ⟨pol, f, hf, left, right, hl, hr, hpl, hpr, ha, hb⟩ :=
     δ.substitutedEdgeSide_prefix ho e₀ u (indices.edge.forward e).val
   obtain ⟨left', hl', hpl'⟩ := Term.selectedPrefix_of_subst A
@@ -152,7 +152,7 @@ No new post-fusion proof obligation is supplied by the caller. -/
 theorem DiagramOver.ContractionDomain.contractEdge
     {δ : DiagramOver Ψ A}
     (h : δ.ContractionDomain)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     (δ.contractEdge
        h.rayInjective h.objectiveLinks h.correct e₀ u).ContractionDomain := by
@@ -172,16 +172,16 @@ theorem DiagramOver.contractEdge_edgeCount
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     (δ.contractEdge
-      hi ho hc e₀ u).diagram.presentation.graph.edgeCount =
-        δ.diagram.presentation.graph.edgeCount - 1 := by
+      hi ho hc e₀ u).graph.edgeCount =
+        δ.graph.edgeCount - 1 := by
   change
-    (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount =
-      δ.diagram.presentation.graph.edgeCount - 1
-  by_cases h : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀
+    (δ.graph.canonicalContractionFinIndex e₀).edgeCount =
+      δ.graph.edgeCount - 1
+  by_cases h : δ.graph.source e₀ =
+      δ.graph.target e₀
   · simp [FiniteMultigraph.canonicalContractionFinIndex, h]
   · simp [FiniteMultigraph.canonicalContractionFinIndex, h]
 
@@ -193,11 +193,11 @@ theorem DiagramOver.contractEdge_edgeCount_lt
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     (δ.contractEdge
-      hi ho hc e₀ u).diagram.presentation.graph.edgeCount <
-        δ.diagram.presentation.graph.edgeCount := by
+      hi ho hc e₀ u).graph.edgeCount <
+        δ.graph.edgeCount := by
   rw [δ.contractEdge_edgeCount hi ho hc e₀ u]
   exact Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) e₀.isLt) (by decide)
 

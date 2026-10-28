@@ -111,7 +111,7 @@ theorem DiagramOver.transport_principal_iff :
 /-- The term at a free port: its star's ray at that position, in the port's
 vertex scope. -/
 theorem DiagramOver.freeRayTerm_eq (δ : DiagramOver Ψ A)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     δ.freeRayTerm p = ScopedTerm.fromTerm p.val.vertex
       ((δ.raw.starAt (RawConstellation.PresentationEquiv.vertexOccurrence
         δ.diagram.presentation.map p.val.vertex)).2
@@ -139,7 +139,7 @@ private theorem starTerm_congr {Φ : RawConstellation σ} {g : FiniteMultigraph}
 /-- **A transported free ray is the original one, renamed** by its star's
 permutation. -/
 theorem DiagramOver.transport_freeRayTerm
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     (δ.transport e).freeRayTerm ((δ.transportFreePortBijection e).forward p) =
       ScopedTerm.renameLocal (e.vertexPermutation δ.diagram.presentation.map)
         (δ.freeRayTerm p) := by
@@ -158,7 +158,7 @@ theorem DiagramOver.transport_freeRayTerm
 original actualisation**, literally. -/
 theorem DiagramOver.PrincipalProblemSolution.transport_actualisation
     (u : δ.PrincipalProblemSolution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     (u.transport e).actualisation ((δ.transportFreePortBijection e).forward p) =
       u.actualisation p := by
   unfold DiagramOver.PrincipalProblemSolution.actualisation

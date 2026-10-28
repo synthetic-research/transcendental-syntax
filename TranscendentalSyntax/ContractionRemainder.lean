@@ -62,24 +62,24 @@ theorem DiagramOver.principal_oldEdgeSide_erasedProvenance
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     Term.underlying
       ((ScopedTerm.subst u.substitution
         (if side then
-          ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+          ScopedTerm.fromTerm (δ.graph.target e)
             (δ.diagram.presentation.map.edge e).right.value
          else
-          ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+          ScopedTerm.fromTerm (δ.graph.source e)
             (δ.diagram.presentation.map.edge e).left.value)).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) =
+            (ScopeCode.forFin δ.graph.vertexCount)) =
       (if side then
         ((δ.underlyingEquation e).substitute u.substitution).rhs
        else
         ((δ.underlyingEquation e).substitute u.substitution).lhs).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+          (ScopeCode.forFin δ.graph.vertexCount) := by
   have hplain := δ.selectedEdgePrincipal_plain e₀ u
   cases side with
   | false =>
@@ -120,11 +120,11 @@ theorem DiagramOver.principalContraction_erasedRemainder_iff
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀) :
-    (∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
-        Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
+    (indices : δ.graph.ContractionFinIndex e₀) :
+    (∃ μ : Fin δ.graph.vertexCount →
+        Nat → ScopedTerm σ (Fin δ.graph.vertexCount),
       ∀ e : Fin indices.edgeCount,
         ScopedEquation.Satisfied μ
           ((δ.underlyingEquation (indices.edge.forward e).val).substitute
@@ -145,11 +145,11 @@ theorem DiagramOver.principalContraction_erasedRemainder_solvable
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀) :
-    ∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
-        Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
+    (indices : δ.graph.ContractionFinIndex e₀) :
+    ∃ μ : Fin δ.graph.vertexCount →
+        Nat → ScopedTerm σ (Fin δ.graph.vertexCount),
       ∀ e : Fin indices.edgeCount,
         ScopedEquation.Satisfied μ
           ((δ.underlyingEquation (indices.edge.forward e).val).substitute
@@ -170,22 +170,22 @@ theorem DiagramOver.principalContraction_reifiedRemainder_solvable
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀) :
+    (indices : δ.graph.ContractionFinIndex e₀) :
     ∃ η : Nat → Term σ,
       ∀ e : Fin indices.edgeCount,
         Term.subst η
           ((((δ.underlyingEquation (indices.edge.forward e).val).substitute
             u.substitution).lhs).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) =
+            (ScopeCode.forFin δ.graph.vertexCount)) =
         Term.subst η
           ((((δ.underlyingEquation (indices.edge.forward e).val).substitute
             u.substitution).rhs).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) := by
+            (ScopeCode.forFin δ.graph.vertexCount)) := by
   obtain ⟨μ, hμ⟩ :=
     δ.principalContraction_erasedRemainder_solvable hc e₀ u indices
-  let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+  let code := ScopeCode.forFin δ.graph.vertexCount
   refine ⟨ScopedTerm.sourceSubstitution code μ, ?_⟩
   intro e
   have h := hμ e

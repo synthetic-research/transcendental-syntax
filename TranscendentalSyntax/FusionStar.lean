@@ -30,7 +30,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 each side of the selected edge. Equal ray terms at different indices
 remain different occurrences. -/
 abbrev DiagramOver.FusedStarPositions (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :=
+    (e₀ : Fin δ.graph.edgeCount) :=
   FusionRayPositions
     (δ.diagram.presentation.map.edge e₀).left.index
     (δ.diagram.presentation.map.edge e₀).right.index
@@ -39,22 +39,22 @@ abbrev DiagramOver.FusedStarPositions (δ : DiagramOver Ψ A)
 occurrence and ray index. Thus no source-star template is conflated
 with a fresh diagram occurrence. -/
 def DiagramOver.fusedStarOriginalPort (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    δ.FusedStarPositions e₀ → RayPort δ.diagram.presentation.graph
-  | .inl j => ⟨δ.diagram.presentation.graph.source e₀, j.val.val⟩
-  | .inr k => ⟨δ.diagram.presentation.graph.target e₀, k.val.val⟩
+    (e₀ : Fin δ.graph.edgeCount) :
+    δ.FusedStarPositions e₀ → RayPort δ.graph
+  | .inl j => ⟨δ.graph.source e₀, j.val.val⟩
+  | .inr k => ⟨δ.graph.target e₀, k.val.val⟩
 
 /-- An explicit predicate for the two local original-star inventories
 after deletion of precisely the selected ray index on each side. This
 uses actual finite ray bounds, rather than defining survivors as the
 image of our proposed fusion map. -/
 def DiagramOver.FusionLocalSurvivor (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : RayPort δ.diagram.presentation.graph) : Prop :=
-  (p.vertex = δ.diagram.presentation.graph.source e₀ ∧
+    (e₀ : Fin δ.graph.edgeCount)
+    (p : RayPort δ.graph) : Prop :=
+  (p.vertex = δ.graph.source e₀ ∧
     p.position < (δ.diagram.presentation.map.edge e₀).left.count ∧
     p.position ≠ (δ.diagram.presentation.map.edge e₀).left.index.val) ∨
-  (p.vertex = δ.diagram.presentation.graph.target e₀ ∧
+  (p.vertex = δ.graph.target e₀ ∧
     p.position < (δ.diagram.presentation.map.edge e₀).right.count ∧
     p.position ≠ (δ.diagram.presentation.map.edge e₀).right.index.val)
 
@@ -63,7 +63,7 @@ original pair of source stars. Neither ray contents nor their names
 are used to establish this positional fact. -/
 theorem DiagramOver.fusedStarOriginalPort_local
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (p : δ.FusedStarPositions e₀) :
     δ.FusionLocalSurvivor e₀ (δ.fusedStarOriginalPort e₀ p) := by
   cases p with
@@ -80,8 +80,8 @@ theorem DiagramOver.fusedStarOriginalPort_local
 position has a corresponding index in the new star family. -/
 theorem DiagramOver.localSurvivor_has_position
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : RayPort δ.diagram.presentation.graph)
+    (e₀ : Fin δ.graph.edgeCount)
+    (p : RayPort δ.graph)
     (hp : δ.FusionLocalSurvivor e₀ p) :
     ∃ q : δ.FusedStarPositions e₀,
       δ.fusedStarOriginalPort e₀ q = p := by
@@ -94,7 +94,7 @@ theorem DiagramOver.localSurvivor_has_position
     refine ⟨Sum.inl ⟨j, hj⟩, ?_⟩
     cases p with
     | mk v position =>
-        change v = δ.diagram.presentation.graph.source e₀ at hv
+        change v = δ.graph.source e₀ at hv
         cases hv
         rfl
   · let k : Fin (δ.diagram.presentation.map.edge e₀).right.count :=
@@ -105,7 +105,7 @@ theorem DiagramOver.localSurvivor_has_position
     refine ⟨Sum.inr ⟨k, hk⟩, ?_⟩
     cases p with
     | mk v position =>
-        change v = δ.diagram.presentation.graph.target e₀ at hv
+        change v = δ.graph.target e₀ at hv
         cases hv
         rfl
 
@@ -113,9 +113,9 @@ theorem DiagramOver.localSurvivor_has_position
 disjoint as **diagram ray occurrences**, not merely as ray terms. -/
 theorem DiagramOver.fusedStarOriginalPort_injective
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hne : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hne : δ.graph.source e₀ ≠
+      δ.graph.target e₀) :
     Function.Injective (δ.fusedStarOriginalPort e₀) := by
   intro x y hxy
   cases x with
@@ -148,10 +148,10 @@ is an exact index-level correspondence: the proof neither identifies
 duplicate terms nor assumes anything about a contracted graph. -/
 theorem DiagramOver.fusionLocalSurvivor_iff_unique_position
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hne : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀)
-    (p : RayPort δ.diagram.presentation.graph) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hne : δ.graph.source e₀ ≠
+      δ.graph.target e₀)
+    (p : RayPort δ.graph) :
     δ.FusionLocalSurvivor e₀ p ↔
       ∃ q : δ.FusedStarPositions e₀,
         δ.fusedStarOriginalPort e₀ q = p ∧
@@ -174,18 +174,18 @@ It contains every unconsumed indexed ray from the two incident stars,
 with all internal colours intact and the selected substitution applied.
 The terms retain distinct variable scopes for the original occurrences. -/
 def DiagramOver.fusedStarRay (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
     δ.FusedStarPositions e₀ →
-      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)
+      ScopedTerm σ (Fin δ.graph.vertexCount)
   | .inl j =>
       ScopedTerm.subst θ
-        (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e₀)
+        (ScopedTerm.fromTerm (δ.graph.source e₀)
           ((δ.diagram.presentation.map.edge e₀).left.star j.val))
   | .inr k =>
       ScopedTerm.subst θ
-        (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e₀)
+        (ScopedTerm.fromTerm (δ.graph.target e₀)
           ((δ.diagram.presentation.map.edge e₀).right.star k.val))
 
 end TranscendentalSyntax.SourceStellar

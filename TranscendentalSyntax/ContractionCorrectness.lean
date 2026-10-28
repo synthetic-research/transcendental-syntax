@@ -113,10 +113,10 @@ theorem DiagramOver.contractEdge_correct2022
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     (δ.contractEdge hi ho hc e₀ u).correct2022 := by
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
   obtain ⟨η, hη⟩ :=
     δ.principalContraction_reifiedRemainder_solvable hc e₀ u indices
   let root : Fin indices.vertexCount := indices.vertex.backward (.inr ())
@@ -125,7 +125,7 @@ theorem DiagramOver.contractEdge_correct2022
   let θ' : Fin indices.vertexCount → Nat →
       ScopedTerm σ (Fin indices.vertexCount) :=
     fun _ x => ScopedTerm.fromTerm root (η x)
-  let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+  let code := ScopeCode.forFin δ.graph.vertexCount
   let ψ : Fin indices.vertexCount → Nat →
       ScopedTerm σ (Fin indices.vertexCount) :=
     fun w x => ScopedTerm.subst θ'
@@ -191,11 +191,11 @@ theorem DiagramOver.contractEdge_edgeSide_instance
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount)
+    (e : Fin (δ.graph.canonicalContractionFinIndex e₀).edgeCount)
     (side : Bool) :
-    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+    let indices := δ.graph.canonicalContractionFinIndex e₀
     let Δ := δ.contractEdge hi ho hc e₀ u
     Term.subst (δ.contractionVertexInstance e₀ u.substitution (indices.vertex.forward
         (if side then indices.toFiniteMultigraph.target e

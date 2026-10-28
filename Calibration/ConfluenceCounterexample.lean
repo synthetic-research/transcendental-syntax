@@ -251,7 +251,7 @@ private theorem ray_shape {ε : DiagramOver (quotientOfRaw (Φ r₀ r₁)) S}
 /-- **When no two rays are dual, no diagram has an edge.** -/
 theorem no_edge (hS : ∀ i j, ¬ Dual S (base r₀ r₁ i) (base r₀ r₁ j))
     (ε : DiagramOver (quotientOfRaw (Φ r₀ r₁)) S)
-    (e : Fin ε.diagram.presentation.graph.edgeCount) : False := by
+    (e : Fin ε.graph.edgeCount) : False := by
   obtain ⟨ρ, hρ⟩ := (quotientOfRaw_eq_iff_renaming (Φ r₀ r₁) ε.raw).mp ε.identifies.symm
   have hd := (ε.diagram.presentation.map.edge e).dual
   rw [(ray_shape hρ (ε.diagram.presentation.map.edge e).left).2,
@@ -260,24 +260,25 @@ theorem no_edge (hS : ∀ i j, ¬ Dual S (base r₀ r₁ i) (base r₀ r₁ j))
 
 theorem edgeCount_eq_zero (hS : ∀ i j, ¬ Dual S (base r₀ r₁ i) (base r₀ r₁ j))
     (ε : DiagramOver (quotientOfRaw (Φ r₀ r₁)) S) :
-    ε.diagram.presentation.graph.edgeCount = 0 :=
+    ε.graph.edgeCount = 0 :=
   Nat.eq_zero_of_not_pos fun h => no_edge hS ε ⟨0, h⟩
 
 /-- **So it has exactly one vertex**, being connected. -/
 theorem vertexCount_eq_one (hS : ∀ i j, ¬ Dual S (base r₀ r₁ i) (base r₀ r₁ j))
     (ε : DiagramOver (quotientOfRaw (Φ r₀ r₁)) S) :
-    ε.diagram.presentation.graph.vertexCount = 1 := by
+    ε.graph.vertexCount = 1 := by
   obtain ⟨hpos, hwalk⟩ := ε.diagram.connected
-  have hall : ∀ u v : Fin ε.diagram.presentation.graph.vertexCount, u = v := by
+  have hall : ∀ u v : Fin ε.graph.vertexCount, u = v := by
     intro u v
     have w := hwalk u v
     induction w with
     | refl => rfl
     | step e _ _ _ => exact (no_edge hS ε e).elim
-  rcases Nat.lt_or_ge 1 ε.diagram.presentation.graph.vertexCount with h | h
+  rcases Nat.lt_or_ge 1 ε.graph.vertexCount with h | h
   · have h01 : (0 : Nat) = 1 := congrArg Fin.val (hall ⟨0, hpos⟩ ⟨1, h⟩)
     exact absurd h01 (by decide)
-  · omega
+  · have hpos : 0 < ε.graph.vertexCount := hpos
+    omega
 
 end OneColour
 
@@ -315,7 +316,7 @@ theorem single_correct (i : Nat) (hi : (Φ r₀ r₁ i).isSome) : (single S i hi
 
 private theorem vertex_eq (hS : ∀ i j, ¬ Dual S (base r₀ r₁ i) (base r₀ r₁ j))
     (ε : DiagramOver (quotientOfRaw (Φ r₀ r₁)) S)
-    (v w : Fin ε.diagram.presentation.graph.vertexCount) : v = w :=
+    (v w : Fin ε.graph.vertexCount) : v = w :=
   Fin.ext (by have h := vertexCount_eq_one hS ε; have hv := v.isLt; have hw := w.isLt; omega)
 
 /-- A one-vertex diagram labelled `i` is the one on `i`. -/
@@ -371,9 +372,9 @@ private noncomputable def label (hS : ∀ i j, ¬ Dual S (base r₀ r₁ i) (bas
     (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Φ r₀ r₁)) S) :
     (Φ r₀ r₁).Occurrence :=
   ⟨d.val.val.rep.diagram.presentation.map.vertex
-      ⟨0, by have := vertexCount_eq_one hS d.val.val.rep; omega⟩, by
+      ⟨0, by rw [vertexCount_eq_one hS d.val.val.rep]; decide⟩, by
     have h := d.val.val.rep.diagram.presentation.map.vertexDefined
-      ⟨0, by have := vertexCount_eq_one hS d.val.val.rep; omega⟩
+      ⟨0, by rw [vertexCount_eq_one hS d.val.val.rep]; decide⟩
     unfold Occurs at h
     rwa [isSome_raw] at h⟩
 
@@ -417,7 +418,7 @@ private theorem single_free (i : Nat) (hi : (Φ r₀ r₁ i).isSome) :
 
 /-- It is the only free port. -/
 private theorem single_port (i : Nat) (hi : (Φ r₀ r₁ i).isSome)
-    (p : {p : RayPort (single S i hi).diagram.presentation.graph // FreePort (single S i hi) p}) :
+    (p : {p : RayPort (single S i hi).graph // FreePort (single S i hi) p}) :
     p = ⟨⟨⟨0, Nat.zero_lt_one⟩, 0⟩, single_free i hi⟩ := by
   obtain ⟨⟨v, k⟩, hp⟩ := p
   have hk : k = 0 := position_eq_zero (singlePresented S i hi) ⟨v, k⟩ hp.1
@@ -841,16 +842,16 @@ variable {S : Bool → Nat → Prop}
 
 /-- **When no two rays are dual, as for one colour, no diagram has an edge.** -/
 theorem no_edge (hS : ∀ i j, ¬ Dual S (base i) (base j)) (ε : DiagramOver (quotientOfRaw Φ) S)
-    (e : Fin ε.diagram.presentation.graph.edgeCount) : False :=
+    (e : Fin ε.graph.edgeCount) : False :=
   TwoStars.no_edge (r₀ := rayA) (r₁ := rayB) hS ε e
 
 theorem edgeCount_eq_zero (hS : ∀ i j, ¬ Dual S (base i) (base j))
-    (ε : DiagramOver (quotientOfRaw Φ) S) : ε.diagram.presentation.graph.edgeCount = 0 :=
+    (ε : DiagramOver (quotientOfRaw Φ) S) : ε.graph.edgeCount = 0 :=
   TwoStars.edgeCount_eq_zero (r₀ := rayA) (r₁ := rayB) hS ε
 
 /-- **So it has exactly one vertex**, being connected. -/
 theorem vertexCount_eq_one (hS : ∀ i j, ¬ Dual S (base i) (base j))
-    (ε : DiagramOver (quotientOfRaw Φ) S) : ε.diagram.presentation.graph.vertexCount = 1 :=
+    (ε : DiagramOver (quotientOfRaw Φ) S) : ε.graph.vertexCount = 1 :=
   TwoStars.vertexCount_eq_one (r₀ := rayA) (r₁ := rayB) hS ε
 
 /-- The one-vertex diagram on the occurrence `i`, presented on `Φ`. -/

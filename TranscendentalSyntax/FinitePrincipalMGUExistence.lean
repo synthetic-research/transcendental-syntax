@@ -119,9 +119,9 @@ theorem DiagramOver.principalProblemSolution_exists_of_singleMGU
     (δ : DiagramOver Ψ A)
     (hc : δ.correct2022)
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
-      (Fin δ.diagram.presentation.graph.vertexCount)) :
+      (Fin δ.graph.vertexCount)) :
     Nonempty δ.PrincipalProblemSolution :=
   ScopedEquation.PrincipalFamilySolution.exists_fin_of_singleMGU
-    hMGU δ.diagram.presentation.graph.edgeCount δ.underlyingEquation hc
+    hMGU δ.graph.edgeCount δ.underlyingEquation hc
 
 end TranscendentalSyntax.SourceStellar

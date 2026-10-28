@@ -166,13 +166,13 @@ private theorem subst_fromTerm_rename {ι : Type} (ρ : ι → Nat → ScopedTer
 
 /-- The permutation chosen for an edge's link, when the links are renaming. -/
 private noncomputable def linkPermutation (δ : DiagramOver Ψ B)
-    (hlink : δ.raw.RenamingLinked B) (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (hlink : δ.raw.RenamingLinked B) (e : Fin δ.graph.edgeCount) :
     VariablePermutation :=
   Classical.choose (hlink (δ.diagram.presentation.map.edge e).left
     (δ.diagram.presentation.map.edge e).right (δ.diagram.presentation.map.edge e).dual)
 
 private theorem linkPermutation_spec (δ : DiagramOver Ψ B) (hlink : δ.raw.RenamingLinked B)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     Term.underlying (δ.diagram.presentation.map.edge e).right.value =
       Term.rename (linkPermutation δ hlink e).forward
         (Term.underlying (δ.diagram.presentation.map.edge e).left.value) :=
@@ -182,28 +182,28 @@ private theorem linkPermutation_spec (δ : DiagramOver Ψ B) (hlink : δ.raw.Ren
 /-- The scoped variables the links match: at each edge, a variable at its source
 vertex and its image under the link's permutation at its target vertex. -/
 private def linkRel (δ : DiagramOver Ψ B) (hlink : δ.raw.RenamingLinked B)
-    (a b : Fin δ.diagram.presentation.graph.vertexCount × Nat) : Prop :=
-  ∃ e x, a = (δ.diagram.presentation.graph.source e, x) ∧
-    b = (δ.diagram.presentation.graph.target e, (linkPermutation δ hlink e).forward x)
+    (a b : Fin δ.graph.vertexCount × Nat) : Prop :=
+  ∃ e x, a = (δ.graph.source e, x) ∧
+    b = (δ.graph.target e, (linkPermutation δ hlink e).forward x)
 
 /-- A chosen representative of a class of matched variables. -/
 private noncomputable def linkRep (δ : DiagramOver Ψ B) (hlink : δ.raw.RenamingLinked B)
-    (q : Quot (linkRel δ hlink)) : Fin δ.diagram.presentation.graph.vertexCount × Nat :=
+    (q : Quot (linkRel δ hlink)) : Fin δ.graph.vertexCount × Nat :=
   Classical.choose (Quot.exists_rep q)
 
 /-- **A solution that only identifies variables**: each scoped variable goes to
 the chosen representative of the variables the links match it with. -/
 noncomputable def DiagramOver.renamingSolution (δ : DiagramOver Ψ B)
     (hlink : δ.raw.RenamingLinked B) :
-    Fin δ.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+    Fin δ.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.graph.vertexCount) :=
   fun v x =>
     let a := linkRep δ hlink (Quot.mk _ (v, x))
     .var a.1 a.2
 
 /-- **It is variable-valued.** -/
 theorem DiagramOver.renamingSolution_var (δ : DiagramOver Ψ B) (hlink : δ.raw.RenamingLinked B)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) (x : Nat) :
+    (v : Fin δ.graph.vertexCount) (x : Nat) :
     ∃ w y, δ.renamingSolution hlink v x = .var w y :=
   ⟨_, _, rfl⟩
 
@@ -211,22 +211,22 @@ theorem DiagramOver.renamingSolution_var (δ : DiagramOver Ψ B) (hlink : δ.raw
 ray's colour-erased term into its target ray's, and the solution sends matched
 variables to one representative. -/
 theorem DiagramOver.renamingSolution_solves (δ : DiagramOver Ψ B)
-    (hlink : δ.raw.RenamingLinked B) (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (hlink : δ.raw.RenamingLinked B) (e : Fin δ.graph.edgeCount) :
     ScopedEquation.Satisfied (δ.renamingSolution hlink) (δ.underlyingEquation e) := by
   change ScopedTerm.subst (δ.renamingSolution hlink)
-      (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+      (ScopedTerm.fromTerm (δ.graph.source e)
         (Term.underlying (δ.diagram.presentation.map.edge e).left.value)) =
     ScopedTerm.subst (δ.renamingSolution hlink)
-      (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+      (ScopedTerm.fromTerm (δ.graph.target e)
         (Term.underlying (δ.diagram.presentation.map.edge e).right.value))
   rw [linkPermutation_spec δ hlink e]
   refine (subst_fromTerm_rename _ _ _ _ _ fun x => ?_).symm
-  have hq : (Quot.mk (linkRel δ hlink) (δ.diagram.presentation.graph.source e, x)) =
-      Quot.mk _ (δ.diagram.presentation.graph.target e, (linkPermutation δ hlink e).forward x) :=
+  have hq : (Quot.mk (linkRel δ hlink) (δ.graph.source e, x)) =
+      Quot.mk _ (δ.graph.target e, (linkPermutation δ hlink e).forward x) :=
     Quot.sound ⟨e, x, rfl, rfl⟩
-  change (let a := linkRep δ hlink (Quot.mk _ (δ.diagram.presentation.graph.target e,
+  change (let a := linkRep δ hlink (Quot.mk _ (δ.graph.target e,
       (linkPermutation δ hlink e).forward x)); ScopedTerm.var a.1 a.2) =
-    (let a := linkRep δ hlink (Quot.mk _ (δ.diagram.presentation.graph.source e, x));
+    (let a := linkRep δ hlink (Quot.mk _ (δ.graph.source e, x));
       ScopedTerm.var a.1 a.2)
   rw [hq]
 

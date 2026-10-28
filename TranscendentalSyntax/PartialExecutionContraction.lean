@@ -236,8 +236,8 @@ free-port bijection, and variables by `ScopeCode.forFinPermutation`
 def DiagramOverIsomorphism.outputVariantMap (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation) (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (u : δ.PrincipalProblemSolution) {n m : Nat}
-    (o : IndexBijection (Fin n) {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (o' : IndexBijection (Fin m) {q : RayPort ε.diagram.presentation.graph // FreePort ε q}) :
+    (o : IndexBijection (Fin n) {p : RayPort δ.graph // FreePort δ p})
+    (o' : IndexBijection (Fin m) {q : RayPort ε.graph // FreePort ε q}) :
     (outputRawStar o (ScopeCode.forFin _) u.actualisation).VariantMap
       (outputRawStar o' (ScopeCode.forFin _)
         (h.principalProblemSolution_transport ρ hraw u).actualisation) where
@@ -713,7 +713,7 @@ theorem exists_linkSolution :
       exact congrArg (fun r => ScopedTerm.subst P.solution.substitution (ScopedTerm.fromTerm a r))
         (freeRay_linkEnd h j b)
     let r := (linkEndRay j b).value
-    let c := ScopeCode.forFin P.diagram.diagram.presentation.graph.vertexCount
+    let c := ScopeCode.forFin P.diagram.graph.vertexCount
     let U := ScopedTerm.subst P.solution.substitution (ScopedTerm.fromTerm a (Term.underlying r))
     have hund : Term.underlying
         ((rayInjectiveExecutionRaw hMGU Φ B).rayAt _ (linkEndPos hMGU h j b)).value =

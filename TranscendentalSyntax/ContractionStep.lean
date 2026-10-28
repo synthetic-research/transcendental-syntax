@@ -35,7 +35,7 @@ The target is computed rather than postulated; semantic preservation
 is deliberately not a field. -/
 structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
   inDomain : δ.ContractionDomain
-  edge : Fin δ.diagram.presentation.graph.edgeCount
+  edge : Fin δ.graph.edgeCount
   unifier : ScopedEquation.PrincipalUnifier (δ.underlyingEquation edge)
 
 /-- The actual source-labelled, occurrence-sensitive residual over Φ+φ.
@@ -57,8 +57,8 @@ theorem DiagramOver.ContractionStep.target_inDomain
 even for repeated equation values or parallel links. -/
 theorem DiagramOver.ContractionStep.target_edgeCount
     {δ : DiagramOver Ψ A} (s : δ.ContractionStep) :
-    s.target.diagram.presentation.graph.edgeCount =
-      δ.diagram.presentation.graph.edgeCount - 1 :=
+    s.target.graph.edgeCount =
+      δ.graph.edgeCount - 1 :=
   δ.contractEdge_edgeCount
     s.inDomain.rayInjective s.inDomain.objectiveLinks s.inDomain.correct
     s.edge s.unifier
@@ -68,8 +68,8 @@ indexed edge count. This supports well-founded recursion for A3,
 but does not by itself prove actualisation or execution preservation. -/
 theorem DiagramOver.ContractionStep.target_edgeCount_lt
     {δ : DiagramOver Ψ A} (s : δ.ContractionStep) :
-    s.target.diagram.presentation.graph.edgeCount <
-      δ.diagram.presentation.graph.edgeCount :=
+    s.target.graph.edgeCount <
+      δ.graph.edgeCount :=
   δ.contractEdge_edgeCount_lt
     s.inDomain.rayInjective s.inDomain.objectiveLinks s.inDomain.correct
     s.edge s.unifier
@@ -79,8 +79,8 @@ not an equality of their actualised source terms. -/
 noncomputable def DiagramOver.ContractionStep.freePortBijection
     {δ : DiagramOver Ψ A} (s : δ.ContractionStep) :
     IndexBijection
-      {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
-      {q : RayPort s.target.diagram.presentation.graph //
+      {p : RayPort δ.graph // FreePort δ p}
+      {q : RayPort s.target.graph //
         FreePort s.target q} :=
   δ.contractEdgeFreePortBijection
     s.inDomain.rayInjective s.inDomain.objectiveLinks s.inDomain.correct
@@ -94,8 +94,8 @@ theorem DiagramOver.ContractionStep.exists_for_edge
     (δ : DiagramOver Ψ A)
     (h : δ.ContractionDomain)
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
-      (Fin δ.diagram.presentation.graph.vertexCount))
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+      (Fin δ.graph.vertexCount))
+    (e : Fin δ.graph.edgeCount) :
     ∃ s : δ.ContractionStep, s.edge = e := by
   obtain ⟨θ, hθ⟩ := h.correct
   obtain ⟨u⟩ := hMGU (δ.underlyingEquation e) ⟨θ, hθ e⟩
@@ -108,8 +108,8 @@ theorem DiagramOver.ContractionStep.exists_of_positive_edgeCount
     (δ : DiagramOver Ψ A)
     (h : δ.ContractionDomain)
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
-      (Fin δ.diagram.presentation.graph.vertexCount))
-    (hpos : 0 < δ.diagram.presentation.graph.edgeCount) :
+      (Fin δ.graph.vertexCount))
+    (hpos : 0 < δ.graph.edgeCount) :
     Nonempty δ.ContractionStep :=
   let ⟨s, _⟩ := DiagramOver.ContractionStep.exists_for_edge δ h hMGU ⟨0, hpos⟩
   ⟨s⟩

@@ -264,7 +264,7 @@ is a condition on the rays of this raw diagram, not on the rays or graph of a
 later step. -/
 def DiagramOver.ObjectiveLinks {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A) : Prop :=
-  ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+  ∀ e : Fin δ.graph.edgeCount,
     ∃ (pol : Bool) (f : Nat) (hf : σ.colourable f)
       (argsL argsR : Fin (σ.arity f) → Term σ),
       (δ.diagram.presentation.map.edge e).left.value =
@@ -449,7 +449,7 @@ theorem DiagramOver.underlyingEquation_is_plain
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     PlainScopedTerm (δ.underlyingEquation e).lhs ∧
       PlainScopedTerm (δ.underlyingEquation e).rhs := by
   constructor
@@ -481,11 +481,11 @@ theorem DiagramOver.selectedEdgePrincipal_plain
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
     ∀ v x, PlainScopedTerm (u.substitution v x) := by
   let P : Unit → ScopedEquation σ
-      (Fin δ.diagram.presentation.graph.vertexCount) :=
+      (Fin δ.graph.vertexCount) :=
     fun _ => δ.underlyingEquation e
   let pu : ScopedEquation.PrincipalFamilySolution P :=
     { substitution := u.substitution
@@ -662,20 +662,20 @@ theorem DiagramOver.principal_reified_prefix_stable
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (v : Fin δ.graph.vertexCount)
     (r : Term σ)
     (hr : PrefixSourceRay A r) :
     PrefixSourceRay A
       ((ScopedTerm.subst u.substitution
         (ScopedTerm.fromTerm v r)).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) := by
+          (ScopeCode.forFin δ.graph.vertexCount)) := by
   obtain ⟨pol, f, hf, args, hform, hargs, hp⟩ := hr
   subst r
   obtain ⟨args', hform', hplain⟩ :=
     ScopedTerm.reified_prefix_after_plain_subst
-      (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+      (ScopeCode.forFin δ.graph.vertexCount)
       u.substitution (δ.selectedEdgePrincipal_plain e₀ u)
       v pol f hf args hargs
   exact ⟨pol, f, hf, args', hform', hplain, hp⟩

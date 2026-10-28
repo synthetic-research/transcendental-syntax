@@ -587,7 +587,7 @@ theorem inDomain : δ.ContractionDomain :=
     objectiveLinks⟩
 
 /-- The query's `R`: vertex 3, position 1. -/
-def queryResult : RayPort δ.diagram.presentation.graph :=
+def queryResult : RayPort δ.graph :=
   ⟨(3 : Fin 4), 1⟩
 
 theorem queryResult_free : FreePort δ queryResult := by
@@ -596,7 +596,7 @@ theorem queryResult_free : FreePort δ queryResult := by
     rfl
   · rintro ⟨e, he⟩
     have hnot :
-        ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+        ∀ e : Fin δ.graph.edgeCount,
           δ.diagram.presentation.leftPort e ≠ queryResult ∧
           δ.diagram.presentation.rightPort e ≠ queryResult := by decide
     rcases he with h | h
@@ -604,7 +604,7 @@ theorem queryResult_free : FreePort δ queryResult := by
     · exact (hnot e).2 h
 
 /-- The query's `R` is the only free ray: every other ray carries a link. -/
-theorem freePort_eq_query (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+theorem freePort_eq_query (p : {p : RayPort δ.graph // FreePort δ p}) :
     p.val = queryResult := by
   obtain ⟨⟨v, j⟩, havail, hinc⟩ := p
   obtain ⟨r, hr⟩ := δ.rawRayAtAvailablePort ⟨v, j⟩ havail
@@ -612,7 +612,7 @@ theorem freePort_eq_query (p : {p : RayPort δ.diagram.presentation.graph // Fre
     have := r.index.isLt
     change r.index.val = j at hr
     omega
-  have used : ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+  have used : ∀ e : Fin δ.graph.edgeCount,
       δ.diagram.presentation.leftPort e = ⟨v, j⟩ ∨
         δ.diagram.presentation.rightPort e = ⟨v, j⟩ → False :=
     fun e h => hinc ⟨e, h⟩
@@ -654,7 +654,7 @@ private def resultWitness : δ.FreeRayWitness where
 /-- **Every principal actualisation is `[4]`**: its only ray, the query's `R`,
 is `4`. -/
 theorem principal_actualisation_eq_four (θ : δ.PrincipalProblemSolution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     θ.actualisation p = num 4 := by
   obtain rfl : p = ⟨queryResult, queryResult_free⟩ := Subtype.ext (freePort_eq_query p)
   exact (θ.actualisation_witness resultWitness).trans
@@ -670,7 +670,7 @@ theorem every_sequence_ends_at_four (θ : δ.PrincipalProblemSolution)
     {i : IndexBijection (⟨_, δ, inDomain, θ⟩ : ContractionStage σ C).FreePorts t.FreePorts}
     {n : Nat} (h : (⟨_, δ, inDomain, θ⟩ : ContractionStage σ C).Reaches t i n)
     (hz : t.edgeCount = 0) :
-    n = 3 ∧ t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
+    n = 3 ∧ t.diagram.graph.vertexCount = 1 ∧
       (∃ q : t.FreePorts, ∀ q' : t.FreePorts, q' = q) ∧
       ∀ q : t.FreePorts, t.diagram.freeRayTerm q = num 4 := by
   obtain ⟨hn, hv, ⟨μ, hμ⟩, -⟩ := h.actualisation_of_terminal hz
@@ -938,53 +938,53 @@ private def unifier₁ : ScopedEquation.PrincipalUnifier (δ.underlyingEquation 
 private def firstStep : δ.ContractionStep := ⟨inDomain, (0 : Fin 3), unifier₁⟩
 
 private noncomputable abbrev indices₁ :=
-  δ.diagram.presentation.graph.canonicalContractionFinIndex (0 : Fin 3)
+  δ.graph.canonicalContractionFinIndex (0 : Fin 3)
 
 /-- The diagram after Figure 14(b)'s step. -/
 private noncomputable abbrev Δ₁ := firstStep.target
 
-private def ruleOld : {v : Fin δ.diagram.presentation.graph.vertexCount //
-    v ≠ δ.diagram.presentation.graph.source (0 : Fin 3) ∧
-    v ≠ δ.diagram.presentation.graph.target (0 : Fin 3)} :=
+private def ruleOld : {v : Fin δ.graph.vertexCount //
+    v ≠ δ.graph.source (0 : Fin 3) ∧
+    v ≠ δ.graph.target (0 : Fin 3)} :=
   ⟨(2 : Fin 4), fun h => absurd (congrArg Fin.val h) (by decide),
     fun h => absurd (congrArg Fin.val h) (by decide)⟩
 
-private def queryOld : {v : Fin δ.diagram.presentation.graph.vertexCount //
-    v ≠ δ.diagram.presentation.graph.source (0 : Fin 3) ∧
-    v ≠ δ.diagram.presentation.graph.target (0 : Fin 3)} :=
+private def queryOld : {v : Fin δ.graph.vertexCount //
+    v ≠ δ.graph.source (0 : Fin 3) ∧
+    v ≠ δ.graph.target (0 : Fin 3)} :=
   ⟨(3 : Fin 4), fun h => absurd (congrArg Fin.val h) (by decide),
     fun h => absurd (congrArg Fin.val h) (by decide)⟩
 
 /-- The fused vertex `φ1,2`. -/
-private noncomputable abbrev root₁ : Fin Δ₁.diagram.presentation.graph.vertexCount :=
+private noncomputable abbrev root₁ : Fin Δ₁.graph.vertexCount :=
   indices₁.vertex.backward (.inr ())
 
 /-- The second rule `φ′2`, untouched. -/
-private noncomputable abbrev rule₁ : Fin Δ₁.diagram.presentation.graph.vertexCount :=
+private noncomputable abbrev rule₁ : Fin Δ₁.graph.vertexCount :=
   indices₁.vertex.backward (.inl ruleOld)
 
 /-- The query `φ3`, untouched. -/
-private noncomputable abbrev query₁ : Fin Δ₁.diagram.presentation.graph.vertexCount :=
+private noncomputable abbrev query₁ : Fin Δ₁.graph.vertexCount :=
   indices₁.vertex.backward (.inl queryOld)
 
-private def recursionOld : δ.diagram.presentation.graph.ContractedEdges (0 : Fin 3) :=
+private def recursionOld : δ.graph.ContractedEdges (0 : Fin 3) :=
   ⟨(1 : Fin 3), fun h => absurd (congrArg Fin.val h) (by decide)⟩
 
-private def queryEdgeOld : δ.diagram.presentation.graph.ContractedEdges (0 : Fin 3) :=
+private def queryEdgeOld : δ.graph.ContractedEdges (0 : Fin 3) :=
   ⟨(2 : Fin 3), fun h => absurd (congrArg Fin.val h) (by decide)⟩
 
 /-- The link `φ1,2` — `φ′2`. -/
-private noncomputable abbrev e₁ : Fin Δ₁.diagram.presentation.graph.edgeCount :=
+private noncomputable abbrev e₁ : Fin Δ₁.graph.edgeCount :=
   indices₁.edge.backward recursionOld
 
 /-- The link `φ′2` — `φ3`. -/
-private noncomputable abbrev e₂ : Fin Δ₁.diagram.presentation.graph.edgeCount :=
+private noncomputable abbrev e₂ : Fin Δ₁.graph.edgeCount :=
   indices₁.edge.backward queryEdgeOld
 
 /-- The fused star's one ray, `add(s(0), Y, s(Y))`, as a source term. -/
 private noncomputable abbrev fusedRay₁ : Term σ :=
   (ScopedTerm.subst θ₁ (ScopedTerm.fromTerm (1 : Fin 4) (Term.underlying (recursionStar 1)))).toSource
-    (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+    (ScopeCode.forFin δ.graph.vertexCount)
 
 private theorem equation_e₁ :
     (Δ₁.underlyingEquation e₁).lhs = ScopedTerm.fromTerm root₁ fusedRay₁ ∧
@@ -1016,7 +1016,7 @@ private theorem equation_e₂ :
       (Term.underlying (queryStar 0))
 
 /-- After the first step only the two kept links remain. -/
-private theorem edges₁ (e : Fin Δ₁.diagram.presentation.graph.edgeCount) : e = e₁ ∨ e = e₂ := by
+private theorem edges₁ (e : Fin Δ₁.graph.edgeCount) : e = e₁ ∨ e = e₂ := by
   have he := indices₁.edge.leftInv e
   rcases h : indices₁.edge.forward e with ⟨k, hk⟩
   have hk' : k.val = 1 ∨ k.val = 2 := by
@@ -1027,26 +1027,26 @@ private theorem edges₁ (e : Fin Δ₁.diagram.presentation.graph.edgeCount) : 
   rw [h] at he
   rcases hk' with h1 | h2
   · left
-    have hc : (⟨k, hk⟩ : δ.diagram.presentation.graph.ContractedEdges (0 : Fin 3)) =
+    have hc : (⟨k, hk⟩ : δ.graph.ContractedEdges (0 : Fin 3)) =
         recursionOld := Subtype.ext (Fin.ext h1)
     rw [hc] at he
     exact he.symm
   · right
-    have hc : (⟨k, hk⟩ : δ.diagram.presentation.graph.ContractedEdges (0 : Fin 3)) =
+    have hc : (⟨k, hk⟩ : δ.graph.ContractedEdges (0 : Fin 3)) =
         queryEdgeOld := Subtype.ext (Fin.ext h2)
     rw [hc] at he
     exact he.symm
 
 /-- What the first equation after the first step says, argument by argument. -/
-private theorem forced_e₁ (η : Fin Δ₁.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin Δ₁.diagram.presentation.graph.vertexCount))
+private theorem forced_e₁ (η : Fin Δ₁.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin Δ₁.graph.vertexCount))
     (h₁ : ScopedEquation.Satisfied η (Δ₁.underlyingEquation e₁)) :
     η rule₁ 0 = num 1 ∧ η root₁ 0 = η rule₁ 1 ∧ η rule₁ 2 = sS (η root₁ 0) := by
   unfold ScopedEquation.Satisfied at h₁
   rw [equation_e₁.1, equation_e₁.2] at h₁
   have a0 : sS (ScopedTerm.subst η (ScopedTerm.fromTerm root₁
-      ((num 0 : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)))) = η rule₁ 0 :=
+      ((num 0 : ScopedTerm σ (Fin δ.graph.vertexCount)).toSource
+        (ScopeCode.forFin δ.graph.vertexCount)))) = η rule₁ 0 :=
     component h₁ 0
   have a1 : η root₁ 0 = η rule₁ 1 := component h₁ 1
   have a2 : sS (η root₁ 0) = η rule₁ 2 := component h₁ 2
@@ -1054,8 +1054,8 @@ private theorem forced_e₁ (η : Fin Δ₁.diagram.presentation.graph.vertexCou
   exact ⟨a0.symm, a1, a2.symm⟩
 
 /-- What the second equation after the first step says, argument by argument. -/
-private theorem forced_e₂ (η : Fin Δ₁.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin Δ₁.diagram.presentation.graph.vertexCount))
+private theorem forced_e₂ (η : Fin Δ₁.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin Δ₁.graph.vertexCount))
     (h₂ : ScopedEquation.Satisfied η (Δ₁.underlyingEquation e₂)) :
     η rule₁ 1 = num 2 ∧ η query₁ 0 = sS (η rule₁ 2) := by
   unfold ScopedEquation.Satisfied at h₂
@@ -1068,8 +1068,8 @@ private theorem forced_e₂ (η : Fin Δ₁.diagram.presentation.graph.vertexCou
 
 /-- A principal solution after the first step: the fused star's `Y ↦ 2`, the
 second rule's `X ↦ 1`, `Y ↦ 2` and `Z ↦ 3`, and the query's `R ↦ 4`. -/
-private noncomputable def θΔ₁ (w : Fin Δ₁.diagram.presentation.graph.vertexCount) (x : Nat) :
-    ScopedTerm σ (Fin Δ₁.diagram.presentation.graph.vertexCount) :=
+private noncomputable def θΔ₁ (w : Fin Δ₁.graph.vertexCount) (x : Nat) :
+    ScopedTerm σ (Fin Δ₁.graph.vertexCount) :=
   match indices₁.vertex.forward w, x with
   | .inr _, 0 => num 2
   | .inl v, 0 => if v.val.val = 2 then num 1 else if v.val.val = 3 then num 4 else .var w 0
@@ -1103,9 +1103,9 @@ private theorem θΔ₁_query : θΔ₁ query₁ 0 = num 4 := by
   rfl
 
 /-- The untouched vertices are the second rule and the query. -/
-private theorem untouched₁ (v : {v : Fin δ.diagram.presentation.graph.vertexCount //
-    v ≠ δ.diagram.presentation.graph.source (0 : Fin 3) ∧
-    v ≠ δ.diagram.presentation.graph.target (0 : Fin 3)}) : v = ruleOld ∨ v = queryOld := by
+private theorem untouched₁ (v : {v : Fin δ.graph.vertexCount //
+    v ≠ δ.graph.source (0 : Fin 3) ∧
+    v ≠ δ.graph.target (0 : Fin 3)}) : v = ruleOld ∨ v = queryOld := by
   obtain ⟨v, hv0, hv1⟩ := v
   have h0 : v.val ≠ 0 := fun h => hv0 (Fin.ext h)
   have h1 : v.val ≠ 1 := fun h => hv1 (Fin.ext h)
@@ -1118,7 +1118,7 @@ private theorem untouched₁ (v : {v : Fin δ.diagram.presentation.graph.vertexC
 
 /-- Every vertex after the first step is the fused vertex, the second rule or
 the query. -/
-private theorem vertices₁ (w : Fin Δ₁.diagram.presentation.graph.vertexCount) :
+private theorem vertices₁ (w : Fin Δ₁.graph.vertexCount) :
     w = root₁ ∨ w = rule₁ ∨ w = query₁ := by
   have hw := indices₁.vertex.leftInv w
   rcases h : indices₁.vertex.forward w with v | u
@@ -1139,8 +1139,8 @@ private noncomputable def principal₁ : Δ₁.PrincipalProblemSolution where
       refine congrArg (ScopedTerm.app (.plain 0)) (funext fun j => ?_)
       rcases fin3_cases j with h | h | h <;> subst j
       · change sS (ScopedTerm.subst θΔ₁ (ScopedTerm.fromTerm root₁
-            ((num 0 : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)).toSource
-              (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)))) = θΔ₁ rule₁ 0
+            ((num 0 : ScopedTerm σ (Fin δ.graph.vertexCount)).toSource
+              (ScopeCode.forFin δ.graph.vertexCount)))) = θΔ₁ rule₁ 0
         rw [subst_fromTerm_toSource_num, θΔ₁_rule0]
         rfl
       · change θΔ₁ root₁ 0 = θΔ₁ rule₁ 1
@@ -1209,8 +1209,8 @@ private noncomputable def principal₁ : Δ₁.PrincipalProblemSolution where
 
 /-- Figure 14(c)'s unifier: the second rule's `X ↦ s(0)`, `Y ↦ Y` and
 `Z ↦ s(Y)`, with `Y` the fused star's. -/
-private noncomputable def θ₂ (w : Fin Δ₁.diagram.presentation.graph.vertexCount) (x : Nat) :
-    ScopedTerm σ (Fin Δ₁.diagram.presentation.graph.vertexCount) :=
+private noncomputable def θ₂ (w : Fin Δ₁.graph.vertexCount) (x : Nat) :
+    ScopedTerm σ (Fin Δ₁.graph.vertexCount) :=
   match indices₁.vertex.forward w, x with
   | .inl v, 0 => if v.val.val = 2 then num 1 else .var w 0
   | .inl v, 1 => if v.val.val = 2 then .var root₁ 0 else .var w 1
@@ -1218,7 +1218,7 @@ private noncomputable def θ₂ (w : Fin Δ₁.diagram.presentation.graph.vertex
   | _, x => .var w x
 
 /-- `θ₂` at a vertex named by its contraction tag. -/
-private theorem θ₂_tag (c : δ.diagram.presentation.graph.ContractedVertices (0 : Fin 3))
+private theorem θ₂_tag (c : δ.graph.ContractedVertices (0 : Fin 3))
     (x : Nat) :
     θ₂ (indices₁.vertex.backward c) x =
       match c, x with
@@ -1244,8 +1244,8 @@ private noncomputable def unifier₂ : ScopedEquation.PrincipalUnifier (Δ₁.un
     refine congrArg (ScopedTerm.app (.plain 0)) (funext fun j => ?_)
     rcases fin3_cases j with h | h | h <;> subst j
     · change sS (ScopedTerm.subst θ₂ (ScopedTerm.fromTerm root₁
-          ((num 0 : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)))) = θ₂ rule₁ 0
+          ((num 0 : ScopedTerm σ (Fin δ.graph.vertexCount)).toSource
+            (ScopeCode.forFin δ.graph.vertexCount)))) = θ₂ rule₁ 0
       rw [subst_fromTerm_toSource_num, θ₂_rule0]
       rfl
     · change θ₂ root₁ 0 = θ₂ rule₁ 1
@@ -1276,21 +1276,21 @@ private noncomputable def secondStep : Δ₁.ContractionStep :=
 
 /-- The kept links' ends after the first step. -/
 private theorem ends₁ :
-    Δ₁.diagram.presentation.graph.source e₁ = root₁ ∧
-      Δ₁.diagram.presentation.graph.target e₁ = rule₁ ∧
-      Δ₁.diagram.presentation.graph.source e₂ = rule₁ ∧
-      Δ₁.diagram.presentation.graph.target e₂ = query₁ :=
+    Δ₁.graph.source e₁ = root₁ ∧
+      Δ₁.graph.target e₁ = rule₁ ∧
+      Δ₁.graph.source e₂ = rule₁ ∧
+      Δ₁.graph.target e₂ = query₁ :=
   ⟨(indices₁.source_eq recursionOld).trans (congrArg indices₁.vertex.backward
-      (δ.diagram.presentation.graph.contractVertex_target (0 : Fin 3))),
+      (δ.graph.contractVertex_target (0 : Fin 3))),
     (indices₁.target_eq recursionOld).trans (congrArg indices₁.vertex.backward
-      (δ.diagram.presentation.graph.contractVertex_untouched (0 : Fin 3) ruleOld)),
+      (δ.graph.contractVertex_untouched (0 : Fin 3) ruleOld)),
     (indices₁.source_eq queryEdgeOld).trans (congrArg indices₁.vertex.backward
-      (δ.diagram.presentation.graph.contractVertex_untouched (0 : Fin 3) ruleOld)),
+      (δ.graph.contractVertex_untouched (0 : Fin 3) ruleOld)),
     (indices₁.target_eq queryEdgeOld).trans (congrArg indices₁.vertex.backward
-      (δ.diagram.presentation.graph.contractVertex_untouched (0 : Fin 3) queryOld))⟩
+      (δ.graph.contractVertex_untouched (0 : Fin 3) queryOld))⟩
 
 /-- Distinct contraction tags name distinct vertices. -/
-private theorem backward₁_ne {c d : δ.diagram.presentation.graph.ContractedVertices (0 : Fin 3)}
+private theorem backward₁_ne {c d : δ.graph.ContractedVertices (0 : Fin 3)}
     (h : c ≠ d) : indices₁.vertex.backward c ≠ indices₁.vertex.backward d := fun heq => h (by
   have := congrArg indices₁.vertex.forward heq
   rwa [indices₁.vertex.rightInv, indices₁.vertex.rightInv] at this)
@@ -1307,43 +1307,43 @@ private theorem e₂_ne_e₁ : e₂ ≠ e₁ := fun heq => by
   exact absurd (congrArg (fun e => e.val.val) this) (by decide)
 
 private noncomputable abbrev indices₂ :=
-  Δ₁.diagram.presentation.graph.canonicalContractionFinIndex e₁
+  Δ₁.graph.canonicalContractionFinIndex e₁
 
 /-- The diagram after Figure 14(c)'s step. -/
 private noncomputable abbrev Δ₂ := secondStep.target
 
-private noncomputable def queryUntouched : {w : Fin Δ₁.diagram.presentation.graph.vertexCount //
-    w ≠ Δ₁.diagram.presentation.graph.source e₁ ∧ w ≠ Δ₁.diagram.presentation.graph.target e₁} :=
+private noncomputable def queryUntouched : {w : Fin Δ₁.graph.vertexCount //
+    w ≠ Δ₁.graph.source e₁ ∧ w ≠ Δ₁.graph.target e₁} :=
   ⟨query₁, by rw [ends₁.1]; exact query_ne_root, by rw [ends₁.2.1]; exact query_ne_rule⟩
 
 /-- The fused vertex `φ1,2,2′`. -/
-private noncomputable abbrev root₂ : Fin Δ₂.diagram.presentation.graph.vertexCount :=
+private noncomputable abbrev root₂ : Fin Δ₂.graph.vertexCount :=
   indices₂.vertex.backward (.inr ())
 
 /-- The query, untouched. -/
-private noncomputable abbrev query₂ : Fin Δ₂.diagram.presentation.graph.vertexCount :=
+private noncomputable abbrev query₂ : Fin Δ₂.graph.vertexCount :=
   indices₂.vertex.backward (.inl queryUntouched)
 
-private noncomputable def queryLinkKept : Δ₁.diagram.presentation.graph.ContractedEdges e₁ :=
+private noncomputable def queryLinkKept : Δ₁.graph.ContractedEdges e₁ :=
   ⟨e₂, e₂_ne_e₁⟩
 
 /-- The last link, `φ1,2,2′` — `φ3`. -/
-private noncomputable abbrev e₃ : Fin Δ₂.diagram.presentation.graph.edgeCount :=
+private noncomputable abbrev e₃ : Fin Δ₂.graph.edgeCount :=
   indices₂.edge.backward queryLinkKept
 
 /-- The name the fused star's `Y` gets in the second step's reification. -/
 private noncomputable abbrev kY : Nat :=
-  (ScopeCode.forFin Δ₁.diagram.presentation.graph.vertexCount).encode root₁ 0
+  (ScopeCode.forFin Δ₁.graph.vertexCount).encode root₁ 0
 
 /-- The fused star's one ray after the second step, `add(s(s(0)), Y, s(s(Y)))`,
 as a source term. -/
 private noncomputable abbrev fusedRay₂ : Term σ :=
   (ScopedTerm.subst θ₂ (ScopedTerm.fromTerm rule₁ (Term.underlying (recursionStar 1)))).toSource
-    (ScopeCode.forFin Δ₁.diagram.presentation.graph.vertexCount)
+    (ScopeCode.forFin Δ₁.graph.vertexCount)
 
 /-- After the second step the last link remains, with Figure 14(c)'s equation
 `add(2, Y, s(s(Y))) = add(2, 2, R)`. -/
-private theorem equation_Δ₂ (e : Fin Δ₂.diagram.presentation.graph.edgeCount) :
+private theorem equation_Δ₂ (e : Fin Δ₂.graph.edgeCount) :
     (Δ₂.underlyingEquation e).lhs = ScopedTerm.fromTerm root₂ fusedRay₂ ∧
     (Δ₂.underlyingEquation e).rhs =
       ScopedTerm.fromTerm query₂ (Term.underlying (queryStar 0)) := by
@@ -1363,32 +1363,32 @@ private theorem equation_Δ₂ (e : Fin Δ₂.diagram.presentation.graph.edgeCou
       (Term.underlying (queryStar 0))
 
 /-- What the last equation says, argument by argument. -/
-private theorem forced₂ (η : Fin Δ₂.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin Δ₂.diagram.presentation.graph.vertexCount))
+private theorem forced₂ (η : Fin Δ₂.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin Δ₂.graph.vertexCount))
     (h : ScopedEquation.Satisfied η (Δ₂.underlyingEquation e₃)) :
     η root₂ kY = num 2 ∧ η query₂ 0 = sS (sS (η root₂ kY)) := by
   unfold ScopedEquation.Satisfied at h
   rw [(equation_Δ₂ e₃).1, (equation_Δ₂ e₃).2] at h
   have c1 : ScopedTerm.subst η (ScopedTerm.fromTerm root₂ ((θ₂ rule₁ 1).toSource
-      (ScopeCode.forFin Δ₁.diagram.presentation.graph.vertexCount))) =
+      (ScopeCode.forFin Δ₁.graph.vertexCount))) =
       ScopedTerm.subst η (ScopedTerm.fromTerm query₂ (Term.underlying two)) :=
     component h 1
   have c2 : sS (ScopedTerm.subst η (ScopedTerm.fromTerm root₂ ((θ₂ rule₁ 2).toSource
-      (ScopeCode.forFin Δ₁.diagram.presentation.graph.vertexCount)))) = η query₂ 0 :=
+      (ScopeCode.forFin Δ₁.graph.vertexCount)))) = η query₂ 0 :=
     component h 2
   rw [θ₂_rule1, scoped_two] at c1
   rw [θ₂_rule2] at c2
   exact ⟨c1, c2.symm⟩
 
 /-- Every vertex after the second step is the fused vertex or the query. -/
-private theorem vertices₂ (w : Fin Δ₂.diagram.presentation.graph.vertexCount) :
+private theorem vertices₂ (w : Fin Δ₂.graph.vertexCount) :
     w = root₂ ∨ w = query₂ := by
   have hw := indices₂.vertex.leftInv w
   rcases h : indices₂.vertex.forward w with ⟨v, hv0, hv1⟩ | u
   · rw [h] at hw
-    have hq : (⟨v, hv0, hv1⟩ : {w : Fin Δ₁.diagram.presentation.graph.vertexCount //
-        w ≠ Δ₁.diagram.presentation.graph.source e₁ ∧
-        w ≠ Δ₁.diagram.presentation.graph.target e₁}) = queryUntouched := by
+    have hq : (⟨v, hv0, hv1⟩ : {w : Fin Δ₁.graph.vertexCount //
+        w ≠ Δ₁.graph.source e₁ ∧
+        w ≠ Δ₁.graph.target e₁}) = queryUntouched := by
       apply Subtype.ext
       rcases vertices₁ v with h' | h' | h'
       · exact absurd (h'.trans ends₁.1.symm) hv0
@@ -1400,7 +1400,7 @@ private theorem vertices₂ (w : Fin Δ₂.diagram.presentation.graph.vertexCoun
     exact Or.inl hw.symm
 
 /-- After the second step only the last link remains. -/
-private theorem edges₂ (e : Fin Δ₂.diagram.presentation.graph.edgeCount) : e = e₃ := by
+private theorem edges₂ (e : Fin Δ₂.graph.edgeCount) : e = e₃ := by
   have he := indices₂.edge.leftInv e
   have hk : indices₂.edge.forward e = queryLinkKept := by
     apply Subtype.ext
@@ -1414,8 +1414,8 @@ private theorem edges₂ (e : Fin Δ₂.diagram.presentation.graph.edgeCount) : 
 
 /-- Figure 14(d)'s unifier: the fused star's `Y ↦ 2` and the query's `R ↦ 4`
 (Figure 14 prints `R ↦ 4`). -/
-private noncomputable def θ₃ (w : Fin Δ₂.diagram.presentation.graph.vertexCount) (x : Nat) :
-    ScopedTerm σ (Fin Δ₂.diagram.presentation.graph.vertexCount) :=
+private noncomputable def θ₃ (w : Fin Δ₂.graph.vertexCount) (x : Nat) :
+    ScopedTerm σ (Fin Δ₂.graph.vertexCount) :=
   match indices₂.vertex.forward w with
   | .inr _ => if x = kY then num 2 else .var w x
   | .inl _ => if x = 0 then num 4 else .var w x
@@ -1438,18 +1438,18 @@ private noncomputable def unifier₃ : ScopedEquation.PrincipalUnifier (Δ₂.un
     refine congrArg (ScopedTerm.app (.plain 0)) (funext fun j => ?_)
     rcases fin3_cases j with h | h | h <;> subst j
     · change sS (ScopedTerm.subst θ₃ (ScopedTerm.fromTerm root₂ ((θ₂ rule₁ 0).toSource
-          (ScopeCode.forFin Δ₁.diagram.presentation.graph.vertexCount)))) =
+          (ScopeCode.forFin Δ₁.graph.vertexCount)))) =
         ScopedTerm.subst θ₃ (ScopedTerm.fromTerm query₂ (Term.underlying two))
       rw [θ₂_rule0, subst_fromTerm_toSource_num, scoped_two]
       rfl
     · change ScopedTerm.subst θ₃ (ScopedTerm.fromTerm root₂ ((θ₂ rule₁ 1).toSource
-          (ScopeCode.forFin Δ₁.diagram.presentation.graph.vertexCount))) =
+          (ScopeCode.forFin Δ₁.graph.vertexCount))) =
         ScopedTerm.subst θ₃ (ScopedTerm.fromTerm query₂ (Term.underlying two))
       rw [θ₂_rule1, scoped_two]
       change θ₃ root₂ kY = num 2
       rw [θ₃_root, ite_eq_left rfl]
     · change sS (ScopedTerm.subst θ₃ (ScopedTerm.fromTerm root₂ ((θ₂ rule₁ 2).toSource
-          (ScopeCode.forFin Δ₁.diagram.presentation.graph.vertexCount)))) = θ₃ query₂ 0
+          (ScopeCode.forFin Δ₁.graph.vertexCount)))) = θ₃ query₂ 0
       rw [θ₂_rule2]
       change sS (sS (θ₃ root₂ kY)) = θ₃ query₂ 0
       rw [θ₃_root, θ₃_query, ite_eq_left rfl, ite_eq_left rfl]
@@ -1485,9 +1485,9 @@ private noncomputable def thirdStep : Δ₂.ContractionStep :=
   ⟨secondStep.target_inDomain, e₃, unifier₃⟩
 
 private theorem terminal_edgeCount :
-    thirdStep.target.diagram.presentation.graph.edgeCount = 0 := by
-  have h₁ : Δ₁.diagram.presentation.graph.edgeCount = 2 := firstStep.target_edgeCount
-  have h₂ : Δ₂.diagram.presentation.graph.edgeCount = 1 := by
+    thirdStep.target.graph.edgeCount = 0 := by
+  have h₁ : Δ₁.graph.edgeCount = 2 := firstStep.target_edgeCount
+  have h₂ : Δ₂.graph.edgeCount = 1 := by
     rw [secondStep.target_edgeCount, h₁]
   rw [thirdStep.target_edgeCount, h₂]
 
@@ -1522,7 +1522,7 @@ theorem figure14_run :
 its one free ray is `4` (`every_sequence_ends_at_four`). -/
 theorem figure14_ends_at_four :
     figure14ThirdMove.target.edgeCount = 0 ∧
-      figure14ThirdMove.target.diagram.diagram.presentation.graph.vertexCount = 1 ∧
+      figure14ThirdMove.target.diagram.graph.vertexCount = 1 ∧
       (∃ q : figure14ThirdMove.target.FreePorts, ∀ q', q' = q) ∧
       ∀ q : figure14ThirdMove.target.FreePorts,
         figure14ThirdMove.target.diagram.freeRayTerm q = num 4 :=
@@ -1677,7 +1677,7 @@ private theorem link_kind_of_dual {i a j b : Nat} (hl : RayKind i a) (hr : RayKi
 
 /-- Every link of every representative is of one of the six kinds. -/
 private theorem link_kind (ε : DiagramOver (quotientOfRaw Φ) C)
-    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    (e : Fin ε.graph.edgeCount) :
     LinkKind (ε.diagram.presentation.map.edge e).source
       (ε.diagram.presentation.map.edge e).left.index.val
       (ε.diagram.presentation.map.edge e).target
@@ -1701,19 +1701,19 @@ private def firstVal {n : Nat} (η : Fin n → Nat → ScopedTerm σ (Fin n))
 /-- **A link's equation equates the first arguments of its two rays.** -/
 private theorem link_first {ε : DiagramOver (quotientOfRaw Φ) C} {ρ : Nat → VariablePermutation}
     (hρ : renameRawConstellation ρ Φ = ε.raw)
-    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (η : Fin ε.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.graph.vertexCount))
+    (e : Fin ε.graph.edgeCount)
     (hη : ScopedEquation.Satisfied η (ε.underlyingEquation e)) :
-    firstVal η ρ (ε.diagram.presentation.graph.source e)
+    firstVal η ρ (ε.graph.source e)
         (ε.diagram.presentation.map.edge e).source
         (ε.diagram.presentation.map.edge e).left.index.val =
-      firstVal η ρ (ε.diagram.presentation.graph.target e)
+      firstVal η ρ (ε.graph.target e)
         (ε.diagram.presentation.map.edge e).target
         (ε.diagram.presentation.map.edge e).right.index.val := by
   let d := ε.diagram.presentation.map.edge e
-  let s := ε.diagram.presentation.graph.source e
-  let t := ε.diagram.presentation.graph.target e
+  let s := ε.graph.source e
+  let t := ε.graph.target e
   have hlv := (ray_cases hρ d.left).2
   have hrv := (ray_cases hρ d.right).2
   have h : ScopedTerm.subst η (ScopedTerm.fromTerm s (Term.underlying d.left.value)) =
@@ -1751,17 +1751,17 @@ private theorem link_first {ε : DiagramOver (quotientOfRaw Φ) C} {ρ : Nat →
 
 /-- A link's left port, from its ray's position. -/
 private theorem leftPort_eq {ε : DiagramOver (quotientOfRaw Φ) C}
-    {e : Fin ε.diagram.presentation.graph.edgeCount} {n : Nat}
+    {e : Fin ε.graph.edgeCount} {n : Nat}
     (h : (ε.diagram.presentation.map.edge e).left.index.val = n) :
-    ε.diagram.presentation.leftPort e = ⟨ε.diagram.presentation.graph.source e, n⟩ := by
+    ε.diagram.presentation.leftPort e = ⟨ε.graph.source e, n⟩ := by
   subst h
   rfl
 
 /-- A link's right port, from its ray's position. -/
 private theorem rightPort_eq {ε : DiagramOver (quotientOfRaw Φ) C}
-    {e : Fin ε.diagram.presentation.graph.edgeCount} {n : Nat}
+    {e : Fin ε.graph.edgeCount} {n : Nat}
     (h : (ε.diagram.presentation.map.edge e).right.index.val = n) :
-    ε.diagram.presentation.rightPort e = ⟨ε.diagram.presentation.graph.target e, n⟩ := by
+    ε.diagram.presentation.rightPort e = ⟨ε.graph.target e, n⟩ := by
   subst h
   rfl
 
@@ -1776,9 +1776,9 @@ argument: the fact's ray or a rule's `+add`, at a vertex `v`, to a rule's or the
 query's `−add`, at a vertex `w`. -/
 private theorem link_ends {ε : DiagramOver (quotientOfRaw Φ) C} {ρ : Nat → VariablePermutation}
     (hρ : renameRawConstellation ρ Φ = ε.raw)
-    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (η : Fin ε.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.graph.vertexCount))
+    (e : Fin ε.graph.edgeCount)
     (hη : ScopedEquation.Satisfied η (ε.underlyingEquation e)) :
     ∃ v w, (ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1) ∧
       (ε.diagram.presentation.map.vertex w = 1 ∨ ε.diagram.presentation.map.vertex w = 2) ∧
@@ -1832,7 +1832,7 @@ private theorem link_ends {ε : DiagramOver (quotientOfRaw Φ) C} {ρ : Nat → 
 
 /-- The two ports of a link. -/
 private theorem used_of_link {ε : DiagramOver (quotientOfRaw Φ) C}
-    {e : Fin ε.diagram.presentation.graph.edgeCount} {p q : RayPort ε.diagram.presentation.graph}
+    {e : Fin ε.graph.edgeCount} {p q : RayPort ε.graph}
     (h : SameUndirectedLink (ε.diagram.presentation.leftPort e)
       (ε.diagram.presentation.rightPort e) p q) :
     PortUsedBy ε p e ∧ PortUsedBy ε q e := by
@@ -1842,7 +1842,7 @@ private theorem used_of_link {ε : DiagramOver (quotientOfRaw Φ) C}
 
 /-- A port that a link uses is one of its two. -/
 private theorem port_of_used {ε : DiagramOver (quotientOfRaw Φ) C}
-    {e : Fin ε.diagram.presentation.graph.edgeCount} {p q r : RayPort ε.diagram.presentation.graph}
+    {e : Fin ε.graph.edgeCount} {p q r : RayPort ε.graph}
     (h : SameUndirectedLink (ε.diagram.presentation.leftPort e)
       (ε.diagram.presentation.rightPort e) p q)
     (hr : PortUsedBy ε r e) : r = p ∨ r = q := by
@@ -1876,7 +1876,7 @@ private theorem linkOver_ends {R : RawConstellation σ} {ρ : Nat → VariablePe
 private theorem port_used {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
     (hsat : RayInjectiveSaturated
       (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
-    (v : Fin ε.diagram.presentation.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ C)
+    (v : Fin ε.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ C)
     (hd : cond out d.source d.target = ε.diagram.presentation.map.vertex v) :
     PortIncident ε ⟨v, cond out d.left.index.val d.right.index.val⟩ := by
   obtain ⟨ρ, hρ⟩ := raw_renaming ε
@@ -1893,7 +1893,7 @@ rule's `+add` too. -/
 private theorem plus_used {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
     (hsat : RayInjectiveSaturated
       (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
-    (v : Fin ε.diagram.presentation.graph.vertexCount)
+    (v : Fin ε.graph.vertexCount)
     (hv : ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1) :
     PortIncident ε ⟨v, plusPos (ε.diagram.presentation.map.vertex v)⟩ := by
   rcases hv with hv | hv
@@ -1907,7 +1907,7 @@ query's a new rule's `+add`. -/
 private theorem minus_used {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
     (hsat : RayInjectiveSaturated
       (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
-    (w : Fin ε.diagram.presentation.graph.vertexCount)
+    (w : Fin ε.graph.vertexCount)
     (hw : ε.diagram.presentation.map.vertex w = 1 ∨ ε.diagram.presentation.map.vertex w = 2) :
     PortIncident ε ⟨w, 0⟩ := by
   rcases hw with hw | hw
@@ -1920,10 +1920,10 @@ private theorem succ_link {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramR
     (hsat : RayInjectiveSaturated
       (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
     {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
-    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (η : Fin ε.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.graph.vertexCount))
     (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e))
-    (v : Fin ε.diagram.presentation.graph.vertexCount)
+    (v : Fin ε.graph.vertexCount)
     (hv : ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1) :
     ∃ w, (ε.diagram.presentation.map.vertex w = 1 ∨ ε.diagram.presentation.map.vertex w = 2) ∧
       firstVal η ρ v (ε.diagram.presentation.map.vertex v)
@@ -1947,10 +1947,10 @@ private theorem pred_link {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramR
     (hsat : RayInjectiveSaturated
       (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
     {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
-    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (η : Fin ε.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.graph.vertexCount))
     (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e))
-    (w : Fin ε.diagram.presentation.graph.vertexCount)
+    (w : Fin ε.graph.vertexCount)
     (hw : ε.diagram.presentation.map.vertex w = 1 ∨ ε.diagram.presentation.map.vertex w = 2) :
     ∃ e v, (ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1) ∧
       SameUndirectedLink (ε.diagram.presentation.leftPort e) (ε.diagram.presentation.rightPort e)
@@ -1982,7 +1982,7 @@ private theorem occurs_iff (ε : DiagramOver (quotientOfRaw Φ) C) (i : Nat) :
 
 /-- Every vertex carries the fact, the rule or the query. -/
 private theorem label_cases (ε : DiagramOver (quotientOfRaw Φ) C)
-    (v : Fin ε.diagram.presentation.graph.vertexCount) :
+    (v : Fin ε.graph.vertexCount) :
     ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1 ∨
       ε.diagram.presentation.map.vertex v = 2 := by
   have hocc := (occurs_iff ε _).mp (ε.diagram.presentation.map.vertexDefined v)
@@ -2040,8 +2040,8 @@ private theorem exists_query {ε : DiagramOver (quotientOfRaw Φ) C} (hi : Diagr
     (hsat : RayInjectiveSaturated
       (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
     {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
-    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (η : Fin ε.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.graph.vertexCount))
     (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e)) :
     ∃ q, ε.diagram.presentation.map.vertex q = 2 := by
   refine Classical.byContradiction fun hnq => ?_
@@ -2056,13 +2056,13 @@ private theorem exists_query {ε : DiagramOver (quotientOfRaw Φ) C} (hi : Diagr
     exact ⟨w, hw1, by rw [← sDepth_sS]; exact congrArg sDepth hf.symm⟩
   have hn := ε.diagram.connected.1
   obtain ⟨r, hr⟩ : ∃ r, ε.diagram.presentation.map.vertex r = 1 := by
-    let u : Fin ε.diagram.presentation.graph.vertexCount := ⟨0, hn⟩
+    let u : Fin ε.graph.vertexCount := ⟨0, hn⟩
     rcases label_cases ε u with h | h | h
     · obtain ⟨w, hw, -⟩ := succ_link hi hsat hρ η hη u (Or.inl h)
       exact ⟨w, hw.resolve_right (hnq' w)⟩
     · exact ⟨u, h⟩
     · exact absurd h (hnq' u)
-  let f : Fin ε.diagram.presentation.graph.vertexCount → Nat := fun v =>
+  let f : Fin ε.graph.vertexCount → Nat := fun v =>
     if ε.diagram.presentation.map.vertex v = 1 then sDepth (η v ((ρ 1).forward 0)) + 1 else 0
   obtain ⟨m, hm⟩ := exists_max hn f
   have hfr := hm r
@@ -2078,13 +2078,13 @@ private theorem exists_query {ε : DiagramOver (quotientOfRaw Φ) C} (hi : Diagr
 Figure 11(b): the fact's ray to the first rule's `−add`, its `+add` to the
 second rule's `−add`, and that rule's `+add` to the query's `−add`. -/
 private structure Chain (ε : DiagramOver (quotientOfRaw Φ) C) where
-  fact : Fin ε.diagram.presentation.graph.vertexCount
-  first : Fin ε.diagram.presentation.graph.vertexCount
-  second : Fin ε.diagram.presentation.graph.vertexCount
-  query : Fin ε.diagram.presentation.graph.vertexCount
-  link₀ : Fin ε.diagram.presentation.graph.edgeCount
-  link₁ : Fin ε.diagram.presentation.graph.edgeCount
-  link₂ : Fin ε.diagram.presentation.graph.edgeCount
+  fact : Fin ε.graph.vertexCount
+  first : Fin ε.graph.vertexCount
+  second : Fin ε.graph.vertexCount
+  query : Fin ε.graph.vertexCount
+  link₀ : Fin ε.graph.edgeCount
+  link₁ : Fin ε.graph.edgeCount
+  link₂ : Fin ε.graph.edgeCount
   fact_label : ε.diagram.presentation.map.vertex fact = 0
   first_label : ε.diagram.presentation.map.vertex first = 1
   second_label : ε.diagram.presentation.map.vertex second = 1
@@ -2106,8 +2106,8 @@ private theorem chain_of_saturated_correct {ε : DiagramOver (quotientOfRaw Φ) 
     (hsat : RayInjectiveSaturated
       (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) C))
     {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
-    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (η : Fin ε.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.graph.vertexCount))
     (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e)) : Nonempty (Chain ε) := by
   obtain ⟨q, hq⟩ := exists_query hi hsat hρ η hη
   obtain ⟨l₂, r₂, hr₂, h₂, hf₂⟩ := pred_link hi hsat hρ η hη q (Or.inr hq)
@@ -2154,13 +2154,13 @@ private theorem chain_of_saturated_correct {ε : DiagramOver (quotientOfRaw Φ) 
 one of its links, since each port it could use there is already used. -/
 private theorem Chain.closed {ε : DiagramOver (quotientOfRaw Φ) C} (hi : DiagramRayInjective ε)
     {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
-    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (η : Fin ε.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.graph.vertexCount))
     (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e)) (c : Chain ε)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (x : Fin ε.diagram.presentation.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (x : Fin ε.graph.vertexCount)
     (hx : x = c.fact ∨ x = c.first ∨ x = c.second ∨ x = c.query)
-    (he : ε.diagram.presentation.graph.source e = x ∨ ε.diagram.presentation.graph.target e = x) :
+    (he : ε.graph.source e = x ∨ ε.graph.target e = x) :
     e = c.link₀ ∨ e = c.link₁ ∨ e = c.link₂ := by
   obtain ⟨v, w, hv, hw, hl, -⟩ := link_ends hρ η e (hη e)
   obtain ⟨n, hn⟩ : ∃ n, PortUsedBy ε ⟨x, n⟩ e := by
@@ -2197,19 +2197,19 @@ private theorem Chain.closed {ε : DiagramOver (quotientOfRaw Φ) C} (hi : Diagr
 
 /-- The labels at a link's two ends, added up. -/
 private theorem link_labels {ε : DiagramOver (quotientOfRaw Φ) C}
-    {e : Fin ε.diagram.presentation.graph.edgeCount}
-    {a b : Fin ε.diagram.presentation.graph.vertexCount} {i j : Nat}
+    {e : Fin ε.graph.edgeCount}
+    {a b : Fin ε.graph.vertexCount} {i j : Nat}
     (h : SameUndirectedLink (ε.diagram.presentation.leftPort e)
       (ε.diagram.presentation.rightPort e) ⟨a, i⟩ ⟨b, j⟩) :
-    ε.diagram.presentation.map.vertex (ε.diagram.presentation.graph.source e) +
-        ε.diagram.presentation.map.vertex (ε.diagram.presentation.graph.target e) =
+    ε.diagram.presentation.map.vertex (ε.graph.source e) +
+        ε.diagram.presentation.map.vertex (ε.graph.target e) =
       ε.diagram.presentation.map.vertex a + ε.diagram.presentation.map.vertex b := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have hs : ε.diagram.presentation.graph.source e = a := congrArg RayPort.vertex h1
-    have ht : ε.diagram.presentation.graph.target e = b := congrArg RayPort.vertex h2
+  · have hs : ε.graph.source e = a := congrArg RayPort.vertex h1
+    have ht : ε.graph.target e = b := congrArg RayPort.vertex h2
     rw [hs, ht]
-  · have hs : ε.diagram.presentation.graph.source e = b := congrArg RayPort.vertex h1
-    have ht : ε.diagram.presentation.graph.target e = a := congrArg RayPort.vertex h2
+  · have hs : ε.graph.source e = b := congrArg RayPort.vertex h1
+    have ht : ε.graph.target e = a := congrArg RayPort.vertex h2
     rw [hs, ht, Nat.add_comm]
 
 /-- Figure 11(b)'s diagram, embedded along the chain. -/
@@ -2237,8 +2237,8 @@ private def Chain.embedding {ε : DiagramOver (quotientOfRaw Φ) C} (c : Chain �
     injective := by
       intro t t' h
       have hsum := congrArg (fun e => ε.diagram.presentation.map.vertex
-        (ε.diagram.presentation.graph.source e) +
-          ε.diagram.presentation.map.vertex (ε.diagram.presentation.graph.target e)) h
+        (ε.graph.source e) +
+          ε.diagram.presentation.map.vertex (ε.graph.target e)) h
       have k₀ := link_labels c.link₀_ports
       have k₁ := link_labels c.link₁_ports
       have k₂ := link_labels c.link₂_ports
@@ -2306,9 +2306,9 @@ private theorem not_linkKind_R_right (i a : Nat) : ¬ LinkKind i a 2 1 := by
 source is an embedded vertex is embedded: a new one would use a free ray there,
 so the query's `R`, which no link uses. -/
 private theorem lift_left (ε : DiagramOver (quotientOfRaw Φ) C) (f : DiagramEmbedding δ ε)
-    (hi : DiagramRayInjective ε) (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hsrc : ε.diagram.presentation.graph.source e = f.vertex.forward v) :
+    (hi : DiagramRayInjective ε) (v : Fin δ.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hsrc : ε.graph.source e = f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
   refine Classical.byContradiction fun hnew => ?_
   have hp := new_left_edge_forces_free_port f hi v e hsrc (fun t h => hnew ⟨t, h⟩)
@@ -2326,9 +2326,9 @@ private theorem lift_left (ε : DiagramOver (quotientOfRaw Φ) C) (f : DiagramEm
 
 /-- The same for an edge whose target is an embedded vertex. -/
 private theorem lift_right (ε : DiagramOver (quotientOfRaw Φ) C) (f : DiagramEmbedding δ ε)
-    (hi : DiagramRayInjective ε) (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hdst : ε.diagram.presentation.graph.target e = f.vertex.forward v) :
+    (hi : DiagramRayInjective ε) (v : Fin δ.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hdst : ε.graph.target e = f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
   refine Classical.byContradiction fun hnew => ?_
   have hp := new_right_edge_forces_free_port f hi v e hdst (fun t h => hnew ⟨t, h⟩)

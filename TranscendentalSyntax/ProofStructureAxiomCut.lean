@@ -512,7 +512,7 @@ private theorem triple_unselected {i : Nat} (r : IndexedRay (triple k x y αu α
   · exact .inr ⟨rfl, h'⟩
 
 /-- **A port of the triple's diagram is free exactly when it is `α_u` or `α_v`.** -/
-theorem triple_freePort_iff (p : RayPort (tripleDiagram hxy hu hv).diagram.presentation.graph) :
+theorem triple_freePort_iff (p : RayPort (tripleDiagram hxy hu hv).graph) :
     FreePort (tripleDiagram hxy hu hv) p ↔
       (p.vertex = tripleV0 ∧ p.position = 0) ∨ (p.vertex = tripleV2 ∧ p.position = 1) := by
   constructor
@@ -543,13 +543,13 @@ theorem triple_freePort_iff (p : RayPort (tripleDiagram hxy hu hv).diagram.prese
 
 /-- The free port `α_u`. -/
 noncomputable def triplePortU :
-    {p : RayPort (tripleDiagram hxy hu hv).diagram.presentation.graph //
+    {p : RayPort (tripleDiagram hxy hu hv).graph //
       FreePort (tripleDiagram hxy hu hv) p} :=
   ⟨⟨tripleV0, 0⟩, (triple_freePort_iff hxy hu hv _).mpr (.inl ⟨rfl, rfl⟩)⟩
 
 /-- The free port `α_v`. -/
 noncomputable def triplePortV :
-    {p : RayPort (tripleDiagram hxy hu hv).diagram.presentation.graph //
+    {p : RayPort (tripleDiagram hxy hu hv).graph //
       FreePort (tripleDiagram hxy hu hv) p} :=
   ⟨⟨tripleV2, 1⟩, (triple_freePort_iff hxy hu hv _).mpr (.inr ⟨rfl, rfl⟩)⟩
 
@@ -563,7 +563,7 @@ open Classical in
 /-- The free ports of the triple's diagram, `α_u` first. -/
 noncomputable def tripleOrder :
     IndexBijection (Fin 2)
-      {p : RayPort (tripleDiagram hxy hu hv).diagram.presentation.graph //
+      {p : RayPort (tripleDiagram hxy hu hv).graph //
         FreePort (tripleDiagram hxy hu hv) p} where
   forward j := if j.val = 0 then triplePortU hxy hu hv else triplePortV hxy hu hv
   backward p := if p.val.vertex = tripleV0 then 0 else 1

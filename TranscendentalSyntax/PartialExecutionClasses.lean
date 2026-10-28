@@ -103,7 +103,7 @@ def DiagramOverIsomorphism.ofEq {Ψ : Constellation σ} {A : Bool → Nat → Pr
   h ▸ DiagramOverIsomorphism.refl δ
 
 theorem DiagramOverIsomorphism.ofEq_vertex {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ ε : DiagramOver Ψ A} (h : δ = ε) (v : Fin δ.diagram.presentation.graph.vertexCount) :
+    {δ ε : DiagramOver Ψ A} (h : δ = ε) (v : Fin δ.graph.vertexCount) :
     ((DiagramOverIsomorphism.ofEq h).vertex.forward v).val = v.val := by
   subst h
   rfl

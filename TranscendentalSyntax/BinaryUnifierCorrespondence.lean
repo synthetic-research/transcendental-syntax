@@ -60,8 +60,8 @@ theorem DiagramOver.principalProblemSolution_exists_certified
     (δ : DiagramOver Ψ A) (hc : δ.correct2022) :
     Nonempty δ.PrincipalProblemSolution := by
   classical
-  let code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount) :=
-    ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+  let code : ScopeCode (Fin δ.graph.vertexCount) :=
+    ScopeCode.forFin δ.graph.vertexCount
   exact δ.principalProblemSolution_exists_of_singleMGU hc
     (ScopedEquation.singleMGUExists_fromCertifiedBinary code)
 
@@ -77,7 +77,7 @@ with objective links: a step whose edge is the chosen one
 theorem DiagramOver.ContractionStep.exists_for_edge_certified
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A) (h : δ.ContractionDomain)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     ∃ s : δ.ContractionStep, s.edge = e :=
   DiagramOver.ContractionStep.exists_for_edge δ h
     (ScopedEquation.singleMGUExists_fin_certified _) e
@@ -98,7 +98,7 @@ theorem ContractionStage.contraction_reaches_actualisation_certified
     {A : Bool → Nat → Prop} (s : ContractionStage σ A) :
     ∃ (t : ContractionStage σ A) (i : IndexBijection s.FreePorts t.FreePorts),
       s.Reaches t i s.edgeCount ∧ t.edgeCount = 0 ∧
-      t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
+      t.diagram.graph.vertexCount = 1 ∧
       OutputEquivalentAlong i s.principal.actualisation t.diagram.freeRayTerm :=
   ContractionStage.contraction_reaches_actualisation
     ScopedEquation.singleMGUExists_fin_certified s

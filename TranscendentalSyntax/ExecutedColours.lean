@@ -81,7 +81,7 @@ variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 port, with the principal solution's terms, which are plain, substituted. -/
 theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_toSource
     {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (P : d.Presentation)
-    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p}) :
+    (p : {p : RayPort P.diagram.graph // FreePort P.diagram p}) :
     ∃ r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex),
       r.index.val = p.val.position ∧ ∃ μ : Nat → Term σ, (∀ x, PlainTerm (μ x)) ∧
         (P.output p).toSource (ScopeCode.forFin _) = Term.subst μ r.value :=
@@ -99,7 +99,7 @@ theorem rayInjectiveExecutionRaw_ray
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     {j : Nat} (r : IndexedRay (rayInjectiveExecutionRaw hMGU Φ A) j) :
     ∃ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) A, ∃ P : d.Presentation,
-      ∃ p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p},
+      ∃ p : {p : RayPort P.diagram.graph // FreePort P.diagram p},
       ∃ r' : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex),
         r'.index.val = p.val.position ∧
         ∃ ρ : VariablePermutation, ∃ μ : Nat → Term σ, (∀ x, PlainTerm (μ x)) ∧

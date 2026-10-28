@@ -36,10 +36,10 @@ def DiagramOver.PrincipalProblemSolution.ExternalPairRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
-    (p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (p q : {p : RayPort δ.graph // FreePort δ p})
     {W : Type}
     (a b : ScopedTerm σ W) : Prop :=
-  ∃ η : Fin δ.diagram.presentation.graph.vertexCount →
+  ∃ η : Fin δ.graph.vertexCount →
       Nat → ScopedTerm σ W,
     ScopedTerm.substAcross η (u.actualisation p) = a ∧
     ScopedTerm.substAcross η (u.actualisation q) = b
@@ -50,7 +50,7 @@ theorem DiagramOver.PrincipalProblemSolution.externalPairRealisable_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u v : δ.PrincipalProblemSolution)
-    (p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (p q : {p : RayPort δ.graph // FreePort δ p})
     {W : Type}
     (a b : ScopedTerm σ W) :
     u.ExternalPairRealisable p q a b ↔
@@ -68,8 +68,8 @@ theorem DiagramOver.PrincipalProblemSolution.externalPair_all_of_distinct_vars
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
-    (p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (v w : Fin δ.diagram.presentation.graph.vertexCount)
+    (p q : {p : RayPort δ.graph // FreePort δ p})
+    (v w : Fin δ.graph.vertexCount)
     (x y : Nat)
     (hp : u.actualisation p = ScopedTerm.var v x)
     (hq : u.actualisation q = ScopedTerm.var w y)
@@ -101,8 +101,8 @@ theorem DiagramOver.PrincipalProblemSolution.externalPair_shared_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
-    (p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (v : Fin δ.diagram.presentation.graph.vertexCount) (x : Nat)
+    (p q : {p : RayPort δ.graph // FreePort δ p})
+    (v : Fin δ.graph.vertexCount) (x : Nat)
     (hp : u.actualisation p = ScopedTerm.var v x)
     (hq : u.actualisation q = ScopedTerm.var v x)
     {W : Type} (a b : ScopedTerm σ W) :

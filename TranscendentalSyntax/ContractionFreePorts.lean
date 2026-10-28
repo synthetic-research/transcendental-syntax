@@ -53,26 +53,26 @@ This covers both loops and nonloops, and does not count duplicated
 raw ray VALUES as one occurrence. -/
 theorem DiagramOver.fusedFreeRay_subst
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
-      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
+    (p : {p : RayPort δ.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.graph.source e₀ ∨
+      p.val.vertex = δ.graph.target e₀) :
     ∃ j : Fin (δ.fusedRawStar e₀ θ).1,
       δ.canonicalPortDecode e₀ indices
         ⟨indices.vertex.backward (.inr ()), j.val⟩ = some p.val ∧
       (δ.fusedStarIndexedRay
         (δ.fusedRawStar e₀ θ) j).value =
         (ScopedTerm.subst θ (δ.freeRayTerm p)).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+          (ScopeCode.forFin δ.graph.vertexCount) := by
   classical
   simp only [DiagramOver.fusedStarIndexedRay_value]
-  by_cases hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀
+  by_cases hloop : δ.graph.source e₀ =
+      δ.graph.target e₀
   · have hvsource : p.val.vertex =
-        δ.diagram.presentation.graph.source e₀ := by
+        δ.graph.source e₀ := by
       rcases hv with h | h
       · exact h
       · exact h.trans hloop.symm
@@ -113,22 +113,22 @@ The only difference from the previous theorem is specializing the
 selected substitution to the given mathematical principal unifier. -/
 theorem DiagramOver.fusedFreeRay_selectedPrincipal
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
-      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
+    (p : {p : RayPort δ.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.graph.source e₀ ∨
+      p.val.vertex = δ.graph.target e₀) :
     ∃ j : Fin (δ.fusedRawStar e₀ u.substitution).1,
       δ.canonicalPortDecode e₀
-        (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
-        ⟨(δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+        (δ.graph.canonicalContractionFinIndex e₀)
+        ⟨(δ.graph.canonicalContractionFinIndex e₀).vertex.backward
           (.inr ()), j.val⟩ = some p.val ∧
       (δ.fusedStarIndexedRay
         (δ.fusedRawStar e₀ u.substitution) j).value =
         (ScopedTerm.subst u.substitution (δ.freeRayTerm p)).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+          (ScopeCode.forFin δ.graph.vertexCount) := by
   exact δ.fusedFreeRay_subst e₀
-    (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
+    (δ.graph.canonicalContractionFinIndex e₀)
     u.substitution p hv
 
 
@@ -161,15 +161,15 @@ theorem DiagramOver.contractEdge_endPort_decodes
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount)
+    (e : Fin (δ.graph.canonicalContractionFinIndex e₀).edgeCount)
     (side : Bool) :
-    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+    let indices := δ.graph.canonicalContractionFinIndex e₀
     let Δ := δ.contractEdge hi ho hc e₀ u
     δ.canonicalPortDecode e₀ indices (Δ.portAtEdgeSide e side) =
       some (δ.portAtEdgeSide (indices.edge.forward e).val side) := by
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
   have ht := δ.contractEdgeRay_port hi e₀ indices u.substitution e side
   cases side with
   | false =>
@@ -194,19 +194,19 @@ theorem DiagramOver.contractEdge_free_of_decodes
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (q : RayPort
-      (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph)
+      (δ.contractEdge hi ho hc e₀ u).graph)
     (hq : PortAvailable
       (δ.contractEdge hi ho hc e₀ u) q)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (p : {p : RayPort δ.graph // FreePort δ p})
     (hdecode : δ.canonicalPortDecode e₀
-      (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀) q =
+      (δ.graph.canonicalContractionFinIndex e₀) q =
         some p.val) :
     FreePort
       (δ.contractEdge hi ho hc e₀ u) q := by
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
   refine ⟨hq, ?_⟩
   rintro ⟨e, he⟩
@@ -239,12 +239,12 @@ theorem DiagramOver.contractEdge_fusedVertexLabel
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+    let indices := δ.graph.canonicalContractionFinIndex e₀
     let Δ := δ.contractEdge hi ho hc e₀ u
     Δ.diagram.presentation.map.vertex (indices.vertex.backward (.inr ())) = 0 := by
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
   change δ.shiftedContractionVertexLabel e₀
     (indices.vertex.forward (indices.vertex.backward (.inr ()))) = 0
   rw [indices.vertex.rightInv]
@@ -265,28 +265,28 @@ theorem DiagramOver.contractEdge_fusedFreeRay_is_free
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
-      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
-    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+    (p : {p : RayPort δ.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.graph.source e₀ ∨
+      p.val.vertex = δ.graph.target e₀) :
+    let indices := δ.graph.canonicalContractionFinIndex e₀
     let Δ := δ.contractEdge hi ho hc e₀ u
-    ∃ q : {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q},
+    ∃ q : {q : RayPort Δ.graph // FreePort Δ q},
       δ.canonicalPortDecode e₀ indices q.val = some p.val ∧
       ∃ r : IndexedRay (δ.withFusedStar
           (δ.fusedRawStar e₀ u.substitution)) 0,
         r.index.val = q.val.position ∧
         r.value = (ScopedTerm.subst u.substitution
           (δ.freeRayTerm p)).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+            (ScopeCode.forFin δ.graph.vertexCount) := by
   classical
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
   let fused := δ.fusedRawStar e₀ u.substitution
   obtain ⟨j, hdecode, hvalue⟩ :=
     δ.fusedFreeRay_selectedPrincipal e₀ u p hv
-  let q : RayPort Δ.diagram.presentation.graph :=
+  let q : RayPort Δ.graph :=
     ⟨indices.vertex.backward (.inr ()), j.val⟩
   have hlabel : Δ.diagram.presentation.map.vertex q.vertex = 0 :=
     δ.contractEdge_fusedVertexLabel hi ho hc e₀ u
@@ -343,14 +343,14 @@ theorem DiagramOver.contractEdge_untouchedFreeRay_is_free
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
-      p.val.vertex ≠ δ.diagram.presentation.graph.target e₀) :
-    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+    (p : {p : RayPort δ.graph // FreePort δ p})
+    (hv : p.val.vertex ≠ δ.graph.source e₀ ∧
+      p.val.vertex ≠ δ.graph.target e₀) :
+    let indices := δ.graph.canonicalContractionFinIndex e₀
     let Δ := δ.contractEdge hi ho hc e₀ u
-    ∃ q : {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q},
+    ∃ q : {q : RayPort Δ.graph // FreePort Δ q},
       δ.canonicalPortDecode e₀ indices q.val = some p.val ∧
       ∃ r : IndexedRay (δ.withFusedStar
           (δ.fusedRawStar e₀ u.substitution))
@@ -360,15 +360,15 @@ theorem DiagramOver.contractEdge_untouchedFreeRay_is_free
           (Classical.choose
             (δ.rawRayAtAvailablePort p.val p.property.1)).value := by
   classical
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
   let fused := δ.fusedRawStar e₀ u.substitution
-  let old : {v : Fin δ.diagram.presentation.graph.vertexCount //
-      v ≠ δ.diagram.presentation.graph.source e₀ ∧
-      v ≠ δ.diagram.presentation.graph.target e₀} :=
+  let old : {v : Fin δ.graph.vertexCount //
+      v ≠ δ.graph.source e₀ ∧
+      v ≠ δ.graph.target e₀} :=
     ⟨p.val.vertex, hv⟩
   let v := indices.vertex.backward (.inl old)
-  let q : RayPort Δ.diagram.presentation.graph := ⟨v, p.val.position⟩
+  let q : RayPort Δ.graph := ⟨v, p.val.position⟩
   have hlabel :
       Δ.diagram.presentation.map.vertex v =
         δ.diagram.presentation.map.vertex p.val.vertex + 1 := by
@@ -428,21 +428,21 @@ theorem DiagramOver.contractEdge_original_free_rays_survive
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
-    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
+    let indices := δ.graph.canonicalContractionFinIndex e₀
     let Δ := δ.contractEdge hi ho hc e₀ u
-    ∃ q : {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q},
+    ∃ q : {q : RayPort Δ.graph // FreePort Δ q},
       δ.canonicalPortDecode e₀ indices q.val = some p.val := by
-  by_cases h : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
-      p.val.vertex = δ.diagram.presentation.graph.target e₀
+  by_cases h : p.val.vertex = δ.graph.source e₀ ∨
+      p.val.vertex = δ.graph.target e₀
   · obtain ⟨q, hp, _⟩ :=
       δ.contractEdge_fusedFreeRay_is_free hi ho hc e₀ u p h
     exact ⟨q, hp⟩
   · have hv :
-        p.val.vertex ≠ δ.diagram.presentation.graph.source e₀ ∧
-        p.val.vertex ≠ δ.diagram.presentation.graph.target e₀ := by
+        p.val.vertex ≠ δ.graph.source e₀ ∧
+        p.val.vertex ≠ δ.graph.target e₀ := by
       constructor
       · intro hs
         exact h (Or.inl hs)
@@ -490,15 +490,15 @@ theorem DiagramOver.contractEdge_newFree_decodes_oldFree
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (q : {q : RayPort
-        (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph //
+        (δ.contractEdge hi ho hc e₀ u).graph //
       FreePort (δ.contractEdge hi ho hc e₀ u) q}) :
-    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-    ∃ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+    let indices := δ.graph.canonicalContractionFinIndex e₀
+    ∃ p : {p : RayPort δ.graph // FreePort δ p},
       δ.canonicalPortDecode e₀ indices q.val = some p.val := by
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
   obtain ⟨p, hpAvailable, hpDecode⟩ :=
     δ.contractEdge_available_decodes hi ho hc e₀ u
@@ -512,7 +512,7 @@ theorem DiagramOver.contractEdge_newFree_decodes_oldFree
       intro heq
       subst e
       exact hpSafe hused
-    let oldEdge : δ.diagram.presentation.graph.ContractedEdges e₀ :=
+    let oldEdge : δ.graph.ContractedEdges e₀ :=
       ⟨e, hne⟩
     let newEdge := indices.edge.backward oldEdge
     have hforward : indices.edge.forward newEdge = oldEdge :=
@@ -567,22 +567,22 @@ noncomputable def DiagramOver.contractEdgeFreePortBijection
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     IndexBijection
-      {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
+      {p : RayPort δ.graph // FreePort δ p}
       {q : RayPort
-         (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph //
+         (δ.contractEdge hi ho hc e₀ u).graph //
        FreePort (δ.contractEdge hi ho hc e₀ u) q} := by
   classical
   let Δ := δ.contractEdge hi ho hc e₀ u
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  let forward : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
-      {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q} :=
+  let indices := δ.graph.canonicalContractionFinIndex e₀
+  let forward : {p : RayPort δ.graph // FreePort δ p} →
+      {q : RayPort Δ.graph // FreePort Δ q} :=
     fun p => Classical.choose
       (δ.contractEdge_original_free_rays_survive hi ho hc e₀ u p)
-  let backward : {q : RayPort Δ.diagram.presentation.graph // FreePort Δ q} →
-      {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+  let backward : {q : RayPort Δ.graph // FreePort Δ q} →
+      {p : RayPort δ.graph // FreePort δ p} :=
     fun q => Classical.choose
       (δ.contractEdge_newFree_decodes_oldFree hi ho hc e₀ u q)
   exact {

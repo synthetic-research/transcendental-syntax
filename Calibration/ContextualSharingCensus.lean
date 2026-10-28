@@ -355,21 +355,21 @@ private theorem tests_not_dual (s s' : Term σ) (hs : s = minusP ∨ s = minusQ)
 /-- **Every link joins a centre's port `k` (0 for `+p`, 1 for `+q`) to port 0
 of a test labelled `k + 1`**, in one orientation or the other. -/
 private theorem link_ends (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    ∃ (u w : Fin δ.diagram.presentation.graph.vertexCount) (k : Nat), k < 2 ∧
+    (e : Fin δ.graph.edgeCount) :
+    ∃ (u w : Fin δ.graph.vertexCount) (k : Nat), k < 2 ∧
       δ.diagram.presentation.map.vertex u = 0 ∧
       δ.diagram.presentation.map.vertex w = k + 1 ∧
-      SameUndirectedLink (⟨u, k⟩ : RayPort δ.diagram.presentation.graph) ⟨w, 0⟩
+      SameUndirectedLink (⟨u, k⟩ : RayPort δ.graph) ⟨w, 0⟩
         (δ.diagram.presentation.leftPort e) (δ.diagram.presentation.rightPort e) := by
   let d := δ.diagram.presentation.map.edge e
   have hsrc : d.source = δ.diagram.presentation.map.vertex
-      (δ.diagram.presentation.graph.source e) := δ.diagram.presentation.map.preservesSource e
+      (δ.graph.source e) := δ.diagram.presentation.map.preservesSource e
   have htgt : d.target = δ.diagram.presentation.map.vertex
-      (δ.diagram.presentation.graph.target e) := δ.diagram.presentation.map.preservesTarget e
+      (δ.graph.target e) := δ.diagram.presentation.map.preservesTarget e
   have hl : δ.diagram.presentation.leftPort e =
-      ⟨δ.diagram.presentation.graph.source e, d.left.index.val⟩ := rfl
+      ⟨δ.graph.source e, d.left.index.val⟩ := rfl
   have hr : δ.diagram.presentation.rightPort e =
-      ⟨δ.diagram.presentation.graph.target e, d.right.index.val⟩ := rfl
+      ⟨δ.graph.target e, d.right.index.val⟩ := rfl
   have hdual := d.dual
   obtain ⟨ρ, hL⟩ := ray_renamed δ d.left
   obtain ⟨τ, hR⟩ := ray_renamed δ d.right
@@ -400,15 +400,15 @@ private theorem link_ends (δ : DiagramOver (quotientOfRaw (Φ share)) C)
 
 /-- `e` joins `x` and `y`, in either orientation. -/
 private def Joins (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
-    (x y : Fin δ.diagram.presentation.graph.vertexCount) : Prop :=
-  (δ.diagram.presentation.graph.source e = x ∧ δ.diagram.presentation.graph.target e = y) ∨
-    (δ.diagram.presentation.graph.source e = y ∧ δ.diagram.presentation.graph.target e = x)
+    (e : Fin δ.graph.edgeCount)
+    (x y : Fin δ.graph.vertexCount) : Prop :=
+  (δ.graph.source e = x ∧ δ.graph.target e = y) ∨
+    (δ.graph.source e = y ∧ δ.graph.target e = x)
 
 private theorem joins_of_link {δ : DiagramOver (quotientOfRaw (Φ share)) C}
-    {e : Fin δ.diagram.presentation.graph.edgeCount}
-    {u w : Fin δ.diagram.presentation.graph.vertexCount} {k : Nat}
-    (h : SameUndirectedLink (⟨u, k⟩ : RayPort δ.diagram.presentation.graph) ⟨w, 0⟩
+    {e : Fin δ.graph.edgeCount}
+    {u w : Fin δ.graph.vertexCount} {k : Nat}
+    (h : SameUndirectedLink (⟨u, k⟩ : RayPort δ.graph) ⟨w, 0⟩
       (δ.diagram.presentation.leftPort e) (δ.diagram.presentation.rightPort e)) :
     Joins δ e u w := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -416,9 +416,9 @@ private theorem joins_of_link {δ : DiagramOver (quotientOfRaw (Φ share)) C}
   · exact Or.inr ⟨(congrArg RayPort.vertex h2).symm, (congrArg RayPort.vertex h1).symm⟩
 
 private theorem used_of_link {δ : DiagramOver (quotientOfRaw (Φ share)) C}
-    {e : Fin δ.diagram.presentation.graph.edgeCount}
-    {u w : Fin δ.diagram.presentation.graph.vertexCount} {k : Nat}
-    (h : SameUndirectedLink (⟨u, k⟩ : RayPort δ.diagram.presentation.graph) ⟨w, 0⟩
+    {e : Fin δ.graph.edgeCount}
+    {u w : Fin δ.graph.vertexCount} {k : Nat}
+    (h : SameUndirectedLink (⟨u, k⟩ : RayPort δ.graph) ⟨w, 0⟩
       (δ.diagram.presentation.leftPort e) (δ.diagram.presentation.rightPort e)) :
     PortUsedBy δ ⟨u, k⟩ e ∧ PortUsedBy δ ⟨w, 0⟩ e := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -427,14 +427,14 @@ private theorem used_of_link {δ : DiagramOver (quotientOfRaw (Φ share)) C}
 
 /-- A link is the only link at its test end: a test has one ray. -/
 private theorem test_unique_link (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (hi : DiagramRayInjective δ) (w : Fin δ.diagram.presentation.graph.vertexCount)
+    (hi : DiagramRayInjective δ) (w : Fin δ.graph.vertexCount)
     (hw : δ.diagram.presentation.map.vertex w ≠ 0)
-    (e f : Fin δ.diagram.presentation.graph.edgeCount)
-    (he : δ.diagram.presentation.graph.source e = w ∨ δ.diagram.presentation.graph.target e = w)
-    (hf : δ.diagram.presentation.graph.source f = w ∨ δ.diagram.presentation.graph.target f = w) :
+    (e f : Fin δ.graph.edgeCount)
+    (he : δ.graph.source e = w ∨ δ.graph.target e = w)
+    (hf : δ.graph.source f = w ∨ δ.graph.target f = w) :
     e = f := by
-  have port0 : ∀ g : Fin δ.diagram.presentation.graph.edgeCount,
-      (δ.diagram.presentation.graph.source g = w ∨ δ.diagram.presentation.graph.target g = w) →
+  have port0 : ∀ g : Fin δ.graph.edgeCount,
+      (δ.graph.source g = w ∨ δ.graph.target g = w) →
       PortUsedBy δ ⟨w, 0⟩ g := by
     intro g hg
     obtain ⟨u, w', k, -, hu, -, hlink⟩ := link_ends δ g
@@ -451,9 +451,9 @@ private theorem test_unique_link (δ : DiagramOver (quotientOfRaw (Φ share)) C)
 
 /-- **With a centre `u`, every vertex is `u` or a test linked to `u`.** -/
 private theorem around_centre (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (hi : DiagramRayInjective δ) (u : Fin δ.diagram.presentation.graph.vertexCount)
+    (hi : DiagramRayInjective δ) (u : Fin δ.graph.vertexCount)
     (hu : δ.diagram.presentation.map.vertex u = 0)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) :
+    (v : Fin δ.graph.vertexCount) :
     v = u ∨ ∃ e, Joins δ e u v := by
   refine δ.diagram.connected.forall_of_closed (fun v => v = u ∨ ∃ e, Joins δ e u v) u
     (Or.inl rfl) (fun e => ?_) v
@@ -476,13 +476,13 @@ private theorem around_centre (δ : DiagramOver (quotientOfRaw (Φ share)) C)
         · exact hw''ne (hs' ▸ hs ▸ hc')
     · rintro (h' | ⟨e', hj'⟩)
       · exact hwne (h' ▸ hu)
-      · have hinc : δ.diagram.presentation.graph.source e' = w ∨
-            δ.diagram.presentation.graph.target e' = w := by
+      · have hinc : δ.graph.source e' = w ∨
+            δ.graph.target e' = w := by
           rcases hj' with ⟨-, ht⟩ | ⟨hs, -⟩
           · exact Or.inr ht
           · exact Or.inl hs
-        have hinc' : δ.diagram.presentation.graph.source e = w ∨
-            δ.diagram.presentation.graph.target e = w := by
+        have hinc' : δ.graph.source e = w ∨
+            δ.graph.target e = w := by
           rcases hj with ⟨-, ht⟩ | ⟨hs, -⟩
           · exact Or.inr ht
           · exact Or.inl hs
@@ -506,8 +506,8 @@ private theorem around_centre (δ : DiagramOver (quotientOfRaw (Φ share)) C)
 
 /-- An edge has one other end. -/
 private theorem joins_unique {δ : DiagramOver (quotientOfRaw (Φ share)) C}
-    {e : Fin δ.diagram.presentation.graph.edgeCount}
-    {u v w : Fin δ.diagram.presentation.graph.vertexCount}
+    {e : Fin δ.graph.edgeCount}
+    {u v w : Fin δ.graph.vertexCount}
     (hv : Joins δ e u v) (hw : Joins δ e u w) : v = w := by
   rcases hv with ⟨hs, ht⟩ | ⟨hs, ht⟩ <;> rcases hw with ⟨hs', ht'⟩ | ⟨hs', ht'⟩
   · exact ht.symm.trans ht'
@@ -518,9 +518,9 @@ private theorem joins_unique {δ : DiagramOver (quotientOfRaw (Φ share)) C}
 /-- A test linked to a centre `u` is labelled `k + 1`, where `k` is the port of
 `u` that the link uses. -/
 private theorem linked_to_centre (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    {u w : Fin δ.diagram.presentation.graph.vertexCount}
+    {u w : Fin δ.graph.vertexCount}
     (hu : δ.diagram.presentation.map.vertex u = 0)
-    {e : Fin δ.diagram.presentation.graph.edgeCount} (hj : Joins δ e u w) :
+    {e : Fin δ.graph.edgeCount} (hj : Joins δ e u w) :
     ∃ k, δ.diagram.presentation.map.vertex w = k + 1 ∧ PortUsedBy δ ⟨u, k⟩ e := by
   obtain ⟨c', w', k, -, hc', hw', hlink⟩ := link_ends δ e
   have hj' := joins_of_link hlink
@@ -539,7 +539,7 @@ private theorem linked_to_centre (δ : DiagramOver (quotientOfRaw (Φ share)) C)
 /-- **Labels determine vertices**: a ray-injective diagram has at most one
 centre, one `[−p(a)]` and one `[−q(b)]`. -/
 private theorem label_injective (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (hi : DiagramRayInjective δ) (v w : Fin δ.diagram.presentation.graph.vertexCount)
+    (hi : DiagramRayInjective δ) (v w : Fin δ.graph.vertexCount)
     (h : δ.diagram.presentation.map.vertex v = δ.diagram.presentation.map.vertex w) :
     v = w := by
   by_cases hc : ∃ u, δ.diagram.presentation.map.vertex u = 0
@@ -560,7 +560,7 @@ private theorem label_injective (δ : DiagramOver (quotientOfRaw (Φ share)) C)
       have hee := hi _ ev ew hused hused'
       subst hee
       exact joins_unique hjv hjw
-  · have hz : δ.diagram.presentation.graph.edgeCount = 0 := by
+  · have hz : δ.graph.edgeCount = 0 := by
       apply Nat.eq_zero_of_not_pos
       intro hpos
       obtain ⟨u, -, -, -, hu, -, -⟩ := link_ends δ ⟨0, hpos⟩
@@ -580,37 +580,37 @@ private theorem occurs_lt (δ : DiagramOver (quotientOfRaw (Φ share)) C) {i : N
 
 /-- Every label is 0, 1 or 2. -/
 private theorem label_lt (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) :
+    (v : Fin δ.graph.vertexCount) :
     δ.diagram.presentation.map.vertex v < 3 :=
   occurs_lt δ (δ.diagram.presentation.map.vertexDefined v)
 
 /-- The port of the centre end of a link: 0 for `p`, 1 for `q`. -/
 private def kind (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) : Nat :=
-  if δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e) = 0 then
+    (e : Fin δ.graph.edgeCount) : Nat :=
+  if δ.diagram.presentation.map.vertex (δ.graph.source e) = 0 then
     (δ.diagram.presentation.leftPort e).position
   else (δ.diagram.presentation.rightPort e).position
 
 private theorem kind_spec (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    ∃ u w : Fin δ.diagram.presentation.graph.vertexCount,
+    (e : Fin δ.graph.edgeCount) :
+    ∃ u w : Fin δ.graph.vertexCount,
       kind δ e < 2 ∧ δ.diagram.presentation.map.vertex u = 0 ∧
       δ.diagram.presentation.map.vertex w = kind δ e + 1 ∧
-      SameUndirectedLink (⟨u, kind δ e⟩ : RayPort δ.diagram.presentation.graph) ⟨w, 0⟩
+      SameUndirectedLink (⟨u, kind δ e⟩ : RayPort δ.graph) ⟨w, 0⟩
         (δ.diagram.presentation.leftPort e) (δ.diagram.presentation.rightPort e) := by
   obtain ⟨u, w, k, hk, hu, hw, hlink⟩ := link_ends δ e
   have hkind : kind δ e = k := by
     unfold kind
     rcases hlink with ⟨h1, -⟩ | ⟨h1, h2⟩
-    · have hs : δ.diagram.presentation.graph.source e = u := (congrArg RayPort.vertex h1).symm
+    · have hs : δ.graph.source e = u := (congrArg RayPort.vertex h1).symm
       rw [ite_eq_left (by rw [hs]; exact hu), ← h1]
-    · have hs : δ.diagram.presentation.graph.source e = w := (congrArg RayPort.vertex h2).symm
+    · have hs : δ.graph.source e = w := (congrArg RayPort.vertex h2).symm
       rw [ite_eq_right (by rw [hs, hw]; omega), ← h1]
   rw [hkind]
   exact ⟨u, w, hk, hu, hw, hlink⟩
 
 private theorem kind_lt (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) : kind δ e < 2 :=
+    (e : Fin δ.graph.edgeCount) : kind δ e < 2 :=
   let ⟨_, _, h, _⟩ := kind_spec δ e
   h
 
@@ -624,22 +624,22 @@ private theorem full_link (k : Fin 2) :
 
 /-- Each vertex goes to the full diagram's vertex with its label. -/
 private def fullVertex (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) : Fin 3 :=
+    (v : Fin δ.graph.vertexCount) : Fin 3 :=
   ⟨δ.diagram.presentation.map.vertex v, label_lt δ v⟩
 
 /-- Each link goes to the full diagram's link of its kind. -/
 private def fullEdge (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) : Fin 2 :=
+    (e : Fin δ.graph.edgeCount) : Fin 2 :=
   ⟨kind δ e, kind_lt δ e⟩
 
 private theorem fullEdge_link (δ : DiagramOver (quotientOfRaw (Φ share)) C)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     SameUndirectedLink
-      (mapPortBy (g := δ.diagram.presentation.graph)
-        (h := (full share).diagram.presentation.graph) (fullVertex δ)
+      (mapPortBy (g := δ.graph)
+        (h := (full share).graph) (fullVertex δ)
         (δ.diagram.presentation.leftPort e))
-      (mapPortBy (g := δ.diagram.presentation.graph)
-        (h := (full share).diagram.presentation.graph) (fullVertex δ)
+      (mapPortBy (g := δ.graph)
+        (h := (full share).graph) (fullVertex δ)
         (δ.diagram.presentation.rightPort e))
       ((full share).diagram.presentation.leftPort (fullEdge δ e))
       ((full share).diagram.presentation.rightPort (fullEdge δ e)) := by
@@ -688,7 +688,7 @@ private theorem embeds_in_full (δ : DiagramOver (quotientOfRaw (Φ share)) C)
 link**: each link is the one of its kind at the only centre. -/
 private theorem full_embedding_onto (ε : DiagramOver (quotientOfRaw (Φ share)) C)
     (hi : DiagramRayInjective ε) (f : DiagramEmbedding (full share) ε)
-    (e : Fin ε.diagram.presentation.graph.edgeCount) : ∃ t, f.edge.forward t = e := by
+    (e : Fin ε.graph.edgeCount) : ∃ t, f.edge.forward t = e := by
   obtain ⟨u, w, hk, hu, -, hlink⟩ := kind_spec ε e
   let t : Fin 2 := ⟨kind ε e, hk⟩
   refine ⟨t, ?_⟩
@@ -795,8 +795,8 @@ theorem full_not_correct_shared : ¬ (full true).correct2022 := by
 
 /-- `X := a` and `Y := b`, and every other variable fixed. -/
 private def independentSubstitution :
-    Fin (full false).diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (full false).diagram.presentation.graph.vertexCount) := fun v x =>
+    Fin (full false).graph.vertexCount → Nat →
+      ScopedTerm σ (Fin (full false).graph.vertexCount) := fun v x =>
   if v.val = 0 ∧ x = 0 then ca else if v.val = 0 ∧ x = 1 then cb else .var v x
 
 /-- **With independent variables, the full diagram has a principal solution**:
@@ -848,7 +848,7 @@ theorem c_free (share : Bool) : FreePort (full share) ⟨(0 : Fin 3), 2⟩ := by
       (have := congrArg RayPort.position he; cases share <;> exact absurd this (by decide))
 
 /-- **`c` is the only free ray** of the full diagram. -/
-theorem only_free (share : Bool) (p : RayPort (full share).diagram.presentation.graph)
+theorem only_free (share : Bool) (p : RayPort (full share).graph)
     (hp : FreePort (full share) p) : p = ⟨(0 : Fin 3), 2⟩ := by
   obtain ⟨⟨s, hs, hlt⟩, hnot⟩ := hp
   rcases p with ⟨v, k⟩
@@ -890,7 +890,7 @@ private def freeC (share : Bool) : (full share).FreeRayWitness where
 
 /-- **Every principal solution actualises the free ray to `c`**: it is ground. -/
 theorem actualisation_c (θ : (full false).PrincipalProblemSolution)
-    (p : {p : RayPort (full false).diagram.presentation.graph // FreePort (full false) p}) :
+    (p : {p : RayPort (full false).graph // FreePort (full false) p}) :
     θ.actualisation p = cc := by
   have hp : p = ⟨(freeC false).port, (freeC false).free⟩ := Subtype.ext (only_free false p.val p.property)
   rw [hp, θ.actualisation_witness (freeC false)]

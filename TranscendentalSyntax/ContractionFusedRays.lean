@@ -78,15 +78,15 @@ edge, which becomes a graph self-loop after fusion. -/
 theorem DiagramOver.retainedEndpoint_is_nonloopSurvivor
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (_hne : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀)
-    (e : δ.diagram.presentation.graph.ContractedEdges e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (_hne : δ.graph.source e₀ ≠
+      δ.graph.target e₀)
+    (e : δ.graph.ContractedEdges e₀)
     (side : Bool)
     (hv : (δ.portAtEdgeSide e.val side).vertex =
-        δ.diagram.presentation.graph.source e₀ ∨
+        δ.graph.source e₀ ∨
       (δ.portAtEdgeSide e.val side).vertex =
-        δ.diagram.presentation.graph.target e₀) :
+        δ.graph.target e₀) :
     δ.FusionLocalSurvivor e₀ (δ.portAtEdgeSide e.val side) := by
   let p := δ.portAtEdgeSide e.val side
   have ha : PortAvailable δ p := δ.edgeSide_portAvailable e.val side
@@ -113,13 +113,13 @@ canonical single-star fused inventory. -/
 theorem DiagramOver.retainedEndpoint_is_loopSurvivor
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (e : δ.diagram.presentation.graph.ContractedEdges e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (e : δ.graph.ContractedEdges e₀)
     (side : Bool)
     (hv : (δ.portAtEdgeSide e.val side).vertex =
-      δ.diagram.presentation.graph.source e₀) :
+      δ.graph.source e₀) :
     δ.LoopLocalSurvivor e₀ hloop
       (δ.portAtEdgeSide e.val side) := by
   let p := δ.portAtEdgeSide e.val side
@@ -133,7 +133,7 @@ theorem DiagramOver.retainedEndpoint_is_loopSurvivor
     exact hn (Or.inl hp.symm)
   · intro heq
     have htarget : p.vertex =
-        δ.diagram.presentation.graph.target e₀ := hv.trans hloop
+        δ.graph.target e₀ := hv.trans hloop
     have hp : p = δ.diagram.presentation.rightPort e₀ :=
       rayPort_eq_parts p (δ.diagram.presentation.rightPort e₀)
         htarget heq

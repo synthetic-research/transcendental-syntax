@@ -201,23 +201,23 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- The traversal of the dependency graph that a traversal of a diagram's edge
 maps to. -/
 private def imageDart (δ : DiagramOver Ψ A)
-    (d : Fin δ.diagram.presentation.graph.edgeCount × Bool) :
+    (d : Fin δ.graph.edgeCount × Bool) :
     DependencyDart δ.raw A :=
   ⟨δ.diagram.presentation.map.edge d.1, d.2⟩
 
 private theorem imageDart_tail (δ : DiagramOver Ψ A)
-    (d : Fin δ.diagram.presentation.graph.edgeCount × Bool) :
+    (d : Fin δ.graph.edgeCount × Bool) :
     (imageDart δ d).tail =
-      δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.dartTail d) := by
+      δ.diagram.presentation.map.vertex (δ.graph.dartTail d) := by
   rcases d with ⟨e, b⟩
   cases b
   · exact δ.diagram.presentation.map.preservesSource e
   · exact δ.diagram.presentation.map.preservesTarget e
 
 private theorem imageDart_head (δ : DiagramOver Ψ A)
-    (d : Fin δ.diagram.presentation.graph.edgeCount × Bool) :
+    (d : Fin δ.graph.edgeCount × Bool) :
     (imageDart δ d).head =
-      δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.dartHead d) := by
+      δ.diagram.presentation.map.vertex (δ.graph.dartHead d) := by
   rcases d with ⟨e, b⟩
   cases b
   · exact δ.diagram.presentation.map.preservesTarget e
@@ -226,18 +226,18 @@ private theorem imageDart_head (δ : DiagramOver Ψ A)
 /-- The edge end a traversal leaves by is the port of its tail at the ray it
 leaves by. -/
 private theorem portAtEdgeSide_tail (δ : DiagramOver Ψ A)
-    (d : Fin δ.diagram.presentation.graph.edgeCount × Bool) :
+    (d : Fin δ.graph.edgeCount × Bool) :
     δ.portAtEdgeSide d.1 d.2 =
-      ⟨δ.diagram.presentation.graph.dartTail d, (imageDart δ d).tailPosition⟩ := by
+      ⟨δ.graph.dartTail d, (imageDart δ d).tailPosition⟩ := by
   rcases d with ⟨e, b⟩
   cases b <;> rfl
 
 /-- The edge end a traversal arrives by is the port of its head at the ray it
 arrives by. -/
 private theorem portAtEdgeSide_head (δ : DiagramOver Ψ A)
-    (d : Fin δ.diagram.presentation.graph.edgeCount × Bool) :
+    (d : Fin δ.graph.edgeCount × Bool) :
     δ.portAtEdgeSide d.1 (!d.2) =
-      ⟨δ.diagram.presentation.graph.dartHead d, (imageDart δ d).headPosition⟩ := by
+      ⟨δ.graph.dartHead d, (imageDart δ d).headPosition⟩ := by
   rcases d with ⟨e, b⟩
   cases b <;> rfl
 
@@ -245,9 +245,9 @@ private theorem portAtEdgeSide_head (δ : DiagramOver Ψ A)
 back leaves by a different ray from the one its predecessor arrived by, so its
 image does not traverse back its predecessor's image. -/
 private theorem imageDart_forward (δ : DiagramOver Ψ A) (hinc : δ.IncidencePortInjective)
-    {d d' : Fin δ.diagram.presentation.graph.edgeCount × Bool}
-    (chain : δ.diagram.presentation.graph.dartTail d' =
-      δ.diagram.presentation.graph.dartHead d)
+    {d d' : Fin δ.graph.edgeCount × Bool}
+    (chain : δ.graph.dartTail d' =
+      δ.graph.dartHead d)
     (forward : d' ≠ (d.1, !d.2)) :
     ¬ (imageDart δ d).Reverses (imageDart δ d') := by
   rintro ⟨-, hpos, -, -⟩
@@ -260,10 +260,10 @@ private theorem imageDart_forward (δ : DiagramOver Ψ A) (hinc : δ.IncidencePo
 non-backtracking walk in the dependency graph, from the image of its first traversal
 to a traversal that reaches the image of its end. -/
 private theorem imageDart_walk (δ : DiagramOver Ψ A) (hinc : δ.IncidencePortInjective) :
-    ∀ {u v : Fin δ.diagram.presentation.graph.vertexCount}
-      (d : Fin δ.diagram.presentation.graph.edgeCount × Bool)
-      (ds : List (Fin δ.diagram.presentation.graph.edgeCount × Bool)),
-      δ.diagram.presentation.graph.NonBacktracking u v (d :: ds) →
+    ∀ {u v : Fin δ.graph.vertexCount}
+      (d : Fin δ.graph.edgeCount × Bool)
+      (ds : List (Fin δ.graph.edgeCount × Bool)),
+      δ.graph.NonBacktracking u v (d :: ds) →
         ∃ l, DependencyWalk (imageDart δ d) l ∧ l.head = δ.diagram.presentation.map.vertex v
   | _, _, d, [], h => ⟨imageDart δ d, .single _, by rw [imageDart_head, h.2]⟩
   | _, _, d, d' :: ds, h => by

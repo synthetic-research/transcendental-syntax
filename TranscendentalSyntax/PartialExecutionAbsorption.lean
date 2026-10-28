@@ -221,28 +221,28 @@ private theorem subst_fromTerm_subst {ι : Type} (θ : ι → Nat → ScopedTerm
 
 /-- An edge is **absorbed at** a vertex when its ray there is absorbed. -/
 private def AbsorbedAt (δ : DiagramOver Ψ B) (absRay : Term σ → Prop)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) : Prop :=
+    (e : Fin δ.graph.edgeCount)
+    (v : Fin δ.graph.vertexCount) : Prop :=
   (absRay (δ.diagram.presentation.map.edge e).left.value ∧
-      δ.diagram.presentation.graph.source e = v) ∨
+      δ.graph.source e = v) ∨
     (absRay (δ.diagram.presentation.map.edge e).right.value ∧
-      δ.diagram.presentation.graph.target e = v)
+      δ.graph.target e = v)
 
 open Classical in
 /-- The other end of an edge: its target when its left ray is absorbed, its source
 otherwise. -/
 private noncomputable def otherEnd (δ : DiagramOver Ψ B) (absRay : Term σ → Prop)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    Fin δ.diagram.presentation.graph.vertexCount :=
+    (e : Fin δ.graph.edgeCount) :
+    Fin δ.graph.vertexCount :=
   if absRay (δ.diagram.presentation.map.edge e).left.value then
-    δ.diagram.presentation.graph.target e
-  else δ.diagram.presentation.graph.source e
+    δ.graph.target e
+  else δ.graph.source e
 
 open Classical in
 /-- The permutation of an edge: the absorbed links' when one of its rays is absorbed, and
 otherwise the renaming of its left ray's colour-erased term into its right one's. -/
 private noncomputable def edgePermutation (δ : DiagramOver Ψ B)
-    (hc : δ.raw.AbsorbedLinked B absRay τ) (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (hc : δ.raw.AbsorbedLinked B absRay τ) (e : Fin δ.graph.edgeCount) :
     VariablePermutation :=
   if hl : absRay (δ.diagram.presentation.map.edge e).left.value then
     Classical.choose (hc.absorbed _ _ (δ.diagram.presentation.map.edge e).dual hl).2
@@ -251,7 +251,7 @@ private noncomputable def edgePermutation (δ : DiagramOver Ψ B)
   else Classical.choose (hc.renamed _ _ (δ.diagram.presentation.map.edge e).dual hl hr)
 
 private theorem edgePermutation_left (δ : DiagramOver Ψ B) (hc : δ.raw.AbsorbedLinked B absRay τ)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (hl : absRay (δ.diagram.presentation.map.edge e).left.value) :
     Term.underlying (δ.diagram.presentation.map.edge e).right.value =
       Term.rename (edgePermutation δ hc e).forward
@@ -262,7 +262,7 @@ private theorem edgePermutation_left (δ : DiagramOver Ψ B) (hc : δ.raw.Absorb
   exact Classical.choose_spec (hc.absorbed _ _ (δ.diagram.presentation.map.edge e).dual hl).2
 
 private theorem edgePermutation_right (δ : DiagramOver Ψ B)
-    (hc : δ.raw.AbsorbedLinked B absRay τ) (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (hc : δ.raw.AbsorbedLinked B absRay τ) (e : Fin δ.graph.edgeCount)
     (hl : ¬ absRay (δ.diagram.presentation.map.edge e).left.value)
     (hr : absRay (δ.diagram.presentation.map.edge e).right.value) :
     Term.underlying (δ.diagram.presentation.map.edge e).left.value =
@@ -274,7 +274,7 @@ private theorem edgePermutation_right (δ : DiagramOver Ψ B)
   exact Classical.choose_spec (hc.absorbed _ _ (δ.diagram.presentation.map.edge e).dual.symm hr).2
 
 private theorem edgePermutation_renaming (δ : DiagramOver Ψ B)
-    (hc : δ.raw.AbsorbedLinked B absRay τ) (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (hc : δ.raw.AbsorbedLinked B absRay τ) (e : Fin δ.graph.edgeCount)
     (hl : ¬ absRay (δ.diagram.presentation.map.edge e).left.value)
     (hr : ¬ absRay (δ.diagram.presentation.map.edge e).right.value) :
     Term.underlying (δ.diagram.presentation.map.edge e).right.value =
@@ -287,9 +287,9 @@ private theorem edgePermutation_renaming (δ : DiagramOver Ψ B)
 /-- **No edge is absorbed at a vertex whose star has a ray that is not absorbed**: the rays
 of one star are all absorbed or none is. -/
 private theorem not_absorbedAt (δ : DiagramOver Ψ B) (hc : δ.raw.AbsorbedLinked B absRay τ)
-    {v : Fin δ.diagram.presentation.graph.vertexCount} {i : Nat}
+    {v : Fin δ.graph.vertexCount} {i : Nat}
     (hi : i = δ.diagram.presentation.map.vertex v) (r : IndexedRay δ.raw i)
-    (hr : ¬ absRay r.value) (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (hr : ¬ absRay r.value) (e : Fin δ.graph.edgeCount) :
     ¬ AbsorbedAt δ absRay e v := by
   rintro (⟨he, hs⟩ | ⟨he, ht⟩)
   · exact hr (hc.homogeneous (((δ.diagram.presentation.map.preservesSource e).trans
@@ -301,31 +301,31 @@ private theorem not_absorbedAt (δ : DiagramOver Ψ B) (hc : δ.raw.AbsorbedLink
 that are not absorbed and its image at the other end; and, for two links absorbed at one
 vertex, the variables they hit at their other ends. -/
 private def absorbedRel (δ : DiagramOver Ψ B) (hc : δ.raw.AbsorbedLinked B absRay τ)
-    (a b : Fin δ.diagram.presentation.graph.vertexCount × Nat) : Prop :=
+    (a b : Fin δ.graph.vertexCount × Nat) : Prop :=
   (∃ e x, ¬ absRay (δ.diagram.presentation.map.edge e).left.value ∧
       ¬ absRay (δ.diagram.presentation.map.edge e).right.value ∧
-      a = (δ.diagram.presentation.graph.source e, x) ∧
-      b = (δ.diagram.presentation.graph.target e, (edgePermutation δ hc e).forward x)) ∨
+      a = (δ.graph.source e, x) ∧
+      b = (δ.graph.target e, (edgePermutation δ hc e).forward x)) ∨
     ∃ e e' v y, AbsorbedAt δ absRay e v ∧ AbsorbedAt δ absRay e' v ∧
       a = (otherEnd δ absRay e, (edgePermutation δ hc e).forward y) ∧
       b = (otherEnd δ absRay e', (edgePermutation δ hc e').forward y)
 
 /-- A chosen representative of a class of matched variables. -/
 private noncomputable def absorbedRep (δ : DiagramOver Ψ B) (hc : δ.raw.AbsorbedLinked B absRay τ)
-    (q : Quot (absorbedRel δ hc)) : Fin δ.diagram.presentation.graph.vertexCount × Nat :=
+    (q : Quot (absorbedRel δ hc)) : Fin δ.graph.vertexCount × Nat :=
   Classical.choose (Quot.exists_rep q)
 
 /-- Each scoped variable goes to the representative of its class. -/
 private noncomputable def baseSolution (δ : DiagramOver Ψ B)
     (hc : δ.raw.AbsorbedLinked B absRay τ) :
-    Fin δ.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+    Fin δ.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.graph.vertexCount) :=
   fun v x =>
     let a := absorbedRep δ hc (Quot.mk _ (v, x))
     .var a.1 a.2
 
 private theorem baseSolution_eq (δ : DiagramOver Ψ B) (hc : δ.raw.AbsorbedLinked B absRay τ)
-    {a b : Fin δ.diagram.presentation.graph.vertexCount × Nat}
+    {a b : Fin δ.graph.vertexCount × Nat}
     (h : Quot.mk (absorbedRel δ hc) a = Quot.mk _ b) :
     baseSolution δ hc a.1 a.2 = baseSolution δ hc b.1 b.2 := by
   change (let c := absorbedRep δ hc (Quot.mk _ a); ScopedTerm.var c.1 c.2) =
@@ -335,16 +335,16 @@ private theorem baseSolution_eq (δ : DiagramOver Ψ B) (hc : δ.raw.AbsorbedLin
 /-- The value at a vertex where the edge `e` is absorbed: `τ`, renamed by the edge's
 permutation and scoped at its other end, solved there. -/
 private noncomputable def absorbedValue (δ : DiagramOver Ψ B)
-    (hc : δ.raw.AbsorbedLinked B absRay τ) (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+    (hc : δ.raw.AbsorbedLinked B absRay τ) (e : Fin δ.graph.edgeCount) :
+    ScopedTerm σ (Fin δ.graph.vertexCount) :=
   ScopedTerm.subst (baseSolution δ hc)
     (ScopedTerm.fromTerm (otherEnd δ absRay e) (Term.rename (edgePermutation δ hc e).forward τ))
 
 /-- **Two edges absorbed at one vertex give it one value**: the variables they hit at
 their other ends are matched. -/
 private theorem absorbedValue_eq (δ : DiagramOver Ψ B) (hc : δ.raw.AbsorbedLinked B absRay τ)
-    {e e' : Fin δ.diagram.presentation.graph.edgeCount}
-    {v : Fin δ.diagram.presentation.graph.vertexCount}
+    {e e' : Fin δ.graph.edgeCount}
+    {v : Fin δ.graph.vertexCount}
     (he : AbsorbedAt δ absRay e v) (he' : AbsorbedAt δ absRay e' v) :
     absorbedValue δ hc e = absorbedValue δ hc e' := by
   have key : ∀ t : Term σ,
@@ -374,15 +374,15 @@ variable goes to that link's value (`τ` solved at its other end); elsewhere, ea
 goes to the representative of the variables matched with it. -/
 noncomputable def DiagramOver.absorbedSolution (δ : DiagramOver Ψ B)
     (hc : δ.raw.AbsorbedLinked B absRay τ) :
-    Fin δ.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+    Fin δ.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.graph.vertexCount) :=
   fun v x =>
     if h : ∃ e, AbsorbedAt δ absRay e v then absorbedValue δ hc (Classical.choose h)
     else baseSolution δ hc v x
 
 private theorem absorbedSolution_absorbed (δ : DiagramOver Ψ B)
-    (hc : δ.raw.AbsorbedLinked B absRay τ) {e : Fin δ.diagram.presentation.graph.edgeCount}
-    {v : Fin δ.diagram.presentation.graph.vertexCount} (he : AbsorbedAt δ absRay e v) (x : Nat) :
+    (hc : δ.raw.AbsorbedLinked B absRay τ) {e : Fin δ.graph.edgeCount}
+    {v : Fin δ.graph.vertexCount} (he : AbsorbedAt δ absRay e v) (x : Nat) :
     δ.absorbedSolution hc v x = absorbedValue δ hc e := by
   have h : ∃ e', AbsorbedAt δ absRay e' v := ⟨e, he⟩
   unfold DiagramOver.absorbedSolution
@@ -390,7 +390,7 @@ private theorem absorbedSolution_absorbed (δ : DiagramOver Ψ B)
   exact absorbedValue_eq δ hc (Classical.choose_spec h) he
 
 private theorem absorbedSolution_base (δ : DiagramOver Ψ B)
-    (hc : δ.raw.AbsorbedLinked B absRay τ) {v : Fin δ.diagram.presentation.graph.vertexCount}
+    (hc : δ.raw.AbsorbedLinked B absRay τ) {v : Fin δ.graph.vertexCount}
     {i : Nat} (hi : i = δ.diagram.presentation.map.vertex v) (r : IndexedRay δ.raw i)
     (hr : ¬ absRay r.value) (x : Nat) :
     δ.absorbedSolution hc v x = baseSolution δ hc v x := by
@@ -402,18 +402,18 @@ absorbed is solved as in #199. A link from an absorbed ray solves, at its absorb
 the value the solution gives every variable there; at its other end the matching gives
 the same term. -/
 theorem DiagramOver.absorbedSolution_solves (δ : DiagramOver Ψ B)
-    (hc : δ.raw.AbsorbedLinked B absRay τ) (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (hc : δ.raw.AbsorbedLinked B absRay τ) (e : Fin δ.graph.edgeCount) :
     ScopedEquation.Satisfied (δ.absorbedSolution hc) (δ.underlyingEquation e) := by
   change ScopedTerm.subst (δ.absorbedSolution hc)
-      (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+      (ScopedTerm.fromTerm (δ.graph.source e)
         (Term.underlying (δ.diagram.presentation.map.edge e).left.value)) =
     ScopedTerm.subst (δ.absorbedSolution hc)
-      (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+      (ScopedTerm.fromTerm (δ.graph.target e)
         (Term.underlying (δ.diagram.presentation.map.edge e).right.value))
   by_cases hl : absRay (δ.diagram.presentation.map.edge e).left.value
   · have hr : ¬ absRay (δ.diagram.presentation.map.edge e).right.value :=
       (hc.absorbed _ _ (δ.diagram.presentation.map.edge e).dual hl).1
-    have hother : otherEnd δ absRay e = δ.diagram.presentation.graph.target e := by
+    have hother : otherEnd δ absRay e = δ.graph.target e := by
       unfold otherEnd
       simp [hl]
     rw [subst_fromTerm_congr _ (fun _ _ => absorbedValue δ hc e) _
@@ -421,11 +421,11 @@ theorem DiagramOver.absorbedSolution_solves (δ : DiagramOver Ψ B)
       subst_fromTerm_congr _ (baseSolution δ hc) _
         (absorbedSolution_base δ hc (δ.diagram.presentation.map.preservesTarget e) _ hr),
       edgePermutation_left δ hc e hl, SourceDualDescent.rename_subst,
-      subst_fromTerm_subst _ (δ.diagram.presentation.graph.source e)]
+      subst_fromTerm_subst _ (δ.graph.source e)]
     unfold absorbedValue
     rw [hother]
   · by_cases hr : absRay (δ.diagram.presentation.map.edge e).right.value
-    · have hother : otherEnd δ absRay e = δ.diagram.presentation.graph.source e := by
+    · have hother : otherEnd δ absRay e = δ.graph.source e := by
         unfold otherEnd
         simp [hl]
       rw [subst_fromTerm_congr _ (fun _ _ => absorbedValue δ hc e) _
@@ -433,7 +433,7 @@ theorem DiagramOver.absorbedSolution_solves (δ : DiagramOver Ψ B)
         subst_fromTerm_congr _ (baseSolution δ hc) _
           (absorbedSolution_base δ hc (δ.diagram.presentation.map.preservesSource e) _ hl),
         edgePermutation_right δ hc e hl hr, SourceDualDescent.rename_subst,
-        subst_fromTerm_subst _ (δ.diagram.presentation.graph.target e)]
+        subst_fromTerm_subst _ (δ.graph.target e)]
       unfold absorbedValue
       rw [hother]
     · rw [subst_fromTerm_congr _ (baseSolution δ hc) _
@@ -446,7 +446,7 @@ theorem DiagramOver.absorbedSolution_solves (δ : DiagramOver Ψ B)
 
 /-- **The solution is variable-valued where the rays are not absorbed.** -/
 theorem DiagramOver.absorbedSolution_var (δ : DiagramOver Ψ B)
-    (hc : δ.raw.AbsorbedLinked B absRay τ) {v : Fin δ.diagram.presentation.graph.vertexCount}
+    (hc : δ.raw.AbsorbedLinked B absRay τ) {v : Fin δ.graph.vertexCount}
     (r : IndexedRay δ.raw (δ.diagram.presentation.map.vertex v)) (hr : ¬ absRay r.value)
     (x : Nat) : ∃ w y, δ.absorbedSolution hc v x = .var w y := by
   rw [absorbedSolution_base δ hc rfl r hr x]

@@ -41,40 +41,40 @@ variable goes to the selected unifier's image, encoded at the fused vertex, and
 an untouched variable to itself at its new vertex. -/
 noncomputable def DiagramOver.contractEdgeForward
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    Fin δ.diagram.presentation.graph.vertexCount → Nat →
+    Fin δ.graph.vertexCount → Nat →
       ScopedTerm σ
-        (Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount) :=
+        (Fin (δ.graph.canonicalContractionFinIndex e₀).vertexCount) :=
   fun v x =>
-    if hv : v = δ.diagram.presentation.graph.source e₀ ∨
-        v = δ.diagram.presentation.graph.target e₀ then
+    if hv : v = δ.graph.source e₀ ∨
+        v = δ.graph.target e₀ then
       ScopedTerm.fromTerm
-        ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+        ((δ.graph.canonicalContractionFinIndex e₀).vertex.backward
           (.inr ()))
         ((u.substitution v x).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
+          (ScopeCode.forFin δ.graph.vertexCount))
     else
       ScopedTerm.var
-        ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+        ((δ.graph.canonicalContractionFinIndex e₀).vertex.backward
           (.inl ⟨v, fun h => hv (Or.inl h), fun h => hv (Or.inr h)⟩)) x
 
 /-- At an endpoint, the forward map is the selected unifier, encoded at the
 fused vertex. -/
 theorem DiagramOver.contractEdgeForward_fromTerm_fused
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (hv : v = δ.diagram.presentation.graph.source e₀ ∨
-      v = δ.diagram.presentation.graph.target e₀)
+    (v : Fin δ.graph.vertexCount)
+    (hv : v = δ.graph.source e₀ ∨
+      v = δ.graph.target e₀)
     (t : Term σ) :
     ScopedTerm.substAcross (δ.contractEdgeForward e₀ u) (ScopedTerm.fromTerm v t) =
       ScopedTerm.fromTerm
-        ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+        ((δ.graph.canonicalContractionFinIndex e₀).vertex.backward
           (.inr ()))
         ((ScopedTerm.subst u.substitution (ScopedTerm.fromTerm v t)).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) := by
+          (ScopeCode.forFin δ.graph.vertexCount)) := by
   induction t with
   | var x =>
       change δ.contractEdgeForward e₀ u v x = _
@@ -86,23 +86,23 @@ theorem DiagramOver.contractEdgeForward_fromTerm_fused
           (δ.contractEdgeForward e₀ u) (ScopedTerm.fromTerm v (args i))) =
         ScopedTerm.app head (fun i => ScopedTerm.fromTerm _
           ((ScopedTerm.subst u.substitution (ScopedTerm.fromTerm v (args i))).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)))
+            (ScopeCode.forFin δ.graph.vertexCount)))
       exact congrArg (ScopedTerm.app head) (funext ih)
 
 /-- At an untouched vertex, the forward map moves the term to the vertex's new
 index and changes nothing else. -/
 theorem DiagramOver.contractEdgeForward_fromTerm_untouched
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (old : {v : Fin δ.diagram.presentation.graph.vertexCount //
-      v ≠ δ.diagram.presentation.graph.source e₀ ∧
-      v ≠ δ.diagram.presentation.graph.target e₀})
+    (old : {v : Fin δ.graph.vertexCount //
+      v ≠ δ.graph.source e₀ ∧
+      v ≠ δ.graph.target e₀})
     (t : Term σ) :
     ScopedTerm.substAcross (δ.contractEdgeForward e₀ u)
         (ScopedTerm.fromTerm old.val t) =
       ScopedTerm.fromTerm
-        ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.backward
+        ((δ.graph.canonicalContractionFinIndex e₀).vertex.backward
           (.inl old)) t := by
   induction t with
   | var x =>
@@ -119,20 +119,20 @@ theorem DiagramOver.contractEdgeForward_fromTerm_untouched
 /-- The forward map solves the selected equation, since the unifier does. -/
 theorem DiagramOver.contractEdgeForward_solves_selected
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     ScopedTerm.substAcross (δ.contractEdgeForward e₀ u)
         (δ.underlyingEquation e₀).lhs =
       ScopedTerm.substAcross (δ.contractEdgeForward e₀ u)
         (δ.underlyingEquation e₀).rhs := by
   change ScopedTerm.substAcross (δ.contractEdgeForward e₀ u)
-      (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e₀) _) =
+      (ScopedTerm.fromTerm (δ.graph.source e₀) _) =
     ScopedTerm.substAcross (δ.contractEdgeForward e₀ u)
-      (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e₀) _)
+      (ScopedTerm.fromTerm (δ.graph.target e₀) _)
   rw [δ.contractEdgeForward_fromTerm_fused e₀ u _ (Or.inl rfl),
     δ.contractEdgeForward_fromTerm_fused e₀ u _ (Or.inr rfl)]
   exact congrArg (fun t => ScopedTerm.fromTerm _
-    (t.toSource (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))) u.solves
+    (t.toSource (ScopeCode.forFin δ.graph.vertexCount))) u.solves
 
 /-! ## The back map -/
 
@@ -140,33 +140,33 @@ theorem DiagramOver.contractEdgeForward_solves_selected
 decoded, and an untouched variable takes the selected unifier's image. -/
 noncomputable def DiagramOver.contractEdgeBack
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+    Fin (δ.graph.canonicalContractionFinIndex e₀).vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount) :=
   fun w x =>
-    match (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w with
+    match (δ.graph.canonicalContractionFinIndex e₀).vertex.forward w with
     | .inr _ =>
-        .var (ScopeCode.forFinDecode _ (δ.diagram.presentation.graph.source e₀).pos x).1
-          (ScopeCode.forFinDecode _ (δ.diagram.presentation.graph.source e₀).pos x).2
+        .var (ScopeCode.forFinDecode _ (δ.graph.source e₀).pos x).1
+          (ScopeCode.forFinDecode _ (δ.graph.source e₀).pos x).2
     | .inl old => u.substitution old.val x
 
 /-- **The back map after the forward map is the selected unifier.** -/
 theorem DiagramOver.contractEdgeBack_forward
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (v : Fin δ.diagram.presentation.graph.vertexCount) (x : Nat) :
+    (v : Fin δ.graph.vertexCount) (x : Nat) :
     ScopedTerm.substAcross (δ.contractEdgeBack e₀ u)
         (δ.contractEdgeForward e₀ u v x) =
       u.substitution v x := by
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-  by_cases hv : v = δ.diagram.presentation.graph.source e₀ ∨
-      v = δ.diagram.presentation.graph.target e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
+  by_cases hv : v = δ.graph.source e₀ ∨
+      v = δ.graph.target e₀
   · have hF := δ.contractEdgeForward_fromTerm_fused e₀ u v hv (.var x)
     change δ.contractEdgeForward e₀ u v x = ScopedTerm.fromTerm _
       ((u.substitution v x).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)) at hF
+        (ScopeCode.forFin δ.graph.vertexCount)) at hF
     rw [hF, ScopedTerm.substAcross_fromTerm_toSource]
     conv => rhs; rw [← ScopedTerm.substAcross_var (u.substitution v x)]
     congr 1
@@ -174,9 +174,9 @@ theorem DiagramOver.contractEdgeBack_forward
     unfold DiagramOver.contractEdgeBack
     rw [indices.vertex.rightInv]
     simp only [ScopeCode.forFinDecode_encode]
-  · let old : {v : Fin δ.diagram.presentation.graph.vertexCount //
-        v ≠ δ.diagram.presentation.graph.source e₀ ∧
-        v ≠ δ.diagram.presentation.graph.target e₀} :=
+  · let old : {v : Fin δ.graph.vertexCount //
+        v ≠ δ.graph.source e₀ ∧
+        v ≠ δ.graph.target e₀} :=
       ⟨v, fun h => hv (Or.inl h), fun h => hv (Or.inr h)⟩
     have hF := δ.contractEdgeForward_fromTerm_untouched e₀ u old (.var x)
     change δ.contractEdgeForward e₀ u v x = _ at hF
@@ -194,14 +194,14 @@ theorem DiagramOver.contractEdgeForward_freeRayTerm
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     ScopedTerm.substAcross (δ.contractEdgeForward e₀ u) (δ.freeRayTerm p) =
       (δ.contractEdge hi ho hc e₀ u).freeRayTerm
         ((δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p) := by
   classical
-  let g := δ.diagram.presentation.graph
+  let g := δ.graph
   let indices := g.canonicalContractionFinIndex e₀
   let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
   have hqdecode : δ.canonicalPortDecode e₀ indices q.val = some p.val :=
@@ -242,21 +242,21 @@ private theorem DiagramOver.contractEdgeForward_edgeSide
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount)
+    (e : Fin (δ.graph.canonicalContractionFinIndex e₀).edgeCount)
     (side : Bool) :
     ScopedTerm.substAcross (δ.contractEdgeForward e₀ u)
         (if side then
           (δ.underlyingEquation
-            ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward e).val).rhs
+            ((δ.graph.canonicalContractionFinIndex e₀).edge.forward e).val).rhs
         else
           (δ.underlyingEquation
-            ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward e).val).lhs) =
+            ((δ.graph.canonicalContractionFinIndex e₀).edge.forward e).val).lhs) =
       if side then ((δ.contractEdge hi ho hc e₀ u).underlyingEquation e).rhs
       else ((δ.contractEdge hi ho hc e₀ u).underlyingEquation e).lhs := by
   classical
-  let g := δ.diagram.presentation.graph
+  let g := δ.graph
   let indices := g.canonicalContractionFinIndex e₀
   let oldEdge := (indices.edge.forward e).val
   let port := δ.portAtEdgeSide oldEdge side
@@ -336,16 +336,16 @@ theorem DiagramOver.contractEdgeForward_underlyingEquation
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount) :
+    (e : Fin (δ.graph.canonicalContractionFinIndex e₀).edgeCount) :
     ScopedTerm.substAcross (δ.contractEdgeForward e₀ u)
         (δ.underlyingEquation
-          ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward e).val).lhs =
+          ((δ.graph.canonicalContractionFinIndex e₀).edge.forward e).val).lhs =
       ((δ.contractEdge hi ho hc e₀ u).underlyingEquation e).lhs ∧
     ScopedTerm.substAcross (δ.contractEdgeForward e₀ u)
         (δ.underlyingEquation
-          ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward e).val).rhs =
+          ((δ.graph.canonicalContractionFinIndex e₀).edge.forward e).val).rhs =
       ((δ.contractEdge hi ho hc e₀ u).underlyingEquation e).rhs :=
   ⟨δ.contractEdgeForward_edgeSide hi ho hc e₀ u e false,
     δ.contractEdgeForward_edgeSide hi ho hc e₀ u e true⟩

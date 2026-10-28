@@ -139,12 +139,12 @@ def δ : DiagramOver (quotientOfRaw Φ) A :=
   presentedDiagramOver sourceDiagram
 
 /-- A designated, canonically indexed sole edge. -/
-private def e0 : Fin δ.diagram.presentation.graph.edgeCount :=
+private def e0 : Fin δ.graph.edgeCount :=
   ⟨0, by decide⟩
 
 /-- A one-link presentation really has only that edge. -/
 private theorem uniqueEdge
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     e = e0 := by
   apply Fin.ext
   have hlt : e.val < 1 := by
@@ -154,7 +154,7 @@ private theorem uniqueEdge
 
 /-- The selected edge connects different numeric ray positions. -/
 theorem endpoint_positions_distinct :
-    ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+    ∀ e : Fin δ.graph.edgeCount,
       (δ.diagram.presentation.map.edge e).left.index.val ≠
       (δ.diagram.presentation.map.edge e).right.index.val := by
   decide
@@ -171,9 +171,9 @@ theorem neutralPortFree :
   · refine ⟨alphaClassOfRaw (⟨2, starR⟩ : RawStar σ), ?_, by decide⟩
     rfl
   · rintro ⟨e, h⟩
-    letI : DecidableEq (RayPort δ.diagram.presentation.graph) := inferInstance
+    letI : DecidableEq (RayPort δ.graph) := inferInstance
     have absent :
-        ∀ f : Fin δ.diagram.presentation.graph.edgeCount,
+        ∀ f : Fin δ.graph.edgeCount,
           δ.diagram.presentation.leftPort f ≠
               ⟨(1 : Fin 2), 0⟩ ∧
           δ.diagram.presentation.rightPort f ≠

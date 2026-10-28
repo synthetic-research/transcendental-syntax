@@ -52,23 +52,23 @@ theorem DiagramOver.contractEdge_actualisation_instances
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (θ : δ.PrincipalProblemSolution)
     (ν : (δ.contractEdge hi ho hc e₀ u).PrincipalProblemSolution) :
     OutputEquivalentAlong (δ.contractEdgeFreePortBijection hi ho hc e₀ u)
       θ.actualisation ν.actualisation := by
-  let g := δ.diagram.presentation.graph
+  let g := δ.graph
   let indices := g.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
   let ports := δ.contractEdgeFreePortBijection hi ho hc e₀ u
   let F : Fin g.vertexCount → Nat →
-      ScopedTerm σ (Fin Δ.diagram.presentation.graph.vertexCount) :=
+      ScopedTerm σ (Fin Δ.graph.vertexCount) :=
     δ.contractEdgeForward e₀ u
   have hfree : ∀ p, ScopedTerm.substAcross F (δ.freeRayTerm p) =
       Δ.freeRayTerm (ports.forward p) :=
     δ.contractEdgeForward_freeRayTerm hi ho hc e₀ u
-  have hedge : ∀ e : Fin Δ.diagram.presentation.graph.edgeCount,
+  have hedge : ∀ e : Fin Δ.graph.edgeCount,
       ScopedTerm.substAcross F
           (δ.underlyingEquation (indices.edge.forward e).val).lhs =
         (Δ.underlyingEquation e).lhs ∧
@@ -83,7 +83,7 @@ theorem DiagramOver.contractEdge_actualisation_instances
   · -- `ν` after the forward map solves the old equations, so it factors
     -- through `θ`.
     let ζ : Fin g.vertexCount → Nat →
-        ScopedTerm σ (Fin Δ.diagram.presentation.graph.vertexCount) :=
+        ScopedTerm σ (Fin Δ.graph.vertexCount) :=
       fun v x => ScopedTerm.subst ν.substitution (F v x)
     have hζ : ∀ t, ScopedTerm.substAcross ζ t =
         ScopedTerm.subst ν.substitution (ScopedTerm.substAcross F t) := by
@@ -122,12 +122,12 @@ theorem DiagramOver.contractEdge_actualisation_instances
   · -- `θ` is the selected unifier followed by some `ρ₀`. Then `ρ₀` after the
     -- back map solves the new equations, so it factors through `ν`.
     obtain ⟨ρ₀, hρ₀⟩ := u.principal θ.substitution (θ.solves e₀)
-    let τ : Fin Δ.diagram.presentation.graph.vertexCount → Nat →
+    let τ : Fin Δ.graph.vertexCount → Nat →
         ScopedTerm σ (Fin g.vertexCount) :=
       δ.contractEdgeBack e₀ u
     have hτ : ∀ v x, ScopedTerm.substAcross τ (F v x) = u.substitution v x :=
       δ.contractEdgeBack_forward e₀ u
-    let G : Fin Δ.diagram.presentation.graph.vertexCount → Nat →
+    let G : Fin Δ.graph.vertexCount → Nat →
         ScopedTerm σ (Fin g.vertexCount) :=
       fun w x => ScopedTerm.substAcross ρ₀ (τ w x)
     have hGF : ∀ t, ScopedTerm.substAcross G (ScopedTerm.substAcross F t) =
@@ -169,7 +169,7 @@ theorem DiagramOver.contractEdge_actualisation_outputEquivalent
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (θ : δ.PrincipalProblemSolution)
     (ν : (δ.contractEdge hi ho hc e₀ u).PrincipalProblemSolution) :
@@ -183,7 +183,7 @@ theorem DiagramOver.contractEdge_actualisation_outputVariant
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (θ : δ.PrincipalProblemSolution)
     (ν : (δ.contractEdge hi ho hc e₀ u).PrincipalProblemSolution) :
@@ -196,11 +196,11 @@ theorem DiagramOver.contractEdge_actualisation_outputVariant
 equations are the same. -/
 private def DiagramOver.thesisContractEdgeSolution
     (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
-    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hc : δ.correct2022) (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀)
     (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution) :
     (δ.contractEdge hi ho hc e₀ u).PrincipalProblemSolution :=
@@ -210,14 +210,14 @@ private def DiagramOver.thesisContractEdgeSolution
 ray: the ray is looked up in the same star. -/
 private theorem DiagramOver.thesisContractEdge_actualisation_eq
     (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
-    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hc : δ.correct2022) (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀)
     (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution)
-    (q : {q : RayPort (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph //
+    (q : {q : RayPort (δ.contractEdge hi ho hc e₀ u).graph //
       FreePort (δ.contractEdge hi ho hc e₀ u) q}) :
     ν.actualisation ⟨q.val, (δ.thesisContractEdge_freePort_iff hi ho hc e₀ u hfresh hun q.val).mp q.property⟩ =
       (δ.thesisContractEdgeSolution hi ho hc e₀ u hfresh hun ν).actualisation q := by
@@ -243,11 +243,11 @@ step's, and its free rays look up the same stars; the result follows from
 `contractEdge_actualisation_instances`. -/
 theorem DiagramOver.thesisContractEdge_actualisation_instances
     (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
-    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hc : δ.correct2022) (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀)
     (θ : δ.PrincipalProblemSolution)
     (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution) :
@@ -265,11 +265,11 @@ theorem DiagramOver.thesisContractEdge_actualisation_instances
 /-- **The thesis's step preserves the actualisation**, as variant outputs. -/
 theorem DiagramOver.thesisContractEdge_actualisation_outputVariant
     (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
-    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hc : δ.correct2022) (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀)
     (θ : δ.PrincipalProblemSolution)
     (ν : (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).PrincipalProblemSolution) :

@@ -137,7 +137,7 @@ theorem SourceDiagram.correct2022_reselect_iff (h : R.SameLinks S S')
 /-- **A port is linkable for one selection exactly when it is for the other**: a
 link of the raw constellation for one is one for the other. -/
 theorem DiagramOver.linkable_reselect_iff (h : R.SameLinks S S')
-    (δ : DiagramOver (quotientOfRaw R) S) (p : RayPort δ.diagram.presentation.graph) :
+    (δ : DiagramOver (quotientOfRaw R) S) (p : RayPort δ.graph) :
     (δ.reselect h).Linkable p ↔ δ.Linkable p :=
   have h' : δ.raw.SameLinks S S' := h.of_quotient_eq δ.identifies.symm
   ⟨fun ⟨out, d, hd, hk⟩ => ⟨out, d.reselect h'.symm, hd, hk⟩,

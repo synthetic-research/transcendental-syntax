@@ -27,19 +27,19 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 source star index. Their indexed *ray counts* therefore coincide. -/
 theorem DiagramOver.loopRayCountsEqual
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀) :
     (δ.diagram.presentation.map.edge e₀).left.count =
     (δ.diagram.presentation.map.edge e₀).right.count := by
   let r := δ.diagram.presentation.map.edge e₀
   have hlabel : r.source = r.target := by
     calc
       r.source = δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.source e₀) :=
+          (δ.graph.source e₀) :=
         δ.diagram.presentation.map.preservesSource e₀
       _ = δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.target e₀) :=
+          (δ.graph.target e₀) :=
         congrArg δ.diagram.presentation.map.vertex hloop
       _ = r.target :=
         (δ.diagram.presentation.map.preservesTarget e₀).symm
@@ -56,9 +56,9 @@ theorem DiagramOver.loopRayCountsEqual
 index family as the left selected ray, without duplicating that star. -/
 def DiagramOver.loopRightPosition
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀) :
     Fin (δ.diagram.presentation.map.edge e₀).left.count :=
   ⟨(δ.diagram.presentation.map.edge e₀).right.index.val, by
     rw [δ.loopRayCountsEqual e₀ hloop]
@@ -68,9 +68,9 @@ def DiagramOver.loopRightPosition
 distinct ends of a self-loop select *different* ray positions. -/
 theorem DiagramOver.loopSelectedPositionsDistinct
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀) :
     (δ.diagram.presentation.map.edge e₀).left.index ≠
       δ.loopRightPosition e₀ hloop := by
   intro heq
@@ -81,33 +81,33 @@ theorem DiagramOver.loopSelectedPositionsDistinct
   have hp :
       δ.diagram.presentation.leftPort e₀ =
       δ.diagram.presentation.rightPort e₀ := by
-    change (⟨δ.diagram.presentation.graph.source e₀,
+    change (⟨δ.graph.source e₀,
       (δ.diagram.presentation.map.edge e₀).left.index.val⟩ :
-        RayPort δ.diagram.presentation.graph) =
-      ⟨δ.diagram.presentation.graph.target e₀,
+        RayPort δ.graph) =
+      ⟨δ.graph.target e₀,
         (δ.diagram.presentation.map.edge e₀).right.index.val⟩
     calc
-      (⟨δ.diagram.presentation.graph.source e₀,
+      (⟨δ.graph.source e₀,
         (δ.diagram.presentation.map.edge e₀).left.index.val⟩ :
-        RayPort δ.diagram.presentation.graph) =
-      ⟨δ.diagram.presentation.graph.target e₀,
+        RayPort δ.graph) =
+      ⟨δ.graph.target e₀,
         (δ.diagram.presentation.map.edge e₀).left.index.val⟩ :=
           congrArg (fun v => (⟨v,
             (δ.diagram.presentation.map.edge e₀).left.index.val⟩ :
-            RayPort δ.diagram.presentation.graph)) hloop
-      _ = ⟨δ.diagram.presentation.graph.target e₀,
+            RayPort δ.graph)) hloop
+      _ = ⟨δ.graph.target e₀,
           (δ.diagram.presentation.map.edge e₀).right.index.val⟩ :=
-          congrArg (fun n => (⟨δ.diagram.presentation.graph.target e₀, n⟩ :
-            RayPort δ.diagram.presentation.graph)) hval
+          congrArg (fun n => (⟨δ.graph.target e₀, n⟩ :
+            RayPort δ.graph)) hval
   exact (δ.diagram.rayLinksSimple.1 e₀) hp
 
 /-- A self-loop contracts one star by deleting two distinct ray
 positions, not by concatenating the star with itself. -/
 abbrev DiagramOver.LoopFusedPositions
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀) :=
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀) :=
   LoopFusionPositions
     (δ.diagram.presentation.map.edge e₀).left.index
     (δ.loopRightPosition e₀ hloop)
@@ -116,31 +116,31 @@ abbrev DiagramOver.LoopFusedPositions
 occurrence and its original finite ray position. -/
 def DiagramOver.loopFusedOriginalPort
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
     (p : δ.LoopFusedPositions e₀ hloop) :
-    RayPort δ.diagram.presentation.graph :=
-  ⟨δ.diagram.presentation.graph.source e₀, p.val.val⟩
+    RayPort δ.graph :=
+  ⟨δ.graph.source e₀, p.val.val⟩
 
 /-- Independent, non-circular specification of the two-deletion
 survivor predicate at one original diagram occurrence. -/
 def DiagramOver.LoopLocalSurvivor
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (p : RayPort δ.diagram.presentation.graph) : Prop :=
-  p.vertex = δ.diagram.presentation.graph.source e₀ ∧
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (p : RayPort δ.graph) : Prop :=
+  p.vertex = δ.graph.source e₀ ∧
   p.position < (δ.diagram.presentation.map.edge e₀).left.count ∧
   p.position ≠ (δ.diagram.presentation.map.edge e₀).left.index.val ∧
   p.position ≠ (δ.loopRightPosition e₀ hloop).val
 
 theorem DiagramOver.loopFusedOriginalPort_local
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
     (p : δ.LoopFusedPositions e₀ hloop) :
     δ.LoopLocalSurvivor e₀ hloop
       (δ.loopFusedOriginalPort e₀ hloop p) := by
@@ -152,10 +152,10 @@ theorem DiagramOver.loopFusedOriginalPort_local
 
 theorem DiagramOver.loopLocalSurvivor_has_position
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (p : RayPort δ.diagram.presentation.graph)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (p : RayPort δ.graph)
     (hp : δ.LoopLocalSurvivor e₀ hloop p) :
     ∃ q : δ.LoopFusedPositions e₀ hloop,
       δ.loopFusedOriginalPort e₀ hloop q = p := by
@@ -171,15 +171,15 @@ theorem DiagramOver.loopLocalSurvivor_has_position
   refine ⟨⟨j, hj₁, hj₂⟩, ?_⟩
   cases p with
   | mk v position =>
-      change v = δ.diagram.presentation.graph.source e₀ at hv
+      change v = δ.graph.source e₀ at hv
       cases hv
       rfl
 
 theorem DiagramOver.loopFusedOriginalPort_injective
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀) :
     Function.Injective (δ.loopFusedOriginalPort e₀ hloop) := by
   intro p q hpq
   have hpos : p.val = q.val :=
@@ -190,16 +190,16 @@ theorem DiagramOver.loopFusedOriginalPort_injective
 star, with variables scoped to the one existing diagram occurrence. -/
 def DiagramOver.loopFusedRay
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (p : δ.LoopFusedPositions e₀ hloop) :
-    ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+    ScopedTerm σ (Fin δ.graph.vertexCount) :=
   ScopedTerm.subst θ
     (ScopedTerm.fromTerm
-      (δ.diagram.presentation.graph.source e₀)
+      (δ.graph.source e₀)
       ((δ.diagram.presentation.map.edge e₀).left.star p.val))
 
 end TranscendentalSyntax.SourceStellar

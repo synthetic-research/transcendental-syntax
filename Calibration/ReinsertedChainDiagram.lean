@@ -220,13 +220,13 @@ private def presented : PresentedDiagram PiRaw C where
 def δchain : DiagramOver (quotientOfRaw PiRaw) C :=
   presentedDiagramOver presented
 
-private def eG : Fin δchain.diagram.presentation.graph.edgeCount :=
+private def eG : Fin δchain.graph.edgeCount :=
   ⟨0, by decide⟩
-private def eF : Fin δchain.diagram.presentation.graph.edgeCount :=
+private def eF : Fin δchain.graph.edgeCount :=
   ⟨1, by decide⟩
 
 private theorem allEdgesAreGorF
-    (e : Fin δchain.diagram.presentation.graph.edgeCount) :
+    (e : Fin δchain.graph.edgeCount) :
     e = eG ∨ e = eF := by
   have lt := e.isLt
   change e.val < 2 at lt
@@ -297,7 +297,7 @@ theorem aFree :
     rfl
   · rintro ⟨e, he⟩
     have absent :
-        ∀ f : Fin δchain.diagram.presentation.graph.edgeCount,
+        ∀ f : Fin δchain.graph.edgeCount,
           δchain.diagram.presentation.leftPort f ≠
             ⟨(1 : Fin 3), 2⟩ ∧
           δchain.diagram.presentation.rightPort f ≠
@@ -310,7 +310,7 @@ theorem aFree :
     of five original ports, four are consumed by two links; only
     the neutral a at the third-reference star's port 2 remains. -/
 theorem onlyFreePort
-    (p : RayPort δchain.diagram.presentation.graph)
+    (p : RayPort δchain.graph)
     (hp : FreePort δchain p) :
     p = ⟨(1 : Fin 3), 2⟩ := by
   rcases p with ⟨v, k⟩
@@ -369,7 +369,7 @@ theorem onlyFreePort
     exact ⟨eF, Or.inr rfl⟩
 
 theorem uniqueFreePortIndex
-    (p : {p : RayPort δchain.diagram.presentation.graph //
+    (p : {p : RayPort δchain.graph //
       FreePort δchain p}) :
     p.val = ⟨(1 : Fin 3), 2⟩ :=
   onlyFreePort p.val p.property
@@ -597,12 +597,12 @@ def δdirect : DiagramOver (quotientOfRaw PiRaw) C :=
   presentedDiagramOver directPresented
 
 private def directSoleEdge :
-    Fin δdirect.diagram.presentation.graph.edgeCount :=
+    Fin δdirect.graph.edgeCount :=
   ⟨0, by decide⟩
 
 theorem directRayInjective : DiagramRayInjective δdirect := by
   intro p e f _ _
-  have single (x : Fin δdirect.diagram.presentation.graph.edgeCount) :
+  have single (x : Fin δdirect.graph.edgeCount) :
       x = directSoleEdge := by
     apply Fin.ext
     have bound := x.isLt
@@ -622,7 +622,7 @@ theorem directAFree :
     rfl
   · rintro ⟨e, he⟩
     have absent :
-        ∀ e : Fin δdirect.diagram.presentation.graph.edgeCount,
+        ∀ e : Fin δdirect.graph.edgeCount,
           δdirect.diagram.presentation.leftPort e ≠
             ⟨(1 : Fin 2), 1⟩ ∧
           δdirect.diagram.presentation.rightPort e ≠
@@ -634,7 +634,7 @@ theorem directAFree :
 /-- The common-ambient DIRECT diagram also has exactly one free
     original ray port: a at derived right vertex 1, position 1. -/
 theorem directOnlyFreePort
-    (p : RayPort δdirect.diagram.presentation.graph)
+    (p : RayPort δdirect.graph)
     (hp : FreePort δdirect p) :
     p = ⟨(1 : Fin 2), 1⟩ := by
   rcases p with ⟨v, k⟩
@@ -676,7 +676,7 @@ theorem directOnlyFreePort
       rfl
 
 theorem directUniqueFreePortIndex
-    (p : {p : RayPort δdirect.diagram.presentation.graph //
+    (p : {p : RayPort δdirect.graph //
       FreePort δdirect p}) :
     p.val = ⟨(1 : Fin 2), 1⟩ :=
   directOnlyFreePort p.val p.property
@@ -778,10 +778,10 @@ theorem directActualisesToA :
     they have different vertex AND edge counts. These equalities
     are not a theorem enumerating all source quotient classes. -/
 theorem distinctGraphShapes :
-    δdirect.diagram.presentation.graph.vertexCount ≠
-      δchain.diagram.presentation.graph.vertexCount ∧
-    δdirect.diagram.presentation.graph.edgeCount ≠
-      δchain.diagram.presentation.graph.edgeCount := by
+    δdirect.graph.vertexCount ≠
+      δchain.graph.vertexCount ∧
+    δdirect.graph.edgeCount ≠
+      δchain.graph.edgeCount := by
   decide
 
 /-- A source-diagram isomorphism needs an edge-index bijection.

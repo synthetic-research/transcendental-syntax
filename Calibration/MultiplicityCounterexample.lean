@@ -179,7 +179,7 @@ private theorem occurs_iff {S : Bool → Nat → Prop} (ε : DiagramOver (quotie
 
 /-- Every vertex carries one of the three stars. -/
 private theorem label_lt {S : Bool → Nat → Prop} (ε : DiagramOver (quotientOfRaw Φ) S)
-    (v : Fin ε.diagram.presentation.graph.vertexCount) :
+    (v : Fin ε.graph.vertexCount) :
     ε.diagram.presentation.map.vertex v < 3 :=
   (occurs_iff ε _).mp (ε.diagram.presentation.map.vertexDefined v)
 
@@ -241,7 +241,7 @@ private theorem link_kind_of_dual {S : Bool → Nat → Prop} {i a j b : Nat} (h
 
 /-- Every link of every representative is of one of the six kinds. -/
 private theorem link_kind {S : Bool → Nat → Prop} (ε : DiagramOver (quotientOfRaw Φ) S)
-    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    (e : Fin ε.graph.edgeCount) :
     LinkKind (ε.diagram.presentation.map.edge e).source
       (ε.diagram.presentation.map.edge e).left.index.val
       (ε.diagram.presentation.map.edge e).target
@@ -257,7 +257,7 @@ private theorem link_kind {S : Bool → Nat → Prop} (ε : DiagramOver (quotien
 
 /-- The star at a vertex. -/
 private abbrev lab {S : Bool → Nat → Prop} (ε : DiagramOver (quotientOfRaw Φ) S)
-    (v : Fin ε.diagram.presentation.graph.vertexCount) : Nat :=
+    (v : Fin ε.graph.vertexCount) : Nat :=
   ε.diagram.presentation.map.vertex v
 
 private theorem fin_two_cases (w : Fin 2) : w = 0 ∨ w = 1 := by
@@ -288,7 +288,7 @@ section Ports
 variable {S : Bool → Nat → Prop} (ε : DiagramOver (quotientOfRaw Φ) S)
 
 /-- An available port is a position of the star at its vertex. -/
-private theorem position_lt {p : RayPort ε.diagram.presentation.graph} (h : PortAvailable ε p) :
+private theorem position_lt {p : RayPort ε.graph} (h : PortAvailable ε p) :
     p.position < size (lab ε p.vertex) := by
   obtain ⟨r, hr⟩ := ε.rawRayAtAvailablePort p h
   obtain ⟨ρ, hρ⟩ := raw_renaming ε
@@ -296,7 +296,7 @@ private theorem position_lt {p : RayPort ε.diagram.presentation.graph} (h : Por
   exact (ray_cases hρ r).1.2
 
 /-- A position of the star at a vertex is an available port. -/
-private theorem available (v : Fin ε.diagram.presentation.graph.vertexCount) {k : Nat}
+private theorem available (v : Fin ε.graph.vertexCount) {k : Nat}
     (hk : k < size (lab ε v)) : PortAvailable ε ⟨v, k⟩ := by
   obtain ⟨ρ, hρ⟩ := raw_renaming ε
   have hs : ε.raw (lab ε v) =
@@ -306,31 +306,31 @@ private theorem available (v : Fin ε.diagram.presentation.graph.vertexCount) {k
   exact portAvailable_of_ray ε ⟨v, k⟩ ⟨_, _, hs, ⟨k, hk⟩⟩ rfl
 
 /-- Edge `g` **joins** the ports `p` and `q`, in either orientation. -/
-def Joins (g : Fin ε.diagram.presentation.graph.edgeCount)
-    (p q : RayPort ε.diagram.presentation.graph) : Prop :=
+def Joins (g : Fin ε.graph.edgeCount)
+    (p q : RayPort ε.graph) : Prop :=
   SameUndirectedLink p q (ε.diagram.presentation.leftPort g) (ε.diagram.presentation.rightPort g)
 
 variable {ε}
 
-private theorem joins_edge (g : Fin ε.diagram.presentation.graph.edgeCount) :
+private theorem joins_edge (g : Fin ε.graph.edgeCount) :
     Joins ε g (ε.diagram.presentation.leftPort g) (ε.diagram.presentation.rightPort g) :=
   Or.inl ⟨rfl, rfl⟩
 
-private theorem Joins.symm {g : Fin ε.diagram.presentation.graph.edgeCount}
-    {p q : RayPort ε.diagram.presentation.graph} (h : Joins ε g p q) : Joins ε g q p := by
+private theorem Joins.symm {g : Fin ε.graph.edgeCount}
+    {p q : RayPort ε.graph} (h : Joins ε g p q) : Joins ε g q p := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact Or.inr ⟨h2, h1⟩
   · exact Or.inl ⟨h2, h1⟩
 
-private theorem Joins.uses {g : Fin ε.diagram.presentation.graph.edgeCount}
-    {p q : RayPort ε.diagram.presentation.graph} (h : Joins ε g p q) : PortUsedBy ε p g := by
+private theorem Joins.uses {g : Fin ε.graph.edgeCount}
+    {p q : RayPort ε.graph} (h : Joins ε g p q) : PortUsedBy ε p g := by
   rcases h with ⟨h1, -⟩ | ⟨h1, -⟩
   · exact Or.inl h1.symm
   · exact Or.inr h1.symm
 
 /-- The other end of an edge is determined by one end. -/
-private theorem Joins.unique {g : Fin ε.diagram.presentation.graph.edgeCount}
-    {p q q' : RayPort ε.diagram.presentation.graph} (h : Joins ε g p q) (h' : Joins ε g p q') :
+private theorem Joins.unique {g : Fin ε.graph.edgeCount}
+    {p q q' : RayPort ε.graph} (h : Joins ε g p q) (h' : Joins ε g p q') :
     q = q' := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases h' with ⟨h1', h2'⟩ | ⟨h1', h2'⟩
   · exact h2.trans h2'.symm
@@ -339,8 +339,8 @@ private theorem Joins.unique {g : Fin ε.diagram.presentation.graph.edgeCount}
   · exact h2.trans h2'.symm
 
 /-- An end of an edge is one of the two ports it joins. -/
-private theorem Joins.mem {g : Fin ε.diagram.presentation.graph.edgeCount}
-    {p q p' q' : RayPort ε.diagram.presentation.graph} (h : Joins ε g p q) (h' : Joins ε g p' q') :
+private theorem Joins.mem {g : Fin ε.graph.edgeCount}
+    {p q p' q' : RayPort ε.graph} (h : Joins ε g p q) (h' : Joins ε g p' q') :
     p' = p ∨ p' = q := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases h' with ⟨h1', h2'⟩ | ⟨h1', h2'⟩
   · exact Or.inl (h1'.trans h1.symm)
@@ -348,13 +348,13 @@ private theorem Joins.mem {g : Fin ε.diagram.presentation.graph.edgeCount}
   · exact Or.inr (h1'.trans h2.symm)
   · exact Or.inl (h1'.trans h1.symm)
 
-private theorem exists_joins {p : RayPort ε.diagram.presentation.graph} (h : PortIncident ε p) :
+private theorem exists_joins {p : RayPort ε.graph} (h : PortIncident ε p) :
     ∃ g q, Joins ε g p q := by
   obtain ⟨g, hl | hr⟩ := h
   · exact ⟨g, _, Or.inl ⟨hl.symm, rfl⟩⟩
   · exact ⟨g, _, Or.inr ⟨hr.symm, rfl⟩⟩
 
-private theorem link_ends (g : Fin ε.diagram.presentation.graph.edgeCount) :
+private theorem link_ends (g : Fin ε.graph.edgeCount) :
     LinkKind (lab ε (ε.diagram.presentation.leftPort g).vertex)
       (ε.diagram.presentation.leftPort g).position
       (lab ε (ε.diagram.presentation.rightPort g).vertex)
@@ -362,9 +362,9 @@ private theorem link_ends (g : Fin ε.diagram.presentation.graph.edgeCount) :
   have hk := link_kind ε g
   have hs := ε.diagram.presentation.map.preservesSource g
   have ht := ε.diagram.presentation.map.preservesTarget g
-  change LinkKind (lab ε (ε.diagram.presentation.graph.source g))
+  change LinkKind (lab ε (ε.graph.source g))
     (ε.diagram.presentation.map.edge g).left.index.val
-    (lab ε (ε.diagram.presentation.graph.target g))
+    (lab ε (ε.graph.target g))
     (ε.diagram.presentation.map.edge g).right.index.val
   generalize (ε.diagram.presentation.map.edge g).left.index.val = a at hk ⊢
   generalize (ε.diagram.presentation.map.edge g).right.index.val = b at hk ⊢
@@ -372,8 +372,8 @@ private theorem link_ends (g : Fin ε.diagram.presentation.graph.edgeCount) :
   exact hk
 
 /-- **The two ends of an edge are a link of one of the six kinds.** -/
-private theorem Joins.kind {g : Fin ε.diagram.presentation.graph.edgeCount}
-    {p q : RayPort ε.diagram.presentation.graph} (h : Joins ε g p q) :
+private theorem Joins.kind {g : Fin ε.graph.edgeCount}
+    {p q : RayPort ε.graph} (h : Joins ε g p q) :
     LinkKind (lab ε p.vertex) p.position (lab ε q.vertex) q.position := by
   rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact link_ends g
@@ -381,21 +381,21 @@ private theorem Joins.kind {g : Fin ε.diagram.presentation.graph.edgeCount}
 
 /-- In a ray-injective diagram, **an edge is determined by one of its ends.** -/
 private theorem Joins.edge_eq (hi : DiagramRayInjective ε)
-    {g g' : Fin ε.diagram.presentation.graph.edgeCount}
-    {p q q' : RayPort ε.diagram.presentation.graph} (h : Joins ε g p q) (h' : Joins ε g' p q') :
+    {g g' : Fin ε.graph.edgeCount}
+    {p q q' : RayPort ε.graph} (h : Joins ε g p q) (h' : Joins ε g' p q') :
     g = g' :=
   hi p g g' h.uses h'.uses
 
 /-- So is the other end. -/
 private theorem Joins.det (hi : DiagramRayInjective ε)
-    {g g' : Fin ε.diagram.presentation.graph.edgeCount}
-    {p q q' : RayPort ε.diagram.presentation.graph} (h : Joins ε g p q) (h' : Joins ε g' p q') :
+    {g g' : Fin ε.graph.edgeCount}
+    {p q q' : RayPort ε.graph} (h : Joins ε g p q) (h' : Joins ε g' p q') :
     q = q' := by
   obtain rfl := h.edge_eq hi h'
   exact h.unique h'
 
 /-- The ports an edge can use. -/
-private theorem incident_kind {v : Fin ε.diagram.presentation.graph.vertexCount} {k : Nat}
+private theorem incident_kind {v : Fin ε.graph.vertexCount} {k : Nat}
     (h : PortIncident ε ⟨v, k⟩) :
     (lab ε v = 0 ∧ k < 3) ∨ ((lab ε v = 1 ∨ lab ε v = 2) ∧ k = 0) := by
   obtain ⟨g, q, hq⟩ := exists_joins h
@@ -610,7 +610,7 @@ def freeHeads (ε : DiagramOver (quotientOfRaw Φ) S) : {p // FreePort ε p} →
 
 /-- With one `d` and one `e` among the heads, a free ray is the `d(z)` or the
 `e(z)` of its star. -/
-private theorem free_cases (hDE : OneDOneE (freeHeads ε)) {p : RayPort ε.diagram.presentation.graph}
+private theorem free_cases (hDE : OneDOneE (freeHeads ε)) {p : RayPort ε.graph}
     (hp : FreePort ε p) : (lab ε p.vertex = 1 ∨ lab ε p.vertex = 2) ∧ p.position = 1 := by
   have hk : RayKind (lab ε p.vertex) p.position := ⟨label_lt ε _, position_lt ε hp.1⟩
   rcases hDE.1 ⟨p, hp⟩ with h | h
@@ -620,7 +620,7 @@ private theorem free_cases (hDE : OneDOneE (freeHeads ε)) {p : RayPort ε.diagr
     exact ⟨Or.inr h1, h2⟩
 
 /-- The `d(z)` and `e(z)` rays are always free: no link uses an uncoloured ray. -/
-private theorem plain_free {v : Fin ε.diagram.presentation.graph.vertexCount}
+private theorem plain_free {v : Fin ε.graph.vertexCount}
     (hv : lab ε v = 1 ∨ lab ε v = 2) : FreePort ε ⟨v, 1⟩ := by
   refine ⟨available ε v ?_, fun h => ?_⟩
   · rcases hv with hv | hv <;> rw [hv] <;> decide
@@ -630,7 +630,7 @@ private theorem plain_free {v : Fin ε.diagram.presentation.graph.vertexCount}
 
 /-- **With one `d` and one `e` among the heads, every other port is used.** -/
 private theorem used (hDE : OneDOneE (freeHeads ε))
-    {v : Fin ε.diagram.presentation.graph.vertexCount} {k : Nat} (hk : k < size (lab ε v))
+    {v : Fin ε.graph.vertexCount} {k : Nat} (hk : k < size (lab ε v))
     (hne : ¬ ((lab ε v = 1 ∨ lab ε v = 2) ∧ k = 1)) :
     PortIncident ε ⟨v, k⟩ :=
   Classical.byContradiction fun h => hne (free_cases hDE ⟨available ε v hk, h⟩)
@@ -646,7 +646,7 @@ private theorem exists_e (hDE : OneDOneE (freeHeads ε)) : ∃ v, lab ε v = 2 :
 /-- **One vertex on `[−a(z), d(z)]`, and one on `[−a(z), e(z)]`**: two would give two
 free rays with one head. -/
 private theorem unique_plain (hDE : OneDOneE (freeHeads ε))
-    {v w : Fin ε.diagram.presentation.graph.vertexCount} (hvw : lab ε v = lab ε w)
+    {v w : Fin ε.graph.vertexCount} (hvw : lab ε v = lab ε w)
     (hv : lab ε v = 1 ∨ lab ε v = 2) : v = w := by
   have hw : lab ε w = 1 ∨ lab ε w = 2 := hvw ▸ hv
   have h := hDE.2.2.2 ⟨⟨v, 1⟩, plain_free hv⟩ ⟨⟨w, 1⟩, plain_free hw⟩ (by
@@ -658,11 +658,11 @@ private theorem unique_plain (hDE : OneDOneE (freeHeads ε))
 `[−a(z), d(z)]` would be a component without any other vertex on
 `[+b(x), −b(x), +a(y)]`. -/
 private theorem no_loop (hi : DiagramRayInjective ε)
-    {u₁ u₂ v₁ : Fin ε.diagram.presentation.graph.vertexCount}
-    {g h₁ : Fin ε.diagram.presentation.graph.edgeCount}
+    {u₁ u₂ v₁ : Fin ε.graph.vertexCount}
+    {g h₁ : Fin ε.graph.edgeCount}
     (hv₁ : lab ε v₁ = 1) (hu₂ : lab ε u₂ = 0) (hne : u₂ ≠ u₁) (hu₁ : lab ε u₁ = 0)
     (hg : Joins ε g ⟨u₁, 0⟩ ⟨u₁, 1⟩) (hh : Joins ε h₁ ⟨u₁, 2⟩ ⟨v₁, 0⟩) : False := by
-  let T : Fin ε.diagram.presentation.graph.vertexCount → Prop := fun w => w = u₁ ∨ w = v₁
+  let T : Fin ε.graph.vertexCount → Prop := fun w => w = u₁ ∨ w = v₁
   have key : ∀ f p q, Joins ε f p q → T p.vertex → T q.vertex := by
     intro f p q hj hp
     obtain ⟨w, k⟩ := p
@@ -683,8 +683,8 @@ private theorem no_loop (hi : DiagramRayInjective ε)
       have hk' : k = 0 := by unfold LinkKind at hk; omega
       subst hk'
       exact Or.inl (congrArg RayPort.vertex (hj.det hi hh.symm))
-  have hclosed : ∀ e, T (ε.diagram.presentation.graph.source e) ↔
-      T (ε.diagram.presentation.graph.target e) :=
+  have hclosed : ∀ e, T (ε.graph.source e) ↔
+      T (ε.graph.target e) :=
     fun e => ⟨key e _ _ (joins_edge e), key e _ _ (joins_edge e).symm⟩
   rcases ε.diagram.connected.forall_of_closed T u₁ (Or.inl rfl) hclosed u₂ with h | h
   · exact hne h
@@ -695,8 +695,8 @@ private theorem no_loop (hi : DiagramRayInjective ε)
 copies `u₁`, `u₂` of `[+b(x), −b(x), +a(y)]` in a 2-cycle of `b`-links, `u₁`'s
 `+a(y)` linked to `[−a(z), d(z)]` at `v₁`, and `u₂`'s to `[−a(z), e(z)]` at `v₂`. -/
 theorem census_shape (hi : DiagramRayInjective ε) (hDE : OneDOneE (freeHeads ε)) :
-    ∃ u₁ u₂ v₁ v₂ : Fin ε.diagram.presentation.graph.vertexCount,
-    ∃ g₁ g₂ h₁ h₂ : Fin ε.diagram.presentation.graph.edgeCount,
+    ∃ u₁ u₂ v₁ v₂ : Fin ε.graph.vertexCount,
+    ∃ g₁ g₂ h₁ h₂ : Fin ε.graph.edgeCount,
       lab ε u₁ = 0 ∧ lab ε u₂ = 0 ∧ lab ε v₁ = 1 ∧ lab ε v₂ = 2 ∧ u₁ ≠ u₂ ∧
       (∀ w, w = u₁ ∨ w = u₂ ∨ w = v₁ ∨ w = v₂) ∧
       Joins ε g₁ ⟨u₁, 0⟩ ⟨u₂, 1⟩ ∧ Joins ε g₂ ⟨u₂, 0⟩ ⟨u₁, 1⟩ ∧
@@ -854,18 +854,18 @@ theorem census_iso {ε : DiagramOver (quotientOfRaw Φ) SAB} (hi : DiagramRayInj
     (hDE : OneDOneE (freeHeads ε)) : Nonempty (DiagramOverIsomorphism cycleDEOver ε) := by
   obtain ⟨u₁, u₂, v₁, v₂, g₁, g₂, h₁, h₂, hu₁, hu₂, hv₁, hv₂, hne, hvert, hg₁, hg₂, hh₁, hh₂,
     hedge⟩ := census_shape hi hDE
-  have lab_ne : ∀ {x y : Fin ε.diagram.presentation.graph.vertexCount}, lab ε x ≠ lab ε y → x ≠ y :=
+  have lab_ne : ∀ {x y : Fin ε.graph.vertexCount}, lab ε x ≠ lab ε y → x ≠ y :=
     fun h hxy => h (congrArg _ hxy)
   have h13 : u₁ ≠ v₁ := lab_ne (by rw [hu₁, hv₁]; decide)
   have h14 : u₁ ≠ v₂ := lab_ne (by rw [hu₁, hv₂]; decide)
   have h23 : u₂ ≠ v₁ := lab_ne (by rw [hu₂, hv₁]; decide)
   have h24 : u₂ ≠ v₂ := lab_ne (by rw [hu₂, hv₂]; decide)
   have h34 : v₁ ≠ v₂ := lab_ne (by rw [hv₁, hv₂]; decide)
-  have port_ne : ∀ {x y : Fin ε.diagram.presentation.graph.vertexCount} {k l : Nat}, x ≠ y →
-      (⟨x, k⟩ : RayPort ε.diagram.presentation.graph) ≠ ⟨y, l⟩ :=
+  have port_ne : ∀ {x y : Fin ε.graph.vertexCount} {k l : Nat}, x ≠ y →
+      (⟨x, k⟩ : RayPort ε.graph) ≠ ⟨y, l⟩ :=
     fun h hp => h (congrArg RayPort.vertex hp)
-  have pos_ne : ∀ {x y : Fin ε.diagram.presentation.graph.vertexCount} {k l : Nat}, k ≠ l →
-      (⟨x, k⟩ : RayPort ε.diagram.presentation.graph) ≠ ⟨y, l⟩ :=
+  have pos_ne : ∀ {x y : Fin ε.graph.vertexCount} {k l : Nat}, k ≠ l →
+      (⟨x, k⟩ : RayPort ε.graph) ≠ ⟨y, l⟩ :=
     fun h hp => h (congrArg RayPort.position hp)
   have e12 : g₁ ≠ g₂ := by
     rintro rfl
@@ -962,7 +962,7 @@ private theorem phi_ray {i : Nat} (r : IndexedRay Φ i) :
 
 /-- A linkable port has a ray with a selected colour. -/
 private theorem linkable_selected {S : Bool → Nat → Prop} {ε : DiagramOver (quotientOfRaw Φ) S}
-    {p : RayPort ε.diagram.presentation.graph} (h : ε.Linkable p) :
+    {p : RayPort ε.graph} (h : ε.Linkable p) :
     HasSelectedColour S (baseRay (lab ε p.vertex) p.position) := by
   obtain ⟨ρ, hρ⟩ := raw_renaming ε
   obtain ⟨out, d, hd, hk⟩ := h
@@ -1037,7 +1037,7 @@ def cycleOver : DiagramOver (quotientOfRaw Φ) SB :=
   presentedDiagramOver cycle
 
 /-- The ports of `C` that its edges use: both `b`-rays of both vertices. -/
-private theorem cycle_used (p : RayPort cycleOver.diagram.presentation.graph) :
+private theorem cycle_used (p : RayPort cycleOver.graph) :
     (∃ e, PortUsedBy cycleOver p e) ↔ p.position < 2 := by
   obtain ⟨v, k⟩ := p
   constructor
@@ -1063,7 +1063,7 @@ private theorem cycle_rayInjective : DiagramRayInjective cycleOver := by
   · rfl
 
 /-- The free ports of `C` are its two `+a(y)`. -/
-private theorem cycle_free (p : RayPort cycleOver.diagram.presentation.graph) :
+private theorem cycle_free (p : RayPort cycleOver.graph) :
     FreePort cycleOver p ↔ p.position = 2 := by
   constructor
   · rintro ⟨hav, hinc⟩
@@ -1120,7 +1120,7 @@ def singleClass (i : Nat) (hi : i = 1 ∨ i = 2) :
 
 /-- The free ports of the one-vertex diagram are its two rays. -/
 private theorem single_free (i : Nat) (hi : i = 1 ∨ i = 2)
-    (p : RayPort (singleOver i hi).diagram.presentation.graph) :
+    (p : RayPort (singleOver i hi).graph) :
     FreePort (singleOver i hi) p ↔ p.position < 2 := by
   have hs : size (lab (singleOver i hi) p.vertex) = 2 := by
     change size i = 2
@@ -1338,12 +1338,12 @@ noncomputable def occP (i : Nat) (hi : i = 1 ∨ i = 2) : (ExB hMGU).Occurrence 
 
 /-- `C`'s free port at vertex `v`, its `+a(y)`. -/
 def cyclePort (v : Fin 2) : {q // FreePort cycleOver q} :=
-  ⟨(⟨v, 2⟩ : RayPort cycleOver.diagram.presentation.graph), (cycle_free _).mpr rfl⟩
+  ⟨(⟨v, 2⟩ : RayPort cycleOver.graph), (cycle_free _).mpr rfl⟩
 
 /-- The free port of the one-vertex diagram at position `k`. -/
 def singlePort (i : Nat) (hi : i = 1 ∨ i = 2) (k : Nat) (hk : k < 2) :
     {q // FreePort (singleOver i hi) q} :=
-  ⟨(⟨⟨0, Nat.zero_lt_one⟩, k⟩ : RayPort (singleOver i hi).diagram.presentation.graph),
+  ⟨(⟨⟨0, Nat.zero_lt_one⟩, k⟩ : RayPort (singleOver i hi).graph),
     (single_free i hi _).mpr hk⟩
 
 /-- The positions of the star at `C`'s occurrence: `C`'s free port at vertex `v`. -/
@@ -1612,7 +1612,7 @@ theorem delta_correct : (presentedDiagramOver (delta hMGU kD kE)).correct2022 :=
 
 /-- The ray at a linkable port has a selected colour. -/
 private theorem linkable_ray {Ψ : Constellation σ} {S : Bool → Nat → Prop} {δ : DiagramOver Ψ S}
-    {p : RayPort δ.diagram.presentation.graph} (h : δ.Linkable p) :
+    {p : RayPort δ.graph} (h : δ.Linkable p) :
     ∃ r : IndexedRay δ.raw (δ.diagram.presentation.map.vertex p.vertex),
       r.index.val = p.position ∧ HasSelectedColour S r.value := by
   obtain ⟨out, d, hd, hk⟩ := h
@@ -1624,7 +1624,7 @@ private theorem linkable_ray {Ψ : Constellation σ} {S : Bool → Nat → Prop}
 /-- **The ports of `Δ` with a ray**: used by a link, or the `d(z)` at vertex 1, or
 the `e(z)` at vertex 2. -/
 private theorem delta_port (hcover : ∀ k, k = kD ∨ k = kE)
-    {p : RayPort (presentedDiagramOver (delta hMGU kD kE)).diagram.presentation.graph}
+    {p : RayPort (presentedDiagramOver (delta hMGU kD kE)).graph}
     (r : IndexedRay (ExB hMGU) ((delta hMGU kD kE).presentation.map.vertex p.vertex))
     (hr : r.index.val = p.position) :
     PortIncident (presentedDiagramOver (delta hMGU kD kE)) p ∨
@@ -1682,7 +1682,7 @@ theorem delta_saturated (hk : kD ≠ kE) (hcover : ∀ k, k = kD ∨ k = kE) :
 
 /-- The free ports of `Δ` are its `d(z)` and its `e(z)`. -/
 theorem delta_free (hcover : ∀ k, k = kD ∨ k = kE)
-    {p : RayPort (presentedDiagramOver (delta hMGU kD kE)).diagram.presentation.graph}
+    {p : RayPort (presentedDiagramOver (delta hMGU kD kE)).graph}
     (hp : FreePort (presentedDiagramOver (delta hMGU kD kE)) p) :
     (p.vertex.val = 1 ∧ p.position = (posPlain hMGU 1 (Or.inl rfl)).val) ∨
       (p.vertex.val = 2 ∧ p.position = (posPlain hMGU 2 (Or.inr rfl)).val) := by

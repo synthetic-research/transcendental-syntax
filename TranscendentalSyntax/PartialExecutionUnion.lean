@@ -259,7 +259,7 @@ theorem RawConstellation.RenamesSelected.disjointUnion (h : Φ.RenamesSelected A
     let dΦ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B :=
       ⟨⟨sourceDiagramOf D₁, hiD₁⟩, hsD₁, hcD⟩
     let PΦ : dΦ.Presentation := ⟨D₁, rfl, ⟨u.substitution, u.solves, u.principal⟩⟩
-    let pΦ : {q : RayPort D₁.diagram.presentation.graph // FreePort D₁ q} :=
+    let pΦ : {q : RayPort D₁.graph // FreePort D₁ q} :=
       ⟨p.val, (hav p.val).mpr p.property.1, p.property.2⟩
     let rΦ : IndexedRay R₁ (δ.presentation.map.vertex p.val.vertex / 2) :=
       r.relabel (hg p.val.vertex)

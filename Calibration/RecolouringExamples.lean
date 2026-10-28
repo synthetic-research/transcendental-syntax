@@ -570,7 +570,7 @@ def singlePresented (k : Nat) (hk : k ≠ 0) : PresentedDiagram (Ψ k hk) (Sel k
   rayLinksSimple := ⟨fun e => e.elim0, fun e => e.elim0⟩
 
 private instance (k : Nat) (hk : k ≠ 0) :
-    NeZero (presentedDiagramOver (singlePresented k hk)).diagram.presentation.graph.vertexCount :=
+    NeZero (presentedDiagramOver (singlePresented k hk)).graph.vertexCount :=
   ⟨by show (1 : Nat) ≠ 0; decide⟩
 
 /-- **`[+k(X)]` alone is ray-injective**: it has no edge. -/
@@ -604,7 +604,7 @@ def singleClass (k : Nat) (hk : k ≠ 0) :
 
 /-- **Its one free port is that of `+k(X)`.** -/
 theorem single_freePort_iff (k : Nat) (hk : k ≠ 0)
-    (p : RayPort (presentedDiagramOver (singlePresented k hk)).diagram.presentation.graph) :
+    (p : RayPort (presentedDiagramOver (singlePresented k hk)).graph) :
     FreePort (presentedDiagramOver (singlePresented k hk)) p ↔ p = ⟨0, 0⟩ := by
   constructor
   · rintro ⟨⟨s, hs, hlt⟩, -⟩
