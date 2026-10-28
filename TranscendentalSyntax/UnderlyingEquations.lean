@@ -119,15 +119,22 @@ def DiagramOver.underlyingProblem {σ : Signature}
   fun e : Fin δ.diagram.presentation.graph.edgeCount =>
     δ.underlyingEquation e
 
+/-- An indexed family of equations is solvable when one substitution
+    satisfies every equation of the family. -/
+def ScopedEquation.FamilySolvable {σ : Signature}
+    {ι κ : Type} (P : κ → ScopedEquation σ ι) : Prop :=
+  ∃ θ : ι → Nat → ScopedTerm σ ι,
+    ∀ e, ScopedEquation.Satisfied θ (P e)
+
 /-- The exact unification constraint judgement for this source-level
-    equation family. We quantify over all mathematical substitutions
-    and use no executable solver, MGU, finite fuel or validator. -/
+    equation family: the edge-indexed family of underlying equations is
+    solvable (`ScopedEquation.FamilySolvable`). We quantify over all
+    mathematical substitutions and use no executable solver, MGU, finite
+    fuel or validator. -/
 def DiagramOver.equationsSolvable {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A) : Prop :=
-  ∃ θ : (Fin δ.diagram.presentation.graph.vertexCount) →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
-    ∀ e, ScopedEquation.Satisfied θ (δ.underlyingEquation e)
+  ScopedEquation.FamilySolvable δ.underlyingEquation
 
 /-- The edge-indexed problem is empty on a zero-edge source diagram:
     it is satisfiable without requiring any free-ray property.

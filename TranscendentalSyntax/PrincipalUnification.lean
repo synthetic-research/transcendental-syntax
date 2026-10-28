@@ -7,7 +7,12 @@ import TranscendentalSyntax.ScopedReification
 A principal unifier of an equation is a solution through which every
 other solution factors. `ScopedEquation.PrincipalFamilySolution` is the
 same notion for an indexed family of equations; the index keeps edge
-multiplicity. No algorithm is assumed.
+multiplicity. A diagram's principal solution
+(`DiagramOver.PrincipalProblemSolution`, in `Actualisation`) is a family
+solution of its edge-indexed underlying equations. A principal unifier of
+`q` carries the same data as a family solution of the one-equation family
+indexed by `Unit`, but states `solves` and `principal` for `q` itself. No
+algorithm is assumed.
 
 The sources treat unification as a preliminary: ES2020 Defs 1–6,
 ES2022 Appendix A and thesis Appendix B. Existence is proved

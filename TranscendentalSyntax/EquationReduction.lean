@@ -1,4 +1,3 @@
-import TranscendentalSyntax.EquationInvariance
 import TranscendentalSyntax.PrincipalUnification
 
 /-!

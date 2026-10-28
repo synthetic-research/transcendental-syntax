@@ -675,9 +675,7 @@ theorem exists_linkSolution :
   -- It factors through the part's principal solution.
   let u : (k : Fin ((presentedDiagramOver δ).partCount B)) →
       ScopedEquation.PrincipalFamilySolution (fun f => (contractionPart δ k).underlyingEquation f) :=
-    fun k => { substitution := (contractionPresentation hMGU h k).solution.substitution
-               solves := (contractionPresentation hMGU h k).solution.solves
-               principal := (contractionPresentation hMGU h k).solution.principal }
+    fun k => (contractionPresentation hMGU h k).solution
   have hfactor : ∀ k, ∃ ρ : Fin ((presentedDiagramOver δ).partVertices B k).length → Nat →
       ScopedTerm σ (Fin ((presentedDiagramOver δ).partCount B)),
       ∀ v x, ζ k v x = ScopedTerm.substAcross ρ ((u k).substitution v x) :=

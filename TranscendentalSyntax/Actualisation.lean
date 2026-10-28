@@ -67,25 +67,15 @@ theorem ScopedTerm.subst_identity {σ : Signature} {ι : Type}
       funext i
       exact ih i
 
-/-- A *principal* solution of the diagram's complete equation problem:
-every other solution factors through its substitution. This stronger
-predicate must not be confused with merely having some solution. -/
-structure DiagramOver.PrincipalProblemSolution
+/-- A *principal* solution of the diagram's complete equation problem: a
+principal solution of the edge-indexed family of its underlying equations
+(`ScopedEquation.PrincipalFamilySolution`), so every other solution factors
+through its substitution. This stronger predicate must not be confused with
+merely having some solution. -/
+abbrev DiagramOver.PrincipalProblemSolution
     {σ : Signature} {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A) where
-  substitution :
-    Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)
-  solves : ∀ e, ScopedEquation.Satisfied substitution
-    (δ.underlyingEquation e)
-  principal : ∀ η :
-      Fin δ.diagram.presentation.graph.vertexCount →
-        Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
-    (∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e)) →
-    ∃ μ :
-        Fin δ.diagram.presentation.graph.vertexCount →
-          Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
-      ∀ v x, η v x = ScopedTerm.subst μ (substitution v x)
+    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A) : Type :=
+  ScopedEquation.PrincipalFamilySolution δ.underlyingEquation
 
 /-- An occurrence-indexed residual ray with its raw presentation
 witness and a proof that no diagram edge consumes it. The index is
@@ -303,7 +293,8 @@ theorem DiagramOver.PrincipalProblemSolution.actualisation_factor
   rw [hf]
 
 /-- A principal solution also factors every solution valued in another
-finite scope (`ScopedEquation.PrincipalFamilySolution.factor_substAcross`). -/
+finite scope: `ScopedEquation.PrincipalFamilySolution.factor_substAcross`,
+for the diagram's equations. -/
 theorem DiagramOver.PrincipalProblemSolution.factor_substAcross
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
@@ -316,8 +307,7 @@ theorem DiagramOver.PrincipalProblemSolution.factor_substAcross
     ∃ ρ : Fin δ.diagram.presentation.graph.vertexCount → Nat →
         ScopedTerm σ (Fin n),
       ∀ v x, ζ v x = ScopedTerm.substAcross ρ (u.substitution v x) :=
-  ScopedEquation.PrincipalFamilySolution.factor_substAcross
-    ⟨u.substitution, u.solves, u.principal⟩ root ζ hζ
+  ScopedEquation.PrincipalFamilySolution.factor_substAcross u root ζ hζ
 
 /-- The zero-edge actualisation is the unchanged occurrence-scoped
 free-ray family. No principal-unifier algorithm is involved. -/
@@ -369,9 +359,10 @@ theorem DiagramOver.no_actualisation_index_of_closed
 
 /-- If the equation remaining after a selected fusion step has a
 principal solution, composing it with the selected edge's principal
-unifier gives a principal solution of the *original diagram problem*.
-This only composes the mathematical equation problems; it does not
-postulate the existence of a fused source diagram. -/
+unifier gives a principal solution of the *original diagram problem*
+(`ScopedEquation.PrincipalFamilySolution.afterFusion`, for the diagram's
+equations). This only composes the mathematical equation problems; it does
+not postulate the existence of a fused source diagram. -/
 def DiagramOver.PrincipalProblemSolution.afterEquationFusion
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
@@ -381,14 +372,9 @@ def DiagramOver.PrincipalProblemSolution.afterEquationFusion
     (r : ScopedEquation.PrincipalFamilySolution
       (ScopedEquation.fusionRemainder
         (fun e => δ.underlyingEquation e) e₀ u)) :
-    δ.PrincipalProblemSolution := by
-  let w := ScopedEquation.PrincipalFamilySolution.afterFusion
+    δ.PrincipalProblemSolution :=
+  ScopedEquation.PrincipalFamilySolution.afterFusion
     (fun e => δ.underlyingEquation e) e₀ u r
-  exact {
-    substitution := w.substitution
-    solves := w.solves
-    principal := w.principal
-  }
 
 /-- The original diagram's *fully coloured free-ray* actualisation
 computed from the composed principal solution agrees pointwise with

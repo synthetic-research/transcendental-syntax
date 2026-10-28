@@ -600,27 +600,12 @@ def DiagramOverIsomorphism.principalProblemSolution_transport
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (u : δ.PrincipalProblemSolution) :
-    ε.PrincipalProblemSolution := by
-  let p := fun e : Fin δ.diagram.presentation.graph.edgeCount =>
-    δ.underlyingEquation e
-  let q := fun e : Fin ε.diagram.presentation.graph.edgeCount =>
-    ε.underlyingEquation e
-  let source : ScopedEquation.PrincipalFamilySolution p :=
-    { substitution := u.substitution
-      solves := u.solves
-      principal := u.principal }
-  let ν : Fin δ.diagram.presentation.graph.vertexCount →
-      VariablePermutation :=
-    fun v => ρ (δ.diagram.presentation.map.vertex v)
-  let output := ScopedEquation.PrincipalFamilySolution.transport_of_solution_equiv
-    p q h.vertex ν source
+    ε.PrincipalProblemSolution :=
+  ScopedEquation.PrincipalFamilySolution.transport_of_solution_equiv
+    δ.underlyingEquation ε.underlyingEquation h.vertex
+    (fun v => ρ (δ.diagram.presentation.map.vertex v)) u
     (h.solutions_transport_forward ρ hraw)
     (h.solutions_transport_backward ρ hraw)
-  exact {
-    substitution := output.substitution
-    solves := output.solves
-    principal := output.principal
-  }
 
 
 /-- Complete positive result: take a principal solution of a source
