@@ -76,9 +76,9 @@ theorem first_step_keeps_variable_form
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
     let bij := δ.contractEdgeFreePortBijection RepeatedOccurrenceFreeRays.rayInjective
-      TwoStepRepeatedFixture.objective_prefix RepeatedOccurrenceFreeRays.correct2022 e u
+      TwoStepRepeatedFixture.objectiveLinks RepeatedOccurrenceFreeRays.correct2022 e u
     let Δ := δ.contractEdge RepeatedOccurrenceFreeRays.rayInjective
-      TwoStepRepeatedFixture.objective_prefix RepeatedOccurrenceFreeRays.correct2022 e u
+      TwoStepRepeatedFixture.objectiveLinks RepeatedOccurrenceFreeRays.correct2022 e u
     ScopedTerm.VariableForm (Δ.freeRayTerm (bij.forward left)) ∧
       ScopedTerm.VariableForm (Δ.freeRayTerm (bij.forward right)) :=
   ⟨δ.contractEdge_forward_variableForm _ _ _ e u (edge_unifier_variableValued e u) left

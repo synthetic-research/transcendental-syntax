@@ -254,9 +254,11 @@ There are three readings of which ray links a diagram may have:
 | Template-simple | `TemplateSimpleRayLinks`, `SourceDiagram.templateSimple`, `templateSimple_iso_iff` (`DiagramAdmissibility`) | ES2022 Def 2.16 as a multigraph: its IdRays(δ) = {(δ(x), j)} takes ports per star template, and its ray-linking graph, with a link for each edge, must be simple. Read fully literally, Def 2.16's links form a set, and simplicity constrains nothing. On this reading Lemma 3.11's first step holds without ray-injectivity (#30, finding 13, checked in Lean there; not in the library). | Calibration only: on the template-simple domain, thesis §52.3's constellation has one correct saturated class, the fan, against two on the execution's ray-injective domain. The count is of classes; outputs are not yet reified (`Calibration.TemplateSimpleCensus`, #144, from #67) |
 | Ray-injective | `DiagramRayInjective`, `RayInjectiveDiagram`, `SourceDiagram.rayInjective` (`DiagramAdmissibility`); `DiagramOver.IncidencePortInjective` (`DiagramAdmissibility`) | ES2020 Def 18; thesis §49.16. Each ray port carries at most one link end. | Every contraction result in §2 (`hi`), and the execution |
 
-The contraction results also assume `DiagramOver.ObjectiveLinks` (`ho`): every link joins two rays that each have a coloured head and uncoloured arguments. Free rays are not restricted. Both sources restrict to this:
+The contraction results also assume `DiagramOver.ObjectiveLinks` (`ho`): every link joins two rays that each have a coloured head and uncoloured arguments. It restricts only the linked rays. The sources' working fragments restrict every ray:
 - ES2022 p. 9: "only rays with colours as prefix will be used";
 - the thesis: the objective fragment of §48.7.
+
+`ObjectiveLinks` is not claimed to be equivalent to either fragment.
 
 Proved relations:
 
@@ -1127,7 +1129,7 @@ git grep -lzP '(?<![A-Za-z0-9_\x27])(freePortIso|freePortIso_eq_trans|crossOrder
   - its field `prefixOnly` becomes `objectiveLinks`;
   - the fields `ready` of `DiagramOver.ContractionStep` and `ContractionStage` become `inDomain`, and `DiagramOver.ContractionStep.target_ready` and `DiagramOver.TwoStepContraction.middle_ready` become `target_inDomain` and `middle_inDomain`;
   - in the calibrations, the theorems `ready`, `source_ready` and `thesisStep_ready` become `inDomain`, `source_inDomain` and `thesisStep_inDomain`.
-- **`DiagramOver.ObjectivePrefixOnly` becomes `DiagramOver.ObjectiveLinks`.** It restricts the two rays at each edge, not the free rays. With it, `DiagramOver.contractEdge_prefixOnly` and `DiagramOver.thesisContractEdge_prefixOnly` become `…_objectiveLinks`, and the calibrations' theorems `prefixOnly` and `objectivePrefixOnly` become `objectiveLinks`.
+- **`DiagramOver.ObjectivePrefixOnly` becomes `DiagramOver.ObjectiveLinks`.** It restricts the two rays at each edge, not the free rays. With it, `DiagramOver.contractEdge_prefixOnly` and `DiagramOver.thesisContractEdge_prefixOnly` become `…_objectiveLinks`, and the calibrations' theorems `prefixOnly`, `objectivePrefixOnly` and `objective_prefix` become `objectiveLinks`.
 
 It changes no module and no statement. Every changed line of Lean code is its old line with the new names. Docstrings also change in prose, where they called a diagram "ready" or "objective" for these predicates. Comparing the elaborated types of all 8,074 public declarations of the three libraries and the bridge, before and after and up to the renaming, finds no difference. In the batch tables above, old names are as they were.
 
@@ -1141,6 +1143,7 @@ git grep -lzP '(ContractionReady|ObjectivePrefixOnly|prefixOnly|_ready\b|\bready
     s/(?<![A-Za-z0-9_\x27])(thesisContractEdge|contractEdge)_prefixOnly(?![A-Za-z0-9_\x27])/$1_objectiveLinks/g;
     s/(?<![A-Za-z0-9_\x27.])objectivePrefixOnly(?![A-Za-z0-9_\x27])/objectiveLinks/g;
     s/(?<![A-Za-z0-9_\x27])prefixOnly(?![A-Za-z0-9_\x27])/objectiveLinks/g;
+    s/(?<![A-Za-z0-9_\x27])objective_prefix(?![A-Za-z0-9_\x27])/objectiveLinks/g;
     s/(?<=[A-Za-z0-9\x27])_ready(?![A-Za-z0-9_\x27])/_inDomain/g;
     s/\.ready(?![A-Za-z0-9_\x27])/.inDomain/g;
     s/(?<![A-Za-z0-9_\x27.])(?<!let )(?<!have )ready(?=\s*:=)/inDomain/g;

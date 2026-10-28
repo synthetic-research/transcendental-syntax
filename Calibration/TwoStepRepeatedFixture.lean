@@ -19,7 +19,7 @@ private abbrev δ := RepeatedOccurrenceFreeRays.δ
 
 /-- The real two-edge repeated-template source diagram satisfies the
 objective-prefix restriction, with plain variable arguments. -/
-theorem objective_prefix : δ.ObjectiveLinks := by
+theorem objectiveLinks : δ.ObjectiveLinks := by
   intro e
   have he : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
     have hb : e.val < 2 := e.isLt
@@ -58,7 +58,7 @@ the genuine two-step objective source contraction construction. -/
 theorem source_inDomain : δ.ContractionDomain :=
   ⟨RepeatedOccurrenceFreeRays.correct2022,
     RepeatedOccurrenceFreeRays.rayInjective,
-    objective_prefix⟩
+    objectiveLinks⟩
 
 /-- The two free occurrences from identical source templates do not
 collapse after ANY proof-carrying two-step fusion path. The indices
