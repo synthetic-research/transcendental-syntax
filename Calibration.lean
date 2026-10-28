@@ -1,4 +1,5 @@
 import Calibration.AlphaCounterexamples
+import Calibration.BehavioursClassesExamples
 import Calibration.BehavioursExamples
 import Calibration.ConfluenceCounterexample
 import Calibration.ConstellationPresentations

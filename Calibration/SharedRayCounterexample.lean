@@ -21,6 +21,8 @@ links as `{±c}`, Figure 20's `Ex_{c}`.
 - **The ray `+c` is shared** (`shared_ray`): it can be linked both to the `[−c]` of
   `Φ` and to that of `Φ′`. So thesis §64.7's set of shared rays, the condition of the
   thesis's Lemma 64.9, is not empty, and the thesis's statement is not refuted here.
+  Like Def 3.15, §64.7 is not formalised here: that the two links put `+c` in its set
+  is a reading of it, not a theorem.
 - **Every star of `Ex(Φ)` is empty** (`executionΦ_count`), and `Ex(Φ)` has at least
   one occurrence (`executionΦ_occurrence`; their number is not counted): every ray of
   `Φ` can be linked, so a saturated diagram is closed (`closed_of_saturated`),
@@ -41,17 +43,20 @@ plays no part. A condition on shared variables cannot see this; one on shared ra
 like thesis §64.7, does. The example is in #184's fragment: its rays are colours
 applied to no argument, and the selection is closed under `op`.
 
-With multiplicities, by hand and not formalised here:
-- `Ex(Φ ⊎ Φ′)` has two classes, one through each `[−c]`, and `Ex(Ex(Φ) ⊎ Φ′)` has two
-  entries, `[]` and `[−c]`. So neither `Φ ⊥₁ Φ′` nor `Ex(Φ) ⊥₁ Φ′` holds, and this
-  example does not refute Lemma 5.2 with multiplicities.
-- For that, take `Φ = [+c, +d] + [−c]` and `Φ′ = [−c, −d]`. A saturated diagram over
-  `Φ ⊎ Φ′` uses every ray, which leaves no `[−c]` of `Φ` and as many `[+c, +d]` as
-  `[−c, −d]`, linked alternately by `c` and `d` in a cycle (correct diagrams may have
-  cycles). There is one such class for every even length, so `Ex(Φ ⊎ Φ′)` has
-  infinitely many classes, all with entry `[]`. Meanwhile `Ex(Φ) = [+d]` and
-  `Ex([+d] + [−c, −d]) = [−c]`, one class. So with multiplicities Lemma 5.2 fails for
-  ⊥₁ and ⊥_fin. As sets, both sides have one entry, and that example refutes nothing.
+With multiplicities:
+- By hand and not formalised here, `Ex(Φ ⊎ Φ′)` has two classes, one through each `[−c]`,
+  and `Ex(Ex(Φ) ⊎ Φ′)` has two entries, `[]` and `[−c]`. So neither `Φ ⊥₁ Φ′` nor
+  `Ex(Φ) ⊥₁ Φ′` holds, and this example does not refute Lemma 5.2 with multiplicities.
+- For that, take `Φ = [+c, +d] + [−c]` and `Φ′ = [−c, −d]`, which
+  `BehavioursClassesExamples` (`Calibration`) checks. Every class of `Φ ⊎ Φ′` is closed,
+  and `[+c, +d]` and `[−c, −d]`, linked alternately by `c` and `d` in a cycle, give one
+  class for every even length (correct diagrams may have cycles), so `Ex(Φ ⊎ Φ′)` has
+  infinitely many classes, all with entry `[]`. Meanwhile `Ex(Φ)` presents `[+d]`, and
+  `Ex(Ex(Φ) ⊎ Φ′)` presents `[−c]`, from one class. So with multiplicities Lemma 5.2 fails
+  for ⊥₁ and ⊥_fin, and so does Lemma 5.12
+  (`BehavioursClassesExamples.finClasses_lemma5_12_fails`,
+  `BehavioursClassesExamples.oneClasses_lemma5_12_fails`). As sets, both sides have one
+  entry, and that example refutes nothing.
 
 Scope: ES2022's execution (Def 2.27) on ray-injective diagrams (ES2020 Def 18), with
 ES2022's correctness (Def 2.23) and structural saturation (Def 2.19), as in
@@ -185,10 +190,10 @@ def link (R : RawConstellation σ) (a b : Nat) (ha : R a = some (star true))
   right := ⟨1, fun _ => ray false, hb, 0⟩
   dual := dual_ray
 
-/-- **The ray `+c` of `Φ` is shared**, the conflict thesis §64.7 counts: in
-`Φ ⊎ Φ′`, which puts the `i`-th star of `Φ` at `2i` and that of `Φ′` at `2i + 1`,
-the ray of `[+c]` (at `0`) is linkable both to the `[−c]` of `Φ` (at `2`) and to
-that of `Φ′` (at `1`). -/
+/-- **The ray `+c` of `Φ` is shared**: in `Φ ⊎ Φ′`, which puts the `i`-th star of `Φ`
+at `2i` and that of `Φ′` at `2i + 1`, the ray of `[+c]` (at `0`) is linkable both to
+the `[−c]` of `Φ` (at `2`) and to that of `Φ′` (at `1`). Read as printed, thesis §64.7
+counts such a ray as shared; §64.7 itself is not formalised. -/
 theorem shared_ray :
     (∃ d : DependencyEdge (Φ.disjointUnion Φ') S, d.source = 0 ∧ d.target = 2) ∧
       ∃ d : DependencyEdge (Φ.disjointUnion Φ') S, d.source = 0 ∧ d.target = 1 := by
