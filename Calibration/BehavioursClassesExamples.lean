@@ -52,7 +52,9 @@ constellation is `Φ = [+c, +d] + [−c]` and the test `Φ′ = [−c, −d]`.
   (`orthogonal_entries`).
 - **The thesis's analogue is not refuted.** Thesis §69.31 assumes that no ray is shared with
   any test (§64.7), and `+c` is shared: it can be linked both to the `[−c]` of `Φ` and to the
-  test's `[−c, −d]` (`shared_ray`), as #194's `+c` is (`Behaviours`).
+  test's `[−c, −d]` (`shared_ray`), as #194's `+c` is (`Behaviours`). §64.7 is not formalised
+  here: `shared_ray` gives the two links in the library's dependency graph, and that they make
+  `+c` a shared ray in §64.7's sense is a reading of §64.7, not a theorem.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, which only
 `Ex(Φ)` and the entries use. Classes are counted up to diagram isomorphism. ES2022's
@@ -458,8 +460,9 @@ theorem union_not_finiteClasses : ¬ union.FiniteClasses S :=
   RawConstellation.not_finiteClasses_of_onCycle (presentedDiagramOver cycleDiagram)
     cycle_rayInjective cycle_saturated cycle_correct cycleEdge cycle_onCycle
 
-/-- **The ray `+c` of `Φ` is shared**, the conflict thesis §64.7 counts: in `Φ ⊎ Φ′`, it can
-be linked both to the `[−c]` of `Φ` (at `2`) and to the `[−c, −d]` of `Φ′` (at `1`). -/
+/-- **The ray `+c` of `Φ` is shared**: in `Φ ⊎ Φ′`, it can be linked both to the `[−c]` of
+`Φ` (at `2`) and to the `[−c, −d]` of `Φ′` (at `1`). Read as printed, thesis §64.7 counts
+such a ray as shared; §64.7 itself is not formalised. -/
 theorem shared_ray :
     (∃ d : DependencyEdge union S, d.source = 0 ∧ d.left.index.val = 0 ∧ d.target = 2) ∧
       ∃ d : DependencyEdge union S, d.source = 0 ∧ d.left.index.val = 0 ∧ d.target = 1 :=

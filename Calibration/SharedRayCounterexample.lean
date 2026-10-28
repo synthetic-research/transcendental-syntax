@@ -21,6 +21,8 @@ links as `{±c}`, Figure 20's `Ex_{c}`.
 - **The ray `+c` is shared** (`shared_ray`): it can be linked both to the `[−c]` of
   `Φ` and to that of `Φ′`. So thesis §64.7's set of shared rays, the condition of the
   thesis's Lemma 64.9, is not empty, and the thesis's statement is not refuted here.
+  Like Def 3.15, §64.7 is not formalised here: that the two links put `+c` in its set
+  is a reading of it, not a theorem.
 - **Every star of `Ex(Φ)` is empty** (`executionΦ_count`), and `Ex(Φ)` has at least
   one occurrence (`executionΦ_occurrence`; their number is not counted): every ray of
   `Φ` can be linked, so a saturated diagram is closed (`closed_of_saturated`),
@@ -188,10 +190,10 @@ def link (R : RawConstellation σ) (a b : Nat) (ha : R a = some (star true))
   right := ⟨1, fun _ => ray false, hb, 0⟩
   dual := dual_ray
 
-/-- **The ray `+c` of `Φ` is shared**, the conflict thesis §64.7 counts: in
-`Φ ⊎ Φ′`, which puts the `i`-th star of `Φ` at `2i` and that of `Φ′` at `2i + 1`,
-the ray of `[+c]` (at `0`) is linkable both to the `[−c]` of `Φ` (at `2`) and to
-that of `Φ′` (at `1`). -/
+/-- **The ray `+c` of `Φ` is shared**: in `Φ ⊎ Φ′`, which puts the `i`-th star of `Φ`
+at `2i` and that of `Φ′` at `2i + 1`, the ray of `[+c]` (at `0`) is linkable both to
+the `[−c]` of `Φ` (at `2`) and to that of `Φ′` (at `1`). Read as printed, thesis §64.7
+counts such a ray as shared; §64.7 itself is not formalised. -/
 theorem shared_ray :
     (∃ d : DependencyEdge (Φ.disjointUnion Φ') S, d.source = 0 ∧ d.target = 2) ∧
       ∃ d : DependencyEdge (Φ.disjointUnion Φ') S, d.source = 0 ∧ d.target = 1 := by
