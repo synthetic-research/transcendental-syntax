@@ -13,6 +13,20 @@ set (`IΦ′ := IΦ`) and rewrites the endpoint's star in place. So
 `thesisContractEdge` asks for `source e₀ ≠ target e₀ → δ.raw iw = none`, which
 holds for every `iw` at a self-loop.
 
+**Source scope.** This calibrates the library's reconstruction of §49.33's
+self-loop branch, on diagrams whose two edge ends are separate incidences, so
+that a self-loop can link two distinct rays of one star
+(`DiagramOver.rayInjective_iff_incidencePortInjective`, `DiagramAdmissibility`).
+It does not show that the thesis's printed diagrams admit such a loop. §49.16
+(PDF p. 237) gives each incident edge one ray, `δ_v : Neigh(v) → IdRays(δ(v))`,
+and asks `δ_v(e) ≠ δ_v′(e)` for the ends `v, v′` of `e`, which a self-loop
+cannot meet as printed; that remains a separate source-fidelity question
+(`docs/thesis-2023-fusion-audit.md`, issue (3)). Nor is this ES2022's step,
+which fuses into the nondeleting Φ+φ and keeps every template (Def 2.22). Nor
+does it show that the thesis's update applies to every diagram: it needs
+`ContractedTemplatesUnshared`, which fails at every edge of a path of three
+occurrences of one template (`ThesisUpdateRepeatedPath`).
+
 **Fixture.** The constellation has the star `[+a(X), −a(X)]`, where `a` is a
 colour, at every index (`full_support`), so no index is fresh
 (`no_fresh_index`). The diagram has one occurrence of it, at index 0, and one
@@ -26,10 +40,11 @@ edge: a self-loop linking the star's two rays.
   the fused star, which is empty because the self-loop consumes both rays
   (`fusedStar_empty`). Every other index keeps `[+a(X), −a(X)]`, so every index
   still holds a star.
-- **The result** has one vertex and no edge, and is ready for another step
-  (`thesisStep_vertexCount`, `thesisStep_edgeCount`, `thesisStep_ready`).
-  `selfLoop_step_without_fresh_index` collects the missing fresh index, the kept
-  index set and the two counts.
+- **The result** has one vertex and no edge (`thesisStep_vertexCount`,
+  `thesisStep_edgeCount`), so contraction stops there. It still satisfies
+  `ContractionReady`: it is correct, ray-injective and objective
+  (`thesisStep_ready`). `selfLoop_step_without_fresh_index` collects the missing
+  fresh index, the kept index set and the two counts.
 - **Thesis §49.37's transfer applies** to the step
   (`thesisStep_actualisation`). The diagram and the result have no free ray
   (`closed`, `thesisStep_closed`), since the star's only rays are the linked
@@ -173,7 +188,8 @@ def principal : δ.PrincipalProblemSolution where
   solves := fun _ => rfl
   principal := fun η _ => ⟨η, fun _ _ => rfl⟩
 
-/-- The diagram is ready for a contraction step. -/
+/-- The diagram satisfies `ContractionReady`: it is correct, ray-injective and
+objective. -/
 theorem ready : δ.ContractionReady :=
   { correct := ⟨principal.substitution, principal.solves⟩
     rayInjective := δ.rayInjective_of_incidencePortInjective incidence_injective
@@ -229,7 +245,8 @@ theorem thesisStep_edgeCount (iw : Nat) :
     (thesisStep iw).diagram.presentation.graph.edgeCount = 0 :=
   δ.contractEdge_edgeCount ready.rayInjective ready.prefixOnly ready.correct e₀ unifier
 
-/-- The result is ready for another step. -/
+/-- The result still satisfies `ContractionReady`. It has no edge
+(`thesisStep_edgeCount`), so no further step applies. -/
 theorem thesisStep_ready (iw : Nat) : (thesisStep iw).ContractionReady :=
   ready.thesisContractEdge e₀ unifier (fresh_of_loop iw) unshared
 

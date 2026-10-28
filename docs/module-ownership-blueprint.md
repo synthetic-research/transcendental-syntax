@@ -560,7 +560,7 @@ There is one row per module, grouped by responsibility.
 | `ExecutionMultiplicity` | C | — | — | new in #138: thesis §52.3's printed example, adapted from #67 |
 | `ConstellationPresentations` | C | — | — | new in #155: equivalent presentations of a constellation (#135, gate 1) |
 | `ContractionRun` | C | — | — | new in #140: both steps of a three-vertex diagram, with a selected unifier that is not the identity (review of #139) |
-| `ContractionSelfLoopFullSupport` | C | — | — | new in #252, from the review of #270: thesis §49.33's update at a self-loop on a constellation where every index holds a star, so no index is fresh |
+| `ContractionSelfLoopFullSupport` | C | — | — | new in #252, from the review of #270: thesis §49.33's update at a self-loop on a constellation where every index holds a star, so no index is fresh; the loop's two ends are separate incidences, the library's reading, not §49.16's printed incidence map |
 | `TwoPlusTwo` | C | — | — | new in #141: ES2022 Example 2.9, 2 + 2 = 4, from #113 and #126; its census and whole execution in #161 |
 | `TemplateSimpleCensus` | C | — | — | new in #144: thesis §52.3 on the template-simple domain, one saturated class, from #67 and #120's method |
 | `ForestImmersion` | C | — | — | new in #151: the forest lemma on a forest, and why it needs both ray-injectivity and acyclicity |
