@@ -100,7 +100,9 @@ theorem ScopedEquation.satisfied_swap
 
 /-- The source's underlying equation at an edge, Definitions 22
     (2020) and 2.21 (2022). Both endpoints' *uncoloured terms* are
-    copied into disjoint per-vertex namespaces. -/
+    copied into disjoint per-vertex namespaces. As a function of the edge,
+    `δ.underlyingEquation` is the *indexed* underlying problem P(δ):
+    repeated equations remain attached to different graph-edge identities. -/
 def DiagramOver.underlyingEquation {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
@@ -110,14 +112,6 @@ def DiagramOver.underlyingEquation {σ : Signature}
       (Term.underlying ((δ.diagram.presentation.map.edge e).left.value))
     rhs := ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
       (Term.underlying ((δ.diagram.presentation.map.edge e).right.value)) }
-
-/-- The *indexed* underlying problem P(delta). Repeated equations
-    remain attached to different graph-edge identities. -/
-def DiagramOver.underlyingProblem {σ : Signature}
-    {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    (δ : DiagramOver Ψ A) :=
-  fun e : Fin δ.diagram.presentation.graph.edgeCount =>
-    δ.underlyingEquation e
 
 /-- An indexed family of equations is solvable when one substitution
     satisfies every equation of the family. -/

@@ -253,7 +253,7 @@ def DiagramOver.sourceOrderPrincipal
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
-    (w : SelectedFirst δ.underlyingProblem e) :
+    (w : SelectedFirst δ.underlyingEquation e) :
     δ.PrincipalProblemSolution :=
   w.full
 
@@ -271,8 +271,8 @@ theorem DiagramOver.sourceEquationOrders_actualisations_coherent
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
       (Fin δ.diagram.presentation.graph.vertexCount))
     (e f : Fin δ.diagram.presentation.graph.edgeCount) :
-    ∃ a : SelectedFirst δ.underlyingProblem e,
-      ∃ b : SelectedFirst δ.underlyingProblem f,
+    ∃ a : SelectedFirst δ.underlyingEquation e,
+      ∃ b : SelectedFirst δ.underlyingEquation f,
         (∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
             Nat → ScopedTerm σ
               (Fin δ.diagram.presentation.graph.vertexCount),
@@ -290,7 +290,7 @@ theorem DiagramOver.sourceEquationOrders_actualisations_coherent
   obtain ⟨a, b, hab, hba⟩ :=
     any_two_first_choices_coherent
       hMGU δ.diagram.presentation.graph.edgeCount
-      δ.underlyingProblem hc e f δ.freeRayTerm
+      δ.underlyingEquation hc e f δ.freeRayTerm
   refine ⟨a, b, ?_, ?_⟩
   · obtain ⟨μ, hμ⟩ := hab
     refine ⟨μ, ?_⟩
