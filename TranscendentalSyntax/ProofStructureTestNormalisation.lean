@@ -202,20 +202,11 @@ theorem countP_ge_two {α : Type} {p : α → Bool} :
         · have := countP_ge_two hnd.2 ha' hb' hab hpa hpb
           omega
 
-/-- An entry of a list bounds its term in the sum over the list. -/
+/-- An entry of a list bounds its term in the sum over the list: `le_sum_map_of_mem`, by
+index. -/
 theorem le_sum_map_of_getElem? {α : Type} {g : α → Nat} :
-    ∀ {L : List α} {i : Nat} {a : α}, L[i]? = some a → g a ≤ (L.map g).sum
-  | [], _, _, h => by simp at h
-  | x :: L, 0, a, h => by
-      simp only [List.getElem?_cons_zero, Option.some.injEq] at h
-      subst h
-      simp only [List.map_cons, List.sum_cons]
-      omega
-  | x :: L, i + 1, a, h => by
-      simp only [List.getElem?_cons_succ] at h
-      have := le_sum_map_of_getElem? (g := g) h
-      simp only [List.map_cons, List.sum_cons]
-      omega
+    ∀ {L : List α} {i : Nat} {a : α}, L[i]? = some a → g a ≤ (L.map g).sum :=
+  fun h => le_sum_map_of_mem g (List.mem_of_getElem? h)
 
 /-- Two entries of a list at different places bound their terms' sum. -/
 theorem add_le_sum_map {α : Type} {g : α → Nat} :
@@ -421,57 +412,6 @@ end ProofStructure
 
 /-! ## Sums and counts -/
 
-theorem foldl_add_add {α : Type} (x y : α → Nat) : ∀ (l : List α) (a : Nat),
-    l.foldl (fun k e => k + x e + y e) a = a + (l.map (fun e => x e + y e)).sum
-  | [], a => by simp
-  | e :: l, a => by
-      rw [List.foldl_cons, foldl_add_add x y l]
-      simp only [List.map_cons, List.sum_cons]
-      omega
-
-theorem length_filter_eq_sum {α : Type} (q : α → Bool) : ∀ l : List α,
-    (l.filter q).length = (l.map (fun a => if q a = true then 1 else 0)).sum
-  | [] => rfl
-  | a :: l => by
-      rw [List.filter_cons]
-      by_cases h : q a = true
-      · simp only [h, ite_true, List.length_cons, List.map_cons, List.sum_cons,
-          length_filter_eq_sum q l]
-        omega
-      · simp only [h, Bool.false_eq_true, ite_false, List.map_cons, List.sum_cons,
-          length_filter_eq_sum q l]
-        omega
-
-theorem exists_of_sum_pos {α : Type} {f : α → Nat} : ∀ {l : List α},
-    0 < (l.map f).sum → ∃ x ∈ l, 0 < f x
-  | [], h => by simp at h
-  | a :: l, h => by
-      simp only [List.map_cons, List.sum_cons] at h
-      by_cases ha : 0 < f a
-      · exact ⟨a, List.mem_cons_self, ha⟩
-      · obtain ⟨x, hx, hfx⟩ := exists_of_sum_pos (f := f) (l := l) (by omega)
-        exact ⟨x, List.mem_cons_of_mem a hx, hfx⟩
-
-theorem count_le_one_of_nodup {α : Type} [BEq α] [LawfulBEq α] {a : α} :
-    ∀ {l : List α}, l.Nodup → l.count a ≤ 1
-  | [], _ => by simp
-  | b :: l, h => by
-      rw [List.nodup_cons] at h
-      rw [List.count_cons]
-      by_cases hb : b = a
-      · subst hb
-        rw [List.count_eq_zero_of_not_mem h.1]
-        simp
-      · have := count_le_one_of_nodup (a := a) h.2
-        simp [hb]
-        omega
-
-theorem count_eq_one_of_nodup_mem {α : Type} [BEq α] [LawfulBEq α] {a : α} {l : List α}
-    (h : l.Nodup) (ha : a ∈ l) : l.count a = 1 := by
-  have h1 := count_le_one_of_nodup (a := a) h
-  have h0 := List.count_pos_iff.mpr ha
-  omega
-
 theorem count_map_true (v : Fin n) : ∀ ws : List (Fin n),
     (ws.map (fun w => (true, w))).count (true, v) = ws.count v
   | [] => rfl
@@ -578,14 +518,11 @@ theorem foldl_ends (v : Fin n) : ∀ (axs : List (Edge n)) (a : Nat),
       simp only [List.count_cons, List.count_nil]
       by_cases h1 : e.1 = v <;> by_cases h2 : e.2 = v <;> simp [h1, h2] <;> omega
 
+/-- `useCount`'s fold over the tensor and par links, as a sum: a case of `foldl_add_add`. -/
 theorem foldl_links (v : Fin n) : ∀ (ls : List (BinaryLink n)) (a : Nat),
     ls.foldl (fun k l => k + (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0)) a =
-      a + (ls.map (fun l => (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0))).sum
-  | [], a => by simp
-  | l :: ls, a => by
-      rw [List.foldl_cons, foldl_links v ls]
-      simp only [List.map_cons, List.sum_cons]
-      omega
+      a + (ls.map (fun l => (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0))).sum :=
+  foldl_add_add _ _
 
 namespace ProofStructure
 
@@ -645,30 +582,17 @@ variable {p : ProofStructure n}
 theorem live_of_introCount_pos (hwf : p.WellFormed = true) {v : Fin n}
     (h : 0 < p.introCount v) : v ∈ p.live := by
   obtain ⟨-, hax, hlk, -, -⟩ := (wellFormed_iff p).mp hwf
-  unfold introCount at h
-  rw [foldl_ends, length_filter_eq_sum, length_filter_eq_sum] at h
-  by_cases h1 : 0 < (p.axioms.flatMap fun e => [e.1, e.2]).count v
-  · obtain ⟨e, he, hve⟩ := List.mem_flatMap.mp (List.count_pos_iff.mp h1)
-    rcases List.mem_cons.mp hve with rfl | hve
+  rw [introCount_eq_sum] at h
+  by_cases h1 : 0 < (p.axioms.map (endCount v)).sum
+  · obtain ⟨e, he, hpos⟩ := exists_of_sum_pos h1
+    rcases end_of_endCount_pos hpos with rfl | rfl
     · exact (hax e he).1
-    · rw [List.mem_singleton] at hve
-      subst hve
-      exact (hax e he).2
-  · by_cases h2 : 0 < (p.tensors.map (fun l => if (l.principal == v) = true then 1 else 0)).sum
+    · exact (hax e he).2
+  · by_cases h2 : 0 < (p.tensors.map (principalCount v)).sum
     · obtain ⟨l, hl, hpos⟩ := exists_of_sum_pos h2
-      have hpv : l.principal = v := by
-        by_cases hp : l.principal = v
-        · exact hp
-        · simp [hp] at hpos
-      exact hpv ▸ (hlk l (List.mem_append_left _ hl)).1
-    · have h3 : 0 < (p.pars.map (fun l => if (l.principal == v) = true then 1 else 0)).sum := by
-        omega
-      obtain ⟨l, hl, hpos⟩ := exists_of_sum_pos h3
-      have hpv : l.principal = v := by
-        by_cases hp : l.principal = v
-        · exact hp
-        · simp [hp] at hpos
-      exact hpv ▸ (hlk l (List.mem_append_right _ hl)).1
+      exact eq_of_principalCount_pos hpos ▸ (hlk l (List.mem_append_left _ hl)).1
+    · obtain ⟨l, hl, hpos⟩ := exists_of_sum_pos (f := principalCount v) (l := p.pars) (by omega)
+      exact eq_of_principalCount_pos hpos ▸ (hlk l (List.mem_append_right _ hl)).1
 
 theorem live_of_useCount_pos (hwf : p.WellFormed = true) (hcut : p.cuts = []) {v : Fin n}
     (h : 0 < p.useCount v) : v ∈ p.live := by
@@ -691,7 +615,7 @@ theorem count_conclusions (hwf : p.WellFormed = true) {v : Fin n} :
   unfold conclusions
   by_cases hv : v ∈ p.live ∧ p.useCount v = 0
   · rw [ite_eq_left_iff.mpr (fun h => absurd hv h), List.count_filter (by simp [hv.2])]
-    exact count_eq_one_of_nodup_mem hnd hv.1
+    exact hnd.count_of_mem hv.1
   · rw [ite_eq_right_iff.mpr (fun h => absurd h hv)]
     apply List.count_eq_zero_of_not_mem
     intro hmem

@@ -143,6 +143,13 @@ def located (v : Fin n) (t : Term signature) : Term signature :=
 theorem located_eq (v : Fin n) (t : Term signature) :
     located v t = .app (.plain (positionSymbol v.val)) (fun _ => t) := rfl
 
+/-- The symbol `p_w` is unary. -/
+theorem arity_located (w : Fin n) : signature.arity (6 + 2 * w.val) = 1 := by
+  show (if 6 + 2 * w.val = 1 then 2 else if 6 + 2 * w.val = 2 ∨ 6 + 2 * w.val = 3 ∨
+    6 + 2 * w.val = 5 then 0 else 1) = 1
+  rw [ite_eq_right_iff.mpr (fun h => absurd h (by omega)),
+    ite_eq_right_iff.mpr (fun h => absurd h (by omega))]
+
 /-- `+k.t` or `−k.t` (ES2022 Notation 4.12), for the colour `k`. -/
 def colouredWith (k : Colour) (positive : Bool) (t : Term signature) : Term signature :=
   .app (.colour positive k.symbol k.colourable) (fun _ => t)

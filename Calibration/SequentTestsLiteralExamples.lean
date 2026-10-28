@@ -2,7 +2,7 @@ import Calibration.SequentTestsExamples
 import TranscendentalSyntax.ExecutionHeadRenaming
 import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.PartialExecutionTreeComponents
-import TranscendentalSyntax.ProofStructureTensorPar
+import TranscendentalSyntax.ProofStructurePerCut
 import TranscendentalSyntax.ProofStructureTestNormalisation
 
 /-!

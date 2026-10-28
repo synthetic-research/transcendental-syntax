@@ -35,6 +35,13 @@ other, for MLL+MIX, is a nonempty structure: Figure 23's MIX rule is binary, so 
 empty structure, which is well formed, vacuously well typed and correct for MLL+MIX,
 translates no proof (`CertifiabilityExamples.emptyStructure_correct`).
 
+**Counting.** `ProofStructure.introCount_eq_sum` and `ProofStructure.useCount_eq_sum`
+restate Def 4.1's two counts, how many times a position is the target of a link and how
+many times it is the source of one, as sums over the lists of links with one term for each
+link (`ProofStructure.endCount`, `ProofStructure.principalCount`,
+`ProofStructure.premiseCount`). The modules that argue from Def 4.1's constraints share
+these lemmas and the lemmas on sums beside them.
+
 Adapted from #65 (Track C1), whose structures were labelled only and whose cut
 step accepted the vicious circle. What a cut step keeps (well-formedness,
 a typing, the conclusions) is in `ProofStructureReduction`, and Def 4.27's tests in
@@ -193,6 +200,171 @@ source of no link, in order. -/
 def conclusions (p : ProofStructure n) : List (Fin n) :=
   p.live.filter (fun v => p.useCount v == 0)
 
+end ProofStructure
+
+/-! ## Counting the links at a position
+
+`ProofStructure.introCount` and `ProofStructure.useCount` count with left folds and filters.
+`ProofStructure.introCount_eq_sum` and `ProofStructure.useCount_eq_sum` restate them as sums
+over the lists of links, `(l.map f).sum`, with one term for each link:
+`ProofStructure.endCount` for an axiom or a cut, `ProofStructure.principalCount` for the
+conclusion of a tensor or par link, and `ProofStructure.premiseCount` for its premises.
+Def 4.1's constraints at a live position (`ProofStructure.counts_of_live`) then bound sums,
+and the lemmas on sums below bound the terms of single links. -/
+
+/-- A left fold that adds two terms for each entry, as a sum. -/
+theorem foldl_add_add {α : Type} (x y : α → Nat) : ∀ (l : List α) (a : Nat),
+    l.foldl (fun k e => k + x e + y e) a = a + (l.map (fun e => x e + y e)).sum
+  | [], a => by simp
+  | e :: l, a => by
+      rw [List.foldl_cons, foldl_add_add x y l]
+      simp only [List.map_cons, List.sum_cons]
+      omega
+
+/-- The length of a filter, as a sum of ones and zeros. -/
+theorem length_filter_eq_sum {α : Type} (q : α → Bool) : ∀ l : List α,
+    (l.filter q).length = (l.map (fun a => if q a = true then 1 else 0)).sum
+  | [] => rfl
+  | a :: l => by
+      rw [List.filter_cons]
+      by_cases h : q a = true
+      · simp only [h, ite_true, List.length_cons, List.map_cons, List.sum_cons,
+          length_filter_eq_sum q l]
+        omega
+      · simp only [h, Bool.false_eq_true, ite_false, List.map_cons, List.sum_cons,
+          length_filter_eq_sum q l]
+        omega
+
+/-- A positive sum has a positive term. -/
+theorem exists_of_sum_pos {α : Type} {f : α → Nat} : ∀ {l : List α},
+    0 < (l.map f).sum → ∃ x ∈ l, 0 < f x
+  | [], h => by simp at h
+  | a :: l, h => by
+      simp only [List.map_cons, List.sum_cons] at h
+      by_cases ha : 0 < f a
+      · exact ⟨a, List.mem_cons_self, ha⟩
+      · obtain ⟨x, hx, hfx⟩ := exists_of_sum_pos (f := f) (l := l) (by omega)
+        exact ⟨x, List.mem_cons_of_mem a hx, hfx⟩
+
+/-- An entry's term is at most the sum. -/
+theorem le_sum_map_of_mem {α : Type} (f : α → Nat) {l : List α} {a : α} (h : a ∈ l) :
+    f a ≤ (l.map f).sum := by
+  induction l with
+  | nil => cases h
+  | cons b l ih =>
+      simp only [List.map_cons, List.sum_cons]
+      cases h with
+      | head => omega
+      | tail _ h => have := ih h; omega
+
+/-- The sum is an entry's term plus the sum over the list with that entry erased. -/
+theorem sum_map_erase {α : Type} [BEq α] [LawfulBEq α] (f : α → Nat) {l : List α} {a : α}
+    (h : a ∈ l) : (l.map f).sum = f a + ((l.erase a).map f).sum := by
+  rw [((List.perm_cons_erase h).map f).sum_nat, List.map_cons, List.sum_cons]
+
+/-- An entry and an entry of the list with it erased count separately, even when they are
+equal. -/
+theorem add_le_sum_map_of_mem_erase {α : Type} [BEq α] [LawfulBEq α] (f : α → Nat)
+    {l : List α} {a b : α} (ha : a ∈ l) (hb : b ∈ l.erase a) : f a + f b ≤ (l.map f).sum := by
+  rw [sum_map_erase f ha]
+  have := le_sum_map_of_mem f hb
+  omega
+
+namespace ProofStructure
+
+/-- How many ends of the link `e` are `v`: none, one, or two when `e` joins `v` to itself. -/
+def endCount (v : Fin n) (e : Edge n) : Nat :=
+  (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)
+
+/-- How many premises of the tensor or par link `l` are `v`. -/
+def premiseCount (v : Fin n) (l : BinaryLink n) : Nat :=
+  (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0)
+
+/-- Whether the tensor or par link `l` concludes at `v`: one if it does, none otherwise. -/
+def principalCount (v : Fin n) (l : BinaryLink n) : Nat :=
+  if l.principal = v then 1 else 0
+
+/-- **How many times `v` is the target of a link**, as sums over the lists of links: the
+ends of the axioms at `v`, and the tensor and par links that conclude there. -/
+theorem introCount_eq_sum (p : ProofStructure n) (v : Fin n) :
+    p.introCount v = (p.axioms.map (endCount v)).sum + (p.tensors.map (principalCount v)).sum +
+      (p.pars.map (principalCount v)).sum := by
+  have h : ∀ ls : List (BinaryLink n),
+      (ls.filter (fun l => l.principal == v)).length = (ls.map (principalCount v)).sum := by
+    intro ls
+    rw [length_filter_eq_sum]
+    congr 1
+    exact List.map_congr_left fun l _ => by
+      by_cases hl : l.principal = v <;> simp [principalCount, hl]
+  unfold introCount
+  rw [foldl_add_add, h, h, Nat.zero_add]
+  rfl
+
+/-- **How many times `v` is the source of a link**, as sums over the lists of links: the
+premises of the tensor and par links at `v`, and the ends of the cuts there. -/
+theorem useCount_eq_sum (p : ProofStructure n) (v : Fin n) :
+    p.useCount v = ((p.tensors ++ p.pars).map (premiseCount v)).sum +
+      (p.cuts.map (endCount v)).sum := by
+  unfold useCount
+  rw [foldl_add_add, foldl_add_add, Nat.zero_add, Nat.zero_add]
+  rfl
+
+/-- **Def 4.1's counts at a live position**: in a well-formed structure, it is the target of
+exactly one link and the source of at most one. -/
+theorem counts_of_live {p : ProofStructure n} (hwf : p.WellFormed = true) {v : Fin n}
+    (hv : v ∈ p.live) : p.introCount v = 1 ∧ p.useCount v ≤ 1 :=
+  ((wellFormed_iff p).mp hwf).2.2.2.2 v hv
+
+/-- A link with an end at `v` counts at `v`. -/
+theorem endCount_pos {v : Fin n} {e : Edge n} (h : e.1 = v ∨ e.2 = v) : 1 ≤ endCount v e := by
+  rcases h with h | h <;> simp [endCount, h]
+
+/-- A link that counts at `v` has an end there. -/
+theorem end_of_endCount_pos {v : Fin n} {e : Edge n} (h : 1 ≤ endCount v e) :
+    e.1 = v ∨ e.2 = v := by
+  by_cases h₁ : e.1 = v
+  · exact Or.inl h₁
+  · by_cases h₂ : e.2 = v
+    · exact Or.inr h₂
+    · simp [endCount, h₁, h₂] at h
+
+/-- A link that does not count at `v` has no end there. -/
+theorem ne_of_endCount_eq_zero {v : Fin n} {e : Edge n} (h : endCount v e = 0) :
+    e.1 ≠ v ∧ e.2 ≠ v := by
+  constructor <;> intro h' <;> simp [endCount, h'] at h
+
+/-- A link stored as `(a, b)` or `(b, a)` has an end at `a`. -/
+theorem one_le_endCount_left {e : Edge n} {a b : Fin n} (h : e = (a, b) ∨ e = (b, a)) :
+    1 ≤ endCount a e := by
+  rcases h with rfl | rfl <;> simp [endCount]
+
+/-- A link stored as `(a, b)` or `(b, a)` has an end at `b`. -/
+theorem one_le_endCount_right {e : Edge n} {a b : Fin n} (h : e = (a, b) ∨ e = (b, a)) :
+    1 ≤ endCount b e := by
+  rcases h with rfl | rfl <;> simp [endCount]
+
+/-- A tensor or par link with a premise at `v` counts at `v`. -/
+theorem premiseCount_pos {v : Fin n} {l : BinaryLink n} (h : l.left = v ∨ l.right = v) :
+    1 ≤ premiseCount v l := by
+  rcases h with h | h <;> simp [premiseCount, h]
+
+/-- A tensor or par link whose premises do not count at `v` has no premise there. -/
+theorem ne_of_premiseCount_eq_zero {v : Fin n} {l : BinaryLink n} (h : premiseCount v l = 0) :
+    l.left ≠ v ∧ l.right ≠ v := by
+  constructor <;> intro h' <;> simp [premiseCount, h'] at h
+
+/-- A tensor or par link concluding at `v` counts once there. -/
+theorem principalCount_of_eq {v : Fin n} {l : BinaryLink n} (h : l.principal = v) :
+    principalCount v l = 1 := by
+  simp [principalCount, h]
+
+/-- A tensor or par link that counts at `v` as a conclusion concludes there. -/
+theorem eq_of_principalCount_pos {v : Fin n} {l : BinaryLink n} (h : 1 ≤ principalCount v l) :
+    l.principal = v := by
+  by_cases h' : l.principal = v
+  · exact h'
+  · simp [principalCount, h'] at h
+
 /-! ## Cut elimination -/
 
 /-- The link list has a link between `a` and `b`, in either order. -/
@@ -223,6 +395,27 @@ def reduceTensorPar (p : ProofStructure n) (t q : BinaryLink n) : ProofStructure
       [(t.left, q.left), (t.right, q.right)] }
 
 end ProofStructure
+
+/-- The link of a list with ends `a` and `b`, in either order, and the list without it. -/
+theorem eraseUndirectedEdge_spec {es : List (Edge n)} {a b : Fin n}
+    (h : ProofStructure.hasUndirectedEdge es a b = true) :
+    ∃ e ∈ es, (e = (a, b) ∨ e = (b, a)) ∧ ProofStructure.eraseUndirectedEdge es a b = es.erase e := by
+  unfold ProofStructure.eraseUndirectedEdge
+  by_cases hab : (a, b) ∈ es
+  · exact ⟨(a, b), hab, Or.inl rfl, by simp [hab]⟩
+  · have hba : (b, a) ∈ es := by
+      unfold ProofStructure.hasUndirectedEdge at h
+      simpa [hab] using h
+    exact ⟨(b, a), hba, Or.inr rfl, by simp [hab]⟩
+
+/-- A list with a link stored as `(a, b)` or `(b, a)` has a link between `a` and `b`. -/
+theorem hasUndirectedEdge_of_mem {es : List (Edge n)} {e : Edge n} {a b : Fin n}
+    (h : e ∈ es) (ho : e = (a, b) ∨ e = (b, a)) :
+    ProofStructure.hasUndirectedEdge es a b = true := by
+  unfold ProofStructure.hasUndirectedEdge
+  rcases ho with rfl | rfl
+  · simp [h]
+  · simp [h]
 
 /-- **Cut elimination** (ES2022 Figure 21d), on well-formed proof-structures. -/
 inductive CutStep : ProofStructure n → ProofStructure n → Prop where

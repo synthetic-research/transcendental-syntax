@@ -72,203 +72,45 @@ theorem wellTyped_iff (p : ProofStructure n) (label : Fin n → Formula) :
 
 /-! ## Counting link ends -/
 
-/-- The sum of `w` over a list. -/
-private def total {α : Type} (w : α → Nat) : List α → Nat
-  | [] => 0
-  | a :: as => w a + total w as
-
-private theorem total_append {α : Type} (w : α → Nat) (l l' : List α) :
-    total w (l ++ l') = total w l + total w l' := by
-  induction l with
-  | nil => simp [total]
-  | cons a l ih => simp only [List.cons_append, total, ih, Nat.add_assoc]
-
-private theorem total_erase {α : Type} [BEq α] [LawfulBEq α] (w : α → Nat) {l : List α}
-    {a : α} (h : a ∈ l) : total w l = w a + total w (l.erase a) := by
-  induction l with
-  | nil => exact absurd h List.not_mem_nil
-  | cons b l ih =>
-      rw [List.erase_cons]
-      by_cases hb : b = a
-      · subst hb
-        simp only [beq_self_eq_true, ite_true, total]
-      · have hba : (b == a) = false := beq_eq_false_iff_ne.mpr hb
-        simp only [hba, Bool.false_eq_true, ite_false, total]
-        rw [ih (List.mem_of_ne_of_mem (Ne.symm hb) h)]
-        omega
-
-private theorem le_total {α : Type} (w : α → Nat) {l : List α} {a : α} (h : a ∈ l) :
-    w a ≤ total w l := by
-  induction l with
-  | nil => cases h
-  | cons b l ih =>
-      cases h with
-      | head => simp only [total]; omega
-      | tail _ h => have := ih h; simp only [total]; omega
-
-private theorem exists_of_total_pos {α : Type} (w : α → Nat) {l : List α}
-    (h : 1 ≤ total w l) : ∃ a ∈ l, 1 ≤ w a := by
-  induction l with
-  | nil => simp [total] at h
-  | cons b l ih =>
-      by_cases hb : 1 ≤ w b
-      · exact ⟨b, List.mem_cons_self, hb⟩
-      · have : 1 ≤ total w l := by simp only [total] at h; omega
-        obtain ⟨a, ha, hwa⟩ := ih this
-        exact ⟨a, List.mem_cons_of_mem _ ha, hwa⟩
-
-/-- The ends of the link `e` at `v`. -/
-private def ends (e : Edge n) (v : Fin n) : Nat :=
-  (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)
-
-/-- The premises of the link `l` at `v`. -/
-private def premises (l : BinaryLink n) (v : Fin n) : Nat :=
-  (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0)
-
-/-- Whether the link `l` concludes at `v`. -/
-private def heads (l : BinaryLink n) (v : Fin n) : Nat :=
-  if l.principal = v then 1 else 0
-
-private theorem foldl_ends (es : List (Edge n)) (v : Fin n) (k : Nat) :
-    es.foldl (fun k e => k + (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)) k =
-      k + total (fun e => ends e v) es := by
-  induction es generalizing k with
-  | nil => rfl
-  | cons e es ih =>
-      rw [List.foldl_cons, ih]
-      simp only [total, ends]
-      omega
-
-private theorem foldl_premises (ls : List (BinaryLink n)) (v : Fin n) (k : Nat) :
-    ls.foldl (fun k l => k + (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0)) k =
-      k + total (fun l => premises l v) ls := by
-  induction ls generalizing k with
-  | nil => rfl
-  | cons l ls ih =>
-      rw [List.foldl_cons, ih]
-      simp only [total, premises]
-      omega
-
-private theorem length_filter_heads (ls : List (BinaryLink n)) (v : Fin n) :
-    (ls.filter (fun l => l.principal == v)).length = total (fun l => heads l v) ls := by
-  induction ls with
-  | nil => rfl
-  | cons l ls ih =>
-      by_cases h : l.principal = v
-      · simp [h, total, heads, ih]
-        omega
-      · simp [h, total, heads, ih]
-
-private theorem introCount_eq (p : ProofStructure n) (v : Fin n) :
-    p.introCount v = total (fun e => ends e v) p.axioms + total (fun l => heads l v) p.tensors +
-      total (fun l => heads l v) p.pars := by
-  unfold introCount
-  rw [foldl_ends, length_filter_heads, length_filter_heads, Nat.zero_add]
-
-private theorem useCount_eq (p : ProofStructure n) (v : Fin n) :
-    p.useCount v = total (fun l => premises l v) p.tensors +
-      total (fun l => premises l v) p.pars + total (fun e => ends e v) p.cuts := by
-  unfold useCount
-  rw [foldl_premises, foldl_ends, total_append, Nat.zero_add, Nat.zero_add]
-
 /-- A link counts once at each of its ends. -/
-private theorem ends_orient {e : Edge n} {a b : Fin n} (h : e = (a, b) ∨ e = (b, a))
-    (w : Fin n) : ends e w = (if a = w then 1 else 0) + (if b = w then 1 else 0) := by
+private theorem endCount_orient {e : Edge n} {a b : Fin n} (h : e = (a, b) ∨ e = (b, a))
+    (w : Fin n) : endCount w e = (if a = w then 1 else 0) + (if b = w then 1 else 0) := by
   rcases h with rfl | rfl
   · rfl
-  · simp only [ends]
+  · simp only [endCount]
     omega
 
-private theorem ends_pos {e : Edge n} {w : Fin n} (h : e.1 = w ∨ e.2 = w) : 1 ≤ ends e w := by
-  rcases h with h | h <;> simp [ends, h]
-
-private theorem not_end_of_ends_zero {e : Edge n} {w : Fin n} (h : ends e w = 0) :
-    e.1 ≠ w ∧ e.2 ≠ w := by
-  constructor <;> intro h' <;> simp [ends, h'] at h
-
-private theorem not_premise_of_premises_zero {l : BinaryLink n} {w : Fin n}
-    (h : premises l w = 0) : l.left ≠ w ∧ l.right ≠ w := by
-  constructor <;> intro h' <;> simp [premises, h'] at h
-
-private theorem heads_of_principal {l : BinaryLink n} {w : Fin n} (h : l.principal = w) :
-    heads l w = 1 := by
-  simp [heads, h]
-
-/-- The link of a list with ends `a` and `b`, in either order, and the list
-without it. -/
-private theorem eraseUndirectedEdge_spec {es : List (Edge n)} {a b : Fin n}
-    (h : hasUndirectedEdge es a b = true) :
-    ∃ e ∈ es, (e = (a, b) ∨ e = (b, a)) ∧ eraseUndirectedEdge es a b = es.erase e := by
-  unfold eraseUndirectedEdge
-  by_cases hab : (a, b) ∈ es
-  · exact ⟨(a, b), hab, Or.inl rfl, by simp [hab]⟩
-  · have hba : (b, a) ∈ es := by
-      unfold hasUndirectedEdge at h
-      simpa [hab] using h
-    exact ⟨(b, a), hba, Or.inr rfl, by simp [hab]⟩
-
-private theorem hasUndirectedEdge_of_mem {es : List (Edge n)} {e : Edge n} {a b : Fin n}
-    (h : e ∈ es) (ho : e = (a, b) ∨ e = (b, a)) : hasUndirectedEdge es a b = true := by
-  unfold hasUndirectedEdge
-  rcases ho with rfl | rfl
-  · simp [h]
-  · simp [h]
-
-/-- The counting constraints of Def 4.1 at a live position. -/
+/-- The counting constraints of Def 4.1 at a live position, as sums. -/
 private theorem live_counts {p : ProofStructure n} (hWF : p.WellFormed = true) {w : Fin n}
     (hw : w ∈ p.live) :
-    total (fun e => ends e w) p.axioms + total (fun l => heads l w) p.tensors +
-        total (fun l => heads l w) p.pars = 1 ∧
-      total (fun l => premises l w) p.tensors + total (fun l => premises l w) p.pars +
-        total (fun e => ends e w) p.cuts ≤ 1 := by
-  have h := ((wellFormed_iff p).mp hWF).2.2.2.2 w hw
-  rw [introCount_eq, useCount_eq] at h
+    (p.axioms.map (endCount w)).sum + (p.tensors.map (principalCount w)).sum +
+        (p.pars.map (principalCount w)).sum = 1 ∧
+      (p.tensors.map (premiseCount w)).sum + (p.pars.map (premiseCount w)).sum +
+        (p.cuts.map (endCount w)).sum ≤ 1 := by
+  have h := counts_of_live hWF hw
+  rw [introCount_eq_sum, useCount_eq_sum, List.map_append, List.sum_append] at h
   exact h
 
 /-! ## Ends of a link, in either order -/
 
-private theorem one_le_ends_left {e : Edge n} {a b : Fin n} (h : e = (a, b) ∨ e = (b, a)) :
-    1 ≤ ends e a := by
-  rw [ends_orient h]
+private theorem two_le_endCount_of_eq {e : Edge n} {a b : Fin n} (h : e = (a, b) ∨ e = (b, a))
+    (hab : a = b) : 2 ≤ endCount a e := by
+  rw [endCount_orient h, hab]
   simp
 
-private theorem one_le_ends_right {e : Edge n} {a b : Fin n} (h : e = (a, b) ∨ e = (b, a)) :
-    1 ≤ ends e b := by
-  rw [ends_orient h]
-  simp
-
-private theorem two_le_ends_of_eq {e : Edge n} {a b : Fin n} (h : e = (a, b) ∨ e = (b, a))
-    (hab : a = b) : 2 ≤ ends e a := by
-  rw [ends_orient h, hab]
-  simp
-
-private theorem ends_eq_zero {e : Edge n} {a b w : Fin n} (h : e = (a, b) ∨ e = (b, a))
-    (ha : a ≠ w) (hb : b ≠ w) : ends e w = 0 := by
-  rw [ends_orient h]
+private theorem endCount_eq_zero {e : Edge n} {a b w : Fin n} (h : e = (a, b) ∨ e = (b, a))
+    (ha : a ≠ w) (hb : b ≠ w) : endCount w e = 0 := by
+  rw [endCount_orient h]
   simp [ha, hb]
 
-private theorem end_of_one_le_ends {e : Edge n} {a b w : Fin n} (h : e = (a, b) ∨ e = (b, a))
-    (hw : 1 ≤ ends e w) : a = w ∨ b = w := by
-  rw [ends_orient h] at hw
+private theorem end_of_one_le_endCount {e : Edge n} {a b w : Fin n}
+    (h : e = (a, b) ∨ e = (b, a)) (hw : 1 ≤ endCount w e) : a = w ∨ b = w := by
+  rw [endCount_orient h] at hw
   by_cases ha : a = w
   · exact Or.inl ha
   · by_cases hb : b = w
     · exact Or.inr hb
     · simp [ha, hb] at hw
-
-private theorem end_of_ends_pos {e : Edge n} {w : Fin n} (hw : 1 ≤ ends e w) :
-    e.1 = w ∨ e.2 = w := by
-  by_cases h1 : e.1 = w
-  · exact Or.inl h1
-  · by_cases h2 : e.2 = w
-    · exact Or.inr h2
-    · simp [ends, h1, h2] at hw
-
-private theorem principal_of_heads_pos {l : BinaryLink n} {w : Fin n} (hw : 1 ≤ heads l w) :
-    l.principal = w := by
-  by_cases h : l.principal = w
-  · exact h
-  · simp [heads, h] at hw
 
 private theorem mem_of_mem_eraseUndirectedEdge {es : List (Edge n)} {a b : Fin n} {e : Edge n}
     (h : e ∈ eraseUndirectedEdge es a b) : e ∈ es := by
@@ -332,15 +174,15 @@ private theorem introducer {p : ProofStructure n} {label : Fin n → Formula}
   have hc := (live_counts hWF hw).1
   have hcases : (∃ e ∈ p.axioms, e.1 = w ∨ e.2 = w) ∨
       (∃ l ∈ p.tensors, l.principal = w) ∨ (∃ l ∈ p.pars, l.principal = w) := by
-    by_cases h1 : 1 ≤ total (fun e => ends e w) p.axioms
-    · obtain ⟨e, he, hpos⟩ := exists_of_total_pos _ h1
-      exact Or.inl ⟨e, he, end_of_ends_pos hpos⟩
-    · by_cases h2 : 1 ≤ total (fun l => heads l w) p.tensors
-      · obtain ⟨l, hl, hpos⟩ := exists_of_total_pos _ h2
-        exact Or.inr (Or.inl ⟨l, hl, principal_of_heads_pos hpos⟩)
-      · have h3 : 1 ≤ total (fun l => heads l w) p.pars := by omega
-        obtain ⟨l, hl, hpos⟩ := exists_of_total_pos _ h3
-        exact Or.inr (Or.inr ⟨l, hl, principal_of_heads_pos hpos⟩)
+    by_cases h1 : 1 ≤ (p.axioms.map (endCount w)).sum
+    · obtain ⟨e, he, hpos⟩ := exists_of_sum_pos h1
+      exact Or.inl ⟨e, he, end_of_endCount_pos hpos⟩
+    · by_cases h2 : 1 ≤ (p.tensors.map (principalCount w)).sum
+      · obtain ⟨l, hl, hpos⟩ := exists_of_sum_pos h2
+        exact Or.inr (Or.inl ⟨l, hl, eq_of_principalCount_pos hpos⟩)
+      · have h3 : 1 ≤ (p.pars.map (principalCount w)).sum := by omega
+        obtain ⟨l, hl, hpos⟩ := exists_of_sum_pos h3
+        exact Or.inr (Or.inr ⟨l, hl, eq_of_principalCount_pos hpos⟩)
   rcases hcases with ⟨e, he, hew⟩ | ⟨l, hl, hlw⟩ | ⟨l, hl, hlw⟩
   · have hatom : (label w).IsAtomic = true := by
       obtain ⟨h1, h2⟩ := hax e he
@@ -398,18 +240,18 @@ theorem reduceAxiom_wellFormed (p : ProofStructure n) (x u y v : Fin n)
   -- The cut is the only use of `x` and of `y`.
   have ux := (live_counts hWF hxl).2
   have uy := (live_counts hWF hyl).2
-  rw [total_erase _ hC] at ux uy
-  have hCx := one_le_ends_left hCo
-  have hCy := one_le_ends_right hCo
+  rw [sum_map_erase _ hC] at ux uy
+  have hCx := one_le_endCount_left hCo
+  have hCy := one_le_endCount_right hCo
   have hxy : x ≠ y := fun h => by
-    have := two_le_ends_of_eq hCo h
+    have := two_le_endCount_of_eq hCo h
     omega
   -- The second axiom is not the first.
   obtain ⟨A₂', hA₂', hA₂'o, -⟩ := eraseUndirectedEdge_spec hRight
   have hA₂'ne : A₂' ≠ A₁ := by
     intro h
-    have hy : 1 ≤ ends A₁ y := h ▸ one_le_ends_left hA₂'o
-    rcases end_of_one_le_ends hA₁o hy with h' | h'
+    have hy : 1 ≤ endCount y A₁ := h ▸ one_le_endCount_left hA₂'o
+    rcases end_of_one_le_endCount hA₁o hy with h' | h'
     · exact hxy h'
     · exact hCircle h'
   obtain ⟨A₂, hA₂, hA₂o, hE₂⟩ := eraseUndirectedEdge_spec
@@ -424,19 +266,19 @@ theorem reduceAxiom_wellFormed (p : ProofStructure n) (x u y v : Fin n)
   have iu := (live_counts hWF hul).1
   have iy := (live_counts hWF hyl).1
   have iv := (live_counts hWF hvl).1
-  rw [total_erase _ hA₁, total_erase _ hA₂] at ix iu iy iv
-  have hA₁x := one_le_ends_left hA₁o
-  have hA₁u := one_le_ends_right hA₁o
-  have hA₂y := one_le_ends_left hA₂o
-  have hA₂v := one_le_ends_right hA₂o
+  rw [sum_map_erase _ hA₁, sum_map_erase _ hA₂] at ix iu iy iv
+  have hA₁x := one_le_endCount_left hA₁o
+  have hA₁u := one_le_endCount_right hA₁o
+  have hA₂y := one_le_endCount_left hA₂o
+  have hA₂v := one_le_endCount_right hA₂o
   have hux : u ≠ x := fun h => by
-    have := two_le_ends_of_eq hA₁o h.symm
+    have := two_le_endCount_of_eq hA₁o h.symm
     omega
   have hvy : v ≠ y := fun h => by
-    have := two_le_ends_of_eq hA₂o h.symm
+    have := two_le_endCount_of_eq hA₂o h.symm
     omega
   have hvx : v ≠ x := fun h => by
-    have : 1 ≤ ends A₂ x := h ▸ hA₂v
+    have : 1 ≤ endCount x A₂ := h ▸ hA₂v
     omega
   -- The reduct.
   let r := p.reduceAxiom x u y v
@@ -456,12 +298,12 @@ theorem reduceAxiom_wellFormed (p : ProofStructure n) (x u y v : Fin n)
     rw [isAtom_iff, haxioms]
     by_cases h1 : a = A₁
     · rw [h1] at haw
-      rcases end_of_one_le_ends hA₁o (ends_pos haw) with h | h
+      rcases end_of_one_le_endCount hA₁o (endCount_pos haw) with h | h
       · exact absurd h hxw
       · exact ⟨(u, v), by simp, Or.inl h⟩
     · by_cases h2 : a = A₂
       · rw [h2] at haw
-        rcases end_of_one_le_ends hA₂o (ends_pos haw) with h | h
+        rcases end_of_one_le_endCount hA₂o (endCount_pos haw) with h | h
         · exact absurd h hyw
         · exact ⟨(u, v), by simp, Or.inr h⟩
       · exact ⟨a, List.mem_append_left _
@@ -472,12 +314,12 @@ theorem reduceAxiom_wellFormed (p : ProofStructure n) (x u y v : Fin n)
     rw [haxioms, List.mem_append, List.mem_singleton] at he
     rcases he with he | rfl
     · have he₀ : e ∈ p.axioms := List.mem_of_mem_erase (List.mem_of_mem_erase he)
-      have ex : ends e x ≤ total (fun e => ends e x) ((p.axioms.erase A₁).erase A₂) :=
-        le_total (fun e => ends e x) he
-      have ey : ends e y ≤ total (fun e => ends e y) ((p.axioms.erase A₁).erase A₂) :=
-        le_total (fun e => ends e y) he
-      obtain ⟨hex1, hex2⟩ := not_end_of_ends_zero (by omega : ends e x = 0)
-      obtain ⟨hey1, hey2⟩ := not_end_of_ends_zero (by omega : ends e y = 0)
+      have ex : endCount x e ≤ (((p.axioms.erase A₁).erase A₂).map (endCount x)).sum :=
+        le_sum_map_of_mem (endCount x) he
+      have ey : endCount y e ≤ (((p.axioms.erase A₁).erase A₂).map (endCount y)).sum :=
+        le_sum_map_of_mem (endCount y) he
+      obtain ⟨hex1, hex2⟩ := ne_of_endCount_eq_zero (by omega : endCount x e = 0)
+      obtain ⟨hey1, hey2⟩ := ne_of_endCount_eq_zero (by omega : endCount y e = 0)
       exact ⟨(hmem _).mpr ⟨hey1, hex1, (hax e he₀).1⟩,
         (hmem _).mpr ⟨hey2, hex2, (hax e he₀).2⟩⟩
     · exact ⟨(hmem _).mpr ⟨hCircle, hux, hul⟩, (hmem _).mpr ⟨hvy, hvx, hvl⟩⟩
@@ -486,28 +328,28 @@ theorem reduceAxiom_wellFormed (p : ProofStructure n) (x u y v : Fin n)
     obtain ⟨hlp, hll, hlr⟩ := hbin l hl'
     have hne : ∀ w, w ∈ p.live → (w = x → False) → (w = y → False) → w ∈ r.live :=
       fun w hw hx hy => (hmem w).mpr ⟨hy, hx, hw⟩
-    have hprem : ∀ w, total (fun l => premises l w) p.tensors = 0 →
-        total (fun l => premises l w) p.pars = 0 → l.left ≠ w ∧ l.right ≠ w := by
+    have hprem : ∀ w, (p.tensors.map (premiseCount w)).sum = 0 →
+        (p.pars.map (premiseCount w)).sum = 0 → l.left ≠ w ∧ l.right ≠ w := by
       intro w ht hp
-      apply not_premise_of_premises_zero
+      apply ne_of_premiseCount_eq_zero
       rcases List.mem_append.mp hl' with h | h
-      · have : premises l w ≤ total (fun l => premises l w) p.tensors :=
-          le_total (fun l => premises l w) h
+      · have : premiseCount w l ≤ (p.tensors.map (premiseCount w)).sum :=
+          le_sum_map_of_mem (premiseCount w) h
         omega
-      · have : premises l w ≤ total (fun l => premises l w) p.pars :=
-          le_total (fun l => premises l w) h
+      · have : premiseCount w l ≤ (p.pars.map (premiseCount w)).sum :=
+          le_sum_map_of_mem (premiseCount w) h
         omega
-    have hhead : ∀ w, total (fun l => heads l w) p.tensors = 0 →
-        total (fun l => heads l w) p.pars = 0 → l.principal ≠ w := by
+    have hhead : ∀ w, (p.tensors.map (principalCount w)).sum = 0 →
+        (p.pars.map (principalCount w)).sum = 0 → l.principal ≠ w := by
       intro w ht hp h
       rcases List.mem_append.mp hl' with h' | h'
-      · have : heads l w ≤ total (fun l => heads l w) p.tensors :=
-          le_total (fun l => heads l w) h'
-        rw [heads_of_principal h] at this
+      · have : principalCount w l ≤ (p.tensors.map (principalCount w)).sum :=
+          le_sum_map_of_mem (principalCount w) h'
+        rw [principalCount_of_eq h] at this
         omega
-      · have : heads l w ≤ total (fun l => heads l w) p.pars :=
-          le_total (fun l => heads l w) h'
-        rw [heads_of_principal h] at this
+      · have : principalCount w l ≤ (p.pars.map (principalCount w)).sum :=
+          le_sum_map_of_mem (principalCount w) h'
+        rw [principalCount_of_eq h] at this
         omega
     obtain ⟨hlx1, hlx2⟩ := hprem x (by omega) (by omega)
     obtain ⟨hly1, hly2⟩ := hprem y (by omega) (by omega)
@@ -517,12 +359,12 @@ theorem reduceAxiom_wellFormed (p : ProofStructure n) (x u y v : Fin n)
     rw [hcuts'] at he
     have he₀ : e ∈ p.cuts := List.mem_of_mem_erase he
     obtain ⟨h1, h2, htyp⟩ := hcut e he₀
-    have ex : ends e x ≤ total (fun e => ends e x) (p.cuts.erase C) :=
-      le_total (fun e => ends e x) he
-    have ey : ends e y ≤ total (fun e => ends e y) (p.cuts.erase C) :=
-      le_total (fun e => ends e y) he
-    obtain ⟨hex1, hex2⟩ := not_end_of_ends_zero (by omega : ends e x = 0)
-    obtain ⟨hey1, hey2⟩ := not_end_of_ends_zero (by omega : ends e y = 0)
+    have ex : endCount x e ≤ ((p.cuts.erase C).map (endCount x)).sum :=
+      le_sum_map_of_mem (endCount x) he
+    have ey : endCount y e ≤ ((p.cuts.erase C).map (endCount y)).sum :=
+      le_sum_map_of_mem (endCount y) he
+    obtain ⟨hex1, hex2⟩ := ne_of_endCount_eq_zero (by omega : endCount x e = 0)
+    obtain ⟨hey1, hey2⟩ := ne_of_endCount_eq_zero (by omega : endCount y e = 0)
     refine ⟨(hmem _).mpr ⟨hey1, hex1, h1⟩, (hmem _).mpr ⟨hey2, hex2, h2⟩, ?_⟩
     rcases htyp with ⟨h3, h4⟩ | ⟨h3, h4⟩ | ⟨h3, h4⟩
     · exact Or.inl ⟨h3, h4⟩
@@ -532,13 +374,14 @@ theorem reduceAxiom_wellFormed (p : ProofStructure n) (x u y v : Fin n)
   · intro w hw
     obtain ⟨hwy, hwx, hwl⟩ := (hmem w).mp hw
     have hc := live_counts hWF hwl
-    rw [total_erase _ hA₁, total_erase _ hA₂, total_erase _ hC] at hc
-    have hends : ends A₁ w + ends A₂ w = ends (u, v) w := by
-      rw [ends_orient hA₁o, ends_orient hA₂o]
-      simp [ends, Ne.symm hwx, Ne.symm hwy]
-    have hCw : ends C w = 0 := ends_eq_zero hCo (Ne.symm hwx) (Ne.symm hwy)
-    rw [introCount_eq, useCount_eq, haxioms, hcuts', htensors, hpars, total_append]
-    simp only [total]
+    rw [sum_map_erase _ hA₁, sum_map_erase _ hA₂, sum_map_erase _ hC] at hc
+    have hends : endCount w A₁ + endCount w A₂ = endCount w (u, v) := by
+      rw [endCount_orient hA₁o, endCount_orient hA₂o]
+      simp [endCount, Ne.symm hwx, Ne.symm hwy]
+    have hCw : endCount w C = 0 := endCount_eq_zero hCo (Ne.symm hwx) (Ne.symm hwy)
+    rw [introCount_eq_sum, useCount_eq_sum, haxioms, hcuts', htensors, hpars]
+    simp only [List.map_append, List.sum_append, List.map_cons, List.map_nil, List.sum_cons,
+      List.sum_nil]
     omega
 
 /-! ## The ⊗/⅋ step -/
@@ -563,38 +406,38 @@ theorem reduceTensorPar_wellFormed (p : ProofStructure n) (t q : BinaryLink n)
   -- The tensor and the par introduce their conclusions, and nothing else does.
   have iT := (live_counts hWF hTl).1
   have iP := (live_counts hWF hPl).1
-  rw [total_erase _ hTensor, total_erase _ hPar] at iT iP
-  have htT : heads t t.principal = 1 := heads_of_principal rfl
-  have hqP : heads q q.principal = 1 := heads_of_principal rfl
+  rw [sum_map_erase _ hTensor, sum_map_erase _ hPar] at iT iP
+  have htT : principalCount t.principal t = 1 := principalCount_of_eq rfl
+  have hqP : principalCount q.principal q = 1 := principalCount_of_eq rfl
   have hTP : t.principal ≠ q.principal := fun h => by
-    have : heads q t.principal = 1 := heads_of_principal h.symm
+    have : principalCount t.principal q = 1 := principalCount_of_eq h.symm
     omega
   -- The cut is the only use of each conclusion.
   have uT := (live_counts hWF hTl).2
   have uP := (live_counts hWF hPl).2
-  rw [total_erase _ hC] at uT uP
-  have hCT := one_le_ends_left hCo
-  have hCP := one_le_ends_right hCo
+  rw [sum_map_erase _ hC] at uT uP
+  have hCT := one_le_endCount_left hCo
+  have hCP := one_le_endCount_right hCo
   -- So no premise of the two links is either conclusion.
   have premT : ∀ l ∈ p.tensors ++ p.pars, l.left ≠ t.principal ∧ l.right ≠ t.principal := by
     intro l hl
-    apply not_premise_of_premises_zero
+    apply ne_of_premiseCount_eq_zero
     rcases List.mem_append.mp hl with h | h
-    · have : premises l t.principal ≤ total (fun l => premises l t.principal) p.tensors :=
-        le_total (fun l => premises l t.principal) h
+    · have : premiseCount t.principal l ≤ (p.tensors.map (premiseCount t.principal)).sum :=
+        le_sum_map_of_mem (premiseCount t.principal) h
       omega
-    · have : premises l t.principal ≤ total (fun l => premises l t.principal) p.pars :=
-        le_total (fun l => premises l t.principal) h
+    · have : premiseCount t.principal l ≤ (p.pars.map (premiseCount t.principal)).sum :=
+        le_sum_map_of_mem (premiseCount t.principal) h
       omega
   have premP : ∀ l ∈ p.tensors ++ p.pars, l.left ≠ q.principal ∧ l.right ≠ q.principal := by
     intro l hl
-    apply not_premise_of_premises_zero
+    apply ne_of_premiseCount_eq_zero
     rcases List.mem_append.mp hl with h | h
-    · have : premises l q.principal ≤ total (fun l => premises l q.principal) p.tensors :=
-        le_total (fun l => premises l q.principal) h
+    · have : premiseCount q.principal l ≤ (p.tensors.map (premiseCount q.principal)).sum :=
+        le_sum_map_of_mem (premiseCount q.principal) h
       omega
-    · have : premises l q.principal ≤ total (fun l => premises l q.principal) p.pars :=
-        le_total (fun l => premises l q.principal) h
+    · have : premiseCount q.principal l ≤ (p.pars.map (premiseCount q.principal)).sum :=
+        le_sum_map_of_mem (premiseCount q.principal) h
       omega
   -- The premises' formulas are dual, left to left and right to right.
   have hdual : label q.left = (label t.left).dual ∧ label q.right = (label t.right).dual := by
@@ -655,12 +498,12 @@ theorem reduceTensorPar_wellFormed (p : ProofStructure n) (t q : BinaryLink n)
   · exact (hnodup.erase t.principal).erase q.principal
   · intro e he
     have he' : e ∈ p.axioms := he
-    have eT : ends e t.principal ≤ total (fun e => ends e t.principal) p.axioms :=
-      le_total (fun e => ends e t.principal) he'
-    have eP : ends e q.principal ≤ total (fun e => ends e q.principal) p.axioms :=
-      le_total (fun e => ends e q.principal) he'
-    obtain ⟨heT1, heT2⟩ := not_end_of_ends_zero (by omega : ends e t.principal = 0)
-    obtain ⟨heP1, heP2⟩ := not_end_of_ends_zero (by omega : ends e q.principal = 0)
+    have eT : endCount t.principal e ≤ (p.axioms.map (endCount t.principal)).sum :=
+      le_sum_map_of_mem (endCount t.principal) he'
+    have eP : endCount q.principal e ≤ (p.axioms.map (endCount q.principal)).sum :=
+      le_sum_map_of_mem (endCount q.principal) he'
+    obtain ⟨heT1, heT2⟩ := ne_of_endCount_eq_zero (by omega : endCount t.principal e = 0)
+    obtain ⟨heP1, heP2⟩ := ne_of_endCount_eq_zero (by omega : endCount q.principal e = 0)
     exact ⟨(hmem _).mpr ⟨heP1, heT1, (hax e he').1⟩, (hmem _).mpr ⟨heP2, heT2, (hax e he').2⟩⟩
   · intro l hl
     have hl' : l ∈ p.tensors.erase t ++ p.pars.erase q := hl
@@ -674,24 +517,20 @@ theorem reduceTensorPar_wellFormed (p : ProofStructure n) (t q : BinaryLink n)
     have hlT : l.principal ≠ t.principal := by
       intro h
       rcases List.mem_append.mp hl' with h' | h'
-      · have : heads l t.principal ≤ total (fun l => heads l t.principal) (p.tensors.erase t) :=
-          le_total (fun l => heads l t.principal) h'
-        rw [heads_of_principal h] at this
+      · have := le_sum_map_of_mem (principalCount t.principal) h'
+        rw [principalCount_of_eq h] at this
         omega
-      · have : heads l t.principal ≤ total (fun l => heads l t.principal) (p.pars.erase q) :=
-          le_total (fun l => heads l t.principal) h'
-        rw [heads_of_principal h] at this
+      · have := le_sum_map_of_mem (principalCount t.principal) h'
+        rw [principalCount_of_eq h] at this
         omega
     have hlP : l.principal ≠ q.principal := by
       intro h
       rcases List.mem_append.mp hl' with h' | h'
-      · have : heads l q.principal ≤ total (fun l => heads l q.principal) (p.tensors.erase t) :=
-          le_total (fun l => heads l q.principal) h'
-        rw [heads_of_principal h] at this
+      · have := le_sum_map_of_mem (principalCount q.principal) h'
+        rw [principalCount_of_eq h] at this
         omega
-      · have : heads l q.principal ≤ total (fun l => heads l q.principal) (p.pars.erase q) :=
-          le_total (fun l => heads l q.principal) h'
-        rw [heads_of_principal h] at this
+      · have := le_sum_map_of_mem (principalCount q.principal) h'
+        rw [principalCount_of_eq h] at this
         omega
     exact ⟨(hmem _).mpr ⟨hlP, hlT, hlp⟩, (hmem _).mpr ⟨hlP1, hlT1, hll⟩,
       (hmem _).mpr ⟨hlP2, hlT2, hlr⟩⟩
@@ -700,12 +539,12 @@ theorem reduceTensorPar_wellFormed (p : ProofStructure n) (t q : BinaryLink n)
     rcases he with he | he
     · have he₀ : e ∈ p.cuts := List.mem_of_mem_erase he
       obtain ⟨h1, h2, htyp⟩ := hcut e he₀
-      have eT : ends e t.principal ≤ total (fun e => ends e t.principal) (p.cuts.erase C) :=
-        le_total (fun e => ends e t.principal) he
-      have eP : ends e q.principal ≤ total (fun e => ends e q.principal) (p.cuts.erase C) :=
-        le_total (fun e => ends e q.principal) he
-      obtain ⟨heT1, heT2⟩ := not_end_of_ends_zero (by omega : ends e t.principal = 0)
-      obtain ⟨heP1, heP2⟩ := not_end_of_ends_zero (by omega : ends e q.principal = 0)
+      have eT : endCount t.principal e ≤ ((p.cuts.erase C).map (endCount t.principal)).sum :=
+        le_sum_map_of_mem (endCount t.principal) he
+      have eP : endCount q.principal e ≤ ((p.cuts.erase C).map (endCount q.principal)).sum :=
+        le_sum_map_of_mem (endCount q.principal) he
+      obtain ⟨heT1, heT2⟩ := ne_of_endCount_eq_zero (by omega : endCount t.principal e = 0)
+      obtain ⟨heP1, heP2⟩ := ne_of_endCount_eq_zero (by omega : endCount q.principal e = 0)
       refine ⟨(hmem _).mpr ⟨heP1, heT1, h1⟩, (hmem _).mpr ⟨heP2, heT2, h2⟩, ?_⟩
       rcases htyp with ⟨h3, h4⟩ | ⟨h3, h4⟩ | ⟨h3, h4⟩
       · exact Or.inl ⟨parConclusion _ heP1 h3, tensorConclusion _ heT2 h4⟩
@@ -720,23 +559,24 @@ theorem reduceTensorPar_wellFormed (p : ProofStructure n) (t q : BinaryLink n)
   · intro w hw
     obtain ⟨hwP, hwT, hwl⟩ := (hmem w).mp hw
     have hc := live_counts hWF hwl
-    rw [total_erase _ hTensor, total_erase _ hPar, total_erase _ hTensor, total_erase _ hPar,
-      total_erase _ hC] at hc
-    have htw : heads t w = 0 := by simp [heads, Ne.symm hwT]
-    have hqw : heads q w = 0 := by simp [heads, Ne.symm hwP]
-    have hCw : ends C w = 0 := ends_eq_zero hCo (Ne.symm hwT) (Ne.symm hwP)
-    have hprem : premises t w + premises q w =
-        ends (t.left, q.left) w + ends (t.right, q.right) w := by
-      simp only [premises, ends]
+    rw [sum_map_erase _ hTensor, sum_map_erase _ hPar, sum_map_erase _ hTensor,
+      sum_map_erase _ hPar, sum_map_erase _ hC] at hc
+    have htw : principalCount w t = 0 := by simp [principalCount, Ne.symm hwT]
+    have hqw : principalCount w q = 0 := by simp [principalCount, Ne.symm hwP]
+    have hCw : endCount w C = 0 := endCount_eq_zero hCo (Ne.symm hwT) (Ne.symm hwP)
+    have hprem : premiseCount w t + premiseCount w q =
+        endCount w (t.left, q.left) + endCount w (t.right, q.right) := by
+      simp only [premiseCount, endCount]
       omega
-    rw [introCount_eq, useCount_eq, hcuts', total_append]
-    simp only [total]
-    change total (fun e => ends e w) p.axioms + total (fun l => heads l w) (p.tensors.erase t) +
-        total (fun l => heads l w) (p.pars.erase q) = 1 ∧
-      total (fun l => premises l w) (p.tensors.erase t) +
-          total (fun l => premises l w) (p.pars.erase q) +
-          (total (fun e => ends e w) (p.cuts.erase C) +
-            (ends (t.left, q.left) w + (ends (t.right, q.right) w + 0))) ≤ 1
+    rw [introCount_eq_sum, useCount_eq_sum, hcuts']
+    simp only [List.map_append, List.sum_append, List.map_cons, List.map_nil, List.sum_cons,
+      List.sum_nil]
+    change (p.axioms.map (endCount w)).sum + ((p.tensors.erase t).map (principalCount w)).sum +
+        ((p.pars.erase q).map (principalCount w)).sum = 1 ∧
+      ((p.tensors.erase t).map (premiseCount w)).sum +
+          ((p.pars.erase q).map (premiseCount w)).sum +
+          (((p.cuts.erase C).map (endCount w)).sum +
+            (endCount w (t.left, q.left) + (endCount w (t.right, q.right) + 0))) ≤ 1
     omega
 
 end ProofStructure
@@ -745,7 +585,7 @@ end ProofStructure
 
 open ProofStructure in
 /-- **Every cut step keeps a typing**: the ax/cut step's new axiom joins the
-other ends of two axioms cut against each other, which carry an atom and its
+other endCount two of axioms cut against each other, which carry an atom and its
 dual; the ⊗/⅋ step's new cuts join the premises of a tensor and a par cut against
 each other, which carry dual formulas. -/
 theorem CutStep.wellTyped {p q : ProofStructure n} (h : CutStep p q) {label : Fin n → Formula}
@@ -813,11 +653,11 @@ theorem CutStep.conclusions {p q : ProofStructure n} (h : CutStep p q) :
   | axiomCut x u y v hWF _ _ hCut _ =>
       obtain ⟨hnodup, -⟩ := (wellFormed_iff p).mp hWF
       obtain ⟨C, hC, hCo, hcuts⟩ := eraseUndirectedEdge_spec hCut
-      have hCx : 1 ≤ ends C x := one_le_ends_left hCo
-      have hCy : 1 ≤ ends C y := one_le_ends_right hCo
-      have used : ∀ w, 1 ≤ ends C w → (p.useCount w == 0) = false := by
+      have hCx : 1 ≤ endCount x C := one_le_endCount_left hCo
+      have hCy : 1 ≤ endCount y C := one_le_endCount_right hCo
+      have used : ∀ w, 1 ≤ endCount w C → (p.useCount w == 0) = false := by
         intro w hw
-        rw [useCount_eq, total_erase _ hC]
+        rw [useCount_eq_sum, sum_map_erase _ hC]
         simp only [beq_eq_false_iff_ne]
         omega
       unfold ProofStructure.conclusions
@@ -828,19 +668,19 @@ theorem CutStep.conclusions {p q : ProofStructure n} (h : CutStep p q) :
       · intro w hw
         change w ∈ (p.live.erase x).erase y at hw
         rw [(hnodup.erase x).mem_erase_iff, hnodup.mem_erase_iff] at hw
-        have hCw : ends C w = 0 := ends_eq_zero hCo (Ne.symm hw.2.1) (Ne.symm hw.1)
-        rw [useCount_eq, useCount_eq, total_erase _ hC]
-        change (total (fun l => premises l w) p.tensors + total (fun l => premises l w) p.pars +
-            total (fun e => ends e w) (eraseUndirectedEdge p.cuts x y) == 0) = _
+        have hCw : endCount w C = 0 := endCount_eq_zero hCo (Ne.symm hw.2.1) (Ne.symm hw.1)
+        rw [useCount_eq_sum, useCount_eq_sum, sum_map_erase _ hC]
+        change (((p.tensors ++ p.pars).map (premiseCount w)).sum +
+            ((eraseUndirectedEdge p.cuts x y).map (endCount w)).sum == 0) = _
         rw [hcuts, hCw, Nat.zero_add]
   | tensorPar t s hWF hTensor hPar hCut =>
       obtain ⟨hnodup, -⟩ := (wellFormed_iff p).mp hWF
       obtain ⟨C, hC, hCo, hcuts⟩ := eraseUndirectedEdge_spec hCut
-      have hCT : 1 ≤ ends C t.principal := one_le_ends_left hCo
-      have hCP : 1 ≤ ends C s.principal := one_le_ends_right hCo
-      have used : ∀ w, 1 ≤ ends C w → (p.useCount w == 0) = false := by
+      have hCT : 1 ≤ endCount t.principal C := one_le_endCount_left hCo
+      have hCP : 1 ≤ endCount s.principal C := one_le_endCount_right hCo
+      have used : ∀ w, 1 ≤ endCount w C → (p.useCount w == 0) = false := by
         intro w hw
-        rw [useCount_eq, total_erase _ hC]
+        rw [useCount_eq_sum, sum_map_erase _ hC]
         simp only [beq_eq_false_iff_ne]
         omega
       unfold ProofStructure.conclusions
@@ -853,18 +693,20 @@ theorem CutStep.conclusions {p q : ProofStructure n} (h : CutStep p q) :
       · intro w hw
         change w ∈ (p.live.erase t.principal).erase s.principal at hw
         rw [(hnodup.erase t.principal).mem_erase_iff, hnodup.mem_erase_iff] at hw
-        have hCw : ends C w = 0 := ends_eq_zero hCo (Ne.symm hw.2.1) (Ne.symm hw.1)
-        have hprem : premises t w + premises s w =
-            ends (t.left, s.left) w + ends (t.right, s.right) w := by
-          simp only [premises, ends]
+        have hCw : endCount w C = 0 := endCount_eq_zero hCo (Ne.symm hw.2.1) (Ne.symm hw.1)
+        have hprem : premiseCount w t + premiseCount w s =
+            endCount w (t.left, s.left) + endCount w (t.right, s.right) := by
+          simp only [premiseCount, endCount]
           omega
-        rw [useCount_eq, useCount_eq, total_erase _ hTensor, total_erase _ hPar, total_erase _ hC]
-        change (total (fun l => premises l w) (p.tensors.erase t) +
-            total (fun l => premises l w) (p.pars.erase s) +
-            total (fun e => ends e w) (eraseUndirectedEdge p.cuts t.principal s.principal ++
-              [(t.left, s.left), (t.right, s.right)]) == 0) = _
-        rw [hcuts, total_append]
-        simp only [total]
+        simp only [useCount_eq_sum, List.map_append, List.sum_append]
+        rw [sum_map_erase _ hTensor, sum_map_erase _ hPar, sum_map_erase _ hC]
+        change (((p.tensors.erase t).map (premiseCount w)).sum +
+            ((p.pars.erase s).map (premiseCount w)).sum +
+            ((eraseUndirectedEdge p.cuts t.principal s.principal ++
+              [(t.left, s.left), (t.right, s.right)]).map (endCount w)).sum == 0) = _
+        rw [hcuts]
+        simp only [List.map_append, List.sum_append, List.map_cons, List.map_nil, List.sum_cons,
+          List.sum_nil]
         congr 1
         omega
 

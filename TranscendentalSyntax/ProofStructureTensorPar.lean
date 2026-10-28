@@ -196,13 +196,6 @@ theorem dual_axiom_cutPrefix (w : Fin n) (b : Branch) (π : List Branch) :
   rw [subst_dot, subst_branchTerm]
   rfl
 
-/-- The arity of `p_w`. -/
-theorem arity_located (w : Fin n) : signature.arity (6 + 2 * w.val) = 1 := by
-  show (if 6 + 2 * w.val = 1 then 2 else if 6 + 2 * w.val = 2 ∨ 6 + 2 * w.val = 3 ∨
-    6 + 2 * w.val = 5 then 0 else 1) = 1
-  rw [ite_eq_right_iff.mpr (fun h => absurd h (by omega)),
-    ite_eq_right_iff.mpr (fun h => absurd h (by omega))]
-
 /-- **Peeling a link's colour and position**: the equation between `±c.p_z(u)` and
 `∓c.p_z(u′)` holds exactly when that between `u` and `u′` does. -/
 theorem satisfied_coloured_located {V : Type} {θ : V → Nat → ScopedTerm signature V} {v w : V}
@@ -401,103 +394,6 @@ end Terms
 
 namespace ProofStructure
 
-/-! ## Counting -/
-
-section Counting
-
-/-- The sum of `w` over a list, as a left fold. -/
-private def total {α : Type} (w : α → Nat) (L : List α) : Nat :=
-  L.foldl (fun k a => k + w a) 0
-
-private theorem foldl_add {α : Type} (w : α → Nat) :
-    ∀ (L : List α) (a : Nat), L.foldl (fun k e => k + w e) a = a + total w L
-  | [], a => by simp [total]
-  | e :: L, a => by
-      simp only [List.foldl_cons, total]
-      rw [foldl_add w L, foldl_add w L (0 + w e)]
-      omega
-
-private theorem total_append {α : Type} (w : α → Nat) (L₁ L₂ : List α) :
-    total w (L₁ ++ L₂) = total w L₁ + total w L₂ := by
-  unfold total
-  rw [List.foldl_append, foldl_add]
-  rfl
-
-private theorem total_cons {α : Type} (w : α → Nat) (e : α) (L : List α) :
-    total w (e :: L) = w e + total w L := by
-  unfold total
-  rw [List.foldl_cons, foldl_add]
-  simp only [total]
-  omega
-
-private theorem le_total {α : Type} (w : α → Nat) {L : List α} {e : α} (he : e ∈ L) :
-    w e ≤ total w L := by
-  obtain ⟨L₁, L₂, rfl⟩ := List.append_of_mem he
-  rw [total_append, total_cons]
-  omega
-
-/-- Two entries of a list, the second one in the list with the first erased, count twice. -/
-private theorem add_le_total {α : Type} [BEq α] [LawfulBEq α] (w : α → Nat) {L : List α}
-    {e e' : α} (he : e ∈ L) (he' : e' ∈ L.erase e) : w e + w e' ≤ total w L := by
-  obtain ⟨L₁, L₂, -, rfl, hE⟩ := List.exists_erase_eq he
-  rw [hE] at he'
-  have h := le_total w he'
-  rw [total_append] at h
-  rw [total_append, total_cons]
-  omega
-
-private theorem length_filter_eq_total {α : Type} (P : α → Bool) :
-    ∀ L : List α, (L.filter P).length = total (fun a => if P a then 1 else 0) L
-  | [] => rfl
-  | a :: L => by
-      rw [total_cons, ← length_filter_eq_total P L]
-      by_cases h : P a = true
-      · simp [h]
-        omega
-      · simp [h]
-
-private theorem foldl_assoc3 {α : Type} (f g : α → Nat) :
-    ∀ (L : List α) (a : Nat),
-      L.foldl (fun k e => k + f e + g e) a = L.foldl (fun k e => k + (f e + g e)) a
-  | [], _ => rfl
-  | e :: L, a => by
-      simp only [List.foldl_cons]
-      rw [Nat.add_assoc]
-      exact foldl_assoc3 f g L _
-
-/-- How many of a link's premises are `v`. -/
-private def premCount (v : Fin n) (l : BinaryLink n) : Nat :=
-  (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0)
-
-/-- How many of an edge's ends are `v`. -/
-private def endCount (v : Fin n) (e : Edge n) : Nat :=
-  (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)
-
-/-- How many links have the conclusion `v`. -/
-private def principalCount (v : Fin n) (l : BinaryLink n) : Nat :=
-  if (l.principal == v) = true then 1 else 0
-
-private theorem useCount_eq' (p : ProofStructure n) (v : Fin n) :
-    p.useCount v = total (premCount v) (p.tensors ++ p.pars) + total (endCount v) p.cuts := by
-  unfold useCount total premCount endCount
-  rw [foldl_assoc3 (fun l : BinaryLink n => if l.left = v then 1 else 0)
-      (fun l => if l.right = v then 1 else 0),
-    foldl_assoc3 (fun e : Edge n => if e.1 = v then 1 else 0) (fun e => if e.2 = v then 1 else 0)]
-
-private theorem introCount_eq' (p : ProofStructure n) (v : Fin n) :
-    p.introCount v = total (endCount v) p.axioms + total (principalCount v) p.tensors +
-      total (principalCount v) p.pars := by
-  unfold introCount
-  rw [length_filter_eq_total, length_filter_eq_total]
-  unfold total endCount principalCount
-  rw [foldl_assoc3 (fun e : Edge n => if e.1 = v then 1 else 0) (fun e => if e.2 = v then 1 else 0)]
-
-private theorem counts_live {p : ProofStructure n} (hwf : p.WellFormed = true) {v : Fin n}
-    (hv : v ∈ p.live) : p.introCount v = 1 ∧ p.useCount v ≤ 1 :=
-  ((wellFormed_iff p).mp hwf).2.2.2.2 v hv
-
-end Counting
-
 /-! ## A tensor/par redex -/
 
 section Redex
@@ -570,80 +466,80 @@ include hwf ht in
 the tensor, and is not a par. -/
 theorem eq_tensor_of_principal {l : BinaryLink n} (hl : l ∈ p.tensors ++ p.pars)
     (h : l.principal = t.principal) : l = t := by
-  have hc := (counts_live hwf (principal_live hwf (tensor_mem_links ht))).1
-  rw [introCount_eq'] at hc
-  have h1 : principalCount t.principal t ≤ total (principalCount t.principal) p.tensors :=
-    le_total _ ht
-  have ht1 : principalCount t.principal t = 1 := by simp [principalCount]
+  have hc := (counts_of_live hwf (principal_live hwf (tensor_mem_links ht))).1
+  rw [introCount_eq_sum] at hc
+  have h1 : principalCount t.principal t ≤ (p.tensors.map (principalCount t.principal)).sum :=
+    le_sum_map_of_mem _ ht
+  have ht1 : principalCount t.principal t = 1 := principalCount_of_eq rfl
   rcases List.mem_append.mp hl with hl | hl
   · refine Classical.byContradiction fun hne => ?_
-    have h2 := add_le_total (principalCount t.principal) ht
+    have h2 := add_le_sum_map_of_mem_erase (principalCount t.principal) ht
       ((List.mem_erase_of_ne hne).mpr hl)
-    have hl1 : principalCount t.principal l = 1 := by simp [principalCount, h]
+    have hl1 : principalCount t.principal l = 1 := principalCount_of_eq h
     omega
-  · have h2 := le_total (principalCount t.principal) hl
-    have hl1 : principalCount t.principal l = 1 := by simp [principalCount, h]
+  · have h2 := le_sum_map_of_mem (principalCount t.principal) hl
+    have hl1 : principalCount t.principal l = 1 := principalCount_of_eq h
     omega
 
 include hwf hq in
 /-- **The par is the only link with its conclusion.** -/
 theorem eq_par_of_principal {l : BinaryLink n} (hl : l ∈ p.tensors ++ p.pars)
     (h : l.principal = q.principal) : l = q := by
-  have hc := (counts_live hwf (principal_live hwf (par_mem_links hq))).1
-  rw [introCount_eq'] at hc
-  have h1 : principalCount q.principal q ≤ total (principalCount q.principal) p.pars :=
-    le_total _ hq
-  have hq1 : principalCount q.principal q = 1 := by simp [principalCount]
+  have hc := (counts_of_live hwf (principal_live hwf (par_mem_links hq))).1
+  rw [introCount_eq_sum] at hc
+  have h1 : principalCount q.principal q ≤ (p.pars.map (principalCount q.principal)).sum :=
+    le_sum_map_of_mem _ hq
+  have hq1 : principalCount q.principal q = 1 := principalCount_of_eq rfl
   rcases List.mem_append.mp hl with hl | hl
-  · have h2 := le_total (principalCount q.principal) hl
-    have hl1 : principalCount q.principal l = 1 := by simp [principalCount, h]
+  · have h2 := le_sum_map_of_mem (principalCount q.principal) hl
+    have hl1 : principalCount q.principal l = 1 := principalCount_of_eq h
     omega
   · refine Classical.byContradiction fun hne => ?_
-    have h2 := add_le_total (principalCount q.principal) hq
+    have h2 := add_le_sum_map_of_mem_erase (principalCount q.principal) hq
       ((List.mem_erase_of_ne hne).mpr hl)
-    have hl1 : principalCount q.principal l = 1 := by simp [principalCount, h]
+    have hl1 : principalCount q.principal l = 1 := principalCount_of_eq h
     omega
 
 include hwf ht in
 /-- The tensor is not a par. -/
 theorem tensor_not_mem_pars : t ∉ p.pars := by
   intro htp
-  have hc := (counts_live hwf (principal_live hwf (tensor_mem_links ht))).1
-  rw [introCount_eq'] at hc
-  have h1 := le_total (principalCount t.principal) ht
-  have h2 := le_total (principalCount t.principal) htp
-  have ht1 : principalCount t.principal t = 1 := by simp [principalCount]
+  have hc := (counts_of_live hwf (principal_live hwf (tensor_mem_links ht))).1
+  rw [introCount_eq_sum] at hc
+  have h1 := le_sum_map_of_mem (principalCount t.principal) ht
+  have h2 := le_sum_map_of_mem (principalCount t.principal) htp
+  have ht1 : principalCount t.principal t = 1 := principalCount_of_eq rfl
   omega
 
 include hwf hq in
 /-- The par is not a tensor. -/
 theorem par_not_mem_tensors : q ∉ p.tensors := by
   intro hqt
-  have hc := (counts_live hwf (principal_live hwf (par_mem_links hq))).1
-  rw [introCount_eq'] at hc
-  have h1 := le_total (principalCount q.principal) hq
-  have h2 := le_total (principalCount q.principal) hqt
-  have hq1 : principalCount q.principal q = 1 := by simp [principalCount]
+  have hc := (counts_of_live hwf (principal_live hwf (par_mem_links hq))).1
+  rw [introCount_eq_sum] at hc
+  have h1 := le_sum_map_of_mem (principalCount q.principal) hq
+  have h2 := le_sum_map_of_mem (principalCount q.principal) hqt
+  have hq1 : principalCount q.principal q = 1 := principalCount_of_eq rfl
   omega
 
 include hwf ht in
 /-- The tensor occurs once among the tensors. -/
 theorem tensor_not_mem_erase : t ∉ p.tensors.erase t := by
   intro h
-  have hc := (counts_live hwf (principal_live hwf (tensor_mem_links ht))).1
-  rw [introCount_eq'] at hc
-  have h2 := add_le_total (principalCount t.principal) ht h
-  have ht1 : principalCount t.principal t = 1 := by simp [principalCount]
+  have hc := (counts_of_live hwf (principal_live hwf (tensor_mem_links ht))).1
+  rw [introCount_eq_sum] at hc
+  have h2 := add_le_sum_map_of_mem_erase (principalCount t.principal) ht h
+  have ht1 : principalCount t.principal t = 1 := principalCount_of_eq rfl
   omega
 
 include hwf hq in
 /-- The par occurs once among the pars. -/
 theorem par_not_mem_erase : q ∉ p.pars.erase q := by
   intro h
-  have hc := (counts_live hwf (principal_live hwf (par_mem_links hq))).1
-  rw [introCount_eq'] at hc
-  have h2 := add_le_total (principalCount q.principal) hq h
-  have hq1 : principalCount q.principal q = 1 := by simp [principalCount]
+  have hc := (counts_of_live hwf (principal_live hwf (par_mem_links hq))).1
+  rw [introCount_eq_sum] at hc
+  have h2 := add_le_sum_map_of_mem_erase (principalCount q.principal) hq h
+  have hq1 : principalCount q.principal q = 1 := principalCount_of_eq rfl
   omega
 
 include hwf ht hq in
@@ -659,14 +555,14 @@ theorem isAtom_tensor_principal : p.IsAtom t.principal = false := by
   · rfl
   · exfalso
     obtain ⟨e, he, hend⟩ := List.any_eq_true.mp h
-    have hc := (counts_live hwf (principal_live hwf (tensor_mem_links ht))).1
-    rw [introCount_eq'] at hc
-    have h1 := le_total (endCount t.principal) he
-    have h2 := le_total (principalCount t.principal) ht
-    have ht1 : principalCount t.principal t = 1 := by simp [principalCount]
+    have hc := (counts_of_live hwf (principal_live hwf (tensor_mem_links ht))).1
+    rw [introCount_eq_sum] at hc
+    have h1 := le_sum_map_of_mem (endCount t.principal) he
+    have h2 := le_sum_map_of_mem (principalCount t.principal) ht
+    have ht1 : principalCount t.principal t = 1 := principalCount_of_eq rfl
     have he1 : 1 ≤ endCount t.principal e := by
       simp only [Bool.or_eq_true, beq_iff_eq] at hend
-      rcases hend with h' | h' <;> simp [endCount, h']
+      exact endCount_pos hend
     omega
 
 include hwf hq in
@@ -676,14 +572,14 @@ theorem isAtom_par_principal : p.IsAtom q.principal = false := by
   · rfl
   · exfalso
     obtain ⟨e, he, hend⟩ := List.any_eq_true.mp h
-    have hc := (counts_live hwf (principal_live hwf (par_mem_links hq))).1
-    rw [introCount_eq'] at hc
-    have h1 := le_total (endCount q.principal) he
-    have h2 := le_total (principalCount q.principal) hq
-    have hq1 : principalCount q.principal q = 1 := by simp [principalCount]
+    have hc := (counts_of_live hwf (principal_live hwf (par_mem_links hq))).1
+    rw [introCount_eq_sum] at hc
+    have h1 := le_sum_map_of_mem (endCount q.principal) he
+    have h2 := le_sum_map_of_mem (principalCount q.principal) hq
+    have hq1 : principalCount q.principal q = 1 := principalCount_of_eq rfl
     have he1 : 1 ≤ endCount q.principal e := by
       simp only [Bool.or_eq_true, beq_iff_eq] at hend
-      rcases hend with h' | h' <;> simp [endCount, h']
+      exact endCount_pos hend
     omega
 
 /-- **What `parent?` returns**: a link of which the position is a premise, on that side
@@ -752,10 +648,6 @@ theorem ne_par_premise_of_root {w : Fin n} (hw : p.parent? w = none) (b : Branch
   rw [parent?_premise hwf (par_mem_links hq) b] at hw
   cases hw
 
-private theorem endCount_pos {e : Edge n} {w : Fin n} (hw : e.1 = w ∨ e.2 = w) :
-    1 ≤ endCount w e := by
-  rcases hw with h | h <;> simp [endCount, h]
-
 include hwf hcut in
 /-- **No other cut has a premise of the redex's cut**: each position is the source of at
 most one link. -/
@@ -766,9 +658,9 @@ theorem not_mem_erase_redexCut {e : Edge n} (he : e ∈ p.cuts.erase (p.redexCut
     rcases hw₀ with rfl | rfl
     · exact h.1
     · exact h.2.1
-  have hu := (counts_live hwf hlive).2
-  rw [useCount_eq'] at hu
-  have h2 := add_le_total (endCount w) (redexCut_mem hcut) he
+  have hu := (counts_of_live hwf hlive).2
+  rw [useCount_eq_sum] at hu
+  have h2 := add_le_sum_map_of_mem_erase (endCount w) (redexCut_mem hcut) he
   have h₀ := endCount_pos hw₀
   have h₁ := endCount_pos hw
   omega

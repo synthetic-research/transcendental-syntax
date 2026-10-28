@@ -57,121 +57,7 @@ def BinaryLink.premise (l : BinaryLink n) : Branch → Fin n
 
 namespace ProofStructure
 
-/-! ## Counting the links at a position -/
-
-/-- The sum of `w` over a list. -/
-private def total {α : Type} (w : α → Nat) : List α → Nat
-  | [] => 0
-  | a :: as => w a + total w as
-
-private theorem le_total {α : Type} (w : α → Nat) {l : List α} {a : α} (h : a ∈ l) :
-    w a ≤ total w l := by
-  induction l with
-  | nil => cases h
-  | cons b l ih =>
-      cases h with
-      | head => simp only [total]; omega
-      | tail _ h => have := ih h; simp only [total]; omega
-
-private theorem total_erase {α : Type} [BEq α] [LawfulBEq α] (w : α → Nat) {l : List α}
-    {a : α} (h : a ∈ l) : total w l = w a + total w (l.erase a) := by
-  induction l with
-  | nil => exact absurd h List.not_mem_nil
-  | cons b l ih =>
-      rw [List.erase_cons]
-      by_cases hb : b = a
-      · subst hb
-        simp only [beq_self_eq_true, ite_true, total]
-      · have hba : (b == a) = false := beq_eq_false_iff_ne.mpr hb
-        simp only [hba, Bool.false_eq_true, ite_false, total]
-        rw [ih (List.mem_of_ne_of_mem (Ne.symm hb) h)]
-        omega
-
-/-- Two distinct members of a list count separately. -/
-private theorem add_le_total {α : Type} [BEq α] [LawfulBEq α] (w : α → Nat) {l : List α}
-    {a b : α} (ha : a ∈ l) (hb : b ∈ l) (hab : a ≠ b) : w a + w b ≤ total w l := by
-  rw [total_erase w ha]
-  have := le_total w ((List.mem_erase_of_ne (Ne.symm hab)).mpr hb)
-  omega
-
-private theorem total_eq_zero {α : Type} (w : α → Nat) {l : List α}
-    (h : ∀ a ∈ l, w a = 0) : total w l = 0 := by
-  induction l with
-  | nil => rfl
-  | cons b l ih =>
-      simp only [total, h b List.mem_cons_self,
-        ih (fun a ha => h a (List.mem_cons_of_mem _ ha))]
-
-private theorem exists_of_total_pos {α : Type} (w : α → Nat) {l : List α}
-    (h : 1 ≤ total w l) : ∃ a ∈ l, 1 ≤ w a := by
-  induction l with
-  | nil => simp [total] at h
-  | cons b l ih =>
-      by_cases hb : 1 ≤ w b
-      · exact ⟨b, List.mem_cons_self, hb⟩
-      · have : 1 ≤ total w l := by simp only [total] at h; omega
-        obtain ⟨a, ha, hwa⟩ := ih this
-        exact ⟨a, List.mem_cons_of_mem _ ha, hwa⟩
-
-/-- The ends of the link `e` at `v`. -/
-private def ends (e : Edge n) (v : Fin n) : Nat :=
-  (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)
-
-/-- The premises of the link `l` at `v`. -/
-private def premises (l : BinaryLink n) (v : Fin n) : Nat :=
-  (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0)
-
-/-- Whether the link `l` concludes at `v`. -/
-private def heads (l : BinaryLink n) (v : Fin n) : Nat :=
-  if l.principal = v then 1 else 0
-
-private theorem foldl_ends (es : List (Edge n)) (v : Fin n) (k : Nat) :
-    es.foldl (fun k e => k + (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)) k =
-      k + total (fun e => ends e v) es := by
-  induction es generalizing k with
-  | nil => rfl
-  | cons e es ih =>
-      rw [List.foldl_cons, ih]
-      simp only [total, ends]
-      omega
-
-private theorem foldl_premises (ls : List (BinaryLink n)) (v : Fin n) (k : Nat) :
-    ls.foldl (fun k l => k + (if l.left = v then 1 else 0) + (if l.right = v then 1 else 0)) k =
-      k + total (fun l => premises l v) ls := by
-  induction ls generalizing k with
-  | nil => rfl
-  | cons l ls ih =>
-      rw [List.foldl_cons, ih]
-      simp only [total, premises]
-      omega
-
-private theorem length_filter_heads (ls : List (BinaryLink n)) (v : Fin n) :
-    (ls.filter (fun l => l.principal == v)).length = total (fun l => heads l v) ls := by
-  induction ls with
-  | nil => rfl
-  | cons l ls ih =>
-      by_cases h : l.principal = v
-      · simp [h, total, heads, ih]
-        omega
-      · simp [h, total, heads, ih]
-
-private theorem introCount_eq (p : ProofStructure n) (v : Fin n) :
-    p.introCount v = total (fun e => ends e v) p.axioms + total (fun l => heads l v) p.tensors +
-      total (fun l => heads l v) p.pars := by
-  unfold introCount
-  rw [foldl_ends, length_filter_heads, length_filter_heads, Nat.zero_add]
-
-private theorem useCount_eq (p : ProofStructure n) (v : Fin n) :
-    p.useCount v = total (fun l => premises l v) (p.tensors ++ p.pars) +
-      total (fun e => ends e v) p.cuts := by
-  unfold useCount
-  rw [foldl_premises, foldl_ends, Nat.zero_add, Nat.zero_add]
-
 /-! ## Def 4.1 at a position -/
-
-private theorem counts_of_live {p : ProofStructure n} (hwf : p.WellFormed = true) {v : Fin n}
-    (hv : v ∈ p.live) : p.introCount v = 1 ∧ p.useCount v ≤ 1 :=
-  ((wellFormed_iff p).mp hwf).2.2.2.2 v hv
 
 private theorem premise_live {p : ProofStructure n} (hwf : p.WellFormed = true)
     {l : BinaryLink n} (hl : l ∈ p.tensors ++ p.pars) (b : Branch) : l.premise b ∈ p.live := by
@@ -180,20 +66,20 @@ private theorem premise_live {p : ProofStructure n} (hwf : p.WellFormed = true)
   · exact h.2.1
   · exact h.2.2
 
-private theorem premises_premise (l : BinaryLink n) (b : Branch) :
-    1 ≤ premises l (l.premise b) := by
-  cases b <;> simp [premises, BinaryLink.premise]
+private theorem one_le_premiseCount_premise (l : BinaryLink n) (b : Branch) :
+    1 ≤ premiseCount (l.premise b) l :=
+  premiseCount_pos (by cases b <;> simp [BinaryLink.premise])
 
 /-- **The parent of a premise** (`parent?`) is the conclusion of its link, on its side:
 under Def 4.1 a live position is the source of at most one link. -/
 theorem parent?_premise {p : ProofStructure n} (hwf : p.WellFormed = true) {l : BinaryLink n}
     (hl : l ∈ p.tensors ++ p.pars) (b : Branch) :
     p.parent? (l.premise b) = some (l.principal, b) := by
-  have hle : total (fun l' => premises l' (l.premise b)) (p.tensors ++ p.pars) ≤ 1 := by
+  have hle : ((p.tensors ++ p.pars).map (premiseCount (l.premise b))).sum ≤ 1 := by
     have h := (counts_of_live hwf (premise_live hwf hl b)).2
-    rw [useCount_eq] at h
+    rw [useCount_eq_sum] at h
     omega
-  have hpl := premises_premise l b
+  have hpl := one_le_premiseCount_premise l b
   have hpred : (l.left == l.premise b || l.right == l.premise b) = true := by
     cases b <;> simp [BinaryLink.premise]
   unfold parent?
@@ -207,18 +93,20 @@ theorem parent?_premise {p : ProofStructure n} (hwf : p.WellFormed = true) {l : 
       have hp' := List.find?_some hf
       have heq : l' = l := by
         refine Classical.byContradiction fun hne => ?_
-        have h2 := add_le_total (fun l'' => premises l'' (l.premise b)) hl hl' (Ne.symm hne)
-        have h1 : 1 ≤ premises l' (l.premise b) := by
+        have h2 := add_le_sum_map_of_mem_erase (premiseCount (l.premise b)) hl
+          ((List.mem_erase_of_ne hne).mpr hl')
+        have h1 : 1 ≤ premiseCount (l.premise b) l' := by
           simp only [Bool.or_eq_true, beq_iff_eq] at hp'
-          rcases hp' with h | h <;> simp [premises, h]
+          exact premiseCount_pos hp'
         omega
       subst heq
       cases b
       · simp [BinaryLink.premise]
       · have hne : l'.left ≠ l'.right := by
           intro h
-          have : premises l' (l'.premise .right) = 2 := by simp [premises, BinaryLink.premise, h]
-          have := le_total (fun l'' => premises l'' (l'.premise .right)) hl
+          have : premiseCount (l'.premise .right) l' = 2 := by
+            simp [premiseCount, BinaryLink.premise, h]
+          have := le_sum_map_of_mem (premiseCount (l'.premise .right)) hl
           omega
         simp [BinaryLink.premise, hne]
 
@@ -254,18 +142,18 @@ theorem parent?_eq_none_of_mem_cuts {p : ProofStructure n} (hwf : p.WellFormed =
     rcases hw with rfl | rfl
     · exact h.1
     · exact h.2.1
-  have hcut : 1 ≤ total (fun e => ends e w) p.cuts :=
-    Nat.le_trans (by rcases hw with h | h <;> simp [ends, h]) (le_total _ he)
+  have hcut : 1 ≤ (p.cuts.map (endCount w)).sum :=
+    Nat.le_trans (endCount_pos hw) (le_sum_map_of_mem _ he)
   have h := (counts_of_live hwf hlive).2
-  rw [useCount_eq] at h
+  rw [useCount_eq_sum] at h
   unfold parent?
   have hnone : (p.tensors ++ p.pars).find? (fun l => l.left == w || l.right == w) = none := by
     rw [List.find?_eq_none]
     intro l hl hpred
-    have : 1 ≤ premises l w := by
+    have : 1 ≤ premiseCount w l := by
       simp only [Bool.or_eq_true, beq_iff_eq] at hpred
-      rcases hpred with h' | h' <;> simp [premises, h']
-    have := le_total (fun l' => premises l' w) hl
+      exact premiseCount_pos hpred
+    have := le_sum_map_of_mem (premiseCount w) hl
     omega
   rw [hnone]
 
@@ -401,26 +289,22 @@ theorem isAtom_of_introducer?_eq_none {p : ProofStructure n} (hwf : p.WellFormed
   unfold introducer? at h
   rw [List.find?_eq_none] at h
   have hc := (counts_of_live hwf hv).1
-  rw [introCount_eq] at hc
-  have ht : total (fun l => heads l v) p.tensors = 0 :=
-    total_eq_zero _ fun l hl => by
+  rw [introCount_eq_sum] at hc
+  have ht : (p.tensors.map (principalCount v)).sum = 0 :=
+    List.sum_eq_zero_iff_forall_eq_nat.mpr <| List.forall_mem_map.mpr fun l hl => by
       have := h l (List.mem_append_left _ hl)
       simp only [beq_iff_eq] at this
-      simp [heads, this]
-  have hp : total (fun l => heads l v) p.pars = 0 :=
-    total_eq_zero _ fun l hl => by
+      simp [principalCount, this]
+  have hp : (p.pars.map (principalCount v)).sum = 0 :=
+    List.sum_eq_zero_iff_forall_eq_nat.mpr <| List.forall_mem_map.mpr fun l hl => by
       have := h l (List.mem_append_right _ hl)
       simp only [beq_iff_eq] at this
-      simp [heads, this]
-  obtain ⟨e, he, hev⟩ := exists_of_total_pos (fun e => ends e v) (l := p.axioms) (by omega)
+      simp [principalCount, this]
+  obtain ⟨e, he, hev⟩ := exists_of_sum_pos (f := endCount v) (l := p.axioms) (by omega)
   unfold IsAtom
   rw [List.any_eq_true]
   refine ⟨e, he, ?_⟩
-  by_cases h1 : e.1 = v
-  · simp [h1]
-  · by_cases h2 : e.2 = v
-    · simp [h2]
-    · simp [ends, h1, h2] at hev
+  rcases end_of_endCount_pos hev with h1 | h1 <;> simp [h1]
 
 /-- **The climb from the end of the walk retraces it**, within any fuel at least its
 length: the root, and the route of the chosen branches. -/
