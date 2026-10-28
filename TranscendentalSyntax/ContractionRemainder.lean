@@ -129,7 +129,7 @@ theorem DiagramOver.principalContraction_erasedRemainder_iff
         ScopedEquation.Satisfied μ
           ((δ.underlyingEquation (indices.edge.forward e).val).substitute
             u.substitution)) ↔ δ.correct2022 := by
-  let P := δ.underlyingProblem
+  let P := δ.underlyingEquation
   have hreindex :=
     ScopedEquation.familySolvable_reindex_iff
       indices.edge.symm (ScopedEquation.fusionRemainder P e₀ u)
