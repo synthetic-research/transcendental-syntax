@@ -6,8 +6,6 @@
 
 > **Retired (20 October 2026, #104).** `canonicalTracedRetainedRay_oldTemplate_instance`, named below, no longer exists. Since #104, `contractEdge` ([`ContractionResidual`](../TranscendentalSyntax/ContractionResidual.lean)) builds the step directly over Φ+φ, without the occurrence-expanded residual diagram. `PresentedDiagram.InstanceRelabelling` and its conversions, also named below, were retired in #134. See the [ownership blueprint](module-ownership-blueprint.md), §6.
 
-> **Removed (#258).** `PrincipalOutsideRenaming.lean`, ported below, no longer exists. Its `principal_factor`, `principal_var_outside` and `principal_injective_outside` are the one-equation case of `ScopedEquation.PrincipalFamilySolution.outside_factor`, `outside_var` and `outside_injective` in [`PartialExecutionFragment`](../TranscendentalSyntax/PartialExecutionFragment.lean). `untouched_vertex_renamed` also needs that a vertex outside the selected edge's endpoints contributes no variable to its equation (`ScopedTerm.HasVar.of_fromTerm`, same module).
-
 19 October 2026. Primary source: Eng–Seiller 2022, Definitions 2.11 and 2.22–2.25. Separate from the globally deleting update in Eng's thesis §49.33.
 
 ## Why PRs #45–#46 were not the endpoint
