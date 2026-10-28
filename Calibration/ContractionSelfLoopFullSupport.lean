@@ -31,9 +31,10 @@ occurrences of one template (`ThesisUpdateRepeatedPath`).
 colour, at every index (`full_support`), so no index is fresh
 (`no_fresh_index`). The diagram has one occurrence of it, at index 0, and one
 edge: a self-loop linking the star's two rays.
-- The diagram is correct, ray-injective and objective (`ready`). Its equation is
-  `a(X) = a(X)`, whose principal unifier is the identity (`unifier`). No other
-  occurrence shares its template, since there is none (`unshared`).
+- The diagram is correct and ray-injective, and its link is objective
+  (`inDomain`). Its equation is `a(X) = a(X)`, whose principal unifier is the
+  identity (`unifier`). No other occurrence shares its template, since there is
+  none (`unshared`).
 - **The step applies with every index** (`thesisStep`), since the freshness
   premise holds at a self-loop whatever `iw` is (`fresh_of_loop`).
 - **The update keeps the index set** (`thesisStep_constellation`). Index 0 holds
@@ -41,9 +42,9 @@ edge: a self-loop linking the star's two rays.
   (`fusedStar_empty`). Every other index keeps `[+a(X), −a(X)]`, so every index
   still holds a star.
 - **The result** has one vertex and no edge (`thesisStep_vertexCount`,
-  `thesisStep_edgeCount`), so contraction stops there. It still satisfies
-  `ContractionReady`: it is correct, ray-injective and objective
-  (`thesisStep_ready`). `selfLoop_step_without_fresh_index` collects the missing
+  `thesisStep_edgeCount`), so contraction stops there. It is still in
+  `ContractionDomain`: correct and ray-injective, with no link left
+  (`thesisStep_inDomain`). `selfLoop_step_without_fresh_index` collects the missing
   fresh index, the kept index set and the two counts.
 - **Thesis §49.37's transfer applies** to the step
   (`thesisStep_actualisation`). The diagram and the result have no free ray
@@ -51,8 +52,8 @@ edge: a self-loop linking the star's two rays.
   ones, so both outputs are empty. This checks that the theorem applies, not
   what it computes.
 
-Scope: the library's step on ray-injective, correct diagrams in the objective
-fragment (`ContractionReady`), with the principal unifier supplied, so no
+Scope: the library's step on ray-injective, correct diagrams with objective
+links (`ContractionDomain`), with the principal unifier supplied, so no
 `hMGU` is used. Not shown: a step at a non-loop on a constellation with full
 support. There the thesis needs a fresh index, and so does `thesisContractEdge`.
 `ContractionRun` takes a non-loop step with a fresh index.
@@ -176,7 +177,7 @@ theorem incidence_injective : δ.IncidencePortInjective := by
     | (exfalso; revert h; decide)
 
 /-- The link joins `+a(X)` with `−a(X)`: opposite heads, plain arguments. -/
-theorem prefixOnly : δ.ObjectivePrefixOnly := by
+theorem objectiveLinks : δ.ObjectiveLinks := by
   intro _
   exact ⟨true, 0, rfl, (fun _ => .var 0), (fun _ => .var 0), rfl, rfl,
     (fun _ => .var 0), (fun _ => .var 0), trivial, trivial⟩
@@ -188,12 +189,12 @@ def principal : δ.PrincipalProblemSolution where
   solves := fun _ => rfl
   principal := fun η _ => ⟨η, fun _ _ => rfl⟩
 
-/-- The diagram satisfies `ContractionReady`: it is correct, ray-injective and
-objective. -/
-theorem ready : δ.ContractionReady :=
+/-- The diagram is in `ContractionDomain`: it is correct and ray-injective, and
+its link is objective. -/
+theorem inDomain : δ.ContractionDomain :=
   { correct := ⟨principal.substitution, principal.solves⟩
     rayInjective := δ.rayInjective_of_incidencePortInjective incidence_injective
-    prefixOnly := prefixOnly }
+    objectiveLinks := objectiveLinks }
 
 /-- The self-loop's principal unifier: the identity. -/
 def unifier : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀) where
@@ -222,7 +223,7 @@ theorem fusedStar_empty : fusedStar.1 = 0 := by
 /-- **The thesis's step at the self-loop, with any index `iw`.** -/
 noncomputable def thesisStep (iw : Nat) :
     DiagramOver (quotientOfRaw (δ.thesisContractionConstellation e₀ fusedStar iw)) C :=
-  δ.thesisContractEdge ready.rayInjective ready.prefixOnly ready.correct e₀ unifier
+  δ.thesisContractEdge inDomain.rayInjective inDomain.objectiveLinks inDomain.correct e₀ unifier
     (fresh_of_loop iw) unshared
 
 /-- **The update keeps the index set** (thesis §49.33's `IΦ′ := IΦ`): index 0, the
@@ -243,12 +244,12 @@ theorem thesisStep_vertexCount (iw : Nat) :
 /-- The result has no edge. -/
 theorem thesisStep_edgeCount (iw : Nat) :
     (thesisStep iw).diagram.presentation.graph.edgeCount = 0 :=
-  δ.contractEdge_edgeCount ready.rayInjective ready.prefixOnly ready.correct e₀ unifier
+  δ.contractEdge_edgeCount inDomain.rayInjective inDomain.objectiveLinks inDomain.correct e₀ unifier
 
-/-- The result still satisfies `ContractionReady`. It has no edge
+/-- The result is still in `ContractionDomain`. It has no edge
 (`thesisStep_edgeCount`), so no further step applies. -/
-theorem thesisStep_ready (iw : Nat) : (thesisStep iw).ContractionReady :=
-  ready.thesisContractEdge e₀ unifier (fresh_of_loop iw) unshared
+theorem thesisStep_inDomain (iw : Nat) : (thesisStep iw).ContractionDomain :=
+  inDomain.thesisContractEdge e₀ unifier (fresh_of_loop iw) unshared
 
 /-- **The thesis's update takes the self-loop although no index is fresh.** No
 index is fresh, and for every `iw` the step applies: every index still holds a
@@ -280,8 +281,8 @@ theorem closed : DiagramClosed δ := by
 /-- Nor has the result, whatever `iw` is: its free ports correspond to the
 diagram's (`thesisContractEdgeFreePortBijection`). -/
 theorem thesisStep_closed (iw : Nat) : DiagramClosed (thesisStep iw) :=
-  fun ⟨q, hq⟩ => closed ⟨_, ((δ.thesisContractEdgeFreePortBijection ready.rayInjective
-    ready.prefixOnly ready.correct e₀ unifier (fresh_of_loop iw) unshared).backward
+  fun ⟨q, hq⟩ => closed ⟨_, ((δ.thesisContractEdgeFreePortBijection inDomain.rayInjective
+    inDomain.objectiveLinks inDomain.correct e₀ unifier (fresh_of_loop iw) unshared).backward
       ⟨q, hq⟩).property⟩
 
 /-- **Thesis §49.37 for the thesis's update applies at the self-loop**
@@ -291,8 +292,8 @@ outputs are mutual instances along the free-port bijection. Both diagrams are
 closed (`closed`, `thesisStep_closed`), so both outputs are empty families. -/
 theorem thesisStep_actualisation (iw : Nat) :
     OutputEquivalentAlong
-      (δ.thesisContractEdgeFreePortBijection ready.rayInjective ready.prefixOnly
-        ready.correct e₀ unifier (fresh_of_loop iw) unshared)
+      (δ.thesisContractEdgeFreePortBijection inDomain.rayInjective inDomain.objectiveLinks
+        inDomain.correct e₀ unifier (fresh_of_loop iw) unshared)
       principal.actualisation
       (DiagramOver.PrincipalProblemSolution.ofNoEdges (thesisStep iw)
         (thesisStep_edgeCount iw)).actualisation :=

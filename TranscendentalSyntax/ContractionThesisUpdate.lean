@@ -232,7 +232,7 @@ original indices (`loopCanonicalRawStar_eq_thesisLoopStar`). -/
 noncomputable def DiagramOver.thesisContractEdgePresentedDiagram
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -253,7 +253,7 @@ constellation. -/
 noncomputable def DiagramOver.thesisContractEdge
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -272,7 +272,7 @@ the step's. -/
 theorem DiagramOver.thesisContractEdge_correct2022
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -287,7 +287,7 @@ theorem DiagramOver.thesisContractEdge_correct2022
 theorem DiagramOver.thesisContractEdge_rayInjective
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -300,10 +300,10 @@ theorem DiagramOver.thesisContractEdge_rayInjective
 
 /-- The thesis's step stays in the objective fragment, because its rays are
 the step's. -/
-theorem DiagramOver.thesisContractEdge_prefixOnly
+theorem DiagramOver.thesisContractEdge_objectiveLinks
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -311,15 +311,15 @@ theorem DiagramOver.thesisContractEdge_prefixOnly
     (hfresh : δ.diagram.presentation.graph.source e₀ ≠
       δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
-    (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).ObjectivePrefixOnly :=
-  δ.contractEdge_prefixOnly hi ho hc e₀ u
+    (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).ObjectiveLinks :=
+  δ.contractEdge_objectiveLinks hi ho hc e₀ u
 
 /-- A port is free after the thesis's step exactly when it is free after the
 step: the links are the same, and each label names the same star. -/
 theorem DiagramOver.thesisContractEdge_freePort_iff
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -350,7 +350,7 @@ thesis's step, as they do for the step (`contractEdgeFreePortBijection`). -/
 noncomputable def DiagramOver.thesisContractEdgeFreePortBijection
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -367,25 +367,26 @@ noncomputable def DiagramOver.thesisContractEdgeFreePortBijection
     ((IndexBijection.identity _).subtypeIff _ _
       (δ.thesisContractEdge_freePort_iff hi ho hc e₀ u hfresh hun))
 
-/-- The thesis's step leaves a diagram ready for another `contractEdge` step.
+/-- The thesis's step keeps a diagram in the contraction domain, the domain of
+`contractEdge`.
 This is not iterability of the thesis's own update: its premise
 `ContractedTemplatesUnshared` must hold afresh at each step, and on a path of
 three occurrences of one template no edge satisfies it
 (`Calibration.ThesisUpdateRepeatedPath`). -/
-theorem DiagramOver.ContractionReady.thesisContractEdge
+theorem DiagramOver.ContractionDomain.thesisContractEdge
     {δ : DiagramOver Ψ A}
-    (h : δ.ContractionReady)
+    (h : δ.ContractionDomain)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
     (hfresh : δ.diagram.presentation.graph.source e₀ ≠
       δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
-    (δ.thesisContractEdge h.rayInjective h.prefixOnly h.correct e₀ u
-      hfresh hun).ContractionReady :=
+    (δ.thesisContractEdge h.rayInjective h.objectiveLinks h.correct e₀ u
+      hfresh hun).ContractionDomain :=
   { correct := δ.thesisContractEdge_correct2022 _ _ _ e₀ u hfresh hun
     rayInjective := δ.thesisContractEdge_rayInjective _ _ _ e₀ u hfresh hun
-    prefixOnly := δ.thesisContractEdge_prefixOnly _ _ _ e₀ u hfresh hun }
+    objectiveLinks := δ.thesisContractEdge_objectiveLinks _ _ _ e₀ u hfresh hun }
 
 /-- **Without the condition, a non-loop's update strands an occurrence.** If
 an untouched occurrence shares a contracted template, the thesis's label for

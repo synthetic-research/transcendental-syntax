@@ -7,8 +7,8 @@ import TranscendentalSyntax.ContractionStep
 ES2022 Theorem 2.25 and thesis §49.38: a correct diagram contracts, one step
 per edge, to its actualisation.
 
-A **stage** (`ContractionStage`) is a diagram ready to contract, over its own
-constellation, with a principal solution. Each step lands in Φ+φ, so the
+A **stage** (`ContractionStage`) is a diagram in the contraction domain, over its
+own constellation, with a principal solution. Each step lands in Φ+φ, so the
 constellation changes from stage to stage. A **move** is a step with a
 principal solution of its result, and `Reaches s t i n` says that `n` moves
 lead from `s` to `t`, with `i` the composite free-port bijection.
@@ -27,9 +27,9 @@ lead from `s` to `t`, with `i` the composite free-port bijection.
   (`ContractionStage.contraction_reaches_actualisation_certified`).
 
 **Source scope.**
-- **Step:** ES2022's nondeleting Φ+φ, on ready diagrams (ray-injective,
-  objective prefixes only, correct), as in `ContractionActualisation`. The
-  thesis's own update is not covered (#135).
+- **Step:** ES2022's nondeleting Φ+φ, on diagrams in the contraction domain
+  (ray-injective, with objective links, correct), as in
+  `ContractionActualisation`. The thesis's own update is not covered (#135).
 - **Count:** one move per edge, so `|Eδ|` moves, as thesis §49.38 counts.
   ES2022 writes `|P(δ)|`. With the equations indexed by edges, as here, that is
   the same number; read as a set of equations it can be smaller.
@@ -47,12 +47,12 @@ Adapted from #107, which states the theorem through joint observations and
 
 namespace TranscendentalSyntax.SourceStellar
 
-/-- A **stage** of contraction: a diagram ready to contract, over its own
-constellation, with a principal solution. -/
+/-- A **stage** of contraction: a diagram in the contraction domain, over its own
+constellation, with a principal solution. A stage with no edge has no move. -/
 structure ContractionStage (σ : Signature) (A : Bool → Nat → Prop) where
   constellation : Constellation σ
   diagram : DiagramOver constellation A
-  ready : diagram.ContractionReady
+  inDomain : diagram.ContractionDomain
   principal : diagram.PrincipalProblemSolution
 
 namespace ContractionStage
@@ -77,7 +77,7 @@ noncomputable def Move.target {s : ContractionStage σ A} (m : s.Move) :
     ContractionStage σ A where
   constellation := _
   diagram := m.step.target
-  ready := m.step.target_ready
+  inDomain := m.step.target_inDomain
   principal := m.nextPrincipal
 
 /-- A move's free-port bijection (`ContractionStep.freePortBijection`). -/
@@ -99,8 +99,8 @@ theorem Move.edgeCount_target {s : ContractionStage σ A} (m : s.Move) :
 theorem Move.actualisation {s : ContractionStage σ A} (m : s.Move) :
     OutputEquivalentAlong m.freePortBijection s.principal.actualisation
       m.target.principal.actualisation :=
-  s.diagram.contractEdge_actualisation_instances m.step.ready.rayInjective
-    m.step.ready.prefixOnly m.step.ready.correct m.step.edge m.step.unifier
+  s.diagram.contractEdge_actualisation_instances m.step.inDomain.rayInjective
+    m.step.inDomain.objectiveLinks m.step.inDomain.correct m.step.edge m.step.unifier
     s.principal m.nextPrincipal
 
 /-- **`n` moves lead from `s` to `t`**, with `i` the composite free-port
@@ -176,9 +176,9 @@ theorem Move.exists_of_positive_edgeCount
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     (s : ContractionStage σ A) (hpos : 0 < s.edgeCount) : Nonempty s.Move := by
   obtain ⟨step⟩ := DiagramOver.ContractionStep.exists_of_positive_edgeCount
-    s.diagram s.ready (hMGU _) hpos
+    s.diagram s.inDomain (hMGU _) hpos
   obtain ⟨ν⟩ := step.target.principalProblemSolution_exists_of_singleMGU
-    step.target_ready.correct (hMGU _)
+    step.target_inDomain.correct (hMGU _)
   exact ⟨⟨step, ν⟩⟩
 
 /-- With principal unifiers for single equations, every stage reaches a stage
@@ -206,9 +206,10 @@ theorem exists_terminal
         exact Reaches.cons m path
 
 /-- **ES2022 Theorem 2.25, thesis §49.38**, for ES2022's nondeleting step on
-ready diagrams. With principal unifiers for single equations, a stage reaches,
-in one move per edge, a stage with no edges and one vertex, whose free rays are
-its actualisation up to equivalence along the composite free-port bijection. -/
+diagrams in the contraction domain. With principal unifiers for single
+equations, a stage reaches, in one move per edge, a stage with no edges and one
+vertex, whose free rays are its actualisation up to equivalence along the
+composite free-port bijection. -/
 theorem contraction_reaches_actualisation
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     (s : ContractionStage σ A) :

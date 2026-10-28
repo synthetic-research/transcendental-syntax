@@ -19,7 +19,7 @@ private abbrev δ := RepeatedOccurrenceFreeRays.δ
 
 /-- The real two-edge repeated-template source diagram satisfies the
 objective-prefix restriction, with plain variable arguments. -/
-theorem objective_prefix : δ.ObjectivePrefixOnly := by
+theorem objective_prefix : δ.ObjectiveLinks := by
   intro e
   have he : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
     have hb : e.val < 2 := e.isLt
@@ -55,7 +55,7 @@ theorem objective_prefix : δ.ObjectivePrefixOnly := by
 
 /-- The base repeated-template diagram is a certified valid input to
 the genuine two-step objective source contraction construction. -/
-theorem source_ready : δ.ContractionReady :=
+theorem source_inDomain : δ.ContractionDomain :=
   ⟨RepeatedOccurrenceFreeRays.correct2022,
     RepeatedOccurrenceFreeRays.rayInjective,
     objective_prefix⟩
@@ -66,7 +66,7 @@ are real occurrence ports, not values or original source labels. -/
 theorem distinct_free_after_two_steps
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.TwoStepContraction source_ready e₀ e₁ hne) :
+    (w : δ.TwoStepContraction source_inDomain e₀ e₁ hne) :
     w.freePortBijection.forward
       ⟨RepeatedOccurrenceFreeRays.pLeft,
         RepeatedOccurrenceFreeRays.left_free⟩ ≠
@@ -89,9 +89,9 @@ theorem distinct_free_after_two_steps
 occurrences separately, even though they share a source template
 identity and old displayed (template,ray-position) coordinate. -/
 theorem both_orders_preserve_distinct_free
-    (w₀₁ : δ.TwoStepContraction source_ready
+    (w₀₁ : δ.TwoStepContraction source_inDomain
       (0 : Fin 2) (1 : Fin 2) (by intro he; have hh := congrArg Fin.val he; omega))
-    (w₁₀ : δ.TwoStepContraction source_ready
+    (w₁₀ : δ.TwoStepContraction source_inDomain
       (1 : Fin 2) (0 : Fin 2) (by intro he; have hh := congrArg Fin.val he; omega)) :
     (w₀₁.freePortBijection.forward
         ⟨RepeatedOccurrenceFreeRays.pLeft,

@@ -222,7 +222,7 @@ variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 whose principal unifier is variable-valued, whether it is at an end of the
 contracted edge or untouched. -/
 theorem DiagramOver.contractEdge_forward_variableForm (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly) (hc : δ.correct2022)
+    (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks) (hc : δ.correct2022)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e))
     (hv : ScopedTerm.VariableValued u.substitution)
@@ -241,7 +241,7 @@ theorem DiagramOver.contractEdge_forward_variableForm (δ : DiagramOver Ψ A)
 /-- **The skeleton of every free ray is unchanged** by a contraction step whose
 principal unifier is variable-valued. -/
 theorem DiagramOver.contractEdge_forward_variableSkeleton (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly) (hc : δ.correct2022)
+    (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks) (hc : δ.correct2022)
     (e : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e))
     (hv : ScopedTerm.VariableValued u.substitution)
@@ -289,7 +289,7 @@ private theorem DiagramOver.contractEdgeForward_variableForm (δ : DiagramOver �
 /-- **The skeleton of every surviving equation is unchanged** by a contraction
 step whose principal unifier is variable-valued. -/
 theorem DiagramOver.contractEdge_underlyingEquation_variableSkeleton (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly) (hc : δ.correct2022)
+    (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks) (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hv : ScopedTerm.VariableValued u.substitution)
@@ -312,7 +312,7 @@ theorem DiagramOver.contractEdge_underlyingEquation_variableSkeleton (δ : Diagr
 /-- **The second unifier is variable-valued** when the first is and the second
 edge's two sides have the same skeleton: the first step keeps that skeleton. -/
 theorem DiagramOver.TwoStepContraction.second_variableValued
-    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
     (h₀ : ScopedTerm.VariableValued w.first.substitution)
@@ -324,17 +324,17 @@ theorem DiagramOver.TwoStepContraction.second_variableValued
     unfold DiagramOver.contractEdgeSurvivorEdge
     rw [(δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.rightInv]
   obtain ⟨hl, hr⟩ := δ.contractEdge_underlyingEquation_variableSkeleton h.rayInjective
-    h.prefixOnly h.correct e₀ w.first h₀ (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
+    h.objectiveLinks h.correct e₀ w.first h₀ (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
   rw [hfwd] at hl hr
   exact w.second.variableValued_of_skeleton
-    ((δ.contractEdge h.rayInjective h.prefixOnly h.correct e₀ w.first).diagram.presentation.graph.source
+    ((δ.contractEdge h.rayInjective h.objectiveLinks h.correct e₀ w.first).diagram.presentation.graph.source
       (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first))
     (hl.trans (hs.trans hr.symm))
 
 /-- Along two steps with variable-valued unifiers, a bare-variable free ray
 stays a bare variable. -/
 theorem DiagramOver.TwoStepContraction.variableForm_after_two_steps
-    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
     (h₀ : ScopedTerm.VariableValued w.first.substitution)
@@ -342,16 +342,16 @@ theorem DiagramOver.TwoStepContraction.variableForm_after_two_steps
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
     (hp : ScopedTerm.VariableForm (δ.freeRayTerm p)) :
     ScopedTerm.VariableForm (w.finalDiagram.freeRayTerm (w.freePortBijection.forward p)) :=
-  w.middle.contractEdge_forward_variableForm w.middle_ready.rayInjective
-    w.middle_ready.prefixOnly w.middle_ready.correct
+  w.middle.contractEdge_forward_variableForm w.middle_inDomain.rayInjective
+    w.middle_inDomain.objectiveLinks w.middle_inDomain.correct
     (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first) w.second h₁ _
-    (δ.contractEdge_forward_variableForm h.rayInjective h.prefixOnly h.correct e₀
+    (δ.contractEdge_forward_variableForm h.rayInjective h.objectiveLinks h.correct e₀
       w.first h₀ p hp)
 
 /-- Along two steps with variable-valued unifiers, the skeleton of every free
 ray is unchanged. -/
 theorem DiagramOver.TwoStepContraction.variableSkeleton_after_two_steps
-    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
     (h₀ : ScopedTerm.VariableValued w.first.substitution)
@@ -359,10 +359,10 @@ theorem DiagramOver.TwoStepContraction.variableSkeleton_after_two_steps
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     ScopedTerm.VariableSkeleton (w.finalDiagram.freeRayTerm (w.freePortBijection.forward p)) =
       ScopedTerm.VariableSkeleton (δ.freeRayTerm p) :=
-  (w.middle.contractEdge_forward_variableSkeleton w.middle_ready.rayInjective
-    w.middle_ready.prefixOnly w.middle_ready.correct
+  (w.middle.contractEdge_forward_variableSkeleton w.middle_inDomain.rayInjective
+    w.middle_inDomain.objectiveLinks w.middle_inDomain.correct
     (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first) w.second h₁ _).trans
-    (δ.contractEdge_forward_variableSkeleton h.rayInjective h.prefixOnly h.correct e₀
+    (δ.contractEdge_forward_variableSkeleton h.rayInjective h.objectiveLinks h.correct e₀
       w.first h₀ p)
 
 /-- **If the unifiers are variable-valued in both orders**, contracting two
@@ -370,7 +370,7 @@ edges in either order gives each free ray the same skeleton. This is a
 conditional statement about skeletons: it forgets which variables the free rays
 share, so it is not output equivalence. -/
 theorem DiagramOver.TwoStepContraction.variableSkeleton_crossOrder
-    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} (hne : e₁ ≠ e₀)
     (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
     (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm)
@@ -404,7 +404,7 @@ theorem DiagramOver.SkeletonBalanced.variableValued {δ : DiagramOver Ψ A}
 /-- **A contraction step keeps a diagram balanced**: its unifier is
 variable-valued, so every surviving equation keeps its skeletons. -/
 theorem DiagramOver.SkeletonBalanced.contractEdge {δ : DiagramOver Ψ A}
-    (h : δ.SkeletonBalanced) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (h : δ.SkeletonBalanced) (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     (δ.contractEdge hi ho hc e₀ u).SkeletonBalanced := fun e => by

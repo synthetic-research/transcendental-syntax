@@ -33,9 +33,9 @@ the rays are `Dual` as soon as their erased equation has a solution
 (`dual_prefix_of_erased_unifiable`). Without the restriction this
 fails: see `PrincipalDualityCounterexample`.
 
-`DiagramOver.ObjectivePrefixOnly` restricts a diagram to this fragment:
-every link joins two such rays, with the same head and opposite
-polarities.
+`DiagramOver.ObjectiveLinks` restricts a diagram's links to this
+fragment: every link joins two such rays, with the same head and
+opposite polarities. Free rays are not restricted.
 -/
 namespace TranscendentalSyntax.SourceStellar
 
@@ -256,12 +256,13 @@ theorem dual_prefix_of_erased_unifiable
     (prefix_joint_of_erased_unifier A pol f hf
       u v hu hv hp hn η hη)
 
-/-- An actual source diagram restricted to the 2022 objective
-prefix-only fragment. Every OLD linked pair has the same colourable
-head with opposite outer polarities and entirely plain arguments.
-This is source syntax on the original chosen raw diagram, not an
-assumption about arbitrary new source rays or a new graph. -/
-def DiagramOver.ObjectivePrefixOnly {σ : Signature} {Ψ : Constellation σ}
+/-- **Objective links**: every link of the diagram joins two rays of the 2022
+objective prefix-only fragment, `+f(args)` and `−f(args′)` in either order,
+with the same colourable head, plain arguments and both signed colours
+selected. Only the linked rays are restricted: a free ray may be any ray. This
+is a condition on the rays of this raw diagram, not on the rays or graph of a
+later step. -/
+def DiagramOver.ObjectiveLinks {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A) : Prop :=
   ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
     ∃ (pol : Bool) (f : Nat) (hf : σ.colourable f)

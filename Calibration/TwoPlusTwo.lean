@@ -15,8 +15,8 @@ that solve its equations, come from #113 and #126.
 - the query `[−add(2, 2, R), R]`.
 
 Figure 11(b)'s diagram `δ` is the path fact — rule — rule — query, with the rule
-at two vertices (`two_rule_occurrences`). It is ray-injective, objective and
-correct (`ready`), and template-simple too (`template_simple`), so it lies in the
+at two vertices (`two_rule_occurrences`). It is ray-injective and correct, with
+objective links (`inDomain`), and template-simple too (`template_simple`), so it lies in the
 literal reading of ES2022 Def 2.16 as well.
 
 - **Every solution sends `R` to `4`** (`every_solution_sends_R_to_four`). The
@@ -542,7 +542,7 @@ private theorem plain_zero : PlainTerm zero :=
 private theorem plain_suc {t : Term σ} (h : PlainTerm t) : PlainTerm (suc t) :=
   PlainTerm.app 1 _ (fun _ => h)
 
-theorem objectivePrefixOnly : δ.ObjectivePrefixOnly := by
+theorem objectiveLinks : δ.ObjectiveLinks := by
   intro e
   rcases allEdges e with h | h | h
   all_goals subst e
@@ -582,9 +582,9 @@ private theorem incidence_injective : δ.IncidencePortInjective := by
     | rfl
     | (exfalso; revert h; decide)
 
-theorem ready : δ.ContractionReady :=
+theorem inDomain : δ.ContractionDomain :=
   ⟨correct2022, δ.rayInjective_of_incidencePortInjective incidence_injective,
-    objectivePrefixOnly⟩
+    objectiveLinks⟩
 
 /-- The query's `R`: vertex 3, position 1. -/
 def queryResult : RayPort δ.diagram.presentation.graph :=
@@ -667,8 +667,8 @@ principal solution and any order of the moves, a sequence that removes every
 edge has three moves and ends at one vertex with one free ray, which is `4`. -/
 theorem every_sequence_ends_at_four (θ : δ.PrincipalProblemSolution)
     {t : ContractionStage σ C}
-    {i : IndexBijection (⟨_, δ, ready, θ⟩ : ContractionStage σ C).FreePorts t.FreePorts}
-    {n : Nat} (h : (⟨_, δ, ready, θ⟩ : ContractionStage σ C).Reaches t i n)
+    {i : IndexBijection (⟨_, δ, inDomain, θ⟩ : ContractionStage σ C).FreePorts t.FreePorts}
+    {n : Nat} (h : (⟨_, δ, inDomain, θ⟩ : ContractionStage σ C).Reaches t i n)
     (hz : t.edgeCount = 0) :
     n = 3 ∧ t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
       (∃ q : t.FreePorts, ∀ q' : t.FreePorts, q' = q) ∧
@@ -935,7 +935,7 @@ private def unifier₁ : ScopedEquation.PrincipalUnifier (δ.underlyingEquation 
       | exact a1.symm
       | exact a2.symm
 
-private def firstStep : δ.ContractionStep := ⟨ready, (0 : Fin 3), unifier₁⟩
+private def firstStep : δ.ContractionStep := ⟨inDomain, (0 : Fin 3), unifier₁⟩
 
 private noncomputable abbrev indices₁ :=
   δ.diagram.presentation.graph.canonicalContractionFinIndex (0 : Fin 3)
@@ -990,8 +990,8 @@ private theorem equation_e₁ :
     (Δ₁.underlyingEquation e₁).lhs = ScopedTerm.fromTerm root₁ fusedRay₁ ∧
     (Δ₁.underlyingEquation e₁).rhs =
       ScopedTerm.fromTerm rule₁ (Term.underlying (recursionStar 0)) := by
-  obtain ⟨hl, hr⟩ := δ.contractEdgeForward_underlyingEquation ready.rayInjective
-    ready.prefixOnly ready.correct (0 : Fin 3) unifier₁ e₁
+  obtain ⟨hl, hr⟩ := δ.contractEdgeForward_underlyingEquation inDomain.rayInjective
+    inDomain.objectiveLinks inDomain.correct (0 : Fin 3) unifier₁ e₁
   have hf : indices₁.edge.forward e₁ = recursionOld := indices₁.edge.rightInv _
   rw [hf] at hl hr
   refine ⟨hl.symm.trans ?_, hr.symm.trans ?_⟩
@@ -1005,8 +1005,8 @@ private theorem equation_e₂ :
       ScopedTerm.fromTerm rule₁ (Term.underlying (recursionStar 1)) ∧
     (Δ₁.underlyingEquation e₂).rhs =
       ScopedTerm.fromTerm query₁ (Term.underlying (queryStar 0)) := by
-  obtain ⟨hl, hr⟩ := δ.contractEdgeForward_underlyingEquation ready.rayInjective
-    ready.prefixOnly ready.correct (0 : Fin 3) unifier₁ e₂
+  obtain ⟨hl, hr⟩ := δ.contractEdgeForward_underlyingEquation inDomain.rayInjective
+    inDomain.objectiveLinks inDomain.correct (0 : Fin 3) unifier₁ e₂
   have hf : indices₁.edge.forward e₂ = queryEdgeOld := indices₁.edge.rightInv _
   rw [hf] at hl hr
   refine ⟨hl.symm.trans ?_, hr.symm.trans ?_⟩
@@ -1272,7 +1272,7 @@ private noncomputable def unifier₂ : ScopedEquation.PrincipalUnifier (Δ₁.un
       rcases x with _ | _ | _ | x <;> rfl
 
 private noncomputable def secondStep : Δ₁.ContractionStep :=
-  ⟨firstStep.target_ready, e₁, unifier₂⟩
+  ⟨firstStep.target_inDomain, e₁, unifier₂⟩
 
 /-- The kept links' ends after the first step. -/
 private theorem ends₁ :
@@ -1348,8 +1348,8 @@ private theorem equation_Δ₂ (e : Fin Δ₂.diagram.presentation.graph.edgeCou
     (Δ₂.underlyingEquation e).rhs =
       ScopedTerm.fromTerm query₂ (Term.underlying (queryStar 0)) := by
   obtain ⟨hl, hr⟩ := Δ₁.contractEdgeForward_underlyingEquation
-    firstStep.target_ready.rayInjective firstStep.target_ready.prefixOnly
-    firstStep.target_ready.correct e₁ unifier₂ e
+    firstStep.target_inDomain.rayInjective firstStep.target_inDomain.objectiveLinks
+    firstStep.target_inDomain.correct e₁ unifier₂ e
   have hf : (indices₂.edge.forward e).val = e₂ := by
     rcases edges₁ (indices₂.edge.forward e).val with h | h
     · exact absurd h (indices₂.edge.forward e).property
@@ -1482,7 +1482,7 @@ private noncomputable def principal₂ : Δ₂.PrincipalProblemSolution where
   principal := fun η hη => unifier₃.principal η (hη e₃)
 
 private noncomputable def thirdStep : Δ₂.ContractionStep :=
-  ⟨secondStep.target_ready, e₃, unifier₃⟩
+  ⟨secondStep.target_inDomain, e₃, unifier₃⟩
 
 private theorem terminal_edgeCount :
     thirdStep.target.diagram.presentation.graph.edgeCount = 0 := by
@@ -1494,7 +1494,7 @@ private theorem terminal_edgeCount :
 /-! ### The run -/
 
 /-- Figure 11(b)'s diagram as a stage, with its principal solution. -/
-noncomputable def figure14Stage : ContractionStage σ C := ⟨_, δ, ready, principal⟩
+noncomputable def figure14Stage : ContractionStage σ C := ⟨_, δ, inDomain, principal⟩
 
 /-- Figure 14(b): the fact and the first rule fuse, with `X ↦ 0`, `Y ↦ Y` and
 `Z ↦ Y`. -/
@@ -2345,7 +2345,7 @@ private theorem lift_right (ε : DiagramOver (quotientOfRaw Φ) C) (f : DiagramE
   exact not_linkKind_R_right _ _ hk
 
 /-- Figure 11(b)'s diagram is ray-injective. -/
-theorem rayInjective : DiagramRayInjective δ := ready.rayInjective
+theorem rayInjective : DiagramRayInjective δ := inDomain.rayInjective
 
 /-- **Figure 11(b)'s diagram is saturated** among ray-injective diagrams: its only
 free ray is the query's `R`, which no link can use, so every ray-injective

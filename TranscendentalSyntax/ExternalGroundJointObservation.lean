@@ -135,7 +135,7 @@ family is indexed by ORIGINAL ground ports using the verified
 two-step source free-port bijection. -/
 def DiagramOver.TwoStepContraction.ExternalGroundJointRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
@@ -153,7 +153,7 @@ substitution. This uses the two-step source-level ground theorem
 rather than identifying the old and new variable supplies. -/
 theorem DiagramOver.TwoStepContraction.externalGround_forced
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
@@ -207,7 +207,7 @@ asks for the original values, whatever the selected unifiers and the final
 principal solution (`externalGround_forced`). -/
 theorem DiagramOver.TwoStepContraction.externalGround_iff_original
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
@@ -234,7 +234,7 @@ ray. Rays with variables are compared by the step theorem
 (`ContractionActualisation`). -/
 theorem DiagramOver.TwoStepContraction.externalGround_crossOrder_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     (hne : e₁ ≠ e₀)
     (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)

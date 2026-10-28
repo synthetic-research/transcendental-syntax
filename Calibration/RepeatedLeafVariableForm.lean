@@ -90,7 +90,7 @@ theorem first_step_keeps_variable_form
 unifier is variable-valued too (`DiagramOver.TwoStepContraction.second_variableValued`). -/
 theorem two_steps_keep_variable_form
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} {hne : e₁ ≠ e₀}
-    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready e₀ e₁ hne) :
+    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain e₀ e₁ hne) :
     ScopedTerm.VariableForm (w.finalDiagram.freeRayTerm (w.freePortBijection.forward left)) ∧
       ScopedTerm.VariableForm
         (w.finalDiagram.freeRayTerm (w.freePortBijection.forward right)) :=
@@ -103,8 +103,8 @@ theorem two_steps_keep_variable_form
 left: every unifier involved is variable-valued. -/
 theorem cross_order_same_skeletons
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} (hne : e₁ ≠ e₀)
-    (w₀₁ : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready e₀ e₁ hne)
-    (w₁₀ : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready e₁ e₀ hne.symm)
+    (w₀₁ : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain e₀ e₁ hne)
+    (w₁₀ : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain e₁ e₀ hne.symm)
     (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
     ScopedTerm.VariableSkeleton
         (w₀₁.finalDiagram.freeRayTerm (w₀₁.freePortBijection.forward p)) =
@@ -125,7 +125,7 @@ variables**, whatever principal unifiers and solutions it chooses
 (`ContractionStage.Reaches.variableForm`). -/
 theorem every_run_keeps_variable_form (θ : δ.PrincipalProblemSolution)
     {t : ContractionStage _ _} {i} {n : Nat}
-    (h : (⟨_, δ, TwoStepRepeatedFixture.source_ready, θ⟩ : ContractionStage _ _).Reaches t i n) :
+    (h : (⟨_, δ, TwoStepRepeatedFixture.source_inDomain, θ⟩ : ContractionStage _ _).Reaches t i n) :
     ScopedTerm.VariableForm (t.diagram.freeRayTerm (i.forward left)) ∧
       ScopedTerm.VariableForm (t.diagram.freeRayTerm (i.forward right)) :=
   ⟨h.variableForm balanced left free_rays_variableForm.1,

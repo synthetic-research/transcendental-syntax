@@ -28,12 +28,13 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
-/-- A valid *selected* contraction of one diagram in the currently
-verified ES2022 nondeleting, ray-injective, objective fragment.
+/-- A valid *selected* contraction of one diagram in the contraction domain
+(`ContractionDomain`): an edge and its principal unifier, for ES2022's
+nondeleting step.
 The target is computed rather than postulated; semantic preservation
 is deliberately not a field. -/
 structure DiagramOver.ContractionStep (δ : DiagramOver Ψ A) where
-  ready : δ.ContractionReady
+  inDomain : δ.ContractionDomain
   edge : Fin δ.diagram.presentation.graph.edgeCount
   unifier : ScopedEquation.PrincipalUnifier (δ.underlyingEquation edge)
 
@@ -42,15 +43,15 @@ Its constellation and scoped variable supply belong to the new diagram. -/
 noncomputable def DiagramOver.ContractionStep.target
     {δ : DiagramOver Ψ A} (s : δ.ContractionStep) :=
   δ.contractEdge
-    s.ready.rayInjective s.ready.prefixOnly s.ready.correct
+    s.inDomain.rayInjective s.inDomain.objectiveLinks s.inDomain.correct
     s.edge s.unifier
 
-/-- The constructed result is again correct, ray-injective and objective,
-so a further contraction can be formed when a further MGU is available. -/
-theorem DiagramOver.ContractionStep.target_ready
+/-- The constructed result is again in the contraction domain, so a further
+contraction can be formed at any edge left, given its principal unifier. -/
+theorem DiagramOver.ContractionStep.target_inDomain
     {δ : DiagramOver Ψ A} (s : δ.ContractionStep) :
-    s.target.ContractionReady :=
-  s.ready.contractEdge s.edge s.unifier
+    s.target.ContractionDomain :=
+  s.inDomain.contractEdge s.edge s.unifier
 
 /-- Contracting an indexed edge deletes exactly one *edge occurrence*,
 even for repeated equation values or parallel links. -/
@@ -59,7 +60,7 @@ theorem DiagramOver.ContractionStep.target_edgeCount
     s.target.diagram.presentation.graph.edgeCount =
       δ.diagram.presentation.graph.edgeCount - 1 :=
   δ.contractEdge_edgeCount
-    s.ready.rayInjective s.ready.prefixOnly s.ready.correct
+    s.inDomain.rayInjective s.inDomain.objectiveLinks s.inDomain.correct
     s.edge s.unifier
 
 /-- Every contraction step strictly decreases the finite graph's
@@ -70,7 +71,7 @@ theorem DiagramOver.ContractionStep.target_edgeCount_lt
     s.target.diagram.presentation.graph.edgeCount <
       δ.diagram.presentation.graph.edgeCount :=
   δ.contractEdge_edgeCount_lt
-    s.ready.rayInjective s.ready.prefixOnly s.ready.correct
+    s.inDomain.rayInjective s.inDomain.objectiveLinks s.inDomain.correct
     s.edge s.unifier
 
 /-- Genuine free-port **occurrences** correspond bijectively. This is
@@ -82,7 +83,7 @@ noncomputable def DiagramOver.ContractionStep.freePortBijection
       {q : RayPort s.target.diagram.presentation.graph //
         FreePort s.target q} :=
   δ.contractEdgeFreePortBijection
-    s.ready.rayInjective s.ready.prefixOnly s.ready.correct
+    s.inDomain.rayInjective s.inDomain.objectiveLinks s.inDomain.correct
     s.edge s.unifier
 
 /-- A correct eligible diagram has a step at *any chosen indexed edge*
@@ -91,21 +92,21 @@ is the chosen one. No choice of a global principal residual solution is
 assumed. -/
 theorem DiagramOver.ContractionStep.exists_for_edge
     (δ : DiagramOver Ψ A)
-    (h : δ.ContractionReady)
+    (h : δ.ContractionDomain)
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
       (Fin δ.diagram.presentation.graph.vertexCount))
     (e : Fin δ.diagram.presentation.graph.edgeCount) :
     ∃ s : δ.ContractionStep, s.edge = e := by
   obtain ⟨θ, hθ⟩ := h.correct
   obtain ⟨u⟩ := hMGU (δ.underlyingEquation e) ⟨θ, hθ e⟩
-  exact ⟨{ ready := h, edge := e, unifier := u }, rfl⟩
+  exact ⟨{ inDomain := h, edge := e, unifier := u }, rfl⟩
 
 /-- If the source graph has any edge and its single-equation MGU
 obligation is met, an eligible diagram admits at least one contraction.
 This existential statement makes no deterministic edge-choice claim. -/
 theorem DiagramOver.ContractionStep.exists_of_positive_edgeCount
     (δ : DiagramOver Ψ A)
-    (h : δ.ContractionReady)
+    (h : δ.ContractionDomain)
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
       (Fin δ.diagram.presentation.graph.vertexCount))
     (hpos : 0 < δ.diagram.presentation.graph.edgeCount) :
