@@ -27,7 +27,11 @@ they have the same portwise shape (`portwiseShape_centre`), but they are not
 has an empty ray-injective execution and the second has one class. So no
 predicate that respects per-ray α-equivalence says whether the execution has a
 class (`execution_not_perRayAlpha`); in particular none of the portwise shape
-does (`execution_not_portwise`).
+does (`execution_not_portwise`). Nor does any say whether the centre alone is
+orthogonal to the tests for ES2022 Def 5.1's `⊥^1`, counting classes (thesis
+§69.4) or on sets of entries (`orthogonalOneClasses_not_perRayAlpha`,
+`orthogonalOne_not_perRayAlpha`), since `ContextualSharingCensus` decides it
+differently for the two centres (`sharing_decides_orthogonalOne`).
 
 What is not claimed: nothing here is about every constellation or every
 context. The statements are about these two centres and this one context.
@@ -169,5 +173,28 @@ theorem execution_not_portwise :
         Nonempty (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Φ share)) C)) :=
   fun ⟨F, hF⟩ => execution_not_perRayAlpha ⟨fun s => F (portwiseShape s),
     fun _ _ h => Iff.of_eq (congrArg F (portwiseShape_eq_of_perRayAlphaEq h)), hF⟩
+
+/-- **`⊥^1` against `[−p(a)] + [−q(b)]` is not invariant under per-ray α-equivalence**,
+counting classes (ES2022 Def 5.1, thesis §69.4): no predicate of the centre that respects
+per-ray α-equivalence says, for both centres, whether the centre alone is orthogonal to
+the tests (`ContextualSharingCensus.not_orthogonalOneClasses_shared`,
+`ContextualSharingCensus.orthogonalOneClasses_independent`). -/
+theorem orthogonalOneClasses_not_perRayAlpha :
+    ¬ ∃ F : Star σ 3 → Prop, (∀ s t, PerRayAlphaEq s t → (F s ↔ F t)) ∧
+      ∀ share : Bool, (F (centre share) ↔ OrthogonalOneClasses C (centreOnly share) tests) := by
+  rintro ⟨F, hinv, hF⟩
+  exact not_orthogonalOneClasses_shared ((hF true).mp
+    ((hinv _ _ centre_perRayAlphaEq).mpr ((hF false).mpr orthogonalOneClasses_independent)))
+
+/-- **The same on sets of entries**, for every `hMGU` (ES2022 Def 5.1, with Def 2.27's
+execution as a set): no predicate of the centre that respects per-ray α-equivalence says,
+for both centres, whether the centre alone is orthogonal to the tests for `⊥^1`. -/
+theorem orthogonalOne_not_perRayAlpha
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    ¬ ∃ F : Star σ 3 → Prop, (∀ s t, PerRayAlphaEq s t → (F s ↔ F t)) ∧
+      ∀ share : Bool, (F (centre share) ↔ OrthogonalOne hMGU C (centreOnly share) tests) := by
+  rintro ⟨F, hinv, hF⟩
+  exact not_orthogonalOne_shared hMGU ((hF true).mp
+    ((hinv _ _ centre_perRayAlphaEq).mpr ((hF false).mpr (orthogonalOne_independent hMGU))))
 
 end TranscendentalSyntax.SourceStellar.PortwiseShape

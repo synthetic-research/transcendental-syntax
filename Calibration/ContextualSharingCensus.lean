@@ -43,8 +43,9 @@ centres are per-ray α-equivalent, so an interface that reads each ray on its ow
 cannot tell them apart. Hence no predicate of the centre that respects per-ray
 α-equivalence says, for both centres, whether it is orthogonal to `tests` for
 `⊥^1`: such an interface does not determine `⊥^1` against every test. This is
-the negative half of #58's B1.5. The last step is by hand, since `Calibration`
-does not import `Experiments`.
+the negative half of #58's B1.5. The last step is in `Experiments.PortwiseShape`
+(`orthogonalOneClasses_not_perRayAlpha`, `orthogonalOne_not_perRayAlpha`), since
+`Calibration` does not import `Experiments`.
 
 Source scope: ES2022 Defs 2.16–2.27 and thesis §§49.41–49.42, on the
 ray-injective domain (ES2020 Def 18) with ES2022's correctness, as in
