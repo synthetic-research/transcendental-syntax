@@ -141,6 +141,7 @@ TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 Calibration.AlphaCounterexamples	C
+Calibration.AssociativityCounterexample	C
 Calibration.BehavioursClassesExamples	C
 Calibration.BehavioursExamples	C
 Calibration.ConfluenceCounterexample	C
