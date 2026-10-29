@@ -50,8 +50,8 @@ set of constellations. It is a repair under study, not the sources' semantics.
   relation that does not see presentations and `B` in `U`: if `Φf ∈ (A ⊙ B^⊥U)^⊥U` and
   `Φa ∈ A`, then `Φa ⊥ Φf`. The test `∅ ∈ B^⊥U` gives `(Φa ⊎ ∅) ⊥ Φf`, and `Φa ⊎ ∅` presents
   `Φa`. For a symmetric relation this is the condition `Φf ⊥ Φa` of ES2022 Prop 5.23's
-  description of `A ⊸ B` (thesis §69.48), for the members of `(A ⊙ B^⊥U)^⊥U`; Prop 5.23 itself
-  is not treated. Without a universe the step can fail, because a test can make the diagrams of
+  description of `A ⊸ B`, for the members of `(A ⊙ B^⊥U)^⊥U`; thesis §69.48 states that
+  description without the condition. Prop 5.23 itself is not treated. Without a universe the step can fail, because a test can make the diagrams of
   a diverging union unsaturated. By hand, not in Lean, with every colour selected:
   `Φ = [+b(X), −b(X), +e(X)]` diverges, as every cycle of two or more copies of its star,
   linked by `b`, is a correct saturated diagram; but `Ex(Φ ⊎ Φ′)` is empty for
