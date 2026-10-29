@@ -1,3 +1,4 @@
+import Calibration.AdjunctionExample
 import Calibration.AlphaCounterexamples
 import Calibration.AdjunctionCounterexample
 import Calibration.AssociativityCounterexample
