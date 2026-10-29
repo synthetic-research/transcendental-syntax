@@ -50,7 +50,7 @@ to the new one at its port, and one carries each new ray back. -/
 theorem DiagramOver.contractEdge_actualisation_instances
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -167,7 +167,7 @@ theorem DiagramOver.contractEdge_actualisation_instances
 theorem DiagramOver.contractEdge_actualisation_outputEquivalent
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -181,7 +181,7 @@ theorem DiagramOver.contractEdge_actualisation_outputEquivalent
 theorem DiagramOver.contractEdge_actualisation_outputVariant
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -195,7 +195,7 @@ theorem DiagramOver.contractEdge_actualisation_outputVariant
 /-- A principal solution of the thesis's step is one of the step's: their
 equations are the same. -/
 private def DiagramOver.thesisContractEdgeSolution
-    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
@@ -209,7 +209,7 @@ private def DiagramOver.thesisContractEdgeSolution
 /-- At each free port, the thesis's step and the step actualise to the same
 ray: the ray is looked up in the same star. -/
 private theorem DiagramOver.thesisContractEdge_actualisation_eq
-    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
@@ -242,7 +242,7 @@ thesis's step has the step's equations, so its principal solutions are the
 step's, and its free rays look up the same stars; the result follows from
 `contractEdge_actualisation_instances`. -/
 theorem DiagramOver.thesisContractEdge_actualisation_instances
-    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
@@ -264,7 +264,7 @@ theorem DiagramOver.thesisContractEdge_actualisation_instances
 
 /-- **The thesis's step preserves the actualisation**, as variant outputs. -/
 theorem DiagramOver.thesisContractEdge_actualisation_outputVariant
-    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}

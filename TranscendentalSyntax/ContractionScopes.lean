@@ -192,7 +192,7 @@ ray at its port (`contractEdgeFreePortBijection`). -/
 theorem DiagramOver.contractEdgeForward_freeRayTerm
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -240,7 +240,7 @@ sits at the old ray's position in the old template (`contractEdgeRay_port`,
 private theorem DiagramOver.contractEdgeForward_edgeSide
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -334,7 +334,7 @@ equation to the new one, side by side. -/
 theorem DiagramOver.contractEdgeForward_underlyingEquation
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))

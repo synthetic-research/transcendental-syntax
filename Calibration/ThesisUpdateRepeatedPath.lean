@@ -8,8 +8,8 @@ Source: Eng, *An exegesis of transcendental syntax*, HAL `tel-04179276v2`,
 
 The diagram has three occurrences of the one star `[+g(X), −g(X)]`, in a path.
 Each edge links one occurrence's `+g(X)` with the next one's `−g(X)`. It is
-correct, objective and ray-injective, so it is ready for a contraction step
-(`ready`).
+correct and ray-injective, and its links are objective, so it is in the domain
+of a contraction step (`inDomain`).
 
 But each of its two edges leaves the third occurrence untouched, and that
 occurrence has the same template. So no edge satisfies
@@ -145,7 +145,7 @@ theorem rayInjective : DiagramRayInjective δ :=
   δ.rayInjective_of_incidencePortInjective incidence_injective
 
 /-- Both links join `+g(X)` with `−g(X)`: opposite heads, plain arguments. -/
-theorem prefixOnly : δ.ObjectivePrefixOnly := by
+theorem objectiveLinks : δ.ObjectiveLinks := by
   intro _
   exact ⟨true, 0, rfl, (fun _ => .var 0), (fun _ => .var 0), rfl, rfl,
     (fun _ => .var 0), (fun _ => .var 0), trivial, trivial⟩
@@ -155,11 +155,11 @@ both equations. -/
 theorem correct2022 : δ.correct2022 :=
   ⟨fun _ x => ScopedTerm.var (0 : Fin 3) x, fun _ => rfl⟩
 
-/-- The diagram is ready for a contraction step. -/
-theorem ready : δ.ContractionReady :=
+/-- The diagram is in the domain of a contraction step. -/
+theorem inDomain : δ.ContractionDomain :=
   { correct := correct2022
     rayInjective := rayInjective
-    prefixOnly := prefixOnly }
+    objectiveLinks := objectiveLinks }
 
 /-- **No edge satisfies the premise.** Each edge leaves the third occurrence
 untouched, with the same template. -/

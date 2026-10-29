@@ -44,7 +44,7 @@ and in the main library for nullary signatures
 theorem DiagramOver.contractEdge_principal_of_singleMGU
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -67,7 +67,7 @@ equations in the new contracted occurrence scope. -/
 noncomputable def DiagramOver.contractEdge_principal_of_one_edge
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -92,7 +92,7 @@ already contains the selected MGU's source-reified old names. -/
 theorem DiagramOver.contractEdge_one_edge_actualisation
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))

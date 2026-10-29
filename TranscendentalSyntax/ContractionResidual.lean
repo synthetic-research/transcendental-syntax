@@ -92,7 +92,7 @@ opposite signed heads and plain arguments under the selected principal
 unifier. -/
 theorem DiagramOver.substitutedEdgeSide_prefix
     (δ : DiagramOver Ψ A)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (e : Fin δ.diagram.presentation.graph.edgeCount) :
@@ -154,7 +154,7 @@ theorem DiagramOver.substitutedEdgeSide_underlying
 /-- The two substituted ends of every surviving edge are dual. -/
 theorem DiagramOver.substitutedEdgeSide_dual
     (δ : DiagramOver Ψ A)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -445,7 +445,7 @@ the substituted old rays through the vertex instances. -/
 noncomputable def DiagramOver.contractEdgeRealisation
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
@@ -475,7 +475,7 @@ noncomputable def DiagramOver.contractEdgeRealisation
 noncomputable def DiagramOver.contractEdgePresentedDiagram
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
@@ -485,14 +485,14 @@ noncomputable def DiagramOver.contractEdgePresentedDiagram
   (δ.contractEdgeRealisation hi ho hc e₀ u).toPresentedDiagram hi
 
 /-- **One contraction step**: the diagram over ES2022 Def 2.22's nondeleting
-Φ+φ obtained by contracting edge `e₀` of a ray-injective, objective, correct
-diagram with the principal unifier `u`, using thesis §49.33's clause when
+Φ+φ obtained by contracting edge `e₀` of a ray-injective, correct diagram with
+objective links, with the principal unifier `u`, using thesis §49.33's clause when
 `e₀` is a self-loop. It is not the thesis's deleting update (§49.33); the
 module docstring states the source scope. -/
 noncomputable def DiagramOver.contractEdge
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :

@@ -325,7 +325,7 @@ def principal : δ.PrincipalProblemSolution where
 theorem correct2022 : δ.correct2022 :=
   ⟨principal.substitution, principal.solves⟩
 
-theorem objectivePrefixOnly : δ.ObjectivePrefixOnly := by
+theorem objectiveLinks : δ.ObjectiveLinks := by
   intro e
   have he : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
     have hb : e.val < 2 := e.isLt
@@ -343,10 +343,10 @@ theorem objectivePrefixOnly : δ.ObjectivePrefixOnly := by
     refine ⟨true, 0, (by rfl), (fun _ => .var 0), (fun _ => .var 1),
       rfl, rfl, fun _ => PlainTerm.var 0, fun _ => PlainTerm.var 1, trivial, trivial⟩
 
-theorem ready : δ.ContractionReady :=
+theorem inDomain : δ.ContractionDomain :=
   ⟨correct2022,
     δ.rayInjective_of_incidencePortInjective incidence_injective,
-    objectivePrefixOnly⟩
+    objectiveLinks⟩
 
 private def freeRayLeft : δ.FreeRayWitness where
   port := pLeft
@@ -406,7 +406,7 @@ def unifierLeft : ScopedEquation.PrincipalUnifier (δ.underlyingEquation (0 : Fi
       rfl
 
 /-- The first step: the left link, with `unifierLeft`. -/
-def firstStep : δ.ContractionStep := ⟨ready, (0 : Fin 2), unifierLeft⟩
+def firstStep : δ.ContractionStep := ⟨inDomain, (0 : Fin 2), unifierLeft⟩
 
 /-- The right leaf, which the first step leaves untouched. -/
 private def rightLeaf : {v : Fin δ.diagram.presentation.graph.vertexCount //
@@ -438,8 +438,8 @@ the selected unifier has specialised it. -/
 theorem firstStep_freeRay_left :
     Δ.freeRayTerm (firstStep.freePortBijection.forward ⟨pLeft, left_free⟩) =
       fS (.var root₁ 1) := by
-  refine (δ.contractEdgeForward_freeRayTerm ready.rayInjective ready.prefixOnly
-    ready.correct (0 : Fin 2) unifierLeft ⟨pLeft, left_free⟩).symm.trans ?_
+  refine (δ.contractEdgeForward_freeRayTerm inDomain.rayInjective inDomain.objectiveLinks
+    inDomain.correct (0 : Fin 2) unifierLeft ⟨pLeft, left_free⟩).symm.trans ?_
   rw [freeRayTerm_left]
   exact δ.contractEdgeForward_fromTerm_fused (0 : Fin 2) unifierLeft (0 : Fin 3)
     (Or.inl rfl) (.var 0)
@@ -449,8 +449,8 @@ vertex. -/
 theorem firstStep_freeRay_right :
     Δ.freeRayTerm (firstStep.freePortBijection.forward ⟨pRight, right_free⟩) =
       .var leaf₁ 0 := by
-  refine (δ.contractEdgeForward_freeRayTerm ready.rayInjective ready.prefixOnly
-    ready.correct (0 : Fin 2) unifierLeft ⟨pRight, right_free⟩).symm.trans ?_
+  refine (δ.contractEdgeForward_freeRayTerm inDomain.rayInjective inDomain.objectiveLinks
+    inDomain.correct (0 : Fin 2) unifierLeft ⟨pRight, right_free⟩).symm.trans ?_
   rw [freeRayTerm_right]
   exact δ.contractEdgeForward_fromTerm_untouched (0 : Fin 2) unifierLeft rightLeaf (.var 0)
 
@@ -475,8 +475,8 @@ right leaf and `Z` at the fused vertex, where its name is now `4`. -/
 private theorem equation_after (e : Fin Δ.diagram.presentation.graph.edgeCount) :
     (Δ.underlyingEquation e).lhs = .app (.plain 0) (fun _ => .var leaf₁ 0) ∧
     (Δ.underlyingEquation e).rhs = .app (.plain 0) (fun _ => .var root₁ 4) := by
-  obtain ⟨hl, hr⟩ := δ.contractEdgeForward_underlyingEquation ready.rayInjective
-    ready.prefixOnly ready.correct (0 : Fin 2) unifierLeft e
+  obtain ⟨hl, hr⟩ := δ.contractEdgeForward_underlyingEquation inDomain.rayInjective
+    inDomain.objectiveLinks inDomain.correct (0 : Fin 2) unifierLeft e
   rw [edge_forward e] at hl hr
   refine ⟨hl.symm.trans ?_, hr.symm.trans ?_⟩
   · exact δ.contractEdgeForward_fromTerm_untouched (0 : Fin 2) unifierLeft rightLeaf
@@ -540,7 +540,7 @@ noncomputable def principalAfterFirst : Δ.PrincipalProblemSolution where
 
 /-- The second step: the remaining link, with `unifierRight`. -/
 noncomputable def secondStep : Δ.ContractionStep :=
-  ⟨firstStep.target_ready, e₁, unifierRight⟩
+  ⟨firstStep.target_inDomain, e₁, unifierRight⟩
 
 private theorem edgeCount_after : Δ.diagram.presentation.graph.edgeCount = 1 :=
   firstStep.target_edgeCount
@@ -553,7 +553,7 @@ theorem terminal_edgeCount : secondStep.target.diagram.presentation.graph.edgeCo
 /-! ## The run -/
 
 /-- The diagram as a stage, with its principal solution. -/
-noncomputable def stage : ContractionStage σ C := ⟨_, δ, ready, principal⟩
+noncomputable def stage : ContractionStage σ C := ⟨_, δ, inDomain, principal⟩
 
 noncomputable def firstMove : stage.Move := ⟨firstStep, principalAfterFirst⟩
 
@@ -602,8 +602,8 @@ theorem terminal_freeRays :
   let code := ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount
   refine ⟨code.encode root₁ 1, code.encode root₁ 4,
     fun h => absurd (code.injective h).2 (by decide), ?_, ?_⟩
-  · refine (Δ.contractEdgeForward_freeRayTerm firstStep.target_ready.rayInjective
-      firstStep.target_ready.prefixOnly firstStep.target_ready.correct e₁ unifierRight
+  · refine (Δ.contractEdgeForward_freeRayTerm firstStep.target_inDomain.rayInjective
+      firstStep.target_inDomain.objectiveLinks firstStep.target_inDomain.correct e₁ unifierRight
       (firstStep.freePortBijection.forward ⟨pLeft, left_free⟩)).symm.trans ?_
     rw [firstStep_freeRay_left]
     have h := Δ.contractEdgeForward_fromTerm_fused e₁ unifierRight root₁
@@ -615,8 +615,8 @@ theorem terminal_freeRays :
       (Δ.contractEdgeForward e₁ unifierRight) (.var root₁ 1)) = _
     rw [h]
     rfl
-  · refine (Δ.contractEdgeForward_freeRayTerm firstStep.target_ready.rayInjective
-      firstStep.target_ready.prefixOnly firstStep.target_ready.correct e₁ unifierRight
+  · refine (Δ.contractEdgeForward_freeRayTerm firstStep.target_inDomain.rayInjective
+      firstStep.target_inDomain.objectiveLinks firstStep.target_inDomain.correct e₁ unifierRight
       (firstStep.freePortBijection.forward ⟨pRight, right_free⟩)).symm.trans ?_
     rw [firstStep_freeRay_right]
     refine (Δ.contractEdgeForward_fromTerm_fused e₁ unifierRight leaf₁
@@ -694,13 +694,13 @@ actualisation is the one before it, up to mutual instances along the free-port
 bijection. -/
 theorem secondStep_thesisUpdate_actualisation :
     OutputEquivalentAlong
-      (Δ.thesisContractEdgeFreePortBijection secondStep.ready.rayInjective
-        secondStep.ready.prefixOnly secondStep.ready.correct e₁ unifierRight (fun _ => fresh)
+      (Δ.thesisContractEdgeFreePortBijection secondStep.inDomain.rayInjective
+        secondStep.inDomain.objectiveLinks secondStep.inDomain.correct e₁ unifierRight (fun _ => fresh)
         unshared)
       principalAfterFirst.actualisation
       (DiagramOver.PrincipalProblemSolution.ofNoEdges
-        (Δ.thesisContractEdge secondStep.ready.rayInjective secondStep.ready.prefixOnly
-          secondStep.ready.correct e₁ unifierRight (fun _ => fresh) unshared)
+        (Δ.thesisContractEdge secondStep.inDomain.rayInjective secondStep.inDomain.objectiveLinks
+          secondStep.inDomain.correct e₁ unifierRight (fun _ => fresh) unshared)
         terminal_edgeCount).actualisation :=
   Δ.thesisContractEdge_actualisation_instances _ _ _ e₁ unifierRight (fun _ => fresh) unshared
     principalAfterFirst _

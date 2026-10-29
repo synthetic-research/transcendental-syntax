@@ -39,7 +39,7 @@ in later modules:
   (`DiagramOver.principalProblemSolution_exists_certified`, in
   `BinaryUnifierCorrespondence`).
 - **Contraction** (ES2022's fusion, Def 2.22, nondeleting). On ray-injective,
-  objective, correct diagrams, a step preserves the actualisation
+  correct diagrams with objective links, a step preserves the actualisation
   (`DiagramOver.contractEdge_actualisation_instances`, in
   `ContractionActualisation`), and every sequence of steps that removes every
   edge reaches it, up to equivalence along the free-port bijection

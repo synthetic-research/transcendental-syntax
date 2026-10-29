@@ -11,10 +11,11 @@ Stage 8 of the bridge, and its public results: principal unifiers exist for ever
 solvable equation, every finite solvable family and every correct diagram, for
 any signature. So the main library's results that assume
 `SingleEquationMGUExists` hold here without it: a contraction step exists at every
-edge of a ready diagram, and every correct saturated class has a presentation,
-so the output of every class of the ray-injective execution is defined. The
-stages that prove them are `BinaryUnifierEncoding`, `BinaryUnifierDecoding`,
-`BinaryUnifierReflection` and `BinaryUnifierGrammar`.
+edge of a diagram in the contraction domain (`ContractionDomain`), and every
+correct saturated class has a presentation, so the output of every class of the
+ray-injective execution is defined. The stages that prove them are
+`BinaryUnifierEncoding`, `BinaryUnifierDecoding`, `BinaryUnifierReflection` and
+`BinaryUnifierGrammar`.
 
 The bridge modules are the only ones allowed to import `FiniteModel`, and no
 primary module may import them.
@@ -70,12 +71,12 @@ theorem ScopedEquation.singleMGUExists_fin_certified (n : Nat) :
     ScopedEquation.SingleEquationMGUExists σ (Fin n) :=
   ScopedEquation.singleMGUExists_fromCertifiedBinary (ScopeCode.forFin n)
 
-/-- A contraction step at any chosen edge of a correct, ray-injective,
-objective diagram: a step whose edge is the chosen one
+/-- A contraction step at any chosen edge of a correct, ray-injective diagram
+with objective links: a step whose edge is the chosen one
 (`DiagramOver.ContractionStep.exists_for_edge`), for any signature. -/
 theorem DiagramOver.ContractionStep.exists_for_edge_certified
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    (δ : DiagramOver Ψ A) (h : δ.ContractionReady)
+    (δ : DiagramOver Ψ A) (h : δ.ContractionDomain)
     (e : Fin δ.diagram.presentation.graph.edgeCount) :
     ∃ s : δ.ContractionStep, s.edge = e :=
   DiagramOver.ContractionStep.exists_for_edge δ h
@@ -89,8 +90,8 @@ theorem RayInjectiveCorrectSaturatedDiagram.presentation_nonempty_certified
     (d : RayInjectiveCorrectSaturatedDiagram Ψ A) : Nonempty d.Presentation :=
   d.presentation_nonempty ScopedEquation.singleMGUExists_fin_certified
 
-/-- **ES2022 Theorem 2.25, thesis §49.38**, on diagrams ready for contraction
-(ray-injective, with objective prefixes only, and correct, as `ContractionStage`
+/-- **ES2022 Theorem 2.25, thesis §49.38**, on diagrams in the contraction domain
+(ray-injective, with objective links, and correct, as `ContractionStage`
 requires) and with ES2022's nondeleting step, for any signature, with no
 separate MGU hypothesis (`ContractionStage.contraction_reaches_actualisation`). -/
 theorem ContractionStage.contraction_reaches_actualisation_certified

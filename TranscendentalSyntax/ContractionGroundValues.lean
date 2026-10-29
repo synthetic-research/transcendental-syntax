@@ -94,7 +94,7 @@ theorem DiagramOver.contractEdge_groundFree_value
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -153,7 +153,7 @@ constructor tree. The result is uniform in all initial free ports
 satisfying groundness, independently of both chosen MGUs. -/
 theorem DiagramOver.TwoStepContraction.ground_free_value
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
@@ -166,12 +166,12 @@ theorem DiagramOver.TwoStepContraction.ground_free_value
       (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
   let p₁ :=
     (δ.contractEdgeFreePortBijection
-      h.rayInjective h.prefixOnly h.correct e₀ w.first).forward p
+      h.rayInjective h.objectiveLinks h.correct e₀ w.first).forward p
   have h₁ := δ.contractEdge_groundFree_value
-    h.rayInjective h.prefixOnly h.correct e₀ w.first p hg
+    h.rayInjective h.objectiveLinks h.correct e₀ w.first p hg
   have h₂ := w.middle.contractEdge_groundFree_value
-    w.middle_ready.rayInjective w.middle_ready.prefixOnly
-    w.middle_ready.correct
+    w.middle_inDomain.rayInjective w.middle_inDomain.objectiveLinks
+    w.middle_inDomain.correct
     (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first) w.second
     p₁ h₁.1
   constructor
@@ -185,7 +185,7 @@ are arbitrary and may be different. No cross-scope MGU identification,
 output quotient or unproved renaming is used. -/
 theorem DiagramOver.TwoStepContraction.ground_actualisation_cross_order
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ : DiagramOver Ψ A} {h : δ.ContractionReady}
+    {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     (hne : e₁ ≠ e₀)
     (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)

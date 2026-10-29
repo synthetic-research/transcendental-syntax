@@ -96,7 +96,7 @@ regardless of order or selected principal MGU representatives. -/
 theorem actual_two_step_final_no_edges
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready
+    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain
       e₀ e₁ hne) :
     w.finalDiagram.diagram.presentation.graph.edgeCount = 0 := by
   have heq := w.final_edgeCount
@@ -110,7 +110,7 @@ hypothesis: there are literally no residual edge equations. -/
 noncomputable def actual_two_step_terminal_principal
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready
+    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain
       e₀ e₁ hne) :
     w.finalDiagram.PrincipalProblemSolution :=
   DiagramOver.PrincipalProblemSolution.ofNoEdges w.finalDiagram
@@ -124,7 +124,7 @@ terms in each final contracted constellation. -/
 theorem actual_two_step_terminal_actualisation_is_raw
     {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
     {hne : e₁ ≠ e₀}
-    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_ready
+    (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain
       e₀ e₁ hne)
     (q : {p : RayPort w.finalDiagram.diagram.presentation.graph //
       FreePort w.finalDiagram p}) :

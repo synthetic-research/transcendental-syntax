@@ -5,9 +5,10 @@ import TranscendentalSyntax.ContractionCorrectness
 /-!
 # Iterating contraction steps
 
-A contraction step keeps a diagram correct, ray-injective and objective, so
-another step can follow (`ContractionReady`). The objective prefix shape of
-the source rays is reflected through substitution instances.
+A contraction step keeps a diagram correct, ray-injective and with objective
+links (`ContractionDomain`), so a step can be taken again at any edge that is
+left, given its principal unifier. The objective prefix shape of the source
+rays is reflected through substitution instances.
 
 This module merges `Paper2022PrefixPreservation`, `ContractionIteration` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
@@ -89,14 +90,14 @@ theorem Term.selectedPrefix_of_subst
 /-- **The step stays in the objective fragment.** Each new edge end
 reflects the prefix shape of its substituted old ray through its vertex
 instance. -/
-theorem DiagramOver.contractEdge_prefixOnly
+theorem DiagramOver.contractEdge_objectiveLinks
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
-    (δ.contractEdge hi ho hc e₀ u).ObjectivePrefixOnly := by
+    (δ.contractEdge hi ho hc e₀ u).ObjectiveLinks := by
   intro e
   let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
   obtain ⟨pol, f, hf, left, right, hl, hr, hpl, hpr, ha, hb⟩ :=
@@ -135,30 +136,33 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
-/-- Mathematically sufficient *state predicate* for one more objective
-source fusion (given a selected edge and principal unifier). -/
-structure DiagramOver.ContractionReady (δ : DiagramOver Ψ A) : Prop where
+/-- The **domain of a contraction step** (`contractEdge`): the diagram is correct
+(ES2022 Def 2.23), ray-injective, and has objective links. A step also needs an
+edge and its principal unifier, which this predicate does not provide. The step
+stays in the domain (`ContractionDomain.contractEdge`), and a diagram with no
+edge left is in it too, with no step to take. -/
+structure DiagramOver.ContractionDomain (δ : DiagramOver Ψ A) : Prop where
   correct : δ.correct2022
   rayInjective : DiagramRayInjective δ
-  prefixOnly : δ.ObjectivePrefixOnly
+  objectiveLinks : δ.ObjectiveLinks
 
 /-- The exact nondeleting 2022 paper-source residual preserves all
 three assumptions of the source-level fusion construction.
 No new post-fusion proof obligation is supplied by the caller. -/
-theorem DiagramOver.ContractionReady.contractEdge
+theorem DiagramOver.ContractionDomain.contractEdge
     {δ : DiagramOver Ψ A}
-    (h : δ.ContractionReady)
+    (h : δ.ContractionDomain)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     (δ.contractEdge
-       h.rayInjective h.prefixOnly h.correct e₀ u).ContractionReady := by
+       h.rayInjective h.objectiveLinks h.correct e₀ u).ContractionDomain := by
   exact {
     correct := δ.contractEdge_correct2022
-      h.rayInjective h.prefixOnly h.correct e₀ u
+      h.rayInjective h.objectiveLinks h.correct e₀ u
     rayInjective := δ.contractEdge_rayInjective
-      h.rayInjective h.prefixOnly h.correct e₀ u
-    prefixOnly := δ.contractEdge_prefixOnly
-      h.rayInjective h.prefixOnly h.correct e₀ u
+      h.rayInjective h.objectiveLinks h.correct e₀ u
+    objectiveLinks := δ.contractEdge_objectiveLinks
+      h.rayInjective h.objectiveLinks h.correct e₀ u
   }
 
 /-- Exact indexed-EDGE count of the canonical residual is one fewer,
@@ -166,7 +170,7 @@ including when different edges encode duplicate underlying equations.
 This is NOT the paper's ambiguous cardinality of the *set* P(δ). -/
 theorem DiagramOver.contractEdge_edgeCount
     (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
@@ -187,7 +191,7 @@ measure for *conditional* iterated reduction, not a proof of the
 paper's printed set-cardinality iteration statement. -/
 theorem DiagramOver.contractEdge_edgeCount_lt
     (δ : DiagramOver Ψ A)
-    (hi : DiagramRayInjective δ) (ho : δ.ObjectivePrefixOnly)
+    (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :

@@ -145,8 +145,8 @@ a valid indexed ray of the source. The old-to-new ray PORT decoder
 prevents a surviving link from accidentally consuming that ray.
 
 The statements here are about the real quotient-level nondeleting
-2022 Φ+φ diagram constructed in #48 (correct in #49 and fusion-ready
-in #50), not the intermediate occurrence-expanded diagram.
+2022 Φ+φ diagram constructed in #48 (correct in #49, and back in the
+contraction domain in #50), not the intermediate occurrence-expanded diagram.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -159,7 +159,7 @@ terms or stars is used. -/
 theorem DiagramOver.contractEdge_endPort_decodes
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -192,7 +192,7 @@ incident at that old free occurrence, a contradiction. -/
 theorem DiagramOver.contractEdge_free_of_decodes
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -237,7 +237,7 @@ constellation has infinitely many old templates. -/
 theorem DiagramOver.contractEdge_fusedVertexLabel
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
@@ -263,7 +263,7 @@ actualisation (thesis §49.37) is `contractEdge_actualisation_instances`. -/
 theorem DiagramOver.contractEdge_fusedFreeRay_is_free
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -341,7 +341,7 @@ solutions before and after the step. -/
 theorem DiagramOver.contractEdge_untouchedFreeRay_is_free
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -426,7 +426,7 @@ give `contractEdgeFreePortBijection`. -/
 theorem DiagramOver.contractEdge_original_free_rays_survive
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -488,7 +488,7 @@ used to construct the genuine residual diagram. -/
 theorem DiagramOver.contractEdge_newFree_decodes_oldFree
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
@@ -565,7 +565,7 @@ ray VALUES by preserving each distinct finite port identity. -/
 noncomputable def DiagramOver.contractEdgeFreePortBijection
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (ho : δ.ObjectivePrefixOnly)
+    (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
     (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
