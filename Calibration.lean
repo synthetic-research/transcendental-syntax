@@ -2,6 +2,7 @@ import Calibration.AdjunctionCounterexample
 import Calibration.AdjunctionExample
 import Calibration.AlphaCounterexamples
 import Calibration.AssociativityCounterexample
+import Calibration.BehaviourNormalisationCounterexample
 import Calibration.BehavioursClassesExamples
 import Calibration.BehavioursExamples
 import Calibration.ConfluenceCounterexample
