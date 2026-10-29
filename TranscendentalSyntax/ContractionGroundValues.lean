@@ -96,22 +96,22 @@ theorem DiagramOver.contractEdge_groundFree_value
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (p : {p : RayPort δ.graph // FreePort δ p})
     (hg : ScopedTerm.Ground (δ.freeRayTerm p)) :
     let Δ := δ.contractEdge hi ho hc e₀ u
     let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     ScopedTerm.Ground (Δ.freeRayTerm q) ∧
     (Δ.freeRayTerm q).toSource
-        (ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount) =
+        (ScopeCode.forFin Δ.graph.vertexCount) =
       (δ.freeRayTerm p).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+        (ScopeCode.forFin δ.graph.vertexCount) := by
   classical
   let Δ := δ.contractEdge hi ho hc e₀ u
   let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
-  let oldCode := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
-  let newCode := ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount
+  let oldCode := ScopeCode.forFin δ.graph.vertexCount
+  let newCode := ScopeCode.forFin Δ.graph.vertexCount
   rcases δ.contractEdge_forward_freeRayTerm hi ho hc e₀ u p with
     ⟨hv, heq⟩ | ⟨hv, heq⟩
   · have hsub : ScopedTerm.subst u.substitution (δ.freeRayTerm p) =
@@ -154,16 +154,16 @@ satisfying groundness, independently of both chosen MGUs. -/
 theorem DiagramOver.TwoStepContraction.ground_free_value
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (p : {p : RayPort δ.graph // FreePort δ p})
     (hg : ScopedTerm.Ground (δ.freeRayTerm p)) :
     ScopedTerm.Ground (w.finalDiagram.freeRayTerm (w.freePortBijection.forward p)) ∧
     (w.finalDiagram.freeRayTerm (w.freePortBijection.forward p)).toSource
-      (ScopeCode.forFin w.finalDiagram.diagram.presentation.graph.vertexCount) =
+      (ScopeCode.forFin w.finalDiagram.graph.vertexCount) =
     (δ.freeRayTerm p).toSource
-      (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+      (ScopeCode.forFin δ.graph.vertexCount) := by
   let p₁ :=
     (δ.contractEdgeFreePortBijection
       h.rayInjective h.objectiveLinks h.correct e₀ w.first).forward p
@@ -186,27 +186,27 @@ output quotient or unproved renaming is used. -/
 theorem DiagramOver.TwoStepContraction.ground_actualisation_cross_order
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     (hne : e₁ ≠ e₀)
     (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
     (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm)
     (r₀₁ : w₀₁.finalDiagram.PrincipalProblemSolution)
     (r₁₀ : w₁₀.finalDiagram.PrincipalProblemSolution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (p : {p : RayPort δ.graph // FreePort δ p})
     (hg : ScopedTerm.Ground (δ.freeRayTerm p)) :
     (r₀₁.actualisation (w₀₁.freePortBijection.forward p)).toSource
-      (ScopeCode.forFin w₀₁.finalDiagram.diagram.presentation.graph.vertexCount) =
+      (ScopeCode.forFin w₀₁.finalDiagram.graph.vertexCount) =
     (r₁₀.actualisation (w₁₀.freePortBijection.forward p)).toSource
-      (ScopeCode.forFin w₁₀.finalDiagram.diagram.presentation.graph.vertexCount) := by
+      (ScopeCode.forFin w₁₀.finalDiagram.graph.vertexCount) := by
   obtain ⟨hg₀₁, h₀₁⟩ := w₀₁.ground_free_value p hg
   obtain ⟨hg₁₀, h₁₀⟩ := w₁₀.ground_free_value p hg
   change
     (ScopedTerm.subst r₀₁.substitution
       (w₀₁.finalDiagram.freeRayTerm (w₀₁.freePortBijection.forward p))).toSource
-        (ScopeCode.forFin w₀₁.finalDiagram.diagram.presentation.graph.vertexCount) =
+        (ScopeCode.forFin w₀₁.finalDiagram.graph.vertexCount) =
     (ScopedTerm.subst r₁₀.substitution
       (w₁₀.finalDiagram.freeRayTerm (w₁₀.freePortBijection.forward p))).toSource
-        (ScopeCode.forFin w₁₀.finalDiagram.diagram.presentation.graph.vertexCount)
+        (ScopeCode.forFin w₁₀.finalDiagram.graph.vertexCount)
   rw [ScopedTerm.subst_ground r₀₁.substitution _ hg₀₁,
     ScopedTerm.subst_ground r₁₀.substitution _ hg₁₀]
   exact h₀₁.trans h₁₀.symm

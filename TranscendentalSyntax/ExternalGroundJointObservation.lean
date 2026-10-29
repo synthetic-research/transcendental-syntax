@@ -42,9 +42,9 @@ def DiagramOver.PrincipalProblemSolution.ExternalJointRealisable
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
     {W : Type}
-    (target : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
+    (target : {p : RayPort δ.graph // FreePort δ p} →
       ScopedTerm σ W) : Prop :=
-  ∃ η : Fin δ.diagram.presentation.graph.vertexCount →
+  ∃ η : Fin δ.graph.vertexCount →
       Nat → ScopedTerm σ W,
     ∀ p, ScopedTerm.substAcross η (u.actualisation p) = target p
 
@@ -55,7 +55,7 @@ theorem DiagramOver.PrincipalProblemSolution.externalJointRealisable_iff
     {δ : DiagramOver Ψ A}
     (u v : δ.PrincipalProblemSolution)
     {W : Type}
-    (target : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
+    (target : {p : RayPort δ.graph // FreePort δ p} →
       ScopedTerm σ W) :
     u.ExternalJointRealisable target ↔
       v.ExternalJointRealisable target :=
@@ -67,8 +67,8 @@ theorem DiagramOver.PrincipalProblemSolution.externalJoint_self_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
-    (target : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
-      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (target : {p : RayPort δ.graph // FreePort δ p} →
+      ScopedTerm σ (Fin δ.graph.vertexCount)) :
     u.ExternalJointRealisable target ↔ u.JointRealisable target := by
   constructor
   · rintro ⟨η, hη⟩
@@ -112,7 +112,7 @@ index, not a source-template ray key or a set-valued output. -/
 abbrev DiagramOver.GroundFreePort
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A) :=
-  {p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} //
+  {p : {p : RayPort δ.graph // FreePort δ p} //
     ScopedTerm.Ground (δ.freeRayTerm p)}
 
 /-- The canonical fully coloured ground output, expressed in a
@@ -124,7 +124,7 @@ noncomputable def DiagramOver.originalGroundTarget
     (p : δ.GroundFreePort) : ScopedTerm σ Unit :=
   ScopedTerm.fromTerm ()
     ((δ.freeRayTerm p.val).toSource
-      (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
+      (ScopeCode.forFin δ.graph.vertexCount))
 
 /-- A contextual observation of the genuinely two-step contracted
 diagram, restricted to original ground free-ray occurrences.
@@ -136,12 +136,12 @@ two-step source free-port bijection. -/
 def DiagramOver.TwoStepContraction.ExternalGroundJointRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
     (r : w.finalDiagram.PrincipalProblemSolution)
     (target : δ.GroundFreePort → ScopedTerm σ Unit) : Prop :=
-  ∃ η : Fin w.finalDiagram.diagram.presentation.graph.vertexCount →
+  ∃ η : Fin w.finalDiagram.graph.vertexCount →
       Nat → ScopedTerm σ Unit,
     ∀ p : δ.GroundFreePort,
       ScopedTerm.substAcross η
@@ -154,11 +154,11 @@ rather than identifying the old and new variable supplies. -/
 theorem DiagramOver.TwoStepContraction.externalGround_forced
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
     (r : w.finalDiagram.PrincipalProblemSolution)
-    (η : Fin w.finalDiagram.diagram.presentation.graph.vertexCount →
+    (η : Fin w.finalDiagram.graph.vertexCount →
        Nat → ScopedTerm σ Unit)
     (p : δ.GroundFreePort) :
     ScopedTerm.substAcross η
@@ -185,19 +185,19 @@ theorem DiagramOver.TwoStepContraction.externalGround_forced
         ScopedTerm.fromTerm ()
           ((r.actualisation (w.freePortBijection.forward p.val)).toSource
             (ScopeCode.forFin
-              w.finalDiagram.diagram.presentation.graph.vertexCount)) :=
+              w.finalDiagram.graph.vertexCount)) :=
       ScopedTerm.ground_substAcross_external_reify _ η _ hrground
     _ = ScopedTerm.fromTerm ()
           ((w.finalDiagram.freeRayTerm
             (w.freePortBijection.forward p.val)).toSource
             (ScopeCode.forFin
-              w.finalDiagram.diagram.presentation.graph.vertexCount)) := by
+              w.finalDiagram.graph.vertexCount)) := by
           change ScopedTerm.fromTerm ()
               ((ScopedTerm.subst r.substitution
                 (w.finalDiagram.freeRayTerm
                   (w.freePortBijection.forward p.val))).toSource
                 (ScopeCode.forFin
-                  w.finalDiagram.diagram.presentation.graph.vertexCount)) =
+                  w.finalDiagram.graph.vertexCount)) =
             _
           rw [hsub]
     _ = δ.originalGroundTarget p := congrArg (ScopedTerm.fromTerm ()) hvalue
@@ -208,7 +208,7 @@ principal solution (`externalGround_forced`). -/
 theorem DiagramOver.TwoStepContraction.externalGround_iff_original
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
     (r : w.finalDiagram.PrincipalProblemSolution)
@@ -235,7 +235,7 @@ ray. Rays with variables are compared by the step theorem
 theorem DiagramOver.TwoStepContraction.externalGround_crossOrder_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     (hne : e₁ ≠ e₀)
     (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
     (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm)

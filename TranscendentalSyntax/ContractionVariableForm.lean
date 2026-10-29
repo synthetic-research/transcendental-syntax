@@ -203,12 +203,12 @@ renaming" in the proof of ES2022 Lemma 3.13, with renaming in the sense of
 Notation 2.4 (variables to variables, not necessarily injectively). -/
 theorem DiagramOver.variableValued_of_exactEdge {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (hexact : Term.underlying (δ.diagram.presentation.map.edge e).left.value =
       Term.underlying (δ.diagram.presentation.map.edge e).right.value)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
     ScopedTerm.VariableValued u.substitution := by
-  refine u.variableValued_of_skeleton (δ.diagram.presentation.graph.source e) ?_
+  refine u.variableValued_of_skeleton (δ.graph.source e) ?_
   change ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm _ _) =
     ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm _ _)
   rw [hexact]
@@ -223,10 +223,10 @@ whose principal unifier is variable-valued, whether it is at an end of the
 contracted edge or untouched. -/
 theorem DiagramOver.contractEdge_forward_variableForm (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks) (hc : δ.correct2022)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e))
     (hv : ScopedTerm.VariableValued u.substitution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (p : {p : RayPort δ.graph // FreePort δ p})
     (hp : ScopedTerm.VariableForm (δ.freeRayTerm p)) :
     ScopedTerm.VariableForm ((δ.contractEdge hi ho hc e u).freeRayTerm
       ((δ.contractEdgeFreePortBijection hi ho hc e u).forward p)) := by
@@ -242,10 +242,10 @@ theorem DiagramOver.contractEdge_forward_variableForm (δ : DiagramOver Ψ A)
 principal unifier is variable-valued. -/
 theorem DiagramOver.contractEdge_forward_variableSkeleton (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks) (hc : δ.correct2022)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e))
     (hv : ScopedTerm.VariableValued u.substitution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     ScopedTerm.VariableSkeleton ((δ.contractEdge hi ho hc e u).freeRayTerm
       ((δ.contractEdgeFreePortBijection hi ho hc e u).forward p)) =
       ScopedTerm.VariableSkeleton (δ.freeRayTerm p) := by
@@ -276,9 +276,9 @@ private theorem ScopedTerm.variableSkeleton_substAcross {V W : Type}
 /-- With a variable-valued unifier, the step's forward map sends variables to
 variables. -/
 private theorem DiagramOver.contractEdgeForward_variableForm (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (hv : ScopedTerm.VariableValued u.substitution) (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (hv : ScopedTerm.VariableValued u.substitution) (v : Fin δ.graph.vertexCount)
     (x : Nat) : ScopedTerm.VariableForm (δ.contractEdgeForward e₀ u v x) := by
   unfold DiagramOver.contractEdgeForward
   split
@@ -290,16 +290,16 @@ private theorem DiagramOver.contractEdgeForward_variableForm (δ : DiagramOver �
 step whose principal unifier is variable-valued. -/
 theorem DiagramOver.contractEdge_underlyingEquation_variableSkeleton (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks) (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hv : ScopedTerm.VariableValued u.substitution)
-    (e : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edgeCount) :
+    (e : Fin (δ.graph.canonicalContractionFinIndex e₀).edgeCount) :
     ScopedTerm.VariableSkeleton ((δ.contractEdge hi ho hc e₀ u).underlyingEquation e).lhs =
         ScopedTerm.VariableSkeleton (δ.underlyingEquation
-          ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward e).val).lhs ∧
+          ((δ.graph.canonicalContractionFinIndex e₀).edge.forward e).val).lhs ∧
       ScopedTerm.VariableSkeleton ((δ.contractEdge hi ho hc e₀ u).underlyingEquation e).rhs =
         ScopedTerm.VariableSkeleton (δ.underlyingEquation
-          ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward e).val).rhs := by
+          ((δ.graph.canonicalContractionFinIndex e₀).edge.forward e).val).rhs := by
   obtain ⟨hl, hr⟩ := δ.contractEdgeForward_underlyingEquation hi ho hc e₀ u e
   have hF := δ.contractEdgeForward_variableForm e₀ u hv
   exact ⟨(congrArg ScopedTerm.VariableSkeleton hl).symm.trans
@@ -313,21 +313,21 @@ theorem DiagramOver.contractEdge_underlyingEquation_variableSkeleton (δ : Diagr
 edge's two sides have the same skeleton: the first step keeps that skeleton. -/
 theorem DiagramOver.TwoStepContraction.second_variableValued
     {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} {hne : e₁ ≠ e₀}
+    {e₀ e₁ : Fin δ.graph.edgeCount} {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
     (h₀ : ScopedTerm.VariableValued w.first.substitution)
     (hs : ScopedTerm.VariableSkeleton (δ.underlyingEquation e₁).lhs =
       ScopedTerm.VariableSkeleton (δ.underlyingEquation e₁).rhs) :
     ScopedTerm.VariableValued w.second.substitution := by
-  have hfwd : ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.forward
+  have hfwd : ((δ.graph.canonicalContractionFinIndex e₀).edge.forward
       (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)).val = e₁ := by
     unfold DiagramOver.contractEdgeSurvivorEdge
-    rw [(δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).edge.rightInv]
+    rw [(δ.graph.canonicalContractionFinIndex e₀).edge.rightInv]
   obtain ⟨hl, hr⟩ := δ.contractEdge_underlyingEquation_variableSkeleton h.rayInjective
     h.objectiveLinks h.correct e₀ w.first h₀ (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first)
   rw [hfwd] at hl hr
   exact w.second.variableValued_of_skeleton
-    ((δ.contractEdge h.rayInjective h.objectiveLinks h.correct e₀ w.first).diagram.presentation.graph.source
+    ((δ.contractEdge h.rayInjective h.objectiveLinks h.correct e₀ w.first).graph.source
       (δ.contractEdgeSurvivorEdge h e₀ e₁ hne w.first))
     (hl.trans (hs.trans hr.symm))
 
@@ -335,11 +335,11 @@ theorem DiagramOver.TwoStepContraction.second_variableValued
 stays a bare variable. -/
 theorem DiagramOver.TwoStepContraction.variableForm_after_two_steps
     {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} {hne : e₁ ≠ e₀}
+    {e₀ e₁ : Fin δ.graph.edgeCount} {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
     (h₀ : ScopedTerm.VariableValued w.first.substitution)
     (h₁ : ScopedTerm.VariableValued w.second.substitution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (p : {p : RayPort δ.graph // FreePort δ p})
     (hp : ScopedTerm.VariableForm (δ.freeRayTerm p)) :
     ScopedTerm.VariableForm (w.finalDiagram.freeRayTerm (w.freePortBijection.forward p)) :=
   w.middle.contractEdge_forward_variableForm w.middle_inDomain.rayInjective
@@ -352,11 +352,11 @@ theorem DiagramOver.TwoStepContraction.variableForm_after_two_steps
 ray is unchanged. -/
 theorem DiagramOver.TwoStepContraction.variableSkeleton_after_two_steps
     {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} {hne : e₁ ≠ e₀}
+    {e₀ e₁ : Fin δ.graph.edgeCount} {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction h e₀ e₁ hne)
     (h₀ : ScopedTerm.VariableValued w.first.substitution)
     (h₁ : ScopedTerm.VariableValued w.second.substitution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     ScopedTerm.VariableSkeleton (w.finalDiagram.freeRayTerm (w.freePortBijection.forward p)) =
       ScopedTerm.VariableSkeleton (δ.freeRayTerm p) :=
   (w.middle.contractEdge_forward_variableSkeleton w.middle_inDomain.rayInjective
@@ -371,14 +371,14 @@ conditional statement about skeletons: it forgets which variables the free rays
 share, so it is not output equivalence. -/
 theorem DiagramOver.TwoStepContraction.variableSkeleton_crossOrder
     {δ : DiagramOver Ψ A} {h : δ.ContractionDomain}
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} (hne : e₁ ≠ e₀)
+    {e₀ e₁ : Fin δ.graph.edgeCount} (hne : e₁ ≠ e₀)
     (w₀₁ : δ.TwoStepContraction h e₀ e₁ hne)
     (w₁₀ : δ.TwoStepContraction h e₁ e₀ hne.symm)
     (h₀ : ScopedTerm.VariableValued w₀₁.first.substitution)
     (h₁ : ScopedTerm.VariableValued w₀₁.second.substitution)
     (k₀ : ScopedTerm.VariableValued w₁₀.first.substitution)
     (k₁ : ScopedTerm.VariableValued w₁₀.second.substitution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     ScopedTerm.VariableSkeleton
         (w₀₁.finalDiagram.freeRayTerm (w₀₁.freePortBijection.forward p)) =
       ScopedTerm.VariableSkeleton
@@ -396,16 +396,16 @@ def DiagramOver.SkeletonBalanced (δ : DiagramOver Ψ A) : Prop :=
 
 /-- On a balanced diagram every principal unifier is variable-valued. -/
 theorem DiagramOver.SkeletonBalanced.variableValued {δ : DiagramOver Ψ A}
-    (h : δ.SkeletonBalanced) (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (h : δ.SkeletonBalanced) (e : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
     ScopedTerm.VariableValued u.substitution :=
-  u.variableValued_of_skeleton (δ.diagram.presentation.graph.source e) (h e)
+  u.variableValued_of_skeleton (δ.graph.source e) (h e)
 
 /-- **A contraction step keeps a diagram balanced**: its unifier is
 variable-valued, so every surviving equation keeps its skeletons. -/
 theorem DiagramOver.SkeletonBalanced.contractEdge {δ : DiagramOver Ψ A}
     (h : δ.SkeletonBalanced) (hi : DiagramRayInjective δ) (ho : δ.ObjectiveLinks)
-    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (hc : δ.correct2022) (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     (δ.contractEdge hi ho hc e₀ u).SkeletonBalanced := fun e => by
   obtain ⟨hl, hr⟩ := δ.contractEdge_underlyingEquation_variableSkeleton hi ho hc e₀ u

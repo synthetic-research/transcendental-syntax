@@ -164,7 +164,7 @@ theorem inDomain : δ.ContractionDomain :=
 /-- **No edge satisfies the premise.** Each edge leaves the third occurrence
 untouched, with the same template. -/
 theorem no_unshared_step :
-    ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+    ∀ e : Fin δ.graph.edgeCount,
       ¬ δ.ContractedTemplatesUnshared e := by
   intro e h
   rcases allEdges e with he | he
@@ -182,11 +182,11 @@ theorem fresh : δ.raw 1 = none := rfl
 is contracted, with whatever fused star and fresh index, the untouched
 occurrence's label names no star of the updated constellation. -/
 theorem every_thesis_step_strands
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (fused : RawStar σ) {iw : Nat} (hfresh : δ.raw iw = none) :
-    ∃ (v : Fin δ.diagram.presentation.graph.vertexCount)
-      (hvs : v ≠ δ.diagram.presentation.graph.source e)
-      (hvt : v ≠ δ.diagram.presentation.graph.target e),
+    ∃ (v : Fin δ.graph.vertexCount)
+      (hvs : v ≠ δ.graph.source e)
+      (hvt : v ≠ δ.graph.target e),
       ¬ Occurs (δ.thesisContractionConstellation e fused iw)
         (δ.thesisContractionVertexLabel e iw (.inl ⟨v, hvs, hvt⟩)) := by
   rcases allEdges e with he | he

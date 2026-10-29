@@ -106,11 +106,11 @@ theorem ScopedEquation.satisfied_swap
 def DiagramOver.underlyingEquation {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
-    ScopedEquation σ (Fin δ.diagram.presentation.graph.vertexCount) :=
-  { lhs := ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+    (e : Fin δ.graph.edgeCount) :
+    ScopedEquation σ (Fin δ.graph.vertexCount) :=
+  { lhs := ScopedTerm.fromTerm (δ.graph.source e)
       (Term.underlying ((δ.diagram.presentation.map.edge e).left.value))
-    rhs := ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+    rhs := ScopedTerm.fromTerm (δ.graph.target e)
       (Term.underlying ((δ.diagram.presentation.map.edge e).right.value)) }
 
 /-- An indexed family of equations is solvable when one substitution
@@ -136,7 +136,7 @@ def DiagramOver.equationsSolvable {σ : Signature}
 theorem equationsSolvable_of_no_edges {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (hzero : δ.diagram.presentation.graph.edgeCount = 0) :
+    (hzero : δ.graph.edgeCount = 0) :
     δ.equationsSolvable := by
   refine ⟨fun v x => ScopedTerm.var v x, ?_⟩
   intro e

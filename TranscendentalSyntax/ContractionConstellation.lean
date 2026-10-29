@@ -56,8 +56,8 @@ its full original source template under the +1 reindexing. -/
 def DiagramOver.shiftedContractionVertexLabel
     {Ψ : Constellation σ}
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    δ.diagram.presentation.graph.ContractedVertices e₀ → Nat
+    (e₀ : Fin δ.graph.edgeCount) :
+    δ.graph.ContractedVertices e₀ → Nat
   | .inr _ => 0
   | .inl v => δ.diagram.presentation.map.vertex v.val + 1
 
@@ -68,9 +68,9 @@ template. A substituted fused star is still an input parameter. -/
 theorem DiagramOver.shiftedContractionVertexLabel_defined
     {Ψ : Constellation σ}
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (fused : RawStar σ)
-    (v : δ.diagram.presentation.graph.ContractedVertices e₀) :
+    (v : δ.graph.ContractedVertices e₀) :
     Occurs (sourceIndicesWithFusedStar δ.raw fused)
       (δ.shiftedContractionVertexLabel e₀ v) := by
   cases v with
@@ -87,8 +87,8 @@ the same total candidate source-vertex labels. -/
 theorem DiagramOver.shiftedFinContractionVertexDefined
     {Ψ : Constellation σ}
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (fused : RawStar σ) :
     ∀ v : Fin indices.vertexCount,
       Occurs (sourceIndicesWithFusedStar δ.raw fused)

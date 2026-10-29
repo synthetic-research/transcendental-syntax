@@ -497,8 +497,8 @@ theorem DiagramOverIsomorphism.scopedRayTerm
     (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
-    {v : Fin δ.diagram.presentation.graph.vertexCount}
-    {w : Fin ε.diagram.presentation.graph.vertexCount}
+    {v : Fin δ.graph.vertexCount}
+    {w : Fin ε.graph.vertexCount}
     {i j : Nat}
     (r : IndexedRay δ.raw i)
     (s : IndexedRay ε.raw j)
@@ -540,7 +540,7 @@ theorem DiagramOverIsomorphism.equation_correspondence
     (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     let q := ScopedEquation.mapScope h.vertex.forward
       (ScopedEquation.renameLocal
         (fun v => ρ (δ.diagram.presentation.map.vertex v))
@@ -637,15 +637,15 @@ theorem DiagramOverIsomorphism.equationsSolvable_iff
     (h : DiagramOverIsomorphism δ ε) :
     δ.equationsSolvable ↔ ε.equationsSolvable := by
   obtain ⟨ρ, hraw⟩ := diagramOver_raw_renaming δ ε
-  let ν : Fin δ.diagram.presentation.graph.vertexCount →
+  let ν : Fin δ.graph.vertexCount →
       VariablePermutation :=
     fun v => ρ (δ.diagram.presentation.map.vertex v)
-  let P := fun e : Fin δ.diagram.presentation.graph.edgeCount =>
+  let P := fun e : Fin δ.graph.edgeCount =>
     δ.underlyingEquation e
-  let Q := fun e : Fin δ.diagram.presentation.graph.edgeCount =>
+  let Q := fun e : Fin δ.graph.edgeCount =>
     ScopedEquation.mapScope h.vertex.forward
       (ScopedEquation.renameLocal ν (P e))
-  let R := fun e : Fin δ.diagram.presentation.graph.edgeCount =>
+  let R := fun e : Fin δ.graph.edgeCount =>
     ε.underlyingEquation (h.edge.forward e)
   have hcor : ∀ e, Q e = R e ∨
       Q e = ⟨(R e).rhs, (R e).lhs⟩ := by

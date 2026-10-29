@@ -37,16 +37,16 @@ theorem DiagramOver.PrincipalProblemSolution.realisable_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u v : δ.PrincipalProblemSolution) {κ W : Type}
-    (k : κ → {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (k : κ → {p : RayPort δ.graph // FreePort δ p})
     (target : κ → ScopedTerm σ W) :
-    (∃ η : Fin δ.diagram.presentation.graph.vertexCount → Nat → ScopedTerm σ W,
+    (∃ η : Fin δ.graph.vertexCount → Nat → ScopedTerm σ W,
         ∀ j, ScopedTerm.substAcross η (u.actualisation (k j)) = target j) ↔
-      ∃ η : Fin δ.diagram.presentation.graph.vertexCount → Nat → ScopedTerm σ W,
+      ∃ η : Fin δ.graph.vertexCount → Nat → ScopedTerm σ W,
         ∀ j, ScopedTerm.substAcross η (v.actualisation (k j)) = target j := by
   suffices transfer : ∀ u v : δ.PrincipalProblemSolution,
-      (∃ η : Fin δ.diagram.presentation.graph.vertexCount → Nat → ScopedTerm σ W,
+      (∃ η : Fin δ.graph.vertexCount → Nat → ScopedTerm σ W,
         ∀ j, ScopedTerm.substAcross η (u.actualisation (k j)) = target j) →
-      ∃ η : Fin δ.diagram.presentation.graph.vertexCount → Nat → ScopedTerm σ W,
+      ∃ η : Fin δ.graph.vertexCount → Nat → ScopedTerm σ W,
         ∀ j, ScopedTerm.substAcross η (v.actualisation (k j)) = target j from
     ⟨transfer u v, transfer v u⟩
   rintro u v ⟨η, hη⟩
@@ -61,10 +61,10 @@ def DiagramOver.PrincipalProblemSolution.JointRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
-    (goal : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
-      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) : Prop :=
-  ∃ θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
+    (goal : {p : RayPort δ.graph // FreePort δ p} →
+      ScopedTerm σ (Fin δ.graph.vertexCount)) : Prop :=
+  ∃ θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount),
     ∀ p, ScopedTerm.subst θ (u.actualisation p) = goal p
 
 /-- Whether a family of targets is jointly realisable does not depend on the
@@ -73,8 +73,8 @@ theorem DiagramOver.PrincipalProblemSolution.jointRealisable_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u v : δ.PrincipalProblemSolution)
-    (goal : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
-      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (goal : {p : RayPort δ.graph // FreePort δ p} →
+      ScopedTerm σ (Fin δ.graph.vertexCount)) :
     u.JointRealisable goal ↔ v.JointRealisable goal := by
   have h := u.realisable_iff v (fun p => p) goal
   simp only [ScopedTerm.substAcross_sameScope] at h
@@ -85,11 +85,11 @@ def DiagramOver.PrincipalProblemSolution.PairRealisable
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
-    (p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (a b : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (p q : {p : RayPort δ.graph // FreePort δ p})
+    (a b : ScopedTerm σ (Fin δ.graph.vertexCount)) :
     Prop :=
-  ∃ θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
+  ∃ θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount),
     ScopedTerm.subst θ (u.actualisation p) = a ∧
     ScopedTerm.subst θ (u.actualisation q) = b
 
@@ -99,8 +99,8 @@ theorem DiagramOver.PrincipalProblemSolution.pairRealisable_iff
     {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     {δ : DiagramOver Ψ A}
     (u v : δ.PrincipalProblemSolution)
-    (p q : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (a b : ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (p q : {p : RayPort δ.graph // FreePort δ p})
+    (a b : ScopedTerm σ (Fin δ.graph.vertexCount)) :
     u.PairRealisable p q a b ↔ v.PairRealisable p q a b := by
   have h := u.realisable_iff v (fun c => cond c q p) (fun c => cond c b a)
   simp only [Bool.forall_bool, Bool.cond_false, Bool.cond_true,

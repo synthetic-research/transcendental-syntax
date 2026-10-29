@@ -732,7 +732,7 @@ private theorem unselected_ray {b : Bool} {i : Nat} (r : IndexedRay (U b) i)
     first | exact ⟨rfl, rfl⟩ | exact absurd (dual_cr _ _).1 h | exact absurd (dual_t _ _).1 h
 
 /-- **A port of the path's diagram is free exactly when it is the root.** -/
-theorem freePort_iff (b : Bool) (p : RayPort (pathDiagram b).diagram.presentation.graph) :
+theorem freePort_iff (b : Bool) (p : RayPort (pathDiagram b).graph) :
     FreePort (pathDiagram b) p ↔ p.vertex = v8 b ∧ p.position = 1 := by
   constructor
   · intro hp
@@ -752,13 +752,13 @@ theorem freePort_iff (b : Bool) (p : RayPort (pathDiagram b).diagram.presentatio
 
 /-- The free port, the root. -/
 noncomputable def portRoot (b : Bool) :
-    {p : RayPort (pathDiagram b).diagram.presentation.graph // FreePort (pathDiagram b) p} :=
+    {p : RayPort (pathDiagram b).graph // FreePort (pathDiagram b) p} :=
   ⟨⟨v8 b, 1⟩, (freePort_iff b _).mpr ⟨rfl, rfl⟩⟩
 
 /-- The one free port. -/
 noncomputable def rootOrder (b : Bool) :
     IndexBijection (Fin 1)
-      {p : RayPort (pathDiagram b).diagram.presentation.graph // FreePort (pathDiagram b) p} where
+      {p : RayPort (pathDiagram b).graph // FreePort (pathDiagram b) p} where
   forward _ := portRoot b
   backward _ := 0
   leftInv j := Fin.ext (by have := j.isLt; omega)

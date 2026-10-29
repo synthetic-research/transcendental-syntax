@@ -63,19 +63,19 @@ is replaced by `fused`, and `iw` is not used. For a non-loop the thesis takes
 `iw` fresh (`δ.raw iw = none`). -/
 def DiagramOver.thesisContractionConstellation
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (fused : RawStar σ) (iw : Nat) : RawConstellation σ :=
   fun k =>
-    if δ.diagram.presentation.graph.source e₀ =
-        δ.diagram.presentation.graph.target e₀ then
+    if δ.graph.source e₀ =
+        δ.graph.target e₀ then
       if k = δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.source e₀) then some fused
+          (δ.graph.source e₀) then some fused
       else δ.raw k
     else if k = iw then some fused
     else if k = δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.source e₀) ∨
+          (δ.graph.source e₀) ∨
         k = δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.target e₀) then none
+          (δ.graph.target e₀) then none
     else δ.raw k
 
 /-- The thesis's labels after the step (§49.33). The merged vertex gets `iw`
@@ -83,12 +83,12 @@ for a non-loop and keeps its template for a self-loop; every other vertex
 keeps its label. -/
 def DiagramOver.thesisContractionVertexLabel
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) (iw : Nat) :
-    δ.diagram.presentation.graph.ContractedVertices e₀ → Nat
+    (e₀ : Fin δ.graph.edgeCount) (iw : Nat) :
+    δ.graph.ContractedVertices e₀ → Nat
   | .inr _ =>
-      if δ.diagram.presentation.graph.source e₀ =
-          δ.diagram.presentation.graph.target e₀ then
-        δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e₀)
+      if δ.graph.source e₀ =
+          δ.graph.target e₀ then
+        δ.diagram.presentation.map.vertex (δ.graph.source e₀)
       else iw
   | .inl v => δ.diagram.presentation.map.vertex v.val
 
@@ -103,16 +103,16 @@ is the positional renumbering, and the agreement of the step's star with the
 printed formula is that definition, not an independent proof. -/
 noncomputable def DiagramOver.thesisLoopStar
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
     δ.LoopFusedPositions e₀ hloop → Term σ :=
   fun k => (ScopedTerm.subst θ
-    (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e₀)
+    (ScopedTerm.fromTerm (δ.graph.source e₀)
       ((δ.diagram.presentation.map.edge e₀).left.star k.val))).toSource
-    (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+    (ScopeCode.forFin δ.graph.vertexCount)
 
 /-- The step's self-loop star is the thesis's in-place star, renumbered: its ray
 at `loopFusionIndex.backward k` is the thesis's ray at original index `k`.
@@ -120,11 +120,11 @@ at `loopFusionIndex.backward k` is the thesis's ray at original index `k`.
 original positions. -/
 theorem DiagramOver.loopCanonicalRawStar_eq_thesisLoopStar
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (k : δ.LoopFusedPositions e₀ hloop) :
     (δ.loopCanonicalRawStar e₀ hloop θ).2 ((δ.loopFusionIndex e₀ hloop).backward k) =
       δ.thesisLoopStar e₀ hloop θ k :=
@@ -139,25 +139,25 @@ This is `fusedStarRay` by definition, so
 `nonloopCanonicalRawStar_eq_thesisNonloopStar` is the positional renumbering. -/
 noncomputable def DiagramOver.thesisNonloopStar
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
     δ.FusedStarPositions e₀ → Term σ :=
   fun k => (match k with
     | .inl a => ScopedTerm.subst θ
-        (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e₀)
+        (ScopedTerm.fromTerm (δ.graph.source e₀)
           ((δ.diagram.presentation.map.edge e₀).left.star a.val))
     | .inr b => ScopedTerm.subst θ
-        (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e₀)
+        (ScopedTerm.fromTerm (δ.graph.target e₀)
           ((δ.diagram.presentation.map.edge e₀).right.star b.val))).toSource
-    (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+    (ScopeCode.forFin δ.graph.vertexCount)
 
 /-- The step's merged star is the thesis's, renumbered by `nonloopFusionIndex`. -/
 theorem DiagramOver.nonloopCanonicalRawStar_eq_thesisNonloopStar
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (k : δ.FusedStarPositions e₀) :
     (δ.nonloopCanonicalRawStar e₀ θ).2 ((δ.nonloopFusionIndex e₀).backward k) =
       δ.thesisNonloopStar e₀ θ k := by
@@ -168,19 +168,19 @@ theorem DiagramOver.nonloopCanonicalRawStar_eq_thesisNonloopStar
 §49.33's update is an update of the diagram exactly under this condition. -/
 def DiagramOver.ContractedTemplatesUnshared
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) : Prop :=
-  ∀ v : Fin δ.diagram.presentation.graph.vertexCount,
-    v ≠ δ.diagram.presentation.graph.source e₀ →
-    v ≠ δ.diagram.presentation.graph.target e₀ →
+    (e₀ : Fin δ.graph.edgeCount) : Prop :=
+  ∀ v : Fin δ.graph.vertexCount,
+    v ≠ δ.graph.source e₀ →
+    v ≠ δ.graph.target e₀ →
     δ.diagram.presentation.map.vertex v ≠
-        δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e₀) ∧
+        δ.diagram.presentation.map.vertex (δ.graph.source e₀) ∧
       δ.diagram.presentation.map.vertex v ≠
-        δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.target e₀)
+        δ.diagram.presentation.map.vertex (δ.graph.target e₀)
 
 /-- A label of the diagram is never the fresh index. -/
 theorem DiagramOver.vertex_ne_of_fresh
     (δ : DiagramOver Ψ A) {iw : Nat} (hfresh : δ.raw iw = none)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) :
+    (v : Fin δ.graph.vertexCount) :
     δ.diagram.presentation.map.vertex v ≠ iw := by
   intro h
   have hv := δ.diagram.presentation.map.vertexDefined v
@@ -192,19 +192,19 @@ the star that Φ+φ has at the step's label. The index `iw` must be fresh only
 for a non-loop. -/
 theorem DiagramOver.thesisContractionConstellation_agrees
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (fused : RawStar σ) {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀)
-    (w : δ.diagram.presentation.graph.ContractedVertices e₀) :
+    (w : δ.graph.ContractedVertices e₀) :
     δ.thesisContractionConstellation e₀ fused iw
         (δ.thesisContractionVertexLabel e₀ iw w) =
       δ.withFusedStar fused (δ.shiftedContractionVertexLabel e₀ w) := by
   cases w with
   | inr _ =>
-      by_cases hloop : δ.diagram.presentation.graph.source e₀ =
-          δ.diagram.presentation.graph.target e₀
+      by_cases hloop : δ.graph.source e₀ =
+          δ.graph.target e₀
       · simp [DiagramOver.thesisContractionConstellation,
           DiagramOver.thesisContractionVertexLabel, hloop,
           DiagramOver.withFusedStar, DiagramOver.shiftedContractionVertexLabel]
@@ -214,8 +214,8 @@ theorem DiagramOver.thesisContractionConstellation_agrees
   | inl v =>
       obtain ⟨old, hs, ht⟩ := v
       obtain ⟨hi, hi'⟩ := hun old hs ht
-      by_cases hloop : δ.diagram.presentation.graph.source e₀ =
-          δ.diagram.presentation.graph.target e₀
+      by_cases hloop : δ.graph.source e₀ =
+          δ.graph.target e₀
       · simp [DiagramOver.thesisContractionConstellation,
           DiagramOver.thesisContractionVertexLabel, hloop, hi',
           DiagramOver.withFusedStar, DiagramOver.shiftedContractionVertexLabel]
@@ -234,18 +234,18 @@ noncomputable def DiagramOver.thesisContractEdgePresentedDiagram
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     PresentedDiagram
       (δ.thesisContractionConstellation e₀
         (δ.fusedRawStar e₀ u.substitution) iw) A :=
   (δ.contractEdgePresentedDiagram hi ho hc e₀ u).relabelByRawStars
     (fun w => δ.thesisContractionVertexLabel e₀ iw
-      ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w))
+      ((δ.graph.canonicalContractionFinIndex e₀).vertex.forward w))
     (fun _ => δ.thesisContractionConstellation_agrees e₀ _ hfresh hun _)
 
 /-- **Thesis §49.33's step**, over the α-quotient of the thesis's updated
@@ -255,11 +255,11 @@ noncomputable def DiagramOver.thesisContractEdge
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     DiagramOver
       (quotientOfRaw (δ.thesisContractionConstellation e₀
@@ -274,11 +274,11 @@ theorem DiagramOver.thesisContractEdge_correct2022
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).correct2022 :=
   δ.contractEdge_correct2022 hi ho hc e₀ u
@@ -289,11 +289,11 @@ theorem DiagramOver.thesisContractEdge_rayInjective
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     DiagramRayInjective (δ.thesisContractEdge hi ho hc e₀ u hfresh hun) :=
   δ.contractEdge_rayInjective hi ho hc e₀ u
@@ -305,11 +305,11 @@ theorem DiagramOver.thesisContractEdge_objectiveLinks
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).ObjectiveLinks :=
   δ.contractEdge_objectiveLinks hi ho hc e₀ u
@@ -321,16 +321,16 @@ theorem DiagramOver.thesisContractEdge_freePort_iff
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀)
-    (q : RayPort (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph) :
+    (q : RayPort (δ.contractEdge hi ho hc e₀ u).graph) :
     FreePort (δ.contractEdge hi ho hc e₀ u) q ↔
       FreePort (δ.thesisContractEdge hi ho hc e₀ u hfresh hun) q := by
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
   let fused := δ.fusedRawStar e₀ u.substitution
   have hstar :
       quotientOfRaw (δ.thesisContractionConstellation e₀ fused iw)
@@ -352,16 +352,16 @@ noncomputable def DiagramOver.thesisContractEdgeFreePortBijection
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     IndexBijection
-      {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
+      {p : RayPort δ.graph // FreePort δ p}
       {q : RayPort
-         (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).diagram.presentation.graph //
+         (δ.thesisContractEdge hi ho hc e₀ u hfresh hun).graph //
        FreePort (δ.thesisContractEdge hi ho hc e₀ u hfresh hun) q} :=
   (δ.contractEdgeFreePortBijection hi ho hc e₀ u).trans
     ((IndexBijection.identity _).subtypeIff _ _
@@ -376,11 +376,11 @@ three occurrences of one template no edge satisfies it
 theorem DiagramOver.ContractionDomain.thesisContractEdge
     {δ : DiagramOver Ψ A}
     (h : δ.ContractionDomain)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     {iw : Nat}
-    (hfresh : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀ → δ.raw iw = none)
+    (hfresh : δ.graph.source e₀ ≠
+      δ.graph.target e₀ → δ.raw iw = none)
     (hun : δ.ContractedTemplatesUnshared e₀) :
     (δ.thesisContractEdge h.rayInjective h.objectiveLinks h.correct e₀ u
       hfresh hun).ContractionDomain :=
@@ -393,17 +393,17 @@ an untouched occurrence shares a contracted template, the thesis's label for
 it names no star of the updated constellation. -/
 theorem DiagramOver.thesisContraction_strands
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (fused : RawStar σ) {iw : Nat} (hfresh : δ.raw iw = none)
-    (hne : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (hvs : v ≠ δ.diagram.presentation.graph.source e₀)
-    (hvt : v ≠ δ.diagram.presentation.graph.target e₀)
+    (hne : δ.graph.source e₀ ≠
+      δ.graph.target e₀)
+    (v : Fin δ.graph.vertexCount)
+    (hvs : v ≠ δ.graph.source e₀)
+    (hvt : v ≠ δ.graph.target e₀)
     (hshared : δ.diagram.presentation.map.vertex v =
-        δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e₀) ∨
+        δ.diagram.presentation.map.vertex (δ.graph.source e₀) ∨
       δ.diagram.presentation.map.vertex v =
-        δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.target e₀)) :
+        δ.diagram.presentation.map.vertex (δ.graph.target e₀)) :
     ¬ Occurs (δ.thesisContractionConstellation e₀ fused iw)
       (δ.thesisContractionVertexLabel e₀ iw (.inl ⟨v, hvs, hvt⟩)) := by
   have hw := δ.vertex_ne_of_fresh hfresh v
@@ -417,15 +417,15 @@ result differs from the occurrence's own star
 (`thesisContraction_rewrites_changes`). -/
 theorem DiagramOver.thesisContraction_rewrites
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (fused : RawStar σ) (iw : Nat)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (hvs : v ≠ δ.diagram.presentation.graph.source e₀)
-    (hvt : v ≠ δ.diagram.presentation.graph.target e₀)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (v : Fin δ.graph.vertexCount)
+    (hvs : v ≠ δ.graph.source e₀)
+    (hvt : v ≠ δ.graph.target e₀)
     (hshared : δ.diagram.presentation.map.vertex v =
-      δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e₀)) :
+      δ.diagram.presentation.map.vertex (δ.graph.source e₀)) :
     δ.thesisContractionConstellation e₀ fused iw
         (δ.thesisContractionVertexLabel e₀ iw (.inl ⟨v, hvs, hvt⟩)) = some fused := by
   simp [DiagramOver.thesisContractionConstellation,
@@ -436,24 +436,24 @@ fused star, the occurrence's new star has two rays fewer than its own, since a
 self-loop consumes two distinct rays. -/
 theorem DiagramOver.thesisContraction_rewrites_changes
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (iw : Nat)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (hvs : v ≠ δ.diagram.presentation.graph.source e₀)
-    (hvt : v ≠ δ.diagram.presentation.graph.target e₀)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (v : Fin δ.graph.vertexCount)
+    (hvs : v ≠ δ.graph.source e₀)
+    (hvt : v ≠ δ.graph.target e₀)
     (hshared : δ.diagram.presentation.map.vertex v =
-      δ.diagram.presentation.map.vertex (δ.diagram.presentation.graph.source e₀)) :
+      δ.diagram.presentation.map.vertex (δ.graph.source e₀)) :
     δ.thesisContractionConstellation e₀ (δ.fusedRawStar e₀ θ) iw
         (δ.thesisContractionVertexLabel e₀ iw (.inl ⟨v, hvs, hvt⟩)) ≠
       δ.raw (δ.diagram.presentation.map.vertex v) := by
   rw [δ.thesisContraction_rewrites e₀ _ iw hloop v hvs hvt hshared, hshared]
   let edge := δ.diagram.presentation.map.edge e₀
   have hfound : δ.raw (δ.diagram.presentation.map.vertex
-      (δ.diagram.presentation.graph.source e₀)) = some ⟨edge.left.count, edge.left.star⟩ := by
+      (δ.graph.source e₀)) = some ⟨edge.left.count, edge.left.star⟩ := by
     rw [← δ.diagram.presentation.map.preservesSource e₀]
     exact edge.left.found
   have hstar : δ.fusedRawStar e₀ θ = δ.loopCanonicalRawStar e₀ hloop θ :=

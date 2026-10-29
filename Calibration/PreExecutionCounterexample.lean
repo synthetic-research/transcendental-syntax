@@ -282,7 +282,7 @@ private theorem link_kind_of_dual {S : Bool → Nat → Prop} {i a j b : Nat} (h
 
 /-- Every link of every representative is of one of the six kinds. -/
 private theorem link_kind {S : Bool → Nat → Prop} (ε : DiagramOver (quotientOfRaw Φ) S)
-    (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    (e : Fin ε.graph.edgeCount) :
     LinkKind (ε.diagram.presentation.map.edge e).source
       (ε.diagram.presentation.map.edge e).left.index.val
       (ε.diagram.presentation.map.edge e).target
@@ -354,16 +354,16 @@ private theorem component {ι : Type} {k : Nat}
 /-- **A link's equation equates the arguments of its two rays.** -/
 private theorem link_arg {S : Bool → Nat → Prop} {ε : DiagramOver (quotientOfRaw Φ) S}
     {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
-    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
+    (η : Fin ε.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.graph.vertexCount))
+    (e : Fin ε.graph.edgeCount)
     (hη : ScopedEquation.Satisfied η (ε.underlyingEquation e)) :
-    argVal η ρ (ε.diagram.presentation.graph.source e) (ε.diagram.presentation.map.edge e).source =
-      argVal η ρ (ε.diagram.presentation.graph.target e)
+    argVal η ρ (ε.graph.source e) (ε.diagram.presentation.map.edge e).source =
+      argVal η ρ (ε.graph.target e)
         (ε.diagram.presentation.map.edge e).target := by
   let d := ε.diagram.presentation.map.edge e
-  let s := ε.diagram.presentation.graph.source e
-  let t := ε.diagram.presentation.graph.target e
+  let s := ε.graph.source e
+  let t := ε.graph.target e
   have hlv := (ray_cases hρ d.left).2
   have hrv := (ray_cases hρ d.right).2
   have h : ScopedTerm.subst η (ScopedTerm.fromTerm s (Term.underlying d.left.value)) =
@@ -451,7 +451,7 @@ private theorem port_used {S : Bool → Nat → Prop} {ε : DiagramOver (quotien
     (hi : DiagramRayInjective ε)
     (hsat : RayInjectiveSaturated
       (⟨sourceDiagramOf ε, hi⟩ : RayInjectiveDiagram (quotientOfRaw Φ) S))
-    (v : Fin ε.diagram.presentation.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ S)
+    (v : Fin ε.graph.vertexCount) (out : Bool) (d : DependencyEdge Φ S)
     (hd : cond out d.source d.target = ε.diagram.presentation.map.vertex v) :
     PortIncident ε ⟨v, cond out d.left.index.val d.right.index.val⟩ := by
   obtain ⟨ρ, hρ⟩ := raw_renaming ε
@@ -467,16 +467,16 @@ private theorem port_used {S : Bool → Nat → Prop} {ε : DiagramOver (quotien
 argument. -/
 private theorem partner {S : Bool → Nat → Prop} {ε : DiagramOver (quotientOfRaw Φ) S}
     {ρ : Nat → VariablePermutation} (hρ : renameRawConstellation ρ Φ = ε.raw)
-    (η : Fin ε.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (η : Fin ε.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin ε.graph.vertexCount))
     (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e))
-    {v : Fin ε.diagram.presentation.graph.vertexCount} {k : Nat}
+    {v : Fin ε.graph.vertexCount} {k : Nat}
     (hinc : PortIncident ε ⟨v, k⟩) :
     ∃ w b, LinkKind (ε.diagram.presentation.map.vertex v) k (ε.diagram.presentation.map.vertex w) b ∧
       argVal η ρ v (ε.diagram.presentation.map.vertex v) =
         argVal η ρ w (ε.diagram.presentation.map.vertex w) := by
   obtain ⟨e, he | he⟩ := hinc
-  · have hv : ε.diagram.presentation.graph.source e = v := congrArg RayPort.vertex he
+  · have hv : ε.graph.source e = v := congrArg RayPort.vertex he
     have hk : (ε.diagram.presentation.map.edge e).left.index.val = k :=
       congrArg RayPort.position he
     have hs := ε.diagram.presentation.map.preservesSource e
@@ -488,7 +488,7 @@ private theorem partner {S : Bool → Nat → Prop} {ε : DiagramOver (quotientO
     rw [hk] at hkind
     rw [hs, ht, hv] at hkind
     exact ⟨_, _, hkind, harg⟩
-  · have hv : ε.diagram.presentation.graph.target e = v := congrArg RayPort.vertex he
+  · have hv : ε.graph.target e = v := congrArg RayPort.vertex he
     have hk : (ε.diagram.presentation.map.edge e).right.index.val = k :=
       congrArg RayPort.position he
     have hs := ε.diagram.presentation.map.preservesSource e
@@ -511,7 +511,7 @@ private theorem occurs_iff {S : Bool → Nat → Prop} (ε : DiagramOver (quotie
 
 /-- Every vertex carries one of the four stars. -/
 private theorem label_cases {S : Bool → Nat → Prop} (ε : DiagramOver (quotientOfRaw Φ) S)
-    (v : Fin ε.diagram.presentation.graph.vertexCount) :
+    (v : Fin ε.graph.vertexCount) :
     ε.diagram.presentation.map.vertex v = 0 ∨ ε.diagram.presentation.map.vertex v = 1 ∨
       ε.diagram.presentation.map.vertex v = 2 ∨ ε.diagram.presentation.map.vertex v = 3 := by
   have hocc := (occurs_iff ε _).mp (ε.diagram.presentation.map.vertexDefined v)
@@ -563,7 +563,7 @@ private theorem no_saturated_correct {ε : DiagramOver (quotientOfRaw Φ) SAB}
     have h3 : argVal η ρ w₃ 3 = oneS := scoped_one η w₃ _
     exact zeroS_ne_oneS (h1.symm.trans (harg₁.symm.trans (harg₂.trans (harg₃.trans h3))))
   obtain ⟨hpos, -⟩ := ε.diagram.connected
-  let v₀ : Fin ε.diagram.presentation.graph.vertexCount := ⟨0, hpos⟩
+  let v₀ : Fin ε.graph.vertexCount := ⟨0, hpos⟩
   rcases label_cases ε v₀ with h | h | h | h
   · exact from0 v₀ h
   · have hb : PortIncident ε ⟨v₀, 0⟩ := port_used hi hsat v₀ false (bLink SAB SAB_b) h.symm
@@ -676,7 +676,7 @@ theorem pair_correct : pairDiagram.correct2022 := by
     congrArg (ScopedTerm.app (.plain 0)) (funext fun i => Fin.elim0 i))
 
 /-- Its only free port is `+a(X)`. -/
-private theorem pair_freePort (p : RayPort pairDiagram.diagram.presentation.graph)
+private theorem pair_freePort (p : RayPort pairDiagram.graph)
     (hp : FreePort pairDiagram p) : p.vertex.val = 0 ∧ p.position = 0 := by
   obtain ⟨v, k⟩ := p
   obtain ⟨hav, hinc⟩ := hp
@@ -705,9 +705,9 @@ private theorem a_selected {S : Bool → Nat → Prop} {i a : Nat} (hi : i = 0) 
 a new one would use the free `+a(X)`, which has neither colour. -/
 private theorem pair_lift_left (ε : DiagramOver (quotientOfRaw Φ) SB)
     (f : DiagramEmbedding pairDiagram ε) (hi : DiagramRayInjective ε)
-    (v : Fin pairDiagram.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hsrc : ε.diagram.presentation.graph.source e = f.vertex.forward v) :
+    (v : Fin pairDiagram.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hsrc : ε.graph.source e = f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
   refine Classical.byContradiction fun hnew => ?_
   have hp := new_left_edge_forces_free_port f hi v e hsrc (fun t h => hnew ⟨t, h⟩)
@@ -725,9 +725,9 @@ private theorem pair_lift_left (ε : DiagramOver (quotientOfRaw Φ) SB)
 /-- The same for an edge to an embedded vertex. -/
 private theorem pair_lift_right (ε : DiagramOver (quotientOfRaw Φ) SB)
     (f : DiagramEmbedding pairDiagram ε) (hi : DiagramRayInjective ε)
-    (v : Fin pairDiagram.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hdst : ε.diagram.presentation.graph.target e = f.vertex.forward v) :
+    (v : Fin pairDiagram.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hdst : ε.graph.target e = f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
   refine Classical.byContradiction fun hnew => ?_
   have hp := new_right_edge_forces_free_port f hi v e hdst (fun t h => hnew ⟨t, h⟩)

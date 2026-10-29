@@ -506,19 +506,19 @@ theorem diagram29_saturated :
     · exact root (hv ▸ d.dual.1)
 
 /-- The conclusion's root `p₃(X)`, at the vertex `4`. -/
-def root29 : RayPort (presentedDiagramOver diagram29).diagram.presentation.graph :=
+def root29 : RayPort (presentedDiagramOver diagram29).graph :=
   ⟨⟨4, by decide⟩, 1⟩
 
 /-- **The root is the diagram's one free port.** -/
 theorem diagram29_freePort_iff
-    (p : RayPort (presentedDiagramOver diagram29).diagram.presentation.graph) :
+    (p : RayPort (presentedDiagramOver diagram29).graph) :
     FreePort (presentedDiagramOver diagram29) p ↔ p = root29 := by
   constructor
   · rintro ⟨havail, hfree⟩
     obtain ⟨r, hr⟩ := (presentedDiagramOver diagram29).rawRayAtAvailablePort p havail
     rcases diagram29_port p.vertex rfl r with h | ⟨hv, h1, -⟩
     · have hp : (⟨p.vertex, r.index.val⟩ :
-          RayPort (presentedDiagramOver diagram29).diagram.presentation.graph) = p := by
+          RayPort (presentedDiagramOver diagram29).graph) = p := by
         rw [hr]
       exact (hfree (hp ▸ h)).elim
     · cases p with

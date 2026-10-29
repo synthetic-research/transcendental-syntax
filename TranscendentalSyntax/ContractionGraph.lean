@@ -483,8 +483,8 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-- One ray occurrence that is not an endpoint of the consumed link. -/
 abbrev DiagramOver.ResidualPort (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :=
-  {p : RayPort δ.diagram.presentation.graph //
+    (e₀ : Fin δ.graph.edgeCount) :=
+  {p : RayPort δ.graph //
     ¬ PortUsedBy δ p e₀}
 
 /-- Every remaining indexed edge end has a ray occurrence that survives
@@ -492,8 +492,8 @@ the selected fusion. Critically, two ends of a graph loop stay distinct. -/
 def DiagramOver.residualEndpointPort
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (e : δ.diagram.presentation.graph.ContractedEdges e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (e : δ.graph.ContractedEdges e₀)
     (side : Bool) : δ.ResidualPort e₀ :=
   ⟨δ.portAtEdgeSide e.val side, by
     intro hconsumed
@@ -507,8 +507,8 @@ necessary well-definedness property automatically. -/
 theorem DiagramOver.residualEndpoint_ne_consumed
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (e : δ.diagram.presentation.graph.ContractedEdges e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (e : δ.graph.ContractedEdges e₀)
     (side : Bool) :
     ¬ PortUsedBy δ
       (δ.portAtEdgeSide e.val side) e₀ :=
@@ -546,28 +546,28 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- The actual source ray ports remaining after consuming both ports
 selected by the fused edge. No term-value equality is used here. -/
 def SurvivingPort (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :=
-  {p : RayPort δ.diagram.presentation.graph //
+    (e₀ : Fin δ.graph.edgeCount) :=
+  {p : RayPort δ.graph //
     ¬ PortUsedBy δ p e₀}
 
 /-- Every other edge uses only surviving ray occurrences. This is
 a condition on *individual edges and indexed ports*, not a
 restriction on duplicate star templates or on equation solvability. -/
 def FusionPortSafe (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) : Prop :=
-  ∀ (e : Fin δ.diagram.presentation.graph.edgeCount),
+    (e₀ : Fin δ.graph.edgeCount) : Prop :=
+  ∀ (e : Fin δ.graph.edgeCount),
     e ≠ e₀ →
-    ∀ (p : RayPort δ.diagram.presentation.graph),
+    ∀ (p : RayPort δ.graph),
       PortUsedBy δ p e → ¬ PortUsedBy δ p e₀
 
 /-- A witness that every remaining edge can retain its exact ray-port
 endpoints as members of the surviving-port set. The two equalities
 prevent remapping an invalid endpoint to a convenient different ray. -/
 structure LiteralFusionPortTrace (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) where
-  left : (e : {e : Fin δ.diagram.presentation.graph.edgeCount // e ≠ e₀}) →
+    (e₀ : Fin δ.graph.edgeCount) where
+  left : (e : {e : Fin δ.graph.edgeCount // e ≠ e₀}) →
     SurvivingPort δ e₀
-  right : (e : {e : Fin δ.diagram.presentation.graph.edgeCount // e ≠ e₀}) →
+  right : (e : {e : Fin δ.graph.edgeCount // e ≠ e₀}) →
     SurvivingPort δ e₀
   left_eq : ∀ e, (left e).val = δ.diagram.presentation.leftPort e.val
   right_eq : ∀ e, (right e).val = δ.diagram.presentation.rightPort e.val
@@ -577,7 +577,7 @@ no remaining edge uses either of the two consumed ray occurrences.
 This is independent of the source unification problem. -/
 theorem literalFusionPortTrace_iff_safe
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e₀ : Fin δ.graph.edgeCount) :
     Nonempty (LiteralFusionPortTrace δ e₀) ↔ FusionPortSafe δ e₀ := by
   constructor
   · rintro ⟨t⟩
@@ -608,7 +608,7 @@ edge chosen for fusion. The permissive 2022 simple-link condition
 does not imply this property. -/
 theorem fusionPortSafe_of_rayInjective
     (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e₀ : Fin δ.graph.edgeCount) :
     FusionPortSafe δ e₀ := by
   intro e hne p he hselected
   exact hne (hi p e e₀ he hselected)
@@ -623,7 +623,7 @@ This theorem is solely about residual *port survival*, not the
 existence of a valid fused graph with propagated substitutions. -/
 theorem all_fusionPortSafe_iff_rayInjective
     (δ : DiagramOver Ψ A) :
-    (∀ e₀ : Fin δ.diagram.presentation.graph.edgeCount,
+    (∀ e₀ : Fin δ.graph.edgeCount,
       FusionPortSafe δ e₀) ↔ DiagramRayInjective δ := by
   constructor
   · intro hs p e f he hf
@@ -637,9 +637,9 @@ theorem all_fusionPortSafe_iff_rayInjective
 ray makes *any* literal port-preserving residual impossible. -/
 theorem no_literalFusionPortTrace_of_shared
     (δ : DiagramOver Ψ A)
-    (e₀ e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ e : Fin δ.graph.edgeCount)
     (hne : e ≠ e₀)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hother : PortUsedBy δ p e)
     (hconsumed : PortUsedBy δ p e₀) :
     ¬ Nonempty (LiteralFusionPortTrace δ e₀) := by
@@ -653,29 +653,29 @@ source ray port. This is the bridge from old-port-based routing to
 new graph homomorphism edge endpoints. -/
 theorem DiagramOver.retainedEdge_newVertex_eq
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (e : Fin indices.edgeCount) (side : Bool) :
     indices.vertex.forward
       (if side then indices.toFiniteMultigraph.target e
         else indices.toFiniteMultigraph.source e) =
-      δ.diagram.presentation.graph.contractVertex e₀
+      δ.graph.contractVertex e₀
         (δ.portAtEdgeSide (indices.edge.forward e).val side).vertex := by
   cases side with
   | false =>
       change indices.vertex.forward
         (indices.vertex.backward
-          (δ.diagram.presentation.graph.contractedSource e₀
+          (δ.graph.contractedSource e₀
             (indices.edge.forward e))) =
-        δ.diagram.presentation.graph.contractedSource e₀
+        δ.graph.contractedSource e₀
           (indices.edge.forward e)
       exact indices.vertex.rightInv _
   | true =>
       change indices.vertex.forward
         (indices.vertex.backward
-          (δ.diagram.presentation.graph.contractedTarget e₀
+          (δ.graph.contractedTarget e₀
             (indices.edge.forward e))) =
-        δ.diagram.presentation.graph.contractedTarget e₀
+        δ.graph.contractedTarget e₀
           (indices.edge.forward e)
       exact indices.vertex.rightInv _
 

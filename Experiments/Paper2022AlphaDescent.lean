@@ -79,13 +79,13 @@ This is weaker than #45's raw equality, but stronger than independently
 asserting alpha-equivalence for occurrences sharing a source label. -/
 def DiagramOver.Paper2022UntouchedCoherentAlpha
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (ρ : Nat → VariablePermutation) : Prop :=
-  ∀ (v : Fin δ.diagram.presentation.graph.vertexCount),
-    v ≠ δ.diagram.presentation.graph.source e₀ →
-    v ≠ δ.diagram.presentation.graph.target e₀ →
+  ∀ (v : Fin δ.graph.vertexCount),
+    v ≠ δ.graph.source e₀ →
+    v ≠ δ.graph.target e₀ →
     δ.substitutedOccurrenceRawStar v θ =
       renameRawStar (ρ (δ.diagram.presentation.map.vertex v))
         (δ.occurrenceRawStar v)
@@ -96,12 +96,12 @@ The proof is local at graph occurrences and applies to any number
 of repeated old source-template labels. -/
 theorem DiagramOver.paper2022_coherentAlpha_agreement
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (ρ : Nat → VariablePermutation)
     (hcoherent : DiagramOver.Paper2022UntouchedCoherentAlpha δ e₀ θ ρ) :
-    ∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
+    ∀ w : δ.graph.ContractedVertices e₀,
       DiagramOver.paper2022AlphaFusionRaw δ
         (δ.fusedRawStar e₀ θ) ρ
         (δ.shiftedContractionVertexLabel e₀ w) =
@@ -136,11 +136,11 @@ not quantify over arbitrary other source labels or per-occurrence
 instantiation. -/
 theorem DiagramOver.paper2022_coherentAlpha_agreement_iff
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (ρ : Nat → VariablePermutation) :
-    (∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
+    (∀ w : δ.graph.ContractedVertices e₀,
       DiagramOver.paper2022AlphaFusionRaw δ
         (δ.fusedRawStar e₀ θ) ρ
         (δ.shiftedContractionVertexLabel e₀ w) =
@@ -170,16 +170,16 @@ per SOURCE TEMPLATE, and explains why separate occurrence scopes may
 obstruct descent even when each star is alpha-equivalent to its template. -/
 theorem DiagramOver.coherentAlpha_sameTemplate_sameSubstituted
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (ρ : Nat → VariablePermutation)
     (hcoherent : DiagramOver.Paper2022UntouchedCoherentAlpha δ e₀ θ ρ)
-    (v w : Fin δ.diagram.presentation.graph.vertexCount)
-    (hv₁ : v ≠ δ.diagram.presentation.graph.source e₀)
-    (hv₂ : v ≠ δ.diagram.presentation.graph.target e₀)
-    (hw₁ : w ≠ δ.diagram.presentation.graph.source e₀)
-    (hw₂ : w ≠ δ.diagram.presentation.graph.target e₀)
+    (v w : Fin δ.graph.vertexCount)
+    (hv₁ : v ≠ δ.graph.source e₀)
+    (hv₂ : v ≠ δ.graph.target e₀)
+    (hw₁ : w ≠ δ.graph.source e₀)
+    (hw₂ : w ≠ δ.graph.target e₀)
     (hlabel : δ.diagram.presentation.map.vertex v =
       δ.diagram.presentation.map.vertex w) :
     δ.substitutedOccurrenceRawStar v θ =
@@ -212,14 +212,14 @@ rule out a different descent based on occurrence-specific instantiation
 or reconstruction of the residual Dual links. -/
 theorem DiagramOver.no_coherentAlpha_of_divergentOccurrences
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (v w : Fin δ.diagram.presentation.graph.vertexCount)
-    (hv₁ : v ≠ δ.diagram.presentation.graph.source e₀)
-    (hv₂ : v ≠ δ.diagram.presentation.graph.target e₀)
-    (hw₁ : w ≠ δ.diagram.presentation.graph.source e₀)
-    (hw₂ : w ≠ δ.diagram.presentation.graph.target e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
+    (v w : Fin δ.graph.vertexCount)
+    (hv₁ : v ≠ δ.graph.source e₀)
+    (hv₂ : v ≠ δ.graph.target e₀)
+    (hw₁ : w ≠ δ.graph.source e₀)
+    (hw₂ : w ≠ δ.graph.target e₀)
     (hlabel : δ.diagram.presentation.map.vertex v =
       δ.diagram.presentation.map.vertex w)
     (hdifferent : δ.substitutedOccurrenceRawStar v θ ≠
@@ -235,9 +235,9 @@ theorem DiagramOver.no_coherentAlpha_of_divergentOccurrences
 coherent alpha-stability (identity permutation at every template). -/
 theorem DiagramOver.paper2022_strict_implies_coherentAlpha
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (hstable : δ.Paper2022UntouchedStable e₀ θ) :
     DiagramOver.Paper2022UntouchedCoherentAlpha δ e₀ θ
       (fun _ => VariablePermutation.identity) := by

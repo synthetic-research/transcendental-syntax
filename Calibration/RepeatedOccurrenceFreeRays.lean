@@ -185,7 +185,7 @@ injection also holds: the four edge ends occupy four different ports.
 This is in addition to both graph-simplicity checks. -/
 theorem incidence_injective : δ.IncidencePortInjective := by
   intro ⟨e,side⟩ ⟨f,other⟩ h
-  have edges (k : Fin δ.diagram.presentation.graph.edgeCount) :
+  have edges (k : Fin δ.graph.edgeCount) :
       k = ⟨0, by decide⟩ ∨ k = ⟨1, by decide⟩ := by
     have b : k.val < 2 := k.isLt
     have hk : k.val = 0 ∨ k.val = 1 := by omega
@@ -214,10 +214,10 @@ theorem incidence_injective : δ.IncidencePortInjective := by
 theorem rayInjective : DiagramRayInjective δ :=
   δ.rayInjective_of_incidencePortInjective incidence_injective
 
-def pLeft : RayPort δ.diagram.presentation.graph :=
+def pLeft : RayPort δ.graph :=
   ⟨(0 : Fin 3), 1⟩
 
-def pRight : RayPort δ.diagram.presentation.graph :=
+def pRight : RayPort δ.graph :=
   ⟨(2 : Fin 3), 1⟩
 
 /-- Each leaf's X is locally unconnected, even though its g is used. -/
@@ -227,7 +227,7 @@ theorem left_free : FreePort δ pLeft := by
     rfl
   · rintro ⟨e, he⟩
     have absent :
-      ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+      ∀ e : Fin δ.graph.edgeCount,
         δ.diagram.presentation.leftPort e ≠ pLeft ∧
         δ.diagram.presentation.rightPort e ≠ pLeft := by decide
     rcases he with h | h
@@ -240,7 +240,7 @@ theorem right_free : FreePort δ pRight := by
     rfl
   · rintro ⟨e, he⟩
     have absent :
-      ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+      ∀ e : Fin δ.graph.edgeCount,
         δ.diagram.presentation.leftPort e ≠ pRight ∧
         δ.diagram.presentation.rightPort e ≠ pRight := by decide
     rcases he with h | h
@@ -251,7 +251,7 @@ theorem distinct_free_occurrences : pLeft ≠ pRight := by decide
 
 /-- Literal projection used by the 2022 displayed set IdRays(delta):
 (source-template-index, ray-position), NOT (diagram vertex, position). -/
-def toTemplateRay (p : RayPort δ.diagram.presentation.graph) :
+def toTemplateRay (p : RayPort δ.graph) :
     Nat × Nat :=
   (δ.diagram.presentation.map.vertex p.vertex, p.position)
 
@@ -435,15 +435,15 @@ theorem no_template_indexed_actualisation :
 of free occurrence ports; no auxiliary non-free port is involved. -/
 theorem no_descended_actualisation_on_free_occurrences :
     ¬ ∃ output : (Nat × Nat) → ScopedTerm σ (Fin 3),
-      (∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+      (∀ p : {p : RayPort δ.graph // FreePort δ p},
          output (toTemplateRay p.val) =
            principal.actualisation p) := by
   rintro ⟨output, h⟩
   apply no_template_indexed_actualisation
   have hLeft := h (⟨pLeft, left_free⟩ :
-    {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    {p : RayPort δ.graph // FreePort δ p})
   have hRight := h (⟨pRight, right_free⟩ :
-    {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    {p : RayPort δ.graph // FreePort δ p})
   refine ⟨output, ?_, ?_⟩
   · exact hLeft.trans (principal.actualisation_witness freeRayLeft)
   · exact hRight.trans (principal.actualisation_witness freeRayRight)

@@ -141,12 +141,12 @@ private def presented : PresentedDiagram stageTwoRaw C where
 def δ : DiagramOver (quotientOfRaw stageTwoRaw) C :=
   presentedDiagramOver presented
 
-private def eG : Fin δ.diagram.presentation.graph.edgeCount :=
+private def eG : Fin δ.graph.edgeCount :=
   ⟨0, by decide⟩
 
 theorem rayInjective : DiagramRayInjective δ := by
   intro p e f _ _
-  have h (e : Fin δ.diagram.presentation.graph.edgeCount) : e = eG := by
+  have h (e : Fin δ.graph.edgeCount) : e = eG := by
     apply Fin.ext
     have b := e.isLt
     change e.val < 1 at b
@@ -166,7 +166,7 @@ theorem fPortFree : FreePort δ ⟨(1 : Fin 2), 1⟩ := by
     rfl
   · rintro ⟨e, h⟩
     have absent :
-        ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+        ∀ e : Fin δ.graph.edgeCount,
           δ.diagram.presentation.leftPort e ≠
             ⟨(1 : Fin 2), 1⟩ ∧
           δ.diagram.presentation.rightPort e ≠
@@ -182,7 +182,7 @@ theorem aPortFree : FreePort δ ⟨(1 : Fin 2), 2⟩ := by
     rfl
   · rintro ⟨e, h⟩
     have absent :
-        ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+        ∀ e : Fin δ.graph.edgeCount,
           δ.diagram.presentation.leftPort e ≠
             ⟨(1 : Fin 2), 2⟩ ∧
           δ.diagram.presentation.rightPort e ≠
@@ -194,7 +194,7 @@ theorem aPortFree : FreePort δ ⟨(1 : Fin 2), 2⟩ := by
 /-- No free port is missed: there are exactly TWO, the f and a
     ports from the reinserted original third star. -/
 theorem onlyFOrAFree
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : FreePort δ p) :
     p = ⟨(1 : Fin 2), 1⟩ ∨ p = ⟨(1 : Fin 2), 2⟩ := by
   rcases p with ⟨v,k⟩
@@ -757,9 +757,9 @@ theorem new_left_extension_edge_uses_residual_port
     {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
     (f : DiagramEmbedding δ ε)
     (hi : DiagramRayInjective ε)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hsrc : ε.diagram.presentation.graph.source e =
+    (v : Fin δ.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hsrc : ε.graph.source e =
       f.vertex.forward v)
     (hnew : ∀ t, f.edge.forward t ≠ e) :
     v = (1 : Fin 2) ∧
@@ -780,9 +780,9 @@ theorem new_right_extension_edge_uses_residual_port
     {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
     (f : DiagramEmbedding δ ε)
     (hi : DiagramRayInjective ε)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hdst : ε.diagram.presentation.graph.target e =
+    (v : Fin δ.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hdst : ε.graph.target e =
       f.vertex.forward v)
     (hnew : ∀ t, f.edge.forward t ≠ e) :
     v = (1 : Fin 2) ∧
@@ -827,9 +827,9 @@ theorem no_new_left_extension_edge
     {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
     (f : DiagramEmbedding δ ε)
     (hi : DiagramRayInjective ε)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hsrc : ε.diagram.presentation.graph.source e =
+    (v : Fin δ.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hsrc : ε.graph.source e =
       f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
   classical
@@ -842,10 +842,10 @@ theorem no_new_left_extension_edge
     new_left_extension_edge_uses_residual_port f hi v e hsrc hnew
   have hlabel :
       ε.diagram.presentation.map.vertex
-        (ε.diagram.presentation.graph.source e) = 2 := by
+        (ε.graph.source e) = 2 := by
     calc
       ε.diagram.presentation.map.vertex
-          (ε.diagram.presentation.graph.source e) =
+          (ε.graph.source e) =
         ε.diagram.presentation.map.vertex (f.vertex.forward v) :=
           congrArg ε.diagram.presentation.map.vertex hsrc
       _ = δ.diagram.presentation.map.vertex v := (f.starLabel v).symm
@@ -889,9 +889,9 @@ theorem no_new_right_extension_edge
     {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
     (f : DiagramEmbedding δ ε)
     (hi : DiagramRayInjective ε)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hdst : ε.diagram.presentation.graph.target e =
+    (v : Fin δ.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hdst : ε.graph.target e =
       f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
   classical
@@ -904,10 +904,10 @@ theorem no_new_right_extension_edge
     new_right_extension_edge_uses_residual_port f hi v e hdst hnew
   have hlabel :
       ε.diagram.presentation.map.vertex
-        (ε.diagram.presentation.graph.target e) = 2 := by
+        (ε.graph.target e) = 2 := by
     calc
       ε.diagram.presentation.map.vertex
-          (ε.diagram.presentation.graph.target e) =
+          (ε.graph.target e) =
         ε.diagram.presentation.map.vertex (f.vertex.forward v) :=
           congrArg ε.diagram.presentation.map.vertex hdst
       _ = δ.diagram.presentation.map.vertex v := (f.starLabel v).symm
@@ -951,13 +951,13 @@ theorem candidate_incidence_complete
     {ε : DiagramOver (quotientOfRaw stageTwoRaw) C}
     (f : DiagramEmbedding δ ε)
     (hi : DiagramRayInjective ε) :
-    (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
-      (e : Fin ε.diagram.presentation.graph.edgeCount),
-      ε.diagram.presentation.graph.source e = f.vertex.forward v →
+    (∀ (v : Fin δ.graph.vertexCount)
+      (e : Fin ε.graph.edgeCount),
+      ε.graph.source e = f.vertex.forward v →
         ∃ t, f.edge.forward t = e) ∧
-    (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
-      (e : Fin ε.diagram.presentation.graph.edgeCount),
-      ε.diagram.presentation.graph.target e = f.vertex.forward v →
+    (∀ (v : Fin δ.graph.vertexCount)
+      (e : Fin ε.graph.edgeCount),
+      ε.graph.target e = f.vertex.forward v →
         ∃ t, f.edge.forward t = e) :=
   ⟨no_new_left_extension_edge f hi,
    no_new_right_extension_edge f hi⟩
@@ -1100,7 +1100,7 @@ theorem retained_a_is_globally_isolated :
 Thus the ambient degree-zero middle-template a ray is not an
 occurrence-local ray of the selected diagram at all. -/
 theorem middle_source_template_absent_from_diagram :
-    ∀ v : Fin δ.diagram.presentation.graph.vertexCount,
+    ∀ v : Fin δ.graph.vertexCount,
       δ.diagram.presentation.map.vertex v ≠ 1 := by
   intro v
   have casesV : v = (0 : Fin 2) ∨ v = (1 : Fin 2) := by
@@ -1131,7 +1131,7 @@ theorem three_ambient_isolated_positions :
 there is NO vertex in the local diagram bearing that label. -/
 theorem ambient_local_free_ray_discrepancy :
     AmbientRayIsolated 1 unusedMiddleA ∧
-    ¬ (∃ v : Fin δ.diagram.presentation.graph.vertexCount,
+    ¬ (∃ v : Fin δ.graph.vertexCount,
       δ.diagram.presentation.map.vertex v = 1) := by
   refine ⟨absent_middle_a_is_globally_isolated, ?_⟩
   rintro ⟨v, hv⟩

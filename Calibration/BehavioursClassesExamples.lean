@@ -600,12 +600,12 @@ theorem pair_saturated :
   linkDiagram_saturated Φ_link_ends rfl rfl
 
 /-- `+d` of `[+c, +d]`. -/
-def portD : RayPort (presentedDiagramOver pairDiagram).diagram.presentation.graph :=
+def portD : RayPort (presentedDiagramOver pairDiagram).graph :=
   ⟨⟨0, by decide⟩, 1⟩
 
 /-- **The pair's one free port is `+d`.** -/
 theorem pair_freePort_iff
-    (p : RayPort (presentedDiagramOver pairDiagram).diagram.presentation.graph) :
+    (p : RayPort (presentedDiagramOver pairDiagram).graph) :
     FreePort (presentedDiagramOver pairDiagram) p ↔ p = portD := by
   constructor
   · rintro ⟨havail, hfree⟩
@@ -820,12 +820,12 @@ theorem minus_saturated :
   linkDiagram_saturated unionΨ_link_ends rfl rfl
 
 /-- `−c` of `[−c, −d]`. -/
-def portMinusC : RayPort (presentedDiagramOver minusDiagram).diagram.presentation.graph :=
+def portMinusC : RayPort (presentedDiagramOver minusDiagram).graph :=
   ⟨⟨1, by decide⟩, 0⟩
 
 /-- **Its one free port is `−c`.** -/
 theorem minus_freePort_iff
-    (p : RayPort (presentedDiagramOver minusDiagram).diagram.presentation.graph) :
+    (p : RayPort (presentedDiagramOver minusDiagram).graph) :
     FreePort (presentedDiagramOver minusDiagram) p ↔ p = portMinusC := by
   constructor
   · rintro ⟨havail, hfree⟩

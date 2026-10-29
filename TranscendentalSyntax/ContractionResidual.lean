@@ -57,32 +57,32 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 reified in the diagram's collision-free source code. -/
 noncomputable def DiagramOver.substitutedEdgeSide
     (δ : DiagramOver Ψ A)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (e : Fin δ.diagram.presentation.graph.edgeCount) (side : Bool) :
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
+    (e : Fin δ.graph.edgeCount) (side : Bool) :
     Term σ :=
   (ScopedTerm.subst θ (δ.oldEdgeSideScopedTerm e side)).toSource
-    (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+    (ScopeCode.forFin δ.graph.vertexCount)
 
 /-- The substituted old ray is the substitution instance of the old
 template ray by θ at that occurrence. -/
 theorem DiagramOver.substitutedEdgeSide_eq_subst
     (δ : DiagramOver Ψ A)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (e : Fin δ.diagram.presentation.graph.edgeCount) (side : Bool) :
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
+    (e : Fin δ.graph.edgeCount) (side : Bool) :
     δ.substitutedEdgeSide θ e side =
       Term.subst
         (fun x => (θ (δ.portAtEdgeSide e side).vertex x).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
+          (ScopeCode.forFin δ.graph.vertexCount))
         (δ.oldEdgeSideIndexedRay e side).value :=
   SourceDualDescent.toSource_subst_fromTerm _ θ _ _
 
 theorem DiagramOver.substitutedEdgeSide_selectedColour
     (δ : DiagramOver Ψ A)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (e : Fin δ.diagram.presentation.graph.edgeCount) (side : Bool) :
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
+    (e : Fin δ.graph.edgeCount) (side : Bool) :
     HasSelectedColour A (δ.substitutedEdgeSide θ e side) := by
   rw [δ.substitutedEdgeSide_eq_subst]
   exact HasSelectedColour.subst _ (δ.oldEdgeSide_selectedColour e side)
@@ -93,9 +93,9 @@ unifier. -/
 theorem DiagramOver.substitutedEdgeSide_prefix
     (δ : DiagramOver Ψ A)
     (ho : δ.ObjectiveLinks)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     ∃ (pol : Bool) (f : Nat) (hf : σ.colourable f)
       (argsL argsR : Fin (σ.arity f) → Term σ),
       δ.substitutedEdgeSide u.substitution e false =
@@ -106,21 +106,21 @@ theorem DiagramOver.substitutedEdgeSide_prefix
       (∀ i, PlainTerm (argsR i)) ∧
       A pol f ∧ A (!pol) f := by
   obtain ⟨pol, f, hf, left, right, hl, hr, hpl, hpr, ha, hb⟩ := ho e
-  let code := ScopeCode.forFin δ.diagram.presentation.graph.vertexCount
+  let code := ScopeCode.forFin δ.graph.vertexCount
   have hplain := δ.selectedEdgePrincipal_plain e₀ u
   obtain ⟨left', hleft', hpl'⟩ :=
     ScopedTerm.reified_prefix_after_plain_subst
       code u.substitution hplain
-      (δ.diagram.presentation.graph.source e) pol f hf left hpl
+      (δ.graph.source e) pol f hf left hpl
   obtain ⟨right', hright', hpr'⟩ :=
     ScopedTerm.reified_prefix_after_plain_subst
       code u.substitution hplain
-      (δ.diagram.presentation.graph.target e) (!pol) f hf right hpr
+      (δ.graph.target e) (!pol) f hf right hpr
   refine ⟨pol, f, hf, left', right', ?_, ?_, hpl', hpr', ha, hb⟩
   · calc
       δ.substitutedEdgeSide u.substitution e false =
           (ScopedTerm.subst u.substitution
-            (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+            (ScopedTerm.fromTerm (δ.graph.source e)
               (Term.app (.colour pol f hf) left))).toSource code := by
         unfold DiagramOver.substitutedEdgeSide
         rw [δ.oldEdgeSideScopedTerm_eq e false, hl]
@@ -129,7 +129,7 @@ theorem DiagramOver.substitutedEdgeSide_prefix
   · calc
       δ.substitutedEdgeSide u.substitution e true =
           (ScopedTerm.subst u.substitution
-            (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+            (ScopedTerm.fromTerm (δ.graph.target e)
               (Term.app (.colour (!pol) f hf) right))).toSource code := by
         unfold DiagramOver.substitutedEdgeSide
         rw [δ.oldEdgeSideScopedTerm_eq e true, hr]
@@ -140,13 +140,13 @@ theorem DiagramOver.substitutedEdgeSide_prefix
 edge's equation after the principal unifier. -/
 theorem DiagramOver.substitutedEdgeSide_underlying
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (e : Fin δ.diagram.presentation.graph.edgeCount) (side : Bool) :
+    (e : Fin δ.graph.edgeCount) (side : Bool) :
     Term.underlying (δ.substitutedEdgeSide u.substitution e side) =
       (if side then ((δ.underlyingEquation e).substitute u.substitution).rhs
        else ((δ.underlyingEquation e).substitute u.substitution).lhs).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+        (ScopeCode.forFin δ.graph.vertexCount) := by
   unfold DiagramOver.substitutedEdgeSide
   rw [δ.oldEdgeSideScopedTerm_eq]
   exact δ.principal_oldEdgeSide_erasedProvenance e₀ u e side
@@ -156,9 +156,9 @@ theorem DiagramOver.substitutedEdgeSide_dual
     (δ : DiagramOver Ψ A)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (e : Fin indices.edgeCount) :
     Dual A
       (δ.substitutedEdgeSide u.substitution (indices.edge.forward e).val false)
@@ -183,33 +183,33 @@ vertex, whose star already carries θ, and θ on an untouched occurrence's
 variables, reified. -/
 noncomputable def DiagramOver.contractionVertexInstance
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
-    δ.diagram.presentation.graph.ContractedVertices e₀ → Nat → Term σ
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
+    δ.graph.ContractedVertices e₀ → Nat → Term σ
   | .inr _ => fun x => Term.var x
   | .inl old => fun x => (θ old.val x).toSource
-      (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+      (ScopeCode.forFin δ.graph.vertexCount)
 
 @[simp] theorem DiagramOver.contractionVertexInstance_fused
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (t : Unit) :
     δ.contractionVertexInstance e₀ θ (.inr t) = fun x => Term.var x := rfl
 
 @[simp] theorem DiagramOver.contractionVertexInstance_untouched
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (old : {v : Fin δ.diagram.presentation.graph.vertexCount //
-      v ≠ δ.diagram.presentation.graph.source e₀ ∧
-        v ≠ δ.diagram.presentation.graph.target e₀}) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
+    (old : {v : Fin δ.graph.vertexCount //
+      v ≠ δ.graph.source e₀ ∧
+        v ≠ δ.graph.target e₀}) :
     δ.contractionVertexInstance e₀ θ (.inl old) =
       fun x => (θ old.val x).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := rfl
+        (ScopeCode.forFin δ.graph.vertexCount) := rfl
 
 /-- **The vertex instance along the canonical vertex bijection.** The right
 side is the case split by which the retired `paper2022VertexInstance e₀ u w`
@@ -218,17 +218,17 @@ between the two, the certificate for batch 4's one change of an elaborated
 statement (`contractEdge_edgeSide_instance`, #123). -/
 theorem DiagramOver.contractionVertexInstance_transport
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (w : Fin (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertexCount) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
+    (w : Fin (δ.graph.canonicalContractionFinIndex e₀).vertexCount) :
     δ.contractionVertexInstance e₀ θ
-        ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w) =
-      match (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w with
+        ((δ.graph.canonicalContractionFinIndex e₀).vertex.forward w) =
+      match (δ.graph.canonicalContractionFinIndex e₀).vertex.forward w with
       | .inr _ => fun x => Term.var x
       | .inl old => fun x => (θ old.val x).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
-  cases (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward w <;> rfl
+          (ScopeCode.forFin δ.graph.vertexCount) := by
+  cases (δ.graph.canonicalContractionFinIndex e₀).vertex.forward w <;> rfl
 
 /-- At the fused end of a surviving edge, the fused star has a ray for
 the old port: its value is the substituted old ray, and its position
@@ -236,15 +236,15 @@ decodes to that port. -/
 theorem DiagramOver.fusedEndRay_exists
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (e : Fin indices.edgeCount) (side : Bool)
     (hv : (δ.portAtEdgeSide (indices.edge.forward e).val side).vertex =
-        δ.diagram.presentation.graph.source e₀ ∨
+        δ.graph.source e₀ ∨
       (δ.portAtEdgeSide (indices.edge.forward e).val side).vertex =
-        δ.diagram.presentation.graph.target e₀) :
+        δ.graph.target e₀) :
     ∃ r : IndexedRay (δ.withFusedStar (δ.fusedRawStar e₀ θ))
         (δ.shiftedContractionVertexLabel e₀ (.inr ())),
       r.value = δ.substitutedEdgeSide θ (indices.edge.forward e).val side ∧
@@ -252,7 +252,7 @@ theorem DiagramOver.fusedEndRay_exists
         ⟨indices.vertex.backward (.inr ()), r.index.val⟩ =
         some (δ.portAtEdgeSide (indices.edge.forward e).val side) := by
   classical
-  let g := δ.diagram.presentation.graph
+  let g := δ.graph
   let old := (indices.edge.forward e).val
   let p := δ.portAtEdgeSide old side
   by_cases hloop : g.source e₀ = g.target e₀
@@ -298,10 +298,10 @@ the old port, and it carries a selected colour. -/
 theorem DiagramOver.contractEdgeRay_exists
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (e : Fin indices.edgeCount) (side : Bool) :
     ∃ r : IndexedRay (δ.withFusedStar (δ.fusedRawStar e₀ θ))
         (δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward
@@ -317,7 +317,7 @@ theorem DiagramOver.contractEdgeRay_exists
         some (δ.portAtEdgeSide (indices.edge.forward e).val side) ∧
       HasSelectedColour A r.value := by
   classical
-  let g := δ.diagram.presentation.graph
+  let g := δ.graph
   let old := (indices.edge.forward e).val
   let p := δ.portAtEdgeSide old side
   let newV : Fin indices.vertexCount :=
@@ -388,10 +388,10 @@ theorem DiagramOver.contractEdgeRay_exists
 noncomputable def DiagramOver.contractEdgeRay
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (e : Fin indices.edgeCount) (side : Bool) :
     IndexedRay (δ.withFusedStar (δ.fusedRawStar e₀ θ))
       (δ.shiftedContractionVertexLabel e₀ (indices.vertex.forward
@@ -402,10 +402,10 @@ noncomputable def DiagramOver.contractEdgeRay
 theorem DiagramOver.contractEdgeRay_instance
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (e : Fin indices.edgeCount) (side : Bool) :
     Term.subst (δ.contractionVertexInstance e₀ θ (indices.vertex.forward
         (if side then indices.toFiniteMultigraph.target e
@@ -417,10 +417,10 @@ theorem DiagramOver.contractEdgeRay_instance
 theorem DiagramOver.contractEdgeRay_port
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (e : Fin indices.edgeCount) (side : Bool) :
     δ.canonicalPortDecode e₀ indices
       ⟨if side then indices.toFiniteMultigraph.target e
@@ -432,10 +432,10 @@ theorem DiagramOver.contractEdgeRay_port
 theorem DiagramOver.contractEdgeRay_selectedColour
     (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (e : Fin indices.edgeCount) (side : Bool) :
     HasSelectedColour A (δ.contractEdgeRay hi e₀ indices θ e side).value :=
   (Classical.choose_spec (δ.contractEdgeRay_exists hi e₀ indices θ e side)).2.2
@@ -447,18 +447,18 @@ noncomputable def DiagramOver.contractEdgeRealisation
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     δ.ResidualEdgeRealisation e₀
-      (δ.diagram.presentation.graph.canonicalContractionFinIndex e₀)
+      (δ.graph.canonicalContractionFinIndex e₀)
       (δ.withFusedStar (δ.fusedRawStar e₀ u.substitution)) where
   vertexLabel v := δ.shiftedContractionVertexLabel e₀
-    ((δ.diagram.presentation.graph.canonicalContractionFinIndex e₀).vertex.forward v)
+    ((δ.graph.canonicalContractionFinIndex e₀).vertex.forward v)
   vertexDefined := δ.shiftedFinContractionVertexDefined e₀ _ _
   selectedRay := δ.contractEdgeRay hi e₀ _ u.substitution
   duality := by
     intro e
-    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+    let indices := δ.graph.canonicalContractionFinIndex e₀
     have h := δ.substitutedEdgeSide_dual ho hc e₀ u indices e
     rw [← δ.contractEdgeRay_instance hi e₀ indices u.substitution e false,
       ← δ.contractEdgeRay_instance hi e₀ indices u.substitution e true] at h
@@ -477,7 +477,7 @@ noncomputable def DiagramOver.contractEdgePresentedDiagram
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     PresentedDiagram
       (δ.withFusedStar
@@ -494,7 +494,7 @@ noncomputable def DiagramOver.contractEdge
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀)) :
     DiagramOver
       (quotientOfRaw (δ.withFusedStar

@@ -341,7 +341,7 @@ private theorem instantiating_unselected {i : Nat} (r : IndexedRay ΦI i)
   · exact .inr ⟨rfl, h'⟩
 
 /-- **A port of the diagram is free exactly when it is `d(X)` or `e(Y)`.** -/
-theorem instantiating_freePort_iff (p : RayPort instantiatingDiagram.diagram.presentation.graph) :
+theorem instantiating_freePort_iff (p : RayPort instantiatingDiagram.graph) :
     FreePort instantiatingDiagram p ↔
       (p.vertex = u0 ∧ p.position = 1) ∨ (p.vertex = u1 ∧ p.position = 1) := by
   constructor
@@ -371,19 +371,19 @@ theorem instantiating_freePort_iff (p : RayPort instantiatingDiagram.diagram.pre
         (not_selected_sym 3)
 
 /-- The free port `d(X)`. -/
-noncomputable def portD : {p : RayPort instantiatingDiagram.diagram.presentation.graph //
+noncomputable def portD : {p : RayPort instantiatingDiagram.graph //
     FreePort instantiatingDiagram p} :=
   ⟨⟨u0, 1⟩, (instantiating_freePort_iff _).mpr (.inl ⟨rfl, rfl⟩)⟩
 
 /-- The free port `e(Y)`. -/
-noncomputable def portE : {p : RayPort instantiatingDiagram.diagram.presentation.graph //
+noncomputable def portE : {p : RayPort instantiatingDiagram.graph //
     FreePort instantiatingDiagram p} :=
   ⟨⟨u1, 1⟩, (instantiating_freePort_iff _).mpr (.inr ⟨rfl, rfl⟩)⟩
 
 open Classical in
 /-- The free ports of the diagram, `d(X)` first. -/
 noncomputable def instantiatingOrder :
-    IndexBijection (Fin 2) {p : RayPort instantiatingDiagram.diagram.presentation.graph //
+    IndexBijection (Fin 2) {p : RayPort instantiatingDiagram.graph //
       FreePort instantiatingDiagram p} where
   forward j := if j.val = 0 then portD else portE
   backward p := if p.val.vertex = u0 then 0 else 1
@@ -795,7 +795,7 @@ private theorem cutStar_unselected {i : Nat} (r : IndexedRay (ΦK 4 4) i)
   · exact .inr ⟨rfl, h'⟩
 
 /-- **A port of the diagram is free exactly when it is `a(X)` or `b(X)`.** -/
-theorem cutStar_freePort_iff (p : RayPort cutStarDiagram.diagram.presentation.graph) :
+theorem cutStar_freePort_iff (p : RayPort cutStarDiagram.graph) :
     FreePort cutStarDiagram p ↔
       (p.vertex = w0 ∧ p.position = 0) ∨ (p.vertex = w2 ∧ p.position = 1) := by
   constructor
@@ -824,19 +824,19 @@ theorem cutStar_freePort_iff (p : RayPort cutStarDiagram.diagram.presentation.gr
 
 /-- The free port `a(X)`. -/
 noncomputable def portA :
-    {p : RayPort cutStarDiagram.diagram.presentation.graph // FreePort cutStarDiagram p} :=
+    {p : RayPort cutStarDiagram.graph // FreePort cutStarDiagram p} :=
   ⟨⟨w0, 0⟩, (cutStar_freePort_iff _).mpr (.inl ⟨rfl, rfl⟩)⟩
 
 /-- The free port `b(X)`. -/
 noncomputable def portB :
-    {p : RayPort cutStarDiagram.diagram.presentation.graph // FreePort cutStarDiagram p} :=
+    {p : RayPort cutStarDiagram.graph // FreePort cutStarDiagram p} :=
   ⟨⟨w2, 1⟩, (cutStar_freePort_iff _).mpr (.inr ⟨rfl, rfl⟩)⟩
 
 open Classical in
 /-- The free ports of the diagram, `a(X)` first. -/
 noncomputable def cutStarOrder :
     IndexBijection (Fin 2)
-      {p : RayPort cutStarDiagram.diagram.presentation.graph // FreePort cutStarDiagram p} where
+      {p : RayPort cutStarDiagram.graph // FreePort cutStarDiagram p} where
   forward j := if j.val = 0 then portA else portB
   backward p := if p.val.vertex = w0 then 0 else 1
   leftInv j := by
@@ -867,7 +867,7 @@ noncomputable def cutStarOrder :
 
 /-- **No free ray is at the cut star.** -/
 theorem cutStar_free_not_cut
-    (p : {p : RayPort cutStarDiagram.diagram.presentation.graph // FreePort cutStarDiagram p}) :
+    (p : {p : RayPort cutStarDiagram.graph // FreePort cutStarDiagram p}) :
     ¬ (fun i => i = 1) (cutStarDiagram.diagram.presentation.map.vertex p.val.vertex) := by
   rcases (cutStar_freePort_iff p.val).mp p.property with ⟨hv, -⟩ | ⟨hv, -⟩
   · show ¬ cutStarDiagram.diagram.presentation.map.vertex p.val.vertex = 1

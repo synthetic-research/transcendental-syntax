@@ -718,7 +718,7 @@ private theorem two_unselected {i : Nat} (r : IndexedRay Φtwo i)
   · exact absurd (Or.inl (Or.inr (Or.inl rfl))) h
 
 /-- **A port of a path's diagram is free exactly when it is the path's constant.** -/
-theorem two_freePort_iff (b : Bool) (p : RayPort (twoDiagram b).diagram.presentation.graph) :
+theorem two_freePort_iff (b : Bool) (p : RayPort (twoDiagram b).graph) :
     FreePort (twoDiagram b) p ↔ p.vertex = twoHead b ∧ p.position = 1 := by
   constructor
   · intro hp
@@ -757,13 +757,13 @@ theorem two_freePort_iff (b : Bool) (p : RayPort (twoDiagram b).diagram.presenta
 
 /-- The one free port of a path's diagram, its constant. -/
 noncomputable def twoPort (b : Bool) :
-    {p : RayPort (twoDiagram b).diagram.presentation.graph // FreePort (twoDiagram b) p} :=
+    {p : RayPort (twoDiagram b).graph // FreePort (twoDiagram b) p} :=
   ⟨⟨twoHead b, 1⟩, (two_freePort_iff b _).mpr ⟨rfl, rfl⟩⟩
 
 /-- The free ports of a path's diagram: its constant alone. -/
 noncomputable def twoOrder (b : Bool) :
     IndexBijection (Fin 1)
-      {p : RayPort (twoDiagram b).diagram.presentation.graph // FreePort (twoDiagram b) p} where
+      {p : RayPort (twoDiagram b).graph // FreePort (twoDiagram b) p} where
   forward _ := twoPort b
   backward _ := 0
   leftInv j := Fin.ext (by have := j.isLt; show 0 = j.val; omega)
@@ -1201,7 +1201,7 @@ private theorem four_unselected {i : Nat} (r : IndexedRay Φfour i)
 
 /-- **A port of the path's diagram is free exactly when it is one of its two
 constants.** -/
-theorem four_freePort_iff (p : RayPort fourDiagram.diagram.presentation.graph) :
+theorem four_freePort_iff (p : RayPort fourDiagram.graph) :
     FreePort fourDiagram p ↔
       (p.vertex = fourFirst ∧ p.position = 1) ∨ (p.vertex = fourLast ∧ p.position = 1) := by
   constructor
@@ -1232,12 +1232,12 @@ theorem four_freePort_iff (p : RayPort fourDiagram.diagram.presentation.graph) :
 
 /-- The free port `0`. -/
 noncomputable def fourPortZero :
-    {p : RayPort fourDiagram.diagram.presentation.graph // FreePort fourDiagram p} :=
+    {p : RayPort fourDiagram.graph // FreePort fourDiagram p} :=
   ⟨⟨fourFirst, 1⟩, (four_freePort_iff _).mpr (.inl ⟨rfl, rfl⟩)⟩
 
 /-- The free port `1`. -/
 noncomputable def fourPortOne :
-    {p : RayPort fourDiagram.diagram.presentation.graph // FreePort fourDiagram p} :=
+    {p : RayPort fourDiagram.graph // FreePort fourDiagram p} :=
   ⟨⟨fourLast, 1⟩, (four_freePort_iff _).mpr (.inr ⟨rfl, rfl⟩)⟩
 
 private theorem fin_two_cases (j : Fin 2) : j = 0 ∨ j = 1 := by
@@ -1250,7 +1250,7 @@ open Classical in
 /-- The free ports of the path's diagram, `0` first. -/
 noncomputable def fourOrder :
     IndexBijection (Fin 2)
-      {p : RayPort fourDiagram.diagram.presentation.graph // FreePort fourDiagram p} where
+      {p : RayPort fourDiagram.graph // FreePort fourDiagram p} where
   forward j := if j.val = 0 then fourPortZero else fourPortOne
   backward p := if p.val.vertex = fourFirst then 0 else 1
   leftInv j := by

@@ -30,10 +30,10 @@ namespace TranscendentalSyntax.SourceStellar.RepeatedLeafVariableForm
 
 private abbrev δ := RepeatedOccurrenceFreeRays.δ
 
-private abbrev left : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+private abbrev left : {p : RayPort δ.graph // FreePort δ p} :=
   ⟨RepeatedOccurrenceFreeRays.pLeft, RepeatedOccurrenceFreeRays.left_free⟩
 
-private abbrev right : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+private abbrev right : {p : RayPort δ.graph // FreePort δ p} :=
   ⟨RepeatedOccurrenceFreeRays.pRight, RepeatedOccurrenceFreeRays.right_free⟩
 
 /-- Edge `0` is exact: both rays have the underlying term `g(X)`. -/
@@ -44,7 +44,7 @@ theorem exact_edge_zero :
 
 /-- **Every principal unifier at either edge is variable-valued**: the two
 sides of each equation have the same skeleton. -/
-private theorem edge_skeleton (e : Fin δ.diagram.presentation.graph.edgeCount) :
+private theorem edge_skeleton (e : Fin δ.graph.edgeCount) :
     ScopedTerm.VariableSkeleton (δ.underlyingEquation e).lhs =
       ScopedTerm.VariableSkeleton (δ.underlyingEquation e).rhs := by
   have he : e = (0 : Fin 2) ∨ e = (1 : Fin 2) := by
@@ -55,10 +55,10 @@ private theorem edge_skeleton (e : Fin δ.diagram.presentation.graph.edgeCount) 
     · exact Or.inr (Fin.ext h)
   rcases he with h | h <;> subst e <;> rfl
 
-theorem edge_unifier_variableValued (e : Fin δ.diagram.presentation.graph.edgeCount)
+theorem edge_unifier_variableValued (e : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
     ScopedTerm.VariableValued u.substitution :=
-  u.variableValued_of_skeleton (δ.diagram.presentation.graph.source e) (edge_skeleton e)
+  u.variableValued_of_skeleton (δ.graph.source e) (edge_skeleton e)
 
 /-- Both free rays of the diagram are bare variables. -/
 theorem free_rays_variableForm :
@@ -73,7 +73,7 @@ theorem free_rays_variableForm :
 /-- **Whichever edge is contracted first, with whichever principal unifier,
 both free rays stay bare variables.** -/
 theorem first_step_keeps_variable_form
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e)) :
     let bij := δ.contractEdgeFreePortBijection RepeatedOccurrenceFreeRays.rayInjective
       TwoStepRepeatedFixture.objectiveLinks RepeatedOccurrenceFreeRays.correct2022 e u
@@ -89,7 +89,7 @@ theorem first_step_keeps_variable_form
 /-- **After two steps, both free rays are bare variables**: the second step's
 unifier is variable-valued too (`DiagramOver.TwoStepContraction.second_variableValued`). -/
 theorem two_steps_keep_variable_form
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} {hne : e₁ ≠ e₀}
+    {e₀ e₁ : Fin δ.graph.edgeCount} {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain e₀ e₁ hne) :
     ScopedTerm.VariableForm (w.finalDiagram.freeRayTerm (w.freePortBijection.forward left)) ∧
       ScopedTerm.VariableForm
@@ -102,10 +102,10 @@ theorem two_steps_keep_variable_form
 /-- **The two orders give each free ray the same skeleton**, with no hypothesis
 left: every unifier involved is variable-valued. -/
 theorem cross_order_same_skeletons
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount} (hne : e₁ ≠ e₀)
+    {e₀ e₁ : Fin δ.graph.edgeCount} (hne : e₁ ≠ e₀)
     (w₀₁ : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain e₀ e₁ hne)
     (w₁₀ : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain e₁ e₀ hne.symm)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     ScopedTerm.VariableSkeleton
         (w₀₁.finalDiagram.freeRayTerm (w₀₁.freePortBijection.forward p)) =
       ScopedTerm.VariableSkeleton

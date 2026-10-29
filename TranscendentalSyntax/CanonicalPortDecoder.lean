@@ -32,15 +32,15 @@ ray position if and only if that index is valid at the fused star
 or belongs to a preserved occurrence. -/
 noncomputable def DiagramOver.canonicalPortDecode
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (p : RayPort indices.toFiniteMultigraph) :
-    Option (RayPort δ.diagram.presentation.graph) :=
+    Option (RayPort δ.graph) :=
   match indices.vertex.forward p.vertex with
   | .inl old => some ⟨old.val, p.position⟩
   | .inr _ =>
-      if hloop : δ.diagram.presentation.graph.source e₀ =
-          δ.diagram.presentation.graph.target e₀ then
+      if hloop : δ.graph.source e₀ =
+          δ.graph.target e₀ then
         if hj : p.position < δ.loopFusionRayCount e₀ then
           some (δ.loopFusedOriginalPort e₀ hloop
             ((δ.loopFusionIndex e₀ hloop).forward ⟨p.position, hj⟩))
@@ -56,10 +56,10 @@ finite bijection decodes to EXACTLY its old source occurrence port.
 Different old rays with coincident terms are still decoded apart. -/
 theorem DiagramOver.canonicalPortDecode_nonloopFusion
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (hne : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
+    (hne : δ.graph.source e₀ ≠
+      δ.graph.target e₀)
     (q : δ.FusedStarPositions e₀) :
     δ.canonicalPortDecode e₀ indices
       ⟨indices.vertex.backward (.inr ()),
@@ -74,10 +74,10 @@ theorem DiagramOver.canonicalPortDecode_nonloopFusion
 exact original-ray inverse, with no duplicated occurrence. -/
 theorem DiagramOver.canonicalPortDecode_loopFusion
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
     (q : δ.LoopFusedPositions e₀ hloop) :
     δ.canonicalPortDecode e₀ indices
       ⟨indices.vertex.backward (.inr ()),
@@ -94,15 +94,15 @@ The original source template may have been used by many occurrences:
 the decoder must use the occurrence vertex, not its template. -/
 theorem DiagramOver.canonicalPortDecode_untouched
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
-    (v : {old : Fin δ.diagram.presentation.graph.vertexCount //
-       old ≠ δ.diagram.presentation.graph.source e₀ ∧
-       old ≠ δ.diagram.presentation.graph.target e₀})
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
+    (v : {old : Fin δ.graph.vertexCount //
+       old ≠ δ.graph.source e₀ ∧
+       old ≠ δ.graph.target e₀})
     (j : Nat) :
     δ.canonicalPortDecode e₀ indices
       ⟨indices.vertex.backward (.inl v), j⟩ =
-      some (⟨v.val, j⟩ : RayPort δ.diagram.presentation.graph) := by
+      some (⟨v.val, j⟩ : RayPort δ.graph) := by
   classical
   simp [DiagramOver.canonicalPortDecode, indices.vertex.rightInv]
 
@@ -112,10 +112,10 @@ have been shown to decode to those old ports. This proof does not
 need a term equality, a substitution, or a chosen source MGU. -/
 theorem DiagramOver.canonicalPortDecode_reflects
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (p q : RayPort indices.toFiniteMultigraph)
-    (oldP oldQ : RayPort δ.diagram.presentation.graph)
+    (oldP oldQ : RayPort δ.graph)
     (hp : δ.canonicalPortDecode e₀ indices p = some oldP)
     (hq : δ.canonicalPortDecode e₀ indices q = some oldQ)
     (heq : p = q) :

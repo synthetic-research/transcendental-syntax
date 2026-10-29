@@ -159,8 +159,8 @@ theorem DiagramOverIsomorphism.actualiseAt_representativeTransport
     (r : δ.FreeRayWitness)
     (s : ε.FreeRayWitness)
     (hp : mapRayPort h.vertex r.port = s.port)
-    (η : Fin ε.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (η : Fin ε.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin ε.graph.vertexCount))
     (hη : η = ScopedTerm.representativeTransportSubst
         h.vertex
         (fun v => ρ (δ.diagram.presentation.map.vertex v))
@@ -510,8 +510,8 @@ theorem DiagramOverIsomorphism.solutions_transport_forward
     (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+       Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (hθ : ∀ e, ScopedEquation.Satisfied θ (δ.underlyingEquation e)) :
     ∀ e, ScopedEquation.Satisfied
       (ScopedTerm.representativeConjugateSubst h.vertex
@@ -554,8 +554,8 @@ theorem DiagramOverIsomorphism.solutions_transport_backward
     (h : DiagramOverIsomorphism δ ε)
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
-    (η : Fin ε.diagram.presentation.graph.vertexCount →
-       Nat → ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount))
+    (η : Fin ε.graph.vertexCount →
+       Nat → ScopedTerm σ (Fin ε.graph.vertexCount))
     (hη : ∀ e, ScopedEquation.Satisfied η (ε.underlyingEquation e)) :
     ∀ e, ScopedEquation.Satisfied
       (ScopedTerm.representativeConjugateSubst h.vertex.symm

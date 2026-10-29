@@ -48,7 +48,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 end, transported across the original source graph homomorphism. -/
 def DiagramOver.oldEdgeSideIndexedRay
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     IndexedRay δ.raw
       (δ.diagram.presentation.map.vertex
@@ -58,7 +58,7 @@ def DiagramOver.oldEdgeSideIndexedRay
       let edge := δ.diagram.presentation.map.edge e
       change IndexedRay δ.raw
         (δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.source e))
+          (δ.graph.source e))
       exact {
         count := edge.left.count
         star := edge.left.star
@@ -71,7 +71,7 @@ def DiagramOver.oldEdgeSideIndexedRay
       let edge := δ.diagram.presentation.map.edge e
       change IndexedRay δ.raw
         (δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.target e))
+          (δ.graph.target e))
       exact {
         count := edge.right.count
         star := edge.right.star
@@ -85,7 +85,7 @@ def DiagramOver.oldEdgeSideIndexedRay
 original local ray-port position, for both sides and graph loops. -/
 theorem DiagramOver.oldEdgeSideIndexedRay_position
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     (δ.oldEdgeSideIndexedRay e side).index.val =
       (δ.portAtEdgeSide e side).position := by
@@ -95,9 +95,9 @@ theorem DiagramOver.oldEdgeSideIndexedRay_position
 actual diagram-occurrence scope. -/
 def DiagramOver.oldEdgeSideScopedTerm
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
-    ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+    ScopedTerm σ (Fin δ.graph.vertexCount) :=
   ScopedTerm.fromTerm (δ.portAtEdgeSide e side).vertex
     (δ.oldEdgeSideIndexedRay e side).value
 
@@ -106,14 +106,14 @@ the original edge's exact source/target occurrence and fully coloured
 indexed source ray, for both ends of any old graph loop. -/
 theorem DiagramOver.oldEdgeSideScopedTerm_eq
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     δ.oldEdgeSideScopedTerm e side =
       if side then
-        ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+        ScopedTerm.fromTerm (δ.graph.target e)
           (δ.diagram.presentation.map.edge e).right.value
       else
-        ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+        ScopedTerm.fromTerm (δ.graph.source e)
           (δ.diagram.presentation.map.edge e).left.value := by
   cases side <;> rfl
 
@@ -121,7 +121,7 @@ theorem DiagramOver.oldEdgeSideScopedTerm_eq
 old source ray, indexed at its exact ORIGINAL endpoint occurrence. -/
 def DiagramOver.nonloopFusedOldIndexedRay
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (q : δ.FusedStarPositions e₀) :
     IndexedRay δ.raw
       (δ.diagram.presentation.map.vertex
@@ -131,7 +131,7 @@ def DiagramOver.nonloopFusedOldIndexedRay
       let edge := δ.diagram.presentation.map.edge e₀
       change IndexedRay δ.raw
         (δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.source e₀))
+          (δ.graph.source e₀))
       exact {
         count := edge.left.count
         star := edge.left.star
@@ -144,7 +144,7 @@ def DiagramOver.nonloopFusedOldIndexedRay
       let edge := δ.diagram.presentation.map.edge e₀
       change IndexedRay δ.raw
         (δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.target e₀))
+          (δ.graph.target e₀))
       exact {
         count := edge.right.count
         star := edge.right.star
@@ -158,9 +158,9 @@ def DiagramOver.nonloopFusedOldIndexedRay
 the real OLD IndexedRay at their original occurrence-scoped port. -/
 theorem DiagramOver.fusedStarRay_from_oldIndexedRay
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (q : δ.FusedStarPositions e₀) :
     δ.fusedStarRay e₀ θ q =
       ScopedTerm.subst θ
@@ -175,7 +175,7 @@ theorem DiagramOver.fusedStarRay_from_oldIndexedRay
 IndexedRay index for each non-loop canonical fusion survivor. -/
 theorem DiagramOver.nonloopFusedOldIndexedRay_position
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (q : δ.FusedStarPositions e₀) :
     (δ.nonloopFusedOldIndexedRay e₀ q).index.val =
       (δ.fusedStarOriginalPort e₀ q).position := by
@@ -188,9 +188,9 @@ occurrence. Each survivor therefore also indexes the LEFT side's
 old source star, without constructing a second input star. -/
 def DiagramOver.loopFusedOldIndexedRay
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
     (q : δ.LoopFusedPositions e₀ hloop) :
     IndexedRay δ.raw
       (δ.diagram.presentation.map.vertex
@@ -198,7 +198,7 @@ def DiagramOver.loopFusedOldIndexedRay
   let edge := δ.diagram.presentation.map.edge e₀
   change IndexedRay δ.raw
     (δ.diagram.presentation.map.vertex
-      (δ.diagram.presentation.graph.source e₀))
+      (δ.graph.source e₀))
   exact {
     count := edge.left.count
     star := edge.left.star
@@ -212,11 +212,11 @@ def DiagramOver.loopFusedOldIndexedRay
 old source ray and original occurrence scope. -/
 theorem DiagramOver.loopFusedRay_from_oldIndexedRay
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (q : δ.LoopFusedPositions e₀ hloop) :
     δ.loopFusedRay e₀ hloop θ q =
       ScopedTerm.subst θ
@@ -226,9 +226,9 @@ theorem DiagramOver.loopFusedRay_from_oldIndexedRay
 
 theorem DiagramOver.loopFusedOldIndexedRay_position
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
     (q : δ.LoopFusedPositions e₀ hloop) :
     (δ.loopFusedOldIndexedRay e₀ hloop q).index.val =
       (δ.loopFusedOriginalPort e₀ hloop q).position := rfl
@@ -255,11 +255,11 @@ port. It is valid for arbitrary retained edges and arbitrary
 occurrence-scoped substitutions, not just MGUs. -/
 theorem DiagramOver.fusedStarRay_matches_oldEdgeEnd
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (q : δ.FusedStarPositions e₀)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool)
     (hp : δ.fusedStarOriginalPort e₀ q =
       δ.portAtEdgeSide e side) :
@@ -284,13 +284,13 @@ theorem DiagramOver.fusedStarRay_matches_oldEdgeEnd
 coloured reified values for canonical *self-loop* survivors. -/
 theorem DiagramOver.loopFusedRay_matches_oldEdgeEnd
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (q : δ.LoopFusedPositions e₀ hloop)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool)
     (hp : δ.loopFusedOriginalPort e₀ hloop q =
       δ.portAtEdgeSide e side) :
@@ -333,9 +333,9 @@ independently substituted old graph occurrences and intact ambient
 source templates. It is a deliberate candidate index policy. -/
 noncomputable def DiagramOver.fusedOccurrenceExpandedConstellation
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
     RawConstellation σ :=
   δ.occurrenceExpandedConstellation θ (δ.fusedRawStar e₀ θ)
 
@@ -366,7 +366,7 @@ summand of paper-style Φ+φ, preserving exactly the same numeric
 position and fully coloured value. -/
 def DiagramOver.retainedTemplateEdgeSideRay
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     IndexedRay (δ.withFusedStar fused)
       (δ.diagram.presentation.map.vertex
@@ -381,14 +381,14 @@ def DiagramOver.retainedTemplateEdgeSideRay
 
 @[simp] theorem DiagramOver.retainedTemplateEdgeSideRay_value
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     (δ.retainedTemplateEdgeSideRay fused e side).value =
       (δ.oldEdgeSideIndexedRay e side).value := rfl
 
 @[simp] theorem DiagramOver.retainedTemplateEdgeSideRay_position
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     (δ.retainedTemplateEdgeSideRay fused e side).index.val =
       (δ.portAtEdgeSide e side).position :=
@@ -400,7 +400,7 @@ coloured value. There is NO freedom to pick a different ray with
 the substituted value at that position. -/
 theorem DiagramOver.retainedTemplate_forces_endpoint_value
     (δ : DiagramOver Ψ A) (fused : RawStar σ)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool)
     (r : IndexedRay (δ.withFusedStar fused)
       (δ.diagram.presentation.map.vertex
@@ -424,15 +424,15 @@ descent policy. It is not a universal refutation of the paper's
 operation, because other source-label interpretations may exist. -/
 theorem DiagramOver.retainedTemplate_no_changed_endpoint_at_oldPort
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (fused : RawStar σ)
     (hchanged :
       (ScopedTerm.subst θ
         (δ.oldEdgeSideScopedTerm e side)).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ≠
+          (ScopeCode.forFin δ.graph.vertexCount) ≠
         (δ.oldEdgeSideIndexedRay e side).value) :
     ¬ ∃ r : IndexedRay (δ.withFusedStar fused)
         (δ.diagram.presentation.map.vertex
@@ -441,7 +441,7 @@ theorem DiagramOver.retainedTemplate_no_changed_endpoint_at_oldPort
       r.value =
         (ScopedTerm.subst θ
           (δ.oldEdgeSideScopedTerm e side)).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+            (ScopeCode.forFin δ.graph.vertexCount) := by
   rintro ⟨ray, hpos, hval⟩
   have hold := δ.retainedTemplate_forces_endpoint_value
     fused e side ray hpos
@@ -451,17 +451,17 @@ theorem DiagramOver.retainedTemplate_no_changed_endpoint_at_oldPort
 source star contains exactly the fully coloured reified old edge term. -/
 theorem DiagramOver.expandedOldEdgeSideRay_value
     (δ : DiagramOver Ψ A)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (fused : RawStar σ)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     (δ.expandedPortRay θ fused
       (δ.portAtEdgeSide e side)
       (δ.edgeSide_portAvailable e side)).value =
       (ScopedTerm.subst θ
         (δ.oldEdgeSideScopedTerm e side)).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) :=
+          (ScopeCode.forFin δ.graph.vertexCount) :=
   δ.expandedPortRay_value θ fused
     (δ.portAtEdgeSide e side)
     (δ.edgeSide_portAvailable e side)
@@ -475,16 +475,16 @@ semantic distinction explicit without requiring a concrete graph
 counterexample or claiming that all published fusion descents fail. -/
 theorem DiagramOver.expanded_vs_paper_oldPort_value
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (fused : RawStar σ) :
     (δ.expandedPortRay θ fused (δ.portAtEdgeSide e side)
       (δ.edgeSide_portAvailable e side)).value =
     (ScopedTerm.subst θ
       (δ.oldEdgeSideScopedTerm e side)).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
+        (ScopeCode.forFin δ.graph.vertexCount) ∧
     (δ.retainedTemplateEdgeSideRay fused e side).value =
       (δ.oldEdgeSideIndexedRay e side).value :=
   ⟨δ.expandedOldEdgeSideRay_value θ fused e side, rfl⟩
@@ -511,26 +511,26 @@ has the unchanged raw old-template ray of the literal 2022 Phi + phi
 summand (not an invented substituted source member). -/
 theorem DiagramOver.retainedTemplateRay_expanded_instance
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (fused : RawStar σ) :
     (δ.expandedPortRay θ fused (δ.portAtEdgeSide e side)
       (δ.edgeSide_portAvailable e side)).value =
     Term.subst
       (fun x => (θ (δ.portAtEdgeSide e side).vertex x).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
+        (ScopeCode.forFin δ.graph.vertexCount))
       (δ.retainedTemplateEdgeSideRay fused e side).value := by
   rw [δ.expandedOldEdgeSideRay_value θ fused e side]
   change
     (ScopedTerm.subst θ
       (ScopedTerm.fromTerm (δ.portAtEdgeSide e side).vertex
         (δ.oldEdgeSideIndexedRay e side).value)).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) =
+          (ScopeCode.forFin δ.graph.vertexCount) =
       Term.subst
         (fun x => (θ (δ.portAtEdgeSide e side).vertex x).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount))
+          (ScopeCode.forFin δ.graph.vertexCount))
         (δ.oldEdgeSideIndexedRay e side).value
   exact SourceDualDescent.toSource_subst_fromTerm _ θ _ _
 
@@ -653,13 +653,13 @@ LITERALLY with the original template. This condition is not claimed
 to follow from correctness or principal unification. -/
 def DiagramOver.Paper2022UntouchedStable
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
     Prop :=
-  ∀ (v : Fin δ.diagram.presentation.graph.vertexCount),
-    v ≠ δ.diagram.presentation.graph.source e₀ →
-    v ≠ δ.diagram.presentation.graph.target e₀ →
+  ∀ (v : Fin δ.graph.vertexCount),
+    v ≠ δ.graph.source e₀ →
+    v ≠ δ.graph.target e₀ →
     δ.substitutedOccurrenceRawStar v θ = δ.occurrenceRawStar v
 
 /-- On the *canonical old-template label policy*, full literal
@@ -671,10 +671,10 @@ This equivalence is about specified indexed RAW STARS, not about all
 possible (potentially different) graph labellings or α-quotients. -/
 theorem DiagramOver.paper2022_rawStarAgreement_iff
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
-    (∀ w : δ.diagram.presentation.graph.ContractedVertices e₀,
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
+    (∀ w : δ.graph.ContractedVertices e₀,
       δ.withFusedStar (δ.fusedRawStar e₀ θ)
         (δ.shiftedContractionVertexLabel e₀ w) =
       δ.fusedOccurrenceExpandedConstellation e₀ θ
@@ -757,7 +757,7 @@ theorem IndexedRay.exists_sourceIndex_transport
 actual source dependency-edge Dual witness. -/
 theorem DiagramOver.oldEdgeSide_selectedColour
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     HasSelectedColour A (δ.oldEdgeSideIndexedRay e side).value := by
   cases side with

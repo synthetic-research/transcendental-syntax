@@ -207,7 +207,7 @@ def δ : DiagramOver (quotientOfRaw Φ) C :=
 
 private theorem incidence_injective : δ.IncidencePortInjective := by
   intro ⟨e,side⟩ ⟨f,other⟩ h
-  have edges (k : Fin δ.diagram.presentation.graph.edgeCount) :
+  have edges (k : Fin δ.graph.edgeCount) :
       k = ⟨0, by decide⟩ ∨ k = ⟨1, by decide⟩ := by
     have b : k.val < 2 := k.isLt
     have hk : k.val = 0 ∨ k.val = 1 := by omega
@@ -222,11 +222,11 @@ private theorem incidence_injective : δ.IncidencePortInjective := by
     | (exfalso; revert h; decide)
 
 /-- The left leaf's free ray `X`. -/
-def pLeft : RayPort δ.diagram.presentation.graph :=
+def pLeft : RayPort δ.graph :=
   ⟨(0 : Fin 3), 1⟩
 
 /-- The right leaf's free ray `X`. -/
-def pRight : RayPort δ.diagram.presentation.graph :=
+def pRight : RayPort δ.graph :=
   ⟨(2 : Fin 3), 1⟩
 
 theorem left_free : FreePort δ pLeft := by
@@ -235,7 +235,7 @@ theorem left_free : FreePort δ pLeft := by
     rfl
   · rintro ⟨e, he⟩
     have absent :
-      ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+      ∀ e : Fin δ.graph.edgeCount,
         δ.diagram.presentation.leftPort e ≠ pLeft ∧
         δ.diagram.presentation.rightPort e ≠ pLeft := by decide
     rcases he with h | h
@@ -248,7 +248,7 @@ theorem right_free : FreePort δ pRight := by
     rfl
   · rintro ⟨e, he⟩
     have absent :
-      ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+      ∀ e : Fin δ.graph.edgeCount,
         δ.diagram.presentation.leftPort e ≠ pRight ∧
         δ.diagram.presentation.rightPort e ≠ pRight := by decide
     rcases he with h | h
@@ -409,28 +409,28 @@ def unifierLeft : ScopedEquation.PrincipalUnifier (δ.underlyingEquation (0 : Fi
 def firstStep : δ.ContractionStep := ⟨inDomain, (0 : Fin 2), unifierLeft⟩
 
 /-- The right leaf, which the first step leaves untouched. -/
-private def rightLeaf : {v : Fin δ.diagram.presentation.graph.vertexCount //
-    v ≠ δ.diagram.presentation.graph.source (0 : Fin 2) ∧
-    v ≠ δ.diagram.presentation.graph.target (0 : Fin 2)} :=
+private def rightLeaf : {v : Fin δ.graph.vertexCount //
+    v ≠ δ.graph.source (0 : Fin 2) ∧
+    v ≠ δ.graph.target (0 : Fin 2)} :=
   ⟨(2 : Fin 3), fun h => absurd (congrArg Fin.val h) (by decide),
     fun h => absurd (congrArg Fin.val h) (by decide)⟩
 
 /-- The right link, which the first step keeps. -/
-private def rightLink : δ.diagram.presentation.graph.ContractedEdges (0 : Fin 2) :=
+private def rightLink : δ.graph.ContractedEdges (0 : Fin 2) :=
   ⟨(1 : Fin 2), fun h => absurd (congrArg Fin.val h) (by decide)⟩
 
 private noncomputable abbrev indices₁ :=
-  δ.diagram.presentation.graph.canonicalContractionFinIndex (0 : Fin 2)
+  δ.graph.canonicalContractionFinIndex (0 : Fin 2)
 
 /-- The diagram after the first step. -/
 private noncomputable abbrev Δ := firstStep.target
 
 /-- The fused vertex after the first step. -/
-private noncomputable abbrev root₁ : Fin Δ.diagram.presentation.graph.vertexCount :=
+private noncomputable abbrev root₁ : Fin Δ.graph.vertexCount :=
   indices₁.vertex.backward (.inr ())
 
 /-- The right leaf after the first step. -/
-private noncomputable abbrev leaf₁ : Fin Δ.diagram.presentation.graph.vertexCount :=
+private noncomputable abbrev leaf₁ : Fin Δ.graph.vertexCount :=
   indices₁.vertex.backward (.inl rightLeaf)
 
 /-- **After the first step, the left free ray is `f(Y)`**, at the fused vertex:
@@ -457,10 +457,10 @@ theorem firstStep_freeRay_right :
 /-! ## The second step -/
 
 /-- The remaining link, after the first step. -/
-private noncomputable abbrev e₁ : Fin Δ.diagram.presentation.graph.edgeCount :=
+private noncomputable abbrev e₁ : Fin Δ.graph.edgeCount :=
   indices₁.edge.backward rightLink
 
-private theorem edge_forward (e : Fin Δ.diagram.presentation.graph.edgeCount) :
+private theorem edge_forward (e : Fin Δ.graph.edgeCount) :
     (indices₁.edge.forward e).val = (1 : Fin 2) := by
   have hne := (indices₁.edge.forward e).property
   have hb := (indices₁.edge.forward e).val.isLt
@@ -472,7 +472,7 @@ private theorem edge_forward (e : Fin Δ.diagram.presentation.graph.edgeCount) :
 
 /-- After the first step, every equation is `g(X) = g(Z)`, with `X` at the
 right leaf and `Z` at the fused vertex, where its name is now `4`. -/
-private theorem equation_after (e : Fin Δ.diagram.presentation.graph.edgeCount) :
+private theorem equation_after (e : Fin Δ.graph.edgeCount) :
     (Δ.underlyingEquation e).lhs = .app (.plain 0) (fun _ => .var leaf₁ 0) ∧
     (Δ.underlyingEquation e).rhs = .app (.plain 0) (fun _ => .var root₁ 4) := by
   obtain ⟨hl, hr⟩ := δ.contractEdgeForward_underlyingEquation inDomain.rayInjective
@@ -485,15 +485,15 @@ private theorem equation_after (e : Fin Δ.diagram.presentation.graph.edgeCount)
       (Or.inr rfl) (.app (.plain 0) (fun _ => .var 1))
 
 private noncomputable def unifierRightSubstitution :
-    Fin Δ.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin Δ.diagram.presentation.graph.vertexCount) :=
+    Fin Δ.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin Δ.graph.vertexCount) :=
   fun w x => if x = 0 ∧ w = leaf₁ then .var root₁ 4 else .var w x
 
 private theorem unifierRight_leaf : unifierRightSubstitution leaf₁ 0 = .var root₁ 4 := by
   unfold unifierRightSubstitution
   exact ite_eq_left ⟨rfl, rfl⟩
 
-private theorem unifierRight_other {w : Fin Δ.diagram.presentation.graph.vertexCount}
+private theorem unifierRight_other {w : Fin Δ.graph.vertexCount}
     {x : Nat} (h : ¬(x = 0 ∧ w = leaf₁)) : unifierRightSubstitution w x = .var w x := by
   unfold unifierRightSubstitution
   exact ite_eq_right h
@@ -542,10 +542,10 @@ noncomputable def principalAfterFirst : Δ.PrincipalProblemSolution where
 noncomputable def secondStep : Δ.ContractionStep :=
   ⟨firstStep.target_inDomain, e₁, unifierRight⟩
 
-private theorem edgeCount_after : Δ.diagram.presentation.graph.edgeCount = 1 :=
+private theorem edgeCount_after : Δ.graph.edgeCount = 1 :=
   firstStep.target_edgeCount
 
-theorem terminal_edgeCount : secondStep.target.diagram.presentation.graph.edgeCount = 0 := by
+theorem terminal_edgeCount : secondStep.target.graph.edgeCount = 0 := by
   have h := secondStep.target_edgeCount
   rw [edgeCount_after] at h
   exact h
@@ -570,23 +570,23 @@ remains, and its free rays are the actualisation up to equivalence along the
 composite free-port bijection (`Reaches.actualisation_of_terminal`). -/
 theorem run_reaches_actualisation :
     2 = stage.edgeCount ∧
-      secondMove.target.diagram.diagram.presentation.graph.vertexCount = 1 ∧
+      secondMove.target.diagram.graph.vertexCount = 1 ∧
       OutputEquivalentAlong
         (firstMove.freePortBijection.trans (secondMove.freePortBijection.trans (IndexBijection.identity _)))
         principal.actualisation secondMove.target.diagram.freeRayTerm :=
   run.actualisation_of_terminal terminal_edgeCount
 
 /-- The fused vertex after the second step. -/
-private noncomputable abbrev root₂ : Fin secondStep.target.diagram.presentation.graph.vertexCount :=
-  (Δ.diagram.presentation.graph.canonicalContractionFinIndex e₁).vertex.backward (.inr ())
+private noncomputable abbrev root₂ : Fin secondStep.target.graph.vertexCount :=
+  (Δ.graph.canonicalContractionFinIndex e₁).vertex.backward (.inr ())
 
 private theorem ends_after :
-    Δ.diagram.presentation.graph.source e₁ = leaf₁ ∧
-      Δ.diagram.presentation.graph.target e₁ = root₁ := by
+    Δ.graph.source e₁ = leaf₁ ∧
+      Δ.graph.target e₁ = root₁ := by
   exact ⟨(indices₁.source_eq rightLink).trans (congrArg indices₁.vertex.backward
-      (δ.diagram.presentation.graph.contractVertex_untouched (0 : Fin 2) rightLeaf)),
+      (δ.graph.contractVertex_untouched (0 : Fin 2) rightLeaf)),
     (indices₁.target_eq rightLink).trans (congrArg indices₁.vertex.backward
-      (δ.diagram.presentation.graph.contractVertex_target (0 : Fin 2)))⟩
+      (δ.graph.contractVertex_target (0 : Fin 2)))⟩
 
 /-- **The final free rays, computed directly**: `f(V)` and `W` for distinct
 variables `V` and `W` at the remaining vertex, as the actualisation's `f(Y)`
@@ -599,7 +599,7 @@ theorem terminal_freeRays :
       secondMove.target.diagram.freeRayTerm
           (secondMove.freePortBijection.forward (firstMove.freePortBijection.forward ⟨pRight, right_free⟩)) =
         .var root₂ b := by
-  let code := ScopeCode.forFin Δ.diagram.presentation.graph.vertexCount
+  let code := ScopeCode.forFin Δ.graph.vertexCount
   refine ⟨code.encode root₁ 1, code.encode root₁ 4,
     fun h => absurd (code.injective h).2 (by decide), ?_, ?_⟩
   · refine (Δ.contractEdgeForward_freeRayTerm firstStep.target_inDomain.rayInjective
@@ -633,15 +633,15 @@ theorem firstStep_templatesShared : ¬ δ.ContractedTemplatesUnshared (0 : Fin 2
   fun h => (h rightLeaf.val rightLeaf.property.1 rightLeaf.property.2).1 rfl
 
 /-- A scoped term read off a source term has its variables in one scope. -/
-private theorem fromTerm_hasVar {v w : Fin Δ.diagram.presentation.graph.vertexCount} {x : Nat} :
+private theorem fromTerm_hasVar {v w : Fin Δ.graph.vertexCount} {x : Nat} :
     ∀ t : Term σ, (ScopedTerm.fromTerm v t).HasVar w x → w = v
   | .var _, h => h.1.symm
   | .app _ args, ⟨i, h⟩ => fromTerm_hasVar (args i) h
 
 /-- After the first step, the remaining link runs from the right leaf to the
 fused vertex. -/
-private theorem ends_e₁ : Δ.diagram.presentation.graph.source e₁ = leaf₁ ∧
-    Δ.diagram.presentation.graph.target e₁ = root₁ := by
+private theorem ends_e₁ : Δ.graph.source e₁ = leaf₁ ∧
+    Δ.graph.target e₁ = root₁ := by
   have hl : (Δ.underlyingEquation e₁).lhs.HasVar leaf₁ 0 := by
     rw [(equation_after e₁).1]
     exact ⟨⟨0, by decide⟩, rfl, rfl⟩
@@ -651,7 +651,7 @@ private theorem ends_e₁ : Δ.diagram.presentation.graph.source e₁ = leaf₁ 
   exact ⟨(fromTerm_hasVar _ hl).symm, (fromTerm_hasVar _ hr).symm⟩
 
 /-- After the first step, only the fused vertex and the right leaf remain. -/
-private theorem vertices_after (w : Fin Δ.diagram.presentation.graph.vertexCount) :
+private theorem vertices_after (w : Fin Δ.graph.vertexCount) :
     w = root₁ ∨ w = leaf₁ := by
   have hw := indices₁.vertex.leftInv w
   cases h : indices₁.vertex.forward w with

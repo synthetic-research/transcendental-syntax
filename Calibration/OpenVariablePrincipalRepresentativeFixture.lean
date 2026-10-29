@@ -25,10 +25,10 @@ namespace TranscendentalSyntax.SourceStellar.OpenVariableTwoEdge
 
 private abbrev δ := RepeatedOccurrenceFreeRays.δ
 private abbrev pL :
-    {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+    {p : RayPort δ.graph // FreePort δ p} :=
   ⟨RepeatedOccurrenceFreeRays.pLeft, RepeatedOccurrenceFreeRays.left_free⟩
 private abbrev pR :
-    {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+    {p : RayPort δ.graph // FreePort δ p} :=
   ⟨RepeatedOccurrenceFreeRays.pRight, RepeatedOccurrenceFreeRays.right_free⟩
 
 /-- The SAME source diagram, SAME indexed port, TWO genuine principal

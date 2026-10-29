@@ -166,7 +166,7 @@ theorem ScopedTerm.var_eq_of_subst_fromTerm {V : Type} (η : V → Nat → Scope
 /-- The colour-erased terms of a link's two rays, when links are equal: one term with
 only the variable `0`, which occurs. -/
 private theorem edge_underlying (δ : DiagramOver Ψ A) (hU : δ.raw.OneVariable)
-    (hE : δ.raw.EqualLinked A) (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (hE : δ.raw.EqualLinked A) (e : Fin δ.graph.edgeCount) :
     Term.underlying (δ.diagram.presentation.map.edge e).left.value =
         Term.underlying (δ.diagram.presentation.map.edge e).right.value ∧
       (Term.underlying (δ.diagram.presentation.map.edge e).left.value).HasVar 0 ∧
@@ -181,16 +181,16 @@ solution gives the variables `0` of a link's two vertices one value
 (`ScopedTerm.var_eq_of_subst_fromTerm`), so, the diagram being connected, one value
 at every vertex, and it factors through this one. -/
 def DiagramOver.oneVariableSolution (δ : DiagramOver Ψ A) (hU : δ.raw.OneVariable)
-    (hE : δ.raw.EqualLinked A) (o : Fin δ.diagram.presentation.graph.vertexCount) :
+    (hE : δ.raw.EqualLinked A) (o : Fin δ.graph.vertexCount) :
     δ.PrincipalProblemSolution where
   substitution := ScopedTerm.oneVariableSubst o
   solves e := by
     obtain ⟨heq, -, hvars⟩ := edge_underlying δ hU hE e
     change ScopedTerm.subst (ScopedTerm.oneVariableSubst o)
-        (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+        (ScopedTerm.fromTerm (δ.graph.source e)
           (Term.underlying (δ.diagram.presentation.map.edge e).left.value)) =
       ScopedTerm.subst (ScopedTerm.oneVariableSubst o)
-        (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+        (ScopedTerm.fromTerm (δ.graph.target e)
           (Term.underlying (δ.diagram.presentation.map.edge e).right.value))
     rw [← heq, ScopedTerm.subst_oneVariableSubst_fromTerm _ _ hvars,
       ScopedTerm.subst_oneVariableSubst_fromTerm _ _ hvars]
@@ -199,9 +199,9 @@ def DiagramOver.oneVariableSolution (δ : DiagramOver Ψ A) (hU : δ.raw.OneVari
       refine δ.diagram.connected.forall_of_closed (fun v => η v 0 = η o 0) o rfl ?_
       intro e
       obtain ⟨heq, h0, -⟩ := edge_underlying δ hU hE e
-      have he : ScopedTerm.subst η (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+      have he : ScopedTerm.subst η (ScopedTerm.fromTerm (δ.graph.source e)
             (Term.underlying (δ.diagram.presentation.map.edge e).left.value)) =
-          ScopedTerm.subst η (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+          ScopedTerm.subst η (ScopedTerm.fromTerm (δ.graph.target e)
             (Term.underlying (δ.diagram.presentation.map.edge e).left.value)) := by
         have := hη e
         unfold ScopedEquation.Satisfied DiagramOver.underlyingEquation at this
@@ -225,12 +225,12 @@ variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-- The **ray at a free port**, as a term of the raw constellation. -/
 noncomputable def DiagramOver.freeRayValue (δ : DiagramOver Ψ A)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) : Term σ :=
+    (p : {p : RayPort δ.graph // FreePort δ p}) : Term σ :=
   (Classical.choose (δ.rawRayAtAvailablePort p.val p.property.1)).value
 
 /-- The scoped free ray is that ray, at the port's vertex. -/
 theorem DiagramOver.freeRayTerm_eq_freeRayValue (δ : DiagramOver Ψ A)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     δ.freeRayTerm p = ScopedTerm.fromTerm p.val.vertex (δ.freeRayValue p) :=
   rfl
 
@@ -243,7 +243,7 @@ theorem DiagramOver.freeRayValue_witness (δ : DiagramOver Ψ A) (r : δ.FreeRay
 /-- At a free port, given a ray of the raw constellation at its vertex's star and
 position, it is that ray. -/
 theorem DiagramOver.freeRayValue_eq (δ : DiagramOver Ψ A)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (p : {p : RayPort δ.graph // FreePort δ p})
     (r : IndexedRay δ.raw (δ.diagram.presentation.map.vertex p.val.vertex))
     (hr : r.index.val = p.val.position) : δ.freeRayValue p = r.value :=
   δ.freeRayValue_witness ⟨p.val, r, hr, p.property⟩
@@ -256,8 +256,8 @@ noncomputable def DiagramOver.freeRayStar (δ : DiagramOver Ψ A) : RawStar σ :
 `o`. -/
 theorem DiagramOver.oneVariableSolution_actualisation (δ : DiagramOver Ψ A)
     (hU : δ.raw.OneVariable) (hE : δ.raw.EqualLinked A)
-    (o : Fin δ.diagram.presentation.graph.vertexCount)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (o : Fin δ.graph.vertexCount)
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     (δ.oneVariableSolution hU hE o).actualisation p =
       ScopedTerm.fromTerm o (δ.freeRayValue p) :=
   ScopedTerm.subst_oneVariableSubst_fromTerm o p.val.vertex ((hU _).2)
@@ -291,11 +291,11 @@ theorem rayInjectiveExecution_oneVariable
     {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (δ : DiagramOver Ψ A)
     (hδ : sourceDiagramOf δ = d.val.val) (hU : δ.raw.OneVariable) (hE : δ.raw.EqualLinked A)
     {n : Nat}
-    (ord : IndexBijection (Fin n) {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (ord : IndexBijection (Fin n) {p : RayPort δ.graph // FreePort δ p}) :
     rayInjectiveExecution hMGU d = Quotient.mk _ ⟨n, fun i => δ.freeRayValue (ord.forward i)⟩ := by
-  let o : Fin δ.diagram.presentation.graph.vertexCount := ⟨0, δ.diagram.connected.1⟩
+  let o : Fin δ.graph.vertexCount := ⟨0, δ.diagram.connected.1⟩
   let P : d.Presentation := ⟨δ, hδ, δ.oneVariableSolution hU hE o⟩
-  let g : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} → ScopedTerm σ (Fin 1) :=
+  let g : {p : RayPort δ.graph // FreePort δ p} → ScopedTerm σ (Fin 1) :=
     fun p => ScopedTerm.fromTerm 0 (δ.freeRayValue p)
   have hout : OutputEquivalent P.output g := by
     refine ⟨IndexBijection.identity _, ⟨fun _ x => .var 0 x, fun p => ?_⟩,
@@ -326,7 +326,7 @@ theorem rayInjectiveExecution_oneVariable_eq
     {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (δ : DiagramOver Ψ A)
     (hδ : sourceDiagramOf δ = d.val.val) (hU : δ.raw.OneVariable) (hE : δ.raw.EqualLinked A)
     {n : Nat} (s : Star σ n)
-    (ord : IndexBijection (Fin n) {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (ord : IndexBijection (Fin n) {p : RayPort δ.graph // FreePort δ p})
     (hs : ∀ i, δ.freeRayValue (ord.forward i) = s i) :
     rayInjectiveExecution hMGU d = Quotient.mk _ ⟨n, s⟩ := by
   rw [rayInjectiveExecution_oneVariable hMGU δ hδ hU hE ord]
@@ -389,19 +389,19 @@ theorem rayInjectiveExecution_ground
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (δ : DiagramOver Ψ A)
     (hδ : sourceDiagramOf δ = d.val.val)
-    (hG : ∀ (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) (x : Nat),
+    (hG : ∀ (p : {p : RayPort δ.graph // FreePort δ p}) (x : Nat),
       ¬ (δ.freeRayValue p).HasVar x)
     {n : Nat}
-    (ord : IndexBijection (Fin n) {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (ord : IndexBijection (Fin n) {p : RayPort δ.graph // FreePort δ p}) :
     rayInjectiveExecution hMGU d = Quotient.mk _ ⟨n, fun i => δ.freeRayValue (ord.forward i)⟩ := by
   have hc : δ.correct2022 := by
     have h := d.property.2
     rw [← hδ] at h
     exact h
   obtain ⟨u⟩ := δ.principalProblemSolution_exists_of_singleMGU hc (hMGU _)
-  let o : Fin δ.diagram.presentation.graph.vertexCount := ⟨0, δ.diagram.connected.1⟩
+  let o : Fin δ.graph.vertexCount := ⟨0, δ.diagram.connected.1⟩
   let P : d.Presentation := ⟨δ, hδ, u⟩
-  let g : {p : RayPort δ.diagram.presentation.graph // FreePort δ p} → ScopedTerm σ (Fin 1) :=
+  let g : {p : RayPort δ.graph // FreePort δ p} → ScopedTerm σ (Fin 1) :=
     fun p => ScopedTerm.fromTerm 0 (δ.freeRayValue p)
   have hact : ∀ p, P.output p = ScopedTerm.fromTerm p.val.vertex (δ.freeRayValue p) :=
     fun p => ScopedTerm.subst_fromTerm_of_ground _ _ (hG p)
@@ -431,10 +431,10 @@ theorem rayInjectiveExecution_ground_eq
     {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (δ : DiagramOver Ψ A)
     (hδ : sourceDiagramOf δ = d.val.val) {n : Nat} (s : Star σ n)
     (hg : ∀ (i : Fin n) (x : Nat), ¬ (s i).HasVar x)
-    (ord : IndexBijection (Fin n) {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
+    (ord : IndexBijection (Fin n) {p : RayPort δ.graph // FreePort δ p})
     (hs : ∀ i, δ.freeRayValue (ord.forward i) = s i) :
     rayInjectiveExecution hMGU d = Quotient.mk _ ⟨n, s⟩ := by
-  have hG : ∀ (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) (x : Nat),
+  have hG : ∀ (p : {p : RayPort δ.graph // FreePort δ p}) (x : Nat),
       ¬ (δ.freeRayValue p).HasVar x := fun p x => by
     rw [← ord.rightInv p, hs]
     exact hg _ x

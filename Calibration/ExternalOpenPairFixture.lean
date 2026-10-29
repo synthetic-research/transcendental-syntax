@@ -19,11 +19,11 @@ namespace ExternalRepeatedSourceFixture
 private abbrev δ := RepeatedOccurrenceFreeRays.δ
 
 private abbrev left :
-    {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+    {p : RayPort δ.graph // FreePort δ p} :=
   ⟨RepeatedOccurrenceFreeRays.pLeft, RepeatedOccurrenceFreeRays.left_free⟩
 
 private abbrev right :
-    {p : RayPort δ.diagram.presentation.graph // FreePort δ p} :=
+    {p : RayPort δ.graph // FreePort δ p} :=
   ⟨RepeatedOccurrenceFreeRays.pRight, RepeatedOccurrenceFreeRays.right_free⟩
 
 /-- Both original selected free ray occurrences contain variables.
@@ -94,13 +94,13 @@ check from all solver/principality concerns.
 connected two-edge fixture ends at a zero-edge source diagram,
 regardless of order or selected principal MGU representatives. -/
 theorem actual_two_step_final_no_edges
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain
       e₀ e₁ hne) :
-    w.finalDiagram.diagram.presentation.graph.edgeCount = 0 := by
+    w.finalDiagram.graph.edgeCount = 0 := by
   have heq := w.final_edgeCount
-  have hn : δ.diagram.presentation.graph.edgeCount = 2 := rfl
+  have hn : δ.graph.edgeCount = 2 := rfl
   rw [hn] at heq
   simpa only [Nat.reduceSub] using heq
 
@@ -108,7 +108,7 @@ theorem actual_two_step_final_no_edges
 whole-diagram solution without any additional MGU-existence
 hypothesis: there are literally no residual edge equations. -/
 noncomputable def actual_two_step_terminal_principal
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain
       e₀ e₁ hne) :
@@ -122,11 +122,11 @@ Hence checking cross-order open-variable support for this concrete
 two-edge source diagram reduces to inspecting two actual raw ray
 terms in each final contracted constellation. -/
 theorem actual_two_step_terminal_actualisation_is_raw
-    {e₀ e₁ : Fin δ.diagram.presentation.graph.edgeCount}
+    {e₀ e₁ : Fin δ.graph.edgeCount}
     {hne : e₁ ≠ e₀}
     (w : δ.TwoStepContraction TwoStepRepeatedFixture.source_inDomain
       e₀ e₁ hne)
-    (q : {p : RayPort w.finalDiagram.diagram.presentation.graph //
+    (q : {p : RayPort w.finalDiagram.graph //
       FreePort w.finalDiagram p}) :
     (actual_two_step_terminal_principal w).actualisation q =
       w.finalDiagram.freeRayTerm q :=

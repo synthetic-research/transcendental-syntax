@@ -39,8 +39,8 @@ proof obligation per *indexed edge identity*, never just per distinct
 underlying equation or per unordered star pair. -/
 structure DiagramOver.ResidualEdgeRealisation
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (Φ' : RawConstellation σ) where
   vertexLabel : Fin indices.vertexCount → Nat
   vertexDefined : ∀ v, Occurs Φ' (vertexLabel v)
@@ -69,8 +69,8 @@ vertex is the *new* graph vertex and its ray position is a valid
 index of an actual new source star, witnessed by `selectedRay`. -/
 def DiagramOver.ResidualEdgeRealisation.endPort
     {δ : DiagramOver Ψ A}
-    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
-    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
+    {e₀ : Fin δ.graph.edgeCount}
+    {indices : δ.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
     (r : δ.ResidualEdgeRealisation e₀ indices Φ')
     (e : Fin indices.edgeCount) (side : Bool) :
@@ -85,8 +85,8 @@ rewritten link endpoints are still injective, even if some remaining
 edge has become a *graph self-loop*. -/
 theorem DiagramOver.ResidualEdgeRealisation.endPort_injective
     {δ : DiagramOver Ψ A}
-    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
-    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
+    {e₀ : Fin δ.graph.edgeCount}
+    {indices : δ.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
     (r : δ.ResidualEdgeRealisation e₀ indices Φ')
     (hi : DiagramRayInjective δ) :
@@ -120,8 +120,8 @@ endpoints, and its selected rays are *proven dual* in the new
 constellation. -/
 def DiagramOver.ResidualEdgeRealisation.toHomomorphism
     {δ : DiagramOver Ψ A}
-    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
-    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
+    {e₀ : Fin δ.graph.edgeCount}
+    {indices : δ.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
     (r : δ.ResidualEdgeRealisation e₀ indices Φ') :
     GraphHomomorphism Φ' A indices.toFiniteMultigraph where
@@ -144,8 +144,8 @@ carrier and original ray-injectivity. This is a precise conditional
 construction, not a theorem that those witnesses always exist. -/
 def DiagramOver.ResidualEdgeRealisation.toPresentedDiagram
     {δ : DiagramOver Ψ A}
-    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
-    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
+    {e₀ : Fin δ.graph.edgeCount}
+    {indices : δ.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
     (r : δ.ResidualEdgeRealisation e₀ indices Φ')
     (hi : DiagramRayInjective δ) :
@@ -183,8 +183,8 @@ the existing α-quotient, but only **after** the edge witnesses and
 port-reflection proof are present. -/
 def DiagramOver.ResidualEdgeRealisation.toDiagramOver
     {δ : DiagramOver Ψ A}
-    {e₀ : Fin δ.diagram.presentation.graph.edgeCount}
-    {indices : δ.diagram.presentation.graph.ContractionFinIndex e₀}
+    {e₀ : Fin δ.graph.edgeCount}
+    {indices : δ.graph.ContractionFinIndex e₀}
     {Φ' : RawConstellation σ}
     (r : δ.ResidualEdgeRealisation e₀ indices Φ')
     (hi : DiagramRayInjective δ) :

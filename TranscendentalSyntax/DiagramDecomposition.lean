@@ -241,32 +241,32 @@ variable {σ : Signature} {Ψ : Constellation σ} {S : Bool → Nat → Prop}
 variable (S₀ : Bool → Nat → Prop) (δ : DiagramOver Ψ S)
 
 /-- An edge whose two rays are dual for `S₀`. -/
-def PartEdge (e : Fin δ.diagram.presentation.graph.edgeCount) : Prop :=
+def PartEdge (e : Fin δ.graph.edgeCount) : Prop :=
   Dual S₀ (δ.diagram.presentation.map.edge e).left.value
     (δ.diagram.presentation.map.edge e).right.value
 
 /-- The number of parts: components along the edges for `S₀`. -/
 noncomputable abbrev partCount : Nat :=
-  δ.diagram.presentation.graph.componentCount (δ.PartEdge S₀)
+  δ.graph.componentCount (δ.PartEdge S₀)
 
 /-- The part of a vertex. -/
-noncomputable abbrev partOf (v : Fin δ.diagram.presentation.graph.vertexCount) :
+noncomputable abbrev partOf (v : Fin δ.graph.vertexCount) :
     Fin (δ.partCount S₀) :=
-  δ.diagram.presentation.graph.component (δ.PartEdge S₀) v
+  δ.graph.component (δ.PartEdge S₀) v
 
 /-- The vertices of a part. -/
 noncomputable abbrev partVertices (k : Fin (δ.partCount S₀)) :
-    List (Fin δ.diagram.presentation.graph.vertexCount) :=
-  δ.diagram.presentation.graph.componentVertices (δ.PartEdge S₀) k
+    List (Fin δ.graph.vertexCount) :=
+  δ.graph.componentVertices (δ.PartEdge S₀) k
 
 /-- The edges of a part. -/
 noncomputable abbrev partEdges (k : Fin (δ.partCount S₀)) :
-    List (Fin δ.diagram.presentation.graph.edgeCount) :=
-  δ.diagram.presentation.graph.componentEdges (δ.PartEdge S₀) k
+    List (Fin δ.graph.edgeCount) :=
+  δ.graph.componentEdges (δ.PartEdge S₀) k
 
 /-- The links: the edges that are not for `S₀`. -/
-noncomputable abbrev links : List (Fin δ.diagram.presentation.graph.edgeCount) :=
-  δ.diagram.presentation.graph.linkList (δ.PartEdge S₀)
+noncomputable abbrev links : List (Fin δ.graph.edgeCount) :=
+  δ.graph.linkList (δ.PartEdge S₀)
 
 /-- The vertices of a part, numbered. -/
 noncomputable def partVertexNumbering (k : Fin (δ.partCount S₀)) :
@@ -285,26 +285,26 @@ noncomputable def linkNumbering :
 
 /-- Vertex `a` of part `k`, in the diagram. -/
 noncomputable def partVertex (k : Fin (δ.partCount S₀)) (a : Fin (δ.partVertices S₀ k).length) :
-    Fin δ.diagram.presentation.graph.vertexCount :=
+    Fin δ.graph.vertexCount :=
   ((δ.partVertexNumbering S₀ k).forward a).val
 
 /-- Edge `f` of part `k`, in the diagram. -/
 noncomputable def partEdgeAt (k : Fin (δ.partCount S₀)) (f : Fin (δ.partEdges S₀ k).length) :
-    Fin δ.diagram.presentation.graph.edgeCount :=
+    Fin δ.graph.edgeCount :=
   ((δ.partEdgeNumbering S₀ k).forward f).val
 
 /-- Link `j`, in the diagram. -/
 noncomputable def linkAt (j : Fin (δ.links S₀).length) :
-    Fin δ.diagram.presentation.graph.edgeCount :=
+    Fin δ.graph.edgeCount :=
   ((δ.linkNumbering S₀).forward j).val
 
 /-- A vertex of part `k`, as a vertex of the part. -/
-noncomputable def localIn (k : Fin (δ.partCount S₀)) (v : Fin δ.diagram.presentation.graph.vertexCount)
+noncomputable def localIn (k : Fin (δ.partCount S₀)) (v : Fin δ.graph.vertexCount)
     (hv : v ∈ δ.partVertices S₀ k) : Fin (δ.partVertices S₀ k).length :=
   (δ.partVertexNumbering S₀ k).backward ⟨v, hv⟩
 
 /-- A vertex, as a vertex of its part. -/
-noncomputable def localVertex (v : Fin δ.diagram.presentation.graph.vertexCount) :
+noncomputable def localVertex (v : Fin δ.graph.vertexCount) :
     Fin (δ.partVertices S₀ (δ.partOf S₀ v)).length :=
   δ.localIn S₀ (δ.partOf S₀ v) v (FiniteMultigraph.mem_componentVertices.mpr rfl)
 
@@ -314,7 +314,7 @@ theorem partOf_partVertex (k : Fin (δ.partCount S₀)) (a : Fin (δ.partVertice
     δ.partOf S₀ (δ.partVertex S₀ k a) = k :=
   FiniteMultigraph.mem_componentVertices.mp ((δ.partVertexNumbering S₀ k).forward a).property
 
-theorem partVertex_localIn (k : Fin (δ.partCount S₀)) (v : Fin δ.diagram.presentation.graph.vertexCount)
+theorem partVertex_localIn (k : Fin (δ.partCount S₀)) (v : Fin δ.graph.vertexCount)
     (hv : v ∈ δ.partVertices S₀ k) : δ.partVertex S₀ k (δ.localIn S₀ k v hv) = v := by
   unfold partVertex localIn
   rw [(δ.partVertexNumbering S₀ k).rightInv]
@@ -326,13 +326,13 @@ theorem localIn_partVertex (k : Fin (δ.partCount S₀)) (a : Fin (δ.partVertic
     (δ.partVertexNumbering S₀ k).forward a from Subtype.ext rfl]
   exact (δ.partVertexNumbering S₀ k).leftInv a
 
-theorem localIn_congr {k : Fin (δ.partCount S₀)} {v w : Fin δ.diagram.presentation.graph.vertexCount}
+theorem localIn_congr {k : Fin (δ.partCount S₀)} {v w : Fin δ.graph.vertexCount}
     (h : v = w) (hv : v ∈ δ.partVertices S₀ k) (hw : w ∈ δ.partVertices S₀ k) :
     δ.localIn S₀ k v hv = δ.localIn S₀ k w hw := by
   subst h
   rfl
 
-theorem partVertex_localVertex (v : Fin δ.diagram.presentation.graph.vertexCount) :
+theorem partVertex_localVertex (v : Fin δ.graph.vertexCount) :
     δ.partVertex S₀ (δ.partOf S₀ v) (δ.localVertex S₀ v) = v :=
   δ.partVertex_localIn _ _ _
 
@@ -340,7 +340,7 @@ theorem partVertex_injective (k : Fin (δ.partCount S₀)) : Function.Injective 
   fun _ _ h => (δ.partVertexNumbering S₀ k).forward_injective (Subtype.ext h)
 
 /-- A vertex of a part, with its part, is the vertex with its own part. -/
-theorem sigma_localIn (k : Fin (δ.partCount S₀)) (v : Fin δ.diagram.presentation.graph.vertexCount)
+theorem sigma_localIn (k : Fin (δ.partCount S₀)) (v : Fin δ.graph.vertexCount)
     (hv : v ∈ δ.partVertices S₀ k) :
     (⟨δ.partOf S₀ v, δ.localVertex S₀ v⟩ : Σ k : Fin (δ.partCount S₀), Fin (δ.partVertices S₀ k).length) =
       ⟨k, δ.localIn S₀ k v hv⟩ := by
@@ -353,18 +353,18 @@ theorem partEdge_partEdgeAt (k : Fin (δ.partCount S₀)) (f : Fin (δ.partEdges
   (FiniteMultigraph.mem_componentEdges.mp ((δ.partEdgeNumbering S₀ k).forward f).property).1
 
 theorem partOf_source_partEdgeAt (k : Fin (δ.partCount S₀)) (f : Fin (δ.partEdges S₀ k).length) :
-    δ.partOf S₀ (δ.diagram.presentation.graph.source (δ.partEdgeAt S₀ k f)) = k :=
+    δ.partOf S₀ (δ.graph.source (δ.partEdgeAt S₀ k f)) = k :=
   (FiniteMultigraph.mem_componentEdges.mp ((δ.partEdgeNumbering S₀ k).forward f).property).2
 
 theorem partOf_target_partEdgeAt (k : Fin (δ.partCount S₀)) (f : Fin (δ.partEdges S₀ k).length) :
-    δ.partOf S₀ (δ.diagram.presentation.graph.target (δ.partEdgeAt S₀ k f)) = k :=
+    δ.partOf S₀ (δ.graph.target (δ.partEdgeAt S₀ k f)) = k :=
   (FiniteMultigraph.component_target (δ.partEdge_partEdgeAt k f)).trans
     (δ.partOf_source_partEdgeAt k f)
 
 theorem partEdgeAt_injective (k : Fin (δ.partCount S₀)) : Function.Injective (δ.partEdgeAt S₀ k) :=
   fun _ _ h => (δ.partEdgeNumbering S₀ k).forward_injective (Subtype.ext h)
 
-theorem partEdgeAt_backward (k : Fin (δ.partCount S₀)) (e : Fin δ.diagram.presentation.graph.edgeCount)
+theorem partEdgeAt_backward (k : Fin (δ.partCount S₀)) (e : Fin δ.graph.edgeCount)
     (he : e ∈ δ.partEdges S₀ k) : δ.partEdgeAt S₀ k ((δ.partEdgeNumbering S₀ k).backward ⟨e, he⟩) = e := by
   unfold partEdgeAt
   rw [(δ.partEdgeNumbering S₀ k).rightInv]
@@ -375,7 +375,7 @@ theorem not_partEdge_linkAt (j : Fin (δ.links S₀).length) : ¬ δ.PartEdge S�
 theorem linkAt_injective : Function.Injective (δ.linkAt S₀) :=
   fun _ _ h => (δ.linkNumbering S₀).forward_injective (Subtype.ext h)
 
-theorem linkAt_backward (e : Fin δ.diagram.presentation.graph.edgeCount) (he : e ∈ δ.links S₀) :
+theorem linkAt_backward (e : Fin δ.graph.edgeCount) (he : e ∈ δ.links S₀) :
     δ.linkAt S₀ ((δ.linkNumbering S₀).backward ⟨e, he⟩) = e := by
   unfold linkAt
   rw [(δ.linkNumbering S₀).rightInv]
@@ -386,26 +386,26 @@ variable (S₀ δ)
 noncomputable def partGraph (k : Fin (δ.partCount S₀)) : FiniteMultigraph where
   vertexCount := (δ.partVertices S₀ k).length
   edgeCount := (δ.partEdges S₀ k).length
-  source f := δ.localIn S₀ k (δ.diagram.presentation.graph.source (δ.partEdgeAt S₀ k f))
+  source f := δ.localIn S₀ k (δ.graph.source (δ.partEdgeAt S₀ k f))
     (FiniteMultigraph.mem_componentVertices.mpr (δ.partOf_source_partEdgeAt k f))
-  target f := δ.localIn S₀ k (δ.diagram.presentation.graph.target (δ.partEdgeAt S₀ k f))
+  target f := δ.localIn S₀ k (δ.graph.target (δ.partEdgeAt S₀ k f))
     (FiniteMultigraph.mem_componentVertices.mpr (δ.partOf_target_partEdgeAt k f))
 
 variable {S₀ δ}
 
 theorem partVertex_source (k : Fin (δ.partCount S₀)) (f : Fin (δ.partEdges S₀ k).length) :
     δ.partVertex S₀ k ((δ.partGraph S₀ k).source f) =
-      δ.diagram.presentation.graph.source (δ.partEdgeAt S₀ k f) :=
+      δ.graph.source (δ.partEdgeAt S₀ k f) :=
   δ.partVertex_localIn _ _ _
 
 theorem partVertex_target (k : Fin (δ.partCount S₀)) (f : Fin (δ.partEdges S₀ k).length) :
     δ.partVertex S₀ k ((δ.partGraph S₀ k).target f) =
-      δ.diagram.presentation.graph.target (δ.partEdgeAt S₀ k f) :=
+      δ.graph.target (δ.partEdgeAt S₀ k f) :=
   δ.partVertex_localIn _ _ _
 
 /-- A walk along edges for `S₀` from a vertex of part `k` is a walk of part `k`. -/
-private theorem partWalk {k : Fin (δ.partCount S₀)} {u w : Fin δ.diagram.presentation.graph.vertexCount}
-    (p : δ.diagram.presentation.graph.PWalk (δ.PartEdge S₀) u w) :
+private theorem partWalk {k : Fin (δ.partCount S₀)} {u w : Fin δ.graph.vertexCount}
+    (p : δ.graph.PWalk (δ.PartEdge S₀) u w) :
     ∀ (hu : u ∈ δ.partVertices S₀ k) (hw : w ∈ δ.partVertices S₀ k),
       (δ.partGraph S₀ k).Walk (δ.localIn S₀ k u hu) (δ.localIn S₀ k w hw) := by
   induction p with
@@ -422,7 +422,7 @@ private theorem partWalk {k : Fin (δ.partCount S₀)} {u w : Fin δ.diagram.pre
       have hk : δ.partOf S₀ u = k := FiniteMultigraph.mem_componentVertices.mp hu
       have hv : v ∈ δ.partVertices S₀ k :=
         FiniteMultigraph.mem_componentVertices.mpr (huv.trans hk)
-      have hsrc : δ.partOf S₀ (δ.diagram.presentation.graph.source e) = k := by
+      have hsrc : δ.partOf S₀ (δ.graph.source e) = k := by
         rcases adj with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · rw [← h1]; exact hk
         · rw [← h2]; exact huv.trans hk
@@ -431,11 +431,11 @@ private theorem partWalk {k : Fin (δ.partCount S₀)} {u w : Fin δ.diagram.pre
       have hf : δ.partEdgeAt S₀ k f = e := δ.partEdgeAt_backward k e hmem
       refine .step f ?_ (ih hv hw)
       have es : (δ.partGraph S₀ k).source f =
-          δ.localIn S₀ k (δ.diagram.presentation.graph.source e)
+          δ.localIn S₀ k (δ.graph.source e)
             (FiniteMultigraph.mem_componentVertices.mpr hsrc) :=
         δ.localIn_congr (congrArg _ hf) _ _
       have et : (δ.partGraph S₀ k).target f =
-          δ.localIn S₀ k (δ.diagram.presentation.graph.target e)
+          δ.localIn S₀ k (δ.graph.target e)
             (FiniteMultigraph.mem_componentVertices.mpr
               ((FiniteMultigraph.component_target he).trans hsrc)) :=
         δ.localIn_congr (congrArg _ hf) _ _
@@ -449,7 +449,7 @@ theorem partGraph_connected (k : Fin (δ.partCount S₀)) : (δ.partGraph S₀ k
   refine ⟨List.length_pos_iff.mpr (FiniteMultigraph.componentVertices_ne_nil k), fun a b => ?_⟩
   have ha := ((δ.partVertexNumbering S₀ k).forward a).property
   have hb := ((δ.partVertexNumbering S₀ k).forward b).property
-  have hab : δ.diagram.presentation.graph.PWalk (δ.PartEdge S₀) (δ.partVertex S₀ k a)
+  have hab : δ.graph.PWalk (δ.PartEdge S₀) (δ.partVertex S₀ k a)
       (δ.partVertex S₀ k b) :=
     FiniteMultigraph.component_eq_iff.mp ((δ.partOf_partVertex k a).trans (δ.partOf_partVertex k b).symm)
   have hw := partWalk hab ha hb
@@ -459,7 +459,7 @@ theorem partGraph_connected (k : Fin (δ.partCount S₀)) : (δ.partGraph S₀ k
 variable (S₀ δ)
 
 /-- An edge for `S₀`, as a dependency edge for `S₀`. -/
-def restrictEdge (e : Fin δ.diagram.presentation.graph.edgeCount) (h : δ.PartEdge S₀ e) :
+def restrictEdge (e : Fin δ.graph.edgeCount) (h : δ.PartEdge S₀ e) :
     DependencyEdge δ.raw S₀ where
   source := (δ.diagram.presentation.map.edge e).source
   target := (δ.diagram.presentation.map.edge e).target
@@ -483,7 +483,7 @@ noncomputable def partPresentation (k : Fin (δ.partCount S₀)) : DiagramPresen
 
 /-- A port of part `k`, as a port of the diagram. -/
 noncomputable def liftPort (k : Fin (δ.partCount S₀)) (p : RayPort (δ.partGraph S₀ k)) :
-    RayPort δ.diagram.presentation.graph :=
+    RayPort δ.graph :=
   ⟨δ.partVertex S₀ k p.vertex, p.position⟩
 
 variable {S₀ δ}
@@ -561,7 +561,7 @@ theorem decompositionPart_freePort_iff (k : Fin (δ.partCount S₀)) (p : RayPor
   refine and_congr_right fun _ => ?_
   constructor
   · intro hn e hu he
-    have hsrc : δ.partOf S₀ (δ.diagram.presentation.graph.source e) = k := by
+    have hsrc : δ.partOf S₀ (δ.graph.source e) = k := by
       rcases hu with h | h
       · exact (congrArg (δ.partOf S₀) (congrArg RayPort.vertex h)).trans
           (δ.partOf_partVertex k _)
@@ -593,10 +593,10 @@ noncomputable def decompositionData (mono : ∀ p f, S₀ p f → S p f) : Gluin
   parts := δ.partCount S₀
   part := δ.decompositionPart S₀
   links := (δ.links S₀).length
-  linkSource j := δ.partOf S₀ (δ.diagram.presentation.graph.source (δ.linkAt S₀ j))
-  linkTarget j := δ.partOf S₀ (δ.diagram.presentation.graph.target (δ.linkAt S₀ j))
-  sourceVertex j := δ.localVertex S₀ (δ.diagram.presentation.graph.source (δ.linkAt S₀ j))
-  targetVertex j := δ.localVertex S₀ (δ.diagram.presentation.graph.target (δ.linkAt S₀ j))
+  linkSource j := δ.partOf S₀ (δ.graph.source (δ.linkAt S₀ j))
+  linkTarget j := δ.partOf S₀ (δ.graph.target (δ.linkAt S₀ j))
+  sourceVertex j := δ.localVertex S₀ (δ.graph.source (δ.linkAt S₀ j))
+  targetVertex j := δ.localVertex S₀ (δ.graph.target (δ.linkAt S₀ j))
   link j := δ.diagram.presentation.map.edge (δ.linkAt S₀ j)
   link_source _ := (δ.diagram.presentation.map.preservesSource _).trans
     (congrArg δ.diagram.presentation.map.vertex (δ.partVertex_localVertex _).symm)
@@ -607,7 +607,7 @@ variable {S₀ δ}
 
 /-- A port at an end of a link, as a port of the diagram. -/
 noncomputable def liftEnd {mono : ∀ p f, S₀ p f → S p f}
-    (x : (δ.decompositionData S₀ mono).Vertex × Nat) : RayPort δ.diagram.presentation.graph :=
+    (x : (δ.decompositionData S₀ mono).Vertex × Nat) : RayPort δ.graph :=
   δ.liftPort S₀ x.1.1 ⟨x.1.2, x.2⟩
 
 /-- An end of a link is that end of the link in the diagram. -/
@@ -619,7 +619,7 @@ theorem liftEnd_linkEnd (mono : ∀ p f, S₀ p f → S p f) (j : Fin (δ.links 
   · exact RayPort.ext (δ.partVertex_localVertex _) rfl
   · exact RayPort.ext (δ.partVertex_localVertex _) rfl
 
-private theorem usedBy_cond (e : Fin δ.diagram.presentation.graph.edgeCount) (b : Bool) :
+private theorem usedBy_cond (e : Fin δ.graph.edgeCount) (b : Bool) :
     PortUsedBy δ (cond b (δ.diagram.presentation.leftPort e) (δ.diagram.presentation.rightPort e)) e := by
   cases b
   · exact Or.inr rfl
@@ -627,7 +627,7 @@ private theorem usedBy_cond (e : Fin δ.diagram.presentation.graph.edgeCount) (b
 
 /-- A walk of the diagram is a walk of the skeleton, part by part. -/
 private theorem skeletonWalk (mono : ∀ p f, S₀ p f → S p f)
-    {u w : Fin δ.diagram.presentation.graph.vertexCount} (p : δ.diagram.presentation.graph.Walk u w) :
+    {u w : Fin δ.graph.vertexCount} (p : δ.graph.Walk u w) :
     (δ.decompositionData S₀ mono).skeleton.Walk (δ.partOf S₀ u) (δ.partOf S₀ w) := by
   induction p with
   | refl v => exact .refl _
@@ -646,10 +646,10 @@ private theorem skeletonWalk (mono : ∀ p f, S₀ p f → S p f)
         let j := (δ.linkNumbering S₀).backward ⟨e, hmem⟩
         have hj : δ.linkAt S₀ j = e := δ.linkAt_backward e hmem
         refine .step j ?_ ih
-        show (δ.partOf S₀ u = δ.partOf S₀ (δ.diagram.presentation.graph.source (δ.linkAt S₀ j)) ∧
-            δ.partOf S₀ v = δ.partOf S₀ (δ.diagram.presentation.graph.target (δ.linkAt S₀ j))) ∨
-          (δ.partOf S₀ u = δ.partOf S₀ (δ.diagram.presentation.graph.target (δ.linkAt S₀ j)) ∧
-            δ.partOf S₀ v = δ.partOf S₀ (δ.diagram.presentation.graph.source (δ.linkAt S₀ j)))
+        show (δ.partOf S₀ u = δ.partOf S₀ (δ.graph.source (δ.linkAt S₀ j)) ∧
+            δ.partOf S₀ v = δ.partOf S₀ (δ.graph.target (δ.linkAt S₀ j))) ∨
+          (δ.partOf S₀ u = δ.partOf S₀ (δ.graph.target (δ.linkAt S₀ j)) ∧
+            δ.partOf S₀ v = δ.partOf S₀ (δ.graph.source (δ.linkAt S₀ j)))
         rw [hj]
         rcases adj with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · exact Or.inl ⟨congrArg _ h1, congrArg _ h2⟩
@@ -711,7 +711,7 @@ variable {S₀ δ}
 
 /-- The vertices of the parts are the vertices of the diagram. -/
 noncomputable def partVertexBijection (mono : ∀ p f, S₀ p f → S p f) :
-    IndexBijection (δ.decompositionData S₀ mono).Vertex (Fin δ.diagram.presentation.graph.vertexCount) where
+    IndexBijection (δ.decompositionData S₀ mono).Vertex (Fin δ.graph.vertexCount) where
   forward x := δ.partVertex S₀ x.1 x.2
   backward v := ⟨δ.partOf S₀ v, δ.localVertex S₀ v⟩
   leftInv x := by
@@ -721,13 +721,13 @@ noncomputable def partVertexBijection (mono : ∀ p f, S₀ p f → S p f) :
   rightInv v := δ.partVertex_localVertex v
 
 /-- An edge of a part, with its part, is the edge with the part of its source. -/
-private theorem sigma_partEdge (k : Fin (δ.partCount S₀)) (e : Fin δ.diagram.presentation.graph.edgeCount)
-    (he : e ∈ δ.partEdges S₀ k) (he' : e ∈ δ.partEdges S₀ (δ.partOf S₀ (δ.diagram.presentation.graph.source e))) :
-    (⟨δ.partOf S₀ (δ.diagram.presentation.graph.source e),
+private theorem sigma_partEdge (k : Fin (δ.partCount S₀)) (e : Fin δ.graph.edgeCount)
+    (he : e ∈ δ.partEdges S₀ k) (he' : e ∈ δ.partEdges S₀ (δ.partOf S₀ (δ.graph.source e))) :
+    (⟨δ.partOf S₀ (δ.graph.source e),
         (δ.partEdgeNumbering S₀ _).backward ⟨e, he'⟩⟩ :
         Σ k : Fin (δ.partCount S₀), Fin (δ.partEdges S₀ k).length) =
       ⟨k, (δ.partEdgeNumbering S₀ k).backward ⟨e, he⟩⟩ := by
-  have hk : δ.partOf S₀ (δ.diagram.presentation.graph.source e) = k :=
+  have hk : δ.partOf S₀ (δ.graph.source e) = k :=
     (FiniteMultigraph.mem_componentEdges.mp he).2
   subst hk
   rfl
@@ -735,13 +735,13 @@ private theorem sigma_partEdge (k : Fin (δ.partCount S₀)) (e : Fin δ.diagram
 open Classical in
 /-- The edges of the parts and the links are the edges of the diagram. -/
 noncomputable def partEdgeBijection (mono : ∀ p f, S₀ p f → S p f) :
-    IndexBijection (δ.decompositionData S₀ mono).Edge (Fin δ.diagram.presentation.graph.edgeCount) where
+    IndexBijection (δ.decompositionData S₀ mono).Edge (Fin δ.graph.edgeCount) where
   forward
     | .inl x => δ.partEdgeAt S₀ x.1 x.2
     | .inr j => δ.linkAt S₀ j
   backward e :=
     if he : δ.PartEdge S₀ e then
-      .inl ⟨δ.partOf S₀ (δ.diagram.presentation.graph.source e),
+      .inl ⟨δ.partOf S₀ (δ.graph.source e),
         (δ.partEdgeNumbering S₀ _).backward ⟨e, FiniteMultigraph.mem_componentEdges.mpr ⟨he, rfl⟩⟩⟩
     else .inr ((δ.linkNumbering S₀).backward ⟨e, FiniteMultigraph.mem_linkList.mpr he⟩)
   leftInv x := by
@@ -771,7 +771,7 @@ noncomputable def partEdgeBijection (mono : ∀ p f, S₀ p f → S p f) :
 private theorem edgeEnd_eq (mono : ∀ p f, S₀ p f → S p f) (E : (δ.decompositionData S₀ mono).Edge)
     (b : Bool) :
     (⟨(partVertexBijection mono).forward ((δ.decompositionData S₀ mono).edgeEnd E b).1,
-        ((δ.decompositionData S₀ mono).edgeEnd E b).2⟩ : RayPort δ.diagram.presentation.graph) =
+        ((δ.decompositionData S₀ mono).edgeEnd E b).2⟩ : RayPort δ.graph) =
       cond b (δ.diagram.presentation.leftPort ((partEdgeBijection mono).forward E))
         (δ.diagram.presentation.rightPort ((partEdgeBijection mono).forward E)) := by
   rcases E with ⟨k, f⟩ | j <;> cases b
@@ -797,10 +797,10 @@ noncomputable def decompose_isomorphism (mono : ∀ p f, S₀ p f → S p f) (hi
   rayLink e := by
     refine Or.inl ⟨?_, ?_⟩
     · exact (congrArg (fun x : (δ.decompositionData S₀ mono).Vertex × Nat =>
-          (⟨(partVertexBijection mono).forward x.1, x.2⟩ : RayPort δ.diagram.presentation.graph))
+          (⟨(partVertexBijection mono).forward x.1, x.2⟩ : RayPort δ.graph))
           ((δ.decompositionData S₀ mono).portOf_leftPort e)).trans (edgeEnd_eq mono _ true)
     · exact (congrArg (fun x : (δ.decompositionData S₀ mono).Vertex × Nat =>
-          (⟨(partVertexBijection mono).forward x.1, x.2⟩ : RayPort δ.diagram.presentation.graph))
+          (⟨(partVertexBijection mono).forward x.1, x.2⟩ : RayPort δ.graph))
           ((δ.decompositionData S₀ mono).portOf_rightPort e)).trans (edgeEnd_eq mono _ false)
 
 /-- **So the decomposition presents the same diagram class.** -/
@@ -847,7 +847,7 @@ theorem not_partEdge_linkEdge (hlinks : ∀ j, ¬ Dual S₀ (G.link j).left.valu
 /-- With links not for `S₀`, a walk along edges for `S₀` stays in one part. -/
 theorem vertexPart_eq_of_walk (hlinks : ∀ j, ¬ Dual S₀ (G.link j).left.value (G.link j).right.value)
     {u w : Fin G.graph.vertexCount}
-    (p : (G.diagramOver hΨ).diagram.presentation.graph.PWalk ((G.diagramOver hΨ).PartEdge S₀) u w) :
+    (p : (G.diagramOver hΨ).graph.PWalk ((G.diagramOver hΨ).PartEdge S₀) u w) :
     G.vertexPart u = G.vertexPart w := by
   induction p with
   | refl v => rfl
@@ -867,7 +867,7 @@ theorem vertexPart_eq_of_walk (hlinks : ∀ j, ¬ Dual S₀ (G.link j).left.valu
 
 /-- Vertices of one part are joined by edges for `S₀`. -/
 theorem walk_of_part (i : Fin G.parts) (a a' : Fin (G.vertexCount i)) :
-    (G.diagramOver hΨ).diagram.presentation.graph.PWalk ((G.diagramOver hΨ).PartEdge S₀)
+    (G.diagramOver hΨ).graph.PWalk ((G.diagramOver hΨ).PartEdge S₀)
       (G.embed i a) (G.embed i a') := by
   have p := (G.part i).connected.2 a a'
   induction p with
@@ -1066,14 +1066,14 @@ namespace DiagramOver
 variable {σ : Signature} {Ψ : Constellation σ} {S₀ S : Bool → Nat → Prop} {δ : DiagramOver Ψ S}
 
 /-- **No edge for `S₀` joins two parts.** -/
-theorem partOf_target_of_partEdge {e : Fin δ.diagram.presentation.graph.edgeCount}
+theorem partOf_target_of_partEdge {e : Fin δ.graph.edgeCount}
     (he : δ.PartEdge S₀ e) :
-    δ.partOf S₀ (δ.diagram.presentation.graph.target e) =
-      δ.partOf S₀ (δ.diagram.presentation.graph.source e) :=
+    δ.partOf S₀ (δ.graph.target e) =
+      δ.partOf S₀ (δ.graph.source e) :=
   FiniteMultigraph.component_target he
 
 /-- **The links are exactly the edges that are not for `S₀`.** -/
-theorem mem_links {e : Fin δ.diagram.presentation.graph.edgeCount} :
+theorem mem_links {e : Fin δ.graph.edgeCount} :
     e ∈ δ.links S₀ ↔ ¬ δ.PartEdge S₀ e :=
   FiniteMultigraph.mem_linkList
 

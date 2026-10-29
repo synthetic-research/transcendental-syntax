@@ -418,13 +418,13 @@ of a diagram for `B`, at the ray's vertex: every ray linked there has a colour i
 `B`, and shares no variable with it. -/
 theorem DiagramOver.not_occursInFamily_of_separated {R : RawConstellation σ}
     (δ : DiagramOver (quotientOfRaw R) B) (hsep : δ.raw.Separated A B)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
+    (v : Fin δ.graph.vertexCount)
     (r : IndexedRay δ.raw (δ.diagram.presentation.map.vertex v))
     (hA : HasSelectedColour A r.value) {x : Nat} (hx : r.value.HasVar x) :
     ¬ ScopedEquation.OccursInFamily (fun e => δ.underlyingEquation e) v x := by
   intro ⟨e, he⟩
   rcases he with he | he
-  · change (ScopedTerm.fromTerm (δ.diagram.presentation.graph.source e)
+  · change (ScopedTerm.fromTerm (δ.graph.source e)
       (Term.underlying (δ.diagram.presentation.map.edge e).left.value)).HasVar _ _ at he
     obtain ⟨hv, hx'⟩ := ScopedTerm.HasVar.of_fromTerm he
     have hidx : (δ.diagram.presentation.map.edge e).source =
@@ -432,7 +432,7 @@ theorem DiagramOver.not_occursInFamily_of_separated {R : RawConstellation σ}
       rw [δ.diagram.presentation.map.preservesSource e, hv]
     exact hsep r ((δ.diagram.presentation.map.edge e).left.castOcc hidx) x hA
       (δ.diagram.presentation.map.edge e).dual.1 hx hx'.of_underlying
-  · change (ScopedTerm.fromTerm (δ.diagram.presentation.graph.target e)
+  · change (ScopedTerm.fromTerm (δ.graph.target e)
       (Term.underlying (δ.diagram.presentation.map.edge e).right.value)).HasVar _ _ at he
     obtain ⟨hv, hx'⟩ := ScopedTerm.HasVar.of_fromTerm he
     have hidx : (δ.diagram.presentation.map.edge e).target =
@@ -448,7 +448,7 @@ with the principal solution substituted. -/
 theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_var_injective
     {Ψ : Constellation σ} {S : Bool → Nat → Prop} {d : RayInjectiveCorrectSaturatedDiagram Ψ S}
     (P : d.Presentation)
-    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p})
+    (p : {p : RayPort P.diagram.graph // FreePort P.diagram p})
     (r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex))
     (hr : r.index.val = p.val.position)
     (hvar : ∀ x, r.value.HasVar x →
@@ -470,7 +470,7 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_var_i
     SourceDualDescent.toSource_subst_fromTerm _ _ _ _
   rw [hsub, hval]
   -- On the ray's variables, that substitution is an injective renaming.
-  let c := ScopeCode.forFin P.diagram.diagram.presentation.graph.vertexCount
+  let c := ScopeCode.forFin P.diagram.graph.vertexCount
   let code : Nat → Nat := fun x =>
     match P.solution.substitution p.val.vertex x with
     | .var w y => c.encode w y
@@ -514,7 +514,7 @@ that renaming extends to a permutation
 theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_not_occurs
     {Ψ : Constellation σ} {S : Bool → Nat → Prop} {d : RayInjectiveCorrectSaturatedDiagram Ψ S}
     (P : d.Presentation)
-    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p})
+    (p : {p : RayPort P.diagram.graph // FreePort P.diagram p})
     (r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex))
     (hr : r.index.val = p.val.position)
     (hout : ∀ x, r.value.HasVar x →
@@ -532,11 +532,11 @@ and equal images under the principal solution stay equal under the solution. -/
 theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed_of_solution
     {Ψ : Constellation σ} {S : Bool → Nat → Prop} {d : RayInjectiveCorrectSaturatedDiagram Ψ S}
     (P : d.Presentation)
-    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p})
+    (p : {p : RayPort P.diagram.graph // FreePort P.diagram p})
     (r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex))
     (hr : r.index.val = p.val.position)
-    (ρ : Fin P.diagram.diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin P.diagram.diagram.presentation.graph.vertexCount))
+    (ρ : Fin P.diagram.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin P.diagram.graph.vertexCount))
     (hρ : ∀ e, ScopedEquation.Satisfied ρ (P.diagram.underlyingEquation e))
     (hvar : ∀ x, r.value.HasVar x → ∃ w y, ρ p.val.vertex x = .var w y)
     (hinj : ∀ x x', r.value.HasVar x → r.value.HasVar x' →
@@ -562,7 +562,7 @@ vertex have colours in `B` (`DiagramOver.not_occursInFamily_of_separated`). -/
 theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_renamed
     (hsep : Φ.Separated A B) {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B}
     (P : d.Presentation)
-    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p})
+    (p : {p : RayPort P.diagram.graph // FreePort P.diagram p})
     (r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex))
     (hr : r.index.val = p.val.position) (hA : HasSelectedColour A r.value) :
     ∃ π : VariablePermutation,
@@ -586,7 +586,7 @@ with `g·X′`. -/
 def RawConstellation.RenamesSelected (Φ : RawConstellation σ) (A B : Bool → Nat → Prop) :
     Prop :=
   ∀ {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B} (P : d.Presentation)
-    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p})
+    (p : {p : RayPort P.diagram.graph // FreePort P.diagram p})
     (r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex)),
     r.index.val = p.val.position → HasSelectedColour A r.value →
       ∃ π : VariablePermutation,
@@ -614,7 +614,7 @@ theorem rayInjectiveExecutionRaw_ray_renamed
     (hren : Φ.RenamesSelected A B) {j : Nat} (r : IndexedRay (rayInjectiveExecutionRaw hMGU Φ B) j)
     (hA : HasSelectedColour A r.value) :
     ∃ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B, ∃ P : d.Presentation,
-      ∃ p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p},
+      ∃ p : {p : RayPort P.diagram.graph // FreePort P.diagram p},
       ∃ r' : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex),
         r'.index.val = p.val.position ∧ HasSelectedColour A r'.value ∧
         ∃ π : VariablePermutation, r.value = Term.rename π.forward r'.value := by
@@ -648,8 +648,8 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_dual_iff
     (S : Bool → Nat → Prop) (hren : Φ.RenamesSelected A B)
     {d d' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B}
     (P : d.Presentation) (P' : d'.Presentation)
-    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p})
-    (p' : {p : RayPort P'.diagram.diagram.presentation.graph // FreePort P'.diagram p})
+    (p : {p : RayPort P.diagram.graph // FreePort P.diagram p})
+    (p' : {p : RayPort P'.diagram.graph // FreePort P'.diagram p})
     (r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex))
     (hr : r.index.val = p.val.position)
     (r' : IndexedRay P'.diagram.raw (P'.diagram.diagram.presentation.map.vertex p'.val.vertex))
@@ -666,7 +666,7 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_dual_iff
 abbrev RayInjectiveCorrectSaturatedDiagram.Presentation.SelectedPort (A : Bool → Nat → Prop)
     {Ψ : Constellation σ} {d : RayInjectiveCorrectSaturatedDiagram Ψ B} (P : d.Presentation) :
     Type :=
-  {p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p} //
+  {p : {p : RayPort P.diagram.graph // FreePort P.diagram p} //
     ∃ r : IndexedRay P.diagram.raw (P.diagram.diagram.presentation.map.vertex p.val.vertex),
       r.index.val = p.val.position ∧ HasSelectedColour A r.value}
 

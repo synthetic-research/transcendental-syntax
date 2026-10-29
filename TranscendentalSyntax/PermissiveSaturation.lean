@@ -36,7 +36,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 saturated: it always has a proper extension, a copy of the edge from its
 source to a fresh vertex (`DiagramOver.withLeaf`). -/
 theorem not_structurallySaturated_of_edge (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e₀ : Fin δ.graph.edgeCount) :
     ¬ StructurallySaturated (sourceDiagramOf δ) := by
   intro hsat
   let P := δ.diagram.presentation
@@ -51,8 +51,8 @@ theorem not_structurallySaturated_of_edge (δ : DiagramOver Ψ A)
 diagram is presented by an edgeless (hence single-vertex) graph. -/
 theorem structurallySaturated_edgeCount_eq_zero (δ : DiagramOver Ψ A)
     (hsat : StructurallySaturated (sourceDiagramOf δ)) :
-    δ.diagram.presentation.graph.edgeCount = 0 := by
-  rcases h : δ.diagram.presentation.graph.edgeCount with _ | k
+    δ.graph.edgeCount = 0 := by
+  rcases h : δ.graph.edgeCount with _ | k
   · rfl
   · exact absurd hsat
       (not_structurallySaturated_of_edge δ ⟨0, by omega⟩)

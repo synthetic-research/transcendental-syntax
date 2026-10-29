@@ -31,6 +31,11 @@ structure DiagramOver {σ : Signature}
   identifies : quotientOfRaw raw = Ψ
   diagram : PresentedDiagram raw A
 
+/-- The graph of the diagram's chosen presentation, `δ.diagram.presentation.graph`. -/
+abbrev DiagramOver.graph {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    (δ : DiagramOver Ψ A) : FiniteMultigraph :=
+  δ.diagram.presentation.graph
+
 /-- A labelled graph isomorphism between diagram presentations with
     potentially *different* raw representatives of the same α-constellation.
     The raw star-index equality is guaranteed by the ambient quotient
@@ -40,11 +45,11 @@ structure DiagramOverIsomorphism {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ ε : DiagramOver Ψ A) where
   vertex : IndexBijection
-    (Fin δ.diagram.presentation.graph.vertexCount)
-    (Fin ε.diagram.presentation.graph.vertexCount)
+    (Fin δ.graph.vertexCount)
+    (Fin ε.graph.vertexCount)
   edge : IndexBijection
-    (Fin δ.diagram.presentation.graph.edgeCount)
-    (Fin ε.diagram.presentation.graph.edgeCount)
+    (Fin δ.graph.edgeCount)
+    (Fin ε.graph.edgeCount)
   starLabel : ∀ v,
     δ.diagram.presentation.map.vertex v =
     ε.diagram.presentation.map.vertex (vertex.forward v)

@@ -143,11 +143,11 @@ private def presented : PresentedDiagram Ψraw C where
 def δ : DiagramOver (quotientOfRaw Ψraw) C :=
   presentedDiagramOver presented
 
-private def soleEdge : Fin δ.diagram.presentation.graph.edgeCount :=
+private def soleEdge : Fin δ.graph.edgeCount :=
   ⟨0, by decide⟩
 
 private theorem everyEdgeIsSole
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     e = soleEdge := by
   apply Fin.ext
   have he : e.val < 1 := by
@@ -184,9 +184,9 @@ theorem aPortFree :
   · refine ⟨alphaClassOfRaw (⟨2, rightStar⟩ : RawStar σ), ?_, by decide⟩
     rfl
   · rintro ⟨e, h⟩
-    letI : DecidableEq (RayPort δ.diagram.presentation.graph) := inferInstance
+    letI : DecidableEq (RayPort δ.graph) := inferInstance
     have absent :
-        ∀ f : Fin δ.diagram.presentation.graph.edgeCount,
+        ∀ f : Fin δ.graph.edgeCount,
           δ.diagram.presentation.leftPort f ≠ ⟨(1 : Fin 2), 1⟩ ∧
           δ.diagram.presentation.rightPort f ≠ ⟨(1 : Fin 2), 1⟩ := by
       decide
@@ -197,7 +197,7 @@ theorem aPortFree :
 /-- Not just an exhibited free ray: the derived diagram has
     exactly ONE free source port, the right-hand constant a. -/
 theorem onlyFreePort
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : FreePort δ p) :
     p = ⟨(1 : Fin 2), 1⟩ := by
   rcases p with ⟨v, k⟩
@@ -245,7 +245,7 @@ theorem onlyFreePort
 /-- Consequently the exact quotient-level index family free(δ)
     contains precisely the constant a port, not extra results. -/
 theorem uniqueFreePortIndex
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     p.val = ⟨(1 : Fin 2), 1⟩ :=
   onlyFreePort p.val p.property
 

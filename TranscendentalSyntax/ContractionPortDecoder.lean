@@ -37,10 +37,10 @@ every *decodable* contracted port. This holds for selected self-loops
 and non-loops and includes untouched vertices. -/
 theorem DiagramOver.canonicalPortDecode_injective_on_some
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (q r : RayPort indices.toFiniteMultigraph)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hq : δ.canonicalPortDecode e₀ indices q = some p)
     (hr : δ.canonicalPortDecode e₀ indices r = some p) :
     q = r := by
@@ -50,12 +50,12 @@ theorem DiagramOver.canonicalPortDecode_injective_on_some
       cases hrv : indices.vertex.forward r.vertex with
       | inl oldR =>
           have hq' : (⟨oldQ.val, q.position⟩ :
-              RayPort δ.diagram.presentation.graph) = p := by
+              RayPort δ.graph) = p := by
             have hx := hq
             simp [DiagramOver.canonicalPortDecode, hqv] at hx
             exact hx
           have hr' : (⟨oldR.val, r.position⟩ :
-              RayPort δ.diagram.presentation.graph) = p := by
+              RayPort δ.graph) = p := by
             have hx := hr
             simp [DiagramOver.canonicalPortDecode, hrv] at hx
             exact hx
@@ -70,18 +70,18 @@ theorem DiagramOver.canonicalPortDecode_injective_on_some
             exact (indices.vertex.leftInv q.vertex).symm.trans
               (hh'.trans (indices.vertex.leftInv r.vertex))
           have hpos : q.position = r.position :=
-            congrArg (fun z : RayPort δ.diagram.presentation.graph => z.position)
+            congrArg (fun z : RayPort δ.graph => z.position)
               (hq'.trans hr'.symm)
           exact rayPort_eq_parts q r hvr hpos
       | inr unitR =>
           cases unitR
           have hq' : (⟨oldQ.val, q.position⟩ :
-              RayPort δ.diagram.presentation.graph) = p := by
+              RayPort δ.graph) = p := by
             have hx := hq
             simp [DiagramOver.canonicalPortDecode, hqv] at hx
             exact hx
-          by_cases hloop : δ.diagram.presentation.graph.source e₀ =
-              δ.diagram.presentation.graph.target e₀
+          by_cases hloop : δ.graph.source e₀ =
+              δ.graph.target e₀
           · by_cases hj : r.position < δ.loopFusionRayCount e₀
             · have hr' :
                 δ.loopFusedOriginalPort e₀ hloop
@@ -115,12 +115,12 @@ theorem DiagramOver.canonicalPortDecode_injective_on_some
       cases hrv : indices.vertex.forward r.vertex with
       | inl oldR =>
           have hr' : (⟨oldR.val, r.position⟩ :
-              RayPort δ.diagram.presentation.graph) = p := by
+              RayPort δ.graph) = p := by
             have hx := hr
             simp [DiagramOver.canonicalPortDecode, hrv] at hx
             exact hx
-          by_cases hloop : δ.diagram.presentation.graph.source e₀ =
-              δ.diagram.presentation.graph.target e₀
+          by_cases hloop : δ.graph.source e₀ =
+              δ.graph.target e₀
           · by_cases hj : q.position < δ.loopFusionRayCount e₀
             · have hq' :
                 δ.loopFusedOriginalPort e₀ hloop
@@ -156,8 +156,8 @@ theorem DiagramOver.canonicalPortDecode_injective_on_some
             have hh' := congrArg indices.vertex.backward hh
             exact (indices.vertex.leftInv q.vertex).symm.trans
               (hh'.trans (indices.vertex.leftInv r.vertex))
-          by_cases hloop : δ.diagram.presentation.graph.source e₀ =
-              δ.diagram.presentation.graph.target e₀
+          by_cases hloop : δ.graph.source e₀ =
+              δ.graph.target e₀
           · by_cases hjq : q.position < δ.loopFusionRayCount e₀
             · by_cases hjr : r.position < δ.loopFusionRayCount e₀
               · have hq' : δ.loopFusedOriginalPort e₀ hloop
@@ -230,7 +230,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- The converse of the existing port_lt_occurrenceRawStar lemma. -/
 theorem DiagramOver.portAvailable_of_occurrenceRawStar_lt
     (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : p.position < (δ.occurrenceRawStar p.vertex).1) :
     PortAvailable δ p := by
   refine ⟨alphaClassOfRaw (δ.occurrenceRawStar p.vertex), ?_, hp⟩
@@ -253,7 +253,7 @@ belongs to an actual old raw source star, whether or not a dependency
 edge uses it. -/
 theorem DiagramOver.fusedStarOriginalPort_available
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (s : δ.FusedStarPositions e₀) :
     PortAvailable δ (δ.fusedStarOriginalPort e₀ s) := by
   cases s with
@@ -261,19 +261,19 @@ theorem DiagramOver.fusedStarOriginalPort_available
       let ray := (δ.diagram.presentation.map.edge e₀).left
       refine ⟨alphaClassOfRaw (⟨ray.count, ray.star⟩ : RawStar σ), ?_, j.val.isLt⟩
       change Ψ (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e₀)) =
+        (δ.graph.source e₀)) =
         some (alphaClassOfRaw (⟨ray.count, ray.star⟩ : RawStar σ))
       have heq : (quotientOfRaw δ.raw)
           (δ.diagram.presentation.map.vertex
-            (δ.diagram.presentation.graph.source e₀)) =
+            (δ.graph.source e₀)) =
           Ψ (δ.diagram.presentation.map.vertex
-            (δ.diagram.presentation.graph.source e₀)) :=
+            (δ.graph.source e₀)) :=
         congrArg (fun family : Constellation σ =>
           family (δ.diagram.presentation.map.vertex
-            (δ.diagram.presentation.graph.source e₀))) δ.identifies
+            (δ.graph.source e₀))) δ.identifies
       apply heq.symm.trans
       change (δ.raw (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e₀))).map
+        (δ.graph.source e₀))).map
           alphaClassOfRaw = some _
       rw [← δ.diagram.presentation.map.preservesSource e₀, ray.found]
       rfl
@@ -281,19 +281,19 @@ theorem DiagramOver.fusedStarOriginalPort_available
       let ray := (δ.diagram.presentation.map.edge e₀).right
       refine ⟨alphaClassOfRaw (⟨ray.count, ray.star⟩ : RawStar σ), ?_, j.val.isLt⟩
       change Ψ (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.target e₀)) =
+        (δ.graph.target e₀)) =
         some (alphaClassOfRaw (⟨ray.count, ray.star⟩ : RawStar σ))
       have heq : (quotientOfRaw δ.raw)
           (δ.diagram.presentation.map.vertex
-            (δ.diagram.presentation.graph.target e₀)) =
+            (δ.graph.target e₀)) =
           Ψ (δ.diagram.presentation.map.vertex
-            (δ.diagram.presentation.graph.target e₀)) :=
+            (δ.graph.target e₀)) :=
         congrArg (fun family : Constellation σ =>
           family (δ.diagram.presentation.map.vertex
-            (δ.diagram.presentation.graph.target e₀))) δ.identifies
+            (δ.graph.target e₀))) δ.identifies
       apply heq.symm.trans
       change (δ.raw (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.target e₀))).map
+        (δ.graph.target e₀))).map
           alphaClassOfRaw = some _
       rw [← δ.diagram.presentation.map.preservesTarget e₀, ray.found]
       rfl
@@ -302,27 +302,27 @@ theorem DiagramOver.fusedStarOriginalPort_available
 positions come from ONE star and are not copied as a disjoint sum. -/
 theorem DiagramOver.loopFusedOriginalPort_available
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
     (s : δ.LoopFusedPositions e₀ hloop) :
     PortAvailable δ (δ.loopFusedOriginalPort e₀ hloop s) := by
   let ray := (δ.diagram.presentation.map.edge e₀).left
   refine ⟨alphaClassOfRaw (⟨ray.count, ray.star⟩ : RawStar σ), ?_, s.val.isLt⟩
   change Ψ (δ.diagram.presentation.map.vertex
-    (δ.diagram.presentation.graph.source e₀)) =
+    (δ.graph.source e₀)) =
     some (alphaClassOfRaw (⟨ray.count, ray.star⟩ : RawStar σ))
   have heq : (quotientOfRaw δ.raw)
       (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e₀)) =
+        (δ.graph.source e₀)) =
       Ψ (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e₀)) :=
+        (δ.graph.source e₀)) :=
     congrArg (fun family : Constellation σ =>
       family (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e₀))) δ.identifies
+        (δ.graph.source e₀))) δ.identifies
   apply heq.symm.trans
   change (δ.raw (δ.diagram.presentation.map.vertex
-    (δ.diagram.presentation.graph.source e₀))).map alphaClassOfRaw = some _
+    (δ.graph.source e₀))).map alphaClassOfRaw = some _
   rw [← δ.diagram.presentation.map.preservesSource e₀, ray.found]
   rfl
 
@@ -336,18 +336,18 @@ theorem DiagramOver.contractEdge_available_decodes
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (q : RayPort
-      (δ.contractEdge hi ho hc e₀ u).diagram.presentation.graph)
+      (δ.contractEdge hi ho hc e₀ u).graph)
     (hq : PortAvailable
       (δ.contractEdge hi ho hc e₀ u) q) :
-    let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
-    ∃ p : RayPort δ.diagram.presentation.graph,
+    let indices := δ.graph.canonicalContractionFinIndex e₀
+    ∃ p : RayPort δ.graph,
       PortAvailable δ p ∧
       δ.canonicalPortDecode e₀ indices q = some p := by
   classical
-  let indices := δ.diagram.presentation.graph.canonicalContractionFinIndex e₀
+  let indices := δ.graph.canonicalContractionFinIndex e₀
   let Δ := δ.contractEdge hi ho hc e₀ u
   let fused := δ.fusedRawStar e₀ u.substitution
   have hbound := Δ.port_lt_occurrenceRawStar q hq
@@ -373,14 +373,14 @@ theorem DiagramOver.contractEdge_available_decodes
           _ = some (δ.occurrenceRawStar old.val) :=
             δ.occurrenceRawStar_found old.val
       rw [hs] at hbound
-      let p : RayPort δ.diagram.presentation.graph :=
+      let p : RayPort δ.graph :=
         ⟨old.val, q.position⟩
       have hav : PortAvailable δ p :=
         δ.portAvailable_of_occurrenceRawStar_lt p hbound
       refine ⟨p, hav, ?_⟩
       change δ.canonicalPortDecode e₀ indices
         ⟨q.vertex, q.position⟩ = some (⟨old.val, q.position⟩ :
-          RayPort δ.diagram.presentation.graph)
+          RayPort δ.graph)
       simp [DiagramOver.canonicalPortDecode, hv]
   | inr unitV =>
       cases unitV
@@ -397,8 +397,8 @@ theorem DiagramOver.contractEdge_available_decodes
               (Δ.occurrenceRawStar_found q.vertex).symm
           _ = some fused := by rw [hlabel]; rfl
       rw [hs] at hbound
-      by_cases hloop : δ.diagram.presentation.graph.source e₀ =
-          δ.diagram.presentation.graph.target e₀
+      by_cases hloop : δ.graph.source e₀ =
+          δ.graph.target e₀
       · have hj : q.position < δ.loopFusionRayCount e₀ := by
           have hstar : fused = δ.loopCanonicalRawStar e₀ hloop u.substitution := by
             simp [fused, DiagramOver.fusedRawStar, hloop]
@@ -470,21 +470,21 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 from BOTH selected ray occurrences when the original edge is nonloop. -/
 theorem DiagramOver.fusionLocalSurvivor_not_selected
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hne : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀)
-    (p : RayPort δ.diagram.presentation.graph)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hne : δ.graph.source e₀ ≠
+      δ.graph.target e₀)
+    (p : RayPort δ.graph)
     (hp : δ.FusionLocalSurvivor e₀ p) :
     ¬ PortUsedBy δ p e₀ := by
   rintro (hleft | hright)
   · have hselected : p.vertex =
-        δ.diagram.presentation.graph.source e₀ :=
+        δ.graph.source e₀ :=
       (congrArg RayPort.vertex hleft).symm
     rcases hp with ⟨hv, _, hn⟩ | ⟨hv, _, _⟩
     · exact hn (congrArg RayPort.position hleft).symm
     · exact hne (hselected.symm.trans hv)
   · have hselected : p.vertex =
-        δ.diagram.presentation.graph.target e₀ :=
+        δ.graph.target e₀ :=
       (congrArg RayPort.vertex hright).symm
     rcases hp with ⟨hv, _, _⟩ | ⟨hv, _, hn⟩
     · exact hne (hv.symm.trans hselected)
@@ -494,10 +494,10 @@ theorem DiagramOver.fusionLocalSurvivor_not_selected
 Both selected positions are excluded, without duplicating the star. -/
 theorem DiagramOver.loopLocalSurvivor_not_selected
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (p : RayPort δ.diagram.presentation.graph)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (p : RayPort δ.graph)
     (hp : δ.LoopLocalSurvivor e₀ hloop p) :
     ¬ PortUsedBy δ p e₀ := by
   rintro (hleft | hright)
@@ -509,36 +509,36 @@ be one of the two consumed endpoints of the selected edge, regardless
 of whether the new queried ray is free or used. -/
 theorem DiagramOver.canonicalPortDecode_not_selected
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (indices : δ.diagram.presentation.graph.ContractionFinIndex e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (indices : δ.graph.ContractionFinIndex e₀)
     (q : RayPort indices.toFiniteMultigraph)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hdecode : δ.canonicalPortDecode e₀ indices q = some p) :
     ¬ PortUsedBy δ p e₀ := by
   classical
   cases hv : indices.vertex.forward q.vertex with
   | inl old =>
       have hport : (⟨old.val, q.position⟩ :
-          RayPort δ.diagram.presentation.graph) = p := by
+          RayPort δ.graph) = p := by
         have hh := hdecode
         simp [DiagramOver.canonicalPortDecode, hv] at hh
         exact hh
       intro hused
       rcases hused with hs | ht
       · have hvertex : old.val =
-          δ.diagram.presentation.graph.source e₀ := by
+          δ.graph.source e₀ := by
           exact (congrArg RayPort.vertex hport).trans
             (congrArg RayPort.vertex hs).symm
         exact old.property.1 hvertex
       · have hvertex : old.val =
-          δ.diagram.presentation.graph.target e₀ := by
+          δ.graph.target e₀ := by
           exact (congrArg RayPort.vertex hport).trans
             (congrArg RayPort.vertex ht).symm
         exact old.property.2 hvertex
   | inr unitV =>
       cases unitV
-      by_cases hloop : δ.diagram.presentation.graph.source e₀ =
-          δ.diagram.presentation.graph.target e₀
+      by_cases hloop : δ.graph.source e₀ =
+          δ.graph.target e₀
       · by_cases hj : q.position < δ.loopFusionRayCount e₀
         · let s := (δ.loopFusionIndex e₀ hloop).forward ⟨q.position, hj⟩
           have hport : δ.loopFusedOriginalPort e₀ hloop s = p := by

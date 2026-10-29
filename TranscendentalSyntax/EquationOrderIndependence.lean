@@ -252,7 +252,7 @@ particular original graph edge first in the *equation* solver. -/
 def DiagramOver.sourceOrderPrincipal
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (w : SelectedFirst δ.underlyingEquation e) :
     δ.PrincipalProblemSolution :=
   w.full
@@ -269,27 +269,27 @@ theorem DiagramOver.sourceEquationOrders_actualisations_coherent
     (δ : DiagramOver Ψ A)
     (hc : δ.correct2022)
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
-      (Fin δ.diagram.presentation.graph.vertexCount))
-    (e f : Fin δ.diagram.presentation.graph.edgeCount) :
+      (Fin δ.graph.vertexCount))
+    (e f : Fin δ.graph.edgeCount) :
     ∃ a : SelectedFirst δ.underlyingEquation e,
       ∃ b : SelectedFirst δ.underlyingEquation f,
-        (∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
+        (∃ μ : Fin δ.graph.vertexCount →
             Nat → ScopedTerm σ
-              (Fin δ.diagram.presentation.graph.vertexCount),
-          ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+              (Fin δ.graph.vertexCount),
+          ∀ p : {p : RayPort δ.graph // FreePort δ p},
             ScopedTerm.subst μ
               ((DiagramOver.sourceOrderPrincipal δ e a).actualisation p) =
             (DiagramOver.sourceOrderPrincipal δ f b).actualisation p) ∧
-        (∃ ν : Fin δ.diagram.presentation.graph.vertexCount →
+        (∃ ν : Fin δ.graph.vertexCount →
             Nat → ScopedTerm σ
-              (Fin δ.diagram.presentation.graph.vertexCount),
-          ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+              (Fin δ.graph.vertexCount),
+          ∀ p : {p : RayPort δ.graph // FreePort δ p},
             ScopedTerm.subst ν
               ((DiagramOver.sourceOrderPrincipal δ f b).actualisation p) =
             (DiagramOver.sourceOrderPrincipal δ e a).actualisation p) := by
   obtain ⟨a, b, hab, hba⟩ :=
     any_two_first_choices_coherent
-      hMGU δ.diagram.presentation.graph.edgeCount
+      hMGU δ.graph.edgeCount
       δ.underlyingEquation hc e f δ.freeRayTerm
   refine ⟨a, b, ?_, ?_⟩
   · obtain ⟨μ, hμ⟩ := hab

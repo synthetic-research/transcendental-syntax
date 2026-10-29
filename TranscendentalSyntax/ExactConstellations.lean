@@ -62,7 +62,7 @@ theorem DiagramOver.correct2022_of_skeletons (δ : DiagramOver Ψ A)
       ScopedTerm.VariableSkeleton (δ.underlyingEquation e).rhs) :
     δ.correct2022 := by
   obtain ⟨hpos, -⟩ := δ.diagram.connected
-  let anchor : Fin δ.diagram.presentation.graph.vertexCount := ⟨0, hpos⟩
+  let anchor : Fin δ.graph.vertexCount := ⟨0, hpos⟩
   refine ⟨fun _ _ => ScopedTerm.var anchor 0, fun e => ?_⟩
   change ScopedTerm.subst (fun _ _ => ScopedTerm.var anchor 0) (δ.underlyingEquation e).lhs =
     ScopedTerm.subst (fun _ _ => ScopedTerm.var anchor 0) (δ.underlyingEquation e).rhs
@@ -168,8 +168,8 @@ theorem DiagramOver.correct2022_of_skeletonExact (δ : DiagramOver Ψ A)
     have hd := δ.raw_skeletonExact h (δ.diagram.presentation.map.edge e)
     change ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm _ _) =
       ScopedTerm.VariableSkeleton (ScopedTerm.fromTerm _ _)
-    rw [ScopedTerm.variableSkeleton_fromTerm (δ.diagram.presentation.graph.source e) (),
-      ScopedTerm.variableSkeleton_fromTerm (δ.diagram.presentation.graph.target e) ()]
+    rw [ScopedTerm.variableSkeleton_fromTerm (δ.graph.source e) (),
+      ScopedTerm.variableSkeleton_fromTerm (δ.graph.target e) ()]
     exact hd
 
 /-- **ES2022 Lemma 3.13's content, for any presentation**: if some presentation

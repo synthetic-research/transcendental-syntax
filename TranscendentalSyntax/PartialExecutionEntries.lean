@@ -316,7 +316,7 @@ theorem expansion_output_instance (hi : DiagramRayInjective (presentedDiagramOve
     (uD : (presentedDiagramOver δ).PrincipalProblemSolution)
     (uX : (expandedDiagram hMGU δ hi).PrincipalProblemSolution) :
     ∃ l : Fin δ.presentation.graph.vertexCount → Nat →
-        ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount),
+        ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).graph.vertexCount),
       ∀ p, ScopedTerm.substAcross l (uD.actualisation p) =
         uX.actualisation (expansionPort hMGU δ hi p) := by
   classical
@@ -389,18 +389,18 @@ principal solution; decoding gives `Δ`'s output back. -/
 theorem presented_output_instance (hi : DiagramRayInjective (presentedDiagramOver δ))
     (uD : (presentedDiagramOver δ).PrincipalProblemSolution)
     (uX : (expandedDiagram hMGU δ hi).PrincipalProblemSolution) :
-    ∃ l : Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount → Nat →
+    ∃ l : Fin (expandedDiagram hMGU δ hi).graph.vertexCount → Nat →
         ScopedTerm σ (Fin δ.presentation.graph.vertexCount),
       ∀ p, ScopedTerm.substAcross l (uX.actualisation (expansionPort hMGU δ hi p)) =
         uD.actualisation p := by
   let G := expansion hMGU δ hi
-  have hN : 0 < (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount :=
+  have hN : 0 < (expandedDiagram hMGU δ hi).graph.vertexCount :=
     (G.graph_connected G.skeleton_connected).1
   have hm : 0 < δ.presentation.graph.vertexCount := δ.connected.1
   let κ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount) :=
+      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).graph.vertexCount) :=
     fun v z => .var ⟨0, hN⟩ ((ScopeCode.forFin δ.presentation.graph.vertexCount).encode v z)
-  let κ' : Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount → Nat →
+  let κ' : Fin (expandedDiagram hMGU δ hi).graph.vertexCount → Nat →
       ScopedTerm σ (Fin δ.presentation.graph.vertexCount) :=
     fun _ k => .var (ScopeCode.forFinDecode _ hm k).1 (ScopeCode.forFinDecode _ hm k).2
   obtain ⟨μ, hμ⟩ := uX.principal (liftSolution hMGU δ hi uD.substitution κ)

@@ -366,7 +366,7 @@ opposite-end selected-ray distinctness is satisfied. Both chosen
 endpoints use different numeric ray indices for every old edge, in
 addition to being distinct (vertex, position) occurrence ports. -/
 theorem endpoint_positions_distinct :
-    ∀ e : Fin δ.diagram.presentation.graph.edgeCount,
+    ∀ e : Fin δ.graph.edgeCount,
       (δ.diagram.presentation.map.edge e).left.index.val ≠
       (δ.diagram.presentation.map.edge e).right.index.val := by
   decide
@@ -377,9 +377,9 @@ weaker 2022 simple-link condition. -/
 theorem diagram_rayInjective : DiagramRayInjective δ := by
   apply δ.rayInjective_of_incidencePortInjective
   unfold DiagramOver.IncidencePortInjective
-  letI : DecidableEq (RayPort δ.diagram.presentation.graph) := inferInstance
+  letI : DecidableEq (RayPort δ.graph) := inferInstance
   have differentEnds :
-      ∀ (e f : Fin δ.diagram.presentation.graph.edgeCount),
+      ∀ (e f : Fin δ.graph.edgeCount),
         e ≠ f → ∀ s t : Bool,
           δ.portAtEdgeSide e s ≠ δ.portAtEdgeSide f t := by
     decide
@@ -478,9 +478,9 @@ theorem diagram_freePort :
   · refine ⟨alphaClassOfRaw (⟨3, sourceLeft⟩ : RawStar σ), ?_, by decide⟩
     rfl
   · rintro ⟨e, h⟩
-    letI : DecidableEq (RayPort δ.diagram.presentation.graph) := inferInstance
+    letI : DecidableEq (RayPort δ.graph) := inferInstance
     have absent :
-        ∀ f : Fin δ.diagram.presentation.graph.edgeCount,
+        ∀ f : Fin δ.graph.edgeCount,
           δ.diagram.presentation.leftPort f ≠
               ⟨(0 : Fin 2), 2⟩ ∧
           δ.diagram.presentation.rightPort f ≠

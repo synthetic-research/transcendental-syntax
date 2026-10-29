@@ -61,11 +61,11 @@ variable {σ : Signature} {A : Bool → Nat → Prop}
 
 /-- The free ports of a stage's diagram. -/
 abbrev FreePorts (s : ContractionStage σ A) : Type :=
-  {p : RayPort s.diagram.diagram.presentation.graph // FreePort s.diagram p}
+  {p : RayPort s.diagram.graph // FreePort s.diagram p}
 
 /-- The number of edges of a stage's diagram. -/
 abbrev edgeCount (s : ContractionStage σ A) : Nat :=
-  s.diagram.diagram.presentation.graph.edgeCount
+  s.diagram.graph.edgeCount
 
 /-- A **move**: a contraction step, with a principal solution of its result. -/
 structure Move (s : ContractionStage σ A) where
@@ -90,8 +90,8 @@ theorem Move.edgeCount_target {s : ContractionStage σ A} (m : s.Move) :
     m.target.edgeCount + 1 = s.edgeCount := by
   have h := m.step.target_edgeCount
   have hpos := m.step.edge.pos
-  change m.step.target.diagram.presentation.graph.edgeCount + 1 =
-    s.diagram.diagram.presentation.graph.edgeCount
+  change m.step.target.graph.edgeCount + 1 =
+    s.diagram.graph.edgeCount
   omega
 
 /-- **A move preserves the actualisation**, along its free-port bijection
@@ -134,7 +134,7 @@ theorem Reaches.actualisation {s t : ContractionStage σ A}
 
 /-- A stage without edges has one vertex, since diagrams are connected. -/
 theorem vertexCount_eq_one (t : ContractionStage σ A) (hz : t.edgeCount = 0) :
-    t.diagram.diagram.presentation.graph.vertexCount = 1 := by
+    t.diagram.graph.vertexCount = 1 := by
   have hc := t.diagram.diagram.connected
   have hpos := hc.1
   refine Nat.le_antisymm (Nat.not_lt.mp fun h2 => ?_) hpos
@@ -163,7 +163,7 @@ composite free-port bijection. -/
 theorem Reaches.actualisation_of_terminal {s t : ContractionStage σ A}
     {i : IndexBijection s.FreePorts t.FreePorts} {n : Nat}
     (h : s.Reaches t i n) (hz : t.edgeCount = 0) :
-    n = s.edgeCount ∧ t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
+    n = s.edgeCount ∧ t.diagram.graph.vertexCount = 1 ∧
       OutputEquivalentAlong i s.principal.actualisation t.diagram.freeRayTerm := by
   refine ⟨?_, t.vertexCount_eq_one hz, ?_⟩
   · have := h.edgeCount
@@ -215,7 +215,7 @@ theorem contraction_reaches_actualisation
     (s : ContractionStage σ A) :
     ∃ (t : ContractionStage σ A) (i : IndexBijection s.FreePorts t.FreePorts),
       s.Reaches t i s.edgeCount ∧ t.edgeCount = 0 ∧
-      t.diagram.diagram.presentation.graph.vertexCount = 1 ∧
+      t.diagram.graph.vertexCount = 1 ∧
       OutputEquivalentAlong i s.principal.actualisation t.diagram.freeRayTerm := by
   obtain ⟨t, i, h, hz⟩ := exists_terminal hMGU s
   obtain ⟨-, hv, hact⟩ := h.actualisation_of_terminal hz

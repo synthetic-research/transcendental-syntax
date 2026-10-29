@@ -343,10 +343,10 @@ theorem free_rayInjective : DiagramRayInjective (presentedDiagramOver freePresen
   · rfl
 
 
-private instance : NeZero (presentedDiagramOver freePresented).diagram.presentation.graph.vertexCount :=
+private instance : NeZero (presentedDiagramOver freePresented).graph.vertexCount :=
   ⟨by decide⟩
 
-private instance : NeZero (presentedDiagramOver freePresented).diagram.presentation.graph.edgeCount :=
+private instance : NeZero (presentedDiagramOver freePresented).graph.edgeCount :=
   ⟨by decide⟩
 
 /-! ## Its principal solution -/
@@ -419,7 +419,7 @@ theorem free_correct : (presentedDiagramOver freePresented).correct2022 :=
 /-! ## Its free rays -/
 
 /-- The ports of `c(X)`, `d(Y)` and `e(V)`. -/
-def FreeKind (p : RayPort (presentedDiagramOver freePresented).diagram.presentation.graph) : Prop :=
+def FreeKind (p : RayPort (presentedDiagramOver freePresented).graph) : Prop :=
   p = ⟨0, 1⟩ ∨ p = ⟨1, 1⟩ ∨ p = ⟨2, 1⟩
 
 /-- Every ray of `Φ` at a vertex of the path is at a port that an edge uses, or is
@@ -506,7 +506,7 @@ theorem free_normalising : Φfree.Normalising SA ∧ Φfree.Normalising Sb :=
 /-! ## Its entry -/
 
 /-- **The free ports are those of `c(X)`, `d(Y)` and `e(V)`.** -/
-theorem freePort_iff (p : RayPort (presentedDiagramOver freePresented).diagram.presentation.graph) :
+theorem freePort_iff (p : RayPort (presentedDiagramOver freePresented).graph) :
     FreePort (presentedDiagramOver freePresented) p ↔ FreeKind p := by
   constructor
   · rintro ⟨hp, hinc⟩
@@ -764,10 +764,10 @@ def pairPresented : PresentedDiagram Φfree Sb where
 theorem pair_rayInjective : DiagramRayInjective (presentedDiagramOver pairPresented) :=
   fun _ e f _ _ => (fin_one_eq e).trans (fin_one_eq f).symm
 
-private instance : NeZero (presentedDiagramOver pairPresented).diagram.presentation.graph.vertexCount :=
+private instance : NeZero (presentedDiagramOver pairPresented).graph.vertexCount :=
   ⟨by decide⟩
 
-private instance : NeZero (presentedDiagramOver pairPresented).diagram.presentation.graph.edgeCount :=
+private instance : NeZero (presentedDiagramOver pairPresented).graph.edgeCount :=
   ⟨by decide⟩
 
 /-- The equation of the `b`-link is `b(X₀) = b(Y₁)`. -/
@@ -812,7 +812,7 @@ theorem pair_correct : (presentedDiagramOver pairPresented).correct2022 :=
   ⟨pairPrincipal.substitution, pairPrincipal.solves⟩
 
 /-- The ports of `c(X)`, `d(Y)` and `+a(W)`. -/
-def PairFreeKind (p : RayPort (presentedDiagramOver pairPresented).diagram.presentation.graph) :
+def PairFreeKind (p : RayPort (presentedDiagramOver pairPresented).graph) :
     Prop :=
   p = ⟨0, 1⟩ ∨ p = ⟨1, 1⟩ ∨ p = ⟨1, 2⟩
 
@@ -872,7 +872,7 @@ def pairClass : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φfree) Sb :=
 
 /-- **The free ports of the `B`-pair are those of `c(X)`, `d(Y)` and `+a(W)`.** -/
 theorem pairFreePort_iff
-    (p : RayPort (presentedDiagramOver pairPresented).diagram.presentation.graph) :
+    (p : RayPort (presentedDiagramOver pairPresented).graph) :
     FreePort (presentedDiagramOver pairPresented) p ↔ PairFreeKind p := by
   constructor
   · rintro ⟨hp, hinc⟩
@@ -958,7 +958,7 @@ private theorem pair_output_A (p : {p // FreePort (presentedDiagramOver pairPres
   exact pairPrincipal.actualisation_witness pairFreeA
 
 /-- The free ports of the `B`-pair: `c(X)` first, then `d(Y)`, then `+a(W)`. -/
-def pairPort (k : Fin 3) : RayPort (presentedDiagramOver pairPresented).diagram.presentation.graph :=
+def pairPort (k : Fin 3) : RayPort (presentedDiagramOver pairPresented).graph :=
   if k.val = 0 then ⟨0, 1⟩ else if k.val = 1 then ⟨1, 1⟩ else ⟨1, 2⟩
 
 /-- The free ports of the `B`-pair, numbered by `pairPort`. -/
@@ -1109,7 +1109,7 @@ def singleAE : PresentedDiagram Φfree Sb where
     exact .refl _⟩
   rayLinksSimple := ⟨fun e => e.elim0, fun e => e.elim0⟩
 
-private instance : NeZero (presentedDiagramOver singleAE).diagram.presentation.graph.vertexCount :=
+private instance : NeZero (presentedDiagramOver singleAE).graph.vertexCount :=
   ⟨by decide⟩
 
 /-- **`[−a(V), e(V)]` alone is ray-injective**: it has no edge. -/
@@ -1159,7 +1159,7 @@ def singleAEClass : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φfree) S
 
 /-- **Its free ports are its two rays.** -/
 theorem singleAEFreePort_iff
-    (p : RayPort (presentedDiagramOver singleAE).diagram.presentation.graph) :
+    (p : RayPort (presentedDiagramOver singleAE).graph) :
     FreePort (presentedDiagramOver singleAE) p ↔ p = ⟨0, 0⟩ ∨ p = ⟨0, 1⟩ := by
   constructor
   · rintro ⟨⟨s, hs, hlt⟩, -⟩
@@ -1319,7 +1319,7 @@ private theorem not_partEdge_a : ¬ (presentedDiagramOver freePresented).PartEdg
 private theorem links_eq : (presentedDiagramOver freePresented).links Sb = [1] := by
   show FiniteMultigraph.linkList _ _ = _
   unfold FiniteMultigraph.linkList
-  rw [show List.finRange (presentedDiagramOver freePresented).diagram.presentation.graph.edgeCount =
+  rw [show List.finRange (presentedDiagramOver freePresented).graph.edgeCount =
     [0, 1] from rfl]
   simp [partEdge_b, not_partEdge_a]
 

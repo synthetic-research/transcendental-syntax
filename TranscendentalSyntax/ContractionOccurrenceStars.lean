@@ -34,7 +34,7 @@ The chosen source template is definitionally present because the
 original graph homomorphism proves `vertexDefined`. -/
 def DiagramOver.occurrenceRawStar
     (δ : DiagramOver Ψ A)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) : RawStar σ :=
+    (v : Fin δ.graph.vertexCount) : RawStar σ :=
   (δ.raw (δ.diagram.presentation.map.vertex v)).get
     (δ.diagram.presentation.map.vertexDefined v)
 
@@ -42,7 +42,7 @@ def DiagramOver.occurrenceRawStar
 even if two occurrences have the same template index. -/
 theorem DiagramOver.occurrenceRawStar_found
     (δ : DiagramOver Ψ A)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) :
+    (v : Fin δ.graph.vertexCount) :
     δ.raw (δ.diagram.presentation.map.vertex v) =
       some (δ.occurrenceRawStar v) := by
   exact (Option.some_get
@@ -55,22 +55,22 @@ the original diagram's collision-free global Nat variable supply.
 The ray count and each original ray position are unchanged. -/
 def DiagramOver.substitutedOccurrenceRawStar
     (δ : DiagramOver Ψ A)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (v : Fin δ.graph.vertexCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
     RawStar σ :=
   ⟨(δ.occurrenceRawStar v).1,
     fun j => (ScopedTerm.subst θ
       (ScopedTerm.fromTerm v ((δ.occurrenceRawStar v).2 j))).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)⟩
+        (ScopeCode.forFin δ.graph.vertexCount)⟩
 
 /-- No occurrence-local substitution changes the *number* of source
 ray positions of that diagram occurrence. -/
 @[simp] theorem DiagramOver.substitutedOccurrenceRawStar_count
     (δ : DiagramOver Ψ A)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (v : Fin δ.graph.vertexCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
     (δ.substitutedOccurrenceRawStar v θ).1 =
       (δ.occurrenceRawStar v).1 := rfl
 
@@ -81,24 +81,24 @@ every original source template i. The map works even when the ambient
 constellation has full Nat support. -/
 def DiagramOver.occurrenceExpandedConstellation
     (δ : DiagramOver Ψ A)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (fused : RawStar σ) : RawConstellation σ
   | 0 => some fused
   | k + 1 =>
-      if hk : k < δ.diagram.presentation.graph.vertexCount then
+      if hk : k < δ.graph.vertexCount then
         some (δ.substitutedOccurrenceRawStar ⟨k, hk⟩ θ)
-      else δ.raw (k - δ.diagram.presentation.graph.vertexCount)
+      else δ.raw (k - δ.graph.vertexCount)
 
 /-- Every old diagram occurrence has a separately materialized star
 at index v+1; repeated old source template labels no longer force
 equal substituted occurrence stars. -/
 theorem DiagramOver.occurrenceExpanded_oldVertex
     (δ : DiagramOver Ψ A)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (fused : RawStar σ)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) :
+    (v : Fin δ.graph.vertexCount) :
     δ.occurrenceExpandedConstellation θ fused (v.val + 1) =
       some (δ.substitutedOccurrenceRawStar v θ) := by
   unfold DiagramOver.occurrenceExpandedConstellation
@@ -109,8 +109,8 @@ index of its own *individually substituted occurrence*, rather than
 merely the original source template shared by other occurrences. -/
 def DiagramOver.occurrenceContractedVertexLabel
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount) :
-    δ.diagram.presentation.graph.ContractedVertices e₀ → Nat
+    (e₀ : Fin δ.graph.edgeCount) :
+    δ.graph.ContractedVertices e₀ → Nat
   | .inr _ => 0
   | .inl v => v.val.val + 1
 
@@ -121,7 +121,7 @@ source-ray indexing without using the old edge's ray term value as
 a substitute for occurrence identity. -/
 theorem DiagramOver.port_lt_occurrenceRawStar
     (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : PortAvailable δ p) :
     p.position < (δ.occurrenceRawStar p.vertex).1 := by
   obtain ⟨r, hpos⟩ := δ.rawRayAtAvailablePort p hp
@@ -137,7 +137,7 @@ theorem DiagramOver.port_lt_occurrenceRawStar
 specific occurrence's own raw source star. -/
 def DiagramOver.portOccurrenceFin
     (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : PortAvailable δ p) :
     Fin (δ.occurrenceRawStar p.vertex).1 :=
   ⟨p.position, δ.port_lt_occurrenceRawStar p hp⟩
@@ -146,10 +146,10 @@ def DiagramOver.portOccurrenceFin
 *substituted* star, using exactly the old port's finite position. -/
 def DiagramOver.expandedPortRay
     (δ : DiagramOver Ψ A)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (fused : RawStar σ)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : PortAvailable δ p) :
     IndexedRay (δ.occurrenceExpandedConstellation θ fused)
       (p.vertex.val + 1) where
@@ -165,10 +165,10 @@ This works even when two diagram occurrences originally shared the
 same source-star template. -/
 theorem DiagramOver.expandedPortRay_value
     (δ : DiagramOver Ψ A)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (fused : RawStar σ)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : PortAvailable δ p)
     (r : IndexedRay δ.raw
       (δ.diagram.presentation.map.vertex p.vertex))
@@ -176,7 +176,7 @@ theorem DiagramOver.expandedPortRay_value
     (δ.expandedPortRay θ fused p hp).value =
       (ScopedTerm.subst θ
         (ScopedTerm.fromTerm p.vertex r.value)).toSource
-          (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) := by
+          (ScopeCode.forFin δ.graph.vertexCount) := by
   have hstar : (⟨r.count, r.star⟩ : RawStar σ) =
       δ.occurrenceRawStar p.vertex :=
     Option.some.inj
@@ -197,10 +197,10 @@ theorem DiagramOver.expandedPortRay_value
       (ScopedTerm.fromTerm p.vertex
         ((δ.occurrenceRawStar p.vertex).2
           (δ.portOccurrenceFin p hp)))).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) =
+        (ScopeCode.forFin δ.graph.vertexCount) =
     (ScopedTerm.subst θ
       (ScopedTerm.fromTerm p.vertex r.value)).toSource
-        (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount)
+        (ScopeCode.forFin δ.graph.vertexCount)
   rw [hpval]
 
 

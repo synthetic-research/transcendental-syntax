@@ -83,7 +83,7 @@ the *diagram vertex*, not merely the original source-star index. -/
 structure DiagramOver.FreeRayWitness
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A) where
-  port : RayPort δ.diagram.presentation.graph
+  port : RayPort δ.graph
   ray : IndexedRay δ.raw
     (δ.diagram.presentation.map.vertex port.vertex)
   position_eq : ray.index.val = port.position
@@ -95,7 +95,7 @@ def DiagramOver.FreeRayWitness.scopedTerm
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     (r : δ.FreeRayWitness) :
-    ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+    ScopedTerm σ (Fin δ.graph.vertexCount) :=
   ScopedTerm.fromTerm r.port.vertex r.ray.value
 
 /-- Witness-indexed big-step actualisation: retain *exactly* the
@@ -105,7 +105,7 @@ def DiagramOver.PrincipalProblemSolution.actualiseAt
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution) (r : δ.FreeRayWitness) :
-    ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+    ScopedTerm σ (Fin δ.graph.vertexCount) :=
   ScopedTerm.subst u.substitution r.scopedTerm
 
 /-- Every mathematical solution specialises the principal
@@ -115,11 +115,11 @@ theorem DiagramOver.PrincipalProblemSolution.actualise_factor
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
-    (η : Fin δ.diagram.presentation.graph.vertexCount →
-       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (η : Fin δ.graph.vertexCount →
+       Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (hη : ∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e)) :
-    ∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
-       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
+    ∃ μ : Fin δ.graph.vertexCount →
+       Nat → ScopedTerm σ (Fin δ.graph.vertexCount),
       ∀ r : δ.FreeRayWitness,
         ScopedTerm.subst μ (u.actualiseAt r) =
           ScopedTerm.subst η r.scopedTerm := by
@@ -140,7 +140,7 @@ choice of algorithm or any additional finite-model assumptions. -/
 def DiagramOver.PrincipalProblemSolution.ofNoEdges
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
-    (hzero : δ.diagram.presentation.graph.edgeCount = 0) :
+    (hzero : δ.graph.edgeCount = 0) :
     δ.PrincipalProblemSolution where
   substitution := ScopedTerm.identitySubst
   solves := by
@@ -158,7 +158,7 @@ by their individual vertex-occurrence scopes. -/
 theorem DiagramOver.PrincipalProblemSolution.ofNoEdges_actualise
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
-    (hzero : δ.diagram.presentation.graph.edgeCount = 0)
+    (hzero : δ.graph.edgeCount = 0)
     (r : δ.FreeRayWitness) :
     (DiagramOver.PrincipalProblemSolution.ofNoEdges δ hzero).actualiseAt r =
       r.scopedTerm := by
@@ -172,7 +172,7 @@ source's `free(δ)` rather than an auxiliary list of ray witnesses. -/
 theorem DiagramOver.rawRayAtAvailablePort
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : PortAvailable δ p) :
     ∃ r : IndexedRay δ.raw
         (δ.diagram.presentation.map.vertex p.vertex),
@@ -207,7 +207,7 @@ witness. It is fixed by the raw source star and positional index. -/
 theorem DiagramOver.rawRayValue_unique
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (r s : IndexedRay δ.raw
       (δ.diagram.presentation.map.vertex p.vertex))
     (hr : r.index.val = p.position)
@@ -221,8 +221,8 @@ the representative but shown unique above; no unifier is chosen here. -/
 noncomputable def DiagramOver.freeRayTerm
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
-    ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) := by
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
+    ScopedTerm σ (Fin δ.graph.vertexCount) := by
   classical
   let r := Classical.choose (δ.rawRayAtAvailablePort p.val p.property.1)
   exact ScopedTerm.fromTerm p.val.vertex r.value
@@ -251,8 +251,8 @@ noncomputable def DiagramOver.PrincipalProblemSolution.actualisation
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution) :
-    {p : RayPort δ.diagram.presentation.graph // FreePort δ p} →
-      ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount) :=
+    {p : RayPort δ.graph // FreePort δ p} →
+      ScopedTerm σ (Fin δ.graph.vertexCount) :=
   fun p => ScopedTerm.subst u.substitution (δ.freeRayTerm p)
 
 /-- Any free-ray lookup certificate evaluates to the same ray as the
@@ -273,12 +273,12 @@ theorem DiagramOver.PrincipalProblemSolution.actualisation_factor
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     (u : δ.PrincipalProblemSolution)
-    (η : Fin δ.diagram.presentation.graph.vertexCount →
-       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (η : Fin δ.graph.vertexCount →
+       Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (hη : ∀ e, ScopedEquation.Satisfied η (δ.underlyingEquation e)) :
-    ∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
-       Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
-      ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+    ∃ μ : Fin δ.graph.vertexCount →
+       Nat → ScopedTerm σ (Fin δ.graph.vertexCount),
+      ∀ p : {p : RayPort δ.graph // FreePort δ p},
         ScopedTerm.subst μ (u.actualisation p) =
           ScopedTerm.subst η (δ.freeRayTerm p) := by
   obtain ⟨μ, hμ⟩ := u.principal η hη
@@ -297,8 +297,8 @@ free-ray family. No principal-unifier algorithm is involved. -/
 theorem DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
-    (hzero : δ.diagram.presentation.graph.edgeCount = 0)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (hzero : δ.graph.edgeCount = 0)
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     (DiagramOver.PrincipalProblemSolution.ofNoEdges δ hzero).actualisation p =
       δ.freeRayTerm p := by
   unfold DiagramOver.PrincipalProblemSolution.actualisation
@@ -315,13 +315,13 @@ theorem DiagramOver.PrincipalProblemSolution.actualisations_mutual_instances
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} {δ : DiagramOver Ψ A}
     (u v : δ.PrincipalProblemSolution) :
-    (∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
-        Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
-      ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+    (∃ μ : Fin δ.graph.vertexCount →
+        Nat → ScopedTerm σ (Fin δ.graph.vertexCount),
+      ∀ p : {p : RayPort δ.graph // FreePort δ p},
         ScopedTerm.subst μ (u.actualisation p) = v.actualisation p) ∧
-    (∃ μ : Fin δ.diagram.presentation.graph.vertexCount →
-        Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount),
-      ∀ p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+    (∃ μ : Fin δ.graph.vertexCount →
+        Nat → ScopedTerm σ (Fin δ.graph.vertexCount),
+      ∀ p : {p : RayPort δ.graph // FreePort δ p},
         ScopedTerm.subst μ (v.actualisation p) = u.actualisation p) := by
   constructor
   · exact u.actualisation_factor v.substitution v.solves
@@ -334,7 +334,7 @@ theorem DiagramOver.no_actualisation_index_of_closed
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
     (hc : DiagramClosed δ) :
-    ∀ _p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p},
+    ∀ _p : {p : RayPort δ.graph // FreePort δ p},
       False := by
   intro p
   exact hc ⟨p.val, p.property⟩
@@ -350,7 +350,7 @@ def DiagramOver.PrincipalProblemSolution.afterEquationFusion
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (r : ScopedEquation.PrincipalFamilySolution
       (ScopedEquation.fusionRemainder
@@ -369,12 +369,12 @@ theorem DiagramOver.PrincipalProblemSolution.afterEquationFusion_actualisation
     {σ : Signature} {Ψ : Constellation σ}
     {A : Bool → Nat → Prop}
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (r : ScopedEquation.PrincipalFamilySolution
       (ScopedEquation.fusionRemainder
         (fun e => δ.underlyingEquation e) e₀ u))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     (DiagramOver.PrincipalProblemSolution.afterEquationFusion
         δ e₀ u r).actualisation p =
       ScopedTerm.subst r.substitution

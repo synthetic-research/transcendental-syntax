@@ -209,7 +209,7 @@ theorem ScopedTerm.representativeTransport_eq_substAcross {V W : Type}
 
 /-- Every free port has a free-ray witness. -/
 theorem DiagramOver.exists_freeRayWitness (δ : DiagramOver Ψ A)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     ∃ r : δ.FreeRayWitness, r.port = p.val := by
   obtain ⟨r, hr⟩ := δ.rawRayAtAvailablePort p.val p.property.1
   exact ⟨⟨p.val, r, hr, p.property⟩, rfl⟩
@@ -217,8 +217,8 @@ theorem DiagramOver.exists_freeRayWitness (δ : DiagramOver Ψ A)
 /-- The free ports of two isomorphic diagrams correspond. -/
 def DiagramOverIsomorphism.freePortBijection {δ ε : DiagramOver Ψ A}
     (h : DiagramOverIsomorphism δ ε) :
-    IndexBijection {p : RayPort δ.diagram.presentation.graph // FreePort δ p}
-      {q : RayPort ε.diagram.presentation.graph // FreePort ε q} where
+    IndexBijection {p : RayPort δ.graph // FreePort δ p}
+      {q : RayPort ε.graph // FreePort ε q} where
   forward p := ⟨mapRayPort h.vertex p.val, (freePort_iso_iff h p.val).mp p.property⟩
   backward q := ⟨mapRayPort h.vertex.symm q.val,
     (freePort_iso_iff h.symm q.val).mp q.property⟩
@@ -246,7 +246,7 @@ theorem DiagramOverIsomorphism.actualisation_transport
     (ρ : Nat → VariablePermutation)
     (hraw : renameRawConstellation ρ δ.raw = ε.raw)
     (u : δ.PrincipalProblemSolution)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     (h.principalProblemSolution_transport ρ hraw u).actualisation (h.freePortBijection.forward p) =
       ScopedTerm.representativeTransport h.vertex
         (fun v => ρ (δ.diagram.presentation.map.vertex v)) (u.actualisation p) := by
@@ -275,7 +275,7 @@ theorem DiagramOverIsomorphism.actualisation_outputEquivalent
     (u : δ.PrincipalProblemSolution) :
     OutputEquivalent u.actualisation
       (h.principalProblemSolution_transport ρ hraw u).actualisation := by
-  let ν : Fin δ.diagram.presentation.graph.vertexCount → VariablePermutation :=
+  let ν : Fin δ.graph.vertexCount → VariablePermutation :=
     fun v => ρ (δ.diagram.presentation.map.vertex v)
   let u' := h.principalProblemSolution_transport ρ hraw u
   have hpoint : ∀ p, u'.actualisation (h.freePortBijection.forward p) =
@@ -290,7 +290,7 @@ theorem DiagramOverIsomorphism.actualisation_outputEquivalent
         (u.actualisation (h.freePortBijection.backward q)) := by
       have := hpoint (h.freePortBijection.backward q)
       rwa [h.freePortBijection.rightInv] at this
-    have hinv : ∀ t : ScopedTerm σ (Fin ε.diagram.presentation.graph.vertexCount),
+    have hinv : ∀ t : ScopedTerm σ (Fin ε.graph.vertexCount),
         ScopedTerm.substAcross
         (fun w x => ScopedTerm.var (h.vertex.backward w)
           ((ν (h.vertex.backward w)).backward x)) t =
@@ -350,8 +350,8 @@ structure RayInjectiveCorrectSaturatedDiagram.Presentation (d : RayInjectiveCorr
 indexed by the free ports of its representative. -/
 noncomputable def RayInjectiveCorrectSaturatedDiagram.Presentation.output
     {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (P : d.Presentation) :
-    {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p} →
-      ScopedTerm σ (Fin P.diagram.diagram.presentation.graph.vertexCount) :=
+    {p : RayPort P.diagram.graph // FreePort P.diagram p} →
+      ScopedTerm σ (Fin P.diagram.graph.vertexCount) :=
   P.solution.actualisation
 
 /-- **Every presentation of a class gives the same output**, up to
@@ -411,7 +411,7 @@ it is the empty star (`rayInjectiveExecution_ofClosed`). -/
 theorem RayInjectiveCorrectSaturatedDiagram.ofClosed_output_empty (δ : DiagramOver Ψ A)
     (hi : DiagramRayInjective δ) (hclosed : DiagramClosed δ)
     (hc : δ.correct2022) (P : (ofClosed δ hi hclosed hc).Presentation)
-    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p}) :
+    (p : {p : RayPort P.diagram.graph // FreePort P.diagram p}) :
     False := by
   have hclass : sourceDiagramOf P.diagram = sourceDiagramOf δ := P.represents
   obtain ⟨h⟩ := Quotient.exact hclass

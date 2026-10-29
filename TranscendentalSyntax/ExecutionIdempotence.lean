@@ -50,28 +50,29 @@ variable {R : RawConstellation σ} {S : Bool → Nat → Prop}
 /-- **With no link in `R`, no presentation of it has one**, so no diagram over it
 has an edge. -/
 theorem DiagramOver.no_edge_of_unlinked (hR : DependencyEdge R S → False)
-    (ε : DiagramOver (quotientOfRaw R) S) (e : Fin ε.diagram.presentation.graph.edgeCount) :
+    (ε : DiagramOver (quotientOfRaw R) S) (e : Fin ε.graph.edgeCount) :
     False :=
   let ⟨f⟩ := RawConstellation.presentationEquivalent_of_quotient_eq ε.identifies
   hR (f.edge (ε.diagram.presentation.map.edge e))
 
 /-- **So a diagram over it is one star**, being connected. -/
 theorem DiagramOver.vertexCount_eq_one_of_unlinked (hR : DependencyEdge R S → False)
-    (ε : DiagramOver (quotientOfRaw R) S) : ε.diagram.presentation.graph.vertexCount = 1 := by
+    (ε : DiagramOver (quotientOfRaw R) S) : ε.graph.vertexCount = 1 := by
   obtain ⟨hpos, hwalk⟩ := ε.diagram.connected
-  have hall : ∀ u v : Fin ε.diagram.presentation.graph.vertexCount, u = v := by
+  have hall : ∀ u v : Fin ε.graph.vertexCount, u = v := by
     intro u v
     have w := hwalk u v
     induction w with
     | refl => rfl
     | step e _ _ _ => exact (DiagramOver.no_edge_of_unlinked hR ε e).elim
-  rcases Nat.lt_or_ge 1 ε.diagram.presentation.graph.vertexCount with h | h
+  rcases Nat.lt_or_ge 1 ε.graph.vertexCount with h | h
   · have h01 : (0 : Nat) = 1 := congrArg Fin.val (hall ⟨0, hpos⟩ ⟨1, h⟩)
     exact absurd h01 (by decide)
-  · omega
+  · have hpos : 0 < ε.graph.vertexCount := hpos
+    omega
 
 private theorem vertex_eq (hR : DependencyEdge R S → False)
-    (ε : DiagramOver (quotientOfRaw R) S) (v w : Fin ε.diagram.presentation.graph.vertexCount) :
+    (ε : DiagramOver (quotientOfRaw R) S) (v w : Fin ε.graph.vertexCount) :
     v = w :=
   Fin.ext (by
     have h := DiagramOver.vertexCount_eq_one_of_unlinked hR ε
@@ -155,9 +156,9 @@ private theorem isSome_raw (ε : DiagramOver (quotientOfRaw R) S) (j : Nat) :
 private noncomputable def label (hR : DependencyEdge R S → False)
     (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) : R.Occurrence :=
   ⟨d.val.val.rep.diagram.presentation.map.vertex
-      ⟨0, by have := DiagramOver.vertexCount_eq_one_of_unlinked hR d.val.val.rep; omega⟩, by
+      ⟨0, by rw [DiagramOver.vertexCount_eq_one_of_unlinked hR d.val.val.rep]; decide⟩, by
     have h := d.val.val.rep.diagram.presentation.map.vertexDefined
-      ⟨0, by have := DiagramOver.vertexCount_eq_one_of_unlinked hR d.val.val.rep; omega⟩
+      ⟨0, by rw [DiagramOver.vertexCount_eq_one_of_unlinked hR d.val.val.rep]; decide⟩
     unfold Occurs at h
     rwa [isSome_raw] at h⟩
 
@@ -192,7 +193,7 @@ private theorem single_free (o : R.Occurrence) (k : Fin (R.starAt o).1) :
 
 /-- The free ports of the one-vertex diagram are the positions of its star. -/
 private def singlePorts (o : R.Occurrence) :
-    IndexBijection {p : RayPort (DiagramOver.single S o).diagram.presentation.graph //
+    IndexBijection {p : RayPort (DiagramOver.single S o).graph //
       FreePort (DiagramOver.single S o) p} (Fin (R.starAt o).1) where
   forward p := ⟨p.val.position, ((DiagramOver.single S o).portAvailable_iff p.val).mp p.property.1⟩
   backward k := ⟨⟨⟨0, Nat.zero_lt_one⟩, k.val⟩, single_free o k⟩

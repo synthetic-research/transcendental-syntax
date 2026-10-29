@@ -34,7 +34,7 @@ reuses the original dependency-edge's indexed ray witness; it is not an
 extra condition invented for the contracted graph. -/
 theorem DiagramOver.edgeSide_portAvailable
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     PortAvailable δ (δ.portAtEdgeSide e side) := by
   cases side with
@@ -42,10 +42,10 @@ theorem DiagramOver.edgeSide_portAvailable
       change PortAvailable δ (δ.diagram.presentation.leftPort e)
       let r := (δ.diagram.presentation.map.edge e).left
       let i := δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e)
+        (δ.graph.source e)
       have hs : δ.raw i = some (⟨r.count, r.star⟩ : RawStar σ) := by
         change δ.raw (δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.source e)) =
+          (δ.graph.source e)) =
           some (⟨r.count, r.star⟩ : RawStar σ)
         rw [← δ.diagram.presentation.map.preservesSource e]
         exact r.found
@@ -62,10 +62,10 @@ theorem DiagramOver.edgeSide_portAvailable
       change PortAvailable δ (δ.diagram.presentation.rightPort e)
       let r := (δ.diagram.presentation.map.edge e).right
       let i := δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.target e)
+        (δ.graph.target e)
       have hs : δ.raw i = some (⟨r.count, r.star⟩ : RawStar σ) := by
         change δ.raw (δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.target e)) =
+          (δ.graph.target e)) =
           some (⟨r.count, r.star⟩ : RawStar σ)
         rw [← δ.diagram.presentation.map.preservesTarget e]
         exact r.found
@@ -113,16 +113,16 @@ theorem rayPort_eq_parts
 
 private theorem DiagramOver.freePort_not_leftEnd
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     p.val ≠ δ.diagram.presentation.leftPort e₀ := by
   intro h
   exact p.property.2 ⟨e₀, Or.inl h.symm⟩
 
 private theorem DiagramOver.freePort_not_rightEnd
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     p.val ≠ δ.diagram.presentation.rightPort e₀ := by
   intro h
   exact p.property.2 ⟨e₀, Or.inr h.symm⟩
@@ -132,10 +132,10 @@ at the selected edge's source vertex is in-bounds of the actual left
 source star, even if source template names repeat elsewhere. -/
 theorem DiagramOver.available_at_source_bound
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : RayPort δ.diagram.presentation.graph)
+    (e₀ : Fin δ.graph.edgeCount)
+    (p : RayPort δ.graph)
     (ha : PortAvailable δ p)
-    (hv : p.vertex = δ.diagram.presentation.graph.source e₀) :
+    (hv : p.vertex = δ.graph.source e₀) :
     p.position < (δ.diagram.presentation.map.edge e₀).left.count := by
   let left := (δ.diagram.presentation.map.edge e₀).left
   have hidx :
@@ -143,7 +143,7 @@ theorem DiagramOver.available_at_source_bound
     calc
       δ.diagram.presentation.map.vertex p.vertex =
         δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.source e₀) :=
+          (δ.graph.source e₀) :=
         congrArg δ.diagram.presentation.map.vertex hv
       _ = (δ.diagram.presentation.map.edge e₀).source :=
         (δ.diagram.presentation.map.preservesSource e₀).symm
@@ -164,10 +164,10 @@ theorem DiagramOver.available_at_source_bound
 /-- Symmetric valid finite-position bound on the selected right star. -/
 theorem DiagramOver.available_at_target_bound
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (p : RayPort δ.diagram.presentation.graph)
+    (e₀ : Fin δ.graph.edgeCount)
+    (p : RayPort δ.graph)
     (ha : PortAvailable δ p)
-    (hv : p.vertex = δ.diagram.presentation.graph.target e₀) :
+    (hv : p.vertex = δ.graph.target e₀) :
     p.position < (δ.diagram.presentation.map.edge e₀).right.count := by
   let right := (δ.diagram.presentation.map.edge e₀).right
   have hidx :
@@ -175,7 +175,7 @@ theorem DiagramOver.available_at_target_bound
     calc
       δ.diagram.presentation.map.vertex p.vertex =
         δ.diagram.presentation.map.vertex
-          (δ.diagram.presentation.graph.target e₀) :=
+          (δ.graph.target e₀) :=
         congrArg δ.diagram.presentation.map.vertex hv
       _ = (δ.diagram.presentation.map.edge e₀).target :=
         (δ.diagram.presentation.map.preservesTarget e₀).symm
@@ -197,12 +197,12 @@ theorem DiagramOver.available_at_target_bound
 one of the local survivor positions of the two input source stars. -/
 theorem DiagramOver.freeEndpoint_is_nonloopSurvivor
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (_hne : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
-      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (_hne : δ.graph.source e₀ ≠
+      δ.graph.target e₀)
+    (p : {p : RayPort δ.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.graph.source e₀ ∨
+      p.val.vertex = δ.graph.target e₀) :
     δ.FusionLocalSurvivor e₀ p.val := by
   rcases hv with hv | hv
   · refine Or.inl ⟨hv,
@@ -222,12 +222,12 @@ theorem DiagramOver.freeEndpoint_is_nonloopSurvivor
 for any original free ray on either consumed edge endpoint. -/
 theorem DiagramOver.freeEndpoint_unique_nonloopFusionPosition
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hne : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
-      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hne : δ.graph.source e₀ ≠
+      δ.graph.target e₀)
+    (p : {p : RayPort δ.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.graph.source e₀ ∨
+      p.val.vertex = δ.graph.target e₀) :
     ∃ q : δ.FusedStarPositions e₀,
       δ.fusedStarOriginalPort e₀ q = p.val ∧
       ∀ q' : δ.FusedStarPositions e₀,
@@ -240,11 +240,11 @@ surviving single-star position: neither selected occurrence position
 is ever free. -/
 theorem DiagramOver.freeLoopEndpoint_is_loopSurvivor
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (p : {p : RayPort δ.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.graph.source e₀) :
     δ.LoopLocalSurvivor e₀ hloop p.val := by
   refine ⟨hv, δ.available_at_source_bound e₀ p.val p.property.1 hv,
     ?_, ?_⟩
@@ -255,7 +255,7 @@ theorem DiagramOver.freeLoopEndpoint_is_loopSurvivor
   · intro heq
     apply δ.freePort_not_rightEnd e₀ p
     have hvRight : p.val.vertex =
-        δ.diagram.presentation.graph.target e₀ :=
+        δ.graph.target e₀ :=
       hv.trans hloop
     have hpRight : p.val.position =
         (δ.diagram.presentation.rightPort e₀).position := by
@@ -269,11 +269,11 @@ theorem DiagramOver.freeLoopEndpoint_is_loopSurvivor
 position for each originally free ray on the fused vertex. -/
 theorem DiagramOver.freeLoopEndpoint_uniqueFusionPosition
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (p : {p : RayPort δ.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.graph.source e₀) :
     ∃ q : δ.LoopFusedPositions e₀ hloop,
       δ.loopFusedOriginalPort e₀ hloop q = p.val ∧
       ∀ q' : δ.LoopFusedPositions e₀ hloop,
@@ -310,9 +310,9 @@ supplies its source-star membership proof even if the source-star
 template occurs elsewhere in the diagram. -/
 private theorem DiagramOver.nonloopFusedRay_freeTerm
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (q : δ.FusedStarPositions e₀)
     (hf : FreePort δ (δ.fusedStarOriginalPort e₀ q)) :
     δ.fusedStarRay e₀ θ q =
@@ -322,7 +322,7 @@ private theorem DiagramOver.nonloopFusedRay_freeTerm
   | inl j =>
       let rr : IndexedRay δ.raw
           (δ.diagram.presentation.map.vertex
-            (δ.diagram.presentation.graph.source e₀)) := {
+            (δ.graph.source e₀)) := {
         count := (δ.diagram.presentation.map.edge e₀).left.count
         star := (δ.diagram.presentation.map.edge e₀).left.star
         found := by
@@ -340,11 +340,11 @@ private theorem DiagramOver.nonloopFusedRay_freeTerm
       change δ.freeRayTerm
         ⟨δ.fusedStarOriginalPort e₀ (.inl j), hf⟩ =
         ScopedTerm.fromTerm
-          (δ.diagram.presentation.graph.source e₀)
+          (δ.graph.source e₀)
           ((δ.diagram.presentation.map.edge e₀).left.star j.val) at hterm
       change ScopedTerm.subst θ
           (ScopedTerm.fromTerm
-            (δ.diagram.presentation.graph.source e₀)
+            (δ.graph.source e₀)
             ((δ.diagram.presentation.map.edge e₀).left.star j.val)) =
         ScopedTerm.subst θ
           (δ.freeRayTerm ⟨δ.fusedStarOriginalPort e₀ (.inl j), hf⟩)
@@ -352,7 +352,7 @@ private theorem DiagramOver.nonloopFusedRay_freeTerm
   | inr j =>
       let rr : IndexedRay δ.raw
           (δ.diagram.presentation.map.vertex
-            (δ.diagram.presentation.graph.target e₀)) := {
+            (δ.graph.target e₀)) := {
         count := (δ.diagram.presentation.map.edge e₀).right.count
         star := (δ.diagram.presentation.map.edge e₀).right.star
         found := by
@@ -370,11 +370,11 @@ private theorem DiagramOver.nonloopFusedRay_freeTerm
       change δ.freeRayTerm
         ⟨δ.fusedStarOriginalPort e₀ (.inr j), hf⟩ =
         ScopedTerm.fromTerm
-          (δ.diagram.presentation.graph.target e₀)
+          (δ.graph.target e₀)
           ((δ.diagram.presentation.map.edge e₀).right.star j.val) at hterm
       change ScopedTerm.subst θ
           (ScopedTerm.fromTerm
-            (δ.diagram.presentation.graph.target e₀)
+            (δ.graph.target e₀)
             ((δ.diagram.presentation.map.edge e₀).right.star j.val)) =
         ScopedTerm.subst θ
           (δ.freeRayTerm ⟨δ.fusedStarOriginalPort e₀ (.inr j), hf⟩)
@@ -385,11 +385,11 @@ deleted positions. Each remaining free position has exactly the
 original source ray with the same occurrence variable scope. -/
 private theorem DiagramOver.loopFusedRay_freeTerm
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (q : δ.LoopFusedPositions e₀ hloop)
     (hf : FreePort δ (δ.loopFusedOriginalPort e₀ hloop q)) :
     δ.loopFusedRay e₀ hloop θ q =
@@ -397,7 +397,7 @@ private theorem DiagramOver.loopFusedRay_freeTerm
         (δ.freeRayTerm ⟨δ.loopFusedOriginalPort e₀ hloop q, hf⟩) := by
   let rr : IndexedRay δ.raw
       (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e₀)) := {
+        (δ.graph.source e₀)) := {
     count := (δ.diagram.presentation.map.edge e₀).left.count
     star := (δ.diagram.presentation.map.edge e₀).left.star
     found := by
@@ -415,11 +415,11 @@ private theorem DiagramOver.loopFusedRay_freeTerm
   change δ.freeRayTerm
       ⟨δ.loopFusedOriginalPort e₀ hloop q, hf⟩ =
     ScopedTerm.fromTerm
-      (δ.diagram.presentation.graph.source e₀)
+      (δ.graph.source e₀)
       ((δ.diagram.presentation.map.edge e₀).left.star q.val) at hterm
   change ScopedTerm.subst θ
       (ScopedTerm.fromTerm
-        (δ.diagram.presentation.graph.source e₀)
+        (δ.graph.source e₀)
         ((δ.diagram.presentation.map.edge e₀).left.star q.val)) =
     ScopedTerm.subst θ
       (δ.freeRayTerm ⟨δ.loopFusedOriginalPort e₀ hloop q, hf⟩)
@@ -440,20 +440,20 @@ originally free endpoint ray, at a unique surviving finite position.
 The substitution need not solve the entire original equation family. -/
 theorem DiagramOver.nonloopCanonicalFreeRay_subst
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hne : δ.diagram.presentation.graph.source e₀ ≠
-      δ.diagram.presentation.graph.target e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀ ∨
-      p.val.vertex = δ.diagram.presentation.graph.target e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hne : δ.graph.source e₀ ≠
+      δ.graph.target e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
+    (p : {p : RayPort δ.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.graph.source e₀ ∨
+      p.val.vertex = δ.graph.target e₀) :
     ∃ q : δ.FusedStarPositions e₀,
       δ.fusedStarOriginalPort e₀ q = p.val ∧
       (δ.nonloopCanonicalRawStar e₀ θ).2
         ((δ.nonloopFusionIndex e₀).backward q) =
           (ScopedTerm.subst θ (δ.freeRayTerm p)).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
+            (ScopeCode.forFin δ.graph.vertexCount) ∧
       (∀ q' : δ.FusedStarPositions e₀,
         δ.fusedStarOriginalPort e₀ q' = p.val → q' = q) := by
   obtain ⟨q, hport, huniq⟩ :=
@@ -466,7 +466,7 @@ theorem DiagramOver.nonloopCanonicalFreeRay_subst
   rw [δ.nonloopFusedRay_freeTerm e₀ θ q hf]
   have hsub :
       (⟨δ.fusedStarOriginalPort e₀ q, hf⟩ :
-        {x : RayPort δ.diagram.presentation.graph // FreePort δ x}) = p :=
+        {x : RayPort δ.graph // FreePort δ x}) = p :=
     Subtype.ext hport
   rw [hsub]
 
@@ -475,19 +475,19 @@ star. Every originally free ray of that star appears once in the raw
 fused star as its selected-substitution instance. -/
 theorem DiagramOver.loopCanonicalFreeRay_subst
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p})
-    (hv : p.val.vertex = δ.diagram.presentation.graph.source e₀) :
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
+    (p : {p : RayPort δ.graph // FreePort δ p})
+    (hv : p.val.vertex = δ.graph.source e₀) :
     ∃ q : δ.LoopFusedPositions e₀ hloop,
       δ.loopFusedOriginalPort e₀ hloop q = p.val ∧
       (δ.loopCanonicalRawStar e₀ hloop θ).2
         ((δ.loopFusionIndex e₀ hloop).backward q) =
           (ScopedTerm.subst θ (δ.freeRayTerm p)).toSource
-            (ScopeCode.forFin δ.diagram.presentation.graph.vertexCount) ∧
+            (ScopeCode.forFin δ.graph.vertexCount) ∧
       (∀ q' : δ.LoopFusedPositions e₀ hloop,
         δ.loopFusedOriginalPort e₀ hloop q' = p.val → q' = q) := by
   obtain ⟨q, hport, huniq⟩ :=
@@ -500,7 +500,7 @@ theorem DiagramOver.loopCanonicalFreeRay_subst
   rw [δ.loopFusedRay_freeTerm e₀ hloop θ q hf]
   have hsub :
       (⟨δ.loopFusedOriginalPort e₀ hloop q, hf⟩ :
-        {x : RayPort δ.diagram.presentation.graph // FreePort δ x}) = p :=
+        {x : RayPort δ.graph // FreePort δ x}) = p :=
     Subtype.ext hport
   rw [hsub]
 

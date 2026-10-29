@@ -154,12 +154,12 @@ variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
 /-- The raw ray at a free port. -/
 noncomputable def DiagramOver.freeRay (δ : DiagramOver Ψ A)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     IndexedRay δ.raw (δ.diagram.presentation.map.vertex p.val.vertex) :=
   Classical.choose (δ.rawRayAtAvailablePort p.val p.property.1)
 
 theorem DiagramOver.freeRay_index (δ : DiagramOver Ψ A)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     (δ.freeRay p).index.val = p.val.position :=
   Classical.choose_spec (δ.rawRayAtAvailablePort p.val p.property.1)
 
@@ -167,7 +167,7 @@ theorem DiagramOver.freeRay_index (δ : DiagramOver Ψ A)
 and those terms are plain. -/
 theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_toSource_freeRay
     {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (P : d.Presentation)
-    (p : {p : RayPort P.diagram.diagram.presentation.graph // FreePort P.diagram p}) :
+    (p : {p : RayPort P.diagram.graph // FreePort P.diagram p}) :
     (P.output p).toSource (ScopeCode.forFin _) =
       Term.subst (fun x => (P.solution.substitution p.val.vertex x).toSource
         (ScopeCode.forFin _)) (P.diagram.freeRay p).value :=
@@ -176,7 +176,7 @@ theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_toSource_freeRay
 theorem RayInjectiveCorrectSaturatedDiagram.Presentation.output_plain
     {d : RayInjectiveCorrectSaturatedDiagram Ψ A} (P : d.Presentation) (v : _) (x : Nat) :
     PlainTerm ((P.solution.substitution v x).toSource
-      (ScopeCode.forFin P.diagram.diagram.presentation.graph.vertexCount)) :=
+      (ScopeCode.forFin P.diagram.graph.vertexCount)) :=
   PlainScopedTerm.toSource _ (P.solution.plain_substitution v x)
 
 end FreeRays
@@ -464,7 +464,7 @@ theorem expandedDiagram_rayInjective (hi : DiagramRayInjective (presentedDiagram
 
 /-- The number of vertices of the aligned diagram at a vertex. -/
 noncomputable abbrev partSize (v : Fin δ.presentation.graph.vertexCount) : Nat :=
-  ((vertexClass hMGU δ v).aligned hMGU).diagram.diagram.presentation.graph.vertexCount
+  ((vertexClass hMGU δ v).aligned hMGU).diagram.graph.vertexCount
 
 /-- A substitution on `Δ`'s vertices, read at a part through the variant of its
 star, and moved to another scope by `κ`. -/
@@ -516,9 +516,9 @@ noncomputable def liftSolution (hi : DiagramRayInjective (presentedDiagramOver �
     (τ : Fin δ.presentation.graph.vertexCount → Nat →
       ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
     (κ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount)) :
-    Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount) :=
+      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).graph.vertexCount)) :
+    Fin (expandedDiagram hMGU δ hi).graph.vertexCount → Nat →
+      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).graph.vertexCount) :=
   fun w x => ScopedTerm.substAcross
     (partLift hMGU δ τ κ ((expansion hMGU δ hi).vertexNumbering.forward w).1)
     (((vertexClass hMGU δ ((expansion hMGU δ hi).vertexNumbering.forward w).1).aligned
@@ -529,7 +529,7 @@ theorem liftSolution_embed (hi : DiagramRayInjective (presentedDiagramOver δ))
     (τ : Fin δ.presentation.graph.vertexCount → Nat →
       ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
     (κ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount))
+      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).graph.vertexCount))
     (v : Fin δ.presentation.graph.vertexCount) (a : Fin (partSize hMGU δ v)) (x : Nat) :
     liftSolution hMGU δ hi τ κ ((expansion hMGU δ hi).embed v a) x =
       ScopedTerm.substAcross (partLift hMGU δ τ κ v)
@@ -550,7 +550,7 @@ theorem liftSolution_solves (hi : DiagramRayInjective (presentedDiagramOver δ))
       ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
     (hτ : ∀ g, ScopedEquation.Satisfied τ ((presentedDiagramOver δ).underlyingEquation g))
     (κ : Fin δ.presentation.graph.vertexCount → Nat →
-      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).diagram.presentation.graph.vertexCount)) :
+      ScopedTerm σ (Fin (expandedDiagram hMGU δ hi).graph.vertexCount)) :
     ∀ e, ScopedEquation.Satisfied (liftSolution hMGU δ hi τ κ)
       ((expandedDiagram hMGU δ hi).underlyingEquation e) := by
   let G := expansion hMGU δ hi
@@ -664,7 +664,7 @@ theorem exists_freeRay_of_normalising (hobj : Φ.Objective) (hdisj : ∀ p f, A 
     rintro ⟨e, he | he⟩
     · have hsrc : (D.diagram.presentation.map.edge e).source = D.diagram.presentation.map.vertex w := by
         rw [D.diagram.presentation.map.preservesSource e]
-        exact congrArg (fun p : RayPort D.diagram.presentation.graph =>
+        exact congrArg (fun p : RayPort D.graph =>
           D.diagram.presentation.map.vertex p.vertex) he
       have hval : (D.diagram.presentation.map.edge e).left.value = t.value :=
         IndexedRay.value_eq_of_position ((D.diagram.presentation.map.edge e).left.castOcc hsrc) t'
@@ -672,7 +672,7 @@ theorem exists_freeRay_of_normalising (hobj : Φ.Objective) (hdisj : ∀ p f, A 
       exact hnotB (hval ▸ (D.diagram.presentation.map.edge e).dual.1)
     · have htgt : (D.diagram.presentation.map.edge e).target = D.diagram.presentation.map.vertex w := by
         rw [D.diagram.presentation.map.preservesTarget e]
-        exact congrArg (fun p : RayPort D.diagram.presentation.graph =>
+        exact congrArg (fun p : RayPort D.graph =>
           D.diagram.presentation.map.vertex p.vertex) he
       have hval : (D.diagram.presentation.map.edge e).right.value = t.value :=
         IndexedRay.value_eq_of_position ((D.diagram.presentation.map.edge e).right.castOcc htgt) t'

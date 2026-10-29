@@ -485,24 +485,24 @@ variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- The **cyclic cover with `k + 1` levels** of a diagram over `Ψ`, on the same raw
 constellation. -/
 abbrev DiagramOver.cyclicCover (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hcyc : δ.diagram.presentation.graph.OnCycle e₀) (k : Nat) : DiagramOver Ψ A where
+    (e₀ : Fin δ.graph.edgeCount)
+    (hcyc : δ.graph.OnCycle e₀) (k : Nat) : DiagramOver Ψ A where
   raw := δ.raw
   identifies := δ.identifies
   diagram := δ.diagram.cyclicCover e₀ hcyc k
 
-variable (δ : DiagramOver Ψ A) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-  (hcyc : δ.diagram.presentation.graph.OnCycle e₀) (k : Nat)
+variable (δ : DiagramOver Ψ A) (e₀ : Fin δ.graph.edgeCount)
+  (hcyc : δ.graph.OnCycle e₀) (k : Nat)
 
 /-- **It has `k + 1` copies of each vertex.** -/
 theorem DiagramOver.cyclicCover_vertexCount :
-    (δ.cyclicCover e₀ hcyc k).diagram.presentation.graph.vertexCount =
-      (k + 1) * δ.diagram.presentation.graph.vertexCount :=
+    (δ.cyclicCover e₀ hcyc k).graph.vertexCount =
+      (k + 1) * δ.graph.vertexCount :=
   rfl
 
 /-- **A port is used by a copy of an edge only where the edge uses its base port.** -/
-private theorem portUsedBy_base {p : RayPort (δ.cyclicCover e₀ hcyc k).diagram.presentation.graph}
-    {a : Fin (δ.cyclicCover e₀ hcyc k).diagram.presentation.graph.edgeCount}
+private theorem portUsedBy_base {p : RayPort (δ.cyclicCover e₀ hcyc k).graph}
+    {a : Fin (δ.cyclicCover e₀ hcyc k).graph.edgeCount}
     (h : PortUsedBy (δ.cyclicCover e₀ hcyc k) p a) :
     PortUsedBy δ (δ.diagram.presentation.coverBase e₀ (k + 1) p) (pairBase a) := by
   rcases h with h | h
@@ -564,25 +564,25 @@ at the base of each copy, solves the cover's, its values moved to the first leve
 theorem DiagramOver.cyclicCover_correct (hc : δ.correct2022) :
     (δ.cyclicCover e₀ hcyc k).correct2022 := by
   obtain ⟨θ, hθ⟩ := hc
-  let f : Fin δ.diagram.presentation.graph.vertexCount →
-      Fin ((k + 1) * δ.diagram.presentation.graph.vertexCount) :=
+  let f : Fin δ.graph.vertexCount →
+      Fin ((k + 1) * δ.graph.vertexCount) :=
     pairIndex ⟨0, Nat.succ_pos k⟩
-  have key : ∀ (x : Fin ((k + 1) * δ.diagram.presentation.graph.vertexCount)) (t : Term σ),
+  have key : ∀ (x : Fin ((k + 1) * δ.graph.vertexCount)) (t : Term σ),
       ScopedTerm.subst (fun y m => ScopedTerm.mapScope f (θ (pairBase y) m))
           (ScopedTerm.fromTerm x t) =
         ScopedTerm.mapScope f (ScopedTerm.subst θ (ScopedTerm.fromTerm (pairBase x) t)) :=
     fun x t => ScopedTerm.subst_fromTerm_pullback θ pairBase f x t
   refine ⟨fun x m => ScopedTerm.mapScope f (θ (pairBase x) m), fun a => ?_⟩
-  refine (key (pairIndex (pairLevel a) (δ.diagram.presentation.graph.source (pairBase a)))
+  refine (key (pairIndex (pairLevel a) (δ.graph.source (pairBase a)))
     _).trans (Eq.trans ?_ (key (pairIndex (arrivalLevel e₀ (pairBase a) (pairLevel a))
-      (δ.diagram.presentation.graph.target (pairBase a))) _).symm)
+      (δ.graph.target (pairBase a))) _).symm)
   rw [pairBase_pairIndex, pairBase_pairIndex]
   exact congrArg (ScopedTerm.mapScope f) (hθ (pairBase a))
 
 /-- **A port of the cover is incident exactly when its base port is**: a link at the base
 port has a copy ending at the port, leaving its level or the level before. -/
 theorem DiagramOver.cyclicCover_portIncident_iff
-    (p : RayPort (δ.cyclicCover e₀ hcyc k).diagram.presentation.graph) :
+    (p : RayPort (δ.cyclicCover e₀ hcyc k).graph) :
     PortIncident (δ.cyclicCover e₀ hcyc k) p ↔
       PortIncident δ (δ.diagram.presentation.coverBase e₀ (k + 1) p) := by
   constructor
@@ -600,7 +600,7 @@ theorem DiagramOver.cyclicCover_portIncident_iff
 /-- **A port of the cover is free exactly when its base port is**: it has the same star
 and position. -/
 theorem DiagramOver.cyclicCover_freePort_iff
-    (p : RayPort (δ.cyclicCover e₀ hcyc k).diagram.presentation.graph) :
+    (p : RayPort (δ.cyclicCover e₀ hcyc k).graph) :
     FreePort (δ.cyclicCover e₀ hcyc k) p ↔
       FreePort δ (δ.diagram.presentation.coverBase e₀ (k + 1) p) :=
   and_congr Iff.rfl (not_congr (δ.cyclicCover_portIncident_iff e₀ hcyc k p))
@@ -660,8 +660,8 @@ section Classes
 variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
   (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ)
   (hsat : RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ : RayInjectiveDiagram Ψ A))
-  (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-  (hcyc : δ.diagram.presentation.graph.OnCycle e₀)
+  (hc : δ.correct2022) (e₀ : Fin δ.graph.edgeCount)
+  (hcyc : δ.graph.OnCycle e₀)
 
 /-- The **correct saturated class of the cover with `k + 1` levels** of a correct
 saturated ray-injective diagram along an edge on a cycle. -/
@@ -679,8 +679,8 @@ theorem RayInjectiveCorrectSaturatedDiagram.cyclicCover_injective :
       sourceDiagramOf (δ.cyclicCover e₀ hcyc k') :=
     congrArg (fun d : RayInjectiveCorrectSaturatedDiagram Ψ A => d.val.val) h
   obtain ⟨iso⟩ := Quotient.exact h'
-  have hV : (k + 1) * δ.diagram.presentation.graph.vertexCount =
-      (k' + 1) * δ.diagram.presentation.graph.vertexCount :=
+  have hV : (k + 1) * δ.graph.vertexCount =
+      (k' + 1) * δ.graph.vertexCount :=
     iso.vertex.eq_of_fin
   have := Nat.eq_of_mul_eq_mul_right δ.diagram.connected.1 hV
   omega
@@ -712,8 +712,8 @@ theorem RawConstellation.not_finiteClasses_of_onCycle (δ : DiagramOver (quotien
     (hi : DiagramRayInjective δ)
     (hsat : RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ :
       RayInjectiveDiagram (quotientOfRaw R) A))
-    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hcyc : δ.diagram.presentation.graph.OnCycle e₀) : ¬ R.FiniteClasses A :=
+    (hc : δ.correct2022) (e₀ : Fin δ.graph.edgeCount)
+    (hcyc : δ.graph.OnCycle e₀) : ¬ R.FiniteClasses A :=
   fun ⟨L, hL⟩ => List.not_forall_mem_of_injective
     (RayInjectiveCorrectSaturatedDiagram.cyclicCover_injective δ hi hsat hc e₀ hcyc) L
     fun _ => hL _
@@ -726,8 +726,8 @@ theorem not_finiteEntries_of_onCycle
     (δ : DiagramOver (quotientOfRaw R) A) (hi : DiagramRayInjective δ)
     (hsat : RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ :
       RayInjectiveDiagram (quotientOfRaw R) A))
-    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hcyc : δ.diagram.presentation.graph.OnCycle e₀) (hfree : HasFreePort δ) :
+    (hc : δ.correct2022) (e₀ : Fin δ.graph.edgeCount)
+    (hcyc : δ.graph.OnCycle e₀) (hfree : HasFreePort δ) :
     ¬ FiniteEntries (rayInjectiveExecutionEntries hMGU R A) := by
   rintro ⟨L, hL⟩
   obtain ⟨p, hp⟩ := hfree
@@ -751,8 +751,8 @@ theorem not_orthogonalFinClasses_of_onCycle {Φ₁ Φ₂ : RawConstellation σ}
     (δ : DiagramOver (quotientOfRaw (Φ₁.disjointUnion Φ₂)) A) (hi : DiagramRayInjective δ)
     (hsat : RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ :
       RayInjectiveDiagram (quotientOfRaw (Φ₁.disjointUnion Φ₂)) A))
-    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hcyc : δ.diagram.presentation.graph.OnCycle e₀) : ¬ OrthogonalFinClasses A Φ₁ Φ₂ :=
+    (hc : δ.correct2022) (e₀ : Fin δ.graph.edgeCount)
+    (hcyc : δ.graph.OnCycle e₀) : ¬ OrthogonalFinClasses A Φ₁ Φ₂ :=
   RawConstellation.not_finiteClasses_of_onCycle δ hi hsat hc e₀ hcyc
 
 /-- **`⊥^fin` on sets of entries fails across a cycle of links through a free ray**
@@ -763,8 +763,8 @@ theorem not_orthogonalFin_of_onCycle
     (δ : DiagramOver (quotientOfRaw (Φ₁.disjointUnion Φ₂)) A) (hi : DiagramRayInjective δ)
     (hsat : RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ :
       RayInjectiveDiagram (quotientOfRaw (Φ₁.disjointUnion Φ₂)) A))
-    (hc : δ.correct2022) (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hcyc : δ.diagram.presentation.graph.OnCycle e₀) (hfree : HasFreePort δ) :
+    (hc : δ.correct2022) (e₀ : Fin δ.graph.edgeCount)
+    (hcyc : δ.graph.OnCycle e₀) (hfree : HasFreePort δ) :
     ¬ OrthogonalFin hMGU A Φ₁ Φ₂ :=
   not_finiteEntries_of_onCycle hMGU δ hi hsat hc e₀ hcyc hfree
 

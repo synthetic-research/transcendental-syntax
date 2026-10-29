@@ -36,37 +36,37 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- Every endpoint of an actual dependency edge is an available ray
     port in its chosen source constellation class. -/
 private theorem available_left (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     PortAvailable δ (δ.diagram.presentation.leftPort e) := by
   let r := (δ.diagram.presentation.map.edge e).left
   refine ⟨⟨r.count, Quotient.mk (alphaSetoid σ r.count) r.star⟩, ?_, ?_⟩
   · change Ψ (δ.diagram.presentation.map.vertex
-      (δ.diagram.presentation.graph.source e)) = some _
+      (δ.graph.source e)) = some _
     have hfound : δ.raw (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e)) = some ⟨r.count, r.star⟩ := by
+        (δ.graph.source e)) = some ⟨r.count, r.star⟩ := by
       rw [← δ.diagram.presentation.map.preservesSource e]
       exact r.found
     have hid := congrArg
       (fun C : Constellation σ => C (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.source e))) δ.identifies
+        (δ.graph.source e))) δ.identifies
     apply hid.symm.trans
     simp [quotientOfRaw, hfound, alphaClassOfRaw]
   · exact r.index.isLt
 
 private theorem available_right (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     PortAvailable δ (δ.diagram.presentation.rightPort e) := by
   let r := (δ.diagram.presentation.map.edge e).right
   refine ⟨⟨r.count, Quotient.mk (alphaSetoid σ r.count) r.star⟩, ?_, ?_⟩
   · change Ψ (δ.diagram.presentation.map.vertex
-      (δ.diagram.presentation.graph.target e)) = some _
+      (δ.graph.target e)) = some _
     have hfound : δ.raw (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.target e)) = some ⟨r.count, r.star⟩ := by
+        (δ.graph.target e)) = some ⟨r.count, r.star⟩ := by
       rw [← δ.diagram.presentation.map.preservesTarget e]
       exact r.found
     have hid := congrArg
       (fun C : Constellation σ => C (δ.diagram.presentation.map.vertex
-        (δ.diagram.presentation.graph.target e))) δ.identifies
+        (δ.graph.target e))) δ.identifies
     apply hid.symm.trans
     simp [quotientOfRaw, hfound, alphaClassOfRaw]
   · exact r.index.isLt
@@ -75,7 +75,7 @@ private theorem available_right (δ : DiagramOver Ψ A)
     source ray position (regardless of the chosen alpha representative). -/
 private theorem available_reflect
     {δ ε : DiagramOver Ψ A} (f : DiagramEmbedding δ ε)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : PortAvailable ε (mapPortBy f.vertex.forward p)) :
     PortAvailable δ p := by
   obtain ⟨s, hs, hn⟩ := hp
@@ -86,8 +86,8 @@ private theorem available_reflect
 
 private theorem portUsedBy_embedding
     {δ ε : DiagramOver Ψ A} (f : DiagramEmbedding δ ε)
-    (p : RayPort δ.diagram.presentation.graph)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (p : RayPort δ.graph)
+    (e : Fin δ.graph.edgeCount)
     (hp : PortUsedBy δ p e) :
     PortUsedBy ε (mapPortBy f.vertex.forward p) (f.edge.forward e) := by
   obtain ⟨hl, hr⟩ | ⟨hl, hr⟩ := f.rayLink e
@@ -101,7 +101,7 @@ private theorem portUsedBy_embedding
 /-- A closed diagram has a link at each available port. -/
 private theorem closed_used (δ : DiagramOver Ψ A)
     (hc : DiagramClosed δ)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : PortAvailable δ p) :
     ∃ e, PortUsedBy δ p e := by
   classical
@@ -119,17 +119,17 @@ private theorem edge_lift_left
     (f : DiagramEmbedding δ ε)
     (hc : DiagramClosed δ)
     (hi : DiagramRayInjective ε)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (h : ε.diagram.presentation.graph.source e = f.vertex.forward v) :
+    (v : Fin δ.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (h : ε.graph.source e = f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
-  let p : RayPort δ.diagram.presentation.graph :=
+  let p : RayPort δ.graph :=
     ⟨v, (ε.diagram.presentation.leftPort e).position⟩
   have hport :
       mapPortBy f.vertex.forward p = ε.diagram.presentation.leftPort e := by
     change (⟨f.vertex.forward v, (ε.diagram.presentation.leftPort e).position⟩ :
-      RayPort ε.diagram.presentation.graph) =
-      ⟨ε.diagram.presentation.graph.source e,
+      RayPort ε.graph) =
+      ⟨ε.graph.source e,
         (ε.diagram.presentation.leftPort e).position⟩
     rw [h]
   have ha : PortAvailable δ p := available_reflect f p
@@ -145,17 +145,17 @@ private theorem edge_lift_right
     (f : DiagramEmbedding δ ε)
     (hc : DiagramClosed δ)
     (hi : DiagramRayInjective ε)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (h : ε.diagram.presentation.graph.target e = f.vertex.forward v) :
+    (v : Fin δ.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (h : ε.graph.target e = f.vertex.forward v) :
     ∃ t, f.edge.forward t = e := by
-  let p : RayPort δ.diagram.presentation.graph :=
+  let p : RayPort δ.graph :=
     ⟨v, (ε.diagram.presentation.rightPort e).position⟩
   have hport :
       mapPortBy f.vertex.forward p = ε.diagram.presentation.rightPort e := by
     change (⟨f.vertex.forward v, (ε.diagram.presentation.rightPort e).position⟩ :
-      RayPort ε.diagram.presentation.graph) =
-      ⟨ε.diagram.presentation.graph.target e,
+      RayPort ε.graph) =
+      ⟨ε.graph.target e,
         (ε.diagram.presentation.rightPort e).position⟩
     rw [h]
   have ha : PortAvailable δ p := available_reflect f p
@@ -173,18 +173,18 @@ private theorem edge_lift_right
 private theorem image_edge_endpoints
     {δ ε : DiagramOver Ψ A}
     (f : DiagramEmbedding δ ε)
-    (t : Fin δ.diagram.presentation.graph.edgeCount) :
+    (t : Fin δ.graph.edgeCount) :
     (∃ v, f.vertex.forward v =
-      ε.diagram.presentation.graph.source (f.edge.forward t)) ∧
+      ε.graph.source (f.edge.forward t)) ∧
     (∃ v, f.vertex.forward v =
-      ε.diagram.presentation.graph.target (f.edge.forward t)) := by
+      ε.graph.target (f.edge.forward t)) := by
   rcases f.rayLink t with ⟨hl, hr⟩ | ⟨hl, hr⟩
-  · refine ⟨⟨δ.diagram.presentation.graph.source t, ?_⟩,
-      ⟨δ.diagram.presentation.graph.target t, ?_⟩⟩
+  · refine ⟨⟨δ.graph.source t, ?_⟩,
+      ⟨δ.graph.target t, ?_⟩⟩
     · exact congrArg RayPort.vertex hl
     · exact congrArg RayPort.vertex hr
-  · refine ⟨⟨δ.diagram.presentation.graph.target t, ?_⟩,
-      ⟨δ.diagram.presentation.graph.source t, ?_⟩⟩
+  · refine ⟨⟨δ.graph.target t, ?_⟩,
+      ⟨δ.graph.source t, ?_⟩⟩
     · exact congrArg RayPort.vertex hr
     · exact congrArg RayPort.vertex hl
 
@@ -196,8 +196,8 @@ private theorem image_closed_under_walk
     (f : DiagramEmbedding δ ε)
     (hc : DiagramClosed δ)
     (hi : DiagramRayInjective ε)
-    {u v : Fin ε.diagram.presentation.graph.vertexCount}
-    (w : FiniteMultigraph.Walk ε.diagram.presentation.graph u v) :
+    {u v : Fin ε.graph.vertexCount}
+    (w : FiniteMultigraph.Walk ε.graph u v) :
     (∃ x, f.vertex.forward x = u) →
     (∃ x, f.vertex.forward x = v) := by
   induction w with
@@ -208,20 +208,20 @@ private theorem image_closed_under_walk
       intro hu
       obtain ⟨x, hx⟩ := hu
       rcases adjacent with ⟨hsrc, hdst⟩ | ⟨hsrc, hdst⟩
-      · have he : ε.diagram.presentation.graph.source e =
+      · have he : ε.graph.source e =
           f.vertex.forward x := hsrc.symm.trans hx.symm
         obtain ⟨t, ht⟩ := edge_lift_left f hc hi x e he
         obtain ⟨_, ⟨y, hy⟩⟩ := image_edge_endpoints f t
         apply ih
         refine ⟨y, hy.trans ?_⟩
-        exact (congrArg ε.diagram.presentation.graph.target ht).trans hdst.symm
-      · have he : ε.diagram.presentation.graph.target e =
+        exact (congrArg ε.graph.target ht).trans hdst.symm
+      · have he : ε.graph.target e =
           f.vertex.forward x := hsrc.symm.trans hx.symm
         obtain ⟨t, ht⟩ := edge_lift_right f hc hi x e he
         obtain ⟨⟨y, hy⟩, _⟩ := image_edge_endpoints f t
         apply ih
         refine ⟨y, hy.trans ?_⟩
-        exact (congrArg ε.diagram.presentation.graph.source ht).trans hdst.symm
+        exact (congrArg ε.graph.source ht).trans hdst.symm
 
 /-- The target graph is connected and nonempty, so every target vertex
     lies in the embedded source's vertex image. -/
@@ -231,7 +231,7 @@ private theorem vertex_embedding_surjective
     (hc : DiagramClosed δ)
     (hi : DiagramRayInjective ε) :
     Function.Surjective f.vertex.forward := by
-  let root : Fin δ.diagram.presentation.graph.vertexCount :=
+  let root : Fin δ.graph.vertexCount :=
     ⟨0, δ.diagram.connected.1⟩
   intro w
   have walk := ε.diagram.connected.2 (f.vertex.forward root) w
@@ -248,7 +248,7 @@ private theorem edge_embedding_surjective
     Function.Surjective f.edge.forward := by
   intro e
   obtain ⟨v, hv⟩ := vertex_embedding_surjective f hc hi
-    (ε.diagram.presentation.graph.source e)
+    (ε.graph.source e)
   exact edge_lift_left f hc hi v e hv.symm
 
 /-- The structural core: any ray-injective extension of a closed
@@ -317,18 +317,18 @@ isomorphism. No assumption of zero free rays is needed. -/
 theorem incidence_complete_embedding_is_iso
     {δ ε : DiagramOver Ψ A}
     (f : DiagramEmbedding δ ε)
-    (liftLeft : ∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
-      (e : Fin ε.diagram.presentation.graph.edgeCount),
-      ε.diagram.presentation.graph.source e = f.vertex.forward v →
+    (liftLeft : ∀ (v : Fin δ.graph.vertexCount)
+      (e : Fin ε.graph.edgeCount),
+      ε.graph.source e = f.vertex.forward v →
         ∃ t, f.edge.forward t = e)
-    (liftRight : ∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
-      (e : Fin ε.diagram.presentation.graph.edgeCount),
-      ε.diagram.presentation.graph.target e = f.vertex.forward v →
+    (liftRight : ∀ (v : Fin δ.graph.vertexCount)
+      (e : Fin ε.graph.edgeCount),
+      ε.graph.target e = f.vertex.forward v →
         ∃ t, f.edge.forward t = e) :
     Nonempty (DiagramOverIsomorphism δ ε) := by
   have image_walk
-      {u v : Fin ε.diagram.presentation.graph.vertexCount}
-      (w : FiniteMultigraph.Walk ε.diagram.presentation.graph u v) :
+      {u v : Fin ε.graph.vertexCount}
+      (w : FiniteMultigraph.Walk ε.graph u v) :
       (∃ x, f.vertex.forward x = u) →
       (∃ x, f.vertex.forward x = v) := by
     induction w with
@@ -339,22 +339,22 @@ theorem incidence_complete_embedding_is_iso
         intro hu
         obtain ⟨x, hx⟩ := hu
         rcases adjacent with ⟨hsrc, hdst⟩ | ⟨hsrc, hdst⟩
-        · have he : ε.diagram.presentation.graph.source e =
+        · have he : ε.graph.source e =
               f.vertex.forward x := hsrc.symm.trans hx.symm
           obtain ⟨t, ht⟩ := liftLeft x e he
           obtain ⟨_, ⟨y, hy⟩⟩ := image_edge_endpoints f t
           apply ih
           refine ⟨y, hy.trans ?_⟩
-          exact (congrArg ε.diagram.presentation.graph.target ht).trans hdst.symm
-        · have he : ε.diagram.presentation.graph.target e =
+          exact (congrArg ε.graph.target ht).trans hdst.symm
+        · have he : ε.graph.target e =
               f.vertex.forward x := hsrc.symm.trans hx.symm
           obtain ⟨t, ht⟩ := liftRight x e he
           obtain ⟨⟨y, hy⟩, _⟩ := image_edge_endpoints f t
           apply ih
           refine ⟨y, hy.trans ?_⟩
-          exact (congrArg ε.diagram.presentation.graph.source ht).trans hdst.symm
+          exact (congrArg ε.graph.source ht).trans hdst.symm
   have vertices_surjective : Function.Surjective f.vertex.forward := by
-    let root : Fin δ.diagram.presentation.graph.vertexCount :=
+    let root : Fin δ.graph.vertexCount :=
       ⟨0, δ.diagram.connected.1⟩
     intro w
     have walk := ε.diagram.connected.2 (f.vertex.forward root) w
@@ -362,7 +362,7 @@ theorem incidence_complete_embedding_is_iso
   have edges_surjective : Function.Surjective f.edge.forward := by
     intro e
     obtain ⟨v, hv⟩ :=
-      vertices_surjective (ε.diagram.presentation.graph.source e)
+      vertices_surjective (ε.graph.source e)
     exact liftLeft v e hv.symm
   exact ⟨{
     vertex := IndexBijection.ofBijective f.vertex.forward f.vertex.injective
@@ -384,13 +384,13 @@ def RayInjectiveIncidenceSealed
     (_hδ : sourceDiagramOf δ = d.val)
     (f : DiagramEmbedding δ ε)
     (_hi : DiagramRayInjective ε),
-    (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
-      (e : Fin ε.diagram.presentation.graph.edgeCount),
-      ε.diagram.presentation.graph.source e = f.vertex.forward v →
+    (∀ (v : Fin δ.graph.vertexCount)
+      (e : Fin ε.graph.edgeCount),
+      ε.graph.source e = f.vertex.forward v →
         ∃ t, f.edge.forward t = e) ∧
-    (∀ (v : Fin δ.diagram.presentation.graph.vertexCount)
-      (e : Fin ε.diagram.presentation.graph.edgeCount),
-      ε.diagram.presentation.graph.target e = f.vertex.forward v →
+    (∀ (v : Fin δ.graph.vertexCount)
+      (e : Fin ε.graph.edgeCount),
+      ε.graph.target e = f.vertex.forward v →
         ∃ t, f.edge.forward t = e)
 
 /-- A sealed incidence boundary is sufficient for maximality in the
@@ -436,20 +436,20 @@ theorem new_left_edge_forces_free_port
     {δ ε : DiagramOver Ψ A}
     (f : DiagramEmbedding δ ε)
     (hi : DiagramRayInjective ε)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hsrc : ε.diagram.presentation.graph.source e =
+    (v : Fin δ.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hsrc : ε.graph.source e =
       f.vertex.forward v)
     (hnew : ∀ t, f.edge.forward t ≠ e) :
     FreePort δ ⟨v, (ε.diagram.presentation.leftPort e).position⟩ := by
-  let p : RayPort δ.diagram.presentation.graph :=
+  let p : RayPort δ.graph :=
     ⟨v, (ε.diagram.presentation.leftPort e).position⟩
   have hport : mapPortBy f.vertex.forward p =
       ε.diagram.presentation.leftPort e := by
     change (⟨f.vertex.forward v,
       (ε.diagram.presentation.leftPort e).position⟩ :
-      RayPort ε.diagram.presentation.graph) =
-      ⟨ε.diagram.presentation.graph.source e,
+      RayPort ε.graph) =
+      ⟨ε.graph.source e,
         (ε.diagram.presentation.leftPort e).position⟩
     rw [hsrc]
   have ha : PortAvailable δ p :=
@@ -468,20 +468,20 @@ theorem new_right_edge_forces_free_port
     {δ ε : DiagramOver Ψ A}
     (f : DiagramEmbedding δ ε)
     (hi : DiagramRayInjective ε)
-    (v : Fin δ.diagram.presentation.graph.vertexCount)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hdst : ε.diagram.presentation.graph.target e =
+    (v : Fin δ.graph.vertexCount)
+    (e : Fin ε.graph.edgeCount)
+    (hdst : ε.graph.target e =
       f.vertex.forward v)
     (hnew : ∀ t, f.edge.forward t ≠ e) :
     FreePort δ ⟨v, (ε.diagram.presentation.rightPort e).position⟩ := by
-  let p : RayPort δ.diagram.presentation.graph :=
+  let p : RayPort δ.graph :=
     ⟨v, (ε.diagram.presentation.rightPort e).position⟩
   have hport : mapPortBy f.vertex.forward p =
       ε.diagram.presentation.rightPort e := by
     change (⟨f.vertex.forward v,
       (ε.diagram.presentation.rightPort e).position⟩ :
-      RayPort ε.diagram.presentation.graph) =
-      ⟨ε.diagram.presentation.graph.target e,
+      RayPort ε.graph) =
+      ⟨ε.graph.target e,
         (ε.diagram.presentation.rightPort e).position⟩
     rw [hdst]
   have ha : PortAvailable δ p :=
@@ -736,7 +736,7 @@ theorem DiagramPresentation.withLeaf_simple {Φ : RawConstellation σ} (δ : Dia
 
 /-- The diagram with a new occurrence of a star linked at `v` by `d`, over the
 same raw presentation. -/
-def DiagramOver.withLeaf (δ : DiagramOver Ψ A) (v : Fin δ.diagram.presentation.graph.vertexCount)
+def DiagramOver.withLeaf (δ : DiagramOver Ψ A) (v : Fin δ.graph.vertexCount)
     (out : Bool) (d : DependencyEdge δ.raw A)
     (hd : cond out d.source d.target = δ.diagram.presentation.map.vertex v) : DiagramOver Ψ A where
   raw := δ.raw
@@ -748,7 +748,7 @@ def DiagramOver.withLeaf (δ : DiagramOver Ψ A) (v : Fin δ.diagram.presentatio
 
 /-- The diagram is a labelled subgraph of the one with the new occurrence. -/
 def DiagramOver.embedWithLeaf (δ : DiagramOver Ψ A)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) (out : Bool) (d : DependencyEdge δ.raw A)
+    (v : Fin δ.graph.vertexCount) (out : Bool) (d : DependencyEdge δ.raw A)
     (hd : cond out d.source d.target = δ.diagram.presentation.map.vertex v) :
     DiagramEmbedding δ (δ.withLeaf v out d hd) where
   vertex := ⟨Fin.castSucc, fun _ _ h => Fin.castSucc_inj.mp h⟩
@@ -771,7 +771,7 @@ private theorem rayPort_eq {g : FiniteMultigraph} {p : RayPort g} {w : Fin g.ver
 /-- If the port the new edge takes at `v` was free, the new diagram is still
 ray-injective. -/
 theorem DiagramOver.withLeaf_rayInjective (δ : DiagramOver Ψ A)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) (out : Bool) (d : DependencyEdge δ.raw A)
+    (v : Fin δ.graph.vertexCount) (out : Bool) (d : DependencyEdge δ.raw A)
     (hd : cond out d.source d.target = δ.diagram.presentation.map.vertex v)
     (hi : DiagramRayInjective δ)
     (hfree : ¬ PortIncident δ ⟨v, cond out d.left.index.val d.right.index.val⟩) :
@@ -780,7 +780,7 @@ theorem DiagramOver.withLeaf_rayInjective (δ : DiagramOver Ψ A)
   have hends := leaf_ports_last P v out d hd
   -- A port of an old edge that is also a port of the new edge is the new edge's port at `v`,
   -- which no old edge uses.
-  have cross : ∀ (p : RayPort (δ.withLeaf v out d hd).diagram.presentation.graph)
+  have cross : ∀ (p : RayPort (δ.withLeaf v out d hd).graph)
       (f : Fin P.graph.edgeCount),
       PortUsedBy (δ.withLeaf v out d hd) p (Fin.last _) →
       PortUsedBy (δ.withLeaf v out d hd) p f.castSucc → False := by
@@ -852,7 +852,7 @@ theorem DiagramOver.withLeaf_rayInjective (δ : DiagramOver Ψ A)
 ray-injective diagrams: a new occurrence of the star at the edge's other end,
 linked there, gives a ray-injective diagram that strictly extends it. -/
 theorem not_rayInjectiveSaturated_of_linkable (δ : DiagramOver Ψ A) (hi : DiagramRayInjective δ)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) (out : Bool) (d : DependencyEdge δ.raw A)
+    (v : Fin δ.graph.vertexCount) (out : Bool) (d : DependencyEdge δ.raw A)
     (hd : cond out d.source d.target = δ.diagram.presentation.map.vertex v)
     (hfree : ¬ PortIncident δ ⟨v, cond out d.left.index.val d.right.index.val⟩) :
     ¬ RayInjectiveSaturated (⟨sourceDiagramOf δ, hi⟩ : RayInjectiveDiagram Ψ A) := by
@@ -869,7 +869,7 @@ theorem not_rayInjectiveSaturated_of_linkable (δ : DiagramOver Ψ A) (hi : Diag
 /-- A port of `δ` is **linkable** when a dependency edge of `δ`'s raw presentation
 has an end at the port's occurrence and ray position, in either orientation
 (`out`), as in `not_rayInjectiveSaturated_of_linkable`. -/
-def DiagramOver.Linkable (δ : DiagramOver Ψ A) (p : RayPort δ.diagram.presentation.graph) :
+def DiagramOver.Linkable (δ : DiagramOver Ψ A) (p : RayPort δ.graph) :
     Prop :=
   ∃ (out : Bool) (d : DependencyEdge δ.raw A),
     cond out d.source d.target = δ.diagram.presentation.map.vertex p.vertex ∧
@@ -888,7 +888,7 @@ private theorem dependencyEdge_of_quotient_eq {R R' : RawConstellation σ}
 
 /-- Linkability is carried by an isomorphism of diagrams. -/
 theorem DiagramOver.Linkable.iso {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
-    {p : RayPort δ.diagram.presentation.graph} (hp : δ.Linkable p) :
+    {p : RayPort δ.graph} (hp : δ.Linkable p) :
     ε.Linkable (mapRayPort h.vertex p) := by
   obtain ⟨out, d, hd, hk⟩ := hp
   obtain ⟨d', hs, ht, hl, hr⟩ :=
@@ -905,10 +905,10 @@ theorem DiagramOver.Linkable.iso {δ ε : DiagramOver Ψ A} (h : DiagramOverIsom
 /-- A port of an old vertex that a new edge of an extension uses is linkable: the
 new edge carries a dependency edge with an end there. -/
 private theorem linkable_of_extension_edge {δ ε : DiagramOver Ψ A} (f : DiagramEmbedding δ ε)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) (out : Bool)
-    (e : Fin ε.diagram.presentation.graph.edgeCount)
-    (hv : cond out (ε.diagram.presentation.graph.source e)
-      (ε.diagram.presentation.graph.target e) = f.vertex.forward v) :
+    (v : Fin δ.graph.vertexCount) (out : Bool)
+    (e : Fin ε.graph.edgeCount)
+    (hv : cond out (ε.graph.source e)
+      (ε.graph.target e) = f.vertex.forward v) :
     δ.Linkable ⟨v, cond out (ε.diagram.presentation.map.edge e).left.index.val
       (ε.diagram.presentation.map.edge e).right.index.val⟩ := by
   let d := ε.diagram.presentation.map.edge e
@@ -933,7 +933,7 @@ theorem rayInjectiveSaturated_of_not_linkable (δ : DiagramOver Ψ A) (hi : Diag
   apply rayInjective_sealed_implies_saturated
   intro δ' ε hδ' f hiε
   obtain ⟨iso⟩ := Quotient.exact hδ'
-  have key : ∀ p : RayPort δ'.diagram.presentation.graph,
+  have key : ∀ p : RayPort δ'.graph,
       ¬ PortIncident δ' p → δ'.Linkable p → False := fun p hfree hlink =>
     h (mapRayPort iso.vertex p) (fun hinc => hfree ((portIncident_iso_iff iso p).mpr hinc))
       (hlink.iso iso)
@@ -962,7 +962,7 @@ theorem rayInjectiveSaturated_iff_not_linkable (δ : DiagramOver Ψ A)
 
 /-- A port is available where the raw presentation has a ray at its occurrence and
 position. -/
-theorem portAvailable_of_ray (δ : DiagramOver Ψ A) (p : RayPort δ.diagram.presentation.graph)
+theorem portAvailable_of_ray (δ : DiagramOver Ψ A) (p : RayPort δ.graph)
     (r : IndexedRay δ.raw (δ.diagram.presentation.map.vertex p.vertex))
     (hr : r.index.val = p.position) : PortAvailable δ p := by
   refine ⟨⟨r.count, Quotient.mk (alphaSetoid σ r.count) r.star⟩, ?_, hr ▸ r.index.isLt⟩
@@ -973,7 +973,7 @@ theorem portAvailable_of_ray (δ : DiagramOver Ψ A) (p : RayPort δ.diagram.pre
 
 /-- **A linkable port is available**: the dependency edge's end is a ray there. -/
 theorem DiagramOver.Linkable.portAvailable {δ : DiagramOver Ψ A}
-    {p : RayPort δ.diagram.presentation.graph} (h : δ.Linkable p) : PortAvailable δ p := by
+    {p : RayPort δ.graph} (h : δ.Linkable p) : PortAvailable δ p := by
   obtain ⟨out, d, hd, hk⟩ := h
   cases out with
   | false => exact portAvailable_of_ray δ p (d.right.castOcc hd) hk

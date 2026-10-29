@@ -143,8 +143,8 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 /-- An indexed edge uses a ray port if that port is one of its endpoints.
     Unlike `PortIncident`, we retain the particular edge identity. -/
 def PortUsedBy (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) : Prop :=
+    (p : RayPort δ.graph)
+    (e : Fin δ.graph.edgeCount) : Prop :=
   δ.diagram.presentation.leftPort e = p ∨
   δ.diagram.presentation.rightPort e = p
 
@@ -153,16 +153,16 @@ def PortUsedBy (δ : DiagramOver Ψ A)
     one edge uses that ray. Parallel edges with distinct positions are
     not disallowed by this predicate. -/
 def DiagramRayInjective (δ : DiagramOver Ψ A) : Prop :=
-  ∀ (p : RayPort δ.diagram.presentation.graph)
-    (e f : Fin δ.diagram.presentation.graph.edgeCount),
+  ∀ (p : RayPort δ.graph)
+    (e f : Fin δ.graph.edgeCount),
     PortUsedBy δ p e → PortUsedBy δ p f → e = f
 
 /-- Transport usage of a specific edge along a labelled, undirected
     graph isomorphism, including possible reversal of that edge. -/
 private theorem portUsedBy_iso_forward
     {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
-    (p : RayPort δ.diagram.presentation.graph)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (p : RayPort δ.graph)
+    (e : Fin δ.graph.edgeCount)
     (hp : PortUsedBy δ p e) :
     PortUsedBy ε (mapRayPort h.vertex p) (h.edge.forward e) := by
   obtain ⟨hl, hr⟩ | ⟨hl, hr⟩ := h.rayLink e
@@ -210,12 +210,12 @@ theorem sourceDiagram_rayInjective_of (δ : DiagramOver Ψ A) :
 /-- An isomorphism keeps each vertex's template and each ray's position, so it
 carries each link to a link with the same pair of template ports. -/
 private theorem templatePorts_iso {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
-    (e : Fin δ.diagram.presentation.graph.edgeCount) :
+    (e : Fin δ.graph.edgeCount) :
     SameUndirectedLink (δ.diagram.presentation.leftTemplatePort e)
       (δ.diagram.presentation.rightTemplatePort e)
       (ε.diagram.presentation.leftTemplatePort (h.edge.forward e))
       (ε.diagram.presentation.rightTemplatePort (h.edge.forward e)) := by
-  have hport : ∀ p : RayPort δ.diagram.presentation.graph,
+  have hport : ∀ p : RayPort δ.graph,
       ε.diagram.presentation.mapTemplatePort (mapRayPort h.vertex p) =
         δ.diagram.presentation.mapTemplatePort p := by
     intro p
@@ -334,14 +334,14 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 False selects the left/source end and true the right/target end.
 The two ends have distinct identities even for a vertex self-loop. -/
 def DiagramOver.portAtEdgeSide (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
-    (side : Bool) : RayPort δ.diagram.presentation.graph :=
+    (e : Fin δ.graph.edgeCount)
+    (side : Bool) : RayPort δ.graph :=
   if side then δ.diagram.presentation.rightPort e
     else δ.diagram.presentation.leftPort e
 
 theorem DiagramOver.portAtEdgeSide_usedBy
     (δ : DiagramOver Ψ A)
-    (e : Fin δ.diagram.presentation.graph.edgeCount)
+    (e : Fin δ.graph.edgeCount)
     (side : Bool) :
     PortUsedBy δ (δ.portAtEdgeSide e side) e := by
   cases side <;> simp [DiagramOver.portAtEdgeSide, PortUsedBy]
@@ -351,7 +351,7 @@ theorem DiagramOver.portAtEdgeSide_usedBy
 occurrence* at the same graph vertex, not equality of ray terms. -/
 def DiagramOver.IncidencePortInjective (δ : DiagramOver Ψ A) : Prop :=
   Function.Injective
-    (fun es : Fin δ.diagram.presentation.graph.edgeCount × Bool =>
+    (fun es : Fin δ.graph.edgeCount × Bool =>
       δ.portAtEdgeSide es.1 es.2)
 
 /-- Under the simple-ray-link condition already included in every
@@ -395,7 +395,7 @@ theorem DiagramOver.rayInjective_of_incidencePortInjective
     (hi : δ.IncidencePortInjective) :
     DiagramRayInjective δ := by
   intro p e f he hf
-  have findSide (g : Fin δ.diagram.presentation.graph.edgeCount)
+  have findSide (g : Fin δ.graph.edgeCount)
       (hg : PortUsedBy δ p g) :
       ∃ side : Bool, δ.portAtEdgeSide g side = p := by
     rcases hg with hl | hr

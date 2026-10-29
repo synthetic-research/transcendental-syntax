@@ -26,7 +26,7 @@ variable {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     star at the corresponding **diagram occurrence**. This is defined
     directly from the quotient constellation, not a raw representative. -/
 def PortAvailable (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph) : Prop :=
+    (p : RayPort δ.graph) : Prop :=
   ∃ s : IndexedAlphaStar σ,
     Ψ (δ.diagram.presentation.map.vertex p.vertex) = some s ∧
     p.position < s.1
@@ -34,15 +34,15 @@ def PortAvailable (δ : DiagramOver Ψ A)
 /-- A ray occurrence is incident to at least one linking edge. The
     edge index is kept: no quotient by raw ray term value occurs. -/
 def PortIncident (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph) : Prop :=
-  ∃ e : Fin δ.diagram.presentation.graph.edgeCount,
+    (p : RayPort δ.graph) : Prop :=
+  ∃ e : Fin δ.graph.edgeCount,
     δ.diagram.presentation.leftPort e = p ∨
     δ.diagram.presentation.rightPort e = p
 
 /-- A **free ray**, per occurrence as in ES2020 Notation 19: it exists at
     an actual ray occurrence and has no incident ray-link edge. -/
 def FreePort (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph) : Prop :=
+    (p : RayPort δ.graph) : Prop :=
   PortAvailable δ p ∧ ¬ PortIncident δ p
 
 def HasFreePort (δ : DiagramOver Ψ A) : Prop :=
@@ -55,7 +55,7 @@ def DiagramClosed (δ : DiagramOver Ψ A) : Prop :=
     the two diagrams have different raw star presentations. -/
 theorem portAvailable_iso_iff
     {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
-    (p : RayPort δ.diagram.presentation.graph) :
+    (p : RayPort δ.graph) :
     PortAvailable δ p ↔
     PortAvailable ε (mapRayPort h.vertex p) := by
   unfold PortAvailable
@@ -72,7 +72,7 @@ theorem portAvailable_iso_iff
     edge is reversed by the undirected graph isomorphism. -/
 private theorem portIncident_map_forward
     {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : PortIncident δ p) :
     PortIncident ε (mapRayPort h.vertex p) := by
   obtain ⟨e, he⟩ := hp
@@ -91,7 +91,7 @@ private theorem portIncident_map_forward
 /-- Full equivalence of ray-port incidence across graph isomorphism. -/
 theorem portIncident_iso_iff
     {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
-    (p : RayPort δ.diagram.presentation.graph) :
+    (p : RayPort δ.graph) :
     PortIncident δ p ↔
     PortIncident ε (mapRayPort h.vertex p) := by
   constructor
@@ -106,7 +106,7 @@ theorem portIncident_iso_iff
 
 theorem freePort_iso_iff
     {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
-    (p : RayPort δ.diagram.presentation.graph) :
+    (p : RayPort δ.graph) :
     FreePort δ p ↔
     FreePort ε (mapRayPort h.vertex p) := by
   unfold FreePort
@@ -147,9 +147,9 @@ theorem sourceDiagram_closed_of (δ : DiagramOver Ψ A) :
     one-star diagrams with nonempty ray inventories. -/
 theorem not_closed_of_no_edges
     (δ : DiagramOver Ψ A)
-    (p : RayPort δ.diagram.presentation.graph)
+    (p : RayPort δ.graph)
     (hp : PortAvailable δ p)
-    (hzero : δ.diagram.presentation.graph.edgeCount = 0) :
+    (hzero : δ.graph.edgeCount = 0) :
     ¬ DiagramClosed δ := by
   intro hclosed
   apply hclosed
@@ -163,13 +163,13 @@ theorem not_closed_of_no_edges
 
 /-- The size of the star at a vertex, which bounds its available ports. -/
 private def DiagramOver.portBound (δ : DiagramOver Ψ A)
-    (v : Fin δ.diagram.presentation.graph.vertexCount) : Nat :=
+    (v : Fin δ.graph.vertexCount) : Nat :=
   match Ψ (δ.diagram.presentation.map.vertex v) with
   | some s => s.1
   | none => 0
 
 private theorem DiagramOver.position_lt_portBound {δ : DiagramOver Ψ A}
-    {p : RayPort δ.diagram.presentation.graph} (h : PortAvailable δ p) :
+    {p : RayPort δ.graph} (h : PortAvailable δ p) :
     p.position < δ.portBound p.vertex := by
   obtain ⟨s, hs, hlt⟩ := h
   unfold DiagramOver.portBound
@@ -178,13 +178,13 @@ private theorem DiagramOver.position_lt_portBound {δ : DiagramOver Ψ A}
 
 /-- The free ports of a diagram, each listed once. -/
 noncomputable def DiagramOver.freePortList (δ : DiagramOver Ψ A) :
-    List (RayPort δ.diagram.presentation.graph) :=
-  ((List.finRange δ.diagram.presentation.graph.vertexCount).flatMap fun v =>
+    List (RayPort δ.graph) :=
+  ((List.finRange δ.graph.vertexCount).flatMap fun v =>
       (List.range (δ.portBound v)).map fun j => ⟨v, j⟩).filter
     fun p => @decide (FreePort δ p) (Classical.propDecidable _)
 
 theorem DiagramOver.mem_freePortList {δ : DiagramOver Ψ A}
-    {p : RayPort δ.diagram.presentation.graph} :
+    {p : RayPort δ.graph} :
     p ∈ δ.freePortList ↔ FreePort δ p := by
   unfold DiagramOver.freePortList
   rw [List.mem_filter, @decide_eq_true_iff _ (Classical.propDecidable _)]

@@ -69,11 +69,11 @@ structure DiagramEmbedding {σ : Signature}
     {Ψ : Constellation σ} {A : Bool → Nat → Prop}
     (δ ε : DiagramOver Ψ A) where
   vertex : IndexEmbedding
-    (Fin δ.diagram.presentation.graph.vertexCount)
-    (Fin ε.diagram.presentation.graph.vertexCount)
+    (Fin δ.graph.vertexCount)
+    (Fin ε.graph.vertexCount)
   edge : IndexEmbedding
-    (Fin δ.diagram.presentation.graph.edgeCount)
-    (Fin ε.diagram.presentation.graph.edgeCount)
+    (Fin δ.graph.edgeCount)
+    (Fin ε.graph.edgeCount)
   starLabel : ∀ v,
     δ.diagram.presentation.map.vertex v =
     ε.diagram.presentation.map.vertex (vertex.forward v)

@@ -46,11 +46,11 @@ theorem DiagramOver.contractEdge_principal_of_singleMGU
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
     (hMGU : ScopedEquation.SingleEquationMGUExists σ
       (Fin (δ.contractEdge
-        hi ho hc e₀ u).diagram.presentation.graph.vertexCount)) :
+        hi ho hc e₀ u).graph.vertexCount)) :
     Nonempty
       (δ.contractEdge
         hi ho hc e₀ u).PrincipalProblemSolution :=
@@ -69,13 +69,13 @@ noncomputable def DiagramOver.contractEdge_principal_of_one_edge
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (hcount : δ.diagram.presentation.graph.edgeCount = 1) :
+    (hcount : δ.graph.edgeCount = 1) :
     (δ.contractEdge
       hi ho hc e₀ u).PrincipalProblemSolution := by
   let Δ := δ.contractEdge hi ho hc e₀ u
-  have hzero : Δ.diagram.presentation.graph.edgeCount = 0 := by
+  have hzero : Δ.graph.edgeCount = 0 := by
     rw [δ.contractEdge_edgeCount hi ho hc e₀ u, hcount]
   exact DiagramOver.PrincipalProblemSolution.ofNoEdges Δ hzero
 
@@ -94,10 +94,10 @@ theorem DiagramOver.contractEdge_one_edge_actualisation
     (hi : DiagramRayInjective δ)
     (ho : δ.ObjectiveLinks)
     (hc : δ.correct2022)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (u : ScopedEquation.PrincipalUnifier (δ.underlyingEquation e₀))
-    (hcount : δ.diagram.presentation.graph.edgeCount = 1)
-    (p : {p : RayPort δ.diagram.presentation.graph // FreePort δ p}) :
+    (hcount : δ.graph.edgeCount = 1)
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
     let Δ := δ.contractEdge hi ho hc e₀ u
     let q := (δ.contractEdgeFreePortBijection hi ho hc e₀ u).forward p
     (δ.contractEdge_principal_of_one_edge

@@ -30,12 +30,12 @@ distinct diagram vertices, after the chosen scoped substitution.
 Ray positions are exact, including zero/duplicate rays. -/
 def DiagramOver.nonloopFusedRawStar
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (n : Nat)
     (positions : IndexBijection (Fin n) (δ.FusedStarPositions e₀))
-    (code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount))
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (code : ScopeCode (Fin δ.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
     RawStar σ :=
   ⟨n, fun j => (δ.fusedStarRay e₀ θ (positions.forward j)).toSource code⟩
 
@@ -43,12 +43,12 @@ def DiagramOver.nonloopFusedRawStar
 reification of its unique surviving local ray, including colours. -/
 theorem DiagramOver.nonloopFusedRawStar_ray
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
+    (e₀ : Fin δ.graph.edgeCount)
     (n : Nat)
     (positions : IndexBijection (Fin n) (δ.FusedStarPositions e₀))
-    (code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount))
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (code : ScopeCode (Fin δ.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (p : δ.FusedStarPositions e₀) :
     (δ.nonloopFusedRawStar e₀ n positions code θ).2
         (positions.backward p) =
@@ -62,28 +62,28 @@ theorem DiagramOver.nonloopFusedRawStar_ray
 self-loop, deleting *two positions in the same original star*. -/
 def DiagramOver.loopFusedRawStar
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
     (n : Nat)
     (positions : IndexBijection (Fin n) (δ.LoopFusedPositions e₀ hloop))
-    (code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount))
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount)) :
+    (code : ScopeCode (Fin δ.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount)) :
     RawStar σ :=
   ⟨n, fun j =>
     (δ.loopFusedRay e₀ hloop θ (positions.forward j)).toSource code⟩
 
 theorem DiagramOver.loopFusedRawStar_ray
     (δ : DiagramOver Ψ A)
-    (e₀ : Fin δ.diagram.presentation.graph.edgeCount)
-    (hloop : δ.diagram.presentation.graph.source e₀ =
-      δ.diagram.presentation.graph.target e₀)
+    (e₀ : Fin δ.graph.edgeCount)
+    (hloop : δ.graph.source e₀ =
+      δ.graph.target e₀)
     (n : Nat)
     (positions : IndexBijection (Fin n) (δ.LoopFusedPositions e₀ hloop))
-    (code : ScopeCode (Fin δ.diagram.presentation.graph.vertexCount))
-    (θ : Fin δ.diagram.presentation.graph.vertexCount →
-      Nat → ScopedTerm σ (Fin δ.diagram.presentation.graph.vertexCount))
+    (code : ScopeCode (Fin δ.graph.vertexCount))
+    (θ : Fin δ.graph.vertexCount →
+      Nat → ScopedTerm σ (Fin δ.graph.vertexCount))
     (p : δ.LoopFusedPositions e₀ hloop) :
     (δ.loopFusedRawStar e₀ hloop n positions code θ).2
         (positions.backward p) =
