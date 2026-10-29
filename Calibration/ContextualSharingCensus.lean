@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Execution
+import TranscendentalSyntax.Orthogonality
 
 /-!
 # A shared variable decides a context's execution
@@ -24,15 +25,33 @@ with both colours `p` and `q` selected.
 - **Independent variables: one class** (`independent_unique`), with the
   principal solution `X := a`, `Y := b` (`independentPrincipal`). Its entry is
   the star `[c]` (`rayInjectiveExecution_independent`).
+- **As ES2022 Def 5.1's `⊥^1`.** Each constellation is the union of the centre
+  alone (`centreOnly`) with the tests (`tests`), up to presentation
+  (`unionEquiv`). So the centre with the shared variable is not orthogonal to the
+  tests for `⊥^1`, and the one with independent variables is
+  (`sharing_decides_orthogonalOne`), in both readings of `|Ex|` that
+  `Orthogonality` states: counting classes, as thesis §69.4's
+  `|AEx_C(Φ₁ ⊎ Φ₂)| = 1` does (`not_orthogonalOneClasses_shared`,
+  `orthogonalOneClasses_independent`), and on sets of entries, as ES2022 Def 5.1
+  reads with Def 2.27's execution as a set, for every `hMGU`
+  (`not_orthogonalOne_shared`, `orthogonalOne_independent`). `⊥^fin` does not
+  separate them: both executions are finite (`orthogonalFinClasses_centreOnly`).
 
-So the execution sees whether two rays of a star share a variable.
-`Experiments.PortwiseShape` shows that an interface reading each ray on its own
-cannot.
+So the execution sees whether two rays of a star share a variable, and so does
+`⊥^1` against these tests. `Experiments.PortwiseShape` shows that the two
+centres are per-ray α-equivalent, so an interface that reads each ray on its own
+cannot tell them apart. Hence no predicate of the centre that respects per-ray
+α-equivalence says, for both centres, whether it is orthogonal to `tests` for
+`⊥^1`: such an interface does not determine `⊥^1` against every test. This is
+the negative half of #58's B1.5. The last step is in `Experiments.PortwiseShape`
+(`orthogonalOneClasses_not_perRayAlpha`, `orthogonalOne_not_perRayAlpha`), since
+`Calibration` does not import `Experiments`.
 
 Source scope: ES2022 Defs 2.16–2.27 and thesis §§49.41–49.42, on the
 ray-injective domain (ES2020 Def 18) with ES2022's correctness, as in
-`Execution`. This is a census of correct saturated classes, not ES2022
-Def 5.1's orthogonality.
+`Execution`; ES2022 Def 5.1 and thesis §69.4 as `Orthogonality` states them.
+Not claimed: anything about tests other than the one constellation `tests`;
+B1.5's positive half; and `⊥^R`, which is not stated here.
 
 Adapted from #69 (Track D, issue #64), which proved this census for its own
 class carrier before `Execution` existed. Its census of the template-simple
@@ -952,5 +971,112 @@ theorem rayInjectiveExecution_independent
     ⟨IndexBijection.identity _, VariablePermutation.identity, fun _ =>
       (Term.rename_id _).trans (congrArg (Term.app (.plain 4)) (funext fun i => Fin.elim0 i))⟩
   exact Quotient.sound (h1.trans h2)
+
+/-! ## ES2022 Def 5.1's `⊥^1`
+
+`Φ share` is the union of the centre alone with the tests, up to presentation, so
+the census says whether the centre is orthogonal to the tests. -/
+
+section Orthogonality
+
+/-- The centre alone, at index 0. -/
+def centreOnly (share : Bool) : RawConstellation σ := fun i =>
+  if i = 0 then some ⟨3, centre share⟩ else none
+
+/-- The tests: `[−p(a)]` at index 0 and `[−q(b)]` at index 1. -/
+def tests : RawConstellation σ := fun i =>
+  if i = 0 then some ⟨1, testP⟩ else if i = 1 then some ⟨1, testQ⟩ else none
+
+/-- Exchanging the indices 2 and 3. -/
+private def swap23 (k : Nat) : Nat := if k = 2 then 3 else if k = 3 then 2 else k
+
+private theorem swap23_swap23 (k : Nat) : swap23 (swap23 k) = k := by
+  unfold swap23
+  by_cases h2 : k = 2
+  · subst h2; rfl
+  · by_cases h3 : k = 3
+    · subst h3; rfl
+    · simp [h2, h3]
+
+/-- The union has the centre at 0 and the tests at 1 and 3: it is `Φ share` with
+the indices 2 and 3 exchanged. -/
+private theorem union_eq (share : Bool) (k : Nat) :
+    (centreOnly share).disjointUnion tests k = Φ share (swap23 k) := by
+  match k with
+  | 0 => rfl
+  | 1 => rfl
+  | 2 => rfl
+  | 3 => rfl
+  | n + 4 =>
+    have h0 : (n + 4) / 2 ≠ 0 := by omega
+    have h1 : (n + 4) / 2 ≠ 1 := by omega
+    simp [RawConstellation.disjointUnion, centreOnly, tests, Φ, swap23, h0, h1]
+
+/-- **`centreOnly share ⊎ tests` is `Φ share`, up to presentation**: the union
+interleaves the indices, so its second test is at index 3, which moves to 2. -/
+def unionEquiv (share : Bool) :
+    ((centreOnly share).disjointUnion tests).PresentationEquiv (Φ share) :=
+  RawConstellation.PresentationEquiv.ofOccurrences
+    { forward := fun o => ⟨swap23 o.val, by rw [← union_eq]; exact o.property⟩
+      backward := fun o => ⟨swap23 o.val, by rw [union_eq, swap23_swap23]; exact o.property⟩
+      leftInv := fun o => Subtype.ext (swap23_swap23 o.val)
+      rightInv := fun o => Subtype.ext (swap23_swap23 o.val) }
+    fun o => Option.get_of_eq_some _ ((union_eq share o.val).trans (Option.some_get _).symm)
+
+/-- **With the shared variable, the centre is not orthogonal to the tests for `⊥^1`,
+counting classes** (thesis §69.4's `|AEx_C(Φ₁ ⊎ Φ₂)| = 1`), on the ray-injective
+execution: the union has no ray-injective correct saturated class, since its classes
+correspond to those of `Φ true` (`shared_no_class`). -/
+theorem not_orthogonalOneClasses_shared : ¬ OrthogonalOneClasses C (centreOnly true) tests := by
+  intro h
+  obtain ⟨d, -⟩ := RawConstellation.SingleClass.of_presentationEquiv (unionEquiv true) h
+  exact shared_no_class d
+
+/-- **With independent variables, it is orthogonal to them for `⊥^1`, counting
+classes**: the union has exactly one ray-injective correct saturated class, the one
+that corresponds to `independentClass`. -/
+theorem orthogonalOneClasses_independent : OrthogonalOneClasses C (centreOnly false) tests :=
+  RawConstellation.SingleClass.of_presentationEquiv (unionEquiv false).symm
+    ⟨independentClass, independent_unique⟩
+
+/-- **`⊥^fin` does not separate the two centres**, counting classes (thesis §69.4), on
+the ray-injective execution: the union has no class with the shared variable and one
+with independent variables. So it does not on sets of entries either
+(`OrthogonalFinClasses.orthogonalFin`). -/
+theorem orthogonalFinClasses_centreOnly (share : Bool) :
+    OrthogonalFinClasses C (centreOnly share) tests := by
+  cases share
+  · exact RawConstellation.FiniteClasses.of_presentationEquiv (unionEquiv false).symm
+      ⟨[independentClass], fun d => List.mem_singleton.mpr (independent_unique d)⟩
+  · exact ⟨[], fun d => (shared_no_class (d.transport (unionEquiv true))).elim⟩
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **On sets of entries, with the shared variable, the centre is not orthogonal to
+the tests for `⊥^1`** (ES2022 Def 5.1, with Def 2.27's execution as a set), on the
+ray-injective execution under any `hMGU`: the union has no class, so its execution
+has no entry. -/
+theorem not_orthogonalOne_shared : ¬ OrthogonalOne hMGU C (centreOnly true) tests := by
+  rintro ⟨s, hs⟩
+  obtain ⟨d, -⟩ := (hs s).mpr rfl
+  exact shared_no_class (d.transport (unionEquiv true))
+
+/-- **With independent variables, it is**: the union's one class gives one entry. -/
+theorem orthogonalOne_independent : OrthogonalOne hMGU C (centreOnly false) tests :=
+  OrthogonalOneClasses.orthogonalOne hMGU C orthogonalOneClasses_independent
+
+/-- **Sharing a variable decides `⊥^1` against `[−p(a)] + [−q(b)]`** (ES2022 Def 5.1,
+thesis §69.4), on the ray-injective execution: the centre with the shared variable is
+not orthogonal to the tests and the one with independent variables is, counting
+classes and, for every `hMGU`, on sets of entries. -/
+theorem sharing_decides_orthogonalOne :
+    ¬ OrthogonalOneClasses C (centreOnly true) tests ∧
+      OrthogonalOneClasses C (centreOnly false) tests ∧
+      ¬ OrthogonalOne hMGU C (centreOnly true) tests ∧
+      OrthogonalOne hMGU C (centreOnly false) tests :=
+  ⟨not_orthogonalOneClasses_shared, orthogonalOneClasses_independent,
+    not_orthogonalOne_shared hMGU, orthogonalOne_independent hMGU⟩
+
+end Orthogonality
 
 end TranscendentalSyntax.SourceStellar.ContextualSharingCensus
