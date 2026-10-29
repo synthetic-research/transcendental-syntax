@@ -141,9 +141,9 @@ TranscendentalSyntax.LogicalCorrectness	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
+Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C
-Calibration.AdjunctionCounterexample	C
 Calibration.AssociativityCounterexample	C
 Calibration.BehavioursClassesExamples	C
 Calibration.BehavioursExamples	C
