@@ -68,6 +68,7 @@ TranscendentalSyntax.PartialExecutionTrees	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
 TranscendentalSyntax.ExecutionHeadRenaming	P	root
+TranscendentalSyntax.ExecutionAdjunction	P	root
 TranscendentalSyntax.ExecutionOneVariable	P	root
 TranscendentalSyntax.CyclicCovers	P	root
 TranscendentalSyntax.ExecutionMatching	P	root
@@ -140,8 +141,9 @@ TranscendentalSyntax.LogicalCorrectness	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
-Calibration.AlphaCounterexamples	C
 Calibration.AdjunctionCounterexample	C
+Calibration.AdjunctionExample	C
+Calibration.AlphaCounterexamples	C
 Calibration.AssociativityCounterexample	C
 Calibration.BehavioursClassesExamples	C
 Calibration.BehavioursExamples	C
