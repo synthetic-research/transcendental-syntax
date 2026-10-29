@@ -8,10 +8,10 @@ import TranscendentalSyntax.Orthogonality
 ES2022 Lemma 3.17 executes a part `Φ` first for a selection `B`, and then the whole for
 `A ∪ B`. Associativity (ES2022 Thm 5.20, thesis §69.43) and the adjunction (ES2022
 Cor 5.22, thesis §69.46) execute the part first for the same selection `A` as the whole:
-they compare `Ex_A(Ex_A(Φ) ⊎ Φ′)` with `Ex_A(Φ ⊎ Φ′)`. Both fail as printed when a ray of `Φ`
-can be linked both inside `Φ` and to `Φ′`: executing `Φ` first then uses the ray up
-(`Calibration.AssociativityCounterexample`, `Calibration.AdjunctionCounterexample`). This
-module reduces the case of one selection to #195's case of `Φ′`
+they compare `Ex_A(Ex_A(Φ) ⊎ Φ′)` with `Ex_A(Φ ⊎ Φ′)`. Both fail as printed
+(`Calibration.AssociativityCounterexample`, `Calibration.AdjunctionCounterexample`): in those
+triples a ray of `Φ` can be linked both inside `Φ` and to `Φ′`, and executing `Φ` first uses
+it up. This module reduces the case of one selection to #195's case of `Φ′`
 (`rayInjectiveExecutionEntries_stages_disjointUnion`), by a recolouring (#205) that gives
 the links inside `Φ` colours of their own.
 
@@ -33,6 +33,10 @@ the links inside `Φ` colours of their own.
   `Φ = Φf ⊎ Φa` and `Φ′ = Φb`, the union being associative up to presentation,
   `Φf ⊥ Φa ⊎ Φb` exactly when `Ex_A(Φf ⊎ Φa) ⊥ Φb`, for `⊥^1` and `⊥^fin` on sets of
   entries (ES2022 Def 5.1, with Def 2.27's execution as a set).
+- **The hypotheses are not vacuous**: `Calibration.AdjunctionExample` meets them all with an
+  axiom-shaped star whose variable is in a link inside `Φf ⊎ Φa` and in a link to `Φb`. The
+  split is shown sufficient, with the other hypotheses; whether it, or something like it, is
+  needed is not shown.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`, and sets of
 entries only. With multiplicities, Lemma 3.17 fails even under H1′ and H2
