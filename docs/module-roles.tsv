@@ -146,6 +146,7 @@ Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C
 Calibration.AssociativityCounterexample	C
+Calibration.BehaviourNormalisationCounterexample	C
 Calibration.BehavioursClassesExamples	C
 Calibration.BehavioursExamples	C
 Calibration.ConfluenceCounterexample	C
