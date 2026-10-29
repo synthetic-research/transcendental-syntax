@@ -130,6 +130,7 @@ TranscendentalSyntax.SequentTestCorrespondence	P	root
 TranscendentalSyntax.RootsOrthogonality	P	root
 TranscendentalSyntax.BehaviourConnectives	P	root
 TranscendentalSyntax.RelativeBehaviours	P	root
+TranscendentalSyntax.RelativeConnectives	P	root
 TranscendentalSyntax.ProofStructureTestExistence	P	root
 TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.SwitchingGraphWalks	P	root
@@ -202,6 +203,7 @@ Calibration.RecolouringExamples	C
 Calibration.HeadRenamingExamples	C
 Calibration.ReinsertedChainDiagram	C
 Calibration.RelativeBehavioursExamples	C
+Calibration.RelativeConnectivesExamples	C
 Calibration.RenamingSeparationExamples	C
 Calibration.RepeatedLeafVariableForm	C
 Calibration.RepeatedOccurrenceFreeRays	C

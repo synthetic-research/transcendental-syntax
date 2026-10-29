@@ -57,6 +57,7 @@ import Calibration.RecolouringExamples
 import Calibration.HeadRenamingExamples
 import Calibration.ReinsertedChainDiagram
 import Calibration.RelativeBehavioursExamples
+import Calibration.RelativeConnectivesExamples
 import Calibration.RenamingSeparationExamples
 import Calibration.RepeatedLeafVariableForm
 import Calibration.RepeatedOccurrenceFreeRays
