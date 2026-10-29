@@ -41,9 +41,10 @@ The premises:
   empty. §64.7 is not formalised either: that step is a reading, not a theorem.
 
 What breaks is the step to the trefoil property: `Φf`'s `+c` can be linked to both `Φa`
-and `Φb`, so, read as printed, it is shared by the three constellations. So the adjunction
-needs more than `Φa` and `Φb` not interacting: no ray of `Φf` may be linkable to both.
-That is the locality premise of #58's plan for B1.4(b).
+and `Φb`, so, read as printed, it is shared by the three constellations. So these triples
+show that `Φa` and `Φb` not interacting does not rule out competition for a ray of `Φf`.
+The locality premise of #58's plan for B1.4(b) forbids that competition; whether it
+suffices, and whether it is needed, is not shown here.
 
 What these triples do not show:
 - **Prop 5.23 itself**, whose proof applies the adjunction to every test of a behaviour.
