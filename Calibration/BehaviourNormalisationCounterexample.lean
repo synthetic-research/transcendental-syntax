@@ -1,4 +1,5 @@
 import Calibration.BehavioursClassesExamples
+import Calibration.TreeComponentsExamples
 
 /-!
 # Lemmas 6.5 and 6.6 fail
@@ -12,12 +13,13 @@ that every member of a behaviour strongly normalises: if `A` is a behaviour and 
 many saturated correct diagrams of a `Φ` that did not normalise would stay in `Φ ⊎ Φ′`. Both
 sources state the two lemmas in a section that fixes `⊥^fin` (ES2022 §6.1, thesis §70.12).
 
-This module refutes both lemmas, for `⊥^fin` and for `⊥^1`, in the two readings of `|Ex|` that
-`Orthogonality` formalises: counting correct saturated classes, through a constellation `U`, and
-on sets of entries, through a constellation `V`, with every colour selected. In its reading, each
-of `U` and `V` diverges on its own and beside any constellation `X`. So its singleton has an
-empty orthogonal, against Lemma 6.5, and it lies in the behaviour `∅^⊥`, the orthogonal of the
-empty pre-behaviour, which contains every constellation, vacuously, against Lemma 6.6.
+This module refutes both lemmas as printed, for `⊥^fin`, and the same statements for `⊥^1`, in
+the two readings of `|Ex|` that `Orthogonality` formalises: counting correct saturated classes,
+through a constellation `U`, and on sets of entries, through a constellation `V`, with every
+colour selected. In its reading, each of `U` and `V` diverges on its own and beside any
+constellation `X`. So its singleton has an empty orthogonal, against Lemma 6.5, and it lies in
+the behaviour `∅^⊥`, the orthogonal of the empty pre-behaviour, which contains every
+constellation, vacuously, against Lemma 6.6.
 
 **Counting classes.** `|Ex(Φ)| < ∞` is read as finitely many correct saturated classes
 (`RawConstellation.FiniteClasses`): ES2022 Def 3.8 states strong normalisation equivalently as
@@ -34,17 +36,18 @@ beside `[−c, −d]`.
   `relabelledCycle_closed`, `relabelledCycle_saturated`), and its link by `c` still lies on a
   cycle. Its covers are then infinitely many classes
   (`RawConstellation.not_finiteClasses_of_onCycle`).
-- **So Lemma 6.5 and §70.15 fail** (`finClasses_lemma6_5_fails`, `oneClasses_lemma6_5_fails`).
-  No constellation is orthogonal to `U` (`not_orthogonalFinClasses_union`,
-  `not_orthogonalOneClasses_union`), so the pre-behaviour `{U}` has an empty orthogonal, and
-  `{U}^⊥` is a behaviour with no member. The proof's step fails at the empty constellation:
-  its rays are all uncoloured, vacuously, and it is not in `{U}^⊥` (`lemma6_5_proof_fails`).
-- **And Lemma 6.6 and §70.16 fail** (`finClasses_lemma6_6_fails`, `oneClasses_lemma6_6_fails`).
-  The orthogonal `∅^⊥` of the empty pre-behaviour is a behaviour that contains every
-  constellation, vacuously, `U` among them, and `U` has infinitely many classes
-  (`BehavioursClassesExamples.union_not_finiteClasses`). The proof breaks where it uses
-  Lemma 6.5: since `∅^⊥` contains `U`, the orthogonal of `∅^⊥` is empty, and there is no `Φ′`
-  to take (`lemma6_6_proof_fails`).
+- **So Lemma 6.5 and §70.15 fail** (`finClasses_lemma6_5_fails`), and so does their statement
+  read with `⊥^1` (`oneClasses_lemma6_5_fails`). No constellation is orthogonal to `U`
+  (`not_orthogonalFinClasses_union`, `not_orthogonalOneClasses_union`), so the pre-behaviour
+  `{U}` has an empty orthogonal, and `{U}^⊥` is a behaviour with no member. The proof's step
+  fails at the empty constellation: its rays are all uncoloured, vacuously, and it is not in
+  `{U}^⊥` (`lemma6_5_proof_fails`).
+- **And Lemma 6.6 and §70.16 fail** (`finClasses_lemma6_6_fails`), and so does their statement
+  read with `⊥^1` (`oneClasses_lemma6_6_fails`). The orthogonal `∅^⊥` of the empty
+  pre-behaviour is a behaviour that contains every constellation, vacuously, `U` among them,
+  and `U` has infinitely many classes (`BehavioursClassesExamples.union_not_finiteClasses`).
+  The proof breaks where it uses Lemma 6.5: since `∅^⊥` contains `U`, the orthogonal of `∅^⊥`
+  is empty, and there is no `Φ′` to take (`lemma6_6_proof_fails`).
 
 **On sets of entries.** `|Ex(Φ)|` counts distinct entries (`FiniteEntries`, `OrthogonalFin`,
 `OrthogonalOne`), as ES2022 Def 2.27 writes the execution as a set. There `U` is no
@@ -54,22 +57,30 @@ counterexample: its classes are closed, so their entries are all `[]` (#278's
 loop star with the colour `c` and no argument, beside an uncoloured ray, the variable `Y`.
 
 - **Every union with `V` has infinitely many entries**, whatever `X` is
-  (`disjointUnion_not_finiteEntries`), and so has `V` (`freeLoop_not_finiteEntries`). The loop
-  that links `V`'s `+c` to its own `−c` is a diagram at any label that holds `V`'s star
-  (`freeLoopDiagram`), so at `V`'s own label and at its label in `X ⊎ V`. It is ray-injective
-  and correct, its loop lies on a cycle, and `Y` is a free port (`freeLoopDiagram_rayInjective`,
-  `freeLoopDiagram_correct`, `freeLoopDiagram_onCycle`, `freeLoopDiagram_freePort`). The entry
-  of its cover with `k + 1` levels has `k + 1` rays, one for each copy of `Y`, so these entries
-  are pairwise different (`not_finiteEntries_of_onCycle`). And `Y` cannot be linked, as an end
-  of a link has a selected colour, so the diagram is saturated in every union
-  (`freeLoopDiagram_saturated`), and the divergence survives it.
-- **So Lemma 6.5 and §70.15 fail on sets** (`finEntries_lemma6_5_fails`,
-  `oneEntries_lemma6_5_fails`). No constellation is orthogonal to `V`
+  (`disjointUnion_not_finiteEntries`), and so has `V` (`freeLoop_not_finiteEntries`). The cycle
+  through two copies of `V`'s star, the `+c` of each linked to the `−c` of the other, is a
+  diagram at any label that holds `V`'s star (`freeCycleDiagram`, the shape of #207's
+  `twoCopies`), so at `V`'s own label and at its label in `X ⊎ V`. It is ray-injective and
+  correct, one of its edges lies on a cycle, which the other closes, and the first copy's `Y` is
+  a free port (`freeCycleDiagram_rayInjective`, `freeCycleDiagram_correct`,
+  `freeCycleDiagram_onCycle`, `freeCycleDiagram_freePort`). Its cover with `k + 1` levels has
+  `k + 1` copies of each free port, so the covers' entries are pairwise different
+  (`not_finiteEntries_of_onCycle`). And `Y` cannot be linked, as an end of a link has a
+  selected colour, so the diagram is saturated in every union (`freeCycleDiagram_saturated`),
+  and the divergence survives it.
+- **So Lemma 6.5 and §70.15 fail on sets** (`finEntries_lemma6_5_fails`), and so does their
+  statement read with `⊥^1` (`oneEntries_lemma6_5_fails`). No constellation is orthogonal to `V`
   (`not_orthogonalFin_freeLoop`, `not_orthogonalOne_freeLoop`), so `{V}^⊥` is a behaviour with no
   member, not even the empty constellation (`lemma6_5_proof_fails_entries`).
-- **And Lemma 6.6 and §70.16 fail on sets** (`finEntries_lemma6_6_fails`,
-  `oneEntries_lemma6_6_fails`). `∅^⊥` contains `V`, whose entries are infinitely many, and the
-  orthogonal of `∅^⊥` is empty (`lemma6_6_proof_fails_entries`).
+- **And Lemma 6.6 and §70.16 fail on sets** (`finEntries_lemma6_6_fails`), and so does their
+  statement read with `⊥^1` (`oneEntries_lemma6_6_fails`). `∅^⊥` contains `V`, whose entries
+  are infinitely many, and the orthogonal of `∅^⊥` is empty (`lemma6_6_proof_fails_entries`).
+
+`freeCycleDiagram` has no edge whose two ends are at one vertex, and so neither have its covers.
+So the results on sets do not depend on the library's reading of such self-loops, at which
+thesis §49.16's incidence condition, read as printed, is contradictory (`DiagramAdmissibility`,
+#277's review). The results counting classes avoid them too, as #278's 2-cycle joins two
+distinct stars.
 
 Where the lemmas are used: Lemma 6.6 in the MIX case of ES2022 Thm 6.7 (full soundness for
 MLL+MIX, thesis §70.17) and in the proof of Lemma 6.8 (thesis §70.18); Lemma 6.5 in the proof
@@ -161,8 +172,9 @@ theorem finClasses_lemma6_5_fails :
   ⟨⟨_, rfl⟩, fun X h => not_orthogonalFinClasses_union X
     ((orthogonalFinClasses_comm S union X).mp (h union rfl))⟩
 
-/-- **ES2022 Lemma 6.5 and thesis §70.15 fail for `⊥^1` counting classes**: the pre-behaviour
-`{U}` has an empty orthogonal, and `{U}^⊥` is a behaviour with no member. -/
+/-- **Lemma 6.5's statement fails for `⊥^1` too**, counting classes (the sources state it for
+`⊥^fin` only): the pre-behaviour `{U}` has an empty orthogonal, and `{U}^⊥` is a behaviour with
+no member. -/
 theorem oneClasses_lemma6_5_fails :
     PreBehaviour.IsBehaviour (OrthogonalOneClasses S) oneClassesOrthogonal ∧
       ∀ X, ¬ oneClassesOrthogonal X :=
@@ -170,9 +182,9 @@ theorem oneClasses_lemma6_5_fails :
     ((orthogonalOneClasses_comm S union X).mp (h union rfl))⟩
 
 /-- **The step of Lemma 6.5's proof fails at the empty constellation**: its rays are all
-uncoloured (`Term.hasColour`), vacuously, as it has none, yet it is not in `{U}^⊥`, for
-`⊥^fin` or for `⊥^1` counting classes. The proof claims that a constellation with only
-uncoloured rays is orthogonal to every constellation. -/
+uncoloured (`Term.hasColour`), vacuously, as it has none, yet it is not in `{U}^⊥` counting
+classes, for `⊥^fin`, the proof's relation, nor for `⊥^1`. The proof claims that a
+constellation with only uncoloured rays strongly normalises with any constellation. -/
 theorem lemma6_5_proof_fails :
     (∀ i (r : IndexedRay (emptyConstellation σ) i), r.value.hasColour = false) ∧
       ¬ finClassesOrthogonal (emptyConstellation σ) ∧
@@ -195,8 +207,9 @@ theorem finClasses_lemma6_6_fails :
         ¬ union.FiniteClasses S :=
   ⟨⟨_, rfl⟩, fun _ h => h.elim, union_not_finiteClasses⟩
 
-/-- **ES2022 Lemma 6.6 and thesis §70.16 fail for `⊥^1` counting classes**: `∅^⊥` is a
-behaviour, it contains `U`, and `U` has infinitely many correct saturated classes. -/
+/-- **Lemma 6.6's statement fails for `⊥^1` too**, counting classes (the sources state it for
+`⊥^fin` only): `∅^⊥` is a behaviour, it contains `U`, and `U` has infinitely many correct
+saturated classes. -/
 theorem oneClasses_lemma6_6_fails :
     PreBehaviour.IsBehaviour (OrthogonalOneClasses S)
         (PreBehaviour.orthogonal (OrthogonalOneClasses S) fun _ : RawConstellation σ => False) ∧
@@ -205,8 +218,8 @@ theorem oneClasses_lemma6_6_fails :
   ⟨⟨_, rfl⟩, fun _ h => h.elim, union_not_finiteClasses⟩
 
 /-- **The proof of Lemma 6.6 breaks where it uses Lemma 6.5**: for `A = ∅^⊥` it takes some
-`Φ′ ∈ A^⊥`, but `A` contains `U`, so `A^⊥` lies in `{U}^⊥`, which is empty, for `⊥^fin` and
-for `⊥^1` counting classes. -/
+`Φ′ ∈ A^⊥`, but `A` contains `U`, so `A^⊥` lies in `{U}^⊥`, which is empty counting classes,
+for `⊥^fin`, the proof's relation, and for `⊥^1` too. -/
 theorem lemma6_6_proof_fails (X : RawConstellation σ) :
     ¬ PreBehaviour.orthogonal (OrthogonalFinClasses S)
         (PreBehaviour.orthogonal (OrthogonalFinClasses S) fun _ => False) X ∧
@@ -245,7 +258,7 @@ theorem empty_orthogonal_entries :
 
 end Entries
 
-/-! ## On sets of entries: a loop beside a free uncoloured ray -/
+/-! ## On sets of entries: the loop star beside a free uncoloured ray -/
 
 section FreeLoop
 
@@ -265,8 +278,11 @@ theorem disjointUnion_freeLoop_one (X : RawConstellation σ) :
     X.disjointUnion freeLoop 1 = some freeLoopStar :=
   RawConstellation.disjointUnion_odd X freeLoop 0
 
-private theorem fin1_eq (u v : Fin 1) : u = v :=
-  Fin.ext (by have := u.isLt; have := v.isLt; omega)
+private theorem fin2_cases (w : Fin 2) : w = 0 ∨ w = 1 := by
+  have hw := w.isLt
+  by_cases hz : w.val = 0
+  · exact Or.inl (Fin.ext hz)
+  · exact Or.inr (Fin.ext (by show w.val = 1; omega))
 
 variable {R : RawConstellation σ} {ℓ : Nat} (h : R ℓ = some freeLoopStar)
 
@@ -281,8 +297,8 @@ private theorem freeLoop_ray (hR : R ℓ = some freeLoopStar) (r : IndexedRay R 
   · exact .inr (.inr (hv.trans (congrArg freeLoopStar.2
       (Fin.ext h2 : (⟨r.index.val, hlt⟩ : Fin 3) = ⟨2, by decide⟩))))
 
-/-- **The loop of `V`'s star at `ℓ`**, every colour selected: its `+c` linked to its own
-`−c`. -/
+/-- **The link from the `+c` of `V`'s star at `ℓ` to its `−c`**, every colour selected: a loop
+of the dependency graph, which the diagram below uses between two copies of the star. -/
 def freeLoopLink : DependencyEdge R S where
   source := ℓ
   target := ℓ
@@ -290,43 +306,60 @@ def freeLoopLink : DependencyEdge R S where
   right := rayAt h 1 (by decide)
   dual := (dual_ray_iff (f := 0) (g := 0) (p := true) (q := false)).mpr ⟨trivial, trivial, rfl, rfl⟩
 
-/-- **`V`'s loop as a diagram, at any label `ℓ` that holds `V`'s star**: one vertex, labelled
-`ℓ`, with one loop. -/
-def freeLoopDiagram : PresentedDiagram R S where
+/-- **The cycle through two copies of `V`'s star, at any label `ℓ` that holds it**: the `+c`
+of each copy linked to the `−c` of the other, the shape of #207's `twoCopies`
+(`TreeComponentsExamples.twoCopiesGraph`). No edge has both ends at one vertex. -/
+def freeCycleDiagram : PresentedDiagram R S where
   presentation :=
-    { graph := { vertexCount := 1, edgeCount := 1, source := fun _ => 0, target := fun _ => 0 }
+    { graph := TreeComponentsExamples.twoCopiesGraph
       map :=
         { vertex := fun _ => ℓ
           vertexDefined := fun _ => by simp [Occurs, h]
           edge := fun _ => freeLoopLink h
           preservesSource := fun _ => rfl
           preservesTarget := fun _ => rfl } }
-  connected := ⟨Nat.one_pos, fun u v => by
-    rw [fin1_eq u v]
-    exact .refl _⟩
+  connected := by
+    refine ⟨Nat.zero_lt_two, fun u v => ?_⟩
+    rcases fin2_cases u with rfl | rfl <;> rcases fin2_cases v with rfl | rfl
+    · exact .refl _
+    · exact .step (g := TreeComponentsExamples.twoCopiesGraph) ⟨0, Nat.zero_lt_two⟩
+        (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    · exact .step (g := TreeComponentsExamples.twoCopiesGraph) ⟨1, Nat.one_lt_two⟩
+        (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    · exact .refl _
   rayLinksSimple := ⟨fun _ h' => Nat.zero_ne_one (congrArg RayPort.position h'),
-    fun e f hef => absurd (fin1_eq e f) hef⟩
+    fun _ _ hef h' => by
+      rcases h' with ⟨h', -⟩ | ⟨h', -⟩
+      · exact hef (congrArg RayPort.vertex h')
+      · exact Nat.zero_ne_one (congrArg RayPort.position h')⟩
 
-/-- The loop. -/
-def freeLoopEdge : Fin 1 := ⟨0, Nat.one_pos⟩
+/-- The edge from the first copy's `+c` to the second copy's `−c`. -/
+def freeCycleEdge : Fin 2 := ⟨0, Nat.zero_lt_two⟩
 
-/-- **The loop lies on a cycle**: its two ends are one vertex. -/
-theorem freeLoopDiagram_onCycle :
-    (presentedDiagramOver (freeLoopDiagram h)).graph.OnCycle freeLoopEdge :=
-  .refl _
+/-- **That edge lies on a cycle**: the other edge, from the second copy's `+c` to the first
+copy's `−c`, joins its ends. -/
+theorem freeCycleDiagram_onCycle :
+    (presentedDiagramOver (freeCycleDiagram h)).graph.OnCycle freeCycleEdge :=
+  .step ⟨1, Nat.one_lt_two⟩ (fun he => Nat.one_ne_zero (congrArg Fin.val he))
+    (Or.inr ⟨rfl, rfl⟩) (.refl _)
 
-/-- **It is ray-injective**: it has one link. -/
-theorem freeLoopDiagram_rayInjective :
-    DiagramRayInjective (presentedDiagramOver (freeLoopDiagram h)) :=
-  fun _ e f _ _ => fin1_eq e f
+/-- **It is ray-injective**: its four ends are different ports. -/
+theorem freeCycleDiagram_rayInjective :
+    DiagramRayInjective (presentedDiagramOver (freeCycleDiagram h)) := by
+  intro p e f he hf
+  rcases he with he | he <;> rcases hf with hf | hf
+  · exact congrArg RayPort.vertex (he.trans hf.symm)
+  · exact absurd (congrArg RayPort.position (he.trans hf.symm)) Nat.zero_ne_one
+  · exact absurd (congrArg RayPort.position (he.trans hf.symm)) Nat.one_ne_zero
+  · exact Fin.rev_inj.mp (congrArg RayPort.vertex (he.trans hf.symm))
 
 /-- **It is correct** (`BehavioursClassesExamples.equalLinked`). -/
-theorem freeLoopDiagram_correct : (presentedDiagramOver (freeLoopDiagram h)).correct2022 :=
-  RawConstellation.RenamingLinked.diagramsCorrect (@renamingLinked R S) (freeLoopDiagram h)
+theorem freeCycleDiagram_correct : (presentedDiagramOver (freeCycleDiagram h)).correct2022 :=
+  RawConstellation.RenamingLinked.diagramsCorrect (@renamingLinked R S) (freeCycleDiagram h)
 
-/-- **`Y` is a free port**: no link uses it. -/
-theorem freeLoopDiagram_freePort :
-    FreePort (presentedDiagramOver (freeLoopDiagram h)) ⟨⟨0, Nat.one_pos⟩, 2⟩ := by
+/-- **The first copy's `Y` is a free port**: no link uses it. -/
+theorem freeCycleDiagram_freePort :
+    FreePort (presentedDiagramOver (freeCycleDiagram h)) ⟨⟨0, Nat.zero_lt_two⟩, 2⟩ := by
   refine ⟨portAvailable_of_ray _ _ (rayAt h 2 (by decide)) rfl, ?_⟩
   rintro ⟨e, he | he⟩
   · have h' : (0 : Nat) = 2 := congrArg RayPort.position he
@@ -334,11 +367,11 @@ theorem freeLoopDiagram_freePort :
   · have h' : (1 : Nat) = 2 := congrArg RayPort.position he
     exact absurd h' (by decide)
 
-/-- **It is saturated** (#185's criterion): `+c` and `−c` are at the loop, and `Y` cannot be
-linked, as an end of a link has a selected colour. -/
-theorem freeLoopDiagram_saturated :
-    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver (freeLoopDiagram h)),
-      freeLoopDiagram_rayInjective h⟩ : RayInjectiveDiagram (quotientOfRaw R) S) := by
+/-- **It is saturated** (#185's criterion): the `+c` and `−c` of both copies are at edges, and
+`Y` cannot be linked, as an end of a link has a selected colour. -/
+theorem freeCycleDiagram_saturated :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver (freeCycleDiagram h)),
+      freeCycleDiagram_rayInjective h⟩ : RayInjectiveDiagram (quotientOfRaw R) S) := by
   apply rayInjectiveSaturated_of_not_linkable
   rintro ⟨v, k⟩ hfree ⟨out, d, hd, hk⟩
   have hv : cond out d.source d.target = ℓ := hd
@@ -348,12 +381,13 @@ theorem freeLoopDiagram_saturated :
     cases out
     · exact ⟨d.right.castOcc hv, hk', d.dual.2.1⟩
     · exact ⟨d.left.castOcc hv, hk', d.dual.1⟩
-  obtain rfl : v = ⟨0, Nat.one_pos⟩ := fin1_eq _ _
   rcases freeLoop_ray h r with h0 | h1 | hY
   · obtain rfl : k = 0 := hr.symm.trans h0
-    exact hfree ⟨freeLoopEdge, Or.inl rfl⟩
+    exact hfree ⟨v, Or.inl rfl⟩
   · obtain rfl : k = 1 := hr.symm.trans h1
-    exact hfree ⟨freeLoopEdge, Or.inr rfl⟩
+    refine hfree ⟨v.rev, Or.inr ?_⟩
+    show (⟨v.rev.rev, 1⟩ : RayPort TreeComponentsExamples.twoCopiesGraph) = ⟨v, 1⟩
+    rw [Fin.rev_rev]
   · rw [hY] at hsel
     exact hsel.elim
 
@@ -364,22 +398,24 @@ section FreeLoopEntries
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
 
 /-- **`V` has infinitely many entries**, on the ray-injective execution under `hMGU`: the
-entry of its loop's cover with `k + 1` levels has `k + 1` rays, one for each copy of `Y`. -/
+cover with `k + 1` levels of the cycle through two copies of its star has `k + 1` copies of
+each free port, the first copy's `Y` among them, so the covers' entries are pairwise
+different. -/
 theorem freeLoop_not_finiteEntries :
     ¬ FiniteEntries (rayInjectiveExecutionEntries hMGU freeLoop S) :=
-  not_finiteEntries_of_onCycle hMGU (presentedDiagramOver (freeLoopDiagram freeLoop_zero))
-    (freeLoopDiagram_rayInjective _) (freeLoopDiagram_saturated _) (freeLoopDiagram_correct _)
-    freeLoopEdge (freeLoopDiagram_onCycle _) ⟨_, freeLoopDiagram_freePort _⟩
+  not_finiteEntries_of_onCycle hMGU (presentedDiagramOver (freeCycleDiagram freeLoop_zero))
+    (freeCycleDiagram_rayInjective _) (freeCycleDiagram_saturated _) (freeCycleDiagram_correct _)
+    freeCycleEdge (freeCycleDiagram_onCycle _) ⟨_, freeCycleDiagram_freePort _⟩
 
 /-- **Every union with `V` has infinitely many entries**, every colour selected, whatever `X`
-is: `V`'s loop is a diagram at `V`'s label in `X ⊎ V`, and its free ray `Y` cannot be
-linked there either. -/
+is: the cycle through two copies of `V`'s star is a diagram at `V`'s label in `X ⊎ V`, and its
+free rays `Y` cannot be linked there either. -/
 theorem disjointUnion_not_finiteEntries (X : RawConstellation σ) :
     ¬ FiniteEntries (rayInjectiveExecutionEntries hMGU (X.disjointUnion freeLoop) S) :=
   not_finiteEntries_of_onCycle hMGU
-    (presentedDiagramOver (freeLoopDiagram (disjointUnion_freeLoop_one X)))
-    (freeLoopDiagram_rayInjective _) (freeLoopDiagram_saturated _) (freeLoopDiagram_correct _)
-    freeLoopEdge (freeLoopDiagram_onCycle _) ⟨_, freeLoopDiagram_freePort _⟩
+    (presentedDiagramOver (freeCycleDiagram (disjointUnion_freeLoop_one X)))
+    (freeCycleDiagram_rayInjective _) (freeCycleDiagram_saturated _) (freeCycleDiagram_correct _)
+    freeCycleEdge (freeCycleDiagram_onCycle _) ⟨_, freeCycleDiagram_freePort _⟩
 
 /-- **No constellation is orthogonal to `V` for `⊥^fin` on sets of entries** (ES2022 Def 5.1
 read on sets). -/
@@ -409,8 +445,9 @@ theorem finEntries_lemma6_5_fails :
   ⟨⟨_, rfl⟩, fun X h => not_orthogonalFin_freeLoop hMGU X
     ((orthogonalFin_comm hMGU S freeLoop X).mp (h freeLoop rfl))⟩
 
-/-- **ES2022 Lemma 6.5 and thesis §70.15 fail for `⊥^1` on sets of entries**: the
-pre-behaviour `{V}` has an empty orthogonal, and `{V}^⊥` is a behaviour with no member. -/
+/-- **Lemma 6.5's statement fails for `⊥^1` too**, on sets of entries (the sources state it for
+`⊥^fin` only): the pre-behaviour `{V}` has an empty orthogonal, and `{V}^⊥` is a behaviour with
+no member. -/
 theorem oneEntries_lemma6_5_fails :
     PreBehaviour.IsBehaviour (OrthogonalOne hMGU S) (oneEntriesOrthogonal hMGU) ∧
       ∀ X, ¬ oneEntriesOrthogonal hMGU X :=
@@ -418,8 +455,8 @@ theorem oneEntries_lemma6_5_fails :
     ((orthogonalOne_comm hMGU S freeLoop X).mp (h freeLoop rfl))⟩
 
 /-- **The step of Lemma 6.5's proof fails at the empty constellation on sets of entries
-too**: its rays are all uncoloured, vacuously, yet it is not in `{V}^⊥`, for `⊥^fin` or for
-`⊥^1`. -/
+too**: its rays are all uncoloured, vacuously, yet it is not in `{V}^⊥`, for `⊥^fin`, the
+proof's relation, nor for `⊥^1`. -/
 theorem lemma6_5_proof_fails_entries :
     (∀ i (r : IndexedRay (emptyConstellation σ) i), r.value.hasColour = false) ∧
       ¬ finEntriesOrthogonal hMGU (emptyConstellation σ) ∧
@@ -437,8 +474,8 @@ theorem finEntries_lemma6_6_fails :
         ¬ FiniteEntries (rayInjectiveExecutionEntries hMGU freeLoop S) :=
   ⟨⟨_, rfl⟩, fun _ h => h.elim, freeLoop_not_finiteEntries hMGU⟩
 
-/-- **ES2022 Lemma 6.6 and thesis §70.16 fail for `⊥^1` on sets of entries**: `∅^⊥` is a
-behaviour, it contains `V`, and `V` has infinitely many entries. -/
+/-- **Lemma 6.6's statement fails for `⊥^1` too**, on sets of entries (the sources state it for
+`⊥^fin` only): `∅^⊥` is a behaviour, it contains `V`, and `V` has infinitely many entries. -/
 theorem oneEntries_lemma6_6_fails :
     PreBehaviour.IsBehaviour (OrthogonalOne hMGU S)
         (PreBehaviour.orthogonal (OrthogonalOne hMGU S) fun _ : RawConstellation σ => False) ∧
@@ -447,7 +484,8 @@ theorem oneEntries_lemma6_6_fails :
   ⟨⟨_, rfl⟩, fun _ h => h.elim, freeLoop_not_finiteEntries hMGU⟩
 
 /-- **On sets of entries too, the proof of Lemma 6.6 breaks where it uses Lemma 6.5**: `∅^⊥`
-contains `V`, so its orthogonal lies in `{V}^⊥`, which is empty, for `⊥^fin` and for `⊥^1`. -/
+contains `V`, so its orthogonal lies in `{V}^⊥`, which is empty, for `⊥^fin`, the proof's
+relation, and for `⊥^1` too. -/
 theorem lemma6_6_proof_fails_entries (X : RawConstellation σ) :
     ¬ PreBehaviour.orthogonal (OrthogonalFin hMGU S)
         (PreBehaviour.orthogonal (OrthogonalFin hMGU S) fun _ => False) X ∧
