@@ -17,6 +17,10 @@ states orthogonals and behaviours.
   links between ground rays (#282, #283), and §64.7 is not formalised, so this module states
   the remark instead: no ray of a member of `A` is dual to a ray of a member of `B`
   (`RawConstellation.NoLinkAcross`), which is what a path from one to the other needs.
+  This is a strictly stronger replacement for ES2022's printed condition, not a
+  formalisation of Def 3.15's set: `[+c]` and `[−c]` share no variable, yet they are
+  linked. By hand, it is the thesis's condition, under the repository's reading of §64.7:
+  a link across puts its rays in the shared set, and without one no path crosses.
 - **The pre-tensor** (ES2022 Def 5.15, thesis §69.35, `PreBehaviour.pretensor`): the unions
   `Φ₁ ⊎ Φ₂` of a member of `A` and a member of `B`.
 - **The tensor** (ES2022 Def 5.16, thesis §69.36, `PreBehaviour.tensor`): the biorthogonal
@@ -56,7 +60,9 @@ section Connectives
 variable (O : RawConstellation σ → RawConstellation σ → Prop)
 
 /-- **Disjoint pre-behaviours** (ES2022 Def 5.14, thesis §69.33, as their remarks read): no
-ray of a member of `A` is dual, for `S`, to a ray of a member of `B`, in either order. -/
+ray of a member of `A` is dual, for `S`, to a ray of a member of `B`, in either order. This
+is strictly stronger than ES2022's printed condition on shared variables (Def 3.15), not a
+formalisation of it. -/
 def PreBehaviour.Disjoint (S : Bool → Nat → Prop) (A B : PreBehaviour σ) : Prop :=
   ∀ Φ Ψ, A Φ → B Ψ → RawConstellation.NoLinkAcross Φ Ψ S
 
