@@ -83,6 +83,7 @@ import TranscendentalSyntax.PartialExecutionTrees
 import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.ExecutionSplitting
 import TranscendentalSyntax.ExecutionHeadRenaming
+import TranscendentalSyntax.ExecutionAdjunction
 import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.CyclicCovers
 import TranscendentalSyntax.ExecutionMatching
