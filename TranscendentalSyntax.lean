@@ -101,6 +101,7 @@ import TranscendentalSyntax.SequentTestCorrespondence
 import TranscendentalSyntax.RootsOrthogonality
 import TranscendentalSyntax.BehaviourConnectives
 import TranscendentalSyntax.RelativeBehaviours
+import TranscendentalSyntax.RelativeConnectives
 import TranscendentalSyntax.ProofStructureTestExistence
 import TranscendentalSyntax.SequentTestClasses
 import TranscendentalSyntax.SwitchingGraphWalks
