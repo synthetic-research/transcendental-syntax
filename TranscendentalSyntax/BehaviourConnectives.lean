@@ -37,18 +37,26 @@ states orthogonals and behaviours.
   becomes this invariance. `⊥^fin` and `⊥^1` have it, both on sets of entries and counting
   classes (`presentationInvariant_orthogonalFin`, `presentationInvariant_orthogonalOne`,
   `presentationInvariant_orthogonalFinClasses`, `presentationInvariant_orthogonalOneClasses`).
-- **Associativity** (ES2022 Prop 5.17(2)) is not proved. The pre-tensors agree, up to
-  presentation, so their orthogonals do (`PreBehaviour.orthogonal_pretensor_assoc`). But
-  `A ⊗ (B ⊗ C)` closes `B ⊙ C` under the biorthogonal before pairing it with `A`, and
-  moving that inner closure out, `(A ⊙ X^⊥⊥)^⊥ = (A ⊙ X)^⊥`, is a use of the adjunction (by
-  hand). The adjunction fails as printed (`Calibration.AdjunctionCounterexample`), and the
-  printed proof, by the associativity of multiset union, does not address that step.
+- **The tensor is associative** (ES2022 Prop 5.17(2), thesis §69.38,
+  `PreBehaviour.tensor_assoc`) for a symmetric relation that does not see presentations and
+  depends on the union only (`UnionInvariant`): `O (X ⊎ Y) Z ↔ O X (Y ⊎ Z)`. `⊥^fin` and `⊥^1`
+  are such relations, on sets of entries and counting classes (`unionInvariant_orthogonalFin`
+  and the three others), so the tensor is associative for them (`tensor_assoc_orthogonalFin`
+  and the three others). ES2022 states Prop 5.17(2) for pairwise disjoint behaviours, its
+  tensor being partial (Defs 5.15–5.16); for the total tensor here no disjointness is needed,
+  and whether nested tensors stay disjoint is not treated. `A ⊗ (B ⊗ C)` closes
+  `B ⊙ C` under the biorthogonal before pairing it with `A`, and that inner closure moves out,
+  `(A ⊙ X^⊥⊥)^⊥ = (A ⊙ X)^⊥` (`PreBehaviour.orthogonal_pretensor_biorthogonal`, and mirrored),
+  by currying: for `Φ ∈ (A ⊙ X)^⊥` and `a ∈ A`, the union `a ⊎ Φ` is itself in `X^⊥`, so it
+  meets every member of `X^⊥⊥`. No execution is involved, so the adjunction (ES2022
+  Cor 5.22), which fails as printed (`Calibration.AdjunctionCounterexample`), is not needed.
+  Then the pre-tensors agree up to presentation (`PreBehaviour.orthogonal_pretensor_assoc`).
 
 Scope: the definitions hold for any relation; commutativity for relations that do not see
-presentations. ES2022's connectives are partial, defined for disjoint behaviours; here they
-are total, and disjointness is a separate predicate for the results that need it. The
-units (ES2022 §5.3), Prop 5.23 and the interpretation of formulas (ES2022 §6) are not
-treated.
+presentations, and associativity for those that also are symmetric and depend on the union
+only. ES2022's connectives are partial, defined for disjoint behaviours; here they are total,
+and disjointness is a separate predicate for the results that need it. The units (ES2022
+§5.3), Prop 5.23 and the interpretation of formulas (ES2022 §6) are not treated.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -120,20 +128,30 @@ argument are related to the same constellations. -/
 def PresentationInvariant (O : RawConstellation σ → RawConstellation σ → Prop) : Prop :=
   ∀ {Φ Φ' : RawConstellation σ}, Φ.PresentationEquiv Φ' → ∀ Ψ, (O Φ Ψ ↔ O Φ' Ψ)
 
+/-- A relation **depends on the union only** when moving a constellation from one argument to
+the other does not change it: `O (X ⊎ Y) Z ↔ O X (Y ⊎ Z)`. -/
+def UnionInvariant (O : RawConstellation σ → RawConstellation σ → Prop) : Prop :=
+  ∀ X Y Z : RawConstellation σ, O (X.disjointUnion Y) Z ↔ O X (Y.disjointUnion Z)
+
 variable {O : RawConstellation σ → RawConstellation σ → Prop}
+
+/-- **The pre-tensors in either order have the same orthogonal**, for a relation that does not
+see presentations, as `Φ₁ ⊎ Φ₂` and `Φ₂ ⊎ Φ₁` are equivalent presentations. -/
+theorem PreBehaviour.orthogonal_pretensor_comm (hO : PresentationInvariant O)
+    (A B : PreBehaviour σ) :
+    PreBehaviour.orthogonal O (A.pretensor B) = PreBehaviour.orthogonal O (B.pretensor A) := by
+  have h : ∀ (A B : PreBehaviour σ) (Ψ : RawConstellation σ),
+      PreBehaviour.orthogonal O (A.pretensor B) Ψ → PreBehaviour.orthogonal O (B.pretensor A) Ψ := by
+    rintro A B Ψ hΨ _ ⟨Φ₂, Φ₁, hB, hA, rfl⟩
+    exact (hO (RawConstellation.disjointUnion_comm Φ₁ Φ₂) Ψ).mp (hΨ _ ⟨Φ₁, Φ₂, hA, hB, rfl⟩)
+  exact funext fun Ψ => propext ⟨h A B Ψ, h B A Ψ⟩
 
 /-- **ES2022 Prop 5.17(1), thesis §69.38: the tensor is commutative**, for a relation that does
 not see presentations, as `Φ₁ ⊎ Φ₂` and `Φ₂ ⊎ Φ₁` are equivalent presentations. -/
 theorem PreBehaviour.tensor_comm (hO : PresentationInvariant O) (A B : PreBehaviour σ) :
     PreBehaviour.tensor O A B = PreBehaviour.tensor O B A := by
-  have h : ∀ (A B : PreBehaviour σ) (Ψ : RawConstellation σ),
-      PreBehaviour.orthogonal O (A.pretensor B) Ψ → PreBehaviour.orthogonal O (B.pretensor A) Ψ := by
-    rintro A B Ψ hΨ _ ⟨Φ₂, Φ₁, hB, hA, rfl⟩
-    exact (hO (RawConstellation.disjointUnion_comm Φ₁ Φ₂) Ψ).mp (hΨ _ ⟨Φ₁, Φ₂, hA, hB, rfl⟩)
-  have e : PreBehaviour.orthogonal O (A.pretensor B) = PreBehaviour.orthogonal O (B.pretensor A) :=
-    funext fun Ψ => propext ⟨h A B Ψ, h B A Ψ⟩
   unfold PreBehaviour.tensor
-  rw [e]
+  rw [PreBehaviour.orthogonal_pretensor_comm hO A B]
 
 /-- **The pre-tensors of ES2022 Prop 5.17(2) have the same orthogonal**, for a relation that
 does not see presentations: `Φ₁ ⊎ (Φ₂ ⊎ Φ₃)` and `(Φ₁ ⊎ Φ₂) ⊎ Φ₃` are equivalent
@@ -152,6 +170,50 @@ theorem PreBehaviour.orthogonal_pretensor_assoc (hO : PresentationInvariant O)
   · rintro hΨ _ ⟨Φ₁, _, hA, ⟨Φ₂, Φ₃, hB, hC, rfl⟩, rfl⟩
     exact (hO (RawConstellation.disjointUnion_assoc Φ₁ Φ₂ Φ₃) Ψ).mp
       (hΨ _ ⟨_, Φ₃, ⟨Φ₁, Φ₂, hA, hB, rfl⟩, hC, rfl⟩)
+
+/-- **An inner closure moves out of a pre-tensor**: `(X ⊙ W^⊥⊥)^⊥ = (X ⊙ W)^⊥`, for a symmetric
+relation that does not see presentations and depends on the union only. By currying, for
+`Φ ∈ (X ⊙ W)^⊥` and `x ∈ X`, the union `x ⊎ Φ` is in `W^⊥`, so it meets every member of
+`W^⊥⊥`. -/
+theorem PreBehaviour.orthogonal_pretensor_biorthogonal (hS : ∀ Φ Ψ, O Φ Ψ → O Ψ Φ)
+    (hO : PresentationInvariant O) (hU : UnionInvariant O) (X W : PreBehaviour σ) :
+    PreBehaviour.orthogonal O
+        (X.pretensor (PreBehaviour.orthogonal O (PreBehaviour.orthogonal O W))) =
+      PreBehaviour.orthogonal O (X.pretensor W) := by
+  funext Φ
+  apply propext
+  constructor
+  · rintro h _ ⟨x, w, hx, hw, rfl⟩
+    exact h _ ⟨x, w, hx, PreBehaviour.subset_biorthogonal hS W w hw, rfl⟩
+  · rintro h _ ⟨x, w', hx, hw', rfl⟩
+    have hxΦ : PreBehaviour.orthogonal O W (x.disjointUnion Φ) := fun w hw =>
+      (hU w x Φ).mp ((hO (RawConstellation.disjointUnion_comm x w) Φ).mp
+        (h _ ⟨x, w, hx, hw, rfl⟩))
+    exact (hO (RawConstellation.disjointUnion_comm w' x) Φ).mp
+      ((hU w' x Φ).mpr (hS _ _ (hw' _ hxΦ)))
+
+/-- **And out of the left of a pre-tensor**: `(W^⊥⊥ ⊙ X)^⊥ = (W ⊙ X)^⊥`, under the same
+conditions. -/
+theorem PreBehaviour.orthogonal_biorthogonal_pretensor (hS : ∀ Φ Ψ, O Φ Ψ → O Ψ Φ)
+    (hO : PresentationInvariant O) (hU : UnionInvariant O) (W X : PreBehaviour σ) :
+    PreBehaviour.orthogonal O
+        ((PreBehaviour.orthogonal O (PreBehaviour.orthogonal O W)).pretensor X) =
+      PreBehaviour.orthogonal O (W.pretensor X) := by
+  rw [PreBehaviour.orthogonal_pretensor_comm hO _ X,
+    PreBehaviour.orthogonal_pretensor_biorthogonal hS hO hU,
+    PreBehaviour.orthogonal_pretensor_comm hO X W]
+
+/-- **ES2022 Prop 5.17(2), thesis §69.38: the tensor is associative**, for a symmetric relation
+that does not see presentations and depends on the union only: both inner closures move out,
+and the pre-tensors agree up to presentation. -/
+theorem PreBehaviour.tensor_assoc (hS : ∀ Φ Ψ, O Φ Ψ → O Ψ Φ) (hO : PresentationInvariant O)
+    (hU : UnionInvariant O) (A B C : PreBehaviour σ) :
+    PreBehaviour.tensor O A (PreBehaviour.tensor O B C) =
+      PreBehaviour.tensor O (PreBehaviour.tensor O A B) C := by
+  unfold PreBehaviour.tensor
+  rw [PreBehaviour.orthogonal_pretensor_biorthogonal hS hO hU,
+    PreBehaviour.orthogonal_biorthogonal_pretensor hS hO hU,
+    PreBehaviour.orthogonal_pretensor_assoc hO]
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
   (S : Bool → Nat → Prop)
@@ -186,6 +248,70 @@ theorem presentationInvariant_orthogonalOneClasses :
       (e.disjointUnion (RawConstellation.PresentationEquiv.refl Ψ)),
     RawConstellation.SingleClass.of_presentationEquiv
       (e.disjointUnion (RawConstellation.PresentationEquiv.refl Ψ)).symm⟩
+
+/-- **`⊥^fin` on sets of entries depends on the union only**: `(X ⊎ Y) ⊎ Z` and `X ⊎ (Y ⊎ Z)`
+are equivalent presentations, with the same entries. -/
+theorem unionInvariant_orthogonalFin : UnionInvariant (OrthogonalFin hMGU S) := by
+  intro X Y Z
+  unfold OrthogonalFin
+  rw [rayInjectiveExecutionEntries_presentationEquiv hMGU
+    (RawConstellation.disjointUnion_assoc X Y Z)]
+
+/-- **So does `⊥^1` on sets of entries.** -/
+theorem unionInvariant_orthogonalOne : UnionInvariant (OrthogonalOne hMGU S) := by
+  intro X Y Z
+  unfold OrthogonalOne
+  rw [rayInjectiveExecutionEntries_presentationEquiv hMGU
+    (RawConstellation.disjointUnion_assoc X Y Z)]
+
+/-- **So does `⊥^fin` counting classes**: equivalent unions have corresponding classes. -/
+theorem unionInvariant_orthogonalFinClasses :
+    UnionInvariant (OrthogonalFinClasses (σ := σ) S) := fun X Y Z =>
+  ⟨RawConstellation.FiniteClasses.of_presentationEquiv
+      (RawConstellation.disjointUnion_assoc X Y Z),
+    RawConstellation.FiniteClasses.of_presentationEquiv
+      (RawConstellation.disjointUnion_assoc X Y Z).symm⟩
+
+/-- **And `⊥^1` counting classes.** -/
+theorem unionInvariant_orthogonalOneClasses :
+    UnionInvariant (OrthogonalOneClasses (σ := σ) S) := fun X Y Z =>
+  ⟨RawConstellation.SingleClass.of_presentationEquiv
+      (RawConstellation.disjointUnion_assoc X Y Z),
+    RawConstellation.SingleClass.of_presentationEquiv
+      (RawConstellation.disjointUnion_assoc X Y Z).symm⟩
+
+/-- **ES2022 Prop 5.17(2) for `⊥^fin` on sets of entries**: the tensor is associative, with no
+disjointness. -/
+theorem tensor_assoc_orthogonalFin (A B C : PreBehaviour σ) :
+    PreBehaviour.tensor (OrthogonalFin hMGU S) A (PreBehaviour.tensor (OrthogonalFin hMGU S) B C) =
+      PreBehaviour.tensor (OrthogonalFin hMGU S) (PreBehaviour.tensor (OrthogonalFin hMGU S) A B) C :=
+  PreBehaviour.tensor_assoc (orthogonalFin_symm hMGU S) (presentationInvariant_orthogonalFin hMGU S)
+    (unionInvariant_orthogonalFin hMGU S) A B C
+
+/-- **ES2022 Prop 5.17(2) for `⊥^1` on sets of entries.** -/
+theorem tensor_assoc_orthogonalOne (A B C : PreBehaviour σ) :
+    PreBehaviour.tensor (OrthogonalOne hMGU S) A (PreBehaviour.tensor (OrthogonalOne hMGU S) B C) =
+      PreBehaviour.tensor (OrthogonalOne hMGU S) (PreBehaviour.tensor (OrthogonalOne hMGU S) A B) C :=
+  PreBehaviour.tensor_assoc (orthogonalOne_symm hMGU S) (presentationInvariant_orthogonalOne hMGU S)
+    (unionInvariant_orthogonalOne hMGU S) A B C
+
+/-- **ES2022 Prop 5.17(2) for `⊥^fin` counting classes** (thesis §69.4's reading). -/
+theorem tensor_assoc_orthogonalFinClasses (A B C : PreBehaviour σ) :
+    PreBehaviour.tensor (OrthogonalFinClasses S) A
+        (PreBehaviour.tensor (OrthogonalFinClasses S) B C) =
+      PreBehaviour.tensor (OrthogonalFinClasses S)
+        (PreBehaviour.tensor (OrthogonalFinClasses S) A B) C :=
+  PreBehaviour.tensor_assoc (fun Φ Ψ => (orthogonalFinClasses_comm S Φ Ψ).mp)
+    (presentationInvariant_orthogonalFinClasses S) (unionInvariant_orthogonalFinClasses S) A B C
+
+/-- **ES2022 Prop 5.17(2) for `⊥^1` counting classes.** -/
+theorem tensor_assoc_orthogonalOneClasses (A B C : PreBehaviour σ) :
+    PreBehaviour.tensor (OrthogonalOneClasses S) A
+        (PreBehaviour.tensor (OrthogonalOneClasses S) B C) =
+      PreBehaviour.tensor (OrthogonalOneClasses S)
+        (PreBehaviour.tensor (OrthogonalOneClasses S) A B) C :=
+  PreBehaviour.tensor_assoc (fun Φ Ψ => (orthogonalOneClasses_comm S Φ Ψ).mp)
+    (presentationInvariant_orthogonalOneClasses S) (unionInvariant_orthogonalOneClasses S) A B C
 
 end Presentations
 
