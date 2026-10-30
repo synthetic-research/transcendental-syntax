@@ -34,11 +34,13 @@ is an explicit hypothesis, for the pairs that a proof uses, and only Prop 5.23 u
 is not closed under `⊎`: two normalising constellations can diverge together. For a pre-tensor
 that leaves `U`, `W ⊆ W^⊥⊥U` and the tri-orthogonal law can fail, and the tensor relative to
 `𝒰_SN` can be all of `𝒰_SN` (`RelativeConnectivesExamples`, `Calibration`). So every result
-below that uses a pre-tensor in `U` takes it as a hypothesis. For `⊥^fin`, ES2022's
-disjointness (Def 5.14, read as no link across, `PreBehaviour.Disjoint`) gives it for
-pre-behaviours of normalising constellations, as ES2022 Lemma 3.14 (`ExecutionUnion`) executes
-each side of such a union (`pretensor_normalisingEntries`, `pretensor_normalisingClasses`); the
-sources define the connectives for disjoint behaviours only (Defs 5.15–5.16).
+below that uses a pre-tensor in `U` takes it as a hypothesis. For `⊥^fin`, `PreBehaviour.Disjoint`
+gives it for pre-behaviours of normalising constellations, as ES2022 Lemma 3.14
+(`ExecutionUnion`) executes each side of such a union (`pretensor_normalisingEntries`,
+`pretensor_normalisingClasses`). That is #285's no-link-across surrogate for ES2022 Def 5.14,
+strictly stronger than the printed condition on shared variables (Def 3.15): `[+c]` and `[−c]`
+share no variable, yet they are linked. The sources define the connectives for disjoint
+behaviours only (Defs 5.15–5.16).
 
 - **Currying** (`PreBehaviour.IsPole.mem_orthogonalIn_pretensor_iff`): when `Y` has a member
   that presents `∅`, `Θ ∈ (X ⊙ Y)^⊥U` exactly when `Θ ∈ U` and `Θ ⊎ x ∈ Y^⊥U` for every
@@ -739,8 +741,9 @@ theorem normalisingClasses_disjointUnion {X Y : RawConstellation σ} (h : X.NoLi
   | inr c => exact List.mem_append_right _ (List.mem_map_of_mem (h₂ c))
 
 /-- **Disjoint pre-behaviours of normalising constellations have their pre-tensor among them**,
-on sets of entries: ES2022 Def 5.14's disjointness, read as no link across
-(`PreBehaviour.Disjoint`), gives the hypothesis that the results above put on pre-tensors. -/
+on sets of entries: `PreBehaviour.Disjoint`, #285's no-link-across surrogate for ES2022
+Def 5.14, stronger than the printed condition on shared variables, gives the hypothesis that the
+results above put on pre-tensors. -/
 theorem pretensor_normalisingEntries {A B : PreBehaviour σ} (hAB : PreBehaviour.Disjoint S A B)
     (hA : ∀ Φ, A Φ → NormalisingEntries hMGU S Φ) (hB : ∀ Φ, B Φ → NormalisingEntries hMGU S Φ) :
     ∀ Φ, A.pretensor B Φ → NormalisingEntries hMGU S Φ := by
