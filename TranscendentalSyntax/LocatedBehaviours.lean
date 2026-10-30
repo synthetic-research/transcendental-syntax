@@ -76,14 +76,24 @@ a proposed repair, and it is a reading of §6, not printed in the sources.
   relative to `𝒰_L` is not settled here; #288's `PreBehaviour.IsPole.tensorIn_assoc` asks for
   behaviours relative to the universe of the tensor, which is why associativity is proved from
   its steps.
+- **Where the tests of a linear implication are taken** (by hand, not in Lean). Prop 5.23's
+  pre-tensor hypothesis `A ⊙ B^⊥ ⊆ U` amounts to `A ⊆ B` in one universe
+  (`PreBehaviour.IsPole.pretensor_orthogonalIn_subset_iff`). For `A` at `L₁` and `B` at a
+  disjoint `L₂`, it holds in `𝒰_{L₁ ∪ L₂}` when `B^⊥` is taken relative to `𝒰_{L₂}`
+  (`Locations.pretensor_universeAt`). It can fail when `B^⊥` is taken relative to
+  `𝒰_{L₁ ∪ L₂}`. Take a location in `L₁` with the pattern `c(X)`, `c` selected, and the
+  normalising constellations on sets of entries. Then `[+c(X), +c(X)]` lies in `𝒰_{L₁}`, a
+  behaviour at `L₁` (the orthogonal of `{∅}`), and `[−c(X), −c(X), Y]` lies in `B^⊥` relative
+  to `𝒰_{L₁ ∪ L₂}` for every behaviour `B` at `L₂`, as it has no link with `B`'s members. Their
+  union has a correct saturated class for each even cycle through copies of the two stars,
+  whose entry has a free `Y` for each copy of the second star, so it has infinitely many
+  entries.
 
 Scope: a reading of ES2022 §6's localised formulas, with ES2022 Def 4.9's addresses read as ray
 patterns, for Defs 5.14–5.16 and Prop 5.17(2); not the sources' semantics. On the library's
 ray-injective execution, on sets of entries under `hMGU` and counting classes. Not treated:
 Lemma 5.2 for located pairs through #284 (step 3b), where H2 for the part executed first is
-open; ES2022 Prop 5.23 and Lemma 6.4 for located behaviours, and whether located tests remove
-the inclusion that Prop 5.23's pre-tensor hypothesis amounts to in one universe
-(`PreBehaviour.IsPole.pretensor_orthogonalIn_subset_iff`); the interpretation of formulas
+open; ES2022 Prop 5.23 and Lemma 6.4 for located behaviours; the interpretation of formulas
 (Defs 6.1–6.2) and Thm 6.7 (step 4). `LocatedBehavioursExamples` (`Calibration`) checks a
 behaviour at two locations with a member other than `∅`, and that without renaming links
 Lemma 5.2 fails for a pair whose links split.
