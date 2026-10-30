@@ -41,8 +41,10 @@ states orthogonals and behaviours.
   `PreBehaviour.tensor_assoc`) for a symmetric relation that does not see presentations and
   depends on the union only (`UnionInvariant`): `O (X ⊎ Y) Z ↔ O X (Y ⊎ Z)`. `⊥^fin` and `⊥^1`
   are such relations, on sets of entries and counting classes (`unionInvariant_orthogonalFin`
-  and the three others), so the tensor is associative for them, as printed, with no
-  disjointness (`tensor_assoc_orthogonalFin` and the three others). `A ⊗ (B ⊗ C)` closes
+  and the three others), so the tensor is associative for them (`tensor_assoc_orthogonalFin`
+  and the three others). ES2022 states Prop 5.17(2) for pairwise disjoint behaviours, its
+  tensor being partial (Defs 5.15–5.16); for the total tensor here no disjointness is needed,
+  and whether nested tensors stay disjoint is not treated. `A ⊗ (B ⊗ C)` closes
   `B ⊙ C` under the biorthogonal before pairing it with `A`, and that inner closure moves out,
   `(A ⊙ X^⊥⊥)^⊥ = (A ⊙ X)^⊥` (`PreBehaviour.orthogonal_pretensor_biorthogonal`, and mirrored),
   by currying: for `Φ ∈ (A ⊙ X)^⊥` and `a ∈ A`, the union `a ⊎ Φ` is itself in `X^⊥`, so it
