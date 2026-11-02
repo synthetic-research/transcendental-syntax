@@ -23,6 +23,7 @@ import Calibration.ExternalOpenPairFixture
 import Calibration.ForestImmersion
 import Calibration.HyperexecutionSelectionGate
 import Calibration.InfiniteAcyclic
+import Calibration.LocatedBehavioursExamples
 import Calibration.MatchableVsExecutable
 import Calibration.MatchingExamples
 import Calibration.MultiplicityCounterexample
