@@ -92,11 +92,19 @@ a proposed repair, and it is a reading of §6, not printed in the sources.
 Scope: a reading of ES2022 §6's localised formulas, with ES2022 Def 4.9's addresses read as ray
 patterns, for Defs 5.14–5.16 and Prop 5.17(2); not the sources' semantics. On the library's
 ray-injective execution, on sets of entries under `hMGU` and counting classes. Not treated:
-Lemma 5.2 for located pairs through #284 (step 3b), where H2 for the part executed first is
-open; ES2022 Prop 5.23 and Lemma 6.4 for located behaviours; the interpretation of formulas
-(Defs 6.1–6.2) and Thm 6.7 (step 4). `LocatedBehavioursExamples` (`Calibration`) checks a
-behaviour at two locations with a member other than `∅`, and that without renaming links
-Lemma 5.2 fails for a pair whose links split.
+- execution invariance, Lemma 5.2's conclusion, for located pairs through #284 (step 3b), where
+  H2 for the part executed first is open, and with it that execution and recolouring keep
+  constellations located. It would not be an instance of the printed lemma: by hand, the variable
+  of an axiom-shaped star is reached from both sides of a located pair, so the pair does not meet
+  the premise as Def 3.15 prints it;
+- that the addresses of proof-structures give a system of `Locations`, and that a structure's
+  vehicle and tests are located for it;
+- ES2022 Prop 5.23 and Lemma 6.4 for located behaviours;
+- the interpretation of formulas (Defs 6.1–6.2) and Thm 6.7 (step 4).
+
+`LocatedBehavioursExamples` (`Calibration`) checks a behaviour at two locations with a member other
+than `∅`, and that without renaming links execution invariance fails for a pair whose links split,
+a pair that Lemma 5.2's printed premise excludes; the same stars refute ES2022 Cor 5.22 as printed.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

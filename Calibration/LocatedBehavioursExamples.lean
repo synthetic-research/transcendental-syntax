@@ -2,16 +2,16 @@ import TranscendentalSyntax.ConstellationLists
 import TranscendentalSyntax.LocatedBehaviours
 
 /-!
-# Located behaviours: a behaviour at two locations, and Lemma 5.2 without renaming links
+# Located behaviours: a behaviour at two locations, and execution invariance without renaming links
 
 Calibrations of `LocatedBehaviours` (#58, C3, step 3a). The signature has two unary colours, `c`
 and `e`, and the plain constants `a`, `b` and `d`; every colour is selected, for the execution
 and for the orthogonality.
 
-- **Why renaming links matter: Lemma 5.2 fails for a pair whose links split.** This is the
-  example of #58's design for step 3, with its `f` dropped, which leaves the mechanism as it is,
-  checked in Lean: `P = [−c(X), +e(X)] + [+c(a)]` and `R = [−e(b)] + [d]`, with `d`
-  uncoloured.
+- **Why renaming links matter: execution invariance, Lemma 5.2's conclusion, fails for a pair
+  whose links split.** This is the example of #58's design for step 3, with its `f` dropped,
+  which leaves the mechanism as it is, checked in Lean: `P = [−c(X), +e(X)] + [+c(a)]` and
+  `R = [−e(b)] + [d]`, with `d` uncoloured.
   - **The links split** (`links_split`): `P`'s `c`-rays are dual to each other and to no ray of
     `R`, and `P`'s `e`-ray is dual to `R`'s `−e(b)` and to no ray of `P`. So no ray of `P` can
     be linked both inside `P` and to `R`.
@@ -33,17 +33,36 @@ and for the orthogonality.
     to neither `−e(b)` nor `d` (`executionP_noLinkAcross`), and `R` has no link (`R_unlinked`),
     so `R`'s two stars are classes of `Ex(P) ⊎ R`. By hand, `Ex(P)` is `[+e(a)]`, which gives
     the third entry.
-  - **So ES2022 Lemma 5.2 fails for `⊥^1`, on sets of entries** (`lemma5_2_fails`): `P ⊥^1 R`
-    holds and `Ex(P) ⊥^1 R` does not, so `R` does not see `P` and `Ex(P)` alike
-    (`not_seesExecution`, #288's `SeesExecution`). By hand, for `⊥^fin` both sides have finitely
-    many entries, and nothing is refuted for it.
+  - **So execution invariance fails for `⊥^1`, on sets of entries**
+    (`execution_invariance_fails`): `P ⊥^1 R` holds and `Ex(P) ⊥^1 R` does not, so `R` does not
+    see `P` and `Ex(P)` alike (`not_seesExecution`, #288's `SeesExecution`). By hand, for `⊥^fin`
+    both sides have finitely many entries, and nothing is refuted for it.
+  - **This does not refute ES2022 Lemma 5.2 as printed.** Its premise is `P ⋒ R = ∅` (Def 3.15),
+    and the pair does not meet it. Both rays of `[−c(X), +e(X)]` have `X`, and `−c(X)` is linked
+    to `P`'s `+c(a)` and `+e(X)` to `R`'s `−e(b)` (`shared_variable`). Def 3.15's `acc` asks for
+    an edge path that ends on any ray of the star with `X` among its variables, so `X` is
+    accessible from `P` and from `R`: it is shared. This is what Lemma 3.17's proof excludes,
+    stars of the two constellations "acting on a same variable in a same star". Def 3.15 writes
+    `X^i_j`, with `j` a ray, and its condition does not use `j`. If it did, asking for the ray
+    `j`, the premise would hold here only if edge paths also could not go back along an edge:
+    from `R`, the path through `+e(X)`, to `+c(a)` and back ends on `−c(X)`. Def 3.15 is not
+    formalised, so all this is a reading, not a theorem. The pair shows what the premise guards
+    against, with no competition for a ray (`partner_of_dual`), unlike Figure 20.
+  - **It does refute ES2022 Cor 5.22 as printed, for `⊥^1`, on sets of entries**
+    (`adjunction_fails`). With `Φf = [−c(X), +e(X)]`, `Φa = [+c(a)]` and `Φb = R`, the premise is
+    `Φa ⋒ Φb = ∅`, and neither has a variable (`no_variable`), so it holds on any reading of
+    Def 3.15's `X ∈ vars(r′)`. Yet `Φf ⊥^1 Φa ⊎ Φb` holds and `Ex(Φf ⊎ Φa) ⊥^1 Φb` does not.
+    #283's triples fail the corollary through competition for a ray of `Φf`. Here each ray has
+    one partner, so forbidding competition does not rescue it. By hand, the triple fails
+    Thms 5.20–5.21 too: their premise `Φf ⋒ Φa ⋒ Φb = ∅` is an intersection with `Φa ⋒ Φb`.
   - **What fails is H1′.** By hand, not formalised: recolouring `c` into a fresh colour `c′`
     splits the links in the sense of #284 (`RawConstellation.SplitsLinks`; `σ` has no colour to
     spare, so the split is not built here). The fragment's conditions hold, `R` has no ray
     coloured `c′`, and H2 holds for the recoloured `P`, whose two stars form a class for
     `{±c′}`. H1′ fails, as executing for `{±c′}` turns `+e(X)` into `+e(a)`. So #284's split
-    alone does not give Lemma 5.2; for located constellations, (b) of `LocatedBehaviours` gives
-    H1′ (`Locations.LocatedAt.renamesSelected`).
+    alone does not give execution invariance; for located constellations, (b) of
+    `LocatedBehaviours` gives H1′ (`Locations.LocatedAt.renamesSelected`). That is not the
+    printed premise: `Ax` below shares its variable in the same way, and it is located.
 - **A behaviour at two locations with a member other than `∅`** (`behaviourAt_nonVacuous`). The
   locations `c` and `e` have the patterns `c(X)` and `e(X)` (`Λ`). `P`'s first star
   `[−c(X), +e(X)]`, axiom-shaped, is located at the two (`Ax_locatedAt`), and so is the test
@@ -57,8 +76,8 @@ Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), under 
 of entries, which are α-classes of stars up to reindexing (`rayInjectiveExecutionEntries`);
 `⊥^1` is `OrthogonalOne`, ES2022 Def 5.1. The located universes are a further restriction
 (#58's evidence label 6), a reading of ES2022 §6's localised formulas that the sources do not
-print. Not treated: Lemma 5.2 for located pairs (step 3b), where H2 is open; counting classes,
-where ES2022 Lemma 3.17 fails even under H1′ and H2 (`MultiplicityCounterexample`). A
+print. Not treated: execution invariance for located pairs (step 3b), where H2 is open; counting
+classes, where ES2022 Lemma 3.17 fails even under H1′ and H2 (`MultiplicityCounterexample`). A
 calibration for #58 (C3).
 -/
 
@@ -312,6 +331,25 @@ theorem links_split :
       first
         | exact absurd hi (by decide)
         | exact fun hd => absurd (dual_col_iff.mp hd) (by decide)
+
+/-- **`P` and `R` act on one variable of one star**: both rays of `[−c(X), +e(X)]`, `P`'s star at
+`0`, have the variable `X`; `−c(X)` is linked to `+c(a)`, `P`'s star at `1`, and `+e(X)` to
+`−e(b)`, `R`'s star at `0`. So, read as ES2022 Def 3.15 prints it, `X` is accessible from `P` and
+from `R`, and `P ⋒ R` is not empty. Def 3.15 is not formalised: that step is a reading of it, not
+a theorem. -/
+theorem shared_variable :
+    ∃ (r r' : IndexedRay P 0) (s : IndexedRay P 1) (s' : IndexedRay R 0),
+      r.index.val ≠ r'.index.val ∧ r.value.HasVar 0 ∧ r'.value.HasVar 0 ∧
+        Dual S r.value s.value ∧ Dual S r'.value s'.value := by
+  refine ⟨⟨2, fun j => rayCE j.val, rfl, ⟨0, Nat.zero_lt_two⟩⟩,
+    ⟨2, fun j => rayCE j.val, rfl, ⟨1, Nat.one_lt_two⟩⟩, ⟨1, fun _ => col true 0 .a, rfl, 0⟩,
+    ⟨1, fun _ => col false 1 .b, rfl, 0⟩, Nat.zero_ne_one, ?_, ?_, ?_, ?_⟩
+  · show (col false 0 .var : Term σ).HasVar 0
+    exact ⟨⟨0, by decide⟩, rfl⟩
+  · show (col true 1 .var : Term σ).HasVar 0
+    exact ⟨⟨0, by decide⟩, rfl⟩
+  · exact dual_col_iff.mpr (by decide)
+  · exact dual_col_iff.mpr (by decide)
 
 /-- **`P`'s link inside is not a renaming**: its rays `−c(X)` and `+c(a)` are dual, and their
 colour-erased terms `c(X)` and `c(a)` are not variants, as the link puts `a` for `X`. So `P`
@@ -661,10 +699,12 @@ theorem executedUnion_entries :
       (.inr ⟨RayInjectiveCorrectSaturatedDiagram.single R_unlinked ⟨1, rfl⟩,
         rayInjectiveExecution_single hMGU R_unlinked _⟩)⟩
 
-/-- **ES2022 Lemma 5.2 fails for `⊥^1`, on sets of entries, for a pair whose links split**:
-`P ⊥^1 R` holds, as `Ex(P ⊎ R)` has the one entry `[d]`, and `Ex(P) ⊥^1 R` fails, as
-`Ex(Ex(P) ⊎ R)` has the two entries `[−e(b)]` and `[d]`. -/
-theorem lemma5_2_fails :
+/-- **Execution invariance, the conclusion of ES2022 Lemma 5.2, fails for `⊥^1`, on sets of
+entries, for a pair whose links split**: `P ⊥^1 R` holds, as `Ex(P ⊎ R)` has the one entry `[d]`,
+and `Ex(P) ⊥^1 R` fails, as `Ex(Ex(P) ⊎ R)` has the two entries `[−e(b)]` and `[d]`. The pair does
+not meet Lemma 5.2's premise, read as Def 3.15 prints it (`shared_variable`), so this does not
+refute the printed lemma. -/
+theorem execution_invariance_fails :
     OrthogonalOne hMGU S P R ∧ ¬ OrthogonalOne hMGU S (rayInjectiveExecutionRaw hMGU P S) R :=
   ⟨orthogonalOne_P_R hMGU, fun ⟨_, hs⟩ => starEB_ne_starD
     (((hs _).mp (executedUnion_entries hMGU).1).trans
@@ -674,7 +714,61 @@ theorem lemma5_2_fails :
 `⊥^1`. -/
 theorem not_seesExecution :
     ¬ SeesExecution (OrthogonalOne hMGU S) (fun Φ => rayInjectiveExecutionRaw hMGU Φ S) P R :=
-  fun h => (lemma5_2_fails hMGU).2 (h.mp (lemma5_2_fails hMGU).1)
+  fun h => (execution_invariance_fails hMGU).2 (h.mp (execution_invariance_fails hMGU).1)
+
+/-! ## ES2022 Cor 5.22 -/
+
+/-- `Φf = [−c(X), +e(X)]`. -/
+def Φf : RawConstellation σ := RawConstellation.ofList [starCE]
+
+/-- `Φa = [+c(a)]`. -/
+def Φa : RawConstellation σ := RawConstellation.ofList [starCA]
+
+/-- **`P` is `Φf ⊎ Φa`**, up to presentation. -/
+noncomputable def fa_equiv : P.PresentationEquiv (Φf.disjointUnion Φa) :=
+  RawConstellation.ofListAppend [starCE] [starCA]
+
+/-- **`Φa` and `R` have no variable.** Def 3.15's `Φa ⋒ R` collects variables `X ∈ vars(r′)`, for
+rays `r′` of `Φa ⊎ R`, so it is empty: Cor 5.22's premise holds. Def 3.15 is not formalised, so
+that step is a reading of it, not a theorem. -/
+theorem no_variable :
+    (∀ {i : Nat} (r : IndexedRay Φa i) (x : Nat), ¬ r.value.HasVar x) ∧
+      ∀ {i : Nat} (r : IndexedRay R i) (x : Nat), ¬ r.value.HasVar x := by
+  have hA : ∀ x : Nat, ¬ (col true 0 .a : Term σ).HasVar x := by
+    rintro x ⟨_, j, -⟩
+    exact Fin.elim0 j
+  have hB : ∀ x : Nat, ¬ (col false 1 .b : Term σ).HasVar x := by
+    rintro x ⟨_, j, -⟩
+    exact Fin.elim0 j
+  have hD : ∀ x : Nat, ¬ (dRay : Term σ).HasVar x := by
+    rintro x ⟨j, -⟩
+    exact Fin.elim0 j
+  refine ⟨fun {i} r x h => ?_, fun {i} r x h => ?_⟩
+  · rcases Nat.eq_zero_or_pos i with rfl | hi
+    · rw [(value_of_found (rfl : Φa 0 = some starCA) r).2] at h
+      exact hA x h
+    · have hf := r.found
+      rw [show Φa i = none from List.getElem?_eq_none (by simp; omega)] at hf
+      cases hf
+  · rcases R_ray_cases r with ⟨-, hv⟩ | ⟨-, hv⟩
+    · rw [hv] at h
+      exact hB x h
+    · rw [hv] at h
+      exact hD x h
+
+/-- **ES2022 Cor 5.22 fails for `⊥^1`, on sets of entries, with no competition for a ray**: `Φa`
+and `R` have no variable (`no_variable`), yet `Φf ⊥^1 Φa ⊎ R` holds and `Ex(Φf ⊎ Φa) ⊥^1 R` does
+not. Each ray of `Φf ⊎ Φa ⊎ R`, other than the uncoloured `d`, has one partner
+(`partner_of_dual`). -/
+theorem adjunction_fails :
+    OrthogonalOne hMGU S Φf (Φa.disjointUnion R) ∧
+      ¬ OrthogonalOne hMGU S (rayInjectiveExecutionRaw hMGU (Φf.disjointUnion Φa) S) R := by
+  obtain ⟨e⟩ := rayInjectiveExecutionRaw_presentationEquiv hMGU (A := S) fa_equiv
+  exact ⟨(unionInvariant_orthogonalOne hMGU S Φf Φa R).mp
+      ((presentationInvariant_orthogonalOne hMGU S fa_equiv R).mp
+        (execution_invariance_fails hMGU).1),
+    fun h => (execution_invariance_fails hMGU).2
+      ((presentationInvariant_orthogonalOne hMGU S e R).mpr h)⟩
 
 /-! ## A behaviour at two locations -/
 
