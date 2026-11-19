@@ -103,6 +103,7 @@ import TranscendentalSyntax.BehaviourConnectives
 import TranscendentalSyntax.RelativeBehaviours
 import TranscendentalSyntax.RelativeConnectives
 import TranscendentalSyntax.LocatedBehaviours
+import TranscendentalSyntax.LinearLocated
 import TranscendentalSyntax.ProofStructureTestExistence
 import TranscendentalSyntax.SequentTestClasses
 import TranscendentalSyntax.SwitchingGraphWalks

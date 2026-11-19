@@ -132,6 +132,7 @@ TranscendentalSyntax.BehaviourConnectives	P	root
 TranscendentalSyntax.RelativeBehaviours	P	root
 TranscendentalSyntax.RelativeConnectives	P	root
 TranscendentalSyntax.LocatedBehaviours	P	root
+TranscendentalSyntax.LinearLocated	P	root
 TranscendentalSyntax.ProofStructureTestExistence	P	root
 TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.SwitchingGraphWalks	P	root
@@ -170,6 +171,7 @@ Calibration.ExternalOpenPairFixture	C
 Calibration.ForestImmersion	C
 Calibration.HyperexecutionSelectionGate	C
 Calibration.InfiniteAcyclic	C
+Calibration.LinearLocatedExamples	C
 Calibration.LocatedBehavioursExamples	C
 Calibration.MatchableVsExecutable	C
 Calibration.MatchingExamples	C
