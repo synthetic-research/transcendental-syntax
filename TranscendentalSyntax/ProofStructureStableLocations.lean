@@ -31,8 +31,8 @@ Def 5.4 names a sequent's vertices without any proof-structure. This module is a
   (`dual_stableRay_iff`). The site is carried by the colour, the argument being the variable
   alone; Def 4.9 carries the address in the argument `p_c(π·X)` under the one colour `t`.
 - **The stable test and vehicle** (`ProofStructure.stableTest?`, `ProofStructure.stableVehicle?`):
-  the stars of `test?` and `testVehicle?`, in the same order, with `−t.p_c(π·X)` and `+t.p_c(π·X)`
-  becoming `∓ℓ(X)` at the atom's address site, `±c.p_w(g·X)` becoming `±ℓ_w(X)` at `w`'s site, and
+  the stars of `test?` and `testVehicle?`, in the same order, with `±t.p_c(π·X)`
+  becoming `±ℓ(X)` at the atom's address site, `±c.p_w(g·X)` becoming `±ℓ_w(X)` at `w`'s site, and
   the root `p_w(X)` becoming the sequent's root `q_{name w}(X)` (Def 5.4)
   (`ProofStructure.RayStable`). They exist when the originals do
   (`ProofStructure.stableTest?_of_test?`, `ProofStructure.stableVehicle?_of_testVehicle?`).
