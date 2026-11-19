@@ -88,6 +88,7 @@ import Calibration.ParDisjointnessExamples
 import Calibration.IndexedBehavioursExamples
 import Calibration.IndexedAssociativityExamples
 import Calibration.LocatedBasisExamples
+import Calibration.AxiomRealisationExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
