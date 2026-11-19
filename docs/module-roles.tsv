@@ -239,6 +239,7 @@ Calibration.StableLocationsExamples	C
 Calibration.AssembledStablePairExamples	C
 Calibration.RelocationNaturalityExamples	C
 Calibration.ContextualFresheningExamples	C
+Calibration.ParDisjointnessExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C
