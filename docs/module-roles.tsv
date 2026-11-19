@@ -152,6 +152,8 @@ TranscendentalSyntax.LinearAssociativity	P	root
 TranscendentalSyntax.LocatedBasis	P	root
 TranscendentalSyntax.AxiomRealisation	P	root
 TranscendentalSyntax.AtomSeparation	P	root
+TranscendentalSyntax.LinearDistributivity	P	root
+TranscendentalSyntax.EtaExpansion	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -251,6 +253,7 @@ Calibration.IndexedAssociativityExamples	C
 Calibration.LocatedBasisExamples	C
 Calibration.AxiomRealisationExamples	C
 Calibration.AtomSeparationExamples	C
+Calibration.EtaExpansionExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C

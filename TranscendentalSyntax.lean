@@ -123,6 +123,8 @@ import TranscendentalSyntax.LinearAssociativity
 import TranscendentalSyntax.LocatedBasis
 import TranscendentalSyntax.AxiomRealisation
 import TranscendentalSyntax.AtomSeparation
+import TranscendentalSyntax.LinearDistributivity
+import TranscendentalSyntax.EtaExpansion
 import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
 import TranscendentalSyntax.StellarCorrectnessMix
