@@ -77,6 +77,19 @@ D[µ(Φ)] ≃ D[Φ]", for #294's relocations of stable sites (`StableRelocation`
   image but moved by `ρ` is not treated. By hand, neither pair then has a link across, so each
   side executes apart; reducing it to the fixed case needs an injective relocation that agrees with
   `ρ` on `L` and fixes the test's sites, which is not built.
+- **These one-operand results are for maps that fix all selected sites of the test**, and the
+  shift used to make room for a second proof structure (#295's `SiteRelocation.shift k`, `k > 0`)
+  fixes no site, so they do not apply to it. The contextual law that ES2022 §6's tensor and MIX
+  cases need is open: one component relocated into sites fresh relative to another, possibly from
+  overlapping local site names, against tests of the other or separately scoped tests, related to
+  the assembled structure. One global injective map cannot keep a site fixed for one operand and
+  move the same site for the other, so that needs separately scoped embeddings, as #295 performs
+  syntactically, and a law for their interaction. Nothing here is that law.
+- **Transport is not the source's basis law.** `PreBehaviour.Transport` is an isomorphism of
+  relocated universes and their relations, not ES2022 Def 6.1's basis equation, which adds an
+  adapter star (Defs 5.5–5.6) and executes; nor does it identify transported formula
+  interpretations with the source connectives under context assembly. Coherence of site maps
+  (identity, repeated shifts, reassociation) is not treated either.
 
 **What is not proved.**
 - **Variable rays.** The entry results ask that unlinked rays be applications, as #215 does: the
@@ -1102,7 +1115,8 @@ theorem image_eq_of_fixed {T : PreBehaviour signature} (hT : ∀ Ψ, T Ψ → ρ
     fun h => ⟨Ψ, h, hT Ψ h⟩⟩
 
 /-- **Against tests that `ρ` does not move, membership of the orthogonal is transported**, from
-the located universe over `B` at `L` to the one at the image of `L`. -/
+the located universe over `B` at `L` to the one at the image of `L`. Only for maps fixing all
+selected sites of the test: a shift by `k > 0` fixes none. -/
 theorem mem_orthogonalIn_fixed_iff {B : PreBehaviour signature}
     (hB : ∀ Z, SitePrefixed Z → (B (ρ.relocate Z) ↔ B Z)) {L : StableSite → Prop}
     {T : PreBehaviour signature} (hT : ∀ Ψ, T Ψ → ρ.relocate Ψ = Ψ) (hTp : ∀ Ψ, T Ψ → SitePrefixed Ψ)
