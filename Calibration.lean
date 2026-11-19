@@ -83,6 +83,7 @@ import Calibration.ProofStructureAddressColourExamples
 import Calibration.StableLocationsExamples
 import Calibration.AssembledStablePairExamples
 import Calibration.RelocationNaturalityExamples
+import Calibration.ContextualFresheningExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
