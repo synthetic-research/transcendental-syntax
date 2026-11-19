@@ -30,6 +30,14 @@ axiom `⊢ X₀, X₀^⊥` and its vehicle `ξ = [+s₀(X), +s₁(X)]`, `sᵢ` t
   `ξ` they have no link. So connector adequacy and #302's relocation condition hold together.
 - **Adequacy does not force one ray at a site** (`positive_double`): `P_s` holds
   `[+s(X)] + [+s(X)]`. The obstruction is two rays opposite to the vehicle's, not two rays.
+- **`P` is a very weak witness: it does not tell atoms apart** (`posBasis_mismatched`). `posBasis`
+  ignores the atom index, so `ξ` lies in `⟦⊢ Xᵢ, Xⱼ^⊥⟧` for every `i` and `j`, mismatched atoms
+  included, though a binary star linking `Xᵢ` to `Xⱼ^⊥` with `i ≠ j` is not the axiom vehicle of a
+  well-typed MLL proof-net. Its success comes from having no selected link at all: tests of
+  `P_{s₀}`, members of `P_{s₁}` and `ξ` carry only positive selected rays. By hand, `P_s^⊥ = P_s`,
+  so atomic duality collapses too. So `P` settles existence for the isolated atomic axiom, and is
+  not a basis for any completeness or discrimination claim (Def 6.9, Thm 6.11, the Lemma 6.8
+  bridge, which need wrong linkings rejected).
 
 **By hand, not in Lean: the adequate behaviours at one site, and relocation.** At a single address
 site `s` of the linear base, every ray of a site colour is `±s(y)`, and any two of opposite signs
@@ -47,14 +55,20 @@ The behaviours with it are exactly four: `{∅, [+s(X)]}^⊥⊥` (pairs `(0, 0)`
 the basis down, and the polarity matters: `{∅, [−s(X)]}^⊥⊥` and `{[−s(X)]}^⊥` are not adequate,
 `𝒰_s` and `{∅}` are not either. Adequacy is relocation-invariant: a relocation keeps polarities
 and links (`SiteRelocation.dual_ray_iff`) and sends `[+s(X)]` to `[+ρ(s)(X)]`, so it carries
-`[+s(X)] ∈ Ω ∩ Ω^⊥` to the image. Only the sufficiency for `P` and the failures above are in Lean;
-the general sufficiency needs that joining two linear constellations through one star with one
+`[+s(X)] ∈ Ω ∩ Ω^⊥` to the image. This counting-pairs analysis abstracts from the
+actual `RawConstellation` structure (selected rays in one or several stars, unselected rays,
+saturation and acyclicity), and is not a library theorem. Only the sufficiency for `P` and the
+failures above are in Lean; the general sufficiency needs that joining two linear constellations through one star with one
 ray in each keeps them acyclic, which this library does not state.
 
 Scope: the linear base, counting classes, on the library's ray-injective execution, which ES2022
 Def 2.16 does not ask for; the readings named in `AxiomRealisation` (connector adequacy by tests,
 no execution) and in `LocatedBasis`. A reconstruction (#58's evidence label 6). Not ES2022's Thm 6.7
 axiom case: its premise is the printed Def 6.1, which has no instance here (`not_printedAdapter`).
+Connector adequacy is a local test criterion at the two fixed sites `(0, [])` and `(1, [])`: it
+gives one axiom's denotation, not identity in arbitrary contexts, jointly relocated connectors at
+any pair of leaf addresses, η-expansion, composition of identity realisers, or compatibility with
+cut and execution, none of which #301's associativity discharges.
 -/
 
 namespace TranscendentalSyntax.MLL.AxiomRealisationExamples
@@ -330,5 +344,21 @@ theorem posBasis_adequate :
 /-- **The vehicle lies in `P`'s axiom**, for every atom. -/
 theorem posBasis_axiom (i : Nat) : (posBasis.sequent [.atom i, .negAtom i]).carrier axiomVehicle :=
   (posBasis.axiomVehicle_mem_iff i).mpr posBasis_adequate
+
+/-- **`P` does not tell atoms apart**: `posBasis` ignores the atom index, so the vehicle lies in
+`⟦⊢ Xᵢ, Xⱼ^⊥⟧` for every `i` and `j`, mismatched atoms included. A binary star linking `Xᵢ` to
+`Xⱼ^⊥` with `i ≠ j` is not the axiom vehicle of a well-typed MLL proof-net, so `P` is an adequacy
+witness for the isolated axiom, not a basis for any completeness or discrimination claim. -/
+theorem posBasis_mismatched (i j : Nat) :
+    (posBasis.sequent [.atom i, .negAtom j]).carrier axiomVehicle := by
+  have e : posBasis.sequent [.atom i, .negAtom j] =
+      (posBasis.behaviour i (0, [])).par (posBasis.behaviour j (1, [])).neg
+        (posBasis.apart (by decide) i j) :=
+    (posBasis.conclusions_cons (.atom i) 0 [(.negAtom j, 1)]
+      (LocatedBasis.nodup_indexed [.atom i, .negAtom j] 0)).trans
+      (IndexedBehaviour.par_congr rfl ((posBasis.conclusions_cons (.negAtom j) 1 [] _).trans
+        (IndexedBehaviour.par_one baseUniverse_linearBase _)) _ _)
+  rw [e]
+  exact (mem_parAt_iff (positive (1, [])).isBehaviour).mpr posBasis_adequate
 
 end TranscendentalSyntax.MLL.AxiomRealisationExamples
