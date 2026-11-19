@@ -223,6 +223,7 @@ Calibration.SharedRayCounterexample	C
 Calibration.SpaceToSpacePair	C
 Calibration.SplittingExamples	C
 Calibration.StageTwoResidual	C
+Calibration.StuckStarCounterexample	C
 Calibration.TemplateSimpleCensus	C
 Calibration.TestMembershipExamples	C
 Calibration.ProofStructureTestUnionExamples	C
