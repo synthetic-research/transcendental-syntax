@@ -44,13 +44,15 @@ with an execution, `Ex(Ω(A, i, t) + [+A(t), +B(u)]) = Ω(B, j, u)`.
   by location, a sufficient separation. Def 5.14's disjointness (Def 3.15's shared variables) is
   not formalised.
 
-**The printed condition, read literally, has no instance** (`not_printedAdapter`). Every
-behaviour relative to a located universe over a base holds `∅` (`IndexedBehaviour.empty_mem`; by
-hand, under ES2022's `⊥^fin`, Lemma 6.6 applied to the orthogonal gives the same), and no
+**The printed condition, read literally, has no instance among this reconstruction's indexed
+behaviours** (`not_printedAdapter`). Every behaviour relative to a located universe over a base
+holds `∅` (`IndexedBehaviour.empty_mem`), and no
 constellation `Φ + φ` (`addStar`, `Φ ⊎ [φ]`) is `∅`. So for any indexed behaviours `A` and `B` and any
 star `φ`, `B ≠ A + φ`: no family of behaviours satisfies the condition for even one pair with
 `i = j`. This is a statement about the reconstruction's behaviours, as sets of constellations,
-equality being of sets. By hand, not in Lean: the thesis's version with `Ex` fails in the located
+equality being of sets. It is not shown for ES2022's unrestricted behaviours under `⊥^fin`: whether
+each of those holds `∅` is not decided here, and Lemma 6.6, which would suggest it, is false as
+printed on the reconstruction (#286). By hand, not in Lean: the thesis's version with `Ex` fails in the located
 reading too, since `Ex(∅ + φ)` is `φ`'s one saturated diagram, which keeps a ray at `A`'s site and
 so is not located at `B`'s. The relocation reading above is therefore a repair, not the printed
 condition.
@@ -183,7 +185,8 @@ theorem IndexedBehaviour.empty_mem (hU : PreBehaviour.BaseUniverse selectStable 
   PreBehaviour.empty_mem_of_isBehaviourIn (Locations.isPole_universeAt hU A.sites).hasEmptyTest
     A.isBehaviour
 
-/-- **ES2022 Def 6.1's condition, read literally, has no instance**: for indexed behaviours `A`
+/-- **ES2022 Def 6.1's condition, read literally, has no instance among indexed behaviours**: for
+indexed behaviours `A`
 and `B` over a base and any star `φ`, `B` is not `A + φ = {Φ + φ | Φ ∈ A}`, since `B` holds `∅`
 and no `Φ + φ` is `∅`. Equality of sets of constellations; this refutes the printed condition
 without execution, not the relocation reading of `LocatedBasis.adapter`. -/

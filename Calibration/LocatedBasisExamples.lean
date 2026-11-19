@@ -25,8 +25,9 @@ ES2022 Def 6.1 are not vacuous, in #292's linear base at the stable sites.
 Scope: the linear base, counting classes, on the library's ray-injective execution, which ES2022
 Def 2.16 does not ask for. The basis is a reconstruction (#58's evidence label 6) under the
 readings named in `LocatedBasis`: occurrences by atom index and sequent address, the adapter as
-relocation, disjointness as apart sites. It is not a basis in ES2022's sense, whose printed
-condition has no instance (`not_printed`), and nothing about soundness is claimed.
+relocation, disjointness as apart sites. It is not a basis in ES2022's sense: the printed
+condition has no instance among indexed behaviours (`not_printed`), which is not shown for
+ES2022's unrestricted behaviours, and nothing about soundness is claimed.
 -/
 
 namespace TranscendentalSyntax.MLL.LocatedBasisExamples
