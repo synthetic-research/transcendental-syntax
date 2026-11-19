@@ -86,6 +86,7 @@ import Calibration.RelocationNaturalityExamples
 import Calibration.ContextualFresheningExamples
 import Calibration.ParDisjointnessExamples
 import Calibration.IndexedBehavioursExamples
+import Calibration.IndexedAssociativityExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
