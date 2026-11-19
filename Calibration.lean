@@ -79,6 +79,7 @@ import Calibration.StuckStarCounterexample
 import Calibration.TemplateSimpleCensus
 import Calibration.TestMembershipExamples
 import Calibration.ProofStructureTestUnionExamples
+import Calibration.ProofStructureAddressColourExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
