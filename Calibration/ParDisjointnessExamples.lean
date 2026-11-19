@@ -40,8 +40,14 @@ strictly stronger than ES2022 Def 5.14's condition on shared variables (Def 3.15
 That a link between the rays `+k(X)` and `−k(X)`, which carry a variable, puts a variable in
 Def 3.15's shared set is a reading, not a theorem. The located universes are #290's, a reading of
 ES2022 §6's localised formulas. `mix_fails_classes` and `mix_fails_entries` refute the library's
-globally relativised par, not ES2022 Thm 6.7: there Def 5.18's par of `A` and `B` is undefined,
-as `A^⊥` and `B^⊥` are not disjoint. `junk_not_disjoint` is about two behaviours, not about
+globally relativised par, not ES2022 Thm 6.7. Def 5.18 purports to define `A ⅋ B` for disjoint
+`A` and `B`, but, read with Def 5.16's tensor as partial, its right-hand side `(A^⊥ ⊗ B^⊥)^⊥` is not
+justified by those hypotheses, as they do not give `A^⊥` and `B^⊥` disjoint; here, in one located
+universe, they are not (`orthogonals_not_disjoint`). That is a well-definedness gap in the printed
+definitions, not a statement that Def 5.18 leaves this par undefined, and a reading with a total
+tensor would be a different source reading. `A` and `B` are behaviours relative to located
+universes, not shown to be the interpretations of formulas from a Def 6.1 basis, so nothing here
+refutes Thm 6.7 for such interpretations. `junk_not_disjoint` is about two behaviours, not about
 Def 6.1's bases of interpretation. Scope: the library's ray-injective execution, which ES2022
 Def 2.16 does not ask for; counting classes, and on sets of entries under `hMGU`.
 -/
