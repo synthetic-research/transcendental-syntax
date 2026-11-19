@@ -25,7 +25,8 @@ A calibration of `ContextualFreshening` (#58, C3), in the stable sites of `Stabl
   `(0, l)` and `(0, ε)`, with `A = {∅}^⊥` at `(0, l)` and `B = {[−(0, ε)(X)]}^⊥` at `(0, ε)`. With the
   orthogonals of `A` and `B` taken at their own sites, `A ⊗ B ⊆ A ⅋ B`. With every orthogonal taken
   at both sites, it fails: `∅ ⊎ [+(0, ε)(X)]` lies in `A ⊗ B`, two copies of `[−(0, ε)(X)]` lie in
-  `A^⊥ ⊗ B^⊥`, and `+(0, ε)(X)` then has two partners. The linked pair `[−(0, ε)(X)] ⊎ [+(0, ε)(X)]`
+  `A^⊥ ⊗ B^⊥`, and `+(0, ε)(X)` then has two partners. The failure is the linear universe's
+  condition of at most one partner; finiteness of classes alone is not what fails. The linked pair `[−(0, ε)(X)] ⊎ [+(0, ε)(X)]`
   is shown linear by acyclicity (`P_acyclic`, `P_linear`).
 - **#295's two copies of `⊢ X⊥ ⅋ X`** (`twoPars_orthogonalFinClasses`): the assembled pair of
   `⊢ X⊥ ⅋ X, Y⊥ ⅋ Y` is `⊥^fin` counting classes, as both copies' stable pairs are, through

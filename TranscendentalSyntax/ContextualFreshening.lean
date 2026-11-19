@@ -59,9 +59,11 @@ behaviours, pre-tensor, tensor, par).
   are disjoint as ES2022 Def 5.16 asks of the tensor in Def 5.18's par, `A ⊗ B ⊆ A ⅋ B` in `𝒰_L`,
   for any base and any pre-behaviours. With every orthogonal taken in `𝒰_L` (`PreBehaviour.parIn`), a
   test of `B` at `L₂` is also a test of `A`, so two copies of it lie in `A^⊥ ⊗ B^⊥`; in the linear
-  universe this fails (`ContextualFresheningExamples.global_mix_fails`). This is the "crossed
-  interaction" of the printed proof, which ES2022's disjointness hypothesis on `A^⊥` and `B^⊥`
-  excludes.
+  universe this fails (`ContextualFresheningExamples.global_mix_fails`): a ray of a member of `B`
+  then has two partners. That comes from the linear universe's condition of at most one partner,
+  which ES2022's `⊥^fin` does not have; whether MIX with every orthogonal in `𝒰_L` holds counting
+  classes alone is not decided here. Reading Def 5.16's disjointness as asked of `A^⊥` and `B^⊥` in
+  Def 5.18's par excludes this case, and that reading is the local par.
 - **#295's assembled pair** (`ProofStructure.scopedEmbedding`, `ProofStructure.assembled_scoped`,
   `ProofStructure.assembled_orthogonalFinClasses_iff`,
   `ProofStructure.assembled_orthogonalOneClasses_iff`). The assembled stable test and vehicle are,
@@ -825,7 +827,8 @@ theorem tensorIn_subset_localParAt (hU : PreBehaviour.BaseUniverse selectStable 
 `b'` a test of `B` in `𝒰_L` located at `L₂` with `b' ⊎ b'` in `𝒰_L`, then `b'` is also a test of
 `A`, `b' ⊎ b'` lies in `A^⊥ ⊗ B^⊥`, and `(b' ⊎ b') ⊎ (∅ ⊎ b)` must lie in `𝒰_L`. Then `A^⊥` and
 `B^⊥` are not disjoint, as ES2022 Def 5.16 asks; in a linear universe a ray of `b` linked to `b'`
-has two partners there (`not_atMostOnePartner_twice`). -/
+has two partners there (`not_atMostOnePartner_twice`). The failure comes from the linear universe's
+condition of at most one partner, not from finiteness of classes. -/
 theorem mix_parIn_tests_twice
     (hA : ∀ Φ, A Φ → stableLocations.UniverseAt selectStable U L₁ Φ)
     (hB : ∀ Ψ, B Ψ → stableLocations.UniverseAt selectStable U L₂ Ψ)
