@@ -81,6 +81,7 @@ import Calibration.TestMembershipExamples
 import Calibration.ProofStructureTestUnionExamples
 import Calibration.ProofStructureAddressColourExamples
 import Calibration.StableLocationsExamples
+import Calibration.AssembledStablePairExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
