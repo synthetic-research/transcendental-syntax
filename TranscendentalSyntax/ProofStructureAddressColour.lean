@@ -25,6 +25,14 @@ apart.
   use. No other symbol is a colour, so they are the spare ones. The `c`-rays at the position `v`
   take `7 + 8v` (`positionColour`), and the address rays of the atom `v` take `11 + 8v`
   (`addressColour`); `selectAddress` selects them all.
+  - **A constraint for later use.** These colours come from the same pool as
+    `ProofStructurePerCut`'s, and `selectAddress` selects every cut colour, so the two encodings
+    must not be combined naively. They are also keyed by one structure's vertex numbers, not by
+    addresses stable across structures: two structures both use vertex `0`, and relabelling the
+    vertices changes the colours. So this is a recolouring of one structure's test and vehicle. A
+    semantic location shared across structures, contexts and cut steps, with freshness and
+    identification of sites, is not defined here; it is needed before these locations can carry an
+    interpretation (ES2022 Def 6.1).
 - **The address-coloured test and vehicle** (`ProofStructure.addressTest?`,
   `ProofStructure.addressVehicle?`): the same stars, with `−t.p_c(π·X)` for the atom `v` becoming
   `−t_v.p_c(π·X)`, `+t.p_c(π·X)` becoming `+t_v.p_c(π·X)`, `±c.p_w(g·X)` becoming
@@ -74,15 +82,17 @@ apart.
   Lemma 5.2 for tests (`ProofStructure.test_vehicle_entries_withCuts`), these are also the entries
   of executing the original test first (`ProofStructure.addressColoured_entries_eq_testFirst`).
 
-**With cuts, no colouring can work** (`Locations.not_locatedAt_of_dual`,
-`not_locatedAt_of_cutRay`). A cut star's ray `−c.p_u(X)` is linked to `+c.p_u(g·X)`
-(`dual_X_c`), and their colour-erased terms are not variants, whatever colours they carry. Dual
-rays at locations are at one location (#290's (a)), and rays at one location are variants (its
-(b)). So a constellation with such a link, recoloured in any way that keeps the link, is located
-for no system of locations. By hand, the union of a test and its vehicle has that link at each
-premise of a cut (`ProofStructure.union_dual_withCuts`), so the bridge is for cut-free structures
-only, and a structure with cuts would need another cut star, such as `[−c.p_u(g·X), −c.p_w(g·X)]`,
-which is not Def 4.27's.
+**With cuts, a conditional obstruction** (`Locations.not_locatedAt_of_dual`,
+`not_locatedAt_of_cutRay`, `not_locatedAt_of_cut`). If a constellation contains a dual pair
+`±f.p_u(X)` and `±g.p_u(g·X)`, it is located for no system of locations, whatever the colours `f`
+and `g`: their colour-erased terms are not variants, and dual rays at locations are at one location
+(#290's (a)) and variants there (its (b)). A cut star's ray `−c.p_u(X)` and the test's
+`+c.p_u(g·X)` are such a pair (`dual_X_c`). That the union of a test and its vehicle contains
+that pair at each premise of a cut is by hand, from `ProofStructure.union_dual_withCuts`, and is
+not instantiated in Lean here. So no recolouring that keeps that link, with its rays' arguments,
+is located; a change that drops the link is not ruled out, though it would not keep the
+interaction. The bridge is stated for cut-free structures, and a structure with cuts would need
+another cut star, such as `[−c.p_u(g·X), −c.p_w(g·X)]`, which is not Def 4.27's.
 
 Readings: sets of entries under `hMGU`, and counting classes. Scope: the library's ray-injective
 execution, for well-formed cut-free proof-structures whose test and vehicle are constructed. The
