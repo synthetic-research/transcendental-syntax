@@ -142,6 +142,7 @@ TranscendentalSyntax.ProofStructureTestUnionCuts	P	root
 TranscendentalSyntax.ProofStructureAddressColour	P	root
 TranscendentalSyntax.ProofStructureStableLocations	P	root
 TranscendentalSyntax.StableRelocation	P	root
+TranscendentalSyntax.AssembledStablePair	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -232,6 +233,7 @@ Calibration.TestMembershipExamples	C
 Calibration.ProofStructureTestUnionExamples	C
 Calibration.ProofStructureAddressColourExamples	C
 Calibration.StableLocationsExamples	C
+Calibration.AssembledStablePairExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C
