@@ -74,6 +74,7 @@ import Calibration.SharedRayCounterexample
 import Calibration.SpaceToSpacePair
 import Calibration.SplittingExamples
 import Calibration.StageTwoResidual
+import Calibration.StuckStarCounterexample
 import Calibration.TemplateSimpleCensus
 import Calibration.TestMembershipExamples
 import Calibration.ProofStructureTestUnionExamples
