@@ -2,12 +2,20 @@ import TranscendentalSyntax.CyclicCovers
 import TranscendentalSyntax.LocatedBehaviours
 
 /-!
-# A stuck star refutes Lemma 5.2 for `⊥^fin` on sets of entries
+# A stuck star refutes Lemma 5.2 for `⊥^fin` on the ray-injective reconstruction
 
 A calibration for #58 (C3, step 3b-i): the first obstacle of the design for step 3b, checked in
 Lean. The signature has four colours with no argument, `b`, `b′`, `c` and `e`, and every colour is
 selected, for the execution and for the orthogonality. No ray has a variable. The stars are
 `G = [+b, +b′]` and `K = [−c, +c, +c, +e]`, with `P = G + K`, and the test is `R = [−b, −b′, −e]`.
+
+**Which execution.** Everything below is about the library's execution, whose diagrams are
+ray-injective (ES2020 Def 18, thesis §49.16), as #194's and #278's counterexamples are. ES2022
+Def 2.16 asks less: the ray-linking graph must be simple, so one ray can be linked to two different
+rays, as `K`'s `−c` to both of its `+c`. The counting argument of `K_stuck` then fails, and the
+executions below have not been computed for that domain, where saturation also changes. So this
+refutes Lemmas 5.2 and 5.12 on the ray-injective reconstruction, not as ES2022 prints its diagrams;
+whether they fail there is open.
 
 - **`K` is stuck** (`K_stuck`, `class_no_K`). Where only copies of `K` have `c`-rays (`OnlyKHasC`),
   as in `P` and in `P ⊎ R`, no ray-injective saturated diagram has a vertex labelled `K`. The `n`
@@ -32,13 +40,13 @@ selected, for the execution and for the orthogonality. No ray has a variable. Th
 - **The printed premise holds.** No ray of `P` or `R` has a variable (`no_variable`), so Def 3.15's
   `P ⋒ R` is empty under every reading, as each asks for `X ∈ vars(r′)`. Def 3.15 is not formalised:
   that last step is a reading of it, not a theorem.
-- **So ES2022 Lemma 5.2 fails for `⊥^fin` on sets of entries** (`lemma5_2_fails`,
-  `not_seesExecution`): `P ⊥^fin R` holds, and `Ex(P) ⊥^fin R` does not. The earlier
-  counterexamples to Lemma 5.2 are for `⊥^1` on sets of entries (#194), and for `⊥^fin` and `⊥^1`
+- **So Lemma 5.2, on the ray-injective reconstruction, fails for `⊥^fin` on sets of entries**
+  (`lemma5_2_fails`, `not_seesExecution`): `P ⊥^fin R` holds, and `Ex(P) ⊥^fin R` does not. The
+  earlier counterexamples there are for `⊥^1` on sets of entries (#194), and for `⊥^fin` and `⊥^1`
   counting classes (#278).
 - **The same counting classes** (`lemma5_2_fails_classes`, `not_seesExecution_classes`), in the
   direction opposite to #278's, where `Φ ⊥^fin Φ′` fails and `Ex(Φ) ⊥^fin Φ′` holds.
-- **ES2022 Lemma 5.12 fails for `⊥^fin` on sets of entries** (`lemma5_12_fails`), and counting
+- **Lemma 5.12, on the reconstruction, fails for `⊥^fin` on sets of entries** (`lemma5_12_fails`), and counting
   classes (`lemma5_12_fails_classes`): the behaviour `{R}^⊥` contains `P` and not `Ex(P)`.
 
 A star that cannot saturate absorbs a divergence: `K` leaves `P ⊎ R` with no class, and executing
@@ -74,9 +82,9 @@ A star that cannot saturate absorbs a divergence: `K` leaves `P ⊎ R` with no c
 
 Scope: the library's ray-injective reconstruction (ES2020 Def 18) of ES2022's execution (Def 2.27),
 under `hMGU`, with ES2022's correctness (Def 2.23) and structural saturation (Def 2.19). Entries are
-stars up to α and reindexing, and classes are counted up to diagram isomorphism. ES2022 Def 2.16
-itself asks only for simple ray links, so that a ray could be linked more than once, as `K`'s `−c`
-to both of its `+c`: under that reading `K` might not be stuck, and nothing is claimed for it.
+stars up to α and reindexing, and classes are counted up to diagram isomorphism. Under ES2022
+Def 2.16's simple links the argument of `K_stuck` fails (above), and nothing is claimed for that
+domain.
 
 Not claimed: anything for `⊥^1` or `⊥^R`, where, by hand, this pair refutes nothing, as both sides
 fail. The pair does not say which universes give H2, which is the rest of #58's step 3b.
@@ -807,12 +815,12 @@ theorem not_orthogonalFin_G_R : ¬ OrthogonalFin hMGU S Gc R :=
 
 end Cycle
 
-/-! ## Lemma 5.2 and Lemma 5.12 fail -/
+/-! ## Lemma 5.2 and Lemma 5.12 fail on the reconstruction -/
 
 section Failures
 
 /-- **No ray of `P` or `R` has a variable.** Def 3.15's `P ⋒ R` collects variables `X ∈ vars(r′)`,
-for rays `r′` of `P ⊎ R`, so it is empty, on any reading of the definition: ES2022 Lemma 5.2's
+for rays `r′` of `P ⊎ R`, so it is empty, on any reading of the definition: Lemma 5.2's printed
 premise holds. Def 3.15 is not formalised, so that step is a reading of it, not a theorem. -/
 theorem no_variable :
     (∀ {i : Nat} (r : IndexedRay P i) (x : Nat), ¬ r.value.HasVar x) ∧
@@ -852,9 +860,9 @@ theorem not_orthogonalFinClasses_executed :
   obtain ⟨ε⟩ := execution_presentationEquivalent hMGU
   exact not_orthogonalFinClasses_G_R ((presentationInvariant_orthogonalFinClasses S ε R).mp h)
 
-/-- **ES2022 Lemma 5.2 fails for `⊥^fin`, on sets of entries**, with its premise holding on any
-reading (`no_variable`): `P ⊥^fin R` holds, as `Ex(P ⊎ R)` has no entry, and `Ex(P) ⊥^fin R` fails,
-as `Ex(Ex(P) ⊎ R)` has infinitely many. -/
+/-- **Lemma 5.2 fails for `⊥^fin`, on sets of entries, on the ray-injective reconstruction**, with
+its printed premise holding on any reading (`no_variable`): `P ⊥^fin R` holds, as `Ex(P ⊎ R)` has no entry, and `Ex(P) ⊥^fin R` fails,
+as `Ex(Ex(P) ⊎ R)` has infinitely many. Under ES2022 Def 2.16's simple links, not computed. -/
 theorem lemma5_2_fails :
     OrthogonalFin hMGU S P R ∧ ¬ OrthogonalFin hMGU S (rayInjectiveExecutionRaw hMGU P S) R :=
   ⟨orthogonalFin_P_R hMGU, not_orthogonalFin_executed hMGU⟩
@@ -882,8 +890,8 @@ theorem not_seesExecution_classes :
 def finBehaviour : PreBehaviour σ :=
   PreBehaviour.orthogonal (OrthogonalFin hMGU S) (fun Ψ => Ψ = R)
 
-/-- **ES2022 Lemma 5.12 fails for `⊥^fin`, on sets of entries**: `{R}^⊥` is a behaviour, and it
-contains `P` but not `Ex(P)`. -/
+/-- **Lemma 5.12 fails for `⊥^fin`, on sets of entries, on the ray-injective reconstruction**:
+`{R}^⊥` is a behaviour, and it contains `P` but not `Ex(P)`. -/
 theorem lemma5_12_fails :
     PreBehaviour.IsBehaviour (OrthogonalFin hMGU S) (finBehaviour hMGU) ∧
       finBehaviour hMGU P ∧ ¬ finBehaviour hMGU (rayInjectiveExecutionRaw hMGU P S) := by
