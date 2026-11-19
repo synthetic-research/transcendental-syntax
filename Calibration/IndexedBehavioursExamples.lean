@@ -12,7 +12,7 @@ relative to its own located universe, with `b′ = [−c₁(X), +c₃(X)]` and t
 - **The indexed type** (`indexedA`, `indexedB`): `A` and `B` as indexed behaviours.
 - **MIX and commutativity** (`mem_tensor`, `mem_par`, `mem_tensor_comm`): `∅ ⊎ b` lies in
   `A ⊗ B`, so in `A ⅋ B`, and in `B ⊗ A`, all at `L₁ ∪ L₂`.
-- **De Morgan, duality, involution and the units** (`deMorgan`, `neg_neg_one`), as equalities of
+- **De Morgan, duality, involution and the empty-site neutral object (not ES2022's `1` or `⊥`)** (`deMorgan`, `neg_neg_one`), as equalities of
   indexed behaviours.
 - **The printed par read in one universe differs** (`not_parIn`): `∅ ⊎ b` is not in
   `(A^⊥ ⊗ B^⊥)^⊥` with every orthogonal in `𝒰_{L₁ ∪ L₂}` (#298's `localParAt_not_parIn`).
@@ -67,7 +67,7 @@ theorem deMorgan : (indexedA.tensor indexedB apart).neg = indexedA.neg.par index
   ⟨IndexedBehaviour.neg_tensor hU indexedA indexedB apart,
     IndexedBehaviour.neg_par hU indexedA indexedB apart⟩
 
-/-- **Involution and the units** on `A`. -/
+/-- **Involution and the empty-site neutral object** (not ES2022's `1` or `⊥`) on `A`. -/
 theorem neg_neg_one : indexedA.neg.neg = indexedA ∧
     indexedA.tensor (IndexedBehaviour.one hU) (fun _ _ h => h) = indexedA ∧
     indexedA.par (IndexedBehaviour.one hU) (fun _ _ h => h) = indexedA :=

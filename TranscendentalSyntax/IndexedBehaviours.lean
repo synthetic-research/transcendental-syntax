@@ -29,8 +29,12 @@ relative to `𝒰_L` (ES2022 Def 5.11, with its pre-behaviours read as sets of c
 - **par** (`parAt`, `IndexedBehaviour.par`): #297's `localParAt` at `L₁ ∪ L₂`, which is
   `¬(¬A ⊗ ¬B)` with `¬A` at `L₁` and `¬B` at `L₂` (`parAt_eq`; Def 5.18's formula with the
   orthogonals placed so);
-- **units** (`unitAt`, `IndexedBehaviour.one`): `𝒰_∅`, the members of `U` with no ray of a site
-  colour. At no site every orthogonal is `𝒰_∅` (`negAt_none`), so `1 = ⊥`, as MIX asks.
+- **a self-dual neutral object at no site** (`unitAt`, `IndexedBehaviour.one`): `𝒰_∅`, the
+  members of `U` with no ray of a site colour. At no site every orthogonal is `𝒰_∅`
+  (`negAt_none`), so this reconstruction has one self-dual empty-site neutral object for both
+  connectives. It is not ES2022's `1 = {∅}` (Def 5.25) nor its `⊥ = 1^⊥` (Def 5.28): `𝒰_∅` can hold
+  nonempty constellations with uncoloured rays, and the source does not define its two units
+  equal, nor does MIX ask it. So the unit laws below are not Props 5.26 or 5.29.
 The bundled tensor and par take a proof that the sites are apart, the partial-tensor reading of
 Def 5.16; the unbundled operations are total, and each law below says which hypotheses it uses.
 Equalities are of sets of constellations.
@@ -52,10 +56,16 @@ the hypothesis of associativity below.
   does not see presentations.
 - **MIX** (`tensorAt_subset_parAt`): `A ⊗ B ⊆ A ⅋ B` for apart `L₁` and `L₂`, any pre-behaviours:
   #297's `tensorIn_subset_localParAt`, restated.
-- **Units** (`tensorAt_unitAt`, `parAt_unitAt`): `A ⊗ 1 = A` and `A ⅋ ⊥ = A` for a behaviour at
-  `L`. Adding a member of `𝒰_∅` adds no link.
-- **Associativity**, for behaviours at pairwise apart `L₁`, `L₂` and `L₃` (ES2022 Prop 5.17(2)), is
-  **proved under a hypothesis and otherwise open** (`tensorAt_assoc`, `parAt_assoc`). The inner
+- **The empty-site neutral object** (`tensorAt_unitAt`, `parAt_unitAt`): `A ⊗ 𝒰_∅ = A` and
+  `A ⅋ 𝒰_∅ = A` for a behaviour at `L`. Adding a member of `𝒰_∅` adds no link. Not the source's
+  units (above).
+- **Associativity** (ES2022 Prop 5.17(2)) is **proved under a hypothesis and otherwise open**
+  (`tensorAt_assoc`, `parAt_assoc`). The theorems assume `L₁, L₂` and `L₂, L₃` apart only; that
+  suffices for the unbundled, total expressions, but forming both outer bundled tensors also needs
+  `L₁, L₃` apart, which is not assumed. So this is not a theorem about all admissible triple
+  compositions, and the indexed connectives are not yet unconditionally associative: a monoidal
+  semantics needs `hAB`, `hBC` derived from an admissibility condition, or a counterexample, not
+  postulated. The inner
   tensor `B ⊗ C` is closed in `𝒰_{L₂ ∪ L₃}`, but the outer one is closed in `𝒰_{L₁ ∪ L₂ ∪ L₃}`,
   whose tests may have rays at `L₁` and so see `B ⊗ C` otherwise. Without hypotheses, both
   bracketings contain the closure of `A ⊙ B ⊙ C` taken at all three (`closure_subset_tensorAt_left`,
@@ -78,7 +88,10 @@ the hypothesis of associativity below.
   images of `L₁` and `L₂` differ by one relocation `σ` on those sites, so the tensors and pars of
   the two embeddings are related by #296's transport along `σ`, which keeps the common target
   sites; when the relocations agree on `L₁` and `L₂`, the relocated operands are equal
-(`SiteRelocation.relocate_congr`), and so are the results.
+(`SiteRelocation.relocate_congr`), and so are the results. This is relocation-qualified: the
+comparison is up to a relocation of the common target, for the same image sets only. It is not a
+general coherence theorem: different choices of target sites, rebracketing three or more scopes,
+and #295's full shift (which renames plain roots as well as sites) are open.
 
 **Source correspondence** (`parIn_subset_parAt`, `NegConfined`, `negAt_eq_of_confined`,
 `parIn_eq_localParAt_of_confined`, `confined_degenerate`). Read in one universe `𝒰_L`, ES2022
@@ -286,7 +299,8 @@ theorem universeAt_disjointUnion_unit {Φ u : RawConstellation signature}
   Locations.UniverseAt.mono (fun _ h => h.elim id False.elim)
     (Locations.UniverseAt.disjointUnion hU (fun _ _ h => h) hΦ hu)
 
-/-- **At no site, every orthogonal is `𝒰_∅`**: so `1 = ⊥ = 𝒰_∅`, as MIX asks. -/
+/-- **At no site, every orthogonal is `𝒰_∅`**: the empty-site neutral object is self-dual. It is
+not ES2022's `1 = {∅}` nor `⊥ = 1^⊥` (Defs 5.25, 5.28). -/
 theorem negAt_none {X : PreBehaviour signature} (hX : ∀ Φ, X Φ → unitAt U Φ) :
     negAt U (fun _ => False) X = unitAt U :=
   funext fun _ => propext ⟨And.left, fun hΦ => ⟨hΦ, fun x hx =>
@@ -404,8 +418,8 @@ theorem closure_subset_tensorAt_right (h₁₂ : Apart L₁ L₂) (hA : IsBehavi
     ⟨w, c, Locations.pretensor_subset_tensorIn_universeAt hU h₁₂ (fun _ => Or.inl)
       (fun _ => Or.inr) hA.subset hB.subset w hw, hc, e⟩)
 
-/-- **Associativity of the indexed tensor** (ES2022 Prop 5.17(2)), for behaviours at pairwise
-apart `L₁`, `L₂` and `L₃`, **when each inner tensor lies in the closure taken in the whole
+/-- **Associativity of the indexed tensor** (ES2022 Prop 5.17(2)), for behaviours at `L₁`, `L₂`
+and `L₃` with `L₁, L₂` and `L₂, L₃` apart (`L₁, L₃` apart is not assumed), **when each inner tensor lies in the closure taken in the whole
 `𝒰_{L₁ ∪ L₂ ∪ L₃}`** (`hAB`, `hBC`). The converse inclusion always holds on members of the inner
 universe (`biorthogonalIn_restrict`), so the hypotheses say that the inner tensor, taken at its own
 sites, is the part at those sites of the tensor taken at all three. Both sides are then the
@@ -491,7 +505,7 @@ def tensor (A B : IndexedBehaviour U) (_ : Apart A.sites B.sites) : IndexedBehav
 def par (A B : IndexedBehaviour U) (_ : Apart A.sites B.sites) : IndexedBehaviour U :=
   ⟨sitesUnion A.sites B.sites, parAt U A.sites B.sites A.carrier B.carrier, isBehaviourAt_parAt⟩
 
-/-- **The unit `1 = ⊥`**, `𝒰_∅` at no site. -/
+/-- **The empty-site neutral object** `𝒰_∅`, self-dual; not ES2022's `1` or `⊥`. -/
 def one (hU : PreBehaviour.BaseUniverse selectStable U) : IndexedBehaviour U :=
   ⟨fun _ => False, unitAt U, isBehaviourAt_unitAt hU⟩
 
