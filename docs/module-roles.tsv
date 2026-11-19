@@ -146,6 +146,7 @@ TranscendentalSyntax.AssembledStablePair	P	root
 TranscendentalSyntax.ExecutionFullHeadRenaming	P	root
 TranscendentalSyntax.RelocationNaturality	P	root
 TranscendentalSyntax.ContextualFreshening	P	root
+TranscendentalSyntax.IndexedBehaviours	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -240,6 +241,7 @@ Calibration.AssembledStablePairExamples	C
 Calibration.RelocationNaturalityExamples	C
 Calibration.ContextualFresheningExamples	C
 Calibration.ParDisjointnessExamples	C
+Calibration.IndexedBehavioursExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C

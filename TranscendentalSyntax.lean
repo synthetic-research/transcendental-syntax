@@ -117,6 +117,7 @@ import TranscendentalSyntax.AssembledStablePair
 import TranscendentalSyntax.ExecutionFullHeadRenaming
 import TranscendentalSyntax.RelocationNaturality
 import TranscendentalSyntax.ContextualFreshening
+import TranscendentalSyntax.IndexedBehaviours
 import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
 import TranscendentalSyntax.StellarCorrectnessMix
