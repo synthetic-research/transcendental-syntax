@@ -59,7 +59,7 @@ and links (`SiteRelocation.dual_ray_iff`) and sends `[+s(X)]` to `[+ρ(s)(X)]`, 
 actual `RawConstellation` structure (selected rays in one or several stars, unselected rays,
 saturation and acyclicity), and is not a library theorem. Only the sufficiency for `P` and the
 failures above are in Lean; the general sufficiency needs that joining two linear constellations through one star with one
-ray in each keeps them acyclic, which this library does not state.
+ray in each keeps them acyclic, which `AtomSeparation`'s `linearBase_glued` (#304) now states.
 
 Scope: the linear base, counting classes, on the library's ray-injective execution, which ES2022
 Def 2.16 does not ask for; the readings named in `AxiomRealisation` (connector adequacy by tests,
