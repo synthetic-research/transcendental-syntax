@@ -47,8 +47,17 @@ source colours a test per site, or shifts a sequent's roots.
   test of the juxtaposed structure is, up to equivalence of presentations, `p`'s stable test beside
   `q`'s fully shifted by `k`; its stable vehicle is `p`'s beside `q`'s fully shifted. The stars are
   the same, star for star; only their order differs (`ProofStructure.perm_sides`). This is the
-  correspondence to the stable pair of the actual concatenated sequent `⊢ Γ, Δ` of a MIX, roots
-  `q_(i, ε)` and `q_(k + j, ε)` included.
+  correspondence to the stable pair of the juxtaposed structure, roots `q_(i, ε)` and
+  `q_(k + j, ε)` included: the structural encoding expected for the concatenated sequent `⊢ Γ, Δ`
+  of a MIX. `juxtapose` carries no formulas, so this is not a sequent-level result: no typing of
+  the juxtaposed structure is built from typings of the two sides, and it is not related to Def
+  5.4's tests of `⊢ Γ, Δ` or to formula interpretations.
+- **Not semantic MIX, nor coherence.** The linear pair and `𝒰_L` results below are membership in a
+  linear located universe, not in a formula's behaviour: Thm 6.7's MIX case also needs a basis's
+  formula-indexed sites, disjointness across all admissible elements and tests (not only these
+  stable unions), and `A ⊗ B ⊆ A ⅋ B`. `assembled_entries` gives the entries of either side, not
+  one star with all roots. The compatibility of shifts by `k` and `l` with one by `k + l`, the
+  associativity of juxtaposition, and naturality under permuting conclusions are not treated.
 - **What then follows** (`ProofStructure.sides_noLinkAcross`,
   `ProofStructure.assembled_linearPair`, `ProofStructure.assembled_linearAt`,
   `ProofStructure.sides_executionRaw`, `ProofStructure.assembled_entries`). The two sides have no
