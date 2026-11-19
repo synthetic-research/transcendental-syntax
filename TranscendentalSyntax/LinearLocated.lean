@@ -9,12 +9,14 @@ import TranscendentalSyntax.PartialExecutionTrees
 Step 3b-ii of #58's plan for C3. This is a further restriction (#58's evidence label 6) of #290's
 located universes, which are themselves a reading of ES2022 §6, not printed in the sources: each ray
 has at most one partner, and there are finitely many classes. By hand, this is the shape of
-geometry-of-interaction models of MLL, with `⊥^fin` as acyclicity: the links are a partial
-involution on the rays. That comparison is motivation, not a theorem.
+geometry-of-interaction models of MLL, with `⊥^fin` as acyclicity, within the fragment where a
+union is itself located and has at most one partner per ray: the links are a partial involution on
+the rays. That comparison is motivation, not a theorem.
 
 - **At most one partner** (`RawConstellation.AtMostOnePartner`): a ray is dual to at most one ray,
-  as one occurrence and one position. This is thesis §62.9's determinism and ES2022 Def 3.9's
-  monovalence, read on ray occurrences. #202's unique partners give it
+  as one occurrence and one position. It is a restriction stronger than ES2022 Def 3.9's
+  monovalence, which is phrased by ambivalence in the ray-linking graph, and than thesis §62.9's
+  determinism: a reading of them on ray occurrences, not those definitions. #202's unique partners give it
   (`RawConstellation.UniquePartners.atMostOnePartner`). It does not depend on the presentation
   (`RawConstellation.AtMostOnePartner.of_presentationEquiv`), and unions with no link across keep it
   (`RawConstellation.AtMostOnePartner.disjointUnion`).
@@ -106,7 +108,7 @@ variable {Φ Φ' X Y : RawConstellation σ} {S B : Bool → Nat → Prop}
 occurrence and one position. Duality is symmetric (`Dual.symm`), so this holds in either order. It
 is #202's `RawConstellation.UniquePartners` without asking that a partner exist: thesis §62.9's
 determinism, no ray of degree above one (§49.14), and ES2022 Def 3.9's monovalence, read on ray
-occurrences. -/
+occurrences: a stronger restriction, not those definitions. -/
 def RawConstellation.AtMostOnePartner (Φ : RawConstellation σ) (S : Bool → Nat → Prop) : Prop :=
   ∀ {i j j' : Nat} (r : IndexedRay Φ i) (s : IndexedRay Φ j) (s' : IndexedRay Φ j'),
     Dual S r.value s.value → Dual S r.value s'.value → j = j' ∧ s.index.val = s'.index.val
