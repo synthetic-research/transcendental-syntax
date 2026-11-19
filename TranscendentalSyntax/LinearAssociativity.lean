@@ -32,8 +32,14 @@ finitely many correct saturated classes, the counting-classes reading. In it:
 acyclicity (`RawConstellation.AtMostOnePartner.finiteClasses_iff_dependencyAcyclic`). A link of a
 test `τ ∈ 𝒰_L` at a site outside `M` joins two distinct stars, as `τ` is acyclic, and its two rays
 are each other's only partners in `Φ ⊎ τ` for every `Φ ∈ 𝒰_M`, which has no ray at that site. The
-two stars are merged, with the two linked rays erased (`RawStar.mergeErasing`,
-`RawConstellation.replaceTwo`, `MergeSetup`). This keeps at most one partner both ways
+two stars are merged, with the two linked rays "erased" (`RawStar.mergeErasing`,
+`RawConstellation.replaceTwo`, `MergeSetup`). Erasing does not delete ray positions: it keeps them
+and puts an erasing term with no selected colour (`Term.var 0` in use) in place of both rays, so the
+selected-link relation, and with it at most one partner, acyclicity and finiteness of classes, is
+unchanged. The replacement is equivalent as a test against every member of `𝒰_M` under this base's
+predicate, counting classes; it is not the same execution object, and preservation of execution
+entries, free-ray payloads, substitutions or roots, naturality under scoped embeddings, and
+root-sensitive observations are not claimed. This keeps at most one partner both ways
 (`MergeSetup.atMostOnePartner_merge`, `MergeSetup.atMostOnePartner_of_merge`), and acyclicity both
 ways: a closed walk of the merged constellation lifts, with the link inserted where it crosses the
 merged star (`MergeSetup.walk_lift`, `MergeSetup.dependencyAcyclic_merge`), and a closed walk of
@@ -42,7 +48,8 @@ merged star (`MergeSetup.walk_lift`, `MergeSetup.dependencyAcyclic_merge`), and 
 (`MergeSetup.linearConstellations_iff`), for `τ` and for each `Φ ⊎ τ`
 (`RawConstellation.disjointUnion_replaceTwo`). Each merge removes an occurrence
 (`RawConstellation.occCount_replaceTwo_lt`). When no link outside `M` is left, the rays there have
-no partner and are erased (`eraseForeign`, `linkedRefs_iff_of_erase`,
+no partner and are erased, again by turning them into unselected variable rays rather than
+deleting them (`eraseForeign`, `linkedRefs_iff_of_erase`,
 `linearConstellations_iff_of_linked`). By induction, the result is at `M` and meets every member of
 `𝒰_M` as `τ` does (`eliminatesTo`). The references used throughout (`RawConstellation.rayRef`,
 `DependencyDart.tailRef`, `RawConstellation.LinkedRefs`) read rays, traversals and links by star
