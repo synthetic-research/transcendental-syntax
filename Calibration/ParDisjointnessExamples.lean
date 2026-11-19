@@ -1,4 +1,5 @@
-import Calibration.ContextualFresheningExamples
+import Calibration.RelocationNaturalityExamples
+import TranscendentalSyntax.ContextualFreshening
 
 /-!
 # The global par against disjointness
