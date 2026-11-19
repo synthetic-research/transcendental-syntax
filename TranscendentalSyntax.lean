@@ -120,6 +120,7 @@ import TranscendentalSyntax.ContextualFreshening
 import TranscendentalSyntax.IndexedBehaviours
 import TranscendentalSyntax.IndexedAssociativity
 import TranscendentalSyntax.LinearAssociativity
+import TranscendentalSyntax.LocatedBasis
 import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
 import TranscendentalSyntax.StellarCorrectnessMix
