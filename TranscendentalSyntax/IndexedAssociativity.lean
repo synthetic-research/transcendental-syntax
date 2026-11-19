@@ -12,7 +12,10 @@ which ES2022 Def 2.16 does not ask for; it is not the sources' semantics.
 `σ` of `𝒰_M` that every member `Φ` of `𝒰_M` meets as it meets `τ`, `U (Φ ⊎ τ) ↔ U (Φ ⊎ σ)`. It is
 a property of the base `U` and of the two sets of sites alone, not of behaviours: the rays of a
 test at sites outside `M` can be compiled away against what lives at `M`. `ForeignSitesEliminable`
-asks it for every pair `M ⊆ L`. It holds for `L = M` (`sitesEliminable_refl`).
+asks it for every pair `M ⊆ L`. It holds for `L = M` (`sitesEliminable_refl`). It is a sufficient
+condition, stronger than associativity needs (which is `hAB` and `hBC` for the specific pre-tensors),
+with no instance proved for the bases the library uses; it is not proposed as an invariant of the
+actual semantics.
 
 **Results, for any base** (`PreBehaviour.BaseUniverse`):
 - **Closures extend** (`biorthogonalIn_extend`): under `SitesEliminable U M L`, the closure of any
@@ -32,14 +35,19 @@ asks it for every pair `M ⊆ L`. It holds for `L = M` (`sitesEliminable_refl`).
   `tensorAt` (`globalTensorAt_subset_tensorAt`), and equals it when `L₁ ∪ L₂` is eliminable from
   `⊤` (`tensorAt_eq_globalTensorAt`). It is a candidate construction, not adopted: it need not be a
   behaviour relative to `𝒰_{L₁ ∪ L₂}`, and a negation that keeps it closed would be taken in `𝒰_⊤`,
-  which brings back #298's crossed tests, against which the global par fails MIX
-  (`ParDisjointnessExamples.mix_fails_classes`). Both constructions agree exactly where foreign
-  sites are eliminable, so the condition, not the choice of construction, is the open point.
-- **The units at no site** (`oneAt_none`, `bottomAt_none`): read at no site, in `𝒰_∅`, Def 5.25's
-  `1 = {∅}^⊥⊥` and Def 5.28's `⊥ = 1^⊥` are both `unitAt U = 𝒰_∅` (`negAt_none`). ES2022 reads
-  them in `⊥^R`, where it shows `1 = {∅}`; here `𝒰_∅` can have nonempty members
-  (`IndexedAssociativityExamples.unitAt_ne_one`, counting classes), so the source's two units, read
-  at no site, collapse into this module's neutral object, which is not `{∅}`.
+  which plausibly brings back #298's crossed tests, against which the global par fails MIX
+  (`ParDisjointnessExamples.mix_fails_classes`). That is a motivated obstruction, not a theorem
+  ruling out every fixed-pole, context-indexed interpretation: it is kept as a comparison, not a
+  replacement architecture or a no-go result. Both constructions agree where foreign sites are
+  eliminable.
+- **A unit-correspondence gap** (`oneAt_none`, `bottomAt_none`). ES2022 Def 5.25 defines
+  `1 := {∅}`, the singleton (Prop 5.24 says it is a behaviour), and Def 5.28 defines `⊥ := 1^⊥`.
+  If one tries to reconstruct the singleton unit by its biorthogonal closure in the new empty-site
+  universe `𝒰_∅`, the result is `unitAt U = 𝒰_∅` (`negAt_none`), and its local negation is `𝒰_∅`
+  too. `𝒰_∅` can have nonempty members (`IndexedAssociativityExamples.unitAt_ne_one`, counting
+  classes), so it is not `{∅}` in general, and both local units collapse. This shows a gap in source
+  correspondence, not a source identity: these are not Defs 5.25 and 5.28 as printed, nor ES2022's
+  separate claim about the units in the `⊥^R` setting.
 
 **Status of the condition.** It is not a consequence of the axioms of a base:
 `IndexedAssociativityExamples` (`Calibration`) gives a base, for the stable sites, in which `hAB`
@@ -155,8 +163,9 @@ theorem parAt_assoc' (h₁₂ : Apart L₁ L₂) (h₂₃ : Apart L₂ L₃)
 
 /-! ### The units at no site -/
 
-/-- **Def 5.25's `1 = {∅}^⊥⊥`, read at no site, is `𝒰_∅`**: at no site every orthogonal is `𝒰_∅`
-(`negAt_none`). -/
+/-- **The biorthogonal closure of `{∅}` in the empty-site universe is `𝒰_∅`**: at no site every
+orthogonal is `𝒰_∅` (`negAt_none`). ES2022 Def 5.25 defines `1 := {∅}` itself, so this is an
+attempted reconstruction of the source unit, and shows a gap, not a source identity. -/
 theorem oneAt_none :
     negAt U (fun _ => False) (negAt U (fun _ => False) fun Ψ => Ψ = emptyConstellation signature) =
       unitAt U := by
@@ -165,7 +174,8 @@ theorem oneAt_none :
   rw [negAt_none hU (X := fun Ψ => Ψ = emptyConstellation signature) fun _ e => e ▸ h0]
   exact negAt_none hU fun _ h => h
 
-/-- **And Def 5.28's `⊥ = 1^⊥`, read at no site, is `𝒰_∅` too.** -/
+/-- **And its local negation is `𝒰_∅` too**, so the reconstructed counterparts of Def 5.25's `1`
+and Def 5.28's `⊥ = 1^⊥` collapse. -/
 theorem bottomAt_none :
     negAt U (fun _ => False)
         (negAt U (fun _ => False) (negAt U (fun _ => False)

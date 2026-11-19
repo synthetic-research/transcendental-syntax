@@ -29,8 +29,9 @@ It does not. In the stable sites, with three single sites `K₁ = {c₁}`, `K₂
 - **Foreign sites are not eliminable** (`not_sitesEliminable`, `not_foreignSitesEliminable`):
   `IndexedAssociativity.tensorAt_subset_closure` would give `hAB`.
 - **The neutral object at no site is not `{∅}`** (`unitAt_ne_one`), counting classes: the one
-  star `[X]`, with an uncoloured ray, lies in `𝒰_∅`. So reading ES2022 Def 5.25's
-  `1 = {∅}^⊥⊥` at no site (`IndexedAssociativity.oneAt_none`) does not give `{∅}`.
+  star `[X]`, with an uncoloured ray, lies in `𝒰_∅`. ES2022 Def 5.25 defines `1 := {∅}`; trying to
+  reconstruct it as the biorthogonal closure of `{∅}` in the empty-site universe
+  (`IndexedAssociativity.oneAt_none`) does not give `{∅}`: a source-correspondence gap.
 
 **What is not claimed.** `V` is not a base the library uses: it is not the normalising
 constellations, counting classes or on sets of entries, and whether `hAB` holds for those is
