@@ -84,6 +84,7 @@ import Calibration.StableLocationsExamples
 import Calibration.AssembledStablePairExamples
 import Calibration.RelocationNaturalityExamples
 import Calibration.ContextualFresheningExamples
+import Calibration.ParDisjointnessExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
