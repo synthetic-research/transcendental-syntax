@@ -22,7 +22,8 @@ reading of the axiom case.
   use of the fact that `P` ignores the atom index.
 
 **What is not claimed.** That a basis in another base, or over other locations whose patterns carry
-atom-specific terms, cannot separate atoms. Whether `posBasis`'s axiom success involves a selected
+atom-specific terms, cannot separate atoms; nor that atomic denotations coincide (the no-go is
+about membership of the fixed vehicle `ξ`). Whether `posBasis`'s axiom success involves a selected
 link is answered by #303 (none: `AxiomRealisationExamples.Signed`); with no separating basis in this
 base, the question of a separating basis with real links does not arise here.
 -/

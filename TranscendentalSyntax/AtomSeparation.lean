@@ -8,7 +8,9 @@ The gate that #303's review (section 1) set for #58's C3 programme: is there a l
 `ξ = [+s₀(X), +s₁(X)]` (`axiomVehicle`, #303) for every `i`, and rejects the mismatched
 `⊢ Xᵢ, Xⱼ^⊥` for some `i ≠ j`? #303's `posBasis` accepts every mismatched axiom
 (`AxiomRealisationExamples.posBasis_mismatched`), because it ignores the atom index. This module
-shows that **no located basis of the linear base does better**. It is a reconstruction (#58's
+shows that **no located basis of the linear base does better, by this criterion**: membership of
+the one fixed, atom-blind vehicle `ξ` in two-formula sequents at two fixed sites. Other objects may
+still tell different atomic behaviours apart; no equality `Ω i w = Ω j w` is proved. It is a reconstruction (#58's
 evidence label 6), on the library's ray-injective execution, which ES2022 Def 2.16 does not ask
 for, at the stable sites (`stableLocations`, `selectStable`), in #292's linear base (`linearBase`:
 finite support, at most one partner for each ray, finitely many correct saturated classes, the
@@ -17,9 +19,14 @@ sources' semantics, and not an instance or a refutation of a printed result.
 
 **The result** (`LocatedBasis.not_separates`, `not_exists_separatingBasis`). For every located
 basis `Ω` of the linear base and all `i`, `j`: if `ξ` lies in `⟦⊢ Xᵢ, Xᵢ^⊥⟧` and in
-`⟦⊢ Xⱼ, Xⱼ^⊥⟧`, it lies in `⟦⊢ Xᵢ, Xⱼ^⊥⟧` (`LocatedBasis.axiomVehicle_mem_mismatched`). No
-hypothesis on the shape of `Ω` is made: not the relocation condition, not a description of its
-behaviours by numbers of rays, not invariance under renaming atoms. The mismatched sequent is the
+`⟦⊢ Xⱼ, Xⱼ^⊥⟧`, it lies in `⟦⊢ Xᵢ, Xⱼ^⊥⟧` (`LocatedBasis.axiomVehicle_mem_mismatched`). The
+argument does not use `LocatedBasis`'s adapter field (relocation), equality of the per-atom
+behaviours, a description of them by numbers of rays, or invariance under renaming atoms. A
+`LocatedBasis` still assumes relocation; a statement for arbitrary families of local behaviours,
+without that structure, is not made here. The no-go is for the combination of this pole, stable
+sites with variable-only payloads, the atom-independent connector `ξ`, and the local par: not for
+atomic discrimination in every semantics of linear logic, and not a refutation of ES2022 Def 6.1 or
+Thm 6.11. The mismatched sequent is the
 par of `Ω i (0, [])` and the negation of `Ω j (1, [])` (`LocatedBasis.sequent_atoms`), and `ξ`
 lies in it exactly when the two are connector-adequate (`LocatedBasis.axiomVehicle_mem_atoms_iff`,
 both directions, through #303's `mem_parAt_iff`).
@@ -54,9 +61,11 @@ see payloads (`Locations.At.dual_of_opposite`). The library's duality does see t
 for a unifier, and `AtomSeparationExamples` (`Calibration`) checks that `+s(l)` and `−s(r)` are
 not linked, while `+s(l)` and `−s(l)` are. The variable `X` shared by the vehicle's two rays is not
 seen either: linearity is read on links between rays (at most one partner, acyclicity of the
-dependency graph), not on the unifications across a star. So in this base atoms are separated
-neither by behaviours nor by payloads: they could be separated only by changing the base, the
-locations, or the axiom's reading.
+dependency graph), not on the unifications across a star. So in this base no basis can enforce
+matching of atom indices through membership of the fixed vehicle `ξ`, whatever its behaviours and
+with payloads excluded by the locations: breaking the factorisation would need a pole that observes
+a coupled constraint, a connector carrying a relevant typed or unification relation, or locations
+and adapters that keep the source's atom and formula information.
 
 **By hand, not in Lean.**
 - With #303's by-hand criterion (adequacy is `[+s₀(X)] ∈ Ω₀` and `[+s₁(X)] ∈ Ω₁^⊥`), the result
@@ -66,7 +75,13 @@ locations, or the axiom's reading.
   indices, so it does not separate atoms in this reading. Thm 6.11's proof excludes "wrong
   linking" through Lemma 6.8's switching tests, which test acyclicity and do not see atom names.
   So, in this reconstruction, a mismatched binary star in `⟦⊢ Xᵢ, Xⱼ^⊥⟧` is excluded neither by the
-  basis nor, as far as this reading goes, by the tests.
+  basis nor, as far as this reading goes, by the tests. What Lemma 6.8's "wrong linking" argument
+  can reject at a purely atomic sequent (Def 5.4's tests omit atomic translations) is not checked.
+- Three levels stay distinct: `ξ ∈ ⟦⊢ Xᵢ, Xⱼ^⊥⟧` (proved here under the adequacy hypotheses);
+  `ξ` proof-like for the mismatched sequent under a precise translation of Def 6.9 (plausible, as
+  it links the two addressed leaves, not proved); and no well-typed MLL proof-net with those two
+  atom labels (the usual axiom rule; ES2022's Def 4.5 labels vertices by arbitrary formulas, so
+  its proof-structures need a careful comparison). No consequence for completeness is drawn.
 
 **What is not claimed.** Nothing about the normalising bases, about sets of entries, about
 `⊥^1` or `⊥^R`, about an execution reading of Def 6.1 (thesis §70.9's `Ex`), or about other
@@ -435,8 +450,9 @@ theorem LocatedBasis.axiomVehicle_mem_mismatched (Ω : LocatedBasis linearBase) 
   rw [Ω.sites_eq] at hB hA' hB'
   exact hi.mix hB hA' hB' hj
 
-/-- **No located basis of the linear base separates atoms**: if the vehicle realises every atom's
-axiom, it realises every mismatched one. -/
+/-- **No located basis of the linear base separates atoms by the vehicle**: if the fixed vehicle
+`ξ` realises every atom's axiom, it realises every mismatched one. Not an equality of atomic
+denotations. -/
 theorem LocatedBasis.not_separates (Ω : LocatedBasis linearBase)
     (h : ∀ i, (Ω.sequent [.atom i, .negAtom i]).carrier axiomVehicle) (i j : Nat) :
     (Ω.sequent [.atom i, .negAtom j]).carrier axiomVehicle :=
