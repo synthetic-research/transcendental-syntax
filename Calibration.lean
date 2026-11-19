@@ -91,6 +91,7 @@ import Calibration.LocatedBasisExamples
 import Calibration.AxiomRealisationExamples
 import Calibration.AtomSeparationExamples
 import Calibration.EtaExpansionExamples
+import Calibration.LeafAdequacyExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples

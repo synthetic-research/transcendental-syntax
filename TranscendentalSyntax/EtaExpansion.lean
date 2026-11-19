@@ -62,12 +62,13 @@ for all types from the basis alone. `LeafAdequate` asks link adequacy separately
 leaf addresses. What #303 relates to the axiom is `ConnectorAdequate` at the root pair `(0, ε)`,
 `(1, ε)`, and #302's adapter gives a relocation of one atomic behaviour between two addresses;
 neither is shown here to transfer the two-sided interaction to a joint relocation of the pair. So
-"root atomic adequacy plus the basis axioms implies `LeafAdequate`" is **not derived** (open: a
-two-port equivariance of `LinkAdequate` under relocation, or the minimal coherence hypothesis that
-gives it). `leafAdequate_of_uniform` assumes adequacy at every pair of addresses, which is stronger
-than #302–#303 give; `posBasis` meets it only because nothing in it interacts. Nor is `etaVehicle A`
-proved to be the stable vehicle of a well-typed η-expanded proof-structure for every `A` (by hand,
-below; Lean for `X₀ ⊗ X₁`).
+"root atomic adequacy plus the basis axioms implies `LeafAdequate`" is **not derived here**; it is
+derived in `LeafAdequacy` (#306), by equivariance of `LinkAdequate` under one joint relocation,
+which makes this result unconditional relative to the atomic axioms. `leafAdequate_of_uniform`
+assumes adequacy at every pair of addresses, which is stronger than #302–#303 give;
+`posBasis` meets it only because nothing in it interacts. Nor is `etaVehicle A` proved to be the
+stable vehicle of a well-typed η-expanded proof-structure for every `A` (by hand, below; Lean for
+`X₀ ⊗ X₁`).
 
 **Typed links, not discrimination** (`LocatedBasis.etaVehicle_mem_mismatched`). The induction does
 not look at atom indices: for `A` and `B` of the same shape with pairwise adequate leaves, `ξ_A`
@@ -75,7 +76,7 @@ lies in `⟦⊢ A, B^⊥⟧`, whatever the atoms of `B`. This is #304's no-go li
 under the pairwise hypothesis: the result says the interpretation keeps correctly typed identity
 links, and the typing is the syntax's, as #58's decision has it. #304's `ConnectorAdequate.mix`,
 which derives pairwise from atomwise adequacy, is stated at the root sites only; its analogue at
-leaf addresses is not proved here.
+leaf addresses is not proved here (it is in `LeafAdequacy`, #306).
 
 **By hand and in Lean.** In Lean: everything named above, and in `EtaExpansionExamples` the stable
 vehicle of `X₀ ⊗ X₁` and a basis, #303's `posBasis`, adequate at every pair of addresses, so
@@ -421,7 +422,7 @@ theorem sequent_pair (A B : Formula) :
 
 /-- **η-expansion over a located basis**: if every identity link of `A`'s η-expansion is adequate,
 the η-expanded vehicle `ξ_A` lies in `⟦⊢ A, A^⊥⟧`. Conditional on leafwise adequacy, which is not
-derived from root adequacy and the basis axioms. -/
+derived here from root adequacy and the basis axioms (`LeafAdequacy` derives it, #306). -/
 theorem etaVehicle_mem (A : Formula) (h : Ω.LeafAdequate A A (0, []) (1, [])) :
     (Ω.sequent [A, A.dual]).carrier (etaVehicle A (0, []) (1, [])) := by
   rw [Ω.sequent_pair]
