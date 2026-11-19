@@ -64,6 +64,19 @@ behaviours, pre-tensor, tensor, par).
   which ES2022's `⊥^fin` does not have; whether MIX with every orthogonal in `𝒰_L` holds counting
   classes alone is not decided here. Reading Def 5.16's disjointness as asked of `A^⊥` and `B^⊥` in
   Def 5.18's par excludes this case, and that reading is the local par.
+  - **`localParAt` is a different connective from `PreBehaviour.parIn`**, not a reformulation:
+    each negation is taken in its own local universe before they are combined in `𝒰_L`, and
+    `global_mix_fails` shows that the difference matters. So this MIX law does not prove Thm 6.7's
+    MIX case. A semantic choice is open: either show that the formula interpretation uses local
+    negations and that the source par agrees with `localParAt` on the intended disjoint behaviours,
+    or treat `localParAt` as an alternative, site-indexed connective and establish its laws
+    (involution, De Morgan, duality, associativity, invariance under the choice of embeddings)
+    before using it for soundness.
+  - `tensorIn_subset_localParAt` holds for any pre-behaviours, but local orthogonals of sets with
+    members outside `𝒰_{L₁}` or `𝒰_{L₂}` can be weak or empty, so without local support it is not
+    evidence that the connective interprets arbitrary formula behaviours adequately.
+  - `global_mix_fails` is a counterexample to this library's globally relativised par in the linear
+    universe, not to ES2022 Thm 6.7, whose domain and disjointness differ.
 - **#295's assembled pair** (`ProofStructure.scopedEmbedding`, `ProofStructure.assembled_scoped`,
   `ProofStructure.assembled_orthogonalFinClasses_iff`,
   `ProofStructure.assembled_orthogonalOneClasses_iff`). The assembled stable test and vehicle are,
@@ -84,7 +97,12 @@ constellations with no variable ray).
 Readings: counting classes, and sets of entries under `hMGU`. Scope: the library's ray-injective
 execution, which ES2022 Def 2.16 does not ask for, so none of this is an instance of a printed
 result; ES2022 Def 5.14's disjointness is read as #285's no link across, which located
-constellations at apart sites have. `ContextualFresheningExamples` (`Calibration`) makes two
+constellations at apart sites have. That is a sufficient separation, not ES2022's condition: Def 5.14
+asks for empty shared-variable sets (Def 3.15, by access paths), and no bridge between the two is
+proved here. Not treated either: coherence of scoped embeddings for more than two scopes
+(reassociation, swap, repeated shifts and the transport of roots), and the converse membership in
+the linear universe, which a splitting of linear constellations (finite support, at most one
+partner and finite classes on each side) may give. `ContextualFresheningExamples` (`Calibration`) makes two
 copies of one local site space fresh.
 -/
 
@@ -805,7 +823,8 @@ computed in `𝒰_L`, for any pre-behaviours `A` and `B` and any base. ES2022 Th
 reduces to it. For `a ∈ A`, `b ∈ B`, `a' ∈ A^⊥` and `b' ∈ B^⊥`, `a ⊎ a'` lies in `𝒰_{L₁}` and
 `b ⊎ b'` in `𝒰_{L₂}`, with no link across, so `(a ⊎ b) ⊎ (a' ⊎ b')` lies in `𝒰_L`: the pre-tensor
 of the orthogonals is orthogonal to that of `A` and `B`, and the closures follow. The "crossed
-interaction" the printed proof rules out cannot arise: a test of `A` is located at `L₁`. -/
+interaction" the printed proof rules out cannot arise: a test of `A` is located at `L₁`. This is for
+the local par, a different connective from `PreBehaviour.parIn`: it is not the source's MIX case. -/
 theorem tensorIn_subset_localParAt (hU : PreBehaviour.BaseUniverse selectStable U)
     (hL : ∀ ℓ, L₁ ℓ → ¬ L₂ ℓ) (h₁ : ∀ ℓ, L₁ ℓ → L ℓ) (h₂ : ∀ ℓ, L₂ ℓ → L ℓ)
     (Θ : RawConstellation signature)
