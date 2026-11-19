@@ -27,7 +27,10 @@ with an execution, `Ex(Ω(A, i, t) + [+A(t), +B(u)]) = Ω(B, j, u)`.
   occurrence" is the atom's index) and `w = (k, π)` a sequent address (`SequentVertex`): the index
   `k` of the conclusion and the route `π` to the atom. The source's first argument, the
   conclusion formula `C`, is replaced by the conclusion's index `k`; two equal conclusions, which
-  the printed indexing does not tell apart, get distinct sites.
+  the printed indexing does not tell apart, get distinct sites. This is a deliberately restricted
+  family of located bases, not a representation of arbitrary source bases, whose values may depend
+  on the conclusion formula itself; nor is the address abstraction (`l·t`, the heads `p_C(…)`) shown
+  to agree with the ray and term encoding of an assembled proof structure.
 - **Location** (`LocatedBasis.sites_eq`): `Ω i w` is an indexed behaviour (#299) of the base,
   located at the one address site of `w` (`addressSite`), the atom's site set.
 - **The adapter condition** (`LocatedBasis.adapter`): for one atom index `i`, the behaviour at
@@ -54,8 +57,17 @@ equality being of sets. It is not shown for ES2022's unrestricted behaviours und
 each of those holds `∅` is not decided here, and Lemma 6.6, which would suggest it, is false as
 printed on the reconstruction (#286). By hand, not in Lean: the thesis's version with `Ex` fails in the located
 reading too, since `Ex(∅ + φ)` is `φ`'s one saturated diagram, which keeps a ray at `A`'s site and
-so is not located at `B`'s. The relocation reading above is therefore a repair, not the printed
-condition.
+so is not located at `B`'s. The relocation reading above is therefore a different located basis,
+not the printed condition nor an equivalent repair of it. In particular it is not the interaction
+condition the paper uses: Thm 6.7's axiom case uses Def 6.1 as a realiser condition (adding the
+axiom's connector star to a test on one side gives a member of the other atomic behaviour), whereas
+relocation only says the two atomic behaviours are isomorphic under a renaming of sites. Nothing
+here shows that an axiom vehicle lies in `sequent_axiom`'s behaviour, nor maps the paper's
+`p_A(t)` rays and vehicles to the selected site-colour rays. By hand, a warning: for the
+calibration's basis, `𝒰` at every address, the positive star `[+s₀(X), +s₁(X)]` is not in the
+axiom's par, since `∅` at `s₀` and `[−s₁(X)] + [−s₁(X)]` at `s₁` make a test against which
+`+s₁(X)` has two partners. So relocation alone does not give axiom soundness, and this structure
+is not a hypothesis for a reconstructed Thm 6.7 until the axiom case is settled.
 
 **A basis exists** (`LocatedBasis.ofReference`). From behaviours `B i` at the address site of one
 reference address `w₀`, relocating `B i` to each `w` by the transposition of the two sites
@@ -84,7 +96,9 @@ interpreted; its operands are apart by their indices. In the linear base:
 - **nor does the order** (`LocatedBasis.conclusions_perm`): a permutation of the conclusions,
   each keeping its index, gives the same indexed behaviour, by #299's `par_comm` and #301's
   associativity. Permuting the formulas of a sequent changes their indices and so their sites:
-  that is the relocated copy, not this equality;
+  that is the relocated copy, not this equality. So this is not MLL exchange or proof-structure
+  invariance: equivariance under re-indexing conclusions, and compatibility with the address
+  translation of proof structures, are open;
 - **one conclusion** (`LocatedBasis.sequent_singleton`) is its formula's interpretation.
 
 **Remark 6.3** (rendered from page 53: "`⟦⊢ X₁, X₁^⊥⟧_Ω = ⟦X₁⟧_Ω ⅋ ⟦X₁^⊥⟧ = Ω(X₁, 1, X) ⅋

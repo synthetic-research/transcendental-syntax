@@ -11,7 +11,9 @@ ES2022 Def 6.1 are not vacuous, in #292's linear base at the stable sites.
   `(0, [])`, the members of the linear base located there, as the behaviour `∅^⊥` (`top`; it is
   also `{∅}^⊥`, since `∅` meets every member of `𝒰`), relocated to each address by
   `LocatedBasis.ofReference`. The adapter condition, in its relocation reading, holds by
-  construction.
+  construction. It is too large for the axiom, by hand: the positive star `[+s₀(X), +s₁(X)]` is not
+  in the axiom's par (see `LocatedBasis`), so this basis shows the conditions are not vacuous, not
+  that they support soundness.
 - **What it gives** (`behaviour_carrier`, `single_mem`, `empty_mem`): at each address `w`, `Ω i w`
   is `𝒰` at `w`'s address site; it holds `∅` and the one-ray stars `[±w(X)]`
   (`ContextualFresheningExamples.single`), so it is not `{∅}`.
