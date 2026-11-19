@@ -149,6 +149,7 @@ TranscendentalSyntax.ContextualFreshening	P	root
 TranscendentalSyntax.IndexedBehaviours	P	root
 TranscendentalSyntax.IndexedAssociativity	P	root
 TranscendentalSyntax.LinearAssociativity	P	root
+TranscendentalSyntax.LocatedBasis	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -245,6 +246,7 @@ Calibration.ContextualFresheningExamples	C
 Calibration.ParDisjointnessExamples	C
 Calibration.IndexedBehavioursExamples	C
 Calibration.IndexedAssociativityExamples	C
+Calibration.LocatedBasisExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C

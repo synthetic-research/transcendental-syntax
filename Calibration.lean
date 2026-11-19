@@ -87,6 +87,7 @@ import Calibration.ContextualFresheningExamples
 import Calibration.ParDisjointnessExamples
 import Calibration.IndexedBehavioursExamples
 import Calibration.IndexedAssociativityExamples
+import Calibration.LocatedBasisExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
