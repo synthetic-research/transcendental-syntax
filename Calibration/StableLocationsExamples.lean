@@ -2,7 +2,7 @@ import Calibration.ProofStructureTestUnionExamples
 import TranscendentalSyntax.StableRelocation
 
 /-!
-# Stable sites on `⊢ X⊥ ⅋ X`, a relabelled copy, and a shifted context
+# Stable sites on `⊢ X⊥ ⅋ X`, a relabelled copy, and a shifted copy
 
 A calibration of `ProofStructureStableLocations` and `StableRelocation` on #201's `parAxiom`
 (`⊢ X⊥ ⅋ X`: the axiom `(0, 1)` and the par `2 = 0 ⅋ 1`), for either switching `b`.
@@ -22,7 +22,9 @@ A calibration of `ProofStructureStableLocations` and `StableRelocation` on #201'
   of `parAxiom` use the same sites, as two proofs of one sequent should. Shifted past `parAxiom`'s
   one conclusion, the second copy's address sites are `(1, l)` and `(1, r)`, disjoint from the
   first's; the first's stable pair and the shifted second's are colour-separated linear pairs at
-  disjoint sets of sites, in the one system `stableLocations`.
+  disjoint sets of sites, in the one system `stableLocations`. Both copies keep the root
+  `q_(0, ε)(X)`, as the shift moves only coloured rays: this places two pairs side by side, it does
+  not assemble the sequent of two conclusions.
 
 Scope: the ray-injective reconstruction; no execution is computed here.
 -/

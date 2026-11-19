@@ -66,8 +66,8 @@ Def 5.4 names a sequent's vertices without any proof-structure. This module is a
   `ProofStructure.address?_relabel`, `ProofStructure.conclusions_relabel`), so names are kept
   (`ProofStructure.name?_relabel`).
 - **Sites below the conclusions** (`ProofStructure.UsesSite.index_lt`): a site a structure uses
-  has an index below its number of conclusions, so a context shifted past them uses fresh sites
-  (`StableRelocation`).
+  has an index below its number of conclusions, so another structure shifted past them uses fresh
+  sites (`StableRelocation`); this is freshness of sites, not the assembly of a sequent context.
 
 Readings: sets of entries under `hMGU`, and counting classes. Scope: the library's ray-injective
 execution, for well-formed cut-free proof-structures whose live positions have names and whose
@@ -973,8 +973,8 @@ theorem name?_index_lt (hwf : p.WellFormed = true) (hcut : p.cuts = []) {v : Fin
       exact List.idxOf_lt_length_iff.mpr
         (mem_conclusions_of_root hcut (climb_live hwf n v [] hv hc) hroot)
 
-/-- **Every site a structure uses has an index below its number of conclusions.** So a context
-shifted by that number uses other sites (`SiteRelocation.shift`). -/
+/-- **Every site a structure uses has an index below its number of conclusions.** So another
+structure shifted by that number uses other sites (`SiteRelocation.shift`). -/
 theorem UsesSite.index_lt (hwf : p.WellFormed = true) (hcut : p.cuts = []) (hnamed : p.Named)
     {ℓ : StableSite} (h : p.UsesSite ℓ) : ℓ.index < p.conclusions.length := by
   rcases h with ⟨v, c, π, hv, rfl⟩ | ⟨w, hw, rfl⟩

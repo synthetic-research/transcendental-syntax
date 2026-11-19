@@ -35,12 +35,21 @@ for constellations at stable sites.
   `SiteRelocation.relocate_linearPair`): a constellation located at `L` relocates to one located at
   the image of `L`, in the same system `stableLocations`, and a colour-separated linear pair
   (#292) to one.
-- **Fresh sites for a context** (`SiteRelocation.ne_shift`,
+- **Fresh sites, side by side** (`SiteRelocation.ne_shift`,
   `ProofStructure.usesSite_disjoint_shift`, `ProofStructure.stable_context`): shifted past a
   structure's conclusions, another structure's sites are disjoint from the first's
   (`ProofStructure.UsesSite.index_lt`); both stable pairs are colour-separated linear pairs, at
   disjoint sets of sites of one system. Two proofs of one sequent use the same sites until one is
-  shifted: identification of sites is by sequent address, freshness by relocation.
+  shifted: identification of sites is by sequent address, freshness by relocation. **This is not
+  the assembly of a sequent context.** The shift moves only coloured rays
+  (`SiteRelocation.ray_plain`), and the conclusion roots `q_(i, ε)(X)` are uncoloured, so the
+  shifted copy keeps its own roots.
+  No combined test or vehicle of the concatenated sequent is built, its root observations are not
+  identified, and nothing about the ⊗ case of Thm 6.7 follows from this.
+- **Relocation and observations.** Executions and `⊥^fin`, `⊥^1` are kept when every moved ray is
+  linked, with both operands relocated together. Relocating one operand against a fixed test, and
+  arbitrary members of a behaviour, whose free coloured rays would be renamed in the entries, are
+  not treated: that needs observations and orthogonality transported up to the site renaming.
 
 Def 6.1 relocates by adding the star `[+t.p_A(t), +t.p_B(u)]` and executing; this module
 renames colours instead. That the two agree, and Def 5.6's adapters, are not treated. Readings:
@@ -352,7 +361,7 @@ theorem orthogonalOne_relocate_iff :
 
 end Observations
 
-/-! ## Shifting the conclusions: fresh sites for a context -/
+/-! ## Shifting the conclusions: fresh sites, side by side -/
 
 /-- **The shift by `k`**: the sequent address `(i, π)` becomes `(i + k, π)`, as when a context of
 `k` formulas is put before the sequent. -/
@@ -404,7 +413,8 @@ theorem usesSite_disjoint_shift (hwf : p.WellFormed = true) (hcut : p.cuts = [])
   fun ⟨ℓ', _, h⟩ => SiteRelocation.ne_shift (hp.index_lt hwf hcut hnamed) ℓ' h
 
 /-- **The stable pair of `p` beside the shifted stable pair of `q`**: both located, at disjoint
-sets of sites, in the one system `stableLocations`. -/
+sets of sites, in the one system `stableLocations`. Two separate statements and a disjointness: no
+combined test or vehicle is built, and the shift leaves the uncoloured conclusion roots as they are. -/
 theorem stable_context {choices : List Bool} {choices' : List Bool}
     (hwf : p.WellFormed = true) (hcut : p.cuts = []) (hnamed : p.Named)
     (hwf' : q.WellFormed = true) (hcut' : q.cuts = []) (hnamed' : q.Named)
