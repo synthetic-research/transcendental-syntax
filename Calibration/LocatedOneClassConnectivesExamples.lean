@@ -252,6 +252,7 @@ section Mix
 
 variable {ℓ₁ ℓ₂ ℓ₃ : StableSite}
 
+/-- Distinct sites are apart. -/
 theorem apart_of_ne {ℓ ℓ' : StableSite} (h : ℓ ≠ ℓ') : Apart (· = ℓ) (· = ℓ') :=
   fun _ h₁ h₂ => h (h₁.symm.trans h₂)
 
