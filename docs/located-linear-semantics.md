@@ -7,7 +7,7 @@ Since #287, #58's C3 programme has repaired ES2022's §§5–6 one obstruction a
 ## The three tracks
 
 - **A. The source, reconstructed faithfully.** The printed definitions and their failures: Lemma 6.6 false as printed (#286); Def 5.18's well-definedness gap and Thm 6.7's MIX case (#298); the printed Def 6.1 with no instance among indexed behaviours (#302).
-- **B. The located linear semantics,** this note: #287–#331 and #333.
+- **B. The located linear semantics,** this note: #287–#331 and #333. `IsoVia` is a live-structure isomorphism witnessed by an ambient map: not symmetric on raw carriers, and it reflects no well-formedness.
 - **C. The switching-test semantics.** Def 5.4's tests are built from syntax and a switching alone; Def 6.13's strict interpretations, `⟪⊢Γ⟫ = Tests(⊢Γ)^⊥`, use no basis on their right-hand side. Lemma 6.8 (`Tests(⊢Γ) ⊆ ⟦⊢Γ⟧_Ω^{⊥fin}`) relates C to A.
 
 A result in B does not validate A, and a defect in A does not refute B.

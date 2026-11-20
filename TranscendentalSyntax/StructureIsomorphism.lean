@@ -485,7 +485,14 @@ theorem sum_map_links {f : Fin n → Fin m} {live : List (Fin n)} {ls : List (Bi
 /-- **`f` is an isomorphism of `p` onto `q`**: injective on the live positions of `p`, which it
 maps onto those of `q`, up to order; and it maps the axioms and the cuts of `p` onto those of
 `q`, up to the orientation of each pair and their order, and the tensor and par links of `p`
-onto those of `q`, up to their order. Positions that are not live are not constrained. -/
+onto those of `q`, up to their order. Positions that are not live are not constrained. 
+
+A live-structure isomorphism witnessed by an ambient map: `f` is total on `Fin n` but constrained
+only on live positions, so `∃ f, IsoVia f p q` is not a symmetric relation on raw carriers (two
+structures with no live position, at `Fin 0` and `Fin 1`, are related one way only). Inverse or
+symmetry statements need the live subtypes, or hypotheses on the carriers; and `WellFormed` is
+preserved from a well-formed source but not reflected (`StructureIsomorphismExamples.junk_isoVia`).
+-/
 structure IsoVia (f : Fin n → Fin m) (p : ProofStructure n) (q : ProofStructure m) : Prop where
   inj : ∀ u ∈ p.live, ∀ v ∈ p.live, f u = f v → u = v
   live : (p.live.map f).Perm q.live
