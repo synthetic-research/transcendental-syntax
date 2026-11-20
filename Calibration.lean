@@ -95,6 +95,7 @@ import Calibration.LeafAdequacyExamples
 import Calibration.LocatedSwitchingTestsExamples
 import Calibration.LocatedStructuralCompletenessExamples
 import Calibration.LocatedSwitchingBridgeExamples
+import Calibration.LocatedSwitchingConverseExamples
 import Calibration.EtaStructureCorrectnessExamples
 import Calibration.ProofLikeCompletenessExamples
 import Calibration.LocatedCutExamples
