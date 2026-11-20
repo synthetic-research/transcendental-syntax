@@ -131,6 +131,7 @@ import TranscendentalSyntax.EtaStructure
 import TranscendentalSyntax.EtaStructureCorrectness
 import TranscendentalSyntax.LocatedStructuralCompleteness
 import TranscendentalSyntax.LocatedCut
+import TranscendentalSyntax.LocatedComposition
 import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
 import TranscendentalSyntax.StellarCorrectnessMix
