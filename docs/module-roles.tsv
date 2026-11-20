@@ -278,6 +278,7 @@ Calibration.LocatedSwitchingConverseExamples	C
 Calibration.EtaStructureCorrectnessExamples	C
 Calibration.ProofLikeCompletenessExamples	C
 Calibration.LocatedSwitchingLinearityExamples	C
+Calibration.MismatchedLiteralExamples	C
 Calibration.LocatedCutExamples	C
 Calibration.LocatedCompositionExamples	C
 Calibration.LocatedDenotationalCutExamples	C
