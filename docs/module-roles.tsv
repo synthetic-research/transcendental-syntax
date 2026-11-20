@@ -155,6 +155,7 @@ TranscendentalSyntax.AtomSeparation	P	root
 TranscendentalSyntax.LinearDistributivity	P	root
 TranscendentalSyntax.EtaExpansion	P	root
 TranscendentalSyntax.LeafAdequacy	P	root
+TranscendentalSyntax.LocatedSwitchingTests	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -256,6 +257,7 @@ Calibration.AxiomRealisationExamples	C
 Calibration.AtomSeparationExamples	C
 Calibration.EtaExpansionExamples	C
 Calibration.LeafAdequacyExamples	C
+Calibration.LocatedSwitchingTestsExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C
