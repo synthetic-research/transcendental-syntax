@@ -94,6 +94,7 @@ import Calibration.EtaExpansionExamples
 import Calibration.LeafAdequacyExamples
 import Calibration.LocatedSwitchingTestsExamples
 import Calibration.LocatedStructuralCompletenessExamples
+import Calibration.LocatedCutExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
