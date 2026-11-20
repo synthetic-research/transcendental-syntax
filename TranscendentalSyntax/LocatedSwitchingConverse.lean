@@ -56,8 +56,14 @@ its stable vehicle; that instance is not stated here. The calibration
 reject the wrong one.
 
 **What is not claimed.** Soundness (Thm 6.7) and Thm 6.11 as printed; that the at-most-one-partner
-part holds for `V ⊎ Test(⊢ Γ)^ϕ`; MLL (connectedness); typed completeness; the normalising bases,
-`⊥^1`, `⊥^R` and sets of entries.
+part holds for `V ⊎ Test(⊢ Γ)^ϕ`, or that `V` and the tests lie in `𝒰_L` (all assumed in
+`correctMIX_iff_orthogonalLinearAt`: acyclicity does not give at most one partner); MLL
+(connectedness); typed completeness; the normalising bases, `⊥^1`, `⊥^R` and sets of entries. The
+iff is about dependency graphs: contraction preserves and reflects acyclicity, with no execution
+equivalence between `stableTest?` and the located test, and no statement about the source's
+unrestricted orthogonality. So "the located tests recognise exactly `CorrectMIX`" means the
+acyclicity test, for an already given eligible structure; it is not membership of `⟦⊢ Γ⟧`, whose
+orthogonal holds far more tests than the switching tests.
 -/
 
 namespace TranscendentalSyntax.MLL
