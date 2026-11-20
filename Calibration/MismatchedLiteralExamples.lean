@@ -41,8 +41,12 @@ is structural, and #315's choice (b) (`LocatedBasis.typed_of_proofLike`) needs `
 hypothesis, which membership does not supply.
 
 **What this is, and is not.** It is consistent with #58's decision that atom matching belongs to
-the typing layer, not the semantics (#304, #306): the located semantics does not check atom
-indices, so a typed reading of completeness cannot come from membership alone in it. It is not a
+the typing layer, not the semantics (#304, #306): membership of the fixed positive connector
+cannot certify atom matching, and accepted located-proof-like linking vehicles do not, by
+membership alone, certify the labels of their paired leaves. That is not a claim that the model is
+insensitive to atom indices in every observation: #304 allows `Ω i w` and `Ω j w` to differ. So a
+typed reading of #315's completeness cannot come from membership alone. Only the structures
+`structureOf Γ L` are examined; that `⊢ X₀, X₁^⊥` has no MLL+MIX proof-net at all is not stated. It is not a
 refutation of the printed ES2022 Thm 6.11 ("If a constellation `Φ ∈ ⟦⊢ Γ⟧_Ω` is proof-like w.r.t.
 `⊢ Γ`, then there exists an MLL+MIX proof-net `⊢ S : Γ` such that `Φ = Φ^ax_S`", rendered page 56):
 that statement uses ES2022's terms and addresses, Def 6.9 as printed, `⊥^fin` with no restriction
