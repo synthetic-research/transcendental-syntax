@@ -118,3 +118,4 @@ import Calibration.PartialExecutionTreesExamples
 import Calibration.TwoParsExamples
 import Calibration.TwoPlusTwo
 import Calibration.UniquePartnersExamples
+import Calibration.SequentialisationExamples

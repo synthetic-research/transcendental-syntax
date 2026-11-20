@@ -149,3 +149,5 @@ import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
 import TranscendentalSyntax.StellarCorrectnessMix
 import TranscendentalSyntax.LogicalCorrectness
+import TranscendentalSyntax.SwitchedSyntaxGraph
+import TranscendentalSyntax.Sequentialisation
