@@ -105,6 +105,8 @@ import Calibration.LocatedCompositionExamples
 import Calibration.LocatedDenotationalCutExamples
 import Calibration.LocatedSoundnessExamples
 import Calibration.TypedCutExamples
+import Calibration.LinearFreezingExamples
+import Calibration.TypedCompoundCutExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples

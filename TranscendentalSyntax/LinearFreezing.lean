@@ -60,8 +60,10 @@ finite support holds as `Ex(R)` has finitely many stars. So `Ex(R) ⊎ T` is acy
 - Only one direction. The converse fails, by hand: a ray of `T` dual to a ray of `R` linked
   inside `R` has two partners in `R ⊎ T`, while that ray is gone from `Ex(R)`.
 - `SeesExecution` for `O_L` is not claimed: only `O_L R T → O_L (Ex R) T`.
-- No membership theorem and no semantic cut rule: #312's sufficiency argument also needs the
-  multi-leaf transport and the transported-membership condition, which stay by hand (#317).
+- No membership theorem and no semantic cut rule here. #322 uses this module for one: the
+  transport for a one-star premise (`MultiLeafTransport`) and the cut theorem for `Δ` empty
+  (`LinearCutTransport.cut_mem_of_transport`), under the transported-membership condition;
+  `Δ` non-empty, multi-star premises and the condition in general stay open.
 - Nothing about the flip: in particular `Ex(flip R)` and `flip(Ex R)` are not compared.
 - `OneVariable` is a restriction: it holds for stable vehicles and cut stars, not for every
   located member. By hand, an execution ray is then an instance of a ray of `R`, and duality of an

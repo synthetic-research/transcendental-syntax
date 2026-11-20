@@ -27,8 +27,9 @@ computed normal form and the realised axiom, not from a semantic cut rule.
 **What is not claimed.** No denotational cut theorem over `oneRayBasis`, nor over flip-closed
 bases: the composite here is one atomic cut of two translations, and its membership is read off
 its normal form. #317's transport condition and #312's sufficiency argument are not used; that
-argument also needs `LinearFreezing`'s step and the multi-leaf transport, which remain by hand.
-Compound cut formulas and other bases are not treated.
+argument is proved for `Δ` empty in #322 (`LinearCutTransport.cut_mem_of_transport`, with the
+one-star multi-leaf transport `MultiLeafTransport.transport_leafPremise`), and exercised on a
+compound cut in `TypedCompoundCutExamples`; `Δ` non-empty stays open.
 -/
 
 namespace TranscendentalSyntax.MLL.TypedCutExamples
