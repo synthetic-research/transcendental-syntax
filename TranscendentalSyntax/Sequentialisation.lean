@@ -8,7 +8,8 @@ eligible `CorrectMIX` structures, up to presentation. What is proved is about sy
 cut-free MLL+MIX calculus (`Derivation`: axiom, ⅋, ⊗, MIX, adjacent exchange) against the
 library's Danos–Regnier criterion `ProofStructure.CorrectMIX` on #315's structures
 (`structureOf Γ L`, `Γ`'s syntax trees with one axiom per pair of `L`). It is proved in full for
-one class of formulas, and reduced in general to one splitting step, which is not proved.
+one class of formulas here, and reduced in general to one splitting step, proved since in #327
+(`SplittingTensor.splittingProperty_all`, through Kotzig's theorem in `UniqueMatchingBridge`).
 
 **The statement.** For a nonempty `⊢ Γ`, a linking `L` of its leaves (`IsLinking`) joining dual
 atoms (`JoinsDual`) with `structureOf Γ L` `CorrectMIX`, some `d : Derivation Γ` has
@@ -43,7 +44,7 @@ two premise edges of `w` close a cycle. So `exists_derivation` holds for every s
 so it assumes a basis with atomic adequacy and the atomic test condition; a syntax-only proof that
 every derivation's linking is `CorrectMIX` is not here.
 
-**What blocks the general case.** `SplittingProperty (fun _ => True)`: with ⅋s inside the
+**What blocked the general case here** (closed by #327). `SplittingProperty (fun _ => True)`: with ⅋s inside the
 entries, a path from `w·l` to `w·r` avoiding `w` may cross a ⅋ through both premises, so it is in
 no switching graph, and acyclicity no longer excludes it. The classical splitting lemma
 (Danos–Regnier's, or Girard's through empires) shows that some ⊗ entry still splits; it is not
