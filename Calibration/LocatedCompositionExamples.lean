@@ -199,6 +199,20 @@ theorem cutPair_cutElimination {Φ : RawConstellation signature}
       rayInjectiveExecutionEntries hMGU Φ selectC = V.starEntries :=
   executionEntries_cutElimination_vehicle hMGU hΦ (cutPair_reduces.1.reduces) cutPair_reduces.2
 
+/-- **`cutPair` has computational content**, so the comparison above is not conditional. -/
+theorem cutPair_content_isSome : cutPair.computationalContent?.isSome = true := by decide
+
+/-- **ES2022 Thm 4.19 on `cutPair`, with its content witnessed**: the content exists, and its
+execution's entries are those of the normal form's vehicle. Sets of entries, not multiplicities;
+this is not a formal relation between this `±c` execution and the `selectStable` execution of
+`stableTriple_execution`, only two results that land on the same normal form. -/
+theorem cutPair_cutElimination_witnessed :
+    ∃ Φ V, cutPair.computationalContent? = some Φ ∧ cutPairNormal.vehicle? = some V ∧
+      rayInjectiveExecutionEntries hMGU Φ selectC = V.starEntries := by
+  obtain ⟨Φ, hΦ⟩ := Option.isSome_iff_exists.mp cutPair_content_isSome
+  obtain ⟨V, hV, he⟩ := cutPair_cutElimination hMGU hΦ
+  exact ⟨Φ, V, hΦ, hV, he⟩
+
 /-! ## Inadmissible pairs -/
 
 /-- **#309's naive composite `[+s₀(X)] ⊎ ∅` does not consume `s₀`.** -/

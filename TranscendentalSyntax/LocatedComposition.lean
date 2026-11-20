@@ -19,7 +19,7 @@ location). The composition is partial: `P ⋆_A Q = Ex(P ⊎ K_A ⊎ Q)`, define
 its observation is no erasure: under admissibility, the result already lies at the residual
 sites.
 
-**The cut wiring** (`cutWiring`), from ES2022 Def 4.17 (rendered page 36). Def 4.17 puts one star
+**The cut wiring** (`cutWiring`), motivated by ES2022 Def 4.17 (rendered page 36): a proposed leafwise elaboration, not a proved stable-site translation of it. Def 4.17 puts one star
 `[p_{←e}(X), p_{→e}(X)]` per cut `e`, coloured `−c` against the vehicle's `+c`
 (`Φ^comp_S = +c.Φ^ax_S ⊎ −c.Φ^cut_S`); its variable `X` reaches every address below the cut, and
 Lemma 4.18's ⊗/⅋ case "duplicates the cut star for each pair of rays". At the stable sites the
@@ -29,7 +29,15 @@ per leaf route `π` of `A`** (`Formula.leafRoutes`), joining the leaf of `A` at 
 dual leaf of `A^⊥` at `(m, π)`; `A` and `A^⊥` have the same leaf routes
 (`Formula.leafRoutes_dual`). **Polarity**: the stars of `K_A` are negative, as Def 4.17's `−c`;
 #294's stable vehicles (`ProofStructure.stableVehicle?`) are positive, `[+ℓ₁(X), +ℓ₂(X)]`, so
-each cut ray meets one vehicle ray of its site.
+each cut ray meets one vehicle ray of its site. No Lean simulation relates Def 4.17's
+`cutConstellation`, the execution or reduction of its `±c` form, and `cutWiring A k m` with
+`selectStable` for compound `A`; `Formula.leafRoutes_dual` ensures agreement of shape only. So
+`K_A` is not forced by the source, and the operational correspondence for compound cuts is open.
+`compose P K Q` is a raw disjoint union, and `Admissible` does not ask that `K` be `cutWiring`,
+that the contexts be fresh, or that `P` and `Q` be translations: the general theorem is about any
+linear one-variable triple that consumes its interface. `SiteRelocation.reindex` is an injective map
+of indices; the general freshening of `Γ, A` and `A^⊥, Δ` into `Γ, Δ` is described here, and
+carried out only in the one-atom example.
 
 **Relocation of the premises** (`SiteRelocation.reindex`). For `P : ⊢ Γ, A` and
 `Q : ⊢ A^⊥, Δ`, the residual context is assembled as the sequent `⊢ Γ, Δ`: `Γ` keeps the indices
@@ -48,7 +56,7 @@ sites are fresh.
   Each star of `Ex(R)` is, up to α and order, the star of the free rays of a class presented on
   `R` (#209's `rayInjectiveExecution_oneVariable_onRaw`); a free ray of a saturated class has no
   partner (`rayInjectiveSaturated_iff_freePort_not_linkable`), so it is not at an interface site.
-- **Observation is the identity** (`linearAt_executionRaw_of_consumes`, `composition_mem`):
+- **Observation is the identity** (`linearAt_executionRaw_of_consumes`, `composition_linearAt`):
   with `R` also in the linear base at `L ∪ C`, `Ex(R)` lies in `𝒰_L`, the linear universe at
   the residual sites: it has finite support, no link (`rayInjectiveExecutionRaw_no_dependencyEdge`)
   and so finitely many classes. No ray is erased; the result is the execution.
@@ -100,13 +108,18 @@ the answer is no in general.
   translations over #303's `posBasis` it fails (`Ex(K_A ⊎ Q)` has negative rays at positive
   sites), and their membership comes instead from cut elimination and the realised normal form
   (`LocatedCompositionExamples.composite_mem`).
-- **Uniform consumption is never met** (Lean on the example, `empty_not_consumes`): `∅` is a
-  member of every located behaviour, and against it `K_A`'s rays at `P`'s sites have no partner.
+- **Uniform consumption fails** (Lean only on the example, `empty_not_consumes`; the general
+  version, under the fresh-site and negative-wiring hypotheses, is by hand): `∅` is a member of
+  every located behaviour, and against it `K_A`'s rays at `P`'s sites have no partner.
   So a condition that `K_A ⊎ Q` consume against every member of `⟦⊢ Γ, A⟧` is unsatisfiable, and
   admissibility is pairwise, a property of the objects composed.
 
-**What is not claimed.** No membership theorem: the semantic cut rule is refuted by hand only, and
-the uniform condition is sufficient by hand only. No erasure of unconsumed rays. Nothing about
+**What is not claimed.** No membership theorem: `composition_linearAt` puts the execution in the
+residual linear universe `𝒰_L`, not in any sequent interpretation `⟦⊢ Γ, Δ⟧_Ω`. The semantic cut
+rule is refuted by hand only, the uniform condition is sufficient by hand only, and that
+flip-closed bases such as `oneRayBasis` meet it is not proved: these are the next gates, to be
+formalised before they guide any change of basis or pole. The operational theorem assumes
+`OneVariable`, which arbitrary members of located behaviours need not meet. No erasure of unconsumed rays. Nothing about
 compound cut formulas beyond `K_A`'s definition: the executed ax/cut step is for one atomic cut. It
 is not ES2022 Thm 6.12, nor Thm 4.19 at the stable sites in general. `LocatedCompositionExamples`
 (`Calibration`) checks the typed case, two axioms cut along an atom, against cut elimination.
@@ -289,8 +302,9 @@ def Admissible (L C : StableSite → Prop) (P K Q : RawConstellation signature) 
     Consumes (compose P K Q) C
 
 /-- **The partial composition is located at the residual sites, with nothing erased**: an
-admissible composite whose rays have one variable executes into `𝒰_L`. -/
-theorem composition_mem {L C : StableSite → Prop} {P K Q : RawConstellation signature}
+admissible composite whose rays have one variable executes into `𝒰_L`, the residual linear
+universe. Not membership of a sequent interpretation `⟦⊢ Γ, Δ⟧_Ω`, and not a cut rule. -/
+theorem composition_linearAt {L C : StableSite → Prop} {P K Q : RawConstellation signature}
     (hU : (compose P K Q).OneVariable) (h : Admissible L C P K Q) :
     stableLocations.LinearAt selectStable L
       (rayInjectiveExecutionRaw hMGU (compose P K Q) selectStable) :=
