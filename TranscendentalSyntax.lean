@@ -153,3 +153,4 @@ import TranscendentalSyntax.StellarCorrectnessMix
 import TranscendentalSyntax.LogicalCorrectness
 import TranscendentalSyntax.SwitchedSyntaxGraph
 import TranscendentalSyntax.Sequentialisation
+import TranscendentalSyntax.DerivationCorrectness
