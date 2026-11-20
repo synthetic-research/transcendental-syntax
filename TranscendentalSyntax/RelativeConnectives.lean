@@ -100,7 +100,8 @@ behaviours only (Defs 5.15–5.16).
 
 **For `⊥^fin` relative to `𝒰_SN`**: Prop 5.23 on sets of entries, for behaviours with `A` and
 `B^⊥` disjoint and under Lemma 5.2's identity for the pairs `(Φf ⊎ Φa, Φb)`
-(`prop5_23_normalisingEntries`), and the associativity of the tensor for behaviours with `A`, `B`
+(`prop5_23_normalisingEntries`; the identity gives the predicate for `⊥^fin`,
+`seesExecution_of_entries`, and for `⊥^1`, `seesExecution_one_of_entries`), and the associativity of the tensor for behaviours with `A`, `B`
 and `B`, `C` disjoint, on sets of entries and counting classes
 (`tensorIn_assoc_normalisingEntries`, `tensorIn_assoc_normalisingClasses`). Lemma 6.4 applies
 through `isPole_normalisingEntries` and `isPole_normalisingClasses`.
@@ -761,6 +762,17 @@ theorem seesExecution_of_entries {X Ψ : RawConstellation σ}
     SeesExecution (OrthogonalFin hMGU S) (fun Φ => rayInjectiveExecutionRaw hMGU Φ S) X Ψ := by
   show FiniteEntries (rayInjectiveExecutionEntries hMGU (X.disjointUnion Ψ) S) ↔
     FiniteEntries (rayInjectiveExecutionEntries hMGU
+      ((rayInjectiveExecutionRaw hMGU X S).disjointUnion Ψ) S)
+  rw [h]
+
+/-- **And for `⊥^1`, on sets of entries**: under the same identity, `Ψ` sees `X` and `Ex(X)` alike
+for `⊥^1`, which asks for exactly one entry. -/
+theorem seesExecution_one_of_entries {X Ψ : RawConstellation σ}
+    (h : rayInjectiveExecutionEntries hMGU ((rayInjectiveExecutionRaw hMGU X S).disjointUnion Ψ) S =
+      rayInjectiveExecutionEntries hMGU (X.disjointUnion Ψ) S) :
+    SeesExecution (OrthogonalOne hMGU S) (fun Φ => rayInjectiveExecutionRaw hMGU Φ S) X Ψ := by
+  show SingleEntry (rayInjectiveExecutionEntries hMGU (X.disjointUnion Ψ) S) ↔
+    SingleEntry (rayInjectiveExecutionEntries hMGU
       ((rayInjectiveExecutionRaw hMGU X S).disjointUnion Ψ) S)
   rw [h]
 
