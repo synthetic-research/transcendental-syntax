@@ -24,6 +24,7 @@ import Calibration.ForestImmersion
 import Calibration.HyperexecutionSelectionGate
 import Calibration.InfiniteAcyclic
 import Calibration.LinearLocatedExamples
+import Calibration.LinearTrefoilExamples
 import Calibration.LocatedBehavioursExamples
 import Calibration.MatchableVsExecutable
 import Calibration.MatchingExamples

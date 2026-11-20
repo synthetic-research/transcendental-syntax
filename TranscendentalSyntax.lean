@@ -104,6 +104,7 @@ import TranscendentalSyntax.RelativeBehaviours
 import TranscendentalSyntax.RelativeConnectives
 import TranscendentalSyntax.LocatedBehaviours
 import TranscendentalSyntax.LinearLocated
+import TranscendentalSyntax.LinearTrefoil
 import TranscendentalSyntax.ProofStructureTestExistence
 import TranscendentalSyntax.SequentTestClasses
 import TranscendentalSyntax.SwitchingGraphWalks
