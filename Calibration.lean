@@ -125,3 +125,4 @@ import Calibration.SplittingTensorExamples
 import Calibration.DerivationConnectednessExamples
 import Calibration.StructureRepresentationExamples
 import Calibration.NamedSwitchingGraphsExamples
+import Calibration.SwitchingTestBridgeExamples
