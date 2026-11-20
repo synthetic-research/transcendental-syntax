@@ -156,6 +156,7 @@ TranscendentalSyntax.LinearDistributivity	P	root
 TranscendentalSyntax.EtaExpansion	P	root
 TranscendentalSyntax.LeafAdequacy	P	root
 TranscendentalSyntax.LocatedSwitchingTests	P	root
+TranscendentalSyntax.EtaStructure	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
