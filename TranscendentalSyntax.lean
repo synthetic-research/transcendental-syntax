@@ -129,6 +129,8 @@ import TranscendentalSyntax.LeafAdequacy
 import TranscendentalSyntax.LocatedSwitchingTests
 import TranscendentalSyntax.EtaStructure
 import TranscendentalSyntax.LocatedStructuralCompleteness
+import TranscendentalSyntax.DependencyContraction
+import TranscendentalSyntax.LocatedSwitchingBridge
 import TranscendentalSyntax.LocatedCut
 import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
