@@ -132,4 +132,5 @@ import Calibration.SwitchingTestBridgeExamples
 import Calibration.LocatedStrictMLLExamples
 import Calibration.ProofLikeTypingExamples
 import Calibration.SwitchingTestExecutionExamples
+import Calibration.LocatedOneClassExamples
 import Calibration.CutNormalFormExamples
