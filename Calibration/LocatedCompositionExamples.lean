@@ -1,5 +1,6 @@
 import Calibration.AxiomRealisationExamples
-import Calibration.LocatedCutExamples
+import Calibration.RelocationNaturalityExamples
+import TranscendentalSyntax.LocatedCut
 import TranscendentalSyntax.LocatedComposition
 import TranscendentalSyntax.ProofStructureCutElimination
 
