@@ -11,7 +11,19 @@ library's ray-injective execution, which ES2022 Def 2.16 does not ask for, at th
 finite support, at most one partner for each ray, finitely many correct saturated classes, the
 counting-classes reading); the general statements hold for any base.
 
-**The readings.** The located cut rule is read as: for `Φ ∈ ⟦⊢ Γ, A⟧` and `Ψ ∈ ⟦⊢ Δ, A^⊥⟧`, the
+**The scope, first.** This refutes a chosen naive reading of cut, the unguarded disjoint union
+followed by execution, not a cut rule of the model, which this semantics has not yet defined: no
+cut star, no relocation or freshening of the two contexts and their interface addresses, and no
+operation that hides consumed interface sites is constructed. The members used are semantic
+elements, not translations of proof-nets: `⊢ X₀` and `⊢ X₀^⊥` are not derivable in unit-free MLL.
+So nothing here bears on cut elimination, on full soundness for proof-nets, or on ES2022 Thm 6.12,
+which is about `Ex(Φ^ax_S ⊎ Φ^cut_S)` for an MLL proof-net. Nor does it refute ES2022 Prop 5.23 in
+its unlocated semantics, where membership of `B` asks nothing about the sites of the execution's
+residual rays; it refutes importing Prop 5.23's functional reading into an indexed `A^⊥ ⅋ C` whose
+domain and codomain are at disjoint sites. The empty-context target `𝒰_∅` is the model's
+self-dual empty-site neutral object, not the source's units.
+
+**The readings.** The naive located cut rule is read as: for `Φ ∈ ⟦⊢ Γ, A⟧` and `Ψ ∈ ⟦⊢ Δ, A^⊥⟧`, the
 execution `Ex(Φ ⊎ Ψ)` is in `⟦⊢ Γ, Δ⟧`. In #302's sequent interpretation, `⊢ A` and `⊢ A^⊥` put
 their one conclusion at the same index, so `A` and `A^⊥` are at the same sites and the two sides
 link directly, with no cut constellation; with `Γ` and `Δ` empty the rule asks
@@ -26,7 +38,7 @@ ES2022 Prop 5.23 is read on indexed behaviours, with `A ⊸ C` the indexed par `
   an equivalent presentation, which a base and locatedness do not see. So **every relation that
   does not see presentations sees such a constellation and its execution alike**
   (`seesExecution_of_unlinked`): Lemma 5.2's conclusion for that pair, #288's hypothesis `(L)`.
-- **The located cut rule fails** (`IndexedBehaviour.not_cut_of_unlinked`): for any base and any
+- **The naive located cut rule fails** (`IndexedBehaviour.not_cut_of_unlinked`): for any base and any
   indexed behaviour `A`, a member `Φ` of `A` with no link and a ray of a site colour gives
   `Φ ∈ A`, `∅ ∈ A^⊥`, and `Ex(Φ ⊎ ∅) ∉ 𝒰_∅`: the ray of `Φ` has no partner, so it survives
   execution, at a site of `A`.
@@ -38,7 +50,11 @@ ES2022 Prop 5.23 is read on indexed behaviours, with `A ⊸ C` the indexed par `
   does.
 
 `LocatedCutExamples` (`Calibration`) instantiates both at #303's adequate basis `posBasis`, with
-`Φ = [+s₀(X)]`: the cut of `⊢ X₀` against `⊢ X₀^⊥` leaves `[+s₀(X)]`, not in `⟦⊢⟧`.
+`Φ = [+s₀(X)]`: the naive cut of `⊢ X₀` against `⊢ X₀^⊥` leaves `[+s₀(X)]`, not in `⟦⊢⟧`.
+`posBasis` realises identity but fails #307's switching-test condition, so this shows that identity
+adequacy alone does not rescue naive cut; whether a basis with both properties, such as #310's
+`oneRayBasis`, supports a properly defined cut is open. `seesExecution_of_unlinked` gives `(L)` for
+these unlinked pairs only, not an execution adjunction or `SeesExecution` for all pairs.
 
 **By hand, not in Lean.**
 - With a cut constellation of binary stars linking the sites of `A` to a relocated copy of
@@ -46,8 +62,9 @@ ES2022 Prop 5.23 is read on indexed behaviours, with `A ⊸ C` the indexed par `
   too.
 - At a single address site every behaviour `A` has a one-ray star in `A` or in `A^⊥` (by
   #303's by-hand count of rays at one site: otherwise `A` or `A^⊥` holds a member that forbids
-  every ray of the site in the other, which makes the other side `𝒰_s`), so the located cut rule
-  fails for every atomic behaviour of the linear base, not only for `posBasis`.
+  every ray of the site in the other, which makes the other side `𝒰_s`), so the naive located cut
+  rule fails for every atomic behaviour of the linear base, not only for `posBasis`. By hand only;
+  not an impossibility theorem for all bases.
 - `O_L` is not an execution observation: `[+s(X)]` against `[−s(X)] + [−s(X)]` and
   `[+s(X)] + [+s′(X)]` against `[−s(X)] + [−s′(X)]` both execute to two empty stars, but only the
   second pair is linear. So, on members of `𝒰_L`, `O_L` is `⊥^fin` counting classes restricted to
@@ -56,7 +73,13 @@ ES2022 Prop 5.23 is read on indexed behaviours, with `A ⊸ C` the indexed par `
 - `(L)` is not automatic in one universe: for `Φf = [+s(X)]`, `Φa = [−s(X)] + [−s(X)]` and the
   test `∅`, `Φf ⊎ Φa` is not linear, but its execution, two empty stars, is in `𝒰_s`.
 
-**What is not claimed.** No repair: the rule is not shown to hold with any added hypothesis
+**What is not claimed.** No repair, and none should simply erase the unconsumed rays: projection
+alone could force the counterexample into `𝒰_∅` without showing that a legitimate linear cut was
+computed. A cut operation should first be defined from typed proof-structure wiring (ES2022 Lemma
+4.18, Thm 4.19, Thm 6.12): the two contexts and their interface addresses relocated apart, actual
+cut edges between dual occurrences, which interface rays must be consumed, and agreement with the
+residual context and with the switching criterion; then tested on a typed pair of proof-net
+translations with a cut, against this unlinked counterexample. Not here: the rule is not shown to hold with any added hypothesis
 (that the cut sites be consumed, or a projection of the residual rays), and the observational
 form, that `Ex(Φ ⊎ Ψ)` passes every test of `⟦⊢ Γ, Δ⟧^⊥`, is open. Nor is this ES2022 Thm 6.12,
 whose cut case executes the translation of a proof-net (Thm 4.19), where every ray at a cut is
