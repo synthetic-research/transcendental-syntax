@@ -307,6 +307,7 @@ Calibration.SplittingTensorExamples	C
 Calibration.DerivationConnectednessExamples	C
 Calibration.StructureRepresentationExamples	C
 Calibration.NamedSwitchingGraphsExamples	C
+Calibration.OneClassPoleObstruction	C
 Calibration.StructureIsomorphismExamples	C
 Calibration.SwitchingTestBridgeExamples	C
 Calibration.TypedCutExamples	C
