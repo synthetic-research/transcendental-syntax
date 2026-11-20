@@ -16,7 +16,7 @@ theorem of ES2022, which presupposes normal forms.
 - **Switching graphs as multigraph forests** (`ProofStructure.correctMIX_iff_multiForest`): a
   structure is `CorrectMIX` exactly when it is well formed and the edges of every switching
   graph, read as named edges, make #325's `MultiForest` (removing one copy of any edge
-  disconnects its ends), through #331's `SwitchingGraph.not_hasCycle_iff_multiForest`.
+  disconnects its ends), through #333's `SwitchingGraph.not_hasCycle_iff_multiForest`.
 - **No vicious circle** (`ProofStructure.noViciousCircle_of_correctMIX`): an axiom and a cut on
   the same two ends are two parallel edges of every switching graph.
 - **The ax/cut step keeps `CorrectMIX`**, with no typing (`ProofStructure.correctMIX_reduceAxiom`):
