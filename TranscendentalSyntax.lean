@@ -171,3 +171,4 @@ import TranscendentalSyntax.StructureTypability
 import TranscendentalSyntax.Certifiability
 import TranscendentalSyntax.LocatedSwitchingConnectivity
 import TranscendentalSyntax.LocatedStrictMLL
+import TranscendentalSyntax.LocatedProofLikeCertification
