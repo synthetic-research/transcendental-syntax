@@ -6,8 +6,9 @@ import TranscendentalSyntax.LinearAssociativity
 A general fact about dependency graphs (ES2022 Def 2.14, read by the library's `DependencyAcyclic`:
 no non-backtracking closed walk of positive length), for the bridge that #310's review (section 2)
 asked for in #58's C3 programme: contracting each tree of internal links to one star, which keeps
-only the external rays, creates no cycle and removes none. The direction proved here is the one
-that reflects acyclicity: if the contracted constellation is acyclic, so is the original. It is
+only the external rays. What is proved is one-way: acyclicity of the contracted graph implies
+acyclicity of the original. The other direction would need lifting data (connected components,
+and links of the contracted graph that come from the original), and is not proved here. It is
 graph theory on the library's dependency graphs, not a result of the sources, and not an
 execution or presentation equivalence: the contraction changes the number and shape of the stars.
 

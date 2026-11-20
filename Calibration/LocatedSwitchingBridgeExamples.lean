@@ -19,8 +19,11 @@ two-star cycle by hand. Here the same rejection follows from the general bridge
 - **Rejected** (`wrong_not_mem_bridge`): over every located basis with the atomic test condition,
   its stable vehicle is not in `⟦⊢ Γ₆⟧`, because the bridge is blind to labels.
 
-**What is not claimed.** That the correct linking's stable vehicle is in an interpretation (the
-review of #310, section 3), and Thm 6.11 as printed.
+That the correct linking's computed stable vehicle is in an interpretation is #313's
+(`EtaStructureCorrectnessExamples.right₆_presentationEquivalent`,
+`EtaStructureCorrectnessExamples.right₆_mem_oneRayBasis`, over `oneRayBasis`).
+
+**What is not claimed.** Thm 6.11 as printed.
 -/
 
 namespace TranscendentalSyntax.MLL.LocatedSwitchingBridgeExamples

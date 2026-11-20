@@ -20,12 +20,16 @@ structure `S`, uses Lemma 6.8 to get `Test(⊢ Γ)^ϕ ⊥ Φ` for every switchin
 Cor 4.32 that `S` is acyclic. The step proved here is the last one, for #307's tests: from
 acyclicity with every located test to acyclicity of every switching graph.
 
-**Fusion is execution, not presentation.** #307's located test has one star for each component
+**Fusion is not presentation, and is not identified with execution here.** #307's located test has one star for each component
 of the switched syntax forest, with leaf rays `−s_v(X)` only and no roots; #294's stable test
 `stableTest? ϕ` keeps one star for each link of the forest, joined by rays at position sites,
 and the roots. The two are not related by an equivalence of presentations: the number and
 shape of the stars differ. What is proved is the statement about acyclicity, through a
-contraction (`DependencyContraction`), in the direction that reflects it.
+contraction (`DependencyContraction`), in the direction that reflects it. The contraction is purely
+combinatorial: no equality, presentation equivalence or simulation is proved between the execution
+of `stableTest?` (with adapters or roots) and `switchingTest`. "Contracting the switched syntax forest
+reflects acyclicity" is the result, not "the source test executes to the located test", which is a
+separate gate.
 
 **The contraction** (`ProofStructure.stable_contraction`). In `stableTest? ⊎ stableVehicle?`, the
 links at position sites (`selectPosition`) are internal; they make no cycle
