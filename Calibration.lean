@@ -128,3 +128,4 @@ import Calibration.NamedSwitchingGraphsExamples
 import Calibration.OneClassPoleObstruction
 import Calibration.StructureIsomorphismExamples
 import Calibration.SwitchingTestBridgeExamples
+import Calibration.LocatedStrictMLLExamples

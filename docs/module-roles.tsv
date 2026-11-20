@@ -194,6 +194,8 @@ TranscendentalSyntax.Certifiability	P	root
 TranscendentalSyntax.SwitchingTestBridge	P	root
 TranscendentalSyntax.ComponentEntries	P	root
 TranscendentalSyntax.SwitchingTestExecution	P	root
+TranscendentalSyntax.LocatedSwitchingConnectivity	P	root
+TranscendentalSyntax.LocatedStrictMLL	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -315,6 +317,7 @@ Calibration.NamedSwitchingGraphsExamples	C
 Calibration.OneClassPoleObstruction	C
 Calibration.StructureIsomorphismExamples	C
 Calibration.SwitchingTestBridgeExamples	C
+Calibration.LocatedStrictMLLExamples	C
 Calibration.TypedCutExamples	C
 Calibration.LinearFreezingExamples	C
 Calibration.TypedCompoundCutExamples	C
