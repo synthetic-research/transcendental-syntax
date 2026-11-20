@@ -274,6 +274,7 @@ Calibration.LocatedSwitchingBridgeExamples	C
 Calibration.LocatedSwitchingConverseExamples	C
 Calibration.EtaStructureCorrectnessExamples	C
 Calibration.ProofLikeCompletenessExamples	C
+Calibration.MismatchedLiteralExamples	C
 Calibration.LocatedCutExamples	C
 Calibration.LocatedCompositionExamples	C
 Calibration.StellarCorrectnessExamples	C
