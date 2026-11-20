@@ -175,3 +175,4 @@ import TranscendentalSyntax.LocatedStrictMLL
 import TranscendentalSyntax.LocatedProofLikeCertification
 import TranscendentalSyntax.SwitchingTestObservation
 import TranscendentalSyntax.LocatedOneClass
+import TranscendentalSyntax.ProofStructureCutNormalForm
