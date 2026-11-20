@@ -25,8 +25,13 @@ observation that counts at most one class can take `O_L`'s place in that archite
   (`not_isPole_orthogonalOneClasses`): a pole's empty test asks `∅ ⊥ ∅`, and `∅ ⊎ ∅` has no
   class (`not_class_empty`).
 
-So an MLL-only observation, one class as in ES2022 Def 5.1's `⊥^1`, needs a pole strictly
-inside a MIX-closed universe, which `PreBehaviour.IsPole` does not express. This is a
+This motivates, but does not prove necessary or sufficient, separating the carrier universe (which
+may contain `∅` and stay closed under unions with no link across, for MIX and composition) from
+the observation of success (which may exclude `∅`), for an MLL-only observation counting one class
+as in ES2022 Def 5.1's `⊥^1`. `PreBehaviour.IsPole` cannot name the exactly-one pole at all, even on
+a proper subset `P ⊂ U`, because it asks for an empty test. `not_baseUniverse_of_atMostOneClass` is a
+conditional nondegeneracy obstruction (it needs two class-bearing members with no link across),
+and `AtMostOneClass` allows zero classes, so it is not `⊥^1`. This is a
 statement about the library's architecture, in the counting-classes reading, on the
 ray-injective reconstruction of ES2022's execution. It does not show that an MLL-only located
 semantics is impossible, nor that `mixAxioms`'s vehicle fails a one-class located test
