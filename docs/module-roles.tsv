@@ -192,6 +192,8 @@ TranscendentalSyntax.ProofTranslation	P	root
 TranscendentalSyntax.StructureTypability	P	root
 TranscendentalSyntax.Certifiability	P	root
 TranscendentalSyntax.SwitchingTestBridge	P	root
+TranscendentalSyntax.ComponentEntries	P	root
+TranscendentalSyntax.SwitchingTestExecution	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
