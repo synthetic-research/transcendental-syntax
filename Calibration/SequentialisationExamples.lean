@@ -1,4 +1,5 @@
-import Calibration.LocatedSoundnessExamples
+import Calibration.LocatedStructuralCompletenessExamples
+import Calibration.ProofLikeCompletenessExamples
 import TranscendentalSyntax.Sequentialisation
 
 /-!
