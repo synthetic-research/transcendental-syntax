@@ -126,6 +126,7 @@ import TranscendentalSyntax.AtomSeparation
 import TranscendentalSyntax.LinearDistributivity
 import TranscendentalSyntax.EtaExpansion
 import TranscendentalSyntax.LeafAdequacy
+import TranscendentalSyntax.LocatedSwitchingTests
 import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
 import TranscendentalSyntax.StellarCorrectnessMix
