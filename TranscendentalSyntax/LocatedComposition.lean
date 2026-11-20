@@ -74,8 +74,9 @@ sites are fresh.
 
 **Operational and denotational composition are distinct.** Pairwise consumption is the
 operational admissibility condition: it makes `Ex(P ⊎ K_A ⊎ Q)` a located object at `Γ, Δ`'s sites
-(Lean). Whether that object lies in `⟦⊢ Γ, Δ⟧` is a separate, denotational question, and by hand
-the answer is no in general.
+(Lean). Whether that object lies in `⟦⊢ Γ, Δ⟧` is a separate, denotational question, and the
+answer is no in general: #317 proves a counterexample in Lean
+(`LocatedDenotationalCutExamples.denotational_counterexample`).
 
 **By hand, not in Lean.**
 - **Membership fails under pairwise consumption.** Take `C = Z₀ ⊗ Z₀` at index `0`, with `Z₀`
@@ -116,8 +117,8 @@ the answer is no in general.
 
 **What is not claimed.** No membership theorem: `composition_linearAt` puts the execution in the
 residual linear universe `𝒰_L`, not in any sequent interpretation `⟦⊢ Γ, Δ⟧_Ω`. The semantic cut
-rule is refuted by hand only, the uniform condition is sufficient by hand only, and that
-flip-closed bases such as `oneRayBasis` meet it is not proved: these are the next gates, to be
+rule is refuted in Lean by #317; the uniform condition is sufficient by hand only, and #317 proves
+`oneRayBasis` flip-closed but not that flip-closed bases meet the condition: these are the next gates, to be
 formalised before they guide any change of basis or pole. The operational theorem assumes
 `OneVariable`, which arbitrary members of located behaviours need not meet. No erasure of unconsumed rays. Nothing about
 compound cut formulas beyond `K_A`'s definition: the executed ax/cut step is for one atomic cut. It
