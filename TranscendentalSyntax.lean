@@ -166,3 +166,6 @@ import TranscendentalSyntax.StructureIsomorphism
 import TranscendentalSyntax.SwitchingTestBridge
 import TranscendentalSyntax.ComponentEntries
 import TranscendentalSyntax.SwitchingTestExecution
+import TranscendentalSyntax.ProofTranslation
+import TranscendentalSyntax.StructureTypability
+import TranscendentalSyntax.Certifiability
