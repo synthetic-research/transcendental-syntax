@@ -1,4 +1,4 @@
-import Calibration.EtaStructureCorrectnessExamples
+import Calibration.LocatedStructuralCompletenessExamples
 import TranscendentalSyntax.LocatedProofLikeCompleteness
 
 /-!
