@@ -96,6 +96,7 @@ import Calibration.LocatedSwitchingTestsExamples
 import Calibration.LocatedStructuralCompletenessExamples
 import Calibration.LocatedSwitchingBridgeExamples
 import Calibration.EtaStructureCorrectnessExamples
+import Calibration.ProofLikeCompletenessExamples
 import Calibration.LocatedCutExamples
 import Calibration.LocatedCompositionExamples
 import Calibration.StellarCorrectnessExamples

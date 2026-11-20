@@ -76,7 +76,7 @@ at most one partner for each ray (#294's `stable_linearPair`).
 - The converse: for a `CorrectMIX` structure, acyclicity with every located test. It needs a
   closed walk of `V ⊎ Test(⊢ Γ)^ϕ` lifted through the components, which needs each component
   connected and every leaf of `Γ` an atom of the structure.
-- Building the structure from a proof-like `Φ` (Def 6.9): the results start from a structure.
+- Building the structure from a proof-like `Φ` (Def 6.9): the results here start from a structure; #315's `ProofLikeStructure` and `LocatedProofLikeCompleteness` build it and apply this bridge.
 - ES2022 Thm 6.11 as printed: it asks for an MLL+MIX proof-net of vehicle `Φ`, and the library
   does not prove Thms 4.25 and 4.26, which identify `CorrectMIX` with certifiability.
 - Typed completeness, MLL (connectedness), the normalising bases, `⊥^1`, `⊥^R`, sets of entries.
