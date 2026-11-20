@@ -188,6 +188,9 @@ TranscendentalSyntax.DerivationConnectedness	P	root
 TranscendentalSyntax.StructureRepresentation	P	root
 TranscendentalSyntax.NamedSwitchingGraphs	P	root
 TranscendentalSyntax.StructureIsomorphism	P	root
+TranscendentalSyntax.ProofTranslation	P	root
+TranscendentalSyntax.StructureTypability	P	root
+TranscendentalSyntax.Certifiability	P	root
 TranscendentalSyntax.SwitchingTestBridge	P	root
 TranscendentalSyntax.ComponentEntries	P	root
 TranscendentalSyntax.SwitchingTestExecution	P	root
