@@ -138,6 +138,8 @@ import TranscendentalSyntax.ProofLikeStructure
 import TranscendentalSyntax.LocatedProofLikeCompleteness
 import TranscendentalSyntax.LocatedCut
 import TranscendentalSyntax.LocatedComposition
+import TranscendentalSyntax.LocatedPolarityFlip
+import TranscendentalSyntax.LocatedDenotationalCut
 import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
 import TranscendentalSyntax.StellarCorrectnessMix

@@ -167,6 +167,8 @@ TranscendentalSyntax.ProofLikeStructure	P	root
 TranscendentalSyntax.LocatedProofLikeCompleteness	P	root
 TranscendentalSyntax.LocatedCut	P	root
 TranscendentalSyntax.LocatedComposition	P	root
+TranscendentalSyntax.LocatedPolarityFlip	P	root
+TranscendentalSyntax.LocatedDenotationalCut	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -277,6 +279,7 @@ Calibration.ProofLikeCompletenessExamples	C
 Calibration.MismatchedLiteralExamples	C
 Calibration.LocatedCutExamples	C
 Calibration.LocatedCompositionExamples	C
+Calibration.LocatedDenotationalCutExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C
