@@ -159,3 +159,4 @@ import TranscendentalSyntax.UniqueMatchingBridge
 import TranscendentalSyntax.SplittingTensor
 import TranscendentalSyntax.DerivationConnectedness
 import TranscendentalSyntax.StructureRepresentation
+import TranscendentalSyntax.NamedSwitchingGraphs
