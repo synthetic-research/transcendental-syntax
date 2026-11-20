@@ -177,6 +177,8 @@ TranscendentalSyntax.LocatedSoundness	P	root
 TranscendentalSyntax.DerivationTransport	P	root
 TranscendentalSyntax.DerivationCut	P	root
 TranscendentalSyntax.DerivationCutReindex	P	root
+TranscendentalSyntax.ContextualCut	P	root
+TranscendentalSyntax.DerivationCutContext	P	root
 TranscendentalSyntax.SwitchedSyntaxGraph	P	root
 TranscendentalSyntax.Sequentialisation	P	root
 TranscendentalSyntax.DerivationCorrectness	P	root
@@ -305,6 +307,7 @@ Calibration.TypedCutExamples	C
 Calibration.LinearFreezingExamples	C
 Calibration.TypedCompoundCutExamples	C
 Calibration.DerivationCutExamples	C
+Calibration.DerivationCutContextExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C
