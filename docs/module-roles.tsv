@@ -165,6 +165,7 @@ TranscendentalSyntax.DependencyContractionLift	P	root
 TranscendentalSyntax.LocatedSwitchingConverse	P	root
 TranscendentalSyntax.ProofLikeStructure	P	root
 TranscendentalSyntax.LocatedProofLikeCompleteness	P	root
+TranscendentalSyntax.LocatedSwitchingLinearity	P	root
 TranscendentalSyntax.LocatedCut	P	root
 TranscendentalSyntax.LocatedComposition	P	root
 TranscendentalSyntax.LocatedPolarityFlip	P	root
@@ -276,6 +277,7 @@ Calibration.LocatedSwitchingBridgeExamples	C
 Calibration.LocatedSwitchingConverseExamples	C
 Calibration.EtaStructureCorrectnessExamples	C
 Calibration.ProofLikeCompletenessExamples	C
+Calibration.LocatedSwitchingLinearityExamples	C
 Calibration.MismatchedLiteralExamples	C
 Calibration.LocatedCutExamples	C
 Calibration.LocatedCompositionExamples	C
