@@ -43,13 +43,12 @@ not ask for. A reconstruction (#58's evidence label 6), with the readings of
   - **The correct η-expanded raw vehicle is accepted by `R`** (`right_mem_oneRayBasis`,
     `right_acyclic`): the η-expanded vehicle of `X₁^⊥ ⅋ X₂^⊥`, the union of its two link stars,
     lies in `⟦⊢ Γ₆⟧` over `R` and is acyclic with every switching test. That it is
-    presentation-equivalent to `right₆`'s computed stable vehicle is by hand, so membership of the
-    structure's actual vehicle is not Lean-proved here.
+    presentation-equivalent to `right₆`'s computed stable vehicle, so that the structure's own
+    vehicle lies in `⟦⊢ Γ₆⟧`, is proved in `EtaStructureCorrectnessExamples`
+    (`right₆_presentationEquivalent`, `right₆_mem_oneRayBasis`).
 
-**By hand, not in Lean.** That `right₆`'s stable vehicle, one constellation of two stars, and
-`etaVehicle`'s union of two one-star constellations are equivalent presentations, so that the
-structure's own vehicle is in `⟦⊢ Γ₆⟧`; and that the located test's cycle is the switching
-cycle of `wrong₆` (both are computed, the correspondence is not proved in general: see
+**By hand, not in Lean.** That the located test's cycle is the switching cycle of `wrong₆`
+(both are computed, the correspondence is not proved in general: see
 `LocatedStructuralCompleteness` for where the bridge stops). Not treated: Thm 6.11 as printed,
 typed completeness, soundness for axiom-only structures beyond η-expansion, cut, the normalising
 bases.

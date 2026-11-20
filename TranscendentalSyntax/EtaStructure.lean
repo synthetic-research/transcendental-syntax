@@ -43,7 +43,8 @@ labelled by the subformula at each position, dualised on the side of `A^⊥`.
   `LocatedBasis.etaVehicle_mem_of_root` and the bridge, since an indexed behaviour does not see
   presentations (`EtaStructure.carrier_congr`: its carrier is an orthogonal relative to `𝒰_L`, a
   pole whose base does not see them). This is not proof-net correctness: `WellTyped` checks labels,
-  not switching cycles, and `CorrectMIX` of `etaStructure A` is not proved; nor is the structure
+  not switching cycles. Correctness (`CorrectMLL` and `CorrectMIX` of `etaStructure A`) is proved
+  separately, independently of the semantics, in `EtaStructureCorrectness`. Nor is the structure
   shown to be Figure 24's translation of a sequent proof, so this is not a formalised inference
   rule, source Thm 6.7, or a refutation of #304's cross-atom acceptance. It is conditional on every
   atomic axiom and on #302's basis axioms.
@@ -57,8 +58,8 @@ semantics does not check it (#304, and `LocatedBasis.etaVehicle_mem_mismatched_o
 structure is the η-expansion of one axiom, built here; that it is the translation of a sequent
 proof (Figure 24) is not stated.
 
-**Not claimed.** Correctness of `etaStructure A` (the Danos–Regnier criterion, or the switching
-tests of `LocatedSwitchingTests`), cut, Thm 6.7 in full, the normalising bases, and typed
+**Not claimed here.** Correctness of `etaStructure A` (the Danos–Regnier criterion, proved in
+`EtaStructureCorrectness`; the switching tests of `LocatedSwitchingTests`, not treated), cut, Thm 6.7 in full, the normalising bases, and typed
 completeness. The structure is one presentation: other numberings of its positions, or orders of
 its links, are not treated.
 -/

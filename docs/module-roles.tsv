@@ -157,10 +157,12 @@ TranscendentalSyntax.EtaExpansion	P	root
 TranscendentalSyntax.LeafAdequacy	P	root
 TranscendentalSyntax.LocatedSwitchingTests	P	root
 TranscendentalSyntax.EtaStructure	P	root
+TranscendentalSyntax.EtaStructureCorrectness	P	root
 TranscendentalSyntax.LocatedStructuralCompleteness	P	root
 TranscendentalSyntax.DependencyContraction	P	root
 TranscendentalSyntax.LocatedSwitchingBridge	P	root
 TranscendentalSyntax.LocatedCut	P	root
+TranscendentalSyntax.LocatedComposition	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -265,7 +267,9 @@ Calibration.LeafAdequacyExamples	C
 Calibration.LocatedSwitchingTestsExamples	C
 Calibration.LocatedStructuralCompletenessExamples	C
 Calibration.LocatedSwitchingBridgeExamples	C
+Calibration.EtaStructureCorrectnessExamples	C
 Calibration.LocatedCutExamples	C
+Calibration.LocatedCompositionExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
 Calibration.LogicalCorrectnessExamples	C
