@@ -126,4 +126,5 @@ import Calibration.DerivationConnectednessExamples
 import Calibration.StructureRepresentationExamples
 import Calibration.NamedSwitchingGraphsExamples
 import Calibration.OneClassPoleObstruction
+import Calibration.StructureIsomorphismExamples
 import Calibration.SwitchingTestBridgeExamples
