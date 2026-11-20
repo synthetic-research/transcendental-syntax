@@ -1,5 +1,4 @@
 import Calibration.LocatedStructuralCompletenessExamples
-import Calibration.ProofLikeCompletenessExamples
 import TranscendentalSyntax.SplittingTensor
 
 /-!
@@ -29,7 +28,6 @@ basis (`oneRayBasis`). Not ES2022 Thms 4.25, 4.26 or 6.7, and not Figure 24's tr
 namespace TranscendentalSyntax.MLL.SplittingTensorExamples
 
 open SourceStellar ProofLikeStructure LocatedStructuralCompletenessExamples
-  ProofLikeCompletenessExamples
 
 /-- `⊢ (X₀ ⅋ X₁) ⊗ X₂, X₀^⊥ ⊗ X₁^⊥, X₂^⊥`. -/
 def Γs : List Formula :=
