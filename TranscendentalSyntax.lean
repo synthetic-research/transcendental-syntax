@@ -164,5 +164,7 @@ import TranscendentalSyntax.StructureRepresentation
 import TranscendentalSyntax.NamedSwitchingGraphs
 import TranscendentalSyntax.StructureIsomorphism
 import TranscendentalSyntax.SwitchingTestBridge
+import TranscendentalSyntax.ComponentEntries
+import TranscendentalSyntax.SwitchingTestExecution
 import TranscendentalSyntax.LocatedSwitchingConnectivity
 import TranscendentalSyntax.LocatedStrictMLL
