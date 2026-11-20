@@ -50,7 +50,7 @@ claimed here.
 
 **Not claimed.**
 - `CorrectMIX ⇒ CutAcyclic` here. It is proved, for well-typed structures, in
-  `ProofStructureCorrectReduction` (#NNN), through the preservation of correctness by both
+  `ProofStructureCorrectReduction` (#346), through the preservation of correctness by both
   steps, so every well-typed `CorrectMIX` structure has a normal form, as ES2022 presupposes.
   The hypothesis is not correctness: Figure 29's structure is `CutAcyclic` and not `CorrectMIX`
   (`CutNormalFormExamples`, `Calibration`).
