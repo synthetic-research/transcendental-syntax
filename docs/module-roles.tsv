@@ -171,6 +171,7 @@ TranscendentalSyntax.LocatedComposition	P	root
 TranscendentalSyntax.LocatedPolarityFlip	P	root
 TranscendentalSyntax.LocatedDenotationalCut	P	root
 TranscendentalSyntax.LinearFreezing	P	root
+TranscendentalSyntax.LocatedSoundness	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -283,6 +284,7 @@ Calibration.MismatchedLiteralExamples	C
 Calibration.LocatedCutExamples	C
 Calibration.LocatedCompositionExamples	C
 Calibration.LocatedDenotationalCutExamples	C
+Calibration.LocatedSoundnessExamples	C
 Calibration.TypedCutExamples	C
 Calibration.StellarCorrectnessExamples	C
 Calibration.StellarCorrectnessMixExamples	C
