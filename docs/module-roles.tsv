@@ -176,6 +176,7 @@ TranscendentalSyntax.LinearCutTransport	P	root
 TranscendentalSyntax.LocatedSoundness	P	root
 TranscendentalSyntax.DerivationTransport	P	root
 TranscendentalSyntax.DerivationCut	P	root
+TranscendentalSyntax.DerivationCutReindex	P	root
 TranscendentalSyntax.SwitchedSyntaxGraph	P	root
 TranscendentalSyntax.Sequentialisation	P	root
 TranscendentalSyntax.DerivationCorrectness	P	root
