@@ -32,9 +32,17 @@ centred on `Q`, and its entry is the star of its free rays (#209's
 `A` (`wired_freePort_iff`), in the order of the leaves (`wiredOrder`), so the entry is
 `[−(k, π₀)(X), …]` (`wired_entry`).
 
-**By hand, not in Lean.** A premise with several stars, each holding some of the leaves, and `Δ`
-rays: each star with its cut stars is one component, so the transport is componentwise the same,
-`Δ` rays kept with their signs (as in `transport_atomic`).
+**Scope.** `leafPremise A m` is one star with one ray per leaf. For `n > 2` that is not the
+binary-star vehicle of a cut-free derivation (#315's `LocatedProofLike`), and for `n = 1` it is a
+unary star, so this is a special-shaped computation, not cut transport for all compound proof-net
+translations; the typed example has `n = 2`, where the star is binary.
+
+**Conjectured, not proved.** A premise with several stars, each holding some of the leaves, and
+`Δ` rays, would transport componentwise, `Δ` rays kept with their signs (as in `transport_atomic`),
+under side conditions still to be stated and proved: each interface leaf used exactly once, the
+extra and context sites disjoint from the interface, no links between the premise's stars through
+the interface, and an order of free ports. With mixed polarities or internally linked `Q`, one
+component per star is not automatic.
 
 **What is not claimed.** No membership: whether `Ex(K_A ⊎ Q)` lies in `⟦A⟧^⊥` is the transported
 condition of `LinearCutTransport`, checked on an instance in `TypedCompoundCutExamples`. Not

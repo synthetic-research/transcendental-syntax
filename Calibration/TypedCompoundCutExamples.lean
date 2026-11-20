@@ -101,6 +101,17 @@ theorem Q_eq_vehicle :
   rw [Q_eq]
   rfl
 
+/-- **`Q` is accepted at its placed address**: by #321's placement soundness
+(`LocatedBasis.links_mem`) for the derivation of `⊢ X₀ ⅋ X₀^⊥` at `(2, ε)`, over `oneRayBasis`. So
+both premises are accepted, well-typed vehicles. Not used by `cut_mem_of_transport`. -/
+theorem Q_mem : (oneRayBasis.interp A.dual (2, [])).carrier Q := by
+  have h : PlacedApart [(A.dual, ((2 : Nat), ([] : List Branch)))] :=
+    List.pairwise_singleton _ _
+  have hm := oneRayBasis.links_mem oneRayBasis_adequate (Derivation.par (Derivation.ax 0))
+    [(A.dual, (2, []))] rfl h
+  rw [Q_eq_vehicle] at hm
+  simpa [LocatedBasis.placed, LocatedBasis.placedBelow, IndexedBehaviour.par_one] using hm
+
 /-! ## The composite as a path of binary stars -/
 
 /-- **`P ⊎ K_A ⊎ Q`'s five stars**: `P`'s two, `K_A`'s two, `Q`. -/
