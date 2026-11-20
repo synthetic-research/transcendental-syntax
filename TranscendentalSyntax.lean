@@ -174,3 +174,4 @@ import TranscendentalSyntax.LocatedSwitchingConnectivity
 import TranscendentalSyntax.LocatedStrictMLL
 import TranscendentalSyntax.LocatedProofLikeCertification
 import TranscendentalSyntax.SwitchingTestObservation
+import TranscendentalSyntax.LocatedOneClass

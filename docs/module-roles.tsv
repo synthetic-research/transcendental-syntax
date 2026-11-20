@@ -199,6 +199,7 @@ TranscendentalSyntax.LocatedSwitchingConnectivity	P	root
 TranscendentalSyntax.LocatedStrictMLL	P	root
 TranscendentalSyntax.LocatedProofLikeCertification	P	root
 TranscendentalSyntax.SwitchingTestObservation	P	root
+TranscendentalSyntax.LocatedOneClass	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -324,6 +325,7 @@ Calibration.SwitchingTestBridgeExamples	C
 Calibration.LocatedStrictMLLExamples	C
 Calibration.ProofLikeTypingExamples	C
 Calibration.SwitchingTestExecutionExamples	C
+Calibration.LocatedOneClassExamples	C
 Calibration.TypedCutExamples	C
 Calibration.LinearFreezingExamples	C
 Calibration.TypedCompoundCutExamples	C
