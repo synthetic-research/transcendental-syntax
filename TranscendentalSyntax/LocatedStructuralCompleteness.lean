@@ -55,9 +55,12 @@ syntax forest, with address-site rays only and no roots. It is related to the li
 `sequentTest` by execution with adapters, not up to presentation, and nothing here proves that
 `V ⊎ Test(⊢ Γ)^ϕ` is acyclic exactly when `stableTest? ϕ ⊎ stableVehicle?` is: that is the
 contraction of each switched component, a tree, to one star, together with the match of the
-structure's par list with a switching on addresses and of its conclusions with `Γ`. So the general
-statement "`V ∈ ⟦⊢ Γ⟧_Ω` and `V` proof-like give a `CorrectMIX` structure" is not proved; what is
-proved is acyclicity against every located test. ES2022's Thm 4.31 is not formalised as printed
+structure's par list with a switching on addresses and of its conclusions with `Γ`. This module proves
+acyclicity against every located test only. The bridge is #314's `LocatedSwitchingBridge`: by
+the contraction lemma (`DependencyContraction`), acyclicity with every located test gives
+`CorrectMIX` for a well-formed, cut-free, well-typed structure whose stable vehicle is `V`
+(`LocatedBasis.correctMIX_of_mem`). Building such a structure from an arbitrary proof-like `V`
+(Def 6.9), and the converse direction, are not proved there. ES2022's Thm 4.31 is not formalised as printed
 either (the blueprint's §4.3 entry).
 
 **What is not claimed.** Thm 6.11 as printed (it asks for an MLL+MIX proof-net of vehicle `Φ`),
