@@ -22,8 +22,9 @@ test is restricted and no ray is dropped without a preservation theorem:
   at most one partner, and an acyclic dependency graph, together; with #292's reading of finitely
   many classes as acyclicity, they lie in `𝒰_L` together (`universeAt_oneVariableForm_iff`). In
   any located union, a test may be replaced by its form (`universeAt_iff_of_oneVariableForm_eq`).
-  This is a reduction of every test to a one-variable one, proved for each test; the tests of a
-  behaviour are not restricted.
+  This replaces every test by a one-variable one inside the proof; the tests of a behaviour are
+  not restricted. It is observation-preserving for this located linear pole only: it is not a theorem that the form of a test of `D^⊥` is again in `D^⊥`, nor that it preserves execution, multiplicities, or the source's execution-defined `⊥^fin`, `⊥^1` or `⊥^R`. The same holds of `eraseFree` below: link-pattern
+  preservation in `𝒰_L`, not preservation of a constellation's execution or test membership.
 - **The erasure of partnerless rays at given sites** (`eraseFree`): the rays at `D`'s sites with
   no partner colour-erased. It corresponds link for link (#205, `linkCorrespondence_eraseFree`),
   so it keeps `𝒰_L` both ways (`universeAt_eraseFree_iff`); afterwards `D` is consumed
