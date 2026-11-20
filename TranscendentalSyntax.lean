@@ -157,3 +157,4 @@ import TranscendentalSyntax.Sequentialisation
 import TranscendentalSyntax.DerivationCorrectness
 import TranscendentalSyntax.UniqueMatchingBridge
 import TranscendentalSyntax.SplittingTensor
+import TranscendentalSyntax.StructureRepresentation
