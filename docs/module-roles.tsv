@@ -187,6 +187,7 @@ TranscendentalSyntax.SplittingTensor	P	root
 TranscendentalSyntax.DerivationConnectedness	P	root
 TranscendentalSyntax.StructureRepresentation	P	root
 TranscendentalSyntax.NamedSwitchingGraphs	P	root
+TranscendentalSyntax.SwitchingTestBridge	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -305,6 +306,7 @@ Calibration.SplittingTensorExamples	C
 Calibration.DerivationConnectednessExamples	C
 Calibration.StructureRepresentationExamples	C
 Calibration.NamedSwitchingGraphsExamples	C
+Calibration.SwitchingTestBridgeExamples	C
 Calibration.TypedCutExamples	C
 Calibration.LinearFreezingExamples	C
 Calibration.TypedCompoundCutExamples	C
