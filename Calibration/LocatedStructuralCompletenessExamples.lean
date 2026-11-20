@@ -25,8 +25,10 @@ not ask for. A reconstruction (#58's evidence label 6), with the readings of
 - **Real selected interaction** (`oneRay_interaction`): `[+s(X)] ∈ R_w` and `[−s(X)] ∈ R_w^⊥`
   are orthogonal through a selected link, `+s(X)` against `−s(X)`. #303's `posBasis` has none:
   a member of `P_w` and a test of it have no link at all (`posBasis_no_link`), which is why it is
-  adequate and fails the condition. `R` is still atom-blind: it ignores the atom index, as every
-  located basis does by #304's no-go for the vehicle `ξ`.
+  adequate and fails the condition. `R` is atom-insensitive by construction. That is a
+  property of this basis, not a consequence of #304: #304 shows that even atom-dependent bases
+  cannot use membership of the fixed connector `ξ` to reject cross-indexed axioms while accepting
+  both matched ones, and proves no equality `Ω i w = Ω j w`.
 - **ES2022 Example 6.10** (`Γ₆`, read in a render of page 56: `⊢ X₁^⊥ ⅋ X₂^⊥, X₁ ⊗ X₂`). Two
   axiom-only structures on its syntax trees (`wrong₆`, `right₆`, `wrong₆_right₆`, by `decide`):
   the wrong linking, the par's two leaves linked and the tensor's two leaves linked, is not well
@@ -38,9 +40,11 @@ not ask for. A reconstruction (#58's evidence label 6), with the readings of
     (`wrong_not_mem`), neither `oneRayBasis` nor `negBasis` (`wrong_not_mem_oneRayBasis`,
     `wrong_not_mem_negBasis`). The cycle is the structure's switching cycle through the tensor;
     the rejection is structural: the tests do not see that the axioms join `X₁^⊥` to `X₂^⊥`.
-  - **The correct vehicle is accepted by `R`** (`right_mem_oneRayBasis`, `right_acyclic`): it is
-    the η-expanded vehicle of `X₁^⊥ ⅋ X₂^⊥`, the union of its two link stars, so it lies in
-    `⟦⊢ Γ₆⟧` over `R` and is acyclic with every switching test.
+  - **The correct η-expanded raw vehicle is accepted by `R`** (`right_mem_oneRayBasis`,
+    `right_acyclic`): the η-expanded vehicle of `X₁^⊥ ⅋ X₂^⊥`, the union of its two link stars,
+    lies in `⟦⊢ Γ₆⟧` over `R` and is acyclic with every switching test. That it is
+    presentation-equivalent to `right₆`'s computed stable vehicle is by hand, so membership of the
+    structure's actual vehicle is not Lean-proved here.
 
 **By hand, not in Lean.** That `right₆`'s stable vehicle, one constellation of two stars, and
 `etaVehicle`'s union of two one-star constellations are equivalent presentations, so that the

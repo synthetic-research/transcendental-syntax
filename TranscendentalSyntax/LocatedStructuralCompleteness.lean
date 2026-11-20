@@ -3,8 +3,12 @@ import TranscendentalSyntax.LocatedSwitchingTests
 /-!
 # A vehicle in a located interpretation passes every switching test
 
-The step of #58's C3 programme after #307: the structural half of ES2022 Thm 6.11 (completeness
-for MLL+MIX, rendered page 56), read over #302's located bases. This module is a reconstruction
+The step of #58's C3 programme after #307: a necessary condition toward the structural half of
+ES2022 Thm 6.11 (completeness for MLL+MIX, rendered page 56), read over #302's located bases. What
+is proved is one-way: membership implies acyclicity with every located switching test
+(test-soundness), with one explicit wrong-link rejection in the calibration. Thm 6.11 concludes,
+from any proof-like member of a specified sequent, that a corresponding proof-net exists; that is
+not proved here. This module is a reconstruction
 (#58's evidence label 6), on the library's ray-injective execution, which ES2022 Def 2.16 does not
 ask for, at the stable sites (`stableLocations`, `selectStable`), in #292's linear base
 (`linearBase`: finite support, at most one partner for each ray, finitely many correct saturated
