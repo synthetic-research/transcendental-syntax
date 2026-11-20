@@ -2,7 +2,7 @@ import TranscendentalSyntax.SwitchingTestObservation
 import TranscendentalSyntax.EtaStructureCorrectness
 
 /-!
-# A nested par: the stable test executes to four components, and the verdicts agree
+# A nested par: the stable test's execution, its displayed stars, and the verdicts
 
 A calibration of #335's `SwitchingTestExecution` and of `SwitchingTestObservation` (#58, C3), on
 #311's η-expanded structure `etaStructure A₃` of `⊢ A₃, A₃^⊥`, where `A₃ = (X₀ ⅋ X₁) ⅋ X₂` nests
@@ -11,11 +11,12 @@ pre-executed tests, not ES2022 Prop 5.7 (which uses adapters) or Lemma 5.2 as pr
 library's ray-injective execution, under `hMGU`, counting classes, up to equivalence of
 presentations, and not about sets of entries.
 
-- **The rooted test has four components** (`rootedTest₃_stars`). At the switching `ϕ₃` that keeps
+- **Four stars of the rooted test, displayed** (`rootedTest₃_stars`). At the switching `ϕ₃` that keeps
   every right premise, the switched syntax forest of `A₃` has three components: the root's, with
   the leaf `(0, r)` and the root `q_{(0, ε)}(X)`; the cut-off inner par's, with the leaf `(0, l r)`;
   and the cut-off `X₀`, the leaf `(0, l l)`. The tensors of `A₃^⊥` make one more, with its three
-  leaves and its root.
+  leaves and its root. The theorem displays these four stars at their indices; it does not prove
+  that the test has no other occurrence.
 - **The execution, instantiated** (`eta_execution`, `eta_keepSites_execution`): #335's
   `exists_stableTest_execution` for this structure and switching, and its form with the roots
   erased, which presents `switchingTest Γ₃ ϕ₃`.
@@ -39,7 +40,7 @@ def Γ₃ : List Formula := [A₃, A₃.dual]
 /-- **The switching that keeps every right premise.** -/
 def ϕ₃ : Switching := fun _ => true
 
-/-- **The four stars of the rooted test**: the root star of `A₃`, with its kept leaf and its root;
+/-- **Four stars of the rooted test, at the indices shown** (not an exhaustive census): the root star of `A₃`, with its kept leaf and its root;
 the cut-off inner par's star; the cut-off `X₀`; and the star of `A₃^⊥`, whose tensors keep its three
 leaves together, with its root. -/
 theorem rootedTest₃_stars :
