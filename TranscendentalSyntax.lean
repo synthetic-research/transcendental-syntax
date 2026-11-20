@@ -164,3 +164,6 @@ import TranscendentalSyntax.StructureRepresentation
 import TranscendentalSyntax.NamedSwitchingGraphs
 import TranscendentalSyntax.StructureIsomorphism
 import TranscendentalSyntax.SwitchingTestBridge
+import TranscendentalSyntax.ProofTranslation
+import TranscendentalSyntax.StructureTypability
+import TranscendentalSyntax.Certifiability
