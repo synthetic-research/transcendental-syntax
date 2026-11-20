@@ -49,9 +49,10 @@ structural equivalence `≃_S`, which is closer to counting classes; that readin
 claimed here.
 
 **Not claimed.**
-- `CorrectMIX ⇒ CutAcyclic` (true by hand, through the preservation of correctness by both
-  steps): so not "every MLL+MIX proof-net has a normal form", as ES2022 presupposes. The
-  hypothesis is not correctness: Figure 29's structure is `CutAcyclic` and not `CorrectMIX`
+- `CorrectMIX ⇒ CutAcyclic` here. It is proved, for well-typed structures, in
+  `ProofStructureCorrectReduction` (#NNN), through the preservation of correctness by both
+  steps, so every well-typed `CorrectMIX` structure has a normal form, as ES2022 presupposes.
+  The hypothesis is not correctness: Figure 29's structure is `CutAcyclic` and not `CorrectMIX`
   (`CutNormalFormExamples`, `Calibration`).
 - Confluence, and the syntactic uniqueness of normal forms.
 - Thm 4.19 counting classes: the ax/cut case of Lemma 4.18 is proved as sets (#191, #195).
@@ -837,8 +838,8 @@ theorem exists_cutFree_of_invariant {I : ProofStructure n → Prop}
 /-- **Cut elimination reaches a cut-free normal form** (#58, C3): a well-formed, well-typed
 (atomic axioms) structure whose atom/cut graph is acyclic reduces to a cut-free structure, which
 is well formed, keeps the typing and keeps the conclusions in order. A reconstruction: ES2022
-presupposes the normal form of a proof-net (Thm 4.19); correctness is not assumed here, and
-`CorrectMIX ⇒ CutAcyclic` is not proved. -/
+presupposes the normal form of a proof-net (Thm 4.19); correctness is not assumed here.
+`CorrectMIX ⇒ CutAcyclic` is `cutAcyclic_of_correctMIX` (`ProofStructureCorrectReduction`). -/
 theorem exists_cutFree {R : ProofStructure n} (hwf : R.WellFormed = true)
     {label : Fin n → Formula} (hty : R.WellTyped label = true) (hA : R.CutAcyclic) :
     ∃ S, CutStep.Reduces R S ∧ S.cuts = [] ∧ S.WellFormed = true ∧
@@ -885,8 +886,8 @@ entries, for the library's ray-injective execution under `hMGU`: for a well-form
 (atomic axioms) `CutAcyclic` structure `R`, the computational content of `R` (Def 4.17) is
 constructed, `R` reduces to a cut-free `S` with the same typing and conclusions, and the entries
 of the execution of `R`'s content for `{±c}` are the stars of `S`'s vehicle `+c.Φ^ax_S`.
-ES2022 assumes an MLL+MIX proof-net; here the hypothesis is `CutAcyclic`, and
-`CorrectMIX ⇒ CutAcyclic` is not proved. Thesis §67.10 states the result with `≃_S`; counting
+ES2022 assumes an MLL+MIX proof-net; here the hypothesis is `CutAcyclic`, which correctness
+gives on well-typed structures (`executionEntries_cutElimination_of_correctMIX`). Thesis §67.10 states the result with `≃_S`; counting
 classes is not claimed. -/
 theorem executionEntries_cutElimination_of_cutAcyclic {R : ProofStructure n}
     (hwf : R.WellFormed = true) {label : Fin n → Formula} (hty : R.WellTyped label = true)
