@@ -97,6 +97,7 @@ import Calibration.LocatedStructuralCompletenessExamples
 import Calibration.EtaStructureCorrectnessExamples
 import Calibration.LocatedCutExamples
 import Calibration.LocatedCompositionExamples
+import Calibration.LocatedDenotationalCutExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
