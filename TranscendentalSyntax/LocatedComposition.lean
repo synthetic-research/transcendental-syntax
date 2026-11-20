@@ -79,7 +79,9 @@ answer is no in general: #317 proves a counterexample in Lean
 (`LocatedDenotationalCutExamples.denotational_counterexample`).
 
 **By hand, not in Lean.**
-- **Membership fails under pairwise consumption.** Take `C = Z₀ ⊗ Z₀` at index `0`, with `Z₀`
+- **Membership fails under pairwise consumption** (this variant, `A = X₁ ⅋ X₁`, is still by hand;
+  #317 proves the dual-polarity variant `A = X₁^⊥ ⅋ X₁^⊥` in Lean,
+  `LocatedDenotationalCutExamples.denotational_counterexample`). Take `C = Z₀ ⊗ Z₀` at index `0`, with `Z₀`
   interpreted by `E_s = {∅, [+s(X)]}^⊥⊥`, and `A = X₁ ⅋ X₁` at index `1`, with `X₁` interpreted
   by #303's `P_s`. Let `P = [+g₁, +a₁] + [+a₂, +g₂]`, `Q = [+a₁′, +a₂′]` (with `gᵢ`, `aᵢ` the
   leaves of `C` and `A`, and `aᵢ′` those of `A^⊥` at index `2`), and `K_A` as above. Then

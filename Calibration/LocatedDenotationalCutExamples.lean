@@ -17,8 +17,16 @@ address, #303's `P_w = {[+s(X)] + [+s(X)]}^⊥` (`posBasis`'s behaviour, no nega
 other atom, #302's adapter by transpositions. It realises every atomic axiom (`cutBasis_axiom`):
 `[+s₀(X)] ∈ E₀` and `[+s₁(X)] ∈ E₁^⊥` (`connectorAdequate_of_siteStars`), and #303 for `P`.
 
-**The counterexample** (`denotational_counterexample`), #312's by-hand example with `A` a tensor's
-dual: `Γ = Z₀ ⊗ Z₀` at `0`, `A = X₁^⊥ ⅋ X₁^⊥` at `1`, `A^⊥ = X₁ ⊗ X₁`, `Δ` empty.
+**The counterexample** (`denotational_counterexample`). Its scope: a failure of denotational cut
+for arbitrary semantic members under pairwise consumption, over an atomic-axiom-adequate basis.
+`P` is accepted only because of #304/#306's atom-blindness and is not a proof-net well typed for
+`Γ, A`; `Q` is not a translation of a derivable sequent. And `cutBasis` mixes atom 0's
+`{∅,[+s]}^⊥⊥` with #303's `posBasis` behaviour, which fails #307's atomic test condition; it is not
+shown to meet that condition and is not flip-closed. So this does not refute denotational cut
+over `oneRayBasis`, over bases with both identity and switching adequacy, over flip-closed bases,
+or for typed proof-net translations; nor ES2022 Thm 4.19 or 6.12, nor source-level cut, since
+`cutWiring` is not identified with Def 4.17's cut constellation. #312's by-hand example with `A` a
+tensor's dual: `Γ = Z₀ ⊗ Z₀` at `0`, `A = X₁^⊥ ⅋ X₁^⊥` at `1`, `A^⊥ = X₁ ⊗ X₁`, `Δ` empty.
 - `P = [+(0,l), +(1,l)] + [+(0,r), +(1,r)] ∈ ⟦⊢ Γ, A⟧` (`P_mem`): `P` is #305's η-expanded vehicle
   `ξ_Γ`, and #306's no-go (`etaVehicle_mem_mismatched_of_root`) puts it in `⟦⊢ Γ, B^⊥⟧` for
   `B = X₁ ⊗ X₁` of the same shape. It is a vehicle of mismatched atoms, not a translation of a
