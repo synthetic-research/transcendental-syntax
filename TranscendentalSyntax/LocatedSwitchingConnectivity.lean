@@ -44,7 +44,8 @@ The new instance facts:
   (`ProofStructure.stableUnion_cover`, climbing as in #316's `stable_connected`), and every star of
   `V ⊎ Test(⊢ Γ)^ϕ` is the image of a selected ray (`ProofStructure.bridgeStar_surjective`).
 
-**What is not claimed.** No execution correspondence between the stable test and the located one;
+**What is not claimed.** No execution correspondence between the stable test and the located one
+is proved here (#335's `SwitchingTestExecution` gives one, up to presentation, on a rooted test);
 the lemmas are about dependency graphs and, for (ii), the classes of one constellation. Not
 `⊥^1`, `⊥^R` or entries for the source's tests, which #240 treats.
 -/

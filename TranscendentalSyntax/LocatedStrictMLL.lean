@@ -47,6 +47,9 @@ vehicle of every MIX-free derivation is in it (`Derivation.strictOne_of_mixFree`
 - Not ES2022 Def 6.13 or Thm 6.14 as printed: no basis, no `⊥^R`, no proof-likeness or
   provability hypothesis, and the tests are the located switching tests only. Not soundness or
   completeness for MLL in the sources' sense.
+- No typing. `StrictOne` sees only the skeleton (`strictOne_skeleton`): it ignores which atom
+  a leaf carries and its polarity, so membership does not certify that a linking is typed by `Γ`.
+  The theorems above get typing from the structure's `WellTyped` or from `JoinsDual Γ L`.
 - Counting classes only. On sets of entries the located tests have no roots: every closed tree
   component has the entry `[]`, so two components would give one entry.
 -/
