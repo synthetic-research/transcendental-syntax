@@ -12,7 +12,7 @@ saturated classes; the counting-classes reading), with #307's located switching 
 test condition, over #302's located bases. It is not the sources' semantics, and not an instance of
 a printed result.
 
-**Proof-likeness, read at the stable sites** (`ProofLike`). ES2022 Def 6.9 (rendered page 56): `Φ`
+**Proof-likeness, read at the stable sites** (`LocatedProofLike`, a new located predicate, not ES2022 Def 6.9: no equivalence or simulation with the source's predicate, its terms and ray identities, or its vehicle is proved, and the permutation of leaves encodes multiplicity where the source compares sets; results here are about arbitrary *located-proof-like* constellations). ES2022 Def 6.9 (rendered page 56): `Φ`
 is proof-like for `⊢ Γ` when it has binary stars only and `IdRays(Φ) = ♯Γ`, the set of the
 addresses (Def 4.9) of the atoms of `ST(⊢ Γ)`: "a binary linking of atoms in `Γ`". Read here:
 `Φ` is, up to an equivalence of presentations (`RawConstellation.PresentationEquivalent`), the
@@ -78,7 +78,7 @@ def linkingVehicle (L : List (SequentVertex × SequentVertex)) : RawConstellatio
 source's definition): up to presentation, `Φ` is the vehicle of a linking of the leaves of `Γ`,
 binary positive stars `[+s_u(X), +s_v(X)]` on the leaves' address sites, each leaf used exactly
 once. The atoms the pairs join are not constrained. -/
-def ProofLike (Γ : List Formula) (Φ : RawConstellation signature) : Prop :=
+def LocatedProofLike (Γ : List Formula) (Φ : RawConstellation signature) : Prop :=
   ∃ L, IsLinking Γ L ∧ Φ.PresentationEquivalent (linkingVehicle L)
 
 /-- **The stable vehicle of `structureOf Γ L` is the linking's vehicle.** -/
@@ -128,7 +128,7 @@ theorem correctMIX_of_proofLike (hΩ : Ω.AtomicTestCondition) {Γ : List Formul
 cut-free, `CorrectMIX` structure, typed by some sequent with `Γ`'s skeleton. Not a proof-net of
 `⊢ Γ`: the conclusions' labels are `Γ`'s only up to the atoms. -/
 theorem exists_correctMIX_of_proofLike (hΩ : Ω.AtomicTestCondition) {Γ : List Formula}
-    {Φ : RawConstellation signature} (hΦ : ProofLike Γ Φ) (hmem : (Ω.sequent Γ).carrier Φ) :
+    {Φ : RawConstellation signature} (hΦ : LocatedProofLike Γ Φ) (hmem : (Ω.sequent Γ).carrier Φ) :
     ∃ (n : Nat) (p : ProofStructure n) (label : Fin n → Formula), p.WellFormed = true ∧
       p.cuts = [] ∧ p.WellTyped label = true ∧
       (p.conclusions.map label).map Formula.skeleton = Γ.map Formula.skeleton ∧

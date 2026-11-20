@@ -58,7 +58,7 @@ theorem rightL_linking : IsLinking Γ₆ rightL := by
 /-! ## The wrong linking -/
 
 /-- **The wrong vehicle is proof-like** (Example 6.10: "even the wrong linking … is proof-like"). -/
-theorem wrong_proofLike : ProofLike Γ₆ wrongVehicle :=
+theorem wrong_proofLike : LocatedProofLike Γ₆ wrongVehicle :=
   ⟨wrongL, wrongL_linking, ⟨.refl _⟩⟩
 
 /-- **Its structure is well formed, not `CorrectMIX`, and not typed by `Γ₆`'s labels.** -/
@@ -87,7 +87,7 @@ theorem wrong_rejected : ¬ (oneRayBasis.sequent Γ₆).carrier wrongVehicle :=
 /-! ## The right linking -/
 
 /-- **The right vehicle is proof-like.** -/
-theorem right_proofLike : ProofLike Γ₆ (linkingVehicle rightL) :=
+theorem right_proofLike : LocatedProofLike Γ₆ (linkingVehicle rightL) :=
   ⟨rightL, rightL_linking, ⟨.refl _⟩⟩
 
 /-- **It lies in `⟦⊢ Γ₆⟧` over the one-ray basis**: #310's `right_mem_oneRayBasis`, as one list. -/
