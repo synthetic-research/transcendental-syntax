@@ -179,6 +179,8 @@ TranscendentalSyntax.DerivationCut	P	root
 TranscendentalSyntax.SwitchedSyntaxGraph	P	root
 TranscendentalSyntax.Sequentialisation	P	root
 TranscendentalSyntax.DerivationCorrectness	P	root
+TranscendentalSyntax.UniqueMatchingBridge	P	root
+TranscendentalSyntax.SplittingTensor	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -293,6 +295,7 @@ Calibration.LocatedCompositionExamples	C
 Calibration.LocatedDenotationalCutExamples	C
 Calibration.LocatedSoundnessExamples	C
 Calibration.SequentialisationExamples	C
+Calibration.SplittingTensorExamples	C
 Calibration.TypedCutExamples	C
 Calibration.LinearFreezingExamples	C
 Calibration.TypedCompoundCutExamples	C

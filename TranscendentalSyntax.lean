@@ -154,3 +154,5 @@ import TranscendentalSyntax.LogicalCorrectness
 import TranscendentalSyntax.SwitchedSyntaxGraph
 import TranscendentalSyntax.Sequentialisation
 import TranscendentalSyntax.DerivationCorrectness
+import TranscendentalSyntax.UniqueMatchingBridge
+import TranscendentalSyntax.SplittingTensor
