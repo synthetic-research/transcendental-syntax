@@ -18,9 +18,11 @@ pair `LinearLocatedExamples.P`, `LinearLocatedExamples.R` split as a triple. Its
 colour-separated linear pair (`NonVacuous.triple`). The variable `X` of `Φf` crosses the split: its
 ray `−c(X)` is linked to `Φa` and its ray `+e(X)` to `Φb`. So the triple violates Def 3.15's and
 §64.7's premises as read (`LinearLocatedExamples.shared_variable`, a reading, since neither is
-formalised), and yet the laws hold for it, with both sides true: `Φf ⊥^fin Φa ⊎ Φb`,
+formalised), and yet it satisfies the hypothesis, and the three displayed `⊥^fin` predicates are true: `Φf ⊥^fin Φa ⊎ Φb`,
 `Φf ⊥^fin Ex(Φa ⊎ Φb)` and `Ex(Φf ⊎ Φa) ⊥^fin Φb`, on sets of entries and counting classes
-(`NonVacuous.orthogonalFin`, `NonVacuous.orthogonalFinClasses`).
+(`NonVacuous.orthogonalFin`, `NonVacuous.orthogonalFinClasses`). No separate positive `⊥^1`
+witness, and no explicit comparison of entries for associativity, is computed here; the general
+theorems cover them.
 
 **Sharpness**, on the known counterexamples, each of which breaks one part of the condition:
 - **#290's triple is linear but not located** (`Renaming`). `Φf = [−c(X), +e(X)]`, `Φa = [+c(a)]`
@@ -78,7 +80,7 @@ theorem triple : Λ.LinearPair S (fun _ => True) (Φf.disjointUnion Φa) Φb :=
 
 variable (hMGU : ∀ n, ScopedEquation.SingleEquationMGUExists σ (Fin n))
 
-/-- **The laws hold with both sides true, for `⊥^fin` on sets of entries**: `Φf ⊥ Φa ⊎ Φb`,
+/-- **The three displayed `⊥^fin` predicates are true, on sets of entries**: `Φf ⊥ Φa ⊎ Φb`,
 `Φf ⊥ Ex(Φa ⊎ Φb)` and `Ex(Φf ⊎ Φa) ⊥ Φb`. The last is #292's `executed_orthogonal`, as
 `Ex(Φf ⊎ Φa)` presents `Ex(P)`; the adjunction and the trefoil give the other two. -/
 theorem orthogonalFin :
