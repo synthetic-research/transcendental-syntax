@@ -1,4 +1,5 @@
 import TranscendentalSyntax.LocatedSwitchingConnectivity
+import TranscendentalSyntax.SwitchingTestBridge
 import TranscendentalSyntax.NamedSwitchingGraphs
 
 /-!

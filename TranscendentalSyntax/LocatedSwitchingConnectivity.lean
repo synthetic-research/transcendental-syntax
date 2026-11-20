@@ -1,4 +1,4 @@
-import TranscendentalSyntax.SwitchingTestBridge
+import TranscendentalSyntax.LocatedSwitchingLinearity
 
 /-!
 # Classes are components, and the located switching test sees connectedness
