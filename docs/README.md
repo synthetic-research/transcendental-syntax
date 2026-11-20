@@ -9,6 +9,7 @@ This index separates the documents that describe the repository as it is from da
 | [Module and API ownership blueprint](module-ownership-blueprint.md) | The theorem-to-source ledger. §2 maps each source result to its declarations, hypotheses and kind of evidence, and its "Not yet formalised" table lists what remains; §3 compares the readings of which ray links a diagram may have; §§4–6 record module ownership, the renames of each batch and the retirements. |
 | [Module roles](module-roles.tsv) | Each module's role (public theory, supporting lemma, calibration or experiment), and whether the root `TranscendentalSyntax.lean` imports it. CI checks the libraries against it. |
 | [Research workflow](research-workflow.md) | How targets are planned, reviewed and merged. |
+| [The located linear semantics](located-linear-semantics.md) | #58's C3 reconstruction named as a semantics of its own: each choice, how it departs from ES2022, the result that motivated it and the kind of support it has, what is proved in it and what it lacks. Maintained as C3 proceeds. |
 | [References](references.md) | The bibliography of *Transcendental Syntax Research*, Studies 1–57: a literature index, not a record of Lean results. |
 | Certified unifier: [principal unification](study21-finite-principal-unification.md), [decisions](study21-certified-unification-decisions.md), [termination](study21-unification-termination.md) and [total solver](study21-total-executable-unification.md) | Notes on the `FiniteModel/` unification modules that the `BinaryUnifierCorrespondence` bridge uses. |
 
