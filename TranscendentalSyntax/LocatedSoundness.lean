@@ -300,7 +300,11 @@ namespace Derivation
 /-- **The axiom links of a derivation, at a placement of its conclusions**: the axiom
 `⊢ Xᵢ, Xᵢ^⊥` placed at `u`, `v` gives the pair `(u, v)`; the par and the tensor place their
 premises' active formulas at the principal formula's address followed by `l` and `r`; the tensor
-and MIX split the context in order; exchange exchanges the placement. -/
+and MIX split the context in order; exchange exchanges the placement.
+
+Meaningful only when `Θ.map Prod.fst = Γ`: on a placement of another shape, the axiom, par and
+tensor cases return `[]` rather than reject it, which would silently drop axioms. Every theorem
+here carries that hypothesis, and `Derivation.linking` uses the root placement, which has it. -/
 def links : {Γ : List Formula} → Derivation Γ → Placement → List (SequentVertex × SequentVertex)
   | _, .ax _, [(_, u), (_, v)] => [(u, v)]
   | _, .ax _, _ => []
