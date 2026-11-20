@@ -48,12 +48,23 @@ vehicle lies in `⟦⊢ Xᵢ, Xᵢ^⊥⟧` for every atom (#303's `axiomVehicle_
 its only remaining hypothesis is that the basis realises the atomic axiom, which #303 shows can
 fail (`AxiomRealisationExamples`), and which holds for #303's `posBasis`
 (`LeafAdequacyExamples.posBasis_eta_of_root`, from `posBasis_axiom` alone, without #305's uniform
-hypothesis).
+hypothesis). "Unconditional" is relative to the atomic axioms *and* to #302's basis axioms: it is
+about `LocatedBasis linearBase`, whose adapter at every pair of addresses for each atom and whose
+one-site carriers (`sites_eq`) are a strong uniformity assumption of the reconstruction, not
+derived from local biorthogonality or from ES2022 Def 6.1. Not every family of located behaviours
+need admit such an adapter, and not every located basis realises η-expansion (#303's `top` and
+`negOne`). It is about the recursively defined raw vehicles `etaVehicle A`; nothing here is said
+of the normalising bases or of the printed adapter equality.
 
 **Mismatched atoms at the leaves** (`LocatedBasis.linkAdequate_mix_of_root`). #304's
 `ConnectorAdequate.mix`, at the root, moves to any two distinct addresses the same way: if the
 atoms `i` and `j` are root-adequate, `Ω i u` and `Ω j u'` are link-adequate at `u`, `u'`. This is
-#304's no-go at the leaves; it is not discrimination of atoms.
+#304's no-go at the leaves; it is not discrimination of atoms. **For compound formulas**
+(`LocatedBasis.SameShape`, `LocatedBasis.leafAdequate_mismatched_of_root`,
+`LocatedBasis.etaVehicle_mem_mismatched_of_root`): if every atomic axiom is realised, `ξ_A` lies in
+`⟦⊢ A, B^⊥⟧` for every `B` of the same connective tree and leaf polarities as `A`, whatever its
+atoms. So atom matching must be the typing layer's for compound identities too, as #58's decision
+has it.
 
 **By hand and in Lean.** Everything named above is in Lean. By hand only, as in #305: that
 `etaVehicle A` is #294's stable vehicle of the η-expanded proof structure for every `A`, up to
@@ -221,6 +232,55 @@ theorem linkAdequate_mix_of_root {i j : Nat}
   have hB' := (Ω.behaviour j (1, [])).isBehaviour
   rw [Ω.sites_eq] at hB hA' hB'
   exact Ω.linkAdequate_of_root (hi.mix hB hA' hB' hj) hu
+
+/-- **Same shape**: the same connective tree and leaf polarities, whatever the atom indices. -/
+def SameShape : Formula → Formula → Prop
+  | .atom _, .atom _ => True
+  | .negAtom _, .negAtom _ => True
+  | .tensor a b, .tensor c d => SameShape a c ∧ SameShape b d
+  | .par a b, .par c d => SameShape a c ∧ SameShape b d
+  | _, _ => False
+
+/-- **Mismatched atoms in compound formulas**: if every atom is connector-adequate at the root, the
+identity links of `A`'s η-expansion are adequate against any `B` of the same shape, whatever its
+atoms. #304's no-go lifted to compound formulas: atom matching is the syntax's. -/
+theorem leafAdequate_mismatched_of_root
+    (h : ∀ i, ConnectorAdequate (Ω.behaviour i (0, [])).carrier (Ω.behaviour i (1, [])).carrier) :
+    ∀ (A B : Formula) (w w' : SequentVertex), w.1 ≠ w'.1 → SameShape A B →
+      Ω.LeafAdequate A B w w'
+  | .atom i, .atom j, _, _, hw, _ =>
+      Ω.linkAdequate_mix_of_root (h i) (h j) fun e => hw (congrArg Prod.fst e)
+  | .negAtom i, .negAtom j, _, _, hw, _ =>
+      Ω.linkAdequate_mix_of_root (h j) (h i) fun e => hw (congrArg Prod.fst e).symm
+  | .tensor a b, .tensor c d, _, _, hw, hs =>
+      ⟨leafAdequate_mismatched_of_root h a c _ _ hw hs.1,
+        leafAdequate_mismatched_of_root h b d _ _ hw hs.2⟩
+  | .par a b, .par c d, _, _, hw, hs =>
+      ⟨leafAdequate_mismatched_of_root h a c _ _ hw hs.1,
+        leafAdequate_mismatched_of_root h b d _ _ hw hs.2⟩
+  | .atom _, .negAtom _, _, _, _, hs => nomatch hs
+  | .atom _, .tensor _ _, _, _, _, hs => nomatch hs
+  | .atom _, .par _ _, _, _, _, hs => nomatch hs
+  | .negAtom _, .atom _, _, _, _, hs => nomatch hs
+  | .negAtom _, .tensor _ _, _, _, _, hs => nomatch hs
+  | .negAtom _, .par _ _, _, _, _, hs => nomatch hs
+  | .tensor _ _, .atom _, _, _, _, hs => nomatch hs
+  | .tensor _ _, .negAtom _, _, _, _, hs => nomatch hs
+  | .tensor _ _, .par _ _, _, _, _, hs => nomatch hs
+  | .par _ _, .atom _, _, _, _, hs => nomatch hs
+  | .par _ _, .negAtom _, _, _, _, hs => nomatch hs
+  | .par _ _, .tensor _ _, _, _, _, hs => nomatch hs
+
+/-- **η-expansion accepts mismatched compound sequents**: if every atomic axiom is realised, `ξ_A`
+lies in `⟦⊢ A, B^⊥⟧` for every `B` of the same shape as `A`, whatever its atoms. So the semantics
+does not enforce atom matching for compound identities either; that is the typing layer's. -/
+theorem etaVehicle_mem_mismatched_of_root
+    (h : ∀ i, (Ω.sequent [.atom i, .negAtom i]).carrier axiomVehicle) (A B : Formula)
+    (hs : SameShape A B) :
+    (Ω.sequent [A, B.dual]).carrier (etaVehicle A (0, []) (1, [])) :=
+  Ω.etaVehicle_mem_mismatched A B
+    (Ω.leafAdequate_mismatched_of_root (fun i => (Ω.axiomVehicle_mem_iff i).mp (h i)) A B _ _
+      (by decide) hs)
 
 end LocatedBasis
 
