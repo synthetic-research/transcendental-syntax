@@ -120,3 +120,4 @@ import Calibration.TwoParsExamples
 import Calibration.TwoPlusTwo
 import Calibration.UniquePartnersExamples
 import Calibration.SequentialisationExamples
+import Calibration.SplittingTensorExamples
