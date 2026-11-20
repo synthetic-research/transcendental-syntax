@@ -221,9 +221,10 @@ theorem of_linkEquiv {A B : Links} (h : LinkEquiv A B) : UnorientedPerm A B := b
 
 /-- **A list whose ends are distinct, each entry of which is in `B` in one orientation or the
 other, and no shorter than `B`, is `B` up to orientation and order.** -/
-theorem of_ends_nodup [DecidableEq α] {A B : List (α × α)}
+theorem of_ends_nodup {A B : List (α × α)}
     (hnd : (A.flatMap fun e => [e.1, e.2]).Nodup) (hmem : ∀ e ∈ A, e ∈ B ∨ (e.2, e.1) ∈ B)
     (hlen : B.length ≤ A.length) : UnorientedPerm A B := by
+  classical
   let g : α × α → α × α := fun e => if e ∈ B then e else (e.2, e.1)
   have hr : Reoriented A (A.map g) := by
     clear hmem hlen hnd
