@@ -179,6 +179,7 @@ TranscendentalSyntax.DerivationCut	P	root
 TranscendentalSyntax.DerivationCutReindex	P	root
 TranscendentalSyntax.SwitchedSyntaxGraph	P	root
 TranscendentalSyntax.Sequentialisation	P	root
+TranscendentalSyntax.DerivationCorrectness	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
