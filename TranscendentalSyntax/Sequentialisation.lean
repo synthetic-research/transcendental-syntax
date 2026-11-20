@@ -42,13 +42,14 @@ two premise edges of `w` close a cycle. So `exists_derivation` holds for every s
 **Which direction uses semantics.** `CorrectMIX ⇒ ∃ derivation` is basis-free. The converse in
 `LocatedBasis.correctMIX_iff_exists_derivation` goes through #321's soundness and #315's bridge,
 so it assumes a basis with atomic adequacy and the atomic test condition; a syntax-only proof that
-every derivation's linking is `CorrectMIX` is not here.
+every derivation's linking is `CorrectMIX` is not in this file; it is #325's
+`Derivation.correctMIX`.
 
 **What blocked the general case here** (closed by #327). `SplittingProperty (fun _ => True)`: with ⅋s inside the
 entries, a path from `w·l` to `w·r` avoiding `w` may cross a ⅋ through both premises, so it is in
 no switching graph, and acyclicity no longer excludes it. The classical splitting lemma
 (Danos–Regnier's, or Girard's through empires) shows that some ⊗ entry still splits; it is not
-formalised here. Given it, `exists_derivation_of_splitting` gives sequentialisation for all of
+formalised here; it is proved in #327 (`SplittingTensor.splittingProperty_all`). Given it, `exists_derivation_of_splitting` gives sequentialisation for all of
 MLL+MIX with no further work.
 
 **Corollaries in the located linear semantics** (a reconstruction, #58's evidence label 6: at the
