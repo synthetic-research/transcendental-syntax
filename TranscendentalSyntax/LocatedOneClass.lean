@@ -4,8 +4,6 @@ import TranscendentalSyntax.LocatedSwitchingConnectivity
 /-!
 # One-class contraction of foreign links in the linear base
 
-# One-class contraction of foreign links in the linear base
-
 The gate that #58's C3 MLL-laws study (§7) sets for a relative one-class orthogonality: a located
 analogue of ES2022 Lemma 5.2 (invariance of orthogonality under execution) for `⊥¹`, counting
 classes, on the library's ray-injective execution, which ES2022 Def 2.16 does not ask for, at the

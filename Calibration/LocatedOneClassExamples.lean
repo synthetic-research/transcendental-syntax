@@ -30,6 +30,8 @@ constellations; not the reading on sets of entries; not thesis Def 37.28 with ro
   `𝒰_L` (`thirdRayMerged_oneClass`). So `MergeSetup.oneAt_iff` fails without its hypothesis that
   the two linked rays are each other's only partners. This is the shape of #300's doubted test and
   of `LinearFreezing`'s converse failure: a ray of two partners, outside the linear base.
+  It shows the hypothesis is needed for the generic merge setup. It does not show a separate
+  "only partners" condition is needed inside `𝒰_L`, where `AtMostOnePartner` already implies it.
 
 **Not claimed.** The located `⟦⊢ Γ⟧` stays MLL+MIX (#334); no connective law for `OneAt` at located
 sites; an exact count of two classes for `mixAxioms` (at least two is proved). The finite partition
@@ -280,7 +282,8 @@ theorem thirdRayMerged_oneClass {L : StableSite → Prop} (hL : L ℓ) :
 /-- **"Only partners" cannot be dropped** from `MergeSetup.oneAt_iff`: with every site foreign
 (`M = ∅`, against `∅ ∈ 𝒰_∅`), the test with a third ray is not `O¹_L`-related to `∅`, while its
 merge along a link of that ray is. Every field of `MergeSetup` but the two "only partners" ones
-holds for this merge (`thirdRay_partners`). -/
+holds for this merge (`thirdRay_partners`). The test is deliberately outside `𝒰_L`: this is
+sharpness of the generic merge setup, not a failure inside the linear universe. -/
 theorem onlyPartners_needed {L : StableSite → Prop} (hL : L ℓ) :
     ¬ OneAt L (emptyConstellation signature) (thirdRay ℓ) ∧
       OneAt L (emptyConstellation signature) (thirdRayMerged ℓ) := by
