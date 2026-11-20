@@ -128,6 +128,7 @@ import TranscendentalSyntax.EtaExpansion
 import TranscendentalSyntax.LeafAdequacy
 import TranscendentalSyntax.LocatedSwitchingTests
 import TranscendentalSyntax.EtaStructure
+import TranscendentalSyntax.EtaStructureCorrectness
 import TranscendentalSyntax.LocatedStructuralCompleteness
 import TranscendentalSyntax.LocatedCut
 import TranscendentalSyntax.LocatedComposition
