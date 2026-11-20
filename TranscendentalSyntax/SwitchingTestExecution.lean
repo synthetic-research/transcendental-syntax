@@ -1431,14 +1431,14 @@ end Execution
 
 /-! ## The stable test of an eligible structure is a presentation of the source test -/
 
-theorem mem_zip_map_self {α β : Type} (g : α → β) :
+theorem mem_zip_map_of_mem {α β : Type} (g : α → β) :
     ∀ (l : List α) {a : α}, a ∈ l → (a, g a) ∈ l.zip (l.map g)
   | [], _, h => by cases h
   | b :: l, a, h => by
       simp only [List.map_cons, List.zip_cons_cons, List.mem_cons, Prod.mk.injEq] at h ⊢
       rcases h with rfl | h
       · exact .inl ⟨rfl, rfl⟩
-      · exact .inr (mem_zip_map_self g l h)
+      · exact .inr (mem_zip_map_of_mem g l h)
 
 namespace ProofStructure
 
@@ -1630,7 +1630,7 @@ theorem stableTest_has {Φ' : RawConstellation signature}
       · cases he
       · cases he
         have hl' := List.mem_append_right p.tensors hl
-        refine .inl (.inr ⟨(l, ϕ (p.nameOf l.principal)), mem_zip_map_self _ p.pars hl, ?_⟩)
+        refine .inl (.inr ⟨(l, ϕ (p.nameOf l.principal)), mem_zip_map_of_mem _ p.pars hl, ?_⟩)
         have e₁ := nameOf_premise hwf hcut hty hΓ hl' .left
         have e₂ := nameOf_premise hwf hcut hty hΓ hl' .right
         unfold stableParStars keptShape MLL.kept positionSite
@@ -1650,7 +1650,7 @@ theorem stableTest_has {Φ' : RawConstellation signature}
       · cases he
       · cases he
         have hl' := List.mem_append_right p.tensors hl
-        refine .inl (.inr ⟨(l, ϕ (p.nameOf l.principal)), mem_zip_map_self _ p.pars hl, ?_⟩)
+        refine .inl (.inr ⟨(l, ϕ (p.nameOf l.principal)), mem_zip_map_of_mem _ p.pars hl, ?_⟩)
         have e₁ := nameOf_premise hwf hcut hty hΓ hl' .left
         have e₂ := nameOf_premise hwf hcut hty hΓ hl' .right
         unfold stableParStars cutShape cutSide positionSite
