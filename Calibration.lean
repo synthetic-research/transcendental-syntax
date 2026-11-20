@@ -103,6 +103,7 @@ import Calibration.MismatchedLiteralExamples
 import Calibration.LocatedCutExamples
 import Calibration.LocatedCompositionExamples
 import Calibration.LocatedDenotationalCutExamples
+import Calibration.LocatedSoundnessExamples
 import Calibration.TypedCutExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples

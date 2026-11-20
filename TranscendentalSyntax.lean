@@ -142,6 +142,7 @@ import TranscendentalSyntax.LocatedComposition
 import TranscendentalSyntax.LocatedPolarityFlip
 import TranscendentalSyntax.LocatedDenotationalCut
 import TranscendentalSyntax.LinearFreezing
+import TranscendentalSyntax.LocatedSoundness
 import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
 import TranscendentalSyntax.StellarCorrectnessMix
