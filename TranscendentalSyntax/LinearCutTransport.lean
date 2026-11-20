@@ -1,5 +1,6 @@
 import TranscendentalSyntax.LinearFreezing
-import TranscendentalSyntax.LocatedDenotationalCut
+import TranscendentalSyntax.LocatedBasis
+import TranscendentalSyntax.LocatedComposition
 
 /-!
 # The contextual-test argument for the located denotational cut, with `Δ` empty

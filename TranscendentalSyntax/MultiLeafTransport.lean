@@ -1,4 +1,5 @@
-import TranscendentalSyntax.LocatedDenotationalCut
+import TranscendentalSyntax.LocatedComposition
+import TranscendentalSyntax.LocatedPolarityFlip
 
 /-!
 # The multi-leaf transport: a one-star premise through a compound cut wiring
