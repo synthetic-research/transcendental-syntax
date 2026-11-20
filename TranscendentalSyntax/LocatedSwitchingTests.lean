@@ -3,8 +3,6 @@ import TranscendentalSyntax.LeafAdequacy
 /-!
 # Switching tests in the orthogonal, over a located basis of the linear base
 
-# Switching tests in the orthogonal, over a located basis of the linear base
-
 The gate of #58's C3 programme after #306: a located analogue of ES2022 Lemma 6.8 (rendered
 page 55), `Tests(⊢ Γ) ⊆ ⟦⊢ Γ⟧_Ω^{⊥fin}`: the switching tests of a sequent lie in the orthogonal of
 its interpretation. This module is a reconstruction (#58's evidence label 6), on the library's
@@ -43,9 +41,15 @@ for an atomic vertex.
      (`leafRay`), the site of the leaf's basis behaviour `Ω i v`;
   3. the uncoloured roots `q_{(k, ε)}(X)` (the source's `p_{Aᵢ}(X)`) are erased.
   So every ray of the test is `−s_v(X)` at a leaf `v`, and the test is a member of `𝒰_L` at the
-  sequent's sites, with no star at a position site. By hand, not in Lean: steps 1–3 give
-  `locatedTest` from `sequentTest` up to presentation, and erasing the roots, which have no
-  selected colour, changes no membership in the linear base.
+  sequent's sites, with no star at a position site. **`locatedTest` is a new, reconstructed
+  test, not a proved translation of ES2022 Def 5.4.** Step 1 fuses internal links, which is
+  execution, not presentation: it can change the number and shape of the stars; step 2 is Prop
+  5.7's adapter-mediated execution correspondence; step 3 is a separate claim that erasing the
+  roots, which have no selected colour, changes no membership in the linear base. By hand, not in
+  Lean, these steps relate `locatedTest` to the library's `sequentTest` through execution with
+  adapters followed by equivalence under this pole; that correspondence is an open gate, so the
+  theorems below are about `locatedTest`, not about the paper's tests. ES2022 Def 5.4 also assumes
+  a sequent with distinct variables, which `Γ : List Formula` does not ask.
 - **The atomic test condition** (`LocatedBasis.AtomicTests`, `LocatedBasis.AtomicTestCondition`):
   at each leaf `v`, the one-ray star `[−s_v(X)]` (`atomTest`) lies in the negation of the leaf's
   interpretation: in `(Ω i v)^⊥` for a leaf `Xᵢ`, and in `Ω i v` for a leaf `Xᵢ^⊥`
