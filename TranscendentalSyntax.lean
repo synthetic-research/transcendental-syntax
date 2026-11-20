@@ -145,6 +145,8 @@ import TranscendentalSyntax.LinearFreezing
 import TranscendentalSyntax.MultiLeafTransport
 import TranscendentalSyntax.LinearCutTransport
 import TranscendentalSyntax.LocatedSoundness
+import TranscendentalSyntax.DerivationTransport
+import TranscendentalSyntax.DerivationCut
 import TranscendentalSyntax.ProofStructureTestUnion
 import TranscendentalSyntax.StellarCorrectness
 import TranscendentalSyntax.StellarCorrectnessMix

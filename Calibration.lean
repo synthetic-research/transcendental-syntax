@@ -107,6 +107,7 @@ import Calibration.LocatedSoundnessExamples
 import Calibration.TypedCutExamples
 import Calibration.LinearFreezingExamples
 import Calibration.TypedCompoundCutExamples
+import Calibration.DerivationCutExamples
 import Calibration.StellarCorrectnessExamples
 import Calibration.StellarCorrectnessMixExamples
 import Calibration.LogicalCorrectnessExamples
