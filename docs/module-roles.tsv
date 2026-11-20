@@ -189,6 +189,8 @@ TranscendentalSyntax.StructureRepresentation	P	root
 TranscendentalSyntax.NamedSwitchingGraphs	P	root
 TranscendentalSyntax.StructureIsomorphism	P	root
 TranscendentalSyntax.SwitchingTestBridge	P	root
+TranscendentalSyntax.ComponentEntries	P	root
+TranscendentalSyntax.SwitchingTestExecution	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
