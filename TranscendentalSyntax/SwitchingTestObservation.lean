@@ -565,8 +565,8 @@ theorem singleClass_keepSites_execution_iff :
   exact ⟨fun h => h.of_presentationEquiv f, fun h => h.of_presentationEquiv f.symm⟩
 
 include hwf hcut hty hΓ hV hΦ' in
-/-- **Executing the test first keeps the `O_L` verdict** (a verdict agreement, thesis §68.21's
-reading, reconstructed): for an eligible structure with stable vehicle `V`, a switching `ϕ` and
+/-- **Executing the test first keeps the `O_L` verdict** (a verdict agreement in the reconstruction
+following thesis §68.6, counting classes, under `hMGU`): for an eligible structure with stable vehicle `V`, a switching `ϕ` and
 the stable source test `Φ'`, `V ⊎ Φ'` lies in `𝒰_L` at the sites the structure uses exactly when
 `V ⊎ Ex_A(Φ')` lies in `𝒰_L` at the leaf sites, with the roots kept; and exactly when it does with
 them erased. Not a pre-execution lemma: both sides are shown equivalent to `V ⊎ Test(⊢ Γ)^ϕ`'s
