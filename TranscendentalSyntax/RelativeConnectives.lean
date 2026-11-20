@@ -81,6 +81,11 @@ behaviours only (Defs 5.15–5.16).
   behaviours relative to `U`. `B ⊗ C` contains `s₂`, and no union with `s₂ ⊎ s₂` lies in `U`, so
   `A ⊗ (B ⊗ C)` is `U`, while `(A ⊗ B) ⊗ C` does not contain `s₃`. There `A ⊙ B` contains
   `s₀ ⊎ s₂`, outside `U`.
+- **Without an empty test** (`PreBehaviour.orthogonalIn_pretensor_biorthogonalIn_of_nonempty`,
+  `PreBehaviour.tensorIn_assoc_of_nonempty`, #58's C3 MLL-laws study): for a relation that is not
+  a pole, the inner closure moves out when `W` is nonempty and the relation's related pairs have
+  their sub-unions in `U`, and the tensor is associative for nonempty pre-tensors `A ⊙ B` and
+  `B ⊙ C` in `U`. Nonemptiness and sub-union closure take the place of the empty test.
 - **ES2022 Lemma 6.4 and thesis §70.14, abstract, relative to `U`**
   (`PreBehaviour.IsPole.lemma6_4_in`): `(C ⊸ A) ⊗ (D ⊸ B) ⊆ (C ⊗ D) ⊸ (A ⊗ B)` for behaviours
   relative to `U` whose pre-tensors `C ⊙ A^⊥U`, `D ⊙ B^⊥U` and `A ⊙ B` lie in `U`, with no
@@ -513,6 +518,51 @@ theorem PreBehaviour.IsPole.tensorIn_assoc (hP : PreBehaviour.IsPole U O) {A B C
       (empty_pretensor (PreBehaviour.empty_mem_of_isBehaviourIn hE hA)
         (PreBehaviour.empty_mem_of_isBehaviourIn hE hB)),
     PreBehaviour.orthogonalIn_pretensor_assoc hP.presentationInvariant]
+
+/-- **Moving an inner closure out without an empty test**: `(X ⊙ W^⊥⊥U)^⊥U = (X ⊙ W)^⊥U` relative
+to `U`, for a symmetric, union-invariant relation whose related pairs have their sub-unions in `U`
+(`O X (Y ⊎ Z) → X ⊎ Y ∈ U`), and a nonempty `W` in `U`. No pole is asked, and no member of `W` need
+present `∅`: a member `w` of `W` makes `Φ ⊎ x` a member of `W^⊥U`, through sub-union closure. -/
+theorem PreBehaviour.orthogonalIn_pretensor_biorthogonalIn_of_nonempty (hS : ∀ Φ Ψ, O Φ Ψ → O Ψ Φ)
+    (hunion : UnionInvariant O) (hdown : ∀ X Y Z, O X (Y.disjointUnion Z) → U (X.disjointUnion Y))
+    {X W : PreBehaviour σ} (hWU : ∀ Φ, W Φ → U Φ) (hW : ∃ w, W w) :
+    PreBehaviour.orthogonalIn U O
+        (X.pretensor (PreBehaviour.orthogonalIn U O (PreBehaviour.orthogonalIn U O W))) =
+      PreBehaviour.orthogonalIn U O (X.pretensor W) := by
+  funext Φ
+  refine propext ⟨PreBehaviour.orthogonalIn_antitone ?_ Φ, ?_⟩
+  · rintro _ ⟨x, w, hx, hw, rfl⟩
+    exact ⟨x, w, hx, PreBehaviour.subset_biorthogonalIn hS hWU w hw, rfl⟩
+  · rintro ⟨hΦ, h⟩
+    refine ⟨hΦ, ?_⟩
+    rintro _ ⟨x, w', hx, hw', rfl⟩
+    obtain ⟨w, hw⟩ := hW
+    have hxw : ∀ w, W w → O (Φ.disjointUnion x) w := fun w hw =>
+      (hunion Φ x w).mpr (hS _ _ (h _ ⟨x, w, hx, hw, rfl⟩))
+    have hperp : PreBehaviour.orthogonalIn U O W (Φ.disjointUnion x) :=
+      ⟨hdown Φ x w ((hunion Φ x w).mp (hxw w hw)), fun w hw => hS _ _ (hxw w hw)⟩
+    exact hS _ _ ((hunion Φ x w').mp (hw'.2 _ hperp))
+
+/-- **Associativity of the tensor relative to `U` without an empty test**: for a symmetric,
+presentation- and union-invariant relation with sub-union closure, and nonempty pre-tensors
+`A ⊙ B` and `B ⊙ C` lying in `U`. No pole is asked, and `A`, `B`, `C` need not be behaviours: the
+inner closures move out (`PreBehaviour.orthogonalIn_pretensor_biorthogonalIn_of_nonempty`), and
+the pre-tensors agree up to presentation. It applies to relations with no empty test, such as a
+one-class relation (`LocatedOneClass`), where `PreBehaviour.IsPole.tensorIn_assoc` does not. -/
+theorem PreBehaviour.tensorIn_assoc_of_nonempty (hS : ∀ Φ Ψ, O Φ Ψ → O Ψ Φ)
+    (hO : PresentationInvariant O) (hunion : UnionInvariant O)
+    (hdown : ∀ X Y Z, O X (Y.disjointUnion Z) → U (X.disjointUnion Y))
+    {A B C : PreBehaviour σ} (hAB : ∀ Φ, A.pretensor B Φ → U Φ) (hBC : ∀ Φ, B.pretensor C Φ → U Φ)
+    (hAB' : ∃ w, A.pretensor B w) (hBC' : ∃ w, B.pretensor C w) :
+    PreBehaviour.tensorIn U O A (PreBehaviour.tensorIn U O B C) =
+      PreBehaviour.tensorIn U O (PreBehaviour.tensorIn U O A B) C := by
+  unfold PreBehaviour.tensorIn
+  rw [PreBehaviour.orthogonalIn_pretensor_biorthogonalIn_of_nonempty hS hunion hdown hBC hBC',
+    PreBehaviour.orthogonalIn_pretensor_comm hO
+      (PreBehaviour.orthogonalIn U O (PreBehaviour.orthogonalIn U O (A.pretensor B))) C,
+    PreBehaviour.orthogonalIn_pretensor_biorthogonalIn_of_nonempty hS hunion hdown hAB hAB',
+    PreBehaviour.orthogonalIn_pretensor_comm hO C (A.pretensor B),
+    PreBehaviour.orthogonalIn_pretensor_assoc hO]
 
 end Associativity
 
