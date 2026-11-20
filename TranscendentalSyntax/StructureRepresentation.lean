@@ -1,7 +1,14 @@
 import TranscendentalSyntax.SplittingTensor
 
 /-!
-# Every eligible proof-structure is a `structureOf`, up to its positions
+# Eligible proof structures transferred to complete typed linkings
+
+Preserving the stable vehicle and `CorrectMIX`: an observational representation at these two
+observables, not an isomorphism of `ProofStructure` data, of positions or of switching graphs.
+`correctMIX_eq` is basis-free, but its proof goes through #319's located-test characterisation
+(#292's counting-classes linear pole), so the transferred syntactic iff is not proof-theoretically
+independent of that bridge; a direct switching-graph correspondence through #216's names would be
+the source-independent alternative, and is not given here.
 
 The representation that #323's review (section 4) asked for in #58's C3 programme: #315's
 `structureOf Γ L` places one axiom per pair of a linking `L` on `Γ`'s syntax trees, numbered in a
