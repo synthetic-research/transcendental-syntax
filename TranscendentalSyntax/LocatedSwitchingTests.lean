@@ -574,6 +574,19 @@ def testRoot (ϕ : Switching) : Formula → SequentVertex → List (Term signatu
   | .tensor a b, w => testRoot ϕ a (child w .left) ++ testRoot ϕ b (child w .right)
   | .par a b, w => if ϕ w then testRoot ϕ b (child w .right) else testRoot ϕ a (child w .left)
 
+/-- **The root star of a located test has a ray**: a leaf the switching keeps. -/
+theorem testRoot_ne_nil (ϕ : Switching) : ∀ (A : Formula) (w : SequentVertex), testRoot ϕ A w ≠ []
+  | .atom _, _ => by simp [testRoot]
+  | .negAtom _, _ => by simp [testRoot]
+  | .tensor a _, w => by
+      simp only [testRoot]
+      exact fun h => testRoot_ne_nil ϕ a _ (List.append_eq_nil_iff.mp h).1
+  | .par a b, w => by
+      simp only [testRoot]
+      split
+      · exact testRoot_ne_nil ϕ b _
+      · exact testRoot_ne_nil ϕ a _
+
 /-- **The other stars of the located test** of `A` at `w`: one for each premise that a par's
 switching cuts off, with that premise's own test. -/
 def testRest (ϕ : Switching) : Formula → SequentVertex → RawConstellation signature

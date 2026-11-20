@@ -432,19 +432,6 @@ theorem raysAtZero_empty : RaysAtZero (emptyConstellation signature) := by
   intro j hj
   simp [emptyConstellation] at hj
 
-theorem testRoot_ne_nil (ϕ : Switching) : ∀ (A : Formula) (w : SequentVertex),
-    testRoot ϕ A w ≠ []
-  | .atom _, _ => by simp [testRoot]
-  | .negAtom _, _ => by simp [testRoot]
-  | .tensor a _, w => by
-      simp only [testRoot]
-      exact fun h => testRoot_ne_nil ϕ a _ (List.append_eq_nil_iff.mp h).1
-  | .par a b, w => by
-      simp only [testRoot]
-      split
-      · exact testRoot_ne_nil ϕ b _
-      · exact testRoot_ne_nil ϕ a _
-
 theorem testRest_raysAtZero (ϕ : Switching) : ∀ (A : Formula) (w : SequentVertex),
     RaysAtZero (testRest ϕ A w)
   | .atom _, _ => raysAtZero_empty

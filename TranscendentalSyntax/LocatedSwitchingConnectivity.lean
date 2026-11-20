@@ -323,19 +323,6 @@ theorem rayZero_listStar {l : List (Term signature)} (hl : l ≠ []) :
       exact ⟨v, by rw [rayRef_ofList_listStar_zero]; rfl⟩
   | succ j => simp [RawConstellation.ofList] at hj
 
-/-- **The root star of a located test has a ray**: a leaf the switching keeps. -/
-theorem testRoot_ne_nil (ϕ : Switching) : ∀ (A : Formula) (w : SequentVertex), testRoot ϕ A w ≠ []
-  | .atom _, _ => by simp [testRoot]
-  | .negAtom _, _ => by simp [testRoot]
-  | .tensor a _, w => by
-      simp only [testRoot]
-      exact fun h => testRoot_ne_nil ϕ a _ (List.append_eq_nil_iff.mp h).1
-  | .par a b, w => by
-      simp only [testRoot]
-      split
-      · exact testRoot_ne_nil ϕ b _
-      · exact testRoot_ne_nil ϕ a _
-
 /-- **The other stars of a located test have first rays.** -/
 theorem testRest_rayZero (ϕ : Switching) :
     ∀ (A : Formula) (w : SequentVertex), RayZero (testRest ϕ A w)
