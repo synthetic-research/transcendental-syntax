@@ -36,12 +36,17 @@ labelled by the subformula at each position, dualised on the side of `A^⊥`.
   for ray; only the indices of the stars differ, as `ξ_A` interleaves the stars of a compound
   formula's premises (`RawConstellation.disjointUnion`) and the stable vehicle lists them. So the
   order of the two rays in a star already agrees: both put the positive atom's end first.
-- **The identity rule on typed structures** (`EtaStructure.stableVehicle_mem`): over a located
+- **Semantic membership of the well-typed η-structure's stable vehicle**
+  (`EtaStructure.stableVehicle_mem`): over a located
   basis of the linear base (#302's `LocatedBasis linearBase`) that realises every atomic axiom, the
   stable vehicle of `etaStructure A` lies in `⟦⊢ A, A^⊥⟧`. From #306's
   `LocatedBasis.etaVehicle_mem_of_root` and the bridge, since an indexed behaviour does not see
   presentations (`EtaStructure.carrier_congr`: its carrier is an orthogonal relative to `𝒰_L`, a
-  pole whose base does not see them).
+  pole whose base does not see them). This is not proof-net correctness: `WellTyped` checks labels,
+  not switching cycles, and `CorrectMIX` of `etaStructure A` is not proved; nor is the structure
+  shown to be Figure 24's translation of a sequent proof, so this is not a formalised inference
+  rule, source Thm 6.7, or a refutation of #304's cross-atom acceptance. It is conditional on every
+  atomic axiom and on #302's basis axioms.
 
 **Scope.** The corollary is in #292's linear base (finite support, at most one partner for each
 ray, finitely many correct saturated classes; the counting-classes reading), at the stable sites,
@@ -740,7 +745,7 @@ theorem stableVehicle_etaVehicle : ∃ V, (etaStructure A).stableVehicle? = some
     V.PresentationEquivalent (etaVehicle A (0, []) (1, [])) :=
   ⟨_, stableVehicle_eq, etaVehicle_presentationEquivalent A 0 _ _⟩
 
-/-! ## The identity rule on typed structures -/
+/-! ## Semantic membership of the typed η-structure's stable vehicle -/
 
 /-- **An indexed behaviour does not see presentations**: its carrier is an orthogonal relative to
 `𝒰_L`, whose base does not see them. -/
@@ -751,7 +756,8 @@ theorem carrier_congr {U : PreBehaviour signature} (hU : PreBehaviour.BaseUniver
   rw [hT]
   exact (Locations.isPole_universeAt hU B.sites).orthogonalIn_congr e
 
-/-- **The identity rule on the typed η-expanded structure**: over a located basis of the linear
+/-- **Semantic membership of the typed η-expanded structure's stable vehicle** (not proof-net
+correctness): over a located basis of the linear
 base that realises every atomic axiom, the stable vehicle of `etaStructure A` lies in
 `⟦⊢ A, A^⊥⟧`. -/
 theorem stableVehicle_mem (Ω : LocatedBasis linearBase)
