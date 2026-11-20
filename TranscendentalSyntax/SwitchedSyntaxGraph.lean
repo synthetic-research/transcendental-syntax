@@ -10,9 +10,15 @@ reduced to the edge to its chosen premise, and conclusion hyperedges omitted), r
 vertices' names, the sequent addresses of #216, at any placement of formulas (#321's
 `Placement`).
 
-- **Paths and forests** (`Conn`, `EdgeForest`). A list of edges is a forest when no edge joins two
-  vertices that the other edges already join, in either direction; a loop, or two edges between the
-  same two vertices, is a cycle.
+- **Paths and forests** (`Conn`, `EdgeForest`). `EdgeForest E` says: removing every copy of an
+  edge, in either direction, disconnects its two ends. That is acyclicity for an edge list with no
+  repeated unoriented edge, and it detects loops; it does **not** detect two parallel copies of a
+  non-loop edge (`[(u, v), (v, u)]` satisfies it). It is a simple-edge predicate, not a multigraph
+  forest. The theorems here only derive it from the library's switching-graph acyclicity, which is
+  the stronger multigraph condition (`ProofLikeStructure.acyclic_of_correctMIX`), and only use it in
+  its literal form, "removing the edge disconnects its ends" (the tensor split); so no result relies
+  on it detecting parallel edges. A multigraph version over edge occurrences would be needed before
+  reusing it as general graph theory, e.g. for the general splitting lemma.
 - **The switched syntax forest of a placement** (`treeEdges`, `placedEdges`): each ⊗ vertex's two
   premise edges, and each ⅋ vertex's edge to the premise that the switching `ϕ` keeps (#314's
   `kept`). A linking `L` is **acyclic at the placement** (`Acyclic`) when for every switching its
@@ -89,8 +95,9 @@ abbrev Links := List (SequentVertex × SequentVertex)
 def Without (E : Links) (e : SequentVertex × SequentVertex) (x y : SequentVertex) : Prop :=
   (x, y) ∈ E ∧ (x, y) ≠ e ∧ (y, x) ≠ e
 
-/-- **The edges `E` make a forest**: no edge joins two vertices that the other edges already
-join. Parallel edges in opposite directions, and loops, are cycles. -/
+/-- **Removing any edge of `E` disconnects its ends**: every copy of the edge, in either direction,
+is removed. Loops count as cycles; two parallel copies of a non-loop edge do not, so this is
+acyclicity only for edge lists with no repeated unoriented edge (see the module overview). -/
 def EdgeForest (E : Links) : Prop :=
   ∀ e ∈ E, ¬ Conn (Without E e) e.1 e.2
 

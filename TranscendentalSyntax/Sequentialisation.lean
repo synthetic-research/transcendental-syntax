@@ -31,11 +31,17 @@ placements, so that no address is ever relocated: a placement `Θ` at pairwise a
   `exists_derivation_of_splitting` prove sequentialisation for every hereditary class of formulas
   with the splitting property.
 
-**The class proved** (`Formula.ParsBelowTensors`): formulas whose ⅋s all lie below their ⊗s, an
-iterated ⅋ of ⅋-free formulas, such as both formulas of Example 6.10's `Γ₆`. With no ⅋ entry,
+**The class proved** (`Formula.ParsBelowTensors`): no ⅋ occurs under a ⊗; equivalently an outer
+iterated ⅋ of ⅋-free formulas. The restriction is material: a correct linking of a sequent with a
+⅋ inside a ⊗ is outside this theorem. The class includes both formulas of Example 6.10's `Γ₆`. With no ⅋ entry,
 such a placement is ⅋-free, and every ⊗ entry splits (`tensorSplit_of_parFree`): the leaves joined
 to `w·l` by the edges not at `w` make one side, and `w·r` is not among them, since otherwise the
 two premise edges of `w` close a cycle. So `exists_derivation` holds for every such `Γ`.
+
+**Which direction uses semantics.** `CorrectMIX ⇒ ∃ derivation` is basis-free. The converse in
+`LocatedBasis.correctMIX_iff_exists_derivation` goes through #321's soundness and #315's bridge,
+so it assumes a basis with atomic adequacy and the atomic test condition; a syntax-only proof that
+every derivation's linking is `CorrectMIX` is not here.
 
 **What blocks the general case.** `SplittingProperty (fun _ => True)`: with ⅋s inside the
 entries, a path from `w·l` to `w·r` avoiding `w` may cross a ⅋ through both premises, so it is in
