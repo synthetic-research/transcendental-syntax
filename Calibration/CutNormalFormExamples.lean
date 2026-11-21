@@ -36,7 +36,8 @@ under `hMGU`. `CutAcyclic` is checked through a rank that every step lowers
   characterisation under at most one partner, counting classes). This is a remark beside
   the syntactic results; no located statement about `CutAcyclic` is proved.
 
-Not claimed: `CorrectMIX ⇒ CutAcyclic`, confluence, Thm 4.19 counting classes, Figure 24
+Not claimed here: `CorrectMIX ⇒ CutAcyclic`, proved in `ProofStructureCorrectReduction` and
+calibrated in `CorrectNormalFormExamples`; confluence, Thm 4.19 counting classes, Figure 24
 with cuts, Thms 6.7 and 6.12 with cut, thesis §70.5.
 -/
 
