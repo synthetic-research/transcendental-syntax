@@ -23,9 +23,10 @@ library's ray-injective execution, which ES2022 Def 2.16 does not ask for, at th
   #350's `vehicle_mem` does not apply, and its polarised vehicle lies in `⟦⊢ X₀ ⅋ X₀^⊥⟧¹` by
   `vehicle_mem'` (`axPar_mem`).
 
-**Not claimed.** Properness of compound formulas over #350's atom basis; whether `unitBasis`
-realises the axioms; discrimination of atoms by these bases (both ignore the atom index); the
-completeness half; cut, units, the flip.
+**Not claimed.** Properness of compound formulas over #350's atom basis (proved in
+`LocatedOneClassCompletenessExamples`, where `unitBasis` and `emptyBasis` are shown to lack atomic
+tests); whether `unitBasis` realises the axioms; discrimination of atoms by these bases (both ignore
+the atom index); the completeness half (in `LocatedOneClassCompleteness`); cut, units, the flip.
 -/
 
 namespace TranscendentalSyntax.MLL.LocatedOneClassPropernessExamples

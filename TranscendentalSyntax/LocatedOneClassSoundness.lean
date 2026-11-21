@@ -62,11 +62,16 @@ formulas of each ⅋ and ⊗ rule) lies in `⟦⊢ Γ⟧¹`. By induction on the
   `⟦A ⅋ B⟧¹` is not derived, and it fails in general (#354's
   `LocatedOneClassPropernessExamples.unitBasis_par_not_proper`). Here it is asked of the active
   formulas; #354's `LocatedOneClassProperness` removes the hypothesis
-  (`OneClassBasis.vehicle_mem'`).
-- The completeness half, `⟦⊢ Γ⟧¹ ⊆ StrictOne Γ` through a Lemma 6.8 analogue: #337's switching
-  tests have `−s_w(X)` at every leaf, while a test of `⟦Xᵢ^⊥⟧¹` is a member of `⟦Xᵢ⟧¹`, so they are
-  not tests of `⟦⊢ Γ⟧¹` as they stand, and a polarised `StrictOne` is not defined. Equality with
-  `StrictOne` fails at a lone atom anyway (the study's partial probe).
+  (`OneClassBasis.vehicle_mem'`). Over a basis with atomic tests (`OneClassBasis.AtomicTests`),
+  `atomBasis` among them, every formula is proper: `LocatedOneClassCompleteness`'s
+  `OneClassBasis.proper_of_atomicTests`.
+- The completeness half is not proved in this module: #337's switching tests have `−s_w(X)` at
+  every leaf, while a test of `⟦Xᵢ^⊥⟧¹` is a member of `⟦Xᵢ⟧¹`, so they are not tests of `⟦⊢ Γ⟧¹`
+  as they stand.
+  `LocatedOneClassTests` flips them at the negative leaves (`polarisedTest`, `StrictOneP`), and
+  `LocatedOneClassCompleteness` proves `⟦⊢ Γ⟧¹ ⊆ StrictOneP Γ` and completeness for linkings
+  joining dual atoms, under `OneClassBasis.AtomicTests`. Equality with `StrictOneP` fails at a lone
+  atom.
 - Cut, the units, the polarity flip, ES2022 Lemma 5.2, Def 6.13 and Thms 6.12 and 6.14 as printed,
   the reading on sets of entries, and thesis Def 37.28 with roots.
 - Invariance of `oneVehicle` under #323's `LinkEquiv`: reversing a pair changes `[+s_u, −s_v]` into
