@@ -202,6 +202,7 @@ TranscendentalSyntax.SwitchingTestObservation	P	root
 TranscendentalSyntax.LocatedOneClass	P	root
 TranscendentalSyntax.ProofStructureCutNormalForm	P	root
 TranscendentalSyntax.FixedLabelCertification	P	root
+TranscendentalSyntax.LocatedOneClassConnectives	P	root
 TranscendentalSyntax.ProofStructureCorrectReduction	P	root
 TranscendentalSyntax.ProofStructureCorrectMLLReduction	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
@@ -332,6 +333,7 @@ Calibration.SwitchingTestExecutionExamples	C
 Calibration.LocatedOneClassExamples	C
 Calibration.CutNormalFormExamples	C
 Calibration.FixedLabelCertificationExamples	C
+Calibration.LocatedOneClassConnectivesExamples	C
 Calibration.CorrectNormalFormExamples	C
 Calibration.TypedCutExamples	C
 Calibration.LinearFreezingExamples	C
