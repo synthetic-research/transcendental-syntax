@@ -177,3 +177,4 @@ import TranscendentalSyntax.SwitchingTestObservation
 import TranscendentalSyntax.LocatedOneClass
 import TranscendentalSyntax.ProofStructureCutNormalForm
 import TranscendentalSyntax.ProofStructureCorrectReduction
+import TranscendentalSyntax.ProofStructureCorrectMLLReduction

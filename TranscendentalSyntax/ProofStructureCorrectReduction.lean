@@ -50,9 +50,9 @@ MLL+MIX-certifiability only in the cut-free typed form proved in #336 (`ProofStr
 - Anything about Figure 24 with cuts (the translation of derivations with cuts), so not that the
   translation of every MLL+MIX proof with cuts meets the hypothesis; nor Thms 6.7 and 6.12 with
   cut, thesis §70.5, or any located statement.
-- A separate statement for `CorrectMLL`: it implies `CorrectMIX`
-  (`ProofStructure.correctMIX_of_correctMLL`), so its structures are covered, but that the normal
-  form is again `CorrectMLL` is not proved.
+- A separate statement for `CorrectMLL` here: it implies `CorrectMIX`
+  (`ProofStructure.correctMIX_of_correctMLL`), so its structures are covered. That the normal form
+  is again `CorrectMLL` is proved in `ProofStructureCorrectMLLReduction` (#NNN).
 -/
 
 namespace TranscendentalSyntax.MLL

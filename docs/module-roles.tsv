@@ -202,6 +202,7 @@ TranscendentalSyntax.SwitchingTestObservation	P	root
 TranscendentalSyntax.LocatedOneClass	P	root
 TranscendentalSyntax.ProofStructureCutNormalForm	P	root
 TranscendentalSyntax.ProofStructureCorrectReduction	P	root
+TranscendentalSyntax.ProofStructureCorrectMLLReduction	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
