@@ -180,3 +180,4 @@ import TranscendentalSyntax.FixedLabelCertification
 import TranscendentalSyntax.LocatedOneClassConnectives
 import TranscendentalSyntax.ProofStructureCorrectReduction
 import TranscendentalSyntax.LocatedCutElimination
+import TranscendentalSyntax.LocatedSoundnessWithCut
