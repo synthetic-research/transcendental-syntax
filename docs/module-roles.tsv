@@ -211,6 +211,7 @@ TranscendentalSyntax.LocatedOneClassSoundness	P	root
 TranscendentalSyntax.LocatedOneClassProperness	P	root
 TranscendentalSyntax.LocatedSoundnessWithCut	P	root
 TranscendentalSyntax.LocatedOneClassOrientation	P	root
+TranscendentalSyntax.LocatedOneClassTests	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
 TranscendentalSyntax.StellarCorrectnessMix	P	root
@@ -346,6 +347,7 @@ Calibration.LocatedOneClassSoundnessExamples	C
 Calibration.LocatedOneClassPropernessExamples	C
 Calibration.LocatedSoundnessWithCutExamples	C
 Calibration.LocatedOneClassOrientationExamples	C
+Calibration.LocatedOneClassTestsExamples	C
 Calibration.TypedCutExamples	C
 Calibration.LinearFreezingExamples	C
 Calibration.TypedCompoundCutExamples	C
