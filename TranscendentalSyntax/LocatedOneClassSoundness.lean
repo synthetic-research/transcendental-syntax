@@ -59,7 +59,10 @@ formulas of each ⅋ and ⊗ rule) lies in `⟦⊢ Γ⟧¹`. By induction on the
 **Not claimed.**
 - Soundness for #321's own vehicle `Derivation.vehicle`: see above.
 - (N) for compound formulas from (N) on atoms: `⟦A ⊗ B⟧¹` holds the pre-tensor, but nonemptiness of
-  `⟦A ⅋ B⟧¹` is not derived; it is asked of the active formulas.
+  `⟦A ⅋ B⟧¹` is not derived, and it fails in general (#354's
+  `LocatedOneClassPropernessExamples.unitBasis_par_not_proper`). Here it is asked of the active
+  formulas; #354's `LocatedOneClassProperness` removes the hypothesis
+  (`OneClassBasis.vehicle_mem'`).
 - The completeness half, `⟦⊢ Γ⟧¹ ⊆ StrictOne Γ` through a Lemma 6.8 analogue: #337's switching
   tests have `−s_w(X)` at every leaf, while a test of `⟦Xᵢ^⊥⟧¹` is a member of `⟦Xᵢ⟧¹`, so they are
   not tests of `⟦⊢ Γ⟧¹` as they stand, and a polarised `StrictOne` is not defined. Equality with
@@ -620,14 +623,18 @@ theorem placed_par {A B : Formula} {w : SequentVertex} {Θ : Placement} (hA : �
 /-! ## The ⊗ rule -/
 
 /-- **The ⊗ rule**: if `V₁ ∈ ⟦A, Θ₁⟧¹` and `V₂ ∈ ⟦B, Θ₂⟧¹`, with `A` at `w·l` and `B` at `w·r`,
-then `V₁ ⊎ V₂ ∈ ⟦A ⊗ B, Θ₁, Θ₂⟧¹`, under (N) for `A` and `B`. A test is `t ⊎ g₁ ⊎ g₂`, with `t` a
+then `V₁ ⊎ V₂ ∈ ⟦A ⊗ B, Θ₁, Θ₂⟧¹`, when every test of the conclusion gives (N) for `A` at `w·l`
+and `B` at `w·r` (`hN`). A test is `t ⊎ g₁ ⊎ g₂`, with `t` a
 test of `A ⊗ B` and `gᵢ` a test of `Θᵢ`. `X = V₁ ⊎ g₁` meets every test of `⟦A⟧¹` and
 `Y = V₂ ⊎ g₂` every test of `⟦B⟧¹`, while `t` meets every `a ⊎ b`. Crossing `⟦B⟧¹`'s sites
 (`oneAt_cross`) gives `Y` with `a ⊎ t` for every `a ∈ ⟦A⟧¹`, and crossing `⟦A⟧¹`'s gives `X` with
 `t ⊎ Y`. This replaces #321's route through #305's four-operand law, which uses `O_L`'s empty
 test. -/
-theorem placed_tensor {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂ : Placement}
-    (h : PlacedApart ((Formula.tensor A B, w) :: (Θ₁ ++ Θ₂))) (hA : Ω.Proper A) (hB : Ω.Proper B)
+theorem placed_tensor_of_tested {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂ : Placement}
+    (h : PlacedApart ((Formula.tensor A B, w) :: (Θ₁ ++ Θ₂)))
+    (hN : ∀ t g, Ω.tests (Formula.tensor A B) w t → Ω.placedTests (Θ₁ ++ Θ₂) g →
+      (∃ a, Ω.interp A (child w .left) a) ∧ (∃ a', Ω.tests A (child w .left) a') ∧
+        (∃ b, Ω.interp B (child w .right) b) ∧ ∃ b', Ω.tests B (child w .right) b')
     {V₁ V₂ : RawConstellation signature} (hV₁ : Ω.placed ((A, child w .left) :: Θ₁) V₁)
     (hV₂ : Ω.placed ((B, child w .right) :: Θ₂) V₂) :
     Ω.placed ((Formula.tensor A B, w) :: (Θ₁ ++ Θ₂)) (V₁.disjointUnion V₂) := by
@@ -650,6 +657,7 @@ theorem placed_tensor {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂ : Placeme
       (fun ℓ x y => x.elim (fun a => y.elim (hAB ℓ a) (hAP₂ .left A ℓ a))
         (fun p => y.elim (fun b => hAP₁ .right B ℓ b p) (hP₁₂ ℓ p))) hV₁.1 hV₂.1), ?_⟩
   rintro _ ⟨t, g, ht, hg, rfl⟩
+  obtain ⟨hA₁, hA₂, hB₁, hB₂⟩ := hN t g ht hg
   obtain ⟨g₁, g₂, hg₁, hg₂, ⟨e⟩⟩ := placedTests_append hg
   have hg₁U := placedTests_subset h12.1 g₁ hg₁
   have hg₂U := placedTests_subset h12.2.1 g₂ hg₂
@@ -666,7 +674,7 @@ theorem placed_tensor {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂ : Placeme
     oneAt_of_equiv (unionMoveOut V₁ a' g₁) (oneAt_symm (hV₁.2 _ ⟨a', g₁, ha', hg₁, rfl⟩))
   have hXU : stableLocations.UniverseAt selectStable linearBase
       (sitesUnion (formulaSites A (child w .left)) (placedSites Θ₁)) (V₁.disjointUnion g₁) := by
-    obtain ⟨a', ha'⟩ := (hA (child w .left)).2
+    obtain ⟨a', ha'⟩ := hA₂
     exact oneAt_down _ V₁ g₁ a' (oneAt_of_equiv ((RawConstellation.PresentationEquiv.refl V₁).disjointUnion
       (RawConstellation.disjointUnion_comm a' g₁)) (oneAt_symm (hV₁.2 _ ⟨a', g₁, ha', hg₁, rfl⟩)))
   have hY : ∀ b', Ω.tests B (child w .right) b' →
@@ -675,7 +683,7 @@ theorem placed_tensor {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂ : Placeme
     oneAt_of_equiv (unionMoveOut V₂ b' g₂) (oneAt_symm (hV₂.2 _ ⟨b', g₂, hb', hg₂, rfl⟩))
   have hYU : stableLocations.UniverseAt selectStable linearBase
       (sitesUnion (formulaSites B (child w .right)) (placedSites Θ₂)) (V₂.disjointUnion g₂) := by
-    obtain ⟨b', hb'⟩ := (hB (child w .right)).2
+    obtain ⟨b', hb'⟩ := hB₂
     exact oneAt_down _ V₂ g₂ b' (oneAt_of_equiv ((RawConstellation.PresentationEquiv.refl V₂).disjointUnion
       (RawConstellation.disjointUnion_comm b' g₂)) (oneAt_symm (hV₂.2 _ ⟨b', g₂, hb', hg₂, rfl⟩)))
   -- crossing `⟦B⟧¹`'s sites
@@ -683,7 +691,7 @@ theorem placed_tensor {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂ : Placeme
       OneAt (sitesUnion (sitesUnion (placedSites Θ₂) (formulaSites B (child w .right)))
         (formulaSites A (child w .left))) (V₂.disjointUnion g₂) (a.disjointUnion t) := by
     intro a ha
-    obtain ⟨b₀, hb₀⟩ := (hB (child w .right)).1
+    obtain ⟨b₀, hb₀⟩ := hB₁
     refine oneAt_cross (P := placedSites Θ₂) (Q := formulaSites B (child w .right))
       (R := formulaSites A (child w .left)) (B := Ω.interp B (child w .right))
       (fun ℓ p a => hAP₂ .left A ℓ a p) (Ω.interp_subset B _)
@@ -697,7 +705,7 @@ theorem placed_tensor {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂ : Placeme
           (RawConstellation.PresentationEquiv.refl t)).trans
           (RawConstellation.disjointUnion_assoc b a t)) (hab a ha b hb)))
   -- crossing `⟦A⟧¹`'s sites
-  obtain ⟨a₀, ha₀⟩ := (hA (child w .left)).1
+  obtain ⟨a₀, ha₀⟩ := hA₁
   have hw : stableLocations.UniverseAt selectStable linearBase
       (sitesUnion (formulaSites A (child w .left))
         (sitesUnion (formulaSites B (child w .right)) (placedSites Θ₂)))
@@ -729,6 +737,15 @@ theorem placed_tensor {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂ : Placeme
         ((RawConstellation.PresentationEquiv.refl _).disjointUnion
           ((RawConstellation.disjointUnion_comm _ t).trans
             ((RawConstellation.PresentationEquiv.refl t).disjointUnion e.symm)))))
+
+/-- **The ⊗ rule**, under (N) for `A` and `B`: `placed_tensor_of_tested` with the four
+nonemptiness facts taken from `Ω.Proper A` and `Ω.Proper B`. -/
+theorem placed_tensor {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂ : Placement}
+    (h : PlacedApart ((Formula.tensor A B, w) :: (Θ₁ ++ Θ₂))) (hA : Ω.Proper A) (hB : Ω.Proper B)
+    {V₁ V₂ : RawConstellation signature} (hV₁ : Ω.placed ((A, child w .left) :: Θ₁) V₁)
+    (hV₂ : Ω.placed ((B, child w .right) :: Θ₂) V₂) :
+    Ω.placed ((Formula.tensor A B, w) :: (Θ₁ ++ Θ₂)) (V₁.disjointUnion V₂) :=
+  placed_tensor_of_tested h (fun _ _ _ _ => ⟨(hA _).1, (hA _).2, (hB _).1, (hB _).2⟩) hV₁ hV₂
 
 /-! ## MIX is rejected -/
 
