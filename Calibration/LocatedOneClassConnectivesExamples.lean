@@ -23,7 +23,7 @@ said.
 - **while the `O_L` versions accept it** (`mix_accepted_linear`): the same vehicle lies in #299's
   `parAt` over the linear base of the `O_L`-closed atoms (`linearAtom`), by `tensorAt_subset_parAt`.
 - **Associativity on atoms** (`atoms_assoc`): `⟦X₁⟧¹ ⊗ (⟦X₂⟧¹ ⊗ ⟦X₃⟧¹) =
-  (⟦X₁⟧¹ ⊗ ⟦X₂⟧¹) ⊗ ⟦X₃⟧¹` at three distinct sites, from `tensorOneAt_assoc` and (N).
+  (⟦X₁⟧¹ ⊗ ⟦X₂⟧¹) ⊗ ⟦X₃⟧¹` at sites whose adjacent pairs are distinct, from `tensorOneAt_assoc` and (N).
 
 **Not claimed.** Soundness or cut for a one-class `⟦⊢ Γ⟧¹`; units; the flip; any equality with
 #337's `StrictOne`; ES2022 Lemma 5.2, Def 6.13 and Thm 6.14 as printed; the reading on sets of
@@ -288,7 +288,9 @@ theorem mix_accepted_linear (h : ℓ₁ ≠ ℓ₂) :
 
 /-! ## Associativity on atoms -/
 
-/-- **The one-class tensor of three atoms is associative**, at pairwise distinct sites: (N) holds
+/-- **The one-class tensor of three atoms is associative**, at sites whose adjacent pairs are distinct (`ℓ₁ ≠ ℓ₂`, `ℓ₂ ≠ ℓ₃`; `ℓ₁ = ℓ₃` is allowed, matching
+`tensorOneAt_assoc`'s apartness of neighbours only, unlike ES2022 Prop 5.17's pairwise
+disjointness): (N) holds
 (`posAtom_mem`), so `tensorOneAt_assoc` applies. -/
 theorem atoms_assoc (h₁₂ : ℓ₁ ≠ ℓ₂) (h₂₃ : ℓ₂ ≠ ℓ₃) :
     tensorOneAt (· = ℓ₁) (sitesUnion (· = ℓ₂) (· = ℓ₃)) (atom ℓ₁)
