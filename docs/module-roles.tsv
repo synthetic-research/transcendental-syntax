@@ -207,6 +207,7 @@ TranscendentalSyntax.LocatedOneClassConnectives	P	root
 TranscendentalSyntax.ProofStructureCorrectReduction	P	root
 TranscendentalSyntax.LocatedCutElimination	P	root
 TranscendentalSyntax.ProofStructureCorrectMLLReduction	P	root
+TranscendentalSyntax.LocatedOneClassSoundness	P	root
 TranscendentalSyntax.LocatedSoundnessWithCut	P	root
 TranscendentalSyntax.ProofStructureTestUnion	P	root
 TranscendentalSyntax.StellarCorrectness	P	root
@@ -339,6 +340,7 @@ Calibration.FixedLabelCertificationExamples	C
 Calibration.LocatedOneClassConnectivesExamples	C
 Calibration.CorrectNormalFormExamples	C
 Calibration.LocatedCutEliminationExamples	C
+Calibration.LocatedOneClassSoundnessExamples	C
 Calibration.LocatedSoundnessWithCutExamples	C
 Calibration.TypedCutExamples	C
 Calibration.LinearFreezingExamples	C

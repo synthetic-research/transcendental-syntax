@@ -138,4 +138,5 @@ import Calibration.FixedLabelCertificationExamples
 import Calibration.LocatedOneClassConnectivesExamples
 import Calibration.CorrectNormalFormExamples
 import Calibration.LocatedCutEliminationExamples
+import Calibration.LocatedOneClassSoundnessExamples
 import Calibration.LocatedSoundnessWithCutExamples
