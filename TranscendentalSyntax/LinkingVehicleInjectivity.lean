@@ -7,8 +7,10 @@ import TranscendentalSyntax.StructureIsomorphism
 `⊢ Γ` whose vehicles are equivalent presentations are the same linking up to the order of the
 pairs and the orientation of each pair (`linkingVehicle_injective`). With the converse
 (`linkingVehicle_presentationEquivalent`) it is an iff (`linkingVehicle_presentationEquivalent_iff`).
-The reading is that of counting presentations: `PresentationEquivalent` is a bijection of
-occurrences, so multiplicities are included, in #292's linear base at the stable sites.
+The reading is presentation-theoretic: `PresentationEquivalent` is a bijection of occurrences,
+so multiplicities are included, and the vehicles' rays are at the stable sites. The proof uses no
+`linearBase` membership, `FiniteClasses`, `hMGU` or execution result: it is a fact about how
+linking vehicles encode their linkings.
 
 - **A link star is its two sites, unordered** (`linkStar_variantMap`). A variant map between
   `[+s_u(X), +s_v(X)]` and `[+s_{u'}(X), +s_{v'}(X)]` renames variables and reindexes the two

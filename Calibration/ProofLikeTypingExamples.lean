@@ -23,7 +23,8 @@ ES2022 Def 6.9, and vehicles are equal up to presentation. Not ES2022 Def 6.9 or
   `oneRayBasis` (`typed_candidate_false`). By vehicle injectivity (`linkingVehicle_injective`),
   this holds for vehicles too: no derivation of `⊢ Γx` has a vehicle presentation-equivalent to
   `linkingVehicle Lx` (`Lx_vehicle_not_derivable`), so the candidate stated for proof-like
-  vehicles is false over `oneRayBasis` (`typed_candidate_vehicle_false`). The located Thms 6.11 and 6.14 hold for it in
+  vehicles is false over `oneRayBasis` (`typed_candidate_vehicle_false`). The located Thms 6.11
+  and 6.14 hold for it in
   certifiable form, with `⊢ typedSequent Γx Lx = ⊢ X₀ ⊗ X₁, X₁^⊥ ⅋ X₀^⊥`
   (`Lx_mixCertifiable`, `Lx_mllCertifiable`).
 - **Polarity.** For `Γp = ⊢ X₀ ⊗ X₀^⊥, X₀^⊥ ⅋ X₀`, also MLL-provable (`Γp_provable`), the
