@@ -62,7 +62,15 @@ flip-closure of the basis, for nonempty `Γ, Δ`.
 - Not the structure level (#343's normal form against `L`), and not more than one cut.
 
 **Not proved.** The verdict of `V₁ ⊎ K_A ⊎ V₂` against located switching tests; an empty `⊢ Γ, Δ`
-in the membership statements.
+in the membership statements (`Γ ++ Δ ≠ []` asks for at least one remaining conclusion, not both
+sides nonempty).
+
+**Layers.** `finiteClasses_cut`, `dependencyAcyclic_cut` and `multiForest_cutComposite` need no
+`hMGU`; `exists_correct_composition` and the membership statements use it, through the
+ray-injective execution. The reusable statement is `PlacedCorrect` plus a leafwise cut giving
+finite classes and a correct composed linking. It is not a statement about an arbitrary
+`WellTyped`, `CorrectMIX` proof structure with cuts: that would need Def 4.17's translation and an
+identification of #346's normal-form linking with this composed linking.
 -/
 
 namespace TranscendentalSyntax.MLL
