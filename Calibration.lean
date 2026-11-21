@@ -140,3 +140,4 @@ import Calibration.CorrectNormalFormExamples
 import Calibration.LocatedCutEliminationExamples
 import Calibration.LocatedOneClassSoundnessExamples
 import Calibration.LocatedSoundnessWithCutExamples
+import Calibration.LocatedOneClassOrientationExamples

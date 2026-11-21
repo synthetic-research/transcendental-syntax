@@ -68,9 +68,11 @@ formulas of each ⅋ and ⊗ rule) lies in `⟦⊢ Γ⟧¹`. By induction on the
   the reading on sets of entries, and thesis Def 37.28 with roots.
 - Invariance of `oneVehicle` under #323's `LinkEquiv`: reversing a pair changes `[+s_u, −s_v]` into
   `[+s_v, −s_u]`. The proof uses the typed orientation of `d.links` (positive atom first), so
-  `LinkEquiv`-based results (#333, #344, #348, and #347's composition) do not transfer to
-  `oneVehicle` by analogy; a later bridge needs an orientation fixed by the atomic labels, or a
-  signed-linking equivalence.
+  `LinkEquiv`-based results do not transfer to `oneVehicle` by analogy. `LocatedOneClassOrientation`
+  is the bridge: an orientation fixed by the atomic labels (`orient`), invariant under `LinkEquiv`
+  for typed linkings, a signed-linking equivalence (`SignedLinkEquiv`) that the polarised vehicle
+  determines, and the transfer of #333's and #348's results through them; #347's composition is
+  not transferred.
 - Discrimination of atoms by the calibration's basis: `atomBasis` ignores the atom index, so
   `⟦Xᵢ⟧¹_w = ⟦Xⱼ⟧¹_w` there. It witnesses soundness and MIX rejection, not label fidelity or ES2022
   Def 6.1's disjointness of distinct indices.
@@ -772,7 +774,8 @@ noncomputable def oneLinkingVehicle_append (L L' : List (SequentVertex × Sequen
   exact RawConstellation.ofListAppend _ _
 
 /-- **The polarised vehicle of a derivation**: that of its linking (#321's `Derivation.linking`,
-whose links have the leaf of `Xᵢ` first, `links_typed`). -/
+whose links have the leaf of `Xᵢ` first: `links_first_atom` and `Derivation.orient_linking` in
+`LocatedOneClassOrientation`). -/
 def Derivation.oneVehicle {Γ : List Formula} (d : Derivation Γ) : RawConstellation signature :=
   oneLinkingVehicle d.linking
 

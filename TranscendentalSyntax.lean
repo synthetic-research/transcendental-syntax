@@ -184,3 +184,4 @@ import TranscendentalSyntax.LocatedCutElimination
 import TranscendentalSyntax.ProofStructureCorrectMLLReduction
 import TranscendentalSyntax.LocatedOneClassSoundness
 import TranscendentalSyntax.LocatedSoundnessWithCut
+import TranscendentalSyntax.LocatedOneClassOrientation
