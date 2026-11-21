@@ -178,3 +178,4 @@ import TranscendentalSyntax.SwitchingTestObservation
 import TranscendentalSyntax.LocatedOneClass
 import TranscendentalSyntax.ProofStructureCutNormalForm
 import TranscendentalSyntax.FixedLabelCertification
+import TranscendentalSyntax.LocatedOneClassConnectives
