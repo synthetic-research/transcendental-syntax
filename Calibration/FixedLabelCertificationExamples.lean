@@ -127,4 +127,19 @@ theorem certified_candidate_vehicle_false :
   Lx_not_mixCertifiedAs (h Γx (linkingVehicle Lx) (let ⟨dv, hm, _⟩ := Γx_provable; ⟨dv, hm⟩)
     ⟨Lx, Lx_linking, ⟨.refl _⟩⟩ Lx_mem Lx_strictOne Lx Lx_linking ⟨.refl _⟩)
 
+/-- **The vehicle-level counterexample, as an existential**: a MIX-free provable sequent and a
+proof-like `Φ` in `⟦⊢ Γ⟧` (over `oneRayBasis`) and in `StrictOne Γ` such that *no* linking whose
+vehicle presents `Φ` has its structure MLL+MIX-certified as `seqLabel Γ` with `⊢ Γ`. This is the
+self-standing form of `certified_candidate_vehicle_false`: its content is the all-witness negation
+`Lx_vehicle_not_mixCertifiedAs`, which uses #348's injectivity. -/
+theorem exists_certified_vehicle_counterexample :
+    ∃ (Γ : List Formula) (Φ : RawConstellation signature),
+      (∃ dv : Derivation Γ, dv.MixFree) ∧ LocatedProofLike Γ Φ ∧
+        (oneRayBasis.sequent Γ).carrier Φ ∧ StrictOne Γ Φ ∧
+        ∀ L : Links, IsLinking Γ L → Φ.PresentationEquivalent (linkingVehicle L) →
+          ¬ MIXCertifiedAs (structureOf Γ L) (seqLabel Γ) Γ :=
+  ⟨Γx, linkingVehicle Lx, (let ⟨dv, hm, _⟩ := Γx_provable; ⟨dv, hm⟩),
+    ⟨Lx, Lx_linking, ⟨.refl _⟩⟩, Lx_mem, Lx_strictOne,
+    fun _ hL hΦL => Lx_vehicle_not_mixCertifiedAs ⟨.refl _⟩ hL hΦL⟩
+
 end TranscendentalSyntax.MLL.FixedLabelCertificationExamples
