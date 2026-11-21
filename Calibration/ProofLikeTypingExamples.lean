@@ -1,6 +1,7 @@
 import Calibration.DerivationConnectednessExamples
 import Calibration.MismatchedLiteralExamples
 import TranscendentalSyntax.LocatedProofLikeCertification
+import TranscendentalSyntax.LinkingVehicleInjectivity
 
 /-!
 # Proof-like members are certifiable, but provability does not give typing
@@ -19,7 +20,11 @@ ES2022 Def 6.9, and vehicles are equal up to presentation. Not ES2022 Def 6.9 or
   `StrictOne Γx` (`Lx_strictOne`), yet no derivation of `⊢ Γx` has it up to orientation and order
   (`Lx_not_derivable`): no `LinkEquiv`-variant joins dual atoms (`Lx_untyped`). So the typed
   candidate, with MIX-free provability, membership and `StrictOne` as hypotheses, is false over
-  `oneRayBasis` (`typed_candidate_false`). The located Thms 6.11 and 6.14 hold for it in
+  `oneRayBasis` (`typed_candidate_false`). By vehicle injectivity (`linkingVehicle_injective`),
+  this holds for vehicles too: no derivation of `⊢ Γx` has a vehicle presentation-equivalent to
+  `linkingVehicle Lx` (`Lx_vehicle_not_derivable`), so the candidate stated for proof-like
+  vehicles is false over `oneRayBasis` (`typed_candidate_vehicle_false`). The located Thms 6.11
+  and 6.14 hold for it in
   certifiable form, with `⊢ typedSequent Γx Lx = ⊢ X₀ ⊗ X₁, X₁^⊥ ⅋ X₀^⊥`
   (`Lx_mixCertifiable`, `Lx_mllCertifiable`).
 - **Polarity.** For `Γp = ⊢ X₀ ⊗ X₀^⊥, X₀^⊥ ⅋ X₀`, also MLL-provable (`Γp_provable`), the
@@ -41,8 +46,7 @@ ES2022 Def 6.9, and vehicles are equal up to presentation. Not ES2022 Def 6.9 or
   (`not_joinsDual_of_certifiable`).
 
 **Not claimed.** The refutation over every basis realising the atomic axioms (only `oneRayBasis`);
-the refutation at the level of vehicles (that a presentation of `linkingVehicle Lx` determines the
-linking up to `LinkEquiv`, by hand); polarity blindness of `⟦⊢ Γ⟧`; the printed theorems.
+polarity blindness of `⟦⊢ Γ⟧`; the printed theorems.
 -/
 
 namespace TranscendentalSyntax.MLL.ProofLikeTypingExamples
@@ -123,8 +127,8 @@ theorem Lx_mem : (oneRayBasis.sequent Γx).carrier (linkingVehicle Lx) := by
 
 /-- **The typed candidate is false over `oneRayBasis`**: an MLL-provable sequent, a linking whose
 vehicle is in `⟦⊢ Γ⟧` and in `StrictOne Γ`, and no derivation of `⊢ Γ` with that linking up to
-orientation and order. At the level of linkings: the vehicle-level form needs vehicle injectivity,
-which is not proved. -/
+orientation and order. At the level of linkings; `typed_candidate_vehicle_false` is the form for
+vehicles. -/
 theorem typed_candidate_false :
     ¬ ∀ (Γ : List Formula) (L : Links) (Φ : RawConstellation signature),
         (∃ dv : Derivation Γ, dv.MixFree) → IsLinking Γ L →
@@ -133,6 +137,25 @@ theorem typed_candidate_false :
         ∃ dv : Derivation Γ, LinkEquiv dv.linking L := fun h =>
   Lx_not_derivable (h Γx Lx _ (let ⟨dv, hm, _⟩ := Γx_provable; ⟨dv, hm⟩) Lx_linking ⟨.refl _⟩
     Lx_mem Lx_strictOne)
+
+/-- **No derivation of `⊢ Γx` has the crossed vehicle**, up to presentation (counting
+presentations, multiplicities included, at the stable sites): its linking would be `Lx` up to
+orientation and order, by vehicle injectivity (`linkingVehicle_injective`). -/
+theorem Lx_vehicle_not_derivable :
+    ¬ ∃ dv : Derivation Γx, dv.vehicle.PresentationEquivalent (linkingVehicle Lx) :=
+  fun ⟨dv, h⟩ => Lx_not_derivable ⟨dv, linkingVehicle_injective dv.isLinking Lx_linking h⟩
+
+/-- **The typed candidate is false for vehicles, over `oneRayBasis`**: an MLL-provable sequent and
+a proof-like `Φ` (#315's `LocatedProofLike`) in `⟦⊢ Γ⟧` and in `StrictOne Γ`, with no derivation of
+`⊢ Γ` whose vehicle presents `Φ`. Over `oneRayBasis` only; over every basis realising the atomic
+axioms it is open. -/
+theorem typed_candidate_vehicle_false :
+    ¬ ∀ (Γ : List Formula) (Φ : RawConstellation signature),
+        (∃ dv : Derivation Γ, dv.MixFree) → LocatedProofLike Γ Φ →
+        (oneRayBasis.sequent Γ).carrier Φ → StrictOne Γ Φ →
+        ∃ dv : Derivation Γ, dv.vehicle.PresentationEquivalent Φ := fun h =>
+  Lx_vehicle_not_derivable (h Γx (linkingVehicle Lx) (let ⟨dv, hm, _⟩ := Γx_provable; ⟨dv, hm⟩)
+    ⟨Lx, Lx_linking, ⟨.refl _⟩⟩ Lx_mem Lx_strictOne)
 
 /-- **The located Thm 6.11, certifiable form, for the crossed linking**: with
 `⊢ X₀ ⊗ X₁, X₁^⊥ ⅋ X₀^⊥`. -/
