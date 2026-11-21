@@ -5,7 +5,7 @@ import TranscendentalSyntax.FixedLabelCertification
 # Certification with fixed labels separates typing in place
 
 A calibration of `FixedLabelCertification` (#58, C3, item (T3) of the proof-like completeness
-study). ES2022 Def 4.24 read with Def 4.5's labelling fixed, for #321's cut-free calculus (atomic
+study). A fixed-labelling refinement of ES2022 Def 4.24 (which itself chooses the labelling existentially), for #321's cut-free calculus (atomic
 axioms, list sequents), with the conclusions free up to order; the located examples are #339's,
 a reconstruction (#58's evidence label 6) in #292's linear base at the stable sites (counting
 classes), with membership over #310's `oneRayBasis` only. Not ES2022 Thms 6.11 and 6.14 as

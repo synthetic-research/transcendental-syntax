@@ -9,20 +9,26 @@ is chosen existentially, and the isomorphism may permute the conclusions, so it 
 unlabelled structure against some typing of `⊢ Γ`. #339's `permuted_certifiable` shows that it
 does not give typing in place. This module fixes the labelling.
 
-**The reading.** ES2022 Def 4.24 asks for a vertex labelling making the structure an MLL
-(MLL+MIX) proof-net; Def 4.5 makes the labelling part of the labelled structure, and writes
-`⊢ S : Γ` for the *set* `Γ` of the conclusions' labels. So the source fixes labels, but not the
-order of the conclusions. `MIXCertifiedAs p label Γ` (`MLLCertifiedAs`, with a derivation
-without MIX) reads Def 4.24 with Def 4.5's labelling fixed: a derivation of `⊢ Γ` in #321's
-cut-free calculus (atomic axioms, list sequents, exchange) whose translation is isomorphic to `p`
-(#333's `IsoVia`, from `p`), carrying `label` on the live positions to the translation's labels.
+**The reading.** ES2022 Def 4.24 (p. 39) does *not* fix a labelling: `S` is MLL (MLL+MIX)
+certifiable with a sequent when *there exists* a vertex labelling `ℓ_V` making the labelled
+structure a proof-net. Def 4.5 (p. 32) separately treats an already labelled structure and writes
+`⊢ S : Γ` for the *set* `Γ` of its conclusions' labels. `MIXCertifiedAs p label Γ`
+(`MLLCertifiedAs`, with a derivation without MIX) is a **fixed-labelling refinement** of Def 4.24,
+using Def 4.5's labelled-object notion: a derivation of `⊢ Γ` in #321's cut-free calculus (atomic
+axioms, list sequents, exchange) whose translation is isomorphic to `p` (#333's `IsoVia`, from
+`p`), carrying `label` on the live positions to the translation's labels. Def 4.24 itself is
+recovered, under this library's cut-free, atomic-axiom, list-sequent and isomorphism reading, by
+quantifying `label` existentially (`mixCertifiableWith_iff_exists`). `Γ` is a list here, not the
+source's set, so multiplicities are tracked by `List.Perm`; this is not source-literal set-sequent
+certification.
 
 **The order convention.** Labels are fixed; the order of the conclusions is free. The
 isomorphism need not send the `i`-th conclusion of `p` to the `i`-th conclusion of the
 translation, as for #336's predicates and as for the source's set sequents up to exchange. Since
-the labels are carried along, a conclusion is sent to one with the same formula, so the freedom
-only permutes conclusions carrying equal formulas (`MIXCertifiedAs.conclusions_perm` records the
-consequence that the conclusions' labels are `Γ` up to order). For the labelled structure of a
+the labels are carried along, the isomorphism may reorder the conclusions, but each conclusion of
+`p` must go to a conclusion of the translation carrying the same formula
+(`MIXCertifiedAs.conclusions_perm` records the consequence: the conclusions' labels are `Γ` up to
+order, `List.Perm`, not equal in order). For the labelled structure of a
 linking, `structureOf Γ L` with `seqLabel Γ` (`LabelledStructure.ofLinking`), the conclusions are
 labelled by `Γ` in order already (`ProofLikeStructure.conclusions_label`).
 
@@ -54,9 +60,9 @@ namespace TranscendentalSyntax.MLL
 
 open SourceStellar ProofLikeStructure
 
-/-! ## Def 4.24 with Def 4.5's labelling fixed -/
+/-! ## A fixed-labelling refinement of Def 4.24 -/
 
-/-- **MLL+MIX-certified as `label` with `⊢ Γ`** (ES2022 Def 4.24 with Def 4.5's labelling fixed,
+/-- **MLL+MIX-certified as `label` with `⊢ Γ`** (a fixed-labelling refinement of ES2022 Def 4.24, using Def 4.5's labelled structures,
 read for #321's cut-free calculus with atomic axioms and list sequents): a derivation of `⊢ Γ`
 whose translation is isomorphic to `p`, carrying `label` to the translation's labels. The order
 of the conclusions is free: the isomorphism may permute them. -/
@@ -223,7 +229,7 @@ section InPlace
 variable {Γ : List Formula} {L : Links}
 
 /-- **A `CorrectMIX` linking of a nonempty `⊢ Γ` is MLL+MIX-certified with its own labels
-exactly when it joins dual atoms of `Γ`** (ES2022 Def 4.24 with Def 4.5's labelling fixed, read
+exactly when it joins dual atoms of `Γ`** (a fixed-labelling refinement of ES2022 Def 4.24, read
 for #321's calculus; conclusions up to order). -/
 theorem mixCertifiedAs_iff_joinsDual (hne : Γ ≠ []) (hL : IsLinking Γ L)
     (hc : (structureOf Γ L).CorrectMIX = true) :
