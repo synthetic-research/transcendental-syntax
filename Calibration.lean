@@ -135,3 +135,4 @@ import Calibration.SwitchingTestExecutionExamples
 import Calibration.LocatedOneClassExamples
 import Calibration.CutNormalFormExamples
 import Calibration.FixedLabelCertificationExamples
+import Calibration.LocatedOneClassConnectivesExamples
