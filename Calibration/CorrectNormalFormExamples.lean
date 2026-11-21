@@ -28,7 +28,8 @@ of entries, for the library's ray-injective execution under `hMGU`. `CorrectMIX`
 - **The MIX and MLL results differ** (`mixCutPair_normalForm`): `cutPair` beside a separate axiom
   is well typed and `CorrectMIX` but not `CorrectMLL`, and its cut-free normal form, one ax/cut
   step away, is `CorrectMIX` and not `CorrectMLL`; #346's theorem applies to it, the MLL one does
-  not.
+  not. This is a MIX-versus-MLL distinction on a MIX-only starting example; it is not evidence that
+  connectivity is needed inside the preservation proof.
 
 Not claimed: thesis §67.10's `≃_S`, Thm 4.19 counting classes, confluence, and anything about
 Figure 24 with cuts.
