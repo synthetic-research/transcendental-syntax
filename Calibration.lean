@@ -141,3 +141,4 @@ import Calibration.LocatedCutEliminationExamples
 import Calibration.LocatedOneClassSoundnessExamples
 import Calibration.LocatedOneClassPropernessExamples
 import Calibration.LocatedSoundnessWithCutExamples
+import Calibration.LocatedOneClassOrientationExamples

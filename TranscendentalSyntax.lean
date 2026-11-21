@@ -185,3 +185,4 @@ import TranscendentalSyntax.ProofStructureCorrectMLLReduction
 import TranscendentalSyntax.LocatedOneClassSoundness
 import TranscendentalSyntax.LocatedOneClassProperness
 import TranscendentalSyntax.LocatedSoundnessWithCut
+import TranscendentalSyntax.LocatedOneClassOrientation
