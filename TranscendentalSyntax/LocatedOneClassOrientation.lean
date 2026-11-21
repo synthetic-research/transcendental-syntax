@@ -10,8 +10,8 @@ polarised vehicle, one star `[+s_u(X), −s_v(X)]` per pair `(u, v)` (`oneLinkin
 #323's `LinkEquiv` identifies `(u, v)` with `(v, u)`, which this vehicle does not. This module is
 representation infrastructure for that model: an orientation of a linking fixed by the leaves'
 labels, a signed equivalence of linkings, and the transfer of the `LinkEquiv`-based results.
-None of it is a source definition: ES2022 writes axioms as unordered links, and its vehicles
-(Def 6.3) are not polarised this way.
+None of it is a source definition: ES2022 writes axioms as unordered links, and its vehicle
+`Φ^ax_S` (Def 4.17, p. 36) puts two address rays in each axiom star, not polarised this way.
 
 **The orientation** (`leafLabel`, `orient`): each pair of a linking `L` of `⊢ Γ` is turned so that
 its first end is a leaf labelled by a positive atom `Xᵢ`. The labels are `Γ`'s, those of #315's
@@ -362,7 +362,9 @@ def depolariseRay {σ : Signature} : Term σ → Term σ
   | t => t
 
 /-- **A constellation with the head colour of each ray made positive.** On a polarised vehicle it
-flips the rays of the negative ends. -/
+flips the rays of the negative ends. It is a representation projection, used only on the image of
+`oneLinkingVehicle` (`depolarise_oneLinkingVehicle`): it is not shown to preserve execution,
+polarity or orthogonality on general constellations, and no naturality is claimed. -/
 def depolarise {σ : Signature} (Φ : RawConstellation σ) : RawConstellation σ :=
   fun i => (Φ i).map fun s => ⟨s.1, fun k => depolariseRay (s.2 k)⟩
 
