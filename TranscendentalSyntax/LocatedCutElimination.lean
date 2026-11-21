@@ -29,7 +29,8 @@ presentations, one star for each correct saturated class, multiplicities include
 - **The hypothesis.** Finitely many classes is the absence of a cycle in the composite's dependency
   graph (`finiteClasses_compose_iff`, #292). That graph is the atom/cut graph of the study (axiom
   links, and one cut edge per leaf of `A`), since `K_A` is leafwise. With a cycle there are
-  infinitely many classes and no composed linking: the 2-cycle, two stars at the same two sites
+  infinitely many classes, so the main theorem yields no composed linking (that no `ComposesThrough`
+  witness exists at all is not proved): the 2-cycle, two stars at the same two sites
   with opposite signs (`not_finiteClasses_of_parallel`), and every list that contracts to one with
   infinitely many classes (`PairReduces.not_finiteClasses`), as in `LocatedCutEliminationExamples`.
 

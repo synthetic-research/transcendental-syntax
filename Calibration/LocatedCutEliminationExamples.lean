@@ -28,7 +28,8 @@ of the leaf `π` of the formula at index `k`.
   a closed 4-cycle. Two contractions reach the 2-cycle `[−(1, l), −(1, r)] + [+(1, l), +(1, r)]`
   (`twoCycle_not_finiteClasses`: two stars at the same two sites with opposite signs), which has
   infinitely many classes; contractions keep finitely many classes, so the composite has
-  infinitely many, and no composed linking exists. This is the located counterpart of ES2022
+  infinitely many, and the main theorem yields no composed linking (non-existence of every
+  `ComposesThrough` witness is not proved). This is the located counterpart of ES2022
   Example 4.21's stuck vicious circle. On sets of entries the 2-cycle would have the one entry
   `[]` (`CyclicCoversExamples.loop_singleEntry`), and so look like an empty normal form.
 

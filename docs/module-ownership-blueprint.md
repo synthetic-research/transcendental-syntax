@@ -807,7 +807,7 @@ There is one row per module, grouped by responsibility.
 | `AdjunctionExample` | C | — | — | new in #284, for #58 (B1.4): `Φf = [+c(X), +d(X)]`, `Φa = [−c(Y)]` and `Φb = [−d(a)]`, with `A = {±c, ±d}`, meet every hypothesis of `ExecutionAdjunction`'s adjunction, recolouring `c` to `c′` splitting the links, with the variable `X` of the axiom-shaped star in a link inside `Φf ⊎ Φa` and in a link to `Φb`; both sides of `⊥^1` hold, with the one entry `[]`, on sets of entries |
 | `OccurrenceSpecialisationFixture` | C | `Experiments` | — | placed in `Calibration` by role in #91 (§6), as `Paper2022OccurrenceExperiment`; renamed in #229 (#135's exit criteria) |
 | `CutNormalFormExamples` | C | — | — | new in #343, for #58 (C3): Example 4.20 and `cutPair` are `CutAcyclic` with Thm 4.19 instantiated; Example 4.21 and `doubleCut` are not and have no cut-free reduct; `compoundAxiom` shows the typing is needed; Figure 29 is `CutAcyclic` and not `CorrectMIX`; the located vicious circle has infinitely many classes |
-| `LocatedCutEliminationExamples` | C | — | — | new in #347, for #58 (C3): #312's axiom cut and #324's ⊗/⅋ cut contract to their normal forms' linkings, and their composites execute to those vehicles from the general theorem; a 4-cycle contracts to the 2-cycle, so it has infinitely many classes and no composed linking |
+| `LocatedCutEliminationExamples` | C | — | — | new in #347, for #58 (C3): #312's axiom cut and #324's ⊗/⅋ cut contract to their normal forms' linkings, and their composites execute to those vehicles from the general theorem; a 4-cycle contracts to the 2-cycle, so it has infinitely many classes and the main theorem yields no composed linking (non-existence of every witness is not proved) |
 
 ### Experiments
 
