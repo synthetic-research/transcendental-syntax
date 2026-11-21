@@ -1,4 +1,5 @@
 import TranscendentalSyntax.LocatedProofLikeCertification
+import TranscendentalSyntax.LinkingVehicleInjectivity
 
 /-!
 # Certification with a fixed labelling
@@ -50,6 +51,14 @@ labelled by `Γ` in order already (`ProofLikeStructure.conclusions_label`).
   `typedSequent Γ L`, and with `seqLabel Γ` exactly when `JoinsDual Γ L`
   (`LocatedBasis.mixCertifiedAs_iff_joinsDual_of_proofLike`,
   `mllCertifiedAs_iff_joinsDual_of_strictOne`).
+
+- **Independence of the linking.** Certification as `seqLabel Γ` with `⊢ Γ`, MLL+MIX or MLL,
+  is invariant under `LinkEquiv` (`mixCertifiedAs_iff_of_linkEquiv`,
+  `mllCertifiedAs_iff_of_linkEquiv`; certification supplies the correctness, through
+  `correctMIX_of_mixCertifiedAs`, `correctMLL_of_mllCertifiedAs`), so for a proof-like `Φ` it does
+  not depend on the witnessing linking (`LocatedProofLike.mixCertifiedAs_iff`,
+  `LocatedProofLike.mllCertifiedAs_iff`, with #348's `LocatedProofLike.linkEquiv`; vehicles up to
+  presentation).
 
 **Not claimed.** ES2022 Thms 6.11 and 6.14 as printed (nor Thms 4.25 and 4.26 in fixed-label
 form for arbitrary labellings); set sequents, compound axioms and cut; Def 4.6's equality
@@ -269,6 +278,94 @@ theorem LabelledStructure.mixCertified_ofLinking_iff (hne : Γ ≠ []) (hL : IsL
   mixCertifiedAs_iff hne hL hc
 
 end InPlace
+
+/-! ## Independence of the linking up to `LinkEquiv` -/
+
+namespace ProofLikeStructure
+
+variable {Γ : List Formula} {L L' : Links}
+
+/-- **Certified with its own labels only if `CorrectMIX`**: the translation's structure is
+`CorrectMIX` (`Derivation.correctMIX`, along `Derivation.translate_iso`), and the isomorphism
+carries it back. -/
+theorem correctMIX_of_mixCertifiedAs (hL : IsLinking Γ L)
+    (h : MIXCertifiedAs (structureOf Γ L) (seqLabel Γ) Γ) :
+    (structureOf Γ L).CorrectMIX = true := by
+  obtain ⟨d, f, hiso, -⟩ := h
+  obtain ⟨g, hg, -⟩ := d.translate_iso
+  rw [← hiso.correctMIX_eq (wellFormed hL), ← hg.correctMIX_eq d.translate_wellFormed]
+  exact d.correctMIX
+
+/-- **MLL-certified with its own labels only if `CorrectMLL`**: as
+`correctMIX_of_mixCertifiedAs`, with `Derivation.correctMLL`. -/
+theorem correctMLL_of_mllCertifiedAs (hL : IsLinking Γ L)
+    (h : MLLCertifiedAs (structureOf Γ L) (seqLabel Γ) Γ) :
+    (structureOf Γ L).CorrectMLL = true := by
+  obtain ⟨d, hm, f, hiso, -⟩ := h
+  obtain ⟨g, hg, -⟩ := d.translate_iso
+  rw [← hiso.correctMLL_eq (wellFormed hL), ← hg.correctMLL_eq d.translate_wellFormed]
+  exact d.correctMLL hm
+
+/-- **Certification as `seqLabel Γ` with `⊢ Γ` is invariant under `LinkEquiv`**: two linkings of
+`⊢ Γ` equal up to the order and the orientation of their pairs are MLL+MIX-certified with their
+own labels together. No correctness hypothesis: certification supplies `CorrectMIX` and
+`JoinsDual`. -/
+theorem mixCertifiedAs_of_linkEquiv (hL : IsLinking Γ L) (hL' : IsLinking Γ L')
+    (h : LinkEquiv L L') (hc : MIXCertifiedAs (structureOf Γ L) (seqLabel Γ) Γ) :
+    MIXCertifiedAs (structureOf Γ L') (seqLabel Γ) Γ := by
+  have hmix : (structureOf Γ L').CorrectMIX = true := by
+    rw [(isoVia_id_of_linkEquiv h).correctMIX_eq (wellFormed hL)]
+    exact correctMIX_of_mixCertifiedAs hL hc
+  exact mixCertifiedAs_of_skeleton hL' rfl ((joinsDual_of_mixCertifiedAs hL rfl hc).of_linkEquiv h)
+    (let ⟨d, _⟩ := hc; d.ne_nil) hmix
+
+/-- **MLL-certification as `seqLabel Γ` with `⊢ Γ` is invariant under `LinkEquiv`.** -/
+theorem mllCertifiedAs_of_linkEquiv (hL : IsLinking Γ L) (hL' : IsLinking Γ L')
+    (h : LinkEquiv L L') (hc : MLLCertifiedAs (structureOf Γ L) (seqLabel Γ) Γ) :
+    MLLCertifiedAs (structureOf Γ L') (seqLabel Γ) Γ := by
+  have hmll : (structureOf Γ L').CorrectMLL = true := by
+    rw [(isoVia_id_of_linkEquiv h).correctMLL_eq (wellFormed hL)]
+    exact correctMLL_of_mllCertifiedAs hL hc
+  exact mllCertifiedAs_of_skeleton hL' rfl ((joinsDual_of_mllCertifiedAs hL rfl hc).of_linkEquiv h)
+    hmll
+
+theorem mixCertifiedAs_iff_of_linkEquiv (hL : IsLinking Γ L) (hL' : IsLinking Γ L')
+    (h : LinkEquiv L L') :
+    MIXCertifiedAs (structureOf Γ L) (seqLabel Γ) Γ ↔
+      MIXCertifiedAs (structureOf Γ L') (seqLabel Γ) Γ :=
+  ⟨mixCertifiedAs_of_linkEquiv hL hL' h, mixCertifiedAs_of_linkEquiv hL' hL h.symm⟩
+
+theorem mllCertifiedAs_iff_of_linkEquiv (hL : IsLinking Γ L) (hL' : IsLinking Γ L')
+    (h : LinkEquiv L L') :
+    MLLCertifiedAs (structureOf Γ L) (seqLabel Γ) Γ ↔
+      MLLCertifiedAs (structureOf Γ L') (seqLabel Γ) Γ :=
+  ⟨mllCertifiedAs_of_linkEquiv hL hL' h, mllCertifiedAs_of_linkEquiv hL' hL h.symm⟩
+
+end ProofLikeStructure
+
+/-- **For a proof-like `Φ`, certification does not depend on the witnessing linking**: if the
+vehicles of two linkings `L`, `L'` of `⊢ Γ` both present `Φ` (#315's `LocatedProofLike`, ES2022
+Def 6.9 read at the stable sites; a reading, not the source's definition; vehicles up to
+presentation), then `structureOf Γ L` is MLL+MIX-certified as `seqLabel Γ` with `⊢ Γ` exactly
+when `structureOf Γ L'` is. By `LocatedProofLike.linkEquiv` and `mixCertifiedAs_iff_of_linkEquiv`;
+no basis, membership or correctness hypothesis. -/
+theorem LocatedProofLike.mixCertifiedAs_iff {Γ : List Formula} {Φ : RawConstellation signature}
+    {L L' : Links} (hL : IsLinking Γ L) (hL' : IsLinking Γ L')
+    (hΦ : Φ.PresentationEquivalent (linkingVehicle L))
+    (hΦ' : Φ.PresentationEquivalent (linkingVehicle L')) :
+    MIXCertifiedAs (structureOf Γ L) (seqLabel Γ) Γ ↔
+      MIXCertifiedAs (structureOf Γ L') (seqLabel Γ) Γ :=
+  mixCertifiedAs_iff_of_linkEquiv hL hL' (LocatedProofLike.linkEquiv hL hL' hΦ hΦ')
+
+/-- **The MLL form**: for a proof-like `Φ`, MLL-certification as `seqLabel Γ` does not depend on
+the witnessing linking. -/
+theorem LocatedProofLike.mllCertifiedAs_iff {Γ : List Formula} {Φ : RawConstellation signature}
+    {L L' : Links} (hL : IsLinking Γ L) (hL' : IsLinking Γ L')
+    (hΦ : Φ.PresentationEquivalent (linkingVehicle L))
+    (hΦ' : Φ.PresentationEquivalent (linkingVehicle L')) :
+    MLLCertifiedAs (structureOf Γ L) (seqLabel Γ) Γ ↔
+      MLLCertifiedAs (structureOf Γ L') (seqLabel Γ) Γ :=
+  mllCertifiedAs_iff_of_linkEquiv hL hL' (LocatedProofLike.linkEquiv hL hL' hΦ hΦ')
 
 /-! ## The located Thms 6.11 and 6.14, with fixed labels -/
 
