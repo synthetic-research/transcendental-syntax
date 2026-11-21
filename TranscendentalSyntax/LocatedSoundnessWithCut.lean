@@ -2,6 +2,7 @@ import TranscendentalSyntax.DependencyContraction
 import TranscendentalSyntax.DerivationCorrectness
 import TranscendentalSyntax.DerivationCutContext
 import TranscendentalSyntax.LocatedCutElimination
+import TranscendentalSyntax.ProofStructureCorrectReduction
 import TranscendentalSyntax.SplittingTensor
 
 /-!
@@ -32,11 +33,12 @@ for correct premises, `V₁ ⊎ K_A ⊎ V₂` has finitely many classes, so its 
 (#347's `finiteClasses_compose_iff`). A direct graph argument, not through #346:
 - the two premises, with the cut edge between `A`'s root and `A^⊥`'s, make a forest for every
   switching (`multiForest_join`);
-- the cut is taken down to the leaves one ⊗/⅋ step at a time (`cutSteps`, `MultiForest.tensorPar`:
-  the forests for the par's two switchings give the forest with the two new cuts);
+- the cut is taken down to the leaves one ⊗/⅋ step at a time (`cutSteps`, with #346's
+  `MultiForest.tensorPar`: the forests for the par's two switchings give the forest with the two
+  new cuts);
 - a list of binary stars at distinct signed sites whose edges make a multigraph forest has an
   acyclic dependency graph (`dependencyAcyclic_of_multiForest`): contract two stars at the two
-  signs of a site (`MultiForest.contract`), and reflect acyclicity back through the library's
+  signs of a site (`MultiForest.contract_pair`), and reflect acyclicity back through the library's
   `Contraction` (`dependencyAcyclic_of_contract`).
 
 **(ii) Located Thm 6.7 with cut** (`exists_correct_composition`, `exists_derivation_composition`,
@@ -76,34 +78,6 @@ local macro "perm_count" : tactic => `(tactic| (apply List.perm_iff_count.mpr; i
 
 section Forest
 
-/-- **A path through one more edge** either avoids it, or reaches one of its ends and leaves from
-one of its ends. -/
-theorem conn_cons_split {f : SequentVertex × SequentVertex} {X : Links} {u v : SequentVertex}
-    (h : Conn (fun x y => (x, y) ∈ f :: X) u v) :
-    Conn (fun x y => (x, y) ∈ X) u v ∨
-      ((Conn (fun x y => (x, y) ∈ X) u f.1 ∨ Conn (fun x y => (x, y) ∈ X) u f.2) ∧
-        (Conn (fun x y => (x, y) ∈ X) f.1 v ∨ Conn (fun x y => (x, y) ∈ X) f.2 v)) := by
-  induction h with
-  | refl x => exact .inl (.refl x)
-  | @fwd x y z e _ ih =>
-      rcases List.mem_cons.mp e with e | e
-      · subst e
-        rcases ih with ih | ⟨-, ih⟩
-        · exact .inr ⟨.inl (.refl _), .inr ih⟩
-        · exact .inr ⟨.inl (.refl _), ih⟩
-      · rcases ih with ih | ⟨h₁, h₂⟩
-        · exact .inl (.fwd e ih)
-        · exact .inr ⟨h₁.imp (.fwd e) (.fwd e), h₂⟩
-  | @bwd x y z e _ ih =>
-      rcases List.mem_cons.mp e with e | e
-      · subst e
-        rcases ih with ih | ⟨-, ih⟩
-        · exact .inr ⟨.inr (.refl _), .inl ih⟩
-        · exact .inr ⟨.inr (.refl _), ih⟩
-      · rcases ih with ih | ⟨h₁, h₂⟩
-        · exact .inl (.bwd e ih)
-        · exact .inr ⟨h₁.imp (.bwd e) (.bwd e), h₂⟩
-
 /-- **An edge keeps a multigraph forest exactly when its ends were not joined.** -/
 theorem multiForest_cons_iff {f : SequentVertex × SequentVertex} {X : Links} :
     MultiForest (f :: X) ↔ MultiForest X ∧ ¬ Conn (fun x y => (x, y) ∈ X) f.1 f.2 := by
@@ -122,50 +96,18 @@ theorem multiForest_cons_iff {f : SequentVertex × SequentVertex} {X : Links} :
       have lift : ∀ {a b}, Conn (fun x y => (x, y) ∈ X.erase e) a b →
           Conn (fun x y => (x, y) ∈ X) a b := fun h => h.mono fun _ _ => List.mem_of_mem_erase
       have he₁ : Conn (fun x y => (x, y) ∈ X) e.1 e.2 := Conn.single he'
-      rcases conn_cons_split hc with hc | ⟨h₁ | h₁, h₂ | h₂⟩
+      rcases Joined.cons_cases hc with hc | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
       · exact hX e he' hc
-      · exact hX e he' (h₁.trans h₂)
       · exact hf ((lift h₁).symm.trans (he₁.trans (lift h₂).symm))
       · exact hf ((lift h₂).trans (he₁.symm.trans (lift h₁)))
-      · exact hX e he' (h₁.trans h₂)
 
 /-- **Contracting a path `W – X – Z` to the edge `W – Z`** keeps a multigraph forest. -/
-theorem MultiForest.contract {W X Z : SequentVertex} {R : Links}
+theorem MultiForest.contract_pair {W X Z : SequentVertex} {R : Links}
     (h : MultiForest ((W, X) :: (X, Z) :: R)) : MultiForest ((W, Z) :: R) := by
   obtain ⟨h', hWX⟩ := multiForest_cons_iff.mp h
   obtain ⟨hR, -⟩ := multiForest_cons_iff.mp h'
   refine multiForest_cons_iff.mpr ⟨hR, fun hc => hWX ?_⟩
   exact (hc.mono fun _ _ h => List.mem_cons_of_mem _ h).trans (Conn.single' List.mem_cons_self)
-
-/-- **The ⊗/⅋ step on a multigraph forest**: a tensor vertex `t` with premises `p`, `q`, a par
-vertex `s` with premises `p'`, `q'`, and the cut edge `t – s`. If the graph is a forest when the
-par keeps `p'` and when it keeps `q'`, then the two new cut edges `p – p'` and `q – q'`, without
-`t`'s and `s`'s edges, make a forest. -/
-theorem MultiForest.tensorPar {t s p q p' q' : SequentVertex} {H : Links}
-    (hL : MultiForest ((t, p) :: (t, q) :: (s, p') :: (t, s) :: H))
-    (hR : MultiForest ((t, p) :: (t, q) :: (s, q') :: (t, s) :: H)) :
-    MultiForest ((p, p') :: (q, q') :: H) := by
-  have up : ∀ {Y : Links} {a b : SequentVertex}, Conn (fun x y => (x, y) ∈ H) a b →
-      (∀ f ∈ H, f ∈ Y) → Conn (fun x y => (x, y) ∈ Y) a b :=
-    fun h hY => h.mono fun _ _ h => hY _ h
-  obtain ⟨hL', hLp⟩ := multiForest_cons_iff.mp hL
-  obtain ⟨hR', hRp⟩ := multiForest_cons_iff.mp hR
-  obtain ⟨hR'', hRq⟩ := multiForest_cons_iff.mp hR'
-  have hH : MultiForest H := hR''.tail.tail
-  simp only at hLp hRp hRq
-  have npp' : ¬ Conn (fun x y => (x, y) ∈ H) p p' := fun h =>
-    hLp (.fwd (y := s) (by simp) (.fwd (y := p') (by simp) (up h.symm fun f hf => by simp [hf])))
-  have npq : ¬ Conn (fun x y => (x, y) ∈ H) p q := fun h =>
-    hLp (.fwd (y := q) (by simp) (up h.symm fun f hf => by simp [hf]))
-  have npq' : ¬ Conn (fun x y => (x, y) ∈ H) p q' := fun h =>
-    hRp (.fwd (y := s) (by simp) (.fwd (y := q') (by simp) (up h.symm fun f hf => by simp [hf])))
-  have nqq' : ¬ Conn (fun x y => (x, y) ∈ H) q q' := fun h =>
-    hRq (.fwd (y := s) (by simp) (.fwd (y := q') (by simp) (up h.symm fun f hf => by simp [hf])))
-  refine multiForest_cons_iff.mpr ⟨multiForest_cons_iff.mpr ⟨hH, nqq'⟩, fun hc => ?_⟩
-  rcases conn_cons_split hc with hc | ⟨h₁ | h₁, -⟩
-  · exact npp' hc
-  · exact npq h₁
-  · exact npq' h₁
 
 /-- **A multigraph forest keeps its edges' orientations free**: reversing the first edge. -/
 theorem MultiForest.swap_head {f : SequentVertex × SequentVertex} {X : Links}
@@ -246,7 +188,7 @@ private theorem not_ext_of_apart {u v : SequentVertex} (h : MLL.Apart (Below u) 
 /-- **The cut on `A` at `w` against `A^⊥` at `w'`, taken down to the leaves**: if the cut edge
 `w – w'`, the edges `E` and every switched syntax forest of a placement with `A` at `w` and `A^⊥` at
 `w'` make a multigraph forest, then so do the leaf cut edges, `E` and the switched forests of the
-rest of the placement. One ⊗/⅋ step at a time (`MultiForest.tensorPar`), the par's two
+rest of the placement. One ⊗/⅋ step at a time (#346's `MultiForest.tensorPar`), the par's two
 switchings giving the two hypotheses. -/
 theorem cutSteps : ∀ (A : Formula) (w w' : SequentVertex) (Θ : Placement) (E : Links),
     PlacedApart ((A, w) :: (A.dual, w') :: Θ) →
@@ -654,7 +596,7 @@ theorem PairStep.multiForest {l l' : List (SignedSite × SignedSite)} (h : PairS
       (addressVertex x, addressVertex z) :: (vertexEdges rest ++ P)) :=
     r.reorient (.cons (reorient_samePair h₁) (.cons (by have := reorient_samePair h₂; exact this)
       (Reorient.refl _)))
-  exact MultiForest.contract r'
+  exact MultiForest.contract_pair r'
 
 theorem PairReduces.multiForest {l E : List (SignedSite × SignedSite)} (h : PairReduces l E)
     {P : Links} (hf : MultiForest (vertexEdges l ++ P)) : MultiForest (vertexEdges E ++ P) := by
