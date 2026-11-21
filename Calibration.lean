@@ -134,4 +134,5 @@ import Calibration.ProofLikeTypingExamples
 import Calibration.SwitchingTestExecutionExamples
 import Calibration.LocatedOneClassExamples
 import Calibration.CutNormalFormExamples
+import Calibration.FixedLabelCertificationExamples
 import Calibration.LocatedCutEliminationExamples
