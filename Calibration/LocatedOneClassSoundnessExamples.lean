@@ -28,7 +28,7 @@ printed Def 6.13 or Thms 6.12 and 6.14. No cut, no units and no flip.
 
 **Not claimed.** Membership of #321's unpolarised vehicles (by hand they fail, see
 `LocatedOneClassSoundness`); (N) for compound formulas (it fails for ⅋ over another basis, and
-#NNN's `vehicle_mem'` does without it: `LocatedOneClassPropernessExamples`); the completeness half
+#354's `vehicle_mem'` does without it: `LocatedOneClassPropernessExamples`); the completeness half
 against #337's `StrictOne`; cut, units, the flip; ES2022 Lemma 5.2, Def 6.13 and Thms 6.12 and
 6.14 as printed.
 -/

@@ -59,9 +59,9 @@ formulas of each ⅋ and ⊗ rule) lies in `⟦⊢ Γ⟧¹`. By induction on the
 **Not claimed.**
 - Soundness for #321's own vehicle `Derivation.vehicle`: see above.
 - (N) for compound formulas from (N) on atoms: `⟦A ⊗ B⟧¹` holds the pre-tensor, but nonemptiness of
-  `⟦A ⅋ B⟧¹` is not derived, and it fails in general (#NNN's
+  `⟦A ⅋ B⟧¹` is not derived, and it fails in general (#354's
   `LocatedOneClassPropernessExamples.unitBasis_par_not_proper`). Here it is asked of the active
-  formulas; #NNN's `LocatedOneClassProperness` removes the hypothesis
+  formulas; #354's `LocatedOneClassProperness` removes the hypothesis
   (`OneClassBasis.vehicle_mem'`).
 - The completeness half, `⟦⊢ Γ⟧¹ ⊆ StrictOne Γ` through a Lemma 6.8 analogue: #337's switching
   tests have `−s_w(X)` at every leaf, while a test of `⟦Xᵢ^⊥⟧¹` is a member of `⟦Xᵢ⟧¹`, so they are
