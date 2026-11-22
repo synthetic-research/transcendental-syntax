@@ -53,11 +53,14 @@ with the hypothesis unused.
 So the hypothesis is discharged by removing it, not by deriving (N) for the active formulas.
 
 **Not claimed.**
-- A characterisation of the formulas proper over a given basis, or properness of every formula over
-  #350's atom basis `{[+s_w(X)]}^⊥⊥`: a member of `⟦A ⅋ B⟧¹` there would join a member of `⟦A⟧¹`
-  and one of `⟦B⟧¹` into one class, and no lemma here builds one.
-- The completeness half against #337's `StrictOne`, cut, units, the polarity flip, ES2022
-  Lemma 5.2, Def 6.13 and Thms 6.12 and 6.14 as printed, and the reading on sets of entries.
+- A characterisation of the formulas proper over a given basis. Properness of every formula over
+  #350's atom basis `{[+s_w(X)]}^⊥⊥` is not proved here: a member of `⟦A ⅋ B⟧¹` there joins a
+  member of `⟦A⟧¹` and one of `⟦B⟧¹` into one class. `LocatedOneClassCompleteness` builds one by
+  star fusion, and proves every formula proper over every basis with atomic tests
+  (`OneClassBasis.proper_of_atomicTests`), `atomBasis` among them.
+- The completeness half (in `LocatedOneClassCompleteness`, against `LocatedOneClassTests`'
+  `StrictOneP`, under atomic tests), cut, units, the polarity flip, ES2022 Lemma 5.2, Def 6.13 and
+  Thms 6.12 and 6.14 as printed, and the reading on sets of entries.
 - `LinkEquiv`-invariance of the polarised vehicle, and discrimination of atoms by the calibration's
   bases: as in #350.
 -/
