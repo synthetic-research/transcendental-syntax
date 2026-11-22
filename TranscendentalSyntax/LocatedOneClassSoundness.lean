@@ -1,5 +1,5 @@
-import TranscendentalSyntax.DerivationConnectedness
 import TranscendentalSyntax.LocatedOneClassConnectives
+import TranscendentalSyntax.LocatedSoundness
 
 /-!
 # Soundness for MIX-free derivations in a one-class located semantics
@@ -35,17 +35,21 @@ located semantics `⟦⊢ Γ⟧` (#302, #321) is unchanged and stays MLL+MIX.
 tests of `⟦Xᵢ⟧¹_w` then have no link between them, so one of the two sets is `{∅}`, and neither
 choice passes the link. Under `O_L` this is harmless, since MIX-closure accepts unlinked unions.
 
-**Soundness** (`OneClassBasis.links_mem`, `OneClassBasis.vehicle_mem`): over a one-class basis
-that realises the axioms at every pair of distinct addresses (`OneClassBasis.AxiomRealised`,
-stronger than #321's root condition with an adapter), the polarised vehicle of every MIX-free
-derivation (#329's `Derivation.MixFree`) whose active formulas satisfy (N)
+**Soundness, and the rules it is proved from.** Over a one-class basis that realises the axioms
+at every pair of distinct addresses (`OneClassBasis.AxiomRealised`, stronger than #321's root
+condition with an adapter), the polarised vehicle of every MIX-free derivation (#329's
+`Derivation.MixFree`) lies in `⟦⊢ Γ⟧¹`. #350 proved it when the active formulas satisfy (N)
 (`Derivation.ActiveProper`: `⟦A⟧¹` and `¬⟦A⟧¹` nonempty at every address for the premises' active
-formulas of each ⅋ and ⊗ rule) lies in `⟦⊢ Γ⟧¹`. By induction on the derivation, as #321:
+formulas of each ⅋ and ⊗ rule); #354 removed (N). The theorem (`OneClassBasis.links_mem`,
+`OneClassBasis.vehicle_mem`) and #350's form under (N) (`OneClassBasis.links_mem_of_activeProper`,
+`OneClassBasis.vehicle_mem_of_activeProper`) are in `LocatedOneClassProperness`, which derives (N)
+where the rules below use it. By induction on the derivation, as #321:
 - **ax**: the hypothesis, at the two placed addresses;
-- **⅋**: rebracketing, an equality of interpretations (`OneClassBasis.placed_par`): by #345's
-  duality the tests of `A ⅋ B` are `¬⟦A⟧¹ ⊗ ¬⟦B⟧¹`, whose closure #345's pole-free between lemma
-  removes, with #342's `biorthogonalIn_extend_oneAt`;
-- **⊗** (`OneClassBasis.placed_tensor`): a test is `t ⊎ g₁ ⊎ g₂`; `V₁ ⊎ g₁` meets the tests of
+- **⅋**: rebracketing, an equality of interpretations under nonempty tests
+  (`OneClassBasis.placed_par`): by #345's duality the tests of `A ⅋ B` are `¬⟦A⟧¹ ⊗ ¬⟦B⟧¹`, whose
+  closure #345's pole-free between lemma removes, with #342's `biorthogonalIn_extend_oneAt`;
+- **⊗** (`OneClassBasis.placed_tensor_of_tested`, given (N) at `w·l` and `w·r` for each test of
+  the conclusion): a test is `t ⊎ g₁ ⊎ g₂`; `V₁ ⊎ g₁` meets the tests of
   `⟦A⟧¹`, `V₂ ⊎ g₂` those of `⟦B⟧¹`, and `t` every `a ⊎ b`. Crossing a behaviour's sites twice
   (`oneAt_cross`, the one-class companion of #305's `linear_cross`) joins them. It rests on a located
   form of #342's elimination that keeps the test's own sites (`eliminatesToOneWithin_of_universeAt`)
@@ -60,9 +64,9 @@ formulas of each ⅋ and ⊗ rule) lies in `⟦⊢ Γ⟧¹`. By induction on the
 - Soundness for #321's own vehicle `Derivation.vehicle`: see above.
 - (N) for compound formulas from (N) on atoms: `⟦A ⊗ B⟧¹` holds the pre-tensor, but nonemptiness of
   `⟦A ⅋ B⟧¹` is not derived, and it fails in general (#354's
-  `LocatedOneClassPropernessExamples.unitBasis_par_not_proper`). Here it is asked of the active
-  formulas; #354's `LocatedOneClassProperness` removes the hypothesis
-  (`OneClassBasis.vehicle_mem'`).
+  `LocatedOneClassPropernessExamples.unitBasis_par_not_proper`). #350 asked it of the active
+  formulas; soundness does not need it (`OneClassBasis.vehicle_mem`, in
+  `LocatedOneClassProperness`).
 - The completeness half, `⟦⊢ Γ⟧¹ ⊆ StrictOne Γ` through a Lemma 6.8 analogue: #337's switching
   tests have `−s_w(X)` at every leaf, while a test of `⟦Xᵢ^⊥⟧¹` is a member of `⟦Xᵢ⟧¹`, so they are
   not tests of `⟦⊢ Γ⟧¹` as they stand, and a polarised `StrictOne` is not defined. Equality with
@@ -738,15 +742,6 @@ theorem placed_tensor_of_tested {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂
           ((RawConstellation.disjointUnion_comm _ t).trans
             ((RawConstellation.PresentationEquiv.refl t).disjointUnion e.symm)))))
 
-/-- **The ⊗ rule**, under (N) for `A` and `B`: `placed_tensor_of_tested` with the four
-nonemptiness facts taken from `Ω.Proper A` and `Ω.Proper B`. -/
-theorem placed_tensor {A B : Formula} {w : SequentVertex} {Θ₁ Θ₂ : Placement}
-    (h : PlacedApart ((Formula.tensor A B, w) :: (Θ₁ ++ Θ₂))) (hA : Ω.Proper A) (hB : Ω.Proper B)
-    {V₁ V₂ : RawConstellation signature} (hV₁ : Ω.placed ((A, child w .left) :: Θ₁) V₁)
-    (hV₂ : Ω.placed ((B, child w .right) :: Θ₂) V₂) :
-    Ω.placed ((Formula.tensor A B, w) :: (Θ₁ ++ Θ₂)) (V₁.disjointUnion V₂) :=
-  placed_tensor_of_tested h (fun _ _ _ _ => ⟨(hA _).1, (hA _).2, (hB _).1, (hB _).2⟩) hV₁ hV₂
-
 /-! ## MIX is rejected -/
 
 /-- **The MIX rule fails for placements**: for `V₁ ∈ ⟦Θ₁⟧¹` and `V₂ ∈ ⟦Θ₂⟧¹` at apart sites,
@@ -817,70 +812,5 @@ def Derivation.ActiveProper (Ω : OneClassBasis) : {Γ : List Formula} → Deriv
       e.ActiveProper Ω
   | _, .mix d e => d.ActiveProper Ω ∧ e.ActiveProper Ω
   | _, .exch _ d => d.ActiveProper Ω
-
-namespace OneClassBasis
-
-variable (Ω : OneClassBasis)
-
-/-- **Soundness at every placement, without MIX**: over a one-class basis realising the axioms,
-the polarised vehicle of the links of a MIX-free derivation with proper active formulas, at any
-placement `Θ` of its conclusions at pairwise apart addresses, lies in `⟦Θ⟧¹`. By induction on the
-derivation, as #321's `LocatedBasis.links_mem`. -/
-theorem links_mem (hax : Ω.AxiomRealised) :
-    ∀ {Γ : List Formula} (d : Derivation Γ), d.MixFree → d.ActiveProper Ω →
-      ∀ (Θ : Placement), Θ.map Prod.fst = Γ → PlacedApart Θ →
-        Ω.placed Θ (oneLinkingVehicle (d.links Θ))
-  | _, .ax i, _, _, Θ, hΘ, h => by
-      match Θ, hΘ, h with
-      | [(a, u), (b, v)], hΘ, h =>
-        simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at hΘ
-        obtain ⟨rfl, rfl⟩ := hΘ
-        have hne : u ≠ v := fun e => by
-          subst e
-          exact (List.pairwise_cons.mp h).1 _ List.mem_cons_self _ (below_self u) (below_self u)
-        exact hax i u v hne
-  | _, .par (A := A) (B := B) d, hm, hN, Θ, hΘ, h => by
-      match Θ, hΘ, h with
-      | (C, w) :: Θ, hΘ, h =>
-        simp only [List.map_cons, List.cons.injEq] at hΘ
-        obtain ⟨rfl, hΘ⟩ := hΘ
-        have ih := links_mem hax d hm hN.2.2 ((A, child w .left) :: (B, child w .right) :: Θ)
-          (by simp [hΘ]) h.children
-        rw [placed_par ((hN.1 _).2) ((hN.2.1 _).2)] at ih
-        exact ih
-  | _, .tensor (A := A) (B := B) (Γ := Γ) d₁ d₂, hm, hN, Θ, hΘ, h => by
-      match Θ, hΘ, h with
-      | (C, w) :: Θ, hΘ, h =>
-        simp only [List.map_cons, List.cons.injEq] at hΘ
-        obtain ⟨rfl, hΘ⟩ := hΘ
-        have h₁ : PlacedApart ((A, child w .left) :: Θ.take Γ.length) :=
-          h.child .left A (fun _ => List.mem_of_mem_take) (h.tail.take _)
-        have h₂ : PlacedApart ((B, child w .right) :: Θ.drop Γ.length) :=
-          h.child .right B (fun _ => List.mem_of_mem_drop) (h.tail.drop _)
-        have ih₁ := links_mem hax d₁ hm.1 hN.2.2.1 _
-          (by simp only [List.map_cons, map_fst_take hΘ]) h₁
-        have ih₂ := links_mem hax d₂ hm.2 hN.2.2.2 _
-          (by simp only [List.map_cons, map_fst_drop hΘ]) h₂
-        have h' : PlacedApart ((Formula.tensor A B, w) :: (Θ.take Γ.length ++ Θ.drop Γ.length)) := by
-          rw [List.take_append_drop]
-          exact h
-        have hmem := placed_tensor h' hN.1 hN.2.1 ih₁ ih₂
-        rw [List.take_append_drop] at hmem
-        exact placed_of_equiv (oneLinkingVehicle_append _ _).symm hmem
-  | _, .mix _ _, hm, _, _, _, _ => hm.elim
-  | _, .exch Γ d, hm, hN, Θ, hΘ, h => by
-      have p := swapAt_perm Γ.length Θ
-      have ih := links_mem hax d hm hN _ (by rw [map_swapAt, hΘ, swapAt_append]) (h.perm p)
-      rw [placed_perm p] at ih
-      exact ih
-
-/-- **Soundness for MIX-free derivations, one class**: over a one-class basis that realises the
-axioms at every pair of addresses, the polarised vehicle of every MIX-free derivation of `⊢ Γ`
-whose active formulas are proper lies in `⟦⊢ Γ⟧¹`. -/
-theorem vehicle_mem (hax : Ω.AxiomRealised) {Γ : List Formula} (d : Derivation Γ)
-    (hm : d.MixFree) (hN : d.ActiveProper Ω) : Ω.sequent Γ d.oneVehicle :=
-  Ω.links_mem hax d hm hN _ (map_fst_rootPlacement Γ 0) (rootPlacement_apart Γ 0)
-
-end OneClassBasis
 
 end TranscendentalSyntax.MLL

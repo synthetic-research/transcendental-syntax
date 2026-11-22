@@ -20,8 +20,8 @@ library's ray-injective execution, which ES2022 Def 2.16 does not ask for, at th
   (`emptyBasis`, `⟦Xᵢ⟧¹ = ∅`, the negation of the whole of `𝒰`) realises the axioms vacuously
   (`emptyBasis_axiomRealised`) and its atoms are not proper (`emptyBasis_not_proper`). The
   derivation `axPar` of `⊢ X₀ ⅋ X₀^⊥` is not `ActiveProper` there (`axPar_not_activeProper`), so
-  #350's `vehicle_mem` does not apply, and its polarised vehicle lies in `⟦⊢ X₀ ⅋ X₀^⊥⟧¹` by
-  `vehicle_mem'` (`axPar_mem`).
+  #350's form under (N), `vehicle_mem_of_activeProper`, does not apply, and its polarised vehicle
+  lies in `⟦⊢ X₀ ⅋ X₀^⊥⟧¹` by `vehicle_mem` (`axPar_mem`).
 
 **Not claimed.** Properness of compound formulas over #350's atom basis; whether `unitBasis`
 realises the axioms; discrimination of atoms by these bases (both ignore the atom index); the
@@ -90,14 +90,14 @@ theorem emptyBasis_axiomRealised : emptyBasis.AxiomRealised := fun i u v huv => 
 /-- **`⊢ X₀ ⅋ X₀^⊥`**, the axiom followed by ⅋. -/
 def axPar : Derivation [.par (.atom 0) (.negAtom 0)] := .par (.ax 0)
 
-/-- **Over the empty basis, `axPar` is not `ActiveProper`**, so #350's `vehicle_mem` does not
-apply. -/
+/-- **Over the empty basis, `axPar` is not `ActiveProper`**, so #350's form under (N),
+`vehicle_mem_of_activeProper`, does not apply. -/
 theorem axPar_not_activeProper : ¬ axPar.ActiveProper emptyBasis :=
   fun h => emptyBasis_not_proper 0 h.1
 
-/-- **Its polarised vehicle still lies in `⟦⊢ X₀ ⅋ X₀^⊥⟧¹`**, by `vehicle_mem'`. -/
+/-- **Its polarised vehicle still lies in `⟦⊢ X₀ ⅋ X₀^⊥⟧¹`**, by `vehicle_mem`. -/
 theorem axPar_mem : emptyBasis.sequent [.par (.atom 0) (.negAtom 0)] axPar.oneVehicle :=
-  emptyBasis.vehicle_mem' emptyBasis_axiomRealised axPar trivial
+  emptyBasis.vehicle_mem emptyBasis_axiomRealised axPar trivial
 
 /-! ## (N) does not pass to ⅋ -/
 
