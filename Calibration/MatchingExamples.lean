@@ -57,10 +57,29 @@ Calibrations of `ExecutionMatching` (#135, T5).
   branches (`branching_linksSolvedBySubstitutions`), and the constellation is exactly one class
   (`branching_singleClass`, by `singleClass_of_solvedRankedTree`). Counting classes, with no MGU
   hypothesis. Other acyclicity criteria of the library are not examined here.
+- **Solving the links along an orientation,** `ExecutionLinkPaths`' oriented solving on the path
+  `ΦK` through the middle star `[−c(p(X)), −c(q(X))]`, with two orientations; the admissible values
+  at a reference are the instances of a term there (`InstanceOf`).
+  - **From the left,** with `g` on both sides (`FromLeft`: the first rays of the second and third
+    stars are the inputs). The values are `c(p(g(t)))` along the link of `p` and `c(q(g(t)))` along
+    that of `q` (`cutStarType`, `cutStar_transfer`), and every star is free at its inputs
+    (`cutStar_freeAtInputs`): the middle star matches `c(p(g(t)))` by `X ↦ g(t)` and passes
+    `c(q(g(t)))` on. So one substitution per star solves the links
+    (`cutStar_linksSolvedBySubstitutions`), and the cut-star path is exactly one class
+    (`cutStar_singleClass`).
+  - **At the middle** (`InMiddle`: the middle star's two rays are the inputs), with the instances
+    of the colour-erased rays as admissible values, for any `g₁` and `g₂`. Every link joins an
+    output to an input (`cut_inMiddle_orient`), the values pass along the links
+    (`cut_inMiddle_transfer`), and the outer stars are free (`cut_outer_freeAtInputs`), but the
+    middle star is not: it shares `X` between its inputs, and `c(p(X))` and `c(q(Y))` are
+    admissible (`cut_middle_not_freeAtInputs`). For `g₁ ≠ g₂` no family solves the links
+    (`mismatch_not_linksSolvedBySubstitutions`), so freedom cannot be dropped, and no orientation
+    makes every star free (`mismatch_not_free_of_oriented`). For `g₁ = g₂` the links are solved:
+    for given inputs and admissible values, freedom is sufficient, not necessary.
 
 Scope: the ray-injective reconstruction of ES2022's execution. The entry calculations are under
-`hMGU`; the class-counting results (`mismatch_no_diagram`, `mismatch_no_class`, the `TwoVariables`
-and `Branching` sections) do not need it.
+`hMGU`; the class-counting results (`mismatch_no_diagram`, `mismatch_no_class`, the `TwoVariables`,
+`Branching` and `Orientation` sections) do not need it.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.MatchingExamples
@@ -1414,5 +1433,245 @@ theorem branching_singleClass : ΦB.SingleClass Sel :=
     branching_linksSolvedBySubstitutions
 
 end Branching
+
+/-! ## Solving the links along an orientation
+
+`ExecutionLinkPaths`' solving along an orientation, on the path `ΦK` through the middle star
+`[−c(p(X)), −c(q(X))]`, with two orientations. The admissible values at a reference are the
+instances of a term there (`InstanceOf`). -/
+
+section Orientation
+
+/-- **The admissible values at a reference `a`**: the instances of the term `P a`. -/
+def InstanceOf (P : Nat × Nat → Term σ) (a : Nat × Nat) (t : Term σ) : Prop :=
+  ∃ τ : Nat → Term σ, t = Term.subst τ (P a)
+
+/-- **Inputs from the left**: the first ray of every star but the first, so that each link of `ΦK`
+leaves a star by its second ray and enters the next by its first. -/
+def FromLeft (a : Nat × Nat) : Prop := 0 < a.1 ∧ a.2 = 0
+
+/-- **Inputs at the middle**: the rays of the middle star, so that both links of `ΦK` go into it. -/
+def InMiddle (a : Nat × Nat) : Prop := a.1 = 1
+
+/-- The colour-erased ray of `ΦK` at a reference. -/
+def erasedK (g₁ g₂ : Nat) (a : Nat × Nat) : Term σ := Term.underlying (rayK g₁ g₂ a.1 a.2)
+
+/-- The values passed from left to right along `ΦK g g`: at both ends of the link of `p`, the
+instances of `c(p(g(X)))`; at both ends of the link of `q`, those of `c(q(g(X)))`, which the middle
+star passes on from `p` to `q`; at the unlinked rays, those of the colour-erased ray. -/
+def cutStarType (g : Nat) : Nat × Nat → Term σ
+  | (0, 1) | (1, 0) => Term.underlying (col true (sym 5 (sym g X)))
+  | (1, 1) | (2, 0) => Term.underlying (col true (sym 6 (sym g X)))
+  | a => erasedK g g a
+
+variable {g₁ g₂ : Nat}
+
+/-- **The ray at a reference of `pairs N ray`** is `ray` there, at a star below `N` and a position
+below 2. -/
+theorem pairs_rayRef {N : Nat} {ray : Nat → Nat → Term σ} {i p : Nat} {x : Term σ}
+    (h : (pairs N ray).rayRef i p = some x) : i < N ∧ p < 2 ∧ x = ray i p := by
+  obtain ⟨r, hr, rfl⟩ := RawConstellation.exists_ray_of_rayRef h
+  obtain ⟨hi, hn, hv⟩ := ray_cases r
+  rw [← hr]
+  exact ⟨hi, hn, hv⟩
+
+/-- Linked references of `ΦK` form a link. -/
+theorem linkKindK_of_linkedRefs {i p j q : Nat} (h : (ΦK g₁ g₂).LinkedRefs Sel (i, p) (j, q)) :
+    LinkKindK i p j q := by
+  obtain ⟨v, w, hv, hw, hd⟩ := h
+  obtain ⟨r, hr, rfl⟩ := RawConstellation.exists_ray_of_rayRef hv
+  obtain ⟨s, hs, rfl⟩ := RawConstellation.exists_ray_of_rayRef hw
+  have k := linkKindK_of_dual hd
+  rw [hr, hs] at k
+  exact k
+
+/-- The ends of the links of `ΦK` have partners. -/
+theorem cut_hasPartner {i n j m : Nat} (hi : i < 3) (hn : n < 2) (hj : j < 3) (hm : m < 2)
+    (hk : LinkKindK i n j m) : (ΦK g₁ g₂).HasPartner Sel (i, n) :=
+  ⟨(j, m), _, _, (canon 3 (rayK g₁ g₂) i n hi hn).rayRef_eq,
+    (canon 3 (rayK g₁ g₂) j m hj hm).rayRef_eq, (dual_iff_linkKindK ⟨hi, hn⟩ ⟨hj, hm⟩).mpr hk⟩
+
+/-- **From the left, every link of `ΦK` joins an output to an input.** -/
+theorem cut_fromLeft_orient (a b : Nat × Nat) (h : (ΦK g₁ g₂).LinkedRefs Sel a b) :
+    FromLeft a ↔ ¬ FromLeft b := by
+  obtain ⟨i, p⟩ := a
+  obtain ⟨j, q⟩ := b
+  have k := linkKindK_of_linkedRefs h
+  unfold LinkKindK at k
+  show (0 < i ∧ p = 0) ↔ ¬ (0 < j ∧ q = 0)
+  omega
+
+/-- **From the left, the admissible values pass along the links of `ΦK g g`**: both ends of a link
+have one type. -/
+theorem cutStar_transfer (g : Nat) (a b : Nat × Nat) (h : (ΦK g g).LinkedRefs Sel a b)
+    (ha : ¬ FromLeft a) (t : Term σ) (ht : InstanceOf (cutStarType g) a t) :
+    InstanceOf (cutStarType g) b t := by
+  obtain ⟨i, p⟩ := a
+  obtain ⟨j, q⟩ := b
+  have k := linkKindK_of_linkedRefs h
+  unfold LinkKindK at k
+  rcases k with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl, rfl⟩
+  · exact ht
+  · exact (ha ⟨Nat.one_pos, rfl⟩).elim
+  · exact ht
+  · exact (ha ⟨by decide, rfl⟩).elim
+
+/-- **From the left, every star of `ΦK g g` is free at its inputs.** The first star has no input.
+The middle star receives an instance `c(p(g(t)))` at `−c(p(X))`, matched by `X ↦ g(t)`, which
+gives `c(q(g(t)))` at `−c(q(X))`: it passes the value on. The last star receives an instance
+`c(q(g(t)))` at `+c(q(g(X)))`, matched by `X ↦ t`. -/
+theorem cutStar_freeAtInputs (g : Nat) {k : Nat} (hk : ((ΦK g g) k).isSome) :
+    (ΦK g g).FreeAtInputs Sel FromLeft (InstanceOf (cutStarType g)) k := by
+  have hk3 : k < 3 := pairs_supportBelow k hk
+  intro f hf
+  obtain rfl | rfl | rfl : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+  · refine ⟨Term.var, fun q x _ hq _ => absurd hq.1 (Nat.lt_irrefl 0), fun p x hx _ _ => ?_⟩
+    obtain ⟨-, hp, rfl⟩ := pairs_rayRef hx
+    obtain rfl | rfl : p = 0 ∨ p = 1 := by omega
+    · exact ⟨Term.var, rfl⟩
+    · exact ⟨Term.var, rfl⟩
+  · obtain ⟨τ, h₀⟩ := hf 0 ⟨Nat.one_pos, rfl⟩
+      (cut_hasPartner (j := 0) (m := 1) (by decide) (by decide) (by decide) (by decide)
+        (by unfold LinkKindK; decide))
+    refine ⟨fun _ => sym g (τ 0), fun q x hx hq _ => ?_, fun p x hx hp _ => ?_⟩
+    · obtain ⟨-, -, rfl⟩ := pairs_rayRef hx
+      obtain rfl : q = 0 := hq.2
+      rw [h₀]
+      rfl
+    · obtain ⟨-, hp2, rfl⟩ := pairs_rayRef hx
+      obtain rfl : p = 1 := by
+        refine Classical.byContradiction fun hne => hp ⟨Nat.one_pos, ?_⟩
+        show p = 0
+        omega
+      exact ⟨fun _ => τ 0, rfl⟩
+  · obtain ⟨τ, h₀⟩ := hf 0 ⟨by decide, rfl⟩
+      (cut_hasPartner (j := 1) (m := 1) (by decide) (by decide) (by decide) (by decide)
+        (by unfold LinkKindK; decide))
+    refine ⟨τ, fun q x hx hq _ => ?_, fun p x hx hp _ => ?_⟩
+    · obtain ⟨-, -, rfl⟩ := pairs_rayRef hx
+      obtain rfl : q = 0 := hq.2
+      rw [h₀]
+      rfl
+    · obtain ⟨-, hp2, rfl⟩ := pairs_rayRef hx
+      obtain rfl : p = 1 := by
+        refine Classical.byContradiction fun hne => hp ⟨Nat.zero_lt_two, ?_⟩
+        show p = 0
+        omega
+      exact ⟨τ, rfl⟩
+
+/-- **Solving along the orientation from the left gives the cut-star path one substitution per
+star solving its links**: `ExecutionLinkPaths`' oriented solving, with bounded support, at most one
+partner per ray (`cut_uniquePartners`), an acyclic dependency graph (`cut_dependencyAcyclic`),
+every link from an output to an input (`cut_fromLeft_orient`), the types passing along the links
+(`cutStar_transfer`) and every star free at its inputs (`cutStar_freeAtInputs`). -/
+theorem cutStar_linksSolvedBySubstitutions (g : Nat) :
+    ∃ κ : Nat → Nat → Term σ, (ΦK g g).LinksSolvedBySubstitutions Sel κ :=
+  RawConstellation.exists_linksSolvedBySubstitutions_of_oriented pairs_supportBelow
+    cut_uniquePartners.atMostOnePartner cut_dependencyAcyclic FromLeft (InstanceOf (cutStarType g))
+    cut_fromLeft_orient (cutStar_transfer g) fun _ hk => cutStar_freeAtInputs g hk
+
+/-- **The cut-star path is exactly one class**, by `singleClass_of_solvedTreeBySubstitutions` with
+the family of `cutStar_linksSolvedBySubstitutions`: the payload half of a class count by oriented
+solving, then the class count. Counting classes, on the library's ray-injective execution, with no
+MGU hypothesis. -/
+theorem cutStar_singleClass (g : Nat) : (ΦK g g).SingleClass Sel :=
+  let ⟨_, hκ⟩ := cutStar_linksSolvedBySubstitutions g
+  singleClass_of_solvedTreeBySubstitutions pairs_supportBelow cut_uniquePartners.atMostOnePartner
+    cut_dependencyAcyclic ⟨⟨0, rfl⟩⟩
+    (fun o o' => (mismatch_reach o).trans (mismatch_reach o').symm) hκ
+
+/-- **At the middle, every link of `ΦK` joins an output to an input.** -/
+theorem cut_inMiddle_orient (a b : Nat × Nat) (h : (ΦK g₁ g₂).LinkedRefs Sel a b) :
+    InMiddle a ↔ ¬ InMiddle b := by
+  obtain ⟨i, p⟩ := a
+  obtain ⟨j, q⟩ := b
+  have k := linkKindK_of_linkedRefs h
+  unfold LinkKindK at k
+  show i = 1 ↔ ¬ j = 1
+  omega
+
+/-- **At the middle, the instances of an outer star's linked ray are instances of its partner**:
+those of `c(p(g₁(X)))` of `c(p(X))`, and those of `c(q(g₂(X)))` of `c(q(X))`. -/
+theorem cut_inMiddle_transfer (a b : Nat × Nat) (h : (ΦK g₁ g₂).LinkedRefs Sel a b)
+    (ha : ¬ InMiddle a) (t : Term σ) (ht : InstanceOf (erasedK g₁ g₂) a t) :
+    InstanceOf (erasedK g₁ g₂) b t := by
+  obtain ⟨i, p⟩ := a
+  obtain ⟨j, q⟩ := b
+  have k := linkKindK_of_linkedRefs h
+  obtain ⟨τ, rfl⟩ := ht
+  unfold LinkKindK at k
+  rcases k with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+      ⟨rfl, rfl, rfl, rfl⟩
+  · exact ⟨fun _ => sym g₁ (τ 0), rfl⟩
+  · exact (ha rfl).elim
+  · exact (ha rfl).elim
+  · exact ⟨fun _ => sym g₂ (τ 0), rfl⟩
+
+/-- **At the middle, the outer stars are free at their inputs**: they have none, and every
+substitution gives instances of their rays. -/
+theorem cut_outer_freeAtInputs {k : Nat} (hk : k ≠ 1) :
+    (ΦK g₁ g₂).FreeAtInputs Sel InMiddle (InstanceOf (erasedK g₁ g₂)) k :=
+  fun _ _ => ⟨Term.var, fun _ _ _ hq _ => absurd hq hk, fun _ _ hx _ _ =>
+    ⟨Term.var, by rw [(pairs_rayRef hx).2.2]; rfl⟩⟩
+
+/-- **At the middle, the middle star of `ΦK` is not free at its inputs**, for any `g₁` and `g₂`:
+its two rays `−c(p(X))` and `−c(q(X))` share `X`, so the admissible values `c(p(X))` and `c(q(Y))`
+would put both `X` and `Y` for it. -/
+theorem cut_middle_not_freeAtInputs :
+    ¬ (ΦK g₁ g₂).FreeAtInputs Sel InMiddle (InstanceOf (erasedK g₁ g₂)) 1 := by
+  intro hfree
+  obtain ⟨θ, h, -⟩ := hfree (fun q => Term.subst (fun _ => .var q) (erasedK g₁ g₂ (1, q)))
+    fun _ _ _ => ⟨_, rfl⟩
+  have h0 := h 0 _ (canon 3 (rayK g₁ g₂) 1 0 (by decide) (by decide)).rayRef_eq rfl
+    (cut_hasPartner (j := 0) (m := 1) (by decide) (by decide) (by decide) (by decide)
+      (by unfold LinkKindK; decide))
+  have h1 := h 1 _ (canon 3 (rayK g₁ g₂) 1 1 (by decide) (by decide)).rayRef_eq rfl
+    (cut_hasPartner (j := 2) (m := 0) (by decide) (by decide) (by decide) (by decide)
+      (by unfold LinkKindK; decide))
+  have e0 := congrFun (eq_of_heq (Term.app.inj
+    (congrFun (eq_of_heq (Term.app.inj h0).2) ⟨0, Nat.zero_lt_one⟩)).2) ⟨0, Nat.zero_lt_one⟩
+  have e1 := congrFun (eq_of_heq (Term.app.inj
+    (congrFun (eq_of_heq (Term.app.inj h1).2) ⟨0, Nat.zero_lt_one⟩)).2) ⟨0, Nat.zero_lt_one⟩
+  have e : (Term.var 0 : Term σ) = Term.var 1 := e0.symm.trans e1
+  exact absurd (Term.var.inj e) (by decide)
+
+/-- **With two different symbols, no substitution per star solves the links of `ΦK`**: the middle
+star's `X` would be both `g₁(t)` and `g₂(t′)`. This strengthens `mismatch_not_linksSolvedBy` from
+one term per star to one substitution per star: the middle star shares `X` between its two rays. -/
+theorem mismatch_not_linksSolvedBySubstitutions (hg : g₁ ≠ g₂) (κ : Nat → Nat → Term σ) :
+    ¬ (ΦK g₁ g₂).LinksSolvedBySubstitutions Sel κ := by
+  intro h
+  have h1 := h _ _ dualKp_canon
+  have h2 := h _ _ dualKq_canon
+  have e1 := congrFun (eq_of_heq (Term.app.inj
+    (congrFun (eq_of_heq (Term.app.inj h1).2) ⟨0, Nat.zero_lt_one⟩)).2) ⟨0, Nat.zero_lt_one⟩
+  have e2 := congrFun (eq_of_heq (Term.app.inj
+    (congrFun (eq_of_heq (Term.app.inj h2).2) ⟨0, Nat.zero_lt_one⟩)).2) ⟨0, Nat.zero_lt_one⟩
+  have hh := (Term.app.inj (e1.trans e2)).1
+  change Head.plain g₁ = Head.plain g₂ at hh
+  injection hh with hh
+  exact hg hh
+
+/-- **Freedom cannot be dropped from oriented solving.** For `g₁ ≠ g₂`, oriented at the middle,
+`ΦK` meets every other hypothesis of `RawConstellation.exists_linksSolvedBySubstitutions_of_oriented`:
+bounded support, at most one partner per ray (`cut_uniquePartners`), an acyclic dependency graph
+(`cut_dependencyAcyclic`), every link from an output to an input (`cut_inMiddle_orient`) and the
+admissible values passing along the links (`cut_inMiddle_transfer`), and its outer stars are free
+(`cut_outer_freeAtInputs`); but its middle star is not (`cut_middle_not_freeAtInputs`), and no
+family solves its links (`mismatch_not_linksSolvedBySubstitutions`), which are each unifiable but
+jointly inconsistent (`mismatchPath_not_solvable`). Nor does any other orientation help: whatever
+the inputs and admissible values, if every link joins an output to an input and the admissible
+values pass along the links, some star is not free at its inputs. -/
+theorem mismatch_not_free_of_oriented (hg : g₁ ≠ g₂) (In : Nat × Nat → Prop)
+    (Adm : Nat × Nat → Term σ → Prop)
+    (horient : ∀ a b, (ΦK g₁ g₂).LinkedRefs Sel a b → (In a ↔ ¬ In b))
+    (htrans : ∀ a b, (ΦK g₁ g₂).LinkedRefs Sel a b → ¬ In a → ∀ t, Adm a t → Adm b t) :
+    ¬ ∀ k, ((ΦK g₁ g₂) k).isSome → (ΦK g₁ g₂).FreeAtInputs Sel In Adm k := fun hfree =>
+  let ⟨κ, hκ⟩ := RawConstellation.exists_linksSolvedBySubstitutions_of_oriented pairs_supportBelow
+    cut_uniquePartners.atMostOnePartner cut_dependencyAcyclic In Adm horient htrans hfree
+  mismatch_not_linksSolvedBySubstitutions hg κ hκ
+
+end Orientation
 
 end TranscendentalSyntax.SourceStellar.MatchingExamples
