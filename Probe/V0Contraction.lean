@@ -1008,4 +1008,199 @@ theorem no_new_links (C : Formula) (w : SequentVertex) {T M : RawConstellation s
 
 end NoNegative
 
+/-! ## H. Right-sign pairs unify
+
+The companion of Part A that the wire contraction needs: a test's ray at a leaf and a member's
+ray there, with their own signs, always unify (`right_links`). By `forcing` twice at a positive
+leaf `Xᵢ`: the test's payload unifies with `i·Y` (one-off member `[+ℓ(i·Y)]`), so `[−ℓ(t)]` is a
+test of the atom and the one-off test with payload `t` forces the member's payload. The negative
+leaves follow by duality. -/
+
+section RightLinks
+
+/-- **`ℓ` is the leaf of `C` at `w` carrying the literal `L`, placed at `v`.** -/
+def LitAt : Formula → SequentVertex → StableSite → Formula → SequentVertex → Prop
+  | .atom i, w, ℓ, L, v => L = .atom i ∧ v = w ∧ ℓ = .address w
+  | .negAtom i, w, ℓ, L, v => L = .negAtom i ∧ v = w ∧ ℓ = .address w
+  | .tensor a b, w, ℓ, L, v => LitAt a (child w .left) ℓ L v ∨ LitAt b (child w .right) ℓ L v
+  | .par a b, w, ℓ, L, v => LitAt a (child w .left) ℓ L v ∨ LitAt b (child w .right) ℓ L v
+
+/-- The sign of a literal's members. -/
+def litSign : Formula → Bool
+  | .negAtom _ => false
+  | _ => true
+
+theorem litAt_exists : ∀ (C : Formula) (w : SequentVertex) (ℓ : StableSite),
+    formulaSites C w ℓ → ∃ L v, LitAt C w ℓ L v
+  | .atom _, w, _, h => ⟨_, w, rfl, rfl, h⟩
+  | .negAtom _, w, _, h => ⟨_, w, rfl, rfl, h⟩
+  | .tensor a b, _, ℓ, h => h.elim
+      (fun h => let ⟨L, v, h⟩ := litAt_exists a _ ℓ h; ⟨L, v, .inl h⟩)
+      (fun h => let ⟨L, v, h⟩ := litAt_exists b _ ℓ h; ⟨L, v, .inr h⟩)
+  | .par a b, _, ℓ, h => h.elim
+      (fun h => let ⟨L, v, h⟩ := litAt_exists a _ ℓ h; ⟨L, v, .inl h⟩)
+      (fun h => let ⟨L, v, h⟩ := litAt_exists b _ ℓ h; ⟨L, v, .inr h⟩)
+
+theorem litAt_sites : ∀ {C : Formula} {w : SequentVertex} {ℓ : StableSite} {L : Formula}
+    {v : SequentVertex}, LitAt C w ℓ L v → formulaSites C w ℓ
+  | .atom _, _, _, _, _, ⟨_, _, h⟩ => h
+  | .negAtom _, _, _, _, _, ⟨_, _, h⟩ => h
+  | .tensor _ _, _, _, _, _, h => h.elim (fun h => .inl (litAt_sites h)) (fun h => .inr (litAt_sites h))
+  | .par _ _, _, _, _, _, h => h.elim (fun h => .inl (litAt_sites h)) (fun h => .inr (litAt_sites h))
+
+theorem litAt_negLeaf : ∀ {C : Formula} {w : SequentVertex} {ℓ : StableSite} {L : Formula}
+    {v : SequentVertex}, LitAt C w ℓ L v → negLeaf C w ℓ = !litSign L
+  | .atom _, _, _, _, _, ⟨rfl, _, _⟩ => rfl
+  | .negAtom _, _, _, _, _, ⟨rfl, _, h⟩ => by simp [negLeaf, h, litSign]
+  | .tensor a b, w, ℓ, _, _, h => by
+      simp only [negLeaf]
+      rcases h with h | h
+      · rw [litAt_negLeaf h, negLeaf_off b _ ℓ (formulaSites_apart a b w ℓ (litAt_sites h))]
+        simp
+      · rw [litAt_negLeaf h,
+          negLeaf_off a _ ℓ (fun h' => formulaSites_apart a b w ℓ h' (litAt_sites h))]
+        simp
+  | .par a b, w, ℓ, _, _, h => by
+      simp only [negLeaf]
+      rcases h with h | h
+      · rw [litAt_negLeaf h, negLeaf_off b _ ℓ (formulaSites_apart a b w ℓ (litAt_sites h))]
+        simp
+      · rw [litAt_negLeaf h,
+          negLeaf_off a _ ℓ (fun h' => formulaSites_apart a b w ℓ h' (litAt_sites h))]
+        simp
+
+theorem litAt_literal : ∀ {C : Formula} {w : SequentVertex} {ℓ : StableSite} {L : Formula}
+    {v : SequentVertex}, LitAt C w ℓ L v → (∃ i, L = .atom i) ∨ ∃ i, L = .negAtom i
+  | .atom _, _, _, _, _, ⟨rfl, _, _⟩ => .inl ⟨_, rfl⟩
+  | .negAtom _, _, _, _, _, ⟨rfl, _, _⟩ => .inr ⟨_, rfl⟩
+  | .tensor _ _, _, _, _, _, h => h.elim litAt_literal litAt_literal
+  | .par _ _, _, _, _, _, h => h.elim litAt_literal litAt_literal
+
+theorem litAt_dual : ∀ {C : Formula} {w : SequentVertex} {ℓ : StableSite} {L : Formula}
+    {v : SequentVertex}, LitAt C w ℓ L v → LitAt C.dual w ℓ L.dual v
+  | .atom _, _, _, _, _, ⟨rfl, h₁, h₂⟩ => ⟨rfl, h₁, h₂⟩
+  | .negAtom _, _, _, _, _, ⟨rfl, h₁, h₂⟩ => ⟨rfl, h₁, h₂⟩
+  | .tensor _ _, _, _, _, _, h => h.elim (fun h => .inl (litAt_dual h)) (fun h => .inr (litAt_dual h))
+  | .par _ _, _, _, _, _, h => h.elim (fun h => .inl (litAt_dual h)) (fun h => .inr (litAt_dual h))
+
+theorem polOK_litAt {σ : StableSite → Bool} : ∀ {C : Formula} {w : SequentVertex}, PolOK σ C w →
+    ∀ {ℓ : StableSite} {L : Formula} {v : SequentVertex}, LitAt C w ℓ L v → σ ℓ = litSign L
+  | .atom _, _, h, _, _, _, ⟨rfl, _, rfl⟩ => h
+  | .negAtom _, _, h, _, _, _, ⟨rfl, _, rfl⟩ => h
+  | .tensor _ _, _, ⟨ha, hb⟩, _, _, _, h => h.elim (polOK_litAt ha) (polOK_litAt hb)
+  | .par _ _, _, ⟨ha, hb⟩, _, _, _, h => h.elim (polOK_litAt ha) (polOK_litAt hb)
+
+theorem ren_ren (f g : Nat → Nat) (t : Term signature) : ren g (ren f t) = ren (fun x => g (f x)) t := by
+  unfold ren
+  rw [SourceDualDescent.subst_subst]
+  rfl
+
+theorem ren_id' (t : Term signature) : ren (fun x => x) t = t := subst_var_self t
+
+/-- **Every payload of the leaf's literal appears in some witness**, up to a renaming of its
+variables (fusions rename the two sides apart). -/
+theorem rich_lit {σ : StableSite → Bool} : ∀ (C : Formula) (w : SequentVertex), PolOK σ C w →
+    ∀ {ℓ : StableSite} {L : Formula} {v : SequentVertex}, LitAt C w ℓ L v →
+      ∀ w', PlainTerm w' → ointerp L v (one (litSign L) ℓ w') →
+        ∃ W G k p f, WitF C w W G ∧ W.rayRef k p = some (ray (litSign L) ℓ (ren f w'))
+  | .atom i, w, _, _, _, _, ⟨rfl, rfl, rfl⟩, w', pw, mw =>
+      ⟨_, _, 0, 0, fun x => x, ⟨rfl, w', pw, mw, rfl⟩, by rw [ren_id']; rfl⟩
+  | .negAtom i, w, _, _, _, _, ⟨rfl, rfl, rfl⟩, w', pw, mw =>
+      ⟨_, _, 0, 0, fun x => x, ⟨rfl, w', pw, mw, rfl⟩, by rw [ren_id']; rfl⟩
+  | .tensor a b, w, ⟨ha, hb⟩, _, _, _, h, w', pw, mw => by
+      rcases h with h | h
+      · obtain ⟨W₁, G₁, k, p, f, hw, hr⟩ := rich_lit a _ ha h w' pw mw
+        obtain ⟨G₂, h₂⟩ := (iface_allF b _ hb).base
+        exact ⟨_, _, 2 * k, p, f, ⟨W₁, G₁, G₂, G₂, hw, h₂, rfl, rfl⟩, (gl_refV k p).trans hr⟩
+      · obtain ⟨W₂, G₂, k, p, f, hw, hr⟩ := rich_lit b _ hb h w' pw mw
+        obtain ⟨G₁, h₁⟩ := (iface_allF a _ ha).base
+        exact ⟨_, _, 2 * k + 1, p, f, ⟨G₁, G₁, W₂, G₂, h₁, hw, rfl, rfl⟩, (gl_refT k p).trans hr⟩
+  | .par a b, w, ⟨ha, hb⟩, _, _, _, h, w', pw, mw => by
+      rcases h with h | h
+      · obtain ⟨W₁, G₁, k, p, f, hw, hr⟩ := rich_lit a _ ha h w' pw mw
+        obtain ⟨G₂, h₂⟩ := (iface_allF b _ hb).base
+        obtain ⟨b', hb'⟩ := ((iface_allF b _ hb).gen h₂).2.occ_of (sites_nonempty b _)
+        have hk : (G₁ k).isSome := ((((iface_allF a _ ha).mem hw).2.2).occ k).mp (occ_of_rayRef hr)
+        refine ⟨_, _, 2 * k, p, fun x => evn (f x),
+          ⟨W₁, G₁, G₂, G₂, k, b', hw, h₂, hk, hb', rfl, rfl⟩, ?_⟩
+        rw [fuse_refXa hb' hr, ren_ray, ren_ren]
+      · obtain ⟨W₂, G₂, k, p, f, hw, hr⟩ := rich_lit b _ hb h w' pw mw
+        obtain ⟨G₁, h₁⟩ := (iface_allF a _ ha).base
+        obtain ⟨a', ha'⟩ := ((iface_allF a _ ha).gen h₁).2.occ_of (sites_nonempty a _)
+        have hk : (G₂ k).isSome := ((((iface_allF b _ hb).mem hw).2.2).occ k).mp (occ_of_rayRef hr)
+        refine ⟨_, _, 2 * a', sz G₁ a' + p, fun x => odd (f x),
+          ⟨G₁, G₁, W₂, G₂, a', k, h₁, hw, ha', hk, rfl, rfl⟩, ?_⟩
+        rw [fuse_refYb ha' hr, ren_ray, ren_ren]
+
+/-- **Forcing at a leaf**: a test's ray at `ℓ` unifies with every payload that the leaf's literal
+admits for its members. -/
+theorem force_leaf (C : Formula) (w : SequentVertex) {T : RawConstellation signature}
+    (hT : oitests C w T) {ℓ : StableSite} {L : Formula} {v : SequentVertex} (h : LitAt C w ℓ L v)
+    {w' : Term signature} (pw : PlainTerm w') (mw : ointerp L v (one (litSign L) ℓ w'))
+    {k p : Nat} {t : Term signature} (ht : T.rayRef k p = some (ray (!sg C w ℓ) ℓ t)) :
+    Unif w' t := by
+  have hp : PolOK (sg C w) C w := polOK_aux _ C w fun _ _ => rfl
+  have I := ifaceC C w
+  have hpre := (I.tests hT).1
+  obtain ⟨W', G, k₀, p₀, f, hw, hr⟩ := rich_lit C w hp h w' pw mw
+  rw [← polOK_litAt hp h] at hr
+  obtain ⟨W, mW, vW, oW⟩ := I.oneoff hw hr
+  obtain ⟨mG, gG⟩ := I.gen hw
+  exact unif_of_ren (forcing gG hpre (hT.2 G mG) vW oW (hT.2 W mW) ht)
+
+theorem sg_dual (C : Formula) (w : SequentVertex) {ℓ : StableSite} (h : formulaSites C w ℓ) :
+    sg C.dual w ℓ = !sg C w ℓ := by
+  simp only [sg, negLeaf_dual C w ℓ h]
+
+/-- **At a positive leaf, right-sign pairs unify.** -/
+theorem right_links_pos (C : Formula) (w : SequentVertex) {T M : RawConstellation signature}
+    (hT : oitests C w T) (hM : ointerp C w M) {ℓ : StableSite} {i : Nat} {v : SequentVertex}
+    (h : LitAt C w ℓ (.atom i) v) {k p k' p' : Nat} {t s : Term signature}
+    (ht : T.rayRef k p = some (ray false ℓ t)) (hs : M.rayRef k' p' = some (ray true ℓ s)) :
+    Unif t s := by
+  have hσ : sg C w ℓ = true := by
+    rw [sg, litAt_negLeaf h]; rfl
+  have hℓv : ℓ = .address v := by
+    clear hT hM ht hs hσ
+    induction C generalizing w with
+    | atom j => obtain ⟨-, rfl, rfl⟩ := h; rfl
+    | negAtom j => obtain ⟨e, -, -⟩ := h; cases e
+    | tensor a b iha ihb => exact h.elim (iha _) (ihb _)
+    | par a b iha ihb => exact h.elim (iha _) (ihb _)
+  -- the test's payload is a test payload of `Xᵢ`
+  have hti : Unif (dot (idxTerm i) X) t :=
+    force_leaf C w hT h (plainTerm_idxX i)
+      (show OΩ i (.address v) (posS ℓ (dot (idxTerm i) X)) by rw [hℓv]; exact gens_memO _ (.inr rfl))
+      (show T.rayRef k p = some (ray (!sg C w ℓ) ℓ t) by rw [hσ]; exact ht)
+  have pt : PlainTerm t := (loc_ray hT.1.2 ht).1
+  -- so the one-off test with payload `t` forces the member's payload
+  have hM' : oitests C.dual w M := by rw [oitests_dual]; exact hM
+  have hd := litAt_dual h
+  have := force_leaf C.dual w hM' hd pt
+    (show oneg (addressSite v) (OΩ i (.address v)) (one false ℓ t) by
+      rw [hℓv]; exact negS_testO pt hti.symm)
+    (show M.rayRef k' p' = some (ray (!sg C.dual w ℓ) ℓ s) by
+      rw [sg_dual C w (litAt_sites h), hσ]; exact hs)
+  exact this
+
+/-- **Right-sign pairs unify**: for every test `T` and member `M` of `C` at `w` and every leaf
+`ℓ`, `T`'s ray of the test sign and `M`'s ray of the member sign at `ℓ` unify. -/
+theorem right_links (C : Formula) (w : SequentVertex) {T M : RawConstellation signature}
+    (hT : oitests C w T) (hM : ointerp C w M) {ℓ : StableSite} (hℓ : formulaSites C w ℓ)
+    {k p k' p' : Nat} {t s : Term signature}
+    (ht : T.rayRef k p = some (ray (!sg C w ℓ) ℓ t))
+    (hs : M.rayRef k' p' = some (ray (sg C w ℓ) ℓ s)) : Unif t s := by
+  obtain ⟨L, v, h⟩ := litAt_exists C w ℓ hℓ
+  rcases litAt_literal h with ⟨i, rfl⟩ | ⟨i, rfl⟩
+  · have hσ : sg C w ℓ = true := by rw [sg, litAt_negLeaf h]; rfl
+    rw [hσ] at ht hs
+    exact right_links_pos C w hT hM h ht hs
+  · have hσ : sg C w ℓ = false := by rw [sg, litAt_negLeaf h]; rfl
+    rw [hσ] at ht hs
+    have hT' : ointerp C.dual w T := by rw [ointerp_dual]; exact hT
+    have hM' : oitests C.dual w M := by rw [oitests_dual]; exact hM
+    exact (right_links_pos C.dual w hM' hT' (litAt_dual h) hs ht).symm
+
+end RightLinks
+
 end TranscendentalSyntax.MLL.ProbeV0Contraction
