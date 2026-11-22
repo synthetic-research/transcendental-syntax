@@ -72,6 +72,7 @@ TranscendentalSyntax.ExecutionAdjunction	P	root
 TranscendentalSyntax.ExecutionOneVariable	P	root
 TranscendentalSyntax.CyclicCovers	P	root
 TranscendentalSyntax.ExecutionMatching	P	root
+TranscendentalSyntax.ExecutionLinkPaths	P	root
 TranscendentalSyntax.DependencyCycles	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root

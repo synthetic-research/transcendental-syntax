@@ -1,3 +1,4 @@
+import TranscendentalSyntax.ExecutionLinkPaths
 import TranscendentalSyntax.ExecutionMatching
 import TranscendentalSyntax.PartialExecutionTreeComponents
 
@@ -29,7 +30,9 @@ Calibrations of `ExecutionMatching` (#135, T5).
     entry is the star of its own free rays (`cutStar_entries`), since every ray of the
     cut star is linkable (`cut_linkable`).
   - **Two different symbols**, as `f` and `g`: no assignment solves the links
-    (`mismatch_not_linksSolvedBy`). So matching links on a tree component need not have
+    (`mismatch_not_linksSolvedBy`), and there is no correct saturated class at all
+    (`mismatch_no_class`, from `ExecutionLinkPaths`' negative lemma on the path through the
+    three stars, whose two links are jointly inconsistent). A tree does not give one class. So matching links on a tree component need not have
     a solving assignment: both matchings instantiate the middle star, from its two
     sides. The propagation from a root that the module header proposes, with every
     matching instantiating the end farther from the root, is one sufficient strategy; this
@@ -686,6 +689,80 @@ theorem mismatch_not_linksSolvedBy (hg : g₁ ≠ g₂) (κ : Nat → Term σ) :
   change Head.plain g₁ = Head.plain g₂ at hh
   injection hh with hh
   exact hg hh
+
+/-- The path `[a(X), +c(p(g₁(X)))] → [−c(p(X)), −c(q(X))] → [+c(q(g₂(X))), b(X)]` of the two
+links. -/
+def mismatchPath (g₁ g₂ : Nat) : LinkPath (ΦK g₁ g₂) Sel where
+  len := 2
+  star := fun k => k
+  out := fun _ => 1
+  inn := fun _ => 0
+  outVal := fun k => rayK g₁ g₂ k 1
+  inVal := fun k => rayK g₁ g₂ k 0
+  out_ref := fun k hk => by
+    obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
+    · exact (canon 3 (rayK g₁ g₂) 0 1 (by decide) (by decide)).rayRef_eq
+    · exact (canon 3 (rayK g₁ g₂) 1 1 (by decide) (by decide)).rayRef_eq
+  in_ref := fun k hk => by
+    obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
+    · exact (canon 3 (rayK g₁ g₂) 1 0 (by decide) (by decide)).rayRef_eq
+    · exact (canon 3 (rayK g₁ g₂) 2 0 (by decide) (by decide)).rayRef_eq
+  dual := fun k hk => by
+    obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
+    · exact dualKp
+    · exact dualKq
+
+/-- **The path is jointly inconsistent for `g₁ ≠ g₂`**: the middle variable would be `g₁(x₀)` and
+`g₂(x₂)` (`mismatch_not_linksSolvedBy`'s argument, at path positions). -/
+theorem mismatchPath_not_solvable (hg : g₁ ≠ g₂) : ¬ (mismatchPath g₁ g₂).Solvable := by
+  rintro ⟨x, h⟩
+  have h1 := h 0 (show 0 < 2 by decide)
+  have h2 := h 1 (show 1 < 2 by decide)
+  have e1 := congrFun (eq_of_heq (Term.app.inj
+    (congrFun (eq_of_heq (Term.app.inj h1).2) ⟨0, Nat.zero_lt_one⟩)).2) ⟨0, Nat.zero_lt_one⟩
+  have e2 := congrFun (eq_of_heq (Term.app.inj
+    (congrFun (eq_of_heq (Term.app.inj h2).2) ⟨0, Nat.zero_lt_one⟩)).2) ⟨0, Nat.zero_lt_one⟩
+  have hh := (Term.app.inj (e1.trans e2)).1
+  change Head.plain g₁ = Head.plain g₂ at hh
+  injection hh with hh
+  exact hg hh
+
+/-- **Every star reaches the first star of the path** through links. -/
+theorem mismatch_reach (o : (ΦK g₁ g₂).Occurrence) : (ΦK g₁ g₂).LinkReach Sel o.val 0 := by
+  obtain ⟨o, ho⟩ := o
+  have hlt : o < 3 := pairs_supportBelow o ho
+  have l10 : (ΦK g₁ g₂).Linked Sel 1 0 :=
+    ⟨canon 3 (rayK g₁ g₂) 1 0 (by decide) (by decide),
+      canon 3 (rayK g₁ g₂) 0 1 (by decide) (by decide), (dualKp_canon (g₁ := g₁) (g₂ := g₂)).symm⟩
+  have l21 : (ΦK g₁ g₂).Linked Sel 2 1 :=
+    ⟨canon 3 (rayK g₁ g₂) 2 0 (by decide) (by decide),
+      canon 3 (rayK g₁ g₂) 1 1 (by decide) (by decide), (dualKq_canon (g₁ := g₁) (g₂ := g₂)).symm⟩
+  obtain rfl | rfl | rfl : o = 0 ∨ o = 1 ∨ o = 2 := by omega
+  · exact .refl
+  · exact .tail .refl l10
+  · exact .tail (.tail .refl l21) l10
+
+/-- **With two different symbols there is no correct saturated diagram at all** (zero classes), although the
+dependency graph is acyclic (`cut_dependencyAcyclic`), every ray has the one variable `0`
+(`cut_oneVariable`), every linked ray has one partner (`cut_uniquePartners`), and every link is a
+matching (`cut_matchingLinked`), so pairwise unifiable. The two links are jointly inconsistent
+(`mismatchPath_not_solvable`), and `LinkPath.not_singleClass`, which needs no tree, turns that
+into the absence of any diagram (`LinkPath.no_class`); `mismatch_not_linksSolvedBy` only rules out a solving assignment.
+So a tree does not give one class: `singleClass_of_solvedTree`'s solving assignment cannot be
+dropped. Counting classes, on the library's ray-injective execution. -/
+theorem mismatch_no_diagram (hg : g₁ ≠ g₂) :
+    ∀ _D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (ΦK g₁ g₂)) Sel, False :=
+  (mismatchPath g₁ g₂).no_class cut_oneVariable cut_uniquePartners.atMostOnePartner
+    mismatch_reach (mismatchPath_not_solvable hg)
+
+/-- **Its counting-classes corollaries**: not one class, finitely many (zero, by
+`mismatch_no_diagram`) classes, and the dependency graph acyclic. -/
+theorem mismatch_no_class (hg : g₁ ≠ g₂) :
+    ¬ (ΦK g₁ g₂).SingleClass Sel ∧ (ΦK g₁ g₂).FiniteClasses Sel ∧
+      DependencyAcyclic (ΦK g₁ g₂) Sel :=
+  have h := (mismatchPath g₁ g₂).not_singleClass cut_oneVariable
+    cut_uniquePartners.atMostOnePartner mismatch_reach (mismatchPath_not_solvable hg)
+  ⟨h.1, h.2, cut_dependencyAcyclic⟩
 
 /-- **With one symbol `g` on both sides, the links pass through the cut star**, the
 star `1`: they match its rays `−c(p(X))` and `−c(q(X))` against `+c(p(g(X)))` and
