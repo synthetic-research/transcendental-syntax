@@ -1203,4 +1203,566 @@ theorem right_links (C : Formula) (w : SequentVertex) {T M : RawConstellation si
 
 end RightLinks
 
+/-! ## I. Wires between two test sides
+
+The vehicle `V` is a family of wires `[σℓ ℓ(X), !σℓ (r ℓ)(X)]`, one for each site `ℓ ∈ S₁`. On one
+side a test side `T` at `S₁`; on the other `B` at `S₂ = r(S₁)`, which is a constellation `M` at
+`S₁` relocated along `r`. Contracting the wires turns `V ⊎ (T ⊎ B)` into `M ⊎ T`. -/
+
+section Wires
+
+variable {S₁ S₂ : StableSite → Prop} {σ : StableSite → Bool} {r : StableSite → StableSite}
+
+/-- **The star `k` of `V` is the wire at `ℓ`.** -/
+def WireStar (V : RawConstellation signature) (S₁ : StableSite → Prop) (σ : StableSite → Bool)
+    (r : StableSite → StableSite) (k : Nat) (ℓ : StableSite) : Prop :=
+  S₁ ℓ ∧ V.rayRef k 0 = some (ray (σ ℓ) ℓ X) ∧ V.rayRef k 1 = some (ray (!σ ℓ) (r ℓ) X) ∧
+    ∀ p, 2 ≤ p → V.rayRef k p = none
+
+/-- **The wire frame.** -/
+structure WireFrame (V T B M : RawConstellation signature) (S₁ S₂ : StableSite → Prop)
+    (σ : StableSite → Bool) (r : StableSite → StableSite) : Prop where
+  apart : ∀ ℓ, S₁ ℓ → ¬ S₂ ℓ
+  rS : ∀ ℓ, S₁ ℓ → S₂ (r ℓ)
+  rinj : ∀ ℓ ℓ', S₁ ℓ → S₁ ℓ' → r ℓ = r ℓ' → ℓ = ℓ'
+  σr : ∀ ℓ, S₁ ℓ → σ (r ℓ) = !σ ℓ
+  vside : VSide V (sitesUnion S₁ S₂) σ
+  wires : ∀ k, (V k).isSome → ∃ ℓ, WireStar V S₁ σ r k ℓ
+  cover : ∀ ℓ, S₁ ℓ → ∃ k, WireStar V S₁ σ r k ℓ
+  test : PreTest T S₁ σ
+  btest : PreTest B S₂ σ
+  member : PreTest M S₁ (fun ℓ => !σ ℓ)
+  occ : ∀ j, (B j).isSome ↔ (M j).isSome
+  reloc : ∀ j q b ℓ t, S₁ ℓ →
+    (B.rayRef j q = some (ray b (r ℓ) t) ↔ M.rayRef j q = some (ray b ℓ t))
+  bsite : ∀ ℓ', S₂ ℓ' → ∃ ℓ, S₁ ℓ ∧ ℓ' = r ℓ
+
+variable {V T B M : RawConstellation signature}
+
+theorem WireStar.site {k : Nat} {ℓ ℓ' : StableSite} (h : WireStar V S₁ σ r k ℓ)
+    (h' : WireStar V S₁ σ r k ℓ') : ℓ = ℓ' := by
+  have e := h.2.1.symm.trans h'.2.1
+  exact (ray_inj (Option.some.inj e)).2.1
+
+/-- **The links of `M ⊎ T`**: a ray of `T` of its own sign `!σℓ` with a ray of `M` of its own sign
+`σℓ`, at one site of `S₁` (`M ⊎ T` has `M` at even stars, `T` at odd ones). The wrong-sign
+pairs are excluded by `hA` (Part A), the internal ones by `PreTest.free`. -/
+theorem mt_link (F : WireFrame V T B M S₁ S₂ σ r) (hU : OLocated S₁ (M.disjointUnion T))
+    (hA : ∀ ℓ k p t k' p' s, S₁ ℓ → T.rayRef k p = some (ray (σ ℓ) ℓ t) →
+      M.rayRef k' p' = some (ray (!σ ℓ) ℓ s) → False)
+    {a b : Nat × Nat} (h : (M.disjointUnion T).LinkedRefs selectStable a b) :
+    ∃ ℓ j q t j' q' s, S₁ ℓ ∧ T.rayRef j q = some (ray (!σ ℓ) ℓ t) ∧
+      M.rayRef j' q' = some (ray (σ ℓ) ℓ s) ∧
+        ((a = (2 * j + 1, q) ∧ b = (2 * j', q')) ∨ (a = (2 * j', q') ∧ b = (2 * j + 1, q))) := by
+  obtain ⟨x, y, hx, hy, hd⟩ := h
+  obtain ⟨c, ℓ, t₁, t₂, hℓ, -, -, -, rfl, rfl, hu⟩ := dual_obj (hU _ _ _ hx) (hU _ _ _ hy) hd
+  have Mfree : ∀ {k p k' p' : Nat} {t s : Term signature},
+      M.rayRef k p = some (ray (σ ℓ) ℓ t) → M.rayRef k' p' = some (ray (!σ ℓ) ℓ s) →
+        ¬ Unif t s := fun h1 h2 => F.member.free (by rw [Bool.not_not]; exact h1) h2
+  have hc : c = σ ℓ ∨ c = !σ ℓ := by cases c <;> cases σ ℓ <;> simp
+  rcases gl_ref (V := M) (T := T) hx with ⟨ha, hx⟩ | ⟨ha, hx⟩ <;>
+    rcases gl_ref (V := M) (T := T) hy with ⟨hb, hy⟩ | ⟨hb, hy⟩ <;>
+    rcases hc with rfl | rfl
+  · exact (Mfree hx hy hu).elim
+  · rw [Bool.not_not] at hy
+    exact (Mfree hy hx hu.symm).elim
+  · exact ⟨ℓ, _, _, _, _, _, _, hℓ, hy, hx, .inr ⟨Prod.ext (by simp only; omega) rfl,
+      Prod.ext (by simp only; omega) rfl⟩⟩
+  · rw [Bool.not_not] at hy
+    exact (hA ℓ _ _ _ _ _ _ hℓ hy hx).elim
+  · exact (hA ℓ _ _ _ _ _ _ hℓ hx hy).elim
+  · rw [Bool.not_not] at hy
+    exact ⟨ℓ, _, _, _, _, _, _, hℓ, hx, hy, .inl ⟨Prod.ext (by simp only; omega) rfl,
+      Prod.ext (by simp only; omega) rfl⟩⟩
+  · exact (F.test.free hy hx hu.symm).elim
+  · rw [Bool.not_not] at hy
+    exact (F.test.free hx hy hu).elim
+
+/-- **The site of the wire `k`.** -/
+noncomputable def wsite (V : RawConstellation signature) (S₁ : StableSite → Prop)
+    (σ : StableSite → Bool) (r : StableSite → StableSite) (k : Nat) : StableSite := by
+  classical
+  exact if h : ∃ ℓ, WireStar V S₁ σ r k ℓ then h.choose else .address (0, [])
+
+theorem wsite_eq {k : Nat} {ℓ : StableSite} (h : WireStar V S₁ σ r k ℓ) :
+    wsite V S₁ σ r k = ℓ := by
+  have h' : ∃ ℓ, WireStar V S₁ σ r k ℓ := ⟨ℓ, h⟩
+  unfold wsite
+  simp only [h', ↓reduceDIte]
+  exact h'.choose_spec.site h
+
+/-- **The value of a wire's variable**: the payload of `T`'s ray at its site under `κ`, or else
+`M`'s. -/
+noncomputable def siteVal (T M : RawConstellation signature) (σ : StableSite → Bool)
+    (κ : Nat → Nat → Term signature) (ℓ : StableSite) : Term signature := by
+  classical
+  exact if h : ∃ j q t, T.rayRef j q = some (ray (!σ ℓ) ℓ t) then
+      Term.subst (κ (2 * h.choose + 1)) h.choose_spec.choose_spec.choose
+    else if h' : ∃ j q s, M.rayRef j q = some (ray (σ ℓ) ℓ s) then
+      Term.subst (κ (2 * h'.choose)) h'.choose_spec.choose_spec.choose
+    else X
+
+theorem siteVal_T {κ : Nat → Nat → Term signature} (hT : PreTest T S₁ σ) {j q : Nat}
+    {ℓ : StableSite} {t : Term signature} (h : T.rayRef j q = some (ray (!σ ℓ) ℓ t)) :
+    siteVal T M σ κ ℓ = Term.subst (κ (2 * j + 1)) t := by
+  have h1 : ∃ j q t, T.rayRef j q = some (ray (!σ ℓ) ℓ t) := ⟨j, q, t, h⟩
+  unfold siteVal
+  simp only [h1, ↓reduceDIte]
+  have h3 := h1.choose_spec.choose_spec.choose_spec
+  generalize h1.choose_spec.choose_spec.choose = t₀ at h3 ⊢
+  generalize h1.choose_spec.choose = q₀ at h3
+  generalize h1.choose = j₀ at h3 ⊢
+  have e := hT.uniq h3 h
+  simp only [Prod.mk.injEq] at e
+  obtain ⟨rfl, rfl⟩ := e
+  rw [h] at h3
+  rw [(ray_inj (Option.some.inj h3)).2.2]
+
+theorem siteVal_M (F : WireFrame V T B M S₁ S₂ σ r) {κ : Nat → Nat → Term signature}
+    (hκ : LinksSolvedByS (M.disjointUnion T) selectStable κ)
+    (hA' : ∀ ℓ k p t k' p' s, S₁ ℓ → T.rayRef k p = some (ray (!σ ℓ) ℓ t) →
+      M.rayRef k' p' = some (ray (σ ℓ) ℓ s) → Unif t s)
+    {j q : Nat} {ℓ : StableSite} {s : Term signature} (hℓ : S₁ ℓ)
+    (h : M.rayRef j q = some (ray (σ ℓ) ℓ s)) :
+    siteVal T M σ κ ℓ = Term.subst (κ (2 * j)) s := by
+  have ps : PlainTerm s := (loc_ray F.member.loc h).1
+  by_cases hT1 : ∃ j q t, T.rayRef j q = some (ray (!σ ℓ) ℓ t)
+  · obtain ⟨j₀, q₀, t₀, ht⟩ := hT1
+    have pt : PlainTerm t₀ := (loc_ray F.test.loc ht).1
+    rw [siteVal_T F.test ht]
+    have hd : Dual selectStable (ray (!σ ℓ) ℓ t₀) (ray (σ ℓ) ℓ s) :=
+      (dual_ray_iff pt ps).mpr ⟨rfl, rfl, hA' ℓ _ _ _ _ _ _ hℓ ht h⟩
+    obtain ⟨r1, -, hv1⟩ := RawConstellation.exists_ray_of_rayRef
+      ((gl_refT (V := M) (T := T) j₀ q₀).trans ht)
+    obtain ⟨r2, -, hv2⟩ := RawConstellation.exists_ray_of_rayRef
+      ((gl_refV (V := M) (T := T) j q).trans h)
+    have := hκ r1 r2 (by rw [hv1, hv2]; exact hd)
+    rw [hv1, hv2] at this
+    exact payload_eq pt ps this
+  · have h1 : ∃ j q s, M.rayRef j q = some (ray (σ ℓ) ℓ s) := ⟨j, q, s, h⟩
+    unfold siteVal
+    simp only [hT1, h1, ↓reduceDIte]
+    have h3 := h1.choose_spec.choose_spec.choose_spec
+    generalize h1.choose_spec.choose_spec.choose = s₀ at h3 ⊢
+    generalize h1.choose_spec.choose = q₀ at h3
+    generalize h1.choose = j₀ at h3 ⊢
+    have e := F.member.uniq (ℓ := ℓ) (by rw [Bool.not_not]; exact h3)
+      (by rw [Bool.not_not]; exact h)
+    simp only [Prod.mk.injEq] at e
+    obtain ⟨rfl, rfl⟩ := e
+    rw [h] at h3
+    rw [(ray_inj (Option.some.inj h3)).2.2]
+
+/-- **The family on `V ⊎ (T ⊎ B)`**: the wire `k` takes the value of its site; `T`'s star `j`
+(index `4j+1`) and `B`'s star `j` (index `4j+3`) take `κ` at `T`'s and `M`'s star `j` in `M ⊎ T`. -/
+noncomputable def wireκ (V T M : RawConstellation signature) (S₁ : StableSite → Prop)
+    (σ : StableSite → Bool) (r : StableSite → StableSite) (κ : Nat → Nat → Term signature) :
+    Nat → Nat → Term signature :=
+  fun n => if n % 2 = 0 then fun _ => siteVal T M σ κ (wsite V S₁ σ r (n / 2))
+    else if (n / 2) % 2 = 0 then κ (2 * (n / 4) + 1) else κ (2 * (n / 4))
+
+theorem wireStar_cases (F : WireFrame V T B M S₁ S₂ σ r) {k p : Nat}
+    {w : Term signature} {ℓ' : StableSite} (hv : V.rayRef k p = some (ray (σ ℓ') ℓ' w)) :
+    ∃ ℓ, WireStar V S₁ σ r k ℓ ∧ w = X ∧
+      ((p = 0 ∧ ℓ' = ℓ) ∨ (p = 1 ∧ ℓ' = r ℓ)) := by
+  obtain ⟨ℓ, hw⟩ := F.wires k (occ_of_rayRef hv)
+  refine ⟨ℓ, hw, ?_⟩
+  obtain ⟨-, h0, h1, h2⟩ := hw
+  rcases Nat.lt_or_ge p 2 with hp | hp
+  · rcases (show p = 0 ∨ p = 1 by omega) with rfl | rfl
+    · rw [h0] at hv
+      obtain ⟨-, rfl, rfl⟩ := ray_inj (Option.some.inj hv)
+      exact ⟨rfl, .inl ⟨rfl, rfl⟩⟩
+    · rw [h1] at hv
+      obtain ⟨-, rfl, rfl⟩ := ray_inj (Option.some.inj hv)
+      exact ⟨rfl, .inr ⟨rfl, rfl⟩⟩
+  · rw [h2 p hp] at hv; cases hv
+
+/-- **`κ` on `M ⊎ T` solves the wired union**, through the wires' values. -/
+theorem wire_solved (F : WireFrame V T B M S₁ S₂ σ r) {κ : Nat → Nat → Term signature}
+    (hκ : LinksSolvedByS (M.disjointUnion T) selectStable κ)
+    (hA' : ∀ ℓ k p t k' p' s, S₁ ℓ → T.rayRef k p = some (ray (!σ ℓ) ℓ t) →
+      M.rayRef k' p' = some (ray (σ ℓ) ℓ s) → Unif t s) :
+    LinksSolvedByS (Gl V (T.disjointUnion B)) selectStable (wireκ V T M S₁ σ r κ) := by
+  have hY : PreTest (T.disjointUnion B) (sitesUnion S₁ S₂) σ :=
+    PreTest.union F.test F.btest (fun ℓ h₁ h₂ => F.apart ℓ h₁ h₂) fun _ h => h
+  have key : ∀ (s : StableSite) (k p k' p' : Nat) (w t : Term signature),
+      V.rayRef k p = some (ray (σ s) s w) →
+        (T.disjointUnion B).rayRef k' p' = some (ray (!σ s) s t) → Unif w t →
+          Term.subst (wireκ V T M S₁ σ r κ (2 * k)) w =
+            Term.subst (wireκ V T M S₁ σ r κ (2 * k' + 1)) t := by
+    intro s k p k' p' w t hv ht _
+    obtain ⟨ℓ, hw, rfl, hp⟩ := wireStar_cases F hv
+    have hl : wireκ V T M S₁ σ r κ (2 * k) = fun _ => siteVal T M σ κ ℓ := by
+      unfold wireκ
+      simp only [show 2 * k % 2 = 0 by omega, ↓reduceIte, show 2 * k / 2 = k by omega, wsite_eq hw]
+    rw [hl]
+    show siteVal T M σ κ ℓ = _
+    rcases gl_ref (V := T) (T := B) ((gl_refT (V := V) (T := T.disjointUnion B) k' p').symm.trans
+        ((gl_refT k' p').trans ht)) with ⟨hk', ht'⟩ | ⟨hk', ht'⟩
+    · -- a ray of `T`: the wire's first end
+      rcases hp with ⟨rfl, hs⟩ | ⟨rfl, hs⟩
+      · rw [hs] at ht'
+        rw [siteVal_T F.test ht']
+        unfold wireκ
+        simp only [show (2 * k' + 1) % 2 ≠ 0 by omega, ↓reduceIte,
+          show (2 * k' + 1) / 2 % 2 = 0 by omega, show (2 * k' + 1) / 4 = k' / 2 by omega]
+      · rw [hs] at ht'
+        exact (F.apart _ (loc_ray F.test.loc ht').2 (F.rS ℓ hw.1)).elim
+    · -- a ray of `B`: the wire's second end
+      rcases hp with ⟨rfl, hs⟩ | ⟨rfl, hs⟩
+      · rw [hs] at ht'
+        exact (F.apart ℓ hw.1 (loc_ray F.btest.loc ht').2).elim
+      · rw [hs, F.σr ℓ hw.1, Bool.not_not] at ht'
+        rw [siteVal_M F hκ hA' hw.1 ((F.reloc _ _ _ _ _ hw.1).mp ht')]
+        unfold wireκ
+        simp only [show (2 * k' + 1) % 2 ≠ 0 by omega, ↓reduceIte,
+          show ¬ ((2 * k' + 1) / 2 % 2 = 0) by omega, show (2 * k' + 1) / 4 = k' / 2 by omega]
+  intro i j r₁ r₂ hd
+  exact gl_solved F.vside hY _ key r₁ r₂ hd
+
+/-- **`M ⊎ T`'s stars in the wired union**: `M`'s star `j` (at `2j`) is `B`'s star `j` (at
+`4j+3`), `T`'s star `j` (at `2j+1`) is at `4j+1`. -/
+def upIdx (n : Nat) : Nat := if n % 2 = 0 then 4 * (n / 2) + 3 else 4 * (n / 2) + 1
+
+/-- **And back**, for the stars of `T ⊎ B` in the wired union. -/
+def downIdx (n : Nat) : Nat := if n % 4 = 1 then 2 * (n / 4) + 1 else 2 * (n / 4)
+
+theorem refT (j q : Nat) :
+    (Gl V (T.disjointUnion B)).rayRef (4 * j + 1) q = T.rayRef j q := by
+  rw [show 4 * j + 1 = 2 * (2 * j) + 1 by omega, gl_refT, gl_refV]
+
+theorem refB (j q : Nat) :
+    (Gl V (T.disjointUnion B)).rayRef (4 * j + 3) q = B.rayRef j q := by
+  rw [show 4 * j + 3 = 2 * (2 * j + 1) + 1 by omega, gl_refT, gl_refT]
+
+/-- **A link of `M ⊎ T` is a path through its wire** in `V ⊎ (T ⊎ B)`. -/
+theorem lift_link (F : WireFrame V T B M S₁ S₂ σ r) (hU : OLocated S₁ (M.disjointUnion T))
+    (hA : ∀ ℓ k p t k' p' s, S₁ ℓ → T.rayRef k p = some (ray (σ ℓ) ℓ t) →
+      M.rayRef k' p' = some (ray (!σ ℓ) ℓ s) → False)
+    {a b : Nat × Nat} (h : (M.disjointUnion T).LinkedRefs selectStable a b) :
+    (Gl V (T.disjointUnion B)).LinkReach selectStable (upIdx a.1) (upIdx b.1) := by
+  have hY : PreTest (T.disjointUnion B) (sitesUnion S₁ S₂) σ :=
+    PreTest.union F.test F.btest (fun ℓ h₁ h₂ => F.apart ℓ h₁ h₂) fun _ h => h
+  obtain ⟨ℓ, j, q, t, j', q', s, hℓ, ht, hs, hab⟩ := mt_link F hU hA h
+  obtain ⟨k, -, h0, h1, -⟩ := F.cover ℓ hℓ
+  have pt := (loc_ray F.test.loc ht).1
+  have ps := (loc_ray F.member.loc hs).1
+  have hB : B.rayRef j' q' = some (ray (σ ℓ) (r ℓ) s) := (F.reloc _ _ _ _ _ hℓ).mpr hs
+  have l1 : (Gl V (T.disjointUnion B)).Linked selectStable (2 * (2 * j) + 1) (2 * k) :=
+    gl_link' F.vside hY h0 ((gl_refV (V := T) (T := B) j q).trans ht) (unif_X t)
+  have l2 : (Gl V (T.disjointUnion B)).Linked selectStable (2 * k) (2 * (2 * j' + 1) + 1) :=
+    gl_link F.vside hY (ℓ := r ℓ) (by rw [F.σr ℓ hℓ]; exact h1)
+      ((gl_refT (V := T) (T := B) j' q').trans (by rw [F.σr ℓ hℓ, Bool.not_not]; exact hB))
+      (unif_X s)
+  have path : (Gl V (T.disjointUnion B)).LinkReach selectStable (4 * j + 1) (4 * j' + 3) := by
+    have := (RawConstellation.LinkReach.single l1).tail l2
+    rwa [show 2 * (2 * j) + 1 = 4 * j + 1 by omega,
+      show 2 * (2 * j' + 1) + 1 = 4 * j' + 3 by omega] at this
+  have u1 : upIdx (2 * j + 1) = 4 * j + 1 := by
+    unfold upIdx; simp only [show (2 * j + 1) % 2 ≠ 0 by omega, ↓reduceIte]; omega
+  have u2 : upIdx (2 * j') = 4 * j' + 3 := by
+    unfold upIdx; simp only [show 2 * j' % 2 = 0 by omega, ↓reduceIte]; omega
+  rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · rw [u1, u2]; exact path
+  · rw [u1, u2]; exact path.symm
+
+/-- **Reaching in `M ⊎ T` lifts to the wired union.** -/
+theorem lift_reach (F : WireFrame V T B M S₁ S₂ σ r) (hU : OLocated S₁ (M.disjointUnion T))
+    (hA : ∀ ℓ k p t k' p' s, S₁ ℓ → T.rayRef k p = some (ray (σ ℓ) ℓ t) →
+      M.rayRef k' p' = some (ray (!σ ℓ) ℓ s) → False)
+    {o o' : Nat} (h : (M.disjointUnion T).LinkReach selectStable o o') :
+    (Gl V (T.disjointUnion B)).LinkReach selectStable (upIdx o) (upIdx o') := by
+  induction h with
+  | refl => exact .refl
+  | tail _ hl ih =>
+      obtain ⟨r₁, s₁, hd⟩ := hl
+      exact ih.trans (lift_link F hU hA (a := (_, r₁.index.val)) (b := (_, s₁.index.val))
+        ⟨_, _, r₁.rayRef_eq, s₁.rayRef_eq, hd⟩)
+
+/-- **Every star of the wired union reaches a star of `M ⊎ T`**: a star of `T ⊎ B` is one, and a
+wire is linked to one by coverage. -/
+theorem reach_base (F : WireFrame V T B M S₁ S₂ σ r)
+    (hcov : ∀ ℓ, S₁ ℓ → (∃ k p t, T.rayRef k p = some (ray (!σ ℓ) ℓ t)) ∨
+      ∃ k p s, M.rayRef k p = some (ray (σ ℓ) ℓ s))
+    (o : (Gl V (T.disjointUnion B)).Occurrence) :
+    ∃ o₀ : (M.disjointUnion T).Occurrence,
+      (Gl V (T.disjointUnion B)).LinkReach selectStable o.val (upIdx o₀.val) := by
+  have hY : PreTest (T.disjointUnion B) (sitesUnion S₁ S₂) σ :=
+    PreTest.union F.test F.btest (fun ℓ h₁ h₂ => F.apart ℓ h₁ h₂) fun _ h => h
+  have u1 : ∀ j, upIdx (2 * j + 1) = 4 * j + 1 := fun j => by
+    unfold upIdx; simp only [show (2 * j + 1) % 2 ≠ 0 by omega, ↓reduceIte]; omega
+  have u2 : ∀ j, upIdx (2 * j) = 4 * j + 3 := fun j => by
+    unfold upIdx; simp only [show 2 * j % 2 = 0 by omega, ↓reduceIte]; omega
+  obtain ⟨n, hn⟩ := o
+  rcases gl_occ (V := V) (T := T.disjointUnion B) hn with ⟨e, hk⟩ | ⟨e, hk⟩
+  · -- a wire
+    obtain ⟨ℓ, hℓ, h0, h1, -⟩ := F.wires _ hk
+    rcases hcov ℓ hℓ with ⟨j, q, t, ht⟩ | ⟨j, q, s, hs⟩
+    · refine ⟨⟨2 * j + 1, by rw [occ_odd]; exact occ_of_rayRef ht⟩, ?_⟩
+      have := gl_link F.vside hY h0 ((gl_refV (V := T) (T := B) j q).trans ht) (unif_X t)
+      rw [show 2 * (n / 2) = n by omega] at this
+      rw [u1]
+      rw [show 2 * (2 * j) + 1 = 4 * j + 1 by omega] at this
+      exact .single this
+    · have hB : B.rayRef j q = some (ray (σ ℓ) (r ℓ) s) := (F.reloc _ _ _ _ _ hℓ).mpr hs
+      refine ⟨⟨2 * j, by rw [occ_even]; exact occ_of_rayRef hs⟩, ?_⟩
+      have := gl_link F.vside hY (ℓ := r ℓ) (by rw [F.σr ℓ hℓ]; exact h1)
+        ((gl_refT (V := T) (T := B) j q).trans (by rw [F.σr ℓ hℓ, Bool.not_not]; exact hB))
+        (unif_X s)
+      rw [show 2 * (n / 2) = n by omega, show 2 * (2 * j + 1) + 1 = 4 * j + 3 by omega] at this
+      rw [u2]
+      exact .single this
+  · -- a star of `T ⊎ B`
+    rcases gl_occ (V := T) (T := B) hk with ⟨e', hk'⟩ | ⟨e', hk'⟩
+    · refine ⟨⟨2 * (n / 2 / 2) + 1, by rw [occ_odd]; exact hk'⟩, ?_⟩
+      rw [u1, show 4 * (n / 2 / 2) + 1 = n by omega]
+      exact .refl
+    · refine ⟨⟨2 * (n / 2 / 2), by rw [occ_even]; exact (F.occ _).mp hk'⟩, ?_⟩
+      rw [u2, show 4 * (n / 2 / 2) + 3 = n by omega]
+      exact .refl
+
+/-- **The wired union is bipartite**: every traversal joins a wire (even) and a star of `T ⊎ B`
+(odd). -/
+theorem wire_bip (F : WireFrame V T B M S₁ S₂ σ r)
+    (d : DependencyDart (Gl V (T.disjointUnion B)) selectStable) :
+    (d.tail % 2 = 0 ∧ d.head % 2 = 1) ∨ (d.tail % 2 = 1 ∧ d.head % 2 = 0) := by
+  have hY : PreTest (T.disjointUnion B) (sitesUnion S₁ S₂) σ :=
+    PreTest.union F.test F.btest (fun ℓ h₁ h₂ => F.apart ℓ h₁ h₂) fun _ h => h
+  rcases gl_links F.vside hY d.linkedRefs with H | H
+  · exact .inl (vt_parity H)
+  · exact .inr ⟨(vt_parity H).2, (vt_parity H).1⟩
+
+/-- **The second traversal leaves by the ray the first arrived by only to go back**, with at most
+one partner. -/
+theorem back_of_ref {R : RawConstellation signature} (hone : R.AtMostOnePartner selectStable)
+    {u v : DependencyDart R selectStable} (h : v.tailRef = u.headRef) : v.headRef = u.tailRef := by
+  obtain ⟨x, y, hx, hy, hd⟩ := u.linkedRefs
+  obtain ⟨y', z, hy', hz, hd'⟩ := v.linkedRefs
+  rw [h, hy] at hy'
+  cases hy'
+  exact (RawConstellation.atMostOnePartner_iff_refs.mp hone u.headRef u.tailRef v.headRef _ _ _
+    hy hx hz hd.symm hd').symm
+
+/-- **A wire passed through projects to a link of `M ⊎ T`**: entering it from a star of `T ⊎ B`
+and leaving by its other end is a link of `T`'s ray with `M`'s ray at the wire's site. -/
+theorem wire_pair (F : WireFrame V T B M S₁ S₂ σ r)
+    (hA' : ∀ ℓ k p t k' p' s, S₁ ℓ → T.rayRef k p = some (ray (!σ ℓ) ℓ t) →
+      M.rayRef k' p' = some (ray (σ ℓ) ℓ s) → Unif t s)
+    {t u : DependencyDart (Gl V (T.disjointUnion B)) selectStable} (ht : t.tail % 2 = 1)
+    (chain : u.tail = t.head) (fwd : ¬ t.Reverses u) :
+    ∃ e : DependencyDart (M.disjointUnion T) selectStable,
+      e.tailRef = (downIdx t.tail, t.tailPosition) ∧ e.headRef = (downIdx u.head, u.headPosition) := by
+  have hY : PreTest (T.disjointUnion B) (sitesUnion S₁ S₂) σ :=
+    PreTest.union F.test F.btest (fun ℓ h₁ h₂ => F.apart ℓ h₁ h₂) fun _ h => h
+  have hone : (Gl V (T.disjointUnion B)).AtMostOnePartner selectStable := gl_partner F.vside hY
+  have H := (gl_links F.vside hY t.linkedRefs).resolve_left fun H =>
+    absurd (vt_parity H).1 (by rw [show t.tailRef.1 = t.tail from rfl]; omega)
+  obtain ⟨s₁, k, p, k', p', w, x, hv, hx, -, eh, et⟩ := H
+  have hu : u.tailRef.1 % 2 = 0 := by
+    show u.tail % 2 = 0
+    rw [chain, show t.head = t.headRef.1 from rfl, eh]; simp only; omega
+  have H' := (gl_links F.vside hY u.linkedRefs).resolve_right fun H' =>
+    absurd (vt_parity H').2 (by omega)
+  obtain ⟨s₂, k₂, p₂, k'', p'', w₂, x₂, hv₂, hx₂, -, et', eh'⟩ := H'
+  have hk : k₂ = k := by
+    have h1 : u.tail = 2 * k₂ := congrArg Prod.fst et'
+    have h2 : t.head = 2 * k := congrArg Prod.fst eh
+    omega
+  subst hk
+  have hp : p₂ ≠ p := by
+    intro e
+    subst e
+    apply fwd
+    have hr : u.tailRef = t.headRef := et'.trans eh.symm
+    exact DependencyDart.reverses_iff.mpr ⟨hr, back_of_ref hone hr⟩
+  obtain ⟨ℓ, hw, rfl, hpℓ⟩ := wireStar_cases F hv
+  obtain ⟨ℓ', hw', rfl, hpℓ'⟩ := wireStar_cases F hv₂
+  have eℓ := hw.site hw'
+  rw [← eℓ] at hpℓ'
+  have tl : t.tail = 2 * k' + 1 := congrArg Prod.fst et
+  have tp : t.tailPosition = p' := congrArg Prod.snd et
+  have ul : u.head = 2 * k'' + 1 := congrArg Prod.fst eh'
+  have up : u.headPosition = p'' := congrArg Prod.snd eh'
+  rw [tl, tp, ul, up]
+  rcases hpℓ with ⟨rfl, hs₁⟩ | ⟨rfl, hs₁⟩ <;> rcases hpℓ' with ⟨rfl, hs₂⟩ | ⟨rfl, hs₂⟩ <;>
+    rw [hs₁] at hx <;> rw [hs₂] at hx₂
+  · exact absurd rfl hp
+  · -- in from `T` at `ℓ`, out to `B` at `r ℓ`
+    obtain ⟨ek, hx⟩ := (gl_ref (V := T) (T := B) hx).resolve_right fun ⟨_, hx⟩ =>
+      F.apart ℓ hw.1 (loc_ray F.btest.loc hx).2
+    obtain ⟨ek', hx₂⟩ := (gl_ref (V := T) (T := B) hx₂).resolve_left fun ⟨_, hx₂⟩ =>
+      F.apart _ (loc_ray F.test.loc hx₂).2 (F.rS ℓ hw.1)
+    rw [F.σr ℓ hw.1, Bool.not_not] at hx₂
+    have hM := (F.reloc _ _ _ _ _ hw.1).mp hx₂
+    have px := (loc_ray F.test.loc hx).1
+    have px₂ := (loc_ray F.member.loc hM).1
+    obtain ⟨e, e1, e2⟩ := DependencyDart.exists_of_linked (S := selectStable)
+      (a := (2 * (k' / 2) + 1, p')) (b := (2 * (k'' / 2), p''))
+      ((gl_refT (V := M) (T := T) _ _).trans hx) ((gl_refV (V := M) (T := T) _ _).trans hM)
+      ((dual_ray_iff px px₂).mpr ⟨rfl, rfl, hA' ℓ _ _ _ _ _ _ hw.1 hx hM⟩)
+    refine ⟨e, e1.trans ?_, e2.trans ?_⟩
+    · unfold downIdx; simp only [show (2 * k' + 1) % 4 = 1 by omega, ↓reduceIte]
+      exact Prod.ext (by simp only; omega) rfl
+    · unfold downIdx; simp only [show ¬ ((2 * k'' + 1) % 4 = 1) by omega, ↓reduceIte]
+      exact Prod.ext (by simp only; omega) rfl
+  · -- in from `B` at `r ℓ`, out to `T` at `ℓ`
+    obtain ⟨ek, hx⟩ := (gl_ref (V := T) (T := B) hx).resolve_left fun ⟨_, hx⟩ =>
+      F.apart _ (loc_ray F.test.loc hx).2 (F.rS ℓ hw.1)
+    obtain ⟨ek', hx₂⟩ := (gl_ref (V := T) (T := B) hx₂).resolve_right fun ⟨_, hx₂⟩ =>
+      F.apart ℓ hw.1 (loc_ray F.btest.loc hx₂).2
+    rw [F.σr ℓ hw.1, Bool.not_not] at hx
+    have hM := (F.reloc _ _ _ _ _ hw.1).mp hx
+    have px := (loc_ray F.member.loc hM).1
+    have px₂ := (loc_ray F.test.loc hx₂).1
+    obtain ⟨e, e1, e2⟩ := DependencyDart.exists_of_linked (S := selectStable)
+      (a := (2 * (k' / 2), p')) (b := (2 * (k'' / 2) + 1, p''))
+      ((gl_refV (V := M) (T := T) _ _).trans hM) ((gl_refT (V := M) (T := T) _ _).trans hx₂)
+      ((dual_ray_iff px₂ px).mpr ⟨rfl, rfl, hA' ℓ _ _ _ _ _ _ hw.1 hx₂ hM⟩).symm
+    refine ⟨e, e1.trans ?_, e2.trans ?_⟩
+    · unfold downIdx; simp only [show ¬ ((2 * k' + 1) % 4 = 1) by omega, ↓reduceIte]
+      exact Prod.ext (by simp only; omega) rfl
+    · unfold downIdx; simp only [show (2 * k'' + 1) % 4 = 1 by omega, ↓reduceIte]
+      exact Prod.ext (by simp only; omega) rfl
+  · exact absurd rfl hp
+
+theorem downIdx_inj {n n' : Nat} (hn : n % 2 = 1) (hn' : n' % 2 = 1)
+    (h : downIdx n = downIdx n') : n = n' := by
+  unfold downIdx at h
+  by_cases h1 : n % 4 = 1 <;> by_cases h2 : n' % 4 = 1 <;> simp only [h1, h2, ↓reduceIte] at h <;>
+    omega
+
+/-- **Walks project**: a walk of the wired union between stars of `T ⊎ B` passes through wires
+pairwise, and the pairs make a walk of `M ⊎ T` (`wire_pair`), which does not go back since the
+wired union has at most one partner per ray. -/
+theorem wire_walk (F : WireFrame V T B M S₁ S₂ σ r)
+    (hA' : ∀ ℓ k p t k' p' s, S₁ ℓ → T.rayRef k p = some (ray (!σ ℓ) ℓ t) →
+      M.rayRef k' p' = some (ray (σ ℓ) ℓ s) → Unif t s)
+    {t l : DependencyDart (Gl V (T.disjointUnion B)) selectStable} (w : DependencyWalk t l) :
+    (t.tail % 2 = 1 → l.head % 2 = 1 → ∃ e₁ e₂ : DependencyDart (M.disjointUnion T) selectStable,
+        DependencyWalk e₁ e₂ ∧ e₁.tailRef = (downIdx t.tail, t.tailPosition) ∧
+          e₂.head = downIdx l.head) ∧
+    (t.tail % 2 = 0 → l.head % 2 = 1 → t = l ∨
+      ∃ u : DependencyDart (Gl V (T.disjointUnion B)) selectStable, u.tail = t.head ∧
+        ¬ t.Reverses u ∧ ∃ e₁ e₂ : DependencyDart (M.disjointUnion T) selectStable,
+          DependencyWalk e₁ e₂ ∧ e₁.tailRef = (downIdx u.tail, u.tailPosition) ∧
+            e₂.head = downIdx l.head) := by
+  have hY : PreTest (T.disjointUnion B) (sitesUnion S₁ S₂) σ :=
+    PreTest.union F.test F.btest (fun ℓ h₁ h₂ => F.apart ℓ h₁ h₂) fun _ h => h
+  have hone : (Gl V (T.disjointUnion B)).AtMostOnePartner selectStable := gl_partner F.vside hY
+  induction w with
+  | single t =>
+      refine ⟨fun h1 h2 => ?_, fun _ _ => .inl rfl⟩
+      rcases wire_bip F t with ⟨h, -⟩ | ⟨-, h⟩ <;> omega
+  | @cons t u l chain fwd rest ih =>
+      obtain ⟨ih1, ih2⟩ := ih
+      refine ⟨fun h1 h2 => ?_, fun h1 h2 => .inr ⟨u, chain, fwd, ?_⟩⟩
+      · have hu : u.tail % 2 = 0 := by
+          rw [chain]; rcases wire_bip F t with ⟨h, -⟩ | ⟨-, h⟩ <;> omega
+        obtain ⟨e₀, e₀t, e₀h⟩ := wire_pair F hA' h1 chain fwd
+        rcases ih2 hu h2 with rfl | ⟨v, hv, hvf, e₁, e₂, we, e₁t, e₂h⟩
+        · exact ⟨e₀, e₀, .single _, e₀t, congrArg Prod.fst e₀h⟩
+        · refine ⟨e₀, e₂, .cons ?_ ?_ we, e₀t, e₂h⟩
+          · show e₁.tailRef.1 = e₀.headRef.1
+            rw [e₁t, e₀h, hv]
+          · intro hrev
+            rw [DependencyDart.reverses_iff, e₁t, e₀h] at hrev
+            obtain ⟨hr1, -⟩ := hrev
+            have hpos : v.tailPosition = u.headPosition := congrArg Prod.snd hr1
+            have href : v.tailRef = u.headRef := Prod.ext hv hpos
+            exact hvf (DependencyDart.reverses_iff.mpr ⟨href, back_of_ref hone href⟩)
+      · have hu : u.tail % 2 = 1 := by
+          rw [chain]; rcases wire_bip F t with ⟨-, h⟩ | ⟨h, -⟩ <;> omega
+        exact ih1 hu h2
+
+theorem walk_last {R : RawConstellation signature} {t l : DependencyDart R selectStable}
+    (w : DependencyWalk t l) : t = l ∨ ∃ l', DependencyWalk t l' ∧ l.tail = l'.head := by
+  induction w with
+  | single => exact .inl rfl
+  | @cons t u l chain fwd rest ih =>
+      rcases ih with rfl | ⟨l', w', hl'⟩
+      · exact .inr ⟨t, .single t, chain⟩
+      · exact .inr ⟨l', .cons chain fwd w', hl'⟩
+
+/-- **The wired union is acyclic when `M ⊎ T` is**: a closed walk at a star of `T ⊎ B` projects
+to one of `M ⊎ T`; a closed walk at a wire is turned into one at a star of `T ⊎ B`. -/
+theorem wire_acyclic (F : WireFrame V T B M S₁ S₂ σ r)
+    (hA' : ∀ ℓ k p t k' p' s, S₁ ℓ → T.rayRef k p = some (ray (!σ ℓ) ℓ t) →
+      M.rayRef k' p' = some (ray (σ ℓ) ℓ s) → Unif t s)
+    (hac : DependencyAcyclic (M.disjointUnion T) selectStable) :
+    DependencyAcyclic (Gl V (T.disjointUnion B)) selectStable := by
+  have odd : ∀ {t l : DependencyDart (Gl V (T.disjointUnion B)) selectStable},
+      DependencyWalk t l → t.tail % 2 = 1 → l.head = t.tail → False := fun w ht hcl => by
+    obtain ⟨e₁, e₂, we, e₁t, e₂h⟩ := (wire_walk F hA' w).1 ht (hcl ▸ ht)
+    exact hac e₁ e₂ we (by rw [e₂h, hcl]; exact (congrArg Prod.fst e₁t).symm)
+  intro t l w hcl
+  rcases wire_bip F t with ⟨h0, h1⟩ | ⟨h1, -⟩
+  · cases w with
+    | single => omega
+    | @cons _ u _ chain fwd rest =>
+        have hu : u.tail % 2 = 1 := by rw [chain]; exact h1
+        by_cases hrev : l.Reverses t
+        · rw [DependencyDart.reverses_iff] at hrev
+          obtain ⟨hr1, hr2⟩ := hrev
+          rcases walk_last rest with rfl | ⟨l', w', hl'⟩
+          · exact fwd (DependencyDart.reverses_iff.mpr ⟨hr2.symm, hr1.symm⟩)
+          · refine odd w' hu ?_
+            rw [← hl', show u.tail = t.head from chain]
+            exact (congrArg Prod.fst hr2).symm
+        · exact odd (rest.snoc hcl.symm hrev) hu (by rw [chain])
+  · exact odd w h1 hcl
+
+/-- **Wire elimination keeps one class, given per-star substitutions** (the identity's gluing).
+With the wires as above, `T` a test side at `S₁` and `B` the relocation of `M` at `S₂`: if
+`M ⊎ T` is in `𝒰ᵒ` with one class and a family `κ` solving its links, no wrong-sign pair
+coexists (`hA`, Part A), the right-sign pairs unify (`hA'`, `right_links`) and every wire has a
+partner (`hcov`, coverage), then `V ⊎ (T ⊎ B)` is in `𝒰ᵒ` with one class. The classes are the
+components on both sides (`singleClass_iffS`); the wires' values extend `κ` (`wire_solved`);
+links of `M ⊎ T` become paths through the wires (`lift_reach`); cycles project back
+(`wire_acyclic`). -/
+theorem wire_glue (F : WireFrame V T B M S₁ S₂ σ r) {NV : Nat} (hNV : V.SupportBelow NV)
+    (hUT : OU S₁ T) (hUB : OU S₂ B) (hMT : OOneAt S₁ M T) {κ : Nat → Nat → Term signature}
+    (hκ : LinksSolvedByS (M.disjointUnion T) selectStable κ)
+    (hA : ∀ ℓ k p t k' p' s, S₁ ℓ → T.rayRef k p = some (ray (σ ℓ) ℓ t) →
+      M.rayRef k' p' = some (ray (!σ ℓ) ℓ s) → False)
+    (hA' : ∀ ℓ k p t k' p' s, S₁ ℓ → T.rayRef k p = some (ray (!σ ℓ) ℓ t) →
+      M.rayRef k' p' = some (ray (σ ℓ) ℓ s) → Unif t s)
+    (hcov : ∀ ℓ, S₁ ℓ → (∃ k p t, T.rayRef k p = some (ray (!σ ℓ) ℓ t)) ∨
+      ∃ k p s, M.rayRef k p = some (ray (σ ℓ) ℓ s)) :
+    OU (sitesUnion S₁ S₂) (Gl V (T.disjointUnion B)) ∧
+      (Gl V (T.disjointUnion B)).SingleClass selectStable := by
+  have hY : PreTest (T.disjointUnion B) (sitesUnion S₁ S₂) σ :=
+    PreTest.union F.test F.btest (fun ℓ h₁ h₂ => F.apart ℓ h₁ h₂) fun _ h => h
+  have hone : (Gl V (T.disjointUnion B)).AtMostOnePartner selectStable := gl_partner F.vside hY
+  have hsol : LinksSolvedByS (Gl V (T.disjointUnion B)) selectStable (wireκ V T M S₁ σ r κ) :=
+    wire_solved F hκ hA'
+  obtain ⟨NMT, hNMT⟩ := hMT.1.1.1
+  have honeMT : (M.disjointUnion T).AtMostOnePartner selectStable := hMT.1.1.2.1
+  have hac := wire_acyclic F hA' (acyclic_of_singleClassS hNMT honeMT hκ hMT.2)
+  have hreachMT := allReach hNMT honeMT hκ hMT.2
+  obtain ⟨⟨o₀, ho₀⟩⟩ := hMT.2.nonempty
+  have hreach : ∀ o' : (Gl V (T.disjointUnion B)).Occurrence,
+      (Gl V (T.disjointUnion B)).LinkReach selectStable (upIdx o₀) o'.val := fun o' => by
+    obtain ⟨o₁, h₁⟩ := reach_base F hcov o'
+    exact (lift_reach F hMT.1.2 hA (hreachMT ⟨o₀, ho₀⟩ o₁)).trans h₁.symm
+  have ho : ((Gl V (T.disjointUnion B)) (upIdx o₀)).isSome := by
+    unfold upIdx
+    by_cases e : o₀ % 2 = 0
+    · simp only [e, ↓reduceIte]
+      rw [show 4 * (o₀ / 2) + 3 = 2 * (2 * (o₀ / 2) + 1) + 1 by omega, occ_odd, occ_odd,
+        F.occ]
+      rw [show o₀ = 2 * (o₀ / 2) by omega, occ_even] at ho₀
+      exact ho₀
+    · simp only [e, ↓reduceIte]
+      rw [show 4 * (o₀ / 2) + 1 = 2 * (2 * (o₀ / 2)) + 1 by omega, occ_odd, occ_even]
+      rw [show o₀ = 2 * (o₀ / 2) + 1 by omega, occ_odd] at ho₀
+      exact ho₀
+  obtain ⟨NT, hNT⟩ := hUT.1.1
+  obtain ⟨NB, hNB⟩ := hUB.1.1
+  have hN := supp_union hNV (supp_union hNT hNB)
+  obtain ⟨hsc, hfin⟩ := tree_singleClass hN hone hsol hac ho hreach
+  exact ⟨⟨⟨⟨_, hN⟩, hone, hfin⟩, gl_loc F.vside hY⟩, hsc⟩
+
+end Wires
+
 end TranscendentalSyntax.MLL.ProbeV0Contraction
