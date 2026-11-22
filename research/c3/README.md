@@ -18,7 +18,8 @@ the general facts that survived review were promoted to the library by separate 
 - **Tools:** `research/c3/tools/`: `TypeHashes.lean` (statement hashes,
   `lake env lean --run research/c3/tools/TypeHashes.lean > hashes.tsv`), `cmp_hash.py` (compare
   two hash files), `ci_local.sh` (the Lean workflow's checks, run locally in a worktree) and
-  `components_partitions.py` (the partition-level check of `c3-v0-components.md`, in Python).
+  `components_partitions.py` (the partition-level check of `c3-v0-components.md`, in Python) and
+  `sequent_partitions.py` (the sequent-level partition check of `c3-v0-soundness-scope.md`).
 
 ## The probes
 
@@ -50,6 +51,7 @@ imported together; `check.sh` audits them separately.
 | none (tool `components_partitions.py`) | components of `M ⊎ T` for test–member pairs: none without a class, none cyclic | `c3-v0-components.md` | 7084650488 |
 | `V0WireIdentity`, `V0WireIdentityAxioms` | identity soundness for every formula without joint solvability, the wires fused by the library's `WireFusion` | `c3-v0-wire-identity.md` | 7085378117 |
 | `MLLPartitions`, `V0Partitions`, `V0PartitionsAxioms` | the partition theorem in Lean, without `OU`; test–member unions are spanning trees; `JointlySolved` and identity soundness for every formula | `c3-v0-partitions.md` | 7085744090 |
+| `V0SoundnessScope`, `V0SoundnessScopeAxioms`; tool `sequent_partitions.py` | scoping cut-free soundness: the statement and its instances (`dc`, `dN`); freedom of test stars (`free_test_ground`); the ⊗ law | `c3-v0-soundness-scope.md` | not posted |
 
 The scope of every result is stated in its note: (V0) is an experimental reconstruction in the
 objective-instance universe with a site-only selection, not ES2022's all-colour model, and the
