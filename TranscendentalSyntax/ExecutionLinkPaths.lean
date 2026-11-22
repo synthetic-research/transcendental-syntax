@@ -35,11 +35,28 @@ path may still have no joint solution (*jointly inconsistent*).
   `RawConstellation.AtMostOnePartner.classes_components` with any hypothesis making the diagrams
   of the colour-erased constellation correct in place of renaming links; here that hypothesis is
   one variable and a solving assignment (`RawConstellation.LinksSolvedBy.diagramsCorrect`).
+- **One substitution per star** (`RawConstellation.LinksSolvedBySubstitutions`). In place of one
+  variable per ray and one term per star, each star gets its own substitution, which keeps the
+  sharing of variables between the rays of a star and allows several variables. A family solving
+  every link makes every diagram correct with no condition on the variables
+  (`RawConstellation.LinksSolvedBySubstitutions.diagramsCorrect`); a solving assignment is a
+  constant family (`RawConstellation.LinksSolvedBy.linksSolvedBySubstitutions`). With it, classes
+  are components and one class is one component
+  (`RawConstellation.AtMostOnePartner.classes_components_of_linksSolvedBySubstitutions`,
+  `RawConstellation.AtMostOnePartner.singleClass_iff_of_linksSolvedBySubstitutions`), a solved tree
+  is one class (`singleClass_of_solvedTreeBySubstitutions`), and one class has no cycle
+  (`RawConstellation.AtMostOnePartner.dependencyAcyclic_of_singleClass_of_linksSolvedBySubstitutions`).
+  All go through the `…_of_diagramsCorrect` forms. The negative lemma still asks for one variable
+  per ray: it reads a diagram's solution at the variable `0`.
+- **Acyclicity from a grading** (`DependencyAcyclic.of_grading`): with at most one partner, a
+  grading of the stars that every link changes by one, with the links of each star towards higher
+  grades leaving from one position and likewise towards lower grades, rules out cycles.
 
 Scope: general facts about the correct saturated diagrams of the library's ray-injective execution,
 counting classes, for any signature and selection; no MGU hypothesis. They are not tied to any MLL
 semantics or universe of behaviours. They arose in the C3 (V0) experiment of #58, where they are
-the class interface for links that unify without being renamings. New implementation mathematics:
+the class interface for links that unify without being renamings; the star-scoped forms and the
+grading criterion arose in its objective-universe experiment. New implementation mathematics:
 the sources do not state them.
 -/
 
@@ -153,7 +170,214 @@ theorem singleClass_of_solvedTree (hN : Φ.SupportBelow N)
     (RawConstellation.LinksSolvedBy.diagramsCorrect hκ.eraseUnlinked hU.eraseUnlinked)
     hacyc).mpr ⟨hne, hconn⟩
 
+/-! ## One substitution per star
+
+`RawConstellation.LinksSolvedBy` puts one term `κ i` for every variable of the star `i`, which
+asks for one variable per ray (`OneVariable`) before it makes diagrams correct. Here each star gets
+its own substitution `κ i : Nat → Term σ`, so the rays of a star may have several variables and
+share them. The class results above then hold with that substitution family in place of one
+variable and an assignment. General facts about the correct saturated diagrams of the library's
+ray-injective execution, counting classes, for any signature and selection; no MGU hypothesis. They
+arose in the C3 (V0) experiment of #58 and are not tied to any MLL semantics. -/
+
+/-- **The links of `Φ` for `B` are solved by one substitution per star**: substituting `κ i` in
+the rays of each star `i` gives any two rays dual for `B` one colour-erased term. Unlike
+`RawConstellation.LinksSolvedBy`, a star's substitution may treat its variables differently, and it
+keeps the sharing of variables between the rays of the star. -/
+def RawConstellation.LinksSolvedBySubstitutions (Φ : RawConstellation σ)
+    (B : Bool → Nat → Prop) (κ : Nat → Nat → Term σ) : Prop :=
+  ∀ {i j : Nat} (s : IndexedRay Φ i) (s' : IndexedRay Φ j), Dual B s.value s'.value →
+    Term.subst (κ i) (Term.underlying s.value) = Term.subst (κ j) (Term.underlying s'.value)
+
+/-- **An assignment of one term per star is a family of substitutions**, each constant. -/
+theorem RawConstellation.LinksSolvedBy.linksSolvedBySubstitutions {κ : Nat → Term σ}
+    (h : Φ.LinksSolvedBy B κ) : Φ.LinksSolvedBySubstitutions B fun i _ => κ i :=
+  fun s s' hd => h s s' hd
+
+/-- **A substitution of a term, read at one scope**: substituting, at the scope `v`, the scoped
+form at `o` of `θ v` gives the scoped form at `o` of `t` with `θ v` substituted. -/
+theorem ScopedTerm.subst_fromTerm_fromTerm {V : Type} (θ : V → Nat → Term σ) (o v : V)
+    (t : Term σ) :
+    ScopedTerm.subst (fun w x => ScopedTerm.fromTerm o (θ w x)) (ScopedTerm.fromTerm v t) =
+      ScopedTerm.fromTerm o (Term.subst (θ v) t) := by
+  induction t with
+  | var y => rfl
+  | app head args ih =>
+      change ScopedTerm.app head (fun i => ScopedTerm.subst _ (ScopedTerm.fromTerm v (args i))) =
+        ScopedTerm.app head (fun i => ScopedTerm.fromTerm o (Term.subst (θ v) (args i)))
+      exact congrArg (ScopedTerm.app head) (funext ih)
+
+/-- **Colour erasure keeps a family of substitutions solving the links.** -/
+theorem RawConstellation.LinksSolvedBySubstitutions.eraseUnlinked {κ : Nat → Nat → Term σ}
+    (h : Φ.LinksSolvedBySubstitutions B κ) :
+    (Φ.eraseUnlinked B).LinksSolvedBySubstitutions B κ := by
+  have hc := RawConstellation.linkCorrespondence_eraseUnlinked (Φ := Φ) (B := B)
+  intro i j s s' hd
+  have h' := h (s.across hc.symm.shape) (s'.across hc.symm.shape)
+    ((hc.dual_iff _ _ s s' rfl rfl).mpr hd)
+  rw [RawConstellation.eraseUnlinked_value (s.across hc.symm.shape) s rfl,
+    RawConstellation.eraseUnlinked_value (s'.across hc.symm.shape) s' rfl,
+    RawConstellation.underlying_eraseIfUnlinked, RawConstellation.underlying_eraseIfUnlinked]
+  exact h'
+
+/-- **One substitution per star solving the links makes every diagram correct**, with no
+condition on the variables of the rays: each vertex takes its star's substitution, all read at one
+scope. -/
+theorem RawConstellation.LinksSolvedBySubstitutions.diagramsCorrect {κ : Nat → Nat → Term σ}
+    (h : Φ.LinksSolvedBySubstitutions B κ) : Φ.DiagramsCorrect B := fun δ => by
+  let δ' := presentedDiagramOver δ
+  refine ⟨fun w x => ScopedTerm.fromTerm ⟨0, δ'.diagram.connected.1⟩
+    (κ (δ'.diagram.presentation.map.vertex w) x), fun e => ?_⟩
+  change ScopedTerm.subst _ (ScopedTerm.fromTerm (δ'.graph.source e) _) =
+    ScopedTerm.subst _ (ScopedTerm.fromTerm (δ'.graph.target e) _)
+  rw [ScopedTerm.subst_fromTerm_fromTerm (fun w => κ (δ'.diagram.presentation.map.vertex w)),
+    ScopedTerm.subst_fromTerm_fromTerm (fun w => κ (δ'.diagram.presentation.map.vertex w))]
+  congr 1
+  rw [← δ'.diagram.presentation.map.preservesSource e,
+    ← δ'.diagram.presentation.map.preservesTarget e]
+  exact h _ _ (δ'.diagram.presentation.map.edge e).dual
+
+/-- **Classes are components, with one substitution per star**: under bounded support, at most one
+partner, no cycle, and a family of star substitutions solving the links, a map from the star
+occurrences onto the correct saturated classes identifies exactly the stars that reach each other
+(`RawConstellation.AtMostOnePartner.classes_components_of_diagramsCorrect`). -/
+theorem RawConstellation.AtMostOnePartner.classes_components_of_linksSolvedBySubstitutions
+    (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B) {κ : Nat → Nat → Term σ}
+    (hκ : Φ.LinksSolvedBySubstitutions B κ) (hacyc : DependencyAcyclic Φ B) :
+    ∃ f : Φ.Occurrence → RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B,
+      (∀ d, ∃ o, f o = d) ∧ ∀ o o', f o = f o' ↔ Φ.LinkReach B o.val o'.val :=
+  hone.classes_components_of_diagramsCorrect hN
+    (RawConstellation.LinksSolvedBySubstitutions.diagramsCorrect hκ.eraseUnlinked) hacyc
+
+/-- **One class exactly when one component, with one substitution per star**: under bounded
+support, at most one partner, no cycle, and a family of star substitutions solving the links, `Φ`
+has exactly one correct saturated class when it has a star and every two stars reach each other
+(`RawConstellation.AtMostOnePartner.singleClass_iff_of_diagramsCorrect`). -/
+theorem RawConstellation.AtMostOnePartner.singleClass_iff_of_linksSolvedBySubstitutions
+    (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B) {κ : Nat → Nat → Term σ}
+    (hκ : Φ.LinksSolvedBySubstitutions B κ) (hacyc : DependencyAcyclic Φ B) :
+    Φ.SingleClass B ↔
+      Nonempty Φ.Occurrence ∧ ∀ o o' : Φ.Occurrence, Φ.LinkReach B o.val o'.val :=
+  hone.singleClass_iff_of_diagramsCorrect hN
+    (RawConstellation.LinksSolvedBySubstitutions.diagramsCorrect hκ.eraseUnlinked) hacyc
+
+/-- **Positive lemma, with one substitution per star: a solved tree is exactly one class.** If
+the dependency graph is acyclic, every ray has at most one partner, there is a star and every two
+stars reach each other (a tree), and a family `κ` of star substitutions solves every link
+(`RawConstellation.LinksSolvedBySubstitutions`), then `Φ` has exactly one correct saturated class.
+No condition on the variables of the rays: this extends `singleClass_of_solvedTree`, whose one
+variable and one term per star give a constant family
+(`RawConstellation.LinksSolvedBy.linksSolvedBySubstitutions`). The family is a hypothesis, not a
+consequence of the tree (`MatchingExamples.mismatch_no_class`). -/
+theorem singleClass_of_solvedTreeBySubstitutions (hN : Φ.SupportBelow N)
+    (hone : Φ.AtMostOnePartner B) (hacyc : DependencyAcyclic Φ B)
+    (hne : Nonempty Φ.Occurrence) (hconn : ∀ o o' : Φ.Occurrence, Φ.LinkReach B o.val o'.val)
+    {κ : Nat → Nat → Term σ} (hκ : Φ.LinksSolvedBySubstitutions B κ) : Φ.SingleClass B :=
+  (hone.singleClass_iff_of_linksSolvedBySubstitutions hN hκ hacyc).mpr ⟨hne, hconn⟩
+
+/-- **One class gives no cycle, with at most one partner and correct diagrams**: under bounded
+support, at most one partner and every diagram of the colour-erased constellation correct, a
+constellation with exactly one correct saturated class has an acyclic dependency graph
+(`RawConstellation.dependencyAcyclic_of_singleClass_of_diagramsCorrect`, transported along colour
+erasure). -/
+theorem RawConstellation.AtMostOnePartner.dependencyAcyclic_of_singleClass_of_diagramsCorrect
+    (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B)
+    (hcorr : (Φ.eraseUnlinked B).DiagramsCorrect B) (h : Φ.SingleClass B) :
+    DependencyAcyclic Φ B := by
+  have hc := RawConstellation.linkCorrespondence_eraseUnlinked (Φ := Φ) (B := B)
+  let bij := RayInjectiveCorrectSaturatedDiagram.acrossBijection hc
+  obtain ⟨d, hd⟩ := h
+  have hE : (Φ.eraseUnlinked B).SingleClass B :=
+    ⟨bij.forward d, fun d' => by rw [← bij.rightInv d', hd (bij.backward d')]⟩
+  exact DependencyAcyclic.of_linkPattern hc.linkPattern
+    ((Φ.eraseUnlinked B).dependencyAcyclic_of_singleClass_of_diagramsCorrect hN.eraseUnlinked
+      hone.uniquePartners_eraseUnlinked hcorr hE)
+
+/-- **One class gives no cycle, with one substitution per star**: under bounded support, at most
+one partner and a family of star substitutions solving the links, exactly one correct saturated
+class makes the dependency graph acyclic. -/
+theorem RawConstellation.AtMostOnePartner.dependencyAcyclic_of_singleClass_of_linksSolvedBySubstitutions
+    (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B) {κ : Nat → Nat → Term σ}
+    (hκ : Φ.LinksSolvedBySubstitutions B κ) (h : Φ.SingleClass B) : DependencyAcyclic Φ B :=
+  hone.dependencyAcyclic_of_singleClass_of_diagramsCorrect hN
+    (RawConstellation.LinksSolvedBySubstitutions.diagramsCorrect hκ.eraseUnlinked) h
+
 end Components
+
+/-! ## Acyclicity from a grading
+
+A grading `ρ` of the stars such that every link changes the grade by one, and each star has at
+most one linked position towards lower grades and at most one towards higher grades. With at most
+one partner, a non-backtracking walk is then monotone in the grade, so it never closes. General,
+for any constellation and selection; it arose in #58's C3 (V0) experiment for paths of stars with
+any number of rays. -/
+
+section Grading
+
+variable {Φ : RawConstellation σ}
+
+theorem RawConstellation.LinkedRefs.symm {a b : Nat × Nat} (h : Φ.LinkedRefs B a b) :
+    Φ.LinkedRefs B b a :=
+  let ⟨v, w, hv, hw, hd⟩ := h; ⟨w, v, hw, hv, hd.symm⟩
+
+/-- **Acyclicity from a grading.** Let every ray have at most one partner, and `ρ` grade the stars
+so that every link joins stars whose grades differ by one (`hstep`), and the links of a star
+towards higher grades leave from one position (`hup`), as do those towards lower grades
+(`hdown`). Then the dependency graph is acyclic: a non-backtracking walk keeps going up, or keeps
+going down. Stars may have any number of rays, and unlinked ones are unconstrained. -/
+theorem DependencyAcyclic.of_grading (hone : Φ.AtMostOnePartner B) (ρ : Nat → Nat)
+    (hstep : ∀ i p j q, Φ.LinkedRefs B (i, p) (j, q) → ρ j = ρ i + 1 ∨ ρ i = ρ j + 1)
+    (hup : ∀ i p q j p' k q', Φ.LinkedRefs B (i, p) (j, p') →
+      Φ.LinkedRefs B (i, q) (k, q') → ρ i < ρ j → ρ i < ρ k → p = q)
+    (hdown : ∀ i p q j p' k q', Φ.LinkedRefs B (i, p) (j, p') →
+      Φ.LinkedRefs B (i, q) (k, q') → ρ j < ρ i → ρ k < ρ i → p = q) :
+    DependencyAcyclic Φ B := by
+  have huniq := RawConstellation.atMostOnePartner_iff_linked.mp hone
+  have dart : ∀ t : DependencyDart Φ B,
+      Φ.LinkedRefs B (t.tail, t.tailPosition) (t.head, t.headPosition) := fun t => t.linkedRefs
+  have key : ∀ t l : DependencyDart Φ B, DependencyWalk t l →
+      (ρ t.tail < ρ t.head → ρ t.tail < ρ l.head ∧ ρ l.tail < ρ l.head) ∧
+      (ρ t.head < ρ t.tail → ρ l.head < ρ t.tail ∧ ρ l.head < ρ l.tail) := by
+    intro t l w
+    induction w with
+    | single t => exact ⟨fun h => ⟨h, h⟩, fun h => ⟨h, h⟩⟩
+    | @cons t u l chain forward rest ih =>
+        have lt := dart t
+        have lu := dart u
+        rw [chain] at lu
+        have back : ∀ (hp : u.tailPosition = t.headPosition), False := fun hp => by
+          rw [hp] at lu
+          have e := huniq _ _ _ lu lt.symm
+          simp only [Prod.mk.injEq] at e
+          exact forward ⟨chain, hp, e.1, e.2⟩
+        have hs := hstep _ _ _ _ lu
+        constructor
+        · intro hup'
+          have hu : ρ u.tail < ρ u.head := by
+            rcases hs with h | h
+            · rw [chain]; omega
+            · exact absurd (hdown _ _ _ _ _ _ _ lu lt.symm (by omega) hup') back
+          have := ih.1 hu
+          rw [chain] at hu this
+          omega
+        · intro hdn
+          have hu : ρ u.head < ρ u.tail := by
+            rcases hs with h | h
+            · exact absurd (hup _ _ _ _ _ _ _ lu lt.symm (by omega) hdn) back
+            · rw [chain]; omega
+          have := ih.2 hu
+          rw [chain] at hu this
+          omega
+  intro t l w hcl
+  rcases hstep _ _ _ _ (dart t) with h | h
+  · have := (key t l w).1 (by omega)
+    rw [hcl] at this
+    omega
+  · have := (key t l w).2 (by omega)
+    rw [hcl] at this
+    omega
+
+end Grading
 
 /-! ## Saturated diagrams follow links -/
 
