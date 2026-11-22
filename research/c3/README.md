@@ -1,0 +1,48 @@
+# #58 (C3) research probes
+
+This branch, `research/c3-v0-probes`, archives the research probes of #58's C3 programme. It is
+**never merged into `main`**. The probes are experiments: their results are recorded on #58, and
+the general facts that survived review were promoted to the library by separate PRs (#359, #360,
+#361 and others). Nothing here is part of the library's claims.
+
+- **Base:** `main` at `08def59` (#361). Every probe compiles against it.
+- **Build and audit:** from the repository root, `bash research/c3/check.sh`. It builds the
+  `Probe` library (`lakefile.toml`, auto-bound implicits on, as the probes were written with
+  plain `lean`) and runs the repository's axiom audit, `.github/scripts/CheckAxioms.lean`, over
+  every probe module. Every declaration is within `propext`, `Classical.choice`, `Quot.sound`;
+  there is no `sorry` and no `native_decide`.
+- **Notes:** `research/c3/notes/`, the study and experiment notes as written; most are posted
+  on #58. They mention a working directory `$S` that no longer applies.
+- **Tools:** `research/c3/tools/`: `TypeHashes.lean` (statement hashes,
+  `lake env lean --run research/c3/tools/TypeHashes.lean > hashes.tsv`), `cmp_hash.py` (compare
+  two hash files) and `ci_local.sh` (the Lean workflow's checks, run locally in a worktree).
+
+## The probes
+
+`V0Experiment` contains a verbatim copy of `B2Experiment` (same namespace), so the two cannot be
+imported together; `check.sh` audits them separately.
+
+| Probe | Question | Note | #58 |
+| --- | --- | --- | --- |
+| `RelativeOneClass`, `PartialModel`, `PartitionModel` | MLL laws for the one-class observation | `c3-mll-laws-study.md` | 7045974534 |
+| `ProofLikeCompletenessProbe` | Thms 6.11 and 6.14 for proof-like constellations | `c3-proof-like-completeness-study.md` | 7045643463 |
+| `L52Conditions` | conditions for Lemma 5.2's identity | `c3-lemma52-conditions-study.md` | 7046061693 |
+| `CutAdequacyProbe`, `LocatedViciousProbe` | cut elimination against execution | `c3-cut-adequacy-study.md` | 7046125554 |
+| `PolarisedStrict`, `AtomBlind` | one-class completeness | `c3-one-class-completeness-study.md` | 7067765109 |
+| `AtomIndex` | atom-index adequacy | `c3-atom-index-study.md` | 7075458421 |
+| `B2Experiment` | the (b2) basis | `c3-b2-experiment.md` | 7075959200 |
+| `V0Experiment` | (V0): transport, acceptance, rejection | `c3-v0-experiment.md` | 7076588946 |
+| `V0AxiomRealised` | gate 1 in the permissive universe (the ghost) | `c3-v0-axiom-gate.md` | 7076981697 |
+| `V0Compound` | gates 2 and 3 | `c3-v0-compound.md` | 7076981988 |
+| `V0Objective` | the objective-instance universe `OU` | `c3-v0-objective.md` | 7077298554 |
+| `V0Tree` | tree gluing; compound soundness for one sequent | `c3-v0-tree.md` | 7077882470 |
+| `V0Nested` | the nested identity sequent | `c3-v0-nested.md` | 7080349040 |
+| `V0Prefix` | unselected extra prefix colours | `c3-v0-prefix.md` | 7080543465 |
+| `V0Generic`, `V0GenericAxioms` | the generic ⊗/⅋ interaction interface | `c3-v0-generic.md` | 7081034371 |
+| `V0SelC` | a selected extra colour | `c3-v0-selected-colour.md` | 7081429195 |
+| `V0Transport`, `V0TransportAxioms` | relational transport (fails at ⊗) | `c3-v0-transport.md` | 7081455370 |
+| `V0Ident`, `V0IdentAxioms` | the identity route: relocation, coverage | `c3-v0-identity.md` | 7081998768 |
+
+The scope of every result is stated in its note: (V0) is an experimental reconstruction in the
+objective-instance universe with a site-only selection, not ES2022's all-colour model, and the
+established reconstruction on `main` reads atom typing syntactically (`JoinsDual`).
