@@ -13,9 +13,13 @@ one-class semantics `⟦⊢ Γ⟧¹`. Certification is #344's fixed-labelling re
 Def 4.24, for #321's cut-free calculus (atomic axioms, list sequents), conclusions up to order.
 
 **The reading: (c) of the study.** Atom typing is syntactic, the condition `JoinsDual Γ L`, and
-the one-class semantics is read as a *skeleton-and-polarity* semantics: membership of a polarised
-vehicle in `⟦⊢ Γ⟧¹` certifies the structure's skeleton and the polarity of each link, not the atom
-indices. The study's reason is that the wire factorises: located rays at the stable sites are
+the one-class semantics is read as a *skeleton-and-polarity* semantics: for a linking `L`
+that is assumed `IsLinking Γ L` and `PolarityOriented Γ L` (the linking shape and the polarity of
+each link are inputs), membership of its polarised vehicle in `⟦⊢ Γ⟧¹` under `AtomicTests` supplies
+switching correctness, not the atom indices. The counterexamples are for `atomBasis`; the
+study's argument that no nondegenerate basis discriminates indices is partly by hand, so no
+universal index-blindness is claimed, and payload-coupled semantics (the study's (b2)) are not
+excluded. The study's reason is that the wire factorises: located rays at the stable sites are
 `±s_ℓ(x)` with variable payloads, so every diagram unifies and classes are graph components; a
 link star `[+s_u(X), −s_v(X)]` is then a cut vertex between the test pieces at `u` and at `v`,
 which meet it independently, so realising `(i, i)` and `(j, j)` realises `(i, j)` (proved for MIX
