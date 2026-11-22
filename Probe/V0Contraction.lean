@@ -1,4 +1,4 @@
-import Probe.V0Ident
+import Probe.V0Coverage
 
 /-!
 # Probe (experiment only, #58 C3): no new links, and wire elimination, in `𝒰ᵒ`
@@ -1764,5 +1764,355 @@ theorem wire_glue (F : WireFrame V T B M S₁ S₂ σ r) {NV : Nat} (hNV : V.Sup
   exact ⟨⟨⟨⟨_, hN⟩, hone, hfin⟩, gl_loc F.vside hY⟩, hsc⟩
 
 end Wires
+
+/-! ## J. Identity soundness, given coverage and per-star solutions -/
+
+section Identity
+
+/-- **The leaves of `C` at `w`**, in order. -/
+def leaves : Formula → SequentVertex → List StableSite
+  | .atom _, w => [.address w]
+  | .negAtom _, w => [.address w]
+  | .tensor a b, w => leaves a (child w .left) ++ leaves b (child w .right)
+  | .par a b, w => leaves a (child w .left) ++ leaves b (child w .right)
+
+theorem mem_leaves : ∀ (C : Formula) (w : SequentVertex) (ℓ : StableSite),
+    ℓ ∈ leaves C w ↔ formulaSites C w ℓ
+  | .atom _, w, ℓ => by simp [leaves, formulaSites, addressSite]
+  | .negAtom _, w, ℓ => by simp [leaves, formulaSites, addressSite]
+  | .tensor a b, w, ℓ => by
+      simp only [leaves, List.mem_append, mem_leaves a, mem_leaves b]; rfl
+  | .par a b, w, ℓ => by
+      simp only [leaves, List.mem_append, mem_leaves a, mem_leaves b]; rfl
+
+theorem leaves_inj : ∀ (C : Formula) (w : SequentVertex) {k k' : Nat} {ℓ : StableSite},
+    (leaves C w)[k]? = some ℓ → (leaves C w)[k']? = some ℓ → k = k'
+  | .atom _, _, k, k', _, h, h' => by
+      simp only [leaves] at h h'
+      rcases k with _ | k <;> rcases k' with _ | k' <;> simp_all
+  | .negAtom _, _, k, k', _, h, h' => by
+      simp only [leaves] at h h'
+      rcases k with _ | k <;> rcases k' with _ | k' <;> simp_all
+  | .tensor a b, w, k, k', ℓ, h, h' => by
+      simp only [leaves] at h h'
+      have hab := formulaSites_apart a b w ℓ
+      by_cases hk : k < (leaves a (child w .left)).length <;>
+        by_cases hk' : k' < (leaves a (child w .left)).length
+      · rw [List.getElem?_append_left hk] at h
+        rw [List.getElem?_append_left hk'] at h'
+        exact leaves_inj a _ h h'
+      · rw [List.getElem?_append_left hk] at h
+        rw [List.getElem?_append_right (by omega)] at h'
+        exact absurd ((mem_leaves b _ ℓ).mp (List.mem_iff_getElem?.mpr ⟨_, h'⟩))
+          (hab ((mem_leaves a _ ℓ).mp (List.mem_iff_getElem?.mpr ⟨_, h⟩)))
+      · rw [List.getElem?_append_right (by omega)] at h
+        rw [List.getElem?_append_left hk'] at h'
+        exact absurd ((mem_leaves b _ ℓ).mp (List.mem_iff_getElem?.mpr ⟨_, h⟩))
+          (hab ((mem_leaves a _ ℓ).mp (List.mem_iff_getElem?.mpr ⟨_, h'⟩)))
+      · rw [List.getElem?_append_right (by omega)] at h h'
+        have := leaves_inj b _ h h'
+        omega
+  | .par a b, w, k, k', ℓ, h, h' => by
+      simp only [leaves] at h h'
+      have hab := formulaSites_apart a b w ℓ
+      by_cases hk : k < (leaves a (child w .left)).length <;>
+        by_cases hk' : k' < (leaves a (child w .left)).length
+      · rw [List.getElem?_append_left hk] at h
+        rw [List.getElem?_append_left hk'] at h'
+        exact leaves_inj a _ h h'
+      · rw [List.getElem?_append_left hk] at h
+        rw [List.getElem?_append_right (by omega)] at h'
+        exact absurd ((mem_leaves b _ ℓ).mp (List.mem_iff_getElem?.mpr ⟨_, h'⟩))
+          (hab ((mem_leaves a _ ℓ).mp (List.mem_iff_getElem?.mpr ⟨_, h⟩)))
+      · rw [List.getElem?_append_right (by omega)] at h
+        rw [List.getElem?_append_left hk'] at h'
+        exact absurd ((mem_leaves b _ ℓ).mp (List.mem_iff_getElem?.mpr ⟨_, h⟩))
+          (hab ((mem_leaves a _ ℓ).mp (List.mem_iff_getElem?.mpr ⟨_, h'⟩)))
+      · rw [List.getElem?_append_right (by omega)] at h h'
+        have := leaves_inj b _ h h'
+        omega
+
+/-- **The identity vehicle of `⊢ C, C^⊥`**: for each leaf `ℓ` of `C` at `w`, the wire
+`[σℓ ℓ(X), !σℓ ρℓ(X)]`, `σ` the member signs of `C`. -/
+def idVehicle (C : Formula) (w : SequentVertex) (ρ : SiteRelocation) :
+    RawConstellation signature :=
+  RawConstellation.ofList ((leaves C w).map fun ℓ =>
+    binaryStar (ray (sg C w ℓ) ℓ X) (ray (!sg C w ℓ) (ρ.map ℓ) X))
+
+theorem idVehicle_ref {C : Formula} {w : SequentVertex} {ρ : SiteRelocation} (k p : Nat) :
+    (idVehicle C w ρ).rayRef k p = ((leaves C w)[k]?).bind fun ℓ =>
+      if p = 0 then some (ray (sg C w ℓ) ℓ X)
+      else if p = 1 then some (ray (!sg C w ℓ) (ρ.map ℓ) X) else none := by
+  unfold RawConstellation.rayRef idVehicle RawConstellation.ofList
+  rw [List.getElem?_map]
+  cases (leaves C w)[k]? with
+  | none => rfl
+  | some ℓ =>
+    simp only [Option.map_some, Option.bind_some, binaryStar]
+    rcases Nat.lt_or_ge p 2 with hp | hp
+    · rcases (show p = 0 ∨ p = 1 by omega) with rfl | rfl <;> simp
+    · simp [show ¬ p < 2 by omega, show p ≠ 0 by omega, show p ≠ 1 by omega]
+
+theorem idVehicle_occ {C : Formula} {w : SequentVertex} {ρ : SiteRelocation} (k : Nat) :
+    ((idVehicle C w ρ) k).isSome ↔ ∃ ℓ, (leaves C w)[k]? = some ℓ := by
+  unfold idVehicle RawConstellation.ofList
+  rw [List.getElem?_map]
+  cases (leaves C w)[k]? <;> simp
+
+theorem idVehicle_support (C : Formula) (w : SequentVertex) (ρ : SiteRelocation) :
+    (idVehicle C w ρ).SupportBelow (leaves C w).length := fun n hn => by
+  obtain ⟨ℓ, h⟩ := (idVehicle_occ n).mp hn
+  rcases Nat.lt_or_ge n (leaves C w).length with hlt | hge
+  · exact hlt
+  · rw [List.getElem?_eq_none hge] at h; cases h
+
+/-- **The signs of the sequent `⊢ C, C^⊥`** at its two addresses. -/
+noncomputable def idSign (C : Formula) (w w' : SequentVertex) : StableSite → Bool := by
+  classical
+  exact fun s => if formulaSites C w s then sg C w s else sg C.dual w' s
+
+theorem idSign_left {C : Formula} {w w' : SequentVertex} {s : StableSite}
+    (h : formulaSites C w s) : idSign C w w' s = sg C w s := by
+  unfold idSign; simp [h]
+
+theorem idSign_right {C : Formula} {w w' : SequentVertex} {s : StableSite}
+    (h : ¬ formulaSites C w s) : idSign C w w' s = sg C.dual w' s := by
+  unfold idSign; simp [h]
+
+/-- **The rays of a relocated constellation at relocated sites.** -/
+theorem relocate_ray_iff {ρ : SiteRelocation} {L : StableSite → Prop}
+    {M : RawConstellation signature} (hM : OLocated L M) (j q : Nat) (b : Bool) (ℓ : StableSite)
+    (t : Term signature) :
+    (ρ.relocate M).rayRef j q = some (ray b (ρ.map ℓ) t) ↔ M.rayRef j q = some (ray b ℓ t) := by
+  constructor
+  · intro h
+    rw [rayRef_mapRays] at h
+    cases h0 : M.rayRef j q with
+    | none => rw [h0] at h; cases h
+    | some y =>
+      rw [h0] at h
+      have h' : ρ.ray y = ray b (ρ.map ℓ) t := Option.some.inj h
+      rcases hM j q y h0 with ⟨b', ℓ', t', -, -, rfl⟩ | hp
+      · rw [reloc_ray] at h'
+        obtain ⟨eb, e, et⟩ := ray_inj h'
+        rw [eb, ρ.injective e, et]
+      · rw [ρ.ray_plain hp] at h'
+        exact absurd (h' ▸ hp) ray_not_plain
+  · intro h
+    rw [rayRef_mapRays, h]
+    exact congrArg some (reloc_ray ρ b ℓ t)
+
+theorem relocate_occ {ρ : SiteRelocation} (M : RawConstellation signature) (j : Nat) :
+    ((ρ.relocate M) j).isSome ↔ (M j).isSome := by
+  show ((M j).map _).isSome ↔ _
+  cases M j <;> simp
+
+/-- **The identity vehicle is a vehicle side**: one ray per site of `⊢ C, C^⊥`, of its sign. -/
+theorem idVehicle_vside (C : Formula) {w w' : SequentVertex} {ρ : SiteRelocation}
+    (h : Moves ρ w w') (hww : ∀ ℓ, Below w ℓ → ¬ Below w' ℓ) :
+    VSide (idVehicle C w ρ) (sitesUnion (formulaSites C w) (formulaSites C.dual w'))
+      (idSign C w w') := by
+  have apart : ∀ ℓ, formulaSites C w ℓ → ¬ formulaSites C.dual w' ℓ := fun ℓ h₁ h₂ =>
+    hww ℓ (formulaSites_below C w h₁) (formulaSites_below C.dual w' h₂)
+  have rS : ∀ ℓ, formulaSites C w ℓ → formulaSites C.dual w' (ρ.map ℓ) := fun ℓ hℓ => by
+    rw [formulaSites_dual, ← imageSites_formulaSites C h]
+    exact ⟨ℓ, hℓ, rfl⟩
+  have σl : ∀ ℓ, formulaSites C w ℓ → idSign C w w' ℓ = sg C w ℓ := fun _ hℓ => idSign_left hℓ
+  have σr : ∀ ℓ, formulaSites C w ℓ → idSign C w w' (ρ.map ℓ) = !idSign C w w' ℓ := fun ℓ hℓ => by
+    rw [idSign_right (fun h₁ => apart _ h₁ (rS ℓ hℓ)), σl ℓ hℓ,
+      ProbeV0Coverage.wire_signs h hℓ]
+  have hl : ∀ {k : Nat} {ℓ : StableSite}, (leaves C w)[k]? = some ℓ → formulaSites C w ℓ :=
+    fun h => (mem_leaves C w _).mp (List.mem_iff_getElem?.mpr ⟨_, h⟩)
+  have wstar : ∀ {k : Nat} {ℓ : StableSite}, (leaves C w)[k]? = some ℓ →
+      WireStar (idVehicle C w ρ) (formulaSites C w) (idSign C w w') ρ.map k ℓ := fun {k ℓ} e => by
+    refine ⟨hl e, ?_, ?_, fun p hp => ?_⟩
+    · rw [idVehicle_ref, e, σl ℓ (hl e)]; rfl
+    · rw [idVehicle_ref, e, σl ℓ (hl e)]; rfl
+    · rw [idVehicle_ref, e]
+      simp [show p ≠ 0 by omega, show p ≠ 1 by omega]
+  refine ⟨fun {k p x} hx => ?_, fun {s k p k' p' x x'} hx hx' => ?_⟩
+  · -- the vehicle's rays
+    rw [idVehicle_ref] at hx
+    cases e : (leaves C w)[k]? with
+    | none => rw [e] at hx; cases hx
+    | some ℓ =>
+      rw [e] at hx
+      simp only [Option.bind_some] at hx
+      by_cases p0 : p = 0
+      · simp only [p0, ↓reduceIte] at hx
+        cases hx
+        exact ⟨ℓ, X, .inl (hl e), plainTerm_X, by rw [σl ℓ (hl e)]⟩
+      · by_cases p1 : p = 1
+        · simp only [p1, ↓reduceIte] at hx
+          cases hx
+          exact ⟨ρ.map ℓ, X, .inr (rS ℓ (hl e)), plainTerm_X, by rw [σr ℓ (hl e), σl ℓ (hl e)]⟩
+        · simp only [p0, p1, ↓reduceIte] at hx; cases hx
+  · -- one ray per site
+    rw [idVehicle_ref] at hx hx'
+    cases e : (leaves C w)[k]? with
+    | none => rw [e] at hx; cases hx
+    | some ℓ =>
+    cases e' : (leaves C w)[k']? with
+    | none => rw [e'] at hx'; cases hx'
+    | some ℓ' =>
+      rw [e] at hx
+      rw [e'] at hx'
+      simp only [Option.bind_some] at hx hx'
+      by_cases p0 : p = 0 <;> by_cases p0' : p' = 0
+      · simp only [p0, p0', ↓reduceIte] at hx hx'
+        have e1 := (ray_inj (Option.some.inj hx)).2.1
+        have e2 := (ray_inj (Option.some.inj hx')).2.1
+        rw [e1] at e
+        rw [e2] at e'
+        exact Prod.ext (leaves_inj C w e e') (by simp only; omega)
+      · by_cases p1' : p' = 1
+        · simp only [p0, p1', ↓reduceIte] at hx hx'
+          have e1 := (ray_inj (Option.some.inj hx)).2.1
+          have e2 := (ray_inj (Option.some.inj hx')).2.1
+          exact (apart s (e1 ▸ hl e) (e2 ▸ rS ℓ' (hl e'))).elim
+        · simp only [p0', p1', ↓reduceIte] at hx'; cases hx'
+      · by_cases p1 : p = 1
+        · simp only [p1, p0', ↓reduceIte] at hx hx'
+          have e1 := (ray_inj (Option.some.inj hx)).2.1
+          have e2 := (ray_inj (Option.some.inj hx')).2.1
+          exact (apart s (e2 ▸ hl e') (e1 ▸ rS ℓ (hl e))).elim
+        · simp only [p0, p1, ↓reduceIte] at hx; cases hx
+      · by_cases p1 : p = 1
+        · by_cases p1' : p' = 1
+          · simp only [p1, p1', ↓reduceIte] at hx hx'
+            have e1 := (ray_inj (Option.some.inj hx)).2.1
+            have e2 := (ray_inj (Option.some.inj hx')).2.1
+            have := ρ.injective (e1.trans e2.symm)
+            rw [this] at e
+            exact Prod.ext (leaves_inj C w e e') (by simp only; omega)
+          · simp only [p0', p1', ↓reduceIte] at hx'; cases hx'
+        · simp only [p0, p1, ↓reduceIte] at hx; cases hx
+
+/-- **The identity's wire frame.** -/
+theorem id_frame (C : Formula) {w w' : SequentVertex} {ρ : SiteRelocation} (h : Moves ρ w w')
+    (hww : ∀ ℓ, Below w ℓ → ¬ Below w' ℓ) {T M : RawConstellation signature}
+    (hT : oitests C w T) (hM : ointerp C w M) (hB : oitests C.dual w' (ρ.relocate M)) :
+    WireFrame (idVehicle C w ρ) T (ρ.relocate M) M (formulaSites C w) (formulaSites C.dual w')
+      (idSign C w w') ρ.map := by
+  have apart : ∀ ℓ, formulaSites C w ℓ → ¬ formulaSites C.dual w' ℓ := fun ℓ h₁ h₂ =>
+    hww ℓ (formulaSites_below C w h₁) (formulaSites_below C.dual w' h₂)
+  have rS : ∀ ℓ, formulaSites C w ℓ → formulaSites C.dual w' (ρ.map ℓ) := fun ℓ hℓ => by
+    rw [formulaSites_dual, ← imageSites_formulaSites C h]
+    exact ⟨ℓ, hℓ, rfl⟩
+  have σl : ∀ ℓ, formulaSites C w ℓ → idSign C w w' ℓ = sg C w ℓ := fun _ hℓ => idSign_left hℓ
+  have σr : ∀ ℓ, formulaSites C w ℓ → idSign C w w' (ρ.map ℓ) = !idSign C w w' ℓ := fun ℓ hℓ => by
+    rw [idSign_right (fun h₁ => apart _ h₁ (rS ℓ hℓ)), σl ℓ hℓ,
+      ProbeV0Coverage.wire_signs h hℓ]
+  have hl : ∀ {k : Nat} {ℓ : StableSite}, (leaves C w)[k]? = some ℓ → formulaSites C w ℓ :=
+    fun h => (mem_leaves C w _).mp (List.mem_iff_getElem?.mpr ⟨_, h⟩)
+  have wstar : ∀ {k : Nat} {ℓ : StableSite}, (leaves C w)[k]? = some ℓ →
+      WireStar (idVehicle C w ρ) (formulaSites C w) (idSign C w w') ρ.map k ℓ := fun {k ℓ} e => by
+    refine ⟨hl e, ?_, ?_, fun p hp => ?_⟩
+    · rw [idVehicle_ref, e, σl ℓ (hl e)]; rfl
+    · rw [idVehicle_ref, e, σl ℓ (hl e)]; rfl
+    · rw [idVehicle_ref, e]
+      simp [show p ≠ 0 by omega, show p ≠ 1 by omega]
+  have hpolC : PolOK (idSign C w w') C w := polOK_aux _ C w fun ℓ hℓ => by rw [σl ℓ hℓ]
+  have hpolD : PolOK (idSign C w w') C.dual w' := polOK_aux _ C.dual w' fun s hs => by
+    rw [idSign_right (fun h₁ => apart s h₁ hs)]
+  have hpolM : PolOK (fun ℓ => !idSign C w w' ℓ) C.dual w := polOK_aux _ C.dual w fun s hs => by
+    rw [formulaSites_dual] at hs
+    show (!idSign C w w' s) = !negLeaf C.dual w s
+    rw [σl s hs, ← ProbeV0Coverage.sg_dual hs, Bool.not_not]
+  refine ⟨apart, rS, fun ℓ ℓ' _ _ e => ρ.injective e, σr, idVehicle_vside C h hww,
+    fun k hk => ?_, fun ℓ hℓ => ?_,
+    ((iface_allF C w hpolC).tests hT).1, ((iface_allF C.dual w' hpolD).tests hB).1, ?_,
+    fun j => relocate_occ M j,
+    fun j q b ℓ t _ => relocate_ray_iff (ointerp_sub C w M hM).2 j q b ℓ t,
+    fun ℓ' hℓ' => ?_⟩
+  · obtain ⟨ℓ, e⟩ := (idVehicle_occ k).mp hk
+    exact ⟨ℓ, wstar e⟩
+  · obtain ⟨k, e⟩ := List.mem_iff_getElem?.mp ((mem_leaves C w ℓ).mpr hℓ)
+    exact ⟨k, wstar e⟩
+  · have hM' : oneg (formulaSites C.dual w) (ointerp C.dual w) M := by
+      rw [show oneg (formulaSites C.dual w) (ointerp C.dual w) = oitests C.dual w from rfl,
+        oitests_dual]
+      exact hM
+    have := ((iface_allF C.dual w hpolM).tests hM').1
+    rwa [formulaSites_dual] at this
+  · rw [formulaSites_dual, ← imageSites_formulaSites C h] at hℓ'
+    obtain ⟨ℓ, hℓ, e⟩ := hℓ'
+    exact ⟨ℓ, hℓ, e.symm⟩
+
+
+/-- **A vehicle side alone is in `𝒰ᵒ`**: it has no link. -/
+theorem OU_vside {V : RawConstellation signature} {S : StableSite → Prop} {σ : StableSite → Bool}
+    (hV : VSide V S σ) {N : Nat} (hN : V.SupportBelow N) : OU S V := by
+  refine ⟨(noLinks_facts hN fun a b x y hx hy hd => ?_).1, fun n p x hx => ?_⟩
+  · obtain ⟨ℓ, w, -, hw, rfl⟩ := hV.isRay hx
+    obtain ⟨ℓ', w', -, hw', rfl⟩ := hV.isRay hy
+    obtain ⟨hb, rfl, -⟩ := (dual_ray_iff hw hw').mp hd
+    exact bool_ne_not _ hb
+  · obtain ⟨ℓ, w, hℓ, hw, rfl⟩ := hV.isRay hx
+    exact .inl ⟨_, _, _, hℓ, hw, rfl⟩
+
+/-- **Joint solvability of the orthogonal pairs of `C` at `w`**: for every test `T` and member `M`,
+one family of substitutions, one per star, solves the links of `M ⊎ T`. Equivalently, `M ⊎ T` has
+no component without a class. Not proved here. -/
+def JointlySolved (C : Formula) (w : SequentVertex) : Prop :=
+  ∀ T M, oitests C w T → ointerp C w M →
+    ∃ κ : Nat → Nat → Term signature, LinksSolvedByS (M.disjointUnion T) selectStable κ
+
+/-- **The identity's gluing against one test of each side.** `B` is a relocated member `M`
+(`oitests_dual_reloc`); Part A (`no_new_links`), the unification of right-sign pairs
+(`right_links`) and signed coverage (`ProbeV0Coverage.identity_coverage`) give the hypotheses of
+`wire_glue`, and `JointlySolved` its family. -/
+theorem identity_glue (C : Formula) {w w' : SequentVertex} {ρ : SiteRelocation} (h : Moves ρ w w')
+    (hww : ∀ ℓ, Below w ℓ → ¬ Below w' ℓ) (hJ : JointlySolved C w)
+    {T B : RawConstellation signature} (hT : oitests C w T) (hB : oitests C.dual w' B) :
+    OU (sitesUnion (formulaSites C w) (formulaSites C.dual w'))
+        (Gl (idVehicle C w ρ) (T.disjointUnion B)) ∧
+      (Gl (idVehicle C w ρ) (T.disjointUnion B)).SingleClass selectStable := by
+  have hB' := hB
+  rw [oitests_dual_reloc C h] at hB'
+  obtain ⟨M, hM, rfl⟩ := hB'
+  have F := id_frame C h hww hT hM hB
+  obtain ⟨κ, hκ⟩ := hJ T M hT hM
+  refine wire_glue F (idVehicle_support C w ρ) hT.1 hB.1 (hT.2 M hM) hκ ?_ ?_ ?_
+  · intro ℓ k p t k' p' s hℓ ht hs
+    rw [idSign_left hℓ] at ht hs
+    exact no_new_links C w hT hM hℓ ht hs
+  · intro ℓ k p t k' p' s hℓ ht hs
+    rw [idSign_left hℓ] at ht hs
+    exact right_links C w hT hM hℓ ht hs
+  · intro ℓ hℓ
+    rw [idSign_left hℓ]
+    rcases ProbeV0Coverage.identity_coverage C h hℓ hT hB with ⟨k, p, t, ht⟩ | hB2
+    · exact .inl ⟨k, p, t, ht⟩
+    · rw [ProbeV0Coverage.sg_dual_reloc h hℓ] at hB2
+      obtain ⟨k, p, s, hs⟩ :=
+        (ProbeV0Coverage.hasSignedRayAt_relocate (ρ := ρ) (ointerp_sub C w M hM).2 _ ℓ).mp hB2
+      exact .inr ⟨k, p, s, hs⟩
+
+theorem below_root_apart : ∀ ℓ, Below r₀ ℓ → ¬ Below r₁ ℓ := by
+  rintro ℓ ⟨p, rfl⟩ ⟨q, e⟩
+  simp at e
+
+/-- **Part C: identity soundness for every `C`, given joint solvability.** The identity vehicle
+`V_C` (one wire per leaf) is in `⟦⊢ C, C^⊥⟧ᵒ` (`osequent`), in the reconstructed universe `𝒰ᵒ`,
+when the orthogonal test/member pairs of `C` at the root are jointly solvable
+(`JointlySolved C r₀`). Signed coverage is the merged `ProbeV0Coverage.identity_coverage`. -/
+theorem identity_osequent (C : Formula) (hJ : JointlySolved C r₀) :
+    osequent [C, C.dual] (idVehicle C r₀ (swapRel 0 1)) := by
+  have hS : ∀ ℓ, sitesUnion (formulaSites C r₀) (formulaSites C.dual r₁) ℓ →
+      placedSites (rootPlacement [C, C.dual] 0) ℓ := fun ℓ h => h.elim
+    (fun h => ⟨(C, r₀), List.mem_cons_self, h⟩)
+    (fun h => ⟨(C.dual, r₁), List.mem_cons_of_mem _ List.mem_cons_self, h⟩)
+  refine ⟨(OU_vside (idVehicle_vside C moves_swap below_root_apart)
+    (idVehicle_support C r₀ (swapRel 0 1))).of_equiv hS (.refl _), ?_⟩
+  rintro _ ⟨T, _, hT, ⟨B, _, hB, rfl, rfl⟩, rfl⟩
+  have hg := identity_glue C moves_swap below_root_apart hJ hT hB
+  exact (show OOneAt _ (idVehicle C r₀ (swapRel 0 1)) (T.disjointUnion B) from hg).of_equiv
+    ((RawConstellation.disjointUnion_comm (idVehicle C r₀ (swapRel 0 1)) (T.disjointUnion B)).trans
+      (((RawConstellation.PresentationEquiv.refl T).disjointUnion
+          (RawConstellation.disjointUnion_empty_right B).symm).disjointUnion
+        (RawConstellation.PresentationEquiv.refl _))) hS
+
+end Identity
 
 end TranscendentalSyntax.MLL.ProbeV0Contraction
