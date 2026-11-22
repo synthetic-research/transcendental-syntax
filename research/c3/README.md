@@ -5,7 +5,9 @@ This branch, `research/c3-v0-probes`, archives the research probes of #58's C3 p
 the general facts that survived review were promoted to the library by separate PRs (#359, #360,
 #361 and others). Nothing here is part of the library's claims.
 
-- **Base:** `main` at `08def59` (#361). Every probe compiles against it.
+- **Base:** `main` at `08def59` (#361). Every probe compiles against it, except
+  `V0WireIdentity`, which needs the library module `WireFusion` (branch `proofs/wire-fusion`,
+  merged here).
 - **Build and audit:** from the repository root, `bash research/c3/check.sh`. It builds the
   `Probe` library (`lakefile.toml`, auto-bound implicits on, as the probes were written with
   plain `lean`) and runs the repository's axiom audit, `.github/scripts/CheckAxioms.lean`, over
@@ -44,6 +46,7 @@ imported together; `check.sh` audits them separately.
 | `V0Ident`, `V0IdentAxioms` | the identity route: relocation, coverage | `c3-v0-identity.md` | 7081998768 |
 | `V0Coverage`, `V0CoverageAxioms` | signed coverage of identity vehicles: the ⊗ and ⅋ rules | `c3-v0-coverage.md` | 7082921854 |
 | `V0Contraction`, `V0ContractionAxioms` | no new links; wire contraction; identity soundness given joint solvability | `c3-v0-contraction.md` | 7083796264 |
+| `V0WireIdentity`, `V0WireIdentityAxioms` | identity soundness for every formula without joint solvability, the wires fused by the library's `WireFusion` | `c3-v0-wire-identity.md` | not posted |
 
 The scope of every result is stated in its note: (V0) is an experimental reconstruction in the
 objective-instance universe with a site-only selection, not ES2022's all-colour model, and the
