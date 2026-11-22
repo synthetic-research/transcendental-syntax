@@ -2115,4 +2115,242 @@ theorem identity_osequent (C : Formula) (hJ : JointlySolved C r₀) :
 
 end Identity
 
+/-! ## K. Without identification, wire elimination changes the classes
+
+The wire elimination of Part B, read for any constellation (a two-ray star `[+a(X), −b(X)]` whose
+rays each have one partner, contracted by moving its `a`-partner to `b`), does not keep the
+classes unless the two partners, so identified, unify. Here `[−a(0·X)] — [+a(X), −b(X)] —
+[+b(1·X)]` is a path whose two links are each unifiable but jointly inconsistent (`0·x = 1·y`), so
+it has no class; contracted, `[−b(0·X)]` and `[+b(1·X)]` have no link and are two classes. With a
+padding star beside each, one class becomes three. In the identity setting `right_links` supplies
+the missing hypothesis. -/
+
+section Counterexample
+
+/-- The two sites. -/
+abbrev sa : StableSite := .address (0, [])
+abbrev sb : StableSite := .address (1, [])
+
+/-- The wire `[+a(X), −b(X)]`. -/
+abbrev cwire : RawConstellation signature :=
+  RawConstellation.ofList [binaryStar (ray true sa X) (ray false sb X)]
+
+/-- Its partners, `[−a(0·X)]` and `[+b(1·X)]`. -/
+abbrev cends : RawConstellation signature :=
+  (one false sa (dot (idxTerm 0) X)).disjointUnion (one true sb (dot (idxTerm 1) X))
+
+/-- **With the wire.** -/
+abbrev cwired : RawConstellation signature := Gl cwire cends
+
+/-- **Contracted**: the `a`-partner moved to `b`, the wire removed. -/
+abbrev ccontracted : RawConstellation signature :=
+  (one false sb (dot (idxTerm 0) X)).disjointUnion (one true sb (dot (idxTerm 1) X))
+
+/-- A padding star. -/
+abbrev cpad : RawConstellation signature := RawConstellation.ofList [unaryStar X]
+
+abbrev csites : StableSite → Prop := fun ℓ => ℓ = sa ∨ ℓ = sb
+
+abbrev csign : StableSite → Bool := fun ℓ => decide (ℓ = sa)
+
+theorem sa_ne_sb : sa ≠ sb := by decide
+
+theorem cwire_ref {k p : Nat} {x : Term signature} (h : cwire.rayRef k p = some x) :
+    k = 0 ∧ ((p = 0 ∧ x = ray true sa X) ∨ (p = 1 ∧ x = ray false sb X)) := by
+  rcases k with _ | k
+  · have h0 : cwire.rayRef 0 p = if h : p < 2 then
+        some ((binaryStar (ray true sa X) (ray false sb X)).2 ⟨p, h⟩) else none := rfl
+    rw [h0] at h
+    rcases Nat.lt_or_ge p 2 with hp | hp
+    · rcases (show p = 0 ∨ p = 1 by omega) with rfl | rfl
+      · exact ⟨rfl, .inl ⟨rfl, (Option.some.inj h).symm⟩⟩
+      · exact ⟨rfl, .inr ⟨rfl, (Option.some.inj h).symm⟩⟩
+    · simp only [show ¬ p < 2 by omega, ↓reduceDIte] at h; cases h
+  · have h0 : cwire.rayRef (k + 1) p = none := rfl
+    rw [h0] at h; cases h
+
+theorem cwire_vside : VSide cwire csites csign := by
+  refine ⟨fun {k p x} h => ?_, fun {ℓ k p k' p' w w'} h h' => ?_⟩
+  · obtain ⟨-, (⟨-, rfl⟩ | ⟨-, rfl⟩)⟩ := cwire_ref h
+    · exact ⟨sa, X, .inl rfl, plainTerm_X, by simp [csign]⟩
+    · exact ⟨sb, X, .inr rfl, plainTerm_X, by simp [csign]⟩
+  · obtain ⟨rfl, hc⟩ := cwire_ref h
+    obtain ⟨rfl, hc'⟩ := cwire_ref h'
+    rcases hc with ⟨rfl, e⟩ | ⟨rfl, e⟩ <;> rcases hc' with ⟨rfl, e'⟩ | ⟨rfl, e'⟩
+    · rfl
+    · exact absurd ((ray_inj e).2.1.symm.trans (ray_inj e').2.1) sa_ne_sb
+    · exact absurd ((ray_inj e').2.1.symm.trans (ray_inj e).2.1) sa_ne_sb
+    · rfl
+
+theorem cends_ref {n p : Nat} {x : Term signature} (h : cends.rayRef n p = some x) :
+    (n = 0 ∧ p = 0 ∧ x = ray false sa (dot (idxTerm 0) X)) ∨
+      (n = 1 ∧ p = 0 ∧ x = ray true sb (dot (idxTerm 1) X)) := by
+  rcases gl_ref (V := one false sa (dot (idxTerm 0) X)) (T := one true sb (dot (idxTerm 1) X)) h
+    with ⟨e, h⟩ | ⟨e, h⟩
+  · obtain ⟨hk, rfl, rfl⟩ := unary_rayRef h
+    exact .inl ⟨by omega, rfl, rfl⟩
+  · obtain ⟨hk, rfl, rfl⟩ := unary_rayRef h
+    exact .inr ⟨by omega, rfl, rfl⟩
+
+theorem cends_pre : PreTest cends csites csign := by
+  refine ⟨fun n p x h => ?_, fun {ℓ k p k' p' t t'} h h' => ?_,
+    fun {ℓ k p k' p' t s} h h' => ?_⟩
+  · rcases cends_ref h with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩
+    · exact .inl ⟨_, _, _, .inl rfl, plainTerm_idxX 0, rfl⟩
+    · exact .inl ⟨_, _, _, .inr rfl, plainTerm_idxX 1, rfl⟩
+  · rcases cends_ref h with ⟨rfl, rfl, e⟩ | ⟨rfl, rfl, e⟩ <;>
+      rcases cends_ref h' with ⟨rfl, rfl, e'⟩ | ⟨rfl, rfl, e'⟩
+    · rfl
+    · exact absurd ((ray_inj e).2.1.symm.trans (ray_inj e').2.1) sa_ne_sb
+    · exact absurd ((ray_inj e').2.1.symm.trans (ray_inj e).2.1) sa_ne_sb
+    · rfl
+  · rcases cends_ref h with ⟨-, -, e⟩ | ⟨-, -, e⟩ <;>
+      rcases cends_ref h' with ⟨-, -, e'⟩ | ⟨-, -, e'⟩
+    · obtain ⟨hb, rfl, -⟩ := ray_inj e
+      obtain ⟨hb', -, -⟩ := ray_inj e'
+      exact absurd (hb.trans hb'.symm) (by cases csign sa <;> simp)
+    · exact absurd ((ray_inj e).2.1.symm.trans (ray_inj e').2.1) sa_ne_sb
+    · exact absurd ((ray_inj e').2.1.symm.trans (ray_inj e).2.1) sa_ne_sb
+    · obtain ⟨hb, rfl, -⟩ := ray_inj e
+      obtain ⟨hb', -, -⟩ := ray_inj e'
+      exact absurd (hb.trans hb'.symm) (by cases csign sb <;> simp)
+
+theorem cwired_partner : cwired.AtMostOnePartner selectStable := gl_partner cwire_vside cends_pre
+
+theorem cwired_oneVariable : cwired.OneVariable := by
+  intro i r
+  have h := r.rayRef_eq
+  rcases gl_ref h with ⟨-, h⟩ | ⟨-, h⟩
+  · obtain ⟨-, (⟨-, e⟩ | ⟨-, e⟩)⟩ := cwire_ref h <;> rw [e] <;> exact ray_oneVar oneVar_X
+  · rcases cends_ref h with ⟨-, -, e⟩ | ⟨-, -, e⟩ <;> rw [e]
+    · exact ray_oneVar (oneVar_idx 0)
+    · exact ray_oneVar (oneVar_idx 1)
+
+/-- **The path through the wire**: `[−a(0·X)]` (star `1`), the wire (star `0`), `[+b(1·X)]`
+(star `3`). -/
+def cpath : SourceStellar.LinkPath cwired selectStable where
+  len := 2
+  star := fun k => match k with | 0 => 1 | 1 => 0 | _ => 3
+  out := fun k => match k with | 0 => 0 | _ => 1
+  inn := fun _ => 0
+  outVal := fun k => match k with | 0 => ray false sa (dot (idxTerm 0) X) | _ => ray false sb X
+  inVal := fun k => match k with | 1 => ray true sa X | _ => ray true sb (dot (idxTerm 1) X)
+  out_ref := fun k hk => by rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl <;> rfl
+  in_ref := fun k hk => by rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl <;> rfl
+  dual := fun k hk => by
+    rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
+    · exact (dual_pn plainTerm_X (plainTerm_idxX 0) (unif_X _)).symm
+    · exact (dual_pn (plainTerm_idxX 1) plainTerm_X (unif_X _).symm).symm
+
+/-- **Jointly inconsistent**: the wire's variable would be `0·x` and `1·y`. -/
+theorem cpath_not_solvable : ¬ cpath.Solvable := by
+  rintro ⟨x, hx⟩
+  have e0 := payload_eq (plainTerm_idxX 0) plainTerm_X (hx 0 (by decide))
+  have e1 := payload_eq plainTerm_X (plainTerm_idxX 1) (hx 1 (by decide))
+  rw [subst_idx] at e0 e1
+  change dot (idxTerm 0) (x 0) = x 1 at e0
+  change x 1 = dot (idxTerm 1) (x 2) at e1
+  exact absurd (idxTerm_injective (dot_inj (e0.trans e1)).1) (by decide)
+
+/-- **With the wire, no class.** Both of the wire's rays have their one partner, and the path
+through it is jointly inconsistent (`LinkPath.no_class`). -/
+theorem cwired_noClass : cwired.NoClass selectStable := by
+  have l1 : cwired.Linked selectStable (2 * 0) (2 * 0 + 1) :=
+    gl_link cwire_vside cends_pre (k := 0) (p := 0) (k' := 0) (p' := 0) (ℓ := sa) rfl rfl
+      (unif_X _)
+  have l2 : cwired.Linked selectStable (2 * 0) (2 * 1 + 1) :=
+    gl_link cwire_vside cends_pre (k := 0) (p := 1) (k' := 1) (p' := 0) (ℓ := sb) rfl rfl
+      (unif_X _)
+  have hreach : ∀ o : cwired.Occurrence, cwired.LinkReach selectStable o.val (cpath.star 0) := by
+    intro o
+    change cwired.LinkReach selectStable o.val 1
+    rcases gl_occ o.property with ⟨e, h⟩ | ⟨e, h⟩
+    · have := one_star_occ _ h
+      rw [show o.val = 0 by omega]
+      exact .single l1
+    · rcases gl_occ (V := one false sa (dot (idxTerm 0) X))
+        (T := one true sb (dot (idxTerm 1) X)) h with ⟨e', h'⟩ | ⟨e', h'⟩
+      · have := one_star_occ _ h'
+        rw [show o.val = 1 by omega]
+        exact .refl
+      · have := one_star_occ _ h'
+        rw [show o.val = 3 by omega]
+        exact (RawConstellation.LinkReach.single l2.symm).tail l1
+  exact cpath.no_class cwired_oneVariable cwired_partner hreach cpath_not_solvable
+
+theorem cpad_ref {k p : Nat} {x : Term signature} (h : cpad.rayRef k p = some x) : x = X :=
+  (unary_rayRef h).2.2
+
+theorem noDual_cpad : cwired.NoLinkAcross cpad selectStable := fun r s => by
+  have e := cpad_ref s.rayRef_eq
+  rw [e]
+  exact ⟨not_dual_plain_right plainTerm_X, not_dual_plain_left plainTerm_X⟩
+
+theorem cpad_single : cpad.SingleClass selectStable := by
+  have hN : cpad.SupportBelow 1 := fun n hn => by have := one_star_occ _ hn; omega
+  refine ((noLinks_facts hN fun a b x y hx hy => ?_).2).mpr
+    ⟨⟨⟨0, rfl⟩⟩, fun o o' => by rw [one_star_occ _ o.property, one_star_occ _ o'.property]⟩
+  rw [cpad_ref hx]
+  exact not_dual_plain_left plainTerm_X
+
+/-- **Contracted, no link at all**: `[−b(0·X)]` and `[+b(1·X)]` do not unify. -/
+theorem ccontracted_pad_noLink (a b : Nat × Nat) (x y : Term signature)
+    (hx : (ccontracted.disjointUnion cpad).rayRef a.1 a.2 = some x)
+    (hy : (ccontracted.disjointUnion cpad).rayRef b.1 b.2 = some y) :
+    ¬ Dual selectStable x y := by
+  have cases : ∀ {n p : Nat} {z : Term signature},
+      (ccontracted.disjointUnion cpad).rayRef n p = some z →
+        z = ray false sb (dot (idxTerm 0) X) ∨ z = ray true sb (dot (idxTerm 1) X) ∨ z = X := by
+    intro n p z h
+    rcases gl_ref (V := ccontracted) (T := cpad) h with ⟨-, h⟩ | ⟨-, h⟩
+    · rcases gl_ref (V := one false sb (dot (idxTerm 0) X))
+        (T := one true sb (dot (idxTerm 1) X)) h with ⟨-, h⟩ | ⟨-, h⟩
+      · exact .inl (unary_rayRef h).2.2
+      · exact .inr (.inl (unary_rayRef h).2.2)
+    · exact .inr (.inr (cpad_ref h))
+  have nu : ¬ Unif (dot (idxTerm 0) X : Term signature) (dot (idxTerm 1) X) := fun ⟨α, β, e⟩ => by
+    rw [subst_idx, subst_idx] at e
+    exact absurd (idxTerm_injective (dot_inj e).1) (by decide)
+  intro hd
+  rcases cases hx with rfl | rfl | rfl <;> rcases cases hy with rfl | rfl | rfl
+  all_goals first
+    | exact not_dual_plain_left plainTerm_X hd
+    | exact not_dual_plain_right plainTerm_X hd
+    | exact absurd ((dual_ray_iff (plainTerm_idxX 0) (plainTerm_idxX 0)).mp hd).1 (by decide)
+    | exact absurd ((dual_ray_iff (plainTerm_idxX 1) (plainTerm_idxX 1)).mp hd).1 (by decide)
+    | exact nu ((dual_ray_iff (plainTerm_idxX 0) (plainTerm_idxX 1)).mp hd).2.2
+    | exact nu ((dual_ray_iff (plainTerm_idxX 1) (plainTerm_idxX 0)).mp hd).2.2.symm
+
+/-- **Part B needs the identification: a counterexample.** A wire `[+a(X), −b(X)]` both of whose
+rays have exactly one partner (`cwired_partner`; neither end is free), between `[−a(0·X)]` and
+`[+b(1·X)]`, beside a padding star: the union has exactly one class (the padding star; the path
+through the wire is jointly inconsistent), but with the wire contracted (its `a`-partner moved to
+`b`) it does not, having three. So contraction does not keep the correct saturated classes
+unless the wire's two partners, identified, are dual; in the identity setting they are
+(`right_links`). -/
+theorem contraction_needs_identification :
+    cwired.AtMostOnePartner selectStable ∧
+      cwired.Linked selectStable 0 1 ∧ cwired.Linked selectStable 0 3 ∧
+      (cwired.disjointUnion cpad).SingleClass selectStable ∧
+      ¬ (ccontracted.disjointUnion cpad).SingleClass selectStable := by
+  refine ⟨cwired_partner,
+    gl_link cwire_vside cends_pre (k := 0) (p := 0) (k' := 0) (p' := 0) (ℓ := sa) rfl rfl
+      (unif_X _),
+    gl_link cwire_vside cends_pre (k := 0) (p := 1) (k' := 1) (p' := 0) (ℓ := sb) rfl rfl
+      (unif_X _),
+    (singleClass_disjointUnion_iff noDual_cpad).mpr (.inr ⟨cwired_noClass, cpad_single⟩), ?_⟩
+  have hN : (ccontracted.disjointUnion cpad).SupportBelow 3 := fun n hn => by
+    rcases gl_occ (V := ccontracted) (T := cpad) hn with ⟨e, h⟩ | ⟨e, h⟩
+    · rcases gl_occ (V := one false sb (dot (idxTerm 0) X))
+        (T := one true sb (dot (idxTerm 1) X)) h with ⟨e', h'⟩ | ⟨e', h'⟩
+      · have := one_star_occ _ h'; omega
+      · have := one_star_occ _ h'; omega
+    · have := one_star_occ _ h; omega
+  intro hsc
+  obtain ⟨-, h⟩ := ((noLinks_facts hN ccontracted_pad_noLink).2).mp hsc
+  have := h ⟨0, rfl⟩ ⟨1, rfl⟩
+  simp at this
+
+end Counterexample
+
 end TranscendentalSyntax.MLL.ProbeV0Contraction
