@@ -48,15 +48,28 @@ path may still have no joint solution (*jointly inconsistent*).
   (`RawConstellation.AtMostOnePartner.dependencyAcyclic_of_singleClass_of_linksSolvedBySubstitutions`).
   All go through the `…_of_diagramsCorrect` forms. The negative lemma still asks for one variable
   per ray: it reads a diagram's solution at the variable `0`.
-- **Acyclicity from a grading** (`DependencyAcyclic.of_grading`): with at most one partner, a
-  grading of the stars that every link changes by one, with the links of each star towards higher
-  grades leaving from one position and likewise towards lower grades, rules out cycles.
+- **Acyclicity from a rank** (`DependencyAcyclic.of_rank`): with at most one partner, a rank of
+  the stars that every link changes by one, with the links of each star towards lower ranks
+  leaving from one position (one parent position), rules out cycles. Stars may branch towards
+  higher ranks, so the links of a rooted tree ranked by depth qualify. The grading criterion
+  (`DependencyAcyclic.of_grading`), which also asks one position towards higher grades, is the
+  case of paths and follows from it. With one substitution per star solving the links and a root
+  reaching every star, a ranked tree is exactly one class (`singleClass_of_solvedRankedTree`, a
+  corollary of `singleClass_of_solvedTreeBySubstitutions`).
+- **Reach and local solutions.** A set of stars closed under links contains every star its members
+  reach (`RawConstellation.LinkReach.of_linkClosed`). Conversely to `diagramsCorrect`, a correct
+  saturated diagram gives, at **one of its vertices** over a star reached from every star, one
+  substitution solving each link of that star against some substitution of the partner
+  (`RayInjectiveCorrectSaturatedDiagram.exists_vertexSubstitution_solving_links`). It is local to
+  that vertex: a diagram may have several vertices over one star, instantiated differently, and
+  the lemma does not give a family solving the links, one substitution per star.
 
 Scope: general facts about the correct saturated diagrams of the library's ray-injective execution,
 counting classes, for any signature and selection; no MGU hypothesis. They are not tied to any MLL
 semantics or universe of behaviours. They arose in the C3 (V0) experiment of #58, where they are
 the class interface for links that unify without being renamings; the star-scoped forms and the
-grading criterion arose in its objective-universe experiment. New implementation mathematics:
+grading criterion arose in its objective-universe experiment, and the rank criterion, the closure
+under reach and the local solutions in its tree experiment. New implementation mathematics:
 the sources do not state them.
 -/
 
@@ -320,62 +333,180 @@ theorem RawConstellation.LinkedRefs.symm {a b : Nat × Nat} (h : Φ.LinkedRefs B
     Φ.LinkedRefs B b a :=
   let ⟨v, w, hv, hw, hd⟩ := h; ⟨w, v, hw, hv, hd.symm⟩
 
-/-- **Acyclicity from a grading.** Let every ray have at most one partner, and `ρ` grade the stars
-so that every link joins stars whose grades differ by one (`hstep`), and the links of a star
-towards higher grades leave from one position (`hup`), as do those towards lower grades
-(`hdown`). Then the dependency graph is acyclic: a non-backtracking walk keeps going up, or keeps
-going down. Stars may have any number of rays, and unlinked ones are unconstrained. -/
-theorem DependencyAcyclic.of_grading (hone : Φ.AtMostOnePartner B) (ρ : Nat → Nat)
+/-- A link from the star `i` to a star of lower rank `ρ`. -/
+private def RankDownStep (ρ : Nat → Nat) (Φ : RawConstellation σ) (B : Bool → Nat → Prop)
+    (i j : Nat) : Prop :=
+  ∃ p q, Φ.LinkedRefs B (i, p) (j, q) ∧ ρ j < ρ i
+
+/-- Reaching a star by links towards lower ranks: an ancestor of the star, or the star itself. -/
+private inductive RankDescent (ρ : Nat → Nat) (Φ : RawConstellation σ) (B : Bool → Nat → Prop) :
+    Nat → Nat → Prop
+  | refl (i : Nat) : RankDescent ρ Φ B i i
+  | step {i j k : Nat} : RankDownStep ρ Φ B i j → RankDescent ρ Φ B j k → RankDescent ρ Φ B i k
+
+private theorem RankDescent.le {ρ : Nat → Nat} {i j : Nat} (h : RankDescent ρ Φ B i j) :
+    ρ j ≤ ρ i := by
+  induction h with
+  | refl => exact Nat.le_refl _
+  | step hs _ ih => obtain ⟨-, -, -, hl⟩ := hs; omega
+
+private theorem RankDescent.snoc {ρ : Nat → Nat} {i j k : Nat} (h : RankDescent ρ Φ B i j)
+    (hs : RankDownStep ρ Φ B j k) : RankDescent ρ Φ B i k := by
+  induction h with
+  | refl => exact .step hs (.refl _)
+  | step h1 _ ih => exact .step h1 (ih hs)
+
+/-- **Acyclicity from a rank: a tree criterion that allows branching.** Let every ray have at most
+one partner, and `ρ` rank the stars so that every link joins stars whose ranks differ by one
+(`hstep`), and the links of a star towards lower ranks leave from one position (`hdown`): each star
+has at most one *parent* position. Then the dependency graph is acyclic. Nothing bounds the links
+towards higher ranks, so a star may have any number of children: the links of a rooted tree, ranked
+by depth, satisfy both hypotheses. `DependencyAcyclic.of_grading`, which also asks the upward links
+of a star to leave from one position, is the case of paths, and follows from this one.
+
+The proof: parents are unique, so a star has at most one ancestor at each rank. A non-backtracking
+walk that goes up keeps going up, since turning down would retrace the parent link. A walk that
+starts by going down never returns to an ancestor of its start, or to its start: re-entering one
+would again retrace a parent link.
+
+A general fact about the dependency graph, for any signature and selection; with
+`singleClass_of_solvedRankedTree` it gives one correct saturated class of the library's
+ray-injective execution. It arose in #58's C3 (V0) experiment, and is not tied to any MLL
+semantics. -/
+theorem DependencyAcyclic.of_rank (hone : Φ.AtMostOnePartner B) (ρ : Nat → Nat)
     (hstep : ∀ i p j q, Φ.LinkedRefs B (i, p) (j, q) → ρ j = ρ i + 1 ∨ ρ i = ρ j + 1)
-    (hup : ∀ i p q j p' k q', Φ.LinkedRefs B (i, p) (j, p') →
-      Φ.LinkedRefs B (i, q) (k, q') → ρ i < ρ j → ρ i < ρ k → p = q)
     (hdown : ∀ i p q j p' k q', Φ.LinkedRefs B (i, p) (j, p') →
       Φ.LinkedRefs B (i, q) (k, q') → ρ j < ρ i → ρ k < ρ i → p = q) :
     DependencyAcyclic Φ B := by
   have huniq := RawConstellation.atMostOnePartner_iff_linked.mp hone
   have dart : ∀ t : DependencyDart Φ B,
       Φ.LinkedRefs B (t.tail, t.tailPosition) (t.head, t.headPosition) := fun t => t.linkedRefs
-  have key : ∀ t l : DependencyDart Φ B, DependencyWalk t l →
-      (ρ t.tail < ρ t.head → ρ t.tail < ρ l.head ∧ ρ l.tail < ρ l.head) ∧
-      (ρ t.head < ρ t.tail → ρ l.head < ρ t.tail ∧ ρ l.head < ρ l.tail) := by
+  -- the parent is unique
+  have dfun : ∀ {i j j'}, RankDownStep ρ Φ B i j → RankDownStep ρ Φ B i j' → j = j' := by
+    rintro i j j' ⟨p, q, h, hl⟩ ⟨p', q', h', hl'⟩
+    have e := hdown _ _ _ _ _ _ _ h h' hl hl'
+    subst e
+    exact congrArg Prod.fst (huniq _ _ _ h h')
+  -- the ancestor at a given rank is unique
+  have anc : ∀ {i j j'}, RankDescent ρ Φ B i j → RankDescent ρ Φ B i j' → ρ j = ρ j' →
+      j = j' := by
+    intro i j j' h
+    induction h generalizing j' with
+    | refl i =>
+        intro h' hr
+        cases h' with
+        | refl => rfl
+        | step hs rest => obtain ⟨-, -, -, hl⟩ := hs; have := rest.le; omega
+    | step hs rest ih =>
+        intro h' hr
+        cases h' with
+        | refl => obtain ⟨-, -, -, hl⟩ := hs; have := rest.le; omega
+        | step hs' rest' =>
+            obtain rfl := dfun hs hs'
+            exact ih rest' hr
+  have dir : ∀ t : DependencyDart Φ B, ρ t.tail < ρ t.head ∨ ρ t.head < ρ t.tail := fun t => by
+    rcases hstep _ _ _ _ (dart t) with h | h <;> omega
+  have upStep : ∀ t : DependencyDart Φ B, ρ t.tail < ρ t.head →
+      RankDownStep ρ Φ B t.head t.tail :=
+    fun t h => ⟨_, _, (dart t).symm, h⟩
+  have downStep : ∀ t : DependencyDart Φ B, ρ t.head < ρ t.tail →
+      RankDownStep ρ Φ B t.tail t.head :=
+    fun t h => ⟨_, _, dart t, h⟩
+  -- after going up, the next traversal goes up
+  have noturn : ∀ t u : DependencyDart Φ B, u.tail = t.head → ¬ t.Reverses u →
+      ρ t.tail < ρ t.head → ρ u.tail < ρ u.head := by
+    intro t u chain fwd hup
+    rcases dir u with h | h
+    · exact h
+    exfalso
+    have lt := dart t
+    have lu := dart u
+    rw [chain] at lu h
+    have hp := hdown _ _ _ _ _ _ _ lu lt.symm h hup
+    rw [hp] at lu
+    have e := huniq _ _ _ lu lt.symm
+    simp only [Prod.mk.injEq] at e
+    exact fwd ⟨chain, hp, e.1, e.2⟩
+  have upwalk : ∀ t l : DependencyDart Φ B, DependencyWalk t l → ρ t.tail < ρ t.head →
+      RankDescent ρ Φ B l.head t.head ∧ ρ l.tail < ρ l.head := by
     intro t l w
     induction w with
-    | single t => exact ⟨fun h => ⟨h, h⟩, fun h => ⟨h, h⟩⟩
+    | single t => exact fun h => ⟨.refl _, h⟩
     | @cons t u l chain forward rest ih =>
-        have lt := dart t
-        have lu := dart u
-        rw [chain] at lu
-        have back : ∀ (hp : u.tailPosition = t.headPosition), False := fun hp => by
+        intro h
+        have hu := noturn t u chain forward h
+        obtain ⟨hr, hl⟩ := ih hu
+        refine ⟨hr.snoc ?_, hl⟩
+        rw [← chain]
+        exact upStep u hu
+  have main : ∀ t l : DependencyDart Φ B, DependencyWalk t l → ρ t.head < ρ t.tail →
+      ¬ RankDescent ρ Φ B l.head t.tail := by
+    intro t l w
+    induction w with
+    | single t => intro h hr; have := hr.le; omega
+    | @cons t u l chain forward rest ih =>
+        intro h hr
+        rcases dir u with hu | hu
+        · obtain ⟨hr', -⟩ := upwalk u l rest hu
+          have e1 := hstep _ _ _ _ (dart u)
+          have e2 := hstep _ _ _ _ (dart t)
+          rw [chain] at e1 hu
+          have hs : u.head = t.tail := anc hr' hr (by omega)
+          have lt := dart t
+          have lu := dart u
+          rw [chain, hs] at lu
+          have hp := hdown _ _ _ _ _ _ _ lu.symm lt (by rw [hs] at hu; omega) h
           rw [hp] at lu
-          have e := huniq _ _ _ lu lt.symm
+          have e := huniq _ _ _ lt lu.symm
           simp only [Prod.mk.injEq] at e
-          exact forward ⟨chain, hp, e.1, e.2⟩
-        have hs := hstep _ _ _ _ lu
-        constructor
-        · intro hup'
-          have hu : ρ u.tail < ρ u.head := by
-            rcases hs with h | h
-            · rw [chain]; omega
-            · exact absurd (hdown _ _ _ _ _ _ _ lu lt.symm (by omega) hup') back
-          have := ih.1 hu
-          rw [chain] at hu this
-          omega
-        · intro hdn
-          have hu : ρ u.head < ρ u.tail := by
-            rcases hs with h | h
-            · exact absurd (hup _ _ _ _ _ _ _ lu lt.symm (by omega) hdn) back
-            · rw [chain]; omega
-          have := ih.2 hu
-          rw [chain] at hu this
-          omega
+          exact forward ⟨chain, e.2.symm, hs, hp⟩
+        · exact ih hu (by rw [chain]; exact hr.snoc (downStep t h))
   intro t l w hcl
-  rcases hstep _ _ _ _ (dart t) with h | h
-  · have := (key t l w).1 (by omega)
+  rcases dir t with h | h
+  · obtain ⟨hr, -⟩ := upwalk t l w h
+    have := hr.le
     rw [hcl] at this
     omega
-  · have := (key t l w).2 (by omega)
-    rw [hcl] at this
-    omega
+  · exact main t l w h (hcl ▸ .refl _)
+
+/-- **Acyclicity from a grading.** Let every ray have at most one partner, and `ρ` grade the stars
+so that every link joins stars whose grades differ by one (`hstep`), and the links of a star
+towards higher grades leave from one position (`_hup`), as do those towards lower grades
+(`hdown`). Then the dependency graph is acyclic: a non-backtracking walk keeps going up, or keeps
+going down. Stars may have any number of rays, and unlinked ones are unconstrained.
+
+This is the case of paths of `DependencyAcyclic.of_rank`, which does not need `_hup`: one parent
+position per star already rules out cycles, and stars may branch towards higher grades. The
+statement is kept as it was in #360. -/
+theorem DependencyAcyclic.of_grading (hone : Φ.AtMostOnePartner B) (ρ : Nat → Nat)
+    (hstep : ∀ i p j q, Φ.LinkedRefs B (i, p) (j, q) → ρ j = ρ i + 1 ∨ ρ i = ρ j + 1)
+    (_hup : ∀ i p q j p' k q', Φ.LinkedRefs B (i, p) (j, p') →
+      Φ.LinkedRefs B (i, q) (k, q') → ρ i < ρ j → ρ i < ρ k → p = q)
+    (hdown : ∀ i p q j p' k q', Φ.LinkedRefs B (i, p) (j, p') →
+      Φ.LinkedRefs B (i, q) (k, q') → ρ j < ρ i → ρ k < ρ i → p = q) :
+    DependencyAcyclic Φ B :=
+  DependencyAcyclic.of_rank hone ρ hstep hdown
+
+/-- **A solved ranked tree is exactly one class**: `singleClass_of_solvedTreeBySubstitutions` with
+its acyclicity from a rank (`DependencyAcyclic.of_rank`) and its connectivity from one root star
+`o` that reaches every star. Under bounded support, at most one partner per ray, a rank that every
+link changes by one with at most one linked position per star towards lower ranks (stars may
+branch towards higher ranks), and a family `κ` of star substitutions solving every link, `Φ` has
+exactly one correct saturated class of the library's ray-injective execution, counting classes.
+
+A corollary, with no proof of its own: the family `κ` is still a hypothesis, the compatibility
+across branches that one substitution per star serves all of that star's links; a tree with links
+that are each unifiable need not have one (`MatchingExamples.mismatch_no_diagram`). It arose in
+#58's C3 (V0) experiment, and is not tied to any MLL semantics. -/
+theorem singleClass_of_solvedRankedTree {N : Nat} (hN : Φ.SupportBelow N)
+    (hone : Φ.AtMostOnePartner B) (ρ : Nat → Nat)
+    (hstep : ∀ i p j q, Φ.LinkedRefs B (i, p) (j, q) → ρ j = ρ i + 1 ∨ ρ i = ρ j + 1)
+    (hdown : ∀ i p q j p' k q', Φ.LinkedRefs B (i, p) (j, p') →
+      Φ.LinkedRefs B (i, q) (k, q') → ρ j < ρ i → ρ k < ρ i → p = q)
+    {o : Nat} (ho : (Φ o).isSome) (hroot : ∀ o' : Φ.Occurrence, Φ.LinkReach B o o'.val)
+    {κ : Nat → Nat → Term σ} (hκ : Φ.LinksSolvedBySubstitutions B κ) : Φ.SingleClass B :=
+  singleClass_of_solvedTreeBySubstitutions hN hone (DependencyAcyclic.of_rank hone ρ hstep hdown)
+    ⟨⟨o, ho⟩⟩ (fun a b => (hroot a).symm.trans (hroot b)) hκ
 
 end Grading
 
@@ -512,6 +643,59 @@ theorem PresentedDiagram.exists_vertex_of_reach (hone : Φ.AtMostOnePartner B)
         rw [hv]; exact r.rayRef_eq
       obtain ⟨w', hw', -⟩ := PresentedDiagram.step_of_link hone δ hθ hsat hx s.rayRef_eq hd
       exact ⟨w', hw'⟩
+
+/-- **A set of stars closed under links contains every star its members reach**: if `S` passes
+along every pair of linked references, from the star of the first to the star of the second, and
+holds at `o`, it holds at every star that `o` reaches. General, for any signature and selection;
+it arose in #58's C3 (V0) experiment, and is not tied to any MLL semantics. -/
+theorem RawConstellation.LinkReach.of_linkClosed (S : Nat → Prop)
+    (hS : ∀ a b, Φ.LinkedRefs B a b → S a.1 → S b.1) {o o' : Nat} (h : Φ.LinkReach B o o')
+    (ho : S o) : S o' := by
+  induction h with
+  | refl => exact ho
+  | tail _ hl ih =>
+      obtain ⟨r, s, hd⟩ := hl
+      exact hS (_, r.index.val) (_, s.index.val) ⟨_, _, r.rayRef_eq, s.rayRef_eq, hd⟩ ih
+
+/-- **A correct saturated diagram solves the links of a star at one of its vertices.** Let every
+ray have at most one partner and every star reach `o`. Then a correct saturated ray-injective
+diagram `D` has a vertex `w` over `o` (`PresentedDiagram.exists_vertex_of_reach`); its solution at
+`w`, scopes forgotten, is a substitution `α` such that, for every link of `o`, from a ray `x` of
+`o` to a ray `y` of a star `j`, some substitution `β` gives `x` under `α` and `y` under `β` one
+term (`PresentedDiagram.step_of_link`: `β` is the solution at the vertex over `j` that the edge
+at `x` reaches). Several variables per ray are allowed, and `α` keeps the sharing of variables
+between the rays of `o`: it is one substitution for all of them. This is the converse direction
+of `RawConstellation.LinksSolvedBySubstitutions.diagramsCorrect`, at one star.
+
+**Scope: local to one vertex of one diagram.** A correct saturated diagram may contain several
+vertices over the same star, with different instantiations, and `α` is read at one of them. The
+`β` of different links are read at the partners' vertices, chosen link by link: the statement does
+not say that they agree with each other, with the `α` the lemma gives at the star `j`, or with
+the solution at another vertex over `o`. So putting this lemma's `α` at each star does **not**
+give a family solving the links (`RawConstellation.LinksSolvedBySubstitutions`), one substitution
+per star occurrence; that would need a further argument, for instance one vertex per star, which
+cycles and other non-tree structures need not allow.
+
+A general fact about the correct saturated diagrams of the library's ray-injective execution, for
+any signature and selection, with no MGU hypothesis. It arose in #58's C3 (V0) experiment, and is
+not tied to any MLL semantics. -/
+theorem RayInjectiveCorrectSaturatedDiagram.exists_vertexSubstitution_solving_links
+    (hone : Φ.AtMostOnePartner B) (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B)
+    {o : Nat} (hreach : ∀ o' : Φ.Occurrence, Φ.LinkReach B o'.val o) :
+    ∃ α : Nat → Term σ, ∀ p x j q y, Φ.rayRef o p = some x → Φ.rayRef j q = some y →
+      Dual B x y → ∃ β : Nat → Term σ,
+        Term.subst α (Term.underlying x) = Term.subst β (Term.underlying y) := by
+  obtain ⟨θ, hθ⟩ := D.onRaw_correct
+  have hsat := (rayInjectiveSaturated_iff_not_linkable _ D.onRaw_rayInjective).mp
+    D.onRaw_saturated
+  let δ := D.onRaw
+  let v₀ : Fin δ.presentation.graph.vertexCount := ⟨0, δ.connected.1⟩
+  have hocc : (Φ (δ.presentation.map.vertex v₀)).isSome := δ.presentation.map.vertexDefined v₀
+  obtain ⟨w, hw⟩ := PresentedDiagram.exists_vertex_of_reach hone δ hθ hsat rfl (hreach ⟨_, hocc⟩)
+  refine ⟨fun z => ScopedTerm.forget (θ w z), fun p x j q y hx hy hd => ?_⟩
+  rw [← hw] at hx
+  obtain ⟨w', -, e⟩ := PresentedDiagram.step_of_link hone δ hθ hsat hx hy hd
+  exact ⟨_, e⟩
 
 end Steps
 

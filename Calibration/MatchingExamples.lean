@@ -46,16 +46,27 @@ Calibrations of `ExecutionMatching` (#135, T5).
   (`twoVariables_dependencyAcyclic`), and the constellation is exactly one class
   (`twoVariables_singleClass`, by `ExecutionLinkPaths`' star-scoped positive lemma). Counting
   classes, with no MGU hypothesis.
+- **A branching tree,** `ΦB`: the root `[−c(p(X)), −c(q(X)), −c(r(X))]` with children
+  `[+c(p(g(X))), −c(s(X)), a(X)]`, `[+c(q(g(X))), a(X), b(X)]` and `[+c(r(g(X))), a(X), b(X)]`, and
+  the first child's child `[+c(s(g(X))), a(X), b(X)]`. The depth changes by one along every link,
+  and each star has one parent position, so the dependency graph is acyclic by
+  `DependencyAcyclic.of_rank` (`branching_dependencyAcyclic`). No grading meets the hypotheses of
+  `DependencyAcyclic.of_grading`, since the root links from three positions
+  (`branching_not_grading`), and #207's leaf criterion does not apply either
+  (`branching_not_atMostOneSelected`). One substitution per star solves the links across the
+  branches (`branching_linksSolvedBySubstitutions`), and the constellation is exactly one class
+  (`branching_singleClass`, by `singleClass_of_solvedRankedTree`). Counting classes, with no MGU
+  hypothesis. Other acyclicity criteria of the library are not examined here.
 
 Scope: the ray-injective reconstruction of ES2022's execution. The entry calculations are under
 `hMGU`; the class-counting results (`mismatch_no_diagram`, `mismatch_no_class`, the `TwoVariables`
-section) do not need it.
+and `Branching` sections) do not need it.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.MatchingExamples
 
 /-- Unary symbols: the colour `c` (`0`), and the plain `f` (`1`), `d` (`2`), `e` (`3`),
-`g` (`4`), `p` (`5`), `q` (`6`), `a` (`7`) and `b` (`8`). -/
+`g` (`4`), `p` (`5`), `q` (`6`), `a` (`7`), `b` (`8`), `r` (`9`) and `s` (`10`). -/
 def σ : Signature where
   arity := fun _ => 1
   colourable := fun f => f = 0
@@ -1148,5 +1159,260 @@ theorem twoVariables_singleClass : (ΦY g₁ g₂).SingleClass Sel :=
     twoVariables_linksSolvedBySubstitutions
 
 end TwoVariables
+
+/-! ## A branching tree
+
+A root with three children, one of which has a child of its own. Every link changes the depth by
+one and each star has one parent position, so `DependencyAcyclic.of_rank` applies; the root has
+three linked positions, so no grading meets the hypotheses of `DependencyAcyclic.of_grading`. -/
+
+section Branching
+
+/-- `N` stars of three rays each: `ray i 0`, `ray i 1` and `ray i 2` at the star `i`. -/
+def triples (N : Nat) (ray : Nat → Nat → Term σ) : RawConstellation σ :=
+  fun i => if i < N then some ⟨3, fun j => ray i j.val⟩ else none
+
+section Triples
+
+variable {N : Nat} {ray : Nat → Nat → Term σ}
+
+theorem triples_of_lt {i : Nat} (hi : i < N) :
+    triples N ray i = some ⟨3, fun j => ray i j.val⟩ := by
+  simp [triples, hi]
+
+/-- The ray at a star and a position. -/
+def canon3 (N : Nat) (ray : Nat → Nat → Term σ) (i n : Nat) (hi : i < N) (hn : n < 3) :
+    IndexedRay (triples N ray) i :=
+  { count := 3, star := fun j => ray i j.val, found := triples_of_lt hi, index := ⟨n, hn⟩ }
+
+/-- **Every ray is at a star below `N` and a position below 3.** -/
+theorem ray_cases3 {i : Nat} (r : IndexedRay (triples N ray) i) :
+    i < N ∧ r.index.val < 3 ∧ r.value = ray i r.index.val := by
+  have hi : i < N := by
+    by_cases h : i < N
+    · exact h
+    · have hf := r.found
+      simp [triples, h] at hf
+  have hc : r.count = 3 :=
+    congrArg Sigma.fst (Option.some.inj (r.found.symm.trans (triples_of_lt hi)))
+  have hb : r.index.val < 3 := by omega
+  exact ⟨hi, hb, IndexedRay.value_eq_of_position r (canon3 N ray i r.index.val hi hb) rfl⟩
+
+/-- **Bounded support**: the stars are below `N`. -/
+theorem triples_supportBelow : (triples N ray).SupportBelow N := by
+  intro i hi
+  by_cases h : i < N
+  · exact h
+  · simp [triples, h] at hi
+
+end Triples
+
+/-- The rays, by star and position, with `g` (`4`), `p` (`5`), `q` (`6`), `r` (`9`) and `s`
+(`10`) under the colour: the root `[−c(p(X)), −c(q(X)), −c(r(X))]`, its children
+`[+c(p(g(X))), −c(s(X)), a(X)]`, `[+c(q(g(X))), a(X), b(X)]` and `[+c(r(g(X))), a(X), b(X)]`, and
+the first child's child `[+c(s(g(X))), a(X), b(X)]`. -/
+def rayB : Nat → Nat → Term σ
+  | 0, 0 => col false (sym 5 X)
+  | 0, 1 => col false (sym 6 X)
+  | 0, _ => col false (sym 9 X)
+  | 1, 0 => col true (sym 5 (sym 4 X))
+  | 1, 1 => col false (sym 10 X)
+  | 2, 0 => col true (sym 6 (sym 4 X))
+  | 3, 0 => col true (sym 9 (sym 4 X))
+  | _, 0 => col true (sym 10 (sym 4 X))
+  | _, 1 => sym 7 X
+  | _, _ => sym 8 X
+
+/-- The branching tree `ΦB`, of five stars. -/
+abbrev ΦB : RawConstellation σ := triples 5 rayB
+
+/-- The four links, each from the parent's negative ray to the child's positive ray at position
+`0`, in either orientation. -/
+def LinkKindB (i n j m : Nat) : Prop :=
+  (i = 0 ∧ n = 0 ∧ j = 1 ∧ m = 0) ∨ (i = 1 ∧ n = 0 ∧ j = 0 ∧ m = 0) ∨
+    (i = 0 ∧ n = 1 ∧ j = 2 ∧ m = 0) ∨ (i = 2 ∧ n = 0 ∧ j = 0 ∧ m = 1) ∨
+    (i = 0 ∧ n = 2 ∧ j = 3 ∧ m = 0) ∨ (i = 3 ∧ n = 0 ∧ j = 0 ∧ m = 2) ∨
+    (i = 1 ∧ n = 1 ∧ j = 4 ∧ m = 0) ∨ (i = 4 ∧ n = 0 ∧ j = 1 ∧ m = 1)
+
+/-- `−c(f(X))` and `+c(f(g(X)))` are dual, by putting `g(X)` for the first `X`. -/
+theorem dualB (f : Nat) : Dual Sel (col false (sym f X)) (col true (sym f (sym 4 X))) :=
+  ⟨Or.inl rfl, Or.inl rfl, fun x => if x = 0 then sym 4 X else X, rfl⟩
+
+/-- **Two rays are dual for `{±c}` exactly when they form one of the four links.** -/
+theorem dual_iff_linkKindB {i n j m : Nat} (hl : i < 5 ∧ n < 3) (hr : j < 5 ∧ m < 3) :
+    Dual Sel (rayB i n) (rayB j m) ↔ LinkKindB i n j m := by
+  obtain ⟨hi, hn⟩ := hl
+  obtain ⟨hj, hm⟩ := hr
+  have hi' : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
+  have hn' : n = 0 ∨ n = 1 ∨ n = 2 := by omega
+  have hj' : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 := by omega
+  have hm' : m = 0 ∨ m = 1 ∨ m = 2 := by omega
+  rcases hi' with rfl | rfl | rfl | rfl | rfl <;> rcases hn' with rfl | rfl | rfl <;>
+    rcases hj' with rfl | rfl | rfl | rfl | rfl <;> rcases hm' with rfl | rfl | rfl
+  all_goals first
+    | exact ⟨fun _ => by unfold LinkKindB; decide, fun _ => dualB _⟩
+    | exact ⟨fun _ => by unfold LinkKindB; decide, fun _ => (dualB _).symm⟩
+    | exact ⟨fun h => absurd (dual_polarity h) (by decide),
+        fun h => absurd h (by unfold LinkKindB; decide)⟩
+    | exact ⟨fun h => absurd (dual_symbol h) (by decide),
+        fun h => absurd h (by unfold LinkKindB; decide)⟩
+    | exact ⟨fun h => absurd h.1 (not_selected_sym _),
+        fun h => absurd h (by unfold LinkKindB; decide)⟩
+    | exact ⟨fun h => absurd h.2.1 (not_selected_sym _),
+        fun h => absurd h (by unfold LinkKindB; decide)⟩
+
+/-- Linked references of `ΦB` form a link. -/
+theorem linkKindB_of_linkedRefs {i p j q : Nat} (h : ΦB.LinkedRefs Sel (i, p) (j, q)) :
+    LinkKindB i p j q := by
+  obtain ⟨v, w, hv, hw, hd⟩ := h
+  obtain ⟨r, hr, rfl⟩ := RawConstellation.exists_ray_of_rayRef hv
+  obtain ⟨s, hs, rfl⟩ := RawConstellation.exists_ray_of_rayRef hw
+  obtain ⟨hi, hn, hrv⟩ := ray_cases3 r
+  obtain ⟨hj, hm, hsv⟩ := ray_cases3 s
+  rw [hrv, hsv] at hd
+  have k := (dual_iff_linkKindB ⟨hi, hn⟩ ⟨hj, hm⟩).mp hd
+  rw [hr, hs] at k
+  exact k
+
+/-- The link from the root's ray at position `n` to the child `j`'s ray at position `m`. -/
+theorem branching_linkedRefs {i n j m : Nat} (hi : i < 5) (hn : n < 3) (hj : j < 5) (hm : m < 3)
+    (hk : LinkKindB i n j m) : ΦB.LinkedRefs Sel (i, n) (j, m) :=
+  ⟨_, _, (canon3 5 rayB i n hi hn).rayRef_eq, (canon3 5 rayB j m hj hm).rayRef_eq,
+    (dual_iff_linkKindB ⟨hi, hn⟩ ⟨hj, hm⟩).mpr hk⟩
+
+/-- **Every ray has at most one partner.** -/
+theorem branching_atMostOnePartner : ΦB.AtMostOnePartner Sel :=
+  RawConstellation.atMostOnePartner_iff_linked.mpr fun a b c hb hc => by
+    have kb := linkKindB_of_linkedRefs hb
+    have kc := linkKindB_of_linkedRefs hc
+    unfold LinkKindB at kb kc
+    exact Prod.ext (by omega) (by omega)
+
+/-- The depth of a star: `0` for the root, `2` for the first child's child, `1` otherwise. -/
+def depthB (i : Nat) : Nat := if i = 0 then 0 else if i = 4 then 2 else 1
+
+/-- **Every link changes the depth by one.** -/
+theorem branching_step {i p j q : Nat} (h : ΦB.LinkedRefs Sel (i, p) (j, q)) :
+    depthB j = depthB i + 1 ∨ depthB i = depthB j + 1 := by
+  have k := linkKindB_of_linkedRefs h
+  unfold LinkKindB at k
+  rcases k with ⟨rfl, -, rfl, -⟩ | ⟨rfl, -, rfl, -⟩ | ⟨rfl, -, rfl, -⟩ | ⟨rfl, -, rfl, -⟩ |
+    ⟨rfl, -, rfl, -⟩ | ⟨rfl, -, rfl, -⟩ | ⟨rfl, -, rfl, -⟩ | ⟨rfl, -, rfl, -⟩ <;> decide
+
+/-- **Each star has at most one linked position towards lower depths**, its parent position. -/
+theorem branching_down {i p q j p' k q' : Nat} (h : ΦB.LinkedRefs Sel (i, p) (j, p'))
+    (h' : ΦB.LinkedRefs Sel (i, q) (k, q')) (hj : depthB j < depthB i)
+    (hk : depthB k < depthB i) : p = q := by
+  have k₁ := linkKindB_of_linkedRefs h
+  have k₂ := linkKindB_of_linkedRefs h'
+  unfold LinkKindB at k₁ k₂
+  rcases k₁ with ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ |
+    ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ | ⟨rfl, rfl, rfl, -⟩ |
+    ⟨rfl, rfl, rfl, -⟩ <;>
+  first
+    | exact absurd hj (by decide)
+    | (rcases k₂ with ⟨h₁, h₂, h₃, -⟩ | ⟨h₁, h₂, h₃, -⟩ | ⟨h₁, h₂, h₃, -⟩ | ⟨h₁, h₂, h₃, -⟩ |
+          ⟨h₁, h₂, h₃, -⟩ | ⟨h₁, h₂, h₃, -⟩ | ⟨h₁, h₂, h₃, -⟩ | ⟨h₁, h₂, h₃, -⟩ <;>
+        first
+          | omega
+          | (subst h₃; exact absurd hk (by decide)))
+
+/-- **The dependency graph is acyclic**, by the depth (`DependencyAcyclic.of_rank`). -/
+theorem branching_dependencyAcyclic : DependencyAcyclic ΦB Sel :=
+  DependencyAcyclic.of_rank branching_atMostOnePartner depthB (fun _ _ _ _ h => branching_step h)
+    (fun _ _ _ _ _ _ _ h h' hj hk => branching_down h h' hj hk)
+
+/-- **No grading meets the hypotheses of `DependencyAcyclic.of_grading`**: the root links from its
+three positions to three stars, and a grading that every link changes by one puts two of them on
+the same side of the root, which links to them from two positions. -/
+theorem branching_not_grading (ρ : Nat → Nat) :
+    ¬ ((∀ i p j q, ΦB.LinkedRefs Sel (i, p) (j, q) → ρ j = ρ i + 1 ∨ ρ i = ρ j + 1) ∧
+      (∀ i p q j p' k q', ΦB.LinkedRefs Sel (i, p) (j, p') →
+        ΦB.LinkedRefs Sel (i, q) (k, q') → ρ i < ρ j → ρ i < ρ k → p = q) ∧
+      (∀ i p q j p' k q', ΦB.LinkedRefs Sel (i, p) (j, p') →
+        ΦB.LinkedRefs Sel (i, q) (k, q') → ρ j < ρ i → ρ k < ρ i → p = q)) := by
+  rintro ⟨hstep, hup, hdown⟩
+  have l₁ := branching_linkedRefs (i := 0) (n := 0) (j := 1) (m := 0) (by decide) (by decide)
+    (by decide) (by decide) (by unfold LinkKindB; decide)
+  have l₂ := branching_linkedRefs (i := 0) (n := 1) (j := 2) (m := 0) (by decide) (by decide)
+    (by decide) (by decide) (by unfold LinkKindB; decide)
+  have l₃ := branching_linkedRefs (i := 0) (n := 2) (j := 3) (m := 0) (by decide) (by decide)
+    (by decide) (by decide) (by unfold LinkKindB; decide)
+  rcases hstep _ _ _ _ l₁ with h₁ | h₁ <;> rcases hstep _ _ _ _ l₂ with h₂ | h₂ <;>
+    rcases hstep _ _ _ _ l₃ with h₃ | h₃
+  all_goals first
+    | exact absurd (hup _ _ _ _ _ _ _ l₁ l₂ (by omega) (by omega)) (by decide)
+    | exact absurd (hup _ _ _ _ _ _ _ l₁ l₃ (by omega) (by omega)) (by decide)
+    | exact absurd (hup _ _ _ _ _ _ _ l₂ l₃ (by omega) (by omega)) (by decide)
+    | exact absurd (hdown _ _ _ _ _ _ _ l₁ l₂ (by omega) (by omega)) (by decide)
+    | exact absurd (hdown _ _ _ _ _ _ _ l₁ l₃ (by omega) (by omega)) (by decide)
+    | exact absurd (hdown _ _ _ _ _ _ _ l₂ l₃ (by omega) (by omega)) (by decide)
+
+/-- **Both ends of the link from the root to its first child have two rays for `{±c}`**, so #207's
+leaf criterion (`RawConstellation.UniquePartners.dependencyAcyclic`) does not apply either. -/
+theorem branching_not_atMostOneSelected :
+    ¬ ΦB.AtMostOneSelected Sel 0 ∧ ¬ ΦB.AtMostOneSelected Sel 1 := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · have e := h (canon3 5 rayB 0 0 (by decide) (by decide))
+      (canon3 5 rayB 0 1 (by decide) (by decide))
+    exact absurd (e (dualB 5).1 (dualB 6).1) (by decide)
+  · have e := h (canon3 5 rayB 1 0 (by decide) (by decide))
+      (canon3 5 rayB 1 1 (by decide) (by decide))
+    exact absurd (e (dualB 5).2.1 (dualB 10).1) (by decide)
+
+/-- One substitution per star: `X ↦ g(g(X))` at the root, `X ↦ g(X)` at its children, the
+identity at the first child's child. -/
+def substB : Nat → Nat → Term σ :=
+  fun i => if i = 0 then fun _ => sym 4 (sym 4 X) else if i = 4 then Term.var else fun _ => sym 4 X
+
+/-- **One substitution per star solves the links**, across the root's three branches. -/
+theorem branching_linksSolvedBySubstitutions : ΦB.LinksSolvedBySubstitutions Sel substB := by
+  intro i j s s' hd
+  obtain ⟨hi, hn, hsv⟩ := ray_cases3 s
+  obtain ⟨hj, hm, hs'v⟩ := ray_cases3 s'
+  rw [hsv, hs'v] at hd ⊢
+  have hk := (dual_iff_linkKindB ⟨hi, hn⟩ ⟨hj, hm⟩).mp hd
+  unfold LinkKindB at hk
+  rcases hk with ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ |
+      ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ |
+      ⟨rfl, h₁, rfl, h₂⟩ <;> rw [h₁, h₂] <;> rfl
+
+/-- **The root reaches every star.** -/
+theorem branching_reach (o : ΦB.Occurrence) : ΦB.LinkReach Sel 0 o.val := by
+  obtain ⟨o, ho⟩ := o
+  have hlt : o < 5 := triples_supportBelow o ho
+  change ΦB.LinkReach Sel 0 o
+  clear ho
+  have link : ∀ {i n j m : Nat} (hi : i < 5) (hn : n < 3) (hj : j < 5) (hm : m < 3),
+      LinkKindB i n j m → ΦB.Linked Sel i j := fun hi hn hj hm hk =>
+    ⟨canon3 5 rayB _ _ hi hn, canon3 5 rayB _ _ hj hm,
+      (dual_iff_linkKindB ⟨hi, hn⟩ ⟨hj, hm⟩).mpr hk⟩
+  have l01 : ΦB.Linked Sel 0 1 :=
+    link (n := 0) (m := 0) (by decide) (by decide) (by decide) (by decide)
+      (by unfold LinkKindB; decide)
+  obtain rfl | rfl | rfl | rfl | rfl : o = 0 ∨ o = 1 ∨ o = 2 ∨ o = 3 ∨ o = 4 := by omega
+  · exact .refl
+  · exact .tail .refl l01
+  · exact .tail .refl (link (n := 1) (m := 0) (by decide) (by decide) (by decide) (by decide)
+      (by unfold LinkKindB; decide))
+  · exact .tail .refl (link (n := 2) (m := 0) (by decide) (by decide) (by decide) (by decide)
+      (by unfold LinkKindB; decide))
+  · exact .tail (.tail .refl l01) (link (n := 1) (m := 0) (by decide) (by decide) (by decide)
+      (by decide) (by unfold LinkKindB; decide))
+
+/-- **The branching tree is exactly one class**, by `singleClass_of_solvedRankedTree`: the depth
+changes by one along every link and each star has one parent position, the root reaches every
+star, and one substitution per star solves the links across the branches
+(`branching_linksSolvedBySubstitutions`). Neither `DependencyAcyclic.of_grading`
+(`branching_not_grading`) nor #207's leaf criterion (`branching_not_atMostOneSelected`) gives its
+acyclicity. Counting classes, on the library's ray-injective execution, with no MGU hypothesis.
+-/
+theorem branching_singleClass : ΦB.SingleClass Sel :=
+  singleClass_of_solvedRankedTree triples_supportBelow branching_atMostOnePartner depthB
+    (fun _ _ _ _ h => branching_step h)
+    (fun _ _ _ _ _ _ _ h h' hj hk => branching_down h h' hj hk) (o := 0) rfl branching_reach
+    branching_linksSolvedBySubstitutions
+
+end Branching
 
 end TranscendentalSyntax.SourceStellar.MatchingExamples
