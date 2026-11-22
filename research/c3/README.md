@@ -43,6 +43,7 @@ imported together; `check.sh` audits them separately.
 | `V0Transport`, `V0TransportAxioms` | relational transport (fails at ⊗) | `c3-v0-transport.md` | 7081455370 |
 | `V0Ident`, `V0IdentAxioms` | the identity route: relocation, coverage | `c3-v0-identity.md` | 7081998768 |
 | `V0Coverage`, `V0CoverageAxioms` | signed coverage of identity vehicles: the ⊗ and ⅋ rules | `c3-v0-coverage.md` | 7082921854 |
+| `V0Contraction`, `V0ContractionAxioms` | no new links; wire contraction; identity soundness given joint solvability | `c3-v0-contraction.md` | not posted |
 
 The scope of every result is stated in its note: (V0) is an experimental reconstruction in the
 objective-instance universe with a site-only selection, not ES2022's all-colour model, and the
