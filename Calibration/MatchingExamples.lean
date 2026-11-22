@@ -37,6 +37,15 @@ Calibrations of `ExecutionMatching` (#135, T5).
     sides. The propagation from a root that the module header proposes, with every
     matching instantiating the end farther from the root, is one sufficient strategy; this
     example does not show that the orientation is necessary.
+- **Two variables in the middle star,** `Φ = [a(X), +c(p(g₁(X)))] + [−c(p(X)), −c(q(Y))] +
+  [+c(q(g₂(X))), b(X)]`: the mismatched path with the middle star's second ray on its own
+  variable. For `g₁ ≠ g₂` no term per star solves the links (`twoVariables_not_linksSolvedBy`),
+  and the rays do not have one variable (`twoVariables_not_oneVariable`), but one substitution per
+  star does, `X ↦ g₁(X)` and `Y ↦ g₂(X)` at the middle star
+  (`twoVariables_linksSolvedBySubstitutions`). The dependency graph is acyclic by a grading
+  (`twoVariables_dependencyAcyclic`), and the constellation is exactly one class
+  (`twoVariables_singleClass`, by `ExecutionLinkPaths`' star-scoped positive lemma). Counting
+  classes, with no MGU hypothesis.
 
 Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`.
 -/
@@ -972,5 +981,170 @@ theorem cutStar_entry (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExist
       ((canon 3 (rayK 4 4) 2 1 (by decide) (by decide)).castOcc label_w2.symm) rfl
 
 end CutStar
+
+/-! ## Two variables in the middle star -/
+
+section TwoVariables
+
+/-- The variable `Y`. -/
+def Y : Term σ := .var 1
+
+/-- The rays, by star and position: `[a(X), +c(p(g₁(X)))]`, `[−c(p(X)), −c(q(Y))]` and
+`[+c(q(g₂(X))), b(X)]`: the mismatched path of `ΦK` with the middle star's second ray on its own
+variable `Y`. -/
+def rayY (g₁ g₂ : Nat) : Nat → Nat → Term σ
+  | 0, 0 => sym 7 X
+  | 0, _ => col true (sym 5 (sym g₁ X))
+  | 1, 0 => col false (sym 5 X)
+  | 1, _ => col false (sym 6 Y)
+  | _, 0 => col true (sym 6 (sym g₂ X))
+  | _, _ => sym 8 X
+
+/-- `Φ = [a(X), +c(p(g₁(X)))] + [−c(p(X)), −c(q(Y))] + [+c(q(g₂(X))), b(X)]`. -/
+abbrev ΦY (g₁ g₂ : Nat) : RawConstellation σ := pairs 3 (rayY g₁ g₂)
+
+variable {g₁ g₂ : Nat}
+
+/-- `−c(q(Y))` and `+c(q(g₂(X)))` are dual, by putting `g₂(X)` for `Y`. -/
+theorem dualYq : Dual Sel (col false (sym 6 Y)) (col true (sym 6 (sym g₂ X))) :=
+  ⟨Or.inl rfl, Or.inl rfl, fun x => if x = 2 then sym g₂ (.var 1) else .var x, rfl⟩
+
+theorem dualYp_canon : Dual Sel (canon 3 (rayY g₁ g₂) 0 1 (by decide) (by decide)).value
+    (canon 3 (rayY g₁ g₂) 1 0 (by decide) (by decide)).value :=
+  dualKp
+
+theorem dualYq_canon : Dual Sel (canon 3 (rayY g₁ g₂) 1 1 (by decide) (by decide)).value
+    (canon 3 (rayY g₁ g₂) 2 0 (by decide) (by decide)).value :=
+  dualYq
+
+/-- **Two rays are dual for `{±c}` exactly when they form one of the two links**, as in `ΦK`. -/
+theorem dual_iff_linkKindY {i n j m : Nat} (hl : i < 3 ∧ n < 2) (hr : j < 3 ∧ m < 2) :
+    Dual Sel (rayY g₁ g₂ i n) (rayY g₁ g₂ j m) ↔ LinkKindK i n j m := by
+  obtain ⟨hi, hn⟩ := hl
+  obtain ⟨hj, hm⟩ := hr
+  have hi' : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  have hn' : n = 0 ∨ n = 1 := by omega
+  have hj' : j = 0 ∨ j = 1 ∨ j = 2 := by omega
+  have hm' : m = 0 ∨ m = 1 := by omega
+  rcases hi' with rfl | rfl | rfl <;> rcases hn' with rfl | rfl <;>
+    rcases hj' with rfl | rfl | rfl <;> rcases hm' with rfl | rfl
+  all_goals first
+    | exact ⟨fun _ => by unfold LinkKindK; decide, fun _ => dualKp⟩
+    | exact ⟨fun _ => by unfold LinkKindK; decide, fun _ => dualKp.symm⟩
+    | exact ⟨fun _ => by unfold LinkKindK; decide, fun _ => dualYq⟩
+    | exact ⟨fun _ => by unfold LinkKindK; decide, fun _ => dualYq.symm⟩
+    | exact ⟨fun h => absurd (dual_polarity h) (by decide),
+        fun h => absurd h (by unfold LinkKindK; decide)⟩
+    | exact ⟨fun h => absurd (dual_symbol h) (by decide),
+        fun h => absurd h (by unfold LinkKindK; decide)⟩
+    | exact ⟨fun h => absurd h.1 (not_selected_sym _),
+        fun h => absurd h (by unfold LinkKindK; decide)⟩
+    | exact ⟨fun h => absurd h.2.1 (not_selected_sym _),
+        fun h => absurd h (by unfold LinkKindK; decide)⟩
+
+/-- Dual rays of `Φ` form a link. -/
+theorem linkKindY_of_dual {i j : Nat} {r : IndexedRay (ΦY g₁ g₂) i}
+    {s : IndexedRay (ΦY g₁ g₂) j} (hd : Dual Sel r.value s.value) :
+    LinkKindK i r.index.val j s.index.val := by
+  obtain ⟨hi, hn, hrv⟩ := ray_cases r
+  obtain ⟨hj, hm, hsv⟩ := ray_cases s
+  rw [hrv, hsv] at hd
+  exact (dual_iff_linkKindY ⟨hi, hn⟩ ⟨hj, hm⟩).mp hd
+
+/-- Linked references of `Φ` form a link. -/
+theorem linkKindY_of_linkedRefs {i p j q : Nat} (h : (ΦY g₁ g₂).LinkedRefs Sel (i, p) (j, q)) :
+    LinkKindK i p j q := by
+  obtain ⟨v, w, hv, hw, hd⟩ := h
+  obtain ⟨r, hr, rfl⟩ := RawConstellation.exists_ray_of_rayRef hv
+  obtain ⟨s, hs, rfl⟩ := RawConstellation.exists_ray_of_rayRef hw
+  have k := linkKindY_of_dual hd
+  rw [hr, hs] at k
+  exact k
+
+/-- **The middle star's second ray has the variable `Y`**, so the rays do not have one variable,
+and `singleClass_of_solvedTree` does not apply. -/
+theorem twoVariables_not_oneVariable : ¬ (ΦY g₁ g₂).OneVariable := fun h =>
+  absurd ((h (canon 3 (rayY g₁ g₂) 1 1 (by decide) (by decide))).2 1
+    (hasVar_col.mpr (hasVar_sym.mpr rfl))) (by decide)
+
+/-- **No term per star solves the links for `g₁ ≠ g₂`**: one term put for both `X` and `Y` of the
+middle star would be both `g₁(X)` and `g₂(X′)` (`mismatch_not_linksSolvedBy`'s argument). -/
+theorem twoVariables_not_linksSolvedBy (hg : g₁ ≠ g₂) (κ : Nat → Term σ) :
+    ¬ (ΦY g₁ g₂).LinksSolvedBy Sel κ := by
+  intro h
+  have h1 := h _ _ dualYp_canon
+  have h2 := h _ _ dualYq_canon
+  have e1 := congrFun (eq_of_heq (Term.app.inj
+    (congrFun (eq_of_heq (Term.app.inj h1).2) ⟨0, Nat.zero_lt_one⟩)).2) ⟨0, Nat.zero_lt_one⟩
+  have e2 := congrFun (eq_of_heq (Term.app.inj
+    (congrFun (eq_of_heq (Term.app.inj h2).2) ⟨0, Nat.zero_lt_one⟩)).2) ⟨0, Nat.zero_lt_one⟩
+  have hh := (Term.app.inj (e1.trans e2)).1
+  change Head.plain g₁ = Head.plain g₂ at hh
+  injection hh with hh
+  exact hg hh
+
+/-- One substitution per star: `X ↦ g₁(X)` and `Y ↦ g₂(X)` at the middle star, the identity
+elsewhere. -/
+def substY (g₁ g₂ : Nat) : Nat → Nat → Term σ :=
+  fun i => if i = 1 then fun x => if x = 0 then sym g₁ X else sym g₂ X else Term.var
+
+/-- **One substitution per star solves the links**, for any `g₁` and `g₂`. -/
+theorem twoVariables_linksSolvedBySubstitutions :
+    (ΦY g₁ g₂).LinksSolvedBySubstitutions Sel (substY g₁ g₂) := by
+  intro i j s s' hd
+  have hk := linkKindY_of_dual hd
+  rw [(ray_cases s).2.2, (ray_cases s').2.2]
+  rcases hk with ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ | ⟨rfl, h₁, rfl, h₂⟩ |
+      ⟨rfl, h₁, rfl, h₂⟩ <;> rw [h₁, h₂] <;> rfl
+
+/-- **Every ray has at most one partner.** -/
+theorem twoVariables_atMostOnePartner : (ΦY g₁ g₂).AtMostOnePartner Sel :=
+  RawConstellation.atMostOnePartner_iff_linked.mpr fun a b c hb hc => by
+    have kb := linkKindY_of_linkedRefs hb
+    have kc := linkKindY_of_linkedRefs hc
+    unfold LinkKindK at kb kc
+    exact Prod.ext (by omega) (by omega)
+
+/-- **The dependency graph is acyclic**: the links form a path graded by the star index, each
+star linking up from one position and down from one position (`DependencyAcyclic.of_grading`). -/
+theorem twoVariables_dependencyAcyclic : DependencyAcyclic (ΦY g₁ g₂) Sel :=
+  DependencyAcyclic.of_grading twoVariables_atMostOnePartner id
+    (fun _ _ _ _ h => by
+      have k := linkKindY_of_linkedRefs h
+      unfold LinkKindK at k; simp only [id]; omega)
+    (fun _ _ _ _ _ _ _ h h' _ _ => by
+      have k := linkKindY_of_linkedRefs h; have k' := linkKindY_of_linkedRefs h'
+      unfold LinkKindK at k k'; simp only [id] at *; omega)
+    (fun _ _ _ _ _ _ _ h h' _ _ => by
+      have k := linkKindY_of_linkedRefs h; have k' := linkKindY_of_linkedRefs h'
+      unfold LinkKindK at k k'; simp only [id] at *; omega)
+
+/-- **Every star reaches the first** through links. -/
+theorem twoVariables_reach (o : (ΦY g₁ g₂).Occurrence) : (ΦY g₁ g₂).LinkReach Sel o.val 0 := by
+  obtain ⟨o, ho⟩ := o
+  have hlt : o < 3 := pairs_supportBelow o ho
+  have l10 : (ΦY g₁ g₂).Linked Sel 1 0 := ⟨_, _, (dualYp_canon (g₁ := g₁) (g₂ := g₂)).symm⟩
+  have l21 : (ΦY g₁ g₂).Linked Sel 2 1 := ⟨_, _, (dualYq_canon (g₁ := g₁) (g₂ := g₂)).symm⟩
+  obtain rfl | rfl | rfl : o = 0 ∨ o = 1 ∨ o = 2 := by omega
+  · exact .refl
+  · exact .tail .refl l10
+  · exact .tail (.tail .refl l21) l10
+
+/-- **With its own variable `Y`, the mismatched path is exactly one class**, for any `g₁` and
+`g₂`, by `singleClass_of_solvedTreeBySubstitutions`: the dependency graph is acyclic, every ray
+has at most one partner, the stars reach each other, and one substitution per star solves the
+links (`twoVariables_linksSolvedBySubstitutions`). For `g₁ ≠ g₂` no term per star solves them
+(`twoVariables_not_linksSolvedBy`), and the rays do not have one variable
+(`twoVariables_not_oneVariable`), so `singleClass_of_solvedTree` does not apply. With `Y` replaced
+by `X` the same path has no class (`mismatch_no_diagram`): the sharing of the variable inside the
+middle star is what makes the links jointly inconsistent there. Counting classes, on the library's
+ray-injective execution. -/
+theorem twoVariables_singleClass : (ΦY g₁ g₂).SingleClass Sel :=
+  singleClass_of_solvedTreeBySubstitutions pairs_supportBelow twoVariables_atMostOnePartner
+    twoVariables_dependencyAcyclic ⟨⟨0, rfl⟩⟩
+    (fun o o' => (twoVariables_reach o).trans (twoVariables_reach o').symm)
+    twoVariables_linksSolvedBySubstitutions
+
+end TwoVariables
 
 end TranscendentalSyntax.SourceStellar.MatchingExamples
