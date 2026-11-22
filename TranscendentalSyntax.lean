@@ -188,3 +188,4 @@ import TranscendentalSyntax.LocatedSoundnessWithCut
 import TranscendentalSyntax.LocatedOneClassOrientation
 import TranscendentalSyntax.LocatedOneClassTests
 import TranscendentalSyntax.LocatedOneClassCompleteness
+import TranscendentalSyntax.LocatedOneClassCertification
