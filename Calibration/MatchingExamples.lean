@@ -742,14 +742,21 @@ theorem mismatch_reach (o : (ΦK g₁ g₂).Occurrence) : (ΦK g₁ g₂).LinkRe
   · exact .tail .refl l10
   · exact .tail (.tail .refl l21) l10
 
-/-- **With two different symbols there is no correct saturated class at all**, although the
+/-- **With two different symbols there is no correct saturated diagram at all** (zero classes), although the
 dependency graph is acyclic (`cut_dependencyAcyclic`), every ray has the one variable `0`
 (`cut_oneVariable`), every linked ray has one partner (`cut_uniquePartners`), and every link is a
 matching (`cut_matchingLinked`), so pairwise unifiable. The two links are jointly inconsistent
 (`mismatchPath_not_solvable`), and `LinkPath.not_singleClass`, which needs no tree, turns that
-into the absence of any class; `mismatch_not_linksSolvedBy` only rules out a solving assignment.
+into the absence of any diagram (`LinkPath.no_class`); `mismatch_not_linksSolvedBy` only rules out a solving assignment.
 So a tree does not give one class: `singleClass_of_solvedTree`'s solving assignment cannot be
 dropped. Counting classes, on the library's ray-injective execution. -/
+theorem mismatch_no_diagram (hg : g₁ ≠ g₂) :
+    ∀ _D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (ΦK g₁ g₂)) Sel, False :=
+  (mismatchPath g₁ g₂).no_class cut_oneVariable cut_uniquePartners.atMostOnePartner
+    mismatch_reach (mismatchPath_not_solvable hg)
+
+/-- **Its counting-classes corollaries**: not one class, finitely many (zero, by
+`mismatch_no_diagram`) classes, and the dependency graph acyclic. -/
 theorem mismatch_no_class (hg : g₁ ≠ g₂) :
     ¬ (ΦK g₁ g₂).SingleClass Sel ∧ (ΦK g₁ g₂).FiniteClasses Sel ∧
       DependencyAcyclic (ΦK g₁ g₂) Sel :=

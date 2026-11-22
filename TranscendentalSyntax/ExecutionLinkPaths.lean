@@ -301,7 +301,9 @@ variable {Φ : RawConstellation σ}
 at position `out k` of the star `star k` to the ray `inVal (k+1)` at position `inn (k+1)` of the
 star `star (k+1)`. Each link is a pair of dual rays, so its two terms unify on their own
 (*pairwise unifiable*). Nothing asks the stars to be distinct or the in- and out-rays of a star to
-differ. -/
+differ. `LinkPath.Solvable` assigns one term per *path position*, not per star, so it can miss an
+inconsistency that only a repeated star or a cycle produces: it serves the necessary condition
+of the negative lemma, and is not a decision procedure for arbitrary constellations. -/
 structure LinkPath (Φ : RawConstellation σ) (B : Bool → Nat → Prop) where
   /-- The number of links. -/
   len : Nat
