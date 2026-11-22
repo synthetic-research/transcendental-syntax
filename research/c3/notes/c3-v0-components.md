@@ -238,5 +238,6 @@ The partition sets below are the tool's (Computation); the probes' facts are Lea
   - formalise the theorem with its glue, which gives `JointlySolved C w` in Lean for every `C`;
   - or first prove `JointlySolved FL r₀` from `left_shape` and the member shapes, which re-derives
     `nested_osequent` through `nested_of_jointlySolved`.
-- **Promote later, after review.** Nothing: everything rests on `𝒰ᵒ`'s definitions, which are not
-  in the library.
+- **Promote later, after review.** Nothing yet. Steps 1 and 2 rest on `𝒰ᵒ`'s definitions, which
+  are not in the library. Step 3 is pure combinatorics of MLL formulas and partitions, independent
+  of `𝒰ᵒ`, but nothing in the library would use it yet.
