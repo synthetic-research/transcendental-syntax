@@ -6,7 +6,7 @@ import Probe.MLLPartitions
 
 For every MLL formula `C`, address `w`, test `T ∈ oitests C w` and member `M ∈ ointerp C w`, the
 link graph of `M ⊎ T` is a tree containing every star (`tree_glue`): it is `DependencyAcyclic`, and
-every star reaches every star.
+every star reaches every star. So every test–member pair is jointly solved (`jointlySolved_all`).
 
 The proof is the one of `c3-v0-components.md`, with the partition theorem of `MLLPartitions`:
 - **Star partitions** (`blocks`): two sites in one block when one star holds the rays of a given
@@ -779,5 +779,21 @@ theorem tree_glue (C : Formula) (w : SequentVertex) (hT : oitests C w T) (hM : o
   exact ⟨H.acyclic ht.forest, H.reach ht.connected sM sT⟩
 
 end Pairs
+
+/-! ## F. Joint solvability -/
+
+section Joint
+
+/-- **Every test–member pair is jointly solved**, for every `C` and `w`: the link graph of `M ⊎ T`
+is a tree with one class (`tree_glue`), so one substitution per star solves its links
+(`class_solution`). -/
+theorem jointlySolved_all (C : Formula) (w : SequentVertex) : JointlySolved C w := by
+  intro T M hT hM
+  have hO := hT.2 M hM
+  obtain ⟨hac, hreach⟩ := tree_glue C w hT hM
+  obtain ⟨N, hN⟩ := hO.1.1.1
+  exact class_solution hN hO.1.1.2.1 hac hO.2 hreach
+
+end Joint
 
 end TranscendentalSyntax.MLL.ProbeV0Partitions
