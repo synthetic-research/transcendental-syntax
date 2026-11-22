@@ -6,7 +6,14 @@ import TranscendentalSyntax.LocatedPolarityFlip
 import TranscendentalSyntax.LocatedSwitchingTests
 
 /-!
-# Completeness of the one-class semantics for MLL linkings
+# Completeness of the one-class semantics for typed MLL linkings
+
+**Scope, first.** This is completeness for *typed* MLL linkings in the reconstructed one-class
+semantics: `IsLinking Γ L` and `JoinsDual Γ L` are hypotheses. The semantics sees leaf sites and
+polarities, not atom indices (`LocatedOneClassCompletenessExamples.mistyped_sequent`), so it does
+not recover typing from interaction; index-sensitive sites or bases are a separate, open question.
+It gives `⟦⊢ Γ⟧¹ ⊆ StrictOneP Γ`, not equality, and says nothing about general proof-like
+constellations.
 
 #58 (C3), PR 2 of the one-class completeness study, after #356's polarised switching tests: an
 analogue of ES2022 Lemma 6.8 (rendered page 55) for #350's one-class semantics `⟦⊢ Γ⟧¹`, and with
