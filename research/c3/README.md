@@ -46,7 +46,7 @@ imported together; `check.sh` audits them separately.
 | `V0Ident`, `V0IdentAxioms` | the identity route: relocation, coverage | `c3-v0-identity.md` | 7081998768 |
 | `V0Coverage`, `V0CoverageAxioms` | signed coverage of identity vehicles: the ⊗ and ⅋ rules | `c3-v0-coverage.md` | 7082921854 |
 | `V0Contraction`, `V0ContractionAxioms` | no new links; wire contraction; identity soundness given joint solvability | `c3-v0-contraction.md` | 7083796264 |
-| `V0WireIdentity`, `V0WireIdentityAxioms` | identity soundness for every formula without joint solvability, the wires fused by the library's `WireFusion` | `c3-v0-wire-identity.md` | not posted |
+| `V0WireIdentity`, `V0WireIdentityAxioms` | identity soundness for every formula without joint solvability, the wires fused by the library's `WireFusion` | `c3-v0-wire-identity.md` | 7085378117 |
 
 The scope of every result is stated in its note: (V0) is an experimental reconstruction in the
 objective-instance universe with a site-only selection, not ES2022's all-colour model, and the
