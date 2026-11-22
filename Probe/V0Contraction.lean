@@ -3,7 +3,34 @@ import Probe.V0Coverage
 /-!
 # Probe (experiment only, #58 C3): no new links, and wire elimination, in `𝒰ᵒ`
 
-Work in progress.
+The identity vehicle `V_C` of `⊢ C, C^⊥` has one wire `[σℓ ℓ(X), !σℓ ρℓ(X)]` per leaf `ℓ` of `C`
+(`idVehicle`). For a test `T` of `C` and a test `B = ρ(M)` of `C^⊥` (`M` a member of `C`,
+`V0Ident`'s `oitests_dual_reloc`), contracting the wires should turn `V_C ⊎ T ⊎ B` into `M ⊎ T`.
+
+- **Part A, no new links** (`nf_all`, `no_new_links`). At a positive leaf the members of `⟦C⟧`
+  carry no negative ray, at a negative leaf the tests carry none; so a test's member-sign ray and
+  a member's test-sign ray never coexist at a leaf, and `M ⊎ T` has no link that the wires lose.
+  By induction on `C`: the atoms and the `⊗` step by forcing (`no_wrong_ray`: a ray of the wrong
+  sign, appended to a one-off generic member with a ground payload, `closure_add`,
+  `oneoff_ground`, closes a cycle, `cut_edge`), the `⅋` step by duality.
+- **Right-sign pairs unify** (`right_links`), by `forcing` twice (`force_leaf`, `rich_lit`).
+- **Wire elimination, given per-star substitutions** (`wire_glue`). If `M ⊎ T` is one class
+  with a family solving its links, `V ⊎ (T ⊎ B)` is one class: the wires' values extend the
+  family (`wire_solved`), links become paths through wires (`lift_reach`), and closed walks
+  project back (`wire_pair`, `wire_walk`, `wire_acyclic`).
+- **Without the identification it fails** (`contraction_needs_identification`): a wire whose
+  rays each have one partner, between `[−a(0·X)]` and `[+b(1·X)]`, beside a padding star, is one
+  class, and three once contracted.
+- **Part C, identity soundness given joint solvability** (`identity_osequent`): `V_C` is in
+  `⟦⊢ C, C^⊥⟧ᵒ` for every `C` when the orthogonal test/member pairs of `C` are jointly solved
+  (`JointlySolved`, not proved). Coverage is `V0Coverage`'s `identity_coverage`. For `Γn`,
+  `idVehicle FL r₀ (swapRel 0 1) = typedN` (`idVehicle_FL`).
+
+Scope: the reconstructed objective-instance universe `𝒰ᵒ` (`ProbeV0Obj.OU`), narrower than
+ES2022's objective fragment after Def 2.2; counting classes, the library's ray-injective
+execution, #292's linear base, stable sites. A reconstruction, not ES2022 Def 6.1, Def 6.13 or
+Thm 6.14 as printed. The diagram-level wire contraction (without per-star substitutions) is not
+proved here.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeV0Contraction
@@ -2112,6 +2139,14 @@ theorem identity_osequent (C : Formula) (hJ : JointlySolved C r₀) :
       (((RawConstellation.PresentationEquiv.refl T).disjointUnion
           (RawConstellation.disjointUnion_empty_right B).symm).disjointUnion
         (RawConstellation.PresentationEquiv.refl _))) hS
+
+/-- **The check against `V0Nested`**: the identity vehicle of `FL = (X₀ ⊗ X₁) ⅋ X₂` is `typedN`
+(by `rfl`), so `nested_osequent` is `identity_osequent FL` once `JointlySolved FL r₀` is known. That
+hypothesis is not proved here, so `nested_osequent` is not re-derived. -/
+theorem idVehicle_FL : idVehicle FL r₀ (swapRel 0 1) = typedN := rfl
+
+theorem nested_of_jointlySolved (hJ : JointlySolved FL r₀) : osequent Γn typedN :=
+  idVehicle_FL ▸ identity_osequent FL hJ
 
 end Identity
 
