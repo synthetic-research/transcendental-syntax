@@ -73,6 +73,7 @@ TranscendentalSyntax.ExecutionOneVariable	P	root
 TranscendentalSyntax.CyclicCovers	P	root
 TranscendentalSyntax.ExecutionMatching	P	root
 TranscendentalSyntax.ExecutionLinkPaths	P	root
+TranscendentalSyntax.WireFusion	P	root
 TranscendentalSyntax.DependencyCycles	P	root
 TranscendentalSyntax.EquationInvariance	P	root
 TranscendentalSyntax.EquationOrderIndependence	P	root
@@ -252,6 +253,7 @@ Calibration.LinearTrefoilExamples	C
 Calibration.LocatedBehavioursExamples	C
 Calibration.MatchableVsExecutable	C
 Calibration.MatchingExamples	C
+Calibration.WireFusionExamples	C
 Calibration.MultiplicityCounterexample	C
 Calibration.OneEdgeSubjectiveDiagram	C
 Calibration.OneVariableExamples	C
