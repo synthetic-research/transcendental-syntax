@@ -1,0 +1,427 @@
+import TranscendentalSyntax.CorrectionGraphsCuts
+import TranscendentalSyntax.ExecutionMatching
+import TranscendentalSyntax.LinearAssociativity
+
+/-!
+# Classes along paths of links: joint solvability decides them
+
+`ExecutionMatching` takes an assignment of terms solving the links (`LinksSolvedBy`) as data. This
+module relates such assignments to the correct saturated classes of the library's ray-injective
+execution, for constellations whose rays have the one variable `0` (`OneVariable`) and whose rays
+have at most one partner each (`AtMostOnePartner`). The links need not be renamings: a link is a
+pair of dual rays, so its two terms unify on their own (*pairwise unifiable*), but the links of a
+path may still have no joint solution (*jointly inconsistent*).
+
+- **Paths of links** (`LinkPath`, `LinkPath.Solvable`): a sequence of stars `j₀ … j_n` whose
+  `k`-th link joins a ray of `j_k` to a dual ray of `j_{k+1}`. `Solvable` asks for one term at each
+  position of the path solving all its links at once, the path-local form of
+  `RawConstellation.LinksSolvedBy`. An assignment on the stars solving the links solves every path
+  (`LinkPath.solvable_of_linksSolvedBy`).
+- **Negative lemma** (`LinkPath.solvable_of_class`, `LinkPath.no_class`,
+  `LinkPath.not_singleClass`). With one variable per ray, at most one partner per ray, and the
+  path's first star reached from every star, every correct saturated diagram solves the path. So a
+  jointly inconsistent path leaves no correct saturated class at all. **No tree hypothesis**: the
+  only connectivity asked is that the first star of the path is reached from every star, and the
+  dependency graph may have cycles. The proof follows links through saturation
+  (`PresentedDiagram.step_of_link`, `PresentedDiagram.exists_vertex_of_reach`) and reads the
+  diagram's solution at the variable `0`.
+- **Positive lemma** (`singleClass_of_solvedTree`). An acyclic, connected constellation with at
+  most one partner per ray and one variable, **and** an assignment solving its links, has exactly
+  one correct saturated class. The assignment is a hypothesis: **a tree does not give one class**.
+  `MatchingExamples.mismatch_no_class` is a tree, with one variable, one partner per linked ray
+  and every link a matching, that has no correct saturated class, because its links are jointly
+  inconsistent. It rests on classes being components
+  (`RawConstellation.AtMostOnePartner.classes_components_of_diagramsCorrect`), the argument of
+  `RawConstellation.AtMostOnePartner.classes_components` with any hypothesis making the diagrams
+  of the colour-erased constellation correct in place of renaming links; here that hypothesis is
+  one variable and a solving assignment (`RawConstellation.LinksSolvedBy.diagramsCorrect`).
+
+Scope: general facts about the correct saturated diagrams of the library's ray-injective execution,
+counting classes, for any signature and selection; no MGU hypothesis. They are not tied to any MLL
+semantics or universe of behaviours. They arose in the C3 (V0) experiment of #58, where they are
+the class interface for links that unify without being renamings. New implementation mathematics:
+the sources do not state them.
+-/
+
+namespace TranscendentalSyntax.SourceStellar
+
+variable {σ : Signature} {B : Bool → Nat → Prop}
+
+/-! ## Classes are components, given correct diagrams -/
+
+section Components
+
+variable {Φ : RawConstellation σ} {N : Nat}
+
+/-- **Classes are components, with at most one partner and correct diagrams**: under bounded
+support, at most one partner, no cycle, and every diagram of the colour-erased constellation
+(`RawConstellation.eraseUnlinked`) correct, a map from the star occurrences onto the correct
+saturated classes identifies exactly the stars that reach each other. -/
+theorem RawConstellation.AtMostOnePartner.classes_components_of_diagramsCorrect
+    (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B)
+    (hcorr : (Φ.eraseUnlinked B).DiagramsCorrect B) (hacyc : DependencyAcyclic Φ B) :
+    ∃ f : Φ.Occurrence → RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B,
+      (∀ d, ∃ o, f o = d) ∧ ∀ o o', f o = f o' ↔ Φ.LinkReach B o.val o'.val := by
+  have hc := RawConstellation.linkCorrespondence_eraseUnlinked (Φ := Φ) (B := B)
+  have hp := hc.linkPattern
+  let E := Φ.eraseUnlinked B
+  have hNE : E.SupportBelow N := hN.eraseUnlinked
+  have hup : E.UniquePartners B := hone.uniquePartners_eraseUnlinked
+  have hacE : DependencyAcyclic E B := DependencyAcyclic.of_linkPattern hp.symm hacyc
+  have htree : ∀ o : E.Occurrence, E.TreeComponent B N o.val := fun o => hacE.treeComponent N o.val
+  let bij := RayInjectiveCorrectSaturatedDiagram.acrossBijection hc
+  let toE : Φ.Occurrence → E.Occurrence := fun o =>
+    ⟨o.val, RawConstellation.occurs_of_shape hc.shape o.property⟩
+  refine ⟨fun o => bij.backward (E.componentClassOf hNE hup hcorr (toE o)), fun d => ?_,
+    fun o o' => ?_⟩
+  · obtain ⟨o, ho⟩ := E.exists_eq_componentClassOf hNE hup hcorr htree (bij.forward d)
+    refine ⟨⟨o.val, RawConstellation.occurs_of_shape hc.symm.shape o.property⟩, ?_⟩
+    show bij.backward _ = d
+    have : toE ⟨o.val, RawConstellation.occurs_of_shape hc.symm.shape o.property⟩ = o := rfl
+    rw [this, ← ho, bij.leftInv]
+  · constructor
+    · intro h
+      have h' := congrArg bij.forward h
+      rw [bij.rightInv, bij.rightInv, E.componentClassOf_eq_iff hNE hup hcorr htree] at h'
+      exact h'.of_linkPattern hp.symm
+    · intro h
+      show bij.backward _ = bij.backward _
+      rw [(E.componentClassOf_eq_iff hNE hup hcorr htree (toE o) (toE o')).mpr
+        (h.of_linkPattern hp)]
+
+/-- **One class exactly when one component**, with at most one partner, no cycle, and every
+diagram of the colour-erased constellation correct: a star, and every two stars reach each
+other. -/
+theorem RawConstellation.AtMostOnePartner.singleClass_iff_of_diagramsCorrect
+    (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B)
+    (hcorr : (Φ.eraseUnlinked B).DiagramsCorrect B) (hacyc : DependencyAcyclic Φ B) :
+    Φ.SingleClass B ↔
+      Nonempty Φ.Occurrence ∧ ∀ o o' : Φ.Occurrence, Φ.LinkReach B o.val o'.val := by
+  obtain ⟨f, hsurj, hiff⟩ := hone.classes_components_of_diagramsCorrect hN hcorr hacyc
+  constructor
+  · rintro ⟨d, hd⟩
+    obtain ⟨o, -⟩ := hsurj d
+    exact ⟨⟨o⟩, fun o o' => (hiff o o').mp ((hd _).trans (hd _).symm)⟩
+  · rintro ⟨⟨o⟩, h⟩
+    exact ⟨f o, fun d => by
+      obtain ⟨o', rfl⟩ := hsurj d
+      exact (hiff o' o).mpr (h o' o)⟩
+
+/-- **Colour erasure keeps one variable per ray.** -/
+theorem RawConstellation.OneVariable.eraseUnlinked (hU : Φ.OneVariable) :
+    (Φ.eraseUnlinked B).OneVariable := by
+  have hc := RawConstellation.linkCorrespondence_eraseUnlinked (Φ := Φ) (B := B)
+  intro i r
+  rw [RawConstellation.eraseUnlinked_value (r.across hc.symm.shape) r rfl]
+  obtain ⟨h0, hx⟩ := hU (r.across hc.symm.shape)
+  unfold RawConstellation.eraseIfUnlinked
+  split
+  · exact ⟨h0, hx⟩
+  · exact ⟨h0.underlying, fun x h => hx x h.of_underlying⟩
+
+/-- **Colour erasure keeps an assignment solving the links.** -/
+theorem RawConstellation.LinksSolvedBy.eraseUnlinked {κ : Nat → Term σ}
+    (h : Φ.LinksSolvedBy B κ) : (Φ.eraseUnlinked B).LinksSolvedBy B κ := by
+  have hc := RawConstellation.linkCorrespondence_eraseUnlinked (Φ := Φ) (B := B)
+  intro i j s s' hd
+  have h' := h (s.across hc.symm.shape) (s'.across hc.symm.shape)
+    ((hc.dual_iff _ _ s s' rfl rfl).mpr hd)
+  rw [RawConstellation.eraseUnlinked_value (s.across hc.symm.shape) s rfl,
+    RawConstellation.eraseUnlinked_value (s'.across hc.symm.shape) s' rfl,
+    RawConstellation.underlying_eraseIfUnlinked, RawConstellation.underlying_eraseIfUnlinked]
+  exact h'
+
+/-- **One variable and an assignment solving the links make every diagram correct**
+(`DiagramOver.correct2022_of_linksSolvedBy`, for every diagram of the constellation). -/
+theorem RawConstellation.LinksSolvedBy.diagramsCorrect {κ : Nat → Term σ}
+    (h : Φ.LinksSolvedBy B κ) (hU : Φ.OneVariable) : Φ.DiagramsCorrect B :=
+  fun δ => DiagramOver.correct2022_of_linksSolvedBy _ hU
+    (RawConstellation.LinksSolvedBy.diagram (δ := presentedDiagramOver δ) h)
+
+/-- **Positive lemma: a solved tree is exactly one class.** If the dependency graph is acyclic,
+every ray has at most one partner, there is a star and every two stars reach each other (a tree),
+every ray has the one variable `0`, and an assignment `κ` on the stars solves every link
+(`RawConstellation.LinksSolvedBy`), then `Φ` has exactly one correct saturated class.
+
+The solving assignment is a hypothesis, not a consequence of the tree: a tree with one variable
+and one partner per ray can have no class at all (`MatchingExamples.mismatch_no_class`). -/
+theorem singleClass_of_solvedTree (hN : Φ.SupportBelow N)
+    (hone : Φ.AtMostOnePartner B) (hacyc : DependencyAcyclic Φ B)
+    (hne : Nonempty Φ.Occurrence) (hconn : ∀ o o' : Φ.Occurrence, Φ.LinkReach B o.val o'.val)
+    (hU : Φ.OneVariable) {κ : Nat → Term σ} (hκ : Φ.LinksSolvedBy B κ) : Φ.SingleClass B :=
+  (hone.singleClass_iff_of_diagramsCorrect hN
+    (RawConstellation.LinksSolvedBy.diagramsCorrect hκ.eraseUnlinked hU.eraseUnlinked)
+    hacyc).mpr ⟨hne, hconn⟩
+
+end Components
+
+/-! ## Saturated diagrams follow links -/
+
+section Diagrams
+
+variable {Ψ : RawConstellation σ} (δ : PresentedDiagram Ψ B)
+
+/-- **An incident port has an edge to a dual ray**, whose term the solution `θ` makes equal to the
+port's. -/
+theorem PresentedDiagram.exists_edge_of_portIncident
+    {θ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount)}
+    (hθ : ∀ e, ScopedEquation.Satisfied θ ((presentedDiagramOver δ).underlyingEquation e))
+    {v : Fin δ.presentation.graph.vertexCount} (r : IndexedRay Ψ (δ.presentation.map.vertex v))
+    (hinc : PortIncident (presentedDiagramOver δ) ⟨v, r.index.val⟩) :
+    ∃ (w : Fin δ.presentation.graph.vertexCount) (s : IndexedRay Ψ (δ.presentation.map.vertex w)),
+      (Dual B r.value s.value ∨ Dual B s.value r.value) ∧
+      ScopedTerm.subst θ (ScopedTerm.fromTerm v (Term.underlying r.value)) =
+        ScopedTerm.subst θ (ScopedTerm.fromTerm w (Term.underlying s.value)) := by
+  obtain ⟨e, he | he⟩ := hinc
+  · have hv : δ.presentation.graph.source e = v := congrArg RayPort.vertex he
+    have hk : (δ.presentation.map.edge e).left.index.val = r.index.val :=
+      congrArg RayPort.position he
+    subst hv
+    have hval : r.value = (δ.presentation.map.edge e).left.value :=
+      IndexedRay.value_eq_of_position r
+        ((δ.presentation.map.edge e).left.castOcc (δ.presentation.map.preservesSource e)) hk.symm
+    refine ⟨δ.presentation.graph.target e,
+      (δ.presentation.map.edge e).right.castOcc (δ.presentation.map.preservesTarget e), ?_, ?_⟩
+    · rw [hval]
+      exact .inl (δ.presentation.map.edge e).dual
+    · rw [hval]
+      exact hθ e
+  · have hv : δ.presentation.graph.target e = v := congrArg RayPort.vertex he
+    have hk : (δ.presentation.map.edge e).right.index.val = r.index.val :=
+      congrArg RayPort.position he
+    subst hv
+    have hval : r.value = (δ.presentation.map.edge e).right.value :=
+      IndexedRay.value_eq_of_position r
+        ((δ.presentation.map.edge e).right.castOcc (δ.presentation.map.preservesTarget e)) hk.symm
+    refine ⟨δ.presentation.graph.source e,
+      (δ.presentation.map.edge e).left.castOcc (δ.presentation.map.preservesSource e), ?_, ?_⟩
+    · rw [hval]
+      exact .inr (δ.presentation.map.edge e).dual
+    · rw [hval]
+      exact (hθ e).symm
+
+/-- **In a saturated diagram, a ray with a dual ray in the constellation is incident.** -/
+theorem PresentedDiagram.portIncident_of_dual
+    (hsat : ∀ q, ¬ PortIncident (presentedDiagramOver δ) q →
+      ¬ (presentedDiagramOver δ).Linkable q)
+    {v : Fin δ.presentation.graph.vertexCount} (r : IndexedRay Ψ (δ.presentation.map.vertex v))
+    {j : Nat} (s : IndexedRay Ψ j) (hd : Dual B r.value s.value) :
+    PortIncident (presentedDiagramOver δ) ⟨v, r.index.val⟩ :=
+  Classical.byContradiction fun h => hsat _ h ⟨true, ⟨_, j, r, s, hd⟩, rfl, rfl⟩
+
+end Diagrams
+
+/-- **Forgetting scopes**: a scoped term's variables, with their vertices dropped. -/
+def ScopedTerm.forget {V : Type} : ScopedTerm σ V → Term σ
+  | .var _ x => .var x
+  | .app h args => .app h (fun i => ScopedTerm.forget (args i))
+
+theorem ScopedTerm.forget_subst_fromTerm {V : Type} (θ : V → Nat → ScopedTerm σ V) (w : V)
+    (t : Term σ) :
+    ScopedTerm.forget (ScopedTerm.subst θ (ScopedTerm.fromTerm w t)) =
+      Term.subst (fun x => ScopedTerm.forget (θ w x)) t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change Term.app head (fun i => ScopedTerm.forget
+          (ScopedTerm.subst θ (ScopedTerm.fromTerm w (args i)))) =
+        Term.app head (fun i => Term.subst _ (args i))
+      exact congrArg (Term.app head) (funext ih)
+
+section Steps
+
+variable {Φ : RawConstellation σ}
+
+/-- **One step along a link in a correct saturated diagram.** If `r` at the star of a vertex `w`
+is dual to `s` at the star `j`, and every ray has at most one partner, then an edge leaves `w` at
+`r` and reaches a vertex `w'` at `j`, and the solution `θ` gives `r` at `w` and `s` at `w'` one
+term (variables read with their vertex's values, scopes forgotten). -/
+theorem PresentedDiagram.step_of_link (hone : Φ.AtMostOnePartner B) (δ : PresentedDiagram Φ B)
+    {θ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount)}
+    (hθ : ∀ e, ScopedEquation.Satisfied θ ((presentedDiagramOver δ).underlyingEquation e))
+    (hsat : ∀ q, ¬ PortIncident (presentedDiagramOver δ) q →
+      ¬ (presentedDiagramOver δ).Linkable q)
+    {w : Fin δ.presentation.graph.vertexCount} {p p' j : Nat} {x y : Term σ}
+    (hx : Φ.rayRef (δ.presentation.map.vertex w) p = some x) (hy : Φ.rayRef j p' = some y)
+    (hd : Dual B x y) :
+    ∃ w' : Fin δ.presentation.graph.vertexCount, δ.presentation.map.vertex w' = j ∧
+      Term.subst (fun z => ScopedTerm.forget (θ w z)) (Term.underlying x) =
+        Term.subst (fun z => ScopedTerm.forget (θ w' z)) (Term.underlying y) := by
+  obtain ⟨r, hri, rfl⟩ := RawConstellation.exists_ray_of_rayRef hx
+  obtain ⟨s, hsi, rfl⟩ := RawConstellation.exists_ray_of_rayRef hy
+  obtain ⟨w', q, hdq, he⟩ :=
+    δ.exists_edge_of_portIncident hθ r (δ.portIncident_of_dual hsat r s hd)
+  have hdq' : Dual B r.value q.value := hdq.elim id Dual.symm
+  obtain ⟨hj, hidx⟩ := hone r s q hd hdq'
+  refine ⟨w', hj.symm, ?_⟩
+  subst hj
+  have hqs : q.value = s.value := by
+    have h1 := q.rayRef_eq
+    have h2 := s.rayRef_eq
+    rw [hidx] at h2
+    exact Option.some.inj (h1.symm.trans h2)
+  have f := (ScopedTerm.forget_subst_fromTerm θ w _).symm.trans
+    ((congrArg ScopedTerm.forget he).trans (ScopedTerm.forget_subst_fromTerm θ w' _))
+  rw [hqs] at f
+  exact f
+
+/-- **A saturated diagram with a vertex at `o` has a vertex at every star that `o` reaches**, with
+at most one partner per ray (`RawConstellation.UniquePartners.exists_vertex` asks for a partner to
+exist). -/
+theorem PresentedDiagram.exists_vertex_of_reach (hone : Φ.AtMostOnePartner B)
+    (δ : PresentedDiagram Φ B)
+    {θ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount)}
+    (hθ : ∀ e, ScopedEquation.Satisfied θ ((presentedDiagramOver δ).underlyingEquation e))
+    (hsat : ∀ q, ¬ PortIncident (presentedDiagramOver δ) q →
+      ¬ (presentedDiagramOver δ).Linkable q)
+    {o : Nat} {v₀ : Fin δ.presentation.graph.vertexCount} (hv₀ : δ.presentation.map.vertex v₀ = o)
+    {j : Nat} (hj : Φ.LinkReach B o j) : ∃ v, δ.presentation.map.vertex v = j := by
+  induction hj with
+  | refl => exact ⟨v₀, hv₀⟩
+  | tail _ hl ih =>
+      obtain ⟨v, hv⟩ := ih
+      obtain ⟨r, s, hd⟩ := hl
+      have hx : Φ.rayRef (δ.presentation.map.vertex v) r.index.val = some r.value := by
+        rw [hv]; exact r.rayRef_eq
+      obtain ⟨w', hw', -⟩ := PresentedDiagram.step_of_link hone δ hθ hsat hx s.rayRef_eq hd
+      exact ⟨w', hw'⟩
+
+end Steps
+
+/-! ## Paths of links -/
+
+section Paths
+
+variable {Φ : RawConstellation σ}
+
+/-- **A path of links** in `Φ` for `B`, of `len` links: the `k`-th link joins the ray `outVal k`
+at position `out k` of the star `star k` to the ray `inVal (k+1)` at position `inn (k+1)` of the
+star `star (k+1)`. Each link is a pair of dual rays, so its two terms unify on their own
+(*pairwise unifiable*). Nothing asks the stars to be distinct or the in- and out-rays of a star to
+differ. -/
+structure LinkPath (Φ : RawConstellation σ) (B : Bool → Nat → Prop) where
+  /-- The number of links. -/
+  len : Nat
+  /-- The star at each position. -/
+  star : Nat → Nat
+  /-- The position, in its star, of the ray leaving each position. -/
+  out : Nat → Nat
+  /-- The position, in its star, of the ray entering each position. -/
+  inn : Nat → Nat
+  /-- The ray leaving each position. -/
+  outVal : Nat → Term σ
+  /-- The ray entering each position. -/
+  inVal : Nat → Term σ
+  out_ref : ∀ k, k < len → Φ.rayRef (star k) (out k) = some (outVal k)
+  in_ref : ∀ k, k < len → Φ.rayRef (star (k + 1)) (inn (k + 1)) = some (inVal (k + 1))
+  dual : ∀ k, k < len → Dual B (outVal k) (inVal (k + 1))
+
+/-- **The links of a path are jointly solvable**: one term `x k` for the variable of each
+position `k` of the path solves all its links at once, the path-local form of
+`RawConstellation.LinksSolvedBy`. Its negation is *joint inconsistency*. -/
+def LinkPath.Solvable (P : LinkPath Φ B) : Prop :=
+  ∃ x : Nat → Term σ, ∀ k, k < P.len →
+    Term.subst (fun _ => x k) (Term.underlying (P.outVal k)) =
+      Term.subst (fun _ => x (k + 1)) (Term.underlying (P.inVal (k + 1)))
+
+/-- **An assignment on the stars solving the links solves every path**: `LinksSolvedBy` gives
+`Solvable`, with `x k = κ (star k)`. So a jointly inconsistent path rules out every solving
+assignment. -/
+theorem LinkPath.solvable_of_linksSolvedBy (P : LinkPath Φ B) {κ : Nat → Term σ}
+    (h : Φ.LinksSolvedBy B κ) : P.Solvable := by
+  refine ⟨fun k => κ (P.star k), fun k hk => ?_⟩
+  obtain ⟨r, -, hr⟩ := RawConstellation.exists_ray_of_rayRef (P.out_ref k hk)
+  obtain ⟨s, -, hs⟩ := RawConstellation.exists_ray_of_rayRef (P.in_ref k hk)
+  have := h r s (by rw [hr, hs]; exact P.dual k hk)
+  rw [hr, hs] at this
+  exact this
+
+/-- **Every correct saturated class solves every path jointly.** With one variable per ray
+(`OneVariable`), at most one partner per ray, and the path's first star reached from every star
+(the only connectivity asked; no tree, no acyclicity), a correct saturated ray-injective diagram
+has a vertex at the first star (saturation follows links), and then a vertex at each next star
+along the path; the solution of the diagram's equations at those vertices, scopes forgotten and
+read at the variable `0`, solves every link of the path. -/
+theorem LinkPath.solvable_of_class (P : LinkPath Φ B) (hU : Φ.OneVariable)
+    (hone : Φ.AtMostOnePartner B)
+    (hreach : ∀ o : Φ.Occurrence, Φ.LinkReach B o.val (P.star 0))
+    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B) : P.Solvable := by
+  obtain ⟨θ, hθ⟩ := D.onRaw_correct
+  have hsat := (rayInjectiveSaturated_iff_not_linkable _ D.onRaw_rayInjective).mp
+    D.onRaw_saturated
+  let δ := D.onRaw
+  let v₀ : Fin δ.presentation.graph.vertexCount := ⟨0, δ.connected.1⟩
+  have hocc : (Φ (δ.presentation.map.vertex v₀)).isSome := δ.presentation.map.vertexDefined v₀
+  obtain ⟨w₀, hw₀⟩ :=
+    PresentedDiagram.exists_vertex_of_reach hone δ hθ hsat rfl (hreach ⟨_, hocc⟩)
+  -- vertices along the path, one link at a time
+  have walk : ∀ n, n ≤ P.len → ∃ ws : Nat → Fin δ.presentation.graph.vertexCount,
+      (∀ m, m ≤ n → δ.presentation.map.vertex (ws m) = P.star m) ∧
+      ∀ m, m < n →
+        Term.subst (fun z => ScopedTerm.forget (θ (ws m) z)) (Term.underlying (P.outVal m)) =
+          Term.subst (fun z => ScopedTerm.forget (θ (ws (m + 1)) z))
+            (Term.underlying (P.inVal (m + 1))) := by
+    intro n
+    induction n with
+    | zero =>
+        intro _
+        exact ⟨fun _ => w₀, fun m hm => by obtain rfl : m = 0 := by omega
+                                           exact hw₀, fun m hm => absurd hm (by omega)⟩
+    | succ n ih =>
+        intro hn
+        obtain ⟨ws, hv, he⟩ := ih (by omega)
+        have hx := P.out_ref n (by omega)
+        rw [← hv n (Nat.le_refl _)] at hx
+        obtain ⟨w', hw', heq⟩ := PresentedDiagram.step_of_link hone δ hθ hsat hx
+          (P.in_ref n (by omega)) (P.dual n (by omega))
+        refine ⟨fun m => if m ≤ n then ws m else w', fun m hm => ?_, fun m hm => ?_⟩
+        · by_cases h : m ≤ n
+          · simp only [h, ↓reduceIte]; exact hv m h
+          · simp only [h, ↓reduceIte]
+            obtain rfl : m = n + 1 := by omega
+            exact hw'
+        · by_cases h : m + 1 ≤ n
+          · simp only [h, show m ≤ n by omega, ↓reduceIte]; exact he m (by omega)
+          · simp only [show m ≤ n by omega, show ¬ m + 1 ≤ n by omega, ↓reduceIte]
+            rw [show m = n by omega]
+            exact heq
+  obtain ⟨ws, -, he⟩ := walk P.len (Nat.le_refl _)
+  refine ⟨fun m => ScopedTerm.forget (θ (ws m) 0), fun k hk => ?_⟩
+  have e := he k hk
+  obtain ⟨r, -, hr⟩ := RawConstellation.exists_ray_of_rayRef (P.out_ref k hk)
+  obtain ⟨s, -, hs⟩ := RawConstellation.exists_ray_of_rayRef (P.in_ref k hk)
+  have h1 := (hU.underlying r).2
+  have h2 := (hU.underlying s).2
+  rw [hr] at h1
+  rw [hs] at h2
+  rw [Term.subst_congr_hasVar (fun _ => ScopedTerm.forget (θ (ws k) 0))
+      (fun z => ScopedTerm.forget (θ (ws k) z)) (fun z hz => by rw [h1 z hz]),
+    Term.subst_congr_hasVar (fun _ => ScopedTerm.forget (θ (ws (k + 1)) 0))
+      (fun z => ScopedTerm.forget (θ (ws (k + 1)) z)) (fun z hz => by rw [h2 z hz])]
+  exact e
+
+/-- **Negative lemma: links pairwise unifiable but jointly inconsistent give no class.** Under
+one variable per ray and at most one partner per ray, a path of links (each pairwise unifiable,
+being a link) whose links have no joint solution, starting at a star reached from every star,
+leaves `Φ` with **no** correct saturated class. No tree hypothesis: the dependency graph may have
+cycles. -/
+theorem LinkPath.no_class (P : LinkPath Φ B) (hU : Φ.OneVariable) (hone : Φ.AtMostOnePartner B)
+    (hreach : ∀ o : Φ.Occurrence, Φ.LinkReach B o.val (P.star 0)) (hns : ¬ P.Solvable) :
+    ∀ _D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B, False :=
+  fun D => hns (P.solvable_of_class hU hone hreach D)
+
+/-- **Negative lemma, counting classes**: under `LinkPath.no_class`'s hypotheses, not
+`SingleClass`, and finitely many (zero) classes. -/
+theorem LinkPath.not_singleClass (P : LinkPath Φ B) (hU : Φ.OneVariable)
+    (hone : Φ.AtMostOnePartner B)
+    (hreach : ∀ o : Φ.Occurrence, Φ.LinkReach B o.val (P.star 0)) (hns : ¬ P.Solvable) :
+    ¬ Φ.SingleClass B ∧ Φ.FiniteClasses B :=
+  have h := P.no_class hU hone hreach hns
+  ⟨fun ⟨D, _⟩ => h D, ⟨[], fun D => (h D).elim⟩⟩
+
+end Paths
+
+end TranscendentalSyntax.SourceStellar

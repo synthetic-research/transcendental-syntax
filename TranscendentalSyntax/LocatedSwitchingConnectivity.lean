@@ -1,3 +1,4 @@
+import TranscendentalSyntax.ExecutionLinkPaths
 import TranscendentalSyntax.LocatedSwitchingLinearity
 
 /-!
@@ -17,8 +18,11 @@ exactly when there is a star and every two stars reach each other
 stays free. The proof colour-erases the rays with no partner (#292's
 `RawConstellation.eraseUnlinked`, which changes no class), and applies the tree-component classes of
 #207 and #237 (`componentClassOf`, `componentClassOf_eq_iff`, `exists_eq_componentClassOf`), the
-library's analogue for unique partners. One class also gives no cycle, with at most one partner
-(`RawConstellation.AtMostOnePartner.dependencyAcyclic_of_singleClass`).
+library's analogue for unique partners. The argument is stated once, for any hypothesis making
+the colour-erased diagrams correct
+(`RawConstellation.AtMostOnePartner.classes_components_of_diagramsCorrect`, in
+`ExecutionLinkPaths`); here renaming links give it. One class also gives no cycle, with at most one
+partner (`RawConstellation.AtMostOnePartner.dependencyAcyclic_of_singleClass`).
 
 **Contraction and connectivity** (`Contraction.linkConnected`, `Contraction.linkConnected_of_lifts`,
 graph theory on #314's `Contraction`). A contraction keeps connectivity when every star of the
@@ -62,34 +66,9 @@ correct saturated classes identifies exactly the stars that reach each other. -/
 theorem RawConstellation.AtMostOnePartner.classes_components (hN : Φ.SupportBelow N)
     (hone : Φ.AtMostOnePartner B) (hlink : Φ.RenamingLinked B) (hacyc : DependencyAcyclic Φ B) :
     ∃ f : Φ.Occurrence → RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B,
-      (∀ d, ∃ o, f o = d) ∧ ∀ o o', f o = f o' ↔ Φ.LinkReach B o.val o'.val := by
-  have hc := RawConstellation.linkCorrespondence_eraseUnlinked (Φ := Φ) (B := B)
-  have hp := hc.linkPattern
-  let E := Φ.eraseUnlinked B
-  have hNE : E.SupportBelow N := hN.eraseUnlinked
-  have hup : E.UniquePartners B := hone.uniquePartners_eraseUnlinked
-  have hcorr : E.DiagramsCorrect B := RawConstellation.RenamingLinked.diagramsCorrect hlink.eraseUnlinked
-  have hacE : DependencyAcyclic E B := DependencyAcyclic.of_linkPattern hp.symm hacyc
-  have htree : ∀ o : E.Occurrence, E.TreeComponent B N o.val := fun o => hacE.treeComponent N o.val
-  let bij := RayInjectiveCorrectSaturatedDiagram.acrossBijection hc
-  let toE : Φ.Occurrence → E.Occurrence := fun o =>
-    ⟨o.val, RawConstellation.occurs_of_shape hc.shape o.property⟩
-  refine ⟨fun o => bij.backward (E.componentClassOf hNE hup hcorr (toE o)), fun d => ?_,
-    fun o o' => ?_⟩
-  · obtain ⟨o, ho⟩ := E.exists_eq_componentClassOf hNE hup hcorr htree (bij.forward d)
-    refine ⟨⟨o.val, RawConstellation.occurs_of_shape hc.symm.shape o.property⟩, ?_⟩
-    show bij.backward _ = d
-    have : toE ⟨o.val, RawConstellation.occurs_of_shape hc.symm.shape o.property⟩ = o := rfl
-    rw [this, ← ho, bij.leftInv]
-  · constructor
-    · intro h
-      have h' := congrArg bij.forward h
-      rw [bij.rightInv, bij.rightInv, E.componentClassOf_eq_iff hNE hup hcorr htree] at h'
-      exact h'.of_linkPattern hp.symm
-    · intro h
-      show bij.backward _ = bij.backward _
-      rw [(E.componentClassOf_eq_iff hNE hup hcorr htree (toE o) (toE o')).mpr
-        (h.of_linkPattern hp)]
+      (∀ d, ∃ o, f o = d) ∧ ∀ o o', f o = f o' ↔ Φ.LinkReach B o.val o'.val :=
+  hone.classes_components_of_diagramsCorrect hN
+    (RawConstellation.RenamingLinked.diagramsCorrect hlink.eraseUnlinked) hacyc
 
 /-- **One class exactly when one component**, with at most one partner and no cycle: a star, and
 every two stars reach each other. -/
