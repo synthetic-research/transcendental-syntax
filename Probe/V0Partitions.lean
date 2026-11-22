@@ -6,7 +6,9 @@ import Probe.MLLPartitions
 
 For every MLL formula `C`, address `w`, test `T ∈ oitests C w` and member `M ∈ ointerp C w`, the
 link graph of `M ⊎ T` is a tree containing every star (`tree_glue`): it is `DependencyAcyclic`, and
-every star reaches every star. So every test–member pair is jointly solved (`jointlySolved_all`).
+every star reaches every star. So every test–member pair is jointly solved (`jointlySolved_all`),
+and the identity vehicle is in `⟦⊢ C, C^⊥⟧ᵒ` for every `C` (`identity_osequent_all`), which
+re-derives `nested_osequent` (`nested_osequent_of_trees`).
 
 The proof is the one of `c3-v0-components.md`, with the partition theorem of `MLLPartitions`:
 - **Star partitions** (`blocks`): two sites in one block when one star holds the rays of a given
@@ -780,7 +782,7 @@ theorem tree_glue (C : Formula) (w : SequentVertex) (hT : oitests C w T) (hM : o
 
 end Pairs
 
-/-! ## F. Joint solvability -/
+/-! ## F. Joint solvability, and identity soundness -/
 
 section Joint
 
@@ -793,6 +795,17 @@ theorem jointlySolved_all (C : Formula) (w : SequentVertex) : JointlySolved C w 
   obtain ⟨hac, hreach⟩ := tree_glue C w hT hM
   obtain ⟨N, hN⟩ := hO.1.1.1
   exact class_solution hN hO.1.1.2.1 hac hO.2 hreach
+
+/-- **Identity soundness for every `C`**, in `𝒰ᵒ`: the identity vehicle is in `⟦⊢ C, C^⊥⟧ᵒ`
+(`identity_osequent` with `jointlySolved_all`). -/
+theorem identity_osequent_all (C : Formula) :
+    osequent [C, C.dual] (idVehicle C r₀ (swapRel 0 1)) :=
+  identity_osequent C (jointlySolved_all C r₀)
+
+/-- **The check against `V0Nested`**: `nested_osequent`, re-derived through
+`nested_of_jointlySolved`. -/
+theorem nested_osequent_of_trees : osequent Γn typedN :=
+  nested_of_jointlySolved (jointlySolved_all FL r₀)
 
 end Joint
 
