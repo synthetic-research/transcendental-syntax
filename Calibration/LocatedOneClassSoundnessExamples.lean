@@ -1,5 +1,6 @@
 import Calibration.LocatedOneClassConnectivesExamples
 import Calibration.LocatedStrictMLLExamples
+import TranscendentalSyntax.LocatedOneClassProperness
 import TranscendentalSyntax.LocatedOneClassSoundness
 
 /-!
@@ -20,7 +21,8 @@ printed Def 6.13 or Thms 6.12 and 6.14. No cut, no units and no flip.
   stars and links of `[+s_u(X)]` (`oneAt_linkGen`); a test `a'` of `[+s_u(X)]` with the link then
   meets `[+s_v(X)]`, hence its whole closure at `v` (`oneAt_biorthogonal_of_generators`).
 - **`tensorAxioms` is accepted** (`tensorAxioms_mem`): #329's MIX-free derivation of
-  `⊢ X₀ ⊗ X₁, X₀^⊥, X₁^⊥` has its polarised vehicle in `⟦⊢ Γ⟧¹`, by `OneClassBasis.vehicle_mem`.
+  `⊢ X₀ ⊗ X₁, X₀^⊥, X₁^⊥` has its polarised vehicle in `⟦⊢ Γ⟧¹`, by #350's soundness under (N)
+  (`OneClassBasis.vehicle_mem_of_activeProper`).
 - **`mixAxioms` separates the two semantics**: its vehicle lies in the MIX semantics `⟦⊢ Γ⟧` over
   #310's `oneRayBasis` (`mixAxioms_mem_mix`, #321's soundness), and its polarised vehicle is not in
   `⟦⊢ X₀, X₀^⊥, X₁, X₁^⊥⟧¹` (`mixAxioms_not_mem`), by `OneClassBasis.not_placed_append`. `⟦⊢ Γ⟧`
@@ -28,7 +30,7 @@ printed Def 6.13 or Thms 6.12 and 6.14. No cut, no units and no flip.
 
 **Not claimed.** Membership of #321's unpolarised vehicles (by hand they fail, see
 `LocatedOneClassSoundness`); (N) for compound formulas (it fails for ⅋ over another basis, and
-#354's `vehicle_mem'` does without it: `LocatedOneClassPropernessExamples`; over `atomBasis` every
+`OneClassBasis.vehicle_mem` does without it: `LocatedOneClassPropernessExamples`; over `atomBasis` every
 formula is proper, and the completeness half holds: `LocatedOneClassCompletenessExamples`); cut,
 units, the flip; ES2022 Lemma 5.2, Def 6.13 and Thms 6.12 and 6.14 as printed.
 -/
@@ -287,9 +289,9 @@ end Axiom
 /-! ## Soundness on `tensorAxioms`, and MIX -/
 
 /-- **`tensorAxioms`' polarised vehicle lies in `⟦⊢ X₀ ⊗ X₁, X₀^⊥, X₁^⊥⟧¹`**, by
-`OneClassBasis.vehicle_mem`: it is MIX-free, and its active formulas are atoms. -/
+`OneClassBasis.vehicle_mem_of_activeProper`: it is MIX-free, and its active formulas are atoms. -/
 theorem tensorAxioms_mem : atomBasis.sequent Γtensor tensorAxioms.oneVehicle :=
-  atomBasis.vehicle_mem atomBasis_axiomRealised tensorAxioms ⟨trivial, trivial⟩
+  atomBasis.vehicle_mem_of_activeProper atomBasis_axiomRealised tensorAxioms ⟨trivial, trivial⟩
     ⟨proper_atom 0, proper_atom 1, trivial, trivial⟩
 
 /-- **`mixAxioms`' vehicle lies in the MIX semantics `⟦⊢ Γ⟧`** over #310's `oneRayBasis`

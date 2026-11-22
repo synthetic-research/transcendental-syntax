@@ -647,14 +647,14 @@ theorem correctMLL_of_mem (hA : Ω.AtomicTests) {Γ : List Formula} {L : Links}
 /-- **Soundness at the oriented vehicle, without (N)**: over a basis realising the axioms, a
 `CorrectMLL` linking has its polarised vehicle in `⟦⊢ Γ⟧¹`. #329's
 `correctMLL_iff_mixFree_derivable` gives a MIX-free derivation with the linking up to
-`LinkEquiv`, #354's `vehicle_mem'` puts its vehicle in `⟦⊢ Γ⟧¹`, and #353's
+`LinkEquiv`, #354's soundness, `vehicle_mem` since #355, puts its vehicle in `⟦⊢ Γ⟧¹`, and #353's
 `Derivation.oneVehicle_orient` moves it to `orient Γ L`. -/
 theorem mem_of_correctMLL (hax : Ω.AxiomRealised) {Γ : List Formula} {L : Links} (hne : Γ ≠ [])
     (hL : IsLinking Γ L) (hd : JoinsDual Γ L) (h : (structureOf Γ L).CorrectMLL = true) :
     Ω.sequent Γ (oneLinkingVehicle (orient Γ L)) := by
   obtain ⟨d, hm, hdL⟩ := (correctMLL_iff_mixFree_derivable hne hL hd).mp h
   obtain ⟨e⟩ := d.oneVehicle_orient hdL
-  exact Ω.placed_of_equiv e (Ω.vehicle_mem' hax d hm)
+  exact Ω.placed_of_equiv e (Ω.vehicle_mem hax d hm)
 
 /-- **The one-class semantics is complete and sound for MLL linkings**: for a nonempty sequent
 `⊢ Γ`, a linking `L` of its leaves joining dual atoms, and a one-class basis with `AxiomRealised`
