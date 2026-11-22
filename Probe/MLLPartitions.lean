@@ -17,8 +17,8 @@ formulas, sites and dependency graphs.
   at the position `ℓ.key` for each site of a block of `P`, `−ℓ(X)` for `Q`, padding elsewhere. Its
   links are the sites in both domains (`pc_dual`), parallel links kept.
 - **Trees** (`Tree`): `G(P, Q)` is acyclic in the library's sense (`DependencyAcyclic`: no closed
-  non-backtracking walk of positive length, so double links count as cycles), connected (`Conn`:
-  any two sites of the domains are joined through blocks, `Joined`) and non-empty. The orthogonal
+  non-backtracking walk of positive length, so double links count as cycles), connected (`Connected`:
+  any two sites of the domains are joined through blocks, `BlockPath`) and non-empty. The orthogonal
   of a family of partitions is `Orth`.
 - **The generic witness partitions `W(C)`** (`Wit`): one block at a literal, unions at `⊗`, and at
   `⅋` the fusion of the block of any site of one side with the block of any site of the other
@@ -34,7 +34,7 @@ induction of `c3-v0-components.md`:
   `H(Q, Y)` is a forest, `Q ∘ Y` (`comp`) has no empty block (`NoEmpty`) and `G(Q ∘ Y, X)` is a
   tree. Acyclicity goes both ways through the library's contraction of tree components
   (`contraction`, `Contraction.dependencyAcyclic`, `Contraction.dependencyAcyclic_of_lifts`);
-  connectivity is argued on sites (`conn_compose`, `conn_of_compose`, `noEmpty_of_conn`);
+  connectivity is argued on sites (`connected_compose`, `connected_of_compose`, `noEmpty_of_connected`);
 - the `⅋` step (`thm_par`), and the `⊗` step as the `⅋` step of the duals (`thm_dual`).
 
 **Scope.** `N` bounds the keys of `C`'s sites, so that every site has its position in the stars.
@@ -381,22 +381,22 @@ positive length (`DependencyAcyclic`), double links included. -/
 def Forest (N : Nat) (P Q : Part) : Prop := DependencyAcyclic (pc N P Q) selectStable
 
 /-- **Two sites joined through blocks of `P` and `Q`.** -/
-inductive Joined (P Q : Part) : StableSite → StableSite → Prop
-  | left {x y : StableSite} : P x y → Joined P Q x y
-  | right {x y : StableSite} : Q x y → Joined P Q x y
-  | trans {x y z : StableSite} : Joined P Q x y → Joined P Q y z → Joined P Q x z
+inductive BlockPath (P Q : Part) : StableSite → StableSite → Prop
+  | left {x y : StableSite} : P x y → BlockPath P Q x y
+  | right {x y : StableSite} : Q x y → BlockPath P Q x y
+  | trans {x y z : StableSite} : BlockPath P Q x y → BlockPath P Q y z → BlockPath P Q x z
 
 /-- **A site of either domain.** -/
 def Dom (P Q : Part) (x : StableSite) : Prop := P x x ∨ Q x x
 
 /-- **The bipartite multigraph is connected**: any two sites of the domains are joined. -/
-def Conn (P Q : Part) : Prop := ∀ x y : StableSite, Dom P Q x → Dom P Q y → Joined P Q x y
+def Connected (P Q : Part) : Prop := ∀ x y : StableSite, Dom P Q x → Dom P Q y → BlockPath P Q x y
 
 /-- **`P` and `Q` are orthogonal**: their bipartite multigraph is a tree, with at least one
 vertex. -/
 structure Tree (N : Nat) (P Q : Part) : Prop where
   forest : Forest N P Q
-  conn : Conn P Q
+  connected : Connected P Q
   nonempty : ∃ x, Dom P Q x
 
 /-- **The orthogonal of a family of partitions.** -/
@@ -404,32 +404,32 @@ def Orth (N : Nat) (S : Part → Prop) (P : Part) : Prop := ∀ W, S W → Tree 
 
 variable {N : Nat} {P Q P' Q' : Part}
 
-theorem Joined.swap {x y : StableSite} (h : Joined P Q x y) : Joined Q P x y := by
+theorem BlockPath.swap {x y : StableSite} (h : BlockPath P Q x y) : BlockPath Q P x y := by
   induction h with
   | left h => exact .right h
   | right h => exact .left h
   | trans _ _ ih₁ ih₂ => exact .trans ih₁ ih₂
 
-theorem Joined.symm (hP : IsPart P) (hQ : IsPart Q) {x y : StableSite} (h : Joined P Q x y) :
-    Joined P Q y x := by
+theorem BlockPath.symm (hP : IsPart P) (hQ : IsPart Q) {x y : StableSite} (h : BlockPath P Q x y) :
+    BlockPath P Q y x := by
   induction h with
   | left h => exact .left (hP.symm h)
   | right h => exact .right (hQ.symm h)
   | trans _ _ ih₁ ih₂ => exact .trans ih₂ ih₁
 
-theorem Joined.dom (hP : IsPart P) (hQ : IsPart Q) {x y : StableSite} (h : Joined P Q x y) :
+theorem BlockPath.dom (hP : IsPart P) (hQ : IsPart Q) {x y : StableSite} (h : BlockPath P Q x y) :
     Dom P Q x ∧ Dom P Q y := by
   induction h with
   | left h => exact ⟨.inl (hP.left h), .inl (hP.right h)⟩
   | right h => exact ⟨.inr (hQ.left h), .inr (hQ.right h)⟩
   | trans _ _ ih₁ ih₂ => exact ⟨ih₁.1, ih₂.2⟩
 
-theorem Joined.refl {x : StableSite} (h : Dom P Q x) : Joined P Q x x :=
+theorem BlockPath.refl {x : StableSite} (h : Dom P Q x) : BlockPath P Q x x :=
   h.elim .left .right
 
 /-- **Joining along steps that are joined elsewhere.** -/
-theorem Joined.lift (h₁ : ∀ x y, P x y → Joined P' Q' x y) (h₂ : ∀ x y, Q x y → Joined P' Q' x y)
-    {x y : StableSite} (h : Joined P Q x y) : Joined P' Q' x y := by
+theorem BlockPath.lift (h₁ : ∀ x y, P x y → BlockPath P' Q' x y) (h₂ : ∀ x y, Q x y → BlockPath P' Q' x y)
+    {x y : StableSite} (h : BlockPath P Q x y) : BlockPath P' Q' x y := by
   induction h with
   | left h => exact h₁ _ _ h
   | right h => exact h₂ _ _ h
@@ -461,11 +461,11 @@ theorem forest_symm (h : Forest N P Q) : Forest N Q P := by
     refine Prod.ext ?_ h₂
     split at h₁ <;> split at h₁ <;> omega
 
-theorem conn_symm (h : Conn P Q) : Conn Q P := fun x y hx hy =>
+theorem connected_symm (h : Connected P Q) : Connected Q P := fun x y hx hy =>
   (h x y (hx.symm) (hy.symm)).swap
 
 theorem Tree.symm (h : Tree N P Q) : Tree N Q P :=
-  ⟨forest_symm h.forest, conn_symm h.conn, let ⟨x, hx⟩ := h.nonempty; ⟨x, hx.symm⟩⟩
+  ⟨forest_symm h.forest, connected_symm h.connected, let ⟨x, hx⟩ := h.nonempty; ⟨x, hx.symm⟩⟩
 
 end Trees
 
@@ -489,11 +489,11 @@ structure Setting (L₁ : StableSite → Prop) (Q X Y : Part) : Prop where
 /-- **The contracted partition `Q ∘ Y`**: the sites of `L₁` in `Q`'s domain, two of them in one
 block when they are joined through `Q` and `Y`. -/
 def comp (Q Y : Part) (L₁ : StableSite → Prop) : Part :=
-  fun x y => L₁ x ∧ Q x x ∧ L₁ y ∧ Q y y ∧ Joined Q Y x y
+  fun x y => L₁ x ∧ Q x x ∧ L₁ y ∧ Q y y ∧ BlockPath Q Y x y
 
 /-- **Every component of `H(Q, Y)` meets `L₁` in `Q`'s domain**: `Q ∘ Y` has no empty block. -/
 def NoEmpty (Q Y : Part) (L₁ : StableSite → Prop) : Prop :=
-  ∀ z, Dom Q Y z → ∃ x, L₁ x ∧ Q x x ∧ Joined Q Y x z
+  ∀ z, Dom Q Y z → ∃ x, L₁ x ∧ Q x x ∧ BlockPath Q Y x z
 
 /-- **The internal colours**: those of the sites outside `L₁`. -/
 def inner (L₁ : StableSite → Prop) : Bool → Nat → Prop :=
@@ -501,7 +501,7 @@ def inner (L₁ : StableSite → Prop) : Bool → Nat → Prop :=
 
 /-- **The canonical member of `z`'s component in `Q ∘ Y`.** -/
 noncomputable def compRep (Q Y : Part) (L₁ : StableSite → Prop) (z : StableSite) : StableSite :=
-  Classical.epsilon fun x => L₁ x ∧ Q x x ∧ Joined Q Y x z
+  Classical.epsilon fun x => L₁ x ∧ Q x x ∧ BlockPath Q Y x z
 
 /-- **The references of external rays in the contraction**: a ray of a block of `Q` moves to its
 block of `Q ∘ Y`; the others stay. -/
@@ -556,15 +556,15 @@ theorem isPart_comp (hQ : IsPart Q) (hY : IsPart Y) : IsPart (comp Q Y L₁) :=
   ⟨fun ⟨h₁, h₂, h₃, h₄, h₅⟩ => ⟨h₃, h₄, h₁, h₂, h₅.symm hQ hY⟩,
     fun ⟨h₁, h₂, _, _, h₅⟩ ⟨_, _, h₃, h₄, h₅'⟩ => ⟨h₁, h₂, h₃, h₄, .trans h₅ h₅'⟩⟩
 
-theorem compRep_congr (hQ : IsPart Q) (hY : IsPart Y) {z z' : StableSite} (h : Joined Q Y z z') :
+theorem compRep_congr (hQ : IsPart Q) (hY : IsPart Y) {z z' : StableSite} (h : BlockPath Q Y z z') :
     compRep Q Y L₁ z = compRep Q Y L₁ z' :=
   epsilon_congr fun _ => ⟨fun ⟨a, b, c⟩ => ⟨a, b, c.trans h⟩,
     fun ⟨a, b, c⟩ => ⟨a, b, c.trans (h.symm hQ hY)⟩⟩
 
-theorem compRep_spec {z : StableSite} (h : ∃ x, L₁ x ∧ Q x x ∧ Joined Q Y x z) :
+theorem compRep_spec {z : StableSite} (h : ∃ x, L₁ x ∧ Q x x ∧ BlockPath Q Y x z) :
     L₁ (compRep Q Y L₁ z) ∧ Q (compRep Q Y L₁ z) (compRep Q Y L₁ z) ∧
-      Joined Q Y (compRep Q Y L₁ z) z :=
-  Classical.epsilon_spec (p := fun x => L₁ x ∧ Q x x ∧ Joined Q Y x z) h
+      BlockPath Q Y (compRep Q Y L₁ z) z :=
+  Classical.epsilon_spec (p := fun x => L₁ x ∧ Q x x ∧ BlockPath Q Y x z) h
 
 theorem canon_comp {z : StableSite} (hz : L₁ z) (hq : Q z z) :
     canon (comp Q Y L₁) z = compRep Q Y L₁ z :=
@@ -586,7 +586,7 @@ theorem hv_y {z : StableSite} (h : ¬ Q z z) : hv Q X Y z = 2 * bix (union X Y) 
 
 /-- **Sites joined through `Q` and `Y` have their vertices joined by internal links.** -/
 theorem hv_joined (S : Setting L₁ Q X Y) (hN : ∀ ℓ, Dom Q Y ℓ → ℓ.key < N) {z z' : StableSite}
-    (h : Joined Q Y z z') :
+    (h : BlockPath Q Y z z') :
     InternallyJoined (pc N Q (union X Y)) selectStable (inner L₁) (hv Q X Y z) (hv Q X Y z') := by
   -- the link at a site of `Q`'s and `Y`'s domains, from the `Q` end and from the `Y` end
   have up : ∀ {y : StableSite}, Q y y → Y y y →
@@ -814,7 +814,7 @@ theorem forest_compose (S : Setting L₁ Q X Y) (hN : ∀ ℓ, Dom Q Y ℓ → �
 /-- **A projection of a site `z` of `G(Q, X ∪ Y)` to `G(Q ∘ Y, X)`**: a site of `z`'s block of
 `X`, or a site of `L₁` in `Q`'s domain joined to `z` through `Q` and `Y`. -/
 def Proj (Q X Y : Part) (L₁ : StableSite → Prop) (z u : StableSite) : Prop :=
-  (X z z ∧ X z u) ∨ (Dom Q Y z ∧ L₁ u ∧ Q u u ∧ Joined Q Y z u)
+  (X z z ∧ X z u) ∨ (Dom Q Y z ∧ L₁ u ∧ Q u u ∧ BlockPath Q Y z u)
 
 theorem proj_dom (S : Setting L₁ Q X Y) {z u : StableSite} (h : Proj Q X Y L₁ z u) :
     Dom (comp Q Y L₁) X u :=
@@ -822,7 +822,7 @@ theorem proj_dom (S : Setting L₁ Q X Y) {z u : StableSite} (h : Proj Q X Y L�
 
 /-- **Two projections of one site are joined** in `G(Q ∘ Y, X)`. -/
 theorem proj_joined (S : Setting L₁ Q X Y) {z u u' : StableSite} (h : Proj Q X Y L₁ z u)
-    (h' : Proj Q X Y L₁ z u') : Joined (comp Q Y L₁) X u u' := by
+    (h' : Proj Q X Y L₁ z u') : BlockPath (comp Q Y L₁) X u u' := by
   rcases h with ⟨hz, hu⟩ | ⟨hd, hl, hq, hj⟩ <;> rcases h' with ⟨hz', hu'⟩ | ⟨hd', hl', hq', hj'⟩
   · exact .right (S.x.trans (S.x.symm hu) hu')
   · have hlz := S.xl z hz
@@ -847,16 +847,16 @@ theorem proj_step (S : Setting L₁ Q X Y) (hne : NoEmpty Q Y L₁) {z w : Stabl
   rcases h with h | h | h
   · obtain ⟨x, hl, hqx, hj⟩ := hne z (.inl (S.q.left h))
     exact ⟨x, .inr ⟨.inl (S.q.left h), hl, hqx, hj.symm S.q S.y⟩,
-      .inr ⟨.inl (S.q.right h), hl, hqx, (Joined.left (S.q.symm h)).trans (hj.symm S.q S.y)⟩⟩
+      .inr ⟨.inl (S.q.right h), hl, hqx, (BlockPath.left (S.q.symm h)).trans (hj.symm S.q S.y)⟩⟩
   · exact ⟨z, .inl ⟨S.x.left h, S.x.left h⟩, .inl ⟨S.x.right h, S.x.symm h⟩⟩
   · obtain ⟨x, hl, hqx, hj⟩ := hne z (.inr (S.y.left h))
     exact ⟨x, .inr ⟨.inr (S.y.left h), hl, hqx, hj.symm S.q S.y⟩,
-      .inr ⟨.inr (S.y.right h), hl, hqx, (Joined.right (S.y.symm h)).trans (hj.symm S.q S.y)⟩⟩
+      .inr ⟨.inr (S.y.right h), hl, hqx, (BlockPath.right (S.y.symm h)).trans (hj.symm S.q S.y)⟩⟩
 
-/-- **Joined sites have joined projections.** -/
+/-- **BlockPath sites have joined projections.** -/
 theorem proj_main (S : Setting L₁ Q X Y) (hne : NoEmpty Q Y L₁) {z w : StableSite}
-    (h : Joined Q (union X Y) z w) :
-    ∀ u v, Proj Q X Y L₁ z u → Proj Q X Y L₁ w v → Joined (comp Q Y L₁) X u v := by
+    (h : BlockPath Q (union X Y) z w) :
+    ∀ u v, Proj Q X Y L₁ z u → Proj Q X Y L₁ w v → BlockPath (comp Q Y L₁) X u v := by
   induction h with
   | left h =>
       intro u v hu hv
@@ -873,15 +873,15 @@ theorem proj_main (S : Setting L₁ Q X Y) (hne : NoEmpty Q Y L₁) {z w : Stabl
 
 /-- **Lemma 3, connectivity (⇐)**: with no empty block, `G(Q ∘ Y, X)` connected makes
 `G(Q, X ∪ Y)` connected. -/
-theorem conn_of_compose (S : Setting L₁ Q X Y) (hne : NoEmpty Q Y L₁)
-    (hc : Conn (comp Q Y L₁) X) : Conn Q (union X Y) := by
+theorem connected_of_compose (S : Setting L₁ Q X Y) (hne : NoEmpty Q Y L₁)
+    (hc : Connected (comp Q Y L₁) X) : Connected Q (union X Y) := by
   intro x y hx hy
   obtain ⟨u, hu⟩ := proj_exists S hne hx
   obtain ⟨v, hv⟩ := proj_exists S hne hy
-  have lift : ∀ {a b : StableSite}, Joined (comp Q Y L₁) X a b → Joined Q (union X Y) a b :=
+  have lift : ∀ {a b : StableSite}, BlockPath (comp Q Y L₁) X a b → BlockPath Q (union X Y) a b :=
     fun h => h.lift (fun _ _ h => h.2.2.2.2.lift (fun _ _ h => .left h) (fun _ _ h => .right (.inr h)))
       (fun _ _ h => .right (.inl h))
-  have back : ∀ {z w : StableSite}, Proj Q X Y L₁ z w → Joined Q (union X Y) z w := fun h =>
+  have back : ∀ {z w : StableSite}, Proj Q X Y L₁ z w → BlockPath Q (union X Y) z w := fun h =>
     h.elim (fun ⟨_, h⟩ => .right (.inl h))
       (fun ⟨_, _, _, hj⟩ => hj.lift (fun _ _ h => .left h) (fun _ _ h => .right (.inr h)))
   exact ((back hu).trans (lift (hc u v (proj_dom S hu) (proj_dom S hv)))).trans
@@ -889,8 +889,8 @@ theorem conn_of_compose (S : Setting L₁ Q X Y) (hne : NoEmpty Q Y L₁)
 
 /-- **Lemma 3, connectivity (⇒)**: `G(Q, X ∪ Y)` connected, with no empty block, makes
 `G(Q ∘ Y, X)` connected. -/
-theorem conn_compose (S : Setting L₁ Q X Y) (hc : Conn Q (union X Y)) (hne : NoEmpty Q Y L₁) :
-    Conn (comp Q Y L₁) X := by
+theorem connected_compose (S : Setting L₁ Q X Y) (hc : Connected Q (union X Y)) (hne : NoEmpty Q Y L₁) :
+    Connected (comp Q Y L₁) X := by
   intro x y hx hy
   have self : ∀ {z : StableSite}, Dom (comp Q Y L₁) X z →
       Proj Q X Y L₁ z z ∧ Dom Q (union X Y) z := fun {z} h =>
@@ -901,16 +901,16 @@ theorem conn_compose (S : Setting L₁ Q X Y) (hc : Conn Q (union X Y)) (hne : N
 /-- **No empty block, from connectivity**: if `G(Q, X ∪ Y)` is connected and has a site of `X`, or
 one of `L₁` in `Q`'s domain, every component of `H(Q, Y)` meets `L₁` in `Q`'s domain. A component
 that did not would have no link to the rest. -/
-theorem noEmpty_of_conn (S : Setting L₁ Q X Y) (hc : Conn Q (union X Y))
+theorem noEmpty_of_connected (S : Setting L₁ Q X Y) (hc : Connected Q (union X Y))
     (hx : ∃ x, X x x ∨ (L₁ x ∧ Q x x)) : NoEmpty Q Y L₁ := by
   let K : StableSite → Prop := fun z =>
-    Dom Q Y z ∧ ¬ ∃ x, L₁ x ∧ Q x x ∧ Joined Q Y x z
-  have inv : ∀ {z w : StableSite}, Joined Q (union X Y) z w →
-      (K z ↔ K w) ∧ (K z → Joined Q Y z w) := by
+    Dom Q Y z ∧ ¬ ∃ x, L₁ x ∧ Q x x ∧ BlockPath Q Y x z
+  have inv : ∀ {z w : StableSite}, BlockPath Q (union X Y) z w →
+      (K z ↔ K w) ∧ (K z → BlockPath Q Y z w) := by
     intro z w h
     induction h with
     | @left z w h =>
-        have hj : Joined Q Y z w := .left h
+        have hj : BlockPath Q Y z w := .left h
         exact ⟨⟨fun ⟨_, hn⟩ => ⟨.inl (S.q.right h),
             fun ⟨x, a, b, c⟩ => hn ⟨x, a, b, c.trans (hj.symm S.q S.y)⟩⟩,
           fun ⟨_, hn⟩ => ⟨.inl (S.q.left h), fun ⟨x, a, b, c⟩ => hn ⟨x, a, b, c.trans hj⟩⟩⟩,
@@ -923,7 +923,7 @@ theorem noEmpty_of_conn (S : Setting L₁ Q X Y) (hc : Conn Q (union X Y))
             exact hn ⟨y, hl, hq, .left hq⟩
           exact ⟨⟨fun k => (notK (S.x.left h) k).elim, fun k => (notK (S.x.right h) k).elim⟩,
             fun k => (notK (S.x.left h) k).elim⟩
-        · have hj : Joined Q Y z w := .right h
+        · have hj : BlockPath Q Y z w := .right h
           exact ⟨⟨fun ⟨_, hn⟩ => ⟨.inr (S.y.right h),
               fun ⟨x, a, b, c⟩ => hn ⟨x, a, b, c.trans (hj.symm S.q S.y)⟩⟩,
             fun ⟨_, hn⟩ => ⟨.inr (S.y.left h), fun ⟨x, a, b, c⟩ => hn ⟨x, a, b, c.trans hj⟩⟩⟩,
@@ -949,8 +949,8 @@ theorem tree_compose (S : Setting L₁ Q X Y) (hN : ∀ ℓ, Dom Q Y ℓ → ℓ
     (ht : Tree N Q (union X Y)) (hx : ∃ x, X x x ∨ (L₁ x ∧ Q x x)) :
     Forest N Q Y ∧ NoEmpty Q Y L₁ ∧ Tree N (comp Q Y L₁) X := by
   obtain ⟨hf, hf'⟩ := (forest_compose S hN).mp ht.forest
-  have hne := noEmpty_of_conn S ht.conn hx
-  refine ⟨hf, hne, hf', conn_compose S ht.conn hne, ?_⟩
+  have hne := noEmpty_of_connected S ht.connected hx
+  refine ⟨hf, hne, hf', connected_compose S ht.connected hne, ?_⟩
   obtain ⟨x, h⟩ := hx
   exact ⟨x, h.elim .inr (fun ⟨hl, hq⟩ => .inl (comp_self hl hq))⟩
 
@@ -959,7 +959,7 @@ tree, then `G(Q, X ∪ Y)` is a tree. -/
 theorem tree_of_compose (S : Setting L₁ Q X Y) (hN : ∀ ℓ, Dom Q Y ℓ → ℓ.key < N)
     (hf : Forest N Q Y) (hne : NoEmpty Q Y L₁) (ht : Tree N (comp Q Y L₁) X) :
     Tree N Q (union X Y) := by
-  refine ⟨(forest_compose S hN).mpr ⟨hf, ht.forest⟩, conn_of_compose S hne ht.conn, ?_⟩
+  refine ⟨(forest_compose S hN).mpr ⟨hf, ht.forest⟩, connected_of_compose S hne ht.connected, ?_⟩
   obtain ⟨x, h⟩ := ht.nonempty
   exact ⟨x, h.elim (fun hc => .inl hc.2.1) (fun hx => .inr (.inl hx))⟩
 
@@ -1106,7 +1106,7 @@ theorem comp_fuse {L₁ : StableSite → Prop} {W₁ W₂ PB : Part} (h₁ : IsP
     comp (fuse W₁ W₂ a b) PB L₁ = W₁ := by
   -- sites on the far side of `a`'s block: that block, or outside `L₁`
   let S₁ : StableSite → Prop := fun z => W₁ z a ∨ ¬ L₁ z
-  have inv : ∀ {z u : StableSite}, Joined (fuse W₁ W₂ a b) PB z u →
+  have inv : ∀ {z u : StableSite}, BlockPath (fuse W₁ W₂ a b) PB z u →
       (S₁ z ↔ S₁ u) ∧ (¬ S₁ z → W₁ z u) := by
     intro z u h
     induction h with
@@ -1237,7 +1237,7 @@ theorem thm_literal {N : Nat} {C : Formula} {w : SequentVertex}
   have ex : x = .address w := hx.elim (fun h => hC x (hPd x h)) (fun h => hC x (hQd x h))
   have ey : y = .address w := hy.elim (fun h => hC y (hPd y h)) (fun h => hC y (hQd y h))
   obtain rfl : x = y := ex.trans ey.symm
-  exact Joined.refl hx
+  exact BlockPath.refl hx
 
 /-- **The statement for `C` is the statement for `C^⊥`**, as orthogonality is symmetric and
 `C^⊥⊥ = C`. -/
