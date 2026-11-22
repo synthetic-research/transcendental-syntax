@@ -42,6 +42,17 @@ inputs and, as admissible values at a leaf of `Xᵢ` or `Xᵢ^⊥`, the ground p
 **G5, the class count** (`union_oneClass`): `tree_singleClass` gives exactly one class, so
 `V ⊎ T ∈ 𝒰ᵒ` with one class, and `V ∈ ⟦⊢ Γ⟧ᵒ`.
 
+**Checks** (§G). Membership is invariant under presentation (`osequent_of_equiv`).
+- `ProbeV0Tree.typed_osequent` and `ProbeV0Nested.nested_osequent` are the theorem at `dc` and `dN`
+  (`typed_osequent_seq`, `nested_osequent_seq`).
+- G6: the η-expanded derivation of `⊢ C, C^⊥` (`etaDer`) has a vehicle presenting
+  `idVehicle C r₀ (swapRel 0 1)` (`eta_vehicle`: star by star in leaf order, a wire's rays
+  exchanged at the negative leaves), so identity soundness for every `C` is an instance
+  (`identity_osequent_seq`).
+- G7, proof nets (`correctMLL_osequent`): a linking of a nonempty `⊢ Γ` joining dual atoms whose
+  structure is `CorrectMLL` has its oriented polarised vehicle in `⟦⊢ Γ⟧ᵒ`, through the library's
+  MLL sequentialisation (`exists_mixFree_derivation_of_correctMLL`).
+
 Scope: the reconstructed objective-instance universe `𝒰ᵒ` (`ProbeV0Obj.OU`) with a site-only
 selection, narrower than ES2022's objective fragment after Def 2.2; counting classes, the library's
 ray-injective execution, #292's linear base, stable sites. Cut-free, MIX-free MLL without units;
@@ -806,5 +817,126 @@ theorem sequent_osequent (d : Derivation Γ) (hm : d.MixFree) : osequent Γ d.on
     fun _ hT => (union_oneClass d hm hT).symm⟩
 
 end Soundness
+
+/-! ## G. Checks: the earlier instances, identity soundness, proof nets -/
+
+section Checks
+
+/-- **Membership of `⟦⊢ Γ⟧ᵒ` is invariant under presentation.** -/
+theorem osequent_of_equiv {Γ : List Formula} {V V' : RawConstellation signature}
+    (h : osequent Γ V) (e : V.PresentationEquiv V') : osequent Γ V' :=
+  ⟨h.1.of_equiv (fun _ h => h) e, fun T hT =>
+    (h.2 T hT).of_equiv ((RawConstellation.PresentationEquiv.refl T).disjointUnion e) fun _ h => h⟩
+
+/-- **`ProbeV0Tree.typed_osequent`, again**: the theorem at `dc`, whose vehicle is `typedV`. -/
+theorem typed_osequent_seq : osequent Γc typedV := dc_vehicle ▸ sequent_osequent dc dc_mixFree
+
+/-- **`ProbeV0Nested.nested_osequent`, again**: the theorem at `dN`, whose vehicle is `typedN`. -/
+theorem nested_osequent_seq : osequent Γn typedN := dN_vehicle ▸ sequent_osequent dN dN_mixFree
+
+/-- **The η-expanded derivation of `⊢ C, C^⊥`**: an axiom at an atom; at `⊗`, the tensor of the two
+expansions, then the par of the duals; at `⅋`, the tensor of the exchanged expansions, then the
+par; exchanges bring the active formulas first. -/
+def etaDer : (C : Formula) → Derivation [C, C.dual]
+  | .atom i => .ax i
+  | .negAtom i => .exch [] (.ax i)
+  | .tensor a b => .exch [] (.par (.exch [a.dual] (.exch [] (.tensor (etaDer a) (etaDer b)))))
+  | .par a b => .par (.exch [a] (.exch [] (.tensor (.exch [] (etaDer a)) (.exch [] (etaDer b)))))
+
+theorem etaDer_mixFree : ∀ C : Formula, (etaDer C).MixFree
+  | .atom _ => trivial
+  | .negAtom _ => trivial
+  | .tensor a b => ⟨etaDer_mixFree a, etaDer_mixFree b⟩
+  | .par a b => ⟨etaDer_mixFree a, etaDer_mixFree b⟩
+
+/-- **The η-expansion's links**: one per leaf, the address in `C` with the address in `C^⊥`, the
+atom first. -/
+def etaLinks : Formula → SequentVertex → SequentVertex → List (SequentVertex × SequentVertex)
+  | .atom _, w, w' => [(w, w')]
+  | .negAtom _, w, w' => [(w', w)]
+  | .tensor a b, w, w' =>
+      etaLinks a (child w .left) (child w' .left) ++ etaLinks b (child w .right) (child w' .right)
+  | .par a b, w, w' =>
+      etaLinks a (child w .left) (child w' .left) ++ etaLinks b (child w .right) (child w' .right)
+
+theorem etaDer_links : ∀ (C : Formula) (w w' : SequentVertex),
+    (etaDer C).links [(C, w), (C.dual, w')] = etaLinks C w w'
+  | .atom _, _, _ => rfl
+  | .negAtom _, _, _ => rfl
+  | .tensor a b, w, w' => by
+      show (etaDer a).links [(a, child w .left), (a.dual, child w' .left)] ++
+        (etaDer b).links [(b, child w .right), (b.dual, child w' .right)] = _
+      rw [etaDer_links a, etaDer_links b]
+      rfl
+  | .par a b, w, w' => by
+      show (etaDer a).links [(a, child w .left), (a.dual, child w' .left)] ++
+        (etaDer b).links [(b, child w .right), (b.dual, child w' .right)] = _
+      rw [etaDer_links a, etaDer_links b]
+      rfl
+
+/-- **The η-expansion's polarised vehicle presents the identity vehicle**: star by star in the order
+of the leaves, with a wire's two rays exchanged at the negative leaves. -/
+theorem eta_equiv {ρ : SiteRelocation} {σ : StableSite → Bool} : ∀ (C : Formula)
+    {w w' : SequentVertex}, Moves ρ w w' → PolOK σ C w →
+      (oneLinkingVehicle (etaLinks C w w')).PresentationEquivalent
+        (RawConstellation.ofList ((leaves C w).map fun ℓ =>
+          binaryStar (ray (σ ℓ) ℓ X) (ray (!σ ℓ) (ρ.map ℓ) X)))
+  | .atom _, w, w', hm, hσ => by
+      refine ⟨ofListSingle (RawStar.VariantMap.ofEq ?_)⟩
+      show oneLinkStar w w' = binaryStar (ray (σ (.address w)) (.address w) X)
+        (ray (!σ (.address w)) (ρ.map (.address w)) X)
+      rw [hσ, hm.self]
+      rfl
+  | .negAtom _, w, w', hm, hσ => by
+      refine ⟨ofListSingle ((binaryStar_swap _ _).trans (RawStar.VariantMap.ofEq ?_))⟩
+      show binaryStar (stableRay false (.address w)) (stableRay true (.address w')) =
+        binaryStar (ray (σ (.address w)) (.address w) X)
+          (ray (!σ (.address w)) (ρ.map (.address w)) X)
+      rw [hσ, hm.self]
+      rfl
+  | .tensor a b, w, w', hm, ⟨ha, hb⟩ => by
+      obtain ⟨e₁⟩ := eta_equiv a (hm.child .left) ha
+      obtain ⟨e₂⟩ := eta_equiv b (hm.child .right) hb
+      show Nonempty ((oneLinkingVehicle (_ ++ _)).PresentationEquiv
+        (RawConstellation.ofList ((leaves a (child w .left) ++ leaves b (child w .right)).map _)))
+      rw [List.map_append]
+      exact ⟨(oneLinkingVehicle_append _ _).trans
+        ((e₁.disjointUnion e₂).trans (RawConstellation.ofListAppend _ _).symm)⟩
+  | .par a b, w, w', hm, ⟨ha, hb⟩ => by
+      obtain ⟨e₁⟩ := eta_equiv a (hm.child .left) ha
+      obtain ⟨e₂⟩ := eta_equiv b (hm.child .right) hb
+      show Nonempty ((oneLinkingVehicle (_ ++ _)).PresentationEquiv
+        (RawConstellation.ofList ((leaves a (child w .left) ++ leaves b (child w .right)).map _)))
+      rw [List.map_append]
+      exact ⟨(oneLinkingVehicle_append _ _).trans
+        ((e₁.disjointUnion e₂).trans (RawConstellation.ofListAppend _ _).symm)⟩
+
+/-- **The η-derivation's vehicle presents `idVehicle C r₀ (swapRel 0 1)`** (G6). -/
+theorem eta_vehicle (C : Formula) :
+    (etaDer C).oneVehicle.PresentationEquivalent (idVehicle C r₀ (swapRel 0 1)) := by
+  show (oneLinkingVehicle ((etaDer C).links [(C, r₀), (C.dual, r₁)])).PresentationEquivalent _
+  rw [etaDer_links]
+  exact eta_equiv C moves_swap (polOK_aux _ C r₀ fun _ _ => rfl)
+
+/-- **Identity soundness for every `C` is an instance** (G6): `identity_osequent_fused` and
+`identity_osequent_all`, through the η-expanded derivation. -/
+theorem identity_osequent_seq (C : Formula) :
+    osequent [C, C.dual] (idVehicle C r₀ (swapRel 0 1)) :=
+  let ⟨e⟩ := eta_vehicle C
+  osequent_of_equiv (sequent_osequent (etaDer C) (etaDer_mixFree C)) e
+
+/-- **Proof nets** (G7). For a nonempty `⊢ Γ` and a linking `L` of its leaves joining dual atoms
+whose structure is `CorrectMLL`, the polarised vehicle of `L`, oriented atom first, lies in
+`⟦⊢ Γ⟧ᵒ`: the library's MLL sequentialisation gives a MIX-free derivation with that linking up to
+orientation and order (`exists_mixFree_derivation_of_correctMLL`), whose vehicle presents it
+(`Derivation.oneVehicle_orient`). -/
+theorem correctMLL_osequent {Γ : List Formula} {L : Links} (hne : Γ ≠ []) (hL : IsLinking Γ L)
+    (hd : ProofLikeStructure.JoinsDual Γ L) (hc : (structureOf Γ L).CorrectMLL = true) :
+    osequent Γ (oneLinkingVehicle (orient Γ L)) := by
+  obtain ⟨d, hm, hdL⟩ := exists_mixFree_derivation_of_correctMLL hne hL hd hc
+  obtain ⟨e⟩ := d.oneVehicle_orient hdL
+  exact osequent_of_equiv (sequent_osequent d hm) e
+
+end Checks
 
 end TranscendentalSyntax.MLL.ProbeV0SequentSoundness

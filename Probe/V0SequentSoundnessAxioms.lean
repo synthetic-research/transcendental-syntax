@@ -22,3 +22,10 @@ open TranscendentalSyntax.MLL
 #print axioms ProbeV0SequentSoundness.test_free
 #print axioms ProbeV0SequentSoundness.union_oneClass
 #print axioms ProbeV0SequentSoundness.sequent_osequent
+#print axioms ProbeV0SequentSoundness.osequent_of_equiv
+#print axioms ProbeV0SequentSoundness.typed_osequent_seq
+#print axioms ProbeV0SequentSoundness.nested_osequent_seq
+#print axioms ProbeV0SequentSoundness.etaDer_links
+#print axioms ProbeV0SequentSoundness.eta_vehicle
+#print axioms ProbeV0SequentSoundness.identity_osequent_seq
+#print axioms ProbeV0SequentSoundness.correctMLL_osequent
