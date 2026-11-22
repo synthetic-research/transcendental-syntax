@@ -1,3 +1,4 @@
+import TranscendentalSyntax.LocatedOneClassProperness
 import TranscendentalSyntax.LocatedOneClassSoundness
 import TranscendentalSyntax.LinkingVehicleInjectivity
 import TranscendentalSyntax.ProofTranslation
@@ -48,15 +49,16 @@ through it:
 - **derivations**: two derivations of `⊢ Γ` have equivalent polarised vehicles exactly when
   their linkings are `LinkEquiv` (`Derivation.oneVehicle_presentationEquivalent_iff`), and a
   derivation whose linking is `L` up to `LinkEquiv` has the polarised vehicle of `orient Γ L`
-  (`Derivation.oneVehicle_orient`); so #350's soundness covers every typed linking that is a
-  MIX-free derivation's up to `LinkEquiv`, at its oriented vehicle (`OneClassBasis.orient_mem`);
+  (`Derivation.oneVehicle_orient`); so one-class soundness (`OneClassBasis.vehicle_mem`, #354's
+  form without (N)) covers every typed linking that is a MIX-free derivation's up to `LinkEquiv`,
+  at its oriented vehicle (`OneClassBasis.orient_mem`);
 - **#344**: its statements (certification as `seqLabel Γ` exactly under `JoinsDual` up to
   `LinkEquiv`) are about linkings, not vehicles, so they apply unchanged to the linkings that the
   oriented polarised vehicles determine; nothing new is proved for them here.
 
 The reading is presentation-theoretic: `PresentationEquivalent` is a bijection of occurrences,
 multiplicities included, at the stable sites. No `linearBase` membership, execution or `hMGU` is
-used, except in `OneClassBasis.orient_mem`, which is #350's soundness.
+used, except in `OneClassBasis.orient_mem`, which is one-class soundness.
 
 **Not claimed.** An orientation for linkings that are not typed (`orient` is defined for all,
 but is typed and invariant only under `JoinsDual`); #347's cut composition for polarised vehicles;
@@ -444,13 +446,13 @@ theorem Derivation.oneVehicle_presentationEquivalent_iff {Γ : List Formula}
   have := orient_presentationEquivalent_iff d.isLinking d'.isLinking d.joinsDual
   rwa [d.orient_linking, d'.orient_linking] at this
 
-/-- **#350's soundness at the oriented vehicle of a typed linking**: over a one-class basis
-realising the axioms, if a MIX-free derivation with proper active formulas has the linking `L` up to
-`LinkEquiv`, the polarised vehicle of `orient Γ L` lies in `⟦⊢ Γ⟧¹`. -/
+/-- **One-class soundness at the oriented vehicle of a typed linking**: over a one-class basis
+realising the axioms, if a MIX-free derivation has the linking `L` up to `LinkEquiv`, the polarised
+vehicle of `orient Γ L` lies in `⟦⊢ Γ⟧¹`. -/
 theorem OneClassBasis.orient_mem (Ω : OneClassBasis) (hax : Ω.AxiomRealised) {Γ : List Formula}
-    (d : Derivation Γ) (hm : d.MixFree) (hN : d.ActiveProper Ω) {L : Links}
+    (d : Derivation Γ) (hm : d.MixFree) {L : Links}
     (h : LinkEquiv d.linking L) : Ω.sequent Γ (oneLinkingVehicle (orient Γ L)) := by
   obtain ⟨e⟩ := d.oneVehicle_orient h
-  exact Ω.placed_of_equiv e (Ω.vehicle_mem hax d hm hN)
+  exact Ω.placed_of_equiv e (Ω.vehicle_mem hax d hm)
 
 end TranscendentalSyntax.MLL
