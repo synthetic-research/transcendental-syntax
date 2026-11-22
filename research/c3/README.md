@@ -46,7 +46,7 @@ imported together; `check.sh` audits them separately.
 | `V0Coverage`, `V0CoverageAxioms` | signed coverage of identity vehicles: the ⊗ and ⅋ rules | `c3-v0-coverage.md` | 7082921854 |
 | `V0Contraction`, `V0ContractionAxioms` | no new links; wire contraction; identity soundness given joint solvability | `c3-v0-contraction.md` | 7083796264 |
 | none (tool `components_partitions.py`) | components of `M ⊎ T` for test–member pairs: none without a class, none cyclic | `c3-v0-components.md` | 7084650488 |
-| `MLLPartitions`, `V0Partitions`, `V0PartitionsAxioms` | the partition theorem in Lean, without `OU`; test–member unions are spanning trees; `JointlySolved` and identity soundness for every formula | `c3-v0-partitions.md` | not posted |
+| `MLLPartitions`, `V0Partitions`, `V0PartitionsAxioms` | the partition theorem in Lean, without `OU`; test–member unions are spanning trees; `JointlySolved` and identity soundness for every formula | `c3-v0-partitions.md` | 7085744090 |
 
 The scope of every result is stated in its note: (V0) is an experimental reconstruction in the
 objective-instance universe with a site-only selection, not ES2022's all-colour model, and the
