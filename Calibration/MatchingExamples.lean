@@ -47,7 +47,9 @@ Calibrations of `ExecutionMatching` (#135, T5).
   (`twoVariables_singleClass`, by `ExecutionLinkPaths`' star-scoped positive lemma). Counting
   classes, with no MGU hypothesis.
 
-Scope: the ray-injective reconstruction of ES2022's execution, under `hMGU`.
+Scope: the ray-injective reconstruction of ES2022's execution. The entry calculations are under
+`hMGU`; the class-counting results (`mismatch_no_diagram`, `mismatch_no_class`, the `TwoVariables`
+section) do not need it.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.MatchingExamples
