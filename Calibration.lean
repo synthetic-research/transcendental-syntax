@@ -28,6 +28,7 @@ import Calibration.LinearTrefoilExamples
 import Calibration.LocatedBehavioursExamples
 import Calibration.MatchableVsExecutable
 import Calibration.MatchingExamples
+import Calibration.WireFusionExamples
 import Calibration.MultiplicityCounterexample
 import Calibration.OneEdgeSubjectiveDiagram
 import Calibration.OneVariableExamples
