@@ -49,7 +49,7 @@ only; no `sorry`, no `native_decide`. *By hand*: argued here only. *Open*: neith
 
 ## Part B, wire contraction
 
-- **As briefed, it fails** (Lean: `contraction_needs_identification`).
+- **Without the identification, it fails** (Lean: `contraction_needs_identification`).
   - The constellation: a wire `[+a(X), −b(X)]` whose two rays each have exactly one partner,
     between `[−a(0·X)]` and `[+b(1·X)]`, beside a padding star.
   - With the wire it has exactly one class, the path through the wire being jointly inconsistent
@@ -117,5 +117,7 @@ only; no `sorry`, no `native_decide`. *By hand*: argued here only. *Open*: neith
 - **Next bounded step.** Prove `JointlySolved` for `Γn` in Lean, which re-derives
   `nested_osequent` through `nested_of_jointlySolved`. Then attempt the general skeleton
   orthogonality, or else the diagram-level contraction.
-- **Promote later, after review.** `nf_all` and `right_links` need `𝒰ᵒ` in the library. The
-  frame-level `wire_glue`, `cut_edge` and `gen_solve` are general.
+- **Promote later, after review.** Nothing yet: `nf_all`, `right_links`, `wire_glue` and
+  `gen_solve` use `𝒰ᵒ`'s notions (`OU`, `PreTest`, `VSide`, `GenSide`), which are not in the
+  library. Only `cut_edge` (`V0Generic`: a link of an acyclic constellation is a bridge) is stated
+  for any constellation.
