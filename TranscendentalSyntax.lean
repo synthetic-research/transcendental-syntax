@@ -88,6 +88,7 @@ import TranscendentalSyntax.ExecutionOneVariable
 import TranscendentalSyntax.CyclicCovers
 import TranscendentalSyntax.ExecutionMatching
 import TranscendentalSyntax.ExecutionLinkPaths
+import TranscendentalSyntax.WireFusion
 import TranscendentalSyntax.DependencyCycles
 import TranscendentalSyntax.Orthogonality
 import TranscendentalSyntax.ProofStructureOrthogonality
