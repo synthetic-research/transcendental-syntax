@@ -345,6 +345,30 @@ theorem tensor_rule {C : Formula} {w : SequentVertex} {ℓ : StableSite} (hℓ :
   simp only at this
   omega
 
+/-- **The same rule from `Iface.tests`' tree clause.** Steps 3, 5 and 6 are already packaged
+there (`gen_tree`: `gen_cons` with the probe's `acyclic_of_singleClassS` and `allReach`, the
+copies of #360's lemmas); only the isolating witness (step 1) and step 4 are new. -/
+theorem tensor_rule_of_tree {C : Formula} {w : SequentVertex} {ℓ : StableSite}
+    (hℓ : TensorLeaf C w ℓ) {T : RawConstellation signature} (hT : oitests C w T) :
+    HasSignedRayAt T (!sg C w ℓ) ℓ := by
+  obtain ⟨W, G, hw, a, a', hne, ha, ha', hiso⟩ := iso_witness C w ℓ hℓ
+  have I := ifaceC C w
+  obtain ⟨-, gG⟩ := I.gen hw
+  obtain ⟨hPre, htree, -⟩ := I.tests hT
+  obtain ⟨-, hreach⟩ := htree hw
+  refine Classical.byContradiction fun hno => ?_
+  have := gl_closed gG.vside hPre (fun n => n = 2 * a) (fun x y H => ?_)
+    (hreach ⟨2 * a, gl_occV ha⟩ ⟨2 * a', gl_occV ha'⟩) rfl
+  · simp only at this
+    omega
+  · obtain ⟨ℓ', k, p, k', p', w', t, h1, h2, -, rfl, rfl⟩ := H
+    simp only
+    refine ⟨fun e => ?_, fun e => by omega⟩
+    obtain rfl : k = a := by omega
+    obtain ⟨b, t', e⟩ := hiso p _ h1
+    obtain ⟨-, rfl, -⟩ := ray_inj e
+    exact (hno ⟨k', p', t, h2⟩).elim
+
 end TensorRule
 
 /-! ## D. Step 7: the `⅋` rule by duality, and the roots -/
@@ -552,6 +576,14 @@ theorem fm_coverage {T B : RawConstellation signature} (hT : oitests Fm r₀ T)
   rw [oitests_dual_reloc Fm moves_swap] at hB
   obtain ⟨M, hM, rfl⟩ := hB
   exact ⟨h0, h1, (hasSignedRayAt_relocate (ointerp_sub Fm r₀ M hM).2 _ u2).mpr (fm_members hM)⟩
+
+/-- **The general corollary at `C = (X₀ ⊗ X₁^⊥) ⅋ X₂`**: each of the three wires of `V_C` has a
+partner in `T` or in `B` (`identity_partner` with the exchange of conclusions `swapRel 0 1`). -/
+theorem fm_partner {T B : RawConstellation signature} (hT : oitests Fm r₀ T)
+    (hB : oitests Fm.dual r₁ B) {ℓ : StableSite} (hℓ : formulaSites Fm r₀ ℓ) :
+    Partner T (ray (sg Fm r₀ ℓ) ℓ X) ∨
+      Partner B (ray (sg Fm.dual r₁ ((swapRel 0 1).map ℓ)) ((swapRel 0 1).map ℓ) X) :=
+  identity_partner Fm moves_swap hℓ hT hB
 
 end Checks
 

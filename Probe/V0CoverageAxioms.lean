@@ -3,6 +3,7 @@ open TranscendentalSyntax.MLL.ProbeV0Coverage
 #print axioms partner_iff
 #print axioms iso_witness
 #print axioms tensor_rule
+#print axioms tensor_rule_of_tree
 #print axioms par_rule
 #print axioms atom_root_members
 #print axioms negAtom_root_tests
@@ -17,3 +18,4 @@ open TranscendentalSyntax.MLL.ProbeV0Coverage
 #print axioms fm_tests
 #print axioms fm_members
 #print axioms fm_coverage
+#print axioms fm_partner
