@@ -15,7 +15,8 @@ the general facts that survived review were promoted to the library by separate 
   on #58. They mention a working directory `$S` that no longer applies.
 - **Tools:** `research/c3/tools/`: `TypeHashes.lean` (statement hashes,
   `lake env lean --run research/c3/tools/TypeHashes.lean > hashes.tsv`), `cmp_hash.py` (compare
-  two hash files) and `ci_local.sh` (the Lean workflow's checks, run locally in a worktree).
+  two hash files), `ci_local.sh` (the Lean workflow's checks, run locally in a worktree) and
+  `components_partitions.py` (the partition-level check of `c3-v0-components.md`, in Python).
 
 ## The probes
 
@@ -44,6 +45,7 @@ imported together; `check.sh` audits them separately.
 | `V0Ident`, `V0IdentAxioms` | the identity route: relocation, coverage | `c3-v0-identity.md` | 7081998768 |
 | `V0Coverage`, `V0CoverageAxioms` | signed coverage of identity vehicles: the ⊗ and ⅋ rules | `c3-v0-coverage.md` | 7082921854 |
 | `V0Contraction`, `V0ContractionAxioms` | no new links; wire contraction; identity soundness given joint solvability | `c3-v0-contraction.md` | 7083796264 |
+| none (tool `components_partitions.py`) | components of `M ⊎ T` for test–member pairs: none without a class, none cyclic | `c3-v0-components.md` | not posted |
 
 The scope of every result is stated in its note: (V0) is an experimental reconstruction in the
 objective-instance universe with a site-only selection, not ES2022's all-colour model, and the

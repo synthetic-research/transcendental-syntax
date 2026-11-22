@@ -15,10 +15,9 @@ choice of `(x)` and `|` at each node; literal polarity does not affect partition
 - `PiT(C) = W(C)^perp`: every partition orthogonal to all of `W(C)`; `PiM(C) = W(C^perp)^perp`;
 - **main check**: every `P` in `PiT(C)` and `Q` in `PiM(C)` are orthogonal, except `P = Q = {}`
   at a literal; it also reports the coverage of every pair and that generic witnesses lie in the
-  other side's set.
+  other side's set, and asserts `|W| = #(x)(C) + 1` for every `W` in `W(C)`.
 
 With `--lemmas` it also checks the steps of the hand proof in the note, up to `--lemma-leaves`:
-- `|W| = #(x)(C) + 1` for every `W` in `W(C)`;
 - `PiT(A | B)` is exactly the unions `PA u PB` with `PA` in `PiT(A)`, `PB` in `PiT(B)`;
 - the composition lemma: `G(Q, X u Y)` is a tree iff `H(Q, Y)` is a forest and
   `G(Q o Y, X)` is a tree, where `X` and `Y` live on complementary leaf sets and `Q o Y` has one
