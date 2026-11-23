@@ -59,10 +59,11 @@ no link across, which is stronger than the printed shared-variable condition of 
 - H1, relative orthogonality per formula location, here: motivated by Seiller, *Interaction
   graphs: multiplicatives* (APAL 163(12), 2012; ES2022's [98]), Defs 20–26, which ES2022 §6
   cites. A precedent, not a correspondence: its projects and conducts are not constellations with
-  ES2022's execution and class counting. The research probes also show it essential: with the
-  negations taken in ES2022's universe of all constellations, or in the joint universe of the
-  axiom's two sites, Def 5.14 fails at the axiom, and in the joint universe the axiom's vehicle is
-  not in the par (`LocalisedStellar.SourceUniverse`).
+  ES2022's execution and class counting. For the model's basis it cannot be dropped in the two
+  larger universes tried: with the negations taken in ES2022's universe of all constellations, or
+  in the joint universe of the axiom's two sites, Def 5.14 fails at the axiom, and in the joint
+  universe the axiom's vehicle is not in the par (`LocalisedStellar.SourceUniverse`). This is not a
+  no-go result for other semantics, nor a uniqueness result for relative orthogonality.
 - H2, a relocation basis (`LocalisedStellar.Interpretation`, `LocalisedStellar.Representation`):
   supported by the locative tradition, [98] Def 52; it replaces Def 6.1's printed adapter, which
   has no instance in the model's basis (`printed_adapter_fails`, `LocalisedStellar.SourceUniverse`).
