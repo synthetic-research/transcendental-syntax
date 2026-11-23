@@ -8,7 +8,9 @@ before more work builds on them. It promotes nothing; the definitions stay in th
 experimental; (c), with syntactic typing under `JoinsDual`, stays the established reconstruction on
 `main`. Posted on #58 as issuecomment-7096105061. Updated after the review of the cut study
 (`c3-v0-cut.md`, issuecomment-7096695393): its results, a section on established boundaries, and
-the open gates in the agreed order. Now carried on `research/c3-v0-cut`.*
+the open gates in the agreed order. Updated again after the review of cut with proof-net premises
+(issuecomment-7097457627): that result, and the canonical-orientation convention (item 10). Now
+carried on `research/c3-v0-associativity`.*
 
 ## The model
 
@@ -41,6 +43,12 @@ hypothesis of the colour-selection study it carries (H1–H4).
 9. **Sequents** (`osequent`): `⟦⊢ C₁, …, Cₙ⟧ᵒ = (T₁ ⊙ ⋯ ⊙ Tₙ)^⊥` at the sequent's sites, with
    `Tₖ = ¬⟦Cₖ⟧` at `Cₖ`'s root placement. This n-ary form is the definition. It equals the
    iterated ⅋ for two conclusions (by hand); for three or more that is open (associativity, below).
+10. **Vehicles of proof nets.** The vehicle of a linking `L` of `Γ` is the polarised vehicle of
+    its canonical orientation, `oneLinkingVehicle (orient Γ L)`, with the `Xᵢ` end of each pair
+    first (library `orient`). The order of a pair's endpoints carries no meaning before
+    orientation, but the polarised vehicle depends on it (library `oneLinkingVehicle_not_swap`).
+    For pairs already in that order, `orient` is the identity (`orient_eq_self`). Without
+    orientation a reversed axiom pair breaks cut (by hand, in `c3-v0-cut.md`).
 
 ## Relationship with ES2022
 
@@ -80,6 +88,11 @@ hypothesis of the colour-selection study it carries (H1–H4).
   derivations of `⊢ A, Γ` and `⊢ A^⊥, Δ`, with vehicles `P` and `Q`. Then `Ex(P ⊎ K^pol_A ⊎ Q)`
   presents the vehicle of a MIX-free derivation of `⊢ Γ, Δ`, and lies in `osequent (Γ ++ Δ)`. The
   cut wiring `K^pol_A` is (V0)'s own identity vehicle of `A^⊥` (`oneCutWiring_osequent`).
+- **Cut for proof nets** (`ProbeV0CutProofNets.cut_execution_nets`, `cut_osequent_nets`). Take
+  typed (`JoinsDual`), MLL-correct linkings of `⊢ A, Γ` and `⊢ A^⊥, Δ`. Cut through `K^pol_A`, their
+  canonically oriented vehicles (item 10) execute to the vehicle of a MIX-free derivation of
+  `⊢ Γ, Δ`, which lies in `osequent (Γ ++ Δ)`. This completes proof-net cut soundness for the
+  model. It is a corollary of the derivation case through MIX-free sequentialisation.
 - **The axiom–cut step at the class level** (`ProbeV0Cut.axCut_singleClass_iff`): two wire
   fusions, assuming at most one partner and the payload identification `AxIdent`.
 
@@ -102,16 +115,14 @@ These are results about the model, not unfinished work.
 
 ## Open gates, in order
 
-1. **Associativity** (running). The question: can closure at a formula's sites be extended to a
-   larger location without changing that formula's interpretation?
-   - For (c) the library proves this in the linear base, by contracting a test's foreign links
-     (`LinearAssociativity`: `biorthogonalIn_extend_linear`, `parAt_assoc_linear`).
-   - That proof erases the linked rays. Erasing is sound for (c)'s variable payloads but drops
-     equations for (V0)'s payload links, and (V0)'s pole is one class, not finitely many classes.
-   - Until associativity is settled, soundness is soundness for `osequent`.
-2. **Cut with proof-net premises**: a corollary of `cut_execution` through sequentialisation.
-3. **Soundness at arbitrary placements**, when associativity or completeness needs it.
-4. **Typed proof-like completeness**, the next major milestone, with two targets.
+1. **Associativity: studied** (`c3-v0-associativity.md`, issuecomment-7098578076), and under
+   review. Closure at a formula's sites does not extend to a larger location, and the
+   connectives are not associative on behaviours (both Lean). At the sequent level, both
+   bracketings of three conclusions lie inside `osequent` (Lean), and equality is open.
+   Until it is settled, soundness is soundness for `osequent`.
+2. **Soundness at arbitrary placements**, when associativity or completeness needs it.
+3. **Typed proof-like completeness** (running, `research/c3-v0-completeness`), the next major
+   milestone. Completeness for `osequent` carries over to every bracketing. Two targets:
    - **Membership implies switching correctness.** The proposed route (unproved) is to show that
      the switching tests are admissible (V0) tests. Then `osequent Γ ⊆ StrictOne Γ` on linking
      vehicles, and #337's `correctMLL_iff_strictOne_of_linking` gives `CorrectMLL`.
@@ -121,8 +132,8 @@ These are results about the model, not unfinished work.
        equalities that (V0)'s typed atoms break.
      - For linking vehicles, neither adaptation changes the class count.
    - **Membership implies atomic typing** (`JoinsDual`). `StrictOne` sees only the skeleton.
-5. **A class-level cut simulation against tests**, only with an explicit, useful statement.
-6. **Deferred:**
+4. **A class-level cut simulation against tests**, only with an explicit, useful statement.
+5. **Deferred:**
    - cut for arbitrary members under K1–K5;
    - address-disciplined extensions (H4);
    - Def 6.1's same-address clause.
@@ -131,6 +142,6 @@ These are results about the model, not unfinished work.
 
 1. General execution and MLL partition mathematics, independent of (V0) (for example
    `MLLPartitions`, `MLLSequentPartitions`).
-2. The (V0) model: universe, atomic basis, relative orthogonality, connectives, sequents (this
-   note's nine items).
+2. The (V0) model: universe, atomic basis, relative orthogonality, connectives, sequents, proof-net vehicles (this
+   note's ten items).
 3. Its metatheory: identity, soundness, cut, associativity, completeness, source correspondence.
