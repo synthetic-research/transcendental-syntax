@@ -18,6 +18,10 @@ graph a forest; `ProofStructure.CorrectMLL`, every one a tree).
 - **The two axioms joined by ⊗** (`tensorAxioms`, the tensor rule on the two axioms, of
   `⊢ X₀ ⊗ X₁, X₀^⊥, X₁^⊥`) is MIX-free, so its structure is `CorrectMLL` by
   `Derivation.correctMLL`, with no computation (`tensorAxioms_correctMLL`).
+- **The η-expanded derivation** (`Derivation.etaExpansion`) of `⊢ X₀ ⊗ X₁, X₀^⊥ ⅋ X₁^⊥` links
+  each leaf of `X₀ ⊗ X₁` to the same leaf of its dual (`etaExpansion_tensor_linking`), and the leaf
+  of `Xᵢ` comes first on either side (`etaExpansion_par_linking`, for `X₀ ⅋ X₁^⊥`). For every `C`
+  the η-expansion is MIX-free, so its structure is `CorrectMLL` (`etaExpansion_correctMLL`).
 
 **Not claimed.** ES2022 Thms 4.25 and 4.26 (certifiability, Def 4.24), which ES2022 cites and the
 library does not prove; that `structureOf Γ d.linking` is Figure 24's translation of `d`.
@@ -65,5 +69,27 @@ def tensorAxioms : Derivation Γtensor :=
 /-- **Its structure is `CorrectMLL`**, by `Derivation.correctMLL`, with no computation. -/
 theorem tensorAxioms_correctMLL : (structureOf Γtensor tensorAxioms.linking).CorrectMLL = true :=
   tensorAxioms.correctMLL ⟨trivial, trivial⟩
+
+/-! ## The η-expanded derivation -/
+
+/-- **The η-expansion of `X₀ ⊗ X₁`** links each leaf of `X₀ ⊗ X₁` to the same leaf of its dual
+`X₀^⊥ ⅋ X₁^⊥`. By computation. -/
+theorem etaExpansion_tensor_linking :
+    (Derivation.etaExpansion (.tensor (.atom 0) (.atom 1))).linking =
+      [((0, [.left]), (1, [.left])), ((0, [.right]), (1, [.right]))] := by
+  decide
+
+/-- **The leaf of `Xᵢ` comes first, on either side**: in the η-expansion of `X₀ ⅋ X₁^⊥`, the
+link at the right leaf starts in the dual `X₀^⊥ ⊗ X₁`. By computation. -/
+theorem etaExpansion_par_linking :
+    (Derivation.etaExpansion (.par (.atom 0) (.negAtom 1))).linking =
+      [((0, [.left]), (1, [.left])), ((1, [.right]), (0, [.right]))] := by
+  decide
+
+/-- **The structure of every formula's η-expansion is `CorrectMLL`**: the η-expansion is MIX-free
+(`Derivation.etaExpansion_mixFree`), so `Derivation.correctMLL` applies, with no computation. -/
+theorem etaExpansion_correctMLL (C : Formula) :
+    (structureOf [C, C.dual] (Derivation.etaExpansion C).linking).CorrectMLL = true :=
+  (Derivation.etaExpansion C).correctMLL (Derivation.etaExpansion_mixFree C)
 
 end TranscendentalSyntax.MLL.DerivationConnectednessExamples

@@ -10,7 +10,8 @@ import TranscendentalSyntax.ProofTranslation
 polarised vehicle, one star `[+s_u(X), −s_v(X)]` per pair `(u, v)` (`oneLinkingVehicle`), and
 #323's `LinkEquiv` identifies `(u, v)` with `(v, u)`, which this vehicle does not. This module is
 representation infrastructure for that model: an orientation of a linking fixed by the leaves'
-labels, a signed equivalence of linkings, and the transfer of the `LinkEquiv`-based results.
+labels, a signed equivalence of linkings, the transfer of the `LinkEquiv`-based results, and the
+signs and literals at the leaves, which the polarised vehicle's rays carry.
 None of it is a source definition: ES2022 writes axioms as unordered links, and its vehicle
 `Φ^ax_S` (Def 4.17, p. 36) puts two address rays in each axiom star, not polarised this way.
 
@@ -57,6 +58,28 @@ through it:
 - **#344**: its statements (certification as `seqLabel Γ` exactly under `JoinsDual` up to
   `LinkEquiv`) are about linkings, not vehicles, so they apply unchanged to the linkings that the
   oriented polarised vehicles determine; nothing new is proved for them here.
+
+**The signs and literals of the leaves** (`isNegativeLeaf`, `leafSign`, `HasLeafSigns`,
+`LiteralAt`, `literalSign`). At the leaf sites of a formula `C` placed at an address `w`
+(`formulaSites`), a leaf of `Xᵢ` has the sign `true` (`+`) and a leaf of `Xᵢ^⊥` the sign `false`
+(`−`), the signs of `oneLinkStar`'s rays at the two ends of an axiom link; `leafSign C w` is `true`
+off the leaves. A sign map has the leaf signs of `C` (`HasLeafSigns`) when it agrees with `leafSign C w`
+at the leaves (`hasLeafSigns_of_agree`). The dual exchanges the signs at the leaves
+(`isNegativeLeaf_dual`, `leafSign_dual`, `hasLeafSigns_dual`), and a leaf carries one literal
+(`literalAt_unique`). For a placement (`placedSign`, `PlacedLiteral`, `PlacedAtom`), at most one
+entry of an apart placement holds a site (`PlacedApart.entry_unique`), so the sign at the site is
+that entry's (`placedSign_eq_leafSign`) and its literal's (`placedSign_eq_literalSign`), and the
+site carries one literal and one atom index (`placedLiteral_unique`, `placedAtom_unique`).
+
+**Derivations link dual literals** (`links_literals`): at every placement of its conclusions, each
+axiom link of a derivation joins a leaf of `Xᵢ`, its first end, to a leaf of `Xᵢ^⊥`, the literal
+form of `links_first_atom`. A derivation has a link at every such placement
+(`Derivation.links_ne_nil`); the ends of its linking are distinct
+(`Derivation.linking_ends_nodup`), and its pairs join dual literals of its root placement
+(`Derivation.linking_literals`). The polarised vehicle of a linking `L` has a star exactly below
+the length of `L` (`oneLinkingVehicle_isSome_iff`, `oneLinkingVehicle_supportBelow`), so a
+derivation's polarised vehicle has a star (`Derivation.exists_oneVehicle_isSome`). These are facts
+about the syntax alone; they arose in #58's C3 (V0) experiment.
 
 The reading is presentation-theoretic: `PresentationEquivalent` is a bijection of occurrences,
 multiplicities included, at the stable sites. No `linearBase` membership, execution or `hMGU` is
@@ -465,5 +488,476 @@ theorem OneClassBasis.orient_mem (Ω : OneClassBasis) (hax : Ω.AxiomRealised) {
     (h : LinkEquiv d.linking L) : Ω.sequent Γ (oneLinkingVehicle (orient Γ L)) := by
   obtain ⟨e⟩ := d.oneVehicle_orient h
   exact Ω.placed_of_equiv e (Ω.vehicle_mem hax d hm)
+
+/-! ## The signs and literals of the leaves
+
+The leaves of a formula `C` placed at the address `w` are the address sites of its literals
+(`formulaSites`). A leaf of `Xᵢ` has the sign `+` and a leaf of `Xᵢ^⊥` the sign `−`, the signs of
+the rays of `oneLinkStar` at the two ends of an axiom link. -/
+
+section Leaves
+
+/-- **Whether `ℓ` is a negative leaf of `C` at `w`**: the address site of a leaf `Xᵢ^⊥`. -/
+def isNegativeLeaf : Formula → SequentVertex → StableSite → Bool
+  | .atom _, _, _ => false
+  | .negAtom _, w, ℓ => decide (ℓ = .address w)
+  | .tensor a b, w, ℓ =>
+      isNegativeLeaf a (child w .left) ℓ || isNegativeLeaf b (child w .right) ℓ
+  | .par a b, w, ℓ =>
+      isNegativeLeaf a (child w .left) ℓ || isNegativeLeaf b (child w .right) ℓ
+
+/-- **A negative leaf is a leaf.** -/
+theorem formulaSites_of_isNegativeLeaf : ∀ (C : Formula) (w : SequentVertex) (ℓ : StableSite),
+    isNegativeLeaf C w ℓ = true → formulaSites C w ℓ
+  | .atom _, _, _, h => by simp [isNegativeLeaf] at h
+  | .negAtom _, w, ℓ, h => by simp only [isNegativeLeaf, decide_eq_true_eq] at h; exact h
+  | .tensor a b, w, ℓ, h => by
+      simp only [isNegativeLeaf, Bool.or_eq_true] at h
+      exact h.elim (fun h => .inl (formulaSites_of_isNegativeLeaf a _ ℓ h))
+        (fun h => .inr (formulaSites_of_isNegativeLeaf b _ ℓ h))
+  | .par a b, w, ℓ, h => by
+      simp only [isNegativeLeaf, Bool.or_eq_true] at h
+      exact h.elim (fun h => .inl (formulaSites_of_isNegativeLeaf a _ ℓ h))
+        (fun h => .inr (formulaSites_of_isNegativeLeaf b _ ℓ h))
+
+/-- **Off the leaves, no negative leaf.** -/
+theorem isNegativeLeaf_of_not_formulaSites (C : Formula) (w : SequentVertex) (ℓ : StableSite)
+    (h : ¬ formulaSites C w ℓ) : isNegativeLeaf C w ℓ = false := by
+  cases e : isNegativeLeaf C w ℓ
+  · rfl
+  · exact (h (formulaSites_of_isNegativeLeaf C w ℓ e)).elim
+
+/-- **At a leaf, the dual exchanges the negative leaves and the others.** -/
+theorem isNegativeLeaf_dual : ∀ (C : Formula) (w : SequentVertex) (ℓ : StableSite),
+    formulaSites C w ℓ → isNegativeLeaf C.dual w ℓ = !isNegativeLeaf C w ℓ
+  | .atom _, _, _, h => by simp [Formula.dual, isNegativeLeaf]; exact h
+  | .negAtom _, _, _, h => by simp [Formula.dual, isNegativeLeaf]; exact h
+  | .tensor a b, w, ℓ, h => by
+      simp only [Formula.dual, isNegativeLeaf]
+      rcases h with h | h
+      · have h' : ¬ formulaSites b (child w .right) ℓ := formulaSites_apart a b w ℓ h
+        rw [isNegativeLeaf_dual a _ ℓ h, isNegativeLeaf_of_not_formulaSites b _ ℓ h',
+          isNegativeLeaf_of_not_formulaSites b.dual _ ℓ (by rw [formulaSites_dual]; exact h')]
+        simp
+      · have h' : ¬ formulaSites a (child w .left) ℓ := fun h'' => formulaSites_apart a b w ℓ h'' h
+        rw [isNegativeLeaf_dual b _ ℓ h, isNegativeLeaf_of_not_formulaSites a _ ℓ h',
+          isNegativeLeaf_of_not_formulaSites a.dual _ ℓ (by rw [formulaSites_dual]; exact h')]
+        simp
+  | .par a b, w, ℓ, h => by
+      simp only [Formula.dual, isNegativeLeaf]
+      rcases h with h | h
+      · have h' : ¬ formulaSites b (child w .right) ℓ := formulaSites_apart a b w ℓ h
+        rw [isNegativeLeaf_dual a _ ℓ h, isNegativeLeaf_of_not_formulaSites b _ ℓ h',
+          isNegativeLeaf_of_not_formulaSites b.dual _ ℓ (by rw [formulaSites_dual]; exact h')]
+        simp
+      · have h' : ¬ formulaSites a (child w .left) ℓ := fun h'' => formulaSites_apart a b w ℓ h'' h
+        rw [isNegativeLeaf_dual b _ ℓ h, isNegativeLeaf_of_not_formulaSites a _ ℓ h',
+          isNegativeLeaf_of_not_formulaSites a.dual _ ℓ (by rw [formulaSites_dual]; exact h')]
+        simp
+
+/-- **The signs of the leaves of `C` at `w`**: `false` at the negative leaves, `true` at the
+others and off the leaves. -/
+abbrev leafSign (C : Formula) (w : SequentVertex) : StableSite → Bool :=
+  fun ℓ => !isNegativeLeaf C w ℓ
+
+theorem leafSign_of_not_formulaSites {C : Formula} {w : SequentVertex} {ℓ : StableSite}
+    (h : ¬ formulaSites C w ℓ) : leafSign C w ℓ = true := by
+  simp only [leafSign, isNegativeLeaf_of_not_formulaSites C w ℓ h, Bool.not_false]
+
+/-- **At a leaf, the dual flips the sign.** -/
+theorem leafSign_dual (C : Formula) (w : SequentVertex) {ℓ : StableSite} (h : formulaSites C w ℓ) :
+    leafSign C.dual w ℓ = !leafSign C w ℓ := by
+  simp only [leafSign, isNegativeLeaf_dual C w ℓ h]
+
+theorem not_not_leafSign (C : Formula) (w : SequentVertex) :
+    (fun ℓ => !(fun ℓ => !leafSign C w ℓ) ℓ) = leafSign C w :=
+  funext fun _ => Bool.not_not _
+
+/-- **`σ` gives each leaf of `C` at `w` the sign of its literal**: `true` at a leaf of `Xᵢ`,
+`false` at a leaf of `Xᵢ^⊥`. -/
+def HasLeafSigns (σ : StableSite → Bool) : Formula → SequentVertex → Prop
+  | .atom _, w => σ (.address w) = true
+  | .negAtom _, w => σ (.address w) = false
+  | .tensor a b, w => HasLeafSigns σ a (child w .left) ∧ HasLeafSigns σ b (child w .right)
+  | .par a b, w => HasLeafSigns σ a (child w .left) ∧ HasLeafSigns σ b (child w .right)
+
+/-- **A sign map that agrees with the leaf signs at the leaves has them.** -/
+theorem hasLeafSigns_of_agree (σ : StableSite → Bool) :
+    ∀ (C : Formula) (w : SequentVertex), (∀ ℓ, formulaSites C w ℓ → σ ℓ = !isNegativeLeaf C w ℓ) →
+      HasLeafSigns σ C w
+  | .atom _, w, h => by
+      have := h _ rfl; simp only [isNegativeLeaf, Bool.not_false] at this; exact this
+  | .negAtom _, w, h => by
+      have := h _ rfl; simp only [isNegativeLeaf, decide_true, Bool.not_true] at this; exact this
+  | .tensor a b, w, h => ⟨hasLeafSigns_of_agree σ a _ fun ℓ hℓ => by
+        rw [h ℓ (.inl hℓ)]; simp only [isNegativeLeaf]
+        cases hb : isNegativeLeaf b (child w .right) ℓ
+        · simp
+        · exact (formulaSites_apart a b w ℓ hℓ (formulaSites_of_isNegativeLeaf b _ ℓ hb)).elim,
+      hasLeafSigns_of_agree σ b _ fun ℓ hℓ => by
+        rw [h ℓ (.inr hℓ)]; simp only [isNegativeLeaf]
+        cases ha : isNegativeLeaf a (child w .left) ℓ
+        · simp
+        · exact (formulaSites_apart a b w ℓ (formulaSites_of_isNegativeLeaf a _ ℓ ha) hℓ).elim⟩
+  | .par a b, w, h => ⟨hasLeafSigns_of_agree σ a _ fun ℓ hℓ => by
+        rw [h ℓ (.inl hℓ)]; simp only [isNegativeLeaf]
+        cases hb : isNegativeLeaf b (child w .right) ℓ
+        · simp
+        · exact (formulaSites_apart a b w ℓ hℓ (formulaSites_of_isNegativeLeaf b _ ℓ hb)).elim,
+      hasLeafSigns_of_agree σ b _ fun ℓ hℓ => by
+        rw [h ℓ (.inr hℓ)]; simp only [isNegativeLeaf]
+        cases ha : isNegativeLeaf a (child w .left) ℓ
+        · simp
+        · exact (formulaSites_apart a b w ℓ (formulaSites_of_isNegativeLeaf a _ ℓ ha) hℓ).elim⟩
+
+/-- **The leaf signs of `C`, negated, are those of `C^⊥`.** -/
+theorem hasLeafSigns_dual (C : Formula) (w : SequentVertex) :
+    HasLeafSigns (fun ℓ => !leafSign C w ℓ) C.dual w :=
+  hasLeafSigns_of_agree _ C.dual w fun s hs => by
+    rw [formulaSites_dual] at hs
+    show (!leafSign C w s) = leafSign C.dual w s
+    rw [leafSign_dual C w hs]
+
+/-- **`ℓ` is the leaf of `C` at `w` carrying the literal `L`, placed at `v`.** -/
+def LiteralAt : Formula → SequentVertex → StableSite → Formula → SequentVertex → Prop
+  | .atom i, w, ℓ, L, v => L = .atom i ∧ v = w ∧ ℓ = .address w
+  | .negAtom i, w, ℓ, L, v => L = .negAtom i ∧ v = w ∧ ℓ = .address w
+  | .tensor a b, w, ℓ, L, v =>
+      LiteralAt a (child w .left) ℓ L v ∨ LiteralAt b (child w .right) ℓ L v
+  | .par a b, w, ℓ, L, v =>
+      LiteralAt a (child w .left) ℓ L v ∨ LiteralAt b (child w .right) ℓ L v
+
+/-- **The sign of a literal**: `false` for `Xᵢ^⊥`, `true` otherwise. -/
+def literalSign : Formula → Bool
+  | .negAtom _ => false
+  | _ => true
+
+theorem formulaSites_of_literalAt : ∀ {C : Formula} {w : SequentVertex} {ℓ : StableSite}
+    {L : Formula} {v : SequentVertex}, LiteralAt C w ℓ L v → formulaSites C w ℓ
+  | .atom _, _, _, _, _, ⟨_, _, h⟩ => h
+  | .negAtom _, _, _, _, _, ⟨_, _, h⟩ => h
+  | .tensor _ _, _, _, _, _, h =>
+      h.elim (fun h => .inl (formulaSites_of_literalAt h))
+        (fun h => .inr (formulaSites_of_literalAt h))
+  | .par _ _, _, _, _, _, h =>
+      h.elim (fun h => .inl (formulaSites_of_literalAt h))
+        (fun h => .inr (formulaSites_of_literalAt h))
+
+/-- **A leaf is negative exactly when its literal's sign is `false`.** -/
+theorem isNegativeLeaf_of_literalAt : ∀ {C : Formula} {w : SequentVertex} {ℓ : StableSite}
+    {L : Formula} {v : SequentVertex}, LiteralAt C w ℓ L v → isNegativeLeaf C w ℓ = !literalSign L
+  | .atom _, _, _, _, _, ⟨rfl, _, _⟩ => rfl
+  | .negAtom _, _, _, _, _, ⟨rfl, _, h⟩ => by simp [isNegativeLeaf, h, literalSign]
+  | .tensor a b, w, ℓ, _, _, h => by
+      simp only [isNegativeLeaf]
+      rcases h with h | h
+      · rw [isNegativeLeaf_of_literalAt h, isNegativeLeaf_of_not_formulaSites b _ ℓ
+          (formulaSites_apart a b w ℓ (formulaSites_of_literalAt h))]
+        simp
+      · rw [isNegativeLeaf_of_literalAt h, isNegativeLeaf_of_not_formulaSites a _ ℓ
+          (fun h' => formulaSites_apart a b w ℓ h' (formulaSites_of_literalAt h))]
+        simp
+  | .par a b, w, ℓ, _, _, h => by
+      simp only [isNegativeLeaf]
+      rcases h with h | h
+      · rw [isNegativeLeaf_of_literalAt h, isNegativeLeaf_of_not_formulaSites b _ ℓ
+          (formulaSites_apart a b w ℓ (formulaSites_of_literalAt h))]
+        simp
+      · rw [isNegativeLeaf_of_literalAt h, isNegativeLeaf_of_not_formulaSites a _ ℓ
+          (fun h' => formulaSites_apart a b w ℓ h' (formulaSites_of_literalAt h))]
+        simp
+
+/-- **The literal at a leaf is an atom or a negated atom.** -/
+theorem atom_or_negAtom_of_literalAt : ∀ {C : Formula} {w : SequentVertex} {ℓ : StableSite}
+    {L : Formula} {v : SequentVertex}, LiteralAt C w ℓ L v →
+      (∃ i, L = .atom i) ∨ ∃ i, L = .negAtom i
+  | .atom _, _, _, _, _, ⟨rfl, _, _⟩ => .inl ⟨_, rfl⟩
+  | .negAtom _, _, _, _, _, ⟨rfl, _, _⟩ => .inr ⟨_, rfl⟩
+  | .tensor _ _, _, _, _, _, h => h.elim atom_or_negAtom_of_literalAt atom_or_negAtom_of_literalAt
+  | .par _ _, _, _, _, _, h => h.elim atom_or_negAtom_of_literalAt atom_or_negAtom_of_literalAt
+
+/-- **A leaf carries one literal.** -/
+theorem literalAt_unique : ∀ {C : Formula} {w : SequentVertex} {ℓ : StableSite} {L L' : Formula}
+    {v v' : SequentVertex}, LiteralAt C w ℓ L v → LiteralAt C w ℓ L' v' → L = L'
+  | .atom _, _, _, _, _, _, _, ⟨rfl, _, _⟩, ⟨rfl, _, _⟩ => rfl
+  | .negAtom _, _, _, _, _, _, _, ⟨rfl, _, _⟩, ⟨rfl, _, _⟩ => rfl
+  | .tensor a b, w, ℓ, _, _, _, _, h, h' => by
+      rcases h with h | h <;> rcases h' with h' | h'
+      · exact literalAt_unique h h'
+      · exact (formulaSites_apart a b w ℓ (formulaSites_of_literalAt h)
+          (formulaSites_of_literalAt h')).elim
+      · exact (formulaSites_apart a b w ℓ (formulaSites_of_literalAt h')
+          (formulaSites_of_literalAt h)).elim
+      · exact literalAt_unique h h'
+  | .par a b, w, ℓ, _, _, _, _, h, h' => by
+      rcases h with h | h <;> rcases h' with h' | h'
+      · exact literalAt_unique h h'
+      · exact (formulaSites_apart a b w ℓ (formulaSites_of_literalAt h)
+          (formulaSites_of_literalAt h')).elim
+      · exact (formulaSites_apart a b w ℓ (formulaSites_of_literalAt h')
+          (formulaSites_of_literalAt h)).elim
+      · exact literalAt_unique h h'
+
+theorem negAtom_of_literalSign_eq_false {L : Formula}
+    (h : (∃ i, L = .atom i) ∨ ∃ i, L = .negAtom i) (hs : literalSign L = false) :
+    ∃ i, L = .negAtom i :=
+  h.elim (fun ⟨_, e⟩ => by subst e; cases hs) id
+
+theorem atom_of_literalSign_eq_true {L : Formula}
+    (h : (∃ i, L = .atom i) ∨ ∃ i, L = .negAtom i) (hs : literalSign L = true) :
+    ∃ i, L = .atom i :=
+  h.resolve_right fun ⟨_, e⟩ => by subst e; cases hs
+
+end Leaves
+
+/-! ## The signs and literals of a placement -/
+
+section Placements
+
+/-- **The leaf signs of a placement**: those of each formula at its address, `true` off the
+sites. -/
+def placedSign : Placement → StableSite → Bool
+  | [] => fun _ => true
+  | (C, w) :: Θ => fun ℓ => leafSign C w ℓ && placedSign Θ ℓ
+
+theorem placedSign_of_not_placedSites : ∀ (Θ : Placement) {ℓ : StableSite}, ¬ placedSites Θ ℓ →
+    placedSign Θ ℓ = true
+  | [], _, _ => rfl
+  | (C, w) :: Θ, ℓ, h => by
+      rw [placedSites_cons] at h
+      show (leafSign C w ℓ && placedSign Θ ℓ) = true
+      rw [leafSign_of_not_formulaSites fun h' => h (.inl h'),
+        placedSign_of_not_placedSites Θ fun h' => h (.inr h'), Bool.true_and]
+
+/-- **The sign of a placement at a site is its formula's.** -/
+theorem placedSign_eq_leafSign : ∀ {Θ : Placement}, PlacedApart Θ → ∀ {c : Formula × SequentVertex}
+    {ℓ : StableSite}, c ∈ Θ → formulaSites c.1 c.2 ℓ → placedSign Θ ℓ = leafSign c.1 c.2 ℓ
+  | [], _, _, _, hc, _ => by cases hc
+  | (C, w) :: Θ, h, c, ℓ, hc, hl => by
+      show (leafSign C w ℓ && placedSign Θ ℓ) = _
+      rcases List.mem_cons.mp hc with rfl | hc
+      · rw [placedSign_of_not_placedSites Θ fun ⟨d, hd, hl'⟩ => h.head d hd ℓ
+          (formulaSites_below _ _ hl) (formulaSites_below _ _ hl'), Bool.and_true]
+      · rw [leafSign_of_not_formulaSites fun h' => h.head c hc ℓ (formulaSites_below _ _ h')
+          (formulaSites_below _ _ hl), Bool.true_and]
+        exact placedSign_eq_leafSign h.tail hc hl
+
+/-- **On the sites of the tail, the sign is the tail's.** -/
+theorem placedSign_cons_of_placedSites {C : Formula} {w : SequentVertex} {Θ : Placement}
+    (h : PlacedApart ((C, w) :: Θ)) {ℓ : StableSite} (hl : placedSites Θ ℓ) :
+    placedSign ((C, w) :: Θ) ℓ = placedSign Θ ℓ := by
+  show (leafSign C w ℓ && placedSign Θ ℓ) = placedSign Θ ℓ
+  obtain ⟨d, hd, hl'⟩ := hl
+  rw [leafSign_of_not_formulaSites fun h' => h.head d hd ℓ (formulaSites_below _ _ h')
+    (formulaSites_below _ _ hl'), Bool.true_and]
+
+/-- **At most one entry of an apart placement holds a site.** -/
+theorem PlacedApart.entry_unique : ∀ {Θ : Placement}, PlacedApart Θ →
+    ∀ {c c' : Formula × SequentVertex} {ℓ : StableSite}, c ∈ Θ → c' ∈ Θ →
+      formulaSites c.1 c.2 ℓ → formulaSites c'.1 c'.2 ℓ → c = c'
+  | [], _, _, _, _, hc, _, _, _ => by cases hc
+  | d :: Θ, h, c, c', ℓ, hc, hc', hl, hl' => by
+      have hd := h.head
+      rcases List.mem_cons.mp hc with e | m
+      · rcases List.mem_cons.mp hc' with e' | m'
+        · exact e.trans e'.symm
+        · subst e
+          exact (hd c' m' ℓ (formulaSites_below _ _ hl) (formulaSites_below _ _ hl')).elim
+      · rcases List.mem_cons.mp hc' with e' | m'
+        · subst e'
+          exact (hd c m ℓ (formulaSites_below _ _ hl') (formulaSites_below _ _ hl)).elim
+        · exact PlacedApart.entry_unique h.tail m m' hl hl'
+
+/-- **The literal at a site of a placement.** -/
+def PlacedLiteral (Θ : Placement) (ℓ : StableSite) (L : Formula) : Prop :=
+  ∃ c ∈ Θ, ∃ v, LiteralAt c.1 c.2 ℓ L v
+
+/-- **The atom index at a site of a placement**: the site is a leaf of `Xᵢ` or of `Xᵢ^⊥`. -/
+def PlacedAtom (Θ : Placement) (ℓ : StableSite) (i : Nat) : Prop :=
+  PlacedLiteral Θ ℓ (.atom i) ∨ PlacedLiteral Θ ℓ (.negAtom i)
+
+/-- **A site of an apart placement carries one literal.** -/
+theorem placedLiteral_unique {Θ : Placement} (hΘ : PlacedApart Θ) {ℓ : StableSite}
+    {L L' : Formula} (h : PlacedLiteral Θ ℓ L) (h' : PlacedLiteral Θ ℓ L') : L = L' := by
+  obtain ⟨c, hc, v, hl⟩ := h
+  obtain ⟨c', hc', v', hl'⟩ := h'
+  obtain rfl : c = c' :=
+    hΘ.entry_unique hc hc' (formulaSites_of_literalAt hl) (formulaSites_of_literalAt hl')
+  exact literalAt_unique hl hl'
+
+/-- **A site of an apart placement carries one atom index.** -/
+theorem placedAtom_unique {Θ : Placement} (hΘ : PlacedApart Θ) {ℓ : StableSite} {i i' : Nat}
+    (h : PlacedAtom Θ ℓ i) (h' : PlacedAtom Θ ℓ i') : i = i' := by
+  rcases h with h | h <;> rcases h' with h' | h'
+  · cases placedLiteral_unique hΘ h h'; rfl
+  · cases placedLiteral_unique hΘ h h'
+  · cases placedLiteral_unique hΘ h h'
+  · cases placedLiteral_unique hΘ h h'; rfl
+
+theorem placedSites_of_placedLiteral {Θ : Placement} {ℓ : StableSite} {L : Formula}
+    (h : PlacedLiteral Θ ℓ L) : placedSites Θ ℓ :=
+  let ⟨c, hc, _, hl⟩ := h
+  ⟨c, hc, formulaSites_of_literalAt hl⟩
+
+/-- **The sign of an apart placement at a leaf is its literal's.** -/
+theorem placedSign_eq_literalSign {Θ : Placement} (hΘ : PlacedApart Θ) {ℓ : StableSite}
+    {L : Formula} (h : PlacedLiteral Θ ℓ L) : placedSign Θ ℓ = literalSign L := by
+  obtain ⟨c, hc, v, hl⟩ := h
+  rw [placedSign_eq_leafSign hΘ hc (formulaSites_of_literalAt hl), leafSign,
+    isNegativeLeaf_of_literalAt hl, Bool.not_not]
+
+theorem PlacedLiteral.mono {Θ Θ' : Placement} (hs : ∀ c ∈ Θ, c ∈ Θ') {ℓ : StableSite}
+    {L : Formula} (h : PlacedLiteral Θ ℓ L) : PlacedLiteral Θ' ℓ L :=
+  let ⟨c, hc, v, hl⟩ := h
+  ⟨c, hs c hc, v, hl⟩
+
+/-- **A literal of the premises' placement is one of the conclusion's**, for a ⅋ or a ⊗. -/
+theorem PlacedLiteral.of_children {A B C : Formula} {w : SequentVertex} {Θ : Placement}
+    (hC : C = .par A B ∨ C = .tensor A B) {ℓ : StableSite} {L : Formula}
+    (h : PlacedLiteral ((A, child w .left) :: (B, child w .right) :: Θ) ℓ L) :
+    PlacedLiteral ((C, w) :: Θ) ℓ L := by
+  obtain ⟨c, hc, v, hl⟩ := h
+  simp only [List.mem_cons] at hc
+  rcases hc with rfl | rfl | hc
+  · exact ⟨(C, w), List.mem_cons_self, v, by rcases hC with rfl | rfl <;> exact .inl hl⟩
+  · exact ⟨(C, w), List.mem_cons_self, v, by rcases hC with rfl | rfl <;> exact .inr hl⟩
+  · exact ⟨c, List.mem_cons_of_mem _ hc, v, hl⟩
+
+theorem atom_or_negAtom_of_placedLiteral {Θ : Placement} {ℓ : StableSite} {L : Formula}
+    (h : PlacedLiteral Θ ℓ L) : (∃ i, L = .atom i) ∨ ∃ i, L = .negAtom i :=
+  let ⟨_, _, _, hl⟩ := h
+  atom_or_negAtom_of_literalAt hl
+
+end Placements
+
+/-! ## The links of a derivation join dual literals -/
+
+/-- **Each axiom link joins a leaf of `Xᵢ` to a leaf of `Xᵢ^⊥`**, at sites of the placement,
+the leaf of `Xᵢ` first. By induction on the derivation, as `links_typed` and
+`links_first_atom`. -/
+theorem links_literals : ∀ {Γ : List Formula} (d : Derivation Γ) (Θ : Placement),
+    Θ.map Prod.fst = Γ → ∀ e ∈ d.links Θ,
+      ∃ i, PlacedLiteral Θ (.address e.1) (.atom i) ∧ PlacedLiteral Θ (.address e.2) (.negAtom i)
+  | _, .ax i, Θ, hΘ => by
+      match Θ, hΘ with
+      | [(a, u), (b, v)], hΘ =>
+        simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at hΘ
+        obtain ⟨rfl, rfl⟩ := hΘ
+        intro e he
+        simp only [Derivation.links, List.mem_singleton] at he
+        subst he
+        exact ⟨i, ⟨_, List.mem_cons_self, u, rfl, rfl, rfl⟩,
+          ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, v, rfl, rfl, rfl⟩⟩
+  | _, .par (A := A) (B := B) d, Θ, hΘ => by
+      match Θ, hΘ with
+      | (C, w) :: Θ, hΘ =>
+        simp only [List.map_cons, List.cons.injEq] at hΘ
+        obtain ⟨rfl, hΘ⟩ := hΘ
+        intro e he
+        obtain ⟨i, h₁, h₂⟩ := links_literals d _ (by simp [hΘ]) e he
+        exact ⟨i, PlacedLiteral.of_children (.inl rfl) h₁, PlacedLiteral.of_children (.inl rfl) h₂⟩
+  | _, .tensor (A := A) (B := B) (Γ := Γ) d₁ d₂, Θ, hΘ => by
+      match Θ, hΘ with
+      | (C, w) :: Θ, hΘ =>
+        simp only [List.map_cons, List.cons.injEq] at hΘ
+        obtain ⟨rfl, hΘ⟩ := hΘ
+        intro e he
+        have sub₁ : ∀ c ∈ (A, child w .left) :: Θ.take Γ.length,
+            c ∈ (A, child w .left) :: (B, child w .right) :: Θ := fun c hc => by
+          rcases List.mem_cons.mp hc with rfl | hc
+          · exact List.mem_cons_self
+          · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_of_mem_take hc))
+        have sub₂ : ∀ c ∈ (B, child w .right) :: Θ.drop Γ.length,
+            c ∈ (A, child w .left) :: (B, child w .right) :: Θ := fun c hc => by
+          rcases List.mem_cons.mp hc with rfl | hc
+          · exact List.mem_cons_of_mem _ List.mem_cons_self
+          · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_of_mem_drop hc))
+        rcases List.mem_append.mp he with he | he
+        · obtain ⟨i, h₁, h₂⟩ := links_literals d₁ _
+            (by simp only [List.map_cons, map_fst_take hΘ]) e he
+          exact ⟨i, PlacedLiteral.of_children (.inr rfl) (h₁.mono sub₁),
+            PlacedLiteral.of_children (.inr rfl) (h₂.mono sub₁)⟩
+        · obtain ⟨i, h₁, h₂⟩ := links_literals d₂ _
+            (by simp only [List.map_cons, map_fst_drop hΘ]) e he
+          exact ⟨i, PlacedLiteral.of_children (.inr rfl) (h₁.mono sub₂),
+            PlacedLiteral.of_children (.inr rfl) (h₂.mono sub₂)⟩
+  | _, .mix (Γ := Γ) d₁ d₂, Θ, hΘ => by
+      intro e he
+      rcases List.mem_append.mp he with he | he
+      · obtain ⟨i, h₁, h₂⟩ := links_literals d₁ _ (map_fst_take hΘ) e he
+        exact ⟨i, h₁.mono fun _ => List.mem_of_mem_take, h₂.mono fun _ => List.mem_of_mem_take⟩
+      · obtain ⟨i, h₁, h₂⟩ := links_literals d₂ _ (map_fst_drop hΘ) e he
+        exact ⟨i, h₁.mono fun _ => List.mem_of_mem_drop, h₂.mono fun _ => List.mem_of_mem_drop⟩
+  | _, .exch Γ d, Θ, hΘ => fun e he => by
+      obtain ⟨i, h₁, h₂⟩ := links_literals d _ (by rw [map_swapAt, hΘ, swapAt_append]) e he
+      have hs : ∀ c ∈ swapAt Γ.length Θ, c ∈ Θ := fun c => (swapAt_perm Γ.length Θ).mem_iff.mp
+      exact ⟨i, h₁.mono hs, h₂.mono hs⟩
+
+/-- **A derivation has a link**, at every placement of its conclusions. -/
+theorem Derivation.links_ne_nil : ∀ {Γ : List Formula} (d : Derivation Γ) (Θ : Placement),
+    Θ.map Prod.fst = Γ → d.links Θ ≠ []
+  | _, .ax _, Θ, hΘ => by
+      match Θ, hΘ with
+      | [(_, _), (_, _)], _ => exact List.cons_ne_nil _ _
+  | _, .par (A := A) (B := B) d, Θ, hΘ => by
+      match Θ, hΘ with
+      | (C, w) :: Θ, hΘ =>
+        simp only [List.map_cons, List.cons.injEq] at hΘ
+        exact Derivation.links_ne_nil d ((A, child w .left) :: (B, child w .right) :: Θ)
+          (by simp [hΘ.2])
+  | _, .tensor (A := A) (Γ := Γ) d₁ _, Θ, hΘ => by
+      match Θ, hΘ with
+      | (C, w) :: Θ, hΘ =>
+        simp only [List.map_cons, List.cons.injEq] at hΘ
+        exact List.append_ne_nil_of_left_ne_nil (Derivation.links_ne_nil d₁
+          ((A, child w .left) :: Θ.take Γ.length)
+          (by simp only [List.map_cons, map_fst_take hΘ.2])) _
+  | _, .mix (Γ := Γ) d₁ _, Θ, hΘ =>
+      List.append_ne_nil_of_left_ne_nil (Derivation.links_ne_nil d₁ _ (map_fst_take hΘ)) _
+  | _, .exch Γ d, Θ, hΘ => Derivation.links_ne_nil d _ (by rw [map_swapAt, hΘ, swapAt_append])
+
+section Linking
+
+variable {Γ : List Formula}
+
+/-- **The ends of a derivation's linking are distinct** (#315's `IsLinking`). -/
+theorem Derivation.linking_ends_nodup (d : Derivation Γ) :
+    (d.linking.flatMap fun e => [e.1, e.2]).Nodup :=
+  d.isLinking.nodup_iff.mpr (ProofLikeStructure.leafVertices_nodup Γ 0)
+
+/-- **Each pair of a derivation's linking joins a leaf of `Xᵢ` to a leaf of `Xᵢ^⊥`**, at its
+root placement. -/
+theorem Derivation.linking_literals (d : Derivation Γ) {k : Nat} (hk : k < d.linking.length) :
+    ∃ i, PlacedLiteral (rootPlacement Γ 0) (.address d.linking[k].1) (.atom i) ∧
+      PlacedLiteral (rootPlacement Γ 0) (.address d.linking[k].2) (.negAtom i) :=
+  links_literals d _ (map_fst_rootPlacement Γ 0) _ (List.getElem_mem hk)
+
+end Linking
+
+/-! ## The stars of the polarised vehicle -/
+
+/-- **The polarised vehicle of `L` has a star exactly below the length of `L`.** -/
+theorem oneLinkingVehicle_isSome_iff (L : List (SequentVertex × SequentVertex)) (k : Nat) :
+    ((oneLinkingVehicle L) k).isSome ↔ k < L.length := by
+  unfold oneLinkingVehicle RawConstellation.ofList
+  rw [List.getElem?_map]
+  rcases Nat.lt_or_ge k L.length with h | h
+  · rw [List.getElem?_eq_getElem h]; simp [h]
+  · rw [List.getElem?_eq_none h]; simp; omega
+
+theorem oneLinkingVehicle_supportBelow (L : List (SequentVertex × SequentVertex)) :
+    (oneLinkingVehicle L).SupportBelow L.length := fun n hn =>
+  (oneLinkingVehicle_isSome_iff L n).mp hn
+
+section Vehicle
+
+variable {Γ : List Formula}
+
+/-- **A derivation's polarised vehicle has a star**, as the derivation has a link. -/
+theorem Derivation.exists_oneVehicle_isSome (d : Derivation Γ) : ∃ o, (d.oneVehicle o).isSome :=
+  ⟨0, (oneLinkingVehicle_isSome_iff _ 0).mpr (List.length_pos_iff.mpr
+    (d.links_ne_nil _ (map_fst_rootPlacement Γ 0)))⟩
+
+end Vehicle
 
 end TranscendentalSyntax.MLL

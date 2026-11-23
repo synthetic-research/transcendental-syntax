@@ -76,6 +76,11 @@ Calibrations of `ExecutionMatching` (#135, T5).
     (`mismatch_not_linksSolvedBySubstitutions`), so freedom cannot be dropped, and no orientation
     makes every star free (`mismatch_not_free_of_oriented`). For `g₁ = g₂` the links are solved:
     for given inputs and admissible values, freedom is sufficient, not necessary.
+  - **The converse of the solved tree** (`mismatch_not_singleClass`): exactly one class on a tree
+    with at most one partner per ray gives one substitution per star solving its links
+    (`RawConstellation.AtMostOnePartner.exists_linksSolvedBySubstitutions_of_singleClass`), so
+    for `g₁ ≠ g₂` the mismatched path is not exactly one class, as `mismatch_no_class` already
+    shows by another route.
 
 Scope: the ray-injective reconstruction of ES2022's execution. The entry calculations are under
 `hMGU`; the class-counting results (`mismatch_no_diagram`, `mismatch_no_class`, the `TwoVariables`,
@@ -1670,6 +1675,18 @@ theorem mismatch_not_free_of_oriented (hg : g₁ ≠ g₂) (In : Nat × Nat → 
     ¬ ∀ k, ((ΦK g₁ g₂) k).isSome → (ΦK g₁ g₂).FreeAtInputs Sel In Adm k := fun hfree =>
   let ⟨κ, hκ⟩ := RawConstellation.exists_linksSolvedBySubstitutions_of_oriented pairs_supportBelow
     cut_uniquePartners.atMostOnePartner cut_dependencyAcyclic In Adm horient htrans hfree
+  mismatch_not_linksSolvedBySubstitutions hg κ hκ
+
+/-- **The converse of the solved tree, on the mismatched path.** `ΦK` is a tree with at most one
+partner per ray, so exactly one class would give one substitution per star solving its links
+(`RawConstellation.AtMostOnePartner.exists_linksSolvedBySubstitutions_of_singleClass`). For
+`g₁ ≠ g₂` no family does, so `ΦK` is not exactly one class; `mismatch_no_class` shows more, that
+it has no correct saturated class at all. -/
+theorem mismatch_not_singleClass (hg : g₁ ≠ g₂) : ¬ (ΦK g₁ g₂).SingleClass Sel := fun h =>
+  let ⟨κ, hκ⟩ :=
+    RawConstellation.AtMostOnePartner.exists_linksSolvedBySubstitutions_of_singleClass
+      pairs_supportBelow cut_uniquePartners.atMostOnePartner cut_dependencyAcyclic h
+      (fun o o' => (mismatch_reach o).trans (mismatch_reach o').symm)
   mismatch_not_linksSolvedBySubstitutions hg κ hκ
 
 end Orientation

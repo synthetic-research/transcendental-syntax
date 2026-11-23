@@ -17,6 +17,9 @@ presentations (a bijection of occurrences, at the stable sites); no execution is
   already shows it (`first_pair_not_swap`, #350's review's `[(u, v)]` against `[(v, u)]`).
 - **`orient` repairs it**: the reversed linking orients back to `tensorAxioms`' linking
   (`orient_reversed`), so its oriented polarised vehicle is `tensorAxioms`' polarised vehicle.
+- **The signs of the leaves** of `⊢ X₀ ⊗ X₁, X₀^⊥, X₁^⊥` are `true` at `X₀` and `X₁` and `false`
+  at `X₀^⊥` and `X₁^⊥` (`placedSign_Γtensor`), and each pair of `tensorAxioms`' linking runs from a
+  leaf of sign `true` to one of sign `false`, by `links_literals` (`tensorAxioms_link_signs`).
 
 **Not claimed.** Anything semantic: the calibration does not ask whether the reversed vehicle lies
 in `⟦⊢ Γ⟧¹`.
@@ -65,5 +68,27 @@ theorem orient_reversed_oneVehicle :
     oneLinkingVehicle (orient Γtensor reversed) = tensorAxioms.oneVehicle := by
   rw [orient_reversed]
   rfl
+
+/-! ## The signs of the leaves -/
+
+/-- **The leaf signs of `⊢ X₀ ⊗ X₁, X₀^⊥, X₁^⊥`**: `true` at the two leaves of `X₀ ⊗ X₁`, `false`
+at `X₀^⊥` and `X₁^⊥`. By computation. -/
+theorem placedSign_Γtensor :
+    placedSign (rootPlacement Γtensor 0) (.address (0, [.left])) = true ∧
+      placedSign (rootPlacement Γtensor 0) (.address (0, [.right])) = true ∧
+      placedSign (rootPlacement Γtensor 0) (.address (1, [])) = false ∧
+      placedSign (rootPlacement Γtensor 0) (.address (2, [])) = false := by
+  decide
+
+/-- **Each pair of `tensorAxioms`' linking runs from a leaf of sign `true` to one of sign
+`false`**: a leaf of `Xᵢ` to a leaf of `Xᵢ^⊥` (`links_literals`), whose signs are their literals'
+(`placedSign_eq_literalSign`), with no computation. -/
+theorem tensorAxioms_link_signs {e : SequentVertex × SequentVertex}
+    (he : e ∈ tensorAxioms.linking) :
+    placedSign (rootPlacement Γtensor 0) (.address e.1) = true ∧
+      placedSign (rootPlacement Γtensor 0) (.address e.2) = false := by
+  obtain ⟨_, h₁, h₂⟩ := links_literals tensorAxioms _ (map_fst_rootPlacement Γtensor 0) e he
+  exact ⟨placedSign_eq_literalSign (rootPlacement_apart Γtensor 0) h₁,
+    placedSign_eq_literalSign (rootPlacement_apart Γtensor 0) h₂⟩
 
 end TranscendentalSyntax.MLL.LocatedOneClassOrientationExamples

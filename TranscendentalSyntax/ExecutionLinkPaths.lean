@@ -69,6 +69,21 @@ path may still have no joint solution (*jointly inconsistent*).
   (`RayInjectiveCorrectSaturatedDiagram.exists_vertexSubstitution_solving_links`). It is local to
   that vertex: a diagram may have several vertices over one star, instantiated differently, and
   the lemma does not give a family solving the links, one substitution per star.
+- **One class and a tree give the family**
+  (`RawConstellation.AtMostOnePartner.exists_linksSolvedBySubstitutions_of_singleClass`), the
+  converse of `singleClass_of_solvedTreeBySubstitutions`: with bounded support, at most one partner
+  per ray, no cycle and every star reaching every star, exactly one correct saturated class gives
+  one substitution per star solving every link. The class's diagram has exactly one vertex over
+  each star, and its solution, scopes forgotten, is the family. With such a family given, exactly
+  one class makes every star reach every star
+  (`RawConstellation.AtMostOnePartner.linkReach_of_singleClass_of_linksSolvedBySubstitutions`).
+- **Reach and bridges.** Reach is monotone in the links (`RawConstellation.LinkReach.mono_linked`)
+  and follows a map of stars that keeps links (`RawConstellation.LinkReach.lift`). A link of an
+  acyclic constellation is a bridge (`DependencyAcyclic.not_linkReach_of_omitted_link`): if the
+  links of `Φ` are links of an acyclic `Ψ` at the same references, and none is a given link of `Ψ`
+  between two different stars, the first star does not reach the second in `Φ`, since a
+  non-backtracking walk avoiding the link (`DependencyWalkWithin`), closed by it, would be a cycle
+  of `Ψ`.
 - **Solving the links along an orientation**
   (`RawConstellation.exists_linksSolvedBySubstitutions_of_oriented`): a sufficient condition for
   the family that the solved-tree lemmas take as a hypothesis. Mark some ray references as inputs,
@@ -88,8 +103,10 @@ counting classes, for any signature and selection; no MGU hypothesis. They are n
 semantics or universe of behaviours. They arose in the C3 (V0) experiment of #58, where they are
 the class interface for links that unify without being renamings; the star-scoped forms and the
 grading criterion arose in its objective-universe experiment, the rank criterion, the closure
-under reach and the local solutions in its tree experiment, and the solving along an orientation in
-its sequent-soundness experiment. New implementation mathematics: the sources do not state them.
+under reach, the local solutions and connectivity from one class in its tree experiment, the
+solving along an orientation in its sequent-soundness experiment, and the family from one class,
+the reach lemmas and the bridges in its experiment on one generic connective step. New
+implementation mathematics: the sources do not state them.
 Not here: the solving along an orientation does not find the inputs or the admissible values, and,
 for given ones, freedom is sufficient, not necessary (`MatchingExamples`, `Calibration`: the links
 of the cut-star path are solved, and every star is free when the values pass from left to right,
@@ -1185,5 +1202,205 @@ theorem LinkPath.not_singleClass (P : LinkPath Φ B) (hU : Φ.OneVariable)
   ⟨fun ⟨D, _⟩ => h D, ⟨[], fun D => (h D).elim⟩⟩
 
 end Paths
+
+/-! ## Reach along included links, and along maps of stars -/
+
+section Reach
+
+variable {σ : Signature} {Φ : RawConstellation σ} {B : Bool → Nat → Prop} {N : Nat}
+
+/-- **Reachability along included links**: if every link of `Φ` between two stars is one of `Ψ`,
+a star that reaches another in `Φ` reaches it in `Ψ`. -/
+theorem RawConstellation.LinkReach.mono_linked {Ψ : RawConstellation σ}
+    (h : ∀ i j, Φ.Linked B i j → Ψ.Linked B i j) {o j : Nat} (hr : Φ.LinkReach B o j) :
+    Ψ.LinkReach B o j := by
+  induction hr with
+  | refl => exact .refl
+  | tail _ hl ih => exact ih.tail (h _ _ hl)
+
+end Reach
+
+section Lift
+
+variable {σ' : Signature} {R R' : RawConstellation σ'} {B : Bool → Nat → Prop}
+
+/-- **Reachability along a map of stars that keeps links.** -/
+theorem RawConstellation.LinkReach.lift (g : Nat → Nat)
+    (h : ∀ i j, R.Linked B i j → R'.Linked B (g i) (g j)) {o j : Nat} (hr : R.LinkReach B o j) :
+    R'.LinkReach B (g o) (g j) := by
+  induction hr with
+  | refl => exact .refl
+  | tail _ hl ih => exact ih.tail (h _ _ hl)
+
+end Lift
+
+/-! ## A link of an acyclic constellation is a bridge -/
+
+section Bridge
+
+variable {σ : Signature} {Ψ Φ : RawConstellation σ} {B : Bool → Nat → Prop}
+
+/-- **Non-backtracking walks whose traversals all have `P`.** -/
+inductive DependencyWalkWithin (P : DependencyDart Ψ B → Prop) :
+    DependencyDart Ψ B → DependencyDart Ψ B → Prop
+  | single {t : DependencyDart Ψ B} : P t → DependencyWalkWithin P t t
+  | cons {t u l : DependencyDart Ψ B} : P t → u.tail = t.head → ¬ t.Reverses u →
+      DependencyWalkWithin P u l → DependencyWalkWithin P t l
+
+variable {P : DependencyDart Ψ B → Prop}
+
+/-- **Such a walk is a non-backtracking walk.** -/
+theorem DependencyWalkWithin.toDependencyWalk {t l : DependencyDart Ψ B}
+    (w : DependencyWalkWithin P t l) : DependencyWalk t l := by
+  induction w with
+  | single => exact .single _
+  | cons _ c f _ ih => exact .cons c f ih
+
+/-- **Its last traversal has `P`.** -/
+theorem DependencyWalkWithin.prop_last {t l : DependencyDart Ψ B}
+    (w : DependencyWalkWithin P t l) : P l := by
+  induction w with
+  | single h => exact h
+  | cons _ _ _ _ ih => exact ih
+
+/-- **Extended at its end** by a traversal with `P` that does not go back. -/
+theorem DependencyWalkWithin.snoc {t l k : DependencyDart Ψ B} (w : DependencyWalkWithin P t l)
+    (hk : P k) (chain : k.tail = l.head) (forward : ¬ l.Reverses k) :
+    DependencyWalkWithin P t k := by
+  induction w with
+  | single h => exact .cons h chain forward (.single hk)
+  | cons h c f _ ih => exact .cons h c f (ih chain forward)
+
+/-- **The last traversal leaves from the walk's start, or from the end of a shorter walk** from
+the same first traversal. -/
+theorem DependencyWalkWithin.tail_eq_or_exists_prefix {t l : DependencyDart Ψ B}
+    (w : DependencyWalkWithin P t l) :
+    l.tail = t.tail ∨ ∃ k, DependencyWalkWithin P t k ∧ k.head = l.tail := by
+  induction w with
+  | single => exact .inl rfl
+  | @cons t u l h c f rest ih =>
+      rcases ih with e | ⟨k, wk, hk⟩
+      · exact .inr ⟨t, .single h, by rw [e, c]⟩
+      · exact .inr ⟨k, .cons h c f wk, hk⟩
+
+/-- **A link of an acyclic constellation is a bridge.** Let the links of `Φ` be links of `Ψ` at
+the same references, never the link `ea`–`eb` of `Ψ` (in either direction), with `ea`, `eb` at
+different stars. Then `ea`'s star does not reach `eb`'s in `Φ`: a path avoiding the link, closed
+by it, would be a cycle of `Ψ`. -/
+theorem DependencyAcyclic.not_linkReach_of_omitted_link (hacyc : DependencyAcyclic Ψ B)
+    (hsub : ∀ (a b : Nat × Nat) (v w : Term σ), Φ.rayRef a.1 a.2 = some v →
+      Φ.rayRef b.1 b.2 = some w → Dual B v w →
+        ∃ v' w', Ψ.rayRef a.1 a.2 = some v' ∧ Ψ.rayRef b.1 b.2 = some w' ∧ Dual B v' w')
+    {ea eb : Nat × Nat} {x y : Term σ} (hx : Ψ.rayRef ea.1 ea.2 = some x)
+    (hy : Ψ.rayRef eb.1 eb.2 = some y) (hxy : Dual B x y) (hne : ea.1 ≠ eb.1)
+    (hnot : ∀ (a b : Nat × Nat) (v w : Term σ), Φ.rayRef a.1 a.2 = some v →
+      Φ.rayRef b.1 b.2 = some w → Dual B v w → ¬ (a = ea ∧ b = eb) ∧ ¬ (a = eb ∧ b = ea))
+    (hr : Φ.LinkReach B ea.1 eb.1) : False := by
+  let P : DependencyDart Ψ B → Prop := fun d =>
+    ¬ (d.tailRef = ea ∧ d.headRef = eb) ∧ ¬ (d.tailRef = eb ∧ d.headRef = ea)
+  let Q : Nat → Prop := fun c =>
+    c = ea.1 ∨ ∃ t l, DependencyWalkWithin P t l ∧ t.tail = ea.1 ∧ l.head = c
+  have step : ∀ (a b : Nat × Nat) (v w : Term σ), Φ.rayRef a.1 a.2 = some v →
+      Φ.rayRef b.1 b.2 = some w → Dual B v w → Q a.1 → Q b.1 := by
+    intro a b v w ha hb hd hq
+    obtain ⟨v', w', ha', hb', hd'⟩ := hsub a b v w ha hb hd
+    obtain ⟨f, hf1, hf2⟩ := DependencyDart.exists_of_linked ha' hb' hd'
+    have hPf : P f := by
+      obtain ⟨n1, n2⟩ := hnot a b v w ha hb hd
+      exact ⟨fun ⟨e1, e2⟩ => n1 ⟨hf1 ▸ e1, hf2 ▸ e2⟩, fun ⟨e1, e2⟩ => n2 ⟨hf1 ▸ e1, hf2 ▸ e2⟩⟩
+    have hft : f.tail = a.1 := congrArg Prod.fst hf1
+    have hfh : f.head = b.1 := congrArg Prod.fst hf2
+    rcases hq with hq | ⟨t, l, w, ht, hl⟩
+    · exact .inr ⟨f, f, .single hPf, hft.trans hq, hfh⟩
+    · by_cases hrev : l.Reverses f
+      · have hb : b.1 = l.tail := hfh.symm.trans hrev.2.2.1
+        rcases w.tail_eq_or_exists_prefix with e | ⟨k, wk, hk⟩
+        · exact .inl (hb.trans (e.trans ht))
+        · exact .inr ⟨t, k, wk, ht, hk.trans hb.symm⟩
+      · exact .inr ⟨t, f, w.snoc hPf (hft.trans hl.symm) hrev, ht, hfh⟩
+  have hQ : ∀ {j}, Φ.LinkReach B ea.1 j → Q j := by
+    intro j h
+    induction h with
+    | refl => exact .inl rfl
+    | tail _ hl ih =>
+        obtain ⟨r, s, hd⟩ := hl
+        exact step (_, r.index.val) (_, s.index.val) _ _ r.rayRef_eq s.rayRef_eq hd ih
+  rcases hQ hr with h | ⟨t, l, w, ht, hl⟩
+  · exact hne h.symm
+  · obtain ⟨g, hg1, hg2⟩ := DependencyDart.exists_of_linked hy hx hxy.symm
+    have hlP := w.prop_last
+    have fwd : ¬ l.Reverses g := fun hrev => by
+      rw [DependencyDart.reverses_iff] at hrev
+      exact hlP.1 ⟨hrev.2.symm.trans hg2, hrev.1.symm.trans hg1⟩
+    have wg := w.toDependencyWalk.snoc (k := g) ((congrArg Prod.fst hg1).trans hl.symm) fwd
+    exact hacyc t g wg ((congrArg Prod.fst hg2).trans ht.symm)
+
+end Bridge
+
+/-! ## A one-class tree is solved by one substitution per star -/
+
+section Extraction
+
+variable {σ : Signature} {Φ : RawConstellation σ} {B : Bool → Nat → Prop} {N : Nat}
+
+/-- **One class and a tree give one substitution per star solving the links**, the converse of
+`singleClass_of_solvedTreeBySubstitutions`. With bounded support, at most one partner per ray, an
+acyclic dependency graph and every star reaching every star, one correct saturated class gives
+one substitution per star solving every link (`RawConstellation.LinksSolvedBySubstitutions`).
+The class's diagram has a vertex at every star (`PresentedDiagram.exists_vertex_of_reach`), only
+one (`RawConstellation.TreeComponent.vertex_injective`, #151's forest lemma), and its solution,
+scopes forgotten, is the family. Variables shared inside a star are respected: each star has one
+substitution for all of its rays. -/
+theorem RawConstellation.AtMostOnePartner.exists_linksSolvedBySubstitutions_of_singleClass
+    (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B)
+    (hac : DependencyAcyclic Φ B) (hsc : Φ.SingleClass B)
+    (hreach : ∀ o o' : Φ.Occurrence, Φ.LinkReach B o.val o'.val) :
+    ∃ κ : Nat → Nat → Term σ, Φ.LinksSolvedBySubstitutions B κ := by
+  obtain ⟨D, -⟩ := hsc
+  obtain ⟨θ, hθ⟩ := D.onRaw_correct
+  have hsat := (rayInjectiveSaturated_iff_not_linkable _ D.onRaw_rayInjective).mp
+    D.onRaw_saturated
+  let δ := D.onRaw
+  let v₀ : Fin δ.presentation.graph.vertexCount := ⟨0, δ.connected.1⟩
+  have hocc : (Φ (δ.presentation.map.vertex v₀)).isSome := δ.presentation.map.vertexDefined v₀
+  have hv : ∀ j, (Φ j).isSome → ∃ v, δ.presentation.map.vertex v = j := fun j hj =>
+    PresentedDiagram.exists_vertex_of_reach hone δ hθ hsat rfl (hreach ⟨_, hocc⟩ ⟨j, hj⟩)
+  have hinj := RawConstellation.TreeComponent.vertex_injective
+    (hac.treeComponent N (δ.presentation.map.vertex v₀)) δ
+    D.onRaw_rayInjective (fun v => RawConstellation.mem_component_of_vertex hN δ (v₀ := v₀) rfl v)
+  classical
+  refine ⟨fun j => if h : (Φ j).isSome then
+    (fun z => ScopedTerm.forget (θ (hv j h).choose z)) else Term.var, ?_⟩
+  intro i j s s' hd
+  have hi : (Φ i).isSome := by rw [s.found]; rfl
+  have hj : (Φ j).isSome := by rw [s'.found]; rfl
+  have hx : Φ.rayRef (δ.presentation.map.vertex (hv i hi).choose) s.index.val = some s.value := by
+    rw [(hv i hi).choose_spec]; exact s.rayRef_eq
+  obtain ⟨w', hw', e⟩ := PresentedDiagram.step_of_link hone δ hθ hsat hx s'.rayRef_eq hd
+  have : w' = (hv j hj).choose := hinj (hw'.trans (hv j hj).choose_spec.symm)
+  subst this
+  simp only [hi, hj, ↓reduceDIte]
+  exact e
+
+end Extraction
+
+section Tree
+
+variable {σ : Signature} {Φ : RawConstellation σ} {B : Bool → Nat → Prop}
+
+/-- **One class and a family of star substitutions solving the links give connectivity**: under
+bounded support and at most one partner, every star reaches every star. The dependency graph has
+no cycle, by
+`RawConstellation.AtMostOnePartner.dependencyAcyclic_of_singleClass_of_linksSolvedBySubstitutions`,
+and one class is then one component
+(`RawConstellation.AtMostOnePartner.singleClass_iff_of_linksSolvedBySubstitutions`). -/
+theorem RawConstellation.AtMostOnePartner.linkReach_of_singleClass_of_linksSolvedBySubstitutions
+    {N : Nat} (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B)
+    {κ : Nat → Nat → Term σ} (hκ : Φ.LinksSolvedBySubstitutions B κ) (hsc : Φ.SingleClass B) :
+    ∀ o o' : Φ.Occurrence, Φ.LinkReach B o.val o'.val :=
+  ((hone.singleClass_iff_of_linksSolvedBySubstitutions hN hκ
+    (hone.dependencyAcyclic_of_singleClass_of_linksSolvedBySubstitutions hN hκ hsc)).mp hsc).2
+
+end Tree
 
 end TranscendentalSyntax.SourceStellar

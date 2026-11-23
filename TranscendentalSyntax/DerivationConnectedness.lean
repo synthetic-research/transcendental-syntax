@@ -63,6 +63,11 @@ derivation with that linking, up to orientation and order, has no MIX
   No basis.
 - The hypothesis is needed: MIX of two axioms is `CorrectMIX` and not `CorrectMLL`
   (`DerivationConnectednessExamples.mixAxioms_not_correctMLL`).
+- `Derivation.etaExpansion`: the η-expanded derivation of `⊢ C, C^⊥`, for every formula `C`: an
+  axiom at each atom and, at each connective, the tensor of the premises' expansions, then the par
+  on the other side, exchanges bringing the active formulas first. It is MIX-free
+  (`Derivation.etaExpansion_mixFree`), so its structure is `CorrectMLL`
+  (`DerivationConnectednessExamples.etaExpansion_correctMLL`).
 
 **Not claimed.** ES2022 Thms 4.25 and 4.26 (certifiability, Def 4.24), which ES2022 cites from
 Fleury–Retoré and Danos–Regnier and the library does not prove; that `structureOf Γ d.linking` is
@@ -599,5 +604,29 @@ theorem correctMLL_iff_mixFree_derivable {Γ : List Formula} {L : Links} (hne : 
     (structureOf Γ L).CorrectMLL = true ↔ ∃ d : Derivation Γ, d.MixFree ∧ LinkEquiv d.linking L :=
   ⟨exists_mixFree_derivation_of_correctMLL hne hL hd,
     fun ⟨d, hm, hdL⟩ => d.correctMLL_of_linkEquiv hm hL hd hdL⟩
+
+/-! ## The η-expanded derivation -/
+
+namespace Derivation
+
+/-- **The η-expanded derivation of `⊢ C, C^⊥`**: an axiom at an atom; at `⊗`, the tensor of the
+two expansions, then the par of the duals; at `⅋`, the tensor of the exchanged expansions, then
+the par. Exchanges bring the active formulas first. -/
+def etaExpansion : (C : Formula) → Derivation [C, C.dual]
+  | .atom i => .ax i
+  | .negAtom i => .exch [] (.ax i)
+  | .tensor a b =>
+      .exch [] (.par (.exch [a.dual] (.exch [] (.tensor (etaExpansion a) (etaExpansion b)))))
+  | .par a b =>
+      .par (.exch [a] (.exch [] (.tensor (.exch [] (etaExpansion a)) (.exch [] (etaExpansion b)))))
+
+/-- **The η-expanded derivation has no MIX.** -/
+theorem etaExpansion_mixFree : ∀ C : Formula, (etaExpansion C).MixFree
+  | .atom _ => trivial
+  | .negAtom _ => trivial
+  | .tensor a b => ⟨etaExpansion_mixFree a, etaExpansion_mixFree b⟩
+  | .par a b => ⟨etaExpansion_mixFree a, etaExpansion_mixFree b⟩
+
+end Derivation
 
 end TranscendentalSyntax.MLL

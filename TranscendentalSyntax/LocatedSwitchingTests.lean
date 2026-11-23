@@ -220,6 +220,18 @@ theorem rayRef_ofList_listStar (l : List (Term σ)) (j t : Nat) :
       · simp [h]
   | succ j => simp [RawConstellation.rayRef, RawConstellation.ofList]
 
+/-- **The rays of the constellation of one star** are those of the star, at the star `0`. -/
+theorem RawConstellation.rayRef_ofList_singleton {s : RawStar σ} {k t : Nat} {x : Term σ}
+    (h : (RawConstellation.ofList [s]).rayRef k t = some x) :
+    k = 0 ∧ ∃ ht : t < s.1, s.2 ⟨t, ht⟩ = x := by
+  unfold RawConstellation.rayRef RawConstellation.ofList at h
+  rcases k with _ | k
+  · by_cases ht : t < s.1
+    · simp only [List.getElem?_cons_zero, ht, ↓reduceDIte, Option.some.injEq] at h
+      exact ⟨rfl, ht, h⟩
+    · simp [ht] at h
+  · simp at h
+
 end TranscendentalSyntax.SourceStellar
 
 namespace TranscendentalSyntax.MLL
@@ -673,6 +685,22 @@ theorem listStar_singleton (r : Term signature) : listStar [r] = unaryStar r := 
   funext i
   match i with
   | ⟨0, _⟩ => rfl
+
+/-- **The constellation of one star has its star at `0` only.** -/
+theorem eq_zero_of_ofList_singleton_isSome {s : RawStar signature} (j : Nat)
+    (h : (RawConstellation.ofList [s] j).isSome) : j = 0 := by
+  unfold RawConstellation.ofList at h
+  rcases j with _ | j
+  · rfl
+  · simp at h
+
+/-- **The constellation of the one-ray star `[x]` has the ray `x` at `(0, 0)`, and no other.** -/
+theorem rayRef_ofList_unaryStar {x v : Term signature} {k p : Nat}
+    (h : (RawConstellation.ofList [unaryStar x]).rayRef k p = some v) : k = 0 ∧ p = 0 ∧ v = x := by
+  obtain ⟨rfl, hp, rfl⟩ := RawConstellation.rayRef_ofList_singleton h
+  have : p < 1 := hp
+  obtain rfl : p = 0 := by omega
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- **At a leaf, the located test is the atomic test**, up to presentation. -/
 noncomputable def locatedTest_leaf (ϕ : Switching) {A : Formula} (w : SequentVertex)
