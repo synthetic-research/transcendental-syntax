@@ -11,9 +11,12 @@ location, its orthogonality and its negation, and the universe-level half of its
 from the selection of colours. `LocalisedStellar.Interpretation` builds the basis, the
 connectives and the sequents on them, `LocalisedStellar.Representation` fixes the vehicles of
 proof nets and relocates the model, `LocalisedStellar.Atoms` recovers atomic typing at the axiom,
+`LocalisedStellar.TestFrames` holds the frames of the soundness proof,
+`LocalisedStellar.Associativity` gives the associativity boundary,
 `LocalisedStellar.SourceUniverse` checks Def 5.14 in the model and shows where its constructions
-fail outside its universe, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples` and
-`LocalisedStellar.SourceUniverseExamples` exercise them.
+fail outside its universe, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`,
+`LocalisedStellar.AssociativityExamples` and `LocalisedStellar.SourceUniverseExamples` exercise
+them.
 
 **An experimental alternative.** The model is an experimental alternative in the blueprint's
 sense (role X): it introduces semantics that the sources do not define, under the hypotheses
@@ -81,11 +84,12 @@ ES2022 takes orthogonals among all constellations (Defs 5.10–5.11), with all c
 padding.
 
 **Not here.** Soundness, identity, cut, completeness, and the counterexamples (unrestricted cut,
-associativity); ES2022's own universe, with the joint universe of the axiom's two sites and
-Def 5.14 in both readings, which are in `LocalisedStellar.SourceUniverse`; Def 3.15's readings,
-which are in the main library's `SharedVariables`. Statements of the research probes of branch
-`research/c3-v0-completeness` (`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`,
-`Probe/V0ColourSelection.lean`), promoted under the names here; the probes stay unchanged.
+associativity), of which `LocalisedStellar.Associativity` carries associativity's; ES2022's own
+universe, with the joint universe of the axiom's two sites and Def 5.14 in both readings, which
+are in `LocalisedStellar.SourceUniverse`; Def 3.15's readings, which are in the main library's
+`SharedVariables`. Statements of the research probes of branch `research/c3-v0-completeness`
+(`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`, `Probe/V0ColourSelection.lean`), promoted
+under the names here; the probes stay unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

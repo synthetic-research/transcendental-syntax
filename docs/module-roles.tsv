@@ -391,9 +391,11 @@ Experiments.LocalisedStellar.Interpretation	X
 Experiments.LocalisedStellar.Representation	X
 Experiments.LocalisedStellar.Atoms	X
 Experiments.LocalisedStellar.TestFrames	X
+Experiments.LocalisedStellar.Associativity	X
 Experiments.LocalisedStellar.SourceUniverse	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
+Experiments.LocalisedStellar.AssociativityExamples	X
 Experiments.LocalisedStellar.SourceUniverseExamples	X
 Experiments.Paper2022AlphaDescent	X
 Experiments.Paper2022AlphaExperiment	X
