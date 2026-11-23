@@ -6,7 +6,9 @@ review of it: (V0) is retained as the chosen localised model, and is not to be f
 equivalence with ES2022's unrestricted semantics. This note fixes the model's foundational choices
 before more work builds on them. It promotes nothing; the definitions stay in the probes. (V0) is
 experimental; (c), with syntactic typing under `JoinsDual`, stays the established reconstruction on
-`main`. Posted on #58 as issuecomment-7096105061.*
+`main`. Posted on #58 as issuecomment-7096105061. Updated after the review of the cut study
+(`c3-v0-cut.md`, issuecomment-7096695393): its results, a section on established boundaries, and
+the open gates in the agreed order. Now carried on `research/c3-v0-cut`.*
 
 ## The model
 
@@ -74,21 +76,56 @@ hypothesis of the colour-selection study it carries (H1–H4).
   Danos–Regnier partition theorem extended to partial partitions (`partition_tree`, `links_tree`).
 - **In the library:** wire fusion (`WireFusion`, #362) and oriented solving
   (`RawConstellation.exists_linksSolvedBySubstitutions_of_oriented`, #363).
+- **Cut for derivation vehicles** (`ProbeV0Cut.cut_execution`, `cut_osequent`). Take MIX-free
+  derivations of `⊢ A, Γ` and `⊢ A^⊥, Δ`, with vehicles `P` and `Q`. Then `Ex(P ⊎ K^pol_A ⊎ Q)`
+  presents the vehicle of a MIX-free derivation of `⊢ Γ, Δ`, and lies in `osequent (Γ ++ Δ)`. The
+  cut wiring `K^pol_A` is (V0)'s own identity vehicle of `A^⊥` (`oneCutWiring_osequent`).
+- **The axiom–cut step at the class level** (`ProbeV0Cut.axCut_singleClass_iff`): two wire
+  fusions, assuming at most one partner and the payload identification `AxIdent`.
+
+## Established boundaries
+
+These are results about the model, not unfinished work.
+
+- **No unrestricted semantic cut** (`ProbeV0Cut.naive_cut_fails`).
+  - `∅` is a member of `⟦⊢ Xᵢ^⊥⟧ᵒ`. Cut against the axiom's vehicle, it leaves a ray at the
+    consumed interface site, outside the conclusion's universe.
+  - So (V0) has sound proofs, and cuts of proof-derived vehicles that agree with execution. It does
+    not have unrestricted cut closure of its semantic inhabitants: membership does not make an
+    element a participant in arbitrary cut composition.
+  - The stronger problem, cut for cut-compatible members, is stated precisely by K1–K5
+    (`c3-v0-cut.md`). It is deferred, and not part of the model's claims.
+- **The par must be local** (`ProbeV0Colour.wire_not_gpar`). With the operands' negations taken
+  in the joint universe, the axiom is not sound.
+- **Not ES2022's universe.** There, with this basis, the source's ⅋ is undefined already at the
+  axiom sequent (see the relationship above).
 
 ## Open gates, in order
 
-1. **Cut** (running): cut for proof-derived vehicles, then the cut rule for arbitrary members and
-   its hypotheses, all for `osequent`.
-2. **Associativity** of the one-class ⅋, before any claim about Def 6.2's iterated sequent par for
-   three or more conclusions. It reduces to inner closure, `(T₁ ⊙ X^⊥⊥)^⊥ = (T₁ ⊙ X)^⊥`, whose
-   standard proof curries a test through partial execution, the core of the cut rule (by hand).
-3. **Typed proof-like completeness:** membership of a proof-like vehicle forces `JoinsDual` and
-   `CorrectMLL`. Then #337's `correctMLL_iff_strictOne_of_linking` and sequentialisation finish.
-   - First, structural correctness through index-free tests: classless components are the risk.
-   - Then semantic typing through index-constrained tests.
-
-   This order is a proposal (by hand).
-4. Later: address-disciplined extensions (H4), and Def 6.1's same-address clause.
+1. **Associativity** (running). The question: can closure at a formula's sites be extended to a
+   larger location without changing that formula's interpretation?
+   - For (c) the library proves this in the linear base, by contracting a test's foreign links
+     (`LinearAssociativity`: `biorthogonalIn_extend_linear`, `parAt_assoc_linear`).
+   - That proof erases the linked rays. Erasing is sound for (c)'s variable payloads but drops
+     equations for (V0)'s payload links, and (V0)'s pole is one class, not finitely many classes.
+   - Until associativity is settled, soundness is soundness for `osequent`.
+2. **Cut with proof-net premises**: a corollary of `cut_execution` through sequentialisation.
+3. **Soundness at arbitrary placements**, when associativity or completeness needs it.
+4. **Typed proof-like completeness**, the next major milestone, with two targets.
+   - **Membership implies switching correctness.** The proposed route (unproved) is to show that
+     the switching tests are admissible (V0) tests. Then `osequent Γ ⊆ StrictOne Γ` on linking
+     vehicles, and #337's `correctMLL_iff_strictOne_of_linking` gives `CorrectMLL`.
+     - By hand, (c)'s located switching tests (`LocatedSwitchingTests.locatedTest`) need two
+       adaptations. They must be flipped at negative leaves, as the cut wiring is. And they need
+       one variable per ray rather than one per star, since a shared variable forces payload
+       equalities that (V0)'s typed atoms break.
+     - For linking vehicles, neither adaptation changes the class count.
+   - **Membership implies atomic typing** (`JoinsDual`). `StrictOne` sees only the skeleton.
+5. **A class-level cut simulation against tests**, only with an explicit, useful statement.
+6. **Deferred:**
+   - cut for arbitrary members under K1–K5;
+   - address-disciplined extensions (H4);
+   - Def 6.1's same-address clause.
 
 ## Eventual hierarchy (no promotion yet)
 
