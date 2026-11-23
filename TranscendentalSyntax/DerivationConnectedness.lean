@@ -63,6 +63,12 @@ derivation with that linking, up to orientation and order, has no MIX
   No basis.
 - The hypothesis is needed: MIX of two axioms is `CorrectMIX` and not `CorrectMLL`
   (`DerivationConnectednessExamples.mixAxioms_not_correctMLL`).
+- Counts beside the edge count, which the edge count of the polarised cut uses
+  (`PolarisedCutComposite`'s `mixFree_of_cut`, #58's C3 (V0) cut experiment): a MIX-free
+  derivation counts no MIX rule (`Derivation.mixCount_of_mixFree`, the converse of
+  `Derivation.mixFree_of_mixCount`); a formula and its dual have the same size
+  (`Formula.size_dual`); a list of pairs has two ends per pair (`length_linkEnds`); and the
+  switched edges of a root placement are its formulas' (`sum_switchedEdges_rootPlacement`).
 - `Derivation.etaExpansion`: the η-expanded derivation of `⊢ C, C^⊥`, for every formula `C`: an
   axiom at each atom and, at each connective, the tensor of the premises' expansions, then the par
   on the other side, exchanges bringing the active formulas first. It is MIX-free
@@ -471,6 +477,28 @@ theorem total_append : ∀ Γ Δ : List Formula, total (Γ ++ Δ) = total Γ + t
   | [], _ => by simp [total]
   | A :: Γ, Δ => by simp only [List.cons_append, total, total_append Γ Δ]; omega
 
+theorem Formula.size_dual : ∀ A : Formula, A.dual.size = A.size
+  | .atom _ | .negAtom _ => rfl
+  | .tensor a b | .par a b => by
+      simp only [Formula.dual, Formula.size, Formula.size_dual a, Formula.size_dual b]
+
+theorem length_linkEnds : ∀ L : Links, (linkEnds L).length = 2 * L.length
+  | [] => rfl
+  | e :: L => by
+      have := length_linkEnds L
+      simp only [linkEnds, List.flatMap_cons, List.length_append, List.length_cons,
+        List.length_nil] at this ⊢
+      omega
+
+theorem sum_switchedEdges_rootPlacement (Γ : List Formula) (k : Nat) :
+    ((rootPlacement Γ k).map fun c => c.1.switchedEdges).sum =
+      (Γ.map Formula.switchedEdges).sum := by
+  have h : (rootPlacement Γ k).map (fun c => c.1.switchedEdges) =
+      ((rootPlacement Γ k).map Prod.fst).map Formula.switchedEdges := by
+    rw [List.map_map]
+    rfl
+  rw [h, map_fst_rootPlacement]
+
 namespace Derivation
 
 /-- **The number of MIX rules in a derivation.** -/
@@ -489,6 +517,14 @@ theorem mixFree_of_mixCount : ∀ {Γ : List Formula} (d : Derivation Γ), d.mix
       exact ⟨mixFree_of_mixCount d (by omega), mixFree_of_mixCount e (by omega)⟩
   | _, .mix _ _, h => by simp [mixCount] at h
   | _, .exch _ d, h => mixFree_of_mixCount d h
+
+theorem mixCount_of_mixFree : ∀ {Γ : List Formula} (d : Derivation Γ), d.MixFree → d.mixCount = 0
+  | _, .ax _, _ => rfl
+  | _, .par d, h => mixCount_of_mixFree d h
+  | _, .tensor d e, h => by
+      simp only [Derivation.mixCount, mixCount_of_mixFree d h.1, mixCount_of_mixFree e h.2]
+  | _, .mix _ _, h => h.elim
+  | _, .exch _ d, h => mixCount_of_mixFree d h
 
 /-- **Edges, vertices and MIX rules**: at every placement of its conclusions and for every
 switching, a derivation's links and the switched syntax forest have one edge fewer than the
