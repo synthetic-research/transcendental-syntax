@@ -63,14 +63,31 @@ path may still have no joint solution (*jointly inconsistent*).
   (`RayInjectiveCorrectSaturatedDiagram.exists_vertexSubstitution_solving_links`). It is local to
   that vertex: a diagram may have several vertices over one star, instantiated differently, and
   the lemma does not give a family solving the links, one substitution per star.
+- **Solving the links along an orientation**
+  (`RawConstellation.exists_linksSolvedBySubstitutions_of_oriented`): a sufficient condition for
+  the family that the solved-tree lemmas take as a hypothesis. Mark some ray references as inputs,
+  so that every link joins an input to an output, a reference that is not an input, and say which
+  values are admissible at each reference. If an admissible value at an output is admissible at the
+  input it is linked to, and every star is free at its inputs (`RawConstellation.FreeAtInputs`:
+  whatever admissible values its linked inputs receive, one substitution of the star sends each of
+  them to its value and gives its linked outputs admissible values), then on an acyclic
+  constellation with bounded support and at most one partner per ray, one substitution per star
+  solves every link. The orientation has no directed cycle (`RawConstellation.not_feeds_upstream`),
+  so the substitutions are chosen star by star, by well-founded recursion on the number of stars
+  upstream of each star (`RawConstellation.Upstream`), each against the values its inputs receive
+  from substitutions chosen before.
 
 Scope: general facts about the correct saturated diagrams of the library's ray-injective execution,
 counting classes, for any signature and selection; no MGU hypothesis. They are not tied to any MLL
 semantics or universe of behaviours. They arose in the C3 (V0) experiment of #58, where they are
 the class interface for links that unify without being renamings; the star-scoped forms and the
-grading criterion arose in its objective-universe experiment, and the rank criterion, the closure
-under reach and the local solutions in its tree experiment. New implementation mathematics:
-the sources do not state them.
+grading criterion arose in its objective-universe experiment, the rank criterion, the closure
+under reach and the local solutions in its tree experiment, and the solving along an orientation in
+its sequent-soundness experiment. New implementation mathematics: the sources do not state them.
+Not here: the solving along an orientation does not find the inputs or the admissible values, and,
+for given ones, freedom is sufficient, not necessary (`MatchingExamples`, `Calibration`: the links
+of the cut-star path are solved, and every star is free when the values pass from left to right,
+but the middle star is not free when both links go into it).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -509,6 +526,275 @@ theorem singleClass_of_solvedRankedTree {N : Nat} (hN : Φ.SupportBelow N)
     ⟨⟨o, ho⟩⟩ (fun a b => (hroot a).symm.trans (hroot b)) hκ
 
 end Grading
+
+/-! ## Solving the links along an orientation
+
+Some ray references are marked as **inputs** (`In`), so that every link joins an input to an
+**output**, a reference that is not an input. Values pass along each link from its output to its
+input, and `Adm` says which values are admissible at each reference. A star is **free at its
+inputs** (`RawConstellation.FreeAtInputs`) when, whatever admissible values its linked inputs
+receive, one substitution of the star sends each of them to its value and gives each of its linked
+outputs an admissible value (`RawConstellation.SolvesStar`). On an acyclic constellation with
+bounded support and at most one partner per ray, if admissible values pass from output to input and
+every star is free at its inputs, one substitution per star solves every link
+(`RawConstellation.exists_linksSolvedBySubstitutions_of_oriented`). General, for any signature and
+selection; it arose in #58's C3 (V0) experiment, and is not tied to any MLL semantics. -/
+
+section Orientation
+
+variable {Φ : RawConstellation σ}
+
+/-- **A reference with a partner**: the ray of `Φ` at `a` is dual for `B` to a ray of `Φ`. -/
+def RawConstellation.HasPartner (Φ : RawConstellation σ) (B : Bool → Nat → Prop)
+    (a : Nat × Nat) : Prop :=
+  ∃ b, Φ.LinkedRefs B a b
+
+/-- **The star `j` feeds the star `k`**: a link joins an output ray of `j`, one whose reference is
+not in `In`, to a ray of `k`. -/
+def RawConstellation.Feeds (Φ : RawConstellation σ) (B : Bool → Nat → Prop)
+    (In : Nat × Nat → Prop) (j k : Nat) : Prop :=
+  ∃ p q, Φ.LinkedRefs B (j, p) (k, q) ∧ ¬ In (j, p)
+
+/-- **The star `j` is upstream of the star `k`**: a chain of stars from `j` to `k`, possibly
+empty, each feeding the next (`RawConstellation.Feeds`). -/
+inductive RawConstellation.Upstream (Φ : RawConstellation σ) (B : Bool → Nat → Prop)
+    (In : Nat × Nat → Prop) : Nat → Nat → Prop
+  | refl (k : Nat) : RawConstellation.Upstream Φ B In k k
+  | step {j k m : Nat} : Φ.Feeds B In j k → RawConstellation.Upstream Φ B In k m →
+      RawConstellation.Upstream Φ B In j m
+
+/-- **What freedom asks of a substitution `θ` of the star `k`**, against the values `f` that its
+linked inputs receive: `θ` sends the colour-erased term of each linked input ray `(k, q)` to `f q`,
+and that of each linked output ray to an admissible value. -/
+def RawConstellation.SolvesStar (Φ : RawConstellation σ) (B : Bool → Nat → Prop)
+    (In : Nat × Nat → Prop) (Adm : Nat × Nat → Term σ → Prop) (k : Nat) (f θ : Nat → Term σ) :
+    Prop :=
+  (∀ q x, Φ.rayRef k q = some x → In (k, q) → Φ.HasPartner B (k, q) →
+      Term.subst θ (Term.underlying x) = f q) ∧
+    (∀ p x, Φ.rayRef k p = some x → ¬ In (k, p) → Φ.HasPartner B (k, p) →
+      Adm (k, p) (Term.subst θ (Term.underlying x)))
+
+/-- **The star `k` is free at its inputs**: whatever admissible values its linked inputs receive,
+one substitution of the star solves it against them (`RawConstellation.SolvesStar`). The values at
+different inputs are independent of each other, so a star whose linked inputs share a variable is
+not free once two admissible values disagree on it
+(`MatchingExamples.cut_middle_not_freeAtInputs`). -/
+def RawConstellation.FreeAtInputs (Φ : RawConstellation σ) (B : Bool → Nat → Prop)
+    (In : Nat × Nat → Prop) (Adm : Nat × Nat → Term σ → Prop) (k : Nat) : Prop :=
+  ∀ f : Nat → Term σ, (∀ q, In (k, q) → Φ.HasPartner B (k, q) → Adm (k, q) (f q)) →
+    ∃ θ, Φ.SolvesStar B In Adm k f θ
+
+section Chains
+
+variable {In : Nat × Nat → Prop}
+
+/-- **A chain of feeds extended at its end.** -/
+theorem RawConstellation.Upstream.snoc {j k m : Nat} (h : Φ.Upstream B In j k)
+    (hf : Φ.Feeds B In k m) : Φ.Upstream B In j m := by
+  induction h with
+  | refl => exact .step hf (.refl _)
+  | step h₁ _ ih => exact .step h₁ (ih hf)
+
+/-- A traversal leaving by an output arrives by an input. -/
+private theorem in_headRef (horient : ∀ a b, Φ.LinkedRefs B a b → (In a ↔ ¬ In b))
+    (t : DependencyDart Φ B) (ht : ¬ In t.tailRef) : In t.headRef := by
+  obtain ⟨v, w, hv, hw, hd⟩ := t.linkedRefs
+  exact Classical.byContradiction fun h => ht ((horient _ _ ⟨v, w, hv, hw, hd⟩).mpr h)
+
+/-- A chain of feeds is a non-backtracking walk: prefixed by a traversal that leaves by an output
+and arrives at the chain's first star, it reaches the chain's last star. -/
+private theorem upstream_walk (horient : ∀ a b, Φ.LinkedRefs B a b → (In a ↔ ¬ In b))
+    {k m : Nat} (h : Φ.Upstream B In k m) :
+    ∀ t : DependencyDart Φ B, ¬ In t.tailRef → t.head = k →
+      ∃ l : DependencyDart Φ B, DependencyWalk t l ∧ l.head = m := by
+  induction h with
+  | refl k => exact fun t _ ht => ⟨t, .single t, ht⟩
+  | @step j k m hf _ ih =>
+      intro t ht hh
+      obtain ⟨p, q, ⟨v, w, hv, hw, hd⟩, hp⟩ := hf
+      obtain ⟨u, hu₁, hu₂⟩ := DependencyDart.exists_of_linked hv hw hd
+      obtain ⟨l, hl, hlm⟩ := ih u (by rw [hu₁]; exact hp) (congrArg Prod.fst hu₂)
+      refine ⟨l, .cons ?_ ?_ hl, hlm⟩
+      · exact (congrArg Prod.fst hu₁).trans hh.symm
+      · intro hrev
+        have e := ((DependencyDart.reverses_iff).mp hrev).1
+        have hi := in_headRef horient t ht
+        rw [← e, hu₁] at hi
+        exact hp hi
+
+/-- **The orientation has no directed cycle**: on an acyclic dependency graph, if every link joins
+an input to an output, no star is upstream of a star it feeds. A chain of feeds is a
+non-backtracking walk, since a traversal arriving by an input and the next one leaving by an output
+use different rays; a star upstream of a star it feeds would close it. -/
+theorem RawConstellation.not_feeds_upstream (hac : DependencyAcyclic Φ B)
+    (horient : ∀ a b, Φ.LinkedRefs B a b → (In a ↔ ¬ In b)) {j k : Nat}
+    (hf : Φ.Feeds B In j k) (hu : Φ.Upstream B In k j) : False := by
+  obtain ⟨p, q, ⟨v, w, hv, hw, hd⟩, hp⟩ := hf
+  obtain ⟨t, ht₁, ht₂⟩ := DependencyDart.exists_of_linked hv hw hd
+  obtain ⟨l, hl, hlj⟩ := upstream_walk horient hu t (by rw [ht₁]; exact hp)
+    (congrArg Prod.fst ht₂)
+  exact hac t l hl (hlj.trans (congrArg Prod.fst ht₁).symm)
+
+/-- A strict count: if `p` implies `q` on `l`, and some member of `l` has `q` but not `p`, fewer
+members of `l` have `p`. -/
+private theorem countP_lt_of_mem {l : List Nat} {p q : Nat → Bool}
+    (hpq : ∀ x ∈ l, p x = true → q x = true) {y : Nat} (hy : y ∈ l) (hq : q y = true)
+    (hp : p y = false) : l.countP p < l.countP q := by
+  induction l with
+  | nil => cases hy
+  | cons a l ih =>
+      have hle : l.countP p ≤ l.countP q :=
+        List.countP_mono_left fun x hx => hpq x (List.mem_cons_of_mem _ hx)
+      rw [List.countP_cons, List.countP_cons]
+      rcases List.mem_cons.mp hy with rfl | hy
+      · rw [hp, hq]
+        simp only [Bool.false_eq_true, ↓reduceIte]
+        omega
+      · have hlt := ih (fun x hx => hpq x (List.mem_cons_of_mem _ hx)) hy
+        have ha := hpq a List.mem_cons_self
+        cases hpa : p a <;> cases hqa : q a
+        · simp only [Bool.false_eq_true, ↓reduceIte]; omega
+        · simp only [Bool.false_eq_true, ↓reduceIte]; omega
+        · exact absurd (ha hpa) (by simp [hqa])
+        · simp only [↓reduceIte]; omega
+
+open Classical in
+/-- The number of stars below `N` upstream of the star `k`. -/
+private noncomputable def upstreamCount (Φ : RawConstellation σ) (B : Bool → Nat → Prop)
+    (In : Nat × Nat → Prop) (N k : Nat) : Nat :=
+  (List.range N).countP fun j => decide (Φ.Upstream B In j k)
+
+/-- The count increases along every feed, from the output's star to the input's. -/
+private theorem upstreamCount_lt {N : Nat} (hN : Φ.SupportBelow N) (hac : DependencyAcyclic Φ B)
+    (horient : ∀ a b, Φ.LinkedRefs B a b → (In a ↔ ¬ In b)) {j k : Nat}
+    (hf : Φ.Feeds B In j k) : upstreamCount Φ B In N j < upstreamCount Φ B In N k := by
+  classical
+  have hk : k < N := by
+    obtain ⟨-, q, ⟨-, w, -, hw, -⟩, -⟩ := hf
+    exact hN k (RawConstellation.isSome_of_rayRef hw)
+  unfold upstreamCount
+  refine countP_lt_of_mem (fun i _ hi => ?_) (List.mem_range.mpr hk) (decide_eq_true (.refl k)) ?_
+  · exact decide_eq_true ((of_decide_eq_true hi).snoc hf)
+  · exact decide_eq_false fun h => RawConstellation.not_feeds_upstream hac horient hf h
+
+end Chains
+
+/-- A partner of the reference `a`, if it has one. -/
+private noncomputable def partnerRef (Φ : RawConstellation σ) (B : Bool → Nat → Prop)
+    (a : Nat × Nat) : Nat × Nat :=
+  Classical.epsilon fun b => Φ.LinkedRefs B a b
+
+private theorem partnerRef_spec {a : Nat × Nat} (h : Φ.HasPartner B a) :
+    Φ.LinkedRefs B a (partnerRef Φ B a) :=
+  Classical.epsilon_spec h
+
+/-- The ray at the reference `a`, or a variable if there is none. -/
+private def rayOrVar (Φ : RawConstellation σ) (a : Nat × Nat) : Term σ :=
+  (Φ.rayRef a.1 a.2).getD (.var 0)
+
+private theorem rayOrVar_eq {a : Nat × Nat} {x : Term σ} (h : Φ.rayRef a.1 a.2 = some x) :
+    rayOrVar Φ a = x := by
+  unfold rayOrVar
+  rw [h]
+  rfl
+
+/-- **Solving the links along an orientation.** Let `Φ` have bounded support, at most one partner
+per ray and an acyclic dependency graph, and let `In` mark inputs so that every link joins an input
+to an output, a reference not in `In` (`horient`). If an admissible value at an output is
+admissible at the input it is linked to (`htrans`), and every star is free at its inputs (`hfree`,
+`RawConstellation.FreeAtInputs`), then one substitution per star solves every link
+(`RawConstellation.LinksSolvedBySubstitutions`).
+
+The orientation has no directed cycle (`RawConstellation.not_feeds_upstream`), so the number of
+stars upstream of a star increases strictly along every link, from its output's star to its
+input's. By well-founded recursion on that number, the substitution of each star is chosen to solve
+the star against the values its inputs receive from their partners, whose substitutions are chosen
+first; freedom makes the choice succeed, `htrans` making the received values admissible, and each
+link is then solved at its input, where at most one partner identifies the partner.
+
+For given inputs and admissible values, freedom is sufficient, not necessary: the cut-star path of
+`MatchingExamples` has its links solved (`MatchingExamples.cutStar_linksSolvedBySubstitutions`),
+but its middle star is not free when its two rays are the inputs and the admissible values are the
+instances of the rays (`MatchingExamples.cut_middle_not_freeAtInputs`). Nor can freedom be
+dropped: with two different symbols, and those inputs and admissible values, that path meets every
+other hypothesis, and no family solves its links (`MatchingExamples.mismatch_not_free_of_oriented`,
+`MatchingExamples.mismatch_not_linksSolvedBySubstitutions`). With a root reaching every
+star, the family gives exactly one correct saturated class
+(`singleClass_of_solvedTreeBySubstitutions`). A general fact about the links of a constellation,
+for any signature and selection, with no MGU hypothesis. It arose in #58's C3 (V0) experiment, and
+is not tied to any MLL semantics. -/
+theorem RawConstellation.exists_linksSolvedBySubstitutions_of_oriented {N : Nat}
+    (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B) (hac : DependencyAcyclic Φ B)
+    (In : Nat × Nat → Prop) (Adm : Nat × Nat → Term σ → Prop)
+    (horient : ∀ a b, Φ.LinkedRefs B a b → (In a ↔ ¬ In b))
+    (htrans : ∀ a b, Φ.LinkedRefs B a b → ¬ In a → ∀ t, Adm a t → Adm b t)
+    (hfree : ∀ k, (Φ k).isSome → Φ.FreeAtInputs B In Adm k) :
+    ∃ κ : Nat → Nat → Term σ, Φ.LinksSolvedBySubstitutions B κ := by
+  have : Nonempty (Nat → Term σ) := ⟨fun _ => .var 0⟩
+  let P : Nat → Nat := upstreamCount Φ B In N
+  have hwf : WellFounded (InvImage (· < ·) P) := InvImage.wf P Nat.lt_wfRel.wf
+  -- the values the inputs of `k` receive, under the substitutions of stars with a lower count
+  let recv : ∀ k : Nat, (∀ j : Nat, P j < P k → Nat → Term σ) → Nat → Term σ := fun k rec q =>
+    if h : P (partnerRef Φ B (k, q)).1 < P k then
+      Term.subst (rec _ h) (Term.underlying (rayOrVar Φ (partnerRef Φ B (k, q))))
+    else .var 0
+  let F : ∀ k : Nat, (∀ j : Nat, InvImage (· < ·) P j k → Nat → Term σ) → Nat → Term σ :=
+    fun k rec => Classical.epsilon fun θ => Φ.SolvesStar B In Adm k (recv k rec) θ
+  let κ : Nat → Nat → Term σ := hwf.fix F
+  have hκ : ∀ k, κ k = Classical.epsilon fun θ =>
+      Φ.SolvesStar B In Adm k (recv k fun j _ => κ j) θ := fun k => hwf.fix_eq F k
+  -- the value received at an input with a partner, whose count is lower
+  have hrecv : ∀ {k q : Nat}, In (k, q) → Φ.HasPartner B (k, q) →
+      P (partnerRef Φ B (k, q)).1 < P k ∧
+        recv k (fun j _ => κ j) q = Term.subst (κ (partnerRef Φ B (k, q)).1)
+          (Term.underlying (rayOrVar Φ (partnerRef Φ B (k, q)))) := by
+    intro k q hi hp
+    have hl := partnerRef_spec hp
+    have ho : ¬ In (partnerRef Φ B (k, q)) := (horient _ _ hl).mp hi
+    have hlt : P (partnerRef Φ B (k, q)).1 < P k :=
+      upstreamCount_lt hN hac horient ⟨_, q, hl.symm, ho⟩
+    exact ⟨hlt, dite_eq_left hlt⟩
+  -- every star is solved against the values it receives, by induction on the count
+  have main : ∀ k, (Φ k).isSome → Φ.SolvesStar B In Adm k (recv k fun j _ => κ j) (κ k) := by
+    intro k
+    refine hwf.induction (C := fun k => (Φ k).isSome → Φ.SolvesStar B In Adm k
+      (recv k fun j _ => κ j) (κ k)) k ?_
+    intro k ih hk
+    have pre : ∀ q, In (k, q) → Φ.HasPartner B (k, q) →
+        Adm (k, q) (recv k (fun j _ => κ j) q) := by
+      intro q hi hp
+      obtain ⟨hlt, e⟩ := hrecv hi hp
+      rw [e]
+      obtain ⟨v, w, hv, hw, hd⟩ := partnerRef_spec hp
+      have ho : ¬ In (partnerRef Φ B (k, q)) := (horient _ _ ⟨v, w, hv, hw, hd⟩).mp hi
+      have hs := ih _ hlt (RawConstellation.isSome_of_rayRef hw)
+      rw [rayOrVar_eq hw]
+      exact htrans _ _ (RawConstellation.LinkedRefs.symm ⟨v, w, hv, hw, hd⟩) ho _
+        (hs.2 _ w hw ho ⟨(k, q), w, v, hw, hv, hd.symm⟩)
+    rw [hκ k]
+    exact Classical.epsilon_spec (hfree k hk _ pre)
+  -- every link is solved at its input
+  refine ⟨κ, ?_⟩
+  intro i j s s' hd
+  have hl : Φ.LinkedRefs B (i, s.index.val) (j, s'.index.val) :=
+    ⟨_, _, s.rayRef_eq, s'.rayRef_eq, hd⟩
+  have uniq := RawConstellation.atMostOnePartner_iff_linked.mp hone
+  -- the value at an input is its partner's
+  have atIn : ∀ {a b : Nat × Nat} {x y : Term σ}, Φ.rayRef a.1 a.2 = some x →
+      Φ.rayRef b.1 b.2 = some y → Φ.LinkedRefs B a b → In b →
+        Term.subst (κ a.1) (Term.underlying x) = Term.subst (κ b.1) (Term.underlying y) := by
+    intro a b x y hx hy hab hb
+    have hp : Φ.HasPartner B b := ⟨a, hab.symm⟩
+    have e : partnerRef Φ B b = a := uniq _ _ _ (partnerRef_spec hp) hab.symm
+    have hs := (main b.1 (RawConstellation.isSome_of_rayRef hy)).1 b.2 y hy hb hp
+    obtain ⟨-, er⟩ := hrecv hb hp
+    rw [hs, er, e, rayOrVar_eq hx]
+  by_cases hin : In (j, s'.index.val)
+  · exact atIn s.rayRef_eq s'.rayRef_eq hl hin
+  · have hia : In (i, s.index.val) := (horient _ _ hl).mpr hin
+    exact (atIn s'.rayRef_eq s.rayRef_eq hl.symm hia).symm
+
+end Orientation
 
 /-! ## Saturated diagrams follow links -/
 
