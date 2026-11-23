@@ -202,17 +202,17 @@ theorem naive_cut_fails (hMGU) (i : Nat) :
 
 ### Hypotheses under which the rule holds
 
-Let `V ∈ oplaced ((A, k) :: Θ_Γ)` and `W ∈ oplaced ((A^⊥, m) :: Θ_Δ)`, at apart addresses.
+Let `V ∈ oplaced ((A, k) :: Θ_Γ)` and `W ∈ oplaced ((A^⊥, m) :: Θ_Δ)`, at apart addresses. The hypotheses are labelled K1–K5 (K for cut), apart from the model's H1–H4 in `v0-specification.md`; `H1′` is the library's renaming condition (#199).
 
 | | Hypothesis | Status |
 | --- | --- | --- |
-| H1 | **Consumption**: every ray of `V ⊎ K^pol ⊎ W` at `A`'s or `A^⊥`'s leaves has a partner | needed (Lean `naive_cut_fails`; the junk example, *by hand*) |
-| H2 | **At most one partner** in `V ⊎ K^pol ⊎ W ⊎ T`, for every test `T` of `Θ_Γ ++ Θ_Δ` | needed for every class tool here; holds for vehicle–test unions (Probe-prev `gl_partner`); *open* for members |
-| H3 | **Identification at each cut wire**: fusing the wire into `V`'s ray `±(k, π)(t)`, every ray dual to its other end is dual to it with `t` for `X` | needed for the fusion (Library `WireFusionExamples.mismatch_changes_classes`). Under H1–H3 the wires fuse away one by one, as in C3, and `V ⊎ K^pol ⊎ W ⊎ T` has the classes of `V′ ⊎ W ⊎ T`, `V′` being `V` moved to `m` (*by hand*, on the pattern of Lean `axCut_fusion₁`, `axCut_fusion₂`) |
-| H4 | **The direct cut**: `Ex(V′ ⊎ W) ⊎ T` has the classes of `V′ ⊎ W ⊎ T` | *open*. By hand it holds under E1–E4 below. E3 and E4 fail in general in `𝒰ᵒ`: the payload unification that types atoms in (V0) is the instantiation that H1′ forbids. |
-| H5 | **The composition**: `V′ ⊎ W ⊎ T` has one class for every test | *open*. In (c) it is `cut_mem_of_three`'s modus ponens, applied twice. In (V0) it needs H4 for member–test unions, plus the erasure of partnerless rays, which may become padding in `𝒰ᵒ`. |
+| K1 | **Consumption**: every ray of `V ⊎ K^pol ⊎ W` at `A`'s or `A^⊥`'s leaves has a partner | needed (Lean `naive_cut_fails`; the junk example, *by hand*) |
+| K2 | **At most one partner** in `V ⊎ K^pol ⊎ W ⊎ T`, for every test `T` of `Θ_Γ ++ Θ_Δ` | needed for every class tool here; holds for vehicle–test unions (Probe-prev `gl_partner`); *open* for members |
+| K3 | **Identification at each cut wire**: fusing the wire into `V`'s ray `±(k, π)(t)`, every ray dual to its other end is dual to it with `t` for `X` | needed for the fusion (Library `WireFusionExamples.mismatch_changes_classes`). Under K1–K3 the wires fuse away one by one, as in C3, and `V ⊎ K^pol ⊎ W ⊎ T` has the classes of `V′ ⊎ W ⊎ T`, `V′` being `V` moved to `m` (*by hand*, on the pattern of Lean `axCut_fusion₁`, `axCut_fusion₂`) |
+| K4 | **The direct cut**: `Ex(V′ ⊎ W) ⊎ T` has the classes of `V′ ⊎ W ⊎ T` | *open*. By hand it holds under E1–E4 below. E3 and E4 fail in general in `𝒰ᵒ`: the payload unification that types atoms in (V0) is the instantiation that H1′ forbids. |
+| K5 | **The composition**: `V′ ⊎ W ⊎ T` has one class for every test | *open*. In (c) it is `cut_mem_of_three`'s modus ponens, applied twice. In (V0) it needs K4 for member–test unions, plus the erasure of partnerless rays, which may become padding in `𝒰ᵒ`. |
 
-**H4 by hand.** Take `P ⊎ R`, executing `P`. The count is kept when:
+**K4 by hand.** Take `P ⊎ R`, executing `P`. The count is kept when:
 - E1: at most one partner;
 - E2: `P ⊎ R` is acyclic, so its components, and `P`'s, are trees, and classes are components;
 - E3: each component of `P` is correct;
@@ -224,9 +224,9 @@ Let `V ∈ oplaced ((A, k) :: Θ_Γ)` and `W ∈ oplaced ((A^⊥, m) :: Θ_Δ)`,
   instantiates each part's most general unifier.
 - E3 and E4 stop an incorrect component from splitting into correct pieces once `P` is executed.
 
-Derivation vehicles meet H1 and H3 at once: each interface leaf is consumed (Library
+Derivation vehicles meet K1 and K3 at once: each interface leaf is consumed (Library
 `freeEnds_cutCompositePairs`), and the payload is `X`, so the identifications are trivial and E4
-is automatic. C1 proves their cut directly (Lean), without going through H4 and H5.
+is automatic. C1 proves their cut directly (Lean), without going through K4 and K5.
 
 **Against `cut_mem_of_three`'s side conditions.**
 
@@ -234,23 +234,23 @@ is automatic. C1 proves their cut directly (Lean), without going through H4 and 
 | --- | --- |
 | objective rays | automatic (Probe-prev `OU.objective`) |
 | one variable in every ray, for #320's freezing and the one-variable forms | false in `𝒰ᵒ`; its role, that execution only renames the remaining rays, becomes E3 and E4 |
-| at most one partner in `P ⊎ K` and `P ⊎ K ⊎ Q` | H2, also against the tests |
-| `P ⊎ K ⊎ Q` consumes `C₁` and `C₂` | H1, the same condition, and needed (Lean) |
-| the modus ponens through #292's invariance | H4 and H5, *open* |
+| at most one partner in `P ⊎ K` and `P ⊎ K ⊎ Q` | K2, also against the tests |
+| `P ⊎ K ⊎ Q` consumes `C₁` and `C₂` | K1, the same condition, and needed (Lean) |
+| the modus ponens through #292's invariance | K4 and K5, *open* |
 
 **What (V0)'s members satisfy.**
 - **Signed coverage** (Probe-prev `side_cover`, per formula, not per sequent):
   - every member covers the ⅋-leaves and the root of `Xᵢ`;
   - every test covers the ⊗-leaves and the root of `Xᵢ^⊥`.
-  - So H1 can fail where members need not cover (the Lean counterexample), and through junk rays
+  - So K1 can fail where members need not cover (the Lean counterexample), and through junk rays
     of the test sign (the hand example). Coverage is not consumption.
 - **`PreTest`**: a formula's tests have at most one test-sign ray per site and no internal link
   (Probe-prev `Iface.tests`, `PreTest.uniq`, `PreTest.free`).
   - Members have no such normal form; derivation vehicles do (Probe-prev `vehicle_vside`).
-  - So H2 holds for vehicles (Probe-prev `gl_partner`), and is open for members with the cut
+  - So K2 holds for vehicles (Probe-prev `gl_partner`), and is open for members with the cut
     wires.
 - **Trees**: a member–test union of one formula is a spanning tree (Probe-prev `tree_glue`). For a
-  one-formula cut of members satisfying H1, subdividing its links by the cut wires keeps a tree
+  one-formula cut of members satisfying K1, subdividing its links by the cut wires keeps a tree
   (*by hand*). For sequents this is open.
 
 ### The curried form, for associativity (remark)
@@ -279,7 +279,7 @@ is automatic. C1 proves their cut directly (Lean), without going through H4 and 
 | --- | --- | --- | --- |
 | #220 `PartialExecutionTrees` | #184's fragment (objective, disjoint op-closed selections); H1′ (executing `B` only renames the other rays, Library `RawConstellation.RenamesSelected`); unique partners and correct diagrams for `B`; tree components for `B` | applicable, *by hand*, with `B` the interface colours: the components are paths (Lean `oneComposite_atMostOnePartner`, Library `multiForest_cutComposite`), the links rename (payload `X`), and tests have no ray of an interface colour. **Not needed**: #347 computes the execution directly. | H1′ fails: interface links instantiate the remaining rays. Trees: a one-formula cut has them (*by hand*, from `tree_glue`); for sequents, *open*. |
 | #342 `MergeSetup` | the union located (stable locations, so renaming links), bounded support, at most one partner, the merged rays each other's only partners | does not apply against (V0) tests. A test ray whose payload is not a variable is at no stable location (the mechanism of Lean `OΩ_not_located`). So `MergeSetup.singleClass_iff`'s locatedness fails for the union. | does not apply: a merge without substitution loses the link's equation |
-| #362 `WireFusion` | wire shape (two rays, one variable `X`, in `x`); a partner, unique by at most one partner; a plain equation `X = t`; the identification | **applies to every contraction step**: each `PairStep` fuses a wire into its partner with `t = X`, and its identification holds trivially (`y′ = y`). *By hand*; the axiom–cut step is in Lean. | applies to the cut wires (fusing them into `V` moves `V` to `m`), with the identification a payload condition (H3); **not** to the direct cut `V′ ⊎ W`, whose stars are not wires |
+| #362 `WireFusion` | wire shape (two rays, one variable `X`, in `x`); a partner, unique by at most one partner; a plain equation `X = t`; the identification | **applies to every contraction step**: each `PairStep` fuses a wire into its partner with `t = X`, and its identification holds trivially (`y′ = y`). *By hand*; the axiom–cut step is in Lean. | applies to the cut wires (fusing them into `V` moves `V` to `m`), with the identification a payload condition (K3); **not** to the direct cut `V′ ⊎ W`, whose stars are not wires |
 
 ### The axiom–cut step is two wire fusions (Lean)
 
@@ -369,8 +369,8 @@ from the cut's leaf to the axiom's other leaf. That is the axiom–cut reduction
    `⟦⊢ A^⊥, A⟧ᵒ`, with no flip.
 3. **`axCut_singleClass_iff`** (Lean): at the class level, the axiom–cut step against any right
    premise `W` and any rest `T`. It assumes at most one partner and `AxIdent`.
-4. **Not available.** The rule for arbitrary members fails (Lean `naive_cut_fails`). Under H1–H3
-   it reduces to H4 and H5, which are open.
+4. **Not available.** The rule for arbitrary members fails (Lean `naive_cut_fails`). Under K1–K3
+   it reduces to K4 and K5, which are open.
 
 ## The plan for the rest, with sizes
 
@@ -386,13 +386,13 @@ from the cut's leaf to the axiom's other leaf. That is the axiom–cut reduction
   `union_oneClass` from root placements: G1's `links_tree` already takes a placement. About
   200–400 lines. It gives `P` and `K^pol` as members at the cut placements: the semantic route's
   first two ingredients.
-- **R4. A one-class execution invariance in `𝒰ᵒ`** for located pairs: H4 under E1–E4. Contract a
+- **R4. A one-class execution invariance in `𝒰ᵒ`** for located pairs: K4 under E1–E4. Contract a
   correct tree component along an explicit unifier per star. Then the (V0) modus ponens with
   erasure into padding, and the analogue of `cut_mem_of_three`. Large:
   - `WireFusion` alone is 3120 lines for one wire, so the component version is estimated at
     2000–4000;
   - the modus ponens and the cut rule, a further 600–1100.
-  - This gives C2 under H1–H3 and E1–E4.
+  - This gives C2 under K1–K3 and E1–E4.
 - **R5. Associativity of the one-class ⅋**, the next milestone. Its uncurrying direction needs E4
   on the closure `X^⊥⊥` (above). That is open in content, not only in size, and it should be
   settled by hand before any Lean.
