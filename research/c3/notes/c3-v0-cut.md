@@ -214,11 +214,12 @@ Let `V ∈ oplaced ((A, k) :: Θ_Γ)` and `W ∈ oplaced ((A^⊥, m) :: Θ_Δ)`,
 
 **H4 by hand.** Take `P ⊎ R`, executing `P`. The count is kept when:
 - E1: at most one partner;
-- E2: each component of `P` is a tree;
+- E2: `P ⊎ R` is acyclic, so its components, and `P`'s, are trees, and classes are components;
 - E3: each component of `P` is correct;
 - E4: no link to `R` is lost when a component's free rays take its most general unifier.
 
 *By hand* the reason is this:
+- Contracting `P`'s components keeps a forest, and E1 and E4 keep the links.
 - A correct component of `P ⊎ R` contracts to a correct one, since a solution of the whole
   instantiates each part's most general unifier.
 - E3 and E4 stop an incorrect component from splitting into correct pieces once `P` is executed.
