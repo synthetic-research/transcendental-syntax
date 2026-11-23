@@ -5,9 +5,9 @@ import Experiments.LocalisedStellar.TestNormalForms
 # The localised stellar model: completeness on balanced sequents
 
 Completeness of the localised stellar model ((V0) in #58, C3) on balanced sequents, where the tests
-themselves recover the polarity of a linking, and its failure on an unbalanced sequent, where they
-cannot. Like the rest of the model, this is an experimental alternative in the blueprint's sense
-(role X); (c) stays the established reconstruction in the main library.
+themselves recover the polarity of a linking, and its failure on an unbalanced sequent. Like the
+rest of the model, this is an experimental alternative in the blueprint's sense (role X); (c) stays
+the established reconstruction in the main library.
 
 **What it proves.**
 - *Balanced completeness* (`completeness_balanced`), arguably the most important result of the
@@ -48,7 +48,7 @@ cannot. Like the rest of the model, this is an experimental alternative in the b
   (`negLeavesLinking_not_joinsDual`) and its structure is not `CorrectMLL`
   (`negLeavesLinking_not_correctMLL`). The vehicle passes every test of the formula
   (`orthogonal_negLeavesLinking`): its ray `+u(X)` is at a negative leaf, where no test carries a
-  negative ray, so no test sees it. Without balance, membership gives neither typing nor
+  negative ray, so no test sees it. So without balance membership need not give typing or
   correctness.
 - *The calibration* (`LocalisedStellarExamples.polaritySequent_rejected`, in
   `LocalisedStellar.BalancedCompletenessExamples`). The model rejects the polarised vehicle of
