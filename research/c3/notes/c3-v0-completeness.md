@@ -3,8 +3,8 @@
 *2026-11-23. Branch `research/c3-v0-completeness` (never merged), from `400da66`, the head of
 `research/c3-v0-cut`. A scoping study of open gate 4 of `v0-specification.md`, with Lean for the
 decisive parts and the assemblies: `Probe/V0Completeness.lean`, first committed at `b4cae7c`, with
-the balanced-sequent extension (section H) at `56362a7`. It answers P1–P3 of the brief. Not
-posted.*
+the balanced-sequent extension (section H) at `56362a7`. It answers P1–P3 of the brief. Posted
+on #58 as issuecomment-7100072727.*
 
 **Evidence labels.**
 - *Lean (name)*: a declaration of `Probe/V0Completeness.lean`, namespace `ProbeV0Completeness`.
