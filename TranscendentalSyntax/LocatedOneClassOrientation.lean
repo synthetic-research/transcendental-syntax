@@ -26,7 +26,9 @@ its first end is a leaf labelled by a positive atom `Xᵢ`. The labels are `Γ`'
   `d.linking`, by the first ends of the axiom links (`links_first_atom`), a strengthening of
   #321's `links_typed`. #350's soundness proof does not use this: its axiom case reads the
   orientation off the placement `[(Xᵢ, u), (Xᵢ^⊥, v)]` directly; `Derivation.oneVehicle`'s
-  docstring now cites this fact for the orientation of `d.linking`.
+  docstring now cites this fact for the orientation of `d.linking`. With the invariance, a
+  derivation whose linking is `L` up to `LinkEquiv` has the linking `orient Γ L` up to order,
+  with no flips (`perm_orient`).
 
 **The signed equivalence** (`SignedLinkEquiv`): the same pairs, up to order, with no flips. For
 linkings of `⊢ Γ`, the polarised vehicles are equivalent presentations exactly when the linkings
@@ -262,6 +264,15 @@ theorem Derivation.orient_linking {Γ : List Formula} (d : Derivation Γ) :
   orient_eq_self fun e he =>
     let ⟨i, h⟩ := links_first_atom d _ (map_fst_rootPlacement Γ 0) e he
     ⟨i, isVertex_of_placedVertex h⟩
+
+/-- **A derivation's linking is the oriented linking of its proof net, up to order, with no
+flips**: when `d.linking` is `L` up to orientation and order (`LinkEquiv`), it is `orient Θ L` up
+to the order of the pairs. By `orient_signed`, which applies since a derivation's linking joins
+dual atoms, and `Derivation.orient_linking`. The linking form of `Derivation.oneVehicle_orient`. -/
+theorem perm_orient {Θ : List Formula} (d : Derivation Θ) {L : Links} (h : LinkEquiv d.linking L) :
+    d.linking.Perm (orient Θ L) := by
+  have hs := orient_signed h d.joinsDual
+  rwa [d.orient_linking] at hs
 
 /-! ## The polarised vehicle determines a signed linking -/
 
