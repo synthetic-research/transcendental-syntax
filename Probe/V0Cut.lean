@@ -854,4 +854,213 @@ theorem axCut_fused_ref (hW : W.rayRef jw pw = some (ray true (.address m) t)) (
 
 end AxiomCut
 
+/-! ## G. C1(b): what (c)'s semantic route asks, read in (V0)
+
+(c)'s `DerivationCutContext` asks for a located basis of the linear base, flip-closed (#317), and
+gets `K_A ∈ ⟦A⟧^⊥ ⅋ ⟦A⟧` from the flip of the η-expansion (`cutWiring_mem`). In (V0):
+- `Ωᵒ_i(ℓ)` has members outside (c)'s universe (`OΩ_not_located`), and is not flip-closed
+  (`not_flipClosed_OΩ`);
+- no flip is needed: `K^pol_A` is (V0)'s own polarised η-vehicle of `A^⊥`
+  (`oneCutWiring_eta`), so `K^pol_A ∈ ⟦⊢ A^⊥, A⟧ᵒ` by identity soundness (`oneCutWiring_osequent`).
+What (V0) lacks for the semantic route is the modus ponens of `cut_mem_of_three`, a one-class
+execution invariance in `𝒰ᵒ`. -/
+
+section Semantic
+
+open ProbeV0 ProbeB2
+
+/-- **The flip of `[+ℓ(X)]` at `ℓ` is `[−ℓ(X)]`.** -/
+theorem flipAt_posS (ℓ : StableSite) :
+    flipAt (· = ℓ) (posS ℓ X) = RawConstellation.ofList [unaryStar (ray false ℓ X)] := by
+  unfold flipAt posS
+  rw [RawConstellation.mapRays_ofList]
+  simp only [List.map_cons, List.map_nil]
+  congr 2
+  unfold RawStar.mapRays unaryStar
+  congr 1
+  funext q
+  exact flipRay_stableRay_of_mem (M := (· = ℓ)) rfl true
+
+/-- **(V0)'s atoms are not flip-closed** (#317's hypothesis): `[+ℓ(X)] ∈ Ωᵒ_i(ℓ)`, and its flip
+`[−ℓ(X)]` is not, since every member has a positive ray at `ℓ` (Probe-prev `member_sideΩ`). -/
+theorem not_flipClosed_OΩ (i : Nat) (ℓ : StableSite) :
+    OΩ i ℓ (posS ℓ X) ∧ ¬ OΩ i ℓ (flipAt (· = ℓ) (posS ℓ X)) := by
+  refine ⟨gens_memO _ (.inl rfl), fun h => ?_⟩
+  obtain ⟨s, r, hS, hne, -⟩ := member_sideΩ h
+  have hr := hS.special hne
+  rw [flipAt_posS] at hr
+  obtain ⟨-, -, he⟩ := unary_rayRef hr
+  exact absurd (ray_inj he).1 (by decide)
+
+/-- **(V0)'s atoms leave (c)'s universe**: the generator `[+ℓ(i·X)] ∈ Ωᵒ_i(ℓ)` has a ray of a site
+colour at no stable location, its payload not being a variable, so it is located at no set of
+sites. So `Ωᵒ_i` is no behaviour of #302's located bases, whose members are located. -/
+theorem OΩ_not_located (i : Nat) (ℓ : StableSite) (L : StableSite → Prop) :
+    OΩ i ℓ (posS ℓ (dot (idxTerm i) X)) ∧
+      ¬ stableLocations.LocatedAt L selectStable (posS ℓ (dot (idxTerm i) X)) := by
+  refine ⟨gens_memO _ (.inr rfl), fun h => ?_⟩
+  have href : (posS ℓ (dot (idxTerm i) X)).rayRef 0 0 = some (ray true ℓ (dot (idxTerm i) X)) :=
+    rfl
+  obtain ⟨r, -, hv⟩ := RawConstellation.exists_ray_of_rayRef href
+  have hsel : HasSelectedColour selectStable r.value := by
+    rw [hv]
+    exact .inl ⟨ℓ, rfl⟩
+  obtain ⟨ℓ', -, hat⟩ := h r hsel
+  rw [hv] at hat
+  obtain ⟨x, hx⟩ := underlying_of_stableAt hat
+  have hx' : Term.app (.plain ℓ.colour) (fun _ => Term.underlying (dot (idxTerm i) X)) =
+      Term.app (.plain ℓ'.colour) (fun _ => Term.var x) := hx
+  injection hx' with hh ha
+  injection hh with hc
+  obtain rfl := StableSite.colour_injective hc
+  have h0 := congrFun (eq_of_heq ha) ⟨0, arity_site ℓ⟩
+  rw [PlainTerm.underlying_eq (plainTerm_idxX i)] at h0
+  unfold dot at h0
+  cases h0
+
+/-- **The literal at a leaf route**: the subformula at `π`, if atomic, is the literal at the leaf
+`w·π`. -/
+theorem litAt_of_at? : ∀ (C : Formula) (w : SequentVertex) {π : List Branch} {L : Formula},
+    C.at? π = some L → L.IsAtomic = true →
+      LitAt C w (.address (w.1, w.2 ++ π)) L (w.1, w.2 ++ π)
+  | .atom _, w, [], _, h, _ => by
+      simp only [Formula.at?_nil, Option.some.injEq] at h
+      subst h
+      exact ⟨rfl, by simp, by simp⟩
+  | .negAtom _, w, [], _, h, _ => by
+      simp only [Formula.at?_nil, Option.some.injEq] at h
+      subst h
+      exact ⟨rfl, by simp, by simp⟩
+  | .atom _, _, _ :: _, _, h, _ => by simp [Formula.at?] at h
+  | .negAtom _, _, _ :: _, _, h, _ => by simp [Formula.at?] at h
+  | .tensor _ _, _, [], _, h, hL => by
+      simp only [Formula.at?_nil, Option.some.injEq] at h
+      subst h
+      cases hL
+  | .par _ _, _, [], _, h, hL => by
+      simp only [Formula.at?_nil, Option.some.injEq] at h
+      subst h
+      cases hL
+  | .tensor a _, w, .left :: π, _, h, hL => .inl (by
+      have := litAt_of_at? a (child w .left) h hL
+      simpa [child] using this)
+  | .tensor _ b, w, .right :: π, _, h, hL => .inr (by
+      have := litAt_of_at? b (child w .right) h hL
+      simpa [child] using this)
+  | .par a _, w, .left :: π, _, h, hL => .inl (by
+      have := litAt_of_at? a (child w .left) h hL
+      simpa [child] using this)
+  | .par _ b, w, .right :: π, _, h, hL => .inr (by
+      have := litAt_of_at? b (child w .right) h hL
+      simpa [child] using this)
+
+/-- Whether the subformula at a route is a positive atom. -/
+def posAt (C : Formula) (π : List Branch) : Bool :=
+  ((C.at? π).map Formula.IsPositiveAtom).getD false
+
+/-- **The η-expansion's links, leaf by leaf**: at each leaf route, the pair of the two copies, the
+positive one first. -/
+theorem etaLinks_routes : ∀ (C : Formula) (w w' : SequentVertex),
+    etaLinks C w w' = C.leafRoutes.map fun π =>
+      if posAt C π then ((w.1, w.2 ++ π), (w'.1, w'.2 ++ π))
+      else ((w'.1, w'.2 ++ π), (w.1, w.2 ++ π))
+  | .atom _, w, w' => by simp [etaLinks, Formula.leafRoutes, posAt, Formula.IsPositiveAtom]
+  | .negAtom _, w, w' => by simp [etaLinks, Formula.leafRoutes, posAt, Formula.IsPositiveAtom]
+  | .tensor a b, w, w' => by
+      rw [show etaLinks (.tensor a b) w w' = etaLinks a (child w .left) (child w' .left) ++
+          etaLinks b (child w .right) (child w' .right) from rfl,
+        etaLinks_routes a, etaLinks_routes b]
+      simp only [Formula.leafRoutes, List.map_append, List.map_map]
+      congr 1 <;> refine List.map_congr_left fun π _ => ?_ <;>
+        simp only [Function.comp, child, List.append_assoc, List.singleton_append] <;> rfl
+  | .par a b, w, w' => by
+      rw [show etaLinks (.par a b) w w' = etaLinks a (child w .left) (child w' .left) ++
+          etaLinks b (child w .right) (child w' .right) from rfl,
+        etaLinks_routes a, etaLinks_routes b]
+      simp only [Formula.leafRoutes, List.map_append, List.map_map]
+      congr 1 <;> refine List.map_congr_left fun π _ => ?_ <;>
+        simp only [Function.comp, child, List.append_assoc, List.singleton_append] <;> rfl
+
+/-- **Lists equal star by star up to the order of each star's two ends.** -/
+theorem ofPairs_map_samePair {α : Type} (f g : α → SignedSite × SignedSite) :
+    ∀ (l : List α), (∀ a ∈ l, SamePair (f a) (g a).1 (g a).2) →
+      (ofPairs (l.map f)).PresentationEquivalent (ofPairs (l.map g))
+  | [], _ => ⟨RawConstellation.PresentationEquiv.refl _⟩
+  | a :: l, h => by
+      obtain ⟨e₁⟩ := ofPairs_samePair_head (h a List.mem_cons_self) (l.map f)
+      obtain ⟨e₂⟩ := ofPairs_cons_congr ((g a).1, (g a).2)
+        (ofPairs_map_samePair f g l fun b hb => h b (List.mem_cons_of_mem _ hb))
+      simp only [List.map_cons]
+      exact ⟨e₁.trans e₂⟩
+
+/-- **The sign at a leaf of the cut's two formulas** is the literal's: `−` exactly at `Xᵢ^⊥`. -/
+theorem cutNeg_route {A : Formula} {k m : Nat}
+    (hap : PlacedApart [(A, (k, [])), (A.dual, (m, []))]) {π : List Branch} {L : Formula}
+    (hL : A.at? π = some L) (hLa : L.IsAtomic = true) :
+    (cutNeg A k m (.address (k, π)) ↔ litSign L = false) ∧
+      (cutNeg A k m (.address (m, π)) ↔ litSign L.dual = false) := by
+  have l₁ := litAt_of_at? A (k, []) hL hLa
+  have hL' : A.dual.at? π = some L.dual := by rw [Formula.at?_dual, hL]; rfl
+  have l₂ := litAt_of_at? A.dual (m, []) hL' (isAtomic_dual hLa)
+  simp only [List.nil_append] at l₁ l₂
+  have p₁ := psg_lit hap ⟨_, List.mem_cons_self, _, l₁⟩
+  have p₂ := psg_lit hap ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, _, l₂⟩
+  unfold cutNeg
+  rw [p₁, p₂]
+  exact ⟨Iff.rfl, Iff.rfl⟩
+
+/-- **`K^pol_A` is (V0)'s polarised η-vehicle of `A^⊥`**, between `A^⊥`'s copy at `k` and `A`'s at
+`m`, up to the order of each wire's two rays: no flip is involved. -/
+theorem oneCutWiring_eta (A : Formula) {k m : Nat}
+    (hap : PlacedApart [(A, (k, [])), (A.dual, (m, []))]) :
+    (oneCutWiring A k m).PresentationEquivalent
+      (oneLinkingVehicle (etaLinks A.dual (k, []) (m, []))) := by
+  rw [oneLinkingVehicle_eq_ofPairs, etaLinks_routes, Formula.leafRoutes_dual, List.map_map]
+  unfold oneCutWiring cutPairs
+  rw [List.map_map, List.map_map]
+  refine ofPairs_map_samePair _ _ A.leafRoutes fun π hπ => ?_
+  obtain ⟨L, hL, hLa⟩ := at?_of_mem_routes A π (by rw [routes_eq_leafRoutes]; exact hπ)
+  obtain ⟨hk, hm⟩ := cutNeg_route hap hL hLa
+  have hL' : A.dual.at? π = some L.dual := by rw [Formula.at?_dual, hL]; rfl
+  simp only [Function.comp, cutPairAt, flipSP, onePair, posAt, hL', List.nil_append]
+  cases L with
+  | atom i =>
+      rw [flipSS_of_not_mem (by rw [hk]; simp [litSign]), flipSS_of_mem (by rw [hm]; rfl)]
+      exact .inr rfl
+  | negAtom i =>
+      rw [flipSS_of_mem (by rw [hk]; rfl), flipSS_of_not_mem (by rw [hm]; simp [litSign, Formula.dual])]
+      exact .inl rfl
+  | tensor _ _ => cases hLa
+  | par _ _ => cases hLa
+
+/-- **`K^pol_A` is the identity of `⟦A⟧` as a member, with no flip**: at the root placement of
+`⊢ A^⊥, A`, it lies in `⟦⊢ A^⊥, A⟧ᵒ` by (V0)'s identity soundness for `A^⊥`
+(`identity_osequent_seq` through `eta_vehicle`). (c)'s `cutWiring_mem` needs #317's
+flip-closure for the same fact. -/
+theorem oneCutWiring_osequent (A : Formula) : osequent [A.dual, A] (oneCutWiring A 0 1) := by
+  have hap : PlacedApart [(A, ((0 : Nat), ([] : List Branch))), (A.dual, (1, []))] :=
+    rootPlacement_apart [A, A.dual] 0
+  obtain ⟨e₁⟩ := oneCutWiring_eta A hap
+  have h := sequent_osequent (etaDer A.dual) (etaDer_mixFree A.dual)
+  have hv : (etaDer A.dual).oneVehicle = oneLinkingVehicle (etaLinks A.dual (0, []) (1, [])) := by
+    show oneLinkingVehicle ((etaDer A.dual).links [(A.dual, (0, [])), (A.dual.dual, (1, []))]) = _
+    rw [etaDer_links]
+  rw [hv, Formula.dual_dual] at h
+  exact osequent_of_equiv h e₁.symm
+
+/-- **The polarised composite has at most one partner per ray**: its signed sites are distinct, so
+the leafwise `K^pol_A` gives each interface ray one partner, for compound `A` as for atoms. -/
+theorem oneComposite_atMostOnePartner {Γ Δ : List Formula} {A : Formula}
+    (d' : Derivation (A :: Γ)) (d : Derivation (A.dual :: Δ)) :
+    (ofPairs (oneCompositePairs (d'.links (cutLeft Γ Δ A)) A (Γ.length + Δ.length)
+      (Γ.length + Δ.length + 1) (d.links (cutRight Γ Δ A)))).AtMostOnePartner selectStable := by
+  have h₁ := d'.placedCorrect_left (Δ := Δ)
+  have h₂ := d.placedCorrect_right (Γ := Γ)
+  rw [oneCompositePairs_eq]
+  have hnd := nodup_flipSP (N := allNeg Γ Δ A) (cutCompositePairs_nodup
+    (PlacedCorrect.ends_left h₁) (PlacedCorrect.ends_right h₂) cut_leaves_nodup)
+  exact fun {_ _ _} r s s' hd hd' => atMostOnePartner_ofPairs hnd r s s' hd hd'
+
+end Semantic
+
 end TranscendentalSyntax.MLL.ProbeV0Cut
