@@ -125,6 +125,7 @@ import Calibration.UniquePartnersExamples
 import Calibration.SequentialisationExamples
 import Calibration.SplittingTensorExamples
 import Calibration.DerivationConnectednessExamples
+import Calibration.PartitionOrthogonalityExamples
 import Calibration.StructureRepresentationExamples
 import Calibration.NamedSwitchingGraphsExamples
 import Calibration.OneClassPoleObstruction
