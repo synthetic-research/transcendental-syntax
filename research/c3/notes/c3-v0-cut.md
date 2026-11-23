@@ -4,7 +4,7 @@
 `research/c3-v0-colour-selection`. A scoping study, with Lean where an assembly or a small check
 decides a question: `Probe/V0Cut.lean`, first committed at `bdee9cd`. It answers C1–C3 of the
 brief, with the coordinator's three refinements (the axiom–cut fusions discharged hypothesis by
-hypothesis; C1 and C2 stated for `osequent`; the curried form behind associativity). Posted on #58 as issuecomment-7096695393.*
+hypothesis; C1 and C2 stated for `osequent`; the curried form behind associativity). Posted on #58 as issuecomment-7096695393. R1 added after posting.*
 
 **Evidence labels.**
 - *Lean (name)*: a declaration of `Probe/V0Cut.lean`, namespace `ProbeV0Cut`.
@@ -418,3 +418,109 @@ from the cut's leaf to the axiom's other leaf. That is the axiom–cut reduction
   - The curried form is a remark, under C2.
 - **The README** gets a row for `V0Cut`, and its base line names `V0Cut` beside
   `V0WireIdentity`, which it imports. No earlier probe or note was changed.
+
+## R1: proof nets as premises (Lean)
+
+*Added after posting: item R1 of the plan above. `Probe/V0CutProofNets.lean`, namespace
+`ProbeV0CutProofNets`, first committed at `ffbd49c`.*
+
+- **Evidence labels.** In this section the label Lean (name) is a declaration of that module, and
+  C1's declarations carry the prefix `ProbeV0Cut.`. The other labels are as at the top of this
+  note.
+- **Axioms.** `Probe/V0CutProofNetsAxioms.lean` prints the axioms of its 7 headline facts. Each
+  depends on `propext`, `Classical.choice` and `Quot.sound` at most.
+
+### The statements (Lean)
+
+```lean
+def moveLeft (Γ Δ : List Formula) (L : Links) : Links :=
+  L.map fun e => (cycleVertex (Γ.length + Δ.length) e.1, cycleVertex (Γ.length + Δ.length) e.2)
+def moveRight (Γ Δ : List Formula) (L : Links) : Links :=
+  L.map fun e => (shiftVertex (Γ.length + Δ.length + 1) Γ.length e.1,
+    shiftVertex (Γ.length + Δ.length + 1) Γ.length e.2)
+theorem cut_execution_nets (hMGU) {L₁ L₂ : Links}
+    (hL₁ : IsLinking (A :: Γ) L₁) (hd₁ : JoinsDual (A :: Γ) L₁)
+    (hc₁ : (structureOf (A :: Γ) L₁).CorrectMLL = true)
+    (hL₂ : IsLinking (A.dual :: Δ) L₂) (hd₂ : JoinsDual (A.dual :: Δ) L₂)
+    (hc₂ : (structureOf (A.dual :: Δ) L₂).CorrectMLL = true) :
+    ∃ d₀ : Derivation (Γ ++ Δ), d₀.MixFree ∧
+      (rayInjectiveExecutionRaw hMGU
+        (compose (oneLinkingVehicle (moveLeft Γ Δ (orient (A :: Γ) L₁)))
+          (oneCutWiring A (Γ.length + Δ.length) (Γ.length + Δ.length + 1))
+          (oneLinkingVehicle (moveRight Γ Δ (orient (A.dual :: Δ) L₂))))
+        selectStable).PresentationEquivalent d₀.oneVehicle
+theorem cut_osequent_nets (hMGU) {L₁ L₂ : Links}
+    (hL₁ : IsLinking (A :: Γ) L₁) (hd₁ : JoinsDual (A :: Γ) L₁)
+    (hc₁ : (structureOf (A :: Γ) L₁).CorrectMLL = true)
+    (hL₂ : IsLinking (A.dual :: Δ) L₂) (hd₂ : JoinsDual (A.dual :: Δ) L₂)
+    (hc₂ : (structureOf (A.dual :: Δ) L₂).CorrectMLL = true) :
+    osequent (Γ ++ Δ) (rayInjectiveExecutionRaw hMGU
+      (compose (oneLinkingVehicle (moveLeft Γ Δ (orient (A :: Γ) L₁)))
+        (oneCutWiring A (Γ.length + Δ.length) (Γ.length + Δ.length + 1))
+        (oneLinkingVehicle (moveRight Γ Δ (orient (A.dual :: Δ) L₂))))
+      selectStable)
+```
+
+**The hypotheses.**
+- `hMGU`, the library's standing hypothesis, as in C1.
+- `L₁` is a linking of the leaves of `⊢ A, Γ` at its root placement (`IsLinking`). It joins dual
+  atoms (`JoinsDual`), and its structure is `CorrectMLL`: every switching graph is a tree, so the
+  net is MLL-correct, with no MIX. The same for `L₂` and `⊢ A^⊥, Δ`.
+- Nothing else. `Γ ++ Δ ≠ []` is derived, as in C1.
+- `CorrectMLL` can be read semantically. By #337's `correctMLL_iff_strictOne_of_linking` it is
+  equivalent to `StrictOne (A :: Γ) Φ`, for any presentation `Φ` of `linkingVehicle L₁` (Library).
+
+**The vehicles, at C1's placements.**
+- Each premise's polarised vehicle is that of its oriented linking: the leaf of `Xᵢ` first in each
+  pair (Library `orient`, #353), as Probe-prev `correctMLL_osequent` takes it.
+- It is moved to C1's placement by the maps of Library `placedCorrect_left_of_correctMIX` and
+  `placedCorrect_right_of_correctMIX`:
+  - `moveLeft` takes `A` from `0` to `n = |Γ| + |Δ|`, and `Γ` down by one;
+  - `moveRight` takes `A^⊥` from `0` to `n + 1`, and `Δ` from `1, …` to `|Γ|, …`.
+- The composite is C1's, at C1's placements, with C1's `K^pol_A`.
+- **The orientation is needed.** `JoinsDual` allows either end of a pair first, since `Xᵢ^⊥` is
+  atomic, and the polarised vehicle sees the order (Library `oneLinkingVehicle_not_swap`).
+  - *By hand*: take `A = X₀`, `Γ = X₀^⊥`, `Δ = X₀`, and `L₁` the axiom with its pair reversed.
+  - Its star at `cutLeft` is `[+(0)(X), −(2)(X)]`, negative at `A`'s leaf, as `K^pol_A`'s wire
+    `[−(2)(X), +(3)(X)]` is. Nothing links at that site.
+  - The execution has two stars, each with a ray at `(2, ε)`. A vehicle of `⊢ X₀^⊥, X₀` has one
+    star, and a plain ray at `(2, ε)` is outside `osequent`'s universe, as in C2. Both conclusions
+    fail for the unoriented linking.
+- For a linking whose pairs already have the leaf of `Xᵢ` first, `orient` is the identity (Library
+  `orient_eq_self`). The statements then read with `moveLeft Γ Δ L₁`, as R1's brief wrote them.
+
+### The proof (Lean)
+
+1. **Sequentialisation.** Library `exists_mixFree_derivation_of_correctMLL` (#329) gives MIX-free
+   derivations `d'` of `⊢ A, Γ` and `d` of `⊢ A^⊥, Δ`, with `LinkEquiv d'.linking L₁` and
+   `LinkEquiv d.linking L₂`. It goes through Library `exists_derivation_of_correctMIX` (#327) and
+   the edge count `Derivation.mixFree_of_correctMLL`.
+2. **The placements.** At `cutLeft`, `d'`'s links are its linking moved (Lean `links_cutLeft`). At
+   `cutRight`, `d`'s are (Lean `links_cutRight`). Both use Library `Derivation.links_map`, with
+   `rootPlacement_cycle` and `rootPlacement_shift`, as the proofs of
+   `placedCorrect_left_of_correctMIX` and `placedCorrect_right_of_correctMIX` do.
+3. **No flips.** A derivation's linking is the net's oriented linking, up to order (Lean
+   `perm_orient`, from Library `orient_signed` and `Derivation.orient_linking`). Moved: Lean
+   `perm_cutLeft` and `perm_cutRight`.
+4. **Presentations.** The polarised vehicles present each other (Library
+   `oneLinkingVehicle_presentationEquivalent`). So do the composites (Library
+   `RawConstellation.PresentationEquiv.disjointUnion`) and their executions (Library
+   `rayInjectiveExecutionRaw_presentationEquiv`).
+5. **C1.** Lean `ProbeV0Cut.cut_execution` for `d'` and `d` gives Lean `cut_execution_nets`. Lean
+   `cut_osequent_nets` follows by Probe-prev `sequent_osequent` and `osequent_of_equiv`, as Lean
+   `ProbeV0Cut.cut_osequent` does.
+
+- **Size.** 143 lines: the header 28, the moves and the bridge to the derivations 54, the two
+  theorems 51.
+- **Not used as theorems:** `placedCorrect_left_of_correctMIX` and
+  `placedCorrect_right_of_correctMIX`. C1 takes derivations, not `PlacedCorrect` linkings, so R1
+  needs only their maps.
+
+**Scope.** C1's:
+- `𝒰ᵒ`, counting classes, on the library's ray-injective execution under `hMGU`, at stable
+  sites;
+- equivalence of presentations, multiplicities included;
+- `osequent` at the root placement of `⊢ Γ, Δ`.
+
+It covers one cut, given by its two cut-free premises, as in Library `LocatedSoundnessWithCut`. It
+is not a proof structure with cuts, and not Def 4.17's `Φ^ax_S ⊎ Φ^cut_S`.
