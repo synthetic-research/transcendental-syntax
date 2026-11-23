@@ -48,6 +48,9 @@ open TranscendentalSyntax.MLL
 #print axioms ProbeV0Colour.junk_joint_test
 #print axioms ProbeV0Colour.freeTest_joint
 #print axioms ProbeV0Colour.gen_joint
+#print axioms ProbeV0Colour.freeTest_testU
+#print axioms ProbeV0Colour.empty_testU
+#print axioms ProbeV0Colour.wire_testU
 #print axioms ProbeV0Colour.joint_axiom_not_disjoint
 #print axioms ProbeV0Colour.wire_not_gpar
 -- the selected-colour calibration

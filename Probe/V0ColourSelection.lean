@@ -502,8 +502,8 @@ theorem testU_of_gens {i : Nat} {ℓ : StableSite} {τ : RawConstellation signat
     (h : onegU (gens i ℓ) τ) : onegU (ΩU i ℓ) τ :=
   fun _ hm => OOneU_symm (hm τ h)
 
-/-- **Every test of `𝒰ᵒ` is a test over all constellations**: (V0)'s orthogonal is a restriction of
-the unrestricted one. -/
+/-- **What is orthogonal in `𝒰ᵒ_L` to a pre-behaviour is orthogonal to it over all
+constellations**: (V0)'s orthogonal of `A` lies in the unrestricted orthogonal of `A`. -/
 theorem onegU_of_oneg {L : StableSite → Prop} {A : PreBehaviour signature}
     {τ : RawConstellation signature} (h : oneg L A τ) : onegU A τ := fun ψ hψ =>
   (singleClass_all_iff (h.2 ψ hψ).1.2).mp (h.2 ψ hψ).2
@@ -750,6 +750,25 @@ theorem gen_joint {u : SequentVertex} (v : SequentVertex) (i : Nat) :
   ⟨(one_OU plainTerm_X).of_equiv (fun _ h => .inr h) (RawConstellation.PresentationEquiv.refl _),
     fun _ ht => (ht.2 _ (gens_memO (one true (.address v) X) (.inl rfl))).symm.of_equiv
       (RawConstellation.PresentationEquiv.refl _) fun _ h => .inr h⟩
+
+/-- **`[+v(X), −u(X)]` is a test of `Xᵢ` at `u` over all constellations too.** -/
+theorem freeTest_testU {u v : SequentVertex} (huv : u ≠ v) (i : Nat) :
+    onegU (ΩU i (.address u)) (freeTest u v) :=
+  testU_of_gens fun ψ hψ => by
+    have h := (freeTest_joint huv i).2 ψ (gens_memO ψ hψ)
+    exact (singleClass_all_iff h.1.2).mp h.2
+
+/-- **`∅` is a test of every atom over all constellations.** -/
+theorem empty_testU (i : Nat) (ℓ : StableSite) : onegU (ΩU i ℓ) (emptyConstellation signature) :=
+  testU_of_gens (onegU_of_oneg empty_gensTestO)
+
+/-- **The test behind the wire's failure over all constellations**: `[+v(X), −u(X)] ⊎ [+v(X)]`
+lies in `⟦Xᵢ⟧_u^⊥ ⊙ ⟦Xᵢ^⊥⟧_v^⊥`. Against it the wire and `[+v(X), −u(X)]` form a 2-cycle; that
+the union then has infinitely many classes is argued by hand only. -/
+theorem wire_testU {u v : SequentVertex} (huv : u ≠ v) (i : Nat) :
+    ((onegU (ΩU i (.address u))).pretensor (onegU (onegU (ΩU i (.address v)))))
+      ((freeTest u v).disjointUnion (one true (.address v) X)) :=
+  ⟨_, _, freeTest_testU huv i, gen_mem2 i v, rfl⟩
 
 /-- **Def 5.18 with every negation in the joint universe** (#298's global par):
 `A ⅋ B = (A^⊥ ⊗ B^⊥)^⊥ = ((A^⊥ ⊙ B^⊥)^⊥⊥)^⊥`. -/

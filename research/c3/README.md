@@ -53,7 +53,10 @@ imported together; `check.sh` audits them separately.
 | `MLLPartitions`, `V0Partitions`, `V0PartitionsAxioms` | the partition theorem in Lean, without `OU`; test–member unions are spanning trees; `JointlySolved` and identity soundness for every formula | `c3-v0-partitions.md` | 7085744090 |
 | `V0SoundnessScope`, `V0SoundnessScopeAxioms`; tool `sequent_partitions.py` | scoping cut-free soundness: the statement and its instances (`dc`, `dN`); freedom of test stars (`free_test_ground`); the ⊗ law | `c3-v0-soundness-scope.md` | 7086538373 |
 | `MLLSequentPartitions`, `OrientedSolving`, `V0SequentSoundness`, `V0SequentSoundnessAxioms` | cut-free MLL soundness in `OU` for MIX-free derivations (`sequent_osequent`): the partition theorem for derivations (G1, without `OU`), oriented solving (G4, any constellation), the sequent frame and the class count; the earlier instances, identity soundness and proof nets as corollaries | `c3-v0-sequent-soundness.md` | 7087190208 |
+| `V0ColourSelection`, `V0ColourSelectionAxioms` | (V0) under all colours against ES2022's disjoint behaviours: the two selections agree on `OU`; Def 3.15 in a strict and a weak reading; Def 5.14 holds at apart sites, and fails at the axiom over all constellations and in the joint universe, where the axiom is not sound; the printed Def 6.1 adapter; address-disciplined colours | `c3-v0-colour-selection.md` | not posted |
 
 The scope of every result is stated in its note: (V0) is an experimental reconstruction in the
-objective-instance universe with a site-only selection, not ES2022's all-colour model, and the
-established reconstruction on `main` reads atom typing syntactically (`JoinsDual`).
+objective-instance universe, with each formula's orthogonal at its own sites, not ES2022's universe
+of all constellations. On that universe the site-only and all-colour selections agree
+(`c3-v0-colour-selection.md`). The established reconstruction on `main` reads atom typing
+syntactically (`JoinsDual`).
