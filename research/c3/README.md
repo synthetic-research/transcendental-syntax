@@ -6,8 +6,8 @@ the general facts that survived review were promoted to the library by separate 
 #361 and others). Nothing here is part of the library's claims.
 
 - **Base:** `main` at `08def59` (#361). Every probe compiles against it, except
-  `V0WireIdentity`, which needs the library module `WireFusion` (branch `proofs/wire-fusion`,
-  merged here).
+  `V0WireIdentity` and `V0Cut`, which imports it: they need the library module `WireFusion`
+  (branch `proofs/wire-fusion`, merged here).
 - **Build and audit:** from the repository root, `bash research/c3/check.sh`. It builds the
   `Probe` library (`lakefile.toml`, auto-bound implicits on, as the probes were written with
   plain `lean`) and runs the repository's axiom audit, `.github/scripts/CheckAxioms.lean`, over
@@ -54,6 +54,7 @@ imported together; `check.sh` audits them separately.
 | `V0SoundnessScope`, `V0SoundnessScopeAxioms`; tool `sequent_partitions.py` | scoping cut-free soundness: the statement and its instances (`dc`, `dN`); freedom of test stars (`free_test_ground`); the ⊗ law | `c3-v0-soundness-scope.md` | 7086538373 |
 | `MLLSequentPartitions`, `OrientedSolving`, `V0SequentSoundness`, `V0SequentSoundnessAxioms` | cut-free MLL soundness in `OU` for MIX-free derivations (`sequent_osequent`): the partition theorem for derivations (G1, without `OU`), oriented solving (G4, any constellation), the sequent frame and the class count; the earlier instances, identity soundness and proof nets as corollaries | `c3-v0-sequent-soundness.md` | 7087190208 |
 | `V0ColourSelection`, `V0ColourSelectionAxioms` | (V0) under all colours against ES2022's disjoint behaviours: the two selections agree on `OU`; Def 3.15 in a strict and a weak reading; Def 5.14 holds at apart sites, and fails at the axiom over all constellations and in the joint universe, where the axiom is not sound; the printed Def 6.1 adapter; address-disciplined colours | `c3-v0-colour-selection.md` | 7095535266 |
+| `V0Cut`, `V0CutAxioms` | cut for (V0): the polarised cut of two MIX-free derivations executes to a MIX-free derivation's vehicle and lies in `osequent` (C1, `cut_execution`, `cut_osequent`); (c)'s semantic route does not apply (no located basis, no flip-closure, and none needed: the polarised cut wiring is (V0)'s identity); the rule for arbitrary members fails (`naive_cut_fails`); the axiom–cut step as two wire fusions, each `WireFusion` hypothesis discharged, the second in the first one's result, from at most one partner and one payload identification (C3) | `c3-v0-cut.md` | not posted |
 
 The scope of every result is stated in its note: (V0) is an experimental reconstruction in the
 objective-instance universe, with each formula's orthogonal at its own sites, not ES2022's universe
