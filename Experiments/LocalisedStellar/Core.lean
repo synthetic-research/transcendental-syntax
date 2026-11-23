@@ -12,6 +12,7 @@ from the selection of colours. `LocalisedStellar.Interpretation` builds the basi
 connectives and the sequents on them, `LocalisedStellar.Representation` fixes the vehicles of
 proof nets and relocates the model, `LocalisedStellar.Atoms` recovers atomic typing at the axiom,
 `LocalisedStellar.TestFrames` holds the frames of the soundness proof,
+`LocalisedStellar.Interface` gives the interfaces of the soundness proof,
 `LocalisedStellar.Associativity` gives the associativity boundary,
 `LocalisedStellar.SourceUniverse` checks Def 5.14 in the model and shows where its constructions
 fail outside its universe, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`,

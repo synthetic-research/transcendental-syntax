@@ -1,5 +1,6 @@
 import Experiments.LocalisedStellar.Representation
 import Experiments.LocalisedStellar.TestFrames
+import Experiments.LocalisedStellar.Interface
 
 /-!
 # The localised stellar model: examples
@@ -33,6 +34,11 @@ does not import experimental modules.
   payload, so at most one partner per ray against it forces the test side
   (`testSide_of_atMostOnePartner`). The ground plain part of a site ray is `r`: the plain part
   replaces a coloured term whole (`groundPlainPart_siteRay`).
+- **Interaction interfaces** (`LocalisedStellar.Interface`). The `⊗` step on the atoms' interfaces
+  gives `⟦Xᵢ ⊗ Xⱼ^⊥⟧ᵒ_w` an interface at its sites, for any signs with the leaf signs, whose
+  witnesses are the unions of one-ray members of the two atoms (`interface_tensor_atoms`). So
+  every test of `⟦Xᵢ ⊗ Xⱼ^⊥⟧ᵒ_w` is a test side, pairwise unifiable and jointly solvable against
+  every such union (`tensor_atoms_test`).
 
 Scope: the localised stellar model of `LocalisedStellar.Core`, under the hypotheses H1–H4 that its
 header states with their support; counting classes, on the library's ray-injective execution. Not
@@ -202,5 +208,36 @@ theorem test_testSide {i : Nat} {ℓ : StableSite} {τ : RawConstellation signat
 whole. -/
 theorem groundPlainPart_siteRay (b : Bool) (ℓ : StableSite) (t : Term signature) :
     groundPlainPart (siteRay b ℓ t) = indexTerm 0 := rfl
+
+/-! ## Interaction interfaces -/
+
+/-- **The `⊗` step on two atoms**: `⟦Xᵢ ⊗ Xⱼ^⊥⟧ᵒ_w` has an interface at its sites, for any signs
+with the leaf signs, whose witnesses are the unions of the atoms' one-ray members. -/
+theorem interface_tensor_atoms (i j : Nat) (w : SequentVertex) {σ : StableSite → Bool}
+    (hσ : HasLeafSigns σ (.tensor (.atom i) (.negAtom j)) w) :
+    Interface (interp (.tensor (.atom i) (.negAtom j)) w)
+      (formulaSites (.tensor (.atom i) (.negAtom j)) w) σ
+      (TensorWitness
+        (AtomWitness (interp (.atom i) (child w .left)) true (.address (child w .left)))
+        (AtomWitness (interp (.negAtom j) (child w .right)) false (.address (child w .right)))) :=
+  Interface.tensor (interface_atom i _ hσ.1) (interface_negAtom j _ hσ.2)
+    (formulaSites_apart _ _ w)
+
+/-- **The tests of `⟦Xᵢ ⊗ Xⱼ^⊥⟧ᵒ_w`**: each is a test side at the formula's sites and, against
+every union `[+u(s)] ⊎ [−v(t)]` of members of the two atoms, pairwise unifiable and jointly
+solvable (`Interface.test_facts` on `interface_tensor_atoms`). -/
+theorem tensor_atoms_test {i j : Nat} {w : SequentVertex} {σ : StableSite → Bool}
+    (hσ : HasLeafSigns σ (.tensor (.atom i) (.negAtom j)) w) {T : RawConstellation signature}
+    (hT : tests (.tensor (.atom i) (.negAtom j)) w T) {s t : Term signature} (hs : PlainTerm s)
+    (ht : PlainTerm t)
+    (ms : interp (.atom i) (child w .left) (oneRay true (.address (child w .left)) s))
+    (mt : interp (.negAtom j) (child w .right) (oneRay false (.address (child w .right)) t)) :
+    TestSide T (formulaSites (.tensor (.atom i) (.negAtom j)) w) σ ∧
+      PairwiseUnifiable ((oneRay true (.address (child w .left)) s).disjointUnion
+        (oneRay false (.address (child w .right)) t)) T σ ∧
+      JointlySolvable ((oneRay true (.address (child w .left)) s).disjointUnion
+        (oneRay false (.address (child w .right)) t)) T σ := by
+  obtain ⟨h₁, -, h₃⟩ := (interface_tensor_atoms i j w hσ).test_facts hT
+  exact ⟨h₁, h₃ ⟨_, _, _, _, ⟨rfl, s, hs, ms, rfl⟩, ⟨rfl, t, ht, mt, rfl⟩, rfl, rfl⟩⟩
 
 end TranscendentalSyntax.MLL.LocalisedStellarExamples
