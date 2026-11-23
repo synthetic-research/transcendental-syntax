@@ -14,12 +14,14 @@ proof nets and relocates the model, `LocalisedStellar.Atoms` recovers atomic typ
 `LocalisedStellar.TestFrames` holds the frames of the soundness proof,
 `LocalisedStellar.Interface` gives the interfaces of the soundness proof,
 `LocalisedStellar.FormulaInterfaces` gives the `⅋` step and the interfaces of every formula,
-`LocalisedStellar.Associativity` gives the associativity boundary, `LocalisedStellar.Cut` gives the
-boundary of cut and the axiom–cut step as two wire fusions,
+`LocalisedStellar.StarPartitions` gives the star partitions of the soundness proof,
+`LocalisedStellar.Soundness` proves cut-free soundness, with identity as a corollary in
+`LocalisedStellar.Identity`, `LocalisedStellar.Associativity` gives the associativity boundary,
+`LocalisedStellar.Cut` gives the boundary of cut and the axiom–cut step as two wire fusions,
 `LocalisedStellar.SourceUniverse` checks Def 5.14 in the model and shows where its constructions
 fail outside its universe, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`,
-`LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
-`LocalisedStellar.SourceUniverseExamples` exercise them.
+`LocalisedStellar.SoundnessExamples`, `LocalisedStellar.AssociativityExamples`,
+`LocalisedStellar.CutExamples` and `LocalisedStellar.SourceUniverseExamples` exercise them.
 
 **An experimental alternative.** The model is an experimental alternative in the blueprint's
 sense (role X): it introduces semantics that the sources do not define, under the hypotheses
@@ -86,7 +88,8 @@ ES2022 takes orthogonals among all constellations (Defs 5.10–5.11), with all c
 (c): the universe of `LocatedOneClass` admits only variable payloads at stable sites, and no
 padding.
 
-**Not here.** Soundness, identity, cut, completeness, and the counterexamples (unrestricted cut,
+**Not here.** Soundness and identity, which are in `LocalisedStellar.Soundness` and
+`LocalisedStellar.Identity`; cut, completeness, and the counterexamples (unrestricted cut,
 associativity), of which `LocalisedStellar.Cut` carries unrestricted cut's and
 `LocalisedStellar.Associativity` associativity's; ES2022's own universe, with the joint universe
 of the axiom's two sites and Def 5.14 in both readings, which are in

@@ -9,11 +9,15 @@ import Experiments.LocalisedStellar.Atoms
 import Experiments.LocalisedStellar.TestFrames
 import Experiments.LocalisedStellar.Interface
 import Experiments.LocalisedStellar.FormulaInterfaces
+import Experiments.LocalisedStellar.StarPartitions
+import Experiments.LocalisedStellar.Soundness
+import Experiments.LocalisedStellar.Identity
 import Experiments.LocalisedStellar.Associativity
 import Experiments.LocalisedStellar.Cut
 import Experiments.LocalisedStellar.SourceUniverse
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
+import Experiments.LocalisedStellar.SoundnessExamples
 import Experiments.LocalisedStellar.AssociativityExamples
 import Experiments.LocalisedStellar.CutExamples
 import Experiments.LocalisedStellar.SourceUniverseExamples
