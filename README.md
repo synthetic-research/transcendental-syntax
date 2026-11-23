@@ -50,8 +50,12 @@ Not formalised, among others: ES2022 Defs 2.28–2.29 (concealing, noise filteri
   The aggregate `Calibration.lean` imports them all.
 - **Experiments:** `Experiments/*.lean` holds candidate operations,
   semantics or premises that the sources do not define, such as alternative
-  colour erasures, and results stated in terms of them. The aggregate
-  `Experiments.lean` imports them all.
+  colour erasures, and results stated in terms of them. Its subdirectory
+  `Experiments/LocalisedStellar/` holds the localised stellar model ((V0) of
+  [#58](https://github.com/synthetic-research/transcendental-syntax/issues/58)),
+  an experimental alternative to ES2022's semantics under the hypotheses its
+  headers state, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`.
+  The aggregate `Experiments.lean` imports them all.
 - **Certified unifier:** `TranscendentalSyntax/FiniteModel/` retains the 18 checked binary-unification modules needed by the separate `BinaryUnifierCorrespondence` bridge. The retired finite-model experiments remain available at [commit `9308316`](https://github.com/synthetic-research/transcendental-syntax/tree/9308316/TranscendentalSyntax/FiniteModel).
 - **Bridge:** the `TranscendentalSyntax/BinaryUnifier*.lean` modules import
   both, to prove that the certified binary unifier is adequate for source
