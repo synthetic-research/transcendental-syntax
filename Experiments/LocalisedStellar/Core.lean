@@ -11,7 +11,9 @@ location, its orthogonality and its negation, and the universe-level half of its
 from the selection of colours. `LocalisedStellar.Interpretation` builds the basis, the
 connectives and the sequents on them, `LocalisedStellar.Representation` fixes the vehicles of
 proof nets and relocates the model, `LocalisedStellar.Atoms` recovers atomic typing at the axiom,
-and `LocalisedStellar.Examples` and `LocalisedStellar.AtomsExamples` exercise them.
+`LocalisedStellar.SourceUniverse` checks Def 5.14 in the model and shows where its constructions
+fail outside its universe, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples` and
+`LocalisedStellar.SourceUniverseExamples` exercise them.
 
 **An experimental alternative.** The model is an experimental alternative in the blueprint's
 sense (role X): it introduces semantics that the sources do not define, under the hypotheses
@@ -57,10 +59,14 @@ no link across, which is stronger than the printed shared-variable condition of 
 - H1, relative orthogonality per formula location, here: motivated by Seiller, *Interaction
   graphs: multiplicatives* (APAL 163(12), 2012; ES2022's [98]), Defs 20–26, which ES2022 §6
   cites. A precedent, not a correspondence: its projects and conducts are not constellations with
-  ES2022's execution and class counting. The research probes also show it essential: without it
-  Def 5.14 fails at the axiom (a counterexample for a later PR).
+  ES2022's execution and class counting. For the model's basis it cannot be dropped in the two
+  larger universes tried: with the negations taken in ES2022's universe of all constellations, or
+  in the joint universe of the axiom's two sites, Def 5.14 fails at the axiom, and in the joint
+  universe the axiom's vehicle is not in the par (`LocalisedStellar.SourceUniverse`). This is not a
+  no-go result for other semantics, nor a uniqueness result for relative orthogonality.
 - H2, a relocation basis (`LocalisedStellar.Interpretation`, `LocalisedStellar.Representation`):
-  supported by the locative tradition, [98] Def 52; it replaces Def 6.1's printed adapter.
+  supported by the locative tradition, [98] Def 52; it replaces Def 6.1's printed adapter, which
+  has no instance in the model's basis (`printed_adapter_fails`, `LocalisedStellar.SourceUniverse`).
 - H3, the linear base and one-class counting on ray-injective diagrams, here: new semantic
   restrictions, needing their own justification.
 - H4, the site-ray representation, here: an encoding choice; its generalisation to
@@ -75,10 +81,11 @@ ES2022 takes orthogonals among all constellations (Defs 5.10–5.11), with all c
 padding.
 
 **Not here.** Soundness, identity, cut, completeness, and the counterexamples (unrestricted cut,
-associativity, ES2022's own universe); Def 3.15's readings, which are in the main library's
-`SharedVariables`. Statements of the research probes of branch `research/c3-v0-completeness`
-(`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`, `Probe/V0ColourSelection.lean`), promoted
-under the names here; the probes stay unchanged.
+associativity); ES2022's own universe, with the joint universe of the axiom's two sites and
+Def 5.14 in both readings, which are in `LocalisedStellar.SourceUniverse`; Def 3.15's readings,
+which are in the main library's `SharedVariables`. Statements of the research probes of branch
+`research/c3-v0-completeness` (`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`,
+`Probe/V0ColourSelection.lean`), promoted under the names here; the probes stay unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

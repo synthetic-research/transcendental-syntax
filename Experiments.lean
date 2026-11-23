@@ -7,8 +7,10 @@ import Experiments.LocalisedStellar.Interpretation
 import Experiments.LocalisedStellar.Representation
 import Experiments.LocalisedStellar.Atoms
 import Experiments.LocalisedStellar.TestFrames
+import Experiments.LocalisedStellar.SourceUniverse
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
+import Experiments.LocalisedStellar.SourceUniverseExamples
 import Experiments.Paper2022AlphaDescent
 import Experiments.Paper2022AlphaExperiment
 import Experiments.PolarityOrientationExample
