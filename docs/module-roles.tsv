@@ -380,6 +380,10 @@ Experiments.ActiveColourErasure	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
+Experiments.LocalisedStellar.Core	X
+Experiments.LocalisedStellar.Interpretation	X
+Experiments.LocalisedStellar.Representation	X
+Experiments.LocalisedStellar.Examples	X
 Experiments.Paper2022AlphaDescent	X
 Experiments.Paper2022AlphaExperiment	X
 Experiments.PolarityOrientationExample	X

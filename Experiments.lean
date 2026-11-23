@@ -2,6 +2,10 @@ import Experiments.ActiveColourErasure
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
+import Experiments.LocalisedStellar.Core
+import Experiments.LocalisedStellar.Interpretation
+import Experiments.LocalisedStellar.Representation
+import Experiments.LocalisedStellar.Examples
 import Experiments.Paper2022AlphaDescent
 import Experiments.Paper2022AlphaExperiment
 import Experiments.PolarityOrientationExample
