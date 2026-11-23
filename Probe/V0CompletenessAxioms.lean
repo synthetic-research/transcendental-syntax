@@ -37,3 +37,13 @@ open TranscendentalSyntax.MLL
 #print axioms ProbeV0Completeness.osequent_iff
 #print axioms ProbeV0Completeness.polarised_of_mixed
 #print axioms ProbeV0Completeness.completeness_mixed
+
+-- H. Balanced sequents: the polarity is recovered
+#print axioms ProbeV0Completeness.formula_oneoff
+#print axioms ProbeV0Completeness.seq_oneoff
+#print axioms ProbeV0Completeness.no_neg_at_pos
+#print axioms ProbeV0Completeness.polarised_of_balanced
+#print axioms ProbeV0Completeness.balanced_of_joinsDual
+#print axioms ProbeV0Completeness.completeness_balanced
+#print axioms ProbeV0Completeness.Γp_balanced
+#print axioms ProbeV0Completeness.Γp_rejected

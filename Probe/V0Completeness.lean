@@ -44,6 +44,13 @@ either order) linking vehicle in `⟦⊢ Γ⟧ᵒ` presents the polarised vehicl
 `⊢ Γ` with that linking. For mixed pairs the orientation is recovered: a pair with its negative leaf
 first gives a star with no partner against the adapted test.
 
+**H. Balanced sequents** (`no_neg_at_pos`, `polarised_of_balanced`, `completeness_balanced`). A
+member carries no negative ray at a positive leaf (the sequent form of Probe-prev `nf_all`, through
+Probe-prev `no_wrong_ray` with one-off sequent tests, `seq_oneoff`). On a sequent with as many
+positive as negative leaves (`Balanced`; every sequent with a typed linking is,
+`balanced_of_joinsDual`) a count then recovers the polarity: P3 holds there with no hypothesis on
+the linking beyond `IsLinking`. Calibration: `Γp_rejected`.
+
 Scope: the reconstructed `OU`; counting classes; the library's ray-injective execution; stable
 sites; not ES2022 as printed (not Thm 6.11 or 6.14, not Def 6.9's proof-likeness). (V0) is
 experimental; (c), with syntactic typing under `JoinsDual`, stays the established reconstruction.
@@ -1341,5 +1348,293 @@ theorem completeness_mixed {Γ : List Formula} {L : Links} {V : RawConstellation
   exact ⟨orient_eq_self fun e he => (hp e he).1, completeness hL hp ⟨eV⟩ h⟩
 
 end Completeness
+
+
+/-! ## H. Balanced sequents: the polarity is recovered
+
+A member of `⟦⊢ Γ⟧ᵒ` carries no negative ray at a positive leaf (`no_neg_at_pos`, the sequent form
+of Probe-prev `nf_all`, by Probe-prev `no_wrong_ray`). For a linking vehicle that puts every
+pair's negative end at a negative leaf; if `⊢ Γ` has as many positive as negative leaves
+(`Balanced`, true of every sequent with a typed linking, `balanced_of_joinsDual`), a count puts
+every positive end at a positive leaf (`polarised_of_balanced`). -/
+
+section Balanced
+
+theorem oneOff_congr {W G : RawConstellation signature} {σ σ' : StableSite → Bool} {k p : Nat}
+    {ℓ : StableSite} {w : Term signature} (h : OneOff W G σ k p ℓ w) (e : σ ℓ = σ' ℓ) :
+    OneOff W G σ' k p ℓ w :=
+  ⟨h.occ, by rw [← e]; exact h.at₀, by rw [← e]; exact h.siteG, h.other⟩
+
+/-- **A one-off test of a formula, and its extensions** (the body of Probe-prev `nf_force`, for
+the tests of `C`): at a positive leaf `v` of `C` of index `i`, a generic test `G`, its one-off `W`
+with the ground payload `i·c` at `v`, and `W` with a ground ray `+v(q')`, `q' ≠ i·c`, appended to
+the one-off star, are tests of `C`. -/
+theorem formula_oneoff (C : Formula) (w : SequentVertex) {v : StableSite} {i : Nat}
+    (hi : NegAt C.dual w v i) {c : Term signature} (gc : Ground c) (pc : PlainTerm c) :
+    ∃ G W k p, oitests C w G ∧ GenSide G (formulaSites C w) (fun ℓ => !sg C w ℓ) ∧
+      oitests C w W ∧ VSide W (formulaSites C w) (fun ℓ => !sg C w ℓ) ∧
+      OneOff W G (fun ℓ => !sg C w ℓ) k p v (dot (idxTerm i) c) ∧
+      ∀ q', PlainTerm q' → Ground q' → q' ≠ dot (idxTerm i) c →
+        oitests C w (addRay W k (ray true v q')) := by
+  obtain ⟨G, W, k, p, mG, gG, mW, vW, oW⟩ := oneoff_ground C.dual w (polOK_dual C w) hi gc pc
+  rw [ointerp_dual] at mG mW
+  rw [formulaSites_dual] at gG vW
+  have hv : formulaSites C w v := by rw [← formulaSites_dual]; exact negAt_sites hi
+  have hσv : (!sg C w v) = false := by
+    have := polOK_negAt C.dual w (polOK_dual C w) v i hi
+    exact this
+  obtain ⟨N, hN⟩ := keys_bounded C w
+  refine ⟨G, W, k, p, mG, gG, mW, vW, oW, fun q' pq' gq' hne' => ?_⟩
+  have hZ : ∀ Y, ointerp C w Y → PreTest Y (formulaSites C w) (fun ℓ => !sg C w ℓ) ∧
+      ∀ k p s, Y.rayRef k p ≠ some (ray ((fun ℓ => !sg C w ℓ) v) v s) := fun Y hY => by
+    refine ⟨(member_facts hY hN).1, fun k p s => ?_⟩
+    show Y.rayRef k p ≠ some (ray (!sg C w v) v s)
+    rw [hσv]
+    have hpos : negLeaf C w v = false := by
+      simpa [sg] using hσv
+    exact ((nf_all C).1 w).1 v hv hpos Y hY k p s
+  have key := closure_mem (Z := ointerp C w) (k := k) vW gG oW.twin mG mW hZ
+    (fun Y hY => oneoff_typed gG (hZ Y hY).1 (mG.2 Y hY).symm vW oW (mW.2 Y hY).symm) hv pq'
+    (fun k' p' m' h => by
+      have e := vW.uniq h oW.at₀
+      simp only [Prod.mk.injEq] at e
+      obtain ⟨rfl, rfl⟩ := e
+      rw [oW.at₀] at h
+      obtain ⟨-, -, rfl⟩ := ray_inj (Option.some.inj h)
+      exact not_unif_ground gq' (ground_idx i gc) hne')
+  have hneg : negLeaf C w v = false := by simpa [sg] using hσv
+  simp only [Bool.not_not, hneg, Bool.not_false] at key
+  exact key
+
+theorem negAt_dual_of_at : ∀ (C : Formula) (w : SequentVertex) (π : List Branch) {i : Nat},
+    C.at? π = some (.atom i) → NegAt C.dual w (.address (w.1, w.2 ++ π)) i
+  | .atom _, w, [], _, h => by cases h; exact ⟨by simp, rfl⟩
+  | .negAtom _, _, [], _, h => by cases h
+  | .tensor _ _, _, [], _, h => by cases h
+  | .par _ _, _, [], _, h => by cases h
+  | .atom _, _, _ :: _, _, h => by cases h
+  | .negAtom _, _, _ :: _, _, h => by cases h
+  | .tensor a _, w, .left :: π, _, h => .inl (by
+      simpa [child, List.append_assoc] using negAt_dual_of_at a (child w .left) π h)
+  | .tensor _ b, w, .right :: π, _, h => .inr (by
+      simpa [child, List.append_assoc] using negAt_dual_of_at b (child w .right) π h)
+  | .par a _, w, .left :: π, _, h => .inl (by
+      simpa [child, List.append_assoc] using negAt_dual_of_at a (child w .left) π h)
+  | .par _ b, w, .right :: π, _, h => .inr (by
+      simpa [child, List.append_assoc] using negAt_dual_of_at b (child w .right) π h)
+
+/-- **One-off tests of a sequent**: the formula's one-off, beside generic tests of the other
+formulas. -/
+theorem seq_oneoff : ∀ (Θ : Placement), PlacedApart Θ → ∀ {C : Formula} {w : SequentVertex}
+    {v : StableSite} {i : Nat}, (C, w) ∈ Θ → NegAt C.dual w v i → ∀ {c : Term signature},
+    Ground c → PlainTerm c →
+    ∃ G W k p, oplacedTests Θ G ∧ GenSide G (placedSites Θ) (fun ℓ => !psg Θ ℓ) ∧
+      oplacedTests Θ W ∧ VSide W (placedSites Θ) (fun ℓ => !psg Θ ℓ) ∧
+      OneOff W G (fun ℓ => !psg Θ ℓ) k p v (dot (idxTerm i) c) ∧
+      ∀ q', PlainTerm q' → Ground q' → q' ≠ dot (idxTerm i) c →
+        oplacedTests Θ (addRay W k (ray true v q'))
+  | [], _, _, _, _, _, hc, _, _, _, _ => by cases hc
+  | (C', w') :: Θ, h, C, w, v, i, hc, hi, c, gc, pc => by
+      obtain ⟨g', -, -⟩ := vseq_sides (fun _ => false) Θ h.tail
+      have apart : ∀ ℓ, formulaSites C' w' ℓ → placedSites Θ ℓ → False :=
+        fun ℓ h₁ h₂ => formulaSites_apart_placed h.head ℓ h₁ h₂
+      have s₁ : ∀ ℓ, formulaSites C' w' ℓ → (!sg C' w' ℓ) = !psg ((C', w') :: Θ) ℓ :=
+        fun ℓ hℓ => by rw [psg_at h List.mem_cons_self hℓ]
+      have s' : ∀ ℓ, placedSites Θ ℓ → (!psg Θ ℓ) = !psg ((C', w') :: Θ) ℓ :=
+        fun ℓ hℓ => by rw [psg_tail h hℓ]
+      rcases List.mem_cons.mp hc with e | hc
+      · cases e
+        obtain ⟨G, W, k, p, mG, gG, mW, vW, oW, ext⟩ := formula_oneoff _ _ hi gc pc
+        have hv := negAt_sites hi
+        rw [formulaSites_dual] at hv
+        refine ⟨G.disjointUnion (vseq (fun _ => false) Θ), W.disjointUnion (vseq (fun _ => false) Θ),
+          2 * k, p, ⟨_, _, mG, vseq_mem _ Θ, rfl⟩, ?_, ⟨_, _, mW, vseq_mem _ Θ, rfl⟩, ?_, ?_,
+          fun q' pq' gq' hne' => ?_⟩
+        · rw [placedSites_cons]
+          exact (genSide_congr gG s₁).union (genSide_congr g' s') apart
+        · rw [placedSites_cons]
+          exact vside_union (vside_congr vW s₁) (vside_congr g'.vside s') apart
+        · exact oneOff_congr oW.unionL (s₁ v hv)
+        · rw [addRay_union]
+          exact ⟨_, _, ext q' pq' gq' hne', vseq_mem _ Θ, rfl⟩
+      · obtain ⟨G, W, k, p, mG, gG, mW, vW, oW, ext⟩ := seq_oneoff Θ h.tail hc hi gc pc
+        have hv : placedSites Θ v :=
+          ⟨(C, w), hc, by rw [← formulaSites_dual]; exact negAt_sites hi⟩
+        obtain ⟨gC, -, -⟩ := vseq_sides (fun _ => false) [(C', w')]
+          (List.pairwise_singleton _ _)
+        have gC' : GenSide (vtest (fun _ => false) C' w') (formulaSites C' w')
+            (fun ℓ => !sg C' w' ℓ) := by
+          have := ((iface_allF C'.dual w' (polOK_dual C' w')).gen
+            (wit_vtest (fun _ => false) C' w')).2
+          rwa [formulaSites_dual] at this
+        refine ⟨(vtest (fun _ => false) C' w').disjointUnion G,
+          (vtest (fun _ => false) C' w').disjointUnion W, 2 * k + 1, p,
+          ⟨_, _, vtest_mem _ C' w', mG, rfl⟩, ?_, ⟨_, _, vtest_mem _ C' w', mW, rfl⟩, ?_, ?_,
+          fun q' pq' gq' hne' => ?_⟩
+        · rw [placedSites_cons]
+          exact (genSide_congr gC' s₁).union (genSide_congr gG s') apart
+        · rw [placedSites_cons]
+          exact vside_union (vside_congr gC'.vside s₁) (vside_congr vW s') apart
+        · exact oneOff_congr oW.unionR (s' v hv)
+        · rw [addRay_union_odd]
+          exact ⟨_, _, vtest_mem _ C' w', ext q' pq' gq' hne', rfl⟩
+
+/-- **No negative ray at a positive leaf**, in a member of `⟦⊢ Γ⟧ᵒ` that is a linking vehicle:
+Probe-prev `no_wrong_ray`, with the generic sequent tests, their one-offs at the leaf and their
+extensions as the family. -/
+theorem no_neg_at_pos {Γ : List Formula} {L : Links} (hL : IsLinking Γ L)
+    (h : osequent Γ (oneLinkingVehicle L)) {x : SequentVertex} {i : Nat}
+    (hx : IsVertex Γ x (.atom i)) {k p : Nat} {q : Term signature}
+    (hq : (oneLinkingVehicle L).rayRef k p = some (ray false (.address x) q)) : False := by
+  have hΘ := rootPlacement_apart Γ 0
+  obtain ⟨B, hB, hat⟩ := hx
+  have hc := mem_rootPlacement_of (Γ := Γ) 0 x.1 hB
+  rw [Nat.zero_add] at hc
+  have hi : NegAt B.dual (x.1, []) (.address x) i := by
+    have := negAt_dual_of_at B (x.1, []) x.2 hat
+    simpa using this
+  have hσ : (!psg (rootPlacement Γ 0) (.address x)) = false := by
+    rw [psg_pos ⟨B, hB, hat⟩]; rfl
+  refine no_wrong_ray (S := placedSites (rootPlacement Γ 0))
+    (σ := fun ℓ => !psg (rootPlacement Γ 0) ℓ) (vehicle_preTest hL _)
+    (ground_idx i (ground_idxTerm 0)) (ground_idx i (ground_idxTerm 1))
+    (plain_idx i (plainTerm_idxTerm 0)) (plain_idx i (plainTerm_idxTerm 1)) (two_payloads i)
+    (fun m hm => ?_) (show _ = some (ray ((fun ℓ => !psg (rootPlacement Γ 0) ℓ) (.address x))
+      (.address x) q) by
+        show _ = some (ray (!psg (rootPlacement Γ 0) (.address x)) (.address x) q)
+        rw [hσ]; exact hq)
+  obtain ⟨c, gc, pc, rfl⟩ := payload_cases hm
+  obtain ⟨G, W, k₀, p₀, mG, gG, mW, vW, oW, ext⟩ := seq_oneoff _ hΘ hc hi gc pc
+  have hsign : (!(fun ℓ => !psg (rootPlacement Γ 0) ℓ) (.address x)) = true := by
+    simp only [hσ, Bool.not_false]
+  refine ⟨G, W, k₀, p₀, gG, h.2 _ mG, vW, oW, h.2 _ mW, fun q' pq' gq' hne' => ?_⟩
+  rw [hsign]
+  exact h.2 _ (ext q' pq' gq' hne')
+
+/-- **A balanced sequent**: as many leaves of positive literals as of negative ones. -/
+def Balanced (Γ : List Formula) : Prop :=
+  2 * (ProofLikeStructure.leafVertices Γ 0).countP (fun x => (leafLabel Γ x).IsPositiveAtom) =
+    (ProofLikeStructure.leafVertices Γ 0).length
+
+theorem ends_length (L : Links) : (L.flatMap fun e => [e.1, e.2]).length = 2 * L.length := by
+  induction L with
+  | nil => rfl
+  | cons e L ih =>
+      simp only [List.flatMap_cons, List.length_append, ih, List.length_cons, List.length_nil]
+      omega
+
+theorem ends_countP (p : SequentVertex → Bool) (L : Links) :
+    (L.flatMap fun e => [e.1, e.2]).countP p =
+      L.countP (fun e => p e.1) + L.countP (fun e => p e.2) := by
+  induction L with
+  | nil => rfl
+  | cons e L ih =>
+      simp only [List.flatMap_cons, List.countP_append, ih, List.countP_cons, List.countP_nil]
+      omega
+
+theorem leaf_cases {Γ : List Formula} {x : SequentVertex} (hx : IsLeaf Γ x) :
+    ((leafLabel Γ x).IsPositiveAtom = true ∧ ∃ i, IsVertex Γ x (.atom i)) ∨
+      ((leafLabel Γ x).IsPositiveAtom = false ∧ ∃ j, IsVertex Γ x (.negAtom j)) := by
+  obtain ⟨C, hC, hCa⟩ := hx
+  rw [leafLabel_of_isVertex hC]
+  cases C with
+  | atom i => exact .inl ⟨rfl, i, hC⟩
+  | negAtom j => exact .inr ⟨rfl, j, hC⟩
+  | tensor _ _ => cases hCa
+  | par _ _ => cases hCa
+
+/-- **On a balanced sequent the polarity is recovered**: every negative end is at a negative leaf
+(`no_neg_at_pos`), so the positive leaves are among the positive ends, as many as the pairs. -/
+theorem polarised_of_balanced {Γ : List Formula} {L : Links} (hL : IsLinking Γ L)
+    (hb : Balanced Γ) (h : osequent Γ (oneLinkingVehicle L)) : Polarised Γ L := by
+  let pos : SequentVertex → Bool := fun x => (leafLabel Γ x).IsPositiveAtom
+  have leaf : ∀ {x}, x ∈ (L.flatMap fun e => [e.1, e.2]) → IsLeaf Γ x := fun hx =>
+    ProofLikeStructure.mem_leafVertices_iff.mp (hL.mem_iff.mp hx)
+  have neg₂ : ∀ e ∈ L, pos e.2 = false ∧ ∃ j, IsVertex Γ e.2 (.negAtom j) := fun e he => by
+    obtain ⟨n, hn, rfl⟩ := List.getElem_of_mem he
+    rcases leaf_cases (leaf (List.mem_flatMap.mpr ⟨_, he, by simp⟩) : IsLeaf Γ L[n].2) with
+      ⟨-, i, hi⟩ | H
+    · exact (no_neg_at_pos hL h hi (oneVehicle_ref1 L hn)).elim
+    · exact H
+  have hcount := ends_countP pos L
+  have h0 : L.countP (fun e => pos e.2) = 0 :=
+    List.countP_eq_zero.mpr fun e he => by simp [(neg₂ e he).1]
+  rw [h0, Nat.add_zero, List.Perm.countP_eq pos hL] at hcount
+  have hlen : (ProofLikeStructure.leafVertices Γ 0).length = 2 * L.length := by
+    rw [← hL.length_eq, ends_length]
+  have hall : L.countP (fun e => pos e.1) = L.length := by
+    have := hb
+    unfold Balanced at this
+    rw [hlen] at this
+    change 2 * (ProofLikeStructure.leafVertices Γ 0).countP pos = _ at this
+    omega
+  intro e he
+  refine ⟨?_, (neg₂ e he).2⟩
+  rcases leaf_cases (leaf (List.mem_flatMap.mpr ⟨_, he, by simp⟩) : IsLeaf Γ e.1) with
+    ⟨-, H⟩ | ⟨hf, -⟩
+  · exact H
+  · have := List.countP_eq_length.mp hall e he
+    simp only [pos] at this
+    rw [hf] at this
+    cases this
+
+/-- **Every sequent with a typed linking is balanced**, in particular every provable one: each pair
+joins one positive and one negative leaf. -/
+theorem balanced_of_joinsDual {Γ : List Formula} {L : Links} (hL : IsLinking Γ L)
+    (hd : JoinsDual Γ L) : Balanced Γ := by
+  let pos : SequentVertex → Bool := fun x => (leafLabel Γ x).IsPositiveAtom
+  have one : ∀ e ∈ L, (pos e.1 = true ∧ pos e.2 = false) ∨ (pos e.1 = false ∧ pos e.2 = true) :=
+    fun e he => by
+      obtain ⟨C, h₁, hC, h₂⟩ := hd e he
+      simp only [pos, leafLabel_of_isVertex h₁, leafLabel_of_isVertex h₂]
+      cases C with
+      | atom i => exact .inl ⟨rfl, rfl⟩
+      | negAtom i => exact .inr ⟨rfl, rfl⟩
+      | tensor _ _ => cases hC
+      | par _ _ => cases hC
+  have hsum : ∀ M : Links, (∀ e ∈ M, (pos e.1 = true ∧ pos e.2 = false) ∨
+      (pos e.1 = false ∧ pos e.2 = true)) →
+      M.countP (fun e => pos e.1) + M.countP (fun e => pos e.2) = M.length := by
+    intro M hM
+    induction M with
+    | nil => rfl
+    | cons e M ih =>
+        simp only [List.countP_cons, List.length_cons]
+        have := ih fun e' he' => hM e' (List.mem_cons_of_mem _ he')
+        rcases hM e List.mem_cons_self with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [h1, h2] <;> omega
+  unfold Balanced
+  rw [← (List.Perm.countP_eq pos hL), ends_countP, hsum L one, ← hL.length_eq, ends_length]
+
+/-- **P3 for balanced sequents, with no hypothesis on the linking's polarity.** For a linking `L`
+of a balanced `⊢ Γ` and `V` presenting its polarised vehicle, `V ∈ ⟦⊢ Γ⟧ᵒ` forces the
+positive-first orientation, dual atoms, `CorrectMLL`, and a MIX-free derivation of `⊢ Γ` with
+linking `L` up to orientation and order, whose polarised vehicle presents `V`. Every sequent with a
+typed linking is balanced (`balanced_of_joinsDual`). -/
+theorem completeness_balanced {Γ : List Formula} {L : Links} {V : RawConstellation signature}
+    (hL : IsLinking Γ L) (hb : Balanced Γ) (hV : V.PresentationEquivalent (oneLinkingVehicle L))
+    (h : osequent Γ V) :
+    orient Γ L = L ∧ JoinsDual Γ L ∧ (structureOf Γ L).CorrectMLL = true ∧
+      ∃ d : Derivation Γ, d.MixFree ∧ LinkEquiv d.linking L ∧ V.PresentationEquivalent d.oneVehicle := by
+  obtain ⟨eV⟩ := hV
+  have hp := polarised_of_balanced hL hb (osequent_of_equiv h eV)
+  exact ⟨orient_eq_self fun e he => (hp e he).1, completeness hL hp ⟨eV⟩ h⟩
+
+/-- `Γp = ⊢ X₀ ⊗ X₀^⊥, X₀^⊥ ⅋ X₀`, the earlier study's polarity case, balanced. -/
+abbrev Γp : List Formula := [.tensor (.atom 0) (.negAtom 0), .par (.negAtom 0) (.atom 0)]
+
+theorem Γp_balanced : Balanced Γp := by unfold Balanced; decide
+
+/-- **Calibration: (V0) rejects every linking of `Γp` that pairs its two leaves `X₀`**, in any
+orientation, though #337's `StrictOne` accepts the crossed one (the earlier study's
+`Lx_strictOne_p`, `Lx_untyped_p`): a member would join dual atoms (`completeness_balanced`). -/
+theorem Γp_rejected {L : Links} (hL : IsLinking Γp L)
+    (he : ((0, [.left]), (1, [.right])) ∈ L ∨ ((1, [.right]), (0, [.left])) ∈ L) :
+    ¬ osequent Γp (oneLinkingVehicle L) := fun h => by
+  obtain ⟨-, hd, -⟩ := completeness_balanced hL Γp_balanced ⟨.refl _⟩ h
+  rcases he with he | he <;>
+    obtain ⟨C, ⟨B, hB, hC⟩, -, ⟨B', hB', hC'⟩⟩ := hd _ he <;>
+    cases hB <;> cases hB' <;> cases hC <;> cases hC'
+
+end Balanced
 
 end TranscendentalSyntax.MLL.ProbeV0Completeness
