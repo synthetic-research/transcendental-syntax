@@ -396,6 +396,7 @@ Experiments.LocalisedStellar.FormulaInterfaces	X
 Experiments.LocalisedStellar.StarPartitions	X
 Experiments.LocalisedStellar.Soundness	X
 Experiments.LocalisedStellar.Identity	X
+Experiments.LocalisedStellar.TestNormalForms	X
 Experiments.LocalisedStellar.Associativity	X
 Experiments.LocalisedStellar.Cut	X
 Experiments.LocalisedStellar.SourceUniverse	X

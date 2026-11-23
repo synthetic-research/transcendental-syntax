@@ -16,7 +16,8 @@ proof nets and relocates the model, `LocalisedStellar.Atoms` recovers atomic typ
 `LocalisedStellar.FormulaInterfaces` gives the `⅋` step and the interfaces of every formula,
 `LocalisedStellar.StarPartitions` gives the star partitions of the soundness proof,
 `LocalisedStellar.Soundness` proves cut-free soundness, with identity as a corollary in
-`LocalisedStellar.Identity`, `LocalisedStellar.Associativity` gives the associativity boundary,
+`LocalisedStellar.Identity`, `LocalisedStellar.TestNormalForms` gives the normal forms of tests and
+the tree of a member–test union, `LocalisedStellar.Associativity` gives the associativity boundary,
 `LocalisedStellar.Cut` gives the boundary of cut and the axiom–cut step as two wire fusions,
 `LocalisedStellar.SourceUniverse` checks Def 5.14 in the model and shows where its constructions
 fail outside its universe, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`,
