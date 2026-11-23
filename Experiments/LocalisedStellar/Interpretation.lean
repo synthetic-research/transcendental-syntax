@@ -27,8 +27,8 @@ the main library.
   (`formulaSites`): `Xᵢ ↦ Ωᵒ_i(w)` and `Xᵢ^⊥ ↦ ¬_w Ωᵒ_i(w)`; `A ⊗ B ↦ (⟦A⟧ ⊙ ⟦B⟧)^⊥⊥`, both
   negations at `L_A ∪ L_B` (`tensor`); `A ⅋ B ↦ (¬_{L_A}⟦A⟧ ⊗ ¬_{L_B}⟦B⟧)^⊥` at `L_A ∪ L_B`, each
   operand negated at its own location (`par`, the local par; with the operands' negations taken in
-  the joint universe the axiom is not sound, a counterexample for a later PR). The interpretation
-  is `interp`, and its tests are `tests`.
+  the joint universe the axiom is not sound: `wire_not_jointPar`, in
+  `LocalisedStellar.SourceUniverse`). The interpretation is `interp`, and its tests are `tests`.
 - Item 9. The sequents: `⟦⊢ C₁, …, Cₙ⟧ᵒ = (T₁ ⊙ ⋯ ⊙ Tₙ)^⊥` at the sequent's sites, with
   `Tₖ = ¬⟦Cₖ⟧` at `Cₖ`'s root placement (`sequent`, through `placed` and `placedTests`). This
   n-ary form is the definition. That it equals the iterated ⅋ is not claimed here: the research
@@ -46,7 +46,7 @@ members lie in the universe at the formula's sites (`interp_sub`), it is closed
 address: `⟦C^⊥⟧ = ¬⟦C⟧` (`interp_dual`), and the tests of `C^⊥` are the members of `C`
 (`tests_dual`). Def 5.14's hypotheses hold at every connective of the interpretation, in the
 library's reading `PreBehaviour.Disjoint` (`tensor_operands_disjoint`, `par_operands_disjoint`,
-`conclusions_disjoint`).
+`conclusions_disjoint`), and so in both readings of Def 3.15 (`LocalisedStellar.SourceUniverse`).
 
 **The hypotheses and their support** (stated in full in `LocalisedStellar.Core`).
 - H1, relative orthogonality per formula location, here in the local par: [98] Defs 20–26
