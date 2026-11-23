@@ -1,12 +1,13 @@
 import Experiments.LocalisedStellar.Representation
+import Experiments.LocalisedStellar.TestFrames
 
 /-!
 # The localised stellar model: examples
 
-Concrete facts that exercise the definitions of the localised stellar model ((V0) in #58, C3),
-with no metatheory. The model is an experimental alternative (role X), so its examples live in
-`Experiments` beside it: `Calibration` calibrates the published sources, and does not import
-experimental modules.
+Concrete facts that exercise the definitions and lemmas of the localised stellar model ((V0) in
+#58, C3), with no metatheory of their own. The model is an experimental alternative (role X), so
+its examples live in `Experiments` beside it: `Calibration` calibrates the published sources, and
+does not import experimental modules.
 
 - **The basis, item 7.** The two generators are members of `Ωᵒ_i(ℓ)` (`generators_mem_basis`).
   The one-ray tests discriminate atoms: `[−ℓ(i·X)]` is a test of `Ωᵒ_i(ℓ)`, and for `i ≠ j`
@@ -26,6 +27,12 @@ experimental modules.
 - **Item 10.** In `⊢ X₀^⊥, X₀`, the pair from the leaf of `X₀^⊥` to that of `X₀` is reversed by the
   canonical orientation (`vehicle_reversed`), and the vehicle is not an equivalent presentation of
   the polarised vehicle of the pair as given (`vehicle_not_unoriented`).
+- **Test frames** (`LocalisedStellar.TestFrames`). A one-ray constellation `[±ℓ(t)]`, `t` plain, is
+  a vehicle side at `ℓ` (`oneRay_vehicleSide`). Every test of `Ωᵒ_i(ℓ)` is a test side at `ℓ`
+  (`test_testSide`): the generator `[+ℓ(X)]` is a vehicle side whose payload unifies with every
+  payload, so at most one partner per ray against it forces the test side
+  (`testSide_of_atMostOnePartner`). The ground plain part of a site ray is `r`: the plain part
+  replaces a coloured term whole (`groundPlainPart_siteRay`).
 
 Scope: the localised stellar model of `LocalisedStellar.Core`, under the hypotheses H1–H4 that its
 header states with their support; counting classes, on the library's ray-injective execution. Not
@@ -169,5 +176,31 @@ theorem vehicle_not_unoriented :
       (oneLinkingVehicle [((0, []), (1, []))]) := by
   rw [vehicle_reversed]
   exact oneLinkingVehicle_not_swap (by decide)
+
+/-! ## Test frames -/
+
+/-- **`[±ℓ(t)]` is a vehicle side at `ℓ`**, for its own sign, `t` plain. -/
+theorem oneRay_vehicleSide {b : Bool} {ℓ : StableSite} {t : Term signature} (ht : PlainTerm t) :
+    VehicleSide (oneRay b ℓ t) (· = ℓ) fun _ => b :=
+  ⟨fun h => by
+    obtain ⟨-, -, rfl⟩ := oneRay_rayRef h
+    exact ⟨ℓ, t, rfl, ht, rfl⟩,
+  fun h h' => by
+    obtain ⟨rfl, rfl, -⟩ := oneRay_rayRef h
+    obtain ⟨rfl, rfl, -⟩ := oneRay_rayRef h'
+    rfl⟩
+
+/-- **Every test of `Ωᵒ_i(ℓ)` is a test side at `ℓ`**, for the positive sign: against the generator
+`[+ℓ(X)]`, whose payload unifies with every payload, it has at most one partner per ray. -/
+theorem test_testSide {i : Nat} {ℓ : StableSite} {τ : RawConstellation signature}
+    (h : neg (· = ℓ) (basis i ℓ) τ) : TestSide τ (· = ℓ) fun _ => true :=
+  testSide_of_atMostOnePartner (oneRay_vehicleSide plainTerm_X)
+    (fun _ hℓ => by subst hℓ; exact ⟨0, 0, X, rfl, unifiable_X⟩) h.1.2
+    (h.2 _ (generators_mem _ (.inl rfl))).1.1.2.1
+
+/-- **The ground plain part of a site ray is `r`**: the plain part replaces a coloured term
+whole. -/
+theorem groundPlainPart_siteRay (b : Bool) (ℓ : StableSite) (t : Term signature) :
+    groundPlainPart (siteRay b ℓ t) = indexTerm 0 := rfl
 
 end TranscendentalSyntax.MLL.LocalisedStellarExamples
