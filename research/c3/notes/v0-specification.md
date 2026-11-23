@@ -9,8 +9,10 @@ experimental; (c), with syntactic typing under `JoinsDual`, stays the establishe
 `main`. Posted on #58 as issuecomment-7096105061. Updated after the review of the cut study
 (`c3-v0-cut.md`, issuecomment-7096695393): its results, a section on established boundaries, and
 the open gates in the agreed order. Updated again after the review of cut with proof-net premises
-(issuecomment-7097457627): that result, and the canonical-orientation convention (item 10). Now
-carried on `research/c3-v0-associativity`.*
+(issuecomment-7097457627): that result, and the canonical-orientation convention (item 10). Then after the
+reviews of associativity and completeness (issuecomment-7098578076, issuecomment-7100072727):
+their results with their exact hypotheses, the boundaries they establish, the status, and the
+approved promotion plan. Now carried on `research/c3-v0-completeness`.*
 
 ## The model
 
@@ -96,6 +98,34 @@ hypothesis of the colour-selection study it carries (H1–H4).
 - **The axiom–cut step at the class level** (`ProbeV0Cut.axCut_singleClass_iff`): two wire
   fusions, assuming at most one partner and the payload identification `AxIdent`.
 
+- **Typed proof-like completeness** (`ProbeV0Completeness.osequent_iff`, `completeness`). For a
+  linking `L` of a nonempty `Γ` (`IsLinking Γ L`, `Γ ≠ []`) that is `Polarised` (each pair puts a
+  positive leaf first and a negative leaf second):
+  `oneLinkingVehicle L ∈ osequent Γ ↔ JoinsDual Γ L ∧ CorrectMLL (structureOf Γ L)`.
+  Such a member presents the vehicle of a MIX-free derivation of `⊢ Γ` whose linking is `L` up to
+  orientation and order.
+  - Typing comes from typed-payload tests, with no correctness first (`joinsDual_of_osequent`).
+  - Correctness comes from adapted switching tests, which are (V0) tests by construction
+    (`wit_vtest`, `vtest_mem`): flipped at negative leaves, one variable per ray (the shared form
+    is not a test, `shared_not_test`). It then goes through #356's
+    `correctMLL_iff_strictOneP_of_linking`.
+- **Balanced sequents** (`completeness_balanced`). Assume `Γ` has as many positive leaves as
+  negative ones, `IsLinking Γ L`, and that `V` presents `oneLinkingVehicle L`. Then `V ∈ osequent Γ`
+  forces `orient Γ L = L`, `JoinsDual`, `CorrectMLL`, and a MIX-free derivation whose vehicle `V`
+  presents.
+  - This removes the polarity assumption, but not the proof-like one: `IsLinking` and the
+    presentation stay hypotheses.
+  - Every sequent with a typed linking is balanced (`balanced_of_joinsDual`), so every provable
+    sequent is.
+- **Polarity, which `StrictOne` misses** (`Γp_rejected`): (V0) rejects every linking of `Γp` that
+  pairs its two `X₀` leaves, including the crossed one that #337's `StrictOne` accepts.
+- **The sequent par, as far as it goes.**
+  - With two conclusions, `osequent` equals the local par (`ProbeV0Assoc.osequent_two`).
+  - With three conclusions, both bracketings lie inside `osequent` (`right_subset_osequent`,
+    `left_subset_osequent`).
+  - So completeness for `osequent` carries over to both bracketings. Soundness for a bracketing
+    needs the reverse inclusion, which is open.
+
 ## Established boundaries
 
 These are results about the model, not unfinished work.
@@ -113,35 +143,67 @@ These are results about the model, not unfinished work.
 - **Not ES2022's universe.** There, with this basis, the source's ⅋ is undefined already at the
   axiom sequent (see the relationship above).
 
-## Open gates, in order
+- **No associativity on arbitrary behaviours** (`ProbeV0Assoc.tensor_not_assoc`,
+  `par_not_assoc`).
+  - With `⟦Xᵢ⟧`, `⟦Xⱼ^⊥⟧` and `{∅}^⊥⊥` at a third site, the two bracketings differ.
+  - Closure at a formula's sites does not extend to a larger location
+    (`tensor_closure_not_local`, `closure_extension_fails`). The cause is a black hole: a star
+    with no correct diagram, invisible to one-class counting (`hole_noClass`).
+  - The third operand is not shown to interpret any formula. So this does not show that three
+    formulas' interpretations differ under bracketing; that question is open (below).
+- **Polarity is needed off balanced sequents** (`ProbeV0Completeness.osequent_Cnn`,
+  `Lnn_not_joinsDual`, `Lnn_not_correctMLL`). In `⊢ X₀^⊥ ⊗ X₀^⊥`, the vehicle linking its two
+  negative leaves is a member, though neither typed nor correct. The balance hypothesis has
+  content.
+- **No completeness for arbitrary members.** `∅ ∈ ⟦Xᵢ ⊗ Xⱼ^⊥⟧`; the characterisation is about
+  proof-like vehicles.
 
-1. **Associativity: studied** (`c3-v0-associativity.md`, issuecomment-7098578076), and under
-   review. Closure at a formula's sites does not extend to a larger location, and the
-   connectives are not associative on behaviours (both Lean). At the sequent level, both
-   bracketings of three conclusions lie inside `osequent` (Lean), and equality is open.
-   Until it is settled, soundness is soundness for `osequent`.
-2. **Soundness at arbitrary placements**, when associativity or completeness needs it.
-3. **Typed proof-like completeness** (running, `research/c3-v0-completeness`), the next major
-   milestone. Completeness for `osequent` carries over to every bracketing. Two targets:
-   - **Membership implies switching correctness.** The proposed route (unproved) is to show that
-     the switching tests are admissible (V0) tests. Then `osequent Γ ⊆ StrictOne Γ` on linking
-     vehicles, and #337's `correctMLL_iff_strictOne_of_linking` gives `CorrectMLL`.
-     - By hand, (c)'s located switching tests (`LocatedSwitchingTests.locatedTest`) need two
-       adaptations. They must be flipped at negative leaves, as the cut wiring is. And they need
-       one variable per ray rather than one per star, since a shared variable forces payload
-       equalities that (V0)'s typed atoms break.
-     - For linking vehicles, neither adaptation changes the class count.
-   - **Membership implies atomic typing** (`JoinsDual`). `StrictOne` sees only the skeleton.
-4. **A class-level cut simulation against tests**, only with an explicit, useful statement.
-5. **Deferred:**
-   - cut for arbitrary members under K1–K5;
-   - address-disciplined extensions (H4);
-   - Def 6.1's same-address clause.
+## Status, 2026-11-23
 
-## Eventual hierarchy (no promotion yet)
+In the reconstructed (V0), not unrestricted ES2022:
 
-1. General execution and MLL partition mathematics, independent of (V0) (for example
-   `MLLPartitions`, `MLLSequentPartitions`).
-2. The (V0) model: universe, atomic basis, relative orthogonality, connectives, sequents, proof-net vehicles (this
-   note's ten items).
-3. Its metatheory: identity, soundness, cut, associativity, completeness, source correspondence.
+| Result | Status |
+| --- | --- |
+| Cut-free soundness | proved |
+| Identity for every formula | proved |
+| Cut of derivation and proof-net vehicles | proved |
+| Typed proof-like completeness, balanced sequents | proved |
+| Unrestricted semantic cut | refuted |
+| Associativity on arbitrary behaviours | refuted |
+| Formula-level associative interpretation | open |
+| Equivalence with unrestricted ES2022 | not claimed |
+
+**The centre of the narrative.** (V0) characterises exactly the well-typed, MLL-correct
+(polarised) linking vehicles: soundness and completeness together. Eng–Seiller's completeness
+programme is the precedent, so novelty claims are source-qualified. What is distinctive is the
+formal reconstruction, the discrimination of atomic typing, and the treatment of unification
+within the one-class semantics.
+
+## Next: promotion (approved)
+
+Separate, reviewable PRs. Dependencies run from general mathematics, to the model, to its
+metatheory, and nothing promoted depends on `Probe`.
+
+1. **PR 1: general MLL partition mathematics.** `MLLPartitions` (partial partitions, orthogonality,
+   `partition_tree`) and then `MLLSequentPartitions` (derivation-indexed partitions, `links_tree`),
+   with source-qualified documentation.
+2. **PR 2: the cut-linking bridges.** `moveLeft`, `moveRight` and the five lemmas of
+   `V0CutProofNets`, beside derivation and linking theory.
+3. **PR 3: the localised model** as its own module hierarchy, named by its assumptions (for
+   example `MLL/LocalisedStellar`). H1–H4 and item 10 become a stable contract there.
+4. **Then the metatheory and the counterexamples**, in their own modules: soundness, identity,
+   proof-derived cut, completeness, and the cut and associativity counterexamples.
+
+## Open
+
+- **The principal open theorem.** Does `osequent` equal the formula-built iterated pars for three
+  or more conclusions? That would make the interpretation compositional and associative, beyond
+  its n-ary sequent form.
+  - Investigate it after the promotion foundation is stable.
+  - Start from the par-test decomposition (A5 of `c3-v0-associativity.md`), not from repairing
+    closure extension.
+- **Deferred:**
+  - Def 6.9's duplicate-pair reading, and placements other than the root, unless a theorem needs
+    them;
+  - cut for arbitrary members under K1–K5, and a class-level cut simulation against tests;
+  - address-disciplined extensions (H4), and Def 6.1's same-address clause.
