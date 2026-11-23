@@ -95,9 +95,12 @@ theorem tensor_closure_not_local (i j : Nat) (w₀ : SequentVertex) {k : StableS
 - **Closures are not.** Library `biorthogonalIn_restrict` gives one inclusion. The other is
   `tensor_closure_not_local`'s counterexample.
 - **Where `ointerp` closes:**
-  - at the atoms (`OΩ`): extension holds there (by hand). A member of `Ωᵒ_i` is one star whose
-    payload unifies with every typed payload (Probe-prev `member_side_of`), so a test at `L` meets
-    it as it meets a generator.
+  - at the atoms (`OΩ`): extension holds there (by hand).
+    - A member of `Ωᵒ_i` is one star whose `+ℓ` payload unifies with every typed payload
+      (Probe-prev `member_side_of`).
+    - It has no negative ray: a test with positive junk of a unifying payload would link it
+      twice.
+    - So a test at `L` meets it as it meets a generator.
   - at a ⊗, its members: extension fails (Lean).
   - at a ⅋, the tests of its inner tensor: extension fails (Lean, `hBC_fails` below).
 
