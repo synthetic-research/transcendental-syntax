@@ -4,7 +4,7 @@
 `research/c3-v0-cut`. A scoping study, with Lean for decisive checks and one assembly:
 `Probe/V0Associativity.lean`, first committed at `27d12a0`. It answers Q1–Q4 of the brief and the
 coordinator's refinement, in the user's words: "Can closure at a formula's sites be extended to a
-larger location without changing the interpretation of that formula?" Not posted.*
+larger location without changing the interpretation of that formula?" Posted on #58 as issuecomment-7098578076.*
 
 **Evidence labels.**
 - *Lean (name)*: a declaration of `Probe/V0Associativity.lean`, namespace `ProbeV0Assoc`.
