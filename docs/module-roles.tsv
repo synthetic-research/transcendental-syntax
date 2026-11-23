@@ -217,6 +217,9 @@ TranscendentalSyntax.LocatedOneClassProperness	P	root
 TranscendentalSyntax.LocatedSoundnessWithCut	P	root
 TranscendentalSyntax.LocatedOneClassOrientation	P	root
 TranscendentalSyntax.CutPlacementTransport	P	root
+TranscendentalSyntax.SignedPairFlip	S
+TranscendentalSyntax.PolarisedCutComposite	S
+TranscendentalSyntax.PolarisedCutExecution	P	root
 TranscendentalSyntax.LocatedOneClassTests	P	root
 TranscendentalSyntax.LocatedOneClassCompleteness	P	root
 TranscendentalSyntax.LocatedOneClassCertification	P	root
@@ -359,6 +362,7 @@ Calibration.LocatedOneClassPropernessExamples	C
 Calibration.LocatedSoundnessWithCutExamples	C
 Calibration.LocatedOneClassOrientationExamples	C
 Calibration.CutPlacementTransportExamples	C
+Calibration.PolarisedCutExecutionExamples	C
 Calibration.LocatedOneClassTestsExamples	C
 Calibration.LocatedOneClassCompletenessExamples	C
 Calibration.LocatedOneClassCertificationExamples	C
