@@ -70,7 +70,9 @@ variable (O : RawConstellation σ → RawConstellation σ → Prop)
 /-- **Disjoint pre-behaviours** (ES2022 Def 5.14, thesis §69.33, as their remarks read): no
 ray of a member of `A` is dual, for `S`, to a ray of a member of `B`, in either order. This
 is strictly stronger than ES2022's printed condition on shared variables (Def 3.15), not a
-formalisation of it. -/
+formalisation of it. `SharedVariables` formalises that condition in two readings that bracket the
+printed text, and proves that this disjointness implies Def 5.14 in both
+(`PreBehaviour.Disjoint.variableDisjoint_weak`, `PreBehaviour.Disjoint.variableDisjoint_strict`). -/
 def PreBehaviour.Disjoint (S : Bool → Nat → Prop) (A B : PreBehaviour σ) : Prop :=
   ∀ Φ Ψ, A Φ → B Ψ → RawConstellation.NoLinkAcross Φ Ψ S
 

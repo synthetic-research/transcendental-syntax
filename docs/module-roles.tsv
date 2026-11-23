@@ -131,6 +131,7 @@ TranscendentalSyntax.Behaviours	P	root
 TranscendentalSyntax.SequentTestCorrespondence	P	root
 TranscendentalSyntax.RootsOrthogonality	P	root
 TranscendentalSyntax.BehaviourConnectives	P	root
+TranscendentalSyntax.SharedVariables	P	root
 TranscendentalSyntax.RelativeBehaviours	P	root
 TranscendentalSyntax.RelativeConnectives	P	root
 TranscendentalSyntax.LocatedBehaviours	P	root
@@ -302,6 +303,7 @@ Calibration.ProofStructureTestExistenceExamples	C
 Calibration.SequentTestClassesExamples	C
 Calibration.CorrectionGraphsExamples	C
 Calibration.SharedRayCounterexample	C
+Calibration.SharedVariablesExamples	C
 Calibration.SpaceToSpacePair	C
 Calibration.SplittingExamples	C
 Calibration.StageTwoResidual	C

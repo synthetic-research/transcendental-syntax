@@ -102,6 +102,7 @@ import TranscendentalSyntax.Behaviours
 import TranscendentalSyntax.SequentTestCorrespondence
 import TranscendentalSyntax.RootsOrthogonality
 import TranscendentalSyntax.BehaviourConnectives
+import TranscendentalSyntax.SharedVariables
 import TranscendentalSyntax.RelativeBehaviours
 import TranscendentalSyntax.RelativeConnectives
 import TranscendentalSyntax.LocatedBehaviours
