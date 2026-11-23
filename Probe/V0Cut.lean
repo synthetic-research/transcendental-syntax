@@ -852,6 +852,85 @@ theorem axCut_fused_ref (hW : W.rayRef jw pw = some (ray true (.address m) t)) (
     · rw [ite_eq_right h4, ite_eq_right hk]
       simp [h0, h4, hk]
 
+/-- **The other order**: the cut wire `K` into the axiom first (its partner `−k(X)`, with
+`t = X`, so the identification holds trivially), which leaves the axiom `[+u(X), −m(X)]`. -/
+theorem axCut_fusionK (hone : (axCut u k m W T).AtMostOnePartner selectStable) :
+    (axCut u k m W T).WireFusion
+      ((axCut u k m W T).fuseWireAt 4 0 1 (wireFusedRay (ray false (.address m) X) X))
+      selectStable 4 0 1 0 1 0 (ray true (.address k) X) (ray false (.address m) X)
+      (ray false (.address k) X) X := by
+  refine RawConstellation.WireFusion.of_fuseWireAt (by decide) (by decide) rfl
+    (by rw [axCut_ref_K]; rfl) (by rw [axCut_ref_K]; rfl) (by rw [axCut_ref_P]; rfl)
+    (dual_pos_neg plainTerm_X) hone hasVar_X' vars_X vars_X plainTerm_X
+    (ProbeV0WireIdentity.link_eq_ray true false _ plainTerm_X) ?_
+  intro j s hs
+  rw [ProbeV0WireIdentity.fusedRay_ray]
+  exact hs
+
+/-- **Then the axiom that results, into the right premise**: the wire `[+u(X), −m(X)]` into `W`'s
+ray `+m(t)`, in the constellation the first fusion leaves. Its identification is `AxIdent` again;
+the fused ray `−m(X)` is dual to `+u(X)` only if `u` and `m` are one site, and then it is dual to
+`+u(t)` too. -/
+theorem axCut_fusionAx
+    (hW : W.rayRef jw pw = some (ray true (.address m) t)) (ht : PlainTerm t)
+    (hone : (axCut u k m W T).AtMostOnePartner selectStable)
+    (hid : AxIdent (axCut u k m W T) u t) :
+    ((axCut u k m W T).fuseWireAt 4 0 1 (wireFusedRay (ray false (.address m) X) X)).WireFusion
+      (((axCut u k m W T).fuseWireAt 4 0 1 (wireFusedRay (ray false (.address m) X) X)).fuseWireAt
+        0 (4 * jw + 2) pw (wireFusedRay (ray true (.address u) X) t))
+      selectStable 0 1 0 (4 * jw + 2) pw 0 (ray false (.address m) X) (ray true (.address u) X)
+      (ray true (.address m) t) t := by
+  have h₁ := axCut_fusionK (u := u) (k := k) (m := m) (W := W) (T := T) hone
+  refine RawConstellation.WireFusion.of_fuseWireAt (by omega) (by decide) ?_ h₁.partner_ref ?_ ?_
+    (dual_neg_pos ht) h₁.atMostOnePartner_fused hasVar_X' vars_X vars_X ht
+    (ProbeV0WireIdentity.link_eq_ray false true _ ht) ?_
+  · rw [h₁.partner_shape]
+    rfl
+  · rw [h₁.partner_other 0 (by decide), axCut_ref_P]
+    rfl
+  · rw [h₁.ref_eq (by omega) (fun hc => by omega), axCut_ref_W]
+    exact hW
+  · intro j s hs
+    have hv := h₁.ref_unfuse s.rayRef_eq
+    by_cases hm : j = 0 ∧ s.index.val = 1
+    · obtain ⟨rfl, hq⟩ := hm
+      have h' := s.rayRef_eq
+      rw [hq] at h'
+      have hval := h₁.fused_value h'
+      rw [hval, ProbeV0WireIdentity.fusedRay_ray] at hs ⊢
+      obtain ⟨-, hum, -⟩ := (dual_ray_iff plainTerm_X plainTerm_X).mp hs
+      rw [ProbeV0WireIdentity.fusedRay_ray, hum]
+      exact dual_pos_neg ht
+    · rw [unfuseOcc_of_kept hm, unfusePos_of_kept hm, unfuseValue_of_kept hm] at hv
+      rw [ProbeV0WireIdentity.fusedRay_ray]
+      exact hid (j, s.index.val) _ hv hs
+
+/-- **The two orders reach one constellation**: the cut wire into the axiom then the axiom into
+`W`, or the cut wire into `W` then the axiom into the result. -/
+theorem axCut_orders_agree :
+    ((axCut u k m W T).fuseWireAt 4 0 1 (ray false (.address m) X)).fuseWireAt 0 (4 * jw + 2) pw
+        (ray true (.address u) t) =
+      ((axCut u k m W T).fuseWireAt 4 (4 * jw + 2) pw (ray true (.address k) t)).fuseWireAt 0
+        (4 * jw + 2) pw (ray true (.address u) t) := by
+  funext j
+  unfold RawConstellation.fuseWireAt
+  by_cases h0 : j = 0
+  · simp [h0]
+  by_cases hw : j = 4 * jw + 2
+  · subst hw
+    have h4 : ¬ (4 * jw + 2 = 4) := by omega
+    simp only [h0, h4, ↓reduceIte, Option.map_map]
+    congr 1
+    funext s
+    simp only [Function.comp]
+    congr 1
+    funext q
+    split <;> rfl
+  · by_cases h4 : j = 4
+    · have h2 : ¬ (4 * jw = 2) := by omega
+      simp [h4, h2]
+    · simp [h0, hw, h4]
+
 end AxiomCut
 
 /-! ## G. C1(b): what (c)'s semantic route asks, read in (V0)

@@ -35,3 +35,6 @@ open TranscendentalSyntax.MLL
 #print axioms ProbeV0Cut.axCut_fusion₂
 #print axioms ProbeV0Cut.axCut_singleClass_iff
 #print axioms ProbeV0Cut.axCut_fused_ref
+#print axioms ProbeV0Cut.axCut_fusionK
+#print axioms ProbeV0Cut.axCut_fusionAx
+#print axioms ProbeV0Cut.axCut_orders_agree
