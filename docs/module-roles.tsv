@@ -390,6 +390,7 @@ Experiments.LocalisedStellar.Core	X
 Experiments.LocalisedStellar.Interpretation	X
 Experiments.LocalisedStellar.Representation	X
 Experiments.LocalisedStellar.Atoms	X
+Experiments.LocalisedStellar.TestFrames	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.Paper2022AlphaDescent	X

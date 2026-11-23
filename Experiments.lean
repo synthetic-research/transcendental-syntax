@@ -6,6 +6,7 @@ import Experiments.LocalisedStellar.Core
 import Experiments.LocalisedStellar.Interpretation
 import Experiments.LocalisedStellar.Representation
 import Experiments.LocalisedStellar.Atoms
+import Experiments.LocalisedStellar.TestFrames
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.Paper2022AlphaDescent
