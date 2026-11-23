@@ -24,14 +24,21 @@ of a MIX-free derivation of `⊢ Γ, Δ`, so it lies in `osequent (Γ ++ Δ)`. A
 - the derivation is MIX-free by the library's edge count (`mixFree_of_cut`);
 - (V0)'s cut-free soundness (`ProbeV0SequentSoundness.sequent_osequent`) concludes.
 
+**C1(b), the semantic route** (`OΩ_not_located`, `not_flipClosed_OΩ`, `oneCutWiring_eta`,
+`oneCutWiring_osequent`, `oneComposite_atMostOnePartner`). (V0)'s atoms are no located basis
+and are not flip-closed, so the library's `DerivationCutContext` does not apply; no flip is
+needed, as `K^pol_A` is (V0)'s own identity vehicle of `A^⊥`.
+
 **C2, arbitrary members** (`naive_cut_fails`). The rule fails as stated: `∅ ∈ ⟦⊢ Xᵢ^⊥⟧ᵒ`, cut
 against the axiom's own vehicle, leaves the cut wire's ray at the consumed site.
 
 **C3, the axiom–cut step as two wire fusions** (`axCut_fusion₁`, `axCut_fusion₂`,
-`axCut_singleClass_iff`, `axCut_fused_ref`). Each fusion's `WireFusion` hypotheses are
-discharged, the second in the constellation the first leaves (`ref_eq`, `partner_ref`,
+`axCut_singleClass_iff`, `axCut_fused_ref`; the other order `axCut_fusionK`, `axCut_fusionAx`,
+and `axCut_orders_agree`). Each fusion's `WireFusion` hypotheses are discharged, the second in
+the constellation the first leaves (`ref_eq`, `partner_ref`, `partner_shape`,
 `atMostOnePartner_fused`, `ref_unfuse`). What remains assumed: at most one partner in the union,
-and the second fusion's identification (`AxIdent`), trivial when the payload is `X`.
+and the identification of the fusion that moves the right premise's ray (`AxIdent`), trivial
+when its payload is `X`.
 
 Scope: `𝒰ᵒ` with a site-only selection, counting classes, #292's linear base, stable sites, the
 library's ray-injective execution. Not ES2022 as printed (not Def 4.17's `±c` content, not
