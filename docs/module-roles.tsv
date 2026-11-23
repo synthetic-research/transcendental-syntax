@@ -188,6 +188,8 @@ TranscendentalSyntax.DerivationCorrectness	P	root
 TranscendentalSyntax.UniqueMatchingBridge	P	root
 TranscendentalSyntax.SplittingTensor	P	root
 TranscendentalSyntax.DerivationConnectedness	P	root
+TranscendentalSyntax.PartitionOrthogonality	P	root
+TranscendentalSyntax.DerivationPartitions	P	root
 TranscendentalSyntax.StructureRepresentation	P	root
 TranscendentalSyntax.NamedSwitchingGraphs	P	root
 TranscendentalSyntax.StructureIsomorphism	P	root
@@ -334,6 +336,7 @@ Calibration.LocatedSoundnessExamples	C
 Calibration.SequentialisationExamples	C
 Calibration.SplittingTensorExamples	C
 Calibration.DerivationConnectednessExamples	C
+Calibration.PartitionOrthogonalityExamples	C
 Calibration.StructureRepresentationExamples	C
 Calibration.NamedSwitchingGraphsExamples	C
 Calibration.OneClassPoleObstruction	C
