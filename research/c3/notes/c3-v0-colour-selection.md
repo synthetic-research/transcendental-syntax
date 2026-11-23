@@ -4,7 +4,7 @@
 `research/c3-v0-sequent-soundness`. A source-fidelity study, with Lean only where a small check
 decides a question: `Probe/V0ColourSelection.lean`, first committed at `7ccf32d`. The verdict is
 given at three levels, as asked: selector invariance inside `𝒰ᵒ`, behavioural extension to larger
-universes, and correspondence with the source. Posted on #58 as issuecomment-7095535266.*
+universes, and correspondence with the source. Posted on #58 as issuecomment-7095535266, and edited there after review.*
 
 **Evidence labels.**
 - *Lean (name)*: a declaration of `Probe/V0ColourSelection.lean`, namespace `ProbeV0Colour`.
@@ -104,7 +104,7 @@ universes, and correspondence with the source. Posted on #58 as issuecomment-709
 | --- | --- | --- | --- |
 | 1 | Q0: do the selections differ on `𝒰ᵒ`? | No. All colours and the site colours give one semantics on `𝒰ᵒ`. This says nothing about larger universes. | Lean |
 | 2 | Q1, Q2, Q2b: which universes keep (V0)? | `𝒰ᵒ`, with each operand's negation at its own sites, is the one universe here that keeps the source's hypotheses and (V0)'s soundness. Free colours, the joint universe and all constellations break Def 5.14. Address-disciplined colours keep Def 5.14; whether they keep the laws is open. | Lean, Probe-prev, by hand |
-| 3 | Q3, Q4: how does that universe stand to ES2022? | **Conditional.** It is a restricted model of Defs 5.15–5.18 and 6.2 under four named hypotheses. Two are supported by [98], which §6 cites; two are not in either source. In ES2022's own universe the source's ⅋ is undefined on this basis already for the axiom sequent. | Lean, Source, [98] |
+| 3 | Q3, Q4: how does that universe stand to ES2022? | **Conditional.** It is a localised, restricted reconstruction of the formulas of Defs 5.15–5.18 and 6.2, with relative orthogonality and a modified basis and execution domain, under four named hypotheses. Two are supported by [98], which §6 cites; two are not in either source. In ES2022's own universe the source's ⅋ is undefined on this basis already for the axiom sequent. | Lean, Source, [98] |
 
 ## Level 1. Selector invariance inside `𝒰ᵒ` (Q0)
 
@@ -378,6 +378,10 @@ and these are its notions, quoted from the rendered PDF:
     orthogonals (2.5; #298).
   - The source's intended reading supports relative orthogonals through this citation. It is not
     printed.
+- **Precedent, not correspondence.** [98]'s projects, measurements and conducts are not
+  constellations with ES2022's execution and class counting. The citation supports the architecture
+  (localised objects, relative orthogonality, relocated occurrences); it does not make the two
+  models equivalent.
   - A second, weaker pointer, about the finite tests of §5.1 and not about behaviours (p. 45): "we
     need to consider testing w.r.t. a specific class of objects (for instance the universe of
     proof-structures)".
@@ -400,6 +404,10 @@ and these are its notions, quoted from the rendered PDF:
 - **Disjointness: holds** (*Lean* `basis_disjoint`). `Ωᵒ_i(ℓ)` and `Ωᵒ_j(ℓ′)` at distinct sites are
   disjoint in every reading, for every `C′`. This covers Def 6.1's case `i ≠ j` at distinct
   addresses, and `i = j` as well.
+  - **Not covered:** Def 6.1 as printed asks disjointness for `i ≠ j` at any addresses, the same
+    one included. `basis_disjoint` says nothing there. The case does not arise in Def 6.2's
+    interpretation, whose occurrences sit at distinct addresses, but (V0)'s basis is not shown to
+    meet Def 6.1's disjointness clause in full.
 - **The printed adapter: no instance** (*Lean* `printed_adapter_fails`).
   - The statement: `addStar (OΩ i ℓ) φ ≠ OΩ i ℓ′` for every star `φ` and `ℓ ≠ ℓ′`.
   - The member `[+ℓ(X)] + φ` keeps a ray at `ℓ`.
@@ -440,8 +448,11 @@ Further assumptions, outside that list:
 
 **The universe that supports (V0)'s soundness results** is `𝒰ᵒ`, with each formula's orthogonal
 taken at its own leaf sites, the linear base, and one class on ray-injective diagrams. The
-selection does not matter there (level 1). Against ES2022 it is a **strictly restricted model** of
-Defs 5.15–5.18 and Def 6.2, under four named hypotheses:
+selection does not matter there (level 1). Against ES2022, (V0) is a **localised, restricted
+reconstruction** of the multiplicative connective formulas of Defs 5.15–5.18 and Def 6.2, using
+relative orthogonality and a modified basis and execution domain. It is not the source's closure
+cut down to a smaller universe: a relative orthogonal also asks the union to stay in the linear
+base, and `onegU_of_oneg` gives one inclusion only. Four named hypotheses:
 
 | | Hypothesis | Support |
 | --- | --- | --- |
@@ -488,7 +499,8 @@ Defs 5.15–5.18 and Def 6.2, under four named hypotheses:
   adapter (*Probe-prev*). It does not satisfy the printed adapter (*Lean*).
 - **Q4.** [98] is accessible. Its conducts have carriers, orthogonals are taken on the same carrier,
   and ⊗ and ⅋ need disjoint carriers.
-  - So the source's pointer licenses relative orthogonals and (V0)'s local par.
+  - So the source's pointer licenses relative orthogonals and (V0)'s local par, as a precedent for
+    the architecture, not a correspondence of models.
   - ES2022 does not print this: it takes orthogonals over all constellations, and its Def 5.14
     replaces carrier disjointness by an interaction condition that does not pass to orthogonals.
 - **Outcome (level 3): conditional**, on H1–H4: H1 and H2 are supported by [98], H3 and H4 are
@@ -509,7 +521,10 @@ Defs 5.15–5.18 and Def 6.2, under four named hypotheses:
 - **The members of `ΩU`**, for (R2) with two positive atoms: a characterisation of the unrestricted
   biorthogonal.
 - **Associativity of the one-class ⅋**, for Def 6.2's iterated sequent par with three or more
-  conclusions.
+  conclusions. Until it is settled, (V0)'s soundness is soundness for `osequent`, the n-ary
+  `(T₁ ⊙ ⋯ ⊙ Tₙ)^⊥`, and for the iterated ⅋ only with two conclusions. For three it reduces to
+  inner closure, `(T₁ ⊙ X^⊥⊥)^⊥ = (T₁ ⊙ X)^⊥` with `X` the other conclusions' tests, whose
+  standard proof curries a test through partial execution (*by hand*).
 
 ## Deviations from the brief
 
