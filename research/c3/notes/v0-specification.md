@@ -6,7 +6,7 @@ review of it: (V0) is retained as the chosen localised model, and is not to be f
 equivalence with ES2022's unrestricted semantics. This note fixes the model's foundational choices
 before more work builds on them. It promotes nothing; the definitions stay in the probes. (V0) is
 experimental; (c), with syntactic typing under `JoinsDual`, stays the established reconstruction on
-`main`.*
+`main`. Posted on #58 as issuecomment-7096105061.*
 
 ## The model
 

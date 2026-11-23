@@ -59,4 +59,5 @@ The scope of every result is stated in its note: (V0) is an experimental reconst
 objective-instance universe, with each formula's orthogonal at its own sites, not ES2022's universe
 of all constellations. On that universe the site-only and all-colour selections agree
 (`c3-v0-colour-selection.md`). The established reconstruction on `main` reads atom typing
-syntactically (`JoinsDual`).
+syntactically (`JoinsDual`). The model itself is specified in
+`notes/v0-specification.md` (#58 issuecomment-7096105061).
