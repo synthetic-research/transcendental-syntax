@@ -81,7 +81,9 @@ sequent address `w`: `Xᵢ` gives `Ω i w`, `Xᵢ^⊥` its negation (`IndexedBeh
 `A ⊗ B`, `A ⅋ B` the bundled indexed tensor and par (#299) of `A` at `w·l` and `B` at `w·r`
 (`child`). Def 6.2's `l · t` is read as the route `π ++ [l]`, as `SequentTests` does. The sites
 of the interpretation at `w` are address sites below `w` (`Below`, `LocatedBasis.interp_below`),
-so the operands' sites are apart (`apart_children`). The interpretation is De Morgan
+so the operands' sites are apart (`apart_children`). A relocation that moves the subtree below
+`w` onto the one below `w'`, route by route, is `SiteRelocation.MovesBelow`. The interpretation
+is De Morgan
 (`LocatedBasis.interp_dual`): `⟦A^⊥⟧ = ⟦A⟧^⊥` at every address, for any base, by #299's
 involution, De Morgan and duality; in this reading `Xᵢ` and `Xᵢ^⊥` at one address read one basis
 behaviour, whereas the printed `Ω(C, i, t)` would read `C` and `C^⊥` as different arguments.
@@ -276,6 +278,28 @@ theorem apart_children (w : SequentVertex) : Apart (Below (child w .left)) (Belo
 theorem index_of_below {w : SequentVertex} {ℓ : StableSite} (h : Below w ℓ) : ℓ.index = w.1 := by
   obtain ⟨ρ, rfl⟩ := h
   rfl
+
+/-! ## Relocations that move an address subtree -/
+
+namespace SiteRelocation
+
+/-- **`σ` moves the subtree below `w` onto the one below `w'`**: each address `w·π` goes to
+`w'·π`. -/
+def MovesBelow (σ : SiteRelocation) (w w' : SequentVertex) : Prop :=
+  ∀ π : List Branch, σ.map (.address (w.1, w.2 ++ π)) = .address (w'.1, w'.2 ++ π)
+
+variable {σ : SiteRelocation} {w w' : SequentVertex}
+
+theorem MovesBelow.root (h : σ.MovesBelow w w') : σ.map (.address w) = .address w' := by
+  simpa using h []
+
+theorem MovesBelow.child (h : σ.MovesBelow w w') (b : Branch) :
+    σ.MovesBelow (MLL.child w b) (MLL.child w' b) := fun π => by
+  show σ.map (.address (w.1, (w.2 ++ [b]) ++ π)) = .address (w'.1, (w'.2 ++ [b]) ++ π)
+  rw [List.append_assoc, List.append_assoc]
+  exact h (b :: π)
+
+end SiteRelocation
 
 /-! ## Congruence of the bundled connectives -/
 

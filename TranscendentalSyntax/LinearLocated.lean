@@ -18,8 +18,9 @@ the rays. That comparison is motivation, not a theorem.
   monovalence, which is phrased by ambivalence in the ray-linking graph, and than thesis §62.9's
   determinism: a reading of them on ray occurrences, not those definitions. #202's unique partners give it
   (`RawConstellation.UniquePartners.atMostOnePartner`). It does not depend on the presentation
-  (`RawConstellation.AtMostOnePartner.of_presentationEquiv`), and unions with no link across keep it
-  (`RawConstellation.AtMostOnePartner.disjointUnion`).
+  (`RawConstellation.AtMostOnePartner.of_presentationEquiv`), nor on the selection among those giving
+  the same links (`RawConstellation.AtMostOnePartner.of_sameLinks`), and unions with no link across
+  keep it (`RawConstellation.AtMostOnePartner.disjointUnion`).
 - **From at most one partner to unique partners.** Colour-erasing the rays with no partner
   (`RawConstellation.eraseUnlinked`) changes no link, as such a ray could not be linked
   (`RawConstellation.linkCorrespondence_eraseUnlinked`, a link-for-link correspondence of #205), and
@@ -30,7 +31,9 @@ the rays. That comparison is motivation, not a theorem.
   (`RawConstellation.AtMostOnePartner.finiteClasses_iff_dependencyAcyclic`).
 - **The universes.** The linear constellations (`LinearConstellations`) have finite support, at most
   one partner for each ray and finitely many classes (thesis §69.4's reading of `|Ex| < ∞`). They
-  are a base for #290's universes (`baseUniverse_linearConstellations`), so the members located at
+  are a base for #290's universes (`baseUniverse_linearConstellations`), and two selections giving
+  a constellation the same links make it linear together (`linearConstellations_of_sameLinks`).
+  So the members located at
   `L`, `𝒰_L` (`Locations.LinearAt`), are the pole of `O_L` (`Locations.OrthogonalLinearAt`,
   `Locations.isPole_linearAt`), and #287's and #288's results hold relative to them. On members,
   `O_L X Y` says that `X ⊎ Y` is located, is linear and has finitely many classes
@@ -138,6 +141,11 @@ theorem RawConstellation.AtMostOnePartner.of_presentationEquiv (e : Φ.Presentat
   obtain ⟨h₁, h₂⟩ := h _ _ _ (dual s hs) (dual s' hs')
   have hj : j = j' := (e.symm.rayEnd_index_eq_iff ⟨j, s⟩ ⟨j', s'⟩).mp h₁
   exact ⟨hj, (e.symm.rayEnd_position_eq_iff ⟨j, s⟩ ⟨j', s'⟩ hj).mp h₂⟩
+
+/-- **Nor on the selection, among those giving the same links.** -/
+theorem RawConstellation.AtMostOnePartner.of_sameLinks {S' : Bool → Nat → Prop}
+    (h : Φ.SameLinks S S') (hs : Φ.AtMostOnePartner S) : Φ.AtMostOnePartner S' :=
+  fun r s s' hd hd' => hs r s s' ((h r s).mpr hd) ((h r s').mpr hd')
 
 /-- **The empty constellation has at most one partner**: it has no ray. -/
 theorem RawConstellation.atMostOnePartner_empty :
@@ -428,6 +436,13 @@ theorem baseUniverse_linearConstellations (S : Bool → Nat → Prop) :
     have ⟨⟨_, hN'⟩, hone', hf'⟩ := hY
     ⟨⟨_, hN.disjointUnion hN'⟩, hone.disjointUnion h hone',
       normalisingClasses_disjointUnion h hf hf'⟩
+
+/-- **Linear for every selection with the same links**: the support does not depend on the
+selection, and the partners and the classes correspond. -/
+theorem linearConstellations_of_sameLinks {S S' : Bool → Nat → Prop} (h : Φ.SameLinks S S')
+    (hs : LinearConstellations S Φ) : LinearConstellations S' Φ :=
+  have ⟨hN, hone, hf⟩ := hs
+  ⟨hN, hone.of_sameLinks h, hf.of_sameLinks h⟩
 
 end Base
 

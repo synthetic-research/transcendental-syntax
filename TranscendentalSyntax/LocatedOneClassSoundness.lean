@@ -357,6 +357,34 @@ theorem formulaSites_apart (a b : Formula) (w : SequentVertex) :
     Apart (formulaSites a (child w .left)) (formulaSites b (child w .right)) :=
   fun ℓ h₁ h₂ => apart_children w ℓ (formulaSites_below a _ h₁) (formulaSites_below b _ h₂)
 
+/-- **A formula and its dual have the same sites.** -/
+theorem formulaSites_dual : ∀ (C : Formula) (w : SequentVertex),
+    formulaSites C.dual w = formulaSites C w
+  | .atom _, _ => rfl
+  | .negAtom _, _ => rfl
+  | .tensor a b, w => by
+      show sitesUnion _ _ = sitesUnion _ _
+      rw [formulaSites_dual a, formulaSites_dual b]
+  | .par a b, w => by
+      show sitesUnion _ _ = sitesUnion _ _
+      rw [formulaSites_dual a, formulaSites_dual b]
+
+/-- **A relocation that moves the subtree below `w` onto the one below `w'` moves the sites of a
+formula at `w` onto its sites at `w'`.** -/
+theorem SiteRelocation.imageSites_formulaSites {ρ : SiteRelocation} :
+    ∀ (C : Formula) {w w' : SequentVertex}, ρ.MovesBelow w w' →
+      ρ.imageSites (formulaSites C w) = formulaSites C w'
+  | .atom _, _, _, h => imageSites_addressSite h.root
+  | .negAtom _, _, _, h => imageSites_addressSite h.root
+  | .tensor a b, _, _, h => by
+      show ρ.imageSites (sitesUnion _ _) = sitesUnion _ _
+      rw [ρ.imageSites_sitesUnion, imageSites_formulaSites a (h.child _),
+        imageSites_formulaSites b (h.child _)]
+  | .par a b, _, _, h => by
+      show ρ.imageSites (sitesUnion _ _) = sitesUnion _ _
+      rw [ρ.imageSites_sitesUnion, imageSites_formulaSites a (h.child _),
+        imageSites_formulaSites b (h.child _)]
+
 namespace OneClassBasis
 
 variable (Ω : OneClassBasis)
