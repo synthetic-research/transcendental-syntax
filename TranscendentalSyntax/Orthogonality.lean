@@ -40,7 +40,9 @@ execution (#135), under `hMGU`, the union being #174's `⊎`.
   `orthogonalOneClasses_comm`): `Φ₁ ⊎ Φ₂` and `Φ₂ ⊎ Φ₁` are equivalent presentations
   (`RawConstellation.disjointUnion_comm`), with the same entries (#191) and
   corresponding classes (#166, `RawConstellation.FiniteClasses.of_presentationEquiv`,
-  `RawConstellation.SingleClass.of_presentationEquiv`).
+  `RawConstellation.SingleClass.of_presentationEquiv`). Two selections that give one
+  constellation the same links give it corresponding classes too
+  (`RawConstellation.FiniteClasses.of_sameLinks`, `RawConstellation.SingleClass.of_sameLinks`).
 - **The star of uncoloured rays.** `RawConstellation.roots` follows the text: the
   rays of the stars below a bound `N` in which no colour occurs at any depth
   (`Term.hasColour`), as ES2022 Def 2.2 and thesis §48 define uncoloured rays,
@@ -135,6 +137,23 @@ theorem RawConstellation.SingleClass.of_presentationEquiv {Φ Φ' : RawConstella
   let b := RayInjectiveCorrectSaturatedDiagram.transportBijection (A := A) e
   refine ⟨b.forward d, fun d' => ?_⟩
   rw [← b.rightInv d', hd (b.backward d')]
+
+/-- **Finitely many classes, for every selection with the same links**: the classes for the two
+selections correspond (`RayInjectiveCorrectSaturatedDiagram.reselectBijection`). -/
+theorem RawConstellation.FiniteClasses.of_sameLinks {Φ : RawConstellation σ}
+    {S S' : Bool → Nat → Prop} (h : Φ.SameLinks S S') (hs : Φ.FiniteClasses S) :
+    Φ.FiniteClasses S' := by
+  obtain ⟨L, hL⟩ := hs
+  let e := RayInjectiveCorrectSaturatedDiagram.reselectBijection h
+  exact ⟨L.map e.forward, fun d => by rw [← e.rightInv d]; exact List.mem_map_of_mem (hL _)⟩
+
+/-- **Exactly one class, for every selection with the same links.** -/
+theorem RawConstellation.SingleClass.of_sameLinks {Φ : RawConstellation σ}
+    {S S' : Bool → Nat → Prop} (h : Φ.SameLinks S S') (hs : Φ.SingleClass S) :
+    Φ.SingleClass S' := by
+  obtain ⟨d, hd⟩ := hs
+  let e := RayInjectiveCorrectSaturatedDiagram.reselectBijection h
+  exact ⟨e.forward d, fun d' => by rw [← e.rightInv d', hd (e.backward d')]⟩
 
 /-! ## The star of uncoloured rays -/
 

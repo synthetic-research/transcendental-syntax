@@ -44,10 +44,16 @@ path may still have no joint solution (*jointly inconsistent*).
   are components and one class is one component
   (`RawConstellation.AtMostOnePartner.classes_components_of_linksSolvedBySubstitutions`,
   `RawConstellation.AtMostOnePartner.singleClass_iff_of_linksSolvedBySubstitutions`), a solved tree
-  is one class (`singleClass_of_solvedTreeBySubstitutions`), and one class has no cycle
-  (`RawConstellation.AtMostOnePartner.dependencyAcyclic_of_singleClass_of_linksSolvedBySubstitutions`).
-  All go through the `…_of_diagramsCorrect` forms. The negative lemma still asks for one variable
-  per ray: it reads a diagram's solution at the variable `0`.
+  is one class (`singleClass_of_solvedTreeBySubstitutions`), one class has no cycle
+  (`RawConstellation.AtMostOnePartner.dependencyAcyclic_of_singleClass_of_linksSolvedBySubstitutions`),
+  and with no cycle the classes are finitely many
+  (`RawConstellation.AtMostOnePartner.finiteClasses_of_linksSolvedBySubstitutions`). All go through
+  the `…_of_diagramsCorrect` forms. The negative lemma still asks for one variable per ray: it
+  reads a diagram's solution at the variable `0`.
+- **No link at all** (`RawConstellation.linearConstellations_of_noLink`,
+  `RawConstellation.singleClass_iff_of_noLink`): when no two rays are dual, a constellation of
+  bounded support is linear, and its classes are its stars, so it has exactly one class exactly
+  when it has exactly one star.
 - **Acyclicity from a rank** (`DependencyAcyclic.of_rank`): with at most one partner, a rank of
   the stars that every link changes by one, with the links of each star towards lower ranks
   leaving from one position (one parent position), rules out cycles. Stars may branch towards
@@ -331,6 +337,66 @@ theorem RawConstellation.AtMostOnePartner.dependencyAcyclic_of_singleClass_of_li
     (hκ : Φ.LinksSolvedBySubstitutions B κ) (h : Φ.SingleClass B) : DependencyAcyclic Φ B :=
   hone.dependencyAcyclic_of_singleClass_of_diagramsCorrect hN
     (RawConstellation.LinksSolvedBySubstitutions.diagramsCorrect hκ.eraseUnlinked) h
+
+/-- **Finitely many classes, with one substitution per star**: under bounded support, at most one
+partner, no cycle, and a family of star substitutions solving the links, `Φ` has finitely many
+correct saturated classes, each the class of a star below the bound
+(`RawConstellation.AtMostOnePartner.classes_components_of_linksSolvedBySubstitutions`). -/
+theorem RawConstellation.AtMostOnePartner.finiteClasses_of_linksSolvedBySubstitutions
+    (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B) {κ : Nat → Nat → Term σ}
+    (hκ : Φ.LinksSolvedBySubstitutions B κ) (hacyc : DependencyAcyclic Φ B) :
+    Φ.FiniteClasses B := by
+  obtain ⟨f, hsurj, -⟩ := hone.classes_components_of_linksSolvedBySubstitutions hN hκ hacyc
+  classical
+  refine ⟨(List.range N).filterMap fun i => if hi : (Φ i).isSome then some (f ⟨i, hi⟩) else none,
+    fun d => ?_⟩
+  obtain ⟨o, rfl⟩ := hsurj d
+  rw [List.mem_filterMap]
+  exact ⟨o.val, List.mem_range.mpr (hN o.val o.property), by simp [o.property]⟩
+
+section NoLink
+
+variable (hnd : ∀ (a b : Nat × Nat) (x y : Term σ), Φ.rayRef a.1 a.2 = some x →
+  Φ.rayRef b.1 b.2 = some y → ¬ Dual B x y)
+include hnd
+
+private theorem not_dual_of_noLink {i j : Nat} (r : IndexedRay Φ i) (s : IndexedRay Φ j) :
+    ¬ Dual B r.value s.value :=
+  hnd (_, r.index.val) (_, s.index.val) _ _ r.rayRef_eq s.rayRef_eq
+
+private theorem dependencyAcyclic_of_noLink : DependencyAcyclic Φ B := fun d _ _ _ => by
+  obtain ⟨x, y, hx, hy, hd⟩ := d.linkedRefs
+  exact hnd _ _ _ _ hx hy hd
+
+/-- **With no link, a constellation of bounded support is linear**: no ray has a partner, and the
+substitution of each variable by itself solves the absent links, so its classes are finitely many
+(`RawConstellation.AtMostOnePartner.finiteClasses_of_linksSolvedBySubstitutions`). -/
+theorem RawConstellation.linearConstellations_of_noLink (hN : Φ.SupportBelow N) :
+    LinearConstellations B Φ := by
+  have hone : Φ.AtMostOnePartner B := fun r s _ hd _ => absurd hd (not_dual_of_noLink hnd r s)
+  have hκ : Φ.LinksSolvedBySubstitutions B fun _ => Term.var :=
+    fun r s hd => absurd hd (not_dual_of_noLink hnd r s)
+  exact ⟨⟨N, hN⟩, hone,
+    hone.finiteClasses_of_linksSolvedBySubstitutions hN hκ (dependencyAcyclic_of_noLink hnd)⟩
+
+/-- **With no link, the classes are the stars**: a constellation of bounded support with no two
+rays dual has exactly one correct saturated class exactly when it has exactly one star
+(`RawConstellation.AtMostOnePartner.singleClass_iff_of_linksSolvedBySubstitutions`, where no star
+reaches another). -/
+theorem RawConstellation.singleClass_iff_of_noLink (hN : Φ.SupportBelow N) :
+    Φ.SingleClass B ↔ Nonempty Φ.Occurrence ∧ ∀ o o' : Φ.Occurrence, o.val = o'.val := by
+  have hone : Φ.AtMostOnePartner B := fun r s _ hd _ => absurd hd (not_dual_of_noLink hnd r s)
+  have hκ : Φ.LinksSolvedBySubstitutions B fun _ => Term.var :=
+    fun r s hd => absurd hd (not_dual_of_noLink hnd r s)
+  rw [hone.singleClass_iff_of_linksSolvedBySubstitutions hN hκ (dependencyAcyclic_of_noLink hnd)]
+  have hr : ∀ {o o' : Nat}, Φ.LinkReach B o o' → o = o' := fun h => by
+    induction h with
+    | refl => rfl
+    | tail _ hl _ => obtain ⟨r, s, hd⟩ := hl; exact absurd hd (not_dual_of_noLink hnd r s)
+  exact ⟨fun ⟨hne, h⟩ => ⟨hne, fun o o' => hr (h o o')⟩,
+    fun ⟨hne, h⟩ => ⟨hne, fun o o' => by rw [h o o']; exact .refl⟩⟩
+
+end NoLink
 
 end Components
 

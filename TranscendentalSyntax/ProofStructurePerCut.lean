@@ -104,6 +104,17 @@ def selectPerCut : Bool → Nat → Prop := fun _ f => f = Colour.c.symbol ∨ �
 
 /-! ## Links between unary coloured rays -/
 
+/-- **A unary coloured ray with a plain argument has a colour of `A`** exactly when its own
+colour, with its sign, is in `A`: the argument has no colour. -/
+theorem hasSelectedColour_colouredBy_iff {A : Bool → Nat → Prop} {f : Nat}
+    {hf : signature.colourable f} {b : Bool} {t : Term signature} (ht : PlainTerm t) :
+    HasSelectedColour A (colouredBy f hf b t) ↔ A b f := by
+  constructor
+  · rintro (h | ⟨_, h⟩)
+    · exact h
+    · exact absurd h (PlainTerm.not_hasSelectedColour ht)
+  · exact Or.inl
+
 /-- **Two unary coloured rays with plain arguments are linked** exactly when both colours
 are selected, with opposite signs and one colour, and the arguments unify once the two
 rays' variables are renamed apart. -/
@@ -114,15 +125,7 @@ theorem dual_colouredBy_iff {A : Bool → Nat → Prop} {f g : Nat} {hf : signat
       A b f ∧ A b' g ∧ b = !b' ∧ f = g ∧ ∃ θ : Nat → Term signature,
         Term.subst θ (Term.rename (fun x => 2 * x) u) =
           Term.subst θ (Term.opposite (Term.rename (fun x => 2 * x + 1) u')) := by
-  have hsel : ∀ {c : Bool} {k : Nat} {hk : signature.colourable k} {v : Term signature},
-      PlainTerm v → (HasSelectedColour A (colouredBy k hk c v) ↔ A c k) := by
-    intro c k hk v hv
-    constructor
-    · rintro (h | ⟨_, h⟩)
-      · exact h
-      · exact absurd h (PlainTerm.not_hasSelectedColour hv)
-    · exact Or.inl
-  rw [Dual, hsel hu, hsel hu']
+  rw [Dual, hasSelectedColour_colouredBy_iff hu, hasSelectedColour_colouredBy_iff hu']
   constructor
   · rintro ⟨hA, hA', θ, hθ⟩
     change Term.app (.colour b f hf) (fun _ => Term.subst θ (Term.rename (fun x => 2 * x) u)) =

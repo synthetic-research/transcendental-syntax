@@ -784,6 +784,10 @@ def imageSites (L : StableSite → Prop) : StableSite → Prop :=
 
 variable {ρ} {L : StableSite → Prop} {Z : RawConstellation signature}
 
+/-- **The image of one site** is its image. -/
+theorem imageSites_singleton (ℓ : StableSite) : ρ.imageSites (· = ℓ) = (· = ρ.map ℓ) :=
+  funext fun _ => propext ⟨fun ⟨_, h, e⟩ => h ▸ e.symm, fun h => ⟨ℓ, rfl, h.symm⟩⟩
+
 /-- **A site-prefixed constellation is located at `L` exactly when its relocation is located at
 the image of `L`**: a coloured ray at the image of a site has the image's colour, and the
 renaming of colours is injective. -/

@@ -477,18 +477,9 @@ theorem flipAt_locatedTest_mem (hA : Ω.AtomicTests) (ϕ : Switching) {M : Stabl
 
 end OneClassBasis
 
-/-! ## De Morgan, and properness -/
+/-! ## De Morgan, and properness
 
-theorem formulaSites_dual : ∀ (C : Formula) (w : SequentVertex),
-    formulaSites C.dual w = formulaSites C w
-  | .atom _, _ => rfl
-  | .negAtom _, _ => rfl
-  | .tensor a b, w => by
-      show sitesUnion _ _ = sitesUnion _ _
-      rw [formulaSites_dual a, formulaSites_dual b]
-  | .par a b, w => by
-      show sitesUnion _ _ = sitesUnion _ _
-      rw [formulaSites_dual a, formulaSites_dual b]
+The sites of `C^⊥` are those of `C` (`formulaSites_dual`, in `LocatedOneClassSoundness`). -/
 
 namespace OneClassBasis
 

@@ -86,25 +86,13 @@ namespace TranscendentalSyntax.MLL
 
 open SourceStellar
 
-/-! ## Relocations that move an address subtree -/
+/-! ## Relocations that move an address subtree
+
+`SiteRelocation.MovesBelow`, with `.root` and `.child`, is in `LocatedBasis`. -/
 
 namespace SiteRelocation
 
-/-- **`σ` moves the subtree below `w` onto the one below `w'`**: each address `w·π` goes to
-`w'·π`. -/
-def MovesBelow (σ : SiteRelocation) (w w' : SequentVertex) : Prop :=
-  ∀ π : List Branch, σ.map (.address (w.1, w.2 ++ π)) = .address (w'.1, w'.2 ++ π)
-
 variable {σ : SiteRelocation} {w w' : SequentVertex}
-
-theorem MovesBelow.root (h : σ.MovesBelow w w') : σ.map (.address w) = .address w' := by
-  simpa using h []
-
-theorem MovesBelow.child (h : σ.MovesBelow w w') (b : Branch) :
-    σ.MovesBelow (MLL.child w b) (MLL.child w' b) := fun π => by
-  show σ.map (.address (w.1, (w.2 ++ [b]) ++ π)) = .address (w'.1, (w'.2 ++ [b]) ++ π)
-  rw [List.append_assoc, List.append_assoc]
-  exact h (b :: π)
 
 /-- **An index map moves every subtree at its index.** -/
 theorem reindex_movesBelow {f : Nat → Nat} (hf : ∀ {i j : Nat}, f i = f j → i = j)
