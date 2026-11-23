@@ -4,7 +4,7 @@
 `research/c3-v0-sequent-soundness`. A source-fidelity study, with Lean only where a small check
 decides a question: `Probe/V0ColourSelection.lean`, first committed at `7ccf32d`. The verdict is
 given at three levels, as asked: selector invariance inside `𝒰ᵒ`, behavioural extension to larger
-universes, and correspondence with the source. Not posted.*
+universes, and correspondence with the source. Posted on #58 as issuecomment-7095535266.*
 
 **Evidence labels.**
 - *Lean (name)*: a declaration of `Probe/V0ColourSelection.lean`, namespace `ProbeV0Colour`.
