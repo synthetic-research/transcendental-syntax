@@ -10,7 +10,8 @@ relative to the location of each formula. This module carries its rays, its univ
 location, its orthogonality and its negation, and the universe-level half of its independence
 from the selection of colours. `LocalisedStellar.Interpretation` builds the basis, the
 connectives and the sequents on them, `LocalisedStellar.Representation` fixes the vehicles of
-proof nets and relocates the model, and `LocalisedStellar.Examples` exercises the definitions.
+proof nets and relocates the model, `LocalisedStellar.Atoms` recovers atomic typing at the axiom,
+and `LocalisedStellar.Examples` and `LocalisedStellar.AtomsExamples` exercise them.
 
 **An experimental alternative.** The model is an experimental alternative in the blueprint's
 sense (role X): it introduces semantics that the sources do not define, under the hypotheses
@@ -352,7 +353,8 @@ theorem rayRef_oneRay_pair {c : Bool} {ℓ : StableSite} {s t : Term signature} 
   · obtain ⟨h0, rfl, rfl⟩ := oneRay_rayRef h
     exact .inr ⟨by omega, rfl, rfl⟩
 
-private theorem value_of_rayRef {P : RawConstellation signature} {i : Nat} (q : IndexedRay P i)
+/-- **A ray's value is read off at its reference.** -/
+theorem value_of_rayRef {P : RawConstellation signature} {i : Nat} (q : IndexedRay P i)
     {a : Nat × Nat} {x : Term signature} (hq : (i, q.index.val) = a)
     (ha : P.rayRef a.1 a.2 = some x) : q.value = x := by
   subst hq
