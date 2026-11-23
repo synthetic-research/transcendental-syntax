@@ -44,11 +44,14 @@ library.
 on the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as
 printed, and no equivalence with ES2022's semantics is claimed.
 
-**Not here.** Cut, and its use of the canonical orientation; the metatheory of the model, of which
-`LocalisedStellar.Atoms` carries the axiom's typing: `wire u v` realises the typed axiom and not a
-mistyped one. Statements of the research probes `Probe/V0Ident.lean` (sections A–C) and
-`Probe/V0CutProofNets.lean` (branch `research/c3-v0-completeness`, unchanged), under the names
-here.
+**Not here.** Cut, and its use of the canonical orientation: the execution theorems are the main
+library's `PolarisedCutExecution` (`cut_execution`, and `cut_execution_nets` on the canonically
+oriented linkings), `LocalisedStellar.Cut` carries the model's boundary of cut and the axiom–cut
+step as two wire fusions, and the semantic cut corollaries come with soundness, in a later PR. The
+rest of the metatheory of the model, of which `LocalisedStellar.Atoms` carries the axiom's typing:
+`wire u v` realises the typed axiom and not a mistyped one. Statements of the research probes
+`Probe/V0Ident.lean` (sections A–C) and `Probe/V0CutProofNets.lean` (branch
+`research/c3-v0-completeness`, unchanged), under the names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
