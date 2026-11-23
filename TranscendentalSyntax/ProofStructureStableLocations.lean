@@ -28,8 +28,10 @@ Def 5.4 names a sequent's vertices without any proof-structure. This module is a
   the variable. It depends on no structure. It is colour-separated
   (`stableLocations_colourSeparated`); the ray `±ℓ(X)` (`stableRay`) is at `ℓ` (`stableRay_at`),
   and two such rays are linked exactly when at one site with opposite signs
-  (`dual_stableRay_iff`). The site is carried by the colour, the argument being the variable
-  alone; Def 4.9 carries the address in the argument `p_c(π·X)` under the one colour `t`.
+  (`dual_stableRay_iff`); for the site colours, two unary coloured rays of one sign with plain
+  arguments are never linked (`not_dual_colouredBy_same_sign`). The site is carried by the colour,
+  the argument being the variable alone; Def 4.9 carries the address in the argument `p_c(π·X)`
+  under the one colour `t`.
 - **The stable test and vehicle** (`ProofStructure.stableTest?`, `ProofStructure.stableVehicle?`):
   the stars of `test?` and `testVehicle?`, in the same order, with `±t.p_c(π·X)`
   becoming `±ℓ(X)` at the atom's address site, `±c.p_w(g·X)` becoming `±ℓ_w(X)` at `w`'s site, and
@@ -418,6 +420,16 @@ theorem dual_stableRay_iff {A : Bool → Nat → Prop} {b b' : Bool} {ℓ ℓ' :
   · rintro ⟨h₁, h₂, hb, rfl⟩
     exact ⟨h₁, h₂, hb, rfl, fun _ => X, rfl⟩
 
+/-- **Two unary coloured rays of one sign, with plain arguments, are never dual** for the site
+colours: a link joins opposite signs. -/
+theorem not_dual_colouredBy_same_sign {f g : Nat} {hf : signature.colourable f}
+    {hg : signature.colourable g} {b : Bool} {u u' : Term signature} (hu : PlainTerm u)
+    (hu' : PlainTerm u') :
+    ¬ Dual selectStable (colouredBy f hf b u) (colouredBy g hg b u') := by
+  rw [dual_colouredBy_iff hu hu']
+  rintro ⟨-, -, h, -⟩
+  cases b <;> simp at h
+
 /-- **A one-variable plain term unifies with a renamed copy of itself.** -/
 theorem unify_self {u : Term signature} (hu : PlainTerm u) (honly : OnlyX u) :
     ∃ θ : Nat → Term signature, Term.subst θ (Term.rename (fun x => 2 * x) u) =
@@ -485,6 +497,14 @@ theorem hasVar_underlying_colouredBy {f : Nat} {hf : signature.colourable f} {b 
   show 0 < signature.arity f
   rw [arity_of_colourable hf]
   exact Nat.one_pos
+
+/-- **A plain symbol of positive arity, applied to one argument in every place, determines it**:
+the colour-erased form of a unary coloured ray determines the ray's argument. -/
+theorem app_plain_const_inj {c : Nat} {a b : Term signature} (hc : 0 < signature.arity c)
+    (h : (Term.app (.plain c) (fun _ => a) : Term signature) = .app (.plain c) (fun _ => b)) :
+    a = b := by
+  injection h with _ h2
+  exact congrFun h2 ⟨0, hc⟩
 
 theorem hasVar_gX : gX.HasVar 0 := ⟨⟨1, by decide⟩, rfl⟩
 
