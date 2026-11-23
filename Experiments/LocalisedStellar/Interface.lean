@@ -35,13 +35,14 @@ not ES2022 as printed; (c) stays the established reconstruction in the main libr
   members `[±ℓ(w)]`, with the generic `[±ℓ(X)]` (`Interface.atom`, `interface_atom`,
   `interface_negAtom`), and the `⊗` step (`Interface.tensor`) gives `A ⊗ B` at disjoint sites an
   interface whose witnesses are the unions of witnesses (`TensorWitness`).
-- Star fusion, for the `⅋` step: `fusedUnion X a Y b` is `X ⊎ Y` with `X`'s star `a` and `Y`'s
-  star `b` made one (`fuseStars`), their variables renamed apart (`x ↦ 2x`, `x ↦ 2x + 1`). No ray
-  is removed and no unifier applied: this is not the thesis's fusion of two stars along a link
-  (§49.30). Its rays and stars, the fusions of vehicle sides, generic sides, twins and payload
-  changes, its membership of `𝒰ᵒ` (`universe_fusedUnion`), and the links of its frame with a test
-  side split by sites (`Split`): left and right fused links (`FusedLinkLeft`, `FusedLinkRight`,
-  `fusedLink_of_linkedRefs`).
+- The join of two stars, for the `⅋` step: one star with the rays of both, their variables
+  renamed apart (`joinStars`: `x ↦ 2x` on the left, `x ↦ 2x + 1` on the right). It is not a
+  fusion in the thesis's sense (§49.30), which acts along a link and applies its unifier: here no
+  ray is removed and no unifier applied. `joinedUnion X a Y b` is `X ⊎ Y` with `X`'s star `a` and
+  `Y`'s star `b` joined. Its rays and stars, the joins of vehicle sides, generic sides, twins and
+  payload changes, its membership of `𝒰ᵒ` (`universe_joinedUnion`), and the links of its frame
+  with a test side split by sites (`Split`): left and right joined links (`JoinedLinkLeft`,
+  `JoinedLinkRight`, `joinedLink_of_linkedRefs`).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 1 [H3]: correct saturated classes of the library's ray-injective execution, read through
@@ -59,10 +60,10 @@ not ES2022 as printed; (c) stays the established reconstruction in the main libr
 Items 3, 9 and 10 (the selection, the sequents and the vehicles) are not used here.
 
 **Changes from the research proofs.** The statements are those of the probe, under new names,
-with one change of form. The renaming of variables in a fusion is the library's structural
+with one change of form. The renaming of variables in a join is the library's structural
 `Term.rename`, not the probe's `ren f t := Term.subst (fun x => .var (f x)) t`. The two agree on
-every term (`Term.rename_eq_subst`), so the fusion's definitions (`fuseStars`, and through it
-`fuseOption` and `fusedUnion`; `leftPayload`, `FusedLinkLeft` and `FusedLinkRight`) and the
+every term (`Term.rename_eq_subst`), so the join's definitions (`joinStars`, and through it
+`joinOption` and `joinedUnion`; `leftPayload`, `JoinedLinkLeft` and `JoinedLinkRight`) and the
 statements that mention them change form, not content. The probe's `subst_ren` and `ren_plain`
 are the library's `Term.subst_rename` (its arguments in another order) and `PlainTerm.rename`, and
 its `ren_ray` and `ren_odd_var` stay, as `rename_siteRay` and `rename_oddVar_var`, true by
@@ -72,7 +73,7 @@ definition. The other changes are in proofs only:
   `disjointUnion_odd`, `ProofStructure.rayRef_even`, `rayRef_odd`);
 - the probe's union of two vehicle sides in the universe at apart sites (`OU_union`) is #367's
   `Universe.union`, which needs no vehicle-side hypothesis, and is not repeated here;
-- a fusion lies in the universe (`universe_fusedUnion`) as a vehicle side of bounded support
+- a joined union lies in the universe (`universe_joinedUnion`) as a vehicle side of bounded support
   (`VehicleSide.universe`), instead of repeating that argument;
 - the bridge's one class on a solved tree, and its finiteness of classes, come from the library
   (`singleClass_of_solvedTreeBySubstitutions`, `RawConstellation.SingleClass.finiteClasses`).
@@ -602,39 +603,40 @@ theorem Interface.tensor (hA : Interface MA SA σ WA) (hB : Interface MB SB σ W
 
 end TensorStep
 
-/-! ## Fusing a star of one side with a star of the other
+/-! ## Joining a star of one side with a star of the other
 
-The fusion here juxtaposes two stars into one, their variables renamed apart (`x ↦ 2x` on the
-left, `x ↦ 2x + 1` on the right), with no ray removed and no unifier applied: it is not the
-fusion of two stars along a link (thesis §49.30, `DiagramOver.fusedStarRay`). -/
+The join of two stars is one star with the rays of both, their variables renamed apart (`x ↦ 2x`
+on the left, `x ↦ 2x + 1` on the right). -/
 
-section Fusion
+section Join
 
 /-- **Renaming the variables of a site ray renames its payload.** -/
 theorem rename_siteRay (f : Nat → Nat) (b : Bool) (ℓ : StableSite) (t : Term signature) :
     Term.rename f (siteRay b ℓ t) = siteRay b ℓ (Term.rename f t) := rfl
 
-/-- **`x ↦ 2x`**, the renaming of the variables of the left star of a fusion. -/
+/-- **`x ↦ 2x`**, the renaming of the variables of the left star of a join. -/
 abbrev evenVar : Nat → Nat := fun x => 2 * x
 
-/-- **`x ↦ 2x + 1`**, the renaming of the variables of the right star of a fusion. -/
+/-- **`x ↦ 2x + 1`**, the renaming of the variables of the right star of a join. -/
 abbrev oddVar : Nat → Nat := fun x => 2 * x + 1
 
-/-- **The fused star**: `s₁`'s rays (variables renamed `x ↦ 2x`), then `s₂`'s (`x ↦ 2x+1`). -/
-def fuseStars (s₁ s₂ : RawStar signature) : RawStar signature :=
+/-- **The join of two stars**: `s₁`'s rays (variables renamed `x ↦ 2x`), then `s₂`'s
+(`x ↦ 2x+1`). -/
+def joinStars (s₁ s₂ : RawStar signature) : RawStar signature :=
   ⟨s₁.1 + s₂.1, fun i => if h : i.val < s₁.1 then Term.rename evenVar (s₁.2 ⟨i.val, h⟩)
     else Term.rename oddVar (s₂.2 ⟨i.val - s₁.1, by omega⟩)⟩
 
-/-- **The fusion of two optional stars**: none unless both are present. -/
-def fuseOption : Option (RawStar signature) → Option (RawStar signature) →
+/-- **The join of two optional stars**: none unless both are present. -/
+def joinOption : Option (RawStar signature) → Option (RawStar signature) →
     Option (RawStar signature)
-  | some s₁, some s₂ => some (fuseStars s₁ s₂)
+  | some s₁, some s₂ => some (joinStars s₁ s₂)
   | _, _ => none
 
-/-- **`X ⊎ Y` with `X`'s star `a` and `Y`'s star `b` fused** (at `2a`; `2b+1` is left empty). -/
-def fusedUnion (X : RawConstellation signature) (a : Nat) (Y : RawConstellation signature)
+/-- **`X ⊎ Y` with `X`'s star `a` and `Y`'s star `b` joined** (at `2a`; `2b+1` is left
+empty). -/
+def joinedUnion (X : RawConstellation signature) (a : Nat) (Y : RawConstellation signature)
     (b : Nat) : RawConstellation signature := fun n =>
-  if n = 2 * a then fuseOption (X a) (Y b) else if n = 2 * b + 1 then none
+  if n = 2 * a then joinOption (X a) (Y b) else if n = 2 * b + 1 then none
   else (X.disjointUnion Y) n
 
 /-- **The number of rays of `X`'s star `a`.** -/
@@ -645,19 +647,19 @@ def starSize (X : RawConstellation signature) (a : Nat) : Nat :=
 
 variable {X Y : RawConstellation signature} {a b : Nat}
 
-theorem rayRef_fusedUnion_left {k p : Nat} (hk : k ≠ a) :
-    (fusedUnion X a Y b).rayRef (2 * k) p = X.rayRef k p := by
-  have e : fusedUnion X a Y b (2 * k) = X k := by
-    unfold fusedUnion
+theorem rayRef_joinedUnion_left {k p : Nat} (hk : k ≠ a) :
+    (joinedUnion X a Y b).rayRef (2 * k) p = X.rayRef k p := by
+  have e : joinedUnion X a Y b (2 * k) = X k := by
+    unfold joinedUnion
     simp only [show 2 * k ≠ 2 * a by omega, show 2 * k ≠ 2 * b + 1 by omega, ↓reduceIte]
     unfold RawConstellation.disjointUnion
     simp only [show 2 * k % 2 = 0 by omega, show 2 * k / 2 = k by omega, ↓reduceIte]
   unfold RawConstellation.rayRef; rw [e]
 
-theorem rayRef_fusedUnion_right {k p : Nat} (hk : k ≠ b) :
-    (fusedUnion X a Y b).rayRef (2 * k + 1) p = Y.rayRef k p := by
-  have e : fusedUnion X a Y b (2 * k + 1) = Y k := by
-    unfold fusedUnion
+theorem rayRef_joinedUnion_right {k p : Nat} (hk : k ≠ b) :
+    (joinedUnion X a Y b).rayRef (2 * k + 1) p = Y.rayRef k p := by
+  have e : joinedUnion X a Y b (2 * k + 1) = Y k := by
+    unfold joinedUnion
     simp only [show 2 * k + 1 ≠ 2 * a by omega, show 2 * k + 1 ≠ 2 * b + 1 by omega,
       ↓reduceIte]
     unfold RawConstellation.disjointUnion
@@ -665,17 +667,17 @@ theorem rayRef_fusedUnion_right {k p : Nat} (hk : k ≠ b) :
     rfl
   unfold RawConstellation.rayRef; rw [e]
 
-theorem rayRef_fusedUnion_fused_left {p : Nat} {x : Term signature} (hY : (Y b).isSome)
+theorem rayRef_joinedUnion_joined_left {p : Nat} {x : Term signature} (hY : (Y b).isSome)
     (h : X.rayRef a p = some x) :
-    (fusedUnion X a Y b).rayRef (2 * a) p = some (Term.rename evenVar x) := by
+    (joinedUnion X a Y b).rayRef (2 * a) p = some (Term.rename evenVar x) := by
   obtain ⟨s₂, hs₂⟩ := Option.isSome_iff_exists.mp hY
   unfold RawConstellation.rayRef at h ⊢
-  unfold fusedUnion
+  unfold joinedUnion
   simp only [↓reduceIte]
   split at h
   · rename_i s₁ hs₁
     rw [hs₁, hs₂]
-    simp only [fuseOption, fuseStars]
+    simp only [joinOption, joinStars]
     split at h
     · rename_i hp
       simp only [show p < s₁.1 + s₂.1 by omega, hp, ↓reduceDIte]
@@ -683,18 +685,18 @@ theorem rayRef_fusedUnion_fused_left {p : Nat} {x : Term signature} (hY : (Y b).
     · cases h
   · cases h
 
-theorem rayRef_fusedUnion_fused_right {q : Nat} {y : Term signature} (hX : (X a).isSome)
+theorem rayRef_joinedUnion_joined_right {q : Nat} {y : Term signature} (hX : (X a).isSome)
     (h : Y.rayRef b q = some y) :
-    (fusedUnion X a Y b).rayRef (2 * a) (starSize X a + q) = some (Term.rename oddVar y) := by
+    (joinedUnion X a Y b).rayRef (2 * a) (starSize X a + q) = some (Term.rename oddVar y) := by
   obtain ⟨s₁, hs₁⟩ := Option.isSome_iff_exists.mp hX
   unfold RawConstellation.rayRef at h ⊢
-  unfold fusedUnion starSize
+  unfold joinedUnion starSize
   simp only [↓reduceIte]
   rw [hs₁]
   split at h
   · rename_i s₂ hs₂
     rw [hs₂]
-    simp only [fuseOption, fuseStars]
+    simp only [joinOption, joinStars]
     split at h
     · rename_i hq
       simp only [show s₁.1 + q < s₁.1 + s₂.1 by omega, show ¬ (s₁.1 + q < s₁.1) by omega,
@@ -704,9 +706,9 @@ theorem rayRef_fusedUnion_fused_right {q : Nat} {y : Term signature} (hX : (X a)
     · cases h
   · cases h
 
-/-- **Every ray of the fusion comes from `X` or from `Y`.** -/
-theorem rayRef_fusedUnion {n p : Nat} {x : Term signature}
-    (h : (fusedUnion X a Y b).rayRef n p = some x) :
+/-- **Every ray of the joined union comes from `X` or from `Y`.** -/
+theorem rayRef_joinedUnion {n p : Nat} {x : Term signature}
+    (h : (joinedUnion X a Y b).rayRef n p = some x) :
     (∃ k x₀, X.rayRef k p = some x₀ ∧ n = 2 * k ∧
       x = (if k = a then Term.rename evenVar x₀ else x₀)) ∨
     (∃ k q y₀, Y.rayRef k q = some y₀ ∧
@@ -715,16 +717,16 @@ theorem rayRef_fusedUnion {n p : Nat} {x : Term signature}
   by_cases hn : n = 2 * a
   · subst hn
     unfold RawConstellation.rayRef at h
-    unfold fusedUnion at h
+    unfold joinedUnion at h
     simp only [↓reduceIte] at h
     cases hX : X a with
-    | none => rw [hX] at h; simp [fuseOption] at h
+    | none => rw [hX] at h; simp [joinOption] at h
     | some s₁ =>
       cases hY : Y b with
-      | none => rw [hX, hY] at h; simp [fuseOption] at h
+      | none => rw [hX, hY] at h; simp [joinOption] at h
       | some s₂ =>
         rw [hX, hY] at h
-        simp only [fuseOption, fuseStars] at h
+        simp only [joinOption, joinStars] at h
         split at h
         · rename_i hp
           cases h
@@ -740,14 +742,14 @@ theorem rayRef_fusedUnion {n p : Nat} {x : Term signature}
   · by_cases hb : n = 2 * b + 1
     · subst hb
       unfold RawConstellation.rayRef at h
-      unfold fusedUnion at h
+      unfold joinedUnion at h
       simp [show 2 * b + 1 ≠ 2 * a by omega] at h
     · rcases Nat.mod_two_eq_zero_or_one n with e | e
       · have hk : n / 2 ≠ a := by omega
-        rw [show n = 2 * (n / 2) by omega, rayRef_fusedUnion_left hk] at h
+        rw [show n = 2 * (n / 2) by omega, rayRef_joinedUnion_left hk] at h
         exact .inl ⟨n / 2, x, h, by omega, by simp [hk]⟩
       · have hk : n / 2 ≠ b := by omega
-        rw [show n = 2 * (n / 2) + 1 by omega, rayRef_fusedUnion_right hk] at h
+        rw [show n = 2 * (n / 2) + 1 by omega, rayRef_joinedUnion_right hk] at h
         exact .inr ⟨n / 2, p, x, h, .inr ⟨hk, by omega, rfl, rfl⟩⟩
 
 theorem lt_starSize_of_rayRef {p : Nat} {x : Term signature} (h : X.rayRef a p = some x) :
@@ -760,15 +762,15 @@ theorem lt_starSize_of_rayRef {p : Nat} {x : Term signature} (h : X.rayRef a p =
     · cases h
   · cases h
 
-theorem isSome_fusedUnion {n : Nat} (h : (fusedUnion X a Y b n).isSome) :
+theorem isSome_joinedUnion {n : Nat} (h : (joinedUnion X a Y b n).isSome) :
     (n = 2 * a ∧ (X a).isSome ∧ (Y b).isSome) ∨ (n % 2 = 0 ∧ n ≠ 2 * a ∧ (X (n / 2)).isSome) ∨
       (n % 2 = 1 ∧ n ≠ 2 * b + 1 ∧ (Y (n / 2)).isSome) := by
-  unfold fusedUnion at h
+  unfold joinedUnion at h
   by_cases hn : n = 2 * a
   · subst hn
     simp only [↓reduceIte] at h
     refine .inl ⟨rfl, ?_, ?_⟩ <;> cases hX : X a <;> cases hY : Y b <;>
-      simp_all [fuseOption]
+      simp_all [joinOption]
   · by_cases hb : n = 2 * b + 1
     · subst hb; simp [show 2 * b + 1 ≠ 2 * a by omega] at h
     · simp only [hn, hb, ↓reduceIte] at h
@@ -777,16 +779,16 @@ theorem isSome_fusedUnion {n : Nat} (h : (fusedUnion X a Y b n).isSome) :
       · simp only [e, ↓reduceIte] at h; exact .inr (.inl ⟨e, hn, h⟩)
       · simp only [e, ↓reduceIte] at h; exact .inr (.inr ⟨by omega, hb, h⟩)
 
-end Fusion
+end Join
 
-/-! ## Sides under fusion -/
+/-! ## Sides under joins -/
 
-section FusionSides
+section JoinSides
 
 variable {X Y X' Y' : RawConstellation signature} {a b : Nat} {SA SB : StableSite → Prop}
   {σ : StableSite → Bool}
 
-/-- **The payload map of an `X`-ray of the fusion**: renamed `x ↦ 2x` at the fused star `a`,
+/-- **The payload map of an `X`-ray of the joined union**: renamed `x ↦ 2x` at the joined star `a`,
 unchanged elsewhere. -/
 def leftPayload (a k : Nat) (t : Term signature) : Term signature :=
   if k = a then Term.rename evenVar t else t
@@ -808,16 +810,16 @@ theorem plainTerm_leftPayload (a k : Nat) {w : Term signature} (h : PlainTerm w)
   · exact PlainTerm.rename _ h
   · exact h
 
-/-- **The rays of a fusion of two vehicle sides**, by origin, as site rays. -/
-theorem rayRef_fusedUnion_siteRay (hX : VehicleSide X SA σ) (hY : VehicleSide Y SB σ)
-    {n p : Nat} {x : Term signature} (h : (fusedUnion X a Y b).rayRef n p = some x) :
+/-- **The rays of a joined union of two vehicle sides**, by origin, as site rays. -/
+theorem rayRef_joinedUnion_siteRay (hX : VehicleSide X SA σ) (hY : VehicleSide Y SB σ)
+    {n p : Nat} {x : Term signature} (h : (joinedUnion X a Y b).rayRef n p = some x) :
     (∃ k ℓ w, X.rayRef k p = some (siteRay (σ ℓ) ℓ w) ∧ n = 2 * k ∧
       x = siteRay (σ ℓ) ℓ (leftPayload a k w)) ∨
     (∃ k q ℓ w, Y.rayRef k q = some (siteRay (σ ℓ) ℓ w) ∧
       ((k = b ∧ n = 2 * a ∧ p = starSize X a + q ∧
           x = siteRay (σ ℓ) ℓ (Term.rename oddVar w)) ∨
         (k ≠ b ∧ n = 2 * k + 1 ∧ p = q ∧ x = siteRay (σ ℓ) ℓ w))) := by
-  rcases rayRef_fusedUnion h with ⟨k, x₀, h₀, hn, rfl⟩ | ⟨k, q, y₀, h₀, H⟩
+  rcases rayRef_joinedUnion h with ⟨k, x₀, h₀, hn, rfl⟩ | ⟨k, q, y₀, h₀, H⟩
   · obtain ⟨ℓ, w, -, -, rfl⟩ := hX.isSiteRay h₀
     exact .inl ⟨k, ℓ, w, h₀, hn, by rw [← leftPayload_siteRay]; rfl⟩
   · obtain ⟨ℓ, w, -, -, rfl⟩ := hY.isSiteRay h₀
@@ -825,27 +827,27 @@ theorem rayRef_fusedUnion_siteRay (hX : VehicleSide X SA σ) (hY : VehicleSide Y
     · exact .inr ⟨k, q, ℓ, w, h₀, .inl ⟨h1, h2, h3, rfl⟩⟩
     · exact .inr ⟨k, q, ℓ, w, h₀, .inr ⟨h1, h2, h3, rfl⟩⟩
 
-theorem rayRef_fusedUnion_leftPayload {k p : Nat} {x : Term signature} (hY : (Y b).isSome)
+theorem rayRef_joinedUnion_leftPayload {k p : Nat} {x : Term signature} (hY : (Y b).isSome)
     (h : X.rayRef k p = some x) :
-    (fusedUnion X a Y b).rayRef (2 * k) p = some (leftPayload a k x) := by
+    (joinedUnion X a Y b).rayRef (2 * k) p = some (leftPayload a k x) := by
   by_cases hk : k = a
-  · subst hk; rw [rayRef_fusedUnion_fused_left hY h]; simp [leftPayload]
-  · rw [rayRef_fusedUnion_left hk, h]; simp [leftPayload, hk]
+  · subst hk; rw [rayRef_joinedUnion_joined_left hY h]; simp [leftPayload]
+  · rw [rayRef_joinedUnion_left hk, h]; simp [leftPayload, hk]
 
-theorem vehicleSide_fusedUnion (hX : VehicleSide X SA σ) (hY : VehicleSide Y SB σ)
+theorem vehicleSide_joinedUnion (hX : VehicleSide X SA σ) (hY : VehicleSide Y SB σ)
     (hdis : ∀ ℓ, SA ℓ → SB ℓ → False) :
-    VehicleSide (fusedUnion X a Y b) (sitesUnion SA SB) σ := by
+    VehicleSide (joinedUnion X a Y b) (sitesUnion SA SB) σ := by
   refine ⟨fun {n p x} h => ?_, fun {ℓ n p n' p' w w'} h h' => ?_⟩
-  · rcases rayRef_fusedUnion_siteRay hX hY h with ⟨k, ℓ, w, h₀, -, rfl⟩ | ⟨k, q, ℓ, w, h₀, H⟩
+  · rcases rayRef_joinedUnion_siteRay hX hY h with ⟨k, ℓ, w, h₀, -, rfl⟩ | ⟨k, q, ℓ, w, h₀, H⟩
     · obtain ⟨hw, hℓ, -⟩ := hX.rayRef_siteRay h₀
       exact ⟨ℓ, _, .inl hℓ, plainTerm_leftPayload a k hw, rfl⟩
     · obtain ⟨hw, hℓ, -⟩ := hY.rayRef_siteRay h₀
       rcases H with ⟨-, -, -, rfl⟩ | ⟨-, -, -, rfl⟩
       · exact ⟨ℓ, _, .inr hℓ, PlainTerm.rename _ hw, rfl⟩
       · exact ⟨ℓ, _, .inr hℓ, hw, rfl⟩
-  · rcases rayRef_fusedUnion_siteRay hX hY h with ⟨k, ℓ₁, w₁, h₁, hn, e⟩ |
+  · rcases rayRef_joinedUnion_siteRay hX hY h with ⟨k, ℓ₁, w₁, h₁, hn, e⟩ |
         ⟨k, q, ℓ₁, w₁, h₁, H⟩ <;>
-      rcases rayRef_fusedUnion_siteRay hX hY h' with ⟨k', ℓ₂, w₂, h₂, hn', e'⟩ |
+      rcases rayRef_joinedUnion_siteRay hX hY h' with ⟨k', ℓ₂, w₂, h₂, hn', e'⟩ |
         ⟨k', q', ℓ₂, w₂, h₂, H'⟩
     · obtain ⟨-, rfl, -⟩ := siteRay_inj e
       obtain ⟨-, rfl, -⟩ := siteRay_inj e'
@@ -885,26 +887,26 @@ theorem exists_rayRef_of_lt_starSize {p : Nat} (h : p < starSize X a) :
   · rename_i s hs; rw [hs] at h; simp [h]
   · rename_i hs; rw [hs] at h; simp at h
 
-/-- **The fused star's rays, computed.** -/
-theorem rayRef_fusedUnion_fusedStar (hXa : (X a).isSome) (hYb : (Y b).isSome) (p : Nat) :
-    (fusedUnion X a Y b).rayRef (2 * a) p =
+/-- **The joined star's rays, computed.** -/
+theorem rayRef_joinedUnion_joinedStar (hXa : (X a).isSome) (hYb : (Y b).isSome) (p : Nat) :
+    (joinedUnion X a Y b).rayRef (2 * a) p =
       if p < starSize X a then (X.rayRef a p).map (Term.rename evenVar)
       else (Y.rayRef b (p - starSize X a)).map (Term.rename oddVar) := by
   split
   · rename_i hp
     obtain ⟨x, hx⟩ := exists_rayRef_of_lt_starSize hp
-    rw [hx, rayRef_fusedUnion_fused_left hYb hx]; rfl
+    rw [hx, rayRef_joinedUnion_joined_left hYb hx]; rfl
   · rename_i hp
     cases hy : Y.rayRef b (p - starSize X a) with
     | some y =>
-      have := rayRef_fusedUnion_fused_right (a := a) hXa hy
+      have := rayRef_joinedUnion_joined_right (a := a) hXa hy
       rw [show starSize X a + (p - starSize X a) = p by omega] at this
       rw [this]; rfl
     | none =>
-      cases hf : (fusedUnion X a Y b).rayRef (2 * a) p with
+      cases hf : (joinedUnion X a Y b).rayRef (2 * a) p with
       | none => rfl
       | some x =>
-        rcases rayRef_fusedUnion hf with ⟨k, x₀, h₀, hn, -⟩ | ⟨k, q, y₀, h₀, H⟩
+        rcases rayRef_joinedUnion hf with ⟨k, x₀, h₀, hn, -⟩ | ⟨k, q, y₀, h₀, H⟩
         · obtain rfl : k = a := by omega
           exact absurd (lt_starSize_of_rayRef h₀) hp
         · rcases H with ⟨rfl, -, hq, -⟩ | ⟨-, hn, -, -⟩
@@ -925,12 +927,12 @@ theorem Twin.starSize_eq (tw : Twin X X') (hX : VehicleSide X SA σ) (hX' : Vehi
     exact lt_starSize_of_rayRef hx'
   have := h1 (starSize X' a); have := h2 (starSize X a); omega
 
-theorem genericSide_fusedUnion (hX : GenericSide X SA σ) (hY : GenericSide Y SB σ)
+theorem genericSide_joinedUnion (hX : GenericSide X SA σ) (hY : GenericSide Y SB σ)
     (hdis : ∀ ℓ, SA ℓ → SB ℓ → False) (hXa : (X a).isSome) (hYb : (Y b).isSome) :
-    GenericSide (fusedUnion X a Y b) (sitesUnion SA SB) σ := by
-  have vF := vehicleSide_fusedUnion (a := a) (b := b) hX.vehicleSide hY.vehicleSide hdis
+    GenericSide (joinedUnion X a Y b) (sitesUnion SA SB) σ := by
+  have vF := vehicleSide_joinedUnion (a := a) (b := b) hX.vehicleSide hY.vehicleSide hdis
   refine ⟨vF, fun {n p x} h => ?_, fun {n p p' v ℓ ℓ'} h h' => ?_, fun ℓ hℓ => ?_⟩
-  · rcases rayRef_fusedUnion_siteRay hX.vehicleSide hY.vehicleSide h with
+  · rcases rayRef_joinedUnion_siteRay hX.vehicleSide hY.vehicleSide h with
       ⟨k, ℓ, w, h₀, -, rfl⟩ | ⟨k, q, ℓ, w, h₀, H⟩
     · obtain ⟨ℓ', v, e⟩ := hX.var h₀
       obtain ⟨-, -, rfl⟩ := siteRay_inj e
@@ -940,9 +942,9 @@ theorem genericSide_fusedUnion (hX : GenericSide X SA σ) (hY : GenericSide Y SB
       rcases H with ⟨-, -, -, rfl⟩ | ⟨-, -, -, rfl⟩
       · exact ⟨ℓ, 2 * v + 1, rfl⟩
       · exact ⟨ℓ, v, rfl⟩
-  · rcases rayRef_fusedUnion_siteRay hX.vehicleSide hY.vehicleSide h with
+  · rcases rayRef_joinedUnion_siteRay hX.vehicleSide hY.vehicleSide h with
         ⟨k, ℓ₁, w₁, h₁, hn, e⟩ | ⟨k, q, ℓ₁, w₁, h₁, H⟩ <;>
-      rcases rayRef_fusedUnion_siteRay hX.vehicleSide hY.vehicleSide h' with
+      rcases rayRef_joinedUnion_siteRay hX.vehicleSide hY.vehicleSide h' with
         ⟨k', ℓ₂, w₂, h₂, hn', e'⟩ | ⟨k', q', ℓ₂, w₂, h₂, H'⟩
     · obtain rfl : k' = k := by omega
       obtain ⟨-, rfl, ep⟩ := siteRay_inj e
@@ -1006,44 +1008,44 @@ theorem genericSide_fusedUnion (hX : GenericSide X SA σ) (hY : GenericSide Y SB
         omega
   · rcases hℓ with hℓ | hℓ
     · obtain ⟨k, p, v, h⟩ := hX.cover ℓ hℓ
-      have := rayRef_fusedUnion_leftPayload (a := a) hYb h
+      have := rayRef_joinedUnion_leftPayload (a := a) hYb h
       rw [leftPayload_siteRay] at this
       exact ⟨2 * k, p, if k = a then 2 * v else v, by rw [this]; unfold leftPayload; split <;> rfl⟩
     · obtain ⟨k, p, v, h⟩ := hY.cover ℓ hℓ
       by_cases hk : k = b
       · subst hk
-        exact ⟨2 * a, starSize X a + p, 2 * v + 1, rayRef_fusedUnion_fused_right hXa h⟩
-      · exact ⟨2 * k + 1, p, v, (rayRef_fusedUnion_right hk).trans h⟩
+        exact ⟨2 * a, starSize X a + p, 2 * v + 1, rayRef_joinedUnion_joined_right hXa h⟩
+      · exact ⟨2 * k + 1, p, v, (rayRef_joinedUnion_right hk).trans h⟩
 
-theorem rayRef_fusedUnion_eq (hXa : (X a).isSome) (hYb : (Y b).isSome) (n p : Nat) :
-    (fusedUnion X a Y b).rayRef n p =
+theorem rayRef_joinedUnion_eq (hXa : (X a).isSome) (hYb : (Y b).isSome) (n p : Nat) :
+    (joinedUnion X a Y b).rayRef n p =
       if n = 2 * a then (if p < starSize X a then (X.rayRef a p).map (Term.rename evenVar)
         else (Y.rayRef b (p - starSize X a)).map (Term.rename oddVar))
       else if n % 2 = 0 then X.rayRef (n / 2) p
       else if n = 2 * b + 1 then none else Y.rayRef (n / 2) p := by
   by_cases h1 : n = 2 * a
-  · subst h1; rw [rayRef_fusedUnion_fusedStar hXa hYb]; simp
+  · subst h1; rw [rayRef_joinedUnion_joinedStar hXa hYb]; simp
   · by_cases h2 : n % 2 = 0
-    · rw [show n = 2 * (n / 2) by omega, rayRef_fusedUnion_left (by omega)]
+    · rw [show n = 2 * (n / 2) by omega, rayRef_joinedUnion_left (by omega)]
       simp only [show ¬ (2 * (n / 2) = 2 * a) by omega, show 2 * (n / 2) % 2 = 0 by omega,
         show 2 * (n / 2) / 2 = n / 2 by omega, ↓reduceIte]
     · by_cases h3 : n = 2 * b + 1
       · subst h3
         simp only [show ¬ (2 * b + 1 = 2 * a) by omega, show ¬ ((2 * b + 1) % 2 = 0) by omega,
           ↓reduceIte]
-        unfold RawConstellation.rayRef fusedUnion
+        unfold RawConstellation.rayRef joinedUnion
         simp [show ¬ (2 * b + 1 = 2 * a) by omega]
-      · rw [show n = 2 * (n / 2) + 1 by omega, rayRef_fusedUnion_right (by omega)]
+      · rw [show n = 2 * (n / 2) + 1 by omega, rayRef_joinedUnion_right (by omega)]
         simp only [show ¬ (2 * (n / 2) + 1 = 2 * a) by omega,
           show ¬ ((2 * (n / 2) + 1) % 2 = 0) by omega,
           show ¬ (2 * (n / 2) + 1 = 2 * b + 1) by omega,
           show (2 * (n / 2) + 1) / 2 = n / 2 by omega, ↓reduceIte]
 
-theorem isSome_fusedUnion_iff (n : Nat) : ((fusedUnion X a Y b) n).isSome ↔
+theorem isSome_joinedUnion_iff (n : Nat) : ((joinedUnion X a Y b) n).isSome ↔
     (n = 2 * a ∧ (X a).isSome ∧ (Y b).isSome) ∨ (n % 2 = 0 ∧ n ≠ 2 * a ∧ (X (n / 2)).isSome) ∨
       (n % 2 = 1 ∧ n ≠ 2 * b + 1 ∧ (Y (n / 2)).isSome) := by
-  refine ⟨isSome_fusedUnion, fun h => ?_⟩
-  unfold fusedUnion
+  refine ⟨isSome_joinedUnion, fun h => ?_⟩
+  unfold joinedUnion
   rcases h with ⟨rfl, hX, hY⟩ | ⟨e, hn, h⟩ | ⟨e, hn, h⟩
   · simp only [↓reduceIte]
     obtain ⟨s₁, hs₁⟩ := Option.isSome_iff_exists.mp hX
@@ -1058,47 +1060,47 @@ theorem isSome_fusedUnion_iff (n : Nat) : ((fusedUnion X a Y b) n).isSome ↔
 theorem Twin.symm (h : Twin X X') : Twin X' X :=
   ⟨fun k => (h.occ k).symm, h.bwd, h.fwd⟩
 
-theorem twin_fusedUnion_fwd (tX : Twin X X') (tY : Twin Y Y') (vX : VehicleSide X SA σ)
+theorem twin_joinedUnion_fwd (tX : Twin X X') (tY : Twin Y Y') (vX : VehicleSide X SA σ)
     (vY : VehicleSide Y SB σ) (vX' : VehicleSide X' SA σ) (hX'a : (X' a).isSome)
     (hY'b : (Y' b).isSome) {n p : Nat} {c : Bool} {ℓ : StableSite} {w : Term signature}
-    (h : (fusedUnion X a Y b).rayRef n p = some (siteRay c ℓ w)) :
-    ∃ w', (fusedUnion X' a Y' b).rayRef n p = some (siteRay c ℓ w') := by
-  rcases rayRef_fusedUnion_siteRay vX vY h with ⟨k, ℓ₁, w₁, h₁, rfl, e⟩ | ⟨k, q, ℓ₁, w₁, h₁, H⟩
+    (h : (joinedUnion X a Y b).rayRef n p = some (siteRay c ℓ w)) :
+    ∃ w', (joinedUnion X' a Y' b).rayRef n p = some (siteRay c ℓ w') := by
+  rcases rayRef_joinedUnion_siteRay vX vY h with ⟨k, ℓ₁, w₁, h₁, rfl, e⟩ | ⟨k, q, ℓ₁, w₁, h₁, H⟩
   · obtain ⟨rfl, rfl, -⟩ := siteRay_inj e
     obtain ⟨w', h'⟩ := tX.fwd h₁
-    exact ⟨_, (rayRef_fusedUnion_leftPayload hY'b h').trans (by rw [leftPayload_siteRay])⟩
+    exact ⟨_, (rayRef_joinedUnion_leftPayload hY'b h').trans (by rw [leftPayload_siteRay])⟩
   · obtain ⟨w', h'⟩ := tY.fwd h₁
     rcases H with ⟨rfl, rfl, rfl, e⟩ | ⟨hk, rfl, rfl, e⟩
     · obtain ⟨rfl, rfl, -⟩ := siteRay_inj e
       rw [tX.starSize_eq vX vX']
-      exact ⟨_, rayRef_fusedUnion_fused_right hX'a h'⟩
+      exact ⟨_, rayRef_joinedUnion_joined_right hX'a h'⟩
     · obtain ⟨rfl, rfl, -⟩ := siteRay_inj e
-      exact ⟨_, (rayRef_fusedUnion_right hk).trans h'⟩
+      exact ⟨_, (rayRef_joinedUnion_right hk).trans h'⟩
 
-theorem twin_fusedUnion (tX : Twin X X') (tY : Twin Y Y') (vX : VehicleSide X SA σ)
+theorem twin_joinedUnion (tX : Twin X X') (tY : Twin Y Y') (vX : VehicleSide X SA σ)
     (vY : VehicleSide Y SB σ) (vX' : VehicleSide X' SA σ) (vY' : VehicleSide Y' SB σ)
     (hXa : (X a).isSome) (hYb : (Y b).isSome) :
-    Twin (fusedUnion X a Y b) (fusedUnion X' a Y' b) := by
+    Twin (joinedUnion X a Y b) (joinedUnion X' a Y' b) := by
   have hX'a := (tX.occ a).mp hXa
   have hY'b := (tY.occ b).mp hYb
-  refine ⟨fun n => ?_, fun h => twin_fusedUnion_fwd tX tY vX vY vX' hX'a hY'b h,
-    fun h => twin_fusedUnion_fwd tX.symm tY.symm vX' vY' vX hXa hYb h⟩
-  rw [isSome_fusedUnion_iff, isSome_fusedUnion_iff, tX.occ, tY.occ, tX.occ, tY.occ]
+  refine ⟨fun n => ?_, fun h => twin_joinedUnion_fwd tX tY vX vY vX' hX'a hY'b h,
+    fun h => twin_joinedUnion_fwd tX.symm tY.symm vX' vY' vX hXa hYb h⟩
+  rw [isSome_joinedUnion_iff, isSome_joinedUnion_iff, tX.occ, tY.occ, tX.occ, tY.occ]
 
-theorem payloadChange_fusedUnion_left {W₁ : RawConstellation signature} {k₀ p₀ : Nat}
+theorem payloadChange_joinedUnion_left {W₁ : RawConstellation signature} {k₀ p₀ : Nat}
     {ℓ : StableSite} {w : Term signature} (o : PayloadChange W₁ X σ k₀ p₀ ℓ w)
     (vW : VehicleSide W₁ SA σ) (vX : VehicleSide X SA σ) (hXa : (X a).isSome)
     (hYb : (Y b).isSome) :
-    PayloadChange (fusedUnion W₁ a Y b) (fusedUnion X a Y b) σ (2 * k₀) p₀ ℓ
+    PayloadChange (joinedUnion W₁ a Y b) (joinedUnion X a Y b) σ (2 * k₀) p₀ ℓ
       (leftPayload a k₀ w) := by
   have hWa := (o.occ a).mpr hXa
   have hsz := o.twin.starSize_eq (a := a) vW vX
-  refine ⟨fun n => ?_, (rayRef_fusedUnion_leftPayload hYb o.changed).trans
+  refine ⟨fun n => ?_, (rayRef_joinedUnion_leftPayload hYb o.changed).trans
       (by rw [leftPayload_siteRay]), ?_, fun n p hne => ?_⟩
-  · rw [isSome_fusedUnion_iff, isSome_fusedUnion_iff, o.occ, o.occ]
+  · rw [isSome_joinedUnion_iff, isSome_joinedUnion_iff, o.occ, o.occ]
   · obtain ⟨w', h'⟩ := o.original
-    exact ⟨_, (rayRef_fusedUnion_leftPayload hYb h').trans (by rw [leftPayload_siteRay])⟩
-  · rw [rayRef_fusedUnion_eq hWa hYb, rayRef_fusedUnion_eq hXa hYb, hsz]
+    exact ⟨_, (rayRef_joinedUnion_leftPayload hYb h').trans (by rw [leftPayload_siteRay])⟩
+  · rw [rayRef_joinedUnion_eq hWa hYb, rayRef_joinedUnion_eq hXa hYb, hsz]
     split
     · rename_i hn
       split
@@ -1109,23 +1111,23 @@ theorem payloadChange_fusedUnion_left {W₁ : RawConstellation signature} {k₀ 
         rw [o.other (n / 2) p fun e => hne (by simp only [Prod.mk.injEq] at e ⊢; omega)]
       · rfl
 
-theorem payloadChange_fusedUnion_right {W₂ : RawConstellation signature} {k₀ p₀ : Nat}
+theorem payloadChange_joinedUnion_right {W₂ : RawConstellation signature} {k₀ p₀ : Nat}
     {ℓ : StableSite} {w : Term signature} (o : PayloadChange W₂ Y σ k₀ p₀ ℓ w)
     (hXa : (X a).isSome) (hYb : (Y b).isSome) :
-    PayloadChange (fusedUnion X a W₂ b) (fusedUnion X a Y b) σ
+    PayloadChange (joinedUnion X a W₂ b) (joinedUnion X a Y b) σ
       (if k₀ = b then 2 * a else 2 * k₀ + 1) (if k₀ = b then starSize X a + p₀ else p₀) ℓ
       (if k₀ = b then Term.rename oddVar w else w) := by
   have hWb := (o.occ b).mpr hYb
   refine ⟨fun n => ?_, ?_, ?_, fun n p hne => ?_⟩
-  · rw [isSome_fusedUnion_iff, isSome_fusedUnion_iff, o.occ, o.occ]
+  · rw [isSome_joinedUnion_iff, isSome_joinedUnion_iff, o.occ, o.occ]
   · by_cases hk : k₀ = b
-    · subst hk; simp only [↓reduceIte]; exact rayRef_fusedUnion_fused_right hXa o.changed
-    · simp only [hk, ↓reduceIte]; exact (rayRef_fusedUnion_right hk).trans o.changed
+    · subst hk; simp only [↓reduceIte]; exact rayRef_joinedUnion_joined_right hXa o.changed
+    · simp only [hk, ↓reduceIte]; exact (rayRef_joinedUnion_right hk).trans o.changed
   · obtain ⟨w', h'⟩ := o.original
     by_cases hk : k₀ = b
-    · subst hk; simp only [↓reduceIte]; exact ⟨_, rayRef_fusedUnion_fused_right hXa h'⟩
-    · simp only [hk, ↓reduceIte]; exact ⟨_, (rayRef_fusedUnion_right hk).trans h'⟩
-  · rw [rayRef_fusedUnion_eq hXa hWb, rayRef_fusedUnion_eq hXa hYb]
+    · subst hk; simp only [↓reduceIte]; exact ⟨_, rayRef_joinedUnion_joined_right hXa h'⟩
+    · simp only [hk, ↓reduceIte]; exact ⟨_, (rayRef_joinedUnion_right hk).trans h'⟩
+  · rw [rayRef_joinedUnion_eq hXa hWb, rayRef_joinedUnion_eq hXa hYb]
     by_cases hn : n = 2 * a
     · by_cases hp : p < starSize X a
       · simp only [hn, hp, ↓reduceIte]
@@ -1148,25 +1150,25 @@ theorem payloadChange_fusedUnion_right {W₂ : RawConstellation signature} {k₀
             simp only [this, ↓reduceIte]
             exact ⟨by omega, trivial⟩)]
 
-/-- **A fusion of two vehicle sides at disjoint sites is in `𝒰ᵒ`**: it is a vehicle side of
+/-- **A joined union of two vehicle sides at disjoint sites is in `𝒰ᵒ`**: it is a vehicle side of
 bounded support. -/
-theorem universe_fusedUnion (hX : VehicleSide X SA σ) (hY : VehicleSide Y SB σ)
+theorem universe_joinedUnion (hX : VehicleSide X SA σ) (hY : VehicleSide Y SB σ)
     (hdis : ∀ ℓ, SA ℓ → SB ℓ → False) (uX : Universe SA X) (uY : Universe SB Y) :
-    Universe (sitesUnion SA SB) (fusedUnion X a Y b) := by
+    Universe (sitesUnion SA SB) (joinedUnion X a Y b) := by
   obtain ⟨N, hN⟩ := uX.1.1
   obtain ⟨N', hN'⟩ := uY.1.1
-  have hS : (fusedUnion X a Y b).SupportBelow (2 * (N + N') + 2) := fun n hn => by
-    rcases isSome_fusedUnion hn with ⟨rfl, h, -⟩ | ⟨e, -, h⟩ | ⟨e, -, h⟩
+  have hS : (joinedUnion X a Y b).SupportBelow (2 * (N + N') + 2) := fun n hn => by
+    rcases isSome_joinedUnion hn with ⟨rfl, h, -⟩ | ⟨e, -, h⟩ | ⟨e, -, h⟩
     · have := hN _ h; omega
     · have := hN _ h; omega
     · have := hN' _ h; omega
-  exact (vehicleSide_fusedUnion hX hY hdis).universe hS
+  exact (vehicleSide_joinedUnion hX hY hdis).universe hS
 
-end FusionSides
+end JoinSides
 
-/-! ## The links of a fused frame -/
+/-! ## The links of a joined frame -/
 
-section FusedLinks
+section JoinedLinks
 
 variable {X Y T : RawConstellation signature} {a b : Nat} {SA SB : StableSite → Prop}
   {σ : StableSite → Bool}
@@ -1177,33 +1179,33 @@ def Split (T : RawConstellation signature) (SA SB : StableSite → Prop) : Prop 
   ∀ {k p : Nat} {c : Bool} {ℓ : StableSite} {t : Term signature},
     T.rayRef k p = some (siteRay c ℓ t) → (SA ℓ ∧ k % 2 = 0) ∨ (SB ℓ ∧ k % 2 = 1)
 
-/-- **A left link of `fusedUnion X a Y b ⊎ T`**: an `X`-ray (at `4k`) with an even star of `T`
+/-- **A left link of `joinedUnion X a Y b ⊎ T`**: an `X`-ray (at `4k`) with an even star of `T`
 (at `4j+1`). -/
-def FusedLinkLeft (X T : RawConstellation signature) (a : Nat) (σ : StableSite → Bool)
+def JoinedLinkLeft (X T : RawConstellation signature) (a : Nat) (σ : StableSite → Bool)
     (c d : Nat × Nat) : Prop :=
   ∃ k p j p' ℓ w t, X.rayRef k p = some (siteRay (σ ℓ) ℓ w) ∧
     T.rayRef (2 * j) p' = some (siteRay (!σ ℓ) ℓ t) ∧ Unifiable (leftPayload a k w) t ∧
       c = (4 * k, p) ∧ d = (4 * j + 1, p')
 
-/-- **The reference of `Y`'s ray `(k, q)` in `fusedUnion X a Y b ⊎ T`.** -/
-def fusedRefRight (X : RawConstellation signature) (a b k q : Nat) : Nat × Nat :=
+/-- **The reference of `Y`'s ray `(k, q)` in `joinedUnion X a Y b ⊎ T`.** -/
+def joinedRefRight (X : RawConstellation signature) (a b k q : Nat) : Nat × Nat :=
   if k = b then (4 * a, starSize X a + q) else (4 * k + 2, q)
 
-/-- **A right link of `fusedUnion X a Y b ⊎ T`**: a `Y`-ray with an odd star of `T` (at
+/-- **A right link of `joinedUnion X a Y b ⊎ T`**: a `Y`-ray with an odd star of `T` (at
 `4j+3`). -/
-def FusedLinkRight (X Y T : RawConstellation signature) (a b : Nat) (σ : StableSite → Bool)
+def JoinedLinkRight (X Y T : RawConstellation signature) (a b : Nat) (σ : StableSite → Bool)
     (c d : Nat × Nat) : Prop :=
   ∃ k q j p' ℓ w t, Y.rayRef k q = some (siteRay (σ ℓ) ℓ w) ∧
     T.rayRef (2 * j + 1) p' = some (siteRay (!σ ℓ) ℓ t) ∧
-      Unifiable (if k = b then Term.rename oddVar w else w) t ∧ c = fusedRefRight X a b k q ∧
+      Unifiable (if k = b then Term.rename oddVar w else w) t ∧ c = joinedRefRight X a b k q ∧
         d = (4 * j + 3, p')
 
-theorem fusedLink_of_frameLink (vX : VehicleSide X SA σ) (vY : VehicleSide Y SB σ)
+theorem joinedLink_of_frameLink (vX : VehicleSide X SA σ) (vY : VehicleSide Y SB σ)
     (hdis : ∀ ℓ, SA ℓ → SB ℓ → False) (hsp : Split T SA SB) {c d : Nat × Nat}
-    (h : FrameLink (fusedUnion X a Y b) T σ c d) :
-    FusedLinkLeft X T a σ c d ∨ FusedLinkRight X Y T a b σ c d := by
+    (h : FrameLink (joinedUnion X a Y b) T σ c d) :
+    JoinedLinkLeft X T a σ c d ∨ JoinedLinkRight X Y T a b σ c d := by
   obtain ⟨ℓ, m, p, m', p', w, t, h1, h2, hu, rfl, rfl⟩ := h
-  rcases rayRef_fusedUnion_siteRay vX vY h1 with ⟨k, ℓ₁, w₁, h₁, hmk, e⟩ |
+  rcases rayRef_joinedUnion_siteRay vX vY h1 with ⟨k, ℓ₁, w₁, h₁, hmk, e⟩ |
     ⟨k, q, ℓ₁, w₁, h₁, H⟩
   · obtain ⟨-, e2, e3⟩ := siteRay_inj e
     subst e2 e3
@@ -1224,44 +1226,44 @@ theorem fusedLink_of_frameLink (vX : VehicleSide X SA σ) (vY : VehicleSide Y SB
         subst e2 e3 hk
         refine .inr ⟨k, q, m' / 2, p', ℓ, w₁, t, h₁, h2', by simpa using hu, ?_,
           Prod.ext (by simp only; omega) rfl⟩
-        simp only [fusedRefRight, ↓reduceIte]
+        simp only [joinedRefRight, ↓reduceIte]
         exact Prod.ext (by simp only; omega) hp
       · obtain ⟨-, e2, e3⟩ := siteRay_inj e
         subst e2 e3
         refine .inr ⟨k, q, m' / 2, p', _, _, t, h₁, h2', by simpa [hk] using hu, ?_,
           Prod.ext (by simp only; omega) rfl⟩
-        simp only [fusedRefRight, hk, ↓reduceIte]
+        simp only [joinedRefRight, hk, ↓reduceIte]
         exact Prod.ext (by simp only; omega) hp
 
-/-- **The links of `fusedUnion X a Y b ⊎ T`**, for a split test side: left links and right
+/-- **The links of `joinedUnion X a Y b ⊎ T`**, for a split test side: left links and right
 links. -/
-theorem fusedLink_of_linkedRefs (vX : VehicleSide X SA σ) (vY : VehicleSide Y SB σ)
+theorem joinedLink_of_linkedRefs (vX : VehicleSide X SA σ) (vY : VehicleSide Y SB σ)
     (hdis : ∀ ℓ, SA ℓ → SB ℓ → False) (hT : TestSide T (sitesUnion SA SB) σ)
     (hsp : Split T SA SB) {c d : Nat × Nat}
-    (h : (frame (fusedUnion X a Y b) T).LinkedRefs selectStable c d) :
-    FusedLinkLeft X T a σ c d ∨ FusedLinkRight X Y T a b σ c d ∨ FusedLinkLeft X T a σ d c ∨
-      FusedLinkRight X Y T a b σ d c := by
-  rcases frameLink_of_linkedRefs (vehicleSide_fusedUnion vX vY hdis) hT h with H | H
-  · rcases fusedLink_of_frameLink vX vY hdis hsp H with h | h
+    (h : (frame (joinedUnion X a Y b) T).LinkedRefs selectStable c d) :
+    JoinedLinkLeft X T a σ c d ∨ JoinedLinkRight X Y T a b σ c d ∨ JoinedLinkLeft X T a σ d c ∨
+      JoinedLinkRight X Y T a b σ d c := by
+  rcases frameLink_of_linkedRefs (vehicleSide_joinedUnion vX vY hdis) hT h with H | H
+  · rcases joinedLink_of_frameLink vX vY hdis hsp H with h | h
     · exact .inl h
     · exact .inr (.inl h)
-  · rcases fusedLink_of_frameLink vX vY hdis hsp H with h | h
+  · rcases joinedLink_of_frameLink vX vY hdis hsp H with h | h
     · exact .inr (.inr (.inl h))
     · exact .inr (.inr (.inr h))
 
-theorem FusedLinkLeft.zone {c d : Nat × Nat} (h : FusedLinkLeft X T a σ c d) :
+theorem JoinedLinkLeft.zone {c d : Nat × Nat} (h : JoinedLinkLeft X T a σ c d) :
     c.1 % 4 = 0 ∧ d.1 % 4 = 1 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, rfl, rfl⟩ := h; simp only; omega
 
-theorem FusedLinkRight.zone {c d : Nat × Nat} (h : FusedLinkRight X Y T a b σ c d) :
+theorem JoinedLinkRight.zone {c d : Nat × Nat} (h : JoinedLinkRight X Y T a b σ c d) :
     (c.1 % 4 = 2 ∨ c.1 = 4 * a) ∧ d.1 % 4 = 3 := by
   obtain ⟨k, q, -, -, -, -, -, -, -, -, rfl, rfl⟩ := h
-  unfold fusedRefRight
+  unfold joinedRefRight
   split
   · exact ⟨.inr rfl, by simp only; omega⟩
   · exact ⟨.inl (by simp only; omega), by simp only; omega⟩
 
-end FusedLinks
+end JoinedLinks
 
 /-! ## The atoms' interfaces -/
 
