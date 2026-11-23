@@ -74,9 +74,10 @@ ES2022 takes orthogonals among all constellations (Defs 5.10–5.11), with all c
 padding.
 
 **Not here.** Soundness, identity, cut, completeness, and the counterexamples (unrestricted cut,
-associativity, ES2022's own universe); Def 3.15's readings. Statements of the research probes of
-branch `research/c3-v0-completeness` (`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`,
-`Probe/V0ColourSelection.lean`), promoted under the names here; the probes stay unchanged.
+associativity, ES2022's own universe); Def 3.15's readings, which are in the main library's
+`SharedVariables`. Statements of the research probes of branch `research/c3-v0-completeness`
+(`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`, `Probe/V0ColourSelection.lean`), promoted
+under the names here; the probes stay unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

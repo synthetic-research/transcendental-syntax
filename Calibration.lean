@@ -74,6 +74,7 @@ import Calibration.ProofStructureTestExistenceExamples
 import Calibration.SequentTestClassesExamples
 import Calibration.CorrectionGraphsExamples
 import Calibration.SharedRayCounterexample
+import Calibration.SharedVariablesExamples
 import Calibration.SpaceToSpacePair
 import Calibration.SplittingExamples
 import Calibration.StageTwoResidual
