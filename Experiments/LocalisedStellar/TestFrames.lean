@@ -56,9 +56,10 @@ change form, not content. The other changes are in proofs only:
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
 and no equivalence with ES2022's semantics is claimed.
 
-**Not here.** Soundness itself, and the interfaces that supply the frame's payload-level solutions
-for every formula (later PRs of the promotion); nor one class from a rank on the frame, the probe's
-`gl_glue`, which the promotion does not use. Statements of the research probes
+**Not here.** Soundness itself (a later PR of the promotion), and the interfaces that supply the
+frame's payload-level solutions: `LocalisedStellar.Interface` gives them for the atoms and the `⊗`
+step, and a later PR for the `⅋` step, so for every formula. Nor one class from a rank on the
+frame, the probe's `gl_glue`, which the promotion does not use. Statements of the research probes
 `Probe/V0Nested.lean` (its frame), `Probe/V0Tree.lean` (its terms) and `Probe/V0Contraction.lean`
 (branch `research/c3-v0-completeness`, unchanged), under the names here.
 -/
