@@ -4,7 +4,7 @@
 `research/c3-v0-colour-selection`. A scoping study, with Lean where an assembly or a small check
 decides a question: `Probe/V0Cut.lean`, first committed at `bdee9cd`. It answers C1–C3 of the
 brief, with the coordinator's three refinements (the axiom–cut fusions discharged hypothesis by
-hypothesis; C1 and C2 stated for `osequent`; the curried form behind associativity). Not posted.*
+hypothesis; C1 and C2 stated for `osequent`; the curried form behind associativity). Posted on #58 as issuecomment-7096695393.*
 
 **Evidence labels.**
 - *Lean (name)*: a declaration of `Probe/V0Cut.lean`, namespace `ProbeV0Cut`.
