@@ -31,9 +31,10 @@ the main library.
   `LocalisedStellar.SourceUniverse`). The interpretation is `interp`, and its tests are `tests`.
 - Item 9. The sequents: `⟦⊢ C₁, …, Cₙ⟧ᵒ = (T₁ ⊙ ⋯ ⊙ Tₙ)^⊥` at the sequent's sites, with
   `Tₖ = ¬⟦Cₖ⟧` at `Cₖ`'s root placement (`sequent`, through `placed` and `placedTests`). This
-  n-ary form is the definition. That it equals the iterated ⅋ is not claimed here: the research
-  probes prove it for two conclusions (`Probe/V0Associativity.lean`, for a later PR), and for
-  three or more it is open.
+  n-ary form is the definition. That it equals the iterated ⅋ is not claimed here:
+  `LocalisedStellar.Associativity` proves it for two conclusions (`sequent_two`), and that both
+  bracketings of three conclusions are included in it (`right_subset_sequent`,
+  `left_subset_sequent`); for three or more conclusions the equality is open.
 - Item 3, its interpretation-level half: for every selection of the site colours, the basis,
   connectives, tests, placements and sequents are those of the model (`basisFor_eq`, `tensorFor_eq`,
   `parFor_eq`, `interpFor_eq`, `testsFor_eq`, `placedTestsFor_eq`, `placedFor_eq`,
