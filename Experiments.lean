@@ -8,6 +8,7 @@ import Experiments.LocalisedStellar.Representation
 import Experiments.LocalisedStellar.Atoms
 import Experiments.LocalisedStellar.TestFrames
 import Experiments.LocalisedStellar.Interface
+import Experiments.LocalisedStellar.FormulaInterfaces
 import Experiments.LocalisedStellar.Associativity
 import Experiments.LocalisedStellar.Cut
 import Experiments.LocalisedStellar.SourceUniverse

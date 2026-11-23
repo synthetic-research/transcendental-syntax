@@ -84,10 +84,11 @@ the library's ray-injective execution, #292's linear base and stable sites. Not 
 The conditions on tests are necessary ones: it is not claimed that the witnesses are all the
 members, nor that the conditions characterise the tests.
 
-**Not here.** Soundness, and the `⅋` step, which gives every formula an interface (later PRs of the
-promotion); nor the probe's checks against its earlier shape lemmas, which the promotion does not
-use. Statements of the research probe `Probe/V0Generic.lean` (its sections B, D–I, K and N; branch
-`research/c3-v0-completeness`, unchanged), under the names here.
+**Not here.** Soundness (a later PR of the promotion), and the `⅋` step, which gives every formula
+an interface (`LocalisedStellar.FormulaInterfaces`); nor the probe's checks against its earlier
+shape lemmas, which the promotion does not use. Statements of the research probe
+`Probe/V0Generic.lean` (its sections B, D–I, K and N; branch `research/c3-v0-completeness`,
+unchanged), under the names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

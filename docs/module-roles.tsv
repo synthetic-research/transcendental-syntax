@@ -392,6 +392,7 @@ Experiments.LocalisedStellar.Representation	X
 Experiments.LocalisedStellar.Atoms	X
 Experiments.LocalisedStellar.TestFrames	X
 Experiments.LocalisedStellar.Interface	X
+Experiments.LocalisedStellar.FormulaInterfaces	X
 Experiments.LocalisedStellar.Associativity	X
 Experiments.LocalisedStellar.Cut	X
 Experiments.LocalisedStellar.SourceUniverse	X
