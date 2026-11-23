@@ -139,18 +139,20 @@ is claimed.
   not recovered: on the unbalanced `⊢ X₀^⊥ ⊗ X₀^⊥` the polarised vehicle of its only linking is a
   member, though the linking joins no dual atoms and its structure is not `CorrectMLL`. On a
   balanced sequent a count recovers the polarity from the tests, so that completeness needs no
-  polarity hypothesis there. Both come in a later PR (`BalancedCompleteness`).
+  polarity hypothesis there. Both are in `LocalisedStellar.BalancedCompleteness`
+  (`negLeavesLinking_mem_sequent`, `completeness_balanced`).
 - The equivalence asks `Γ ≠ []`, as soundness does (`vehicle_mem_sequent`); `completeness` does
   not.
 - The probe's mixed pairs, joining a positive and a negative leaf in either order (`Mixed`,
   `polarised_of_mixed`, `completeness_mixed`), and its `shared_not_test` (one variable per star is
   not a test) stay on the research branch.
 
-**Not here.** The balanced form of completeness and its unbalanced counterexample (a later PR,
-`BalancedCompleteness`), and the normal forms of tests that it uses (a later PR,
-`TestNormalForms`); instances, in `LocalisedStellar.CompletenessExamples`. Statements of the
-research probe `Probe/V0Completeness.lean` (its sections A and C–G, less what stays on the
-research branch, above; branch `research/c3-v0-completeness`, unchanged), under the names here.
+**Not here.** The balanced form of completeness and its unbalanced counterexample
+(`LocalisedStellar.BalancedCompleteness`), and the normal forms of tests that they use
+(`LocalisedStellar.TestNormalForms`); instances, in `LocalisedStellar.CompletenessExamples`.
+Statements of the research probe `Probe/V0Completeness.lean` (its sections A and C–G, less what
+stays on the research branch, above; branch `research/c3-v0-completeness`, unchanged), under the
+names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

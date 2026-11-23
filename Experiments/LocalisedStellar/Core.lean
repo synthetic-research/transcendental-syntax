@@ -18,13 +18,15 @@ proof nets and relocates the model, `LocalisedStellar.Atoms` recovers atomic typ
 `LocalisedStellar.Soundness` proves cut-free soundness, with identity as a corollary in
 `LocalisedStellar.Identity`, `LocalisedStellar.Completeness` proves completeness for polarised
 linking vehicles, `LocalisedStellar.TestNormalForms` gives the normal forms of tests and the tree
-of a member–test union, `LocalisedStellar.Associativity` gives the associativity boundary,
-`LocalisedStellar.Cut` gives cut for proof vehicles, its boundary and the axiom–cut step as two wire
-fusions, `LocalisedStellar.SourceUniverse` checks Def 5.14 in the model and shows where its
-constructions fail outside its universe, and `LocalisedStellar.Examples`,
+of a member–test union, `LocalisedStellar.BalancedCompleteness` proves completeness on balanced
+sequents, with its counterexample on an unbalanced one, `LocalisedStellar.Associativity` gives the
+associativity boundary, `LocalisedStellar.Cut` gives cut for proof vehicles, its boundary and the
+axiom–cut step as two wire fusions, `LocalisedStellar.SourceUniverse` checks Def 5.14 in the model
+and shows where its constructions fail outside its universe, and `LocalisedStellar.Examples`,
 `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
-`LocalisedStellar.CompletenessExamples`, `LocalisedStellar.AssociativityExamples`,
-`LocalisedStellar.CutExamples` and `LocalisedStellar.SourceUniverseExamples` exercise them.
+`LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
+`LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
+`LocalisedStellar.SourceUniverseExamples` exercise them.
 
 **An experimental alternative.** The model is an experimental alternative in the blueprint's
 sense (role X): it introduces semantics that the sources do not define, under the hypotheses
@@ -95,12 +97,13 @@ padding.
 `LocalisedStellar.Identity`; completeness for polarised linking vehicles, which is in
 `LocalisedStellar.Completeness`; cut for proof vehicles and the counterexample of unrestricted cut,
 which are in `LocalisedStellar.Cut`; completeness on balanced sequents and the unbalanced
-completeness failure; the counterexample of associativity, which is in
-`LocalisedStellar.Associativity`; ES2022's own universe, with the joint universe of the axiom's two
-sites and Def 5.14 in both readings, which are in `LocalisedStellar.SourceUniverse`; Def 3.15's
-readings, which are in the main library's `SharedVariables`. Statements of the research probes of
-branch `research/c3-v0-completeness` (`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`,
-`Probe/V0ColourSelection.lean`), promoted under the names here; the probes stay unchanged.
+completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexample of
+associativity, which is in `LocalisedStellar.Associativity`; ES2022's own universe, with the joint
+universe of the axiom's two sites and Def 5.14 in both readings, which are in
+`LocalisedStellar.SourceUniverse`; Def 3.15's readings, which are in the main library's
+`SharedVariables`. Statements of the research probes of branch `research/c3-v0-completeness`
+(`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`, `Probe/V0ColourSelection.lean`), promoted
+under the names here; the probes stay unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

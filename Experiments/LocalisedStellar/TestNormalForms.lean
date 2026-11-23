@@ -46,11 +46,12 @@ member sign, or of a member with the test sign, is *of the wrong sign*.
   (`SitePartition.partition_tree`) makes them a tree, and the tree comes down to `M ⊎ T`.
 
 **Why it is here.** These are the research probes' normal forms of tests, kept for the completeness
-results of later PRs. Balanced completeness (`completeness_balanced`) uses the forcing, the payload
-changes at the negative leaves and their extensions, the sign normal form and `member_facts`,
-through the research probe's `no_neg_at_pos`. The unbalanced counterexample `osequent_Cnn` uses
-the sign normal form, the unlinked extra ray and `member_test_tree`, to show that the untyped
-vehicle passes every test. `member_test_tree` (the probe's `tree_glue`) is in the promotion for
+results of `LocalisedStellar.BalancedCompleteness`. Balanced completeness (`completeness_balanced`)
+uses the forcing, the payload changes at the negative leaves and their extensions, the sign normal
+form and `member_facts`, through `no_negativeRay_at_atom` (the research probe's `no_neg_at_pos`).
+The unbalanced counterexample `negLeavesLinking_mem_sequent` (the probe's `osequent_Cnn`) uses the
+sign normal form, the unlinked extra ray and `member_test_tree`, to show that the untyped vehicle
+passes every test. `member_test_tree` (the probe's `tree_glue`) is in the promotion for
 that counterexample alone: `completeness_balanced` does not use it (#58
 issuecomment-7107526399).
 
@@ -123,15 +124,16 @@ claimed that a constellation in normal form is a test. `member_test_tree` gives 
 and connected; one class of `M ⊎ T`, and the joint solvability of every test–member pair (the
 probe's `jointlySolved_all`), are not stated here.
 
-**Not here.** Completeness, balanced completeness and the unbalanced counterexample, which come in
-later PRs, the last two using this module. Nor the sections I–K of the research probe
-`Probe/V0Contraction.lean` (the wires between two test sides and their contraction, `wire_glue`;
-identity given joint solvability, `identity_osequent`; `contraction_needs_identification`), nor the
-partition route to identity (`jointlySolved_all`, `identity_osequent_all`), which stay on the
-research branch (#58 issuecomment-7106987712). Statements of the research probes
-`Probe/V0Contraction.lean` (its sections A–H) and `Probe/V0Partitions.lean` (its section E), but
-for the lemmas of theirs that the main library and the model's earlier modules already have
-(branch `research/c3-v0-completeness`, unchanged), under the names here.
+**Not here.** Completeness, in `LocalisedStellar.Completeness`, and balanced completeness and the
+unbalanced counterexample, which use this module, in `LocalisedStellar.BalancedCompleteness`. Nor
+the sections I–K of the research probe `Probe/V0Contraction.lean` (the wires between two test sides
+and their contraction, `wire_glue`; identity given joint solvability, `identity_osequent`;
+`contraction_needs_identification`), nor the partition route to identity (`jointlySolved_all`,
+`identity_osequent_all`), which stay on the research branch (#58 issuecomment-7106987712).
+Statements of the research probes `Probe/V0Contraction.lean` (its sections A–H) and
+`Probe/V0Partitions.lean` (its section E), but for the lemmas of theirs that the main library and
+the model's earlier modules already have (branch `research/c3-v0-completeness`, unchanged), under
+the names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
