@@ -16,6 +16,7 @@ import Probe.AssocRight
 import Probe.AssocLeft
 import Probe.FormulaAssociativity
 import Probe.TensorAssociativity
+import Probe.BlockTrees
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -196,3 +197,25 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms neg_neg_par
 #print axioms tensor_eq_neg_par
 #print axioms tensor_assoc
+
+/-! ## The block decomposition: the placement partition theorem and the trees (A1) -/
+
+open TranscendentalSyntax.MLL.ProbeBlockDecomposition
+
+#print axioms dualWitFamily_basic
+#print axioms exists_site_of_dualWitFamily
+#print axioms exists_site_of_orth_dualWitFamily
+#print axioms placed_partition_tree
+#print axioms placed_partition_tree_append
+#print axioms testFamily_union
+#print axioms placedApart_append_left
+#print axioms placedApart_append_right
+#print axioms placedSites_append_apart
+#print axioms placedSign_append_left
+#print axioms placedSign_append_right
+#print axioms placed_test_tree
+#print axioms oneClassTree_placed
+#print axioms placedTests_blockTestFacts
+#print axioms dependencyAcyclic_blocks
+#print axioms dependencyAcyclic_test_closure
+#print axioms dependencyAcyclic_closure_closure
