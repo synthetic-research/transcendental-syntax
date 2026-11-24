@@ -50,6 +50,10 @@ import Probe.CutDerivations
 import Probe.CutDerivationVehicles
 import Probe.CutDerivationExamples
 import Probe.CutDerivationImage
+import Probe.DefinableConditions
+import Probe.ArrowNormalisation
+import Probe.ArrowNormalisationLaws
+import Probe.CutReductions
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -825,3 +829,128 @@ open TranscendentalSyntax.MLL.ProbeDerivations
 #print axioms negativePair_mem
 #print axioms negativePair_admissible
 #print axioms sameSign_not_definable
+
+/-! ## Normalisation of arrows (F) -/
+
+open TranscendentalSyntax.MLL.ProbeNormalisation
+
+#print axioms cutIdentity_isArrow
+#print axioms cutIdentity_same
+#print axioms normAt_isArrow
+#print axioms admissibleAt_normAt
+#print axioms hasSiteRay_normAt
+#print axioms admissibleAt_normAt_iff
+#print axioms normAt_equivalent
+#print axioms normAt_same_iff
+#print axioms normAt_idem
+#print axioms normAt_congr
+#print axioms normAt_congr_equivalent
+#print axioms normAt_relocate
+#print axioms normAt_level
+#print axioms insert_identity_ctx
+#print axioms normAt_wiredCut_left
+#print axioms normAt_wiredCut_right
+#print axioms wiredCut_normAt_left
+#print axioms wiredCut_normAt_right
+#print axioms normAt_comm
+#print axioms normList_append
+#print axioms normList_isArrow
+#print axioms hasSiteRay_normList
+#print axioms admissibleAt_normList_iff
+#print axioms admissibleAt_normList
+#print axioms normList_congr
+#print axioms normList_congr_equivalent
+#print axioms normList_equivalent
+#print axioms normList_same_iff
+#print axioms normList_idem
+#print axioms normList_level
+#print axioms normList_perm
+#print axioms normList_relocate
+#print axioms normList_wiredCut_left
+#print axioms normList_wiredCut_right
+#print axioms normList_same_norm
+#print axioms norm_isArrow
+#print axioms norm_isAdmissibleArrow
+#print axioms norm_equivalent
+#print axioms norm_same_iff
+#print axioms norm_idem
+#print axioms norm_congr
+#print axioms norm_perm
+#print axioms norm_relocate
+#print axioms normList_cons_wiredCut_left
+#print axioms normList_cons_wiredCut_right
+#print axioms norm_wiredCut
+
+/-! ## Normalisation of arrows: connectives, kernel, morphisms (F) -/
+
+#print axioms cutIdentity_back
+#print axioms frozenCut_bystander
+#print axioms wiredCut_bystander
+#print axioms normAt_union_left
+#print axioms normAt_union_right
+#print axioms three_children_apart
+#print axioms placedApart_branch_three
+#print axioms normAt_tensor
+#print axioms placedApart_six
+#print axioms normAt_par
+#print axioms normList_union_left
+#print axioms normList_union_right
+#print axioms norm_tensor
+#print axioms norm_par
+#print axioms cutWith_congr
+#print axioms cutWith_normList
+#print axioms movesBelow_of_moves_self
+#print axioms identityContexts_isContexts
+#print axioms cutWith_identityContexts
+#print axioms normList_same_iff_contexts
+#print axioms norm_same_iff_contexts
+#print axioms normAt_same_iff_contexts
+#print axioms cutWith_norm
+#print axioms same_norm_of_contexts
+#print axioms identity_comp_same_normAt
+#print axioms canonicalComposite_same_norm
+#print axioms rootRetract_same_norm
+
+/-! ## The three conditions of definability (E8) -/
+
+#print axioms oneVehicle_admissible
+#print axioms oneVehicle_iff_wireShaped
+#print axioms definable_iff_oneVehicle
+#print axioms CutDerivation.sequentIndexBalance_eq_zero
+#print axioms no_cutDerivation_mistyped
+#print axioms mistypedWire_admissible
+#print axioms mistypedWire_wireShaped
+#print axioms mistypedWire_not_mem
+#print axioms generic_not_wireShaped
+#print axioms membership_independent
+#print axioms admissibility_independent
+#print axioms wireShape_independent
+
+/-! ## The cut reductions, on interpretations (E7) -/
+
+#print axioms CutDerivation.interp_isArrow
+#print axioms CutDerivation.interp_cut_at
+#print axioms CutDerivation.interp_cast
+#print axioms CutDerivation.interp_dualDual
+#print axioms CutDerivation.interp_cut_comm
+#print axioms CutDerivation.interp_cut_identity
+#print axioms CutDerivation.interp_ax_exch
+#print axioms CutDerivation.interp_ax
+#print axioms CutDerivation.interp_cut_ax_atom
+#print axioms CutDerivation.interp_cut_ax_negAtom
+#print axioms CutDerivation.interp_ax_cut_atom
+#print axioms CutDerivation.interp_ax_cut_negAtom
+#print axioms CutDerivation.interp_cut_par_tensor
+#print axioms CutDerivation.interp_cut_tensor_par
+#print axioms CutDerivation.interp_front
+#print axioms CutDerivation.interp_cut_par
+#print axioms CutDerivation.interp_cut_exch
+#print axioms CutDerivation.interp_cut_tensor_left
+#print axioms CutDerivation.interp_cut_tensor_right
+#print axioms CutDerivation.interp_cut_cut_left
+#print axioms CutDerivation.interp_cut_cut_right
+#print axioms CutDerivation.same_iff
+#print axioms CutDerivation.Same.par
+#print axioms CutDerivation.Same.tensor
+#print axioms CutDerivation.Same.exch
+#print axioms CutDerivation.Same.cut
