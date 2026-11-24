@@ -8,6 +8,7 @@ import Probe.PolycategoryQuotient
 import Probe.PolycategoryStar
 import Probe.PolycategoryCountExamples
 import Probe.PolycategoryPairing
+import Probe.PolycategoryKernelStar
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -30,7 +31,7 @@ run_cmd do
     `Probe.PolycategoryNets, `Probe.PolycategoryQuotient, `Probe.PolycategoryStarDef,
     `Probe.PolycategoryStar, `Probe.PolycategoryFusedWires, `Probe.PolycategoryTreeCount,
     `Probe.PolycategoryMemberCount, `Probe.PolycategoryCountExamples,
-    `Probe.PolycategoryPairing]
+    `Probe.PolycategoryPairing, `Probe.PolycategoryKernelStar]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -234,3 +235,26 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms oneVehicle_missingCount
 #print axioms mixFree_linking_length
 #print axioms fusedSequent_not_mixFree
+-- P10
+#print axioms RightStarPolycategory.of_surjective
+#print axioms StarIsoUnits.inv_comp
+#print axioms norm_named
+#print axioms kerNorm_compRep
+#print axioms norm_compRep
+#print axioms kerNorm_unit_moved
+#print axioms kerNorm_compRep_unit_left
+#print axioms kerNorm_compRep_unit_right
+#print axioms kernelArrows_rightStar
+#print axioms kernelArrows_rightStarUnits
+#print axioms kernelArrows_unit_left_last
+#print axioms kernelArrows_unit_right_first
+#print axioms norm_act
+#print axioms norm_comp
+#print axioms kernelIso
+#print axioms admissibleToKernel_eq_iff
+#print axioms clsN_nil_eq_iff
+#print axioms kernelIso_nil
+#print axioms kernelIso_tensor
+#print axioms kernelIso_comp_tensor
+#print axioms kernelIso_cotensor
+#print axioms kernelIso_comp_cotensor
