@@ -4,6 +4,7 @@ import Probe.SequentNoNegativeRay
 import Probe.SequentLiteral
 import Probe.SequentRightSignPairs
 import Probe.SequentLinks
+import Probe.SequentHoldsSite
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -68,3 +69,13 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms sequent_links
 #print axioms placed_siteMatched
 #print axioms sequent_siteMatched
+
+/-! ## Stage 6: every star of a sequent member holds a site -/
+
+#print axioms exists_placedSites_of_ne_nil
+#print axioms rootPlacement_ne_nil
+#print axioms placed_holdsSite
+#print axioms sequent_holdsSite
+#print axioms emptyStar_mem_sequent_nil
+#print axioms not_empty_mem_sequent_nil
+#print axioms sequent_nil_star_holds_no_site
