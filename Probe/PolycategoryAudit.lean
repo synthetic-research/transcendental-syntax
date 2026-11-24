@@ -4,6 +4,7 @@ import Probe.PolycategoryClosed
 import Probe.PolycategoryExamples
 import Probe.PolycategoryLists
 import Probe.PolycategoryNets
+import Probe.PolycategoryQuotient
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -23,7 +24,7 @@ run_cmd do
     `Probe.PolycategoryArrows, `Probe.PolycategoryLaws, `Probe.PolycategoryLists,
     `Probe.PolycategoryTensor, `Probe.PolycategoryExamples, `Probe.PolycategoryStructural,
     `Probe.PolycategoryCategory, `Probe.PolycategoryClosed, `Probe.PolycategoryDefinable,
-    `Probe.PolycategoryNets]
+    `Probe.PolycategoryNets, `Probe.PolycategoryQuotient]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -151,3 +152,26 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms IsComposedLinking.isCorrectLinking
 #print axioms IsComposedLinking.unique
 #print axioms wiredCut_presents_composed
+-- P7
+#print axioms CyclicOperadLaws.cls_eq_iff
+#print axioms CyclicOperadLaws.renameQ_id
+#print axioms CyclicOperadLaws.renameQ_renameQ
+#print axioms CyclicOperadLaws.renameQ_eq
+#print axioms CyclicOperadLaws.permQ_permQ
+#print axioms CyclicOperadLaws.renameQ_permQ
+#print axioms CyclicOperadLaws.compQ_permQ
+#print axioms CyclicOperadLaws.compQ_assoc
+#print axioms CyclicOperadLaws.compQ_parallel
+#print axioms CyclicOperadLaws.compQ_comm
+#print axioms CyclicOperadLaws.compQ_renameQ
+#print axioms CyclicOperadLaws.compQ_independent
+#print axioms CyclicOperadUnitLaws.compQ_identQ
+#print axioms CyclicOperadUnitLaws.identQ_compQ
+#print axioms CyclicOperadUnitLaws.renameQ_identQ
+#print axioms CyclicOperadUnitLaws.permQ_identQ
+#print axioms inclQ_injective
+#print axioms inclQ_compQ
+#print axioms definableInclQ_injective
+#print axioms mem_definableInclQ_iff
+#print axioms vehicleQ_injective
+#print axioms vehicleQ_surjective
