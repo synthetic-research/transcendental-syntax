@@ -10,6 +10,7 @@ import Probe.AssocBridges
 import Probe.WeakSiteMatched
 import Probe.ReflectionAcyclic
 import Probe.PreservationTree
+import Probe.ReflectionAcyclicLeft
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -122,3 +123,14 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 
 #print axioms preservation_tree
 #print axioms preservation_tree_left
+
+/-! ## G3-left: the acyclicity of the reflection step, left bracketing -/
+
+#print axioms dependencyAcyclic_of_tree
+#print axioms no_negativeRay_disjointUnion
+#print axioms rootLeftParTests_no_negativeRay
+#print axioms thirdTests_no_negativeRay
+#print axioms testsLeft_no_negativeRay
+#print axioms testSide_testsLeft
+#print axioms reflection_dependencyAcyclic_left
+#print axioms reflection_dependencyAcyclic_left_swap
