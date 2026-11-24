@@ -1,5 +1,6 @@
 import Lean
 import Probe.FrozenCutCoherence
+import Probe.FrozenCutCoherenceExamples
 import Probe.FrozenCutSelection
 import Probe.FrozenCutStages
 
@@ -7,10 +8,11 @@ import Probe.FrozenCutStages
 # Probe (#58, C3): axiom audit of the frozen cut probes
 
 Research probe, never merged. Building this module audits every declaration of the modules
-`Probe.FrozenCutSelection`, `Probe.FrozenCutStages` and `Probe.FrozenCutCoherence`: the axioms each
-declaration depends on are read with `Lean.collectAxioms`, and the build fails if any is outside
-`propext`, `Classical.choice` and `Quot.sound` (`sorry` and `native_decide` both introduce such an
-axiom). The `#print axioms` lines below show the headline results of C5, C6 and C7.
+`Probe.FrozenCutSelection`, `Probe.FrozenCutStages`, `Probe.FrozenCutCoherence` and
+`Probe.FrozenCutCoherenceExamples`: the axioms each declaration depends on are read with
+`Lean.collectAxioms`, and the build fails if any is outside `propext`, `Classical.choice` and
+`Quot.sound` (`sorry` and `native_decide` both introduce such an axiom). The `#print axioms` lines
+below show the headline results of C5, C6 and C7.
 -/
 
 open Lean Elab Command
@@ -25,7 +27,7 @@ run_cmd do
   for i in [0:names.size] do
     let n := names[i]!
     unless n == `Probe.FrozenCutSelection || n == `Probe.FrozenCutStages ||
-      n == `Probe.FrozenCutCoherence do continue
+      n == `Probe.FrozenCutCoherence || n == `Probe.FrozenCutCoherenceExamples do continue
     modules := modules + 1
     for c in (env.header.moduleData[i]!).constNames do
       count := count + 1
@@ -35,8 +37,8 @@ run_cmd do
         bad := bad.push s!"{c} depends on {disallowed.toList}"
   unless bad.isEmpty do
     throwError m!"axiom audit failed:\n{String.intercalate "\n" bad.toList}"
-  unless modules = 3 do
-    throwError m!"axiom audit found {modules} of the 3 frozen cut modules"
+  unless modules = 4 do
+    throwError m!"axiom audit found {modules} of the 4 frozen cut modules"
   logInfo m!"Audited {count} declarations in {modules} frozen cut modules: all within \
     propext, Classical.choice, Quot.sound."
 
@@ -77,6 +79,7 @@ open TranscendentalSyntax.MLL.LocalisedStellar.FrozenCutCoherence
 #print axioms ex_frozen_ray
 #print axioms ex_instantiated
 #print axioms left_needs_noSelectedRay
+#print axioms solvability_needed
 -- any number of cuts
 #print axioms CutTree.eval_equivalent
 #print axioms CutTree.eval_equivalent_of_tree
