@@ -100,9 +100,10 @@ present, as hypotheses, as the probes do; only the acyclicity of the halves hold
 an absent star removing links. The conditions on tests are necessary ones: it is not claimed that
 the witnesses are all the members, nor that the conditions characterise the tests.
 
-**Not here.** Soundness and identity (a later PR of the promotion), which use these interfaces and
-free tests on the tests of a sequent; nor the probes' checks of the steps against their earlier
-shape lemmas, which the promotion does not use. Statements of the research probes
+**Not here.** Soundness and identity (`LocalisedStellar.Soundness`, `LocalisedStellar.Identity`),
+which use these interfaces and free tests on the tests of a sequent, the interfaces through the
+star partitions of `LocalisedStellar.StarPartitions`; nor the probes' checks of the steps against
+their earlier shape lemmas, which the promotion does not use. Statements of the research probes
 `Probe/V0Generic.lean` (its sections L and M, and two lemmas of O), `Probe/V0SoundnessScope.lean`
 (its sections A and B) and `Probe/V0Transport.lean` (its section A) (branch
 `research/c3-v0-completeness`, unchanged), under the names here.
