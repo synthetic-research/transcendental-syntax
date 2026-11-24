@@ -59,11 +59,12 @@ sites.
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
 and no equivalence with ES2022's semantics is claimed.
 
-**Not here.** Two frozen cuts, in `LocalisedStellar.CutCoherence`. The probe's example that a side
-with no link across need not stay as it is (`left_needs_noSelectedRay`, on `frozenCut_left` there),
-which bounds the last facts, is not promoted here. Statements of the research probes
-`Probe/FrozenCutCoherence.lean` (its locality and its facts on freezing) and `Probe/WiredAssoc.lean`
-(its `frozenCut_congr`), of branch `research/c3-v0-formula-associativity`, unchanged.
+**Not here.** Two frozen cuts, in `LocalisedStellar.CutCoherence`. The example that a side with no
+link across need not stay as it is, which bounds the last facts, is `left_needs_noSelectedRay` (on
+`frozenCut_left`), in `LocalisedStellar.ContractionCounterexamples`. Statements of the research
+probes `Probe/FrozenCutCoherence.lean` (its locality and its facts on freezing) and
+`Probe/WiredAssoc.lean` (its `frozenCut_congr`), of branch `research/c3-v0-formula-associativity`,
+unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

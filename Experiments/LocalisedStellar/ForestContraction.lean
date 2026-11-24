@@ -88,7 +88,9 @@ probes' `rayRef_of_eq` and `hcE` are the main library's `RawConstellation.rayRef
 
 **Scope.** Counting classes on the library's ray-injective execution. Not ES2022 as printed. The
 forest hypotheses are sufficient, and not claimed to be necessary; nothing is claimed about the
-components of a constellation whose links are not jointly solvable.
+components of a constellation whose links are not jointly solvable. Without a solution of the links
+a ray with no partner can be lost (`survival_needs_solvable`, in
+`LocalisedStellar.ContractionCounterexamples`).
 
 **Not here.** What the classes and the contracted constellation give beside another constellation:
 `LocalisedStellar.UnionContraction` and `LocalisedStellar.ForestExecution`. Statements of the

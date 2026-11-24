@@ -59,6 +59,11 @@ import Experiments.LocalisedStellar.PlainSiteEquivalence
 import Experiments.LocalisedStellar.CutRelocation
 import Experiments.LocalisedStellar.AddressIndependence
 import Experiments.LocalisedStellar.SemicategoryLaws
+import Experiments.LocalisedStellar.EmptySequent
+import Experiments.LocalisedStellar.FrozenWires
+import Experiments.LocalisedStellar.IdentityFailures
+import Experiments.LocalisedStellar.AddressDependence
+import Experiments.LocalisedStellar.ContractionCounterexamples
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

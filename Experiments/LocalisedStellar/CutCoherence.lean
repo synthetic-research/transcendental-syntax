@@ -76,12 +76,12 @@ asking for a `OneClassTree` where the probe lists its four conditions, and with 
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
 and no equivalence with ES2022's semantics is claimed.
 
-**Not here.** The results that bound these, not promoted here: joint solvability cannot be dropped
-(`solvability_needed`), nor, in `frozenCut_left`, can the hypothesis on the rays of `Ω`
-(`left_needs_noSelectedRay`). Also the probe's statements on trees of cuts (`CutTree`), on two cuts
-each through a wiring of its own, with their executed forms, and with no link across in place of no
-ray. Statements of the research probe `Probe/FrozenCutCoherence.lean` (branch
-`research/c3-v0-formula-associativity`, unchanged).
+**Not here.** The results that bound these, in `LocalisedStellar.ContractionCounterexamples`: joint
+solvability cannot be dropped (`solvability_needed`), nor, in `frozenCut_left`, can the hypothesis
+on the rays of `Ω` (`left_needs_noSelectedRay`). The probe's statements on trees of cuts
+(`CutTree`), on two cuts each through a wiring of its own, with their executed forms, and with no
+link across in place of no ray, are not promoted. Statements of the research probe
+`Probe/FrozenCutCoherence.lean` (branch `research/c3-v0-formula-associativity`, unchanged).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

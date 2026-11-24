@@ -67,8 +67,9 @@ most general unifiers (`hMGU`) are used.
 
 `Θ ≠ []` cannot be dropped. The interpretation of the empty sequent holds the constellation with one
 star and no ray: its star holds no site, and its star partition, the empty one, is not orthogonal to
-the empty partition, the one member of the empty placement's family. The probes'
-`sequent_nil_star_holds_no_site` and `not_orth_dualWitFamily_nil` show it; they are not promoted.
+the empty partition, the one member of the empty placement's family
+(`sequent_nil_star_holds_no_site` and `not_orth_dualWitFamily_nil`, in
+`LocalisedStellar.EmptySequent`).
 
 **Not here.** The partition theorem for placements, that a union of test partitions of the formulas
 of `Θ` and a partition orthogonal to the family make a tree, and what it gives for the union of a

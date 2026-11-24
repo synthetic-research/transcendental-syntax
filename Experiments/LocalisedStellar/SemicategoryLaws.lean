@@ -33,11 +33,13 @@ composite of two morphisms is the wired cut at the addresses that they have, and
 others is immaterial up to the equality; no canonical choice is made, and no coherence of the
 choices beyond these statements is claimed. No monoidal structure.
 
-**The boundary**, not promoted here. The canonical identity, the vehicle of the η-expanded axiom,
-fails the identity law (`identity_law_fails_morphism`, and for a one-formula member
-`frozen_identity_fails`). For members in general, the choice of the interface addresses is visible
-up to presentation alone (`wiredCut_address_dependent`, with a one-formula member); whether it is
-for two-formula members is not decided.
+**The boundary**, in `LocalisedStellar.IdentityFailures` and `LocalisedStellar.AddressDependence`.
+The canonical identity, the vehicle of the η-expanded axiom (its wires, `wiring`), fails the
+identity law (`identity_law_fails_morphism`, and for a one-formula member `frozen_identity_fails`).
+The choice of the interface addresses is visible up to presentation alone, for one-formula members
+(`wiredCut_address_dependent`) and for two-formula members (`comp_address_dependent`): a composite
+with a morphism that misses a leaf of the interface keeps a plain ray with the symbol of that leaf,
+which moves with the interface.
 
 **The proof.** The laws are `wiredCut_mem`, `PlainSiteEquivalent.wiredCut`,
 `wiredCut_assoc_morphisms` and `wiredCut_independent`, for two-formula sequents. The executed wired

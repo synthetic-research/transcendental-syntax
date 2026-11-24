@@ -55,11 +55,15 @@ its closure and its associativity, `LocalisedStellar.ContractionNaturality` and
 `LocalisedStellar.PlainSiteEquivalence` the equality up to the sites of plain rays,
 `LocalisedStellar.CutRelocation` and `LocalisedStellar.AddressIndependence` what a relocation does
 to the cuts and their independence of the addresses, `LocalisedStellar.SemicategoryLaws` the laws of
-the composition of two-formula members, and `LocalisedStellar.Examples`,
-`LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
-`LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
-`LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
-`LocalisedStellar.SourceUniverseExamples` exercise them.
+the composition of two-formula members, `LocalisedStellar.EmptySequent` the members of the empty
+sequent, `LocalisedStellar.FrozenWires` what the equivalences keep and the frozen cuts of lists of
+wires, `LocalisedStellar.IdentityFailures`, `LocalisedStellar.AddressDependence` and
+`LocalisedStellar.ContractionCounterexamples` the boundary of these: the identity laws that fail,
+the dependence on the addresses up to presentation, and the hypotheses of the contraction theorems
+that cannot be dropped, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`,
+`LocalisedStellar.SoundnessExamples`, `LocalisedStellar.CompletenessExamples`,
+`LocalisedStellar.BalancedCompletenessExamples`, `LocalisedStellar.AssociativityExamples`,
+`LocalisedStellar.CutExamples` and `LocalisedStellar.SourceUniverseExamples` exercise them.
 
 **An experimental alternative.** The model is an experimental alternative in the blueprint's
 sense (role X): it introduces semantics that the sources do not define, under the hypotheses
@@ -132,12 +136,14 @@ padding.
 which are in `LocalisedStellar.Cut`, and the frozen cut of arbitrary members, which is in
 `LocalisedStellar.FrozenCut`, and through the wiring in `LocalisedStellar.WiredCut`; the equality of
 composites and their independence of the addresses, which are in
-`LocalisedStellar.PlainSiteEquivalence` and `LocalisedStellar.AddressIndependence`; completeness on
-balanced sequents and the unbalanced completeness failure, which are in
-`LocalisedStellar.BalancedCompleteness`; the counterexamples of associativity
-on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof on formulas,
-which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the joint universe
-of the axiom's two sites and Def 5.14 in both readings, which are in
+`LocalisedStellar.PlainSiteEquivalence` and `LocalisedStellar.AddressIndependence`; the boundary of
+the frozen cut and its composition, which is in `LocalisedStellar.EmptySequent`,
+`LocalisedStellar.IdentityFailures`, `LocalisedStellar.AddressDependence` and
+`LocalisedStellar.ContractionCounterexamples`; completeness on balanced sequents and the unbalanced
+completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexamples of
+associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
+on formulas, which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the
+joint universe of the axiom's two sites and Def 5.14 in both readings, which are in
 `LocalisedStellar.SourceUniverse`; Def 3.15's readings, which are in the main library's
 `SharedVariables`. Statements of the research probes of branch `research/c3-v0-completeness`
 (`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`, `Probe/V0ColourSelection.lean`), promoted

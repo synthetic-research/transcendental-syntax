@@ -33,8 +33,9 @@ No universe, orthogonality, behaviour or test enters. Most general unifiers (`hM
 library's execution) are used in `execution_selectStable_equiv_contracted` only.
 
 **The hypothesis on the links cannot be dropped.** For the pair `[+ℓ(X)] ⊎ [−ℓ(X)]` and `L₁` empty,
-the execution for `selectStable` is one empty star, and the one for `siteColours L₁` has both stars:
-the probe's `selection_not_equivalent`, which is not promoted.
+the execution for `selectStable` has no ray, every ray being linked, and the one for `siteColours
+L₁` is the pair itself (`selection_not_equivalent`, in
+`LocalisedStellar.ContractionCounterexamples`).
 
 **Changes from the research proofs.** The statements are those of the probe, with these renamings:
 `sameLinks_of_hasSelectedColour` (the probe's `sameLinks_of_links_in`) and

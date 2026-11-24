@@ -11,8 +11,9 @@ main library.
 
 **What it proves.** For a relocation `ρ` of the stable sites:
 - *Freezing and relocating* commute on a located constellation, up to the sites of plain rays
-  (`freeze_relocate_sites`), exactly with these forgotten (`freeze_relocate_forgetSite`): they
-  differ at the frozen rays only, where `±ℓ(t)` becomes `(ρℓ)(t)` one way and `ℓ(t)` the other.
+  (`freeze_relocate_sites`), and are equal with these sites forgotten
+  (`freeze_relocate_forgetSite`): they differ at the frozen rays only, where `±ℓ(t)` becomes
+  `(ρℓ)(t)` one way and `ℓ(t)` the other.
 - *The frozen forms.* So the frozen contraction commutes with relocation, up to the sites of plain
   rays, for a located constellation (`frozenContraction_relocate_sites`), and so do the frozen cut
   (`frozenCut_relocate_sites`), the frozen execution (`frozenExecution_relocate_sites`), and, for a
@@ -36,12 +37,12 @@ main library.
   `located_exWiredCut_members`).
 
 **What it does not say.** Up to presentation alone the frozen forms do not commute with relocation
-(the probe's `not_frozenContraction_relocate` and `not_cut_relocate`, not promoted here). Nothing is
-said of constellations that are not located.
+(`not_frozenContraction_relocate` and `not_cut_relocate`, in `LocalisedStellar.AddressDependence`).
+Nothing is said of constellations that are not located.
 
-**The proof** (#58 issuecomment-7130762144). The contraction commutes with relocation exactly
-(`contracted_relocate`, `execution_relocate`), so only the freezing matters, ray by ray. The wired
-cut is two frozen cuts, the wires of a cut go to the wires at the moved addresses
+**The proof** (#58 issuecomment-7130762144). The contraction commutes with relocation, up to
+presentation (`contracted_relocate`, `execution_relocate`), so only the freezing matters, ray by
+ray. The wired cut is two frozen cuts, the wires of a cut go to the wires at the moved addresses
 (`relocate_wiring`), and the frozen cut respects the equivalence.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).

@@ -26,8 +26,8 @@ main library.
   ```
   The members are arbitrary, and the contexts too. With `Γ` empty the conclusion is `⊢ Δ`, with `Δ`
   empty `⊢ Γ`. With both empty it is the empty sequent, whose members (`placed []`) are the
-  constellations of `𝒰ᵒ` at no site with exactly one class: the theorem says that the frozen cut of
-  a member of `⟦A⟧` and a test of `A` is one.
+  constellations of `𝒰ᵒ` at no site with exactly one class (`LocalisedStellar.EmptySequent`): the
+  theorem says that the frozen cut of a member of `⟦A⟧` and a test of `A` is one.
 - *Conservativity* (`frozen_cut_conservative`, `frozen_cut_conservative_nets`): freezing the
   executed cut of the vehicles of two MIX-free derivations, or of two MLL proof nets, through the
   polarised cut wiring (`LocalisedStellar.Cut`), at any sites apart from those of the conclusion,
@@ -43,9 +43,14 @@ the frozen sites (`freeze_eq_self`). It uses these theorems, and is not another 
 sites, and there is no wiring (with the wiring, `LocalisedStellar.WiredCut`). The execution of a cut
 through the polarised wiring, with nothing frozen, is not a member of the conclusion for arbitrary
 members (`naive_cut_fails`, `LocalisedStellar.Cut`); nothing here is about the wiring but
-conservativity. Freezing is an operation of the model, not ES2022's: it erases the colours of the
-rays left at the sites of the cut formula, which stay in their stars as padding. That the cut is
-frozen is a choice, which nothing here derives from another principle.
+conservativity. Freezing is an operation of the model: it erases the colours of the rays left at the
+sites of the cut formula, which stay in their stars as padding. It is not ES2022's. The closest
+precedent is Girard's explicit forms (Transcendental syntax I, revised 2016, §2.4), which replace
+residual colours by uncoloured duplicates: there for the residues of all correct diagrams, with one
+duplicate for each colour, here only for what the saturated classes leave, with the site kept and
+the sign dropped. With them Girard states the Church–Rosser property for several cuts and
+anticipates the compositionality of cut (§4.2). That the cut is frozen is a choice of the model,
+which the model does not derive from another principle.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 1 [H3]: the library's ray-injective execution, under `hMGU`, and the contraction of solvable
@@ -71,14 +76,14 @@ thesis cut elimination.
 **Not here.** The coherence of two cuts (`LocalisedStellar.CutCoherence`, and for members
 `LocalisedStellar.TwoCuts`), the cut through the wiring, with its associativity
 (`LocalisedStellar.WiredCut`), and what a relocation does to a cut
-(`LocalisedStellar.CutRelocation`). The results that bound the closure theorem, not promoted here:
-the configuration of `naive_cut_fails` frozen (the probes' `frozen_naive_cut_mem` and
-`wired_cut_naive`), `frozen_identity_fails`, and the facts on the empty sequent
-(`emptyStar_mem_sequent_nil`). The rules for the connectives on arbitrary members, which the
-research has since proved (`placed_tensor` and `placed_par_cons`), are another package. Statements
-of the research probes `Probe/CutClosure.lean`, `Probe/FrozenCut.lean` (its conservativity) and
-`Probe/FrozenCutCoherence.lean` (its definitions), of branch `research/c3-v0-formula-associativity`,
-unchanged.
+(`LocalisedStellar.CutRelocation`). The results that bound the closure theorem: the configuration of
+`naive_cut_fails` frozen (`wired_cut_naive`, the probes' `frozen_naive_cut_mem` too) and the strict
+identity law (`frozen_identity_fails`), in `LocalisedStellar.IdentityFailures`, and the members of
+the empty sequent, in `LocalisedStellar.EmptySequent`. The rules for the connectives on arbitrary
+members, which the research has since proved (`placed_tensor` and `placed_par_cons`), are another
+package. Statements of the research probes `Probe/CutClosure.lean`, `Probe/FrozenCut.lean` (its
+conservativity) and `Probe/FrozenCutCoherence.lean` (its definitions), of branch
+`research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

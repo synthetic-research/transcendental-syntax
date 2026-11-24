@@ -15,7 +15,8 @@ main library.
 **What it defines and proves.** Let `Φ` be a member of `⊢ A, Γ`, `Ψ` one of `⊢ A^⊥, B, Δ'` and `Ω`
 one of `⊢ B^⊥, Δ`, with all addresses apart. The members are arbitrary and the contexts may be
 empty: with `Δ'` empty, `Ψ` is a member of `⊢ A^⊥, B`; with all three empty, the conclusion is the
-empty sequent, whose members `LocalisedStellar.FrozenCut` describes.
+empty sequent, whose members `LocalisedStellar.FrozenCut` and `LocalisedStellar.EmptySequent`
+describe.
 - *The staged cut* (`two_cuts_staged`): the frozen cut at `A` of `Φ` and `Ψ`, cut at `B` with `Ω`,
   is a member of `⊢ Γ, Δ', Δ`.
 - *Coherence* (`two_cuts_coherent`): the cut at `A` and then at `B`, the cut at `B` and then at `A`,
@@ -66,10 +67,11 @@ the library's ray-injective execution, #292's linear base and stable sites. Not 
 and no equivalence with ES2022's semantics is claimed. MLL without units. The equivalences are of
 presentations.
 
-**Not here.** Cuts through a wiring, in `LocalisedStellar.WiredCut`. The results that bound these,
-not promoted here: selection independence, behind the executed form, fails for a constellation with
-a link at another site (`selection_not_equivalent`); and the facts on the empty sequent
-(`emptyStar_mem_sequent_nil`). Statements of the research probes `Probe/TwoCutsClosure.lean` and
+**Not here.** Cuts through a wiring, in `LocalisedStellar.WiredCut`. The results that bound these:
+selection independence, behind the executed form, fails for a constellation with a link at another
+site (`selection_not_equivalent`, in `LocalisedStellar.ContractionCounterexamples`); and the members
+of the empty sequent, the conclusion with all three contexts empty, are in
+`LocalisedStellar.EmptySequent`. Statements of the research probes `Probe/TwoCutsClosure.lean` and
 `Probe/FrozenCutCoherence.lean` (its executed form), of branch
 `research/c3-v0-formula-associativity`, unchanged.
 -/
