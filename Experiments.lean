@@ -87,6 +87,10 @@ import Experiments.LocalisedStellar.ArrowStarPolycategory
 import Experiments.LocalisedStellar.ArrowNormalisation
 import Experiments.LocalisedStellar.NormalisationLaws
 import Experiments.LocalisedStellar.MorphismRetraction
+import Experiments.LocalisedStellar.CutDerivations
+import Experiments.LocalisedStellar.CutDerivationVehicles
+import Experiments.LocalisedStellar.CutReductions
+import Experiments.LocalisedStellar.CutDerivationExamples
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

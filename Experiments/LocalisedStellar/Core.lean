@@ -80,8 +80,10 @@ unions, `LocalisedStellar.CyclicOperadLaws` the records of the laws of a coloure
 sequents, `LocalisedStellar.ArrowStarPolycategory` the arrows as Shulman's `∗`-polycategory,
 `LocalisedStellar.ArrowNormalisation` the normalisation of arrows,
 `LocalisedStellar.NormalisationLaws` its laws on the connectives and its kernel,
-`LocalisedStellar.MorphismRetraction` the retraction of morphisms, and `LocalisedStellar.Examples`,
-`LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
+`LocalisedStellar.MorphismRetraction` the retraction of morphisms, `LocalisedStellar.CutDerivations`
+the derivations with cut as members, `LocalisedStellar.CutDerivationVehicles` their vehicles,
+`LocalisedStellar.CutReductions` the cut reductions, and `LocalisedStellar.CutDerivationExamples`,
+`LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
 `LocalisedStellar.SourceUniverseExamples` exercise them.
@@ -175,17 +177,20 @@ cotensor, which are in `LocalisedStellar.ArrowLaws`, `LocalisedStellar.ArrowOper
 the arrows as Shulman's `∗`-polycategory, for right-sided sequents, which are in
 `LocalisedStellar.ArrowStarPolycategory`, with their records in
 `LocalisedStellar.StarPolycategoryLaws`; the normalisation of arrows and the retraction of
-morphisms, which are in `LocalisedStellar.ArrowNormalisation`,
-`LocalisedStellar.NormalisationLaws` and `LocalisedStellar.MorphismRetraction`, with the records of
-a retraction and of a map of arrows in `LocalisedStellar.LawRecords`;
-completeness on balanced sequents and the unbalanced completeness failure, which are in
-`LocalisedStellar.BalancedCompleteness`; the counterexamples of associativity on arbitrary
-behaviours, which are in `LocalisedStellar.Associativity`, and its proof on formulas, which is in
-`LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the joint universe of the
-axiom's two sites and Def 5.14 in both readings, which are in `LocalisedStellar.SourceUniverse`;
-Def 3.15's readings, which are in the main library's `SharedVariables`. Statements of the research
-probes of branch `research/c3-v0-completeness` (`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`,
-`Probe/V0ColourSelection.lean`), promoted under the names here; the probes stay unchanged.
+morphisms, which are in `LocalisedStellar.ArrowNormalisation`, `LocalisedStellar.NormalisationLaws`
+and `LocalisedStellar.MorphismRetraction`, with the records of a retraction and of a map of arrows
+in `LocalisedStellar.LawRecords`; the derivations with cut, their interpretation and the cut
+reductions, which are in `LocalisedStellar.CutDerivations`,
+`LocalisedStellar.CutDerivationVehicles`, `LocalisedStellar.CutReductions` and
+`LocalisedStellar.CutDerivationExamples`; completeness on balanced sequents and the unbalanced
+completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexamples of
+associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
+on formulas, which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the
+joint universe of the axiom's two sites and Def 5.14 in both readings, which are in
+`LocalisedStellar.SourceUniverse`; Def 3.15's readings, which are in the main library's
+`SharedVariables`. Statements of the research probes of branch `research/c3-v0-completeness`
+(`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`, `Probe/V0ColourSelection.lean`), promoted
+under the names here; the probes stay unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
