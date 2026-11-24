@@ -3,6 +3,7 @@ import Probe.MultiplicativeRetraction
 import Probe.PolycategoryClosed
 import Probe.PolycategoryExamples
 import Probe.PolycategoryLists
+import Probe.PolycategoryNets
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -21,7 +22,8 @@ run_cmd do
   let audited : List Name := [`Probe.MultiplicativeCut, `Probe.MultiplicativeRetraction,
     `Probe.PolycategoryArrows, `Probe.PolycategoryLaws, `Probe.PolycategoryLists,
     `Probe.PolycategoryTensor, `Probe.PolycategoryExamples, `Probe.PolycategoryStructural,
-    `Probe.PolycategoryCategory, `Probe.PolycategoryClosed]
+    `Probe.PolycategoryCategory, `Probe.PolycategoryClosed, `Probe.PolycategoryDefinable,
+    `Probe.PolycategoryNets]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -125,3 +127,27 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms rootCurry_natural_left
 #print axioms rootCurry_natural_right
 #print axioms rootCurry_laws
+-- P6
+#print axioms plainSiteEquivalent_iff_of_wireShaped
+#print axioms wireShaped_plainSite
+#print axioms wireShaped_relocate
+#print axioms wireShaped_disjointUnion
+#print axioms wireShaped_etaWires
+#print axioms definable_placed_iff
+#print axioms definable_placed_iff_equivalent
+#print axioms exists_admissible_not_definable
+#print axioms wiredCut_interp_equivalent
+#print axioms IsDefinableArrow.comp
+#print axioms definable_arrow_laws
+#print axioms tensorWires_comp_wireShaped_iff
+#print axioms tensorArrow_isTensor_definable
+#print axioms tensorArrow_isCotensor_definable
+#print axioms vehicle_isDefinableArrow
+#print axioms exists_correctLinking
+#print axioms not_isDefinableArrow_nil
+#print axioms vehicle_plainSiteEquivalent_iff
+#print axioms etaWires_eq_vehicle
+#print axioms exists_composedLinking
+#print axioms IsComposedLinking.isCorrectLinking
+#print axioms IsComposedLinking.unique
+#print axioms wiredCut_presents_composed

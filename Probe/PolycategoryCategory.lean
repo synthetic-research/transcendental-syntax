@@ -27,8 +27,10 @@ canonical identity, relocated. They are admissible morphisms, inverse, and natur
 The laws are up to `PlainSiteEquivalent`. Naturality is for admissible morphisms: it uses the unit
 laws of the components. `hMGU` appears where a composite or M0 does.
 
-**Not claimed.** No coherence law (pentagon, hexagon) is stated. There is no unit of the tensor.
-Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL without units.
+**Not claimed.** No coherence law (pentagon, hexagon) is proved; by hand, they are consequences of
+the universal property of the tensor in the polycategory (`Probe/PolycategoryTensor.lean`). There is
+no unit of the tensor. Scope: the localised stellar model of `Experiments/LocalisedStellar`,
+unchanged; MLL without units.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeMultiplicative

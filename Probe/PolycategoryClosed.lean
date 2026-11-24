@@ -20,7 +20,8 @@ to the other (`rootCurry`), and `uncurryReloc` back (`rootUncurry`):
 Both use the step of the cut at a tensor (P1; on the side of the par, `wiredCut_par_union`, the same
 by (CO)), the unit law at `B^⊥`, for which `f` must be admissible at that entry, and (EQ).
 `rootCurry_laws` collects them for the admissible morphisms, with `B^⊥ ⅋ C` for the internal hom.
-Naturality in `B` is not stated.
+Naturality in `B` is not proved; by hand, it is a consequence of the universal property of the
+cotensor in the polycategory (`Probe/PolycategoryTensor.lean`).
 
 `hMGU` appears where a composite or M0 does. **Not claimed:** units of the tensor; any law not in
 `CurryingLaws`. Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL
