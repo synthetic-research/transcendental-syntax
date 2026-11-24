@@ -45,8 +45,9 @@ everything but the identities. The canonical identities are arrows, but the unit
 holds exactly at the entries where it is admissible (`comp_identity_iff`).
 
 **What this still is not.**
-- The transcription's own differences (equal lists read by `ListIso.ofEq`, the permutations in the
-  unit laws, the action indexed by `Δ ≅ Σ`): see `Probe/PolycategoryStarDef.lean`.
+- The transcription's own differences (equal lists read by `ListIso.ofEq`, the action indexed by
+  `Δ ≅ Σ`): see `Probe/PolycategoryStarDef.lean`. The unit laws are Shulman's
+  (`unit_left_last`, `unit_right_first`); the fields state them at every position.
 - *`(0, 0)`-ary hom-sets.* `Hom K []` is part of the structure, as `(0, 0) ∈ {0} × N` asks, and the
   composites `P(; A•) × P(; A) → P(;)` land in it. What it is in the model is not studied. By
   Shulman's Theorem 7.12 the positive-ary part determines everything but the `(0, 0)`-ary

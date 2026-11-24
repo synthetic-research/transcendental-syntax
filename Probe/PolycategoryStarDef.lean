@@ -25,7 +25,12 @@ bullets of Definition 7.2, for `i = j = r`:
 - (2.4), (2.5), (2.6), each in the two orders of the two cut entries of the arrow that has both
   (`assoc_after`, `assoc_before`, `parallel_out_ba`, `parallel_out_ab`, `parallel_in_ab`,
   `parallel_in_ba`), and (2.7) (`equivariance`);
-- with identities, the unit laws (`unit_left`, `unit_right`).
+- with identities, the unit laws (`unit_left`, `unit_right`). Shulman states them where both
+  sides make sense: `1_A ∘ f = f` when `A` is the last entry of `f`, and `f ∘ 1_A = f` when `A•` is
+  the first (`unit_left_last`, `unit_right_first`, which are his axioms). The fields ask more: the
+  laws at every position of the cut entry, with the permutation that puts the identity's remaining
+  entry where the cut entry was (`unitLeft`, `unitRight`). By (2.7) and functoriality they follow
+  from the literal ones [hand].
 
 **Where this differs from the letter of the definition.**
 - *Equal lists.* Shulman's lists are equal as lists. Ours, such as `(Γ ++ Δ) ++ Λ` and
@@ -33,11 +38,6 @@ bullets of Definition 7.2, for `i = j = r`:
   is read over the equal list by the identity permutation `ListIso.ofEq`. The axioms carry these
   where the two sides need them. The involution is strict as an equation (`dual_dual`), not by
   definition.
-- *The unit laws.* `1_A ∘ f = f` is well typed only up to a permutation: the identity's remaining
-  entry takes the place of the cut entry, at the end of the list (`unitLeft`) or at its start
-  (`unitRight`). This is Shulman's "whenever the permutations make everything well-typed". With
-  no permutation when `A` is the last entry of `f` (`unit_left_last`) or `A•` the first
-  (`unit_right_first`).
 - *The action.* Shulman's action is indexed by the isomorphisms `Δ• ≅ Σ•`, ours by `Δ ≅ Σ`. They
   correspond one to one, since `•` acts entry by entry and is an involution [hand].
 - *Occurrences.* A composite along `A` is taken at a given occurrence of `A` (the split
@@ -449,8 +449,8 @@ structure RightStarPolycategory (dual : α → α) (Hom : List α → Type)
     (f : Hom (Δ₁ ++ A :: Δ₂)) (g : Hom (Ψ₁ ++ dual A :: Ψ₂)),
     comp A (act ρ g) (act σ f) = act (ListIso.cutSum σ ρ hσ hρ) (comp A g f)
 
-/-- **The laws with the identities** `1^r_A ∈ P(; A, A•)`: the unit laws, with the permutation that
-makes them well-typed. -/
+/-- **The laws with the identities** `1^r_A ∈ P(; A, A•)`: the unit laws at every position of the
+cut entry, with the permutation that puts the identity's remaining entry in its place. -/
 structure RightStarPolycategoryUnits (dual : α → α) (Hom : List α → Type)
     (act : ∀ {Γ Γ' : List α}, ListIso Γ Γ' → Hom Γ → Hom Γ')
     (comp : ∀ (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α},
@@ -472,8 +472,8 @@ variable {dual : α → α} {Hom : List α → Type}
     Hom (Ψ₁ ++ dual A :: Ψ₂) → Hom (Δ₁ ++ A :: Δ₂) → Hom (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)}
   {ident : ∀ A, Hom [A, dual A]}
 
-/-- **The left unit law with no permutation**: when `A` is the last entry of `f`, `1_A ∘ f = f`,
-read over the equal list. -/
+/-- **Shulman's left unit axiom**: when `A` is the last entry of `f` both sides make sense, and
+`1_A ∘ f = f`, read over the equal list. -/
 theorem unit_left_last (P : RightStarPolycategoryUnits dual Hom act comp ident) (A : α)
     {Δ₁ : List α} (f : Hom (Δ₁ ++ [A])) :
     comp A (Ψ₁ := [A]) (Ψ₂ := []) (ident A) f = act (ListIso.ofEq (by simp)) f := by
@@ -482,7 +482,7 @@ theorem unit_left_last (P : RightStarPolycategoryUnits dual Hom act comp ident) 
   exact ListIso.ext (by
     simp [ListIso.unitLeft, ListIso.cast, ListIso.swap, ListIso.ofEq, List.zipIdx_append])
 
-/-- **The right unit law with no permutation**: when `A•` is the first entry of `f`,
+/-- **Shulman's right unit axiom**: when `A•` is the first entry of `f` both sides make sense, and
 `f ∘ 1_A = f`, read over the equal list. -/
 theorem unit_right_first (P : RightStarPolycategoryUnits dual Hom act comp ident) (A : α)
     {Ψ₂ : List α} (f : Hom ([] ++ dual A :: Ψ₂)) :

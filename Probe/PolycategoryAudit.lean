@@ -6,6 +6,7 @@ import Probe.PolycategoryLists
 import Probe.PolycategoryNets
 import Probe.PolycategoryQuotient
 import Probe.PolycategoryStar
+import Probe.PolycategoryCountExamples
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -26,7 +27,8 @@ run_cmd do
     `Probe.PolycategoryTensor, `Probe.PolycategoryExamples, `Probe.PolycategoryStructural,
     `Probe.PolycategoryCategory, `Probe.PolycategoryClosed, `Probe.PolycategoryDefinable,
     `Probe.PolycategoryNets, `Probe.PolycategoryQuotient, `Probe.PolycategoryStarDef,
-    `Probe.PolycategoryStar]
+    `Probe.PolycategoryStar, `Probe.PolycategoryFusedWires, `Probe.PolycategoryTreeCount,
+    `Probe.PolycategoryMemberCount, `Probe.PolycategoryCountExamples]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -201,3 +203,22 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms arrows_rightStar
 #print axioms admissibleArrows_rightStarUnits
 #print axioms definableArrows_rightStarUnits
+-- P9
+#print axioms fusedStar_mem
+#print axioms fusedStar_isAdmissibleArrow
+#print axioms fusedStar_not_definable
+#print axioms forest_of_singletons
+#print axioms siteMatched_of_varPayloads
+#print axioms fused_free
+#print axioms blockCount_fuse
+#print axioms forest_mono
+#print axioms connected_reroute
+#print axioms not_forest_of_leafless
+#print axioms tree_count
+#print axioms blockCount_wit
+#print axioms dualWitFamily_facts
+#print axioms blockCount_starPartition
+#print axioms member_count
+#print axioms missingCount_eq_zero
+#print axioms admissible_starCount
+#print axioms count_examples
