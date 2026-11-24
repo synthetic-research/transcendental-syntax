@@ -39,6 +39,7 @@ import Probe.ExternalCoverageExamples
 import Probe.NoIdentity
 import Probe.AdmissibleMorphisms
 import Probe.AdmissibleFixedPoints
+import Probe.IdentityAdmissible
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -536,3 +537,28 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms IsLeftIdentity.admissibleAt
 #print axioms IsRightIdentity.admissibleAt
 #print axioms AdmissibleAt.rays_unique
+
+/-! ## The canonical identity on admissible morphisms (I3) -/
+
+#print axioms rayRef_wiring
+#print axioms exists_route_of_wiring
+#print axioms dual_siteColours_iff
+#print axioms exists_attached
+#print axioms Attached.owner_even
+#print axioms Attached.owner_odd
+#print axioms rayRef_union_wiring
+#print axioms siteRay_of_selected
+#print axioms not_formulaSites_of_apart
+#print axioms Attached.linked
+#print axioms Attached.dual
+#print axioms ofFamily_occurrences
+#print axioms Attached.solution_even
+#print axioms Attached.solution_odd
+#print axioms Attached.solution_solves
+#print axioms Attached.owner_eq_of_reach
+#print axioms Attached.reach_owner
+#print axioms Attached.star_variant
+#print axioms Attached.owner_occurs
+#print axioms Attached.contracted_equivalent
+#print axioms map_eq_of_moves_self
+#print axioms frozenCut_wiring_equivalent
