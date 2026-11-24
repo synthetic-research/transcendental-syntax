@@ -66,7 +66,10 @@ that cannot be dropped, `LocalisedStellar.CanonicalIdentity` the canonical ident
 `LocalisedStellar.Admissibility` the admissible morphisms and arrows, closed under composition,
 `LocalisedStellar.WiringRelocation` the cut of an admissible member with the wiring,
 `LocalisedStellar.UnitLaws` the unit laws, exactly at the admissible entries,
-`LocalisedStellar.IdentityCriterion` which objects have identities, and
+`LocalisedStellar.IdentityCriterion` which objects have identities,
+`LocalisedStellar.LawRecords` the records of the laws of a category and of a duality,
+`LocalisedStellar.AdmissibleCategory` the category of the admissible morphisms,
+`LocalisedStellar.MorphismDuality` the duality of morphisms, and
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -151,15 +154,17 @@ external coverage, admissibility and the unit laws, which are in
 `LocalisedStellar.CanonicalIdentity`, `LocalisedStellar.CutArrows`,
 `LocalisedStellar.ExternalCoverage`, `LocalisedStellar.Admissibility`,
 `LocalisedStellar.WiringRelocation`, `LocalisedStellar.UnitLaws` and
-`LocalisedStellar.IdentityCriterion`; completeness on balanced sequents and the unbalanced
-completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexamples of
-associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
-on formulas, which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the
-joint universe of the axiom's two sites and Def 5.14 in both readings, which are in
-`LocalisedStellar.SourceUniverse`; Def 3.15's readings, which are in the main library's
-`SharedVariables`. Statements of the research probes of branch `research/c3-v0-completeness`
-(`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`, `Probe/V0ColourSelection.lean`), promoted
-under the names here; the probes stay unchanged.
+`LocalisedStellar.IdentityCriterion`; the category of the admissible morphisms and the duality,
+which are in `LocalisedStellar.AdmissibleCategory` and `LocalisedStellar.MorphismDuality`, with
+their records of laws in `LocalisedStellar.LawRecords`; completeness on balanced sequents and the
+unbalanced completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the
+counterexamples of associativity on arbitrary behaviours, which are in
+`LocalisedStellar.Associativity`, and its proof on formulas, which is in
+`LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the joint universe of the
+axiom's two sites and Def 5.14 in both readings, which are in `LocalisedStellar.SourceUniverse`;
+Def 3.15's readings, which are in the main library's `SharedVariables`. Statements of the research
+probes of branch `research/c3-v0-completeness` (`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`,
+`Probe/V0ColourSelection.lean`), promoted under the names here; the probes stay unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

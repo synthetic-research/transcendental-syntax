@@ -16,13 +16,19 @@ the localised stellar model ((V0) in #58, C3), under the library's assumption on
   an arrow over `Γ, Δ` (`IsArrow.comp`). The names of the laws are those of Curien and Obradović
   (arXiv 1602.07502, Definition 1), whose cyclic operads have one colour: here the colours are the
   formulas, and an entry of colour `A` is composed with one of colour `A^⊥`.
+- *Equality and relocation.* Arrows respect the equality up to the sites of plain rays
+  (`IsArrow.congr`), and a relocation that moves the entries moves them (`IsArrow.relocate`). With
+  two entries the arrows are the morphisms (`isMorphism_iff_isArrow`), which so are moved too
+  (`IsMorphism.relocate`).
 - *Congruence* (`wiredCut_congr_equivalent`): the wired cut respects presentations, in both
   arguments, with nothing asked of the constellations, as it respects the equality up to the sites
   of plain rays (`PlainSiteEquivalent.wiredCut`, `LocalisedStellar.PlainSiteEquivalence`).
 - *Commutativity*, up to presentation. The frozen cut is symmetric (`frozenCut_comm`), with nothing
-  asked of the constellations. The wired cut of members `Φ` of `⊢ B, Γ` and `Ψ` of `⊢ B^⊥, Δ`, all
-  the addresses apart, along `B`, is that of `Ψ` and `Φ` along `B^⊥`, with the two addresses
-  exchanged, in arbitrary contexts (`wiredCut_swap`); for arrows this is (CO) (`comp_comm`).
+  asked of the constellations; at one address, the cut of `X` and `Y` along `B` is that of `Y` and
+  `X` along `B^⊥` (`frozenCut_swap`). The wired cut of members `Φ` of `⊢ B, Γ` and `Ψ` of
+  `⊢ B^⊥, Δ`, all the addresses apart, along `B`, is that of `Ψ` and `Φ` along `B^⊥`, with the two
+  addresses exchanged, in arbitrary contexts (`wiredCut_swap`); for arrows this is (CO)
+  (`comp_comm`).
   ```lean
   theorem wiredCut_swap
       (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
@@ -62,7 +68,7 @@ Items 2 and 3 enter only through the frozen contraction: located rays, and the c
 of the cut formula.
 
 **Changes from the research proofs.** The statements are the probes', with `hMGU` first in
-`wiredCut_swap`.
+`wiredCut_swap`. `IsMorphism.relocate` is new: the probes build its proof where they need it.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -91,6 +97,32 @@ formulas of the placement, at their addresses. With the two entries `A^⊥` and 
 structure IsArrow (Θ : Placement) (Φ : RawConstellation signature) : Prop where
   apart : PlacedApart Θ
   mem : placed Θ Φ
+
+section Equality
+
+variable {Θ Θ' : Placement} {Φ Φ' : RawConstellation signature} {ρ : SiteRelocation}
+
+/-- **A morphism is an arrow over two entries.** -/
+theorem isMorphism_iff_isArrow {A B : Formula} {a b : SequentVertex} :
+    IsMorphism A B a b Φ ↔ IsArrow [(A.dual, a), (B, b)] Φ :=
+  ⟨fun h => ⟨h.apart, h.mem⟩, fun h => ⟨h.apart, h.mem⟩⟩
+
+/-- **Being an arrow respects the equality**, up to the sites of plain rays. -/
+theorem IsArrow.congr (h : PlainSiteEquivalent Φ Φ') : IsArrow Θ Φ ↔ IsArrow Θ Φ' :=
+  ⟨fun hf => ⟨hf.apart, h.placed_iff.mp hf.mem⟩, fun hf => ⟨hf.apart, h.placed_iff.mpr hf.mem⟩⟩
+
+/-- **A relocation that moves the entries moves the arrows.** -/
+theorem IsArrow.relocate (h : MovesPlacement ρ Θ Θ') (hf : IsArrow Θ Φ) :
+    IsArrow Θ' (ρ.relocate Φ) :=
+  ⟨h.placedApart hf.apart, h.placed_iff.mpr hf.mem⟩
+
+/-- **And the morphisms**: the two-entry case. -/
+theorem IsMorphism.relocate {A B : Formula} {a b a₁ b₁ : SequentVertex}
+    (h : MovesPlacement ρ [(A.dual, a), (B, b)] [(A.dual, a₁), (B, b₁)])
+    (hf : IsMorphism A B a b Φ) : IsMorphism A B a₁ b₁ (ρ.relocate Φ) :=
+  isMorphism_iff_isArrow.mpr ((isMorphism_iff_isArrow.mp hf).relocate h)
+
+end Equality
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
   {A : Formula} {w v : SequentVertex} {Γ Δ : Placement} {f g : RawConstellation signature}
@@ -123,6 +155,14 @@ theorem wiredCut_congr_equivalent (hf : f.PresentationEquivalent f')
 theorem frozenCut_comm (L : StableSite → Prop) (X Y : RawConstellation signature) :
     (frozenCut hMGU L X Y).PresentationEquivalent (frozenCut hMGU L Y X) :=
   frozenContraction_congr hMGU ⟨RawConstellation.disjointUnion_comm X Y⟩
+
+/-- **The frozen cut at one address is symmetric**: the cut of `X` and `Y` along `B` is that of `Y`
+and `X` along `B^⊥`, at the same address, up to presentation. Nothing is asked of `X` or `Y`. -/
+theorem frozenCut_swap (B : Formula) (w : SequentVertex) (X Y : RawConstellation signature) :
+    (frozenCut hMGU (formulaSites B w) X Y).PresentationEquivalent
+      (frozenCut hMGU (formulaSites B.dual w) Y X) := by
+  rw [formulaSites_dual]
+  exact frozenCut_comm hMGU _ X Y
 
 /-- **The wired cut is symmetric**, up to presentation: for members `Φ` of `⊢ B, Γ` and `Ψ` of
 `⊢ B^⊥, Δ`, all the addresses apart, the wired cut of `Φ` and `Ψ` along `B` is that of `Ψ` and `Φ`
