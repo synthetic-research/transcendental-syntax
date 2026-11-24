@@ -49,6 +49,7 @@ import Probe.AdmissibleCuts
 import Probe.CutDerivations
 import Probe.CutDerivationVehicles
 import Probe.CutDerivationExamples
+import Probe.CutDerivationImage
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -794,3 +795,18 @@ open TranscendentalSyntax.MLL.ProbeDerivations
 #print axioms cutAxioms_cutFreeForm
 #print axioms cutAxioms_interp_equivalent
 #print axioms tensorOfAxioms_interp_not_same
+
+/-! ## The image of the interpretation of derivations (E6) -/
+
+#print axioms not_plain_of_plainSiteEquivalent
+#print axioms plainSiteEquivalent_vehicle_iff
+#print axioms linking_of_interp
+#print axioms interp_of_linking
+#print axioms interp_image_iff_of_balanced
+#print axioms sequent_of_interp
+#print axioms interp_iff_of_balanced
+#print axioms CutDerivation.balanced
+#print axioms interp_image_iff_of_derivable
+#print axioms interp_image_iff_of_joinsDual
+#print axioms no_cutDerivation_negAtomTensor
+#print axioms interp_image_needs_balance
