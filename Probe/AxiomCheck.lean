@@ -19,6 +19,7 @@ import Probe.TensorAssociativity
 import Probe.BlockTrees
 import Probe.ConnectivityLift
 import Probe.BlockFactsBridge
+import Probe.BlockAssociativity
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -246,3 +247,18 @@ open TranscendentalSyntax.MLL.ProbeBlockDecomposition
 #print axioms placedBlockFacts_of_placed
 #print axioms placedBlockFacts_leaf
 #print axioms placed_pair
+
+/-! ## The block decomposition, for every bracketing (A4) -/
+
+#print axioms placed_eq_iterPar
+#print axioms iterPar_eq_of_placement_eq
+#print axioms exists_bracketing
+#print axioms sequent_eq_iterPar
+#print axioms exists_sequent_eq_iterPar
+#print axioms par_assoc_apart
+#print axioms tensor_assoc_apart
+#print axioms placedApart_root
+#print axioms par_assoc_root
+#print axioms tensor_assoc_root
+#print axioms sequent_eq_rootRight'
+#print axioms sequent_eq_rootLeft'
