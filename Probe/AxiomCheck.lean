@@ -1,5 +1,6 @@
 import Probe.EmptyStar
 import Probe.SequentTestSide
+import Probe.SequentNoNegativeRay
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -28,3 +29,9 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms sequent_testSide
 #print axioms placed_memberSign_unique
 #print axioms placed_memberSign_free
+
+/-! ## Stage 2: no negative ray at a positive leaf, for every sequent member -/
+
+#print axioms placed_no_negativeRay_at_atom
+#print axioms sequent_no_negativeRay_at_atom
+#print axioms no_negativeRay_at_atom_of_sequent
