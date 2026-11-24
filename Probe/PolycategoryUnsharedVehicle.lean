@@ -2,7 +2,7 @@ import Probe.PolycategoryErasedCut
 import Probe.ResidualProjection
 
 /-!
-# Probe (research only, #58 C3): an admissible inhabitant that shares no variable (P9 d′)
+# Probe (research only, #58 C3): two admissible inhabitants that are not definable (P9 d′)
 
 Track P, stage P9 (d′), a second example, for the note on observations. Every result is [Lean].
 
@@ -16,9 +16,16 @@ and no plain ray. For every `i`, over `⊢ Xᵢ, Xᵢ^⊥` (with `Xᵢ` at `u`, 
 - it differs from the axiom vehicle even after erasing the plain rays
   (`unshared_not_sameErased_wire`).
 So the padded vehicle of `Probe/PolycategoryPaddedVehicle.lean` is not the only obstruction to
-definability: VariablePairing fails here for a reason that plain rays do not account for. Whether
-an orthogonality to arbitrary tests separates it from the definable vehicles is not settled in this
-file; see the note.
+definability: VariablePairing fails here for a reason that plain rays do not account for.
+
+Track A's `closedTwoRay u v i`, `[+u(X), −v(i·r)]`, a member of `⊢ Xᵢ, Xᵢ^⊥` whose second payload is
+not a variable, is an admissible arrow there (`closedTwoRay_isAdmissibleArrow`, from
+`sameP_not_kerNorm_frozen`) and not wire-shaped (`closedTwoRay_not_wireShaped`), so not definable
+(`closedTwoRay_not_definable`): VariablePairing fails in its other two ingredients, the bare payload
+and the sharing of a variable between two rays of opposite signs.
+
+Whether an orthogonality to arbitrary tests separates these from the definable vehicles is not
+settled in this file; see the note.
 
 Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL without units.
 No `hMGU`.
@@ -151,5 +158,38 @@ theorem unshared_not_sameErased_wire :
     (axiomVehicle_definable 0)
 
 end Unshared
+
+/-! ## A payload that is not a variable -/
+
+section Closed
+
+variable {u v : SequentVertex} {i : Nat}
+
+/-- **Track A's star `[+u(X), −v(i·r)]`**, a member of `⊢ Xᵢ, Xᵢ^⊥` (`closedTwoRay_mem`), is an
+admissible arrow there (the first conjunct of `sameP_not_kerNorm_frozen`). -/
+theorem closedTwoRay_isAdmissibleArrow
+    (hMGU : ∀ n, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+    (hΘ : PlacedApart [(Formula.atom i, u), (Formula.negAtom i, v)]) :
+    IsAdmissibleArrow [(.atom i, u), (.negAtom i, v)] (ProbeFrozenCut.closedTwoRay u v i) :=
+  (ProbeResidual.sameP_not_kerNorm_frozen hMGU hΘ).1
+
+/-- **It is not wire-shaped**: a payload is not a variable. -/
+theorem closedTwoRay_not_wireShaped : ¬ WireShaped (ProbeFrozenCut.closedTwoRay u v i) := by
+  intro h
+  obtain ⟨b, ℓ, ℓ', x, hs⟩ := h 0 _ rfl
+  have hl : siteRay true (.address u) X = siteRay b ℓ (.var x) ∧
+      siteRay false (.address v) (ProbeFrozenCut.closedPayload i) =
+        siteRay (!b) ℓ' (.var x) := by
+    have := congrArg (fun s : RawStar signature => List.ofFn s.2) hs
+    simpa [binaryStar, List.ofFn_succ] using this
+  obtain ⟨-, -, e₁⟩ := siteRay_inj hl.2
+  cases e₁
+
+/-- **So it is not a definable arrow.** -/
+theorem closedTwoRay_not_definable {Θ : Placement} :
+    ¬ IsDefinableArrow Θ (ProbeFrozenCut.closedTwoRay u v i) :=
+  fun h => closedTwoRay_not_wireShaped h.wires
+
+end Closed
 
 end TranscendentalSyntax.MLL.ProbeMultiplicative

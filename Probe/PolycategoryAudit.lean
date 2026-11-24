@@ -296,3 +296,6 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms unshared_not_wireShaped
 #print axioms unshared_plainSite_not_definable
 #print axioms unshared_not_sameErased_wire
+#print axioms closedTwoRay_isAdmissibleArrow
+#print axioms closedTwoRay_not_wireShaped
+#print axioms closedTwoRay_not_definable
