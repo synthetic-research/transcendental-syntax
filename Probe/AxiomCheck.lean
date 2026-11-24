@@ -53,6 +53,7 @@ import Probe.CutDerivationImage
 import Probe.DefinableConditions
 import Probe.ArrowNormalisation
 import Probe.ArrowNormalisationLaws
+import Probe.CutReductions
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -924,3 +925,32 @@ open TranscendentalSyntax.MLL.ProbeNormalisation
 #print axioms membership_independent
 #print axioms admissibility_independent
 #print axioms wireShape_independent
+
+/-! ## The cut reductions, on interpretations (E7) -/
+
+#print axioms CutDerivation.interp_isArrow
+#print axioms CutDerivation.interp_cut_at
+#print axioms CutDerivation.interp_cast
+#print axioms CutDerivation.interp_dualDual
+#print axioms CutDerivation.interp_cut_comm
+#print axioms CutDerivation.interp_cut_identity
+#print axioms CutDerivation.interp_ax_exch
+#print axioms CutDerivation.interp_ax
+#print axioms CutDerivation.interp_cut_ax_atom
+#print axioms CutDerivation.interp_cut_ax_negAtom
+#print axioms CutDerivation.interp_ax_cut_atom
+#print axioms CutDerivation.interp_ax_cut_negAtom
+#print axioms CutDerivation.interp_cut_par_tensor
+#print axioms CutDerivation.interp_cut_tensor_par
+#print axioms CutDerivation.interp_front
+#print axioms CutDerivation.interp_cut_par
+#print axioms CutDerivation.interp_cut_exch
+#print axioms CutDerivation.interp_cut_tensor_left
+#print axioms CutDerivation.interp_cut_tensor_right
+#print axioms CutDerivation.interp_cut_cut_left
+#print axioms CutDerivation.interp_cut_cut_right
+#print axioms CutDerivation.same_iff
+#print axioms CutDerivation.Same.par
+#print axioms CutDerivation.Same.tensor
+#print axioms CutDerivation.Same.exch
+#print axioms CutDerivation.Same.cut
