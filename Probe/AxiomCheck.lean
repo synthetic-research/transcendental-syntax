@@ -50,6 +50,7 @@ import Probe.CutDerivations
 import Probe.CutDerivationVehicles
 import Probe.CutDerivationExamples
 import Probe.CutDerivationImage
+import Probe.DefinableConditions
 import Probe.ArrowNormalisation
 import Probe.ArrowNormalisationLaws
 
@@ -908,3 +909,18 @@ open TranscendentalSyntax.MLL.ProbeNormalisation
 #print axioms identity_comp_same_normAt
 #print axioms canonicalComposite_same_norm
 #print axioms rootRetract_same_norm
+
+/-! ## The three conditions of definability (E8) -/
+
+#print axioms oneVehicle_admissible
+#print axioms oneVehicle_iff_wireShaped
+#print axioms definable_iff_oneVehicle
+#print axioms CutDerivation.sequentIndexBalance_eq_zero
+#print axioms no_cutDerivation_mistyped
+#print axioms mistypedWire_admissible
+#print axioms mistypedWire_wireShaped
+#print axioms mistypedWire_not_mem
+#print axioms generic_not_wireShaped
+#print axioms membership_independent
+#print axioms admissibility_independent
+#print axioms wireShape_independent
