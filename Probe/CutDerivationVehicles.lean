@@ -1,7 +1,7 @@
 import Probe.CutDerivations
 
 /-!
-# Probe (research only, #58 C3): the interpretations of derivations with cut are vehicles (E2, E3)
+# Probe (research only, #58 C3): the interpretations of derivations with cut are vehicles (E2–E4)
 
 For the interpretation of `Probe/CutDerivations.lean`.
 
@@ -47,6 +47,25 @@ derivations is defined here, and a cut-free form is not stated to be a normal fo
 missing for that, on the library's side: a proof structure with cuts for a derivation with cut, and
 the statement that the normal form of its cut elimination (`CutStep`) has the composed linking as
 its axioms, which the library lists as not proved (`LocatedCutElimination`).
+
+**When two interpretations are equal** (E4, `CutDerivation.interp_same_iff`). Let `d` and `d'` be
+derivations with cut of one sequent, with cut-free forms `d₀` and `d₀'`. At every apart placement,
+the interpretations of `d` and `d'` are `PlainSiteEquivalent` exactly when the linkings of `d₀` and
+`d₀'` are `SignedLinkEquiv`, the same pairs up to order. For the linkings of derivations this is the
+library's `LinkEquiv`, the same up to order and orientation (`signedLinkEquiv_linking_iff`). It is
+proved from the library's `oneLinkingVehicle_presentationEquivalent_iff`. Vehicles have no plain
+ray, so for them `PlainSiteEquivalent` is the equivalence of presentations
+(`vehicles_plainSiteEquivalent_iff`), and so it is for the interpretations of derivations
+(`interp_plainSiteEquivalent_iff`, `interp_equivalent_iff`). With `d = d'`: the linking of a
+cut-free form is unique up to order (`cutFreeForm_unique`, through the interpretation, so with
+`hMGU`). In this sense the interpretation identifies exactly the derivations whose cut-free forms
+have the same linking.
+
+**Not claimed.** That every member, or every admissible member, of a sequent is the interpretation
+of a derivation of it: `⊢ Xᵢ` has an admissible member and no derivation
+(`Probe/AdmissibleInhabited.lean`). That the derivations up to this equality are a free category, or
+that this is a semantics of proof nets with cuts: the statements above are about derivations and the
+linkings of their cut-free forms.
 
 `hMGU` is an argument of the interpretation. Scope: the localised stellar model of
 `Experiments/LocalisedStellar`, unchanged; MLL without units.
@@ -620,5 +639,138 @@ theorem CutDerivation.interp_cut_equivalent {A : Formula} {Γ Δ : List Formula}
   exact ⟨(a.trans b).trans c.symm⟩
 
 end Forms
+
+/-! ## When two interpretations are equal (E4) -/
+
+section Equality
+
+/-- **Constellations without plain rays** are equivalent up to the sites of plain rays exactly when
+they are equivalent presentations. -/
+theorem plainSiteEquivalent_iff_of_not_plain {Φ Φ' : RawConstellation signature}
+    (h : ∀ (k p : Nat) (x : Term signature), Φ.rayRef k p = some x → ¬ PlainTerm x)
+    (h' : ∀ (k p : Nat) (x : Term signature), Φ'.rayRef k p = some x → ¬ PlainTerm x) :
+    PlainSiteEquivalent Φ Φ' ↔ Φ.PresentationEquivalent Φ' := by
+  have e : Φ.mapRays forgetSite = Φ :=
+    TreeExecution.mapRays_eq_self fun k p x hx => forgetSite_of_not_plain (h k p x hx)
+  have e' : Φ'.mapRays forgetSite = Φ' :=
+    TreeExecution.mapRays_eq_self fun k p x hx => forgetSite_of_not_plain (h' k p x hx)
+  unfold PlainSiteEquivalent
+  rw [e, e']
+
+/-- **The rays of a vehicle are not plain.** -/
+theorem vehicle_not_plain (L : Links) (k p : Nat) (x : Term signature)
+    (hx : (oneLinkingVehicle L).rayRef k p = some x) : ¬ PlainTerm x := by
+  rw [oneLinkingVehicle_eq_ofPairs] at hx
+  obtain ⟨-, y, -, rfl⟩ := rayRef_ofPairs_lt hx
+  exact siteRay_not_plain
+
+/-- **Two vehicles** are equivalent up to the sites of plain rays exactly when they are equivalent
+presentations. -/
+theorem vehicles_plainSiteEquivalent_iff (L L' : Links) :
+    PlainSiteEquivalent (oneLinkingVehicle L) (oneLinkingVehicle L') ↔
+      (oneLinkingVehicle L).PresentationEquivalent (oneLinkingVehicle L') :=
+  plainSiteEquivalent_iff_of_not_plain (vehicle_not_plain L) (vehicle_not_plain L')
+
+variable {Γ : List Formula}
+
+/-- **The vehicles of two derivations at an apart placement** are equivalent presentations exactly
+when the derivations' linkings are the same, up to the order of the pairs: at the root placement
+this is the library's `oneLinkingVehicle_presentationEquivalent_iff`, and the two placements are
+moved onto each other. -/
+theorem vehicles_equivalent_iff (d₀ d₀' : Derivation Γ) {Θ : Placement} (hΘ : Θ.map Prod.fst = Γ)
+    (hap : PlacedApart Θ) :
+    (oneLinkingVehicle (d₀.links Θ)).PresentationEquivalent (oneLinkingVehicle (d₀'.links Θ)) ↔
+      SignedLinkEquiv d₀.linking d₀'.linking := by
+  have hr : (rootPlacement Γ 0).map Prod.fst = Γ := map_fst_rootPlacement Γ 0
+  obtain ⟨σ, hσ⟩ := exists_moves (Θ := rootPlacement Γ 0) (Θ' := Θ) (by rw [hr, hΘ])
+    (rootPlacement_apart Γ 0) hap
+  obtain ⟨τ, hτ⟩ := exists_moves (Θ := Θ) (Θ' := rootPlacement Γ 0) (by rw [hr, hΘ]) hap
+    (rootPlacement_apart Γ 0)
+  rw [← oneLinkingVehicle_presentationEquivalent_iff d₀.isLinking d₀'.isLinking]
+  constructor
+  · rintro ⟨e⟩
+    have e' := mapRays_equiv (g := τ.ray) (fun π t => rename_ray π.forward t) e
+    have h₁ : (oneLinkingVehicle (d₀.links Θ)).mapRays τ.ray = oneLinkingVehicle d₀.linking :=
+      relocate_links d₀ hΘ hτ
+    have h₂ : (oneLinkingVehicle (d₀'.links Θ)).mapRays τ.ray = oneLinkingVehicle d₀'.linking :=
+      relocate_links d₀' hΘ hτ
+    rw [h₁, h₂] at e'
+    exact ⟨e'⟩
+  · rintro ⟨e⟩
+    have e' := mapRays_equiv (g := σ.ray) (fun π t => rename_ray π.forward t) e
+    have h₁ : (oneLinkingVehicle d₀.linking).mapRays σ.ray = oneLinkingVehicle (d₀.links Θ) :=
+      relocate_links d₀ hr hσ
+    have h₂ : (oneLinkingVehicle d₀'.linking).mapRays σ.ray = oneLinkingVehicle (d₀'.links Θ) :=
+      relocate_links d₀' hr hσ
+    rw [h₁, h₂] at e'
+    exact ⟨e'⟩
+
+/-- **For the linkings of two derivations**, the same up to the order of the pairs is the same up to
+their order and orientation: a derivation's links have their leaf of `Xᵢ` first. -/
+theorem signedLinkEquiv_linking_iff (d₀ d₀' : Derivation Γ) :
+    SignedLinkEquiv d₀.linking d₀'.linking ↔ LinkEquiv d₀.linking d₀'.linking := by
+  refine ⟨SignedLinkEquiv.linkEquiv, fun h => ?_⟩
+  have := perm_orient d₀ h
+  rwa [d₀'.orient_linking] at this
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **E4: two derivations with cut have the same interpretation exactly when their cut-free forms
+have the same linking**, at every apart placement. The same interpretation is
+`PlainSiteEquivalent`; the same linking is `SignedLinkEquiv`, the same pairs up to order. -/
+theorem CutDerivation.interp_same_iff (d d' : CutDerivation Γ) {d₀ d₀' : Derivation Γ}
+    (h : d.CutFreeForm d₀) (h' : d'.CutFreeForm d₀') {Θ : Placement} (hΘ : Θ.map Prod.fst = Γ)
+    (hap : PlacedApart Θ) :
+    PlainSiteEquivalent (d.interp hMGU Θ) (d'.interp hMGU Θ) ↔
+      SignedLinkEquiv d₀.linking d₀'.linking := by
+  have e := PlainSiteEquivalent.of_equivalent (d.interp_of_cutFreeForm hMGU h Θ hΘ hap)
+  have e' := PlainSiteEquivalent.of_equivalent (d'.interp_of_cutFreeForm hMGU h' Θ hΘ hap)
+  rw [← vehicles_equivalent_iff d₀ d₀' hΘ hap, ← vehicles_plainSiteEquivalent_iff]
+  exact ⟨fun k => (e.symm.trans k).trans e', fun k => (e.trans k).trans e'.symm⟩
+
+/-- **E4, up to presentation**: the same with equivalent presentations in place of
+`PlainSiteEquivalent`. -/
+theorem CutDerivation.interp_equivalent_iff (d d' : CutDerivation Γ) {d₀ d₀' : Derivation Γ}
+    (h : d.CutFreeForm d₀) (h' : d'.CutFreeForm d₀') {Θ : Placement} (hΘ : Θ.map Prod.fst = Γ)
+    (hap : PlacedApart Θ) :
+    (d.interp hMGU Θ).PresentationEquivalent (d'.interp hMGU Θ) ↔
+      SignedLinkEquiv d₀.linking d₀'.linking := by
+  obtain ⟨e⟩ := d.interp_of_cutFreeForm hMGU h Θ hΘ hap
+  obtain ⟨e'⟩ := d'.interp_of_cutFreeForm hMGU h' Θ hΘ hap
+  rw [← vehicles_equivalent_iff d₀ d₀' hΘ hap]
+  exact ⟨fun ⟨k⟩ => ⟨(e.symm.trans k).trans e'⟩, fun ⟨k⟩ => ⟨(e.trans k).trans e'.symm⟩⟩
+
+/-- **So on the interpretations of derivations the two equalities are one.** -/
+theorem CutDerivation.interp_plainSiteEquivalent_iff (d d' : CutDerivation Γ) {Θ : Placement}
+    (hΘ : Θ.map Prod.fst = Γ) (hap : PlacedApart Θ) :
+    PlainSiteEquivalent (d.interp hMGU Θ) (d'.interp hMGU Θ) ↔
+      (d.interp hMGU Θ).PresentationEquivalent (d'.interp hMGU Θ) := by
+  obtain ⟨d₀, h⟩ := d.exists_cutFreeForm hMGU
+  obtain ⟨d₀', h'⟩ := d'.exists_cutFreeForm hMGU
+  rw [d.interp_same_iff hMGU d' h h' hΘ hap, d.interp_equivalent_iff hMGU d' h h' hΘ hap]
+
+include hMGU in
+/-- **The linking of a cut-free form is unique**, up to the order of its pairs. -/
+theorem CutDerivation.cutFreeForm_unique {d : CutDerivation Γ} {d₀ d₀' : Derivation Γ}
+    (h : d.CutFreeForm d₀) (h' : d.CutFreeForm d₀') : SignedLinkEquiv d₀.linking d₀'.linking :=
+  (d.interp_same_iff hMGU d h h' (map_fst_rootPlacement Γ 0) (rootPlacement_apart Γ 0)).mp
+    (PlainSiteEquivalent.refl _)
+
+/-- **E4 for derivations without cut**: two derivations of the library without MIX have the same
+interpretation exactly when they have the same linking, up to the order and orientation of its
+pairs. -/
+theorem CutDerivation.interp_ofDerivation_same_iff {d₀ d₀' : Derivation Γ} (hm : d₀.MixFree)
+    (hm' : d₀'.MixFree) {Θ : Placement} (hΘ : Θ.map Prod.fst = Γ) (hap : PlacedApart Θ) :
+    PlainSiteEquivalent ((CutDerivation.ofDerivation d₀ hm).interp hMGU Θ)
+        ((CutDerivation.ofDerivation d₀' hm').interp hMGU Θ) ↔
+      LinkEquiv d₀.linking d₀'.linking := by
+  rw [← signedLinkEquiv_linking_iff]
+  refine CutDerivation.interp_same_iff hMGU _ _ ?_ ?_ hΘ hap
+  · exact (CutDerivation.cutFreeForm_iff _ (CutDerivation.ofDerivation_cutFree d₀ hm)).mpr
+      (CutDerivation.toDerivation_ofDerivation d₀ hm).symm
+  · exact (CutDerivation.cutFreeForm_iff _ (CutDerivation.ofDerivation_cutFree d₀' hm')).mpr
+      (CutDerivation.toDerivation_ofDerivation d₀' hm').symm
+
+end Equality
 
 end TranscendentalSyntax.MLL.ProbeDerivations

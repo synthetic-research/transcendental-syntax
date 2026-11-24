@@ -759,3 +759,16 @@ open TranscendentalSyntax.MLL.ProbeDerivations
 #print axioms CutDerivation.interp_equivalent_ofDerivation
 #print axioms CutDerivation.interp_moves_equivalent
 #print axioms CutDerivation.interp_cut_equivalent
+
+/-! ## When two interpretations of derivations are equal (E4) -/
+
+#print axioms plainSiteEquivalent_iff_of_not_plain
+#print axioms vehicle_not_plain
+#print axioms vehicles_plainSiteEquivalent_iff
+#print axioms vehicles_equivalent_iff
+#print axioms signedLinkEquiv_linking_iff
+#print axioms CutDerivation.interp_same_iff
+#print axioms CutDerivation.interp_equivalent_iff
+#print axioms CutDerivation.interp_plainSiteEquivalent_iff
+#print axioms CutDerivation.cutFreeForm_unique
+#print axioms CutDerivation.interp_ofDerivation_same_iff
