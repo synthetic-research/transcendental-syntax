@@ -50,6 +50,7 @@ import Probe.CutDerivations
 import Probe.CutDerivationVehicles
 import Probe.CutDerivationExamples
 import Probe.CutDerivationImage
+import Probe.ArrowNormalisation
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -825,3 +826,54 @@ open TranscendentalSyntax.MLL.ProbeDerivations
 #print axioms negativePair_mem
 #print axioms negativePair_admissible
 #print axioms sameSign_not_definable
+
+/-! ## Normalisation of arrows (F) -/
+
+open TranscendentalSyntax.MLL.ProbeNormalisation
+
+#print axioms cutIdentity_isArrow
+#print axioms cutIdentity_same
+#print axioms normAt_isArrow
+#print axioms admissibleAt_normAt
+#print axioms hasSiteRay_normAt
+#print axioms admissibleAt_normAt_iff
+#print axioms normAt_equivalent
+#print axioms normAt_same_iff
+#print axioms normAt_idem
+#print axioms normAt_congr
+#print axioms normAt_congr_equivalent
+#print axioms normAt_relocate
+#print axioms normAt_level
+#print axioms insert_identity_ctx
+#print axioms normAt_wiredCut_left
+#print axioms normAt_wiredCut_right
+#print axioms wiredCut_normAt_left
+#print axioms wiredCut_normAt_right
+#print axioms normAt_comm
+#print axioms normList_append
+#print axioms normList_isArrow
+#print axioms hasSiteRay_normList
+#print axioms admissibleAt_normList_iff
+#print axioms admissibleAt_normList
+#print axioms normList_congr
+#print axioms normList_congr_equivalent
+#print axioms normList_equivalent
+#print axioms normList_same_iff
+#print axioms normList_idem
+#print axioms normList_level
+#print axioms normList_perm
+#print axioms normList_relocate
+#print axioms normList_wiredCut_left
+#print axioms normList_wiredCut_right
+#print axioms normList_same_norm
+#print axioms norm_isArrow
+#print axioms norm_isAdmissibleArrow
+#print axioms norm_equivalent
+#print axioms norm_same_iff
+#print axioms norm_idem
+#print axioms norm_congr
+#print axioms norm_perm
+#print axioms norm_relocate
+#print axioms normList_cons_wiredCut_left
+#print axioms normList_cons_wiredCut_right
+#print axioms norm_wiredCut
