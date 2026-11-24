@@ -1,4 +1,5 @@
 import Probe.EmptyStar
+import Probe.SequentTestSide
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -20,3 +21,10 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms closedPair_execution
 #print axioms closedPair_execution_XY
 #print axioms closedPair_execution_union_singleClass_iff
+
+/-! ## Stage 1: every member of a sequent is a test side -/
+
+#print axioms placed_testSide
+#print axioms sequent_testSide
+#print axioms placed_memberSign_unique
+#print axioms placed_memberSign_free
