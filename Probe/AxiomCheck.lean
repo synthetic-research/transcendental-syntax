@@ -38,6 +38,7 @@ import Probe.ExternalCoverage
 import Probe.ExternalCoverageExamples
 import Probe.NoIdentity
 import Probe.AdmissibleMorphisms
+import Probe.AdmissibleFixedPoints
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -515,3 +516,23 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms admissibleAt_input
 #print axioms isAdmissible_wiredCut_iff
 #print axioms IsAdmissible.comp
+
+/-! ## Fixed points of the canonical identities are admissible (I2) -/
+
+#print axioms mem_wires_iff_route
+#print axioms hasSiteRay_etaWires
+#print axioms address_ne_of_apart
+#print axioms route_eq_of_address
+#print axioms admissibleAt_etaWires_left
+#print axioms admissibleAt_etaWires_right
+#print axioms canonicalIdentity_isAdmissible
+#print axioms signProfile_of_left_unit
+#print axioms signProfile_of_right_unit
+#print axioms fixed_point_admissible_left
+#print axioms fixed_point_admissible_right
+#print axioms fixed_point_admissible
+#print axioms IsLeftIdentity.signProfile_eq
+#print axioms IsRightIdentity.signProfile_eq
+#print axioms IsLeftIdentity.admissibleAt
+#print axioms IsRightIdentity.admissibleAt
+#print axioms AdmissibleAt.rays_unique
