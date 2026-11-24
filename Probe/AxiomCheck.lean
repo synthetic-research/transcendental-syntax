@@ -44,6 +44,7 @@ import Probe.AtomIdentities
 import Probe.AdmissibleCategory
 import Probe.CanonicalRetraction
 import Probe.RetractionKernel
+import Probe.MorphismDuality
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -675,3 +676,23 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms MapLaws.restrict
 #print axioms MapLaws.factor_unique
 #print axioms MapLaws.extend
+
+/-! ## The duality of morphisms (D) -/
+
+#print axioms isMorphism_dual_iff
+#print axioms isAdmissible_dual_iff
+#print axioms canonicalIdentity_dual_equivalent
+#print axioms frozenCut_comm
+#print axioms wiredCut_swap
+#print axioms wiredCut_dual
+#print axioms canonicalComposite_dual
+#print axioms relocate_congr_of_moves
+#print axioms rootSwap_moves
+#print axioms rootDual_isMorphism
+#print axioms rootDual_isAdmissible
+#print axioms rootDual_rootDual
+#print axioms rootDual_comp
+#print axioms rootDual_ident
+#print axioms rootDual_rootRetract
+#print axioms morphism_duality
+#print axioms admissible_duality
