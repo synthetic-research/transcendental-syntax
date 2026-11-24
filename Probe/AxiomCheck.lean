@@ -31,6 +31,7 @@ import Probe.ThreeMembersAcyclic
 import Probe.ThreeMembers
 import Probe.TwoCutsClosure
 import Probe.WiredCut
+import Probe.WiredAssoc
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -357,3 +358,19 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms cutSites_apart
 #print axioms wired_cut_conservative
 #print axioms wired_cut_vehicles
+
+/-! ## The associativity of the wired cut -/
+
+#print axioms frozenCut_congr
+#print axioms placedApart_of_perm_sublist
+#print axioms four_members_configurations
+#print axioms four_members_assoc
+#print axioms placed_wiring
+#print axioms wiredCut_mem
+#print axioms wiredCut_assoc
+#print axioms wired_interfaces
+#print axioms wiredCut_assoc_mem
+#print axioms exWiredCut_equivalent
+#print axioms exWiredCut_congr
+#print axioms exWiredCut_assoc
+#print axioms wiredCut_assoc_morphisms
