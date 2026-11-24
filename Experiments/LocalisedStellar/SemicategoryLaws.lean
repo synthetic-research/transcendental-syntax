@@ -40,11 +40,12 @@ The canonical identity, the vehicle of the η-expanded axiom (`etaWires`,
 (`canonicalIdentity_equivalent_wiring`), and for a one-formula member in `frozen_identity_fails`.
 The admissible morphisms, among them the canonical identity, are closed under composition
 (`LocalisedStellar.Admissibility`), and the canonical identity is a unit, up to presentation,
-exactly for the morphisms that are admissible at the interface (`LocalisedStellar.UnitLaws`). The
-choice of the interface addresses is visible up to presentation alone, for one-formula members
-(`wiredCut_address_dependent`) and for two-formula members (`comp_address_dependent`): a composite
-with a morphism that misses a leaf of the interface keeps a plain ray with the symbol of that leaf,
-which moves with the interface.
+exactly for the morphisms that are admissible at the interface (`LocalisedStellar.UnitLaws`): with
+the canonical identities they satisfy the laws of a category at the root addresses
+(`LocalisedStellar.AdmissibleCategory`). The choice of the interface addresses is visible up to
+presentation alone, for one-formula members (`wiredCut_address_dependent`) and for two-formula
+members (`comp_address_dependent`): a composite with a morphism that misses a leaf of the interface
+keeps a plain ray with the symbol of that leaf, which moves with the interface.
 
 **The proof.** The laws are `wiredCut_mem`, `PlainSiteEquivalent.wiredCut`,
 `wiredCut_assoc_morphisms` and `wiredCut_independent`, for two-formula sequents. The executed wired

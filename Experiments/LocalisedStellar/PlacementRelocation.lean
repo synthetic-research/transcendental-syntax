@@ -21,8 +21,12 @@ ES2022 as printed; (c) stays the established reconstruction in the main library.
 - *Two apart addresses are the images of the roots* `(0, [])` and `(1, [])`
   (`exists_movesBelow_pair`), by a shift to two fresh conclusions and two exchanges of subtrees,
   each of which keeps the subtree of the other (`swapReloc_movesBelow_self`, `movesBelow_comp`).
+  Addresses of distinct indices are apart (`apart_of_index`).
 - *Entry by entry* (`MovesPlacement.head`, `MovesPlacement.tail`), *side by side and in turn*
-  (`MovesPlacement.append`, `MovesPlacement.of_fixed`, `MovesPlacement.comp`). Two relocations that
+  (`MovesPlacement.append`, `MovesPlacement.of_fixed`, `MovesPlacement.comp`). Each new entry comes
+  from an entry of the same formula (`MovesPlacement.exists_entry`), and subtrees moved from apart
+  addresses are apart (`apart_of_movesBelow`), so a moved apart placement is apart
+  (`MovesPlacement.placedApart`). Two relocations that
   move one placement onto another agree on its sites (`MovesPlacement.map_eq`), so they relocate
   alike a constellation located there (`MovesPlacement.relocate_eq`), and one that moves a placement
   onto itself keeps such a constellation (`MovesPlacement.relocate_self`).
@@ -53,7 +57,9 @@ The other items are used only through these.
 first has the images for a map of the addresses, where this module has them for `MovesPlacement`;
 `exists_movesBelow_pair` is its `exists_reloc_pair`. `exists_movesPlacement` is for any placements,
 where the second probe has it for one address and for two, and `MovesPlacement.map_eq` is for two
-relocations, where the probe's is for one after another against a third.
+relocations, where the probe's is for one after another against a third. `apart_of_movesBelow` is
+the second probe's `Moves.apart`, and `MovesPlacement.exists_entry` the third's
+`exists_entry_of_moves`, with the relocation first among its implicit arguments.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -62,8 +68,9 @@ and no equivalence with ES2022's semantics is claimed. No most general unifiers 
 **Not here.** What a relocation does to a frozen cut, in `LocalisedStellar.CutRelocation`. Up to
 presentation alone the two do not commute, since the frozen rays keep the old sites as plain terms
 (`not_frozenContraction_relocate`, in `LocalisedStellar.AddressDependence`). Statements of the
-research probes `Probe/CutWiringMembership.lean` and `Probe/FrozenCutRelocation.lean` (its `Moves`),
-of branch `research/c3-v0-formula-associativity`, unchanged.
+research probes `Probe/CutWiringMembership.lean`, `Probe/FrozenCutRelocation.lean` (its `Moves`) and
+`Probe/PolycategoryArrows.lean` (`exists_entry_of_moves`), of branch
+`research/c3-v0-formula-associativity`, unchanged but for the changes above.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -156,6 +163,10 @@ theorem swapReloc_movesBelow_self {p q u : SequentVertex} (hp : Apart (Below u) 
   · exact swapReloc_fix h (hp _ (below_address π)) (hq _ (below_address π))
   · exact ite_eq_right h
 
+/-- **Addresses of distinct indices are apart.** -/
+theorem apart_of_index {u v : SequentVertex} (h : u.1 ≠ v.1) : Apart (Below u) (Below v) :=
+  fun _ h₁ h₂ => h ((index_of_below h₁).symm.trans (index_of_below h₂))
+
 /-- **Two apart addresses are the images of the roots** `(0, [])` and `(1, [])` under a relocation
 that moves their subtrees: a shift to two fresh conclusions, then the exchange of each with its
 target. -/
@@ -200,6 +211,35 @@ theorem MovesPlacement.tail {c c' : Formula × SequentVertex}
     (h : MovesPlacement ρ (c :: Θ) (c' :: Θ')) : MovesPlacement ρ Θ Θ' := by
   cases h with
   | cons _ _ t => exact t
+
+/-- **Each new entry comes from an entry of the same formula**, whose subtree is moved onto its. -/
+theorem MovesPlacement.exists_entry (h : MovesPlacement ρ Θ Θ') :
+    ∀ c ∈ Θ', ∃ v, (c.1, v) ∈ Θ ∧ ρ.MovesBelow v c.2 := by
+  induction h with
+  | nil => exact fun c hc => absurd hc List.not_mem_nil
+  | cons C hw _ ih =>
+      intro c hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact ⟨_, List.mem_cons_self, hw⟩
+      · obtain ⟨v, hv, hm⟩ := ih c hc
+        exact ⟨v, List.mem_cons_of_mem _ hv, hm⟩
+
+/-- **Subtrees moved from apart addresses are apart.** -/
+theorem apart_of_movesBelow {w w' v v' : SequentVertex} (hw : ρ.MovesBelow w w')
+    (hv : ρ.MovesBelow v v') (h : Apart (Below w) (Below v)) : Apart (Below w') (Below v') := by
+  rintro ℓ ⟨π, rfl⟩ ⟨π', e⟩
+  rw [← hw π, ← hv π'] at e
+  exact h _ ⟨π, rfl⟩ ⟨π', ρ.injective e⟩
+
+/-- **A moved apart placement is apart.** -/
+theorem MovesPlacement.placedApart (h : MovesPlacement ρ Θ Θ') (hΘ : PlacedApart Θ) :
+    PlacedApart Θ' := by
+  induction h with
+  | nil => exact hΘ
+  | cons C hw t ih =>
+      refine List.pairwise_cons.mpr ⟨fun d hd => ?_, ih hΘ.tail⟩
+      obtain ⟨v, hv, hm⟩ := t.exists_entry d hd
+      exact apart_of_movesBelow hw hm (hΘ.head _ hv)
 
 /-- **Placements moved side by side.** -/
 theorem MovesPlacement.append (h₁ : MovesPlacement ρ Θ₁ Θ₁') (h₂ : MovesPlacement ρ Θ₂ Θ₂') :

@@ -43,6 +43,11 @@ the main library.
 - *Admissible arrows* (`IsAdmissibleArrow`): arrows admissible at every entry. The composite of two
   arrows is one if and only if the two are admissible at the entries that are not cut
   (`isAdmissibleArrow_comp_iff`).
+- *Equality and relocation.* Admissible arrows respect the equality up to the sites of plain rays,
+  and a relocation that moves the entries moves them (`IsAdmissibleArrow.congr`,
+  `IsAdmissibleArrow.relocate`). With two entries they are the admissible morphisms
+  (`isAdmissible_iff_isAdmissibleArrow`), and the same holds of these (`IsAdmissible.congr`,
+  `IsAdmissible.relocate`).
 - *The canonical identity* (`LocalisedStellar.CanonicalIdentity`) is admissible at both its formulas
   (`admissibleAt_etaWires_left`, `admissibleAt_etaWires_right`), so an admissible morphism `B → B`
   (`canonicalIdentity_isAdmissible`) and an admissible arrow (`etaWires_isAdmissibleArrow`), at any
@@ -51,10 +56,11 @@ The equalities are `↔` of propositions.
 
 **What it does not say.** Admissibility is a condition on the signs of the active rays at the
 leaves: not on their number, their payloads or their stars, and not provability. Nothing is asked at
-the cut entries. No category is claimed: the canonical identity is not an identity for all
+the cut entries. No category is claimed here: the canonical identity is not an identity for all
 morphisms (`identity_law_fails_morphism`, `LocalisedStellar.IdentityFailures`), and no identity law
-is stated here. It is not the `Admissible` of the composites of the main library's
-`LocatedComposition`.
+is stated here; the category of the admissible morphisms, at the root addresses, is in
+`LocalisedStellar.AdmissibleCategory`. It is not the `Admissible` of the composites of the main
+library's `LocatedComposition`.
 
 **The proof** (#58 issuecomment-7134282713 and issuecomment-7135824748). The rays at the sites that
 a cut does not consume are those of the operand that holds the site, for each sign
@@ -74,7 +80,9 @@ identity.
 and the profiles of composites are cases of `hasSiteRay_wiredCut_right` and `_left` too. Otherwise
 the statements are the probes', with
 `hMGU` first in those on morphisms (`admissibleAt_output`, `admissibleAt_input`,
-`isAdmissible_wiredCut_iff`, `IsAdmissible.comp`).
+`isAdmissible_wiredCut_iff`, `IsAdmissible.comp`). `IsAdmissible.congr` and `IsAdmissible.relocate`
+are the two-entry cases of `IsAdmissibleArrow.congr` and `IsAdmissibleArrow.relocate`, where the
+probe proves them on their own.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -82,11 +90,11 @@ and no equivalence with ES2022's semantics is claimed. MLL without units.
 
 **Not here.** The unit laws, which the canonical identity satisfies exactly at the admissible
 entries, are in `LocalisedStellar.UnitLaws`, and which objects have identities in
-`LocalisedStellar.IdentityCriterion`; no category of the admissible morphisms is stated here.
-`isAdmissible_iff_placedSign` stays on the research branch. Statements of the research probes
-`Probe/AdmissibleMorphisms.lean`, `Probe/AdmissibleFixedPoints.lean` (the canonical identity) and
-`Probe/PolycategoryArrows.lean` (admissible arrows), of branch
-`research/c3-v0-formula-associativity`, unchanged.
+`LocalisedStellar.IdentityCriterion`, and the category of the admissible morphisms in
+`LocalisedStellar.AdmissibleCategory`. `isAdmissible_iff_placedSign` stays on the research branch.
+Statements of the research probes `Probe/AdmissibleMorphisms.lean`,
+`Probe/AdmissibleFixedPoints.lean` (the canonical identity) and `Probe/PolycategoryArrows.lean`
+(admissible arrows), of branch `research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -373,5 +381,62 @@ theorem etaWires_isAdmissibleArrow (A : Formula) (hap : Apart (Below x) (Below y
       rwa [Formula.dual_dual] at h
 
 end Arrows
+
+/-! ## Equality and relocation -/
+
+section Equality
+
+variable {Θ Θ' : Placement} {Φ Φ' : RawConstellation signature} {ρ : SiteRelocation}
+
+/-- **An admissible morphism is an admissible arrow over two entries.** -/
+theorem isAdmissible_iff_isAdmissibleArrow {A B : Formula} {a b : SequentVertex} :
+    IsAdmissible A B a b Φ ↔ IsAdmissibleArrow [(A.dual, a), (B, b)] Φ := by
+  constructor
+  · intro h
+    refine ⟨isMorphism_iff_isArrow.mp h.morphism, fun c hc => ?_⟩
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact h.input
+    · rw [List.mem_singleton.mp hc]
+      exact h.output
+  · intro h
+    exact ⟨isMorphism_iff_isArrow.mpr h.arrow, h.admissible _ List.mem_cons_self,
+      h.admissible _ (List.mem_cons_of_mem _ List.mem_cons_self)⟩
+
+/-- **Being an admissible arrow respects the equality**, up to the sites of plain rays. -/
+theorem IsAdmissibleArrow.congr (h : PlainSiteEquivalent Φ Φ') :
+    IsAdmissibleArrow Θ Φ ↔ IsAdmissibleArrow Θ Φ' :=
+  ⟨fun hf => ⟨(IsArrow.congr h).mp hf.arrow, fun c hc =>
+      (admissibleAt_plainSite h).mp (hf.admissible c hc)⟩,
+    fun hf => ⟨(IsArrow.congr h).mpr hf.arrow, fun c hc =>
+      (admissibleAt_plainSite h).mpr (hf.admissible c hc)⟩⟩
+
+/-- **A relocation that moves the entries moves the admissible arrows.** -/
+theorem IsAdmissibleArrow.relocate (h : MovesPlacement ρ Θ Θ') (hf : IsAdmissibleArrow Θ Φ) :
+    IsAdmissibleArrow Θ' (ρ.relocate Φ) := by
+  refine ⟨hf.arrow.relocate h, fun c hc => ?_⟩
+  obtain ⟨v, hv, hm⟩ := h.exists_entry c hc
+  exact (admissibleAt_relocate hf.arrow.mem.1.2 hm).mpr (hf.admissible _ hv)
+
+end Equality
+
+section MorphismEquality
+
+variable {A B : Formula} {a b a₁ b₁ : SequentVertex} {f f' : RawConstellation signature}
+  {ρ : SiteRelocation}
+
+/-- **Admissible morphisms respect the equality**, up to the sites of plain rays: the two-entry case
+of `IsAdmissibleArrow.congr`. -/
+theorem IsAdmissible.congr (h : PlainSiteEquivalent f f') :
+    IsAdmissible A B a b f ↔ IsAdmissible A B a b f' :=
+  isAdmissible_iff_isAdmissibleArrow.trans
+    ((IsAdmissibleArrow.congr h).trans isAdmissible_iff_isAdmissibleArrow.symm)
+
+/-- **A relocation that moves the two addresses moves the admissible morphisms**: the two-entry case
+of `IsAdmissibleArrow.relocate`. -/
+theorem IsAdmissible.relocate (h : MovesPlacement ρ [(A.dual, a), (B, b)] [(A.dual, a₁), (B, b₁)])
+    (hf : IsAdmissible A B a b f) : IsAdmissible A B a₁ b₁ (ρ.relocate f) :=
+  isAdmissible_iff_isAdmissibleArrow.mpr ((isAdmissible_iff_isAdmissibleArrow.mp hf).relocate h)
+
+end MorphismEquality
 
 end TranscendentalSyntax.MLL.LocalisedStellar

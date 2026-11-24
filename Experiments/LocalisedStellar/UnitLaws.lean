@@ -48,16 +48,16 @@ is for the wired cut only: for the frozen cut at one address the inserted identi
 and nothing is claimed. When neither member is admissible at the interface, whether the two cuts
 agree is open here (by hand, up to the sites of plain rays at best, not up to presentation). No
 category is claimed here: these are the unit laws, and the category of the admissible morphisms,
-with its laws, is not stated in this module. No coherence laws, no units of the tensor, no
-freeness, no cut elimination on derivations. Freezing is the model's operation, not ES2022's. The
-closest precedent is Girard's explicit forms (Transcendental syntax I, revised 2016, §2.4), which
-replace residual colours by uncoloured duplicates: there for the residues of all correct diagrams,
-with one duplicate for each colour, here only for what the saturated classes leave, with the site
-kept and the sign dropped. With them Girard states the Church–Rosser property for several cuts and
-anticipates the compositionality of cut (§4.2). The model realises that programme locally: it is
-neither the explicit-form construction nor ES2022's semantics, and it is not a proof of the result
-that Eng and Seiller state and omit (a ∗-autonomous category of conducts and vehicles, ES2020,
-p. 17).
+with its laws, is in `LocalisedStellar.AdmissibleCategory`. No coherence laws, no units of the
+tensor, no freeness, no cut elimination on derivations. Freezing is the model's operation, not
+ES2022's. The closest precedent is Girard's explicit forms (Transcendental syntax I, revised 2016,
+§2.4), which replace residual colours by uncoloured duplicates: there for the residues of all
+correct diagrams, with one duplicate for each colour, here only for what the saturated classes
+leave, with the site kept and the sign dropped. With them Girard states the Church–Rosser property
+for several cuts and anticipates the compositionality of cut (§4.2). The model realises that
+programme locally: it is neither the explicit-form construction nor ES2022's semantics, and it is
+not a proof of the result that Eng and Seiller state and omit (a ∗-autonomous category of conducts
+and vehicles, ES2020, p. 17).
 
 **The proof** (#58 issuecomment-7134282713, issuecomment-7135824748, issuecomment-7135098916 and
 issuecomment-7135447752). The canonical identity presents the wiring
@@ -85,11 +85,12 @@ probes' `Moves`, and `exists_movesPlacement` their `exists_moves_head`.
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
 and no equivalence with ES2022's semantics is claimed. MLL without units.
 
-**Not here.** Which objects have identities (`LocalisedStellar.IdentityCriterion`). Statements of
-the research probes `Probe/PolycategoryArrows.lean` (the unit laws for arrows),
-`Probe/IdentityAdmissible.lean` (for morphisms), `Probe/AdmissibleFixedPoints.lean` (invariance),
-`Probe/ArrowNormalisation.lean` (`insert_identity_ctx`) and `Probe/AdmissibleCuts.lean` (the two
-cuts), of branch `research/c3-v0-formula-associativity`, unchanged.
+**Not here.** Which objects have identities (`LocalisedStellar.IdentityCriterion`), and the category
+of the admissible morphisms (`LocalisedStellar.AdmissibleCategory`). Statements of the research
+probes `Probe/PolycategoryArrows.lean` (the unit laws for arrows), `Probe/IdentityAdmissible.lean`
+(for morphisms), `Probe/AdmissibleFixedPoints.lean` (invariance), `Probe/ArrowNormalisation.lean`
+(`insert_identity_ctx`) and `Probe/AdmissibleCuts.lean` (the two cuts), of branch
+`research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

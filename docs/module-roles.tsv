@@ -455,6 +455,9 @@ Experiments.LocalisedStellar.Admissibility	X
 Experiments.LocalisedStellar.WiringRelocation	X
 Experiments.LocalisedStellar.UnitLaws	X
 Experiments.LocalisedStellar.IdentityCriterion	X
+Experiments.LocalisedStellar.LawRecords	X
+Experiments.LocalisedStellar.AdmissibleCategory	X
+Experiments.LocalisedStellar.MorphismDuality	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X
