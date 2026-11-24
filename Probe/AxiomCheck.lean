@@ -810,3 +810,18 @@ open TranscendentalSyntax.MLL.ProbeDerivations
 #print axioms interp_image_iff_of_joinsDual
 #print axioms no_cutDerivation_negAtomTensor
 #print axioms interp_image_needs_balance
+
+/-! ## The image, with admissibility, and the intrinsic form (E6) -/
+
+#print axioms polarityOriented_of_admissible
+#print axioms negLeavesLinking_not_admissible
+#print axioms definable_iff
+#print axioms wireShaped_of_vehicle
+#print axioms exists_vehicle_of_wireShaped
+#print axioms isLinking_of_admissible
+#print axioms wireShaped_iff
+#print axioms definable_iff_wireShaped
+#print axioms negativePair_rayRef
+#print axioms negativePair_mem
+#print axioms negativePair_admissible
+#print axioms sameSign_not_definable
