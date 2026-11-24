@@ -16,10 +16,10 @@ the localised stellar model ((V0) in #58, C3), under the library's assumption on
   an arrow over `Γ, Δ` (`IsArrow.comp`). The names of the laws are those of Curien and Obradović
   (arXiv 1602.07502, Definition 1), whose cyclic operads have one colour: here the colours are the
   formulas, and an entry of colour `A` is composed with one of colour `A^⊥`.
-- *Equality and relocation.* Arrows respect the equality up to the sites of plain rays
-  (`IsArrow.congr`), and a relocation that moves the entries moves them (`IsArrow.relocate`). With
-  two entries the arrows are the morphisms (`isMorphism_iff_isArrow`), which so are moved too
-  (`IsMorphism.relocate`).
+- *Equality, exchange and relocation.* Arrows respect the equality up to the sites of plain rays
+  (`IsArrow.congr`), do not see the order of their entries (`IsArrow.perm`), and a relocation that
+  moves the entries moves them (`IsArrow.relocate`). With two entries the arrows are the morphisms
+  (`isMorphism_iff_isArrow`), which so are moved too (`IsMorphism.relocate`).
 - *Congruence* (`wiredCut_congr_equivalent`): the wired cut respects presentations, in both
   arguments, with nothing asked of the constellations, as it respects the equality up to the sites
   of plain rays (`PlainSiteEquivalent.wiredCut`, `LocalisedStellar.PlainSiteEquivalence`).
@@ -110,6 +110,10 @@ theorem isMorphism_iff_isArrow {A B : Formula} {a b : SequentVertex} :
 /-- **Being an arrow respects the equality**, up to the sites of plain rays. -/
 theorem IsArrow.congr (h : PlainSiteEquivalent Φ Φ') : IsArrow Θ Φ ↔ IsArrow Θ Φ' :=
   ⟨fun hf => ⟨hf.apart, h.placed_iff.mp hf.mem⟩, fun hf => ⟨hf.apart, h.placed_iff.mpr hf.mem⟩⟩
+
+/-- **Exchange**: an arrow does not see the order of its entries. -/
+theorem IsArrow.perm (p : Θ.Perm Θ') (h : IsArrow Θ Φ) : IsArrow Θ' Φ :=
+  ⟨PlacedApart.perm p.symm h.apart, placed_perm p h.mem⟩
 
 /-- **A relocation that moves the entries moves the arrows.** -/
 theorem IsArrow.relocate (h : MovesPlacement ρ Θ Θ') (hf : IsArrow Θ Φ) :

@@ -40,7 +40,8 @@ tests of its formulas (`LocalisedStellar.Interpretation`, item 9).
   generalises `placedApart_of_snd_sublist` and the main library's `PlacedApart.perm`.
 - *The children of an address.* The children of apart addresses are apart
   (`apart_children_of_apart`), and an address whose two children are apart from another one is apart
-  from it (`apart_of_children`). With the main library's `PlacedApart.children`, which puts the two
+  from it (`apart_of_children`), so an entry may take the place of its two children
+  (`placedApart_of_children`). With the main library's `PlacedApart.children`, which puts the two
   children of an entry in its place, and `placedApart_of_addresses`, these give the apartness of the
   premises of the multiplicative rules.
 
@@ -148,6 +149,14 @@ theorem apart_of_children (hl : Apart (Below (child w .left)) (Below u))
   · -- `w` is at or below `u`
     refine hl (.address (child w .left)) (below_self _) ⟨bs ++ [.left], ?_⟩
     simp only [child, hi, h₁, List.append_assoc]
+
+/-- **An entry in the place of its two children**: the converse of the main library's
+`PlacedApart.children`, for any formulas. -/
+theorem placedApart_of_children {C D E : Formula} {Θ : Placement}
+    (h : PlacedApart ((C, child w .left) :: (D, child w .right) :: Θ)) :
+    PlacedApart ((E, w) :: Θ) :=
+  List.pairwise_cons.mpr ⟨fun d hd => apart_of_children (h.head d (List.mem_cons_of_mem _ hd))
+    (h.tail.head d hd), h.tail.tail⟩
 
 end Children
 

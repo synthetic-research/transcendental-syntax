@@ -18,9 +18,12 @@ the established reconstruction in the main library.
   the children, side by side (`tensorWires_equivalent`).
 - *The composite* (`tensorCut`): `f`, whose `B` is at `b`, and `f'`, whose `B'` is at `b'`, cut with
   the tensor's wires at the left and the right child of `x`. Up to presentation it is the union of
-  the two completions, for any members, with no admissibility asked (`tensorCut_equivalent`), and
-  when `f` and `f'` are admissible at `B` and `B'` it is their union, with `B` and `B'` relocated to
-  the children of `t` (`tensorCut_equivalent_union`).
+  the two completions, for any member `f` of `⊢ B, Γ` and any constellation `f'`, with no
+  admissibility asked (`tensorCut_equivalent`: only the first operand need be a member), and when
+  `f` and `f'` are members admissible at `B` and `B'` it is their union, with `B` and `B'` relocated
+  to the children of `t` (`tensorCut_equivalent_union`). This concerns two separate premises, each
+  with its own context; the tensor's universal property in arbitrary contexts is
+  `LocalisedStellar.ArrowTensor`'s.
 - *For two morphisms* `f : A → B` and `f' : A' → B'`: the composite is a morphism `A ⊗ A' → B ⊗ B'`,
   admissible at its output, as the tensor of the completions (`tensorCut_equivalent_tensor`,
   `completion_isMorphism`, `tensorCut_isMorphism`), and it is the relocated union up to the sites of

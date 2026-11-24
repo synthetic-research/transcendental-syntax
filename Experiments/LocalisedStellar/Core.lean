@@ -72,7 +72,10 @@ that cannot be dropped, `LocalisedStellar.CanonicalIdentity` the canonical ident
 `LocalisedStellar.MorphismDuality` the duality of morphisms, `LocalisedStellar.ParRule` the par
 rule, `LocalisedStellar.TensorRule` the tensor rule, `LocalisedStellar.EtaExpandedCut` the
 η-expanded cut at a tensor, `LocalisedStellar.TensorParStep` the tensor/par step and the cuts of
-unions, and
+unions, `LocalisedStellar.CyclicOperadLaws` the records of the laws of a coloured cyclic operad,
+`LocalisedStellar.ArrowLaws` the laws of the cut for arrows in contexts,
+`LocalisedStellar.ArrowOperad` the arrows as a coloured cyclic operad,
+`LocalisedStellar.ArrowTensor` the tensor and the cotensor of arrows, and
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -161,10 +164,12 @@ external coverage, admissibility and the unit laws, which are in
 which are in `LocalisedStellar.AdmissibleCategory` and `LocalisedStellar.MorphismDuality`, with
 their records of laws in `LocalisedStellar.LawRecords`; the multiplicative rules, which are in
 `LocalisedStellar.ParRule`, `LocalisedStellar.TensorRule`, `LocalisedStellar.EtaExpandedCut` and
-`LocalisedStellar.TensorParStep`; completeness on balanced sequents and the
-unbalanced completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the
-counterexamples of associativity on arbitrary behaviours, which are in
-`LocalisedStellar.Associativity`, and its proof on formulas, which is in
+`LocalisedStellar.TensorParStep`; the arrows as a coloured cyclic operad, with the tensor and the
+cotensor, which are in `LocalisedStellar.ArrowLaws`, `LocalisedStellar.ArrowOperad` and
+`LocalisedStellar.ArrowTensor`, with their records of laws in `LocalisedStellar.CyclicOperadLaws`;
+completeness on balanced sequents and the unbalanced completeness failure, which are in
+`LocalisedStellar.BalancedCompleteness`; the counterexamples of associativity on arbitrary
+behaviours, which are in `LocalisedStellar.Associativity`, and its proof on formulas, which is in
 `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the joint universe of the
 axiom's two sites and Def 5.14 in both readings, which are in `LocalisedStellar.SourceUniverse`;
 Def 3.15's readings, which are in the main library's `SharedVariables`. Statements of the research

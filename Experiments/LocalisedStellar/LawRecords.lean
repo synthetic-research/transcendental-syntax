@@ -18,17 +18,22 @@ its instances are in the modules of the model, `admissible_category`
   `Same`, reverses the composition up to `Same`, sends the identities to the identities up to
   `Same`, and is its own inverse on arrows, as an equality of arrows (`=`).
 
-**What it does not say.** This is an experimental interface for stating the laws that the model's
-modules prove, not a library of generic category theory, and it is not meant to compete with one.
-These are laws, not a category in the sense of a type of hom-sets: no quotient is taken, the
-composition is a total function whose laws are asked of arrows only, and nothing is asked beyond the
-fields (no coherence laws, no monoidal structure, no units of a tensor). `DualityLaws` does not ask
-that `ident` be a unit: it applies to a semicategory with chosen identities as well.
+**What it does not say.** This is an experimental interface for the model's laws: for stating the
+laws that the model's modules prove, not a library of generic category theory, and it is not meant
+to compete with one. These are laws, not a category in the sense of a type of hom-sets: no quotient
+is taken, the composition is a total function whose laws are asked of arrows only, and nothing is
+asked beyond the fields (no coherence laws, no monoidal structure, no units of a tensor).
+`DualityLaws` does not ask that `ident` be a unit: it applies to a semicategory with chosen
+identities as well.
 
 **Changes from the research proofs.** The records are those of the probes
 `Probe/AdmissibleCategory.lean` (`CategoryLaws`) and `Probe/MorphismDuality.lean` (`DualityLaws`),
 of branch `research/c3-v0-formula-associativity`, unchanged, here in a module of their own, apart
 from their instances.
+
+**Not here.** The records of a coloured cyclic operad, of its tensors and cotensors, of arrows over
+lists of colours and of the arrows up to the equality, with what follows from them, are in
+`LocalisedStellar.CyclicOperadLaws`, the second module of records.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

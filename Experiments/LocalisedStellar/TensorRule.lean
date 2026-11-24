@@ -5,11 +5,12 @@ import Experiments.LocalisedStellar.Admissibility
 # The localised stellar model: the tensor rule, for arbitrary members
 
 The union of any member of `⊢ C, Γ` and any member of `⊢ D, Δ`, with `C` and `D` at the children of
-an address, is a member of `⊢ C ⊗ D, Γ, Δ`, in the localised stellar model ((V0) in #58, C3), under
-the library's assumption on unification (`hMGU`): no execution and no admissibility are asked. And
-there is no MIX: such a union need not be a member of the par. Like the rest of the model, this is
-an experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the
-established reconstruction in the main library.
+an address, is a member of `⊢ C ⊗ D, Γ, Δ`, in the localised stellar model ((V0) in #58, C3). The
+operation is the disjoint union, with no execution, and no admissibility is asked; the proof that
+the union is a member uses the library's assumption on unification (`hMGU`), through the tree of the
+two members cut against a test. And there is no MIX: such a union need not be a member of the par.
+Like the rest of the model, this is an experimental alternative in the blueprint's sense (role X),
+not ES2022 as printed; (c) stays the established reconstruction in the main library.
 
 **What it proves.**
 - *The semantic tensor rule* (`placed_tensor`):
@@ -36,12 +37,13 @@ morphisms is a morphism of the tensors whatever their admissibility; that it is 
 pars, and its other ends' admissibility, are not stated here. No units of the tensor, no coherence
 laws, no freeness, no cut elimination on derivations; admissibility is not provability.
 
-**The proof** (#58 issuecomment-7135266845). A test of `C ⊗ D` is a member of `⊢ C^⊥, D^⊥` at the
-children (`tests_tensor_eq_placed`, `LocalisedStellar.ParRule`), so the union, with a test of the
-conclusion, is the one-class tree of the two members cut against the test (`two_cuts_oneClassTree`,
-`LocalisedStellar.TwoCutTrees`), regrouped. For morphisms: the rule at the output and the par rule
-at the input. Admissibility: `admissibleAt_children_iff`, each part having no active ray at the
-other's leaves (`no_siteRay_of_apart`, `LocalisedStellar.Admissibility`).
+**The proof** (#58 issuecomment-7135266845). The operation executes nothing; the closure proof does.
+A test of `C ⊗ D` is a member of `⊢ C^⊥, D^⊥` at the children (`tests_tensor_eq_placed`,
+`LocalisedStellar.ParRule`), so the union, with a test of the conclusion, is the one-class tree of
+the two members cut against the test (`two_cuts_oneClassTree`, `LocalisedStellar.TwoCutTrees`),
+regrouped. For morphisms: the rule at the output and the par rule at the input. Admissibility:
+`admissibleAt_children_iff`, each part having no active ray at the other's leaves
+(`no_siteRay_of_apart`, `LocalisedStellar.Admissibility`).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
 `LocalisedStellar.ParRule` and `LocalisedStellar.TwoCutTrees`, through their theorems; items 4 and 5
