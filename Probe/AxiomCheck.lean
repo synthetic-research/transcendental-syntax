@@ -46,6 +46,10 @@ import Probe.CanonicalRetraction
 import Probe.RetractionKernel
 import Probe.MorphismDuality
 import Probe.AdmissibleCuts
+import Probe.CutDerivations
+import Probe.CutDerivationVehicles
+import Probe.CutDerivationExamples
+import Probe.CutDerivationImage
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -706,3 +710,118 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms comp_of_admissible_output
 #print axioms comp_of_admissible_input
 #print axioms admissible_comp_cuts
+
+/-! ## The interpretation of derivations with cut (E1) -/
+
+open TranscendentalSyntax.MLL.ProbeDerivations
+
+#print axioms admissibleAt_par_iff
+#print axioms admissibleAt_tensor_iff
+#print axioms admissibleAt_congr
+#print axioms no_siteRay_of_apart
+#print axioms admissibleAt_union_left
+#print axioms admissibleAt_union_right
+#print axioms placedApart_fresh
+#print axioms placedApart_split
+#print axioms admissibleAt_wiredCut_left
+#print axioms admissibleAt_wiredCut_right
+#print axioms CutDerivation.interp_sound
+#print axioms moves_map_fst
+#print axioms moves_take
+#print axioms moves_drop
+#print axioms moves_swapAt
+#print axioms wiredCut_relocate_placed
+#print axioms CutDerivation.interp_moves
+#print axioms CutDerivation.interp_cut_independent
+
+/-! ## The interpretations of derivations with cut are vehicles (E2) -/
+
+#print axioms CutDerivation.toDerivation_mixFree
+#print axioms CutDerivation.ofDerivation_cutFree
+#print axioms CutDerivation.toDerivation_ofDerivation
+#print axioms CutDerivation.ofDerivation_toDerivation
+#print axioms oneLinkingVehicle_nil
+#print axioms CutDerivation.interp_of_cutFree
+
+/-! ## Cut-free forms (E3) -/
+
+#print axioms links_moves
+#print axioms relocate_links
+#print axioms located_vehicle
+#print axioms placed_links_vehicle
+#print axioms execution_of_composes
+#print axioms exists_composition
+#print axioms mixFree_of_composes
+#print axioms CutDerivation.CutFreeForm.mixFree
+#print axioms CutDerivation.cutFreeForm_iff
+#print axioms CutDerivation.exists_cutFreeForm
+#print axioms wiredCut_vehicles
+#print axioms CutDerivation.interp_of_cutFreeForm
+#print axioms CutDerivation.exists_interp_vehicle
+#print axioms CutDerivation.interp_equivalent_ofDerivation
+#print axioms CutDerivation.interp_moves_equivalent
+#print axioms CutDerivation.interp_cut_equivalent
+
+/-! ## When two interpretations of derivations are equal (E4) -/
+
+#print axioms plainSiteEquivalent_iff_of_not_plain
+#print axioms vehicle_not_plain
+#print axioms vehicles_plainSiteEquivalent_iff
+#print axioms vehicles_equivalent_iff
+#print axioms signedLinkEquiv_linking_iff
+#print axioms CutDerivation.interp_same_iff
+#print axioms CutDerivation.interp_equivalent_iff
+#print axioms CutDerivation.interp_plainSiteEquivalent_iff
+#print axioms CutDerivation.cutFreeForm_unique
+#print axioms CutDerivation.interp_ofDerivation_same_iff
+
+/-! ## Examples for the interpretation of derivations with cut (E4, E5) -/
+
+#print axioms par_monotone
+#print axioms iterPar_subset_placed
+#print axioms exists_generic_placed
+#print axioms admissibleAt_of_generic
+#print axioms exists_admissible_placed
+#print axioms exists_admissible_interp
+#print axioms exists_admissible_morphism
+#print axioms exists_admissible_arrow
+#print axioms generic_not_vehicle
+#print axioms generic_not_interp
+#print axioms exists_admissible_not_interp
+#print axioms CutDerivation.sequentBalance_eq_zero
+#print axioms no_cutDerivation_atom
+#print axioms oneRay_admissible_atom
+#print axioms atom_admissible_not_derivable
+#print axioms cutAxioms_cutFreeForm
+#print axioms cutAxioms_interp_equivalent
+#print axioms tensorOfAxioms_interp_not_same
+
+/-! ## The image of the interpretation of derivations (E6) -/
+
+#print axioms not_plain_of_plainSiteEquivalent
+#print axioms plainSiteEquivalent_vehicle_iff
+#print axioms linking_of_interp
+#print axioms interp_of_linking
+#print axioms interp_image_iff_of_balanced
+#print axioms sequent_of_interp
+#print axioms interp_iff_of_balanced
+#print axioms CutDerivation.balanced
+#print axioms interp_image_iff_of_derivable
+#print axioms interp_image_iff_of_joinsDual
+#print axioms no_cutDerivation_negAtomTensor
+#print axioms interp_image_needs_balance
+
+/-! ## The image, with admissibility, and the intrinsic form (E6) -/
+
+#print axioms polarityOriented_of_admissible
+#print axioms negLeavesLinking_not_admissible
+#print axioms definable_iff
+#print axioms wireShaped_of_vehicle
+#print axioms exists_vehicle_of_wireShaped
+#print axioms isLinking_of_admissible
+#print axioms wireShaped_iff
+#print axioms definable_iff_wireShaped
+#print axioms negativePair_rayRef
+#print axioms negativePair_mem
+#print axioms negativePair_admissible
+#print axioms sameSign_not_definable
