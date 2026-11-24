@@ -7,6 +7,7 @@ import Probe.SequentLinks
 import Probe.SequentHoldsSite
 import Probe.SequentStarPartition
 import Probe.AssocBridges
+import Probe.WeakSiteMatched
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -102,3 +103,10 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms testFamily_rootPlacement_three
 #print axioms orth_rootRightWit_of_testFamily
 #print axioms orth_rootLeftWit_of_testFamily
+
+/-! ## G2: site matching without duality -/
+
+#print axioms weakSiteMatched_of_siteMatched
+#print axioms WeakSiteMatched.side_of_dual
+#print axioms WeakSiteMatched.dependencyAcyclic
+#print axioms designated_links
