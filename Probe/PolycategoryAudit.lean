@@ -17,6 +17,7 @@ import Probe.PolycategoryColourTests
 import Probe.PolycategoryTensorTests
 import Probe.PolycategorySignTest
 import Probe.PolycategoryAdmissibleTests
+import Probe.PolycategoryCoverageTests
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -43,7 +44,7 @@ run_cmd do
     `Probe.PolycategoryErasedCut, `Probe.PolycategoryUnsharedVehicle,
     `Probe.PolycategoryAtomicTests, `Probe.PolycategoryColourTests,
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
-    `Probe.PolycategoryAdmissibleTests]
+    `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -353,3 +354,14 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms placed_signTest_biorthogonal
 #print axioms definableUpToErased_iff
 #print axioms definable_biorthogonal
+-- P9 (d′), step 3 (b): admissibility is not cut out by tests
+#print axioms linkReach_dropStar
+#print axioms singleClass_dropStar
+#print axioms orthogonal_dropStar
+#print axioms not_exists_tests_of_oneRay
+#print axioms coverB_isAdmissibleArrow
+#print axioms coverMiss_mem
+#print axioms coverMiss_not_isAdmissibleArrow
+#print axioms orthogonal_coverMiss
+#print axioms not_exists_tests
+#print axioms admissible_biorthogonal_ne
