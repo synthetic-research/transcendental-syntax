@@ -3,6 +3,7 @@ import Probe.SequentTestSide
 import Probe.SequentNoNegativeRay
 import Probe.SequentLiteral
 import Probe.SequentRightSignPairs
+import Probe.SequentLinks
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -57,3 +58,13 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms placed_unifiable_index_negAtom
 #print axioms placed_unifiable_rightSign_pair
 #print axioms sequent_unifiable_rightSign_pair
+
+/-! ## Stage 5: the links of a sequent member with a test of the sequent -/
+
+#print axioms placed_no_negativeRay_of_placedSign
+#print axioms placedTests_no_negativeRay
+#print axioms placed_no_wrongSign_pair
+#print axioms placed_links
+#print axioms sequent_links
+#print axioms placed_siteMatched
+#print axioms sequent_siteMatched
