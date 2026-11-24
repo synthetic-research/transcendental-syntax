@@ -19,13 +19,19 @@ free-ray presentation: at each class, the free rays of `R` themselves), `Hc = Fr
   (`hc_atMostOnePartner`) and back, given at most one partner of `R` for `B₁`
   (`f_atMostOnePartner`); reach both ways (`hc_linkReach`, `f_linkReach`).
 - **`G` and `Hc` have rays at the same references, those of `G` plain instances of those of `Hc`**
-  (`g_rayRef_of_hc`, `hc_rayRef_of_g`), so every link of `G` is one of `Hc` (`hc_dual_of_g`).
-  Where every link of `Hc` is one of `G` too (no lost link), they have the same links, and so the
-  same partners, cycles and reach (`SameLinks.*`).
-- **No lost link from connectivity and acyclicity** (`linked_of_connected_of_acyclic`): if the links
-  of `G` are links of an acyclic `Hc` at the same references, and `G` is connected, every link of
-  `Hc` is one of `G`: a missing one would close a cycle of `Hc` (the library's
+  (`g_rayRef_of_hc`, `hc_rayRef_of_g`, `isSome_g_iff`), so every link of `G` is one of `Hc`
+  (`hc_linkedRefs_of_g`). Links included at the same references carry at most one partner, reach
+  and acyclicity (`atMostOnePartner_of_linkedRefs`, `linkReach_of_linkedRefs`,
+  `dependencyAcyclic_of_linkedRefs`).
+- **No lost link from connectivity and acyclicity** (`linkedRefs_of_connected_of_acyclic`): if the
+  links of `G` are links of an acyclic `Hc` at the same references, and `G` is connected, every link
+  of `Hc` is one of `G`: a missing one would close a cycle of `Hc` (the library's
   `DependencyAcyclic.not_linkReach_of_omitted_link`).
+- **The principal instances** (`thetaF`, `g_rayRef_refF`): an external ray of `R ⊎ u` has in `G`,
+  at its contracted reference, its instance under its star's principal substitution; plain instances
+  of linked located rays are linked when they unify (`dual_subst_of_unify`).
+- **One class bounds the support** (`supportBelow_of_singleClass`), with at most one partner and
+  connectivity.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar.TreeExecution
@@ -98,11 +104,11 @@ section Support
 
 variable {σ : Signature}
 
-private theorem le_foldr_max : ∀ {l : List Nat} {x : Nat}, x ∈ l → x ≤ l.foldr max 0
+theorem le_foldr_max_of_mem : ∀ {l : List Nat} {x : Nat}, x ∈ l → x ≤ l.foldr max 0
   | a :: l, x, h => by
       rcases List.mem_cons.mp h with rfl | h
       · exact Nat.le_max_left _ _
-      · exact Nat.le_trans (le_foldr_max h) (Nat.le_max_right _ _)
+      · exact Nat.le_trans (le_foldr_max_of_mem h) (Nat.le_max_right _ _)
 
 theorem supportBelow_ofFamily {ι : Type} {code : ι → Nat} {star : ι → RawStar σ} {l : List ι}
     (hl : ∀ i, i ∈ l) : (RawConstellation.ofFamily code star).SupportBelow ((l.map code).foldr max 0 + 1) := by
@@ -113,7 +119,24 @@ theorem supportBelow_ofFamily {ι : Type} {code : ι → Nat} {star : ι → Raw
     · assumption
     · exact absurd hk (by simp)
   obtain ⟨i, rfl⟩ := hex
-  exact Nat.lt_succ_of_le (le_foldr_max (List.mem_map_of_mem (hl i)))
+  exact Nat.lt_succ_of_le (le_foldr_max_of_mem (List.mem_map_of_mem (hl i)))
+
+/-- **One class, at most one partner and connectivity bound the support**: every star is reached
+from a vertex of the class's representative, so it is at a vertex of it (saturation), and the
+representative has finitely many vertices. -/
+theorem supportBelow_of_singleClass {Φ : RawConstellation σ} {S : Bool → Nat → Prop}
+    (hone : Φ.AtMostOnePartner S) (hsc : Φ.SingleClass S)
+    (hconn : ∀ o o' : Φ.Occurrence, Φ.LinkReach S o.val o'.val) : ∃ N, Φ.SupportBelow N := by
+  obtain ⟨d, -⟩ := hsc
+  obtain ⟨⟨θ, hθ⟩, hsat⟩ := onRaw_facts d
+  let v₀ : Fin d.onRaw.presentation.graph.vertexCount := ⟨0, d.onRaw.connected.1⟩
+  refine ⟨((List.finRange d.onRaw.presentation.graph.vertexCount).map
+    d.onRaw.presentation.map.vertex).foldr max 0 + 1, fun j hj => ?_⟩
+  obtain ⟨v, hv⟩ : ∃ v, d.onRaw.presentation.map.vertex v = j :=
+    PresentedDiagram.exists_vertex_of_reach hone d.onRaw hθ hsat rfl
+      (hconn ⟨_, d.onRaw.presentation.map.vertexDefined v₀⟩ ⟨j, hj⟩)
+  rw [← hv]
+  exact Nat.lt_succ_of_le (le_foldr_max_of_mem (List.mem_map_of_mem (List.mem_finRange v)))
 
 end Support
 

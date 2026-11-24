@@ -22,8 +22,10 @@ acyclic, and one substitution per star solving every link for `B`. Under `hMGU`:
   `execution_closed_component`): a component all of whose rays have partners gives a star of `Ψ`,
   and an occurrence of `Ex_B(R)`, with no ray; a constellation whose only star is empty has exactly
   one class (`singleClass_of_single_emptyStar`), the empty constellation none
-  (`not_singleClass_emptyConstellation`), and an empty star beside any other star breaks
-  `SingleClass` (`not_singleClass_of_emptyStar_of_two`).
+  (`not_singleClass_emptyConstellation`); an empty star is a class by itself in any constellation
+  (`emptyStar_class`), so next to a star that lies in some class it breaks `SingleClass`
+  (`not_singleClass_of_emptyStar`). Next to a star in no class (an unsolvable component), it does
+  not.
 - **Leftover rays of `B` have no partner** (`leftover_noPartner`, `execution_leftover_noPartner`):
   in the model's located setting, with `B = siteColours L₁` and `u` without rays of `B`, a ray of
   `Ψ ⊎ u`, or of `Ex_B(R) ⊎ u`, with a colour of `B` has no partner for `selectStable`. This needs
@@ -218,6 +220,17 @@ theorem singleClass_of_single_emptyStar {Φ : RawConstellation σ} {k : Nat} {s 
     omega
   refine (RawConstellation.singleClass_iff_of_noLink (fun _ _ _ _ ha _ => (hnone ha).elim) hN).mpr
     ⟨⟨⟨k, by rw [hk]; rfl⟩⟩, fun o o' => (honly _ o.property).trans (honly _ o'.property).symm⟩
+
+/-- **An empty star next to a star in some class breaks `SingleClass`**: the empty star is a class
+by itself (`emptyStar_class`), whose only star is the empty one. -/
+theorem not_singleClass_of_emptyStar {Φ : RawConstellation σ} {k j : Nat} {s : Star σ 0}
+    (hk : Φ k = some ⟨0, s⟩) (hjk : j ≠ k) {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) S}
+    (hd : d.HasVertexAt j) : ¬ Φ.SingleClass S := by
+  rintro ⟨c, hc⟩
+  obtain ⟨d₀, -, hd₀⟩ := emptyStar_class (S := S) hk
+  rw [hc d₀] at hd₀
+  rw [hc d] at hd
+  exact hjk (hd₀ j hd)
 
 /-- **The empty constellation has no class**: a class has a vertex, at a star. -/
 theorem not_singleClass_emptyConstellation : ¬ (emptyConstellation σ).SingleClass S := by

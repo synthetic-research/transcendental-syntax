@@ -7,9 +7,10 @@ Research probe, never merged. In the model's located setting (`R`, `u` located, 
 `u` with no ray of `B₁`), under `hMGU`:
 
 **C2** (`preservation`, and for the explicit `Ψ = contracted hMGU R B₁`, `preservation_contracted`).
-If `R ⊎ u` has bounded support, at most one partner per ray, an acyclic dependency graph, every two
-stars reaching each other, and exactly one class, all for `selectStable`, then `Ex_{B₁}(R) ⊎ u` has
-at most one partner per ray, finitely many classes and exactly one class.
+If `R ⊎ u` has at most one partner per ray, an acyclic dependency graph, every two stars reaching
+each other, and exactly one class, all for `selectStable`, then `Ex_{B₁}(R) ⊎ u` has at most one
+partner per ray, finitely many classes and exactly one class. Bounded support is not assumed: one
+class, connectivity and at most one partner give it (`supportBelow_of_singleClass`).
 
 The proof:
 - one class of the tree `R ⊎ u` gives one substitution per star solving its links (the library's
@@ -206,7 +207,7 @@ theorem supportBelow_g {N N' : Nat} (H : SolvableForest R (siteColours L₁) N)
 at most one partner, an acyclic dependency graph, every two stars reaching each other, finitely
 many classes and exactly one class, for `selectStable`. -/
 theorem preservation_contracted (hR : Located L R) (hu : Located L' u)
-    (hu₁ : u.NoSelectedRay (siteColours L₁)) {N : Nat} (hN : (R.disjointUnion u).SupportBelow N)
+    (hu₁ : u.NoSelectedRay (siteColours L₁))
     (hone : (R.disjointUnion u).AtMostOnePartner selectStable)
     (hacyc : DependencyAcyclic (R.disjointUnion u) selectStable)
     (hconn : ∀ o o' : (R.disjointUnion u).Occurrence,
@@ -217,6 +218,7 @@ theorem preservation_contracted (hR : Located L R) (hu : Located L' u)
       (∀ o o' : G.Occurrence, G.LinkReach selectStable o.val o'.val) ∧
       G.FiniteClasses selectStable ∧ G.SingleClass selectStable := by
   intro G
+  obtain ⟨N, hN⟩ := supportBelow_of_singleClass hone hsc hconn
   obtain ⟨κ, hκ⟩ := hone.exists_linksSolvedBySubstitutions_of_singleClass hN hacyc hsc hconn
   have H : SolvableForest R (siteColours L₁) N := solvableForest_of_tree hN hone hacyc hκ
   obtain ⟨κG, hκG, hHG⟩ := preservation_links hMGU H hR hu hu₁ hκ
@@ -246,12 +248,11 @@ theorem preservation_contracted (hR : Located L R) (hu : Located L' u)
     (RawConstellation.AtMostOnePartner.singleClass_iff_of_linksSolvedBySubstitutions hM hGone hκG
       hGacyc).mpr ⟨hne, hGconn⟩⟩
 
-/-- **C2, preservation.** If `R ⊎ u` has bounded support, at most one partner per ray, an acyclic
-dependency graph, every two stars reaching each other, and exactly one class, for `selectStable`,
-then `Ex_{B₁}(R) ⊎ u` has at most one partner per ray, finitely many classes and exactly one
-class. -/
+/-- **C2, preservation.** If `R ⊎ u` has at most one partner per ray, an acyclic dependency graph,
+every two stars reaching each other, and exactly one class, for `selectStable`, then
+`Ex_{B₁}(R) ⊎ u` has at most one partner per ray, finitely many classes and exactly one class. -/
 theorem preservation (hR : Located L R) (hu : Located L' u)
-    (hu₁ : u.NoSelectedRay (siteColours L₁)) {N : Nat} (hN : (R.disjointUnion u).SupportBelow N)
+    (hu₁ : u.NoSelectedRay (siteColours L₁))
     (hone : (R.disjointUnion u).AtMostOnePartner selectStable)
     (hacyc : DependencyAcyclic (R.disjointUnion u) selectStable)
     (hconn : ∀ o o' : (R.disjointUnion u).Occurrence,
@@ -261,7 +262,7 @@ theorem preservation (hR : Located L R) (hu : Located L' u)
     E.AtMostOnePartner selectStable ∧ E.FiniteClasses selectStable ∧ E.SingleClass selectStable := by
   intro E
   obtain ⟨hGone, -, -, hGfin, hGsc⟩ :=
-    preservation_contracted hMGU hR hu hu₁ hN hone hacyc hconn hsc
+    preservation_contracted hMGU hR hu hu₁ hone hacyc hconn hsc
   obtain ⟨e₀⟩ := execution_presentationEquivalent hMGU (R := R) (B := siteColours L₁)
   let e := (e₀.disjointUnion (RawConstellation.PresentationEquiv.refl u)).symm
   exact ⟨hGone.of_presentationEquiv e, hGfin.of_presentationEquiv e,
