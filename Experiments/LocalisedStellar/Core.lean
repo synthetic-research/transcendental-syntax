@@ -63,7 +63,10 @@ the dependence on the addresses up to presentation, and the hypotheses of the co
 that cannot be dropped, `LocalisedStellar.CanonicalIdentity` the canonical identity,
 `LocalisedStellar.CutArrows` arrows and the commutativity of the cut,
 `LocalisedStellar.ExternalCoverage` the rays that a cut keeps and the coverage of a composite,
-`LocalisedStellar.Admissibility` the admissible morphisms and arrows, closed under composition, and
+`LocalisedStellar.Admissibility` the admissible morphisms and arrows, closed under composition,
+`LocalisedStellar.WiringRelocation` the cut of an admissible member with the wiring,
+`LocalisedStellar.UnitLaws` the unit laws, exactly at the admissible entries,
+`LocalisedStellar.IdentityCriterion` which objects have identities, and
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -144,9 +147,11 @@ composites and their independence of the addresses, which are in
 the frozen cut and its composition, which is in `LocalisedStellar.EmptySequent`,
 `LocalisedStellar.IdentityFailures`, `LocalisedStellar.AddressDependence` and
 `LocalisedStellar.ContractionCounterexamples`; the canonical identity, the commutativity of the cut,
-external coverage and admissibility, which are in `LocalisedStellar.CanonicalIdentity`,
-`LocalisedStellar.CutArrows`, `LocalisedStellar.ExternalCoverage` and
-`LocalisedStellar.Admissibility`; completeness on balanced sequents and the unbalanced
+external coverage, admissibility and the unit laws, which are in
+`LocalisedStellar.CanonicalIdentity`, `LocalisedStellar.CutArrows`,
+`LocalisedStellar.ExternalCoverage`, `LocalisedStellar.Admissibility`,
+`LocalisedStellar.WiringRelocation`, `LocalisedStellar.UnitLaws` and
+`LocalisedStellar.IdentityCriterion`; completeness on balanced sequents and the unbalanced
 completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexamples of
 associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
 on formulas, which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the

@@ -65,11 +65,12 @@ No universe, orthogonality, behaviour or test enters. Most general unifiers (`hM
 `Ψ` is mentioned, so not in the contraction of `R ⊎ u` to `Fr ⊎ u`.
 
 **Changes from the research proofs.** The statements are those of the probes, with these renamings:
-`rayRef_disjointUnion_even`, `rayRef_disjointUnion_of_even`, `rayRef_disjointUnion_of_odd`,
-`isSome_disjointUnion_of_even` and `isSome_disjointUnion_of_odd` (the probe's `rayRef_union_even`,
-`rayRef_union_of_even`, `rayRef_union_of_odd`, `isSome_union_of_even` and `isSome_union_of_odd`),
-`classRef`, `classIndex`, `unionRef` and `unionIndex` (`refR`, `starR`, `refF` and `starOcc`), with
-their lemmas, `rayRef_left_of_siteColours` (`internal_even`), `internallyJoined_of_linkReach`
+`rayRef_disjointUnion_even`, `rayRef_disjointUnion_odd`, `rayRef_disjointUnion_of_even`,
+`rayRef_disjointUnion_of_odd`, `isSome_disjointUnion_of_even` and `isSome_disjointUnion_of_odd` (the
+probe's `rayRef_union_even`, `rayRef_union_odd`, `rayRef_union_of_even`, `rayRef_union_of_odd`,
+`isSome_union_of_even` and `isSome_union_of_odd`), `classRef`, `classIndex`, `unionRef` and
+`unionIndex` (`refR`, `starR`, `refF` and `starOcc`), with their lemmas,
+`rayRef_left_of_siteColours` (`internal_even`), `internallyJoined_of_linkReach`
 (`internallyJoined_of_reach`), `unionContraction`, `unionContraction_lifts` and
 `unionContraction_connected` (`contraction`, `lifts` and `connected`),
 `exists_ref_of_freeRayExecution_union` (`exists_origin`),
@@ -110,6 +111,12 @@ variable {σ : Signature} {Φ Φ' : RawConstellation σ}
 theorem rayRef_disjointUnion_even (i p : Nat) :
     (Φ.disjointUnion Φ').rayRef (2 * i) p = Φ.rayRef i p := by
   rw [RawConstellation.rayRef_disjointUnion, ite_eq_left (by omega), show 2 * i / 2 = i by omega]
+
+/-- The rays of a union at an odd star. -/
+theorem rayRef_disjointUnion_odd (i p : Nat) :
+    (Φ.disjointUnion Φ').rayRef (2 * i + 1) p = Φ'.rayRef i p := by
+  rw [RawConstellation.rayRef_disjointUnion, ite_eq_right (by omega),
+    show (2 * i + 1) / 2 = i by omega]
 
 /-- The rays of a union at an even star, by its half. -/
 theorem rayRef_disjointUnion_of_even {k p : Nat} (h : k % 2 = 0) :

@@ -48,6 +48,9 @@ printed; (c) stays the established reconstruction in the main library.
   `leafCoverage_etaWires_right`), and its active rays are those of its wires, one of the members'
   sign at each leaf (`hasSiteRay_etaWires`, with `mem_wires_iff_route`, `hasSiteRay_ofPairs` and
   `hasSiteRay_oneLinkingVehicle`).
+- *The equality and relocations* (`hasSiteRay_plainSite`, `hasSiteRay_relocate`): the equality up to
+  the sites of plain rays keeps the active rays, by sign and site, and a relocation moves them with
+  their sites.
 The equalities are `↔` of `HasSiteRay`, for each sign and site, and `=` of sets of routes.
 
 **What it does not say.** Nothing about how many rays a site has, or in which star. The statements
@@ -96,13 +99,14 @@ the library's ray-injective execution, #292's linear base and stable sites. Not 
 and no equivalence with ES2022's semantics is claimed. MLL without units.
 
 **Not here.** Admissibility, which asks for the designated rays and no other active ones
-(`LocalisedStellar.Admissibility`). That coverage does not see a relocation or the equality up to
-the sites of plain rays is not ported here, and `leafCoverage_iff_starPartition` and
-`hasSiteRay_exWiredCut` stay on the research branch. Statements of the research probes
-`Probe/ExternalCoverage.lean`, `Probe/CutWiringMembership.lean` (the literals along the routes),
-`Probe/AdmissibleMorphisms.lean` (`formulaSites_iff_route`), `Probe/NoIdentity.lean` (the coverage
-of the canonical identity) and `Probe/AdmissibleFixedPoints.lean` (its rays), of branch
-`research/c3-v0-formula-associativity`, unchanged.
+(`LocalisedStellar.Admissibility`). The coverage forms of the invariance under the equality and
+relocations (the probe's `leafCoverage_plainSite` and `leafCoverage_relocate`) are not ported, and
+`leafCoverage_iff_starPartition` and `hasSiteRay_exWiredCut` stay on the research branch. Statements
+of the research probes `Probe/ExternalCoverage.lean`, `Probe/CutWiringMembership.lean` (the literals
+along the routes), `Probe/AdmissibleMorphisms.lean` (`formulaSites_iff_route`),
+`Probe/NoIdentity.lean` (the coverage of the canonical identity) and
+`Probe/AdmissibleFixedPoints.lean` (its rays), of branch `research/c3-v0-formula-associativity`,
+unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -476,6 +480,41 @@ theorem leafCoverage_input (hap : PlacedApart [(A.dual, a), (B, b), (B.dual, b')
       ⟨(A.dual, a), List.mem_singleton.mpr rfl, formulaSites_of_route A.dual a hπ⟩)
 
 end Coverage
+
+/-! ## What does not see presentations or relocations -/
+
+section Invariance
+
+variable {Φ Φ' : RawConstellation signature} {S : StableSite → Prop} {s : Bool} {ℓ : StableSite}
+
+/-- **The equality up to the sites of plain rays keeps the active rays**: their sites and signs. -/
+theorem hasSiteRay_plainSite (h : PlainSiteEquivalent Φ Φ') :
+    HasSiteRay Φ s ℓ ↔ HasSiteRay Φ' s ℓ :=
+  ⟨HasSiteRay.of_plainSite h, HasSiteRay.of_plainSite h.symm⟩
+
+/-- **A relocation moves the active rays with their sites**, and keeps their signs. -/
+theorem hasSiteRay_relocate (ρ : SiteRelocation) (hΦ : Located S Φ) :
+    HasSiteRay (ρ.relocate Φ) s (ρ.map ℓ) ↔ HasSiteRay Φ s ℓ := by
+  constructor
+  · rintro ⟨k, p, t, h⟩
+    have h' : (Φ.rayRef k p).map ρ.ray = some (siteRay s (ρ.map ℓ) t) :=
+      (RawConstellation.rayRef_mapRays _ _ _ _).symm.trans h
+    obtain ⟨x, hx, he⟩ := Option.map_eq_some_iff.mp h'
+    rcases hΦ k p x hx with ⟨b, ℓ', t', -, -, rfl⟩ | hp
+    · rw [relocate_siteRay] at he
+      obtain ⟨rfl, hℓ, -⟩ := siteRay_inj he
+      rw [ρ.injective hℓ] at hx
+      exact ⟨k, p, t', hx⟩
+    · rw [ρ.ray_plain hp] at he
+      exact (siteRay_not_plain (he ▸ hp)).elim
+  · rintro ⟨k, p, t, h⟩
+    refine ⟨k, p, t, ?_⟩
+    have h' : (ρ.relocate Φ).rayRef k p = (Φ.rayRef k p).map ρ.ray :=
+      RawConstellation.rayRef_mapRays _ _ _ _
+    rw [h', h]
+    exact congrArg some (relocate_siteRay ρ s ℓ t)
+
+end Invariance
 
 /-! ## The canonical identity covers every leaf -/
 

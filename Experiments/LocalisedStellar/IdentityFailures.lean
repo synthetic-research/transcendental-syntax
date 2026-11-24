@@ -78,10 +78,11 @@ and no equivalence with ES2022's semantics is claimed. MLL without units.
 
 **Not here.** The canonical identity, and the admissible morphisms, which it is among and which are
 closed under composition, are in `LocalisedStellar.CanonicalIdentity` and
-`LocalisedStellar.Admissibility`; the identity laws that hold, whether another constellation could
-be an identity, and any categorical structure are left to later layers. The rules for the
-connectives on arbitrary members (`placed_tensor`, `placed_par_cons`) are another package; the
-membership of the wire here is proved for it alone. The other results that bound the model stay
+`LocalisedStellar.Admissibility`, the identity laws that hold, exactly at the admissible entries, in
+`LocalisedStellar.UnitLaws`, and which objects have an identity, whatever constellation is tried, in
+`LocalisedStellar.IdentityCriterion`; any categorical structure is left to a later layer. The rules
+for the connectives on arbitrary members (`placed_tensor`, `placed_par_cons`) are another package;
+the membership of the wire here is proved for it alone. The other results that bound the model stay
 where they bound: the unrestricted cut rule (`naive_cut_fails`, `LocalisedStellar.Cut`),
 completeness on an unbalanced sequent (`negLeavesLinking_mem_sequent`,
 `LocalisedStellar.BalancedCompleteness`) and associativity on arbitrary behaviours (`par_not_assoc`,

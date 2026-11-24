@@ -81,12 +81,14 @@ and no equivalence with ES2022's semantics is claimed. MLL without units.
 
 **Not here.** The canonical identity is not an identity for all morphisms
 (`identity_law_fails_morphism`, `LocalisedStellar.IdentityFailures`), and no identity law is stated
-here. Its coverage and its admissibility are in `LocalisedStellar.ExternalCoverage` and
-`LocalisedStellar.Admissibility`. Statements of the research probes `Probe/CutWiringMembership.lean`
-(the wires), `Probe/NoIdentity.lean` (`canonicalIdentity_isMorphism`),
-`Probe/IdentityAdmissible.lean` (the wiring), `Probe/PolycategoryArrows.lean` (`wires_dual`,
-`etaWires_dual` and `relocate_identity`) and `Probe/MultiplicativeTensor.lean` (`placedApart_pair`),
-of branch `research/c3-v0-formula-associativity`, unchanged.
+here: the laws that it satisfies, exactly at the admissible entries, are in
+`LocalisedStellar.UnitLaws`. Its coverage and its admissibility are in
+`LocalisedStellar.ExternalCoverage` and `LocalisedStellar.Admissibility`. Statements of the research
+probes `Probe/CutWiringMembership.lean` (the wires), `Probe/NoIdentity.lean`
+(`canonicalIdentity_isMorphism`), `Probe/IdentityAdmissible.lean` (the wiring),
+`Probe/PolycategoryArrows.lean` (`wires_dual`, `etaWires_dual` and `relocate_identity`) and
+`Probe/MultiplicativeTensor.lean` (`placedApart_pair`), of branch
+`research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
