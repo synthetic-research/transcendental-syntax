@@ -17,6 +17,7 @@ import Probe.AssocLeft
 import Probe.FormulaAssociativity
 import Probe.TensorAssociativity
 import Probe.BlockTrees
+import Probe.ConnectivityLift
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -219,3 +220,8 @@ open TranscendentalSyntax.MLL.ProbeBlockDecomposition
 #print axioms dependencyAcyclic_blocks
 #print axioms dependencyAcyclic_test_closure
 #print axioms dependencyAcyclic_closure_closure
+
+/-! ## The block decomposition: the connectivity lift (A2) -/
+
+#print axioms connected_of_contracted
+#print axioms connected_of_frozen
