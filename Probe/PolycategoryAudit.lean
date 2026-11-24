@@ -10,6 +10,7 @@ import Probe.PolycategoryCountExamples
 import Probe.PolycategoryPairing
 import Probe.PolycategoryKernelStar
 import Probe.PolycategoryPaddedVehicle
+import Probe.PolycategoryErasedCut
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -32,7 +33,8 @@ run_cmd do
     `Probe.PolycategoryNets, `Probe.PolycategoryQuotient, `Probe.PolycategoryStarDef,
     `Probe.PolycategoryStar, `Probe.PolycategoryFusedWires, `Probe.PolycategoryTreeCount,
     `Probe.PolycategoryMemberCount, `Probe.PolycategoryCountExamples,
-    `Probe.PolycategoryPairing, `Probe.PolycategoryKernelStar, `Probe.PolycategoryPaddedVehicle]
+    `Probe.PolycategoryPairing, `Probe.PolycategoryKernelStar, `Probe.PolycategoryPaddedVehicle,
+    `Probe.PolycategoryErasedCut]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -275,3 +277,16 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms orthogonal_paddedVehicle_iff_left
 #print axioms axiomSequent_provable
 #print axioms not_separatesDefinable
+-- P9 (d′), contexts
+#print axioms starKeep_contractedStar_classUp
+#print axioms erasePlain_contracted
+#print axioms erasePlain_frozenContraction
+#print axioms erasePlain_frozenCut
+#print axioms sameErased_wiredCut
+#print axioms sameErased_relocate
+#print axioms sameErased_compRep
+#print axioms sameErased_norm
+#print axioms orthogonal_sameErased_iff
+#print axioms sameErased_context
+#print axioms orthogonal_context_iff
+#print axioms paddedVehicle_context_iff
