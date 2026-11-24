@@ -11,6 +11,7 @@ import Probe.PolycategoryPairing
 import Probe.PolycategoryKernelStar
 import Probe.PolycategoryPaddedVehicle
 import Probe.PolycategoryErasedCut
+import Probe.PolycategoryUnsharedVehicle
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -34,7 +35,7 @@ run_cmd do
     `Probe.PolycategoryStar, `Probe.PolycategoryFusedWires, `Probe.PolycategoryTreeCount,
     `Probe.PolycategoryMemberCount, `Probe.PolycategoryCountExamples,
     `Probe.PolycategoryPairing, `Probe.PolycategoryKernelStar, `Probe.PolycategoryPaddedVehicle,
-    `Probe.PolycategoryErasedCut]
+    `Probe.PolycategoryErasedCut, `Probe.PolycategoryUnsharedVehicle]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -290,3 +291,8 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms sameErased_context
 #print axioms orthogonal_context_iff
 #print axioms paddedVehicle_context_iff
+#print axioms unshared_mem
+#print axioms unshared_isAdmissibleArrow
+#print axioms unshared_not_wireShaped
+#print axioms unshared_plainSite_not_definable
+#print axioms unshared_not_sameErased_wire
