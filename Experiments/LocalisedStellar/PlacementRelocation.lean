@@ -1,3 +1,4 @@
+import Experiments.LocalisedStellar.Placements
 import Experiments.LocalisedStellar.Representation
 import Experiments.LocalisedStellar.SubtreeExchange
 import Experiments.LocalisedStellar.Soundness
@@ -20,11 +21,28 @@ ES2022 as printed; (c) stays the established reconstruction in the main library.
 - *Two apart addresses are the images of the roots* `(0, [])` and `(1, [])`
   (`exists_movesBelow_pair`), by a shift to two fresh conclusions and two exchanges of subtrees,
   each of which keeps the subtree of the other (`swapReloc_movesBelow_self`, `movesBelow_comp`).
+- *Moves side by side and in turn* (`MovesPlacement.append`, `MovesPlacement.of_fixed`,
+  `MovesPlacement.comp`). Two relocations that move one placement onto another agree on its sites
+  (`MovesPlacement.map_eq`), so they relocate alike a constellation located there
+  (`MovesPlacement.relocate_eq`), and one that moves a placement onto itself keeps such a
+  constellation (`MovesPlacement.relocate_self`).
+- *Any two apart placements of the same formulas are moved one onto the other* by some relocation,
+  which keeps the subtrees of given addresses apart from both, whatever the overlap of the two
+  (`exists_movesPlacement`).
+  ```lean
+  theorem exists_movesPlacement {Θ Θ' : Placement} (hf : Θ.map Prod.fst = Θ'.map Prod.fst)
+      (hΘ : PlacedApart Θ) (hΘ' : PlacedApart Θ') (Ξ : Placement)
+      (hΞ : ∀ d ∈ Θ ++ Θ', ∀ c ∈ Ξ, Apart (Below c.2) (Below d.2)) :
+      ∃ σ : SiteRelocation, MovesPlacement σ Θ Θ' ∧ ∀ c ∈ Ξ, σ.MovesBelow c.2 c.2
+  ```
 
-The equalities are of pre-behaviours, with the relocation acting by `SiteRelocation.relocate`.
+The equalities of images are of pre-behaviours, with the relocation acting by
+`SiteRelocation.relocate`.
 
 **The proof.** The naturality of the interpretation of formulas (`interp_reloc`), of relative
-negation (`image_neg`) and of the pre-tensor, formula by formula.
+negation (`image_neg`) and of the pre-tensor, formula by formula. Two placements apart together are
+exchanged by the exchanges of their subtrees, in turn (`exists_movesPlacement_of_apart`), and any
+two apart ones through a third, at fresh conclusions.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Items 6–8 [H1, H2]: relative negation and the interpretation of formulas, relocated.
@@ -33,17 +51,19 @@ The other items are used only through these.
 
 **Changes from the research proofs.** `MovesPlacement` is the `Moves` of the second probe below. The
 first has the images for a map of the addresses, where this module has them for `MovesPlacement`;
-`exists_movesBelow_pair` is its `exists_reloc_pair`.
+`exists_movesBelow_pair` is its `exists_reloc_pair`. `exists_movesPlacement` is for any placements,
+where the second probe has it for one address and for two, and `MovesPlacement.map_eq` is for two
+relocations, where the probe's is for one after another against a third.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
 and no equivalence with ES2022's semantics is claimed. No most general unifiers (`hMGU`) are used.
 
-**Not here.** What a relocation does to a frozen cut. Up to presentation alone the two do not
-commute, since the frozen rays keep the old sites as plain terms (`not_frozenContraction_relocate`,
-not promoted here). Statements of the research probes `Probe/CutWiringMembership.lean` and
-`Probe/FrozenCutRelocation.lean` (its `Moves`), of branch `research/c3-v0-formula-associativity`,
-unchanged.
+**Not here.** What a relocation does to a frozen cut, in `LocalisedStellar.CutRelocation`. Up to
+presentation alone the two do not commute, since the frozen rays keep the old sites as plain terms
+(`not_frozenContraction_relocate`, not promoted here). Statements of the research probes
+`Probe/CutWiringMembership.lean` and `Probe/FrozenCutRelocation.lean` (its `Moves`), of branch
+`research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -162,5 +182,125 @@ theorem exists_movesBelow_pair {v v' : SequentVertex} (hap : Apart (Below v) (Be
       (ne (show max v.1 v'.1 + 2 ≠ v.1 by omega)))) (swapReloc_movesBelow hv')⟩
 
 end Pair
+
+/-! ## Moves, composed, and the relocations that they determine -/
+
+section Algebra
+
+variable {ρ ρ' σ : SiteRelocation} {Θ Θ' Θ'' Θ₁ Θ₁' Θ₂ Θ₂' : Placement}
+
+/-- **Placements moved side by side.** -/
+theorem MovesPlacement.append (h₁ : MovesPlacement ρ Θ₁ Θ₁') (h₂ : MovesPlacement ρ Θ₂ Θ₂') :
+    MovesPlacement ρ (Θ₁ ++ Θ₂) (Θ₁' ++ Θ₂') := by
+  induction h₁ with
+  | nil => exact h₂
+  | cons C h _ ih => exact .cons C h ih
+
+/-- **A placement whose subtrees are kept** is moved onto itself. -/
+theorem MovesPlacement.of_fixed : ∀ {Θ : Placement}, (∀ c ∈ Θ, ρ.MovesBelow c.2 c.2) →
+    MovesPlacement ρ Θ Θ
+  | [], _ => .nil
+  | (C, _) :: _, h => .cons C (h _ List.mem_cons_self)
+      (of_fixed fun c hc => h c (List.mem_cons_of_mem _ hc))
+
+/-- **One relocation after another** moves a placement by both. -/
+theorem MovesPlacement.comp (h : MovesPlacement ρ Θ Θ') (h' : MovesPlacement σ Θ' Θ'') :
+    MovesPlacement (σ.comp ρ) Θ Θ'' := by
+  induction h generalizing Θ'' with
+  | nil => cases h'; exact .nil
+  | cons C hw _ ih =>
+      cases h' with
+      | cons _ hw' t' => exact .cons C (movesBelow_comp hw hw') (ih t')
+
+/-- **Two relocations that move a placement onto one placement agree on its sites.** -/
+theorem MovesPlacement.map_eq (h : MovesPlacement ρ Θ Θ') (h' : MovesPlacement ρ' Θ Θ') :
+    ∀ ℓ, placedSites Θ ℓ → ρ.map ℓ = ρ'.map ℓ := by
+  induction h with
+  | nil => exact fun ℓ ⟨c, hc, _⟩ => absurd hc List.not_mem_nil
+  | cons C hw _ ih =>
+      cases h' with
+      | cons _ hw' t' =>
+          intro ℓ hℓ
+          rw [placedSites_cons] at hℓ
+          rcases hℓ with hℓ | hℓ
+          · obtain ⟨π, rfl⟩ := formulaSites_below C _ hℓ
+            rw [hw π, hw' π]
+          · exact ih t' ℓ hℓ
+
+/-- **So they relocate alike** a constellation located at its sites. -/
+theorem MovesPlacement.relocate_eq (h : MovesPlacement ρ Θ Θ') (h' : MovesPlacement ρ' Θ Θ')
+    {Φ : RawConstellation signature} (hΦ : Located (placedSites Θ) Φ) :
+    ρ.relocate Φ = ρ'.relocate Φ :=
+  RawConstellation.mapRays_congr fun r => by
+    rcases hΦ _ _ _ r.rayRef_eq with ⟨b, ℓ, t, hℓ, -, e⟩ | hp
+    · rw [e, relocate_siteRay, relocate_siteRay, h.map_eq h' ℓ hℓ]
+    · rw [ρ.ray_plain hp, ρ'.ray_plain hp]
+
+/-- **A relocation that moves a placement onto itself keeps** a constellation located at its
+sites. -/
+theorem MovesPlacement.relocate_self (h : MovesPlacement σ Θ Θ) {Φ : RawConstellation signature}
+    (hΦ : Located (placedSites Θ) Φ) : σ.relocate Φ = Φ :=
+  σ.relocate_injective ((SiteRelocation.relocate_comp σ σ Φ).trans ((h.comp h).relocate_eq h hΦ))
+
+end Algebra
+
+/-! ## Any two apart placements of the same formulas -/
+
+section Exchange
+
+/-- **Two placements of the same formulas, apart together, are exchanged**: some relocation moves
+the one onto the other, and keeps the subtree of every address apart from both. -/
+theorem exists_movesPlacement_of_apart : ∀ {Θ Θ' : Placement}, Θ.map Prod.fst = Θ'.map Prod.fst →
+    PlacedApart (Θ ++ Θ') → ∃ σ : SiteRelocation, MovesPlacement σ Θ Θ' ∧
+      ∀ u, (∀ c ∈ Θ ++ Θ', Apart (Below u) (Below c.2)) → σ.MovesBelow u u
+  | [], [], _, _ => ⟨⟨id, id⟩, .nil, fun _ _ _ => rfl⟩
+  | (C, w) :: Θ, (C', w') :: Θ', hf, hap => by
+      obtain ⟨rfl, hf'⟩ := List.cons.inj hf
+      have h₀ : PlacedApart ((C, w) :: (C, w') :: (Θ ++ Θ')) := placedApart_of_addresses hap
+      obtain ⟨σ, hσ, hk⟩ := exists_movesPlacement_of_apart hf' h₀.tail.tail
+      have hw : ∀ c ∈ Θ ++ Θ', Apart (Below w) (Below c.2) :=
+        fun c hc => h₀.head c (List.mem_cons_of_mem _ hc)
+      refine ⟨σ.comp (swapReloc w w'), .cons C (movesBelow_comp
+        (swapReloc_movesBelow (h₀.head _ List.mem_cons_self)) (hk w' h₀.tail.head))
+        ((MovesPlacement.of_fixed fun c hc => ?_).comp hσ), fun u hu => ?_⟩
+      · have hc := List.mem_append_left Θ' hc
+        exact swapReloc_movesBelow_self (fun ℓ h₁ h₂ => hw c hc ℓ h₂ h₁)
+          (fun ℓ h₁ h₂ => h₀.tail.head c hc ℓ h₂ h₁)
+      · refine movesBelow_comp (swapReloc_movesBelow_self (hu (C, w) List.mem_cons_self)
+          (hu (C, w') (List.mem_append_right _ List.mem_cons_self))) (hk u fun c hc => hu c ?_)
+        exact (List.mem_append.mp hc).elim (fun h => List.mem_append_left _
+          (List.mem_cons_of_mem _ h)) fun h => List.mem_append_right _ (List.mem_cons_of_mem _ h)
+
+/-- **Any two apart placements of the same formulas are moved one onto the other by a relocation**,
+which keeps the subtrees of given addresses apart from both: through fresh conclusions, whatever the
+overlap of the two. -/
+theorem exists_movesPlacement {Θ Θ' : Placement} (hf : Θ.map Prod.fst = Θ'.map Prod.fst)
+    (hΘ : PlacedApart Θ) (hΘ' : PlacedApart Θ') (Ξ : Placement)
+    (hΞ : ∀ d ∈ Θ ++ Θ', ∀ c ∈ Ξ, Apart (Below c.2) (Below d.2)) :
+    ∃ σ : SiteRelocation, MovesPlacement σ Θ Θ' ∧ ∀ c ∈ Ξ, σ.MovesBelow c.2 c.2 := by
+  let Λ := rootPlacement (Θ.map Prod.fst) (freshIndex (Θ ++ Θ' ++ Ξ))
+  have hΛ : ∀ {c d : Formula × SequentVertex}, c ∈ Θ ++ Θ' ++ Ξ → d ∈ Λ →
+      Apart (Below c.2) (Below d.2) := fun hc hd ℓ h₁ h₂ => by
+    obtain ⟨j, e, -⟩ := mem_rootPlacement _ _ hd
+    have h := (index_of_below h₁).symm.trans (index_of_below h₂)
+    have := lt_freshIndex hc
+    rw [e] at h
+    simp only at h
+    omega
+  obtain ⟨σ, hσ, kσ⟩ := exists_movesPlacement_of_apart (Θ := Θ) (Θ' := Λ)
+    (map_fst_rootPlacement _ _).symm (List.pairwise_append.mpr ⟨hΘ, rootPlacement_apart _ _,
+      fun c hc d hd => hΛ (List.mem_append_left _ (List.mem_append_left _ hc)) hd⟩)
+  obtain ⟨τ, hτ, kτ⟩ := exists_movesPlacement_of_apart (Θ := Λ) (Θ' := Θ')
+    ((map_fst_rootPlacement _ _).trans hf) (List.pairwise_append.mpr ⟨rootPlacement_apart _ _, hΘ',
+      fun c hc d hd ℓ h₁ h₂ =>
+        hΛ (List.mem_append_left _ (List.mem_append_right _ hd)) hc ℓ h₂ h₁⟩)
+  refine ⟨τ.comp σ, hσ.comp hτ, fun c hc => movesBelow_comp (kσ c.2 fun d hd => ?_)
+    (kτ c.2 fun d hd => ?_)⟩
+  · exact (List.mem_append.mp hd).elim (fun h => hΞ d (List.mem_append_left _ h) c hc)
+      fun h => hΛ (List.mem_append_right _ hc) h
+  · exact (List.mem_append.mp hd).elim (fun h => hΛ (List.mem_append_right _ hc) h)
+      fun h => hΞ d (List.mem_append_right _ h) c hc
+
+end Exchange
 
 end TranscendentalSyntax.MLL.LocalisedStellar
