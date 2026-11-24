@@ -34,6 +34,8 @@ import Probe.WiredCut
 import Probe.WiredAssoc
 import Probe.SemicategorySummary
 import Probe.IdentityMorphismFails
+import Probe.ExternalCoverage
+import Probe.ExternalCoverageExamples
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -433,3 +435,36 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms identity_law_fails_morphism
 #print axioms identity_law_fails_morphism_self
 #print axioms identity_law_fails_any_freezing
+
+/-! ## External coverage (X1) -/
+
+#print axioms HasSiteRay.mem
+#print axioms hasSiteRay_disjointUnion
+#print axioms hasSiteRay_freeze
+#print axioms HasSiteRay.of_plainSite
+#print axioms hasSiteRay_plainSite
+#print axioms hasSiteRay_relocate
+#print axioms HasSiteRay.of_contracted
+#print axioms HasSiteRay.contracted
+#print axioms hasSiteRay_frozenContraction
+#print axioms hasSiteRay_frozenCut
+#print axioms cut_solvableForest
+#print axioms hasSiteRay_memberCut
+#print axioms hasSiteRay_wiredCut
+#print axioms hasSiteRay_exWiredCut
+#print axioms hasSiteRay_wiredCut_left
+#print axioms hasSiteRay_wiredCut_right
+#print axioms leafSign_route
+#print axioms leafCoverage_iff_starPartition
+#print axioms leafCoverage_plainSite
+#print axioms leafCoverage_relocate
+#print axioms leafCoverage_output
+#print axioms leafCoverage_input
+#print axioms lost_rays
+#print axioms lost_rayRef
+#print axioms lost_star
+#print axioms lost_links
+#print axioms lost_partner
+#print axioms lost_acyclic
+#print axioms lost_no_class
+#print axioms survival_needs_solvable
