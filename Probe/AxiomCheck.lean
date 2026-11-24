@@ -11,6 +11,7 @@ import Probe.WeakSiteMatched
 import Probe.ReflectionAcyclic
 import Probe.PreservationTree
 import Probe.ReflectionAcyclicLeft
+import Probe.AssocCore
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -134,3 +135,16 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms testSide_testsLeft
 #print axioms reflection_dependencyAcyclic_left
 #print axioms reflection_dependencyAcyclic_left_swap
+
+/-! ## The assembly: its generic core -/
+
+#print axioms OneClassTree.of_presentationEquiv
+#print axioms OneClassTree.supportBelow
+#print axioms OneClassTree.solvable
+#print axioms solvableForest_of_oneClassTree
+#print axioms located_disjointUnion
+#print axioms frozen_oneClassTree
+#print axioms frozen_orthogonal
+#print axioms frozen_universe
+#print axioms frozen_mem
+#print axioms orthogonal_of_frozen
