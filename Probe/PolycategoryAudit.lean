@@ -1,6 +1,7 @@
 import Lean
 import Probe.MultiplicativeRetraction
-import Probe.PolycategoryArrows
+import Probe.PolycategoryExamples
+import Probe.PolycategoryLists
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -17,7 +18,8 @@ run_cmd do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let audited : List Name := [`Probe.MultiplicativeCut, `Probe.MultiplicativeRetraction,
-    `Probe.PolycategoryArrows]
+    `Probe.PolycategoryArrows, `Probe.PolycategoryLaws, `Probe.PolycategoryLists,
+    `Probe.PolycategoryTensor, `Probe.PolycategoryExamples]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -66,3 +68,40 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms comp_identity
 #print axioms identity_comp
 #print axioms comp_identity_iff
+-- P3
+#print axioms CyclicOperadLaws.rename_independent
+#print axioms CyclicOperadLaws.parallel
+#print axioms CyclicOperadLaws.comp_independent
+#print axioms CyclicOperadUnitLaws.unit_left
+#print axioms ClosedClass.laws
+#print axioms arrow_laws
+#print axioms admissible_arrow_laws
+-- P3b
+#print axioms ListSame.trans
+#print axioms listSame_iff
+#print axioms exists_listSame
+#print axioms ListSame.perm
+#print axioms ListSame.comp
+#print axioms ListSame.comp_at
+#print axioms exists_composable
+#print axioms listSame_ident
+#print axioms exists_root_representative
+-- P4
+#print axioms isCotensor_iff
+#print axioms IsTensor.natural
+#print axioms IsTensor.natural_rename
+#print axioms IsTensor.rename
+#print axioms isArrow_par_iff
+#print axioms isAdmissibleArrow_par_iff
+#print axioms tensorWires_isAdmissibleArrow
+#print axioms tensorWires_comp
+#print axioms tensorWires_comp_iff
+#print axioms tensorWires_comp_admissible
+#print axioms tensorWires_comp_injective
+#print axioms tensorWires_comp_surjective
+#print axioms tensorWires_comp_completion
+#print axioms tensorArrow_isTensor
+#print axioms tensorArrow_isCotensor
+#print axioms inertStar_not_composite
+#print axioms exists_same_composite
+#print axioms tensorWires_not_isTensor
