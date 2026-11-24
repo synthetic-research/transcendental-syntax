@@ -64,11 +64,12 @@ ES2022 as printed, and no equivalence with ES2022's semantics is claimed. The on
 facts about the main library's partitions (`SitePartition`), with no constellation in them. Nothing
 is executed here, and no most general unifiers (`hMGU`) are used.
 
-**Not here.** What the cut of the two members is. Nor the probe's `coverage`, for one formula, that
-a member of `⟦C⟧` or the test it meets has its ray at each leaf: it is the case of `coverage_cut`
-with empty contexts (`placed_singleton`, `interp_dual`). Statements of the research probe
-`Probe/CutCoverage.lean` (branch `research/c3-v0-formula-associativity`, unchanged), under the names
-here.
+**Not here.** What the cut of the two members gives (`LocalisedStellar.FrozenCut`), and that their
+designated rays at a leaf are linked (`LocalisedStellar.CutLinks`). Nor the probe's `coverage`, for
+one formula, that a member of `⟦C⟧` or the test it meets has its ray at each leaf: it is the case of
+`coverage_cut` with empty contexts (`placed_singleton`, `interp_dual`). Statements of the research
+probe `Probe/CutCoverage.lean` (branch `research/c3-v0-formula-associativity`, unchanged), under the
+names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

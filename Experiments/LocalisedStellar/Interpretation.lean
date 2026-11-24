@@ -64,7 +64,8 @@ claimed. Only root placements are interpreted; Def 6.9's duplicate-pair reading 
 
 **Not here.** The model's metatheory, in the modules that build on this one: soundness and identity
 (`LocalisedStellar.Soundness`, `LocalisedStellar.Identity`); cut (`LocalisedStellar.Cut`, beside the
-main library's execution theorems in `PolarisedCutExecution`); completeness
+main library's execution theorems in `PolarisedCutExecution`), and the frozen cut of arbitrary
+members (`LocalisedStellar.FrozenCut`); completeness
 (`LocalisedStellar.Completeness`, and on balanced sequents `LocalisedStellar.BalancedCompleteness`);
 the order of a placement, and a placement of one formula (`LocalisedStellar.Placements`); the rays
 and the star partitions of the members of sequents, not only of vehicles

@@ -129,8 +129,10 @@ names here.
   module does not import `SourceUniverse`.
 
 **Not here.** The cut rule for arbitrary members under further conditions, such as consumption at
-the interface and an identification at each cut wire: open, and not claimed. Nor several cuts, or
-cut elimination for proof structures with cuts.
+the interface and an identification at each cut wire: open, and not claimed. With the rays left at
+the sites of the cut formula frozen, the cut of arbitrary members is a member of the conclusion:
+`LocalisedStellar.FrozenCut` (`cut_closure`), where the two occurrences of the cut formula have one
+address. Nor several cuts, or cut elimination for proof structures with cuts.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`, under its
 hypotheses H1–H4: counting classes, on the library's ray-injective execution, #292's linear base
