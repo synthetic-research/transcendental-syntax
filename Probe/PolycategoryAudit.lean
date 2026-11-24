@@ -7,6 +7,7 @@ import Probe.PolycategoryNets
 import Probe.PolycategoryQuotient
 import Probe.PolycategoryStar
 import Probe.PolycategoryCountExamples
+import Probe.PolycategoryPairing
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -28,7 +29,8 @@ run_cmd do
     `Probe.PolycategoryCategory, `Probe.PolycategoryClosed, `Probe.PolycategoryDefinable,
     `Probe.PolycategoryNets, `Probe.PolycategoryQuotient, `Probe.PolycategoryStarDef,
     `Probe.PolycategoryStar, `Probe.PolycategoryFusedWires, `Probe.PolycategoryTreeCount,
-    `Probe.PolycategoryMemberCount, `Probe.PolycategoryCountExamples]
+    `Probe.PolycategoryMemberCount, `Probe.PolycategoryCountExamples,
+    `Probe.PolycategoryPairing]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -222,3 +224,13 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms missingCount_eq_zero
 #print axioms admissible_starCount
 #print axioms count_examples
+#print axioms blockCount_two
+#print axioms variablePairing_of_wireShaped
+#print axioms sign_of_admissible
+#print axioms wireShaped_of_pairing
+#print axioms pairing_count_of_wireShaped
+#print axioms isDefinableArrow_iff_pairing
+#print axioms interp_iff_pairing
+#print axioms oneVehicle_missingCount
+#print axioms mixFree_linking_length
+#print axioms fusedSequent_not_mixFree

@@ -11,9 +11,10 @@ one star.
   ray of the tests' sign (`fusedStar_isAdmissibleArrow`).
 - It is not wire-shaped, so not a definable arrow (`fusedStar_not_wireShaped`,
   `fusedStar_not_definable`).
-- The sequent has no MIX-free proof: each linking of it has two axioms and nothing joins them
-  [hand]. P9 (b) says the same of any two-star member: an admissible arrow over the placement has
-  `k⊗ + 1 = 1` star (`admissible_starCount`).
+- The sequent has no MIX-free derivation (`fusedSequent_not_mixFree`, in
+  `Probe/PolycategoryPairing.lean`, from the count of P9 (b)): an admissible arrow over the
+  placement has `k⊗ + 1 = 1` star (`admissible_starCount`), and a derivation's vehicle would have
+  two.
 
 **Membership, as soundness for grouped wires** (`fusedStar_orthogonal`), along
 `orthogonal_oneVehicle`:
