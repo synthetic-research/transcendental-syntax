@@ -5,6 +5,7 @@ import Probe.SequentLiteral
 import Probe.SequentRightSignPairs
 import Probe.SequentLinks
 import Probe.SequentHoldsSite
+import Probe.SequentStarPartition
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -79,3 +80,11 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms emptyStar_mem_sequent_nil
 #print axioms not_empty_mem_sequent_nil
 #print axioms sequent_nil_star_holds_no_site
+
+/-! ## Stage 7: the star partition of a sequent member -/
+
+#print axioms exists_dualWitFamily
+#print axioms exists_placedTests_genericSide_of_dualWitFamily
+#print axioms placed_starPartition_orth
+#print axioms sequent_starPartition_orth
+#print axioms not_orth_dualWitFamily_nil
