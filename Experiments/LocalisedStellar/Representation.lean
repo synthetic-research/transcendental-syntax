@@ -53,8 +53,9 @@ oriented linkings), and `LocalisedStellar.Cut` carries their semantic corollarie
 (`cut_mem_sequent`, `cut_mem_sequent_nets`), the model's boundary of cut and the axiom–cut step as
 two wire fusions. The rest of the metatheory of the model, of which `LocalisedStellar.Atoms` carries
 the axiom's typing: `wire u v` realises the typed axiom and not a mistyped one. The relocation of a
-formula onto a bracketing of a placement, in `LocalisedStellar.BracketingRelocation`. Statements of
-the research probes `Probe/V0Ident.lean` (sections A–C) and `Probe/V0CutProofNets.lean` (branch
+placement, in `LocalisedStellar.PlacementRelocation`, and of a formula onto a bracketing of a
+placement, in `LocalisedStellar.BracketingRelocation`. Statements of the research probes
+`Probe/V0Ident.lean` (sections A–C) and `Probe/V0CutProofNets.lean` (branch
 `research/c3-v0-completeness`, unchanged), and, for `image_par`, the relocated rays and the negative
 leaves, `Probe/RelocParRelocation.lean` and `Probe/RelocParTransfer.lean` (branch
 `research/c3-v0-formula-associativity`, unchanged), under the names here.

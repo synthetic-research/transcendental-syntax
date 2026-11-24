@@ -50,13 +50,13 @@ partitions. Items 3 and 10 (the selection and the vehicles) are not used, nor mo
 
 **Changes from the research proofs.** The probes state the composition for the star partitions of a
 member and of a test; here it is for any member partition and any test partition, so that a second
-cut can be composed in the same way. `forest_of_comp` is their `forest_cut_gen`, of which their
-`forest_cut` is an instance, `MemberPartition.forest` their `placed_partition_forest`, and
-`MemberPartition.comp_orth` their `cut_comp_orth`. `orth_wit_dual` is their `wit_orth_dual`, from
-their realisation of a witness partition of `A` by a test of `A^⊥` (`exists_dual_test_realising`);
-here it comes from the generic tests of `LocalisedStellar.SequentStarPartitions`. Their
-`cut_tree_left` and `cut_forest_right` are steps of the proofs. `MemberPartition` and
-`placedApart_cut` are new.
+cut is composed in the same way (`LocalisedStellar.TwoCutTrees`). `forest_of_comp` is their
+`forest_cut_gen`, of which their `forest_cut` is an instance, `MemberPartition.forest` their
+`placed_partition_forest`, and `MemberPartition.comp_orth` their `cut_comp_orth`. `orth_wit_dual` is
+their `wit_orth_dual`, from their realisation of a witness partition of `A` by a test of `A^⊥`
+(`exists_dual_test_realising`); here it comes from the generic tests of
+`LocalisedStellar.SequentStarPartitions`. Their `cut_tree_left` and `cut_forest_right` are steps of
+the proofs. `MemberPartition` and `placedApart_cut` are new.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,

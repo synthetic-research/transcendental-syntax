@@ -45,7 +45,8 @@ the forest of the star partitions comes down to it (`WeakSiteMatched.dependencyA
 `SiteMatched` has and `WeakSiteMatched` does not (`placed_test_siteMatched` gives it for a member
 and a test). Nor is the forest of the star partitions proved here: it is a hypothesis
 (`LocalisedStellar.BlockDecomposition` proves one, for a member and the tests of two iterated pars,
-and `LocalisedStellar.CutPartitions` one for a cut with tests of its contexts).
+and `LocalisedStellar.CutPartitions` and `LocalisedStellar.TwoCutTrees` one for a cut and for two
+cuts, with tests of their contexts).
 
 **The key bound.** As in `LocalisedStellar.StarPartitions`, the incidence constellation of two star
 partitions puts the ray of a site `ℓ` at the position `ℓ.key`, below a bound `N`:

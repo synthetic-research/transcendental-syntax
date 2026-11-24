@@ -430,6 +430,13 @@ Experiments.LocalisedStellar.CutPartitions	X
 Experiments.LocalisedStellar.CutTrees	X
 Experiments.LocalisedStellar.CutLinks	X
 Experiments.LocalisedStellar.FrozenCut	X
+Experiments.LocalisedStellar.ContractionLocality	X
+Experiments.LocalisedStellar.CutCoherence	X
+Experiments.LocalisedStellar.TwoCutTrees	X
+Experiments.LocalisedStellar.TwoCuts	X
+Experiments.LocalisedStellar.PlacementRelocation	X
+Experiments.LocalisedStellar.CutWirings	X
+Experiments.LocalisedStellar.WiredCut	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X

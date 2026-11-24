@@ -45,10 +45,17 @@ bracketing of it, `LocalisedStellar.FormulaAssociativity` proves that the connec
 associative on formulas, `LocalisedStellar.CutPartitions` composes the partitions of a cut,
 `LocalisedStellar.CutTrees` gives the tree of two members cut against each other and a test,
 `LocalisedStellar.CutLinks` the links of a cut, `LocalisedStellar.FrozenCut` proves that the frozen
-cut of two members is a member, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`,
-`LocalisedStellar.SoundnessExamples`, `LocalisedStellar.CompletenessExamples`,
-`LocalisedStellar.BalancedCompletenessExamples`, `LocalisedStellar.AssociativityExamples`,
-`LocalisedStellar.CutExamples` and `LocalisedStellar.SourceUniverseExamples` exercise them.
+cut of two members is a member, `LocalisedStellar.ContractionLocality` and
+`LocalisedStellar.CutCoherence` give the locality of the contraction and the coherence of two frozen
+cuts, `LocalisedStellar.TwoCutTrees` gives the tree of two cuts and a test,
+`LocalisedStellar.TwoCuts` the closure and the coherence of two cuts of members,
+`LocalisedStellar.PlacementRelocation` relocates a placement, `LocalisedStellar.CutWirings` proves
+that the wiring of a cut is a member, `LocalisedStellar.WiredCut` gives the cut through the wiring,
+its closure and its associativity, and `LocalisedStellar.Examples`,
+`LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
+`LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
+`LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
+`LocalisedStellar.SourceUniverseExamples` exercise them.
 
 **An experimental alternative.** The model is an experimental alternative in the blueprint's
 sense (role X): it introduces semantics that the sources do not define, under the hypotheses
@@ -119,8 +126,9 @@ padding.
 `LocalisedStellar.Identity`; completeness for polarised linking vehicles, which is in
 `LocalisedStellar.Completeness`; cut for proof vehicles and the counterexample of unrestricted cut,
 which are in `LocalisedStellar.Cut`, and the frozen cut of arbitrary members, which is in
-`LocalisedStellar.FrozenCut`; completeness on balanced sequents and the unbalanced completeness
-failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexamples of associativity
+`LocalisedStellar.FrozenCut`, and through the wiring in `LocalisedStellar.WiredCut`; completeness on
+balanced sequents and the unbalanced completeness failure, which are in
+`LocalisedStellar.BalancedCompleteness`; the counterexamples of associativity
 on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof on formulas,
 which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the joint universe
 of the axiom's two sites and Def 5.14 in both readings, which are in
