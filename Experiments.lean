@@ -18,6 +18,12 @@ import Experiments.LocalisedStellar.BalancedCompleteness
 import Experiments.LocalisedStellar.Associativity
 import Experiments.LocalisedStellar.Cut
 import Experiments.LocalisedStellar.SourceUniverse
+import Experiments.LocalisedStellar.Placements
+import Experiments.LocalisedStellar.SequentMembers
+import Experiments.LocalisedStellar.SequentStarPartitions
+import Experiments.LocalisedStellar.SignedSides
+import Experiments.LocalisedStellar.Coverage
+import Experiments.LocalisedStellar.OneClassTrees
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

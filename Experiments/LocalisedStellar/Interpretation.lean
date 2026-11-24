@@ -66,11 +66,14 @@ claimed. Only root placements are interpreted; Def 6.9's duplicate-pair reading 
 (`LocalisedStellar.Soundness`, `LocalisedStellar.Identity`); cut (`LocalisedStellar.Cut`, beside the
 main library's execution theorems in `PolarisedCutExecution`); completeness
 (`LocalisedStellar.Completeness`, and on balanced sequents `LocalisedStellar.BalancedCompleteness`);
-and the counterexamples, to unrestricted cut (`LocalisedStellar.Cut`), to associativity
-(`LocalisedStellar.Associativity`), to completeness without balance
-(`LocalisedStellar.BalancedCompleteness`), and those behind the hypothesis H1, where the
-constructions fail outside the model's universe (`LocalisedStellar.SourceUniverse`). Statements of
-the research probes `Probe/V0Objective.lean`, `Probe/V0Ident.lean`, `Probe/V0Associativity.lean`,
+the order of a placement, and a placement of one formula (`LocalisedStellar.Placements`); the rays
+and the star partitions of the members of sequents, not only of vehicles
+(`LocalisedStellar.SequentMembers`, `LocalisedStellar.SequentStarPartitions`), and the coverage of a
+cut's leaves by them (`LocalisedStellar.Coverage`); and the counterexamples, to unrestricted cut
+(`LocalisedStellar.Cut`), to associativity (`LocalisedStellar.Associativity`), to completeness
+without balance (`LocalisedStellar.BalancedCompleteness`), and those behind the hypothesis H1, where
+the constructions fail outside the model's universe (`LocalisedStellar.SourceUniverse`). Statements
+of the research probes `Probe/V0Objective.lean`, `Probe/V0Ident.lean`, `Probe/V0Associativity.lean`,
 `Probe/V0Cut.lean`, `Probe/V0Contraction.lean` and `Probe/V0ColourSelection.lean` (branch
 `research/c3-v0-completeness`, unchanged), under the names here.
 -/

@@ -402,6 +402,12 @@ Experiments.LocalisedStellar.BalancedCompleteness	X
 Experiments.LocalisedStellar.Associativity	X
 Experiments.LocalisedStellar.Cut	X
 Experiments.LocalisedStellar.SourceUniverse	X
+Experiments.LocalisedStellar.Placements	X
+Experiments.LocalisedStellar.SequentMembers	X
+Experiments.LocalisedStellar.SequentStarPartitions	X
+Experiments.LocalisedStellar.SignedSides	X
+Experiments.LocalisedStellar.Coverage	X
+Experiments.LocalisedStellar.OneClassTrees	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X
