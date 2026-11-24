@@ -1,6 +1,7 @@
 import Probe.EmptyStar
 import Probe.SequentTestSide
 import Probe.SequentNoNegativeRay
+import Probe.SequentLiteral
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -35,3 +36,15 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms placed_no_negativeRay_at_atom
 #print axioms sequent_no_negativeRay_at_atom
 #print axioms no_negativeRay_at_atom_of_sequent
+
+/-! ## Stage 3: (A4*), forcing at a leaf for every sequent member -/
+
+#print axioms literalSign_dual_of_literalAt
+#print axioms exists_payloadChange_tests_of_literalAt
+#print axioms exists_placedPayloadChange
+#print axioms exists_placedPayloadChange_of_literalAt
+#print axioms placed_unifiable_of_literalAt
+#print axioms sequent_unifiable_of_literalAt
+#print axioms sequent_unifiable_of_isVertex
+#print axioms sequent_unifiable_index_atom
+#print axioms sequent_unifiable_index_negAtom
