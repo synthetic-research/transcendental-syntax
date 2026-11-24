@@ -80,11 +80,12 @@ and no equivalence with ES2022's semantics is claimed. Orthogonality of partitio
 `W(C)^⊥`; the converse, that every partition there is a test's, is not claimed.
 
 **Not here.** Soundness itself (`LocalisedStellar.Soundness`), which uses these on the tests of a
-sequent; the members' side of the partition argument (the probe's `member_facts`) and the tree of
-a member–test union (`tree_glue`), which the promotion keeps for a later PR; and the partition
-route to identity (`jointlySolved_all`, `identity_osequent_all`), which stays on the research
-branch. Statements of the research probe `Probe/V0Partitions.lean` (its sections A–D; branch
-`research/c3-v0-completeness`, unchanged), under the names here.
+sequent; the members' side of the partition argument (`member_facts`) and the tree of a
+member–test union (`member_test_tree`, the probe's `tree_glue`), which are in
+`LocalisedStellar.TestNormalForms`; and the partition route to identity (`jointlySolved_all`,
+`identity_osequent_all`), which stays on the research branch. Statements of the research probe
+`Probe/V0Partitions.lean` (its sections A–D; branch `research/c3-v0-completeness`, unchanged),
+under the names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

@@ -12,6 +12,7 @@ import Experiments.LocalisedStellar.FormulaInterfaces
 import Experiments.LocalisedStellar.StarPartitions
 import Experiments.LocalisedStellar.Soundness
 import Experiments.LocalisedStellar.Identity
+import Experiments.LocalisedStellar.TestNormalForms
 import Experiments.LocalisedStellar.Associativity
 import Experiments.LocalisedStellar.Cut
 import Experiments.LocalisedStellar.SourceUniverse
