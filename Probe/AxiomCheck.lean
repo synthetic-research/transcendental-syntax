@@ -51,6 +51,7 @@ import Probe.CutDerivationVehicles
 import Probe.CutDerivationExamples
 import Probe.CutDerivationImage
 import Probe.ArrowNormalisation
+import Probe.ArrowNormalisationLaws
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -877,3 +878,33 @@ open TranscendentalSyntax.MLL.ProbeNormalisation
 #print axioms normList_cons_wiredCut_left
 #print axioms normList_cons_wiredCut_right
 #print axioms norm_wiredCut
+
+/-! ## Normalisation of arrows: connectives, kernel, morphisms (F) -/
+
+#print axioms cutIdentity_back
+#print axioms frozenCut_bystander
+#print axioms wiredCut_bystander
+#print axioms normAt_union_left
+#print axioms normAt_union_right
+#print axioms three_children_apart
+#print axioms placedApart_branch_three
+#print axioms normAt_tensor
+#print axioms placedApart_six
+#print axioms normAt_par
+#print axioms normList_union_left
+#print axioms normList_union_right
+#print axioms norm_tensor
+#print axioms norm_par
+#print axioms cutWith_congr
+#print axioms cutWith_normList
+#print axioms movesBelow_of_moves_self
+#print axioms identityContexts_isContexts
+#print axioms cutWith_identityContexts
+#print axioms normList_same_iff_contexts
+#print axioms norm_same_iff_contexts
+#print axioms normAt_same_iff_contexts
+#print axioms cutWith_norm
+#print axioms same_norm_of_contexts
+#print axioms identity_comp_same_normAt
+#print axioms canonicalComposite_same_norm
+#print axioms rootRetract_same_norm
