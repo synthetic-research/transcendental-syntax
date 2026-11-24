@@ -59,7 +59,9 @@ ones up to the equivalence, and members of the conclusion together.
 `wiredCut_independent`; at fresh roots, `comp_independent`): two members, relocated in two ways that
 put their interfaces at fresh addresses and their contexts at the same placements, have equivalent
 cuts, whatever the overlap of the two choices. Some relocation moves the one choice onto the other
-and keeps the contexts (`exists_reloc_moving`), and a cut is located at its conclusion.
+and keeps the contexts (`exists_reloc_moving`), and a cut is located at its conclusion. Where the
+contraction leaves no ray at the interface, they are equivalent presentations
+(`wiredCut_independent_of_noSelectedRay`).
 
 **What is not claimed.** That the cuts are members (track A's closure); that the equivalence is the
 coarsest one with these properties; anything about constellations that are not located.
@@ -1639,6 +1641,17 @@ theorem located_wiredCut (hwv : Apart (Below w) (Below v)) (hΦ : placed ((A, w)
   · exact .inl (.inr h)
   · exact .inr (.inr h)
 
+/-- **Two relocations of a member that put its interface at two addresses and its context at one
+placement** differ by any relocation that moves the one address onto the other and keeps the
+context. -/
+theorem relocate_relocate_eq {C : Formula} {Φ : RawConstellation signature}
+    {ρ ρ' σ : SiteRelocation} (hΦ : placed ((C, w₀) :: Γ₀) Φ)
+    (h : Moves ρ ((C, w₀) :: Γ₀) ((C, w) :: Γ)) (h' : Moves ρ' ((C, w₀) :: Γ₀) ((C, w') :: Γ))
+    (hσ : σ.MovesBelow w w') (hΓ : Moves σ Γ Γ) :
+    σ.relocate (ρ.relocate Φ) = ρ'.relocate Φ := by
+  rw [SiteRelocation.relocate_comp]
+  exact relocate_congr_located hΦ.1.2 (h.map_eq (.cons C hσ hΓ) h')
+
 /-- **The choice of the interface address is immaterial, up to the sites of plain rays**: the same-
 address form. Let `Φ` and `Ψ` be members with `A` at `w₀` and `A^⊥` at `v₀`. Relocate them in two
 ways: `ρ₁` and `ρ₂` put both interfaces at `w`, `ρ₁'` and `ρ₂'` at `w'`, and the contexts go to the
@@ -1659,14 +1672,9 @@ theorem cut_independent (hΦ : placed ((A, w₀) :: Γ₀) Φ) (hΨ : placed ((A
   have hΔ : Moves σ Δ Δ := Moves.of_fixed fun c hc => hσΘ c (List.mem_append_right _ hc)
   have p₁ : placed ((A, w) :: Γ) (ρ₁.relocate Φ) := h₁.placed_iff.mpr hΦ
   have p₂ : placed ((A.dual, w) :: Δ) (ρ₂.relocate Ψ) := h₂.placed_iff.mpr hΨ
-  have e₁ : σ.relocate (ρ₁.relocate Φ) = ρ₁'.relocate Φ := by
-    rw [SiteRelocation.relocate_comp]
-    exact relocate_congr_located hΦ.1.2 (h₁.map_eq (.cons A hσ hΓ) h₁')
-  have e₂ : σ.relocate (ρ₂.relocate Ψ) = ρ₂'.relocate Ψ := by
-    rw [SiteRelocation.relocate_comp]
-    exact relocate_congr_located hΨ.1.2 (h₂.map_eq (.cons A.dual hσ hΔ) h₂')
   have r := (cut_relocate_sites hMGU p₁ p₂ hσ hΓ hΔ).2.2.1
-  rw [e₁, e₂, relocate_fixed (located_frozenCut hMGU p₁ p₂) (hΓ.append hΔ).map_fixed] at r
+  rw [relocate_relocate_eq hΦ h₁ h₁' hσ hΓ, relocate_relocate_eq hΨ h₂ h₂' hσ hΔ,
+    relocate_fixed (located_frozenCut hMGU p₁ p₂) (hΓ.append hΔ).map_fixed] at r
   exact r.symm
 
 /-- **The choice of the two interface addresses is immaterial, up to the sites of plain rays**: the
@@ -1693,15 +1701,41 @@ theorem wiredCut_independent (hΦ : placed ((A, w₀) :: Γ₀) Φ)
   have hΔ : Moves σ Δ Δ := Moves.of_fixed fun c hc => hσΘ c (List.mem_append_right _ hc)
   have p₁ : placed ((A, w) :: Γ) (ρ₁.relocate Φ) := h₁.placed_iff.mpr hΦ
   have p₂ : placed ((A.dual, v) :: Δ) (ρ₂.relocate Ψ) := h₂.placed_iff.mpr hΨ
-  have e₁ : σ.relocate (ρ₁.relocate Φ) = ρ₁'.relocate Φ := by
-    rw [SiteRelocation.relocate_comp]
-    exact relocate_congr_located hΦ.1.2 (h₁.map_eq (.cons A hσ hΓ) h₁')
-  have e₂ : σ.relocate (ρ₂.relocate Ψ) = ρ₂'.relocate Ψ := by
-    rw [SiteRelocation.relocate_comp]
-    exact relocate_congr_located hΨ.1.2 (h₂.map_eq (.cons A.dual hσ' hΔ) h₂')
   have r := wiredCut_relocate_sites hMGU (A := A) p₁.1.2 p₂.1.2 hσ hσ'
-  rw [e₁, e₂, relocate_fixed (located_wiredCut hMGU hwv p₁ p₂) (hΓ.append hΔ).map_fixed] at r
+  rw [relocate_relocate_eq hΦ h₁ h₁' hσ hΓ, relocate_relocate_eq hΨ h₂ h₂' hσ' hΔ,
+    relocate_fixed (located_wiredCut hMGU hwv p₁ p₂) (hΓ.append hΔ).map_fixed] at r
   exact r.symm
+
+/-- **Exactly immaterial, when nothing is frozen**: if the contraction of one of the two wired cuts
+leaves no ray at its interface, the two are equivalent presentations. -/
+theorem wiredCut_independent_of_noSelectedRay (hΦ : placed ((A, w₀) :: Γ₀) Φ)
+    (hΨ : placed ((A.dual, v₀) :: Δ₀) Ψ)
+    (h₁ : Moves ρ₁ ((A, w₀) :: Γ₀) ((A, w) :: Γ))
+    (h₂ : Moves ρ₂ ((A.dual, v₀) :: Δ₀) ((A.dual, v) :: Δ))
+    (h₁' : Moves ρ₁' ((A, w₀) :: Γ₀) ((A, w') :: Γ))
+    (h₂' : Moves ρ₂' ((A.dual, v₀) :: Δ₀) ((A.dual, v') :: Δ))
+    (hwv : Apart (Below w) (Below v)) (hwv' : Apart (Below w') (Below v'))
+    (hw : ∀ c ∈ Γ ++ Δ, Apart (Below c.2) (Below w))
+    (hv : ∀ c ∈ Γ ++ Δ, Apart (Below c.2) (Below v))
+    (hw' : ∀ c ∈ Γ ++ Δ, Apart (Below c.2) (Below w'))
+    (hv' : ∀ c ∈ Γ ++ Δ, Apart (Below c.2) (Below v'))
+    (hno : (contracted hMGU (compose (ρ₁.relocate Φ) (ofPairs (CutWiring.cutWirePairs A w v))
+      (ρ₂.relocate Ψ)) (siteColours (wiredSites A w v))).NoSelectedRay
+        (siteColours (wiredSites A w v))) :
+    (wiredCut hMGU A w v (ρ₁.relocate Φ) (ρ₂.relocate Ψ)).PresentationEquivalent
+      (wiredCut hMGU A w' v' (ρ₁'.relocate Φ) (ρ₂'.relocate Ψ)) := by
+  obtain ⟨σ, hσ, hσ', hσΘ⟩ := exists_reloc_moving (Γ ++ Δ) hwv hwv' hw hv hw' hv'
+  have hΓ : Moves σ Γ Γ := Moves.of_fixed fun c hc => hσΘ c (List.mem_append_left _ hc)
+  have hΔ : Moves σ Δ Δ := Moves.of_fixed fun c hc => hσΘ c (List.mem_append_right _ hc)
+  have p₁ : placed ((A, w) :: Γ) (ρ₁.relocate Φ) := h₁.placed_iff.mpr hΦ
+  have p₂ : placed ((A.dual, v) :: Δ) (ρ₂.relocate Ψ) := h₂.placed_iff.mpr hΨ
+  obtain ⟨r⟩ := frozenContraction_relocate_of_noSelectedRay hMGU (ρ := σ)
+    (L := wiredSites A w v) (located_compose p₁.1.2
+      (located_ofPairs (CutWiring.cutWirePairs A w v)) p₂.1.2) hno
+  rw [imageSites_wiredSites A hσ hσ', relocate_compose, relocate_cutWires A hσ hσ',
+    relocate_relocate_eq hΦ h₁ h₁' hσ hΓ, relocate_relocate_eq hΨ h₂ h₂' hσ' hΔ,
+    relocate_fixed (located_wiredCut hMGU hwv p₁ p₂) (hΓ.append hΔ).map_fixed] at r
+  exact ⟨r.symm⟩
 
 /-- **In particular, membership of the conclusion does not depend on the choice.** -/
 theorem wiredCut_mem_independent (hΦ : placed ((A, w₀) :: Γ₀) Φ)

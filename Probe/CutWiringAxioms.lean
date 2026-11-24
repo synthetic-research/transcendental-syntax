@@ -126,6 +126,7 @@ open TranscendentalSyntax.MLL.LocalisedStellar.FrozenCutRelocation
 #print axioms exists_moves_head
 #print axioms cut_independent
 #print axioms wiredCut_independent
+#print axioms wiredCut_independent_of_noSelectedRay
 #print axioms wiredCut_mem_independent
 #print axioms comp_independent
 -- the counterexamples
