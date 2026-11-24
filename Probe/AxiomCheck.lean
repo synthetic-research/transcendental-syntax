@@ -45,6 +45,7 @@ import Probe.AdmissibleCategory
 import Probe.CanonicalRetraction
 import Probe.RetractionKernel
 import Probe.MorphismDuality
+import Probe.AdmissibleCuts
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -697,3 +698,11 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms rootDual_rootRetract
 #print axioms morphism_duality
 #print axioms admissible_duality
+
+/-! ## The two cuts on an admissible interface (S) -/
+
+#print axioms wiredCut_of_admissible_left
+#print axioms wiredCut_of_admissible_right
+#print axioms comp_of_admissible_output
+#print axioms comp_of_admissible_input
+#print axioms admissible_comp_cuts
