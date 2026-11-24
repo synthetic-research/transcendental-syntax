@@ -23,13 +23,14 @@ ES2022 as printed; (c) stays the established reconstruction in the main library.
   each of which keeps the subtree of the other (`swapReloc_movesBelow_self`, `movesBelow_comp`).
   Addresses of distinct indices are apart (`apart_of_index`).
 - *Entry by entry* (`MovesPlacement.head`, `MovesPlacement.tail`), *side by side and in turn*
-  (`MovesPlacement.append`, `MovesPlacement.of_fixed`, `MovesPlacement.comp`). Each new entry comes
-  from an entry of the same formula (`MovesPlacement.exists_entry`), and subtrees moved from apart
-  addresses are apart (`apart_of_movesBelow`), so a moved apart placement is apart
-  (`MovesPlacement.placedApart`). Two relocations that
-  move one placement onto another agree on its sites (`MovesPlacement.map_eq`), so they relocate
-  alike a constellation located there (`MovesPlacement.relocate_eq`), and one that moves a placement
-  onto itself keeps such a constellation (`MovesPlacement.relocate_self`).
+  (`MovesPlacement.append`, `MovesPlacement.of_fixed`, `MovesPlacement.comp`), and back, when the
+  first parts have the same formulas (`MovesPlacement.append_inv`); a moved placement has the same
+  formulas (`MovesPlacement.map_fst`). Each new entry comes from an entry of the same formula
+  (`MovesPlacement.exists_entry`), and subtrees moved from apart addresses are apart
+  (`apart_of_movesBelow`), so a moved apart placement is apart (`MovesPlacement.placedApart`). Two
+  relocations that move one placement onto another agree on its sites (`MovesPlacement.map_eq`), so
+  they relocate alike a constellation located there (`MovesPlacement.relocate_eq`), and one that
+  moves a placement onto itself keeps such a constellation (`MovesPlacement.relocate_self`).
 - *Any two apart placements of the same formulas are moved one onto the other* by some relocation,
   which keeps the subtrees of given addresses apart from both, whatever the overlap of the two
   (`exists_movesPlacement`).
@@ -59,7 +60,9 @@ first has the images for a map of the addresses, where this module has them for 
 where the second probe has it for one address and for two, and `MovesPlacement.map_eq` is for two
 relocations, where the probe's is for one after another against a third. `apart_of_movesBelow` is
 the second probe's `Moves.apart`, and `MovesPlacement.exists_entry` the third's
-`exists_entry_of_moves`, with the relocation first among its implicit arguments.
+`exists_entry_of_moves`, with the relocation first among its implicit arguments; so are
+`MovesPlacement.map_fst` and `MovesPlacement.append_inv` the third's `map_fst_of_moves` and
+`moves_append_inv`.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -247,6 +250,28 @@ theorem MovesPlacement.append (h₁ : MovesPlacement ρ Θ₁ Θ₁') (h₂ : Mo
   induction h₁ with
   | nil => exact h₂
   | cons C h _ ih => exact .cons C h ih
+
+/-- **A moved placement has the same formulas.** -/
+theorem MovesPlacement.map_fst (h : MovesPlacement ρ Θ Θ') : Θ.map Prod.fst = Θ'.map Prod.fst := by
+  induction h with
+  | nil => rfl
+  | cons C _ _ ih => simp only [List.map_cons, ih]
+
+/-- **A relocation that moves an append moves its two parts**, when the first parts have the same
+formulas. -/
+theorem MovesPlacement.append_inv : ∀ {Θ₁ Θ₁' Θ₂ Θ₂' : Placement},
+    MovesPlacement ρ (Θ₁ ++ Θ₂) (Θ₁' ++ Θ₂') → Θ₁.map Prod.fst = Θ₁'.map Prod.fst →
+      MovesPlacement ρ Θ₁ Θ₁' ∧ MovesPlacement ρ Θ₂ Θ₂'
+  | [], [], _, _, h, _ => ⟨.nil, h⟩
+  | [], _ :: _, _, _, _, hl => by simp at hl
+  | _ :: _, [], _, _, _, hl => by simp at hl
+  | (C, w) :: Θ₁, (C', w') :: Θ₁', Θ₂, Θ₂', h, hl => by
+      cases h with
+      | cons _ hw t =>
+          obtain ⟨h₁, h₂⟩ := MovesPlacement.append_inv t (by
+            simp only [List.map_cons, List.cons.injEq] at hl
+            exact hl.2)
+          exact ⟨.cons C hw h₁, h₂⟩
 
 /-- **A placement whose subtrees are kept** is moved onto itself. -/
 theorem MovesPlacement.of_fixed : ∀ {Θ : Placement}, (∀ c ∈ Θ, ρ.MovesBelow c.2 c.2) →

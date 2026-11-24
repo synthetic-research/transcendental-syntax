@@ -47,7 +47,8 @@ the main library.
   those that the first has (`signProfile_output`, `signProfile_input`).
 - *Admissible arrows* (`IsAdmissibleArrow`): arrows admissible at every entry. The composite of two
   arrows is one if and only if the two are admissible at the entries that are not cut
-  (`isAdmissibleArrow_comp_iff`).
+  (`isAdmissibleArrow_comp_iff`), so admissible arrows compose (`IsAdmissibleArrow.comp`); they do
+  not see the order of their entries (`IsAdmissibleArrow.perm`).
 - *Equality and relocation.* Admissible arrows respect the equality up to the sites of plain rays,
   and a relocation that moves the entries moves them (`IsAdmissibleArrow.congr`,
   `IsAdmissibleArrow.relocate`). With two entries they are the admissible morphisms
@@ -440,6 +441,14 @@ theorem isAdmissibleArrow_comp_iff (hap : PlacedApart ((A, w) :: (A, v) :: (Γ +
     · exact (admissibleAt_wiredCut_left hMGU hap hf.mem hg.mem hc).mpr (h₁ c hc)
     · exact (admissibleAt_wiredCut_right hMGU hap hf.mem hg.mem hc).mpr (h₂ c hc)
 
+/-- **Admissible arrows compose.** -/
+theorem IsAdmissibleArrow.comp (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+    (hf : IsAdmissibleArrow ((A, w) :: Γ) f) (hg : IsAdmissibleArrow ((A.dual, v) :: Δ) g) :
+    IsAdmissibleArrow (Γ ++ Δ) (wiredCut hMGU A w v f g) :=
+  (isAdmissibleArrow_comp_iff hMGU hap hf.arrow hg.arrow).mpr
+    ⟨fun c hc => hf.admissible c (List.mem_cons_of_mem _ hc),
+      fun c hc => hg.admissible c (List.mem_cons_of_mem _ hc)⟩
+
 /-- **The canonical identity is an admissible arrow** over `(A^⊥, x), (A, y)`, for apart
 addresses. -/
 theorem etaWires_isAdmissibleArrow (A : Formula) (hap : Apart (Below x) (Below y)) :
@@ -482,6 +491,11 @@ theorem IsAdmissibleArrow.congr (h : PlainSiteEquivalent Φ Φ') :
       (admissibleAt_plainSite h).mp (hf.admissible c hc)⟩,
     fun hf => ⟨(IsArrow.congr h).mpr hf.arrow, fun c hc =>
       (admissibleAt_plainSite h).mpr (hf.admissible c hc)⟩⟩
+
+/-- **Exchange**, for the admissible arrows. -/
+theorem IsAdmissibleArrow.perm (p : Θ.Perm Θ') (h : IsAdmissibleArrow Θ Φ) :
+    IsAdmissibleArrow Θ' Φ :=
+  ⟨h.arrow.perm p, fun c hc => h.admissible c (p.mem_iff.mpr hc)⟩
 
 /-- **A relocation that moves the entries moves the admissible arrows.** -/
 theorem IsAdmissibleArrow.relocate (h : MovesPlacement ρ Θ Θ') (hf : IsAdmissibleArrow Θ Φ) :
