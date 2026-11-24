@@ -431,7 +431,8 @@ a constellation is the interpretation of a derivation of a nonempty `⊢ Γ`, up
 rays, exactly when it is a member, admissible at every entry, pairs its variables, and
 `2(k⊗ + 1) = n`. -/
 theorem interp_iff_pairing
-    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)) {Γ : List Formula} (hne : Γ ≠ []) (Φ : RawConstellation signature) :
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+    {Γ : List Formula} (hne : Γ ≠ []) (Φ : RawConstellation signature) :
     (∃ d : CutDerivation Γ, PlainSiteEquivalent Φ (d.interp hMGU (rootPlacement Γ 0))) ↔
       sequent Γ Φ ∧ (∀ c ∈ rootPlacement Γ 0, AdmissibleAt c.1 c.2 Φ) ∧ VariablePairing Φ ∧
         2 * (placedTensors (rootPlacement Γ 0) + 1) = placedLeaves (rootPlacement Γ 0) := by

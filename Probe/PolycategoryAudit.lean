@@ -12,6 +12,7 @@ import Probe.PolycategoryKernelStar
 import Probe.PolycategoryPaddedVehicle
 import Probe.PolycategoryErasedCut
 import Probe.PolycategoryUnsharedVehicle
+import Probe.PolycategoryAtomicTests
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -35,7 +36,8 @@ run_cmd do
     `Probe.PolycategoryStar, `Probe.PolycategoryFusedWires, `Probe.PolycategoryTreeCount,
     `Probe.PolycategoryMemberCount, `Probe.PolycategoryCountExamples,
     `Probe.PolycategoryPairing, `Probe.PolycategoryKernelStar, `Probe.PolycategoryPaddedVehicle,
-    `Probe.PolycategoryErasedCut, `Probe.PolycategoryUnsharedVehicle]
+    `Probe.PolycategoryErasedCut, `Probe.PolycategoryUnsharedVehicle,
+    `Probe.PolycategoryAtomicTests]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -299,3 +301,12 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms closedTwoRay_isAdmissibleArrow
 #print axioms closedTwoRay_not_wireShaped
 #print axioms closedTwoRay_not_definable
+-- P9 (d′), the atomic sequent and its tests
+#print axioms exists_star
+#print axioms testSep_star_iff
+#print axioms sameErased_wire_iff_testSep
+#print axioms sameErased_wire_iff
+#print axioms unshared_testL_testR_not_testSep
+#print axioms sameErased_wire_of_definable
+#print axioms definable_upToErased_iff
+#print axioms definable_upToErased_iff_three
