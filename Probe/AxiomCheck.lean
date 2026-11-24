@@ -41,6 +41,7 @@ import Probe.AdmissibleMorphisms
 import Probe.AdmissibleFixedPoints
 import Probe.IdentityAdmissible
 import Probe.AtomIdentities
+import Probe.AdmissibleCategory
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -600,3 +601,35 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms leafCoverage_inertStar
 #print axioms no_left_identity_negAtom
 #print axioms no_right_identity_atom
+
+/-! ## The category of admissible morphisms (CAT) -/
+
+#print axioms movesBelow_of_moves_four
+#print axioms comp_relocate
+#print axioms admissible_assoc
+#print axioms admissible_unit_left
+#print axioms admissible_unit_right
+#print axioms addressed_laws
+#print axioms tableIndex_of_getElem?
+#print axioms tableIndex_injective
+#print axioms tableReloc_movesBelow
+#print axioms tableReloc_moves_two
+#print axioms tableReloc_moves_four
+#print axioms placedApart_roots
+#print axioms relocate_eq_of_moves
+#print axioms relocate_back
+#print axioms rootOut_moves
+#print axioms rootIn_moves
+#print axioms rootComp_apart
+#print axioms rootComp_mem
+#print axioms rootComp_ident
+#print axioms rootIdent_comp
+#print axioms rootComp_congr
+#print axioms rootComp_left_equivalent
+#print axioms rootComp_right_equivalent
+#print axioms rootComp_assoc
+#print axioms admissible_category
+#print axioms moves_comp_of_keeps
+#print axioms exists_moves_apart
+#print axioms exists_moves
+#print axioms comp_root
