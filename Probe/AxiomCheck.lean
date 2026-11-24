@@ -9,6 +9,7 @@ import Probe.SequentStarPartition
 import Probe.AssocBridges
 import Probe.WeakSiteMatched
 import Probe.ReflectionAcyclic
+import Probe.PreservationTree
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -116,3 +117,8 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 
 #print axioms testsRight_no_negativeRay
 #print axioms reflection_dependencyAcyclic
+
+/-! ## G4: the tree of the preservation step -/
+
+#print axioms preservation_tree
+#print axioms preservation_tree_left
