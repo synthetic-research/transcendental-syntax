@@ -34,6 +34,26 @@ canonical identity of `B` is the wiring of `B`, up to the order of the two rays 
 the left law is the lemma above twice. For the right law the first cut relocates the identity, and
 the second, commuted, is the lemma for `f` at `A^⊥`.
 
+**The characterisations** (I2 and I3), for a morphism `f : A → B` and at any apart addresses:
+- `leftInvariant_iff`: `f` is left-invariant under the canonical identity of `B` exactly when it is
+  admissible at its output;
+- `rightInvariant_iff`: it is right-invariant under that of `A` exactly when it is admissible at its
+  input;
+- `isAdmissible_iff_invariant`: it is admissible exactly when it is both.
+
+Invariance is up to `PlainSiteEquivalent`, the equality of morphisms, and the relocation of one
+address; the laws above give it up to presentation.
+- `canonicalIdentity_isLeftIdentity_iff`: the canonical identity is a left identity at `B` (X2's
+  `IsLeftIdentity`) exactly when every morphism into `B` is admissible at its output;
+- `exists_isLeftIdentity_iff`: there is a left identity at `B` exactly when the canonical identity
+  is one;
+- `canonicalIdentity_isRightIdentity_iff`, `exists_isRightIdentity_iff`: the same on the right.
+
+**Not claimed.** Which objects have identities: the criterion is not decided here for any object.
+No category is assembled: the closure of the admissible morphisms under composition is I1's, their
+identity laws are here, and associativity and congruence are those of all morphisms
+(`semicategory_laws`).
+
 Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL without units.
 -/
 
@@ -52,7 +72,7 @@ open LocalisedStellar.FrozenCutStages (theta theta_solves theta_factor contracte
   rawStar_variant_of_mutual)
 open LocalisedStellar.FrozenCutCoherence (frozenCut frozenContraction_equivalent)
 open LocalisedStellar.FrozenCutRelocation (PlainSiteEquivalent Moves exists_moves_head
-  relocate_congr_located)
+  relocate_congr_located apart_of_index)
 
 /-! ## The rays of a wiring -/
 
@@ -834,5 +854,92 @@ theorem wiredCut_canonicalIdentity_right
   exact ⟨((e₂.trans e₃).trans e₄).trans e₅⟩
 
 end Laws
+
+/-! ## The characterisations (I3) -/
+
+section Characterisation
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  {A B : Formula} {a a₀ a₁ b b' c : SequentVertex} {f : RawConstellation signature}
+
+/-- **I3, the left law characterised**: a morphism is left-invariant under the canonical identity
+exactly when it is admissible at its output. The equation of the left side is up to
+`PlainSiteEquivalent`; by the left law it then holds up to presentation. -/
+theorem leftInvariant_iff (hap : PlacedApart [(A.dual, a), (B, b), (B.dual, b'), (B, c)])
+    (hf : IsMorphism A B a b f) : IsLeftInvariant hMGU A B a b b' c f ↔ AdmissibleAt B b f := by
+  refine ⟨fixed_point_admissible_left hMGU hap hf, fun hB => ?_⟩
+  obtain ⟨ρ, h⟩ := exists_moves_head (C := B) (w := b) (w' := c) (Γ := [(A.dual, a)])
+    (placedApart_of_snd_perm hf.apart (List.Perm.swap b a []))
+    (placedApart_of_snd_perm
+      (hap.sublist (.cons_cons _ (.cons _ (.cons _ (.cons_cons _ .slnil)))))
+      (List.Perm.swap c a []))
+  have hρ : Moves ρ [(A.dual, a), (B, b)] [(A.dual, a), (B, c)] :=
+    .cons _ (movesBelow_of_moves_pair h).2 (.cons B (movesBelow_of_moves_pair h).1 .nil)
+  exact ⟨ρ, hρ,
+    PlainSiteEquivalent.of_equivalent (wiredCut_canonicalIdentity_left hMGU hap hf hB hρ)⟩
+
+/-- **I3, the right law characterised**: a morphism is right-invariant under the canonical identity
+exactly when it is admissible at its input. -/
+theorem rightInvariant_iff (hap : PlacedApart [(A.dual, a₀), (A, a₁), (A.dual, a), (B, b)])
+    (hf : IsMorphism A B a b f) :
+    IsRightInvariant hMGU A B a₀ a₁ a b f ↔ AdmissibleAt A.dual a f := by
+  refine ⟨fixed_point_admissible_right hMGU hap hf, fun hA => ?_⟩
+  obtain ⟨ρ, hρ⟩ := exists_moves_head (C := A.dual) (w := a) (w' := a₀) (Γ := [(B, b)]) hf.apart
+    (hap.sublist (.cons_cons _ (.cons _ (.cons _ (.cons_cons _ .slnil)))))
+  exact ⟨ρ, hρ,
+    PlainSiteEquivalent.of_equivalent (wiredCut_canonicalIdentity_right hMGU hap hf hA hρ)⟩
+
+/-- **I3, on both sides**: a morphism is admissible exactly when it is left-invariant and
+right-invariant. -/
+theorem isAdmissible_iff_invariant
+    (hap : PlacedApart [(A.dual, a), (B, b), (B.dual, b'), (B, c)])
+    (hap' : PlacedApart [(A.dual, a₀), (A, a₁), (A.dual, a), (B, b)]) (hf : IsMorphism A B a b f) :
+    IsAdmissible A B a b f ↔
+      IsLeftInvariant hMGU A B a b b' c f ∧ IsRightInvariant hMGU A B a₀ a₁ a b f :=
+  ⟨fun h => ⟨(leftInvariant_iff hMGU hap hf).mpr h.output,
+      (rightInvariant_iff hMGU hap' hf).mpr h.input⟩,
+    fun h => fixed_point_admissible hMGU hap hap' hf h.1 h.2⟩
+
+/-- **The canonical identity is a left identity at `B`** exactly when every morphism into `B` is
+admissible at its output. -/
+theorem canonicalIdentity_isLeftIdentity_iff (hbc : MLL.Apart (Below b') (Below c)) :
+    IsLeftIdentity hMGU B b' c (etaWires B.dual b' c) ↔
+      ∀ {A : Formula} {a b : SequentVertex} {f : RawConstellation signature},
+        IsMorphism A B a b f → AdmissibleAt B b f :=
+  ⟨fun hu _ _ _ _ hf => hu.admissibleAt hMGU hf,
+    fun h => ⟨canonicalIdentity_isMorphism B hbc,
+      fun hap hf => (leftInvariant_iff hMGU hap hf).mpr (h hf)⟩⟩
+
+/-- **The canonical identity is a right identity at `A`** exactly when every morphism out of `A` is
+admissible at its input. -/
+theorem canonicalIdentity_isRightIdentity_iff (hab : MLL.Apart (Below a) (Below b)) :
+    IsRightIdentity hMGU A a b (etaWires A.dual a b) ↔
+      ∀ {C : Formula} {b' c : SequentVertex} {g : RawConstellation signature},
+        IsMorphism A C b' c g → AdmissibleAt A.dual b' g :=
+  ⟨fun hu _ _ _ _ hg => hu.admissibleAt hMGU hg,
+    fun h => ⟨canonicalIdentity_isMorphism A hab,
+      fun hap hg => (rightInvariant_iff hMGU hap hg).mpr (h hg)⟩⟩
+
+/-- **There is a left identity at `B`**, at some addresses, exactly when every morphism into `B` is
+admissible at its output; and then the canonical identity is one, at any apart addresses. -/
+theorem exists_isLeftIdentity_iff :
+    (∃ (b' c : SequentVertex) (u : RawConstellation signature), IsLeftIdentity hMGU B b' c u) ↔
+      ∀ {b' c : SequentVertex}, MLL.Apart (Below b') (Below c) →
+        IsLeftIdentity hMGU B b' c (etaWires B.dual b' c) :=
+  ⟨fun ⟨_, _, _, hu⟩ _ _ hbc => (canonicalIdentity_isLeftIdentity_iff hMGU hbc).mpr
+      fun hf => hu.admissibleAt hMGU hf,
+    fun h => ⟨(0, []), (1, []), _, h (apart_of_index (by decide))⟩⟩
+
+/-- **There is a right identity at `A`**, at some addresses, exactly when the canonical identity is
+one, at any apart addresses. -/
+theorem exists_isRightIdentity_iff :
+    (∃ (a b : SequentVertex) (u : RawConstellation signature), IsRightIdentity hMGU A a b u) ↔
+      ∀ {a b : SequentVertex}, MLL.Apart (Below a) (Below b) →
+        IsRightIdentity hMGU A a b (etaWires A.dual a b) :=
+  ⟨fun ⟨_, _, _, hu⟩ _ _ hab => (canonicalIdentity_isRightIdentity_iff hMGU hab).mpr
+      fun hg => hu.admissibleAt hMGU hg,
+    fun h => ⟨(0, []), (1, []), _, h (apart_of_index (by decide))⟩⟩
+
+end Characterisation
 
 end TranscendentalSyntax.MLL.ProbeFrozenCut

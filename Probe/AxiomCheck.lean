@@ -569,3 +569,10 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms canonicalIdentity_equivalent_wiring
 #print axioms wiredCut_canonicalIdentity_left
 #print axioms wiredCut_canonicalIdentity_right
+#print axioms leftInvariant_iff
+#print axioms rightInvariant_iff
+#print axioms isAdmissible_iff_invariant
+#print axioms canonicalIdentity_isLeftIdentity_iff
+#print axioms canonicalIdentity_isRightIdentity_iff
+#print axioms exists_isLeftIdentity_iff
+#print axioms exists_isRightIdentity_iff
