@@ -44,8 +44,9 @@ the library's ray-injective execution, #292's linear base and stable sites. Not 
 and no equivalence with ES2022's semantics is claimed. No most general unifiers (`hMGU`) are used.
 
 **Not here.** What one-class trees give for execution: contraction, its preservation and reflection,
-and freezing. Statements of the research probes `Probe/AssocCore.lean` (its one-class trees) and,
-for the general facts, `Probe/TreeExecutionReflection.lean` and
+and freezing, which are in `LocalisedStellar.ForestExecution`, `LocalisedStellar.Freezing` and
+`LocalisedStellar.FrozenContraction`. Statements of the research probes `Probe/AssocCore.lean` (its
+one-class trees) and, for the general facts, `Probe/TreeExecutionReflection.lean` and
 `Probe/TreeExecutionContraction.lean` (branch `research/c3-v0-formula-associativity`, unchanged; #58
 issuecomment-7127816790 and issuecomment-7129047558, where such trees are used).
 -/

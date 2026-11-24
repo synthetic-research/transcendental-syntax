@@ -408,6 +408,15 @@ Experiments.LocalisedStellar.SequentStarPartitions	X
 Experiments.LocalisedStellar.SignedSides	X
 Experiments.LocalisedStellar.Coverage	X
 Experiments.LocalisedStellar.OneClassTrees	X
+Experiments.LocalisedStellar.SiteColours	X
+Experiments.LocalisedStellar.ForestContraction	X
+Experiments.LocalisedStellar.UnionContraction	X
+Experiments.LocalisedStellar.ForestExecution	X
+Experiments.LocalisedStellar.Freezing	X
+Experiments.LocalisedStellar.ConnectivityLifting	X
+Experiments.LocalisedStellar.SelectionIndependence	X
+Experiments.LocalisedStellar.ContractionStages	X
+Experiments.LocalisedStellar.FrozenContraction	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X

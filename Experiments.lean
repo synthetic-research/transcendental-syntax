@@ -24,6 +24,15 @@ import Experiments.LocalisedStellar.SequentStarPartitions
 import Experiments.LocalisedStellar.SignedSides
 import Experiments.LocalisedStellar.Coverage
 import Experiments.LocalisedStellar.OneClassTrees
+import Experiments.LocalisedStellar.SiteColours
+import Experiments.LocalisedStellar.ForestContraction
+import Experiments.LocalisedStellar.UnionContraction
+import Experiments.LocalisedStellar.ForestExecution
+import Experiments.LocalisedStellar.Freezing
+import Experiments.LocalisedStellar.ConnectivityLifting
+import Experiments.LocalisedStellar.SelectionIndependence
+import Experiments.LocalisedStellar.ContractionStages
+import Experiments.LocalisedStellar.FrozenContraction
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

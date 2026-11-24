@@ -27,11 +27,18 @@ the order of a placement and a placement of one formula, `LocalisedStellar.Seque
 `LocalisedStellar.SequentStarPartitions` give the rays, the links with tests and the star partitions
 of the members of sequents, `LocalisedStellar.SignedSides` gives the acyclicity of unions without
 duality, `LocalisedStellar.Coverage` proves that the members of a cut cover its leaves,
-`LocalisedStellar.OneClassTrees` gives one-class trees, and `LocalisedStellar.Examples`,
-`LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
-`LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
-`LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
-`LocalisedStellar.SourceUniverseExamples` exercise them.
+`LocalisedStellar.OneClassTrees` gives one-class trees, `LocalisedStellar.SiteColours` gives the
+colours of a set of sites, `LocalisedStellar.ForestContraction` and
+`LocalisedStellar.UnionContraction` contract a solvable forest, alone and beside a context,
+`LocalisedStellar.ForestExecution` proves that this keeps one class and brings it back,
+`LocalisedStellar.Freezing` gives the freezing of the rays at a set of sites,
+`LocalisedStellar.ConnectivityLifting`, `LocalisedStellar.SelectionIndependence` and
+`LocalisedStellar.ContractionStages` give connectivity, the choice of the selection and stages
+along a contraction, `LocalisedStellar.FrozenContraction` gives members and tests across a frozen
+contraction, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`,
+`LocalisedStellar.SoundnessExamples`, `LocalisedStellar.CompletenessExamples`,
+`LocalisedStellar.BalancedCompletenessExamples`, `LocalisedStellar.AssociativityExamples`,
+`LocalisedStellar.CutExamples` and `LocalisedStellar.SourceUniverseExamples` exercise them.
 
 **An experimental alternative.** The model is an experimental alternative in the blueprint's
 sense (role X): it introduces semantics that the sources do not define, under the hypotheses
