@@ -8,6 +8,7 @@ import Probe.SequentHoldsSite
 import Probe.SequentStarPartition
 import Probe.AssocBridges
 import Probe.WeakSiteMatched
+import Probe.ReflectionAcyclic
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -110,3 +111,8 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms WeakSiteMatched.side_of_dual
 #print axioms WeakSiteMatched.dependencyAcyclic
 #print axioms designated_links
+
+/-! ## G3: the acyclicity of the reflection step -/
+
+#print axioms testsRight_no_negativeRay
+#print axioms reflection_dependencyAcyclic
