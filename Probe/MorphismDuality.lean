@@ -12,7 +12,7 @@ presentation:
 - it reverses composition, for all morphisms (`wiredCut_dual`): `f` then `g` along `B` is `g` then
   `f` along `B^⊥`. In general the wired cut of two members, with any contexts, is symmetric
   (`wiredCut_swap`), by the coherence of the two cuts with the wiring, the symmetry of the wiring,
-  and that of the frozen cut (`frozenCut_comm`);
+  and that of the frozen cut (`frozenCut_comm`, and at one address `frozenCut_swap`);
 - it sends the canonical identity of `B` to that of `B^⊥` (`canonicalIdentity_dual_equivalent`);
 - it commutes with `N` (`canonicalComposite_dual`).
 
@@ -88,6 +88,14 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (
 theorem frozenCut_comm (L : StableSite → Prop) (X Y : RawConstellation signature) :
     (frozenCut hMGU L X Y).PresentationEquivalent (frozenCut hMGU L Y X) :=
   frozenContraction_equivalent hMGU ⟨RawConstellation.disjointUnion_comm X Y⟩
+
+/-- **The frozen cut at one address is symmetric**: the cut of `X` and `Y` along `B` is that of `Y`
+and `X` along `B^⊥`, at the same address, up to presentation. Nothing is asked of `X` or `Y`. -/
+theorem frozenCut_swap (B : Formula) (w : SequentVertex) (X Y : RawConstellation signature) :
+    (frozenCut hMGU (formulaSites B w) X Y).PresentationEquivalent
+      (frozenCut hMGU (formulaSites B.dual w) Y X) := by
+  rw [formulaSites_dual]
+  exact frozenCut_comm hMGU _ X Y
 
 /-- **The wired cut is symmetric**, up to presentation: for members `Φ` of `⊢ B, Γ` and `Ψ` of
 `⊢ B^⊥, Δ`, at apart addresses, the wired cut of `Φ` and `Ψ` along `B` is that of `Ψ` and `Φ` along

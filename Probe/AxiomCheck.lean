@@ -683,6 +683,7 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms isAdmissible_dual_iff
 #print axioms canonicalIdentity_dual_equivalent
 #print axioms frozenCut_comm
+#print axioms frozenCut_swap
 #print axioms wiredCut_swap
 #print axioms wiredCut_dual
 #print axioms canonicalComposite_dual
