@@ -14,6 +14,7 @@ import Probe.ReflectionAcyclicLeft
 import Probe.AssocCore
 import Probe.AssocRight
 import Probe.AssocLeft
+import Probe.FormulaAssociativity
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -181,3 +182,9 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms orthogonal_left
 #print axioms sequent_subset_rootLeft
 #print axioms sequent_eq_rootLeft
+
+/-! ## The target (F7): the local par is associative on formulas -/
+
+#print axioms rootRight_eq_rootLeft
+#print axioms par_assoc
+#print axioms rootRight_eq_sequent_eq_rootLeft
