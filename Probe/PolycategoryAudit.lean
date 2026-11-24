@@ -5,6 +5,7 @@ import Probe.PolycategoryExamples
 import Probe.PolycategoryLists
 import Probe.PolycategoryNets
 import Probe.PolycategoryQuotient
+import Probe.PolycategoryStar
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -24,7 +25,8 @@ run_cmd do
     `Probe.PolycategoryArrows, `Probe.PolycategoryLaws, `Probe.PolycategoryLists,
     `Probe.PolycategoryTensor, `Probe.PolycategoryExamples, `Probe.PolycategoryStructural,
     `Probe.PolycategoryCategory, `Probe.PolycategoryClosed, `Probe.PolycategoryDefinable,
-    `Probe.PolycategoryNets, `Probe.PolycategoryQuotient]
+    `Probe.PolycategoryNets, `Probe.PolycategoryQuotient, `Probe.PolycategoryStarDef,
+    `Probe.PolycategoryStar]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -175,3 +177,27 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms mem_definableInclQ_iff
 #print axioms vehicleQ_injective
 #print axioms vehicleQ_surjective
+-- P8
+#print axioms ListIso.map_renameBy_cut
+#print axioms RightStarPolycategoryUnits.unit_left_last
+#print axioms RightStarPolycategoryUnits.unit_right_first
+#print axioms named_named
+#print axioms named_compRep
+#print axioms homAct_refl
+#print axioms homAct_trans
+#print axioms compRep_composites
+#print axioms compRep_assoc_after
+#print axioms compRep_assoc_before
+#print axioms comp_parallel_out
+#print axioms compRep_parallel_out_ba
+#print axioms compRep_parallel_out_ab
+#print axioms compRep_parallel_in_ab
+#print axioms compRep_parallel_in_ba
+#print axioms compRep_equivariance
+#print axioms compRep_unit_left
+#print axioms compRep_unit_right
+#print axioms ClosedClass.rightStar
+#print axioms ClosedClass.rightStarUnits
+#print axioms arrows_rightStar
+#print axioms admissibleArrows_rightStarUnits
+#print axioms definableArrows_rightStarUnits
