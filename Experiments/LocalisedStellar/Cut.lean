@@ -1,27 +1,30 @@
 import Experiments.LocalisedStellar.Atoms
+import Experiments.LocalisedStellar.Soundness
 import TranscendentalSyntax.PolarisedCutComposite
+import TranscendentalSyntax.PolarisedCutExecution
 import TranscendentalSyntax.WireFusion
 
 /-!
-# The localised stellar model: the boundary of cut, and the axiom–cut step as two wire fusions
+# The localised stellar model: cut for proof vehicles, its boundary, and the axiom–cut step
 
 What the localised stellar model ((V0) in #58, C3) establishes about cut beside execution, and
 where it stops. The execution theorems are the main library's `PolarisedCutExecution` (#370): the
 polarised cut of two MIX-free derivations (`cut_execution`), or of two MLL proof nets
 (`cut_execution_nets`), executes to the polarised vehicle of a MIX-free derivation of `⊢ Γ, Δ`.
-This module proves that the cut rule does not extend to arbitrary members of the model's
-interpretation, and that the axiom–cut step is two wire fusions in the sense of #362's
-`WireFusion`. The negative result is part of the model's theorem package: cut holds for the
-vehicles of valid derivations and proof nets, whose execution `PolarisedCutExecution` computes and
-whose membership follows by soundness (the semantic corollaries, a later PR), not as an
+This module proves that this execution lies in the model's interpretation of `⊢ Γ, Δ`, by
+soundness (`cut_mem_sequent`, `cut_mem_sequent_nets`); that the cut rule does not extend to
+arbitrary members of the interpretation (`naive_cut_fails`); and that the axiom–cut step is two
+wire fusions in the sense of #362's `WireFusion`. The negative result is part of the model's
+theorem package: cut holds for the vehicles of valid derivations and proof nets, not as an
 unrestricted semantic rule. Like the rest of the model, this is an experimental alternative in the
 blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction in the
 main library.
 
 **Its contract here** (the items and hypotheses of `LocalisedStellar.Core`'s header).
 - Items 1, 4 and 5 [H3]: one-class counting on the library's ray-injective execution, in `𝒰ᵒ`.
-  `naive_cut_fails` executes under the library's standing `hMGU` and reads the execution through
-  the universe at the sequent's sites; the fusions keep the correct saturated classes of any
+  `cut_mem_sequent`, `cut_mem_sequent_nets` and `naive_cut_fails` execute under the library's
+  standing `hMGU`; `naive_cut_fails` reads the execution through the universe at the sequent's
+  sites; the fusions keep the correct saturated classes of any
   constellation one to one, for the site colours.
 - Item 2 [H4]: site rays, linked by sign, site and unification of the payloads
   (`dual_siteRay_iff`). A negative ray `−ℓ(X)` is linked to every `+ℓ(s)` with `s` plain
@@ -30,12 +33,26 @@ main library.
 - Items 6–8 [H1, H2]: `∅` is a test of the basis (`empty_test`), and the tests of `Xᵢ^⊥` are the
   members of `¬¬Ωᵒ_i`, so `∅` is a member of `⟦⊢ Xᵢ^⊥⟧ᵒ` at any address
   (`empty_placed_negAtom`).
-- Item 9: the n-ary interpretation of placements and of sequents (`placed`, `sequent`).
+- Item 9: the n-ary interpretation of placements and of sequents (`placed`, `sequent`), which
+  does not see the presentation (`sequent_of_equiv`).
 - Item 10: the polarised vehicles of derivations (`oneLinkingVehicle`), among them the axiom's
   vehicle `wire u v`, a member of its sequent at any two distinct addresses (`wire_placed`, from
   `typed_realised`). With them, the main library's polarised cut wiring `K^pol` (`oneCutWiring`),
-  which for `Xᵢ^⊥` is one wire, from `A`'s leaf to `A^⊥`'s (`oneCutWiring_negAtom`).
+  which for `Xᵢ^⊥` is one wire, from `A`'s leaf to `A^⊥`'s (`oneCutWiring_negAtom`); and the
+  model's cut-free soundness for them (`oneVehicle_mem_sequent`), with its hypotheses H1–H4.
 - Item 3 is not used: the statements are for the site colours.
+
+**The cut rule for proof vehicles** (`cut_mem_sequent`, `cut_mem_sequent_nets`). For MIX-free
+derivations `d'` of `⊢ A, Γ` and `d` of `⊢ A^⊥, Δ` at the cut placements (`cutLeft`,
+`cutRight`), with `P` and `Q` the polarised vehicles of their links and `K^pol_A` the polarised cut
+wiring, `Ex(P ⊎ K^pol_A ⊎ Q)` lies in `⟦⊢ Γ, Δ⟧ᵒ`, at the root placement of `⊢ Γ, Δ`; and so does
+the polarised cut of two MLL proof nets, through their canonically oriented linkings moved to the
+cut placements (`orient`, `moveLeft`, `moveRight`). These are corollaries. `cut_execution` (or
+`cut_execution_nets`) presents the execution as the polarised vehicle of a MIX-free derivation
+`d₀` of `⊢ Γ, Δ`; cut-free soundness puts that vehicle in `⟦⊢ Γ, Δ⟧ᵒ`
+(`oneVehicle_mem_sequent`); and membership does not see the presentation (`sequent_of_equiv`).
+They are about one cut between the vehicles of two proofs, not about members of the
+interpretation, for which the rule fails (below).
 
 **The boundary: the unrestricted cut rule fails** (`naive_cut_fails`). Cut `⊢ Xᵢ^⊥` against the
 axiom `⊢ Xᵢ, Xᵢ^⊥` on `A = Xᵢ^⊥`, with `Γ` empty and `Δ = Xᵢ^⊥`, at the cut placements of
@@ -104,18 +121,16 @@ names here.
   conjunct of its `negAtom_empty_member`, which states the same membership; `negAtom_empty_member`
   and its `HasSignedRayAt` are not promoted. The statement is unchanged.
 - Elsewhere the proofs call the library's and the model's names for the probes' lemmas
-  (`not_dual_colouredBy_same_sign`, `oneCutWiring_negAtom`, `typed_realised`).
+  (`not_dual_colouredBy_same_sign`, `oneCutWiring_negAtom`, `typed_realised`, and, in the cut
+  corollaries, `oneVehicle_mem_sequent` for `sequent_osequent` and `sequent_of_equiv` for
+  `osequent_of_equiv`).
 - `hasVar_zero_siteRay_X` states with implicit arguments what `LocalisedStellar.SourceUniverse`'s
   `hasVar_siteRay_X` states with explicit ones. It is ported as the probe states it, and this
   module does not import `SourceUniverse`.
 
-**Not here.**
-- The semantic cut corollaries: the polarised cut of two MIX-free derivations, or of two MLL proof
-  nets, lies in `⟦⊢ Γ, Δ⟧ᵒ` (the probes' `cut_osequent` and `cut_osequent_nets`). They follow from
-  `cut_execution` and `cut_execution_nets` by the model's soundness, which this module does not
-  have; they come into this module in a later PR, after soundness.
-- The cut rule for arbitrary members under further conditions, such as consumption at the
-  interface and an identification at each cut wire: open, and not claimed.
+**Not here.** The cut rule for arbitrary members under further conditions, such as consumption at
+the interface and an identification at each cut wire: open, and not claimed. Nor several cuts, or
+cut elimination for proof structures with cuts.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`, under its
 hypotheses H1–H4: counting classes, on the library's ray-injective execution, #292's linear base
@@ -124,8 +139,9 @@ cuts. Not ES2022 as printed: not Def 4.17's `Φ^ax_S ⊎ Φ^cut_S` or its `±c` 
 Thm 4.19, 6.7 or 6.12; no equivalence with ES2022's semantics is claimed. The fusions are
 `WireFusion`'s, made in the constellation itself, which no source states.
 
-From the research probes `Probe/V0Cut.lean` (its cut of arbitrary members and its axiom–cut
-fusions) and `Probe/V0WireIdentity.lean` (`fusedRay_ray`, `link_eq_ray`) of branch
+From the research probes `Probe/V0Cut.lean` (its semantic cut corollary `cut_osequent`, its cut
+of arbitrary members and its axiom–cut fusions), `Probe/V0CutProofNets.lean` (`cut_osequent_nets`)
+and `Probe/V0WireIdentity.lean` (`fusedRay_ray`, `link_eq_ray`) of branch
 `research/c3-v0-completeness`, unchanged, under the names here.
 -/
 
@@ -517,5 +533,49 @@ theorem axiomCut_orders_agree :
     · simp [h0, hw, h4]
 
 end AxiomCut
+
+/-! ## The cut rule for proof vehicles
+
+The semantic corollaries of the main library's `PolarisedCutExecution`, by the model's cut-free
+soundness for the MIX-free derivation that the execution theorems give. -/
+
+section ProofVehicles
+
+open ProofLikeStructure
+
+variable {Γ Δ : List Formula} {A : Formula}
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **The polarised cut of two MIX-free derivations lies in `⟦⊢ Γ, Δ⟧ᵒ`.** With `d'`, `d`, `P`,
+`Q` and `K^pol_A` as in `cut_execution`, `Ex(P ⊎ K^pol_A ⊎ Q)` lies in `sequent (Γ ++ Δ)`, at the
+root placement of `⊢ Γ, Δ`: cut-free soundness (`oneVehicle_mem_sequent`) for the MIX-free
+derivation that `cut_execution` gives, moved along the presentation (`sequent_of_equiv`). -/
+theorem cut_mem_sequent (d' : Derivation (A :: Γ)) (hm' : d'.MixFree)
+    (d : Derivation (A.dual :: Δ)) (hm : d.MixFree) :
+    sequent (Γ ++ Δ) (rayInjectiveExecutionRaw hMGU
+      (compose (oneLinkingVehicle (d'.links (cutLeft Γ Δ A)))
+        (oneCutWiring A (Γ.length + Δ.length) (Γ.length + Δ.length + 1))
+        (oneLinkingVehicle (d.links (cutRight Γ Δ A)))) selectStable) := by
+  obtain ⟨d₀, hm₀, ⟨e⟩⟩ := cut_execution hMGU d' hm' d hm
+  exact sequent_of_equiv (oneVehicle_mem_sequent d₀ hm₀) e.symm
+
+/-- **The polarised cut of two MLL proof nets lies in `⟦⊢ Γ, Δ⟧ᵒ`.** With `L₁`, `L₂`, `P`, `Q`
+and `K^pol_A` as in `cut_execution_nets`, `Ex(P ⊎ K^pol_A ⊎ Q)` lies in `sequent (Γ ++ Δ)`, at
+the root placement of `⊢ Γ, Δ`: cut-free soundness (`oneVehicle_mem_sequent`) for the MIX-free
+derivation that `cut_execution_nets` gives, moved along the presentation (`sequent_of_equiv`). -/
+theorem cut_mem_sequent_nets {L₁ L₂ : Links}
+    (hL₁ : IsLinking (A :: Γ) L₁) (hd₁ : JoinsDual (A :: Γ) L₁)
+    (hc₁ : (structureOf (A :: Γ) L₁).CorrectMLL = true)
+    (hL₂ : IsLinking (A.dual :: Δ) L₂) (hd₂ : JoinsDual (A.dual :: Δ) L₂)
+    (hc₂ : (structureOf (A.dual :: Δ) L₂).CorrectMLL = true) :
+    sequent (Γ ++ Δ) (rayInjectiveExecutionRaw hMGU
+      (compose (oneLinkingVehicle (moveLeft Γ Δ (orient (A :: Γ) L₁)))
+        (oneCutWiring A (Γ.length + Δ.length) (Γ.length + Δ.length + 1))
+        (oneLinkingVehicle (moveRight Γ Δ (orient (A.dual :: Δ) L₂))))
+      selectStable) := by
+  obtain ⟨d₀, hm₀, ⟨e⟩⟩ := cut_execution_nets hMGU hL₁ hd₁ hc₁ hL₂ hd₂ hc₂
+  exact sequent_of_equiv (oneVehicle_mem_sequent d₀ hm₀) e.symm
+
+end ProofVehicles
 
 end TranscendentalSyntax.MLL.LocalisedStellar

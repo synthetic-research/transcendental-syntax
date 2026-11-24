@@ -97,12 +97,12 @@ equivalence with ES2022's semantics is claimed. Membership is not provability: `
 
 **Not here.** Identity, a corollary (`LocalisedStellar.Identity`); the probe's instances at two
 derivations (`LocalisedStellar.SoundnessExamples`); cut, whose execution is the main library's
-`PolarisedCutExecution` and whose semantic corollaries come in a later PR; completeness for
-polarised linkings, which with `vehicle_mem_sequent` makes membership an equivalence
-(`LocalisedStellar.Completeness`); its balanced form, and its counterexample on unbalanced
-sequents, in a later PR. Statements of the research probe `Probe/V0SequentSoundness.lean`
-(its sections B–F and `correctMLL_osequent`; branch `research/c3-v0-completeness`, unchanged),
-under the names here.
+`PolarisedCutExecution` and whose semantic corollaries, by this module's theorem, are in
+`LocalisedStellar.Cut` (`cut_mem_sequent`, `cut_mem_sequent_nets`); completeness for polarised
+linkings, which with `vehicle_mem_sequent` makes membership an equivalence
+(`LocalisedStellar.Completeness`); its balanced form, and its counterexample on unbalanced sequents,
+in a later PR. Statements of the research probe `Probe/V0SequentSoundness.lean` (its sections B–F
+and `correctMLL_osequent`; branch `research/c3-v0-completeness`, unchanged), under the names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
