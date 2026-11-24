@@ -181,7 +181,9 @@ Thm 6.14's `⟪⊢ Γ⟫¹_Ω`.
   `shared_not_test` stay on the research branch, as `LocalisedStellar.Completeness` says.
 
 **Not here.** The calibration at `⊢ X₀ ⊗ X₀^⊥, X₀^⊥ ⅋ X₀`, in
-`LocalisedStellar.BalancedCompletenessExamples`. Statements of the research probe
+`LocalisedStellar.BalancedCompletenessExamples`. That no member at all, vehicle of a linking or not,
+carries a negative ray at a leaf of a positive literal is `placed_no_negativeRay_at_atom`, in
+`LocalisedStellar.SequentMembers`. Statements of the research probe
 `Probe/V0Completeness.lean` (its section H, the counterexample of its section B, and
 `oneClass_addFree` of its section on free rays; branch `research/c3-v0-completeness`, unchanged),
 under the names here.

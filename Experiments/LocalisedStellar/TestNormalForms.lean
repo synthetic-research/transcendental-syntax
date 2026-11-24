@@ -51,9 +51,11 @@ uses the forcing, the payload changes at the negative leaves and their extension
 form and `member_facts`, through `no_negativeRay_at_atom` (the research probe's `no_neg_at_pos`).
 The unbalanced counterexample `negLeavesLinking_mem_sequent` (the probe's `osequent_Cnn`) uses the
 sign normal form, the unlinked extra ray and `member_test_tree`, to show that the untyped vehicle
-passes every test. `member_test_tree` (the probe's `tree_glue`) is in the promotion for
+passes every test. `member_test_tree` (the probe's `tree_glue`) came into the promotion for
 that counterexample alone: `completeness_balanced` does not use it (#58
-issuecomment-7107526399).
+issuecomment-7107526399). The members of sequents (`LocalisedStellar.SequentMembers`) use the
+forcing, the sign normal form and the payloads at a leaf's literal, and
+`LocalisedStellar.OneClassTrees` reads `member_test_tree` as a one-class tree.
 
 **The key bound.** The main library's incidence constellation puts the ray of a site `ℓ` at the
 position `ℓ.key`, below a bound `N`. `member_facts` and `member_test_siteMatched` keep `ℓ.key < N`
@@ -114,7 +116,9 @@ above. The other changes are in proofs only:
   the probes' `allReach`, `cut_edge` and `reach_mono` are used under their library names (item 1,
   `RawConstellation.LinkReach.mono_linked`);
 - the probes' partition module is the main library's `SitePartition` (#364), under its names
-  (`partition_tree`, `keys_bounded`, `sites_dual`, `formulaSites_nonempty`).
+  (`partition_tree`, `keys_bounded`, `sites_dual`, `formulaSites_nonempty`);
+- `member_test_links` is an instance of `designated_links` (`LocalisedStellar.StarPartitions`),
+  where the probes prove it directly.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed
@@ -1331,40 +1335,16 @@ theorem member_facts (hM : interp C w M) {N : Nat} (hN : ∀ ℓ, formulaSites C
 
 /-- **The links of `M ⊎ T`** are the pairs of `M`'s ray of the member sign and `T`'s ray of the
 test sign at one site. Same-side pairs do not unify (`TestSide.free`); a test's member-sign ray
-and a member's test-sign ray never coexist (`no_wrongSign_pair`). -/
+and a member's test-sign ray never coexist (`no_wrongSign_pair`). An instance of
+`designated_links`. -/
 theorem member_test_links (hT : tests C w T) (hM : interp C w M)
     (hpM : TestSide M (formulaSites C w) (fun ℓ => !leafSign C w ℓ)) {a b : Nat × Nat}
     (h : (M.disjointUnion T).LinkedRefs selectStable a b) :
     ∃ ℓ k p k' p' t t', M.rayRef k p = some (siteRay (leafSign C w ℓ) ℓ t) ∧
       T.rayRef k' p' = some (siteRay (!leafSign C w ℓ) ℓ t') ∧
-        ((a = (2 * k, p) ∧ b = (2 * k' + 1, p')) ∨ (a = (2 * k' + 1, p') ∧ b = (2 * k, p))) := by
-  have hpT : TestSide T (formulaSites C w) (leafSign C w) :=
-    ((interface_interp C w).test_facts hT).1
-  have hU : Located (formulaSites C w) (M.disjointUnion T) := (hT.2 M hM).1.2
-  obtain ⟨x, y, hx, hy, hd⟩ := h
-  obtain ⟨c, ℓ, t₁, t₂, hℓ, -, -, -, rfl, rfl, hu⟩ := dual_located (hU _ _ _ hx) (hU _ _ _ hy) hd
-  have Mfree : ∀ {k p k' p' : Nat} {t s : Term signature},
-      M.rayRef k p = some (siteRay (leafSign C w ℓ) ℓ t) →
-        M.rayRef k' p' = some (siteRay (!leafSign C w ℓ) ℓ s) → ¬ Unifiable t s :=
-    fun h1 h2 => hpM.free (by rw [Bool.not_not]; exact h1) h2
-  have hc : c = leafSign C w ℓ ∨ c = !leafSign C w ℓ := by
-    cases c <;> cases leafSign C w ℓ <;> simp
-  rw [RawConstellation.rayRef_disjointUnion] at hx hy
-  split at hx <;> split at hy <;> rcases hc with rfl | rfl
-  · exact (Mfree hx hy hu).elim
-  · rw [Bool.not_not] at hy
-    exact (Mfree hy hx hu.symm).elim
-  · exact ⟨ℓ, _, _, _, _, _, _, hx, hy, .inl ⟨Prod.ext (by simp only; omega) rfl,
-      Prod.ext (by simp only; omega) rfl⟩⟩
-  · rw [Bool.not_not] at hy
-    exact (no_wrongSign_pair C w hT hM hℓ hy hx).elim
-  · exact (no_wrongSign_pair C w hT hM hℓ hx hy).elim
-  · rw [Bool.not_not] at hy
-    exact ⟨ℓ, _, _, _, _, _, _, hy, hx, .inr ⟨Prod.ext (by simp only; omega) rfl,
-      Prod.ext (by simp only; omega) rfl⟩⟩
-  · exact (hpT.free hy hx hu.symm).elim
-  · rw [Bool.not_not] at hy
-    exact (hpT.free hx hy hu).elim
+        ((a = (2 * k, p) ∧ b = (2 * k' + 1, p')) ∨ (a = (2 * k' + 1, p') ∧ b = (2 * k, p))) :=
+  designated_links hpM ((interface_interp C w).test_facts hT).1
+    (fun ht hs => no_wrongSign_pair C w hT hM (hpM.loc.rayRef_siteRay hs).2 ht hs) h
 
 /-- **`M ⊎ T` is a site-matched union**, of the member signs on `M` and the test signs on `T`;
 its links unify (`unifiable_rightSign_pair`). -/

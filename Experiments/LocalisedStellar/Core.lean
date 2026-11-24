@@ -22,7 +22,12 @@ of a member–test union, `LocalisedStellar.BalancedCompleteness` proves complet
 sequents, with its counterexample on an unbalanced one, `LocalisedStellar.Associativity` gives the
 associativity boundary, `LocalisedStellar.Cut` gives cut for proof vehicles, its boundary and the
 axiom–cut step as two wire fusions, `LocalisedStellar.SourceUniverse` checks Def 5.14 in the model
-and shows where its constructions fail outside its universe, and `LocalisedStellar.Examples`,
+and shows where its constructions fail outside its universe, `LocalisedStellar.Placements` gives
+the order of a placement and a placement of one formula, `LocalisedStellar.SequentMembers` and
+`LocalisedStellar.SequentStarPartitions` give the rays, the links with tests and the star partitions
+of the members of sequents, `LocalisedStellar.SignedSides` gives the acyclicity of unions without
+duality, `LocalisedStellar.Coverage` proves that the members of a cut cover its leaves,
+`LocalisedStellar.OneClassTrees` gives one-class trees, and `LocalisedStellar.Examples`,
 `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and

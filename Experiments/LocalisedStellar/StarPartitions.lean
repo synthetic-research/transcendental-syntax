@@ -37,10 +37,24 @@ not ES2022 as printed; (c) stays the established reconstruction in the main libr
   the test makes a tree with each generic twin (`GenericSide.frame_tree`, through
   `Interface.test_facts`), and the tree goes up to the partitions.
 
+**What it provides to the members of sequents** (`LocalisedStellar.SequentMembers`,
+`LocalisedStellar.SignedSides`).
+- Weakly site-matched unions (`WeakSiteMatched A B sA sB N`): as site-matched ones, without the
+  duality of the pairs, so that `A`'s ray and `B`'s ray at one site need not be linked; every
+  site-matched union is one (`SiteMatched.weak`). That every link is such a pair is enough for
+  acyclicity to come down from the partitions (`WeakSiteMatched.dependencyAcyclic`, of which
+  `SiteMatched.dependencyAcyclic` is an instance). Connectivity needs the duality: a pair whose
+  payloads do not unify is an edge of the multigraph with no link behind it.
+- The links of two test sides (`designated_links`). Let `A` be a test side for the signs `!σ` and
+  `B` one for `σ`, at the same sites, and let a ray of `A` of sign `!σ ℓ` and one of `B` of sign
+  `σ ℓ` never be at one site. Then every link of `A ⊎ B` is at a *designated pair*: `A`'s ray of
+  sign `σ ℓ` and `B`'s ray of sign `!σ ℓ` at one site. The other rays of the two sides are in no
+  link.
+
 **The key bound.** The main library's incidence constellation puts the ray of a site `ℓ` at the
 position `ℓ.key`, below a bound `N`. The statements that use it keep `ℓ.key < N` explicit:
-`SiteMatched` asks it of the sites of both sides (its fields `keyA` and `keyB`), and
-`tests_starPartition_orth` asks `N` to bound the keys of the formula's sites
+`SiteMatched` and `WeakSiteMatched` ask it of the sites of both sides (their fields `keyA` and
+`keyB`), and `tests_starPartition_orth` asks `N` to bound the keys of the formula's sites
 (`SitePartition.keys_bounded` gives one for every formula). It cannot be dropped: below the keys a
 ray has no position and its link is lost, so that `{a, b}` against itself, two blocks joined by
 two links, passes for a tree (`PartitionOrthogonalityExamples.double_tree_below_keys`, in
@@ -73,6 +87,13 @@ so these change form, not content. The other changes are in proofs only:
 - the probe's partition module is the main library's `SitePartition` (#364), under its names
   (`incidence`, `blockIndex`, `incidence_dual_lt`, `formulaSites_nonempty`).
 
+`WeakSiteMatched`, `WeakSiteMatched.side_of_dual`, `WeakSiteMatched.dependencyAcyclic` and
+`designated_links` come from a later probe, `Probe/WeakSiteMatched.lean`, under the same names;
+`SiteMatched.weak` is its `weakSiteMatched_of_siteMatched`. There the acyclicity of weakly
+site-matched unions is a copy of the proof of `SiteMatched.dependencyAcyclic`. Here that proof is
+the weak form's, and `SiteMatched.side_of_dual` and `SiteMatched.dependencyAcyclic` are its
+instances.
+
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
 and no equivalence with ES2022's semantics is claimed. Orthogonality of partitions is
@@ -83,9 +104,11 @@ and no equivalence with ES2022's semantics is claimed. Orthogonality of partitio
 sequent; the members' side of the partition argument (`member_facts`) and the tree of a
 member–test union (`member_test_tree`, the probe's `tree_glue`), which are in
 `LocalisedStellar.TestNormalForms`; and the partition route to identity (`jointlySolved_all`,
-`identity_osequent_all`), which stays on the research branch. Statements of the research probe
-`Probe/V0Partitions.lean` (its sections A–D; branch `research/c3-v0-completeness`, unchanged),
-under the names here.
+`identity_osequent_all`), which stays on the research branch. The members' side at placements is in
+`LocalisedStellar.SequentMembers` and `LocalisedStellar.SequentStarPartitions`. Statements of the
+research probes `Probe/V0Partitions.lean` (its sections A–D; branch `research/c3-v0-completeness`,
+unchanged) and `Probe/WeakSiteMatched.lean` (branch `research/c3-v0-formula-associativity`,
+unchanged), under the names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -211,10 +234,28 @@ structure SiteMatched (A B : RawConstellation signature) (sA sB : StableSite →
   keyA : ∀ {k : Nat} {ℓ : StableSite}, HoldsSite A sA k ℓ → ℓ.key < N
   keyB : ∀ {k : Nat} {ℓ : StableSite}, HoldsSite B sB k ℓ → ℓ.key < N
 
+/-- **A weakly site-matched union `A ⊎ B`**: `A` has at most one ray of sign `sA ℓ` at each site,
+`B` one of sign `sB ℓ`; every link is such a pair at one site, and their keys are below `N`.
+`SiteMatched` without its field `dual`: a pair at one site need not be a link. -/
+structure WeakSiteMatched (A B : RawConstellation signature) (sA sB : StableSite → Bool)
+    (N : Nat) : Prop where
+  uniqueA : AtMostOneRayPerSite A sA
+  uniqueB : AtMostOneRayPerSite B sB
+  links : ∀ {a b : Nat × Nat}, (A.disjointUnion B).LinkedRefs selectStable a b →
+    ∃ ℓ k p k' p' t t', A.rayRef k p = some (siteRay (sA ℓ) ℓ t) ∧
+      B.rayRef k' p' = some (siteRay (sB ℓ) ℓ t') ∧
+        ((a = (2 * k, p) ∧ b = (2 * k' + 1, p')) ∨ (a = (2 * k' + 1, p') ∧ b = (2 * k, p)))
+  keyA : ∀ {k : Nat} {ℓ : StableSite}, HoldsSite A sA k ℓ → ℓ.key < N
+  keyB : ∀ {k : Nat} {ℓ : StableSite}, HoldsSite B sB k ℓ → ℓ.key < N
+
 variable {A B : RawConstellation signature} {sA sB : StableSite → Bool} {N : Nat}
 
+/-- **A site-matched union is weakly site-matched.** -/
+theorem SiteMatched.weak (H : SiteMatched A B sA sB N) : WeakSiteMatched A B sA sB N :=
+  ⟨H.uniqueA, H.uniqueB, H.links, H.keyA, H.keyB⟩
+
 /-- **A ray of `A ⊎ B` with a partner** is a ray of `A` of sign `sA ℓ`, or of `B` of sign `sB ℓ`. -/
-theorem SiteMatched.side_of_dual (H : SiteMatched A B sA sB N) {a a₀ : Nat × Nat}
+theorem WeakSiteMatched.side_of_dual (H : WeakSiteMatched A B sA sB N) {a a₀ : Nat × Nat}
     {v v₀ : Term signature} (ha : (A.disjointUnion B).rayRef a.1 a.2 = some v)
     (ha₀ : (A.disjointUnion B).rayRef a₀.1 a₀.2 = some v₀) (hd : Dual selectStable v v₀) :
     ∃ ℓ, (∃ k p t, A.rayRef k p = some (siteRay (sA ℓ) ℓ t) ∧ a = (2 * k, p)) ∨
@@ -224,8 +265,9 @@ theorem SiteMatched.side_of_dual (H : SiteMatched A B sA sB N) {a a₀ : Nat × 
   · exact ⟨ℓ, .inl ⟨k, p, t, hA, rfl⟩⟩
   · exact ⟨ℓ, .inr ⟨k', p', t', hB, rfl⟩⟩
 
-/-- **Acyclicity comes down from the partitions**: if `G(P_A, P_B)` is a forest, so is `A ⊎ B`. -/
-theorem SiteMatched.dependencyAcyclic (H : SiteMatched A B sA sB N)
+/-- **Acyclicity comes down from the partitions, without duality**: if `G(P_A, P_B)` is a forest,
+so is a weakly site-matched `A ⊎ B`. -/
+theorem WeakSiteMatched.dependencyAcyclic (H : WeakSiteMatched A B sA sB N)
     (hf : Forest N (starPartition A sA) (starPartition B sB)) :
     DependencyAcyclic (A.disjointUnion B) selectStable := by
   let f : Nat × Nat → Nat × Nat := fun a =>
@@ -279,6 +321,20 @@ theorem SiteMatched.dependencyAcyclic (H : SiteMatched A B sA sB N)
       have := H.uniqueB.eq hB hB'
       simp only [Prod.mk.injEq] at this ⊢
       omega
+
+/-- **A ray of `A ⊎ B` with a partner** is a ray of `A` of sign `sA ℓ`, or of `B` of sign `sB ℓ`. -/
+theorem SiteMatched.side_of_dual (H : SiteMatched A B sA sB N) {a a₀ : Nat × Nat}
+    {v v₀ : Term signature} (ha : (A.disjointUnion B).rayRef a.1 a.2 = some v)
+    (ha₀ : (A.disjointUnion B).rayRef a₀.1 a₀.2 = some v₀) (hd : Dual selectStable v v₀) :
+    ∃ ℓ, (∃ k p t, A.rayRef k p = some (siteRay (sA ℓ) ℓ t) ∧ a = (2 * k, p)) ∨
+      (∃ k p t, B.rayRef k p = some (siteRay (sB ℓ) ℓ t) ∧ a = (2 * k + 1, p)) :=
+  H.weak.side_of_dual ha ha₀ hd
+
+/-- **Acyclicity comes down from the partitions**: if `G(P_A, P_B)` is a forest, so is `A ⊎ B`. -/
+theorem SiteMatched.dependencyAcyclic (H : SiteMatched A B sA sB N)
+    (hf : Forest N (starPartition A sA) (starPartition B sB)) :
+    DependencyAcyclic (A.disjointUnion B) selectStable :=
+  H.weak.dependencyAcyclic hf
 
 /-- **Acyclicity goes up to the partitions**: if `A ⊎ B` is acyclic, `G(P_A, P_B)` is a forest. -/
 theorem SiteMatched.forest (H : SiteMatched A B sA sB N)
@@ -495,6 +551,58 @@ theorem SiteMatched.connected (H : SiteMatched A B sA sB N)
   exact main (hr ⟨o, ho'⟩ ⟨o', hp'⟩) z z' ho hp
 
 end Matched
+
+/-! ## The links of two test sides -/
+
+section Designated
+
+variable {S : StableSite → Prop} {σ : StableSite → Bool} {A B : RawConstellation signature}
+
+/-- **The links of two test sides with opposite signs are the designated pairs.** Let `A` be a test
+side for the signs `!σ` and `B` one for `σ`, at the same sites, and let a ray of `B` of sign `σ ℓ`
+never meet a ray of `A` of sign `!σ ℓ` at one site. Then every link of `A ⊎ B` joins `A`'s ray of
+sign `σ ℓ` and `B`'s ray of sign `!σ ℓ` at one site `ℓ`. No link is inside `A` or inside `B`
+(`TestSide.free`). Rays of `A` of sign `!σ ℓ`, and of `B` of sign `σ ℓ`, are allowed: only their
+meeting is excluded. -/
+theorem designated_links (pA : TestSide A S (fun ℓ => !σ ℓ)) (pB : TestSide B S σ)
+    (hw : ∀ {ℓ : StableSite} {k p k' p' : Nat} {t s : Term signature},
+      B.rayRef k p = some (siteRay (σ ℓ) ℓ t) → A.rayRef k' p' = some (siteRay (!σ ℓ) ℓ s) →
+        False)
+    {a b : Nat × Nat} (hl : (A.disjointUnion B).LinkedRefs selectStable a b) :
+    ∃ ℓ k p k' p' t t', A.rayRef k p = some (siteRay (σ ℓ) ℓ t) ∧
+      B.rayRef k' p' = some (siteRay (!σ ℓ) ℓ t') ∧
+        ((a = (2 * k, p) ∧ b = (2 * k' + 1, p')) ∨ (a = (2 * k' + 1, p') ∧ b = (2 * k, p))) := by
+  have hU : Located S (A.disjointUnion B) := fun n q x hx => by
+    rw [RawConstellation.rayRef_disjointUnion] at hx
+    split at hx
+    · exact pA.loc _ _ _ hx
+    · exact pB.loc _ _ _ hx
+  obtain ⟨x, y, hx, hy, hd⟩ := hl
+  obtain ⟨c, ℓ, t₁, t₂, -, -, -, -, rfl, rfl, hu⟩ := dual_located (hU _ _ _ hx) (hU _ _ _ hy) hd
+  have Afree : ∀ {k p k' p' : Nat} {t s : Term signature},
+      A.rayRef k p = some (siteRay (σ ℓ) ℓ t) →
+        A.rayRef k' p' = some (siteRay (!σ ℓ) ℓ s) → ¬ Unifiable t s :=
+    fun h1 h2 => pA.free (by rw [Bool.not_not]; exact h1) h2
+  have hc : c = σ ℓ ∨ c = !σ ℓ := by
+    cases c <;> cases σ ℓ <;> simp
+  rw [RawConstellation.rayRef_disjointUnion] at hx hy
+  split at hx <;> split at hy <;> rcases hc with rfl | rfl
+  · exact (Afree hx hy hu).elim
+  · rw [Bool.not_not] at hy
+    exact (Afree hy hx hu.symm).elim
+  · exact ⟨ℓ, _, _, _, _, _, _, hx, hy, .inl ⟨Prod.ext (by simp only; omega) rfl,
+      Prod.ext (by simp only; omega) rfl⟩⟩
+  · rw [Bool.not_not] at hy
+    exact (hw hy hx).elim
+  · exact (hw hx hy).elim
+  · rw [Bool.not_not] at hy
+    exact ⟨ℓ, _, _, _, _, _, _, hy, hx, .inr ⟨Prod.ext (by simp only; omega) rfl,
+      Prod.ext (by simp only; omega) rfl⟩⟩
+  · exact (pB.free hy hx hu.symm).elim
+  · rw [Bool.not_not] at hy
+    exact (pB.free hx hy hu).elim
+
+end Designated
 
 /-! ## Every witness partition is the star partition of a generic twin -/
 
