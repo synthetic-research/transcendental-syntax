@@ -74,6 +74,10 @@ import Experiments.LocalisedStellar.IdentityCriterion
 import Experiments.LocalisedStellar.LawRecords
 import Experiments.LocalisedStellar.AdmissibleCategory
 import Experiments.LocalisedStellar.MorphismDuality
+import Experiments.LocalisedStellar.ParRule
+import Experiments.LocalisedStellar.TensorRule
+import Experiments.LocalisedStellar.EtaExpandedCut
+import Experiments.LocalisedStellar.TensorParStep
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

@@ -69,7 +69,10 @@ that cannot be dropped, `LocalisedStellar.CanonicalIdentity` the canonical ident
 `LocalisedStellar.IdentityCriterion` which objects have identities,
 `LocalisedStellar.LawRecords` the records of the laws of a category and of a duality,
 `LocalisedStellar.AdmissibleCategory` the category of the admissible morphisms,
-`LocalisedStellar.MorphismDuality` the duality of morphisms, and
+`LocalisedStellar.MorphismDuality` the duality of morphisms, `LocalisedStellar.ParRule` the par
+rule, `LocalisedStellar.TensorRule` the tensor rule, `LocalisedStellar.EtaExpandedCut` the
+η-expanded cut at a tensor, `LocalisedStellar.TensorParStep` the tensor/par step and the cuts of
+unions, and
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -156,7 +159,9 @@ external coverage, admissibility and the unit laws, which are in
 `LocalisedStellar.WiringRelocation`, `LocalisedStellar.UnitLaws` and
 `LocalisedStellar.IdentityCriterion`; the category of the admissible morphisms and the duality,
 which are in `LocalisedStellar.AdmissibleCategory` and `LocalisedStellar.MorphismDuality`, with
-their records of laws in `LocalisedStellar.LawRecords`; completeness on balanced sequents and the
+their records of laws in `LocalisedStellar.LawRecords`; the multiplicative rules, which are in
+`LocalisedStellar.ParRule`, `LocalisedStellar.TensorRule`, `LocalisedStellar.EtaExpandedCut` and
+`LocalisedStellar.TensorParStep`; completeness on balanced sequents and the
 unbalanced completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the
 counterexamples of associativity on arbitrary behaviours, which are in
 `LocalisedStellar.Associativity`, and its proof on formulas, which is in

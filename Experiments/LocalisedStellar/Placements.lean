@@ -38,6 +38,11 @@ tests of its formulas (`LocalisedStellar.Interpretation`, item 9).
   apart placement is apart (`placedApart_of_addresses`), and two such parts have apart sites
   (`placedSites_apart_of_addresses`). The counts are an argument that `omega` fills. This
   generalises `placedApart_of_snd_sublist` and the main library's `PlacedApart.perm`.
+- *The children of an address.* The children of apart addresses are apart
+  (`apart_children_of_apart`), and an address whose two children are apart from another one is apart
+  from it (`apart_of_children`). With the main library's `PlacedApart.children`, which puts the two
+  children of an entry in its place, and `placedApart_of_addresses`, these give the apartness of the
+  premises of the multiplicative rules.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 5 [H3]: orthogonality, which does not see presentations (`Orthogonal.of_equiv`).
@@ -51,6 +56,8 @@ through these.
 The probe's `placedApart_perm` is not declared again: it is the main library's `PlacedApart.perm`,
 with the permutation in the other direction. The dual of a placement and the parts counted are new,
 for the cuts (`LocalisedStellar.CutTrees`), where the probes derive each apartness by hand.
+`apart_children_of_apart` is the multiplicative probe's `apart_children_four`, and
+`apart_of_children` its lemma of that name.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -64,9 +71,10 @@ and every bracketing of it, under `hMGU` (`placed_eq_iterPar`). Statements of th
 `Probe/PlacedPerm.lean`, `Probe/SequentHoldsSite.lean` (its `exists_placedSites_of_ne_nil`),
 `Probe/Bracketing.lean` and `Probe/BlockFacts.lean` (their facts on placements),
 `Probe/BlockTrees.lean` (its `placedSites_append_apart`) and `Probe/BlockDecomposition.lean` (its
-facts on the tests of two placements), of branch `research/c3-v0-formula-associativity`, unchanged.
-The order of a placement matters to the middle member of two composites (#58
-issuecomment-7130371689).
+facts on the tests of two placements), and `Probe/MultiplicativePar.lean` and
+`Probe/MultiplicativeTensor.lean` (the children of an address), of branch
+`research/c3-v0-formula-associativity`, unchanged but for the names above. The order of a placement
+matters to the middle member of two composites (#58 issuecomment-7130371689).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -105,6 +113,43 @@ theorem placedSites_singleton (C : Formula) (w : SequentVertex) :
     fun h => ⟨(C, w), List.mem_singleton_self _, h⟩⟩
 
 end Addresses
+
+/-! ## The children of an address -/
+
+section Children
+
+variable {w u v : SequentVertex}
+
+/-- **The children of apart addresses are apart.** -/
+theorem apart_children_of_apart (h : Apart (Below u) (Below v)) (b b' : Branch) :
+    Apart (Below (child u b)) (Below (child v b')) :=
+  fun ℓ h₁ h₂ => h ℓ (below_of_child h₁) (below_of_child h₂)
+
+/-- **An address whose two children are apart from another one is apart from it.** -/
+theorem apart_of_children (hl : Apart (Below (child w .left)) (Below u))
+    (hr : Apart (Below (child w .right)) (Below u)) : Apart (Below w) (Below u) := by
+  rintro ℓ ⟨π, rfl⟩ ⟨π', e⟩
+  obtain ⟨hi, hr'⟩ : w.1 = u.1 ∧ w.2 ++ π = u.2 ++ π' := Prod.mk.inj (StableSite.address.inj e)
+  rcases List.append_eq_append_iff.mp hr' with ⟨as, h₁, h₂⟩ | ⟨bs, h₁, h₂⟩
+  · -- `u` is at or below `w`
+    cases as with
+    | nil =>
+        -- `u` is `w`
+        refine hl (.address ((child w .left).1, (child w .left).2)) ⟨[], by simp⟩
+          ⟨[.left], ?_⟩
+        simp only [child, hi, h₁, List.append_nil]
+    | cons b as =>
+        have hb : Below (child w b) (.address u) := ⟨as, by
+          simp only [child, List.append_assoc, List.cons_append, List.nil_append, hi]
+          exact congrArg StableSite.address (Prod.ext rfl h₁)⟩
+        cases b with
+        | left => exact hl _ hb (below_self u)
+        | right => exact hr _ hb (below_self u)
+  · -- `w` is at or below `u`
+    refine hl (.address (child w .left)) (below_self _) ⟨bs ++ [.left], ?_⟩
+    simp only [child, hi, h₁, List.append_assoc]
+
+end Children
 
 /-! ## The order of a placement -/
 

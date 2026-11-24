@@ -22,6 +22,11 @@ the main library.
   the equality up to the sites of plain rays or a relocation of the formula's subtree
   (`signProfile_plainSite`, `signProfile_relocate`, `admissibleAt_plainSite`,
   `admissibleAt_relocate`).
+- *At the two premises of a connective* (`admissibleAt_children_iff`): admissibility at a tensor or
+  a par is admissibility at its two premises, at the children, for the same constellation; the signs
+  of the leaves are those of the premises (`leafSign_left`, `leafSign_right`). Admissibility sees
+  only the active rays at the formula's sites (`admissibleAt_congr`), and a member of a placement
+  has none below an address apart from its own (`no_siteRay_of_apart`).
 - *At the entries that are not cut* (`admissibleAt_wiredCut_left`, `admissibleAt_wiredCut_right`):
   the wired cut of two members is admissible at an entry of one of them if and only if that member
   is. Every statement below on the admissibility of composites follows.
@@ -82,7 +87,10 @@ the statements are the probes', with
 `hMGU` first in those on morphisms (`admissibleAt_output`, `admissibleAt_input`,
 `isAdmissible_wiredCut_iff`, `IsAdmissible.comp`). `IsAdmissible.congr` and `IsAdmissible.relocate`
 are the two-entry cases of `IsAdmissibleArrow.congr` and `IsAdmissibleArrow.relocate`, where the
-probe proves them on their own.
+probe proves them on their own. `admissibleAt_children_iff` states once the probes'
+`admissibleAt_par_iff` and `admissibleAt_tensor_iff`, and `admissibleAt_congr` and
+`no_siteRay_of_apart` are those of the probe of derivations; `leafSign_left` and `leafSign_right`
+are the multiplicative probe's.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -93,8 +101,10 @@ entries, are in `LocalisedStellar.UnitLaws`, and which objects have identities i
 `LocalisedStellar.IdentityCriterion`, and the category of the admissible morphisms in
 `LocalisedStellar.AdmissibleCategory`. `isAdmissible_iff_placedSign` stays on the research branch.
 Statements of the research probes `Probe/AdmissibleMorphisms.lean`,
-`Probe/AdmissibleFixedPoints.lean` (the canonical identity) and `Probe/PolycategoryArrows.lean`
-(admissible arrows), of branch `research/c3-v0-formula-associativity`, unchanged.
+`Probe/AdmissibleFixedPoints.lean` (the canonical identity), `Probe/PolycategoryArrows.lean`
+(admissible arrows), `Probe/MultiplicativeTensor.lean` (the signs of the leaves) and
+`Probe/CutDerivations.lean` (`admissibleAt_congr`, `no_siteRay_of_apart`), of branch
+`research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -181,6 +191,69 @@ theorem admissibleAt_relocate {ρ : SiteRelocation} {S : StableSite → Prop} (h
   rw [admissibleAt_iff_signProfile, admissibleAt_iff_signProfile, signProfile_relocate hΦ hρ]
 
 end At
+
+/-! ## At the two children of a connective -/
+
+section Children
+
+variable {C D : Formula} {w : SequentVertex} {Φ Ψ : RawConstellation signature}
+
+/-- **Admissibility sees only the active rays at the formula's sites.** -/
+theorem admissibleAt_congr
+    (h : ∀ s ℓ, formulaSites C w ℓ → (HasSiteRay Φ s ℓ ↔ HasSiteRay Ψ s ℓ)) :
+    AdmissibleAt C w Φ ↔ AdmissibleAt C w Ψ := by
+  rw [admissibleAt_iff_leafSign, admissibleAt_iff_leafSign]
+  exact forall_congr' fun ℓ => forall_congr' fun hℓ => forall_congr' fun s => by rw [h s ℓ hℓ]
+
+/-- **A member of a placement apart from an address has no active ray below it.** -/
+theorem no_siteRay_of_apart {Θ : Placement} (hΦ : placed Θ Φ)
+    (hap : ∀ c ∈ Θ, Apart (Below w) (Below c.2)) (s : Bool) (ℓ : StableSite)
+    (hℓ : formulaSites C w ℓ) : ¬ HasSiteRay Φ s ℓ := fun h => by
+  obtain ⟨c, hc, h'⟩ := h.mem hΦ.1.2
+  exact hap c hc ℓ (formulaSites_below _ _ hℓ) (formulaSites_below _ _ h')
+
+/-- **The sign of a leaf of the left premise**, at a tensor and at a par. -/
+theorem leafSign_left {ℓ : StableSite} (h : formulaSites C (child w .left) ℓ) :
+    leafSign (.tensor C D) w ℓ = leafSign C (child w .left) ℓ ∧
+      leafSign (.par C D) w ℓ = leafSign C (child w .left) ℓ := by
+  have hD : isNegativeLeaf D (child w .right) ℓ = false :=
+    isNegativeLeaf_of_not_formulaSites _ _ _ fun h' => formulaSites_apart C D w ℓ h h'
+  constructor <;> simp only [leafSign, isNegativeLeaf, hD, Bool.or_false]
+
+/-- **And of the right one.** -/
+theorem leafSign_right {ℓ : StableSite} (h : formulaSites D (child w .right) ℓ) :
+    leafSign (.tensor C D) w ℓ = leafSign D (child w .right) ℓ ∧
+      leafSign (.par C D) w ℓ = leafSign D (child w .right) ℓ := by
+  have hC : isNegativeLeaf C (child w .left) ℓ = false :=
+    isNegativeLeaf_of_not_formulaSites _ _ _ fun h' => formulaSites_apart C D w ℓ h' h
+  constructor <;> simp only [leafSign, isNegativeLeaf, hC, Bool.false_or]
+
+/-- **Admissibility at a connective is admissibility at its two premises**, at the children, for a
+tensor and for a par alike. -/
+theorem admissibleAt_children_iff {E : Formula} (hE : E = .par C D ∨ E = .tensor C D) :
+    AdmissibleAt E w Φ ↔ AdmissibleAt C (child w .left) Φ ∧ AdmissibleAt D (child w .right) Φ := by
+  have hl : ∀ ℓ, formulaSites C (child w .left) ℓ → leafSign E w ℓ = leafSign C (child w .left) ℓ :=
+    fun ℓ h => by rcases hE with rfl | rfl <;> simp only [(leafSign_left h).1, (leafSign_left h).2]
+  have hr : ∀ ℓ, formulaSites D (child w .right) ℓ →
+      leafSign E w ℓ = leafSign D (child w .right) ℓ :=
+    fun ℓ h => by
+      rcases hE with rfl | rfl <;> simp only [(leafSign_right h).1, (leafSign_right h).2]
+  have hs : ∀ ℓ, formulaSites E w ℓ ↔
+      formulaSites C (child w .left) ℓ ∨ formulaSites D (child w .right) ℓ := fun _ => by
+    rcases hE with rfl | rfl <;> exact Iff.rfl
+  rw [admissibleAt_iff_leafSign, admissibleAt_iff_leafSign, admissibleAt_iff_leafSign]
+  constructor
+  · intro h
+    exact ⟨fun ℓ hℓ s => by rw [← hl ℓ hℓ]; exact h ℓ ((hs ℓ).mpr (.inl hℓ)) s,
+      fun ℓ hℓ s => by rw [← hr ℓ hℓ]; exact h ℓ ((hs ℓ).mpr (.inr hℓ)) s⟩
+  · rintro ⟨h₁, h₂⟩ ℓ hℓ s
+    rcases (hs ℓ).mp hℓ with hℓ | hℓ
+    · rw [hl ℓ hℓ]
+      exact h₁ ℓ hℓ s
+    · rw [hr ℓ hℓ]
+      exact h₂ ℓ hℓ s
+
+end Children
 
 /-! ## Admissibility of a composite, at the entries that are not cut -/
 
