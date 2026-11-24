@@ -62,10 +62,10 @@ cut-free form is unique up to order (`cutFreeForm_unique`, through the interpret
 have the same linking.
 
 **Not claimed.** That every member, or every admissible member, of a sequent is the interpretation
-of a derivation of it: `⊢ Xᵢ` has an admissible member and no derivation
-(`Probe/AdmissibleInhabited.lean`). That the derivations up to this equality are a free category, or
-that this is a semantics of proof nets with cuts: the statements above are about derivations and the
-linkings of their cut-free forms.
+of a derivation of it: every nonempty sequent has an admissible member that is not, and `⊢ Xᵢ` has
+an admissible member and no derivation (`Probe/CutDerivationExamples.lean`). That the derivations up
+to this equality are a free category, or that this is a semantics of proof nets with cuts: the
+statements above are about derivations and the linkings of their cut-free forms.
 
 `hMGU` is an argument of the interpretation. Scope: the localised stellar model of
 `Experiments/LocalisedStellar`, unchanged; MLL without units.

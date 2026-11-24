@@ -48,6 +48,7 @@ import Probe.MorphismDuality
 import Probe.AdmissibleCuts
 import Probe.CutDerivations
 import Probe.CutDerivationVehicles
+import Probe.CutDerivationExamples
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -772,3 +773,24 @@ open TranscendentalSyntax.MLL.ProbeDerivations
 #print axioms CutDerivation.interp_plainSiteEquivalent_iff
 #print axioms CutDerivation.cutFreeForm_unique
 #print axioms CutDerivation.interp_ofDerivation_same_iff
+
+/-! ## Examples for the interpretation of derivations with cut (E4, E5) -/
+
+#print axioms par_monotone
+#print axioms iterPar_subset_placed
+#print axioms exists_generic_placed
+#print axioms admissibleAt_of_generic
+#print axioms exists_admissible_placed
+#print axioms exists_admissible_interp
+#print axioms exists_admissible_morphism
+#print axioms exists_admissible_arrow
+#print axioms generic_not_vehicle
+#print axioms generic_not_interp
+#print axioms exists_admissible_not_interp
+#print axioms CutDerivation.sequentBalance_eq_zero
+#print axioms no_cutDerivation_atom
+#print axioms oneRay_admissible_atom
+#print axioms atom_admissible_not_derivable
+#print axioms cutAxioms_cutFreeForm
+#print axioms cutAxioms_interp_equivalent
+#print axioms tensorOfAxioms_interp_not_same
