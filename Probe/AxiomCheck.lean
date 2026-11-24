@@ -33,6 +33,7 @@ import Probe.TwoCutsClosure
 import Probe.WiredCut
 import Probe.WiredAssoc
 import Probe.SemicategorySummary
+import Probe.IdentityMorphismFails
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -390,3 +391,45 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms identity_law_fails_sites
 #print axioms relocation_law_fails
 #print axioms relocation_law_fails_staged
+
+/-! ## The identity law fails for morphisms (IC) -/
+
+#print axioms twoVarStar_rayRef
+#print axioms tensor_ne_child
+#print axioms tensorPlacement_sites_iff
+#print axioms tensorSign_a
+#print axioms tensorSign_x
+#print axioms tensorSign_y
+#print axioms tensorTest_holds_both
+#print axioms tensorTest_not_both
+#print axioms twoVarStar_testSide
+#print axioms twoVarStar_links
+#print axioms twoVarStar_union_atMostOnePartner
+#print axioms twoVarStar_union_acyclic
+#print axioms twoVarStar_linked_a
+#print axioms twoVarStar_linked_y
+#print axioms twoVarStar_union_reach
+#print axioms twoVarStar_union_solved
+#print axioms twoVarStar_orthogonal
+#print axioms twoVarStar_universe
+#print axioms twoVarStar_mem
+#print axioms TwoStars.of_presentationEquiv
+#print axioms twoStars_mapRays_iff
+#print axioms TwoStars.of_plainSite
+#print axioms TwoStars.freeze_iff
+#print axioms twoStars_of_classes
+#print axioms identityComposite_rays
+#print axioms identityComposite_linked_Y
+#print axioms identityComposite_reach_Y
+#print axioms identityComposite_not_reach
+#print axioms identity_apart
+#print axioms twoVarStar_isMorphism
+#print axioms identityMorphism_isMorphism
+#print axioms identityComposite_forest
+#print axioms not_twoStars_twoVarStar
+#print axioms twoStars_execution
+#print axioms twoStars_composite
+#print axioms twoStars_relocate_iff
+#print axioms identity_law_fails_morphism
+#print axioms identity_law_fails_morphism_self
+#print axioms identity_law_fails_any_freezing

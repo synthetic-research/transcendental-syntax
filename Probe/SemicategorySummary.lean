@@ -42,9 +42,10 @@ at the interface (`exWiredCut_equivalent`, W).
 **The boundary.** What is not a law of this composition, with the statements that show it. In both
 counterexamples the left member is `∅`, a member of the one-formula sequent `⊢ Xᵢ^⊥` (a premise with
 empty context), not a two-formula morphism: they show that the strict laws are not valid for wired
-cuts of members in general, and nothing is claimed here about two-formula morphisms failing them.
-The identity one is in the configuration of `naive_cut_fails` (and of W); the relocation one is at
-general addresses.
+cuts of members in general. The identity one is in the configuration of `naive_cut_fails` (and of
+W); the relocation one is at general addresses. That the identity law fails for two-formula
+morphisms as well is `identity_law_fails_morphism` (`Probe/IdentityMorphismFails.lean`, which
+imports this module); the strict relocation law for them is not claimed.
 - The strict identity fails, up to presentation and up to `PlainSiteEquivalent`
   (`identity_law_fails`, `identity_law_fails_sites`): `∅` cut with the identity of `Xᵢ^⊥` (the
   axiom's vehicle) is not `∅`.
