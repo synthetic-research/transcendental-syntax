@@ -49,10 +49,10 @@ address; the laws above give it up to presentation.
   is one;
 - `canonicalIdentity_isRightIdentity_iff`, `exists_isRightIdentity_iff`: the same on the right.
 
-**Not claimed.** Which objects have identities: the criterion is not decided here for any object.
-No category is assembled: the closure of the admissible morphisms under composition is I1's, their
-identity laws are here, and associativity and congruence are those of all morphisms
-(`semicategory_laws`).
+**Not claimed.** Which objects have identities: the criterion is not decided here for any object
+(`Probe/AtomIdentities.lean` decides it at the two literals). No category is assembled: the closure
+of the admissible morphisms under composition is I1's, their identity laws are here, and
+associativity and congruence are those of all morphisms (`semicategory_laws`).
 
 Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL without units.
 -/

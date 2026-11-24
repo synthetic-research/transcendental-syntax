@@ -40,11 +40,11 @@ So the failure of the identity law (`identity_law_fails_morphism`) is not partic
 canonical identity: at `Xⱼ ⊗ X_k^⊥` every morphism fails as a left identity. In particular, no
 choice of identities makes the wired composition of all morphisms, with this equality, a category.
 
-**Not claimed.** Which other objects have a left or a right identity is open, and so is the other
-side at these two objects. It is not claimed that an object has one when every morphism into it
-covers every leaf. The equality is `PlainSiteEquivalent`, up to the relocation above: nothing is
-said about a coarser one that does not keep the active rays, nor about restricted classes of
-morphisms.
+**Not claimed.** Which other objects have a left or a right identity is open here, and so is the
+other side at these two objects; a criterion for every object is in `Probe/IdentityAdmissible.lean`.
+It is not claimed that an object has one when every morphism into it covers every leaf. The equality
+is `PlainSiteEquivalent`, up to the relocation above: nothing is said about a coarser one that does
+not keep the active rays, nor about restricted classes of morphisms.
 
 `hMGU` appears through the composite only. Scope: the localised stellar model of
 `Experiments/LocalisedStellar`, unchanged; MLL without units.

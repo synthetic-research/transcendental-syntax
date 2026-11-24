@@ -33,9 +33,9 @@ left identity at `B`, whatever it is, then every morphism into `B` is admissible
 its signs as well as its coverage; and dually. At a leaf of a positive literal the condition on the
 signs holds for every member (`placed_no_negativeRay_at_atom`).
 
-**Not claimed.** That an admissible morphism is invariant. `hMGU` appears through the composite
-only. Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL without
-units.
+**Not claimed.** That an admissible morphism is invariant (that is I3,
+`Probe/IdentityAdmissible.lean`). `hMGU` appears through the composite only. Scope: the localised
+stellar model of `Experiments/LocalisedStellar`, unchanged; MLL without units.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeFrozenCut

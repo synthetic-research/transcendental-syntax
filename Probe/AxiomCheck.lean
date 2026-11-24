@@ -40,6 +40,7 @@ import Probe.NoIdentity
 import Probe.AdmissibleMorphisms
 import Probe.AdmissibleFixedPoints
 import Probe.IdentityAdmissible
+import Probe.AtomIdentities
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -576,3 +577,26 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms canonicalIdentity_isRightIdentity_iff
 #print axioms exists_isLeftIdentity_iff
 #print axioms exists_isRightIdentity_iff
+
+/-! ## Identities at the literals -/
+
+#print axioms admissibleAt_atom
+#print axioms admissibleAt_output_atom
+#print axioms canonicalIdentity_isLeftIdentity_atom
+#print axioms admissibleAt_input_negAtom
+#print axioms canonicalIdentity_isRightIdentity_negAtom
+#print axioms plainTerm_closedPayload
+#print axioms subst_closedPayload
+#print axioms unifiable_closedPayload_index
+#print axioms not_unifiable_closedPayload_left
+#print axioms closedTwoRay_mem
+#print axioms inertStar_rayRef
+#print axioms hasSiteRay_inertStar
+#print axioms inertStar_unlinked
+#print axioms inertStar_mem
+#print axioms inertStar_isMorphism
+#print axioms inertStar_isMorphism_dual
+#print axioms not_admissibleAt_inertStar
+#print axioms leafCoverage_inertStar
+#print axioms no_left_identity_negAtom
+#print axioms no_right_identity_atom
