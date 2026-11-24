@@ -54,7 +54,9 @@ imports this module); the strict relocation law for them is not claimed.
   independence law, `PresentationEquivalent` cannot replace `PlainSiteEquivalent`. The staged form
   of the same failure, at apart addresses, follows by the bridge (`relocation_law_fails_staged`).
 
-**Not claimed.** No category: there is no identity. No monoidal structure. No quotient, and no
+**Not claimed.** No category. The canonical identity (the η-expanded axiom) fails the identity
+law (`identity_law_fails_morphism`, in `Probe/IdentityMorphismFails.lean`). Whether another
+morphism could be an identity for some object is not excluded here. No monoidal structure. No quotient, and no
 claim that `PlainSiteEquivalent` is the coarsest such equality. The laws are for the given
 addresses and their fresh choices; no coherence of the independence over different choices is
 claimed beyond the statements here. Scope: the localised stellar model of
@@ -206,7 +208,8 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (
 
 /-- **The laws of the wired frozen composition of morphisms**, for the given addresses, up to
 `PlainSiteEquivalent` (and associativity up to presentation as well). Closure, congruence,
-associativity, and independence of the fresh addresses; no identity. -/
+associativity, and independence of the fresh addresses. The identity law is stated only as a
+boundary: it fails for the canonical identity. -/
 structure SemicategoryLaws : Prop where
   /-- The composite of morphisms is a morphism. -/
   closure : ∀ {A B C : Formula} {a b b' c : SequentVertex} {f g : RawConstellation signature},
