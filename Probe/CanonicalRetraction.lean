@@ -17,6 +17,15 @@ C7b) the two wirings are cut first, and two wirings cut against each other are o
 canonical identity is a wiring. So composing any morphism with it is cutting it with one wiring
 (`wiredCut_canonicalIdentity_equivalent`).
 
+**Why nothing more is asked.** The wired composite already contains a wiring of its interface, and a
+wiring followed by a wiring is a wiring: the inserted identity only lengthens the wiring that is
+there. So the insertion law is a fact about the wired composition. It is not claimed for the frozen
+cut at one address, which contains no wiring. There, by hand, an inserted identity brings a wiring
+where there was none: it needs that each leaf of the interface is held by one of the two members
+(`coverage_cut`), for otherwise its wire is left as a star of its own, and it moves the site of what
+is frozen, so the law would hold only up to the sites of plain rays. In semigroup terms, the
+canonical identities are middle units of the composition: `x e y = x y`.
+
 **The canonical composite** (`canonicalComposite`). `N f` is the composite of `f : A → B` with the
 canonical identities of `A` and of `B`. With `f` at `a` and `b`, the identities at `a₀`, `a₁` and at
 `b'`, `c`, it is at `a₀` and `c`. For every morphism `f`, at apart addresses:
