@@ -88,6 +88,7 @@ open TranscendentalSyntax.MLL.LocalisedStellar.BlockFacts
 #print axioms Bracketing.exists_witness_starPartition
 #print axioms Bracketing.onSites_wit
 #print axioms Bracketing.onSites_witDual
+#print axioms Bracketing.keys_bounded
 #print axioms Bracketing.member_test_tree
 #print axioms Bracketing.testSide
 #print axioms Bracketing.tests_holdsSite
@@ -102,8 +103,12 @@ open TranscendentalSyntax.MLL.LocalisedStellar.BlockFacts
 #print axioms placedSites_eq_sites
 #print axioms block_member_test_tree
 #print axioms block_testSide
+#print axioms block_testSide_of_leafSigns
 #print axioms block_tests_holdsSite
 #print axioms block_signNormalForm
 #print axioms block_no_wrongSign_pair
 #print axioms block_unifiable_rightSign_pair
 #print axioms block_tests_starPartition_orth
+#print axioms block_keys_bounded
+#print axioms placedSign_append_left
+#print axioms placedSign_append_right

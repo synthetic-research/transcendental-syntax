@@ -34,6 +34,10 @@ partition of their union is orthogonal to the node's witness family, by the glui
 `b.placement = Θ`, an apart `Θ`, and the hypothesis `placed Θ = b.iterPar`. The signs are the
 placement's own (`placedSign Θ`); the key bound is any `N` bounding the keys of `placedSites Θ`.
 
+A key bound (`Bracketing.keys_bounded`, `block_keys_bounded`) and the agreement of the split
+placement's signs with each block's own on that block's sites (`placedSign_append_left`,
+`placedSign_append_right`) are companions of the two facts.
+
 `TestSide` keeps its exact strength: at most one ray of the test sign at each site, unifying with
 none of the side's own member-sign rays there; inert member-sign rays are not excluded by it, and
 the sign normal form is what excludes the negative ones at negative leaves. No `hMGU` is used.
@@ -112,6 +116,15 @@ end Interface
 section Facts
 
 variable {b : Bracketing} {σ : StableSite → Bool}
+
+/-- **The keys of a bracketing's sites are bounded.** -/
+theorem Bracketing.keys_bounded : ∀ b : Bracketing, ∃ N, ∀ ℓ, b.sites ℓ → ℓ.key < N
+  | .leaf C w => SitePartition.keys_bounded C w
+  | .node l r => by
+      obtain ⟨N₁, h₁⟩ := l.keys_bounded
+      obtain ⟨N₂, h₂⟩ := r.keys_bounded
+      exact ⟨N₁ + N₂, fun ℓ h => h.elim (fun h => by have := h₁ ℓ h; omega)
+        (fun h => by have := h₂ ℓ h; omega)⟩
 
 /-- **(i) The member–test tree of `Par_b`**: for a member `Ψ` and a test `u` of `Par_b` at its
 sites, `Ψ ⊎ u` is acyclic and every star reaches every star (#379's `member_test_tree`,
@@ -272,6 +285,16 @@ theorem block_testSide (hbΘ : b.placement = Θ) (hap : PlacedApart Θ) (hb : pl
   rw [← b.sites_eq_placedSites] at hu ⊢
   exact b.testSide hap (b.leafSigns_placedSign hap) hu
 
+/-- **The tests of a block are test sides for every sign map with the block's leaf signs.** -/
+theorem block_testSide_of_leafSigns {σ : StableSite → Bool} (hbΘ : b.placement = Θ)
+    (hap : PlacedApart Θ) (hb : placed Θ = b.iterPar) (hσ : b.LeafSigns σ)
+    {u : RawConstellation signature} (hu : neg (placedSites Θ) (placed Θ) u) :
+    TestSide u (placedSites Θ) σ := by
+  subst hbΘ
+  rw [hb] at hu
+  rw [← b.sites_eq_placedSites] at hu ⊢
+  exact b.testSide hap hσ hu
+
 /-- **Every star of a test of a block holds a ray of the test sign.** -/
 theorem block_tests_holdsSite (hbΘ : b.placement = Θ) (hap : PlacedApart Θ)
     (hb : placed Θ = b.iterPar) {u : RawConstellation signature}
@@ -329,6 +352,29 @@ theorem block_tests_starPartition_orth (hbΘ : b.placement = Θ) (hap : PlacedAp
   rw [hb, ← b.sites_eq_placedSites] at hu
   rw [← b.sites_eq_placedSites] at hN
   exact b.tests_starPartition_orth hap (b.leafSigns_placedSign hap) hN hu
+
+/-- **The keys of a block's sites are bounded.** -/
+theorem block_keys_bounded (hbΘ : b.placement = Θ) : ∃ N, ∀ ℓ, placedSites Θ ℓ → ℓ.key < N := by
+  rw [placedSites_eq_sites hbΘ]
+  exact b.keys_bounded
+
+/-- **The signs of `Θ₁ ++ Θ₂` agree with those of `Θ₂` on `Θ₂`'s sites**, for an apart placement. -/
+theorem placedSign_append_right {Θ₁ Θ₂ : Placement} (hap : PlacedApart (Θ₁ ++ Θ₂))
+    {ℓ : StableSite} (hℓ : placedSites Θ₂ ℓ) : placedSign (Θ₁ ++ Θ₂) ℓ = placedSign Θ₂ ℓ := by
+  rw [placedSign_append, placedSign_of_not_placedSites Θ₁ fun h => ?_, Bool.true_and]
+  obtain ⟨c, hc, h₁⟩ := h
+  obtain ⟨d, hd, h₂⟩ := hℓ
+  exact placedApart_append_across hap c hc d hd ℓ (formulaSites_below _ _ h₁)
+    (formulaSites_below _ _ h₂)
+
+/-- **And with those of `Θ₁` on `Θ₁`'s sites.** -/
+theorem placedSign_append_left {Θ₁ Θ₂ : Placement} (hap : PlacedApart (Θ₁ ++ Θ₂))
+    {ℓ : StableSite} (hℓ : placedSites Θ₁ ℓ) : placedSign (Θ₁ ++ Θ₂) ℓ = placedSign Θ₁ ℓ := by
+  rw [placedSign_append, placedSign_of_not_placedSites Θ₂ fun h => ?_, Bool.and_true]
+  obtain ⟨c, hc, h₁⟩ := hℓ
+  obtain ⟨d, hd, h₂⟩ := h
+  exact placedApart_append_across hap c hc d hd ℓ (formulaSites_below _ _ h₁)
+    (formulaSites_below _ _ h₂)
 
 end Block
 
