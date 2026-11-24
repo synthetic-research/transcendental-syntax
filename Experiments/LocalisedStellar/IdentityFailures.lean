@@ -19,15 +19,17 @@ the cut. Like the rest of the model, this is an experimental alternative in the 
   frozen at the two cut formulas it is, as an instance of `wired_cut_closure`. The execution is one
   wire (`naive_cut_execution`).
 - *The strict identity law, for one formula* (`frozen_identity_fails`,
-  `frozen_identity_fails_sites`). The axiom's vehicle is the identity of `Xᵢ^⊥`, and its frozen cut
-  with `∅`, whatever sites are frozen, has a star, so it is not `∅`, up to presentation or up to the
-  sites of plain rays.
+  `frozen_identity_fails_sites`). The axiom's vehicle is the identity of `Xᵢ^⊥`, the canonical one
+  (`axiomVehicle_eq_etaWires`, `LocalisedStellar.CanonicalIdentity`), and its frozen cut with `∅`,
+  whatever sites are frozen, has a star, so it is not `∅`, up to presentation or up to the sites of
+  plain rays.
 - *Morphisms* (`identity_law_fails_morphism`). For `A = Xⱼ` and `B = Xᵢ^⊥ ⊗ Xⱼ`, the wire from the
   leaf `Xⱼ` of `B` to `A^⊥` is a morphism `A → B` that misses the leaf `Xᵢ^⊥` (`placed_missingWire`,
-  `missingWire_isMorphism`), and the wiring of `B`, the polarised vehicle of the η-expanded axiom of
-  `⊢ B^⊥, B`, is a morphism `B → B`. Their composite has two stars, the wiring's wire at the missed
-  leaf one of them (`exists_missingWire_comp`), so it is not `PlainSiteEquivalent` to any
-  constellation with at most one star: not to the morphism, nor to any relocation of it.
+  `missingWire_isMorphism`), and the wiring of `B`, a presentation of the canonical identity of `B`
+  (`canonicalIdentity_equivalent_wiring`, `LocalisedStellar.CanonicalIdentity`), is a morphism
+  `B → B`. Their composite has two stars, the wiring's wire at the missed leaf one of them
+  (`exists_missingWire_comp`), so it is not `PlainSiteEquivalent` to any constellation with at most
+  one star: not to the morphism, nor to any relocation of it.
   ```lean
   theorem identity_law_fails_morphism
       (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)) (i j : Nat) :
@@ -63,24 +65,30 @@ and is not repeated. `identity_law_fails_morphism` has the probe's form with ano
 probe's morphism is the star `[+a(X), −y(Y)]`, with two variables, a member of `⊢ Xᵢ, Xⱼ ⊗ X_k^⊥`,
 and its identity the wires of the η-expansion (`etaWires`); here the morphism is one wire, and the
 identity is the wiring of `B`, which has those wires, each in one order or the other
-(`reoriented_links_etaExpansion`). The probe counts the components of its composite; here the
-composite is computed. Its `identity_law_fails_morphism_self` and `identity_law_fails_any_freezing`
-are not ported. The membership of the wire uses `hMGU`, through the tree of two cuts.
+(`reoriented_links_etaExpansion`), so it presents the canonical identity `etaWires B.dual b' c`
+(`canonicalIdentity_equivalent_wiring`), and the composites with the two are equivalent
+presentations (`wiredCut_congr_equivalent`, `LocalisedStellar.CutArrows`). The probe counts the
+components of its composite; here the composite is computed. Its `identity_law_fails_morphism_self`
+and `identity_law_fails_any_freezing` are not ported. The membership of the wire uses `hMGU`,
+through the tree of two cuts.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
 and no equivalence with ES2022's semantics is claimed. MLL without units.
 
-**Not here.** Identity theory: whether another constellation could be an identity, and any
-categorical structure, are left to a later package. The rules for the connectives on arbitrary
-members (`placed_tensor`, `placed_par_cons`) are another package; the membership of the wire here is
-proved for it alone. The other results that bound the model stay where they bound: the unrestricted
-cut rule (`naive_cut_fails`, `LocalisedStellar.Cut`), completeness on an unbalanced sequent
-(`negLeavesLinking_mem_sequent`, `LocalisedStellar.BalancedCompleteness`) and associativity on
-arbitrary behaviours (`par_not_assoc`, `tensor_not_assoc`, `LocalisedStellar.Associativity`).
-Statements of the research probes `Probe/WiredCut.lean` (its instances), `Probe/FrozenCut.lean` and
-`Probe/FrozenCutIdentity.lean` (the strict identity law) and `Probe/IdentityMorphismFails.lean` (its
-statement, with the example above), of branch `research/c3-v0-formula-associativity`, unchanged.
+**Not here.** The canonical identity, and the admissible morphisms, which it is among and which are
+closed under composition, are in `LocalisedStellar.CanonicalIdentity` and
+`LocalisedStellar.Admissibility`; the identity laws that hold, whether another constellation could
+be an identity, and any categorical structure are left to later layers. The rules for the
+connectives on arbitrary members (`placed_tensor`, `placed_par_cons`) are another package; the
+membership of the wire here is proved for it alone. The other results that bound the model stay
+where they bound: the unrestricted cut rule (`naive_cut_fails`, `LocalisedStellar.Cut`),
+completeness on an unbalanced sequent (`negLeavesLinking_mem_sequent`,
+`LocalisedStellar.BalancedCompleteness`) and associativity on arbitrary behaviours (`par_not_assoc`,
+`tensor_not_assoc`, `LocalisedStellar.Associativity`). Statements of the research probes
+`Probe/WiredCut.lean` (its instances), `Probe/FrozenCut.lean` and `Probe/FrozenCutIdentity.lean`
+(the strict identity law) and `Probe/IdentityMorphismFails.lean` (its statement, with the example
+above), of branch `research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -282,12 +290,13 @@ theorem exists_missingWire_comp (i j : Nat) {b' c : SequentVertex}
     (Δ := [(.tensor (.negAtom i) (.atom j), c)]) (placedApart_of_addresses hap) hX
     (placed_wiring (Γ := []) (placedApart_of_addresses hap)) hnd
 
-/-- **The identity law fails for morphisms**, with the wiring of `B` as its identity, the wires of
-the η-expanded axiom of `⊢ B^⊥, B`. For all atoms `i` and `j`, with `A = Xⱼ` and `B = Xᵢ^⊥ ⊗ Xⱼ`, at
-the roots `0` to `3`: the wire `f` from the leaf `Xⱼ` of `B` to `A^⊥ = Xⱼ^⊥` is a morphism `A → B`,
-and the composite of `f` with the identity of `B` has two stars, the wiring's wire at the leaf
-`Xᵢ^⊥` that `f` misses being one. So it is not `PlainSiteEquivalent` to any constellation with at
-most one star: not to `f`, nor to any relocation of `f`. -/
+/-- **The identity law fails for morphisms**, with the wiring of `B` as its identity, a presentation
+of the canonical identity of `B` (`canonicalIdentity_equivalent_wiring`). For all atoms `i` and `j`,
+with `A = Xⱼ` and `B = Xᵢ^⊥ ⊗ Xⱼ`, at the roots `0` to `3`: the wire `f` from the leaf `Xⱼ` of `B`
+to `A^⊥ = Xⱼ^⊥` is a morphism `A → B`, and the composite of `f` with the identity of `B` has two
+stars, the wiring's wire at the leaf `Xᵢ^⊥` that `f` misses being one. So it is not
+`PlainSiteEquivalent` to any constellation with at most one star: not to `f`, nor to any relocation
+of `f`. -/
 theorem identity_law_fails_morphism (i j : Nat) :
     ∃ (A B : Formula) (a b b' c : SequentVertex) (f idB : RawConstellation signature),
       PlacedApart [(A.dual, a), (B, b), (B.dual, b'), (B, c)] ∧

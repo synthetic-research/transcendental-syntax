@@ -90,15 +90,18 @@ not Thms 4.19, 6.7 or 6.12. No equivalence with ES2022's semantics is claimed. M
 
 **Not here.** Composites at different addresses (`LocalisedStellar.AddressIndependence`), the laws
 of composition for two-formula members (`LocalisedStellar.SemicategoryLaws`), and any canonical
-choice of the addresses. The results that bound these: the dependence of the wired cut on the
-addresses, up to presentation (`wiredCut_address_dependent`, in
-`LocalisedStellar.AddressDependence`); the failures of the identity laws and the configuration of
-`naive_cut_fails` frozen (`frozen_identity_fails`, `identity_law_fails_morphism` and
-`wired_cut_naive`, the probes' `frozen_naive_cut_mem` too, in `LocalisedStellar.IdentityFailures`);
-and the members of the empty sequent (`LocalisedStellar.EmptySequent`). The rules for the
-connectives on arbitrary members (`placed_tensor`, `placed_par_cons`) are another package.
-Statements of the research probes `Probe/WiredCut.lean` and `Probe/WiredAssoc.lean`, of branch
-`research/c3-v0-formula-associativity`, unchanged.
+choice of the addresses. The commutativity of the wired cut and its congruence up to presentation
+(`wiredCut_swap`, `wiredCut_congr_equivalent`, `LocalisedStellar.CutArrows`), and the canonical
+identity, which the wiring presents (`LocalisedStellar.CanonicalIdentity`). The results that bound
+these: the dependence of the wired cut on the addresses, up to presentation
+(`wiredCut_address_dependent`, in `LocalisedStellar.AddressDependence`); the failures of the
+identity laws and the configuration of `naive_cut_fails` frozen (`frozen_identity_fails`,
+`identity_law_fails_morphism` and `wired_cut_naive`, the probes' `frozen_naive_cut_mem` too, in
+`LocalisedStellar.IdentityFailures`); and the members of the empty sequent
+(`LocalisedStellar.EmptySequent`). The rules for the connectives on arbitrary members
+(`placed_tensor`, `placed_par_cons`) are another package. Statements of the research probes
+`Probe/WiredCut.lean` and `Probe/WiredAssoc.lean`, of branch `research/c3-v0-formula-associativity`,
+unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

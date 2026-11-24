@@ -64,6 +64,10 @@ import Experiments.LocalisedStellar.FrozenWires
 import Experiments.LocalisedStellar.IdentityFailures
 import Experiments.LocalisedStellar.AddressDependence
 import Experiments.LocalisedStellar.ContractionCounterexamples
+import Experiments.LocalisedStellar.CanonicalIdentity
+import Experiments.LocalisedStellar.CutArrows
+import Experiments.LocalisedStellar.ExternalCoverage
+import Experiments.LocalisedStellar.Admissibility
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

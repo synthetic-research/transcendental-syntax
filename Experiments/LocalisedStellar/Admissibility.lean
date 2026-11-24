@@ -1,0 +1,329 @@
+import Experiments.LocalisedStellar.CutArrows
+import Experiments.LocalisedStellar.ExternalCoverage
+
+/-!
+# The localised stellar model: admissible morphisms and arrows
+
+Admissibility at a formula, admissible morphisms and admissible arrows, in the localised stellar
+model ((V0) in #58, C3), under the library's assumption on unification (`hMGU`) wherever a composite
+appears. A composite is admissible at an entry that is not cut if and only if the operand that has
+the entry is, so the admissible morphisms and arrows are closed under the wired cut, and the
+canonical identity is admissible. Like the rest of the model, this is an experimental alternative in
+the blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction in
+the main library.
+
+**What it defines and proves.**
+- *Admissibility at a formula* (`AdmissibleAt C w Φ`): at every leaf of `C` at `w`, `Φ` has the
+  designated ray, of the members' sign, and no active ray of the other sign, the tests'. Plain rays
+  are allowed. Equivalently, the sign profile of `C` in `Φ`, its leaf routes with the signs of the
+  active rays there (`signProfile`), is the designated one (`designatedProfile`,
+  `admissibleAt_iff_signProfile`); and at each leaf site of `C`, `Φ` has active rays of the leaf's
+  sign and of no other (`admissibleAt_iff_leafSign`).
+- *At the entries that are not cut* (`admissibleAt_wiredCut_left`, `admissibleAt_wiredCut_right`):
+  the wired cut of two members is admissible at an entry of one of them if and only if that member
+  is. Every statement below on the admissibility of composites follows.
+  ```lean
+  theorem admissibleAt_wiredCut_right
+      (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+      {A : Formula} {w v : SequentVertex} {Γ Δ : Placement} {f g : RawConstellation signature}
+      (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ))) (hf : placed ((A, w) :: Γ) f)
+      (hg : placed ((A.dual, v) :: Δ) g) {c : Formula × SequentVertex} (hc : c ∈ Δ) :
+      AdmissibleAt c.1 c.2 (wiredCut hMGU A w v f g) ↔ AdmissibleAt c.1 c.2 g
+  ```
+- *Admissible morphisms* (`IsAdmissible`): morphisms `A → B` admissible at their input `A^⊥` and at
+  their output `B`. The composite of two morphisms is admissible if and only if the first is
+  admissible at its input and the second at its output, nothing being asked at the interface
+  (`isAdmissible_wiredCut_iff`, from `admissibleAt_input` and `admissibleAt_output`), so the
+  admissible morphisms are closed under composition (`IsAdmissible.comp`).
+- *Admissible arrows* (`IsAdmissibleArrow`): arrows admissible at every entry. The composite of two
+  arrows is one if and only if the two are admissible at the entries that are not cut
+  (`isAdmissibleArrow_comp_iff`).
+- *The canonical identity* (`LocalisedStellar.CanonicalIdentity`) is admissible at both its formulas
+  (`admissibleAt_etaWires_left`, `admissibleAt_etaWires_right`), so an admissible morphism `B → B`
+  (`canonicalIdentity_isAdmissible`) and an admissible arrow (`etaWires_isAdmissibleArrow`), at any
+  two apart addresses: the admissible morphisms have one at every object.
+The equalities are `↔` of propositions.
+
+**What it does not say.** Admissibility is a condition on the signs of the active rays at the
+leaves: not on their number, their payloads or their stars, and not provability. Nothing is asked at
+the cut entries. No category is claimed: the canonical identity is not an identity for all
+morphisms (`identity_law_fails_morphism`, `LocalisedStellar.IdentityFailures`), and no identity law
+is stated here. It is not the `Admissible` of the composites of the main library's
+`LocatedComposition`.
+
+**The proof** (#58 issuecomment-7134282713 and issuecomment-7135824748). The rays at the sites that
+a cut does not consume are those of the operand that holds the site, for each sign
+(`hasSiteRay_wiredCut_left`, `hasSiteRay_wiredCut_right`, `LocalisedStellar.ExternalCoverage`), with
+no further argument on the execution. The canonical identity's rays are those of its wires, one of
+the members' sign at each leaf (`hasSiteRay_etaWires`), and two leaves below apart addresses are
+distinct (`address_ne_of_apart`, `route_eq_of_address`).
+
+**Its contract here** (stated in full in `LocalisedStellar.Core`): that of
+`LocalisedStellar.ExternalCoverage`, through its theorems on the wired cut and the canonical
+identity.
+
+**Changes from the research proofs.** The probe proves `admissibleAt_output` and
+`admissibleAt_input` through the sign profiles of a composite (its `signProfile_output` and
+`signProfile_input`); here they are the cases of `admissibleAt_wiredCut_right` and
+`admissibleAt_wiredCut_left` at one entry, so that the admissibility of composites is stated once,
+and the profiles of composites are not ported here. Otherwise the statements are the probes', with
+`hMGU` first in those on morphisms (`admissibleAt_output`, `admissibleAt_input`,
+`isAdmissible_wiredCut_iff`, `IsAdmissible.comp`).
+
+**Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
+the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
+and no equivalence with ES2022's semantics is claimed. MLL without units.
+
+**Not here.** That admissibility respects relocations and the equality up to the sites of plain
+rays, that the canonical identity is a unit for the morphisms admissible at the interface and only
+for them, and the category of the admissible morphisms are not ported here.
+`isAdmissible_iff_placedSign` stays on the research branch. Statements of the research probes
+`Probe/AdmissibleMorphisms.lean`, `Probe/AdmissibleFixedPoints.lean` (the canonical identity) and
+`Probe/PolycategoryArrows.lean` (admissible arrows), of branch
+`research/c3-v0-formula-associativity`, unchanged.
+-/
+
+namespace TranscendentalSyntax.MLL.LocalisedStellar
+
+open SourceStellar
+
+/-! ## Admissibility at a formula -/
+
+section At
+
+variable {C : Formula} {w : SequentVertex} {Φ : RawConstellation signature}
+
+/-- **The sign profile** of the formula `C` at `w` in `Φ`: the leaf routes of `C`, each with the
+signs of the active rays of `Φ` at the leaf. A relation between routes of `C` and signs, so
+independent of the address. -/
+def signProfile (C : Formula) (w : SequentVertex) (Φ : RawConstellation signature) :
+    List Branch → Bool → Prop :=
+  fun π s => π ∈ C.leafRoutes ∧ HasSiteRay Φ s (.address (w.1, w.2 ++ π))
+
+/-- **The designated profile** of `C`: at each leaf, the members' sign, and it only. -/
+def designatedProfile (C : Formula) : List Branch → Bool → Prop :=
+  fun π s => π ∈ C.leafRoutes ∧ s = !isNegativeRoute C π
+
+/-- **`Φ` is admissible at the formula `C` at `w`**: it has the designated ray, of the members'
+sign, at every leaf of `C`, and no active ray of the other sign, the tests', at any. Plain rays are
+allowed, and nothing is said about the number of rays. -/
+structure AdmissibleAt (C : Formula) (w : SequentVertex) (Φ : RawConstellation signature) :
+    Prop where
+  /-- Every leaf has its designated ray. -/
+  complete : ∀ π ∈ C.leafRoutes, leafCoverage C w Φ π
+  /-- No leaf has an active ray of the tests' sign. -/
+  rightSigns : ∀ π ∈ C.leafRoutes, ¬ HasSiteRay Φ (isNegativeRoute C π) (.address (w.1, w.2 ++ π))
+
+/-- **Admissible means that the sign profile is the designated one.** -/
+theorem admissibleAt_iff_signProfile :
+    AdmissibleAt C w Φ ↔ signProfile C w Φ = designatedProfile C := by
+  constructor
+  · intro h
+    refine funext fun π => funext fun s => propext (and_congr_right fun hπ => ⟨fun hs => ?_, ?_⟩)
+    · exact Bool.eq_not.mpr fun e => h.rightSigns π hπ (e ▸ hs)
+    · rintro rfl
+      exact (h.complete π hπ).2
+  · intro h
+    have key : ∀ π s, signProfile C w Φ π s ↔ designatedProfile C π s := fun π s => by rw [h]
+    exact ⟨fun π hπ => (key π _).mpr ⟨hπ, rfl⟩,
+      fun π hπ hs => Bool.eq_not.mp ((key π _).mp ⟨hπ, hs⟩).2 rfl⟩
+
+/-- **In terms of the sites**: at each leaf site of `C`, `Φ` has active rays of the leaf's sign, and
+of no other. -/
+theorem admissibleAt_iff_leafSign :
+    AdmissibleAt C w Φ ↔
+      ∀ ℓ, formulaSites C w ℓ → ∀ s, (HasSiteRay Φ s ℓ ↔ s = leafSign C w ℓ) := by
+  rw [admissibleAt_iff_signProfile]
+  constructor
+  · intro h ℓ hℓ s
+    obtain ⟨π, hπ, rfl⟩ := (formulaSites_iff_route C w).mp hℓ
+    rw [leafSign_route C w hπ]
+    have key : signProfile C w Φ π s ↔ designatedProfile C π s := by rw [h]
+    exact ⟨fun hs => (key.mp ⟨hπ, hs⟩).2, fun hs => (key.mpr ⟨hπ, hs⟩).2⟩
+  · intro h
+    refine funext fun π => funext fun s => propext (and_congr_right fun hπ => ?_)
+    rw [h _ (formulaSites_of_route C w hπ) s, leafSign_route C w hπ]
+
+end At
+
+/-! ## Admissibility of a composite, at the entries that are not cut -/
+
+section Composite
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  {A : Formula} {w v : SequentVertex} {Γ Δ : Placement} {f g : RawConstellation signature}
+
+/-- **At an entry of `f` that is not cut**, the composite is admissible exactly when `f` is. -/
+theorem admissibleAt_wiredCut_left (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+    (hf : placed ((A, w) :: Γ) f) (hg : placed ((A.dual, v) :: Δ) g)
+    {c : Formula × SequentVertex} (hc : c ∈ Γ) :
+    AdmissibleAt c.1 c.2 (wiredCut hMGU A w v f g) ↔ AdmissibleAt c.1 c.2 f := by
+  have key : ∀ ℓ, formulaSites c.1 c.2 ℓ → ∀ s,
+      HasSiteRay (wiredCut hMGU A w v f g) s ℓ ↔ HasSiteRay f s ℓ := fun ℓ hℓ s =>
+    hasSiteRay_wiredCut_left hMGU hap hf hg ⟨c, hc, hℓ⟩
+  rw [admissibleAt_iff_leafSign, admissibleAt_iff_leafSign]
+  exact ⟨fun h ℓ hℓ s => (key ℓ hℓ s).symm.trans (h ℓ hℓ s),
+    fun h ℓ hℓ s => (key ℓ hℓ s).trans (h ℓ hℓ s)⟩
+
+/-- **At an entry of `g` that is not cut**, the composite is admissible exactly when `g` is. -/
+theorem admissibleAt_wiredCut_right (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+    (hf : placed ((A, w) :: Γ) f) (hg : placed ((A.dual, v) :: Δ) g)
+    {c : Formula × SequentVertex} (hc : c ∈ Δ) :
+    AdmissibleAt c.1 c.2 (wiredCut hMGU A w v f g) ↔ AdmissibleAt c.1 c.2 g := by
+  have key : ∀ ℓ, formulaSites c.1 c.2 ℓ → ∀ s,
+      HasSiteRay (wiredCut hMGU A w v f g) s ℓ ↔ HasSiteRay g s ℓ := fun ℓ hℓ s =>
+    hasSiteRay_wiredCut_right hMGU hap hf hg ⟨c, hc, hℓ⟩
+  rw [admissibleAt_iff_leafSign, admissibleAt_iff_leafSign]
+  exact ⟨fun h ℓ hℓ s => (key ℓ hℓ s).symm.trans (h ℓ hℓ s),
+    fun h ℓ hℓ s => (key ℓ hℓ s).trans (h ℓ hℓ s)⟩
+
+end Composite
+
+/-! ## The canonical identity is admissible at both ends -/
+
+section Canonical
+
+variable {C : Formula} {v v' : SequentVertex}
+
+/-- **Two routes below apart addresses are not at one address.** -/
+theorem address_ne_of_apart (hap : Apart (Below v) (Below v')) (π π' : List Branch) :
+    StableSite.address (v.1, v.2 ++ π) ≠ .address (v'.1, v'.2 ++ π') :=
+  fun e => hap _ ⟨π, rfl⟩ ⟨π', e⟩
+
+/-- **Below one address, the address determines the route.** -/
+theorem route_eq_of_address {π π' : List Branch}
+    (e : StableSite.address (v.1, v.2 ++ π) = .address (v.1, v.2 ++ π')) : π = π' :=
+  List.append_cancel_left (congrArg Prod.snd (StableSite.address.inj e))
+
+/-- **The canonical identity of `⊢ C, C^⊥` is admissible at `C`.** -/
+theorem admissibleAt_etaWires_left (hap : Apart (Below v) (Below v')) :
+    AdmissibleAt C v (etaWires C v v') where
+  complete _ hπ := leafCoverage_etaWires_left hπ
+  rightSigns π hπ h := by
+    obtain ⟨π', -, ⟨hs, e⟩ | ⟨-, e⟩⟩ := hasSiteRay_etaWires.mp h
+    · rw [← route_eq_of_address e] at hs
+      exact Bool.eq_not.mp hs rfl
+    · exact address_ne_of_apart hap _ _ e
+
+/-- **And at `C^⊥`.** -/
+theorem admissibleAt_etaWires_right (hap : Apart (Below v) (Below v')) :
+    AdmissibleAt C.dual v' (etaWires C v v') where
+  complete _ hπ := leafCoverage_etaWires_right hπ
+  rightSigns π hπ h := by
+    have hπ' : π ∈ C.leafRoutes := by rwa [Formula.leafRoutes_dual] at hπ
+    rw [isNegativeRoute_dual C hπ'] at h
+    obtain ⟨π', -, ⟨-, e⟩ | ⟨hs, e⟩⟩ := hasSiteRay_etaWires.mp h
+    · exact address_ne_of_apart hap _ _ e.symm
+    · rw [← route_eq_of_address e] at hs
+      exact Bool.eq_not.mp hs.symm rfl
+
+end Canonical
+
+/-! ## Admissible morphisms -/
+
+section Morphisms
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  {A B C : Formula} {a b b' c : SequentVertex} {f g : RawConstellation signature}
+
+/-- **An admissible morphism** `A → B`: a morphism that is admissible at its input `A^⊥` and at its
+output `B`. -/
+structure IsAdmissible (A B : Formula) (a b : SequentVertex)
+    (f : RawConstellation signature) : Prop where
+  morphism : IsMorphism A B a b f
+  input : AdmissibleAt A.dual a f
+  output : AdmissibleAt B b f
+
+/-- **The composite is admissible at its output exactly when the second morphism is**: the case of
+`admissibleAt_wiredCut_right` at the entry `C`. -/
+theorem admissibleAt_output (hap : PlacedApart [(A.dual, a), (B, b), (B.dual, b'), (C, c)])
+    (hf : IsMorphism A B a b f) (hg : IsMorphism B C b' c g) :
+    AdmissibleAt C c (wiredCut hMGU B b b' f g) ↔ AdmissibleAt C c g :=
+  admissibleAt_wiredCut_right hMGU (Γ := [(A.dual, a)]) (Δ := [(C, c)])
+    (placedApart_of_addresses hap) (placed_perm (List.Perm.swap _ _ _) hf.mem) hg.mem
+    (c := (C, c)) (List.mem_singleton.mpr rfl)
+
+/-- **And at its input exactly when the first is**: the case of `admissibleAt_wiredCut_left` at the
+entry `A^⊥`. -/
+theorem admissibleAt_input (hap : PlacedApart [(A.dual, a), (B, b), (B.dual, b'), (C, c)])
+    (hf : IsMorphism A B a b f) (hg : IsMorphism B C b' c g) :
+    AdmissibleAt A.dual a (wiredCut hMGU B b b' f g) ↔ AdmissibleAt A.dual a f :=
+  admissibleAt_wiredCut_left hMGU (Γ := [(A.dual, a)]) (Δ := [(C, c)])
+    (placedApart_of_addresses hap) (placed_perm (List.Perm.swap _ _ _) hf.mem) hg.mem
+    (c := (A.dual, a)) (List.mem_singleton.mpr rfl)
+
+/-- **The composite of two morphisms is admissible exactly when the first is admissible at its
+input and the second at its output.** Nothing is needed at the interface `B`. -/
+theorem isAdmissible_wiredCut_iff (hap : PlacedApart [(A.dual, a), (B, b), (B.dual, b'), (C, c)])
+    (hf : IsMorphism A B a b f) (hg : IsMorphism B C b' c g) :
+    IsAdmissible A C a c (wiredCut hMGU B b b' f g) ↔
+      AdmissibleAt A.dual a f ∧ AdmissibleAt C c g :=
+  ⟨fun h => ⟨(admissibleAt_input hMGU hap hf hg).mp h.input,
+      (admissibleAt_output hMGU hap hf hg).mp h.output⟩,
+    fun h => ⟨comp_closure hMGU hap hf hg, (admissibleAt_input hMGU hap hf hg).mpr h.1,
+      (admissibleAt_output hMGU hap hf hg).mpr h.2⟩⟩
+
+/-- **The admissible morphisms are closed under composition.** -/
+theorem IsAdmissible.comp (hap : PlacedApart [(A.dual, a), (B, b), (B.dual, b'), (C, c)])
+    (hf : IsAdmissible A B a b f) (hg : IsAdmissible B C b' c g) :
+    IsAdmissible A C a c (wiredCut hMGU B b b' f g) :=
+  (isAdmissible_wiredCut_iff hMGU hap hf.morphism hg.morphism).mpr ⟨hf.input, hg.output⟩
+
+/-- **The canonical identity of `B` is an admissible morphism `B → B`**, at any two apart
+addresses. -/
+theorem canonicalIdentity_isAdmissible (B : Formula) {b' c : SequentVertex}
+    (hap : Apart (Below b') (Below c)) : IsAdmissible B B b' c (etaWires B.dual b' c) where
+  morphism := canonicalIdentity_isMorphism B hap
+  input := admissibleAt_etaWires_left hap
+  output := by
+    have h := admissibleAt_etaWires_right (C := B.dual) hap
+    rwa [Formula.dual_dual] at h
+
+end Morphisms
+
+/-! ## Admissible arrows -/
+
+section Arrows
+
+/-- **An admissible arrow**: an arrow that is admissible at each of its entries. -/
+structure IsAdmissibleArrow (Θ : Placement) (Φ : RawConstellation signature) : Prop where
+  arrow : IsArrow Θ Φ
+  admissible : ∀ c ∈ Θ, AdmissibleAt c.1 c.2 Φ
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  {A : Formula} {w v x y : SequentVertex} {Γ Δ : Placement} {f g : RawConstellation signature}
+
+/-- **The composite is an admissible arrow exactly when the two arrows are admissible at the entries
+that are not cut.** Nothing is asked of the cut entries. -/
+theorem isAdmissibleArrow_comp_iff (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+    (hf : IsArrow ((A, w) :: Γ) f) (hg : IsArrow ((A.dual, v) :: Δ) g) :
+    IsAdmissibleArrow (Γ ++ Δ) (wiredCut hMGU A w v f g) ↔
+      (∀ c ∈ Γ, AdmissibleAt c.1 c.2 f) ∧ ∀ c ∈ Δ, AdmissibleAt c.1 c.2 g := by
+  constructor
+  · intro h
+    exact ⟨fun c hc => (admissibleAt_wiredCut_left hMGU hap hf.mem hg.mem hc).mp
+        (h.admissible c (List.mem_append_left _ hc)),
+      fun c hc => (admissibleAt_wiredCut_right hMGU hap hf.mem hg.mem hc).mp
+        (h.admissible c (List.mem_append_right _ hc))⟩
+  · rintro ⟨h₁, h₂⟩
+    refine ⟨hf.comp hMGU hap hg, fun c hc => ?_⟩
+    rcases List.mem_append.mp hc with hc | hc
+    · exact (admissibleAt_wiredCut_left hMGU hap hf.mem hg.mem hc).mpr (h₁ c hc)
+    · exact (admissibleAt_wiredCut_right hMGU hap hf.mem hg.mem hc).mpr (h₂ c hc)
+
+/-- **The canonical identity is an admissible arrow** over `(A^⊥, x), (A, y)`, for apart
+addresses. -/
+theorem etaWires_isAdmissibleArrow (A : Formula) (hap : Apart (Below x) (Below y)) :
+    IsAdmissibleArrow [(A.dual, x), (A, y)] (etaWires A.dual x y) := by
+  refine ⟨⟨placedApart_pair hap, ?_⟩, fun c hc => ?_⟩
+  · have h := placed_etaWires A.dual hap
+    rwa [Formula.dual_dual] at h
+  · rcases List.mem_cons.mp hc with rfl | hc
+    · exact admissibleAt_etaWires_left hap
+    · rw [List.mem_singleton.mp hc]
+      have h := admissibleAt_etaWires_right (C := A.dual) hap
+      rwa [Formula.dual_dual] at h
+
+end Arrows
+
+end TranscendentalSyntax.MLL.LocalisedStellar

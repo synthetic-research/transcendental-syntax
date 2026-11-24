@@ -60,10 +60,14 @@ sequent, `LocalisedStellar.FrozenWires` what the equivalences keep and the froze
 wires, `LocalisedStellar.IdentityFailures`, `LocalisedStellar.AddressDependence` and
 `LocalisedStellar.ContractionCounterexamples` the boundary of these: the identity laws that fail,
 the dependence on the addresses up to presentation, and the hypotheses of the contraction theorems
-that cannot be dropped, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`,
-`LocalisedStellar.SoundnessExamples`, `LocalisedStellar.CompletenessExamples`,
-`LocalisedStellar.BalancedCompletenessExamples`, `LocalisedStellar.AssociativityExamples`,
-`LocalisedStellar.CutExamples` and `LocalisedStellar.SourceUniverseExamples` exercise them.
+that cannot be dropped, `LocalisedStellar.CanonicalIdentity` the canonical identity,
+`LocalisedStellar.CutArrows` arrows and the commutativity of the cut,
+`LocalisedStellar.ExternalCoverage` the rays that a cut keeps and the coverage of a composite,
+`LocalisedStellar.Admissibility` the admissible morphisms and arrows, closed under composition, and
+`LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
+`LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
+`LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
+`LocalisedStellar.SourceUniverseExamples` exercise them.
 
 **An experimental alternative.** The model is an experimental alternative in the blueprint's
 sense (role X): it introduces semantics that the sources do not define, under the hypotheses
@@ -139,7 +143,10 @@ composites and their independence of the addresses, which are in
 `LocalisedStellar.PlainSiteEquivalence` and `LocalisedStellar.AddressIndependence`; the boundary of
 the frozen cut and its composition, which is in `LocalisedStellar.EmptySequent`,
 `LocalisedStellar.IdentityFailures`, `LocalisedStellar.AddressDependence` and
-`LocalisedStellar.ContractionCounterexamples`; completeness on balanced sequents and the unbalanced
+`LocalisedStellar.ContractionCounterexamples`; the canonical identity, the commutativity of the cut,
+external coverage and admissibility, which are in `LocalisedStellar.CanonicalIdentity`,
+`LocalisedStellar.CutArrows`, `LocalisedStellar.ExternalCoverage` and
+`LocalisedStellar.Admissibility`; completeness on balanced sequents and the unbalanced
 completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexamples of
 associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
 on formulas, which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the
