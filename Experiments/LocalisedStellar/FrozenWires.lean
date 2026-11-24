@@ -70,7 +70,8 @@ the library's ray-injective execution, #292's linear base and stable sites. Not 
 and no equivalence with ES2022's semantics is claimed.
 
 **Not here.** What these observations show: `LocalisedStellar.IdentityFailures`,
-`LocalisedStellar.AddressDependence` and `LocalisedStellar.ContractionCounterexamples`. Statements
+`LocalisedStellar.AddressDependence` and `LocalisedStellar.ContractionCounterexamples`; the rays
+that a cut keeps, by sign and site, are in `LocalisedStellar.ExternalCoverage`. Statements
 of the research probes `Probe/FrozenCutRelocation.lean` (its rays of equivalent presentations and
 its wires), `Probe/ExternalCoverage.lean` (its `HasSiteRay`) and `Probe/IdentityMorphismFails.lean`
 (its `TwoStars`), of branch `research/c3-v0-formula-associativity`, unchanged.
