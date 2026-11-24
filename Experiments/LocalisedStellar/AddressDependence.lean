@@ -35,10 +35,12 @@ established reconstruction in the main library.
           (wiredCut hMGU (.negAtom i) w' v' (emptyConstellation signature) (wire v' u))
   ```
 - *Morphisms* (`comp_address_dependent`). The morphism `Xⱼ → Xᵢ^⊥ ⊗ Xⱼ` that misses a leaf, composed
-  with the identity of `B = Xᵢ^⊥ ⊗ Xⱼ`, at the roots, with `B` at `1` and `B^⊥` at `2`, and with `B`
-  at `4` and `B^⊥` at `5`: each composite keeps the wiring's ray at the missed leaf, frozen into a
-  plain ray with the symbol of that leaf, at `1` in the one and at `4` in the other. They are equal
-  as morphisms (`comp_independent_of_addresses`), and not equivalent presentations.
+  with the wiring of `B = Xᵢ^⊥ ⊗ Xⱼ`, which presents its canonical identity
+  (`canonicalIdentity_equivalent_wiring`, `LocalisedStellar.CanonicalIdentity`), at the roots, with
+  `B` at `1` and `B^⊥` at `2`, and with `B` at `4` and `B^⊥` at `5`: each composite keeps the
+  wiring's ray at the missed leaf, frozen into a plain ray with the symbol of that leaf, at `1` in
+  the one and at `4` in the other. They are equal as morphisms (`comp_independent_of_addresses`),
+  and not equivalent presentations.
 
 **The proof** (#58 issuecomment-7130762144). A plain site ray keeps its symbol under a renaming, so
 under presentation equivalence (`HasPlainSiteRay.of_equivalent`, `LocalisedStellar.FrozenWires`).

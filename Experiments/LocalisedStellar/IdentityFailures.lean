@@ -156,8 +156,8 @@ theorem naive_cut_execution (i : Nat) :
   exact ⟨a.trans b⟩
 
 /-- **The strict identity law fails for the frozen cut, up to the sites of plain rays**, whatever
-sites are frozen: the right premise of `naive_cut_fails` is the identity of `Xᵢ^⊥`, its frozen cut
-with `∅` has a star, and `∅` has none. -/
+sites are frozen: the right premise of `naive_cut_fails` is the canonical identity of `Xᵢ^⊥`
+(`axiomVehicle_eq_etaWires`), its frozen cut with `∅` has a star, and `∅` has none. -/
 theorem frozen_identity_fails_sites (L₁ : StableSite → Prop) (i : Nat) :
     ¬ PlainSiteEquivalent (freeze L₁ (rayInjectiveExecutionRaw hMGU
         (compose (emptyConstellation signature) (oneCutWiring (.negAtom i) 1 2)
@@ -264,9 +264,9 @@ theorem missingWire_isMorphism (i j : Nat)
     IsMorphism (.atom j) (.tensor (.negAtom i) (.atom j)) a b (wire (child b .right) a) :=
   ⟨hab, placed_missingWire hMGU i j (hab.head _ List.mem_cons_self)⟩
 
-/-- **Its composite with the wiring of `B = Xᵢ^⊥ ⊗ Xⱼ`**, which is the identity of `B` (the wires of
-its η-expanded axiom), is a list of wires frozen at the interface, whose signed sites are the free
-ends of the three lists. -/
+/-- **Its composite with the wiring of `B = Xᵢ^⊥ ⊗ Xⱼ`**, which presents the canonical identity of
+`B` (`canonicalIdentity_equivalent_wiring`), is a list of wires frozen at the interface, whose
+signed sites are the free ends of the three lists. -/
 theorem exists_missingWire_comp (i j : Nat) {b' c : SequentVertex}
     (hap : PlacedApart [(.negAtom j, a), (.tensor (.negAtom i) (.atom j), b),
       ((Formula.tensor (.negAtom i) (.atom j)).dual, b'), (.tensor (.negAtom i) (.atom j), c)])
