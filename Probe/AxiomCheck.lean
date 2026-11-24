@@ -21,6 +21,7 @@ import Probe.ConnectivityLift
 import Probe.BlockFactsBridge
 import Probe.BlockAssociativity
 import Probe.CutAcyclic
+import Probe.CutOneClass
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -275,3 +276,11 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms cut_comp_orth
 #print axioms cut_forest_right
 #print axioms cut_dependencyAcyclic
+
+/-! ## The frozen cut: the cut union is a one-class tree, (FC2, FC3) -/
+
+#print axioms oneClassTree_left
+#print axioms cut_frozen_test
+#print axioms cut_test_dual
+#print axioms cut_contracted_oneClassTree
+#print axioms cut_oneClassTree
