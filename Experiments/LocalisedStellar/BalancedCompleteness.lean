@@ -530,7 +530,8 @@ abbrev leftNegLeaf : SequentVertex := (0, [.left])
 /-- **Its right leaf** `v = (0, r)`. -/
 abbrev rightNegLeaf : SequentVertex := (0, [.right])
 
-/-- **Its only linking, the pair `(u, v)`**, which joins its two negative leaves. -/
+/-- **The linking `[(u, v)]`**, which joins its two negative leaves. Up to orientation it is the
+only linking of `⊢ X₀^⊥ ⊗ X₀^⊥`; its other orientation, `[(v, u)]`, is not checked here. -/
 abbrev negLeavesLinking : Links := [(leftNegLeaf, rightNegLeaf)]
 
 /-- **It is a linking of `⊢ X₀^⊥ ⊗ X₀^⊥`.** -/
@@ -626,9 +627,9 @@ theorem orthogonal_negLeavesLinking {T : RawConstellation signature}
     (.inl ⟨_, _, _, .inl rfl, plainTerm_X, rfl⟩)
   exact h.of_equiv (addRay_oneRay_rightNegLeaf_equiv.disjointUnion (.refl T)) fun _ h => h
 
-/-- **The counterexample.** The polarised vehicle `[+u(X), −v(X)]` of the only linking of
-`⊢ X₀^⊥ ⊗ X₀^⊥` lies in `⟦⊢ X₀^⊥ ⊗ X₀^⊥⟧ᵒ`, though the linking does not join dual atoms and its
-structure is not `CorrectMLL`. -/
+/-- **The counterexample.** The polarised vehicle `[+u(X), −v(X)]` of the linking `[(u, v)]`, up
+to orientation the only linking of `⊢ X₀^⊥ ⊗ X₀^⊥`, lies in `⟦⊢ X₀^⊥ ⊗ X₀^⊥⟧ᵒ`, though the linking
+does not join dual atoms and its structure is not `CorrectMLL`. -/
 theorem negLeavesLinking_mem_sequent :
     sequent [negAtomTensor] (oneLinkingVehicle negLeavesLinking) := by
   have hsites : ∀ ℓ, formulaSites negAtomTensor (0, []) ℓ →

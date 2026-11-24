@@ -135,12 +135,12 @@ is claimed.
   (`LocalisedStellarExamples.empty_mem_sequent_negAtom`), so membership alone is not provability.
   The theorems here are about the polarised vehicles of linkings, and the constellations that
   present them.
-- *Polarised linkings only.* `PolarityOriented` is a hypothesis here. Without it the polarity is
-  not recovered: on the unbalanced `⊢ X₀^⊥ ⊗ X₀^⊥` the polarised vehicle of its only linking is a
-  member, though the linking joins no dual atoms and its structure is not `CorrectMLL`. On a
-  balanced sequent a count recovers the polarity from the tests, so that completeness needs no
-  polarity hypothesis there. Both are in `LocalisedStellar.BalancedCompleteness`
-  (`negLeavesLinking_mem_sequent`, `completeness_balanced`).
+- *Polarised linkings only.* `PolarityOriented` is a hypothesis here. Without it the polarity is not
+  recovered: on the unbalanced `⊢ X₀^⊥ ⊗ X₀^⊥` the polarised vehicle of the linking of its two
+  leaves, in one of its two orientations, is a member, though the linking joins no dual atoms and
+  its structure is not `CorrectMLL`. On a balanced sequent a count recovers the polarity from the
+  tests, so that completeness needs no polarity hypothesis there. Both are in
+  `LocalisedStellar.BalancedCompleteness` (`negLeavesLinking_mem_sequent`, `completeness_balanced`).
 - The equivalence asks `Γ ≠ []`, as soundness does (`vehicle_mem_sequent`); `completeness` does
   not.
 - The probe's mixed pairs, joining a positive and a negative leaf in either order (`Mixed`,
