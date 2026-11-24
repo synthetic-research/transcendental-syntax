@@ -46,6 +46,7 @@ import Probe.CanonicalRetraction
 import Probe.RetractionKernel
 import Probe.MorphismDuality
 import Probe.AdmissibleCuts
+import Probe.CutDerivations
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -706,3 +707,26 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms comp_of_admissible_output
 #print axioms comp_of_admissible_input
 #print axioms admissible_comp_cuts
+
+/-! ## The interpretation of derivations with cut (E1) -/
+
+open TranscendentalSyntax.MLL.ProbeDerivations
+
+#print axioms admissibleAt_par_iff
+#print axioms admissibleAt_tensor_iff
+#print axioms admissibleAt_congr
+#print axioms no_siteRay_of_apart
+#print axioms admissibleAt_union_left
+#print axioms admissibleAt_union_right
+#print axioms placedApart_fresh
+#print axioms placedApart_split
+#print axioms admissibleAt_wiredCut_left
+#print axioms admissibleAt_wiredCut_right
+#print axioms CutDerivation.interp_sound
+#print axioms moves_map_fst
+#print axioms moves_take
+#print axioms moves_drop
+#print axioms moves_swapAt
+#print axioms wiredCut_relocate_placed
+#print axioms CutDerivation.interp_moves
+#print axioms CutDerivation.interp_cut_independent
