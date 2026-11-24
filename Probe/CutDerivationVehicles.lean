@@ -44,9 +44,9 @@ cut (`interp_equivalent_ofDerivation`), and E1's two equalities hold up to prese
 of the premises' cut-free forms, up to `LinkEquiv`; a derivation's links have their leaf of `Xᵢ`
 first, so it is `L` oriented, up to order (the library's `perm_orient`). No cut elimination on
 derivations is defined here, and a cut-free form is not stated to be a normal form of one. What is
-missing for that, on the library's side: a proof structure with cuts for a derivation with cut, and
-the statement that the normal form of its cut elimination (`CutStep`) has the composed linking as
-its axioms, which the library lists as not proved (`LocatedCutElimination`).
+missing for that: a proof structure with cuts for a derivation with cut, and the statement that the
+normal form of its cut elimination (the library's `CutStep`) has the composed linking as its axioms,
+which the library lists as not proved (`LocatedCutElimination`).
 
 **When two interpretations are equal** (E4, `CutDerivation.interp_same_iff`). Let `d` and `d'` be
 derivations with cut of one sequent, with cut-free forms `d₀` and `d₀'`. At every apart placement,
