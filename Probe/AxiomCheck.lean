@@ -47,6 +47,7 @@ import Probe.RetractionKernel
 import Probe.MorphismDuality
 import Probe.AdmissibleCuts
 import Probe.CutDerivations
+import Probe.CutDerivationVehicles
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -730,3 +731,12 @@ open TranscendentalSyntax.MLL.ProbeDerivations
 #print axioms wiredCut_relocate_placed
 #print axioms CutDerivation.interp_moves
 #print axioms CutDerivation.interp_cut_independent
+
+/-! ## The interpretations of derivations with cut are vehicles (E2) -/
+
+#print axioms CutDerivation.toDerivation_mixFree
+#print axioms CutDerivation.ofDerivation_cutFree
+#print axioms CutDerivation.toDerivation_ofDerivation
+#print axioms CutDerivation.ofDerivation_toDerivation
+#print axioms oneLinkingVehicle_nil
+#print axioms CutDerivation.interp_of_cutFree
