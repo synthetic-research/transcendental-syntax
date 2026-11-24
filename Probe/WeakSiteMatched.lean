@@ -14,9 +14,9 @@ apart here.
 - `WeakSiteMatched A B sA sB N`: the fields `uniqueA`, `uniqueB`, `links`, `keyA` and `keyB` of
   `SiteMatched`, without `dual`; a site-matched union is weakly site-matched
   (`weakSiteMatched_of_siteMatched`).
-- `WeakSiteMatched.dependencyAcyclic`: if `G(P_A, P_B)` is a forest, `A ⊎ B` is acyclic. The proof is
-  the library's `SiteMatched.dependencyAcyclic`, copied: the links of `A ⊎ B` are relabelled into the
-  incidence constellation of the partitions (`SitePartition.acyclic_map`).
+- `WeakSiteMatched.dependencyAcyclic`: if `G(P_A, P_B)` is a forest, `A ⊎ B` is acyclic. The
+  proof is the library's `SiteMatched.dependencyAcyclic`, copied: the links of `A ⊎ B` are
+  relabelled into the incidence constellation of the partitions (`SitePartition.acyclic_map`).
 - `designated_links`: the links of `A ⊎ B` have the site-matched shape when `A` is a test side for
   the signs `!σ`, `B` one for `σ`, and a ray of `B` of sign `σ ℓ` never meets a ray of `A` of sign
   `!σ ℓ` at one site. Inert rays of either side (of `A` of sign `!σ ℓ`, of `B` of sign `σ ℓ`) are
