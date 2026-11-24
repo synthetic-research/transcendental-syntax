@@ -2,6 +2,7 @@ import Probe.EmptyStar
 import Probe.SequentTestSide
 import Probe.SequentNoNegativeRay
 import Probe.SequentLiteral
+import Probe.SequentRightSignPairs
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -48,3 +49,11 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms sequent_unifiable_of_isVertex
 #print axioms sequent_unifiable_index_atom
 #print axioms sequent_unifiable_index_negAtom
+
+/-! ## Stage 4: (A4), right-sign pairs unify, for every sequent member -/
+
+#print axioms eq_address_of_literalAt
+#print axioms exists_tests_of_placedTests_rayRef
+#print axioms placed_unifiable_index_negAtom
+#print axioms placed_unifiable_rightSign_pair
+#print axioms sequent_unifiable_rightSign_pair
