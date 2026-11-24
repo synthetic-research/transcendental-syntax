@@ -82,6 +82,8 @@ import Experiments.LocalisedStellar.CyclicOperadLaws
 import Experiments.LocalisedStellar.ArrowLaws
 import Experiments.LocalisedStellar.ArrowOperad
 import Experiments.LocalisedStellar.ArrowTensor
+import Experiments.LocalisedStellar.StarPolycategoryLaws
+import Experiments.LocalisedStellar.ArrowStarPolycategory
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

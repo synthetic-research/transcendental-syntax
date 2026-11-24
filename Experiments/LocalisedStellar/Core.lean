@@ -75,7 +75,9 @@ rule, `LocalisedStellar.TensorRule` the tensor rule, `LocalisedStellar.EtaExpand
 unions, `LocalisedStellar.CyclicOperadLaws` the records of the laws of a coloured cyclic operad,
 `LocalisedStellar.ArrowLaws` the laws of the cut for arrows in contexts,
 `LocalisedStellar.ArrowOperad` the arrows as a coloured cyclic operad,
-`LocalisedStellar.ArrowTensor` the tensor and the cotensor of arrows, and
+`LocalisedStellar.ArrowTensor` the tensor and the cotensor of arrows,
+`LocalisedStellar.StarPolycategoryLaws` the records of Shulman's Definition 7.2 for right-sided
+sequents, `LocalisedStellar.ArrowStarPolycategory` the arrows as Shulman's `∗`-polycategory, and
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -167,6 +169,9 @@ their records of laws in `LocalisedStellar.LawRecords`; the multiplicative rules
 `LocalisedStellar.TensorParStep`; the arrows as a coloured cyclic operad, with the tensor and the
 cotensor, which are in `LocalisedStellar.ArrowLaws`, `LocalisedStellar.ArrowOperad` and
 `LocalisedStellar.ArrowTensor`, with their records of laws in `LocalisedStellar.CyclicOperadLaws`;
+the arrows as Shulman's `∗`-polycategory, for right-sided sequents, which are in
+`LocalisedStellar.ArrowStarPolycategory`, with their records in
+`LocalisedStellar.StarPolycategoryLaws`;
 completeness on balanced sequents and the unbalanced completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of associativity on arbitrary
 behaviours, which are in `LocalisedStellar.Associativity`, and its proof on formulas, which is in

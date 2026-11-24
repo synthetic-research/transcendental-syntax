@@ -17,6 +17,9 @@ addresses apart:
 - *(A2), parallel associativity* (`comp_parallel`), up to presentation: `f` cut with `g` along `A`
   and with `h` along `B`, in either order; from (A1) and (CO) (`comp_comm`), as in Lemma 1 of Curien
   and Obradović.
+- *Two arrows cut into a third* (`comp_parallel_out`), up to the sites of plain rays: `f` cut with
+  `h` along `A`, and `g` with `h` along `B`, in either order; from (A1) and (CO). It is the model's
+  form of Shulman's (2.5) (`LocalisedStellar.ArrowStarPolycategory`).
 - *(EQ), equivariance* (`comp_equivariant`), up to the sites of plain rays: for relocations of `f`
   and of `g` that may differ, and one of the composite that moves the entries that are not cut as
   they do, the cut of the relocated arrows is the relocated cut.
@@ -52,10 +55,11 @@ not a proof of the result that Eng and Seiller state and omit (a ∗-autonomous 
 and vehicles, ES2020, p. 17).
 
 **The proof** (#58 issuecomment-7135824748). (A1) is `wiredCut_assoc` (`LocalisedStellar.WiredCut`);
-(A2) is (CO), (A1) and (CO) again. (EQ): one relocation moves the whole configuration onto the new
-addresses (`exists_movesPlacement`), the given relocations agree with it on the arrows
-(`MovesPlacement.relocate_eq`), and the wired cut commutes with a relocation of its two addresses
-(`wiredCut_relocate_sites`, `LocalisedStellar.CutRelocation`).
+(A2) is (CO), (A1) and (CO) again, and so is `comp_parallel_out`, up to the sites of plain rays.
+(EQ): one relocation moves the whole configuration onto the new addresses (`exists_movesPlacement`),
+the given relocations agree with it on the arrows (`MovesPlacement.relocate_eq`), and the wired cut
+commutes with a relocation of its two addresses (`wiredCut_relocate_sites`,
+`LocalisedStellar.CutRelocation`).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
 `LocalisedStellar.CutArrows` and `LocalisedStellar.CutRelocation`, through their theorems.
@@ -64,22 +68,27 @@ addresses (`exists_movesPlacement`), the given relocations agree with it on the 
 `wiredCut_relocate_sites`, its `exists_moves` the library's `exists_movesPlacement`, its
 `moves_append_inv` and `map_fst_of_moves` the library's `MovesPlacement.append_inv` and
 `MovesPlacement.map_fst`, and its `IsArrow.relocate_congr` the library's
-`MovesPlacement.relocate_eq`.
+`MovesPlacement.relocate_eq`. `comp_parallel_out` comes from the probe `Probe/PolycategoryStar.lean`
+(branch `research/c3-v0-multiplicative`, at `425e24c`), with the library's
+`placedApart_of_addresses` for its `placedApart_of_snd_subperm` and `placedApart_of_snd_perm`.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
 and no equivalence with ES2022's semantics is claimed. MLL without units.
 
 **Not here.** The laws as an instance of the records of `LocalisedStellar.CyclicOperadLaws`
-(`LocalisedStellar.ArrowOperad`). Statements of the research probe `Probe/PolycategoryArrows.lean`,
-of branch `research/c3-v0-formula-associativity`, unchanged.
+(`LocalisedStellar.ArrowOperad`) and of Shulman's Definition 7.2
+(`LocalisedStellar.ArrowStarPolycategory`). Statements of the research probes
+`Probe/PolycategoryArrows.lean`, of branch `research/c3-v0-formula-associativity`, and
+`Probe/PolycategoryStar.lean` (`comp_parallel_out`), of branch `research/c3-v0-multiplicative`,
+unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
 
-/-! ## Associativity, in its two forms -/
+/-! ## Associativity -/
 
 section Associativity
 
@@ -125,6 +134,39 @@ theorem comp_parallel
   obtain ⟨e₂⟩ := wiredCut_assoc hMGU hap₂ hg.mem hf' hh.mem
   obtain ⟨e₃⟩ := wiredCut_swap hMGU hap₄ hfh hg.mem
   exact ⟨(e₁.trans e₂).trans e₃.symm⟩
+
+/-- **Two arrows cut into a third**, up to the sites of plain rays: `f` is cut with `h` along `A`,
+and `g` with `h` along `B`, in either order. From (A1) and (CO); the model's form of Shulman's
+(2.5). -/
+theorem comp_parallel_out
+    (hap : PlacedApart ((A, w) :: (A, v) :: (B, u) :: (B, z) :: (Γ ++ (Δ ++ Λ))))
+    (hf : IsArrow ((A, w) :: Γ) f) (hg : IsArrow ((B, u) :: Δ) g)
+    (hh : IsArrow ((A.dual, v) :: (B.dual, z) :: Λ) h) :
+    PlainSiteEquivalent (wiredCut hMGU A w v f (wiredCut hMGU B u z g h))
+      (wiredCut hMGU B u z g (wiredCut hMGU A w v f h)) := by
+  have hg' : IsArrow ((B.dual.dual, u) :: Δ) g := by
+    rw [Formula.dual_dual]
+    exact hg
+  -- the inner cut of the left side, exchanged
+  have hap₁ : PlacedApart ((B, u) :: (B, z) :: (Δ ++ (A.dual, v) :: Λ)) :=
+    placedApart_of_addresses hap
+  have e₁ := comp_comm hMGU hap₁ hg (hh.perm (List.Perm.swap _ _ _))
+  -- (A1), with `h` in the middle
+  have hap₂ : PlacedApart ((A, w) :: (A, v) :: (B.dual, z) :: (B.dual, u) :: (Γ ++ (Λ ++ Δ))) :=
+    placedApart_of_addresses hap
+  have e₂ := comp_sequential hMGU hap₂ hf hh hg'
+  -- the outer cut of the right side, exchanged
+  have hap₄ : PlacedApart ((A, w) :: (A, v) :: (Γ ++ (B.dual, z) :: Λ)) :=
+    placedApart_of_addresses hap
+  have hfh : IsArrow ((B.dual, z) :: (Γ ++ Λ)) (wiredCut hMGU A w v f h) :=
+    (hf.comp hMGU hap₄ hh).perm List.perm_middle
+  have hap₃ : PlacedApart ((B.dual, z) :: (B.dual, u) :: ((Γ ++ Λ) ++ Δ)) :=
+    placedApart_of_addresses hap
+  have e₃ := comp_comm hMGU hap₃ hfh hg'
+  have e := (PlainSiteEquivalent.wiredCut hMGU (PlainSiteEquivalent.refl f)
+    (PlainSiteEquivalent.of_equivalent e₁)).trans
+    ((PlainSiteEquivalent.of_equivalent e₂).symm.trans (PlainSiteEquivalent.of_equivalent e₃))
+  rwa [Formula.dual_dual] at e
 
 end Associativity
 
