@@ -6,6 +6,7 @@ import Probe.SequentRightSignPairs
 import Probe.SequentLinks
 import Probe.SequentHoldsSite
 import Probe.SequentStarPartition
+import Probe.AssocBridges
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -88,3 +89,16 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms placed_starPartition_orth
 #print axioms sequent_starPartition_orth
 #print axioms not_orth_dualWitFamily_nil
+
+/-! ## G1: bridges to track B's families at the root placement -/
+
+#print axioms placedSites_rootPlacement_three
+#print axioms placedSites_rootPlacement_three_left
+#print axioms hasLeafSigns_rootPlacement_three
+#print axioms dualWitFamily_rootPlacement_three
+#print axioms dualWitFamily_rootPlacement_three_left
+#print axioms orth_rootRightWitDual_of_dualWitFamily
+#print axioms orth_rootLeftWitDual_of_dualWitFamily
+#print axioms testFamily_rootPlacement_three
+#print axioms orth_rootRightWit_of_testFamily
+#print axioms orth_rootLeftWit_of_testFamily
