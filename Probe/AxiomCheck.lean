@@ -13,6 +13,7 @@ import Probe.PreservationTree
 import Probe.ReflectionAcyclicLeft
 import Probe.AssocCore
 import Probe.AssocRight
+import Probe.AssocLeft
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -165,3 +166,18 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms orthogonal_right
 #print axioms sequent_subset_rootRight
 #print axioms sequent_eq_rootRight
+
+/-! ## The assembly: the left bracketing (F6) -/
+
+#print axioms rootLeftPar_eq_neg
+#print axioms rootLeft_eq_neg
+#print axioms third_apart_rootLeftParSites
+#print axioms located_left
+#print axioms rootLeftParTens_located
+#print axioms oneClassTree_left
+#print axioms rootLeftParTens_nonempty
+#print axioms solvableForest_left
+#print axioms frozen_mem_rootLeftPar
+#print axioms orthogonal_left
+#print axioms sequent_subset_rootLeft
+#print axioms sequent_eq_rootLeft
