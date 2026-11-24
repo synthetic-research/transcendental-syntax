@@ -100,9 +100,10 @@ derivations (`LocalisedStellar.SoundnessExamples`); cut, whose execution is the 
 `PolarisedCutExecution` and whose semantic corollaries, by this module's theorem, are in
 `LocalisedStellar.Cut` (`cut_mem_sequent`, `cut_mem_sequent_nets`); completeness for polarised
 linkings, which with `vehicle_mem_sequent` makes membership an equivalence
-(`LocalisedStellar.Completeness`); its balanced form, and its counterexample on unbalanced sequents,
-in a later PR. Statements of the research probe `Probe/V0SequentSoundness.lean` (its sections B–F
-and `correctMLL_osequent`; branch `research/c3-v0-completeness`, unchanged), under the names here.
+(`LocalisedStellar.Completeness`); its balanced form, and its counterexample on unbalanced sequents
+(`LocalisedStellar.BalancedCompleteness`). Statements of the research probe
+`Probe/V0SequentSoundness.lean` (its sections B–F and `correctMLL_osequent`; branch
+`research/c3-v0-completeness`, unchanged), under the names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

@@ -398,6 +398,7 @@ Experiments.LocalisedStellar.Soundness	X
 Experiments.LocalisedStellar.Identity	X
 Experiments.LocalisedStellar.Completeness	X
 Experiments.LocalisedStellar.TestNormalForms	X
+Experiments.LocalisedStellar.BalancedCompleteness	X
 Experiments.LocalisedStellar.Associativity	X
 Experiments.LocalisedStellar.Cut	X
 Experiments.LocalisedStellar.SourceUniverse	X
@@ -405,6 +406,7 @@ Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X
 Experiments.LocalisedStellar.CompletenessExamples	X
+Experiments.LocalisedStellar.BalancedCompletenessExamples	X
 Experiments.LocalisedStellar.AssociativityExamples	X
 Experiments.LocalisedStellar.CutExamples	X
 Experiments.LocalisedStellar.SourceUniverseExamples	X
