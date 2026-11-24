@@ -43,6 +43,7 @@ import Probe.IdentityAdmissible
 import Probe.AtomIdentities
 import Probe.AdmissibleCategory
 import Probe.CanonicalRetraction
+import Probe.RetractionKernel
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -660,3 +661,17 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms rootRetract_fixed_iff
 #print axioms rootRetract_comp
 #print axioms canonical_retraction
+
+/-! ## What the canonical retraction forgets (K) -/
+
+#print axioms rootComp_ident_comp
+#print axioms rootComp_rootRetract_comp
+#print axioms rootRetract_same_iff
+#print axioms ident_comp_same_iff
+#print axioms comp_ident_same_iff
+#print axioms contextEquivalent_rootRetract
+#print axioms same_rootRetract_of_contextEquivalent
+#print axioms MapLaws.same_retract
+#print axioms MapLaws.restrict
+#print axioms MapLaws.factor_unique
+#print axioms MapLaws.extend
