@@ -16,6 +16,7 @@ import Probe.PolycategoryAtomicTests
 import Probe.PolycategoryColourTests
 import Probe.PolycategoryTensorTests
 import Probe.PolycategorySignTest
+import Probe.PolycategoryAdmissibleTests
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -41,7 +42,8 @@ run_cmd do
     `Probe.PolycategoryPairing, `Probe.PolycategoryKernelStar, `Probe.PolycategoryPaddedVehicle,
     `Probe.PolycategoryErasedCut, `Probe.PolycategoryUnsharedVehicle,
     `Probe.PolycategoryAtomicTests, `Probe.PolycategoryColourTests,
-    `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest]
+    `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
+    `Probe.PolycategoryAdmissibleTests]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -340,3 +342,14 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms fused_no_definable
 #print axioms fusedStar_signTest
 #print axioms signTest_count_needed
+-- P9 (d′), step 3 (a): members that pass the sign test
+#print axioms deaden_correspondence
+#print axioms covered_of_colourNoClass
+#print axioms unifiable_and_conflict_of_testSide
+#print axioms isAdmissibleArrow_of_placedTest
+#print axioms orthogonal_placedTest_iff_of_placed
+#print axioms isAdmissibleArrow_of_signTest
+#print axioms signTest_iff_definable_of_placed
+#print axioms placed_signTest_biorthogonal
+#print axioms definableUpToErased_iff
+#print axioms definable_biorthogonal
