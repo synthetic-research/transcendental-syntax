@@ -23,6 +23,7 @@ import Probe.BlockAssociativity
 import Probe.CutAcyclic
 import Probe.CutOneClass
 import Probe.CutClosure
+import Probe.CutLinks
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -289,3 +290,9 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms cut_closure_nil
 #print axioms cut_closure_left
 #print axioms cut_closure_right
+
+/-! ## The frozen cut: the designated pairs link (corollary) -/
+
+#print axioms residual_ray
+#print axioms cut_unifiable
+#print axioms cut_linkedRefs
