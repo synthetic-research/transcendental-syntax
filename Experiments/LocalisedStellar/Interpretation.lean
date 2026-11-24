@@ -62,8 +62,15 @@ library's reading `PreBehaviour.Disjoint` (`tensor_operands_disjoint`, `par_oper
 linear base and stable sites. Not ES2022 as printed, and no equivalence with ES2022's semantics is
 claimed. Only root placements are interpreted; Def 6.9's duplicate-pair reading is not treated.
 
-**Not here.** Soundness, identity, cut, completeness, and the counterexamples. Statements of the
-research probes `Probe/V0Objective.lean`, `Probe/V0Ident.lean`, `Probe/V0Associativity.lean`,
+**Not here.** The model's metatheory, in the modules that build on this one: soundness and identity
+(`LocalisedStellar.Soundness`, `LocalisedStellar.Identity`); cut (`LocalisedStellar.Cut`, beside the
+main library's execution theorems in `PolarisedCutExecution`); completeness
+(`LocalisedStellar.Completeness`, and on balanced sequents `LocalisedStellar.BalancedCompleteness`);
+and the counterexamples, to unrestricted cut (`LocalisedStellar.Cut`), to associativity
+(`LocalisedStellar.Associativity`), to completeness without balance
+(`LocalisedStellar.BalancedCompleteness`), and those behind the hypothesis H1, where the
+constructions fail outside the model's universe (`LocalisedStellar.SourceUniverse`). Statements of
+the research probes `Probe/V0Objective.lean`, `Probe/V0Ident.lean`, `Probe/V0Associativity.lean`,
 `Probe/V0Cut.lean`, `Probe/V0Contraction.lean` and `Probe/V0ColourSelection.lean` (branch
 `research/c3-v0-completeness`, unchanged), under the names here.
 -/
