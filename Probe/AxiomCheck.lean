@@ -42,6 +42,10 @@ import Probe.AdmissibleFixedPoints
 import Probe.IdentityAdmissible
 import Probe.AtomIdentities
 import Probe.AdmissibleCategory
+import Probe.CanonicalRetraction
+import Probe.RetractionKernel
+import Probe.MorphismDuality
+import Probe.AdmissibleCuts
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -633,3 +637,72 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms exists_moves_apart
 #print axioms exists_moves
 #print axioms comp_root
+
+/-! ## The canonical retraction -/
+
+#print axioms admissibleAt_wiring
+#print axioms wiring_wiring_equivalent
+#print axioms frozenCut_wiring_wiring
+#print axioms wiredCut_congr_equivalent
+#print axioms wiredCut_canonicalIdentity_equivalent
+#print axioms wiredCut_insert_identity
+#print axioms identity_comp_isMorphism
+#print axioms canonicalComposite_isMorphism
+#print axioms canonicalComposite_isAdmissible
+#print axioms canonicalComposite_congr
+#print axioms canonicalComposite_equivalent
+#print axioms canonicalComposite_fixed_iff
+#print axioms canonicalComposite_idem
+#print axioms canonicalComposite_comp
+#print axioms rootComp_isMorphism
+#print axioms isAdmissible_rootComp_iff
+#print axioms rootIdent_isAdmissible
+#print axioms rootComp_insert
+#print axioms rootRetract_isAdmissible
+#print axioms rootRetract_congr
+#print axioms rootRetract_fixed_iff
+#print axioms rootRetract_comp
+#print axioms canonical_retraction
+
+/-! ## What the canonical retraction forgets (K) -/
+
+#print axioms rootComp_ident_comp
+#print axioms rootComp_rootRetract_comp
+#print axioms rootRetract_same_iff
+#print axioms ident_comp_same_iff
+#print axioms comp_ident_same_iff
+#print axioms contextEquivalent_rootRetract
+#print axioms same_rootRetract_of_contextEquivalent
+#print axioms MapLaws.same_retract
+#print axioms MapLaws.restrict
+#print axioms MapLaws.factor_unique
+#print axioms MapLaws.extend
+
+/-! ## The duality of morphisms (D) -/
+
+#print axioms isMorphism_dual_iff
+#print axioms isAdmissible_dual_iff
+#print axioms canonicalIdentity_dual_equivalent
+#print axioms frozenCut_comm
+#print axioms frozenCut_swap
+#print axioms wiredCut_swap
+#print axioms wiredCut_dual
+#print axioms canonicalComposite_dual
+#print axioms relocate_congr_of_moves
+#print axioms rootSwap_moves
+#print axioms rootDual_isMorphism
+#print axioms rootDual_isAdmissible
+#print axioms rootDual_rootDual
+#print axioms rootDual_comp
+#print axioms rootDual_ident
+#print axioms rootDual_rootRetract
+#print axioms morphism_duality
+#print axioms admissible_duality
+
+/-! ## The two cuts on an admissible interface (S) -/
+
+#print axioms wiredCut_of_admissible_left
+#print axioms wiredCut_of_admissible_right
+#print axioms comp_of_admissible_output
+#print axioms comp_of_admissible_input
+#print axioms admissible_comp_cuts

@@ -44,10 +44,10 @@ whatever the relocations. Any apart placement can be moved onto any other one of
 By I2 (`isAdmissible_iff_invariant`), the admissible morphisms are the largest class of morphisms on
 which the canonical identities are units on both sides.
 
-**Not claimed.** No monoidal structure, no duality, no functor. No quotient is taken. For morphisms
-that are not admissible there are the laws of the semicategory only (`semicategory_laws`,
-`rootComp_assoc`). Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged;
-MLL without units.
+**Not claimed.** No monoidal structure, no duality. No quotient is taken. For morphisms that are not
+admissible there are the laws of the semicategory only (`semicategory_laws`, `rootComp_assoc`); the
+retraction of all morphisms onto this category is in `Probe/CanonicalRetraction.lean`. Scope: the
+localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL without units.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeFrozenCut
