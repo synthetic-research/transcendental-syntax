@@ -29,6 +29,8 @@ import Probe.SignedSides
 import Probe.ThreeMemberPartitions
 import Probe.ThreeMembersAcyclic
 import Probe.ThreeMembers
+import Probe.TwoCutsClosure
+import Probe.WiredCut
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -326,3 +328,32 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms three_members_lift
 #print axioms three_members_oneClassTree
 #print axioms three_members_oneClassTree'
+
+/-! ## The closure of two cuts, and the wired cut (W) -/
+
+#print axioms testSide_not_dual
+#print axioms placed_not_dual
+#print axioms rayRef_union_three
+#print axioms three_members_linksAt
+#print axioms two_cuts_staged
+#print axioms two_cuts_coherent
+#print axioms two_cuts_closure_contracted
+#print axioms two_cuts_closure
+#print axioms two_cuts_staged_equivalent
+#print axioms wired_apart
+#print axioms cutSites_eq
+#print axioms wired_cut_closure
+#print axioms wired_cut_staged
+#print axioms wired_cut_staged_equivalent
+#print axioms wired_cut_closure_nil
+#print axioms wired_cut_naive
+#print axioms naive_cut_repaired
+#print axioms placed_links_reindex
+#print axioms placed_links_cutLeft
+#print axioms rightIndex_injective
+#print axioms rightIndex_succ
+#print axioms rootPlacement_rightIndex
+#print axioms placed_links_cutRight
+#print axioms cutSites_apart
+#print axioms wired_cut_conservative
+#print axioms wired_cut_vehicles
