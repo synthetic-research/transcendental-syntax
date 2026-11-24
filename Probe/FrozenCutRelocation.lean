@@ -1,26 +1,70 @@
 import Probe.FrozenCutCoherence
 import Probe.CutWiringMembership
+import Probe.PlacedPerm
 
 /-!
 # Probe (R0, #58 C3): the frozen cut and relocation
 
-Research probe, never merged. Under `hMGU`. How the frozen contraction of track C
-(`FrozenCutCoherence.frozenContraction`: contract at the sites of `L`, then freeze there) behaves
-under the model's relocations `ρ.relocate`.
+Research probe, never merged. Under `hMGU`. How track C's frozen contraction
+(`FrozenCutCoherence.frozenContraction`: contract at the sites of `L`, then freeze there), the
+frozen cut and the wired cut behave under the model's relocations `ρ.relocate`, and whether the
+fresh addresses of a wired composition matter.
 
-- **Contraction along a link-for-link correspondence** (`contracted_across`): if `R` and `R'`
-  correspond link for link, their contractions correspond star by star, each free ray of `R'` being
-  the free ray of `R` at its place, under one principal solution.
-- **Contraction commutes with relocation** (`contracted_relocate`), up to the choice of
-  presentation, for located constellations, with no hypothesis on links or partners.
-- **The frozen contraction of `ρX`, exactly** (`frozenContraction_relocate`): relocate the
-  contraction, then freeze. Freezing first and relocating after differs at the frozen rays: `±ℓ(t)`
-  becomes the plain ray `(ρℓ)(t)` in one order and `ℓ(t)` in the other (`freezeRay_ray_siteRay`,
-  `ray_freezeRay_siteRay`), as a relocation does not move a plain ray. The two orders agree when no
-  ray is left at a site of `L` that `ρ` moves (`frozenContraction_relocate_of_fixed`,
-  `frozenContraction_relocate_of_noSelectedRay`).
+**Contraction commutes with relocation**, up to the choice of presentation, for located
+constellations, with no hypothesis on links or partners (`contracted_relocate`; with every stable
+site selected, `contracted_relocate_stable`, `execution_relocate`). From contraction along a
+link-for-link correspondence (`contracted_across`): corresponding classes have one principal
+solution, and the free rays correspond.
 
-Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged.
+**The frozen contraction does not, up to the choice of presentation alone.** A relocation renames the
+colour at the head of a site ray and moves no plain ray, and freezing keeps the site's symbol. So the
+ray `±ℓ(t)` at a site of `L`, relocated then frozen, is the plain ray `(ρℓ)(t)`; frozen then
+relocated, it is `ℓ(t)` (`freezeRay_ray_siteRay`, `ray_freezeRay_siteRay`). Every other ray is the
+same in the two orders (`freezeRay_ray_of_not`).
+- Minimal example (`not_frozenContraction_relocate`): `[±ℓ(X)]`, `L = {ℓ}`, `ρ` moving `ℓ`.
+- With members (`cut_address_dependent`, `not_cut_relocate`, `wiredCut_address_dependent`): `∅` in
+  `⊢ Xᵢ^⊥` against the axiom's vehicle in `⊢ Xᵢ, Xᵢ^⊥`, the axiom's other leaf at `u`. The frozen cut at
+  the address `w` is `[w(X), −u(X)]`, with `w(X)` plain, and so is the wired cut through `w` and `v`.
+  So the address `w` can be read in the result.
+
+**What holds.**
+- *Exactly*: the frozen contraction of `ρX` is the contraction of `X`, relocated, then frozen
+  (`frozenContraction_relocate`). It is the relocated frozen contraction when no ray is left at a site
+  of `L` that `ρ` moves (`frozenContraction_relocate_of_fixed`, `_of_noSelectedRay`, `_of_located`).
+- *With plain sites moved too*: for the relocation that renames the heads of plain rays as well
+  (`fullRelocate`), the frozen contraction commutes with it, up to the choice of presentation, for
+  located constellations with no variable as a ray (`frozenContraction_fullRelocate`,
+  `frozenContraction_relocate_full`).
+- *Up to the sites of plain rays* (`PlainSiteEquivalent`): star by star a bijection of rays and one
+  renaming of variables, corresponding rays being one ray, or `ℓ(u)` and `ℓ'(u)`, plain, for one
+  payload `u` (`plainSiteEquivalent_iff`). The frozen contraction commutes with relocation up to it
+  (`frozenContraction_relocate_sites`), and so do the frozen cut and the frozen execution. It is the
+  equality of the presentations with the sites of plain rays forgotten, for which the commutation
+  is exact (`forget_frozenContraction_relocate`). It keeps the stars, empty ones included, every site
+  ray, the number of plain rays of a star, their payloads and the sharing of variables.
+
+**The equivalence is a congruence and the model does not see it.** It is respected by unions,
+relocation, freezing, contraction for every selection, the frozen contraction, the frozen cut and
+the wired cut (`PlainSiteEquivalent.*`), and invisible to the universe, to counting classes, to
+orthogonality, and to membership of negations, of placements and of formulas
+(`PlainSiteEquivalent.orthogonal_iff`, `neg_iff`, `placed_iff`, `interp_iff`).
+
+**Members.** A relocation moving a placement onto another (`Moves`) sends the interpretation of the
+one onto that of the other (`Moves.image_placed`, `Moves.placed_iff`). The frozen cut of two members
+at a relocated address, with its contexts moved (`cut_relocate_sites`), and the wired cut with its
+two interface addresses moved (`wiredCut_relocate_members`, through W0's wires), are the relocated
+ones up to the equivalence, and members of the conclusion together.
+
+**The choice of the interface addresses is immaterial up to the equivalence** (`cut_independent`,
+`wiredCut_independent`; at fresh roots, `comp_independent`): two members, relocated in two ways that
+put their interfaces at fresh addresses and their contexts at the same placements, have equivalent
+cuts, whatever the overlap of the two choices. Some relocation moves the one choice onto the other
+and keeps the contexts (`exists_reloc_moving`), and a cut is located at its conclusion.
+
+**What is not claimed.** That the cuts are members (track A's closure); that the equivalence is the
+coarsest one with these properties; anything about constellations that are not located.
+
+Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL without units.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar.FrozenCutRelocation
@@ -263,6 +307,27 @@ theorem contracted_relocate {X : RawConstellation signature} (hX : Located M X) 
       rw [RawConstellation.mapRays_value r' r hr.symm, subst_ray hα]
   rwa [mapRays_id] at h
 
+/-- **The same with every stable site selected**, as the model's cut executes. -/
+theorem contracted_relocate_stable {X : RawConstellation signature} (hX : Located M X) :
+    (contracted hMGU (ρ.relocate X) selectStable).PresentationEquivalent
+      (ρ.relocate (contracted hMGU X selectStable)) := by
+  have h := contracted_across hMGU (SiteRelocation.linkCorrespondence (ρ := ρ) hX.objective)
+    (f := ρ.ray) (g := id) (fun _ _ => rfl) fun r r' hr _ α hα => by
+      show Term.subst α r'.value = _
+      rw [RawConstellation.mapRays_value r' r hr.symm, subst_ray hα]
+  rwa [mapRays_id] at h
+
+/-- **The model's execution commutes with relocation**, up to the choice of presentation, for
+located constellations: no ray need be linked, and a ray with no partner may be a variable. -/
+theorem execution_relocate {X : RawConstellation signature} (hX : Located M X) :
+    (rayInjectiveExecutionRaw hMGU (ρ.relocate X) selectStable).PresentationEquivalent
+      (ρ.relocate (rayInjectiveExecutionRaw hMGU X selectStable)) := by
+  obtain ⟨a⟩ := execution_presentationEquivalent hMGU (R := ρ.relocate X) (B := selectStable)
+  obtain ⟨b⟩ := contracted_relocate_stable hMGU (ρ := ρ) hX
+  obtain ⟨c⟩ := execution_presentationEquivalent hMGU (R := X) (B := selectStable)
+  exact ⟨(a.trans b).trans
+    (mapRays_equiv (g := ρ.ray) (fun π t => rename_ray π.forward t) c).symm⟩
+
 end Relocate
 
 /-! ## Freezing after relocating, and before -/
@@ -333,7 +398,7 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (
 
 /-- **The frozen contraction of a relocated constellation, exactly**: it is the contraction,
 relocated, then frozen. Not in general the frozen contraction, relocated
-(see the module text): the two differ at the frozen rays, where `±ℓ(t)` becomes
+(`not_frozenContraction_relocate`): the two differ at the frozen rays, where `±ℓ(t)` becomes
 `(ρℓ)(t)` (`freezeRay_ray_siteRay`) against `ℓ(t)` (`ray_freezeRay_siteRay`). -/
 theorem frozenContraction_relocate {X : RawConstellation signature} (hX : Located M X) :
     (frozenContraction hMGU (ρ.imageSites L) (ρ.relocate X)).PresentationEquivalent
@@ -362,6 +427,15 @@ theorem frozenContraction_relocate_of_noSelectedRay {X : RawConstellation signat
   frozenContraction_relocate_of_fixed hMGU hX fun _ _ _ _ _ hx hℓ =>
     absurd ((hasSelectedColour_siteRay (((contracted_located hMGU hX).rayRef_siteRay hx).1)).mpr hℓ)
       (NoSelectedRay.rayRef hno hx)
+
+/-- **In particular when the contraction is located apart from `L`**, as the cut of two MIX-free
+derivations is at its conclusion (`FrozenCutChecks.frozen_cut_conservative`). -/
+theorem frozenContraction_relocate_of_located {K : StableSite → Prop}
+    {X : RawConstellation signature} (hX : Located M X) (hap : Apart L K)
+    (hloc : Located K (contracted hMGU X (siteColours L))) :
+    (frozenContraction hMGU (ρ.imageSites L) (ρ.relocate X)).PresentationEquivalent
+      (ρ.relocate (frozenContraction hMGU L X)) :=
+  frozenContraction_relocate_of_noSelectedRay hMGU hX (noSelectedRay_of_apart hap hloc)
 
 end Freeze
 
@@ -657,6 +731,11 @@ def SameRayUpToSite (t t' : Term signature) : Prop :=
   t = t' ∨ ∃ (ℓ ℓ' : StableSite) (u : Term signature), PlainTerm u ∧ t = unaryApp ℓ.colour u ∧
     t' = unaryApp ℓ'.colour u
 
+/-- **A ray that is not plain**, a site ray in a located constellation, **is the same ray.** -/
+theorem SameRayUpToSite.eq_of_not_plain {t t' : Term signature} (h : SameRayUpToSite t t')
+    (ht : ¬ PlainTerm t) : t = t' :=
+  h.resolve_right fun ⟨_, _, _, hu, e, _⟩ => ht (e ▸ plainTerm_unaryApp hu)
+
 /-- **The equivalence, star by star**: a bijection of the stars and, for each star, a bijection of
 its rays and one renaming of its variables, under which corresponding rays are the same up to the
 site of a plain ray. -/
@@ -843,6 +922,56 @@ theorem frozenContraction_relocate_sites {X : RawConstellation signature} (hX : 
   rw [freeze_relocate_forget (contracted_located hMGU hX)]
   exact ⟨RawConstellation.PresentationEquiv.refl _⟩
 
+omit hMGU in
+/-- **Relocation keeps and reflects plainness.** -/
+theorem plainTerm_ray_iff {t : Term signature} : PlainTerm (ρ.ray t) ↔ PlainTerm t := by
+  cases t with
+  | var x => exact Iff.rfl
+  | app h args =>
+    cases h with
+    | plain f => exact Iff.rfl
+    | colour b f hf => exact ⟨fun h => (by cases h), fun h => (by cases h)⟩
+
+omit hMGU in
+/-- **Forgetting the sites of plain rays commutes with relocation**, ray by ray. -/
+theorem forgetSite_ray (t : Term signature) : forgetSite (ρ.ray t) = ρ.ray (forgetSite t) := by
+  by_cases h : PlainTerm t
+  · rw [ρ.ray_plain h, ρ.ray_plain (plainTerm_forgetSite_iff.mpr h)]
+  · rw [forgetSite_of_not_plain fun h' => h (plainTerm_ray_iff.mp h'), forgetSite_of_not_plain h]
+
+/-- **With the sites of plain rays forgotten, the commutation is exact**: were a ray frozen to the
+plain ray of one fixed symbol, the frozen contraction would commute with relocation up to the choice
+of presentation. -/
+theorem forget_frozenContraction_relocate {X : RawConstellation signature} (hX : Located M X) :
+    ((frozenContraction hMGU (ρ.imageSites L) (ρ.relocate X)).mapRays
+        forgetSite).PresentationEquivalent
+      (ρ.relocate ((frozenContraction hMGU L X).mapRays forgetSite)) := by
+  have h := frozenContraction_relocate_sites hMGU (ρ := ρ) (L := L) hX
+  unfold PlainSiteEquivalent at h
+  have e : (ρ.relocate (frozenContraction hMGU L X)).mapRays forgetSite =
+      ρ.relocate ((frozenContraction hMGU L X).mapRays forgetSite) := by
+    show (RawConstellation.mapRays ρ.ray _).mapRays forgetSite =
+      (RawConstellation.mapRays forgetSite _).mapRays ρ.ray
+    rw [mapRays_comp, mapRays_comp]
+    exact mapRays_congr_ref fun _ _ x _ => forgetSite_ray x
+  rwa [e] at h
+
+/-- **The frozen execution**, the model's execution frozen at `L` (track C's `frozenExecution`),
+commutes with relocation up to the sites of plain rays. -/
+theorem frozenExecution_relocate_sites {X : RawConstellation signature} (hX : Located M X) :
+    PlainSiteEquivalent
+      (FrozenCutCoherence.frozenExecution hMGU (ρ.imageSites L) (ρ.relocate X))
+      (ρ.relocate (FrozenCutCoherence.frozenExecution hMGU L X)) := by
+  obtain ⟨e⟩ := execution_relocate hMGU (ρ := ρ) hX
+  have hloc : Located M (rayInjectiveExecutionRaw hMGU X selectStable) := by
+    obtain ⟨c⟩ := execution_presentationEquivalent hMGU (R := X) (B := selectStable)
+    exact Located.of_presentationEquiv c.symm (contracted_located hMGU hX)
+  refine (PlainSiteEquivalent.of_equivalent
+    ⟨FrozenCutChecks.freeze_equiv (ρ.imageSites L) e⟩).trans ?_
+  unfold PlainSiteEquivalent
+  rw [freeze_relocate_forget hloc]
+  exact ⟨RawConstellation.PresentationEquiv.refl _⟩
+
 /-- **The frozen cut of two relocated constellations**, up to the sites of plain rays. -/
 theorem frozenCut_relocate_sites {X Y : RawConstellation signature} {M' : StableSite → Prop}
     (hX : Located M X) (hY : Located M' Y) :
@@ -853,6 +982,196 @@ theorem frozenCut_relocate_sites {X Y : RawConstellation signature} {M' : Stable
   rwa [SiteRelocation.relocate_disjointUnion] at h
 
 end Main
+
+/-! ## The relocation that moves plain sites too -/
+
+section Full
+
+variable {ρ : SiteRelocation} {L M : StableSite → Prop} {t : Term signature}
+
+/-- **The renaming of heads by a relocation, plain heads included**: each site symbol at the head of
+a ray, plain or coloured, becomes its image's. The library's `SiteRelocation.heads` is the identity
+on plain symbols; its full shift (`SiteRelocation.fullHeads`) renames the roots. -/
+noncomputable def fullHeads (ρ : SiteRelocation) : FullHeadRenaming signature where
+  plain := ⟨ρ.colourMap, ρ.arity_colourMap, fun h => ρ.colourMap_injective h⟩
+  colour := ρ.colourMap
+  colourable_colour h := ρ.colourMap_colourable h
+  arity_colour := ρ.arity_colourMap
+  colour_injective h := ρ.colourMap_injective h
+
+/-- **A constellation, relocated with its plain sites**: every ray's head renamed, plain or
+coloured. -/
+noncomputable abbrev fullRelocate (ρ : SiteRelocation) (Φ : RawConstellation signature) :
+    RawConstellation signature :=
+  Φ.mapRays (fullHeads ρ).term
+
+theorem full_siteRay (b : Bool) (ℓ : StableSite) (u : Term signature) :
+    (fullHeads ρ).term (siteRay b ℓ u) = siteRay b (ρ.map ℓ) u :=
+  colouredBy_congr (ρ.colourMap_colour ℓ) b u
+
+theorem full_unaryApp (ℓ : StableSite) (u : Term signature) :
+    (fullHeads ρ).term (unaryApp ℓ.colour u) = unaryApp (ρ.map ℓ).colour u :=
+  congrArg (fun f => unaryApp f u) (ρ.colourMap_colour ℓ)
+
+theorem plainTerm_full (ht : PlainTerm t) : PlainTerm ((fullHeads ρ).term t) := by
+  cases ht with
+  | var x => exact .var x
+  | app f args ha => exact PlainTerm.app _ _ fun _ => ha _
+
+/-- **On site rays, it is the relocation.** -/
+theorem full_eq_ray (ht : LocatedRay M t) (h : ¬ PlainTerm t) :
+    (fullHeads ρ).term t = ρ.ray t := by
+  rcases ht with ⟨b, ℓ, u, -, -, rfl⟩ | hp
+  · rw [full_siteRay, relocate_siteRay]
+  · exact absurd hp h
+
+/-- **On plain rays, it moves the plain site rays and keeps the others.** -/
+theorem full_plain (ht : PlainTerm t) : (fullHeads ρ).term t = t ∨
+    ∃ (ℓ : StableSite) (u : Term signature), PlainTerm u ∧ t = unaryApp ℓ.colour u := by
+  cases ht with
+  | var x => exact .inl rfl
+  | app f args ha =>
+    by_cases hf : ∃ ℓ : StableSite, ℓ.colour = f
+    · obtain ⟨ℓ, rfl⟩ := hf
+      refine .inr ⟨ℓ, args ⟨0, arity_site ℓ⟩, ha _, ?_⟩
+      unfold unaryApp
+      congr 1
+      funext i
+      congr 1
+      apply Fin.ext
+      have hi : i.val < signature.arity ℓ.colour := i.isLt
+      have h1 : signature.arity ℓ.colour = 1 := arity_of_colourable ℓ.colour_colourable
+      show i.val = 0
+      omega
+    · refine .inl ?_
+      have key : ∀ {g : Nat} (e : g = f) (c : signature.arity g = signature.arity f),
+          (Term.app (.plain g) (fun i => args (Fin.cast c i)) : Term signature) =
+            Term.app (.plain f) args := by
+        intro g e c
+        subst e
+        rfl
+      exact key (ρ.colourMap_other hf) (ρ.arity_colourMap f)
+
+theorem hasSelectedColour_full (ht : LocatedRay M t) :
+    HasSelectedColour (siteColours (ρ.imageSites L)) ((fullHeads ρ).term t) ↔
+      HasSelectedColour (siteColours L) t := by
+  by_cases h : PlainTerm t
+  · exact ⟨fun h' => absurd h' (PlainTerm.not_hasSelectedColour (plainTerm_full h)),
+      fun h' => absurd h' (PlainTerm.not_hasSelectedColour h)⟩
+  · rw [full_eq_ray ht h, hasSelectedColour_ray ht]
+
+/-- **A located constellation corresponds link for link to its full relocation.** -/
+theorem linkCorrespondence_full {X : RawConstellation signature} (hX : Located M X) :
+    X.LinkCorrespondence (fullRelocate ρ X) (siteColours L) (siteColours (ρ.imageSites L)) where
+  shape := RawConstellation.mapRays_shape _ _
+  dual_iff r s r' s' hr hs := by
+    rw [RawConstellation.mapRays_value r' r hr.symm, RawConstellation.mapRays_value s' s hs.symm]
+    by_cases h : PlainTerm r.value
+    · exact ⟨fun hd => absurd hd (not_dual_plain_left h),
+        fun hd => absurd hd (not_dual_plain_left (plainTerm_full h))⟩
+    · by_cases h' : PlainTerm s.value
+      · exact ⟨fun hd => absurd hd (not_dual_plain_right h'),
+          fun hd => absurd hd (not_dual_plain_right (plainTerm_full h'))⟩
+      · rw [full_eq_ray (hX _ _ _ r.rayRef_eq) h, full_eq_ray (hX _ _ _ s.rayRef_eq) h']
+        exact dual_ray (hX _ _ _ r.rayRef_eq) (hX _ _ _ s.rayRef_eq)
+  solutions r s r' s' hr hs hd := by
+    rw [RawConstellation.mapRays_value r' r hr.symm, RawConstellation.mapRays_value s' s hs.symm,
+      full_eq_ray (hX _ _ _ r.rayRef_eq) fun h => not_dual_plain_left h hd,
+      full_eq_ray (hX _ _ _ s.rayRef_eq) fun h => not_dual_plain_right h hd]
+    exact ρ.solutions (objectiveRay_of_located (hX _ _ _ r.rayRef_eq))
+      (objectiveRay_of_located (hX _ _ _ s.rayRef_eq)) (Dual.mono (siteColours_le _) hd)
+
+/-- **Freezing commutes with the full relocation**, exactly. -/
+theorem freeze_fullRelocate {Ψ : RawConstellation signature} (hΨ : Located M Ψ) :
+    freeze (ρ.imageSites L) (fullRelocate ρ Ψ) = fullRelocate ρ (freeze L Ψ) := by
+  show (Ψ.mapRays (fullHeads ρ).term).mapRays (freezeRay _) =
+    (Ψ.mapRays (freezeRay L)).mapRays (fullHeads ρ).term
+  rw [mapRays_comp, mapRays_comp]
+  refine mapRays_congr_ref fun k p x hx => ?_
+  rcases hΨ k p x hx with ⟨b, ℓ, u, -, hu, rfl⟩ | hp
+  · by_cases h : L ℓ
+    · rw [full_siteRay, freezeRay_siteRay hu (imageSites_map.mpr h), freezeRay_siteRay hu h,
+        full_unaryApp]
+    · rw [full_siteRay, freezeRay_siteRay_of_not hu (fun h' => h (imageSites_map.mp h')),
+        freezeRay_siteRay_of_not hu h, full_siteRay]
+  · rw [freezeRay_plain hp, freezeRay_plain (plainTerm_full hp)]
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **Contraction commutes with the full relocation**, up to the choice of presentation, for a
+located constellation with no variable as a ray (the condition of the library's #215 on free rays: a
+variable ray can be instantiated to a plain site ray). -/
+theorem contracted_fullRelocate {X : RawConstellation signature} (hX : Located M X)
+    (happ : NoVariableRay X) :
+    (contracted hMGU (fullRelocate ρ X) (siteColours (ρ.imageSites L))).PresentationEquivalent
+      (fullRelocate ρ (contracted hMGU X (siteColours L))) := by
+  have h := contracted_across hMGU (linkCorrespondence_full (ρ := ρ) (L := L) hX)
+    (f := (fullHeads ρ).term) (g := id) (fun _ _ => rfl) fun r r' hr _ α _ => by
+      show Term.subst α r'.value = _
+      rw [RawConstellation.mapRays_value r' r hr.symm]
+      obtain ⟨head, args, e⟩ := happ r
+      rw [e]
+      rfl
+  rwa [mapRays_id] at h
+
+/-- **The exact form: the frozen contraction commutes with the full relocation**, up to the choice
+of presentation, for a located constellation with no variable as a ray. The frozen rays' symbols
+are moved too. -/
+theorem frozenContraction_fullRelocate {X : RawConstellation signature} (hX : Located M X)
+    (happ : NoVariableRay X) :
+    (frozenContraction hMGU (ρ.imageSites L) (fullRelocate ρ X)).PresentationEquivalent
+      (fullRelocate ρ (frozenContraction hMGU L X)) := by
+  obtain ⟨e⟩ := contracted_fullRelocate hMGU (ρ := ρ) (L := L) hX happ
+  have e' := FrozenCutChecks.freeze_equiv (ρ.imageSites L) e
+  rw [freeze_fullRelocate (contracted_located hMGU hX)] at e'
+  exact ⟨e'⟩
+
+omit hMGU in
+/-- **The full relocation and the relocation agree up to the sites of plain rays**, on located
+constellations. -/
+theorem fullRelocate_sites {Φ : RawConstellation signature} (hΦ : Located M Φ) :
+    PlainSiteEquivalent (fullRelocate ρ Φ) (ρ.relocate Φ) := by
+  have e : (fullRelocate ρ Φ).mapRays forgetSite = (ρ.relocate Φ).mapRays forgetSite := by
+    show (Φ.mapRays (fullHeads ρ).term).mapRays forgetSite = (Φ.mapRays ρ.ray).mapRays forgetSite
+    rw [mapRays_comp, mapRays_comp]
+    refine mapRays_congr_ref fun k p x hx => ?_
+    by_cases h : PlainTerm x
+    · rw [ρ.ray_plain h]
+      rcases full_plain (ρ := ρ) h with e | ⟨ℓ, u, hu, rfl⟩
+      · rw [e]
+      · rw [full_unaryApp, forgetSite_unaryApp _ hu, forgetSite_unaryApp _ hu]
+    · rw [full_eq_ray (hΦ k p x hx) h]
+  unfold PlainSiteEquivalent
+  rw [e]
+  exact ⟨RawConstellation.PresentationEquiv.refl _⟩
+
+omit hMGU in
+/-- **They are equal when no plain ray is at a site that moves.** -/
+theorem fullRelocate_eq {Φ : RawConstellation signature} (hΦ : Located M Φ)
+    (hpad : ∀ (k p : Nat) (ℓ : StableSite) (u : Term signature),
+      Φ.rayRef k p = some (unaryApp ℓ.colour u) → ρ.map ℓ = ℓ) :
+    fullRelocate ρ Φ = ρ.relocate Φ :=
+  mapRays_congr_ref fun k p x hx => by
+    by_cases h : PlainTerm x
+    · rw [ρ.ray_plain h]
+      rcases full_plain (ρ := ρ) h with e | ⟨ℓ, u, hu, rfl⟩
+      · exact e
+      · rw [full_unaryApp, hpad k p ℓ u hx]
+    · exact full_eq_ray (hΦ k p x hx) h
+
+/-- **So, with no plain ray at a moved site and no variable as a ray**, the frozen contraction of the
+relocated constellation is the fully relocated frozen contraction, up to the choice of
+presentation. -/
+theorem frozenContraction_relocate_full {X : RawConstellation signature} (hX : Located M X)
+    (happ : NoVariableRay X)
+    (hpad : ∀ (k p : Nat) (ℓ : StableSite) (u : Term signature),
+      X.rayRef k p = some (unaryApp ℓ.colour u) → ρ.map ℓ = ℓ) :
+    (frozenContraction hMGU (ρ.imageSites L) (ρ.relocate X)).PresentationEquivalent
+      (fullRelocate ρ (frozenContraction hMGU L X)) := by
+  have h := frozenContraction_fullRelocate hMGU (ρ := ρ) (L := L) hX happ
+  rwa [fullRelocate_eq hX hpad] at h
+
+end Full
 
 /-! ## Placements moved by a relocation -/
 
@@ -1175,6 +1494,19 @@ theorem wiredCut_relocate_members (hΦ : placed ((A, w) :: Γ) Φ) (hΨ : placed
   ⟨(Moves.cons A hw hΓ).placed_iff.mpr hΦ, (Moves.cons A.dual hv hΔ).placed_iff.mpr hΨ,
     relocate_cutWires A hw hv, hs, hs.placed_iff.trans (hΓ.append hΔ).placed_iff⟩
 
+/-- **The wired cut respects the equivalence**, on both sides. -/
+theorem PlainSiteEquivalent.wiredCut {Φ' Ψ' : RawConstellation signature}
+    (h : PlainSiteEquivalent Φ Φ') (h' : PlainSiteEquivalent Ψ Ψ') :
+    PlainSiteEquivalent (wiredCut hMGU A w v Φ Ψ) (wiredCut hMGU A w v Φ' Ψ') :=
+  ((h.disjointUnion (.refl _)).disjointUnion h').frozenContraction hMGU
+
+/-- **The wired cut at two roots**, through the library's cut wiring. -/
+theorem wiredCut_roots (A : Formula) {n m : Nat} (hnm : n ≠ m) (P Q : RawConstellation signature) :
+    wiredCut hMGU A (n, []) (m, []) P Q =
+      FrozenCutCoherence.frozenContraction hMGU (wiredSites A (n, []) (m, []))
+        (compose P (oneCutWiring A n m) Q) := by
+  rw [CutWiring.oneCutWiring_eq_ofPairs A hnm]
+
 /-- **The library's cut wiring at roots, relocated**: `K_A(n, m)` goes to `K_A(n', m')`. -/
 theorem relocate_oneCutWiring (A : Formula) {n m n' m' : Nat} (hnm : n ≠ m) (hnm' : n' ≠ m')
     (hn : ρ.MovesBelow (n, []) (n', [])) (hm : ρ.MovesBelow (m, []) (m', [])) :
@@ -1262,6 +1594,14 @@ theorem exists_reloc_moving (Θ : Placement) (hwv : Apart (Below w) (Below v))
   · exact movesBelow_comp (swap_keeps (hw c hc) (hs c hc)) (movesBelow_comp
       (swap_keeps (hv c hc) (hs' c hc)) (movesBelow_comp (swap_keeps (hs c hc) (hw' c hc))
         (swap_keeps (hs' c hc) (hv' c hc))))
+
+/-- **A member's interface can be put at any address apart from its context**, the context kept. -/
+theorem exists_moves_head {C : Formula} {Γ : Placement} (h : PlacedApart ((C, w) :: Γ))
+    (h' : PlacedApart ((C, w') :: Γ)) :
+    ∃ ρ : SiteRelocation, Moves ρ ((C, w) :: Γ) ((C, w') :: Γ) :=
+  let ⟨σ, hσ, hΓ⟩ := exists_reloc_moving_one Γ (fun c hc => apart_comm (h.head c hc))
+    fun c hc => apart_comm (h'.head c hc)
+  ⟨σ, .cons C hσ (Moves.of_fixed hΓ)⟩
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
   {A : Formula} {Γ Δ Γ₀ Δ₀ : Placement} {Φ Ψ : RawConstellation signature}
@@ -1379,6 +1719,329 @@ theorem wiredCut_mem_independent (hΦ : placed ((A, w₀) :: Γ₀) Φ)
       placed Θ (wiredCut hMGU A w' v' (ρ₁'.relocate Φ) (ρ₂'.relocate Ψ)) :=
   (wiredCut_independent hMGU hΦ hΨ h₁ h₂ h₁' h₂' hwv hwv' hw hv hw' hv').placed_iff
 
+/-- **Composition through fresh roots does not depend on them**, up to the sites of plain rays. For
+`f` in `⊢ A^⊥, B` and `g` in `⊢ B^⊥, C`, at the roots `0` and `1`, put `B` at a conclusion `n` past
+them, `B^⊥` at another one `m`, and keep `A^⊥` and `C`; cut through the wires of `B` between `n` and
+`m`. Two choices of `n`, `m` and of the relocations give equivalent compositions, up to the choice
+of presentation and the sites of plain rays. -/
+theorem comp_independent {A B C : Formula} {f g : RawConstellation signature}
+    (hf : placed [(A.dual, (0, [])), (B, (1, []))] f)
+    (hg : placed [(B.dual, (0, [])), (C, (1, []))] g) {n m n' m' : Nat} (hn : 2 ≤ n) (hm : 2 ≤ m)
+    (hnm : n ≠ m) (hn' : 2 ≤ n') (hm' : 2 ≤ m') (hnm' : n' ≠ m')
+    (a₁ : ρ₁.MovesBelow (0, []) (0, [])) (b₁ : ρ₁.MovesBelow (1, []) (n, []))
+    (b₂ : ρ₂.MovesBelow (0, []) (m, [])) (c₂ : ρ₂.MovesBelow (1, []) (1, []))
+    (a₁' : ρ₁'.MovesBelow (0, []) (0, [])) (b₁' : ρ₁'.MovesBelow (1, []) (n', []))
+    (b₂' : ρ₂'.MovesBelow (0, []) (m', [])) (c₂' : ρ₂'.MovesBelow (1, []) (1, [])) :
+    PlainSiteEquivalent (wiredCut hMGU B (n, []) (m, []) (ρ₁.relocate f) (ρ₂.relocate g))
+      (wiredCut hMGU B (n', []) (m', []) (ρ₁'.relocate f) (ρ₂'.relocate g)) := by
+  have hf' : placed [(B, (1, [])), (A.dual, (0, []))] f :=
+    ProbeFrozenCut.placed_perm (List.Perm.swap _ _ _) hf
+  have hctx : ∀ {k : Nat}, 2 ≤ k → ∀ c ∈ ([(A.dual, (0, []))] ++ [(C, (1, []))] : Placement),
+      Apart (Below c.2) (Below (k, [])) := by
+    intro k hk c hc
+    refine apart_of_index ?_
+    rcases List.mem_append.mp hc with hc | hc
+    · rw [List.mem_singleton] at hc
+      subst hc
+      show 0 ≠ k
+      omega
+    · rw [List.mem_singleton] at hc
+      subst hc
+      show 1 ≠ k
+      omega
+  exact wiredCut_independent hMGU (Γ := [(A.dual, (0, []))]) (Δ := [(C, (1, []))]) hf' hg
+    (.cons B b₁ (.cons A.dual a₁ .nil)) (.cons B.dual b₂ (.cons C c₂ .nil))
+    (.cons B b₁' (.cons A.dual a₁' .nil)) (.cons B.dual b₂' (.cons C c₂' .nil))
+    (apart_of_index hnm) (apart_of_index hnm') (hctx hn) (hctx hm) (hctx hn') (hctx hm')
+
 end Choice
+
+/-! ## Up to the choice of presentation alone, the commutation fails -/
+
+section Fails
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **A ray of a presentation is, renamed, a ray of every equivalent one.** -/
+theorem exists_ray_of_equivalent {Φ Φ' : RawConstellation signature}
+    (h : Φ.PresentationEquivalent Φ') {k p : Nat} {x : Term signature}
+    (hx : Φ.rayRef k p = some x) :
+    ∃ (k' p' : Nat) (π : Nat → Nat), Φ'.rayRef k' p' = some (Term.rename π x) := by
+  obtain ⟨e⟩ := h
+  obtain ⟨r, -, rfl⟩ := RawConstellation.exists_ray_of_rayRef hx
+  exact ⟨_, _, _, (e.ray r).rayRef_eq.trans (congrArg some (e.ray_value r))⟩
+
+/-- **The rays of a one-star constellation are its star's.** -/
+theorem rayRef_singleton {s : RawStar signature} {k p : Nat} {v : Term signature}
+    (h : (RawConstellation.ofList [s]).rayRef k p = some v) : ∃ q : Fin s.1, v = s.2 q := by
+  obtain ⟨r, -, rfl⟩ := RawConstellation.exists_ray_of_rayRef h
+  obtain ⟨n, f, hf, q⟩ := r
+  have hk : ([s] : List (RawStar signature))[k]? = some ⟨n, f⟩ := hf
+  cases k with
+  | zero =>
+      have e := Option.some.inj hk
+      subst e
+      exact ⟨q, rfl⟩
+  | succ k => simp at hk
+
+/-- **The frozen contraction of a constellation with no link at `L`** only freezes. -/
+theorem frozenContraction_of_unlinked {L : StableSite → Prop} {Y : RawConstellation signature}
+    (h : DependencyEdge Y (siteColours L) → False) :
+    (frozenContraction hMGU L Y).PresentationEquivalent (freeze L Y) := by
+  obtain ⟨e⟩ := contracted_of_unlinked hMGU h
+  exact ⟨FrozenCutChecks.freeze_equiv L e⟩
+
+/-! ### One ray -/
+
+theorem freeze_oneRay {L : StableSite → Prop} {b : Bool} {ℓ : StableSite} (h : L ℓ) :
+    freeze L (oneRay b ℓ X) = RawConstellation.ofList [unaryStar (unaryApp ℓ.colour X)] := by
+  unfold freeze
+  show (RawConstellation.ofList _).mapRays _ = _
+  rw [RawConstellation.mapRays_ofList]
+  show RawConstellation.ofList [unaryStar (freezeRay L (siteRay b ℓ X))] = _
+  rw [freezeRay_siteRay plainTerm_X h]
+
+theorem oneRay_unlinked {b : Bool} {ℓ : StableSite} {B : Bool → Nat → Prop}
+    (hB : ∀ p f, B p f → selectStable p f) : DependencyEdge (oneRay b ℓ X) B → False := fun d => by
+  have hl := (oneRay_rayRef d.left.rayRef_eq).2.2
+  have hr := (oneRay_rayRef d.right.rayRef_eq).2.2
+  have hd := Dual.mono hB d.dual
+  rw [hl, hr] at hd
+  simpa using ((dual_siteRay_iff plainTerm_X plainTerm_X).mp hd).1
+
+/-- **R0 fails up to the choice of presentation alone: one ray.** For the one-star constellation
+`[±ℓ(X)]`, and a relocation that moves `ℓ`: the frozen contraction at `ρℓ` of the relocated
+constellation is `[(ρℓ)(X)]`, the relocated frozen contraction at `ℓ` is `[ℓ(X)]`, both plain, with
+different symbols. -/
+theorem not_frozenContraction_relocate {ρ : SiteRelocation} {ℓ : StableSite} (h : ρ.map ℓ ≠ ℓ)
+    (b : Bool) :
+    ¬ (frozenContraction hMGU (ρ.imageSites (· = ℓ))
+        (ρ.relocate (oneRay b ℓ X))).PresentationEquivalent
+      (ρ.relocate (frozenContraction hMGU (· = ℓ) (oneRay b ℓ X))) := by
+  rintro ⟨e⟩
+  rw [relocate_oneRay, SiteRelocation.imageSites_singleton] at e
+  obtain ⟨e₁⟩ := frozenContraction_of_unlinked hMGU (L := (· = ρ.map ℓ))
+    (oneRay_unlinked (b := b) (ℓ := ρ.map ℓ) (siteColours_le _))
+  obtain ⟨e₂⟩ := frozenContraction_of_unlinked hMGU (L := (· = ℓ))
+    (oneRay_unlinked (b := b) (ℓ := ℓ) (siteColours_le _))
+  have e₃ := (e₁.symm.trans e).trans
+    (mapRays_equiv (g := ρ.ray) (fun π t => rename_ray π.forward t) e₂)
+  rw [freeze_oneRay (L := (· = ρ.map ℓ)) rfl, freeze_oneRay (L := (· = ℓ)) rfl,
+    RawConstellation.mapRays_ofList] at e₃
+  obtain ⟨k', p', π, hr⟩ := exists_ray_of_equivalent ⟨e₃⟩ (k := 0) (p := 0)
+    (x := unaryApp (ρ.map ℓ).colour X) rfl
+  obtain ⟨q, hq⟩ := rayRef_singleton hr
+  have hq' : unaryApp (ρ.map ℓ).colour (Term.rename π X) = unaryApp ℓ.colour X :=
+    hq.trans (ρ.ray_plain (plainTerm_unaryApp plainTerm_X))
+  exact h (unaryApp_inj hq').1
+
+/-! ### Two members, at one address and through a wiring -/
+
+theorem freeze_wire {L : StableSite → Prop} {a b : StableSite} (ha : L a) (hb : ¬ L b) :
+    freeze L (ofPairs [((true, a), (false, b))]) =
+      RawConstellation.ofList [binaryStar (unaryApp a.colour X) (siteRay false b X)] := by
+  unfold freeze ofPairs
+  rw [RawConstellation.mapRays_ofList]
+  show RawConstellation.ofList
+    [RawStar.mapRays _ (binaryStar (siteRay true a X) (siteRay false b X))] = _
+  rw [mapRays_binaryStar, freezeRay_siteRay plainTerm_X ha,
+    freezeRay_siteRay_of_not plainTerm_X hb]
+
+/-- **The frozen wires at two sites are not equivalent presentations**: the plain ray `a(X)` of the
+one has another symbol than the plain ray of the other. -/
+theorem not_equivalent_frozen_wires {L L' : StableSite → Prop} {a b a' b' : StableSite} (ha : L a)
+    (hb : ¬ L b) (ha' : L' a') (hb' : ¬ L' b') (hne : a ≠ a') :
+    ¬ (freeze L (ofPairs [((true, a), (false, b))])).PresentationEquivalent
+      (freeze L' (ofPairs [((true, a'), (false, b'))])) := by
+  intro e
+  rw [freeze_wire ha hb, freeze_wire ha' hb'] at e
+  obtain ⟨k', p', π, hr⟩ := exists_ray_of_equivalent e (k := 0) (p := 0)
+    (x := unaryApp a.colour X) rfl
+  obtain ⟨q, hq⟩ := rayRef_singleton hr
+  have hq' : unaryApp a.colour (Term.rename π X) = unaryApp a'.colour X ∨
+      unaryApp a.colour (Term.rename π X) = siteRay false b' X := by
+    have hcases : ∀ q : Fin (binaryStar (unaryApp a'.colour X) (siteRay false b' X)).1,
+        (binaryStar (unaryApp a'.colour X) (siteRay false b' X)).2 q = unaryApp a'.colour X ∨
+          (binaryStar (unaryApp a'.colour X) (siteRay false b' X)).2 q = siteRay false b' X := by
+      intro q
+      show (if q.val = 0 then _ else _) = _ ∨ (if q.val = 0 then _ else _) = _
+      split
+      · exact .inl rfl
+      · exact .inr rfl
+    exact (hcases q).imp hq.trans hq.trans
+  rcases hq' with h | h
+  · exact hne (unaryApp_inj h).1
+  · exact siteRay_not_plain (h ▸ plainTerm_unaryApp (PlainTerm.rename π plainTerm_X))
+
+theorem wire_eq_ofPairs (u v : SequentVertex) :
+    wire u v = ofPairs [((true, .address u), (false, .address v))] :=
+  oneLinkingVehicle_eq_ofPairs _
+
+theorem wire_unlinked {L : StableSite → Prop} {a b : StableSite} (hb : ¬ L b) :
+    DependencyEdge (ofPairs [((true, a), (false, b))]) (siteColours L) → False := fun d => by
+  have key : ∀ {i : Nat} (r : IndexedRay (ofPairs [((true, a), (false, b))]) i),
+      HasSelectedColour (siteColours L) r.value → r.value = siteRay true a X := by
+    intro i r hr
+    obtain ⟨q, hq⟩ := rayRef_singleton r.rayRef_eq
+    have hcases : ∀ q : Fin (binaryStar (siteRay true a X) (siteRay false b X)).1,
+        (binaryStar (siteRay true a X) (siteRay false b X)).2 q = siteRay true a X ∨
+          (binaryStar (siteRay true a X) (siteRay false b X)).2 q = siteRay false b X := by
+      intro q
+      show (if q.val = 0 then _ else _) = _ ∨ (if q.val = 0 then _ else _) = _
+      split
+      · exact .inl rfl
+      · exact .inr rfl
+    rcases hcases q with h | h
+    · exact hq.trans h
+    · rw [hq.trans h] at hr
+      exact absurd ((hasSelectedColour_siteRay plainTerm_X).mp hr) hb
+  have hl := key d.left d.dual.1
+  have hr := key d.right d.dual.2.1
+  have hd := Dual.mono (siteColours_le _) d.dual
+  rw [hl, hr] at hd
+  simpa using ((dual_siteRay_iff plainTerm_X plainTerm_X).mp hd).1
+
+/-- **The frozen cut of `∅` against an axiom's vehicle**, at the address `w` of `Xᵢ^⊥` and `Xᵢ`: the
+star `[w(X), −u(X)]`, the axiom's ray at `w` frozen. -/
+theorem frozenCut_wire (i : Nat) {w u : SequentVertex} (hwu : w ≠ u) :
+    (frozenCut hMGU (formulaSites (.negAtom i) w) (emptyConstellation signature)
+        (wire w u)).PresentationEquivalent
+      (freeze (formulaSites (.negAtom i) w) (ofPairs [((true, .address w), (false, .address u))])) := by
+  rw [wire_eq_ofPairs]
+  obtain ⟨e₁⟩ := frozenContraction_equivalent hMGU (L := formulaSites (.negAtom i) w)
+    ⟨RawConstellation.disjointUnion_empty_left
+      (ofPairs [((true, .address w), (false, .address u))])⟩
+  obtain ⟨e₂⟩ := frozenContraction_of_unlinked hMGU (L := formulaSites (.negAtom i) w)
+    (wire_unlinked (a := .address w) (b := .address u) fun h =>
+      hwu (StableSite.address.inj h).symm)
+  exact ⟨e₁.trans e₂⟩
+
+/-- **The wired cut of `∅` against an axiom's vehicle**, through the wire of `Xᵢ^⊥` from `w` to `v`:
+the star `[w(X), −u(X)]`, the wire's ray at `w` frozen. -/
+theorem wiredCut_wire (i : Nat) {w v u : SequentVertex} (hwv : w ≠ v) (hwu : w ≠ u)
+    (hvu : v ≠ u) :
+    (wiredCut hMGU (.negAtom i) w v (emptyConstellation signature)
+        (wire v u)).PresentationEquivalent
+      (freeze (wiredSites (.negAtom i) w v)
+        (ofPairs [((true, .address w), (false, .address u))])) := by
+  let a : SignedSite := (true, .address w)
+  let x : SignedSite := (false, .address v)
+  let z : SignedSite := (false, .address u)
+  have e₀ : (compose (emptyConstellation signature) (ofPairs [(a, x)])
+      (ofPairs [(siteOpposite x, z)])).PresentationEquiv (ofPairs (twoStar a x z)) :=
+    (((RawConstellation.disjointUnion_empty_left _).disjointUnion
+      (RawConstellation.PresentationEquiv.refl _))).trans (ofPairsAppend [(a, x)] _).symm
+  have hlink : ∀ {i' j' : Nat} (r : IndexedRay (ofPairs (twoStar a x z)) i')
+      (s : IndexedRay (ofPairs (twoStar a x z)) j'), Dual selectStable r.value s.value →
+        HasSelectedColour (siteColours (wiredSites (.negAtom i) w v)) r.value := by
+    intro i' j' r s hd
+    rcases twoStar_ray r with ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩
+    · rw [h]
+      exact (hasSelectedColour_siteRay (b := true) plainTerm_X).mpr (.inl rfl)
+    · rw [h]
+      exact (hasSelectedColour_siteRay (b := false) plainTerm_X).mpr (.inr rfl)
+    · rw [h]
+      exact (hasSelectedColour_siteRay (b := true) plainTerm_X).mpr (.inr rfl)
+    · rw [h] at hd
+      rcases twoStar_ray s with ⟨-, -, h'⟩ | ⟨-, -, h'⟩ | ⟨-, -, h'⟩ | ⟨-, -, h'⟩
+      · rw [h'] at hd
+        obtain ⟨-, hs, -⟩ := (dual_siteRay_iff (b := false) (b' := true) (ℓ := .address u)
+          (ℓ' := .address w) plainTerm_X plainTerm_X).mp hd
+        exact absurd (StableSite.address.inj hs).symm hwu
+      · rw [h'] at hd
+        obtain ⟨-, hs, -⟩ := (dual_siteRay_iff (b := false) (b' := false) (ℓ := .address u)
+          (ℓ' := .address v) plainTerm_X plainTerm_X).mp hd
+        exact absurd (StableSite.address.inj hs).symm hvu
+      · rw [h'] at hd
+        obtain ⟨-, hs, -⟩ := (dual_siteRay_iff (b := false) (b' := true) (ℓ := .address u)
+          (ℓ' := .address v) plainTerm_X plainTerm_X).mp hd
+        exact absurd (StableSite.address.inj hs).symm hvu
+      · rw [h'] at hd
+        obtain ⟨hs, -, -⟩ := (dual_siteRay_iff (b := false) (b' := false) (ℓ := .address u)
+          (ℓ' := .address u) plainTerm_X plainTerm_X).mp hd
+        exact absurd hs (by decide)
+  have hnd : (pairEnds (twoStar a x z)).Nodup := by
+    simp [pairEnds_twoStar, a, x, z, siteOpposite, hwv, hvu]
+  have hwz : a.2 ≠ z.2 := fun h => hwu (StableSite.address.inj h)
+  have hΨ : wire v u = ofPairs [(siteOpposite x, z)] := wire_eq_ofPairs v u
+  rw [hΨ]
+  obtain ⟨c₁⟩ := contracted_equivalent hMGU (B := siteColours (wiredSites (.negAtom i) w v))
+    ⟨e₀⟩
+  obtain ⟨c₂⟩ := (FrozenCutSelection.execution_selectStable_equiv_contracted hMGU hlink).2
+  obtain ⟨c₃⟩ := twoStar_execution hnd hwz hMGU
+  exact ⟨FrozenCutChecks.freeze_equiv _ (c₁.trans (c₂.symm.trans c₃))⟩
+
+/-- **The frozen cut of two members depends on the address**, up to the choice of presentation
+alone. `∅` is a member of `⊢ Xᵢ^⊥` at `w` and at `w'`, the axiom's vehicle one of `⊢ Xᵢ, Xᵢ^⊥` with
+`Xᵢ` at `w` and at `w'`, and the two frozen cuts, `[w(X), −u(X)]` and `[w'(X), −u(X)]`, are not
+equivalent presentations. -/
+theorem cut_address_dependent (i : Nat) {w w' u : SequentVertex} (hwu : w ≠ u) (hwu' : w' ≠ u)
+    (hne : w ≠ w') :
+    (placed [(.negAtom i, w)] (emptyConstellation signature) ∧
+        placed [(Formula.dual (.negAtom i), w), (.negAtom i, u)] (wire w u)) ∧
+      (placed [(.negAtom i, w')] (emptyConstellation signature) ∧
+        placed [(Formula.dual (.negAtom i), w'), (.negAtom i, u)] (wire w' u)) ∧
+      ¬ (frozenCut hMGU (formulaSites (.negAtom i) w) (emptyConstellation signature)
+          (wire w u)).PresentationEquivalent
+        (frozenCut hMGU (formulaSites (.negAtom i) w') (emptyConstellation signature)
+          (wire w' u)) := by
+  refine ⟨⟨empty_placed_negAtom i w, wire_placed i hwu⟩,
+    ⟨empty_placed_negAtom i w', wire_placed i hwu'⟩, ?_⟩
+  rintro ⟨e⟩
+  obtain ⟨e₁⟩ := frozenCut_wire hMGU i hwu
+  obtain ⟨e₂⟩ := frozenCut_wire hMGU i hwu'
+  exact not_equivalent_frozen_wires (L := formulaSites (.negAtom i) w)
+    (L' := formulaSites (.negAtom i) w') rfl (fun h => hwu (StableSite.address.inj h).symm) rfl
+    (fun h => hwu' (StableSite.address.inj h).symm) (fun h => hne (StableSite.address.inj h))
+    ⟨(e₁.symm.trans e).trans e₂⟩
+
+/-- **So R0 fails up to the choice of presentation alone, for the frozen cut of two members**: with a
+relocation that moves `w` onto another address `w'` and keeps the context's `u`. -/
+theorem not_cut_relocate (i : Nat) {w w' u : SequentVertex} (hwu : w ≠ u) (hwu' : w' ≠ u)
+    (hne : w ≠ w') {ρ : SiteRelocation} (hw : ρ.MovesBelow w w') (hu : ρ.MovesBelow u u) :
+    placed [(.negAtom i, w)] (emptyConstellation signature) ∧
+      placed [(Formula.dual (.negAtom i), w), (.negAtom i, u)] (wire w u) ∧
+      ¬ (frozenCut hMGU (formulaSites (.negAtom i) w') (ρ.relocate (emptyConstellation signature))
+          (ρ.relocate (wire w u))).PresentationEquivalent
+        (ρ.relocate (frozenCut hMGU (formulaSites (.negAtom i) w) (emptyConstellation signature)
+          (wire w u))) := by
+  obtain ⟨⟨h₁, h₂⟩, -, hnot⟩ := cut_address_dependent hMGU i hwu hwu' hne
+  refine ⟨h₁, h₂, ?_⟩
+  have hloc := located_frozenCut hMGU (A := .negAtom i) (Γ := []) (Δ := [(.negAtom i, u)]) h₁ h₂
+  have hfix : Moves ρ ([] ++ [(Formula.negAtom i, u)]) ([] ++ [(Formula.negAtom i, u)]) :=
+    .cons _ hu .nil
+  have hwire : ρ.relocate (wire w u) = wire w' u := by
+    rw [wire_eq_ofPairs, wire_eq_ofPairs, relocate_ofPairs]
+    show ofPairs [((true, ρ.map (.address w)), (false, ρ.map (.address u)))] = _
+    rw [hw.root, hu.root]
+  rw [relocate_fixed hloc hfix.map_fixed, hwire, CutWiring.relocate_emptyConstellation]
+  exact fun ⟨e⟩ => hnot ⟨e.symm⟩
+
+/-- **The wired cut of two members depends on the interface addresses**, up to the choice of
+presentation alone: with the same members, `[w(X), −u(X)]` and `[w'(X), −u(X)]`, whatever the second
+addresses. -/
+theorem wiredCut_address_dependent (i : Nat) {w v w' v' u : SequentVertex} (hwv : w ≠ v)
+    (hwu : w ≠ u) (hvu : v ≠ u) (hwv' : w' ≠ v') (hwu' : w' ≠ u) (hvu' : v' ≠ u) (hne : w ≠ w') :
+    (placed [(.negAtom i, w)] (emptyConstellation signature) ∧
+        placed [(Formula.dual (.negAtom i), v), (.negAtom i, u)] (wire v u)) ∧
+      (placed [(.negAtom i, w')] (emptyConstellation signature) ∧
+        placed [(Formula.dual (.negAtom i), v'), (.negAtom i, u)] (wire v' u)) ∧
+      ¬ (wiredCut hMGU (.negAtom i) w v (emptyConstellation signature)
+          (wire v u)).PresentationEquivalent
+        (wiredCut hMGU (.negAtom i) w' v' (emptyConstellation signature) (wire v' u)) := by
+  refine ⟨⟨empty_placed_negAtom i w, wire_placed i hvu⟩,
+    ⟨empty_placed_negAtom i w', wire_placed i hvu'⟩, ?_⟩
+  rintro ⟨e⟩
+  obtain ⟨e₁⟩ := wiredCut_wire hMGU i hwv hwu hvu
+  obtain ⟨e₂⟩ := wiredCut_wire hMGU i hwv' hwu' hvu'
+  exact not_equivalent_frozen_wires (L := wiredSites (.negAtom i) w v)
+    (L' := wiredSites (.negAtom i) w' v') (.inl rfl)
+    (fun h => h.elim (fun h => hwu (StableSite.address.inj h).symm)
+      (fun h => hvu (StableSite.address.inj h).symm)) (.inl rfl)
+    (fun h => h.elim (fun h => hwu' (StableSite.address.inj h).symm)
+      (fun h => hvu' (StableSite.address.inj h).symm)) (fun h => hne (StableSite.address.inj h))
+    ⟨(e₁.symm.trans e).trans e₂⟩
+
+end Fails
 
 end TranscendentalSyntax.MLL.LocalisedStellar.FrozenCutRelocation
