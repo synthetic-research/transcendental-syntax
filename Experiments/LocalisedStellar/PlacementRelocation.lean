@@ -21,11 +21,11 @@ ES2022 as printed; (c) stays the established reconstruction in the main library.
 - *Two apart addresses are the images of the roots* `(0, [])` and `(1, [])`
   (`exists_movesBelow_pair`), by a shift to two fresh conclusions and two exchanges of subtrees,
   each of which keeps the subtree of the other (`swapReloc_movesBelow_self`, `movesBelow_comp`).
-- *Moves side by side and in turn* (`MovesPlacement.append`, `MovesPlacement.of_fixed`,
-  `MovesPlacement.comp`). Two relocations that move one placement onto another agree on its sites
-  (`MovesPlacement.map_eq`), so they relocate alike a constellation located there
-  (`MovesPlacement.relocate_eq`), and one that moves a placement onto itself keeps such a
-  constellation (`MovesPlacement.relocate_self`).
+- *Entry by entry* (`MovesPlacement.head`, `MovesPlacement.tail`), *side by side and in turn*
+  (`MovesPlacement.append`, `MovesPlacement.of_fixed`, `MovesPlacement.comp`). Two relocations that
+  move one placement onto another agree on its sites (`MovesPlacement.map_eq`), so they relocate
+  alike a constellation located there (`MovesPlacement.relocate_eq`), and one that moves a placement
+  onto itself keeps such a constellation (`MovesPlacement.relocate_self`).
 - *Any two apart placements of the same formulas are moved one onto the other* by some relocation,
   which keeps the subtrees of given addresses apart from both, whatever the overlap of the two
   (`exists_movesPlacement`).
@@ -188,6 +188,18 @@ end Pair
 section Algebra
 
 variable {ρ ρ' σ : SiteRelocation} {Θ Θ' Θ'' Θ₁ Θ₁' Θ₂ Θ₂' : Placement}
+
+/-- **The first entry's subtree is moved onto the first new one's.** -/
+theorem MovesPlacement.head {C C' : Formula} {w w' : SequentVertex}
+    (h : MovesPlacement ρ ((C, w) :: Θ) ((C', w') :: Θ')) : ρ.MovesBelow w w' := by
+  cases h with
+  | cons _ hw _ => exact hw
+
+/-- **And the other entries onto the other new ones.** -/
+theorem MovesPlacement.tail {c c' : Formula × SequentVertex}
+    (h : MovesPlacement ρ (c :: Θ) (c' :: Θ')) : MovesPlacement ρ Θ Θ' := by
+  cases h with
+  | cons _ _ t => exact t
 
 /-- **Placements moved side by side.** -/
 theorem MovesPlacement.append (h₁ : MovesPlacement ρ Θ₁ Θ₁') (h₂ : MovesPlacement ρ Θ₂ Θ₂') :

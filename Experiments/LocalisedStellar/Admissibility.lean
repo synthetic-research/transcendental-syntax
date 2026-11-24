@@ -18,7 +18,10 @@ the main library.
   are allowed. Equivalently, the sign profile of `C` in `Φ`, its leaf routes with the signs of the
   active rays there (`signProfile`), is the designated one (`designatedProfile`,
   `admissibleAt_iff_signProfile`); and at each leaf site of `C`, `Φ` has active rays of the leaf's
-  sign and of no other (`admissibleAt_iff_leafSign`).
+  sign and of no other (`admissibleAt_iff_leafSign`). The profile, so admissibility, does not see
+  the equality up to the sites of plain rays or a relocation of the formula's subtree
+  (`signProfile_plainSite`, `signProfile_relocate`, `admissibleAt_plainSite`,
+  `admissibleAt_relocate`).
 - *At the entries that are not cut* (`admissibleAt_wiredCut_left`, `admissibleAt_wiredCut_right`):
   the wired cut of two members is admissible at an entry of one of them if and only if that member
   is. Every statement below on the admissibility of composites follows.
@@ -34,7 +37,9 @@ the main library.
   their output `B`. The composite of two morphisms is admissible if and only if the first is
   admissible at its input and the second at its output, nothing being asked at the interface
   (`isAdmissible_wiredCut_iff`, from `admissibleAt_input` and `admissibleAt_output`), so the
-  admissible morphisms are closed under composition (`IsAdmissible.comp`).
+  admissible morphisms are closed under composition (`IsAdmissible.comp`). At its output the
+  composite has active rays of the signs that the second morphism has there, and at its input of
+  those that the first has (`signProfile_output`, `signProfile_input`).
 - *Admissible arrows* (`IsAdmissibleArrow`): arrows admissible at every entry. The composite of two
   arrows is one if and only if the two are admissible at the entries that are not cut
   (`isAdmissibleArrow_comp_iff`).
@@ -66,7 +71,8 @@ identity.
 `admissibleAt_input` through the sign profiles of a composite (its `signProfile_output` and
 `signProfile_input`); here they are the cases of `admissibleAt_wiredCut_right` and
 `admissibleAt_wiredCut_left` at one entry, so that the admissibility of composites is stated once,
-and the profiles of composites are not ported here. Otherwise the statements are the probes', with
+and the profiles of composites are cases of `hasSiteRay_wiredCut_right` and `_left` too. Otherwise
+the statements are the probes', with
 `hMGU` first in those on morphisms (`admissibleAt_output`, `admissibleAt_input`,
 `isAdmissible_wiredCut_iff`, `IsAdmissible.comp`).
 
@@ -74,9 +80,9 @@ and the profiles of composites are not ported here. Otherwise the statements are
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
 and no equivalence with ES2022's semantics is claimed. MLL without units.
 
-**Not here.** That admissibility respects relocations and the equality up to the sites of plain
-rays, that the canonical identity is a unit for the morphisms admissible at the interface and only
-for them, and the category of the admissible morphisms are not ported here.
+**Not here.** The unit laws, which the canonical identity satisfies exactly at the admissible
+entries, are in `LocalisedStellar.UnitLaws`, and which objects have identities in
+`LocalisedStellar.IdentityCriterion`; no category of the admissible morphisms is stated here.
 `isAdmissible_iff_placedSign` stays on the research branch. Statements of the research probes
 `Probe/AdmissibleMorphisms.lean`, `Probe/AdmissibleFixedPoints.lean` (the canonical identity) and
 `Probe/PolycategoryArrows.lean` (admissible arrows), of branch
@@ -91,7 +97,7 @@ open SourceStellar
 
 section At
 
-variable {C : Formula} {w : SequentVertex} {Φ : RawConstellation signature}
+variable {C : Formula} {w w' : SequentVertex} {Φ Φ' : RawConstellation signature}
 
 /-- **The sign profile** of the formula `C` at `w` in `Φ`: the leaf routes of `C`, each with the
 signs of the active rays of `Φ` at the leaf. A relation between routes of `C` and signs, so
@@ -143,6 +149,28 @@ theorem admissibleAt_iff_leafSign :
   · intro h
     refine funext fun π => funext fun s => propext (and_congr_right fun hπ => ?_)
     rw [h _ (formulaSites_of_route C w hπ) s, leafSign_route C w hπ]
+
+/-- **The sign profile respects the equality up to the sites of plain rays.** -/
+theorem signProfile_plainSite (h : PlainSiteEquivalent Φ Φ') :
+    signProfile C w Φ = signProfile C w Φ' :=
+  funext fun _ => funext fun _ => propext (and_congr_right fun _ => hasSiteRay_plainSite h)
+
+/-- **The sign profile does not see a relocation of the formula's subtree.** -/
+theorem signProfile_relocate {ρ : SiteRelocation} {S : StableSite → Prop} (hΦ : Located S Φ)
+    (hρ : ρ.MovesBelow w w') : signProfile C w' (ρ.relocate Φ) = signProfile C w Φ :=
+  funext fun π => funext fun _ => propext (and_congr_right fun _ => by
+    rw [← hρ π]
+    exact hasSiteRay_relocate ρ hΦ)
+
+/-- **Admissibility respects the equality up to the sites of plain rays.** -/
+theorem admissibleAt_plainSite (h : PlainSiteEquivalent Φ Φ') :
+    AdmissibleAt C w Φ ↔ AdmissibleAt C w Φ' := by
+  rw [admissibleAt_iff_signProfile, admissibleAt_iff_signProfile, signProfile_plainSite h]
+
+/-- **Admissibility does not see a relocation of the formula's subtree.** -/
+theorem admissibleAt_relocate {ρ : SiteRelocation} {S : StableSite → Prop} (hΦ : Located S Φ)
+    (hρ : ρ.MovesBelow w w') : AdmissibleAt C w' (ρ.relocate Φ) ↔ AdmissibleAt C w Φ := by
+  rw [admissibleAt_iff_signProfile, admissibleAt_iff_signProfile, signProfile_relocate hΦ hρ]
 
 end At
 
@@ -233,6 +261,26 @@ structure IsAdmissible (A B : Formula) (a b : SequentVertex)
   morphism : IsMorphism A B a b f
   input : AdmissibleAt A.dual a f
   output : AdmissibleAt B b f
+
+/-- **The output's sign profile**: at the leaves of `C`, the composite `A → C` of `f : A → B` and
+`g : B → C` has active rays of the signs that `g` has. -/
+theorem signProfile_output (hap : PlacedApart [(A.dual, a), (B, b), (B.dual, b'), (C, c)])
+    (hf : IsMorphism A B a b f) (hg : IsMorphism B C b' c g) :
+    signProfile C c (wiredCut hMGU B b b' f g) = signProfile C c g :=
+  funext fun π => funext fun _ => propext (and_congr_right fun hπ =>
+    hasSiteRay_wiredCut_right hMGU (Γ := [(A.dual, a)]) (Δ := [(C, c)])
+      (placedApart_of_addresses hap) (placed_perm (List.Perm.swap _ _ _) hf.mem) hg.mem
+      ⟨(C, c), List.mem_singleton.mpr rfl, formulaSites_of_route C c hπ⟩)
+
+/-- **The input's sign profile**: at the leaves of `A^⊥`, it has active rays of the signs that `f`
+has. -/
+theorem signProfile_input (hap : PlacedApart [(A.dual, a), (B, b), (B.dual, b'), (C, c)])
+    (hf : IsMorphism A B a b f) (hg : IsMorphism B C b' c g) :
+    signProfile A.dual a (wiredCut hMGU B b b' f g) = signProfile A.dual a f :=
+  funext fun π => funext fun _ => propext (and_congr_right fun hπ =>
+    hasSiteRay_wiredCut_left hMGU (Γ := [(A.dual, a)]) (Δ := [(C, c)])
+      (placedApart_of_addresses hap) (placed_perm (List.Perm.swap _ _ _) hf.mem) hg.mem
+      ⟨(A.dual, a), List.mem_singleton.mpr rfl, formulaSites_of_route A.dual a hπ⟩)
 
 /-- **The composite is admissible at its output exactly when the second morphism is**: the case of
 `admissibleAt_wiredCut_right` at the entry `C`. -/
