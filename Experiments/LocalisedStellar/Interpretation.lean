@@ -33,8 +33,8 @@ the main library.
   `Tₖ = ¬⟦Cₖ⟧` at `Cₖ`'s root placement (`sequent`, through `placed` and `placedTests`). This
   n-ary form is the definition. That it equals the iterated ⅋ is not claimed here:
   `LocalisedStellar.Associativity` proves it for two conclusions (`sequent_two`), and
-  `LocalisedStellar.FormulaAssociativity` for any number of them and every bracketing, under `hMGU`
-  (`sequent_eq_iterPar`).
+  `LocalisedStellar.FormulaAssociativity` for every nonempty sequent and every bracketing of its
+  root placement, under `hMGU` (`sequent_eq_iterPar`).
 - Item 3, its interpretation-level half: for every selection of the site colours, the basis,
   connectives, tests, placements and sequents are those of the model (`basisFor_eq`, `tensorFor_eq`,
   `parFor_eq`, `interpFor_eq`, `testsFor_eq`, `placedTestsFor_eq`, `placedFor_eq`,

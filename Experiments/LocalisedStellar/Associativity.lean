@@ -83,9 +83,10 @@ local par are included in it, for all formulas: `⟦C₁⟧ ⅋ (⟦C₂⟧ ⅋ 
 `LocalisedStellar.FormulaAssociativity`, under `hMGU`:
 - *Formula-level associativity*: the tensor and the local par are associative on the interpretations
   of formulas, at any apart addresses (`par_assoc_apart`, `tensor_assoc_apart`).
-- *The n-ary interpretation is the iterated par*, for any number of conclusions and every bracketing
-  (`sequent_eq_iterPar`): so the inclusions of `right_subset_sequent` and `left_subset_sequent` are
-  equalities. Those inclusions need no `hMGU`, nor does `sequent_two`.
+- *The n-ary interpretation is the iterated par*, for every nonempty sequent and every bracketing of
+  its root placement (`sequent_eq_iterPar`): so the inclusions of `right_subset_sequent` and
+  `left_subset_sequent` are equalities. Those inclusions need no `hMGU`, nor does `sequent_two`. The
+  empty sequent has no bracketing, and nothing is said of it.
 
 The counterexamples above do not contradict these, since their third operand is not a formula
 behaviour. What they show is that the library's inputs to associativity, closure extension and an

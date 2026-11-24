@@ -12,7 +12,7 @@ in the main library.
 
 **What it proves.** Under `hMGU`:
 - *All bracketings agree* (`iterPar_eq_of_placement_eq`): two bracketings of one apart placement
-  have the same iterated par, for any number of formulas.
+  have the same iterated par, for any positive number of formulas (a bracketing has a leaf).
 - *A sequent is an iterated par* (`sequent_eq_iterPar`, `exists_sequent_eq_iterPar`): the n-ary
   interpretation of a nonempty sequent is the iterated local par along every bracketing of its root
   placement.
@@ -84,7 +84,8 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (
 
 include hMGU in
 /-- **All bracketings of one apart placement have the same iterated par**: the local par of the
-interpretations of formulas is associative at any apart addresses, for any number of formulas. -/
+interpretations of formulas is associative at any apart addresses, for any positive number of
+formulas (a bracketing has a leaf). -/
 theorem iterPar_eq_of_placement_eq {b b' : Bracketing} (hap : PlacedApart b.placement)
     (h : b.placement = b'.placement) : b.iterPar = b'.iterPar := by
   rw [← placed_eq_iterPar hMGU b hap, ← placed_eq_iterPar hMGU b' (h ▸ hap), h]
