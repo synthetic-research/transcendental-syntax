@@ -1,6 +1,9 @@
 import Lean
 import Probe.MultiplicativeRetraction
-import Probe.PolycategoryArrows
+import Probe.PolycategoryClosed
+import Probe.PolycategoryExamples
+import Probe.PolycategoryLists
+import Probe.PolycategoryNets
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -17,7 +20,10 @@ run_cmd do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let audited : List Name := [`Probe.MultiplicativeCut, `Probe.MultiplicativeRetraction,
-    `Probe.PolycategoryArrows]
+    `Probe.PolycategoryArrows, `Probe.PolycategoryLaws, `Probe.PolycategoryLists,
+    `Probe.PolycategoryTensor, `Probe.PolycategoryExamples, `Probe.PolycategoryStructural,
+    `Probe.PolycategoryCategory, `Probe.PolycategoryClosed, `Probe.PolycategoryDefinable,
+    `Probe.PolycategoryNets]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -66,3 +72,82 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms comp_identity
 #print axioms identity_comp
 #print axioms comp_identity_iff
+-- P3
+#print axioms CyclicOperadLaws.rename_independent
+#print axioms CyclicOperadLaws.parallel
+#print axioms CyclicOperadLaws.comp_independent
+#print axioms CyclicOperadUnitLaws.unit_left
+#print axioms ClosedClass.laws
+#print axioms arrow_laws
+#print axioms admissible_arrow_laws
+-- P3b
+#print axioms ListSame.trans
+#print axioms listSame_iff
+#print axioms exists_listSame
+#print axioms ListSame.perm
+#print axioms ListSame.comp
+#print axioms ListSame.comp_at
+#print axioms exists_composable
+#print axioms listSame_ident
+#print axioms exists_root_representative
+-- P4
+#print axioms isCotensor_iff
+#print axioms IsTensor.natural
+#print axioms IsTensor.natural_rename
+#print axioms IsTensor.rename
+#print axioms isArrow_par_iff
+#print axioms isAdmissibleArrow_par_iff
+#print axioms tensorWires_isAdmissibleArrow
+#print axioms tensorWires_comp
+#print axioms tensorWires_comp_iff
+#print axioms tensorWires_comp_admissible
+#print axioms tensorWires_comp_injective
+#print axioms tensorWires_comp_surjective
+#print axioms tensorWires_comp_completion
+#print axioms tensorArrow_isTensor
+#print axioms tensorArrow_isCotensor
+#print axioms inertStar_not_composite
+#print axioms exists_same_composite
+#print axioms tensorWires_not_isTensor
+-- P5
+#print axioms tensorMor_bifunctor
+#print axioms tensorMor_bifunctor_admissible
+#print axioms parMor_bifunctor
+#print axioms parMor_bifunctor_admissible
+#print axioms IsArrow.tensor_symm
+#print axioms IsArrow.tensor_assoc
+#print axioms IsArrow.curry
+#print axioms IsArrow.uncurry
+#print axioms tensor_symm_natural
+#print axioms tensor_assoc_natural
+#print axioms rootComp_tree
+#print axioms rootSymm_laws
+#print axioms rootAssoc_laws
+#print axioms wiredCut_par_union
+#print axioms rootCurry_natural_left
+#print axioms rootCurry_natural_right
+#print axioms rootCurry_laws
+-- P6
+#print axioms plainSiteEquivalent_iff_of_wireShaped
+#print axioms wireShaped_plainSite
+#print axioms wireShaped_relocate
+#print axioms wireShaped_disjointUnion
+#print axioms wireShaped_etaWires
+#print axioms definable_placed_iff
+#print axioms definable_placed_iff_equivalent
+#print axioms exists_admissible_not_definable
+#print axioms wiredCut_interp_equivalent
+#print axioms IsDefinableArrow.comp
+#print axioms definable_arrow_laws
+#print axioms tensorWires_comp_wireShaped_iff
+#print axioms tensorArrow_isTensor_definable
+#print axioms tensorArrow_isCotensor_definable
+#print axioms vehicle_isDefinableArrow
+#print axioms exists_correctLinking
+#print axioms not_isDefinableArrow_nil
+#print axioms vehicle_plainSiteEquivalent_iff
+#print axioms etaWires_eq_vehicle
+#print axioms exists_composedLinking
+#print axioms IsComposedLinking.isCorrectLinking
+#print axioms IsComposedLinking.unique
+#print axioms wiredCut_presents_composed
