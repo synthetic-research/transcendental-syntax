@@ -458,6 +458,10 @@ Experiments.LocalisedStellar.IdentityCriterion	X
 Experiments.LocalisedStellar.LawRecords	X
 Experiments.LocalisedStellar.AdmissibleCategory	X
 Experiments.LocalisedStellar.MorphismDuality	X
+Experiments.LocalisedStellar.ParRule	X
+Experiments.LocalisedStellar.TensorRule	X
+Experiments.LocalisedStellar.EtaExpandedCut	X
+Experiments.LocalisedStellar.TensorParStep	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X

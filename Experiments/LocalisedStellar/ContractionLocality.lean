@@ -33,7 +33,8 @@ sense (role X), not ES2022 as printed; (c) stays the established reconstruction 
   (`frozenContraction_equiv_self_iff`). That it has no link for `L` is not enough: a ray there
   without partner is frozen. A side without rays at `L` stays as it is
   (`frozenContraction_disjointUnion_right`, `frozenContraction_disjointUnion_left`), and sites where
-  there is no ray change nothing (`frozenContraction_sitesUnion`).
+  there is no ray change nothing (`frozenContraction_sitesUnion`, on either side of the union,
+  `frozenContraction_sitesUnion_left`).
 
 Every equivalence is of presentations (`RawConstellation.PresentationEquivalent`): a bijection of
 the stars and, for each star, a bijection of its rays and one permutation of the variables.
@@ -52,7 +53,8 @@ sites.
 **Changes from the research proofs.** The statements are those of the probe, with
 `contracted_congr`, `frozenContraction_congr` and `frozenContraction_equiv_self_iff` its
 `contracted_equivalent`, `frozenContraction_equivalent` and `frozenContraction_equivalent_self_iff`,
-`frozenContraction_sitesUnion` its `frozenContraction_siteOr_right`, and `noSelectedRay_congr` and
+`frozenContraction_sitesUnion` and `frozenContraction_sitesUnion_left` its
+`frozenContraction_siteOr_right` and `frozenContraction_siteOr_left`, and `noSelectedRay_congr` and
 `freeze_of_noSelectedRay` its `noSelectedRay_of_equivalent` and `freeze_eq_self`.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
@@ -283,6 +285,13 @@ theorem frozenContraction_sitesUnion (h : X.NoSelectedRay (siteColours L₂)) :
   rw [← freeze_freeze (contracted hMGU X (siteColours L₁)),
     freeze_of_noSelectedRay (noSelectedRay_freeze_of (noSelectedRay_contracted hMGU h))] at e
   exact ⟨e⟩
+
+/-- **And so do those on the left.** -/
+theorem frozenContraction_sitesUnion_left (h : X.NoSelectedRay (siteColours L₁)) :
+    (frozenContraction hMGU (sitesUnion L₁ L₂) X).PresentationEquivalent
+      (frozenContraction hMGU L₂ X) := by
+  rw [sitesUnion_comm]
+  exact frozenContraction_sitesUnion hMGU h
 
 end Frozen
 
