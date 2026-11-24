@@ -201,9 +201,8 @@ theorem closedPair_execution (hs : PlainTerm s) (ht : PlainTerm t) (hu : Unifiab
 
 /-- **The brief's instance**: `Ex([+ℓ(X)] ⊎ [−ℓ(Y)])` is presented by `[[]]`. -/
 theorem closedPair_execution_XY :
-    (rayInjectiveExecutionRaw hMGU
-        ((oneRay true ℓ X).disjointUnion (oneRay false ℓ (.var 1))) selectStable).PresentationEquivalent
-      emptyStar :=
+    (rayInjectiveExecutionRaw hMGU ((oneRay true ℓ X).disjointUnion (oneRay false ℓ (.var 1)))
+      selectStable).PresentationEquivalent emptyStar :=
   closedPair_execution hMGU (c := true) plainTerm_X (.var 1) (unifiable_X _)
 
 /-- **(d) The executed closed component still counts as one class beside any `Ψ`**:
