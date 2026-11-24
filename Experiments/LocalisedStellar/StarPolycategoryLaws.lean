@@ -6,8 +6,11 @@ right-sided case: of its data only the hom-sets `P(; Δ)`, the identities `1^r_A
 the compositions `∘^r_A` exist. This is an experimental interface for the model's laws: the records
 are the form in which `LocalisedStellar.ArrowStarPolycategory` states the laws of the arrows of the
 localised stellar model ((V0) in #58, C3), and the facts on permutations exist only to state those
-laws, not as a general theory of `∗`-polycategories. The module does not import the model. Like the
-model, it is in the experiments (role X).
+laws, not as a general theory of `∗`-polycategories. They are in a module of their own because they
+are not the records of `LocalisedStellar.CyclicOperadLaws`: those are Curien and Obradović's, with
+named entries, renamings and a partial composition; these transcribe Definition 7.2, which builds
+on lists of objects, the action of their permutations and a total composition, positions and not
+names. The module does not import the model. Like the model, it is in the experiments (role X).
 
 **Isomorphisms of lists** (`ListIso Γ Γ'`): the object-preserving permutations of Shulman's §2,
 given as the entries of `Γ`, in order, each with its position in `Γ'`. They are `refl`, `trans`
