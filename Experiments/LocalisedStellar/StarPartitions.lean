@@ -30,12 +30,16 @@ not ES2022 as printed; (c) stays the established reconstruction in the main libr
   site, and `SiteMatched.connected`).
 - Witness partitions realised. Every witness partition of `C` (`SitePartition.Wit`) is the star
   partition of a generic twin that is itself a witness of `C`'s interface (`FormulaWitness`), for
-  every sign map with the leaf signs (`exists_formulaWitness_starPartition`).
+  every sign map with the leaf signs (`exists_formulaWitness_starPartition`). At a `⅋`, the fusion
+  of two partitions realised by two interfaces is realised by the join of two witnesses
+  (`exists_parWitness_starPartition`).
 - Tests. A generic side and a test side make a site-matched union (`GenericSide.siteMatched`). So
   every star of a test of `C` holds a ray of the test sign (`tests_holdsSite`), and the star
   partition of a test of `C`, for the test signs, lies in `W(C)^⊥` (`tests_starPartition_orth`):
   the test makes a tree with each generic twin (`GenericSide.frame_tree`, through
-  `Interface.test_facts`), and the tree goes up to the partitions.
+  `Interface.test_facts`), and the tree goes up to the partitions. That is so for the tests of every
+  interface and every family of partitions that its generic witnesses realise
+  (`Interface.tests_starPartition_orth`).
 
 **What it provides to the members of sequents** (`LocalisedStellar.SequentMembers`,
 `LocalisedStellar.SignedSides`).
@@ -54,11 +58,12 @@ not ES2022 as printed; (c) stays the established reconstruction in the main libr
 **The key bound.** The main library's incidence constellation puts the ray of a site `ℓ` at the
 position `ℓ.key`, below a bound `N`. The statements that use it keep `ℓ.key < N` explicit:
 `SiteMatched` and `WeakSiteMatched` ask it of the sites of both sides (their fields `keyA` and
-`keyB`), and `tests_starPartition_orth` asks `N` to bound the keys of the formula's sites
-(`SitePartition.keys_bounded` gives one for every formula). It cannot be dropped: below the keys a
-ray has no position and its link is lost, so that `{a, b}` against itself, two blocks joined by
-two links, passes for a tree (`PartitionOrthogonalityExamples.double_tree_below_keys`, in
-`Calibration`, which the model's modules do not import).
+`keyB`), and `Interface.tests_starPartition_orth` and `tests_starPartition_orth` ask `N` to bound
+the keys of the sites (`SitePartition.keys_bounded` gives one for every formula). It cannot be
+dropped: below the keys a ray has no position and its link is lost, so that `{a, b}` against itself,
+two blocks joined by two links, passes for a tree
+(`PartitionOrthogonalityExamples.double_tree_below_keys`, in `Calibration`, which the model's
+modules do not import).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 1 [H3]: the dependency graph of the library's ray-injective execution: acyclicity
@@ -93,6 +98,12 @@ so these change form, not content. The other changes are in proofs only:
 site-matched unions is a copy of the proof of `SiteMatched.dependencyAcyclic`. Here that proof is
 the weak form's, and `SiteMatched.side_of_dual` and `SiteMatched.dependencyAcyclic` are its
 instances.
+
+`Interface.tests_starPartition_orth` (the probe's `interface_tests_starPartition_orth`) and
+`exists_parWitness_starPartition` are the general forms, for the bracketings of
+`LocalisedStellar.IteratedPars`, of the proofs of `tests_starPartition_orth` and of the `⅋` case of
+`exists_formulaWitness_starPartition`, which are their instances. The first is from
+`Probe/RelocParTransfer.lean` (branch `research/c3-v0-formula-associativity`), the second is new.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -747,6 +758,30 @@ theorem starPartition_joinedUnion {G₁ G₂ : RawConstellation signature} {S₁
       obtain rfl := u₁.star_eq hx ha
       exact ⟨2 * k', upB hu, upA hv⟩
 
+/-- **A fusion of two realised partitions is realised**: if two interfaces realise `W₁` and `W₂` as
+star partitions of generic witnesses, the join of the two stars that hold `x` and `y` realises the
+fusion of `W₁` and `W₂` at `x` and `y`. -/
+theorem exists_parWitness_starPartition {M₁ M₂ : PreBehaviour signature}
+    {S₁ S₂ : StableSite → Prop}
+    {F₁ F₂ : RawConstellation signature → RawConstellation signature → Prop}
+    (I₁ : Interface M₁ S₁ σ F₁) (I₂ : Interface M₂ S₂ σ F₂) {W₁ W₂ : Part} {x y : StableSite}
+    (h₁ : ∃ G, F₁ G G ∧ starPartition G σ = W₁) (h₂ : ∃ G, F₂ G G ∧ starPartition G σ = W₂)
+    (hx : W₁ x x) (hy : W₂ y y) :
+    ∃ G, ParWitness F₁ F₂ G G ∧ starPartition G σ = SitePartition.fuse W₁ W₂ x y := by
+  obtain ⟨G₁, g₁, e₁⟩ := h₁
+  obtain ⟨G₂, g₂, e₂⟩ := h₂
+  have hx' : starPartition G₁ σ x x := by rw [e₁]; exact hx
+  have hy' : starPartition G₂ σ y y := by rw [e₂]; exact hy
+  obtain ⟨k₁, hk₁, -⟩ := hx'
+  obtain ⟨k₂, hk₂, -⟩ := hy'
+  have o₁ : (G₁ k₁).isSome := by
+    obtain ⟨p, t, h⟩ := hk₁; exact RawConstellation.isSome_of_rayRef h
+  have o₂ : (G₂ k₂).isSome := by
+    obtain ⟨p, t, h⟩ := hk₂; exact RawConstellation.isSome_of_rayRef h
+  refine ⟨joinedUnion G₁ k₁ G₂ k₂, ⟨G₁, G₁, G₂, G₂, k₁, k₂, g₁, g₂, o₁, o₂, rfl, rfl⟩, ?_⟩
+  rw [starPartition_joinedUnion (I₁.generic g₁).2.vehicleSide (I₂.generic g₂).2.vehicleSide hk₁ hk₂,
+    e₁, e₂]
+
 /-- **Every witness partition of `C` is the star partition of a generic twin** that is itself a
 witness of `C`'s interface (`FormulaWitness`): one-ray members at the literals, unions at `⊗`,
 joins of the stars holding the two chosen sites at `⅋`. -/
@@ -768,21 +803,10 @@ theorem exists_formulaWitness_starPartition : ∀ (C : Formula) (w : SequentVert
       obtain ⟨G₂, g₂, e₂⟩ := exists_formulaWitness_starPartition b _ hb h₂
       exact ⟨G₁.disjointUnion G₂, ⟨G₁, G₁, G₂, G₂, g₁, g₂, rfl, rfl⟩, by
         rw [starPartition_disjointUnion, e₁, e₂]⟩
-  | .par a b, w, ⟨ha, hb⟩, _, ⟨W₁, W₂, x, y, h₁, h₂, hx, hy, rfl⟩ => by
-      obtain ⟨G₁, g₁, e₁⟩ := exists_formulaWitness_starPartition a _ ha h₁
-      obtain ⟨G₂, g₂, e₂⟩ := exists_formulaWitness_starPartition b _ hb h₂
-      have hx' : starPartition G₁ σ x x := by rw [e₁]; exact hx
-      have hy' : starPartition G₂ σ y y := by rw [e₂]; exact hy
-      obtain ⟨k₁, hk₁, -⟩ := hx'
-      obtain ⟨k₂, hk₂, -⟩ := hy'
-      have v₁ := ((interface_interp_of_hasLeafSigns a _ ha).generic g₁).2.vehicleSide
-      have v₂ := ((interface_interp_of_hasLeafSigns b _ hb).generic g₂).2.vehicleSide
-      have o₁ : (G₁ k₁).isSome := by
-        obtain ⟨p, t, h⟩ := hk₁; exact RawConstellation.isSome_of_rayRef h
-      have o₂ : (G₂ k₂).isSome := by
-        obtain ⟨p, t, h⟩ := hk₂; exact RawConstellation.isSome_of_rayRef h
-      refine ⟨joinedUnion G₁ k₁ G₂ k₂, ⟨G₁, G₁, G₂, G₂, k₁, k₂, g₁, g₂, o₁, o₂, rfl, rfl⟩, ?_⟩
-      rw [starPartition_joinedUnion v₁ v₂ hk₁ hk₂, e₁, e₂]
+  | .par a b, w, ⟨ha, hb⟩, _, ⟨W₁, W₂, x, y, h₁, h₂, hx, hy, rfl⟩ =>
+      exists_parWitness_starPartition (interface_interp_of_hasLeafSigns a _ ha)
+        (interface_interp_of_hasLeafSigns b _ hb) (exists_formulaWitness_starPartition a _ ha h₁)
+        (exists_formulaWitness_starPartition b _ hb h₂) hx hy
 
 end Realise
 
@@ -843,27 +867,38 @@ theorem tests_holdsSite {C : Formula} {w : SequentVertex} (hσ : HasLeafSigns σ
   · simp only [Prod.mk.injEq] at e
     omega
 
-/-- **The star partition of a test of `C` is in `W(C)^⊥`**, with `N` bounding the keys of `C`'s
-sites. For a witness partition `W`, a generic twin realises it
-(`exists_formulaWitness_starPartition`); the test is a tree with that twin
+/-- **The star partitions of the tests of an interface lie in the orthogonal of every family of
+partitions that its generic witnesses realise**, at nonempty sites whose keys `N` bounds. For a
+partition of the family, a generic witness realises it; the test is a tree with that witness
 (`GenericSide.frame_tree`, through `Interface.test_facts`), and the tree goes up to the partitions
 (`SiteMatched.forest`, `SiteMatched.connected`). Below the keys the incidence constellation loses
 links (`PartitionOrthogonalityExamples.double_tree_below_keys`, in `Calibration`). -/
-theorem tests_starPartition_orth {C : Formula} {w : SequentVertex} (hσ : HasLeafSigns σ C w)
-    {N : Nat} (hN : ∀ ℓ, formulaSites C w ℓ → ℓ.key < N) {T : RawConstellation signature}
-    (hT : neg (formulaSites C w) (interp C w) T) :
-    Orth N (Wit C w) (starPartition T (fun ℓ => !σ ℓ)) := by
+theorem Interface.tests_starPartition_orth {M : PreBehaviour signature} {S : StableSite → Prop}
+    {F : RawConstellation signature → RawConstellation signature → Prop} (I : Interface M S σ F)
+    (hne : ∃ ℓ, S ℓ) {𝒲 : Part → Prop}
+    (hreal : ∀ {W : Part}, 𝒲 W → ∃ G, F G G ∧ starPartition G σ = W) {N : Nat}
+    (hN : ∀ ℓ, S ℓ → ℓ.key < N) {T : RawConstellation signature} (hT : neg S M T) :
+    Orth N 𝒲 (starPartition T (fun ℓ => !σ ℓ)) := by
   intro W hW
-  have I := interface_interp_of_hasLeafSigns C w hσ
   obtain ⟨hpre, htree, -⟩ := I.test_facts hT
-  obtain ⟨G, hG, e⟩ := exists_formulaWitness_starPartition C w hσ hW
+  obtain ⟨G, hG, e⟩ := hreal hW
   obtain ⟨-, gG⟩ := I.generic hG
   obtain ⟨hac, hreach⟩ := htree hG
   have H := gG.siteMatched hpre hN
-  obtain ⟨ℓ₀, hℓ₀⟩ := SitePartition.formulaSites_nonempty C w
+  obtain ⟨ℓ₀, hℓ₀⟩ := hne
   obtain ⟨g, q, v, hgq⟩ := gG.cover ℓ₀ hℓ₀
   rw [← e]
   exact ⟨H.forest hac, H.connected hreach, ⟨ℓ₀, .inl (starPartition_self ⟨q, .var v, hgq⟩)⟩⟩
+
+/-- **The star partition of a test of `C` is in `W(C)^⊥`**, with `N` bounding the keys of `C`'s
+sites: `C`'s interface realises its witness partitions (`exists_formulaWitness_starPartition`). -/
+theorem tests_starPartition_orth {C : Formula} {w : SequentVertex} (hσ : HasLeafSigns σ C w)
+    {N : Nat} (hN : ∀ ℓ, formulaSites C w ℓ → ℓ.key < N) {T : RawConstellation signature}
+    (hT : neg (formulaSites C w) (interp C w) T) :
+    Orth N (Wit C w) (starPartition T (fun ℓ => !σ ℓ)) :=
+  (interface_interp_of_hasLeafSigns C w hσ).tests_starPartition_orth
+    (SitePartition.formulaSites_nonempty C w)
+    (fun hW => exists_formulaWitness_starPartition C w hσ hW) hN hT
 
 end Tests
 

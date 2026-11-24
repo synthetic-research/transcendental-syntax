@@ -33,6 +33,15 @@ import Experiments.LocalisedStellar.ConnectivityLifting
 import Experiments.LocalisedStellar.SelectionIndependence
 import Experiments.LocalisedStellar.ContractionStages
 import Experiments.LocalisedStellar.FrozenContraction
+import Experiments.LocalisedStellar.PartitionGluing
+import Experiments.LocalisedStellar.PartitionRelocation
+import Experiments.LocalisedStellar.Bracketings
+import Experiments.LocalisedStellar.SubtreeExchange
+import Experiments.LocalisedStellar.BracketingRelocation
+import Experiments.LocalisedStellar.IteratedPars
+import Experiments.LocalisedStellar.PlacementTrees
+import Experiments.LocalisedStellar.BlockDecomposition
+import Experiments.LocalisedStellar.FormulaAssociativity
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

@@ -7,9 +7,10 @@ import Experiments.LocalisedStellar.Freezing
 Executing a constellation for the colours of some sites, and freezing what is left at these sites,
 gives members of a behaviour at the other sites, and brings orthogonality to its tests back, in the
 localised stellar model ((V0) in #58, C3). The statements are about any behaviour: they are the step
-that the research branch's proofs of associativity and of the frozen cut share. Like the rest of the
-model, this is an experimental alternative in the blueprint's sense (role X), not ES2022 as printed;
-(c) stays the established reconstruction in the main library.
+that the block decomposition (`LocalisedStellar.BlockDecomposition`) and the research branch's
+proofs about the frozen cut share. Like the rest of the model, this is an experimental alternative
+in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction
+in the main library.
 
 **What it proves.** Let `R` be located at `L₁ ∪ L₂`, with `L₁` and `L₂` apart. Its *frozen
 contraction* is `freeze L₁ (contracted hMGU R (siteColours L₁))`.
@@ -71,9 +72,9 @@ the library's ray-injective execution, #292's linear base and stable sites. Not 
 and no equivalence with ES2022's semantics is claimed. That the unions are one-class trees, or
 acyclic, is assumed; it is to be proved for each behaviour.
 
-**Not here.** The behaviours to which this is applied: the interpretations of sequents and their
-composition. Statements of the research probe `Probe/AssocCore.lean` (branch
-`research/c3-v0-formula-associativity`, unchanged).
+**Not here.** The behaviours to which this is applied: the interpretations of sequents, in
+`LocalisedStellar.BlockDecomposition`, and their composition. Statements of the research probe
+`Probe/AssocCore.lean` (branch `research/c3-v0-formula-associativity`, unchanged).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

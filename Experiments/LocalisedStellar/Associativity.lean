@@ -4,14 +4,14 @@ import TranscendentalSyntax.PartitionOrthogonality
 /-!
 # The localised stellar model: the associativity boundary
 
-What the localised stellar model ((V0) in #58, C3) establishes about associativity, and where it
-stops. Formula-level associativity is the model's principal open theorem, and this module does not
-settle it. It proves that the tensor and the local par are not associative on arbitrary
-behaviours, that closure at a formula's sites does not extend locally, and the inclusions that do
-hold. The negative results are part of the model's characterisation: without them, the theorem
-package would look more complete than it is. Like the rest of the model, this is an experimental
-alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established
-reconstruction in the main library.
+Where associativity stops in the localised stellar model ((V0) in #58, C3). The module proves that
+the tensor and the local par are not associative on arbitrary behaviours, that closure at a
+formula's sites does not extend locally, and the inclusions that hold with no assumption on
+unification. On the interpretations of formulas both connectives are associative, under `hMGU`:
+`LocalisedStellar.FormulaAssociativity`. The negative results are part of the model's
+characterisation: without them, the theorem package would look more complete than it is. Like the
+rest of the model, this is an experimental alternative in the blueprint's sense (role X), not ES2022
+as printed; (c) stays the established reconstruction in the main library.
 
 **Its contract here** (the items and hypotheses of `LocalisedStellar.Core`'s header).
 - Items 1, 4 and 5 [H3]: one-class counting on the library's ray-injective execution, in `𝒰ᵒ`. A
@@ -79,18 +79,19 @@ pre-behaviours, by `A^⊥⊥⊥ = A^⊥` (`sequent_two`). For three conclusions 
 local par are included in it, for all formulas: `⟦C₁⟧ ⅋ (⟦C₂⟧ ⅋ ⟦C₃⟧) ⊆ ⟦⊢ C₁, C₂, C₃⟧ᵒ`
 (`right_subset_sequent`) and `(⟦C₁⟧ ⅋ ⟦C₂⟧) ⅋ ⟦C₃⟧ ⊆ ⟦⊢ C₁, C₂, C₃⟧ᵒ` (`left_subset_sequent`).
 
-**Open.** Neither of the following is proved or refuted here.
-- *Formula-level associativity*: whether the tensor and the local par are associative on the
-  interpretations of formulas, for instance whether `⟦C₁⟧ ⅋ (⟦C₂⟧ ⅋ ⟦C₃⟧)` and
-  `(⟦C₁⟧ ⅋ ⟦C₂⟧) ⅋ ⟦C₃⟧` are equal at the roots for all formulas `C₁`, `C₂`, `C₃`.
-- *The n-ary interpretation and the iterated pars, for three or more conclusions*: the converse
-  inclusions of `right_subset_sequent` and `left_subset_sequent`, and for more than three
-  conclusions the inclusions themselves.
+**On formulas.** Two statements are not proved here, and are in
+`LocalisedStellar.FormulaAssociativity`, under `hMGU`:
+- *Formula-level associativity*: the tensor and the local par are associative on the interpretations
+  of formulas, at any apart addresses (`par_assoc_apart`, `tensor_assoc_apart`).
+- *The n-ary interpretation is the iterated par*, for any number of conclusions and every bracketing
+  (`sequent_eq_iterPar`): so the inclusions of `right_subset_sequent` and `left_subset_sequent` are
+  equalities. Those inclusions need no `hMGU`, nor does `sequent_two`.
 
-The counterexamples above do not decide these, since their third operand is not a formula
+The counterexamples above do not contradict these, since their third operand is not a formula
 behaviour. What they show is that the library's inputs to associativity, closure extension and an
 inner tensor in the larger closure, fail in the model (`closure_extension_fails`, `hBC_fails`,
-`not_eliminable`).
+`not_eliminable`). The proof on formulas uses neither: it executes the members of the
+interpretations, by contraction and freezing (`LocalisedStellar.BlockDecomposition`).
 
 **Changes from the research proofs.** The statements are those of the research probes, under the
 names here: `sequent_two`, `right_subset_sequent` and `left_subset_sequent` are the probes'

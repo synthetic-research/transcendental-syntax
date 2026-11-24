@@ -91,12 +91,12 @@ and tests, not a characterisation. No hypothesis `Θ ≠ []` is needed: at the e
 no site, and the statements are vacuous. No most general unifiers (`hMGU`) are used.
 
 **Not here.** The star partitions of members (`LocalisedStellar.SequentStarPartitions`); that
-`Φ ⊎ T` is a tree, which for one formula is `member_test_tree` and for a placement needs the
-partition theorem for placements; and the sequent forms of the probes' statements, which are those
-here at `rootPlacement Γ 0`. Statements of the research probes `Probe/SequentTestSide.lean`,
-`Probe/SequentNoNegativeRay.lean`, `Probe/SequentLiteral.lean`, `Probe/SequentRightSignPairs.lean`
-and `Probe/SequentLinks.lean` (branch `research/c3-v0-formula-associativity`, unchanged), under the
-names here.
+`Φ ⊎ T` is a tree, which for one formula is `member_test_tree` and for a placement
+`placed_test_tree` (`LocalisedStellar.PlacementTrees`); and the sequent forms of the probes'
+statements, which are those here at `rootPlacement Γ 0`. Statements of the research probes
+`Probe/SequentTestSide.lean`, `Probe/SequentNoNegativeRay.lean`, `Probe/SequentLiteral.lean`,
+`Probe/SequentRightSignPairs.lean` and `Probe/SequentLinks.lean` (branch
+`research/c3-v0-formula-associativity`, unchanged), under the names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

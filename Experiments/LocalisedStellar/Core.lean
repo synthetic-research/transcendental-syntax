@@ -35,7 +35,14 @@ colours of a set of sites, `LocalisedStellar.ForestContraction` and
 `LocalisedStellar.ConnectivityLifting`, `LocalisedStellar.SelectionIndependence` and
 `LocalisedStellar.ContractionStages` give connectivity, the choice of the selection and stages
 along a contraction, `LocalisedStellar.FrozenContraction` gives members and tests across a frozen
-contraction, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`,
+contraction, `LocalisedStellar.PartitionGluing` and `LocalisedStellar.PartitionRelocation` glue and
+move partitions, `LocalisedStellar.Bracketings` gives the bracketings of a placement and their
+iterated pars, `LocalisedStellar.SubtreeExchange` and `LocalisedStellar.BracketingRelocation`
+relocate a formula onto a bracketing, `LocalisedStellar.IteratedPars` gives the tests of iterated
+pars, `LocalisedStellar.PlacementTrees` the tree of a member and a test of a sequent,
+`LocalisedStellar.BlockDecomposition` proves that a placement is the iterated par of every
+bracketing of it, `LocalisedStellar.FormulaAssociativity` proves that the connectives are
+associative on formulas, and `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`,
 `LocalisedStellar.SoundnessExamples`, `LocalisedStellar.CompletenessExamples`,
 `LocalisedStellar.BalancedCompletenessExamples`, `LocalisedStellar.AssociativityExamples`,
 `LocalisedStellar.CutExamples` and `LocalisedStellar.SourceUniverseExamples` exercise them.
@@ -109,9 +116,10 @@ padding.
 `LocalisedStellar.Identity`; completeness for polarised linking vehicles, which is in
 `LocalisedStellar.Completeness`; cut for proof vehicles and the counterexample of unrestricted cut,
 which are in `LocalisedStellar.Cut`; completeness on balanced sequents and the unbalanced
-completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexample of
-associativity, which is in `LocalisedStellar.Associativity`; ES2022's own universe, with the joint
-universe of the axiom's two sites and Def 5.14 in both readings, which are in
+completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexamples of
+associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
+on formulas, which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the
+joint universe of the axiom's two sites and Def 5.14 in both readings, which are in
 `LocalisedStellar.SourceUniverse`; Def 3.15's readings, which are in the main library's
 `SharedVariables`. Statements of the research probes of branch `research/c3-v0-completeness`
 (`Probe/V0Objective.lean`, `Probe/V0Experiment.lean`, `Probe/V0ColourSelection.lean`), promoted
