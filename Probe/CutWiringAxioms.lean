@@ -83,6 +83,36 @@ run_cmd do
   logInfo m!"Audited {count} declarations of Probe.FrozenCutRelocation: all within \
     propext, Classical.choice, Quot.sound."
 
+namespace TranscendentalSyntax.MLL.LocalisedStellar.FrozenCutRelocation
+
+open SourceStellar TreeExecution
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **The commutation asked, refuted**: up to the choice of presentation alone, the frozen
+contraction does not commute with relocation. -/
+example : ¬ ∀ (ρ : SiteRelocation) (L M : StableSite → Prop) (X : RawConstellation signature),
+    Located M X →
+      (freeze (ρ.imageSites L) (contracted hMGU (ρ.relocate X)
+        (siteColours (ρ.imageSites L)))).PresentationEquivalent
+        (ρ.relocate (freeze L (contracted hMGU X (siteColours L)))) := fun h => by
+  refine not_frozenContraction_relocate hMGU
+    (ρ := SiteRelocation.swap (.address (0, [])) (.address (1, []))) (ℓ := .address (0, [])) ?_ true
+    (h _ _ (fun _ => True) _ ?_)
+  · rw [SiteRelocation.swap_map_left]
+    decide
+  · exact (oneRay_universe plainTerm_X).2.mono fun _ _ => trivial
+
+/-- **And as it holds**: up to the choice of presentation and the sites of plain rays. -/
+example (ρ : SiteRelocation) (L M : StableSite → Prop) (X : RawConstellation signature)
+    (hX : Located M X) :
+    PlainSiteEquivalent
+      (freeze (ρ.imageSites L) (contracted hMGU (ρ.relocate X) (siteColours (ρ.imageSites L))))
+      (ρ.relocate (freeze L (contracted hMGU X (siteColours L)))) :=
+  frozenContraction_relocate_sites hMGU hX
+
+end TranscendentalSyntax.MLL.LocalisedStellar.FrozenCutRelocation
+
 open TranscendentalSyntax.MLL.LocalisedStellar.FrozenCutRelocation
 
 -- contraction and relocation
