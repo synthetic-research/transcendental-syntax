@@ -1,11 +1,12 @@
-import Probe.RelocParPartitions
+import Probe.RelocParLeft
 
 /-!
 # Probe: the axiom audit of track B's results
 
 Every main result of `Probe/RelocParGluing.lean`, `Probe/RelocParRelocation.lean`,
-`Probe/RelocParTransfer.lean` and `Probe/RelocParPartitions.lean` depends only on `propext`,
-`Classical.choice` and `Quot.sound`; `lake build Probe` prints the list for each.
+`Probe/RelocParTransfer.lean`, `Probe/RelocParPartitions.lean` and `Probe/RelocParLeft.lean`
+depends only on `propext`, `Classical.choice` and `Quot.sound`; `lake build Probe` prints the list
+for each.
 -/
 
 open TranscendentalSyntax.MLL.SitePartition.RelocPar
@@ -74,3 +75,36 @@ open TranscendentalSyntax.MLL.LocalisedStellar.RelocPar
 #print axioms partition_tree_relocate
 #print axioms partition_tree_rootRight
 #print axioms partition_tree_rootLeft
+-- L1–L3
+#print axioms interface_pair
+#print axioms interface_pairDual
+#print axioms testSide_pair
+#print axioms tests_holdsSite_pair
+#print axioms tests_starPartition_orth_pair
+#print axioms member_facts_pair
+#print axioms member_test_tree_ofImage
+#print axioms signNormalForm_ofImage
+#print axioms no_wrongSign_pair_ofImage
+#print axioms unifiable_rightSign_pair_ofImage
+#print axioms placedSign_eq_rootLeftParSign
+#print axioms rootLeftParSign_relocate
+#print axioms interface_rootLeftPar
+#print axioms interface_rootLeftParDual
+#print axioms testSide_rootLeftPar
+#print axioms tests_holdsSite_rootLeftPar
+#print axioms tests_starPartition_orth_rootLeftPar
+#print axioms member_facts_rootLeftPar
+#print axioms member_test_tree_rootLeftPar
+#print axioms signNormalForm_rootLeftPar
+#print axioms no_wrongSign_pair_rootLeftPar
+#print axioms unifiable_rightSign_pair_rootLeftPar
+#print axioms tests_starPartition_orth_rootLeft
+#print axioms tests_starPartition_orth_rootLeft_swap
+#print axioms sequentSign_relocate_right
+#print axioms sequentSign_relocate_left
+#print axioms signNormalForm_rootRight
+#print axioms signNormalForm_rootLeft
+#print axioms no_wrongSign_pair_rootRight
+#print axioms no_wrongSign_pair_rootLeft
+#print axioms unifiable_rightSign_pair_rootRight
+#print axioms unifiable_rightSign_pair_rootLeft
