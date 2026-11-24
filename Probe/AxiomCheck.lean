@@ -562,3 +562,10 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms Attached.contracted_equivalent
 #print axioms map_eq_of_moves_self
 #print axioms frozenCut_wiring_equivalent
+#print axioms ofPairs_map_equivalent
+#print axioms wires_eq_map
+#print axioms etaWires_equivalent_wiring
+#print axioms wiring_dual_equivalent
+#print axioms canonicalIdentity_equivalent_wiring
+#print axioms wiredCut_canonicalIdentity_left
+#print axioms wiredCut_canonicalIdentity_right

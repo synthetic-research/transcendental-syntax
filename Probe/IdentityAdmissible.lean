@@ -24,13 +24,24 @@ is `Φ` with `B` relocated from `w` to `w'` and `Γ` kept, as a presentation
 
 The forest is that of two members at a cut (`cut_solvableForest`); no other hypothesis is made.
 
+**The identity laws** (`wiredCut_canonicalIdentity_left`, `wiredCut_canonicalIdentity_right`). Let
+`f : A → B` be a morphism. If it is admissible at its output, its composite with the canonical
+identity of `B` is `f`, with its output relocated. If it is admissible at its input, the composite
+of the canonical identity of `A` with it is `f`, with its input relocated. Both hold as
+presentations, at any apart addresses, and each law asks nothing of the other end of `f`. The
+canonical identity of `B` is the wiring of `B`, up to the order of the two rays of a star
+(`canonicalIdentity_equivalent_wiring`). So each of the two cuts of the staged composite relocates:
+the left law is the lemma above twice. For the right law the first cut relocates the identity, and
+the second, commuted, is the lemma for `f` at `A^⊥`.
+
 Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL without units.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeFrozenCut
 
 open SourceStellar LocalisedStellar
-open LocalisedStellar.CutWiring (litNeg litNeg_dual wirePairAt cutWirePairs_eq_map)
+open LocalisedStellar.CutWiring (litNeg litNeg_dual wirePairAt cutWirePairs_eq_map wires etaWires
+  etaWires_eq_ofPairs relocate_etaWires)
 open LocalisedStellar.TreeExecution (SolvableForest siteColours siteColours_le
   hasSelectedColour_siteRay rayRef_mapRays rayRef_union_even rayRef_union_odd rayRef_union_of_even
   rayRef_union_of_odd isSome_union_of_even isSome_union_of_odd isSome_mapRays contracted
@@ -39,8 +50,9 @@ open LocalisedStellar.TreeExecution (SolvableForest siteColours siteColours_le
   eq_classOf linked_of_refs ofFamily_code ofFamily_none LinksSolved.of_refs)
 open LocalisedStellar.FrozenCutStages (theta theta_solves theta_factor contractedStar_theta
   rawStar_variant_of_mutual)
-open LocalisedStellar.FrozenCutCoherence (frozenCut)
-open LocalisedStellar.FrozenCutRelocation (Moves)
+open LocalisedStellar.FrozenCutCoherence (frozenCut frozenContraction_equivalent)
+open LocalisedStellar.FrozenCutRelocation (PlainSiteEquivalent Moves exists_moves_head
+  relocate_congr_located)
 
 /-! ## The rays of a wiring -/
 
@@ -663,5 +675,164 @@ theorem frozenCut_wiring_equivalent {Γ : Placement} (hap : PlacedApart ((B, w) 
     exact ⟨e'⟩
 
 end Contract
+
+/-! ## The identity's wires are a wiring -/
+
+section Swap
+
+/-- **Lists of binary stars with the same stars, up to the order of their rays**, give equivalent
+presentations. -/
+theorem ofPairs_map_equivalent {α : Type} {f g : α → SignedSite × SignedSite} : ∀ {l : List α},
+    (∀ x ∈ l, g x = f x ∨ g x = ((f x).2, (f x).1)) →
+      (ofPairs (l.map f)).PresentationEquivalent (ofPairs (l.map g))
+  | [], _ => ⟨RawConstellation.PresentationEquiv.refl _⟩
+  | x :: l, h => by
+      obtain ⟨t⟩ := ofPairs_map_equivalent (l := l) fun y hy => h y (List.mem_cons_of_mem _ hy)
+      obtain ⟨e⟩ : (ofPairs [f x]).PresentationEquivalent (ofPairs [g x]) := by
+        rcases h x List.mem_cons_self with e | e
+        · rw [e]
+          exact ⟨RawConstellation.PresentationEquiv.refl _⟩
+        · rw [e]
+          exact ofPairs_swap_head (f x) []
+      exact ⟨(ofPairsAppend [f x] (l.map f)).trans
+        ((e.disjointUnion t).trans (ofPairsAppend [g x] (l.map g)).symm)⟩
+
+/-- **The wires of a formula, along its leaf routes.** -/
+theorem wires_eq_map : ∀ (C : Formula) (v v' : SequentVertex),
+    wires C v v' = C.leafRoutes.map fun π => if litNeg C π then
+      ((v'.1, v'.2 ++ π), (v.1, v.2 ++ π)) else ((v.1, v.2 ++ π), (v'.1, v'.2 ++ π))
+  | .atom _, v, v' => by simp [wires, Formula.leafRoutes, litNeg]
+  | .negAtom _, v, v' => by simp [wires, Formula.leafRoutes, litNeg]
+  | .tensor a b, v, v' => by
+      simp only [wires, Formula.leafRoutes, List.map_append, List.map_map]
+      rw [wires_eq_map a, wires_eq_map b]
+      congr 1
+      · refine List.map_congr_left fun π _ => ?_
+        simp only [Function.comp, child, List.append_assoc, List.cons_append, List.nil_append]
+        rfl
+      · refine List.map_congr_left fun π _ => ?_
+        simp only [Function.comp, child, List.append_assoc, List.cons_append, List.nil_append]
+        rfl
+  | .par a b, v, v' => by
+      simp only [wires, Formula.leafRoutes, List.map_append, List.map_map]
+      rw [wires_eq_map a, wires_eq_map b]
+      congr 1
+      · refine List.map_congr_left fun π _ => ?_
+        simp only [Function.comp, child, List.append_assoc, List.cons_append, List.nil_append]
+        rfl
+      · refine List.map_congr_left fun π _ => ?_
+        simp only [Function.comp, child, List.append_assoc, List.cons_append, List.nil_append]
+        rfl
+
+/-- **The wires of `⊢ C, C^⊥`** at `v` and `v'` are the wiring of `C` from `v'` to `v`. -/
+theorem etaWires_equivalent_wiring (C : Formula) (v v' : SequentVertex) :
+    (etaWires C v v').PresentationEquivalent (wiring C v' v) := by
+  rw [etaWires_eq_ofPairs, wires_eq_map, List.map_map]
+  show (ofPairs _).PresentationEquivalent (ofPairs (LocalisedStellar.CutWiring.cutWirePairs C v' v))
+  rw [← cutWirePairs_eq_map]
+  refine ofPairs_map_equivalent fun π _ => ?_
+  simp only [Function.comp, oneLinkPair, wirePairAt]
+  cases litNeg C π
+  · exact .inr rfl
+  · exact .inl rfl
+
+/-- **The wiring of the dual** is the wiring, read from the other end. -/
+theorem wiring_dual_equivalent (A : Formula) (w w' : SequentVertex) :
+    (wiring A.dual w' w).PresentationEquivalent (wiring A w w') := by
+  show (ofPairs (LocalisedStellar.CutWiring.cutWirePairs A.dual w' w)).PresentationEquivalent
+    (ofPairs (LocalisedStellar.CutWiring.cutWirePairs A w w'))
+  rw [← cutWirePairs_eq_map, ← cutWirePairs_eq_map, Formula.leafRoutes_dual]
+  refine ofPairs_map_equivalent fun π hπ => .inr ?_
+  unfold wirePairAt
+  rw [litNeg_dual A hπ]
+  cases litNeg A π <;> rfl
+
+/-- **The canonical identity of `B`** at `b'` and `c` is the wiring of `B` from `b'` to `c`. -/
+theorem canonicalIdentity_equivalent_wiring (B : Formula) (b' c : SequentVertex) :
+    (etaWires B.dual b' c).PresentationEquivalent (wiring B b' c) := by
+  obtain ⟨e⟩ := etaWires_equivalent_wiring B.dual b' c
+  obtain ⟨e'⟩ := wiring_dual_equivalent B b' c
+  exact ⟨e.trans e'⟩
+
+end Swap
+
+/-! ## The identity laws on admissible morphisms -/
+
+section Laws
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  {A B : Formula} {a a₀ a₁ b b' c : SequentVertex} {f : RawConstellation signature}
+  {ρ : SiteRelocation}
+
+/-- **The left law**: the composite of a morphism that is admissible at its output with the
+canonical identity is the morphism, with its output relocated, as a presentation. -/
+theorem wiredCut_canonicalIdentity_left
+    (hap : PlacedApart [(A.dual, a), (B, b), (B.dual, b'), (B, c)]) (hf : IsMorphism A B a b f)
+    (hB : AdmissibleAt B b f) (hρ : Moves ρ [(A.dual, a), (B, b)] [(A.dual, a), (B, c)]) :
+    (wiredCut hMGU B b b' f (etaWires B.dual b' c)).PresentationEquivalent (ρ.relocate f) := by
+  have hf' : placed ((B, b) :: [(A.dual, a)]) f := placed_perm (List.Perm.swap _ _ _) hf.mem
+  -- the addresses of the two cuts
+  have hap₁ : PlacedApart ((B, b) :: (B, b') :: [(A.dual, a)]) := placedApart_of_snd_perm
+    (hap.sublist (.cons_cons _ (.cons_cons _ (.cons_cons _ (List.nil_sublist _)))))
+    ((List.Perm.swap b a [b']).trans ((List.Perm.swap b' a []).cons b))
+  have hap₂ : PlacedApart ((B, b') :: (B, c) :: [(A.dual, a)]) := placedApart_of_snd_perm
+    (hap.sublist (.cons_cons _ (.cons _ (.cons_cons _ (.cons_cons _ (List.nil_sublist _))))))
+    ((List.Perm.swap b' a [c]).trans ((List.Perm.swap c a []).cons b'))
+  -- the two relocations
+  obtain ⟨ρ₁, h₁⟩ := exists_moves_head (C := B) (w := b) (w' := b') (Γ := [(A.dual, a)])
+    (hap₁.sublist (.cons_cons _ (.cons _ (List.Sublist.refl _)))) hap₁.tail
+  obtain ⟨ρ₂, h₂⟩ := exists_moves_head (C := B) (w := b') (w' := c) (Γ := [(A.dual, a)])
+    (hap₂.sublist (.cons_cons _ (.cons _ (List.Sublist.refl _)))) hap₂.tail
+  have hρ' : Moves ρ [(B, b), (A.dual, a)] [(B, c), (A.dual, a)] :=
+    .cons B (movesBelow_of_moves_pair hρ).2 (.cons _ (movesBelow_of_moves_pair hρ).1 .nil)
+  -- the first cut, and the second
+  have hf₁ : placed ((B, b') :: [(A.dual, a)]) (ρ₁.relocate f) := h₁.placed_iff.mpr hf'
+  have hB₁ : AdmissibleAt B b' (ρ₁.relocate f) :=
+    (admissibleAt_relocate hf.mem.1.2 (movesBelow_of_moves_pair h₁).1).mpr hB
+  obtain ⟨e₁⟩ := frozenCut_wiring_equivalent hMGU hap₁ hf' hB h₁
+  obtain ⟨e₂⟩ := frozenCut_wiring_equivalent hMGU hap₂ hf₁ hB₁ h₂
+  obtain ⟨e⟩ := frozenCut_congr hMGU (L := formulaSites B b') ⟨e₁⟩
+    (canonicalIdentity_equivalent_wiring B b' c)
+  have hrel : ρ₂.relocate (ρ₁.relocate f) = ρ.relocate f := by
+    rw [SiteRelocation.relocate_comp]
+    exact relocate_congr_located hf'.1.2 (h₁.map_eq h₂ hρ')
+  rw [hrel] at e₂
+  exact ⟨e.trans e₂⟩
+
+/-- **The right law**: the composite of the canonical identity with a morphism that is admissible at
+its input is the morphism, with its input relocated, as a presentation. -/
+theorem wiredCut_canonicalIdentity_right
+    (hap : PlacedApart [(A.dual, a₀), (A, a₁), (A.dual, a), (B, b)]) (hf : IsMorphism A B a b f)
+    (hA : AdmissibleAt A.dual a f) (hρ : Moves ρ [(A.dual, a), (B, b)] [(A.dual, a₀), (B, b)]) :
+    (wiredCut hMGU A a₁ a (etaWires A.dual a₀ a₁) f).PresentationEquivalent (ρ.relocate f) := by
+  have hid : IsAdmissible A A a₀ a₁ (etaWires A.dual a₀ a₁) :=
+    canonicalIdentity_isAdmissible A (hap.head (A, a₁) List.mem_cons_self)
+  have hid' : placed ((A, a₁) :: [(A.dual, a₀)]) (etaWires A.dual a₀ a₁) :=
+    placed_perm (List.Perm.swap _ _ _) hid.morphism.mem
+  -- the addresses of the two cuts
+  have hap₁ : PlacedApart ((A, a₁) :: (A, a) :: [(A.dual, a₀)]) := placedApart_of_snd_perm
+    (hap.sublist (.cons_cons _ (.cons_cons _ (.cons_cons _ (List.nil_sublist _)))))
+    ((List.Perm.swap a₁ a₀ [a]).trans ((List.Perm.swap a a₀ []).cons a₁))
+  have hap₂ : PlacedApart ((A.dual, a) :: (A.dual, a₀) :: [(B, b)]) := placedApart_of_snd_perm
+    (hap.sublist (.cons_cons _ (.cons _ (.cons_cons _ (.cons_cons _ (List.nil_sublist _))))))
+    (List.Perm.swap a a₀ [b])
+  -- the first cut relocates the identity
+  obtain ⟨σ, hσ⟩ := exists_moves_head (C := A) (w := a₁) (w' := a) (Γ := [(A.dual, a₀)])
+    (hap₁.sublist (.cons_cons _ (.cons _ (List.Sublist.refl _)))) hap₁.tail
+  obtain ⟨e₁⟩ := frozenCut_wiring_equivalent hMGU hap₁ hid' hid.output hσ
+  rw [relocate_etaWires A.dual (movesBelow_of_moves_pair hσ).2
+    (movesBelow_of_moves_pair hσ).1] at e₁
+  -- the second cut, commuted, relocates the morphism
+  obtain ⟨e₂⟩ := frozenCut_congr hMGU (L := formulaSites A a) ⟨e₁⟩
+    ⟨RawConstellation.PresentationEquiv.refl f⟩
+  obtain ⟨e₃⟩ := frozenContraction_equivalent hMGU (L := formulaSites A a)
+    ⟨RawConstellation.disjointUnion_comm (etaWires A.dual a₀ a) f⟩
+  obtain ⟨e₄⟩ := frozenCut_congr hMGU (L := formulaSites A a)
+    ⟨RawConstellation.PresentationEquiv.refl f⟩ (etaWires_equivalent_wiring A.dual a₀ a)
+  obtain ⟨e₅⟩ := frozenCut_wiring_equivalent hMGU hap₂ hf.mem hA hρ
+  rw [formulaSites_dual] at e₅
+  exact ⟨((e₂.trans e₃).trans e₄).trans e₅⟩
+
+end Laws
 
 end TranscendentalSyntax.MLL.ProbeFrozenCut
