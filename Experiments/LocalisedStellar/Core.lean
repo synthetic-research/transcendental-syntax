@@ -82,7 +82,11 @@ sequents, `LocalisedStellar.ArrowStarPolycategory` the arrows as Shulman's `∗`
 `LocalisedStellar.NormalisationLaws` its laws on the connectives and its kernel,
 `LocalisedStellar.MorphismRetraction` the retraction of morphisms, `LocalisedStellar.CutDerivations`
 the derivations with cut as members, `LocalisedStellar.CutDerivationVehicles` their vehicles,
-`LocalisedStellar.CutReductions` the cut reductions, and `LocalisedStellar.CutDerivationExamples`,
+`LocalisedStellar.CutReductions` the cut reductions, `LocalisedStellar.CutDerivationImage` which
+members are interpretations of derivations, `LocalisedStellar.DefinableConditions` the three
+conditions of definability, `LocalisedStellar.DefinableArrows` the definable arrows,
+`LocalisedStellar.CorrectLinkings` and `LocalisedStellar.DefinableArrowClasses` the correct linkings
+and the definable arrows up to the equality, and `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -182,7 +186,10 @@ and `LocalisedStellar.MorphismRetraction`, with the records of a retraction and 
 in `LocalisedStellar.LawRecords`; the derivations with cut, their interpretation and the cut
 reductions, which are in `LocalisedStellar.CutDerivations`,
 `LocalisedStellar.CutDerivationVehicles`, `LocalisedStellar.CutReductions` and
-`LocalisedStellar.CutDerivationExamples`; completeness on balanced sequents and the unbalanced
+`LocalisedStellar.CutDerivationExamples`; definability and the definable arrows, which are in
+`LocalisedStellar.CutDerivationImage`, `LocalisedStellar.DefinableConditions`,
+`LocalisedStellar.DefinableArrows`, `LocalisedStellar.CorrectLinkings` and
+`LocalisedStellar.DefinableArrowClasses`; completeness on balanced sequents and the unbalanced
 completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexamples of
 associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
 on formulas, which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the
