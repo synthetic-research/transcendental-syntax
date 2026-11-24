@@ -36,13 +36,16 @@ main library.
 - *List arrows*: every list arrow of a closed class has a representative over the root placement of
   its formulas, unique up to `PlainSiteEquivalent` (`exists_root_representative`).
 
-**What it does not say.** For all arrows there are no units: (U1) holds for an arrow exactly when it
-is admissible at the entry (`comp_identity_iff`, `LocalisedStellar.UnitLaws`). Admissibility is a
-condition on the signs of rays, not provability: that an admissible arrow comes from a derivation is
-not claimed. The laws hold up to `PlainSiteEquivalent`, with no quotient here. Composition is
-partial; the entries are lists, up to permutation. Shulman's Definition 7.2 is not instantiated
-literally here. No coherence laws, no units of a tensor, no freeness, no cut elimination on
-derivations.
+**What it does not say.** On all arrows the canonical identities are not units: (U1) holds for an
+arrow exactly when it is admissible at the entry (`comp_identity_iff`, `LocalisedStellar.UnitLaws`).
+At some objects no arrow at all is a unit, not even for the morphisms: there is no left identity at
+`Xⱼ^⊥` or at `Xⱼ ⊗ X_k^⊥`, and no right identity at `Xⱼ` or at `Xⱼ^⊥ ⅋ X_k`
+(`no_left_identity_negAtom`, `no_left_identity_tensor`, `no_right_identity_atom`,
+`no_right_identity_par`, `LocalisedStellar.IdentityCriterion`). Admissibility is a condition on the
+signs of rays, not provability: that an admissible arrow comes from a derivation is not claimed. The
+laws hold up to `PlainSiteEquivalent`, with no quotient here. Composition is partial; the entries
+are lists, up to permutation. Shulman's Definition 7.2 is not instantiated literally here. No
+coherence laws, no units of a tensor, no freeness, no cut elimination on derivations.
 
 **The proof** (#58 issuecomment-7136793672). Each field is a law of the model: the equality, apart
 addresses and relocations of `LocalisedStellar.PlacementRelocation` (fresh names at roots past the

@@ -35,29 +35,32 @@ arrow. Like the rest of the model, this is an experimental alternative in the bl
   The arrow `tensorArrow` is the disjoint union of the canonical identities of `C` and `D`, an
   operation that executes nothing; the bijection it gives is by composition, and its proofs use
   `hMGU`.
-- *Not on all arrows* (`tensorWires_not_isTensor`). The composite of every arrow is admissible at
-  `C^⊥` and `D^⊥` (`tensorWires_comp_admissible`): the composition completes these entries, and it
-  is the relocated arrow exactly when the arrow is admissible at `(C ⊗ D)^⊥`
-  (`tensorWires_comp_iff`). Every arrow has the composite of one that is admissible there
-  (`tensorWires_comp_completion`). With the star with an inert ray, an arrow over `Xᵢ, Xⱼ^⊥` that is
-  not admissible at `Xⱼ^⊥` (`inertStar_isArrow`), the composition is not surjective
+- *The tensor's wires on all arrows* (`tensorWires_not_isTensor`): they are not a tensor's arrow
+  there. The composite of every arrow is admissible at `C^⊥` and `D^⊥`
+  (`tensorWires_comp_admissible`): the composition completes these entries, and it is the relocated
+  arrow exactly when the arrow is admissible at `(C ⊗ D)^⊥` (`tensorWires_comp_iff`). Every arrow
+  has the composite of one that is admissible there (`tensorWires_comp_completion`). With the star
+  with an inert ray, an arrow over `Xᵢ, Xⱼ^⊥` that is not admissible at `Xⱼ^⊥`
+  (`inertStar_isArrow`), the composition with the wires is not surjective
   (`inertStar_not_composite`) and not injective (`exists_same_composite`).
 
-**What it does not say.** No units of the tensor, which this MLL does not have, and no coherence
-laws (pentagon, hexagon), which by hand follow from the universal property. The bijection is for the
-admissible arrows only, in arbitrary contexts `Λ`; it is not `tensorCut_equivalent_union`
-(`LocalisedStellar.EtaExpandedCut`), which compares the η-expanded cut of two separate premises,
-each with its own context, with their union. Admissibility is a condition on the signs of rays, not
-provability. The interchange of the tensor with composition, and the tensor of morphisms at the
-roots, are not used and not stated. The composition is the wired cut, whose cuts freeze what the
-saturated classes leave; freezing is the model's operation, not ES2022's. The closest precedent is
-Girard's explicit forms (Transcendental syntax I, revised 2016, §2.4), which replace residual
-colours by uncoloured duplicates: there for the residues of all correct diagrams, with one duplicate
-for each colour, here only for what the saturated classes leave, with the site kept and the sign
-dropped. With them Girard states the Church–Rosser property for several cuts and anticipates the
-compositionality of cut (§4.2). The model realises that programme locally: it is neither the
-explicit-form construction nor ES2022's semantics, and it is not a proof of the result that Eng and
-Seiller state and omit (a ∗-autonomous category of conducts and vehicles, ES2020, p. 17).
+**What it does not say.** On all arrows only the tensor's wires are excluded: whether another arrow
+makes `C ⊗ D` a tensor of `C` and `D` there is not claimed either way. No units of the tensor, which
+this MLL does not have, and no coherence laws (pentagon, hexagon), which by hand follow from the
+universal property. The bijection is for the admissible arrows only, in arbitrary contexts `Λ`; it
+is not `tensorCut_equivalent_union` (`LocalisedStellar.EtaExpandedCut`), which compares the
+η-expanded cut of two separate premises, each with its own context, with their union. Admissibility
+is a condition on the signs of rays, not provability. The interchange of the tensor with
+composition, and the tensor of morphisms at the roots, are not used and not stated. The composition
+is the wired cut, whose cuts freeze what the saturated classes leave; freezing is the model's
+operation, not ES2022's. The closest precedent is Girard's explicit forms (Transcendental syntax I,
+revised 2016, §2.4), which replace residual colours by uncoloured duplicates: there for the residues
+of all correct diagrams, with one duplicate for each colour, here only for what the saturated
+classes leave, with the site kept and the sign dropped. With them Girard states the Church–Rosser
+property for several cuts and anticipates the compositionality of cut (§4.2). The model realises
+that programme locally: it is neither the explicit-form construction nor ES2022's semantics, and it
+is not a proof of the result that Eng and Seiller state and omit (a ∗-autonomous category of
+conducts and vehicles, ES2020, p. 17).
 
 **The proof** (#58 issuecomment-7136793672). From three facts only: the par rule, which retypes the
 canonical identity of `C ⊗ D` over `C^⊥, D^⊥` (`isAdmissibleArrow_par_iff`); the unit law (U2)
@@ -390,7 +393,7 @@ theorem tensorArrow_isCotensor {a b p : SequentVertex}
 
 end Representable
 
-/-! ## Not a tensor on all arrows -/
+/-! ## The tensor's wires on all arrows -/
 
 section Inert
 
@@ -420,7 +423,8 @@ theorem inertStar_not_composite {h : RawConstellation signature}
   (inertStar_isArrow i j x).2 ((admissibleAt_plainSite e).mp
     (tensorWires_comp_admissible hMGU hap hh).2)
 
-/-- **Two arrows that are not equal, with the same composite**, up to presentation. -/
+/-- **Two arrows that are not equal, with the same composite with the tensor's wires**, up to
+presentation. -/
 theorem exists_same_composite
     (hap : PlacedApart [(.tensor (.negAtom i) (.atom j), t), (.tensor (.negAtom i) (.atom j), v),
       (.tensor (.negAtom i) (.atom j), x)]) :
