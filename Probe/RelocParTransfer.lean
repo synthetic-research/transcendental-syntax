@@ -15,9 +15,10 @@ carry #379's formula-level results to it, and both are used.
   reach are kept (`tree_relocate`, along the library's `linkCorrespondence`). So the tree of a
   member–test union (`member_test_tree_image`, `member_test_tree_rootPar`), the sign normal form
   (`signNormalForm_image`, `signNormalForm_rootPar`, `no_wrongSign_pair_rootPar`) and the
-  unification of right-sign pairs (`unifiable_rightSign_pair_rootPar`) transfer. The same holds for
-  both bracketings of three formulas (`member_test_tree_rootRight`, `member_test_tree_rootLeft`,
-  `signNormalForm_rootRight`).
+  unification of right-sign pairs (`unifiable_rightSign_pair_rootPar`) transfer. The tree also holds
+  for both bracketings of three formulas (`member_test_tree_rootRight`,
+  `member_test_tree_rootLeft`); `signNormalForm_image` gives their sign normal forms the same way,
+  but those instances are not stated here.
 - **The interface, directly**: `Interface.par` is generic in its operands, so `P₂₃` has the
   interface of the joins of the witnesses of `C₂` at `(1, [])` and `C₃` at `(2, [])`
   (`interface_rootPar`), and its members are the tests of the tensor of the duals, with the
