@@ -5,25 +5,13 @@ import Probe.ConnectivityLift
 # Probe (research only, #58 C3): the block decomposition of a placement
 
 Stage A3 of the block-decomposition probes (branch `research/c3-v0-formula-associativity`). For
-nonempty placements `Θ₁`, `Θ₂` with `Θ₁ ++ Θ₂` apart, under `hMGU` and the block facts of `Θ₁` and
-of `Θ₂` (`BlockFacts`, hypotheses here):
+placements `Θ₁`, `Θ₂` with bracketings `b₁`, `b₂` (`Probe.Bracketing`), `Θ₁ ++ Θ₂` apart, under
+`hMGU` and the block facts of `Θ₁` and of `Θ₂` (`PlacedBlockFacts`, hypotheses here, in the shapes
+of track B's results):
 
 `placed (Θ₁ ++ Θ₂) = par (placedSites Θ₁) (placedSites Θ₂) (placed Θ₁) (placed Θ₂)`
-(`block_decomposition`), an equality of pre-behaviours.
-
-**The block facts** of a block `Θ` (`BlockFacts`):
-- (i) `tree` (`BlockTree`): for every `Ψ` of `placed Θ` and every `u` of the closure
-  `neg (placedSites Θ) (placed Θ)`, the union `Ψ ⊎ u` is acyclic and every star reaches every star;
-- (ii) `tests` (`BlockTests`): every such `u` has the test facts of the block (`BlockTestFacts`,
-  stage A1: a test side for the block's test signs, no negative ray where the member sign is `−`,
-  and a star partition that is a test partition of the block).
-
-For one formula they are #379's results (`Probe.BlockFactsSingle`); for larger blocks they are
-hypotheses here (track B's task, by relocation, given the block decomposition of smaller blocks).
-`TestFamily` in (ii) is the bracketing-independent form of "orthogonal to the block's witness
-family": it implies the orthogonality to the fusions of every bracketing (track B's
-`union_orth_fuseFamily`). The converse, from a bracketing's fusions, is lemma 2 (`par_orth_split`)
-along that bracketing, by hand; it is not used here.
+(`block_decomposition`), an equality of pre-behaviours. The blocks are nonempty, since a bracketing
+has a leaf.
 
 **The inclusions.**
 - `⊇` (`par_subset_placed_append`), with no block facts and no `hMGU`: a test of `Θ₁ ++ Θ₂` is, up
@@ -34,8 +22,8 @@ along that bracketing, by hand; it is not used here.
   - **step 1** (`frozen_mem_left`, `orthogonal_left`): for a test `t₁` of `Θ₁`, contract `L₁` in
     `Φ ⊎ t₁`; the frozen contraction is in `placed Θ₂` (preservation against every test of `Θ₂`,
     with the placement trees of A1), and reflection against a closure member `u₂` of `Θ₂`
-    (block fact (i) of `Θ₂`, acyclicity by `dependencyAcyclic_test_closure` with block fact (ii))
-    makes `Φ ⊎ t₁` and `u₂` orthogonal;
+    (block fact (i) of `Θ₂`, acyclicity by `dependencyAcyclic_test_closure`, with both blocks' block
+    facts (ii)) makes `Φ ⊎ t₁` and `u₂` orthogonal;
   - **step 2** (`oneClassTree_closure`, `frozen_mem_right`, `orthogonal_right`): fix `u₂`; for every
     test `t₁` of `Θ₁`, the union `(Φ ⊎ u₂) ⊎ t₁` is a one-class tree, since its one class and one
     partner come from step 1, its acyclicity from `dependencyAcyclic_test_closure`, and its
@@ -47,13 +35,15 @@ along that bracketing, by hand; it is not used here.
 
 Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL formulas
 without units. `hMGU` and the block facts are the only hypotheses beyond the placements; the block
-facts are not discharged here for blocks of two formulas or more.
+facts are not discharged here, though track B proves them (`placed_singleton` and its block facts
+of any size, given `placed Θ = b.iterPar`), and `Probe.BlockFactsBridge` applies them.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeBlockDecomposition
 
 open SourceStellar LocalisedStellar
 open LocalisedStellar.TreeExecution (SolvableForest siteColours contracted freeze)
+open LocalisedStellar.BlockFacts (Bracketing placedApart_append_left placedApart_append_right)
 open ProbeFormulaAssociativity (OneClassTree frozen_mem orthogonal_of_frozen
   solvableForest_of_oneClassTree located_disjointUnion)
 
@@ -95,29 +85,6 @@ theorem placedTests_inhabited (Θ : Placement) : ∃ T, placedTests Θ T :=
   ⟨_, placedAdaptedTest_mem_placedTests (fun _ => false) Θ⟩
 
 end Tests
-
-/-! ## The block facts -/
-
-section Facts
-
-/-- **Block fact (i)**: every member of `placed Θ` and every member of the closure
-`neg (placedSites Θ) (placed Θ)` make an acyclic union in which every star reaches every star. -/
-def BlockTree (Θ : Placement) : Prop :=
-  ∀ ⦃Ψ u : RawConstellation signature⦄, placed Θ Ψ → neg (placedSites Θ) (placed Θ) u →
-    DependencyAcyclic (Ψ.disjointUnion u) selectStable ∧
-      ∀ o o' : (Ψ.disjointUnion u).Occurrence,
-        (Ψ.disjointUnion u).LinkReach selectStable o.val o'.val
-
-/-- **Block fact (ii)**: every member of the closure has the test facts of the block. -/
-def BlockTests (Θ : Placement) : Prop :=
-  ∀ ⦃u : RawConstellation signature⦄, neg (placedSites Θ) (placed Θ) u → BlockTestFacts Θ u
-
-/-- **The block facts of a placement**, the hypotheses of the block decomposition. -/
-structure BlockFacts (Θ : Placement) : Prop where
-  tree : BlockTree Θ
-  tests : BlockTests Θ
-
-end Facts
 
 /-! ## The par of two blocks as an orthogonal, and the inclusion `⊇` -/
 
@@ -201,18 +168,19 @@ theorem frozen_mem_left (hΘ : PlacedApart (Θ₁ ++ Θ₂)) (hne : Θ₁ ++ Θ�
 include hMGU in
 /-- **Step 1, reflection: `Φ ⊎ t₁` and every closure member `u₂` of `Θ₂` are orthogonal**, for
 every test `t₁` of `Θ₁`. -/
-theorem orthogonal_left (hΘ : PlacedApart (Θ₁ ++ Θ₂)) (h₁ : Θ₁ ≠ []) (h₂ : Θ₂ ≠ [])
-    (F₂ : BlockFacts Θ₂) {Φ t₁ u₂ : RawConstellation signature} (h : placed (Θ₁ ++ Θ₂) Φ)
-    (ht₁ : placedTests Θ₁ t₁) (hu₂ : neg (placedSites Θ₂) (placed Θ₂) u₂) :
+theorem orthogonal_left {b₁ b₂ : Bracketing} (hΘ : PlacedApart (Θ₁ ++ Θ₂))
+    (F₁ : PlacedBlockFacts Θ₁ b₁) (F₂ : PlacedBlockFacts Θ₂ b₂)
+    {Φ t₁ u₂ : RawConstellation signature} (h : placed (Θ₁ ++ Θ₂) Φ) (ht₁ : placedTests Θ₁ t₁)
+    (hu₂ : neg (placedSites Θ₂) (placed Θ₂) u₂) :
     Orthogonal (sitesUnion (placedSites Θ₁) (placedSites Θ₂)) (Φ.disjointUnion t₁) u₂ := by
-  have hne : Θ₁ ++ Θ₂ ≠ [] := fun e => h₁ (List.append_eq_nil_iff.mp e).1
+  have hne : Θ₁ ++ Θ₂ ≠ [] := fun e => F₁.ne_nil (List.append_eq_nil_iff.mp e).1
   obtain ⟨t₂, ht₂⟩ := placedTests_inhabited Θ₂
   obtain ⟨N, H⟩ : ∃ N, SolvableForest (Φ.disjointUnion t₁) (siteColours (placedSites Θ₁)) N :=
     solvableForest_of_oneClassTree (oneClassTree_blocks hΘ hne h ht₁ ht₂)
   have hacyc : DependencyAcyclic ((Φ.disjointUnion t₁).disjointUnion u₂) selectStable :=
     (DependencyAcyclic.presentationEquiv_iff
       (RawConstellation.disjointUnion_assoc Φ t₁ u₂).symm).mp
-      (dependencyAcyclic_test_closure h₁ h₂ hΘ h ht₁ (F₂.tests hu₂))
+      (dependencyAcyclic_test_closure hΘ F₁ F₂ h ht₁ hu₂)
   exact orthogonal_of_frozen hMGU (placedSites_append_apart hΘ) (located_left h ht₁) H
     (frozen_mem_left hMGU hΘ hne h ht₁) (fun _ hΨ' _ hu => F₂.tree hΨ' hu) hu₂ hacyc
 
@@ -223,17 +191,18 @@ include hMGU in
 and closure member `u₂` of `Θ₂`: one class and one partner from step 1, acyclicity from the block
 facts (A1), connectivity lifted along the `L₁`-contraction of `Φ ⊎ t₁` (A2), whose frozen
 contraction with `u₂` is connected by block fact (i) of `Θ₂`. Moved to `(Φ ⊎ u₂) ⊎ t₁`. -/
-theorem oneClassTree_closure (hΘ : PlacedApart (Θ₁ ++ Θ₂)) (h₁ : Θ₁ ≠ []) (h₂ : Θ₂ ≠ [])
-    (F₂ : BlockFacts Θ₂) {Φ t₁ u₂ : RawConstellation signature} (h : placed (Θ₁ ++ Θ₂) Φ)
-    (ht₁ : placedTests Θ₁ t₁) (hu₂ : neg (placedSites Θ₂) (placed Θ₂) u₂) :
+theorem oneClassTree_closure {b₁ b₂ : Bracketing} (hΘ : PlacedApart (Θ₁ ++ Θ₂))
+    (F₁ : PlacedBlockFacts Θ₁ b₁) (F₂ : PlacedBlockFacts Θ₂ b₂)
+    {Φ t₁ u₂ : RawConstellation signature} (h : placed (Θ₁ ++ Θ₂) Φ) (ht₁ : placedTests Θ₁ t₁)
+    (hu₂ : neg (placedSites Θ₂) (placed Θ₂) u₂) :
     OneClassTree ((Φ.disjointUnion u₂).disjointUnion t₁) := by
-  have hne : Θ₁ ++ Θ₂ ≠ [] := fun e => h₁ (List.append_eq_nil_iff.mp e).1
-  have hO := orthogonal_left hMGU hΘ h₁ h₂ F₂ h ht₁ hu₂
+  have hne : Θ₁ ++ Θ₂ ≠ [] := fun e => F₁.ne_nil (List.append_eq_nil_iff.mp e).1
+  have hO := orthogonal_left hMGU hΘ F₁ F₂ h ht₁ hu₂
   have hp : ((Φ.disjointUnion t₁).disjointUnion u₂).AtMostOnePartner selectStable := hO.1.1.2.1
   have hac : DependencyAcyclic ((Φ.disjointUnion t₁).disjointUnion u₂) selectStable :=
     (DependencyAcyclic.presentationEquiv_iff
       (RawConstellation.disjointUnion_assoc Φ t₁ u₂).symm).mp
-      (dependencyAcyclic_test_closure h₁ h₂ hΘ h ht₁ (F₂.tests hu₂))
+      (dependencyAcyclic_test_closure hΘ F₁ F₂ h ht₁ hu₂)
   obtain ⟨t₂, ht₂⟩ := placedTests_inhabited Θ₂
   obtain ⟨N, H⟩ : ∃ N, SolvableForest (Φ.disjointUnion t₁) (siteColours (placedSites Θ₁)) N :=
     solvableForest_of_oneClassTree (oneClassTree_blocks hΘ hne h ht₁ ht₂)
@@ -247,35 +216,36 @@ theorem oneClassTree_closure (hΘ : PlacedApart (Θ₁ ++ Θ₂)) (h₁ : Θ₁ 
 
 /-- **Step 2, preservation: the frozen contraction of `Φ ⊎ u₂` at the sites of `Θ₂` is in
 `placed Θ₁`**, for every closure member `u₂` of `Θ₂`. -/
-theorem frozen_mem_right (hΘ : PlacedApart (Θ₁ ++ Θ₂)) (h₁ : Θ₁ ≠ []) (h₂ : Θ₂ ≠ [])
-    (F₂ : BlockFacts Θ₂) {Φ u₂ : RawConstellation signature} (h : placed (Θ₁ ++ Θ₂) Φ)
+theorem frozen_mem_right {b₁ b₂ : Bracketing} (hΘ : PlacedApart (Θ₁ ++ Θ₂))
+    (F₁ : PlacedBlockFacts Θ₁ b₁) (F₂ : PlacedBlockFacts Θ₂ b₂)
+    {Φ u₂ : RawConstellation signature} (h : placed (Θ₁ ++ Θ₂) Φ)
     (hu₂ : neg (placedSites Θ₂) (placed Θ₂) u₂) :
     placed Θ₁ (freeze (placedSites Θ₂)
       (contracted hMGU (Φ.disjointUnion u₂) (siteColours (placedSites Θ₂)))) :=
   frozen_mem hMGU (fun ℓ h₂' h₁' => placedSites_append_apart hΘ ℓ h₁' h₂')
     (located_right h hu₂.1.2) (Tens := placedTests Θ₁) (P := placed Θ₁)
     (fun _ hT => placedTests_located Θ₁ hT) (fun _ hU hO => ⟨hU, hO⟩)
-    (fun _ hT => oneClassTree_closure hMGU hΘ h₁ h₂ F₂ h hT hu₂) (placedTests_inhabited Θ₁)
+    (fun _ hT => oneClassTree_closure hMGU hΘ F₁ F₂ h hT hu₂) (placedTests_inhabited Θ₁)
 
 include hMGU in
 /-- **Step 2, reflection: `Φ` and `u₁ ⊎ u₂` are orthogonal at `L₁ ∪ L₂`**, for all closure members
 `u₁` of `Θ₁` and `u₂` of `Θ₂`. -/
-theorem orthogonal_right (hΘ : PlacedApart (Θ₁ ++ Θ₂)) (h₁ : Θ₁ ≠ []) (h₂ : Θ₂ ≠ [])
-    (F₁ : BlockFacts Θ₁) (F₂ : BlockFacts Θ₂) {Φ u₁ u₂ : RawConstellation signature}
-    (h : placed (Θ₁ ++ Θ₂) Φ) (hu₁ : neg (placedSites Θ₁) (placed Θ₁) u₁)
-    (hu₂ : neg (placedSites Θ₂) (placed Θ₂) u₂) :
+theorem orthogonal_right {b₁ b₂ : Bracketing} (hΘ : PlacedApart (Θ₁ ++ Θ₂))
+    (F₁ : PlacedBlockFacts Θ₁ b₁) (F₂ : PlacedBlockFacts Θ₂ b₂)
+    {Φ u₁ u₂ : RawConstellation signature} (h : placed (Θ₁ ++ Θ₂) Φ)
+    (hu₁ : neg (placedSites Θ₁) (placed Θ₁) u₁) (hu₂ : neg (placedSites Θ₂) (placed Θ₂) u₂) :
     Orthogonal (sitesUnion (placedSites Θ₁) (placedSites Θ₂)) (u₁.disjointUnion u₂) Φ := by
   obtain ⟨t₁, ht₁⟩ := placedTests_inhabited Θ₁
   obtain ⟨N, H⟩ : ∃ N, SolvableForest (Φ.disjointUnion u₂) (siteColours (placedSites Θ₂)) N :=
-    solvableForest_of_oneClassTree (oneClassTree_closure hMGU hΘ h₁ h₂ F₂ h ht₁ hu₂)
+    solvableForest_of_oneClassTree (oneClassTree_closure hMGU hΘ F₁ F₂ h ht₁ hu₂)
   have hacyc : DependencyAcyclic ((Φ.disjointUnion u₂).disjointUnion u₁) selectStable :=
     (DependencyAcyclic.presentationEquiv_iff
       (((RawConstellation.PresentationEquiv.refl Φ).disjointUnion
         (RawConstellation.disjointUnion_comm u₁ u₂)).trans
         (RawConstellation.disjointUnion_assoc Φ u₂ u₁).symm)).mp
-      (dependencyAcyclic_closure_closure h₁ h₂ hΘ h (F₁.tests hu₁) (F₂.tests hu₂))
+      (dependencyAcyclic_blocks hΘ F₁ F₂ h hu₁ hu₂)
   have hO := orthogonal_of_frozen hMGU (fun ℓ h₂' h₁' => placedSites_append_apart hΘ ℓ h₁' h₂')
-    (located_right h hu₂.1.2) H (frozen_mem_right hMGU hΘ h₁ h₂ F₂ h hu₂)
+    (located_right h hu₂.1.2) H (frozen_mem_right hMGU hΘ F₁ F₂ h hu₂)
     (fun _ hΨ' _ hu => F₁.tree hΨ' hu) hu₁ hacyc
   exact hO.of_equiv ((RawConstellation.disjointUnion_assoc Φ u₂ u₁).trans
     (((RawConstellation.PresentationEquiv.refl Φ).disjointUnion
@@ -294,8 +264,8 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (
 include hMGU in
 /-- **`⊆`: every member of the block is a member of the par of the blocks**, under `hMGU` and the
 block facts. -/
-theorem placed_subset_par (hΘ : PlacedApart (Θ₁ ++ Θ₂)) (h₁ : Θ₁ ≠ []) (h₂ : Θ₂ ≠ [])
-    (F₁ : BlockFacts Θ₁) (F₂ : BlockFacts Θ₂) {Φ : RawConstellation signature}
+theorem placed_subset_par {b₁ b₂ : Bracketing} (hΘ : PlacedApart (Θ₁ ++ Θ₂))
+    (F₁ : PlacedBlockFacts Θ₁ b₁) (F₂ : PlacedBlockFacts Θ₂ b₂) {Φ : RawConstellation signature}
     (h : placed (Θ₁ ++ Θ₂) Φ) :
     par (placedSites Θ₁) (placedSites Θ₂) (placed Θ₁) (placed Θ₂) Φ := by
   rw [par_placed_eq_neg (placedSites_append_apart hΘ)]
@@ -303,16 +273,16 @@ theorem placed_subset_par (hΘ : PlacedApart (Θ₁ ++ Θ₂)) (h₁ : Θ₁ ≠
   · have hU := h.1
     rwa [placedSites_append] at hU
   · rintro _ ⟨u₁, u₂, hu₁, hu₂, rfl⟩
-    exact orthogonal_right hMGU hΘ h₁ h₂ F₁ F₂ h hu₁ hu₂
+    exact orthogonal_right hMGU hΘ F₁ F₂ h hu₁ hu₂
 
 include hMGU in
-/-- **The block decomposition**: for nonempty placements `Θ₁`, `Θ₂` with `Θ₁ ++ Θ₂` apart, under
-`hMGU` and the block facts of `Θ₁` and `Θ₂`, the interpretation of the placement is the local par of
-those of its blocks. -/
-theorem block_decomposition (hΘ : PlacedApart (Θ₁ ++ Θ₂)) (h₁ : Θ₁ ≠ []) (h₂ : Θ₂ ≠ [])
-    (F₁ : BlockFacts Θ₁) (F₂ : BlockFacts Θ₂) :
+/-- **The block decomposition**: for placements `Θ₁`, `Θ₂` with bracketings `b₁`, `b₂` and
+`Θ₁ ++ Θ₂` apart, under `hMGU` and the block facts of `Θ₁` and `Θ₂`, the interpretation of the
+placement is the local par of those of its blocks. Nonemptiness is the bracketings'. -/
+theorem block_decomposition {b₁ b₂ : Bracketing} (hΘ : PlacedApart (Θ₁ ++ Θ₂))
+    (F₁ : PlacedBlockFacts Θ₁ b₁) (F₂ : PlacedBlockFacts Θ₂ b₂) :
     placed (Θ₁ ++ Θ₂) = par (placedSites Θ₁) (placedSites Θ₂) (placed Θ₁) (placed Θ₂) :=
-  funext fun _ => propext ⟨placed_subset_par hMGU hΘ h₁ h₂ F₁ F₂, par_subset_placed_append hΘ⟩
+  funext fun _ => propext ⟨placed_subset_par hMGU hΘ F₁ F₂, par_subset_placed_append hΘ⟩
 
 end Decomposition
 

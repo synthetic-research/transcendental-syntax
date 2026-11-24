@@ -18,7 +18,7 @@ import Probe.FormulaAssociativity
 import Probe.TensorAssociativity
 import Probe.BlockTrees
 import Probe.ConnectivityLift
-import Probe.BlockFactsSingle
+import Probe.BlockFactsBridge
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -210,24 +210,21 @@ open TranscendentalSyntax.MLL.ProbeBlockDecomposition
 #print axioms placed_partition_tree
 #print axioms placed_partition_tree_append
 #print axioms testFamily_union
-#print axioms placedApart_append_left
-#print axioms placedApart_append_right
 #print axioms placedSites_append_apart
-#print axioms placedSign_append_left
-#print axioms placedSign_append_right
 #print axioms placed_test_tree
 #print axioms oneClassTree_placed
-#print axioms placedTests_blockTestFacts
+#print axioms PlacedBlockFacts.ne_nil
+#print axioms dualWitFamily_union
+#print axioms dualWitFamily_of_witDual
 #print axioms dependencyAcyclic_blocks
 #print axioms dependencyAcyclic_test_closure
-#print axioms dependencyAcyclic_closure_closure
 
 /-! ## The block decomposition: the connectivity lift (A2) -/
 
 #print axioms connected_of_contracted
 #print axioms connected_of_frozen
 
-/-! ## The block decomposition (A3) and its one-formula base case -/
+/-! ## The block decomposition (A3), and its bridge to track B's block facts -/
 
 #print axioms exists_placedTests_append
 #print axioms placedTests_append_split
@@ -246,9 +243,6 @@ open TranscendentalSyntax.MLL.ProbeBlockDecomposition
 #print axioms TranscendentalSyntax.MLL.ProbeBlockDecomposition.orthogonal_right
 #print axioms placed_subset_par
 #print axioms block_decomposition
-#print axioms placedSites_singleton
-#print axioms placedSign_singleton
-#print axioms placed_singleton
-#print axioms neg_placed_singleton
-#print axioms blockFacts_singleton
+#print axioms placedBlockFacts_of_placed
+#print axioms placedBlockFacts_leaf
 #print axioms placed_pair
