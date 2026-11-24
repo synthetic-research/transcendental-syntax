@@ -15,6 +15,7 @@ import Probe.PolycategoryUnsharedVehicle
 import Probe.PolycategoryAtomicTests
 import Probe.PolycategoryColourTests
 import Probe.PolycategoryTensorTests
+import Probe.PolycategorySignTest
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -40,7 +41,7 @@ run_cmd do
     `Probe.PolycategoryPairing, `Probe.PolycategoryKernelStar, `Probe.PolycategoryPaddedVehicle,
     `Probe.PolycategoryErasedCut, `Probe.PolycategoryUnsharedVehicle,
     `Probe.PolycategoryAtomicTests, `Probe.PolycategoryColourTests,
-    `Probe.PolycategoryTensorTests]
+    `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -327,3 +328,15 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms tensorSequent_wires_isAdmissibleArrow
 #print axioms tensorSequent_crossed_isAdmissibleArrow_iff
 #print axioms placedTest_tensor
+-- P9 (d′), step 2: one test for definability up to erasing
+#print axioms no_three_leaves
+#print axioms wireShaped_of_conflict
+#print axioms orthogonal_signTest_of_definable
+#print axioms signTest_iff_erasePlain_definable
+#print axioms signTest_iff_definable
+#print axioms signTest_atomic_iff
+#print axioms signTest_tensor_iff
+#print axioms signTest_atomic_equiv
+#print axioms fused_no_definable
+#print axioms fusedStar_signTest
+#print axioms signTest_count_needed
