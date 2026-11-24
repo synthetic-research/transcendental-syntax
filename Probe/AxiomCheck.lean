@@ -32,6 +32,7 @@ import Probe.ThreeMembers
 import Probe.TwoCutsClosure
 import Probe.WiredCut
 import Probe.WiredAssoc
+import Probe.SemicategorySummary
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -374,3 +375,18 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms exWiredCut_congr
 #print axioms exWiredCut_assoc
 #print axioms wiredCut_assoc_morphisms
+
+/-! ## The semicategory of the wired cut, the summary (SC) -/
+
+#print axioms IsMorphism.congr
+#print axioms placedApart_of_snd_perm
+#print axioms wiredCut_equivalent_simultaneous
+#print axioms comp_closure
+#print axioms comp_congr
+#print axioms comp_assoc
+#print axioms comp_independent_of_addresses
+#print axioms semicategory_laws
+#print axioms identity_law_fails
+#print axioms identity_law_fails_sites
+#print axioms relocation_law_fails
+#print axioms relocation_law_fails_staged
