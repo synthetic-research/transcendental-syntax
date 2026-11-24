@@ -44,8 +44,9 @@ At some objects no arrow at all is a unit, not even for the morphisms: there is 
 `no_right_identity_par`, `LocalisedStellar.IdentityCriterion`). Admissibility is a condition on the
 signs of rays, not provability: that an admissible arrow comes from a derivation is not claimed. The
 laws hold up to `PlainSiteEquivalent`, with no quotient here. Composition is partial; the entries
-are lists, up to permutation. Shulman's Definition 7.2 is not instantiated literally here. No
-coherence laws, no units of a tensor, no freeness, no cut elimination on derivations.
+are lists, up to permutation. Shulman's Definition 7.2 is not instantiated literally here; it is in
+`LocalisedStellar.ArrowStarPolycategory`. No coherence laws, no units of a tensor, no freeness, no
+cut elimination on derivations.
 
 **The proof** (#58 issuecomment-7136793672). Each field is a law of the model: the equality, apart
 addresses and relocations of `LocalisedStellar.PlacementRelocation` (fresh names at roots past the

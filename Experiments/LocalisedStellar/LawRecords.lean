@@ -33,7 +33,8 @@ from their instances.
 
 **Not here.** The records of a coloured cyclic operad, of its tensors and cotensors, of arrows over
 lists of colours and of the arrows up to the equality, with what follows from them, are in
-`LocalisedStellar.CyclicOperadLaws`, the second module of records.
+`LocalisedStellar.CyclicOperadLaws`, the second module of records; those of Shulman's
+Definition 7.2, for right-sided sequents, in `LocalisedStellar.StarPolycategoryLaws`, the third.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

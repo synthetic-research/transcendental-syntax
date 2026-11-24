@@ -52,8 +52,9 @@ cut entries first and put the entries of the two sides in one order.
 law, no units of a tensor. Composition is partial: the names of the two cut entries and of all the
 other entries must be apart, where C–O ask less and Shulman's composition is total. The entries are
 lists, up to permutation, not finite sets (C–O) nor positions with permutations (Shulman);
-Definition 7.2 is not instantiated literally here. As in both sources there are arrows over the
-empty list.
+Definition 7.2 is not instantiated literally here: its records are in
+`LocalisedStellar.StarPolycategoryLaws`, its instance in `LocalisedStellar.ArrowStarPolycategory`.
+As in both sources there are arrows over the empty list.
 
 **Changes from the research proofs.** The records and their consequences are those of the probes
 `Probe/PolycategoryLaws.lean`, `Probe/PolycategoryTensor.lean` (the abstract part),
