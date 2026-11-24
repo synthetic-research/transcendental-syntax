@@ -13,6 +13,8 @@ import Probe.PolycategoryPaddedVehicle
 import Probe.PolycategoryErasedCut
 import Probe.PolycategoryUnsharedVehicle
 import Probe.PolycategoryAtomicTests
+import Probe.PolycategoryColourTests
+import Probe.PolycategoryTensorTests
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -37,7 +39,8 @@ run_cmd do
     `Probe.PolycategoryMemberCount, `Probe.PolycategoryCountExamples,
     `Probe.PolycategoryPairing, `Probe.PolycategoryKernelStar, `Probe.PolycategoryPaddedVehicle,
     `Probe.PolycategoryErasedCut, `Probe.PolycategoryUnsharedVehicle,
-    `Probe.PolycategoryAtomicTests]
+    `Probe.PolycategoryAtomicTests, `Probe.PolycategoryColourTests,
+    `Probe.PolycategoryTensorTests]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -310,3 +313,17 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms sameErased_wire_of_definable
 #print axioms definable_upToErased_iff
 #print axioms definable_upToErased_iff_three
+-- P9 (d′), step 1: colour tests, counted star by star, and the tensor sequent
+#print axioms colour_noClass_iff
+#print axioms orthogonal_colourTest_iff
+#print axioms orthogonal_placedTest_iff
+#print axioms tensor_not_same_star
+#print axioms tensor_sameErased_wires_iff
+#print axioms tensor_sameErased_crossed_iff
+#print axioms tensor_definable
+#print axioms tensor_definable_upToErased_iff
+#print axioms tensor_definable_upToErased_iff_of_ne
+#print axioms crossColour_passes_iff
+#print axioms tensorSequent_wires_isAdmissibleArrow
+#print axioms tensorSequent_crossed_isAdmissibleArrow_iff
+#print axioms placedTest_tensor
