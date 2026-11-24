@@ -42,6 +42,7 @@ import Probe.AdmissibleFixedPoints
 import Probe.IdentityAdmissible
 import Probe.AtomIdentities
 import Probe.AdmissibleCategory
+import Probe.CanonicalRetraction
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -633,3 +634,29 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms exists_moves_apart
 #print axioms exists_moves
 #print axioms comp_root
+
+/-! ## The canonical retraction -/
+
+#print axioms admissibleAt_wiring
+#print axioms wiring_wiring_equivalent
+#print axioms frozenCut_wiring_wiring
+#print axioms wiredCut_congr_equivalent
+#print axioms wiredCut_canonicalIdentity_equivalent
+#print axioms wiredCut_insert_identity
+#print axioms identity_comp_isMorphism
+#print axioms canonicalComposite_isMorphism
+#print axioms canonicalComposite_isAdmissible
+#print axioms canonicalComposite_congr
+#print axioms canonicalComposite_equivalent
+#print axioms canonicalComposite_fixed_iff
+#print axioms canonicalComposite_idem
+#print axioms canonicalComposite_comp
+#print axioms rootComp_isMorphism
+#print axioms isAdmissible_rootComp_iff
+#print axioms rootIdent_isAdmissible
+#print axioms rootComp_insert
+#print axioms rootRetract_isAdmissible
+#print axioms rootRetract_congr
+#print axioms rootRetract_fixed_iff
+#print axioms rootRetract_comp
+#print axioms canonical_retraction
