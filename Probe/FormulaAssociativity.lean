@@ -28,8 +28,9 @@ contracts `C₃`'s sites instead.
 
 Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged; MLL formulas
 without units, at the root placement of a three-formula sequent. `hMGU` (the library's standing
-assumption: principal unifiers for single equations) is the only hypothesis. Not claimed here: the
-tensor, sequents of four or more formulas, and other placements.
+assumption: principal unifiers for single equations) is the only hypothesis. The tensor follows by
+duality (`Probe.TensorAssociativity`). Not claimed here: sequents of four or more formulas, and
+other placements.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeFormulaAssociativity

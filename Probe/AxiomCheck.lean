@@ -15,6 +15,7 @@ import Probe.AssocCore
 import Probe.AssocRight
 import Probe.AssocLeft
 import Probe.FormulaAssociativity
+import Probe.TensorAssociativity
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -188,3 +189,10 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms rootRight_eq_rootLeft
 #print axioms par_assoc
 #print axioms rootRight_eq_sequent_eq_rootLeft
+
+/-! ## The tensor, by duality -/
+
+#print axioms neg_neg_tensor
+#print axioms neg_neg_par
+#print axioms tensor_eq_neg_par
+#print axioms tensor_assoc
