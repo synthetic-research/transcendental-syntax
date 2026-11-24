@@ -16,6 +16,14 @@ import Probe.AssocRight
 import Probe.AssocLeft
 import Probe.FormulaAssociativity
 import Probe.TensorAssociativity
+import Probe.BlockTrees
+import Probe.ConnectivityLift
+import Probe.BlockFactsBridge
+import Probe.BlockAssociativity
+import Probe.CutAcyclic
+import Probe.CutOneClass
+import Probe.CutClosure
+import Probe.CutLinks
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -196,3 +204,95 @@ open TranscendentalSyntax.MLL.ProbeFormulaAssociativity
 #print axioms neg_neg_par
 #print axioms tensor_eq_neg_par
 #print axioms tensor_assoc
+
+/-! ## The block decomposition: the placement partition theorem and the trees (A1) -/
+
+open TranscendentalSyntax.MLL.ProbeBlockDecomposition
+
+#print axioms dualWitFamily_basic
+#print axioms exists_site_of_dualWitFamily
+#print axioms exists_site_of_orth_dualWitFamily
+#print axioms placed_partition_tree
+#print axioms placed_partition_tree_append
+#print axioms testFamily_union
+#print axioms placedSites_append_apart
+#print axioms placed_test_tree
+#print axioms oneClassTree_placed
+#print axioms PlacedBlockFacts.ne_nil
+#print axioms dualWitFamily_union
+#print axioms dualWitFamily_of_witDual
+#print axioms dependencyAcyclic_blocks
+#print axioms dependencyAcyclic_test_closure
+
+/-! ## The block decomposition: the connectivity lift (A2) -/
+
+#print axioms connected_of_contracted
+#print axioms connected_of_frozen
+
+/-! ## The block decomposition (A3), and its bridge to track B's block facts -/
+
+#print axioms exists_placedTests_append
+#print axioms placedTests_append_split
+#print axioms placedTests_universe
+#print axioms placedTests_inhabited
+#print axioms par_placed_eq_neg
+#print axioms par_subset_placed_append
+#print axioms located_placed_append
+#print axioms TranscendentalSyntax.MLL.ProbeBlockDecomposition.located_left
+#print axioms TranscendentalSyntax.MLL.ProbeBlockDecomposition.located_right
+#print axioms oneClassTree_blocks
+#print axioms frozen_mem_left
+#print axioms TranscendentalSyntax.MLL.ProbeBlockDecomposition.orthogonal_left
+#print axioms oneClassTree_closure
+#print axioms frozen_mem_right
+#print axioms TranscendentalSyntax.MLL.ProbeBlockDecomposition.orthogonal_right
+#print axioms placed_subset_par
+#print axioms block_decomposition
+#print axioms placedBlockFacts_of_placed
+#print axioms placedBlockFacts_leaf
+#print axioms placed_pair
+
+/-! ## The block decomposition, for every bracketing (A4) -/
+
+#print axioms placed_eq_iterPar
+#print axioms iterPar_eq_of_placement_eq
+#print axioms exists_bracketing
+#print axioms sequent_eq_iterPar
+#print axioms exists_sequent_eq_iterPar
+#print axioms par_assoc_apart
+#print axioms tensor_assoc_apart
+#print axioms placedApart_root
+#print axioms par_assoc_root
+#print axioms tensor_assoc_root
+#print axioms sequent_eq_rootRight'
+#print axioms sequent_eq_rootLeft'
+
+/-! ## The frozen cut: the cut union is acyclic (FC1) -/
+
+open TranscendentalSyntax.MLL.ProbeFrozenCut
+
+#print axioms forest_cut
+#print axioms placed_partition_forest
+#print axioms exists_dual_test_realising
+#print axioms cut_tree_left
+#print axioms cut_comp_orth
+#print axioms cut_forest_right
+#print axioms cut_dependencyAcyclic
+
+/-! ## The frozen cut: the cut union is a one-class tree, and the closure (FC2, FC3, FC) -/
+
+#print axioms oneClassTree_left
+#print axioms cut_frozen_test
+#print axioms cut_test_dual
+#print axioms cut_contracted_oneClassTree
+#print axioms cut_oneClassTree
+#print axioms cut_closure
+#print axioms cut_closure_nil
+#print axioms cut_closure_left
+#print axioms cut_closure_right
+
+/-! ## The frozen cut: the designated pairs link (corollary) -/
+
+#print axioms residual_ray
+#print axioms cut_unifiable
+#print axioms cut_linkedRefs
