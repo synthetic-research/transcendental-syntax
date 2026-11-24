@@ -36,6 +36,7 @@ import Probe.SemicategorySummary
 import Probe.IdentityMorphismFails
 import Probe.ExternalCoverage
 import Probe.ExternalCoverageExamples
+import Probe.NoIdentity
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -468,3 +469,28 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms lost_acyclic
 #print axioms lost_no_class
 #print axioms survival_needs_solvable
+
+/-! ## Objects without identities (X2) -/
+
+#print axioms wires_route
+#print axioms hasSiteRay_ofPairs
+#print axioms hasSiteRay_oneLinkingVehicle
+#print axioms leafCoverage_etaWires_left
+#print axioms leafCoverage_etaWires_right
+#print axioms canonicalIdentity_isMorphism
+#print axioms leafCoverage_canonicalIdentity_output
+#print axioms leafCoverage_canonicalIdentity_input
+#print axioms movesBelow_of_moves_pair
+#print axioms leafCoverage_of_left_unit
+#print axioms leafCoverage_of_right_unit
+#print axioms exists_fresh_morphism
+#print axioms IsLeftIdentity.leafCoverage_eq
+#print axioms IsRightIdentity.leafCoverage_eq
+#print axioms no_left_identity
+#print axioms no_right_identity
+#print axioms no_left_identity_of_missed
+#print axioms no_right_identity_of_missed
+#print axioms leafCoverage_twoVarStar
+#print axioms no_left_identity_tensor
+#print axioms twoVarStar_isMorphism_dual
+#print axioms no_right_identity_par

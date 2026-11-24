@@ -13,7 +13,8 @@ morphisms `A → B`, members of a two-formula sequent `⊢ A^⊥, B`. For the at
   of `A^⊥` and the leaf `y` of `B`, and misses `x`;
 - `f` is a member of `⊢ Xᵢ, Xⱼ ⊗ X_k^⊥`, for every `i`, `j`, `k` (`twoVarStar_mem`);
 - the identity of `B` is its η-expanded axiom, the wires of `⊢ B^⊥, B` (track B's `etaWires`), a
-  member there (`placed_etaWires`); the theorem is about this identity, not about every candidate;
+  member there (`placed_etaWires`); the theorem is about this identity, not about every candidate
+  (for which see `no_left_identity_tensor`, in `Probe/NoIdentity.lean`, which imports this module);
 - the composite `wiredCut b b' f id`, with `B` at `b`, `B^⊥` at `b'`, and the composite at `(a, c)`,
   has at least two stars (`twoStars_composite`): in its configuration, `f`'s star and the
   identity's wire of `x`, which `f` misses, lie in different components. So it is not

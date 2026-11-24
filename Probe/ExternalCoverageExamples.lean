@@ -13,9 +13,9 @@ cut at `m` and `n` the constellations
 where `l` and `r` are two different constants (`branchTerm .left`, `branchTerm .right`).
 
 Both are located, and `Φ ⊎ Ψ` has bounded support, at most one partner per ray and no cycle of
-links, for every selection of stable colours. But its two links ask `X = l` and `X = r`, which have no
-joint solution. So its one component has no class (`lost_no_class`), and the ray `+d(X)` of `Φ`, at
-a site that is not cut, is lost: the frozen cut has no active ray at all. So
+links, for every selection of stable colours. But its two links ask `X = l` and `X = r`, which have
+no joint solution. So its one component has no class (`lost_no_class`), and the ray `+d(X)` of `Φ`,
+at a site that is not cut, is lost: the frozen cut has no active ray at all. So
 `hasSiteRay_frozenCut` is false with the first three parts of its hypothesis (`SolvableForest`)
 alone, and the invariance is not a property of the frozen cut of all located constellations.
 

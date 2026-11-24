@@ -56,11 +56,14 @@ imports this module); the strict relocation law for them is not claimed.
 
 **Not claimed.** No category. The canonical identity (the η-expanded axiom) fails the identity
 law (`identity_law_fails_morphism`, in `Probe/IdentityMorphismFails.lean`). Whether another
-morphism could be an identity for some object is not excluded here. No monoidal structure. No quotient, and no
-claim that `PlainSiteEquivalent` is the coarsest such equality. The laws are for the given
-addresses and their fresh choices; no coherence of the independence over different choices is
-claimed beyond the statements here. Scope: the localised stellar model of
-`Experiments/LocalisedStellar`, unchanged; MLL without units.
+morphism could be an identity for some object is not decided here: `Probe/NoIdentity.lean`, which
+imports this module, excludes every left identity at `Xⱼ ⊗ X_k^⊥` (`no_left_identity_tensor`) and
+every right identity at its dual (`no_right_identity_par`), and leaves open the other objects and
+the other sides of these two. No monoidal structure. No quotient, and no claim that
+`PlainSiteEquivalent` is the coarsest such equality. The laws are for the given addresses and their
+fresh choices; no coherence of the independence over different choices is claimed beyond the
+statements here. Scope: the localised stellar model of `Experiments/LocalisedStellar`, unchanged;
+MLL without units.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeFrozenCut
