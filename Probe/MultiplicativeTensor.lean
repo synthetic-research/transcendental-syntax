@@ -168,19 +168,6 @@ theorem placedApart_pair {X Y : Formula} (h : MLL.Apart (Below s) (Below t)) :
     rw [List.mem_singleton.mp hd]
     exact h, List.pairwise_singleton _ _⟩
 
-/-- **Two pairs of children of two apart addresses make an apart placement.** -/
-theorem placedApart_four {X X' Y Y' : Formula} (h : MLL.Apart (Below s) (Below t)) :
-    PlacedApart [(X, child s .left), (X', child s .right), (Y, child t .left),
-      (Y', child t .right)] := by
-  have h₁ : PlacedApart ((X, s) :: [(Y, child t .left), (Y', child t .right)]) :=
-    List.pairwise_cons.mpr ⟨fun d hd => by
-      rcases List.mem_cons.mp hd with rfl | hd
-      · exact apart_comm (apart_child (apart_comm h))
-      · rw [List.mem_singleton.mp hd]
-        exact apart_comm (apart_child (apart_comm h)),
-      placedApart_pair (apart_children t)⟩
-  exact placedApart_children h₁
-
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
 include hMGU in

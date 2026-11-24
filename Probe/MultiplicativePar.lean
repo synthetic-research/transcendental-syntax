@@ -192,9 +192,6 @@ variable {C D : Formula} {w : SequentVertex} {Γ Δ Θ Θ' : Placement}
 theorem placed_eq_of_perm (p : Θ.Perm Θ') : placed Θ = placed Θ' :=
   funext fun _ => propext ⟨placed_perm p, placed_perm p.symm⟩
 
-theorem placedSites_eq_of_perm (p : Θ.Perm Θ') : placedSites Θ = placedSites Θ' :=
-  funext fun ℓ => propext (SitePartition.placedSites_perm p ℓ)
-
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
 include hMGU in
