@@ -24,6 +24,11 @@ import Probe.CutAcyclic
 import Probe.CutOneClass
 import Probe.CutClosure
 import Probe.CutLinks
+import Probe.PlacedPerm
+import Probe.SignedSides
+import Probe.ThreeMemberPartitions
+import Probe.ThreeMembersAcyclic
+import Probe.ThreeMembers
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -281,7 +286,7 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 
 /-! ## The frozen cut: the cut union is a one-class tree, and the closure (FC2, FC3, FC) -/
 
-#print axioms oneClassTree_left
+#print axioms TranscendentalSyntax.MLL.ProbeFrozenCut.oneClassTree_left
 #print axioms cut_frozen_test
 #print axioms cut_test_dual
 #print axioms cut_contracted_oneClassTree
@@ -296,3 +301,28 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms residual_ray
 #print axioms cut_unifiable
 #print axioms cut_linkedRefs
+
+/-! ## The tree of three members with two cuts (T3) -/
+
+#print axioms placedApart_of_snd_sublist
+#print axioms placedApart_perm
+#print axioms placedTests_perm
+#print axioms placed_perm
+#print axioms SignedSide.congr
+#print axioms SignedSide.union
+#print axioms signedSide_member
+#print axioms signedSide_test
+#print axioms signed_acyclic
+#print axioms forest_cut_gen
+#print axioms compose_right_object
+#print axioms apart_of_snd_sublist
+#print axioms cutInterface
+#print axioms cut_comp_full
+#print axioms wit_orth_dual
+#print axioms three_members_forest
+#print axioms three_members_acyclic
+#print axioms residual_mem
+#print axioms solvableForest_at
+#print axioms three_members_lift
+#print axioms three_members_oneClassTree
+#print axioms three_members_oneClassTree'
