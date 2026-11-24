@@ -37,6 +37,7 @@ import Probe.IdentityMorphismFails
 import Probe.ExternalCoverage
 import Probe.ExternalCoverageExamples
 import Probe.NoIdentity
+import Probe.AdmissibleMorphisms
 
 /-!
 # Probe (research only, #58 C3): the axioms of the formula-associativity probes
@@ -494,3 +495,23 @@ open TranscendentalSyntax.MLL.ProbeFrozenCut
 #print axioms no_left_identity_tensor
 #print axioms twoVarStar_isMorphism_dual
 #print axioms no_right_identity_par
+
+/-! ## Admissible morphisms (I1) -/
+
+#print axioms formulaSites_iff_route
+#print axioms leafCoverage_iff_signProfile
+#print axioms signProfile_plainSite
+#print axioms signProfile_relocate
+#print axioms signProfile_output
+#print axioms signProfile_input
+#print axioms admissibleAt_iff_signProfile
+#print axioms admissibleAt_iff_leafSign
+#print axioms admissibleAt_plainSite
+#print axioms admissibleAt_relocate
+#print axioms isAdmissible_iff_placedSign
+#print axioms IsAdmissible.congr
+#print axioms IsAdmissible.relocate
+#print axioms admissibleAt_output
+#print axioms admissibleAt_input
+#print axioms isAdmissible_wiredCut_iff
+#print axioms IsAdmissible.comp
