@@ -63,8 +63,9 @@ and no equivalence with ES2022's semantics is claimed. MLL without units. `TestS
 strength: rays of the member sign are neither excluded nor bounded in number by it.
 
 **Not here.** What the cut gives, in `LocalisedStellar.FrozenCut`; its links, in
-`LocalisedStellar.CutLinks`. Statements of the research probes `Probe/CutAcyclic.lean` and
-`Probe/CutOneClass.lean`, of branch `research/c3-v0-formula-associativity`, unchanged.
+`LocalisedStellar.CutLinks`; the tree of two cuts, in `LocalisedStellar.TwoCutTrees`. Statements of
+the research probes `Probe/CutAcyclic.lean` and `Probe/CutOneClass.lean`, of branch
+`research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

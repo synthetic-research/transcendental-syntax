@@ -85,13 +85,15 @@ main library's `sitesUnion`, and its `linkReach_mono` the main library's
 
 **Scope.** Located constellations of `LocalisedStellar.Core`, under the library's ray-injective
 execution. Not ES2022 as printed, and no equivalence with ES2022's semantics is claimed. For
-solvable forests, that the first contraction is one for `L₂` is a hypothesis. Equality up to
-presentation is equality up to the order of the stars and variants of them
+solvable forests, that the first contraction is one for `L₂` is a hypothesis here;
+`LocalisedStellar.CutCoherence` derives it from the joined forest (`exists_secondStage_forest`).
+Equality up to presentation is equality up to the order of the stars and variants of them
 (`RawConstellation.PresentationEquivalent`).
 
-**Not here.** Two constellations contracted side by side, and the composition of two cuts into one
-statement. Statements of the research probe `Probe/FrozenCutStages.lean` (branch
-`research/c3-v0-formula-associativity`, unchanged).
+**Not here.** Two constellations contracted side by side (`LocalisedStellar.ContractionLocality`),
+and the composition of two cuts into one statement (`LocalisedStellar.CutCoherence`). Statements of
+the research probe `Probe/FrozenCutStages.lean` (branch `research/c3-v0-formula-associativity`,
+unchanged).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

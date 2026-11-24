@@ -40,12 +40,12 @@ two vehicles lies in `⟦⊢ Γ, Δ⟧ᵒ` (`cut_mem_sequent`, `cut_mem_sequent_
 the frozen sites (`freeze_eq_self`). It uses these theorems, and is not another proof of them.
 
 **What it does not say.** In the closure theorem the two occurrences of the cut formula share their
-sites, and there is no wiring. The execution of a cut through the polarised wiring, with nothing
-frozen, is not a member of the conclusion for arbitrary members (`naive_cut_fails`,
-`LocalisedStellar.Cut`); nothing here is about the wiring but conservativity. Freezing is an
-operation of the model, not ES2022's: it erases the colours of the rays left at the sites of the cut
-formula, which stay in their stars as padding. That the cut is frozen is a choice, which nothing
-here derives from another principle.
+sites, and there is no wiring (with the wiring, `LocalisedStellar.WiredCut`). The execution of a cut
+through the polarised wiring, with nothing frozen, is not a member of the conclusion for arbitrary
+members (`naive_cut_fails`, `LocalisedStellar.Cut`); nothing here is about the wiring but
+conservativity. Freezing is an operation of the model, not ES2022's: it erases the colours of the
+rays left at the sites of the cut formula, which stay in their stars as padding. That the cut is
+frozen is a choice, which nothing here derives from another principle.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 1 [H3]: the library's ray-injective execution, under `hMGU`, and the contraction of solvable
@@ -68,12 +68,14 @@ the library's ray-injective execution, #292's linear base and stable sites. Not 
 and no equivalence with ES2022's semantics is claimed. MLL without units. Not ES2022's Thm 4.19 or
 thesis cut elimination.
 
-**Not here.** The cut through the wiring, the coherence of several cuts, and their associativity.
-The results that bound the closure theorem, not promoted here: the configuration of
-`naive_cut_fails` frozen (the probes' `frozen_naive_cut_mem` and `wired_cut_naive`),
-`frozen_identity_fails`, and the facts on the empty sequent (`emptyStar_mem_sequent_nil`). The
-rules for the connectives on arbitrary members, which the research has since proved (`placed_tensor`
-and `placed_par_cons`), are another package. Statements of the research probes
+**Not here.** The coherence of two cuts (`LocalisedStellar.CutCoherence`, and for members
+`LocalisedStellar.TwoCuts`), and the cut through the wiring, with its associativity
+(`LocalisedStellar.WiredCut`). The results that bound the closure theorem, not promoted here: the
+configuration of `naive_cut_fails` frozen (the probes' `frozen_naive_cut_mem` and
+`wired_cut_naive`), `frozen_identity_fails`, and the facts on the empty sequent
+(`emptyStar_mem_sequent_nil`). The rules for the connectives on arbitrary members, which the
+research has since proved (`placed_tensor` and `placed_par_cons`), are another package. Statements
+of the research probes
 `Probe/CutClosure.lean`, `Probe/FrozenCut.lean` (its conservativity) and
 `Probe/FrozenCutCoherence.lean` (its definitions), of branch `research/c3-v0-formula-associativity`,
 unchanged.

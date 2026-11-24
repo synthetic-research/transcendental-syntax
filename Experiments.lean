@@ -46,6 +46,13 @@ import Experiments.LocalisedStellar.CutPartitions
 import Experiments.LocalisedStellar.CutTrees
 import Experiments.LocalisedStellar.CutLinks
 import Experiments.LocalisedStellar.FrozenCut
+import Experiments.LocalisedStellar.ContractionLocality
+import Experiments.LocalisedStellar.CutCoherence
+import Experiments.LocalisedStellar.TwoCutTrees
+import Experiments.LocalisedStellar.TwoCuts
+import Experiments.LocalisedStellar.PlacementRelocation
+import Experiments.LocalisedStellar.CutWirings
+import Experiments.LocalisedStellar.WiredCut
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
