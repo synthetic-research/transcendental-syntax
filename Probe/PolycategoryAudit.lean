@@ -1,5 +1,6 @@
 import Lean
 import Probe.MultiplicativeRetraction
+import Probe.PolycategoryClosed
 import Probe.PolycategoryExamples
 import Probe.PolycategoryLists
 
@@ -19,7 +20,8 @@ run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let audited : List Name := [`Probe.MultiplicativeCut, `Probe.MultiplicativeRetraction,
     `Probe.PolycategoryArrows, `Probe.PolycategoryLaws, `Probe.PolycategoryLists,
-    `Probe.PolycategoryTensor, `Probe.PolycategoryExamples]
+    `Probe.PolycategoryTensor, `Probe.PolycategoryExamples, `Probe.PolycategoryStructural,
+    `Probe.PolycategoryCategory, `Probe.PolycategoryClosed]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -105,3 +107,21 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms inertStar_not_composite
 #print axioms exists_same_composite
 #print axioms tensorWires_not_isTensor
+-- P5
+#print axioms tensorMor_bifunctor
+#print axioms tensorMor_bifunctor_admissible
+#print axioms parMor_bifunctor
+#print axioms parMor_bifunctor_admissible
+#print axioms IsArrow.tensor_symm
+#print axioms IsArrow.tensor_assoc
+#print axioms IsArrow.curry
+#print axioms IsArrow.uncurry
+#print axioms tensor_symm_natural
+#print axioms tensor_assoc_natural
+#print axioms rootComp_tree
+#print axioms rootSymm_laws
+#print axioms rootAssoc_laws
+#print axioms wiredCut_par_union
+#print axioms rootCurry_natural_left
+#print axioms rootCurry_natural_right
+#print axioms rootCurry_laws
