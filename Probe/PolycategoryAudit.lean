@@ -9,6 +9,7 @@ import Probe.PolycategoryStar
 import Probe.PolycategoryCountExamples
 import Probe.PolycategoryPairing
 import Probe.PolycategoryKernelStar
+import Probe.PolycategoryPaddedVehicle
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -31,7 +32,7 @@ run_cmd do
     `Probe.PolycategoryNets, `Probe.PolycategoryQuotient, `Probe.PolycategoryStarDef,
     `Probe.PolycategoryStar, `Probe.PolycategoryFusedWires, `Probe.PolycategoryTreeCount,
     `Probe.PolycategoryMemberCount, `Probe.PolycategoryCountExamples,
-    `Probe.PolycategoryPairing, `Probe.PolycategoryKernelStar]
+    `Probe.PolycategoryPairing, `Probe.PolycategoryKernelStar, `Probe.PolycategoryPaddedVehicle]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -258,3 +259,19 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms kernelIso_comp_tensor
 #print axioms kernelIso_cotensor
 #print axioms kernelIso_comp_cotensor
+-- P9 (d′)
+#print axioms admissibleAt_erasePlain_iff
+#print axioms isAdmissibleArrow_erasePlain_iff
+#print axioms axiomVehicle_mem
+#print axioms axiomVehicle_definable
+#print axioms erasePlain_paddedVehicle
+#print axioms paddedVehicle_mem
+#print axioms paddedVehicle_isAdmissibleArrow
+#print axioms paddedVehicle_not_wireShaped
+#print axioms paddedVehicle_not_definable
+#print axioms paddedVehicle_plainSite_not_definable
+#print axioms paddedVehicle_not_plainSite
+#print axioms orthogonal_paddedVehicle_iff
+#print axioms orthogonal_paddedVehicle_iff_left
+#print axioms axiomSequent_provable
+#print axioms not_separatesDefinable
