@@ -437,6 +437,12 @@ Experiments.LocalisedStellar.TwoCuts	X
 Experiments.LocalisedStellar.PlacementRelocation	X
 Experiments.LocalisedStellar.CutWirings	X
 Experiments.LocalisedStellar.WiredCut	X
+Experiments.LocalisedStellar.ContractionNaturality	X
+Experiments.LocalisedStellar.ContractionRelocation	X
+Experiments.LocalisedStellar.PlainSiteEquivalence	X
+Experiments.LocalisedStellar.CutRelocation	X
+Experiments.LocalisedStellar.AddressIndependence	X
+Experiments.LocalisedStellar.SemicategoryLaws	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X

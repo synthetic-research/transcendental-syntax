@@ -69,14 +69,14 @@ and no equivalence with ES2022's semantics is claimed. MLL without units. Not ES
 thesis cut elimination.
 
 **Not here.** The coherence of two cuts (`LocalisedStellar.CutCoherence`, and for members
-`LocalisedStellar.TwoCuts`), and the cut through the wiring, with its associativity
-(`LocalisedStellar.WiredCut`). The results that bound the closure theorem, not promoted here: the
-configuration of `naive_cut_fails` frozen (the probes' `frozen_naive_cut_mem` and
+`LocalisedStellar.TwoCuts`), the cut through the wiring, with its associativity
+(`LocalisedStellar.WiredCut`), and what a relocation does to a cut
+(`LocalisedStellar.CutRelocation`). The results that bound the closure theorem, not promoted here:
+the configuration of `naive_cut_fails` frozen (the probes' `frozen_naive_cut_mem` and
 `wired_cut_naive`), `frozen_identity_fails`, and the facts on the empty sequent
 (`emptyStar_mem_sequent_nil`). The rules for the connectives on arbitrary members, which the
 research has since proved (`placed_tensor` and `placed_par_cons`), are another package. Statements
-of the research probes
-`Probe/CutClosure.lean`, `Probe/FrozenCut.lean` (its conservativity) and
+of the research probes `Probe/CutClosure.lean`, `Probe/FrozenCut.lean` (its conservativity) and
 `Probe/FrozenCutCoherence.lean` (its definitions), of branch `research/c3-v0-formula-associativity`,
 unchanged.
 -/

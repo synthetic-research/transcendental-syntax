@@ -5,25 +5,24 @@ import TranscendentalSyntax.LocatedSwitchingTests
 /-!
 # The localised stellar model: rays, the universe and relative orthogonality
 
-The localised stellar model ((V0) in #58, C3) interprets MLL formulas by behaviours taken
-relative to the location of each formula. This module carries its rays, its universe at a
-location, its orthogonality and its negation, and the universe-level half of its independence
-from the selection of colours. `LocalisedStellar.Interpretation` builds the basis, the
-connectives and the sequents on them, `LocalisedStellar.Representation` fixes the vehicles of
-proof nets and relocates the model, `LocalisedStellar.Atoms` recovers atomic typing at the axiom,
-`LocalisedStellar.TestFrames` holds the frames of the soundness proof,
-`LocalisedStellar.Interface` gives the interfaces of the soundness proof,
-`LocalisedStellar.FormulaInterfaces` gives the `⅋` step and the interfaces of every formula,
-`LocalisedStellar.StarPartitions` gives the star partitions of the soundness proof,
+The localised stellar model ((V0) in #58, C3) interprets MLL formulas by behaviours taken relative
+to the location of each formula. This module carries its rays, its universe at a location, its
+orthogonality and its negation, and the universe-level half of its independence from the selection
+of colours. `LocalisedStellar.Interpretation` builds the basis, the connectives and the sequents on
+them, `LocalisedStellar.Representation` fixes the vehicles of proof nets and relocates the model,
+`LocalisedStellar.Atoms` recovers atomic typing at the axiom, `LocalisedStellar.TestFrames` holds
+the frames of the soundness proof, `LocalisedStellar.Interface` gives the interfaces of the
+soundness proof, `LocalisedStellar.FormulaInterfaces` gives the `⅋` step and the interfaces of every
+formula, `LocalisedStellar.StarPartitions` gives the star partitions of the soundness proof,
 `LocalisedStellar.Soundness` proves cut-free soundness, with identity as a corollary in
 `LocalisedStellar.Identity`, `LocalisedStellar.Completeness` proves completeness for polarised
-linking vehicles, `LocalisedStellar.TestNormalForms` gives the normal forms of tests and the tree
-of a member–test union, `LocalisedStellar.BalancedCompleteness` proves completeness on balanced
+linking vehicles, `LocalisedStellar.TestNormalForms` gives the normal forms of tests and the tree of
+a member–test union, `LocalisedStellar.BalancedCompleteness` proves completeness on balanced
 sequents, with its counterexample on an unbalanced one, `LocalisedStellar.Associativity` gives the
 associativity boundary, `LocalisedStellar.Cut` gives cut for proof vehicles, its boundary and the
 axiom–cut step as two wire fusions, `LocalisedStellar.SourceUniverse` checks Def 5.14 in the model
-and shows where its constructions fail outside its universe, `LocalisedStellar.Placements` gives
-the order of a placement and a placement of one formula, `LocalisedStellar.SequentMembers` and
+and shows where its constructions fail outside its universe, `LocalisedStellar.Placements` gives the
+order of a placement and a placement of one formula, `LocalisedStellar.SequentMembers` and
 `LocalisedStellar.SequentStarPartitions` give the rays, the links with tests and the star partitions
 of the members of sequents, `LocalisedStellar.SignedSides` gives the acyclicity of unions without
 duality, `LocalisedStellar.Coverage` proves that the members of a cut cover its leaves,
@@ -33,8 +32,8 @@ colours of a set of sites, `LocalisedStellar.ForestContraction` and
 `LocalisedStellar.ForestExecution` proves that this keeps one class and brings it back,
 `LocalisedStellar.Freezing` gives the freezing of the rays at a set of sites,
 `LocalisedStellar.ConnectivityLifting`, `LocalisedStellar.SelectionIndependence` and
-`LocalisedStellar.ContractionStages` give connectivity, the choice of the selection and stages
-along a contraction, `LocalisedStellar.FrozenContraction` gives members and tests across a frozen
+`LocalisedStellar.ContractionStages` give connectivity, the choice of the selection and stages along
+a contraction, `LocalisedStellar.FrozenContraction` gives members and tests across a frozen
 contraction, `LocalisedStellar.PartitionGluing` and `LocalisedStellar.PartitionRelocation` glue and
 move partitions, `LocalisedStellar.Bracketings` gives the bracketings of a placement and their
 iterated pars, `LocalisedStellar.SubtreeExchange` and `LocalisedStellar.BracketingRelocation`
@@ -51,7 +50,12 @@ cuts, `LocalisedStellar.TwoCutTrees` gives the tree of two cuts and a test,
 `LocalisedStellar.TwoCuts` the closure and the coherence of two cuts of members,
 `LocalisedStellar.PlacementRelocation` relocates a placement, `LocalisedStellar.CutWirings` proves
 that the wiring of a cut is a member, `LocalisedStellar.WiredCut` gives the cut through the wiring,
-its closure and its associativity, and `LocalisedStellar.Examples`,
+its closure and its associativity, `LocalisedStellar.ContractionNaturality` and
+`LocalisedStellar.ContractionRelocation` the contraction under maps of the rays and relocations,
+`LocalisedStellar.PlainSiteEquivalence` the equality up to the sites of plain rays,
+`LocalisedStellar.CutRelocation` and `LocalisedStellar.AddressIndependence` what a relocation does
+to the cuts and their independence of the addresses, `LocalisedStellar.SemicategoryLaws` the laws of
+the composition of two-formula members, and `LocalisedStellar.Examples`,
 `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -126,7 +130,9 @@ padding.
 `LocalisedStellar.Identity`; completeness for polarised linking vehicles, which is in
 `LocalisedStellar.Completeness`; cut for proof vehicles and the counterexample of unrestricted cut,
 which are in `LocalisedStellar.Cut`, and the frozen cut of arbitrary members, which is in
-`LocalisedStellar.FrozenCut`, and through the wiring in `LocalisedStellar.WiredCut`; completeness on
+`LocalisedStellar.FrozenCut`, and through the wiring in `LocalisedStellar.WiredCut`; the equality of
+composites and their independence of the addresses, which are in
+`LocalisedStellar.PlainSiteEquivalence` and `LocalisedStellar.AddressIndependence`; completeness on
 balanced sequents and the unbalanced completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of associativity
 on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof on formulas,

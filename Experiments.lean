@@ -53,6 +53,12 @@ import Experiments.LocalisedStellar.TwoCuts
 import Experiments.LocalisedStellar.PlacementRelocation
 import Experiments.LocalisedStellar.CutWirings
 import Experiments.LocalisedStellar.WiredCut
+import Experiments.LocalisedStellar.ContractionNaturality
+import Experiments.LocalisedStellar.ContractionRelocation
+import Experiments.LocalisedStellar.PlainSiteEquivalence
+import Experiments.LocalisedStellar.CutRelocation
+import Experiments.LocalisedStellar.AddressIndependence
+import Experiments.LocalisedStellar.SemicategoryLaws
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

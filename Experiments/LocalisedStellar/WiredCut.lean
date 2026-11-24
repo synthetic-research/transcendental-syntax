@@ -67,9 +67,10 @@ five constellations together (the three members and the two wirings) is used. Pr
 respected (`frozenCut_congr`, `exWiredCut_congr`).
 
 **What it does not say.** The addresses `b`, `b'`, `c` and `c'` are the same in the two bracketings.
-Nothing is said of composites at other addresses, whose frozen rays keep other sites as plain terms.
-The equivalences are of presentations, frozen rays included. The wired cut is closed, coherent and
-associative on the stated domains, and that is all.
+Nothing is said of composites at other addresses, whose frozen rays keep other sites as plain terms:
+they agree up to these sites (`LocalisedStellar.AddressIndependence`). The equivalences are of
+presentations, frozen rays included. The wired cut is closed, coherent and associative on the stated
+domains, and that is all.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 1 [H3]: the library's ray-injective execution, under `hMGU`.
@@ -87,14 +88,15 @@ context.
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed:
 not Thms 4.19, 6.7 or 6.12. No equivalence with ES2022's semantics is claimed. MLL without units.
 
-**Not here.** Composites at different addresses, and any choice of the addresses. The results that
-bound these, not promoted here: the dependence of the wired cut on the addresses
-(`wiredCut_address_dependent`), `frozen_identity_fails`, the facts on the empty sequent
-(`emptyStar_mem_sequent_nil`), and the configuration of `naive_cut_fails` frozen
+**Not here.** Composites at different addresses (`LocalisedStellar.AddressIndependence`), the laws
+of composition for two-formula members (`LocalisedStellar.SemicategoryLaws`), and any canonical
+choice of the addresses. The results that bound these, not promoted here: the dependence of the
+wired cut on the addresses (`wiredCut_address_dependent`), `frozen_identity_fails`, the facts on the
+empty sequent (`emptyStar_mem_sequent_nil`), and the configuration of `naive_cut_fails` frozen
 (`frozen_naive_cut_mem`, `wired_cut_naive`). The rules for the connectives on arbitrary members
-(`placed_tensor`, `placed_par_cons`) are another package. Statements of the research
-probes `Probe/WiredCut.lean` and `Probe/WiredAssoc.lean`, of branch
-`research/c3-v0-formula-associativity`, unchanged.
+(`placed_tensor`, `placed_par_cons`) are another package. Statements of the research probes
+`Probe/WiredCut.lean` and `Probe/WiredAssoc.lean`, of branch `research/c3-v0-formula-associativity`,
+unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
