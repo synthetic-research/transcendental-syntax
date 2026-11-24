@@ -9,10 +9,12 @@ import Experiments.LocalisedStellar.Atoms
 import Experiments.LocalisedStellar.TestFrames
 import Experiments.LocalisedStellar.Interface
 import Experiments.LocalisedStellar.Associativity
+import Experiments.LocalisedStellar.Cut
 import Experiments.LocalisedStellar.SourceUniverse
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.AssociativityExamples
+import Experiments.LocalisedStellar.CutExamples
 import Experiments.LocalisedStellar.SourceUniverseExamples
 import Experiments.Paper2022AlphaDescent
 import Experiments.Paper2022AlphaExperiment
