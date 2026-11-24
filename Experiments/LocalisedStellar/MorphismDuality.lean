@@ -79,9 +79,10 @@ the library's ray-injective execution, #292's linear base and stable sites. Not 
 and no equivalence with ES2022's semantics is claimed. MLL without units.
 
 **Not here.** The commutation of the duality with the retraction of morphisms
-(`rootDual_rootRetract`), and the probe's `canonicalComposite_dual`, are not ported here. Statements
-of the research probe `Probe/MorphismDuality.lean`, of branch
-`research/c3-v0-formula-associativity`, unchanged but for the changes above.
+(`rootDual_rootRetract`) is in `LocalisedStellar.MorphismRetraction`; the probe's
+`canonicalComposite_dual` is not ported. Statements of the research probe
+`Probe/MorphismDuality.lean`, of branch `research/c3-v0-formula-associativity`, unchanged but for
+the changes above.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

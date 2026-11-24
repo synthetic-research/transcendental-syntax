@@ -468,6 +468,9 @@ Experiments.LocalisedStellar.ArrowOperad	X
 Experiments.LocalisedStellar.ArrowTensor	X
 Experiments.LocalisedStellar.StarPolycategoryLaws	X
 Experiments.LocalisedStellar.ArrowStarPolycategory	X
+Experiments.LocalisedStellar.ArrowNormalisation	X
+Experiments.LocalisedStellar.NormalisationLaws	X
+Experiments.LocalisedStellar.MorphismRetraction	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X

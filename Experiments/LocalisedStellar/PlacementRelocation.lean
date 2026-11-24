@@ -29,8 +29,9 @@ ES2022 as printed; (c) stays the established reconstruction in the main library.
   (`MovesPlacement.exists_entry`), and subtrees moved from apart addresses are apart
   (`apart_of_movesBelow`), so a moved apart placement is apart (`MovesPlacement.placedApart`). Two
   relocations that move one placement onto another agree on its sites (`MovesPlacement.map_eq`), so
-  they relocate alike a constellation located there (`MovesPlacement.relocate_eq`), and one that
-  moves a placement onto itself keeps such a constellation (`MovesPlacement.relocate_self`).
+  they relocate alike a constellation located there (`MovesPlacement.relocate_eq`, and two in turn,
+  `MovesPlacement.relocate_comp_eq`), and one that moves a placement onto itself keeps its sites
+  (`MovesPlacement.map_fixed`) and such a constellation (`MovesPlacement.relocate_self`).
 - *Any two apart placements of the same formulas are moved one onto the other* by some relocation,
   which keeps the subtrees of given addresses apart from both, whatever the overlap of the two
   (`exists_movesPlacement`).
@@ -318,6 +319,34 @@ sites. -/
 theorem MovesPlacement.relocate_self (h : MovesPlacement σ Θ Θ) {Φ : RawConstellation signature}
     (hΦ : Located (placedSites Θ) Φ) : σ.relocate Φ = Φ :=
   σ.relocate_injective ((SiteRelocation.relocate_comp σ σ Φ).trans ((h.comp h).relocate_eq h hΦ))
+
+/-- **A relocation that moves a placement onto itself keeps its sites.** -/
+theorem MovesPlacement.map_fixed (h : MovesPlacement ρ Θ Θ) :
+    ∀ ℓ, placedSites Θ ℓ → ρ.map ℓ = ℓ := by
+  have key : ∀ {Θ Θ' : Placement}, MovesPlacement ρ Θ Θ' → Θ = Θ' →
+      ∀ ℓ, placedSites Θ ℓ → ρ.map ℓ = ℓ := by
+    intro Θ Θ' h
+    induction h with
+    | nil => exact fun _ ℓ ⟨c, hc, _⟩ => absurd hc List.not_mem_nil
+    | cons C hw _ ih =>
+        intro e ℓ hℓ
+        injection e with e₁ e₂
+        injection e₁ with _ ew
+        subst ew
+        rw [placedSites_cons] at hℓ
+        rcases hℓ with hℓ | hℓ
+        · obtain ⟨π, rfl⟩ := formulaSites_below C _ hℓ
+          exact hw π
+        · exact ih e₂ ℓ hℓ
+  exact key h rfl
+
+/-- **Two relocations, one after the other**, are any relocation that moves the entries as they do,
+on the constellations located at the sites of the placement. -/
+theorem MovesPlacement.relocate_comp_eq (h : MovesPlacement ρ Θ Θ₁) (h₁ : MovesPlacement σ Θ₁ Θ')
+    (h' : MovesPlacement ρ' Θ Θ') {Φ : RawConstellation signature}
+    (hΦ : Located (placedSites Θ) Φ) : σ.relocate (ρ.relocate Φ) = ρ'.relocate Φ := by
+  rw [SiteRelocation.relocate_comp]
+  exact (h.comp h₁).relocate_eq h' hΦ
 
 end Algebra
 
