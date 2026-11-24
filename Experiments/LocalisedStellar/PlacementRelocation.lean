@@ -61,9 +61,9 @@ and no equivalence with ES2022's semantics is claimed. No most general unifiers 
 
 **Not here.** What a relocation does to a frozen cut, in `LocalisedStellar.CutRelocation`. Up to
 presentation alone the two do not commute, since the frozen rays keep the old sites as plain terms
-(`not_frozenContraction_relocate`, not promoted here). Statements of the research probes
-`Probe/CutWiringMembership.lean` and `Probe/FrozenCutRelocation.lean` (its `Moves`), of branch
-`research/c3-v0-formula-associativity`, unchanged.
+(`not_frozenContraction_relocate`, in `LocalisedStellar.AddressDependence`). Statements of the
+research probes `Probe/CutWiringMembership.lean` and `Probe/FrozenCutRelocation.lean` (its `Moves`),
+of branch `research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

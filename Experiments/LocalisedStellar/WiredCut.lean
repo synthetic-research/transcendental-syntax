@@ -18,8 +18,8 @@ stays the established reconstruction in the main library.
   (`exWiredCut`): the execution of `X`, the wiring and `Y`, with every stable site selected, frozen
   at both sets of sites. They are equivalent, up to presentation (`exWiredCut_equiv`).
 - *Closure* (`wiredCut_mem`, `exWiredCut_mem`): both are members of `⊢ Γ, Δ`. The contexts may be
-  empty; with both empty, this is the empty sequent, whose members `LocalisedStellar.FrozenCut`
-  describes.
+  empty; with both empty, this is the empty sequent, whose members `LocalisedStellar.FrozenCut` and
+  `LocalisedStellar.EmptySequent` describe.
 - *Closure in the model's own configuration* (`wired_cut_closure`): for arbitrary members `Φ` and
   `Ψ` of the two cut placements, the model's execution of the cut through the polarised wiring,
   frozen at the sites of the two cut formulas, is a member of `⟦⊢ Γ, Δ⟧ᵒ`.
@@ -90,13 +90,15 @@ not Thms 4.19, 6.7 or 6.12. No equivalence with ES2022's semantics is claimed. M
 
 **Not here.** Composites at different addresses (`LocalisedStellar.AddressIndependence`), the laws
 of composition for two-formula members (`LocalisedStellar.SemicategoryLaws`), and any canonical
-choice of the addresses. The results that bound these, not promoted here: the dependence of the
-wired cut on the addresses (`wiredCut_address_dependent`), `frozen_identity_fails`, the facts on the
-empty sequent (`emptyStar_mem_sequent_nil`), and the configuration of `naive_cut_fails` frozen
-(`frozen_naive_cut_mem`, `wired_cut_naive`). The rules for the connectives on arbitrary members
-(`placed_tensor`, `placed_par_cons`) are another package. Statements of the research probes
-`Probe/WiredCut.lean` and `Probe/WiredAssoc.lean`, of branch `research/c3-v0-formula-associativity`,
-unchanged.
+choice of the addresses. The results that bound these: the dependence of the wired cut on the
+addresses, up to presentation (`wiredCut_address_dependent`, in
+`LocalisedStellar.AddressDependence`); the failures of the identity laws and the configuration of
+`naive_cut_fails` frozen (`frozen_identity_fails`, `identity_law_fails_morphism` and
+`wired_cut_naive`, the probes' `frozen_naive_cut_mem` too, in `LocalisedStellar.IdentityFailures`);
+and the members of the empty sequent (`LocalisedStellar.EmptySequent`). The rules for the
+connectives on arbitrary members (`placed_tensor`, `placed_par_cons`) are another package.
+Statements of the research probes `Probe/WiredCut.lean` and `Probe/WiredAssoc.lean`, of branch
+`research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

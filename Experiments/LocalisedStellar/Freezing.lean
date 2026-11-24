@@ -58,11 +58,15 @@ No orthogonality, behaviour or test enters. Most general unifiers (`hMGU`) are u
 `mapRays_disjointUnion` and `mapRays_eq_self` are the main library's.
 
 **Scope.** Constellations of `LocalisedStellar.Core`, under the library's ray-injective execution,
-with one-class counting. Freezing is an operation of this model, not ES2022's; the freezing of
-partners of the main library's `LinearFreezing`, that execution keeps a test's partners, is another
-notion. Not ES2022 as printed, and no equivalence with ES2022's semantics is claimed. That the
-leftover rays should be frozen is a choice of the model's composition, which nothing here justifies:
-the results say what freezing keeps.
+with one-class counting. Freezing is an operation of this model, not ES2022's. The closest precedent
+is Girard's explicit forms (Transcendental syntax I, revised 2016, §2.4), which replace residual
+colours by uncoloured duplicates: there for the residues of all correct diagrams, with one duplicate
+for each colour, here only for what the saturated classes leave, with the site kept and the sign
+dropped. With them Girard states the Church–Rosser property for several cuts and anticipates the
+compositionality of cut (§4.2). The freezing of partners of the main library's `LinearFreezing`,
+that execution keeps a test's partners, is another notion. Not ES2022 as printed, and no equivalence
+with ES2022's semantics is claimed. That the leftover rays should be frozen is a choice of the
+model's composition, which the model does not derive: the results say what freezing keeps.
 
 **Not here.** The freezing of an execution in place of its presentation `Ψ`: the probes'
 `freeze_execution`, not promoted. Members and tests across a frozen contraction:

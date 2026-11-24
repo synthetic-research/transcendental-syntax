@@ -26,11 +26,12 @@ model, this is an experimental alternative in the blueprint's sense (role X), no
   ```
 - *The execution*, with every stable site selected, for an objective constellation
   (`execution_relocate`).
-- *The frozen contraction* of `ρX` at `ρL` is the contraction of `X`, relocated, then frozen at `ρL`
-  (`frozenContraction_relocate`). It is the relocated frozen contraction when the contraction has no
-  ray left at `L` (`frozenContraction_relocate_of_noSelectedRay`). It is not in general: a ray
-  `±ℓ(t)` at a frozen site becomes `(ρℓ)(t)` one way and `ℓ(t)` the other, since a relocation moves
-  no plain ray. Up to these sites they agree (`LocalisedStellar.CutRelocation`).
+- *The frozen contraction* of `ρX` at `ρL` is, up to presentation, the contraction of `X`,
+  relocated, then frozen at `ρL` (`frozenContraction_relocate`). It is, up to presentation, the
+  relocated frozen contraction when the contraction has no ray left at `L`
+  (`frozenContraction_relocate_of_noSelectedRay`). It is not in general: a ray `±ℓ(t)` at a frozen
+  site becomes `(ρℓ)(t)` one way and `ℓ(t)` the other, since a relocation moves no plain ray. Up to
+  these sites they agree (`LocalisedStellar.CutRelocation`).
 
 **The proof** (#58 issuecomment-7130762144). Relocating a ray renames the colour at its head, which
 a plain substitution keeps, so the naturality of the contraction applies (`contracted_mapRays`,
@@ -51,12 +52,13 @@ common form of its `contracted_relocate` and `contracted_relocate_stable`. Its r
 **Scope.** Located constellations of `LocalisedStellar.Core`, under the library's ray-injective
 execution. Not ES2022 as printed, and no equivalence with ES2022's semantics is claimed.
 
-**Not here.** The probe's example that the frozen contraction does not commute with relocation up to
-presentation (`not_frozenContraction_relocate`), which bounds the last fact, is not promoted here.
-Nor is its relocation of the heads of plain rays too (`fullRelocate`), with which the frozen
-contraction of a located constellation with no variable as a ray commutes exactly. Statements of the
-research probe `Probe/FrozenCutRelocation.lean` (its contraction and its freezing under relocation),
-of branch `research/c3-v0-formula-associativity`, unchanged.
+**Not here.** The example that the frozen contraction does not commute with relocation up to
+presentation, which bounds the last fact, is `not_frozenContraction_relocate`, in
+`LocalisedStellar.AddressDependence`. The probe's relocation of the heads of plain rays too
+(`fullRelocate`), with which the frozen contraction of a located constellation with no variable as a
+ray commutes, up to presentation (its `frozenContraction_fullRelocate`), is not promoted. Statements
+of the research probe `Probe/FrozenCutRelocation.lean` (its contraction and its freezing under
+relocation), of branch `research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

@@ -45,10 +45,10 @@ plain rays (`LocalisedStellar.CutRelocation`). It takes the one relocation of ea
 other (`relocate_member_eq`), and keeps the cut, which is located at the conclusion. The common
 argument is `independent_of_relocate`.
 
-**What it does not say.** Up to presentation alone the cuts do depend on the addresses: the probe's
-`cut_address_dependent` and `wiredCut_address_dependent` show it, and are not promoted here. The
-contexts are kept: what a relocation of the conclusion does is in `LocalisedStellar.CutRelocation`.
-No canonical addresses are chosen.
+**What it does not say.** Up to presentation alone the cuts do depend on the addresses:
+`cut_address_dependent` and `wiredCut_address_dependent` show it, in
+`LocalisedStellar.AddressDependence`. The contexts are kept: what a relocation of the conclusion
+does is in `LocalisedStellar.CutRelocation`. No canonical addresses are chosen.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 1 [H3]: the library's ray-injective execution, under `hMGU`.

@@ -443,6 +443,11 @@ Experiments.LocalisedStellar.PlainSiteEquivalence	X
 Experiments.LocalisedStellar.CutRelocation	X
 Experiments.LocalisedStellar.AddressIndependence	X
 Experiments.LocalisedStellar.SemicategoryLaws	X
+Experiments.LocalisedStellar.EmptySequent	X
+Experiments.LocalisedStellar.FrozenWires	X
+Experiments.LocalisedStellar.IdentityFailures	X
+Experiments.LocalisedStellar.AddressDependence	X
+Experiments.LocalisedStellar.ContractionCounterexamples	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X
