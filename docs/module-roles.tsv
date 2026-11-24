@@ -426,6 +426,10 @@ Experiments.LocalisedStellar.IteratedPars	X
 Experiments.LocalisedStellar.PlacementTrees	X
 Experiments.LocalisedStellar.BlockDecomposition	X
 Experiments.LocalisedStellar.FormulaAssociativity	X
+Experiments.LocalisedStellar.CutPartitions	X
+Experiments.LocalisedStellar.CutTrees	X
+Experiments.LocalisedStellar.CutLinks	X
+Experiments.LocalisedStellar.FrozenCut	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X

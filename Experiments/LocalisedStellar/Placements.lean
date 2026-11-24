@@ -6,9 +6,10 @@ import TranscendentalSyntax.LocatedOneClassOrientation
 # The localised stellar model: the order of a placement, and one formula
 
 Two laws of the n-ary interpretation of placements in the localised stellar model ((V0) in #58, C3),
-and facts on placements, one or two of them, for the members of sequents and for the cuts between
-them. Like the rest of the model, this is an experimental alternative in the blueprint's sense
-(role X), not ES2022 as printed; (c) stays the established reconstruction in the main library.
+and facts on placements, one or two of them, and on their duals, for the members of sequents and for
+the cuts between them. Like the rest of the model, this is an experimental alternative in the
+blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction in the
+main library.
 
 **What it proves.** `placed Θ` is the negation, at the placement's sites, of the pre-tensor of the
 tests of its formulas (`LocalisedStellar.Interpretation`, item 9).
@@ -30,6 +31,13 @@ tests of its formulas (`LocalisedStellar.Interpretation`, item 9).
   of `Θ₁ ++ Θ₂` are, up to presentation, the unions of a test of `Θ₁` and one of `Θ₂`
   (`exists_placedTests_append`, `placedTests_append_split`). Its sites are the main library's
   `placedSites_append`.
+- *The dual of a placement* (`dualPlacement`): the duals of its formulas at the same addresses. It
+  has the same sites (`placedSites_dualPlacement`), and, when it is apart, the opposite signs there
+  (`placedSign_dualPlacement`; `placedSign_of_dual` for a placement of which it is a part).
+- *Parts of a placement, in any order.* A placement whose addresses, counted, are among those of an
+  apart placement is apart (`placedApart_of_addresses`), and two such parts have apart sites
+  (`placedSites_apart_of_addresses`). The counts are an argument that `omega` fills. This
+  generalises `placedApart_of_snd_sublist` and the main library's `PlacedApart.perm`.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 5 [H3]: orthogonality, which does not see presentations (`Orthogonal.of_equiv`).
@@ -41,7 +49,8 @@ through these.
 
 **Changes from the research proofs.** The statements are those of the probes, under the same names.
 The probe's `placedApart_perm` is not declared again: it is the main library's `PlacedApart.perm`,
-with the permutation in the other direction.
+with the permutation in the other direction. The dual of a placement and the parts counted are new,
+for the cuts (`LocalisedStellar.CutTrees`), where the probes derive each apartness by hand.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -236,5 +245,113 @@ theorem placedTests_append_split : ∀ (Θ₁ Θ₂ : Placement) {T : RawConstel
           ((RawConstellation.PresentationEquiv.refl t).disjointUnion e)⟩⟩
 
 end Append
+
+/-! ## The dual of a placement -/
+
+section Dual
+
+/-- **The dual of a placement**: the duals of its formulas, at the same addresses. -/
+def dualPlacement (Θ : Placement) : Placement := Θ.map fun c => (c.1.dual, c.2)
+
+theorem dualPlacement_nil : dualPlacement [] = [] := rfl
+
+theorem dualPlacement_cons (C : Formula) (w : SequentVertex) (Θ : Placement) :
+    dualPlacement ((C, w) :: Θ) = (C.dual, w) :: dualPlacement Θ := rfl
+
+theorem dualPlacement_append (Θ₁ Θ₂ : Placement) :
+    dualPlacement (Θ₁ ++ Θ₂) = dualPlacement Θ₁ ++ dualPlacement Θ₂ :=
+  List.map_append
+
+theorem dualPlacement_dualPlacement (Θ : Placement) : dualPlacement (dualPlacement Θ) = Θ := by
+  unfold dualPlacement
+  rw [List.map_map]
+  conv => rhs; rw [← List.map_id Θ]
+  exact List.map_congr_left fun c _ => Prod.ext (Formula.dual_dual c.1) rfl
+
+theorem dualPlacement_addresses (Θ : Placement) :
+    (dualPlacement Θ).map Prod.snd = Θ.map Prod.snd :=
+  List.map_map
+
+/-- **The dual of a placement has the same sites.** -/
+theorem placedSites_dualPlacement (Θ : Placement) :
+    placedSites (dualPlacement Θ) = placedSites Θ := by
+  induction Θ with
+  | nil => rfl
+  | cons c Θ ih =>
+      obtain ⟨C, w⟩ := c
+      rw [dualPlacement_cons, placedSites_cons, placedSites_cons, formulaSites_dual, ih]
+
+end Dual
+
+/-! ## Placements by their addresses, in any order -/
+
+section Counted
+
+/-- **A symmetric relation that holds between the entries of a list, pair by pair, holds between
+those of every list whose entries are among them, counted.** -/
+theorem pairwise_of_count_le {α : Type} [BEq α] [LawfulBEq α] {R : α → α → Prop}
+    (hR : ∀ {x y}, R x y → R y x) {l : List α} (hl : l.Pairwise R) :
+    ∀ {l' : List α}, (∀ x, l'.count x ≤ l.count x) → l'.Pairwise R
+  | [], _ => .nil
+  | x :: t, h => by
+      refine List.pairwise_cons.mpr ⟨fun y hy => ?_, pairwise_of_count_le hR hl fun z =>
+        Nat.le_trans (by rw [List.count_cons]; omega) (h z)⟩
+      by_cases e : x = y
+      · subst e
+        have h₂ : 2 ≤ l.count x := Nat.le_trans (by
+          rw [List.count_cons_self]
+          exact Nat.succ_le_succ (List.count_pos_iff.mpr hy)) (h x)
+        exact (List.pairwise_cons.mp (hl.sublist (List.replicate_sublist_iff.mpr h₂))).1 x
+          (List.mem_singleton_self x)
+      · have hx : x ∈ l := List.count_pos_iff.mp (Nat.lt_of_lt_of_le (by simp) (h x))
+        have hy' : y ∈ l := List.count_pos_iff.mp (Nat.lt_of_lt_of_le (List.count_pos_iff.mpr
+          (List.mem_cons_of_mem x hy)) (h y))
+        obtain ⟨s, u, rfl⟩ := List.append_of_mem hx
+        rw [List.pairwise_append, List.pairwise_cons] at hl
+        rcases List.mem_append.mp hy' with hs | hu
+        · exact hR (hl.2.2 y hs x List.mem_cons_self)
+        · exact hl.2.1.1 y ((List.mem_cons.mp hu).resolve_left fun h => e h.symm)
+
+/-- **Apartness sees the addresses only, in any order, and passes to parts**: a placement is apart
+when its addresses, counted, are among those of an apart placement. The count is checked by
+`omega`. -/
+theorem placedApart_of_addresses {Θ Θ' : Placement} (hap : PlacedApart Θ)
+    (h : ∀ x, (Θ'.map Prod.snd).count x ≤ (Θ.map Prod.snd).count x := by
+      intro x
+      simp only [List.map_cons, List.map_append, List.map_nil, dualPlacement_addresses,
+        List.count_append, List.count_cons, List.count_nil]
+      omega) : PlacedApart Θ' := by
+  let R : SequentVertex → SequentVertex → Prop := fun u v => Apart (Below u) (Below v)
+  exact (List.pairwise_map (R := R) (f := Prod.snd)).mp (pairwise_of_count_le (R := R)
+    (fun hab ℓ h₁ h₂ => hab ℓ h₂ h₁) ((List.pairwise_map (R := R) (f := Prod.snd)).mpr hap) h)
+
+/-- **Two parts of an apart placement, in any order, have apart sites.** -/
+theorem placedSites_apart_of_addresses {Θ Θ₁ Θ₂ : Placement} (hap : PlacedApart Θ)
+    (h : ∀ x, ((Θ₁ ++ Θ₂).map Prod.snd).count x ≤ (Θ.map Prod.snd).count x := by
+      intro x
+      simp only [List.map_cons, List.map_append, List.map_nil, dualPlacement_addresses,
+        List.count_append, List.count_cons, List.count_nil]
+      omega) : Apart (placedSites Θ₁) (placedSites Θ₂) :=
+  placedSites_append_apart (placedApart_of_addresses hap h)
+
+/-- **Where the dual of `Θ'` is a part of `Θ`, the sites of `Θ'` are sites of `Θ`, with the opposite
+signs**, for apart placements. -/
+theorem placedSign_of_dual {Θ Θ' : Placement} (hΘ : PlacedApart Θ) (hΘ' : PlacedApart Θ')
+    (h : ∀ c, (dualPlacement Θ').count c ≤ Θ.count c) {ℓ : StableSite} (hℓ : placedSites Θ' ℓ) :
+    placedSites Θ ℓ ∧ placedSign Θ ℓ = !placedSign Θ' ℓ := by
+  obtain ⟨c, hc, hcℓ⟩ := hℓ
+  have hc' : (c.1.dual, c.2) ∈ dualPlacement Θ' := List.mem_map.mpr ⟨c, hc, rfl⟩
+  have hm : (c.1.dual, c.2) ∈ Θ :=
+    List.count_pos_iff.mp (Nat.lt_of_lt_of_le (List.count_pos_iff.mpr hc') (h (c.1.dual, c.2)))
+  have hd : formulaSites c.1.dual c.2 ℓ := by rw [formulaSites_dual]; exact hcℓ
+  refine ⟨⟨_, hm, hd⟩, ?_⟩
+  rw [placedSign_eq_leafSign hΘ hm hd, placedSign_eq_leafSign hΘ' hc hcℓ, leafSign_dual _ _ hcℓ]
+
+/-- **The dual of an apart placement has the opposite signs, at its sites.** -/
+theorem placedSign_dualPlacement {Θ : Placement} (hΘ : PlacedApart Θ) {ℓ : StableSite}
+    (hℓ : placedSites Θ ℓ) : placedSign (dualPlacement Θ) ℓ = !placedSign Θ ℓ :=
+  (placedSign_of_dual (placedApart_of_addresses hΘ) hΘ (fun _ => Nat.le_refl _) hℓ).2
+
+end Counted
 
 end TranscendentalSyntax.MLL.LocalisedStellar

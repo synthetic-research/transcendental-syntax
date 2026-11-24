@@ -1,3 +1,4 @@
+import Experiments.LocalisedStellar.ConnectivityLifting
 import Experiments.LocalisedStellar.ForestExecution
 import Experiments.LocalisedStellar.Freezing
 
@@ -7,10 +8,10 @@ import Experiments.LocalisedStellar.Freezing
 Executing a constellation for the colours of some sites, and freezing what is left at these sites,
 gives members of a behaviour at the other sites, and brings orthogonality to its tests back, in the
 localised stellar model ((V0) in #58, C3). The statements are about any behaviour: they are the step
-that the block decomposition (`LocalisedStellar.BlockDecomposition`) and the research branch's
-proofs about the frozen cut share. Like the rest of the model, this is an experimental alternative
-in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction
-in the main library.
+that the block decomposition (`LocalisedStellar.BlockDecomposition`) and the frozen cut
+(`LocalisedStellar.CutTrees`, `LocalisedStellar.FrozenCut`) share. Like the rest of the model, this
+is an experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays
+the established reconstruction in the main library.
 
 **What it proves.** Let `R` be located at `L₁ ∪ L₂`, with `L₁` and `L₂` apart. Its *frozen
 contraction* is `freeze L₁ (contracted hMGU R (siteColours L₁))`.
@@ -44,6 +45,9 @@ contraction* is `freeze L₁ (contracted hMGU R (siteColours L₁))`.
       (hu : neg L₂ P u) (hacyc : DependencyAcyclic (R.disjointUnion u) selectStable) :
       Orthogonal (sitesUnion L₁ L₂) R u
   ```
+  On one-class trees (`oneClassTree_of_frozen`): if `R` is a solvable forest for the colours of
+  `L₁`, `u` is located at `L₂`, `R ⊎ u` is acyclic, and the union of `u` with the frozen contraction
+  is a one-class tree, so is `R ⊎ u`.
 
 **The proof** (#58 issuecomment-7127004433, the final assembly).
 - *Preservation.* `preservation_contracted` keeps the tree, and `freeze_contracted_transfer` moves
@@ -52,7 +56,7 @@ contraction* is `freeze L₁ (contracted hMGU R (siteColours L₁))`.
 - *Reflection.* The test is orthogonal to the frozen contraction, so their union has at most one
   partner per ray and one class; it is connected by the hypothesis on members and tests.
   `freeze_contracted_transfer` moves the three back to the contraction, and `reflection_contracted`
-  to `R ⊎ u`.
+  to `R ⊎ u`. On one-class trees, connectivity lifts too (`connected_of_frozen`).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 1 [H3]: correct saturated classes of the library's ray-injective execution, counted, and the
@@ -65,7 +69,8 @@ mentioned, so not in `solvableForest_of_oneClassTree`.
 
 **Changes from the research proofs.** The statements are those of the probe, under the same names.
 Its one-class trees are in `LocalisedStellar.OneClassTrees`, and its `located_disjointUnion` is
-`Located.disjointUnion_same`.
+`Located.disjointUnion_same`. `oneClassTree_of_frozen` is new: the step that the probes make for the
+tree of a cut and for that of two.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -73,8 +78,9 @@ and no equivalence with ES2022's semantics is claimed. That the unions are one-c
 acyclic, is assumed; it is to be proved for each behaviour.
 
 **Not here.** The behaviours to which this is applied: the interpretations of sequents, in
-`LocalisedStellar.BlockDecomposition`, and their composition. Statements of the research probe
-`Probe/AssocCore.lean` (branch `research/c3-v0-formula-associativity`, unchanged).
+`LocalisedStellar.BlockDecomposition`, and their cuts, in `LocalisedStellar.FrozenCut`. Statements
+of the research probe `Probe/AssocCore.lean` (branch `research/c3-v0-formula-associativity`,
+unchanged).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -182,6 +188,20 @@ theorem orthogonal_of_frozen (hap : Apart L₁ L₂) (hR : Located (sitesUnion L
   obtain ⟨Nu, hNu⟩ := hu.1.1.1
   exact ⟨⟨⟨⟨_, RawConstellation.SupportBelow.disjointUnion H.support hNu⟩, hone, hfin⟩,
     Located.disjointUnion_same hR (hu.1.2.mono fun _ h => .inr h)⟩, hsc⟩
+
+include hMGU in
+/-- **Reflection, as one-class trees**: if `R` is a solvable forest for the colours of `L₁`, `R ⊎ u`
+is acyclic, and the union of `u` with the contraction of `R` for `L₁` frozen at `L₁` is a one-class
+tree, so is `R ⊎ u`. -/
+theorem oneClassTree_of_frozen (hap : Apart L₁ L₂) (hR : Located (sitesUnion L₁ L₂) R)
+    (hu : Located L₂ u) {N : Nat} (H : SolvableForest R (siteColours L₁) N)
+    (hacyc : DependencyAcyclic (R.disjointUnion u) selectStable)
+    (h : OneClassTree ((freeze L₁ (contracted hMGU R (siteColours L₁))).disjointUnion u)) :
+    OneClassTree (R.disjointUnion u) := by
+  obtain ⟨⟨i₁, -, i₃, -, i₅⟩, -⟩ := freeze_contracted_transfer hMGU hap hR hu
+  obtain ⟨hone, -, hsc, -⟩ := reflection_contracted hMGU hR hu (noSelectedRay_of_apart hap hu) H
+    hacyc (i₁.mp h.partner) (i₅.mp h.connected) (i₃.mp h.single)
+  exact ⟨hone, hacyc, connected_of_frozen hMGU hap hR hu H h.connected, hsc⟩
 
 end Reflection
 

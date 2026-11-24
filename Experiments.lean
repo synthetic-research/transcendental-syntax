@@ -42,6 +42,10 @@ import Experiments.LocalisedStellar.IteratedPars
 import Experiments.LocalisedStellar.PlacementTrees
 import Experiments.LocalisedStellar.BlockDecomposition
 import Experiments.LocalisedStellar.FormulaAssociativity
+import Experiments.LocalisedStellar.CutPartitions
+import Experiments.LocalisedStellar.CutTrees
+import Experiments.LocalisedStellar.CutLinks
+import Experiments.LocalisedStellar.FrozenCut
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

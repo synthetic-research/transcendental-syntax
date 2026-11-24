@@ -1,3 +1,4 @@
+import Experiments.LocalisedStellar.Placements
 import Experiments.LocalisedStellar.SequentMembers
 
 /-!
@@ -19,10 +20,16 @@ where `d` is `−`. Inert rays are neither excluded nor bounded in number.
 - *Closure.* A signed side depends on the designated signs at its sites only (`SignedSide.congr`),
   and two signed sides at apart sites, for one sign map, make one (`SignedSide.union`).
 - *Members and tests.* A member of an apart placement is a signed side for the member signs
-  (`placed_signedSide`), a test of it one for the test signs (`placedTests_signedSide`).
+  (`placed_signedSide`), a test of it one for the test signs (`placedTests_signedSide`), that is, on
+  the dual placement (`placedTests_signedSide_dual`, with the star partition of
+  `starPartition_dualPlacement`).
+- *On placements.* Two signed sides on the parts of an apart placement, for their signs, make one on
+  it (`SignedSide.append`), whose star partition is the union of theirs
+  (`SignedSide.starPartition_append`).
 - *Acyclicity* (`SignedSide.dependencyAcyclic`). Let `A` and `B` be signed sides on the same sites
   with opposite designated signs `d` and `!d`, whose star partitions make a forest. Then `A ⊎ B` is
-  acyclic.
+  acyclic. So is the union of two signed sides on dual placements
+  (`SignedSide.dependencyAcyclic_of_dual`).
 - *A member and a test side* (`placed_dependencyAcyclic_of_tree`). For a member `Φ` of an apart
   placement and a test side `B` for the placement's signs, with no negative ray where the member
   sign is `−`, a tree of the star partitions makes `Φ ⊎ B` acyclic. That hypothesis on negative rays
@@ -37,7 +44,8 @@ the forest of the star partitions comes down to it (`WeakSiteMatched.dependencyA
 **What is not claimed.** Connectivity, which needs the duality of the designated pairs, what
 `SiteMatched` has and `WeakSiteMatched` does not (`placed_test_siteMatched` gives it for a member
 and a test). Nor is the forest of the star partitions proved here: it is a hypothesis
-(`LocalisedStellar.BlockDecomposition` proves one, for a member and the tests of two iterated pars).
+(`LocalisedStellar.BlockDecomposition` proves one, for a member and the tests of two iterated pars,
+and `LocalisedStellar.CutPartitions` one for a cut with tests of its contexts).
 
 **The key bound.** As in `LocalisedStellar.StarPartitions`, the incidence constellation of two star
 partitions puts the ray of a site `ℓ` at the position `ℓ.key`, below a bound `N`:
@@ -56,6 +64,7 @@ and 10 (the selection and the vehicles) are not used.
 `placed_signedSide` (the probe's `signedSide_member`), `placedTests_signedSide` (`signedSide_test`),
 `SignedSide.dependencyAcyclic` (`signed_acyclic`) and `placed_dependencyAcyclic_of_tree`
 (`dependencyAcyclic_of_tree`). The last is derived here from the third, where the probes prove both.
+The signed sides on placements and their acyclicity on dual placements are new, for the cuts.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -126,6 +135,44 @@ theorem placedTests_signedSide {Θ : Placement} (hΘ : PlacedApart Θ) {T : RawC
 
 end Signed
 
+/-! ## Signed sides on placements -/
+
+section Placements
+
+variable {X Y T : RawConstellation signature} {Θ Θ₁ Θ₂ : Placement}
+
+/-- **Two signed sides on the parts of an apart placement make one on it**, for its signs. -/
+theorem SignedSide.append (hap : PlacedApart (Θ₁ ++ Θ₂))
+    (h₁ : SignedSide X (placedSites Θ₁) (placedSign Θ₁))
+    (h₂ : SignedSide Y (placedSites Θ₂) (placedSign Θ₂)) :
+    SignedSide (X.disjointUnion Y) (placedSites (Θ₁ ++ Θ₂)) (placedSign (Θ₁ ++ Θ₂)) :=
+  (h₁.congr fun _ hℓ => placedSign_append_left hap hℓ).union
+    (h₂.congr fun _ hℓ => placedSign_append_right hap hℓ) (placedSites_append_apart hap)
+    fun _ h => by rw [placedSites_append]; exact h
+
+/-- **The star partition of their union** is the union of theirs. -/
+theorem SignedSide.starPartition_append (hap : PlacedApart (Θ₁ ++ Θ₂))
+    (h₁ : SignedSide X (placedSites Θ₁) (placedSign Θ₁))
+    (h₂ : SignedSide Y (placedSites Θ₂) (placedSign Θ₂)) :
+    starPartition (X.disjointUnion Y) (placedSign (Θ₁ ++ Θ₂)) =
+      SitePartition.union (starPartition X (placedSign Θ₁)) (starPartition Y (placedSign Θ₂)) := by
+  rw [starPartition_disjointUnion,
+    starPartition_congr h₁.side.loc fun _ hℓ => placedSign_append_left hap hℓ,
+    starPartition_congr h₂.side.loc fun _ hℓ => placedSign_append_right hap hℓ]
+
+/-- **A test of an apart placement is a signed side on the dual placement.** -/
+theorem placedTests_signedSide_dual (hΘ : PlacedApart Θ) (hT : placedTests Θ T) :
+    SignedSide T (placedSites (dualPlacement Θ)) (placedSign (dualPlacement Θ)) := by
+  rw [placedSites_dualPlacement]
+  exact (placedTests_signedSide hΘ hT).congr fun _ hℓ => placedSign_dualPlacement hΘ hℓ
+
+/-- **Its star partition for the signs of the dual placement** is the one for the test signs. -/
+theorem starPartition_dualPlacement (hΘ : PlacedApart Θ) (hT : placedTests Θ T) :
+    starPartition T (placedSign (dualPlacement Θ)) = starPartition T fun ℓ => !placedSign Θ ℓ :=
+  starPartition_congr (placedTests_located Θ hT) fun _ hℓ => placedSign_dualPlacement hΘ hℓ
+
+end Placements
+
 /-! ## Acyclicity -/
 
 section Acyclic
@@ -166,6 +213,30 @@ theorem SignedSide.dependencyAcyclic {N : Nat} (hA : SignedSide A S d)
       keyA := fun ⟨_, _, h⟩ => hN _ (pA.loc.rayRef_siteRay h).2
       keyB := fun ⟨_, _, h⟩ => hN _ (pB.loc.rayRef_siteRay h).2 }
   exact H.dependencyAcyclic hf
+
+/-- **Two signed sides on dual placements, whose star partitions make a forest, have an acyclic
+union.** The dual of the second placement is a part of the first, in any order (the count is checked
+by `omega`). -/
+theorem SignedSide.dependencyAcyclic_of_dual {Θ Θ' : Placement} (hΘ : PlacedApart Θ)
+    (hΘ' : PlacedApart Θ') {N : Nat} (hN : ∀ ℓ, placedSites Θ ℓ → ℓ.key < N)
+    (hA : SignedSide A (placedSites Θ) (placedSign Θ))
+    (hB : SignedSide B (placedSites Θ') (placedSign Θ'))
+    (hf : Forest N (starPartition A (placedSign Θ)) (starPartition B (placedSign Θ')))
+    (h : ∀ c, (dualPlacement Θ').count c ≤ Θ.count c := by
+      intro c
+      simp only [dualPlacement_append, dualPlacement_cons, dualPlacement_nil,
+        dualPlacement_dualPlacement, Formula.dual_dual, List.count_append, List.count_cons,
+        List.count_nil]
+      omega) : DependencyAcyclic (A.disjointUnion B) selectStable := by
+  have hd : ∀ ℓ, placedSites Θ' ℓ → (!placedSign Θ ℓ) = placedSign Θ' ℓ := fun ℓ hℓ => by
+    rw [(placedSign_of_dual hΘ hΘ' h hℓ).2, Bool.not_not]
+  refine hA.dependencyAcyclic (N := N) ⟨⟨hB.side.loc.mono fun ℓ hℓ =>
+      (placedSign_of_dual hΘ hΘ' h hℓ).1, ?_, ?_⟩, ?_⟩ hN ?_
+  · exact (hB.congr hd).side.uniq
+  · exact (hB.congr hd).side.free
+  · exact (hB.congr hd).negative
+  · rw [starPartition_congr hB.side.loc hd]
+    exact hf
 
 /-- **A member and a test side in sign normal form, whose star partitions make a tree, make an
 acyclic union.** For a member `Φ` of an apart placement `Θ`, a test side `B` for the placement's
