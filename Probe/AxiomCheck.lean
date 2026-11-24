@@ -740,3 +740,22 @@ open TranscendentalSyntax.MLL.ProbeDerivations
 #print axioms CutDerivation.ofDerivation_toDerivation
 #print axioms oneLinkingVehicle_nil
 #print axioms CutDerivation.interp_of_cutFree
+
+/-! ## Cut-free forms (E3) -/
+
+#print axioms links_moves
+#print axioms relocate_links
+#print axioms located_vehicle
+#print axioms placed_links_vehicle
+#print axioms execution_of_composes
+#print axioms exists_composition
+#print axioms mixFree_of_composes
+#print axioms CutDerivation.CutFreeForm.mixFree
+#print axioms CutDerivation.cutFreeForm_iff
+#print axioms CutDerivation.exists_cutFreeForm
+#print axioms wiredCut_vehicles
+#print axioms CutDerivation.interp_of_cutFreeForm
+#print axioms CutDerivation.exists_interp_vehicle
+#print axioms CutDerivation.interp_equivalent_ofDerivation
+#print axioms CutDerivation.interp_moves_equivalent
+#print axioms CutDerivation.interp_cut_equivalent
