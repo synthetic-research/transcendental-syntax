@@ -72,10 +72,11 @@ the empty partition, the one member of the empty placement's family. The probes'
 
 **Not here.** The partition theorem for placements, that a union of test partitions of the formulas
 of `Θ` and a partition orthogonal to the family make a tree, and what it gives for the union of a
-member and a test (for one formula, `SitePartition.partition_tree` and `member_test_tree`).
-Statements of the research probes `Probe/SequentHoldsSite.lean`, `Probe/SequentStarPartition.lean`
-and `Probe/BlockPartitions.lean` (its `dualWitFamily_basic`), but for their sequent forms, which are
-those here at `rootPlacement Γ 0` (branch `research/c3-v0-formula-associativity`, unchanged).
+member and a test, which are in `LocalisedStellar.PlacementTrees` (for one formula,
+`SitePartition.partition_tree` and `member_test_tree`). Statements of the research probes
+`Probe/SequentHoldsSite.lean`, `Probe/SequentStarPartition.lean` and `Probe/BlockPartitions.lean`
+(its `dualWitFamily_basic`), but for their sequent forms, which are those here at
+`rootPlacement Γ 0` (branch `research/c3-v0-formula-associativity`, unchanged).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

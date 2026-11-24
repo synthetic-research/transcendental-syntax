@@ -23,15 +23,18 @@ library.
   `LinkEquiv` (`vehicle_signed`). The axiom's vehicle is `wire u v`, `[+s_u(X), −s_v(X)]`. This is
   a representation, not a source definition: ES2022's `Φ^ax_S` (Def 4.17) puts two address rays in
   each axiom star, unpolarised.
-- H2, the relocation basis. A relocation of sites carries `(𝒰ᵒ_L, O_L)` onto `(𝒰ᵒ_{ρL}, O_{ρL})`
-  in the sense of the library's `PreBehaviour.Transport` (`universeTransport`, on site-prefixed
-  constellations), so it commutes with negation (`image_neg`) and the tensor (`image_tensor`). It
-  sends the basis at `ℓ` onto the basis at its image (`image_basis`): the occurrences of one atom at
-  different sites are relocations of each other, not the printed adapter of ES2022 Def 6.1. And
-  the interpretation is natural (`interp_reloc`): a relocation that moves the subtree below `w`
-  onto the one below `w'` (`SiteRelocation.MovesBelow`) sends `⟦C⟧_w` onto `⟦C⟧_{w'}`, so
-  `⟦C^⊥⟧_{w'}` is the relocated `¬⟦C⟧_w` (`interp_dual_reloc`) and the tests of `C^⊥` at `w'` are
-  the relocated members of `⟦C⟧_w` (`tests_dual_reloc`), equalities of pre-behaviours.
+- H2, the relocation basis. A relocation of sites carries `(𝒰ᵒ_L, O_L)` onto `(𝒰ᵒ_{ρL}, O_{ρL})` in
+  the sense of the library's `PreBehaviour.Transport` (`universeTransport`, on site-prefixed
+  constellations), so it commutes with negation (`image_neg`), the tensor (`image_tensor`) and the
+  local par (`image_par`). The rays of a relocated constellation are the constellation's, at the
+  image sites, with their signs and payloads (`rayRef_relocate_of_rayRef`, `rayRef_relocate_iff`).
+  It sends the basis at `ℓ` onto the basis at its image (`image_basis`): the occurrences of one atom
+  at different sites are relocations of each other, not the printed adapter of ES2022 Def 6.1. And
+  the interpretation is natural (`interp_reloc`): a relocation that moves the subtree below `w` onto
+  the one below `w'` (`SiteRelocation.MovesBelow`) sends `⟦C⟧_w` onto `⟦C⟧_{w'}`, so `⟦C^⊥⟧_{w'}` is
+  the relocated `¬⟦C⟧_w` (`interp_dual_reloc`) and the tests of `C^⊥` at `w'` are the relocated
+  members of `⟦C⟧_w` (`tests_dual_reloc`), equalities of pre-behaviours. Such a relocation keeps the
+  negative leaves (`isNegativeLeaf_relocate`).
 
 **The hypotheses and their support** (stated in full in `LocalisedStellar.Core`).
 - H1, relative orthogonality per formula location: [98] Defs 20–26 (Seiller, *Interaction graphs:
@@ -49,9 +52,12 @@ library's `PolarisedCutExecution` (`cut_execution`, and `cut_execution_nets` on 
 oriented linkings), and `LocalisedStellar.Cut` carries their semantic corollaries
 (`cut_mem_sequent`, `cut_mem_sequent_nets`), the model's boundary of cut and the axiom–cut step as
 two wire fusions. The rest of the metatheory of the model, of which `LocalisedStellar.Atoms` carries
-the axiom's typing: `wire u v` realises the typed axiom and not a mistyped one. Statements of the
-research probes `Probe/V0Ident.lean` (sections A–C) and `Probe/V0CutProofNets.lean` (branch
-`research/c3-v0-completeness`, unchanged), under the names here.
+the axiom's typing: `wire u v` realises the typed axiom and not a mistyped one. The relocation of a
+formula onto a bracketing of a placement, in `LocalisedStellar.BracketingRelocation`. Statements of
+the research probes `Probe/V0Ident.lean` (sections A–C) and `Probe/V0CutProofNets.lean` (branch
+`research/c3-v0-completeness`, unchanged), and, for `image_par`, the relocated rays and the negative
+leaves, `Probe/RelocParRelocation.lean` and `Probe/RelocParTransfer.lean` (branch
+`research/c3-v0-formula-associativity`, unchanged), under the names here.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -156,6 +162,44 @@ theorem Located.relocate_unterm {L : StableSite → Prop} {Φ' : RawConstellatio
     · rw [he, unterm_siteRay, relocate_siteRay]
     · rw [unterm_plain ρ hp, ρ.ray_plain hp]
 
+/-- **A site ray goes to the image site**, with its sign and payload. -/
+theorem rayRef_relocate_of_rayRef {Φ : RawConstellation signature} {k p : Nat} {b : Bool}
+    {ℓ : StableSite} {t : Term signature} (h : Φ.rayRef k p = some (siteRay b ℓ t)) :
+    (ρ.relocate Φ).rayRef k p = some (siteRay b (ρ.map ℓ) t) := by
+  show (Φ.mapRays ρ.ray).rayRef k p = _
+  rw [RawConstellation.rayRef_mapRays, h]
+  exact congrArg some (relocate_siteRay ρ b ℓ t)
+
+/-- **A site ray of a relocated located constellation comes from a site ray** at a preimage site,
+with the same sign and payload. -/
+theorem rayRef_of_rayRef_relocate {L : StableSite → Prop} {Φ : RawConstellation signature}
+    (hl : Located L Φ) {k p : Nat} {b : Bool} {ℓ' : StableSite} {t : Term signature}
+    (h : (ρ.relocate Φ).rayRef k p = some (siteRay b ℓ' t)) :
+    ∃ ℓ, ρ.map ℓ = ℓ' ∧ Φ.rayRef k p = some (siteRay b ℓ t) := by
+  change (Φ.mapRays ρ.ray).rayRef k p = _ at h
+  rw [RawConstellation.rayRef_mapRays] at h
+  cases h0 : Φ.rayRef k p with
+  | none => rw [h0] at h; cases h
+  | some y =>
+    rw [h0] at h
+    have h' : ρ.ray y = siteRay b ℓ' t := Option.some.inj h
+    rcases hl k p y h0 with ⟨b₀, ℓ₀, t₀, -, -, rfl⟩ | hp
+    · rw [relocate_siteRay] at h'
+      obtain ⟨rfl, rfl, rfl⟩ := siteRay_inj h'
+      exact ⟨ℓ₀, rfl, rfl⟩
+    · rw [ρ.ray_plain hp] at h'
+      exact absurd (h' ▸ hp) siteRay_not_plain
+
+/-- **A relocated located constellation has a site ray at the image of a site exactly when the
+constellation has it at the site**, with the same sign and payload. -/
+theorem rayRef_relocate_iff {L : StableSite → Prop} {Φ : RawConstellation signature}
+    (hl : Located L Φ) {k p : Nat} {b : Bool} {ℓ : StableSite} {t : Term signature} :
+    (ρ.relocate Φ).rayRef k p = some (siteRay b (ρ.map ℓ) t) ↔
+      Φ.rayRef k p = some (siteRay b ℓ t) :=
+  ⟨fun h => by
+    obtain ⟨ℓ', e, h'⟩ := rayRef_of_rayRef_relocate hl h
+    rwa [ρ.injective e] at h', rayRef_relocate_of_rayRef⟩
+
 /-- **The members of the universe are site-prefixed**, the domain of the library's transport. -/
 theorem Universe.sitePrefixed {L : StableSite → Prop} {Φ : RawConstellation signature}
     (h : Universe L Φ) : SitePrefixed Φ :=
@@ -256,6 +300,17 @@ theorem image_tensor (L₁ L₂ : StableSite → Prop) {A B : PreBehaviour signa
       e ▸ SitePrefixed.disjointUnion (hA Φ₁ h₁).sitePrefixed (hB Φ₂ h₂).sitePrefixed,
     image_neg _ fun _ h => h.1.sitePrefixed]
 
+/-- **Relocation commutes with the local par.** -/
+theorem image_par (L₁ L₂ : StableSite → Prop) {A B : PreBehaviour signature}
+    (hA : ∀ Φ, A Φ → Universe L₁ Φ) (hB : ∀ Φ, B Φ → Universe L₂ Φ) :
+    par (ρ.imageSites L₁) (ρ.imageSites L₂) (PreBehaviour.image ρ.relocate A)
+        (PreBehaviour.image ρ.relocate B) =
+      PreBehaviour.image ρ.relocate (par L₁ L₂ A B) := by
+  unfold par
+  rw [image_neg L₁ (sitePrefixed_of_sub hA), image_neg L₂ (sitePrefixed_of_sub hB),
+    image_tensor L₁ L₂ (fun _ h => h.1) (fun _ h => h.1), ← SiteRelocation.imageSites_sitesUnion,
+    image_neg _ fun _ h => h.1.sitePrefixed]
+
 /-- **The interpretation is natural**: `⟦C⟧_{w'} = ρ(⟦C⟧_w)` when `ρ` moves the subtree below `w`
 onto the one below `w'`, an equality of pre-behaviours, `ρ` acting by
 `SiteRelocation.relocate`. -/
@@ -277,16 +332,10 @@ theorem interp_reloc : ∀ (C : Formula) {w w' : SequentVertex}, ρ.MovesBelow w
         SiteRelocation.imageSites_formulaSites b (h.child _),
         ← interp_reloc a (h.child _), ← interp_reloc b (h.child _)]
   | .par a b, w, w', h => by
-      show neg (sitesUnion (formulaSites a _) (formulaSites b _))
-          (tensor (formulaSites a _) (formulaSites b _) (neg (formulaSites a _) (interp a _))
-            (neg (formulaSites b _) (interp b _))) =
-        PreBehaviour.image ρ.relocate (neg (sitesUnion _ _) (tensor _ _
-          (neg (formulaSites a _) (interp a _)) (neg (formulaSites b _) (interp b _))))
-      rw [← image_neg _ fun _ h => h.1.sitePrefixed,
-        ← image_tensor _ _ (fun _ h => h.1) (fun _ h => h.1),
-        ← image_neg _ (sitePrefixed_of_sub (interp_sub a _)),
-        ← image_neg _ (sitePrefixed_of_sub (interp_sub b _)),
-        SiteRelocation.imageSites_sitesUnion, SiteRelocation.imageSites_formulaSites a (h.child _),
+      show par (formulaSites a _) (formulaSites b _) (interp a _) (interp b _) =
+        PreBehaviour.image ρ.relocate (par _ _ (interp a _) (interp b _))
+      rw [← image_par _ _ (interp_sub a _) (interp_sub b _),
+        SiteRelocation.imageSites_formulaSites a (h.child _),
         SiteRelocation.imageSites_formulaSites b (h.child _),
         ← interp_reloc a (h.child _), ← interp_reloc b (h.child _)]
 
@@ -302,6 +351,22 @@ theorem tests_dual_reloc (C : Formula) {w w' : SequentVertex} (h : ρ.MovesBelow
   rw [interp_dual_reloc C h, formulaSites_dual, ← SiteRelocation.imageSites_formulaSites C h]
   unfold tests
   rw [image_neg _ fun _ h => h.1.sitePrefixed, neg_neg_interp]
+
+/-- **A relocation moving the subtree below `v` onto the one below `v'` keeps the negative leaves**,
+at every site. -/
+theorem isNegativeLeaf_relocate : ∀ (C : Formula) {v v' : SequentVertex}, ρ.MovesBelow v v' →
+    ∀ ℓ, isNegativeLeaf C v' (ρ.map ℓ) = isNegativeLeaf C v ℓ
+  | .atom _, _, _, _, _ => rfl
+  | .negAtom _, v, v', h, ℓ => by
+      simp only [isNegativeLeaf, decide_eq_decide]
+      rw [← h.root]
+      exact ⟨fun e => ρ.injective e, fun e => e ▸ rfl⟩
+  | .tensor a b, _, _, h, ℓ => by
+      simp only [isNegativeLeaf]
+      rw [isNegativeLeaf_relocate a (h.child .left), isNegativeLeaf_relocate b (h.child .right)]
+  | .par a b, _, _, h, ℓ => by
+      simp only [isNegativeLeaf]
+      rw [isNegativeLeaf_relocate a (h.child .left), isNegativeLeaf_relocate b (h.child .right)]
 
 end Naturality
 

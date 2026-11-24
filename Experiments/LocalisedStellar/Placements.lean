@@ -1,13 +1,14 @@
 import Experiments.LocalisedStellar.Interpretation
 import TranscendentalSyntax.DerivationPartitions
+import TranscendentalSyntax.LocatedOneClassOrientation
 
 /-!
 # The localised stellar model: the order of a placement, and one formula
 
 Two laws of the n-ary interpretation of placements in the localised stellar model ((V0) in #58, C3),
-and two facts on placements, for the members of sequents and for the cuts between them. Like the
-rest of the model, this is an experimental alternative in the blueprint's sense (role X), not ES2022
-as printed; (c) stays the established reconstruction in the main library.
+and facts on placements, one or two of them, for the members of sequents and for the cuts between
+them. Like the rest of the model, this is an experimental alternative in the blueprint's sense
+(role X), not ES2022 as printed; (c) stays the established reconstruction in the main library.
 
 **What it proves.** `placed Θ` is the negation, at the placement's sites, of the pre-tensor of the
 tests of its formulas (`LocalisedStellar.Interpretation`, item 9).
@@ -22,6 +23,13 @@ tests of its formulas (`LocalisedStellar.Interpretation`, item 9).
   form a sublist of an apart placement's is apart, whatever the formulas. That apartness does not
   depend on the order is the main library's `PlacedApart.perm`.
 - *A nonempty placement has a site* (`exists_placedSites_of_ne_nil`).
+- *Two placements, one after the other.* When `Θ₁ ++ Θ₂` is apart, so are `Θ₁` and `Θ₂`
+  (`placedApart_append_left`, `placedApart_append_right`), their addresses and their sites are apart
+  (`placedApart_append_across`, `placedSites_append_apart`), and its signs agree with those of each
+  on its sites (`placedSign_append`, `placedSign_append_left`, `placedSign_append_right`). The tests
+  of `Θ₁ ++ Θ₂` are, up to presentation, the unions of a test of `Θ₁` and one of `Θ₂`
+  (`exists_placedTests_append`, `placedTests_append_split`). Its sites are the main library's
+  `placedSites_append`.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 5 [H3]: orthogonality, which does not see presentations (`Orthogonal.of_equiv`).
@@ -42,12 +50,14 @@ and no equivalence with ES2022's semantics is claimed. `placedTests_perm`, `plac
 `OneClassBasis`, which are about (c)'s tests, not the model's.
 
 **Not here.** That `placed` is the iterated local par. `LocalisedStellar.Associativity` proves it
-for two conclusions (`sequent_two`); for three or more it is part of the associativity of the
-sequents' interpretation (#58 issuecomment-7127004433), which is on the research branch. Statements
-of the research probes `Probe/PlacedPerm.lean`, `Probe/SequentHoldsSite.lean` (its
-`exists_placedSites_of_ne_nil`) and `Probe/Bracketing.lean` (its `placedSites_singleton` and
-`placed_singleton`), of branch `research/c3-v0-formula-associativity`, unchanged. The order of a
-placement matters to the middle member of two composites (#58 issuecomment-7130371689).
+for two conclusions (`sequent_two`), and `LocalisedStellar.BlockDecomposition` for every placement
+and every bracketing of it, under `hMGU` (`placed_eq_iterPar`). Statements of the research probes
+`Probe/PlacedPerm.lean`, `Probe/SequentHoldsSite.lean` (its `exists_placedSites_of_ne_nil`),
+`Probe/Bracketing.lean` and `Probe/BlockFacts.lean` (their facts on placements),
+`Probe/BlockTrees.lean` (its `placedSites_append_apart`) and `Probe/BlockDecomposition.lean` (its
+facts on the tests of two placements), of branch `research/c3-v0-formula-associativity`, unchanged.
+The order of a placement matters to the middle member of two composites (#58
+issuecomment-7130371689).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -155,5 +165,76 @@ theorem placed_singleton (C : Formula) (w : SequentVertex) : placed [(C, w)] = i
   exact neg_neg_interp C w
 
 end Singleton
+
+/-! ## Two placements, one after the other -/
+
+section Append
+
+variable {Θ₁ Θ₂ : Placement}
+
+/-- **The first part of an apart placement is apart.** -/
+theorem placedApart_append_left (h : PlacedApart (Θ₁ ++ Θ₂)) : PlacedApart Θ₁ :=
+  (List.pairwise_append.mp h).1
+
+/-- **So is the second.** -/
+theorem placedApart_append_right (h : PlacedApart (Θ₁ ++ Θ₂)) : PlacedApart Θ₂ :=
+  (List.pairwise_append.mp h).2.1
+
+/-- **The addresses of one are apart from those of the other.** -/
+theorem placedApart_append_across (h : PlacedApart (Θ₁ ++ Θ₂)) :
+    ∀ c ∈ Θ₁, ∀ d ∈ Θ₂, Apart (Below c.2) (Below d.2) :=
+  (List.pairwise_append.mp h).2.2
+
+/-- **The two parts of an apart placement have apart sites.** -/
+theorem placedSites_append_apart (h : PlacedApart (Θ₁ ++ Θ₂)) :
+    Apart (placedSites Θ₁) (placedSites Θ₂) :=
+  placedSites_apart (placedApart_append_across h)
+
+/-- **The signs of a placement split along an append.** -/
+theorem placedSign_append (Θ₁ Θ₂ : Placement) (ℓ : StableSite) :
+    placedSign (Θ₁ ++ Θ₂) ℓ = (placedSign Θ₁ ℓ && placedSign Θ₂ ℓ) := by
+  induction Θ₁ with
+  | nil => simp [placedSign]
+  | cons c Θ ih =>
+      obtain ⟨C, w⟩ := c
+      show (leafSign C w ℓ && placedSign (Θ ++ Θ₂) ℓ) = ((leafSign C w ℓ && placedSign Θ ℓ) && _)
+      rw [ih, Bool.and_assoc]
+
+/-- **The signs of `Θ₁ ++ Θ₂` agree with those of `Θ₁` on the sites of `Θ₁`**, when it is apart. -/
+theorem placedSign_append_left (h : PlacedApart (Θ₁ ++ Θ₂)) {ℓ : StableSite}
+    (hℓ : placedSites Θ₁ ℓ) : placedSign (Θ₁ ++ Θ₂) ℓ = placedSign Θ₁ ℓ := by
+  rw [placedSign_append, placedSign_of_not_placedSites Θ₂ (placedSites_append_apart h ℓ hℓ),
+    Bool.and_true]
+
+/-- **And with those of `Θ₂` on the sites of `Θ₂`.** -/
+theorem placedSign_append_right (h : PlacedApart (Θ₁ ++ Θ₂)) {ℓ : StableSite}
+    (hℓ : placedSites Θ₂ ℓ) : placedSign (Θ₁ ++ Θ₂) ℓ = placedSign Θ₂ ℓ := by
+  rw [placedSign_append,
+    placedSign_of_not_placedSites Θ₁ fun h' => placedSites_append_apart h ℓ h' hℓ, Bool.true_and]
+
+/-- **A test of `Θ₁` and one of `Θ₂` make one of `Θ₁ ++ Θ₂`**, up to presentation. -/
+theorem exists_placedTests_append : ∀ (Θ₁ Θ₂ : Placement) {T₁ T₂ : RawConstellation signature},
+    placedTests Θ₁ T₁ → placedTests Θ₂ T₂ →
+      ∃ T, placedTests (Θ₁ ++ Θ₂) T ∧ Nonempty ((T₁.disjointUnion T₂).PresentationEquiv T)
+  | [], _, _, T₂, rfl, h₂ => ⟨T₂, h₂, ⟨RawConstellation.disjointUnion_empty_left T₂⟩⟩
+  | (C, w) :: Θ₁, Θ₂, _, T₂, ⟨t, T', ht, hT', rfl⟩, h₂ => by
+      obtain ⟨T, hT, ⟨e⟩⟩ := exists_placedTests_append Θ₁ Θ₂ hT' h₂
+      exact ⟨t.disjointUnion T, ⟨t, T, ht, hT, rfl⟩,
+        ⟨(RawConstellation.disjointUnion_assoc t T' T₂).trans
+          ((RawConstellation.PresentationEquiv.refl t).disjointUnion e)⟩⟩
+
+/-- **A test of `Θ₁ ++ Θ₂` is, up to presentation, a union of a test of `Θ₁` and one of `Θ₂`.** -/
+theorem placedTests_append_split : ∀ (Θ₁ Θ₂ : Placement) {T : RawConstellation signature},
+    placedTests (Θ₁ ++ Θ₂) T → ∃ T₁ T₂, placedTests Θ₁ T₁ ∧ placedTests Θ₂ T₂ ∧
+      Nonempty ((T₁.disjointUnion T₂).PresentationEquiv T)
+  | [], _, T, h => ⟨emptyConstellation signature, T, rfl, h,
+      ⟨RawConstellation.disjointUnion_empty_left T⟩⟩
+  | (C, w) :: Θ₁, Θ₂, _, ⟨t, T', ht, hT', rfl⟩ => by
+      obtain ⟨T₁, T₂, h₁, h₂, ⟨e⟩⟩ := placedTests_append_split Θ₁ Θ₂ hT'
+      exact ⟨t.disjointUnion T₁, T₂, ⟨t, T₁, ht, h₁, rfl⟩, h₂,
+        ⟨(RawConstellation.disjointUnion_assoc t T₁ T₂).trans
+          ((RawConstellation.PresentationEquiv.refl t).disjointUnion e)⟩⟩
+
+end Append
 
 end TranscendentalSyntax.MLL.LocalisedStellar
