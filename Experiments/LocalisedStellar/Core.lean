@@ -94,6 +94,10 @@ of the stars of a member, `LocalisedStellar.VariablePairing` the definable arrow
 `LocalisedStellar.ColourTests` the tests with coloured leaves, `LocalisedStellar.SignTest` one test
 for definability up to erasure, `LocalisedStellar.DefinabilityBehaviour` its members and their
 biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that no tests cut out,
+`LocalisedStellar.SignTestedCut` the closure of the sign-tested members under cut,
+`LocalisedStellar.DefectGrading` the defect and the sign-tested members by degree,
+`LocalisedStellar.GradedStarPolycategory` the sign-tested arrows as a graded `∗`-polycategory,
+`LocalisedStellar.VariableMembers` the sign-tested members by their variables,
 `LocalisedStellar.Recognition` a recogniser of definability up to erasure, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
@@ -206,7 +210,10 @@ count of the stars of a member and the definable arrows by that count, which are
 `LocalisedStellar.FusedWires`, `LocalisedStellar.MemberCount` and
 `LocalisedStellar.VariablePairing`; the colour tests, the sign test and the two behaviour results,
 which are in `LocalisedStellar.ColourTests`, `LocalisedStellar.SignTest`,
-`LocalisedStellar.DefinabilityBehaviour` and `LocalisedStellar.AdmissibilityTests`; the recogniser
+`LocalisedStellar.DefinabilityBehaviour` and `LocalisedStellar.AdmissibilityTests`; the sign-tested
+members, their closure under cut, the defect grading, the graded `∗`-polycategory and the variable
+members, which are in `LocalisedStellar.SignTestedCut`, `LocalisedStellar.DefectGrading`,
+`LocalisedStellar.GradedStarPolycategory` and `LocalisedStellar.VariableMembers`; the recogniser
 of definability up to erasure, which is in `LocalisedStellar.Recognition`; completeness on balanced
 sequents and the unbalanced
 completeness failure, which are in

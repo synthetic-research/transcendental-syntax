@@ -379,8 +379,10 @@ If `S :: W →* ✠₀`, then `Γ` has as many `c`-positive leaves (`⅋`-wrappe
 
 **The two sectors differ in a precise way.**
 - RST's conflict sector inhabits exactly the nonnegative even degrees [derived, above].
-- In #58's localised stellar model, the sign-tested arrows inhabit every degree `≥ 0`: Lean, on the
-  research branch `research/c3-v0-multiplicative` (`hom_degree_iff`), not on `main`.
+- In #58's localised stellar model, every degree `d ≥ 0` is the degree of some sequent with a
+  sign-tested arrow, and no negative degree is: `LocalisedStellar.signTestedHom_degree_iff`, in Lean
+  on `main` since #408, under `hMGU`. It is existential over sequents: it does not say that every
+  sequent of nonnegative defect has a sign-tested arrow.
 - The law is RST's linearity: reduction conserves `#daimons − #cuts` up to the `⊗` steps. In the
   stellar model, a variable occurring once in a star (a lone leaf) takes or gives any value without
   being matched.
