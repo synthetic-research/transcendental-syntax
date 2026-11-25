@@ -35,6 +35,7 @@ import Probe.PolycategoryRepresentation
 import Probe.PolycategoryGNetStar
 import Probe.PolycategoryGNetFusion
 import Probe.PolycategoryNetInterp
+import Probe.PolycategoryEmergence
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -68,7 +69,8 @@ run_cmd do
     `Probe.PolycategoryFusedBlocks, `Probe.PolycategoryInterpStars,
     `Probe.PolycategoryTensorRule, `Probe.PolycategoryVarClasses,
     `Probe.PolycategoryErasedStar, `Probe.PolycategoryRepresentation,
-    `Probe.PolycategoryGNetStar, `Probe.PolycategoryGNetFusion, `Probe.PolycategoryNetInterp]
+    `Probe.PolycategoryGNetStar, `Probe.PolycategoryGNetFusion, `Probe.PolycategoryNetInterp,
+    `Probe.PolycategoryEmergence]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -550,3 +552,8 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.axStars_equiv_net
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.interp_eq_net
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.gnet_stars
+-- Track D: Theorem E, abstractly
+#print axioms TranscendentalSyntax.MLL.ProbeEmergence.binary_emergence
+#print axioms TranscendentalSyntax.MLL.ProbeEmergence.count_of_tree
+#print axioms TranscendentalSyntax.MLL.ProbeEmergence.theoremE_binary
+#print axioms TranscendentalSyntax.MLL.ProbeEmergence.theoremE_pairs
