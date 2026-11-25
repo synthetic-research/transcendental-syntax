@@ -9,13 +9,18 @@ both orientations). An occurrence is *free* when no link starts at it (`CellFree
 *polar* when two of its occurrences have opposite signs and one payload (`PolarCell`). The links
 identify the payloads of their two ends (`LinkIdent`, the equivalence that they generate).
 
-**The principle** (`polar_free_pair`). In a tree component (`CountForest`: the cells of a list,
-every link from them listed, and fewer links than cells) whose links join occurrences of opposite
-signs, if every cell is polar, two free occurrences of the component have opposite signs and
-identified payloads. No formulas, no count of leaves and no unification enter. The proof counts.
+**The principle** (`polar_free_pair`). Let the cells of a list meet a counting condition
+(`CountForest`: no repeated cell, a list covering the links from the listed cells, and fewer
+entries than cells), and let the links join occurrences of opposite signs. If every listed cell is
+polar, two free occurrences among the listed cells have opposite signs and identified payloads. The
+condition is sufficient, not a definition of a tree: a tree component meets it, but not only one,
+as a cycle beside an isolated polar cell also does. The free pair is somewhere among the listed
+cells, not one in each component. No formulas, no count of leaves and no unification enter. The
+proof counts.
 - If each cell had a *bad* occurrence linked to one that is not bad, the links of the bad
   occurrences of different cells would be different, as one link with two bad ends would join a bad
-  occurrence to a bad one; so there would be as many links as cells (`goodCell_of_countForest`).
+  occurrence to a bad one; so there would be at least as many listed links as cells
+  (`goodCell_of_countForest`).
 - A sign for each class of payloads that the free occurrences agree with would make one end of each
   link bad and the other not, and an occurrence of each polar cell bad; so there is none
   (`no_agreeing_colouring`).
@@ -43,14 +48,14 @@ and `[+u'(y), −v'(y), −w(d·y)]`, linked at `w`, with `c` and `d` constants,
 neither is at a variable.
 
 **The bridge to the localised stellar model** [hand, not formalised]. The model's
-`polar_frozenContraction` (on the research branches; layer 15c of #58's promotion, in `Experiments`)
-shows that the frozen contraction of a forest of polar conflicts with variable payloads is one, when
-every ray at the cut is linked. It is this principle once five facts of the stellar setting are
-added: the stars of the frozen contraction are the components; each star's rays are the free rays of
-its component under its principal substitution, frozen at the cut; that substitution solves the
-links, so it gives the two ends of each link one value; it sends variables to variables when the
-payloads are variables, so the common value of the free pair is a variable; and every ray at the cut
-is linked, so a free ray is not frozen and keeps its sign. The forest is
+`polar_frozenContraction` (`LocalisedStellar.SignTestedCut`, in `Experiments`, since layer 15c of
+#58's promotion) shows that the frozen contraction of a forest of polar conflicts with variable
+payloads is one, when every ray at the cut is linked. It is this principle once five facts of the
+stellar setting are added: the stars of the frozen contraction are the components; each star's rays
+are the free rays of its component under its principal substitution, frozen at the cut; that
+substitution solves the links, so it gives the two ends of each link one value; it sends variables
+to variables when the payloads are variables, so the common value of the free pair is a variable;
+and every ray at the cut is linked, so a free ray is not frozen and keeps its sign. The forest is
 `goodCell_of_dependencyAcyclic`. This bridge is stated (#58, issuecomment-7159624681), not proved.
 The direct proof of that closure is not refactored through the abstract theorem:
 `polar_frozenContraction` keeps its own stellar argument, which uses `exists_good_star` from here
@@ -244,8 +249,11 @@ theorem exists_free_pair_ident (hC : GoodCell link C)
       ⟨fun h => .trans (.symm (.link hl hx hy)) h, fun h => .trans (.link hl hx hy) h⟩)
   exact ⟨a, b, s, x, y, ha, hb, hfa, hfb, hx, hy, (congrFun e (b.1, y)).mpr (.refl _)⟩
 
-/-- **The principle**: in a tree component whose links join occurrences of opposite signs, if every
-cell is polar, two free occurrences of the component have opposite signs and identified payloads. -/
+/-- **The principle**: for the cells of a list that meet the count (`CountForest`), with links
+joining occurrences of opposite signs, if every listed cell is polar, two free occurrences among the
+listed cells have opposite signs and identified payloads. The count is a sufficient condition: a
+tree component meets it, but not only one, as a cycle beside an isolated polar cell also does; and
+the pair is somewhere among the listed cells, not one in each component. -/
 theorem polar_free_pair {cs : List Nat} (hT : CountForest link cs)
     (hopp : ∀ {a b : Nat × Nat} {s s' : Bool} {x x' : α}, link a b →
       occ a.1 a.2 = some (s, x) → occ b.1 b.2 = some (s', x') → s ≠ s')
