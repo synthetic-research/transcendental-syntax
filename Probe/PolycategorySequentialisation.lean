@@ -1,11 +1,13 @@
 import Probe.PolycategorySwitchingPartition
 import TranscendentalSyntax.PartitionTreeGraph
+import TranscendentalSyntax.CellSequentialisation
+import TranscendentalSyntax.LocalYeo
 
 /-!
 # Probe (research only, #58 C3): every correct G-net is the net of a cut-free G-derivation (WP3)
 
 WP3 of the Lean design for the generalised sequentialisation (`lit/seq-design.md` §§4.6–4.7),
-after track D. Every result is [Lean], with layer 2's sequentialisation as an argument.
+after track D. Every result is [Lean].
 
 **The cell net of a G-net is correct and connected** (`GNet.toCNet_correct`, §4.6). For each
 layer-2 switching `σ`, Track D's `GNet.tree_of_switching`, at the library's switching partition
@@ -31,8 +33,10 @@ so every incidence multigraph is a tree (`GNet.incidence_isTree`): acyclic and c
 5. presentation equivalence gives `~ps` (`PlainSiteEquivalent.of_equivalent`), hence `~E`
    (`SameErased.of_plainSite`).
 
-Scope: G-nets on the root placement of a non-empty `Γ`; `hMGU` only through `GDeriv.gnet`;
-`CellNets.Sequentialises` is an argument until layer 2 proves it.
+**With layer 2's theorem** (`GNet.exists_gderiv`): the same, with `CellNets.sequentialises`
+applied to `LocalYeo.principle` for `hS`.
+
+Scope: G-nets on the root placement of a non-empty `Γ`; `hMGU` only through `GDeriv.gnet`.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeMultiplicative
@@ -166,6 +170,13 @@ theorem GNet.exists_gderiv_of (hS : CellNets.Sequentialises) {Γ : List Formula}
     rw [blocks_toGDeriv, List.map_map]
     exact e₁.trans e₂.symm
   exact SameErased.of_plainSite (PlainSiteEquivalent.of_equivalent h₁)
+
+/-- **Every correct G-net is the net of a cut-free G-derivation**, up to `~E` (A2-onto): §4.7 with
+layer 2's sequentialisation (`CellNets.sequentialises`) from layer 1's principle
+(`LocalYeo.principle`). -/
+theorem GNet.exists_gderiv {Γ : List Formula} (hΓ : Γ ≠ []) (N : GNet (rootPlacement Γ 0)) :
+    ∃ (d : GDeriv Γ) (hd : d.CutFree), SameErased (d.gnet hMGU hd).stars N.stars :=
+  GNet.exists_gderiv_of hMGU (CellNets.sequentialises LocalYeo.principle) hΓ N
 
 end Final
 

@@ -609,3 +609,4 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.toCNet_correct
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.zip_rootAddrs_apart
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.exists_gderiv_of
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.exists_gderiv
