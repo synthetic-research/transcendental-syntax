@@ -38,6 +38,7 @@ import Probe.PolycategoryNetInterp
 import Probe.PolycategoryEmergence
 import Probe.PolycategorySwitching
 import Probe.PolycategorySwitchingPartition
+import Probe.PolycategoryCells
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -73,7 +74,7 @@ run_cmd do
     `Probe.PolycategoryErasedStar, `Probe.PolycategoryRepresentation,
     `Probe.PolycategoryGNetStar, `Probe.PolycategoryGNetFusion, `Probe.PolycategoryNetInterp,
     `Probe.PolycategoryEmergence, `Probe.PolycategorySwitching,
-    `Probe.PolycategorySwitchingPartition]
+    `Probe.PolycategorySwitchingPartition, `Probe.PolycategoryCells]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -571,3 +572,10 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 -- Track D: the library's switching partitions are SwitchParts
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.switchPart_switchingPartition
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.placedSwitchPart_sequentSwitchingPartition
+-- Track D: G's cells and derivations in layer 2's terms
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.vertexToAddr_toVertex
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.toVertex_vertexToAddr
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.toVertex_child
+#print axioms TranscendentalSyntax.MLL.CellNets.CDeriv.toGDeriv_cutFree
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.toGDeriv_toCDeriv
+#print axioms TranscendentalSyntax.MLL.CellNets.CDeriv.toCDeriv_toGDeriv
