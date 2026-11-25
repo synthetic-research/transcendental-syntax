@@ -144,6 +144,10 @@ TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.SwitchingGraphWalks	P	root
 TranscendentalSyntax.LocallyColouredGraphs	P	root
 TranscendentalSyntax.LocallyColouredGraphWalks	P	root
+TranscendentalSyntax.LocalYeoPrinciple	P	root
+TranscendentalSyntax.CuspCounting	S
+TranscendentalSyntax.ParametrisedLocalYeo	P	root
+TranscendentalSyntax.LocalYeo	P	root
 TranscendentalSyntax.CorrectionGraphs	P	root
 TranscendentalSyntax.CorrectionGraphsCuts	P	root
 TranscendentalSyntax.ProofStructureTestUnionCuts	P	root
