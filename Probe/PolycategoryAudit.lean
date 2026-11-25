@@ -32,6 +32,7 @@ import Probe.PolycategoryTensorRule
 import Probe.PolycategoryVarClasses
 import Probe.PolycategoryErasedStar
 import Probe.PolycategoryRepresentation
+import Probe.PolycategoryGNetStar
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -64,7 +65,8 @@ run_cmd do
     `Probe.PolycategoryGenAxioms, `Probe.PolycategoryGenProvability,
     `Probe.PolycategoryFusedBlocks, `Probe.PolycategoryInterpStars,
     `Probe.PolycategoryTensorRule, `Probe.PolycategoryVarClasses,
-    `Probe.PolycategoryErasedStar, `Probe.PolycategoryRepresentation]
+    `Probe.PolycategoryErasedStar, `Probe.PolycategoryRepresentation,
+    `Probe.PolycategoryGNetStar]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -532,3 +534,6 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms gnet_represents
 #print axioms GNet.comp_sameErased
 #print axioms GNet.ident_sameErased
+-- Track D: the transport of Theorem A1 along HomE
+#print axioms TranscendentalSyntax.MLL.ProbeGNetStar.gnetIso
+#print axioms TranscendentalSyntax.MLL.ProbeGNetStar.gnetArrows_rightStarUnits
