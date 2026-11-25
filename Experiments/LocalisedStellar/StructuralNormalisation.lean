@@ -48,9 +48,10 @@ The argument is that case's (`Attached`), made partial (`Covering`):
   (`norm_same_iff_structural`): `N f` and `N g` are `PlainSiteEquivalent` exactly when the
   structural forms of `f` and `g` are. Both sides are compared up to `PlainSiteEquivalent`, not as
   presentations.
-- The stars of `N` at an entry are those of `Φ` and one per missing leaf there
-  (`occurrence_normAt`). Those of `N Φ` are those of `Φ` and one per missing leaf of each entry
-  (`occurrence_norm`): `N` adds exactly `d` stars, `d` the number of missing designated leaves. The
+- The star occurrences of `N` at an entry correspond to those of `Φ` and one per missing leaf
+  there (`occurrence_normAt`), and those of `N Φ` to those of `Φ` and one per missing leaf of each
+  entry (`occurrence_norm`). These are bijections of occurrence types: a star of `Φ` corresponds to
+  its frozen and relocated form, not to itself as a raw term, and no finite count is stated. The
   structural form at one entry keeps the coverage of the others (`covered_structAt`).
 
 The theorem's equality is a presentation, stronger than `PlainSiteEquivalent`: the residuals that
@@ -1298,7 +1299,8 @@ theorem isSome_structAt_odd {B : Formula} {w : SequentVertex} {f : RawConstellat
     obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp (isSome_wiring (w := w) (w' := w) |>.mpr hq)
     exact ⟨s, hs, hK⟩
 
-/-- **The stars of the structural form at an entry** are those of `f` and one per missing leaf. -/
+/-- **The stars of the structural form at an entry** correspond to those of `f` and one per missing
+leaf, as occurrences. -/
 noncomputable def occurrence_structAt (B : Formula) (w : SequentVertex)
     (f : RawConstellation signature) :
     IndexBijection (structAt B w f).Occurrence (f.Occurrence ⊕ MissingLeaf B w f) := by
@@ -1338,7 +1340,8 @@ noncomputable def occurrence_structAt (B : Formula) (w : SequentVertex)
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
   {n : Nat} {C : Formula} {w : SequentVertex} {Γ : Placement} {f : RawConstellation signature}
 
-/-- **The stars of `N` at an entry** are those of the arrow and one per missing leaf there. -/
+/-- **The stars of `N` at an entry** correspond to those of the arrow and one per missing leaf
+there, as occurrences. -/
 theorem occurrence_normAt (hn : IndexLt n ((C, w) :: Γ)) (hf : IsArrow ((C, w) :: Γ) f) :
     Nonempty (IndexBijection (normAt hMGU n C w f).Occurrence
       (f.Occurrence ⊕ MissingLeaf C w f)) := by
@@ -1411,8 +1414,8 @@ noncomputable def missingList_structAt {L : StableSite → Prop} {B : Formula} {
           not_congr (covered_structAt hf (hap c List.mem_cons_self) q))
         (missingList_structAt cs hf fun c' hc' => hap c' (List.mem_cons_of_mem _ hc'))
 
-/-- **The stars of the structural form at a list of entries** are those of `f` and one per missing
-leaf of each entry. -/
+/-- **The stars of the structural form at a list of entries** correspond to those of `f` and one
+per missing leaf of each entry, as occurrences. -/
 noncomputable def occurrence_structList : ∀ (cs : Placement) {Γ : Placement}
     {f : RawConstellation signature}, PlacedApart (cs ++ Γ) → Located (placedSites (cs ++ Γ)) f →
       IndexBijection (structList cs f).Occurrence (f.Occurrence ⊕ MissingList cs f)
@@ -1430,8 +1433,9 @@ noncomputable def occurrence_structList : ∀ (cs : Placement) {Γ : Placement}
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
-/-- **The stars of `N f`** are those of `f` and one per missing leaf of each entry: `N` adds exactly
-`d` stars, `d` the number of missing designated leaves. -/
+/-- **The stars of `N f`** correspond to those of `f` and one per missing leaf of each entry: a
+bijection of occurrence types, in which a star of `f` corresponds to its frozen and relocated form.
+No finite count is stated. -/
 theorem occurrence_norm {Θ : Placement} {f : RawConstellation signature} (hf : IsArrow Θ f) :
     Nonempty (IndexBijection (norm hMGU Θ f).Occurrence (f.Occurrence ⊕ MissingList Θ f)) := by
   obtain ⟨e⟩ := norm_structural hMGU hf
