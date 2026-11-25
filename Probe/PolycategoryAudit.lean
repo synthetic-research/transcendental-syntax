@@ -36,6 +36,7 @@ import Probe.PolycategoryGNetStar
 import Probe.PolycategoryGNetFusion
 import Probe.PolycategoryNetInterp
 import Probe.PolycategoryEmergence
+import Probe.PolycategorySwitching
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -70,7 +71,7 @@ run_cmd do
     `Probe.PolycategoryTensorRule, `Probe.PolycategoryVarClasses,
     `Probe.PolycategoryErasedStar, `Probe.PolycategoryRepresentation,
     `Probe.PolycategoryGNetStar, `Probe.PolycategoryGNetFusion, `Probe.PolycategoryNetInterp,
-    `Probe.PolycategoryEmergence]
+    `Probe.PolycategoryEmergence, `Probe.PolycategorySwitching]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -557,3 +558,11 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeEmergence.count_of_tree
 #print axioms TranscendentalSyntax.MLL.ProbeEmergence.theoremE_binary
 #print axioms TranscendentalSyntax.MLL.ProbeEmergence.theoremE_pairs
+-- Track D: Lemma Sw, switching partitions are dual witnesses
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.switchPart_wit
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.switchPart_basic
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exists_switchPart
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.placedSwitchPart_dualWitFamily
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exists_placedSwitchPart
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.VarSide.tree_of_switching
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.tree_of_switching
