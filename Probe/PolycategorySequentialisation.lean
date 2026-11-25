@@ -150,6 +150,29 @@ theorem zip_rootAddrs_apart : ∀ (Γ : List Formula) (k : Nat),
           simp only at this
           omega
 
+/-- **Every correct G-net is, up to presentation, the net of a cut-free G-derivation**, with
+sequentialisation as an argument. This is static: it needs no `hMGU`, since nothing executes. The
+derivation's net (`GDeriv.net`, its blocks as stars) is a presentation of the G-net's stars. -/
+theorem GNet.exists_gderiv_net_of (hS : CellNets.Sequentialises) {Γ : List Formula}
+    (hΓ : Γ ≠ []) (N : GNet (rootPlacement Γ 0)) :
+    ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent N.stars := by
+  obtain ⟨hC, hK⟩ := N.toCNet_correct
+  obtain ⟨d₀, hperm⟩ := hS GSig Γ (CellNets.rootAddrs 0 Γ.length)
+    (by simp [CellNets.rootAddrs]) (zip_rootAddrs_apart Γ 0) hΓ N.toCNet hC hK
+  refine ⟨d₀.toGDeriv, d₀.toGDeriv_cutFree, ?_⟩
+  obtain ⟨e₁⟩ := RawConstellation.ofList_perm (hperm.map fun c => netBlockStar (toBlock c))
+  obtain ⟨e₂⟩ := N.toCNet_stars
+  refine ⟨?_⟩
+  unfold GDeriv.net
+  rw [blocks_toGDeriv, List.map_map]
+  exact e₁.trans e₂.symm
+
+/-- **Every correct G-net is, up to presentation, the net of a cut-free G-derivation**, with no
+hypothesis: §4.7 with layer 2's sequentialisation from layer 1's principle, and no `hMGU`. -/
+theorem GNet.exists_gderiv_net {Γ : List Formula} (hΓ : Γ ≠ []) (N : GNet (rootPlacement Γ 0)) :
+    ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent N.stars :=
+  GNet.exists_gderiv_net_of (CellNets.sequentialises LocalYeo.principle) hΓ N
+
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
 /-- **Every correct G-net is the net of a cut-free G-derivation**, up to `~E` (A2-onto), with
@@ -157,18 +180,9 @@ sequentialisation as an argument (§4.7). -/
 theorem GNet.exists_gderiv_of (hS : CellNets.Sequentialises) {Γ : List Formula} (hΓ : Γ ≠ [])
     (N : GNet (rootPlacement Γ 0)) :
     ∃ (d : GDeriv Γ) (hd : d.CutFree), SameErased (d.gnet hMGU hd).stars N.stars := by
-  obtain ⟨hC, hK⟩ := N.toCNet_correct
-  obtain ⟨d₀, hperm⟩ := hS GSig Γ (CellNets.rootAddrs 0 Γ.length)
-    (by simp [CellNets.rootAddrs]) (zip_rootAddrs_apart Γ 0) hΓ N.toCNet hC hK
-  refine ⟨d₀.toGDeriv, d₀.toGDeriv_cutFree, ?_⟩
+  obtain ⟨d, hd, h₁⟩ := GNet.exists_gderiv_net_of hS hΓ N
+  refine ⟨d, hd, ?_⟩
   rw [GDeriv.gnet_stars]
-  have h₁ : d₀.toGDeriv.net.PresentationEquivalent N.stars := by
-    obtain ⟨e₁⟩ := RawConstellation.ofList_perm (hperm.map fun c => netBlockStar (toBlock c))
-    obtain ⟨e₂⟩ := N.toCNet_stars
-    refine ⟨?_⟩
-    unfold GDeriv.net
-    rw [blocks_toGDeriv, List.map_map]
-    exact e₁.trans e₂.symm
   exact SameErased.of_plainSite (PlainSiteEquivalent.of_equivalent h₁)
 
 /-- **Every correct G-net is the net of a cut-free G-derivation**, up to `~E` (A2-onto): §4.7 with
