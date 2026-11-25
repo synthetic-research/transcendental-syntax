@@ -41,6 +41,7 @@ import Probe.PolycategorySwitchingPartition
 import Probe.PolycategoryCells
 import Probe.PolycategoryCellNet
 import Probe.PolycategorySequentialisation
+import Probe.PolycategoryProofIdentity
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -77,7 +78,8 @@ run_cmd do
     `Probe.PolycategoryGNetStar, `Probe.PolycategoryGNetFusion, `Probe.PolycategoryNetInterp,
     `Probe.PolycategoryEmergence, `Probe.PolycategorySwitching,
     `Probe.PolycategorySwitchingPartition, `Probe.PolycategoryCells,
-    `Probe.PolycategoryCellNet, `Probe.PolycategorySequentialisation]
+    `Probe.PolycategoryCellNet, `Probe.PolycategorySequentialisation,
+    `Probe.PolycategoryProofIdentity]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -612,3 +614,20 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.exists_gderiv
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.exists_gderiv_net_of
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.exists_gderiv_net
+-- WP-G: A2's kernel for G (proof identity, design sections 3.1 and 4.4)
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.presentationEquivalent_ofList_iff
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.CellsVariant.presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDecor.cellsVariant
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.ax_decor_variant
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exists_gdecorX_cellsAt
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDecorX.toGEquiv
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GEquiv.presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GEquiv.of_presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.net_presentationEquivalent_iff
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.gnet_sameErased_iff
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.E1.net_presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.E1.not_generic
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.E1.not_rename
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.E2.net_presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.E2.not_generic
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.E2.not_reindex
