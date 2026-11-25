@@ -21,6 +21,7 @@ import Probe.PolycategoryCoverageTests
 import Probe.PolycategoryCutClosure
 import Probe.PolycategoryGraded
 import Probe.PolycategoryGradedStar
+import Probe.PolycategoryVarMembers
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -48,7 +49,8 @@ run_cmd do
     `Probe.PolycategoryAtomicTests, `Probe.PolycategoryColourTests,
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
-    `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar]
+    `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
+    `Probe.PolycategoryVarMembers]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -423,3 +425,20 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms hom_nil_empty
 #print axioms exists_hom_even_succ
 #print axioms exists_hom_even
+-- P9 (d′), step 7: members with variable payloads, and every degree
+#print axioms varStar_free
+#print axioms varSide_orthogonal
+#print axioms placed_of_varSide_noPlain
+#print axioms placed_of_varSide
+#print axioms VarSide.isAdmissibleArrow
+#print axioms signTested_of_varSide
+#print axioms varSide_of_signTested
+#print axioms signTested_iff_varSide
+#print axioms dualWitFamily_singletons
+#print axioms orth_of_literals
+#print axioms oddStar_varSide
+#print axioms oddStar_varClasses
+#print axioms oddStar_signTestedOver
+#print axioms oddStar_signTestedAt
+#print axioms exists_hom_degree
+#print axioms hom_degree_iff
