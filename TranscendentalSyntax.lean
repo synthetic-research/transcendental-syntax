@@ -206,3 +206,4 @@ import TranscendentalSyntax.LocalYeoPerm
 import TranscendentalSyntax.CoxeterWords
 import TranscendentalSyntax.CellDerivationMoves
 import TranscendentalSyntax.CoxeterPresentation
+import TranscendentalSyntax.CellDerivationCommutation
