@@ -27,6 +27,7 @@ import Probe.ConflictPreservation
 import Probe.PolycategoryVarClasses
 import Probe.PolycategoryErasedStar
 import Probe.PolycategoryCharge
+import Probe.PolycategoryChargeRealisation
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -56,7 +57,8 @@ run_cmd do
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
     `Probe.PolycategoryVarMembers, `Probe.PolycategoryProfiles, `Probe.ConflictPreservation,
-    `Probe.PolycategoryVarClasses, `Probe.PolycategoryErasedStar, `Probe.PolycategoryCharge]
+    `Probe.PolycategoryVarClasses, `Probe.PolycategoryErasedStar, `Probe.PolycategoryCharge,
+    `Probe.PolycategoryChargeRealisation]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -490,3 +492,9 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeCharge.inD_of_signTested
 #print axioms TranscendentalSyntax.MLL.ProbeCharge.not_grade_one_zero
 #print axioms TranscendentalSyntax.MLL.ProbeCharge.inD_zero_iff
+-- Track D: every grade of D is inhabited, and D is generated
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.litStar_signTested
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.exists_lits
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.realisation
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.inhabited_iff
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.inD_iff_generated
