@@ -50,6 +50,7 @@ import Probe.PolycategoryStaticFusionDefs
 import Probe.PolycategoryCutReductionDefs
 import Probe.PolycategoryCutReduction
 import Probe.PolycategoryStaticFusion
+import Probe.PolycategoryFusionExecution
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -91,7 +92,7 @@ run_cmd do
     `Probe.PolycategoryStaticNet, `Probe.PolycategoryStaticCorrectness,
     `Probe.PolycategoryAtomicMerge, `Probe.PolycategoryStaticFusionDefs,
     `Probe.PolycategoryCutReductionDefs, `Probe.PolycategoryCutReduction,
-    `Probe.PolycategoryStaticFusion]
+    `Probe.PolycategoryStaticFusion, `Probe.PolycategoryFusionExecution]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -753,3 +754,18 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cutWires_par
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cutWires_dual
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.endsNodup_cutWires
+-- Static composition (P5): static fusion presents the execution of the cut (C = E)
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fuseCut_ax_plainSite_compRep
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compRep_ax_plainSite_blockMerge
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fuseCut_blocks_plainSite_compRep
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fuseCut_blocks_presents_compRep
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fuseCut_plainSite_compRep
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fuseCut_presents_compRep
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fuseCut_presents_comp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fuseCut_single_blocks_plainSite
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution.fuseBlocks_presents_wiredCut
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution.fuseBlocks_presents_comp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution.exists_fusion_presents
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution.isFusion_decode
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution.cutUnion_dual
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution.fuseBlocks_atomic

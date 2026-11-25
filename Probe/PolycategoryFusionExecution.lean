@@ -20,17 +20,23 @@ used.
   fusion, not with `cutMerge`, so S = C (P3's `axAx_sblocks`) and C = E stay separate legs.
 - **Cut-free derivations** (`fuseCut_blocks_plainSite_compRep`, for P6's `composition_execution`):
   `fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks` is `~ps` `compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.net d₁.net`.
-- **G-nets at the roots** (`fuseCut_plainSite_compRep`, design §6.1), with P4's `GNet.fuseBlocks N₂ N₁`
-  written out as the static composite of the blocks of the cells.
+- **G-nets at the roots** (`fuseCut_plainSite_compRep`, design §6.1), with P4's
+  `GNet.fuseBlocks N₂ N₁` written out as the static composite of the blocks of the cells.
 - Each holds up to presentation (`fuseCut_blocks_presents_compRep`, `fuseCut_presents_compRep`), and
   the static composite presents the stars of `GNet.comp` of the operands' G-nets
   (`fuseCut_presents_comp`, design §6.1).
+- **Three stars in a path, as one star** (`compRep_ax_plainSite_blockMerge`). At two generalised
+  axioms, the execution is `~ps` the one star of `blockMerge` (F5) of the two named axiom blocks:
+  its rays are the entries off the interface, and the end variable of `e₂` is renamed to that of
+  `e₁`, the others kept apart. More generally, two one-block cut-free derivations cut along a
+  literal (`fuseCut_single_blocks_plainSite`, through `FusionExecution.fuseBlocks_atomic`).
 
-**The core** (`FusionExecution.fuseBlocks_presents_wiredCut`). Let `N₁` be a G-net on `(A, w) :: Γ` and `N₂` on
-`(A^⊥, v) :: Δ`, all apart, whose stars are the nets of block lists `F` and `G`. The fusion of
-`F ++ G` along `cutWires A w v` presents the wired cut, and so the stars of `GNet.comp`
-(`fuseBlocks_presents_comp`). The headline theorems are its instances at `compRep`'s placement
-(`compRep_apart`), the operands' blocks named by `leftNames` and `rightNames` (`named_blockNet`).
+**The core** (`FusionExecution.fuseBlocks_presents_wiredCut`). Let `N₁` be a G-net on
+`(A, w) :: Γ` and `N₂` on `(A^⊥, v) :: Δ`, all apart, whose stars are the nets of block lists `F`
+and `G`. The fusion of `F ++ G` along `cutWires A w v` presents the wired cut, and so the stars of
+`GNet.comp` (`fuseBlocks_presents_comp`). The headline theorems are its instances at `compRep`'s
+placement (`compRep_apart`), the operands' blocks named by `leftNames` and `rightNames`
+(`named_blockNet`).
 
 **The proof** (§6.2). Decode the frozen contraction of the union `R` (`cutUnion`: the blocks of `F`
 at `4k`, the wires at `4q + 2`, the blocks of `G` at the odd indices) into blocks (`decodeBlocks`:
@@ -48,10 +54,11 @@ one block per star, in index order, by `rayDecode`). Show that they are a fusion
   (`linkReach_iff_blockJoin`). Every star of the contraction is the class of a block
   (`frozen_star_blockCode`), since a wire reaches the entry at its end (`exists_block_reach`).
 - **The names.** `ν (k, z)` is the variable of `theta hMGU H (blockIdx F k) z` (`blockName`), a
-  variable by `theta_var`. In one component, two names agree exactly when the links of `R` merge the
-  variables (`theta_eq_iff_merged`), which is exactly when the wires link them (`merged_iff_eqvGen`):
-  read a wire's variable as the variable of the entry at its end at `w` (`unionVar`); then each link
-  of `R` is a wire link or an equality between variables of blocks (`eqvGen_of_varLink`).
+  variable by `theta_var`. In one component, two names agree exactly when the links of `R` merge
+  the variables (`theta_eq_iff_merged`), which is exactly when the wires link them
+  (`merged_iff_eqvGen`): read a wire's variable as the variable of the entry at its end at `w`
+  (`unionVar`); then each link of `R` is a wire link or an equality between variables of blocks
+  (`eqvGen_of_varLink`).
 - **The entries.** Each ray of a star of the contraction is the frozen principal image of a free ray
   of its component, the ray of an entry off the interface (`frozen_ray_entry`, from
   `frozenContraction_ray_origin` and coverage). Conversely, each entry off the interface gives one
@@ -63,12 +70,18 @@ one block per star, in index order, by `rayDecode`). Show that they are a fusion
 wire ray with no partner, and the specification drops the end. Coverage enters only through the
 G-net hypotheses.
 
-**Independence** (review 12). Nothing here uses G's cut elimination, the static net with cuts,
-`cutMerge`, or the static correctness of G-nets. The module imports the fusion interface and
-existing modules below it. It uses execution, `hMGU` and the G-net hypotheses. For derivations,
-the G-nets are `leftGNet` and `rightGNet`, whose correctness comes from A2's interpretation clause
-(`GDeriv.interp_eq_net`); that proof reaches the library's located composition of linkings and
-MLL+MIX sequentialisation.
+**Independence** (review 12). Nothing here uses G's cut elimination (`CutRed`, `Step`, `Steps`,
+`cutAt`), the static net with cuts (`sblocks`, `snet`), `cutMerge`, or the static correctness of
+G-nets (no `CondE`, no `WitnessOrthogonal`). The module imports the fusion interface and existing
+modules below it. It uses execution, `hMGU` and the G-net hypotheses. Two sources in the area of
+correctness enter, and neither is cut elimination or G's static correctness:
+- **the G-net form decodes cells through `GShape`**: `GNet.cells` is defined through
+  `GNet.toGShape`, and the cells' net is a G-net by `GNet.ofPresentationEquivalent`; these are
+  structural definitions;
+- **the derivation form inherits the main library's MLL+MIX sequentialisation through the
+  interpretation**: its G-nets are `leftGNet` and `rightGNet`, whose correctness comes from A2's
+  interpretation clause (`GDeriv.interp_eq_net`), which reaches `Sequentialisable` and
+  `sequentialisable_of_acyclic` through the definable tensor arrow.
 
 **Names.** The headline theorems are in `ProbeMultiplicative`; the core and its lemmas are in
 `ProbeMultiplicative.FusionExecution`, apart from the other packages' names.
@@ -223,7 +236,8 @@ theorem wireIdx_inj {q q' : Nat} (h : wireIdx q = wireIdx q') : q = q' := by
 
 theorem entryAt_append {k p : Nat} {c : Bool × SequentVertex × Nat}
     (h : entryAt (F ++ G) k p = some c) :
-    (k < F.length ∧ entryAt F k p = some c) ∨ (F.length ≤ k ∧ entryAt G (k - F.length) p = some c) := by
+    (k < F.length ∧ entryAt F k p = some c) ∨
+      (F.length ≤ k ∧ entryAt G (k - F.length) p = some c) := by
   unfold entryAt at h ⊢
   rcases Nat.lt_or_ge k F.length with hk | hk
   · rw [List.getElem?_append_left hk] at h
@@ -310,7 +324,8 @@ theorem cutUnion_isSome_cases {n : Nat}
     have hm : m < G.length := by
       have := RawConstellation.ofList_isSome_iff.mp h
       simpa using this
-    exact .inl ⟨F.length + m, by simp; omega, by unfold blockIdx; rw [ite_eq_right (by omega)]; omega⟩
+    exact .inl ⟨F.length + m, by simp; omega, by
+      unfold blockIdx; rw [ite_eq_right (by omega)]; omega⟩
 
 theorem cutUnion_isSome_block {k : Nat} (hk : k < (F ++ G).length) :
     (cutUnion A w v (blockNet F) (blockNet G) (blockIdx F k)).isSome := by
@@ -350,7 +365,8 @@ theorem atEnd_cutWires_iff {u : SequentVertex} :
 same leaf at `v`. -/
 theorem wireLink_cutWires_iff {bs : List Block} {a c : Nat × Nat} :
     WireLink bs (cutWires A w v) a c ↔ ∃ π ∈ A.leafRoutes, ∃ b₁ b₂ : Bool,
-      (b₁, (w.1, w.2 ++ π), a.2) ∈ bs.getD a.1 [] ∧ (b₂, (v.1, v.2 ++ π), c.2) ∈ bs.getD c.1 [] := by
+      (b₁, (w.1, w.2 ++ π), a.2) ∈ bs.getD a.1 [] ∧
+        (b₂, (v.1, v.2 ++ π), c.2) ∈ bs.getD c.1 [] := by
   unfold WireLink cutWires
   constructor
   · rintro ⟨_, hW, b₁, b₂, h₁, h₂, m₁, m₂⟩
@@ -520,12 +536,12 @@ include e₁ in
 /-- **Coverage on the left**: every leaf of `A` at `w` is the address of an entry of the first
 G-net. -/
 theorem cover_left {π : List Branch} (hπ : π ∈ A.leafRoutes) :
-    ∃ k p c, entryAt (F ++ G) k p = some c ∧ c.2.1 = (w.1, w.2 ++ π) := by
+    ∃ k p c, entryAt (F ++ G) k p = some c ∧ c.2.1 = (w.1, w.2 ++ π) ∧ k < F.length := by
   obtain ⟨k, p, z, hk⟩ := ProbeGNetFusion.GNet.holds N₁ (placedSites_left (Γ := Γ) hπ)
   rw [e₁, blockNet_rayRef] at hk
   obtain ⟨c, hc, he⟩ := Option.map_eq_some_iff.mp hk
   obtain ⟨-, hℓ, -⟩ := siteRay_inj he
-  refine ⟨k, p, c, ?_, StableSite.address.inj hℓ⟩
+  refine ⟨k, p, c, ?_, StableSite.address.inj hℓ, lt_of_entryAt hc⟩
   unfold entryAt at hc ⊢
   rw [List.getElem?_append_left (lt_of_entryAt hc)]
   exact hc
@@ -534,12 +550,12 @@ include e₂ in
 /-- **Coverage on the right**: every leaf of `A^⊥` at `v` is the address of an entry of the
 second G-net. -/
 theorem cover_right {π : List Branch} (hπ : π ∈ A.leafRoutes) :
-    ∃ k p c, entryAt (F ++ G) k p = some c ∧ c.2.1 = (v.1, v.2 ++ π) := by
+    ∃ k p c, entryAt (F ++ G) k p = some c ∧ c.2.1 = (v.1, v.2 ++ π) ∧ F.length ≤ k := by
   obtain ⟨k, p, z, hk⟩ := ProbeGNetFusion.GNet.holds N₂ (placedSites_right (Δ := Δ) hπ)
   rw [e₂, blockNet_rayRef] at hk
   obtain ⟨c, hc, he⟩ := Option.map_eq_some_iff.mp hk
   obtain ⟨-, hℓ, -⟩ := siteRay_inj he
-  refine ⟨F.length + k, p, c, ?_, StableSite.address.inj hℓ⟩
+  refine ⟨F.length + k, p, c, ?_, StableSite.address.inj hℓ, Nat.le_add_right _ _⟩
   unfold entryAt at hc ⊢
   rw [List.getElem?_append_right (by omega), show F.length + k - F.length = k by omega]
   exact hc
@@ -699,7 +715,7 @@ theorem cutUnion_cover {n p : Nat} {b : Bool} {ℓ : StableSite} {t : Term signa
   · have hπ := List.mem_of_getElem? hq
     rcases hxw with ⟨rfl, hxw⟩ | ⟨rfl, hxw⟩
     · obtain ⟨rfl, rfl, rfl⟩ := siteRay_inj hxw
-      obtain ⟨k, p, c, hc, hu⟩ := cover_left e₁ hπ
+      obtain ⟨k, p, c, hc, hu, -⟩ := cover_left e₁ hπ
       have hs := entry_sign hap e₁ e₂ hc
       rw [hu, cutSign_left hap hπ] at hs
       refine ⟨(blockIdx F k, p), blockRay c, by rw [cutUnion_rayRef_block, hc]; rfl, ?_⟩
@@ -708,7 +724,7 @@ theorem cutUnion_cover {n p : Nat} {b : Bool} {ℓ : StableSite} {t : Term signa
       rw [hs, hu]
       exact hd
     · obtain ⟨rfl, rfl, rfl⟩ := siteRay_inj hxw
-      obtain ⟨k, p, c, hc, hu⟩ := cover_right e₂ hπ
+      obtain ⟨k, p, c, hc, hu, -⟩ := cover_right e₂ hπ
       have hs := entry_sign hap e₁ e₂ hc
       rw [hu, cutSign_right hap hπ] at hs
       refine ⟨(blockIdx F k, p), blockRay c, by rw [cutUnion_rayRef_block, hc]; rfl, ?_⟩
@@ -853,7 +869,7 @@ theorem eqvGen_of_varLink {x y : Nat × Nat}
       exact h.symm
     rw [unionVar_block, unionVar_wire, List.getD_eq_getElem?_getD, hq, Option.getD_some]
     have hπ := List.mem_of_getElem? hq
-    obtain ⟨k₀, p₀, c₀, hc₀, hu₀⟩ := cover_left (G := G) e₁ hπ
+    obtain ⟨k₀, p₀, c₀, hc₀, hu₀, -⟩ := cover_left (G := G) e₁ hπ
     rw [holderOf_eq hap e₁ e₂ hc₀ hu₀, hz]
     rcases hu with hu | hu
     · obtain ⟨rfl, rfl⟩ := entry_unique hap e₁ e₂ hc hc₀ (hu.trans hu₀.symm)
@@ -870,7 +886,7 @@ theorem eqvGen_of_varLink {x y : Nat × Nat}
       exact h.symm
     rw [unionVar_block, unionVar_wire, List.getD_eq_getElem?_getD, hq, Option.getD_some]
     have hπ := List.mem_of_getElem? hq
-    obtain ⟨k₀, p₀, c₀, hc₀, hu₀⟩ := cover_left (G := G) e₁ hπ
+    obtain ⟨k₀, p₀, c₀, hc₀, hu₀, -⟩ := cover_left (G := G) e₁ hπ
     rw [holderOf_eq hap e₁ e₂ hc₀ hu₀, hz]
     rcases hu with hu | hu
     · obtain ⟨rfl, rfl⟩ := entry_unique hap e₁ e₂ hc hc₀ (hu.trans hu₀.symm)
@@ -920,7 +936,7 @@ theorem exists_block_reach (o : (cutUnion A w v (blockNet F) (blockNet G)).Occur
         (blockIdx F k) o.val := by
   rcases cutUnion_isSome_cases o.property with ⟨k, hk, he⟩ | ⟨q, π, he, hq⟩
   · exact ⟨k, hk, by rw [he]; exact .refl⟩
-  · obtain ⟨k, p, c, hc, hu⟩ := cover_left (G := G) e₁ (List.mem_of_getElem? hq)
+  · obtain ⟨k, p, c, hc, hu, -⟩ := cover_left (G := G) e₁ (List.mem_of_getElem? hq)
     exact ⟨k, lt_of_entryAt hc, by
       rw [he]; exact .single (linked_end hap e₁ e₂ hc hq (.inl hu))⟩
 
@@ -979,7 +995,8 @@ theorem blockCode_eq_iff_reach {k k' : Nat} (hk : k < (F ++ G).length)
       (cutUnion A w v (blockNet F) (blockNet G)).LinkReach (siteColours (cutSites A w v))
         (blockIdx F k) (blockIdx F k') := by
   rw [blockCode_eq H hk, blockCode_eq H hk']
-  exact ⟨fun h => (classOf_eq_iff H _ _).mp (RayInjectiveCorrectSaturatedDiagram.natCode_injective h),
+  exact ⟨fun h =>
+      (classOf_eq_iff H _ _).mp (RayInjectiveCorrectSaturatedDiagram.natCode_injective h),
     fun h => by rw [(classOf_eq_iff H ⟨blockIdx F k, cutUnion_isSome_block hk⟩
       ⟨blockIdx F k', cutUnion_isSome_block hk'⟩).mpr h]⟩
 
@@ -1290,7 +1307,8 @@ theorem isFusion_decode {M' : Nat}
         show _ = _
         rw [cutUnion_rayRef_block, hpb]
         rfl
-      obtain ⟨p, hp⟩ := frozenContraction_free_ray hMGU H hx (fun h => hn (atEnd_cutWires_iff.mpr h))
+      obtain ⟨p, hp⟩ :=
+        frozenContraction_free_ray hMGU H hx (fun h => hn (atEnd_cutWires_iff.mpr h))
       have hcode : blockCode H k = ((occList (frozenContraction hMGU (cutSites A w v)
           (cutUnion A w v (blockNet F) (blockNet G))) M')[i]).val := by
         rw [← hci]
@@ -1382,7 +1400,8 @@ theorem named_blockNet {Γ : List Formula} {Q : List (Formula × Nat)} (hQ : Q.m
     (hn : (Q.map Prod.snd).Nodup) {bs : List Block}
     (hbs : ∀ b ∈ bs, ∀ c ∈ b, c.2.1.1 < Γ.length) :
     named Q (blockNet bs) = blockNet (bs.map (Block.move (permAddr Q))) := by
-  have hm := ProbeErasedStar.moves_congr (named_moves' hQ hn) (rootPlacement_eq_rootsAt Γ 0).symm rfl
+  have hm :=
+    ProbeErasedStar.moves_congr (named_moves' hQ hn) (rootPlacement_eq_rootsAt Γ 0).symm rfl
   have hlen : Q.length = Γ.length := by rw [← hQ, List.length_map]
   unfold named blockNet
   refine relocate_blocks fun b hb c hc => ?_
@@ -1516,6 +1535,80 @@ theorem GDeriv.net_ax (e : List GEntry) (h : GAxiom e) : (GDeriv.ax e h).net = g
 
 end Namings
 
+/-! ## One wire between two blocks -/
+
+section Atomic
+
+/-- **A block whose entries are at distinct addresses has one entry at the address of one of
+them.** -/
+theorem countP_address_eq_one {l : Block} {u : SequentVertex}
+    (hpw : l.Pairwise fun c c' => c.2.1 ≠ c'.2.1) {c : Bool × SequentVertex × Nat} (hc : c ∈ l)
+    (hcu : c.2.1 = u) : l.countP (fun c => c.2.1 = u) = 1 := by
+  rw [List.countP_eq_length_filter]
+  have hpf := hpw.filter (fun c => decide (c.2.1 = u))
+  have hall : ∀ x ∈ l.filter (fun c => decide (c.2.1 = u)), x.2.1 = u := fun x hx => by
+    simpa using (List.mem_filter.mp hx).2
+  have hcf : c ∈ l.filter (fun c => decide (c.2.1 = u)) :=
+    List.mem_filter.mpr ⟨hc, by simpa using hcu⟩
+  generalize l.filter (fun c => decide (c.2.1 = u)) = m at hpf hall hcf
+  match m, hpf, hall, hcf with
+  | [], _, _, h => cases h
+  | [_], _, _, _ => rfl
+  | x :: y :: _, hp, ha, _ =>
+      exact absurd ((ha x (by simp)).trans (ha y (by simp)).symm)
+        (List.rel_of_pairwise_cons hp (by simp))
+
+/-- **The block of a generalised axiom**: each entry at its root. -/
+def axBlock (e : List GEntry) : Block :=
+  List.ofFn fun p : Fin e.length => ((e.get p).1, ((p.val, []) : SequentVertex), (e.get p).2.2)
+
+theorem GDeriv.blocks_ax (e : List GEntry) (h : GAxiom e) : (GDeriv.ax e h).blocks = [axBlock e] :=
+  rfl
+
+/-- **A literal of a generalised axiom has one leaf, at its root.** -/
+theorem leafRoutes_sequent {e : List GEntry} {k : Nat} (hk : k < (GAxiom.sequent e).length) :
+    (GAxiom.sequent e)[k].leafRoutes = [[]] := by
+  have hk' : k < e.length := by simpa [GAxiom.sequent] using hk
+  simp only [GAxiom.sequent, List.getElem_map]
+  cases e[k].1 <;> rfl
+
+variable {A : Formula} {w v : SequentVertex} {Γ Δ : Placement}
+  (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+  {N₁ : GNet ((A, w) :: Γ)} {N₂ : GNet ((A.dual, v) :: Δ)} {b₁ b₂ : Block}
+  (e₁ : N₁.stars = blockNet [b₁]) (e₂ : N₂.stars = blockNet [b₂])
+
+include hap e₁ e₂ in
+/-- **Two one-block G-nets cut along a literal fuse into one block** (F5): the fusion along the
+cut's one wire is the merge of the two blocks along it, up to presentation. Each block holds its
+end once, by coverage and one ray per leaf, and the other end not at all. -/
+theorem fuseBlocks_atomic (hF : FusionLaws) (hA : A.leafRoutes = [[]]) :
+    BlocksPresEquiv (fuseBlocks (cutWires A w v) ([b₁] ++ [b₂])) [blockMerge w v b₁ b₂] := by
+  have hW : cutWires A w v = [(w, v)] := by
+    unfold cutWires
+    rw [hA]
+    simp
+  have hπ : ([] : List Branch) ∈ A.leafRoutes := by
+    rw [hA]
+    exact List.mem_singleton.mpr rfl
+  obtain ⟨k₁, p₁, c₁, hc₁, hu₁, hk₁⟩ := cover_left (G := [b₂]) e₁ hπ
+  obtain ⟨k₂, p₂, c₂, hc₂, hu₂, hk₂⟩ := cover_right (F := [b₁]) e₂ hπ
+  have hk₂' := lt_of_entryAt hc₂
+  simp only [List.length_cons, List.length_nil, List.length_append] at hk₁ hk₂ hk₂'
+  obtain rfl : k₁ = 0 := by omega
+  obtain rfl : k₂ = 1 := by omega
+  simp only [List.append_nil] at hu₁ hu₂
+  have m₁ : c₁ ∈ ([b₁] ++ [b₂]).getD 0 [] := mem_getD_iff_entryAt.mpr ⟨p₁, hc₁⟩
+  have m₂ : c₂ ∈ ([b₁] ++ [b₂]).getD 1 [] := mem_getD_iff_entryAt.mpr ⟨p₂, hc₂⟩
+  have hat := hF.atomic w v b₁ b₂
+    (countP_address_eq_one (getD_pairwise_address hap e₁ e₂ 0) m₁ hu₁)
+    (fun c hc e => absurd (mem_unique hap e₁ e₂ (k := 1) hc m₁ (e.trans hu₁.symm)).1 (by omega))
+    (countP_address_eq_one (getD_pairwise_address hap e₁ e₂ 1) m₂ hu₂)
+    (fun c hc e => absurd (mem_unique hap e₁ e₂ (k := 0) hc m₂ (e.trans hu₂.symm)).1 (by omega))
+  rw [hW]
+  exact hF.unique _ _ _ _ (isFusion_fuseBlocks hF _ _) hat
+
+end Atomic
+
 end TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution
 
 namespace TranscendentalSyntax.MLL.ProbeMultiplicative
@@ -1568,9 +1661,11 @@ theorem fuseCut_presents_comp (hF : FusionLaws) (d₂ : GDeriv (Ψ₁ ++ A.dual 
 
 /-- **C = E for G-nets at the roots, up to presentation**: the static composite of the blocks of
 their cells presents P8's composite of their stars. -/
-theorem fuseCut_presents_compRep (hF : FusionLaws) (N₂ : GNet (rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
+theorem fuseCut_presents_compRep (hF : FusionLaws)
+    (N₂ : GNet (rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
     (N₁ : GNet (rootPlacement (Δ₁ ++ A :: Δ₂) 0)) :
-    (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ (N₂.cells.map toBlock) (N₁.cells.map toBlock))).PresentationEquivalent
+    (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ (N₂.cells.map toBlock)
+      (N₁.cells.map toBlock))).PresentationEquivalent
       (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ N₂.stars N₁.stars) := by
   obtain ⟨L₁, e₁⟩ := exists_named_gnet hMGU N₁ (map_fst_leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂)
     (leftNames_nodup A Ψ₁ Ψ₂ Δ₁ Δ₂) (rootsAt_leftNames_perm A Ψ₁ Ψ₂ Δ₁ Δ₂)
@@ -1588,7 +1683,8 @@ theorem fuseCut_presents_compRep (hF : FusionLaws) (N₂ : GNet (rootPlacement (
 
 /-- **C = E for G-nets at the roots** (deliverable 3, design §6.1 `fuseCut_plainSite_compRep`, with
 P4's `GNet.fuseBlocks N₂ N₁` written out as the static composite of the blocks of the cells). -/
-theorem fuseCut_plainSite_compRep (hF : FusionLaws) (N₂ : GNet (rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
+theorem fuseCut_plainSite_compRep (hF : FusionLaws)
+    (N₂ : GNet (rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
     (N₁ : GNet (rootPlacement (Δ₁ ++ A :: Δ₂) 0)) :
     PlainSiteEquivalent
       (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ (N₂.cells.map toBlock) (N₁.cells.map toBlock)))
@@ -1620,6 +1716,67 @@ theorem fuseCut_ax_plainSite_compRep (hF : FusionLaws) {e₁ e₂ : List GEntry}
     (GDeriv.cutFree_cast s₂ trivial) ((GDeriv.ax e₁ h₁).cast s₁) (GDeriv.cutFree_cast s₁ trivial)
   rw [GDeriv.blocks_cast, GDeriv.blocks_cast, GDeriv.net_cast, GDeriv.net_cast, GDeriv.net_ax,
     GDeriv.net_ax] at h
+  exact h
+
+
+/-- **Two cut-free derivations of one block each, cut along a literal**: their composite is `~ps`
+one star, the merge of their two blocks along the cut's wire. -/
+theorem fuseCut_single_blocks_plainSite (hF : FusionLaws) (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂))
+    (h₂ : d₂.CutFree) (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) {b₁ b₂ : Block}
+    (hb₁ : d₁.blocks = [b₁]) (hb₂ : d₂.blocks = [b₂]) (hA : A.leafRoutes = [[]]) :
+    PlainSiteEquivalent
+      (blockNet [blockMerge (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂, []) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1, [])
+        (Block.move (permAddr (leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂)) b₁)
+        (Block.move (permAddr (rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂)) b₂)])
+      (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.net d₁.net) := by
+  have e₁ := (leftGNet_stars hMGU Ψ₁ Ψ₂ d₁ h₁).trans
+    (named_net d₁ h₁ (map_fst_leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂) (leftNames_nodup A Ψ₁ Ψ₂ Δ₁ Δ₂))
+  have e₂ := (rightGNet_stars hMGU Δ₁ Δ₂ d₂ h₂).trans
+    (named_net d₂ h₂ (map_fst_rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂) (rightNames_nodup A Ψ₁ Ψ₂ Δ₁ Δ₂))
+  rw [hb₁, List.map_cons, List.map_nil] at e₁
+  rw [hb₂, List.map_cons, List.map_nil] at e₂
+  have hpe := fuseBlocks_atomic (compRep_apart A Ψ₁ Ψ₂ Δ₁ Δ₂) e₁ e₂ hF hA
+  have hfc := fuseCut_blocks_presents_compRep hMGU hF d₂ h₂ d₁ h₁
+  have hfb : fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks =
+      fuseBlocks (cutWires A (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂, []) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1, []))
+        ([Block.move (permAddr (leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂)) b₁] ++
+          [Block.move (permAddr (rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂)) b₂]) := by
+    unfold fuseCut
+    rw [hb₁, hb₂]
+    rfl
+  rw [hfb] at hfc
+  exact PlainSiteEquivalent.of_equivalent
+    (presentationEquivalent_trans (presentationEquivalent_symm (hF.bridge _ _ hpe)) hfc)
+
+/-- **Three stars in a path: two generalised axioms cut against each other execute to one
+star.** Cut the entry `k` of `e₁` against the entry `l` of `e₂`, of dual literals. The execution
+of their two stars along the cut is `~ps` the one star of the merge of their two blocks, named at
+the composite's roots, along the cut's wire (`blockMerge`, F5): its rays are the entries off the
+interface, and the end variable of `e₂` is renamed to the end variable of `e₁`, the other variables
+kept apart. -/
+theorem compRep_ax_plainSite_blockMerge (hF : FusionLaws) {e₁ e₂ : List GEntry} (h₁ : GAxiom e₁)
+    (h₂ : GAxiom e₂) {L₁ L₂ : List Formula} (hL₁ : GAxiom.sequent e₁ = L₁)
+    (hL₂ : GAxiom.sequent e₂ = L₂) {k l : Nat} (hk : k < L₁.length) (hl : l < L₂.length)
+    (hd : L₂[l] = L₁[k].dual) :
+    PlainSiteEquivalent
+      (blockNet [blockMerge (cutIdx (L₁.take k) (L₁.drop (k + 1)) (L₂.take l) (L₂.drop (l + 1)), [])
+        (cutIdx (L₁.take k) (L₁.drop (k + 1)) (L₂.take l) (L₂.drop (l + 1)) + 1, [])
+        (Block.move (permAddr (leftNames L₁[k] (L₂.take l) (L₂.drop (l + 1)) (L₁.take k)
+          (L₁.drop (k + 1)))) (axBlock e₁))
+        (Block.move (permAddr (rightNames L₁[k] (L₂.take l) (L₂.drop (l + 1)) (L₁.take k)
+          (L₁.drop (k + 1)))) (axBlock e₂))])
+      (compRep hMGU L₁[k] (L₂.take l) (L₂.drop (l + 1)) (L₁.take k) (L₁.drop (k + 1))
+        (gStar e₂) (gStar e₁)) := by
+  subst hL₁ hL₂
+  have s₁ := split_at hk
+  have s₂ : GAxiom.sequent e₂ = (GAxiom.sequent e₂).take l ++ (GAxiom.sequent e₁)[k].dual ::
+      (GAxiom.sequent e₂).drop (l + 1) := by
+    rw [← hd]
+    exact split_at hl
+  have h := fuseCut_single_blocks_plainSite hMGU hF ((GDeriv.ax e₂ h₂).cast s₂)
+    (GDeriv.cutFree_cast s₂ trivial) ((GDeriv.ax e₁ h₁).cast s₁) (GDeriv.cutFree_cast s₁ trivial)
+    (by rw [GDeriv.blocks_cast]; rfl) (by rw [GDeriv.blocks_cast]; rfl) (leafRoutes_sequent hk)
+  rw [GDeriv.net_cast, GDeriv.net_cast, GDeriv.net_ax, GDeriv.net_ax] at h
   exact h
 
 end Headline
