@@ -20,6 +20,7 @@ import Probe.PolycategoryAdmissibleTests
 import Probe.PolycategoryCoverageTests
 import Probe.PolycategoryCutClosure
 import Probe.PolycategoryRecognition
+import Probe.PolycategoryRecognitionAt
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -47,7 +48,8 @@ run_cmd do
     `Probe.PolycategoryAtomicTests, `Probe.PolycategoryColourTests,
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
-    `Probe.PolycategoryCutClosure, `Probe.PolycategoryRecognition]
+    `Probe.PolycategoryCutClosure, `Probe.PolycategoryRecognition,
+    `Probe.PolycategoryRecognitionAt]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -382,3 +384,6 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeRecognition.recognise_iff_placed_signTest
 #print axioms TranscendentalSyntax.MLL.ProbeRecognition.recognise_noPlainRays_iff_definable
 #print axioms TranscendentalSyntax.MLL.ProbeRecognition.unshared_mem_not_signTest
+#print axioms TranscendentalSyntax.MLL.ProbeRecognition.recogniseAt_eq_recognise
+#print axioms TranscendentalSyntax.MLL.ProbeRecognition.recogniseAt_iff_definableUpToErased
+#print axioms TranscendentalSyntax.MLL.ProbeRecognition.recogniseAt_iff_placed_signTest
