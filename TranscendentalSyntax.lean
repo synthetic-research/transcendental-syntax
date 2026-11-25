@@ -167,6 +167,7 @@ import TranscendentalSyntax.UniqueMatchingBridge
 import TranscendentalSyntax.SplittingTensor
 import TranscendentalSyntax.DerivationConnectedness
 import TranscendentalSyntax.PartitionOrthogonality
+import TranscendentalSyntax.PartitionTreeCount
 import TranscendentalSyntax.DerivationPartitions
 import TranscendentalSyntax.StructureRepresentation
 import TranscendentalSyntax.NamedSwitchingGraphs
