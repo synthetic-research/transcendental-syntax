@@ -152,6 +152,10 @@ TranscendentalSyntax.LocallyColouredGraphTrees	S
 TranscendentalSyntax.PartitionTreeGraph	P	root
 TranscendentalSyntax.CellNets	P	root
 TranscendentalSyntax.CellNetDesequentialisation	P	root
+TranscendentalSyntax.CellDerivationPermutation	S
+TranscendentalSyntax.CellNetColouring	S
+TranscendentalSyntax.CellNetSplitting	S
+TranscendentalSyntax.CellSequentialisation	P	root
 TranscendentalSyntax.CorrectionGraphs	P	root
 TranscendentalSyntax.CorrectionGraphsCuts	P	root
 TranscendentalSyntax.ProofStructureTestUnionCuts	P	root
