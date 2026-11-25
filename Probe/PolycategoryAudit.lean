@@ -40,6 +40,7 @@ import Probe.PolycategorySwitching
 import Probe.PolycategorySwitchingPartition
 import Probe.PolycategoryCells
 import Probe.PolycategoryCellNet
+import Probe.PolycategorySequentialisation
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -601,3 +602,9 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.restPartition_iff_comps
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.switchingPartition_iff_comps
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.sequentSwitchingPartition_iff
+-- WP3: correctness of the cell net of a G-net, and A2-onto from layer 2 (sections 4.6 and 4.7)
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.kernelGraph_eq_incidence
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.incidence_isTree
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.toCNet_correct
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.zip_rootAddrs_apart
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.exists_gderiv_of
