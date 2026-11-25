@@ -34,6 +34,7 @@ import Probe.PolycategoryErasedStar
 import Probe.PolycategoryRepresentation
 import Probe.PolycategoryGNetStar
 import Probe.PolycategoryGNetFusion
+import Probe.PolycategoryNetInterp
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -67,7 +68,7 @@ run_cmd do
     `Probe.PolycategoryFusedBlocks, `Probe.PolycategoryInterpStars,
     `Probe.PolycategoryTensorRule, `Probe.PolycategoryVarClasses,
     `Probe.PolycategoryErasedStar, `Probe.PolycategoryRepresentation,
-    `Probe.PolycategoryGNetStar, `Probe.PolycategoryGNetFusion]
+    `Probe.PolycategoryGNetStar, `Probe.PolycategoryGNetFusion, `Probe.PolycategoryNetInterp]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -544,3 +545,8 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeGNetFusion.gnet_frozen_siteVar
 #print axioms TranscendentalSyntax.MLL.ProbeGNetFusion.erasePlain_eq_of_noPlain
 #print axioms TranscendentalSyntax.MLL.ProbeGNetFusion.gnetComp_fusedBlocks
+-- Track D: the interpretation of a cut-free G-derivation is its net
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.blocks_lt
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.axStars_equiv_net
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.interp_eq_net
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.gnet_stars
