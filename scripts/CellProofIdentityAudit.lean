@@ -102,3 +102,8 @@ open TranscendentalSyntax TranscendentalSyntax.MLL.CellNets
 #print axioms CDeriv.erase_eq_iff_xequiv
 -- §4.3, WP-P: the assembly
 #print axioms proofIdentity_of
+-- The theorem: Fact C, Theorem K, and proof identity
+#print axioms Coxeter.presentation
+#print axioms commutationLayer
+#print axioms proofIdentity
+#print axioms CDeriv.cellsAt_perm_iff

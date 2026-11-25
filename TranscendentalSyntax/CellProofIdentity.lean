@@ -1,4 +1,7 @@
 import TranscendentalSyntax.ODerivations
+import TranscendentalSyntax.CoxeterPresentation
+import TranscendentalSyntax.CellDerivationExchange
+import TranscendentalSyntax.CellDerivationCommutation
 
 /-!
 # Cell derivations: proof identity
@@ -7,7 +10,9 @@ Two derivations placed at an apart placement have the same cells, up to order, e
 exchange moves and the MLL commutations relate them (`ProofIdentity`). This is A2's kernel for
 cell derivations (#58, C3), for any cell signature. `proofIdentity_of` assembles it from its two
 layers, given as propositions: Theorem X (`ExchangeLayer`, the exchange moves and erasure) and
-Theorem K (`CommutationLayer`, the commutations and the cells of o-derivations).
+Theorem K (`CommutationLayer`, the commutations and the cells of o-derivations). `proofIdentity`
+instantiates them, with Fact C (`Coxeter.presentation`), and `CDeriv.cellsAt_perm_iff` states the
+result for one placement.
 
 - **Same proof, same cells** (⟸). The exchange moves keep the erasure, a commutation keeps the
   cells of the erasure up to order (`ODeriv.StepIn.cells_perm`), and an erasure has the
@@ -75,5 +80,16 @@ theorem proofIdentity_of (hX : ExchangeLayer) (hK : CommutationLayer) : ProofIde
         exact hs.cells_perm
     | symm _ ih => exact ih.symm
     | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
+/-- **Proof identity for cell derivations**: Theorem X, with Fact C, and Theorem K. -/
+theorem proofIdentity : ProofIdentity :=
+  proofIdentity_of (exchangeLayer Coxeter.presentation) commutationLayer
+
+/-- **Same cells, same proof**: two derivations placed at an apart placement have the same cells,
+up to order, exactly when the exchange moves and the MLL commutations relate them. -/
+theorem CDeriv.cellsAt_perm_iff {Γ : List Formula} {ws : List Addr} (hl : ws.length = Γ.length)
+    (hA : Plc.Apart (Γ.zip ws)) (d d' : CDeriv S Γ) :
+    (d.cellsAt ws).Perm (d'.cellsAt ws) ↔ CDeriv.Equiv ws d d' :=
+  proofIdentity S Γ ws hl hA d d'
 
 end TranscendentalSyntax.MLL.CellNets
