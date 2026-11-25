@@ -36,7 +36,16 @@ so every incidence multigraph is a tree (`GNet.incidence_isTree`): acyclic and c
 **With layer 2's theorem** (`GNet.exists_gderiv`): the same, with `CellNets.sequentialises`
 applied to `LocalYeo.principle` for `hS`.
 
-Scope: G-nets on the root placement of a non-empty `Γ`; `hMGU` only through `GDeriv.gnet`.
+**For any G-shaped constellation** (B2 of the static-correctness design,
+`lit/static-correctness-design.md` §4.3). Neither step uses (e) itself: §4.6 uses the conditions
+of `GShape` and the trees against the switchings at one bound of the keys
+(`GShape.incidence_isTree`, `GShape.toCNet_correct`), and §4.7 uses the correctness and the
+connectedness of the cell net (`GShape.exists_gderiv_net_of`, `GShape.exists_gderiv_net`). The
+`GNet` forms, with their statements unchanged, are the instances at `GNet.toGShape`, with Lemma Sw
+(`GNet.tree_of_switching`) for the trees.
+
+Scope: G-nets and G-shaped constellations on the root placement of a non-empty `Γ`; `hMGU` only
+through `GDeriv.gnet`.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeMultiplicative
@@ -91,17 +100,22 @@ theorem kernelGraph_eq_incidence {cells : List (CellNets.PCell S)}
   refine List.map_congr_left fun a ha => ?_
   simp only [Function.comp_apply, siteCell_of_mem hnd hc ha, hf]
 
-variable {Θ : Placement} {Γ : List Formula}
+variable {Θ : Placement} {Γ : List Formula} {Ψ : RawConstellation signature}
+
+/-- **The leaf sites of a G-shaped constellation's cells are leaves of the placement.** -/
+theorem GShape.placedSites_of_mem_cellSites (hG : GShape (rootPlacement Γ 0) Ψ) {ℓ : StableSite}
+    (h : ℓ ∈ cellSites hG.toCNet.cells) : placedSites (rootPlacement Γ 0) ℓ := by
+  obtain ⟨c, hc, a, ha, rfl⟩ := mem_cellSites_iff.mp h
+  obtain ⟨o, -, rfl⟩ := List.mem_map.mp hc
+  obtain ⟨p, t, hx⟩ := (hG.holdsSite_iff (rootPlacement_apart Γ 0) o _).mpr ⟨a, ha, rfl⟩
+  obtain ⟨ℓ, w, hℓ, -, e⟩ := hG.side.isSiteRay hx
+  obtain ⟨-, rfl, -⟩ := siteRay_inj e
+  exact hℓ
 
 /-- **The leaf sites of a G-net's cells are leaves of the placement.** -/
 theorem GNet.placedSites_of_mem_cellSites (N : GNet (rootPlacement Γ 0)) {ℓ : StableSite}
-    (h : ℓ ∈ cellSites N.toCNet.cells) : placedSites (rootPlacement Γ 0) ℓ := by
-  obtain ⟨c, hc, a, ha, rfl⟩ := mem_cellSites_iff.mp h
-  obtain ⟨o, -, rfl⟩ := List.mem_map.mp hc
-  obtain ⟨p, t, hx⟩ := (N.holdsSite_iff (rootPlacement_apart Γ 0) o _).mpr ⟨a, ha, rfl⟩
-  obtain ⟨ℓ, w, hℓ, -, e⟩ := N.side.side.isSiteRay hx
-  obtain ⟨-, rfl, -⟩ := siteRay_inj e
-  exact hℓ
+    (h : ℓ ∈ cellSites N.toCNet.cells) : placedSites (rootPlacement Γ 0) ℓ :=
+  N.toGShape.placedSites_of_mem_cellSites h
 
 /-- **The component of a site is layer 2's `compOf` at its address.** -/
 theorem compOfSite_address (σ : CellNets.Switching) (Γ : List Formula) (a : CellNets.Addr) :
@@ -110,20 +124,41 @@ theorem compOfSite_address (σ : CellNets.Switching) (Γ : List Formula) (a : Ce
   show CellNets.Plc.compOf _ σ (vertexToAddr a.toVertex) = _
   rw [vertexToAddr_toVertex]
 
+/-- **Every incidence multigraph of a G-shaped constellation's cell net is a tree**, when the star
+partition is a tree with every switching partition at one bound `K` of the keys: at the library's
+switching partition of the switching, read through WP4's bridge with the namings of §4.5. -/
+theorem GShape.incidence_isTree (hG : GShape (rootPlacement Γ 0) Ψ) {K : Nat}
+    (hK : ∀ ℓ, placedSites (rootPlacement Γ 0) ℓ → ℓ.key < K)
+    (hT : ∀ S, PlacedSwitchPart (rootPlacement Γ 0) S →
+      SitePartition.Tree K S (starPartition Ψ (placedSign (rootPlacement Γ 0))))
+    (σ : CellNets.Switching) :
+    (CellNets.incidence (Γ.zip (CellNets.rootAddrs 0 Γ.length)) hG.toCNet.cells σ).IsTree := by
+  have hnd := hG.toCNet_addrs_nodup
+  have hT' := hT _ (placedSwitchPart_sequentSwitchingPartition σ.toLibrary Γ 0)
+  rw [← kernelGraph_eq_incidence hnd σ (compOfSite_address σ Γ)]
+  refine SitePartition.Tree.isTree_kernelGraph (cellSites_nodup hnd)
+    (fun ℓ h => hK ℓ (hG.placedSites_of_mem_cellSites h)) (fun x y => ?_)
+    (hG.starPartition_iff) hT'
+  rw [sequentSwitchingPartition_iff, CNet.mem_cellSites_iff hG.toCNet,
+    CNet.mem_cellSites_iff hG.toCNet]
+  rfl
+
 /-- **Every incidence multigraph of a G-net's cell net is a tree.** By Track D's
 `GNet.tree_of_switching` at the library's switching partition of the switching, read through
 WP4's bridge with the namings of §4.5. -/
 theorem GNet.incidence_isTree (N : GNet (rootPlacement Γ 0)) (σ : CellNets.Switching) :
     (CellNets.incidence (Γ.zip (CellNets.rootAddrs 0 Γ.length)) N.toCNet.cells σ).IsTree := by
-  have hnd := N.toCNet_addrs_nodup
   obtain ⟨K, hK⟩ := SitePartition.placed_keys_bounded (rootPlacement Γ 0)
-  have hT := N.tree_of_switching hK (placedSwitchPart_sequentSwitchingPartition σ.toLibrary Γ 0)
-  rw [← kernelGraph_eq_incidence hnd σ (compOfSite_address σ Γ)]
-  refine SitePartition.Tree.isTree_kernelGraph (cellSites_nodup hnd)
-    (fun ℓ h => hK ℓ (N.placedSites_of_mem_cellSites h)) (fun x y => ?_)
-    (N.starPartition_iff) hT
-  rw [sequentSwitchingPartition_iff, CNet.mem_cellSites_iff N.toCNet, CNet.mem_cellSites_iff N.toCNet]
-  rfl
+  exact N.toGShape.incidence_isTree hK (fun _ hS => N.tree_of_switching hK hS) σ
+
+/-- **A G-shaped constellation's cell net is correct and connected** (§4.6), when the star
+partition is a tree with every switching partition at one bound of the keys. -/
+theorem GShape.toCNet_correct (hG : GShape (rootPlacement Γ 0) Ψ) {K : Nat}
+    (hK : ∀ ℓ, placedSites (rootPlacement Γ 0) ℓ → ℓ.key < K)
+    (hT : ∀ S, PlacedSwitchPart (rootPlacement Γ 0) S →
+      SitePartition.Tree K S (starPartition Ψ (placedSign (rootPlacement Γ 0)))) :
+    hG.toCNet.Correct ∧ hG.toCNet.Connected :=
+  ⟨fun σ => (hG.incidence_isTree hK hT σ).2.1, fun σ => (hG.incidence_isTree hK hT σ).2.2⟩
 
 /-- **A G-net's cell net is correct and connected** (§4.6). -/
 theorem GNet.toCNet_correct (N : GNet (rootPlacement Γ 0)) :
@@ -150,22 +185,36 @@ theorem zip_rootAddrs_apart : ∀ (Γ : List Formula) (k : Nat),
           simp only at this
           omega
 
+/-- **A G-shaped constellation whose cell net is correct and connected is, up to presentation,
+the net of a cut-free G-derivation**, with sequentialisation as an argument. Static: no `hMGU`. -/
+theorem GShape.exists_gderiv_net_of (hS : CellNets.Sequentialises) {Γ : List Formula}
+    (hΓ : Γ ≠ []) {Ψ : RawConstellation signature} (hG : GShape (rootPlacement Γ 0) Ψ)
+    (hC : hG.toCNet.Correct) (hK : hG.toCNet.Connected) :
+    ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent Ψ := by
+  obtain ⟨d₀, hperm⟩ := hS GSig Γ (CellNets.rootAddrs 0 Γ.length)
+    (by simp [CellNets.rootAddrs]) (zip_rootAddrs_apart Γ 0) hΓ hG.toCNet hC hK
+  refine ⟨d₀.toGDeriv, d₀.toGDeriv_cutFree, ?_⟩
+  obtain ⟨e₁⟩ := RawConstellation.ofList_perm (hperm.map fun c => netBlockStar (toBlock c))
+  obtain ⟨e₂⟩ := hG.toCNet_stars
+  refine ⟨?_⟩
+  unfold GDeriv.net
+  rw [blocks_toGDeriv, List.map_map]
+  exact e₁.trans e₂.symm
+
+/-- **The same, with layer 2's sequentialisation** from layer 1's principle. -/
+theorem GShape.exists_gderiv_net {Γ : List Formula} (hΓ : Γ ≠ []) {Ψ : RawConstellation signature}
+    (hG : GShape (rootPlacement Γ 0) Ψ) (hC : hG.toCNet.Correct) (hK : hG.toCNet.Connected) :
+    ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent Ψ :=
+  hG.exists_gderiv_net_of (CellNets.sequentialises LocalYeo.principle) hΓ hC hK
+
 /-- **Every correct G-net is, up to presentation, the net of a cut-free G-derivation**, with
 sequentialisation as an argument. This is static: it needs no `hMGU`, since nothing executes. The
 derivation's net (`GDeriv.net`, its blocks as stars) is a presentation of the G-net's stars. -/
 theorem GNet.exists_gderiv_net_of (hS : CellNets.Sequentialises) {Γ : List Formula}
     (hΓ : Γ ≠ []) (N : GNet (rootPlacement Γ 0)) :
-    ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent N.stars := by
-  obtain ⟨hC, hK⟩ := N.toCNet_correct
-  obtain ⟨d₀, hperm⟩ := hS GSig Γ (CellNets.rootAddrs 0 Γ.length)
-    (by simp [CellNets.rootAddrs]) (zip_rootAddrs_apart Γ 0) hΓ N.toCNet hC hK
-  refine ⟨d₀.toGDeriv, d₀.toGDeriv_cutFree, ?_⟩
-  obtain ⟨e₁⟩ := RawConstellation.ofList_perm (hperm.map fun c => netBlockStar (toBlock c))
-  obtain ⟨e₂⟩ := N.toCNet_stars
-  refine ⟨?_⟩
-  unfold GDeriv.net
-  rw [blocks_toGDeriv, List.map_map]
-  exact e₁.trans e₂.symm
+    ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent N.stars :=
+  let ⟨hC, hK⟩ := N.toCNet_correct
+  N.toGShape.exists_gderiv_net_of hS hΓ hC hK
 
 /-- **Every correct G-net is, up to presentation, the net of a cut-free G-derivation**, with no
 hypothesis: §4.7 with layer 2's sequentialisation from layer 1's principle, and no `hMGU`. -/
