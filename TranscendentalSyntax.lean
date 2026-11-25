@@ -122,6 +122,8 @@ import TranscendentalSyntax.PartitionTreeGraph
 import TranscendentalSyntax.CellNets
 import TranscendentalSyntax.CellNetDesequentialisation
 import TranscendentalSyntax.CellSequentialisation
+import TranscendentalSyntax.CellNetPartitions
+import TranscendentalSyntax.CellNetWitnesses
 import TranscendentalSyntax.CorrectionGraphs
 import TranscendentalSyntax.CorrectionGraphsCuts
 import TranscendentalSyntax.ProofStructureTestUnionCuts
