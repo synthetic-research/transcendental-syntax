@@ -3,9 +3,10 @@ import TranscendentalSyntax.CoxeterWords
 /-!
 # The Coxeter presentation of the symmetric group, on positive words
 
-Fact C of the proof identity for cell derivations (#58, C3), and the word lemmas that its exchange
-layer uses. The module imports only `CoxeterWords`.
+Fact C of the proof identity for cell derivations (#58, C3), as `presentation`, and the word lemmas
+that its exchange layer uses. The module imports only `CoxeterWords`.
 
+**The word lemmas.**
 - **The action of a word** (`swapWord_append`, `length_swapWord`, `perm_swapWord`). Words act by
   concatenation in functional order, keep the length, and permute the list.
 - **Shifts** (`swapWord_cons_shift`, `swapWord_append_shift`, `swapWord_append_of_letters`). A word
@@ -18,9 +19,28 @@ layer uses. The module imports only `CoxeterWords`.
   `swapWord_range_of_nodup`). Two words with the same action on `0, …, n − 1` act equally on every
   list of length `n`; on a Nodup list the converse holds.
 
-**Sources and labels.** Fact C is the Coxeter presentation of the symmetric group (E. H. Moore,
-Proc. London Math. Soc. (1) 28 (1896/97), 357–366, Theorem A), read for positive words [cited].
-The word lemmas are bubble sort, by induction on `List.Perm` [Lean].
+**Fact C** (`presentation`), by the coset argument on positive words, by induction on `n`.
+- **The moves** (`Equiv.append_left`, `Equiv.append_right`, `Equiv.mono`, `Equiv.swapWord_eq`).
+  The equivalence inside `n` is a congruence, grows with `n`, and keeps the action on every list
+  of length at least `n`: the easy half of Fact C.
+- **Normal forms** (`exists_normal`). Inside `m + 1`, every word is equivalent to a normal form
+  `[j, j + 1, …, m − 1] ++ h`, with `j ≤ m` and `h` acting inside `m`. Letters are added on the
+  left, in the four cases of the coset argument (`normal_cons`): far moves; the cycle grows; an
+  involution; far moves, a braid move and far moves.
+- **Trivial action** (`normal_trivial`, `equiv_nil_of_trivial`). The cycle takes the entry at
+  position `m` to position `j`, and `h` fixes position `m`. So a normal form with trivial action
+  has `j = m`, and its `h` acts trivially inside `m`. By induction on the length, a word with
+  trivial action is equivalent to the empty word.
+- **Two words** (`presentation`). `V ++ rev V'` acts trivially, and `V ≈ V ++ rev V' ++ V' ≈ V'`.
+
+Every move of the proof is a move inside `n`: the equivalence inside `m` is lifted by `Equiv.mono`.
+
+**Sources and labels.** Fact C is the Coxeter presentation of the symmetric group: E. H. Moore,
+*Concerning the abstract groups of order k! and ½k! holohedrically isomorphic with the symmetric
+and the alternating substitution-groups on k letters*, Proc. London Math. Soc. (1) 28 (1896/97),
+357–366, Theorem A, read for positive words [cited]. The proof is the classical coset argument for
+the order bound `n!`, read on positive words and mirrored, so that letters are added on the left
+[Lean]. The word lemmas are bubble sort, by induction on `List.Perm` [Lean].
 -/
 
 namespace TranscendentalSyntax.Coxeter
@@ -238,5 +258,318 @@ theorem swapWord_eq_iff_of_nodup {α : Type} {V V' : Word} {l : List α} (hl : l
 theorem swapWord_range_of_nodup {α : Type} {V : Word} {l : List α} (hl : l.Nodup)
     (h : swapWord V l = l) : swapWord V (List.range l.length) = List.range l.length :=
   (swapWord_eq_iff_of_nodup (V' := []) hl).1 h
+
+/-- A word followed by its reverse acts as the identity. -/
+theorem swapWord_append_reverse {α : Type} : ∀ (V : Word) (l : List α),
+    swapWord (V ++ V.reverse) l = l
+  | [], _ => rfl
+  | a :: V, l => by
+      rw [List.reverse_cons, List.cons_append, swapWord_cons, ← List.append_assoc, swapWord_append,
+        swapWord_append_reverse V, swapWord_cons, swapWord_nil, swapAt_swapAt]
+
+/-! ## The moves and the equivalence inside `n` -/
+
+/-- `V ≈[n] V'`: the Coxeter equivalence inside `n`, in `calc` chains. -/
+local notation:50 V " ≈[" n "] " V' => Equiv n V V'
+
+namespace Move
+
+/-- A move inside `n` is a move inside every larger length. -/
+theorem mono {n n' : Nat} {V V' : Word} (h : Move n V V') (hn : n ≤ n') : Move n' V V' := by
+  cases h with
+  | invol u v i hi => exact .invol u v i (by omega)
+  | braid u v i hi => exact .braid u v i (by omega)
+  | far u v i j hij => exact .far u v i j hij
+
+/-- A move in a factor, with a prefix. -/
+theorem append_left {n : Nat} {V V' : Word} (p : Word) (h : Move n V V') :
+    Move n (p ++ V) (p ++ V') := by
+  cases h with
+  | invol u v i hi => simpa only [List.append_assoc] using Move.invol (n := n) (p ++ u) v i hi
+  | braid u v i hi => simpa only [List.append_assoc] using Move.braid (n := n) (p ++ u) v i hi
+  | far u v i j hij => simpa only [List.append_assoc] using Move.far (n := n) (p ++ u) v i j hij
+
+/-- A move in a factor, with a suffix. -/
+theorem append_right {n : Nat} {V V' : Word} (s : Word) (h : Move n V V') :
+    Move n (V ++ s) (V' ++ s) := by
+  cases h with
+  | invol u v i hi =>
+      simpa only [List.append_assoc, List.cons_append] using Move.invol (n := n) u (v ++ s) i hi
+  | braid u v i hi =>
+      simpa only [List.append_assoc, List.cons_append] using Move.braid (n := n) u (v ++ s) i hi
+  | far u v i j hij =>
+      simpa only [List.append_assoc, List.cons_append] using Move.far (n := n) u (v ++ s) i j hij
+
+/-- **A move keeps the action** on every list of length at least `n`. -/
+theorem swapWord_eq {α : Type} {n : Nat} {V V' : Word} (h : Move n V V') {l : List α}
+    (hl : n ≤ l.length) : swapWord V l = swapWord V' l := by
+  cases h with
+  | invol u v i _ =>
+      rw [swapWord_append, swapWord_append, swapWord_cons, swapWord_cons, swapAt_swapAt]
+  | braid u v i hi =>
+      rw [swapWord_append, swapWord_append, swapWord_cons, swapWord_cons, swapWord_cons,
+        swapWord_cons, swapWord_cons, swapWord_cons,
+        swapAt_braid i _ (by rw [length_swapWord]; omega)]
+  | far u v i j hij =>
+      rw [swapWord_append, swapWord_append, swapWord_cons, swapWord_cons, swapWord_cons,
+        swapWord_cons, swapAt_far hij]
+
+end Move
+
+namespace Equiv
+
+/-- Chains of equivalences, for `calc`. -/
+instance (n : Nat) : Trans (Equiv n) (Equiv n) (Equiv n) := ⟨Equiv.trans⟩
+
+/-- Equal words are equivalent. -/
+theorem of_eq {n : Nat} {V V' : Word} (h : V = V') : Equiv n V V' := h ▸ .refl V
+
+/-- Words equivalent inside `n` are equivalent inside every larger length. -/
+theorem mono {n n' : Nat} {V V' : Word} (h : Equiv n V V') (hn : n ≤ n') : Equiv n' V V' := by
+  induction h with
+  | refl V => exact .refl V
+  | symm _ ih => exact .symm ih
+  | trans _ _ ih₁ ih₂ => exact .trans ih₁ ih₂
+  | move h => exact .move (h.mono hn)
+
+/-- The equivalence is a congruence: a prefix. -/
+theorem append_left {n : Nat} {V V' : Word} (p : Word) (h : Equiv n V V') :
+    Equiv n (p ++ V) (p ++ V') := by
+  induction h with
+  | refl V => exact .refl _
+  | symm _ ih => exact .symm ih
+  | trans _ _ ih₁ ih₂ => exact .trans ih₁ ih₂
+  | move h => exact .move (h.append_left p)
+
+/-- The equivalence is a congruence: a suffix. -/
+theorem append_right {n : Nat} {V V' : Word} (s : Word) (h : Equiv n V V') :
+    Equiv n (V ++ s) (V' ++ s) := by
+  induction h with
+  | refl V => exact .refl _
+  | symm _ ih => exact .symm ih
+  | trans _ _ ih₁ ih₂ => exact .trans ih₁ ih₂
+  | move h => exact .move (h.append_right s)
+
+/-- The equivalence is a congruence: a first letter. -/
+theorem cons {n : Nat} {V V' : Word} (a : Nat) (h : Equiv n V V') : Equiv n (a :: V) (a :: V') :=
+  h.append_left [a]
+
+/-- **Soundness** (the easy half of Fact C): equivalent words act equally on every list of length
+at least `n`. -/
+theorem swapWord_eq {α : Type} {n : Nat} {V V' : Word} (h : Equiv n V V') {l : List α}
+    (hl : n ≤ l.length) : swapWord V l = swapWord V' l := by
+  induction h with
+  | refl V => rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  | move h => exact h.swapWord_eq hl
+
+/-- A letter far from every letter of `U` moves past `U`. -/
+theorem far_past {n : Nat} (i : Nat) : ∀ {U : Word}, (∀ b ∈ U, i + 1 < b ∨ b + 1 < i) →
+    Equiv n (i :: U) (U ++ [i])
+  | [], _ => .refl _
+  | b :: U, h => by
+      have step : Equiv n (i :: b :: U) (b :: i :: U) := by
+        rcases h b List.mem_cons_self with hb | hb
+        · exact .move (Move.far [] U i b hb)
+        · exact .symm (.move (Move.far [] U b i hb))
+      exact step.trans ((far_past i (fun c hc => h c (List.mem_cons_of_mem b hc))).cons b)
+
+end Equiv
+
+/-- `rev V ++ V` is equivalent to the empty word. -/
+theorem reverse_append_equiv_nil {n : Nat} : ∀ {V : Word}, Letters n V →
+    Equiv n (V.reverse ++ V) []
+  | [], _ => .refl _
+  | a :: V, h => by
+      have ih := reverse_append_equiv_nil (fun b hb => h b (List.mem_cons_of_mem a hb))
+      rw [List.reverse_cons, List.append_assoc, List.singleton_append]
+      exact (Equiv.move (Move.invol V.reverse V a (h a List.mem_cons_self))).trans ih
+
+/-! ## The cycles `[j, j + 1, …, m − 1]` -/
+
+/-- Shifted ranges. -/
+private theorem map_add_right_range' (a : Nat) : ∀ (s k : Nat),
+    (List.range' s k).map (· + a) = List.range' (s + a) k
+  | _, 0 => rfl
+  | s, k + 1 => by
+      rw [List.range'_succ, List.map_cons, map_add_right_range' a (s + 1) k, List.range'_succ,
+        Nat.add_right_comm]
+
+/-- The cycle `[0, 1, …, |r| − 1]` takes the last entry to the front. -/
+theorem swapWord_range'_zero {α : Type} (x : α) : ∀ r : List α,
+    swapWord (List.range' 0 r.length) (r ++ [x]) = x :: r
+  | [] => rfl
+  | z :: r => by
+      rw [List.length_cons, List.range'_succ, Nat.zero_add, ← Nat.zero_add 1,
+        ← map_add_right_range', swapWord_cons, List.cons_append, swapWord_cons_shift,
+        swapWord_range'_zero x r]
+      rfl
+
+/-- **The cycle `[j, j + 1, …, j + |r| − 1]` takes the entry at `j + |r|` to position `j`.** -/
+theorem swapWord_range'_append {α : Type} {j k : Nat} (q r : List α) (x : α) (hq : q.length = j)
+    (hr : r.length = k) : swapWord (List.range' j k) (q ++ r ++ [x]) = q ++ x :: r := by
+  subst hq hr
+  rw [← Nat.zero_add q.length, ← map_add_right_range', List.append_assoc, swapWord_append_shift,
+    swapWord_range'_zero]
+
+/-! ## Normal forms: the coset decomposition, read on the left -/
+
+/-- **One letter on the left of a normal form** (§2.2's cases (i)–(iv), mirrored). For `j ≤ m`
+and `h` with letters below `m − 1`, `i :: [j, …, m − 1] ++ h` is equivalent inside `m + 1` to a
+normal form `[j', …, m − 1] ++ h'` of the same kind. -/
+theorem normal_cons {m i j : Nat} {h : Word} (hi : i < m) (hj : j ≤ m) (hh : Letters m h) :
+    ∃ j' h', j' ≤ m ∧ Letters m h' ∧
+      Equiv (m + 1) (i :: (List.range' j (m - j) ++ h)) (List.range' j' (m - j') ++ h') := by
+  rcases Nat.lt_trichotomy (i + 1) j with hij | hij | hij
+  · -- (i) `i` commutes with every letter of the cycle.
+    refine ⟨j, i :: h, hj, ?_, ?_⟩
+    · intro a ha
+      rcases List.mem_cons.1 ha with rfl | ha
+      · omega
+      · exact hh a ha
+    · have := (Equiv.far_past (n := m + 1) i (U := List.range' j (m - j)) (fun b hb => by
+        rw [List.mem_range'_1] at hb
+        omega)).append_right h
+      simpa only [List.append_assoc, List.cons_append, List.singleton_append, List.nil_append]
+        using this
+  · -- (ii) `i` extends the cycle.
+    subst hij
+    refine ⟨i, h, by omega, hh, .of_eq ?_⟩
+    rw [show m - i = m - (i + 1) + 1 by omega, List.range'_succ]
+    rfl
+  · by_cases hji : j < i
+    · -- (iv) `i` lies inside the cycle: far moves, a braid move, far moves.
+      obtain ⟨i₀, rfl⟩ : ∃ i₀, i = i₀ + 1 := ⟨i - 1, by omega⟩
+      refine ⟨j, i₀ :: h, hj, ?_, ?_⟩
+      · intro a ha
+        rcases List.mem_cons.1 ha with rfl | ha
+        · omega
+        · exact hh a ha
+      · have hsplit : List.range' j (m - j) =
+            List.range' j (i₀ - j) ++ i₀ :: (i₀ + 1) :: List.range' (i₀ + 2) (m - (i₀ + 2)) := by
+          rw [show m - j = (i₀ - j) + (m - (i₀ + 2) + 1 + 1) by omega, ← List.range'_append_1,
+            show j + (i₀ - j) = i₀ by omega, List.range'_succ, List.range'_succ]
+        have hU : ∀ b ∈ List.range' j (i₀ - j), i₀ + 1 + 1 < b ∨ b + 1 < i₀ + 1 := fun b hb => by
+          rw [List.mem_range'_1] at hb
+          omega
+        have hV : ∀ b ∈ List.range' (i₀ + 2) (m - (i₀ + 2)), i₀ + 1 < b ∨ b + 1 < i₀ :=
+          fun b hb => by
+            rw [List.mem_range'_1] at hb
+            omega
+        rw [hsplit]
+        generalize List.range' j (i₀ - j) = U at hU ⊢
+        generalize List.range' (i₀ + 2) (m - (i₀ + 2)) = V at hV ⊢
+        calc (i₀ + 1) :: (U ++ i₀ :: (i₀ + 1) :: V ++ h)
+            = ((i₀ + 1) :: U) ++ (i₀ :: (i₀ + 1) :: V ++ h) := by simp
+          _ ≈[m + 1] (U ++ [i₀ + 1]) ++ (i₀ :: (i₀ + 1) :: V ++ h) :=
+            (Equiv.far_past (i₀ + 1) hU).append_right _
+          _ = U ++ (i₀ + 1) :: i₀ :: (i₀ + 1) :: (V ++ h) := by simp
+          _ ≈[m + 1] U ++ i₀ :: (i₀ + 1) :: i₀ :: (V ++ h) :=
+            .symm (.move (Move.braid U (V ++ h) i₀ (by omega)))
+          _ = (U ++ [i₀, i₀ + 1]) ++ (i₀ :: V) ++ h := by simp
+          _ ≈[m + 1] (U ++ [i₀, i₀ + 1]) ++ (V ++ [i₀]) ++ h :=
+            ((Equiv.far_past i₀ hV).append_left _).append_right _
+          _ = U ++ i₀ :: (i₀ + 1) :: V ++ i₀ :: h := by simp
+    · -- (iii) `i` is the cycle's first letter, and cancels.
+      have hji' : j = i := by omega
+      subst hji'
+      refine ⟨j + 1, h, by omega, hh, ?_⟩
+      rw [show m - j = m - (j + 1) + 1 by omega, List.range'_succ]
+      exact .move (Move.invol [] _ j (by omega))
+
+/-- **Every word is equivalent to a normal form** `[j, …, m − 1] ++ h`, with `h` acting inside `m`:
+the coset decomposition of §2.2, mirrored. -/
+theorem exists_normal (m : Nat) : ∀ W : Word, Letters (m + 1) W →
+    ∃ j h, j ≤ m ∧ Letters m h ∧ Equiv (m + 1) W (List.range' j (m - j) ++ h)
+  | [], _ => ⟨m, [], Nat.le_refl m, letters_nil m, by
+      rw [Nat.sub_self, List.range'_zero, List.append_nil]
+      exact .refl _⟩
+  | i :: W, hW => by
+      obtain ⟨j, h, hj, hh, e⟩ :=
+        exists_normal m W (fun a ha => hW a (List.mem_cons_of_mem i ha))
+      have hi : i < m := by
+        have := hW i List.mem_cons_self
+        omega
+      obtain ⟨j', h', hj', hh', e'⟩ := normal_cons hi hj hh
+      exact ⟨j', h', hj', hh', (e.cons i).trans e'⟩
+
+/-- A normal form acts by taking the last entry to position `j`, behind the action of `h`. -/
+theorem swapWord_normal {α : Type} {m j : Nat} {h : Word} (hj : j ≤ m) (hh : Letters m h)
+    (l : List α) (hl : l.length = m) (x : α) :
+    swapWord (List.range' j (m - j) ++ h) (l ++ [x]) =
+      (swapWord h l).take j ++ x :: (swapWord h l).drop j := by
+  rw [swapWord_append, swapWord_append_of_letters [x] (hl ▸ hh)]
+  have hp : (swapWord h l).length = m := by rw [length_swapWord, hl]
+  have e : swapWord h l ++ [x] = (swapWord h l).take j ++ (swapWord h l).drop j ++ [x] := by
+    rw [List.take_append_drop]
+  rw [e, swapWord_range'_append _ _ x (by rw [List.length_take, hp]; omega)
+    (by rw [List.length_drop, hp])]
+
+/-- **A normal form with trivial action has an empty cycle**, and its `h` acts trivially inside
+`m`. -/
+theorem normal_trivial {m j : Nat} {h : Word} (hj : j ≤ m) (hh : Letters m h)
+    (e : swapWord (List.range' j (m - j) ++ h) (List.range (m + 1)) = List.range (m + 1)) :
+    j = m ∧ swapWord h (List.range m) = List.range m := by
+  have hp : (swapWord h (List.range m)).length = m := by rw [length_swapWord, List.length_range]
+  have e' := e
+  rw [List.range_succ, swapWord_normal hj hh _ List.length_range] at e'
+  -- `e'` : `p.take j ++ m :: p.drop j = List.range m ++ [m]`, with `p` the action of `h`.
+  have hjm : j = m := by
+    have h1 := congrArg (·[j]?) e'
+    rw [List.getElem?_append_right (by rw [List.length_take, hp]; omega), List.length_take, hp,
+      Nat.min_eq_left hj, Nat.sub_self] at h1
+    rcases Nat.eq_or_lt_of_le hj with hjm | hjm
+    · exact hjm
+    · rw [List.getElem?_append_left (by rw [List.length_range]; exact hjm),
+        List.getElem?_range hjm] at h1
+      simp at h1
+      omega
+  refine ⟨hjm, ?_⟩
+  subst hjm
+  rw [List.take_of_length_le (Nat.le_of_eq hp), List.drop_of_length_le (Nat.le_of_eq hp)] at e'
+  exact List.append_cancel_right e'
+
+/-- **A word with trivial action is equivalent to the empty word**, by induction on the length. -/
+theorem equiv_nil_of_trivial (n : Nat) : ∀ W : Word, Letters n W →
+    swapWord W (List.range n) = List.range n → Equiv n W [] := by
+  induction n with
+  | zero =>
+      intro W hW _
+      cases W with
+      | nil => exact .refl _
+      | cons a W =>
+          have := hW a List.mem_cons_self
+          omega
+  | succ m ih =>
+      intro W hW e
+      obtain ⟨j, h, hj, hh, hWe⟩ := exists_normal m W hW
+      have e' : swapWord (List.range' j (m - j) ++ h) (List.range (m + 1)) =
+          List.range (m + 1) := by
+        rw [← hWe.swapWord_eq (by rw [List.length_range]; exact Nat.le_refl _)]
+        exact e
+      obtain ⟨hjm, eh⟩ := normal_trivial hj hh e'
+      rw [hjm, Nat.sub_self, List.range'_zero, List.nil_append] at hWe
+      exact hWe.trans ((ih h hh eh).mono (Nat.le_succ m))
+
+/-! ## Fact C -/
+
+/-- **Fact C** (Moore 1897, Theorem A, for positive words): two words acting inside `n` with the
+same action on `0, …, n − 1` are related by the Coxeter moves inside `n`. Proof: `V ++ rev V'`
+acts trivially, so it is equivalent to the empty word, and `V ≈ V ++ rev V' ++ V' ≈ V'`. -/
+theorem presentation : Presentation := by
+  intro n V V' hV hV' e
+  have hrev : Letters n V'.reverse := fun a ha => hV' a (List.mem_reverse.1 ha)
+  have htriv : swapWord (V ++ V'.reverse) (List.range n) = List.range n := by
+    have hl : (swapWord V'.reverse (List.range n)).length = n := by
+      rw [length_swapWord, List.length_range]
+    rw [swapWord_append, swapWord_eq_of_action (V' := V') (by rw [hl]; exact e),
+      ← swapWord_append, swapWord_append_reverse]
+  have h₁ : Equiv n (V ++ V'.reverse) [] := equiv_nil_of_trivial n _ (hV.append hrev) htriv
+  calc V = V ++ [] := (List.append_nil V).symm
+    _ ≈[n] V ++ (V'.reverse ++ V') := ((reverse_append_equiv_nil hV').append_left V).symm
+    _ = (V ++ V'.reverse) ++ V' := (List.append_assoc _ _ _).symm
+    _ ≈[n] [] ++ V' := h₁.append_right V'
+    _ = V' := List.nil_append V'
 
 end TranscendentalSyntax.Coxeter
