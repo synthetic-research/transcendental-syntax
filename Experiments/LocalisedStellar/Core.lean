@@ -86,7 +86,10 @@ the derivations with cut as members, `LocalisedStellar.CutDerivationVehicles` th
 members are interpretations of derivations, `LocalisedStellar.DefinableConditions` the three
 conditions of definability, `LocalisedStellar.DefinableArrows` the definable arrows,
 `LocalisedStellar.CorrectLinkings` and `LocalisedStellar.DefinableArrowClasses` the correct linkings
-and the definable arrows up to the equality, and `LocalisedStellar.CutDerivationExamples`,
+and the definable arrows up to the equality, `LocalisedStellar.PlainRayErasure` the erasure of plain
+rays, `LocalisedStellar.ErasureCongruence` the equality up to them and its congruences,
+`LocalisedStellar.PaddedVehicle` and `LocalisedStellar.UnsharedVehicle` two admissible members that
+are not definable, and `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -189,8 +192,12 @@ reductions, which are in `LocalisedStellar.CutDerivations`,
 `LocalisedStellar.CutDerivationExamples`; definability and the definable arrows, which are in
 `LocalisedStellar.CutDerivationImage`, `LocalisedStellar.DefinableConditions`,
 `LocalisedStellar.DefinableArrows`, `LocalisedStellar.CorrectLinkings` and
-`LocalisedStellar.DefinableArrowClasses`; completeness on balanced sequents and the unbalanced
-completeness failure, which are in `LocalisedStellar.BalancedCompleteness`; the counterexamples of
+`LocalisedStellar.DefinableArrowClasses`; the erasure of plain rays, the equality up to them and its
+congruences, and two admissible members that are not definable, which are in
+`LocalisedStellar.PlainRayErasure`, `LocalisedStellar.ErasureCongruence`,
+`LocalisedStellar.PaddedVehicle` and `LocalisedStellar.UnsharedVehicle`; completeness on balanced
+sequents and the unbalanced completeness failure, which are in
+`LocalisedStellar.BalancedCompleteness`; the counterexamples of
 associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
 on formulas, which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the
 joint universe of the axiom's two sites and Def 5.14 in both readings, which are in
