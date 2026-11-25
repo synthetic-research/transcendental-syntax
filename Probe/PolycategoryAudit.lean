@@ -33,6 +33,7 @@ import Probe.PolycategoryVarClasses
 import Probe.PolycategoryErasedStar
 import Probe.PolycategoryRepresentation
 import Probe.PolycategoryGNetStar
+import Probe.PolycategoryGNetFusion
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -66,7 +67,7 @@ run_cmd do
     `Probe.PolycategoryFusedBlocks, `Probe.PolycategoryInterpStars,
     `Probe.PolycategoryTensorRule, `Probe.PolycategoryVarClasses,
     `Probe.PolycategoryErasedStar, `Probe.PolycategoryRepresentation,
-    `Probe.PolycategoryGNetStar]
+    `Probe.PolycategoryGNetStar, `Probe.PolycategoryGNetFusion]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -537,3 +538,9 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 -- Track D: the transport of Theorem A1 along HomE
 #print axioms TranscendentalSyntax.MLL.ProbeGNetStar.gnetIso
 #print axioms TranscendentalSyntax.MLL.ProbeGNetStar.gnetArrows_rightStarUnits
+-- Track D: coverage, and the composite of G-nets as the fusion of blocks
+#print axioms TranscendentalSyntax.MLL.ProbeGNetFusion.gnet_coverage
+#print axioms TranscendentalSyntax.MLL.ProbeGNetFusion.gnet_frozen_rays
+#print axioms TranscendentalSyntax.MLL.ProbeGNetFusion.gnet_frozen_siteVar
+#print axioms TranscendentalSyntax.MLL.ProbeGNetFusion.erasePlain_eq_of_noPlain
+#print axioms TranscendentalSyntax.MLL.ProbeGNetFusion.gnetComp_fusedBlocks

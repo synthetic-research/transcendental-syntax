@@ -1,0 +1,377 @@
+import Probe.PolycategoryGNetStar
+import Probe.PolycategoryFusedBlocks
+
+/-!
+# Probe (research only, #58 C3): the composite of two G-nets fuses their blocks (track D)
+
+Track D. Every result is [Lean]. It completes `wiredCut_fusedBlocks`
+(`Probe/PolycategoryFusedBlocks.lean`, track C) for G-nets, with the coverage step that its header
+leaves open. Let `N₁` be a G-net on `(A, w) :: Γ` and `N₂` on `(A^⊥, v) :: Δ`, all apart,
+`R = cutUnion A w v N₁.stars N₂.stars` (the blocks, the cut's wires and the blocks) and `L` the
+interface `cutSites A w v`.
+
+**Coverage** (`gnet_coverage`): every ray of `R` at a site of `L` has a partner for the colours of
+`L`. The blocks partition the leaves, so each interface leaf has exactly one block ray, of the
+members' sign, which is the opposite of the literal's: `!litNeg A π` at `w·π`, `litNeg A π` at
+`v·π` (`sign_left`, `sign_right`, from `isNegativeLeaf_route` and `litNeg_dual`). The wiring has a
+ray of the other sign at both (`rayRef_wiring`), and opposite site rays with variables at one leaf
+of `L` are partners (`dual_at`).
+
+**No frozen ray** (`gnet_frozen_rays`): every ray of the frozen contraction of `R` at `L` is a site
+ray `siteRay b ℓ (.var y)` at a leaf `ℓ` of `Γ ++ Δ`. It is the principal image of a free ray
+(`frozenContraction_ray_origin`), which by coverage is outside `L`, so it is not frozen.
+
+**The fusion, for `GNet.comp`** (`gnetComp_fusedBlocks`): `GNet.comp hMGU hap N₁ N₂` is `~ps` the
+frozen contraction (`comp_sameErased`, `wiredCut_contraction`, and neither has a plain ray,
+`erasePlain_eq_of_noPlain`), and its stars are
+- one per component of `R` (`contracted_one_star_per_component`);
+- in each, exactly the rays of the component's blocks at leaves outside the interface, with their
+  signs and sites (each such ray is a ray of its component's star, `frozenContraction_free_ray`;
+  every ray of a star is one of them, by coverage), its variable replaced by the principal one;
+- the principal images are variables, merged exactly along the cut links (`theta_var`,
+  `theta_eq_iff_merged`).
+This is `wiredCut_fusedBlocks` with "free ray" replaced by "ray outside the interface", and with no
+freezing left: that is what coverage gives.
+
+**No constructor without execution.** A `GNet.fuse` built from the block–wire graph alone (its
+components, the merged variable classes, the rays outside the interface) and proved `~ps`
+`GNet.comp` is not here. It needs a second enumeration of components, of their rays and of the
+merged classes, and a presentation equivalence between it and the contraction's own enumeration
+(`classOf`, `natCode`, the free ports); the relational statement above already says what the
+stars are.
+
+`hMGU` throughout: the composite executes the cut. Scope: the localised stellar model of
+`Experiments/LocalisedStellar`, unchanged; MLL without units.
+-/
+
+namespace TranscendentalSyntax.MLL.ProbeGNetFusion
+
+open SourceStellar LocalisedStellar
+open LocalisedStellar.FrozenCutRelocation (PlainSiteEquivalent)
+open LocalisedStellar.TreeExecution (SolvableForest siteColours contracted classOf freezeRay
+  freezeRay_of_not hasSelectedColour_siteRay siteColours_le contractedOccurrence
+  contracted_one_star_per_component)
+open LocalisedStellar.FrozenCutStages (theta theta_plain)
+open LocalisedStellar.FrozenCutCoherence (frozenContraction)
+open LocalisedStellar.CutWiring (litNeg litNeg_dual isNegativeLeaf_route)
+open ProbeFrozenCut (wiring rayRef_wiring formulaSites_iff_route)
+open ProbeResidual (erasePlain)
+open ProbeMultiplicative
+
+variable {A : Formula} {w v : SequentVertex} {Γ Δ : Placement}
+
+/-! ## Site rays at the interface -/
+
+section Sites
+
+/-- **The rays of a disjoint union**: those of the first at the even stars, of the second at the
+odd ones. -/
+theorem rayRef_union_cases {Φ Ψ : RawConstellation signature} {n p : Nat} {x : Term signature}
+    (h : (Φ.disjointUnion Ψ).rayRef n p = some x) :
+    (∃ m, n = 2 * m ∧ Φ.rayRef m p = some x) ∨ (∃ m, n = 2 * m + 1 ∧ Ψ.rayRef m p = some x) := by
+  rw [RawConstellation.rayRef_disjointUnion] at h
+  split at h
+  · exact .inl ⟨n / 2, by omega, h⟩
+  · exact .inr ⟨n / 2, by omega, h⟩
+
+/-- **Opposite site rays with variables, at one leaf of the interface, are partners.** -/
+theorem dual_at {L : StableSite → Prop} {b : Bool} {ℓ : StableSite} {z : Nat} {t : Term signature}
+    (hℓ : L ℓ) (ht : PlainTerm t) :
+    Dual (siteColours L) (siteRay b ℓ (.var z)) (siteRay (!b) ℓ t) :=
+  ⟨(hasSelectedColour_siteRay (.var z)).mpr hℓ, (hasSelectedColour_siteRay ht).mpr hℓ,
+    ((dual_siteRay_iff (.var z) ht).mpr ⟨by simp, rfl, unifiable_var z t⟩).2.2⟩
+
+/-- **The rays of a G-net are site rays of the members' sign, with variables.** -/
+theorem GNet.ray {Θ : Placement} (N : GNet Θ) {k p : Nat} {b : Bool} {ℓ : StableSite}
+    {t : Term signature} (h : N.stars.rayRef k p = some (siteRay b ℓ t)) :
+    b = placedSign Θ ℓ ∧ placedSites Θ ℓ ∧ ∃ z, t = .var z := by
+  obtain ⟨ℓ', t', hℓ', -, e⟩ := N.side.side.isSiteRay h
+  obtain ⟨rfl, rfl, -⟩ := siteRay_inj e
+  exact ⟨rfl, hℓ', N.side.vars h⟩
+
+theorem GNet.siteVarRays {Θ : Placement} (N : GNet Θ) : SiteVarRays N.stars := fun h => by
+  obtain ⟨ℓ, t, -, -, rfl⟩ := N.side.side.isSiteRay h
+  obtain ⟨-, -, z, rfl⟩ := GNet.ray N h
+  exact ⟨_, _, z, rfl⟩
+
+/-- **A G-net holds every leaf**, with a variable. -/
+theorem GNet.holds {Θ : Placement} (N : GNet Θ) {ℓ : StableSite} (hℓ : placedSites Θ ℓ) :
+    ∃ k p z, N.stars.rayRef k p = some (siteRay (placedSign Θ ℓ) ℓ (.var z)) := by
+  obtain ⟨k, p, t, h⟩ := N.side.cover ℓ hℓ
+  obtain ⟨-, -, z, rfl⟩ := GNet.ray N h
+  exact ⟨k, p, z, h⟩
+
+theorem leafRoutes_dual : ∀ C : Formula, C.dual.leafRoutes = C.leafRoutes
+  | .atom _ | .negAtom _ => rfl
+  | .tensor a b | .par a b => by
+      simp only [Formula.dual, Formula.leafRoutes, leafRoutes_dual a, leafRoutes_dual b]
+
+/-- **The members' sign at the leaf `w·π` of `A`** is the opposite of the wire's there. -/
+theorem sign_left (hΘ : PlacedApart ((A, w) :: Γ)) {π : List Branch} (hπ : π ∈ A.leafRoutes) :
+    placedSign ((A, w) :: Γ) (.address (w.1, w.2 ++ π)) = !litNeg A π := by
+  rw [placedSign_eq_leafSign hΘ List.mem_cons_self ((formulaSites_iff_route A w).mpr ⟨π, hπ, rfl⟩)]
+  show (!isNegativeLeaf A w _) = _
+  rw [isNegativeLeaf_route A w hπ]
+
+/-- **And at the leaf `v·π` of `A^⊥`.** -/
+theorem sign_right (hΘ : PlacedApart ((A.dual, v) :: Δ)) {π : List Branch}
+    (hπ : π ∈ A.leafRoutes) :
+    placedSign ((A.dual, v) :: Δ) (.address (v.1, v.2 ++ π)) = litNeg A π := by
+  have hπ' : π ∈ A.dual.leafRoutes := by rw [leafRoutes_dual]; exact hπ
+  rw [placedSign_eq_leafSign hΘ List.mem_cons_self
+    ((formulaSites_iff_route A.dual v).mpr ⟨π, hπ', rfl⟩)]
+  show (!isNegativeLeaf A.dual v _) = _
+  rw [isNegativeLeaf_route A.dual v hπ', litNeg_dual A hπ, Bool.not_not]
+
+/-- **The wire at a leaf route of `A`.** -/
+theorem wire_at {π : List Branch} (hπ : π ∈ A.leafRoutes) : ∃ q,
+    (wiring A w v).rayRef q 0 = some (siteRay (litNeg A π) (.address (w.1, w.2 ++ π)) X) ∧
+      (wiring A w v).rayRef q 1 = some (siteRay (!litNeg A π) (.address (v.1, v.2 ++ π)) X) := by
+  obtain ⟨q, hq⟩ := List.getElem?_of_mem hπ
+  exact ⟨q, rayRef_wiring.mpr ⟨π, hq, .inl ⟨rfl, rfl⟩⟩,
+    rayRef_wiring.mpr ⟨π, hq, .inr ⟨rfl, rfl⟩⟩⟩
+
+/-- **The leaves of `A` at `w` are not those of the right member**, and conversely. -/
+theorem not_left_of_right (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ))) {ℓ : StableSite}
+    (h : placedSites ((A.dual, v) :: Δ) ℓ) : ¬ formulaSites A w ℓ := fun h' =>
+  formulaSites_apart_placed hap.head ℓ h' (by
+    rw [placedSites_cons] at h ⊢
+    rcases h with h | ⟨c, hc, h⟩
+    · rw [formulaSites_dual] at h
+      exact .inl h
+    · exact .inr ⟨c, List.mem_append_right _ hc, h⟩)
+
+theorem not_right_of_left (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ))) {ℓ : StableSite}
+    (h : placedSites ((A, w) :: Γ) ℓ) : ¬ formulaSites A v ℓ := fun h' => by
+  rw [placedSites_cons] at h
+  rcases h with h | ⟨c, hc, h⟩
+  · exact formulaSites_apart_placed hap.head ℓ h ⟨_, List.mem_cons_self, h'⟩
+  · exact formulaSites_apart_placed hap.tail.head ℓ h' ⟨c, List.mem_append_left _ hc, h⟩
+
+end Sites
+
+/-! ## Coverage -/
+
+section Coverage
+
+variable (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ))) (N₁ : GNet ((A, w) :: Γ))
+  (N₂ : GNet ((A.dual, v) :: Δ))
+
+include hap in
+/-- **Coverage**: every ray of the union at a site of the interface has a partner. -/
+theorem gnet_coverage {a : Nat × Nat} {b : Bool} {ℓ : StableSite} {z : Nat}
+    (hx : (cutUnion A w v N₁.stars N₂.stars).rayRef a.1 a.2 = some (siteRay b ℓ (.var z)))
+    (hℓ : cutSites A w v ℓ) : ∃ (c : Nat × Nat) (x' : Term signature),
+      (cutUnion A w v N₁.stars N₂.stars).rayRef c.1 c.2 = some x' ∧
+        Dual (siteColours (cutSites A w v)) (siteRay b ℓ (.var z)) x' := by
+  have hΘ₁ := placedApart_cutLeft hap
+  have hΘ₂ := placedApart_cutRight hap
+  rcases rayRef_union_cases hx with ⟨_, -, hx⟩ | ⟨_, -, hx⟩
+  · rcases rayRef_union_cases hx with ⟨_, -, hx⟩ | ⟨_, -, hx⟩
+    · -- a block of `N₁`, at a leaf `w·π`: the wire's first ray
+      obtain ⟨rfl, hs, -⟩ := GNet.ray N₁ hx
+      obtain ⟨π, hπ, rfl⟩ := (formulaSites_iff_route A w).mp
+        (hℓ.resolve_right (not_right_of_left hap hs))
+      obtain ⟨q, h₀, -⟩ := wire_at (w := w) (v := v) hπ
+      refine ⟨(2 * (2 * q + 1), 0), _, ProofStructure.rayRef_even (rayRef_odd h₀), ?_⟩
+      rw [sign_left hΘ₁ hπ]
+      have hd := dual_at (b := !litNeg A π) (z := z) (t := X) hℓ (.var 0)
+      rwa [Bool.not_not] at hd
+    · -- a wire: the block ray at its leaf
+      obtain ⟨π, hπq, ⟨-, e⟩ | ⟨-, e⟩⟩ := rayRef_wiring.mp hx
+      · obtain ⟨rfl, rfl, -⟩ := siteRay_inj e
+        have hπ := List.mem_of_getElem? hπq
+        have hs : placedSites ((A, w) :: Γ) (.address (w.1, w.2 ++ π)) :=
+          ⟨_, List.mem_cons_self, (formulaSites_iff_route A w).mpr ⟨π, hπ, rfl⟩⟩
+        obtain ⟨k, p, z', hk⟩ := GNet.holds N₁ hs
+        refine ⟨(2 * (2 * k), p), _,
+          ProofStructure.rayRef_even (ProofStructure.rayRef_even hk), ?_⟩
+        rw [sign_left hΘ₁ hπ]
+        exact dual_at hℓ (.var z')
+      · obtain ⟨rfl, rfl, -⟩ := siteRay_inj e
+        have hπ := List.mem_of_getElem? hπq
+        have hs : placedSites ((A.dual, v) :: Δ) (.address (v.1, v.2 ++ π)) :=
+          ⟨_, List.mem_cons_self, by
+            rw [formulaSites_dual]; exact (formulaSites_iff_route A v).mpr ⟨π, hπ, rfl⟩⟩
+        obtain ⟨k, p, z', hk⟩ := GNet.holds N₂ hs
+        refine ⟨(2 * k + 1, p), _, rayRef_odd hk, ?_⟩
+        rw [sign_right hΘ₂ hπ]
+        have hd := dual_at (b := !litNeg A π) (z := z) hℓ (.var z')
+        rwa [Bool.not_not] at hd
+  · -- a block of `N₂`, at a leaf `v·π`: the wire's second ray
+    obtain ⟨rfl, hs, -⟩ := GNet.ray N₂ hx
+    obtain ⟨π, hπ, rfl⟩ := (formulaSites_iff_route A v).mp
+      (hℓ.resolve_left (not_left_of_right hap hs))
+    obtain ⟨q, -, h₁⟩ := wire_at (w := w) (v := v) hπ
+    refine ⟨(2 * (2 * q + 1), 1), _, ProofStructure.rayRef_even (rayRef_odd h₁), ?_⟩
+    rw [sign_right hΘ₂ hπ]
+    exact dual_at (t := X) hℓ (.var 0)
+
+end Coverage
+
+/-! ## No frozen ray -/
+
+section Frozen
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ))) (N₁ : GNet ((A, w) :: Γ))
+  (N₂ : GNet ((A.dual, v) :: Δ))
+
+theorem subst_siteRay (θ : Nat → Term signature) (b : Bool) (ℓ : StableSite) (t : Term signature) :
+    Term.subst θ (siteRay b ℓ t) = siteRay b ℓ (Term.subst θ t) := rfl
+
+theorem cutUnion_siteVarRays : SiteVarRays (cutUnion A w v N₁.stars N₂.stars) :=
+  siteVarRays_disjointUnion (siteVarRays_disjointUnion (GNet.siteVarRays N₁)
+    (siteVarRays_wiring A w v)) (GNet.siteVarRays N₂)
+
+/-- **A ray of the union outside the interface is at a leaf of `Γ ++ Δ`.** -/
+theorem site_of_outside {a : Nat × Nat} {b : Bool} {ℓ : StableSite} {t : Term signature}
+    (hx : (cutUnion A w v N₁.stars N₂.stars).rayRef a.1 a.2 = some (siteRay b ℓ t))
+    (hℓ : ¬ cutSites A w v ℓ) : placedSites (Γ ++ Δ) ℓ := by
+  rcases rayRef_union_cases hx with ⟨_, -, hx⟩ | ⟨_, -, hx⟩
+  · rcases rayRef_union_cases hx with ⟨_, -, hx⟩ | ⟨_, -, hx⟩
+    · obtain ⟨-, hs, -⟩ := GNet.ray N₁ hx
+      rw [placedSites_cons] at hs
+      rcases hs with hs | ⟨c, hc, hs⟩
+      · exact absurd (.inl hs) hℓ
+      · exact ⟨c, List.mem_append_left _ hc, hs⟩
+    · obtain ⟨π, hπq, ⟨-, e⟩ | ⟨-, e⟩⟩ := rayRef_wiring.mp hx <;>
+        obtain ⟨-, rfl, -⟩ := siteRay_inj e
+      · exact absurd (.inl ((formulaSites_iff_route A w).mpr
+          ⟨π, List.mem_of_getElem? hπq, rfl⟩)) hℓ
+      · exact absurd (.inr ((formulaSites_iff_route A v).mpr
+          ⟨π, List.mem_of_getElem? hπq, rfl⟩)) hℓ
+  · obtain ⟨-, hs, -⟩ := GNet.ray N₂ hx
+    rw [placedSites_cons] at hs
+    rcases hs with hs | ⟨c, hc, hs⟩
+    · rw [formulaSites_dual] at hs
+      exact absurd (.inr hs) hℓ
+    · exact ⟨c, List.mem_append_right _ hc, hs⟩
+
+include hap in
+/-- **No frozen ray**: every ray of the frozen contraction is the principal image of a block ray
+at a leaf outside the interface, so at a leaf of `Γ ++ Δ`, unfrozen. -/
+theorem gnet_frozen_rays {M : Nat}
+    (H : SolvableForest (cutUnion A w v N₁.stars N₂.stars) (siteColours (cutSites A w v)) M)
+    {k p : Nat} {y : Term signature}
+    (hy : (frozenContraction hMGU (cutSites A w v)
+      (cutUnion A w v N₁.stars N₂.stars)).rayRef k p = some y) :
+    ∃ (o : (cutUnion A w v N₁.stars N₂.stars).Occurrence) (a : Nat × Nat) (b : Bool)
+      (ℓ : StableSite) (z : Nat), (classOf H o).val.val.natCode = k ∧
+        (cutUnion A w v N₁.stars N₂.stars).LinkReach (siteColours (cutSites A w v)) o.val a.1 ∧
+        (cutUnion A w v N₁.stars N₂.stars).rayRef a.1 a.2 = some (siteRay b ℓ (.var z)) ∧
+        ¬ cutSites A w v ℓ ∧ placedSites (Γ ++ Δ) ℓ ∧ y = siteRay b ℓ (theta hMGU H a.1 z) := by
+  obtain ⟨o, a, x, hk, hr, hx, hfree, rfl⟩ := frozenContraction_ray_origin hMGU H hy
+  obtain ⟨b, ℓ, z, rfl⟩ := cutUnion_siteVarRays N₁ N₂ hx
+  have hℓ : ¬ cutSites A w v ℓ := fun hℓ => by
+    obtain ⟨c, x', hc, hd⟩ := gnet_coverage hap N₁ N₂ hx hℓ
+    exact hfree c x' hc hd
+  refine ⟨o, a, b, ℓ, z, hk, hr, hx, hℓ, site_of_outside N₁ N₂ hx hℓ, ?_⟩
+  rw [subst_siteRay]
+  exact freezeRay_of_not fun hs =>
+    hℓ ((hasSelectedColour_siteRay (theta_plain hMGU H a.1 z)).mp hs)
+
+include hap in
+/-- **Item 2, as stated**: every ray of the frozen contraction is `siteRay b ℓ (.var y)` with `ℓ` a
+leaf of `Γ ++ Δ`. -/
+theorem gnet_frozen_siteVar {M : Nat}
+    (H : SolvableForest (cutUnion A w v N₁.stars N₂.stars) (siteColours (cutSites A w v)) M)
+    {k p : Nat} {y : Term signature}
+    (hy : (frozenContraction hMGU (cutSites A w v)
+      (cutUnion A w v N₁.stars N₂.stars)).rayRef k p = some y) :
+    ∃ (b : Bool) (ℓ : StableSite) (u : Nat), y = siteRay b ℓ (.var u) ∧ placedSites (Γ ++ Δ) ℓ := by
+  obtain ⟨-, a, b, ℓ, z, -, -, hx, -, hs, rfl⟩ := gnet_frozen_rays hMGU hap N₁ N₂ H hy
+  obtain ⟨u, hu⟩ := theta_var hMGU H (cutUnion_siteVarRays N₁ N₂)
+    (siteColours_le (cutSites A w v)) ⟨a.1, RawConstellation.isSome_of_rayRef hx⟩ z
+  exact ⟨b, ℓ, u, by rw [← hu], hs⟩
+
+end Frozen
+
+/-! ## The fusion, for `GNet.comp` -/
+
+section Fusion
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ))) (N₁ : GNet ((A, w) :: Γ))
+  (N₂ : GNet ((A.dual, v) :: Δ))
+
+/-- **A constellation with no plain ray is its own erasure.** -/
+theorem erasePlain_eq_of_noPlain {Φ : RawConstellation signature}
+    (h : ∀ {k p : Nat} {x : Term signature}, Φ.rayRef k p = some x → ¬ PlainTerm x) :
+    erasePlain Φ = Φ := by
+  funext k
+  show (Φ k).map _ = Φ k
+  cases hk : Φ k with
+  | none => rfl
+  | some s =>
+      show some (listStar ((List.ofFn s.2).filter _)) = some s
+      rw [List.filter_eq_self.mpr fun t ht => ?_, ProbeResidual.listStar_ofFn]
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ht
+      have hr : Φ.rayRef k i.val = some (s.2 i) := by
+        rw [ProbeResidual.rayRef_of_some hk]
+        simp
+      simpa using h hr
+
+/-- **The composite of two G-nets is the fusion of their blocks**: `GNet.comp` is `~ps` the
+frozen contraction of the union at the interface, whose stars are one per component, with exactly
+the rays of the component's blocks outside the interface, each under the principal substitution,
+whose images are variables merged exactly along the cut links. -/
+theorem gnetComp_fusedBlocks :
+    ∃ (M : Nat)
+      (H : SolvableForest (cutUnion A w v N₁.stars N₂.stars) (siteColours (cutSites A w v)) M),
+      PlainSiteEquivalent (GNet.comp hMGU hap N₁ N₂).stars
+          (frozenContraction hMGU (cutSites A w v) (cutUnion A w v N₁.stars N₂.stars)) ∧
+        (∀ o' : (contracted hMGU (cutUnion A w v N₁.stars N₂.stars)
+            (siteColours (cutSites A w v))).Occurrence,
+          ∃ o, contractedOccurrence hMGU (classOf H o) = o') ∧
+        (∀ o o' : (cutUnion A w v N₁.stars N₂.stars).Occurrence,
+          contractedOccurrence hMGU (classOf H o) = contractedOccurrence hMGU (classOf H o') ↔
+            (cutUnion A w v N₁.stars N₂.stars).LinkReach (siteColours (cutSites A w v))
+              o.val o'.val) ∧
+        (∀ {a : Nat × Nat} {b : Bool} {ℓ : StableSite} {z : Nat}
+          (hx : (cutUnion A w v N₁.stars N₂.stars).rayRef a.1 a.2 = some (siteRay b ℓ (.var z))),
+          ¬ cutSites A w v ℓ → ∃ p,
+            (frozenContraction hMGU (cutSites A w v) (cutUnion A w v N₁.stars N₂.stars)).rayRef
+                (classOf H ⟨a.1, RawConstellation.isSome_of_rayRef hx⟩).val.val.natCode p =
+              some (siteRay b ℓ (theta hMGU H a.1 z))) ∧
+        (∀ {k p : Nat} {y : Term signature},
+          (frozenContraction hMGU (cutSites A w v)
+            (cutUnion A w v N₁.stars N₂.stars)).rayRef k p = some y →
+            ∃ (o : (cutUnion A w v N₁.stars N₂.stars).Occurrence) (a : Nat × Nat) (b : Bool)
+              (ℓ : StableSite) (z : Nat), (classOf H o).val.val.natCode = k ∧
+              (cutUnion A w v N₁.stars N₂.stars).LinkReach (siteColours (cutSites A w v))
+                o.val a.1 ∧
+              (cutUnion A w v N₁.stars N₂.stars).rayRef a.1 a.2 = some (siteRay b ℓ (.var z)) ∧
+              ¬ cutSites A w v ℓ ∧ placedSites (Γ ++ Δ) ℓ ∧
+              y = siteRay b ℓ (theta hMGU H a.1 z)) ∧
+        (∀ (o : (cutUnion A w v N₁.stars N₂.stars).Occurrence) (z : Nat),
+          ∃ y, theta hMGU H o.val z = .var y) ∧
+        ∀ {o o' : (cutUnion A w v N₁.stars N₂.stars).Occurrence},
+          (cutUnion A w v N₁.stars N₂.stars).LinkReach (siteColours (cutSites A w v))
+              o.val o'.val →
+            ∀ u u', theta hMGU H o.val u = theta hMGU H o'.val u' ↔
+              Merged (VarLink (cutUnion A w v N₁.stars N₂.stars) (siteColours (cutSites A w v)))
+                (o.val, u) (o'.val, u') := by
+  have hX := (N₁.signTested (placedApart_cutLeft hap)).1
+  have hY := (N₂.signTested (placedApart_cutRight hap)).1
+  obtain ⟨⟨M, H⟩, e⟩ := wiredCut_contraction hMGU hap hX hY
+  have hR : SiteVarRays (cutUnion A w v N₁.stars N₂.stars) := cutUnion_siteVarRays N₁ N₂
+  have hB := siteColours_le (cutSites A w v)
+  have hps : PlainSiteEquivalent (erasePlain (GNet.comp hMGU hap N₁ N₂).stars)
+      (erasePlain (frozenContraction hMGU (cutSites A w v)
+        (cutUnion A w v N₁.stars N₂.stars))) :=
+    (GNet.comp_sameErased hMGU hap N₁ N₂).trans (SameErased.of_equivalent e)
+  have hnp : ∀ {k p : Nat} {x : Term signature}, (frozenContraction hMGU (cutSites A w v)
+      (cutUnion A w v N₁.stars N₂.stars)).rayRef k p = some x → ¬ PlainTerm x := fun hy => by
+    obtain ⟨-, -, -, -, -, -, -, -, -, -, rfl⟩ := gnet_frozen_rays hMGU hap N₁ N₂ H hy
+    exact siteRay_not_plain
+  rw [(GNet.comp hMGU hap N₁ N₂).erased, erasePlain_eq_of_noPlain hnp] at hps
+  exact ⟨M, H, hps, (contracted_one_star_per_component hMGU H).1,
+    (contracted_one_star_per_component hMGU H).2,
+    fun hx hℓ => frozenContraction_free_ray hMGU H hx hℓ,
+    fun hy => gnet_frozen_rays hMGU hap N₁ N₂ H hy, theta_var hMGU H hR hB,
+    fun hr u u' => theta_eq_iff_merged hMGU H hR hB hr u u'⟩
+
+end Fusion
+
+end TranscendentalSyntax.MLL.ProbeGNetFusion
