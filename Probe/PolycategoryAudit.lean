@@ -76,7 +76,8 @@ run_cmd do
     `Probe.PolycategoryErasedStar, `Probe.PolycategoryRepresentation,
     `Probe.PolycategoryGNetStar, `Probe.PolycategoryGNetFusion, `Probe.PolycategoryNetInterp,
     `Probe.PolycategoryEmergence, `Probe.PolycategorySwitching,
-    `Probe.PolycategorySwitchingPartition, `Probe.PolycategoryCells]
+    `Probe.PolycategorySwitchingPartition, `Probe.PolycategoryCells,
+    `Probe.PolycategoryCellNet, `Probe.PolycategorySequentialisation]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
