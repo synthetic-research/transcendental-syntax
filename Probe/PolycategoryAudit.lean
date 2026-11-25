@@ -26,6 +26,7 @@ import Probe.PolycategoryProfiles
 import Probe.ConflictPreservation
 import Probe.PolycategoryVarClasses
 import Probe.PolycategoryErasedStar
+import Probe.PolycategoryCharge
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -55,7 +56,7 @@ run_cmd do
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
     `Probe.PolycategoryVarMembers, `Probe.PolycategoryProfiles, `Probe.ConflictPreservation,
-    `Probe.PolycategoryVarClasses, `Probe.PolycategoryErasedStar]
+    `Probe.PolycategoryVarClasses, `Probe.PolycategoryErasedStar, `Probe.PolycategoryCharge]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -479,3 +480,13 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_bijective
 #print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_comp
 #print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_eta
+-- Track D: the joint grading by defect and charge
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.charge_cut
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.charge_perm
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.charge_eq_zero
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.normB_eq
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.listDefect_parity
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.chargeNorm_le_defect
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.inD_of_signTested
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.not_grade_one_zero
+#print axioms TranscendentalSyntax.MLL.ProbeCharge.inD_zero_iff
