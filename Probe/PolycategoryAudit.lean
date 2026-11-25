@@ -596,3 +596,8 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.CNet.addrs_nodup
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.holdsSite_iff
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.starPartition_iff
+-- WP3: the library's switching partitions are layer 2's components (section 4.4)
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.rootSites_iff_comps
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.restPartition_iff_comps
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.switchingPartition_iff_comps
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.sequentSwitchingPartition_iff
