@@ -25,6 +25,7 @@ import Probe.PolycategoryVarMembers
 import Probe.PolycategoryProfiles
 import Probe.ConflictPreservation
 import Probe.PolycategoryVarClasses
+import Probe.PolycategoryErasedStar
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -54,7 +55,7 @@ run_cmd do
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
     `Probe.PolycategoryVarMembers, `Probe.PolycategoryProfiles, `Probe.ConflictPreservation,
-    `Probe.PolycategoryVarClasses]
+    `Probe.PolycategoryVarClasses, `Probe.PolycategoryErasedStar]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -465,3 +466,16 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeVarClasses.exists_patternedTest
 #print axioms TranscendentalSyntax.MLL.ProbeVarClasses.varClasses_of_signTested
 #print axioms TranscendentalSyntax.MLL.ProbeVarClasses.signTested_iff_varSide_varClasses
+-- Track D: the sign-tested arrows up to ~E, and degree 0
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.erasedArrows_rightStarUnits
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.clsE_not_injective
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.inclE_injective
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.inclE_surjective
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.inclE_comp
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.inclE_ident
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.degreeZeroIso
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.degreeZero_rightStarUnits
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.inclQ_not_surjective
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_bijective
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_comp
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_eta
