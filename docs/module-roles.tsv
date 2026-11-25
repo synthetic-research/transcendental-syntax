@@ -67,6 +67,7 @@ TranscendentalSyntax.PartialExecutionTreeComponents	P	root
 TranscendentalSyntax.PartialExecutionTrees	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
+TranscendentalSyntax.RayTruncation	P	root
 TranscendentalSyntax.ExecutionHeadRenaming	P	root
 TranscendentalSyntax.ExecutionAdjunction	P	root
 TranscendentalSyntax.ExecutionOneVariable	P	root

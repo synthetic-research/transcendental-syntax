@@ -82,6 +82,7 @@ import TranscendentalSyntax.PartialExecutionTreeComponents
 import TranscendentalSyntax.PartialExecutionTrees
 import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.ExecutionSplitting
+import TranscendentalSyntax.RayTruncation
 import TranscendentalSyntax.ExecutionHeadRenaming
 import TranscendentalSyntax.ExecutionAdjunction
 import TranscendentalSyntax.ExecutionOneVariable
