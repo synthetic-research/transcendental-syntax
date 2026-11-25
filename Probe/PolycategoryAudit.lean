@@ -42,6 +42,7 @@ import Probe.PolycategoryCells
 import Probe.PolycategoryCellNet
 import Probe.PolycategorySequentialisation
 import Probe.PolycategoryProofIdentity
+import Probe.PolycategoryCorrespondence
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -79,7 +80,7 @@ run_cmd do
     `Probe.PolycategoryEmergence, `Probe.PolycategorySwitching,
     `Probe.PolycategorySwitchingPartition, `Probe.PolycategoryCells,
     `Probe.PolycategoryCellNet, `Probe.PolycategorySequentialisation,
-    `Probe.PolycategoryProofIdentity]
+    `Probe.PolycategoryProofIdentity, `Probe.PolycategoryCorrespondence]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -631,3 +632,37 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.E2.net_presentationEquivalent
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.E2.not_generic
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.E2.not_reindex
+-- The compositional correspondence for G (design section 6)
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivToNet_injective
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivToNet_surjective
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.net_staticCorrespondence
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.net_correspondence
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.netToHom_derivToNet
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.DerivE.mk_eq_iff_interp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exists_wordIso
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.interp_exchWord
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cutSum_frontIso
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.interp_cutForm
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.exists_reconstruction
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.reconstruct_eq_iff
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compD
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compD_eq_cut_iff
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compD_eq_cut
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compD_eq_cut_of_interp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exists_compD_eq_cut
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exists_compD_eq_cut_interp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivToNet_compD
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.net_exch
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.actD
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivToNet_exchWord
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.gnet_exchWord_sameErased
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.actD_mk_eq
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivToNet_actD
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.blocks_ofDerivation
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.net_ofDerivation
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.net_identDeriv
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivToNet_identD
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivIso
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivHomIso
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivHomIso_mk
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivArrows_rightStarUnits
