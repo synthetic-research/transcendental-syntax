@@ -1,10 +1,11 @@
-# Theorem Z in Ragot–Seiller–Tortora de Falco: a reader's proof
+# Theorem Z for the RST model: a derived result
 
 *25 November 2026. Part of #58 (C3). A hand result: no Lean declaration in the repository states or
 proves anything in this document.*
 
 **Source.** A. Ragot, T. Seiller, L. Tortora de Falco, *Linear Realisability over nets:
-multiplicatives*, arXiv 2411.17486v1 (27 November 2024), called RST below.
+multiplicatives*, arXiv 2411.17486v1 (27 November 2024, <https://arxiv.org/abs/2411.17486v1>),
+called RST below. "Theorem Z" is our name for the result of §5; it is not a theorem named in RST.
 
 **What is here.**
 - **Theorem Z** (§5). Let `Γ` have `n` leaves and `k⊗` tensors, with `n = 2(k⊗ + 1)` (zero defect).
@@ -356,27 +357,48 @@ If `S :: W →* ✠₀`, then `Γ` has as many `c`-positive leaves (`⅋`-wrappe
     blocks and the unary daimons of the `⅋`-wraps, less the `m` root cuts. At the end, `✠₀` gives
     `Φ = 1`.
   - So `n + 1 + #⅋ − m − (n − m) − #⊗ = 1`, that is `#⅋ = #⊗`.
-- By Lemma W, `W ∈ ⟦Γ⟧⊥_{B_c}`. Hence:
-  - **If `n` is odd, `S ∉ ⟦Γ⟧_{B_c}` for every orientation `c`.** The degree `n − 2(k⊗ + 1)` has
-    the parity of `n`, so RST's conflict sector has **no odd degrees**.
-  - In every orientation, every variable must be balanced over `Γ`.
-- **Every even degree is inhabited there** [derived]: `✠_{2k+2}` on `k + 1` dual pairs, by Lemmas
-  M and R (Rem 90's property, §6).
+- By Lemma W, `W ∈ ⟦Γ⟧⊥_{B_c}`, so `S ∈ ⟦Γ⟧_{B_c}` gives a reduction `S :: W →* ✠₀` and, with
+  it, **one equation per orientation**: `Γ` has as many `c`-positive leaves as `c`-negative ones.
+  In charges, `Σᵢ εᵢ(c) qᵢ = 0`, where `qᵢ = #Xᵢ − #Xᵢ⊥` and `εᵢ(c) = ±1` records which literal of
+  `Xᵢ` is `c`-positive. Hence:
+  - **If `n` is odd, `S ∉ ⟦Γ⟧_{B_c}` for every orientation `c`.** The equation makes `n` even, and
+    the degree `n − 2(k⊗ + 1)` has the parity of `n`. One orientation is enough for this.
+  - **Balance per variable needs more than one orientation.** If `S ∈ ⟦Γ⟧_{B_c}` for every
+    orientation `c`, flipping one variable subtracts two equations, so every `qᵢ = 0`. (C1) and
+    (C2) alone do not give it: with four variables, the orientations making exactly two of the
+    `Xᵢ` positive satisfy (C1) and (C2), and `q = (1, 1, 1, 1)` satisfies all their equations.
+- **The sector meant.** RST's conflict sector is here the set of MLL✠ proof nets `S` on `Γ` with
+  `S ∈ ⟦Γ⟧_{B_c}` for every `c` in a family satisfying (C1) and (C2), as in Theorem Z. Every daimon
+  there has at least two outputs: none is unary (step 4 of §5, by (C1)), and none is empty, as a
+  proof net's switchings are connected. So the degree is at least 0, and by the parity it is even.
+- **Every nonnegative even degree is inhabited there** [derived]: `✠_{2k+2}` on `k + 1` dual
+  pairs, by Lemmas M and R (Rem 90's property, §6). So the inhabited degrees are exactly the
+  nonnegative even ones.
 - [computed] For each orientation separately, no net with `#⅋ ≠ #⊗` passed: 260 162
   net–orientation pairs at `n = 3`, 81 128 at `n = 4`, 25 608 at `n = 5` and 7 306 at `n = 6`.
 
 **The two sectors differ in a precise way.**
-- RST's conflict sector inhabits exactly the even degrees [derived, above].
+- RST's conflict sector inhabits exactly the nonnegative even degrees [derived, above].
 - In #58's localised stellar model, the sign-tested arrows inhabit every degree `≥ 0`: Lean, on the
   research branch `research/c3-v0-multiplicative` (`hom_degree_iff`), not on `main`.
 - The law is RST's linearity: reduction conserves `#daimons − #cuts` up to the `⊗` steps. In the
   stellar model, a variable occurring once in a star (a lone leaf) takes or gives any value without
-  being matched. The linear fragment of the stellar model, where every variable occurs exactly
-  twice, has stars balanced per variable, hence even degrees only [derived, elementary].
-- RST accepts more than that fragment: its daimons need not be balanced one by one, only the whole
-  sequent (e.g. nets at `n = 6` [computed]).
-- [hypothesis] The positive degrees are model-specific: the stellar model's come from non-linear
-  variable occurrences, RST's from fusions that stay globally linear. What both share is degree 0.
+  being matched.
+- **Odd degrees in the stellar model need an unbalanced variable** [derived, elementary]. If every
+  variable occurs exactly twice, every star has even arity, so every degree is even. That is not
+  sign balance: in `[+u(x), −v(x), −w(y), −z(y)]` on `⊢ X, X⊥, Y⊥, Y⊥` the variable `y` is
+  negative twice. Balance per variable means one positive and one negative occurrence of each
+  variable, or more generally as many of each sign; it also gives even arity.
+- **Positive degrees do not need non-linear occurrences.** The fused-wires star
+  `[+0(x), −1(x), +2(y), −3(y)]` on `⊢ Xᵢ, Xᵢ⊥, Xⱼ, Xⱼ⊥` (`LocalisedStellar.FusedWires`, #404)
+  has degree 2 with each variable once of each sign, and it passes the sign test
+  (`fusedStar_signTest`, layer 15b, PR #406). So odd degrees force a variable whose two signs occur
+  unequally often, while positive even degrees can come from fusing balanced classes into one star.
+- [computed] At `n = 6`, nets whose daimons are not balanced one by one, only the whole sequent,
+  pass every enumerated wrapped test. Lemma W gives necessary tests, not a characterisation of
+  `⟦Γ⟧_{B_c}` at positive defect, so whether these nets lie in the sector is open. Nothing is
+  inferred here about inclusion between RST's sector and the stellar model's.
+- What both models share is degree 0.
 
 ## 8. Status
 

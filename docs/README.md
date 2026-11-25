@@ -47,7 +47,7 @@ Readings of the sources, and comparisons between their editions.
 | 20 October 2026 | [Girard, *Transcendental Syntax III: Equality*: primary-source audit](girard-iii-2018-primary-source-audit.md) |  |
 | 20 October 2026 | [Girard IV: behaviour, visibility and the limits of system-free logical adequation](girard-iv-2022-primary-source-audit.md) |  |
 | 20 October 2026 | [2026 primary-source audit: linear realisability, implicative algebras and Isbell nuclei](2026-linear-realisability-isbell-nuclei-primary-audit.md) |  |
-| 25 November 2026 | [Theorem Z in Ragot–Seiller–Tortora de Falco: a reader's proof](rst-theorem-z.md) |  |
+| 25 November 2026 | [Theorem Z for the RST model: a derived result](rst-theorem-z.md) |  |
 
 ### Fusion, contraction and free rays
 
