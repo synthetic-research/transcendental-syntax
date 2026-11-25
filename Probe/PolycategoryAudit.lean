@@ -24,6 +24,7 @@ import Probe.PolycategoryGradedStar
 import Probe.PolycategoryVarMembers
 import Probe.PolycategoryProfiles
 import Probe.ConflictPreservation
+import Probe.PolycategoryVarClasses
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -52,7 +53,8 @@ run_cmd do
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
-    `Probe.PolycategoryVarMembers, `Probe.PolycategoryProfiles, `Probe.ConflictPreservation]
+    `Probe.PolycategoryVarMembers, `Probe.PolycategoryProfiles, `Probe.ConflictPreservation,
+    `Probe.PolycategoryVarClasses]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -459,3 +461,7 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeProfiles.excessCount_sameErased
 #print axioms TranscendentalSyntax.MLL.ProbeProfiles.excessCount_moves
 #print axioms TranscendentalSyntax.MLL.ProbeProfiles.excess_sum_cut
+-- Track D: the variable classes of a sign-tested member
+#print axioms TranscendentalSyntax.MLL.ProbeVarClasses.exists_patternedTest
+#print axioms TranscendentalSyntax.MLL.ProbeVarClasses.varClasses_of_signTested
+#print axioms TranscendentalSyntax.MLL.ProbeVarClasses.signTested_iff_varSide_varClasses
