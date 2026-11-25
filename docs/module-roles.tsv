@@ -255,6 +255,8 @@ TranscendentalSyntax.CoxeterPresentation	P	root
 TranscendentalSyntax.CellDerivationMoves	P	root
 TranscendentalSyntax.ODerivations	S
 TranscendentalSyntax.CellDerivationExchange	P	root
+TranscendentalSyntax.CellNetSides	S
+TranscendentalSyntax.CellDerivationCommutation	P	root
 Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C
