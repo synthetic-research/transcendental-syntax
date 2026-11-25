@@ -100,6 +100,9 @@ import Experiments.LocalisedStellar.PlainRayErasure
 import Experiments.LocalisedStellar.ErasureCongruence
 import Experiments.LocalisedStellar.PaddedVehicle
 import Experiments.LocalisedStellar.UnsharedVehicle
+import Experiments.LocalisedStellar.FusedWires
+import Experiments.LocalisedStellar.MemberCount
+import Experiments.LocalisedStellar.VariablePairing
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

@@ -89,7 +89,9 @@ conditions of definability, `LocalisedStellar.DefinableArrows` the definable arr
 and the definable arrows up to the equality, `LocalisedStellar.PlainRayErasure` the erasure of plain
 rays, `LocalisedStellar.ErasureCongruence` the equality up to them and its congruences,
 `LocalisedStellar.PaddedVehicle` and `LocalisedStellar.UnsharedVehicle` two admissible members that
-are not definable, and `LocalisedStellar.CutDerivationExamples`,
+are not definable, `LocalisedStellar.FusedWires` a third, `LocalisedStellar.MemberCount` the count
+of the stars of a member, `LocalisedStellar.VariablePairing` the definable arrows by that count, and
+`LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -195,8 +197,11 @@ reductions, which are in `LocalisedStellar.CutDerivations`,
 `LocalisedStellar.DefinableArrowClasses`; the erasure of plain rays, the equality up to them and its
 congruences, and two admissible members that are not definable, which are in
 `LocalisedStellar.PlainRayErasure`, `LocalisedStellar.ErasureCongruence`,
-`LocalisedStellar.PaddedVehicle` and `LocalisedStellar.UnsharedVehicle`; completeness on balanced
-sequents and the unbalanced completeness failure, which are in
+`LocalisedStellar.PaddedVehicle` and `LocalisedStellar.UnsharedVehicle`; the fused-wires star, the
+count of the stars of a member and the definable arrows by that count, which are in
+`LocalisedStellar.FusedWires`, `LocalisedStellar.MemberCount` and
+`LocalisedStellar.VariablePairing`; completeness on balanced sequents and the unbalanced
+completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
 associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
 on formulas, which is in `LocalisedStellar.FormulaAssociativity`; ES2022's own universe, with the

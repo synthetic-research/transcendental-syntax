@@ -100,8 +100,9 @@ and no equivalence with ES2022's semantics is claimed. MLL without units.
 
 **Not here.** Admissibility, which asks for the designated rays and no other active ones
 (`LocalisedStellar.Admissibility`). The coverage forms of the invariance under the equality and
-relocations (the probe's `leafCoverage_plainSite` and `leafCoverage_relocate`) are not ported, and
-`leafCoverage_iff_starPartition` and `hasSiteRay_exWiredCut` stay on the research branch. Statements
+relocations (the probe's `leafCoverage_plainSite` and `leafCoverage_relocate`) are not ported;
+`leafCoverage_iff_starPartition` is in `LocalisedStellar.MemberCount`, which needs it, and
+`hasSiteRay_exWiredCut` stays on the research branch. Statements
 of the research probes `Probe/ExternalCoverage.lean`, `Probe/CutWiringMembership.lean` (the literals
 along the routes), `Probe/AdmissibleMorphisms.lean` (`formulaSites_iff_route`),
 `Probe/NoIdentity.lean` (the coverage of the canonical identity) and
