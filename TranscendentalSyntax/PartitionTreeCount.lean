@@ -24,8 +24,8 @@ the count of a tree, for partitions of sites whose keys are below `N` (`tree_cou
   `acyclic_map`); connectivity passes along a map that reroutes the removed site
   (`connected_reroute`).
 - *No leaf, a cycle* (`not_forest_of_leafless`): when every site is in both domains and every block
-  has two sites, the walk that leaves each block by another site than it came in by does not go
-  back, and its sites repeat (`exists_repeat`, the pigeonhole principle): a closed walk.
+  has at least two sites, the walk that leaves each block by another site than it came in by does
+  not go back, and its sites repeat (`exists_repeat`, the pigeonhole principle): a closed walk.
 - *The induction* (`tree_count`, on the number of sites): a site in one domain only is removed with
   no change to the counts, or is the whole tree (`pendant_step`); with every site in both domains, a
   site alone in its block is removed with its block and one link, or is the whole tree
@@ -36,8 +36,9 @@ still not formalised, as the header of `PartitionOrthogonality` says.
 
 **Its place.** Public theory (role P) in the main library: syntax and combinatorics with no
 semantics, about the partitions of `PartitionOrthogonality` (#58, C3), which the localised stellar
-model's member count uses (layer 15a of #58's promotion, in `Experiments`). New mathematics, not in
-the sources. No `hMGU`.
+model's member count uses (layer 15a of #58's promotion, in `Experiments`). The identity is the
+classical count of a tree, one more vertex than edges; what is new is its form for partial
+partitions and the Lean proof. No `hMGU`.
 
 **Changes from the research proofs.** The statements and proofs of the probe
 `Probe/PolycategoryTreeCount.lean`, of branch `research/c3-v0-profiles` at 2a1c06f (the same file at
@@ -921,8 +922,8 @@ theorem siteCount_dom_comm : siteCount N (Dom Q P) = siteCount N (Dom P Q) :=
 it is a tree, has one link fewer than vertices. `#(dom P ∩ dom Q) + 1 = #blocks(P) + #blocks(Q)`.
 By induction on the sites: a site in one domain only is removed with no change, or is the whole
 tree; a site alone in its block is removed with its block and one link, or is the whole tree; and
-when neither exists, every block has two sites and the walk that leaves each block by another
-site closes a cycle (`not_forest_of_leafless`). -/
+when neither exists, every block has at least two sites and the walk that leaves each block by
+another site closes a cycle (`not_forest_of_leafless`). -/
 theorem tree_count (hP : IsPart P) (hQ : IsPart Q) (hN : ∀ x, Dom P Q x → x.key < N)
     (ht : Tree N P Q) : edgeCount N P Q + 1 = blockCount N P + blockCount N Q := by
   suffices h : ∀ m, CountHyp N m from h _ hP hQ hN (Nat.lt_succ_self _) ht
