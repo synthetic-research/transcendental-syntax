@@ -29,8 +29,8 @@ The degree is the sequent's.
   `defect_cut`).
 - `signTestedAt_zero_iff`: over a nonempty apart placement, `P_0(Θ)` is the definable arrows up to
   erasing the plain rays (`DefinableUpToErased`), with `δ(Θ) = 0`. This is definability up to
-  erasure (`~E`); strict definability (`IsDefinableArrow`, up to `~ps`) stays the model's reference
-  notion.
+  erasure (`~E`), member by member; strict definability (`IsDefinableArrow`, up to `~ps`) stays the
+  model's reference notion.
 - `signTestedAt_nonneg` (`d ≥ 0`), and `signTestedAt_definable` (a sign-tested member definable up
   to erasure is of degree `0`).
 - **Negative** (`not_signTested_both`): for a formula `A`, not both `⊢ A` and `⊢ A^⊥` have

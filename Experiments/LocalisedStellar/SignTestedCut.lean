@@ -22,8 +22,9 @@ X), not ES2022 as printed; (c) stays the established reconstruction in the main 
   site rays of opposite signs with one variable, let all payloads be variables, and let every ray
   at the cut be linked. Then the frozen contraction is such too. Its stars are the components of
   the forest (`contracted_one_star_per_component`, through `contractedOccurrence`), and its rays
-  those of the contraction, frozen (`frozenContraction_rayRef`); the principal substitutions only
-  rename variables. If a star of the contraction were not in conflict, colour each of its variables
+  those of the contraction, frozen (`frozenContraction_rayRef`); the principal substitutions send
+  variables to variables, possibly identifying some, so they are not in general permutations of the
+  variables. If a star of the contraction were not in conflict, colour each of its variables
   by the sign of its rays (`signTerm`), and each variable of the component by the colour of its
   principal instance. Each link joins rays of opposite signs with one colour, so it has a wrong end,
   and the free rays are right. A forest has a star whose rays are all right (`exists_good_star`, in
@@ -345,7 +346,7 @@ theorem polar_frozenContraction (H : SolvableForest R (siteColours L) N) (hloc :
     obtain ⟨z, rfl⟩ := hv hx
     obtain ⟨z', rfl⟩ := hv hy
     exact ⟨b, ℓ, z, z', rfl, rfl⟩
-  -- the principal substitutions only rename variables
+  -- the principal substitutions send variables to variables
   have tvar : ∀ i z, ∃ y, principalSubst hMGU H i z = .var y := by
     intro i z
     by_cases hi : (R i).isSome

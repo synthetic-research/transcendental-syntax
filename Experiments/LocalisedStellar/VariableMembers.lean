@@ -3,20 +3,24 @@ import Experiments.LocalisedStellar.GradedStarPolycategory
 /-!
 # The localised stellar model: the sign-tested members by their variables, and every degree
 
-**The sign-tested members, with no hypothesis** (`signTested_iff_variableSide_variableClasses`).
-For every apart placement `Θ`, with `E` erasing the plain rays:
+**The sign-tested members of every apart placement**
+(`signTested_iff_variableSide_variableClasses`). For every apart placement `Θ`, with `E` erasing the
+plain rays:
 
   `SignTested Θ Φ ↔ VariableSide Θ (E Φ) ∧ VariableClasses Θ (E Φ) ∧ PolarConflict (E Φ)`.
 
-In the localised stellar model ((V0) in #58, C3). Like the rest of the model, this is an
-experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the
-established reconstruction in the main library. The conditions, on `Ψ = E Φ` (membership does not
-see the plain rays, `placed_erasedEquivalent_iff`):
+It asks no prior membership, admissibility, count or `hMGU`, but it keeps the apartness of `Θ`
+(`PlacedApart`). It characterises the members that pass the sign test, not membership in general,
+and it is not a recogniser. In the localised stellar model ((V0) in #58, C3). Like the rest of the
+model, this is an experimental alternative in the blueprint's sense (role X), not ES2022 as printed;
+(c) stays the established reconstruction in the main library. The conditions, on `Ψ = E Φ`
+(membership does not see the plain rays, `placed_erasedEquivalent_iff`):
 - (a) every ray of `Ψ` is a site ray of the members' sign at a leaf of `Θ`, at most one at each
   leaf (`VehicleSide`), and every leaf is held (`VariableSide.cover`);
 - (b) every payload is a variable (`VariablePayloads`);
 - (c) in each star, two rays with one variable for payload sit at leaves of one atom index, and
-  they are not both positive unless they are one ray (`VariableClasses`);
+  they are not both positive unless they are one ray (`VariableClasses`): each variable has at most
+  one positive ray in each star. This is not linearity: it may have several negative ones;
 - (d) every star holds a site (`VariableSide.holds`);
 - (e) the star partition is a tree with every union of witness partitions of the duals
   (`VariableSide.tree`), as `placed_starPartition_orth` gives it for members.
@@ -53,11 +57,12 @@ polar conflict, so it is in `P_1`. Its tree comes from `orth_of_literals`: on a 
 literals the family's blocks are single sites (`dualWitFamily_singletons`), and one block holding
 every site is a tree with them.
 
-**Every degree** (`exists_signTestedHom_degree`, `signTestedHom_degree_iff`): Shulman's hom-set of
-the sign-tested arrows over `Γ` is inhabited for some `Γ` of degree `d` exactly when `d ≥ 0`. The
-odd degrees `2k + 3` compose the degree-`1` star with the even family of
-`exists_signTestedHom_even_succ`. In RST's model the conflict sector inhabits only the
-nonnegative even degrees (`docs/rst-theorem-z.md`, §7, [derived]; see
+**Every degree** (`exists_signTestedHom_degree`, `signTestedHom_degree_iff`), under `hMGU`:
+Shulman's hom-set of the sign-tested arrows over `Γ` is inhabited for some `Γ` of degree `d` exactly
+when `d ≥ 0`. The statement is existential over the lists: it does not say that every list of
+nonnegative defect has a sign-tested arrow. The odd degrees `2k + 3` compose the degree-`1` star
+with the even family of `exists_signTestedHom_even_succ`. In RST's model the conflict sector
+inhabits only the nonnegative even degrees (`docs/rst-theorem-z.md`, §7, [derived]; see
 `LocalisedStellar.GradedStarPolycategory`).
 
 `hMGU` only where the cut executes: the hom-sets and their elements (`exists_signTestedHom_degree`,
@@ -609,7 +614,8 @@ theorem exists_signTestedHom_degree (d : Nat) : ∃ Γ : List Formula, listDefec
 
 /-- **The degrees of the sign-tested arrows are exactly the integers `d ≥ 0`**: Shulman's hom-set
 over some list of degree `d` is inhabited exactly when `d ≥ 0` (`listDefect_nonneg_of_hom`,
-`exists_signTestedHom_degree`). -/
+`exists_signTestedHom_degree`). Existential over the lists: not every list of degree `d ≥ 0` need
+have a sign-tested arrow. -/
 theorem signTestedHom_degree_iff (d : Int) : (∃ Γ : List Formula, listDefect Γ = d ∧
     Nonempty (Hom hMGU (isSignTestedArrow_closed hMGU) Γ)) ↔ 0 ≤ d := by
   constructor
@@ -776,9 +782,10 @@ theorem variableClasses_erasePlain (hΘ : PlacedApart Θ) (hne : Θ ≠ []) (h :
     ⟨(placed_erasedEquivalent_iff e Θ).mp h.1, (orthogonal_erasedEquivalent_iff e _ _).mp h.2⟩
   exact @variableClasses_of_signTested Θ (erasePlain Φ) hΘ hne h'
 
-/-- **The sign-tested members, with no hypothesis**: `Φ` is a member that passes the sign test
-exactly when `E Φ` satisfies (a), (b), (d) and (e) (`VariableSide`), (c) (`VariableClasses`), and
-its stars are polar conflicts. Every apart placement; on the empty one both sides fail. -/
+/-- **The sign-tested members, for every apart placement**, with no prior membership,
+admissibility, count or `hMGU`: `Φ` is a member that passes the sign test exactly when `E Φ`
+satisfies (a), (b), (d) and (e) (`VariableSide`), (c) (`VariableClasses`), and its stars are polar
+conflicts. On the empty placement both sides fail. -/
 theorem signTested_iff_variableSide_variableClasses (hΘ : PlacedApart Θ) :
     SignTested Θ Φ ↔
       VariableSide Θ (erasePlain Φ) ∧ VariableClasses Θ (erasePlain Φ) ∧

@@ -51,18 +51,23 @@ arrow's: every arrow over `Θ` has degree `δ(Θ)`.
   with no nonemptiness hypothesis. It is not the definable arrows up to `~ps`: the padded vehicle
   `[+0(X), −1(X), t]` is sign-tested, of degree `0`, and `~ps` to no definable arrow
   (`paddedVehicle_isSignTestedArrow`). Strict definability (`IsDefinableArrow`, up to `~ps`) stays
-  the model's reference notion.
+  the model's reference notion. The statement is about arrows, one at a time (`DefinableUpToErased`,
+  the predicate `D^E`); it is not an isomorphism from the strict definable arrows onto the
+  degree-`0` `~ps`-classes, which the padded vehicle rules out. The quotient by `~E`, where degree
+  `0` is the definable arrows, is layer 15d's.
 - **Every even degree has a sign-tested arrow** (`exists_signTestedHom_even`): `0` the identities,
   and `2(k + 1)` the fused star and its composites with fused stars, each adding `2`
   (`exists_signTestedHom_even_succ`). The odd degrees are in `LocalisedStellar.VariableMembers`,
-  which shows that every degree `d ≥ 0` is inhabited (`signTestedHom_degree_iff`).
+  which shows, under `hMGU`, that every degree `d ≥ 0` is that of some list with a sign-tested
+  arrow (`signTestedHom_degree_iff`); not that every list of nonnegative defect has one.
 
 **An independent instance of degree `0`** [derived]: Theorem Z of `docs/rst-theorem-z.md`
 ("Theorem Z for the RST model: a derived result"), a hand result on the nets of Ragot, Seiller and
 Tortora de Falco, with no Lean. At zero defect, testing by orientations characterises the proofs
 there, as the sign test here characterises the definable arrows up to `~E`. The two differ in
 positive degrees: RST's conflict sector inhabits exactly the nonnegative even degrees (its §7),
-while the sign-tested arrows here inhabit every degree `≥ 0`.
+while here every degree `d ≥ 0` is that of some sequent with a sign-tested arrow
+(`signTestedHom_degree_iff`, under `hMGU`).
 
 `hMGU` only where the cut executes: the closed class, the laws, the hom-sets and their elements.
 
