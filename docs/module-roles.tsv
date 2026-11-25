@@ -247,6 +247,8 @@ TranscendentalSyntax.LogicalCorrectness	P	root
 TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
+TranscendentalSyntax.CoxeterWords	P	root
+TranscendentalSyntax.CoxeterPresentation	P	root
 Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C
