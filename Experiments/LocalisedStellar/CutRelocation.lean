@@ -18,7 +18,9 @@ main library.
   rays, for a located constellation (`frozenContraction_relocate_sites`), and so do the frozen cut
   (`frozenCut_relocate_sites`), the frozen execution (`frozenExecution_relocate_sites`), and, for a
   relocation that moves the two addresses, the wired cut and the executed one
-  (`wiredCut_relocate_sites`, `exWiredCut_relocate_sites`).
+  (`wiredCut_relocate_sites`, `exWiredCut_relocate_sites`). A composite of three constellations
+  relocates part by part (`relocate_compose`) and is located where its parts are
+  (`located_compose`).
   ```lean
   theorem frozenContraction_relocate_sites
       (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
@@ -176,6 +178,18 @@ section Wired
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
   {ρ : SiteRelocation} {A : Formula} {w w' v v' : SequentVertex} {M M' : StableSite → Prop}
   {X Y : RawConstellation signature}
+
+/-- **The composite of three constellations relocates** part by part. -/
+theorem relocate_compose (P K Q : RawConstellation signature) :
+    ρ.relocate (compose P K Q) = compose (ρ.relocate P) (ρ.relocate K) (ρ.relocate Q) := by
+  unfold compose
+  rw [SiteRelocation.relocate_disjointUnion, SiteRelocation.relocate_disjointUnion]
+
+/-- **A composite is located** where its three parts are. -/
+theorem located_compose {L₁ L₂ L₃ : StableSite → Prop} {P K Q : RawConstellation signature}
+    (hP : Located L₁ P) (hK : Located L₂ K) (hQ : Located L₃ Q) :
+    Located (fun ℓ => (L₁ ℓ ∨ L₂ ℓ) ∨ L₃ ℓ) (compose P K Q) :=
+  Located.disjointUnion (Located.disjointUnion hP hK) hQ
 
 /-- **The wiring, relocated**, is the wiring of the moved addresses. -/
 theorem relocate_wiring (A : Formula) (hw : ρ.MovesBelow w w') (hv : ρ.MovesBelow v v') :

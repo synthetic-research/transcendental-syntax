@@ -23,9 +23,10 @@ ES2022 as printed; (c) stays the established reconstruction in the main library.
   each of which keeps the subtree of the other (`swapReloc_movesBelow_self`, `movesBelow_comp`).
   Addresses of distinct indices are apart (`apart_of_index`).
 - *Entry by entry* (`MovesPlacement.head`, `MovesPlacement.tail`), *side by side and in turn*
-  (`MovesPlacement.append`, `MovesPlacement.of_fixed`, `MovesPlacement.comp`), and back, when the
-  first parts have the same formulas (`MovesPlacement.append_inv`); a moved placement has the same
-  formulas (`MovesPlacement.map_fst`). Each new entry comes from an entry of the same formula
+  (`MovesPlacement.append`, `MovesPlacement.take`, `MovesPlacement.drop`, `MovesPlacement.swapAt`,
+  `MovesPlacement.of_fixed`, `MovesPlacement.comp`), and back, when the first parts have the same
+  formulas (`MovesPlacement.append_inv`); a moved placement has the same formulas
+  (`MovesPlacement.map_fst`). Each new entry comes from an entry of the same formula
   (`MovesPlacement.exists_entry`), and subtrees moved from apart addresses are apart
   (`apart_of_movesBelow`), so a moved apart placement is apart (`MovesPlacement.placedApart`). Two
   relocations that move one placement onto another agree on its sites (`MovesPlacement.map_eq`), so
@@ -273,6 +274,42 @@ theorem MovesPlacement.append_inv : ∀ {Θ₁ Θ₁' Θ₂ Θ₂' : Placement},
             simp only [List.map_cons, List.cons.injEq] at hl
             exact hl.2)
           exact ⟨.cons C hw h₁, h₂⟩
+
+/-- **A relocation that moves a placement moves what is taken from the front.** -/
+theorem MovesPlacement.take (h : MovesPlacement ρ Θ Θ') :
+    ∀ n, MovesPlacement ρ (Θ.take n) (Θ'.take n) := by
+  induction h with
+  | nil => exact fun n => by simpa using MovesPlacement.nil
+  | cons C hw _ ih =>
+      intro n
+      cases n with
+      | zero => exact .nil
+      | succ n => exact .cons C hw (ih n)
+
+/-- **And what is dropped from it.** -/
+theorem MovesPlacement.drop (h : MovesPlacement ρ Θ Θ') :
+    ∀ n, MovesPlacement ρ (Θ.drop n) (Θ'.drop n) := by
+  induction h with
+  | nil => exact fun n => by simpa using MovesPlacement.nil
+  | cons C hw t ih =>
+      intro n
+      cases n with
+      | zero => exact .cons C hw t
+      | succ n => exact ih n
+
+/-- **And its entries exchanged** (`swapAt`), two adjacent ones. -/
+theorem MovesPlacement.swapAt (h : MovesPlacement ρ Θ Θ') :
+    ∀ n, MovesPlacement ρ (swapAt n Θ) (swapAt n Θ') := by
+  induction h with
+  | nil => exact fun n => by cases n <;> exact .nil
+  | cons C hw t ih =>
+      intro n
+      cases n with
+      | zero =>
+          cases t with
+          | nil => exact .cons C hw .nil
+          | cons D hw' t' => exact .cons D hw' (.cons C hw t')
+      | succ n => exact .cons C hw (ih n)
 
 /-- **A placement whose subtrees are kept** is moved onto itself. -/
 theorem MovesPlacement.of_fixed : ∀ {Θ : Placement}, (∀ c ∈ Θ, ρ.MovesBelow c.2 c.2) →
