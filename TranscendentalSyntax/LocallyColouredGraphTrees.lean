@@ -20,7 +20,8 @@ vertices are any type.
   vertex outside them to `v`; a walk in the tree becomes a walk among them, each step on the other
   side staying at `v`.
 - **A closed trail of positive length gives a cycle** (`exists_isCycle_of_closed`): cut it at two
-  traversals with one tail, and repeat.
+  traversals with one tail, and repeat. The statement gives a cycle of the graph only; that the
+  proof cuts it out of the trail as a contiguous part is not part of the statement.
 
 **Proofs.** Acyclicity goes along maps of edges that move the ends of each edge by a vertex map:
 cycles go forward along a map injective on edges and on vertices, and come back along one
@@ -605,7 +606,8 @@ theorem IsTree.filter {G : LocallyColouredGraph V} {v : V} (p : Edge V → Bool)
     rw [e₁, e₂] at hr
     exact hr
 
-/-- **A closed trail of positive length contains a cycle.** -/
+/-- **A closed trail of positive length gives a cycle** of the graph. The statement does not relate
+the cycle to the trail; the proof cuts it out as a contiguous part. -/
 theorem exists_isCycle_of_closed {G : LocallyColouredGraph V} {p : List G.Dart} (hp : p ≠ [])
     (ht : G.Trail p) (hc : G.head (p.getLast hp) = G.tail (p.head hp)) : ∃ q, G.IsCycle q := by
   suffices H : ∀ n (p : List G.Dart), p.length ≤ n → ∀ hp : p ≠ [], G.Trail p →
