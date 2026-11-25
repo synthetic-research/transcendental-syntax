@@ -96,6 +96,10 @@ import Experiments.LocalisedStellar.DefinableConditions
 import Experiments.LocalisedStellar.DefinableArrows
 import Experiments.LocalisedStellar.CorrectLinkings
 import Experiments.LocalisedStellar.DefinableArrowClasses
+import Experiments.LocalisedStellar.PlainRayErasure
+import Experiments.LocalisedStellar.ErasureCongruence
+import Experiments.LocalisedStellar.PaddedVehicle
+import Experiments.LocalisedStellar.UnsharedVehicle
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
