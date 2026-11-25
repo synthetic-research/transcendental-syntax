@@ -1,4 +1,5 @@
 import TranscendentalSyntax.LocallyColouredGraphs
+import TranscendentalSyntax.LocallyColouredGraphWalks
 
 /-!
 # Cusps, the order `◁`, and the Local Yeo principle as a statement
@@ -8,7 +9,8 @@ The notions of the Local Yeo theorem of Di Guardia, Laurent, Tortora de Falco an
 arXiv:2603.03262v1 (DLTV), for the graphs of `LocallyColouredGraphs`:
 - cusps and cusp-free (alternating) paths and cycles;
 - the order `◁` on vertex-colour pairs;
-- splitting vertices in the form a sequentialisation uses;
+- splitting vertices in the form a sequentialisation uses, which does not depend on the order of
+  the edges;
 - `LocalYeo.Principle`, the statement of what a sequentialisation takes from DLTV §3.
 
 `ParametrisedLocalYeo` proves DLTV's theorems, and `LocalYeo` proves the statement
@@ -21,7 +23,9 @@ arXiv:2603.03262v1 (DLTV), for the graphs of `LocallyColouredGraphs`:
 - **Splitting, in the form a sequentialisation uses** (`SplitsAt`): two distinct edges at `v` with
   different colours there are not joined in `G \ v`. `ParametrisedLocalYeo` has DLTV's own form,
   by cycles (`LocallyColouredGraph.Splitting`), and `LocalYeo` proves the direction from it to
-  `SplitsAt`.
+  `SplitsAt`. `SplitsAt` depends only on which edges the graph has, not on their order
+  (`splitsAt_of_perm`): two edges of one graph move back to two distinct edges of a permuted graph,
+  with the same ends and colours (`LocallyColouredGraphWalks`' `moveDart`) [derived].
 - **`LocalYeo.Principle`**: DLTV's Lemma 3.4, Theorem 3.6 read through `SplitsAt`, and Lemma 3.7
   under the global hypothesis that there is no cusp-free cycle. Its scope is set out below.
 
@@ -31,6 +35,9 @@ and alternating cycles are the objects of Yeo's theorem on edge-coloured graphs 
 form. The order `◁` is what makes their parametrised version work, and `SplitsAt` is the
 graph-theoretic content of a splitting vertex in sequentialisation. `LocalYeo.Principle` lets a
 sequentialisation state exactly what it takes from this theory (#58, C3; promotion package 5).
+`splitsAt_of_perm` sits beside `SplitsAt`, so that a module that reorders edges without using the
+Local Yeo theorem, as the commutation layer of the proof identity of cell derivations does, need not
+import the theorem.
 
 **Sources.** Quotations are from DLTV, with the page of the arXiv PDF.
 - §2.2, p. 6: "A cusp at v of color α is a triple (e, v, f ) where e and f are distinct edges
@@ -99,6 +106,11 @@ proof structures." The cell nets of package 5's later PRs are of that kind.
 mention cusps, `↱`, `◁` or splitting. They are unchanged but for the names of #413:
 `LocalYeo.CGraph` is `LocallyColouredGraph`, in namespace `TranscendentalSyntax.MLL`.
 `LocalYeo.Principle` keeps its name.
+
+`splitsAt_of_perm` comes from the research `TranscendentalSyntax/LocalYeoPerm.lean`, unchanged but
+for the names of #413. Package 5 put it in `LocalYeo`, and package 6's preparatory PR moved it here
+(#58, C3). For it, the module imports `LocallyColouredGraphWalks`, whose matching of positions
+(`exists_index_map_of_perm`, `moveDart`) it uses.
 -/
 
 namespace TranscendentalSyntax.MLL
@@ -148,6 +160,24 @@ Theorem 4.1): two distinct edges at `v` with different colours there are not joi
 def SplitsAt (v : V) : Prop :=
   ∀ d d' : G.Dart, G.tail d = v → G.tail d' = v → d.1 ≠ d'.1 →
     G.tailColour d ≠ G.tailColour d' → ¬ G.ReachAvoid v (G.head d) (G.head d')
+
+end LocallyColouredGraph
+
+namespace LocallyColouredGraph
+
+-- Reopened without the explicit `G` of the variables above: this lemma relates two graphs.
+
+/-- **`SplitsAt` depends only on the edges, not on their order**: two edges of `H` at `v` move
+back to two distinct edges of `G` at `v`, with the same colours and ends. -/
+theorem splitsAt_of_perm {V : Type} {G H : LocallyColouredGraph V} (h : G.Perm H) {v : V} :
+    G.SplitsAt v → H.SplitsAt v := by
+  intro hs d d' htd htd' hne hcol hr
+  obtain ⟨ψ, hinj, hψ⟩ := exists_index_map_of_perm h.symm
+  refine hs (moveDart ψ d) (moveDart ψ d') (by rw [tail_moveDart hψ]; exact htd)
+    (by rw [tail_moveDart hψ]; exact htd') (fun he => hne (hinj _ _ he))
+    (by rw [tailColour_moveDart hψ, tailColour_moveDart hψ]; exact hcol) ?_
+  rw [head_moveDart hψ, head_moveDart hψ]
+  exact reachAvoid_of_perm h.symm hr
 
 end LocallyColouredGraph
 
