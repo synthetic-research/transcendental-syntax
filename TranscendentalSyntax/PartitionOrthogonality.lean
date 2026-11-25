@@ -83,6 +83,12 @@ least.
   encoding parameter: `keys_bounded` gives one for every formula.
 - `Forest` is the library's acyclicity of the incidence constellation. That `Tree` agrees with
   "connected, with no cycle" in the usual sense for every finite multigraph is not formalised.
+  One direction is formalised, under hypotheses, in `PartitionTreeGraph`:
+  `Tree.isTree_kernelGraph` proves `Tree N P Q → (kernelGraph L f g).IsTree`, a tree of
+  `LocallyColouredGraphs` (an edge, no cycle, connected), when `P` and `Q` are the kernels of
+  namings `f` and `g` on the sites of a list `L` without repetition, so with that common domain,
+  and `N` bounds the keys of those sites. The converse is not formalised, and neither is the
+  unrestricted case of partial partitions with different domains.
 - `N` must bound the keys: below them a ray has no position and its link is lost
   (`PartitionOrthogonalityExamples.double_tree_below_keys`).
 - Lemma 2 is proved in the direction used: `W(A ⅋ B)^⊥` is contained in the unions of a partition
