@@ -22,12 +22,15 @@ import Probe.PolycategoryCutClosure
 import Probe.PolycategoryGraded
 import Probe.PolycategoryGradedStar
 import Probe.PolycategoryVarMembers
+import Probe.PolycategoryProfiles
 import Probe.ConflictPreservation
 import Probe.PolycategoryGenAxioms
 import Probe.PolycategoryGenProvability
 import Probe.PolycategoryFusedBlocks
 import Probe.PolycategoryInterpStars
 import Probe.PolycategoryTensorRule
+import Probe.PolycategoryVarClasses
+import Probe.PolycategoryErasedStar
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -56,9 +59,11 @@ run_cmd do
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
-    `Probe.PolycategoryVarMembers, `Probe.ConflictPreservation, `Probe.PolycategoryGenAxioms,
-    `Probe.PolycategoryGenProvability, `Probe.PolycategoryFusedBlocks,
-    `Probe.PolycategoryInterpStars, `Probe.PolycategoryTensorRule]
+    `Probe.PolycategoryVarMembers, `Probe.PolycategoryProfiles, `Probe.ConflictPreservation,
+    `Probe.PolycategoryGenAxioms, `Probe.PolycategoryGenProvability,
+    `Probe.PolycategoryFusedBlocks, `Probe.PolycategoryInterpStars,
+    `Probe.PolycategoryTensorRule, `Probe.PolycategoryVarClasses,
+    `Probe.PolycategoryErasedStar]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -500,3 +505,25 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms tensorCut_right
 #print axioms tensorRule
 #print axioms GDeriv.interp_eq_axStars
+-- Track D: the excess profile
+#print axioms TranscendentalSyntax.MLL.ProbeProfiles.defect_eq_excess_sum
+#print axioms TranscendentalSyntax.MLL.ProbeProfiles.excessCount_sameErased
+#print axioms TranscendentalSyntax.MLL.ProbeProfiles.excessCount_moves
+#print axioms TranscendentalSyntax.MLL.ProbeProfiles.excess_sum_cut
+-- Track D: the variable classes of a sign-tested member
+#print axioms TranscendentalSyntax.MLL.ProbeVarClasses.exists_patternedTest
+#print axioms TranscendentalSyntax.MLL.ProbeVarClasses.varClasses_of_signTested
+#print axioms TranscendentalSyntax.MLL.ProbeVarClasses.signTested_iff_varSide_varClasses
+-- Track D: the sign-tested arrows up to ~E, and degree 0
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.erasedArrows_rightStarUnits
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.clsE_not_injective
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.inclE_injective
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.inclE_surjective
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.inclE_comp
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.inclE_ident
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.degreeZeroIso
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.degreeZero_rightStarUnits
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.inclQ_not_surjective
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_bijective
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_comp
+#print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_eta
