@@ -23,8 +23,10 @@ can be done with them, and the independence of reachability from the order of th
   (`IsWalk.exists_path`).
 - **Cycles with a source** (`IsCycleAt`), with their reversal and rotation.
   - The cycles of `LocallyColouredGraphs` are the cycles with a source (`isCycle_iff`).
-  - Its trails are the walks (`dartChain_false_iff`), and its vertices the walks' `vlist`
-    (`verts_eq`).
+  - The chain condition of a trail, for a non-empty list of traversals, is being a walk from the
+    first traversal's tail (`dartChain_false_iff`). A trail also has pairwise distinct edges,
+    which this does not give.
+  - The vertices (`verts`) of a non-empty walk are its `vlist` (`verts_eq`).
 - **The order of the edges.**
   - A permutation of the edge list matches the positions (`exists_index_map_of_perm`).
   - Traversals move along the matching (`LocallyColouredGraph.moveDart`), keeping their ends and
