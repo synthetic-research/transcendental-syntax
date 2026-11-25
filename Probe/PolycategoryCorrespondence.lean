@@ -91,11 +91,14 @@ through `GDeriv.gnet`, whose sign test comes from the interpretation, which exec
   transported.
 
 **`hMGU`** is the first explicit argument wherever it appears.
-- It appears in `derivToNet` and every statement about it, `netToDeriv`, `GDeriv.reconstruct`,
-  `compD` (the reconstruction is chosen through the interpretation, which executes), `actD_mk_eq`,
-  the isomorphisms and the laws.
-- Static, without `hMGU`: `DerivE`, `GDeriv.net_staticCorrespondence`, `actD`, `identD`,
-  `net_identDeriv`, `GDeriv.net_ofDerivation`, `cutForm`, and the words and their permutations.
+- It appears wherever the interpretation (`GDeriv.interp`) or the G-net of a derivation
+  (`GDeriv.gnet`) does, since both execute: `derivToNet`, `netToDeriv` and the statements about
+  them, the interpretation lemmas (`GDeriv.interp_exchWord`, `GDeriv.interp_cutForm`),
+  `GDeriv.reconstruct` and `compD` (the reconstruction is chosen through the interpretation),
+  `actD_mk_eq`, `GDeriv.net_correspondence`, the isomorphisms and the laws.
+- Static, without `hMGU`: `DerivE`, `GDeriv.net_staticCorrespondence`, `cutForm`, `actD` and its
+  well-definedness, `identD`, `net_identDeriv`, `GDeriv.net_ofDerivation`, `GDeriv.net_exch`, and
+  the words and their permutations (`exists_wordIso`).
 
 **Not claimed.**
 - Cut elimination as a rewriting system: the reconstruction is chosen, not computed, and nothing
@@ -208,11 +211,12 @@ end Quotient
 
 section Static
 
-/-- **The static correspondence, without `hMGU`**: (i) the net of a class is well defined and
-injective up to presentation (A2's kernel, `GDeriv.net_presentationEquivalent_iff`); (ii) every
-correct G-net is presented by the net of a cut-free derivation (`GNet.exists_gderiv_net`). So the
-G-nets up to presentation inject into `DerivE Γ`; this is not a bijection: that every derivation's
-net presents a G-net is (iii) of `GDeriv.net_correspondence`, which takes `hMGU`. -/
+/-- **The static correspondence, without `hMGU`: injective, and onto the correct G-nets' classes
+from the G-net side.** (i) `[d] ↦ [d.net]` is well defined and injective up to presentation (A2's
+kernel, `GDeriv.net_presentationEquivalent_iff`). (ii) Every correct G-net is presented by the net
+of a cut-free derivation (`GNet.exists_gderiv_net`). It is not a bijection: that the net of every
+cut-free derivation presents a G-net is (iii) of `GDeriv.net_correspondence`, which takes
+`hMGU`. -/
 theorem GDeriv.net_staticCorrespondence (Γ : List Formula) :
     (∀ (d d' : GDeriv Γ) (hd : d.CutFree) (hd' : d'.CutFree),
         d.net.PresentationEquivalent d'.net ↔ GDeriv.Equiv d d' hd hd') ∧
