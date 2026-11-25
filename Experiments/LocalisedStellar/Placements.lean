@@ -37,13 +37,15 @@ tests of its formulas (`LocalisedStellar.Interpretation`, item 9).
 - *Parts of a placement, in any order.* A placement whose addresses, counted, are among those of an
   apart placement is apart (`placedApart_of_addresses`), and two such parts have apart sites
   (`placedSites_apart_of_addresses`). The counts are an argument that `omega` fills. This
-  generalises `placedApart_of_snd_sublist` and the main library's `PlacedApart.perm`.
+  generalises `placedApart_of_snd_sublist` and the main library's `PlacedApart.perm`. Apartness of
+  two sets of sites is symmetric (`apart_comm`).
 - *The children of an address.* The children of apart addresses are apart
   (`apart_children_of_apart`), and an address whose two children are apart from another one is apart
   from it (`apart_of_children`), so an entry may take the place of its two children
   (`placedApart_of_children`). With the main library's `PlacedApart.children`, which puts the two
   children of an entry in its place, and `placedApart_of_addresses`, these give the apartness of the
-  premises of the multiplicative rules.
+  premises of the multiplicative rules. The children of three entries, in their places, are apart
+  (`placedApart_three_children`).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`).
 - Item 5 [H3]: orthogonality, which does not see presentations (`Orthogonal.of_equiv`).
@@ -366,6 +368,10 @@ theorem pairwise_of_count_le {α : Type} [BEq α] [LawfulBEq α] {R : α → α 
         · exact hR (hl.2.2 y hs x List.mem_cons_self)
         · exact hl.2.1.1 y ((List.mem_cons.mp hu).resolve_left fun h => e h.symm)
 
+/-- **Apart sets of sites are apart in the other order.** -/
+theorem apart_comm {L₁ L₂ : StableSite → Prop} (h : Apart L₁ L₂) : Apart L₂ L₁ :=
+  fun ℓ h₁ h₂ => h ℓ h₂ h₁
+
 /-- **Apartness sees the addresses only, in any order, and passes to parts**: a placement is apart
 when its addresses, counted, are among those of an apart placement. The count is checked by
 `omega`. -/
@@ -387,6 +393,25 @@ theorem placedSites_apart_of_addresses {Θ Θ₁ Θ₂ : Placement} (hap : Place
         List.count_append, List.count_cons, List.count_nil]
       omega) : Apart (placedSites Θ₁) (placedSites Θ₂) :=
   placedSites_append_apart (placedApart_of_addresses hap h)
+
+/-- **The children of three entries of an apart placement, in their places, are apart**, for any
+formulas. -/
+theorem placedApart_three_children {C D E : Formula} {u v w : SequentVertex} {Θ : Placement}
+    (hap : PlacedApart ((E, u) :: (E, v) :: (E, w) :: Θ)) :
+    PlacedApart ((C, child u .left) :: (D, child u .right) :: (C, child v .left) ::
+      (D, child v .right) :: (C, child w .left) :: (D, child w .right) :: Θ) := by
+  have h₁ : PlacedApart ((C, child u .left) :: (D, child u .right) :: (E, v) :: (E, w) :: Θ) :=
+    PlacedApart.children hap
+  have h₂ : PlacedApart ((E, v) :: (C, child u .left) :: (D, child u .right) :: (E, w) :: Θ) :=
+    placedApart_of_addresses h₁
+  have h₃ : PlacedApart ((C, child v .left) :: (D, child v .right) :: (C, child u .left) ::
+      (D, child u .right) :: (E, w) :: Θ) := PlacedApart.children h₂
+  have h₄ : PlacedApart ((E, w) :: (C, child v .left) :: (D, child v .right) ::
+      (C, child u .left) :: (D, child u .right) :: Θ) := placedApart_of_addresses h₃
+  have h₅ : PlacedApart ((C, child w .left) :: (D, child w .right) :: (C, child v .left) ::
+      (D, child v .right) :: (C, child u .left) :: (D, child u .right) :: Θ) :=
+    PlacedApart.children h₄
+  exact placedApart_of_addresses h₅
 
 /-- **Where the dual of `Θ'` is a part of `Θ`, the sites of `Θ'` are sites of `Θ`, with the opposite
 signs**, for apart placements. -/

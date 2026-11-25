@@ -99,10 +99,11 @@ and no equivalence with ES2022's semantics is claimed. MLL without units.
 **Not here.** The duality of morphisms (`LocalisedStellar.MorphismDuality`). The comparison of this
 category with the unary hom-sets of Shulman's `∗`-polycategory of arrows
 (`LocalisedStellar.ArrowStarPolycategory`). The retraction of all morphisms onto this category, its
-kernel and its factorisation are not ported here. Statements of the research probes
-`Probe/AdmissibleCategory.lean`, `Probe/CanonicalRetraction.lean` (`rootComp_isMorphism`,
-`rootIdent_isAdmissible`) and `Probe/RetractionKernel.lean` (the two classes at the roots), of
-branch `research/c3-v0-formula-associativity`, unchanged but for the changes above.
+kernel and its factorisation are in `LocalisedStellar.MorphismRetraction`, derived from
+normalisation. Statements of the research probes `Probe/AdmissibleCategory.lean`,
+`Probe/CanonicalRetraction.lean` (`rootComp_isMorphism`, `rootIdent_isAdmissible`) and
+`Probe/RetractionKernel.lean` (the two classes at the roots), of branch
+`research/c3-v0-formula-associativity`, unchanged but for the changes above.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

@@ -66,8 +66,8 @@ that cannot be dropped, `LocalisedStellar.CanonicalIdentity` the canonical ident
 `LocalisedStellar.Admissibility` the admissible morphisms and arrows, closed under composition,
 `LocalisedStellar.WiringRelocation` the cut of an admissible member with the wiring,
 `LocalisedStellar.UnitLaws` the unit laws, exactly at the admissible entries,
-`LocalisedStellar.IdentityCriterion` which objects have identities,
-`LocalisedStellar.LawRecords` the records of the laws of a category and of a duality,
+`LocalisedStellar.IdentityCriterion` which objects have identities, `LocalisedStellar.LawRecords`
+the records of the laws of a category, of a duality, of a retraction and of a map of arrows,
 `LocalisedStellar.AdmissibleCategory` the category of the admissible morphisms,
 `LocalisedStellar.MorphismDuality` the duality of morphisms, `LocalisedStellar.ParRule` the par
 rule, `LocalisedStellar.TensorRule` the tensor rule, `LocalisedStellar.EtaExpandedCut` the
@@ -77,8 +77,11 @@ unions, `LocalisedStellar.CyclicOperadLaws` the records of the laws of a coloure
 `LocalisedStellar.ArrowOperad` the arrows as a coloured cyclic operad,
 `LocalisedStellar.ArrowTensor` the tensor and the cotensor of arrows,
 `LocalisedStellar.StarPolycategoryLaws` the records of Shulman's Definition 7.2 for right-sided
-sequents, `LocalisedStellar.ArrowStarPolycategory` the arrows as Shulman's `∗`-polycategory, and
-`LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
+sequents, `LocalisedStellar.ArrowStarPolycategory` the arrows as Shulman's `∗`-polycategory,
+`LocalisedStellar.ArrowNormalisation` the normalisation of arrows,
+`LocalisedStellar.NormalisationLaws` its laws on the connectives and its kernel,
+`LocalisedStellar.MorphismRetraction` the retraction of morphisms, and `LocalisedStellar.Examples`,
+`LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
 `LocalisedStellar.SourceUniverseExamples` exercise them.
@@ -171,7 +174,10 @@ cotensor, which are in `LocalisedStellar.ArrowLaws`, `LocalisedStellar.ArrowOper
 `LocalisedStellar.ArrowTensor`, with their records of laws in `LocalisedStellar.CyclicOperadLaws`;
 the arrows as Shulman's `∗`-polycategory, for right-sided sequents, which are in
 `LocalisedStellar.ArrowStarPolycategory`, with their records in
-`LocalisedStellar.StarPolycategoryLaws`;
+`LocalisedStellar.StarPolycategoryLaws`; the normalisation of arrows and the retraction of
+morphisms, which are in `LocalisedStellar.ArrowNormalisation`,
+`LocalisedStellar.NormalisationLaws` and `LocalisedStellar.MorphismRetraction`, with the records of
+a retraction and of a map of arrows in `LocalisedStellar.LawRecords`;
 completeness on balanced sequents and the unbalanced completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of associativity on arbitrary
 behaviours, which are in `LocalisedStellar.Associativity`, and its proof on formulas, which is in
