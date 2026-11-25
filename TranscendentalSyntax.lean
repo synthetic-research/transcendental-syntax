@@ -115,6 +115,9 @@ import TranscendentalSyntax.SequentTestClasses
 import TranscendentalSyntax.SwitchingGraphWalks
 import TranscendentalSyntax.LocallyColouredGraphs
 import TranscendentalSyntax.LocallyColouredGraphWalks
+import TranscendentalSyntax.LocalYeoPrinciple
+import TranscendentalSyntax.ParametrisedLocalYeo
+import TranscendentalSyntax.LocalYeo
 import TranscendentalSyntax.LocallyColouredGraphTrees
 import TranscendentalSyntax.PartitionTreeGraph
 import TranscendentalSyntax.CorrectionGraphs
