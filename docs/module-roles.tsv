@@ -252,6 +252,8 @@ TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 TranscendentalSyntax.CoxeterWords	P	root
 TranscendentalSyntax.CoxeterPresentation	P	root
+TranscendentalSyntax.CellDerivationMoves	P	root
+TranscendentalSyntax.ODerivations	S	root
 Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C

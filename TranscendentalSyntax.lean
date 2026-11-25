@@ -212,3 +212,5 @@ import TranscendentalSyntax.LocatedOneClassCompleteness
 import TranscendentalSyntax.LocatedOneClassCertification
 import TranscendentalSyntax.CoxeterWords
 import TranscendentalSyntax.CoxeterPresentation
+import TranscendentalSyntax.CellDerivationMoves
+import TranscendentalSyntax.ODerivations
