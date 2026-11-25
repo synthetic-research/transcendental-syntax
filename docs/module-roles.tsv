@@ -231,6 +231,7 @@ TranscendentalSyntax.ScopedUnifierReification	S
 TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 TranscendentalSyntax.LocalYeoGraphs	P	root
+TranscendentalSyntax.CellNets	P	root
 Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C

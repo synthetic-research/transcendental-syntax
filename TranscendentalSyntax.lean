@@ -197,3 +197,4 @@ import TranscendentalSyntax.LocatedOneClassTests
 import TranscendentalSyntax.LocatedOneClassCompleteness
 import TranscendentalSyntax.LocatedOneClassCertification
 import TranscendentalSyntax.LocalYeoGraphs
+import TranscendentalSyntax.CellNets
