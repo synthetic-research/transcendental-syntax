@@ -87,7 +87,8 @@ least.
   (`PartitionOrthogonalityExamples.double_tree_below_keys`).
 - Lemma 2 is proved in the direction used: `W(A ⅋ B)^⊥` is contained in the unions of a partition
   in `W(A)^⊥` and one in `W(B)^⊥`. The converse is not formalised.
-- The count `#links = #stars − 1` of a tree is not formalised.
+- The count `#links = #stars − 1` of a tree is in `PartitionTreeCount` (`tree_count`), for
+  partitions of sites whose keys are below `N`.
 -/
 
 namespace TranscendentalSyntax.MLL.SitePartition
