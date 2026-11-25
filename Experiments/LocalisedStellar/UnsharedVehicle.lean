@@ -28,8 +28,13 @@ In the localised stellar model ((V0) in #58, C3). Like the rest of the model, th
 experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the
 established reconstruction in the main library.
 
-**What it does not say.** Whether some orthogonality separates these two from the definable vehicles
-is not settled here. No `hMGU` is used.
+**What it does not say.** That some orthogonality separates these two from the definable vehicles
+is not proved in this module. The sign test of `LocalisedStellar.SignTest` does: at `⊢ Xᵢ, Xᵢ^⊥`,
+which meets its zero-defect condition, an admissible arrow is orthogonal to the sign test exactly
+when its erasure is definable (`signTest_iff_erasePlain_definable`), and neither star has a plain
+ray to erase, so by that theorem neither passes it. And the biorthogonal of the definable arrows is
+the definable arrows up to erasure (`definable_biorthogonal`,
+`LocalisedStellar.DefinabilityBehaviour`). No `hMGU` is used.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
 `LocalisedStellar.Interpretation` and `LocalisedStellar.Atoms` (membership and the gluing
