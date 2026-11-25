@@ -113,6 +113,13 @@ theorem leafLabel_of_isVertex {Γ : List Formula} {x : SequentVertex} {C : Formu
   obtain ⟨B, hB, hx⟩ := h
   exact (subAtSeq_vertexPos Γ 0 0 x (Nat.zero_le _) (by rw [Nat.sub_zero]; exact hB) hx).2
 
+/-- **A leaf is a vertex with its label.** -/
+theorem isVertex_leafLabel {Γ : List Formula} {x : SequentVertex} (hx : x ∈ leafVertices Γ 0) :
+    IsVertex Γ x (leafLabel Γ x) := by
+  obtain ⟨C, hC, -⟩ := mem_leafVertices_iff.mp hx
+  rw [leafLabel_of_isVertex hC]
+  exact hC
+
 /-- **A positive atom** `Xᵢ`. -/
 def Formula.IsPositiveAtom : Formula → Bool
   | .atom _ => true
@@ -329,6 +336,53 @@ theorem oneLinkStar_variantMap {u v u' v' : SequentVertex}
 theorem oneLinkingVehicle_apply (L : Links) (i : Nat) :
     oneLinkingVehicle L i = (L[i]?).map fun e => oneLinkStar e.1 e.2 := by
   simp [oneLinkingVehicle, RawConstellation.ofList]
+
+/-- **A constellation whose stars are the link stars of a pair function presents their vehicle**,
+the pairs listed by the stars' indices: the enumeration of the localised stellar model's
+`exists_vehicle_of_wireShaped`, with the pairs given. -/
+theorem presents_of_pairs {Φ : RawConstellation signature} {N : Nat} (hN : Φ.SupportBelow N)
+    (pair : Nat → SequentVertex × SequentVertex)
+    (hpair : ∀ k s, Φ k = some s → Nonempty (s.VariantMap (oneLinkStar (pair k).1 (pair k).2))) :
+    Φ.PresentationEquivalent
+      (oneLinkingVehicle (((List.range N).filter fun k => (Φ k).isSome).map pair)) := by
+  let enum : List Nat := (List.range N).filter fun k => (Φ k).isSome
+  have hmem : ∀ k, k ∈ enum ↔ (Φ k).isSome := fun k => by
+    simp only [enum, List.mem_filter, List.mem_range]
+    exact ⟨fun h => h.2, fun h => ⟨hN k h, h⟩⟩
+  have hnd : enum.Nodup := List.nodup_range.filter _
+  have happ : ∀ j, oneLinkingVehicle (enum.map pair) j =
+      (enum[j]?).map fun k => oneLinkStar (pair k).1 (pair k).2 := fun j => by
+    rw [oneLinkingVehicle_apply, List.getElem?_map, Option.map_map]
+    rfl
+  have hlt : ∀ j, (oneLinkingVehicle (enum.map pair) j).isSome → j < enum.length := fun j h => by
+    rw [happ] at h
+    rcases Nat.lt_or_ge j enum.length with h' | h'
+    · exact h'
+    · simp [List.getElem?_eq_none h'] at h
+  have hsome : ∀ j, j < enum.length → (oneLinkingVehicle (enum.map pair) j).isSome := fun j h => by
+    rw [happ, List.getElem?_eq_getElem h]
+    rfl
+  have hidx : ∀ k, (Φ k).isSome → enum.idxOf k < enum.length := fun k h =>
+    List.idxOf_lt_length_of_mem ((hmem k).mpr h)
+  refine ⟨{
+    occurrence :=
+      { forward := fun o => ⟨enum.idxOf o.val, hsome _ (hidx o.val o.property)⟩
+        backward := fun o => ⟨enum[o.val]'(hlt _ o.property),
+          (hmem _).mp (List.getElem_mem _)⟩
+        leftInv := fun o => Subtype.ext (List.getElem_idxOf (hidx o.val o.property))
+        rightInv := fun o => Subtype.ext (hnd.idxOf_getElem _ (hlt _ o.property)) }
+    star := fun o => Classical.choice ?_ }⟩
+  obtain ⟨k, hk⟩ := o
+  have h₁ : Φ k = some (Φ.starAt ⟨k, hk⟩) := (Option.some_get hk).symm
+  have h₂ : (oneLinkingVehicle (enum.map pair)).starAt
+      ⟨enum.idxOf k, hsome _ (hidx k hk)⟩ = oneLinkStar (pair k).1 (pair k).2 := by
+    have := happ (enum.idxOf k)
+    rw [List.getElem?_eq_getElem (hidx k hk), List.getElem_idxOf (hidx k hk)] at this
+    simp [RawConstellation.starAt, this]
+  show Nonempty ((Φ.starAt ⟨k, hk⟩).VariantMap ((oneLinkingVehicle (enum.map pair)).starAt
+    ⟨enum.idxOf k, hsome _ (hidx k hk)⟩))
+  rw [h₂]
+  exact hpair k _ h₁
 
 /-- **Each pair of `L` is a pair of `L'`, in the same orientation**, when their polarised vehicles
 are equivalent presentations. -/

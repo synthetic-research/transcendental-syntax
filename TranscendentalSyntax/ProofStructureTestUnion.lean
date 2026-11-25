@@ -189,6 +189,36 @@ namespace TranscendentalSyntax.MLL
 
 open SourceStellar
 
+/-! ## Plain terms are the terms with no colour -/
+
+/-- **A term is plain exactly when it has no colour**: the Boolean `Term.hasColour` decides
+`PlainTerm`. -/
+theorem plainTerm_iff_hasColour_eq_false :
+    ∀ t : Term signature, PlainTerm t ↔ t.hasColour = false
+  | .var x => ⟨fun _ => rfl, fun _ => .var x⟩
+  | .app (.plain f) args => by
+      constructor
+      · exact PlainTerm.hasColour_eq_false
+      · intro h
+        refine .app f args fun i => (plainTerm_iff_hasColour_eq_false (args i)).mpr ?_
+        have := (List.any_eq_false.mp h) i (List.mem_finRange i)
+        simpa using this
+  | .app (.colour b f hf) args => by
+      constructor
+      · intro h; cases h
+      · intro h; simp [Term.hasColour] at h
+
+/-- **Deciding classically that a term is not plain is reading its colour.** -/
+theorem decide_not_plain_eq_hasColour (t : Term signature) :
+    (@decide (¬ PlainTerm t) (Classical.propDecidable _)) = t.hasColour := by
+  by_cases h : PlainTerm t
+  · simp [h, (plainTerm_iff_hasColour_eq_false t).mp h]
+  · have : t.hasColour = true := by
+      cases hc : t.hasColour
+      · exact absurd ((plainTerm_iff_hasColour_eq_false t).mpr hc) h
+      · rfl
+    simp [h, this]
+
 variable {n : Nat}
 
 /-! ## Telling rays apart -/

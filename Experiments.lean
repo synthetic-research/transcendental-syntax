@@ -111,6 +111,7 @@ import Experiments.LocalisedStellar.SignTestedCut
 import Experiments.LocalisedStellar.DefectGrading
 import Experiments.LocalisedStellar.GradedStarPolycategory
 import Experiments.LocalisedStellar.VariableMembers
+import Experiments.LocalisedStellar.Recognition
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
