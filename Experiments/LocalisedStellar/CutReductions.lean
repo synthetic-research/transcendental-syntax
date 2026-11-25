@@ -1,5 +1,7 @@
+import Experiments.LocalisedStellar.ArrowLaws
 import Experiments.LocalisedStellar.CutDerivationVehicles
-import Experiments.LocalisedStellar.NormalisationLaws
+import Experiments.LocalisedStellar.TensorParStep
+import Experiments.LocalisedStellar.UnitLaws
 
 /-!
 # The localised stellar model: the cut reductions, as equations
@@ -43,7 +45,7 @@ of the append of lists, which a placement does not see (`CutDerivation.interp_ca
   (`CutDerivation.interp_cut_tensor_right`), and a cut, with the cut formula in its first premise
   (`CutDerivation.interp_cut_cut_left`, from (A2)) or in its second
   (`CutDerivation.interp_cut_cut_right`, from (A1)). For the tensor, the other premise is a
-  bystander (`wiredCut_bystander`, `LocalisedStellar.NormalisationLaws`).
+  bystander (`wiredCut_bystander`, `LocalisedStellar.WiredCut`).
 - *Under the rules* (`CutDerivation.Same.par`, `CutDerivation.Same.tensor`,
   `CutDerivation.Same.exch`, `CutDerivation.Same.cut`): having the same interpretation
   (`CutDerivation.Same`) is respected by the rules, so the equations can be used inside a
@@ -66,8 +68,8 @@ ES2022's semantics, and it is not a proof of the result that Eng and Seiller sta
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
 `LocalisedStellar.CutDerivationVehicles`, `LocalisedStellar.ArrowLaws`, `LocalisedStellar.UnitLaws`
-and `LocalisedStellar.TensorParStep`, through their theorems, and of
-`LocalisedStellar.NormalisationLaws` (bystanders).
+and `LocalisedStellar.TensorParStep`, through their theorems, and of `LocalisedStellar.WiredCut`
+(bystanders).
 
 **Changes from the research proofs.** The statements of the probe `Probe/CutReductions.lean`, of
 branch `research/c3-v0-formula-associativity`, unchanged but for library forms, as in

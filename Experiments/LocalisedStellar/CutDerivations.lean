@@ -1,4 +1,3 @@
-import Experiments.LocalisedStellar.ArrowNormalisation
 import Experiments.LocalisedStellar.TensorRule
 
 /-!
@@ -68,7 +67,7 @@ branch `research/c3-v0-formula-associativity`, but for these.
   `admissibleAt_children_iff` stands for the probe's `admissibleAt_par_iff` and
   `admissibleAt_tensor_iff`.
 - `placedApart_fresh` is the instance, at the first fresh index, of `placedApart_fresh_two`
-  (`LocalisedStellar.ArrowNormalisation`).
+  (`LocalisedStellar.PlacementRelocation`).
 - Not ported: the naturality of the interpretation and the independence of the cut addresses up to
   `PlainSiteEquivalent` (`interp_moves`, `interp_cut_independent`, `wiredCut_relocate_placed`); both
   hold up to presentation (`LocalisedStellar.CutDerivationVehicles`).

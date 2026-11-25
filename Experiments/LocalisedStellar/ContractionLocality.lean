@@ -35,6 +35,8 @@ sense (role X), not ES2022 as printed; (c) stays the established reconstruction 
   (`frozenContraction_disjointUnion_right`, `frozenContraction_disjointUnion_left`), and sites where
   there is no ray change nothing (`frozenContraction_sitesUnion`, on either side of the union,
   `frozenContraction_sitesUnion_left`).
+- *A frozen cut with a bystander* (`frozenCut_bystander`): a union whose second part has no ray at
+  the interface is cut as its first part is, beside the second, up to presentation.
 
 Every equivalence is of presentations (`RawConstellation.PresentationEquivalent`): a bijection of
 the stars and, for each star, a bijection of its rays and one permutation of the variables.
@@ -64,9 +66,9 @@ and no equivalence with ES2022's semantics is claimed.
 **Not here.** Two frozen cuts, in `LocalisedStellar.CutCoherence`. The example that a side with no
 link across need not stay as it is, which bounds the last facts, is `left_needs_noSelectedRay` (on
 `frozenCut_left`), in `LocalisedStellar.ContractionCounterexamples`. Statements of the research
-probes `Probe/FrozenCutCoherence.lean` (its locality and its facts on freezing) and
-`Probe/WiredAssoc.lean` (its `frozenCut_congr`), of branch `research/c3-v0-formula-associativity`,
-unchanged.
+probes `Probe/FrozenCutCoherence.lean` (its locality and its facts on freezing),
+`Probe/WiredAssoc.lean` (its `frozenCut_congr`) and `Probe/ArrowNormalisationLaws.lean` (its
+`frozenCut_bystander`), of branch `research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -294,5 +296,28 @@ theorem frozenContraction_sitesUnion_left (h : X.NoSelectedRay (siteColours L₁
   exact frozenContraction_sitesUnion hMGU h
 
 end Frozen
+
+/-! ## A frozen cut with a bystander -/
+
+section Bystander
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  {f g h : RawConstellation signature} {L S : StableSite → Prop}
+
+/-- **A frozen cut with a bystander**: a union whose second part has no ray at the interface is cut
+as its first part is, beside the second, up to presentation. -/
+theorem frozenCut_bystander (hS : Apart L S) (hg : Located S g) :
+    (frozenCut hMGU L (f.disjointUnion g) h).PresentationEquivalent
+      ((frozenCut hMGU L f h).disjointUnion g) := by
+  obtain ⟨a⟩ := frozenContraction_congr hMGU (L := L)
+    ⟨(RawConstellation.disjointUnion_assoc f g h).trans
+      (((RawConstellation.PresentationEquiv.refl f).disjointUnion
+        (RawConstellation.disjointUnion_comm g h)).trans
+        (RawConstellation.disjointUnion_assoc f h g).symm)⟩
+  obtain ⟨b⟩ := frozenContraction_disjointUnion_right hMGU (X := f.disjointUnion h) (Y := g)
+    (L := L) (noSelectedRay_of_apart hS hg)
+  exact ⟨a.trans b⟩
+
+end Bystander
 
 end TranscendentalSyntax.MLL.LocalisedStellar
