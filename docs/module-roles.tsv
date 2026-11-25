@@ -495,6 +495,7 @@ Experiments.LocalisedStellar.SignTest	X
 Experiments.LocalisedStellar.DefinabilityBehaviour	X
 Experiments.LocalisedStellar.AdmissibilityTests	X
 Experiments.LocalisedStellar.Recognition	X
+Experiments.LocalisedStellar.RecognitionAt	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X

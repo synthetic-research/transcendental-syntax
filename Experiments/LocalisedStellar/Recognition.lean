@@ -16,13 +16,22 @@ constellation `Φ` with support below `N`,
   `recognise Γ N Φ = true ↔ DefinableUpToErased (rootPlacement Γ 0) Φ`:
 
 the recogniser decides definability up to erasing the plain rays (`~E`, of
-`LocalisedStellar.DefinabilityBehaviour`), not strict definability. No count, no admissibility, no
-membership, no `Γ ≠ []` and no `hMGU` is asked.
+`LocalisedStellar.DefinabilityBehaviour`), not strict definability, for the constellations with
+support below `N`. Beside that bound, no count, no admissibility, no membership, no `Γ ≠ []` and no
+`hMGU` is asked.
 - Without erasing (`recognise_noPlainRays_iff_definable`): `noPlainRays N Φ && recognise Γ N Φ`
   decides `IsDefinableArrow (rootPlacement Γ 0) Φ`, strict definability, the model's reference
   notion.
 - With the zero-defect condition `2(k⊗ + 1) = n` and `Γ ≠ []` (`recognise_iff_placed_signTest`), the
   recogniser decides the members that pass the sign test, through `definableUpToErased_iff`.
+
+**Its contract: the support bound.** `recognise Γ N Φ` reads only the stars of `Φ` below `N`, and
+it does not check `Φ.SupportBelow N`, which it cannot decide for an arbitrary raw constellation, a
+function on all the indices. So the bound is a hypothesis of every theorem here, and the
+constellations outside it are not covered: an axiom vehicle with one more star at an index `N` or
+above passes the bounded scan, and need not be definable. The Boolean is not a checker of arbitrary
+raw constellations. An executable interface would be a later wrapper for finite inputs, with the
+support bound derived from their construction.
 
 **Negative: it does not decide membership** (`unshared_mem_not_signTest`). `⊢ X₀, X₀^⊥` meets the
 zero-defect condition, and the unshared star `[+u(X), −v(Y)]` of `LocalisedStellar.UnsharedVehicle`
@@ -84,16 +93,17 @@ but for the names and `hMGU`.
   library is about.
 - Docstrings: that of `recognise_noPlainRays_iff_definable` no longer says that the erasure of
   plain rays is missing (`LocalisedStellar.PlainRayErasure` has it); that of `presents_of_pairs`
-  names the model's `exists_vehicle_of_wireShaped`, not the research track that proved it; and
-  `decide_not_plain_eq_hasColour` has one.
+  names the model's `exists_vehicle_of_wireShaped`, not the research track that proved it;
+  `decide_not_plain_eq_hasColour` has one; and that of `recognise` states its contract, the
+  support bound, from the review of #407.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
 and no equivalence with ES2022's semantics is claimed. The root placement of a list of formulas; MLL
 without units.
 
-**Not here.** The recogniser at other placements, which needs a relocation of the sites; a verified
-bound on the running time.
+**Not here.** The recogniser at every apart placement, in `LocalisedStellar.RecognitionAt`; a
+verified bound on the running time.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -499,8 +509,10 @@ end Correct
 
 section Recogniser
 
-/-- **The recogniser of `⊢ Γ`**, for a constellation with support below `N`: every star, its plain
-rays erased, reads as a polarised link, and the links read off are a correct linking of `⊢ Γ`. -/
+/-- **The recogniser of `⊢ Γ`**, for a constellation with support below `N`: every star below `N`,
+its plain rays erased, reads as a polarised link, and the links read off are a correct linking of
+`⊢ Γ`. It reads no star at `N` or above and does not check the bound, which its theorems take as a
+hypothesis. -/
 def recognise (Γ : List Formula) (N : Nat) (Φ : RawConstellation signature) : Bool :=
   allLinks Γ N Φ && checkLinking Γ (readLinks Γ N Φ)
 

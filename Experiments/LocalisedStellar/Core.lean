@@ -94,7 +94,8 @@ of the stars of a member, `LocalisedStellar.VariablePairing` the definable arrow
 `LocalisedStellar.ColourTests` the tests with coloured leaves, `LocalisedStellar.SignTest` one test
 for definability up to erasure, `LocalisedStellar.DefinabilityBehaviour` its members and their
 biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that no tests cut out,
-`LocalisedStellar.Recognition` a recogniser of definability up to erasure, and
+`LocalisedStellar.Recognition` a recogniser of definability up to erasure,
+`LocalisedStellar.RecognitionAt` the recogniser at every apart placement, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -207,7 +208,8 @@ count of the stars of a member and the definable arrows by that count, which are
 `LocalisedStellar.VariablePairing`; the colour tests, the sign test and the two behaviour results,
 which are in `LocalisedStellar.ColourTests`, `LocalisedStellar.SignTest`,
 `LocalisedStellar.DefinabilityBehaviour` and `LocalisedStellar.AdmissibilityTests`; the recogniser
-of definability up to erasure, which is in `LocalisedStellar.Recognition`; completeness on balanced
+of definability up to erasure, at the root placement and at every apart placement, which are in
+`LocalisedStellar.Recognition` and `LocalisedStellar.RecognitionAt`; completeness on balanced
 sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
