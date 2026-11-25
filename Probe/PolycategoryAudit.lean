@@ -579,3 +579,8 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.CellNets.CDeriv.toGDeriv_cutFree
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.toGDeriv_toCDeriv
 #print axioms TranscendentalSyntax.MLL.CellNets.CDeriv.toCDeriv_toGDeriv
+-- WP3: Track D's blocks are the cells placed at the roots
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.getElem?_cellSwapAt
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exchIso_pos_getElem?
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.blocks_toGDeriv_at
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.blocks_toGDeriv
