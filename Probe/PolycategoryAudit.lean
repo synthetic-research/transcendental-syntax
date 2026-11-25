@@ -31,6 +31,7 @@ import Probe.PolycategoryInterpStars
 import Probe.PolycategoryTensorRule
 import Probe.PolycategoryVarClasses
 import Probe.PolycategoryErasedStar
+import Probe.PolycategoryRepresentation
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -63,7 +64,7 @@ run_cmd do
     `Probe.PolycategoryGenAxioms, `Probe.PolycategoryGenProvability,
     `Probe.PolycategoryFusedBlocks, `Probe.PolycategoryInterpStars,
     `Probe.PolycategoryTensorRule, `Probe.PolycategoryVarClasses,
-    `Probe.PolycategoryErasedStar]
+    `Probe.PolycategoryErasedStar, `Probe.PolycategoryRepresentation]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -527,3 +528,7 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_bijective
 #print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_comp
 #print axioms TranscendentalSyntax.MLL.ProbeErasedStar.linkingToErased_eta
+-- P9 (d′), step 14: Theorem A1, the representation theorem
+#print axioms gnet_represents
+#print axioms GNet.comp_sameErased
+#print axioms GNet.ident_sameErased
