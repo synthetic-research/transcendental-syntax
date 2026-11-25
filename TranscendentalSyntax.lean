@@ -203,3 +203,10 @@ import TranscendentalSyntax.LocalYeo
 import TranscendentalSyntax.PartitionTreeGraph
 import TranscendentalSyntax.CellSequentialisation
 import TranscendentalSyntax.LocalYeoPerm
+import TranscendentalSyntax.CoxeterWords
+import TranscendentalSyntax.CellDerivationMoves
+import TranscendentalSyntax.CoxeterPresentation
+import TranscendentalSyntax.CellDerivationCommutation
+import TranscendentalSyntax.CellNetSides
+import TranscendentalSyntax.CellDerivationExchange
+import TranscendentalSyntax.CellProofIdentity

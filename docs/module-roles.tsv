@@ -243,6 +243,14 @@ TranscendentalSyntax.LocalYeoCusps	S
 TranscendentalSyntax.LocalYeo	P	root
 TranscendentalSyntax.LocalYeoPerm	S	root
 TranscendentalSyntax.PartitionTreeGraph	S	root
+TranscendentalSyntax.CoxeterWords	P	root
+TranscendentalSyntax.CellDerivationMoves	P	root
+TranscendentalSyntax.ODerivations	S
+TranscendentalSyntax.CoxeterPresentation	P	root
+TranscendentalSyntax.CellDerivationCommutation	S	root
+TranscendentalSyntax.CellNetSides	S	root
+TranscendentalSyntax.CellDerivationExchange	S	root
+TranscendentalSyntax.CellProofIdentity	P	root
 Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C
