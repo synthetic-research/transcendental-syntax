@@ -26,6 +26,7 @@ import Probe.ConflictPreservation
 import Probe.PolycategoryGenAxioms
 import Probe.PolycategoryGenProvability
 import Probe.PolycategoryFusedBlocks
+import Probe.PolycategoryInterpStars
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -55,7 +56,8 @@ run_cmd do
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
     `Probe.PolycategoryVarMembers, `Probe.ConflictPreservation, `Probe.PolycategoryGenAxioms,
-    `Probe.PolycategoryGenProvability, `Probe.PolycategoryFusedBlocks]
+    `Probe.PolycategoryGenProvability, `Probe.PolycategoryFusedBlocks,
+    `Probe.PolycategoryInterpStars]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -486,3 +488,9 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms frozenContraction_ray_origin
 #print axioms wiredCut_contraction
 #print axioms wiredCut_fusedBlocks
+-- P9 (d′), step 12: a cut-free interpretation, star by star, from the tensor rule
+#print axioms wiredCut_bystander_right
+#print axioms wiredCut_bystander_left
+#print axioms tensorIso_pos
+#print axioms tensorHom_cls
+#print axioms GDeriv.interp_axStars
