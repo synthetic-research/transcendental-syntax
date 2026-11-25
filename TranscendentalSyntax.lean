@@ -121,6 +121,7 @@ import TranscendentalSyntax.LocalYeo
 import TranscendentalSyntax.PartitionTreeGraph
 import TranscendentalSyntax.CellNets
 import TranscendentalSyntax.CellNetDesequentialisation
+import TranscendentalSyntax.CellSequentialisation
 import TranscendentalSyntax.CorrectionGraphs
 import TranscendentalSyntax.CorrectionGraphsCuts
 import TranscendentalSyntax.ProofStructureTestUnionCuts
