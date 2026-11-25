@@ -27,6 +27,7 @@ import Probe.PolycategoryGenAxioms
 import Probe.PolycategoryGenProvability
 import Probe.PolycategoryFusedBlocks
 import Probe.PolycategoryInterpStars
+import Probe.PolycategoryTensorRule
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -57,7 +58,7 @@ run_cmd do
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
     `Probe.PolycategoryVarMembers, `Probe.ConflictPreservation, `Probe.PolycategoryGenAxioms,
     `Probe.PolycategoryGenProvability, `Probe.PolycategoryFusedBlocks,
-    `Probe.PolycategoryInterpStars]
+    `Probe.PolycategoryInterpStars, `Probe.PolycategoryTensorRule]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -494,3 +495,8 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms tensorIso_pos
 #print axioms tensorHom_cls
 #print axioms GDeriv.interp_axStars
+-- P9 (d′), step 13: the tensor rule on representatives, and item 2 unconditionally
+#print axioms tensorCut_left
+#print axioms tensorCut_right
+#print axioms tensorRule
+#print axioms GDeriv.interp_eq_axStars
