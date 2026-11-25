@@ -37,6 +37,7 @@ import Probe.PolycategoryGNetFusion
 import Probe.PolycategoryNetInterp
 import Probe.PolycategoryEmergence
 import Probe.PolycategorySwitching
+import Probe.PolycategorySwitchingPartition
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -71,7 +72,8 @@ run_cmd do
     `Probe.PolycategoryTensorRule, `Probe.PolycategoryVarClasses,
     `Probe.PolycategoryErasedStar, `Probe.PolycategoryRepresentation,
     `Probe.PolycategoryGNetStar, `Probe.PolycategoryGNetFusion, `Probe.PolycategoryNetInterp,
-    `Probe.PolycategoryEmergence, `Probe.PolycategorySwitching]
+    `Probe.PolycategoryEmergence, `Probe.PolycategorySwitching,
+    `Probe.PolycategorySwitchingPartition]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -566,3 +568,6 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exists_placedSwitchPart
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.VarSide.tree_of_switching
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.tree_of_switching
+-- Track D: the library's switching partitions are SwitchParts
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.switchPart_switchingPartition
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.placedSwitchPart_sequentSwitchingPartition
