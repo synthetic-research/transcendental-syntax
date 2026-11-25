@@ -42,6 +42,9 @@ ES2022 as printed; (c) stays the established reconstruction in the main library.
       (hΞ : ∀ d ∈ Θ ++ Θ', ∀ c ∈ Ξ, Apart (Below c.2) (Below d.2)) :
       ∃ σ : SiteRelocation, MovesPlacement σ Θ Θ' ∧ ∀ c ∈ Ξ, σ.MovesBelow c.2 c.2
   ```
+- *Two fresh root addresses.* When the indices of a placement are below `n` (`IndexLt`; `freshIndex`
+  is such a bound, `indexLt_freshIndex`), the root addresses `n` and `n + 1` are apart from each
+  other and from it (`placedApart_fresh_two`).
 
 The equalities of images are of pre-behaviours, with the relocation acting by
 `SiteRelocation.relocate`.
@@ -73,8 +76,9 @@ and no equivalence with ES2022's semantics is claimed. No most general unifiers 
 **Not here.** What a relocation does to a frozen cut, in `LocalisedStellar.CutRelocation`. Up to
 presentation alone the two do not commute, since the frozen rays keep the old sites as plain terms
 (`not_frozenContraction_relocate`, in `LocalisedStellar.AddressDependence`). Statements of the
-research probes `Probe/CutWiringMembership.lean`, `Probe/FrozenCutRelocation.lean` (its `Moves`) and
-`Probe/PolycategoryArrows.lean` (`exists_entry_of_moves`), of branch
+research probes `Probe/CutWiringMembership.lean`, `Probe/FrozenCutRelocation.lean` (its `Moves`),
+`Probe/PolycategoryArrows.lean` (`exists_entry_of_moves`) and `Probe/ArrowNormalisation.lean` (its
+`IndexLt`, `indexLt_freshIndex` and `placedApart_fresh_two`), of branch
 `research/c3-v0-formula-associativity`, unchanged but for the changes above.
 -/
 
@@ -445,5 +449,35 @@ theorem exists_movesPlacement {Θ Θ' : Placement} (hf : Θ.map Prod.fst = Θ'.m
       fun h => hΞ d (List.mem_append_right _ h) c hc
 
 end Exchange
+
+/-! ## Fresh root addresses -/
+
+section Fresh
+
+variable {n : Nat} {Θ : Placement}
+
+/-- **The indices of a placement are below `n`**, so that the root addresses `n` and `n + 1` are
+fresh for it. -/
+def IndexLt (n : Nat) (Θ : Placement) : Prop := ∀ c ∈ Θ, c.2.1 < n
+
+theorem indexLt_freshIndex (Θ : Placement) : IndexLt (freshIndex Θ) Θ := fun _ hc =>
+  lt_freshIndex hc
+
+/-- **Two fresh root addresses.** -/
+theorem placedApart_fresh_two (D E : Formula) (hn : IndexLt n Θ) (h : PlacedApart Θ) :
+    PlacedApart ((D, (n, [])) :: (E, (n + 1, [])) :: Θ) := by
+  refine List.pairwise_cons.mpr ⟨fun d hd => ?_, List.pairwise_cons.mpr ⟨fun d hd => ?_, h⟩⟩
+  · rcases List.mem_cons.mp hd with rfl | hd
+    · exact apart_of_index (by show n ≠ n + 1; omega)
+    · exact apart_of_index (by
+        have := hn d hd
+        show n ≠ d.2.1
+        omega)
+  · exact apart_of_index (by
+      have := hn d hd
+      show n + 1 ≠ d.2.1
+      omega)
+
+end Fresh
 
 end TranscendentalSyntax.MLL.LocalisedStellar

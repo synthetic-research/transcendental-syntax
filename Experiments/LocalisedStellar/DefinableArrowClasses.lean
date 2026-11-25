@@ -142,7 +142,7 @@ def CorrectLinkings (Γ : List Formula) : Type := Quotient (linkingSetoid Γ)
 
 /-- **The vehicle of a correct linking, as a definable arrow.** -/
 noncomputable def vehicleQ : CorrectLinkings Γ → DefinableArrowsQ hMGU (rootPlacement Γ 0) :=
-  Quotient.lift (fun L => (definable_arrow_laws hMGU).cls (vehicle_isDefinableArrow hMGU L.2))
+  Quotient.lift (fun L => (definable_arrow_laws hMGU).cls (vehicle_isDefinableArrow L.2))
     fun L L' h => (definable_arrow_laws hMGU).cls_eq _ _
       ((vehicle_plainSiteEquivalent_iff L.2 L'.2).mpr h)
 
@@ -159,7 +159,7 @@ the correct linkings of `⊢ Γ`, up to the orientation and order of their pairs
 theorem vehicleQ_surjective (a : DefinableArrowsQ hMGU (rootPlacement Γ 0)) :
     ∃ b : CorrectLinkings Γ, vehicleQ hMGU b = a := by
   refine (definable_arrow_laws hMGU).arrows_ind (fun g hg => ?_) a
-  obtain ⟨L, hL, e⟩ := exists_correctLinking hMGU hg
+  obtain ⟨L, hL, e⟩ := exists_correctLinking hg
   exact ⟨Quotient.mk (linkingSetoid Γ) ⟨L, hL⟩, (definable_arrow_laws hMGU).cls_eq _ _
     (PlainSiteEquivalent.of_equivalent e).symm⟩
 

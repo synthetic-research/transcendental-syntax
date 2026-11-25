@@ -20,6 +20,8 @@ stays the established reconstruction in the main library.
 - *Closure* (`wiredCut_mem`, `exWiredCut_mem`): both are members of `⊢ Γ, Δ`. The contexts may be
   empty; with both empty, this is the empty sequent, whose members `LocalisedStellar.FrozenCut` and
   `LocalisedStellar.EmptySequent` describe.
+- *A wired cut with a bystander* (`wiredCut_bystander`): a union whose second part has no ray at the
+  sites of the two cut formulas is cut as its first part is, beside the second, up to presentation.
 - *Closure in the model's own configuration* (`wired_cut_closure`): for arbitrary members `Φ` and
   `Ψ` of the two cut placements, the model's execution of the cut through the polarised wiring,
   frozen at the sites of the two cut formulas, is a member of `⟦⊢ Γ, Δ⟧ᵒ`.
@@ -100,8 +102,8 @@ identity laws and the configuration of `naive_cut_fails` frozen (`frozen_identit
 `LocalisedStellar.IdentityFailures`); and the members of the empty sequent
 (`LocalisedStellar.EmptySequent`). The rules for the connectives on arbitrary members
 (`placed_tensor`, `placed_par_cons`) are another package. Statements of the research probes
-`Probe/WiredCut.lean` and `Probe/WiredAssoc.lean`, of branch `research/c3-v0-formula-associativity`,
-unchanged.
+`Probe/WiredCut.lean`, `Probe/WiredAssoc.lean` and `Probe/ArrowNormalisationLaws.lean` (its
+`wiredCut_bystander`), of branch `research/c3-v0-formula-associativity`, unchanged.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -167,6 +169,28 @@ theorem exWiredCut_congr (hX : X.PresentationEquivalent X') (hY : Y.Presentation
     (RawConstellation.PresentationEquiv.refl _)).disjointUnion e'⟩
 
 end Wired
+
+/-! ## A wired cut with a bystander -/
+
+section Bystander
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  {C : Formula} {u x : SequentVertex} {f g h : RawConstellation signature}
+  {S : StableSite → Prop}
+
+/-- **A wired cut with a bystander.** -/
+theorem wiredCut_bystander (hu : Apart (formulaSites C u) S)
+    (hx : Apart (formulaSites C x) S) (hg : Located S g) :
+    (wiredCut hMGU C u x (f.disjointUnion g) h).PresentationEquivalent
+      ((wiredCut hMGU C u x f h).disjointUnion g) := by
+  obtain ⟨a⟩ := frozenCut_congr hMGU (L := formulaSites C x)
+    (frozenCut_bystander hMGU (f := f) (h := wiring C u x) hu hg)
+    ⟨RawConstellation.PresentationEquiv.refl _⟩
+  obtain ⟨b⟩ := frozenCut_bystander hMGU (L := formulaSites C x)
+    (f := frozenCut hMGU (formulaSites C u) f (wiring C u x)) (h := h) hx hg
+  exact ⟨a.trans b⟩
+
+end Bystander
 
 /-! ## Associativity -/
 

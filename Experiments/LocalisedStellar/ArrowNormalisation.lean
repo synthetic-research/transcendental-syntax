@@ -14,9 +14,10 @@ established reconstruction in the main library.
 
 **`N` at an entry** (`normAt`). The arrow is cut at the entry with the canonical identity there, and
 the entry is relocated back. The identity is at two root addresses, of the indices `n` (the *level*)
-and `n + 1`, where `n` is above the indices of the placement of the arrow (`IndexLt`). Up to the
-sites of plain rays the addresses are immaterial: any apart addresses, and any relocation, give `N`
-at the entry, relocated (`cutIdentity_same`), and so does any level (`normAt_level`).
+and `n + 1`, where `n` is above the indices of the placement of the arrow (`IndexLt`,
+`LocalisedStellar.PlacementRelocation`). Up to the sites of plain rays the addresses are immaterial:
+any apart addresses, and any relocation, give `N` at the entry, relocated (`cutIdentity_same`), and
+so does any level (`normAt_level`).
 
 **`N` at a list of entries** (`normList`), one after the other, and **`N` at all the entries**
 (`norm`).
@@ -91,6 +92,8 @@ of branch `research/c3-v0-formula-associativity`, unchanged but for these:
   placements that `placedApart_perm`, `placedApart_of_snd_sublist` and `identity_placedApart` give.
 - The middle insertion `insert_identity_ctx` is that of `LocalisedStellar.UnitLaws`.
 - Not ported: `normList_idem` and `normList_same_iff`, which nothing uses.
+- Elsewhere: `IndexLt`, `indexLt_freshIndex` and `placedApart_fresh_two`, in
+  `LocalisedStellar.PlacementRelocation`.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -110,10 +113,6 @@ section Definition
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
 
-/-- **The indices of a placement are below `n`**, so that the root addresses `n` and `n + 1` are
-fresh for it. -/
-def IndexLt (n : Nat) (Θ : Placement) : Prop := ∀ c ∈ Θ, c.2.1 < n
-
 /-- **`N` at an entry** `(C, w)`, through the root addresses `n` and `n + 1`: the arrow is cut there
 with the canonical identity of `C`, with `C^⊥` at `n` and `C` at `n + 1`, and the entry is relocated
 back, from `n + 1` to `w`. -/
@@ -132,24 +131,6 @@ variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (
 
 theorem IndexLt.mono {Θ' : Placement} (h : IndexLt n Θ) (hs : ∀ c ∈ Θ', c ∈ Θ) : IndexLt n Θ' :=
   fun c hc => h c (hs c hc)
-
-theorem indexLt_freshIndex (Θ : Placement) : IndexLt (freshIndex Θ) Θ := fun _ hc =>
-  lt_freshIndex hc
-
-/-- **Two fresh root addresses.** -/
-theorem placedApart_fresh_two (D E : Formula) (hn : IndexLt n Θ) (h : PlacedApart Θ) :
-    PlacedApart ((D, (n, [])) :: (E, (n + 1, [])) :: Θ) := by
-  refine List.pairwise_cons.mpr ⟨fun d hd => ?_, List.pairwise_cons.mpr ⟨fun d hd => ?_, h⟩⟩
-  · rcases List.mem_cons.mp hd with rfl | hd
-    · exact apart_of_index (by show n ≠ n + 1; omega)
-    · exact apart_of_index (by
-        have := hn d hd
-        show n ≠ d.2.1
-        omega)
-  · exact apart_of_index (by
-      have := hn d hd
-      show n + 1 ≠ d.2.1
-      omega)
 
 /-- **The addresses of `N` at an entry.** -/
 theorem placedApart_normAt (hn : IndexLt n ((C, w) :: Γ)) (h : PlacedApart ((C, w) :: Γ)) :

@@ -15,7 +15,8 @@ established reconstruction in the main library.
 - *Unions.* `N` at an entry of one part of a union is the union with `N` of that part, **up to
   presentation** (`normAt_union_left`, `normAt_union_right`, and for lists of entries
   `normList_union_left`, `normList_union_right`): a part with no ray at the interface stays as it is
-  (`frozenCut_bystander`, `wiredCut_bystander`).
+  (`frozenCut_bystander`, `LocalisedStellar.ContractionLocality`; `wiredCut_bystander`,
+  `LocalisedStellar.WiredCut`).
 - *The tensor.* At the entry `(C ⊗ D, w)` of the union of an arrow over `(C, w.l), Γ` and one over
   `(D, w.r), Δ`, `N` is the union of `N` at `C` and `N` at `D` (`normAt_tensor`), by the cut of
   unions (`wiredCut_union`, `LocalisedStellar.TensorParStep`). So `N (f ⊎ g)` is `N f ⊎ N g`
@@ -59,16 +60,18 @@ it is neither the explicit-form construction nor ES2022's semantics, and it is n
 result that Eng and Seiller state and omit (a ∗-autonomous category of conducts and vehicles,
 ES2020, p. 17).
 
-**The proof.** Unions: a part with no ray at the interface stays as it is (`frozenCut_bystander`).
-The tensor: the cut of unions, with the canonical identity of `C ⊗ D` as the union of those of `C`
-and `D` (`tensorWires_equivalent`, `LocalisedStellar.EtaExpandedCut`), and the relocations of
-`LocalisedStellar.ArrowNormalisation`. The par: the cut of a tensor with a par and the canonical
-identity of `C ⅋ D`, read as one of the tensor of the duals. The kernel: the laws at a cut entry
-(`wiredCut_normAt_left`), and in the converse the canonical identities as contexts, by the unit law.
+**The proof.** Unions: a part with no ray at the interface stays as it is (`frozenCut_bystander`,
+`LocalisedStellar.ContractionLocality`). The tensor: the cut of unions, with the canonical identity
+of `C ⊗ D` as the union of those of `C` and `D` (`tensorWires_equivalent`,
+`LocalisedStellar.EtaExpandedCut`), and the relocations of `LocalisedStellar.ArrowNormalisation`.
+The par: the cut of a tensor with a par and the canonical identity of `C ⅋ D`, read as one of the
+tensor of the duals. The kernel: the laws at a cut entry (`wiredCut_normAt_left`), and in the
+converse the canonical identities as contexts, by the unit law.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
-`LocalisedStellar.ArrowNormalisation`, `LocalisedStellar.TensorParStep` and
-`LocalisedStellar.EtaExpandedCut`, through their theorems.
+`LocalisedStellar.ArrowNormalisation`, `LocalisedStellar.TensorParStep`,
+`LocalisedStellar.EtaExpandedCut` and `LocalisedStellar.WiredCut` (bystanders), through their
+theorems.
 
 **Changes from the research proofs.** The statements of the probe
 `Probe/ArrowNormalisationLaws.lean`, of branch `research/c3-v0-formula-associativity`, unchanged but
@@ -83,6 +86,8 @@ for these:
   `three_children_apart`, `placedApart_branch_three` and `placedApart_six`.
 - Not ported: `canonicalComposite_same_norm`, with the canonical composite. The last section of the
   probe is in `LocalisedStellar.MorphismRetraction`, with the retraction of morphisms.
+- Elsewhere: `frozenCut_bystander` is in `LocalisedStellar.ContractionLocality` and
+  `wiredCut_bystander` in `LocalisedStellar.WiredCut`.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -134,34 +139,8 @@ end Addresses
 section Union
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
-  {n : Nat} {C D : Formula} {u w x y : SequentVertex} {Γ Δ : Placement}
-  {f g h : RawConstellation signature} {L S : StableSite → Prop}
-
-/-- **A frozen cut with a bystander**: a union whose second part has no ray at the interface is cut
-as its first part is, beside the second, up to presentation. -/
-theorem frozenCut_bystander (hS : Apart L S) (hg : Located S g) :
-    (frozenCut hMGU L (f.disjointUnion g) h).PresentationEquivalent
-      ((frozenCut hMGU L f h).disjointUnion g) := by
-  obtain ⟨a⟩ := frozenContraction_congr hMGU (L := L)
-    ⟨(RawConstellation.disjointUnion_assoc f g h).trans
-      (((RawConstellation.PresentationEquiv.refl f).disjointUnion
-        (RawConstellation.disjointUnion_comm g h)).trans
-        (RawConstellation.disjointUnion_assoc f h g).symm)⟩
-  obtain ⟨b⟩ := frozenContraction_disjointUnion_right hMGU (X := f.disjointUnion h) (Y := g)
-    (L := L) (noSelectedRay_of_apart hS hg)
-  exact ⟨a.trans b⟩
-
-/-- **A wired cut with a bystander.** -/
-theorem wiredCut_bystander (hu : Apart (formulaSites C u) S)
-    (hx : Apart (formulaSites C x) S) (hg : Located S g) :
-    (wiredCut hMGU C u x (f.disjointUnion g) h).PresentationEquivalent
-      ((wiredCut hMGU C u x f h).disjointUnion g) := by
-  obtain ⟨a⟩ := frozenCut_congr hMGU (L := formulaSites C x)
-    (frozenCut_bystander hMGU (f := f) (h := wiring C u x) hu hg)
-    ⟨RawConstellation.PresentationEquiv.refl _⟩
-  obtain ⟨b⟩ := frozenCut_bystander hMGU (L := formulaSites C x)
-    (f := frozenCut hMGU (formulaSites C u) f (wiring C u x)) (h := h) hx hg
-  exact ⟨a.trans b⟩
+  {n : Nat} {C D : Formula} {u w y : SequentVertex} {Γ Δ : Placement}
+  {f g : RawConstellation signature}
 
 /-- **(vi) `N` at an entry of the first part of a union**, up to presentation. -/
 theorem normAt_union_left (hap : PlacedApart ((C, u) :: (Γ ++ Δ)))

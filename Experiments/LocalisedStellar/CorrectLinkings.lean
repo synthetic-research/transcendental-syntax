@@ -1,4 +1,5 @@
 import Experiments.LocalisedStellar.DefinableArrows
+import Experiments.LocalisedStellar.DefinableConditions
 import TranscendentalSyntax.CutPlacementTransport
 
 /-!
@@ -7,10 +8,10 @@ import TranscendentalSyntax.CutPlacementTransport
 For a sequent at its root placement, the definable arrows of `LocalisedStellar.DefinableArrows` are,
 up to presentation, the vehicles of the *correct linkings* of `⊢ Γ` (`IsCorrectLinking`: a linking
 that joins dual atoms and whose structure is `CorrectMLL`; its sequent is then not empty,
-`IsCorrectLinking.ne_nil`): `vehicle_isDefinableArrow` and `exists_correctLinking`, under `hMGU`. In
-the localised stellar model ((V0) in #58, C3). Like the rest of the model, this is an experimental
-alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established
-reconstruction in the main library.
+`IsCorrectLinking.ne_nil`): `vehicle_isDefinableArrow` and `exists_correctLinking`, with no `hMGU`.
+In the localised stellar model ((V0) in #58, C3). Like the rest of the model, this is an
+experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the
+established reconstruction in the main library.
 
 - *The vehicle of a correct linking is a definable arrow* (`vehicle_isDefinableArrow`). A correct
   linking of `⊢ Γ` is the linking of a derivation of `⊢ Γ` without MIX, up to the order and
@@ -41,14 +42,16 @@ semantics, and it is not a proof of the result that Eng and Seiller state and om
 category of conducts and vehicles, ES2020, p. 17).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
-`LocalisedStellar.DefinableArrows`, through its theorems, with the library's `LinkEquiv` and
-`ComposesThrough`.
+`LocalisedStellar.DefinableArrows` and `LocalisedStellar.DefinableConditions`, through their
+theorems, with the library's `LinkEquiv` and `ComposesThrough`.
 
 **Changes from the research proofs.** The statements of the probe `Probe/PolycategoryNets.lean`, of
 branch `research/c3-v0-multiplicative` (unchanged at b24fe55), unchanged but for library forms:
 `relocate_presentationEquivalent` for `mapRays_equiv`, and the main library's `moveLeft`,
 `moveRight`, `links_cutLeft` and `links_cutRight` (`CutPlacementTransport`) for the probe's
-`cutLinksLeft`, `cutLinksRight` and their lemmas.
+`cutLinksLeft`, `cutLinksRight` and their lemmas. `oneVehicle_isDefinableArrow`,
+`vehicle_isDefinableArrow`, `exists_correctLinking` and `not_isDefinableArrow_nil` are without
+`hMGU`, by `oneVehicle_iff_wireShaped`, where the probe has them under it.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -96,42 +99,32 @@ theorem isCorrectLinking_of_derivation (d : Derivation Γ) (hm : d.MixFree) (hL 
   ⟨hL, joinsDual_of_linkEquiv hd d.joinsDual,
     d.correctMLL_of_linkEquiv hm hL (joinsDual_of_linkEquiv hd d.joinsDual) hd⟩
 
-variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
-
-include hMGU in
 /-- **The vehicle of a derivation without MIX is a definable arrow.** -/
 theorem oneVehicle_isDefinableArrow (d : Derivation Γ) (hm : d.MixFree) :
     IsDefinableArrow (rootPlacement Γ 0) d.oneVehicle := by
-  have h := CutDerivation.interp_of_cutFree hMGU (CutDerivation.ofDerivation d hm)
-    (CutDerivation.ofDerivation_cutFree d hm) (rootPlacement Γ 0)
-  rw [CutDerivation.toDerivation_ofDerivation] at h
-  exact (IsDefinableArrow.congr (PlainSiteEquivalent.of_equivalent h)).mp
-    (interp_isDefinableArrow hMGU _ (map_fst_rootPlacement Γ 0) (rootPlacement_apart Γ 0))
+  obtain ⟨h, ha, hw⟩ := (oneVehicle_iff_wireShaped d.oneVehicle).mp
+    ⟨d, hm, ⟨RawConstellation.PresentationEquiv.refl _⟩⟩
+  exact ⟨⟨⟨rootPlacement_apart Γ 0, h⟩, ha⟩, hw⟩
 
-include hMGU in
 /-- **The vehicle of a correct linking is a definable arrow**, over the root placement. -/
 theorem vehicle_isDefinableArrow (h : IsCorrectLinking Γ L) :
     IsDefinableArrow (rootPlacement Γ 0) (vehicle Γ L) := by
   obtain ⟨d, hm, hd⟩ := h.exists_derivation
   exact (IsDefinableArrow.congr (PlainSiteEquivalent.of_equivalent (oneVehicle_vehicle d hd))).mp
-    (oneVehicle_isDefinableArrow hMGU d hm)
+    (oneVehicle_isDefinableArrow d hm)
 
-include hMGU in
 /-- **Every definable arrow over the root placement presents the vehicle of a correct linking.** -/
 theorem exists_correctLinking (h : IsDefinableArrow (rootPlacement Γ 0) Φ) :
     ∃ L, IsCorrectLinking Γ L ∧ Φ.PresentationEquivalent (vehicle Γ L) := by
-  obtain ⟨d, e⟩ := (definable_iff_wireShaped hMGU Φ).mpr
+  obtain ⟨d, hm, hΦ⟩ := (oneVehicle_iff_wireShaped Φ).mpr
     ⟨h.admissible.arrow.mem, h.admissible.admissible, h.wires⟩
-  obtain ⟨d₀, -, hm, hv⟩ := d.exists_interp_vehicle hMGU
-  have hv' := hv _ (map_fst_rootPlacement Γ 0) (rootPlacement_apart Γ 0)
-  refine ⟨d₀.linking, isCorrectLinking_of_derivation d₀ hm d₀.isLinking (LinkEquiv.refl _), ?_⟩
+  refine ⟨d.linking, isCorrectLinking_of_derivation d hm d.isLinking (LinkEquiv.refl _), ?_⟩
   rw [vehicle_linking]
-  exact (plainSiteEquivalent_vehicle_iff Φ _).mp (e.trans (PlainSiteEquivalent.of_equivalent hv'))
+  exact hΦ
 
-include hMGU in
 /-- **There is no definable arrow over the empty placement.** -/
 theorem not_isDefinableArrow_nil : ¬ IsDefinableArrow [] Φ := fun h => by
-  obtain ⟨L, hL, -⟩ := exists_correctLinking (Γ := []) hMGU h
+  obtain ⟨L, hL, -⟩ := exists_correctLinking (Γ := []) h
   exact hL.ne_nil rfl
 
 /-- **The vehicles of two correct linkings are equal arrows exactly when the linkings are the
