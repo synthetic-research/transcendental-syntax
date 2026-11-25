@@ -98,6 +98,7 @@ biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that n
 `LocalisedStellar.DefectGrading` the defect and the sign-tested members by degree,
 `LocalisedStellar.GradedStarPolycategory` the sign-tested arrows as a graded `∗`-polycategory,
 `LocalisedStellar.VariableMembers` the sign-tested members by their variables,
+`LocalisedStellar.ErasedArrowClasses` the sign-tested arrows up to `~E` and degree `0`,
 `LocalisedStellar.Recognition` a recogniser of definability up to erasure,
 `LocalisedStellar.RecognitionAt` the recogniser at every apart placement, and
 `LocalisedStellar.CutDerivationExamples`,
@@ -214,10 +215,11 @@ which are in `LocalisedStellar.ColourTests`, `LocalisedStellar.SignTest`,
 `LocalisedStellar.DefinabilityBehaviour` and `LocalisedStellar.AdmissibilityTests`; the sign-tested
 members, their closure under cut, the defect grading, the graded `∗`-polycategory and the variable
 members, which are in `LocalisedStellar.SignTestedCut`, `LocalisedStellar.DefectGrading`,
-`LocalisedStellar.GradedStarPolycategory` and `LocalisedStellar.VariableMembers`; the recogniser
-of definability up to erasure, at the root placement and at every apart placement, which are in
-`LocalisedStellar.Recognition` and `LocalisedStellar.RecognitionAt`; completeness on balanced
-sequents and the unbalanced
+`LocalisedStellar.GradedStarPolycategory` and `LocalisedStellar.VariableMembers`; the sign-tested
+arrows up to `~E`, degree `0` and the correct linkings, which are in
+`LocalisedStellar.ErasedArrowClasses`; the recogniser of definability up to erasure, at the root
+placement and at every apart placement, which are in `LocalisedStellar.Recognition` and
+`LocalisedStellar.RecognitionAt`; completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
 associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof

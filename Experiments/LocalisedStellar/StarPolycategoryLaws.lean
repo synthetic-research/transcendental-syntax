@@ -49,6 +49,13 @@ bullets of Definition 7.2, for `i = j = r`:
   `Δ₁, A, Δ₂`), as in Shulman's notation. Equivariance asks the permutations to take the cut
   occurrences to the cut occurrences (`hσ`, `hρ`).
 
+**Transfer and isomorphisms.** The laws pass along a surjective map that commutes with the
+action and the composition (`RightStarPolycategory.of_surjective`): a quotient of the hom-sets
+inherits them. An isomorphism of `∗`-polycategories with units on the same objects (`StarIsoUnits`)
+is a bijection on each hom-set, given with its inverse, that commutes with the action, the
+composition and the identities; on objects it is the identity, which commutes with `dual`.
+`LocalisedStellar.ErasedArrowClasses` uses both.
+
 **What it does not say.** Only `X = {0} × N`, with `i = r`: the compositions of other sides and the
 passage to `N × N` (Shulman's Theorem 7.9), that is to Hyland's `∗`-polycategories, are not
 transcribed. No freeness, no coherence law, no units of a tensor.
@@ -57,7 +64,9 @@ transcribed. No freeness, no coherence law, no units of a tensor.
 `research/c3-v0-multiplicative` at `425e24c`, unchanged but for the core's `List.zipIdx_map_fst` and
 `List.zipIdx_map_snd`, for the probe's `map_fst_zipIdx` and `map_snd_zipIdx`. It is a third abstract
 module, beside `LocalisedStellar.LawRecords` and `LocalisedStellar.CyclicOperadLaws`, for size and
-focus.
+focus. `RightStarPolycategory.of_surjective` and `StarIsoUnits` are those of the probe
+`Probe/PolycategoryKernelStar.lean`, of branch `research/c3-v0-profiles` at 2a1c06f, unchanged; they
+are here, apart from that probe's kernel, since layer 15d of #58's promotion.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -496,5 +505,98 @@ theorem unit_right_first (P : RightStarPolycategoryUnits dual Hom act comp ident
 end RightStarPolycategoryUnits
 
 end Definition
+
+/-! ## Transfer along a surjective map, and isomorphisms with units -/
+
+section Transfer
+
+variable {α : Type} {dual : α → α} {Hom Hom' : List α → Type}
+  {act : ∀ {Γ Γ' : List α}, ListIso Γ Γ' → Hom Γ → Hom Γ'}
+  {act' : ∀ {Γ Γ' : List α}, ListIso Γ Γ' → Hom' Γ → Hom' Γ'}
+  {comp : ∀ (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α},
+    Hom (Ψ₁ ++ dual A :: Ψ₂) → Hom (Δ₁ ++ A :: Δ₂) → Hom (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)}
+  {comp' : ∀ (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α},
+    Hom' (Ψ₁ ++ dual A :: Ψ₂) → Hom' (Δ₁ ++ A :: Δ₂) → Hom' (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)}
+
+/-- **The laws pass along a surjective map that commutes with the action and the composition.** -/
+theorem RightStarPolycategory.of_surjective (P : RightStarPolycategory dual Hom act comp)
+    (π : ∀ {Γ : List α}, Hom Γ → Hom' Γ) (hπ : ∀ {Γ : List α} (b : Hom' Γ), ∃ a, π a = b)
+    (hact : ∀ {Γ Γ' : List α} (σ : ListIso Γ Γ') (a : Hom Γ), act' σ (π a) = π (act σ a))
+    (hcomp : ∀ (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α} (g : Hom (Ψ₁ ++ dual A :: Ψ₂))
+      (f : Hom (Δ₁ ++ A :: Δ₂)), comp' A (π g) (π f) = π (comp A g f)) :
+    RightStarPolycategory dual Hom' act' comp' where
+  dual_dual := P.dual_dual
+  act_refl := fun b => by
+    obtain ⟨a, rfl⟩ := hπ b
+    rw [hact, P.act_refl]
+  act_trans := fun σ τ b => by
+    obtain ⟨a, rfl⟩ := hπ b
+    rw [hact, hact, hact, P.act_trans]
+  composites := fun A _ _ _ _ g' f' => by
+    obtain ⟨g, rfl⟩ := hπ g'
+    obtain ⟨f, rfl⟩ := hπ f'
+    simp only [hact, hcomp]
+    exact congrArg π (P.composites A g f)
+  assoc_after := fun A B _ _ _ _ _ _ _ f' g' h' => by
+    obtain ⟨f, rfl⟩ := hπ f'
+    obtain ⟨g, rfl⟩ := hπ g'
+    obtain ⟨h, rfl⟩ := hπ h'
+    simp only [hact, hcomp]
+    exact congrArg π (P.assoc_after A B f g h)
+  assoc_before := fun A B _ _ _ _ _ _ _ f' g' h' => by
+    obtain ⟨f, rfl⟩ := hπ f'
+    obtain ⟨g, rfl⟩ := hπ g'
+    obtain ⟨h, rfl⟩ := hπ h'
+    simp only [hact, hcomp]
+    exact congrArg π (P.assoc_before A B f g h)
+  parallel_out_ba := fun A B _ _ _ _ _ _ _ f' g' h' => by
+    obtain ⟨f, rfl⟩ := hπ f'
+    obtain ⟨g, rfl⟩ := hπ g'
+    obtain ⟨h, rfl⟩ := hπ h'
+    simp only [hact, hcomp]
+    exact congrArg π (P.parallel_out_ba A B f g h)
+  parallel_out_ab := fun A B _ _ _ _ _ _ _ f' g' h' => by
+    obtain ⟨f, rfl⟩ := hπ f'
+    obtain ⟨g, rfl⟩ := hπ g'
+    obtain ⟨h, rfl⟩ := hπ h'
+    simp only [hact, hcomp]
+    exact congrArg π (P.parallel_out_ab A B f g h)
+  parallel_in_ab := fun A B _ _ _ _ _ _ _ f' g' h' => by
+    obtain ⟨f, rfl⟩ := hπ f'
+    obtain ⟨g, rfl⟩ := hπ g'
+    obtain ⟨h, rfl⟩ := hπ h'
+    simp only [hact, hcomp]
+    exact congrArg π (P.parallel_in_ab A B f g h)
+  parallel_in_ba := fun A B _ _ _ _ _ _ _ f' g' h' => by
+    obtain ⟨f, rfl⟩ := hπ f'
+    obtain ⟨g, rfl⟩ := hπ g'
+    obtain ⟨h, rfl⟩ := hπ h'
+    simp only [hact, hcomp]
+    exact congrArg π (P.parallel_in_ba A B f g h)
+  equivariance := fun A _ _ _ _ _ _ _ _ σ ρ hσ hρ f' g' => by
+    obtain ⟨f, rfl⟩ := hπ f'
+    obtain ⟨g, rfl⟩ := hπ g'
+    simp only [hact, hcomp]
+    exact congrArg π (P.equivariance A σ ρ hσ hρ f g)
+
+variable {ident : ∀ A, Hom [A, dual A]} {ident' : ∀ A, Hom' [A, dual A]}
+
+variable (dual Hom Hom' act act' comp comp' ident ident') in
+/-- **An isomorphism of `∗`-polycategories with units, on the same objects**: on each list a
+bijection, given with its inverse, that commutes with the action, the composition and the
+identities. On objects it is the identity, which commutes with `dual`. -/
+structure StarIsoUnits where
+  /-- The map on each hom-set. -/
+  toFun : ∀ {Γ : List α}, Hom Γ → Hom' Γ
+  /-- Its inverse. -/
+  invFun : ∀ {Γ : List α}, Hom' Γ → Hom Γ
+  left_inv : ∀ {Γ : List α} (a : Hom Γ), invFun (toFun a) = a
+  right_inv : ∀ {Γ : List α} (b : Hom' Γ), toFun (invFun b) = b
+  map_act : ∀ {Γ Γ' : List α} (σ : ListIso Γ Γ') (a : Hom Γ), toFun (act σ a) = act' σ (toFun a)
+  map_comp : ∀ (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α} (g : Hom (Ψ₁ ++ dual A :: Ψ₂))
+    (f : Hom (Δ₁ ++ A :: Δ₂)), toFun (comp A g f) = comp' A (toFun g) (toFun f)
+  map_ident : ∀ A : α, toFun (ident A) = ident' A
+
+end Transfer
 
 end TranscendentalSyntax.MLL.LocalisedStellar
