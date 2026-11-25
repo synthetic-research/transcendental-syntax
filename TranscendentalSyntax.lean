@@ -202,6 +202,7 @@ import TranscendentalSyntax.LocalYeoTrees
 import TranscendentalSyntax.LocalYeo
 import TranscendentalSyntax.PartitionTreeGraph
 import TranscendentalSyntax.CellSequentialisation
+import TranscendentalSyntax.CellNetPartitions
 import TranscendentalSyntax.LocalYeoPerm
 import TranscendentalSyntax.CoxeterWords
 import TranscendentalSyntax.CellDerivationMoves

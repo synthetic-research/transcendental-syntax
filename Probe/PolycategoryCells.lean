@@ -1,5 +1,5 @@
 import Probe.PolycategoryNetInterp
-import TranscendentalSyntax.CellNets
+import TranscendentalSyntax.CellNetPartitions
 
 /-!
 # Probe (research only, #58 C3): G's cells and derivations, in layer 2's terms (track D)
@@ -12,7 +12,10 @@ Every result is [Lean].
   literals (`lit s i` is `Xᵢ` or `Xᵢ^⊥`).
 - **Addresses**: layer 2's `Side` and `Addr` against the library's `Branch` and `SequentVertex`
   (`CellNets.Side.toBranch`, `CellNets.Addr.toVertex`, `ProbeMultiplicative.vertexToAddr`), inverse
-  to each other and commuting with `child`.
+  to each other and commuting with `child`. The first two are the main library's
+  (`TranscendentalSyntax/CellNetPartitions.lean`, package A0 of the static-correctness design,
+  copied identically from `research/c3-static-witnesses` at 81129af), with the definitions this
+  module had.
 - **Derivations**: cut-free G-derivations and layer 2's derivations over `GSig` are the same trees
   (`ProbeMultiplicative.GDeriv.toCDeriv`, `CellNets.CDeriv.toGDeriv`, both round trips), and the
   latter are cut-free (`CellNets.CDeriv.toGDeriv_cutFree`).
@@ -50,21 +53,12 @@ def ProbeMultiplicative.GSig : CellNets.CellSig where
 
 /-! ## Addresses -/
 
-/-- **A side, as a branch.** -/
-def CellNets.Side.toBranch : CellNets.Side → Branch
-  | .l => .left
-  | .r => .right
-
 /-- **A branch, as a side.** -/
 def ProbeMultiplicative.branchToSide : Branch → CellNets.Side
   | .left => .l
   | .right => .r
 
-/-- **A layer-2 address, as a sequent vertex.** -/
-def CellNets.Addr.toVertex (a : CellNets.Addr) : SequentVertex :=
-  (a.1, a.2.map CellNets.Side.toBranch)
-
-/-- **A sequent vertex, as a layer-2 address**: the inverse. -/
+/-- **A sequent vertex, as a layer-2 address**: the inverse of `CellNets.Addr.toVertex`. -/
 def ProbeMultiplicative.vertexToAddr (v : SequentVertex) : CellNets.Addr :=
   (v.1, v.2.map ProbeMultiplicative.branchToSide)
 
