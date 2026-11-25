@@ -44,12 +44,15 @@ rays. Like the rest of the model, this is an experimental alternative in the blu
 `LocalisedStellar.CanonicalIdentity`), at given apart addresses, with a relocation of the end that
 moves. (U1) fails for an arrow that is not admissible at the entry (`comp_identity_iff`, and for
 morphisms `identity_law_fails_morphism`, `LocalisedStellar.IdentityFailures`). The middle insertion
-is for the wired cut only: for the frozen cut at one address the inserted identity adds a wiring,
-and nothing is claimed. When neither member is admissible at the interface, whether the two cuts
-agree is open here (by hand, up to the sites of plain rays at best, not up to presentation). No
-category is claimed here: these are the unit laws, and the category of the admissible morphisms,
-with its laws, is in `LocalisedStellar.AdmissibleCategory`. No coherence laws, no units of the
-tensor, no freeness, no cut elimination on derivations. Freezing is the model's operation, not
+for any `g` is for the wired cut only: for the frozen cut at one address the inserted identity adds
+a wiring, and there `LocalisedStellar.RawCut` proves the insertion for two members, up to the sites
+of plain rays (`frozenCut_insert_identity`); nothing is claimed for other `g`, or up to
+presentation. When neither member is admissible at the interface, the two cuts agree up to the
+sites of plain rays, for all members (`wiredCut_same_frozenCut`, `LocalisedStellar.RawCut`);
+whether they agree up to presentation is open here (by hand, they do not). No category is claimed
+here: these are the unit laws, and the category of the admissible morphisms, with its laws, is in
+`LocalisedStellar.AdmissibleCategory`. No coherence laws, no units of the tensor, no freeness, no
+cut elimination on derivations. Freezing is the model's operation, not
 ES2022's. The closest precedent is Girard's explicit forms (Transcendental syntax I, revised 2016,
 §2.4), which replace residual colours by uncoloured duplicates: there for the residues of all
 correct diagrams, with one duplicate for each colour, here only for what the saturated classes

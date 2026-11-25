@@ -81,6 +81,8 @@ sequents, `LocalisedStellar.ArrowStarPolycategory` the arrows as Shulman's `∗`
 `LocalisedStellar.ArrowNormalisation` the normalisation of arrows,
 `LocalisedStellar.StructuralNormalisation` its structural form at an entry, without execution,
 `LocalisedStellar.NormalisationLaws` its laws on the connectives and its kernel,
+`LocalisedStellar.PendantStars` the contraction beside pendant stars, `LocalisedStellar.RawCut` the
+raw cut as the wired cut, for all members,
 `LocalisedStellar.MorphismRetraction` the retraction of morphisms, `LocalisedStellar.CutDerivations`
 the derivations with cut as members, `LocalisedStellar.CutDerivationVehicles` their vehicles,
 `LocalisedStellar.CutReductions` the cut reductions, `LocalisedStellar.CutDerivationImage` which
@@ -89,8 +91,8 @@ conditions of definability, `LocalisedStellar.DefinableArrows` the definable arr
 `LocalisedStellar.CorrectLinkings` and `LocalisedStellar.DefinableArrowClasses` the correct linkings
 and the definable arrows up to the equality, `LocalisedStellar.PlainRayErasure` the erasure of plain
 rays, `LocalisedStellar.ErasureCongruence` the equality up to them and its congruences,
-`LocalisedStellar.PaddedVehicle` and `LocalisedStellar.UnsharedVehicle` two admissible members that
-are not definable, `LocalisedStellar.FusedWires` a third, `LocalisedStellar.MemberCount` the count
+`LocalisedStellar.PaddedVehicle` and `LocalisedStellar.UnsharedVehicle` admissible members that
+are not definable, `LocalisedStellar.FusedWires` another, `LocalisedStellar.MemberCount` the count
 of the stars of a member, `LocalisedStellar.VariablePairing` the definable arrows by that count,
 `LocalisedStellar.ColourTests` the tests with coloured leaves, `LocalisedStellar.SignTest` one test
 for definability up to erasure, `LocalisedStellar.DefinabilityBehaviour` its members and their
@@ -180,8 +182,9 @@ padding.
 `LocalisedStellar.Identity`; completeness for polarised linking vehicles, which is in
 `LocalisedStellar.Completeness`; cut for proof vehicles and the counterexample of unrestricted cut,
 which are in `LocalisedStellar.Cut`, and the frozen cut of arbitrary members, which is in
-`LocalisedStellar.FrozenCut`, and through the wiring in `LocalisedStellar.WiredCut`; the equality of
-composites and their independence of the addresses, which are in
+`LocalisedStellar.FrozenCut`, and through the wiring in `LocalisedStellar.WiredCut`, the two being
+one up to the sites of plain rays (`LocalisedStellar.RawCut`, with `LocalisedStellar.PendantStars`);
+the equality of composites and their independence of the addresses, which are in
 `LocalisedStellar.PlainSiteEquivalence` and `LocalisedStellar.AddressIndependence`; the boundary of
 the frozen cut and its composition, which is in `LocalisedStellar.EmptySequent`,
 `LocalisedStellar.IdentityFailures`, `LocalisedStellar.AddressDependence` and
@@ -210,7 +213,7 @@ reductions, which are in `LocalisedStellar.CutDerivations`,
 `LocalisedStellar.CutDerivationImage`, `LocalisedStellar.DefinableConditions`,
 `LocalisedStellar.DefinableArrows`, `LocalisedStellar.CorrectLinkings` and
 `LocalisedStellar.DefinableArrowClasses`; the erasure of plain rays, the equality up to them and its
-congruences, and two admissible members that are not definable, which are in
+congruences, and admissible members that are not definable, which are in
 `LocalisedStellar.PlainRayErasure`, `LocalisedStellar.ErasureCongruence`,
 `LocalisedStellar.PaddedVehicle` and `LocalisedStellar.UnsharedVehicle`; the fused-wires star, the
 count of the stars of a member and the definable arrows by that count, which are in
