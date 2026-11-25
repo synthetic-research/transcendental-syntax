@@ -61,6 +61,12 @@ sequentialisation state exactly what it takes from this theory (#58, C3; promoti
   Then, either v belongs to a cusp-free cycle, or for all colors α ≠ c(e, v),
   (v, α) ◁ (u, c(e, u))."
 
+Theorem 3.6 is conditional on a `◁`-maximal pair. `Principle.splitsAt_of_maximal` assumes a pair
+`x` with no element of `P` `◁`-above it, and concludes that `x.1` splits. It does not claim that a
+family `P` has a maximal element. That is a separate obligation for whoever applies the theorem;
+a sequentialisation meets it by finiteness, since `◁` is a strict order (Lemma 3.4) and a finite
+non-empty family has a `◁`-maximal element.
+
 These graphs are a fragment of DLTV's. They are edge-supported, every edge is total, and there are
 no loops.
 - **Partial edges.** DLTV's partial graphs have edges with fewer than two ends (§2.1, p. 5); these
@@ -101,8 +107,13 @@ namespace LocallyColouredGraph
 
 variable {V : Type} (G : LocallyColouredGraph V)
 
-/-- **A cusp** where `d'` follows `d`: two distinct edges with one colour at the vertex between
-them. -/
+/-- **A cusp** where `d'` follows `d`: distinct edges, with the colour of `d` where it arrives equal
+to the colour of `d'` where it leaves.
+
+`Cusp` is a local predicate on a pair of traversals. It does not ask that `d'` leave where `d`
+arrives, so two traversals that do not meet can satisfy it. Where it is used, the walk or chain in
+which `d'` follows `d` supplies that they meet: `CuspFree`, `CuspFreeCycle`, and the counts of
+`CuspCounting`. -/
 def Cusp (d d' : G.Dart) : Prop := d.1 ≠ d'.1 ∧ G.headColour d = G.tailColour d'
 
 /-- **Cusp-free** (alternating), for an open path: no cusp between consecutive traversals. -/
@@ -147,8 +158,11 @@ sequentialisation can take it as an argument.
 - `before_irrefl`, `before_trans`: Lemma 3.4, "The relation ◁ is a strict partial order on
   vertex-color pairs."
 - `splitsAt_of_maximal`: Theorem 3.6, for a family `P` of vertex-colour pairs that dominates
-  cusp-points, with "splitting" read as `SplitsAt`. Its hypothesis `P x`, that the maximal pair
-  is in `P`, is DLTV's, and is kept; DLTV's proof does not use it [derived] (`LocalYeo`).
+  cusp-points, with "splitting" read as `SplitsAt`.
+  - It is conditional on a `◁`-maximal pair, and does not claim that `P` has one; whoever applies
+    it must supply one, as a sequentialisation does by finiteness.
+  - Its hypothesis `P x`, that the maximal pair is in `P`, is DLTV's, and is kept. DLTV's proof
+    does not use it [derived] (`LocalYeo`).
 - `before_along`: Lemma 3.7, under the global hypothesis that there is no cusp-free cycle, and
   without naming the path `(v, e, u)`.
 
@@ -161,7 +175,9 @@ structure Principle : Prop where
   /-- Lemma 3.4: `◁` is transitive. -/
   before_trans : ∀ {V : Type} [DecidableEq V] (G : LocallyColouredGraph V) {x y z : V × Nat},
     G.Before x y → G.Before y z → G.Before x z
-  /-- Theorem 3.6, with "splitting" read as `SplitsAt`. -/
+  /-- Theorem 3.6, with "splitting" read as `SplitsAt`. It is conditional on a `◁`-maximal pair `x`
+  of `P`. It does not claim that `P` has one: that is a separate obligation, which a
+  sequentialisation meets by finiteness. -/
   splitsAt_of_maximal : ∀ {V : Type} [DecidableEq V] (G : LocallyColouredGraph V)
     (P : V × Nat → Prop),
     G.NoCuspFreeCycle → (∀ x, G.CuspPoint x → P x ∨ ∃ y, P y ∧ G.Before x y) →

@@ -698,7 +698,9 @@ theorem exists_cuspPoint_before (hcf : G.NoCuspFreeCycle) {v : V} (hv : ¬ G.Spl
 /-- **Theorem 3.6, the parametrised Local Yeo theorem** (DLTV). In a graph with no cusp-free
 cycle, let `P` dominate the cusp-points. Then the vertex of any `◁`-maximal element of `P` is
 splitting. The proof, DLTV's, uses only that no element of `P` is `◁`-above `x`; that `x` is in
-`P` (`_hx`) is not used [derived]. -/
+`P` (`_hx`) is not used [derived]. The theorem is conditional on such a maximal `x`. It does not
+claim that `P` has one; that is a separate obligation, which a sequentialisation meets by
+finiteness. -/
 theorem splitting_of_maximal (P : V × Nat → Prop) (hcf : G.NoCuspFreeCycle)
     (hdom : ∀ x, G.CuspPoint x → P x ∨ ∃ y, P y ∧ G.Before x y)
     (x : V × Nat) (_hx : P x) (hmax : ∀ y, P y → ¬ G.Before x y) : G.Splitting x.1 := by

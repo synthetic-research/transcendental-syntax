@@ -14,6 +14,10 @@ The arithmetic of cusps that the proof of the parametrised Local Yeo theorem
 - **Counting cusps** (`cuspNum`, `cusps`, `junc`, `closedCusps`): the cusps between consecutive
   traversals, the cusp where one walk follows another, and the cusps of a closed walk, the closing
   one included.
+  - The four functions are total: they are defined on any lists of traversals, whether or not
+    consecutive traversals meet, since `Cusp` is a local predicate on a pair.
+  - They have their graph-theoretic meaning on walks, where each traversal leaves where the one
+    before it arrived; every lemma below that is about cusps of paths or cycles assumes a walk.
   - The count is additive along concatenation (`cusps_append`) and unchanged by reversal
     (`cusps_reversePath`, `junc_reversePath`, `closedCusps_reversePath`).
   - A junction is a cusp exactly when the colours meet on distinct edges (`junc_eq_one_iff`,
@@ -65,23 +69,26 @@ def endColour (p : List G.Dart) : Option Nat := p.getLast?.map G.headColour
 instance (d d' : G.Dart) : Decidable (G.Cusp d d') :=
   inferInstanceAs (Decidable (d.1 ≠ d'.1 ∧ G.headColour d = G.tailColour d'))
 
-/-- `1` when `d'` after `d` makes a cusp, `0` otherwise. -/
+/-- `1` when `d'` after `d` makes a cusp, `0` otherwise. This is defined for any two traversals; it
+counts a cusp of a walk when `d'` leaves where `d` arrives. -/
 def cuspNum (d d' : G.Dart) : Nat := if G.Cusp d d' then 1 else 0
 
-/-- **The number of cusps between consecutive traversals** of a walk: DLTV's internal cusps. -/
+/-- **The number of cusps between consecutive traversals** of a list. It is defined on every list,
+and on a walk it counts DLTV's internal cusps. -/
 def cusps : List G.Dart → Nat
   | d :: d' :: p => G.cuspNum d d' + cusps (d' :: p)
   | _ => 0
 
 /-- **The cusp where `q` follows `p`**: `1` when the last traversal of `p` and the first of `q`
-make a cusp, `0` otherwise. -/
+make a cusp, `0` otherwise. It is defined on any two lists, and counts the cusp at the junction
+when `q` starts where `p` ends. -/
 def junc (p q : List G.Dart) : Nat :=
   match p.getLast?, q.head? with
   | some d, some d' => G.cuspNum d d'
   | _, _ => 0
 
 /-- **The number of cusps of a closed walk**, the one between its last and first traversals
-included (DLTV §2.2). -/
+included (DLTV §2.2). It is defined on every list, and has this meaning on a closed walk. -/
 def closedCusps (p : List G.Dart) : Nat := G.cusps p + G.junc p p
 
 variable {G}
