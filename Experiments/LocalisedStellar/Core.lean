@@ -106,7 +106,9 @@ biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that n
 `LocalisedStellar.RecognitionAt` the recogniser at every apart placement,
 `LocalisedStellar.NormalisationKernel` the kernel of the normalisation,
 `LocalisedStellar.KernelRepresentability` the tensor and the cotensor up to that kernel,
-`LocalisedStellar.KernelStarPolycategory` all arrows up to it as a `∗`-polycategory, and
+`LocalisedStellar.KernelStarPolycategory` all arrows up to it as a `∗`-polycategory,
+`LocalisedStellar.GeneralisedAxioms` the calculus G of generalised axioms and its stellar
+interpretation, `LocalisedStellar.GeneralisedAxiomProvability` what G proves, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -229,7 +231,9 @@ arrows up to `~E`, degree `0` and the correct linkings, which are in
 placement and at every apart placement, which are in `LocalisedStellar.Recognition` and
 `LocalisedStellar.RecognitionAt`; the kernel of the normalisation, representability up to it and
 all arrows up to it as a `∗`-polycategory, which are in `LocalisedStellar.NormalisationKernel`,
-`LocalisedStellar.KernelRepresentability` and `LocalisedStellar.KernelStarPolycategory`;
+`LocalisedStellar.KernelRepresentability` and `LocalisedStellar.KernelStarPolycategory`; the
+calculus G of generalised axioms, its stellar interpretation and what it proves, which are in
+`LocalisedStellar.GeneralisedAxioms` and `LocalisedStellar.GeneralisedAxiomProvability`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
