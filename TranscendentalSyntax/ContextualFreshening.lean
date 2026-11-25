@@ -143,6 +143,11 @@ theorem RawConstellation.LinkCorrespondence.noClass {R R' : RawConstellation σ}
 
 section Union
 
+/-- **No class does not see the presentation.** -/
+theorem noClass_of_presentationEquiv {Φ Φ' : RawConstellation σ} {B : Bool → Nat → Prop}
+    (e : Φ.PresentationEquiv Φ') (h : Φ.NoClass B) : Φ'.NoClass B :=
+  fun d => h ((RayInjectiveCorrectSaturatedDiagram.transportBijection (A := B) e).backward d)
+
 variable {X Y : RawConstellation σ} {S : Bool → Nat → Prop} (h : X.NoLinkAcross Y S)
 include h
 
