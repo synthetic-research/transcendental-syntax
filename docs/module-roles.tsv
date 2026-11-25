@@ -232,6 +232,8 @@ TranscendentalSyntax.Syntax	P	root
 TranscendentalSyntax.UnderlyingEquations	P	root
 TranscendentalSyntax.LocalYeoGraphs	P	root
 TranscendentalSyntax.CellNets	P	root
+TranscendentalSyntax.CellNetDesequentialisation	S
+TranscendentalSyntax.CellSequentialisation	P	root
 TranscendentalSyntax.LocalYeoTrees	S	root
 TranscendentalSyntax.LocalYeoPaths	S
 TranscendentalSyntax.LocalYeoCusps	S
