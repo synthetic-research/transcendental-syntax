@@ -1,5 +1,7 @@
 import TranscendentalSyntax.CellNetDesequentialisation
 import TranscendentalSyntax.CellNetSplitting
+import TranscendentalSyntax.CellNetColouring
+import TranscendentalSyntax.LocalYeoPerm
 
 /-!
 # The sequentialisation of cell nets
@@ -13,7 +15,9 @@ The two theorems of `CellNets`, for nets whose axioms are cells of any arity.
   premises' trees at the merged component, and exchange permutes the placement.
 - **Sequentialisation**, by induction on the connectives. Its ⅋ step (`seq_par`): a root ⅋ is
   moved to the head (`CNet.ofPerm`), removed (`CNet.unpar`), and put back by the ⅋ rule, with
-  exchanges restoring the order (`CDeriv.exists_perm`).
+  exchanges restoring the order (`CDeriv.exists_perm`). Its ⊗ step starts from a splitting root
+  ⊗ (`exists_splitting_tensor`), moved to the head (`exists_head_splitting_tensor`); splitting does
+  not depend on the order of the coloured graph's edges (`CGraph.splitsAt_of_perm`).
 -/
 
 namespace TranscendentalSyntax.MLL.CellNets
@@ -50,5 +54,18 @@ theorem seq_par {A B : Formula} {w : Addr} {Θ Θ' : Plc}
   have hd₁ : (d₁.cellsAt (((Formula.par A B, w) :: Θ').map Prod.snd)).Perm N.cells := hd₂
   obtain ⟨d, hd⟩ := exists_perm_plc hp.symm d₁
   exact ⟨d, hd.trans hd₁⟩
+
+/-- **The ⊗ step's start**: a correct net with no root ⅋ and some root ⊗ has a splitting root
+⊗, which can be moved to the head of the placement. -/
+theorem exists_head_splitting_tensor (hY : LocalYeo.Principle) {Θ : Plc} (hA : Θ.Apart)
+    (N : CNet S Θ) (hN : N.Correct) (hpar : ∀ e ∈ Θ, ∀ a b, e.1 ≠ .par a b)
+    (htens : ∃ e ∈ Θ, ∃ a b, e.1 = .tensor a b) :
+    ∃ A B w Θ', Θ.Perm ((Formula.tensor A B, w) :: Θ') ∧
+      (cgraph ((Formula.tensor A B, w) :: Θ') N.cells).SplitsAt (.inr w) := by
+  obtain ⟨A, B, w, hmem, hs⟩ := exists_splitting_tensor hY hA N hN hpar htens
+  have hp : Θ.Perm ((Formula.tensor A B, w) :: Θ.erase (Formula.tensor A B, w)) :=
+    List.perm_cons_erase hmem
+  refine ⟨A, B, w, _, hp, LocalYeo.CGraph.splitsAt_of_perm ?_ hs⟩
+  exact hp.flatMap_right _
 
 end TranscendentalSyntax.MLL.CellNets

@@ -234,6 +234,7 @@ TranscendentalSyntax.LocalYeoGraphs	P	root
 TranscendentalSyntax.CellNets	P	root
 TranscendentalSyntax.CellNetDesequentialisation	S
 TranscendentalSyntax.CellDerivationPermutation	S
+TranscendentalSyntax.CellNetColouring	S
 TranscendentalSyntax.CellNetSplitting	S
 TranscendentalSyntax.CellSequentialisation	P	root
 TranscendentalSyntax.LocalYeoTrees	S	root
