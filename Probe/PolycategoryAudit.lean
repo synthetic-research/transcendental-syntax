@@ -652,6 +652,16 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exists_compD_eq_cut
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exists_compD_eq_cut_interp
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivToNet_compD
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cut_reconstruction_unique
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cut_reconstruction_unique_of_interp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.reconstruct_cutForm_congr
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compRep_plainSite_comp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.interpD_compD
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.interpE_compD
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.netToHom_derivToNet_compD
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compD_net_wiredCut
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivToNet_compD_comp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compD_fusedBlocks
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.net_exch
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.actD
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivToNet_exchWord

@@ -33,27 +33,49 @@ through `GDeriv.gnet`, whose sign test comes from the interpretation, which exec
 `VarSide` from layer 2's desequentialisation: the converses of `GNet.tree_of_switching` and of
 `Tree.isTree_kernelGraph` (`IsTree` → `Tree`), which review 9 recorded as not formalised.
 
-**Composition, syntactically: cut, then cut-free reconstruction.**
-- **The cut-form** (`cutForm A d₂ d₁`). The cut of `d₁` and `d₂`, after the exchange words
-  `[0, …, |Δ₁| − 1]` and `[0, …, |Ψ₁| − 1]` bring `A` and `A^⊥` to the front (`swapWord_front`),
-  read over `Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂`.
-- **Its interpretation is Shulman's composite of the interpretations**, for all derivations, with
-  or without cuts (`GDeriv.interp_cutForm`). The proof uses `interp`'s `cut` and `exch` clauses and
-  equivariance (2.7), whose induced permutation is here the identity (`cutSum_frontIso`). The
-  permutation of the front word is computed on positions (`frontIso_pos`, `snd_wordIso`).
-- **`compD`** is the class of a chosen cut-free reconstruction of the cut-form
-  (`GDeriv.reconstruct`). One exists by sequentialisation, read through `gnetIso`
-  (`GDeriv.exists_reconstruction`). The class does not depend on the choice, by A2's kernel. No cut
-  is rewritten, so no confluence of cut reduction is used.
-- **The characterisation** (`compD_eq_cut_iff`, `compD_eq_cut`). The composite of `[d₂]` and `[d₁]`
-  is the class of a cut-free `d` exactly when the interpretation of `d` is that of the cut-form up
-  to `~E`. In particular it is the class of any `d` with the same interpretation, `GDeriv.interp`'s
-  equality `~ps` (`compD_eq_cut_of_interp`).
-- **Such a `d` exists**, up to `~E` by sequentialisation (`exists_compD_eq_cut`), and also up to
-  `~ps` (`exists_compD_eq_cut_interp`). The second holds because the composite of two derivation
-  nets has no plain ray: it presents the frozen contraction of the fused blocks
-  (`wiredCut_contraction`, `ProbeGNetFusion.gnetComp_fusedBlocks`).
-- `derivToNet` sends `compD` to `compN` (`derivToNet_compD`).
+**Composition, three ways, and how they agree.** Two of the descriptions are constructions in
+their own right; two are characterisations.
+- **Stellar, an independent construction.** It is P8's composition of sign-tested arrows, the
+  wired cut after naming (`compRep`, `homComp`; `homCompE` up to `~E`), which executes the cut.
+  The G-net composition `compN` is the G-net of the same wired cut (`GNet.comp`).
+- **Syntactic, a construction by reconstruction, characterised by the cut-form.**
+  - The cut-form (`cutForm A d₂ d₁`) is the cut of `d₁` and `d₂`, after the exchange words
+    `[0, …, |Δ₁| − 1]` and `[0, …, |Ψ₁| − 1]` bring `A` and `A^⊥` to the front
+    (`swapWord_front`), read over `Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂`.
+  - Its interpretation is Shulman's composite of the interpretations, for all derivations, with or
+    without cuts (`GDeriv.interp_cutForm`). The proof uses `interp`'s `cut` and `exch` clauses and
+    equivariance (2.7), whose induced permutation is here the identity (`cutSum_frontIso`). The
+    permutation of the front word is computed on positions (`frontIso_pos`, `snd_wordIso`).
+  - `compD` is the class of a chosen cut-free reconstruction of the cut-form
+    (`GDeriv.reconstruct`). The reconstruction comes from sequentialisation, read through
+    `gnetIso` (`GDeriv.exists_reconstruction`). It is not a syntactic cut elimination: no cut is
+    reduced, so no confluence is used.
+  - The characterisation (`compD_eq_cut_iff`, `compD_eq_cut`): the composite of `[d₂]` and `[d₁]`
+    is the class of a cut-free `d` exactly when the interpretation of `d` is that of the cut-form,
+    up to `~E`. In particular it is the class of any `d` with the same interpretation,
+    `GDeriv.interp`'s equality `~ps` (`compD_eq_cut_of_interp`).
+  - Existence is a theorem: up to `~E` by surjectivity (`exists_compD_eq_cut`), and up to `~ps`
+    (`exists_compD_eq_cut_interp`), as the composite of two derivation nets has no plain ray
+    (`compRep_plainSite_comp`).
+  - Independence is a theorem, by A2's kernel: of the chosen `d` (`cut_reconstruction_unique`,
+    `cut_reconstruction_unique_of_interp`, `GDeriv.reconstruct_eq_iff`), and of the operands'
+    representatives (`reconstruct_cutForm_congr`).
+- **The syntactic and the stellar compositions agree.** These are theorems about `compD`, proved
+  from the cut-form, not by transport along the isomorphisms.
+  - `interpD_compD`: the interpretation of the composite is Shulman's composite of the
+    interpretations, on the nose (`~ps`). `interpD`, the interpretation of a class, is well defined
+    by the static kernel.
+  - `interpE_compD`, `netToHom_derivToNet_compD`: the same in `HomE`, also through the G-nets.
+  - `compD_net_wiredCut`: on representatives, the net of the composite is `~ps` the wired cut of
+    the operands' named nets.
+  - `derivToNet_compD`, `derivToNet_compD_comp`: the G-net of the composite is `compN` of the
+    G-nets, and `GNet.comp` of the operands' named G-nets (`leftGNet`, `rightGNet`).
+- **Combinatorial, a characterisation only, and relational for now.** `compD_fusedBlocks`: the net
+  of the composite is the fusion of the operands' blocks (`FusedBlocks`, the description of
+  `ProbeGNetFusion.gnetComp_fusedBlocks`). It has one star per component of the blocks and the
+  cut's wires, with exactly the rays of its blocks outside the interface, and the variables merged
+  exactly along the cut links. It goes through `GNet.comp`, which executes: there is no static
+  `GNet.fuse` that builds the fused blocks without execution. A static fusion is the next step.
 
 **The action, syntactically: exchange words.**
 - `GDeriv.exchAt` and `GDeriv.exchWord` are exchanges at any position and words of them, as
@@ -84,18 +106,20 @@ through `GDeriv.gnet`, whose sign test comes from the interpretation, which exec
 
 **What is new, and what is transport.**
 - New: the cut-form and its interpretation, composition by reconstruction with its
-  characterisation, exchange words and their permutations, every permutation as a word, the static
-  action, the identity derivation's net, and the reconstruction up to `~ps`.
-- Transported: the laws of Definition 7.2 on `DerivE`, and the continuation to `HomE`.
-- The operations on `DerivE` are syntactic. That `derivToNet` preserves them is proved, not
-  transported.
+  characterisation, existence and independence, the agreement of the syntactic, stellar and
+  combinatorial compositions, exchange words and their permutations, every permutation as a word,
+  the static action, the identity derivation's net, and the reconstruction up to `~ps`.
+- Transported: the laws of Definition 7.2 on `DerivE`, and `derivHomIso` as an isomorphism.
+- The operations on `DerivE` are syntactic. That `derivToNet` and the interpretation preserve them
+  is proved, not transported.
 
 **`hMGU`** is the first explicit argument wherever it appears.
 - It appears wherever the interpretation (`GDeriv.interp`) or the G-net of a derivation
   (`GDeriv.gnet`) does, since both execute: `derivToNet`, `netToDeriv` and the statements about
   them, the interpretation lemmas (`GDeriv.interp_exchWord`, `GDeriv.interp_cutForm`),
   `GDeriv.reconstruct` and `compD` (the reconstruction is chosen through the interpretation),
-  `actD_mk_eq`, `GDeriv.net_correspondence`, the isomorphisms and the laws.
+  `interpD`, the three legs of composition, `actD_mk_eq`, `GDeriv.net_correspondence`, the
+  isomorphisms and the laws.
 - Static, without `hMGU`: `DerivE`, `GDeriv.net_staticCorrespondence`, `cutForm`, `actD` and its
   well-definedness, `identD`, `net_identDeriv`, `GDeriv.net_ofDerivation`, `GDeriv.net_exch`, and
   the words and their permutations (`exists_wordIso`).
@@ -105,7 +129,7 @@ through `GDeriv.gnet`, whose sign test comes from the interpretation, which exec
   here rewrites a cut.
 - Confluence.
 - A static composition: `GNet.fuse` is not built (`Probe/PolycategoryGNetFusion.lean`), so `compD`
-  goes through `GNet.comp`, which executes.
+  and its combinatorial description go through `GNet.comp`, which executes.
 - Anything about MLL or Kotzig.
 
 **Deviations from §6.**
@@ -775,6 +799,8 @@ end Composition
 
 section Exact
 
+open LocalisedStellar.FrozenCutCoherence (frozenContraction)
+
 /-- **Every ray of a derivation's net is a site ray.** -/
 theorem GDeriv.net_siteRay {Γ : List Formula} (d : GDeriv Γ) {k p : Nat} {x : Term signature}
     (hx : d.net.rayRef k p = some x) : ∃ b ℓ t, x = siteRay b ℓ t := by
@@ -810,11 +836,84 @@ theorem GNet.stars_cast {Θ Θ' : Placement} (h : Θ = Θ') (N : GNet Θ) : (h �
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
   {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
 
+include hMGU in
+/-- **The net of `d₁`, named at its place in a composite along `A`, is sign-tested.** -/
+theorem leftNamed_signTestedOver (Ψ₁ Ψ₂ : List Formula) (d₁ : GDeriv (Δ₁ ++ A :: Δ₂))
+    (h₁ : d₁.CutFree) :
+    SignTestedOver ((A, ((cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂, []) : SequentVertex)) ::
+      rootsAt (Δ₁.zipIdx ++ Δ₂.zipIdx Δ₁.length)) (named (leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₁.net) :=
+  (signTestedOver_closed hMGU).perm (rootsAt_leftNames_perm A Ψ₁ Ψ₂ Δ₁ Δ₂)
+    ((signTestedOver_closed hMGU).named_over (d₁.interp_eq_net hMGU h₁).1
+      (map_fst_leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂) (leftNames_nodup A Ψ₁ Ψ₂ Δ₁ Δ₂))
+
+include hMGU in
+/-- **And the net of `d₂`, named at its place.** -/
+theorem rightNamed_signTestedOver (Δ₁ Δ₂ : List Formula) (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂))
+    (h₂ : d₂.CutFree) :
+    SignTestedOver ((A.dual, ((cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1, []) : SequentVertex)) ::
+      rootsAt (Ψ₁.zipIdx (Δ₁.length + Δ₂.length) ++
+        Ψ₂.zipIdx (Δ₁.length + Δ₂.length + Ψ₁.length)))
+      (named (rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₂.net) :=
+  (signTestedOver_closed hMGU).perm (rootsAt_rightNames_perm A Ψ₁ Ψ₂ Δ₁ Δ₂)
+    ((signTestedOver_closed hMGU).named_over (d₂.interp_eq_net hMGU h₂).1
+      (map_fst_rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂) (rightNames_nodup A Ψ₁ Ψ₂ Δ₁ Δ₂))
+
+/-- **The G-net of the first operand of a composite**, at its place: the net of `d₁`, named. -/
+noncomputable def leftGNet (Ψ₁ Ψ₂ : List Formula) (d₁ : GDeriv (Δ₁ ++ A :: Δ₂))
+    (h₁ : d₁.CutFree) :
+    GNet ((A, ((cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂, []) : SequentVertex)) ::
+      rootsAt (Δ₁.zipIdx ++ Δ₂.zipIdx Δ₁.length)) :=
+  GNet.ofSignTested (leftNamed_signTestedOver hMGU Ψ₁ Ψ₂ d₁ h₁).1
+    (leftNamed_signTestedOver hMGU Ψ₁ Ψ₂ d₁ h₁).2
+
+/-- **The G-net of the second operand**, at its place: the net of `d₂`, named. -/
+noncomputable def rightGNet (Δ₁ Δ₂ : List Formula) (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂))
+    (h₂ : d₂.CutFree) :
+    GNet ((A.dual, ((cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1, []) : SequentVertex)) ::
+      rootsAt (Ψ₁.zipIdx (Δ₁.length + Δ₂.length) ++
+        Ψ₂.zipIdx (Δ₁.length + Δ₂.length + Ψ₁.length))) :=
+  GNet.ofSignTested (rightNamed_signTestedOver hMGU Δ₁ Δ₂ d₂ h₂).1
+    (rightNamed_signTestedOver hMGU Δ₁ Δ₂ d₂ h₂).2
+
+/-- **Its stars are the named net itself**: it has no plain ray. -/
+theorem leftGNet_stars (Ψ₁ Ψ₂ : List Formula) (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) :
+    (leftGNet hMGU Ψ₁ Ψ₂ d₁ h₁).stars = named (leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₁.net :=
+  ProbeGNetFusion.erasePlain_eq_of_noPlain fun hx => d₁.named_net_noPlain _ hx
+
+theorem rightGNet_stars (Δ₁ Δ₂ : List Formula) (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂))
+    (h₂ : d₂.CutFree) :
+    (rightGNet hMGU Δ₁ Δ₂ d₂ h₂).stars = named (rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₂.net :=
+  ProbeGNetFusion.erasePlain_eq_of_noPlain fun hx => d₂.named_net_noPlain _ hx
+
+/-- **The composite of the two derivation nets presents the frozen contraction of the fused
+blocks** (`wiredCut_contraction`): the wired cut of the named nets. -/
+theorem compRep_contraction (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) :
+    (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.net d₁.net).PresentationEquivalent
+      (frozenContraction hMGU (cutSites A (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂, []) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1, []))
+        (cutUnion A (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂, []) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1, [])
+          (named (leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₁.net) (named (rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₂.net))) :=
+  (wiredCut_contraction hMGU (compRep_apart A Ψ₁ Ψ₂ Δ₁ Δ₂)
+    (leftNamed_signTestedOver hMGU Ψ₁ Ψ₂ d₁ h₁).2.1
+    (rightNamed_signTestedOver hMGU Δ₁ Δ₂ d₂ h₂).2.1).2
+
+/-- **The composite of the two derivation nets is `~ps` the stars of `GNet.comp`** of the operands'
+G-nets: both are the frozen contraction of the fused blocks, up to `~ps`
+(`compRep_contraction`, `ProbeGNetFusion.gnetComp_fusedBlocks`). -/
+theorem compRep_plainSite_comp (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) :
+    PlainSiteEquivalent (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.net d₁.net)
+      (GNet.comp hMGU (compRep_apart A Ψ₁ Ψ₂ Δ₁ Δ₂) (leftGNet hMGU Ψ₁ Ψ₂ d₁ h₁)
+        (rightGNet hMGU Δ₁ Δ₂ d₂ h₂)).stars := by
+  obtain ⟨-, -, hps, -⟩ := ProbeGNetFusion.gnetComp_fusedBlocks hMGU
+    (compRep_apart A Ψ₁ Ψ₂ Δ₁ Δ₂) (leftGNet hMGU Ψ₁ Ψ₂ d₁ h₁) (rightGNet hMGU Δ₁ Δ₂ d₂ h₂)
+  rw [leftGNet_stars, rightGNet_stars] at hps
+  exact (PlainSiteEquivalent.of_equivalent (compRep_contraction hMGU d₂ h₂ d₁ h₁)).trans hps.symm
+
 /-- **Some cut-free derivation has exactly the interpretation of the cut-form**, up to `~ps`, the
 equality of `GDeriv.interp`'s values, and not only up to `~E`: so `compD_eq_cut_of_interp`'s
-hypothesis can always be met. The composite of two derivation nets has no plain ray. It presents
-the frozen contraction of the fused blocks (`wiredCut_contraction`), which is `~ps` the stars of
-`GNet.comp` (`ProbeGNetFusion.gnetComp_fusedBlocks`); and a G-net is the net of a cut-free
+hypothesis can always be met. The composite of two derivation nets has no plain ray: it is `~ps`
+the stars of `GNet.comp` (`compRep_plainSite_comp`), and a G-net is the net of a cut-free
 derivation up to presentation (`GNet.exists_gderiv_net`). -/
 theorem exists_compD_eq_cut_interp (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
     (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) :
@@ -822,34 +921,217 @@ theorem exists_compD_eq_cut_interp (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h
       d.interp hMGU = (cutForm A d₂ d₁).interp hMGU := by
   obtain ⟨hg, eg⟩ := d₂.interp_eq_net hMGU h₂
   obtain ⟨hf, ef⟩ := d₁.interp_eq_net hMGU h₁
-  have hX := (signTestedOver_closed hMGU).perm (rootsAt_leftNames_perm A Ψ₁ Ψ₂ Δ₁ Δ₂)
-    ((signTestedOver_closed hMGU).named_over hf (map_fst_leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂)
-      (leftNames_nodup A Ψ₁ Ψ₂ Δ₁ Δ₂))
-  have hY := (signTestedOver_closed hMGU).perm (rootsAt_rightNames_perm A Ψ₁ Ψ₂ Δ₁ Δ₂)
-    ((signTestedOver_closed hMGU).named_over hg (map_fst_rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂)
-      (rightNames_nodup A Ψ₁ Ψ₂ Δ₁ Δ₂))
-  have hap := compRep_apart A Ψ₁ Ψ₂ Δ₁ Δ₂
-  have e₁ : (GNet.ofSignTested hX.1 hX.2).stars = named (leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₁.net :=
-    ProbeGNetFusion.erasePlain_eq_of_noPlain fun hx => d₁.named_net_noPlain _ hx
-  have e₂ : (GNet.ofSignTested hY.1 hY.2).stars = named (rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₂.net :=
-    ProbeGNetFusion.erasePlain_eq_of_noPlain fun hx => d₂.named_net_noPlain _ hx
-  obtain ⟨-, -, hps, -⟩ := ProbeGNetFusion.gnetComp_fusedBlocks hMGU hap
-    (GNet.ofSignTested hX.1 hX.2) (GNet.ofSignTested hY.1 hY.2)
-  rw [e₁, e₂] at hps
-  have hC : PlainSiteEquivalent (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.net d₁.net)
-      (GNet.comp hMGU hap (GNet.ofSignTested hX.1 hX.2) (GNet.ofSignTested hY.1 hY.2)).stars :=
-    (PlainSiteEquivalent.of_equivalent (wiredCut_contraction hMGU hap hX.2.1 hY.2.1).2).trans
-      hps.symm
   obtain ⟨d, hd, hdN⟩ := GNet.exists_gderiv_net' (compRep_placement Δ₁ Δ₂ Ψ₁ Ψ₂ ▸
-    GNet.comp hMGU hap (GNet.ofSignTested hX.1 hX.2) (GNet.ofSignTested hY.1 hY.2))
+    GNet.comp hMGU (compRep_apart A Ψ₁ Ψ₂ Δ₁ Δ₂) (leftGNet hMGU Ψ₁ Ψ₂ d₁ h₁)
+      (rightGNet hMGU Δ₁ Δ₂ d₂ h₂))
   rw [GNet.stars_cast] at hdN
   refine ⟨d, hd, ?_⟩
   obtain ⟨h, e⟩ := d.interp_eq_net hMGU hd
   rw [GDeriv.interp_cutForm, ← e, ← eg, ← ef]
   exact (signTestedOver_closed hMGU).laws.cls_eq _ _
-    ((PlainSiteEquivalent.of_equivalent hdN).trans hC.symm)
+    ((PlainSiteEquivalent.of_equivalent hdN).trans (compRep_plainSite_comp hMGU d₂ h₂ d₁ h₁).symm)
 
 end Exact
+
+/-! ## Composition three ways: syntactic, stellar, combinatorial -/
+
+section ThreeLegs
+
+open LocalisedStellar.TreeExecution (SolvableForest siteColours contracted classOf
+  contractedOccurrence)
+open LocalisedStellar.FrozenCutStages (theta)
+open LocalisedStellar.FrozenCutCoherence (frozenContraction)
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+
+/-! ### The syntactic leg: existence and independence of the reconstruction -/
+
+/-- **The reconstruction does not depend on the chosen derivation** (A2's kernel): two cut-free
+derivations whose interpretations are the cut-form's, up to `~E`, are `GDeriv.Equiv`. With
+`exists_compD_eq_cut` (existence, by sequentialisation) and `compD_eq_cut` (the composite is their
+class). -/
+theorem cut_reconstruction_unique (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂))
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) {d d' : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)} (hd : d.CutFree)
+    (hd' : d'.CutFree)
+    (h : clsE hMGU (d.interp hMGU) = clsE hMGU ((cutForm A d₂ d₁).interp hMGU))
+    (h' : clsE hMGU (d'.interp hMGU) = clsE hMGU ((cutForm A d₂ d₁).interp hMGU)) :
+    GDeriv.Equiv d d' hd hd' :=
+  DerivE.mk_eq_iff.1 ((DerivE.mk_eq_iff_interp hMGU hd hd').2 (h.trans h'.symm))
+
+/-- **The same, for interpretations equal up to `~ps`.** -/
+theorem cut_reconstruction_unique_of_interp (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂))
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) {d d' : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)} (hd : d.CutFree)
+    (hd' : d'.CutFree) (h : d.interp hMGU = (cutForm A d₂ d₁).interp hMGU)
+    (h' : d'.interp hMGU = (cutForm A d₂ d₁).interp hMGU) : GDeriv.Equiv d d' hd hd' :=
+  cut_reconstruction_unique hMGU d₂ d₁ hd hd' (congrArg _ h) (congrArg _ h')
+
+/-- **Nor on the representatives of the operands** (A2's kernel): equivalent operands have
+reconstructions of one class. -/
+theorem reconstruct_cutForm_congr {d₂ d₂' : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)}
+    {d₁ d₁' : GDeriv (Δ₁ ++ A :: Δ₂)} (h₂ : d₂.CutFree) (h₂' : d₂'.CutFree) (h₁ : d₁.CutFree)
+    (h₁' : d₁'.CutFree) (e₂ : GDeriv.Equiv d₂ d₂' h₂ h₂') (e₁ : GDeriv.Equiv d₁ d₁' h₁ h₁') :
+    (cutForm A d₂ d₁).reconstruct hMGU = (cutForm A d₂' d₁').reconstruct hMGU := by
+  rw [← compD_mk hMGU d₂ h₂ d₁ h₁, ← compD_mk hMGU d₂' h₂' d₁' h₁', DerivE.mk_eq_iff.2 e₂,
+    DerivE.mk_eq_iff.2 e₁]
+
+/-! ### The stellar leg: the wired cut of sign-tested arrows -/
+
+/-- **The interpretation of a class**, on the nose (`~ps`): well defined by A2's kernel in its
+static form, since equivalent derivations have nets equal up to presentation. -/
+noncomputable def interpD {Γ : List Formula} : DerivE Γ → Hom (signTestedOver_closed hMGU) Γ :=
+  Quotient.lift (fun d => d.1.interp hMGU) fun d d' e => by
+    obtain ⟨h, eh⟩ := d.1.interp_eq_net hMGU d.2
+    obtain ⟨h', eh'⟩ := d'.1.interp_eq_net hMGU d'.2
+    rw [← eh, ← eh']
+    exact (signTestedOver_closed hMGU).laws.cls_eq _ _ (PlainSiteEquivalent.of_equivalent
+      ((GDeriv.net_presentationEquivalent_iff _ _ d.2 d'.2).2 e))
+
+theorem interpD_mk {Γ : List Formula} (d : GDeriv Γ) (hd : d.CutFree) :
+    interpD hMGU (DerivE.mk d hd) = d.interp hMGU := rfl
+
+/-- **The stellar leg, on the nose**: the interpretation of the composite is Shulman's composite
+of the interpretations in the sign-tested hom-sets, the wired cut after naming (`compRep`), up to
+`~ps`. Proved from the cut-form (`GDeriv.interp_cutForm`) and the reconstruction up to `~ps`
+(`exists_compD_eq_cut_interp`), not by transport. -/
+theorem interpD_compD (x₂ : DerivE (Ψ₁ ++ A.dual :: Ψ₂)) (x₁ : DerivE (Δ₁ ++ A :: Δ₂)) :
+    interpD hMGU (compD hMGU A x₂ x₁) =
+      homComp (signTestedOver_closed hMGU) A (interpD hMGU x₂) (interpD hMGU x₁) := by
+  induction x₂ using DerivE.ind with | h d₂ h₂ => ?_
+  induction x₁ using DerivE.ind with | h d₁ h₁ => ?_
+  obtain ⟨d, hd, e⟩ := exists_compD_eq_cut_interp hMGU d₂ h₂ d₁ h₁
+  rw [compD_eq_cut_of_interp hMGU d₂ h₂ d₁ h₁ hd e, interpD_mk, interpD_mk, interpD_mk, e,
+    GDeriv.interp_cutForm]
+
+/-- **The stellar leg in `HomE`**: the interpretation of the composite, up to `~E`, is `HomE`'s
+composite of the interpretations, the wired cut after naming. -/
+theorem interpE_compD (x₂ : DerivE (Ψ₁ ++ A.dual :: Ψ₂)) (x₁ : DerivE (Δ₁ ++ A :: Δ₂)) :
+    clsE hMGU (interpD hMGU (compD hMGU A x₂ x₁)) =
+      homCompE hMGU A (clsE hMGU (interpD hMGU x₂)) (clsE hMGU (interpD hMGU x₁)) := by
+  rw [interpD_compD]
+  rfl
+
+/-- **The same, through the G-nets**: the G-net of the composite, read in `HomE` (`netToHom`, the
+map of `gnetIso`), is `HomE`'s composite of the G-nets of the operands. -/
+theorem netToHom_derivToNet_compD (x₂ : DerivE (Ψ₁ ++ A.dual :: Ψ₂))
+    (x₁ : DerivE (Δ₁ ++ A :: Δ₂)) :
+    netToHom hMGU (derivToNet hMGU (compD hMGU A x₂ x₁)) =
+      homCompE hMGU A (netToHom hMGU (derivToNet hMGU x₂))
+        (netToHom hMGU (derivToNet hMGU x₁)) := by
+  have key : ∀ {Γ : List Formula} (x : DerivE Γ),
+      netToHom hMGU (derivToNet hMGU x) = clsE hMGU (interpD hMGU x) := fun x =>
+    DerivE.ind (fun d hd => netToHom_derivToNet hMGU d hd) x
+  rw [key, key, key]
+  exact interpE_compD hMGU x₂ x₁
+
+/-- **On representatives: the net of the composite is the wired cut of the operands' named
+nets**, up to `~ps`. For any cut-free `d` in the class of the composite. -/
+theorem compD_net_wiredCut (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) {d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)}
+    (hd : d.CutFree) (h : compD hMGU A (DerivE.mk d₂ h₂) (DerivE.mk d₁ h₁) = DerivE.mk d hd) :
+    PlainSiteEquivalent d.net
+      (ProbeFrozenCut.wiredCut hMGU A (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂, []) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1, [])
+        (named (leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₁.net) (named (rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₂.net)) := by
+  have e := interpD_compD hMGU (DerivE.mk d₂ h₂) (DerivE.mk d₁ h₁)
+  rw [h, interpD_mk, interpD_mk, interpD_mk] at e
+  obtain ⟨hn, en⟩ := d.interp_eq_net hMGU hd
+  obtain ⟨hg, eg⟩ := d₂.interp_eq_net hMGU h₂
+  obtain ⟨hf, ef⟩ := d₁.interp_eq_net hMGU h₁
+  rw [← en, ← eg, ← ef] at e
+  exact ((signTestedOver_closed hMGU).laws.cls_eq_iff hn
+    (compRep_mem (signTestedOver_closed hMGU) hg hf)).1 e
+
+/-! ### The combinatorial leg: the fused blocks -/
+
+/-- **The G-net of the composite is the fusion `GNet.comp` of the operands' G-nets**, placed at
+the roots (`compRep_placement`). -/
+theorem derivToNet_compD_comp (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) :
+    derivToNet hMGU (compD hMGU A (DerivE.mk d₂ h₂) (DerivE.mk d₁ h₁)) =
+      Quotient.mk (gnetSetoid _) (compRep_placement Δ₁ Δ₂ Ψ₁ Ψ₂ ▸
+        GNet.comp hMGU (compRep_apart A Ψ₁ Ψ₂ Δ₁ Δ₂) (leftGNet hMGU Ψ₁ Ψ₂ d₁ h₁)
+          (rightGNet hMGU Δ₁ Δ₂ d₂ h₂)) := by
+  obtain ⟨d, hd, e⟩ := exists_compD_eq_cut_interp hMGU d₂ h₂ d₁ h₁
+  have hc := compD_eq_cut_of_interp hMGU d₂ h₂ d₁ h₁ hd e
+  rw [hc, derivToNet_mk]
+  refine Quotient.sound ?_
+  show SameErased _ _
+  rw [GDeriv.gnet_stars, GNet.stars_cast]
+  exact SameErased.of_plainSite ((compD_net_wiredCut hMGU d₂ h₂ d₁ h₁ hd hc).trans
+    (compRep_plainSite_comp hMGU d₂ h₂ d₁ h₁))
+
+/-- **`Φ` is the fusion of the blocks of `X` and `Y` along `A`**: the description of
+`ProbeGNetFusion.gnetComp_fusedBlocks`, for any `Φ`. With `R` the union of the blocks and the cut's
+wires (`cutUnion`) and `L` the interface (`cutSites`):
+- `Φ` is `~ps` the frozen contraction of `R` at `L`;
+- its stars are one per component of `R`, two stars of `R` in one exactly when they reach each
+  other;
+- each star has exactly the rays of its component's blocks at leaves outside the interface, with
+  their signs and sites, each variable replaced by its principal image;
+- the principal images are variables, merged exactly along the cut links. -/
+def FusedBlocks (A : Formula) (w v : SequentVertex) (Γ Δ : Placement)
+    (X Y Φ : RawConstellation signature) : Prop :=
+  ∃ (M : Nat) (H : SolvableForest (cutUnion A w v X Y) (siteColours (cutSites A w v)) M),
+    PlainSiteEquivalent Φ (frozenContraction hMGU (cutSites A w v) (cutUnion A w v X Y)) ∧
+      (∀ o' : (contracted hMGU (cutUnion A w v X Y) (siteColours (cutSites A w v))).Occurrence,
+        ∃ o, contractedOccurrence hMGU (classOf H o) = o') ∧
+      (∀ o o' : (cutUnion A w v X Y).Occurrence,
+        contractedOccurrence hMGU (classOf H o) = contractedOccurrence hMGU (classOf H o') ↔
+          (cutUnion A w v X Y).LinkReach (siteColours (cutSites A w v)) o.val o'.val) ∧
+      (∀ {a : Nat × Nat} {b : Bool} {ℓ : StableSite} {z : Nat}
+        (hx : (cutUnion A w v X Y).rayRef a.1 a.2 = some (siteRay b ℓ (.var z))),
+        ¬ cutSites A w v ℓ → ∃ p,
+          (frozenContraction hMGU (cutSites A w v) (cutUnion A w v X Y)).rayRef
+              (classOf H ⟨a.1, RawConstellation.isSome_of_rayRef hx⟩).val.val.natCode p =
+            some (siteRay b ℓ (theta hMGU H a.1 z))) ∧
+      (∀ {k p : Nat} {y : Term signature},
+        (frozenContraction hMGU (cutSites A w v) (cutUnion A w v X Y)).rayRef k p = some y →
+          ∃ (o : (cutUnion A w v X Y).Occurrence) (a : Nat × Nat) (b : Bool)
+            (ℓ : StableSite) (z : Nat), (classOf H o).val.val.natCode = k ∧
+            (cutUnion A w v X Y).LinkReach (siteColours (cutSites A w v)) o.val a.1 ∧
+            (cutUnion A w v X Y).rayRef a.1 a.2 = some (siteRay b ℓ (.var z)) ∧
+            ¬ cutSites A w v ℓ ∧ placedSites (Γ ++ Δ) ℓ ∧
+            y = siteRay b ℓ (theta hMGU H a.1 z)) ∧
+      (∀ (o : (cutUnion A w v X Y).Occurrence) (z : Nat),
+        ∃ y, theta hMGU H o.val z = .var y) ∧
+      ∀ {o o' : (cutUnion A w v X Y).Occurrence},
+        (cutUnion A w v X Y).LinkReach (siteColours (cutSites A w v)) o.val o'.val →
+          ∀ u u', theta hMGU H o.val u = theta hMGU H o'.val u' ↔
+            Merged (VarLink (cutUnion A w v X Y) (siteColours (cutSites A w v)))
+              (o.val, u) (o'.val, u')
+
+/-- **`ProbeGNetFusion.gnetComp_fusedBlocks`, read as `FusedBlocks`**: the stars of `GNet.comp`
+are the fused blocks of its operands. -/
+theorem gnetComp_fusedBlocks' {w v : SequentVertex} {Γ Δ : Placement}
+    (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ))) (N₁ : GNet ((A, w) :: Γ))
+    (N₂ : GNet ((A.dual, v) :: Δ)) :
+    FusedBlocks hMGU A w v Γ Δ N₁.stars N₂.stars (GNet.comp hMGU hap N₁ N₂).stars :=
+  ProbeGNetFusion.gnetComp_fusedBlocks hMGU hap N₁ N₂
+
+/-- **The combinatorial leg: the net of the composite is the fusion of the operands' blocks.** For
+any cut-free `d` in the class of the composite of `[d₂]` and `[d₁]`, `d.net` is the fused blocks
+of the two named nets (`FusedBlocks`): one star per component of the blocks and the cut's wires,
+with exactly the rays of its blocks outside the interface, the variables merged along the cut
+links. A characterisation only, through `GNet.comp`: there is no static fusion (`GNet.fuse`). -/
+theorem compD_fusedBlocks (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) {d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)}
+    (hd : d.CutFree) (h : compD hMGU A (DerivE.mk d₂ h₂) (DerivE.mk d₁ h₁) = DerivE.mk d hd) :
+    FusedBlocks hMGU A (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂, []) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1, [])
+      (rootsAt (Δ₁.zipIdx ++ Δ₂.zipIdx Δ₁.length))
+      (rootsAt (Ψ₁.zipIdx (Δ₁.length + Δ₂.length) ++
+        Ψ₂.zipIdx (Δ₁.length + Δ₂.length + Ψ₁.length)))
+      (named (leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₁.net) (named (rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂) d₂.net)
+      d.net := by
+  have hfb := gnetComp_fusedBlocks' hMGU (compRep_apart A Ψ₁ Ψ₂ Δ₁ Δ₂)
+    (leftGNet hMGU Ψ₁ Ψ₂ d₁ h₁) (rightGNet hMGU Δ₁ Δ₂ d₂ h₂)
+  rw [leftGNet_stars, rightGNet_stars] at hfb
+  unfold FusedBlocks at hfb ⊢
+  obtain ⟨M, H, -, rest⟩ := hfb
+  exact ⟨M, H, (compD_net_wiredCut hMGU d₂ h₂ d₁ h₁ hd h).trans
+    (PlainSiteEquivalent.of_equivalent (compRep_contraction hMGU d₂ h₂ d₁ h₁)), rest⟩
+
+end ThreeLegs
+
 
 /-! ## The action: exchange words -/
 
