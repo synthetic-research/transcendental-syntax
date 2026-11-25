@@ -200,3 +200,4 @@ import TranscendentalSyntax.LocalYeoGraphs
 import TranscendentalSyntax.CellNets
 import TranscendentalSyntax.LocalYeoTrees
 import TranscendentalSyntax.LocalYeo
+import TranscendentalSyntax.PartitionTreeGraph
