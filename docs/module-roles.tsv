@@ -233,6 +233,9 @@ TranscendentalSyntax.UnderlyingEquations	P	root
 TranscendentalSyntax.LocalYeoGraphs	P	root
 TranscendentalSyntax.CellNets	P	root
 TranscendentalSyntax.LocalYeoTrees	S	root
+TranscendentalSyntax.LocalYeoPaths	S
+TranscendentalSyntax.LocalYeoCusps	S
+TranscendentalSyntax.LocalYeo	P	root
 Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C

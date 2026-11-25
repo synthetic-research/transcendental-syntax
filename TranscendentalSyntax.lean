@@ -199,3 +199,4 @@ import TranscendentalSyntax.LocatedOneClassCertification
 import TranscendentalSyntax.LocalYeoGraphs
 import TranscendentalSyntax.CellNets
 import TranscendentalSyntax.LocalYeoTrees
+import TranscendentalSyntax.LocalYeo
