@@ -7,7 +7,8 @@ stellarity, graph diagrams and fusion. It preserves no structure, like
 isomorphism. Used both for quotient transport and for the indexed positions
 of a fused star. An injective and surjective map gives one, with a chosen
 inverse (`IndexBijection.ofBijective`); the other constructors here give the
-inverse explicitly.
+inverse explicitly, among them those of sums and subtypes (`IndexBijection.sumMap`,
+`sumAssoc`, `sumEmpty`, `subtypeCongr`).
 
 Also the pigeonhole principle for `Fin` (`no_injection_fin_succ`), which both
 saturation modules use to rule out a strict extension that is an isomorphism.
@@ -145,6 +146,47 @@ theorem backward_injective {α β : Type} (f : IndexBijection α β) :
 theorem forward_injective {α β : Type} (f : IndexBijection α β) :
     Function.Injective f.forward := fun x y h => by
   rw [← f.leftInv x, ← f.leftInv y, h]
+
+/-- **The sum of two bijections**: the first on the left summand, the second on the right. -/
+def sumMap {α β γ δ : Type} (e : IndexBijection α β) (e' : IndexBijection γ δ) :
+    IndexBijection (α ⊕ γ) (β ⊕ δ) where
+  forward := Sum.map e.forward e'.forward
+  backward := Sum.map e.backward e'.backward
+  leftInv := by rintro (a | c) <;> simp [e.leftInv, e'.leftInv]
+  rightInv := by rintro (b | d) <;> simp [e.rightInv, e'.rightInv]
+
+/-- **The reassociation of a sum of three index types.** -/
+def sumAssoc (α β γ : Type) : IndexBijection ((α ⊕ β) ⊕ γ) (α ⊕ (β ⊕ γ)) where
+  forward
+    | .inl (.inl a) => .inl a
+    | .inl (.inr b) => .inr (.inl b)
+    | .inr c => .inr (.inr c)
+  backward
+    | .inl a => .inl (.inl a)
+    | .inr (.inl b) => .inl (.inr b)
+    | .inr (.inr c) => .inr c
+  leftInv := by rintro ((a | b) | c) <;> rfl
+  rightInv := by rintro (a | (b | c)) <;> rfl
+
+/-- **An index type and its sum with the empty type.** -/
+def sumEmpty (α : Type) : IndexBijection α (α ⊕ Empty) where
+  forward := Sum.inl
+  backward
+    | .inl a => a
+    | .inr e => e.elim
+  leftInv _ := rfl
+  rightInv := by
+    rintro (a | e)
+    · rfl
+    · exact e.elim
+
+/-- **The subtypes of two equivalent predicates.** -/
+def subtypeCongr {α : Type} {P Q : α → Prop} (h : ∀ a, P a ↔ Q a) :
+    IndexBijection {a // P a} {a // Q a} where
+  forward x := ⟨x.val, (h x.val).mp x.property⟩
+  backward y := ⟨y.val, (h y.val).mpr y.property⟩
+  leftInv _ := rfl
+  rightInv _ := rfl
 
 end IndexBijection
 
