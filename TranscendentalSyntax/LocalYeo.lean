@@ -25,6 +25,10 @@ Graphs: the Path to Sequentialization in Linear Logic*, arXiv:2603.03262v1 (DLTV
   through `v`, of length 2 when `p` is empty, and its only possible cusp at `v`, between `d'`
   and `d`, is not one, since their colours there differ. The converse direction is not needed and
   not proved here.
+- [derived] Theorem 3.6's proof never uses that the maximal pair `x` is in `P`. If `x.1` did not
+  split, Proposition 3.5 would give a cusp-point `◁`-above `x`, and domination, with Lemma 3.4,
+  an element of `P` `◁`-above `x`. So the hypothesis `P x` of `splitsAt_of_maximal` is
+  redundant; `Principle`'s frozen signature keeps it, as DLTV's statement does.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalYeo
