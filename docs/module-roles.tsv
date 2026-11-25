@@ -257,6 +257,7 @@ TranscendentalSyntax.ODerivations	S
 TranscendentalSyntax.CellDerivationExchange	P	root
 TranscendentalSyntax.CellNetSides	S
 TranscendentalSyntax.CellDerivationCommutation	P	root
+TranscendentalSyntax.CellProofIdentity	P	root
 Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C
