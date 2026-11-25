@@ -22,6 +22,7 @@ import Probe.PolycategoryCutClosure
 import Probe.PolycategoryGraded
 import Probe.PolycategoryGradedStar
 import Probe.PolycategoryVarMembers
+import Probe.ConflictPreservation
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -50,7 +51,7 @@ run_cmd do
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
-    `Probe.PolycategoryVarMembers]
+    `Probe.PolycategoryVarMembers, `Probe.ConflictPreservation]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -442,3 +443,13 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms oddStar_signTestedAt
 #print axioms exists_hom_degree
 #print axioms hom_degree_iff
+-- P9 (d′), step 8: conflict preservation, an abstract principle
+#print axioms goodCell_of_countForest
+#print axioms no_agreeing_colouring
+#print axioms exists_free_pair
+#print axioms exists_free_pair_ident
+#print axioms polar_free_pair
+#print axioms goodCell_of_dependencyAcyclic
+#print axioms cycle_counterexample
+#print axioms sameSign_counterexample
+#print axioms unpolar_counterexample
