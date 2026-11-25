@@ -157,6 +157,8 @@ TranscendentalSyntax.CellNetColouring	S
 TranscendentalSyntax.CellNetSplitting	S
 TranscendentalSyntax.CellSequentialisation	P	root
 TranscendentalSyntax.CellNetPartitions	P	root
+TranscendentalSyntax.PartitionGluing	S
+TranscendentalSyntax.CellNetWitnesses	P	root
 TranscendentalSyntax.CorrectionGraphs	P	root
 TranscendentalSyntax.CorrectionGraphsCuts	P	root
 TranscendentalSyntax.ProofStructureTestUnionCuts	P	root
