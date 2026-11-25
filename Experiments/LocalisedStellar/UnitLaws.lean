@@ -47,12 +47,17 @@ morphisms `identity_law_fails_morphism`, `LocalisedStellar.IdentityFailures`). T
 for any `g` is for the wired cut only: for the frozen cut at one address the inserted identity adds
 a wiring, and there `LocalisedStellar.RawCut` proves the insertion for two members, up to the sites
 of plain rays (`frozenCut_insert_identity`); nothing is claimed for other `g`, or up to
-presentation. When neither member is admissible at the interface, the two cuts agree up to the
-sites of plain rays, for all members (`wiredCut_same_frozenCut`, `LocalisedStellar.RawCut`);
-whether they agree up to presentation is open here (by hand, they do not). No category is claimed
-here: these are the unit laws, and the category of the admissible morphisms, with its laws, is in
-`LocalisedStellar.AdmissibleCategory`. No coherence laws, no units of the tensor, no freeness, no
-cut elimination on derivations. Freezing is the model's operation, not
+presentation. The two cuts on an admissible interface, above, are at different addresses: at the
+address of `Ψ` when `Φ` is admissible, at that of `Φ` when `Ψ` is. When neither member is
+admissible, the two cuts agree up to the sites of plain rays, at either address and for all members
+(`wiredCut_same_frozenCut`, `wiredCut_same_frozenCut_right`, `LocalisedStellar.RawCut`). Whether
+they agree up to presentation is not formalised: by hand, they do not. The Lean witness in
+`LocalisedStellar.RawCut` (`raw_wired_not_equivalent`) is of another case: `Ψ` admissible and `Φ`
+not, where the raw cut at the address of `Ψ`, with `Φ` relocated, is not the wired cut up to
+presentation, while `wiredCut_of_admissible_right` puts the raw cut at the address of `Φ`. No
+category is claimed here: these are the unit laws, and the category of the admissible morphisms,
+with its laws, is in `LocalisedStellar.AdmissibleCategory`. No coherence laws, no units of the
+tensor, no freeness, no cut elimination on derivations. Freezing is the model's operation, not
 ES2022's. The closest precedent is Girard's explicit forms (Transcendental syntax I, revised 2016,
 §2.4), which replace residual colours by uncoloured duplicates: there for the residues of all
 correct diagrams, with one duplicate for each colour, here only for what the saturated classes

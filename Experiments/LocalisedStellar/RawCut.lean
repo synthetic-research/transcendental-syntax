@@ -13,17 +13,23 @@ There are two cuts of members `f` of `⊢ A, Γ` and `g` of `⊢ A^⊥, Δ`, in 
 - the *wired cut*, `wiredCut hMGU A w x f g`, is that of members that have `A` at `w` and `A^⊥` at
   `x`: by definition the raw cut at `x` of `T f` with `g`, where `T f` is the raw cut
   `frozenCut hMGU (formulaSites A w) f (wiring A w x)` of `f` with a wiring.
-`LocalisedStellar.UnitLaws` compares them, up to presentation, when one of the members is admissible
-at the interface. This module is the general case. Like the rest of the model, this is an
-experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the
-established reconstruction in the main library.
+`LocalisedStellar.UnitLaws` compares them up to presentation when one member is admissible at the
+interface, and the address of the raw cut depends on which: when `f` is admissible at `A`, the wired
+cut is the raw cut at `x` of `f`, relocated there, with `g` (`wiredCut_of_admissible_left`); when
+`g` is admissible at `A^⊥`, it is the raw cut at `w` of `f` with `g`, relocated there
+(`wiredCut_of_admissible_right`). This module is the general case, at both addresses, up to the
+sites of plain rays. Like the rest of the model, this is an experimental alternative in the
+blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction in the
+main library.
 
 **(R), raw is wired** (`wiredCut_same_frozenCut`). For all members, up to the sites of plain rays
-(`PlainSiteEquivalent`), the wired cut of `f` and `g` is the raw cut at `x` of `f`, its entry
-relocated from `w` to `x`, with `g`: inside a cut, a wire is a renaming. On the other side:
-`wiredCut_same_frozenCut_right`. So the raw cut of members at one address is their wired cut, with
-the second moved to any apart address (`frozenCut_same_wiredCut`). The hypotheses are the membership
-of the two, apartness, and `hMGU`; no admissibility.
+(`PlainSiteEquivalent`, `~ps`), the wired cut of `f` and `g` is the raw cut at `x` of `f`, its entry
+relocated from `w` to `x`, with `g`: inside a cut, a wire is a renaming. At the other address, it is
+the raw cut at `w` of `f` with `g`, relocated from `x` to `w` (`wiredCut_same_frozenCut_right`). So
+the raw cut of members at one address is their wired cut, with the second moved to any apart
+address (`frozenCut_same_wiredCut`). The hypotheses are the membership of the two, apartness, and
+`hMGU`; no admissibility. `~ps` forgets only the sites of plain rays: it keeps the plain rays, which
+`~E` erases, and it is not an observational equivalence.
 
 **The pendant lemma** (`frozenCut_structAt_left`, `frozenCut_structAt_right`), up to presentation:
 the raw cut of members does not see the structural form (`structAt`) at the cut entry.
@@ -64,15 +70,22 @@ the unification of the member-sign pairs (`cut_unifiable`, `LocalisedStellar.Cut
 - The raw cut of arrows is an arrow (`frozenCut_isArrow`), and it does not depend on its address, up
   to the sites of plain rays (`frozenCut_address`).
 
-**Its limits** (the last section). (R) fails up to presentation for one pair of members
-(`raw_wired_not_equivalent`). For `f = ∅`, a member of `⊢ Xᵢ^⊥` at `w`, and `g = [+x(X)]`, one of
-`⊢ Xᵢ` at `x`, the wired cut is the plain star `[w(X)]` and the raw cut at `x` the plain star
-`[x(X)]`: the ray that `f` does not answer is left over at the near end of the wire in the one, at
-the entry in the other. And (R) asks for two members (`raw_wired_not_same_empty`). For `∅`, a member
-of `⊢ Xᵢ^⊥` at `w`, and `∅`, not a member of `⊢ Xᵢ`, the wired cut has one star, the wire of the
-leaf that neither holds, and the raw cut has none: they differ up to the sites of plain rays too.
-This is where collective coverage (`coverage_cut`) is used, and why the clause "for any `g`" of the
-insertion for the wired cut (`insert_identity_ctx`) belongs to the wired form.
+**Its limits** (the last section). Both negatives are needed.
+- (R) fails up to presentation at the address `x` (`raw_wired_not_equivalent`). For `f = ∅`, a
+  member of `⊢ Xᵢ^⊥` at `w` that is not admissible, and `g = [+x(X)]`, a member of `⊢ Xᵢ` at `x`
+  that is admissible, the wired cut is the plain star `[w(X)]` and the raw cut at `x` the plain star
+  `[x(X)]`: the ray that `f` does not answer is left over at the near end of the wire in the one, at
+  the entry in the other. This does not contradict `wiredCut_of_admissible_right`, which the proof
+  uses: with `g` admissible, the wired cut is the raw cut at `w`, here `[w(X)]`, and the witness
+  shows only that the raw cut at `x` is not. When neither member is admissible, whether the two
+  cuts agree up to presentation, at either address, is not formalised; `LocalisedStellar.UnitLaws`
+  records by hand that they do not.
+- (R) asks for two members (`raw_wired_not_same_empty`). For `∅`, a member of `⊢ Xᵢ^⊥` at `w`, and
+  `∅`, not a member of `⊢ Xᵢ`, the wired cut has one star, the wire of the leaf that neither holds,
+  and the raw cut has none, so even `~ps`, which keeps the star occurrences, fails. This is one
+  non-member: it does not say that every non-member breaks the comparison. It marks where (R) uses
+  collective coverage (`coverage_cut`), which needs two members, and why the clause "for any `g`"
+  of the insertion for the wired cut (`insert_identity_ctx`) belongs to the wired form.
 
 `hMGU` is an argument wherever a cut executes, and of the membership of the structural form
 (`structAt_mem`).
