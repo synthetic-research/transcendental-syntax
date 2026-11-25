@@ -23,6 +23,7 @@ import Probe.PolycategoryGraded
 import Probe.PolycategoryGradedStar
 import Probe.PolycategoryVarMembers
 import Probe.ConflictPreservation
+import Probe.PolycategoryGenAxioms
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -51,7 +52,7 @@ run_cmd do
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
-    `Probe.PolycategoryVarMembers, `Probe.ConflictPreservation]
+    `Probe.PolycategoryVarMembers, `Probe.ConflictPreservation, `Probe.PolycategoryGenAxioms]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -453,3 +454,14 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms cycle_counterexample
 #print axioms sameSign_counterexample
 #print axioms unpolar_counterexample
+-- P9 (d′), step 9: generalised axioms, and soundness of their calculus
+#print axioms gStar_varSide
+#print axioms gStar_varClasses
+#print axioms gStar_polar
+#print axioms gStar_signTestedOver
+#print axioms GDeriv.degree_eq
+#print axioms GDeriv.degree_ofDerivation
+#print axioms signTestedOver_par
+#print axioms tensorArrow_signTestedOver
+#print axioms GDeriv.interp
+#print axioms GDeriv.sound
