@@ -39,6 +39,7 @@ import Probe.PolycategoryEmergence
 import Probe.PolycategorySwitching
 import Probe.PolycategorySwitchingPartition
 import Probe.PolycategoryCells
+import Probe.PolycategoryCellNet
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -584,3 +585,14 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.exchIso_pos_getElem?
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.blocks_toGDeriv_at
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.blocks_toGDeriv
+-- WP3: a correct G-net as a cell net (section 4.2)
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.ray_spec
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.gAxiom_starAt
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.presentationEquiv_ofList
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.mem_leaves_iff
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.cells_cover
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.toCNet
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.toCNet_stars
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.CNet.addrs_nodup
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.holdsSite_iff
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.starPartition_iff
