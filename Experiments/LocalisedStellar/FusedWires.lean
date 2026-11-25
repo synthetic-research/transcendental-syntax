@@ -1,4 +1,4 @@
-import Experiments.LocalisedStellar.DefinableArrows
+import Experiments.LocalisedStellar.VariablePairing
 
 /-!
 # The localised stellar model: two wires in one star, a member that no proof gives
@@ -14,8 +14,10 @@ model, this is an experimental alternative in the blueprint's sense (role X), no
 - **Negative:** it is not wire-shaped, so it is not a definable arrow (`fusedStar_not_wireShaped`,
   `fusedStar_not_definable`).
 
-The sequent has no derivation without MIX (`fusedSequent_not_mixFree`, in
-`LocalisedStellar.VariablePairing`, from the count of `LocalisedStellar.MemberCount`).
+**Negative:** the sequent has no derivation without MIX (`fusedSequent_not_mixFree`, at the end
+of this module), as a derivation without MIX has `k⊗ + 1` axioms, by the count of
+`LocalisedStellar.MemberCount` (`mixFree_linking_length`, `LocalisedStellar.VariablePairing`). The
+example is here, beside the star, so that the theory of variable pairing does not depend on it.
 
 **Membership, as soundness for grouped wires** (`fusedStar_orthogonal`), along the proof of
 `orthogonal_oneVehicle`.
@@ -587,5 +589,23 @@ theorem fusedStar_not_definable (i j : Nat) :
   ⟨fusedStar_isAdmissibleArrow i j, fun h => fusedStar_not_wireShaped h.wires⟩
 
 end Arrow
+
+/-! ## The sequent has no derivation without MIX -/
+
+section NoDerivation
+
+/-- **The corollary: `⊢ Xᵢ, Xᵢ^⊥, Xⱼ, Xⱼ^⊥` has no MIX-free derivation.** Such a derivation would
+have `k⊗ + 1 = 1` axiom (`mixFree_linking_length`), but its linking pairs the four leaves, with two
+axioms. -/
+theorem fusedSequent_not_mixFree (i j : Nat) (d : Derivation (fusedSequent i j)) :
+    ¬ d.MixFree := fun hm => by
+  have h₁ := mixFree_linking_length d hm (List.cons_ne_nil _ _)
+  have h₂ := d.isLinking.length_eq
+  rw [length_flatMap_pair] at h₂
+  have h₃ : (ProofLikeStructure.leafVertices (fusedSequent i j) 0).length = 4 := rfl
+  have h₄ : placedTensors (rootPlacement (fusedSequent i j) 0) = 0 := rfl
+  omega
+
+end NoDerivation
 
 end TranscendentalSyntax.MLL.LocalisedStellar

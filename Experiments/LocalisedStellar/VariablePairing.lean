@@ -1,6 +1,6 @@
 import Experiments.LocalisedStellar.MemberCount
-import Experiments.LocalisedStellar.FusedWires
 import Experiments.LocalisedStellar.FormulaAssociativity
+import Experiments.LocalisedStellar.DefinableArrows
 
 /-!
 # The localised stellar model: variable pairing, and the definable arrows by a count
@@ -35,9 +35,10 @@ with cut.
 `k⊗ + 1` axioms. Its vehicle is a member (`oneVehicle_mem_sequent`) with one star per axiom, which
 misses no leaf (`oneVehicle_missingCount`), so the count `m + d = k⊗ + 1` of
 `LocalisedStellar.MemberCount` applies. The same follows by induction on derivations [hand]; here it
-comes from the model. **Negative:** so `⊢ Xᵢ, Xᵢ^⊥, Xⱼ, Xⱼ^⊥`, which has no tensor and whose
-linkings have two axioms, has no derivation without MIX (`fusedSequent_not_mixFree`), while the
-fused-wires star of `LocalisedStellar.FusedWires` is an admissible member of it.
+comes from the model. So `⊢ Xᵢ, Xᵢ^⊥, Xⱼ, Xⱼ^⊥`, which has no tensor and whose linkings have two
+axioms, has no derivation without MIX, while the fused-wires star is an admissible member of it:
+that negative example, `fusedSequent_not_mixFree`, is in `LocalisedStellar.FusedWires`, which
+imports this module, so that the theory here does not depend on the example.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
 `LocalisedStellar.MemberCount`, `LocalisedStellar.FusedWires`, `LocalisedStellar.DefinableArrows`
@@ -49,7 +50,8 @@ and `LocalisedStellar.CutDerivationImage`, through their theorems.
 `placedLeafCount` (see `LocalisedStellar.MemberCount`). The probe's counting along maps
 (`keyCount_mono`, `siteCount_mono`, `siteCount_image`, `keyCount_lt`) and its blocks of two sites
 (`blockCount_two`) are in the main library's `PartitionTreeCount`, by the role rule: they are about
-the library's partitions only. `hMGU` is taken by `interp_iff_pairing` only.
+the library's partitions only. `fusedSequent_not_mixFree`, the probe's last result, is in
+`LocalisedStellar.FusedWires` since layer 15b. `hMGU` is taken by `interp_iff_pairing` only.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -391,18 +393,6 @@ theorem length_flatMap_pair {α : Type} : ∀ L : List (α × α),
       rw [List.flatMap_cons, List.length_append, length_flatMap_pair L]
       simp only [List.length_cons, List.length_nil]
       omega
-
-/-- **The corollary: `⊢ Xᵢ, Xᵢ^⊥, Xⱼ, Xⱼ^⊥` has no MIX-free derivation.** Such a derivation would
-have `k⊗ + 1 = 1` axiom (`mixFree_linking_length`), but its linking pairs the four leaves, with two
-axioms. -/
-theorem fusedSequent_not_mixFree (i j : Nat) (d : Derivation (fusedSequent i j)) :
-    ¬ d.MixFree := fun hm => by
-  have h₁ := mixFree_linking_length d hm (List.cons_ne_nil _ _)
-  have h₂ := d.isLinking.length_eq
-  rw [length_flatMap_pair] at h₂
-  have h₃ : (ProofLikeStructure.leafVertices (fusedSequent i j) 0).length = 4 := rfl
-  have h₄ : placedTensors (rootPlacement (fusedSequent i j) 0) = 0 := rfl
-  omega
 
 end Axioms
 

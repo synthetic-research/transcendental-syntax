@@ -490,6 +490,10 @@ Experiments.LocalisedStellar.UnsharedVehicle	X
 Experiments.LocalisedStellar.FusedWires	X
 Experiments.LocalisedStellar.MemberCount	X
 Experiments.LocalisedStellar.VariablePairing	X
+Experiments.LocalisedStellar.ColourTests	X
+Experiments.LocalisedStellar.SignTest	X
+Experiments.LocalisedStellar.DefinabilityBehaviour	X
+Experiments.LocalisedStellar.AdmissibilityTests	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X

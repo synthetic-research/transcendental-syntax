@@ -90,7 +90,10 @@ and the definable arrows up to the equality, `LocalisedStellar.PlainRayErasure` 
 rays, `LocalisedStellar.ErasureCongruence` the equality up to them and its congruences,
 `LocalisedStellar.PaddedVehicle` and `LocalisedStellar.UnsharedVehicle` two admissible members that
 are not definable, `LocalisedStellar.FusedWires` a third, `LocalisedStellar.MemberCount` the count
-of the stars of a member, `LocalisedStellar.VariablePairing` the definable arrows by that count, and
+of the stars of a member, `LocalisedStellar.VariablePairing` the definable arrows by that count,
+`LocalisedStellar.ColourTests` the tests with coloured leaves, `LocalisedStellar.SignTest` one test
+for definability up to erasure, `LocalisedStellar.DefinabilityBehaviour` its members and their
+biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that no tests cut out, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -200,7 +203,10 @@ congruences, and two admissible members that are not definable, which are in
 `LocalisedStellar.PaddedVehicle` and `LocalisedStellar.UnsharedVehicle`; the fused-wires star, the
 count of the stars of a member and the definable arrows by that count, which are in
 `LocalisedStellar.FusedWires`, `LocalisedStellar.MemberCount` and
-`LocalisedStellar.VariablePairing`; completeness on balanced sequents and the unbalanced
+`LocalisedStellar.VariablePairing`; the colour tests, the sign test and the two behaviour results,
+which are in `LocalisedStellar.ColourTests`, `LocalisedStellar.SignTest`,
+`LocalisedStellar.DefinabilityBehaviour` and `LocalisedStellar.AdmissibilityTests`; completeness on
+balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
 associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
