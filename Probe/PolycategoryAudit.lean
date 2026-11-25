@@ -20,6 +20,7 @@ import Probe.PolycategoryAdmissibleTests
 import Probe.PolycategoryCoverageTests
 import Probe.PolycategoryCutClosure
 import Probe.PolycategoryGraded
+import Probe.PolycategoryGradedStar
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -47,7 +48,7 @@ run_cmd do
     `Probe.PolycategoryAtomicTests, `Probe.PolycategoryColourTests,
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
-    `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded]
+    `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -397,3 +398,28 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms fusedStar_cut_wire
 #print axioms fusedStar_cut_fusedStar
 #print axioms fusedStar_cut_wire_not_definable
+-- P9 (d′), step 6: the sign-tested arrows, a graded ∗-polycategory
+#print axioms signTest_iff_polar
+#print axioms empty_polar_not_signTest
+#print axioms signTest_relocate_of_polar
+#print axioms signTest_relocate
+#print axioms signTestedOver_sameErased
+#print axioms signTestedOver_closed
+#print axioms signTested_arrow_laws
+#print axioms signTestedArrows_rightStar
+#print axioms signTestedArrows_rightStarUnits
+#print axioms inclQ_signTested_injective
+#print axioms degree_comp
+#print axioms degree_perm
+#print axioms degree_moves
+#print axioms degree_ident
+#print axioms not_signTested_nil
+#print axioms SignTestedOver.degree_nonneg
+#print axioms signTestedOver_degree_zero_iff
+#print axioms paddedVehicle_signTestedOver
+#print axioms listDefect_homComp
+#print axioms listDefect_listIso
+#print axioms listDefect_nonneg_of_hom
+#print axioms hom_nil_empty
+#print axioms exists_hom_even_succ
+#print axioms exists_hom_even
