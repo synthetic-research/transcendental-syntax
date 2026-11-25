@@ -38,19 +38,19 @@ two moves are inverse on classes (`Truncation.classUp`, `Truncation.classDown`,
 `Truncation.classDown_classUp`, `Truncation.classUp_classDown`).
 
 **Where it is used.** In the erasure of plain rays of the localised stellar model (#58, C3;
-promotion package 3), `LocalisedStellar.PlainRayErasure` in `Experiments`. Plain rays have no
-colour, so a constellation with its plain rays deleted is, for every selection, a truncation of the
-same constellation with the plain rays of each star moved to its end.
+promotion package 3, layer 13a), `LocalisedStellar.PlainRayErasure` in `Experiments`. Plain rays
+have no colour, so a constellation with its plain rays deleted is, for every selection, a
+truncation of the same constellation with the plain rays of each star moved to its end.
 
 This is implementation mathematics, not in the sources: they delete no rays from stars.
 
-**Changes from the research proofs.** The statements of the first sections of the probe
+**Changes from the research proofs.** The sections `Loose`, `Truncation` and `Keeps` of the probe
 `Probe/ResidualErasure.lean`, of branch `research/c3-v0-formula-associativity` at e950331 (the same
-file at `research/c3-v0-profiles` 2a1c06f), unchanged but for the names: the probe's
-`LoosePortMap` is `PresentedDiagram.LoosePortMap`, and its `Truncation`, with its lemmas, is
-`RawConstellation.Truncation`, in the library's namespace. Not ported:
-`Truncation.supportBelow_iff`, which nothing uses. The sorting of the rays and the erasure itself
-are in `LocalisedStellar.PlainRayErasure`.
+file at `research/c3-v0-profiles` 2a1c06f), with their statements, proofs and docstrings unchanged
+but for the names: the probe's `LoosePortMap` is `PresentedDiagram.LoosePortMap`, and its
+`Truncation`, with its lemmas, is `RawConstellation.Truncation`, in the library's namespace. Not
+ported: `Truncation.supportBelow_iff`, which nothing uses. The probe's sorting of the rays and the
+erasure itself are not here: they belong to `LocalisedStellar.PlainRayErasure`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
