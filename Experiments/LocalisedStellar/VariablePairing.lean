@@ -15,9 +15,10 @@ ES2022 as printed; (c) stays the established reconstruction in the main library.
 pairs its variables and meets the zero-defect condition `2(k⊗ + 1) = n` is wire-shaped. Being
 admissible, it has `k⊗ + 1` stars (`admissible_starCount`) and only rays of the members' sign
 (`sign_of_admissible`); pairing gives each star two leaves at least, and no leaf is held twice; so
-`2·#stars ≤ n`, with one more if a star held three (`blockCount_two`). With `n = 2(k⊗ + 1)`, each
-star has exactly two rays, which are partners: a wire. Conversely, a wire-shaped admissible arrow
-meets the condition (`pairing_count_of_wireShaped`). The condition keeps the probes' form,
+`2·#stars ≤ n`, with one more if a star held three (the main library's
+`SitePartition.blockCount_two`). With `n = 2(k⊗ + 1)`, each star has exactly two rays, which are
+partners: a wire. Conversely, a wire-shaped admissible arrow meets the condition
+(`pairing_count_of_wireShaped`). The condition keeps the probes' form,
 `2 * (placedTensors Θ + 1) = placedLeafCount Θ`.
 
 **The definable arrows** (`IsDefinableArrow`: admissible and wire-shaped) over a nonempty placement
@@ -45,8 +46,10 @@ and `LocalisedStellar.CutDerivationImage`, through their theorems.
 **Changes from the research proofs.** The statements and proofs of the probe
 `Probe/PolycategoryPairing.lean`, of branch `research/c3-v0-profiles` at 2a1c06f (the same file at
 `research/c3-v0-multiplicative` 97f7640), unchanged but for the names: `placedLeaves` is
-`placedLeafCount` (see `LocalisedStellar.MemberCount`). `hMGU` is taken by `interp_iff_pairing`
-only.
+`placedLeafCount` (see `LocalisedStellar.MemberCount`). The probe's counting along maps
+(`keyCount_mono`, `siteCount_mono`, `siteCount_image`, `keyCount_lt`) and its blocks of two sites
+(`blockCount_two`) are in the main library's `PartitionTreeCount`, by the role rule: they are about
+the library's partitions only. `hMGU` is taken by `interp_iff_pairing` only.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -56,138 +59,10 @@ and no equivalence with ES2022's semantics is claimed. MLL without units.
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
-open SitePartition (Part IsPart siteOf siteOf_key keyCount ite_one_pos ite_one_neg keyCount_succ
-  keyCount_congr siteCount siteCount_congr siteCount_or siteCount_eq_zero siteCount_single
-  siteCount_erase Rep blockCount exists_rep rep_unique otherIn otherIn_spec)
+open SitePartition (Part IsPart siteOf siteOf_key keyCount_congr siteCount siteCount_congr
+  siteCount_eq_zero siteCount_erase keyCount_lt blockCount_two)
 
 open Classical
-
-/-! ## Counting along a map -/
-
-section Maps
-
-theorem keyCount_mono : ∀ {N : Nat} {S T : Nat → Prop}, (∀ k, k < N → S k → T k) →
-    keyCount N S ≤ keyCount N T
-  | 0, _, _, _ => Nat.le_refl 0
-  | n + 1, S, T, h => by
-      rw [keyCount_succ, keyCount_succ]
-      have := keyCount_mono (N := n) fun k hk => h k (by omega)
-      by_cases hs : S n
-      · rw [ite_one_pos hs, ite_one_pos (h n (by omega) hs)]
-        omega
-      · rw [ite_one_neg hs]
-        split <;> omega
-
-theorem siteCount_mono {N : Nat} {A B : StableSite → Prop} (h : ∀ x, x.key < N → A x → B x) :
-    siteCount N A ≤ siteCount N B :=
-  keyCount_mono fun _ hk ⟨x, hx, e⟩ => ⟨x, h x (e ▸ hk) hx, e⟩
-
-/-- **The image of an injective map has as many sites.** -/
-theorem siteCount_image {N : Nat} {A : StableSite → Prop} {g : StableSite → StableSite}
-    (hA : ∀ x, A x → x.key < N) (hg : ∀ x, A x → (g x).key < N)
-    (hinj : ∀ x y, A x → A y → g x = g y → x = y) :
-    siteCount N (fun y => ∃ x, A x ∧ g x = y) = siteCount N A := by
-  unfold siteCount
-  refine (keyCount_congr fun j _ => ⟨fun ⟨y, ⟨x, hx, e⟩, e'⟩ => ⟨x.key, hA x hx, ⟨x, hx, rfl⟩,
-    by rw [siteOf_key, e, e']⟩, fun ⟨k, _, ⟨x, hx, e⟩, e'⟩ => ⟨g x, ⟨x, hx, rfl⟩,
-    by rw [← e', ← e, siteOf_key]⟩⟩).trans
-    (keyCount_image (S := fun k => ∃ x, A x ∧ x.key = k) (f := fun k => (g (siteOf k)).key)
-      (fun k _ ⟨x, hx, e⟩ => by rw [← e, siteOf_key]; exact hg x hx)
-      (fun k k' _ _ ⟨x, hx, e⟩ ⟨x', hx', e'⟩ hf => by
-        rw [← e, ← e', siteOf_key, siteOf_key] at hf
-        rw [← e, ← e', hinj x x' hx hx' (StableSite.key_injective hf)])).symm
-
-/-- **Keys below `n`.** -/
-theorem keyCount_lt : ∀ {n m : Nat}, n ≤ m → keyCount n (· < m) = n
-  | 0, _, _ => rfl
-  | n + 1, m, h => by
-      rw [keyCount_succ, keyCount_lt (by omega), ite_one_pos (show n < m by omega)]
-
-end Maps
-
-/-! ## Blocks of two sites -/
-
-section TwoSites
-
-variable {N : Nat} {P : Part}
-
-/-- **Blocks of two sites or more, of exactly two, and one of three.** With every block of two
-sites or more, there are at least twice as many sites as blocks; one more if a block has three;
-exactly twice as many if every block has two. A representative is sent to another site of its
-block, injectively. -/
-theorem blockCount_two (hP : IsPart P) (hN : ∀ x, P x x → x.key < N)
-    (h2 : ∀ x, P x x → ∃ y, P x y ∧ y ≠ x) :
-    2 * blockCount N P ≤ siteCount N (fun x => P x x) ∧
-      ((∃ x y z, P x y ∧ P x z ∧ y ≠ x ∧ z ≠ x ∧ y ≠ z) →
-        2 * blockCount N P + 1 ≤ siteCount N (fun x => P x x)) ∧
-      ((∀ x y z, P x y → P x z → y ≠ x → z ≠ x → y = z) →
-        2 * blockCount N P = siteCount N (fun x => P x x)) := by
-  have split : siteCount N (fun x => P x x) =
-      blockCount N P + siteCount N (fun x => P x x ∧ ¬ Rep P x) := by
-    unfold blockCount
-    rw [← siteCount_or fun x h h' => h'.2 h]
-    refine siteCount_congr fun x _ => ⟨fun h => ?_, fun h => h.elim (·.1) (·.1)⟩
-    by_cases hr : Rep P x
-    · exact .inl hr
-    · exact .inr ⟨h, hr⟩
-  -- another site of each block
-  have og : ∀ r, Rep P r → P r (otherIn P r) ∧ otherIn P r ≠ r := fun r hr =>
-    otherIn_spec (h2 r hr.1)
-  have hinj : ∀ r r', Rep P r → Rep P r' → otherIn P r = otherIn P r' → r = r' :=
-    fun r r' hr hr' e => rep_unique hP hr hr'
-      (hP.trans (og r hr).1 (hP.symm (e ▸ (og r' hr').1)))
-  have himg : siteCount N (fun y => ∃ r, Rep P r ∧ otherIn P r = y) = blockCount N P :=
-    siteCount_image (fun r hr => hN r hr.1) (fun r hr => hN _ (hP.right (og r hr).1)) hinj
-  have hsub : ∀ y, (∃ r, Rep P r ∧ otherIn P r = y) → P y y ∧ ¬ Rep P y := by
-    rintro y ⟨r, hr, rfl⟩
-    exact ⟨hP.right (og r hr).1, fun h => (og r hr).2 (rep_unique hP h hr (hP.symm (og r hr).1))⟩
-  have hle : blockCount N P ≤ siteCount N (fun x => P x x ∧ ¬ Rep P x) := by
-    rw [← himg]
-    exact siteCount_mono fun y _ h => hsub y h
-  refine ⟨by omega, ?_, ?_⟩
-  · rintro ⟨x, y, z, hy, hz, hyx, hzx, hyz⟩
-    obtain ⟨r, xr, hr⟩ := exists_rep hP (hP.left hy)
-    -- a third site of the block, neither its representative nor the other one
-    have hw : ∃ w, P r w ∧ w ≠ r ∧ w ≠ otherIn P r := by
-      have hxr : P r x := hP.symm xr
-      have hyr : P r y := hP.trans hxr hy
-      have hzr : P r z := hP.trans hxr hz
-      by_cases ex : x ≠ r ∧ x ≠ otherIn P r
-      · exact ⟨x, hxr, ex⟩
-      by_cases ey : y ≠ r ∧ y ≠ otherIn P r
-      · exact ⟨y, hyr, ey⟩
-      refine ⟨z, hzr, fun e => ?_, fun e => ?_⟩
-      · subst e
-        by_cases e1 : x = z
-        · exact hzx e1.symm
-        · exact ey ⟨hyz, fun e2 => ex ⟨e1, fun e3 => hyx (e2.trans e3.symm)⟩⟩
-      · subst e
-        by_cases e1 : x = r
-        · exact ey ⟨fun e2 => hyx (e2.trans e1.symm), hyz⟩
-        · exact ex ⟨e1, fun e3 => hzx e3.symm⟩
-    obtain ⟨w, hrw, hwr, hwo⟩ := hw
-    have hwB : P w w ∧ ¬ Rep P w :=
-      ⟨hP.right hrw, fun h => hwr (rep_unique hP h hr (hP.symm hrw))⟩
-    have hwi : ¬ ∃ r', Rep P r' ∧ otherIn P r' = w := by
-      rintro ⟨r', hr', e⟩
-      obtain rfl : r' = r := rep_unique hP hr' hr
-        (hP.trans (e ▸ (og r' hr').1) (hP.symm hrw))
-      exact hwo e.symm
-    have h1 : blockCount N P + 1 ≤ siteCount N (fun x => P x x ∧ ¬ Rep P x) := by
-      rw [← himg, ← siteCount_single (hN w hwB.1),
-        ← siteCount_or fun y (h : ∃ r, Rep P r ∧ otherIn P r = y) (e : y = w) => hwi (e ▸ h)]
-      exact siteCount_mono fun y _ h => h.elim (hsub y) (fun e => e ▸ hwB)
-    omega
-  · intro h3
-    have hge : siteCount N (fun x => P x x ∧ ¬ Rep P x) ≤ blockCount N P := by
-      rw [← himg]
-      refine siteCount_mono fun y _ ⟨hy, hny⟩ => ?_
-      obtain ⟨r, yr, hr⟩ := exists_rep hP hy
-      have hyr : y ≠ r := fun e => hny (e ▸ hr)
-      exact ⟨r, hr, h3 r _ _ (og r hr).1 (hP.symm yr) (og r hr).2 hyr⟩
-    omega
-
-end TwoSites
 
 /-! ## Variable pairing, and the pigeonhole -/
 

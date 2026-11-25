@@ -44,9 +44,13 @@ with the main library's partitions and their tree count (`PartitionTreeCount`).
 `research/c3-v0-multiplicative` 97f7640 too), unchanged but for the names. The probe's
 `placedLeaves` is `placedLeafCount`, as the main library has a `placedLeaves`, the list of the
 leaves, and `isNegativeRoute` is the probe's `litNeg`. `leafCoverage_iff_starPartition`, which
-`LocalisedStellar.ExternalCoverage` left on the research branch, is here, beside its one use. The
-counts of the blocks of unions and fusions that the proof uses are in the main library's
-`PartitionTreeCount`. The probe's checks (`Probe/PolycategoryCountExamples.lean`) are not ported.
+`LocalisedStellar.ExternalCoverage` left on the research branch, is here, beside its one use, and so
+is `blockCount_empty` of `Probe/PolycategoryTreeCount.lean`: its empty partition is
+`DerivationPartitions`', which the main library's `PartitionTreeCount` does not import. The counts
+of the blocks of unions and fusions, and the count of the probe along an injective map
+(`keyCount_image`), are in the main library's `PartitionTreeCount`, by the role rule: they are about
+the library's partitions only. The probe's checks (`Probe/PolycategoryCountExamples.lean`) are not
+ported.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -57,12 +61,23 @@ namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
 open SitePartition (Part IsPart Tree Dom DomApart Wit union single fuse wit_basic keyCount
-  keyCount_succ keyCount_congr keyCount_or keyCount_eq_zero keyCount_eq_one siteCount
-  siteCount_congr siteCount_or siteCount_eq_zero siteCount_single Rep blockCount exists_rep
-  rep_unique edgeCount tree_count blockCount_union blockCount_single blockCount_empty
-  blockCount_fuse)
+  keyCount_congr siteCount siteCount_congr siteCount_or siteCount_eq_zero siteCount_single Rep
+  blockCount exists_rep rep_unique edgeCount tree_count blockCount_union blockCount_single
+  blockCount_fuse keyCount_image)
 
 open Classical
+
+/-! ## No block -/
+
+section NoBlock
+
+variable {N : Nat}
+
+/-- **No block.** -/
+theorem blockCount_empty : blockCount N SitePartition.empty = 0 :=
+  siteCount_eq_zero fun _ _ h => h.1
+
+end NoBlock
 
 /-! ## The coverage, as a star partition -/
 
@@ -232,39 +247,6 @@ section Stars
 /-- **The number of stars** of `Φ` below `M`. -/
 noncomputable def starCount (M : Nat) (Φ : RawConstellation signature) : Nat :=
   keyCount M fun k => (Φ k).isSome
-
-/-- **Counting along an injective map**: the keys below `M` with `S`, sent injectively to keys below
-`N`, are as many as their images. -/
-theorem keyCount_image {M N : Nat} {S : Nat → Prop} {f : Nat → Nat}
-    (hf : ∀ k, k < M → S k → f k < N)
-    (hinj : ∀ k k', k < M → k' < M → S k → S k' → f k = f k' → k = k') :
-    keyCount M S = keyCount N fun j => ∃ k, k < M ∧ S k ∧ f k = j := by
-  induction M with
-  | zero => exact (keyCount_eq_zero fun _ _ ⟨k, hk, _⟩ => absurd hk (Nat.not_lt_zero _)).symm
-  | succ M ih =>
-      rw [keyCount_succ, ih (fun k hk => hf k (by omega))
-        (fun k k' hk hk' => hinj k k' (by omega) (by omega))]
-      by_cases hs : S M
-      · have hfM : f M < N := hf M (by omega) hs
-        have key : (keyCount N fun j => ∃ k, k < M + 1 ∧ S k ∧ f k = j) =
-            keyCount N fun j => (∃ k, k < M ∧ S k ∧ f k = j) ∨ j = f M := by
-          refine keyCount_congr fun j _ => ⟨fun ⟨k, hk, h, e⟩ => ?_, fun h => ?_⟩
-          · by_cases hkM : k = M
-            · subst hkM
-              exact .inr e.symm
-            · exact .inl ⟨k, by omega, h, e⟩
-          · rcases h with ⟨k, hk, h, e⟩ | e
-            · exact ⟨k, by omega, h, e⟩
-            · exact ⟨M, by omega, hs, e.symm⟩
-        rw [key, keyCount_or fun j _ ⟨k, hk, h, e⟩ e' =>
-          absurd (hinj k M (by omega) (by omega) h hs (e.trans e')) (by omega),
-          keyCount_eq_one hfM, ite_eq_left hs]
-      · rw [ite_eq_right hs, Nat.add_zero]
-        refine keyCount_congr fun j _ => ⟨fun ⟨k, hk, h, e⟩ => ⟨k, by omega, h, e⟩,
-          fun ⟨k, hk, h, e⟩ => ⟨k, ?_, h, e⟩⟩
-        by_cases hkM : k = M
-        · exact absurd (hkM ▸ h) hs
-        · omega
 
 variable {Θ : Placement} {Φ : RawConstellation signature}
 

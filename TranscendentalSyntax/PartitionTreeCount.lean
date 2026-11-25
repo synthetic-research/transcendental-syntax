@@ -1,5 +1,4 @@
 import TranscendentalSyntax.PartitionOrthogonality
-import TranscendentalSyntax.DerivationPartitions
 
 /-!
 # The count of a tree of two partitions
@@ -14,10 +13,13 @@ the count of a tree, for partitions of sites whose keys are below `N` (`tree_cou
 - *Counting* (`keyCount`, `siteCount`): sites by their keys below `N`. *Blocks* (`blockCount`), by
   their representatives (`Rep`), the sites of least key, which exist (`exists_rep`) and are unique
   (`rep_unique`); the counts of a partition without one site (`blockCount_without_alone`,
-  `blockCount_without_other`). The counts of a union, a single block, no block and a fusion
-  (`blockCount_union`, `blockCount_single`, `blockCount_empty`, `blockCount_fuse`, through
-  `rep_union_iff` and `rep_fuse_iff`) are not used by the count of a tree: the member count of the
-  localised stellar model uses them (`LocalisedStellar.MemberCount`, layer 15a of #58's promotion).
+  `blockCount_without_other`). The count of a tree does not use the following, which the member
+  count and variable pairing of the localised stellar model use (`LocalisedStellar.MemberCount`,
+  `LocalisedStellar.VariablePairing`, layer 15a of #58's promotion): the counts of a union, a single
+  block and a fusion (`blockCount_union`, `blockCount_single`, `blockCount_fuse`, through
+  `rep_union_iff` and `rep_fuse_iff`); the counts along a map, monotone (`keyCount_mono`,
+  `siteCount_mono`) and along an injective map (`keyCount_image`, `siteCount_image`), and the keys
+  below a bound (`keyCount_lt`); and the blocks of two sites or more (`blockCount_two`).
 - *Removal*: a forest stays one when sites leave their blocks (`forest_mono`, through
   `acyclic_map`); connectivity passes along a map that reroutes the removed site
   (`connected_reroute`).
@@ -41,8 +43,12 @@ the sources. No `hMGU`.
 `Probe/PolycategoryTreeCount.lean`, of branch `research/c3-v0-profiles` at 2a1c06f (the same file at
 `research/c3-v0-multiplicative` 97f7640), unchanged but for the namespace: the partitions' own,
 `TranscendentalSyntax.MLL.SitePartition`, for the probe's
-`TranscendentalSyntax.MLL.ProbeMultiplicative`. The counts of a union, a single block, no block
-and a fusion came with layer 15a. Not ported, as no promoted result uses them: `keyCount_zero`,
+`TranscendentalSyntax.MLL.ProbeMultiplicative`. The counts of a union, a single block and a fusion
+came with layer 15a, and so did the counts along maps and the blocks of two sites, from
+`Probe/PolycategoryPairing.lean` and, for `keyCount_image`, `Probe/PolycategoryMemberCount.lean`, of
+the same branch, unchanged but for the namespace. `blockCount_empty`, which needs the empty
+partition of `DerivationPartitions`, is in `LocalisedStellar.MemberCount`, its one user, so that
+this module keeps its one import. Not ported, as no promoted result uses them: `keyCount_zero`,
 `siteCount_false`, `blockCount_congr` and `rep_of_mem`.
 -/
 
@@ -106,6 +112,57 @@ theorem keyCount_eq_one : ∀ {N c : Nat}, c < N → keyCount N (· = c) = 1
         rw [keyCount_eq_zero fun k hk e => by omega, ite_one_pos rfl]
       · rw [keyCount_eq_one (by omega), ite_one_neg e]
 
+theorem keyCount_mono : ∀ {N : Nat} {S T : Nat → Prop}, (∀ k, k < N → S k → T k) →
+    keyCount N S ≤ keyCount N T
+  | 0, _, _, _ => Nat.le_refl 0
+  | n + 1, S, T, h => by
+      rw [keyCount_succ, keyCount_succ]
+      have := keyCount_mono (N := n) fun k hk => h k (by omega)
+      by_cases hs : S n
+      · rw [ite_one_pos hs, ite_one_pos (h n (by omega) hs)]
+        omega
+      · rw [ite_one_neg hs]
+        split <;> omega
+
+/-- **Keys below `n`.** -/
+theorem keyCount_lt : ∀ {n m : Nat}, n ≤ m → keyCount n (· < m) = n
+  | 0, _, _ => rfl
+  | n + 1, m, h => by
+      rw [keyCount_succ, keyCount_lt (by omega), ite_one_pos (show n < m by omega)]
+
+/-- **Counting along an injective map**: the keys below `M` with `S`, sent injectively to keys below
+`N`, are as many as their images. -/
+theorem keyCount_image {M N : Nat} {S : Nat → Prop} {f : Nat → Nat}
+    (hf : ∀ k, k < M → S k → f k < N)
+    (hinj : ∀ k k', k < M → k' < M → S k → S k' → f k = f k' → k = k') :
+    keyCount M S = keyCount N fun j => ∃ k, k < M ∧ S k ∧ f k = j := by
+  induction M with
+  | zero => exact (keyCount_eq_zero fun _ _ ⟨k, hk, _⟩ => absurd hk (Nat.not_lt_zero _)).symm
+  | succ M ih =>
+      rw [keyCount_succ, ih (fun k hk => hf k (by omega))
+        (fun k k' hk hk' => hinj k k' (by omega) (by omega))]
+      by_cases hs : S M
+      · have hfM : f M < N := hf M (by omega) hs
+        have key : (keyCount N fun j => ∃ k, k < M + 1 ∧ S k ∧ f k = j) =
+            keyCount N fun j => (∃ k, k < M ∧ S k ∧ f k = j) ∨ j = f M := by
+          refine keyCount_congr fun j _ => ⟨fun ⟨k, hk, h, e⟩ => ?_, fun h => ?_⟩
+          · by_cases hkM : k = M
+            · subst hkM
+              exact .inr e.symm
+            · exact .inl ⟨k, by omega, h, e⟩
+          · rcases h with ⟨k, hk, h, e⟩ | e
+            · exact ⟨k, by omega, h, e⟩
+            · exact ⟨M, by omega, hs, e.symm⟩
+        rw [key, keyCount_or fun j _ ⟨k, hk, h, e⟩ e' =>
+          absurd (hinj k M (by omega) (by omega) h hs (e.trans e')) (by omega),
+          keyCount_eq_one hfM, ite_eq_left hs]
+      · rw [ite_eq_right hs, Nat.add_zero]
+        refine keyCount_congr fun j _ => ⟨fun ⟨k, hk, h, e⟩ => ⟨k, by omega, h, e⟩,
+          fun ⟨k, hk, h, e⟩ => ⟨k, ?_, h, e⟩⟩
+        by_cases hkM : k = M
+        · exact absurd (hkM ▸ h) hs
+        · omega
+
 /-- **The number of sites with a property**, among the sites whose keys are below `N`. -/
 noncomputable def siteCount (N : Nat) (A : StableSite → Prop) : Nat :=
   keyCount N fun k => ∃ x, A x ∧ x.key = k
@@ -162,6 +219,25 @@ theorem siteCount_swap {N : Nat} {A B : StableSite → Prop} {ℓ ℓ' : StableS
   · intro e'
     exact e ((hBℓ (e' ▸ hx)).symm ▸ e')
 
+theorem siteCount_mono {N : Nat} {A B : StableSite → Prop} (h : ∀ x, x.key < N → A x → B x) :
+    siteCount N A ≤ siteCount N B :=
+  keyCount_mono fun _ hk ⟨x, hx, e⟩ => ⟨x, h x (e ▸ hk) hx, e⟩
+
+/-- **The image of an injective map has as many sites.** -/
+theorem siteCount_image {N : Nat} {A : StableSite → Prop} {g : StableSite → StableSite}
+    (hA : ∀ x, A x → x.key < N) (hg : ∀ x, A x → (g x).key < N)
+    (hinj : ∀ x y, A x → A y → g x = g y → x = y) :
+    siteCount N (fun y => ∃ x, A x ∧ g x = y) = siteCount N A := by
+  unfold siteCount
+  refine (keyCount_congr fun j _ => ⟨fun ⟨y, ⟨x, hx, e⟩, e'⟩ => ⟨x.key, hA x hx, ⟨x, hx, rfl⟩,
+    by rw [siteOf_key, e, e']⟩, fun ⟨k, _, ⟨x, hx, e⟩, e'⟩ => ⟨g x, ⟨x, hx, rfl⟩,
+    by rw [← e', ← e, siteOf_key]⟩⟩).trans
+    (keyCount_image (S := fun k => ∃ x, A x ∧ x.key = k) (f := fun k => (g (siteOf k)).key)
+      (fun k _ ⟨x, hx, e⟩ => by rw [← e, siteOf_key]; exact hg x hx)
+      (fun k k' _ _ ⟨x, hx, e⟩ ⟨x', hx', e'⟩ hf => by
+        rw [← e, ← e', siteOf_key, siteOf_key] at hf
+        rw [← e, ← e', hinj x x' hx hx' (StableSite.key_injective hf)])).symm
+
 end Counting
 
 /-! ## The blocks of a partition, by their representatives -/
@@ -215,10 +291,6 @@ theorem blockCount_single {ℓ : StableSite} (hℓ : ℓ.key < N) : blockCount N
   rw [← siteCount_single hℓ]
   exact siteCount_congr fun x _ => ⟨fun ⟨h, _⟩ => h.1, fun e => ⟨⟨e, e⟩, fun y hy => by
     rw [hy.2, e]; exact Nat.le_refl _⟩⟩
-
-/-- **No block.** -/
-theorem blockCount_empty : blockCount N SitePartition.empty = 0 :=
-  siteCount_eq_zero fun _ _ h => h.1
 
 /-- **The representatives of a union on apart domains** are those of the two partitions. -/
 theorem rep_union_iff (hP : IsPart P) (hQ : IsPart Q) (hPQ : DomApart P Q) {x : StableSite} :
@@ -585,6 +657,90 @@ theorem not_forest_of_leafless (hP : IsPart P) (hQ : IsPart Q)
   rw [e₂]
 
 end Cycle
+
+/-! ## Blocks of two sites -/
+
+section TwoSites
+
+variable {N : Nat} {P : Part}
+
+/-- **Blocks of two sites or more, of exactly two, and one of three.** With every block of two
+sites or more, there are at least twice as many sites as blocks; one more if a block has three;
+exactly twice as many if every block has two. A representative is sent to another site of its
+block, injectively. -/
+theorem blockCount_two (hP : IsPart P) (hN : ∀ x, P x x → x.key < N)
+    (h2 : ∀ x, P x x → ∃ y, P x y ∧ y ≠ x) :
+    2 * blockCount N P ≤ siteCount N (fun x => P x x) ∧
+      ((∃ x y z, P x y ∧ P x z ∧ y ≠ x ∧ z ≠ x ∧ y ≠ z) →
+        2 * blockCount N P + 1 ≤ siteCount N (fun x => P x x)) ∧
+      ((∀ x y z, P x y → P x z → y ≠ x → z ≠ x → y = z) →
+        2 * blockCount N P = siteCount N (fun x => P x x)) := by
+  have split : siteCount N (fun x => P x x) =
+      blockCount N P + siteCount N (fun x => P x x ∧ ¬ Rep P x) := by
+    unfold blockCount
+    rw [← siteCount_or fun x h h' => h'.2 h]
+    refine siteCount_congr fun x _ => ⟨fun h => ?_, fun h => h.elim (·.1) (·.1)⟩
+    by_cases hr : Rep P x
+    · exact .inl hr
+    · exact .inr ⟨h, hr⟩
+  -- another site of each block
+  have og : ∀ r, Rep P r → P r (otherIn P r) ∧ otherIn P r ≠ r := fun r hr =>
+    otherIn_spec (h2 r hr.1)
+  have hinj : ∀ r r', Rep P r → Rep P r' → otherIn P r = otherIn P r' → r = r' :=
+    fun r r' hr hr' e => rep_unique hP hr hr'
+      (hP.trans (og r hr).1 (hP.symm (e ▸ (og r' hr').1)))
+  have himg : siteCount N (fun y => ∃ r, Rep P r ∧ otherIn P r = y) = blockCount N P :=
+    siteCount_image (fun r hr => hN r hr.1) (fun r hr => hN _ (hP.right (og r hr).1)) hinj
+  have hsub : ∀ y, (∃ r, Rep P r ∧ otherIn P r = y) → P y y ∧ ¬ Rep P y := by
+    rintro y ⟨r, hr, rfl⟩
+    exact ⟨hP.right (og r hr).1, fun h => (og r hr).2 (rep_unique hP h hr (hP.symm (og r hr).1))⟩
+  have hle : blockCount N P ≤ siteCount N (fun x => P x x ∧ ¬ Rep P x) := by
+    rw [← himg]
+    exact siteCount_mono fun y _ h => hsub y h
+  refine ⟨by omega, ?_, ?_⟩
+  · rintro ⟨x, y, z, hy, hz, hyx, hzx, hyz⟩
+    obtain ⟨r, xr, hr⟩ := exists_rep hP (hP.left hy)
+    -- a third site of the block, neither its representative nor the other one
+    have hw : ∃ w, P r w ∧ w ≠ r ∧ w ≠ otherIn P r := by
+      have hxr : P r x := hP.symm xr
+      have hyr : P r y := hP.trans hxr hy
+      have hzr : P r z := hP.trans hxr hz
+      by_cases ex : x ≠ r ∧ x ≠ otherIn P r
+      · exact ⟨x, hxr, ex⟩
+      by_cases ey : y ≠ r ∧ y ≠ otherIn P r
+      · exact ⟨y, hyr, ey⟩
+      refine ⟨z, hzr, fun e => ?_, fun e => ?_⟩
+      · subst e
+        by_cases e1 : x = z
+        · exact hzx e1.symm
+        · exact ey ⟨hyz, fun e2 => ex ⟨e1, fun e3 => hyx (e2.trans e3.symm)⟩⟩
+      · subst e
+        by_cases e1 : x = r
+        · exact ey ⟨fun e2 => hyx (e2.trans e1.symm), hyz⟩
+        · exact ex ⟨e1, fun e3 => hzx e3.symm⟩
+    obtain ⟨w, hrw, hwr, hwo⟩ := hw
+    have hwB : P w w ∧ ¬ Rep P w :=
+      ⟨hP.right hrw, fun h => hwr (rep_unique hP h hr (hP.symm hrw))⟩
+    have hwi : ¬ ∃ r', Rep P r' ∧ otherIn P r' = w := by
+      rintro ⟨r', hr', e⟩
+      obtain rfl : r' = r := rep_unique hP hr' hr
+        (hP.trans (e ▸ (og r' hr').1) (hP.symm hrw))
+      exact hwo e.symm
+    have h1 : blockCount N P + 1 ≤ siteCount N (fun x => P x x ∧ ¬ Rep P x) := by
+      rw [← himg, ← siteCount_single (hN w hwB.1),
+        ← siteCount_or fun y (h : ∃ r, Rep P r ∧ otherIn P r = y) (e : y = w) => hwi (e ▸ h)]
+      exact siteCount_mono fun y _ h => h.elim (hsub y) (fun e => e ▸ hwB)
+    omega
+  · intro h3
+    have hge : siteCount N (fun x => P x x ∧ ¬ Rep P x) ≤ blockCount N P := by
+      rw [← himg]
+      refine siteCount_mono fun y _ ⟨hy, hny⟩ => ?_
+      obtain ⟨r, yr, hr⟩ := exists_rep hP hy
+      have hyr : y ≠ r := fun e => hny (e ▸ hr)
+      exact ⟨r, hr, h3 r _ _ (og r hr).1 (hP.symm yr) (og r hr).2 hyr⟩
+    omega
+
+end TwoSites
 
 /-! ## The count of a tree -/
 
