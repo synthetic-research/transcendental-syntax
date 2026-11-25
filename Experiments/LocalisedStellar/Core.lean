@@ -79,6 +79,7 @@ unions, `LocalisedStellar.CyclicOperadLaws` the records of the laws of a coloure
 `LocalisedStellar.StarPolycategoryLaws` the records of Shulman's Definition 7.2 for right-sided
 sequents, `LocalisedStellar.ArrowStarPolycategory` the arrows as Shulman's `∗`-polycategory,
 `LocalisedStellar.ArrowNormalisation` the normalisation of arrows,
+`LocalisedStellar.StructuralNormalisation` its structural form at an entry, without execution,
 `LocalisedStellar.NormalisationLaws` its laws on the connectives and its kernel,
 `LocalisedStellar.MorphismRetraction` the retraction of morphisms, `LocalisedStellar.CutDerivations`
 the derivations with cut as members, `LocalisedStellar.CutDerivationVehicles` their vehicles,
@@ -198,10 +199,11 @@ cotensor, which are in `LocalisedStellar.ArrowLaws`, `LocalisedStellar.ArrowOper
 `LocalisedStellar.ArrowTensor`, with their records of laws in `LocalisedStellar.CyclicOperadLaws`;
 the arrows as Shulman's `∗`-polycategory, for right-sided sequents, which are in
 `LocalisedStellar.ArrowStarPolycategory`, with their records in
-`LocalisedStellar.StarPolycategoryLaws`; the normalisation of arrows and the retraction of
-morphisms, which are in `LocalisedStellar.ArrowNormalisation`, `LocalisedStellar.NormalisationLaws`
-and `LocalisedStellar.MorphismRetraction`, with the records of a retraction and of a map of arrows
-in `LocalisedStellar.LawRecords`; the derivations with cut, their interpretation and the cut
+`LocalisedStellar.StarPolycategoryLaws`; the normalisation of arrows, its structural form and the
+retraction of morphisms, which are in `LocalisedStellar.ArrowNormalisation`,
+`LocalisedStellar.StructuralNormalisation`, `LocalisedStellar.NormalisationLaws` and
+`LocalisedStellar.MorphismRetraction`, with the records of a retraction and of a map of arrows in
+`LocalisedStellar.LawRecords`; the derivations with cut, their interpretation and the cut
 reductions, which are in `LocalisedStellar.CutDerivations`,
 `LocalisedStellar.CutDerivationVehicles`, `LocalisedStellar.CutReductions` and
 `LocalisedStellar.CutDerivationExamples`; definability and the definable arrows, which are in

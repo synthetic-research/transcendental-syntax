@@ -487,6 +487,7 @@ Experiments.LocalisedStellar.PlainRayErasure	X
 Experiments.LocalisedStellar.ErasureCongruence	X
 Experiments.LocalisedStellar.PaddedVehicle	X
 Experiments.LocalisedStellar.UnsharedVehicle	X
+Experiments.LocalisedStellar.StructuralNormalisation	X
 Experiments.LocalisedStellar.FusedWires	X
 Experiments.LocalisedStellar.MemberCount	X
 Experiments.LocalisedStellar.VariablePairing	X
