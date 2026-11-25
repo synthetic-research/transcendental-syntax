@@ -19,6 +19,7 @@ import Probe.PolycategorySignTest
 import Probe.PolycategoryAdmissibleTests
 import Probe.PolycategoryCoverageTests
 import Probe.PolycategoryCutClosure
+import Probe.PolycategoryGraded
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -46,7 +47,7 @@ run_cmd do
     `Probe.PolycategoryAtomicTests, `Probe.PolycategoryColourTests,
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
-    `Probe.PolycategoryCutClosure]
+    `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -376,3 +377,23 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms wiredCut_stars
 #print axioms erasePlain_wires_of_signTest
 #print axioms wiredCut_signTest
+-- P9 (d′), step 5: the graded structure of the sign-tested members
+#print axioms defect_cut
+#print axioms defect_eq_starSum
+#print axioms defect_nonneg
+#print axioms listDefect_of_derivation
+#print axioms not_mixFree_of_listDefect
+#print axioms fusedStar_cut_wire_no_derivation
+#print axioms exists_good_star
+#print axioms varPayloads_of_signTest
+#print axioms signTest_of_polar
+#print axioms polar_frozenContraction
+#print axioms wiredCut_signTest_general
+#print axioms signTestedAt_cut
+#print axioms signTestedAt_zero_iff
+#print axioms signTestedAt_nonneg
+#print axioms signTestedAt_definable
+#print axioms not_signTested_both
+#print axioms fusedStar_cut_wire
+#print axioms fusedStar_cut_fusedStar
+#print axioms fusedStar_cut_wire_not_definable
