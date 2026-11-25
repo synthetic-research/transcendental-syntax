@@ -1,21 +1,32 @@
 import Lean
 import TranscendentalSyntax.CellProofIdentity
+import TranscendentalSyntax.CellDerivationExchange
+import TranscendentalSyntax.CellDerivationCommutation
 
 /-!
-# Axiom audit of WP-I, WP-X and WP-P (research only, #58 C3)
+# Axiom audit of the proof identity for cell derivations (research only, #58 C3)
 
-Running this file audits every declaration of the modules listed in `audited`: the two interface
-files `CoxeterWords` and `CellDerivationMoves` (WP-I), the exchange layer
-`CellDerivationExchange` (WP-X), and the assembly `CellProofIdentity` (WP-P). The axioms each
-declaration depends on are read with `Lean.collectAxioms`, private and auxiliary declarations
-included, and the run fails if any is outside `propext`, `Classical.choice` and `Quot.sound`
-(`sorry` and `native_decide` both introduce such an axiom). It also fails if one of the modules
-imports a project module whose declarations it does not use, as the CI's import check would. The
-`#print axioms` lines then show the statements of the design's §4.4
-(`lit/proof-identity-design.md`, the WP-X block), Theorem X, and the assembly of §4.3.
+Running this file audits every declaration of the eight modules of the proof identity, listed in
+`audited`:
+- the interfaces `CoxeterWords` and `CellDerivationMoves` (WP-I);
+- Fact C, `CoxeterPresentation` (WP-C);
+- the o-derivation facts shared by both layers, `ODerivations`;
+- the exchange layer, `CellDerivationExchange` (WP-X);
+- the graph lemmas `CellNetSides` (WP-K1) and the commutation layer `CellDerivationCommutation`
+  (WP-K2);
+- the assembly, `CellProofIdentity` (WP-P).
+
+The axioms each declaration depends on are read with `Lean.collectAxioms`, private and auxiliary
+declarations included, and the run fails if any is outside `propext`, `Classical.choice` and
+`Quot.sound` (`sorry` and `native_decide` both introduce such an axiom). It also fails if one of
+the modules imports a project module whose declarations it does not use, as the CI's import check
+would. The `#print axioms` lines then show the cast lemmas of the interface, the statements of the
+design's §4.4 (`lit/proof-identity-design.md`, the WP-X block), Theorem X, and the assembly of
+§4.3. `CellNetSidesAudit` and `CellDerivationCommutationAudit` show the other packages' statements.
 
 The file is outside the libraries, so that a later cut to main is a cut of whole library files.
-Run it from the repository root after `lake build TranscendentalSyntax.CellProofIdentity`:
+Run it from the repository root after `lake build TranscendentalSyntax.CellProofIdentity
+TranscendentalSyntax.CellDerivationExchange TranscendentalSyntax.CellDerivationCommutation`:
 
     lake env lean scripts/CellProofIdentityAudit.lean
 -/
@@ -26,7 +37,9 @@ run_cmd do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let audited : List Name := [`TranscendentalSyntax.CoxeterWords,
-    `TranscendentalSyntax.CellDerivationMoves, `TranscendentalSyntax.CellDerivationExchange,
+    `TranscendentalSyntax.CellDerivationMoves, `TranscendentalSyntax.CoxeterPresentation,
+    `TranscendentalSyntax.ODerivations, `TranscendentalSyntax.CellDerivationExchange,
+    `TranscendentalSyntax.CellNetSides, `TranscendentalSyntax.CellDerivationCommutation,
     `TranscendentalSyntax.CellProofIdentity]
   let names := env.header.moduleNames
   let mut modules : Nat := 0

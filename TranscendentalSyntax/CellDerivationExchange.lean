@@ -1,5 +1,5 @@
 import TranscendentalSyntax.CellDerivationMoves
-import TranscendentalSyntax.CellDerivationCommutation
+import TranscendentalSyntax.ODerivations
 import TranscendentalSyntax.CoxeterPresentation
 
 /-!
@@ -14,8 +14,6 @@ axiom (M3c) is needed.
 
 - **Exchanges under erasure** (`CDeriv.erase_exchAt`, `CDeriv.cellsAt_exchAt`,
   `CDeriv.erase_exchWord`). Erasing an exchange exchanges the naming, as `cellsAt` does.
-- **Erasures** (`CDeriv.cells_erase`, `CDeriv.erase_of`). An erasure has the derivation's cells,
-  and derives its placement (Lemma E).
 - **Soundness** (`CDeriv.XEquiv.erase_eq`). Each exchange move keeps the erasure at every naming.
 - **Fact C in context** (`CDeriv.exchWord_congr`, and Lemma W, `CDeriv.exchWord_congr_of_action`).
   Coxeter-equivalent words of exchanges are exchange-equivalent.
@@ -33,7 +31,8 @@ axiom (M3c) is needed.
     pass the rule by (M3b) and give a word with the action of the given one, and Fact C
     concludes.
 
-Casts go through `XEquivH`, the exchange equivalence across a list equality.
+Casts go through `XEquivH`, the exchange equivalence across a list equality. The facts about
+o-derivations used here (`CDeriv.erase_of`, `ODeriv.Of.perm_of_apart`) are in `ODerivations`.
 
 **Sources and labels.** The route is Appendix A of the design (`lit/proof-identity-design.md`)
 [derived there], used instead of the canonical forms of `lit/a2-exchange-v2.md` §§3–5. Fact C is
@@ -136,7 +135,7 @@ private theorem CDeriv.exchWord_append (U V : Coxeter.Word) {L : List Formula} (
   | nil => rfl
   | cons i U ih => exact CDeriv.exchAt_congr i (Coxeter.swapWord_append U V L) ih
 
-/-! ## Erasure, and the cells of an exchange -/
+/-! ## The erasure and the cells of an exchange -/
 
 private theorem CDeriv.erase_cast {L L' : List Formula} (h : L = L') (d : CDeriv S L)
     (ws : List Addr) : (d.cast h).erase ws = d.erase ws := by
@@ -170,50 +169,6 @@ theorem CDeriv.erase_exchWord {L : List Formula} (d : CDeriv S L) (V : Coxeter.W
   | cons i V ih =>
       show ((d.exchWord V).exchAt i).erase (Coxeter.swapAt i (Coxeter.swapWord V ws)) = _
       rw [CDeriv.erase_exchAt (d.exchWord V) i _ (by simp [h]), Coxeter.swapAt_swapAt, ih]
-
-/-- **An erasure has the derivation's cells**, when the placement has the conclusion's length. -/
-theorem CDeriv.cells_erase : ∀ {Γ : List Formula} (d : CDeriv S Γ) (ws : List Addr),
-    ws.length = Γ.length → (d.erase ws).cells = d.cellsAt ws
-  | _, .ax _, _, _ => rfl
-  | _, .par _, [], h => by simp at h
-  | _, .par d, w :: ws, h => by
-      simp only [List.length_cons, Nat.add_right_cancel_iff] at h
-      exact CDeriv.cells_erase d _ (by simp [h])
-  | _, .tensor _ _, [], h => by simp at h
-  | _, .tensor (Γ := Γ₁) (Δ := Γ₂) d₁ d₂, w :: ws, h => by
-      simp only [List.length_cons, Nat.add_right_cancel_iff, List.length_append] at h
-      show (d₁.erase _).cells ++ (d₂.erase _).cells = _
-      rw [CDeriv.cells_erase d₁ _ (by simp; omega), CDeriv.cells_erase d₂ _ (by simp; omega)]
-      rfl
-  | _, .exch Γ₀ (A := A) (B := B) (Δ := Δ) d, ws, h =>
-      CDeriv.cells_erase d _ (by rw [length_swapAt, h]; simp)
-
-/-- **An erasure derives its placement** (Lemma E). -/
-theorem CDeriv.erase_of : ∀ {Γ : List Formula} (d : CDeriv S Γ) (ws : List Addr),
-    ws.length = Γ.length → (d.erase ws).Of (Γ.zip ws)
-  | _, .ax c, ws, h => ODeriv.Of.ax c ws h
-  | _, .par _, [], h => by simp at h
-  | _, .par (A := A) (B := B) (Γ := Γ) d, w :: ws, h => by
-      simp only [List.length_cons, Nat.add_right_cancel_iff] at h
-      exact ODeriv.Of.par (CDeriv.erase_of d (w.child .l :: w.child .r :: ws) (by simp [h]))
-  | _, .tensor _ _, [], h => by simp at h
-  | _, .tensor (A := A) (B := B) (Γ := Γ₁) (Δ := Γ₂) d₁ d₂, w :: ws, h => by
-      simp only [List.length_cons, Nat.add_right_cancel_iff, List.length_append] at h
-      have h₁ := CDeriv.erase_of d₁ (w.child .l :: ws.take Γ₁.length) (by simp; omega)
-      have h₂ := CDeriv.erase_of d₂ (w.child .r :: ws.drop Γ₁.length) (by simp; omega)
-      rw [List.zip_cons_cons, zip_append_take_drop Γ₁ Γ₂ ws (by omega)]
-      exact ODeriv.Of.tensor h₁ h₂
-  | _, .exch Γ₀ (A := A) (B := B) (Δ := Δ) d, ws, h => by
-      have hl' : (swapAt Γ₀.length ws).length = (Γ₀ ++ A :: B :: Δ).length := by
-        rw [length_swapAt, h]
-        simp
-      have hz : (Γ₀ ++ A :: B :: Δ).zip (swapAt Γ₀.length ws) =
-          swapAt Γ₀.length ((Γ₀ ++ B :: A :: Δ).zip ws) := by
-        rw [← swapAt_append Γ₀ B A Δ, zip_swapAt _ _ _ h.symm]
-      have hp : ((Γ₀ ++ A :: B :: Δ).zip (swapAt Γ₀.length ws)).Perm
-          ((Γ₀ ++ B :: A :: Δ).zip ws) :=
-        hz ▸ swapAt_perm _ _
-      exact ODeriv.Of.perm (CDeriv.erase_of d _ hl') hp
 
 /-! ## Soundness: the exchange moves keep the erasure -/
 

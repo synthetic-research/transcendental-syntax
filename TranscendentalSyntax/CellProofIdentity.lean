@@ -1,5 +1,4 @@
-import TranscendentalSyntax.CellDerivationExchange
-import TranscendentalSyntax.CellDerivationCommutation
+import TranscendentalSyntax.ODerivations
 
 /-!
 # Cell derivations: proof identity
