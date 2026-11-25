@@ -142,6 +142,8 @@ TranscendentalSyntax.LinearTrefoil	P	root
 TranscendentalSyntax.ProofStructureTestExistence	P	root
 TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.SwitchingGraphWalks	P	root
+TranscendentalSyntax.LocallyColouredGraphs	P	root
+TranscendentalSyntax.LocallyColouredGraphWalks	P	root
 TranscendentalSyntax.CorrectionGraphs	P	root
 TranscendentalSyntax.CorrectionGraphsCuts	P	root
 TranscendentalSyntax.ProofStructureTestUnionCuts	P	root
