@@ -1,7 +1,7 @@
 import Experiments.LocalisedStellar.DefinableArrows
 
 /-!
-# The localised stellar model: the axiom star with its variable unshared
+# The localised stellar model: the axiom star with its variable unshared or a payload closed
 
 `unshared u v` is the axiom star with its variable unshared, `[+u(X), −v(Y)]`: two site rays whose
 payloads are two different variables (`unshared_eq_ofList`). Over `⊢ Xᵢ, Xᵢ^⊥`, with `Xᵢ` at `u`
@@ -15,16 +15,31 @@ and `Xᵢ^⊥` at `v`:
 - it is not wire-shaped, as its two payloads are different variables (`unshared_not_wireShaped`),
   so it is not a definable arrow over any placement (`unshared_not_definable`).
 So the padded vehicle of `LocalisedStellar.PaddedVehicle` is not the only admissible member that is
-not definable, and this one has no plain ray to erase. In the localised stellar model ((V0) in #58,
-C3). Like the rest of the model, this is an experimental alternative in the blueprint's sense
-(role X), not ES2022 as printed; (c) stays the established reconstruction in the main library.
+not definable, and this one has no plain ray to erase.
 
-**What it does not say.** Whether some orthogonality separates it from the definable vehicles is not
-settled here. No `hMGU` is used.
+The star `[+u(X), −v(j·r)]` of `LocalisedStellar.IdentityCriterion` (`closedTwoRay`), a member of
+`⊢ Xᵢ, Xⱼ^⊥` whose second payload is closed, is another:
+- it is an admissible arrow over `⊢ Xᵢ, Xᵢ^⊥`, at apart addresses (`closedTwoRay_isAdmissibleArrow`,
+  in the same way, through `closedTwoRay_eq_ofList`);
+- it is not wire-shaped, as a payload is not a variable (`closedTwoRay_not_wireShaped`), so it is
+  not a definable arrow over any placement (`closedTwoRay_not_definable`).
+
+In the localised stellar model ((V0) in #58, C3). Like the rest of the model, this is an
+experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the
+established reconstruction in the main library.
+
+**What it does not say.** That some orthogonality separates these two from the definable vehicles
+is not proved in this module. The sign test of `LocalisedStellar.SignTest` does: at `⊢ Xᵢ, Xᵢ^⊥`,
+which meets its zero-defect condition, an admissible arrow is orthogonal to the sign test exactly
+when its erasure is definable (`signTest_iff_erasePlain_definable`), and neither star has a plain
+ray to erase, so by that theorem neither passes it. And the biorthogonal of the definable arrows is
+the definable arrows up to erasure (`definable_biorthogonal`,
+`LocalisedStellar.DefinabilityBehaviour`). No `hMGU` is used.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
 `LocalisedStellar.Interpretation` and `LocalisedStellar.Atoms` (membership and the gluing
-theorem), `LocalisedStellar.Admissibility` and `LocalisedStellar.DefinableArrows`, through their
+theorem), `LocalisedStellar.Admissibility`, `LocalisedStellar.DefinableArrows` and
+`LocalisedStellar.IdentityCriterion` (the closed star and its membership), through their
 theorems.
 
 **Changes from the research proofs.** The statements of `unshared`, `unshared_mem`,
@@ -35,8 +50,13 @@ theorems.
 branch `research/c3-v0-profiles` at 2a1c06f, unchanged. The same files are at
 `research/c3-v0-multiplicative` 97f7640, and the last two at `research/c3-v0-formula-associativity`
 e950331. Not ported: `unshared_plainSite_not_definable`, `erasePlain_unshared` and
-`unshared_not_sameErased_wire`, which no promoted result uses, and the star with a closed payload
-(`closedTwoRay`), whose admissibility comes from the structural normalisation of package 4.
+`unshared_not_sameErased_wire`, which no promoted result uses.
+
+The closed star is here since layer 13c of #58's promotion: `closedTwoRay_not_wireShaped` and
+`closedTwoRay_not_definable` of the same probe, at 2a1c06f and 97f7640, unchanged, and
+`closedTwoRay_isAdmissibleArrow`, re-proved directly, as `unshared_isAdmissibleArrow` is, with the
+new `closedTwoRay_eq_ofList`. Its statement drops the probe's `hMGU`, which only the probe's proof
+used: there it is the first conjunct of a comparison up to `~P`, which executes and stays research.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -187,5 +207,67 @@ theorem unshared_not_definable {Θ : Placement} : ¬ IsDefinableArrow Θ (unshar
   fun h => unshared_not_wireShaped h.wires
 
 end Unshared
+
+/-! ## The closed two-ray star -/
+
+section Closed
+
+variable {u v : SequentVertex} {i : Nat}
+
+/-- **The star `[+u(X), −v(j·r)]`, as a list star.** -/
+theorem closedTwoRay_eq_ofList (u v : SequentVertex) (j : Nat) :
+    closedTwoRay u v j = RawConstellation.ofList [listStar [siteRay true (.address u) X,
+      siteRay false (.address v) (closedPayload j)]] := by
+  rw [listStar_pair]
+
+/-- **It is an admissible arrow over `Xᵢ` and `Xᵢ^⊥`**, at apart addresses: at each entry it has
+the ray of the members' sign and no other (`admissibleAt_atom_of`, `admissibleAt_negAtom_of`). No
+`hMGU`, which the research statement took only for its proof. -/
+theorem closedTwoRay_isAdmissibleArrow
+    (hΘ : PlacedApart [(Formula.atom i, u), (Formula.negAtom i, v)]) :
+    IsAdmissibleArrow [(.atom i, u), (.negAtom i, v)] (closedTwoRay u v i) := by
+  have huv : u ≠ v := ne_of_placedApart hΘ
+  have hne : StableSite.address u ≠ .address v := fun e => huv (StableSite.address.inj e)
+  refine ⟨⟨hΘ, closedTwoRay_mem huv i i⟩, fun c hc => ?_⟩
+  rcases List.mem_cons.mp hc with rfl | hc
+  · refine admissibleAt_atom_of fun s => ?_
+    rw [closedTwoRay_eq_ofList, hasSiteRay_ofList_listStar]
+    constructor
+    · rintro ⟨t, ht⟩
+      rcases List.mem_cons.mp ht with ht | ht
+      · exact (siteRay_inj ht).1
+      · rw [List.mem_singleton] at ht
+        exact absurd (siteRay_inj ht).2.1 hne
+    · rintro rfl
+      exact ⟨X, List.mem_cons_self⟩
+  · rw [List.mem_singleton.mp hc]
+    refine admissibleAt_negAtom_of fun s => ?_
+    rw [closedTwoRay_eq_ofList, hasSiteRay_ofList_listStar]
+    constructor
+    · rintro ⟨t, ht⟩
+      rcases List.mem_cons.mp ht with ht | ht
+      · exact absurd (siteRay_inj ht).2.1.symm hne
+      · rw [List.mem_singleton] at ht
+        exact (siteRay_inj ht).1
+    · rintro rfl
+      exact ⟨closedPayload i, List.mem_cons_of_mem _ (List.mem_singleton_self _)⟩
+
+/-- **It is not wire-shaped**: a payload is not a variable. -/
+theorem closedTwoRay_not_wireShaped : ¬ WireShaped (closedTwoRay u v i) := by
+  intro h
+  obtain ⟨b, ℓ, ℓ', x, hs⟩ := h 0 _ rfl
+  have hl : siteRay true (.address u) X = siteRay b ℓ (.var x) ∧
+      siteRay false (.address v) (closedPayload i) = siteRay (!b) ℓ' (.var x) := by
+    have := congrArg (fun s : RawStar signature => List.ofFn s.2) hs
+    simpa [binaryStar, List.ofFn_succ] using this
+  obtain ⟨-, -, e₁⟩ := siteRay_inj hl.2
+  cases e₁
+
+/-- **So it is not a definable arrow.** -/
+theorem closedTwoRay_not_definable {Θ : Placement} :
+    ¬ IsDefinableArrow Θ (closedTwoRay u v i) :=
+  fun h => closedTwoRay_not_wireShaped h.wires
+
+end Closed
 
 end TranscendentalSyntax.MLL.LocalisedStellar
