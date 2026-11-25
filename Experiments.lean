@@ -91,6 +91,11 @@ import Experiments.LocalisedStellar.CutDerivations
 import Experiments.LocalisedStellar.CutDerivationVehicles
 import Experiments.LocalisedStellar.CutReductions
 import Experiments.LocalisedStellar.CutDerivationExamples
+import Experiments.LocalisedStellar.CutDerivationImage
+import Experiments.LocalisedStellar.DefinableConditions
+import Experiments.LocalisedStellar.DefinableArrows
+import Experiments.LocalisedStellar.CorrectLinkings
+import Experiments.LocalisedStellar.DefinableArrowClasses
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
