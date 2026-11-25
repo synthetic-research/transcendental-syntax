@@ -50,10 +50,16 @@ tensor the addresses of each premise are apart from those of the other, so each 
 admissibility of its own entries (`admissibleAt_union_left`, `admissibleAt_union_right`). The cut is
 `wiredCut_mem` and the admissibility at the entries that are not cut.
 
-**Its contract here** (stated in full in `LocalisedStellar.Core`). Items 3, 5–9 [H1–H3]: placed
-members, the par and the tensor, admissibility and the rays at an entry. Item 10: the polarised
-vehicles, in the axiom. Items 1 and 4 [H3]: the wired cut, through the theorems of
-`LocalisedStellar.WiredCut`, `LocalisedStellar.TensorRule` and `LocalisedStellar.ParRule`.
+**Its contract here** (stated in full in `LocalisedStellar.Core`).
+- Item 1 [H3]: the library's ray-injective execution, under `hMGU`, in the cut rule, through the
+  closure of the wired cut (`wiredCut_mem`, `LocalisedStellar.WiredCut`).
+- Item 2 [H4]: the site rays at an entry, through admissibility (`LocalisedStellar.Admissibility`).
+- Items 4–8 [H1–H4] and item 9: through the members of sequents and the rules for the par and the
+  tensor (`placed_par_cons`, `placed_tensor`; `LocalisedStellar.ParRule`,
+  `LocalisedStellar.TensorRule`).
+- Item 10: the polarised vehicle of a linking, in the axiom, the canonical identity of an atom
+  (`placed_etaWires`, `LocalisedStellar.CanonicalIdentity`).
+Item 3 (the selection) enters only through these.
 
 **Changes from the research proofs.** The statements of the probe `Probe/CutDerivations.lean`, of
 branch `research/c3-v0-formula-associativity`, but for these.

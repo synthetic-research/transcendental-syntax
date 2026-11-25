@@ -9,10 +9,10 @@ of the model, this is an experimental alternative in the blueprint's sense (role
 printed; (c) stays the established reconstruction in the main library.
 
 **Without cut** (`CutDerivation.interp_of_cutFree`). The derivations without cut
-(`CutDerivation.CutFree`) are the library's derivations without MIX (`toDerivation`, `ofDerivation`,
-`toDerivation_ofDerivation`). The interpretation of one, at any placement, is the polarised vehicle
-of the links of the library's derivation there, **up to presentation**: the unions of the tensor
-rule are the appended lists of links.
+(`CutDerivation.CutFree`) correspond to the library's derivations without MIX (`toDerivation`,
+`ofDerivation`, `toDerivation_ofDerivation`). The interpretation of one, at any placement, is the
+polarised vehicle of the links of the library's derivation there, **up to presentation**: the unions
+of the tensor rule are the appended lists of links.
 
 **Cut-free forms** (`CutDerivation.CutFreeForm`). A cut-free form of a derivation with cut is a
 derivation of the library. It keeps the axiom, par, tensor and exchange rules. At a cut it is any
@@ -33,11 +33,12 @@ relocated (`relocate_links`), and so are the cut wires; the wired cut is its exe
 (`exWiredCut_equiv`), and execution commutes with relocation (`execution_relocate`); the execution
 of the library's cut composite is the vehicle of the cut-free form (`execution_of_composes`: the
 library's `cut_execution`, for a given composed linking); and the freezing changes nothing, since
-this vehicle has no ray at the cut's sites (`freeze_eq_self`). So a derivation with cut has the
-interpretation of its cut-free forms, read as derivations without cut, and the two equalities of
-`LocalisedStellar.CutDerivations` hold **up to presentation**: naturality at a moved placement
-(`CutDerivation.interp_moves_equivalent`) and independence of the two cut addresses
-(`CutDerivation.interp_cut_equivalent`).
+this vehicle has no ray at the cut's sites (`freeze_eq_self`). That a derivation with cut has the
+interpretation of its cut-free forms, read as derivations without cut, follows from
+`CutDerivation.interp_of_cutFreeForm` and `CutDerivation.interp_of_cutFree` (with
+`toDerivation_ofDerivation`) and is not stated here. Two facts on the interpretation hold **up to
+presentation**: naturality at a moved placement (`CutDerivation.interp_moves_equivalent`) and
+independence of the two cut addresses (`CutDerivation.interp_cut_equivalent`).
 
 **When two interpretations are equal.** Let `d` and `d'` be derivations with cut of one sequent,
 with cut-free forms `d₀` and `d₀'`. At every apart placement, the interpretations are

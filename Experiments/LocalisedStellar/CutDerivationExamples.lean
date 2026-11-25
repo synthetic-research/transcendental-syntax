@@ -5,14 +5,14 @@ import Experiments.LocalisedStellar.BlockDecomposition
 /-!
 # The localised stellar model: examples for the interpretations of derivations
 
-Admissibility is not provability: the admissible members of the localised stellar model ((V0) in
-#58, C3) exist at every placement, and two derivations with different linkings have different
-interpretations. Like the rest of the model, these are examples of an experimental alternative in
-the blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction in
-the main library.
+Admissibility is not provability: the admissible members of the localised stellar model ((V0)
+in #58, C3) exist for nonempty apart placements, and two derivations with different linkings have
+different interpretations. Like the rest of the model, these are examples of an experimental
+alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established
+reconstruction in the main library.
 
-**Every placement has an admissible member**, the generic one, with variable payloads
-(`exists_admissible_placed`; `exists_generic_placed`): that of the interface of the iterated par of
+**Admissible members exist for nonempty apart placements**: the generic one, with variable payloads
+(`exists_admissible_placed`; `exists_generic_placed`), that of the interface of the iterated par of
 its formulas, which lies in the interpretation of the placement (`iterPar_subset_placed`, the
 inclusion of the block decomposition that does not use `hMGU`). So every hom-set of the category of
 the admissible morphisms (`LocalisedStellar.AdmissibleCategory`) is inhabited
@@ -32,23 +32,23 @@ formulas exchanged, have different interpretations, even up to the sites of plai
 (`tensorOfAxioms_interp_not_same`).
 
 **What it does not say.** Admissibility is not provability, and no completeness is stated. The
-interpretations of derivations are some of the admissible members, not all of them: at every
-nonempty sequent some admissible member is the interpretation of no derivation, with cut or without,
+interpretations of derivations are some of the admissible members, not all of them: for nonempty
+apart placements some admissible member is the interpretation of no derivation, with cut or without,
 even up to the sites of plain rays (`generic_not_interp`, `exists_admissible_not_interp`, from the
-generic member of `exists_generic_placed`). That admissible members are at every sequent, provable
-or not, bounds the closure of the admissible morphisms (`IsAdmissible.comp`) and the soundness with
-admissibility (`CutDerivation.interp_sound`): admissibility is not provability. That the
-interpretation separates derivations bounds the equality of interpretations
-(`CutDerivation.interp_same_iff`): different linkings have different interpretations. The cut is
-interpreted by the wired cut, whose cuts freeze what the saturated classes leave; freezing is the
-model's operation, not ES2022's. The closest precedent is Girard's explicit forms (Transcendental
-syntax I, revised 2016, §2.4), which replace residual colours by uncoloured duplicates: there for
-the residues of all correct diagrams, with one duplicate for each colour, here only for what the
-saturated classes leave, with the site kept and the sign dropped. With them Girard states the
-Church–Rosser property for several cuts and anticipates the compositionality of cut (§4.2). The
-model realises that programme locally: it is neither the explicit-form construction nor ES2022's
-semantics, and it is not a proof of the result that Eng and Seiller state and omit (a ∗-autonomous
-category of conducts and vehicles, ES2020, p. 17).
+generic member of `exists_generic_placed`). That admissible members exist for nonempty apart
+placements, whether the sequent is provable or not, bounds the closure of the admissible morphisms
+(`IsAdmissible.comp`) and the soundness with admissibility (`CutDerivation.interp_sound`):
+admissibility is not provability. That the interpretation separates derivations bounds the equality
+of interpretations (`CutDerivation.interp_same_iff`): different linkings have different
+interpretations. The cut is interpreted by the wired cut, whose cuts freeze what the saturated
+classes leave; freezing is the model's operation, not ES2022's. The closest precedent is Girard's
+explicit forms (Transcendental syntax I, revised 2016, §2.4), which replace residual colours by
+uncoloured duplicates: there for the residues of all correct diagrams, with one duplicate for each
+colour, here only for what the saturated classes leave, with the site kept and the sign dropped.
+With them Girard states the Church–Rosser property for several cuts and anticipates the
+compositionality of cut (§4.2). The model realises that programme locally: it is neither the
+explicit-form construction nor ES2022's semantics, and it is not a proof of the result that Eng and
+Seiller state and omit (a ∗-autonomous category of conducts and vehicles, ES2020, p. 17).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`). Items 5–9 [H1–H3]: the interface
 of a bracketing, the block decomposition and the generic side (`LocalisedStellar.Interface`,
@@ -221,8 +221,8 @@ theorem generic_not_interp (hne : Θ ≠ []) (hap : PlacedApart Θ)
   rw [b.sites_eq_placedSites, hb] at hℓ
   exact generic_not_vehicle hg ⟨ℓ, hℓ⟩ _ h'
 
-/-- **E5: at every nonempty sequent there is an admissible member that is the interpretation of no
-derivation**, provable or not, even up to the sites of plain rays. -/
+/-- **For nonempty apart placements there is an admissible member that is the interpretation of no
+derivation**, whether the sequent is provable or not, even up to the sites of plain rays. -/
 theorem exists_admissible_not_interp (hne : Θ ≠ []) (hap : PlacedApart Θ) :
     ∃ Φ, placed Θ Φ ∧ (∀ c ∈ Θ, AdmissibleAt c.1 c.2 Φ) ∧
       ∀ d : CutDerivation (Θ.map Prod.fst), ¬ PlainSiteEquivalent Φ (d.interp hMGU Θ) := by
