@@ -21,7 +21,17 @@ which are ray-injective (§49.16).
   does not depend on which orientation represents a link. For a multigraph,
   with loops and parallel edges counting as cycles, having no such walk is the
   standard characterisation of having no cycle; that equivalence is not
-  formalised here. ES2022's wording leaves the notion of cycle open: Def B.5's
+  formalised here. Only one direction, in a bundled form, is formalised, for
+  one family of constellations and under hypotheses: for the incidence
+  constellation of two partitions of sites (`SitePartition.incidence`) that
+  are the kernels of namings on the sites of a list without repetition, with
+  keys below its bound `N`, `SitePartition.Tree.isTree_kernelGraph`
+  (`PartitionTreeGraph`) proves `Tree N P Q → (kernelGraph L f g).IsTree`.
+  There `Tree` adds connectivity and a site to having no such walk, and
+  `IsTree` adds connectivity and an edge to the kernel graph's having no
+  cycle; the kernel graph has one edge per link. The converse, and the
+  equivalence for other constellations, are not formalised.
+  ES2022's wording leaves the notion of cycle open: Def B.5's
   paths need not have distinct vertices or edges, so Def B.8's cycles, any closed
   path, would read literally make every constellation with a link cyclic. Graph
   theory usually takes paths to be simple, and thesis §C.1.8 says so: distinct
