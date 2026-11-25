@@ -21,9 +21,10 @@ The scope of the principle, and how its statements treat the degenerate cases, a
 - Isolated vertices are not represented; a vertex that is no edge's end splits vacuously.
 - No statement assumes that the graph has an edge.
 
-Splitting in the form `SplitsAt` does not depend on the order of the edges
-(`LocallyColouredGraph.splitsAt_of_perm`). A sequentialisation needs this when it reorders the
-edges of a graph.
+That splitting in the form `SplitsAt` does not depend on the order of the edges
+(`LocallyColouredGraph.splitsAt_of_perm`) is proved in `LocalYeoPrinciple`, beside `SplitsAt`. A
+sequentialisation needs it when it reorders the edges of a graph, and it does not rest on the
+theorem proved here.
 
 **Its place.** Public theory (role P) in the main library, for its own mathematical content: the
 parametrised Local Yeo theorem in the form that sequentialisation uses. Splitting vertices are
@@ -45,17 +46,15 @@ package 5).
   then give an element of `P` `◁`-above `x`. So the hypothesis `P x` of
   `Principle.splitsAt_of_maximal` is redundant. The statement keeps it, as DLTV's does (#58's
   review 9).
-- `splitsAt_of_perm` moves two edges of one graph back to two distinct edges of a permuted graph,
-  with the same ends and colours (`LocallyColouredGraphWalks`' `moveDart`) [derived].
 
-**Changes from the research proofs.** Two research modules of branch `research/c3-cell-nets` at
-59f08f1 are used:
-- `TranscendentalSyntax/LocalYeo.lean`, whole;
-- `splitsAt_of_perm`, from `TranscendentalSyntax/LocalYeoPerm.lean`.
+**Changes from the research proofs.** The research module `TranscendentalSyntax/LocalYeo.lean` of
+branch `research/c3-cell-nets` at 59f08f1, whole. It is unchanged but for the names of #413:
+`LocalYeo.CGraph` is `LocallyColouredGraph`, in namespace `TranscendentalSyntax.MLL`.
+`LocalYeo.Principle` and `LocalYeo.principle` keep their names.
 
-Both are unchanged but for the names of #413: `LocalYeo.CGraph` is `LocallyColouredGraph`, in
-namespace `TranscendentalSyntax.MLL`. `LocalYeo.Principle` and `LocalYeo.principle` keep their
-names.
+Package 5 also put `splitsAt_of_perm` here, from the research `LocalYeoPerm`. Package 6's
+preparatory PR moved it to `LocalYeoPrinciple`, so that a module that reorders edges need not
+import the Local Yeo theorem (#58, C3).
 -/
 
 namespace TranscendentalSyntax.MLL
@@ -122,18 +121,6 @@ theorem Splitting.splitsAt {v : V} (h : G.Splitting v) : G.SplitsAt v := by
     endColour_eq (d := G.back d') rfl, startColour_cons, headColour_back]
   intro hc'
   exact hcol (Option.some.inj hc').symm
-
-/-- **`SplitsAt` depends only on the edges, not on their order**: two edges of `H` at `v` move
-back to two distinct edges of `G` at `v`, with the same colours and ends. -/
-theorem splitsAt_of_perm {V : Type} {G H : LocallyColouredGraph V} (h : G.Perm H) {v : V} :
-    G.SplitsAt v → H.SplitsAt v := by
-  intro hs d d' htd htd' hne hcol hr
-  obtain ⟨ψ, hinj, hψ⟩ := exists_index_map_of_perm h.symm
-  refine hs (moveDart ψ d) (moveDart ψ d') (by rw [tail_moveDart hψ]; exact htd)
-    (by rw [tail_moveDart hψ]; exact htd') (fun he => hne (hinj _ _ he))
-    (by rw [tailColour_moveDart hψ, tailColour_moveDart hψ]; exact hcol) ?_
-  rw [head_moveDart hψ, head_moveDart hψ]
-  exact reachAvoid_of_perm h.symm hr
 
 end LocallyColouredGraph
 

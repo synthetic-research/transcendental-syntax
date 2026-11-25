@@ -33,6 +33,8 @@ can be done with them, and the independence of reachability from the order of th
     colours and keeping distinct edges distinct.
   - So reachability in `G \ v` depends only on which edges the graph has, not on their order
     (`LocallyColouredGraph.reachAvoid_of_perm`).
+  - Splitting in the form `SplitsAt` is independent of the order in the same way
+    (`LocallyColouredGraph.splitsAt_of_perm`, in `LocalYeoPrinciple`, which imports this module).
 
 **Its place.** Public theory (role P) in the main library, for its own mathematical content. It is
 the general theory of walks, paths and cycles on these graphs: concatenation, reversal and rotation,
@@ -64,7 +66,8 @@ and `TranscendentalSyntax/LocalYeoPerm.lean` but one lemma, of branch `research/
 Two parts go with the Local Yeo theorem (package 5, PR B):
 - `LocalYeoPaths`' counting of cusps: starting and ending colours, the number of cusps, and the
   bridges to cusp-free paths and cycles;
-- `LocalYeoPerm`'s `splitsAt_of_perm`.
+- `LocalYeoPerm`'s `splitsAt_of_perm`, in `LocalYeoPrinciple` since package 6's preparatory PR
+  (#58, C3).
 -/
 
 namespace TranscendentalSyntax.MLL
