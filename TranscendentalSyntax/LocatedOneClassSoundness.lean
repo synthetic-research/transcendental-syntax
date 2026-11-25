@@ -352,6 +352,24 @@ theorem formulaSites_below : ∀ (C : Formula) (w : SequentVertex) {ℓ : Stable
   | .par a b, _, _, h => h.elim (fun h => below_of_child (formulaSites_below a _ h))
       (fun h => below_of_child (formulaSites_below b _ h))
 
+/-- **The leaf of a route of a formula is one of its sites.** -/
+theorem formulaSites_of_mem_routes : ∀ (C : Formula) (w : SequentVertex) {π : List Branch},
+    π ∈ ProofLikeStructure.routes C → formulaSites C w (.address (w.1, w.2 ++ π))
+  | .atom _, w, π, h | .negAtom _, w, π, h => by
+      simp only [ProofLikeStructure.routes, List.mem_singleton] at h
+      subst h
+      show StableSite.address (w.1, w.2 ++ []) = .address w
+      rw [List.append_nil]
+  | .tensor a b, w, π, h | .par a b, w, π, h => by
+      simp only [ProofLikeStructure.routes, List.mem_append, List.mem_map] at h
+      rcases h with ⟨ρ, hρ, rfl⟩ | ⟨ρ, hρ, rfl⟩
+      · have := formulaSites_of_mem_routes a (child w .left) hρ
+        refine .inl ?_
+        simpa [child, List.append_assoc] using this
+      · have := formulaSites_of_mem_routes b (child w .right) hρ
+        refine .inr ?_
+        simpa [child, List.append_assoc] using this
+
 /-- **The premises of a connective have apart sites.** -/
 theorem formulaSites_apart (a b : Formula) (w : SequentVertex) :
     Apart (formulaSites a (child w .left)) (formulaSites b (child w .right)) :=
