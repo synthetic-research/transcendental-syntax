@@ -1,18 +1,20 @@
 import Lean
 import TranscendentalSyntax.LocalYeo
+import TranscendentalSyntax.LocalYeoPerm
 
 /-!
 # Axiom audit of layer 1 (WP1, research only, #58 C3)
 
-Running this file audits every declaration of the four modules of layer 1 that are listed in
-`audited`: `LocalYeoGraphs`, `LocalYeoPaths`, `LocalYeoCusps` and `LocalYeo`. The axioms each
+Running this file audits every declaration of the five modules of layer 1 that are listed in
+`audited`: `LocalYeoGraphs`, `LocalYeoPaths`, `LocalYeoCusps`, `LocalYeo` and `LocalYeoPerm`. The axioms each
 declaration depends on are read with `Lean.collectAxioms`, private and auxiliary declarations
 included, and the run fails if any is outside `propext`, `Classical.choice` and `Quot.sound`
 (`sorry` and `native_decide` both introduce such an axiom). The `#print axioms` lines then show
-every declaration named in the four sources, `principle` first.
+every declaration named in the five sources, `principle` first.
 
 The file is outside the libraries, so that a later cut to main is a cut of whole library files.
-Run it from the repository root after `lake build TranscendentalSyntax.LocalYeo`:
+Run it from the repository root after
+`lake build TranscendentalSyntax.LocalYeo TranscendentalSyntax.LocalYeoPerm`:
 
     lake env lean scripts/LocalYeoAudit.lean
 -/
@@ -24,7 +26,7 @@ run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let audited : List Name := [`TranscendentalSyntax.LocalYeoGraphs,
     `TranscendentalSyntax.LocalYeoPaths, `TranscendentalSyntax.LocalYeoCusps,
-    `TranscendentalSyntax.LocalYeo]
+    `TranscendentalSyntax.LocalYeo, `TranscendentalSyntax.LocalYeoPerm]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -51,6 +53,16 @@ open TranscendentalSyntax.MLL.LocalYeo
 #print axioms principle
 #print axioms CGraph.ReachAvoid.exists_path
 #print axioms CGraph.Splitting.splitsAt
+-- LocalYeoPerm (S): the order of the edges does not matter
+#print axioms exists_index_map_of_perm
+#print axioms CGraph.moveDart
+#print axioms CGraph.tail_moveDart
+#print axioms CGraph.head_moveDart
+#print axioms CGraph.tailColour_moveDart
+#print axioms CGraph.headColour_moveDart
+#print axioms CGraph.ReachAvoid.move
+#print axioms CGraph.reachAvoid_of_perm
+#print axioms CGraph.splitsAt_of_perm
 -- LocalYeoCusps (S): Lemma 2.5 to Lemma 3.7
 #print axioms CGraph.IsCycleAt.last_ne_first
 #print axioms CGraph.IsCycleAt.endColour_ne

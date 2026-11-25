@@ -238,6 +238,7 @@ TranscendentalSyntax.LocalYeoTrees	S	root
 TranscendentalSyntax.LocalYeoPaths	S
 TranscendentalSyntax.LocalYeoCusps	S
 TranscendentalSyntax.LocalYeo	P	root
+TranscendentalSyntax.LocalYeoPerm	S	root
 TranscendentalSyntax.PartitionTreeGraph	S	root
 Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
