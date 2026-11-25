@@ -22,20 +22,22 @@ appears. Like the rest of the model, this is an experimental alternative in the 
   its stars has exactly two rays, both site rays of opposite signs, with one variable for payload
   (`definable_iff_wireShaped`; no `hMGU` is used in the equivalence of `wireShaped_iff`).
 
-`⊢ Γ` may be empty in all of them. The equality of the first three directions is up to the sites of
-plain rays; a constellation equal to a vehicle up to them presents it
-(`plainSiteEquivalent_vehicle_iff`).
+`⊢ Γ` may be empty in all of them. In all four, being an interpretation is up to the sites of plain
+rays and presenting a vehicle is up to presentation; a constellation equal to a vehicle up to the
+sites of plain rays presents it (`plainSiteEquivalent_vehicle_iff`).
 
 **What each direction asks for.** From a derivation (`linking_of_interp`): nothing. To one
 (`interp_of_linking`): balance and membership, by the model's completeness for linking vehicles on
 balanced sequents; and a member that is the vehicle of a linking, admissible at every entry, orients
 the linking (`polarityOriented_of_admissible`), by the rays of admissibility and the absence of
-negative rays at atoms (`no_negativeRay_at_atom`). One of the three is needed: the unbalanced
-`⊢ X₀^⊥ ⊗ X₀^⊥` has a member that presents the vehicle of a linking and no derivation
-(`interp_image_needs_balance`), and that member is not admissible
+negative rays at atoms (`no_negativeRay_at_atom`). One of balance, typed linkings and admissibility
+is needed: the unbalanced `⊢ X₀^⊥ ⊗ X₀^⊥` has a member that presents the vehicle of a linking and no
+derivation (`interp_image_needs_balance`), and that member is not admissible
 (`negLeavesLinking_not_admissible`). A same-sign pair is admissible but has no derivation, so the
-opposite signs of wire-shape cannot be dropped (`sameSign_not_definable`). The vehicle of a
-derivation is wire-shaped (`exists_vehicle_of_wireShaped`, `wireShaped_of_vehicle`).
+opposite signs of wire-shape cannot be dropped (`sameSign_not_definable`). A constellation that
+presents the vehicle of a linking is wire-shaped (`wireShaped_of_vehicle`); conversely, a
+wire-shaped one located at the sequent's sites, of bounded support, presents the vehicle of some
+list of links (`exists_vehicle_of_wireShaped`).
 
 **What it does not say.** It characterises the image of the interpretation by a syntactic shape, not
 that members come from derivations: at every nonempty sequent there are admissible members that are

@@ -8,10 +8,10 @@ it is a member of `⊢ Γ`, admissible at every entry, and wire-shaped (`oneVehi
 to presentation, with no `hMGU`): from a derivation by soundness and the admissibility of its
 vehicle (`oneVehicle_admissible`); to a derivation by the model's completeness. So a constellation
 is the interpretation of a derivation, up to the sites of plain rays, exactly when it presents the
-vehicle of a derivation of the library (`definable_iff_oneVehicle`, with `hMGU`). In the localised
-stellar model ((V0) in #58, C3). Like the rest of the model, this is an experimental alternative in
-the blueprint's sense (role X), not ES2022 as printed; (c) stays the established reconstruction in
-the main library.
+vehicle of a derivation of the library without MIX (`definable_iff_oneVehicle`, with `hMGU`). In the
+localised stellar model ((V0) in #58, C3). Like the rest of the model, this is an experimental
+alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established
+reconstruction in the main library.
 
 **The three conditions are independent**: for each, an example with the other two that is not
 definable.
@@ -29,8 +29,8 @@ definable.
 placement). No completeness and no fullness is claimed.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
-`LocalisedStellar.CutDerivationImage`, through its theorems. No cut is mentioned; the model's
-operation of freezing is not used here beyond the interpretation.
+`LocalisedStellar.CutDerivationImage`, through its theorems. Derivations with cut enter through
+their interpretation (`LocalisedStellar.CutDerivations`).
 
 **Changes from the research proofs.** The statements of the probe `Probe/DefinableConditions.lean`,
 of branch `research/c3-v0-formula-associativity`, unchanged but for library forms.

@@ -18,8 +18,8 @@ definable (`etaWires_isDefinableArrow`); the interpretation of a derivation is
 (`interp_isDefinableArrow`). So the definable arrows satisfy the laws of the coloured cyclic operad,
 with identities (`isDefinableArrow_closed`, `definable_arrow_laws`, a record `CyclicOperadUnitLaws`
 of `LocalisedStellar.CyclicOperadLaws`), and `C ⊗ D` is a tensor and `C ⅋ D` a cotensor of them
-(`tensorArrow_isTensor_definable`, `tensorArrow_isCotensor_definable`), **up to
-`PlainSiteEquivalent`**: at any apart addresses: an arrow admissible at `(C ⊗ D)^⊥` is wire-shaped
+(`tensorArrow_isTensor_definable`, `tensorArrow_isCotensor_definable`), at any apart addresses and
+**up to `PlainSiteEquivalent`**; the step is that an arrow admissible at `(C ⊗ D)^⊥` is wire-shaped
 exactly when its composite with the tensor's wires is (`tensorWires_comp_wireShaped_iff`).
 
 **Fewer than the admissible ones** (`exists_admissible_not_definable`). Over every nonempty apart
@@ -27,16 +27,16 @@ placement there is an admissible arrow that is not definable, the generic member
 `LocalisedStellar.CutDerivationExamples` (`exists_admissible_not_interp`).
 
 **What it does not say.** No freeness; the definable arrows are not all the admissible arrows;
-nothing on the category of the morphisms. The composition is the wired cut. The cut is interpreted
-by the wired cut, whose cuts freeze what the saturated classes leave; freezing is the model's
-operation, not ES2022's. The closest precedent is Girard's explicit forms (Transcendental syntax I,
-revised 2016, §2.4), which replace residual colours by uncoloured duplicates: there for the residues
-of all correct diagrams, with one duplicate for each colour, here only for what the saturated
-classes leave, with the site kept and the sign dropped. With them Girard states the Church–Rosser
-property for several cuts and anticipates the compositionality of cut (§4.2). The model realises
-that programme locally: it is neither the explicit-form construction nor ES2022's semantics, and it
-is not a proof of the result that Eng and Seiller state and omit (a ∗-autonomous category of
-conducts and vehicles, ES2020, p. 17).
+nothing on the category of the morphisms. The cut is interpreted by the wired cut, whose cuts freeze
+what the saturated classes leave; freezing is the model's operation, not ES2022's. The closest
+precedent is Girard's explicit forms (Transcendental syntax I, revised 2016, §2.4), which replace
+residual colours by uncoloured duplicates: there for the residues of all correct diagrams, with one
+duplicate for each colour, here only for what the saturated classes leave, with the site kept and
+the sign dropped. With them Girard states the Church–Rosser property for several cuts and
+anticipates the compositionality of cut (§4.2). The model realises that programme locally: it is
+neither the explicit-form construction nor ES2022's semantics, and it is not a proof of the result
+that Eng and Seiller state and omit (a ∗-autonomous category of conducts and vehicles, ES2020,
+p. 17).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
 `LocalisedStellar.CutDerivationImage`, `LocalisedStellar.ArrowOperad` and

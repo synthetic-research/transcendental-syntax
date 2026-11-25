@@ -5,17 +5,19 @@ import TranscendentalSyntax.CutPlacementTransport
 # The localised stellar model: the definable arrows and the correct linkings
 
 For a sequent at its root placement, the definable arrows of `LocalisedStellar.DefinableArrows` are,
-up to the sites of plain rays, the vehicles of the *correct linkings* of `⊢ Γ` (`IsCorrectLinking`:
-a linking that joins dual atoms and whose structure is `CorrectMLL`; its sequent is then not empty,
+up to presentation, the vehicles of the *correct linkings* of `⊢ Γ` (`IsCorrectLinking`: a linking
+that joins dual atoms and whose structure is `CorrectMLL`; its sequent is then not empty,
 `IsCorrectLinking.ne_nil`): `vehicle_isDefinableArrow` and `exists_correctLinking`, under `hMGU`. In
 the localised stellar model ((V0) in #58, C3). Like the rest of the model, this is an experimental
 alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established
 reconstruction in the main library.
 
-- *The vehicle of a linking is a definable arrow* (`vehicle_isDefinableArrow`), up to presentation
-  with the vehicle of a derivation of `⊢ Γ` (`isCorrectLinking_of_derivation`,
-  `IsCorrectLinking.exists_derivation`), and equal vehicles are equal linkings up to their order and
-  orientation (`vehicle_plainSiteEquivalent_iff`, with no `hMGU`).
+- *The vehicle of a correct linking is a definable arrow* (`vehicle_isDefinableArrow`). A correct
+  linking of `⊢ Γ` is the linking of a derivation of `⊢ Γ` without MIX, up to the order and
+  orientation of its pairs (`IsCorrectLinking.exists_derivation`), and conversely a linking of `⊢ Γ`
+  that is so is correct (`isCorrectLinking_of_derivation`). The vehicles of two correct linkings are
+  the same, up to the sites of plain rays, exactly when the linkings are, up to the order and
+  orientation of their pairs (`vehicle_plainSiteEquivalent_iff`, with no `hMGU`).
 - *Composed linkings* (`IsComposedLinking`): the linking of the conclusion `⊢ Γ, Δ` of a cut, whose
   cut wires contract the composite links of the premises (`LocatedCutElimination`'s
   `ComposesThrough`). It exists (`exists_composedLinking`), is correct
@@ -26,8 +28,8 @@ reconstruction in the main library.
 - *The empty placement has no definable arrow* (`not_isDefinableArrow_nil`).
 
 **What it does not say.** A bijection at each sequent, and not an isomorphism of categories or
-polycategories; the composed linking is by contracting paths, not by cut elimination steps. Claims
-of `LocalisedStellar.DefinableArrowClasses` are the bijection up to the equality. The cut is
+polycategories; the composed linking is by contracting paths, not by cut elimination steps. The
+bijection, up to the equality, is in `LocalisedStellar.DefinableArrowClasses`. The cut is
 interpreted by the wired cut, whose cuts freeze what the saturated classes leave; freezing is the
 model's operation, not ES2022's. The closest precedent is Girard's explicit forms (Transcendental
 syntax I, revised 2016, §2.4), which replace residual colours by uncoloured duplicates: there for
