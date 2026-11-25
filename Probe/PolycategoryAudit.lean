@@ -25,6 +25,7 @@ import Probe.PolycategoryVarMembers
 import Probe.ConflictPreservation
 import Probe.PolycategoryGenAxioms
 import Probe.PolycategoryGenProvability
+import Probe.PolycategoryFusedBlocks
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -54,7 +55,7 @@ run_cmd do
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
     `Probe.PolycategoryVarMembers, `Probe.ConflictPreservation, `Probe.PolycategoryGenAxioms,
-    `Probe.PolycategoryGenProvability]
+    `Probe.PolycategoryGenProvability, `Probe.PolycategoryFusedBlocks]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -478,3 +479,10 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms gProv_iff_mixFree
 #print axioms gProvCF_iff
 #print axioms gProvCF_iff_mixFree
+-- P9 (d′), step 11: the wired cut of two nets fuses their blocks
+#print axioms theta_var
+#print axioms theta_eq_iff_merged
+#print axioms frozenContraction_free_ray
+#print axioms frozenContraction_ray_origin
+#print axioms wiredCut_contraction
+#print axioms wiredCut_fusedBlocks
