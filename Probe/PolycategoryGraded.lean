@@ -17,13 +17,14 @@ zero-defect condition (`defect_eq_zero_iff`).
   (`defect_single_dual`).
 - **Star by star** (`defect_eq_starSum`): for a member of a nonempty apart placement that passes a
   colour test, `δ(Θ)` is the sum over its stars of the held leaves less `2`. Each leaf is held once
-  (coverage), there are `k⊗ + 1` stars (`member_count`), and each star holds two leaves (it is in
-  conflict), so `0 ≤ δ(Θ)` (`defect_nonneg`). It is the sequent's number, read on any of its members
-  that pass a colour test; it is not a grading of the inhabitants of one sequent.
+  (coverage), there are `k⊗ + 1` stars (`member_count`), and each star holds at least two leaves (it
+  is in conflict), so `0 ≤ δ(Θ)` (`defect_nonneg`). It is the sequent's number, read on any of its
+  members that pass a colour test; it is not a grading of the inhabitants of one sequent.
 
 **Closure under cut, with no count** (`wiredCut_signTest_general`). For members `f` of `⊢ A, Γ` and
 `g` of `⊢ A^⊥, Δ`, all addresses apart, that pass their sign tests, the wired cut is a member of
-`⊢ Γ, Δ` that passes its sign test. No count, no wire shape and no derivation.
+`⊢ Γ, Δ` that passes its sign test. No count, no wire shape, and no derivation of `f`, `g` or the
+cut; the membership of the cut's own wiring comes from one (`placed_etaWires_root`).
 - **The payloads are variables** (`varPayloads_of_signTest`): the sign test makes each payload a
   variable or the constant of its colour, and a constant is ruled out, as a positive leaf's payload
   unifies with `i·Y`, which the tests of `Xᵢ` put there, and a negative leaf's with `i·Y` too
@@ -811,8 +812,8 @@ theorem signTestedAt_definable (hΘ : PlacedApart Θ) (hne : Θ ≠ []) (h : Sig
   rw [← h.1, (defect_eq_zero_iff Θ).mpr
     (pairing_count_of_wireShaped hΘ hne hΦ'.admissible hΦ'.wires)]
 
-/-- **No placement and its dual formulas' placement both have sign-tested members**: for a formula
-`A`, `⊢ A` and `⊢ A^⊥` have defects summing to `−2`. -/
+/-- **A formula and its dual do not both have sign-tested members**: the defects of `⊢ A` and of
+`⊢ A^⊥` sum to `−2`, and a sign-tested member makes its defect at least `0`. -/
 theorem not_signTested_both (hf : PlacedApart [(A, w)]) (hg : PlacedApart [(A.dual, v)])
     {f' g' : RawConstellation signature} (h₁ : SignTested [(A, w)] f')
     (h₂ : SignTested [(A.dual, v)] g') : False := by
@@ -901,7 +902,7 @@ theorem fusedStar_cut_fusedStar_no_derivation (i j k : Nat) :
       d.MixFree :=
   not_mixFree_of_listDefect (by simp [listDefect, leafCount, tensorCount])
 
-/-- **These composites are not definable up to erasing plain rays.** -/
+/-- **The first composite is not definable up to erasing plain rays.** -/
 theorem fusedStar_cut_wire_not_definable (i j : Nat) : ¬ DefinableUpToErased
     (fusedTail i j ++ [(.atom i, (5, []))])
     (wiredCut hMGU (.atom i) (0, []) (4, []) fusedStar (etaWires (.negAtom i) (4, []) (5, []))) :=
