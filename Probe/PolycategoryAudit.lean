@@ -48,6 +48,7 @@ import Probe.PolycategoryStaticCorrectness
 import Probe.PolycategoryAtomicMerge
 import Probe.PolycategoryStaticFusionDefs
 import Probe.PolycategoryCutReductionDefs
+import Probe.PolycategoryCutReduction
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -88,7 +89,7 @@ run_cmd do
     `Probe.PolycategoryProofIdentity, `Probe.PolycategoryCorrespondence,
     `Probe.PolycategoryStaticNet, `Probe.PolycategoryStaticCorrectness,
     `Probe.PolycategoryAtomicMerge, `Probe.PolycategoryStaticFusionDefs,
-    `Probe.PolycategoryCutReductionDefs]
+    `Probe.PolycategoryCutReductionDefs, `Probe.PolycategoryCutReduction]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -727,3 +728,14 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.gAxiom_cutMerge_of_dual
 -- Static composition: the day-1 interfaces (definitions; the block-move word)
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.swapWord_blockWord
+-- Static composition (P2): the cut reductions, and weak normalisation
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.exch_eq_exchAt
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.cut_eq_cutAt
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.size_exchAt
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.Steps.cutAtL
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.Steps.cutAtR
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.normalises_tensorPar
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.normalises_parTensor
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cutNormalisesBelow
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.cutAt_normalises
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.exists_cutFree_steps
