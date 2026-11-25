@@ -46,6 +46,8 @@ import Probe.PolycategoryCorrespondence
 import Probe.PolycategoryStaticNet
 import Probe.PolycategoryStaticCorrectness
 import Probe.PolycategoryAtomicMerge
+import Probe.PolycategoryStaticFusionDefs
+import Probe.PolycategoryCutReductionDefs
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -85,7 +87,8 @@ run_cmd do
     `Probe.PolycategoryCellNet, `Probe.PolycategorySequentialisation,
     `Probe.PolycategoryProofIdentity, `Probe.PolycategoryCorrespondence,
     `Probe.PolycategoryStaticNet, `Probe.PolycategoryStaticCorrectness,
-    `Probe.PolycategoryAtomicMerge]
+    `Probe.PolycategoryAtomicMerge, `Probe.PolycategoryStaticFusionDefs,
+    `Probe.PolycategoryCutReductionDefs]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -722,3 +725,5 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.lit_dual_iff
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.entries_dual
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.gAxiom_cutMerge_of_dual
+-- Static composition: the day-1 interfaces (definitions; the block-move word)
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.swapWord_blockWord
