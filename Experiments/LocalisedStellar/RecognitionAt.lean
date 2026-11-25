@@ -7,12 +7,17 @@ import Experiments.LocalisedStellar.Recognition
 `LocalisedStellar.Recognition` with another reading of the rays. A ray is read at a leaf `w·π` of
 the `m`-th formula `(C, w)` of `Θ`, and recorded at the root leaf `(m, π)` (`leafTable`,
 `rayLeafAt`); the links read off are then checked at the root placement of the formulas of `Θ`,
-`checkLinking (Θ.map Prod.fst)`, as before. It needs no relocation, and it is computable. Its
-contract is that of `recognise`: it reads only the stars below `N` and does not check
-`Φ.SupportBelow N`, which every theorem here takes as a hypothesis, so the constellations outside
-the bound are not covered. In the localised stellar model ((V0) in #58, C3). Like the rest of the
-model, this is an experimental alternative in the blueprint's sense (role X), not ES2022 as printed;
-(c) stays the established reconstruction in the main library.
+`checkLinking (Θ.map Prod.fst)`, as before. It needs no relocation, and it is computable. In the
+localised stellar model ((V0) in #58, C3). Like the rest of the model, this is an experimental
+alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the established
+reconstruction in the main library.
+
+**Its contract: an apart placement and the support bound.** `recogniseAt Θ N Φ` assumes both
+`PlacedApart Θ` and `Φ.SupportBelow N`, and checks neither: it reads the leaves of `Θ` whether or
+not they are apart, and, as `recognise`, only the stars of `Φ` below `N`. Every theorem here takes
+both as hypotheses, so the placements that are not apart and the constellations outside the bound
+are not covered. A wrapper for finite inputs would have to establish both, and could not advertise
+arbitrary placements.
 
 **The theorem** (`recogniseAt_iff_definableUpToErased`). For every apart placement `Θ`, every `N`
 and every constellation `Φ` with support below `N`,
@@ -62,8 +67,8 @@ but for the names, `hMGU` and the relocations.
   `placedSites_of_leafTable`) and the reading by any reader (`wireWith`, with
   `wireWith_listStar_map`) use only the main library's notions too, but they stay here with the
   recogniser, as in `LocalisedStellar.Recognition`.
-- Docstrings: that of `recogniseAt` states its contract, the support bound, as that of `recognise`
-  does.
+- Docstrings: that of `recogniseAt` states its contract, an apart placement and the support
+  bound, neither of which it checks.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -251,8 +256,8 @@ def linkAtPlaced (Θ : Placement) (Φ : RawConstellation signature) (k : Nat) :
 
 /-- **The recogniser at an apart placement `Θ`**, for a constellation with support below `N`: every
 star below `N`, its plain rays erased, reads at `Θ` as a polarised link star, and the links, at the
-root leaves, are a correct linking of the formulas of `Θ`. As `recognise`, it does not check the
-bound, which its theorems take as a hypothesis. -/
+root leaves, are a correct linking of the formulas of `Θ`. It checks neither that `Θ` is apart nor,
+as `recognise`, the bound: its theorems take both as hypotheses. -/
 def recogniseAt (Θ : Placement) (N : Nat) (Φ : RawConstellation signature) : Bool :=
   (occupied N Φ).all (fun k => (linkAtPlaced Θ Φ k).isSome) &&
     checkLinking (Θ.map Prod.fst) ((occupied N Φ).filterMap (linkAtPlaced Θ Φ))
