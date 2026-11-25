@@ -49,6 +49,7 @@ import Probe.PolycategoryAtomicMerge
 import Probe.PolycategoryStaticFusionDefs
 import Probe.PolycategoryCutReductionDefs
 import Probe.PolycategoryCutReduction
+import Probe.PolycategoryStaticFusion
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -89,7 +90,8 @@ run_cmd do
     `Probe.PolycategoryProofIdentity, `Probe.PolycategoryCorrespondence,
     `Probe.PolycategoryStaticNet, `Probe.PolycategoryStaticCorrectness,
     `Probe.PolycategoryAtomicMerge, `Probe.PolycategoryStaticFusionDefs,
-    `Probe.PolycategoryCutReductionDefs, `Probe.PolycategoryCutReduction]
+    `Probe.PolycategoryCutReductionDefs, `Probe.PolycategoryCutReduction,
+    `Probe.PolycategoryStaticFusion]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -739,3 +741,15 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cutNormalisesBelow
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.cutAt_normalises
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.exists_cutFree_steps
+-- Static composition (P1): the laws of static fusion, and the cut's wires
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fusionLaws
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.IsFusion.unique
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.IsFusion.exists_fusion
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.IsFusion.append
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.IsFusion.units
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.isFusion_fuseBlocks
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.isFusion_fuseCut
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cutWires_tensor
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cutWires_par
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cutWires_dual
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.endsNodup_cutWires
