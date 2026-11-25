@@ -208,3 +208,4 @@ import TranscendentalSyntax.CellDerivationMoves
 import TranscendentalSyntax.CoxeterPresentation
 import TranscendentalSyntax.CellDerivationCommutation
 import TranscendentalSyntax.CellNetSides
+import TranscendentalSyntax.CellDerivationExchange
