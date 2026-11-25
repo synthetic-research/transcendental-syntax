@@ -140,7 +140,18 @@ removed or reordered. -/
 def PCell.name (c : PCell S) : Addr := c.addrs.headD (0, [])
 
 /-- **A cell structure on `Θ`**: placed cells whose leaves are exactly those of `Θ`, each once,
-with the same literals. -/
+with the same literals.
+
+`CNet` does not ask `Θ` to be apart. Cells and components are named by addresses (`PCell.name`,
+`Plc.compOf` by first match, `incidence`). So `Correct` and `Connected` express Danos–Regnier
+correctness, and connectedness, only on apart placements: on a placement where one address
+occurs twice, two leaves are identified. An example [hand]:
+- `Θ = [(A ⊗ B, w), (A, w·l), (C, z)]`, with roots `w` and `z` and literals `A`, `B`, `C`;
+- cells at `[w·l]`, `[w·r]` and `[z, w·l]`, concluding `[A]`, `[B]` and `[C, A]`.
+
+The cells cover `Θ`. Both leaves at `w·l` are assigned to `w`'s component, and every
+switching's incidence multigraph is a tree. The theorems about nets (`desequentialises`, and
+`sequentialises` in `CellSequentialisation`) assume `Plc.Apart`. -/
 structure CNet (S : CellSig) (Θ : Plc) where
   /-- The placed cells. -/
   cells : List (PCell S)
@@ -192,7 +203,8 @@ def comps (σ : Switching) : Formula → Addr → Addr → List (Addr × Addr)
       | .l => comps σ a (w.child .l) top ++ comps σ b (w.child .r) (w.child .r)
       | .r => comps σ a (w.child .l) (w.child .l) ++ comps σ b (w.child .r) top
 
-/-- **The component of the leaf at `a`**, named by the address of its root. -/
+/-- **The component of the leaf at `a`**, named by the address of its root. It is found by first
+match, so it is the leaf's component when `a` occurs once in `Θ`, as on apart placements. -/
 def Plc.compOf (Θ : Plc) (σ : Switching) (a : Addr) : Addr :=
   ((Θ.flatMap fun c => comps σ c.1 c.2 c.2).lookup a).getD a
 
@@ -204,10 +216,11 @@ def incidence (Θ : Plc) (cells : List (PCell S)) (σ : Switching) :
   cells.flatMap fun c => c.addrs.map fun a => ⟨.inl c.name, .inr (Θ.compOf σ a), 0, 0, nofun⟩
 
 /-- **Correct**: Danos–Regnier acyclicity, for cells of any arity. No switching's incidence
-multigraph has a cycle. -/
+multigraph has a cycle. This is the correctness criterion on apart placements only (see `CNet`). -/
 def Correct (Θ : Plc) (cells : List (PCell S)) : Prop := ∀ σ, (incidence Θ cells σ).Acyclic
 
-/-- **Connected**: every switching's incidence multigraph is connected. -/
+/-- **Connected**: every switching's incidence multigraph is connected. As with `Correct`, this has
+its intended meaning on apart placements only (see `CNet`). -/
 def Connected (Θ : Plc) (cells : List (PCell S)) : Prop := ∀ σ, (incidence Θ cells σ).Connected
 
 /-- **The cells cover `Θ`**: the conditions of `CNet`, as a proposition. -/
