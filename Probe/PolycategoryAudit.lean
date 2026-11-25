@@ -22,6 +22,7 @@ import Probe.PolycategoryCutClosure
 import Probe.PolycategoryGraded
 import Probe.PolycategoryGradedStar
 import Probe.PolycategoryVarMembers
+import Probe.PolycategoryProfiles
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -50,7 +51,7 @@ run_cmd do
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
-    `Probe.PolycategoryVarMembers]
+    `Probe.PolycategoryVarMembers, `Probe.PolycategoryProfiles]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -442,3 +443,8 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms oddStar_signTestedAt
 #print axioms exists_hom_degree
 #print axioms hom_degree_iff
+-- Track D: the excess profile
+#print axioms TranscendentalSyntax.MLL.ProbeProfiles.defect_eq_excess_sum
+#print axioms TranscendentalSyntax.MLL.ProbeProfiles.excessCount_sameErased
+#print axioms TranscendentalSyntax.MLL.ProbeProfiles.excessCount_moves
+#print axioms TranscendentalSyntax.MLL.ProbeProfiles.excess_sum_cut
