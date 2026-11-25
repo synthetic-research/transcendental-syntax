@@ -24,6 +24,7 @@ import Probe.PolycategoryGradedStar
 import Probe.PolycategoryVarMembers
 import Probe.ConflictPreservation
 import Probe.PolycategoryGenAxioms
+import Probe.PolycategoryGenProvability
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -52,7 +53,8 @@ run_cmd do
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
     `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
     `Probe.PolycategoryCutClosure, `Probe.PolycategoryGraded, `Probe.PolycategoryGradedStar,
-    `Probe.PolycategoryVarMembers, `Probe.ConflictPreservation, `Probe.PolycategoryGenAxioms]
+    `Probe.PolycategoryVarMembers, `Probe.ConflictPreservation, `Probe.PolycategoryGenAxioms,
+    `Probe.PolycategoryGenProvability]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -465,3 +467,14 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms tensorArrow_signTestedOver
 #print axioms GDeriv.interp
 #print axioms GDeriv.sound
+-- P9 (d′), step 10: G and MLL + MIX + atomic weakening prove the same, with cut and without
+#print axioms GDeriv.toM_free
+#print axioms GDeriv.carry
+#print axioms GDeriv.carryCF
+#print axioms gAxiom_fuse
+#print axioms MDeriv.toG
+#print axioms MDeriv.toGCF
+#print axioms gProv_iff
+#print axioms gProv_iff_mixFree
+#print axioms gProvCF_iff
+#print axioms gProvCF_iff_mixFree
