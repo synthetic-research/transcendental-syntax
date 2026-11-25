@@ -43,6 +43,8 @@ import Probe.PolycategoryCellNet
 import Probe.PolycategorySequentialisation
 import Probe.PolycategoryProofIdentity
 import Probe.PolycategoryCorrespondence
+import Probe.PolycategoryStaticNet
+import Probe.PolycategoryStaticCorrectness
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -80,7 +82,8 @@ run_cmd do
     `Probe.PolycategoryEmergence, `Probe.PolycategorySwitching,
     `Probe.PolycategorySwitchingPartition, `Probe.PolycategoryCells,
     `Probe.PolycategoryCellNet, `Probe.PolycategorySequentialisation,
-    `Probe.PolycategoryProofIdentity, `Probe.PolycategoryCorrespondence]
+    `Probe.PolycategoryProofIdentity, `Probe.PolycategoryCorrespondence,
+    `Probe.PolycategoryStaticNet, `Probe.PolycategoryStaticCorrectness]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -676,3 +679,38 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivHomIso
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivHomIso_mk
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivArrows_rightStarUnits
+-- Static correctness (package B): presentation invariance and GShape (B4)
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.presentationEquiv_refMap
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.starPartition_presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.VarSide.of_presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.VarClasses.of_presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.PolarConflict.of_presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.erasePlain_eq_of_presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.gnetConditions_presentationEquivalent_iff
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.ofPresentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.gnet_iff
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.condSw_of_condE
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GShape.of_presentationEquiv
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.CondE.of_presentationEquiv
+-- Static correctness (package B): the cell net of a G-shaped constellation (B2)
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GShape.toCNet
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GShape.toCNet_stars
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GShape.starPartition_iff
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GShape.incidence_isTree
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GShape.toCNet_correct
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GShape.exists_gderiv_net
+-- Static correctness (package B): static (iii) and the criterion (B1, B3)
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.cellNet_gShape
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.starPartition_cellNet
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.net_gShape
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.dualWitFamily_eq
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.gnetOfTree
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.net_condE_of
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.gnetStatic_of
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.gnet_eq_gnetStatic
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.condE_of_condSw
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.condSw_iff_condE
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.condE_iff_correct
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.condE_iff_derivable
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.NetsCondE.exists_gnet_of_presentationEquivalent
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.net_correspondence_static

@@ -347,7 +347,10 @@ theorem GDeriv.interp_eq_net {Γ : List Formula} (d : GDeriv Γ) (hd : d.CutFree
   exact ⟨(signTestedOver_closed hMGU).congr hps h,
     ((signTestedOver_closed hMGU).laws.cls_eq _ _ hps.symm).trans e⟩
 
-/-- **The net is the stars of a G-net**: sign-tested, so a G-net by the characterisation. -/
+/-- **The net is the stars of a G-net**: sign-tested, so a G-net by the characterisation. Its sign
+test comes from the interpretation, which takes `hMGU`. Given Theorem W, the static G-net
+`GDeriv.gnetStatic_of` is the same G-net (`GDeriv.gnet_eq_gnetStatic`,
+`Probe/PolycategoryStaticCorrectness.lean`), with no `hMGU`. -/
 noncomputable def GDeriv.gnet {Γ : List Formula} (d : GDeriv Γ) (hd : d.CutFree) :
     GNet (rootPlacement Γ 0) :=
   GNet.ofSignTested (rootPlacement_apart Γ 0) (d.interp_eq_net hMGU hd).1.2

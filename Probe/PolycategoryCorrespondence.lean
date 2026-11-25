@@ -26,12 +26,14 @@ The milestone after A2's kernel (`lit/proof-identity-design.md` §6). Every resu
 - (ii) Every correct G-net is presented by the net of a cut-free derivation
   (`GNet.exists_gderiv_net`).
 
-So the G-nets up to presentation inject into `DerivE Γ`; this is not a bijection. The missing leg
-(iii) says that the net of every cut-free derivation presents a G-net. In Lean it holds only
-through `GDeriv.gnet`, whose sign test comes from the interpretation, which executes;
-`GDeriv.net_correspondence` states (i)–(iii) with `hMGU`. A static (iii) would need condition (e) of
-`VarSide` from layer 2's desequentialisation: the converses of `GNet.tree_of_switching` and of
-`Tree.isTree_kernelGraph` (`IsTree` → `Tree`), which review 9 recorded as not formalised.
+So the G-nets up to presentation inject into `DerivE Γ`. The third leg (iii) says that the net of
+every cut-free derivation presents a G-net. Here it holds through `GDeriv.gnet`, whose sign test
+comes from the interpretation, which executes; `GDeriv.net_correspondence` states (i)–(iii) with
+`hMGU`. A static (iii) needs neither converse, of `GNet.tree_of_switching` or of
+`Tree.isTree_kernelGraph`: condition (e) of a derivation's net follows from Theorem W, A0's
+`CellNets.WitnessOrthogonal` (`lit/static-correctness-design.md` §1.2), and
+`Probe/PolycategoryStaticCorrectness.lean` states (i)–(iii) from it with no `hMGU`
+(`GDeriv.net_correspondence_static`), taking Theorem W as a hypothesis until package A proves it.
 
 **Composition, three ways, and how they agree.** Two of the descriptions are constructions in
 their own right; two are characterisations.
@@ -238,9 +240,10 @@ section Static
 /-- **The static correspondence, without `hMGU`: injective, and onto the correct G-nets' classes
 from the G-net side.** (i) `[d] ↦ [d.net]` is well defined and injective up to presentation (A2's
 kernel, `GDeriv.net_presentationEquivalent_iff`). (ii) Every correct G-net is presented by the net
-of a cut-free derivation (`GNet.exists_gderiv_net`). It is not a bijection: that the net of every
-cut-free derivation presents a G-net is (iii) of `GDeriv.net_correspondence`, which takes
-`hMGU`. -/
+of a cut-free derivation (`GNet.exists_gderiv_net`). (iii), that the net of every cut-free
+derivation presents a G-net, is in `GDeriv.net_correspondence`, with `hMGU`, and in
+`GDeriv.net_correspondence_static` (`Probe/PolycategoryStaticCorrectness.lean`), from Theorem W
+with no `hMGU`. -/
 theorem GDeriv.net_staticCorrespondence (Γ : List Formula) :
     (∀ (d d' : GDeriv Γ) (hd : d.CutFree) (hd' : d'.CutFree),
         d.net.PresentationEquivalent d'.net ↔ GDeriv.Equiv d d' hd hd') ∧
