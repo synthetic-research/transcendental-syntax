@@ -111,6 +111,7 @@ import Experiments.LocalisedStellar.SignTestedCut
 import Experiments.LocalisedStellar.DefectGrading
 import Experiments.LocalisedStellar.GradedStarPolycategory
 import Experiments.LocalisedStellar.VariableMembers
+import Experiments.LocalisedStellar.ErasedArrowClasses
 import Experiments.LocalisedStellar.Recognition
 import Experiments.LocalisedStellar.RecognitionAt
 import Experiments.LocalisedStellar.Examples

@@ -40,9 +40,10 @@ no equivalence. The class is closed under `~ps` and under `~E`, which is coarser
 **The grading** (`degree Θ`, the defect `δ(Θ) = n − 2(k⊗ + 1)` of the placement; for Shulman's
 `Hom hMGU K Γ` it is `listDefect Γ`, `degree_rootPlacement`). The degree is the sequent's, not the
 arrow's: every arrow over `Θ` has degree `δ(Θ)`.
-- Composition adds the degrees (`degree_comp`, `listDefect_homComp`); exchange and renaming keep
-  them (`degree_perm`, `listDefect_perm`, `degree_moves`); and the identities have degree `0`
-  (`degree_ident`, `listDefect_ident`). These hold for all placements and lists.
+- Composition adds the degrees (`degree_comp`, `listDefect_homComp`); exchange, renaming and the
+  action of an isomorphism of lists keep them (`degree_perm`, `listDefect_perm`, `degree_moves`,
+  `listDefect_listIso`); and the identities have degree `0` (`degree_ident`, `listDefect_ident`).
+  These hold for all placements and lists.
 - A sign-tested arrow has degree at least `0`, over every placement
   (`IsSignTestedArrow.degree_nonneg`, `listDefect_nonneg_of_hom`). Over the empty placement nothing
   is sign-tested (`not_signTested_nil`), so Shulman's `(0, 0)`-ary hom-set, of degree `−2`, is empty
@@ -54,7 +55,7 @@ arrow's: every arrow over `Θ` has degree `δ(Θ)`.
   the model's reference notion. The statement is about arrows, one at a time (`DefinableUpToErased`,
   the predicate `D^E`); it is not an isomorphism from the strict definable arrows onto the
   degree-`0` `~ps`-classes, which the padded vehicle rules out. The quotient by `~E`, where degree
-  `0` is the definable arrows, is layer 15d's.
+  `0` is the definable arrows, is in `LocalisedStellar.ErasedArrowClasses`.
 - **Every even degree has a sign-tested arrow** (`exists_signTestedHom_even`): `0` the identities,
   and `2(k + 1)` the fused star and its composites with fused stars, each adding `2`
   (`exists_signTestedHom_even_succ`). The odd degrees are in `LocalisedStellar.VariableMembers`,
@@ -89,7 +90,9 @@ at `research/c3-v0-multiplicative` 97f7640), unchanged but for these:
 - `etaWires_roots_definable`, of the probe `Probe/PolycategoryStar.lean`, which package 2 did not
   port, is here.
 
-Not ported: `listDefect_listIso`, which no promoted result uses.
+`listDefect_listIso` is here since layer 15d, whose degree-`0` part uses it
+(`LocalisedStellar.ErasedArrowClasses`), with the core's `List.zipIdx_map_fst` for the probe's
+`map_fst_zipIdx`.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -373,6 +376,13 @@ theorem listDefect_homComp (A : Formula) (Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula
   have e₃ := leafCount_dual A
   simp [listDefect]
   omega
+
+/-- **The action of an isomorphism of lists keeps it.** -/
+theorem listDefect_listIso {Γ Γ' : List Formula} (σ : ListIso Γ Γ') :
+    listDefect Γ = listDefect Γ' := by
+  have p := σ.perm.map Prod.fst
+  rw [σ.fst, List.zipIdx_map_fst] at p
+  exact listDefect_perm p
 
 /-- **An element of a hom-set of the sign-tested arrows makes its degree at least `0`.** -/
 theorem listDefect_nonneg_of_hom {Γ : List Formula}

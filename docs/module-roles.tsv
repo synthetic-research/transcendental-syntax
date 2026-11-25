@@ -498,6 +498,7 @@ Experiments.LocalisedStellar.SignTestedCut	X
 Experiments.LocalisedStellar.DefectGrading	X
 Experiments.LocalisedStellar.GradedStarPolycategory	X
 Experiments.LocalisedStellar.VariableMembers	X
+Experiments.LocalisedStellar.ErasedArrowClasses	X
 Experiments.LocalisedStellar.Recognition	X
 Experiments.LocalisedStellar.RecognitionAt	X
 Experiments.LocalisedStellar.Examples	X
