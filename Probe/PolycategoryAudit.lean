@@ -18,6 +18,7 @@ import Probe.PolycategoryTensorTests
 import Probe.PolycategorySignTest
 import Probe.PolycategoryAdmissibleTests
 import Probe.PolycategoryCoverageTests
+import Probe.PolycategoryCutClosure
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -44,7 +45,8 @@ run_cmd do
     `Probe.PolycategoryErasedCut, `Probe.PolycategoryUnsharedVehicle,
     `Probe.PolycategoryAtomicTests, `Probe.PolycategoryColourTests,
     `Probe.PolycategoryTensorTests, `Probe.PolycategorySignTest,
-    `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests]
+    `Probe.PolycategoryAdmissibleTests, `Probe.PolycategoryCoverageTests,
+    `Probe.PolycategoryCutClosure]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -365,3 +367,12 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms orthogonal_coverMiss
 #print axioms not_exists_tests
 #print axioms admissible_biorthogonal_ne
+-- P9 (d′), step 4: closure under cut
+#print axioms count_cut
+#print axioms wiredCut_signTest_of_definable
+#print axioms exists_ofPairs
+#print axioms finiteClasses_of_execution
+#print axioms wireShaped_wiredCut
+#print axioms wiredCut_stars
+#print axioms erasePlain_wires_of_signTest
+#print axioms wiredCut_signTest
