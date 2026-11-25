@@ -93,7 +93,8 @@ are not definable, `LocalisedStellar.FusedWires` a third, `LocalisedStellar.Memb
 of the stars of a member, `LocalisedStellar.VariablePairing` the definable arrows by that count,
 `LocalisedStellar.ColourTests` the tests with coloured leaves, `LocalisedStellar.SignTest` one test
 for definability up to erasure, `LocalisedStellar.DefinabilityBehaviour` its members and their
-biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that no tests cut out, and
+biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that no tests cut out,
+`LocalisedStellar.Recognition` a recogniser of definability up to erasure, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -205,8 +206,9 @@ count of the stars of a member and the definable arrows by that count, which are
 `LocalisedStellar.FusedWires`, `LocalisedStellar.MemberCount` and
 `LocalisedStellar.VariablePairing`; the colour tests, the sign test and the two behaviour results,
 which are in `LocalisedStellar.ColourTests`, `LocalisedStellar.SignTest`,
-`LocalisedStellar.DefinabilityBehaviour` and `LocalisedStellar.AdmissibilityTests`; completeness on
-balanced sequents and the unbalanced
+`LocalisedStellar.DefinabilityBehaviour` and `LocalisedStellar.AdmissibilityTests`; the recogniser
+of definability up to erasure, which is in `LocalisedStellar.Recognition`; completeness on balanced
+sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
 associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof

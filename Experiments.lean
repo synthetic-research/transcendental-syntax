@@ -107,6 +107,7 @@ import Experiments.LocalisedStellar.ColourTests
 import Experiments.LocalisedStellar.SignTest
 import Experiments.LocalisedStellar.DefinabilityBehaviour
 import Experiments.LocalisedStellar.AdmissibilityTests
+import Experiments.LocalisedStellar.Recognition
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
