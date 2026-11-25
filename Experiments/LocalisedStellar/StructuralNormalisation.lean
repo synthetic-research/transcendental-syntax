@@ -44,18 +44,24 @@ The argument is that case's (`Attached`), made partial (`Covering`):
   `canonicalIdentity_equivalent_wiring`), and the relocation back undoes the move to the far end.
 
 **Corollaries.**
-- The kernel of `N` is the equality of structural forms (`norm_same_iff_structural`).
+- Up to `PlainSiteEquivalent`, the kernel of `N` is that of the structural form
+  (`norm_same_iff_structural`): `N f` and `N g` are `PlainSiteEquivalent` exactly when the
+  structural forms of `f` and `g` are. Both sides are compared up to `PlainSiteEquivalent`, not as
+  presentations.
 - The stars of `N` at an entry are those of `Φ` and one per missing leaf there
   (`occurrence_normAt`). Those of `N Φ` are those of `Φ` and one per missing leaf of each entry
   (`occurrence_norm`): `N` adds exactly `d` stars, `d` the number of missing designated leaves. The
   structural form at one entry keeps the coverage of the others (`covered_structAt`).
 
-The equality is a presentation throughout, stronger than `PlainSiteEquivalent`: the residuals that
+The theorem's equality is a presentation, stronger than `PlainSiteEquivalent`: the residuals that
 `N` leaves are the colour-erased rays at the entry's own sites, which is what `structAt` writes.
+The kernel corollary is weaker: it compares both sides up to `PlainSiteEquivalent` only.
 
 `hMGU` is an argument wherever `N` or a cut executes: the five theorems above and their lemmas on
 the contraction. The structural form itself (`structAt`, `structList`) and the count of missing
-leaves (`MissingLeaf`, `MissingList`) take none.
+leaves (`MissingLeaf`, `MissingList`) take none. They are noncomputable (classical predicates on
+coverage and colours): they describe `N` without execution, but they are not an executable
+normaliser or a decision procedure for its kernel, and their comparison with `N` takes `hMGU`.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
 `LocalisedStellar.ArrowNormalisation` and `LocalisedStellar.PlainRayErasure`, through their
@@ -1248,7 +1254,8 @@ theorem norm_structural (hf : IsArrow Θ f) :
     (norm hMGU Θ f).PresentationEquivalent (structList Θ f) :=
   normList_structural hMGU Θ (indexLt_append_nil (indexLt_freshIndex Θ)) (isArrow_append_nil hf)
 
-/-- **The kernel of `N` is the equality of structural forms.** -/
+/-- **The kernel of `N`, up to `PlainSiteEquivalent`, is that of the structural form**: `N f` and
+`N g` are `PlainSiteEquivalent` exactly when the structural forms of `f` and `g` are. -/
 theorem norm_same_iff_structural (hf : IsArrow Θ f) (hg : IsArrow Θ g) :
     PlainSiteEquivalent (norm hMGU Θ f) (norm hMGU Θ g) ↔
       PlainSiteEquivalent (structList Θ f) (structList Θ g) := by
