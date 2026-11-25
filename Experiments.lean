@@ -114,6 +114,9 @@ import Experiments.LocalisedStellar.VariableMembers
 import Experiments.LocalisedStellar.ErasedArrowClasses
 import Experiments.LocalisedStellar.Recognition
 import Experiments.LocalisedStellar.RecognitionAt
+import Experiments.LocalisedStellar.NormalisationKernel
+import Experiments.LocalisedStellar.KernelRepresentability
+import Experiments.LocalisedStellar.KernelStarPolycategory
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples

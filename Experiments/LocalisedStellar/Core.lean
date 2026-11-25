@@ -100,7 +100,10 @@ biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that n
 `LocalisedStellar.VariableMembers` the sign-tested members by their variables,
 `LocalisedStellar.ErasedArrowClasses` the sign-tested arrows up to `~E` and degree `0`,
 `LocalisedStellar.Recognition` a recogniser of definability up to erasure,
-`LocalisedStellar.RecognitionAt` the recogniser at every apart placement, and
+`LocalisedStellar.RecognitionAt` the recogniser at every apart placement,
+`LocalisedStellar.NormalisationKernel` the kernel of the normalisation,
+`LocalisedStellar.KernelRepresentability` the tensor and the cotensor up to that kernel,
+`LocalisedStellar.KernelStarPolycategory` all arrows up to it as a `∗`-polycategory, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -219,7 +222,10 @@ members, which are in `LocalisedStellar.SignTestedCut`, `LocalisedStellar.Defect
 arrows up to `~E`, degree `0` and the correct linkings, which are in
 `LocalisedStellar.ErasedArrowClasses`; the recogniser of definability up to erasure, at the root
 placement and at every apart placement, which are in `LocalisedStellar.Recognition` and
-`LocalisedStellar.RecognitionAt`; completeness on balanced sequents and the unbalanced
+`LocalisedStellar.RecognitionAt`; the kernel of the normalisation, representability up to it and
+all arrows up to it as a `∗`-polycategory, which are in `LocalisedStellar.NormalisationKernel`,
+`LocalisedStellar.KernelRepresentability` and `LocalisedStellar.KernelStarPolycategory`;
+completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
 associativity on arbitrary behaviours, which are in `LocalisedStellar.Associativity`, and its proof
