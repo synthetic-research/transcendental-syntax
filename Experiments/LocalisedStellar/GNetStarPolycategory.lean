@@ -17,9 +17,12 @@ equal when their stars are `~E` (`gnetSetoid`); on G-nets that is `~ps`
   have, so it is not applied verbatim;
 - the identities `netIdentE`: `GNet.ident`, the G-net of the canonical identity.
 
-The action and the composition execute: they read back the stars of a sign-tested arrow, and the
-composition is a wired cut. They are the operations of the sign-tested arrows up to `~E`
-(`LocalisedStellar.ErasedArrowClasses`), carried to G-nets.
+Only the composition executes: it is a wired cut. The action performs no cut: it names and
+relocates the stars, and reads them back as a G-net through the erasure of plain rays
+(`GNet.ofSignTested`). It takes `hMGU` only through the closed-class interface: the membership it
+uses, `ClosedClass.act_mem`, is that of the closed class `isSignTestedArrow_closed hMGU`. Both are
+the operations of the sign-tested arrows up to `~E` (`LocalisedStellar.ErasedArrowClasses`),
+carried to G-nets.
 
 **Stellar interpretation: the representation theorem, as an isomorphism** (`gnetIso`, a
 `StarIsoUnits`): `N ↦ cls N.stars` into `HomE hMGU` (`netToHom`), with inverse `GNet.ofSignTested`
@@ -29,8 +32,9 @@ So the G-nets up to `~E` satisfy Shulman's Definition 7.2 for `X = {0} × N`, as
 `LocalisedStellar.StarPolycategoryLaws`, with units (`gnetArrows_rightStarUnits`, transferred along
 the inverse from `erasedArrows_rightStarUnits`).
 
-`hMGU` is an argument wherever a composite or a class of arrows is: the action, the composition,
-the maps to and from `HomE`, the isomorphism and the laws. It is the first explicit argument.
+`hMGU` is an argument wherever a composite or the closed class of sign-tested arrows is: the
+composition, the action (through `ClosedClass.act_mem` only), the maps to and from `HomE`, the
+isomorphism and the laws. It is the first explicit argument.
 
 In the localised stellar model ((V0) in #58, C3). Like the rest of the model, this is an
 experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the
