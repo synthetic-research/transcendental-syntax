@@ -133,6 +133,7 @@ import Experiments.LocalisedStellar.GNetCells
 import Experiments.LocalisedStellar.SwitchingWitnesses
 import Experiments.LocalisedStellar.SwitchingComponents
 import Experiments.LocalisedStellar.GSequentialisation
+import Experiments.LocalisedStellar.GProofIdentity
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
