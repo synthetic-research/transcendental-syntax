@@ -131,8 +131,9 @@ layer 2's components,
 `LocalisedStellar.GProofIdentity` A2's kernel for G, by the generic moves and G's decoration
 moves, `LocalisedStellar.GNetConditions` the conditions of a G-net up to presentation and
 condition (e), `LocalisedStellar.GStaticCorrectness` the static correctness of G-nets,
-`LocalisedStellar.GNetStaticComposition` static composition of G-nets, and
-`LocalisedStellar.CutDerivationExamples`,
+`LocalisedStellar.GNetStaticComposition` static composition of G-nets,
+`LocalisedStellar.GNetCompositionLaws` its laws, the G-nets up to presentation as a
+`∗`-polycategory with units, and `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -279,7 +280,8 @@ moves, which is in `LocalisedStellar.GProofIdentity`; the conditions of a G-net 
 condition (e), and the static correctness of G-nets, with Theorem W, which are in
 `LocalisedStellar.GNetConditions` and `LocalisedStellar.GStaticCorrectness`; static composition of
 G-nets, with the closure of fusion and relocation and the operations on `NetP`, which are in
-`LocalisedStellar.GNetStaticComposition`;
+`LocalisedStellar.GNetStaticComposition`; the laws of static composition, `NetP` as a
+`∗`-polycategory with units, which are in `LocalisedStellar.GNetCompositionLaws`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
