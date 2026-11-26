@@ -215,3 +215,4 @@ import TranscendentalSyntax.CoxeterPresentation
 import TranscendentalSyntax.CellDerivationMoves
 import TranscendentalSyntax.CellDerivationExchange
 import TranscendentalSyntax.CellDerivationCommutation
+import TranscendentalSyntax.CellProofIdentity
