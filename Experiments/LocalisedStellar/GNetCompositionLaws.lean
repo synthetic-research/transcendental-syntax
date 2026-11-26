@@ -66,6 +66,10 @@ at a415129, unchanged but for these:
     `LocalisedStellar.GStaticNetsWithCuts`' names;
   - `cutLeft_bound` and `cutRight_bound` are `cutLeftAddr_bound` and `cutRightAddr_bound`, after
     `cutLeftAddr` and `cutRightAddr` (below);
+  - `isFusion_fuseCut` and `mem_rootPlacement` are `isFusion_fuseCut_fresh` and
+    `mem_rootPlacement_of_mem`: with the namespace opened, the probe's names would collide with
+    `LocalisedStellar.StaticFusion`'s `isFusion_fuseCut`, another statement, and the library's
+    `mem_rootPlacement`, a variant;
   - `WireLink` is `BlockWireLink`, and `main`'s names of the lemmas used;
 - the laws are discharged: the 28 theorems that took `hF : FusionLaws` take nothing, and their
   proofs use `fusionLaws`;
@@ -332,14 +336,14 @@ theorem literalAt_route : ∀ {C : Formula} {w : SequentVertex} {ℓ : StableSit
       · obtain ⟨π, hπ, e⟩ := literalAt_route h
         exact ⟨.right :: π, mem_leafRoutes_par.2 (.inr ⟨π, hπ, rfl⟩), by rw [e]; simp [child]⟩
 
-theorem mem_rootPlacement : ∀ {Γ : List Formula} {k : Nat} {C : Formula} {w : SequentVertex},
+theorem mem_rootPlacement_of_mem : ∀ {Γ : List Formula} {k : Nat} {C : Formula} {w : SequentVertex},
     (C, w) ∈ rootPlacement Γ k → ∃ j, Γ[j]? = some C ∧ w = (k + j, [])
   | [], _, _, _, h => by cases h
   | A :: Γ, k, C, w, h => by
       rcases List.mem_cons.1 h with h | h
       · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
         exact ⟨0, rfl, by simp⟩
-      · obtain ⟨j, hj, rfl⟩ := mem_rootPlacement h
+      · obtain ⟨j, hj, rfl⟩ := mem_rootPlacement_of_mem h
         exact ⟨j + 1, hj, by simp; omega⟩
 
 /-- **The blocks of the cells of a G-net hold leaves of the roots.** -/
@@ -353,7 +357,7 @@ theorem holdsLeaves_cells {Γ : List Formula} (N : GNet (rootPlacement Γ 0)) :
   obtain ⟨⟨C, w⟩, hCw, v, hlit⟩ := placedLiteral_of_covers hcov hc hx
   obtain ⟨π, hπ, hv⟩ := literalAt_route hlit
   have ha := eq_address_of_literalAt hlit
-  obtain ⟨j, hj, rfl⟩ := mem_rootPlacement hCw
+  obtain ⟨j, hj, rfl⟩ := mem_rootPlacement_of_mem hCw
   cases ha
   show LeafOf Γ x.2.toVertex
   rw [hv]
@@ -425,7 +429,7 @@ theorem fuseCut_inputs {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula} {F
 
 /-- **The static composite, with its interface sent to the roots `X₀`, `X₁` and its other roots
 moved by `ρ`** (F3, through `fresh`): the inputs, moved, fuse into the composite moved by `ρ`. -/
-theorem isFusion_fuseCut {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula} {F G : List Block}
+theorem isFusion_fuseCut_fresh {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula} {F G : List Block}
     (hFl : HoldsLeaves (Δ₁ ++ A :: Δ₂) F) (hGl : HoldsLeaves (Ψ₁ ++ A.dual :: Ψ₂) G)
     {ρ : SequentVertex → SequentVertex} {X₀ X₁ : Nat}
     (hinj : ∀ u v, u.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ → v.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ → ρ u = ρ v → u = v)
@@ -740,7 +744,8 @@ theorem equivariance_right (σ : ListIso (Δ₁ ++ A :: Δ₂) (Δ₁' ++ A :: �
 
 /-- **Equivariance (2.7), on blocks**: composing the relocated operands is relocating the
 composite by the induced permutation. Both sides fuse the same moved blocks along the same wires:
-the right one by F3 with the permutation (`isFusion_fuseCut`), the left one by the definition. -/
+the right one by F3 with the permutation (`isFusion_fuseCut_fresh`), the left one by the
+definition. -/
 theorem equivariance_blocks (σ : ListIso (Δ₁ ++ A :: Δ₂) (Δ₁' ++ A :: Δ₂'))
     (ρ : ListIso (Ψ₁ ++ A.dual :: Ψ₂) (Ψ₁' ++ A.dual :: Ψ₂'))
     (hσ : σ.pos[Δ₁.length]? = some (A, Δ₁'.length))
@@ -754,7 +759,7 @@ theorem equivariance_blocks (σ : ListIso (Δ₁ ++ A :: Δ₂) (Δ₁' ++ A :: 
   have l₂ := ρ.length_eq
   simp only [List.length_append, List.length_cons] at l₁ l₂
   have hc : cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂' = cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ := by simp only [cutIdx]; omega
-  have hR := isFusion_fuseCut hFl hGl (ρ := permAddr (ListIso.cutSum σ ρ hσ hρ).pos)
+  have hR := isFusion_fuseCut_fresh hFl hGl (ρ := permAddr (ListIso.cutSum σ ρ hσ hρ).pos)
     (X₀ := cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) (X₁ := cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1)
     (fun u v hu hv e => permAddr_listIso_inj _
       (by simp only [cutIdx, List.length_append] at hu ⊢; omega)
@@ -805,12 +810,13 @@ theorem composites_blocks {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
     BlocksPresEquiv (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ G F)
       ((fuseCut A.dual Δ₁ Δ₂ Ψ₁ Ψ₂ F G).map
         (Block.move (permAddr (ListIso.composites Δ₁ Δ₂ Ψ₁ Ψ₂).pos))) := by
-  have hL := isFusion_fuseCut hFl hGl (ρ := fun v => v)
+  have hL := isFusion_fuseCut_fresh hFl hGl (ρ := fun v => v)
     (X₀ := cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 2) (X₁ := cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 3) (fun _ _ _ _ e => e) (by omega)
     (fun u hu => ⟨by omega, by omega⟩)
   rw [map_move_id] at hL
   have hFl' : HoldsLeaves (Δ₁ ++ A.dual.dual :: Δ₂) F := by rw [Formula.dual_dual]; exact hFl
-  have hR := isFusion_fuseCut (A := A.dual) (Ψ₁ := Δ₁) (Ψ₂ := Δ₂) (Δ₁ := Ψ₁) (Δ₂ := Ψ₂) hGl hFl'
+  have hR := isFusion_fuseCut_fresh (A := A.dual) (Ψ₁ := Δ₁) (Ψ₂ := Δ₂) (Δ₁ := Ψ₁) (Δ₂ := Ψ₂)
+    hGl hFl'
     (ρ := permAddr (ListIso.composites Δ₁ Δ₂ Ψ₁ Ψ₂).pos)
     (X₀ := cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 3) (X₁ := cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 2)
     (fun u v hu hv e => permAddr_listIso_inj _
@@ -1376,14 +1382,14 @@ theorem isFusion_nestRight {A B : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ Ψ₁' Ψ₂
   have hIl := (holdsLeaves_fuseCut hJl hKl).congr hlist
   have hTX' : ∀ u, u.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ → (T u).1 ≠ X₀ ∧ (T u).1 ≠ X₁ :=
     fun u hu => ⟨(hTX u hu).1, (hTX u hu).2.1⟩
-  have hOut := isFusion_fuseCut hFl hIl hT hX hTX'
+  have hOut := isFusion_fuseCut_fresh hFl hIl hT hX hTX'
   have hfr := fresh_injBelow hT hX hTX'
   have hc₁ : Δ₁.length + Δ₂.length + (Ψ₁.length + 1 + Ψ₂.length) = cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1 := by
     simp only [cutIdx]; omega
   have hc₂ : Δ₁.length + Δ₂.length + Ψ₁.length ≤ cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ := by simp only [cutIdx]; omega
   have hn : ∀ u : SequentVertex, u.1 < cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂' → u.1 < Ψ₁.length + 1 + Ψ₂.length :=
     fun u hu => by simp only [cutIdx] at hu; omega
-  have hIn := isFusion_fuseCut hJl hKl
+  have hIn := isFusion_fuseCut_fresh hJl hKl
     (ρ := fun v => fresh T (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) X₀ X₁
       (cutRightAddr (Δ₁.length + Δ₂.length) Ψ₁.length (Ψ₁.length + 1 + Ψ₂.length)
         (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v)) (X₀ := Y₀) (X₁ := Y₁)
@@ -1453,13 +1459,13 @@ theorem isFusion_nestLeft {A B : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ Ψ₁' Ψ₂'
   have hIl := (holdsLeaves_fuseCut hJl hKl).congr hlist
   have hTX' : ∀ u, u.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ → (T u).1 ≠ X₀ ∧ (T u).1 ≠ X₁ :=
     fun u hu => ⟨(hTX u hu).1, (hTX u hu).2.1⟩
-  have hOut := isFusion_fuseCut hIl hGl hT hX hTX'
+  have hOut := isFusion_fuseCut_fresh hIl hGl hT hX hTX'
   have hfr := fresh_injBelow hT hX hTX'
   have hc₁ : Δ₁.length + 1 + Δ₂.length ≤ cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1 := by simp only [cutIdx]; omega
   have hk₁ : Δ₁.length ≤ cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ := by simp only [cutIdx]; omega
   have hn : ∀ u : SequentVertex, u.1 < cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂' → u.1 < Δ₁.length + 1 + Δ₂.length :=
     fun u hu => by simp only [cutIdx] at hu; omega
-  have hIn := isFusion_fuseCut hJl hKl
+  have hIn := isFusion_fuseCut_fresh hJl hKl
     (ρ := fun v => fresh T (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) X₀ X₁
       (cutLeftAddr Δ₁.length (Δ₁.length + 1 + Δ₂.length) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v))
     (X₀ := Y₀) (X₁ := Y₁)
