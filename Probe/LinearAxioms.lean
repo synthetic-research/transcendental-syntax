@@ -1,4 +1,4 @@
-import Probe.LinearTests
+import Probe.LinearCut
 
 /-!
 # Research probe (#58, C3): the axioms of the linear sector's headlines
@@ -21,5 +21,14 @@ namespace TranscendentalSyntax.MLL.ProbeLinear
 #print axioms linMember_iff_neg
 #print axioms linMember_eq_neg
 #print axioms linMember_biorthogonal
+
+-- Item 3: closure under the wired cut (M2.8), by the charge count.
+#print axioms wire_signs_opposite
+#print axioms compAll_balanced
+#print axioms compAll_ends_balanced
+#print axioms fusion_count_balanced
+#print axioms no_output_class_of_all_ends
+#print axioms linClasses_blockNet_of_balanced
+#print axioms linMember_wiredCut
 
 end TranscendentalSyntax.MLL.ProbeLinear
