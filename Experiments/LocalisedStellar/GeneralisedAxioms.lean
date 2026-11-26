@@ -1,3 +1,4 @@
+import Experiments.LocalisedStellar.GeneralisedAxiomSyntax
 import Experiments.LocalisedStellar.RawCut
 import Experiments.LocalisedStellar.VariableMembers
 
@@ -6,7 +7,8 @@ import Experiments.LocalisedStellar.VariableMembers
 
 **The calculus G** (`GDeriv`). Sequents are lists of formulas, as in the library's `Derivation`.
 The rules are the library's, with the generalised axiom in place of the axiom, and cut in place of
-MIX.
+MIX. G's syntax is defined in `LocalisedStellar.GeneralisedAxiomSyntax`, which imports neither the
+model nor its execution; the degree equation, MLL in G and the interpretation are here.
 - **Generalised axiom** (`GAxiom`). A list of entries (`GEntry`): a sign `s`, an atom index `i`
   and a variable `z`. Each entry is the literal `Xᵢ` when `s` is `+`, `Xᵢ^⊥` when it is `−`
   (`lit`). The axiom concludes its literals (`GAxiom.sequent`) and carries its variables. Its
@@ -65,7 +67,8 @@ the sign-tested hom-sets; the degree adds up as the defect does (`listDefect_par
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
 `LocalisedStellar.VariableMembers`, `LocalisedStellar.GradedStarPolycategory`,
 `LocalisedStellar.ArrowStarPolycategory`, `LocalisedStellar.ArrowTensor`,
-`LocalisedStellar.DefinableArrows` and `LocalisedStellar.RawCut`, through their theorems.
+`LocalisedStellar.DefinableArrows` and `LocalisedStellar.RawCut`, through their theorems, and that
+of `LocalisedStellar.GeneralisedAxiomSyntax`, through its definitions.
 
 **Changes from the research proofs.** The statements and proofs of the probe
 `Probe/PolycategoryGenAxioms.lean`, of branch `research/c3-v0-multiplicative` at d10a4f5, unchanged
@@ -80,7 +83,11 @@ but for these:
 - the probe's `sum_map_zero` is `main`'s `MLL.sum_map_zero`, with the same statement, and is not
   ported; the proofs use `main`'s `PlacedApart.children` and `exists_movesPlacement_apart` for the
   probe's `placedApart_children` and `exists_moves`;
-- the order: G's syntax first, then the star of a generalised axiom, then the interpretation.
+- the order: G's syntax first, then the star of a generalised axiom, then the interpretation;
+- since promotion package 8's PR 8A, G's syntax is in `LocalisedStellar.GeneralisedAxiomSyntax`,
+  moved unchanged (names, statements, docstrings and proofs): `lit`, `GEntry`, `GAxiom`,
+  `GAxiom.sequent`, `gSequent_length`, `GDeriv`, `GDeriv.degree`, `GDeriv.CutFree`, `binaryAxiom`,
+  `binaryAxiom_gAxiom`, and `exchIso` from the interpretation.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes,
 on the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as
@@ -98,31 +105,9 @@ open SourceStellar
 
 section Axioms
 
-/-- **A literal**: `Xᵢ` for `+`, `Xᵢ^⊥` for `−`. -/
-def lit : Bool → Nat → Formula
-  | true, i => .atom i
-  | false, i => .negAtom i
-
 theorem leafCount_lit (s : Bool) (i : Nat) : leafCount (lit s i) = 1 := by cases s <;> rfl
 
 theorem tensorCount_lit (s : Bool) (i : Nat) : tensorCount (lit s i) = 0 := by cases s <;> rfl
-
-/-- **An entry of a generalised axiom**: the sign of its literal, its atom index, its variable. -/
-abbrev GEntry : Type := Bool × Nat × Nat
-
-/-- **A generalised axiom**: entries whose variables have one atom index each, are positive at most
-once each, and of which one is both positive and negative. -/
-structure GAxiom (e : List GEntry) : Prop where
-  index : ∀ c ∈ e, ∀ c' ∈ e, c.2.2 = c'.2.2 → c.2.1 = c'.2.1
-  positive : e.Pairwise fun c c' => c.2.2 = c'.2.2 → c.1 = true → c'.1 = true → False
-  polar : ∃ i z, (true, i, z) ∈ e ∧ (false, i, z) ∈ e
-
-/-- **The conclusion of a generalised axiom**: the literals of its entries. -/
-def GAxiom.sequent (e : List GEntry) : List Formula := e.map fun c => lit c.1 c.2.1
-
-variable {e : List GEntry}
-
-theorem gSequent_length : (GAxiom.sequent e).length = e.length := List.length_map _
 
 theorem sum_map_one {α : Type} (l : List α) : (l.map fun _ => (1 : Nat)).sum = l.length := by
   induction l with
@@ -146,34 +131,6 @@ end Axioms
 
 section Calculus
 
-/-- **The derivations with generalised axioms**: the library's rules (`Derivation`), with the
-generalised axiom in place of the axiom and cut in place of MIX. -/
-inductive GDeriv : List Formula → Type where
-  | ax (e : List GEntry) : GAxiom e → GDeriv (GAxiom.sequent e)
-  | par {A B : Formula} {Γ : List Formula} : GDeriv (A :: B :: Γ) → GDeriv (.par A B :: Γ)
-  | tensor {A B : Formula} {Γ Δ : List Formula} :
-      GDeriv (A :: Γ) → GDeriv (B :: Δ) → GDeriv (.tensor A B :: (Γ ++ Δ))
-  | exch (Γ : List Formula) {A B : Formula} {Δ : List Formula} :
-      GDeriv (Γ ++ A :: B :: Δ) → GDeriv (Γ ++ B :: A :: Δ)
-  | cut {A : Formula} {Γ Δ : List Formula} :
-      GDeriv (A :: Γ) → GDeriv (A.dual :: Δ) → GDeriv (Γ ++ Δ)
-
-/-- **The degree of a derivation**: the sum of `|axiom| − 2` over its axioms. -/
-def GDeriv.degree : {Γ : List Formula} → GDeriv Γ → Int
-  | _, .ax e _ => (e.length : Int) - 2
-  | _, .par d => d.degree
-  | _, .tensor d d' => d.degree + d'.degree
-  | _, .exch _ d => d.degree
-  | _, .cut d d' => d.degree + d'.degree
-
-/-- **A cut-free derivation.** -/
-def GDeriv.CutFree : {Γ : List Formula} → GDeriv Γ → Prop
-  | _, .ax _ _ => True
-  | _, .par d => d.CutFree
-  | _, .tensor d d' => d.CutFree ∧ d'.CutFree
-  | _, .exch _ d => d.CutFree
-  | _, .cut _ _ => False
-
 /-- **The degree of a derivation is the defect of its conclusion.** -/
 theorem GDeriv.degree_eq : ∀ {Γ : List Formula} (d : GDeriv Γ), d.degree = listDefect Γ
   | _, .ax e _ => (listDefect_gSequent e).symm
@@ -187,17 +144,6 @@ theorem GDeriv.degree_eq : ∀ {Γ : List Formula} (d : GDeriv Γ), d.degree = l
       simp only [List.nil_append, List.append_nil] at h
       rw [h, ← d.degree_eq, ← d'.degree_eq]
       rfl
-
-/-- **The axiom `⊢ Xᵢ, Xᵢ^⊥`**, with one variable. -/
-def binaryAxiom (i : Nat) : List GEntry := [(true, i, 0), (false, i, 0)]
-
-theorem binaryAxiom_gAxiom (i : Nat) : GAxiom (binaryAxiom i) where
-  index := by
-    intro c hc c' hc' _
-    simp only [binaryAxiom, List.mem_cons, List.not_mem_nil, or_false] at hc hc'
-    rcases hc with rfl | rfl <;> rcases hc' with rfl | rfl <;> rfl
-  positive := by simp [binaryAxiom]
-  polar := ⟨i, 0, by simp [binaryAxiom], by simp [binaryAxiom]⟩
 
 /-- **MLL embeds**: a MIX-free derivation of the library, with binary axioms. -/
 def GDeriv.ofDerivation : {Γ : List Formula} → (d : Derivation Γ) → d.MixFree → GDeriv Γ
@@ -478,11 +424,6 @@ noncomputable def cutHom (f : Hom hMGU (isSignTestedArrow_closed hMGU) (A :: Γ)
     Hom hMGU (isSignTestedArrow_closed hMGU) (Γ ++ Δ) :=
   homAct hMGU _ (ListIso.ofEq (by simp))
     (homComp hMGU _ A (Ψ₁ := []) (Ψ₂ := Δ) (Δ₁ := []) (Δ₂ := Γ) g f)
-
-/-- The adjacent exchange. -/
-def exchIso (Γ : List Formula) (A B : Formula) (Δ : List Formula) :
-    ListIso (Γ ++ A :: B :: Δ) (Γ ++ B :: A :: Δ) :=
-  (ListIso.swap Γ [A] [B] Δ).cast (by simp) (by simp)
 
 /-- **The interpretation of a derivation**: a class of sign-tested arrows over the root placement of
 its conclusion, up to `PlainSiteEquivalent`. -/

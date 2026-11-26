@@ -7,6 +7,10 @@ typing of their positions (Def 4.5 and Figure 24), cut elimination
 (Figure 21d), and the Danos–Regnier criterion (Def 4.23 and the criterion
 stated after it).
 
+With the formulas: their size (`Formula.size`, the number of connectives and
+atoms), moved here unchanged from `SequentTests` (#58, C3, promotion package 8,
+PR 8A), so that a module about formulas needs no import of the tests of sequents.
+
 A proof-structure is a finite directed hypergraph on formula *positions*,
 `Fin n`, with axiom, tensor, par and cut links. As in Def 4.1 it is
 unlabelled: "only location matters". Formulas label positions in a separate
@@ -84,6 +88,13 @@ theorem dual_dual (a : Formula) : a.dual.dual = a := by
 def IsAtomic : Formula → Bool
   | .atom _ | .negAtom _ => true
   | _ => false
+
+/-- The number of connectives and atoms of a formula. -/
+def size : Formula → Nat
+  | .atom _ => 1
+  | .negAtom _ => 1
+  | .tensor a b => a.size + b.size + 1
+  | .par a b => a.size + b.size + 1
 
 end Formula
 
