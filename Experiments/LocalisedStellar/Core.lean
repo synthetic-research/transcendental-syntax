@@ -111,6 +111,9 @@ biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that n
 `LocalisedStellar.GeneralisedAxiomSyntax` the syntax of the calculus G of generalised axioms,
 `LocalisedStellar.GeneralisedAxioms` its degree, MLL in it and its stellar interpretation,
 `LocalisedStellar.GeneralisedAxiomProvability` what G proves,
+`LocalisedStellar.GExchangeWords` G's exchanges at any position, their words and the cut-form,
+`LocalisedStellar.GCutReductions` the atomic merge and G's thirteen cut reductions,
+`LocalisedStellar.GCutElimination` weak normalisation of G,
 `LocalisedStellar.GNets` correct G-nets and the representation theorem,
 `LocalisedStellar.GNetStarPolycategory` the G-nets up to `~E` as a `∗`-polycategory,
 `LocalisedStellar.BlockFusion` the fused blocks of the wired cut, `LocalisedStellar.GNetFusion`
@@ -251,7 +254,9 @@ all arrows up to it as a `∗`-polycategory, which are in `LocalisedStellar.Norm
 `LocalisedStellar.KernelRepresentability` and `LocalisedStellar.KernelStarPolycategory`; the
 calculus G of generalised axioms, its syntax, its stellar interpretation and what it proves, which
 are in `LocalisedStellar.GeneralisedAxiomSyntax`, `LocalisedStellar.GeneralisedAxioms` and
-`LocalisedStellar.GeneralisedAxiomProvability`;
+`LocalisedStellar.GeneralisedAxiomProvability`; G's exchange words, its cut reductions and its weak
+normalisation, which are in `LocalisedStellar.GExchangeWords`, `LocalisedStellar.GCutReductions`
+and `LocalisedStellar.GCutElimination`;
 correct G-nets, the representation theorem, the G-nets up to `~E` as a `∗`-polycategory, and the
 fused blocks of the wired cut and of the composite of two G-nets, which are in
 `LocalisedStellar.GNets`, `LocalisedStellar.GNetStarPolycategory`, `LocalisedStellar.BlockFusion`

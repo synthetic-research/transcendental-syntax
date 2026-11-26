@@ -124,6 +124,9 @@ import Experiments.LocalisedStellar.KernelStarPolycategory
 import Experiments.LocalisedStellar.GeneralisedAxiomSyntax
 import Experiments.LocalisedStellar.GeneralisedAxioms
 import Experiments.LocalisedStellar.GeneralisedAxiomProvability
+import Experiments.LocalisedStellar.GExchangeWords
+import Experiments.LocalisedStellar.GCutReductions
+import Experiments.LocalisedStellar.GCutElimination
 import Experiments.LocalisedStellar.BlockFusion
 import Experiments.LocalisedStellar.GNets
 import Experiments.LocalisedStellar.GNetStarPolycategory
