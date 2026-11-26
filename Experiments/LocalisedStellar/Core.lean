@@ -118,12 +118,14 @@ biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that n
 `LocalisedStellar.GNetStarPolycategory` the G-nets up to `~E` as a `∗`-polycategory,
 `LocalisedStellar.BlockFusion` the fused blocks of the wired cut, `LocalisedStellar.GNetFusion`
 those of the composite of two G-nets, `LocalisedStellar.GDerivationBlocks` the net of a
-G-derivation, `LocalisedStellar.AxiomStars` the stars of a G-derivation's axioms and the
-interpretation, `LocalisedStellar.DerivationNets` the stars presenting the net and the
-interpretation as the net, `LocalisedStellar.GCellDerivations` G's cells and
-G-derivations as cell derivations, `LocalisedStellar.GNetCells` G-shaped constellations and their
-cell nets, `LocalisedStellar.SwitchingWitnesses` condition (e) against the switchings of a
-placement, `LocalisedStellar.SwitchingComponents` switching partitions as layer 2's components,
+G-derivation, `LocalisedStellar.StaticFusion` static fusion of blocks,
+`LocalisedStellar.StaticFusionLaws` its laws, `LocalisedStellar.AxiomStars` the stars of a
+G-derivation's axioms and the interpretation, `LocalisedStellar.DerivationNets` the stars
+presenting the net and the interpretation as the net, `LocalisedStellar.GCellDerivations` G's
+cells and G-derivations as cell derivations, `LocalisedStellar.GNetCells` G-shaped
+constellations and their cell nets, `LocalisedStellar.SwitchingWitnesses` condition (e) against
+the switchings of a placement, `LocalisedStellar.SwitchingComponents` switching partitions as
+layer 2's components,
 `LocalisedStellar.GSequentialisation` every correct G-net as the net of a cut-free G-derivation,
 `LocalisedStellar.GProofIdentity` A2's kernel for G, by the generic moves and G's decoration
 moves, `LocalisedStellar.GNetConditions` the conditions of a G-net up to presentation and
@@ -262,9 +264,10 @@ fused blocks of the wired cut and of the composite of two G-nets, which are in
 `LocalisedStellar.GNets`, `LocalisedStellar.GNetStarPolycategory`, `LocalisedStellar.BlockFusion`
 and `LocalisedStellar.GNetFusion`; the stars of a G-derivation's axioms, the net of a
 G-derivation, and the interpretation as both, which are in `LocalisedStellar.GDerivationBlocks`,
-`LocalisedStellar.AxiomStars` and `LocalisedStellar.DerivationNets`; G's cells, G-shaped
-constellations and their cell nets, the switchings of a placement and layer 2's components, and
-the sequentialisation of correct G-nets,
+`LocalisedStellar.AxiomStars` and `LocalisedStellar.DerivationNets`; static fusion of blocks and its
+laws, which are in `LocalisedStellar.StaticFusion` and `LocalisedStellar.StaticFusionLaws`; G's
+cells, G-shaped constellations and their cell nets, the switchings of a placement and layer 2's
+components, and the sequentialisation of correct G-nets,
 which are in `LocalisedStellar.GCellDerivations`, `LocalisedStellar.GNetCells`,
 `LocalisedStellar.SwitchingWitnesses`, `LocalisedStellar.SwitchingComponents` and
 `LocalisedStellar.GSequentialisation`; A2's kernel for G, by the generic moves and G's decoration

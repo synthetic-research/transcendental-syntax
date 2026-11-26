@@ -19,10 +19,13 @@ no relocation, no execution and no choice: for a cut-free derivation, one block 
 (`GDeriv.blocks_lt`). An equality of constellations is read as an equivalence of presentations by
 `presEquivOfEq`.
 
-The net's independence of execution holds here by imports as well as by constants: the module
+The net is independent of execution. At the level of constants, its definitions and
+`GDeriv.blocks_lt` use no execution, no `hMGU` and no choice. At the level of imports, the module
 imports only G's syntax (`LocalisedStellar.GeneralisedAxiomSyntax`) and the model's base
-(`LocalisedStellar.Core`), and its definitions and `GDeriv.blocks_lt` use no execution, no `hMGU`
-and no choice. That the net has no plain ray (`GDeriv.net_noPlain`), Proposition I and the
+(`LocalisedStellar.Core`): no module of the localised model's execution layer. The library's
+execution infrastructure (`ExecutionLinkPaths`, `LocatedSwitchingConnectivity`,
+`LocatedSwitchingTests` and the modules below them) comes in through `LocalisedStellar.Core`.
+That the net has no plain ray (`GDeriv.net_noPlain`), Proposition I and the
 interpretation as the net are in `LocalisedStellar.DerivationNets`. `GDeriv.net_noPlain` stays
 there because its proof uses `rayRef_of_some`, from `LocalisedStellar.PlainRayErasure`, whose
 imports include the model's execution.
