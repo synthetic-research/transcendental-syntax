@@ -24,12 +24,12 @@ no relocation, no execution and no choice: for a cut-free derivation, one block 
 
 The net's independence of execution is mathematical: its definitions (`GDeriv.blocks`,
 `GDeriv.net`), and `GDeriv.blocks_lt` and `GDeriv.net_noPlain` with their proofs, use no execution,
-no `hMGU` and no choice (their axioms are `propext` and `Quot.sound` at most). For the definitions
-and `GDeriv.blocks_lt` it is an independence of imports too: they are in
-`LocalisedStellar.GDerivationBlocks`, which imports only G's syntax and the model's base. This
-module imports `LocalisedStellar.AxiomStars` and modules of the model whose results execute; it
-keeps `GDeriv.net_noPlain`, whose proof uses `rayRef_of_some` from
-`LocalisedStellar.PlainRayErasure`.
+no `hMGU` and no choice (their axioms are `propext` and `Quot.sound` at most). The definitions
+and `GDeriv.blocks_lt` are in `LocalisedStellar.GDerivationBlocks`, which imports only G's syntax
+and the model's base: no module of the localised model's execution layer, though the library's
+execution infrastructure comes in through `LocalisedStellar.Core`. This module imports
+`LocalisedStellar.AxiomStars` and modules of the model whose results execute; it keeps
+`GDeriv.net_noPlain`, whose proof uses `rayRef_of_some` from `LocalisedStellar.PlainRayErasure`.
 
 **Proposition I** (`GDeriv.axStars_equiv_net`; the proposition of that name in #58's notes on A2,
 issuecomment-7166784177): for cut-free `d`, `axStars d` is a presentation of `net d`. By induction:
