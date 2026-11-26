@@ -68,8 +68,9 @@ unchanged but for these:
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes,
 on the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as
 printed, and no equivalence with ES2022's semantics is claimed. MLL without units. The equalities
-are `~E` for the representation, the composition and the identities, and `~ps` on G-nets. Not
-stated here: a composition of G-nets defined without execution.
+are `~E` for the representation, the composition and the identities, and `~ps` on G-nets. The
+composition of G-nets defined without execution, static fusion, is in
+`LocalisedStellar.GNetStaticComposition` (promotion package 8, PR 8E).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

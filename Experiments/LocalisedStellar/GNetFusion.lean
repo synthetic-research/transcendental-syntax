@@ -34,9 +34,11 @@ ray, `erasePlain_eq_self_of_not_plain`), and its stars are
 This is `wiredCut_fusedBlocks` with "free ray" replaced by "ray outside the interface", and with no
 freezing left: that is what coverage gives.
 
-**No constructor without execution.** A fusion of two G-nets built from the block–wire graph alone
-(its components, the merged variable classes, the rays outside the interface), and proved `~ps`
-`GNet.comp`, is not here. The statement above says what the stars of the executed composite are.
+**No constructor without execution here.** A fusion of two G-nets built from the block–wire graph
+alone (its components, the merged variable classes, the rays outside the interface), and proved
+`~ps` `GNet.comp`, is not here. The statement above says what the stars of the executed composite
+are. The static fusion of G-nets, `GNet.fuse`, is in `LocalisedStellar.GNetStaticComposition`
+(promotion package 8, PR 8E).
 
 `hMGU` is an argument wherever the cut executes: from the frozen contraction on. It is the first
 explicit argument. Coverage needs no `hMGU`.
@@ -71,8 +73,8 @@ and `LocalisedStellar.Recognition`, through their theorems.
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes,
 on the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as
 printed, and no equivalence with ES2022's semantics is claimed. MLL without units. The composite is
-`~ps` the frozen contraction, and its stars are described relationally. Not stated here: a fusion
-of G-nets built without execution.
+`~ps` the frozen contraction, and its stars are described relationally. The fusion of G-nets
+built without execution is in `LocalisedStellar.GNetStaticComposition`.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
