@@ -38,7 +38,9 @@ freezing left: that is what coverage gives.
 alone (its components, the merged variable classes, the rays outside the interface), and proved
 `~ps` `GNet.comp`, is not here. The statement above says what the stars of the executed composite
 are. The static fusion of G-nets, `GNet.fuse`, is in `LocalisedStellar.GNetStaticComposition`
-(promotion package 8, PR 8E).
+(promotion package 8, PR 8E). C = E, in `LocalisedStellar.CompositionExecution` (PR 8H), adds a
+static description: the fusion of the blocks presents the stars of `GNet.comp`
+(`CompositionExecution.fuseBlocks_presents_comp`).
 
 `hMGU` is an argument wherever the cut executes: from the frozen contraction on. It is the first
 explicit argument. Coverage needs no `hMGU`.

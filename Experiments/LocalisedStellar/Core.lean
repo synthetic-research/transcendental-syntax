@@ -134,7 +134,9 @@ condition (e), `LocalisedStellar.GStaticCorrectness` the static correctness of G
 `LocalisedStellar.GNetStaticComposition` static composition of G-nets,
 `LocalisedStellar.GNetCompositionLaws` its laws, the G-nets up to presentation as a
 `∗`-polycategory with units, `LocalisedStellar.GDerivationComposition` composition on
-G-derivations by cut elimination, isomorphic to it, and `LocalisedStellar.CutDerivationExamples`,
+G-derivations by cut elimination, isomorphic to it, `LocalisedStellar.CompositionExecution` static
+fusion presenting the execution of the cut, `LocalisedStellar.CompositionAgreement` the agreement
+of static composition with execution, and `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -284,7 +286,10 @@ G-nets, with the closure of fusion and relocation and the operations on `NetP`, 
 `LocalisedStellar.GNetStaticComposition`; the laws of static composition, `NetP` as a
 `∗`-polycategory with units, which are in `LocalisedStellar.GNetCompositionLaws`; composition on
 G-derivations by cut elimination, the normal forms, and the static isomorphism with `NetP`, which
-are in `LocalisedStellar.GDerivationComposition`;
+are in `LocalisedStellar.GDerivationComposition`; static fusion presenting the execution of the cut
+(C = E), which is in `LocalisedStellar.CompositionExecution`; the agreement of static composition
+with execution, the interpretation of derivations with cuts, `NetP` as `NetE` and composition three
+ways, which are in `LocalisedStellar.CompositionAgreement`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
