@@ -1,4 +1,4 @@
-import Probe.LinearCut
+import Probe.LinearComposition
 
 /-!
 # Research probe (#58, C3): the axioms of the linear sector's headlines
@@ -30,5 +30,14 @@ namespace TranscendentalSyntax.MLL.ProbeLinear
 #print axioms no_output_class_of_all_ends
 #print axioms linClasses_blockNet_of_balanced
 #print axioms linMember_wiredCut
+
+-- Item 4: the five composition entries on the linear sector, as restrictions of `NetP`'s.
+#print axioms linNet_fuse
+#print axioms linNet_act
+#print axioms linNet_identity
+#print axioms linClasses_of_wireShaped
+#print axioms linP_rightStarUnits
+#print axioms linE_netPToE
+#print axioms linCompP_eq_netCompE
 
 end TranscendentalSyntax.MLL.ProbeLinear
