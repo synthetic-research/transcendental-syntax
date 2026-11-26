@@ -10,8 +10,8 @@ variables, by a permutation. Read by reference (`presentationEquiv_refMap`): the
 the star `κ k`, its position `p` to `β k p`, and its rays are renamed by `π k`; distinct stars move
 to distinct stars, and every star and every ray of the new presentation is reached. Renaming
 changes only the payload of a site ray, so each condition of a G-net transfers:
-- the star partition (`starPartition_presentationEquivalent`), and so (e)
-  (`CondE.of_presentationEquiv`);
+- the star partition (`starPartition_presentationEquivalent`), and so condition (e), the tree
+  condition (`TreeCondition.of_presentationEquiv`);
 - (a) (`vehicleSide_presentationEquivalent`, `cover_presentationEquivalent`), (b)
   (`VariablePayloads.of_presentationEquivalent`), (d) (`holds_presentationEquivalent`) and finite
   support (`support_presentationEquivalent`), so `VariableSide`
@@ -27,18 +27,19 @@ conditions hold of any presentation of its stars: `GNet.ofPresentationEquivalent
 and its stars are the presentation (`GNet.ofPresentationEquivalent_stars`). No condition fails to
 be invariant.
 
-**Condition (e), and the G-nets among G-shaped constellations.** `CondE Θ Ψ` is (e), as in
-`VariableSide.tree`: for every bound of the keys of the leaves, the star partition is a tree with
-every member of the family of dual witnesses (`DualWitFamily`). `CondSw Θ Ψ` is (e) against the
-switchings of the placement only (`PlacedSwitchPart`).
+**Condition (e), the tree condition, and the G-nets among G-shaped constellations.**
+`TreeCondition Θ Ψ` is condition (e) of a G-net, as in `VariableSide.tree`: for every bound of the
+keys of the leaves, the star partition is a tree with every member of the family of dual witnesses
+(`DualWitFamily`). `SwitchingTreeCondition Θ Ψ` is the tree condition against the switchings of the
+placement only (`PlacedSwitchPart`).
 - The stars of G-nets are exactly the G-shaped constellations (`GShape`, every condition but (e))
-  with (e) (`gnet_iff`; `GNet.ofShape`, `GNet.toGShape`, `GNet.condE`), and two G-nets with the
-  same stars are equal (`GNet.ext_stars`).
-- (e) gives (e) against the switchings (`condSw_of_condE`, by Lemma Sw through
-  `placedSwitchPart_dualWitFamily`). The converse, for G-shaped constellations on root
-  placements, is in `LocalisedStellar.GStaticCorrectness`.
-- `GShape` and (e) do not depend on the presentation (`GShape.of_presentationEquiv`,
-  `CondE.of_presentationEquiv`).
+  with the tree condition (`gnet_iff`; `GNet.ofShape`, `GNet.toGShape`, `GNet.treeCondition`), and
+  two G-nets with the same stars are equal (`GNet.ext_stars`).
+- The tree condition gives it against the switchings (`switchingTreeCondition_of_treeCondition`, by
+  Lemma Sw through `placedSwitchPart_dualWitFamily`). The converse, for G-shaped constellations on
+  root placements, is in `LocalisedStellar.GStaticCorrectness`.
+- `GShape` and the tree condition do not depend on the presentation (`GShape.of_presentationEquiv`,
+  `TreeCondition.of_presentationEquiv`).
 
 Everything here is static: conditions on a constellation and a placement, with no execution and
 no `hMGU`. The module has no stellar interpretation of its own.
@@ -62,8 +63,14 @@ its part that defines `GShape` (in `LocalisedStellar.GNetCells`), unchanged but 
 - `rayRef_starAt` is not ported: it is `main`'s `MLL.rayRef_starAt`, with the same statement;
 - the probe's `erasePlain_eq_of_noPlain` is the model's `erasePlain_eq_self_of_not_plain`, whose
   hypothesis binds its variables explicitly; the one proof that uses it binds them so;
+- the names of condition (e), as decision 4(d) of package 7's plan sets them: `CondE` and `CondSw`
+  are `TreeCondition` and `SwitchingTreeCondition`, and so `condSw_of_condE`, `GNet.condE` and
+  `CondE.of_presentationEquiv` are `switchingTreeCondition_of_treeCondition`, `GNet.treeCondition`
+  and `TreeCondition.of_presentationEquiv`;
 - not ported, as no promoted result uses it: `GNet.ofShape_stars`;
-- two docstrings and one statement are rewrapped, and the header is new.
+- the docstrings of `TreeCondition`, `SwitchingTreeCondition` and the lemmas about them name
+  condition (e) in words; the docstring of `support_presentationEquivalent` and three statements are
+  rewrapped, and the header is new.
 
 `GNet.ofPresentationEquivalent_stars`, which package 7's plan left out as unused, is ported: the
 approved plan of promotion package 8 uses it.
@@ -342,33 +349,36 @@ section Shape
 
 variable {Θ : Placement} {Ψ Ψ' : RawConstellation signature}
 
-/-- **Condition (e)**, as in `VariableSide.tree`: for every bound `N` of the keys of the leaves, the
-star partition is a tree with every union of witness partitions of the duals. -/
-def CondE (Θ : Placement) (Ψ : RawConstellation signature) : Prop :=
+/-- **The tree condition, condition (e) of a G-net**, as in `VariableSide.tree`: for every bound `N`
+of the keys of the leaves, the star partition is a tree with every union of witness partitions of
+the duals. -/
+def TreeCondition (Θ : Placement) (Ψ : RawConstellation signature) : Prop :=
   ∀ N, (∀ ℓ, placedSites Θ ℓ → ℓ.key < N) →
     Orth N (DualWitFamily Θ) (starPartition Ψ (placedSign Θ))
 
-/-- **Condition (e) against the switchings only**: for every bound `N` of the keys of the leaves,
-the star partition is a tree with every switching partition of the placement. -/
-def CondSw (Θ : Placement) (Ψ : RawConstellation signature) : Prop :=
+/-- **The tree condition against the switchings only**: condition (e) with the switching partitions
+of the placement in place of the unions of witness partitions of the duals. For every bound `N` of
+the keys of the leaves, the star partition is a tree with every switching partition. -/
+def SwitchingTreeCondition (Θ : Placement) (Ψ : RawConstellation signature) : Prop :=
   ∀ N, (∀ ℓ, placedSites Θ ℓ → ℓ.key < N) →
     ∀ S, PlacedSwitchPart Θ S → Tree N S (starPartition Ψ (placedSign Θ))
 
-/-- **(e) gives (e) against the switchings** (Lemma Sw): every switching partition is a union of
-witness partitions of the duals (`placedSwitchPart_dualWitFamily`). -/
-theorem condSw_of_condE (h : CondE Θ Ψ) : CondSw Θ Ψ :=
+/-- **The tree condition gives it against the switchings** (Lemma Sw): every switching partition is
+a union of witness partitions of the duals (`placedSwitchPart_dualWitFamily`). -/
+theorem switchingTreeCondition_of_treeCondition (h : TreeCondition Θ Ψ) :
+    SwitchingTreeCondition Θ Ψ :=
   fun N hN _ hS => h N hN _ (placedSwitchPart_dualWitFamily hS)
 
-/-- **A G-shaped constellation with (e) is a G-net.** -/
-def GNet.ofShape (h : GShape Θ Ψ) (he : CondE Θ Ψ) : GNet Θ where
+/-- **A G-shaped constellation with the tree condition is a G-net.** -/
+def GNet.ofShape (h : GShape Θ Ψ) (he : TreeCondition Θ Ψ) : GNet Θ where
   stars := Ψ
   erased := h.erased
   side := ⟨h.support, h.side, h.cover, h.vars, h.holds, he⟩
   classes := h.classes
   polar := h.polar
 
-/-- **A G-net satisfies (e).** -/
-theorem GNet.condE (N : GNet Θ) : CondE Θ N.stars := N.side.tree
+/-- **A G-net satisfies the tree condition, condition (e).** -/
+theorem GNet.treeCondition (N : GNet Θ) : TreeCondition Θ N.stars := N.side.tree
 
 /-- **Two G-nets with the same stars are equal**: the rest are proofs. -/
 theorem GNet.ext_stars {N N' : GNet Θ} (h : N.stars = N'.stars) : N = N' := by
@@ -377,12 +387,12 @@ theorem GNet.ext_stars {N N' : GNet Θ} (h : N.stars = N'.stars) : N = N' := by
   cases h
   rfl
 
-/-- **The stars of G-nets are the G-shaped constellations with (e).** -/
+/-- **The stars of G-nets are the G-shaped constellations with the tree condition.** -/
 theorem gnet_iff (Θ : Placement) (Ψ : RawConstellation signature) :
-    (∃ N : GNet Θ, N.stars = Ψ) ↔ GShape Θ Ψ ∧ CondE Θ Ψ := by
+    (∃ N : GNet Θ, N.stars = Ψ) ↔ GShape Θ Ψ ∧ TreeCondition Θ Ψ := by
   constructor
   · rintro ⟨N, rfl⟩
-    exact ⟨N.toGShape, N.condE⟩
+    exact ⟨N.toGShape, N.treeCondition⟩
   · rintro ⟨h, he⟩
     exact ⟨GNet.ofShape h he, rfl⟩
 
@@ -398,9 +408,10 @@ theorem GShape.of_presentationEquiv (h : GShape Θ Ψ) (e : Ψ.PresentationEquiv
   classes := VariableClasses.of_presentationEquivalent h.classes ⟨e⟩
   polar := PolarConflict.of_presentationEquivalent h.polar ⟨e⟩
 
-/-- **(e) does not depend on the presentation**: it is a statement about the star partition
-(`starPartition_presentationEquivalent`). -/
-theorem CondE.of_presentationEquiv (h : CondE Θ Ψ) (e : Ψ.PresentationEquiv Ψ') : CondE Θ Ψ' :=
+/-- **The tree condition does not depend on the presentation**: it is a statement about the star
+partition (`starPartition_presentationEquivalent`). -/
+theorem TreeCondition.of_presentationEquiv (h : TreeCondition Θ Ψ) (e : Ψ.PresentationEquiv Ψ') :
+    TreeCondition Θ Ψ' :=
   fun N hN => by
     rw [starPartition_presentationEquivalent ⟨e⟩]
     exact h N hN

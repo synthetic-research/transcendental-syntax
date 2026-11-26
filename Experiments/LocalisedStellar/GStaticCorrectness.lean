@@ -24,47 +24,50 @@ A star holds exactly the leaves of its cell (`holdsSite_cellNet_iff`), so the st
 the main library's cell partition (`starPartition_cellNet_iff`, `starPartition_cellNet`,
 `CellNets.cellPart`).
 
-**(e), from Theorem W** (`GDeriv.net_condE_of`, `netsCondE_of`): Theorem W at the roots for G's
-cells (`GSig`), read through `toPlacement_zip_rootAddrs`, the equality of the model's family of
-dual witnesses with the main library's (`dualWitFamily_eq`), and `starPartition_cellNet`. With it
-the G-net of a cut-free derivation is static (`GDeriv.gnetStatic_of`, its stars the net). Without
-it, (e) is the hypothesis of `GDeriv.gnetOfTree`.
+**Condition (e), the tree condition, from Theorem W** (`GDeriv.net_treeCondition_of`,
+`netsTreeCondition_of`): Theorem W at the roots for G's cells (`GSig`), read through
+`toPlacement_zip_rootAddrs`, the equality of the model's family of dual witnesses with the main
+library's (`dualWitFamily_eq`), and `starPartition_cellNet`. With it the G-net of a cut-free
+derivation is static (`GDeriv.gnetStatic_of`, its stars the net). Without it, the tree condition is
+the hypothesis of `GDeriv.gnetOfTree`.
 
 **The criterion**, for a G-shaped `Ψ` on the root placement of `Γ`, given that the net of every
-cut-free derivation of `Γ` satisfies (e) (`NetsCondE Γ`):
-- (e) holds exactly when (e) holds against the switchings, for every `Γ`
-  (`NetsCondE.condSw_iff_condE`); one bound of the keys suffices (`NetsCondE.condE_of_condSw`). At
-  `Γ = []` both fail (`GShape.not_tree_nil`).
-- For `Γ ≠ []`, (e) holds exactly when the cell net is correct and connected
-  (`NetsCondE.condE_iff_correct`, Danos–Regnier for G), and exactly when `Ψ` presents the net of a
-  cut-free derivation (`NetsCondE.condE_iff_derivable`).
-- The cycle: Lemma Sw (`condSw_of_condE`); trees against the switchings make the cell net correct
-  and connected (`GShape.toCNet_correct`); sequentialisation gives a derivation whose net presents
-  `Ψ` (`GShape.exists_gderiv_net`); and (e) moves along the presentation
-  (`CondE.of_presentationEquiv`).
+cut-free derivation of `Γ` satisfies the tree condition (`NetsTreeCondition Γ`):
+- the tree condition holds exactly when it holds against the switchings, for every `Γ`
+  (`NetsTreeCondition.switchingTreeCondition_iff_treeCondition`); one bound of the keys suffices
+  (`NetsTreeCondition.treeCondition_of_switchingTreeCondition`). At `Γ = []` both fail
+  (`GShape.not_tree_nil`).
+- For `Γ ≠ []`, the tree condition holds exactly when the cell net is correct and connected
+  (`NetsTreeCondition.treeCondition_iff_correct`, Danos–Regnier for G), and exactly when `Ψ`
+  presents the net of a cut-free derivation (`NetsTreeCondition.treeCondition_iff_derivable`).
+- The cycle: Lemma Sw (`switchingTreeCondition_of_treeCondition`); trees against the switchings make
+  the cell net correct and connected (`GShape.toCNet_correct`); sequentialisation gives a derivation
+  whose net presents `Ψ` (`GShape.exists_gderiv_net`); and the tree condition moves along the
+  presentation (`TreeCondition.of_presentationEquiv`).
 - A presentation of the net of a cut-free derivation is the stars of a G-net, without assuming
-  `GShape` (`NetsCondE.exists_gnet_of_presentationEquivalent`).
-- **The static correspondence** (`NetsCondE.net_correspondence`): (i) A2's kernel up to
+  `GShape` (`NetsTreeCondition.exists_gnet_of_presentationEquivalent`).
+- **The static correspondence** (`NetsTreeCondition.net_correspondence`): (i) A2's kernel up to
   presentation, (ii) every G-net presented by the net of a cut-free derivation, and (iii) the net
   of every cut-free derivation the stars of a G-net.
 
 **Theorem W discharged: the primary forms.** The main library proves Theorem W
 (`CellNets.witnessOrthogonal`), so these hold with no hypothesis and no `hMGU`:
-- static (iii) at every `Γ` (`netsCondE`), and the static G-net of a cut-free derivation
+- static (iii) at every `Γ` (`netsTreeCondition`), and the static G-net of a cut-free derivation
   (`GDeriv.gnetStatic`, whose stars are its net, `GDeriv.gnetStatic_stars`);
-- the criterion (`condE_of_condSw`, `condSw_iff_condE`, `condE_iff_correct`,
-  `condE_iff_derivable`);
+- the criterion (`treeCondition_of_switchingTreeCondition`,
+  `switchingTreeCondition_iff_treeCondition`, `treeCondition_iff_correct`,
+  `treeCondition_iff_derivable`);
 - the static correspondence (`GDeriv.net_correspondence_static`): `[d] ↦ [d.net]` is a bijection
   from the cut-free derivations up to `GDeriv.Equiv` onto the G-nets up to presentation.
 
 The parametrised forms keep Theorem W as a hypothesis (`hW : CellNets.WitnessOrthogonal`), as on
-the research branch: `GDeriv.net_condE_of`, `netsCondE_of`, `GDeriv.gnetStatic_of` and
-`GDeriv.gnetStatic_of_stars`. The criterion and the correspondence are stated for any
-`NetsCondE Γ`.
+the research branch: `GDeriv.net_treeCondition_of`, `netsTreeCondition_of`, `GDeriv.gnetStatic_of`
+and `GDeriv.gnetStatic_of_stars`. The criterion and the correspondence are stated for any
+`NetsTreeCondition Γ`.
 
 **The import for Theorem W.** The module imports `CellNetWitnesses` for Theorem W only, and uses
-it only for `CellNets.witnessOrthogonal`, in `netsCondE` and `GDeriv.gnetStatic`. The research
-statement, `CellNets.WitnessOrthogonal`, and everything it unfolds to (192 constants) are
+it only for `CellNets.witnessOrthogonal`, in `netsTreeCondition` and `GDeriv.gnetStatic`. The
+research statement, `CellNets.WitnessOrthogonal`, and everything it unfolds to (192 constants) are
 literally `main`'s. The import adds two P modules of syntax and combinatorics to this module's
 import closure, `CellNetWitnesses` and `PartitionGluing`. The rest of `CellNetWitnesses`' closure,
 which contains execution modules of the main library and, through `CellSequentialisation`, the
@@ -94,10 +97,24 @@ theorems.
 `Probe/PolycategoryStaticCorrectness.lean`, of branch `research/c3-v0-multiplicative` at d10a4f5,
 unchanged but for these:
 - **Theorem W is discharged** (decision 12(b) of package 7's plan). `hW` drops from six
-  statements: `condE_of_condSw`, `condSw_iff_condE`, `condE_iff_correct`, `condE_iff_derivable`
-  and `GDeriv.net_correspondence_static`, each now proved from its `NetsCondE` form with
-  `netsCondE`, and `GDeriv.gnet_eq_gnetStatic`, now stated with `GDeriv.gnetStatic`. Three
-  declarations are added: `netsCondE`, `GDeriv.gnetStatic` and `GDeriv.gnetStatic_stars`.
+  statements: `treeCondition_of_switchingTreeCondition`, `switchingTreeCondition_iff_treeCondition`,
+  `treeCondition_iff_correct`, `treeCondition_iff_derivable` and
+  `GDeriv.net_correspondence_static`, each now proved from its `NetsTreeCondition` form with
+  `netsTreeCondition`, and `GDeriv.gnet_eq_gnetStatic`, now stated with `GDeriv.gnetStatic`. Three
+  declarations are added: `netsTreeCondition`, `GDeriv.gnetStatic` and `GDeriv.gnetStatic_stars`.
+- **The names of condition (e)**, as decision 4(d) of package 7's plan sets them: `NetsCondE` is
+  `NetsTreeCondition`, so `NetsCondE.condE_of_condSw`, `NetsCondE.condSw_iff_condE`,
+  `NetsCondE.condE_iff_correct`, `NetsCondE.condE_iff_derivable`,
+  `NetsCondE.exists_gnet_of_presentationEquivalent` and `NetsCondE.net_correspondence` are
+  `NetsTreeCondition.treeCondition_of_switchingTreeCondition`,
+  `NetsTreeCondition.switchingTreeCondition_iff_treeCondition`,
+  `NetsTreeCondition.treeCondition_iff_correct`, `NetsTreeCondition.treeCondition_iff_derivable`,
+  `NetsTreeCondition.exists_gnet_of_presentationEquivalent` and
+  `NetsTreeCondition.net_correspondence`; `GDeriv.net_condE_of` and `netsCondE_of` are
+  `GDeriv.net_treeCondition_of` and `netsTreeCondition_of`; `condE_of_condSw`, `condSw_iff_condE`,
+  `condE_iff_correct` and `condE_iff_derivable` are `treeCondition_of_switchingTreeCondition`,
+  `switchingTreeCondition_iff_treeCondition`, `treeCondition_iff_correct` and
+  `treeCondition_iff_derivable`; and the plan's `netsCondE` is `netsTreeCondition`.
 - `getElem_inj_of_nodup` is `main`'s `CellNets.nodup_getElem_inj`, as in
   `LocalisedStellar.GNetCells`; the probe's `erasePlain_eq_of_noPlain` is the model's
   `erasePlain_eq_self_of_not_plain`, whose hypothesis binds its variables explicitly; and
@@ -106,7 +123,8 @@ unchanged but for these:
   `ProbeFormulaAssociativity.DualWitFamily`) with `SitePartition.DualWitFamily`.
 - Not ported, as no promoted result uses them: `GDeriv.gnetOfTree_stars`,
   `GDeriv.net_condE_of_gnet` and `GDeriv.gnet_eq_gnetOfTree`.
-- Docstrings and section headings no longer cite research notes or labels, and the header is new.
+- Docstrings and section headings no longer cite research notes or labels, and name condition (e)
+  in words where the names no longer do; the header is new.
 
 **Scope.** Cut-free G-derivations and G-shaped constellations on root placements; Theorem W from
 the main library; `hMGU` only in `GDeriv.gnet_eq_gnetStatic`. Derivations with cuts, and
@@ -415,16 +433,16 @@ theorem toPlacement_zip_rootAddrs (Γ : List Formula) :
 
 end Partitions
 
-/-! ## The G-net of a derivation, with (e) as a hypothesis -/
+/-! ## The G-net of a derivation, with the tree condition as a hypothesis -/
 
 section Assembly
 
 variable {Γ : List Formula}
 
-/-- **The G-net of a cut-free G-derivation, given (e)**: its stars are its net. Every other
-condition is static (`GDeriv.net_gShape`). -/
-def GDeriv.gnetOfTree (d : GDeriv Γ) (hd : d.CutFree) (he : CondE (rootPlacement Γ 0) d.net) :
-    GNet (rootPlacement Γ 0) :=
+/-- **The G-net of a cut-free G-derivation, given the tree condition**: its stars are its net.
+Every other condition is static (`GDeriv.net_gShape`). -/
+def GDeriv.gnetOfTree (d : GDeriv Γ) (hd : d.CutFree)
+    (he : TreeCondition (rootPlacement Γ 0) d.net) : GNet (rootPlacement Γ 0) :=
   GNet.ofShape (d.net_gShape hd) he
 
 end Assembly
@@ -435,9 +453,10 @@ section Criterion
 
 variable {Γ : List Formula} {Ψ : RawConstellation signature}
 
-/-- **Static (iii) at `Γ`**: the net of every cut-free G-derivation of `Γ` satisfies (e). -/
-def NetsCondE (Γ : List Formula) : Prop :=
-  ∀ d : GDeriv Γ, d.CutFree → CondE (rootPlacement Γ 0) d.net
+/-- **Static (iii) at `Γ`**: the net of every cut-free G-derivation of `Γ` satisfies the tree
+condition, condition (e). -/
+def NetsTreeCondition (Γ : List Formula) : Prop :=
+  ∀ d : GDeriv Γ, d.CutFree → TreeCondition (rootPlacement Γ 0) d.net
 
 /-- **At the empty placement, no G-shaped constellation is a tree with the empty switching
 partition**: its rays are at leaves, and there are none, so the tree would have no vertex. -/
@@ -449,60 +468,64 @@ theorem GShape.not_tree_nil (hG : GShape (rootPlacement [] 0) Ψ) {K : Nat}
   · obtain ⟨ℓ, w, ⟨c, hc, -⟩, -, -⟩ := hG.side.isSiteRay h
     cases hc
 
-/-- **(e) against the switchings, at one bound of the keys, gives (e)**, given static (iii) at
-`Γ`. The cell net is correct and connected
-(`GShape.toCNet_correct`), so sequentialisation gives a derivation whose net presents `Ψ`
-(`GShape.exists_gderiv_net`), and (e) moves along the presentation (`CondE.of_presentationEquiv`).
-At the empty placement there is no such tree (`GShape.not_tree_nil`). -/
-theorem NetsCondE.condE_of_condSw (hD : NetsCondE Γ) (hG : GShape (rootPlacement Γ 0) Ψ)
+/-- **Trees against the switchings, at one bound of the keys, give the tree condition**, given
+static (iii) at `Γ`. The cell net is correct and connected (`GShape.toCNet_correct`), so
+sequentialisation gives a derivation whose net presents `Ψ` (`GShape.exists_gderiv_net`), and the
+tree condition moves along the presentation (`TreeCondition.of_presentationEquiv`). At the empty
+placement there is no such tree (`GShape.not_tree_nil`). -/
+theorem NetsTreeCondition.treeCondition_of_switchingTreeCondition (hD : NetsTreeCondition Γ)
+    (hG : GShape (rootPlacement Γ 0) Ψ)
     (hSw : ∃ K, (∀ ℓ, placedSites (rootPlacement Γ 0) ℓ → ℓ.key < K) ∧
       ∀ S, PlacedSwitchPart (rootPlacement Γ 0) S →
         Tree K S (starPartition Ψ (placedSign (rootPlacement Γ 0)))) :
-    CondE (rootPlacement Γ 0) Ψ := by
+    TreeCondition (rootPlacement Γ 0) Ψ := by
   obtain ⟨K, hK, hT⟩ := hSw
   by_cases hΓ : Γ = []
   · subst hΓ
     exact (hG.not_tree_nil (hT _ .nil)).elim
   · obtain ⟨hC, hC'⟩ := hG.toCNet_correct hK hT
     obtain ⟨d, hd, ⟨e⟩⟩ := hG.exists_gderiv_net hΓ hC hC'
-    exact CondE.of_presentationEquiv (hD d hd) e
+    exact TreeCondition.of_presentationEquiv (hD d hd) e
 
-/-- **(e) against the switchings is (e)**, given static (iii) at `Γ`. -/
-theorem NetsCondE.condSw_iff_condE (hD : NetsCondE Γ) (hG : GShape (rootPlacement Γ 0) Ψ) :
-    CondSw (rootPlacement Γ 0) Ψ ↔ CondE (rootPlacement Γ 0) Ψ := by
-  refine ⟨fun h => ?_, condSw_of_condE⟩
-  obtain ⟨K, hK⟩ := SitePartition.placed_keys_bounded (rootPlacement Γ 0)
-  exact hD.condE_of_condSw hG ⟨K, hK, h K hK⟩
-
-/-- **(e) is the correctness of the cell net** (Danos–Regnier for G), for a non-empty conclusion,
-given static (iii) at `Γ`. -/
-theorem NetsCondE.condE_iff_correct (hD : NetsCondE Γ) (hΓ : Γ ≠ [])
+/-- **The tree condition holds exactly when it holds against the switchings**, given static (iii)
+at `Γ`. -/
+theorem NetsTreeCondition.switchingTreeCondition_iff_treeCondition (hD : NetsTreeCondition Γ)
     (hG : GShape (rootPlacement Γ 0) Ψ) :
-    CondE (rootPlacement Γ 0) Ψ ↔ hG.toCNet.Correct ∧ hG.toCNet.Connected := by
+    SwitchingTreeCondition (rootPlacement Γ 0) Ψ ↔ TreeCondition (rootPlacement Γ 0) Ψ := by
+  refine ⟨fun h => ?_, switchingTreeCondition_of_treeCondition⟩
+  obtain ⟨K, hK⟩ := SitePartition.placed_keys_bounded (rootPlacement Γ 0)
+  exact hD.treeCondition_of_switchingTreeCondition hG ⟨K, hK, h K hK⟩
+
+/-- **The tree condition is the correctness of the cell net** (Danos–Regnier for G), for a
+non-empty conclusion, given static (iii) at `Γ`. -/
+theorem NetsTreeCondition.treeCondition_iff_correct (hD : NetsTreeCondition Γ) (hΓ : Γ ≠ [])
+    (hG : GShape (rootPlacement Γ 0) Ψ) :
+    TreeCondition (rootPlacement Γ 0) Ψ ↔ hG.toCNet.Correct ∧ hG.toCNet.Connected := by
   constructor
   · intro he
     obtain ⟨K, hK⟩ := SitePartition.placed_keys_bounded (rootPlacement Γ 0)
-    exact hG.toCNet_correct hK (condSw_of_condE he K hK)
+    exact hG.toCNet_correct hK (switchingTreeCondition_of_treeCondition he K hK)
   · rintro ⟨hC, hC'⟩
     obtain ⟨d, hd, ⟨e⟩⟩ := hG.exists_gderiv_net hΓ hC hC'
-    exact CondE.of_presentationEquiv (hD d hd) e
+    exact TreeCondition.of_presentationEquiv (hD d hd) e
 
-/-- **(e) is derivability**, for a non-empty conclusion, given static (iii) at `Γ`: a G-shaped
-constellation satisfies (e) exactly when it presents the net of a cut-free derivation. -/
-theorem NetsCondE.condE_iff_derivable (hD : NetsCondE Γ) (hΓ : Γ ≠ [])
+/-- **The tree condition is derivability**, for a non-empty conclusion, given static (iii) at `Γ`:
+a G-shaped constellation satisfies it exactly when it presents the net of a cut-free derivation. -/
+theorem NetsTreeCondition.treeCondition_iff_derivable (hD : NetsTreeCondition Γ) (hΓ : Γ ≠ [])
     (hG : GShape (rootPlacement Γ 0) Ψ) :
-    CondE (rootPlacement Γ 0) Ψ ↔ ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent Ψ := by
+    TreeCondition (rootPlacement Γ 0) Ψ ↔
+      ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent Ψ := by
   constructor
   · intro he
     exact (GNet.ofShape hG he).exists_gderiv_net hΓ
   · rintro ⟨d, hd, ⟨e⟩⟩
-    exact CondE.of_presentationEquiv (hD d hd) e
+    exact TreeCondition.of_presentationEquiv (hD d hd) e
 
 /-- **A presentation of the net of a cut-free derivation is the stars of a G-net**, given static
 (iii) at `Γ`, without assuming `GShape`: every condition moves along the presentation
 (`GNet.ofPresentationEquivalent`). -/
-theorem NetsCondE.exists_gnet_of_presentationEquivalent (hD : NetsCondE Γ) {d : GDeriv Γ}
-    (hd : d.CutFree) (h : d.net.PresentationEquivalent Ψ) :
+theorem NetsTreeCondition.exists_gnet_of_presentationEquivalent (hD : NetsTreeCondition Γ)
+    {d : GDeriv Γ} (hd : d.CutFree) (h : d.net.PresentationEquivalent Ψ) :
     ∃ N : GNet (rootPlacement Γ 0), N.stars = Ψ :=
   ⟨(d.gnetOfTree hd (hD d hd)).ofPresentationEquivalent h, rfl⟩
 
@@ -511,7 +534,7 @@ theorem NetsCondE.exists_gnet_of_presentationEquivalent (hD : NetsCondE Γ) {d :
 derivation (`GNet.exists_gderiv_net'`), and (iii) the net of every cut-free derivation is the stars
 of a G-net (`GDeriv.gnetOfTree`), with no `hMGU`. So `[d] ↦ [d.net]` is a bijection from the
 cut-free derivations up to `GDeriv.Equiv` onto the G-nets up to presentation. -/
-theorem NetsCondE.net_correspondence (hD : NetsCondE Γ) :
+theorem NetsTreeCondition.net_correspondence (hD : NetsTreeCondition Γ) :
     (∀ (d d' : GDeriv Γ) (hd : d.CutFree) (hd' : d'.CutFree),
         d.net.PresentationEquivalent d'.net ↔ GDeriv.Equiv d d' hd hd') ∧
       (∀ N : GNet (rootPlacement Γ 0),
@@ -532,13 +555,13 @@ open CellNets (rootAddrs)
 
 /-! ### Theorem W as a hypothesis -/
 
-/-- **(e) for the net of a cut-free G-derivation, from Theorem W** (the main library's
-`CellNets.WitnessOrthogonal`, as a hypothesis): the theorem at the roots, for `G`'s cells
+/-- **The tree condition for the net of a cut-free G-derivation, from Theorem W** (the main
+library's `CellNets.WitnessOrthogonal`, as a hypothesis): the theorem at the roots, for `G`'s cells
 (`GSig`), read through the roots as the root placement (`toPlacement_zip_rootAddrs`), the two
 families of dual witnesses (`dualWitFamily_eq`), the cell partition as the star partition
 (`starPartition_cellNet`) and the net as the cells' net (`GDeriv.net_eq_cellNet`). -/
-theorem GDeriv.net_condE_of (hW : CellNets.WitnessOrthogonal) (d : GDeriv Γ) (hd : d.CutFree) :
-    CondE (rootPlacement Γ 0) d.net := by
+theorem GDeriv.net_treeCondition_of (hW : CellNets.WitnessOrthogonal) (d : GDeriv Γ)
+    (hd : d.CutFree) : TreeCondition (rootPlacement Γ 0) d.net := by
   intro N hN
   have h := hW GSig Γ (d.toCDeriv hd) (rootAddrs 0 Γ.length) (length_rootAddrs Γ)
     (zip_rootAddrs_apart Γ 0) N (by rw [toPlacement_zip_rootAddrs]; exact hN)
@@ -547,24 +570,26 @@ theorem GDeriv.net_condE_of (hW : CellNets.WitnessOrthogonal) (d : GDeriv Γ) (h
   exact h
 
 /-- **Static (iii), from Theorem W**, at every `Γ`. -/
-theorem netsCondE_of (hW : CellNets.WitnessOrthogonal) (Γ : List Formula) : NetsCondE Γ :=
-  fun d hd => d.net_condE_of hW hd
+theorem netsTreeCondition_of (hW : CellNets.WitnessOrthogonal) (Γ : List Formula) :
+    NetsTreeCondition Γ :=
+  fun d hd => d.net_treeCondition_of hW hd
 
 /-- **The G-net of a cut-free G-derivation, statically**, from Theorem W: its stars are its net,
 and nothing executes. -/
 def GDeriv.gnetStatic_of (hW : CellNets.WitnessOrthogonal) (d : GDeriv Γ) (hd : d.CutFree) :
     GNet (rootPlacement Γ 0) :=
-  d.gnetOfTree hd (d.net_condE_of hW hd)
+  d.gnetOfTree hd (d.net_treeCondition_of hW hd)
 
 theorem GDeriv.gnetStatic_of_stars (hW : CellNets.WitnessOrthogonal) (d : GDeriv Γ)
     (hd : d.CutFree) : (d.gnetStatic_of hW hd).stars = d.net := rfl
 
 /-! ### Theorem W discharged: the primary forms, with no hypothesis -/
 
-/-- **Static (iii)**: the net of every cut-free G-derivation satisfies (e), at every `Γ`, with no
-hypothesis: Theorem W is the main library's `CellNets.witnessOrthogonal`. -/
-theorem netsCondE (Γ : List Formula) : NetsCondE Γ :=
-  netsCondE_of CellNets.witnessOrthogonal Γ
+/-- **Static (iii)**: the net of every cut-free G-derivation satisfies the tree condition,
+condition (e), at every `Γ`, with no hypothesis: Theorem W is the main library's
+`CellNets.witnessOrthogonal`. -/
+theorem netsTreeCondition (Γ : List Formula) : NetsTreeCondition Γ :=
+  netsTreeCondition_of CellNets.witnessOrthogonal Γ
 
 /-- **The G-net of a cut-free G-derivation, statically**: its stars are its net, and nothing
 executes. -/
@@ -574,29 +599,31 @@ def GDeriv.gnetStatic (d : GDeriv Γ) (hd : d.CutFree) : GNet (rootPlacement Γ 
 theorem GDeriv.gnetStatic_stars (d : GDeriv Γ) (hd : d.CutFree) :
     (d.gnetStatic hd).stars = d.net := rfl
 
-/-- **(e) against the switchings, at one bound of the keys, gives (e).** -/
-theorem condE_of_condSw (hG : GShape (rootPlacement Γ 0) Ψ)
+/-- **Trees against the switchings, at one bound of the keys, give the tree condition.** -/
+theorem treeCondition_of_switchingTreeCondition (hG : GShape (rootPlacement Γ 0) Ψ)
     (hSw : ∃ K, (∀ ℓ, placedSites (rootPlacement Γ 0) ℓ → ℓ.key < K) ∧
       ∀ S, PlacedSwitchPart (rootPlacement Γ 0) S →
         Tree K S (starPartition Ψ (placedSign (rootPlacement Γ 0)))) :
-    CondE (rootPlacement Γ 0) Ψ :=
-  (netsCondE Γ).condE_of_condSw hG hSw
+    TreeCondition (rootPlacement Γ 0) Ψ :=
+  (netsTreeCondition Γ).treeCondition_of_switchingTreeCondition hG hSw
 
-/-- **(e) against the switchings is (e)**, for every `Γ`. -/
-theorem condSw_iff_condE (hG : GShape (rootPlacement Γ 0) Ψ) :
-    CondSw (rootPlacement Γ 0) Ψ ↔ CondE (rootPlacement Γ 0) Ψ :=
-  (netsCondE Γ).condSw_iff_condE hG
+/-- **The tree condition holds exactly when it holds against the switchings**, for every `Γ`. -/
+theorem switchingTreeCondition_iff_treeCondition (hG : GShape (rootPlacement Γ 0) Ψ) :
+    SwitchingTreeCondition (rootPlacement Γ 0) Ψ ↔ TreeCondition (rootPlacement Γ 0) Ψ :=
+  (netsTreeCondition Γ).switchingTreeCondition_iff_treeCondition hG
 
-/-- **(e) is the correctness of the cell net** (Danos–Regnier for G), for a non-empty conclusion. -/
-theorem condE_iff_correct (hΓ : Γ ≠ []) (hG : GShape (rootPlacement Γ 0) Ψ) :
-    CondE (rootPlacement Γ 0) Ψ ↔ hG.toCNet.Correct ∧ hG.toCNet.Connected :=
-  (netsCondE Γ).condE_iff_correct hΓ hG
+/-- **The tree condition is the correctness of the cell net** (Danos–Regnier for G), for a
+non-empty conclusion. -/
+theorem treeCondition_iff_correct (hΓ : Γ ≠ []) (hG : GShape (rootPlacement Γ 0) Ψ) :
+    TreeCondition (rootPlacement Γ 0) Ψ ↔ hG.toCNet.Correct ∧ hG.toCNet.Connected :=
+  (netsTreeCondition Γ).treeCondition_iff_correct hΓ hG
 
-/-- **(e) is derivability**, for a non-empty conclusion: a G-shaped constellation satisfies (e)
-exactly when it presents the net of a cut-free derivation. -/
-theorem condE_iff_derivable (hΓ : Γ ≠ []) (hG : GShape (rootPlacement Γ 0) Ψ) :
-    CondE (rootPlacement Γ 0) Ψ ↔ ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent Ψ :=
-  (netsCondE Γ).condE_iff_derivable hΓ hG
+/-- **The tree condition is derivability**, for a non-empty conclusion: a G-shaped constellation
+satisfies it exactly when it presents the net of a cut-free derivation. -/
+theorem treeCondition_iff_derivable (hΓ : Γ ≠ []) (hG : GShape (rootPlacement Γ 0) Ψ) :
+    TreeCondition (rootPlacement Γ 0) Ψ ↔
+      ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent Ψ :=
+  (netsTreeCondition Γ).treeCondition_iff_derivable hΓ hG
 
 /-- **The static correspondence**, with no hypothesis and no `hMGU`: (i) `[d] ↦ [d.net]` is well
 defined and injective up to presentation (A2's kernel); (ii) every G-net is presented by the net
@@ -609,7 +636,7 @@ theorem GDeriv.net_correspondence_static (Γ : List Formula) :
       (∀ N : GNet (rootPlacement Γ 0),
         ∃ d : GDeriv Γ, d.CutFree ∧ d.net.PresentationEquivalent N.stars) ∧
       ∀ d : GDeriv Γ, d.CutFree → ∃ N : GNet (rootPlacement Γ 0), N.stars = d.net :=
-  (netsCondE Γ).net_correspondence
+  (netsTreeCondition Γ).net_correspondence
 
 /-! ### Stellar interpretation -/
 
