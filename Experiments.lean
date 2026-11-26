@@ -126,6 +126,8 @@ import Experiments.LocalisedStellar.BlockFusion
 import Experiments.LocalisedStellar.GNets
 import Experiments.LocalisedStellar.GNetStarPolycategory
 import Experiments.LocalisedStellar.GNetFusion
+import Experiments.LocalisedStellar.AxiomStars
+import Experiments.LocalisedStellar.DerivationNets
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
