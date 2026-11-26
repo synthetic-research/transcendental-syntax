@@ -1,4 +1,5 @@
 import Experiments.LocalisedStellar.SwitchingComponents
+import Experiments.LocalisedStellar.DerivationNets
 import TranscendentalSyntax.CellSequentialisation
 import TranscendentalSyntax.PartitionTreeGraph
 
@@ -59,7 +60,10 @@ with `GNet.nil_elim` and `GNet.exists_gderiv_net'` of the probe
   and `blocks_toGDeriv` is `blocks_ofCDeriv` (see `LocalisedStellar.GCellDerivations` and
   `LocalisedStellar.SwitchingComponents`); `SameErased` is `ErasedEquivalent`;
 - not ported, as no promoted result uses it: `GNet.placedSites_of_mem_cellSites`;
-- section headings and docstrings no longer cite research notes; one line is rewrapped.
+- section headings and docstrings no longer cite research notes; one line is rewrapped;
+- since promotion package 8's PR 8A′, it imports `LocalisedStellar.DerivationNets` directly: it
+  reached it through `LocalisedStellar.GCellDerivations`, which imports
+  `LocalisedStellar.GDerivationBlocks` in its place.
 
 **Scope.** G-nets and G-shaped constellations on the root placement of a non-empty `Γ` (with
 `GNet.nil_elim` and `GNet.exists_gderiv_net'` for the empty one); `hMGU` only through

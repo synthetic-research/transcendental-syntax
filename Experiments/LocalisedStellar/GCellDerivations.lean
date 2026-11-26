@@ -1,4 +1,4 @@
-import Experiments.LocalisedStellar.DerivationNets
+import Experiments.LocalisedStellar.GDerivationBlocks
 import TranscendentalSyntax.CellNetPartitions
 import TranscendentalSyntax.CellNetDesequentialisation
 
@@ -32,8 +32,8 @@ established reconstruction in the main library. G and its cells are not in the s
 **The proof** (#58 issuecomment-7169802351).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
-`LocalisedStellar.DerivationNets` and `LocalisedStellar.GeneralisedAxioms`, and the main library's
-`CellNets`, `CellNetPartitions` and `CellNetDesequentialisation`, through their theorems.
+`LocalisedStellar.GDerivationBlocks` and `LocalisedStellar.GeneralisedAxiomSyntax`, and the main
+library's `CellNets`, `CellNetPartitions` and `CellNetDesequentialisation`, through their theorems.
 
 **Changes from the research proofs.** The statements and proofs of the probe
 `Probe/PolycategoryCells.lean`, of branch `research/c3-v0-multiplicative` at d10a4f5, unchanged but
@@ -46,7 +46,11 @@ for these:
   `GDeriv.ofCDeriv_toCDeriv`, `blocks_ofCDeriv_at` and `blocks_ofCDeriv`;
 - `length_cellSwapAt` is `main`'s `CellNets.length_swapAt`, with the same statement, and is not
   ported; nor is `CDeriv.toCDeriv_toGDeriv`, the other round trip, which no promoted result uses;
-- four docstrings no longer name research labels.
+- four docstrings no longer name research labels;
+- since promotion package 8's PRs 8A and 8A′, G's syntax and the static net are in
+  `LocalisedStellar.GeneralisedAxiomSyntax` and `LocalisedStellar.GDerivationBlocks`, and the module
+  imports the second in place of `LocalisedStellar.DerivationNets`, of which it used only the
+  static net.
 
 **Scope.** Syntax only: no execution and no `hMGU`. MLL without units.
 -/

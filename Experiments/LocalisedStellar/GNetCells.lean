@@ -1,4 +1,5 @@
 import Experiments.LocalisedStellar.GCellDerivations
+import Experiments.LocalisedStellar.GNets
 import TranscendentalSyntax.CellNetColouring
 
 /-!
@@ -65,7 +66,10 @@ and `LocalisedStellar.Recognition`, and the main library's `CellNets`, `CellNetP
   `GNet.cellLeaves_nodup`, `GNet.bound`, `GNet.supportBelow`, `GNet.cells_cover`,
   `GNet.netBlockStar_cellAt`, `GNet.toCNet_stars`, `GNet.holdsSite_iff`, `GNet.name_cellAt`,
   `GNet.toCNet_addrs_nodup`, `GNet.starPartition_iff`); the rest of `StaticNet` is a later PR's;
-- four docstrings no longer name research labels.
+- four docstrings no longer name research labels;
+- since promotion package 8's PR 8A′, it imports `LocalisedStellar.GNets` directly: it reached it
+  through `LocalisedStellar.DerivationNets`, which `LocalisedStellar.GCellDerivations` no longer
+  imports.
 
 **Scope.** G-shaped constellations and G-nets on the root placement; layer 2's interface,
 unchanged; no `hMGU`. MLL without units.

@@ -1,5 +1,6 @@
 import Experiments.LocalisedStellar.GNetCells
 import Experiments.LocalisedStellar.SwitchingWitnesses
+import Experiments.LocalisedStellar.Recognition
 
 /-!
 # The localised stellar model: the conditions of a G-net, presented otherwise, and condition (e)
@@ -52,7 +53,8 @@ established reconstruction in the main library. The conditions are the model's.
 7's plan, issuecomment-7176418038, measures the Lean proofs).
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
-`LocalisedStellar.GNetCells` and `LocalisedStellar.SwitchingWitnesses`, through their theorems.
+`LocalisedStellar.GNetCells`, `LocalisedStellar.SwitchingWitnesses` and
+`LocalisedStellar.Recognition`, through their theorems.
 
 **Changes from the research proofs.** The statements and proofs of the probe
 `Probe/PolycategoryStaticNet.lean`, of branch `research/c3-v0-multiplicative` at d10a4f5, but for
@@ -70,7 +72,10 @@ its part that defines `GShape` (in `LocalisedStellar.GNetCells`), unchanged but 
 - not ported, as no promoted result uses it: `GNet.ofShape_stars`;
 - the docstrings of `TreeCondition`, `SwitchingTreeCondition` and the lemmas about them name
   condition (e) in words; the docstring of `support_presentationEquivalent` and three statements are
-  rewrapped, and the header is new.
+  rewrapped, and the header is new;
+- since promotion package 8's PR 8A′, it imports `LocalisedStellar.Recognition` directly: it
+  reached it through `LocalisedStellar.DerivationNets`, which `LocalisedStellar.GCellDerivations` no
+  longer imports.
 
 `GNet.ofPresentationEquivalent_stars`, which package 7's plan left out as unused, is ported: the
 approved plan of promotion package 8 uses it.

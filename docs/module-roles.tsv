@@ -496,6 +496,7 @@ Experiments.LocalisedStellar.ArrowLaws	X
 Experiments.LocalisedStellar.ArrowOperad	X
 Experiments.LocalisedStellar.ArrowTensor	X
 Experiments.LocalisedStellar.StarPolycategoryLaws	X
+Experiments.LocalisedStellar.CutNamings	X
 Experiments.LocalisedStellar.ArrowStarPolycategory	X
 Experiments.LocalisedStellar.ArrowNormalisation	X
 Experiments.LocalisedStellar.NormalisationLaws	X
@@ -540,6 +541,7 @@ Experiments.LocalisedStellar.BlockFusion	X
 Experiments.LocalisedStellar.GNets	X
 Experiments.LocalisedStellar.GNetStarPolycategory	X
 Experiments.LocalisedStellar.GNetFusion	X
+Experiments.LocalisedStellar.GDerivationBlocks	X
 Experiments.LocalisedStellar.AxiomStars	X
 Experiments.LocalisedStellar.DerivationNets	X
 Experiments.LocalisedStellar.GCellDerivations	X
