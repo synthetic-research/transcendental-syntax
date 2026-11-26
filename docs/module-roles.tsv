@@ -546,6 +546,7 @@ Experiments.LocalisedStellar.GNetCells	X
 Experiments.LocalisedStellar.SwitchingWitnesses	X
 Experiments.LocalisedStellar.SwitchingComponents	X
 Experiments.LocalisedStellar.GSequentialisation	X
+Experiments.LocalisedStellar.GProofIdentity	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X

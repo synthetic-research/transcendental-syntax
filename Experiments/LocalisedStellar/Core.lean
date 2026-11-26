@@ -119,7 +119,8 @@ G-derivations as cell derivations, `LocalisedStellar.GNetCells` G-shaped constel
 cell nets, `LocalisedStellar.SwitchingWitnesses` condition (e) against the switchings of a
 placement, `LocalisedStellar.SwitchingComponents` switching partitions as layer 2's components,
 `LocalisedStellar.GSequentialisation` every correct G-net as the net of a cut-free G-derivation,
-and
+`LocalisedStellar.GProofIdentity` A2's kernel for G, by the generic moves and G's decoration
+moves, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -254,7 +255,8 @@ G-derivation, and the interpretation as both, which are in `LocalisedStellar.Axi
 switchings of a placement and layer 2's components, and the sequentialisation of correct G-nets,
 which are in `LocalisedStellar.GCellDerivations`, `LocalisedStellar.GNetCells`,
 `LocalisedStellar.SwitchingWitnesses`, `LocalisedStellar.SwitchingComponents` and
-`LocalisedStellar.GSequentialisation`;
+`LocalisedStellar.GSequentialisation`; A2's kernel for G, by the generic moves and G's decoration
+moves, which is in `LocalisedStellar.GProofIdentity`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
