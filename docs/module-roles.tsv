@@ -559,6 +559,7 @@ Experiments.LocalisedStellar.GProofIdentity	X
 Experiments.LocalisedStellar.GNetConditions	X
 Experiments.LocalisedStellar.GStaticCorrectness	X
 Experiments.LocalisedStellar.GNetStaticComposition	X
+Experiments.LocalisedStellar.GNetCompositionLaws	X
 Experiments.LocalisedStellar.Examples	X
 Experiments.LocalisedStellar.AtomsExamples	X
 Experiments.LocalisedStellar.SoundnessExamples	X
