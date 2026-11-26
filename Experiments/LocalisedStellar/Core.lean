@@ -114,7 +114,12 @@ interpretation, `LocalisedStellar.GeneralisedAxiomProvability` what G proves,
 `LocalisedStellar.BlockFusion` the fused blocks of the wired cut, `LocalisedStellar.GNetFusion`
 those of the composite of two G-nets, `LocalisedStellar.AxiomStars` the stars of a
 G-derivation's axioms and the interpretation, `LocalisedStellar.DerivationNets` the net of a
-G-derivation and the interpretation as its net, and
+G-derivation and the interpretation as its net, `LocalisedStellar.GCellDerivations` G's cells and
+G-derivations as cell derivations, `LocalisedStellar.GNetCells` G-shaped constellations and their
+cell nets, `LocalisedStellar.SwitchingWitnesses` condition (e) against the switchings of a
+placement, `LocalisedStellar.SwitchingComponents` switching partitions as layer 2's components,
+`LocalisedStellar.GSequentialisation` every correct G-net as the net of a cut-free G-derivation,
+and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -245,7 +250,11 @@ fused blocks of the wired cut and of the composite of two G-nets, which are in
 `LocalisedStellar.GNets`, `LocalisedStellar.GNetStarPolycategory`, `LocalisedStellar.BlockFusion`
 and `LocalisedStellar.GNetFusion`; the stars of a G-derivation's axioms, the net of a
 G-derivation, and the interpretation as both, which are in `LocalisedStellar.AxiomStars` and
-`LocalisedStellar.DerivationNets`;
+`LocalisedStellar.DerivationNets`; G's cells, G-shaped constellations and their cell nets, the
+switchings of a placement and layer 2's components, and the sequentialisation of correct G-nets,
+which are in `LocalisedStellar.GCellDerivations`, `LocalisedStellar.GNetCells`,
+`LocalisedStellar.SwitchingWitnesses`, `LocalisedStellar.SwitchingComponents` and
+`LocalisedStellar.GSequentialisation`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of

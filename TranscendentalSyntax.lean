@@ -216,3 +216,4 @@ import TranscendentalSyntax.CellDerivationMoves
 import TranscendentalSyntax.CellDerivationExchange
 import TranscendentalSyntax.CellDerivationCommutation
 import TranscendentalSyntax.CellProofIdentity
+import TranscendentalSyntax.SwitchingPartitionWitnesses
