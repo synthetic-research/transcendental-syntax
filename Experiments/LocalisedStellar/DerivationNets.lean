@@ -7,7 +7,8 @@ import Experiments.LocalisedStellar.ErasedArrowClasses
 # The localised stellar model: the net of a G-derivation, and the interpretation as its net
 
 **The net of a derivation** (`GDeriv.blocks`, `GDeriv.net`), by recursion on the derivation, with
-no relocation, no execution and no choice: one block per axiom occurrence (`Block`), each entry
+no relocation, no execution and no choice: for a cut-free derivation, one block per axiom occurrence
+(`Block`; the cut branch is a placeholder, see `GDeriv.blocks`), each entry
 `(sign, address, variable)` with its leaf traced to the conclusion by explicit address maps,
 - `par`: `(0, π) ↦ (0, l·π)`, `(1, π) ↦ (0, r·π)`, `(k+2, π) ↦ (k+1, π)` (`parAddr`);
 - `tensor`, left premise: `(0, π) ↦ (0, l·π)`, `(k+1, π) ↦ (k+1, π)` (`tensorAddrL`); right
@@ -115,7 +116,10 @@ def Block.move (f : SequentVertex → SequentVertex) (b : Block) : Block :=
   b.map fun c => (c.1, f c.2.1, c.2.2)
 
 /-- **The blocks of a derivation**, by recursion on it: one block per axiom, whose addresses each
-rule moves by its address map. -/
+rule moves by its address map. This describes cut-free derivations only: the definition is total,
+but its cut branch returns only the left premise's blocks. That branch is a placeholder, never to be
+read as the static interpretation of a derivation with cuts; the static treatment of cuts is
+package 8's. The statements here are about cut-free derivations. -/
 def GDeriv.blocks : {Γ : List Formula} → GDeriv Γ → List Block
   | _, .ax e _ => [List.ofFn fun p : Fin e.length => ((e.get p).1, ((p.val, []) : SequentVertex),
       (e.get p).2.2)]
