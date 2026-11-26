@@ -112,7 +112,9 @@ interpretation, `LocalisedStellar.GeneralisedAxiomProvability` what G proves,
 `LocalisedStellar.GNets` correct G-nets and the representation theorem,
 `LocalisedStellar.GNetStarPolycategory` the G-nets up to `~E` as a `∗`-polycategory,
 `LocalisedStellar.BlockFusion` the fused blocks of the wired cut, `LocalisedStellar.GNetFusion`
-those of the composite of two G-nets, and
+those of the composite of two G-nets, `LocalisedStellar.AxiomStars` the stars of a
+G-derivation's axioms and the interpretation, `LocalisedStellar.DerivationNets` the net of a
+G-derivation and the interpretation as its net, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -241,7 +243,9 @@ calculus G of generalised axioms, its stellar interpretation and what it proves,
 correct G-nets, the representation theorem, the G-nets up to `~E` as a `∗`-polycategory, and the
 fused blocks of the wired cut and of the composite of two G-nets, which are in
 `LocalisedStellar.GNets`, `LocalisedStellar.GNetStarPolycategory`, `LocalisedStellar.BlockFusion`
-and `LocalisedStellar.GNetFusion`;
+and `LocalisedStellar.GNetFusion`; the stars of a G-derivation's axioms, the net of a
+G-derivation, and the interpretation as both, which are in `LocalisedStellar.AxiomStars` and
+`LocalisedStellar.DerivationNets`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
