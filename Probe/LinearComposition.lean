@@ -23,6 +23,14 @@ The linear G-nets up to presentation (`LinNetP`) are a sub-`∗`-polycategory wi
 5. **Agreement with execution.** Linearity is also well defined on `NetE` (`linE`), the
    identification `NetP ≅ NetE` maps one to the other (`linE_netPToE`), and C = E restricts
    (`linCompP_eq_netCompE`).
+
+**A limitation.** Closure under static composition is proved with `hMGU` as a premise (through
+`exists_named_gnet`); main's `netCompP` needs none. So `linNet_fuse`, `linCompP` and
+`linP_rightStarUnits` take `hMGU`, though nothing in the composite executes: the charge count's
+lemmas (`entry_sign`, `entry_unique`, `cover_left`, `cover_right`, through `blocks_nodup`,
+`mem_unique` and `endPartner_spec`) are stated for G-nets at the composite's place, and naming the
+operands' cells there as G-nets goes through `isSignTestedArrow_closed hMGU`. A static route would
+restate those lemmas for the moved blocks of the cells, from structural hypotheses.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeLinear

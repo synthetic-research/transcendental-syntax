@@ -1,4 +1,4 @@
-import Probe.LinearComposition
+import Probe.LinearPairings
 
 /-!
 # Research probe (#58, C3): the axioms of the linear sector's headlines
@@ -39,5 +39,20 @@ namespace TranscendentalSyntax.MLL.ProbeLinear
 #print axioms linP_rightStarUnits
 #print axioms linE_netPToE
 #print axioms linCompP_eq_netCompE
+
+-- Item 5: the forgetful map from linear arrows to their pairings.
+#print axioms forest_count_le
+#print axioms connected_of_forest_count
+#print axioms tree_iff_forest_count
+#print axioms isPart_pairPart
+#print axioms pairPart_le_starPartition
+#print axioms pairPart_linking
+#print axioms linMember_pairing_forest
+#print axioms linMember_iff_forest_count
+#print axioms starCount_eq_one_of_noTensor
+#print axioms fusedStar_linMember
+#print axioms pairPart_splitStars
+#print axioms splitStars_not_placed
+#print axioms review19_example
 
 end TranscendentalSyntax.MLL.ProbeLinear
