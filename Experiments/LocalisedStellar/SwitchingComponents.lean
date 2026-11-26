@@ -189,11 +189,11 @@ theorem switchingToLibrary_of_r {σ : CellNets.Switching} {w : CellNets.Addr} (h
   rfl
 
 theorem child_toVertex_left (w : CellNets.Addr) : child w.toVertex .left = (w.child .l).toVertex :=
-  (toVertex_child w .l).symm
+  (CellNets.Addr.toVertex_child w .l).symm
 
 theorem child_toVertex_right (w : CellNets.Addr) :
     child w.toVertex .right = (w.child .r).toVertex :=
-  (toVertex_child w .r).symm
+  (CellNets.Addr.toVertex_child w .r).symm
 
 /-- **The names of the components**: `top`, or an address at or above `w`. -/
 theorem comps_name (σ : CellNets.Switching) : ∀ (C : Formula) (w top : CellNets.Addr)
@@ -422,7 +422,7 @@ theorem sequentSwitchingPartition_iff_comps (σ : CellNets.Switching) :
       have h₂ := sequentSwitchingPartition_iff_comps σ Γ (m + 1) x y
       show switchingPartition (switchingToLibrary σ) C (m, []) x y ∨
         sequentSwitchingPartition (switchingToLibrary σ) Γ (m + 1) x y ↔ _
-      rw [h₁, h₂, List.length_cons, rootAddrs_succ_eq_cons, List.zip_cons_cons]
+      rw [h₁, h₂, List.length_cons, CellNets.rootAddrs_succ, List.zip_cons_cons]
       simp only [List.mem_cons, exists_eq_or_imp]
 
 /-- **The leaf sites of the roots**, leaf by leaf. -/
@@ -456,10 +456,10 @@ theorem mem_zip_rootAddrs {Γ : List Formula} {m : Nat} {c : Formula × CellNets
     (hc : c ∈ Γ.zip (CellNets.rootAddrs m Γ.length)) :
     ∃ j, c.2 = (m + j, []) ∧ Γ[j]? = some c.1 := by
   have hm : (c.1, c.2.toVertex) ∈ rootPlacement Γ m := by
-    rw [← map_zip_rootAddrs Γ m]
+    rw [← CellNets.toPlacement_rootAddrs Γ m]
     exact List.mem_map.mpr ⟨c, hc, rfl⟩
   obtain ⟨j, hj, hj'⟩ := mem_rootPlacement Γ m hm
-  exact ⟨j, toVertex_injective hj, hj'⟩
+  exact ⟨j, CellNets.Addr.toVertex_injective hj, hj'⟩
 
 /-- **The switching partition of a sequent at its roots is the kernel of layer 2's component**,
 on the leaf sites. -/

@@ -74,7 +74,7 @@ open SourceStellar
 open SitePartition (Part IsPart Tree Forest Orth Wit Dom DomApart Setting TestFamily comp
   forest_compose forest_symm forest_union_apart forest_of_subsingleton comp_union_apart comp_congr
   tree_compose isPart_comp isPart_union wit_basic wit_nonempty formulaSites_nonempty
-  testFamily_basic)
+  testFamily_basic DualWitFamily)
 
 /-! ## The member partitions of a placement -/
 

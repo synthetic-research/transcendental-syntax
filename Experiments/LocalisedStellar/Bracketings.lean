@@ -1,6 +1,6 @@
 import Experiments.LocalisedStellar.PartitionGluing
 import Experiments.LocalisedStellar.Placements
-import Experiments.LocalisedStellar.SequentStarPartitions
+import TranscendentalSyntax.CellNetPartitions
 
 /-!
 # The localised stellar model: bracketings of a placement
@@ -52,7 +52,7 @@ and `Probe/BlockAssociativity.lean` (its `exists_bracketing`), of branch
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
-open SitePartition (Part Wit)
+open SitePartition (Part Wit DualWitFamily)
 
 /-! ## Bracketings, their placements and their iterated pars -/
 

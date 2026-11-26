@@ -1,5 +1,6 @@
 import Experiments.LocalisedStellar.IteratedPars
 import Experiments.LocalisedStellar.OneClassTrees
+import Experiments.LocalisedStellar.SequentStarPartitions
 
 /-!
 # The localised stellar model: the trees of a placement's members and tests
@@ -73,7 +74,7 @@ namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
 open SitePartition (Part IsPart Tree Orth Dom TestFamily partition_tree testFamily_basic
-  testFamily_append)
+  testFamily_append DualWitFamily)
 
 /-! ## The partition theorem for placements -/
 

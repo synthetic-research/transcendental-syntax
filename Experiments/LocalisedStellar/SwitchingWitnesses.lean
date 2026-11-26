@@ -15,8 +15,9 @@ G-net (`GNet.tree_of_switching`). This is static: no execution and no `hMGU`.
 
 In the localised stellar model ((V0) in #58, C3). Like the rest of the model, this is an
 experimental alternative in the blueprint's sense (role X), not ES2022 as printed; (c) stays the
-established reconstruction in the main library. The family of dual witnesses (`DualWitFamily`) and
-condition (e) are the model's; the formula level, which is generic, is in the main library.
+established reconstruction in the main library. Condition (e) is the model's; the family of dual
+witnesses (`SitePartition.DualWitFamily`, `CellNetPartitions`) and the formula level, which are
+generic, are in the main library.
 
 **The proof** (#58 issuecomment-7166971009).
 
@@ -41,7 +42,7 @@ unchanged; any placement; no `hMGU`. MLL without units.
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
-open SitePartition (Part SwitchPart switchPart_wit union)
+open SitePartition (Part SwitchPart switchPart_wit union DualWitFamily)
 
 /-! ## Switchings of a placement -/
 

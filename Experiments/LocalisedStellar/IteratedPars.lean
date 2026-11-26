@@ -1,6 +1,7 @@
 import Experiments.LocalisedStellar.BracketingRelocation
 import Experiments.LocalisedStellar.Freezing
 import Experiments.LocalisedStellar.PartitionRelocation
+import Experiments.LocalisedStellar.TestNormalForms
 
 /-!
 # The localised stellar model: the tests of iterated pars

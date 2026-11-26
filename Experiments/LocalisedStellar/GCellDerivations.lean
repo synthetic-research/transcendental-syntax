@@ -12,7 +12,8 @@ no execution and no `hMGU`.
   concluding `GAxiom.sequent e`; not empty (`polar` gives an entry) and of literals.
 - **Addresses**: layer 2's `Side` and `Addr` against the library's `Branch` and `SequentVertex`
   (`CellNets.Side.toBranch` and `CellNets.Addr.toVertex` of the main library's `CellNetPartitions`,
-  and `vertexToAddr` here), inverse to each other and commuting with `child`.
+  and `vertexToAddr` here), inverse to each other and commuting with `child` (the main library's
+  `CellNets.Addr.toVertex_child`).
 - **Derivations**: cut-free G-derivations and layer 2's derivations over `GSig` are the same trees
   (`GDeriv.toCDeriv`, `GDeriv.ofCDeriv`, and `GDeriv.ofCDeriv_toCDeriv`), and the latter are
   cut-free as G-derivations (`GDeriv.cutFree_ofCDeriv`).
@@ -46,6 +47,8 @@ for these:
   `GDeriv.ofCDeriv_toCDeriv`, `blocks_ofCDeriv_at` and `blocks_ofCDeriv`;
 - `length_cellSwapAt` is `main`'s `CellNets.length_swapAt`, with the same statement, and is not
   ported; nor is `CDeriv.toCDeriv_toGDeriv`, the other round trip, which no promoted result uses;
+- `toVertex_child` is `main`'s `CellNets.Addr.toVertex_child`, with the same statement, and is not
+  ported;
 - four docstrings no longer name research labels;
 - since promotion package 8's PRs 8A and 8A′, G's syntax and the static net are in
   `LocalisedStellar.GeneralisedAxiomSyntax` and `LocalisedStellar.GDerivationBlocks`, and the module
@@ -100,11 +103,6 @@ theorem toVertex_vertexToAddr (v : SequentVertex) :
   congr 1
   conv => rhs; rw [← List.map_id l]
   exact List.map_congr_left fun s _ => by cases s <;> rfl
-
-/-- **`toVertex` commutes with `child`.** -/
-theorem toVertex_child (a : CellNets.Addr) (s : CellNets.Side) :
-    (a.child s).toVertex = child a.toVertex s.toBranch := by
-  simp [CellNets.Addr.child, CellNets.Addr.toVertex, child]
 
 /-! ## Derivations -/
 

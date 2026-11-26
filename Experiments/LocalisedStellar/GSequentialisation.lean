@@ -106,7 +106,7 @@ theorem cellSites_nodup {cells : List (CellNets.PCell S)}
     (hnd : (cells.flatMap fun c => c.addrs).Nodup) : (cellSites cells).Nodup := by
   rw [cellSites_eq]
   exact List.pairwise_map.mpr
-    (hnd.imp fun hne e => hne (toVertex_injective (StableSite.address.inj e)))
+    (hnd.imp fun hne e => hne (CellNets.Addr.toVertex_injective (StableSite.address.inj e)))
 
 /-- **The kernel graph of the component and the cell of a site is the incidence multigraph.**
 With the sites named by their cells (`cellSites`, `siteCell`) and by their components (`f`),
@@ -195,7 +195,7 @@ theorem zip_rootAddrs_apart : ∀ (Γ : List Formula) (k : Nat),
     CellNets.Plc.Apart (Γ.zip (CellNets.rootAddrs k Γ.length))
   | [], _ => List.Pairwise.nil
   | A :: Γ, k => by
-      rw [List.length_cons, rootAddrs_succ_eq_cons, List.zip_cons_cons]
+      rw [List.length_cons, CellNets.rootAddrs_succ, List.zip_cons_cons]
       refine List.Pairwise.cons (fun c hc => ?_) (zip_rootAddrs_apart Γ (k + 1))
       obtain ⟨j, hj, -⟩ := mem_zip_rootAddrs hc
       refine ⟨fun h => ?_, fun h => ?_⟩ <;>

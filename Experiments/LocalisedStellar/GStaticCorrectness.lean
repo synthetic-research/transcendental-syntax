@@ -25,9 +25,9 @@ the main library's cell partition (`starPartition_cellNet_iff`, `starPartition_c
 `CellNets.cellPart`).
 
 **Condition (e), the tree condition, from Theorem W** (`GDeriv.net_treeCondition_of`,
-`netsTreeCondition_of`): Theorem W at the roots for G's cells (`GSig`), read through
-`toPlacement_zip_rootAddrs`, the equality of the model's family of dual witnesses with the main
-library's (`dualWitFamily_eq`), and `starPartition_cellNet`. With it the G-net of a cut-free
+`netsTreeCondition_of`): Theorem W at the roots for G's cells (`GSig`), read through the main
+library's `CellNets.toPlacement_rootAddrs` and `starPartition_cellNet`; the family of dual witnesses
+is the main library's `SitePartition.DualWitFamily` on both sides. With it the G-net of a cut-free
 derivation is static (`GDeriv.gnetStatic_of`, its stars the net). Without it, the tree condition is
 the hypothesis of `GDeriv.gnetOfTree`.
 
@@ -68,13 +68,14 @@ and `GDeriv.gnetStatic_of_stars`. The criterion and the correspondence are state
 **The import for Theorem W.** The module imports `CellNetWitnesses` for Theorem W only, and uses
 it only for `CellNets.witnessOrthogonal`, in `netsTreeCondition` and `GDeriv.gnetStatic`. The
 research statement, `CellNets.WitnessOrthogonal`, and everything it unfolds to (192 constants) are
-literally `main`'s. The import adds two P modules of syntax and combinatorics to this module's
-import closure, `CellNetWitnesses` and `PartitionGluing`. The rest of `CellNetWitnesses`' closure,
-which contains execution modules of the main library and, through `CellSequentialisation`, the
-Local Yeo theorem, is already in the closure through `LocalisedStellar.GProofIdentity`. Theorem
-W's own proof (`CellNets.cellsAt_orth`) is an induction on the derivation that uses no execution
-and no sequentialisation: `CellNetWitnesses` imports sequentialisation only for its corollary on
-nets.
+literally `main`'s. The import adds one P module of syntax and combinatorics to this module's
+import closure, `CellNetWitnesses`: its gluing, `PartitionGluing`, is already there, through the
+model's `LocalisedStellar.PartitionGluing` and `LocalisedStellar.FusedWires`, which use it. The
+rest of `CellNetWitnesses`' closure, which contains execution modules of the main library and,
+through `CellSequentialisation`, the Local Yeo theorem, is already in the closure through
+`LocalisedStellar.GProofIdentity`. Theorem W's own proof (`CellNets.cellsAt_orth`) is an induction
+on the derivation that uses no execution and no sequentialisation: `CellNetWitnesses` imports
+sequentialisation only for its corollary on nets.
 
 **Stellar interpretation** (`GDeriv.gnet_eq_gnetStatic`): the executing G-net `GDeriv.gnet` is the
 static one, since both have the net for stars. It is the only declaration here that takes `hMGU`,
@@ -119,8 +120,11 @@ unchanged but for these:
   `LocalisedStellar.GNetCells`; the probe's `erasePlain_eq_of_noPlain` is the model's
   `erasePlain_eq_self_of_not_plain`, whose hypothesis binds its variables explicitly; and
   `ProbeResidual.rayRef_of_some` is the model's `rayRef_of_some`.
-- `dualWitFamily_eq` compares the model's `DualWitFamily` (the probe's
-  `ProbeFormulaAssociativity.DualWitFamily`) with `SitePartition.DualWitFamily`.
+- the probe's `dualWitFamily_eq` and `toPlacement_zip_rootAddrs` are not ported: the family of
+  dual witnesses is `main`'s `SitePartition.DualWitFamily` (the probe's
+  `ProbeFormulaAssociativity.DualWitFamily`, the same definition), so no two families are compared,
+  and the roots are read as the root placement by `main`'s `CellNets.toPlacement_rootAddrs` at
+  `k = 0`; `toVertex_injective` is `main`'s `CellNets.Addr.toVertex_injective`.
 - Not ported, as no promoted result uses them: `GDeriv.gnetOfTree_stars`,
   `GDeriv.net_condE_of_gnet` and `GDeriv.gnet_eq_gnetOfTree`.
 - Docstrings and section headings no longer cite research notes or labels, and name condition (e)
@@ -268,7 +272,8 @@ theorem cellNet_gShape (hc : Covers (Γ.zip (rootAddrs 0 Γ.length)) cs) :
       have := hp'
       rw [List.length_zip] at this
       omega
-    obtain ⟨rfl, rfl⟩ := flatMap_getElem_inj hnd hk hk' hpa hpa' (toVertex_injective ha)
+    obtain ⟨rfl, rfl⟩ := flatMap_getElem_inj hnd hk hk' hpa hpa'
+      (CellNets.Addr.toVertex_injective ha)
     rfl
   · -- (a) every leaf is held
     obtain ⟨c₀, hc₀, hs⟩ := hℓ
@@ -413,24 +418,6 @@ theorem starPartition_cellNet (hc : Covers (Γ.zip (rootAddrs 0 Γ.length)) cs) 
     starPartition (cellNet cs) (placedSign (rootPlacement Γ 0)) = CellNets.cellPart cs :=
   funext fun _ => funext fun _ => propext (starPartition_cellNet_iff hc)
 
-/-- **The model's family of dual witnesses is the main library's**: the two definitions are the
-same recursion (`DualWitFamily`, `SitePartition.DualWitFamily`). -/
-theorem dualWitFamily_eq : ∀ Θ : Placement,
-    DualWitFamily Θ = SitePartition.DualWitFamily Θ
-  | [] => rfl
-  | (C, w) :: Θ => by
-      funext W
-      show (∃ W₁ W₂, SitePartition.Wit C.dual w W₁ ∧
-          DualWitFamily Θ W₂ ∧ W = SitePartition.union W₁ W₂) =
-        (∃ W₁ W₂, SitePartition.Wit C.dual w W₁ ∧ SitePartition.DualWitFamily Θ W₂ ∧
-          W = SitePartition.union W₁ W₂)
-      rw [dualWitFamily_eq Θ]
-
-/-- **The roots, as a placement of cell nets read in the library, are the root placement.** -/
-theorem toPlacement_zip_rootAddrs (Γ : List Formula) :
-    CellNets.Plc.toPlacement (Γ.zip (rootAddrs 0 Γ.length)) = rootPlacement Γ 0 :=
-  map_zip_rootAddrs Γ 0
-
 end Partitions
 
 /-! ## The G-net of a derivation, with the tree condition as a hypothesis -/
@@ -557,15 +544,15 @@ open CellNets (rootAddrs)
 
 /-- **The tree condition for the net of a cut-free G-derivation, from Theorem W** (the main
 library's `CellNets.WitnessOrthogonal`, as a hypothesis): the theorem at the roots, for `G`'s cells
-(`GSig`), read through the roots as the root placement (`toPlacement_zip_rootAddrs`), the two
-families of dual witnesses (`dualWitFamily_eq`), the cell partition as the star partition
+(`GSig`), read through the roots as the root placement (the main library's
+`CellNets.toPlacement_rootAddrs`), the cell partition as the star partition
 (`starPartition_cellNet`) and the net as the cells' net (`GDeriv.net_eq_cellNet`). -/
 theorem GDeriv.net_treeCondition_of (hW : CellNets.WitnessOrthogonal) (d : GDeriv Γ)
     (hd : d.CutFree) : TreeCondition (rootPlacement Γ 0) d.net := by
   intro N hN
   have h := hW GSig Γ (d.toCDeriv hd) (rootAddrs 0 Γ.length) (length_rootAddrs Γ)
-    (zip_rootAddrs_apart Γ 0) N (by rw [toPlacement_zip_rootAddrs]; exact hN)
-  rw [toPlacement_zip_rootAddrs, ← dualWitFamily_eq, ← starPartition_cellNet (covers_cellsAt _),
+    (zip_rootAddrs_apart Γ 0) N (by rw [CellNets.toPlacement_rootAddrs Γ 0]; exact hN)
+  rw [CellNets.toPlacement_rootAddrs Γ 0, ← starPartition_cellNet (covers_cellsAt _),
     ← GDeriv.net_eq_cellNet d hd] at h
   exact h
 

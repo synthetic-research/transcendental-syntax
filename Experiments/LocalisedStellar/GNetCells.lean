@@ -52,15 +52,16 @@ and `LocalisedStellar.Recognition`, and the main library's `CellNets`, `CellNetP
 `GShape` (`GShape`, `GNet.toGShape` and `rayRef_starAt_iff`), of branch
 `research/c3-v0-multiplicative` at d10a4f5, unchanged but for these:
 - the names: `rayLeaf` and `rayLeaf_siteRay` are `rayCellLeaf` and `rayCellLeaf_siteRay`, since
-  `main`'s `LocalisedStellar.rayLeaf` is another notion; `rootAddrs_succ` is
-  `rootAddrs_succ_eq_cons`, since `main`'s `CellNets.rootAddrs_succ`, the same statement, is in
-  `CellNetWitnesses`, which this module does not import; `VarSide`, `VarClasses` and `VarPayloads`
+  `main`'s `LocalisedStellar.rayLeaf` is another notion; `VarSide`, `VarClasses` and `VarPayloads`
   are `VariableSide`, `VariableClasses` and `VariablePayloads`;
-- four duplicates are dropped for `main`'s, with the same statements: `getElem_inj_of_nodup`,
-  `litLeaves_nodup`, `flatMap_congr_mem` and `rayRef_starAt` are `CellNets.nodup_getElem_inj`,
-  `CellNets.litLeaves_nodup`, `CellNets.flatMap_congr_mem` (with its hypothesis explicit) and
-  `MLL.rayRef_starAt`; and `litLeaves_below` is `main`'s `CellNets.litLeaves_below`, whose
-  `Addr.Below` unfolds to the probe's conclusion;
+- five duplicates are dropped for `main`'s, with the same statements: `getElem_inj_of_nodup`,
+  `litLeaves_nodup`, `flatMap_congr_mem`, `rayRef_starAt` and `rootAddrs_succ` are
+  `CellNets.nodup_getElem_inj`, `CellNets.litLeaves_nodup`, `CellNets.flatMap_congr_mem` (with its
+  hypothesis explicit), `MLL.rayRef_starAt` and `CellNets.rootAddrs_succ`; and three for `main`'s
+  forms of them: `litLeaves_below` is `CellNets.litLeaves_below`, whose `Addr.Below` unfolds to the
+  probe's conclusion, `toVertex_injective` is `CellNets.Addr.toVertex_injective`, stated with
+  `Function.Injective`, and `map_zip_rootAddrs` is `CellNets.toPlacement_rootAddrs`, whose
+  `CellNets.Plc.toPlacement` unfolds to the probe's map;
 - not ported, as no promoted result uses them: the `GNet` forms of the construction's steps
   (`GNet.ray_spec`, `GNet.rayAddr_inj`, `GNet.gAxiom_starAt`, `GNet.cellAt`, `GNet.leaves_cellAt`,
   `GNet.cellLeaves_nodup`, `GNet.bound`, `GNet.supportBelow`, `GNet.cells_cover`,
@@ -342,9 +343,6 @@ end Occurrences
 
 section Leaves
 
-theorem toVertex_injective {a a' : CellNets.Addr} (h : a.toVertex = a'.toVertex) : a = a' := by
-  rw [← vertexToAddr_toVertex a, ← vertexToAddr_toVertex a', h]
-
 /-- **The leaves of a formula at an address are its literals there.** -/
 theorem mem_litLeaves_iff : ∀ (C : Formula) (w : CellNets.Addr) (L : Formula) (a : CellNets.Addr),
     (L, a) ∈ CellNets.litLeaves C w ↔ LiteralAt C w.toVertex (.address a.toVertex) L a.toVertex
@@ -354,44 +352,30 @@ theorem mem_litLeaves_iff : ∀ (C : Formula) (w : CellNets.Addr) (L : Formula) 
       · rintro ⟨rfl, rfl⟩
         exact ⟨rfl, rfl, rfl⟩
       · rintro ⟨rfl, h, -⟩
-        exact ⟨rfl, toVertex_injective h⟩
+        exact ⟨rfl, CellNets.Addr.toVertex_injective h⟩
   | .negAtom _, w, L, a => by
       simp only [CellNets.litLeaves, List.mem_singleton, Prod.mk.injEq, LiteralAt]
       constructor
       · rintro ⟨rfl, rfl⟩
         exact ⟨rfl, rfl, rfl⟩
       · rintro ⟨rfl, h, -⟩
-        exact ⟨rfl, toVertex_injective h⟩
+        exact ⟨rfl, CellNets.Addr.toVertex_injective h⟩
   | .tensor A B, w, L, a => by
       simp only [CellNets.litLeaves, List.mem_append, LiteralAt, mem_litLeaves_iff A,
-        mem_litLeaves_iff B, toVertex_child]
+        mem_litLeaves_iff B, CellNets.Addr.toVertex_child]
       rfl
   | .par A B, w, L, a => by
       simp only [CellNets.litLeaves, List.mem_append, LiteralAt, mem_litLeaves_iff A,
-        mem_litLeaves_iff B, toVertex_child]
-      rfl
-
-theorem rootAddrs_succ_eq_cons (k n : Nat) :
-    CellNets.rootAddrs k (n + 1) = (k, []) :: CellNets.rootAddrs (k + 1) n := by
-  simp only [CellNets.rootAddrs, List.range_succ_eq_map, List.map_cons, List.map_map,
-    Nat.add_zero, List.cons.injEq, true_and]
-  exact List.map_congr_left fun j _ => by simp only [Function.comp_apply]; congr 1; omega
-
-/-- **The root placement, in layer 2's addresses.** -/
-theorem map_zip_rootAddrs : ∀ (Γ : List Formula) (k : Nat),
-    (Γ.zip (CellNets.rootAddrs k Γ.length)).map (fun c => (c.1, c.2.toVertex)) = rootPlacement Γ k
-  | [], _ => rfl
-  | A :: Γ, k => by
-      rw [List.length_cons, rootAddrs_succ_eq_cons, List.zip_cons_cons, List.map_cons,
-        map_zip_rootAddrs Γ (k + 1)]
+        mem_litLeaves_iff B, CellNets.Addr.toVertex_child]
       rfl
 
 /-- **The leaves of the roots are the literals of the root placement.** -/
 theorem mem_leaves_iff (Γ : List Formula) (k : Nat) (L : Formula) (a : CellNets.Addr) :
     (L, a) ∈ CellNets.Plc.leaves (Γ.zip (CellNets.rootAddrs k Γ.length)) ↔
       PlacedLiteral (rootPlacement Γ k) (.address a.toVertex) L := by
-  rw [← map_zip_rootAddrs Γ k]
-  simp only [CellNets.Plc.leaves, List.mem_flatMap, PlacedLiteral, List.mem_map]
+  rw [← CellNets.toPlacement_rootAddrs Γ k]
+  simp only [CellNets.Plc.leaves, CellNets.Plc.toPlacement, List.mem_flatMap, PlacedLiteral,
+    List.mem_map]
   constructor
   · rintro ⟨c, hc, h⟩
     exact ⟨_, ⟨c, hc, rfl⟩, a.toVertex, (mem_litLeaves_iff _ _ _ _).mp h⟩
@@ -410,7 +394,7 @@ theorem leaves_nodup : ∀ (Γ : List Formula) (k : Nat),
     ((CellNets.Plc.leaves (Γ.zip (CellNets.rootAddrs k Γ.length))).map Prod.snd).Nodup
   | [], _ => List.nodup_nil
   | A :: Γ, k => by
-      rw [List.length_cons, rootAddrs_succ_eq_cons, List.zip_cons_cons]
+      rw [List.length_cons, CellNets.rootAddrs_succ, List.zip_cons_cons]
       simp only [CellNets.Plc.leaves, List.flatMap_cons, List.map_append]
       rw [List.nodup_append]
       refine ⟨CellNets.litLeaves_nodup A _, leaves_nodup Γ (k + 1), fun a ha b hb e => ?_⟩
@@ -422,7 +406,7 @@ theorem leaves_nodup : ∀ (Γ : List Formula) (k : Nat),
       have h₂ := (CellNets.litLeaves_below _ _ _ hy').1
       rw [hyx] at h₂
       have hm : (c.1, c.2.toVertex) ∈ rootPlacement Γ (k + 1) := by
-        rw [← map_zip_rootAddrs Γ (k + 1)]
+        rw [← CellNets.toPlacement_rootAddrs Γ (k + 1)]
         exact List.mem_map.mpr ⟨c, hc, rfl⟩
       obtain ⟨j, hj, -⟩ := mem_rootPlacement Γ (k + 1) hm
       simp only [CellNets.Addr.toVertex, Prod.mk.injEq] at hj
