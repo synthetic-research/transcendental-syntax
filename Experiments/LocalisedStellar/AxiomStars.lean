@@ -4,7 +4,8 @@ import Experiments.LocalisedStellar.GeneralisedAxioms
 # The localised stellar model: the stars of a G-derivation's axioms, and the interpretation
 
 **The stars of the axioms, relocated** (`GDeriv.axStars`), by recursion on a derivation, with
-relocations and namings only: no execution and no `hMGU`.
+relocations and namings only: no execution and no `hMGU`. They describe cut-free derivations; the
+cut branch is a placeholder (see `GDeriv.axStars`).
 - an axiom gives its star, `gStar e`;
 - ⅋ relocates by the relocation of `par_mem`, the first two roots to the children of the root `0`;
 - ⊗ gives the union of the two premises relocated: the left one with `A` at the left child of the
@@ -113,8 +114,11 @@ from `|Γ| + 1`. -/
 noncomputable abbrev tensorRelRight (B : Formula) (Γ Δ : List Formula) : SiteRelocation :=
   moveRel (rootPlacement (B :: Δ) 0) ((B, child (0, []) .right) :: rootPlacement Δ (Γ.length + 1))
 
-/-- **The stars of the axioms of a derivation, each relocated to its leaves.** The cut case is not
-used: the statements are about cut-free derivations. -/
+/-- **The stars of the axioms of a derivation, each relocated to its leaves.** This describes
+cut-free derivations only: the definition is total, but its cut branch returns only the left
+premise's stars. That branch is a placeholder, never to be read as the static interpretation of a
+derivation with cuts; the static treatment of cuts is package 8's. The statements here are about
+cut-free derivations. -/
 noncomputable def GDeriv.axStars : {Γ : List Formula} → GDeriv Γ → RawConstellation signature
   | _, .ax e _ => gStar e
   | _, .par (A := A) (B := B) (Γ := Γ) d =>
