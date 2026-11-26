@@ -1,4 +1,5 @@
 import Probe.LinearCalculus
+import Probe.ErasedSeparation
 
 /-!
 # Research probe (#58, C3): the axioms of the linear sector's headlines
@@ -67,5 +68,10 @@ namespace TranscendentalSyntax.MLL.ProbeLinear
 #print axioms dProv_of_linear
 #print axioms dProv_of_glin
 #print axioms gLinProvCF_iff
+
+-- Item 7 (review 20): M2.9, `~E` is complete on the sign-tested sector.
+#print axioms pairPart_presentationEquivalent
+#print axioms presentationEquivalent_of_partitions
+#print axioms erasedEquivalent_iff_partitions
 
 end TranscendentalSyntax.MLL.ProbeLinear
