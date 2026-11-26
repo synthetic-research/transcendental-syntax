@@ -51,6 +51,7 @@ import Probe.PolycategoryCutReductionDefs
 import Probe.PolycategoryCutReduction
 import Probe.PolycategoryStaticFusion
 import Probe.PolycategoryFusionExecution
+import Probe.PolycategoryStaticNetCuts
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -92,7 +93,8 @@ run_cmd do
     `Probe.PolycategoryStaticNet, `Probe.PolycategoryStaticCorrectness,
     `Probe.PolycategoryAtomicMerge, `Probe.PolycategoryStaticFusionDefs,
     `Probe.PolycategoryCutReductionDefs, `Probe.PolycategoryCutReduction,
-    `Probe.PolycategoryStaticFusion, `Probe.PolycategoryFusionExecution]
+    `Probe.PolycategoryStaticFusion, `Probe.PolycategoryFusionExecution,
+    `Probe.PolycategoryStaticNetCuts]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -769,3 +771,17 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution.isFusion_decode
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution.cutUnion_dual
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution.fuseBlocks_atomic
+-- Static composition (P3): cut reduction keeps the static net, and S = C
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.sblocks_eq_blocks
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.sblocks_leaf
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.sblocks_lt
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.sblocks_exchWord
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.sblocks_cutForm
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.axAx_sblocks
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.sblocks_tensorPar
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.sblocks_parTensor
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.CutRed.sblocks
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.Step.sblocks
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.Steps.sblocks
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.normalForm_equiv
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.steps_cutForm_net

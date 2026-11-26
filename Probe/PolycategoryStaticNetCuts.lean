@@ -53,7 +53,26 @@ every rule keeps the static net up to presentation, with no correctness hypothes
   a change of presentation of an operand carries through the fusion (F1′ and uniqueness,
   `presEquiv_fuseBlocks_congr`).
 
-Static: no execution, no interpretation, no `hMGU` and no correctness.
+**Correction to the design, §4.5** [Lean]: the design lists `parR` and `tensorRR` (with the tensor
+commutations) among the rules that need the freshening. Only `tensorLL`, `tensorRL` and the two key
+cases need it: in `parR`, `tensorRR`, `tensorLR`, `parL`, `exchL` and `exchR` the pushed relocation is
+injective and sends the inner interface onto the redex's, and plain F3 applies.
+
+**The normal forms** (§4.5, §4.6).
+- `GDeriv.normalForm_equiv`: two cut-free reducts of one derivation are `GDeriv.Equiv`. Their nets
+  present one static net (`GDeriv.Steps.sblocks`, `GDeriv.sblocks_eq_blocks`, F0), and A2's static
+  kernel (`GDeriv.net_presentationEquivalent_iff`) concludes. No confluence is used.
+- `steps_cutForm_net` (S = C): the net of a cut-free reduct of the cut-form presents the static
+  fusion `fuseCut` of the operands' nets (`GDeriv.sblocks_cutForm`, three times
+  `GDeriv.sblocks_eq_blocks`, F0).
+
+Both are the design's statements with the laws as a leading hypothesis `hF : FusionLaws`, to be
+discharged by P1's `fusionLaws`. Lemmas that duplicate P1's are private, to be removed at
+integration; the module imports the two day-1 interfaces only.
+
+Static: no execution, no interpretation and no `hMGU`, and no theorem here takes a correctness
+hypothesis. Only `GDeriv.normalForm_equiv` reaches a correctness notion (`CellNets.Correct`), inside
+A2's static kernel, whose proof goes through sequentialisation.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeMultiplicative
@@ -415,21 +434,21 @@ theorem permAddr_swapIso {L : List Formula} {i : Nat} (h : i + 1 < L.length) :
 
 /-- **The relocation of the left premise of a cut**: root `j` stays before `k`, goes to `c` at
 `k`, and to `j - 1` after `k`, below `n`. -/
-def cutLeft (k n c : Nat) (v : SequentVertex) : SequentVertex :=
+def cutLeftAddr (k n c : Nat) (v : SequentVertex) : SequentVertex :=
   (if v.1 < k then v.1 else if v.1 = k then c else if v.1 < n then v.1 - 1 else v.1, v.2)
 
 /-- **The relocation of the right premise of a cut**: root `j` goes to `o + j` before `l`, to
 `c + 1` at `l`, and to `o + j - 1` after `l`, below `n`. -/
-def cutRight (o l n c : Nat) (v : SequentVertex) : SequentVertex :=
+def cutRightAddr (o l n c : Nat) (v : SequentVertex) : SequentVertex :=
   (if v.1 < l then o + v.1 else if v.1 = l then c + 1 else if v.1 < n then o + v.1 - 1 else v.1,
     v.2)
 
 theorem permAddr_leftNames (A : Formula) (Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula) (v : SequentVertex) :
     permAddr (leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂) v =
-      cutLeft Δ₁.length (Δ₁.length + 1 + Δ₂.length) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v := by
+      cutLeftAddr Δ₁.length (Δ₁.length + 1 + Δ₂.length) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v := by
   obtain ⟨j, π⟩ := v
   rw [permAddr_eq]
-  simp only [leftNames, List.map_append, List.map_cons, map_snd_zipIdx, cutLeft]
+  simp only [leftNames, List.map_append, List.map_cons, map_snd_zipIdx, cutLeftAddr]
   by_cases h₁ : j < Δ₁.length
   · rw [List.getElem?_append_left (by simpa using h₁), List.getElem?_range' h₁]
     ite_omega
@@ -452,11 +471,11 @@ theorem permAddr_leftNames (A : Formula) (Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula
 
 theorem permAddr_rightNames (A : Formula) (Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula) (v : SequentVertex) :
     permAddr (rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂) v =
-      cutRight (Δ₁.length + Δ₂.length) Ψ₁.length (Ψ₁.length + 1 + Ψ₂.length)
+      cutRightAddr (Δ₁.length + Δ₂.length) Ψ₁.length (Ψ₁.length + 1 + Ψ₂.length)
         (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v := by
   obtain ⟨j, π⟩ := v
   rw [permAddr_eq]
-  simp only [rightNames, List.map_append, List.map_cons, map_snd_zipIdx, cutRight]
+  simp only [rightNames, List.map_append, List.map_cons, map_snd_zipIdx, cutRightAddr]
   by_cases h₁ : j < Ψ₁.length
   · rw [List.getElem?_append_left (by simpa using h₁), List.getElem?_range' h₁]
     ite_omega
@@ -635,7 +654,7 @@ theorem GDeriv.sblocks_cutForm (A : Formula) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List For
     obtain ⟨j, π⟩ := v
     rw [show List.range' 0 Δ₁.length = blockWord 0 Δ₁.length 1 from rfl,
       permAddr_wordIso_blockWord (by simp), permAddr_leftNames, permAddr_leftNames, hc]
-    simp only [cutLeft, blockRoot, List.length_nil, List.length_append]
+    simp only [cutLeftAddr, blockRoot, List.length_nil, List.length_append]
     rcases (by omega : j < Δ₁.length ∨ j = Δ₁.length ∨
       (Δ₁.length < j ∧ j < Δ₁.length + 1 + Δ₂.length) ∨ Δ₁.length + 1 + Δ₂.length ≤ j)
       with h | h | h | h <;> roots
@@ -646,7 +665,7 @@ theorem GDeriv.sblocks_cutForm (A : Formula) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List For
     obtain ⟨j, π⟩ := v
     rw [show List.range' 0 Ψ₁.length = blockWord 0 Ψ₁.length 1 from rfl,
       permAddr_wordIso_blockWord (by simp), permAddr_rightNames, permAddr_rightNames, hc]
-    simp only [cutRight, blockRoot, List.length_nil, List.length_append]
+    simp only [cutRightAddr, blockRoot, List.length_nil, List.length_append]
     rcases (by omega : j < Ψ₁.length ∨ j = Ψ₁.length ∨
       (Ψ₁.length < j ∧ j < Ψ₁.length + 1 + Ψ₂.length) ∨ Ψ₁.length + 1 + Ψ₂.length ≤ j)
       with h | h | h | h <;> roots
@@ -667,8 +686,8 @@ theorem fuseCut_take_drop {L₁ L₂ : List Formula} {k l : Nat} (hk : k < L₁.
     (hl : l < L₂.length) {c : Nat} (hc : L₁.length + L₂.length = c + 2) (g f : List Block) :
     fuseCut L₁[k] (L₂.take l) (L₂.drop (l + 1)) (L₁.take k) (L₁.drop (k + 1)) g f =
       fuseBlocks (cutWires L₁[k] (c, []) (c + 1, []))
-        (f.map (Block.move (cutLeft k L₁.length c)) ++
-          g.map (Block.move (cutRight (L₁.length - 1) l L₂.length c))) := by
+        (f.map (Block.move (cutLeftAddr k L₁.length c)) ++
+          g.map (Block.move (cutRightAddr (L₁.length - 1) l L₂.length c))) := by
   unfold fuseCut
   have e : cutIdx (L₁.take k) (L₁.drop (k + 1)) (L₂.take l) (L₂.drop (l + 1)) = c := by
     simp only [cutIdx, List.length_take, List.length_drop]
@@ -682,10 +701,10 @@ theorem fuseCut_take_drop {L₁ L₂ : List Formula} {k l : Nat} (hk : k < L₁.
   have e₅ : (L₂.take l).length + 1 + (L₂.drop (l + 1)).length = L₂.length := by
     simp only [List.length_take, List.length_drop]; omega
   rw [e, show permAddr (leftNames L₁[k] (L₂.take l) (L₂.drop (l + 1)) (L₁.take k)
-      (L₁.drop (k + 1))) = cutLeft k L₁.length c from funext fun v => by
+      (L₁.drop (k + 1))) = cutLeftAddr k L₁.length c from funext fun v => by
         rw [permAddr_leftNames, e, e₂, e₁],
     show permAddr (rightNames L₁[k] (L₂.take l) (L₂.drop (l + 1)) (L₁.take k)
-      (L₁.drop (k + 1))) = cutRight (L₁.length - 1) l L₂.length c from funext fun v => by
+      (L₁.drop (k + 1))) = cutRightAddr (L₁.length - 1) l L₂.length c from funext fun v => by
         rw [permAddr_rightNames, e, e₃, e₅, e₄]]
 
 /-- **The static net of a positional cut, with its relocations explicit.** -/
@@ -694,8 +713,8 @@ theorem GDeriv.sblocks_cutAt' {L₁ L₂ : List Formula} (d₁ : GDeriv L₁) (k
     (hc : L₁.length + L₂.length = c + 2) :
     (GDeriv.cutAt d₁ k hk d₂ l hl hd).sblocks =
       fuseBlocks (cutWires L₁[k] (c, []) (c + 1, []))
-        (d₁.sblocks.map (Block.move (cutLeft k L₁.length c)) ++
-          d₂.sblocks.map (Block.move (cutRight (L₁.length - 1) l L₂.length c))) := by
+        (d₁.sblocks.map (Block.move (cutLeftAddr k L₁.length c)) ++
+          d₂.sblocks.map (Block.move (cutRightAddr (L₁.length - 1) l L₂.length c))) := by
   rw [GDeriv.sblocks_cutAt, fuseCut_take_drop hk hl hc]
 
 /-- **An exchange at a position in range is the block move of one entry past one.** -/
@@ -886,7 +905,7 @@ theorem GDeriv.sblocks_leaf : ∀ {Γ : List Formula} (d : GDeriv Γ) (u : Seque
             have he := atEnd_cutWires_left (w := (cutIdx [] Γ [] Δ, []))
               (v := (cutIdx [] Γ [] Δ + 1, [])) hπ
             simp only [List.nil_append] at he
-            exact absurd he (by simpa [cutLeft] using hend)
+            exact absurd he (by simpa [cutLeftAddr] using hend)
         | j + 1, hX, hπ =>
             refine ⟨X, ?_, hπ⟩
             have hj : j < Γ.length := by
@@ -894,7 +913,7 @@ theorem GDeriv.sblocks_leaf : ∀ {Γ : List Formula} (d : GDeriv Γ) (u : Seque
               simp only [List.length_cons] at this
               omega
             simp only [List.getElem?_cons_succ] at hX
-            simp only [cutLeft, List.length_nil]
+            simp only [cutLeftAddr, List.length_nil]
             ite_omega
             rw [show j + 1 - 1 = j by omega, List.getElem?_append_left hj]
             exact hX
@@ -910,7 +929,7 @@ theorem GDeriv.sblocks_leaf : ∀ {Γ : List Formula} (d : GDeriv Γ) (u : Seque
             have he := atEnd_cutWires_right (w := (cutIdx [] Γ [] Δ, []))
               (v := (cutIdx [] Γ [] Δ + 1, [])) hπ'
             simp only [List.nil_append] at he
-            exact absurd he (by simpa [cutRight] using hend)
+            exact absurd he (by simpa [cutRightAddr] using hend)
         | j + 1, hX, hπ =>
             refine ⟨X, ?_, hπ⟩
             have hj : j < Δ.length := by
@@ -918,7 +937,7 @@ theorem GDeriv.sblocks_leaf : ∀ {Γ : List Formula} (d : GDeriv Γ) (u : Seque
               simp only [List.length_cons] at this
               omega
             simp only [List.getElem?_cons_succ] at hX
-            simp only [cutRight, List.length_nil]
+            simp only [cutRightAddr, List.length_nil]
             ite_omega
             rw [show 0 + Γ.length + (j + 1) - 1 = Γ.length + j by omega,
               List.getElem?_append_right (by omega), Nat.add_sub_cancel_left]
@@ -983,7 +1002,7 @@ theorem map_entryBlock (g : Nat → Nat) (E : List GEntry) (n : Nat) :
 
 /-- **The left axiom's block, named for the cut.** -/
 theorem move_entryBlock_cutLeft (e : List GEntry) {k c : Nat} (hk : k < e.length) :
-    Block.move (cutLeft k e.length c) (entryBlock e 0) =
+    Block.move (cutLeftAddr k e.length c) (entryBlock e 0) =
       entryBlock (e.take k) 0 ++
         (e[k].1, ((c, []) : SequentVertex), e[k].2.2) :: entryBlock (e.drop (k + 1)) k := by
   have hk' : (e.take k).length = k := by simp only [List.length_take]; omega
@@ -995,18 +1014,18 @@ theorem move_entryBlock_cutLeft (e : List GEntry) {k c : Nat} (hk : k < e.length
   simp only [Nat.zero_add, hk']
   rw [← Block.move, ← Block.move, move_entryBlock (m := 0) fun i hi => by
       rw [hk'] at hi
-      simp only [cutLeft]
+      simp only [cutLeftAddr]
       roots,
     move_entryBlock (m := k) fun i hi => by
       rw [hZ] at hi
-      simp only [cutLeft]
+      simp only [cutLeftAddr]
       roots]
-  simp only [cutLeft]
+  simp only [cutLeftAddr]
   roots
 
 /-- **The right axiom's block, named for the cut.** -/
 theorem move_entryBlock_cutRight (e : List GEntry) {o l c : Nat} (hl : l < e.length) :
-    Block.move (cutRight o l e.length c) (entryBlock e 0) =
+    Block.move (cutRightAddr o l e.length c) (entryBlock e 0) =
       entryBlock (e.take l) o ++
         (e[l].1, ((c + 1, []) : SequentVertex), e[l].2.2) :: entryBlock (e.drop (l + 1)) (o + l) := by
   have hl' : (e.take l).length = l := by simp only [List.length_take]; omega
@@ -1018,13 +1037,13 @@ theorem move_entryBlock_cutRight (e : List GEntry) {o l c : Nat} (hl : l < e.len
   simp only [Nat.zero_add, hl']
   rw [← Block.move, ← Block.move, move_entryBlock (m := o) fun i hi => by
       rw [hl'] at hi
-      simp only [cutRight]
+      simp only [cutRightAddr]
       roots,
     move_entryBlock (m := o + l) fun i hi => by
       rw [hZ] at hi
-      simp only [cutRight]
+      simp only [cutRightAddr]
       roots]
-  simp only [cutRight]
+  simp only [cutRightAddr]
   roots
 
 theorem entryBlock_ne {E : List GEntry} {n r : Nat} (h : r < n ∨ n + E.length ≤ r)
@@ -1308,19 +1327,19 @@ section Regions
 
 variable {j : Nat} {π : List Branch}
 
-theorem cutLeft_lt {k n c : Nat} (h : j < k) : cutLeft k n c (j, π) = (j, π) := by
-  simp only [cutLeft]; ite_omega
-theorem cutLeft_at {k n c : Nat} (h : j = k) : cutLeft k n c (j, π) = (c, π) := by
-  simp only [cutLeft]; ite_omega
-theorem cutLeft_gt {k n c : Nat} (h : k < j) (h' : j < n) : cutLeft k n c (j, π) = (j - 1, π) := by
-  simp only [cutLeft]; ite_omega
-theorem cutRight_lt {o l n c : Nat} (h : j < l) : cutRight o l n c (j, π) = (o + j, π) := by
-  simp only [cutRight]; ite_omega
-theorem cutRight_at {o l n c : Nat} (h : j = l) : cutRight o l n c (j, π) = (c + 1, π) := by
-  simp only [cutRight]; ite_omega
-theorem cutRight_gt {o l n c : Nat} (h : l < j) (h' : j < n) :
-    cutRight o l n c (j, π) = (o + j - 1, π) := by
-  simp only [cutRight]; ite_omega
+theorem cutLeftAddr_lt {k n c : Nat} (h : j < k) : cutLeftAddr k n c (j, π) = (j, π) := by
+  simp only [cutLeftAddr]; ite_omega
+theorem cutLeftAddr_at {k n c : Nat} (h : j = k) : cutLeftAddr k n c (j, π) = (c, π) := by
+  simp only [cutLeftAddr]; ite_omega
+theorem cutLeftAddr_gt {k n c : Nat} (h : k < j) (h' : j < n) : cutLeftAddr k n c (j, π) = (j - 1, π) := by
+  simp only [cutLeftAddr]; ite_omega
+theorem cutRightAddr_lt {o l n c : Nat} (h : j < l) : cutRightAddr o l n c (j, π) = (o + j, π) := by
+  simp only [cutRightAddr]; ite_omega
+theorem cutRightAddr_at {o l n c : Nat} (h : j = l) : cutRightAddr o l n c (j, π) = (c + 1, π) := by
+  simp only [cutRightAddr]; ite_omega
+theorem cutRightAddr_gt {o l n c : Nat} (h : l < j) (h' : j < n) :
+    cutRightAddr o l n c (j, π) = (o + j - 1, π) := by
+  simp only [cutRightAddr]; ite_omega
 theorem prefixAt_off {c : Nat} {p : List Branch} (h : j ≠ c) (h' : j ≠ c + 1) :
     prefixAt c p (j, π) = (j, π) := by
   simp only [prefixAt]; ite_omega
@@ -1372,31 +1391,31 @@ theorem blockAddr_mid₂ {o m p : Nat} (h : o + m ≤ j) (h' : j < o + m + p) :
 theorem blockAddr_ge {o m p : Nat} (h : o + m + p ≤ j) : blockAddr o m p (j, π) = (j, π) := by
   simp only [blockAddr, blockRoot]; ite_omega
 
-theorem cutLeft_injBelow {k n c : Nat} (hn : n ≤ c + 1) {u v : SequentVertex} (hu : u.1 < n)
-    (hv : v.1 < n) (h : cutLeft k n c u = cutLeft k n c v) : u = v := by
+theorem cutLeftAddr_injBelow {k n c : Nat} (hn : n ≤ c + 1) {u v : SequentVertex} (hu : u.1 < n)
+    (hv : v.1 < n) (h : cutLeftAddr k n c u = cutLeftAddr k n c v) : u = v := by
   obtain ⟨i, π⟩ := u
   obtain ⟨i', π'⟩ := v
   simp only at hu hv
   rcases (by omega : i < k ∨ i = k ∨ k < i) with hi | hi | hi <;>
     rcases (by omega : i' < k ∨ i' = k ∨ k < i') with hi' | hi' | hi' <;>
-    simp (disch := omega) only [cutLeft_lt, cutLeft_at, cutLeft_gt, Prod.mk.injEq] at h <;>
+    simp (disch := omega) only [cutLeftAddr_lt, cutLeftAddr_at, cutLeftAddr_gt, Prod.mk.injEq] at h <;>
     exact Prod.ext (by simp only; omega) h.2
 
-theorem cutRight_injBelow {o l n c : Nat} (hc : o + n = c + 1) {u v : SequentVertex} (hu : u.1 < n)
-    (hv : v.1 < n) (h : cutRight o l n c u = cutRight o l n c v) : u = v := by
+theorem cutRightAddr_injBelow {o l n c : Nat} (hc : o + n = c + 1) {u v : SequentVertex} (hu : u.1 < n)
+    (hv : v.1 < n) (h : cutRightAddr o l n c u = cutRightAddr o l n c v) : u = v := by
   obtain ⟨i, π⟩ := u
   obtain ⟨i', π'⟩ := v
   simp only at hu hv
   rcases (by omega : i < l ∨ i = l ∨ l < i) with hi | hi | hi <;>
     rcases (by omega : i' < l ∨ i' = l ∨ l < i') with hi' | hi' | hi' <;>
-    simp (disch := omega) only [cutRight_lt, cutRight_at, cutRight_gt, Prod.mk.injEq] at h <;>
+    simp (disch := omega) only [cutRightAddr_lt, cutRightAddr_at, cutRightAddr_gt, Prod.mk.injEq] at h <;>
     exact Prod.ext (by simp only; omega) h.2
 
 end Regions
 
 /-- Evaluate root maps region by region, the regions decided by `omega`, then compare. -/
-local macro "addr" : tactic => `(tactic| ((try simp (disch := omega) only [cutLeft_lt, cutLeft_at,
-  cutLeft_gt, cutRight_lt, cutRight_at, cutRight_gt, prefixAt_off, prefixAt_on, freshen_lt,
+local macro "addr" : tactic => `(tactic| ((try simp (disch := omega) only [cutLeftAddr_lt, cutLeftAddr_at,
+  cutLeftAddr_gt, cutRightAddr_lt, cutRightAddr_at, cutRightAddr_gt, prefixAt_off, prefixAt_on, freshen_lt,
   freshen_at₀, freshen_at₁, parAddr_at₀, parAddr_at₁, parAddr_ge, tensorAddrL_at₀, tensorAddrL_ge,
   tensorAddrR_at₀, tensorAddrR_ge, blockRoot_lt, blockRoot_mid₁, blockRoot_mid₂, blockRoot_ge,
   blockAddr_lt, blockAddr_mid₁, blockAddr_mid₂, blockAddr_ge, Prod.mk.injEq, List.cons_append, List.nil_append, List.cons.injEq, and_true, true_and,
@@ -1426,8 +1445,8 @@ theorem sblocks_cutAt_eq (hA : L₁[k] = A) (h₁ : L₁.length = o + 1) (h₂ :
     (hc : o + n₂ = c + 1) :
     (GDeriv.cutAt d₁ k hk d₂ l hl hd).sblocks =
       fuseBlocks (cutWires A (c, []) (c + 1, []))
-        (d₁.sblocks.map (Block.move (cutLeft k (o + 1) c)) ++
-          d₂.sblocks.map (Block.move (cutRight o l n₂ c))) := by
+        (d₁.sblocks.map (Block.move (cutLeftAddr k (o + 1) c)) ++
+          d₂.sblocks.map (Block.move (cutRightAddr o l n₂ c))) := by
   rw [GDeriv.sblocks_cutAt' d₁ k hk d₂ l hl hd (c := c) (by omega), hA, h₁, h₂]
   rfl
 
@@ -1435,8 +1454,8 @@ include hk hl hd in
 /-- **The inputs of a positional cut hold its interface or roots below the cut index.** -/
 theorem cutAt_inputs_hold (hA : L₁[k] = A) (h₁ : L₁.length = o + 1) (h₂ : L₂.length = n₂)
     (hc : o + n₂ = c + 1) {u : SequentVertex}
-    (hu : BlocksHold (d₁.sblocks.map (Block.move (cutLeft k (o + 1) c)) ++
-      d₂.sblocks.map (Block.move (cutRight o l n₂ c))) u) :
+    (hu : BlocksHold (d₁.sblocks.map (Block.move (cutLeftAddr k (o + 1) c)) ++
+      d₂.sblocks.map (Block.move (cutRightAddr o l n₂ c))) u) :
     u.1 < c ∨ AtEnd (cutWires A (c, []) (c + 1, [])) u := by
   subst hA
   rcases blocksHold_append.1 hu with hu | hu
@@ -1450,9 +1469,9 @@ theorem cutAt_inputs_hold (hA : L₁[k] = A) (h₁ : L₁.length = o + 1) (h₂ 
       subst hX
       refine .inr ?_
       have := atEnd_cutWires_left (A := L₁[j]) (w := (c, [])) (v := (c + 1, [])) hπ
-      simpa [cutLeft] using this
+      simpa [cutLeftAddr] using this
     · refine .inl ?_
-      simp only [cutLeft]
+      simp only [cutLeftAddr]
       by_cases hjk' : j < k <;> roots
   · obtain ⟨v, hv, rfl⟩ := blocksHold_map_move.1 hu
     obtain ⟨X, hX, hπ⟩ := GDeriv.sblocks_leaf hF d₂ v hv
@@ -1465,9 +1484,9 @@ theorem cutAt_inputs_hold (hA : L₁[k] = A) (h₁ : L₁.length = o + 1) (h₂ 
       refine .inr ?_
       have := atEnd_cutWires_right (A := L₁[k]) (w := (c, [])) (v := (c + 1, []))
         (by simpa [Formula.leafRoutes_dual] using hπ)
-      simpa [cutRight] using this
+      simpa [cutRightAddr] using this
     · refine .inl ?_
-      simp only [cutRight]
+      simp only [cutRightAddr]
       by_cases hjl' : j < l <;> roots
 
 include hd in
@@ -1478,15 +1497,15 @@ theorem isFusion_cutAt_push (hA : L₁[k] = A) (h₁ : L₁.length = o + 1) (h�
     (hinj : ∀ u v, u.1 < c + 2 → v.1 < c + 2 → σ u = σ v → u = v)
     (hρ : ∀ u, u.1 < c → σ u = ρ u) :
     IsFusion ((cutWires A (c, []) (c + 1, [])).map (Prod.map σ σ))
-      (d₁.sblocks.map (Block.move fun u => σ (cutLeft k (o + 1) c u)) ++
-        d₂.sblocks.map (Block.move fun u => σ (cutRight o l n₂ c u)))
+      (d₁.sblocks.map (Block.move fun u => σ (cutLeftAddr k (o + 1) c u)) ++
+        d₂.sblocks.map (Block.move fun u => σ (cutRightAddr o l n₂ c u)))
       ((GDeriv.cutAt d₁ k hk d₂ l hl hd).sblocks.map (Block.move ρ)) := by
   have hS := fuseBlocks_isFusion hF (cutWires A (c, []) (c + 1, []))
-    (d₁.sblocks.map (Block.move (cutLeft k (o + 1) c)) ++
-      d₂.sblocks.map (Block.move (cutRight o l n₂ c)))
+    (d₁.sblocks.map (Block.move (cutLeftAddr k (o + 1) c)) ++
+      d₂.sblocks.map (Block.move (cutRightAddr o l n₂ c)))
   rw [← sblocks_cutAt_eq d₁ k hk d₂ l hl hd hA h₁ h₂ hc] at hS
-  have hb : ∀ u, (BlocksHold (d₁.sblocks.map (Block.move (cutLeft k (o + 1) c)) ++
-      d₂.sblocks.map (Block.move (cutRight o l n₂ c))) u ∨
+  have hb : ∀ u, (BlocksHold (d₁.sblocks.map (Block.move (cutLeftAddr k (o + 1) c)) ++
+      d₂.sblocks.map (Block.move (cutRightAddr o l n₂ c))) u ∨
         AtEnd (cutWires A (c, []) (c + 1, [])) u) → u.1 < c + 2 := by
     rintro u (hu | hu)
     · rcases cutAt_inputs_hold hF d₁ k hk d₂ l hl hd hA h₁ h₂ hc hu with h | h
@@ -1506,15 +1525,15 @@ theorem isFusion_cutAt_bound (hA : L₁[k] = A) (h₁ : L₁.length = o + 1) (h�
     (hinj : ∀ u v, u.1 < c + 2 → v.1 < c + 2 → f u = f v → u = v)
     (hid : ∀ u, u.1 < c → f u = u) :
     IsFusion ((cutWires A (c, []) (c + 1, [])).map (Prod.map f f))
-      (d₁.sblocks.map (Block.move fun u => f (cutLeft k (o + 1) c u)) ++
-        d₂.sblocks.map (Block.move fun u => f (cutRight o l n₂ c u)))
+      (d₁.sblocks.map (Block.move fun u => f (cutLeftAddr k (o + 1) c u)) ++
+        d₂.sblocks.map (Block.move fun u => f (cutRightAddr o l n₂ c u)))
       (GDeriv.cutAt d₁ k hk d₂ l hl hd).sblocks := by
   have hS := fuseBlocks_isFusion hF (cutWires A (c, []) (c + 1, []))
-    (d₁.sblocks.map (Block.move (cutLeft k (o + 1) c)) ++
-      d₂.sblocks.map (Block.move (cutRight o l n₂ c)))
+    (d₁.sblocks.map (Block.move (cutLeftAddr k (o + 1) c)) ++
+      d₂.sblocks.map (Block.move (cutRightAddr o l n₂ c)))
   rw [← sblocks_cutAt_eq d₁ k hk d₂ l hl hd hA h₁ h₂ hc] at hS
-  have hb : ∀ u, (BlocksHold (d₁.sblocks.map (Block.move (cutLeft k (o + 1) c)) ++
-      d₂.sblocks.map (Block.move (cutRight o l n₂ c))) u ∨
+  have hb : ∀ u, (BlocksHold (d₁.sblocks.map (Block.move (cutLeftAddr k (o + 1) c)) ++
+      d₂.sblocks.map (Block.move (cutRightAddr o l n₂ c))) u ∨
         AtEnd (cutWires A (c, []) (c + 1, [])) u) → u.1 < c + 2 := by
     rintro u (hu | hu)
     · rcases cutAt_inputs_hold hF d₁ k hk d₂ l hl hd hA h₁ h₂ hc hu with h | h
@@ -1531,8 +1550,8 @@ include hd in
 theorem presEquiv_cutAt (hA : L₁[k] = A) (h₁ : L₁.length = o + 1) (h₂ : L₂.length = n₂)
     (hc : o + n₂ = c + 1) {X : List Block}
     (h : IsFusion (cutWires A (c, []) (c + 1, []))
-      (d₁.sblocks.map (Block.move (cutLeft k (o + 1) c)) ++
-        d₂.sblocks.map (Block.move (cutRight o l n₂ c))) X) :
+      (d₁.sblocks.map (Block.move (cutLeftAddr k (o + 1) c)) ++
+        d₂.sblocks.map (Block.move (cutRightAddr o l n₂ c))) X) :
     BlocksPresEquiv (GDeriv.cutAt d₁ k hk d₂ l hl hd).sblocks X := by
   rw [sblocks_cutAt_eq d₁ k hk d₂ l hl hd hA h₁ h₂ hc]
   exact presEquiv_fuseBlocks hF h
@@ -1552,40 +1571,40 @@ inner cut at `δ + θ + 1`. -/
 
 private theorem tensorPar_avoid (g δ θ : Nat) : ∀ u : SequentVertex, u.1 < δ + θ + 1 →
     ∀ π : List Branch,
-      prefixAt (g + δ + θ) [.left] (cutRight g δ (δ + 1 + θ) (g + δ + θ) u) ≠
+      prefixAt (g + δ + θ) [.left] (cutRightAddr g δ (δ + 1 + θ) (g + δ + θ) u) ≠
           (g + δ + θ, [.right] ++ π) ∧
-        prefixAt (g + δ + θ) [.left] (cutRight g δ (δ + 1 + θ) (g + δ + θ) u) ≠
+        prefixAt (g + δ + θ) [.left] (cutRightAddr g δ (δ + 1 + θ) (g + δ + θ) u) ≠
           (g + δ + θ + 1, [.right] ++ π) := by
   rintro ⟨j, π'⟩ hu π
   simp only at hu
   rcases (by omega : j < δ ∨ j = δ ∨ δ < j) with h | h | h <;> addr
 
 private theorem tensorPar_a (g δ θ : Nat) : ∀ u : SequentVertex, u.1 < g + 1 →
-    prefixAt (g + δ + θ) [.left] (cutLeft 0 (g + 1) (g + δ + θ) u) =
-      cutLeft 0 (g + δ + 1) (g + δ + θ) (tensorAddrL u) := by
+    prefixAt (g + δ + θ) [.left] (cutLeftAddr 0 (g + 1) (g + δ + θ) u) =
+      cutLeftAddr 0 (g + δ + 1) (g + δ + θ) (tensorAddrL u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
 
 private theorem tensorPar_b (g δ θ : Nat) : ∀ u : SequentVertex, u.1 < δ + 1 →
-    freshen (fun u => prefixAt (g + δ + θ) [.left] (cutRight g δ (δ + 1 + θ) (g + δ + θ) u))
-      (δ + θ + 1) (g + δ + θ) [.right] (cutLeft 0 (δ + 1) (δ + θ + 1) u) =
-      cutLeft 0 (g + δ + 1) (g + δ + θ) (tensorAddrR g u) := by
+    freshen (fun u => prefixAt (g + δ + θ) [.left] (cutRightAddr g δ (δ + 1 + θ) (g + δ + θ) u))
+      (δ + θ + 1) (g + δ + θ) [.right] (cutLeftAddr 0 (δ + 1) (δ + θ + 1) u) =
+      cutLeftAddr 0 (g + δ + 1) (g + δ + θ) (tensorAddrR g u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
 
 private theorem tensorPar_d (g δ θ : Nat) : ∀ u : SequentVertex, u.1 < θ + 2 →
-    freshen (fun u => prefixAt (g + δ + θ) [.left] (cutRight g δ (δ + 1 + θ) (g + δ + θ) u))
-      (δ + θ + 1) (g + δ + θ) [.right] (cutRight δ 1 (θ + 2) (δ + θ + 1) u) =
-      cutRight (g + δ) 0 (θ + 1) (g + δ + θ) (parAddr u) := by
+    freshen (fun u => prefixAt (g + δ + θ) [.left] (cutRightAddr g δ (δ + 1 + θ) (g + δ + θ) u))
+      (δ + θ + 1) (g + δ + θ) [.right] (cutRightAddr δ 1 (θ + 2) (δ + θ + 1) u) =
+      cutRightAddr (g + δ) 0 (θ + 1) (g + δ + θ) (parAddr u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ j = 1 ∨ 2 ≤ j) with h | h | h <;> addr
 
 private theorem tensorPar_inert (C : Formula) (g δ θ : Nat) : ∀ u : SequentVertex, u.1 < g + 1 →
     ¬ AtEnd (cutWires C (g + δ + θ, [.right]) (g + δ + θ + 1, [.right]))
-      (cutLeft 0 (g + δ + 1) (g + δ + θ) (tensorAddrL u)) := by
+      (cutLeftAddr 0 (g + δ + 1) (g + δ + θ) (tensorAddrL u)) := by
   rintro ⟨j, π⟩ hj hend
   simp only at hj
   obtain ⟨π', -, e | e⟩ := atEnd_cutWires.1 hend <;> revert e <;>
@@ -1598,40 +1617,40 @@ the inner cut at `g + 1 + t`. -/
 
 private theorem parTensor_avoid (g t t' : Nat) : ∀ u : SequentVertex, u.1 < g + 1 + t →
     ∀ π : List Branch,
-      prefixAt (g + t + t') [.right] (cutLeft 0 (g + t + 1) (g + t + t') u) ≠
+      prefixAt (g + t + t') [.right] (cutLeftAddr 0 (g + t + 1) (g + t + t') u) ≠
           (g + t + t', [.left] ++ π) ∧
-        prefixAt (g + t + t') [.right] (cutLeft 0 (g + t + 1) (g + t + t') u) ≠
+        prefixAt (g + t + t') [.right] (cutLeftAddr 0 (g + t + 1) (g + t + t') u) ≠
           (g + t + t' + 1, [.left] ++ π) := by
   rintro ⟨j, π'⟩ hu π
   simp only at hu
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
 
 private theorem parTensor_d (g t t' : Nat) : ∀ u : SequentVertex, u.1 < g + 1 + 1 →
-    freshen (fun u => prefixAt (g + t + t') [.right] (cutLeft 0 (g + t + 1) (g + t + t') u))
-      (g + 1 + t) (g + t + t') [.left] (cutLeft 0 (g + 1 + 1) (g + 1 + t) u) =
-      cutLeft 0 (g + 1) (g + t + t') (parAddr u) := by
+    freshen (fun u => prefixAt (g + t + t') [.right] (cutLeftAddr 0 (g + t + 1) (g + t + t') u))
+      (g + 1 + t) (g + t + t') [.left] (cutLeftAddr 0 (g + 1 + 1) (g + 1 + t) u) =
+      cutLeftAddr 0 (g + 1) (g + t + t') (parAddr u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ j = 1 ∨ 2 ≤ j) with h | h | h <;> addr
 
 private theorem parTensor_a (g t t' : Nat) : ∀ u : SequentVertex, u.1 < t + 1 →
-    freshen (fun u => prefixAt (g + t + t') [.right] (cutLeft 0 (g + t + 1) (g + t + t') u))
-      (g + 1 + t) (g + t + t') [.left] (cutRight (g + 1) 0 (t + 1) (g + 1 + t) u) =
-      cutRight g 0 (t + t' + 1) (g + t + t') (tensorAddrL u) := by
+    freshen (fun u => prefixAt (g + t + t') [.right] (cutLeftAddr 0 (g + t + 1) (g + t + t') u))
+      (g + 1 + t) (g + t + t') [.left] (cutRightAddr (g + 1) 0 (t + 1) (g + 1 + t) u) =
+      cutRightAddr g 0 (t + t' + 1) (g + t + t') (tensorAddrL u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
 
 private theorem parTensor_b (g t t' : Nat) : ∀ u : SequentVertex, u.1 < t' + 1 →
-    prefixAt (g + t + t') [.right] (cutRight (g + t) 0 (t' + 1) (g + t + t') u) =
-      cutRight g 0 (t + t' + 1) (g + t + t') (tensorAddrR t u) := by
+    prefixAt (g + t + t') [.right] (cutRightAddr (g + t) 0 (t' + 1) (g + t + t') u) =
+      cutRightAddr g 0 (t + t' + 1) (g + t + t') (tensorAddrR t u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
 
 private theorem parTensor_inert (B : Formula) (g t t' : Nat) : ∀ u : SequentVertex, u.1 < t' + 1 →
     ¬ AtEnd (cutWires B (g + t + t', [.left]) (g + t + t' + 1, [.left]))
-      (cutRight g 0 (t + t' + 1) (g + t + t') (tensorAddrR t u)) := by
+      (cutRightAddr g 0 (t + t' + 1) (g + t + t') (tensorAddrR t u)) := by
   rintro ⟨j, π⟩ hj hend
   simp only at hj
   obtain ⟨π', -, e | e⟩ := atEnd_cutWires.1 hend <;> revert e <;>
@@ -1668,12 +1687,12 @@ theorem sblocks_tensorPar {B C : Formula} {Γ Δ Θ : List Formula} (d₁a : GDe
   have hin := isFusion_cutAt_push hF d₁b 0 hk₁ d₂ 1 hl₁ hd₁ (A := C) (o := Δ.length)
     (n₂ := Θ.length + 2) (c := Δ.length + Θ.length + 1) rfl rfl rfl (by omega)
     (σ := freshen (fun u => prefixAt (Γ.length + Δ.length + Θ.length) [.left]
-      (cutRight Γ.length Δ.length (Δ.length + 1 + Θ.length) (Γ.length + Δ.length + Θ.length) u))
+      (cutRightAddr Γ.length Δ.length (Δ.length + 1 + Θ.length) (Γ.length + Δ.length + Θ.length) u))
       (Δ.length + Θ.length + 1) (Γ.length + Δ.length + Θ.length) [.right])
     (ρ := fun u => prefixAt (Γ.length + Δ.length + Θ.length) [.left]
-      (cutRight Γ.length Δ.length (Δ.length + 1 + Θ.length) (Γ.length + Δ.length + Θ.length) u))
+      (cutRightAddr Γ.length Δ.length (Δ.length + 1 + Θ.length) (Γ.length + Δ.length + Θ.length) u))
     (freshen_injBelow
-      (fun u v hu hv e => cutRight_injBelow (by omega) (by omega) (by omega)
+      (fun u v hu hv e => cutRightAddr_injBelow (by omega) (by omega) (by omega)
         (prefixAt_injective _ _ e))
       (tensorPar_avoid Γ.length Δ.length Θ.length))
     (fun u hu => freshen_lt hu)
@@ -1682,7 +1701,7 @@ theorem sblocks_tensorPar {B C : Formula} {Γ Δ Θ : List Formula} (d₁a : GDe
     map_move_agree (GDeriv.sblocks_hold_lt hF d₂) (tensorPar_d Γ.length Δ.length Θ.length)] at hin
   -- the left premise is inert for the inner wires (F4); the two fusions compose (F2)
   have h₄ := hF.inert _ _ _ (d₁a.sblocks.map (Block.move fun u =>
-      cutLeft 0 (Γ.length + Δ.length + 1) (Γ.length + Δ.length + Θ.length) (tensorAddrL u)))
+      cutLeftAddr 0 (Γ.length + Δ.length + 1) (Γ.length + Δ.length + Θ.length) (tensorAddrL u)))
     (forall_mem_map_move (P := fun u => ¬ AtEnd (cutWires C (Γ.length + Δ.length + Θ.length,
       [.right]) (Γ.length + Δ.length + Θ.length + 1, [.right])) u) fun v hv =>
         tensorPar_inert C Γ.length Δ.length Θ.length v (GDeriv.sblocks_hold_lt hF d₁a v hv)) hin
@@ -1735,12 +1754,12 @@ theorem sblocks_parTensor {B C : Formula} {Γ Θ Θ' : List Formula} (d₁ : GDe
   have hin := isFusion_cutAt_push hF d₁ 0 hk₁ d₂a 0 hl₁ hd₁ (A := B) (o := Γ.length + 1)
     (n₂ := Θ.length + 1) (c := Γ.length + 1 + Θ.length) rfl rfl rfl (by omega)
     (σ := freshen (fun u => prefixAt (Γ.length + Θ.length + Θ'.length) [.right]
-      (cutLeft 0 (Γ.length + Θ.length + 1) (Γ.length + Θ.length + Θ'.length) u))
+      (cutLeftAddr 0 (Γ.length + Θ.length + 1) (Γ.length + Θ.length + Θ'.length) u))
       (Γ.length + 1 + Θ.length) (Γ.length + Θ.length + Θ'.length) [.left])
     (ρ := fun u => prefixAt (Γ.length + Θ.length + Θ'.length) [.right]
-      (cutLeft 0 (Γ.length + Θ.length + 1) (Γ.length + Θ.length + Θ'.length) u))
+      (cutLeftAddr 0 (Γ.length + Θ.length + 1) (Γ.length + Θ.length + Θ'.length) u))
     (freshen_injBelow
-      (fun u v hu hv e => cutLeft_injBelow (by omega) (by omega) (by omega)
+      (fun u v hu hv e => cutLeftAddr_injBelow (by omega) (by omega) (by omega)
         (prefixAt_injective _ _ e))
       (parTensor_avoid Γ.length Θ.length Θ'.length))
     (fun u hu => freshen_lt hu)
@@ -1749,7 +1768,7 @@ theorem sblocks_parTensor {B C : Formula} {Γ Θ Θ' : List Formula} (d₁ : GDe
     map_move_agree (GDeriv.sblocks_hold_lt hF d₂a) (parTensor_a Γ.length Θ.length Θ'.length)] at hin
   -- the right `⊗` premise is inert for the inner wires (F4); the two fusions compose (F2)
   have h₄ := hF.inert _ _ _ (d₂b.sblocks.map (Block.move fun u =>
-      cutRight Γ.length 0 (Θ.length + Θ'.length + 1) (Γ.length + Θ.length + Θ'.length)
+      cutRightAddr Γ.length 0 (Θ.length + Θ'.length + 1) (Γ.length + Θ.length + Θ'.length)
         (tensorAddrR Θ.length u)))
     (forall_mem_map_move (P := fun u => ¬ AtEnd (cutWires B (Γ.length + Θ.length + Θ'.length,
       [.left]) (Γ.length + Θ.length + Θ'.length + 1, [.left])) u) fun v hv =>
@@ -1780,7 +1799,7 @@ section Commutations
 
 private theorem parL_d₁ (g m c k : Nat) (hk : k < g) (hm : 1 ≤ m) (hc : g + m = c + 1) :
     ∀ u : SequentVertex, u.1 < g + 1 + 1 →
-      parAddr (cutLeft (k + 2) (g + 1 + 1) (c + 1) u) = cutLeft (k + 1) (g + 1) c (parAddr u) := by
+      parAddr (cutLeftAddr (k + 2) (g + 1 + 1) (c + 1) u) = cutLeftAddr (k + 1) (g + 1) c (parAddr u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ j = 1 ∨ (2 ≤ j ∧ j < k + 2) ∨ j = k + 2 ∨ k + 2 < j) with
@@ -1788,7 +1807,7 @@ private theorem parL_d₁ (g m c k : Nat) (hk : k < g) (hm : 1 ≤ m) (hc : g + 
 
 private theorem parL_d₂ (g m c l : Nat) (hg : 1 ≤ g) (hc : g + m = c + 1) :
     ∀ u : SequentVertex, u.1 < m →
-      parAddr (cutRight (g + 1) l m (c + 1) u) = cutRight g l m c u := by
+      parAddr (cutRightAddr (g + 1) l m (c + 1) u) = cutRightAddr g l m c u := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j < l ∨ j = l ∨ l < j) with h | h | h <;> addr
@@ -1796,8 +1815,8 @@ private theorem parL_d₂ (g m c l : Nat) (hg : 1 ≤ g) (hc : g + m = c + 1) :
 private theorem tensorLR_b (ga gb m c k : Nat) (hka : ga ≤ k) (hk : k < ga + gb) (hm : 1 ≤ m)
     (hc : ga + gb + m = c + 1) :
     ∀ u : SequentVertex, u.1 < gb + 1 →
-      tensorAddrR ga (cutLeft (k - ga + 1) (gb + 1) (c - ga) u) =
-        cutLeft (k + 1) (ga + gb + 1) c (tensorAddrR ga u) := by
+      tensorAddrR ga (cutLeftAddr (k - ga + 1) (gb + 1) (c - ga) u) =
+        cutLeftAddr (k + 1) (ga + gb + 1) c (tensorAddrR ga u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ (1 ≤ j ∧ j < k - ga + 1) ∨ j = k - ga + 1 ∨ k - ga + 1 < j) with
@@ -1805,21 +1824,21 @@ private theorem tensorLR_b (ga gb m c k : Nat) (hka : ga ≤ k) (hk : k < ga + g
 
 private theorem tensorLR_d (ga gb m c l : Nat) (hgb : 1 ≤ gb) (hc : ga + gb + m = c + 1) :
     ∀ u : SequentVertex, u.1 < m →
-      tensorAddrR ga (cutRight gb l m (c - ga) u) = cutRight (ga + gb) l m c u := by
+      tensorAddrR ga (cutRightAddr gb l m (c - ga) u) = cutRightAddr (ga + gb) l m c u := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j < l ∨ j = l ∨ l < j) with h | h | h <;> addr
 
 private theorem tensorLR_a (ga gb c k : Nat) (hka : ga ≤ k) :
     ∀ u : SequentVertex, u.1 < ga + 1 →
-      tensorAddrL u = cutLeft (k + 1) (ga + gb + 1) c (tensorAddrL u) := by
+      tensorAddrL u = cutLeftAddr (k + 1) (ga + gb + 1) c (tensorAddrL u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
 
 private theorem tensorLR_lt (ga gb m c k : Nat) (hka : ga ≤ k) (hk : k < ga + gb) (hm : 1 ≤ m)
     (hc : ga + gb + m = c + 1) :
-    ∀ u : SequentVertex, u.1 < ga + 1 → (cutLeft (k + 1) (ga + gb + 1) c (tensorAddrL u)).1 < c := by
+    ∀ u : SequentVertex, u.1 < ga + 1 → (cutLeftAddr (k + 1) (ga + gb + 1) c (tensorAddrL u)).1 < c := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
@@ -1828,8 +1847,8 @@ private theorem tensorLR_lt (ga gb m c k : Nat) (hka : ga ≤ k) (hk : k < ga + 
 private theorem exchL_d₁ (o c k i : Nat) (hk : k < o + 1) (hi : i + 1 < o + 1)
     (hki : k ≠ i ∧ k ≠ i + 1) (hc : o ≤ c) :
     ∀ u : SequentVertex, u.1 < o + 1 →
-      blockAddr (if i < k then i else i - 1) 1 1 (cutLeft k (o + 1) c u) =
-        cutLeft k (o + 1) c (blockAddr i 1 1 u) := by
+      blockAddr (if i < k then i else i - 1) 1 1 (cutLeftAddr k (o + 1) c u) =
+        cutLeftAddr k (o + 1) c (blockAddr i 1 1 u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   by_cases hik : i < k <;> simp only [hik, ↓reduceIte] <;>
@@ -1839,7 +1858,7 @@ private theorem exchL_d₁ (o c k i : Nat) (hk : k < o + 1) (hi : i + 1 < o + 1)
 private theorem exchL_d₂ (o m c k l i : Nat) (hk : k < o + 1) (hi : i + 1 < o + 1)
     (hki : k ≠ i ∧ k ≠ i + 1) (hc : o + m = c + 1) :
     ∀ u : SequentVertex, u.1 < m →
-      blockAddr (if i < k then i else i - 1) 1 1 (cutRight o l m c u) = cutRight o l m c u := by
+      blockAddr (if i < k then i else i - 1) 1 1 (cutRightAddr o l m c u) = cutRightAddr o l m c u := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   by_cases hik : i < k <;> simp only [hik, ↓reduceIte] <;>
@@ -1847,7 +1866,7 @@ private theorem exchL_d₂ (o m c k l i : Nat) (hk : k < o + 1) (hi : i + 1 < o 
 
 private theorem exchLCut_d₁ (o c k i : Nat) (hi : i + 1 < o + 1) (hki : k = i ∨ k = i + 1) :
     ∀ u : SequentVertex, u.1 < o + 1 →
-      cutLeft k (o + 1) c (blockAddr i 1 1 u) = cutLeft (if k = i then i + 1 else i) (o + 1) c u := by
+      cutLeftAddr k (o + 1) c (blockAddr i 1 1 u) = cutLeftAddr (if k = i then i + 1 else i) (o + 1) c u := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   by_cases hik : k = i <;> simp only [hik, ↓reduceIte] <;>
@@ -1856,8 +1875,8 @@ private theorem exchLCut_d₁ (o c k i : Nat) (hi : i + 1 < o + 1) (hki : k = i 
 private theorem exchR_d₁ (o m c k l i : Nat) (hk : k < o + 1) (hi : i + 1 < m)
     (hli : l ≠ i ∧ l ≠ i + 1) (hl : l < m) (hc : o + m = c + 1) :
     ∀ u : SequentVertex, u.1 < o + 1 →
-      blockAddr (o + (if i < l then i else i - 1)) 1 1 (cutLeft k (o + 1) c u) =
-        cutLeft k (o + 1) c u := by
+      blockAddr (o + (if i < l then i else i - 1)) 1 1 (cutLeftAddr k (o + 1) c u) =
+        cutLeftAddr k (o + 1) c u := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   by_cases hil : i < l <;> simp only [hil, ↓reduceIte] <;>
@@ -1866,8 +1885,8 @@ private theorem exchR_d₁ (o m c k l i : Nat) (hk : k < o + 1) (hi : i + 1 < m)
 private theorem exchR_d₂ (o m c l i : Nat) (hi : i + 1 < m) (hli : l ≠ i ∧ l ≠ i + 1)
     (hc : o + m = c + 1) :
     ∀ u : SequentVertex, u.1 < m →
-      blockAddr (o + (if i < l then i else i - 1)) 1 1 (cutRight o l m c u) =
-        cutRight o l m c (blockAddr i 1 1 u) := by
+      blockAddr (o + (if i < l then i else i - 1)) 1 1 (cutRightAddr o l m c u) =
+        cutRightAddr o l m c (blockAddr i 1 1 u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   by_cases hil : i < l <;> simp only [hil, ↓reduceIte] <;>
@@ -1876,7 +1895,7 @@ private theorem exchR_d₂ (o m c l i : Nat) (hi : i + 1 < m) (hli : l ≠ i ∧
 
 private theorem exchRCut_d₂ (o m c l i : Nat) (hi : i + 1 < m) (hli : l = i ∨ l = i + 1) :
     ∀ u : SequentVertex, u.1 < m →
-      cutRight o l m c (blockAddr i 1 1 u) = cutRight o (if l = i then i + 1 else i) m c u := by
+      cutRightAddr o l m c (blockAddr i 1 1 u) = cutRightAddr o (if l = i then i + 1 else i) m c u := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   by_cases hil : l = i <;> simp only [hil, ↓reduceIte] <;>
@@ -1885,16 +1904,16 @@ private theorem exchRCut_d₂ (o m c l i : Nat) (hi : i + 1 < m) (hli : l = i �
 
 private theorem parR_d₁ (o θ k : Nat) (hk : k < o + 1) (hθ : 1 ≤ θ) :
     ∀ u : SequentVertex, u.1 < o + 1 →
-      blockAddr 0 1 o (parAddr (blockAddr 0 o 2 (cutLeft k (o + 1) (o + θ + 1) u))) =
-        cutLeft k (o + 1) (o + θ) u := by
+      blockAddr 0 1 o (parAddr (blockAddr 0 o 2 (cutLeftAddr k (o + 1) (o + θ + 1) u))) =
+        cutLeftAddr k (o + 1) (o + θ) u := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j < k ∨ j = k ∨ k < j) with h | h | h <;> addr
 
 private theorem parR_d₂ (o θ l : Nat) :
     ∀ u : SequentVertex, u.1 < θ + 2 →
-      blockAddr 0 1 o (parAddr (blockAddr 0 o 2 (cutRight o (l + 2) (θ + 2) (o + θ + 1) u))) =
-        cutRight o (l + 1) (θ + 1) (o + θ) (parAddr u) := by
+      blockAddr 0 1 o (parAddr (blockAddr 0 o 2 (cutRightAddr o (l + 2) (θ + 2) (o + θ + 1) u))) =
+        cutRightAddr o (l + 1) (θ + 1) (o + θ) (parAddr u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ j = 1 ∨ (2 ≤ j ∧ j < l + 2) ∨ j = l + 2 ∨ l + 2 < j) with
@@ -1906,8 +1925,8 @@ private theorem parR_wire (o θ : Nat) (hθ : 1 ≤ θ) (r : Nat) (hr : r = o + 
 
 private theorem tensorRR_d₁ (o ta tb k : Nat) (hk : k < o + 1) (htb : 1 ≤ tb) :
     ∀ u : SequentVertex, u.1 < o + 1 →
-      blockAddr 0 (ta + 1) o (tensorAddrR ta (blockAddr 0 o 1 (cutLeft k (o + 1) (o + tb) u))) =
-        cutLeft k (o + 1) (o + ta + tb) u := by
+      blockAddr 0 (ta + 1) o (tensorAddrR ta (blockAddr 0 o 1 (cutLeftAddr k (o + 1) (o + tb) u))) =
+        cutLeftAddr k (o + 1) (o + ta + tb) u := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j < k ∨ j = k ∨ k < j) with h | h | h <;> addr
@@ -1915,8 +1934,8 @@ private theorem tensorRR_d₁ (o ta tb k : Nat) (hk : k < o + 1) (htb : 1 ≤ tb
 private theorem tensorRR_b (o ta tb l : Nat) (hla : ta ≤ l) :
     ∀ u : SequentVertex, u.1 < tb + 1 →
       blockAddr 0 (ta + 1) o (tensorAddrR ta (blockAddr 0 o 1
-          (cutRight o (l - ta + 1) (tb + 1) (o + tb) u))) =
-        cutRight o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrR ta u) := by
+          (cutRightAddr o (l - ta + 1) (tb + 1) (o + tb) u))) =
+        cutRightAddr o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrR ta u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ (1 ≤ j ∧ j < l - ta + 1) ∨ j = l - ta + 1 ∨ l - ta + 1 < j) with
@@ -1931,14 +1950,14 @@ private theorem tensorRR_wire (o ta tb : Nat) (htb : 1 ≤ tb) (r : Nat) (hr : r
 private theorem tensorRR_a (o ta tb l : Nat) (hla : ta ≤ l) :
     ∀ u : SequentVertex, u.1 < ta + 1 →
       blockAddr 0 (ta + 1) o (tensorAddrL u) =
-        cutRight o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrL u) := by
+        cutRightAddr o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrL u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
 
 private theorem tensorRR_lt (o ta tb l : Nat) (hla : ta ≤ l) (hl : l < ta + tb) :
     ∀ u : SequentVertex, u.1 < ta + 1 →
-      (cutRight o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrL u)).1 < o + ta + tb := by
+      (cutRightAddr o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrL u)).1 < o + ta + tb := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
@@ -1955,8 +1974,8 @@ private theorem tensorLL_avoid (ga gb m c : Nat) (hga : 1 ≤ ga) (hm : 1 ≤ m)
 private theorem tensorLL_a (ga gb m c k : Nat) (hk : k < ga) (hm : 1 ≤ m)
     (hc : ga + gb + m = c + 1) : ∀ u : SequentVertex, u.1 < ga + 1 →
       freshen (fun u => blockAddr (ga - 1 + 1) (m - 1) gb (tensorAddrL u)) (c - gb) c []
-          (cutLeft (k + 1) (ga + 1) (c - gb) u) =
-        cutLeft (k + 1) (ga + gb + 1) c (tensorAddrL u) := by
+          (cutLeftAddr (k + 1) (ga + 1) (c - gb) u) =
+        cutLeftAddr (k + 1) (ga + gb + 1) c (tensorAddrL u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ (1 ≤ j ∧ j < k + 1) ∨ j = k + 1 ∨ k + 1 < j) with
@@ -1965,8 +1984,8 @@ private theorem tensorLL_a (ga gb m c k : Nat) (hk : k < ga) (hm : 1 ≤ m)
 private theorem tensorLL_d (ga gb m c l : Nat) (hga : 1 ≤ ga) (hl : l < m)
     (hc : ga + gb + m = c + 1) : ∀ u : SequentVertex, u.1 < m →
       freshen (fun u => blockAddr (ga - 1 + 1) (m - 1) gb (tensorAddrL u)) (c - gb) c []
-          (cutRight ga l m (c - gb) u) =
-        cutRight (ga + gb) l m c u := by
+          (cutRightAddr ga l m (c - gb) u) =
+        cutRightAddr (ga + gb) l m c u := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j < l ∨ j = l ∨ l < j) with h | h | h <;> addr
@@ -1974,14 +1993,14 @@ private theorem tensorLL_d (ga gb m c l : Nat) (hga : 1 ≤ ga) (hl : l < m)
 private theorem tensorLL_b (ga gb m c k : Nat) (hk : k < ga) (hm : 1 ≤ m)
     (hc : ga + gb + m = c + 1) : ∀ u : SequentVertex, u.1 < gb + 1 →
       blockAddr (ga - 1 + 1) (m - 1) gb (tensorAddrR (ga - 1 + (m - 1)) u) =
-        cutLeft (k + 1) (ga + gb + 1) c (tensorAddrR ga u) := by
+        cutLeftAddr (k + 1) (ga + gb + 1) c (tensorAddrR ga u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
 
 private theorem tensorLL_lt (ga gb m c k : Nat) (hk : k < ga) (hm : 1 ≤ m)
     (hc : ga + gb + m = c + 1) : ∀ u : SequentVertex, u.1 < gb + 1 →
-      (cutLeft (k + 1) (ga + gb + 1) c (tensorAddrR ga u)).1 < c := by
+      (cutLeftAddr (k + 1) (ga + gb + 1) c (tensorAddrR ga u)).1 < c := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
@@ -1997,8 +2016,8 @@ private theorem tensorRL_avoid (o ta tb : Nat) : ∀ u : SequentVertex, u.1 < o 
 private theorem tensorRL_d₁ (o ta tb k : Nat) (hk : k < o + 1) (hta : 1 ≤ ta) :
     ∀ u : SequentVertex, u.1 < o + 1 →
       freshen (fun u => blockAddr 0 1 o (tensorAddrL (blockAddr 0 o 1 u))) (o + ta) (o + ta + tb) []
-          (cutLeft k (o + 1) (o + ta) u) =
-        cutLeft k (o + 1) (o + ta + tb) u := by
+          (cutLeftAddr k (o + 1) (o + ta) u) =
+        cutLeftAddr k (o + 1) (o + ta + tb) u := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j < k ∨ j = k ∨ k < j) with h | h | h <;> addr
@@ -2006,8 +2025,8 @@ private theorem tensorRL_d₁ (o ta tb k : Nat) (hk : k < o + 1) (hta : 1 ≤ ta
 private theorem tensorRL_a (o ta tb l : Nat) (hl : l < ta) :
     ∀ u : SequentVertex, u.1 < ta + 1 →
       freshen (fun u => blockAddr 0 1 o (tensorAddrL (blockAddr 0 o 1 u))) (o + ta) (o + ta + tb) []
-          (cutRight o (l + 1) (ta + 1) (o + ta) u) =
-        cutRight o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrL u) := by
+          (cutRightAddr o (l + 1) (ta + 1) (o + ta) u) =
+        cutRightAddr o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrL u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ (1 ≤ j ∧ j < l + 1) ∨ j = l + 1 ∨ l + 1 < j) with
@@ -2016,13 +2035,13 @@ private theorem tensorRL_a (o ta tb l : Nat) (hl : l < ta) :
 private theorem tensorRL_b (o ta tb l : Nat) (hl : l < ta) :
     ∀ u : SequentVertex, u.1 < tb + 1 →
       blockAddr 0 1 o (tensorAddrR (o + (ta - 1)) u) =
-        cutRight o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrR ta u) := by
+        cutRightAddr o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrR ta u) := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
 
 private theorem tensorRL_lt (o ta tb l : Nat) (hl : l < ta) : ∀ u : SequentVertex, u.1 < tb + 1 →
-    (cutRight o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrR ta u)).1 < o + ta + tb := by
+    (cutRightAddr o (l + 1) (ta + tb + 1) (o + ta + tb) (tensorAddrR ta u)).1 < o + ta + tb := by
   rintro ⟨j, π⟩ hj
   simp only at hj
   rcases (by omega : j = 0 ∨ 1 ≤ j) with h | h <;> addr
@@ -2083,14 +2102,14 @@ theorem sblocks_tensorLR {A B : Formula} {Γa Γb L₂ : List Formula} (d₁a : 
     map_move_agree (GDeriv.sblocks_hold_lt hF d₂)
       (tensorLR_d Γa.length Γb.length L₂.length c l (by omega) hc)] at hin
   have h₄ := hF.inert _ _ _ (d₁a.sblocks.map (Block.move fun u =>
-      cutLeft (k + 1) (Γa.length + Γb.length + 1) c (tensorAddrL u)))
+      cutLeftAddr (k + 1) (Γa.length + Γb.length + 1) c (tensorAddrL u)))
     (forall_mem_map_move (P := fun u => ¬ AtEnd (cutWires (Formula.tensor A B :: (Γa ++ Γb))[k + 1]
       (c, []) (c + 1, [])) u) fun v hv => not_atEnd_of_lt
       (tensorLR_lt Γa.length Γb.length L₂.length c k hka hk₀ (by omega) hc v
         (GDeriv.sblocks_hold_lt hF d₁a v hv))) hin
   have e₁ : (GDeriv.tensor d₁a (GDeriv.cutAt d₁b (k - Γa.length + 1) hk' d₂ l hl hd')).sblocks =
       d₁a.sblocks.map (Block.move fun u =>
-        cutLeft (k + 1) (Γa.length + Γb.length + 1) c (tensorAddrL u)) ++
+        cutLeftAddr (k + 1) (Γa.length + Γb.length + 1) c (tensorAddrL u)) ++
       (GDeriv.cutAt d₁b (k - Γa.length + 1) hk' d₂ l hl hd').sblocks.map
         (Block.move (tensorAddrR Γa.length)) := by
     show d₁a.sblocks.map _ ++ _ = _
@@ -2282,7 +2301,7 @@ theorem sblocks_tensorRR {C D : Formula} {L₁ Θa Θb : List Formula} (d₁ : G
     map_move_agree (GDeriv.sblocks_hold_lt hF d₂b)
       (tensorRR_b o Θa.length Θb.length l hla)] at hin
   have h₄ := hF.inert _ _ _ (d₂a.sblocks.map (Block.move fun u =>
-      cutRight o (l + 1) (Θa.length + Θb.length + 1) (o + Θa.length + Θb.length) (tensorAddrL u)))
+      cutRightAddr o (l + 1) (Θa.length + Θb.length + 1) (o + Θa.length + Θb.length) (tensorAddrL u)))
     (forall_mem_map_move (P := fun u => ¬ AtEnd (cutWires L₁[k] (o + Θa.length + Θb.length, [])
       (o + Θa.length + Θb.length + 1, [])) u) fun v hv => not_atEnd_of_lt
       (tensorRR_lt o Θa.length Θb.length l hla hl₀ v (GDeriv.sblocks_hold_lt hF d₂a v hv))) hin
@@ -2349,7 +2368,7 @@ theorem sblocks_tensorLL {A B : Formula} {Γa Γb L₂ : List Formula} (d₁a : 
       (tensorLL_d Γa.length Γb.length L₂.length c l (by omega) hl hc)] at hin
   -- the right premise is inert for the wires (F4)
   have h₄ := hF.inert _ _ _ (d₁b.sblocks.map (Block.move fun u =>
-      cutLeft (k + 1) (Γa.length + Γb.length + 1) c (tensorAddrR Γa.length u)))
+      cutLeftAddr (k + 1) (Γa.length + Γb.length + 1) c (tensorAddrR Γa.length u)))
     (forall_mem_map_move (P := fun u => ¬ AtEnd (cutWires (Formula.tensor A B :: (Γa ++ Γb))[k + 1]
       (c, []) (c + 1, [])) u) fun v hv => not_atEnd_of_lt
       (tensorLL_lt Γa.length Γb.length L₂.length c k hka (by omega) hc v
@@ -2399,7 +2418,7 @@ theorem sblocks_tensorRL {C D : Formula} {L₁ Θa Θb : List Formula} (d₁ : G
       (tensorRL_d₁ o Θa.length Θb.length k (by omega) (by omega)),
     map_move_agree (GDeriv.sblocks_hold_lt hF d₂a) (tensorRL_a o Θa.length Θb.length l hla)] at hin
   have h₄ := hF.inert _ _ _ (d₂b.sblocks.map (Block.move fun u =>
-      cutRight o (l + 1) (Θa.length + Θb.length + 1) (o + Θa.length + Θb.length)
+      cutRightAddr o (l + 1) (Θa.length + Θb.length + 1) (o + Θa.length + Θb.length)
         (tensorAddrR Θa.length u)))
     (forall_mem_map_move (P := fun u => ¬ AtEnd (cutWires L₁[k] (o + Θa.length + Θb.length, [])
       (o + Θa.length + Θb.length + 1, [])) u) fun v hv => not_atEnd_of_lt
@@ -2481,5 +2500,32 @@ theorem GDeriv.Steps.sblocks {L : List Formula} {D D' : GDeriv L} (h : GDeriv.St
 
 end Preservation
 
+
+/-! ## The normal forms -/
+
+section NormalForms
+
+/-- **Two cut-free reducts of one derivation are equivalent** (§4.5): their nets present one
+static net, and A2's static kernel concludes. No confluence, no execution and no `hMGU`. -/
+theorem GDeriv.normalForm_equiv (hF : FusionLaws) {Γ : List Formula} {D d d' : GDeriv Γ}
+    (hd : d.CutFree) (hd' : d'.CutFree) (h : GDeriv.Steps D d) (h' : GDeriv.Steps D d') :
+    GDeriv.Equiv d d' hd hd' := by
+  have e := hF.presEquiv_trans _ _ _ (hF.presEquiv_symm _ _ (h.sblocks hF)) (h'.sblocks hF)
+  rw [GDeriv.sblocks_eq_blocks d hd, GDeriv.sblocks_eq_blocks d' hd'] at e
+  exact (GDeriv.net_presentationEquivalent_iff d d' hd hd').1 (hF.bridge _ _ e)
+
+/-- **S = C** (§4.6): the net of a cut-free reduct of the cut-form presents the static fusion of the
+operands' nets along the cut. -/
+theorem steps_cutForm_net (hF : FusionLaws) {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+    (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) {d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)}
+    (hd : d.CutFree) (h : GDeriv.Steps (cutForm A d₂ d₁) d) :
+    d.net.PresentationEquivalent (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks)) := by
+  have e := h.sblocks hF
+  rw [GDeriv.sblocks_cutForm, GDeriv.sblocks_eq_blocks d₂ h₂, GDeriv.sblocks_eq_blocks d₁ h₁,
+    GDeriv.sblocks_eq_blocks d hd] at e
+  exact hF.bridge _ _ (hF.presEquiv_symm _ _ e)
+
+end NormalForms
 
 end TranscendentalSyntax.MLL.ProbeMultiplicative
