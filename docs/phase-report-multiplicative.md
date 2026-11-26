@@ -33,7 +33,7 @@ The phase asked a question about a stellar model of multiplicative linear logic 
 3. **Syntactic cut elimination for G.** Every derivation reduces to a cut-free one, every reduction preserves the static net, and any two cut-free reducts are related by the moves.
 4. **The three-way correspondence.** Cut elimination (S), block fusion (C) and stellar execution (E) agree. S = C holds statically. C = E and S = E hold under `hMGU`, the existence of principal unifiers. `hMGU` stays an explicit premise: the bridge module proves it, outside the libraries' import boundary (§1.4). So the result is a conditional compositional correspondence in the localised stellar model.
 
-All four results are in the main library [Lean main]. The constructions S, C and E are defined independently of one another, and constant closures show it [computed].
+All four results are on `main`, in the localised stellar model of the experimental library (role X). The model builds on generic results of the main library [Lean main]. The constructions S, C and E are defined independently of one another, and constant closures show it [computed].
 
 **What emerges.** At degree 0, binary dual cells, from a one-class pole, a sign test with two constants, and zero defect; each hypothesis is necessary. At positive degree, generalised axioms, whose sector has a syntax, the calculus G. The sign-tested sector is closed under the interaction's own cut, and degrees add. One identity, `w(P) + w(Q) = 2(c − β₁)`, organises every result on the shape of cells [hand].
 
@@ -80,7 +80,7 @@ The contract is stated in full in `LocalisedStellar.Core` [reading of the module
   - The main and experimental libraries may not import the bridge. Inside them, every theorem in which something executes keeps `hMGU` as an explicit premise, its first explicit argument. This report does not call the premise discharged: the theorems that use it are conditional.
 - **`hW`** is `CellNets.WitnessOrthogonal`, Theorem W as a proposition.
   - It is proved as `CellNets.witnessOrthogonal` [Lean main].
-  - In the main library every headline takes no `hW`. Forms named `_of` keep it as an explicit parameter, beside unconditional companions.
+  - On `main`, every headline takes no `hW`. Forms named `_of` keep it as an explicit parameter, beside unconditional companions.
 
 ### 1.5 What "static" means
 
@@ -263,7 +263,7 @@ The units come from F6 and the η-blocks of the identity derivation. Equivarianc
 
 On classes, S = C is `derivToNetS_derivCompE`, and `derivIsoS` packages it with the action and the identities.
 
-**C = E and S = E, a conditional compositional correspondence** [Lean main] (modules `CompositionExecution` and `CompositionAgreement`). Every statement in this block takes `hMGU` as its first explicit argument.
+**C = E and S = E, a conditional compositional correspondence** [Lean main] (modules `CompositionExecution` and `CompositionAgreement`). Every execution-dependent statement in this block takes `hMGU` as its first explicit argument. The static identification `GNet.presentationEquivalent_iff_erasedEquivalent` and the identity lemma `netIdentP_eq_netIdentE` take none.
 - **The core** (`CompositionExecution.fuseBlocks_presents_wiredCut`). Take G-nets `N₁` on `(A, w) :: Γ` and `N₂` on `(A^⊥, v) :: Δ`, all apart, whose stars are the nets of block lists `F` and `G`. The fusion of `F ++ G` along `cutWires A w v` presents the wired cut.
   - The frozen contraction of the union is decoded into blocks, and the decoded blocks are shown to be a fusion: `CompositionExecution.isFusion_decode` establishes the specification `IsFusion` for them.
   - Uniqueness and the bridge (F0) then compare it with the independently defined static fusion. No law of fusion is assumed for the decoding.
@@ -309,7 +309,7 @@ On classes, S = C is `derivToNetS_derivCompE`, and `derivIsoS` packages it with 
 
 ### 2.6 Independence, measured
 
-Each row is a constant closure in the main library [computed]. The method and its limits are in Appendix B.
+Each row is a constant closure on `main` [computed]. The method and its limits are in Appendix B.
 
 | Root | Constants | Reaches | Does not reach |
 |---|---|---|---|
@@ -387,7 +387,7 @@ Each row is a constant closure in the main library [computed]. The method and it
 Then `|P| = k⊗ + 1`, and every cell has exactly two sites. With **(S2)**, which asks that two-site cells carry dual labels, every cell is a dual pair (`ProbeEmergence.theoremE_pairs`).
 
 **On the research branch the count and the binarity are separate statements** [Lean research]:
-- `ProbeEmergence.count_of_tree`: from the tree alone, `|P| = k⊗ + 1`;
+- `ProbeEmergence.count_of_tree`: from the tree and the count `|Q| = n − k⊗`, `|P| = k⊗ + 1`;
 - `ProbeEmergence.binary_emergence`: from (S1) and `2|P| = n`, binarity.
 
 **Each hypothesis is necessary** [hand]. The smallest witnesses are:
@@ -408,7 +408,7 @@ Then `|P| = k⊗ + 1`, and every cell has exactly two sites. With **(S2)**, whic
 
 ### 4.3 The graded sector and G [Lean main unless marked]
 
-- **The defect is the excess of the stars, and it is non-negative under any colour test:** `defect_eq_starSum` and `defect_nonneg`.
+- **For a member of a nonempty apart placement that passes a colour test, the defect is the excess of the stars, and it is non-negative:** `defect_eq_starSum` and `defect_nonneg`. Each leaf is held once, and each star holds at least two leaves. For general members only the count holds: stars plus missing leaves make `k⊗ + 1` (`member_count`).
 - **The sign-tested members are characterised syntactically** (`signTested_iff_variableSide_variableClasses`). At an apart placement, a member is sign-tested exactly when, after its plain rays are erased, it has the variable side condition, the variable-class condition and polar conflicts. This is a full equivalence.
 - **Closure under the interaction's cut, in every degree.**
   - Sign-tested members are closed under the wired cut, and degrees add: `signTested_wiredCut` (`hMGU`) and `defect_cut`.
@@ -594,12 +594,12 @@ Each item emerges relative to the selected observation and the presupposed langu
 | O1 | The pole: exactly one correct saturated class (H3) | `c = 1` and `β₁ = 0`: trees with the dual witness partitions, and no MIX on members | `placed_starPartition_orth`, `placed_test_oneClassTree`, `genericPairAt_not_par` [Lean main] | RST: some reduction reaches `✠₀`. IG: `στ` is one cycle, which allows genus. IG with measurement: MIX holds with wagers `≥ 0` [reading]. |
 | O2 | The sign test: one test, with two constants | (S1) and opposite signs; with the index constants, (S2). It also forces admissibility. It is weak at positive degree: lone leaves and sharing survive. | `orthogonal_placedTest_iff_of_placed`, `isAdmissibleArrow_of_placedTest` [Lean main] | RST: orientations. Girard: cancelling ordeals (TS I §4.1), instantiation (TS IV §3.5). |
 | O3 | Two notions of observation, two classes | Tests select behaviours. Composition with the identity selects admissibility. Admissibility is not a behaviour. | `admissible_biorthogonal_ne`, `not_exists_tests` [Lean main] | CCRW: copycat selects the receptive and courteous strategies [analogy] |
-| O4 | The equality `~E` | Exactly what tests and the model's contexts see. Definability up to `~ps` is not observable. | `orthogonal_erasePlain_iff`, `orthogonal_context_iff`, `paddedVehicle_context_iff` [Lean main] | Ludics' incarnation, which erases what no test visits [analogy] |
+| O4 | The equality `~E` | An observationally sound congruence: `~E`-equivalent constellations pass the same tests, and still do in every context built from the model's operations. Completeness, that what no test or context separates is `~E`-equivalent, is open. Definability up to `~ps` is not observable. | `orthogonal_erasePlain_iff`, `orthogonal_context_iff` (`hMGU`), `paddedVehicle_context_iff` [Lean main]; completeness open | Ludics' incarnation, which erases what no test visits [analogy] |
 | O5 | The presentation of the tests: switchings, witness partitions or organisations | Nothing, for the observation: the families are nested and have one orthogonal. Static correctness needs the families themselves. | Theorem W against the full family; on G-shaped constellations the switchings suffice (`switchingTreeCondition_iff_treeCondition`) [Lean main]. `W(C) ⊆ O_C` and `W(C)^⊥ = O_C^⊥` [hand]; up to 7 leaves, no failure [computed]. | Acclavio–Maieli's organisations; Danos–Regnier |
 | O6 | The residual policy: freezing | The categorical structure is the same among closed, staged, star-local policies. Star deletion is not closed. | [hand]; `starDeletion_not_closed_context` [Lean research] | Seiller deletes, but needs disjoint carriers. |
-| O7 | Degree 0 | No pass/fail test **of the model** selects it without encoding the count. | [hand] | Girard IV: the weighed truth judgment, visibility (§3.6, p. 13). Under the reading of §11, Girard's instantiation selects it by pass/fail tests [hand; computed]. |
+| O7 | Degree 0 | Open: whether a pass/fail test of the model selects it without encoding the count. A test that rejects every member of positive defect would only encode the count [hand], but no class of tests has been quantified over. | open | Girard IV: the weighed truth judgment, visibility (§3.6, p. 13). Under the reading of §11, Girard's instantiation selects it by pass/fail tests [hand; computed]. |
 
-O5's "the switchings suffice" holds among the three families compared, in the stated domain. It is not a claim of global minimality. O7's claim is relative to the model, which lacks instantiation (§7.2).
+O5's "the switchings suffice" holds among the three families compared, in the stated domain. It is not a claim of global minimality. O7 is open for the model, which lacks instantiation (§7.2).
 
 ### 8.4 Presupposed
 
@@ -674,7 +674,7 @@ So EC2 meets the first two conditions fully: the definition is independent, and 
 
 **The setting.**
 - `X` is the set of leaves of a cut-free sequent, with `n = |X|` and `k⊗` tensors.
-- `P` is a cell partition of `X`. An uncovered leaf counts as a singleton.
+- `P` is a cell partition of `X`. An uncovered leaf counts as a singleton, so `E(P)` below may be negative: a singleton contributes −1.
 - `Q` is a switching or witness partition, with `|Q| = n − k⊗`.
 - `G(P, Q)` is the bipartite multigraph with one vertex per block and one edge per leaf. It has `c` components and cycle rank `β₁`.
 - The weight is `w(R) = 2|R| − n`, Girard IV's weight (p. 10).
@@ -687,12 +687,17 @@ w(P) + w(Q) = 2(c − β₁)        equivalently        δ = E(P) + 2(c − 1) �
 
 Here `w(Q) = δ + 2`, and `E(P) = −w(P) = Σ_p (|p| − 2)` is the excess of the cells. On correct structures (`c = 1`, `β₁ = 0`), Girard's `n + m − N = 1` (TS IV p. 10) is the same equation [reading].
 
+**Two statements, kept apart.**
+- **The total-partition identity** above is an Euler count. It holds for every partition, with `E(P)` of either sign.
+- **The model's covered star sum** is a theorem about colour-tested members [Lean main]. For a member of a nonempty apart placement that passes a colour test, every leaf is held once, every star holds at least two leaves, and `δ = Σ (held leaves − 2)` over the stars (`defect_eq_starSum`, `defect_nonneg`).
+- **For general members** only the count holds (`member_count`).
+
 | Term | Fixed by | Source |
 |---|---|---|
 | `δ`, through `n` and `k⊗` | the sequent | presupposed (P1) |
 | `c` | the pole's additivity over components | selected |
 | `β₁` | the correctness notion: whether forests are forced | selected |
-| `E(P) ≥ 0` | the local test: no singleton, (S1) | selected |
+| `\|p\| ≥ 2` for every cell, (S1) | the local test: a colour test supplies it. It implies `E(P) ≥ 0`, and is strictly stronger (§9.3). | selected |
 | the cells themselves | what remains | emerges |
 
 **In Lean** there is only its tree case (`SitePartition.tree_count`) and the model's member form (`defect_eq_starSum`). No Lean statement mentions `c` and `β₁`.
@@ -701,7 +706,7 @@ Here `w(Q) = δ + 2`, and `E(P) = −w(P) = Σ_p (|p| − 2)` is the excess of t
 
 | Setting | `c` | `β₁` | Consequence | Evidence |
 |---|---|---|---|---|
-| The model's members | 1 | 0 | `δ = E(P) ≥ 0`. `δ = 0` forces binary cells; `δ > 0` is carried by generalised axioms. | `defect_eq_starSum`, `defect_nonneg` [Lean main]; `theoremE_binary` [Lean research] |
+| The model's colour-tested members of nonempty apart placements | 1 | 0 | `δ = E(P)`, every star holding at least two leaves, so `δ ≥ 0`. `δ = 0` forces binary cells [hand, from these]; `δ > 0` is carried by generalised axioms. Dual pairs need the sign test and the basis (§9.3). | `defect_eq_starSum`, `defect_nonneg` [Lean main]; `theoremE_binary` [Lean research] |
 | RST, basis **1** | 1 | 0 | The same count, `k⊗ + 1` | Theorem Z [derived] |
 | IG, permutations | 1 | `2g` | `δ = E − 4g`. At `δ = 0` and genus 1, `E = 4`: σ* is one 6-cell. | [derived] |
 | MLL+MIX | `c` | 0 | `δ = 2(c − 1)`, with binary cells | [hand] |
@@ -711,13 +716,18 @@ Here `w(Q) = δ + 2`, and `E(P) = −w(P) = Σ_p (|p| − 2)` is the excess of t
 
 ### 9.3 What the identity explains, and what it does not
 
-**At degree 0, MLL is forced** [hand]:
+**At degree 0, binary cells are forced, and the dual pairs come from two further sources** [hand]:
 - the language sets `δ = 0`;
 - the pole sets `c = 1`;
 - correctness sets `β₁ = 0`;
-- the sign test sets `E ≥ 0`.
+- a colour test sets `|p| ≥ 2` for every cell (S1).
 
-So `E = 0`, which means binary cells. Beyond degree 0, only `E` can absorb a positive defect in the model, so the positive degrees *must* be carried by generalised axioms. That is the arithmetic reason G appears [hand]. Under a forest pole the defect could instead be carried by components (MIX). Under IG's pole it could be cancelled by cycles.
+With the covered star sum `δ = E(P)` and (S1) cell by cell, `δ = 0` gives binary cells.
+- **The scalar condition `E(P) ≥ 0` would not suffice.** The admissible arrow `coveringArrow` at `⊢ Xᵢ ⊗ Xⱼ, Xᵢ^⊥, Xⱼ^⊥` has a three-leaf star and a unary star, with `δ = 0` and `E = 0`, and it is not binary (`coveringArrow_isAdmissibleArrow`) [Lean main].
+- **The dual pairs.** The sign test supplies opposite signs, and the indexed basis supplies same-atom typing (P2). Together they make the binary cells dual pairs (S2).
+- **Arithmetic alone does not force MLL.**
+
+Beyond degree 0, among colour-tested members, only `E` can absorb a positive defect, so the positive degrees *must* be carried by generalised axioms. That is the arithmetic reason G appears [hand]. Under a forest pole the defect could instead be carried by components (MIX). Under IG's pole it could be cancelled by cycles.
 
 **What it does not explain.** The identity says nothing about identities, equalities and observability: E8–E10, O3 and O4 are classified on their own. It also says nothing about composition (§8.5).
 
@@ -944,7 +954,7 @@ This phase is one data point. Under the linear base, the one-class pole, the sig
 | Rule | Trigger | Consequence |
 |---|---|---|
 | L1 | Within the regimes examined, listed by name, every difference found is one of provability only. Established in two settings. | Deprioritise the local axis; D2 becomes primary. This is a decision about effort, not an equivalence claim. |
-| L2 | Established: some sub-sector is a behaviour cut out by tests, closed under cut, and its calculus differs from G's on arrows | A Lean probe for that regime, on a new research branch |
+| L2 | Established: some sub-sector is a behaviour cut out by tests, closed under cut, and its calculus differs from G's on arrows | A Lean probe for that regime, on a new research branch, with fusion as its composition only once its five composition entries are checked |
 | P_inst | Established: a stellar realisation of position-by-position instantiation that keeps one-class trees, with inhabited grades exactly `{(0, 0)}`. The combinatorial check of §11 does not count. | Investigate instantiation as a mechanism that selects binary dual cells |
 | P_basis | Established: a stellar realisation of an exact-basis observation that keeps one-class trees, with inhabited grades exactly `{q = 0, δ even}` | Investigate polymorphic regimes in which generalised axioms survive |
 
@@ -1002,7 +1012,7 @@ Throughout, the combinatorial theorem of §11.3 stays apart from the hypothesis 
 
 ### 13.3 Results that stay research records
 
-- **Theorem E in the abstract** (`ProbeEmergence`) is on the research branch. The model's degree-0 forms are in the main library. It is a candidate for later promotion to the public library, and not a condition of closing the phase. If it is promoted, the general conservation identity must stay distinct from the conditions that force binary cells: the count from a tree (`ProbeEmergence.count_of_tree`), on one side, and (S1) with (Z) (`ProbeEmergence.binary_emergence`), on the other.
+- **Theorem E in the abstract** (`ProbeEmergence`) is on the research branch. The model's degree-0 forms are on `main`, in the experimental library. It is a candidate for later promotion to the public library, and not a condition of closing the phase. If it is promoted, the general conservation identity must stay distinct from the conditions that force binary cells: the count from a tree and `|Q| = n − k⊗` (`ProbeEmergence.count_of_tree`), on one side, and (S1) with (Z) (`ProbeEmergence.binary_emergence`), on the other.
 - **The grade characterisation** (`inhabited_iff`, `inD_iff_generated`) stays a research record. It was read but not elaborated for this report.
 - **Star deletion** (`ProbeResidual.starDeletion_not_closed_context`) stays a research record.
 - **Reconstruction** (`compD`, `derivIso`, `derivHomIso` and the results about them) stays a research record. The agreement theorems do not need it (§2.4).
@@ -1082,7 +1092,7 @@ The research is tracked on issue #58 (C3) of `synthetic-research/transcendental-
 | The charge and the grades | profiles branch | — | 7161106592, 7163620044 |
 | The identity of §9 | — | — | 7166784177 |
 | Partition orthogonality, `W(C)` and `O_C` | — | — | 7085933986, 7086100959, 7086228062 |
-| N against j; residual policies; degree 0 not selectable | — | — | 7157319501; 7146431491; 7156512836 |
+| N against j; residual policies; whether degree 0 is selectable (open) | — | — | 7157319501; 7146431491; 7156512836 |
 
 The "Merged in" column gives the PR that introduced the module, or the PR in which the cited declaration arrived. Every [Lean main] statement was re-elaborated for this report (Appendix B).
 
