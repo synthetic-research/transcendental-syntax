@@ -53,8 +53,10 @@ bullets of Definition 7.2, for `i = j = r`:
 action and the composition (`RightStarPolycategory.of_surjective`): a quotient of the hom-sets
 inherits them. An isomorphism of `∗`-polycategories with units on the same objects (`StarIsoUnits`)
 is a bijection on each hom-set, given with its inverse, that commutes with the action, the
-composition and the identities; on objects it is the identity, which commutes with `dual`.
-`LocalisedStellar.ErasedArrowClasses` uses both.
+composition and the identities; on objects it is the identity, which commutes with `dual`. Its
+inverse commutes with them too (`StarIsoUnits.inv_act`, `StarIsoUnits.inv_comp`,
+`StarIsoUnits.inv_ident`). `LocalisedStellar.ErasedArrowClasses` uses the transfer and the
+isomorphisms, and `LocalisedStellar.GNetStarPolycategory` the inverse's laws.
 
 **What it does not say.** Only `X = {0} × N`, with `i = r`: the compositions of other sides and the
 passage to `N × N` (Shulman's Theorem 7.9), that is to Hyland's `∗`-polycategories, are not
@@ -67,6 +69,9 @@ module, beside `LocalisedStellar.LawRecords` and `LocalisedStellar.CyclicOperadL
 focus. `RightStarPolycategory.of_surjective` and `StarIsoUnits` are those of the probe
 `Probe/PolycategoryKernelStar.lean`, of branch `research/c3-v0-profiles` at 2a1c06f, unchanged; they
 are here, apart from that probe's kernel, since layer 15d of #58's promotion.
+`StarIsoUnits.toFun_injective`, `StarIsoUnits.inv_act`, `StarIsoUnits.inv_comp` and
+`StarIsoUnits.inv_ident`, of the same probe at `research/c3-v0-multiplicative` d10a4f5, are here,
+unchanged, since PR 7B of promotion package 7.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -596,6 +601,28 @@ structure StarIsoUnits where
   map_comp : ∀ (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α} (g : Hom (Ψ₁ ++ dual A :: Ψ₂))
     (f : Hom (Δ₁ ++ A :: Δ₂)), toFun (comp A g f) = comp' A (toFun g) (toFun f)
   map_ident : ∀ A : α, toFun (ident A) = ident' A
+
+namespace StarIsoUnits
+
+variable (F : StarIsoUnits dual Hom Hom' act act' comp comp' ident ident')
+
+theorem toFun_injective {Γ : List α} : Function.Injective (F.toFun (Γ := Γ)) := fun a b h => by
+  rw [← F.left_inv a, ← F.left_inv b, h]
+
+/-- **The inverse commutes with the action**, **the composition** and **the identities**: it is an
+isomorphism the other way. -/
+theorem inv_act {Γ Γ' : List α} (σ : ListIso Γ Γ') (b : Hom' Γ) :
+    F.invFun (act' σ b) = act σ (F.invFun b) :=
+  F.toFun_injective (by rw [F.right_inv, F.map_act, F.right_inv])
+
+theorem inv_comp (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α} (g : Hom' (Ψ₁ ++ dual A :: Ψ₂))
+    (f : Hom' (Δ₁ ++ A :: Δ₂)) : F.invFun (comp' A g f) = comp A (F.invFun g) (F.invFun f) :=
+  F.toFun_injective (by rw [F.right_inv, F.map_comp, F.right_inv, F.right_inv])
+
+theorem inv_ident (A : α) : F.invFun (ident' A) = ident A :=
+  F.toFun_injective (by rw [F.right_inv, F.map_ident])
+
+end StarIsoUnits
 
 end Transfer
 

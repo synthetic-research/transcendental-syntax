@@ -108,7 +108,11 @@ biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that n
 `LocalisedStellar.KernelRepresentability` the tensor and the cotensor up to that kernel,
 `LocalisedStellar.KernelStarPolycategory` all arrows up to it as a `∗`-polycategory,
 `LocalisedStellar.GeneralisedAxioms` the calculus G of generalised axioms and its stellar
-interpretation, `LocalisedStellar.GeneralisedAxiomProvability` what G proves, and
+interpretation, `LocalisedStellar.GeneralisedAxiomProvability` what G proves,
+`LocalisedStellar.GNets` correct G-nets and the representation theorem,
+`LocalisedStellar.GNetStarPolycategory` the G-nets up to `~E` as a `∗`-polycategory,
+`LocalisedStellar.BlockFusion` the fused blocks of the wired cut, `LocalisedStellar.GNetFusion`
+those of the composite of two G-nets, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -234,6 +238,10 @@ all arrows up to it as a `∗`-polycategory, which are in `LocalisedStellar.Norm
 `LocalisedStellar.KernelRepresentability` and `LocalisedStellar.KernelStarPolycategory`; the
 calculus G of generalised axioms, its stellar interpretation and what it proves, which are in
 `LocalisedStellar.GeneralisedAxioms` and `LocalisedStellar.GeneralisedAxiomProvability`;
+correct G-nets, the representation theorem, the G-nets up to `~E` as a `∗`-polycategory, and the
+fused blocks of the wired cut and of the composite of two G-nets, which are in
+`LocalisedStellar.GNets`, `LocalisedStellar.GNetStarPolycategory`, `LocalisedStellar.BlockFusion`
+and `LocalisedStellar.GNetFusion`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
