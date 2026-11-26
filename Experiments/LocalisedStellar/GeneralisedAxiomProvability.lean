@@ -1,4 +1,4 @@
-import Experiments.LocalisedStellar.GeneralisedAxioms
+import Experiments.LocalisedStellar.GeneralisedAxiomSyntax
 
 /-!
 # The localised stellar model: G and MLL + MIX + atomic weakening prove the same sequents
@@ -6,8 +6,8 @@ import Experiments.LocalisedStellar.GeneralisedAxioms
 **The calculus `M`** (`MDeriv`): MLL + MIX + atomic weakening, with cut. Its rules are the axiom
 `⊢ Xᵢ, Xᵢ^⊥`, ⅋, ⊗, binary MIX, weakening by a literal, exchange by any permutation, and cut. It has
 no empty axiom and no nullary MIX. G is the calculus of generalised axioms (`GDeriv`, in
-`LocalisedStellar.GeneralisedAxioms`). `GProv Γ` and `GProvCF Γ`: G proves `⊢ Γ`, with cut and
-without.
+`LocalisedStellar.GeneralisedAxiomSyntax`). `GProv Γ` and `GProvCF Γ`: G proves `⊢ Γ`, with cut
+and without.
 
 **G, `M` and `M` without MIX prove the same sequents, with cut on both sides and without cut on
 both** (`gProv_iff`, `gProv_iff_mixFree`, `gProvCF_iff`, `gProvCF_iff_mixFree`). The proofs use
@@ -31,13 +31,15 @@ not in the sources.
 **The proof** (#58 issuecomment-7161002226). By the two translations above, for provability.
 
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
-`LocalisedStellar.GeneralisedAxioms`, through its definitions (`GAxiom`, `GDeriv`, `lit`,
+`LocalisedStellar.GeneralisedAxiomSyntax`, through its definitions (`GAxiom`, `GDeriv`, `lit`,
 `binaryAxiom`).
 
 **Changes from the research proofs.** The statements and proofs of the probe
 `Probe/PolycategoryGenProvability.lean`, of branch `research/c3-v0-multiplicative` at d10a4f5,
 unchanged, with the local tactic `perm_count`. The docstrings of `gProv_iff` and `gProvCF_iff` no
-longer name the research notes' conjecture.
+longer name the research notes' conjecture. Since promotion package 8's PR 8A, where G's syntax
+moved to `LocalisedStellar.GeneralisedAxiomSyntax`, the module imports that module in place of
+`LocalisedStellar.GeneralisedAxioms`, of which it used only the syntax.
 
 **Scope.** Provability only, for MLL without units, with binary MIX and atomic weakening, and no
 empty sequent. Not stated here: cut elimination for G (by hand in #58

@@ -257,13 +257,6 @@ def premise : Formula → Branch → Option Formula
 theorem at?_singleton (a : Formula) (b : Branch) : a.at? [b] = a.premise b := by
   cases a <;> cases b <;> simp [at?, premise]
 
-/-- The number of connectives and atoms of a formula. -/
-def size : Formula → Nat
-  | .atom _ => 1
-  | .negAtom _ => 1
-  | .tensor a b => a.size + b.size + 1
-  | .par a b => a.size + b.size + 1
-
 end Formula
 
 /-- `w` is a **vertex of `ST(⊢ Γ)`**, labelled `A`: the subformula of the `w.1`-th formula

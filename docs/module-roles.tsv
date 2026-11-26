@@ -533,6 +533,7 @@ Experiments.LocalisedStellar.RecognitionAt	X
 Experiments.LocalisedStellar.NormalisationKernel	X
 Experiments.LocalisedStellar.KernelRepresentability	X
 Experiments.LocalisedStellar.KernelStarPolycategory	X
+Experiments.LocalisedStellar.GeneralisedAxiomSyntax	X
 Experiments.LocalisedStellar.GeneralisedAxioms	X
 Experiments.LocalisedStellar.GeneralisedAxiomProvability	X
 Experiments.LocalisedStellar.BlockFusion	X
