@@ -547,6 +547,7 @@ Experiments.LocalisedStellar.GNetFusion	X
 Experiments.LocalisedStellar.GDerivationBlocks	X
 Experiments.LocalisedStellar.StaticFusion	X
 Experiments.LocalisedStellar.StaticFusionLaws	X
+Experiments.LocalisedStellar.GStaticNetsWithCuts	X
 Experiments.LocalisedStellar.AxiomStars	X
 Experiments.LocalisedStellar.DerivationNets	X
 Experiments.LocalisedStellar.GCellDerivations	X
