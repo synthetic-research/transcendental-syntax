@@ -151,7 +151,7 @@ noncomputable def GDeriv.staticBlocks : {Γ : List Formula} → GDeriv Γ → Li
       d.staticBlocks.map (Block.move (permAddr (exchIso Γ A B Δ).pos))
   | _, .cut (A := A) (Γ := Γ) (Δ := Δ) d d' => fuseCut A [] Δ [] Γ d'.staticBlocks d.staticBlocks
 
-/-- **⟦snet D⟧**: one star per block of the static net. -/
+/-- **⟦staticNet D⟧**: one star per block of the static net. -/
 noncomputable def GDeriv.staticNet {Γ : List Formula} (D : GDeriv Γ) : RawConstellation signature :=
   blockNet D.staticBlocks
 
