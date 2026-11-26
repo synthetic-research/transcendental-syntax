@@ -1,0 +1,381 @@
+import Probe.PolycategoryStaticFusion
+import Probe.PolycategoryStaticNetCuts
+import Probe.PolycategoryFusionClosure
+import Probe.PolycategoryFusionExecution
+
+/-!
+# Probe (research only, #58 C3): composition three ways for G, and their correspondence (P6)
+
+Package P6 of the static-composition design (`lit/static-composition-design.md` §§6.3, 7). Every
+result is [Lean]. Milestone 1: the discharged forms.
+
+**The discharged forms.** P3's and P5's theorems take the laws of fusion as an argument `hF`; P4's
+take `hF`, P3's two theorems (`hSC`, `hNF`) and the two closures (`hC`, `hA`). Here each is
+discharged: `hF := fusionLaws`, `hSC := @steps_cutForm_net`, `hNF := @GDeriv.normalForm_equiv`,
+`hC := fuseClosedW hW` and `hA := actClosedW hW`. A prime marks a form with no hypothesis left
+(but `hMGU` where something executes); a final `W` marks one whose only hypothesis is Theorem W.
+- P3: `axAx_sblocks'`, `GDeriv.CutRed.sblocks'`, `GDeriv.Step.sblocks'`, `GDeriv.Steps.sblocks'`,
+  `GDeriv.normalForm_equiv'`, `steps_cutForm_net'`.
+- P5, with `hMGU` where something executes: `FusionExecution.fuseBlocks_atomic'`,
+  `FusionExecution.fuseBlocks_presents_frozenContraction'`,
+  `FusionExecution.fuseBlocks_presents_wiredCut'`, `FusionExecution.fuseBlocks_presents_comp'`,
+  `fuseCut_blocks_presents_compRep'`, `fuseCut_blocks_plainSite_compRep'`, `fuseCut_presents_comp'`,
+  `fuseCut_presents_compRep'`, `fuseCut_plainSite_compRep'`, `fuseCut_ax_plainSite_compRep'`,
+  `fuseCut_single_blocks_plainSite'`, `compRep_ax_plainSite_blockMerge'`.
+- P4, with no hypothesis left: `FusionClosure.normalClass_eq'`, `cutForm_reducts_equiv'`,
+  `compDS_mk'`, `normalForm_equiv_cutForm'`.
+- P4, with Theorem W: `fuseClosedW`, `actClosedW`, `GNet.fuseBlocks_gnetW`, `GNet.actBlocks_gnetW`,
+  `GNet.fuseW`, `GNet.actW`, `compPW`, `actPW`, `derivToNetS_compDSW`, `derivToNetS_actDW`,
+  `derivIsoSW`, and the two structures `netP_rightStarUnitsW` (`NetP` with `compPW`) and
+  `derivArrowsS_rightStarUnitsW` (`DerivE` with `compDS`).
+- **The definitions are wrappers.** The discharged closures are proofs through route R-a, so
+  `compPW`, `GNet.fuseW` and `derivIsoSW` have `GDeriv.Steps`, `GDeriv.CutRed` and sequentialisation
+  in their constant closures, and `actPW` and `GNet.actW` sequentialisation. The parametrised
+  definitions of P4 (`compP`, `actP`, `GNet.fuse`, `GNet.act`, `derivIsoS`) stay the primary ones.
+
+**Hypotheses**: `hW : CellNets.WitnessOrthogonal`, Theorem W (proved in `main`, #419; the promotion
+discharges it), and `hMGU` where something executes.
+-/
+
+namespace TranscendentalSyntax.MLL.ProbeMultiplicative
+
+open SourceStellar LocalisedStellar
+open LocalisedStellar.FrozenCutRelocation (PlainSiteEquivalent)
+open ProbeGNetStar (NetE gnetSetoid compN actN identN)
+
+/-! ## The discharged forms: P3 -/
+
+section DischargeStaticNet
+
+/-- **S = C at the axioms** (P3's `axAx_sblocks`, the laws discharged). -/
+theorem axAx_sblocks' {e₁ e₂ : List GEntry} (h₁ : GAxiom e₁) (h₂ : GAxiom e₂) {k l : Nat}
+    (hk : k < (GAxiom.sequent e₁).length) (hl : l < (GAxiom.sequent e₂).length)
+    (hd : (GAxiom.sequent e₂)[l] = ((GAxiom.sequent e₁)[k]).dual) :
+    BlocksPresEquiv (GDeriv.ax (cutMerge e₁ k e₂ l) (gAxiom_cutMerge_of_dual h₁ h₂ hk hl hd)).blocks
+      (fuseCut (GAxiom.sequent e₁)[k] ((GAxiom.sequent e₂).take l)
+        ((GAxiom.sequent e₂).drop (l + 1)) ((GAxiom.sequent e₁).take k)
+        ((GAxiom.sequent e₁).drop (k + 1)) (GDeriv.ax e₂ h₂).blocks (GDeriv.ax e₁ h₁).blocks) :=
+  axAx_sblocks fusionLaws h₁ h₂ hk hl hd
+
+/-- **Each of the thirteen rules keeps the static net** (P3's `GDeriv.CutRed.sblocks`, the laws
+discharged). -/
+theorem GDeriv.CutRed.sblocks' {L : List Formula} {D D' : GDeriv L} (h : GDeriv.CutRed D D') :
+    BlocksPresEquiv D.sblocks D'.sblocks :=
+  h.sblocks fusionLaws
+
+/-- **One step keeps the static net, in any context** (P3's `GDeriv.Step.sblocks`, the laws
+discharged). -/
+theorem GDeriv.Step.sblocks' {L : List Formula} {D D' : GDeriv L} (h : GDeriv.Step D D') :
+    BlocksPresEquiv D.sblocks D'.sblocks :=
+  h.sblocks fusionLaws
+
+/-- **Reduction sequences keep the static net** (P3's `GDeriv.Steps.sblocks`, the laws
+discharged). -/
+theorem GDeriv.Steps.sblocks' {L : List Formula} {D D' : GDeriv L} (h : GDeriv.Steps D D') :
+    BlocksPresEquiv D.sblocks D'.sblocks :=
+  h.sblocks fusionLaws
+
+/-- **Two cut-free reducts of one derivation are equivalent** (design §4.5; P3's
+`GDeriv.normalForm_equiv`, the laws discharged). -/
+theorem GDeriv.normalForm_equiv' {Γ : List Formula} {D d d' : GDeriv Γ} (hd : d.CutFree)
+    (hd' : d'.CutFree) (h : GDeriv.Steps D d) (h' : GDeriv.Steps D d') :
+    GDeriv.Equiv d d' hd hd' :=
+  GDeriv.normalForm_equiv fusionLaws hd hd' h h'
+
+/-- **S = C** (design §4.6; P3's `steps_cutForm_net`, the laws discharged): the net of a cut-free
+reduct of the cut-form presents the static fusion of the operands' nets. -/
+theorem steps_cutForm_net' {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+    (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) {d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)}
+    (hd : d.CutFree) (h : GDeriv.Steps (cutForm A d₂ d₁) d) :
+    d.net.PresentationEquivalent (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks)) :=
+  steps_cutForm_net fusionLaws d₂ h₂ d₁ h₁ hd h
+
+end DischargeStaticNet
+
+/-! ## The discharged forms: P5 (C = E), with `hMGU` -/
+
+section DischargeExecution
+
+/-- **Two one-block G-nets cut along a literal fuse into one block** (P5's
+`FusionExecution.fuseBlocks_atomic`, the laws discharged). Static: no `hMGU` and no wired cut. -/
+theorem FusionExecution.fuseBlocks_atomic' {A : Formula} {w v : SequentVertex} {Γ Δ : Placement}
+    (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+    {N₁ : GNet ((A, w) :: Γ)} {N₂ : GNet ((A.dual, v) :: Δ)} {b₁ b₂ : Block}
+    (e₁ : N₁.stars = blockNet [b₁]) (e₂ : N₂.stars = blockNet [b₂]) (hA : A.leafRoutes = [[]]) :
+    BlocksPresEquiv (fuseBlocks (cutWires A w v) ([b₁] ++ [b₂])) [blockMerge w v b₁ b₂] :=
+  FusionExecution.fuseBlocks_atomic hap e₁ e₂ fusionLaws hA
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **The core of C = E, at the frozen contraction** (P5's
+`FusionExecution.fuseBlocks_presents_frozenContraction`, the laws discharged). -/
+theorem FusionExecution.fuseBlocks_presents_frozenContraction' {A : Formula}
+    {w v : SequentVertex} {Γ Δ : Placement} (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+    {N₁ : GNet ((A, w) :: Γ)} {N₂ : GNet ((A.dual, v) :: Δ)} {F G : List Block}
+    (e₁ : N₁.stars = blockNet F) (e₂ : N₂.stars = blockNet G) :
+    (blockNet (fuseBlocks (cutWires A w v) (F ++ G))).PresentationEquivalent
+      (FrozenCutCoherence.frozenContraction hMGU (cutSites A w v)
+        (cutUnion A w v (blockNet F) (blockNet G))) :=
+  FusionExecution.fuseBlocks_presents_frozenContraction hMGU hap e₁ e₂ fusionLaws
+
+/-- **The core of C = E** (P5's `FusionExecution.fuseBlocks_presents_wiredCut`, the laws
+discharged): the static fusion of the blocks of two G-nets along the cut presents their wired cut,
+at any apart placement. -/
+theorem FusionExecution.fuseBlocks_presents_wiredCut' {A : Formula} {w v : SequentVertex}
+    {Γ Δ : Placement} (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+    {N₁ : GNet ((A, w) :: Γ)} {N₂ : GNet ((A.dual, v) :: Δ)} {F G : List Block}
+    (e₁ : N₁.stars = blockNet F) (e₂ : N₂.stars = blockNet G) :
+    (blockNet (fuseBlocks (cutWires A w v) (F ++ G))).PresentationEquivalent
+      (ProbeFrozenCut.wiredCut hMGU A w v (blockNet F) (blockNet G)) :=
+  FusionExecution.fuseBlocks_presents_wiredCut hMGU hap e₁ e₂ fusionLaws
+
+/-- **The core, with `GNet.comp`** (P5's `FusionExecution.fuseBlocks_presents_comp`, the laws
+discharged). -/
+theorem FusionExecution.fuseBlocks_presents_comp' {A : Formula} {w v : SequentVertex}
+    {Γ Δ : Placement} (hap : PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+    {N₁ : GNet ((A, w) :: Γ)} {N₂ : GNet ((A.dual, v) :: Δ)} {F G : List Block}
+    (e₁ : N₁.stars = blockNet F) (e₂ : N₂.stars = blockNet G) :
+    (blockNet (fuseBlocks (cutWires A w v) (F ++ G))).PresentationEquivalent
+      (GNet.comp hMGU hap N₁ N₂).stars :=
+  FusionExecution.fuseBlocks_presents_comp hMGU hap e₁ e₂ fusionLaws
+
+variable {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+
+/-- **C = E for cut-free derivations, up to presentation** (P5's
+`fuseCut_blocks_presents_compRep`, the laws discharged). -/
+theorem fuseCut_blocks_presents_compRep' (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) :
+    (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks)).PresentationEquivalent
+      (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.net d₁.net) :=
+  fuseCut_blocks_presents_compRep hMGU fusionLaws d₂ h₂ d₁ h₁
+
+/-- **C = E for cut-free derivations** (P5's `fuseCut_blocks_plainSite_compRep`, the laws
+discharged). -/
+theorem fuseCut_blocks_plainSite_compRep' (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) :
+    PlainSiteEquivalent (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks))
+      (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.net d₁.net) :=
+  fuseCut_blocks_plainSite_compRep hMGU fusionLaws d₂ h₂ d₁ h₁
+
+/-- **The static composite presents `GNet.comp` of the operands' G-nets** (P5's
+`fuseCut_presents_comp`, the laws discharged). -/
+theorem fuseCut_presents_comp' (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) :
+    (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks)).PresentationEquivalent
+      (GNet.comp hMGU (compRep_apart A Ψ₁ Ψ₂ Δ₁ Δ₂) (leftGNet hMGU Ψ₁ Ψ₂ d₁ h₁)
+        (rightGNet hMGU Δ₁ Δ₂ d₂ h₂)).stars :=
+  fuseCut_presents_comp hMGU fusionLaws d₂ h₂ d₁ h₁
+
+/-- **C = E for G-nets at the roots, up to presentation** (P5's `fuseCut_presents_compRep`, the
+laws discharged). -/
+theorem fuseCut_presents_compRep' (N₂ : GNet (rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
+    (N₁ : GNet (rootPlacement (Δ₁ ++ A :: Δ₂) 0)) :
+    (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ (N₂.cells.map toBlock)
+      (N₁.cells.map toBlock))).PresentationEquivalent
+      (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ N₂.stars N₁.stars) :=
+  fuseCut_presents_compRep hMGU fusionLaws N₂ N₁
+
+/-- **C = E for G-nets at the roots** (design §6.1; P5's `fuseCut_plainSite_compRep`, the laws
+discharged). -/
+theorem fuseCut_plainSite_compRep' (N₂ : GNet (rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
+    (N₁ : GNet (rootPlacement (Δ₁ ++ A :: Δ₂) 0)) :
+    PlainSiteEquivalent
+      (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ (N₂.cells.map toBlock) (N₁.cells.map toBlock)))
+      (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ N₂.stars N₁.stars) :=
+  fuseCut_plainSite_compRep hMGU fusionLaws N₂ N₁
+
+/-- **C = E at two generalised axioms** (P5's `fuseCut_ax_plainSite_compRep`, the laws
+discharged). -/
+theorem fuseCut_ax_plainSite_compRep' {e₁ e₂ : List GEntry} (h₁ : GAxiom e₁) (h₂ : GAxiom e₂)
+    {k l : Nat} (hk : k < (GAxiom.sequent e₁).length) (hl : l < (GAxiom.sequent e₂).length)
+    (hd : (GAxiom.sequent e₂)[l] = (GAxiom.sequent e₁)[k].dual) :
+    PlainSiteEquivalent
+      (blockNet (fuseCut (GAxiom.sequent e₁)[k] ((GAxiom.sequent e₂).take l)
+        ((GAxiom.sequent e₂).drop (l + 1)) ((GAxiom.sequent e₁).take k)
+        ((GAxiom.sequent e₁).drop (k + 1)) (GDeriv.ax e₂ h₂).blocks (GDeriv.ax e₁ h₁).blocks))
+      (compRep hMGU (GAxiom.sequent e₁)[k] ((GAxiom.sequent e₂).take l)
+        ((GAxiom.sequent e₂).drop (l + 1)) ((GAxiom.sequent e₁).take k)
+        ((GAxiom.sequent e₁).drop (k + 1)) (gStar e₂) (gStar e₁)) :=
+  fuseCut_ax_plainSite_compRep hMGU fusionLaws h₁ h₂ hk hl hd
+
+/-- **Two one-block cut-free derivations, cut along a literal, execute to one star** (P5's
+`fuseCut_single_blocks_plainSite`, the laws discharged). -/
+theorem fuseCut_single_blocks_plainSite' (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) {b₁ b₂ : Block}
+    (hb₁ : d₁.blocks = [b₁]) (hb₂ : d₂.blocks = [b₂]) (hA : A.leafRoutes = [[]]) :
+    PlainSiteEquivalent
+      (blockNet [blockMerge (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂, []) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1, [])
+        (Block.move (permAddr (leftNames A Ψ₁ Ψ₂ Δ₁ Δ₂)) b₁)
+        (Block.move (permAddr (rightNames A Ψ₁ Ψ₂ Δ₁ Δ₂)) b₂)])
+      (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.net d₁.net) :=
+  fuseCut_single_blocks_plainSite hMGU fusionLaws d₂ h₂ d₁ h₁ hb₁ hb₂ hA
+
+/-- **Three stars in a path: two generalised axioms execute to one star** (P5's
+`compRep_ax_plainSite_blockMerge`, the laws discharged). -/
+theorem compRep_ax_plainSite_blockMerge' {e₁ e₂ : List GEntry} (h₁ : GAxiom e₁) (h₂ : GAxiom e₂)
+    {L₁ L₂ : List Formula} (hL₁ : GAxiom.sequent e₁ = L₁) (hL₂ : GAxiom.sequent e₂ = L₂)
+    {k l : Nat} (hk : k < L₁.length) (hl : l < L₂.length) (hd : L₂[l] = L₁[k].dual) :
+    PlainSiteEquivalent
+      (blockNet [blockMerge (cutIdx (L₁.take k) (L₁.drop (k + 1)) (L₂.take l) (L₂.drop (l + 1)), [])
+        (cutIdx (L₁.take k) (L₁.drop (k + 1)) (L₂.take l) (L₂.drop (l + 1)) + 1, [])
+        (Block.move (permAddr (leftNames L₁[k] (L₂.take l) (L₂.drop (l + 1)) (L₁.take k)
+          (L₁.drop (k + 1)))) (FusionExecution.axBlock e₁))
+        (Block.move (permAddr (rightNames L₁[k] (L₂.take l) (L₂.drop (l + 1)) (L₁.take k)
+          (L₁.drop (k + 1)))) (FusionExecution.axBlock e₂))])
+      (compRep hMGU L₁[k] (L₂.take l) (L₂.drop (l + 1)) (L₁.take k) (L₁.drop (k + 1))
+        (gStar e₂) (gStar e₁)) :=
+  compRep_ax_plainSite_blockMerge hMGU fusionLaws h₁ h₂ hL₁ hL₂ hk hl hd
+
+end DischargeExecution
+
+/-! ## The discharged forms: P4, with Theorem W -/
+
+section DischargeClosure
+
+/-- **Closure of static fusion** (P4's `fuseClosed`, the laws and S = C discharged). -/
+theorem fuseClosedW (hW : CellNets.WitnessOrthogonal) : FuseClosed :=
+  fuseClosed hW fusionLaws @steps_cutForm_net
+
+/-- **Closure of relocation** (P4's `actClosed`, the laws discharged). -/
+theorem actClosedW (hW : CellNets.WitnessOrthogonal) : ActClosed :=
+  actClosed hW fusionLaws
+
+/-- **The static fusion of correct G-nets is a correct G-net** (P4's `GNet.fuseBlocks_gnet`, the
+laws and S = C discharged). -/
+theorem GNet.fuseBlocks_gnetW (hW : CellNets.WitnessOrthogonal) {A : Formula}
+    {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+    (N₂ : GNet (rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
+    (N₁ : GNet (rootPlacement (Δ₁ ++ A :: Δ₂) 0)) :
+    GShape (rootPlacement (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) 0) (blockNet (GNet.fuseBlocks N₂ N₁)) ∧
+      CondE (rootPlacement (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) 0) (blockNet (GNet.fuseBlocks N₂ N₁)) :=
+  GNet.fuseBlocks_gnet hW fusionLaws @steps_cutForm_net N₂ N₁
+
+/-- **The relocation of a correct G-net is a correct G-net** (P4's `GNet.actBlocks_gnet`, the laws
+discharged). -/
+theorem GNet.actBlocks_gnetW (hW : CellNets.WitnessOrthogonal) {Γ Γ' : List Formula}
+    (σ : ListIso Γ Γ') (N : GNet (rootPlacement Γ 0)) :
+    GShape (rootPlacement Γ' 0) (blockNet (GNet.actBlocks σ N)) ∧
+      CondE (rootPlacement Γ' 0) (blockNet (GNet.actBlocks σ N)) :=
+  GNet.actBlocks_gnet hW fusionLaws σ N
+
+/-- **The static fusion of two G-nets, as a G-net**: a wrapper of P4's `GNet.fuse` at the
+discharged closure. -/
+noncomputable def GNet.fuseW (hW : CellNets.WitnessOrthogonal) {A : Formula}
+    {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+    (N₂ : GNet (rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
+    (N₁ : GNet (rootPlacement (Δ₁ ++ A :: Δ₂) 0)) :
+    GNet (rootPlacement (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) 0) :=
+  GNet.fuse (fuseClosedW hW) N₂ N₁
+
+theorem GNet.fuseW_stars (hW : CellNets.WitnessOrthogonal) {A : Formula}
+    {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+    (N₂ : GNet (rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
+    (N₁ : GNet (rootPlacement (Δ₁ ++ A :: Δ₂) 0)) :
+    (GNet.fuseW hW N₂ N₁).stars = blockNet (GNet.fuseBlocks N₂ N₁) :=
+  rfl
+
+/-- **The relocated G-net**: a wrapper of P4's `GNet.act` at the discharged closure. -/
+noncomputable def GNet.actW (hW : CellNets.WitnessOrthogonal) {Γ Γ' : List Formula}
+    (σ : ListIso Γ Γ') (N : GNet (rootPlacement Γ 0)) : GNet (rootPlacement Γ' 0) :=
+  GNet.act (actClosedW hW) σ N
+
+theorem GNet.actW_stars (hW : CellNets.WitnessOrthogonal) {Γ Γ' : List Formula}
+    (σ : ListIso Γ Γ') (N : GNet (rootPlacement Γ 0)) :
+    (GNet.actW hW σ N).stars = blockNet (GNet.actBlocks σ N) :=
+  rfl
+
+/-- **Static composition** (§3.7): a wrapper of P4's `compP` at the discharged closure and laws.
+The primary definition is `compP`, whose closure and laws are arguments. -/
+noncomputable def compPW (hW : CellNets.WitnessOrthogonal) (A : Formula)
+    {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula} :
+    NetP (Ψ₁ ++ A.dual :: Ψ₂) → NetP (Δ₁ ++ A :: Δ₂) → NetP (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) :=
+  compP (fuseClosedW hW) fusionLaws A
+
+theorem compPW_mk (hW : CellNets.WitnessOrthogonal) {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+    (N₂ : GNet (rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
+    (N₁ : GNet (rootPlacement (Δ₁ ++ A :: Δ₂) 0)) :
+    compPW hW A (NetP.mk N₂) (NetP.mk N₁) = NetP.mk (GNet.fuseW hW N₂ N₁) :=
+  rfl
+
+/-- **The action, statically**: a wrapper of P4's `actP` at the discharged closure and laws. -/
+noncomputable def actPW (hW : CellNets.WitnessOrthogonal) {Γ Γ' : List Formula}
+    (σ : ListIso Γ Γ') : NetP Γ → NetP Γ' :=
+  actP (actClosedW hW) fusionLaws σ
+
+theorem actPW_mk (hW : CellNets.WitnessOrthogonal) {Γ Γ' : List Formula} (σ : ListIso Γ Γ')
+    (N : GNet (rootPlacement Γ 0)) :
+    actPW hW σ (NetP.mk N) = NetP.mk (GNet.actW hW σ N) :=
+  rfl
+
+/-- **The class of the cut-free reducts of a derivation is that of each of them** (P4's
+`FusionClosure.normalClass_eq`, `normalForm_equiv` and the laws discharged). -/
+theorem FusionClosure.normalClass_eq' {Γ : List Formula} {D d : GDeriv Γ} (hd : d.CutFree)
+    (h : GDeriv.Steps D d) : FusionClosure.normalClass D = DerivE.mk d hd :=
+  FusionClosure.normalClass_eq @GDeriv.normalForm_equiv fusionLaws hd h
+
+/-- **Two cut-free reducts of the cut-forms of equivalent operands are equivalent** (P4's
+`cutForm_reducts_equiv`, the laws and S = C discharged). -/
+theorem cutForm_reducts_equiv' {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+    {d₂ d₂' : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)} {h₂ : d₂.CutFree} {h₂' : d₂'.CutFree}
+    {d₁ d₁' : GDeriv (Δ₁ ++ A :: Δ₂)} {h₁ : d₁.CutFree} {h₁' : d₁'.CutFree}
+    (e₂ : GDeriv.Equiv d₂ d₂' h₂ h₂') (e₁ : GDeriv.Equiv d₁ d₁' h₁ h₁')
+    {d d' : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)} (hd : d.CutFree) (hd' : d'.CutFree)
+    (h : GDeriv.Steps (cutForm A d₂ d₁) d) (h' : GDeriv.Steps (cutForm A d₂' d₁') d') :
+    GDeriv.Equiv d d' hd hd' :=
+  cutForm_reducts_equiv fusionLaws @steps_cutForm_net e₂ e₁ hd hd' h h'
+
+/-- **`compDS` is the class of every cut-free reduct of the cut-form of every pair of
+representatives** (P4's `compDS_mk`, the laws and S = C discharged). -/
+theorem compDS_mk' {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula} (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂))
+    (h₂ : d₂.CutFree) (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree)
+    {d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)} (hd : d.CutFree) (h : GDeriv.Steps (cutForm A d₂ d₁) d) :
+    compDS A (DerivE.mk d₂ h₂) (DerivE.mk d₁ h₁) = DerivE.mk d hd :=
+  compDS_mk fusionLaws @steps_cutForm_net d₂ h₂ d₁ h₁ hd h
+
+/-- **Two cut-free reducts of one cut-form are equivalent** (P4's `normalForm_equiv_cutForm`, the
+laws and S = C discharged). -/
+theorem normalForm_equiv_cutForm' {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+    (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree) (d₁ : GDeriv (Δ₁ ++ A :: Δ₂))
+    (h₁ : d₁.CutFree) {d d' : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)} (hd : d.CutFree) (hd' : d'.CutFree)
+    (h : GDeriv.Steps (cutForm A d₂ d₁) d) (h' : GDeriv.Steps (cutForm A d₂ d₁) d') :
+    GDeriv.Equiv d d' hd hd' :=
+  normalForm_equiv_cutForm fusionLaws @steps_cutForm_net d₂ h₂ d₁ h₁ hd hd' h h'
+
+/-- **S = C on the quotients** (P4's `derivToNetS_compDS`, the laws, S = C and closure
+discharged). -/
+theorem derivToNetS_compDSW (hW : CellNets.WitnessOrthogonal) (A : Formula)
+    {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+    (x₂ : DerivE (Ψ₁ ++ A.dual :: Ψ₂)) (x₁ : DerivE (Δ₁ ++ A :: Δ₂)) :
+    derivToNetS hW (compDS A x₂ x₁) = compPW hW A (derivToNetS hW x₂) (derivToNetS hW x₁) :=
+  derivToNetS_compDS hW (fuseClosedW hW) fusionLaws @steps_cutForm_net A x₂ x₁
+
+/-- **The action commutes with the static bijection** (P4's `derivToNetS_actD`, the laws and
+closure discharged). -/
+theorem derivToNetS_actDW (hW : CellNets.WitnessOrthogonal) {Γ Γ' : List Formula}
+    (σ : ListIso Γ Γ') (x : DerivE Γ) :
+    derivToNetS hW (actD σ x) = actPW hW σ (derivToNetS hW x) :=
+  derivToNetS_actD hW (actClosedW hW) fusionLaws σ x
+
+/-- **The static correspondence, with the operations** (P4's `derivIsoS`, every hypothesis but
+Theorem W discharged): a wrapper; the primary definition is `derivIsoS`. -/
+noncomputable def derivIsoSW (hW : CellNets.WitnessOrthogonal) :
+    StarIsoUnits Formula.dual DerivE NetP actD (actPW hW) compDS (compPW hW) identD
+      (identP hW) :=
+  derivIsoS hW (fuseClosedW hW) (actClosedW hW) fusionLaws @steps_cutForm_net
+
+/-- **The static `∗`-polycategory with units** (P4's `netP_rightStarUnits`, every hypothesis but
+Theorem W discharged). -/
+theorem netP_rightStarUnitsW (hW : CellNets.WitnessOrthogonal) :
+    RightStarPolycategoryUnits Formula.dual NetP (actPW hW) (compPW hW) (identP hW) :=
+  netP_rightStarUnits hW (fuseClosedW hW) (actClosedW hW) fusionLaws
+
+/-- **The cut-free G-derivations, with composition by cut elimination, as a `∗`-polycategory with
+units** (P4's `derivArrowsS_rightStarUnits`, every hypothesis but Theorem W discharged). -/
+theorem derivArrowsS_rightStarUnitsW (hW : CellNets.WitnessOrthogonal) :
+    RightStarPolycategoryUnits Formula.dual DerivE actD compDS identD :=
+  derivArrowsS_rightStarUnits hW (fuseClosedW hW) (actClosedW hW) fusionLaws @steps_cutForm_net
+
+end DischargeClosure
+
+end TranscendentalSyntax.MLL.ProbeMultiplicative
