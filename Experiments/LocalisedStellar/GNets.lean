@@ -70,7 +70,9 @@ on the library's ray-injective execution, #292's linear base and stable sites. N
 printed, and no equivalence with ES2022's semantics is claimed. MLL without units. The equalities
 are `~E` for the representation, the composition and the identities, and `~ps` on G-nets. The
 composition of G-nets defined without execution, static fusion, is in
-`LocalisedStellar.GNetStaticComposition` (promotion package 8, PR 8E).
+`LocalisedStellar.GNetStaticComposition` (promotion package 8, PR 8E); the static fusion of the
+blocks of two G-nets presents the stars of `GNet.comp`, at any apart placement
+(`CompositionExecution.fuseBlocks_presents_comp`, PR 8H).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

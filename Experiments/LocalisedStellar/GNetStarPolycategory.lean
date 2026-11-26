@@ -24,6 +24,17 @@ uses, `ClosedClass.act_mem`, is that of the closed class `isSignTestedArrow_clos
 the operations of the sign-tested arrows up to `~E` (`LocalisedStellar.ErasedArrowClasses`),
 carried to G-nets.
 
+**The operational counterpart of static composition.** Composition of G-nets is defined statically,
+by fusion of blocks, on the G-nets up to presentation (`NetP`, `netCompP`, `netActP` and
+`netIdentP`, `LocalisedStellar.GNetStaticComposition`). The operations here are its execution: on
+G-nets presentation equivalence is `~E`, so `NetE` and `NetP` are the same G-nets with provably
+equal equalities (`GNet.presentationEquivalent_iff_erasedEquivalent`, static), and through this
+identification `netCompE`, `netActE` and `netIdentE` are `netCompP`, `netActP` and `netIdentP`
+(`netCompP_eq_netCompE`, `netActP_eq_netActE`, `netIdentP_eq_netIdentE`, `netIsoPE`, in
+`LocalisedStellar.CompositionAgreement`). `gnetIso` is the stellar reading of that structure, and
+`gnetArrows_rightStarUnits` its laws through execution; `netP_rightStarUnits` proves them
+statically.
+
 **Stellar interpretation: the representation theorem, as an isomorphism** (`gnetIso`, a
 `StarIsoUnits`): `N ↦ cls N.stars` into `HomE hMGU` (`netToHom`), with inverse `GNet.ofSignTested`
 (`homToNetRep`, `homToNet`), as in `gnet_represents`. It is bijective, with its inverse given, and
@@ -89,18 +100,22 @@ def gnetSetoid (Γ : List Formula) : Setoid (GNet (rootPlacement Γ 0)) where
   r N N' := ErasedEquivalent N.stars N'.stars
   iseqv := ⟨fun N => ErasedEquivalent.refl N.stars, fun h => h.symm, fun h h' => h.trans h'⟩
 
-/-- **The G-nets on the root placement of `Γ`, up to `~E`.** -/
+/-- **The G-nets on the root placement of `Γ`, up to `~E`**: the G-nets of `NetP`, with `~E` in
+place of presentation equivalence, which is the same relation on G-nets
+(`GNet.presentationEquivalent_iff_erasedEquivalent`, static). -/
 def NetE (Γ : List Formula) : Type := Quotient (gnetSetoid Γ)
 
-/-- **The action**: the G-net of the named stars. -/
+/-- **The action**: the G-net of the named stars, the operational counterpart of `netActP`
+(`netActP_eq_netActE`). -/
 noncomputable def netActE (σ : ListIso Γ Γ') : NetE Γ → NetE Γ' :=
   Quotient.lift (fun N => Quotient.mk (gnetSetoid Γ') (GNet.ofSignTested (rootPlacement_apart Γ' 0)
       (ClosedClass.act_mem hMGU (isSignTestedArrow_closed hMGU) σ (GNet.over N)).2))
     fun _ _ e => Quotient.sound (((GNet.ofSignTested_erasedEquivalent _ _).trans
       (erasedEquivalent_named e)).trans (GNet.ofSignTested_erasedEquivalent _ _).symm)
 
-/-- **The composition**: the G-net of the composite of the stars (`repComp`), the wired cut after
-naming. -/
+/-- **The composition by execution**: the G-net of the composite of the stars (`repComp`), the
+wired cut after naming. It is the operational counterpart of static composition, `netCompP`: the two
+agree under the static identification of `NetP` with `NetE` (`netCompP_eq_netCompE`, `netIsoPE`). -/
 noncomputable def netCompE (A : Formula) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula} :
     NetE (Ψ₁ ++ A.dual :: Ψ₂) → NetE (Δ₁ ++ A :: Δ₂) → NetE (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) :=
   Quotient.lift₂ (fun N₂ N₁ => Quotient.mk (gnetSetoid _)
@@ -109,7 +124,8 @@ noncomputable def netCompE (A : Formula) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula
     fun _ _ _ _ e₂ e₁ => Quotient.sound (((GNet.ofSignTested_erasedEquivalent _ _).trans
       (erasedEquivalent_repComp hMGU e₂ e₁)).trans (GNet.ofSignTested_erasedEquivalent _ _).symm)
 
-/-- **The identities**: `GNet.ident`. -/
+/-- **The identities**: `GNet.ident`, the static identities `netIdentP` up to `~E`
+(`netIdentP_eq_netIdentE`). -/
 noncomputable def netIdentE (A : Formula) : NetE [A, A.dual] :=
   Quotient.mk (gnetSetoid _) (GNet.ident A)
 
@@ -135,7 +151,8 @@ noncomputable def homToNet : HomE hMGU Γ → NetE Γ :=
 
 /-- **The representation theorem, transported**: the G-nets up to `~E`, with `GNet.comp` after
 naming and `GNet.ident`, and the sign-tested arrows up to `~E` are isomorphic `∗`-polycategories
-with units, on the same objects. -/
+with units, on the same objects. Composed with `netIsoPE` and `derivIsoS`, it is the stellar reading
+of the static isomorphism of the G-derivations (`derivHomIsoS`). -/
 noncomputable def gnetIso :
     StarIsoUnits Formula.dual NetE (HomE hMGU) (netActE hMGU) (homActE hMGU) (netCompE hMGU)
       (homCompE hMGU) netIdentE (homIdentE hMGU) where

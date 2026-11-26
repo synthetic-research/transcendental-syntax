@@ -55,8 +55,10 @@ inherits them. An isomorphism of `∗`-polycategories with units on the same obj
 is a bijection on each hom-set, given with its inverse, that commutes with the action, the
 composition and the identities; on objects it is the identity, which commutes with `dual`. Its
 inverse commutes with them too (`StarIsoUnits.inv_act`, `StarIsoUnits.inv_comp`,
-`StarIsoUnits.inv_ident`). `LocalisedStellar.ErasedArrowClasses` uses the transfer and the
-isomorphisms, and `LocalisedStellar.GNetStarPolycategory` the inverse's laws.
+`StarIsoUnits.inv_ident`), and two such isomorphisms compose (`StarIsoUnits.trans`).
+`LocalisedStellar.ErasedArrowClasses` uses the transfer and the isomorphisms,
+`LocalisedStellar.GNetStarPolycategory` the inverse's laws, and
+`LocalisedStellar.CompositionAgreement` the composite.
 
 **What it does not say.** Only `X = {0} × N`, with `i = r`: the compositions of other sides and the
 passage to `N × N` (Shulman's Theorem 7.9), that is to Hyland's `∗`-polycategories, are not
@@ -71,7 +73,9 @@ focus. `RightStarPolycategory.of_surjective` and `StarIsoUnits` are those of the
 are here, apart from that probe's kernel, since layer 15d of #58's promotion.
 `StarIsoUnits.toFun_injective`, `StarIsoUnits.inv_act`, `StarIsoUnits.inv_comp` and
 `StarIsoUnits.inv_ident`, of the same probe at `research/c3-v0-multiplicative` d10a4f5, are here,
-unchanged, since PR 7B of promotion package 7.
+unchanged, since PR 7B of promotion package 7. `StarIsoUnits.trans`, of the probe
+`Probe/PolycategoryCorrespondence.lean` at a415129, is here, unchanged, since PR 8H of promotion
+package 8.
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
@@ -625,5 +629,36 @@ theorem inv_ident (A : α) : F.invFun (ident' A) = ident A :=
 end StarIsoUnits
 
 end Transfer
+
+/-! ## Composite isomorphisms -/
+
+section Composite
+
+variable {α : Type} {dual : α → α} {Hom Hom' Hom'' : List α → Type}
+  {act : ∀ {Γ Γ' : List α}, ListIso Γ Γ' → Hom Γ → Hom Γ'}
+  {act' : ∀ {Γ Γ' : List α}, ListIso Γ Γ' → Hom' Γ → Hom' Γ'}
+  {act'' : ∀ {Γ Γ' : List α}, ListIso Γ Γ' → Hom'' Γ → Hom'' Γ'}
+  {comp : ∀ (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α},
+    Hom (Ψ₁ ++ dual A :: Ψ₂) → Hom (Δ₁ ++ A :: Δ₂) → Hom (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)}
+  {comp' : ∀ (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α},
+    Hom' (Ψ₁ ++ dual A :: Ψ₂) → Hom' (Δ₁ ++ A :: Δ₂) → Hom' (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)}
+  {comp'' : ∀ (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α},
+    Hom'' (Ψ₁ ++ dual A :: Ψ₂) → Hom'' (Δ₁ ++ A :: Δ₂) → Hom'' (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)}
+  {ident : ∀ A, Hom [A, dual A]} {ident' : ∀ A, Hom' [A, dual A]}
+  {ident'' : ∀ A, Hom'' [A, dual A]}
+
+/-- **Isomorphisms of `∗`-polycategories with units compose.** -/
+def StarIsoUnits.trans (F : StarIsoUnits dual Hom Hom' act act' comp comp' ident ident')
+    (G : StarIsoUnits dual Hom' Hom'' act' act'' comp' comp'' ident' ident'') :
+    StarIsoUnits dual Hom Hom'' act act'' comp comp'' ident ident'' where
+  toFun a := G.toFun (F.toFun a)
+  invFun c := F.invFun (G.invFun c)
+  left_inv := fun a => by rw [G.left_inv, F.left_inv]
+  right_inv := fun c => by rw [F.right_inv, G.right_inv]
+  map_act := fun σ a => by rw [F.map_act, G.map_act]
+  map_comp := fun A _ _ _ _ g f => by rw [F.map_comp, G.map_comp]
+  map_ident := fun A => by rw [F.map_ident, G.map_ident]
+
+end Composite
 
 end TranscendentalSyntax.MLL.LocalisedStellar

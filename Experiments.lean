@@ -148,6 +148,8 @@ import Experiments.LocalisedStellar.GStaticCorrectness
 import Experiments.LocalisedStellar.GNetStaticComposition
 import Experiments.LocalisedStellar.GNetCompositionLaws
 import Experiments.LocalisedStellar.GDerivationComposition
+import Experiments.LocalisedStellar.CompositionExecution
+import Experiments.LocalisedStellar.CompositionAgreement
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
