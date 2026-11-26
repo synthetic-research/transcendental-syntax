@@ -132,6 +132,8 @@ import Experiments.LocalisedStellar.GNets
 import Experiments.LocalisedStellar.GNetStarPolycategory
 import Experiments.LocalisedStellar.GNetFusion
 import Experiments.LocalisedStellar.GDerivationBlocks
+import Experiments.LocalisedStellar.StaticFusion
+import Experiments.LocalisedStellar.StaticFusionLaws
 import Experiments.LocalisedStellar.AxiomStars
 import Experiments.LocalisedStellar.DerivationNets
 import Experiments.LocalisedStellar.GCellDerivations
