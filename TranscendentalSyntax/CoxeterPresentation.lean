@@ -5,8 +5,9 @@ import TranscendentalSyntax.CoxeterWords
 
 Moore's theorem for positive words (`presentation`, Fact C): two words in the adjacent
 transpositions that act inside `n` with the same action on `0, …, n − 1` are related by the
-Coxeter moves inside `n`. The module also has the lemmas about words that the proof, and the
-exchanges of cell derivations, use. It imports only `CoxeterWords`.
+Coxeter moves inside `n`. The module also has the lemmas about words that the proof, the
+exchanges of cell derivations, and the exchanges and cut reductions of the localised stellar
+model's calculus G use. It imports only `CoxeterWords`.
 
 **The word lemmas.**
 - **The action of a word** (`swapWord_append`, `length_swapWord`, `perm_swapWord`). Words act by
@@ -20,6 +21,16 @@ exchanges of cell derivations, use. It imports only `CoxeterWords`.
 - **The action is through positions** (`swapWord_eq_of_action`, `swapWord_eq_iff_of_nodup`,
   `swapWord_range_of_nodup`). Two words with the same action on `0, …, n − 1` act equally on every
   list of length `n`; on a Nodup list the converse holds.
+- **Exchanges against erasures** (`eraseIdx_swapAt_of_lt`, `eraseIdx_swapAt_of_gt`,
+  `eraseIdx_swapAt_left`, `eraseIdx_swapAt_right`, `swapAt_eraseIdx`, `swapAt_eraseIdx_append`,
+  `swapAt_append_eraseIdx`, `eraseIdx_swapAt_other`; the entries `getElem?_swapAt_of_ne`,
+  `getElem?_swapAt_left`, `getElem?_swapAt_right`, `getElem_swapAt_other`, `getElem_swapAt_of_ne`;
+  and `swapAt_nil`). An exchange away from an erased position is the exchange of the erased list at
+  the shifted position; erasing an exchanged entry is erasing the other one.
+- **Words to the front, and block words** (`swapWord_front`, `swapWord_reverse_front`,
+  `swapAt_range`, `blockWord`, `swapWord_blockWord`). The word `[0, 1, …, |Δ₁| − 1]` brings the
+  entry at `|Δ₁|` to the front, and `blockWord` moves a block of entries before the next one:
+  `X ++ P ++ Q ++ Y` becomes `X ++ Q ++ P ++ Y`.
 
 **Fact C** (`presentation`), by the coset argument, by induction on `n`.
 - **The moves** (`Equiv.append_left`, `Equiv.append_right`, `Equiv.mono`, `Equiv.swapWord_eq`).
@@ -57,7 +68,11 @@ proofs here are our own.
 **Changes from the research proofs.** The research module
 `TranscendentalSyntax/CoxeterPresentation.lean` of branch `research/c3-cell-identity` at 9e170ce,
 whole. The docstrings of `normal_cons` and `exists_normal` no longer cite a section of a research
-note. The header is new.
+note. The header is new. The lemmas on exchanges against erasures, words to the front and block
+words come from the probes `Probe/PolycategoryCorrespondence.lean`,
+`Probe/PolycategoryCutReductionDefs.lean` and `Probe/PolycategoryCutReduction.lean` of branch
+`research/c3-v0-multiplicative` at a415129, unchanged, in the namespace `Coxeter` by the role rule
+(#58, C3; promotion package 8, PR 8B); their list helper `getElem_of_getElem?_eq` is private here.
 -/
 
 namespace TranscendentalSyntax.Coxeter
@@ -588,5 +603,210 @@ theorem presentation : Presentation := by
     _ = (V ++ V'.reverse) ++ V' := (List.append_assoc _ _ _).symm
     _ ≈[n] [] ++ V' := h₁.append_right V'
     _ = V' := List.nil_append V'
+
+/-! ## Exchanges against erasures, words to the front, and block words -/
+
+section Erasures
+
+variable {α : Type}
+
+theorem swapAt_nil : ∀ i : Nat, Coxeter.swapAt i ([] : List α) = []
+  | 0 | _ + 1 => rfl
+
+theorem getElem?_swapAt_of_ne : ∀ (L : List α) (i k : Nat), k ≠ i → k ≠ i + 1 →
+    (Coxeter.swapAt i L)[k]? = L[k]?
+  | [], i, _, _, _ => by cases i <;> rfl
+  | [_], 0, _, _, _ => rfl
+  | _ :: _ :: _, 0, k, h₁, h₂ => by
+      match k, h₁, h₂ with
+      | 0, h, _ => exact absurd rfl h
+      | 1, _, h => exact absurd rfl h
+      | _ + 2, _, _ => rfl
+  | _ :: l, i + 1, k, h₁, h₂ => by
+      match k with
+      | 0 => rfl
+      | k + 1 =>
+          show (Coxeter.swapAt i l)[k]? = l[k]?
+          exact getElem?_swapAt_of_ne l i k (by omega) (by omega)
+
+theorem getElem?_swapAt_left : ∀ (L : List α) (i : Nat), i + 1 < L.length →
+    (Coxeter.swapAt i L)[i]? = L[i + 1]?
+  | _ :: _ :: _, 0, _ => rfl
+  | _ :: l, i + 1, h => by
+      show (Coxeter.swapAt i l)[i]? = l[i + 1]?
+      exact getElem?_swapAt_left l i (by simp only [List.length_cons] at h; omega)
+  | [], _, h | [_], 0, h => by simp at h
+
+theorem getElem?_swapAt_right : ∀ (L : List α) (i : Nat), i + 1 < L.length →
+    (Coxeter.swapAt i L)[i + 1]? = L[i]?
+  | _ :: _ :: _, 0, _ => rfl
+  | _ :: l, i + 1, h => by
+      show (Coxeter.swapAt i l)[i + 1]? = l[i]?
+      exact getElem?_swapAt_right l i (by simp only [List.length_cons] at h; omega)
+  | [], _, h | [_], 0, h => by simp at h
+
+private theorem getElem_of_getElem?_eq {L L' : List α} {k k' : Nat} (h : L[k]? = L'[k']?)
+    (hk : k < L.length) (hk' : k' < L'.length) : L[k] = L'[k'] := by
+  rw [List.getElem?_eq_getElem hk, List.getElem?_eq_getElem hk'] at h
+  exact Option.some.inj h
+
+theorem eraseIdx_swapAt_of_lt : ∀ (L : List α) (i k : Nat), i + 1 < k →
+    (Coxeter.swapAt i L).eraseIdx k = Coxeter.swapAt i (L.eraseIdx k)
+  | [], i, _, _ => by cases i <;> rfl
+  | [_], 0, k, h => by
+      match k, h with
+      | _ + 2, _ => rfl
+  | _ :: _ :: _, 0, k, h => by
+      match k, h with
+      | _ + 2, _ => rfl
+  | a :: l, i + 1, k, h => by
+      match k, h with
+      | k + 1, h =>
+          show a :: (Coxeter.swapAt i l).eraseIdx k = a :: Coxeter.swapAt i (l.eraseIdx k)
+          rw [eraseIdx_swapAt_of_lt l i k (by omega)]
+
+theorem eraseIdx_swapAt_of_gt : ∀ (L : List α) (i k : Nat), k < i →
+    (Coxeter.swapAt i L).eraseIdx k = Coxeter.swapAt (i - 1) (L.eraseIdx k)
+  | [], _, _, _ => by simp only [swapAt_nil, List.eraseIdx_nil]
+  | _ :: _, 0, _, h => absurd h (Nat.not_lt_zero _)
+  | _ :: _, _ + 1, 0, _ => rfl
+  | a :: l, i + 1, k + 1, h => by
+      match i, h with
+      | i + 1, h =>
+          show a :: (Coxeter.swapAt (i + 1) l).eraseIdx k = a :: Coxeter.swapAt i (l.eraseIdx k)
+          rw [eraseIdx_swapAt_of_gt l (i + 1) k (by omega)]
+          rfl
+
+theorem eraseIdx_swapAt_left : ∀ (L : List α) (i : Nat), i + 1 < L.length →
+    (Coxeter.swapAt i L).eraseIdx i = L.eraseIdx (i + 1)
+  | _ :: _ :: _, 0, _ => rfl
+  | a :: l, i + 1, h => by
+      show a :: (Coxeter.swapAt i l).eraseIdx i = a :: l.eraseIdx (i + 1)
+      rw [eraseIdx_swapAt_left l i (by simp only [List.length_cons] at h; omega)]
+  | [], _, h | [_], 0, h => by simp at h
+
+theorem eraseIdx_swapAt_right : ∀ (L : List α) (i : Nat), i + 1 < L.length →
+    (Coxeter.swapAt i L).eraseIdx (i + 1) = L.eraseIdx i
+  | _ :: _ :: _, 0, _ => rfl
+  | a :: l, i + 1, h => by
+      show a :: (Coxeter.swapAt i l).eraseIdx (i + 1) = a :: l.eraseIdx i
+      rw [eraseIdx_swapAt_right l i (by simp only [List.length_cons] at h; omega)]
+  | [], _, h | [_], 0, h => by simp at h
+
+/-- **An exchange away from an erased position**, at its new position. -/
+theorem swapAt_eraseIdx {L : List α} {i k : Nat} (hki : k ≠ i ∧ k ≠ i + 1) :
+    Coxeter.swapAt (if i < k then i else i - 1) (L.eraseIdx k) =
+      (Coxeter.swapAt i L).eraseIdx k := by
+  split
+  · rw [eraseIdx_swapAt_of_lt L i k (by omega)]
+  · rw [eraseIdx_swapAt_of_gt L i k (by omega)]
+
+/-- **The same, before a suffix.** -/
+theorem swapAt_eraseIdx_append {L : List α} {i k : Nat} (hi : i + 1 < L.length) (hk : k < L.length)
+    (hki : k ≠ i ∧ k ≠ i + 1) (R : List α) :
+    Coxeter.swapAt (if i < k then i else i - 1) (L.eraseIdx k ++ R) =
+      (Coxeter.swapAt i L).eraseIdx k ++ R := by
+  rw [← swapAt_eraseIdx hki]
+  refine Coxeter.swapAt_append_of_lt R ?_
+  rw [List.length_eraseIdx_of_lt hk]
+  split <;> omega
+
+/-- **The same, behind a prefix.** -/
+theorem swapAt_append_eraseIdx (P : List α) {L : List α} {i l : Nat} (hli : l ≠ i ∧ l ≠ i + 1) :
+    Coxeter.swapAt (P.length + (if i < l then i else i - 1)) (P ++ L.eraseIdx l) =
+      P ++ (Coxeter.swapAt i L).eraseIdx l := by
+  rw [Nat.add_comm, Coxeter.swapAt_append_shift, swapAt_eraseIdx hli]
+
+/-- **Erasing an exchanged entry is erasing the other one.** -/
+theorem eraseIdx_swapAt_other {L : List α} {i k : Nat} (hi : i + 1 < L.length)
+    (hki : k = i ∨ k = i + 1) :
+    L.eraseIdx (if k = i then i + 1 else i) = (Coxeter.swapAt i L).eraseIdx k := by
+  rcases hki with rfl | rfl
+  · rw [ite_eq_left rfl, eraseIdx_swapAt_left L k hi]
+  · rw [ite_eq_right (by omega), eraseIdx_swapAt_right L i hi]
+
+theorem getElem_swapAt_other {L : List α} {i k : Nat} (hi : i + 1 < L.length)
+    (hki : k = i ∨ k = i + 1) (hk : k < (Coxeter.swapAt i L).length)
+    (hk' : (if k = i then i + 1 else i) < L.length) :
+    (Coxeter.swapAt i L)[k] = L[if k = i then i + 1 else i] := by
+  refine getElem_of_getElem?_eq ?_ hk hk'
+  rcases hki with rfl | rfl
+  · rw [ite_eq_left rfl, getElem?_swapAt_left L k hi]
+  · rw [ite_eq_right (by omega), getElem?_swapAt_right L i hi]
+
+theorem getElem_swapAt_of_ne {L : List α} {i k : Nat} (hki : k ≠ i ∧ k ≠ i + 1)
+    (hk : k < (Coxeter.swapAt i L).length) (hk' : k < L.length) :
+    (Coxeter.swapAt i L)[k] = L[k] :=
+  getElem_of_getElem?_eq (getElem?_swapAt_of_ne L i k hki.1 hki.2) hk hk'
+
+end Erasures
+
+/-- **The positions, exchanged at `i`.** -/
+theorem swapAt_range (i m : Nat) :
+    Coxeter.swapAt i (List.range (i + 2 + m)) =
+      List.range' 0 i ++ (i + 1) :: i :: List.range' (i + 2) m := by
+  have e : List.range (i + 2 + m) = List.range' 0 i ++ i :: (i + 1) :: List.range' (i + 2) m := by
+    rw [List.range_eq_range', Nat.add_assoc, ← List.range'_append_1, Nat.zero_add,
+      show 2 + m = m + 1 + 1 by omega, List.range'_succ, List.range'_succ]
+  have h := Coxeter.swapAt_append_shift (List.range' 0 i) 0 (i :: (i + 1) :: List.range' (i + 2) m)
+  rw [List.length_range', Nat.zero_add] at h
+  rw [e, h]
+  rfl
+
+/-- **The word `[0, 1, …, |Δ₁| − 1]` brings the entry at `|Δ₁|` to the front.** -/
+theorem swapWord_front {α : Type} (Δ₁ : List α) (a : α) (Δ₂ : List α) :
+    Coxeter.swapWord (List.range' 0 Δ₁.length) (Δ₁ ++ a :: Δ₂) = a :: (Δ₁ ++ Δ₂) := by
+  have h := Coxeter.swapWord_append_of_letters (l := Δ₁ ++ [a]) Δ₂
+    (V := List.range' 0 Δ₁.length) (fun x hx => by
+      rw [List.mem_range'_1] at hx
+      simp only [List.length_append, List.length_singleton]
+      omega)
+  rw [List.append_assoc, List.singleton_append] at h
+  rw [h, Coxeter.swapWord_range'_zero]
+  rfl
+
+/-- **Its reverse, on the positions, takes the front position to `k`.** -/
+theorem swapWord_reverse_front (k m : Nat) :
+    Coxeter.swapWord (List.range' 0 k).reverse (List.range (k + 1 + m)) =
+      List.range' 1 k ++ 0 :: List.range' (k + 1) m := by
+  have h := swapWord_front (List.range' 1 k) 0 (List.range' (k + 1) m)
+  rw [List.length_range'] at h
+  have e₁ : List.range' 1 k ++ List.range' (k + 1) m = List.range' 1 (k + m) := by
+    have := @List.range'_append_1 1 k m
+    rwa [Nat.add_comm 1 k] at this
+  have e : 0 :: (List.range' 1 k ++ List.range' (k + 1) m) = List.range (k + 1 + m) := by
+    rw [e₁, List.range_eq_range', show k + 1 + m = k + m + 1 by omega, List.range'_succ]
+  rw [← e, ← h, ← Coxeter.swapWord_append]
+  have := Coxeter.swapWord_append_reverse (List.range' 0 k).reverse
+    (List.range' 1 k ++ 0 :: List.range' (k + 1) m)
+  rwa [List.reverse_reverse] at this
+
+/-- **The word moving a block of `n` entries before a block of `m` entries**, behind a prefix of
+`o` entries: each entry of the second block in turn, the first one first. -/
+def blockWord : Nat → Nat → Nat → Coxeter.Word
+  | _, _, 0 => []
+  | o, m, n + 1 => blockWord (o + 1) m n ++ List.range' o m
+
+/-- **The action of `blockWord`**: `X ++ P ++ Q ++ Y` becomes `X ++ Q ++ P ++ Y`. -/
+theorem swapWord_blockWord {α : Type} (P Y : List α) :
+    ∀ (Q X : List α), Coxeter.swapWord (blockWord X.length P.length Q.length) (X ++ P ++ Q ++ Y) =
+      X ++ Q ++ P ++ Y
+  | [], X => by simp [blockWord]
+  | q :: Q, X => by
+      have hlet : Coxeter.Letters (X ++ P ++ [q]).length (List.range' X.length P.length) := by
+        intro a ha
+        rw [List.mem_range'_1] at ha
+        simp only [List.length_append, List.length_singleton]
+        omega
+      have h₁ : Coxeter.swapWord (List.range' X.length P.length) (X ++ P ++ q :: Q ++ Y) =
+          (X ++ [q]) ++ P ++ Q ++ Y := by
+        rw [show X ++ P ++ q :: Q ++ Y = (X ++ P ++ [q]) ++ (Q ++ Y) by simp,
+          Coxeter.swapWord_append_of_letters (Q ++ Y) hlet,
+          Coxeter.swapWord_range'_append X P q rfl rfl]
+        simp
+      have h₂ := swapWord_blockWord P Y Q (X ++ [q])
+      rw [List.length_append, List.length_singleton] at h₂
+      rw [List.length_cons, blockWord, Coxeter.swapWord_append, h₁, h₂]
+      simp
 
 end TranscendentalSyntax.Coxeter

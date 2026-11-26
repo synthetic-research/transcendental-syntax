@@ -536,6 +536,9 @@ Experiments.LocalisedStellar.KernelStarPolycategory	X
 Experiments.LocalisedStellar.GeneralisedAxiomSyntax	X
 Experiments.LocalisedStellar.GeneralisedAxioms	X
 Experiments.LocalisedStellar.GeneralisedAxiomProvability	X
+Experiments.LocalisedStellar.GExchangeWords	X
+Experiments.LocalisedStellar.GCutReductions	X
+Experiments.LocalisedStellar.GCutElimination	X
 Experiments.LocalisedStellar.BlockFusion	X
 Experiments.LocalisedStellar.GNets	X
 Experiments.LocalisedStellar.GNetStarPolycategory	X
