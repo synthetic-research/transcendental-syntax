@@ -88,7 +88,7 @@ equivalence of presentations (`ConstellationIdentity`); the star partition as a 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
-open SitePartition (Orth Tree)
+open SitePartition (Orth Tree DualWitFamily)
 
 /-! ## The rays of an equivalent presentation -/
 

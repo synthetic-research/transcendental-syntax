@@ -1,5 +1,6 @@
 import Experiments.LocalisedStellar.Placements
 import Experiments.LocalisedStellar.SequentMembers
+import TranscendentalSyntax.CellNetPartitions
 
 /-!
 # The localised stellar model: the star partitions of the members of sequents
@@ -16,11 +17,13 @@ printed; (c) stays the established reconstruction in the main library.
 **What it proves.** Let `Φ` be a member of `placed Θ`, `Θ` apart and nonempty.
 - *Every star holds a site* (`placed_holdsSite`): every star of `Φ` has a ray of the member sign
   `placedSign Θ ℓ` at some site `ℓ`.
-- *The family* (`DualWitFamily Θ`): the unions `⋃ᵢ Wᵢ` of one witness partition `Wᵢ ∈ W(Cᵢ^⊥)` at
-  `wᵢ` for each formula `(Cᵢ, wᵢ)` of `Θ`, ending with the empty partition, as the library's
+- *The family* (`DualWitFamily Θ`, the main library's `SitePartition.DualWitFamily`, in
+  `CellNetPartitions`): the unions `⋃ᵢ Wᵢ` of one witness partition `Wᵢ ∈ W(Cᵢ^⊥)` at `wᵢ` for each
+  formula `(Cᵢ, wᵢ)` of `Θ`, ending with the empty partition, as the library's
   `SitePartition.TestFamily`, of unions of test partitions, ends. Its members are partitions of
-  exactly the placement's sites (`dualWitFamily_basic`, `Θ` apart), and it is inhabited for every
-  placement (`exists_dualWitFamily`), so the orthogonality below is not vacuous.
+  exactly the placement's sites (`SitePartition.dualWitFamily_basic`, `Θ` apart), and it is
+  inhabited for every placement (`SitePartition.exists_dualWitFamily`), so the orthogonality below
+  is not vacuous.
 - *Its members are realised* (`exists_placedTests_genericSide_of_dualWitFamily`): each is the star
   partition, for the test signs, of a generic test of the placement.
 - *The orthogonality* (`placed_starPartition_orth`): for every `N` bounding the keys of the sites of
@@ -56,7 +59,11 @@ modules do not import).
 - Item 9: the n-ary interpretation of placements, and their tests.
 Items 3 and 10 (the selection and the vehicles) are not used here.
 
-**Changes from the research proofs.** The statements are those of the probes, under their names.
+**Changes from the research proofs.** The statements are those of the probes, under their names,
+but for the family and its two basic facts, which are not ported: they are the main library's
+`SitePartition.DualWitFamily`, `SitePartition.exists_dualWitFamily` and
+`SitePartition.dualWitFamily_basic` (`CellNetPartitions`), with the probes' definition and
+statements.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -76,14 +83,14 @@ of `Θ` and a partition orthogonal to the family make a tree, and what it gives 
 member and a test, which are in `LocalisedStellar.PlacementTrees` (for one formula,
 `SitePartition.partition_tree` and `member_test_tree`). Statements of the research probes
 `Probe/SequentHoldsSite.lean`, `Probe/SequentStarPartition.lean` and `Probe/BlockPartitions.lean`
-(its `dualWitFamily_basic`), but for their sequent forms, which are those here at
-`rootPlacement Γ 0` (branch `research/c3-v0-formula-associativity`, unchanged).
+(its `dualWitFamily_basic`, now the main library's), but for their sequent forms, which are those
+here at `rootPlacement Γ 0` (branch `research/c3-v0-formula-associativity`, unchanged).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
-open SitePartition (Part IsPart Orth Wit wit_basic isPart_union)
+open SitePartition (Part Orth DualWitFamily)
 
 /-! ## Every star of a member holds a site -/
 
@@ -122,42 +129,6 @@ end HoldsSite
 /-! ## The witness partitions of the duals of a placement's formulas -/
 
 section Family
-
-/-- **The unions of witness partitions of the duals of a placement's formulas**: one partition
-`Wᵢ ∈ W(Cᵢ^⊥)` at `wᵢ` for each formula `(Cᵢ, wᵢ)`, ending with the empty partition. -/
-def DualWitFamily : Placement → Part → Prop
-  | [] => fun W => W = SitePartition.empty
-  | (C, w) :: Θ => fun W =>
-      ∃ W₁ W₂, Wit C.dual w W₁ ∧ DualWitFamily Θ W₂ ∧ W = SitePartition.union W₁ W₂
-
-/-- **The family is inhabited**, for every placement: every formula has a witness partition
-(`SitePartition.wit_nonempty`). -/
-theorem exists_dualWitFamily : ∀ Θ : Placement, ∃ W, DualWitFamily Θ W
-  | [] => ⟨SitePartition.empty, rfl⟩
-  | (C, w) :: Θ => by
-      obtain ⟨W₁, h₁⟩ := SitePartition.wit_nonempty C.dual w
-      obtain ⟨W₂, h₂⟩ := exists_dualWitFamily Θ
-      exact ⟨_, W₁, W₂, h₁, h₂, rfl⟩
-
-/-- **A member of the family is a partition of exactly the placement's sites.** -/
-theorem dualWitFamily_basic : ∀ {Θ : Placement}, PlacedApart Θ → ∀ {W : Part},
-    DualWitFamily Θ W → IsPart W ∧ (∀ ℓ, W ℓ ℓ → placedSites Θ ℓ) ∧
-      ∀ ℓ, placedSites Θ ℓ → W ℓ ℓ
-  | [], _, _, h => by
-      change _ = SitePartition.empty at h
-      subst h
-      exact ⟨SitePartition.isPart_empty, fun _ h => h.elim, fun _ ⟨_, hc, _⟩ => by cases hc⟩
-  | (C, w) :: Θ, hΘ, _, ⟨W₁, W₂, h₁, h₂, e⟩ => by
-      subst e
-      obtain ⟨p₁, d₁, c₁⟩ := wit_basic h₁
-      rw [SitePartition.sites_dual] at d₁ c₁
-      obtain ⟨p₂, d₂, c₂⟩ := dualWitFamily_basic hΘ.tail h₂
-      refine ⟨isPart_union p₁ p₂ fun ℓ h h' =>
-          formulaSites_apart_placed hΘ.head ℓ (d₁ ℓ h) (d₂ ℓ h'), fun ℓ h => ?_, fun ℓ h => ?_⟩
-      · rw [placedSites_cons]
-        exact h.elim (fun h => .inl (d₁ ℓ h)) (fun h => .inr (d₂ ℓ h))
-      · rw [placedSites_cons] at h
-        exact h.elim (fun h => .inl (c₁ ℓ h)) (fun h => .inr (c₂ ℓ h))
 
 /-- **Every member of the family is the star partition of a generic test of the placement**, for the
 test signs. -/

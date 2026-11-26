@@ -22,7 +22,8 @@ Supporting lemmas for `CellNetWitnesses`: the gluing that the `⊗` step of Theo
   single site.
 
 **Its place.** A supporting module (role S): the partition lemmas of the `⊗` and axiom steps of
-Theorem W (`CellNetWitnesses`; #58, C3).
+Theorem W (`CellNetWitnesses`; #58, C3). The localised stellar model (`Experiments`) uses them too,
+for its gluing at a par and its fused-wires star.
 
 **The hypotheses of the gluing.**
 - `a` must lie in `U₁`'s domain, and `b` in `U₂`'s. Without either, the fusion is the union, the
@@ -30,16 +31,12 @@ Theorem W (`CellNetWitnesses`; #58, C3).
 - The side conditions on `L₁` make the fusion a partition (`isPart_fuse`).
 - `N` bounds the keys for lemma 3 only. The domain of `Q₂` need not lie in that of `U₂`.
 
-**Copies.** Three of these lemmas are in `Experiments` (role X), and are proved again here, in the
-namespace of the partitions, for the main library:
-- `tree_fuse_union` has the statement of `LocalisedStellar.tree_fuse_union`
-  (`LocalisedStellar.PartitionGluing`), whose proof also goes through lemma 3 (⇐). The forest is
-  proved differently: `LocalisedStellar.forest_fuse_right` relabels `G(W₂, P₂)` and needs no key
-  bound, while `forest_fuse_right` here is lemma 3's acyclicity with nothing to contract against;
-- `blockPath_empty` is `LocalisedStellar.rel_of_blockPath_empty`, in the same module;
-- `forest_of_singletons` is `LocalisedStellar.forest_of_singletons` (`LocalisedStellar.FusedWires`).
-
-This is a known duplication, for a later consolidation into `PartitionOrthogonality`.
+**Provenance.** The localised stellar model (`Experiments`, role X) first proved
+`tree_fuse_union`, `blockPath_empty` and `forest_of_singletons`, in
+`LocalisedStellar.PartitionGluing` and `LocalisedStellar.FusedWires`. Its proof of the gluing also
+went through lemma 3 (⇐), with the forest proved by relabelling `G(W₂, P₂)` and no key bound, where
+`forest_fuse_right` here is lemma 3's acyclicity with nothing to contract against. The model now
+uses the lemmas here, and has no copy of them.
 
 **Sources.** In graph terms, the gluing identifies a vertex of one tree with a vertex of another,
 which gives a tree; that is standard. The form for partial partitions and the Lean proofs are ours

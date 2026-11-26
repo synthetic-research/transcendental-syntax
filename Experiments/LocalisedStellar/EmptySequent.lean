@@ -1,4 +1,5 @@
-import Experiments.LocalisedStellar.SequentStarPartitions
+import Experiments.LocalisedStellar.StarPartitions
+import TranscendentalSyntax.CellNetPartitions
 
 /-!
 # The localised stellar model: the empty sequent
@@ -53,7 +54,7 @@ sequent) and `Probe/SequentStarPartition.lean` (its `not_orth_dualWitFamily_nil`
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
-open SitePartition (Orth)
+open SitePartition (Orth DualWitFamily)
 
 /-! ## One star with no rays, against no star -/
 

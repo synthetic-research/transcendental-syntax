@@ -76,7 +76,7 @@ namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
 open SitePartition (Part IsPart Tree Wit Dom BlockPath wit_basic wit_nonempty formulaSites_nonempty
-  sites_dual placed_keys_bounded)
+  sites_dual placed_keys_bounded exists_dualWitFamily dualWitFamily_basic)
 
 /-! ## One-site blocks of the witness partitions -/
 

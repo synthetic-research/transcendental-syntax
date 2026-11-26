@@ -63,7 +63,7 @@ open SourceStellar
 open SitePartition (Part IsPart Tree Dom DomApart Wit union single fuse wit_basic keyCount
   keyCount_congr siteCount siteCount_congr siteCount_or siteCount_eq_zero siteCount_single Rep
   blockCount exists_rep rep_unique edgeCount tree_count blockCount_union blockCount_single
-  blockCount_fuse keyCount_image)
+  blockCount_fuse keyCount_image DualWitFamily exists_dualWitFamily)
 
 open Classical
 

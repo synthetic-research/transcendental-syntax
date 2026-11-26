@@ -37,9 +37,11 @@ has its cell partition in the same orthogonal. Sequentialisation (`sequentialisa
 cells a derivation's, up to order, and the cell partition does not see the order (`cellPart_perm`).
 
 **Bookkeeping.** Lemmas relate the addresses and placements of cell nets to the library's
-(`Addr.toVertex_child`, `formulaSites_toVertex`, `placedSites_toPlacement`,
-`placedApart_toPlacement`, and `toPlacement_rootAddrs` at the roots), and give the dual witness
-family's basic facts (`exists_dualWitFamily`, `dualWitFamily_basic`, `dualWitFamily_append`).
+(`formulaSites_toVertex`, `placedSites_toPlacement`, `placedApart_toPlacement`), and split and
+permute the members of the dual witness family (`dualWitFamily_append`, `dualWitFamily_perm`). The
+basic facts that the localised stellar model also uses are in `CellNetPartitions`:
+`Addr.toVertex_injective`, `Addr.toVertex_child`, `toPlacement_rootAddrs` at the roots,
+`exists_dualWitFamily` and `dualWitFamily_basic`.
 
 **Its place.** Public theory (role P) in the main library, for its own mathematical content: the
 partition form of the soundness of cell nets, for cells of any arity, and with sequentialisation
@@ -83,16 +85,14 @@ and Regnier's has been read for this module. New here: the derivation-indexed fo
 any arity at every apart placement, its direct proof by induction on the derivation, and the Lean
 proof.
 
-**Imports.** `CellNetPartitions`, for the statement, `PartitionGluing`, for the gluing, and
-`CellNetDesequentialisation`, for the covering. `CellSequentialisation` is imported for the
-corollary for nets only.
+**Imports.** `CellNetPartitions`, for the statement and the basic facts, `PartitionGluing`, for
+the gluing, and `CellNetDesequentialisation`, for the covering. `CellSequentialisation` is imported
+for the corollary for nets only.
 
-**Copies.** Three lemmas are proved again, for the main library's copy of the family, from the
-`Experiments` versions: `exists_dualWitFamily` and `dualWitFamily_basic` from
-`LocalisedStellar.exists_dualWitFamily` and `LocalisedStellar.dualWitFamily_basic`
-(`SequentStarPartitions`), and `dualWitFamily_literals` from
-`LocalisedStellar.dualWitFamily_singletons` (`VariableMembers`). The axiom case follows
-`LocalisedStellar.orth_of_literals` there. This is a known duplication, for a later consolidation.
+**Provenance.** `dualWitFamily_literals` is the form for literals (`CellNets.IsLit`) of the
+localised stellar model's `LocalisedStellar.dualWitFamily_singletons` (`Experiments`,
+`VariableMembers`), whose hypothesis is that each formula has at most one site. The axiom case
+follows `LocalisedStellar.orth_of_literals` there.
 -/
 
 namespace TranscendentalSyntax.MLL
@@ -102,23 +102,6 @@ open SourceStellar
 /-! ## A. Addresses and placements -/
 
 namespace CellNets
-
-theorem Side.toBranch_injective : Function.Injective Side.toBranch := by
-  intro s s' h
-  cases s <;> cases s' <;> first | rfl | cases h
-
-theorem Addr.toVertex_injective : Function.Injective Addr.toVertex := by
-  intro a a' h
-  obtain ⟨k, p⟩ := a
-  obtain ⟨k', p'⟩ := a'
-  simp only [Addr.toVertex, Prod.mk.injEq] at h
-  obtain ⟨rfl, h⟩ := h
-  rw [(List.map_inj_right fun _ _ e => Side.toBranch_injective e).mp h]
-
-/-- **`toVertex` commutes with `child`.** -/
-theorem Addr.toVertex_child (a : Addr) (s : Side) :
-    (a.child s).toVertex = MLL.child a.toVertex s.toBranch := by
-  simp [Addr.child, Addr.toVertex, MLL.child]
 
 /-- A prefix of paths read as branches is a prefix of the paths. -/
 theorem prefix_of_map_toBranch {l₁ l₂ : List Side}
@@ -180,25 +163,6 @@ theorem placedApart_toPlacement {Θ : Plc} (h : Θ.Apart) : PlacedApart Θ.toPla
   rcases List.prefix_or_prefix_of_prefix ⟨ρ, rfl⟩ ⟨ρ', e₂.symm⟩ with h' | h'
   · exact hcd.1 ⟨e₁, prefix_of_map_toBranch h'⟩
   · exact hcd.2 ⟨e₁.symm, prefix_of_map_toBranch h'⟩
-
-theorem rootAddrs_succ (k n : Nat) : rootAddrs k (n + 1) = (k, []) :: rootAddrs (k + 1) n := by
-  unfold rootAddrs
-  rw [List.range_succ_eq_map, List.map_cons, List.map_map]
-  congr 1
-  exact List.map_congr_left fun j _ => by
-    show ((k + (j + 1), []) : Addr) = (k + 1 + j, [])
-    rw [Nat.add_comm j 1, Nat.add_assoc]
-
-/-- **At the roots `k`, …, the placement is the library's root placement.** -/
-theorem toPlacement_rootAddrs : ∀ (Γ : List Formula) (k : Nat),
-    Plc.toPlacement (Γ.zip (rootAddrs k Γ.length)) = rootPlacement Γ k
-  | [], _ => rfl
-  | A :: Γ, k => by
-      rw [List.length_cons, rootAddrs_succ, List.zip_cons_cons]
-      show (A, Addr.toVertex (k, [])) :: Plc.toPlacement (Γ.zip (rootAddrs (k + 1) Γ.length)) =
-        (A, (k, [])) :: rootPlacement Γ (k + 1)
-      rw [toPlacement_rootAddrs Γ (k + 1)]
-      rfl
 
 /-! ## B. The cell partition -/
 
@@ -279,36 +243,6 @@ end CellNets
 /-! ## C. The dual witness family -/
 
 namespace SitePartition
-
-/-- **The family is inhabited**, for every placement: every formula has a witness partition
-(`wit_nonempty`). So orthogonality to the family is not vacuous. -/
-theorem exists_dualWitFamily : ∀ Θ : Placement, ∃ W, DualWitFamily Θ W
-  | [] => ⟨empty, rfl⟩
-  | (C, w) :: Θ => by
-      obtain ⟨W₁, h₁⟩ := wit_nonempty C.dual w
-      obtain ⟨W₂, h₂⟩ := exists_dualWitFamily Θ
-      exact ⟨_, W₁, W₂, h₁, h₂, rfl⟩
-
-/-- **A member of the family is a partition of exactly the placement's sites**, for a placement
-at apart addresses. -/
-theorem dualWitFamily_basic : ∀ {Θ : Placement}, PlacedApart Θ → ∀ {W : Part},
-    DualWitFamily Θ W → IsPart W ∧ (∀ ℓ, W ℓ ℓ → placedSites Θ ℓ) ∧
-      ∀ ℓ, placedSites Θ ℓ → W ℓ ℓ
-  | [], _, _, h => by
-      change _ = empty at h
-      subst h
-      exact ⟨isPart_empty, fun _ h => h.elim, fun _ ⟨_, hc, _⟩ => by cases hc⟩
-  | (C, w) :: Θ, hΘ, _, ⟨W₁, W₂, h₁, h₂, e⟩ => by
-      subst e
-      obtain ⟨p₁, d₁, c₁⟩ := wit_basic h₁
-      rw [sites_dual] at d₁ c₁
-      obtain ⟨p₂, d₂, c₂⟩ := dualWitFamily_basic hΘ.tail h₂
-      refine ⟨isPart_union p₁ p₂ fun ℓ h h' =>
-          formulaSites_apart_placed hΘ.head ℓ (d₁ ℓ h) (d₂ ℓ h'), fun ℓ h => ?_, fun ℓ h => ?_⟩
-      · rw [placedSites_cons]
-        exact h.elim (fun h => .inl (d₁ ℓ h)) (fun h => .inr (d₂ ℓ h))
-      · rw [placedSites_cons] at h
-        exact h.elim (fun h => .inl (c₁ ℓ h)) (fun h => .inr (c₂ ℓ h))
 
 /-- **A member of the family of `Θ₁ ++ Θ₂` is a union of members of the families of `Θ₁` and
 `Θ₂`.** -/

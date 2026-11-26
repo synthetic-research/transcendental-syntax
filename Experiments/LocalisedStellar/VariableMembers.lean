@@ -92,7 +92,8 @@ and no equivalence with ES2022's semantics is claimed. MLL without units.
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
-open SitePartition (Part Tree Dom Orth wit_basic single union without)
+open SitePartition (Part Tree Dom Orth wit_basic single union without DualWitFamily
+  exists_dualWitFamily dualWitFamily_basic forest_of_singletons)
 
 open Classical
 

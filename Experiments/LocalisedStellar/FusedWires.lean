@@ -1,4 +1,5 @@
 import Experiments.LocalisedStellar.VariablePairing
+import TranscendentalSyntax.PartitionGluing
 
 /-!
 # The localised stellar model: two wires in one star, a member that no proof gives
@@ -25,7 +26,7 @@ example is here, beside the star, so that the theory of variable pairing does no
   `VehicleSide.siteMatched` with any variables for payloads).
 - Its partitions are a tree (`fusedStar_tree`): the star's one block of the four roots, and the
   test's blocks, which are single roots (`testFamily_singletons`, for a placement of literals),
-  around it; a star graph, acyclic by `forest_of_singletons`.
+  around it; a star graph, acyclic by the main library's `SitePartition.forest_of_singletons`.
 - The star is free at its inputs (`fused_input`, `fused_free`): `wire_free` generalised to one
   positive input per variable, its outputs at leaves of the same atom; the test's stars are free
   (`testStar_free`).
@@ -41,7 +42,8 @@ No `hMGU` is used.
 **Changes from the research proofs.** The statements and proofs of the probe
 `Probe/PolycategoryFusedWires.lean`, of branch `research/c3-v0-profiles` at 2a1c06f (the same file
 at `research/c3-v0-multiplicative` 97f7640), unchanged but for library forms (`isNegativeRoute` for
-the probe's `litNeg`).
+the probe's `litNeg`), and for `forest_of_singletons`, which is not ported: it is the main library's
+`SitePartition.forest_of_singletons` (`PartitionGluing`), with the same statement.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -51,8 +53,7 @@ and no equivalence with ES2022's semantics is claimed. MLL without units.
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
-open SitePartition (Part IsPart Tree Forest Connected BlockPath Dom TestFamily incidence blockIndex
-  canon canon_spec incidence_dual)
+open SitePartition (Part IsPart Tree Connected BlockPath Dom TestFamily canon forest_of_singletons)
 
 /-! ## The star and its sequent -/
 
@@ -246,76 +247,6 @@ end Star
 /-! ## The partition half: a star graph -/
 
 section Partitions
-
-/-- **A forest when the blocks of `Q` are single sites.** A walk that does not go back cannot leave
-a block of `Q` by another link than the one it came in by, so it has at most two traversals, and
-cannot return. -/
-theorem forest_of_singletons {N : Nat} {P Q : Part} (hQ : ∀ x y, Q x y → x = y) :
-    Forest N P Q := by
-  have refs : ∀ d : DependencyDart (incidence N P Q) selectStable, ∃ ℓ, P ℓ ℓ ∧ Q ℓ ℓ ∧
-      ((d.tailRef = (2 * blockIndex P ℓ, ℓ.key) ∧
-          d.headRef = (2 * blockIndex Q ℓ + 1, ℓ.key)) ∨
-        (d.tailRef = (2 * blockIndex Q ℓ + 1, ℓ.key) ∧
-          d.headRef = (2 * blockIndex P ℓ, ℓ.key))) := fun d => by
-    obtain ⟨v, w, hv, hw, hd⟩ := d.linkedRefs
-    obtain ⟨ℓ, hp, hq, H⟩ := incidence_dual hv hw hd
-    exact ⟨ℓ, hp, hq, H.elim (fun ⟨a, b, _⟩ => .inl ⟨a, b⟩) (fun ⟨a, b, _⟩ => .inr ⟨a, b⟩)⟩
-  -- the index of a block of `Q` is its site's key
-  have bQ : ∀ ℓ, Q ℓ ℓ → blockIndex Q ℓ = ℓ.key := fun ℓ h => by
-    unfold blockIndex
-    rw [hQ _ _ (canon_spec h)]
-  -- a traversal into a block of `Q` can only be followed by its reverse
-  have back : ∀ u v : DependencyDart (incidence N P Q) selectStable, v.tail = u.head →
-      u.headRef.1 % 2 = 1 → u.Reverses v := fun u v hc hodd => by
-    obtain ⟨ℓ, hp, hq, H⟩ := refs u
-    obtain ⟨ℓ', hp', hq', H'⟩ := refs v
-    have c : v.tailRef.1 = u.headRef.1 := hc
-    rw [DependencyDart.reverses_iff]
-    rcases H with ⟨a, b⟩ | ⟨a, b⟩
-    · rcases H' with ⟨a', b'⟩ | ⟨a', b'⟩
-      · rw [a', b] at c
-        simp only at c
-        omega
-      · rw [a', b] at c
-        simp only at c
-        have e : ℓ'.key = ℓ.key := by rw [← bQ ℓ' hq', ← bQ ℓ hq]; omega
-        obtain rfl := StableSite.key_injective e
-        exact ⟨a'.trans b.symm, b'.trans a.symm⟩
-    · rw [b] at hodd
-      simp only at hodd
-      omega
-  -- a walk past a block of `Q` stops there
-  have stuck : ∀ u l : DependencyDart (incidence N P Q) selectStable, DependencyWalk u l →
-      u.headRef.1 % 2 = 1 → l = u := fun u l w hodd => by
-    cases w with
-    | single => rfl
-    | cons chain forward _ => exact (forward (back _ _ chain hodd)).elim
-  intro t l w hcl
-  cases w with
-  | single =>
-      obtain ⟨ℓ, -, -, H⟩ := refs t
-      have e₁ : t.tail = t.tailRef.1 := rfl
-      have e₂ : t.head = t.headRef.1 := rfl
-      rcases H with ⟨a, b⟩ | ⟨a, b⟩ <;> rw [a] at e₁ <;> rw [b] at e₂ <;> simp only at e₁ e₂ <;>
-        omega
-  | @cons _ u _ chain forward rest =>
-      obtain ⟨ℓ, hp, hq, H⟩ := refs t
-      rcases H with ⟨a, b⟩ | ⟨a, b⟩
-      · exact forward (back t u chain (by rw [b]; simp only; omega))
-      · obtain ⟨ℓ', hp', hq', H'⟩ := refs u
-        have c : u.tailRef.1 = t.headRef.1 := chain
-        rcases H' with ⟨a', b'⟩ | ⟨a', b'⟩
-        · have hl := stuck u l rest (by rw [b']; simp only; omega)
-          rw [hl] at hcl
-          have c' : u.headRef.1 = t.tailRef.1 := hcl
-          rw [b', a] at c'
-          simp only at c'
-          have e : ℓ'.key = ℓ.key := by rw [← bQ ℓ' hq', ← bQ ℓ hq]; omega
-          obtain rfl := StableSite.key_injective e
-          exact forward ((DependencyDart.reverses_iff).mpr ⟨a'.trans b.symm, b'.trans a.symm⟩)
-        · rw [a', b] at c
-          simp only at c
-          omega
 
 /-- **The test partitions of a placement of literals have single sites for blocks.** -/
 theorem testFamily_singletons {N : Nat} : ∀ {Θ : Placement} {P : Part},
