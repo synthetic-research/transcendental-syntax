@@ -4,7 +4,7 @@ import Probe.PolycategoryStaticCorrectness
 import Probe.PolycategorySequentialisation
 
 /-!
-# Probe (research only, #58 C3): static composition of G-nets, closure, and `compDS` (P4)
+# Probe (research only, #58 C3): static composition of G-nets, `NetP`, and `compDS` (P4)
 
 Package P4 of the static-composition design (`lit/static-composition-design.md` §§3.5–3.7, 7.2).
 Every result is [Lean].
@@ -50,6 +50,32 @@ presentation of their stars (`presSetoid`).
 - `identP`: the class of the static G-net of the identity derivation (`GDeriv.gnetStatic_of`),
   whose stars are the canonical identity (`net_identDeriv`).
 
+**The laws, statically** (`netP_rightStarUnits`: Shulman's Definition 7.2 for `X = {0} × N`, with
+units, as transcribed in `Probe/PolycategoryStarDef.lean`). Every law is proved on blocks from the
+laws of fusion; each side is one fusion of the operands' blocks, moved to their final places, along
+the cuts' wires, and uniqueness concludes (`bpe_of_isFusion`).
+- The action: functorial (`actP_refl`, `actP_trans`), the permutation of a composite permutation.
+- Equivariance (2.7, `compP_equivariance`): F3 moves the composite by the induced permutation
+  (`equivariance_blocks`); the roots of each operand land where equivariance puts them.
+- The clause on composites (`compP_composites`): the dual composite fuses the same blocks along the
+  same wires, read the other way round (`composites_blocks`, `isFusion_swap`).
+- The units (`compP_unit_left`, `compP_unit_right`): F6 on the identity derivation's blocks, which
+  are its η-blocks (`identDeriv_blocks`, from `links_etaExpansion`), against a G-net that holds
+  each leaf of the cut formula once with its literal's sign (`cells_count`, `cells_sign`, from the
+  covering of its cells).
+- Sequential and parallel associativity (2.4)–(2.6) (`compP_assoc_after`, `compP_assoc_before`,
+  `compP_parallel_out_ba`, `compP_parallel_out_ab`, `compP_parallel_in_ab`,
+  `compP_parallel_in_ba`): a composite with a composite operand is one fusion along both cuts
+  (`isFusion_nestRight`, `isFusion_nestLeft`: F3 twice, F4, F1, F2). Both interfaces are sent to
+  fresh roots past the conclusion (`fresh`), the inner one before it is moved under the outer
+  naming, so a nested interface never meets an outer root: the trap of design §4.5 cannot arise,
+  and F7 is not needed. The two sides then fuse the same moved blocks (`perm_rot`, …) along the
+  same wires.
+
+The root maps are in closed form (`cutLeft`, `cutRight`, `blockRoot`, `fresh`; the namings by
+`permAddr_leftNames`, `permAddr_rightNames`, `permAddr_swap`), and each identity of root maps is
+checked region by region by `omega`.
+
 **Composition by cut elimination** (§7.2, `compDS`): the class of a cut-free reduct of the
 cut-form of representatives, the representatives and the reduct chosen (weak normalisation, P2).
 Its definition uses only syntax: no fusion, no net, no execution.
@@ -66,7 +92,14 @@ Its definition uses only syntax: no fusion, no net, no execution.
 kernel, onto by sequentialisation, as in B3's `GDeriv.net_correspondence_static`. It carries
 `compDS` to `compP` (`derivToNetS_compDS`, S = C), `actD` to `actP` (`derivToNetS_actD`, an
 exchange word relocates the blocks) and `identD` to `identP` (literally). So it is an isomorphism
-of the operations (`derivIsoS : StarIsoUnits …`), with no `hMGU`.
+of the operations (`derivIsoS : StarIsoUnits …`), with no `hMGU`, and the laws transfer to the
+derivations with composition by cut elimination (`derivArrowsS_rightStarUnits`).
+
+**Independence** (checked on the constant closures). The definitions `GNet.fuse`, `compP`,
+`actP`, `identP` and `NetP` use no execution, no `hMGU`, no `compN` or `compD`, no cut reduction
+and no sequentialisation. `compDS` uses cut reduction (`GDeriv.Steps`, weak normalisation) and no
+fusion and no execution. Only the closure theorems (`fuseClosed`, `actClosed`), the static
+bijection's inverse and the statements about `compDS` go through sequentialisation or S = C.
 
 **Hypotheses** (`Prop` arguments until their packages land):
 - `hW : CellNets.WitnessOrthogonal`, Theorem W (proved in `main`, #419);
@@ -2228,9 +2261,593 @@ theorem unit_right_blocks {A : Formula} {Ψ₁ Ψ₂ : List Formula}
 
 end Units
 
+/-! ## Two cuts as one fusion -/
+
+section Nest
+
+theorem cutLeft_bound {k n c : Nat} (hk : k ≤ c) (hn : n ≤ c + 1) {u : SequentVertex}
+    (hu : u.1 < n) :
+    (cutLeft k n c u).1 < c ∨ (cutLeft k n c u).1 = c := by
+  obtain ⟨j, π⟩ := u
+  simp only at hu
+  rcases (by omega : j < k ∨ j = k ∨ k < j) with h | h | h
+  · rw [cutLeft_lt h]; left; simp only; omega
+  · rw [cutLeft_at h]; right; rfl
+  · rw [cutLeft_gt h hu]; left; simp only; omega
+
+theorem cutRight_bound {o l n c : Nat} (hc : o + n = c + 1) (hl : o + l ≤ c) {u : SequentVertex}
+    (hu : u.1 < n) : (cutRight o l n c u).1 < c ∨ (cutRight o l n c u).1 = c + 1 := by
+  obtain ⟨j, π⟩ := u
+  simp only at hu
+  rcases (by omega : j < l ∨ j = l ∨ l < j) with h | h | h
+  · rw [cutRight_lt h]; left; simp only; omega
+  · rw [cutRight_at h]; right; rfl
+  · rw [cutRight_gt h hu]; left; simp only; omega
+
+variable (hF : FusionLaws)
+include hF
+
+/-- **A composite whose right operand is a composite, as one fusion along both cuts**, the outer
+interface sent to `X₀`, `X₁`, the inner one to `Y₀`, `Y₁`, and the rest moved by `T`. The inner
+interface is freshened before it is moved under the outer naming, so the two interfaces never meet
+(the trap of design §4.5). -/
+theorem isFusion_nestRight {A B : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ Ψ₁' Ψ₂' Δ₁' Δ₂' : List Formula}
+    {F J K : List Block} (hFl : HoldsLeaves (Δ₁ ++ A :: Δ₂) F)
+    (hJl : HoldsLeaves (Δ₁' ++ B :: Δ₂') J) (hKl : HoldsLeaves (Ψ₁' ++ B.dual :: Ψ₂') K)
+    (hlist : Δ₁' ++ Δ₂' ++ Ψ₁' ++ Ψ₂' = Ψ₁ ++ A.dual :: Ψ₂)
+    {T : SequentVertex → SequentVertex} {X₀ X₁ Y₀ Y₁ : Nat}
+    (hT : ∀ u v, u.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ → v.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ → T u = T v → u = v)
+    (hTX : ∀ u, u.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ →
+      (T u).1 ≠ X₀ ∧ (T u).1 ≠ X₁ ∧ (T u).1 ≠ Y₀ ∧ (T u).1 ≠ Y₁)
+    (hX : X₀ ≠ X₁) (hY : Y₀ ≠ Y₁) (h₀₀ : X₀ ≠ Y₀) (h₀₁ : X₀ ≠ Y₁) (h₁₀ : X₁ ≠ Y₀)
+    (h₁₁ : X₁ ≠ Y₁) :
+    IsFusion (cutWires B (Y₀, []) (Y₁, []) ++ cutWires A (X₀, []) (X₁, []))
+      ((J.map (Block.move fun u => fresh (fun v => fresh T (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) X₀ X₁
+          (cutRight (Δ₁.length + Δ₂.length) Ψ₁.length (Ψ₁.length + 1 + Ψ₂.length)
+            (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v)) (cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂') Y₀ Y₁
+          (cutLeft Δ₁'.length (Δ₁'.length + 1 + Δ₂'.length) (cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂') u)) ++
+        K.map (Block.move fun u => fresh (fun v => fresh T (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) X₀ X₁
+          (cutRight (Δ₁.length + Δ₂.length) Ψ₁.length (Ψ₁.length + 1 + Ψ₂.length)
+            (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v)) (cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂') Y₀ Y₁
+          (cutRight (Δ₁'.length + Δ₂'.length) Ψ₁'.length (Ψ₁'.length + 1 + Ψ₂'.length)
+            (cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂') u))) ++
+        F.map (Block.move fun u => fresh T (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) X₀ X₁
+          (cutLeft Δ₁.length (Δ₁.length + 1 + Δ₂.length) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) u)))
+      ((fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ (fuseCut B Ψ₁' Ψ₂' Δ₁' Δ₂' K J) F).map (Block.move T)) := by
+  have hlen := congrArg List.length hlist
+  simp only [List.length_append, List.length_cons] at hlen
+  have hIl := (holdsLeaves_fuseCut hF hJl hKl).congr hlist
+  have hTX' : ∀ u, u.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ → (T u).1 ≠ X₀ ∧ (T u).1 ≠ X₁ :=
+    fun u hu => ⟨(hTX u hu).1, (hTX u hu).2.1⟩
+  have hOut := isFusion_fuseCut hF hFl hIl hT hX hTX'
+  have hfr := fresh_injBelow hT hX hTX'
+  have hc₁ : Δ₁.length + Δ₂.length + (Ψ₁.length + 1 + Ψ₂.length) = cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1 := by
+    simp only [cutIdx]; omega
+  have hc₂ : Δ₁.length + Δ₂.length + Ψ₁.length ≤ cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ := by simp only [cutIdx]; omega
+  have hn : ∀ u : SequentVertex, u.1 < cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂' → u.1 < Ψ₁.length + 1 + Ψ₂.length :=
+    fun u hu => by simp only [cutIdx] at hu; omega
+  have hIn := isFusion_fuseCut hF hJl hKl
+    (ρ := fun v => fresh T (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) X₀ X₁
+      (cutRight (Δ₁.length + Δ₂.length) Ψ₁.length (Ψ₁.length + 1 + Ψ₂.length)
+        (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v)) (X₀ := Y₀) (X₁ := Y₁)
+    (fun u v hu hv e => cutRight_injBelow hc₁ (hn u hu) (hn v hv) (hfr _ _
+      (by rcases cutRight_bound hc₁ hc₂ (hn u hu) with h | h <;> omega)
+      (by rcases cutRight_bound hc₁ hc₂ (hn v hv) with h | h <;> omega) e))
+    hY
+    (fun u hu => by
+      have hb := cutRight_bound hc₁ hc₂ (hn u hu)
+      generalize cutRight (Δ₁.length + Δ₂.length) Ψ₁.length (Ψ₁.length + 1 + Ψ₂.length)
+        (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) u = x at hb ⊢
+      obtain ⟨r, π⟩ := x
+      simp only at hb
+      rcases hb with h | h
+      · rw [fresh_lt h]
+        exact ⟨(hTX _ h).2.2.1, (hTX _ h).2.2.2⟩
+      · rw [fresh_at₁ h]
+        exact ⟨h₁₀, h₁₁⟩)
+  refine isFusion_nest hF hIn ?_ hOut (endsNodup_cutWires_append B A hY hX
+    (Ne.symm h₀₀) (Ne.symm h₁₀) (Ne.symm h₀₁) (Ne.symm h₁₁))
+  intro u hu hend
+  obtain ⟨v, hv, rfl⟩ := blocksHold_map_move.1 hu
+  have hb := cutLeft_bound (k := Δ₁.length) (n := Δ₁.length + 1 + Δ₂.length)
+    (c := cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) (u := v)
+    (by simp only [cutIdx]; omega) (by simp only [cutIdx]; omega)
+    (by have := hFl.lt hv; simp only [List.length_append, List.length_cons] at this; omega)
+  generalize cutLeft Δ₁.length (Δ₁.length + 1 + Δ₂.length) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v = x at hb hend
+  obtain ⟨r, π⟩ := x
+  simp only at hb
+  rcases hb with h | h
+  · rw [fresh_lt h] at hend
+    rcases atEnd_cutWires_root hend with e | e
+    · exact (hTX _ h).2.2.1 e
+    · exact (hTX _ h).2.2.2 e
+  · rw [fresh_at₀ h] at hend
+    rcases atEnd_cutWires_root hend with e | e
+    · exact h₀₀ e
+    · exact h₀₁ e
+
+/-- **A composite whose left operand is a composite, as one fusion along both cuts.** -/
+theorem isFusion_nestLeft {A B : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ Ψ₁' Ψ₂' Δ₁' Δ₂' : List Formula}
+    {G J K : List Block} (hGl : HoldsLeaves (Ψ₁ ++ A.dual :: Ψ₂) G)
+    (hJl : HoldsLeaves (Δ₁' ++ B :: Δ₂') J) (hKl : HoldsLeaves (Ψ₁' ++ B.dual :: Ψ₂') K)
+    (hlist : Δ₁' ++ Δ₂' ++ Ψ₁' ++ Ψ₂' = Δ₁ ++ A :: Δ₂)
+    {T : SequentVertex → SequentVertex} {X₀ X₁ Y₀ Y₁ : Nat}
+    (hT : ∀ u v, u.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ → v.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ → T u = T v → u = v)
+    (hTX : ∀ u, u.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ →
+      (T u).1 ≠ X₀ ∧ (T u).1 ≠ X₁ ∧ (T u).1 ≠ Y₀ ∧ (T u).1 ≠ Y₁)
+    (hX : X₀ ≠ X₁) (hY : Y₀ ≠ Y₁) (h₀₀ : X₀ ≠ Y₀) (h₀₁ : X₀ ≠ Y₁) (h₁₀ : X₁ ≠ Y₀)
+    (h₁₁ : X₁ ≠ Y₁) :
+    IsFusion (cutWires B (Y₀, []) (Y₁, []) ++ cutWires A (X₀, []) (X₁, []))
+      ((J.map (Block.move fun u => fresh (fun v => fresh T (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) X₀ X₁
+          (cutLeft Δ₁.length (Δ₁.length + 1 + Δ₂.length) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v))
+          (cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂') Y₀ Y₁
+          (cutLeft Δ₁'.length (Δ₁'.length + 1 + Δ₂'.length) (cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂') u)) ++
+        K.map (Block.move fun u => fresh (fun v => fresh T (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) X₀ X₁
+          (cutLeft Δ₁.length (Δ₁.length + 1 + Δ₂.length) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v))
+          (cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂') Y₀ Y₁
+          (cutRight (Δ₁'.length + Δ₂'.length) Ψ₁'.length (Ψ₁'.length + 1 + Ψ₂'.length)
+            (cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂') u))) ++
+        G.map (Block.move fun u => fresh T (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) X₀ X₁
+          (cutRight (Δ₁.length + Δ₂.length) Ψ₁.length (Ψ₁.length + 1 + Ψ₂.length)
+            (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) u)))
+      ((fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ G (fuseCut B Ψ₁' Ψ₂' Δ₁' Δ₂' K J)).map (Block.move T)) := by
+  have hlen := congrArg List.length hlist
+  simp only [List.length_append, List.length_cons] at hlen
+  have hIl := (holdsLeaves_fuseCut hF hJl hKl).congr hlist
+  have hTX' : ∀ u, u.1 < cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ → (T u).1 ≠ X₀ ∧ (T u).1 ≠ X₁ :=
+    fun u hu => ⟨(hTX u hu).1, (hTX u hu).2.1⟩
+  have hOut := isFusion_fuseCut hF hIl hGl hT hX hTX'
+  have hfr := fresh_injBelow hT hX hTX'
+  have hc₁ : Δ₁.length + 1 + Δ₂.length ≤ cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1 := by simp only [cutIdx]; omega
+  have hk₁ : Δ₁.length ≤ cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ := by simp only [cutIdx]; omega
+  have hn : ∀ u : SequentVertex, u.1 < cutIdx Δ₁' Δ₂' Ψ₁' Ψ₂' → u.1 < Δ₁.length + 1 + Δ₂.length :=
+    fun u hu => by simp only [cutIdx] at hu; omega
+  have hIn := isFusion_fuseCut hF hJl hKl
+    (ρ := fun v => fresh T (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) X₀ X₁
+      (cutLeft Δ₁.length (Δ₁.length + 1 + Δ₂.length) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v))
+    (X₀ := Y₀) (X₁ := Y₁)
+    (fun u v hu hv e => cutLeft_injBelow hc₁ (hn u hu) (hn v hv) (hfr _ _
+      (by rcases cutLeft_bound (k := Δ₁.length) hk₁ hc₁ (hn u hu) with h | h <;> omega)
+      (by rcases cutLeft_bound (k := Δ₁.length) hk₁ hc₁ (hn v hv) with h | h <;> omega) e))
+    hY
+    (fun u hu => by
+      have hb := cutLeft_bound (k := Δ₁.length) hk₁ hc₁ (hn u hu)
+      generalize cutLeft Δ₁.length (Δ₁.length + 1 + Δ₂.length) (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) u = x at hb ⊢
+      obtain ⟨r, π⟩ := x
+      simp only at hb
+      rcases hb with h | h
+      · rw [fresh_lt h]
+        exact ⟨(hTX _ h).2.2.1, (hTX _ h).2.2.2⟩
+      · rw [fresh_at₀ h]
+        exact ⟨h₀₀, h₀₁⟩)
+  refine isFusion_nest' hF hIn ?_ hOut (endsNodup_cutWires_append B A hY hX
+    (Ne.symm h₀₀) (Ne.symm h₁₀) (Ne.symm h₀₁) (Ne.symm h₁₁))
+  intro u hu hend
+  obtain ⟨v, hv, rfl⟩ := blocksHold_map_move.1 hu
+  have hb := cutRight_bound (o := Δ₁.length + Δ₂.length) (l := Ψ₁.length)
+    (n := Ψ₁.length + 1 + Ψ₂.length) (c := cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) (u := v)
+    (by simp only [cutIdx]; omega) (by simp only [cutIdx]; omega)
+    (by have := hGl.lt hv; simp only [List.length_append, List.length_cons] at this; omega)
+  generalize cutRight (Δ₁.length + Δ₂.length) Ψ₁.length (Ψ₁.length + 1 + Ψ₂.length)
+    (cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) v = x at hb hend
+  obtain ⟨r, π⟩ := x
+  simp only at hb
+  rcases hb with h | h
+  · rw [fresh_lt h] at hend
+    rcases atEnd_cutWires_root hend with e | e
+    · exact (hTX _ h).2.2.1 e
+    · exact (hTX _ h).2.2.2 e
+  · rw [fresh_at₁ h] at hend
+    rcases atEnd_cutWires_root hend with e | e
+    · exact h₁₀ e
+    · exact h₁₁ e
+
+end Nest
+
+/-! ## Sequential associativity (2.4), on blocks -/
+
+section Associativity
+
+/-- **Three lists, rotated**, given equal parts. -/
+theorem perm_rot {α : Type} {a b c a' b' c' : List α} (ha : a = a') (hb : b = b') (hc : c = c') :
+    ((a ++ b) ++ c).Perm ((c' ++ a') ++ b') := by
+  subst ha hb hc
+  rw [List.append_assoc c a b]
+  exact List.perm_append_comm
+
+/-- **Three lists, in the same order**, given equal parts. -/
+theorem perm_same {α : Type} {a b c a' b' c' : List α} (ha : a = a') (hb : b = b') (hc : c = c') :
+    ((a ++ b) ++ c).Perm ((a' ++ b') ++ c') := by
+  subst ha hb hc
+  exact List.Perm.refl _
+
+/-- **Three lists, the last two exchanged**, given equal parts. -/
+theorem perm_swap23 {α : Type} {a b c a' b' c' : List α} (ha : a = a') (hb : b = b') (hc : c = c') :
+    ((a ++ b) ++ c).Perm ((a' ++ c') ++ b') := by
+  subst ha hb hc
+  rw [List.append_assoc, List.append_assoc]
+  exact List.Perm.append_left a List.perm_append_comm
+
+/-- **Three lists, the first two exchanged**, given equal parts. -/
+theorem perm_swap12 {α : Type} {a b c a' b' c' : List α} (ha : a = a') (hb : b = b') (hc : c = c') :
+    ((a ++ b) ++ c).Perm ((b' ++ a') ++ c') := by
+  subst ha hb hc
+  exact List.Perm.append_right c List.perm_append_comm
+
+variable (hF : FusionLaws)
+include hF
+
+/-- **(2.4), `B` after `A•` in `g`, on blocks**: both sides are one fusion of the three operands'
+blocks, moved to the same places, along the two cuts' wires at the same fresh roots
+(`isFusion_nestRight`, `isFusion_nestLeft`, uniqueness). -/
+theorem assoc_after_blocks {A B : Formula} {Δ₁ Δ₂ Ψ₁ Ψ₂ Ψ₃ Ω₁ Ω₂ : List Formula}
+    {F G H : List Block} (hFl : HoldsLeaves (Δ₁ ++ A :: Δ₂) F)
+    (hGl : HoldsLeaves (Ψ₁ ++ A.dual :: (Ψ₂ ++ B :: Ψ₃)) G)
+    (hHl : HoldsLeaves (Ω₁ ++ B.dual :: Ω₂) H) :
+    BlocksPresEquiv
+      (fuseCut A Ψ₁ (Ψ₂ ++ Ψ₃ ++ Ω₁ ++ Ω₂) Δ₁ Δ₂ (fuseCut B Ω₁ Ω₂ (Ψ₁ ++ A.dual :: Ψ₂) Ψ₃ H G) F)
+      (fuseCut B Ω₁ Ω₂ (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) Ψ₃ H (fuseCut A Ψ₁ (Ψ₂ ++ B :: Ψ₃) Δ₁ Δ₂ G F)) := by
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Δ₁.length + Δ₂.length + Ψ₁.length + Ψ₂.length + Ψ₃.length +
+      Ω₁.length + Ω₂.length := ⟨_, rfl⟩
+  have hL := isFusion_nestRight hF (A := A) (B := B) (Ψ₁ := Ψ₁) (Ψ₂ := Ψ₂ ++ Ψ₃ ++ Ω₁ ++ Ω₂)
+    (Δ₁ := Δ₁) (Δ₂ := Δ₂) (Ψ₁' := Ω₁) (Ψ₂' := Ω₂) (Δ₁' := Ψ₁ ++ A.dual :: Ψ₂) (Δ₂' := Ψ₃)
+    hFl (hGl.congr (by simp)) hHl (by simp) (T := fun v => v)
+    (X₀ := L + 2) (X₁ := L + 3) (Y₀ := L + 4) (Y₁ := L + 5) (fun _ _ _ _ e => e)
+    (fun u hu => by
+      simp only [cutIdx, List.length_append] at hu
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [map_move_id] at hL
+  have hR := isFusion_nestLeft hF (A := B) (B := A) (Ψ₁ := Ω₁) (Ψ₂ := Ω₂)
+    (Δ₁ := Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) (Δ₂ := Ψ₃) (Ψ₁' := Ψ₁) (Ψ₂' := Ψ₂ ++ B :: Ψ₃) (Δ₁' := Δ₁)
+    (Δ₂' := Δ₂) hHl hFl hGl (by simp) (T := fun v => v)
+    (X₀ := L + 4) (X₁ := L + 5) (Y₀ := L + 2) (Y₁ := L + 3) (fun _ _ _ _ e => e)
+    (fun u hu => by
+      simp only [cutIdx, List.length_append] at hu
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [map_move_id] at hR
+  refine bpe_of_isFusion hF hL hR (fun w => by simp only [List.mem_append]; exact or_comm)
+    (perm_rot ?_ ?_ ?_)
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hGl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Ψ₁.length ∨ j = Ψ₁.length ∨
+      (Ψ₁.length < j ∧ j < Ψ₁.length + 1 + Ψ₂.length) ∨ j = Ψ₁.length + 1 + Ψ₂.length ∨
+      Ψ₁.length + 1 + Ψ₂.length < j) with h | h | h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hHl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Ω₁.length ∨ j = Ω₁.length ∨ Ω₁.length < j) with h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hFl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Δ₁.length ∨ j = Δ₁.length ∨ Δ₁.length < j) with h | h | h <;> addr
+
+/-- **(2.4), `B` before `A•` in `g`, on blocks.** -/
+theorem assoc_before_blocks {A B : Formula} {Δ₁ Δ₂ Ψ₁ Ψ₂ Ψ₃ Ω₁ Ω₂ : List Formula}
+    {F G H : List Block} (hFl : HoldsLeaves (Δ₁ ++ A :: Δ₂) F)
+    (hGl : HoldsLeaves ((Ψ₁ ++ B :: Ψ₂) ++ A.dual :: Ψ₃) G)
+    (hHl : HoldsLeaves (Ω₁ ++ B.dual :: Ω₂) H) :
+    BlocksPresEquiv
+      (fuseCut A (Ψ₁ ++ Ψ₂) (Ψ₃ ++ Ω₁ ++ Ω₂) Δ₁ Δ₂ (fuseCut B Ω₁ Ω₂ Ψ₁ (Ψ₂ ++ A.dual :: Ψ₃) H G) F)
+      (fuseCut B Ω₁ Ω₂ (Δ₁ ++ Δ₂ ++ Ψ₁) (Ψ₂ ++ Ψ₃) H
+        (fuseCut A (Ψ₁ ++ B :: Ψ₂) Ψ₃ Δ₁ Δ₂ G F)) := by
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Δ₁.length + Δ₂.length + Ψ₁.length + Ψ₂.length + Ψ₃.length +
+      Ω₁.length + Ω₂.length := ⟨_, rfl⟩
+  have hL := isFusion_nestRight hF (A := A) (B := B) (Ψ₁ := Ψ₁ ++ Ψ₂) (Ψ₂ := Ψ₃ ++ Ω₁ ++ Ω₂)
+    (Δ₁ := Δ₁) (Δ₂ := Δ₂) (Ψ₁' := Ω₁) (Ψ₂' := Ω₂) (Δ₁' := Ψ₁) (Δ₂' := Ψ₂ ++ A.dual :: Ψ₃)
+    hFl (hGl.congr (by simp)) hHl (by simp) (T := fun v => v)
+    (X₀ := L + 2) (X₁ := L + 3) (Y₀ := L + 4) (Y₁ := L + 5) (fun _ _ _ _ e => e)
+    (fun u hu => by
+      simp only [cutIdx, List.length_append] at hu
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [map_move_id] at hL
+  have hR := isFusion_nestLeft hF (A := B) (B := A) (Ψ₁ := Ω₁) (Ψ₂ := Ω₂)
+    (Δ₁ := Δ₁ ++ Δ₂ ++ Ψ₁) (Δ₂ := Ψ₂ ++ Ψ₃) (Ψ₁' := Ψ₁ ++ B :: Ψ₂) (Ψ₂' := Ψ₃) (Δ₁' := Δ₁)
+    (Δ₂' := Δ₂) hHl hFl hGl (by simp) (T := fun v => v)
+    (X₀ := L + 4) (X₁ := L + 5) (Y₀ := L + 2) (Y₁ := L + 3) (fun _ _ _ _ e => e)
+    (fun u hu => by
+      simp only [cutIdx, List.length_append] at hu
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [map_move_id] at hR
+  refine bpe_of_isFusion hF hL hR (fun w => by simp only [List.mem_append]; exact or_comm)
+    (perm_rot ?_ ?_ ?_)
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hGl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Ψ₁.length ∨ j = Ψ₁.length ∨
+      (Ψ₁.length < j ∧ j < Ψ₁.length + 1 + Ψ₂.length) ∨ j = Ψ₁.length + 1 + Ψ₂.length ∨
+      Ψ₁.length + 1 + Ψ₂.length < j) with h | h | h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hHl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Ω₁.length ∨ j = Ω₁.length ∨ Ω₁.length < j) with h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hFl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Δ₁.length ∨ j = Δ₁.length ∨ Δ₁.length < j) with h | h | h <;> addr
+
+omit hF in
+/-- **Three lists, the first and the last exchanged**, given equal parts. -/
+theorem perm_swap13 {α : Type} {a b c a' b' c' : List α} (ha : a = a') (hb : b = b')
+    (hc : c = c') : ((a ++ b) ++ c).Perm ((c' ++ b') ++ a') := by
+  subst ha hb hc
+  exact List.perm_append_comm.trans ((List.perm_append_comm.append_left c).trans
+    (List.Perm.of_eq (List.append_assoc c b a).symm))
+
+omit hF in
+theorem permAddr_parallelOutBA (Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃ : List Formula) :
+    permAddr (ListIso.parallelOutBA Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃).pos =
+      fun v => (blockRoot 0 (Λ₁.length + Λ₂.length) (Δ₁.length + Δ₂.length) v.1, v.2) := by
+  funext v
+  rw [show (ListIso.parallelOutBA Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃).pos =
+      (ListIso.swap [] (Λ₁ ++ Λ₂) (Δ₁ ++ Δ₂) (Ω₁ ++ Ω₂ ++ Ω₃)).pos from rfl, permAddr_swap]
+  simp only [List.length_append, List.length_nil]
+
+omit hF in
+theorem permAddr_parallelOutAB (Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃ : List Formula) :
+    permAddr (ListIso.parallelOutAB Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃).pos =
+      fun v => (blockRoot 0 (Λ₁.length + Λ₂.length) (Δ₁.length + Δ₂.length) v.1, v.2) := by
+  funext v
+  rw [show (ListIso.parallelOutAB Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃).pos =
+      (ListIso.swap [] (Λ₁ ++ Λ₂) (Δ₁ ++ Δ₂) (Ω₁ ++ Ω₂ ++ Ω₃)).pos from rfl, permAddr_swap]
+  simp only [List.length_append, List.length_nil]
+
+omit hF in
+theorem permAddr_parallelInAB (Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂ : List Formula) :
+    permAddr (ListIso.parallelInAB Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂).pos =
+      fun v => (blockRoot (Δ₁.length + Δ₂.length + Δ₃.length) (Ω₁.length + Ω₂.length)
+        (Ψ₁.length + Ψ₂.length) v.1, v.2) := by
+  funext v
+  rw [show (ListIso.parallelInAB Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂).pos =
+      (ListIso.swap (Δ₁ ++ Δ₂ ++ Δ₃) (Ω₁ ++ Ω₂) (Ψ₁ ++ Ψ₂) []).pos from rfl, permAddr_swap]
+  simp only [List.length_append]
+
+omit hF in
+theorem permAddr_parallelInBA (Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂ : List Formula) :
+    permAddr (ListIso.parallelInBA Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂).pos =
+      fun v => (blockRoot (Δ₁.length + Δ₂.length + Δ₃.length) (Ω₁.length + Ω₂.length)
+        (Ψ₁.length + Ψ₂.length) v.1, v.2) := by
+  funext v
+  rw [show (ListIso.parallelInBA Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂).pos =
+      (ListIso.swap (Δ₁ ++ Δ₂ ++ Δ₃) (Ω₁ ++ Ω₂) (Ψ₁ ++ Ψ₂) []).pos from rfl, permAddr_swap]
+  simp only [List.length_append]
+
+/-- **(2.5), `B•` before `A•` in `h`, on blocks.** -/
+theorem parallel_out_ba_blocks {A B : Formula} {Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃ : List Formula}
+    {F G H : List Block} (hFl : HoldsLeaves (Δ₁ ++ A :: Δ₂) F)
+    (hGl : HoldsLeaves (Λ₁ ++ B :: Λ₂) G)
+    (hHl : HoldsLeaves (Ω₁ ++ B.dual :: (Ω₂ ++ A.dual :: Ω₃)) H) :
+    BlocksPresEquiv
+      (fuseCut A (Λ₁ ++ Λ₂ ++ Ω₁ ++ Ω₂) Ω₃ Δ₁ Δ₂ (fuseCut B Ω₁ (Ω₂ ++ A.dual :: Ω₃) Λ₁ Λ₂ H G) F)
+      ((fuseCut B (Δ₁ ++ Δ₂ ++ Ω₁) (Ω₂ ++ Ω₃) Λ₁ Λ₂ (fuseCut A (Ω₁ ++ B.dual :: Ω₂) Ω₃ Δ₁ Δ₂ H F)
+        G).map (Block.move (permAddr (ListIso.parallelOutBA Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃).pos))) := by
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Δ₁.length + Δ₂.length + Λ₁.length + Λ₂.length + Ω₁.length +
+      Ω₂.length + Ω₃.length := ⟨_, rfl⟩
+  have hL := isFusion_nestRight hF (A := A) (B := B) (Ψ₁ := Λ₁ ++ Λ₂ ++ Ω₁ ++ Ω₂) (Ψ₂ := Ω₃)
+    (Δ₁ := Δ₁) (Δ₂ := Δ₂) (Ψ₁' := Ω₁) (Ψ₂' := Ω₂ ++ A.dual :: Ω₃) (Δ₁' := Λ₁) (Δ₂' := Λ₂)
+    hFl hGl hHl (by simp) (T := fun v => v)
+    (X₀ := L + 2) (X₁ := L + 3) (Y₀ := L + 4) (Y₁ := L + 5) (fun _ _ _ _ e => e)
+    (fun u hu => by
+      simp only [cutIdx, List.length_append] at hu
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [map_move_id] at hL
+  have hR := isFusion_nestRight hF (A := B) (B := A) (Ψ₁ := Δ₁ ++ Δ₂ ++ Ω₁) (Ψ₂ := Ω₂ ++ Ω₃)
+    (Δ₁ := Λ₁) (Δ₂ := Λ₂) (Ψ₁' := Ω₁ ++ B.dual :: Ω₂) (Ψ₂' := Ω₃) (Δ₁' := Δ₁) (Δ₂' := Δ₂)
+    hGl hFl (hHl.congr (by simp)) (by simp)
+    (T := permAddr (ListIso.parallelOutBA Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃).pos)
+    (X₀ := L + 4) (X₁ := L + 5) (Y₀ := L + 2) (Y₁ := L + 3)
+    (fun u v hu hv e => permAddr_listIso_inj _
+      (by simp only [cutIdx, List.length_append] at hu ⊢; omega)
+      (by simp only [cutIdx, List.length_append] at hv ⊢; omega) e)
+    (fun u hu => by
+      have := permAddr_listIso_lt (ListIso.parallelOutBA Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃) (u := u)
+        (by simp only [cutIdx, List.length_append] at hu ⊢; omega)
+      simp only [List.length_append] at this
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [permAddr_parallelOutBA] at hR ⊢
+  refine bpe_of_isFusion hF hL hR (fun w => by simp only [List.mem_append]; exact or_comm)
+    (perm_swap13 ?_ ?_ ?_)
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hGl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Λ₁.length ∨ j = Λ₁.length ∨ Λ₁.length < j) with h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hHl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Ω₁.length ∨ j = Ω₁.length ∨
+      (Ω₁.length < j ∧ j < Ω₁.length + 1 + Ω₂.length) ∨ j = Ω₁.length + 1 + Ω₂.length ∨
+      Ω₁.length + 1 + Ω₂.length < j) with h | h | h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hFl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Δ₁.length ∨ j = Δ₁.length ∨ Δ₁.length < j) with h | h | h <;> addr
+
+/-- **(2.5), `A•` before `B•` in `h`, on blocks.** -/
+theorem parallel_out_ab_blocks {A B : Formula} {Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃ : List Formula}
+    {F G H : List Block} (hFl : HoldsLeaves (Δ₁ ++ A :: Δ₂) F)
+    (hGl : HoldsLeaves (Λ₁ ++ B :: Λ₂) G)
+    (hHl : HoldsLeaves (Ω₁ ++ A.dual :: (Ω₂ ++ B.dual :: Ω₃)) H) :
+    BlocksPresEquiv
+      (fuseCut A (Λ₁ ++ Λ₂ ++ Ω₁) (Ω₂ ++ Ω₃) Δ₁ Δ₂ (fuseCut B (Ω₁ ++ A.dual :: Ω₂) Ω₃ Λ₁ Λ₂ H G) F)
+      ((fuseCut B (Δ₁ ++ Δ₂ ++ Ω₁ ++ Ω₂) Ω₃ Λ₁ Λ₂ (fuseCut A Ω₁ (Ω₂ ++ B.dual :: Ω₃) Δ₁ Δ₂ H F)
+        G).map (Block.move (permAddr (ListIso.parallelOutAB Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃).pos))) := by
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Δ₁.length + Δ₂.length + Λ₁.length + Λ₂.length + Ω₁.length +
+      Ω₂.length + Ω₃.length := ⟨_, rfl⟩
+  have hL := isFusion_nestRight hF (A := A) (B := B) (Ψ₁ := Λ₁ ++ Λ₂ ++ Ω₁) (Ψ₂ := Ω₂ ++ Ω₃)
+    (Δ₁ := Δ₁) (Δ₂ := Δ₂) (Ψ₁' := Ω₁ ++ A.dual :: Ω₂) (Ψ₂' := Ω₃) (Δ₁' := Λ₁) (Δ₂' := Λ₂)
+    hFl hGl (hHl.congr (by simp)) (by simp) (T := fun v => v)
+    (X₀ := L + 2) (X₁ := L + 3) (Y₀ := L + 4) (Y₁ := L + 5) (fun _ _ _ _ e => e)
+    (fun u hu => by
+      simp only [cutIdx, List.length_append] at hu
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [map_move_id] at hL
+  have hR := isFusion_nestRight hF (A := B) (B := A) (Ψ₁ := Δ₁ ++ Δ₂ ++ Ω₁ ++ Ω₂) (Ψ₂ := Ω₃)
+    (Δ₁ := Λ₁) (Δ₂ := Λ₂) (Ψ₁' := Ω₁) (Ψ₂' := Ω₂ ++ B.dual :: Ω₃) (Δ₁' := Δ₁) (Δ₂' := Δ₂)
+    hGl hFl hHl (by simp)
+    (T := permAddr (ListIso.parallelOutAB Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃).pos)
+    (X₀ := L + 4) (X₁ := L + 5) (Y₀ := L + 2) (Y₁ := L + 3)
+    (fun u v hu hv e => permAddr_listIso_inj _
+      (by simp only [cutIdx, List.length_append] at hu ⊢; omega)
+      (by simp only [cutIdx, List.length_append] at hv ⊢; omega) e)
+    (fun u hu => by
+      have := permAddr_listIso_lt (ListIso.parallelOutAB Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃) (u := u)
+        (by simp only [cutIdx, List.length_append] at hu ⊢; omega)
+      simp only [List.length_append] at this
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [permAddr_parallelOutAB] at hR ⊢
+  refine bpe_of_isFusion hF hL hR (fun w => by simp only [List.mem_append]; exact or_comm)
+    (perm_swap13 ?_ ?_ ?_)
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hGl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Λ₁.length ∨ j = Λ₁.length ∨ Λ₁.length < j) with h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hHl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Ω₁.length ∨ j = Ω₁.length ∨
+      (Ω₁.length < j ∧ j < Ω₁.length + 1 + Ω₂.length) ∨ j = Ω₁.length + 1 + Ω₂.length ∨
+      Ω₁.length + 1 + Ω₂.length < j) with h | h | h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hFl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Δ₁.length ∨ j = Δ₁.length ∨ Δ₁.length < j) with h | h | h <;> addr
+
+/-- **(2.6), `A` before `B` in `f`, on blocks.** -/
+theorem parallel_in_ab_blocks {A B : Formula} {Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂ : List Formula}
+    {F G H : List Block} (hFl : HoldsLeaves (Δ₁ ++ A :: (Δ₂ ++ B :: Δ₃)) F)
+    (hGl : HoldsLeaves (Ψ₁ ++ A.dual :: Ψ₂) G)
+    (hHl : HoldsLeaves (Ω₁ ++ B.dual :: Ω₂) H) :
+    BlocksPresEquiv
+      (fuseCut B Ω₁ Ω₂ (Δ₁ ++ Δ₂) (Δ₃ ++ Ψ₁ ++ Ψ₂) H (fuseCut A Ψ₁ Ψ₂ Δ₁ (Δ₂ ++ B :: Δ₃) G F))
+      ((fuseCut A Ψ₁ Ψ₂ Δ₁ (Δ₂ ++ Δ₃ ++ Ω₁ ++ Ω₂) G (fuseCut B Ω₁ Ω₂ (Δ₁ ++ A :: Δ₂) Δ₃ H F)).map
+        (Block.move (permAddr (ListIso.parallelInAB Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂).pos))) := by
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Δ₁.length + Δ₂.length + Δ₃.length + Ψ₁.length + Ψ₂.length +
+      Ω₁.length + Ω₂.length := ⟨_, rfl⟩
+  have hL := isFusion_nestLeft hF (A := B) (B := A) (Ψ₁ := Ω₁) (Ψ₂ := Ω₂)
+    (Δ₁ := Δ₁ ++ Δ₂) (Δ₂ := Δ₃ ++ Ψ₁ ++ Ψ₂) (Ψ₁' := Ψ₁) (Ψ₂' := Ψ₂) (Δ₁' := Δ₁)
+    (Δ₂' := Δ₂ ++ B :: Δ₃) hHl hFl hGl (by simp) (T := fun v => v)
+    (X₀ := L + 4) (X₁ := L + 5) (Y₀ := L + 2) (Y₁ := L + 3) (fun _ _ _ _ e => e)
+    (fun u hu => by
+      simp only [cutIdx, List.length_append] at hu
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [map_move_id] at hL
+  have hR := isFusion_nestLeft hF (A := A) (B := B) (Ψ₁ := Ψ₁) (Ψ₂ := Ψ₂)
+    (Δ₁ := Δ₁) (Δ₂ := Δ₂ ++ Δ₃ ++ Ω₁ ++ Ω₂) (Ψ₁' := Ω₁) (Ψ₂' := Ω₂) (Δ₁' := Δ₁ ++ A :: Δ₂)
+    (Δ₂' := Δ₃) hGl (hFl.congr (by simp)) hHl (by simp)
+    (T := permAddr (ListIso.parallelInAB Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂).pos)
+    (X₀ := L + 2) (X₁ := L + 3) (Y₀ := L + 4) (Y₁ := L + 5)
+    (fun u v hu hv e => permAddr_listIso_inj _
+      (by simp only [cutIdx, List.length_append] at hu ⊢; omega)
+      (by simp only [cutIdx, List.length_append] at hv ⊢; omega) e)
+    (fun u hu => by
+      have := permAddr_listIso_lt (ListIso.parallelInAB Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂) (u := u)
+        (by simp only [cutIdx, List.length_append] at hu ⊢; omega)
+      simp only [List.length_append] at this
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [permAddr_parallelInAB] at hR ⊢
+  refine bpe_of_isFusion hF hL hR (fun w => by simp only [List.mem_append]; exact or_comm)
+    (perm_swap23 ?_ ?_ ?_)
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hFl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Δ₁.length ∨ j = Δ₁.length ∨
+      (Δ₁.length < j ∧ j < Δ₁.length + 1 + Δ₂.length) ∨ j = Δ₁.length + 1 + Δ₂.length ∨
+      Δ₁.length + 1 + Δ₂.length < j) with h | h | h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hGl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Ψ₁.length ∨ j = Ψ₁.length ∨ Ψ₁.length < j) with h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hHl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Ω₁.length ∨ j = Ω₁.length ∨ Ω₁.length < j) with h | h | h <;> addr
+
+/-- **(2.6), `B` before `A` in `f`, on blocks.** -/
+theorem parallel_in_ba_blocks {A B : Formula} {Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂ : List Formula}
+    {F G H : List Block} (hFl : HoldsLeaves (Δ₁ ++ B :: (Δ₂ ++ A :: Δ₃)) F)
+    (hGl : HoldsLeaves (Ψ₁ ++ A.dual :: Ψ₂) G)
+    (hHl : HoldsLeaves (Ω₁ ++ B.dual :: Ω₂) H) :
+    BlocksPresEquiv
+      (fuseCut B Ω₁ Ω₂ Δ₁ (Δ₂ ++ Δ₃ ++ Ψ₁ ++ Ψ₂) H (fuseCut A Ψ₁ Ψ₂ (Δ₁ ++ B :: Δ₂) Δ₃ G F))
+      ((fuseCut A Ψ₁ Ψ₂ (Δ₁ ++ Δ₂) (Δ₃ ++ Ω₁ ++ Ω₂) G (fuseCut B Ω₁ Ω₂ Δ₁ (Δ₂ ++ A :: Δ₃) H F)).map
+        (Block.move (permAddr (ListIso.parallelInBA Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂).pos))) := by
+  obtain ⟨L, hLdef⟩ : ∃ L, L = Δ₁.length + Δ₂.length + Δ₃.length + Ψ₁.length + Ψ₂.length +
+      Ω₁.length + Ω₂.length := ⟨_, rfl⟩
+  have hL := isFusion_nestLeft hF (A := B) (B := A) (Ψ₁ := Ω₁) (Ψ₂ := Ω₂)
+    (Δ₁ := Δ₁) (Δ₂ := Δ₂ ++ Δ₃ ++ Ψ₁ ++ Ψ₂) (Ψ₁' := Ψ₁) (Ψ₂' := Ψ₂) (Δ₁' := Δ₁ ++ B :: Δ₂)
+    (Δ₂' := Δ₃) hHl (hFl.congr (by simp)) hGl (by simp) (T := fun v => v)
+    (X₀ := L + 4) (X₁ := L + 5) (Y₀ := L + 2) (Y₁ := L + 3) (fun _ _ _ _ e => e)
+    (fun u hu => by
+      simp only [cutIdx, List.length_append] at hu
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [map_move_id] at hL
+  have hR := isFusion_nestLeft hF (A := A) (B := B) (Ψ₁ := Ψ₁) (Ψ₂ := Ψ₂)
+    (Δ₁ := Δ₁ ++ Δ₂) (Δ₂ := Δ₃ ++ Ω₁ ++ Ω₂) (Ψ₁' := Ω₁) (Ψ₂' := Ω₂) (Δ₁' := Δ₁)
+    (Δ₂' := Δ₂ ++ A :: Δ₃) hGl hFl hHl (by simp)
+    (T := permAddr (ListIso.parallelInBA Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂).pos)
+    (X₀ := L + 2) (X₁ := L + 3) (Y₀ := L + 4) (Y₁ := L + 5)
+    (fun u v hu hv e => permAddr_listIso_inj _
+      (by simp only [cutIdx, List.length_append] at hu ⊢; omega)
+      (by simp only [cutIdx, List.length_append] at hv ⊢; omega) e)
+    (fun u hu => by
+      have := permAddr_listIso_lt (ListIso.parallelInBA Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂) (u := u)
+        (by simp only [cutIdx, List.length_append] at hu ⊢; omega)
+      simp only [List.length_append] at this
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> omega)
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  rw [permAddr_parallelInBA] at hR ⊢
+  refine bpe_of_isFusion hF hL hR (fun w => by simp only [List.mem_append]; exact or_comm)
+    (perm_swap23 ?_ ?_ ?_)
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hFl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Δ₁.length ∨ j = Δ₁.length ∨
+      (Δ₁.length < j ∧ j < Δ₁.length + 1 + Δ₂.length) ∨ j = Δ₁.length + 1 + Δ₂.length ∨
+      Δ₁.length + 1 + Δ₂.length < j) with h | h | h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hGl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Ψ₁.length ∨ j = Ψ₁.length ∨ Ψ₁.length < j) with h | h | h <;> addr
+  · refine map_move_congr fun ⟨j, π⟩ hu => ?_
+    have hj := hHl.lt hu
+    simp only [List.length_append, List.length_cons] at hj
+    simp only [cutIdx, List.length_append, List.length_cons]
+    rcases (by omega : j < Ω₁.length ∨ j = Ω₁.length ∨ Ω₁.length < j) with h | h | h <;> addr
+
+end Associativity
+
 end FusionClosure
 
 /-! ## The laws of `NetP`: equivariance, composites, units -/
+
 
 section NetPLaws
 
@@ -2293,6 +2910,215 @@ theorem compP_unit_right (A : Formula) {Ψ₁ Ψ₂ : List Formula} (f : NetP (�
     (blocks_cells hF (pe_refl _)))) ?_
   exact hF.presEquiv_symm _ _ (blk_act hA hF _ _)
 
+/-- **(2.4) in `NetP`, `B` after `A•` in `g`.** -/
+theorem compP_assoc_after (A B : Formula) {Δ₁ Δ₂ Ψ₁ Ψ₂ Ψ₃ Ω₁ Ω₂ : List Formula}
+    (x : NetP (Δ₁ ++ A :: Δ₂)) (y : NetP (Ψ₁ ++ A.dual :: (Ψ₂ ++ B :: Ψ₃)))
+    (z : NetP (Ω₁ ++ B.dual :: Ω₂)) :
+    compP hC hF A (actP hA hF (ListIso.ofEq (Γ' := Ψ₁ ++ A.dual :: (Ψ₂ ++ Ψ₃ ++ Ω₁ ++ Ω₂))
+        (by simp)) (compP hC hF B z (actP hA hF (ListIso.ofEq
+          (Γ' := (Ψ₁ ++ A.dual :: Ψ₂) ++ B :: Ψ₃) (by simp)) y))) x =
+      actP hA hF (ListIso.ofEq (by simp))
+        (compP hC hF B z (actP hA hF (ListIso.ofEq (Γ' := (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) ++ B :: Ψ₃)
+          (by simp)) (compP hC hF A y x))) := by
+  induction x using NetP.ind with | h f => ?_
+  induction y using NetP.ind with | h g => ?_
+  induction z using NetP.ind with | h k => ?_
+  refine NetP.mk_eq_iff.2 (stars_of_blk hF ?_)
+  refine hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_
+  refine hF.presEquiv_trans _ _ _ (fuseCut_congr hF (hF.presEquiv_trans _ _ _
+    (blk_act_ofEq hA hF _ _) (hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _)
+      (fuseCut_congr hF (hF.presEquiv_refl _) (blk_act_ofEq hA hF _ _))))
+    (hF.presEquiv_refl _)) ?_
+  refine hF.presEquiv_trans _ _ _ (assoc_after_blocks hF (holdsLeaves_cells f)
+    (holdsLeaves_cells g) (holdsLeaves_cells k)) ?_
+  refine hF.presEquiv_symm _ _ (hF.presEquiv_trans _ _ _ (blk_act_ofEq hA hF _ _) ?_)
+  refine hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_
+  exact fuseCut_congr hF (hF.presEquiv_refl _) (hF.presEquiv_trans _ _ _
+    (blk_act_ofEq hA hF _ _) (blk_fuse hC hF _ _))
+
+/-- **(2.4) in `NetP`, `B` before `A•` in `g`.** -/
+theorem compP_assoc_before (A B : Formula) {Δ₁ Δ₂ Ψ₁ Ψ₂ Ψ₃ Ω₁ Ω₂ : List Formula}
+    (x : NetP (Δ₁ ++ A :: Δ₂)) (y : NetP ((Ψ₁ ++ B :: Ψ₂) ++ A.dual :: Ψ₃))
+    (z : NetP (Ω₁ ++ B.dual :: Ω₂)) :
+    compP hC hF A (actP hA hF (ListIso.ofEq (Γ' := (Ψ₁ ++ Ψ₂) ++ A.dual :: (Ψ₃ ++ Ω₁ ++ Ω₂))
+        (by simp)) (compP hC hF B z (actP hA hF (ListIso.ofEq
+          (Γ' := Ψ₁ ++ B :: (Ψ₂ ++ A.dual :: Ψ₃)) (by simp)) y))) x =
+      actP hA hF (ListIso.ofEq (by simp))
+        (compP hC hF B z (actP hA hF (ListIso.ofEq (Γ' := (Δ₁ ++ Δ₂ ++ Ψ₁) ++ B :: (Ψ₂ ++ Ψ₃))
+          (by simp)) (compP hC hF A y x))) := by
+  induction x using NetP.ind with | h f => ?_
+  induction y using NetP.ind with | h g => ?_
+  induction z using NetP.ind with | h k => ?_
+  refine NetP.mk_eq_iff.2 (stars_of_blk hF ?_)
+  refine hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_
+  refine hF.presEquiv_trans _ _ _ (fuseCut_congr hF (hF.presEquiv_trans _ _ _
+    (blk_act_ofEq hA hF _ _) (hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _)
+      (fuseCut_congr hF (hF.presEquiv_refl _) (blk_act_ofEq hA hF _ _))))
+    (hF.presEquiv_refl _)) ?_
+  refine hF.presEquiv_trans _ _ _ (assoc_before_blocks hF (holdsLeaves_cells f)
+    (holdsLeaves_cells g) (holdsLeaves_cells k)) ?_
+  refine hF.presEquiv_symm _ _ (hF.presEquiv_trans _ _ _ (blk_act_ofEq hA hF _ _) ?_)
+  refine hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_
+  exact fuseCut_congr hF (hF.presEquiv_refl _) (hF.presEquiv_trans _ _ _
+    (blk_act_ofEq hA hF _ _) (blk_fuse hC hF _ _))
+
+/-- **(2.5) in `NetP`, `B•` before `A•` in `h`.** -/
+theorem compP_parallel_out_ba (A B : Formula) {Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃ : List Formula}
+    (x : NetP (Δ₁ ++ A :: Δ₂)) (y : NetP (Λ₁ ++ B :: Λ₂))
+    (z : NetP (Ω₁ ++ B.dual :: (Ω₂ ++ A.dual :: Ω₃))) :
+    compP hC hF A (actP hA hF (ListIso.ofEq (Γ' := (Λ₁ ++ Λ₂ ++ Ω₁ ++ Ω₂) ++ A.dual :: Ω₃)
+        (by simp)) (compP hC hF B z y)) x =
+      actP hA hF (ListIso.parallelOutBA Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃)
+        (compP hC hF B (actP hA hF (ListIso.ofEq
+          (Γ' := (Δ₁ ++ Δ₂ ++ Ω₁) ++ B.dual :: (Ω₂ ++ Ω₃)) (by simp))
+          (compP hC hF A (actP hA hF (ListIso.ofEq
+            (Γ' := (Ω₁ ++ B.dual :: Ω₂) ++ A.dual :: Ω₃) (by simp)) z) x)) y) := by
+  induction x using NetP.ind with | h f => ?_
+  induction y using NetP.ind with | h g => ?_
+  induction z using NetP.ind with | h k => ?_
+  refine NetP.mk_eq_iff.2 (stars_of_blk hF ?_)
+  refine hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_
+  refine hF.presEquiv_trans _ _ _ (fuseCut_congr hF (hF.presEquiv_trans _ _ _
+    (blk_act_ofEq hA hF _ _) (blk_fuse hC hF _ _)) (hF.presEquiv_refl _)) ?_
+  refine hF.presEquiv_trans _ _ _ (parallel_out_ba_blocks hF (holdsLeaves_cells f)
+    (holdsLeaves_cells g) (holdsLeaves_cells k)) ?_
+  refine hF.presEquiv_symm _ _ (hF.presEquiv_trans _ _ _ (blk_act hA hF _ _) ?_)
+  refine bpe_map_move _ (hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_)
+  refine fuseCut_congr hF (hF.presEquiv_trans _ _ _ (blk_act_ofEq hA hF _ _)
+    (hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_)) (hF.presEquiv_refl _)
+  exact fuseCut_congr hF (blk_act_ofEq hA hF _ _) (hF.presEquiv_refl _)
+
+/-- **(2.5) in `NetP`, `A•` before `B•` in `h`.** -/
+theorem compP_parallel_out_ab (A B : Formula) {Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃ : List Formula}
+    (x : NetP (Δ₁ ++ A :: Δ₂)) (y : NetP (Λ₁ ++ B :: Λ₂))
+    (z : NetP (Ω₁ ++ A.dual :: (Ω₂ ++ B.dual :: Ω₃))) :
+    compP hC hF A (actP hA hF (ListIso.ofEq (Γ' := (Λ₁ ++ Λ₂ ++ Ω₁) ++ A.dual :: (Ω₂ ++ Ω₃))
+        (by simp)) (compP hC hF B (actP hA hF (ListIso.ofEq
+          (Γ' := (Ω₁ ++ A.dual :: Ω₂) ++ B.dual :: Ω₃) (by simp)) z) y)) x =
+      actP hA hF (ListIso.parallelOutAB Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃)
+        (compP hC hF B (actP hA hF (ListIso.ofEq
+          (Γ' := (Δ₁ ++ Δ₂ ++ Ω₁ ++ Ω₂) ++ B.dual :: Ω₃) (by simp))
+          (compP hC hF A z x)) y) := by
+  induction x using NetP.ind with | h f => ?_
+  induction y using NetP.ind with | h g => ?_
+  induction z using NetP.ind with | h k => ?_
+  refine NetP.mk_eq_iff.2 (stars_of_blk hF ?_)
+  refine hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_
+  refine hF.presEquiv_trans _ _ _ (fuseCut_congr hF (hF.presEquiv_trans _ _ _
+    (blk_act_ofEq hA hF _ _) (hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _)
+      (fuseCut_congr hF (blk_act_ofEq hA hF _ _) (hF.presEquiv_refl _))))
+    (hF.presEquiv_refl _)) ?_
+  refine hF.presEquiv_trans _ _ _ (parallel_out_ab_blocks hF (holdsLeaves_cells f)
+    (holdsLeaves_cells g) (holdsLeaves_cells k)) ?_
+  refine hF.presEquiv_symm _ _ (hF.presEquiv_trans _ _ _ (blk_act hA hF _ _) ?_)
+  refine bpe_map_move _ (hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_)
+  exact fuseCut_congr hF (hF.presEquiv_trans _ _ _ (blk_act_ofEq hA hF _ _)
+    (blk_fuse hC hF _ _)) (hF.presEquiv_refl _)
+
+/-- **(2.6) in `NetP`, `A` before `B` in `f`.** -/
+theorem compP_parallel_in_ab (A B : Formula) {Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂ : List Formula}
+    (x : NetP (Δ₁ ++ A :: (Δ₂ ++ B :: Δ₃))) (y : NetP (Ψ₁ ++ A.dual :: Ψ₂))
+    (z : NetP (Ω₁ ++ B.dual :: Ω₂)) :
+    compP hC hF B z (actP hA hF (ListIso.ofEq (Γ' := (Δ₁ ++ Δ₂) ++ B :: (Δ₃ ++ Ψ₁ ++ Ψ₂))
+        (by simp)) (compP hC hF A y x)) =
+      actP hA hF (ListIso.parallelInAB Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂)
+        (compP hC hF A y (actP hA hF (ListIso.ofEq (Γ' := Δ₁ ++ A :: (Δ₂ ++ Δ₃ ++ Ω₁ ++ Ω₂))
+          (by simp)) (compP hC hF B z (actP hA hF (ListIso.ofEq
+            (Γ' := (Δ₁ ++ A :: Δ₂) ++ B :: Δ₃) (by simp)) x)))) := by
+  induction x using NetP.ind with | h f => ?_
+  induction y using NetP.ind with | h g => ?_
+  induction z using NetP.ind with | h k => ?_
+  refine NetP.mk_eq_iff.2 (stars_of_blk hF ?_)
+  refine hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_
+  refine hF.presEquiv_trans _ _ _ (fuseCut_congr hF (hF.presEquiv_refl _)
+    (hF.presEquiv_trans _ _ _ (blk_act_ofEq hA hF _ _) (blk_fuse hC hF _ _))) ?_
+  refine hF.presEquiv_trans _ _ _ (parallel_in_ab_blocks hF (holdsLeaves_cells f)
+    (holdsLeaves_cells g) (holdsLeaves_cells k)) ?_
+  refine hF.presEquiv_symm _ _ (hF.presEquiv_trans _ _ _ (blk_act hA hF _ _) ?_)
+  refine bpe_map_move _ (hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_)
+  refine fuseCut_congr hF (hF.presEquiv_refl _) (hF.presEquiv_trans _ _ _
+    (blk_act_ofEq hA hF _ _) (hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_))
+  exact fuseCut_congr hF (hF.presEquiv_refl _) (blk_act_ofEq hA hF _ _)
+
+/-- **(2.6) in `NetP`, `B` before `A` in `f`.** -/
+theorem compP_parallel_in_ba (A B : Formula) {Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂ : List Formula}
+    (x : NetP (Δ₁ ++ B :: (Δ₂ ++ A :: Δ₃))) (y : NetP (Ψ₁ ++ A.dual :: Ψ₂))
+    (z : NetP (Ω₁ ++ B.dual :: Ω₂)) :
+    compP hC hF B z (actP hA hF (ListIso.ofEq (Γ' := Δ₁ ++ B :: (Δ₂ ++ Δ₃ ++ Ψ₁ ++ Ψ₂))
+        (by simp)) (compP hC hF A y (actP hA hF (ListIso.ofEq
+          (Γ' := (Δ₁ ++ B :: Δ₂) ++ A :: Δ₃) (by simp)) x))) =
+      actP hA hF (ListIso.parallelInBA Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂)
+        (compP hC hF A y (actP hA hF (ListIso.ofEq (Γ' := (Δ₁ ++ Δ₂) ++ A :: (Δ₃ ++ Ω₁ ++ Ω₂))
+          (by simp)) (compP hC hF B z x))) := by
+  induction x using NetP.ind with | h f => ?_
+  induction y using NetP.ind with | h g => ?_
+  induction z using NetP.ind with | h k => ?_
+  refine NetP.mk_eq_iff.2 (stars_of_blk hF ?_)
+  refine hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_
+  refine hF.presEquiv_trans _ _ _ (fuseCut_congr hF (hF.presEquiv_refl _)
+    (hF.presEquiv_trans _ _ _ (blk_act_ofEq hA hF _ _) (hF.presEquiv_trans _ _ _
+      (blk_fuse hC hF _ _) (fuseCut_congr hF (hF.presEquiv_refl _) (blk_act_ofEq hA hF _ _)))))
+    ?_
+  refine hF.presEquiv_trans _ _ _ (parallel_in_ba_blocks hF (holdsLeaves_cells f)
+    (holdsLeaves_cells g) (holdsLeaves_cells k)) ?_
+  refine hF.presEquiv_symm _ _ (hF.presEquiv_trans _ _ _ (blk_act hA hF _ _) ?_)
+  refine bpe_map_move _ (hF.presEquiv_trans _ _ _ (blk_fuse hC hF _ _) ?_)
+  exact fuseCut_congr hF (hF.presEquiv_refl _) (hF.presEquiv_trans _ _ _
+    (blk_act_ofEq hA hF _ _) (blk_fuse hC hF _ _))
+
 end NetPLaws
+
+/-! ## The static `∗`-polycategory with units, and its transfer to `DerivE` -/
+
+section Structure
+
+/-- **The G-nets up to presentation, with static composition, relocation and the static
+identities, satisfy Shulman's Definition 7.2 for `X = {0} × N` with units**, statically: every law
+from the laws of fusion (P1), with closure of fusion and of relocation as hypotheses. -/
+theorem netP_rightStarUnits (hW : CellNets.WitnessOrthogonal) (hC : FuseClosed) (hA : ActClosed)
+    (hF : FusionLaws) :
+    RightStarPolycategoryUnits Formula.dual NetP (actP hA hF) (compP hC hF) (identP hW) where
+  dual_dual := Formula.dual_dual
+  act_refl := actP_refl hA hF
+  act_trans := actP_trans hA hF
+  composites := fun A _ _ _ _ g f => compP_composites hC hA hF A g f
+  assoc_after := fun A B _ _ _ _ _ _ _ f g h => compP_assoc_after hC hA hF A B f g h
+  assoc_before := fun A B _ _ _ _ _ _ _ f g h => compP_assoc_before hC hA hF A B f g h
+  parallel_out_ba := fun A B _ _ _ _ _ _ _ f g h => compP_parallel_out_ba hC hA hF A B f g h
+  parallel_out_ab := fun A B _ _ _ _ _ _ _ f g h => compP_parallel_out_ab hC hA hF A B f g h
+  parallel_in_ab := fun A B _ _ _ _ _ _ _ f g h => compP_parallel_in_ab hC hA hF A B f g h
+  parallel_in_ba := fun A B _ _ _ _ _ _ _ f g h => compP_parallel_in_ba hC hA hF A B f g h
+  equivariance := fun A _ _ _ _ _ _ _ _ σ ρ hσ hρ f g =>
+    compP_equivariance hC hA hF A σ ρ hσ hρ f g
+  unit_left := fun A _ _ f => compP_unit_left hW hC hA hF A f
+  unit_right := fun A _ _ f => compP_unit_right hW hC hA hF A f
+
+/-- **The cut-free G-derivations up to `GDeriv.Equiv`, with composition by cut elimination
+(`compDS`), satisfy Definition 7.2 with units**, transferred from `NetP` along the static
+bijection (`derivIsoS`). Nothing executes. -/
+theorem derivArrowsS_rightStarUnits (hW : CellNets.WitnessOrthogonal) (hC : FuseClosed)
+    (hA : ActClosed) (hF : FusionLaws) (hSC : StepsCutFormNetStmt) :
+    RightStarPolycategoryUnits Formula.dual DerivE actD compDS identD where
+  toRightStarPolycategory :=
+    (netP_rightStarUnits hW hC hA hF).toRightStarPolycategory.of_surjective
+      (derivIsoS hW hC hA hF hSC).invFun (fun b => ⟨_, (derivIsoS hW hC hA hF hSC).left_inv b⟩)
+      (fun σ a => ((derivIsoS hW hC hA hF hSC).inv_act σ a).symm)
+      (fun A _ _ _ _ g f => ((derivIsoS hW hC hA hF hSC).inv_comp A g f).symm)
+  unit_left := fun A _ _ b => by
+    obtain ⟨a, rfl⟩ : ∃ a, (derivIsoS hW hC hA hF hSC).invFun a = b :=
+      ⟨_, (derivIsoS hW hC hA hF hSC).left_inv b⟩
+    have e := congrArg (derivIsoS hW hC hA hF hSC).invFun
+      ((netP_rightStarUnits hW hC hA hF).unit_left A a)
+    rwa [(derivIsoS hW hC hA hF hSC).inv_comp, (derivIsoS hW hC hA hF hSC).inv_act,
+      (derivIsoS hW hC hA hF hSC).inv_ident] at e
+  unit_right := fun A _ _ b => by
+    obtain ⟨a, rfl⟩ : ∃ a, (derivIsoS hW hC hA hF hSC).invFun a = b :=
+      ⟨_, (derivIsoS hW hC hA hF hSC).left_inv b⟩
+    have e := congrArg (derivIsoS hW hC hA hF hSC).invFun
+      ((netP_rightStarUnits hW hC hA hF).unit_right A a)
+    rwa [(derivIsoS hW hC hA hF hSC).inv_comp, (derivIsoS hW hC hA hF hSC).inv_act,
+      (derivIsoS hW hC hA hF hSC).inv_ident] at e
+
+end Structure
 
 end TranscendentalSyntax.MLL.ProbeMultiplicative
