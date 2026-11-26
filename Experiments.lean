@@ -120,6 +120,8 @@ import Experiments.LocalisedStellar.RecognitionAt
 import Experiments.LocalisedStellar.NormalisationKernel
 import Experiments.LocalisedStellar.KernelRepresentability
 import Experiments.LocalisedStellar.KernelStarPolycategory
+import Experiments.LocalisedStellar.GeneralisedAxioms
+import Experiments.LocalisedStellar.GeneralisedAxiomProvability
 import Experiments.LocalisedStellar.BlockFusion
 import Experiments.LocalisedStellar.GNets
 import Experiments.LocalisedStellar.GNetStarPolycategory

@@ -257,6 +257,7 @@ TranscendentalSyntax.ODerivations	S
 TranscendentalSyntax.CellDerivationExchange	P	root
 TranscendentalSyntax.CellNetSides	S
 TranscendentalSyntax.CellDerivationCommutation	P	root
+TranscendentalSyntax.CellProofIdentity	P	root
 Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C
@@ -531,6 +532,8 @@ Experiments.LocalisedStellar.RecognitionAt	X
 Experiments.LocalisedStellar.NormalisationKernel	X
 Experiments.LocalisedStellar.KernelRepresentability	X
 Experiments.LocalisedStellar.KernelStarPolycategory	X
+Experiments.LocalisedStellar.GeneralisedAxioms	X
+Experiments.LocalisedStellar.GeneralisedAxiomProvability	X
 Experiments.LocalisedStellar.BlockFusion	X
 Experiments.LocalisedStellar.GNets	X
 Experiments.LocalisedStellar.GNetStarPolycategory	X

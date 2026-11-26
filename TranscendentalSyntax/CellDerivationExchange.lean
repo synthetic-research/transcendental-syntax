@@ -13,7 +13,8 @@ placed cell keeps its cell's own conclusion order, so no exchange into an axiom 
 
 - **Exchanges under erasure** (`CDeriv.erase_exchAt`, `CDeriv.cellsAt_exchAt`,
   `CDeriv.erase_exchWord`). Erasing an exchange exchanges the naming, as `cellsAt` does.
-- **Soundness** (`CDeriv.XEquiv.erase_eq`). Each exchange move keeps the erasure at every naming.
+- **Soundness** (`CDeriv.XEquiv.erase_eq`). Each exchange move keeps the erasure at every naming of
+  the conclusion's length.
 - **Fact C in context** (`CDeriv.exchWord_congr`, and Lemma W, `CDeriv.exchWord_congr_of_action`).
   Coxeter-equivalent words of exchanges are exchange-equivalent.
 - **Words through the rules** (`CDeriv.par_exchWord`, `CDeriv.tensor_exchWord_left`,
@@ -196,8 +197,8 @@ theorem CDeriv.erase_exchWord {L : List Formula} (d : CDeriv S L) (V : Coxeter.W
 
 /-! ## Soundness: the exchange moves keep the erasure -/
 
-/-- **Each exchange move keeps the erasure**, at every naming of the right length: the moves are
-sound. -/
+/-- **Each exchange move keeps the erasure**, at every naming of the conclusion's length: the moves
+are sound. -/
 theorem CDeriv.XEquiv.erase_eq {L : List Formula} {d d' : CDeriv S L} (h : CDeriv.XEquiv d d') :
     ∀ ws : List Addr, ws.length = L.length → d.erase ws = d'.erase ws := by
   induction h with
