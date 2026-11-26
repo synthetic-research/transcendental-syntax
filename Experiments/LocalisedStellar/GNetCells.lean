@@ -53,7 +53,7 @@ and `LocalisedStellar.Recognition`, and the main library's `CellNets`, `CellNetP
 - the names: `rayLeaf` and `rayLeaf_siteRay` are `rayCellLeaf` and `rayCellLeaf_siteRay`, since
   `main`'s `LocalisedStellar.rayLeaf` is another notion; `rootAddrs_succ` is
   `rootAddrs_succ_eq_cons`, since `main`'s `CellNets.rootAddrs_succ`, the same statement, is in
-  `CellNetWitnesses`, which the model does not import; `VarSide`, `VarClasses` and `VarPayloads`
+  `CellNetWitnesses`, which this module does not import; `VarSide`, `VarClasses` and `VarPayloads`
   are `VariableSide`, `VariableClasses` and `VariablePayloads`;
 - four duplicates are dropped for `main`'s, with the same statements: `getElem_inj_of_nodup`,
   `litLeaves_nodup`, `flatMap_congr_mem` and `rayRef_starAt` are `CellNets.nodup_getElem_inj`,

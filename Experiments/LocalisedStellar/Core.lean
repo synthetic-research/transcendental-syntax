@@ -120,7 +120,8 @@ cell nets, `LocalisedStellar.SwitchingWitnesses` condition (e) against the switc
 placement, `LocalisedStellar.SwitchingComponents` switching partitions as layer 2's components,
 `LocalisedStellar.GSequentialisation` every correct G-net as the net of a cut-free G-derivation,
 `LocalisedStellar.GProofIdentity` A2's kernel for G, by the generic moves and G's decoration
-moves, and
+moves, `LocalisedStellar.GNetConditions` the conditions of a G-net up to presentation and
+condition (e), `LocalisedStellar.GStaticCorrectness` the static correctness of G-nets, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -256,7 +257,9 @@ switchings of a placement and layer 2's components, and the sequentialisation of
 which are in `LocalisedStellar.GCellDerivations`, `LocalisedStellar.GNetCells`,
 `LocalisedStellar.SwitchingWitnesses`, `LocalisedStellar.SwitchingComponents` and
 `LocalisedStellar.GSequentialisation`; A2's kernel for G, by the generic moves and G's decoration
-moves, which is in `LocalisedStellar.GProofIdentity`;
+moves, which is in `LocalisedStellar.GProofIdentity`; the conditions of a G-net up to presentation,
+condition (e), and the static correctness of G-nets, with Theorem W, which are in
+`LocalisedStellar.GNetConditions` and `LocalisedStellar.GStaticCorrectness`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
