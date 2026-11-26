@@ -6,9 +6,108 @@ import Probe.PolycategoryFusionExecution
 /-!
 # Probe (research only, #58 C3): composition three ways for G, and their correspondence (P6)
 
-Package P6 of the static-composition design (`lit/static-composition-design.md` §§6.3, 7). Every
-result is [Lean]. Milestones 1 to 3: the discharged forms, derivations with cuts (§6.3), and the
-two theorems (§7.1).
+Package P6 of the static-composition design (`lit/static-composition-design.md` §§6.3, 7), the
+last package of static composition for the calculus G. Every result is [Lean]. This header is the
+summary of static composition, packages P0–P6.
+
+**Static composition is the primary construction.** Composition of G-proofs is defined statically,
+twice: by cut elimination on derivations (S) and by fusion of blocks on G-nets (C). The executed
+composite (E) is their interpretation in the stellar model, and the agreement of the three is a
+theorem. Nothing static is defined through execution.
+
+**Three independent definitions.** None is defined from another.
+- **(S) Syntactic cut elimination** (P0, P2). Thirteen rules at the root of a positional cut
+  (`GDeriv.CutRed`), in any context (`GDeriv.Step`), and their sequences (`GDeriv.Steps`). The axiom
+  rule merges two generalised axioms (`cutMerge`, closed in G by `gAxiom_cutMerge_of_dual`). Weak
+  normalisation by a topmost-cut strategy (`GDeriv.exists_cutFree_steps`). On the classes of
+  cut-free derivations, `compDS` is the class of a cut-free reduct of the cut-form of
+  representatives.
+- **(C) Static fusion** (P1, P3, P4). A specification on blocks, addresses, wires and variable
+  classes (`IsFusion`): one block per component, the entries off the wire ends, the variables
+  merged exactly along the wires. No MGU: variable-to-variable equations are solved by their
+  quotient. `fuseBlocks` chooses a fusion and `fuseCut` fuses along a cut's wires, placed as
+  `compRep` places its operands. The static net of a derivation with cuts fuses at each cut
+  (`GDeriv.sblocks`). On G-nets: `GNet.fuse`, and `compP` on `NetP` (G-nets up to presentation),
+  with relocation `actP` and the identities `identP`.
+- **(E) Execution** (the existing stellar model). The wired cut after naming (`compRep`), its G-net
+  (`GNet.comp`), `compN` on `NetE` (G-nets up to `~E`), the interpretation of derivations
+  (`GDeriv.interp`, whose cut clause is Shulman's `homComp`), and `compD`, the class of a cut-free
+  reconstruction through the interpretation.
+
+**What each leg needs.**
+- S needs nothing: no `hMGU`, no correctness, no Theorem W.
+- C needs nothing for its definition and its laws: `fusionLaws : FusionLaws` (P1) has no
+  hypothesis. Its closure, the fusion of correct G-nets is a correct G-net, goes through route R-a
+  with Theorem W: sequentialisation, weak normalisation, S = C, then B1 and B4 (`fuseClosed`, here
+  `fuseClosedW hW`). The definitions `GNet.fuse` and `compP` take closure as an argument
+  (`FuseClosed`), so their constant closures contain no cut reduction.
+- E needs `hMGU`.
+
+**Where `hMGU` enters**: only where something executes, in `compRep`, `GNet.comp`,
+`GDeriv.interp`, `compN` and `compD`, and in the theorems that mention them: C = E (P5, and its
+discharged forms here), `GDeriv.exists_cutFree_interp`, `GDeriv.interp_eq_snet`, the preservation
+of the interpretation, `composition_execution`, and on the quotients `compP_eq_compN`,
+`actP_eq_actN`, `netPToE_derivToNetS`, `netIsoPE` and `compDS_eq_compD`.
+
+**The correspondences.**
+- **S = C** (P3, static). Each rule keeps the static net up to presentation
+  (`GDeriv.Step.sblocks'`), and the static net of a cut-free derivation is its net, literally
+  (`GDeriv.sblocks_eq_blocks`). So the net of a cut-free reduct of the cut-form presents the static
+  fusion of the operands' nets (`steps_cutForm_net'`), and two cut-free reducts of one derivation
+  are `GDeriv.Equiv` (`GDeriv.normalForm_equiv'`). No confluence is used.
+- **C = E** (P5, with `hMGU`). The static fusion of the blocks of two G-nets presents their wired
+  cut, at any apart placement (`FusionExecution.fuseBlocks_presents_wiredCut'`); at the roots
+  `fuseCut_plainSite_compRep'`, and for cut-free derivations `fuseCut_blocks_plainSite_compRep'`.
+- **S = E** follows from the two (`composition_execution`).
+
+**Derivations with cuts** (§6.3).
+- `GDeriv.exists_cutFree_interp`: every derivation has a cut-free derivation with the same
+  interpretation and a presentation-equivalent static net. By induction. The `⅋`, `⊗` and exchange
+  clauses of the interpretation and of the static net are compositional, so these cases need no
+  stellar lemma. At a cut, the cut-free derivations of the premises are cut and reduced (weak
+  normalisation); the reduct's net presents the static fusion (`Steps.sblocks`); and the
+  interpretation of the cut is the class of the executed composite (`homComp_cls`), which the static
+  fusion presents (C = E for cut-free derivations).
+- `GDeriv.interp_eq_snet`: the interpretation of a derivation with cuts is the class of its static
+  net, as `GDeriv.interp_eq_net` is for cut-free derivations; sign-testedness moves along `~ps` by
+  `(signTestedOver_closed hMGU).congr`.
+- `GDeriv.CutRed.interp`, `GDeriv.Step.interp` and `GDeriv.Steps.interp`: reduction keeps the
+  interpretation, from the preservation of the static net and `cls_eq`
+  (`GDeriv.interp_eq_of_sblocks`). No stellar law is proved per rule.
+
+**The two theorems** (§7.1).
+- `composition_static`, static. For cut-free operands, the cut-form has a cut-free reduct; any two
+  are `GDeriv.Equiv`; and the net of each presents the static fusion (S = C).
+- `composition_execution`, with `hMGU`. The static fusion is `~ps` the executed composite (C = E),
+  and `compD` of the classes is the class of every cut-free reduct of the cut-form (S = E).
+
+**On the quotients** (§7.2).
+- `NetP` is `NetE`, statically (`netPToE`, `netEToP`): on G-nets, presentation equivalence of the
+  stars is `~E` (`GNet.presentationEquivalent_iff_sameErased`), since `~E` is `~ps`
+  (`GNet.sameErased_iff`) and `~ps` forgets only the sites of plain rays
+  (`forgetSite_of_not_plain`), of which a G-net has none.
+- Through it, static composition is the executed one (`compP_eq_compN`, C = E), and so are the
+  action (`actP_eq_actN`), the identities (`identP_eq_identN`, static) and the bijection with the
+  derivations (`netPToE_derivToNetS`). So the identity on G-nets is an isomorphism of
+  `∗`-polycategories with units from `NetP` onto `NetE` (`netIsoPE`).
+- Composition by cut elimination is the composition by reconstruction (`compDS_eq_compD`, S = E).
+
+So composition on derivations and on G-nets is the static one, and the executed composition is a
+theorem about it.
+
+**Outside sources of C = E.** P5's proof uses no cut reduction, no static net with cuts and no
+static correctness of G-nets. Two sources in the area of correctness enter:
+- **GShape's decoding of cells**: `GNet.cells` is defined through `GNet.toGShape`, and the cells'
+  net is a G-net by `GNet.ofPresentationEquivalent`; these are structural definitions;
+- **the main library's MLL+MIX sequentialisation, through the interpretation**: the derivation form
+  uses the operands' G-nets `leftGNet` and `rightGNet`, which are correct by A2's interpretation
+  clause (`GDeriv.interp_eq_net`); it reaches `Sequentialisable` and `sequentialisable_of_acyclic`
+  through the definable tensor arrow.
+
+**Correctness in the static legs.** Only `GDeriv.normalForm_equiv` reaches a correctness notion:
+`CellNets.Correct`, through the G kernel (A2's static kernel
+`GDeriv.net_presentationEquivalent_iff`, whose proof goes through the desequentialisation of
+cells). No static definition takes a correctness hypothesis; closure (route R-a) takes Theorem W.
 
 **The discharged forms.** P3's and P5's theorems take the laws of fusion as an argument `hF`; P4's
 take `hF`, P3's two theorems (`hSC`, `hNF`) and the two closures (`hC`, `hA`). Here each is
@@ -17,7 +116,7 @@ discharged: `hF := fusionLaws`, `hSC := @steps_cutForm_net`, `hNF := @GDeriv.nor
 (but `hMGU` where something executes); a final `W` marks one whose only hypothesis is Theorem W.
 - P3: `axAx_sblocks'`, `GDeriv.CutRed.sblocks'`, `GDeriv.Step.sblocks'`, `GDeriv.Steps.sblocks'`,
   `GDeriv.normalForm_equiv'`, `steps_cutForm_net'`.
-- P5, with `hMGU` where something executes: `FusionExecution.fuseBlocks_atomic'`,
+- P5: `FusionExecution.fuseBlocks_atomic'`,
   `FusionExecution.fuseBlocks_presents_frozenContraction'`,
   `FusionExecution.fuseBlocks_presents_wiredCut'`, `FusionExecution.fuseBlocks_presents_comp'`,
   `fuseCut_blocks_presents_compRep'`, `fuseCut_blocks_plainSite_compRep'`, `fuseCut_presents_comp'`,
@@ -29,33 +128,37 @@ discharged: `hF := fusionLaws`, `hSC := @steps_cutForm_net`, `hNF := @GDeriv.nor
   `GNet.fuseW`, `GNet.actW`, `compPW`, `actPW`, `derivToNetS_compDSW`, `derivToNetS_actDW`,
   `derivIsoSW`, and the two structures `netP_rightStarUnitsW` (`NetP` with `compPW`) and
   `derivArrowsS_rightStarUnitsW` (`DerivE` with `compDS`).
-- **The definitions are wrappers.** The discharged closures are proofs through route R-a, so
-  `compPW`, `GNet.fuseW` and `derivIsoSW` have `GDeriv.Steps`, `GDeriv.CutRed` and sequentialisation
-  in their constant closures, and `actPW` and `GNet.actW` sequentialisation. The parametrised
-  definitions of P4 (`compP`, `actP`, `GNet.fuse`, `GNet.act`, `derivIsoS`) stay the primary ones.
+- **The definitions are wrappers.** The parametrised definitions of P4 (`compP`, `actP`,
+  `GNet.fuse`, `GNet.act`, `derivIsoS`) stay the primary ones, and the `W` forms are wrappers,
+  because discharging pulls route R-a's proof constants (cut reduction and sequentialisation) into
+  their constant closures. The numbers count names in each constant closure [computed]:
+  - `compP` has 2922 constants, none of cut reduction or sequentialisation; `compPW` has 8124,
+    with 17 names of `GDeriv.CutRed`, 12 of `GDeriv.Steps`, 20 of `GDeriv.Step`, 225 of `sblocks`,
+    7 of (de)sequentialisation, and `CellNets.Correct`. `GNet.fuse` (2208) and `GNet.fuseW` (8113)
+    differ by the same names.
+  - `actP` (2897) and `actPW` (6638), `GNet.act` (2182) and `GNet.actW` (6627): the `W` forms add
+    the 7 names of sequentialisation and `CellNets.Correct`, and no cut reduction.
+  - `derivIsoS` (7419) already has cut reduction through `compDS` (14 names of `GDeriv.CutRed`);
+    `derivIsoSW` (9016) adds `sblocks` (225 names) and the proofs of the laws of fusion.
+  - The 7 names containing `Execution` in each `W` form are private graph lemmas of the main
+    library's sequentialisation (in `ExecutionLinkPaths`, `PartialExecutionNormalisation` and
+    `PartialExecutionTreeComponents`); no MGU, wired cut or sign test is among them.
 
-**Derivations with cuts** (§6.3, with `hMGU`).
-- `GDeriv.exists_cutFree_interp`: every derivation has a cut-free derivation with the same
-  interpretation and a presentation-equivalent static net. By induction. The `⅋`, `⊗` and exchange
-  clauses of the interpretation and of the static net are compositional, so these cases need no
-  stellar lemma. At a cut, the cut-free derivations of the premises are cut and reduced (weak
-  normalisation); the reduct's net presents the static fusion (`Steps.sblocks`); and the
-  interpretation of the cut is the class of the executed composite (`homComp_cls`), which the static
-  fusion presents (C = E for cut-free derivations).
-- `GDeriv.interp_eq_snet`: the interpretation of a derivation with cuts is the class of its static
-  net, as `GDeriv.interp_eq_net` is for cut-free derivations.
-- `GDeriv.CutRed.interp`, `GDeriv.Step.interp` and `GDeriv.Steps.interp`: reduction keeps the
-  interpretation, from the preservation of the static net and `cls_eq`
-  (`GDeriv.interp_eq_of_sblocks`). No stellar law is proved per rule.
-
-**The two theorems** (§7.1).
-- `composition_static`, static. For cut-free operands, the cut-form has a cut-free reduct; any two
-  are `GDeriv.Equiv`; and the net of each presents the static fusion (S = C).
-- `composition_execution`, with `hMGU`. The static fusion is `~ps` the executed composite (C = E),
-  and `compD` of the classes is the class of every cut-free reduct of the cut-form (S = E).
+**Independence**, checked on the constant closures [computed].
+- `composition_static` (6750 constants) has no name of execution, of an MGU, of `compRep`, `compN`
+  or `compD`, of an interpretation or of the sign test. It has cut reduction, the static net and
+  fusion, and `CellNets.Correct` with 6 names of desequentialisation, through the G kernel.
+- `compP` has no cut reduction, and `compDS` (2467 constants) no fusion and no execution.
+- The identification of `NetP` with `NetE` (`netPToE`, 1855 constants) has no name of execution,
+  of an MGU, of the wired cut or of the sign test.
 
 **Hypotheses**: `hW : CellNets.WitnessOrthogonal`, Theorem W (proved in `main`, #419; the promotion
-discharges it), and `hMGU` where something executes.
+discharges it), and `hMGU` where something executes. Nothing else.
+
+Scope: G-nets and cut-free G-derivations at root placements; the calculus G with cut, unchanged.
+Equality kinds: presentation equivalence (of constellations, and `BlocksPresEquiv` of block lists),
+`~ps` and `~E` (`PlainSiteEquivalent`, `SameErased`), `GDeriv.Equiv`, and equality in the
+quotients (`DerivE`, `NetP`, `NetE`) and in Shulman's hom-sets.
 -/
 
 namespace TranscendentalSyntax.MLL.ProbeMultiplicative
@@ -542,5 +645,123 @@ theorem composition_execution (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ :
     (fuseCut_blocks_plainSite_compRep' hMGU d₂ h₂ d₁ h₁)
 
 end ThreeWay
+
+/-! ## On the quotients (§7.2) -/
+
+section Quotients
+
+/-- **The rays of a G-net are site rays, so none is plain.** -/
+theorem GNet.stars_not_plain {Θ : Placement} (N : GNet Θ) {k p : Nat} {x : Term signature}
+    (hx : N.stars.rayRef k p = some x) : ¬ PlainTerm x := by
+  obtain ⟨ℓ, t, -, -, rfl⟩ := N.side.side.isSiteRay hx
+  exact siteRay_not_plain
+
+/-- **Forgetting the sites of plain rays leaves a G-net unchanged** (`forgetSite_of_not_plain`). -/
+theorem GNet.mapRays_forgetSite {Θ : Placement} (N : GNet Θ) :
+    N.stars.mapRays FrozenCutRelocation.forgetSite = N.stars :=
+  TranscendentalSyntax.MLL.mapRays_eq_self fun r =>
+    FrozenCutRelocation.forgetSite_of_not_plain (N.stars_not_plain r.rayRef_eq)
+
+/-- **On G-nets, presentation equivalence of the stars is `~E`**, statically: `~E` is `~ps`
+(`GNet.sameErased_iff`), and `~ps` forgets only the sites of plain rays, of which a G-net has
+none. -/
+theorem GNet.presentationEquivalent_iff_sameErased {Θ : Placement} (N N' : GNet Θ) :
+    N.stars.PresentationEquivalent N'.stars ↔ SameErased N.stars N'.stars := by
+  rw [GNet.sameErased_iff]
+  show _ ↔ (N.stars.mapRays FrozenCutRelocation.forgetSite).PresentationEquivalent
+    (N'.stars.mapRays FrozenCutRelocation.forgetSite)
+  rw [N.mapRays_forgetSite, N'.mapRays_forgetSite]
+
+/-- **`NetP` is `NetE`**, statically: the identity on G-nets, between the two quotients. -/
+def netPToE {Γ : List Formula} : NetP Γ → NetE Γ :=
+  Quotient.lift (fun N => Quotient.mk (gnetSetoid Γ) N)
+    fun _ _ h => Quotient.sound ((GNet.presentationEquivalent_iff_sameErased _ _).1 h)
+
+/-- **Its inverse**, the identity on G-nets the other way. -/
+def netEToP {Γ : List Formula} : NetE Γ → NetP Γ :=
+  Quotient.lift (fun N => NetP.mk N)
+    fun _ _ h => Quotient.sound ((GNet.presentationEquivalent_iff_sameErased _ _).2 h)
+
+theorem netPToE_mk {Γ : List Formula} (N : GNet (rootPlacement Γ 0)) :
+    netPToE (NetP.mk N) = Quotient.mk (gnetSetoid Γ) N :=
+  rfl
+
+theorem netEToP_netPToE {Γ : List Formula} (x : NetP Γ) : netEToP (netPToE x) = x :=
+  NetP.ind (fun _ => rfl) x
+
+theorem netPToE_netEToP {Γ : List Formula} (y : NetE Γ) : netPToE (netEToP y) = y :=
+  Quotient.ind (motive := fun y => netPToE (netEToP y) = y) (fun _ => rfl) y
+
+/-- **The static identities are the executed ones**, statically: both are the canonical identity
+up to `~E` (`net_identDeriv`, `GNet.ident_sameErased`). -/
+theorem identP_eq_identN (hW : CellNets.WitnessOrthogonal) (A : Formula) :
+    netPToE (identP hW A) = identN A := by
+  apply Quotient.sound
+  show SameErased (identDeriv A).net (GNet.ident A).stars
+  rw [net_identDeriv]
+  exact (GNet.ident_sameErased A).symm
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **C = E on the quotients** (design §6.1, §7.2): through the identification, static composition
+is the executed composition. -/
+theorem compP_eq_compN (hW : CellNets.WitnessOrthogonal) (A : Formula)
+    {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula} (x₂ : NetP (Ψ₁ ++ A.dual :: Ψ₂)) (x₁ : NetP (Δ₁ ++ A :: Δ₂)) :
+    netPToE (compPW hW A x₂ x₁) = compN hMGU A (netPToE x₂) (netPToE x₁) := by
+  induction x₂ using NetP.ind with | h N₂ => ?_
+  induction x₁ using NetP.ind with | h N₁ => ?_
+  apply Quotient.sound
+  show SameErased (blockNet (GNet.fuseBlocks N₂ N₁)) (GNet.ofSignTested _ _).stars
+  exact (SameErased.of_equivalent (fuseCut_presents_compRep' hMGU N₂ N₁)).trans
+    (GNet.ofSignTested_sameErased _ _).symm
+
+/-- **The static action is the executed one**: relocating the blocks of the cells is naming the
+stars (`named_blockNet`), up to `~E`. -/
+theorem actP_eq_actN (hW : CellNets.WitnessOrthogonal) {Γ Γ' : List Formula} (σ : ListIso Γ Γ')
+    (x : NetP Γ) : netPToE (actPW hW σ x) = actN hMGU σ (netPToE x) := by
+  induction x using NetP.ind with | h N => ?_
+  apply Quotient.sound
+  show SameErased (blockNet (GNet.actBlocks σ N)) (GNet.ofSignTested _ _).stars
+  refine SameErased.trans ?_ (GNet.ofSignTested_sameErased _ _).symm
+  have hbs := FusionExecution.blocks_lt_of_gnet
+    (N := N.ofPresentationEquivalent (FusionExecution.cells_presents _ N)) rfl
+  unfold GNet.actBlocks
+  rw [← FusionExecution.named_blockNet σ.fst σ.nodup hbs]
+  exact sameErased_named (SameErased.of_equivalent (FusionExecution.cells_presents _ N)).symm
+
+/-- **The static bijection is the executed one**: the G-net of a derivation, statically and through
+the interpretation, has the net for stars (`GDeriv.gnet_eq_gnetStatic`). -/
+theorem netPToE_derivToNetS (hW : CellNets.WitnessOrthogonal) {Γ : List Formula} (x : DerivE Γ) :
+    netPToE (derivToNetS hW x) = derivToNet hMGU x := by
+  induction x using DerivE.ind with | h d hd => ?_
+  show Quotient.mk _ (d.gnetStatic_of hW hd) = Quotient.mk _ (d.gnet hMGU hd)
+  rw [GDeriv.gnet_eq_gnetStatic hMGU hW d hd]
+
+/-- **The static `∗`-polycategory is the executed one** (design §7.2): the identity on G-nets is
+an isomorphism of `NetP`, with static composition, relocation and identities, onto `NetE`, with the
+wired cut, naming and `GNet.ident`. -/
+noncomputable def netIsoPE (hW : CellNets.WitnessOrthogonal) :
+    StarIsoUnits Formula.dual NetP NetE (actPW hW) (actN hMGU) (compPW hW) (compN hMGU)
+      (identP hW) identN where
+  toFun := netPToE
+  invFun := netEToP
+  left_inv := netEToP_netPToE
+  right_inv := netPToE_netEToP
+  map_act := fun σ a => actP_eq_actN hMGU hW σ a
+  map_comp := fun A _ _ _ _ g f => compP_eq_compN hMGU hW A g f
+  map_ident := identP_eq_identN hW
+
+/-- **S = E on the quotients** (design §7.2): composition by cut elimination is the composition by
+reconstruction through the interpretation. `compDS_mk'` (static) and `composition_execution`
+(S = E) for one cut-free reduct of the cut-form. -/
+theorem compDS_eq_compD (A : Formula) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+    (x₂ : DerivE (Ψ₁ ++ A.dual :: Ψ₂)) (x₁ : DerivE (Δ₁ ++ A :: Δ₂)) :
+    compDS A x₂ x₁ = compD hMGU A x₂ x₁ := by
+  induction x₂ using DerivE.ind with | h d₂ h₂ => ?_
+  induction x₁ using DerivE.ind with | h d₁ h₁ => ?_
+  obtain ⟨d, hd, hs⟩ := GDeriv.exists_cutFree_steps (cutForm A d₂ d₁)
+  rw [compDS_mk' d₂ h₂ d₁ h₁ hd hs, (composition_execution hMGU d₂ h₂ d₁ h₁).2 d hd hs]
+
+end Quotients
 
 end TranscendentalSyntax.MLL.ProbeMultiplicative
