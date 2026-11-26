@@ -53,6 +53,7 @@ import Probe.PolycategoryStaticFusion
 import Probe.PolycategoryFusionExecution
 import Probe.PolycategoryStaticNetCuts
 import Probe.PolycategoryFusionClosure
+import Probe.PolycategoryCompositionThreeWay
 
 /-!
 # Probe (research only, #58 C3): axiom audit of the polycategory probes (track P)
@@ -95,7 +96,8 @@ run_cmd do
     `Probe.PolycategoryAtomicMerge, `Probe.PolycategoryStaticFusionDefs,
     `Probe.PolycategoryCutReductionDefs, `Probe.PolycategoryCutReduction,
     `Probe.PolycategoryStaticFusion, `Probe.PolycategoryFusionExecution,
-    `Probe.PolycategoryStaticNetCuts, `Probe.PolycategoryFusionClosure]
+    `Probe.PolycategoryStaticNetCuts, `Probe.PolycategoryFusionClosure,
+    `Probe.PolycategoryCompositionThreeWay]
   let names := env.header.moduleNames
   let mut modules : Nat := 0
   let mut count : Nat := 0
@@ -813,3 +815,32 @@ open TranscendentalSyntax.MLL.ProbeMultiplicative
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compP_parallel_in_ba
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.netP_rightStarUnits
 #print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivArrowsS_rightStarUnits
+-- Static composition (P6): the discharged forms, the interpretation of derivations with cuts,
+-- composition three ways, and the correspondence on the quotients
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.normalForm_equiv'
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.steps_cutForm_net'
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.Steps.sblocks'
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fuseCut_plainSite_compRep'
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fuseCut_blocks_plainSite_compRep'
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.FusionExecution.fuseBlocks_presents_wiredCut'
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.fuseClosedW
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.actClosedW
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compPW
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.actPW
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compDS_mk'
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivIsoSW
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.netP_rightStarUnitsW
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.derivArrowsS_rightStarUnitsW
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.exists_cutFree_interp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.interp_eq_snet
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.Step.interp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GDeriv.Steps.interp
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.composition_static
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.composition_execution
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.GNet.presentationEquivalent_iff_sameErased
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compP_eq_compN
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.actP_eq_actN
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.identP_eq_identN
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.netPToE_derivToNetS
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.netIsoPE
+#print axioms TranscendentalSyntax.MLL.ProbeMultiplicative.compDS_eq_compD
