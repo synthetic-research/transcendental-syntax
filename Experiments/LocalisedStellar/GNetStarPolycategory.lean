@@ -68,8 +68,9 @@ but for these:
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes,
 on the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as
 printed, and no equivalence with ES2022's semantics is claimed. MLL without units. Every equality
-here is of `~E`-classes. Not claimed: Shulman's Theorem 7.9, coherence, freeness, or a composition
-of G-nets defined without execution.
+here is of `~E`-classes. Not claimed: Shulman's Theorem 7.9, coherence or freeness. The
+composition of G-nets defined without execution, `netCompP` on `NetP`, is in
+`LocalisedStellar.GNetStaticComposition` (promotion package 8, PR 8E).
 -/
 
 namespace TranscendentalSyntax.MLL.LocalisedStellar

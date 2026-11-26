@@ -145,6 +145,7 @@ import Experiments.LocalisedStellar.GSequentialisation
 import Experiments.LocalisedStellar.GProofIdentity
 import Experiments.LocalisedStellar.GNetConditions
 import Experiments.LocalisedStellar.GStaticCorrectness
+import Experiments.LocalisedStellar.GNetStaticComposition
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
