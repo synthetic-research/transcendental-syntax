@@ -83,6 +83,7 @@ import Experiments.LocalisedStellar.ArrowLaws
 import Experiments.LocalisedStellar.ArrowOperad
 import Experiments.LocalisedStellar.ArrowTensor
 import Experiments.LocalisedStellar.StarPolycategoryLaws
+import Experiments.LocalisedStellar.CutNamings
 import Experiments.LocalisedStellar.ArrowStarPolycategory
 import Experiments.LocalisedStellar.ArrowNormalisation
 import Experiments.LocalisedStellar.NormalisationLaws
@@ -127,6 +128,7 @@ import Experiments.LocalisedStellar.BlockFusion
 import Experiments.LocalisedStellar.GNets
 import Experiments.LocalisedStellar.GNetStarPolycategory
 import Experiments.LocalisedStellar.GNetFusion
+import Experiments.LocalisedStellar.GDerivationBlocks
 import Experiments.LocalisedStellar.AxiomStars
 import Experiments.LocalisedStellar.DerivationNets
 import Experiments.LocalisedStellar.GCellDerivations

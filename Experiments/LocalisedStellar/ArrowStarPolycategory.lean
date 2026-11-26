@@ -1,4 +1,5 @@
 import Experiments.LocalisedStellar.StarPolycategoryLaws
+import Experiments.LocalisedStellar.CutNamings
 import Experiments.LocalisedStellar.ArrowOperad
 import Experiments.LocalisedStellar.AdmissibleCategory
 
@@ -26,7 +27,8 @@ main library.
   reading an arrow over an equal list (`ListIso.ofEq`) does not change its class (`homAct_ofEq`).
 - *The composition* (`homComp hMGU K A`, `repComp`): the two representatives named so that their
   other entries are at the roots of `Δ₁, Δ₂, Ψ₁, Ψ₂`, in Shulman's order, and their cut entries at
-  the next two roots; then the wired cut. It is total, on any lists of formulas: the entries are
+  the next two roots (`leftNames`, `rightNames`, `cutIdx`, in `LocalisedStellar.CutNamings`); then
+  the wired cut. It is total, on any lists of formulas: the entries are
   positions, not names, and the representatives are named afresh, so nothing is asked of them. It
   does not depend on these choices: at any other naming of the entries and of the cut entries the
   composite is the same up to `PlainSiteEquivalent` (`named_repComp`, from (EQ)).
@@ -149,6 +151,8 @@ branch `research/c3-v0-multiplicative` at `425e24c`, unchanged but for these.
 - Not ported: the definable arrows (`etaWires_roots_definable`, `definableArrows_rightStarUnits`),
   and two helpers that nothing uses (`placedApart_of_roots`, `map_idx_rootsAt`).
 - New here: the comparison with the category at the roots, in the last section.
+- Since promotion package 8's PR 8A′, the namings of a composite's entries (`cutIdx`, `leftNames`,
+  `rightNames`) are in `LocalisedStellar.CutNamings`, moved unchanged.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes, on
 the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as printed,
@@ -439,25 +443,6 @@ theorem moves_cut_front {ρ : SiteRelocation} :
 end Naming
 
 /-! ## The composition -/
-
-section Names
-
-/-- **The index of the first cut entry of a composite**, past the indices of its entries. -/
-def cutIdx (Δ₁ Δ₂ Ψ₁ Ψ₂ : List Formula) : Nat :=
-  Δ₁.length + Δ₂.length + Ψ₁.length + Ψ₂.length
-
-/-- **The naming of `f`'s entries in a composite**: `Δ₁` and `Δ₂` at the first roots, `A` at the
-first cut index. -/
-def leftNames (A : Formula) (Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula) : List (Formula × Nat) :=
-  Δ₁.zipIdx ++ (A, cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂) :: Δ₂.zipIdx Δ₁.length
-
-/-- **The naming of `g`'s entries**: `Ψ₁` and `Ψ₂` after `Δ₁, Δ₂`, and `A•` at the next cut
-index. -/
-def rightNames (A : Formula) (Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula) : List (Formula × Nat) :=
-  Ψ₁.zipIdx (Δ₁.length + Δ₂.length) ++ (A.dual, cutIdx Δ₁ Δ₂ Ψ₁ Ψ₂ + 1) ::
-    Ψ₂.zipIdx (Δ₁.length + Δ₂.length + Ψ₁.length)
-
-end Names
 
 /-- **Distinct indices**, for lists built from lists with their indices and single entries: the
 membership conditions are linear, and `omega` decides them. -/

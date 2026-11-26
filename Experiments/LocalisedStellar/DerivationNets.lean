@@ -1,3 +1,4 @@
+import Experiments.LocalisedStellar.GDerivationBlocks
 import Experiments.LocalisedStellar.AxiomStars
 import Experiments.LocalisedStellar.GNets
 import Experiments.LocalisedStellar.Recognition
@@ -6,7 +7,8 @@ import Experiments.LocalisedStellar.ErasedArrowClasses
 /-!
 # The localised stellar model: the net of a G-derivation, and the interpretation as its net
 
-**The net of a derivation** (`GDeriv.blocks`, `GDeriv.net`), by recursion on the derivation, with
+**The net of a derivation** (`GDeriv.blocks`, `GDeriv.net`, defined in
+`LocalisedStellar.GDerivationBlocks`), by recursion on the derivation, with
 no relocation, no execution and no choice: for a cut-free derivation, one block per axiom occurrence
 (`Block`; the cut branch is a placeholder, see `GDeriv.blocks`), each entry
 `(sign, address, variable)` with its leaf traced to the conclusion by explicit address maps,
@@ -22,9 +24,12 @@ no relocation, no execution and no choice: for a cut-free derivation, one block 
 
 The net's independence of execution is mathematical: its definitions (`GDeriv.blocks`,
 `GDeriv.net`), and `GDeriv.blocks_lt` and `GDeriv.net_noPlain` with their proofs, use no execution,
-no `hMGU` and no choice (their axioms are `propext` and `Quot.sound` at most). It is not an
-independence of imports: this module imports `LocalisedStellar.AxiomStars` and modules of the model
-whose results execute.
+no `hMGU` and no choice (their axioms are `propext` and `Quot.sound` at most). For the definitions
+and `GDeriv.blocks_lt` it is an independence of imports too: they are in
+`LocalisedStellar.GDerivationBlocks`, which imports only G's syntax and the model's base. This
+module imports `LocalisedStellar.AxiomStars` and modules of the model whose results execute; it
+keeps `GDeriv.net_noPlain`, whose proof uses `rayRef_of_some` from
+`LocalisedStellar.PlainRayErasure`.
 
 **Proposition I** (`GDeriv.axStars_equiv_net`; the proposition of that name in #58's notes on A2,
 issuecomment-7166784177): for cut-free `d`, `axStars d` is a presentation of `net d`. By induction:
@@ -58,7 +63,8 @@ relocations' moves; the interpretation clause from it and `GDeriv.interp_eq_axSt
 **Its contract here** (stated in full in `LocalisedStellar.Core`): that of
 `LocalisedStellar.GeneralisedAxioms`, `LocalisedStellar.AxiomStars`, `LocalisedStellar.GNets`,
 `LocalisedStellar.ArrowStarPolycategory`, `LocalisedStellar.PlacementRelocation`,
-`LocalisedStellar.ErasedArrowClasses` and `LocalisedStellar.Recognition`, through their theorems.
+`LocalisedStellar.ErasedArrowClasses` and `LocalisedStellar.Recognition`, through their theorems,
+and that of `LocalisedStellar.GDerivationBlocks`.
 
 **Changes from the research proofs.** The statements and proofs of the probe
 `Probe/PolycategoryNetInterp.lean`, of branch `research/c3-v0-multiplicative` at d10a4f5, unchanged
@@ -73,7 +79,11 @@ but for these:
   `erasePlain_eq_self_of_not_plain`, whose hypothesis has explicit binders, so the proof of
   `GDeriv.gnet_stars` passes `fun _ _ _ hx => d.net_noPlain hx`;
 - `GDeriv.gnet`'s docstring no longer cites a research file, and two docstrings and a section
-  heading no longer name research labels; one line is rewrapped.
+  heading no longer name research labels; one line is rewrapped;
+- since promotion package 8's PR 8A′, the static net is in `LocalisedStellar.GDerivationBlocks`,
+  moved unchanged (names, statements, docstrings and proofs): `Block`, `parAddr`, `tensorAddrL`,
+  `tensorAddrR`, `permAddr`, `Block.move`, `GDeriv.blocks`, `netBlockStar`, `GDeriv.net`,
+  `GDeriv.blocks_lt` and `presEquivOfEq`.
 
 **Scope.** The localised, restricted reconstruction of `LocalisedStellar.Core`: counting classes,
 on the library's ray-injective execution, #292's linear base and stable sites. Not ES2022 as
@@ -85,111 +95,6 @@ static G-net (7G), and any composition of derivations or nets.
 namespace TranscendentalSyntax.MLL.LocalisedStellar
 
 open SourceStellar
-
-/-! ## Blocks and their address maps -/
-
-section Blocks
-
-/-- **A block**: for each entry, its sign, its traced leaf and its variable. -/
-abbrev Block : Type := List (Bool × SequentVertex × Nat)
-
-def parAddr : SequentVertex → SequentVertex
-  | (0, π) => (0, .left :: π)
-  | (1, π) => (0, .right :: π)
-  | (k + 2, π) => (k + 1, π)
-
-def tensorAddrL : SequentVertex → SequentVertex
-  | (0, π) => (0, .left :: π)
-  | (k + 1, π) => (k + 1, π)
-
-def tensorAddrR (n : Nat) : SequentVertex → SequentVertex
-  | (0, π) => (0, .right :: π)
-  | (k + 1, π) => (n + 1 + k, π)
-
-/-- **`exch`**: each root moved to its index in the exchanged list, read off the permutation's
-positions (`exchIso`, the swap of the roots `|Γ₀|` and `|Γ₀| + 1`). -/
-def permAddr (Q : List (Formula × Nat)) (v : SequentVertex) : SequentVertex :=
-  ((Q[v.1]?.map Prod.snd).getD v.1, v.2)
-
-/-- **A block, its addresses moved.** -/
-def Block.move (f : SequentVertex → SequentVertex) (b : Block) : Block :=
-  b.map fun c => (c.1, f c.2.1, c.2.2)
-
-/-- **The blocks of a derivation**, by recursion on it: one block per axiom, whose addresses each
-rule moves by its address map. This describes cut-free derivations only: the definition is total,
-but its cut branch returns only the left premise's blocks. That branch is a placeholder, never to be
-read as the static interpretation of a derivation with cuts; the static treatment of cuts is
-package 8's. The statements here are about cut-free derivations. -/
-def GDeriv.blocks : {Γ : List Formula} → GDeriv Γ → List Block
-  | _, .ax e _ => [List.ofFn fun p : Fin e.length => ((e.get p).1, ((p.val, []) : SequentVertex),
-      (e.get p).2.2)]
-  | _, .par d => d.blocks.map (Block.move parAddr)
-  | _, .tensor (Γ := Γ) d d' =>
-      d.blocks.map (Block.move tensorAddrL) ++ d'.blocks.map (Block.move (tensorAddrR Γ.length))
-  | _, .exch Γ (A := A) (B := B) (Δ := Δ) d =>
-      d.blocks.map (Block.move (permAddr (exchIso Γ A B Δ).pos))
-  | _, .cut d _ => d.blocks
-
-/-- **The star of a block**: the site ray of each entry at its address. -/
-def netBlockStar (b : Block) : RawStar signature :=
-  listStar (b.map fun c => siteRay c.1 (.address c.2.1) (.var c.2.2))
-
-/-- **⟦net d⟧**: one star per block. -/
-def GDeriv.net {Γ : List Formula} (d : GDeriv Γ) : RawConstellation signature :=
-  RawConstellation.ofList (d.blocks.map netBlockStar)
-
-/-- **The addresses of a cut-free derivation's blocks are below the roots of its conclusion.** -/
-theorem GDeriv.blocks_lt : ∀ {Γ : List Formula} (d : GDeriv Γ), d.CutFree →
-    ∀ b ∈ d.blocks, ∀ c ∈ b, c.2.1.1 < Γ.length
-  | _, .ax e _, _, b, hb, c, hc => by
-      simp only [GDeriv.blocks, List.mem_singleton] at hb
-      subst hb
-      obtain ⟨p, rfl⟩ := List.mem_ofFn.mp hc
-      simp [GAxiom.sequent]
-  | _, .par d, hd, b, hb, c, hc => by
-      obtain ⟨b₀, hb₀, rfl⟩ := List.mem_map.mp hb
-      obtain ⟨c₀, hc₀, rfl⟩ := List.mem_map.mp hc
-      have := GDeriv.blocks_lt d hd b₀ hb₀ c₀ hc₀
-      obtain ⟨s, ⟨k, π⟩, z⟩ := c₀
-      simp only [List.length_cons] at this ⊢
-      match k, this with
-      | 0, _ => simp [parAddr]
-      | 1, _ => simp [parAddr]
-      | k + 2, h => simp only [parAddr]; omega
-  | _, .tensor (Γ := Γ) (Δ := Δ) d d', hd, b, hb, c, hc => by
-      rcases List.mem_append.mp hb with hb | hb
-      · obtain ⟨b₀, hb₀, rfl⟩ := List.mem_map.mp hb
-        obtain ⟨c₀, hc₀, rfl⟩ := List.mem_map.mp hc
-        have := GDeriv.blocks_lt d hd.1 b₀ hb₀ c₀ hc₀
-        obtain ⟨s, ⟨k, π⟩, z⟩ := c₀
-        simp only [List.length_cons, List.length_append] at this ⊢
-        match k, this with
-        | 0, _ => simp [tensorAddrL]
-        | k + 1, h => simp only [tensorAddrL]; omega
-      · obtain ⟨b₀, hb₀, rfl⟩ := List.mem_map.mp hb
-        obtain ⟨c₀, hc₀, rfl⟩ := List.mem_map.mp hc
-        have := GDeriv.blocks_lt d' hd.2 b₀ hb₀ c₀ hc₀
-        obtain ⟨s, ⟨k, π⟩, z⟩ := c₀
-        simp only [List.length_cons, List.length_append] at this ⊢
-        match k, this with
-        | 0, _ => simp [tensorAddrR]
-        | k + 1, h => simp only [tensorAddrR]; omega
-  | _, .exch Γ (A := A) (B := B) (Δ := Δ) d, hd, b, hb, c, hc => by
-      obtain ⟨b₀, hb₀, rfl⟩ := List.mem_map.mp hb
-      obtain ⟨c₀, hc₀, rfl⟩ := List.mem_map.mp hc
-      have hlt := GDeriv.blocks_lt d hd b₀ hb₀ c₀ hc₀
-      have hQ : ((exchIso Γ A B Δ).pos).length = (Γ ++ A :: B :: Δ).length := by
-        rw [← List.length_map (f := Prod.fst), (exchIso Γ A B Δ).fst]
-      have hk : c₀.2.1.1 < ((exchIso Γ A B Δ).pos).length := hQ ▸ hlt
-      show (permAddr (exchIso Γ A B Δ).pos c₀.2.1).1 < _
-      simp only [permAddr, List.getElem?_eq_getElem hk, Option.map_some, Option.getD_some]
-      have hm := (exchIso Γ A B Δ).perm.subset (List.getElem_mem hk)
-      have := (List.mem_zipIdx hm).2.1
-      simp only [List.length_append, List.length_cons, List.get_eq_getElem] at this ⊢
-      omega
-  | _, .cut _ _, hd, _, _, _, _ => hd.elim
-
-end Blocks
 
 /-! ## Relocating blocks -/
 
@@ -238,9 +143,6 @@ end Relocate
 /-! ## The moves of the rules -/
 
 section MovesPlacement
-
-def presEquivOfEq {Φ Ψ : RawConstellation signature} (h : Φ = Ψ) : Φ.PresentationEquiv Ψ :=
-  h ▸ RawConstellation.PresentationEquiv.refl Φ
 
 theorem par_movesPlacement (A B : Formula) (Γ : List Formula) :
     MovesPlacement (moveRel (rootPlacement (A :: B :: Γ) 0) (parPlacement A B Γ))

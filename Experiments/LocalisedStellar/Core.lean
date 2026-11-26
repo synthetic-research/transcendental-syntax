@@ -77,7 +77,8 @@ unions, `LocalisedStellar.CyclicOperadLaws` the records of the laws of a coloure
 `LocalisedStellar.ArrowOperad` the arrows as a coloured cyclic operad,
 `LocalisedStellar.ArrowTensor` the tensor and the cotensor of arrows,
 `LocalisedStellar.StarPolycategoryLaws` the records of Shulman's Definition 7.2 for right-sided
-sequents, `LocalisedStellar.ArrowStarPolycategory` the arrows as Shulman's `∗`-polycategory,
+sequents, `LocalisedStellar.CutNamings` the namings of a composite's entries,
+`LocalisedStellar.ArrowStarPolycategory` the arrows as Shulman's `∗`-polycategory,
 `LocalisedStellar.ArrowNormalisation` the normalisation of arrows,
 `LocalisedStellar.StructuralNormalisation` its structural form at an entry, without execution,
 `LocalisedStellar.NormalisationLaws` its laws on the connectives and its kernel,
@@ -113,9 +114,10 @@ biorthogonal, `LocalisedStellar.AdmissibilityTests` the admissible arrows that n
 `LocalisedStellar.GNets` correct G-nets and the representation theorem,
 `LocalisedStellar.GNetStarPolycategory` the G-nets up to `~E` as a `∗`-polycategory,
 `LocalisedStellar.BlockFusion` the fused blocks of the wired cut, `LocalisedStellar.GNetFusion`
-those of the composite of two G-nets, `LocalisedStellar.AxiomStars` the stars of a
-G-derivation's axioms and the interpretation, `LocalisedStellar.DerivationNets` the net of a
-G-derivation and the interpretation as its net, `LocalisedStellar.GCellDerivations` G's cells and
+those of the composite of two G-nets, `LocalisedStellar.GDerivationBlocks` the net of a
+G-derivation, `LocalisedStellar.AxiomStars` the stars of a G-derivation's axioms and the
+interpretation, `LocalisedStellar.DerivationNets` the stars presenting the net and the
+interpretation as the net, `LocalisedStellar.GCellDerivations` G's cells and
 G-derivations as cell derivations, `LocalisedStellar.GNetCells` G-shaped constellations and their
 cell nets, `LocalisedStellar.SwitchingWitnesses` condition (e) against the switchings of a
 placement, `LocalisedStellar.SwitchingComponents` switching partitions as layer 2's components,
@@ -218,7 +220,8 @@ cotensor, which are in `LocalisedStellar.ArrowLaws`, `LocalisedStellar.ArrowOper
 `LocalisedStellar.ArrowTensor`, with their records of laws in `LocalisedStellar.CyclicOperadLaws`;
 the arrows as Shulman's `∗`-polycategory, for right-sided sequents, which are in
 `LocalisedStellar.ArrowStarPolycategory`, with their records in
-`LocalisedStellar.StarPolycategoryLaws`; the normalisation of arrows, its structural form and the
+`LocalisedStellar.StarPolycategoryLaws` and the namings of a composite's entries in
+`LocalisedStellar.CutNamings`; the normalisation of arrows, its structural form and the
 retraction of morphisms, which are in `LocalisedStellar.ArrowNormalisation`,
 `LocalisedStellar.StructuralNormalisation`, `LocalisedStellar.NormalisationLaws` and
 `LocalisedStellar.MorphismRetraction`, with the records of a retraction and of a map of arrows in
@@ -253,9 +256,10 @@ correct G-nets, the representation theorem, the G-nets up to `~E` as a `∗`-pol
 fused blocks of the wired cut and of the composite of two G-nets, which are in
 `LocalisedStellar.GNets`, `LocalisedStellar.GNetStarPolycategory`, `LocalisedStellar.BlockFusion`
 and `LocalisedStellar.GNetFusion`; the stars of a G-derivation's axioms, the net of a
-G-derivation, and the interpretation as both, which are in `LocalisedStellar.AxiomStars` and
-`LocalisedStellar.DerivationNets`; G's cells, G-shaped constellations and their cell nets, the
-switchings of a placement and layer 2's components, and the sequentialisation of correct G-nets,
+G-derivation, and the interpretation as both, which are in `LocalisedStellar.GDerivationBlocks`,
+`LocalisedStellar.AxiomStars` and `LocalisedStellar.DerivationNets`; G's cells, G-shaped
+constellations and their cell nets, the switchings of a placement and layer 2's components, and
+the sequentialisation of correct G-nets,
 which are in `LocalisedStellar.GCellDerivations`, `LocalisedStellar.GNetCells`,
 `LocalisedStellar.SwitchingWitnesses`, `LocalisedStellar.SwitchingComponents` and
 `LocalisedStellar.GSequentialisation`; A2's kernel for G, by the generic moves and G's decoration
