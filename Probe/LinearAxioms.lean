@@ -73,5 +73,10 @@ namespace TranscendentalSyntax.MLL.ProbeLinear
 #print axioms pairPart_presentationEquivalent
 #print axioms presentationEquivalent_of_partitions
 #print axioms erasedEquivalent_iff_partitions
+#print axioms tree_tqPart
+#print axioms LeafPart.orthogonal_colourTree
+#print axioms LeafPart.frame_colourTree_not_finiteClasses
+#print axioms LeafPart.not_orthogonal_colourTree
+#print axioms exists_test_of_starPartition
 
 end TranscendentalSyntax.MLL.ProbeLinear
