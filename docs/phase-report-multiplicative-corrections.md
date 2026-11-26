@@ -1,6 +1,6 @@
 # The multiplicative phase report: corrections and strengthenings
 
-*26 November 2026. Part of #58 (C3). These are corrections to [the multiplicative phase report](phase-report-multiplicative.md), found during the next phase's first milestone. The report itself is unchanged; this note cites it section by section. Labels are as in the report (§1.8).*
+*26 November 2026. Part of #58 (C3). These are corrections to [the multiplicative phase report](phase-report-multiplicative.md), found during the next phase's first milestone. The report itself is unchanged; this note cites it section by section. Labels are as in the report (§1.8). The milestone's results are recorded in issuecomment-7197397598 on #58, and the written arguments behind the strengthenings in issuecomment-7197822935.*
 
 ## 1. Corrections
 
@@ -12,15 +12,24 @@
 2. **P_basis must name its class of bases** (§11.7, §12.2, §12.4).
    - **The derived profile.** The profile {q = 0, δ even} is derived for RST's conflict sector: members of ⟦Γ⟧_1 that lie in ⟦Γ⟧_{B_c} for every orientation c (`docs/rst-theorem-z.md` §7) [derived].
    - **What its necessity uses.** Its necessity direction uses basis 1, which is not exact. For "every exact basis" alone, no grade theorem exists.
-   - **Two vacuous theorems.** As printed, under the literal reading, RST's Thm 85 (its first bullet) and Thm 88 (p. 14) are vacuous [hand]. The empty basis, which sends every atom to ∅, meets Def 57 and makes ⟦Γ⟧ empty for every non-empty Γ. The intended content uses the bases 1 and B⟨⅋⟩ (Rem 86–87).
+   - **The plan's P_basis rule stays open.** §12.4's trigger names an exact-basis observation.
+     - The prediction for exact bases alone, grades exactly {q = 0, δ even}, remains Open: no grade theorem exists for that class.
+     - The conflict sector (basis 1 with every orientation basis) is a separate benchmark, with a derived profile.
+     - Replacing the rule's class by the conflict sector would need a named, revised switch rule. This note makes no such change.
+   - **A degenerate case of RST's definitions** [hand].
+     - The empty atomic assignment meets the two literal conditions of Def 57, since ∅ is biorthogonally closed in the universe of nets of all arities.
+     - But Def 49 uses the arity #A (Rem 45), which is not determined for ∅, and ∅^⊥ contains nets of different arities. So interpreting compound formulas needs a convention for degenerate types.
+     - Under the convention that assigns arities by formula, the empty basis makes ⟦Γ⟧ empty for every non-empty Γ: ∅ ≻ ∅ = ∅, because its test domain is non-empty; ∅ ∥ ∅ = ∅; and the connectives' generators are empty. Then the premises "for all bases" of Thm 85's first bullet and of Thm 88 (p. 14) hold for no net, and those statements are vacuous.
+     - Without such a convention, the printed definition is under-specified there.
+     - RST's completeness arguments use the named non-degenerate bases 1 and B⟨⅋⟩ (Rem 86–87).
 3. **The existential clause in §11.7's hypothesis does not single out fused daimons.**
    - RST's orthogonality asks for some reduction to ✠₀ (Def 42 and its footnote 8, p. 10).
    - That clause is needed already for the binary daimon ✠₂ against B⟨⅋⟩'s tests: ✠₂ :: (✠⅋ ∥ ✠⊗′) has a successful reduction and reductions that get stuck [computed: an exhaustive enumeration of RST's rules (Fig. 3–4), on single instances].
    - §11.7's explanation, that the existential choice lets ✠₄ treat its pairs one after the other, stays a [hypothesis]. But the existential clause alone does not distinguish fused daimons.
 4. **What blocks TS I's mechanism in the model is H3 together with the location discipline, not H4** (§7.2, §11.6).
    - **H4 admits sub-addressed payloads.** Its ray form `LocatedRay` (`LocalisedStellar.Core`) allows any plain payload at a site, so payloads such as `l·x` are within its letter. Sub-addressing payloads is ES2022's own convention for addresses (Def 4.9, p. 34) [reading].
-   - **The location discipline excludes them.** Only the atom leaves of a formula are sites (`formulaSites`, `LocatedOneClassSoundness`); this is P3 and H2.
-   - **H3 excludes star reuse,** since a ray has at most one partner.
+   - **The location discipline excludes the interaction at sub-sites, not the payloads.** Only the atom leaves of a formula are sites (`formulaSites`, `LocatedOneClassSoundness`); this is P3 and H2. So the internal positions of a compound formula are not sites, and the interaction at sub-sites that TS I's mechanism needs is excluded. Sub-addressed payloads themselves are not.
+   - **H3 excludes star reuse.** In the model, each ray is a fixed port with at most one partner, and stars are not reused. This differs from one partner per port occurrence in a model whose stars are reused and whose diagrams are unfolded into copies, as in TS I and in the reuse regime studied in the first milestone.
    - **The source of star reuse in TS I** is §2.3, p. 8: "Since diagrams may reuse stars" [reading].
 5. **The plan's pole "connected unicyclic" is not IG's single-cycle condition** (§12.2's Pole row). The report does not claim it is, but the plan had left the question open.
    - **The genus formula.** For permutation projects, z(στ) = c + β₁ − 2g [hand; computed]. This is the hypermap genus formula of A. Jacques (C. R. Acad. Sci. Paris 267, 1968), as cited by Cori and Hetyei (arXiv 1306.4628v2, p. 2). So z(στ) = 1 means c = 1 and β₁ = 2g. §9.2's IG row agrees.
@@ -59,11 +68,15 @@ These are results of the next phase's first milestone, recorded on #58, and are 
    - **Statement.** Fix a nonempty apart placement Θ, and let L = `placedSites Θ`. Two sign-tested members of Θ are `~E`-equivalent iff every T in `𝒰ᵒ_L` is orthogonal to both or to neither.
    - **Evidence.** [hand; computed: every pair of distinct G-nets on sequents of at most 5 leaves, 370,284 pairs, was separated.]
    - **Scope.** Beyond this sector, completeness stays open.
+   - **Proof record:** issuecomment-7197822935 (M2.9).
 2. **O5: switchings and witness partitions give the same verdicts for acyclic poles.**
    - **Statement.** For every partition P of the leaves, G(P, Q) is acyclic for every switching partition Q iff it is acyclic for every witness partition Q.
    - **Evidence.** [hand, a direct combinatorial proof; computed up to 7 leaves.]
-   - **What it adds.** This gives the switching/witness half of O5 a proof independent of sequentialisation and Theorem W, and extends it from trees to forests. For cyclic poles the two families differ.
+   - **What it adds.** This gives the switching/witness half of O5 a proof independent of sequentialisation and Theorem W, and extends it from trees to forests.
+   - **The cyclic poles.** For the three cyclic poles studied (connected unicyclic, total cycle rank one, cycle rank at most one), the two families differ. Nothing is claimed for other cyclic observations.
+   - **Proof record:** issuecomment-7197822935 (T3).
 3. **§11.6: the model realises neither mechanism.** This is now stated as impossibility theorems, each relative to a stated class.
    - **P_inst** is refuted for the class: members unchanged, unions in the linear base, tests position by position.
    - **P_basis** is refuted for the class: the linear base kept, members unchanged, any family of one-site bases under which the binary identity survives, and one-class-tree unions.
    - **Scope.** Both are open beyond these classes. The proofs constrain membership, bases and the pole as well as H3, so they do not extend to every system with the one-partner rule.
+   - **Proof records:** issuecomment-7197822935 (C1, C2).
