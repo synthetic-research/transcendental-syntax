@@ -1,4 +1,4 @@
-import Probe.LinearPairings
+import Probe.LinearCalculus
 
 /-!
 # Research probe (#58, C3): the axioms of the linear sector's headlines
@@ -54,5 +54,18 @@ namespace TranscendentalSyntax.MLL.ProbeLinear
 #print axioms pairPart_splitStars
 #print axioms splitStars_not_placed
 #print axioms review19_example
+
+-- Item 6: the calculus G_lin, the static correspondence restricted to it, and its provability.
+#print axioms linEntries_congr
+#print axioms linClasses_blockNet_iff
+#print axioms blocks_lin_iff_glin
+#print axioms linNet_gnetStatic
+#print axioms exists_glin_net
+#print axioms gLinAxiom_fuse
+#print axioms GLinProvCF.mix
+#print axioms gLinProvCF_of_derivation
+#print axioms dProv_of_linear
+#print axioms dProv_of_glin
+#print axioms gLinProvCF_iff
 
 end TranscendentalSyntax.MLL.ProbeLinear
