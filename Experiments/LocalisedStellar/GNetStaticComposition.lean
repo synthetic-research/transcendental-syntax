@@ -624,7 +624,7 @@ theorem netActP_mk (hA : ActClosed) {Γ Γ' : List Formula}
   rfl
 
 /-- **The identities, statically**: the class of the static G-net of the identity derivation
-(`GDeriv.gnetStatic_of`), whose stars are its net, the canonical identity (`net_identDeriv`). -/
+(`GDeriv.gnetStatic`), whose stars are its net, the canonical identity (`net_identDeriv`). -/
 def netIdentP (A : Formula) : NetP [A, A.dual] :=
   NetP.mk (GDeriv.gnetStatic (identDeriv A) (identDeriv_cutFree A))
 
