@@ -7,7 +7,8 @@ import Probe.PolycategoryFusionExecution
 # Probe (research only, #58 C3): composition three ways for G, and their correspondence (P6)
 
 Package P6 of the static-composition design (`lit/static-composition-design.md` §§6.3, 7). Every
-result is [Lean]. Milestones 1 and 2: the discharged forms, and derivations with cuts (§6.3).
+result is [Lean]. Milestones 1 to 3: the discharged forms, derivations with cuts (§6.3), and the
+two theorems (§7.1).
 
 **The discharged forms.** P3's and P5's theorems take the laws of fusion as an argument `hF`; P4's
 take `hF`, P3's two theorems (`hSC`, `hNF`) and the two closures (`hC`, `hA`). Here each is
@@ -46,6 +47,12 @@ discharged: `hF := fusionLaws`, `hSC := @steps_cutForm_net`, `hNF := @GDeriv.nor
 - `GDeriv.CutRed.interp`, `GDeriv.Step.interp` and `GDeriv.Steps.interp`: reduction keeps the
   interpretation, from the preservation of the static net and `cls_eq`
   (`GDeriv.interp_eq_of_sblocks`). No stellar law is proved per rule.
+
+**The two theorems** (§7.1).
+- `composition_static`, static. For cut-free operands, the cut-form has a cut-free reduct; any two
+  are `GDeriv.Equiv`; and the net of each presents the static fusion (S = C).
+- `composition_execution`, with `hMGU`. The static fusion is `~ps` the executed composite (C = E),
+  and `compD` of the classes is the class of every cut-free reduct of the cut-form (S = E).
 
 **Hypotheses**: `hW : CellNets.WitnessOrthogonal`, Theorem W (proved in `main`, #419; the promotion
 discharges it), and `hMGU` where something executes.
@@ -489,5 +496,51 @@ theorem GDeriv.Steps.interp {L : List Formula} {D D' : GDeriv L} (h : GDeriv.Ste
   GDeriv.interp_eq_of_sblocks hMGU h.sblocks'
 
 end Interpretation
+
+/-! ## Composition three ways (§7.1) -/
+
+section ThreeWay
+
+variable {A : Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List Formula}
+
+/-- **Composition three ways, the static part** (design §7.1). For cut-free `d₂` and `d₁`: the
+cut-form has a cut-free reduct (S exists); any two cut-free reducts are `GDeriv.Equiv`; and the net
+of each presents the static fusion of the operands' nets (S = C). Nothing executes. -/
+theorem composition_static (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) :
+    (∃ d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂), d.CutFree ∧ GDeriv.Steps (cutForm A d₂ d₁) d) ∧
+      (∀ (d d' : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)) (hd : d.CutFree) (hd' : d'.CutFree),
+        GDeriv.Steps (cutForm A d₂ d₁) d → GDeriv.Steps (cutForm A d₂ d₁) d' →
+          GDeriv.Equiv d d' hd hd') ∧
+      ∀ d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂), d.CutFree → GDeriv.Steps (cutForm A d₂ d₁) d →
+        d.net.PresentationEquivalent (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks)) :=
+  ⟨GDeriv.exists_cutFree_steps _, fun _ _ hd hd' h h' => GDeriv.normalForm_equiv' hd hd' h h',
+    fun _ hd h => steps_cutForm_net' d₂ h₂ d₁ h₁ hd h⟩
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **Composition three ways, with `hMGU`** (design §7.1). The static fusion of the operands'
+nets is `~ps` their executed composite (C = E); and the executed composition of the classes is the
+class of every cut-free reduct of the cut-form (S = E). S = E follows from S = C and C = E: the
+net of the reduct is `~ps` the executed composite, whose class is the composite of the
+interpretations (`homComp_cls`), which is the interpretation of the cut-form
+(`GDeriv.interp_cutForm`). -/
+theorem composition_execution (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree)
+    (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree) :
+    PlainSiteEquivalent (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks))
+        (compRep hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.net d₁.net) ∧
+      ∀ (d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)) (hd : d.CutFree), GDeriv.Steps (cutForm A d₂ d₁) d →
+        compD hMGU A (DerivE.mk d₂ h₂) (DerivE.mk d₁ h₁) = DerivE.mk d hd := by
+  refine ⟨fuseCut_blocks_plainSite_compRep' hMGU d₂ h₂ d₁ h₁, fun d hd h => ?_⟩
+  apply compD_eq_cut_of_interp hMGU d₂ h₂ d₁ h₁ hd
+  obtain ⟨k, ek⟩ := d.interp_eq_net hMGU hd
+  obtain ⟨k₂, ek₂⟩ := d₂.interp_eq_net hMGU h₂
+  obtain ⟨k₁, ek₁⟩ := d₁.interp_eq_net hMGU h₁
+  rw [GDeriv.interp_cutForm, ← ek, ← ek₂, ← ek₁, homComp_cls]
+  apply (signTestedOver_closed hMGU).laws.cls_eq
+  exact (PlainSiteEquivalent.of_equivalent (steps_cutForm_net' d₂ h₂ d₁ h₁ hd h)).trans
+    (fuseCut_blocks_plainSite_compRep' hMGU d₂ h₂ d₁ h₁)
+
+end ThreeWay
 
 end TranscendentalSyntax.MLL.ProbeMultiplicative
