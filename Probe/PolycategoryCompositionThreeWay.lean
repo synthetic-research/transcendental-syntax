@@ -7,7 +7,7 @@ import Probe.PolycategoryFusionExecution
 # Probe (research only, #58 C3): composition three ways for G, and their correspondence (P6)
 
 Package P6 of the static-composition design (`lit/static-composition-design.md` §§6.3, 7). Every
-result is [Lean]. Milestone 1: the discharged forms.
+result is [Lean]. Milestones 1 and 2: the discharged forms, and derivations with cuts (§6.3).
 
 **The discharged forms.** P3's and P5's theorems take the laws of fusion as an argument `hF`; P4's
 take `hF`, P3's two theorems (`hSC`, `hNF`) and the two closures (`hC`, `hA`). Here each is
@@ -32,6 +32,20 @@ discharged: `hF := fusionLaws`, `hSC := @steps_cutForm_net`, `hNF := @GDeriv.nor
   `compPW`, `GNet.fuseW` and `derivIsoSW` have `GDeriv.Steps`, `GDeriv.CutRed` and sequentialisation
   in their constant closures, and `actPW` and `GNet.actW` sequentialisation. The parametrised
   definitions of P4 (`compP`, `actP`, `GNet.fuse`, `GNet.act`, `derivIsoS`) stay the primary ones.
+
+**Derivations with cuts** (§6.3, with `hMGU`).
+- `GDeriv.exists_cutFree_interp`: every derivation has a cut-free derivation with the same
+  interpretation and a presentation-equivalent static net. By induction. The `⅋`, `⊗` and exchange
+  clauses of the interpretation and of the static net are compositional, so these cases need no
+  stellar lemma. At a cut, the cut-free derivations of the premises are cut and reduced (weak
+  normalisation); the reduct's net presents the static fusion (`Steps.sblocks`); and the
+  interpretation of the cut is the class of the executed composite (`homComp_cls`), which the static
+  fusion presents (C = E for cut-free derivations).
+- `GDeriv.interp_eq_snet`: the interpretation of a derivation with cuts is the class of its static
+  net, as `GDeriv.interp_eq_net` is for cut-free derivations.
+- `GDeriv.CutRed.interp`, `GDeriv.Step.interp` and `GDeriv.Steps.interp`: reduction keeps the
+  interpretation, from the preservation of the static net and `cls_eq`
+  (`GDeriv.interp_eq_of_sblocks`). No stellar law is proved per rule.
 
 **Hypotheses**: `hW : CellNets.WitnessOrthogonal`, Theorem W (proved in `main`, #419; the promotion
 discharges it), and `hMGU` where something executes.
@@ -377,5 +391,103 @@ theorem derivArrowsS_rightStarUnitsW (hW : CellNets.WitnessOrthogonal) :
   derivArrowsS_rightStarUnits hW (fuseClosedW hW) (actClosedW hW) fusionLaws @steps_cutForm_net
 
 end DischargeClosure
+
+/-! ## The interpretation of derivations with cuts (§6.3) -/
+
+section Interpretation
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **Every derivation has a cut-free derivation with the same interpretation and a
+presentation-equivalent static net.** By induction: the `⅋`, `⊗` and exchange clauses of the
+interpretation and of the static net are compositional; at a cut, the cut-free derivations of the
+premises are cut against each other and reduced (weak normalisation), the reduct's net presents the
+static fusion (`Steps.sblocks`), and the interpretation of the cut is the class of the executed
+composite (`homComp_cls`), which the static fusion presents (C = E). -/
+theorem GDeriv.exists_cutFree_interp : ∀ {Γ : List Formula} (D : GDeriv Γ),
+    ∃ e : GDeriv Γ, e.CutFree ∧ BlocksPresEquiv D.sblocks e.blocks ∧
+      D.interp hMGU = e.interp hMGU
+  | _, .ax e h => ⟨.ax e h, trivial, fusionLaws.presEquiv_refl _, rfl⟩
+  | _, .par D => by
+      obtain ⟨e, he, hb, hi⟩ := GDeriv.exists_cutFree_interp D
+      refine ⟨.par e, he, FusionClosure.bpe_map_move parAddr hb, ?_⟩
+      show parHom hMGU (D.interp hMGU) = parHom hMGU (e.interp hMGU)
+      rw [hi]
+  | _, .tensor D D' => by
+      obtain ⟨e, he, hb, hi⟩ := GDeriv.exists_cutFree_interp D
+      obtain ⟨e', he', hb', hi'⟩ := GDeriv.exists_cutFree_interp D'
+      refine ⟨.tensor e e', ⟨he, he'⟩, FusionClosure.bpe_append (FusionClosure.bpe_map_move _ hb)
+        (FusionClosure.bpe_map_move _ hb'), ?_⟩
+      show tensorHom hMGU (D.interp hMGU) (D'.interp hMGU) =
+        tensorHom hMGU (e.interp hMGU) (e'.interp hMGU)
+      rw [hi, hi']
+  | _, .exch Γ D => by
+      obtain ⟨e, he, hb, hi⟩ := GDeriv.exists_cutFree_interp D
+      refine ⟨.exch Γ e, he, FusionClosure.bpe_map_move _ hb, ?_⟩
+      show homAct _ (exchIso Γ _ _ _) (D.interp hMGU) = homAct _ (exchIso Γ _ _ _) (e.interp hMGU)
+      rw [hi]
+  | _, .cut (A := A) (Γ := Γ) (Δ := Δ) D D' => by
+      obtain ⟨e, he, hb, hi⟩ := GDeriv.exists_cutFree_interp D
+      obtain ⟨e', he', hb', hi'⟩ := GDeriv.exists_cutFree_interp D'
+      obtain ⟨d, hd, hs⟩ := GDeriv.exists_cutFree_steps (GDeriv.cut e e')
+      have hsd : BlocksPresEquiv (fuseCut A [] Δ [] Γ e'.blocks e.blocks) d.blocks := by
+        have h := hs.sblocks'
+        rwa [GDeriv.sblocks_cut, GDeriv.sblocks_eq_blocks e he, GDeriv.sblocks_eq_blocks e' he',
+          GDeriv.sblocks_eq_blocks d hd] at h
+      have hcut : BlocksPresEquiv (fuseCut A [] Δ [] Γ D'.sblocks D.sblocks) d.blocks :=
+        fusionLaws.presEquiv_trans _ _ _ (FusionClosure.fuseCut_congr fusionLaws hb' hb) hsd
+      refine ⟨d, hd, hcut, ?_⟩
+      obtain ⟨k, ek⟩ := e.interp_eq_net hMGU he
+      obtain ⟨k', ek'⟩ := e'.interp_eq_net hMGU he'
+      obtain ⟨kd, ed⟩ := d.interp_eq_net hMGU hd
+      show cutHom hMGU (D.interp hMGU) (D'.interp hMGU) = d.interp hMGU
+      rw [hi, hi', ← ek, ← ek', ← ed]
+      unfold cutHom
+      rw [homComp_cls, homAct_ofEq]
+      apply (signTestedOver_closed hMGU).laws.cls_eq
+      exact (fuseCut_blocks_plainSite_compRep' hMGU (A := A) (Ψ₁ := []) (Ψ₂ := Δ) (Δ₁ := [])
+        (Δ₂ := Γ) e' he' e he).symm.trans
+        (PlainSiteEquivalent.of_equivalent (fusionLaws.bridge _ _ hsd))
+
+/-- **The interpretation of a derivation with cuts is the class of its static net** (design §6.3),
+an equality in Shulman's hom-set, so up to `~ps`, as `GDeriv.interp_eq_net` for cut-free
+derivations. -/
+theorem GDeriv.interp_eq_snet {Γ : List Formula} (D : GDeriv Γ) :
+    ∃ h : SignTestedOver (rootPlacement Γ 0) D.snet,
+      (signTestedOver_closed hMGU).laws.cls h = D.interp hMGU := by
+  obtain ⟨e, he, hb, hi⟩ := D.exists_cutFree_interp hMGU
+  obtain ⟨h, eh⟩ := e.interp_eq_net hMGU he
+  have hps : PlainSiteEquivalent e.net D.snet :=
+    PlainSiteEquivalent.of_equivalent (fusionLaws.bridge _ _ (fusionLaws.presEquiv_symm _ _ hb))
+  exact ⟨(signTestedOver_closed hMGU).congr hps h,
+    ((signTestedOver_closed hMGU).laws.cls_eq _ _ hps.symm).trans (eh.trans hi.symm)⟩
+
+/-- **Derivations with presentation-equivalent static nets have one interpretation**:
+`interp_eq_snet` twice and `cls_eq`. -/
+theorem GDeriv.interp_eq_of_sblocks {Γ : List Formula} {D D' : GDeriv Γ}
+    (h : BlocksPresEquiv D.sblocks D'.sblocks) : D.interp hMGU = D'.interp hMGU := by
+  obtain ⟨k, ek⟩ := D.interp_eq_snet hMGU
+  obtain ⟨k', ek'⟩ := D'.interp_eq_snet hMGU
+  rw [← ek, ← ek']
+  exact (signTestedOver_closed hMGU).laws.cls_eq _ _
+    (PlainSiteEquivalent.of_equivalent (fusionLaws.bridge _ _ h))
+
+/-- **A rule keeps the interpretation** (design §6.3): the static net is kept (P3), and
+`interp_eq_snet`. No stellar law is proved per rule. -/
+theorem GDeriv.CutRed.interp {L : List Formula} {D D' : GDeriv L} (h : GDeriv.CutRed D D') :
+    D.interp hMGU = D'.interp hMGU :=
+  GDeriv.interp_eq_of_sblocks hMGU h.sblocks'
+
+/-- **One step keeps the interpretation, in any context** (design §6.3). -/
+theorem GDeriv.Step.interp {L : List Formula} {D D' : GDeriv L} (h : GDeriv.Step D D') :
+    D.interp hMGU = D'.interp hMGU :=
+  GDeriv.interp_eq_of_sblocks hMGU h.sblocks'
+
+/-- **Reduction sequences keep the interpretation** (design §6.3). -/
+theorem GDeriv.Steps.interp {L : List Formula} {D D' : GDeriv L} (h : GDeriv.Steps D D') :
+    D.interp hMGU = D'.interp hMGU :=
+  GDeriv.interp_eq_of_sblocks hMGU h.sblocks'
+
+end Interpretation
 
 end TranscendentalSyntax.MLL.ProbeMultiplicative
