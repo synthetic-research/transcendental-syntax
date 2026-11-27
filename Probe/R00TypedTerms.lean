@@ -183,18 +183,17 @@ theorem groundIndex_facts (i : Nat) (b : Branch) :
   rw [hfix, subst_dot, subst_indexTerm]
   rfl
 
-/-- **Lemma M, the other inclusion** (agent K, §4.3): a unary term that sends every plain `u`
-unifiable with `i·Y` to a term unifiable with `i′·Y` is in `M(i, i′)`. Only the two ground
-instances `i·l` and `i·r` are used. -/
-theorem inM_of_typed {i i' : Nat} {t : Term signature} (ht : IsUnary t)
-    (h : ∀ u, PlainTerm u → Unifiable u (dot (indexTerm i) X) →
-      Unifiable (substX t u) (dot (indexTerm i') X)) : InM i i' t := by
+/-- **Two ground instances decide `M(i, i′)`**: a unary term that sends both `i·l` and `i·r` to
+terms unifiable with `i′·Y` is in `M(i, i′)`. -/
+theorem inM_of_ground {i i' : Nat} {t : Term signature} (ht : IsUnary t)
+    (h : ∀ b : Branch, Unifiable (substX t (dot (indexTerm i) (branchTerm b)))
+      (dot (indexTerm i') X)) : InM i i' t := by
   -- the instance of `t` at a ground `i·b` is ground, so it is `i′·s` on the nose
   have key : ∀ b : Branch, ∃ s, substX t (dot (indexTerm i) (branchTerm b)) =
       dot (indexTerm i') s := by
     intro b
-    obtain ⟨hp, hu, hfix⟩ := groundIndex_facts i b
-    obtain ⟨α, β, e⟩ := h _ hp hu
+    obtain ⟨-, -, hfix⟩ := groundIndex_facts i b
+    obtain ⟨α, β, e⟩ := h b
     refine ⟨β 0, ?_⟩
     have hg : Term.subst α (substX t (dot (indexTerm i) (branchTerm b))) =
         substX t (dot (indexTerm i) (branchTerm b)) := by
@@ -233,6 +232,13 @@ theorem inM_of_typed {i i' : Nat} {t : Term signature} (ht : IsUnary t)
     unfold dot at hp
     cases hp with
     | app _ _ hargs => exact hargs ⟨1, by decide⟩
+
+/-- **Lemma M, the other inclusion** (agent K, §4.3): a unary term that sends every plain `u`
+unifiable with `i·Y` to a term unifiable with `i′·Y` is in `M(i, i′)`. -/
+theorem inM_of_typed {i i' : Nat} {t : Term signature} (ht : IsUnary t)
+    (h : ∀ u, PlainTerm u → Unifiable u (dot (indexTerm i) X) →
+      Unifiable (substX t u) (dot (indexTerm i') X)) : InM i i' t :=
+  inM_of_ground ht fun b => h _ (groundIndex_facts i b).1 (groundIndex_facts i b).2.1
 
 /-- **Lemma M** (agent K, §4.3): `M(i, i′)` is K's set of typed unary terms, those that send every
 plain payload unifiable with `i·Y` to one unifiable with `i′·Y`. -/
