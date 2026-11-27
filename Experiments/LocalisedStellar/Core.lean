@@ -136,7 +136,14 @@ condition (e), `LocalisedStellar.GStaticCorrectness` the static correctness of G
 `∗`-polycategory with units, `LocalisedStellar.GDerivationComposition` composition on
 G-derivations by cut elimination, isomorphic to it, `LocalisedStellar.CompositionExecution` static
 fusion presenting the execution of the cut, `LocalisedStellar.CompositionAgreement` the agreement
-of static composition with execution, and `LocalisedStellar.CutDerivationExamples`,
+of static composition with execution, `LocalisedStellar.LinearSector` the linear members,
+`LocalisedStellar.LinearTests` the colour trees and the linear members cut out by tests,
+`LocalisedStellar.LinearCut` the closure of the linear members under the wired cut,
+`LocalisedStellar.LinearComposition` composition on the linear G-nets,
+`LocalisedStellar.LinearPairings` the pairings of linear members and the fibres of the forgetful
+map, `LocalisedStellar.LinearCalculus` the calculus G_lin of linear generalised axioms,
+`LocalisedStellar.ErasedSeparation` the completeness of `~E` on the sign-tested sector, and
+`LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -289,7 +296,13 @@ G-derivations by cut elimination, the normal forms, and the static isomorphism w
 are in `LocalisedStellar.GDerivationComposition`; static fusion presenting the execution of the cut
 (C = E), which is in `LocalisedStellar.CompositionExecution`; the agreement of static composition
 with execution, the interpretation of derivations with cuts, `NetP` as `NetE` and composition three
-ways, which are in `LocalisedStellar.CompositionAgreement`;
+ways, which are in `LocalisedStellar.CompositionAgreement`; the linear sector, with the colour
+tests that cut out the linear members, their closure under the wired cut, composition on the
+linear G-nets, their pairings and the fibres of the forgetful map, and the calculus G_lin, which
+are in `LocalisedStellar.LinearSector`, `LocalisedStellar.LinearTests`,
+`LocalisedStellar.LinearCut`, `LocalisedStellar.LinearComposition`,
+`LocalisedStellar.LinearPairings` and `LocalisedStellar.LinearCalculus`; the completeness of `~E`
+on the sign-tested sector, which is in `LocalisedStellar.ErasedSeparation`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
