@@ -671,4 +671,100 @@ theorem copy_triples : D4TriplesStatement := by
 
 end Triples
 
+/-! ## Step 5: no tensor -/
+
+section NoTensor
+
+open Classical
+open SitePartition (IsPart Rep blockCount exists_rep rep_unique siteCount siteCount_congr
+  siteCount_image)
+
+/-- **Step 5, no tensor** (`D4NoTensorStatement`): the triples are `δ`'s blocks, one for each leaf
+of `A`, so `p + 2t + 1 = n = p + t + 1` (step 1 and main's `blockCount_starPartition`). -/
+theorem copy_noTensor : D4NoTensorStatement := by
+  intro hMGU A δ ε h
+  have htr := copy_triples hMGU A δ ε h
+  obtain ⟨hδ, -, -, -⟩ := h
+  have hΘ := hδ.arrow.apart
+  have hne : copyPlacement A ≠ [] := by simp [rootPlacement]
+  obtain ⟨M, hM⟩ := hδ.arrow.mem.1.1.1
+  obtain ⟨N, hN⟩ := SitePartition.placed_keys_bounded (copyPlacement A)
+  have hu := placed_atMostOneRayPerSite hΘ hδ.arrow.mem
+  have hP : IsPart (starPartition δ (placedSign (copyPlacement A))) := isPart_starPartition hu
+  have hsh := admissibleShaped_of_isAdmissibleArrow hne hδ
+  have hdom : ∀ ℓ, starPartition δ (placedSign (copyPlacement A)) ℓ ℓ ↔
+      placedSites (copyPlacement A) ℓ := by
+    have := hsh.erase.dom
+    rwa [starPartition_erasePlain] at this
+  -- the leaves at the root `0`
+  have hπd : ∀ π, π ∈ A.leafRoutes → π ∈ A.dual.leafRoutes := fun π h => by
+    rwa [Formula.leafRoutes_dual]
+  have hT : ∀ x, formulaSites A.dual (0, []) x → ∃ π, π ∈ A.leafRoutes ∧ x = .address (0, π) :=
+    fun x hx => by
+      obtain ⟨π, hπ, rfl⟩ := (formulaSites_iff_route _ _).mp hx
+      exact ⟨π, by rwa [Formula.leafRoutes_dual] at hπ, by simp⟩
+  have hTl : ∀ x, formulaSites A.dual (0, []) x → placedSites (copyPlacement A) x :=
+    fun x hx => ⟨(A.dual, (0, [])), by simp [rootPlacement], hx⟩
+  -- the block of `π@0` is its triple
+  have hblock : ∀ π, π ∈ A.leafRoutes → ∀ y,
+      (starPartition δ (placedSign (copyPlacement A)) (.address (0, π)) y ↔
+        (y = .address (0, π) ∨ y = .address (1, π) ∨ y = .address (2, π))) := by
+    intro π hπ y
+    have h0 : placedSites (copyPlacement A) (.address (0, π)) :=
+      hTl _ (by simpa using (formulaSites_of_route A.dual (0, []) (hπd π hπ)))
+    obtain ⟨k, hk⟩ := hsh.cover _ h0
+    constructor
+    · rintro ⟨k', h₁, h₂⟩
+      rw [← AtMostOneRayPerSite.star_eq hu hk h₁] at h₂
+      exact (htr π hπ k hk y).mp h₂
+    · exact fun hy => ⟨k, hk, (htr π hπ k hk y).mpr hy⟩
+  -- the representatives of the blocks, through the leaves at the root `0`
+  let g : StableSite → StableSite := fun x =>
+    if hx : starPartition δ (placedSign (copyPlacement A)) x x then
+      Classical.choose (exists_rep hP hx) else x
+  have hg : ∀ x, starPartition δ (placedSign (copyPlacement A)) x x →
+      starPartition δ (placedSign (copyPlacement A)) x (g x) ∧
+        Rep (starPartition δ (placedSign (copyPlacement A))) (g x) := fun x hx => by
+    have e : g x = Classical.choose (exists_rep hP hx) := dite_eq_left hx
+    rw [e]
+    exact Classical.choose_spec (exists_rep hP hx)
+  have hcount : blockCount N (starPartition δ (placedSign (copyPlacement A))) =
+      siteCount N (formulaSites A.dual (0, [])) := by
+    unfold blockCount
+    rw [← siteCount_image (A := formulaSites A.dual (0, [])) (g := g)
+      (fun x hx => hN x (hTl x hx))
+      (fun x hx => hN _ ((hdom _).mp (hP.right (hg x ((hdom x).mpr (hTl x hx))).1)))
+      (fun x y hx hy e => ?_)]
+    · refine siteCount_congr fun y _ => ⟨fun hy => ?_, ?_⟩
+      · obtain ⟨i, π, hi, hπ, rfl⟩ := copy_leaf ((hdom _).mp hy.1)
+        have hx0 : formulaSites A.dual (0, []) (.address (0, π)) := by
+          simpa using (formulaSites_of_route A.dual (0, []) (hπd π hπ))
+        refine ⟨_, hx0, ?_⟩
+        obtain ⟨hgx, hrep⟩ := hg _ ((hdom _).mpr (hTl _ hx0))
+        refine rep_unique hP hrep hy (hP.trans (hP.symm hgx) ((hblock π hπ _).mpr ?_))
+        rcases hi with rfl | rfl | rfl
+        · exact .inl rfl
+        · exact .inr (.inl rfl)
+        · exact .inr (.inr rfl)
+      · rintro ⟨x, hx, rfl⟩
+        exact (hg x ((hdom x).mpr (hTl x hx))).2
+    · obtain ⟨π, hπ, rfl⟩ := hT x hx
+      obtain ⟨π', hπ', rfl⟩ := hT y hy
+      obtain ⟨hx₁, -⟩ := hg _ ((hdom _).mpr (hTl _ hx))
+      obtain ⟨hy₁, -⟩ := hg _ ((hdom _).mpr (hTl _ hy))
+      rw [e] at hx₁
+      have hxy := hP.trans hx₁ (hP.symm hy₁)
+      rcases (hblock π hπ _).mp hxy with h | h | h <;>
+        simp only [StableSite.address.injEq, Prod.mk.injEq] at h
+      · rw [h.2]
+      · omega
+      · omega
+  have h1 := starCount_copy hδ hM
+  have hb := blockCount_starPartition hΘ hne hδ.arrow.mem hM hN
+  rw [hcount, siteCount_formulaSites A.dual (0, []) (fun ℓ h => hN ℓ (hTl ℓ h)),
+    leafCount_dual, leafCount_eq] at hb
+  omega
+
+end NoTensor
+
 end TranscendentalSyntax.MLL.ProbeR00
