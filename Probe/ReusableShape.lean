@@ -434,4 +434,241 @@ theorem counit_partition : D4CounitPartitionStatement := by
 
 end Identity
 
+/-! ## Step 4: triples -/
+
+section Triples
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **The counit, at the root `3`**, as the counit law's composite names it. -/
+noncomputable abbrev counitAt3 (A : Formula) (ε : RawConstellation signature) :
+    RawConstellation signature :=
+  named [(A.dual, 3)] ε
+
+/-- **The counit law's composite is the wired cut of `δ` and the counit at the root `3`.** -/
+theorem repComp_counit {A : Formula} {δ ε : RawConstellation signature}
+    (hδ : IsAdmissibleArrow (copyPlacement A) δ) :
+    repComp hMGU A [] [] [A.dual, A] [] ε δ =
+      wiredCut hMGU A (2, []) (3, []) δ (counitAt3 A ε) := by
+  have eL : leftNames A [] [] [A.dual, A] [] = [A.dual, A, A].zipIdx := rfl
+  have eR : rightNames A [] [] [A.dual, A] [] = [(A.dual, 3)] := rfl
+  have eC : cutIdx [A.dual, A] [] [] [] = 2 := rfl
+  have e : named [A.dual, A, A].zipIdx δ = δ :=
+    named_zipIdx (Γ := [A.dual, A, A]) (by rw [← rootPlacement_eq_rootsAt]; exact hδ.arrow) rfl
+  rw [repComp_eq, eL, eR, eC, e]
+
+/-- **The counit law's cut**: a solvable forest, whose frozen contraction presents the composite. -/
+theorem counit_cut_facts {A : Formula} {δ ε : RawConstellation signature}
+    (hδ : IsAdmissibleArrow (copyPlacement A) δ) (hε : IsAdmissibleArrow (discardPlacement A) ε) :
+    placed [(A.dual, ((2 : Nat), ([] : List Branch))), (A, (3, []))]
+        (wiring A (2, []) (3, [])) ∧
+      placed [(A.dual, ((3 : Nat), ([] : List Branch)))] (counitAt3 A ε) ∧
+      ∃ N, ∃ _ : SolvableForest (cutUnion A (2, []) (3, []) δ (counitAt3 A ε))
+          (siteColours (cutSites A (2, []) (3, []))) N,
+        (repComp hMGU A [] [] [A.dual, A] [] ε δ).PresentationEquivalent
+          (frozenContraction hMGU (cutSites A (2, []) (3, []))
+            (cutUnion A (2, []) (3, []) δ (counitAt3 A ε))) := by
+  have hap : PlacedApart ((A, ((2 : Nat), ([] : List Branch))) :: (A, (3, [])) ::
+      ([(A.dual, (0, [])), (A, (1, []))] ++ [])) :=
+    rootsAt_apart (l := [(A, 2), (A, 3), (A.dual, 0), (A, 1)]) (show ([2, 3, 0, 1] : List Nat).Nodup by decide)
+  have hX : placed ((A, ((2 : Nat), ([] : List Branch))) :: [(A.dual, (0, [])), (A, (1, []))]) δ :=
+    placed_perm (List.perm_middle (l₁ := [(A.dual, ((0 : Nat), ([] : List Branch))), (A, (1, []))])
+      (l₂ := [])) hδ.arrow.mem
+  have hY : placed [(A.dual, ((3 : Nat), ([] : List Branch)))] (counitAt3 A ε) :=
+    (IsArrow.naming (Γ := [A.dual]) (Q := [(A.dual, 3)])
+      (by rw [← rootPlacement_eq_rootsAt]; exact hε.arrow) rfl (show ([3] : List Nat).Nodup by decide)).mem
+  obtain ⟨⟨N, H⟩, he⟩ := wiredCut_contraction hMGU hap hX hY
+  exact ⟨placed_wiring hap, hY, N, H, by rw [repComp_counit hMGU hδ]; exact he⟩
+
+/-- **The leaves at the roots `0` and `1` are off the interface.** -/
+theorem not_cutSites_low {A : Formula} {i : Nat} (hi : i = 0 ∨ i = 1) (π : List Branch) :
+    ¬ cutSites A (2, []) (3, []) (.address (i, π)) := by
+  rintro (h | h) <;> obtain ⟨π', -, e⟩ := (formulaSites_iff_route _ _).mp h <;>
+    simp only [StableSite.address.injEq, Prod.mk.injEq] at e <;> omega
+
+/-- **A ray of the counit law's union off the interface is a ray of `δ`**, at the star `4k`. -/
+theorem cutUnion_offCut {A : Formula} {δ ε : RawConstellation signature}
+    (hK : placed [(A.dual, ((2 : Nat), ([] : List Branch))), (A, (3, []))]
+      (wiring A (2, []) (3, [])))
+    (hY : placed [(A.dual, ((3 : Nat), ([] : List Branch)))] (counitAt3 A ε)) {n p : Nat}
+    {b : Bool} {ℓ : StableSite} {t : Term signature}
+    (h : (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)).rayRef n p = some (siteRay b ℓ t))
+    (hℓ : ¬ cutSites A (2, []) (3, []) ℓ) : n = 4 * (n / 4) ∧ δ.rayRef (n / 4) p =
+      some (siteRay b ℓ t) := by
+  rw [RawConstellation.rayRef_disjointUnion] at h
+  by_cases h₁ : n % 2 = 0
+  · rw [ite_eq_left h₁, RawConstellation.rayRef_disjointUnion] at h
+    by_cases h₂ : n / 2 % 2 = 0
+    · rw [ite_eq_left h₂] at h
+      rw [show n / 2 / 2 = n / 4 by omega] at h
+      exact ⟨by omega, h⟩
+    · rw [ite_eq_right h₂] at h
+      obtain ⟨c, hc, hcℓ⟩ := (hK.1.2.rayRef_siteRay h).2
+      exfalso
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+      rcases hc with rfl | rfl
+      · rw [formulaSites_dual] at hcℓ
+        exact hℓ (.inl hcℓ)
+      · exact hℓ (.inr hcℓ)
+  · rw [ite_eq_right h₁] at h
+    obtain ⟨c, hc, hcℓ⟩ := (hY.1.2.rayRef_siteRay h).2
+    exfalso
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    subst hc
+    rw [formulaSites_dual] at hcℓ
+    exact hℓ (.inr hcℓ)
+
+/-- **A star with every ray off the interface reaches no other star.** -/
+theorem linkReach_eq_of_isolated {Φ : RawConstellation signature} {B : Bool → Nat → Prop}
+    {i j : Nat} (hiso : ∀ p x, Φ.rayRef i p = some x → ¬ HasSelectedColour B x)
+    (h : Φ.LinkReach B i j) : j = i := by
+  induction h with
+  | refl => rfl
+  | tail _ hl ih =>
+      subst ih
+      obtain ⟨r, s, hd⟩ := hl
+      exact absurd hd.1 (hiso _ _ r.rayRef_eq)
+
+/-- **The signs of the copy and of the identity agree at the roots `0` and `1`.** -/
+theorem placedSign_copy_low {A : Formula} (hΘ : PlacedApart (copyPlacement A)) {π : List Branch}
+    (hπ : π ∈ A.leafRoutes) {i : Nat} (hi : i = 0 ∨ i = 1) :
+    placedSign (copyPlacement A) (.address (i, π)) =
+      placedSign (rootPlacement [A.dual, A] 0) (.address (i, π)) := by
+  obtain ⟨s₀, s₁⟩ := placedSign_ident hπ
+  rcases hi with rfl | rfl
+  · have hπ' : π ∈ A.dual.leafRoutes := by rwa [Formula.leafRoutes_dual]
+    have h₀ : formulaSites A.dual (0, []) (.address (0, π)) := by
+      simpa using formulaSites_of_route A.dual (0, []) hπ'
+    rw [s₀, placedSign_eq_leafSign hΘ (c := (A.dual, (0, []))) (by simp [rootPlacement]) h₀]
+    simpa using leafSign_route A.dual (0, []) hπ'
+  · rw [s₁, leafSign_copy hΘ hπ (.inl rfl), isNegativeRoute_dual A hπ]
+
+/-- **The leaves of the copy placement.** -/
+theorem copy_leaf {A : Formula} {ℓ : StableSite} (h : placedSites (copyPlacement A) ℓ) :
+    ∃ i π, (i = 0 ∨ i = 1 ∨ i = 2) ∧ π ∈ A.leafRoutes ∧ ℓ = .address (i, π) := by
+  obtain ⟨c, hc, hcℓ⟩ := h
+  simp only [rootPlacement, List.mem_cons, List.not_mem_nil, or_false] at hc
+  rcases hc with rfl | rfl | rfl
+  · obtain ⟨π, hπ, rfl⟩ := (formulaSites_iff_route _ _).mp hcℓ
+    exact ⟨0, π, .inl rfl, by rwa [Formula.leafRoutes_dual] at hπ, by simp⟩
+  · obtain ⟨π, hπ, rfl⟩ := (formulaSites_iff_route _ _).mp hcℓ
+    exact ⟨1, π, .inr (.inl rfl), hπ, by simp⟩
+  · obtain ⟨π, hπ, rfl⟩ := (formulaSites_iff_route _ _).mp hcℓ
+    exact ⟨2, π, .inr (.inr rfl), hπ, by simp⟩
+
+/-- **Step 4, triples** (`D4TriplesStatement`). D's argument: the star of `π@0` reaches, in the
+counit law's cut, every leaf of its block of the composite, which is the wire `{π@0, π@1}`
+(step 3); were it to hold no leaf at the root `2`, it would by symmetry (step 2) hold none at the
+root `1`, have no link, and miss `π@1`. -/
+theorem copy_triples : D4TriplesStatement := by
+  intro hMGU A δ ε h π hπ k₀ hk₀ ℓ
+  obtain ⟨hδ, hε, hc, hs⟩ := h
+  obtain ⟨hK, hY, N, H, he⟩ := counit_cut_facts hMGU hδ hε
+  have hΘ := hδ.arrow.apart
+  have hu := placed_atMostOneRayPerSite hΘ hδ.arrow.mem
+  have hlocδ : Located (placedSites (copyPlacement A)) δ := hδ.arrow.mem.1.2
+  have hloc : Located (fun _ => True) (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)) :=
+    located_frame (located_frame (hlocδ.mono fun _ _ => trivial) (hK.1.2.mono fun _ _ => trivial))
+      (hY.1.2.mono fun _ _ => trivial)
+  -- the composite's partition, off the interface, is reachability in the union
+  have hpart : ∀ x y, ¬ cutSites A (2, []) (3, []) x → ¬ cutSites A (2, []) (3, []) y →
+      (starPartition (repComp hMGU A [] [] [A.dual, A] [] ε δ)
+          (placedSign (rootPlacement [A.dual, A] 0)) x y ↔
+        ∃ (a a' : Nat × Nat) (t t' : Term signature),
+          (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)).rayRef a.1 a.2 =
+            some (siteRay (placedSign (rootPlacement [A.dual, A] 0) x) x t) ∧
+          (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)).rayRef a'.1 a'.2 =
+            some (siteRay (placedSign (rootPlacement [A.dual, A] 0) y) y t') ∧
+          (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)).LinkReach
+            (siteColours (cutSites A (2, []) (3, []))) a.1 a'.1) := by
+    intro x y hx hy
+    rw [← starPartition_presentationEquivalent he]
+    exact starPartition_frozen_iff hMGU H hloc hx hy
+  -- the block of `π@0` in `δ` is the star `k₀`
+  have hblock : ∀ x, starPartition δ (placedSign (copyPlacement A)) (.address (0, π)) x ↔
+      HoldsSite δ (placedSign (copyPlacement A)) k₀ x := fun x =>
+    ⟨fun ⟨k, h₁, h₂⟩ => by rw [AtMostOneRayPerSite.star_eq hu hk₀ h₁]; exact h₂,
+      fun h' => ⟨k₀, hk₀, h'⟩⟩
+  -- symmetry for the star `k₀`
+  have hsym : ∀ π', π' ∈ A.leafRoutes →
+      (HoldsSite δ (placedSign (copyPlacement A)) k₀ (.address (1, π')) ↔
+        HoldsSite δ (placedSign (copyPlacement A)) k₀ (.address (2, π'))) := fun π' hπ' => by
+    rw [← hblock, ← hblock]
+    exact copy_symmetry hMGU A δ ε ⟨hδ, hε, hc, hs⟩ π π' hπ hπ'
+  -- the counit law's block of `π@0`
+  have hwire := counit_partition hMGU A δ ε ⟨hδ, hε, hc, hs⟩ π hπ
+  obtain ⟨p₀, t₀, hp₀⟩ := hk₀
+  have hs₀ := placedSign_copy_low hΘ hπ (.inl rfl)
+  -- (F2) every leaf of `k₀` at the roots `0`, `1` is in the wire of `π`
+  have F2 : ∀ {i π'}, (i = 0 ∨ i = 1) → π' ∈ A.leafRoutes →
+      HoldsSite δ (placedSign (copyPlacement A)) k₀ (.address (i, π')) →
+        StableSite.address (i, π') = .address (0, π) ∨
+          StableSite.address (i, π') = .address (1, π) := by
+    intro i π' hi hπ' ⟨p, t, hp⟩
+    refine (hwire _).mp ((hpart _ _ (not_cutSites_low (.inl rfl) π) (not_cutSites_low hi π')).mpr
+      ⟨(4 * k₀, p₀), (4 * k₀, p), t₀, t, ?_, ?_, .refl⟩)
+    · rw [← hs₀, show 4 * k₀ = 2 * (2 * k₀) by omega]
+      exact ProofStructure.rayRef_even (ProofStructure.rayRef_even hp₀)
+    · rw [← placedSign_copy_low hΘ hπ' hi, show 4 * k₀ = 2 * (2 * k₀) by omega]
+      exact ProofStructure.rayRef_even (ProofStructure.rayRef_even hp)
+  -- (F4) `k₀` holds `π@1`
+  have F4 : HoldsSite δ (placedSign (copyPlacement A)) k₀ (.address (1, π)) := by
+    refine Classical.byContradiction fun hn => ?_
+    -- `k₀` holds no leaf at the roots `1` and `2`
+    have hn₁ : ∀ π', π' ∈ A.leafRoutes →
+        ¬ HoldsSite δ (placedSign (copyPlacement A)) k₀ (.address (1, π')) := by
+      intro π' hπ' h₁
+      rcases F2 (.inr rfl) hπ' h₁ with e | e
+      · simp only [StableSite.address.injEq, Prod.mk.injEq] at e
+        omega
+      · simp only [StableSite.address.injEq, Prod.mk.injEq] at e
+        exact hn (e.2 ▸ h₁)
+    have hiso : ∀ p x, (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)).rayRef (4 * k₀) p = some x →
+        ¬ HasSelectedColour (siteColours (cutSites A (2, []) (3, []))) x := by
+      intro p x hx
+      have hx' : δ.rayRef k₀ p = some x := by
+        rw [show 4 * k₀ = 2 * (2 * k₀) by omega, RawConstellation.rayRef_disjointUnion,
+          ite_eq_left (by omega), RawConstellation.rayRef_disjointUnion, ite_eq_left (by omega),
+          show 2 * (2 * k₀) / 2 / 2 = k₀ by omega] at hx
+        exact hx
+      rcases hlocδ _ _ _ hx' with ⟨b, ℓ', t, hℓ', ht, rfl⟩ | hpl
+      · obtain ⟨i, π', hi, hπ', rfl⟩ := copy_leaf hℓ'
+        rw [hasSelectedColour_siteRay_iff ht]
+        rcases hi with rfl | rfl | rfl
+        · exact not_cutSites_low (.inl rfl) π'
+        · exact fun _ => hn₁ π' hπ' ⟨p, t, by rw [← (sign_of_admissible hΘ hδ hx').1]; exact hx'⟩
+        · exact fun _ => hn₁ π' hπ' ((hsym π' hπ').mpr
+            ⟨p, t, by rw [← (sign_of_admissible hΘ hδ hx').1]; exact hx'⟩)
+      · exact PlainTerm.not_hasSelectedColour hpl
+    -- but the composite's block of `π@0` holds `π@1`
+    obtain ⟨a, a', t, t', ha, ha', hr⟩ := (hpart _ _ (not_cutSites_low (.inl rfl) π)
+      (not_cutSites_low (.inr rfl) π)).mp ((hwire _).mpr (.inr rfl))
+    obtain ⟨ea, ha₀⟩ := cutUnion_offCut hK hY ha (not_cutSites_low (.inl rfl) π)
+    obtain ⟨-, ha₁⟩ := cutUnion_offCut hK hY ha' (not_cutSites_low (.inr rfl) π)
+    rw [← hs₀] at ha₀
+    have hk : a.1 / 4 = k₀ := AtMostOneRayPerSite.star_eq hu ⟨_, _, ha₀⟩ ⟨p₀, t₀, hp₀⟩
+    rw [ea, hk] at hr
+    have e := linkReach_eq_of_isolated hiso hr
+    have hk' : a'.1 / 4 = k₀ := by omega
+    rw [hk', ← placedSign_copy_low hΘ hπ (.inr rfl)] at ha₁
+    exact hn ⟨_, _, ha₁⟩
+  constructor
+  · intro hℓ
+    obtain ⟨p, t, hp⟩ := hℓ
+    obtain ⟨i, π', hi, hπ', rfl⟩ := copy_leaf ((hlocδ.rayRef_siteRay hp).2)
+    rcases hi with rfl | rfl | rfl
+    · exact (F2 (.inl rfl) hπ' ⟨p, t, hp⟩).elim .inl (fun e => .inr (.inl e))
+    · exact (F2 (.inr rfl) hπ' ⟨p, t, hp⟩).elim .inl (fun e => .inr (.inl e))
+    · rcases F2 (.inr rfl) hπ' ((hsym π' hπ').mpr ⟨p, t, hp⟩) with e | e
+      · simp only [StableSite.address.injEq, Prod.mk.injEq] at e
+        omega
+      · simp only [StableSite.address.injEq, Prod.mk.injEq] at e
+        exact .inr (.inr (by rw [e.2]))
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨p₀, t₀, hp₀⟩
+    · exact F4
+    · exact (hsym π hπ).mp F4
+
+end Triples
+
 end TranscendentalSyntax.MLL.ProbeR00
