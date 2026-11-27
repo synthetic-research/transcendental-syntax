@@ -565,4 +565,130 @@ theorem copy_payloads : D4PayloadStatement := by
 
 end Payloads
 
+/-! ## Step 7: the signs -/
+
+section Signs
+
+/-- **The value of a member's variable against the patterned test**, for an admissible member:
+main's `value_of_patterned`, whose sign-tested hypothesis is used only for admissibility. -/
+theorem value_of_patterned_adm {Θ : Placement} {Ψ : RawConstellation signature}
+    {g : StableSite → Term signature} (hg : ∀ ℓ, Term.Ground (g ℓ)) (hΘ : PlacedApart Θ)
+    (ha : IsAdmissibleArrow Θ Ψ) {T : RawConstellation signature} (hT : placedTests Θ T)
+    (hcov : ∀ ℓ, placedSites Θ ℓ → ∃ k p x, T.rayRef k p = some (siteRay (!placedSign Θ ℓ) ℓ x))
+    (hpat : ∀ {k p : Nat} {b : Bool} {ℓ : StableSite} {x : Term signature},
+      T.rayRef k p = some (siteRay b ℓ x) →
+        ∃ C w L v, (C, w) ∈ Θ ∧ LiteralAt C.dual w ℓ L v ∧ PayloadPattern g ℓ L x)
+    {κ : Nat → Nat → Term signature}
+    (hκ : (Ψ.disjointUnion T).LinksSolvedBySubstitutions selectStable κ)
+    {k q z : Nat} {c : Bool} {x : StableSite} (hq : Ψ.rayRef k q = some (siteRay c x (.var z))) :
+    ∃ i u, PlacedAtom Θ x i ∧ κ (2 * k) z = dot (indexTerm i) u ∧ (c = true → u = g x) := by
+  obtain ⟨hc, hx⟩ := sign_of_admissible hΘ ha hq
+  obtain ⟨j, q', t, ht⟩ := hcov x hx
+  obtain ⟨C, w, L, v, hC, hl, hpp⟩ := hpat ht
+  have pt : PlainTerm t := ((placedTests_located Θ hT).rayRef_siteRay ht).1
+  rw [← hc] at ht
+  have hd : Dual selectStable (siteRay c x (.var z)) (siteRay (!c) x t) :=
+    dual_siteRay_not_right (.var z) pt (unifiable_var z t)
+  have hq₂ : (Ψ.disjointUnion T).rayRef (2 * k) q = some (siteRay c x (.var z)) :=
+    ProofStructure.rayRef_even hq
+  have ht₂ : (Ψ.disjointUnion T).rayRef (2 * j + 1) q' = some (siteRay (!c) x t) :=
+    rayRef_odd ht
+  obtain ⟨r, -, hrv⟩ := RawConstellation.exists_ray_of_rayRef hq₂
+  obtain ⟨s, -, hsv⟩ := RawConstellation.exists_ray_of_rayRef ht₂
+  have e := hκ r s (by rw [hrv, hsv]; exact hd)
+  rw [hrv, hsv] at e
+  have e' : κ (2 * k) z = Term.subst (κ (2 * j + 1)) t :=
+    subst_underlying_siteRay_inj (.var z) pt e
+  have hl' : LiteralAt C w x L.dual v := by
+    have := literalAt_dual hl
+    rwa [Formula.dual_dual] at this
+  cases L with
+  | atom i =>
+      obtain ⟨y, rfl⟩ := hpp
+      refine ⟨i, κ (2 * j + 1) y, .inr ⟨(C, w), hC, v, hl'⟩, ?_, fun hct => ?_⟩
+      · rw [e', subst_dot, subst_indexTerm]
+        rfl
+      · have hs := placedSign_eq_literalSign hΘ ⟨(C, w), hC, v, hl'⟩
+        rw [← hc, hct] at hs
+        cases hs
+  | negAtom i =>
+      refine ⟨i, g x, .inl ⟨(C, w), hC, v, hl'⟩, ?_, fun _ => rfl⟩
+      rw [e', hpp, subst_eq_self_of_ground (ground_dot_indexTerm i (hg x))]
+  | tensor _ _ => exact hpp.elim
+  | par _ _ => exact hpp.elim
+
+/-- **Two positive rays of one star of an admissible member never share a variable payload**:
+against main's patterned test, `l·r` at one of them and `r` elsewhere, the variable would take
+both values. -/
+theorem not_two_positive_var {Θ : Placement} {Ψ : RawConstellation signature}
+    (hΘ : PlacedApart Θ) (hne : Θ ≠ []) (ha : IsAdmissibleArrow Θ Ψ) {k p p' z : Nat}
+    {ℓ ℓ' : StableSite} (hℓ : ℓ' ≠ ℓ) (hr : Ψ.rayRef k p = some (siteRay true ℓ (.var z)))
+    (hr' : Ψ.rayRef k p' = some (siteRay true ℓ' (.var z))) : False := by
+  let g : StableSite → Term signature := fun x => if x = ℓ then indexTerm 1 else indexTerm 0
+  have hg : ∀ x, Term.Ground (g x) := fun x => by
+    show Term.Ground (if x = ℓ then _ else _)
+    split <;> exact ground_indexTerm _
+  have hgp : ∀ x, PlainTerm (g x) := fun x => by
+    show PlainTerm (if x = ℓ then _ else _)
+    split <;> exact plainTerm_indexTerm _
+  obtain ⟨T, hT, hcov, hpat⟩ := exists_patternedTest hg hgp Θ hΘ
+  have O := placed_test_oneClassTree hΘ hne ha.arrow.mem hT
+  obtain ⟨M, hM⟩ := ha.arrow.mem.1.1.1
+  obtain ⟨MT, hMT⟩ := (placedTests_universe hΘ hT).1.1
+  obtain ⟨κ, hκ⟩ :=
+    RawConstellation.AtMostOnePartner.exists_linksSolvedBySubstitutions_of_singleClass
+      (ProofStructure.supportBelow_disjointUnion hM hMT) O.partner O.acyclic O.single O.connected
+  obtain ⟨i, u, -, e, hu⟩ := value_of_patterned_adm hg hΘ ha hT hcov hpat hκ hr
+  obtain ⟨i', u', -, e', hu'⟩ := value_of_patterned_adm hg hΘ ha hT hcov hpat hκ hr'
+  obtain ⟨-, e₂⟩ := dot_inj (e.symm.trans e')
+  have hgg : g ℓ = g ℓ' := (hu rfl).symm.trans (e₂.trans (hu' rfl))
+  have h₁ : g ℓ = indexTerm 1 := by
+    show (if ℓ = ℓ then _ else _) = _
+    rw [ite_eq_left rfl]
+  have h₂ : g ℓ' = indexTerm 0 := by
+    show (if ℓ' = ℓ then _ else _) = _
+    rw [ite_eq_right hℓ]
+  rw [h₁, h₂] at hgg
+  exact absurd (indexTerm_injective hgg) (by decide)
+
+/-- **A formula with no tensor whose literals are all negative is a `⅋` of negative literals.** -/
+theorem isNegPar_of : ∀ (A : Formula), tensorCount A = 0 →
+    (∀ π ∈ A.leafRoutes, isNegativeRoute A π = true) → IsNegPar A
+  | .atom _, _, h => absurd (h [] (by simp [Formula.leafRoutes])) (by simp [isNegativeRoute])
+  | .negAtom i, _, _ => .negAtom i
+  | .tensor _ _, ht, _ => by simp [tensorCount] at ht
+  | .par a b, ht, h => by
+      simp only [tensorCount] at ht
+      refine .par (isNegPar_of a (by omega) fun π hπ => ?_) (isNegPar_of b (by omega) fun π hπ => ?_)
+      · have := h (.left :: π) (by simp [Formula.leafRoutes, hπ])
+        simpa [isNegativeRoute] using this
+      · have := h (.right :: π) (by simp [Formula.leafRoutes, hπ])
+        simpa [isNegativeRoute] using this
+
+/-- **Step 7, the signs** (`D4SignStatement`): at a positive literal the triple would hold two
+positive rays with one variable (step 6), which the patterned test refutes; with no tensor
+(step 5), `A` is a `⅋` of negative literals. -/
+theorem copy_signs : D4SignStatement := by
+  intro hMGU A δ ε h
+  refine isNegPar_of A (copy_noTensor hMGU A δ ε h) fun π hπ => ?_
+  refine Classical.byContradiction fun hneg => ?_
+  have hpos : isNegativeRoute A π = false := by simpa using hneg
+  obtain ⟨⟨x, hx⟩, -⟩ := copy_payloads hMGU A δ ε h π hπ
+  have htr := copy_triples hMGU A δ ε h
+  obtain ⟨hδ, -, -, -⟩ := h
+  have hΘ := hδ.arrow.apart
+  have hne : copyPlacement A ≠ [] := by simp [rootPlacement]
+  have s₀ := admissibleShaped_of_isAdmissibleArrow hne hδ
+  obtain ⟨k, hk0⟩ := s₀.cover _ (leaf_copy hπ (.inl rfl))
+  have hk1 := (htr π hπ k hk0 _).mpr (.inr (.inl rfl))
+  have hk2 := (htr π hπ k hk0 _).mpr (.inr (.inr rfl))
+  obtain ⟨p₁, hp₁⟩ := payloadAt_spec s₀.uniq hk1
+  obtain ⟨p₂, hp₂⟩ := payloadAt_spec s₀.uniq hk2
+  rw [hx 1 (by omega), leafSign_copy hΘ hπ (.inl rfl), hpos] at hp₁
+  rw [hx 2 (by omega), leafSign_copy hΘ hπ (.inr rfl), hpos] at hp₂
+  exact not_two_positive_var hΘ hne hδ (ℓ := .address (1, π)) (ℓ' := .address (2, π))
+    (by simp) hp₁ hp₂
+
+end Signs
+
 end TranscendentalSyntax.MLL.ProbeR00
