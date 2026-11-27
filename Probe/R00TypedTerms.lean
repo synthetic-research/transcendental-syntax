@@ -275,7 +275,7 @@ theorem ext {f g : FamHom δs γs} (hφ : f.φ = g.φ) (ht : f.t = g.t) : f = g 
   rfl
 
 /-- **The identity**: each output from itself, with the term `x`. -/
-def id (δs : List Nat) : FamHom δs δs := ⟨fun k => k, fun _ => X, fun k => inM_X _⟩
+def id (δs : List Nat) : FamHom δs δs := ⟨fun k => k, fun _ => X, fun _ => inM_X _⟩
 
 /-- **Composition is substitution** (agent K, §4.4): output `l` of `g ∘ f` comes from input
 `φ_f(φ_g(l))`, with the term `t_g(l)[t_f(φ_g(l))/x]`. -/

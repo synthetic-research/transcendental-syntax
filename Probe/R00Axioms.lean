@@ -3,6 +3,8 @@ import Probe.R00Fox
 import Probe.R00FoxModel
 import Probe.R00NoTerminal
 import Probe.R00TypedTerms
+import Probe.R00Objects
+import Probe.R00TypedArrows
 
 /-!
 # Research probe (#58, C3): the axioms of the headline theorems of review 29's R00 probe
@@ -55,3 +57,35 @@ open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 #print axioms FamHom.pair_fst_snd
 #print axioms FamHom.fst_pair
 #print axioms FamHom.snd_pair
+
+-- the objects of C, from L1's reusable objects (after the merge of ff46274)
+#print axioms isNegPar_iff_L1
+#print axioms isComonoid_of_commParComonoid
+#print axioms exists_commParComonoid_of_isComonoid
+#print axioms negParObj
+#print axioms cobj_nonempty
+#print axioms fox_negPar
+#print axioms fox_literals
+#print axioms proj_ne_literal
+#print axioms noTerminal_generated
+#print axioms noTerminal_C
+#print axioms structure_eq_of_D4Unique
+#print axioms eq_negParObj
+#print axioms parObj_negParObj
+#print axioms fox_negPar_canonical
+
+-- Lemma M
+#print axioms inM_of_ground
+#print axioms inM_of_typed
+#print axioms inM_iff
+
+-- K3's unary arrows in the model
+#print axioms solvable_of_class_varsAtZero
+#print axioms typedStar_placed
+#print axioms inM_of_typedStar_placed
+#print axioms typedStar_placed_iff
+#print axioms typedArrow_isAdmissibleArrow_iff
+#print axioms typedClass
+#print axioms typedClass_X
+#print axioms typedClass_X_isCMor
+#print axioms typedClass_inj

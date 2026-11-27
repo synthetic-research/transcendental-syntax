@@ -510,6 +510,12 @@ theorem typedClass_X (i : Nat) : typedClass hMGU (inM_X i) = (admStar hMGU).idt 
   rw [admStar_idt]
   rfl
 
+/-- **So `F(x)` is a comonoid morphism `Yᵢ → Yᵢ`.** -/
+theorem typedClass_X_isCMor (i : Nat) :
+    IsCMor (literalObj hMGU i) (literalObj hMGU i) (typedClass hMGU (inM_X i)) := by
+  rw [typedClass_X]
+  exact ⟨presDelta_idt _, presEps_idt _⟩
+
 /-- **The payloads of `h_t` at the roots**, as L1's `payloadAt` reads them. -/
 theorem typedArrow_payloads (h : InM i i' t) :
     let Θ := rootPlacement [(Formula.negAtom i).dual, .negAtom i'] 0
