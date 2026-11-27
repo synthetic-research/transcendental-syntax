@@ -10,10 +10,25 @@ Agent D's proof of D4 (i) ⇒ (iii) (§5), steps 1–5, for admissible `δ ∈ �
 `ε ∈ 𝐀(A; )` with `ε ∘_b δ ~E id_A` and `σ·δ ~E δ` (`CounitCocomm`, `Probe.R00Statements`).
 - **Step 1, the counts** (`starCount_copy`, `starCount_discard`): `δ` has `p + 2t + 1` stars and
   `ε` has `p + 1`, for `A` with `p` pars and `t` tensors (main's `admissible_starCount`).
+- **Step 2, symmetry** (`copy_symmetry`): `σ·δ ~E δ` keeps the star partition, and `σ` relocates
+  `π@1 ↔ π@2` (`swapRel_moves`), so the star of an input leaf holds `π′@1` exactly when it holds
+  `π′@2`.
+- **Step 3, the counit law's partition** (`counit_partition`): `~E` with the identity, whose star
+  partition at the roots is its wires (`starPartition_rootIdent`).
+- **The composite as a contraction** (`starPartition_frozen_iff`, general): off the interface, the
+  star partition of a frozen contraction is reachability in the contracted union; the counit law's
+  composite is the wired cut of `δ` and `ε` at the root `3` (`repComp_counit`), a frozen
+  contraction by main's `wiredCut_contraction`.
+- **Step 4, triples** (`copy_triples`): the star of `π@0` holds exactly `π@0`, `π@1`, `π@2`. D's
+  argument: an input star with no output leaf has no link in the cut (`linkReach_eq_of_isolated`)
+  and so misses `π@1`.
+- **Step 5, no tensor** (`copy_noTensor`): the triples are the blocks, one per leaf, so
+  `p + 2t + 1 = p + t + 1` (main's `blockCount_starPartition`, `siteCount_image`).
+- **(ii) ⇒ (i)** (`counitCocomm_of_commParComonoid`), so a commutative `⅋`-comonoid in 𝐀 sits on a
+  formula with no tensor (`tensorCount_eq_zero_of_commParComonoid`).
 
-The remaining steps are stated below as propositions (`D4SymmetryStatement`,
-`D4TriplesStatement`, `D4ShapeStatement`, `D4PayloadStatement`, `D4SignStatement`); which of them
-are proved is recorded at each.
+Not proved here: steps 6 (payloads), 7 (signs) and 8 (uniqueness), stated as
+`D4PayloadStatement` and `D4SignStatement`.
 
 The labels: [Lean research] for every declaration here.
 -/
@@ -766,5 +781,25 @@ theorem copy_noTensor : D4NoTensorStatement := by
   omega
 
 end NoTensor
+
+/-! ## (ii) ⇒ (i), and the shape of a comonoid in 𝐀 -/
+
+section Comonoid
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **D4 (ii) ⇒ (i)**: the laws up to `~ps` hold up to `~E`. -/
+theorem counitCocomm_of_commParComonoid {A : Formula} {δ ε : RawConstellation signature}
+    (h : CommParComonoid hMGU A δ ε) : CounitCocomm hMGU A δ ε :=
+  ⟨h.1, h.2.1, ErasedEquivalent.of_plainSite h.2.2.2.1,
+    ErasedEquivalent.of_plainSite h.2.2.2.2.2⟩
+
+/-- **A commutative `⅋`-comonoid in 𝐀 sits on a formula with no tensor** (steps 1–5 through
+(ii) ⇒ (i)). -/
+theorem tensorCount_eq_zero_of_commParComonoid {A : Formula} {δ ε : RawConstellation signature}
+    (h : CommParComonoid hMGU A δ ε) : tensorCount A = 0 :=
+  copy_noTensor hMGU A δ ε (counitCocomm_of_commParComonoid hMGU h)
+
+end Comonoid
 
 end TranscendentalSyntax.MLL.ProbeR00
