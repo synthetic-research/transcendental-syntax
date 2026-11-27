@@ -1,4 +1,6 @@
 import TranscendentalSyntax.DependencyCycles
+import TranscendentalSyntax.ExecutionLinkPaths
+import TranscendentalSyntax.ProofStructureAddressColour
 
 /-!
 # Research probe (#58, C3): Lemma CL, class-linearity
@@ -7,11 +9,14 @@ import TranscendentalSyntax.DependencyCycles
 obstructions, branch `research/c3-r00-obstructions`. Agent N's Lemma CL (#58
 issuecomment-7223562759; N's final report, §1.2).
 
-**Lemma CL** (`classLinearity`). Let `Φ` have bounded support, unique partners for `B`, and
-finitely many correct saturated classes for `B`. Then every class `d`, at a star `o`, sits on the
-component of `o`, which is a tree; `d`'s stars are exactly that component's; `d` is the only class
-at `o`; and its diagram uses each star once (one vertex per star; with main's `TreeComponent.iso`,
-one edge per link).
+**Lemma CL** (`classLinearity_atMostOnePartner`, N's form, under at most one partner, H3; and
+`classLinearity`, under unique partners, with the isomorphism). Let `Φ` have bounded support, at
+most one partner for `B`, and finitely many correct saturated classes for `B`. Then every class
+`d`, at a star `o`, sits on the component of `o`, which is a tree; `d`'s stars are exactly that
+component's; `d` is the only class at `o`; and its diagram uses each star once. So every star lies
+in at most one class, as one vertex of it (`unique_class_at`). Under unique partners `d`'s diagram
+is moreover isomorphic to the component's (one vertex per star, one edge per link, main's
+`TreeComponent.iso`).
 
 **What main already had** [Lean main, c00059e]: the tree half. Over a tree component, a
 ray-injective saturated diagram is the component's diagram (`RawConstellation.TreeComponent.iso`,
@@ -39,11 +44,15 @@ correctness and no ray-injectivity are used. This is N's covering argument, by l
 With `not_finiteClasses_of_onCycle` this gives `treeComponent_of_class`: under finitely many
 classes, every class sits on a tree component.
 
+**From unique partners to at most one partner.** Main's colour erasure of the unlinked rays
+(`RawConstellation.eraseUnlinked`) has unique partners, the same links and the same classes
+(`linkCorrespondence_eraseUnlinked`, `uniquePartners_eraseUnlinked`, `acrossBijection`); its
+components and tree components are the same (`linkPattern_component_eq`,
+`linkPattern_treeComponent_iff`), and moving a class across keeps its vertex labels
+(`hasVertexAt_across_iff`).
+
 **Scope.** General stellar mathematics on the library's ray-injective execution, counting classes;
-no MGU hypothesis. Unique partners (`RawConstellation.UniquePartners`: every ray for `B` has exactly
-one partner) is main's condition for components. N states CL under at most one partner (H3); the
-form for `AtMostOnePartner` goes through main's colour erasure of the unlinked rays
-(`RawConstellation.eraseUnlinked`), which is not done here (see the remainder in the report).
+no MGU hypothesis, no MLL. Classes up to diagram isomorphism, as in main.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.R00Obstructions
@@ -457,5 +466,96 @@ theorem classLinearity (hN : Φ.SupportBelow N) (hup : Φ.UniquePartners B)
       (e₁.symm.trans d.onRaw_class)))
 
 end CL
+
+/-! ## Lemma CL under at most one partner (H3)
+
+N states CL under at most one partner. `Φ.eraseUnlinked B`, with the rays that have no partner
+colour-erased, has unique partners and the same links and classes (main's
+`linkCorrespondence_eraseUnlinked`, `uniquePartners_eraseUnlinked`, `acrossBijection`), so CL
+passes back to `Φ`. -/
+
+section AtMostOne
+
+variable {R R' : RawConstellation σ} {S S' : Bool → Nat → Prop} {N o : Nat}
+
+/-- **A pattern of links restricts**: the same stars at the same indices. -/
+theorem linkPattern_restrict (h : R.LinkPattern R' S S') (K : List Nat) :
+    (R.restrict K).LinkPattern (R'.restrict K) S S' where
+  shape i := by
+    unfold RawConstellation.restrict
+    by_cases hi : i ∈ K
+    · simp only [hi, ite_true]
+      exact h.shape i
+    · simp [hi]
+  dual_iff r s r' s' hr hs :=
+    h.dual_iff r.unrestrict s.unrestrict r'.unrestrict s'.unrestrict hr hs
+
+/-- **The components are the same** across a pattern of links. -/
+theorem linkPattern_component_eq (h : R.LinkPattern R' S S') (N o : Nat) :
+    R.component S N o = R'.component S' N o := by
+  unfold RawConstellation.component
+  refine List.filter_congr fun j _ => ?_
+  have hs : (R j).isSome = (R' j).isSome := by
+    have := h.shape j
+    cases hR : R j <;> cases hR' : R' j <;> simp_all
+  simp only [hs, decide_eq_decide]
+  exact and_congr Iff.rfl ⟨fun hr => hr.of_linkPattern h, fun hr => hr.of_linkPattern h.symm⟩
+
+/-- **Tree components are the same** across a pattern of links. -/
+theorem linkPattern_treeComponent_iff (h : R.LinkPattern R' S S') :
+    R.TreeComponent S N o ↔ R'.TreeComponent S' N o := by
+  unfold RawConstellation.TreeComponent
+  rw [linkPattern_component_eq h]
+  exact DependencyAcyclic.linkPattern_iff (linkPattern_restrict h _)
+
+/-- **A class has a vertex at a star exactly when its image across does**: moving a diagram
+across keeps its vertex labels. -/
+theorem hasVertexAt_across (h : R.LinkCorrespondence R' S S')
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S) {j : Nat} :
+    d.HasVertexAt j → (d.across h).HasVertexAt j := fun hd => by
+  obtain ⟨v, hv⟩ := hd.of_class (presentedDiagramOver d.onRaw) d.onRaw_class
+  exact ⟨presentedDiagramOver (d.onRaw.across h), rfl, v, hv⟩
+
+theorem hasVertexAt_across_iff
+    (h : R.LinkCorrespondence R' S S') (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S)
+    {j : Nat} : (d.across h).HasVertexAt j ↔ d.HasVertexAt j :=
+  ⟨fun hd => by
+    have := hasVertexAt_across h.symm (d.across h) hd
+    rwa [RayInjectiveCorrectSaturatedDiagram.across_across] at this,
+   hasVertexAt_across h d⟩
+
+/-- **Lemma CL**, as N states it, under at most one partner (H3). Let `Φ` have bounded support, at
+most one partner for `B` and finitely many correct saturated classes, and let `d` be a class with a
+vertex at `o`. Then the component of `o` in `D[Φ; B]` is a tree, `d`'s stars are exactly its stars,
+`d` is the only class with a vertex at `o`, and `d`'s diagram uses each star once. -/
+theorem classLinearity_atMostOnePartner (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B)
+    (hfin : Φ.FiniteClasses B) (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B)
+    (ho : d.HasVertexAt o) :
+    Φ.TreeComponent B N o ∧
+      (∀ j, d.HasVertexAt j ↔ j ∈ Φ.component B N o) ∧
+      (∀ d' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B, d'.HasVertexAt o → d' = d) ∧
+      Function.Injective d.onRaw.presentation.map.vertex := by
+  have hc := RawConstellation.linkCorrespondence_eraseUnlinked (Φ := Φ) (B := B)
+  have hp := hc.linkPattern
+  obtain ⟨htreeE, hstarsE, huniqE, -⟩ :=
+    classLinearity hN.eraseUnlinked hone.uniquePartners_eraseUnlinked (hc.finiteClasses hfin)
+      (d.across hc) (hasVertexAt_across hc d ho)
+  have htree : Φ.TreeComponent B N o := (linkPattern_treeComponent_iff hp).mpr htreeE
+  obtain ⟨v, hv⟩ := ho.of_class (presentedDiagramOver d.onRaw) d.onRaw_class
+  refine ⟨htree, fun j => ?_, fun d' hd' => ?_,
+    htree.vertex_injective d.onRaw d.onRaw_rayInjective (Φ.mem_component_of_vertex hN d.onRaw hv)⟩
+  · rw [← hasVertexAt_across_iff hc d, hstarsE, linkPattern_component_eq hp]
+  · have e := huniqE _ (hasVertexAt_across hc d' hd')
+    have e' := congrArg (RayInjectiveCorrectSaturatedDiagram.across hc.symm) e
+    rwa [RayInjectiveCorrectSaturatedDiagram.across_across,
+      RayInjectiveCorrectSaturatedDiagram.across_across] at e'
+
+/-- **Every star lies in at most one class** (under the hypotheses of CL). -/
+theorem unique_class_at (hN : Φ.SupportBelow N) (hone : Φ.AtMostOnePartner B)
+    (hfin : Φ.FiniteClasses B) {d d' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) B}
+    {j : Nat} (hd : d.HasVertexAt j) (hd' : d'.HasVertexAt j) : d' = d :=
+  (classLinearity_atMostOnePartner (N := N) hN hone hfin d hd).2.2.1 d' hd'
+
+end AtMostOne
 
 end TranscendentalSyntax.SourceStellar.R00Obstructions
