@@ -1,5 +1,8 @@
 import Probe.R00LemmaS
 import Probe.R00Fox
+import Probe.R00FoxModel
+import Probe.R00NoTerminal
+import Probe.R00TypedTerms
 
 /-!
 # Research probe (#58, C3): the axioms of the headline theorems of review 29's R00 probe
@@ -12,10 +15,10 @@ of `propext`, `Classical.choice` and `Quot.sound`.
 open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 
 -- Lemma S
-#print axioms TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.lemmaS
-#print axioms TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.placed_literal_star_holds_other
-#print axioms TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.placed_input_exists
-#print axioms TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.placed_negPar_input_unique
+#print axioms lemmaS
+#print axioms placed_literal_star_holds_other
+#print axioms placed_input_exists
+#print axioms placed_negPar_input_unique
 
 -- the category C
 #print axioms PresDelta.ucomp
@@ -23,8 +26,9 @@ open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 #print axioms presDelta_idt
 #print axioms presEps_idt
 #print axioms StarPoly.ucomp_assoc
+#print axioms medial
 
--- Fox's theorem
+-- Fox's theorem, abstractly
 #print axioms Cotensor.fox
 #print axioms Cotensor.fox_eps
 #print axioms Cotensor.fox_delta
@@ -33,5 +37,21 @@ open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 #print axioms Cotensor.parArrow_idt
 #print axioms Cotensor.parArrow_ucomp
 
--- Theorem T, abstractly
+-- Fox's theorem in R00
+#print axioms admCotensor
+#print axioms fox_R00
+
+-- Theorem T
 #print axioms Cotensor.no_terminal
+#print axioms proj_ne_R00
+#print axioms noTerminal_R00
+
+-- K3, the term level
+#print axioms inM_substX
+#print axioms unifiable_of_inM
+#print axioms FamHom.comp_assoc
+#print axioms FamHom.id_comp
+#print axioms FamHom.comp_id
+#print axioms FamHom.pair_fst_snd
+#print axioms FamHom.fst_pair
+#print axioms FamHom.snd_pair
