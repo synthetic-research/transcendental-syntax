@@ -1,0 +1,18 @@
+Part of #58 (C3), review 19: the calculus G_lin, its static correspondence and its provability
+
+Research probe on research/c3-linear-sector, never merged into main.
+
+- Probe/LinearCalculus.lean (item 6):
+  - G_lin: G with linear axioms (GLinAxiom, glin);
+  - a block net has linear classes exactly when its blocks are linear
+    (linClasses_blockNet_iff), and a cut-free derivation is in G_lin
+    exactly when its blocks are linear (blocks_lin_iff_glin);
+  - the static correspondence, restricted: the net of a cut-free G_lin
+    derivation is a linear G-net (linNet_gnetStatic), and every linear
+    G-net is presented by the net of a cut-free G_lin derivation
+    (exists_glin_net, through main's sequentialisation); no hMGU;
+  - provability: cut-free G_lin proves exactly what MLL+MIX (the library's
+    Derivation) proves (gLinProvCF_iff): MIX by fusion keeps linearity
+    (gLinAxiom_fuse, GLinProvCF.mix), and a linear axiom is its pairs
+    joined by MIX (dProv_of_linear).
+- Probe/LinearAxioms.lean: the axioms of item 6's headlines.

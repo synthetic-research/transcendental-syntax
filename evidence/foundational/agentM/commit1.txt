@@ -1,0 +1,13 @@
+Part of #58 (C3), review 20: Lemma 2.1, ~E on G-nets is the star partition and the class partition
+
+M2.9's reduction, in a new probe file, Probe/ErasedSeparation.lean. Two G-nets are equal up to ~E
+exactly when they have the same star partition and the same class partition
+(erasedEquivalent_iff_partitions).
+
+The class partition does not depend on the presentation (pairPart_presentationEquivalent). With
+equal partitions, an equivalence of presentations is built from the leaves: the stars and the rays
+are matched by their leaves, and each star's variables by a permutation that extends the matching
+of its classes (presentationEquivalent_of_partitions).
+
+Probe/LinearAxioms.lean prints the axioms of the three headlines: at most propext,
+Classical.choice and Quot.sound.

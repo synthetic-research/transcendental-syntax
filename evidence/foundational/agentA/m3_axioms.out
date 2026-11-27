@@ -1,0 +1,365 @@
+'TranscendentalSyntax.MLL.LocalisedStellar.IsArrow.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.wiredCut_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.PlainSiteEquivalent.wiredCut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.wiredCut_congr_equivalent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.wiredCut_assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.comp_sequential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.comp_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.comp_parallel_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.comp_equivariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.comp_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.arrow_laws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.arrows_rightStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.comp_identity_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.identity_law_fails_morphism' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.no_left_identity_tensor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.no_left_identity_negAtom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.no_right_identity_atom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.no_right_identity_par' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.kerNorm_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.kerNorm_wiredCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.kerNorm_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.kernelArrows_rightStarUnits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.kernelIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.wiredCut_same_frozenCut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.exWiredCut_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.IsArrow.perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.genericPairAt_not_par' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.fusedStar_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.member_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.isAdmissibleArrow_closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.IsAdmissibleArrow.comp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.isAdmissibleArrow_comp_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.IsAdmissibleArrow.congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.IsAdmissibleArrow.perm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.etaWires_isAdmissibleArrow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.etaWires_roots_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.comp_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.identity_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.admissible_arrow_laws' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.admissibleArrows_rightStarUnits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.admissible_category' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.admissible_biorthogonal_ne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.not_exists_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.coveringArrow_isAdmissibleArrow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.exists_admissible_not_definable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.exists_admissible_not_interp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.isSignTestedArrow_closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTested_wiredCut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.erasedEquivalent_repComp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.erasedEquivalent_wiredCut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.isSignTestedArrow_erasedEquivalent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.etaWires_roots_signTested' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.erasedArrows_rightStarUnits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTestedArrows_rightStarUnits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTested_arrow_laws' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.homCompE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.clsE_not_injective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.degree_comp' depends on axioms: [propext, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.listDefect_homComp' depends on axioms: [propext, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTestedAt_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.defect_cut' depends on axioms: [propext, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.oddStar_signTestedAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.fusedStar_signTestedAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTestedHom_degree_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.exists_signTestedHom_even' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.isSignTestedArrow_degree_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.not_signTested_both' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.not_signTested_nil' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTest_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTest_relocate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.linkingToErased_comp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.linkingToErased_bijective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.degreeZeroIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTestedHom_nil_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.IsSignTestedArrow.admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTest_iff_polar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.empty_polar_not_signTest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_erasedEquivalent_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.placed_erasedEquivalent_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_context_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTested_iff_variableSide_variableClasses' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.fusedStar_not_definable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.paddedVehicle_isSignTestedArrow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.fusedStar_cut_wire_not_definable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.isSignTestedArrow_of_definable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.defect_eq_starSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.defect_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.placed_signTest_biorthogonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.definable_biorthogonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netActP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netIdentP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.fuse_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.fuseClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.actClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.fuseBlocks_gnet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_unit_left' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_unit_right' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_assoc_after' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_assoc_before' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_parallel_out_ba' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_parallel_out_ab' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_parallel_in_ab' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_parallel_in_ba' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_equivariance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_composites' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netP_rightStarUnits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.fusionLaws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.IsFusion.append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.IsFusion.natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.IsFusion.units' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.IsFusion.bound_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.endsNodup_cutWires' depends on axioms: [propext, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netActE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netIdentE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.gnetArrows_rightStarUnits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.gnetIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.comp_erasedEquivalent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.erasedEquivalent_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netCompP_eq_netCompE' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netActP_eq_netActE' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netIdentP_eq_netIdentE' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netIsoPE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.CompositionExecution.fuseBlocks_presents_comp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.composition_execution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.presentationEquivalent_iff_erasedEquivalent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.derivCompE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.derivIsoS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.derivArrows_rightStarUnits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.derivToNetS_derivCompE' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.derivHomIsoS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.derivHomIsoS_toFun' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.composition_static' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.gAxiom_fuse' depends on axioms: [propext, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.nil_elim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.signTested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.ofSignTested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.gnet_represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.ident' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.over' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.derivCompE_mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.interpE_derivCompE' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.isDefinableArrow_iff_pairing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTestedAt_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.listDefect_mix' depends on axioms: [propext, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.homAct_refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.homAct_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netActP_refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.netActP_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.gProv_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.gProvCF_iff_mixFree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.not_mixFree_of_listDefect' depends on axioms: [propext, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.missingLeafMember_not_isAdmissibleArrow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.orthogonal_missingLeafMember' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTest_iff_definable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTest_iff_definable_of_placed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.placed_of_variableSide' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.signTested_of_variableSide' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.kerNorm_unit_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.placed_etaWires' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.gnetComp_fusedBlocks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.placed_test_oneClassTree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.placed_starPartition_orth' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.exists_patternedTest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.variableClasses_of_signTested' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.SitePartition.tree_fuse_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TranscendentalSyntax.MLL.LocalisedStellar.GNet.fuse' depends on axioms: [propext, Classical.choice, Quot.sound]

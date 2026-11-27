@@ -1,0 +1,29 @@
+xy4      typed   contains    inDes=  4 pass= 1 (nets 0, non-nets 1) undecided=0
+      non-net passes: [+0(x0_0), -1(x0_0), +2(x0_1), -3(x0_1)]  fused-shape=True
+xy4      typed   exactly-one inDes=  4 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+tens3    typed   contains    inDes=  9 pass= 1 (nets 1, non-nets 0) undecided=0
+tens3    typed   exactly-one inDes=  9 pass= 1 (nets 1, non-nets 0) undecided=0
+         nets of the sequent: 1; strict pass set == nets: True
+swap     typed   contains    inDes=  9 pass= 1 (nets 1, non-nets 0) undecided=0
+swap     typed   exactly-one inDes=  9 pass= 1 (nets 1, non-nets 0) undecided=0
+         nets of the sequent: 1; strict pass set == nets: True
+nonprov4b typed   contains    inDes=  1 pass= 0 (nets 0, non-nets 0) undecided=0
+nonprov4b typed   exactly-one inDes=  1 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+x0x1x2   typed   contains    inDes=  1 pass= 0 (nets 0, non-nets 0) undecided=0
+x0x1x2   typed   exactly-one inDes=  1 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+x0x1px2  typed   contains    inDes=  1 pass= 0 (nets 0, non-nets 0) undecided=0
+x0x1px2  typed   exactly-one inDes=  1 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+t3a      typed   contains    inDes=  6 pass= 0 (nets 0, non-nets 0) undecided=0
+t3a      typed   exactly-one inDes=  6 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+p3a      typed   contains    inDes=  2 pass= 0 (nets 0, non-nets 0) undecided=0
+p3a      typed   exactly-one inDes=  2 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+xy4t     typed   contains    inDes=  9 pass= 1 (nets 1, non-nets 0) undecided=0
+xy4t     typed   exactly-one inDes=  9 pass= 1 (nets 1, non-nets 0) undecided=0
+         nets of the sequent: 1; strict pass set == nets: True
+done

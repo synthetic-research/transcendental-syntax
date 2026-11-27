@@ -1,0 +1,18 @@
+pxy      typed   contains    inDes=  4 pass= 1 (nets 0, non-nets 1) undecided=0
+      non-net passes: [+0l(x0_0), +0r(x0_1), -1(x0_0), -2(x0_1)]  fused-shape=True
+pxy      typed   exactly-one inDes=  4 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+pxxp     typed   contains    inDes=  4 pass= 1 (nets 0, non-nets 1) undecided=0
+      non-net passes: [+0l(x0_0), -0r(x0_0), +1(x0_1), -2(x0_1)]  fused-shape=True
+pxxp     typed   exactly-one inDes=  4 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+tz6      typed   contains    inDes= 54 pass= 2 (nets 0, non-nets 2) undecided=0
+      non-net passes: [+0l(x0_0), -1(x0_0)] [+0r(x1_0), -2(x1_0), +3(x1_1), -4(x1_1)]  fused-shape=True
+      non-net passes: [+0r(x0_0), -2(x0_0)] [+0l(x1_0), -1(x1_0), +3(x1_1), -4(x1_1)]  fused-shape=True
+tz6      typed   exactly-one inDes= 54 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+mix2     typed   contains    inDes=  8 pass= 1 (nets 0, non-nets 1) undecided=0
+      non-net passes: [+0(x0_0), -1(x0_0), +2(x0_1), -3(x0_1), +4(x0_2), -5(x0_2)]  fused-shape=True
+mix2     typed   exactly-one inDes=  8 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+done

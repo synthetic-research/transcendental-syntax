@@ -1,0 +1,8 @@
+V4 hand-made constellations (vmax 6):
+  double-consistent: evaluator amop=True finite=False classes=0 info=[('cycle', 2, True)]; brute force correct classes by size {2: 1, 6: 1, 4: 1}, all saturated diagrams 3
+  double-split: evaluator amop=True finite=True classes=0 info=[('cycle', 2, False)]; brute force correct classes by size {}, all saturated diagrams 3
+  note: evaluator amop=False finite=True classes=0 info=[]; brute force correct classes by size {4: 1, 6: 1, 2: 1}, all saturated diagrams 3
+  occurs: evaluator amop=True finite=True classes=0 info=[('cycle-general', 2, False)]; brute force correct classes by size {}, all saturated diagrams 3
+  tree-var: evaluator amop=True finite=True classes=1 info=[('tree', 3, True)]; brute force correct classes by size {3: 1}, all saturated diagrams 1
+  blank-pair: evaluator amop=True finite=True classes=2 info=[('tree', 1, True), ('tree', 2, True)]; brute force correct classes by size {1: 1, 2: 1}, all saturated diagrams 2
+V4 (tests and G-nets, <= 4 leaves, vmax 8): {'V4 checks': 1600, 'V4 infinite': 205, 'V4 infinite with a degree-2 cover seen': 205}

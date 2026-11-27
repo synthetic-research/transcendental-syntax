@@ -1,0 +1,14 @@
+Part of #58 (C3), review 19: the linear sector's definitions and M2.4, in a Lean probe
+
+Research probe on research/c3-linear-sector, never merged into main.
+
+- Probe/LinearSector.lean (item 1): linear classes (LinClasses), linear
+  members (LinMember), their invariance under presentation, and closure
+  under ~E (LinMember.of_erasedEquivalent).
+- Probe/LinearTests.lean (item 2): the colour trees T_{W,c}; H9/H12
+  (orthogonal_colourTreeTest_iff_split); M2.4: Lin = SignTested ∩ F_lin^⊥
+  (linMember_iff_neg), Lin as the orthogonal of tests of the model
+  (linMember_eq_neg), and Lin^⊥⊥ = Lin (linMember_biorthogonal).
+- Probe/LinearAxioms.lean: the axioms of the headlines (propext,
+  Classical.choice and Quot.sound at most).
+- lakefile.toml: the Probe library.

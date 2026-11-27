@@ -1,0 +1,19 @@
+Part of #58 (C3), review 19: the linear sector is closed under the wired cut (M2.8), by a charge count
+
+Research probe on research/c3-linear-sector, never merged into main.
+
+- Probe/LinearCut.lean (item 3): through C = E (fuseBlocks_presents_comp),
+  the wired cut of two linear members is presented by the static fusion of
+  their blocks. In each output class the charge is zero
+  (fusion_count_balanced): the classes of a component balance
+  (compAll_balanced, by the class mate), and its wire ends balance
+  (compAll_ends_balanced, by the other end of each wire, whose sign is the
+  opposite: wire_signs_opposite, from cutSign_left and cutSign_right). With
+  at most one positive entry per class, from (c) of the composite G-net
+  (GNet.comp, sign-tested by signTested_wiredCut), every output class is one
+  positive and one negative entry (linClasses_blockNet_of_balanced). The
+  headline is linMember_wiredCut.
+- Lemma F is not needed: a component whose entries with a name are all wire
+  ends, such as a cycle of classes and wires, leaves no output class
+  (no_output_class_of_all_ends).
+- Probe/LinearAxioms.lean: the axioms of item 3's headlines.

@@ -1,0 +1,9 @@
+max leaves 6 atoms 2 max formula leaves 2
+{'seqs': 13393, 'pairings': 3007, 'mixcorrect': 2119, 'image': 2119, 'fibre_sizes': {1: 1171, 2: 948, 0: 888}, 'members': 3067}
+failures 0
+max leaves 6 atoms 1 max formula leaves 3
+{'seqs': 3839, 'pairings': 6741, 'mixcorrect': 3123, 'image': 3123, 'fibre_sizes': {1: 1971, 2: 1152, 0: 3618}, 'members': 4275}
+failures 0
+max leaves 8 atoms 1 max formula leaves 2
+{'seqs': 1286, 'pairings': 5709, 'mixcorrect': 4151, 'image': 4151, 'fibre_sizes': {1: 1475, 4: 1884, 0: 1558, 3: 648, 2: 144}, 'members': 11243}
+failures 0

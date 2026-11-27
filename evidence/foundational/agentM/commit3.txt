@@ -1,0 +1,16 @@
+Part of #58 (C3), review 20: M2.9, ~E is complete on the sign-tested sector
+
+The headline (erasedEquivalent_iff_orthogonal): for a nonempty apart placement, two sign-tested
+members are equal up to ~E exactly when every test in the universe of the leaves is orthogonal to
+both or to neither. The direction from ~E is main's orthogonal_erasedEquivalent_iff. Conversely, by
+Lemma 2.1 the members' erased forms differ in their star partitions or in their class partitions.
+
+The first case is separated by the test of exists_test_of_starPartition. The second case
+(exists_test_of_pairPart) is separated by the research branch's colour test blank + T_{W,c}, with c
+colouring alone one class of the first member that does not contain a class of the second: no class
+of the first member is split, and one of the second member's classes is
+(orthogonal_colourTreeTest_iff_split).
+
+The hypothesis that the placement is nonempty follows from sign-testedness; it is kept, unused, to
+state M2.9 as fixed. Probe/LinearAxioms.lean prints the axioms of the two new headlines: at most
+propext, Classical.choice and Quot.sound.

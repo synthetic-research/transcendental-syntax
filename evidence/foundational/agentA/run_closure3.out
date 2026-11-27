@@ -1,0 +1,1 @@
+three-leaf cut formulas, contexts <= 2 leaves: {'pairs': 139200, 'closure_fail': 0, 'forest_fail': 0, 'vanished': 0, 'lin_pairs': 32, 'lin_fail': 0, 'nc_pairs': 109376, 'nc_fail': 0, 'nl_pairs': 2240, 'nl_fail': 0}

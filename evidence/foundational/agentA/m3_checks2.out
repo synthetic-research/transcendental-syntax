@@ -1,0 +1,539 @@
+IsSignTestedArrow : TranscendentalSyntax.MLL.Placement →
+  TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature → Prop
+SignTested : TranscendentalSyntax.MLL.Placement →
+  TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature → Prop
+isSignTestedArrow_closed : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)),
+  ClosedClass hMGU IsSignTestedArrow
+signTested_wiredCut : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {A : TranscendentalSyntax.MLL.Formula} {w v : TranscendentalSyntax.MLL.SequentVertex}
+  {Γ Δ : TranscendentalSyntax.MLL.Placement}
+  {f g : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  TranscendentalSyntax.MLL.PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)) →
+    placed ((A, w) :: Γ) f →
+      placed ((A.dual, v) :: Δ) g →
+        Orthogonal (TranscendentalSyntax.MLL.placedSites ((A, w) :: Γ)) (signTest ((A, w) :: Γ)) f →
+          Orthogonal (TranscendentalSyntax.MLL.placedSites ((A.dual, v) :: Δ)) (signTest ((A.dual, v) :: Δ)) g →
+            placed (Γ ++ Δ) (wiredCut hMGU A w v f g) ∧
+              Orthogonal (TranscendentalSyntax.MLL.placedSites (Γ ++ Δ)) (signTest (Γ ++ Δ)) (wiredCut hMGU A w v f g)
+erasedEquivalent_repComp : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {A : TranscendentalSyntax.MLL.Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula}
+  {g g' f f' : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  ErasedEquivalent g g' →
+    ErasedEquivalent f f' → ErasedEquivalent (repComp hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ g f) (repComp hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ g' f')
+@erasedEquivalent_wiredCut : ∀
+  {Φ Φ' Ψ Ψ' : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature}
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {A : TranscendentalSyntax.MLL.Formula} {w w' : TranscendentalSyntax.MLL.SequentVertex},
+  ErasedEquivalent Φ Φ' →
+    ErasedEquivalent Ψ Ψ' → ErasedEquivalent (wiredCut hMGU A w w' Φ Ψ) (wiredCut hMGU A w w' Φ' Ψ')
+@isSignTestedArrow_erasedEquivalent : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ Φ' : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  ErasedEquivalent Φ Φ' → (IsSignTestedArrow Θ Φ ↔ IsSignTestedArrow Θ Φ')
+etaWires_roots_signTested : ∀ (A : TranscendentalSyntax.MLL.Formula),
+  IsSignTestedArrow (TranscendentalSyntax.MLL.rootPlacement [A, A.dual] 0) (etaWires A (0, []) (1, []))
+erasedArrows_rightStarUnits : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)),
+  RightStarPolycategoryUnits TranscendentalSyntax.MLL.Formula.dual (HomE hMGU) (fun {Γ Γ'} => homActE hMGU)
+    (homCompE hMGU) (homIdentE hMGU)
+signTestedArrows_rightStarUnits : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)),
+  RightStarPolycategoryUnits TranscendentalSyntax.MLL.Formula.dual (Hom hMGU ⋯) (fun {Γ Γ'} => homAct hMGU ⋯)
+    (homComp hMGU ⋯) (homIdent hMGU ⋯ etaWires_roots_signTested)
+signTested_arrow_laws : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)),
+  CyclicOperadUnitLaws (arrowData hMGU IsSignTestedArrow) fun A x y => etaWires A.dual x y
+HomE : (∀ (n : Nat),
+    TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+      (Fin n)) →
+  List TranscendentalSyntax.MLL.Formula → Type
+homCompE : (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)) →
+  (A : TranscendentalSyntax.MLL.Formula) →
+    {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula} →
+      HomE hMGU (Ψ₁ ++ A.dual :: Ψ₂) → HomE hMGU (Δ₁ ++ A :: Δ₂) → HomE hMGU (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)
+clsE_not_injective : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  (i : Nat), ¬Function.Injective (clsE hMGU)
+@degree_comp : ∀ {A : TranscendentalSyntax.MLL.Formula} {w v : TranscendentalSyntax.MLL.SequentVertex}
+  {Γ Δ : TranscendentalSyntax.MLL.Placement}, degree (Γ ++ Δ) = degree ((A, w) :: Γ) + degree ((A.dual, v) :: Δ)
+listDefect_homComp : ∀ (A : TranscendentalSyntax.MLL.Formula) (Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula),
+  listDefect (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) = listDefect (Δ₁ ++ A :: Δ₂) + listDefect (Ψ₁ ++ A.dual :: Ψ₂)
+signTestedAt_cut : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {A : TranscendentalSyntax.MLL.Formula} {w v : TranscendentalSyntax.MLL.SequentVertex}
+  {Γ Δ : TranscendentalSyntax.MLL.Placement}
+  {f g : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature} {i j : Int},
+  TranscendentalSyntax.MLL.PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)) →
+    SignTestedAt i ((A, w) :: Γ) f →
+      SignTestedAt j ((A.dual, v) :: Δ) g → SignTestedAt (i + j) (Γ ++ Δ) (wiredCut hMGU A w v f g)
+@defect_cut : ∀ {A : TranscendentalSyntax.MLL.Formula} {w v : TranscendentalSyntax.MLL.SequentVertex}
+  {Γ Δ : TranscendentalSyntax.MLL.Placement}, defect (Γ ++ Δ) = defect ((A, w) :: Γ) + defect ((A.dual, v) :: Δ)
+oddStar_signTestedAt : ∀ (i j : Nat), SignTestedAt 1 (TranscendentalSyntax.MLL.rootPlacement (oddSequent i j) 0) oddStar
+fusedStar_signTestedAt : ∀ (i j : Nat),
+  SignTestedAt 2 ((TranscendentalSyntax.MLL.Formula.atom i, 0, []) :: fusedSequentTail i j) fusedStar
+signTestedHom_degree_iff : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  (d : Int), (∃ Γ, listDefect Γ = d ∧ Nonempty (Hom hMGU ⋯ Γ)) ↔ 0 ≤ d
+exists_signTestedHom_even : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  (k : Nat), ∃ Γ, listDefect Γ = 2 * ↑k ∧ Nonempty (Hom hMGU ⋯ Γ)
+@isSignTestedArrow_degree_zero_iff : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  IsSignTestedArrow Θ Φ ∧ degree Θ = 0 ↔ TranscendentalSyntax.MLL.PlacedApart Θ ∧ DefinableUpToErased Θ Φ
+@not_signTested_both : ∀ {A : TranscendentalSyntax.MLL.Formula} {w v : TranscendentalSyntax.MLL.SequentVertex},
+  TranscendentalSyntax.MLL.PlacedApart [(A, w)] →
+    TranscendentalSyntax.MLL.PlacedApart [(A.dual, v)] →
+      ∀ {f' g' : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+        SignTested [(A, w)] f' → SignTested [(A.dual, v)] g' → False
+@not_signTested_nil : ∀ {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  ¬SignTested [] Φ
+@signTest_perm : ∀ {Θ Θ' : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  List.Perm Θ Θ' →
+    TranscendentalSyntax.MLL.PlacedApart Θ →
+      placed Θ Φ →
+        Orthogonal (TranscendentalSyntax.MLL.placedSites Θ) (signTest Θ) Φ →
+          Orthogonal (TranscendentalSyntax.MLL.placedSites Θ') (signTest Θ') Φ
+@signTest_relocate : ∀ {Θ Θ' : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature}
+  {ρ : TranscendentalSyntax.MLL.SiteRelocation},
+  MovesPlacement ρ Θ Θ' →
+    TranscendentalSyntax.MLL.PlacedApart Θ →
+      placed Θ Φ →
+        Orthogonal (TranscendentalSyntax.MLL.placedSites Θ) (signTest Θ) Φ →
+          Orthogonal (TranscendentalSyntax.MLL.placedSites Θ') (signTest Θ') (ρ.relocate Φ)
+linkingToErased_comp : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {Γ Δ : List TranscendentalSyntax.MLL.Formula} {A : TranscendentalSyntax.MLL.Formula}
+  {L L₁ L₂ : TranscendentalSyntax.MLL.Links} (h₁ : IsCorrectLinking (A :: Γ) L₁)
+  (h₂ : IsCorrectLinking (A.dual :: Δ) L₂) (h : IsComposedLinking Γ Δ A L₁ L₂ L),
+  homCompE hMGU A (linkingToErased hMGU (Quotient.mk (linkingSetoid ([] ++ A.dual :: Δ)) ⟨L₂, h₂⟩))
+      (linkingToErased hMGU (Quotient.mk (linkingSetoid ([] ++ A :: Γ)) ⟨L₁, h₁⟩)) =
+    homActE hMGU (ListIso.ofEq ⋯) (linkingToErased hMGU (Quotient.mk (linkingSetoid (Γ ++ Δ)) ⟨L, ⋯⟩))
+linkingToErased_bijective : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {Γ : List TranscendentalSyntax.MLL.Formula},
+  listDefect Γ = 0 → Function.Injective (linkingToErased hMGU) ∧ Function.Surjective (linkingToErased hMGU)
+degreeZeroIso : (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)) →
+  StarIsoUnits TranscendentalSyntax.MLL.Formula.dual (Hom hMGU ⋯) (HomE0 hMGU) (fun {Γ Γ'} => homAct hMGU ⋯)
+    (fun {Γ Γ'} => homActE0 hMGU) (homComp hMGU ⋯) (homCompE0 hMGU) (homIdent hMGU ⋯ etaWires_roots_definable)
+    (homIdentE0 hMGU)
+signTestedHom_nil_empty : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)),
+  ¬Nonempty (Hom hMGU ⋯ [])
+@IsSignTestedArrow.admissible : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  IsSignTestedArrow Θ Φ → IsAdmissibleArrow Θ Φ
+@signTest_iff_polar : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    placed Θ Φ →
+      (Orthogonal (TranscendentalSyntax.MLL.placedSites Θ) (signTest Θ) Φ ↔
+        IsAdmissibleArrow Θ Φ ∧ VariablePayloads Φ ∧ PolarConflict Φ)
+empty_polar_not_signTest : ∀ (i : Nat) (w : TranscendentalSyntax.MLL.SequentVertex),
+  placed [(TranscendentalSyntax.MLL.Formula.negAtom i, w)]
+      (TranscendentalSyntax.SourceStellar.emptyConstellation TranscendentalSyntax.MLL.signature) ∧
+    VariablePayloads (TranscendentalSyntax.SourceStellar.emptyConstellation TranscendentalSyntax.MLL.signature) ∧
+      PolarConflict (TranscendentalSyntax.SourceStellar.emptyConstellation TranscendentalSyntax.MLL.signature) ∧
+        ¬Orthogonal (TranscendentalSyntax.MLL.placedSites [(TranscendentalSyntax.MLL.Formula.negAtom i, w)])
+            (signTest [(TranscendentalSyntax.MLL.Formula.negAtom i, w)])
+            (TranscendentalSyntax.SourceStellar.emptyConstellation TranscendentalSyntax.MLL.signature)
+@orthogonal_erasedEquivalent_iff : ∀
+  {Φ Φ' : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  ErasedEquivalent Φ Φ' →
+    ∀ (L : TranscendentalSyntax.MLL.StableSite → Prop)
+      (T : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature),
+      Orthogonal L T Φ ↔ Orthogonal L T Φ'
+@placed_erasedEquivalent_iff : ∀
+  {Φ Φ' : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  ErasedEquivalent Φ Φ' → ∀ (Θ : TranscendentalSyntax.MLL.Placement), placed Θ Φ ↔ placed Θ Φ'
+@orthogonal_context_iff : ∀
+  {Φ Φ' : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature}
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  (steps : List ContextStep),
+  ErasedEquivalent Φ Φ' →
+    ∀ (L : TranscendentalSyntax.MLL.StableSite → Prop)
+      (T : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature),
+      Orthogonal L T (applyContext hMGU steps Φ) ↔ Orthogonal L T (applyContext hMGU steps Φ')
+@signTested_iff_variableSide_variableClasses : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    (SignTested Θ Φ ↔ VariableSide Θ (erasePlain Φ) ∧ VariableClasses Θ (erasePlain Φ) ∧ PolarConflict (erasePlain Φ))
+fusedStar_not_definable : ∀ (i j : Nat),
+  IsAdmissibleArrow (TranscendentalSyntax.MLL.rootPlacement (fusedSequent i j) 0) fusedStar ∧
+    ¬IsDefinableArrow (TranscendentalSyntax.MLL.rootPlacement (fusedSequent i j) 0) fusedStar
+paddedVehicle_isSignTestedArrow : ∀ (i : Nat)
+  {t : TranscendentalSyntax.SourceStellar.Term TranscendentalSyntax.MLL.signature},
+  TranscendentalSyntax.SourceStellar.PlainTerm t →
+    IsSignTestedArrow
+        (TranscendentalSyntax.MLL.rootPlacement
+          [TranscendentalSyntax.MLL.Formula.atom i, TranscendentalSyntax.MLL.Formula.negAtom i] 0)
+        (paddedVehicle t) ∧
+      degree
+            (TranscendentalSyntax.MLL.rootPlacement
+              [TranscendentalSyntax.MLL.Formula.atom i, TranscendentalSyntax.MLL.Formula.negAtom i] 0) =
+          0 ∧
+        ∀ (Φ' : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature),
+          PlainSiteEquivalent (paddedVehicle t) Φ' →
+            ¬IsDefinableArrow
+                (TranscendentalSyntax.MLL.rootPlacement
+                  [TranscendentalSyntax.MLL.Formula.atom i, TranscendentalSyntax.MLL.Formula.negAtom i] 0)
+                Φ'
+fusedStar_cut_wire_not_definable : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  (i j : Nat),
+  ¬DefinableUpToErased (fusedSequentTail i j ++ [(TranscendentalSyntax.MLL.Formula.atom i, 5, [])])
+      (wiredCut hMGU (TranscendentalSyntax.MLL.Formula.atom i) (0, []) (4, []) fusedStar
+        (etaWires (TranscendentalSyntax.MLL.Formula.negAtom i) (4, []) (5, [])))
+@isSignTestedArrow_of_definable : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  IsDefinableArrow Θ Φ → IsSignTestedArrow Θ Φ
+@defect_eq_starSum : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature}
+  {c : TranscendentalSyntax.MLL.StableSite → TranscendentalSyntax.MLL.Branch},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    Θ ≠ [] →
+      placed Θ Φ →
+        Orthogonal (TranscendentalSyntax.MLL.placedSites Θ) (placedTest Θ c) Φ →
+          ∀ {M N : Nat},
+            Φ.SupportBelow M →
+              (∀ (ℓ : TranscendentalSyntax.MLL.StableSite), TranscendentalSyntax.MLL.placedSites Θ ℓ → ℓ.key < N) →
+                defect Θ = starSum Φ (fun k => ↑(heldCount N Φ (TranscendentalSyntax.MLL.placedSign Θ) k) - 2) M
+@defect_nonneg : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature}
+  {c : TranscendentalSyntax.MLL.StableSite → TranscendentalSyntax.MLL.Branch},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    Θ ≠ [] → placed Θ Φ → Orthogonal (TranscendentalSyntax.MLL.placedSites Θ) (placedTest Θ c) Φ → 0 ≤ defect Θ
+@placed_signTest_biorthogonal : ∀ {Θ : TranscendentalSyntax.MLL.Placement},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    neg (TranscendentalSyntax.MLL.placedSites Θ)
+        (neg (TranscendentalSyntax.MLL.placedSites Θ) fun Φ =>
+          placed Θ Φ ∧ Orthogonal (TranscendentalSyntax.MLL.placedSites Θ) (signTest Θ) Φ) =
+      fun Φ => placed Θ Φ ∧ Orthogonal (TranscendentalSyntax.MLL.placedSites Θ) (signTest Θ) Φ
+@definable_biorthogonal : ∀ {Θ : TranscendentalSyntax.MLL.Placement},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    Θ ≠ [] →
+      neg (TranscendentalSyntax.MLL.placedSites Θ) (neg (TranscendentalSyntax.MLL.placedSites Θ) (IsDefinableArrow Θ)) =
+        DefinableUpToErased Θ
+NetP : List TranscendentalSyntax.MLL.Formula → Type
+NetE : List TranscendentalSyntax.MLL.Formula → Type
+netCompP : FuseClosed →
+  (A : TranscendentalSyntax.MLL.Formula) →
+    {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula} →
+      NetP (Ψ₁ ++ A.dual :: Ψ₂) → NetP (Δ₁ ++ A :: Δ₂) → NetP (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)
+netActP : ActClosed → {Γ Γ' : List TranscendentalSyntax.MLL.Formula} → ListIso Γ Γ' → NetP Γ → NetP Γ'
+netIdentP : (A : TranscendentalSyntax.MLL.Formula) → NetP [A, A.dual]
+GNet.fuse_congr : ∀ (hC : FuseClosed) {A : TranscendentalSyntax.MLL.Formula}
+  {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula}
+  {N₂ N₂' : GNet (TranscendentalSyntax.MLL.rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0)}
+  {N₁ N₁' : GNet (TranscendentalSyntax.MLL.rootPlacement (Δ₁ ++ A :: Δ₂) 0)},
+  N₂.stars.PresentationEquivalent N₂'.stars →
+    N₁.stars.PresentationEquivalent N₁'.stars →
+      (GNet.fuse ⋯ N₂ N₁).stars.PresentationEquivalent (GNet.fuse ⋯ N₂' N₁').stars
+@fuseClosed : FuseClosed
+@actClosed : ActClosed
+FuseClosed : Prop
+ActClosed : Prop
+@GNet.fuseBlocks_gnet : ∀ {A : TranscendentalSyntax.MLL.Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula}
+  (N₂ : GNet (TranscendentalSyntax.MLL.rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0))
+  (N₁ : GNet (TranscendentalSyntax.MLL.rootPlacement (Δ₁ ++ A :: Δ₂) 0)),
+  GShape (TranscendentalSyntax.MLL.rootPlacement (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) 0) (blockNet (N₂.fuseBlocks N₁)) ∧
+    TreeCondition (TranscendentalSyntax.MLL.rootPlacement (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) 0) (blockNet (N₂.fuseBlocks N₁))
+netCompP_unit_left : ∀ (hC : FuseClosed) (hA : ActClosed) (A : TranscendentalSyntax.MLL.Formula)
+  {Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula} (f : NetP (Δ₁ ++ A :: Δ₂)),
+  netCompP ⋯ A (netIdentP A) f = netActP ⋯ (ListIso.unitLeft Δ₁ Δ₂ A) f
+netCompP_unit_right : ∀ (hC : FuseClosed) (hA : ActClosed) (A : TranscendentalSyntax.MLL.Formula)
+  {Ψ₁ Ψ₂ : List TranscendentalSyntax.MLL.Formula} (f : NetP (Ψ₁ ++ A.dual :: Ψ₂)),
+  netCompP ⋯ A f (netIdentP A) = netActP ⋯ (ListIso.unitRight Ψ₁ Ψ₂ A.dual) f
+netCompP_assoc_after : ∀ (hC : FuseClosed) (hA : ActClosed) (A B : TranscendentalSyntax.MLL.Formula)
+  {Δ₁ Δ₂ Ψ₁ Ψ₂ Ψ₃ Ω₁ Ω₂ : List TranscendentalSyntax.MLL.Formula} (x : NetP (Δ₁ ++ A :: Δ₂))
+  (y : NetP (Ψ₁ ++ A.dual :: (Ψ₂ ++ B :: Ψ₃))) (z : NetP (Ω₁ ++ B.dual :: Ω₂)),
+  netCompP ⋯ A (netActP ⋯ (ListIso.ofEq ⋯) (netCompP ⋯ B z (netActP ⋯ (ListIso.ofEq ⋯) y))) x =
+    netActP ⋯ (ListIso.ofEq ⋯) (netCompP ⋯ B z (netActP ⋯ (ListIso.ofEq ⋯) (netCompP ⋯ A y x)))
+netCompP_assoc_before : ∀ (hC : FuseClosed) (hA : ActClosed) (A B : TranscendentalSyntax.MLL.Formula)
+  {Δ₁ Δ₂ Ψ₁ Ψ₂ Ψ₃ Ω₁ Ω₂ : List TranscendentalSyntax.MLL.Formula} (x : NetP (Δ₁ ++ A :: Δ₂))
+  (y : NetP (Ψ₁ ++ B :: Ψ₂ ++ A.dual :: Ψ₃)) (z : NetP (Ω₁ ++ B.dual :: Ω₂)),
+  netCompP ⋯ A (netActP ⋯ (ListIso.ofEq ⋯) (netCompP ⋯ B z (netActP ⋯ (ListIso.ofEq ⋯) y))) x =
+    netActP ⋯ (ListIso.ofEq ⋯) (netCompP ⋯ B z (netActP ⋯ (ListIso.ofEq ⋯) (netCompP ⋯ A y x)))
+netCompP_parallel_out_ba : ∀ (hC : FuseClosed) (hA : ActClosed) (A B : TranscendentalSyntax.MLL.Formula)
+  {Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃ : List TranscendentalSyntax.MLL.Formula} (x : NetP (Δ₁ ++ A :: Δ₂)) (y : NetP (Λ₁ ++ B :: Λ₂))
+  (z : NetP (Ω₁ ++ B.dual :: (Ω₂ ++ A.dual :: Ω₃))),
+  netCompP ⋯ A (netActP ⋯ (ListIso.ofEq ⋯) (netCompP ⋯ B z y)) x =
+    netActP ⋯ (ListIso.parallelOutBA Δ₁ Δ₂ Λ₁ Λ₂ Ω₁ Ω₂ Ω₃)
+      (netCompP ⋯ B (netActP ⋯ (ListIso.ofEq ⋯) (netCompP ⋯ A (netActP ⋯ (ListIso.ofEq ⋯) z) x)) y)
+netCompP_parallel_in_ab : ∀ (hC : FuseClosed) (hA : ActClosed) (A B : TranscendentalSyntax.MLL.Formula)
+  {Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂ : List TranscendentalSyntax.MLL.Formula} (x : NetP (Δ₁ ++ A :: (Δ₂ ++ B :: Δ₃)))
+  (y : NetP (Ψ₁ ++ A.dual :: Ψ₂)) (z : NetP (Ω₁ ++ B.dual :: Ω₂)),
+  netCompP ⋯ B z (netActP ⋯ (ListIso.ofEq ⋯) (netCompP ⋯ A y x)) =
+    netActP ⋯ (ListIso.parallelInAB Δ₁ Δ₂ Δ₃ Ψ₁ Ψ₂ Ω₁ Ω₂)
+      (netCompP ⋯ A y (netActP ⋯ (ListIso.ofEq ⋯) (netCompP ⋯ B z (netActP ⋯ (ListIso.ofEq ⋯) x))))
+netCompP_equivariance : ∀ (hC : FuseClosed) (hA : ActClosed) (A : TranscendentalSyntax.MLL.Formula)
+  {Δ₁ Δ₂ Δ₁' Δ₂' Ψ₁ Ψ₂ Ψ₁' Ψ₂' : List TranscendentalSyntax.MLL.Formula} (σ : ListIso (Δ₁ ++ A :: Δ₂) (Δ₁' ++ A :: Δ₂'))
+  (ρ : ListIso (Ψ₁ ++ A.dual :: Ψ₂) (Ψ₁' ++ A.dual :: Ψ₂')) (hσ : σ.pos[Δ₁.length]? = some (A, Δ₁'.length))
+  (hρ : ρ.pos[Ψ₁.length]? = some (A.dual, Ψ₁'.length)) (f : NetP (Δ₁ ++ A :: Δ₂)) (g : NetP (Ψ₁ ++ A.dual :: Ψ₂)),
+  netCompP ⋯ A (netActP ⋯ ρ g) (netActP ⋯ σ f) = netActP ⋯ (σ.cutSum ρ hσ hρ) (netCompP ⋯ A g f)
+netCompP_composites : ∀ (hC : FuseClosed) (hA : ActClosed) (A : TranscendentalSyntax.MLL.Formula)
+  {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula} (g : NetP (Ψ₁ ++ A.dual :: Ψ₂)) (f : NetP (Δ₁ ++ A :: Δ₂)),
+  netCompP ⋯ A g f = netActP ⋯ (ListIso.composites Δ₁ Δ₂ Ψ₁ Ψ₂) (netCompP ⋯ A.dual (netActP ⋯ (ListIso.ofEq ⋯) f) g)
+netP_rightStarUnits : ∀ (hC : FuseClosed) (hA : ActClosed),
+  RightStarPolycategoryUnits TranscendentalSyntax.MLL.Formula.dual NetP (fun {Γ Γ'} => netActP ⋯) (netCompP ⋯) netIdentP
+fusionLaws : FusionLaws
+@IsFusion.append : ∀ {W₁ W₂ : List Wire} {bs mid out : List Block},
+  EndsNodup (W₁ ++ W₂) → IsFusion W₁ bs mid → IsFusion W₂ mid out → IsFusion (W₁ ++ W₂) bs out
+@IsFusion.natural : ∀ {W : List Wire} {bs : List Block}
+  {g : TranscendentalSyntax.MLL.SequentVertex → TranscendentalSyntax.MLL.SequentVertex} {out : List Block},
+  (∀ (u v : TranscendentalSyntax.MLL.SequentVertex),
+      BlocksHold bs u ∨ AtEnd W u → BlocksHold bs v ∨ AtEnd W v → g u = g v → u = v) →
+    IsFusion W bs out → IsFusion (List.map (Prod.map g g) W) (List.map (Block.move g) bs) (List.map (Block.move g) out)
+@IsFusion.units : ∀ {A : TranscendentalSyntax.MLL.Formula} {w u u' : TranscendentalSyntax.MLL.SequentVertex}
+  {σ τ : List TranscendentalSyntax.MLL.Branch → Bool} {bs : List Block}
+  {g : TranscendentalSyntax.MLL.SequentVertex → TranscendentalSyntax.MLL.SequentVertex} {out : List Block},
+  w.fst ≠ u.fst →
+    w.fst ≠ u'.fst →
+      u.fst ≠ u'.fst →
+        (∀ (π : List TranscendentalSyntax.MLL.Branch),
+            π ∈ A.leafRoutes → List.countP (fun c => decide (c.snd.fst = (w.fst, w.snd ++ π))) bs.flatten = 1) →
+          (∀ (π : List TranscendentalSyntax.MLL.Branch),
+              π ∈ A.leafRoutes →
+                ∀ (c : Bool × TranscendentalSyntax.MLL.SequentVertex × Nat),
+                  c ∈ bs.flatten → c.snd.fst = (w.fst, w.snd ++ π) → c.fst = τ π) →
+            (∀ (π : List TranscendentalSyntax.MLL.Branch), π ∈ A.leafRoutes → ¬BlocksHold bs (u.fst, u.snd ++ π)) →
+              (∀ (π : List TranscendentalSyntax.MLL.Branch),
+                  π ∈ A.leafRoutes → g (w.fst, w.snd ++ π) = (u'.fst, u'.snd ++ π)) →
+                (∀ (c : Bool × TranscendentalSyntax.MLL.SequentVertex × Nat),
+                    c ∈ bs.flatten →
+                      (∀ (π : List TranscendentalSyntax.MLL.Branch),
+                          π ∈ A.leafRoutes → c.snd.fst ≠ (w.fst, w.snd ++ π)) →
+                        g c.snd.fst = c.snd.fst) →
+                  IsFusion (cutWires A w u) (bs ++ etaBlocks A u u' σ τ) out →
+                    BlocksPresEquiv out (List.map (Block.move g) bs)
+endsNodup_cutWires : ∀ (A : TranscendentalSyntax.MLL.Formula) {w v : TranscendentalSyntax.MLL.SequentVertex},
+  TranscendentalSyntax.MLL.Apart (TranscendentalSyntax.MLL.Below w) (TranscendentalSyntax.MLL.Below v) →
+    EndsNodup (cutWires A w v)
+netCompE : (∀ (n : Nat),
+    TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+      (Fin n)) →
+  (A : TranscendentalSyntax.MLL.Formula) →
+    {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula} →
+      NetE (Ψ₁ ++ A.dual :: Ψ₂) → NetE (Δ₁ ++ A :: Δ₂) → NetE (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)
+netActE : (∀ (n : Nat),
+    TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+      (Fin n)) →
+  {Γ Γ' : List TranscendentalSyntax.MLL.Formula} → ListIso Γ Γ' → NetE Γ → NetE Γ'
+netIdentE : (A : TranscendentalSyntax.MLL.Formula) → NetE [A, A.dual]
+gnetArrows_rightStarUnits : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)),
+  RightStarPolycategoryUnits TranscendentalSyntax.MLL.Formula.dual NetE (fun {Γ Γ'} => netActE hMGU) (netCompE hMGU)
+    netIdentE
+gnetIso : (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)) →
+  StarIsoUnits TranscendentalSyntax.MLL.Formula.dual NetE (HomE hMGU) (fun {Γ Γ'} => netActE hMGU)
+    (fun {Γ Γ'} => homActE hMGU) (netCompE hMGU) (homCompE hMGU) netIdentE (homIdentE hMGU)
+GNet.comp : (∀ (n : Nat),
+    TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+      (Fin n)) →
+  {A : TranscendentalSyntax.MLL.Formula} →
+    {w v : TranscendentalSyntax.MLL.SequentVertex} →
+      {Γ Δ : TranscendentalSyntax.MLL.Placement} →
+        TranscendentalSyntax.MLL.PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)) →
+          GNet ((A, w) :: Γ) → GNet ((A.dual, v) :: Δ) → GNet (Γ ++ Δ)
+GNet.comp_erasedEquivalent : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {A : TranscendentalSyntax.MLL.Formula} {w v : TranscendentalSyntax.MLL.SequentVertex}
+  {Γ Δ : TranscendentalSyntax.MLL.Placement} (hap : TranscendentalSyntax.MLL.PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+  (N₁ : GNet ((A, w) :: Γ)) (N₂ : GNet ((A.dual, v) :: Δ)),
+  ErasedEquivalent (GNet.comp hMGU hap N₁ N₂).stars (wiredCut hMGU A w v N₁.stars N₂.stars)
+@GNet.erasedEquivalent_iff : ∀ {Θ : TranscendentalSyntax.MLL.Placement} (N N' : GNet Θ),
+  ErasedEquivalent N.stars N'.stars ↔ PlainSiteEquivalent N.stars N'.stars
+netCompP_eq_netCompE : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  (hC : FuseClosed) (A : TranscendentalSyntax.MLL.Formula) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula}
+  (x₂ : NetP (Ψ₁ ++ A.dual :: Ψ₂)) (x₁ : NetP (Δ₁ ++ A :: Δ₂)),
+  netPToE (netCompP ⋯ A x₂ x₁) = netCompE hMGU A (netPToE x₂) (netPToE x₁)
+netActP_eq_netActE : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  (hA : ActClosed) {Γ Γ' : List TranscendentalSyntax.MLL.Formula} (σ : ListIso Γ Γ') (x : NetP Γ),
+  netPToE (netActP ⋯ σ x) = netActE hMGU σ (netPToE x)
+netIdentP_eq_netIdentE : ∀ (A : TranscendentalSyntax.MLL.Formula), netPToE (netIdentP A) = netIdentE A
+netIsoPE : (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)) →
+  (hC : FuseClosed) →
+    (hA : ActClosed) →
+      StarIsoUnits TranscendentalSyntax.MLL.Formula.dual NetP NetE (fun {Γ Γ'} => netActP ⋯)
+        (fun {Γ Γ'} => netActE hMGU) (netCompP ⋯) (netCompE hMGU) netIdentP netIdentE
+fuseBlocks_presents_comp : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {A : TranscendentalSyntax.MLL.Formula} {w v : TranscendentalSyntax.MLL.SequentVertex}
+  {Γ Δ : TranscendentalSyntax.MLL.Placement} (hap : TranscendentalSyntax.MLL.PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)))
+  {N₁ : GNet ((A, w) :: Γ)} {N₂ : GNet ((A.dual, v) :: Δ)} {F G : List Block},
+  N₁.stars = blockNet F →
+    N₂.stars = blockNet G →
+      (blockNet (fuseBlocks (cutWires A w v) (F ++ G))).PresentationEquivalent (GNet.comp hMGU hap N₁ N₂).stars
+composition_execution : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {A : TranscendentalSyntax.MLL.Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula}
+  (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)),
+  d₂.CutFree →
+    ∀ (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)),
+      d₁.CutFree →
+        PlainSiteEquivalent (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks))
+            (repComp hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.net d₁.net) ∧
+          ∀ (d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)),
+            d.CutFree →
+              (cutForm A d₂ d₁).Steps d →
+                GDeriv.interp hMGU d = homComp hMGU ⋯ A (GDeriv.interp hMGU d₂) (GDeriv.interp hMGU d₁)
+@GNet.presentationEquivalent_iff_erasedEquivalent : ∀ {Θ : TranscendentalSyntax.MLL.Placement} (N N' : GNet Θ),
+  N.stars.PresentationEquivalent N'.stars ↔ ErasedEquivalent N.stars N'.stars
+derivCompE : (A : TranscendentalSyntax.MLL.Formula) →
+  {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula} →
+    DerivE (Ψ₁ ++ A.dual :: Ψ₂) → DerivE (Δ₁ ++ A :: Δ₂) → DerivE (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)
+derivIsoS : (hC : FuseClosed) →
+  (hA : ActClosed) →
+    StarIsoUnits TranscendentalSyntax.MLL.Formula.dual DerivE NetP (fun {Γ Γ'} => derivActE) (fun {Γ Γ'} => netActP ⋯)
+      derivCompE (netCompP ⋯) derivIdentE netIdentP
+derivArrows_rightStarUnits : FuseClosed →
+  ActClosed →
+    RightStarPolycategoryUnits TranscendentalSyntax.MLL.Formula.dual DerivE (fun {Γ Γ'} => derivActE) derivCompE
+      derivIdentE
+derivToNetS_derivCompE : ∀ (hC : FuseClosed) (A : TranscendentalSyntax.MLL.Formula)
+  {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula} (x₂ : DerivE (Ψ₁ ++ A.dual :: Ψ₂))
+  (x₁ : DerivE (Δ₁ ++ A :: Δ₂)), derivToNetS (derivCompE A x₂ x₁) = netCompP ⋯ A (derivToNetS x₂) (derivToNetS x₁)
+derivHomIsoS : (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n)) →
+  FuseClosed →
+    ActClosed →
+      StarIsoUnits TranscendentalSyntax.MLL.Formula.dual DerivE (HomE hMGU) (fun {Γ Γ'} => derivActE)
+        (fun {Γ Γ'} => homActE hMGU) derivCompE (homCompE hMGU) derivIdentE (homIdentE hMGU)
+derivHomIsoS_toFun : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  (hC : FuseClosed) (hA : ActClosed) {Γ : List TranscendentalSyntax.MLL.Formula} (x : DerivE Γ),
+  (derivHomIsoS hMGU ⋯ ⋯).toFun x = clsE hMGU (interpD hMGU x)
+@composition_static : ∀ {A : TranscendentalSyntax.MLL.Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula}
+  (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)),
+  d₂.CutFree →
+    ∀ (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)),
+      d₁.CutFree →
+        (∃ d, d.CutFree ∧ (cutForm A d₂ d₁).Steps d) ∧
+          (∀ (d d' : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)) (hd : d.CutFree) (hd' : d'.CutFree),
+              (cutForm A d₂ d₁).Steps d → (cutForm A d₂ d₁).Steps d' → d.Equiv d' hd hd') ∧
+            ∀ (d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)),
+              d.CutFree →
+                (cutForm A d₂ d₁).Steps d →
+                  d.net.PresentationEquivalent (blockNet (fuseCut A Ψ₁ Ψ₂ Δ₁ Δ₂ d₂.blocks d₁.blocks))
+@gAxiom_fuse : ∀ {b e : List GEntry},
+  GAxiom b →
+    (∀ (c : GEntry), c ∈ e → ∀ (c' : GEntry), c' ∈ e → c.snd.snd = c'.snd.snd → c.snd.fst = c'.snd.fst) →
+      List.Pairwise (fun c c' => c.snd.snd = c'.snd.snd → c.fst = true → c'.fst = true → False) e →
+        GAxiom (b ++ shiftVars (varBound b) e)
+GNet.nil_elim : ∀ (N : GNet (TranscendentalSyntax.MLL.rootPlacement [] 0)), False
+@GNet.signTested : ∀ {Θ : TranscendentalSyntax.MLL.Placement},
+  TranscendentalSyntax.MLL.PlacedApart Θ → ∀ (N : GNet Θ), SignTested Θ N.stars
+@GNet.ofSignTested : {Θ : TranscendentalSyntax.MLL.Placement} →
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature} →
+      SignTested Θ Φ → GNet Θ
+@gnet_represents : ∀ {Θ : TranscendentalSyntax.MLL.Placement},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    (∀ (N : GNet Θ), SignTested Θ N.stars) ∧
+      (∀ (Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature),
+          SignTested Θ Φ → ∃ N, ErasedEquivalent N.stars Φ) ∧
+        ∀ (N N' : GNet Θ), ErasedEquivalent N.stars N'.stars ↔ PlainSiteEquivalent N.stars N'.stars
+GNet.ident : (A : TranscendentalSyntax.MLL.Formula) → GNet (TranscendentalSyntax.MLL.rootPlacement [A, A.dual] 0)
+@GNet.over : ∀ {Γ : List TranscendentalSyntax.MLL.Formula} (N : GNet (TranscendentalSyntax.MLL.rootPlacement Γ 0)),
+  IsSignTestedArrow (TranscendentalSyntax.MLL.rootPlacement Γ 0) N.stars
+@derivCompE_mk : ∀ {A : TranscendentalSyntax.MLL.Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula}
+  (d₂ : GDeriv (Ψ₁ ++ A.dual :: Ψ₂)) (h₂ : d₂.CutFree) (d₁ : GDeriv (Δ₁ ++ A :: Δ₂)) (h₁ : d₁.CutFree)
+  {d : GDeriv (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)} (hd : d.CutFree),
+  (cutForm A d₂ d₁).Steps d → derivCompE A (DerivE.mk d₂ h₂) (DerivE.mk d₁ h₁) = DerivE.mk d hd
+interpE_derivCompE : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {A : TranscendentalSyntax.MLL.Formula} {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula}
+  (x₂ : DerivE (Ψ₁ ++ A.dual :: Ψ₂)) (x₁ : DerivE (Δ₁ ++ A :: Δ₂)),
+  clsE hMGU (interpD hMGU (derivCompE A x₂ x₁)) =
+    homCompE hMGU A (clsE hMGU (interpD hMGU x₂)) (clsE hMGU (interpD hMGU x₁))

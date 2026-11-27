@@ -1,0 +1,85 @@
+Agent M, phase 2 (the forgetful map and composition, by hand): F is a strict morphism of ∗-polycategories with units onto the cut-free MLL+MIX linkings; full, not faithful. On fibres, composition is neither onto nor injective. Each fibre is a Danos–Regnier orthogonal, and equals the MIX-by-fusion groupings.
+
+SUMMARY
+- [hand] F: Lin(Θ)/~E → linkings, F[Φ] = pairPart(E Φ). It is well defined, lands in the MLL+MIX-correct linkings, and is onto them.
+- [hand] F(g ∘ f) = F(g) ∘ F(f), with ∘ on linkings MLL+MIX cut elimination = path composition through the position-wise cut wires. F keeps identities (η-wires), relocation and exchange. Your hypothesis (paths or cycles; one positive and one negative end) is proved, and for G-net operands no cycle occurs on either side.
+- [hand] The composite's grouping is the join of the groupings through the cut. The induced map fibre(π₁) × fibre(π₂) → fibre(π₂ ∘ π₁) is not onto and not injective in general [computed and checked by hand, minimal examples below].
+- [hand] fibre(π) = 𝒦(π)^⊥: the partitions of π's pairs that are Danos–Regnier-orthogonal to every κ_W, the partition of the pairs by the components of G(W, π). It also equals the set of groupings produced by MLL+MIX sequentialisations of π with each MIX fusing one star of each premise (your hypothesis: true).
+
+1. THE MAP F
+- Definition. For a linear member Φ of Θ: F[Φ] := pairPart (E Φ) (Probe/LinearPairings.lean:296). This is my C of phase 1 §2 ("one star carries one variable at both leaves"). It is a linking: each leaf has exactly one other leaf, of the opposite sign and the same atom (pairPart_linking [Lean research]).
+- Well defined on ~E-classes [hand]: Lemma 2.1 (⇒), the C half. A presentation equivalence keeps "same star, same variable" both ways (GNet.presentationEquivalent_iff_erasedEquivalent [Lean main] turns ~E into it). Phase 3 will put this half in Lean with Lemma 2.1.
+- Into MLL+MIX-correct linkings: linMember_pairing_forest [Lean research] gives Forest(W, π) for every W ∈ DualWitFamily, which is acyclicity of every switching via T3 [hand, agent L].
+- Onto them [hand]: a correct π has an MLL+MIX sequentialisation (Fleury–Retoré, as cited by Blute–Scott §2.2 [reading]). Read in G_lin with each MIX as axiom fusion (§4), it gives a linear G-net over π.
+- [computed] Nonempty fibre ⇔ DR-acyclic, on every linking of three families: 5,709 linkings at 1 atom with ≤ 8 leaves, 6,741 at 1 atom with formulas ≤ 3 leaves and ≤ 6 leaves, 3,007 at 2 atoms with ≤ 6 leaves (correct: 4,151, 3,123, 2,119).
+
+2. COMPOSITION
+Setup. N₁ is a linear G-net on (A, Γ), N₂ one on (A^⊥, Δ). The composite is static fusion along cutWires A w v: leaf i of A to leaf i of A^⊥, since A^⊥ is A's tree with dual leaves in the same order (StaticFusion.lean, IsFusion). On G-nets this is GNet.fuse / netCompP, equal to execution by fuseBlocks_presents_comp and linCompP_eq_netCompE.
+- Lemma 2.A (paths) [hand]. Let M be the graph on both operands' leaves whose edges are the pairs of π₁ and π₂ and the wires.
+  - Each leaf has exactly one pair edge, and at most one wire: one at a leaf of A or A^⊥, none at a leaf of Γ or Δ. So every degree is ≤ 2 and M's components are paths and cycles.
+  - A path alternates pair and wire edges, begins and ends with a pair edge, and its ends are exactly leaves of Γ, Δ.
+  - Signs flip along a pair (a linear class is {+, −}) and along a wire (A and A^⊥ have opposite signs at each position). So a path with k pair edges and k − 1 wires has ends of signs s and s·(−1)^{2k−1} = −s. Atoms are kept along both kinds of edge.
+  - So the paths form a linking of Γ ++ Δ: the path composite π₂ ∘ π₁.
+- The composite's classes are M's components, off the wire ends [hand, from Lean main's specification]. IsFusion links the global variables (block, variable) across each wire (BlockWireLink). It names two variables of one component alike exactly when they are linked, and it keeps the entries off the wire ends. A path component gives a pair of the composite. A cycle component gives a class with no entry: no output (no_output_class_of_all_ends [Lean research]).
+- No cycle occurs for G-net operands [hand]:
+  - Stellar side (A's Lemma F, which I re-derived): the graph of blocks and wires is a forest.
+    - The composite is a G-net (GNet.comp; its stars are presented by fuseBlocks, CompositionExecution.fuseBlocks_presents_comp [Lean main]). It has k⊗(Γ) + k⊗(Δ) + 1 stars, all nonempty ((d)), one per component of blocks and wires.
+    - The operands' blocks and the wires give V − E = (k⊗(Γ, A) + 1) + (k⊗(A^⊥, Δ) + 1) − n_A = k⊗(Γ) + k⊗(Δ) + 1, since k⊗(A) + k⊗(A^⊥) = n_A − 1. So the cycle rank is 0.
+    - A cycle of M would give a closed trail of distinct wires in that forest, since consecutive wires meet inside one block through a class. That is impossible.
+  - MLL+MIX side: cut elimination keeps correctness, and an atomic cut against an axiom link with the same two ends would be a cycle of every switching.
+- Hence F(g ∘ f) = F(g) ∘ F(f) [hand]. On the MLL+MIX side, ∘ is cut elimination on proof nets: the ⊗/⅋ step splits the cut into position-wise atomic cuts, and the axiom step composes two axiom links through an atomic cut, which is path composition. Cut elimination is confluent and strongly normalizing, and a cut-free net is determined by its axiom links.
+  - [reading] Blute–Scott, "Linear Läuchli semantics", §2.1 Thm 2.3 (Girard) and §2.2, where the results extend to MLL+MIX with the acyclicity criterion, citing Fleury–Retoré [not read here].
+  - [reading] Hughes, "Simple free star-autonomous categories and full coherence" (2012), §3.1: composition of linkings is path composition (unique path property, Prop 1), and linkings compose (Prop 3). This is for MLL; MIX is not treated there.
+- Identities: GNet.ident's stars are the η-wires, so F(ident_A) is the position-wise identity linking. Its fibre is the discrete grouping: k⊗(A) + k⊗(A^⊥) + 1 = n_A stars for n_A pairs.
+- Relocation and exchange: the pairing moves with the leaves (linNet_act [Lean research]); exchange permutes formulas, hence leaves.
+- Units: the fragment is MLL without units; the polycategory's units are the identities.
+- Laws: the linear G-nets up to presentation are a sub-∗-polycategory with units of NetP (linP_rightStarUnits [Lean research]), and up to ~E they agree with it (linE_netPToE). Cut-free MLL+MIX linkings with path composition and the identity linkings form a ∗-polycategory with units: composition is associative (concatenation of paths, Hughes Prop 1), and the identities are units. F preserves composition and identities on the nose, so the laws transfer and F is a strict morphism of ∗-polycategories with units. It is full on hom-sets (onto the correct linkings) and not faithful (fibres up to 4 at 8 leaves).
+- [computed] Two overlapping runs, 2 atoms (A ≤ 3 leaves with contexts ≤ 3 leaves: 161,552 pairs of linkings, 283,664 composites; A ≤ 2 leaves with contexts ≤ 4 leaves: 645,424 pairs, 1,408,816 composites). In every case:
+  - path composition = literal cut elimination (⊗/⅋ splitting, then axiom steps; 0 loops);
+  - the composite linking is MLL+MIX-correct;
+  - F(composite) = path composite;
+  - the composite is a linear G-net;
+  - the block–wire graph is a forest (0 vanished blocks, 0 closed classes).
+  The unit laws for (grouping, pairing) were checked on 256 composites with the identity G-net.
+
+3. GROUPINGS UNDER COMPOSITION
+- The composite's grouping is the join of G₁ and G₂ through the cut, restricted to Γ ++ Δ: IsFusion's output has one block per component of blocks and wires, holding the entries off the wire ends [Lean main specification]. By Lemma F no component vanishes. True.
+- So (G₁, G₂) ↦ join is a map fibre(π₁) × fibre(π₂) → fibre(π₂ ∘ π₁). It lands in the fibre because the composite is a linear G-net (linNet_fuse [Lean research]).
+- Not onto [computed; checked by hand]. Cut at a literal: A = X, N₁ on ⊢ X, X, X^⊥, X^⊥ (leaves 0–3) and N₂ on ⊢ X^⊥, X, X⊗X^⊥ (leaves 0–3).
+  - π₁ = {0,3}{1,2}, with fibre one star {0,1,2,3} (k⊗ = 0).
+  - π₂ = {0,2}{1,3}, with fibre {0,2} | {1,3} (k⊗ = 1).
+  - The composite is on ⊢ X, X^⊥, X^⊥, X, X⊗X^⊥ (leaves 0–5) with pairs {0,1}, {2,4}, {3,5}. Its fibre has two groupings, {0,1,2,4} | {3,5} and {2,4} | {0,1,3,5}: both are trees with W = {0}{1}{2}{3}{4,5}.
+  - The join gives only the first: N₁'s single star carries {0,1} and the cut leaf of {2,4} together.
+  - Minimal [hand]: a fibre with more than one element needs 6 leaves, and an operand with 2 leaves is an axiom wire (composing with it relocates), so both operands need 4 leaves. A brute-force search for smaller examples (phase2_min.py) was still running when I sent this.
+- Not injective [computed; checked by hand]. A = X⊗X, N₁ on ⊢ X⊗X, X, X^⊥, X^⊥, X^⊥ and N₂ on ⊢ X^⊥⅋X^⊥, X, X.
+  - π₁ has a fibre of two groupings, {0,2,4,5} | {1,3} and {0,5} | {1,2,3,4}. π₂ has a fibre of one star.
+  - The composite has k⊗ = 0, so a single star: both pairs of groupings give it.
+  - In general the map cannot be injective when the composite has k⊗ = 0 and an operand's fibre has two elements.
+- Counts [computed, the two runs of §2]: onto 133,328 and 229,184 pairs of linkings, not onto 28,224 and 416,240; injective 103,568 and 369,360, not injective 57,984 and 276,064.
+
+4. ALGEBRAIC CHARACTERISATION OF THE FIBRE
+For a correct π on n leaves, with k⊗ tensors:
+- (i) Switching components [hand]. For W ∈ DualWitFamily, G(W, π) is a forest (linMember_pairing_forest) with |W| = n − k⊗ blocks (each fusion of Wit(C^⊥) merges two of n_C singletons). It has n/2 + |W| − n = n/2 − k⊗ components, for every W. This is the number of MIX rules in any sequentialisation, plus one, since #axioms = #⊗ + #MIX + 1. [computed: every W, every correct π]
+- (ii) fibre(π) = 𝒦(π)^⊥ [hand]. Let κ_W be the partition of π's pairs by the components of G(W, π). Then a grouping G (a partition of the pairs) is in fibre(π) iff, for every W, G ⊥ κ_W: their incidence graph H_W(G) on the set of pairs (groups and components as vertices, one edge per pair) is a tree.
+  - Proof. Let K have vertices W-blocks ∪ pairs ∪ groups, with the leaf edges of G(W, π) and one membership edge per pair. Contracting the membership edges (a forest of stars) gives G(W, P_G). Contracting the leaf edges (the forest G(W, π)) gives H_W(G). Contracting a forest keeps connectivity and cycle rank, so G(W, P_G) is a tree iff H_W(G) is.
+  - The tree count forces |G| = k⊗ + 1. For an incorrect π some G(W, π) has a cycle, which no identification removes, so the fibre is empty.
+  - This is agent L's criterion, made exact.
+  - Consequence: fibre(π) is an orthogonal, hence equal to its own bi-orthogonal, for Danos–Regnier orthogonality on the set of pairs. Reading it as Acclavio–Maieli's "type" is [analogy]; their CSL 2020 Def 4 was not re-read here.
+- (iii) MIX by fusion [hand]: fibre(π) = the groupings produced by MLL+MIX sequentialisations of π, with each axiom a star and each MIX fusing one star of each premise.
+  - ⊆: MIX permutes up through ⊗ and ⅋ to the axioms, along the premises holding the chosen stars α₁ and α₂, where it becomes gLinAxiom_fuse [Lean research]. The result is a cut-free G_lin derivation whose net (linNet_gnetStatic, blocks_lin_iff_glin [Lean research]) is linear over π, with α₁ and α₂ fused.
+  - ⊇: every linear G-net is the net of a cut-free G_lin derivation (exists_glin_net [Lean research]), and a fused axiom of j pairs is j axioms joined by j − 1 MIX-fusions.
+  - Your hypothesis holds.
+- [computed] (ii) and (iii) agree with the tree condition on every correct linking above: 4,151 + 3,123 + 2,119. Fibre sizes at 1 atom with ≤ 8 leaves: 1 (1,475), 2 (144), 3 (648), 4 (1,884).
+
+5. STATUS
+- Established [hand]: F well defined, onto, a strict morphism of ∗-polycategories with units; Lemma 2.A; no cycles (Lemma F, re-derived); the join; the characterisations (ii) and (iii) and the component count (i).
+- Refuted [computed, checked by hand, relative to the class of linear G-nets over fixed operand linkings]: that the fibre map is onto; that it is injective.
+- [Lean research] behind them: pairPart_linking, linMember_pairing_forest, linNet_fuse, linNet_act, linP_rightStarUnits, linE_netPToE, linCompP_eq_netCompE, no_output_class_of_all_ends, blocks_lin_iff_glin, linNet_gnetStatic, exists_glin_net, gLinAxiom_fuse.
+- [Lean main]: IsFusion, fuseBlocks_presents_comp, GNet.presentationEquivalent_iff_erasedEquivalent.
+- Not in Lean: Lemma 2.A, Lemma F, (ii), (iii), and the C half of Lemma 2.1 (phase 3 adds that half).
+
+SLIPS
+- I stopped a search run (phase2_min.py, too slow at its first bounds) with kill on its PIDs and restarted it with smaller bounds. Its task notification shows exit 143 for that reason.
+- No GitHub writes; no Lean files changed in this phase.
+Files (S/next-phase/agentM/): phase2.py, phase2_min.py; outputs p2_comp323.out, p2_comp224.out, p2_char226.out, p2_char128.out, p2_char136.out, p2_min.out.
+Phase 3 starts now, with Lemma 2.1 (⇐).

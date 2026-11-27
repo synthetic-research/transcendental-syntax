@@ -1,0 +1,19 @@
+== pole: comparative (anchor may repeat)
+   candidates: 10 per sign
+   gen^perp (no H3) among candidates: ['{[-⚓]}', '{[--⚓]}']
+   gen^perp-perp (no H3) among candidates: ['{[+⚓]}']
+   identity        Des_noH3=True  Pass_noH3=False
+   unshared wire   Des_noH3=True  Pass_noH3=False
+   copying at a    Des_noH3=False  Pass_noH3=-
+   copying at b    Des_noH3=True  Pass_noH3=False
+   two identities  Des_noH3=False  Pass_noH3=-
+== pole: strict (exactly one anchor)
+   candidates: 10 per sign
+   gen^perp (no H3) among candidates: ['{[-⚓]}']
+   gen^perp-perp (no H3) among candidates: ['{[+⚓]}']
+   identity        Des_noH3=True  Pass_noH3=True
+   unshared wire   Des_noH3=True  Pass_noH3=False
+   copying at a    Des_noH3=False  Pass_noH3=-
+   copying at b    Des_noH3=False  Pass_noH3=-
+   two identities  Des_noH3=False  Pass_noH3=-
+done

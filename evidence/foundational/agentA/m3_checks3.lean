@@ -1,0 +1,35 @@
+import Experiments
+
+open TranscendentalSyntax.MLL.LocalisedStellar
+open TranscendentalSyntax.MLL.LocalisedStellar.GNetStaticComposition
+open TranscendentalSyntax.MLL.LocalisedStellar.StaticFusion
+open TranscendentalSyntax.MLL.LocalisedStellar.CompositionExecution
+
+#check @isDefinableArrow_iff_pairing
+#check @signTestedAt_zero_iff
+#check @listDefect_mix
+#check @TranscendentalSyntax.SitePartition.tree_fuse_union
+#check @homAct_refl
+#check @homAct_trans
+#check @netActP_refl
+#check @netActP_trans
+#check @gProv_iff
+#check @gProvCF_iff_mixFree
+#check @not_mixFree_of_listDefect
+#check @missingLeafMember_not_isAdmissibleArrow
+#check @orthogonal_missingLeafMember
+#check @signTest_iff_definable
+#check @signTest_iff_definable_of_placed
+#check @placed_of_variableSide
+#check @signTested_of_variableSide
+#check @kerNorm_unit_left
+#check @placed_etaWires
+#check @gnetComp_fusedBlocks
+#check @placed_test_oneClassTree
+#check @placed_starPartition_orth
+#check @exists_patternedTest
+#check @variableClasses_of_signTested
+#check @GNet.fuse
+#check @IsFusion
+#check @GDeriv.degree
+#check @signTest

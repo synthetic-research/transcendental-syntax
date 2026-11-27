@@ -1,0 +1,33 @@
+== family {⊗⊗, ⊗⅋, ⅋⅋} = ['⊗⊗', '⊗⅋', '⅋⅋']
+   xy4       contains    inDes= 15 pass=0 mismatches-with-nets=0 undecided=1
+   xy4       exactly-one inDes= 15 pass=0 mismatches-with-nets=0 undecided=1
+   tens3     contains    inDes= 18 pass=1 mismatches-with-nets=0 undecided=0
+   tens3     exactly-one inDes= 18 pass=1 mismatches-with-nets=0 undecided=0
+   swap      contains    inDes= 18 pass=1 mismatches-with-nets=0 undecided=0
+   swap      exactly-one inDes= 18 pass=1 mismatches-with-nets=0 undecided=0
+   nonprov4b contains    inDes=  4 pass=0 mismatches-with-nets=0 undecided=0
+   nonprov4b exactly-one inDes=  4 pass=0 mismatches-with-nets=0 undecided=0
+   xy4t      contains    inDes= 18 pass=1 mismatches-with-nets=0 undecided=0
+   xy4t      exactly-one inDes= 18 pass=1 mismatches-with-nets=0 undecided=0
+   pxy       contains    inDes= 15 pass=0 mismatches-with-nets=0 undecided=1
+   pxy       exactly-one inDes= 15 pass=0 mismatches-with-nets=0 undecided=1
+   pxxp      contains    inDes= 15 pass=0 mismatches-with-nets=0 undecided=1
+   pxxp      exactly-one inDes= 15 pass=0 mismatches-with-nets=0 undecided=1
+   id        contains    inDes=  2 pass=1 mismatches-with-nets=0 undecided=0
+   id        exactly-one inDes=  2 pass=1 mismatches-with-nets=0 undecided=0
+   idpar     contains    inDes=  2 pass=1 mismatches-with-nets=0 undecided=0
+   idpar     exactly-one inDes=  2 pass=1 mismatches-with-nets=0 undecided=0
+   xx4       contains    inDes= 15 pass=0 mismatches-with-nets=0 undecided=1
+   xx4       exactly-one inDes= 15 pass=0 mismatches-with-nets=0 undecided=1
+   tensT     contains    inDes= 18 pass=2 mismatches-with-nets=0 undecided=0
+   tensT     exactly-one inDes= 18 pass=2 mismatches-with-nets=0 undecided=0
+== family binary code k=3 = ['⊗⊗⊗', '⅋⅋⊗', '⅋⊗⅋', '⅋⅋⅋']
+   x0x1x2    contains    inDes=  5 pass=0 mismatches-with-nets=0 undecided=0
+   x0x1x2    exactly-one inDes=  5 pass=0 mismatches-with-nets=0 undecided=0
+   x0x1px2   contains    inDes=  5 pass=0 mismatches-with-nets=0 undecided=0
+   x0x1px2   exactly-one inDes=  5 pass=0 mismatches-with-nets=0 undecided=0
+   t3a       contains    inDes= 18 pass=0 mismatches-with-nets=0 undecided=0
+   t3a       exactly-one inDes= 18 pass=0 mismatches-with-nets=0 undecided=0
+   p3a       contains    inDes= 15 pass=0 mismatches-with-nets=0 undecided=1
+   p3a       exactly-one inDes= 15 pass=0 mismatches-with-nets=0 undecided=1
+done

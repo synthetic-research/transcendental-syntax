@@ -1,0 +1,16 @@
+[sw] tree    : pairs=28437 composite rejected=0 with closed comps=0 with wire cycles=0 S1 lost=0 even lost=0
+[sw] forest  : pairs=801951 composite rejected=0 with closed comps=104354 with wire cycles=0 S1 lost=0 even lost=0
+[sw] unicyc  : pairs=20689 composite rejected=19895 with closed comps=0 with wire cycles=1134 S1 lost=128 even lost=0
+    example (operands S1=True): A=(0 | (1 * 2))  Gamma=[]  Delta=[0]  P1=[[0, 1, 2]]  P2=[[0, 1, 2, 3]]  composite=[[0]]
+[sw] rank1   : pairs=139671 composite rejected=121535 with closed comps=16706 with wire cycles=9770 S1 lost=458 even lost=0
+    example (operands S1=True): A=(0 | (1 * 2))  Gamma=[]  Delta=[0]  P1=[[0, 1, 2]]  P2=[[0, 1, 2, 3]]  composite=[[0]]
+[sw] rank<=1 : pairs=2098566 composite rejected=246589 with closed comps=267346 with wire cycles=61182 S1 lost=1750 even lost=0
+    example (operands S1=True): A=(0 | 1)  Gamma=[(0 * (1 * 2))]  Delta=[]  P1=[[0, 2, 3], [1, 4]]  P2=[[0, 1]]  composite=[[0, 1, 2]]
+[wit] tree    : pairs=28437 composite rejected=0 with closed comps=0 with wire cycles=0 S1 lost=0 even lost=0
+[wit] forest  : pairs=801951 composite rejected=0 with closed comps=104354 with wire cycles=0 S1 lost=0 even lost=0
+[wit] unicyc  : pairs=19621 composite rejected=18827 with closed comps=0 with wire cycles=1114 S1 lost=116 even lost=0
+    example (operands S1=True): A=(0 | (1 * 2))  Gamma=[]  Delta=[0]  P1=[[0, 1, 2]]  P2=[[0, 1, 2, 3]]  composite=[[0]]
+[wit] rank1   : pairs=132701 composite rejected=114565 with closed comps=15943 with wire cycles=9480 S1 lost=422 even lost=0
+    example (operands S1=True): A=(0 | (1 * 2))  Gamma=[]  Delta=[0]  P1=[[0, 1, 2]]  P2=[[0, 1, 2, 3]]  composite=[[0]]
+[wit] rank<=1 : pairs=2082242 composite rejected=240829 with closed comps=265486 with wire cycles=60566 S1 lost=1666 even lost=0
+    example (operands S1=True): A=(0 | 1)  Gamma=[(0 * (1 * 2))]  Delta=[]  P1=[[0, 2, 3], [1, 4]]  P2=[[0, 1]]  composite=[[0, 1, 2]]

@@ -1,0 +1,3 @@
+sequents: 1054
+sequents with W != Sw: 369
+configurations where the families disagree, per pole: {'tree': 0, 'forest': 0, 'unicyc': 9794, 'rank1': 21145, 'rank<=1': 30392}

@@ -1,0 +1,5 @@
+import Probe.ErasedSeparation
+open TranscendentalSyntax.MLL TranscendentalSyntax.MLL.LocalisedStellar TranscendentalSyntax.SourceStellar
+#check @ProbeLinear.pairPart_presentationEquivalent
+#check @ProbeLinear.presentationEquivalent_of_partitions
+#check @ProbeLinear.erasedEquivalent_iff_partitions

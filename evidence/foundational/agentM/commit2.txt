@@ -1,0 +1,18 @@
+Part of #58 (C3), review 20: M2.9's first case, different star partitions, by agent S's test T_Q
+
+Two sign-tested members whose star partitions differ are separated by a test in the universe of
+the leaves (exists_test_of_starPartition). Take a and b in one star of the second member and in
+different stars of the first. The test is the colour tree, with one colour, of the partition of the
+leaves that puts a, b and the canonical member of every other star of the first member in one
+block q0, and every other leaf alone (tqPart, tqSites).
+
+The first member passes: its star partition is a tree with that partition (tree_tqPart, by main's
+tree_of_compose), and one constant solves the links, so the union is one class
+(LeafPart.orthogonal_colourTree). The second member fails: its star holding a and b is linked twice
+to q0, every ray has exactly one partner and every diagram is correct, so the union has infinitely
+many classes and leaves the universe (LeafPart.not_orthogonal_colourTree, through main's
+not_finiteClasses_of_closedWalk_of_diagramsCorrect).
+
+The colour trees of Probe/LinearTests.lean are taken on any partition of the leaves (LeafPart),
+with the same proofs. Probe/LinearAxioms.lean prints the axioms of five more headlines: at most
+propext, Classical.choice and Quot.sound.

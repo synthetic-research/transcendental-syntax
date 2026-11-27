@@ -1,0 +1,76 @@
+branch head d8911b0; H tree f3c1210; parent chain: d8911b0 4f3b71d 1ac0ee3 ; main ancestor: NO
+ docs/phase-report-multiplicative-corrections.md |  82 ---
+ lakefile.toml                                   |   5 +
+ 6 files changed, 985 insertions(+), 84 deletions(-)
+lakefile diff:
++
++# Research probes for #58 (C3): the linear sector. Never merged into main. Build with `lake build Probe`.
++[[lean_lib]]
++name = "Probe"
++globs = ["Probe.+"]
+== build start 16:53
+info: Probe/LinearAxioms.lean:22:0: 'TranscendentalSyntax.MLL.ProbeLinear.linMember_eq_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Probe/LinearAxioms.lean:23:0: 'TranscendentalSyntax.MLL.ProbeLinear.linMember_biorthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (364 jobs).
+sorry/decide/native_decide/axiom in Probe:
+check exit 0
+@LinMember.of_erasedEquivalent : ∀ {Θ : Placement}
+  {Φ Φ' : TranscendentalSyntax.SourceStellar.RawConstellation signature},
+  LinMember Θ Φ → ErasedEquivalent Φ Φ' → LinMember Θ Φ'
+@orthogonal_colourTreeTest_iff_split : ∀ {Θ : Placement} {W : SitePartition.Part} {N : Nat} {c : StableSite → Branch}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation signature},
+  PlacedApart Θ →
+    SitePartition.DualWitFamily Θ W →
+      (∀ (ℓ : StableSite), placedSites Θ ℓ → ℓ.key < N) →
+        SignTested Θ Φ →
+          (Orthogonal (placedSites Θ) (blank.disjointUnion (colourTree Θ W N c)) Φ ↔ SplitBy c (erasePlain Φ))
+@colourTreeTest_universe : ∀ {Θ : Placement} {W : SitePartition.Part} {N : Nat} {c : StableSite → Branch},
+  PlacedApart Θ →
+    SitePartition.DualWitFamily Θ W →
+      (∀ (ℓ : StableSite), placedSites Θ ℓ → ℓ.key < N) →
+        Universe (placedSites Θ) (blank.disjointUnion (colourTree Θ W N c))
+@linMember_iff : ∀ {Θ : Placement} {Φ : TranscendentalSyntax.SourceStellar.RawConstellation signature},
+  PlacedApart Θ →
+    (LinMember Θ Φ ↔
+      SignTested Θ Φ ∧
+        ∀ (T : TranscendentalSyntax.SourceStellar.RawConstellation signature),
+          linTests Θ T → Orthogonal (placedSites Θ) T Φ)
+@linMember_iff_neg : ∀ {Θ : Placement} {Φ : TranscendentalSyntax.SourceStellar.RawConstellation signature},
+  PlacedApart Θ → (LinMember Θ Φ ↔ SignTested Θ Φ ∧ neg (placedSites Θ) (linTests Θ) Φ)
+@linMember_eq_neg : ∀ {Θ : Placement}, PlacedApart Θ → LinMember Θ = neg (placedSites Θ) (linAllTests Θ)
+@linMember_biorthogonal : ∀ {Θ : Placement},
+  PlacedApart Θ → neg (placedSites Θ) (neg (placedSites Θ) (LinMember Θ)) = LinMember Θ
+def TranscendentalSyntax.MLL.ProbeLinear.LinClasses : TranscendentalSyntax.SourceStellar.RawConstellation signature →
+  Prop :=
+fun Ψ =>
+  ∀ {k p : Nat} {b : Bool} {ℓ : StableSite} {z : Nat},
+    Ψ.rayRef k p = some (siteRay b ℓ (TranscendentalSyntax.SourceStellar.Term.var z)) →
+      ∃ p' ℓ',
+        Ψ.rayRef k p' = some (siteRay (!b) ℓ' (TranscendentalSyntax.SourceStellar.Term.var z)) ∧
+          ∀ {q : Nat} {b' : Bool} {ℓ'' : StableSite},
+            Ψ.rayRef k q = some (siteRay b' ℓ'' (TranscendentalSyntax.SourceStellar.Term.var z)) → q = p ∨ q = p'
+def TranscendentalSyntax.MLL.ProbeLinear.LinMember : Placement →
+  TranscendentalSyntax.SourceStellar.RawConstellation signature → Prop :=
+fun Θ Φ => SignTested Θ Φ ∧ LinClasses (erasePlain Φ)
+def TranscendentalSyntax.MLL.ProbeLinear.linTests : Placement →
+  TranscendentalSyntax.SourceStellar.PreBehaviour signature :=
+fun Θ T =>
+  ∃ W N c,
+    SitePartition.DualWitFamily Θ W ∧
+      (∀ (ℓ : StableSite), placedSites Θ ℓ → ℓ.key < N) ∧ Charged Θ c ∧ T = blank.disjointUnion (colourTree Θ W N c)
+def TranscendentalSyntax.MLL.ProbeLinear.Charged : Placement → (StableSite → Branch) → Prop :=
+fun Θ c => ∃ b i, (colourLeaves Θ c b i true).length ≠ (colourLeaves Θ c b i false).length
+'TranscendentalSyntax.MLL.ProbeLinear.LinMember.of_erasedEquivalent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.ProbeLinear.orthogonal_colourTreeTest_iff_split' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.ProbeLinear.colourTreeTest_universe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TranscendentalSyntax.MLL.ProbeLinear.linMember_iff' depends on axioms: [std3]
+'TranscendentalSyntax.MLL.ProbeLinear.linMember_iff_neg' depends on axioms: [std3]
+'TranscendentalSyntax.MLL.ProbeLinear.linMember_eq_neg' depends on axioms: [std3]
+'TranscendentalSyntax.MLL.ProbeLinear.linMember_biorthogonal' depends on axioms: [std3]
+== done 16:54

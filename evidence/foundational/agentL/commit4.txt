@@ -1,0 +1,26 @@
+Part of #58 (C3), review 19: linear arrows and their pairings, with Euler's formula for forests
+
+Research probe on research/c3-linear-sector, never merged into main.
+
+- Probe/LinearPairings.lean (item 5, the question review 19 put first):
+  - Euler's formula for forests of two partitions: the forest inequality
+    (forest_count_le, by tree_count's induction), a forest with the tree's
+    count is connected (connected_of_forest_count), and
+    tree_iff_forest_count;
+  - the pairing of a constellation (pairPart), a partition refining the
+    grouping (isPart_pairPart, pairPart_le_starPartition); for a linear
+    member, a linking (pairPart_linking);
+  - the image: the pairing of a linear member is a forest with every
+    member of the dual witness family (linMember_pairing_forest);
+  - the fibres: a G-shaped constellation with linear classes is a linear
+    member exactly when its grouping is a forest with every member of the
+    family and has k⊗ + 1 blocks (linMember_iff_forest_count); with no
+    tensor every sign-tested member has one star
+    (starCount_eq_one_of_noTensor);
+  - review 19's example at ⊢ Xᵢ, Xᵢ^⊥, Xⱼ, Xⱼ^⊥ (review19_example): the
+    fused linear star and the two binary stars have the same pairing; the
+    first is a linear member and the second is not a member.
+- Probe/LinearComposition.lean: the docstring declares that closure under
+  static composition takes hMGU (through exists_named_gnet), which main's
+  netCompP does not need.
+- Probe/LinearAxioms.lean: the axioms of item 5's headlines.

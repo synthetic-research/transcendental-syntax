@@ -1,0 +1,19 @@
+== family rows3 = ['⊗⅋⅋', '⅋⊗⅋', '⅋⅋⊗']  exact=False pairwise=False
+   contains    literal sequents=26 mismatches=0 undecided=0  passing one-variable stars: ['+0+1+2']
+   exactly-one literal sequents=26 mismatches=0 undecided=0  passing one-variable stars: ['+0+1+2']
+== family rows3+all-tensor = ['⊗⅋⅋', '⅋⊗⅋', '⅋⅋⊗', '⊗⊗⊗']  exact=True pairwise=True
+   contains    literal sequents=26 mismatches=0 undecided=0  passing one-variable stars: []
+   exactly-one literal sequents=26 mismatches=0 undecided=0  passing one-variable stars: []
+== family F2 (not pairwise) = ['⅋⅋', '⅋⊗', '⊗⅋']  exact=True pairwise=False
+   contains    literal sequents=8 mismatches=0 undecided=0  passing one-variable stars: []
+   exactly-one literal sequents=8 mismatches=0 undecided=0  passing one-variable stars: []
+== family equal-only = ['⊗⊗', '⅋⅋']  exact=False pairwise=False
+   contains    literal sequents=8 mismatches=0 undecided=0  passing one-variable stars: ['+0-1', '-0+1']
+   exactly-one literal sequents=8 mismatches=0 undecided=0  passing one-variable stars: ['+0-1', '-0+1']
+== family complementary = ['⊗⅋', '⅋⊗']  exact=False pairwise=False
+   contains    literal sequents=8 mismatches=0 undecided=0  passing one-variable stars: ['+0+1', '-0-1']
+   exactly-one literal sequents=8 mismatches=0 undecided=0  passing one-variable stars: ['+0+1', '-0-1']
+== family F4 (not pairwise) = ['⊗⊗⊗⊗', '⊗⅋⅋⅋', '⅋⊗⅋⅋', '⅋⅋⊗⅋']  exact=True pairwise=False
+   contains    literal sequents=80 mismatches=0 undecided=1  passing one-variable stars: []
+   exactly-one literal sequents=80 mismatches=0 undecided=1  passing one-variable stars: []
+done

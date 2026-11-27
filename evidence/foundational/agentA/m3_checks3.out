@@ -1,0 +1,168 @@
+@isDefinableArrow_iff_pairing : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    Θ ≠ [] →
+      (IsDefinableArrow Θ Φ ↔
+        placed Θ Φ ∧ IsAdmissibleArrow Θ Φ ∧ VariablePairing Φ ∧ 2 * (placedTensors Θ + 1) = placedLeafCount Θ)
+@signTestedAt_zero_iff : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  TranscendentalSyntax.MLL.PlacedApart Θ → Θ ≠ [] → (SignTestedAt 0 Θ Φ ↔ defect Θ = 0 ∧ DefinableUpToErased Θ Φ)
+listDefect_mix : ∀ (Γ Δ : List TranscendentalSyntax.MLL.Formula), listDefect (Γ ++ Δ) = listDefect Γ + listDefect Δ + 2
+evidence/foundational/agentA/m3_checks3.lean:11:8: error(lean.unknownIdentifier): Unknown identifier `TranscendentalSyntax.SitePartition.tree_fuse_union`
+homAct_refl : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {Over :
+    TranscendentalSyntax.MLL.Placement →
+      TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature → Prop}
+  {K : ClosedClass hMGU Over} {Γ : List TranscendentalSyntax.MLL.Formula} (a : Hom hMGU K Γ),
+  homAct hMGU K (ListIso.refl Γ) a = a
+homAct_trans : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {Over :
+    TranscendentalSyntax.MLL.Placement →
+      TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature → Prop}
+  {K : ClosedClass hMGU Over} {Γ Γ' Γ'' : List TranscendentalSyntax.MLL.Formula} (σ : ListIso Γ Γ') (τ : ListIso Γ' Γ'')
+  (a : Hom hMGU K Γ), homAct hMGU K (σ.trans τ) a = homAct hMGU K τ (homAct hMGU K σ a)
+netActP_refl : ∀ (hA : ActClosed) {Γ : List TranscendentalSyntax.MLL.Formula} (x : NetP Γ),
+  netActP ⋯ (ListIso.refl Γ) x = x
+netActP_trans : ∀ (hA : ActClosed) {Γ Γ' Γ'' : List TranscendentalSyntax.MLL.Formula} (σ : ListIso Γ Γ')
+  (τ : ListIso Γ' Γ'') (x : NetP Γ), netActP ⋯ (σ.trans τ) x = netActP ⋯ τ (netActP ⋯ σ x)
+gProv_iff : ∀ (Γ : List TranscendentalSyntax.MLL.Formula), GProv Γ ↔ Nonempty (MDeriv Γ)
+gProvCF_iff_mixFree : ∀ (Γ : List TranscendentalSyntax.MLL.Formula), GProvCF Γ ↔ ∃ d, d.CutFree ∧ d.MixFree
+@not_mixFree_of_listDefect : ∀ {Γ : List TranscendentalSyntax.MLL.Formula}, listDefect Γ ≠ 0 → ¬∃ d, d.MixFree
+missingLeafMember_not_isAdmissibleArrow : ∀ (i j : Nat), ¬IsAdmissibleArrow (tensorPlacement i j) missingLeafMember
+@orthogonal_missingLeafMember : ∀
+  {T : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature} (i j : Nat),
+  Orthogonal (TranscendentalSyntax.MLL.placedSites (tensorPlacement i j)) T coveringArrow →
+    Orthogonal (TranscendentalSyntax.MLL.placedSites (tensorPlacement i j)) T missingLeafMember
+@signTest_iff_definable : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  Θ ≠ [] →
+    IsAdmissibleArrow Θ Φ →
+      2 * (placedTensors Θ + 1) = placedLeafCount Θ →
+        ((∃ Φ', IsDefinableArrow Θ Φ' ∧ ErasedEquivalent Φ Φ') ↔
+          Orthogonal (TranscendentalSyntax.MLL.placedSites Θ) (signTest Θ) Φ)
+@signTest_iff_definable_of_placed : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    Θ ≠ [] →
+      2 * (placedTensors Θ + 1) = placedLeafCount Θ →
+        placed Θ Φ →
+          ((∃ Φ', IsDefinableArrow Θ Φ' ∧ ErasedEquivalent Φ Φ') ↔
+            Orthogonal (TranscendentalSyntax.MLL.placedSites Θ) (signTest Θ) Φ)
+@placed_of_variableSide : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  TranscendentalSyntax.MLL.PlacedApart Θ → VariableSide Θ (erasePlain Φ) → VariableClasses Θ (erasePlain Φ) → placed Θ Φ
+@signTested_of_variableSide : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    VariableSide Θ (erasePlain Φ) → VariableClasses Θ (erasePlain Φ) → PolarConflict (erasePlain Φ) → SignTested Θ Φ
+kerNorm_unit_left : ∀
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  {C : TranscendentalSyntax.MLL.Formula} {w x y : TranscendentalSyntax.MLL.SequentVertex}
+  {Γ Θ : TranscendentalSyntax.MLL.Placement}
+  {f : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature}
+  {ρ : TranscendentalSyntax.MLL.SiteRelocation},
+  List.Perm Θ ((C, w) :: Γ) →
+    IsArrow Θ f →
+      TranscendentalSyntax.MLL.PlacedApart ((C, w) :: (C, x) :: (C, y) :: Γ) →
+        MovesPlacement ρ ((C, y) :: Γ) ((C, w) :: Γ) →
+          KerNorm hMGU Θ (ρ.relocate (wiredCut hMGU C.dual x w (etaWires C.dual x y) f)) f
+placed_etaWires : ∀ (C : TranscendentalSyntax.MLL.Formula) {v v' : TranscendentalSyntax.MLL.SequentVertex},
+  TranscendentalSyntax.MLL.Apart (TranscendentalSyntax.MLL.Below v) (TranscendentalSyntax.MLL.Below v') →
+    placed [(C, v), (C.dual, v')] (etaWires C v v')
+@gnetComp_fusedBlocks : ∀ {A : TranscendentalSyntax.MLL.Formula} {w v : TranscendentalSyntax.MLL.SequentVertex}
+  {Γ Δ : TranscendentalSyntax.MLL.Placement}
+  (hMGU :
+    ∀ (n : Nat),
+      TranscendentalSyntax.SourceStellar.ScopedEquation.SingleEquationMGUExists TranscendentalSyntax.MLL.signature
+        (Fin n))
+  (hap : TranscendentalSyntax.MLL.PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ))) (N₁ : GNet ((A, w) :: Γ))
+  (N₂ : GNet ((A.dual, v) :: Δ)),
+  ∃ M H,
+    PlainSiteEquivalent (GNet.comp hMGU hap N₁ N₂).stars
+        (frozenContraction hMGU (cutSites A w v) (cutUnion A w v N₁.stars N₂.stars)) ∧
+      (∀ (o' : (contracted hMGU (cutUnion A w v N₁.stars N₂.stars) (siteColours (cutSites A w v))).Occurrence),
+          ∃ o, contractedOccurrence hMGU (forestClass H o) = o') ∧
+        (∀ (o o' : (cutUnion A w v N₁.stars N₂.stars).Occurrence),
+            contractedOccurrence hMGU (forestClass H o) = contractedOccurrence hMGU (forestClass H o') ↔
+              (cutUnion A w v N₁.stars N₂.stars).LinkReach (siteColours (cutSites A w v)) o.val o'.val) ∧
+          (∀ {a : Nat × Nat} {b : Bool} {ℓ : TranscendentalSyntax.MLL.StableSite} {z : Nat}
+              (hx :
+                (cutUnion A w v N₁.stars N₂.stars).rayRef a.fst a.snd =
+                  some (siteRay b ℓ (TranscendentalSyntax.SourceStellar.Term.var z))),
+              ¬cutSites A w v ℓ →
+                ∃ p,
+                  (frozenContraction hMGU (cutSites A w v) (cutUnion A w v N₁.stars N₂.stars)).rayRef
+                      (forestClass H ⟨a.fst, ⋯⟩).val.val.natCode p =
+                    some (siteRay b ℓ (principalSubst hMGU H a.fst z))) ∧
+            (∀ {k p : Nat} {y : TranscendentalSyntax.SourceStellar.Term TranscendentalSyntax.MLL.signature},
+                (frozenContraction hMGU (cutSites A w v) (cutUnion A w v N₁.stars N₂.stars)).rayRef k p = some y →
+                  ∃ o a b ℓ z,
+                    (forestClass H o).val.val.natCode = k ∧
+                      (cutUnion A w v N₁.stars N₂.stars).LinkReach (siteColours (cutSites A w v)) o.val a.fst ∧
+                        (cutUnion A w v N₁.stars N₂.stars).rayRef a.fst a.snd =
+                            some (siteRay b ℓ (TranscendentalSyntax.SourceStellar.Term.var z)) ∧
+                          ¬cutSites A w v ℓ ∧
+                            TranscendentalSyntax.MLL.placedSites (Γ ++ Δ) ℓ ∧
+                              y = siteRay b ℓ (principalSubst hMGU H a.fst z)) ∧
+              (∀ (o : (cutUnion A w v N₁.stars N₂.stars).Occurrence) (z : Nat),
+                  ∃ y, principalSubst hMGU H o.val z = TranscendentalSyntax.SourceStellar.Term.var y) ∧
+                ∀ {o o' : (cutUnion A w v N₁.stars N₂.stars).Occurrence},
+                  (cutUnion A w v N₁.stars N₂.stars).LinkReach (siteColours (cutSites A w v)) o.val o'.val →
+                    ∀ (u u' : Nat),
+                      principalSubst hMGU H o.val u = principalSubst hMGU H o'.val u' ↔
+                        Merged (VariableLink (cutUnion A w v N₁.stars N₂.stars) (siteColours (cutSites A w v)))
+                          (o.val, u) (o'.val, u')
+@placed_test_oneClassTree : ∀ {Θ : TranscendentalSyntax.MLL.Placement},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    Θ ≠ [] →
+      ∀ {Φ T : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+        placed Θ Φ → placedTests Θ T → OneClassTree (Φ.disjointUnion T)
+@placed_starPartition_orth : ∀ {Θ : TranscendentalSyntax.MLL.Placement},
+  TranscendentalSyntax.MLL.PlacedApart Θ →
+    Θ ≠ [] →
+      ∀ {N : Nat},
+        (∀ (ℓ : TranscendentalSyntax.MLL.StableSite), TranscendentalSyntax.MLL.placedSites Θ ℓ → ℓ.key < N) →
+          ∀ {Φ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+            placed Θ Φ →
+              TranscendentalSyntax.MLL.SitePartition.Orth N (DualWitFamily Θ)
+                (starPartition Φ (TranscendentalSyntax.MLL.placedSign Θ))
+@exists_patternedTest : ∀
+  {g :
+    TranscendentalSyntax.MLL.StableSite → TranscendentalSyntax.SourceStellar.Term TranscendentalSyntax.MLL.signature},
+  (∀ (ℓ : TranscendentalSyntax.MLL.StableSite), (g ℓ).Ground) →
+    (∀ (ℓ : TranscendentalSyntax.MLL.StableSite), TranscendentalSyntax.SourceStellar.PlainTerm (g ℓ)) →
+      ∀ (Θ : TranscendentalSyntax.MLL.Placement),
+        TranscendentalSyntax.MLL.PlacedApart Θ →
+          ∃ T,
+            placedTests Θ T ∧
+              (∀ (ℓ : TranscendentalSyntax.MLL.StableSite),
+                  TranscendentalSyntax.MLL.placedSites Θ ℓ →
+                    ∃ k p x, T.rayRef k p = some (siteRay (!TranscendentalSyntax.MLL.placedSign Θ ℓ) ℓ x)) ∧
+                ∀ {k p : Nat} {b : Bool} {ℓ : TranscendentalSyntax.MLL.StableSite}
+                  {x : TranscendentalSyntax.SourceStellar.Term TranscendentalSyntax.MLL.signature},
+                  T.rayRef k p = some (siteRay b ℓ x) →
+                    ∃ C w L v, (C, w) ∈ Θ ∧ TranscendentalSyntax.MLL.LiteralAt C.dual w ℓ L v ∧ PayloadPattern g ℓ L x
+@variableClasses_of_signTested : ∀ {Θ : TranscendentalSyntax.MLL.Placement}
+  {Ψ : TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature},
+  TranscendentalSyntax.MLL.PlacedApart Θ → Θ ≠ [] → SignTested Θ Ψ → VariableClasses Θ Ψ
+GNet.fuse : FuseClosed →
+  {A : TranscendentalSyntax.MLL.Formula} →
+    {Ψ₁ Ψ₂ Δ₁ Δ₂ : List TranscendentalSyntax.MLL.Formula} →
+      GNet (TranscendentalSyntax.MLL.rootPlacement (Ψ₁ ++ A.dual :: Ψ₂) 0) →
+        GNet (TranscendentalSyntax.MLL.rootPlacement (Δ₁ ++ A :: Δ₂) 0) →
+          GNet (TranscendentalSyntax.MLL.rootPlacement (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂) 0)
+IsFusion : List Wire → List Block → List Block → Prop
+@GDeriv.degree : {Γ : List TranscendentalSyntax.MLL.Formula} → GDeriv Γ → Int
+signTest : TranscendentalSyntax.MLL.Placement →
+  TranscendentalSyntax.SourceStellar.RawConstellation TranscendentalSyntax.MLL.signature

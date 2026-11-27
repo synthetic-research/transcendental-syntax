@@ -1,0 +1,14 @@
+[wit] unicyc o tree -> unicyc: pairs=24248 composite rejected=1790
+     e.g. ('(0 * 1)', '', '0', [[0, 1]], [[0, 1, 2]], [[0]], [(1, 0)])
+[wit] tree o unicyc -> unicyc: pairs=24248 composite rejected=1790
+     e.g. ('(0 | 1)', '', '0', [[0, 1]], [[0, 1, 2]], [[0]], [(1, 0)])
+[wit] rank1 o tree -> rank1: pairs=61676 composite rejected=5092
+     e.g. ('(0 * 1)', '', '0', [[0, 1]], [[0, 1, 2]], [[0]], [(1, 0)])
+[wit] rank1 o forest -> rank1: pairs=351972 composite rejected=61389
+     e.g. ('(0 * 1)', '', '0', [[0, 1]], [[0, 1, 2]], [[0]], [(1, 0)])
+[wit] unicyc o forest -> rank1: pairs=144691 composite rejected=26002
+     e.g. ('(0 * 1)', '', '0', [[0, 1]], [[0, 1, 2]], [[0]], [(1, 0)])
+[wit] rank<=1 o tree -> rank<=1: pairs=247224 composite rejected=0
+[wit] rank<=1 o forest -> rank<=1: pairs=1299724 composite rejected=0
+[wit] unicyc o unicyc -> rank<=1: pairs=19621 composite rejected=18507
+     e.g. ('0', '(0 * 1)', '(0 * 1)', [[0, 1, 2]], [[0, 1, 2]], [[0, 1, 2, 3]], [(1, 2)])

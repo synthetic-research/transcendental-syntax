@@ -1,0 +1,30 @@
+xy4      untyped contains    inDes= 15 pass= 2 (nets 0, non-nets 2) undecided=0
+      non-net passes: [+0(x0_0), -1(x0_0), +2(x0_0), -3(x0_0)]  fused-shape=True
+      non-net passes: [+0(x0_0), -1(x0_0), +2(x0_1), -3(x0_1)]  fused-shape=True
+xy4      untyped exactly-one inDes= 15 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+tens3    untyped contains    inDes= 18 pass= 1 (nets 1, non-nets 0) undecided=0
+tens3    untyped exactly-one inDes= 18 pass= 1 (nets 1, non-nets 0) undecided=0
+         nets of the sequent: 1; strict pass set == nets: True
+swap     untyped contains    inDes= 18 pass= 1 (nets 1, non-nets 0) undecided=0
+swap     untyped exactly-one inDes= 18 pass= 1 (nets 1, non-nets 0) undecided=0
+         nets of the sequent: 1; strict pass set == nets: True
+nonprov4b untyped contains    inDes=  4 pass= 0 (nets 0, non-nets 0) undecided=0
+nonprov4b untyped exactly-one inDes=  4 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+x0x1x2   untyped contains    inDes=  5 pass= 0 (nets 0, non-nets 0) undecided=0
+x0x1x2   untyped exactly-one inDes=  5 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+x0x1px2  untyped contains    inDes=  5 pass= 0 (nets 0, non-nets 0) undecided=0
+x0x1px2  untyped exactly-one inDes=  5 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+t3a      untyped contains    inDes= 18 pass= 0 (nets 0, non-nets 0) undecided=0
+t3a      untyped exactly-one inDes= 18 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+p3a      untyped contains    inDes= 15 pass= 0 (nets 0, non-nets 0) undecided=0
+p3a      untyped exactly-one inDes= 15 pass= 0 (nets 0, non-nets 0) undecided=0
+         nets of the sequent: 0; strict pass set == nets: True
+xy4t     untyped contains    inDes= 18 pass= 1 (nets 1, non-nets 0) undecided=0
+xy4t     untyped exactly-one inDes= 18 pass= 1 (nets 1, non-nets 0) undecided=0
+         nets of the sequent: 1; strict pass set == nets: True
+done

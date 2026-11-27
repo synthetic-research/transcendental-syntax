@@ -1,0 +1,4 @@
+import Probe.ErasedSeparation
+open TranscendentalSyntax.MLL TranscendentalSyntax.MLL.LocalisedStellar TranscendentalSyntax.SourceStellar
+#check @ProbeLinear.exists_test_of_pairPart
+#check @ProbeLinear.erasedEquivalent_iff_orthogonal

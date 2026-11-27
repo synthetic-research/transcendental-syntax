@@ -1,0 +1,52 @@
+LinClasses : RawConstellation signature → Prop
+LinMember : Placement → RawConstellation signature → Prop
+@LinMember.of_erasedEquivalent : ∀ {Θ : Placement} {Φ Φ' : RawConstellation signature},
+  LinMember Θ Φ → ErasedEquivalent Φ Φ' → LinMember Θ Φ'
+colourTree : Placement → Part → Nat → (StableSite → Branch) → RawConstellation signature
+SplitBy : (StableSite → Branch) → RawConstellation signature → Prop
+Charged : Placement → (StableSite → Branch) → Prop
+linTests : Placement → PreBehaviour signature
+linAllTests : Placement → PreBehaviour signature
+@orthogonal_colourTreeTest_iff_split : ∀ {Θ : Placement} {W : Part} {N : Nat} {c : StableSite → Branch}
+  {Φ : RawConstellation signature},
+  PlacedApart Θ →
+    DualWitFamily Θ W →
+      (∀ (ℓ : StableSite), placedSites Θ ℓ → ℓ.key < N) →
+        SignTested Θ Φ →
+          (Orthogonal (placedSites Θ) (blank.disjointUnion (colourTree Θ W N c)) Φ ↔ SplitBy c (erasePlain Φ))
+@colourTreeTest_universe : ∀ {Θ : Placement} {W : Part} {N : Nat} {c : StableSite → Branch},
+  PlacedApart Θ →
+    DualWitFamily Θ W →
+      (∀ (ℓ : StableSite), placedSites Θ ℓ → ℓ.key < N) →
+        Universe (placedSites Θ) (blank.disjointUnion (colourTree Θ W N c))
+@linMember_iff : ∀ {Θ : Placement} {Φ : RawConstellation signature},
+  PlacedApart Θ →
+    (LinMember Θ Φ ↔ SignTested Θ Φ ∧ ∀ (T : RawConstellation signature), linTests Θ T → Orthogonal (placedSites Θ) T Φ)
+@linMember_iff_neg : ∀ {Θ : Placement} {Φ : RawConstellation signature},
+  PlacedApart Θ → (LinMember Θ Φ ↔ SignTested Θ Φ ∧ neg (placedSites Θ) (linTests Θ) Φ)
+@linMember_eq_neg : ∀ {Θ : Placement}, PlacedApart Θ → LinMember Θ = neg (placedSites Θ) (linAllTests Θ)
+@linMember_biorthogonal : ∀ {Θ : Placement},
+  PlacedApart Θ → neg (placedSites Θ) (neg (placedSites Θ) (LinMember Θ)) = LinMember Θ
+def TranscendentalSyntax.MLL.ProbeLinear.LinClasses : RawConstellation signature → Prop :=
+fun Ψ =>
+  ∀ {k p : Nat} {b : Bool} {ℓ : StableSite} {z : Nat},
+    Ψ.rayRef k p = some (siteRay b ℓ (Term.var z)) →
+      ∃ p' ℓ',
+        Ψ.rayRef k p' = some (siteRay (!b) ℓ' (Term.var z)) ∧
+          ∀ {q : Nat} {b' : Bool} {ℓ'' : StableSite}, Ψ.rayRef k q = some (siteRay b' ℓ'' (Term.var z)) → q = p ∨ q = p'
+def TranscendentalSyntax.MLL.ProbeLinear.SplitBy : (StableSite → Branch) → RawConstellation signature → Prop :=
+fun c Ψ =>
+  ∃ k p p' b b' ℓ ℓ' z,
+    Ψ.rayRef k p = some (siteRay b ℓ (Term.var z)) ∧ Ψ.rayRef k p' = some (siteRay b' ℓ' (Term.var z)) ∧ c ℓ ≠ c ℓ'
+def TranscendentalSyntax.MLL.ProbeLinear.Charged : Placement → (StableSite → Branch) → Prop :=
+fun Θ c => ∃ b i, (colourLeaves Θ c b i true).length ≠ (colourLeaves Θ c b i false).length
+def TranscendentalSyntax.MLL.ProbeLinear.colourLeaves : Placement →
+  (StableSite → Branch) → Branch → Nat → Bool → List StableSite :=
+fun Θ c b i s => List.filter (fun ℓ => decide (c ℓ = b ∧ PlacedAtom Θ ℓ i ∧ placedSign Θ ℓ = s)) (leafList Θ)
+def TranscendentalSyntax.MLL.ProbeLinear.linTests : Placement → PreBehaviour signature :=
+fun Θ T =>
+  ∃ W N c,
+    DualWitFamily Θ W ∧
+      (∀ (ℓ : StableSite), placedSites Θ ℓ → ℓ.key < N) ∧ Charged Θ c ∧ T = blank.disjointUnion (colourTree Θ W N c)
+def TranscendentalSyntax.MLL.ProbeLinear.linAllTests : Placement → PreBehaviour signature :=
+fun Θ T => signTests Θ T ∨ linTests Θ T

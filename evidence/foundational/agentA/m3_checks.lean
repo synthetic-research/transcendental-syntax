@@ -1,0 +1,57 @@
+import Experiments
+
+open TranscendentalSyntax.MLL.LocalisedStellar
+open TranscendentalSyntax.MLL.LocalisedStellar.GNetStaticComposition
+open TranscendentalSyntax.MLL.LocalisedStellar.StaticFusion
+open TranscendentalSyntax.MLL.LocalisedStellar.CompositionExecution
+
+-- Broad member sector: all arrows, the wired cut, ~ps
+#check @IsArrow
+#check @IsArrow.comp
+#check @wiredCut_mem
+#check @PlainSiteEquivalent.wiredCut
+#check @wiredCut_congr_equivalent
+#check @wiredCut_assoc
+#check @comp_sequential
+#check @comp_parallel
+#check @comp_parallel_out
+#check @comp_equivariant
+#check @comp_comm
+#check @arrow_laws
+#check @arrows_rightStar
+#check @comp_identity_iff
+#check @identity_law_fails_morphism
+#check @no_left_identity_tensor
+#check @no_left_identity_negAtom
+#check @no_right_identity_atom
+#check @no_right_identity_par
+#check @kerNorm_least
+#check @kerNorm_wiredCut
+#check @kerNorm_unit
+#check @kernelArrows_rightStarUnits
+#check @kernelIso
+#check @wiredCut_same_frozenCut
+#check @exWiredCut_equiv
+#check @IsArrow.perm
+#check @genericPairAt_not_par
+#check @fusedStar_mem
+#check @member_count
+-- Admissible arrows, ~ps
+#check @IsAdmissibleArrow
+#check @isAdmissibleArrow_closed
+#check @IsAdmissibleArrow.comp
+#check @isAdmissibleArrow_comp_iff
+#check @IsAdmissibleArrow.congr
+#check @IsAdmissibleArrow.perm
+#check @etaWires_isAdmissibleArrow
+#check @etaWires_roots_admissible
+#check @comp_identity
+#check @identity_comp
+#check @admissible_arrow_laws
+#check @admissibleArrows_rightStarUnits
+#check @admissible_category
+#check @admissible_biorthogonal_ne
+#check @not_exists_tests
+#check @coveringArrow_isAdmissibleArrow
+#check @exists_admissible_not_definable
+#check @exists_admissible_not_interp

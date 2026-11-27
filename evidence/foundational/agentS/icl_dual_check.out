@@ -1,0 +1,8 @@
+n=1: 1 formula shapes; D failures 0; easy-half failures 0; GP==Sw^pp failures 0
+n=2: 2 formula shapes; D failures 0; easy-half failures 0; GP==Sw^pp failures 0
+n=3: 8 formula shapes; D failures 0; easy-half failures 0; GP==Sw^pp failures 0
+n=4: 40 formula shapes; D failures 0; easy-half failures 0; GP==Sw^pp failures 0
+n=5: 224 formula shapes; D failures 0; easy-half failures 0; GP==Sw^pp failures 0
+n=6: 1344 formula shapes; D failures 0; easy-half failures 0; GP==Sw^pp failures not run
+product lemma: 137 pairs with n1 + n2 <= 5; failures 0
+done

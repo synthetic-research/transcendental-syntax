@@ -1,0 +1,2 @@
+V1-V3 (two atoms, formulas <= 2 leaves, sequents <= 4 leaves): {'V1 checks': 13224, 'V2 checks': 13224}
+V1-V3 (one atom, formulas <= 3 leaves, sequents <= 5 leaves): {'V1 checks': 156700, 'V2 checks': 166748}

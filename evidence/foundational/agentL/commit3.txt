@@ -1,0 +1,18 @@
+Part of #58 (C3), review 19: the five composition entries on the linear sector, as restrictions
+
+Research probe on research/c3-linear-sector, never merged into main.
+
+- Probe/LinearComposition.lean (item 4):
+  1. well-definedness: linearity on NetP (linP) and on NetE (linE);
+  2. closure: static composition (linNet_fuse, by the charge count of
+     Probe/LinearCut.lean on the named blocks of the cells, with (c) of
+     GNet.fuse for the one-positive premise; hMGU only names the operands
+     through exists_named_gnet) and relocation (linNet_act);
+  3. identities: the identity's stars are wires (linNet_identity, through
+     linClasses_of_wireShaped);
+  4. associativity and units: the linear G-nets up to presentation are a
+     sub-star-polycategory with units of NetP (linP_rightStarUnits, every
+     law from netP_rightStarUnits by Subtype.ext);
+  5. agreement with execution: NetP to NetE maps linearity to linearity
+     (linE_netPToE), and C = E restricts (linCompP_eq_netCompE).
+- Probe/LinearAxioms.lean: the axioms of item 4's headlines.

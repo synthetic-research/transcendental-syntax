@@ -1,0 +1,1 @@
+all G-net pairs, S tests (1 atoms, formulas <= 3 leaves, <= 6 leaves): {'sequents': 4739, 'G-nets': 76711, 'pairs': 2937084, 'case 2': 1819246, 'case 1': 1117838} (216 s)

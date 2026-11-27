@@ -1,0 +1,3 @@
+V5 (one atom, formulas <= 2 leaves, sequents <= 6 leaves): {'sequents': 483, 'partitions': 5851}
+V5 (two atoms, formulas <= 2 leaves, sequents <= 5 leaves): {'sequents': 3885, 'partitions': 20997}
+V5 (one atom, formulas <= 3 leaves, sequents <= 6 leaves): {'sequents': 4739, 'partitions': 67003}

@@ -1,0 +1,1 @@
+all G-net pairs (3 atoms, formulas <= 2 leaves, <= 6 leaves, even): {'sequents': 133905, 'G-nets': 401059, 'non-linear G-nets': 391536, 'pairs': 3674817, 'case a': 3508263, 'case c': 161784, 'case b': 4770} (369 s)

@@ -1,0 +1,143 @@
+Agent M, phase 1 (M2.9's converse, by hand): the converse holds on every sign-tested pair of every nonempty apart placement [hand]; no counterexample; three cases, three tests.
+
+VERDICT
+- [hand] Θ nonempty and apart, L = placedSites Θ. Two sign-tested members of Θ that are not ~E-equivalent are separated by a test in 𝒰ᵒ_L. With (⇒) = orthogonal_erasedEquivalent_iff (ErasureCongruence.lean:751) [Lean main], M2.9 holds exactly as fixed in review 19, on the whole sign-tested sector; nothing beyond it is claimed.
+- Case (a) (different classes) rests on theorems of this branch [Lean research]; case (b) (same classes, different star contents) on main's colour test alone [Lean main]; case (c) (same contents, a lone leaf elsewhere) on a short new evaluation [hand].
+- Your gap is real in A's written H19, and the 2,316 pairs are separated (§4). The construction here does not use H19's count.
+
+§1 DEFINITIONS (Lean)
+- Placement: Θ : Placement (LocatedSoundness.lean:135), PlacedApart; L = placedSites Θ (LocatedOneClassSoundness.lean:446); members' sign s = placedSign Θ (LocatedOneClassOrientation.lean:773). Write ∓ℓ(t) for siteRay (!s ℓ) ℓ t, a ray of the tests' sign.
+- Universe L Φ := linearBase Φ ∧ Located L Φ (Core.lean:592). linearBase = LinearConstellations selectStable (LinearLocated.lean:420): ∃ N, SupportBelow N; AtMostOnePartner (LinearLocated.lean:115: every partner of a ray is one reference); FiniteClasses (Orthogonality.lean:89). Located: every ray a site ray ±ℓ(t), L ℓ, t plain, or plain padding.
+- Orthogonal L X Y := Universe L (X ⊎ Y) ∧ (X ⊎ Y).SingleClass selectStable (Core.lean:598); SingleClass (Orthogonality.lean:93): exactly one RayInjectiveCorrectSaturatedDiagram (Execution.lean:313).
+- Classes: isomorphism classes (DiagramQuotient.lean) of diagrams = finite connected multigraphs with a homomorphism to the dependency graph and SimpleRayLinks (Diagrams.lean:351); cycles and parallel edges allowed. Ray-injective; RayInjectiveSaturated (DiagramAdmissibility.lean:302) = no linkable free port (rayInjectiveSaturated_iff_not_linkable, RayInjectiveSaturation.lean:954); correct2022 = the edge equations, each vertex's variables apart, are solvable (DiagramCorrectness.lean:29, UnderlyingEquations.lean). Links: dual_siteRay_iff (Core.lean:405: opposite signs, one site, unifiable payloads).
+- SignTested Θ Φ := placed Θ Φ ∧ Orthogonal L (signTest Θ) Φ (DefectGrading.lean:289); signTested_iff_variableSide_variableClasses (VariableMembers.lean:790) [Lean main].
+- ErasedEquivalent Φ Φ' := PlainSiteEquivalent (E Φ) (E Φ'), E = erasePlain (ErasureCongruence.lean:618).
+- GNet (GNets.lean:89): no plain ray; (a) one site ray of the members' sign per leaf, every leaf held; (b) variable payloads; (d) every star holds a leaf; (c) VariableClasses; PolarConflict; (e) Tree(W, P) for every W ∈ DualWitFamily Θ (CellNetPartitions.lean:97). GNet.ofSignTested and GNet.ofSignTested_erasedEquivalent: E Φ is a G-net's stars and Φ ~E E Φ [Lean main].
+- Tests used: blank = [X] (LocatedOneClassProperness.lean:75); placedTest Θ c = colourTest (leafList Θ) s c = blank ⊎ colourStars, one star [∓ℓ(c ℓ)] per leaf (ColourTests.lean:398–405, 881); colourTree Θ W N c, one star per block of W [Lean research, Probe/LinearTests.lean]. Colours c ℓ ∈ {l, r} are the ground plain branchTerms.
+
+§2 ~E AS (STAR PARTITION, CLASS PARTITION)
+For a G-net N: P_N := starPartition N.stars s (StarPartitions.lean:143), two leaves held by one star; C_N(ℓ, ℓ') :⇔ one star carries one variable at ℓ and at ℓ'. C_N is an equivalence on L refining P_N (one ray per leaf); its classes lie on one atom with at most one positive leaf, and every star has a class with a positive and a negative leaf.
+- Lemma 2.1 [hand]. For G-nets N, N' on Θ: N.stars ~E N'.stars ⇔ P_N = P_N' ∧ C_N = C_N'.
+  Proof. ~E ⇔ presentation equivalence on G-nets: GNet.presentationEquivalent_iff_erasedEquivalent (CompositionAgreement.lean:325) [Lean main].
+  (⇒) A presentation equivalence sends the ray siteRay b ℓ (var z) of star k to siteRay b ℓ (var ν_k z) of star β k: same leaf, same sign, renamed variable. So holding a leaf and sharing a variable in one star are kept, both ways. The P half is starPartition_presentationEquivalent (GNetConditions.lean:186) [Lean main].
+  (⇐) β k := the star of N' holding a leaf of k. It is well defined, injective and onto because P agree, every star holds a leaf (d) and each leaf is held once (a). π_k(i) := the position of β k holding the leaf of position i, a bijection: the two stars hold the same leaves, one ray each, and there are no plain rays. ν_k: z ↦ the variable of β k at any leaf of z, well defined and injective since C agree, extended to a permutation by VariablePermutation.exists_extending (Syntax.lean:230) [Lean main]. Renaming by ν_k sends each ray of k to the ray at π_k of β k.
+- Corollary 2.2. For sign-tested Φ, Φ': Φ ~E Φ' ⇔ (P, C) of E Φ = (P, C) of E Φ'.
+- On main: GNet.erasedEquivalent_iff (~E ⇔ ~ps, GNets.lean:121), GNet.presentationEquivalent_iff_erasedEquivalent, and the P half. Not on main: the C half and the construction (⇐). A grep for class-partition lemmas finds nothing; GProofIdentity's presentationEquivalent_ofList_iff is the cell-level analogue.
+
+§3 THE CASE SPLIT (exhaustive)
+N = (P, C), N' = (P', C'), (P, C) ≠ (P', C'). The content of a star B is cont(B) := the classes inside B with ≥ 2 leaves. Within one G-net, contents of distinct stars are disjoint, and nonempty (PolarConflict).
+- (a) C ≠ C'.
+- (b) C = C' and {cont B : B ∈ P} ≠ {cont B' : B' ∈ P'}.
+- (c) C = C', equal content sets, and so P ≠ P'.
+- Exhaustive by trichotomy. In a linear member every class has two leaves, so cont(B) is all of B's classes: (c) cannot occur, and (b) is exactly the fibre-mate case (same pairing, different grouping).
+
+§4 CASE (b) [Lean main + hand combinatorics]
+- Lemma 4.1 (a free star) [hand]. In case (b), some star B* of one member, call it y, has a content that contains the content of no star of the other, x.
+  Proof. Otherwise each star of either member contains the content of a star of the other. For a star B'₁ of N': cont B'₁ ⊇ cont B₁ ⊇ cont B'₂ with B₁ in N and B'₂ in N'. Contents in N' are disjoint and nonempty, so B'₂ = B'₁ and cont B'₁ = cont B₁. By symmetry the two content sets are equal, a contradiction.
+- The colouring c: l on every leaf of B*. Each class with ≥ 2 leaves outside B* gets l at one leaf and r at the others. Lone leaves outside B* get r.
+- The test: T = placedTest Θ c = blank ⊎ ⊎_ℓ [∓ℓ(c ℓ)], the model's own colour test.
+- T ∈ 𝒰ᵒ_L: colourTest_universe (leafList_nodup hΘ) mem_leafList (DefinabilityBehaviour.lean:182) [Lean main]. Finite support; no two rays of T are dual, so at most one partner holds and every class is one star (finitely many); site rays at leaves with ground plain payloads, and the blank's ray is plain.
+- The verdicts: orthogonal_placedTest_iff (ColourTests.lean:886) [Lean main], for admissible arrows (G-nets are: GNet.signTested, isAdmissibleArrow_of_signTest). T ⊥ N ⇔ every payload unifies with its colour (variables: always) ∧ every star has a ConflictAt (one variable at two leaves of different colours).
+  - y fails: the classes of B* lie in B*, all coloured l, so B* has no conflict.
+  - x passes: each star Q of x has a class E ∈ cont Q \ cont B*. E is a class of y too (C = C'), with ≥ 2 leaves, not inside B* (else E ∈ cont B*), hence disjoint from B* and bichromatic: a conflict at Q.
+- The record's example: ⊢ X⊗X, X⊗X, X^⊥⅋X^⊥, X^⊥⅋X^⊥, N₁ = {p0 | p1p2 | p3}, N₂ = {p1 | p2 | p0p3}.
+  - B* = {1, 5}, p1's star in N₂, contains no N₁ content. c: 1, 5 ↦ l; 0 ↦ l, 4 ↦ r; 2 ↦ l, 6 ↦ r; 3 ↦ l, 7 ↦ r.
+  - T = blank ⊎ [−0(l)] ⊎ [−1(l)] ⊎ [−2(l)] ⊎ [−3(l)] ⊎ [+4(r)] ⊎ [+5(l)] ⊎ [+6(r)] ⊎ [+7(r)].
+  - N₁: every star is split (p0; p2; p3), one class (the blank): N₁ ⊥ T. N₂: star {1, 5} is unsplit, two classes: N₂ fails. [computed: 1 class against 2, both unions in 𝒰ᵒ_L]
+- Where H19 broke. Take B a star of x whose content is no content of y, and let m be the number of stars of y with content inside cont B. The recorded proof covers m = 1 only. A's script also tried B itself (sep_check.py, `[B] + [...]`; a one-ray test without the blank, counting 1 against m), which settles every m ≠ 1, so A's computation was complete. Your 2,316 pairs are those in which every such B, in both directions, has m ≠ 1. [computed: A's B-test and mine each separate all 2,316]
+
+§5 CASE (a) [Lean research]
+- Since C ≠ C', some class Dy of one member, y, lies inside no class of the other, x. Take l ∈ Dy, Dx the class of l in x, and c = classColouring (l on Dx, r elsewhere).
+- T = blank ⊎ colourTree Θ W N c with W ∈ DualWitFamily Θ (exists_dualWitFamily) and N a key bound (placed_keys_bounded) [Lean main].
+- T ∈ 𝒰ᵒ_L: colourTreeTest_universe (LinearTests.lean:396) [Lean research].
+- The verdicts: orthogonal_colourTreeTest_iff_split (LinearTests.lean:378) [Lean research]: T ⊥ Φ ⇔ SplitBy c (E Φ), some class bichromatic.
+  - x fails: not_split_classColouring (LinearTests.lean:631) [Lean research].
+  - y passes: Dy holds l (coloured l) and a leaf outside Dx (coloured r).
+- Two colours suffice. A used κ injective on the classes.
+
+§6 CASE (c) [hand]
+Evaluation facts. X is a constellation with at most one partner per ray; K is a component of its link graph (stars as vertices, one edge per pair of dual rays).
+- (D1) A ray-injective saturated diagram δ lies over one component K and over all of it.
+  Proof. δ is connected and its edges map to links, so its image lies in one component. Let v lie over k, and let a ray r of k have a partner r' in a star k'. Then the port (v, r) is linkable, so an edge uses it (rayInjectiveSaturated_iff_not_linkable). That edge maps to a link of r, and the only one is with r', so v has a neighbour over k'. The image is therefore closed under adjacency.
+- (D2) Suppose a star k of K carries a variable z at two leaves whose partners carry different ground constants. Then no diagram over K is correct.
+  Proof. By (D1) a vertex v lies over k. By saturation and uniqueness of partners, both its ports are joined to those partners. The equations are z_v = g₁ and z_v = g₂ (subst_underlying_siteRay), which have no solution.
+- (D3) Let K be one star with pendant one-ray stars of ground payloads, where each variable of the star sees at most one constant. Then K itself is a correct, ray-injective, saturated diagram. This is the pattern of not_noClass_of_starTree [Lean main].
+The setup:
+- φ: stars of N → stars of N', cont(φ B) = cont B, is a bijection (contents nonempty and disjoint in each). A class with ≥ 2 leaves lies in B in N and in φ B in N'.
+- A misplaced lone leaf: some leaf l has N-star S and N'-star S' with S' ≠ φ S. Otherwise φ B ⊇ B for all B; since φ is a bijection between partitions of L, φ B = B and P = P'. Such an l is lone, since a leaf of a class with ≥ 2 leaves lies in B and in φ B.
+- m: a leaf of a class D ∈ cont S' (polarity). Then D ⊆ R := φ⁻¹ S' ≠ S in N.
+- The colouring c: l on every leaf of S. Each class with ≥ 2 leaves outside S gets l at one leaf and r at the others. Lone leaves outside S get r.
+- The test: T = blank ⊎ T₀, where T₀ = [∓l(c l), ∓m(c m)] ⊎ ⊎_{ℓ ≠ l, m} [∓ℓ(c ℓ)].
+- T ∈ 𝒰ᵒ_L: finite support (n stars). No two rays of T are dual (distinct sites; the blank is plain), so at most one partner holds vacuously and every saturated diagram is one star, n classes. Located: site rays at leaves with plain ground payloads (plainTerm_branchTerm), and the blank is plain.
+- T ⊥ N:
+  - Partners: in T₀ ⊎ N, the ray of N at ℓ has exactly one partner, the ray of T₀ at ℓ, and conversely (one T₀ ray per leaf; N has one ray per leaf, of the members' sign, with a variable payload).
+  - Every component has a bichromatic class. The component of S and R, joined by the two-ray star, holds D ⊆ R, which lies outside S. Every other star Q has a class of cont Q outside S.
+  - By (D2), T₀ ⊎ N has no class. By blank_union_singleClass_iff (ColourTests.lean:251) [Lean main], blank ⊎ T₀ ⊎ N has exactly one class.
+  - It is in 𝒰ᵒ_L: finite support; at most one partner, the blank being unlinked; finitely many classes (one); located.
+- T not ⊥ N':
+  - l, m ∈ S' ≠ φ S, so the component of φ S in T₀ ⊎ N' is φ S with its pendant one-ray stars.
+  - φ S's classes with ≥ 2 leaves are cont S, inside S and all coloured l; its lone classes each see one constant. By (D3), T₀ ⊎ N' has a class.
+  - By blank_union_singleClass_iff, blank ⊎ T₀ ⊎ N' is not one class, so N' fails (in 𝒰ᵒ_L or not).
+  - The other component of N', S' with the two-ray star at l and m, is a double link (a cycle). It is not needed: it holds D, which is bichromatic, so by (D2) it has no class.
+- Why a two-ray star [computed, as negative controls]:
+  - colour trees see only C: none separates any of the 3,870 equal-class pairs in the controls;
+  - one-ray colour tests (any colouring, with or without the blank) see only C and the contents: none separates any of the 3,636 case (c) pairs.
+  - The one-ray half also follows from (D1)–(D3) [hand]: the components are single stars, and lone classes impose nothing.
+- The test shape coincides with A's (c): a two-ray star joining a lone leaf to a leaf of a class with ≥ 2 leaves. The colouring, the blank and the proof are mine.
+
+§7 COMPUTATION (evidence only)
+For every pair, the evaluator puts the constructed test in 𝒰ᵒ_L and gives the two verdicts the proof predicts, which differ. The bounded search through covers for non-ground cycles was never needed.
+- Your F1 (2 atoms, formulas ≤ 2 leaves, ≤ 6 leaves): 948 linear fibre-mate pairs, all case (b), all separated.
+- Your F3 (1 atom, formulas ≤ 2 leaves, ≤ 8 leaves): 13,392 linear fibre-mate pairs (your count), all (b), all separated. That includes the 2,316 that the recorded H19 misses (your count too).
+- All G-net pairs, non-linear included:
+  - 1 atom, formulas ≤ 2 leaves, ≤ 6 leaves: 483 sequents, 11,343 G-nets (10,844 non-linear), 479,930 pairs: (a) 476,564, (b) 234, (c) 3,132.
+  - 2 atoms, formulas ≤ 2 leaves, ≤ 5 leaves: 3,885 sequents, 7,999 G-nets (7,880 non-linear), 39,087 pairs: (a) 38,583, (c) 504.
+  - 2 atoms, formulas ≤ 2 leaves, even sizes ≤ 6: 13,393 sequents, 92,648 G-nets (89,581 non-linear), 1,558,283 pairs: (a) 1,521,355, (b) 1,512, (c) 35,416.
+  - 1 atom, formulas ≤ 3 leaves, ≤ 6 leaves: 4,739 sequents, 76,711 G-nets (72,436 non-linear), 2,937,084 pairs: (a) 2,910,678, (b) 1,770, (c) 24,636.
+  - 3 atoms, formulas ≤ 2 leaves, even sizes ≤ 6: 133,905 sequents, 401,059 G-nets (391,536 non-linear), 3,674,817 pairs: (a) 3,508,263, (b) 4,770, (c) 161,784.
+- Harness check: predictions flipped on purpose are reported as failures.
+
+§8 THE CHECKER AND ITS VALIDATION
+- Independent: S/next-phase/agentM/stellar.py, written from the Lean definitions.
+  - Real first-order unification, with each star's variables apart.
+  - Links by dual_siteRay_iff; at most one partner checked.
+  - The classes per component of the link graph: a tree component gives one class, correct iff its equations are solvable.
+  - A cycle whose base equations are solvable gives infinitely many classes (a solution lifts to every finite cover), so the union leaves 𝒰ᵒ_L. A cycle whose equations are ground-sided and unsolvable gives none. Otherwise covers are searched up to degree 3.
+- V1 [computed against Lean main]: orthogonal_placedTest_iff on every G-net and every colouring, 169,924 checks (sequents ≤ 5 leaves), 0 disagreements.
+- V2 [computed against Lean research]: orthogonal_colourTreeTest_iff_split, every G-net, W and colouring: 179,972 checks, 0 disagreements.
+- V3: every colour test and colour tree tried lies in 𝒰ᵒ_L (colourTest_universe, colourTreeTest_universe).
+- V4, the classes against the definitions themselves: diagrams.py enumerates ray-injective saturated diagrams by brute force (connected, homomorphic, no linkable free port, up to isomorphism) and solves their equations. It does not assume the cover description.
+  - On 1,600 unions of tests (with two-ray stars) and G-nets (≤ 4 leaves, up to 8 vertices), and on 6 hand-made constellations, the class counts agree with the evaluator.
+  - In the 205 unions with a solvable cycle, correct classes appear on m and 2m vertices.
+  - The memory note's [+c,+d] + [−c] + [−c,−d] shows its 2n-cycle classes (it has a ray with two partners, so it is outside the base).
+- V5: (e) by the witness family against Danos–Regnier switchings (treeCondition_iff_correct, GStaticCorrectness.lean:604): 93,851 star partitions over 9,107 sequents, 0 disagreements.
+- G-net counts: F3 reproduces your 13,392 fibre-mate pairs and your 2,316.
+
+§9 ABOUT A'S MATERIALS
+- H19 as written covers only m = 1 (§4). A's script covered m ≠ 1 too, so A's computed claim stands.
+- A's evaluate() (sep_check.py) is not faithful on a component with a cycle whose equations are solvable: it counts no class. By (D1) and lifting, such a component has a correct class for every finite cover, so the union leaves 𝒰ᵒ_L.
+  - [computed] On ⊢ X, X^⊥ with [+0(x), −1(x)] and T = blank ⊎ [−0(l), +1(l)], A's evaluate says orthogonal. Brute force from the definitions finds correct classes on 2-, 4-, 6- and 8-vertex cycles, so the union is not in 𝒰ᵒ_L.
+  - It changes none of A's separation results: on A's own run (≤ 5 leaves, 3 atoms; (a) 360,588, (c) 9,696, as A reported), all 782,688 evaluate calls agree with mine, and no solvable cycle is met.
+- Note H9's second sentence ("a component with a cycle has no finite saturated diagram") is false as stated. Its finite covers are saturated diagrams (memory note correct-diagrams-not-trees); what holds is (D2) and the lifting.
+
+§10 PHASE 3 OUTLOOK (on approval)
+New file Probe/ErasedSeparation.lean, in this order:
+1. classRel and Lemma 2.1 (⇐), constructed as in §2.
+2. Case (a) from LinearTests (colourTree, classColouring).
+3. Contents, Lemma 4.1 and case (b) from orthogonal_placedTest_iff.
+4. The two-ray test: its universe proof (as colourTest_universe), NoClass by exists_centre_substitution (ColourTests.lean:271) as in colour_noClass, the class of φ S by not_noClass_of_starTree, and blank_union_singleClass_iff.
+5. The headline: SignTested Θ Φ → SignTested Θ Φ' → (ErasedEquivalent Φ Φ' ↔ ∀ T, Universe L T → (Orthogonal L T Φ ↔ Orthogonal L T Φ')).
+My estimate is under 1,500 lines, mostly in steps 1 and 4.
+
+§11 SLIPS
+- I stopped two of my own background runs (a too-slow sequent generator, and a count that used it) with the harness's TaskStop on their task ids, not with kill by PID. ps afterwards showed no process left.
+- My first validation run failed: python3 -I drops the script's directory from sys.path. I added an explicit path insert.
+- V4's first check of solvable cycles was too strict (6 vertices cannot show a degree-2 cover of a 4-star component), and flagged 193 false failures. I raised the bound to 8 and made the check size-aware; there are 0 failures.
+- Independence: I read A's report, sep_check.py and your two scripts before writing mine. The case (c) test shape coincides with A's.
+- Rules kept:
+  - no command in /root/synthetic/transcendental-syntax; every command began with cd into the worktree or a scratchpad directory;
+  - no commit, push or GitHub write; no Lean file changed;
+  - lake build Probe was run once, from cache (no rebuild);
+  - no clock times typed.
+Files (all in S/next-phase/agentM/): stellar.py, diagrams.py, gnets.py, validate.py (V1–V5), m29.py, run_m29.py, controls.py, cmp_agentA.py; outputs v123.out, v4.out, v5.out, lin.out, all126.out, all225.out, all226e.out, all136.out, all326e.out, cmpA5.out.
+Phase 2 starts now.

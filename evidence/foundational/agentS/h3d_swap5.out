@@ -1,0 +1,11 @@
+swap   stars<=3 rays<=5: 290 designs checked, 6 in Des (strict, no H3), 7 undecided; non-B4 members: 2
+   non-B4 member: [+0l(x0)] [-0l(x1), +0r(x1), -1l(x1), -1r(x1)]
+   non-B4 member: [+0r(x0)] [+0l(x1), -0r(x1), -1l(x1), -1r(x1)]
+   undecided: [+0l(x0), +0r(x0), -1l(x0), -1r(x0)]
+   undecided: [+0l(x0), +0l(x0), +0r(x0), -1l(x0), -1r(x0)]
+   undecided: [+0l(x0), -0l(x0), +0r(x0), -1l(x0), -1r(x0)]
+   undecided: [+0l(x0), +0r(x0), +0r(x0), -1l(x0), -1r(x0)]
+   undecided: [+0l(x0), +0r(x0), -0r(x0), -1l(x0), -1r(x0)]
+   undecided: [+0l(x0), +0l(x0)] [+0r(x1), -1l(x1), -1r(x1)]
+   undecided: [+0r(x0), +0r(x0)] [+0l(x1), -1l(x1), -1r(x1)]
+done

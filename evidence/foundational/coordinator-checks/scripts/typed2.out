@@ -1,0 +1,14 @@
+id         typed=True  fam=['t', 'p']                   inDes=  2 pass= 1 mismatches=0
+idpar      typed=True  fam=['t', 'p']                   inDes=  2 pass= 1 mismatches=0
+tens3      typed=True  fam=['tt', 'pp']                 inDes=  9 pass= 1 mismatches=0
+xx4        typed=True  fam=['t', 'p']                   inDes= 10 pass= 0 mismatches=0
+xy4        typed=True  fam=['tt', 'pp']                 inDes=  4 pass= 0 mismatches=0
+tpp        typed=True  fam=['t', 'p']                   inDes= 14 pass= 1 mismatches=0
+parpar     typed=True  fam=['t', 'p']                   inDes= 14 pass= 2 mismatches=0
+mix1       typed=True  fam=['t', 'p']                   inDes= 14 pass= 1 mismatches=0
+tensT      typed=True  fam=['t', 'p']                   inDes= 18 pass= 2 mismatches=0
+x3         typed=True  fam=['t', 'p']                   inDes=  3 pass= 0 mismatches=0
+swap       typed=True  fam=['tt', 'pp']                 inDes=  9 pass= 1 mismatches=0
+nonprov4b  typed=True  fam=['tt', 'pp']                 inDes=  1 pass= 0 mismatches=0
+ptp        typed=True  fam=['t', 'p']                   inDes=  7 pass= 0 mismatches=0
+exit 0

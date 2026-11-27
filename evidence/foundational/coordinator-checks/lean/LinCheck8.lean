@@ -1,0 +1,10 @@
+import Probe.ErasedSeparation
+open TranscendentalSyntax.MLL TranscendentalSyntax.MLL.LocalisedStellar TranscendentalSyntax.MLL.ProbeLinear
+#check @erasedEquivalent_iff_orthogonal
+#check @exists_test_of_starPartition
+#check @exists_test_of_pairPart
+#check @erasedEquivalent_iff_partitions
+#print Universe
+#print axioms erasedEquivalent_iff_orthogonal
+#print axioms exists_test_of_starPartition
+#print axioms exists_test_of_pairPart
