@@ -70,9 +70,19 @@ open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 #print axioms noTerminal_generated
 #print axioms noTerminal_C
 #print axioms structure_eq_of_D4Unique
+#print axioms eq_negParObj_of_D4Unique
+#print axioms parObj_negParObj_of_D4Unique
+#print axioms fox_negPar_canonical_of_D4Unique
+
+-- unconditionally, from L1's d4 (after the merge of 7d5beff)
+#print axioms d4Unique
+#print axioms structure_eq_negParObj
 #print axioms eq_negParObj
 #print axioms parObj_negParObj
 #print axioms fox_negPar_canonical
+#print axioms isReusable_iff
+#print axioms Generated.isReusable
+#print axioms noTerminal_negPar
 
 -- Lemma M
 #print axioms inM_of_ground

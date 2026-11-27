@@ -1,13 +1,13 @@
 import Probe.R00LemmaS
 import Probe.R00NoTerminal
-import Probe.ReusableAssembly
+import Probe.ReusableUniqueness
 
 /-!
 # Research probe (#58, C3): the objects of `C`, from agent L1's reusable objects
 
 **Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
-R00, branch `research/c3-r00-products`, after the merge of agent L1's branch
-`research/c3-r00-separation` at ff46274.
+R00, branch `research/c3-r00-products`, after the merges of agent L1's branch
+`research/c3-r00-separation` at ff46274 and at 7d5beff.
 
 `Probe/R00FoxModel.lean` and `Probe/R00NoTerminal.lean` prove Fox's theorem and Theorem T for every
 object of `C`, the category of commutative `⅋`-comonoids of R00's admissible `∗`-polycategory
@@ -34,11 +34,14 @@ same inductive in two namespaces (`isNegPar_iff_L1`).
 - Fox's theorem on two reusable objects (`fox_negPar`): `A ⅋ B`, with Fox's structure, is a
   product of `A` and `B` in `C` (`IsProductIn`); for instance `Yᵢ ⅋ Yⱼ` of `Yᵢ` and `Yⱼ`
   (`fox_literals`). Its projections differ on `Yᵢ ⅋ Yᵢ` (`proj_ne_literal`).
-- **Fox's structure is the canonical one, given D4's uniqueness** (`parObj_negParObj`): if every
-  commutative `⅋`-comonoid on `A ⅋ B` in L1's sense is `δ_{A⅋B}`, `ε_{A⅋B}` up to `~ps` (the last
-  clause of L1's `D4Statement`), then Fox's object on `A ⅋ B` is `negParObj (A ⅋ B)`, and so the
-  reusable object on `A ⅋ B` is a product of those on `A` and `B` (`fox_negPar_canonical`).
-  The hypothesis is not proved at ff46274; L1's `D4Statement` is.
+- **Fox's structure is the canonical one** (`parObj_negParObj`). Every commutative `⅋`-comonoid on
+  `A ⅋ B` in L1's sense is `δ_{A⅋B}`, `ε_{A⅋B}` up to `~ps` (`D4Unique`, the last clause of L1's
+  `D4Statement`), so Fox's object on `A ⅋ B` is `negParObj (A ⅋ B)`, and the reusable object on
+  `A ⅋ B` is a product of those on `A` and `B` (`fox_negPar_canonical`). The forms with `D4Unique`
+  as a hypothesis (`…_of_D4Unique`) need no D4; L1's `d4` discharges it (`d4Unique`).
+- Every object of `C` whose carrier is a `⅋` of negative literals is the reusable one
+  (`eq_negParObj`, `isReusable_iff`), and Theorem T holds for the full subcategory of all of them
+  (`noTerminal_negPar`).
 
 The labels: [Lean research] for every declaration here.
 -/
@@ -244,7 +247,7 @@ theorem structure_eq_of_D4Unique {A : Formula} (hA : IsNegPar A) (hu : D4Unique 
     (isAdmissibleArrow_closed hMGU).laws.cls_eq _ _ u₂⟩
 
 /-- **Given D4's uniqueness on `A`, every object of `C` on `A` is the reusable one.** -/
-theorem eq_negParObj {A : Formula} (hA : IsNegPar A) (hu : D4Unique hMGU A)
+theorem eq_negParObj_of_D4Unique {A : Formula} (hA : IsNegPar A) (hu : D4Unique hMGU A)
     (Z : CObj (admStar hMGU)) (hZ : Z.carrier = A) : Z = negParObj hMGU A hA := by
   obtain ⟨c, δ, ε, l⟩ := Z
   subst hZ
@@ -262,15 +265,15 @@ theorem IsProductIn.of_structure {α : Type} {S : StarPoly α} {X Y P : CObj S}
   exact h
 
 /-- **Fox's object on `A ⅋ B` is the reusable object on `A ⅋ B`**, given D4's uniqueness there. -/
-theorem parObj_negParObj {A B : Formula} (hA : IsNegPar A) (hB : IsNegPar B)
+theorem parObj_negParObj_of_D4Unique {A B : Formula} (hA : IsNegPar A) (hB : IsNegPar B)
     (hu : D4Unique hMGU (.par A B)) :
     (admCotensor hMGU).parObj (negParObj hMGU A hA) (negParObj hMGU B hB) =
       negParObj hMGU (.par A B) (.par hA hB) :=
-  eq_negParObj hMGU (.par hA hB) hu _ rfl
+  eq_negParObj_of_D4Unique hMGU (.par hA hB) hu _ rfl
 
 /-- **The reusable object on `A ⅋ B` is a product of those on `A` and `B`**, with Fox's
 projections, given D4's uniqueness on `A ⅋ B`. -/
-theorem fox_negPar_canonical {A B : Formula} (hA : IsNegPar A) (hB : IsNegPar B)
+theorem fox_negPar_canonical_of_D4Unique {A B : Formula} (hA : IsNegPar A) (hB : IsNegPar B)
     (hu : D4Unique hMGU (.par A B)) :
     IsProductIn (negParObj hMGU A hA) (negParObj hMGU B hB) (negParObj hMGU (.par A B) (.par hA hB))
       ((admCotensor hMGU).proj₁ (negParObj hMGU A hA) (negParObj hMGU B hB))
@@ -280,5 +283,71 @@ theorem fox_negPar_canonical {A B : Formula} (hA : IsNegPar A) (hB : IsNegPar B)
   exact IsProductIn.of_structure e₁ e₂ (fox_negPar hMGU hA hB)
 
 end Canonical
+
+/-! ## Unconditionally, from L1's D4 -/
+
+section D4
+
+/-- **D4's uniqueness holds on every formula**: the last clause of L1's `d4 : D4Statement`. -/
+theorem d4Unique (A : Formula) : D4Unique hMGU A :=
+  (TranscendentalSyntax.MLL.ProbeR00.d4 hMGU A).2.2.2
+
+/-- **Every commutative `⅋`-comonoid of `admStar` on a `⅋` of negative literals is the reusable
+one.** -/
+theorem structure_eq_negParObj {A : Formula} (hA : IsNegPar A)
+    {δ : (admStar hMGU).Hom [A.dual, A, A]} {ε : (admStar hMGU).Hom [A.dual]}
+    (l : IsComonoid (admStar hMGU) A δ ε) :
+    δ = (negParObj hMGU A hA).δ ∧ ε = (negParObj hMGU A hA).ε :=
+  structure_eq_of_D4Unique hMGU hA (d4Unique hMGU A) l
+
+/-- **Every object of `C` on a `⅋` of negative literals is the reusable one.** -/
+theorem eq_negParObj {A : Formula} (hA : IsNegPar A) (Z : CObj (admStar hMGU))
+    (hZ : Z.carrier = A) : Z = negParObj hMGU A hA :=
+  eq_negParObj_of_D4Unique hMGU hA (d4Unique hMGU A) Z hZ
+
+/-- **Fox's object on `A ⅋ B` is the reusable object on `A ⅋ B`.** -/
+theorem parObj_negParObj {A B : Formula} (hA : IsNegPar A) (hB : IsNegPar B) :
+    (admCotensor hMGU).parObj (negParObj hMGU A hA) (negParObj hMGU B hB) =
+      negParObj hMGU (.par A B) (.par hA hB) :=
+  parObj_negParObj_of_D4Unique hMGU hA hB (d4Unique hMGU _)
+
+/-- **The reusable object on `A ⅋ B` is a product of those on `A` and `B`** in `C`, with Fox's
+projections. -/
+theorem fox_negPar_canonical {A B : Formula} (hA : IsNegPar A) (hB : IsNegPar B) :
+    IsProductIn (negParObj hMGU A hA) (negParObj hMGU B hB) (negParObj hMGU (.par A B) (.par hA hB))
+      ((admCotensor hMGU).proj₁ (negParObj hMGU A hA) (negParObj hMGU B hB))
+      ((admCotensor hMGU).proj₂ (negParObj hMGU A hA) (negParObj hMGU B hB)) :=
+  fox_negPar_canonical_of_D4Unique hMGU hA hB (d4Unique hMGU _)
+
+/-- **The reusable objects**: the objects `negParObj A`, for the `⅋`s of negative literals `A`;
+equivalently (`isReusable_iff`), the objects of `C` whose carrier is one. -/
+def IsReusable (Z : CObj (admStar hMGU)) : Prop := ∃ A, ∃ hA : IsNegPar A, Z = negParObj hMGU A hA
+
+theorem isReusable_iff (Z : CObj (admStar hMGU)) : IsReusable hMGU Z ↔ IsNegPar Z.carrier :=
+  ⟨fun ⟨_, hA, e⟩ => by rw [e]; exact hA, fun h => ⟨_, h, eq_negParObj hMGU h Z rfl⟩⟩
+
+/-- **The reusable objects are closed under Fox's `⅋`.** -/
+theorem IsReusable.par {X Y : CObj (admStar hMGU)} (hX : IsReusable hMGU X)
+    (hY : IsReusable hMGU Y) : IsReusable hMGU ((admCotensor hMGU).parObj X Y) := by
+  obtain ⟨A, hA, rfl⟩ := hX
+  obtain ⟨B, hB, rfl⟩ := hY
+  exact ⟨_, .par hA hB, parObj_negParObj hMGU hA hB⟩
+
+/-- **The generated subcategory is reusable.** -/
+theorem Generated.isReusable {Z : CObj (admStar hMGU)} (h : Generated hMGU Z) :
+    IsReusable hMGU Z := by
+  induction h with
+  | literal i => exact ⟨_, .negAtom i, rfl⟩
+  | par _ _ ihX ihY => exact ihX.par hMGU ihY
+
+/-- **Theorem T for all reusable objects**: the full subcategory of `C` on the `⅋`s of negative
+literals contains every `Yᵢ` and has no terminal object. -/
+theorem noTerminal_negPar :
+    (∀ i, IsReusable hMGU (literalObj hMGU i)) ∧
+      ¬ ∃ T₀, Cotensor.IsTerminalIn (IsReusable hMGU) T₀ :=
+  ⟨fun i => ⟨_, .negAtom i, rfl⟩,
+    noTerminal_R00 hMGU (IsReusable hMGU) fun _ _ hX hY => hX.par hMGU hY⟩
+
+end D4
 
 end TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
