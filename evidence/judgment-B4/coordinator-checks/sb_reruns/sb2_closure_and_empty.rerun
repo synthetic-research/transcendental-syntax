@@ -1,0 +1,17 @@
+== (1) executing the test T on its own ==
+ T  = [+l(^a), -q(c1)] + [+l(^b), -q(c2)] + [+q(c1)]
+ Ex(T) has 2 correct saturated diagrams (overflow=False)
+ T* = Ex(T) = [+l(^a)] + [+l(^b), -q(c2)]
+  a^         against T : {'pass_sh': True, 'typed': True, 'splits_ok': True, 'h3c': True, 'correct_saturated': 1, 'classes': 1, 'overflow': False}
+  a^         against T*: {'pass_sh': False, 'typed': True, 'splits_ok': False, 'h3c': False, 'correct_saturated': 1, 'classes': 1, 'overflow': False}
+  b^         against T : {'pass_sh': True, 'typed': True, 'splits_ok': True, 'h3c': True, 'correct_saturated': 1, 'classes': 1, 'overflow': False}
+  b^         against T*: {'pass_sh': False, 'typed': True, 'splits_ok': False, 'h3c': False, 'correct_saturated': 1, 'classes': 1, 'overflow': False}
+  generic v  against T : {'pass_sh': False, 'typed': True, 'splits_ok': True, 'h3c': True, 'correct_saturated': 2, 'classes': 2, 'overflow': False}
+  generic v  against T*: {'pass_sh': False, 'typed': True, 'splits_ok': False, 'h3c': False, 'correct_saturated': 2, 'classes': 1, 'overflow': False}
+== (2) a test that every point at l fails (a second, disconnected component) ==
+ D0 = [+l(B_w)] + [+k(u)] + [-k(c)]
+  a^         against D0: {'pass_sh': False, 'typed': True, 'splits_ok': True, 'h3c': True, 'correct_saturated': 2, 'classes': 2, 'overflow': False}
+  b^         against D0: {'pass_sh': False, 'typed': True, 'splits_ok': True, 'h3c': True, 'correct_saturated': 2, 'classes': 2, 'overflow': False}
+  generic v  against D0: {'pass_sh': False, 'typed': True, 'splits_ok': True, 'h3c': True, 'correct_saturated': 2, 'classes': 2, 'overflow': False}
+ (if D0 is in the universe, no point at l is orthogonal to every test, so the
+  biorthogonal of the empty basis is empty: there is no Dai-like point)

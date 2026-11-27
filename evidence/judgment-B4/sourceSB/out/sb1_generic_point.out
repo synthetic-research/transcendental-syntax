@@ -1,0 +1,44 @@
+== 0. sanity: H's tests of B (epsilon, empty, the split) ==
+ test epsilon
+  a^                                 pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  b^                                 pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  generic v                          pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+ test empty
+  a^                                 pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  b^                                 pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  generic v                          pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+ test split [+l(a)]+[+l(b)]
+  a^                                 pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  b^                                 pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  generic v                          pass=True  typed=True  H3c=True  correct-saturated=2 classes=1 overflow=False
+== 1. the test T (even split at l, untyped internal site q) ==
+ T = [+l(^a), -q(c1)] + [+l(^b), -q(c2)] + [+q(c1)]
+  a^                                 pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  b^                                 pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  generic v                          pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False
+ T is a test of {a^, b^} (both pass): True
+ the generic point passes T: False
+== 2. control: q case-typed (typed duality at q) ==
+ Tq = [+l(^a), -q(^a)] + [+l(^b), -q(^b)] + [+q(^a)]
+  a^                                 pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  b^                                 pass=False typed=True  H3c=True  correct-saturated=0 classes=0 overflow=False
+  generic v                          pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+== 3. control: an uneven split (different sites) is outside the universe ==
+ Tu = [+l(^a), -q1(c1)] + [+l(^b), -q2(c1)] + [+q1(c1)] + [+q2(c1)]
+  a^                                 pass=False typed=True  H3c=False correct-saturated=1 classes=1 overflow=False
+  b^                                 pass=False typed=True  H3c=False correct-saturated=1 classes=1 overflow=False
+  generic v                          pass=False typed=True  H3c=False correct-saturated=2 classes=2 overflow=False
+== 4. arrows: id_B and eta_B against an input point at i and T moved to the output o ==
+ test: [-i(^a)] + T at o
+  id_B                               pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  eta_B                              pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+ test: [-i(^b)] + T at o
+  id_B                               pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  eta_B                              pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+ test: [-i(B_u)] + T at o
+  id_B                               pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False
+  eta_B                              pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False
+== 5. delta_B = [+in(x), -a(x), -b(x)] against T at a and epsilon at b ==
+  delta_B, input a^                  pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  delta_B, input b^                  pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  delta_B, generic input             pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False

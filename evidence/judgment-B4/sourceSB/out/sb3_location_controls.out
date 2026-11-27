@@ -1,0 +1,26 @@
+== (a) T with R00 constants ==
+ T = [+l(^a), -q(l)] + [+l(^b), -q(r)] + [+q(l)]
+  a^         pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  b^         pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  generic v  pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False
+== (b) uniform control: both alternatives reach the consumer at q ==
+ Tu = [+l(^a), -q(l)] + [+l(^b), -q(l)] + [+q(w)]
+  a^         pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  b^         pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  generic v  pass=True  typed=True  H3c=True  correct-saturated=2 classes=1 overflow=False
+== (c) the blank star as a test, alone and beside epsilon ==
+ test []
+  a^         pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False
+  b^         pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False
+  generic v  pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False
+ test [+l(w)] + []
+  a^         pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False
+  b^         pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False
+  generic v  pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False
+== (d) interface-only: f = [+i(x), -o(x)] + [+j(y), -q(r.y)] : B par Y -> B par Y ==
+  input a^       par-point : pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=True
+  input a^       separate  : pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  input b^       par-point : pass=False typed=True  H3c=True  correct-saturated=0 classes=0 overflow=False
+  input b^       separate  : pass=True  typed=True  H3c=True  correct-saturated=1 classes=1 overflow=False
+  input generic  par-point : pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=True
+  input generic  separate  : pass=False typed=True  H3c=True  correct-saturated=2 classes=2 overflow=False

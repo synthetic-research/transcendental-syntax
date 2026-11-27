@@ -1,0 +1,13 @@
+== (a) VH: untyped universe, test [+l(l)] + [] ==
+  a^       pass=True
+  b^       pass=True
+  generic  pass=False
+== (b) typed universe: [+l(a^)] + [] ==
+  a^       pass=False
+  b^       pass=True
+  generic  pass=False
+== (c) typed universe, location {l}: all small tests ==
+  in basis^perp: empty                                    generic passes: True
+  in basis^perp: [+l(B_w)]                                generic passes: True
+  in basis^perp: [+l(^a)] + [+l(^b)]                      generic passes: True
+  15 tests; 3 pass a^ and b^; the generic point passes 3 of them
