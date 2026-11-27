@@ -42,6 +42,8 @@ ground outputs (`sectionsBijection`), whose term step is (M-c), that is, Lemma U
 **Lemma U and `Fam_×(M)`.** `Fam_×(M)` is not literally an instance of Lemma U's setting
 (`FreeTermLifts.TuplePresentation`): an arrow whose component is ground remembers the component it
 comes from, which its term tuple forgets, so (U3)'s equality of tuples does not determine arrows.
+For the natural encoding (`encode`, `encodeSubst`), (U2) holds (`encode_comp`) and (U3) fails
+(`encode_not_injective`).
 F3.7 removes ground outputs from a carrable `p`, but a section `u` may still have ground components.
 On the components that `p` uses, their attachment is fixed by `σ` anyway; on the unused ones it is
 free, and is counted by `Hom Δ B`. So the conclusion of Lemma U holds, with `Hom Δ B` for the term
@@ -613,5 +615,51 @@ theorem sections_of_carrableZero {p : Hom E Γ} (hp : CarrableZero p) (σ : Hom 
   ⟨⟨sectionsBijection p hp.not_ground σ⟩, rfl⟩
 
 end F38
+
+/-! ## Lemma U and `Fam_×(M)`: the term tuple of an arrow -/
+
+section Encoding
+
+/-- **The term tuple of an arrow** `f : Δ → Γ`: output `k` is `t_k` with `x` replaced by the
+variable `att k`, the variable of `Δ`'s component that the output comes from. -/
+def encode {Δ Γ : Ctx} (f : Hom Δ Γ) : Fin Γ.len → Term signature :=
+  fun k => (f.term k).subst fun _ => .var (f.att k).val
+
+/-- **The substitution of an arrow** `u : Δ → E`: the variable of `E`'s component `j` goes to the
+`j`-th term of `u`'s tuple. -/
+def encodeSubst {Δ E : Ctx} (u : Hom Δ E) : Nat → Term signature :=
+  fun j => if h : j < E.len then encode u ⟨j, h⟩ else .var j
+
+/-- **(U2) holds for this encoding**: the tuple of a composite is the substitution of the tuples. -/
+theorem encode_comp {D E Γ : Ctx} (g : Hom E Γ) (f : Hom D E) :
+    encode (g.comp f) = FreeTermLifts.comp (encode g) (encodeSubst f) := by
+  funext k
+  simp only [encode, FreeTermLifts.comp, Hom.comp_term, Hom.comp_att, inst,
+    FreeTermLifts.subst_subst]
+  have h : (g.att k).val < E.len := (g.att k).isLt
+  congr 1
+  funext _
+  change _ = encodeSubst f (g.att k).val
+  rw [encodeSubst, dite_eq_left h]
+  rfl
+
+/-- **(U3) fails for this encoding**: the constant maps `Y₀ ⅋ Y₀ → Y₀` with the term `r·l`, from the
+first and from the second component, are distinct arrows with one tuple. So `Fam_×(M)` is not
+presented by its term tuples in the sense of `FreeTermLifts.TuplePresentation`. -/
+theorem encode_not_injective :
+    ∃ f g : Hom ((single 0).append (single 0)) (single 0), f ≠ g ∧ encode f = encode g := by
+  let c := dot (indexTerm 0) (branchTerm .left)
+  have hc : ∀ i, M i 0 c := fun i => M_dot i 0 (oneVar_branchTerm .left)
+  refine ⟨⟨fun _ => ⟨0, by decide⟩, fun _ => c, fun _ => hc _⟩,
+    ⟨fun _ => ⟨1, by decide⟩, fun _ => c, fun _ => hc _⟩, fun h => ?_, ?_⟩
+  · have := congrArg (fun f : Hom ((single 0).append (single 0)) (single 0) =>
+      (f.att ⟨0, Nat.one_pos⟩).val) h
+    simp at this
+  · funext k
+    simp only [encode]
+    rw [FreeTermLifts.subst_of_ground (ground_indexDot (ground_branchTerm .left)),
+      FreeTermLifts.subst_of_ground (ground_indexDot (ground_branchTerm .left))]
+
+end Encoding
 
 end TranscendentalSyntax.MLL.ProbeFamM

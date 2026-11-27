@@ -56,6 +56,15 @@ open SourceStellar.FreeTermLifts (HasVar Ground Subterm subtermAt subtermAt_app_
 
 section Terms
 
+/-- **The probe's occurrence is main's**: `FreeTermLifts.HasVar` is `Term.HasVar`
+(`TranscendentalSyntax.PartialExecutionFragment`), which `Probe.FreeTermLifts` could not import.
+So Lemma U is stated for main's notion of occurrence. -/
+theorem hasVar_iff_main {σ : Signature} {x : Nat} {t : Term σ} : HasVar x t ↔ Term.HasVar x t := by
+  induction t with
+  | var y => exact Iff.rfl
+  | app head args ih =>
+      exact ⟨fun ⟨i, hi⟩ => ⟨i, (ih i).mp hi⟩, fun ⟨i, hi⟩ => ⟨i, (ih i).mpr hi⟩⟩
+
 theorem arity_dot : (Head.plain 1 : Head signature).arity = 2 := rfl
 
 theorem arity_branchTerm (b : Branch) :

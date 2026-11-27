@@ -52,7 +52,10 @@ bijection with the choices of terms for the variables that occur in no `t_k`.
 unused, and their factors in `UnusedAssignment` are singletons.
 
 **Not here.** Sorted variables beyond the box typing; input patterns (the record's sketch of one
-pattern per input); the instances in `Fam_×(M)`, which are in `Probe.FamM` and the files after it.
+pattern per input). `Fam_×(M)` is not literally an instance of `TuplePresentation`: a ground
+component of an arrow remembers the component it comes from, which its tuple forgets. Its analogue
+of Lemma U (agent E's Theorem R, and F3.8), proved by the same argument with the attachments carried
+along, is in `Probe.FamMZero`; its term step is `eq_of_subst_eq`.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.FreeTermLifts
