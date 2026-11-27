@@ -15,9 +15,11 @@ The two halves of agent D's Theorem D4 (§5) that are formalised, put together (
 - **(i) ⇒ no tensor**: one counit law and cocommutativity up to `~E` force `A` to be a `⅋` of
   literals (steps 1–5, `copy_noTensor`), and so does a commutative `⅋`-comonoid in 𝐀.
 
-**Not proved** (D's steps 6–8): that the literals are negative (`D4SignStatement`), the payloads
-(`D4PayloadStatement`) and the uniqueness of the structure; so `D4Statement` itself is not proved
-here. The gap between `d4_proved` and `D4Statement` is exactly the signs and the uniqueness.
+**Not here** (D's steps 6–8): that the literals are negative (`D4SignStatement`), the payloads
+(`D4PayloadStatement`) and the uniqueness of the structure. The gap between `d4_proved` and
+`D4Statement` is exactly the signs and the uniqueness. Steps 6 and 7 are proved in
+`Probe.ReusablePayloads` (`copy_payloads`, `copy_signs`), step 8 and `D4Statement` itself (`d4`) in
+`Probe.ReusableUniqueness`.
 
 The labels: [Lean research] for every declaration here.
 -/
