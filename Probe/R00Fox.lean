@@ -335,7 +335,7 @@ theorem eq_act_of_eq_act {Γ Γ' : List α} {σ : ListIso Γ Γ'} (τ : ListIso 
 
 /-- **A permutation of the second operand moves out of a composite** (2.7), as any permutation with
 the positions of the one that it induces. -/
-theorem comp_act {A : α} {Δ₁ Δ₂ Δ₁' Δ₂' Ψ : List α} (σ : ListIso (Δ₁ ++ A :: Δ₂) (Δ₁' ++ A :: Δ₂'))
+theorem comp_act (A : α) (Δ₁ Δ₂ Δ₁' Δ₂' Ψ : List α) (σ : ListIso (Δ₁ ++ A :: Δ₂) (Δ₁' ++ A :: Δ₂'))
     (hσ : σ.pos[Δ₁.length]? = some (A, Δ₁'.length))
     (τ : ListIso (Δ₁ ++ Δ₂ ++ [] ++ Ψ) (Δ₁' ++ Δ₂' ++ [] ++ Ψ))
     (hτ : (ListIso.cutSum σ (ListIso.refl ([] ++ S.dual A :: Ψ)) hσ rfl).pos = τ.pos)
@@ -805,6 +805,262 @@ theorem pair_proj (Γ : CObj S) (h : S.Hom [S.dual Γ.carrier, T.par X.carrier Y
         [T.par X.carrier Y.carrier]; [X.carrier]⟧ (T.proj₁ X Y) (T.parDelta X Y)) (T.proj₂ X Y)
   rw [e₁, e₂, e₃, ← hh, e₄, e₅, e₆, hkey]
   exact S.act_eq_self _ rfl _
+
+/-! ### P1: the projections preserve ε and δ -/
+
+/-- **`π₁` preserves ε**: `ε_A ∘ π₁ = ε_P`, by (2.6). -/
+theorem proj₁_presEps (X Y : CObj S) :
+    cut⟦X.carrier; [S.dual (T.par X.carrier Y.carrier)]; []; []⟧ X.ε (T.proj₁ X Y) =
+      T.parEps X Y := by
+  unfold proj₁ parEps proj₂
+  have h := S.laws.parallel_in_ab X.carrier Y.carrier
+    (Δ₁ := [S.dual (T.par X.carrier Y.carrier)]) (Δ₂ := []) (Δ₃ := []) (Ψ₁ := []) (Ψ₂ := [])
+    (Ω₁ := []) (Ω₂ := []) (T.cot X.carrier Y.carrier) X.ε Y.ε
+  simp only [StarPoly.act_ofEq] at h
+  exact (h.trans (S.act_eq_self _ rfl _)).symm
+
+/-- **`π₂` preserves ε**: `ε_B ∘ π₂ = ε_P`, by definition. -/
+theorem proj₂_presEps (X Y : CObj S) :
+    cut⟦Y.carrier; [S.dual (T.par X.carrier Y.carrier)]; []; []⟧ Y.ε (T.proj₂ X Y) =
+      T.parEps X Y :=
+  rfl
+
+/-- **`π₁ ∘₁ δ_P`, unpacked**: `∂` into its remaining output gives `δ_A ∘_A ∂`, the output `B`
+moved last. The counit law of `B` is used. -/
+theorem unpack_proj₁_parDelta (X Y : CObj S) :
+    cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)]; [X.carrier];
+        [X.carrier, Y.carrier]⟧ (T.cot X.carrier Y.carrier)
+      (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)];
+        [T.par X.carrier Y.carrier]; [X.carrier]⟧ (T.proj₁ X Y) (T.parDelta X Y)) =
+      S.act (ListIso.swap [S.dual (T.par X.carrier Y.carrier)] [Y.carrier]
+        [X.carrier, X.carrier] [])
+        (cut⟦X.carrier; [S.dual (T.par X.carrier Y.carrier)]; [Y.carrier];
+          [X.carrier, X.carrier]⟧ X.δ (T.cot X.carrier Y.carrier)) := by
+  have hU := T.unpack_parDelta X Y
+  rcases X with ⟨x, dx, ex, lx⟩
+  rcases Y with ⟨y, dy, ey, ly⟩
+  unfold proj₁
+  unfold parDeltaRaw at hU
+  simp only at hU ⊢
+  have e₁ : cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x]⟧
+      (cut⟦y; [S.dual (T.par x y), x]; []; []⟧ ey (T.cot x y))
+      (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩) =
+      cut⟦y; [S.dual (T.par x y), T.par x y, x]; []; []⟧ ey
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+          (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) := by
+    law S.laws.assoc_after (T.par x y) y (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [T.par x y])
+      (Ψ₁ := []) (Ψ₂ := [x]) (Ψ₃ := []) (Ω₁ := []) (Ω₂ := [])
+      (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩) (T.cot x y) ey
+  have e₂ : cut⟦T.par x y; [S.dual (T.par x y)]; [x]; [x, y]⟧ (T.cot x y)
+      (cut⟦y; [S.dual (T.par x y), T.par x y, x]; []; []⟧ ey
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+          (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩))) =
+      cut⟦y; [S.dual (T.par x y), x]; [x, y]; []⟧ ey
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [x, y]; [x, y]⟧ (T.cot x y)
+          (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+            (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩))) := by
+    have h := S.laws.parallel_in_ab (T.par x y) y (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [x])
+      (Δ₃ := []) (Ψ₁ := []) (Ψ₂ := [x, y]) (Ω₁ := []) (Ω₂ := [])
+      (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+        (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) (T.cot x y) ey
+    simp only [StarPoly.act_ofEq] at h
+    exact (h.trans (S.act_eq_self _ rfl _)).symm
+  have e₃ : cut⟦y; [S.dual (T.par x y), x]; [x, y]; []⟧ ey
+      (S.act (ListIso.swap [S.dual (T.par x y), x] [x] [y] [y])
+        (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)))) =
+      cut⟦y; [S.dual (T.par x y), x, x]; [y]; []⟧ ey
+        (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) :=
+    (S.comp_act y [S.dual (T.par x y), x, x] [y] [S.dual (T.par x y), x] [x, y] []
+      (ListIso.swap [S.dual (T.par x y), x] [x] [y] [y]) rfl (ListIso.refl _) rfl _
+      _).trans (S.laws.act_refl _)
+  have e₄ : cut⟦y; [S.dual (T.par x y), x, x]; [y]; []⟧ ey
+      (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) =
+      S.act (ListIso.swap [S.dual (T.par x y)] [y] [x, x] [])
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) := by
+    have h : cut⟦y; [S.dual (T.par x y), x, x]; [y]; []⟧ ey
+        (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) =
+        cut⟦y; [S.dual (T.par x y)]; [x, x]; [y]⟧ (cut⟦y; [S.dual y]; [y]; []⟧ ey dy)
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) := by
+      law' S.laws.assoc_after y y (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [x, x]) (Ψ₁ := [])
+        (Ψ₂ := []) (Ψ₃ := [y]) (Ω₁ := []) (Ω₂ := [])
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) dy ey
+    rw [h, ly.counit_left, S.idt_comp₁₄]
+  rw [e₁, e₂, hU, e₃, e₄]
+
+/-- **`π₂ ∘₁ δ_P`, unpacked**: `∂` into its remaining output gives `δ_B ∘_B ∂`, the output `A`
+moved after the first copy of `B`. The counit law of `A` is used. -/
+theorem unpack_proj₂_parDelta (X Y : CObj S) :
+    cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)]; [Y.carrier];
+        [X.carrier, Y.carrier]⟧ (T.cot X.carrier Y.carrier)
+      (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)];
+        [T.par X.carrier Y.carrier]; [Y.carrier]⟧ (T.proj₂ X Y) (T.parDelta X Y)) =
+      S.act (ListIso.swap [S.dual (T.par X.carrier Y.carrier)] [X.carrier] [Y.carrier]
+        [Y.carrier])
+        (cut⟦Y.carrier; [S.dual (T.par X.carrier Y.carrier), X.carrier]; [];
+          [Y.carrier, Y.carrier]⟧ Y.δ (T.cot X.carrier Y.carrier)) := by
+  have hU := T.unpack_parDelta X Y
+  rcases X with ⟨x, dx, ex, lx⟩
+  rcases Y with ⟨y, dy, ey, ly⟩
+  unfold proj₂
+  unfold parDeltaRaw at hU
+  simp only at hU ⊢
+  have e₁ : cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [y]⟧
+      (cut⟦x; [S.dual (T.par x y)]; [y]; []⟧ ex (T.cot x y))
+      (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩) =
+      cut⟦x; [S.dual (T.par x y), T.par x y]; [y]; []⟧ ex
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+          (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) := by
+    law S.laws.assoc_after (T.par x y) x (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [T.par x y])
+      (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [y]) (Ω₁ := []) (Ω₂ := [])
+      (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩) (T.cot x y) ex
+  have e₂ : cut⟦T.par x y; [S.dual (T.par x y)]; [y]; [x, y]⟧ (T.cot x y)
+      (cut⟦x; [S.dual (T.par x y), T.par x y]; [y]; []⟧ ex
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+          (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩))) =
+      cut⟦x; [S.dual (T.par x y)]; [y, x, y]; []⟧ ex
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [x, y]; [x, y]⟧ (T.cot x y)
+          (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+            (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩))) := by
+    have h := S.laws.parallel_in_ab (T.par x y) x (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [])
+      (Δ₃ := [y]) (Ψ₁ := []) (Ψ₂ := [x, y]) (Ω₁ := []) (Ω₂ := [])
+      (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+        (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) (T.cot x y) ex
+    simp only [StarPoly.act_ofEq] at h
+    exact (h.trans (S.act_eq_self _ rfl _)).symm
+  have e₃ : cut⟦x; [S.dual (T.par x y)]; [y, x, y]; []⟧ ex
+      (S.act (ListIso.swap [S.dual (T.par x y), x] [x] [y] [y])
+        (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)))) =
+      S.act (ListIso.swap [S.dual (T.par x y)] [x] [y] [y])
+        (cut⟦x; [S.dual (T.par x y)]; [x, y, y]; []⟧ ex
+          (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+            (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)))) :=
+    S.comp_act x [S.dual (T.par x y)] [x, y, y] [S.dual (T.par x y)] [y, x, y] []
+      (ListIso.swap [S.dual (T.par x y), x] [x] [y] [y]) rfl _ rfl _ _
+  have e₄ : cut⟦x; [S.dual (T.par x y)]; [x, y, y]; []⟧ ex
+      (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) =
+      cut⟦y; [S.dual (T.par x y)]; [x]; [y, y]⟧ dy
+        (cut⟦x; [S.dual (T.par x y), y]; [x]; []⟧ ex
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) := by
+    have h := S.laws.parallel_in_ab y x (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := []) (Δ₃ := [x])
+      (Ψ₁ := []) (Ψ₂ := [y, y]) (Ω₁ := []) (Ω₂ := [])
+      (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) dy ex
+    simp only [StarPoly.act_ofEq] at h
+    exact h.trans (S.act_eq_self _ rfl _)
+  have e₅ : cut⟦x; [S.dual (T.par x y), y]; [x]; []⟧ ex
+      (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) =
+      S.act (ListIso.swap [S.dual (T.par x y)] [x] [y] []) (T.cot x y) := by
+    have h : cut⟦x; [S.dual (T.par x y), y]; [x]; []⟧ ex
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) =
+        cut⟦x; [S.dual (T.par x y)]; [y]; [x]⟧ (cut⟦x; [S.dual x]; [x]; []⟧ ex dx)
+          (T.cot x y) := by
+      law' S.laws.assoc_after x x (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [y]) (Ψ₁ := [])
+        (Ψ₂ := []) (Ψ₃ := [x]) (Ω₁ := []) (Ω₂ := []) (T.cot x y) dx ex
+    rw [h, lx.counit_left, S.idt_comp₁₃]
+  have e₆ : cut⟦y; [S.dual (T.par x y)]; [x]; [y, y]⟧ dy
+      (S.act (ListIso.swap [S.dual (T.par x y)] [x] [y] []) (T.cot x y)) =
+      cut⟦y; [S.dual (T.par x y), x]; []; [y, y]⟧ dy (T.cot x y) :=
+    (S.comp_act y [S.dual (T.par x y), x] [] [S.dual (T.par x y)] [x] [y, y]
+      (ListIso.swap [S.dual (T.par x y)] [x] [y] []) rfl (ListIso.refl _) rfl _
+      _).trans (S.laws.act_refl _)
+  rw [e₁, e₂, hU, e₃, e₄, e₅, e₆]
+
+/-- **`π₁` preserves δ**: `δ_A ∘ π₁ = π₁ ∘₂ (π₁ ∘₁ δ_P)`. The counit law of `B` is used. -/
+theorem proj₁_presDelta (X Y : CObj S) :
+    cut⟦X.carrier; [S.dual (T.par X.carrier Y.carrier)]; []; [X.carrier, X.carrier]⟧ X.δ
+        (T.proj₁ X Y) =
+      cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)]; [X.carrier];
+        [X.carrier]⟧ (T.proj₁ X Y)
+        (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)];
+          [T.par X.carrier Y.carrier]; [X.carrier]⟧ (T.proj₁ X Y) (T.parDelta X Y)) := by
+  have hB := T.unpack_proj₁_parDelta X Y
+  rcases X with ⟨x, dx, ex, lx⟩
+  rcases Y with ⟨y, dy, ey, ly⟩
+  unfold proj₁ at hB ⊢
+  simp only at hB ⊢
+  have e₁ : cut⟦T.par x y; [S.dual (T.par x y)]; [x]; [x]⟧
+      (cut⟦y; [S.dual (T.par x y), x]; []; []⟧ ey (T.cot x y))
+      (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x]⟧
+        (cut⟦y; [S.dual (T.par x y), x]; []; []⟧ ey (T.cot x y))
+        (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) =
+      cut⟦y; [S.dual (T.par x y), x, x]; []; []⟧ ey
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [x]; [x, y]⟧ (T.cot x y)
+          (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x]⟧
+            (cut⟦y; [S.dual (T.par x y), x]; []; []⟧ ey (T.cot x y))
+            (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩))) := by
+    law S.laws.assoc_after (T.par x y) y (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [x]) (Ψ₁ := [])
+      (Ψ₂ := [x]) (Ψ₃ := []) (Ω₁ := []) (Ω₂ := [])
+      (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x]⟧
+        (cut⟦y; [S.dual (T.par x y), x]; []; []⟧ ey (T.cot x y))
+        (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) (T.cot x y) ey
+  have e₂ : cut⟦y; [S.dual (T.par x y), x, x]; []; []⟧ ey
+      (S.act (ListIso.swap [S.dual (T.par x y)] [y] [x, x] [])
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) =
+      cut⟦y; [S.dual (T.par x y)]; [x, x]; []⟧ ey
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) :=
+    (S.comp_act y [S.dual (T.par x y)] [x, x] [S.dual (T.par x y), x, x] [] []
+      (ListIso.swap [S.dual (T.par x y)] [y] [x, x] []) rfl (ListIso.refl _) rfl _
+      _).trans (S.laws.act_refl _)
+  have e₃ : cut⟦y; [S.dual (T.par x y)]; [x, x]; []⟧ ey
+      (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) =
+      cut⟦x; [S.dual (T.par x y)]; []; [x, x]⟧ dx
+        (cut⟦y; [S.dual (T.par x y), x]; []; []⟧ ey (T.cot x y)) := by
+    have h := S.laws.parallel_in_ab x y (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := []) (Δ₃ := [])
+      (Ψ₁ := []) (Ψ₂ := [x, x]) (Ω₁ := []) (Ω₂ := []) (T.cot x y) dx ey
+    simp only [StarPoly.act_ofEq] at h
+    exact h.trans (S.act_eq_self _ rfl _)
+  rw [e₁, hB, e₂, e₃]
+
+/-- **`π₂` preserves δ**: `δ_B ∘ π₂ = π₂ ∘₂ (π₂ ∘₁ δ_P)`. The counit law of `A` is used. -/
+theorem proj₂_presDelta (X Y : CObj S) :
+    cut⟦Y.carrier; [S.dual (T.par X.carrier Y.carrier)]; []; [Y.carrier, Y.carrier]⟧ Y.δ
+        (T.proj₂ X Y) =
+      cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)]; [Y.carrier];
+        [Y.carrier]⟧ (T.proj₂ X Y)
+        (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)];
+          [T.par X.carrier Y.carrier]; [Y.carrier]⟧ (T.proj₂ X Y) (T.parDelta X Y)) := by
+  have hB := T.unpack_proj₂_parDelta X Y
+  rcases X with ⟨x, dx, ex, lx⟩
+  rcases Y with ⟨y, dy, ey, ly⟩
+  unfold proj₂ at hB ⊢
+  simp only at hB ⊢
+  have e₁ : cut⟦T.par x y; [S.dual (T.par x y)]; [y]; [y]⟧
+      (cut⟦x; [S.dual (T.par x y)]; [y]; []⟧ ex (T.cot x y))
+      (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [y]⟧
+        (cut⟦x; [S.dual (T.par x y)]; [y]; []⟧ ex (T.cot x y))
+        (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) =
+      cut⟦x; [S.dual (T.par x y), y]; [y]; []⟧ ex
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [y]; [x, y]⟧ (T.cot x y)
+          (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [y]⟧
+            (cut⟦x; [S.dual (T.par x y)]; [y]; []⟧ ex (T.cot x y))
+            (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩))) := by
+    law S.laws.assoc_after (T.par x y) x (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [y]) (Ψ₁ := [])
+      (Ψ₂ := []) (Ψ₃ := [y]) (Ω₁ := []) (Ω₂ := [])
+      (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [y]⟧
+        (cut⟦x; [S.dual (T.par x y)]; [y]; []⟧ ex (T.cot x y))
+        (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) (T.cot x y) ex
+  have e₂ : cut⟦x; [S.dual (T.par x y), y]; [y]; []⟧ ex
+      (S.act (ListIso.swap [S.dual (T.par x y)] [x] [y] [y])
+        (cut⟦y; [S.dual (T.par x y), x]; []; [y, y]⟧ dy (T.cot x y))) =
+      cut⟦x; [S.dual (T.par x y)]; [y, y]; []⟧ ex
+        (cut⟦y; [S.dual (T.par x y), x]; []; [y, y]⟧ dy (T.cot x y)) :=
+    (S.comp_act x [S.dual (T.par x y)] [y, y] [S.dual (T.par x y), y] [y] []
+      (ListIso.swap [S.dual (T.par x y)] [x] [y] [y]) rfl (ListIso.refl _) rfl _
+      _).trans (S.laws.act_refl _)
+  have e₃ : cut⟦x; [S.dual (T.par x y)]; [y, y]; []⟧ ex
+      (cut⟦y; [S.dual (T.par x y), x]; []; [y, y]⟧ dy (T.cot x y)) =
+      cut⟦y; [S.dual (T.par x y)]; []; [y, y]⟧ dy
+        (cut⟦x; [S.dual (T.par x y)]; [y]; []⟧ ex (T.cot x y)) := by
+    have h := S.laws.parallel_in_ba y x (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := []) (Δ₃ := [])
+      (Ψ₁ := []) (Ψ₂ := [y, y]) (Ω₁ := []) (Ω₂ := []) (T.cot x y) dy ex
+    simp only [StarPoly.act_ofEq] at h
+    exact h.trans (S.act_eq_self _ rfl _)
+  rw [e₁, hB, e₂, e₃]
 
 end Cotensor
 
