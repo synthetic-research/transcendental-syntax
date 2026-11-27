@@ -150,6 +150,13 @@ import Experiments.LocalisedStellar.GNetCompositionLaws
 import Experiments.LocalisedStellar.GDerivationComposition
 import Experiments.LocalisedStellar.CompositionExecution
 import Experiments.LocalisedStellar.CompositionAgreement
+import Experiments.LocalisedStellar.LinearSector
+import Experiments.LocalisedStellar.LinearTests
+import Experiments.LocalisedStellar.LinearCut
+import Experiments.LocalisedStellar.LinearComposition
+import Experiments.LocalisedStellar.LinearPairings
+import Experiments.LocalisedStellar.LinearCalculus
+import Experiments.LocalisedStellar.ErasedSeparation
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
