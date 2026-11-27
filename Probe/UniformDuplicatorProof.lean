@@ -9,24 +9,29 @@ obstructions, branch `research/c3-r00-obstructions`. Agent N's proof (N's final 
 with `Probe.ClassLinearity` for Lemma CL.
 
 **The core** (`n2_core`). Let `a` and `b` be admissible members of `⊢ A` at `w`, duplicated
-separately by `d`, with at most one partner and bounded support in `U_a = a ⊎ K ⊎ d` and
-`U_b = b ⊎ K ⊎ d`. Then `a ~E b`. N's six steps become:
+separately by `d`, with at most one partner and bounded support in `U_a = a ⊎ K ⊎ d`. Then
+`a ~E b`. Nothing is asked of `U_b = b ⊎ K ⊎ d`. N's six steps become:
 - **the matching** (`exists_copyMatching`): `~E` matches the classes of `U_a` one to one with the
   relocated copies `ρ₁s` and `ρ₂s` of the stars `s` of `a` (`copyStar`);
 - **common stars** (`Common`): a star of `a` with a star of `b` `~E` to it; such twins are unique
   (`twin_unique`), and they carry the same signed sites;
 - **rigid classes** (`Rigid`): a class all of whose stars of `a` are common. A rigid class of `U_a`
-  has a class of `U_b` with a `~E` frozen entry (`rigid_transfer`): the stars of its component (by
-  CL), with the stars of `a` replaced by their twins, are closed under the links of `U_b`
-  (`linkClosed_twinImage`), and the two parts are `~E` (`erasedEquivalent_twinImage`), so their
-  frozen executions are `~E` (`erasedEquivalent_frozenExecution`) and their classes are classes of
-  `U_a` and `U_b` (`exists_class_restrict`, `exists_class_unrestrict`);
+  has a class of `U_b` with a `~E` frozen entry (`rigid_transfer`). The stars of its component (by
+  CL in `U_a`), with the stars of `a` replaced by their twins, form a part of `U_b`; the two parts
+  are `~E` (claim 1 of the proof), and the second is closed under the links of `U_b` (claim 2), by
+  the partners of the members and of the wiring (`member_partner`, `member_dual_wire`). So their
+  frozen executions are `~E` (`erasedEquivalent_frozenExecution`), and their classes are classes of
+  `U_a` and of `U_b` (`exists_class_restrict`, `exists_class_unrestrict`);
 - **so a rigid class is matched to a copy of a common star** (`rigid_common`): the copies of two
   relocations are never `~E`, and copies by one are `~E` only if the stars are;
-- **the count** (`all_common`): a class that is not rigid has a vertex at a star of `a` that is not
+- **the count** (in `n2_core`): a class that is not rigid has a vertex at a star of `a` that is not
   common, a different one for each class (`unique_class_at`); the two copies of each star that is
-  not common are matched to classes that are not rigid; so `2j ≤ j`, and every star is common;
+  not common are matched to classes that are not rigid; so `2j ≤ j` (`false_of_injective_double`),
+  and every star is common;
 - **twins everywhere** give `a ~E b` (`erasedEquivalent_of_allCommon`).
+
+The general form (`theoremN2General`) follows with `supportBelow_compose`; the special form is
+`Probe.UniformDuplicatorSpecial`.
 -/
 
 namespace TranscendentalSyntax.MLL.R00Obstructions

@@ -8,11 +8,12 @@ import Experiments.LocalisedStellar.GNetStarPolycategory
 obstructions, branch `research/c3-r00-obstructions`. Agent N's Theorem N2 (#58
 issuecomment-7223562759; N's final report, §§1.1–1.4).
 
-This file states N2 in Lean, in N's two forms, and checks that the statements elaborate. Of N's
-proof it proves step 1 (`finiteClasses_of_duplicatesSeparately`: separate duplication forces
-finitely many classes in `U_a`). Its key lemma, CL, is `Probe.ClassLinearity`
-(`classLinearity_atMostOnePartner`). Steps 0 and 2–6 are not formalised; the report of review 29
-lists them with their statements.
+This file states N2 in Lean, in N's two forms, and proves step 1 of N's proof
+(`finiteClasses_of_duplicatesSeparately`: separate duplication forces finitely many classes in
+`U_a`). Both forms are proved from `n2_core` (`Probe.UniformDuplicatorProof`), whose key lemma, CL,
+is `Probe.ClassLinearity` (`classLinearity_atMostOnePartner`): the general form as
+`theoremN2General` (`Probe.UniformDuplicatorProof`), the special form as `theoremN2`
+(`Probe.UniformDuplicatorSpecial`, with N's step 0 and the bound on `d` below).
 
 **The setting** (N's §1.1).
 - `a` and `b`: admissible members of `⊢ A` at `w` (main's `IsAdmissibleArrow [(A, w)]`).
@@ -30,18 +31,23 @@ any two admissible members that `d` duplicates separately are `~E`. **The genera
 `U_a` and in `U_b`, for the selection `selectStable` of the execution.
 
 **Two precisions** [hand: L3].
-- *Both unions.* N writes "more generally I need only that `U_a := a ⊎ K ⊎ d` has
-  AtMostOnePartner"; the proof uses it for both members (step 4 compares the components of `U_a`
-  and `U_b`, and CL is applied to both), so the general form asks it of `U_a` and of `U_b`. For the
-  special form, N's step 0 gives it for every admissible member at once.
+- *One union is enough.* N writes "more generally I need only that `U_a := a ⊎ K ⊎ d` has
+  AtMostOnePartner". The general form below asks it of `U_a` and of `U_b`, on the reading that
+  step 4, which compares the components of `U_a` and `U_b`, applies CL to both. The proof shows that
+  N is right: `n2_core` asks it of `U_a` only. CL is applied in `U_a`, and in `U_b` the twin image of
+  a rigid component is closed under links by the partners of the members and of the wiring
+  (`rigid_transfer`). So `TheoremN2General` keeps a hypothesis that its proof does not use, and
+  `n2_core` is the sharper statement. For the special form, N's step 0 gives at most one partner
+  for every admissible member at once (`atMostOnePartner_of_atMostOneSiteRay`).
 - *Bounded support.* CL asks for bounded support, and `d` is "any constellation": nothing bounds
-  its stars. In the special form the duplication hypothesis bounds them: a star of `d` that no wire
-  of `K` reaches has no partner (no two rays of `d` share a site), so it is a correct saturated
-  class on its own (one vertex, no port to link); finitely many classes (N's step 1) leave finitely
-  many such stars, and at most one star of `d` meets each ray of `K` at `w'` (H3). N's step 1 needs
-  this addition. In the general form two stars of `d` may be linked, and infinitely many components
-  of `d` alone with jointly unsolvable equations give no class, so step 1 does not bound `d`; the
-  general form here assumes bounded support of `d`, as CL does.
+  its stars. In the special form the duplication hypothesis bounds them
+  (`supportBelow_of_finiteClasses`): a star of `d` that no wire of `K` reaches has no partner (no
+  two rays of `d` share a site), so it is a correct saturated class on its own (one vertex, no port
+  to link); finitely many classes (N's step 1) leave finitely many such stars, and at most one star
+  of `d` meets each ray of `K` at `w'` (H3). N's step 1 needs this addition. In the general form two
+  stars of `d` may be linked, and infinitely many components of `d` alone with jointly unsolvable
+  equations give no class, so step 1 does not bound `d`; the general form here assumes bounded
+  support of `d`, as CL does.
 -/
 
 namespace TranscendentalSyntax.MLL.R00Obstructions
@@ -78,7 +84,8 @@ def TheoremN2 : Prop :=
         ErasedEquivalent a b
 
 /-- **Theorem N2, the general form**: at most one partner in `U_a` and in `U_b` in place of the
-hypothesis on `d`, and bounded support of `d`, which CL needs. -/
+hypothesis on `d`, and bounded support of `d`, which CL needs. The proof (`theoremN2General`) uses
+the hypothesis on `U_a` only. -/
 def TheoremN2General : Prop :=
   ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
     (A : Formula) (w w' v₁ v₂ : SequentVertex) (Δ : Placement) (d : RawConstellation signature)
