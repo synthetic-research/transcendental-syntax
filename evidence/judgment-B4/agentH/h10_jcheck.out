@@ -1,0 +1,39 @@
+== (1) J1.1(g): p + [-i(x)] + [+o(w)] ==
+  ground x ES2022 duality: 3 correct saturated diagrams ['[]', '[+i(^y)]', '[+i(^z)]'];  typed duality: 1 diagrams, 1 class(es) up to alternatives; sh verdict True
+  generic  ES2022 duality: 3 correct saturated diagrams ['[]', '[]', '[]'];  typed duality: 3 diagrams, 1 class(es) up to alternatives; sh verdict True
+
+== (2) J's id_E / split_E tests under sh ==
+  generic: id True split True; x/x: id True split True; x/y: id False split False; y/x: id False split False; y/y: id True split True
+
+== (3) J's candidate pole against a captured-star test with a constrained generic producer ==
+  indirect, output s(w) (expected fail for all three): pred par id: J-candidate True, sh False; etaN par id: J-candidate True, sh False; id par id: J-candidate False, sh False
+  indirect, output w (expected pass for all three): pred par id: J-candidate True, sh True; etaN par id: J-candidate True, sh True; id par id: J-candidate True, sh True
+
+== (4) (J-H5) from membership ==
+  AND table (stars with two inputs) against the par-point test [-p1(B_u1), -p2(B_u2)] + [+o(B_w)]: overflow (solvable cycle) True; sh False
+  uneven split [+p(^a), -q1(^a)] + [+p(^b), -q2(^b)] against the generic test: 2 correct diagrams, 2 classes up to alternatives (shape check off) -> fails
+  control, even split (delta_B split): 2 correct diagrams, 1 class; sh True
+
+== (5) junk alternatives ==
+  const a versus const a + junk [+i(l), -o(b)] against [-i(B_u)] + [+o(^b)], untyped admitted: False versus True; junk arrow in the typed universe: False
+
+== (6) (J-H3a) for par: eta_B par g versus id_B par g, g in {id_E, p} ==
+  g = id_E : 1500 random typed tests (1-4 stars of 1-2 rays), 185 passed by id_B par g, 0 separate
+  g = p    : 1500 random typed tests (1-4 stars of 1-2 rays), 201 passed by id_B par g, 0 separate
+
+== (7) (J-H3c) at case-typed placements ==
+  id_U versus const u (not ~E): 3082 typed tests, 0 separate  (identified by eta: both refine to [+i(u), -o(u)])
+  shared versus unshared fresh name at B outputs: probe [-i(^a)] + [+a(^a)] + [+b(^b)] -> False / True; cycle test with a blank star [+a(^a), +b(^b)] + [-i(^a)] + [] -> True / False
+
+== (8) (J-H6) on par-domains: arrows B par E -> E par B against sequent tests ==
+  separable arrow        passes 108 of 216 sequent tests
+  both outputs on p1     passes 108 of 216 sequent tests
+  non-exhaustive at p1   passes 108 of 216 sequent tests
+  split by producer shape: par-point star (the sequent tests) / two separate points (not tests of
+  the sequent: each block then forms its own component)
+  separable arrow        par-point tests: 108 of 108 pass; separate points: 0 of 108 pass; first failing par-point test: -
+  both outputs on p1     par-point tests: 108 of 108 pass; separate points: 0 of 108 pass; first failing par-point test: -
+  non-exhaustive at p1   par-point tests: 81 of 108 pass; separate points: 27 of 108 pass; first failing par-point test: [-p0(^a), -p1(^z)]
+
+== (9) (J-H3b) on N: maps N -> N, separated by closed points iff their functions differ ==
+  45 pairs of maps (functions compared on 0..11; probes [-p(n)]+[+o(m)], n < 6, m < 8): 0 same-function pairs separated, 0 different-function pairs not separated both ways

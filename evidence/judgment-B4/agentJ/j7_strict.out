@@ -1,0 +1,3 @@
+(1) 300 random triples: associativity failures up to ~ps 0; unit failures 0; stellar (h o g) o f vs branchwise, first 40: failures 0
+(2) strict reindexing of types and terms on 500 random triples: failures 0
+(3) naturality of the comprehension bijection: 4908 checks, failures 0

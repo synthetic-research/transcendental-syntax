@@ -1,0 +1,4 @@
+sigma = iz: legs injective on the window True, onto the window of the pullback set True; {'cones': 3669, 'finitely_patterned': 3669, 'failed': 0}
+sigma = const b: legs injective on the window True, onto the window of the pullback set True; {'cones': 2310, 'finitely_patterned': 2310, 'failed': 0}
+sigma = 0->a,1->b,2->a,s^3(x)->b: legs injective on the window True, onto the window of the pullback set True; {'cones': 4970, 'finitely_patterned': 4970, 'failed': 0}
+sigma = 0->b,1->a,s^2(x)->b: legs injective on the window True, onto the window of the pullback set True; {'cones': 3326, 'finitely_patterned': 3326, 'failed': 0}

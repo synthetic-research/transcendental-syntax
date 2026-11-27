@@ -1,0 +1,5 @@
+(a) two-input stars (an AND table) against [-p1(a), -p2(b)] + [+o(w)]: {'saturated': 4, 'correct': 4, 'cyclic': True, 'unbounded': True}
+(b) id_E: generic: 1 correct (1 active); x/x: 1 correct (1 active); x/y: 0 correct (0 active); y/x: 0 correct (0 active); y/y: 1 correct (1 active)
+(b) split_E: generic: 3 correct (3 active); x/x: 3 correct (1 active); x/y: 3 correct (1 active); y/x: 3 correct (1 active); y/y: 3 correct (1 active)
+(c) candidate pole (prune inactive alternatives, identify alternative choices): id generic: 1 diagrams, 1 classes; split generic: 3 diagrams, 1 classes; id x/x: 1 diagrams, 1 classes; split x/x: 1 diagrams, 1 classes; id x/y: 0 diagrams, 0 classes; split x/y: 2 diagrams, 2 classes; id y/x: 0 diagrams, 0 classes; split y/x: 2 diagrams, 2 classes; id y/y: 1 diagrams, 1 classes; split y/y: 1 diagrams, 1 classes
+    pass/fail verdicts of id_E and split_E agree on all these tests: True

@@ -1,0 +1,41 @@
+== H3 calibrations (composition = ES2022 execution with branching rays) ==
+pred o pred      [+p(0), -o(0)] + [+p(s(0)), -o(0)] + [+p(s(s(N_c2_0))), -o(N_c2_0)] saturated=4 correct=3  expected=True  disjoint=True exhaustive=True typed=True
+pred o s         [+p(N_c0_0), -o(N_c0_0)]                                       saturated=2 correct=1  expected=True  disjoint=True exhaustive=True typed=True
+s o pred         [+p(0), -o(s(0))] + [+p(s(N_c1_0)), -o(s(N_c1_0))]             saturated=2 correct=2  expected=True  disjoint=True exhaustive=True typed=True
+pred o id        [+p(0), -o(0)] + [+p(s(N_c1_0)), -o(N_c1_0)]                   saturated=2 correct=2  expected=True  disjoint=True exhaustive=True typed=True
+id o pred        [+p(0), -o(0)] + [+p(s(N_c1_0)), -o(N_c1_0)]                   saturated=2 correct=2  expected=True  disjoint=True exhaustive=True typed=True
+pred o etaN      [+p(0), -o(0)] + [+p(s(N_c1_0)), -o(N_c1_0)]                   saturated=4 correct=2  expected=True  disjoint=True exhaustive=True typed=True
+p o id_E         [+p(^x), -o(^a)] + [+p(^y), -o(^a)] + [+p(^z), -o(^b)]         saturated=3 correct=3  expected=True  disjoint=True exhaustive=True typed=True
+p o swap(x,y)    [+p(^x), -o(^a)] + [+p(^y), -o(^a)] + [+p(^z), -o(^b)]         saturated=9 correct=3  expected=True  disjoint=True exhaustive=True typed=True
+p o sigma1       [+p(^a), -o(^a)] + [+p(^b), -o(^b)]                            saturated=6 correct=2  expected=True  disjoint=True exhaustive=True typed=True
+p o sigma2       [+p(^a), -o(^a)] + [+p(^b), -o(^b)]                            saturated=6 correct=2  expected=True  disjoint=True exhaustive=True typed=True
+p o const x      [+p(B_c0_0), -o(^a)]                                           saturated=3 correct=1  expected=True  disjoint=True exhaustive=True typed=True
+sigma1 o idB     [+p(^a), -o(^x)] + [+p(^b), -o(^z)]                            saturated=2 correct=2  expected=True  disjoint=True exhaustive=True typed=True
+
+== the mixed diagrams of (pred par pred) o delta, and delta o pred ==
+partners of the wiring rays at a2 and b2: 2 2
+  choice (0, 0): correct
+  choice (0, s): unsolvable
+  choice (s, 0): unsolvable
+  choice (s, s): correct
+(pred par pred) o delta = [+p(0), -oa(0), -ob(0)] + [+p(s(N_c1_0)), -oa(N_c1_0), -ob(N_c1_0)]
+delta o pred            = [+p(0), -oa(0), -ob(0)] + [+p(s(N_c1_0)), -oa(N_c1_0), -ob(N_c1_0)]
+equal up to ~E: True
+eps o pred              = [+p(0)] + [+p(s(N_c1_0))]  (the split counit; eps = [+p(u)])
+
+== p: (p par p) o delta_E versus delta_B o p ==
+(p par p) o delta_E = [+p(^x), -oa(^a), -ob(^a)] + [+p(^y), -oa(^a), -ob(^a)] + [+p(^z), -oa(^b), -ob(^b)]  diagrams 3 (9 saturated, 3 correct)
+delta_B o p         = [+p(^x), -oa(^a), -ob(^a)] + [+p(^y), -oa(^a), -ob(^a)] + [+p(^z), -oa(^b), -ob(^b)]
+equal up to ~E: True
+eps_B o p           = [+p(^x)] + [+p(^y)] + [+p(^z)]  (the full split of eps_E)
+
+== disjointness needs determinacy: the fresh output fz = [+p(x), -o(w)] ==
+pred o fz = [+p(N_c0_0), -o(0)] + [+p(N_c1_0), -o(N_c1_1)]  disjoint-split: False  (two stars, both with guard x: a conflict on every input)
+
+== associativity on pools (all triples), up to ~E ==
+N pool: 512 triples, 0 problems
+E pool (+ p last): 150 triples, 0 mismatches
+
+== the absolute generic point [-o(z)] (no input) fed to a split ==
+pred o [-o(z)] = [-o(0)] + [-o(N_c1_0)]  (two producer stars at o, no guard: not a point, a conflict)
+pred o [-o(0)] = [-o(0)]

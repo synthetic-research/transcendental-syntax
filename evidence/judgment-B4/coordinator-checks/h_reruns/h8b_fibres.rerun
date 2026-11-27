@@ -1,0 +1,4 @@
+over const a : 4 sections ['a->x,b->x', 'a->x,b->y', 'a->y,b->x', 'a->y,b->y']
+over const b : 1 sections ['a->z,b->z']
+over id_B    : 2 sections ['a->x,b->z', 'a->y,b->z']
+over not     : 2 sections ['a->z,b->x', 'a->z,b->y']

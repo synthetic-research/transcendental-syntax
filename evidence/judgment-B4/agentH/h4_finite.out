@@ -1,0 +1,27 @@
+== (1) a cut whose dependency graph is cyclic ==
+wiring K_a f-side ray partners: [(0, 1), (1, 1)]  K_b f-side ray partners: [(0, 2), (1, 2)]  (so K_a - A_a - K_b - A_b - K_a is a cycle of the dependency graph)
+saturated diagrams (correct or not): 2, overflow: False; predicted sum over f-stars of products: 2
+composite: [+in(^a), -oa(^a), -ob(^a)] + [+in(^b), -oa(^b), -ob(^b)]
+
+== (2) iterated pred ==
+pred^2: 3 alternatives, 3 correct saturated diagrams in the last cut: [+p(0), -o(0)] + [+p(s(0)), -o(0)] + [+p(s(s(N_c2_0))), -o(N_c2_0)]
+pred^3: 4 alternatives, 4 correct saturated diagrams in the last cut: [+p(0), -o(0)] + [+p(s(0)), -o(0)] + [+p(s(s(0))), -o(0)] + [+p(s(s(s(N_c3_0)))), -o(N_c3_0)]
+pred^4: 5 alternatives, 5 correct saturated diagrams in the last cut: [+p(0), -o(0)] + [+p(s(0)), -o(0)] + [+p(s(s(0))), -o(0)] + [+p(s(s(s(0)))), -o(0)] + [+p(s(s(s(s(N_c4_0))))), -o(N_c4_0)]
+pred^5: 6 alternatives, 6 correct saturated diagrams in the last cut: [+p(0), -o(0)] + [+p(s(0)), -o(0)] + [+p(s(s(0))), -o(0)] + [+p(s(s(s(0)))), -o(0)] + [+p(s(s(s(s(0))))), -o(0)] + [+p(s(s(s(s(s(N_c5_0)))))), -o(N_c5_0)]
+pred^6: 7 alternatives, 7 correct saturated diagrams in the last cut: [+p(0), -o(0)] + [+p(s(0)), -o(0)] + [+p(s(s(0))), -o(0)] + [+p(s(s(s(0)))), -o(0)] + [+p(s(s(s(s(0))))), -o(0)] + [+p(s(s(s(s(s(0)))))), -o(0)] + [+p(s(s(s(s(s(s(N_c6_0))))))), -o(N_c6_0)]
+
+== (3) the boundary: is-even by recursion through an internal site k ==
+(typed duality Dc at the N-typed sites p, k and the B-typed site o; classes up to alternatives)
+generic test, vertex bound  6: 4 classes up to alternatives (8 diagrams), overflow True
+generic test, vertex bound  8: 6 classes up to alternatives (12 diagrams), overflow True
+generic test, vertex bound 10: 8 classes up to alternatives (16 diagrams), overflow True
+generic test, vertex bound 12: 10 classes up to alternatives (20 diagrams), overflow True
+ground test p = 0: 1 classes up to alternatives (1 diagrams), overflow True, residual site rays []
+ground test p = 1: 1 classes up to alternatives (1 diagrams), overflow True, residual site rays []
+ground test p = 2: 1 classes up to alternatives (1 diagrams), overflow True, residual site rays []
+ground test p = 3: 1 classes up to alternatives (1 diagrams), overflow True, residual site rays []
+ground test p = 4: 1 classes up to alternatives (1 diagrams), overflow True, residual site rays []
+ground test p = 5: 1 classes up to alternatives (1 diagrams), overflow True, residual site rays []
+ground test p = 6: 1 classes up to alternatives (1 diagrams), overflow True, residual site rays []
+(the overflow on ground tests comes from the k-chains, which can always be extended by one more
+ unfolding before failing; every completed correct diagram is the one computing parity)

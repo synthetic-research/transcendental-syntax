@@ -1,0 +1,3 @@
+generic  expected True   galt: 1 classes -> True   gdisc: 1 classes -> True   sh: True
+E1       expected True   galt: 2 classes -> False  gdisc: 1 classes -> True   sh: True
+E2       expected False  galt: 2 classes -> False  gdisc: 1 classes -> True   sh: False

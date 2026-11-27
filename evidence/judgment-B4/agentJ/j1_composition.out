@@ -1,0 +1,17 @@
+p as an arrow: [+p0(x), -q0(a)] + [+p0(y), -q0(a)] + [+p0(z), -q0(b)]
+(a) 400 random composable pairs (objects of 1-2 leaves over U, B, E, N): mismatches 0, cyclic/unbounded 0, frozen rays 0; saturated diagrams 3277, correct 1342
+(b) 300 alternative-free pairs: rcexec vs kexec mismatches 0
+(c) delta-naturality on 300 random case-defined arrows: abstract mismatches 0, stellar mismatches 0
+    control, overlapping patterns x and a: [+p0(x), -q0(a)] + [+p0(a), -q0(b)]
+      delta o h       = [+p0(x0), -q0(a), -q1(a)] + [+p0(a), -q0(b), -q1(b)]
+      (h par h) o delta = [+p0(x0), -q0(a), -q1(a)] + [+p0(a), -q0(a), -q1(b)] + [+p0(a), -q0(b), -q1(a)] + [+p0(a), -q0(b), -q1(b)]   equal: False
+(d) eps-naturality on 300 random arrows: 247 have a proper split, of which 0 are eps-natural up to ~ps; eta-normal forms agree in 300 of 300
+(e) k=1: pi2 o g_k = split_1: True; pi2 o (split_1 par id) o g_k = split_2: True; stellar agrees: True
+      g_1 = <pred, id> = [+p0(0), -q0(0), -q1(0)] + [+p0(s(x0)), -q0(x0), -q1(s(x0))]
+      (split_1 par id) o g_1 = [+p0(0), -q0(0), -q1(0)] + [+p0(1), -q0(0), -q1(1)] + [+p0(s^2(x0)), -q0(s(x0)), -q1(s^2(x0))]
+(e) k=2: pi2 o g_k = split_2: True; pi2 o (split_1 par id) o g_k = split_3: True; stellar agrees: True
+(e) k=3: pi2 o g_k = split_3: True; pi2 o (split_1 par id) o g_k = split_4: True; stellar agrees: True
+(e) k=4: pi2 o g_k = split_4: True; pi2 o (split_1 par id) o g_k = split_5: True; stellar agrees: True
+(f) junk alternatives on 200 random maps out of U, B, E: failures 0
+(g) p + [-i(x)] + [+o(w)] (ground input x): 3 saturated, 3 correct, cyclic False; actualisations: [] ; [+i(E.z)] ; [+i(E.y)]
+(g) p + [-i(u)] + [+o(w)] (generic input): 3 saturated, 3 correct, cyclic False; actualisations: [] ; [] ; []

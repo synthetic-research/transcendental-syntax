@@ -1,0 +1,32 @@
+== B ==
+consumer pool ['^a', '^b', 'B_u', 'l', 'h(l)', 'r'] (up to 3 alternatives)
+tests of B found: 6 : [+l(B_u)]; [+l(^a)] + [+l(^b)]; [+l(^a)] + [+l(^b)] + [+l(l)]; [+l(^a)] + [+l(^b)] + [+l(h(l))]; [+l(^a)] + [+l(^b)] + [+l(r)]; empty
+members among ['^a', '^b', 'B_v', 'l', 'h(l)', 'r', 'h(w)'] -> ['^a', '^b', 'B_v']
+== E ==
+tests of E found: 3 ; members -> ['^x', '^y', '^z', 'E_v']
+== N (basis s^n 0, n <= 4) ==
+consumer pool ['0', 's(0)', 's(N_y)', 's(s(N_y))', 'N_y', 'l', 's(l)', 's(s(0))', 's(s(s(N_y)))'] (up to 3 alternatives)
+tests of N found: 5
+    [+l(N_y)]
+    [+l(0)] + [+l(s(N_y))]
+    [+l(0)] + [+l(s(0))] + [+l(s(s(N_y)))]
+    [+l(0)] + [+l(s(N_y))] + [+l(l)]
+    empty
+members among ['0', 's(0)', 's(s(s(0)))', 'N_v', 's(N_v)', 's(s(N_v))', 'l', 's(l)', 's(s(l))', 'h(0)'] -> ['0', 's(0)', 's(s(s(0)))', 'N_v', 's(N_v)', 's(s(N_v))', 's(s(l))']
+== N again, splits of up to 4 alternatives (depth 3) ==
+consumer pool ['0', 's(0)', 's(s(0))', 's(N_y)', 's(s(N_y))', 's(s(s(N_y)))', 'N_y', 'l'] : tests found 7
+members -> ['0', 's(0)', 's(s(s(0)))', 'N_v', 's(N_v)', 's(s(N_v))'] (s(s(l)) is now rejected by [0]+[s0]+[ss0]+[sss y])
+
+== exhaustiveness relative to the type: points against every exhaustive split found ==
+every ground point s^n 0 (n <= 4) matches exactly one alternative of every split found: ok
+every split found, composed with the generic point id_N, keeps all its alternatives: ok
+
+== membership of the calibration arrows, against products of type tests ==
+  pred                       passes 30 of 30 tests
+  pred o pred                passes 30 of 30 tests
+  succ                       passes 30 of 30 tests
+  partial [+p(s x), -o(x)]   passes 25 of 30 tests
+  conflict pred o fz         passes 0 of 30 tests
+  untyped output             passes 18 of 30 tests
+  p                          passes 12 of 12 tests
+  p without its z-alternative passes 9 of 12 tests

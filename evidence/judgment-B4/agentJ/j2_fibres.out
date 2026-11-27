@@ -1,0 +1,18 @@
+(1) stage U: ['a']@0: 2 (pred 2); ['b']@0: 1 (pred 1)
+(1) stage B: ['a', 'a']@0: 4 (pred 4); ['a', 'b']@0: 2 (pred 2); ['b', 'a']@0: 2 (pred 2); ['b', 'b']@0: 1 (pred 1)
+(1) stage E: ['a', 'a', 'a']@0: 8 (pred 8); ['a', 'a', 'b']@0: 4 (pred 4); ['a', 'b', 'a']@0: 4 (pred 4); ['a', 'b', 'b']@0: 2 (pred 2); ['b', 'a', 'a']@0: 4 (pred 4); ['b', 'a', 'b']@0: 2 (pred 2); ['b', 'b', 'a']@0: 2 (pred 2); ['b', 'b', 'b']@0: 1 (pred 1)
+(1) stage U par U: ['a']@0: 2 (pred 2); ['b']@0: 1 (pred 1); ['a']@1: 2 (pred 2); ['b']@1: 1 (pred 1)
+(1) stage B par B: ['a', 'a']@0: 4 (pred 4); ['a', 'b']@0: 2 (pred 2); ['b', 'a']@0: 2 (pred 2); ['b', 'b']@0: 1 (pred 1); ['a', 'a']@1: 4 (pred 4); ['a', 'b']@1: 2 (pred 2); ['b', 'a']@1: 2 (pred 2); ['b', 'b']@1: 1 (pred 1)
+(2) stage U, stellar p o u: a: 2; b: 1
+(2) stage B, stellar p o u: aa: 4; ab: 2; ba: 2; bb: 1
+(2) stage E, stellar p o u: aaa: 8; aab: 4; aba: 4; abb: 2; baa: 4; bab: 2; bba: 2; bbb: 1
+(3) F_{const a} on C_c/B: sizes over the 30 objects (Theta, tau) with Theta in ['U', 'B', 'E', 'U par U', 'B par E']: [2, 2, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 2, 2, 2, 2, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8]
+(3) F_{const b} on C_c/B: sizes over the 30 objects (Theta, tau) with Theta in ['U', 'B', 'E', 'U par U', 'B par E']: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+(3) F_{id} on C_c/B: sizes over the 30 objects (Theta, tau) with Theta in ['U', 'B', 'E', 'U par U', 'B par E']: [2, 1, 4, 2, 2, 1, 8, 4, 4, 2, 4, 2, 2, 1, 2, 1, 2, 1, 4, 2, 2, 1, 8, 4, 4, 2, 4, 2, 2, 1]
+(3) F_{swap} on C_c/B: sizes over the 30 objects (Theta, tau) with Theta in ['U', 'B', 'E', 'U par U', 'B par E']: [1, 2, 1, 2, 2, 4, 1, 2, 2, 4, 2, 4, 4, 8, 1, 2, 1, 2, 1, 2, 2, 4, 1, 2, 2, 4, 2, 4, 4, 8]
+(3) at the terminal object (B, id): const a: 4, const b: 1, id: 2, swap: 2
+(4) stage N, sigma = const a: sections with depth <= 0..5: [2, 4, 8, 16, 32, 64]
+(4) stage N, sigma = const b: sections with depth <= 0..5: [1, 1, 1, 1, 1, 1]
+(4) stage N, sigma = iz (0->a, s(x)->b): sections with depth <= 0..5: [0, 2, 2, 2, 2, 2]
+(4) stage N, sigma = 0->b, s(x)->a: sections with depth <= 0..5: [0, 2, 4, 8, 16, 32]
+(4) stage N, sigma = 0->a,1->b,2->a,s^3(x)->b: sections with depth <= 0..5: [0, 0, 0, 4, 4, 4]

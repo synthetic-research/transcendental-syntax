@@ -1,0 +1,9 @@
+shapes: [(('B',), ('B',)), (('E',), ('B',)), (('B',), ('E',)), (('B', 'B'), ('B',)), (('B',), ('B', 'B')), (('E',), ('B', 'E')), (('B', 'E'), ('E', 'B'))]
+same key, different presentations: 117 pairs, 7512 tests run, 0 separations
+different keys: 636 pairs; not separated by the constructed tests: 0; one direction only: 0
+
+== the two named cases ==
+points x^ and y^ of E against [+q0(x^)]: True False
+points x^ and y^ of E against [+q0(y^)]: False True
+sections sigma1, sigma2 against [-p0(^a)] + [+q0(^x)]: True False
+sections sigma1, sigma2 against [-p0(^a)] + [+q0(^y)]: False True

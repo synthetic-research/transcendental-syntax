@@ -1,0 +1,19 @@
+(1) 400 random pairs: msem.comp vs branchwise substitution: mismatches 0
+(2) U -> U (N values <= 2): {'cands': 10, 'partial': 0, 'illtyped': 3, 'fresh_not_delta': 3, 'other_not_delta': 0, 'ok': 4}; eta-classes of survivors 1; functions 1; equal sets: True
+(2) U -> B (N values <= 2): {'cands': 12, 'partial': 0, 'illtyped': 3, 'fresh_not_delta': 3, 'other_not_delta': 0, 'ok': 6}; eta-classes of survivors 2; functions 2; equal sets: True
+(2) U -> E (N values <= 2): {'cands': 15, 'partial': 0, 'illtyped': 3, 'fresh_not_delta': 3, 'other_not_delta': 0, 'ok': 9}; eta-classes of survivors 3; functions 3; equal sets: True
+(2) U -> N (N values <= 2): {'cands': 15, 'partial': 0, 'illtyped': 3, 'fresh_not_delta': 3, 'other_not_delta': 0, 'ok': 9}; eta-classes of survivors 3; functions 3; equal sets: True
+(2) B -> U (N values <= 2): {'cands': 30, 'partial': 9, 'illtyped': 7, 'fresh_not_delta': 11, 'other_not_delta': 0, 'ok': 3}; eta-classes of survivors 1; functions 1; equal sets: True
+(2) B -> B (N values <= 2): {'cands': 53, 'partial': 16, 'illtyped': 11, 'fresh_not_delta': 15, 'other_not_delta': 0, 'ok': 11}; eta-classes of survivors 4; functions 4; equal sets: True
+(2) B -> E (N values <= 2): {'cands': 80, 'partial': 25, 'illtyped': 15, 'fresh_not_delta': 19, 'other_not_delta': 0, 'ok': 21}; eta-classes of survivors 9; functions 9; equal sets: True
+(2) B -> N (N values <= 2): {'cands': 80, 'partial': 25, 'illtyped': 15, 'fresh_not_delta': 19, 'other_not_delta': 0, 'ok': 21}; eta-classes of survivors 9; functions 9; equal sets: True
+(2) E -> U (N values <= 2): {'cands': 84, 'partial': 27, 'illtyped': 15, 'fresh_not_delta': 39, 'other_not_delta': 0, 'ok': 3}; eta-classes of survivors 1; functions 1; equal sets: True
+(2) E -> B (N values <= 2): {'cands': 196, 'partial': 64, 'illtyped': 39, 'fresh_not_delta': 75, 'other_not_delta': 0, 'ok': 18}; eta-classes of survivors 8; functions 8; equal sets: True
+(2) E -> E (N values <= 1): {'cands': 381, 'partial': 125, 'illtyped': 75, 'fresh_not_delta': 123, 'other_not_delta': 0, 'ok': 58}; eta-classes of survivors 27; functions 27; equal sets: True
+(2) E -> N (N values <= 1): {'cands': 196, 'partial': 64, 'illtyped': 39, 'fresh_not_delta': 75, 'other_not_delta': 0, 'ok': 18}; eta-classes of survivors 8; functions 8; equal sets: True
+(3) pairing of the projections on 200 random arrows into a binary par: mismatches 0
+(4) single rule x |-> a attached to leaf 1: [+p0(x0), -q0(a)] + [+p1(x0)] ; kexec: ok, 1 classes ; thesis executor: 1 correct saturated tree diagrams, cyclic False
+(4) single rule x |-> a attached to leaf 2: [+p0(x0)] + [+p1(x0), -q0(a)] ; kexec: infinite, - classes ; thesis executor: 1 correct saturated tree diagrams, cyclic True
+(4) split a |-> a, b |-> a attached to leaf 1: [+p0(a), -q0(a)] + [+p0(b), -q0(a)] + [+p1(x0)] ; kexec: not run (H3 fails: alternatives) ; thesis executor: 2 correct saturated tree diagrams, cyclic False
+(4) split a |-> a, b |-> a attached to leaf 2: [+p0(x0)] + [+p1(a), -q0(a)] + [+p1(b), -q0(a)] ; kexec: not run (H3 fails: alternatives) ; thesis executor: 1 correct saturated tree diagrams, cyclic True
+(5) |C_c(B par B, B)| = 8 (distinct: 8); distinct underlying functions B x B -> B: 6 of 16

@@ -1,0 +1,23 @@
+(1) stage U: 0: 2 (2^1); 1: 1 (2^0); 2: 1 (2^0)
+(1) stage B: 00: 4 (2^2); 01: 2 (2^1); 02: 2 (2^1); 10: 2 (2^1); 11: 1 (2^0); 12: 1 (2^0); 20: 2 (2^1); 21: 1 (2^0); 22: 1 (2^0)
+(1) stage E: 000: 8 (2^3); 001: 4 (2^2); 002: 4 (2^2); 010: 4 (2^2); 011: 2 (2^1); 012: 2 (2^1); 020: 4 (2^2); 021: 2 (2^1); 022: 2 (2^1); 100: 4 (2^2); 101: 2 (2^1); 102: 2 (2^1); 110: 2 (2^1); 111: 1 (2^0); 112: 1 (2^0); 120: 2 (2^1); 121: 1 (2^0); 122: 1 (2^0); 200: 4 (2^2); 201: 2 (2^1); 202: 2 (2^1); 210: 2 (2^1); 211: 1 (2^0); 212: 1 (2^0); 220: 2 (2^1); 221: 1 (2^0); 222: 1 (2^0)
+(2) stage N, sigma = id (generic point) [N->N: S^0(x)->s^0(x)]: sections with depth <= 0..4: [1, 2, 2, 2, 2]; at depth <= 2: [[N->N: S^0(x)->s^1(x)], [N->N: 0->0, S^1(x)->s^2(x)]]
+(2) stage N, sigma = s [N->N: S^0(x)->s^1(x)]: sections with depth <= 0..4: [1, 1, 1, 1, 1]; at depth <= 2: [[N->N: S^0(x)->s^2(x)]]
+(2) stage N, sigma = pred [N->N: 0->0, S^1(x)->s^0(x)]: sections with depth <= 0..4: [1, 2, 4, 4, 4]; at depth <= 2: [[N->N: S^0(x)->s^0(x)], [N->N: 0->1, S^1(x)->s^1(x)], [N->N: 0->0, 1->0, S^2(x)->s^2(x)], [N->N: 0->1, 1->0, S^2(x)->s^2(x)]]
+(2) stage N, sigma = s o pred [N->N: 0->1, S^1(x)->s^1(x)]: sections with depth <= 0..4: [0, 1, 1, 1, 1]; at depth <= 2: [[N->N: 0->2, S^1(x)->s^2(x)]]
+(2) stage N, sigma = const 1 [N->N: S^0(x)->1]: sections with depth <= 0..4: [1, 1, 1, 1, 1]; at depth <= 2: [[N->N: S^0(x)->2]]
+(2) stage N, sigma = const 0 [N->N: S^0(x)->0]: sections with depth <= 0..4: [2, 4, 8, 16, 32]; at depth <= 2: 8 sections
+(3) pred o u1 = x |-> s(x) = [+p0(x0), -q0(x0)] ; ~ps-equal to id: True ; eta-equal to id: True ; stats {'correct': 1, 'cyclic': False, 'frozen': 0}
+(3) pred o u2 = 0 |-> 0, s(x) |-> s(s(x)) = [+p0(0), -q0(0)] + [+p0(s(x0)), -q0(s(x0))] ; ~ps-equal to id: False ; eta-equal to id: True ; stats {'correct': 2, 'cyclic': False, 'frozen': 0}
+(4) sigma = id : N -> N, total space N, legs a = [N->N: 0->0, S^1(x)->s^0(x)], b = [N->N: S^0(x)->s^0(x)]: {'commutes': True, 'cones': 226, 'unique': 226, 'none': 0, 'many': 0}
+(4) sigma = s : N -> N, total space N, legs a = [N->N: S^0(x)->s^0(x)], b = [N->N: S^0(x)->s^2(x)]: {'commutes': True, 'cones': 38, 'unique': 38, 'none': 0, 'many': 0}
+(4) sigma = pred : N -> N, total space N, legs a = [N->N: 0->0, 1->0, 2->1, S^3(x)->s^1(x)], b = [N->N: 0->0, 1->1, S^2(x)->s^0(x)]: {'commutes': True, 'cones': 710, 'unique': 710, 'none': 0, 'many': 0}
+(4) sigma = const 1 : N -> N, total space N, legs a = [N->N: S^0(x)->s^0(x)], b = [N->N: S^0(x)->2]: {'commutes': True, 'cones': 258, 'unique': 258, 'none': 0, 'many': 0}
+(4) sigma = 0->1, 1->0, s^2(x)->s(x) : N -> N, total space N, legs a = [N->N: 0->0, 1->1, S^2(x)->s^1(x)], b = [N->N: 0->2, S^1(x)->s^0(x)]: {'commutes': True, 'cones': 397, 'unique': 397, 'none': 0, 'many': 0}
+(4) sigma = const 0 : N -> N, total space N: 16496 commuting leg pairs (depth <= 3); bijective onto {0..3} x {0, 1} via k <= 40: 0
+(5) sigma = 0 on U: total space B (2 constants): {'commutes': True, 'cones': 12, 'unique': 12, 'none': 0, 'many': 0}
+(5) sigma = 1 on U: total space U (1 constants): {'commutes': True, 'cones': 4, 'unique': 4, 'none': 0, 'many': 0}
+(5) sigma = 00 on B: total space P4 (4 constants): {'commutes': True, 'cones': 40, 'unique': 40, 'none': 0, 'many': 0}
+(5) sigma = 01 on B: total space E (3 constants): {'commutes': True, 'cones': 24, 'unique': 24, 'none': 0, 'many': 0}
+(5) sigma = 10 on B: total space E (3 constants): {'commutes': True, 'cones': 24, 'unique': 24, 'none': 0, 'many': 0}
+(5) sigma = 11 on B: total space B (2 constants): {'commutes': True, 'cones': 12, 'unique': 12, 'none': 0, 'many': 0}

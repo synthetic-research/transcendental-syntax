@@ -1,0 +1,51 @@
+== H2: the candidates on pred, against tests of its own sequent and two calibration tests ==
+test                                       expected sh     glob   bstatic  bexists 
+generic [-p(v)]+[+o(w)]                    True     True   False  True     True    
+E1 [-p(0)]+[+o(w)]                         True     True   False  True     True    
+E2 [-p(0)]+[+o(s w)]                       False    False  False  False    False   
+[-p(s0)]+[+o(0)]                           True     True   False  True     True    
+[-p(s0)]+[+o(s w)]                         False    False  True   False    False   
+[-p(v)]+[+o(s w)]                          True     True   False  False    True    
+split consumer [-p(v)]+[+o(0)]+[+o(s w)]   True     True   False  True     True    
+empty test                                 True     True   False  False    True    
+
+the indirect test, at pred par id: N par N -> N par N (sites p1,o1 for pred; p2,o2 for id)
+  pred par id  sh=True glob=True bstatic=False bexists=True r00=False
+  etaN par id  sh=True glob=True bstatic=False bexists=True r00=False
+  id par id    sh=True glob=True bstatic=True bexists=True r00=True
+
+== H6: eta-id at B (id_B versus eta_B), exhaustive over small typed tests ==
+tests: 9877 (<= 2 stars of <= 2 rays, plus all 3-star tests of single rays; payloads ['[pad(^a)]', '[pad(^b)]', '[pad(B_u)]', '[pad(B_w)]'])
+  (304 of the tests are plain: tests signs only, no split)
+  candidate sh      :     0 tests separate eta_B from id_B (0 plain ones) 
+  candidate glob    :   181 tests separate eta_B from id_B (34 plain ones) ; e.g. 
+  candidate bstatic :   784 tests separate eta_B from id_B (14 plain ones) ; e.g. 
+  candidate bexists :  5835 tests separate eta_B from id_B (67 plain ones) ; e.g. [+i(^a)]
+  id_B: sh versus R00 verdicts differ on 0 plain tests
+
+== the necessity of each ingredient of sh, on explicit tests ==
+  H-cycle test [-i(B_u), +o(^a)]: id_B r00=False; eta_B bexists=True (unforced branch b escapes the cycle), sh=False, id sh=False
+  generic test [-i(B_u)] + [+o(B_w)]: id_B=True; eta_B glob=False (two classes in all), sh=True
+  untyped test [-i(l)] + [+o(w)]: id_B sh(untyped allowed)=True; eta_B sh(untyped allowed)=False; typed universe admits it: False
+  copycat test [-i(^a), -i(^b)] + [+o(B_w)]: id_B r00=False (H3 fails); eta_B without H3_c=True; eta_B sh=False
+  unsorted test [-i(u), -qi(.(r,u))] + [+o(B_w)] + [+qo(.(r,l))] at id_B par id_Y0: id=True, eta=False (sortedness not enforced); typed universe admits it: False
+
+== H6: eta-epsilon at B and N; eta-id and other refinements at N ==
+  eps_B versus its split [+i(a)]+[+i(b)]: 723 tests, 0 separate
+  N tests: 5577 (all 1-star tests, all pairs of 1-ray stars, 3000 random pairs, 2000 random triples; payloads 0, s0, ss0, v, s v, w)
+  id_N   versus eta_N               : 0 separate 
+  succ   versus succ refined        : 0 separate 
+  pred   versus pred refined at s(x): 0 separate 
+  eps_N versus eps_N o pred = [+p(0)]+[+p(s x)]: 145 tests, 0 separate
+
+== H2: the instance-wise candidate (inst): ground the TEST side producer variables at case-typed
+   sites (N values up to depth 3), typed duality, one class up to alternatives for EVERY instance ==
+  indirect test, pred par id  inst=False sh=True
+  indirect test, etaN par id  inst=False sh=True
+  indirect test, id par id    inst=False sh=True
+  id_N against [-p(v)]+[+o(0)]: sh=True (exists an instance), inst=False (for all instances)
+  asymmetry at B: inst(id_B, T)=True but inst(T, id_B)=False for T=[-i(^a)] + [+o(B_w)] (id_B output variable grounded)
+  eta-id at B under inst: 0 of 9877 tests separate
+
+== H9 sanity: on R00 placements (no case-typed site) sh equals R00 ==
+  4 members x 4211 untyped tests: 0 disagreements

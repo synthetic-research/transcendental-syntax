@@ -1,0 +1,38 @@
+(1) from U: U:1/1/1; B:2/2/2; E:3/3/3; U par U:1/1/1; U par B:2/2/2; B par B:4/4/4; B par E:6/6/6
+(1) from B: U:1/1/1; B:4/4/4; E:9/9/9; U par U:1/1/1; U par B:4/4/4; B par B:16/16/16; B par E:36/36/36
+(1) from E: U:1/1/1; B:8/8/8; E:27/27/27; U par U:1/1/1; U par B:8/8/8; B par B:64/64/64; B par E:216/216/216
+(1) from U par U: U:2/1/1 notfaithful; B:4/2/2 notfaithful; E:6/3/3 notfaithful; U par U:4/1/1 notfaithful; U par B:8/2/2 notfaithful; B par B:16/4/4 notfaithful; B par E:24/6/6 notfaithful
+(1) from U par B: U:2/1/1 notfaithful; B:6/4/4 notfaithful; E:12/9/9 notfaithful; U par U:4/1/1 notfaithful; U par B:12/4/4 notfaithful; B par B:36/16/16 notfaithful; B par E:72/36/36 notfaithful
+(1) from B par B: U:2/1/1 notfaithful; B:8/6/16 notfaithful notfull; E:18/15/81 notfaithful notfull; U par U:4/1/1 notfaithful; U par B:16/6/16 notfaithful notfull; B par B:64/36/256 notfaithful notfull; B par E:144/90/1296 notfaithful notfull
+(1) from B par E: U:2/1/1 notfaithful; B:12/10/64 notfaithful notfull; E:36/33/729 notfaithful notfull; U par U:4/1/1 notfaithful; U par B:24/10/64 notfaithful notfull; B par B:144/100/4096 notfaithful notfull; B par E:432/330/46656 notfaithful notfull
+(2) sigma = aa@1 on B: total space P4: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = ab@1 on B: total space E: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = ba@1 on B: total space E: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = bb@1 on B: total space B: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = aaa@1 on E: total space P6: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = aab@1 on E: total space P5: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = aba@1 on E: total space P5: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = abb@1 on E: total space P4: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = baa@1 on E: total space P5: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = bab@1 on E: total space P4: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = bba@1 on E: total space P4: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = bbb@1 on E: total space E: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = aa@1 on B par B: total space P4 par B: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = ab@1 on B par B: total space E par B: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = ba@1 on B par B: total space E par B: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = bb@1 on B par B: total space B par B: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = aa@2 on B par B: total space B par P4: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = ab@2 on B par B: total space B par E: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = ba@2 on B par B: total space B par E: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = bb@2 on B par B: total space B par B: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = aa@1 on B par U: total space P4 par U: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = ab@1 on B par U: total space E par U: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = ba@1 on B par U: total space E par U: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = bb@1 on B par U: total space B par U: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = a@2 on B par U: total space B par B: universal yes; Phi(pullback) is the FinSet pullback: True
+(2) sigma = b@2 on B par U: total space B par U: universal yes; Phi(pullback) is the FinSet pullback: True
+(3) <pi_1, pi_2> : P4 (= B x B, one leaf) -> B par B: Phi of it is a bijection: True; left inverses in C_c: 0; right inverses: 0
+(4) pred, closed-point fibres in C_c (stage U) and in Set: 0: 2; 1: 1; 2: 1; 3: 1; 4: 1
+(4) pred at stage U: C_c fibres equal the Set fibres for every sigma (values <= 2): True
+(4) pred at stage B: C_c fibres equal the Set fibres for every sigma (values <= 2): True
+(4) pred at stage E: C_c fibres equal the Set fibres for every sigma (values <= 2): True
