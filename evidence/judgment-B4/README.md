@@ -17,7 +17,11 @@ This folder keeps the B4 agents' briefs, reports, scripts and outputs, the Lean 
 | `agentJ/` | J (B4, dependency) | **Classification:** C_c ≃ Fam_×(M_c). **Dependency gate:** p's fibres at stage B are 4, 2, 2 and 1. **Comprehension:** stable on C_c^fin, with every finite size supplied, and on the finite-to-one arrows 𝒞_fto. **Adequacy:** on single-leaf domains. **Obstructions (O4)–(O6).** Conditional on H's pole, through (J-H1)–(J-H6) |
 | `lean/agentL3/` | L3 | Brief and first report. Q's Theorem 1 and Lemma CL are proved; N2 is stated, with its step 1 proved. Branch `research/c3-r00-obstructions` |
 | `lean/agentL4/` | L4 | Brief and report. Lemma U for free terms; F3.4 and F3.6–F3.8 in Fam_×(M). Branch `research/c3-free-term-lifts` |
-| `coordinator-checks/` | the coordinator | `h_reruns/` and `j_reruns/`: all eight of H's scripts and all nine of J's, rerun with identical output. `lean-axioms/`: the `#print axioms` files used to check L3 and L4 |
+| `verifyH/` | VH (verifier of H) | η-ref false as stated, true repaired; T3, the D2 analogue, congruence and (P1)–(P4) confirmed; the types are the closed points only in the untyped universe; H's (J-H3c) evidence vacuous (a sort-prefix bug); (J-H5) and (J-H6) completed relative to the sequent tests (record issuecomment-7228702956) |
+| `verifyJ/` | VJ (verifier of J) | J's comprehension and classification confirmed (conditional on (J-H6)); J3.1 repaired over ⅋-stages; the attachment artefact; J6.1's "if" refuted (record issuecomment-7228202609) |
+| `sourceSA/` | SA (source study) | Pavaux, Terui's 2008 preprint, Baelde–Doumane–Saurin: audits, and a mapping onto R_c with proposed gates (record issuecomment-7228541421). Downloaded papers and renders are not included |
+| `lean/agentL1/`, `lean/agentL2/` | L1, L2 | briefs and reports: D2 and D4 in full (`research/c3-r00-separation`); Lemma S, Fox's theorem, Theorem T, the bridge to D4, Lemma M (`research/c3-r00-products`) |
+| `coordinator-checks/` | the coordinator | `h_reruns/` and `j_reruns/`: all eight of H's scripts and all nine of J's, rerun with identical output. `lean-axioms/`: the `#print axioms` files used to check L1, L3 and L4. `vh_reruns/`, `vj_reruns/`, `sa_reruns/`: VH's, VJ's and SA's scripts rerun; identical up to timings and fresh-variable names |
 
 Each B4 agent folder holds `brief.md`, `final-report.md` and the agent's scripts with their outputs.
 - Reports are model output. The #58 records supersede them where they differ, and they record my checks and corrections.

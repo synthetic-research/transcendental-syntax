@@ -1,0 +1,17 @@
+recursive test: [+l(s(x)), -k(x)] + [+l(0)] + [+k(s(y)), -k(y)] + [+k(0)]
+vertex bound 8
+   0          1 correct saturated classes, overflow -> fail
+   s(0)       1 correct saturated classes, overflow -> fail
+   s(s(0))    1 correct saturated classes, overflow -> fail
+   s(s(s(0))) 1 correct saturated classes, overflow -> fail
+   v          7 correct saturated classes, overflow -> fail
+   s(v)       6 correct saturated classes, overflow -> fail
+   s(junk)    0 correct saturated classes, overflow -> fail
+vertex bound 10
+   0          1 correct saturated classes, overflow -> fail
+   s(0)       1 correct saturated classes, overflow -> fail
+   s(s(0))    1 correct saturated classes, overflow -> fail
+   s(s(s(0))) 1 correct saturated classes, overflow -> fail
+   v          9 correct saturated classes, overflow -> fail
+   s(v)       8 correct saturated classes, overflow -> fail
+   s(junk)    0 correct saturated classes, overflow -> fail

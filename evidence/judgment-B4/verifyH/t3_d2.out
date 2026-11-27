@@ -1,0 +1,12 @@
+== part 1: T1 on partial arrows at B -> B ==
+  15317 tests (all tests of <= 2 stars of <= 2 rays over i, o with both signs, payloads a, b, v, w; plus 6000 random 3-star tests)
+  eta_B           vs partial [a->a] : passed by the first only    15 (e.g. [-i(b^)]); by the second only    60 (e.g. [+i(a^)] + [+o(b^)])
+  id_B            vs partial [a->a] : passed by the first only    15 (e.g. [-i(b^)]); by the second only    60 (e.g. [+i(a^)] + [+o(b^)])
+  partial [a->a]  vs partial [b->b] : passed by the first only    75 (e.g. [-i(a^)]); by the second only    75 (e.g. [-i(b^)])
+  two blocks: separate points [-i1(b^)] + [-i2(v:B)]: eta par eta False, partial par eta True
+
+== part 2: total arrows between par-products of B and E ==
+  same key: 125 presentation pairs, 0 separations; different keys: 343 pairs, 0 unseparated, 0 separated one way only
+
+== part 3: congruence of ~c for o and par, sampled ==
+  g o f versus g o f' (f' an eta-refinement of f): 800 tests, 0 separate

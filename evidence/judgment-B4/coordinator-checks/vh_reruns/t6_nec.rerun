@@ -1,0 +1,20 @@
+== P_sh itself on the necessity tests ==
+  P_sh [-i(l)] + [+o(w:B)]                                   id_B False eta_B False {'why': 'untyped'} | {'why': 'untyped'}
+  P_sh [-i(a^), -i(b^)] + [+o(w:B)]                          id_B False eta_B False {'why': 'H3c'} | {'why': 'H3c'}
+  P_sh [-i(a^)] + [+o(w:B)]                                  id_B True  eta_B True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  P_sh [-i(u:B)] + [+o(w:B)]                                 id_B True  eta_B True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 2, 'n_classes': 1, 'overflow': False}
+  P_sh [-i(u:B), +o(a^)]                                     id_B False eta_B False {'n_diagrams': 5, 'n_classes': 5, 'overflow': True} | {'n_diagrams': 5, 'n_classes': 5, 'overflow': True}
+== typed universe dropped (typing none) ==
+  untyped [-i(l)] + [+o(w:B)]                                id_B True  eta_B False {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 0, 'n_classes': 0, 'overflow': False}
+== sortedness dropped (typing nosort), at id_B par id_Y vs eta_B par id_Y ==
+  [-i(u), -qi(.(r,u))] + [+o(w:B)] + [+qo(.(r,l))] typing=nosort: id (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}), eta (False, {'n_diagrams': 0, 'n_classes': 0, 'overflow': False})
+  [-i(u), -qi(.(r,u))] + [+o(w:B)] + [+qo(.(r,l))] typing=full: id (False, {'why': 'untyped'}), eta (False, {'why': 'untyped'})
+== typed duality dropped (ES2022 duality inside P_sh) ==
+  D [-i(a^)] + [+o(w:B)]                                     id_B True  eta_B False {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+  D [-i(u:B), +o(a^)]                                        id_B False eta_B False {'n_diagrams': 5, 'n_classes': 5, 'overflow': True} | {'n_diagrams': 5, 'n_classes': 5, 'overflow': True}
+== counting up to alternatives dropped (exact classes) ==
+  exact [-i(u:B)] + [+o(w:B)]                                id_B True  eta_B False {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+== H3_c dropped, reading (a): no partner condition ==
+  none [-i(a^), -i(b^)] + [+o(w:B)]                          id_B True  eta_B True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  exhaustive search, VB=7, 10317 tests (<= 2 stars of <= 2 rays, both signs; + 1000 random 3-star): 0 separate
+== H3_c dropped, reading (b): copycat [-i(a^), -i(b^)] + [+o(w:B)]: id_B False, eta_B True ==

@@ -1,0 +1,15 @@
+
+== C3: an omega-like point (looping constellation) ==
+   omega vs empty                          pole_sh=False ; 0 classes, overflow (h3c False)
+   omega vs generic [+l(w)]                pole_sh=False ; 0 classes, overflow (h3c False)
+   omega vs depth-2 split {0, s0, ss(y)}   pole_sh=False ; 0 classes, overflow (h3c False)
+
+== C4: a recursive (chattering-style) test ==
+test: [+l(s(x)), -k(x)] + [+l(0)] + [+k(s(y)), -k(y)] + [+k(0)]
+   0          pole_sh=False ; shape check off: (False, 'h3c')
+   s(0)       pole_sh=False ; shape check off: (False, 'h3c')
+   s(s(0))    pole_sh=False ; shape check off: (False, 'h3c')
+   s(s(s(0))) pole_sh=False ; shape check off: (False, 'h3c')
+   v          pole_sh=False ; shape check off: (False, 'h3c')
+   s(v)       pole_sh=False ; shape check off: (False, 'h3c')
+   s(junk)    pole_sh=False ; shape check off: (False, 'h3c')

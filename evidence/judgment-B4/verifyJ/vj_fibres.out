@@ -1,0 +1,58 @@
+== (1) J2.1: sections of p at finite stages, all sigma, by enumeration of Hom(Delta, E)
+  stage U       : a@0:2 b@0:1 ; formula prod|p^-1(sigma(d))| on sigma's leaf holds: True
+  stage B       : aa@0:4 ab@0:2 ba@0:2 bb@0:1 ; formula prod|p^-1(sigma(d))| on sigma's leaf holds: True
+  stage E       : aaa@0:8 aab@0:4 aba@0:4 abb@0:2 baa@0:4 bab@0:2 bba@0:2 bbb@0:1 ; formula prod|p^-1(sigma(d))| on sigma's leaf holds: True
+  stage U par U : a@0:2 b@0:1 a@1:2 b@1:1 ; formula prod|p^-1(sigma(d))| on sigma's leaf holds: True
+  stage B par B : aa@0:4 ab@0:2 ba@0:2 bb@0:1 aa@1:4 ab@1:2 ba@1:2 bb@1:1 ; formula prod|p^-1(sigma(d))| on sigma's leaf holds: True
+  stage U par B : a@0:2 b@0:1 aa@1:4 ab@1:2 ba@1:2 bb@1:1 ; formula prod|p^-1(sigma(d))| on sigma's leaf holds: True
+  stage B par E : aa@0:4 ab@0:2 ba@0:2 bb@0:1 aaa@1:8 aab@1:4 aba@1:4 abb@1:2 baa@1:4 bab@1:2 bba@1:2 bbb@1:1 ; formula prod|p^-1(sigma(d))| on sigma's leaf holds: True
+== (2) J2.1: sections of p at stage N, counted by normal-form depth of u (u: N -> E, depth <= 6)
+  sigma = const b                   : depth<=0..6: [1, 1, 1, 1, 1, 1, 1]
+  sigma = iz (0->a, s(x)->b)        : depth<=0..6: [0, 2, 2, 2, 2, 2, 2]
+  sigma = 0->a,1->b,2->a,s^3(x)->b  : depth<=0..6: [0, 0, 0, 4, 4, 4, 4]
+  sigma = const a                   : depth<=0..6: [2, 4, 8, 16, 32, 64, 128]
+  sigma = 0->b, s(x)->a             : depth<=0..6: [0, 2, 4, 8, 16, 32, 64]
+== (3) J2.2: the fibre presheaves F_sigma(Theta, tau) = Tm_Theta(sigma o tau) on C_c/B
+  objects (Theta, tau): 30
+  F_const a : [2, 2, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 2, 2, 2, 2, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8]
+  F_const b : [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  F_id      : [2, 1, 4, 2, 2, 1, 8, 4, 4, 2, 4, 2, 2, 1, 2, 1, 2, 1, 4, 2, 2, 1, 8, 4, 4, 2, 4, 2, 2, 1]
+  F_swap    : [1, 2, 1, 2, 2, 4, 1, 2, 2, 4, 2, 4, 4, 8, 1, 2, 1, 2, 1, 2, 2, 4, 1, 2, 2, 4, 2, 4, 4, 8]
+  at the terminal object (B, id): const a 4, const b 1, id 2, swap 2
+  presheaf action u |-> u o rho preserves sections: failures 0
+== (4) J4.1: sections of pred
+  stage U: over 0: 2, over 1: 1, over 2: 1, over 3: 1, over 4: 1
+  finite stages U, B, E, sigma values <= 3, u values <= 5: count == 2^#zeros for all sigma: True
+  stage N: 38759 maps N -> N enumerated (depth <= 4, values <= 6, shifts -k..4)
+  over id                      : depth<=0..4: [1, 2, 2, 2, 2] ; sections: [n>=0->n+1] | [0->0, n>=1->n+1]
+  over s                       : depth<=0..4: [1, 1, 1, 1, 1]
+  over pred                    : depth<=0..4: [1, 2, 4, 4, 4]
+  over s o pred                : depth<=0..4: [0, 1, 1, 1, 1]
+  over const 1                 : depth<=0..4: [1, 1, 1, 1, 1]
+  over const 0                 : depth<=0..4: [2, 4, 8, 16, 32]
+  over 0->1,1->0,s^2(x)->s(x)  : depth<=0..4: [0, 1, 2, 2, 2]
+== (5) J5.1: the comparison functor Phi to FinSet: |arrows| / |images| / |functions|
+  from U       : U:1/1/1FI B:2/2/2FI E:3/3/3FI U par U:1/1/1FI U par B:2/2/2FI B par B:4/4/4FI B par E:6/6/6FI
+  from B       : U:1/1/1FI B:4/4/4FI E:9/9/9FI U par U:1/1/1FI U par B:4/4/4FI B par B:16/16/16FI B par E:36/36/36FI
+  from E       : U:1/1/1FI B:8/8/8FI E:27/27/27FI U par U:1/1/1FI U par B:8/8/8FI B par B:64/64/64FI B par E:216/216/216FI
+  from U par U : U:2/1/1Fi B:4/2/2Fi E:6/3/3Fi U par U:4/1/1Fi U par B:8/2/2Fi B par B:16/4/4Fi B par E:24/6/6Fi
+  from U par B : U:2/1/1Fi B:6/4/4Fi E:12/9/9Fi U par U:4/1/1Fi U par B:12/4/4Fi B par B:36/16/16Fi B par E:72/36/36Fi
+  from B par B : U:2/1/1Fi B:8/6/16fi E:18/15/81fi U par U:4/1/1Fi U par B:16/6/16fi B par B:64/36/256fi B par E:144/90/1296fi
+  from B par E : U:2/1/1Fi B:12/10/64fi E:36/33/729fi U par U:4/1/1Fi U par B:24/10/64fi B par B:144/100/4096fi B par E:432/330/46656fi
+  (tag: F = full, f = not full; I = faithful, i = not faithful)
+== (6) J6.1: is a unary family between finite types "a proposition times a constant"?
+  p: E -> B                stage U        inhabited fibre sizes: [1, 2]
+  p: E -> B                stage B        inhabited fibre sizes: [1, 2, 4]
+  p: E -> B                stage U par B  inhabited fibre sizes: [1, 2, 4]
+  !: E -> U                stage U        inhabited fibre sizes: [3]
+  !: E -> U                stage B        inhabited fibre sizes: [9]
+  !: E -> U                stage U par B  inhabited fibre sizes: [3, 9]
+  q: P4 -> B (fibres 2,2)  stage U        inhabited fibre sizes: [2]
+  q: P4 -> B (fibres 2,2)  stage B        inhabited fibre sizes: [4]
+  q: P4 -> B (fibres 2,2)  stage U par B  inhabited fibre sizes: [2, 4]
+  At stage U par B, any "P(sigma) x Q(Theta)" family has one inhabited size per stage;
+  a "P x Hom(-,K)" family has even sizes at U par U:
+  p: E -> B                stage U par U inhabited fibre sizes: [1, 2]
+  !: E -> U                stage U par U inhabited fibre sizes: [3]
+  q: P4 -> B (fibres 2,2)  stage U par U inhabited fibre sizes: [2]
+  |Hom(U par U, K)| for K = U, B, E, U par U: [2, 4, 6, 4]

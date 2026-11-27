@@ -1,0 +1,2 @@
+rc.sort_of('U_x') = None ; rc.typed_term(V('U_x'), 'U') = False
+H's family: 3082 tests; id_U passes 0; const u passes 0; typed_ok(id_U) = False

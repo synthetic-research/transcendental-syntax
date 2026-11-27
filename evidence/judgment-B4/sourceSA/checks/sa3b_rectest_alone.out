@@ -1,0 +1,5 @@
+test alone    VB=8   correct saturated diagrams found: 8, overflow
+test alone    VB=10  correct saturated diagrams found: 10, overflow
+k-loop alone  VB=8   correct saturated diagrams found: 0, overflow
+k-loop alone  VB=10  correct saturated diagrams found: 0, overflow
+k-loop: [+k(s(y)), -k(y)] + [+k(0)]

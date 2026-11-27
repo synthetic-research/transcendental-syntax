@@ -1,0 +1,34 @@
+== C1: one-leaf sum B + E at leaf l ==
+pattern tests tried 81 ; passing the basis 7
+members among ['inl(^a)', 'inl(^b)', 'inl(v1)', 'inr(^x)', 'inr(v2)', 'v', 'inl(^x)', 'inr(^a)', 'inl(inl(^a))', '^a', 'junk']
+   -> ['inl(^a)', 'inl(^b)', 'inl(v1)', 'inr(^x)', 'inr(v2)', 'v']
+
+padded counter-test : [+l(inl(u)), -k(u), -k2(^x)] + [+l(inr(w)), -k(^a), -k2(w)] + [+k(^a)] + [+k(^b)] + [+k2(^x)] + [+k2(^y)] + [+k2(^z)]
+   inl(^a)    pole_sh=True ; 1 classes (h3c True)
+   inl(^b)    pole_sh=True ; 1 classes (h3c True)
+   inr(^x)    pole_sh=True ; 1 classes (h3c True)
+   inr(^z)    pole_sh=True ; 1 classes (h3c True)
+   v          pole_sh=True ; 1 classes (h3c True)
+   inl(v1)    pole_sh=True ; 1 classes (h3c True)
+   inr(v2)    pole_sh=True ; 1 classes (h3c True)
+   inl(^x)    pole_sh=False ; 0 classes (h3c True)
+uneven counter-test (Terui shape: test inl argument, accept inr): [+l(inl(u)), -k(u)] + [+l(inr(w))] + [+k(^a)] + [+k(^b)]
+   inl(^a)    pole_sh=False ; shape check off: (True, '1 classes')
+   inl(^b)    pole_sh=False ; shape check off: (True, '1 classes')
+   inr(^x)    pole_sh=False ; shape check off: (True, '1 classes')
+   inr(^z)    pole_sh=False ; shape check off: (True, '1 classes')
+   v          pole_sh=False ; shape check off: (False, '2 classes')
+   inl(v1)    pole_sh=False ; shape check off: (True, '1 classes')
+   inr(v2)    pole_sh=False ; shape check off: (True, '1 classes')
+
+== C2: one-leaf product B x B at leaf l ==
+pattern tests tried 40 ; passing the basis 11
+members among ['pair(^a,^b)', 'pair(^a,v)', 'pair(v,w)', 'pair(v,v)', 'p', 'pair(^a,^x)', 'pair(v,^a)', 'pair(^a,pair(^a,^a))']
+   -> ['pair(^a,^b)', 'pair(^a,v)', 'pair(v,w)', 'pair(v,v)', 'p', 'pair(v,^a)']
+
+separating test (cycle trick): [+l(pair(x,y)), -k1(x), -k2(y)] + [+k1(^a), +k2(^b)] + []
+   pair(v,v)    pole_sh=True ; 1 classes (h3c True)
+   pair(v,w)    pole_sh=False ; 3 classes, overflow (h3c True)
+   pair(^a,^b)  pole_sh=False ; 3 classes, overflow (h3c True)
+   pair(^a,^a)  pole_sh=True ; 1 classes (h3c True)
+   p            pole_sh=False ; 3 classes, overflow (h3c True)

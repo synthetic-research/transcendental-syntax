@@ -1,0 +1,27 @@
+== A. counterexamples to eta-ref for general stars ==
+A1 Phi = [+d1(u:B), +d2(u:B)]  Phi' = [+d1(a^), +d2(a^)] + [+d1(b^), +d2(b^)]  T = [-d1(a^)] + [-d2(a^)]
+   Phi  : (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+   Phi' : (False, {'why': 'H3c'})
+A1b Phi = [+d1(u:B), +d2(v:B)]  Phi' = [+d1(a^), +d2(v:B)] + [+d1(b^), +d2(v:B)]  T = [-d1(a^)] + [-d2(b^)]
+   Phi  : (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+   Phi' : (False, {'why': 'H3c'})
+A2 Phi = [+i(u:B), -y(l), -y(r)]  Phi' = [+i(a^), -y(l), -y(r)] + [+i(b^), -y(l), -y(r)]  T = [-i(a^)] + [+y(l)] + [+y(r)]
+   Phi  : (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+   Phi' : (False, {'why': 'H3c'})
+A3 Phi = [+i(u:B), -y(u:B)]  Phi' = [+i(a^), -y(a^)] + [+i(b^), -y(b^)]  T = [-i(a^)] + [+y(q)]
+   Phi  : (False, {'why': 'untyped'})
+   Phi' : (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+
+== B. campaigns on admissible-shaped stars (expect 0 separations) ==
+id_B vs eta_B                                 3000 tests,  811 passed by Phi,  79 with overflow, 0 separate  (1s)
+eps_B vs its split                             800 tests,  187 passed by Phi,   0 with overflow, 0 separate  (0s)
+delta_B vs its split                          2000 tests,  523 passed by Phi, 109 with overflow, 0 separate  (5s)
+id_E vs split_E                               1500 tests,  382 passed by Phi,  40 with overflow, 0 separate  (1s)
+id_N vs eta_N (depth 1)                       1500 tests,  398 passed by Phi,  32 with overflow, 0 separate  (0s)
+id_N vs depth-3 refinement                    1500 tests,  400 passed by Phi,  32 with overflow, 0 separate  (1s)
+pred vs pred refined at s(x), depth 2         1500 tests,  412 passed by Phi,  29 with overflow, 0 separate  (2s)
+succ vs succ refined                          1000 tests,  244 passed by Phi,  28 with overflow, 0 separate  (0s)
+id_B par id_Y vs eta_B par id_Y               2000 tests,   77 passed by Phi,  59 with overflow, 0 separate  (1s)
+[+i(x),-o(x),-qo(l)]+[+qi] refined            2000 tests,   70 passed by Phi,  87 with overflow, 0 separate  (5s)
+[+i(x),-o(x),-qo(fresh)]+[+qi] refined        2000 tests,   59 passed by Phi, 103 with overflow, 0 separate  (5s)
+not par id_B vs not par eta_B                 2000 tests,   84 passed by Phi,  74 with overflow, 0 separate  (1s)

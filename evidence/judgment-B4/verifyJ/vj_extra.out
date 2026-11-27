@@ -1,0 +1,18 @@
+== (1) J3.1 over the two-leaf stage Delta = B par U, sigma = const a on leaf 0 (n_sigma = 4)
+  single-leaf candidates F_1..F_6: 5460 commuting squares, universal at stages U and U par U: 0
+  the two-leaf object P4 par U with legs (pr1 beta, id_U) and pr2 beta: {'cones': 204, 'unique': 204, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  e.g. the cone tau = (const a on leaf 0, id_U on leaf 1), u = const x on leaf 0 commutes: True
+== (2) the family of !: E -> U (a single rule, constant output u-hat)
+  comprehension: pullbacks along all 9 sigma out of U, B, E, UparB, BparB, BparU: universal 9
+  F_sigma for sigma attached at leaf 0 of U par B, on C_c/(U par B): at the terminal object 3; sizes [3, 3, 9, 9, 9, 9, 3, 3, 3, 3, 3, 3]
+  F_sigma for sigma attached at leaf 1 of U par B, on C_c/(U par B): at the terminal object 9; sizes [3, 3, 9, 9, 9, 9, 3, 3, 9, 9, 9, 9]
+  so two substitutions at the one stage U par B have inhabited, inequivalent fibre presheaves (3 vs 9),
+  although ! is a single rule with no case analysis.  At single-leaf stages there is only one
+  substitution into U, and the fibre is |E|^|Delta| = 3, 9, 27 at U, B, E: [3, 9, 27]
+  for comparison, the product projection pi_1: U par E -> U over sigma at leaf 0: 12 sections = |Hom(U par B, E)| = 12
+  for comparison, the product projection pi_1: U par E -> U over sigma at leaf 1: 12 sections = |Hom(U par B, E)| = 12
+== (3) pred along fto sigma: mediators of fto cones are fto
+  3902 fto cones (stages U, B, N, UparN, NparN; depth<=2), sections or mediators not fto: 0
+== (4) J7.1: strict reindexing and naturality of the comprehension bijection
+  associativity and units on 3000 random triples over ['U', 'B', 'E', 'U par B', 'B par B', 'B par E']: failures 0
+  naturality of Hom(Theta, Delta.sigma) -> {(tau, u): p o u = sigma o tau} in Theta: 1040 checks, failures 0

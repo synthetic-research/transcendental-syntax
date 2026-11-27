@@ -1,0 +1,9 @@
+== (1) F + N = N: injections c_i |-> i and x |-> x + |F|; copairings exist and are unique (bounded)
+  |F| = 1: 593 pairs (f, g) into U, B, N; copairing by formula exact and unique in the pool: failures 0
+  |F| = 2: 2337 pairs (f, g) into U, B, N; copairing by formula exact and unique in the pool: failures 0
+  |F| = 3: 9281 pairs (f, g) into U, B, N; copairing by formula exact and unique in the pool: failures 0
+== (2) no N + N: injective finitely patterned maps N -> N have cofinite images, which meet
+  210 injective maps (depth<=3, values<=5, shifts<=3); every pair of images meets within [0,60): True
+  (a coproduct needs the copairing [const a, const b] to exist, so the images of the injections are disjoint)
+== (3) coproducts in C_c^fin: Gamma + Delta = par_{(i,j)} (Gamma_i + Delta_j), checked on hom-set sizes and injections
+  2404 pairs (f, g) over Gamma, Delta in ['1', '2', '1x1', '1x2', '2x2'] and targets U, B, UparB: copairing unique: failures 0

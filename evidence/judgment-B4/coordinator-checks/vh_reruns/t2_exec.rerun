@@ -1,0 +1,22 @@
+== calibrations ==
+  pred o pred    [+p0(0), -q0(0)] + [+p0(s(0)), -q0(0)] + [+p0(s(s(w0:N))), -q0(w0:N)] saturated 4, correct 3, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  pred o s       [+p0(w0:N), -q0(w0:N)]                                     saturated 2, correct 1, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  s o pred       [+p0(0), -q0(s(0))] + [+p0(s(w0:N)), -q0(s(w0:N))]         saturated 2, correct 2, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  pred o id      [+p0(0), -q0(0)] + [+p0(s(w0:N)), -q0(w0:N)]               saturated 2, correct 2, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  id o pred      [+p0(0), -q0(0)] + [+p0(s(w0:N)), -q0(w0:N)]               saturated 2, correct 2, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  pred o etaN    [+p0(0), -q0(0)] + [+p0(s(w0:N)), -q0(w0:N)]               saturated 4, correct 2, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  p o id_E       [+p0(x^), -q0(a^)] + [+p0(y^), -q0(a^)] + [+p0(z^), -q0(b^)] saturated 3, correct 3, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  p o swap       [+p0(x^), -q0(a^)] + [+p0(y^), -q0(a^)] + [+p0(z^), -q0(b^)] saturated 9, correct 3, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  p o sigma1     [+p0(a^), -q0(a^)] + [+p0(b^), -q0(b^)]                    saturated 6, correct 2, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  p o sigma2     [+p0(a^), -q0(a^)] + [+p0(b^), -q0(b^)]                    saturated 6, correct 2, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  p o const x    [+p0(w0:B), -q0(a^)]                                       saturated 3, correct 1, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  sigma1 o id_B  [+p0(a^), -q0(x^)] + [+p0(b^), -q0(z^)]                    saturated 2, correct 2, frozen 0; = branchwise: True; disjoint True; exhaustive True; typed True
+  pred o fz      [+p0(w0:N), -q0(0)] + [+p0(w0:N), -q0(w1:N)]               saturated 2, correct 2, frozen 0; = branchwise: True; disjoint False; exhaustive False; typed True
+  pred o [-o(z)]  [-q0(0)] + [-q0(w0:N)]  (correct 2)
+== random composable pairs (objects of 1-2 leaves over B, E, N; N patterns of depth <= 2) ==
+   {'pairs': 250, 'count_ok': 250, 'frozen': 0, 'bw_ok': 250, 'disj': 250, 'exh': 250, 'sem': 250, 'typed': 250} (count_ok: #saturated = sum over f-stars of the product of g-alternatives faced)
+== associativity: 150 random triples, 0 mismatches up to ~ps ==
+== delta-naturality: 120 random disjoint determinate arrows, 0 mismatches up to ~ps ==
+  (pred par pred) o delta: 4 saturated, 2 correct: [+p0(0), -q0(0), -q1(0)] + [+p0(s(w0:N)), -q0(w0:N), -q1(w0:N)]
+  delta o pred           : [+p0(0), -q0(0), -q1(0)] + [+p0(s(w0:N)), -q0(w0:N), -q1(w0:N)]
+  eps o pred             : [+p0(0)] + [+p0(s(w0:N))]

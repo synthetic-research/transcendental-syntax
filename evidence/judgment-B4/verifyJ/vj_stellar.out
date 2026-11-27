@@ -1,0 +1,27 @@
+== (1a) calibration composites (compare H section 1.5 table)
+  pred o pred  saturated 4, correct 3, cyclic 0, frozen 0, overflow 0; = branchwise: True; result [+p0(0), -q0(0)] + [+p0(s(0)), -q0(0)] + [+p0(s(s(v83))), -q0(v83)]
+  pred o s     saturated 2, correct 1, cyclic 0, frozen 0, overflow 0; = branchwise: True; result [+p0(v83), -q0(v83)]
+  s o pred     saturated 2, correct 2, cyclic 0, frozen 0, overflow 0; = branchwise: True; result [+p0(0), -q0(s(0))] + [+p0(s(v83)), -q0(s(v83))]
+  p o id_E     saturated 3, correct 3, cyclic 0, frozen 0, overflow 0; = branchwise: True; result [+p0(x), -q0(a)] + [+p0(y), -q0(a)] + [+p0(z), -q0(b)]
+  p o swap     saturated 9, correct 3, cyclic 0, frozen 0, overflow 0; = branchwise: True; result [+p0(x), -q0(a)] + [+p0(y), -q0(a)] + [+p0(z), -q0(b)]
+  p o sigma_1  saturated 6, correct 2, cyclic 0, frozen 0, overflow 0; = branchwise: True; result [+p0(a), -q0(a)] + [+p0(b), -q0(b)]
+  p o const x  saturated 3, correct 1, cyclic 0, frozen 0, overflow 0; = branchwise: True; result [+p0(v53), -q0(a)]
+  pred o s ~ps id_N: True
+== (1b) J1.1 on random typed case-defined pairs (objects of 1-2 leaves over U, B, E, N)
+  {'pairs': 300, 'mismatch': 0, 'cyclic': 0, 'frozen': 0, 'overflow': 0, 'saturated': 1545, 'correct': 759}
+  (N splits of depth <= 2, numerals <= 2, single rules or full splits on finite leaves; vertex bound 10)
+== (2) sections of p through executed cuts p o u (stages U, B, E; u: all typed presentations)
+  stage U: 6 presentations u; sections per sigma (distinct ground functions u): a:2, b:1
+  stage B: 12 presentations u; sections per sigma (distinct ground functions u): aa:4, ab:2, ba:2, bb:1
+    p o u ~ps the single rule id_B for 0 presentations u (J: none)
+  stage E: 31 presentations u; sections per sigma (distinct ground functions u): aaa:8, aab:4, aba:4, abb:2, baa:4, bab:2, bba:2, bbb:1
+== (3) sections of pred through executed cuts (stage U; stage N with presentations of depth <= 2)
+  stage U, over 0: 2 sections (numerals <= 7)
+  stage U, over 1: 1 sections (numerals <= 7)
+  stage U, over 2: 1 sections (numerals <= 7)
+  stage U, over 3: 1 sections (numerals <= 7)
+  stage N, over id      : 5 presentations, 2 distinct functions on [0,10) (depth<=2, values<=3)
+    of these presentations, 4 give pred o u not ~ps id_N (equal only up to eta)
+  stage N, over s       : 2 presentations, 1 distinct functions on [0,10) (depth<=2, values<=3)
+  stage N, over pred    : 7 presentations, 4 distinct functions on [0,10) (depth<=2, values<=3)
+  stage N, over const 0 : 14 presentations, 8 distinct functions on [0,10) (depth<=2, values<=3)

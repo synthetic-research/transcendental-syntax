@@ -1,0 +1,78 @@
+== (1) J3.2: pullback of p along sigma attached to a finite leaf l: Delta with l replaced by T, |T| = n_sigma
+  Delta=U        sigma=a@0 n_sigma=2 P=B         commutes=True {'cones': 50, 'unique': 50, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=U        sigma=b@0 n_sigma=1 P=U         commutes=True {'cones': 12, 'unique': 12, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B        sigma=aa@0 n_sigma=4 P=P4        commutes=True {'cones': 276, 'unique': 276, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B        sigma=ab@0 n_sigma=3 P=E         commutes=True {'cones': 132, 'unique': 132, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B        sigma=ba@0 n_sigma=3 P=E         commutes=True {'cones': 132, 'unique': 132, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B        sigma=bb@0 n_sigma=2 P=B         commutes=True {'cones': 50, 'unique': 50, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=E        sigma=aaa@0 n_sigma=6 P=P6        commutes=True {'cones': 822, 'unique': 822, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=E        sigma=aab@0 n_sigma=5 P=P5        commutes=True {'cones': 500, 'unique': 500, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=E        sigma=aba@0 n_sigma=5 P=P5        commutes=True {'cones': 500, 'unique': 500, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=E        sigma=abb@0 n_sigma=4 P=P4        commutes=True {'cones': 276, 'unique': 276, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=E        sigma=baa@0 n_sigma=5 P=P5        commutes=True {'cones': 500, 'unique': 500, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=E        sigma=bab@0 n_sigma=4 P=P4        commutes=True {'cones': 276, 'unique': 276, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=E        sigma=bba@0 n_sigma=4 P=P4        commutes=True {'cones': 276, 'unique': 276, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=E        sigma=bbb@0 n_sigma=3 P=E         commutes=True {'cones': 132, 'unique': 132, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par B  sigma=aa@0 n_sigma=4 P=P4 par B  commutes=True {'cones': 2184, 'unique': 2184, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par B  sigma=ab@0 n_sigma=3 P=E par B   commutes=True {'cones': 1014, 'unique': 1014, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par B  sigma=ba@0 n_sigma=3 P=E par B   commutes=True {'cones': 1014, 'unique': 1014, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par B  sigma=bb@0 n_sigma=2 P=B par B   commutes=True {'cones': 364, 'unique': 364, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par B  sigma=aa@1 n_sigma=4 P=B par P4  commutes=True {'cones': 2184, 'unique': 2184, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par B  sigma=ab@1 n_sigma=3 P=B par E   commutes=True {'cones': 1014, 'unique': 1014, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par B  sigma=ba@1 n_sigma=3 P=B par E   commutes=True {'cones': 1014, 'unique': 1014, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par B  sigma=bb@1 n_sigma=2 P=B par B   commutes=True {'cones': 364, 'unique': 364, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par U  sigma=aa@0 n_sigma=4 P=P4 par U  commutes=True {'cones': 404, 'unique': 404, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par U  sigma=ab@0 n_sigma=3 P=E par U   commutes=True {'cones': 198, 'unique': 198, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par U  sigma=ba@0 n_sigma=3 P=E par U   commutes=True {'cones': 198, 'unique': 198, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par U  sigma=bb@0 n_sigma=2 P=B par U   commutes=True {'cones': 78, 'unique': 78, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par U  sigma=a@1 n_sigma=2 P=B par B   commutes=True {'cones': 364, 'unique': 364, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par U  sigma=b@1 n_sigma=1 P=B par U   commutes=True {'cones': 78, 'unique': 78, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=U par B  sigma=a@0 n_sigma=2 P=B par B   commutes=True {'cones': 364, 'unique': 364, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=U par B  sigma=b@0 n_sigma=1 P=U par B   commutes=True {'cones': 78, 'unique': 78, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=U par B  sigma=aa@1 n_sigma=4 P=U par P4  commutes=True {'cones': 404, 'unique': 404, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=U par B  sigma=ab@1 n_sigma=3 P=U par E   commutes=True {'cones': 198, 'unique': 198, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=U par B  sigma=ba@1 n_sigma=3 P=U par E   commutes=True {'cones': 198, 'unique': 198, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=U par B  sigma=bb@1 n_sigma=2 P=U par B   commutes=True {'cones': 78, 'unique': 78, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par N  sigma=aa@0 n_sigma=4 P=P4 par N  commutes=True {'cones': 12852, 'unique': 12852, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par N  sigma=ab@0 n_sigma=3 P=E par N   commutes=True {'cones': 5688, 'unique': 5688, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par N  sigma=ba@0 n_sigma=3 P=E par N   commutes=True {'cones': 5688, 'unique': 5688, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  Delta=B par N  sigma=bb@0 n_sigma=2 P=B par N   commutes=True {'cones': 1878, 'unique': 1878, 'none': 0, 'many': 0, 'formula_ok': 0, 'formula_bad': 0}
+  totals: {'sigma': 38, 'commute': 38, 'universal': 38}  (test stages U,B,E,UparU,UparB,BparB,N,UparN; N-maps depth<=2)
+== (2) J3.2 with supply {U,B,E}: sigma = const a: B -> B has no pullback among <=2-leaf objects
+  commuting candidate squares: 588; universal at stages U, B, UparU, BparB: 0
+== (3) J3.3: sigma: N -> B eventually b; total space N via beta
+  sigma=iz                     legs a=[0->0, n>=1->n-1] b=[0->0, 1->1, n>=2->2] commutes=True {'cones': 1180, 'unique': 616, 'none': 564, 'many': 0, 'formula_ok': 1180, 'formula_bad': 0}
+  sigma=const b                legs a=[n>=0->n+0] b=[n>=0->2] commutes=True {'cones': 744, 'unique': 744, 'none': 0, 'many': 0, 'formula_ok': 744, 'formula_bad': 0}
+  sigma=0->a,1->b,2->a,s^3->b  legs a=[0->0, 1->0, 2->1, 3->2, n>=4->n-2] b=[0->0, 1->1, 2->2, 3->0, 4->1, n>=5->2] commutes=True {'cones': 1584, 'unique': 424, 'none': 1160, 'many': 0, 'formula_ok': 1584, 'formula_bad': 0}
+  sigma=0->b,1->a,s^2->b       legs a=[0->0, 1->1, n>=2->n-1] b=[0->2, 1->0, 2->1, n>=3->2] commutes=True {'cones': 1080, 'unique': 552, 'none': 528, 'many': 0, 'formula_ok': 1080, 'formula_bad': 0}
+  sigma=a,a,a,b,a,s^5->b       legs a=[0->0, 1->0, 2->1, 3->1, 4->2, 5->2, 6->3, 7->4, n>=8->n-4] b=[0->0, 1->1, 2->0, 3->1, 4->0, 5->1, 6->2, 7->0, 8->1, n>=9->2] commutes=True {'cones': 2030, 'unique': 344, 'none': 1686, 'many': 0, 'formula_ok': 2030, 'formula_bad': 0}
+  (cones from U,B,E,N,UparN,NparN with N-maps depth<=2, values<=3, shifts<=3; formula mediators unbounded)
+  J's "is zero?" legs: a = [0->0, 1->0, n>=2 -> n-1], b = [0->x, 1->y, n>=2 -> z]: [0->0, n>=1->n-1] [0->0, 1->1, n>=2->2]
+== (4) J3.3 "only if": sigma eventually a; no single-leaf candidate (bounded search)
+  sigma=const a        commuting leg pairs (depth<=3, values<=4, shifts<=3): 24400; injective on [0,60) and onto P_sigma restricted to n<=3: 0
+  sigma=0->b, s(x)->a  commuting leg pairs (depth<=3, values<=4, shifts<=3): 15633; injective on [0,60) and onto P_sigma restricted to n<=3: 0
+== (5) J4.2: pullback of pred along sigma: N -> N with finitely many zeros; total space N
+  sigma=id                     a=[0->0, n>=1->n-1] b=[n>=0->n+0] commutes=True legs finite-to-one=True (sigma fto=True) {'cones': 535, 'unique': 535, 'none': 0, 'many': 0, 'formula_ok': 535, 'formula_bad': 0}
+  sigma=s                      a=[n>=0->n+0] b=[n>=0->n+2] commutes=True legs finite-to-one=True (sigma fto=True) {'cones': 141, 'unique': 141, 'none': 0, 'many': 0, 'formula_ok': 141, 'formula_bad': 0}
+  sigma=pred                   a=[0->0, 1->0, 2->1, n>=3->n-2] b=[0->0, 1->1, n>=2->n-2] commutes=True legs finite-to-one=True (sigma fto=True) {'cones': 1337, 'unique': 435, 'none': 902, 'many': 0, 'formula_ok': 1337, 'formula_bad': 0}
+  sigma=const 1                a=[n>=0->n+0] b=[n>=0->2] commutes=True legs finite-to-one=False (sigma fto=False) {'cones': 585, 'unique': 585, 'none': 0, 'many': 0, 'formula_ok': 585, 'formula_bad': 0}
+  sigma=0->1,1->0,s^2->s(x)    a=[0->0, 1->1, n>=2->n-1] b=[0->2, n>=1->n-1] commutes=True legs finite-to-one=True (sigma fto=True) {'cones': 840, 'unique': 485, 'none': 355, 'many': 0, 'formula_ok': 840, 'formula_bad': 0}
+  sigma=s o pred               a=[n>=0->n+0] b=[0->2, n>=1->n+1] commutes=True legs finite-to-one=True (sigma fto=True) {'cones': 280, 'unique': 280, 'none': 0, 'many': 0, 'formula_ok': 280, 'formula_bad': 0}
+  sigma=0->0,1->3,2->0,n->n-2  a=[0->0, 1->0, 2->1, 3->2, n>=4->n-2] b=[0->0, 1->1, 2->4, n>=3->n-3] commutes=True legs finite-to-one=True (sigma fto=True) {'cones': 1141, 'unique': 385, 'none': 756, 'many': 0, 'formula_ok': 1141, 'formula_bad': 0}
+  (cones from U,B,N,UparN with N-maps depth<=2, values<=4, shifts<=3; formula mediators unbounded)
+== (6) J3.4: the finite-to-one subcategory C_fto
+  closure under composition: 14779 random composable fto pairs (objects ['U', 'B', 'E', 'N', 'U par N', 'N par B', 'N par N', 'B par E']; N-maps depth<=1), failures 0
+  identities, projections and delta = <id, id> are fto: True
+  fto arrows N -> B (depth<=3): 0 of 16
+  fto arrows N -> N (depth<=2): 80, all with finitely many zeros: True
+  p along fto sigma (Delta in B, E, BparN, NparB): legs not fto: 0; fto cones 1346, bad mediators/sections 0
+  pred along fto sigma: legs not fto in (5): 0
+== (7) J1.8(e): pullback of f: A -> Bo along g: C -> Bo in C_c^fin; criterion by components of the attachment graph
+  220 random cospans over ['U', 'B', 'E', 'U par B', 'B par B', 'B par E']: 186 with all L_K nonempty (universal, Phi = FinSet pullback), 34 with an empty L_K (no cones); failures 0
+  (test stages U, B, UparU, UparB, BparB, N with N-maps depth<=1)
+== (8) the coordinator's reading: M_c^fin inside M_c and C_c
+  P4 with (pi1, pi2) as a product of B, B in M_c: 596 cones from U, B, E, P4, N (depth<=3), failures 0
+  the same in C_c: 116 cones from BparB, UparU, UparB; cones without a unique mediator: 56
+  e.g. the cone (pi_1, pi_2) from B par B has 0 mediators into P4
+  U is terminal in M_c (one arrow from U, B, E, P4, N): True; |Hom(U par U, U)| = 2 in C_c
+  142 sampled nonempty single-leaf pullbacks in M_c^fin, tested against U, B, UparU, UparB, N, UparN: single leaf and universal in C_c, failures 0

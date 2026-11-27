@@ -1,0 +1,23 @@
+== B: 126 candidate tests, 20 in basis-perp ==
+  tests with a blank or pad-only star: 14, e.g. [+l(l)] + []; [+l(h(l))] + []; [+l(r)] + []
+  members among ['a^', 'b^', 'v:B', 'l', 'h(l)', 'r', 'h(w)'] -> ['a^', 'b^']
+    v:B        rejected by [+l(l)] + []
+    l          rejected by [+l(a^)] + [+l(b^)]
+    h(l)       rejected by [+l(a^)] + [+l(b^)]
+    r          rejected by [+l(a^)] + [+l(b^)]
+    h(w)       rejected by [+l(a^)] + [+l(b^)]
+== E: 78 candidate tests, 5 in basis-perp ==
+  tests with a blank or pad-only star: 2, e.g. [+l(l)] + []; [+l(l)] + [pad(l)]
+  members among ['x^', 'y^', 'z^', 'v:E', 'l'] -> ['x^', 'y^', 'z^']
+    v:E        rejected by [+l(l)] + []
+    l          rejected by [+l(x^)] + [+l(y^)] + [+l(z^)]
+== N (basis s^n 0, n <= 4): 768 candidate tests, 14 in basis-perp ==
+  tests with a blank or pad-only star: 6, e.g. [+l(l)] + []; [+l(s(l))] + []; [+l(l)] + [+l(s(l))] + []
+  members among ['0', 's(0)', 's(s(s(0)))', 'v:N', 's(v:N)', 's(s(v:N))', 'l', 's(l)', 's(s(l))', 'h(0)'] -> ['0', 's(0)', 's(s(s(0)))', 's(s(v:N))']
+    v:N        rejected by [+l(l)] + []
+    s(v:N)     rejected by [+l(s(l))] + []
+    l          rejected by [+l(0)] + [+l(s(y:N))]
+    s(l)       rejected by [+l(0)] + [+l(s(0))] + [+l(s(s(y:N)))]
+    s(s(l))    rejected by [+l(0)] + [+l(s(0))] + [+l(s(s(0)))] + [+l(s(s(s(y:N))))]
+    h(0)       rejected by [+l(0)] + [+l(s(y:N))]
+== typed universe: is [+l(l)] + [] a typed test? False; generic point against it (typed): False ==

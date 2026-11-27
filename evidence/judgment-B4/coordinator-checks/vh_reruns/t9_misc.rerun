@@ -1,0 +1,15 @@
+== pred^n ==
+  pred^2: 3 alternatives; last cut 3 correct of 4 saturated; frozen 0
+  pred^3: 4 alternatives; last cut 4 correct of 6 saturated; frozen 0
+  pred^4: 5 alternatives; last cut 5 correct of 8 saturated; frozen 0
+  pred^5: 6 alternatives; last cut 6 correct of 10 saturated; frozen 0
+  pred^6: 7 alternatives; last cut 7 correct of 12 saturated; frozen 0
+== a cut with a cyclic dependency graph: split delta_B against id par id ==
+  2 saturated (correct or not), 2 correct, frozen 0: [+p0(a^), -q0(a^), -q1(a^)] + [+p0(b^), -q0(b^), -q1(b^)]
+== is-even through an internal site k ==
+  P_sh against the generic test: (False, {'why': 'H3c'})
+  without the universe check, VB=6: 8 correct saturated diagrams, 4 shadows, overflow True (split shape ok: False)
+  without the universe check, VB=8: 12 correct saturated diagrams, 6 shadows, overflow True (split shape ok: False)
+  without the universe check, VB=10: 16 correct saturated diagrams, 8 shadows, overflow True (split shape ok: False)
+== maps N -> N: separated by closed-point probes iff the functions differ ==
+  171 pairs of maps (patterns of depth <= 2, functions compared on 0..11; probes n < 6, m < 8): 0 same-function pairs separated; 0 different-function pairs not separated both ways

@@ -1,0 +1,29 @@
+== (J-H3c) id_U versus const u, U = {u} correctly sorted ==
+  6082 typed tests (H's family of all <= 2-star tests, plus 3000 random 3-star ones): id_U passes 34; 0 separate
+  examples: generic [-i(v)]+[+o(w)]: True True
+
+== shared versus unshared fresh name at B outputs (not determinate arrows) ==
+  probe [-i(a^)] + [+a(a^)] + [+b(b^)]: shared False, unshared True
+  cycle test [+a(a^), +b(b^)] + [-i(a^)] + []: shared (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}), unshared (False, {'n_diagrams': 4, 'n_classes': 4, 'overflow': True})
+
+== (P1) solvable cycles: the class count grows with the vertex bound ==
+  AND table vs par-point test, VB=6: 14 correct saturated diagrams, overflow True; P_sh False
+  AND table vs par-point test, VB=8: 14 correct saturated diagrams, overflow True; P_sh False
+  AND table vs par-point test, VB=10: 38 correct saturated diagrams, overflow True; P_sh False
+  id_B vs double link [-i(v), +o(a)], VB=6: 3 correct saturated diagrams (cyclic covers), overflow True
+  id_B vs double link [-i(v), +o(a)], VB=8: 4 correct saturated diagrams (cyclic covers), overflow True
+  id_B vs double link [-i(v), +o(a)], VB=10: 5 correct saturated diagrams (cyclic covers), overflow True
+
+== (P4) totality ==
+  point x: p (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}), p without z (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+  point y: p (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}), p without z (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+  point z: p (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}), p without z (False, {'n_diagrams': 0, 'n_classes': 0, 'overflow': False})
+
+== (J-H5) uneven split, shape check off and on ==
+  uneven : 2 correct saturated diagrams, 2 shadows (shape check off); shape ok False; P_sh False
+  even   : 2 correct saturated diagrams, 1 shadows (shape check off); shape ok True; P_sh True
+
+== (J-H6) membership on par-domains B par E -> E par B ==
+  separable arrow        par-point tests 108/108 pass; separate points 0/108 pass; failing par-point producers: []
+  both outputs on p1     par-point tests 108/108 pass; separate points 0/108 pass; failing par-point producers: []
+  non-exhaustive at p1   par-point tests 81/108 pass; separate points 27/108 pass; failing par-point producers: ['[-p0(a^), -p1(z^)]', '[-p0(b^), -p1(z^)]', '[-p0(uB:B), -p1(z^)]']

@@ -1,0 +1,34 @@
+== section 1.4 table: pred against tests (my executor) ==
+test                         expect   P_sh   glob   bstatic  bexists  gdisc 
+generic [-p(v)]+[+o(w)]      True     True   False  True     True     True  
+E1 [-p(0)]+[+o(w)]           True     True   False  True     True     True  
+E2 [-p(0)]+[+o(s w)]         False    False  False  False    False    True  
+[-p(s0)]+[+o(0)]             True     True   False  True     True     True  
+[-p(s0)]+[+o(s w)]           False    False  True   False    False    False 
+[-p(v)]+[+o(s w)]            True     True   False  False    True     False 
+split consumer               True     True   False  False    False    True  
+empty test                   True     True   False  False    True     False 
+  E1 [-p(0)]+[+o(w)] under ES2022 duality, up to alternatives: False {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+  E2 [-p(0)]+[+o(s w)] under ES2022 duality, up to alternatives: False {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+
+== the indirect test at pred par id (pred at p1,o1; id at p2,o2) ==
+  output w     pred par id  P_sh=True {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} glob=True bstatic=False bexists=True r00=False
+  output w     etaN par id  P_sh=True {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} glob=True bstatic=False bexists=True r00=False
+  output w     id par id    P_sh=True {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} glob=True bstatic=True bexists=True r00=True
+  output s(w)  pred par id  P_sh=False {'n_diagrams': 0, 'n_classes': 0, 'overflow': False} glob=True bstatic=False bexists=False r00=False
+  output s(w)  etaN par id  P_sh=False {'n_diagrams': 0, 'n_classes': 0, 'overflow': False} glob=True bstatic=False bexists=False r00=False
+  output s(w)  id par id    P_sh=False {'n_diagrams': 0, 'n_classes': 0, 'overflow': False} glob=False bstatic=False bexists=False r00=False
+
+== J's p example (P2) ==
+  ground x  duality D : 3 correct saturated diagrams, actualisations ['[+i(y^)]', '[+i(z^)]', '[]']
+  ground x  duality Dc: 1 correct saturated diagrams, actualisations ['[]']
+            P_sh: (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+  generic   duality D : 3 correct saturated diagrams, actualisations ['[]', '[]', '[]']
+  generic   duality Dc: 3 correct saturated diagrams, actualisations ['[]', '[]', '[]']
+            P_sh: (True, {'n_diagrams': 3, 'n_classes': 1, 'overflow': False})
+
+== named cases (section 1.10) ==
+  points x, y against [+q0(x)]: True False
+  points x, y against [+q0(y)]: False True
+  sigma1, sigma2 against [-p0(a)]+[+q0(x)]: True False
+  sigma1, sigma2 against [-p0(a)]+[+q0(y)]: False True

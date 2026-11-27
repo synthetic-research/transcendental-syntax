@@ -1,0 +1,10 @@
+== (a) R00 placements: P_sh versus R00 pole ==
+  3000 random R00 member/test pairs (sites a, b, c; payloads over l, r, ., h, variables): R00 passes 317; 0 disagreements
+== (b) ~E-equivalent typed members against tests with alternatives ==
+  7500 (member variant, test) checks, tests with consumer splits at o, o2: 0 separations
+== (c1) a plain ray carrying a case-sorted variable ==
+  ~E-equivalent: True; generic test: with pad (False, {'why': 'untyped'}), without True; with pads exempt from sorting: True
+== (c2) two rays of each alternative at one R00 site, two ray orders ==
+  ~E-equivalent members: True
+  aligned order   : (True, {'n_diagrams': 2, 'n_classes': 1, 'overflow': False})
+  misaligned order: (False, {'n_diagrams': 2, 'n_classes': 2, 'overflow': False})

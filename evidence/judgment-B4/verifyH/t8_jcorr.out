@@ -1,0 +1,17 @@
+== (a) junk ==
+  test [-i(u:B)] + [+o(b^)], untyped universe: const a (split) (False, {'n_diagrams': 0, 'n_classes': 0, 'overflow': False}); const a + junk (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+  typed universe: const a + junk is typed: False (so it fails every test: False)
+== (b) J's illustrative pole on the indirect test ==
+  indirect test [-p1(v:N), +o2(v:N)] + [-p2(0)] + [+o1(s(w:N))]:
+    pred par id  J pole: 1 correct saturated diagrams, 1 classes -> True;  P_sh False
+    etaN par id  J pole: 1 correct saturated diagrams, 1 classes -> True;  P_sh False
+    id par id    J pole: 0 correct saturated diagrams, 0 classes -> False;  P_sh False
+  indirect test [-p1(v:N), +o2(v:N)] + [-p2(0)] + [+o1(w:N)]:
+    pred par id  J pole: 1 correct saturated diagrams, 1 classes -> True;  P_sh True
+    etaN par id  J pole: 1 correct saturated diagrams, 1 classes -> True;  P_sh True
+    id par id    J pole: 1 correct saturated diagrams, 1 classes -> True;  P_sh True
+  J pole, [-i(u:E)] + [+o(w:E)]: id_E (1, 1, False), split_E (3, 1, False)
+  J pole, [-i(x^)] + [+o(x^)]: id_E (1, 1, False), split_E (1, 1, False)
+  J pole, [-i(x^)] + [+o(y^)]: id_E (0, 0, False), split_E (2, 2, False)
+  J pole, [-i(y^)] + [+o(x^)]: id_E (0, 0, False), split_E (2, 2, False)
+  J pole, [-i(y^)] + [+o(y^)]: id_E (1, 1, False), split_E (1, 1, False)
