@@ -33,7 +33,10 @@ exactly when `t ∈ M(i, i′)` (`typedArrow_isAdmissibleArrow_iff`), and its cl
   (`ErasedEquivalent.of_plainSite`) and agent L1's Fact 0 (`fact0`, `shapedOfAdmissible`): the
   one star's payloads are variants by one permutation, which fixes `x` (the input payload) and so
   `t`.
-- *Identities* (`typedClass_X`): `h_x` is `1_{Yᵢ}`, the class of the identity at the roots.
+- *Identities* (`typedClass_X`, `typedClass_X_isCMor`): `h_x` is `1_{Yᵢ}`, the class of the
+  identity at the roots, so a comonoid morphism.
+- *The shape of every arrow* (`literal_arrow_one_star`, from Lemma S): an admissible arrow of
+  `Yᵢ^⊥, Yᵢ′` has exactly one star, holding both leaves.
 
 **Not here** (the report's remainder): that `h_t` is a comonoid morphism (`(M1)`, `(M2)`), that
 every comonoid morphism `Yᵢ → Yᵢ′` is some `h_t`, and that `F` preserves composition. Each needs
@@ -572,6 +575,29 @@ theorem typedClass_inj {t t' : Term signature} (h : InM i i' t) (h' : InM i i' t
     have : (Term.var (ν.forward 0) : Term signature) = Term.var 0 := e₀.symm
     injection this
   rw [e₂, rename_of_isUnary hν0 h.isUnary]
+
+/-- **Lemma S at the literals**: an admissible arrow of `Yᵢ^⊥, Yᵢ′` has exactly one star, and it
+holds both leaves. With Lemma S's other parts, it is `[+s₀(p), −s₁(q)]` up to plain rays. -/
+theorem literal_arrow_one_star {Φ : RawConstellation signature}
+    (h : IsAdmissibleArrow (rootPlacement [(Formula.negAtom i).dual, .negAtom i'] 0) Φ) :
+    ∃ k₀, (Φ k₀).isSome ∧ (∀ k, (Φ k).isSome → k = k₀) ∧
+      HoldsSite Φ (placedSign (rootPlacement [(Formula.negAtom i).dual, .negAtom i'] 0)) k₀
+        (.address (0, [])) ∧
+      HoldsSite Φ (placedSign (rootPlacement [(Formula.negAtom i).dual, .negAtom i'] 0)) k₀
+        (.address (1, [])) := by
+  obtain ⟨h1, h2, -, -, -⟩ := lemmaS (N := .negAtom i) (a := (0, []))
+    (Θ := [(.negAtom i', (1, []))]) (.negAtom i)
+    (fun c hc => by rw [List.mem_singleton.mp hc]; exact .negAtom i') h
+  obtain ⟨k₀, hk₀, hu₀⟩ := h2 (.address (0, [])) ⟨_, List.mem_cons_self, rfl⟩
+  obtain ⟨k₁, hk₁, -⟩ := h2 (.address (1, [])) ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, rfl⟩
+  have hall : ∀ k, (Φ k).isSome → k = k₀ := fun k hk => by
+    obtain ⟨x, hx, hkx, -⟩ := h1 k hk
+    have hx' : x = .address (0, []) := hx
+    subst hx'
+    exact hu₀ k hkx
+  refine ⟨k₀, holdsSite_isSome hk₀, hall, hk₀, ?_⟩
+  rw [← hall k₁ (holdsSite_isSome hk₁)]
+  exact hk₁
 
 end Roots
 

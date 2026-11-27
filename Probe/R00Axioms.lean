@@ -89,3 +89,4 @@ open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 #print axioms typedClass_X
 #print axioms typedClass_X_isCMor
 #print axioms typedClass_inj
+#print axioms literal_arrow_one_star
