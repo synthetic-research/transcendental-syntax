@@ -8,12 +8,14 @@ import Experiments.LocalisedStellar.GNetStarPolycategory
 obstructions, branch `research/c3-r00-obstructions`. Agent N's Theorem N2 (#58
 issuecomment-7223562759; N's final report, §§1.1–1.4).
 
-This file states N2 in Lean, in N's two forms, and proves step 1 of N's proof
+This file states N2 in Lean, in N's two forms (the general one in two versions), and proves step 1
+of N's proof
 (`finiteClasses_of_duplicatesSeparately`: separate duplication forces finitely many classes in
 `U_a`). Both forms are proved from `n2_core` (`Probe.UniformDuplicatorProof`), whose key lemma, CL,
-is `Probe.ClassLinearity` (`classLinearity_atMostOnePartner`): the general form as
-`theoremN2General` (`Probe.UniformDuplicatorProof`), the special form as `theoremN2`
-(`Probe.UniformDuplicatorSpecial`, with N's step 0 and the bound on `d` below).
+is `Probe.ClassLinearity` (`classLinearity_atMostOnePartner`): the general forms as
+`theoremN2GeneralOneUnion` and `theoremN2General` (`Probe.UniformDuplicatorProof`), the special
+form as `theoremN2` (`Probe.UniformDuplicatorSpecial`, with N's step 0 and the bound on `d`
+below).
 
 **The setting** (N's §1.1).
 - `a` and `b`: admissible members of `⊢ A` at `w` (main's `IsAdmissibleArrow [(A, w)]`).
@@ -27,8 +29,9 @@ is `Probe.ClassLinearity` (`classLinearity_atMostOnePartner`): the general form 
 
 **Theorem N2** (`TheoremN2`): if `d` has at most one site ray at each site (`AtMostOneSiteRay`),
 any two admissible members that `d` duplicates separately are `~E`. **The general form**
-(`TheoremN2General`): the same with, in place of the hypothesis on `d`, at most one partner in
-`U_a` and in `U_b`, for the selection `selectStable` of the execution.
+(`TheoremN2GeneralOneUnion`, as N states it): the same with, in place of the hypothesis on `d`, at
+most one partner in `U_a`, for the selection `selectStable` of the execution, and bounded support
+of `d`. `TheoremN2General` asks at most one partner in `U_b` as well.
 
 **Two precisions** [hand: L3].
 - *One union is enough.* N writes "more generally I need only that `U_a := a ⊎ K ⊎ d` has
@@ -36,9 +39,11 @@ any two admissible members that `d` duplicates separately are `~E`. **The genera
   step 4, which compares the components of `U_a` and `U_b`, applies CL to both. The proof shows that
   N is right: `n2_core` asks it of `U_a` only. CL is applied in `U_a`, and in `U_b` the twin image of
   a rigid component is closed under links by the partners of the members and of the wiring
-  (`rigid_transfer`). So `TheoremN2General` keeps a hypothesis that its proof does not use, and
-  `n2_core` is the sharper statement. For the special form, N's step 0 gives at most one partner
-  for every admissible member at once (`atMostOnePartner_of_atMostOneSiteRay`).
+  (`rigid_transfer`). So `TheoremN2General` keeps a hypothesis that its proof does not use. The
+  general form as N states it, with one union, is `TheoremN2GeneralOneUnion`, proved as
+  `theoremN2GeneralOneUnion`, and `TheoremN2General` follows from it. For the special form, N's
+  step 0 gives at most one partner for every admissible member at once
+  (`atMostOnePartner_of_atMostOneSiteRay`).
 - *Bounded support.* CL asks for bounded support, and `d` is "any constellation": nothing bounds
   its stars. In the special form the duplication hypothesis bounds them
   (`supportBelow_of_finiteClasses`): a star of `d` that no wire of `K` reaches has no partner (no
@@ -85,7 +90,7 @@ def TheoremN2 : Prop :=
 
 /-- **Theorem N2, the general form**: at most one partner in `U_a` and in `U_b` in place of the
 hypothesis on `d`, and bounded support of `d`, which CL needs. The proof (`theoremN2General`) uses
-the hypothesis on `U_a` only. -/
+the hypothesis on `U_a` only (`TheoremN2GeneralOneUnion`). -/
 def TheoremN2General : Prop :=
   ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
     (A : Formula) (w w' v₁ v₂ : SequentVertex) (Δ : Placement) (d : RawConstellation signature)
@@ -98,6 +103,22 @@ def TheoremN2General : Prop :=
       IsAdmissibleArrow [(A, w)] a → IsAdmissibleArrow [(A, w)] b →
       (compose a (wiring A w w') d).AtMostOnePartner selectStable →
       (compose b (wiring A w w') d).AtMostOnePartner selectStable →
+      DuplicatesSeparately hMGU A w w' ρ₁ ρ₂ d a → DuplicatesSeparately hMGU A w w' ρ₁ ρ₂ d b →
+        ErasedEquivalent a b
+
+/-- **Theorem N2, the general form as N states it**: at most one partner in `U_a` only, with
+bounded support of `d`. It implies `TheoremN2General`, which also asks it of `U_b`. -/
+def TheoremN2GeneralOneUnion : Prop :=
+  ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+    (A : Formula) (w w' v₁ v₂ : SequentVertex) (Δ : Placement) (d : RawConstellation signature)
+    (ρ₁ ρ₂ : SiteRelocation),
+    PlacedApart ((A, w) :: (A, w') :: Δ) → Located (placedSites ((A.dual, w') :: Δ)) d →
+    (∃ M, d.SupportBelow M) →
+    MovesPlacement ρ₁ [(A, w)] [(A, v₁)] → MovesPlacement ρ₂ [(A, w)] [(A, v₂)] →
+    MLL.Apart (Below v₁) (Below v₂) →
+    ∀ a b : RawConstellation signature,
+      IsAdmissibleArrow [(A, w)] a → IsAdmissibleArrow [(A, w)] b →
+      (compose a (wiring A w w') d).AtMostOnePartner selectStable →
       DuplicatesSeparately hMGU A w w' ρ₁ ρ₂ d a → DuplicatesSeparately hMGU A w w' ρ₁ ρ₂ d b →
         ErasedEquivalent a b
 

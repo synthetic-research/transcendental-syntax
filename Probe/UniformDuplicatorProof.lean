@@ -30,8 +30,9 @@ separately by `d`, with at most one partner and bounded support in `U_a = a ⊎ 
   and every star is common;
 - **twins everywhere** give `a ~E b` (`erasedEquivalent_of_allCommon`).
 
-The general form (`theoremN2General`) follows with `supportBelow_compose`; the special form is
-`Probe.UniformDuplicatorSpecial`.
+The general form follows with `supportBelow_compose`: as N states it, with at most one partner in
+`U_a` only (`theoremN2GeneralOneUnion`), and with it in `U_b` too (`theoremN2General`). The special
+form is `Probe.UniformDuplicatorSpecial`.
 -/
 
 namespace TranscendentalSyntax.MLL.R00Obstructions
@@ -641,13 +642,19 @@ theorem supportBelow_compose {A : Formula} {w w' : SequentVertex} {a d : RawCons
   exact ⟨_, supportBelow_disjointUnion (supportBelow_disjointUnion hMa (supportBelow_wiring A w w'))
     hd⟩
 
-/-- **Theorem N2, the general form**, proved: at most one partner in `U_a` and bounded support of
-`d` are enough; the hypothesis on `U_b` is not used. -/
-theorem theoremN2General : TheoremN2General := by
-  intro hMGU A w w' v₁ v₂ Δ d ρ₁ ρ₂ hap hd hdS hρ₁ hρ₂ hv a b ha hb honea _ hda hdb
+/-- **Theorem N2, the general form as N states it**, proved: at most one partner in `U_a` and
+bounded support of `d` are enough. -/
+theorem theoremN2GeneralOneUnion : TheoremN2GeneralOneUnion := by
+  intro hMGU A w w' v₁ v₂ Δ d ρ₁ ρ₂ hap hd hdS hρ₁ hρ₂ hv a b ha hb honea hda hdb
   obtain ⟨M, hM⟩ := hdS
   obtain ⟨N, hN⟩ := supportBelow_compose (w' := w') ha hM
   exact n2_core hMGU hap hd hρ₁ hρ₂ hv ha hb hN honea hda hdb
+
+/-- **Theorem N2, the general form**, proved: the hypothesis on `U_b` is not used. -/
+theorem theoremN2General : TheoremN2General := by
+  intro hMGU A w w' v₁ v₂ Δ d ρ₁ ρ₂ hap hd hdS hρ₁ hρ₂ hv a b ha hb honea _ hda hdb
+  exact theoremN2GeneralOneUnion hMGU A w w' v₁ v₂ Δ d ρ₁ ρ₂ hap hd hdS hρ₁ hρ₂ hv a b ha hb honea
+    hda hdb
 
 end General
 
