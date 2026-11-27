@@ -9,7 +9,7 @@
 
   Labels in this report say where each result was proved; D.3 gives the names on `main`.
 - Every other result is a hand proof, a computation or a reading. Each carries its own status, exactly as recorded (§0.2). No status is upgraded here.
-- The computational evidence is on `research/c3-foundational-evidence` (head 90acfeb), with a manifest (Appendix C).
+- The computational evidence is on `research/c3-foundational-evidence`, with a manifest (Appendix C). The branch was first pushed at 90acfeb. At 3b58c28 one superseded row of the manifest was corrected; the scripts and outputs are unchanged.
 - Library facts cited as [Lean main] are on `main` at 02af312 (Appendix D).
 - Some arguments in Appendix A are written out here for the first time, from facts the records establish. They are labelled **[hand: this report; checked by the coordinator]**: the coordinator checked each of them before publication.
 
@@ -25,7 +25,7 @@
 8. What is derived and what is presupposed
 9. Limitations and open questions
 
-Appendix A. Complete hand proofs. Appendix B. Source provenance. Appendix C. Computational evidence. Appendix D. Lean declarations. Appendix E. Correction history.
+Appendix A. Hand proofs and proof records. Appendix B. Source provenance. Appendix C. Computational evidence. Appendix D. Lean declarations. Appendix E. Correction history.
 
 ---
 
@@ -48,11 +48,11 @@ Appendix A. Complete hand proofs. Appendix B. Source provenance. Appendix C. Com
 | Is self-duality possible? | Among the four regimes investigated (R00, R10, R01, R11, with the controls R01° and R11°), only R11 and R11° have self-dual behaviours, and only at one site: the families of wires whose payloads are maximal pairwise unifiable. R00, R10 and R01 have none (R01 apart from a degenerate pair). No other regime was examined | §2.5 | [hand] |
 | What selects binary dual cells? | In the instantiation regime PI⚓: uniform, negation-preserving instantiation of all atoms at once, under the strict anchored pole. A variable object passes every instantiation exactly when it is the net of a cut-free MLL proof (Theorem P) | §4.2 | [hand: verified by V] + classical |
 | What does one instantiation select? | Exactly the designs whose stars carry one variable and have exactly one leaf that the instantiation makes a tensor (Proposition F) | §5.1 | [hand: checked] |
-| What does a family of instantiations select? | The cells whose literal supports form exact covers. In matrix form, the admissible cell signatures are 𝒜_V = {s ∈ ℕ^{2k} : M_V s = 1}. MLL is the case where 𝒜_V consists exactly of the binary dual pairs | §5.2 | [hand: checked] |
+| What does a family of instantiations select? | The cells whose literal supports form exact covers. In matrix form, the admissible cell signatures are 𝒜_V = {s ∈ ℕ^{2k} : M_V s = 1}. With untyped atomic tests, MLL is the case where 𝒜_V consists exactly of the binary dual pairs; typed tests restrict `Des` further | §5.2 | [hand: checked] |
 | Do other families give logics? | **Yes.** For every nonempty family V, the passing objects form a `∗`-polycategory of generalised nets whose cells are the exact covers of V | §5.4 | closure [hand: agent S's check of the coordinator's sketch]; the laws [hand: this report; checked by the coordinator] |
 | Does the regime's own execution compose proofs? | Yes: it is MLL cut elimination | §6.1 | [hand: checked] + classical |
 | Does the closure of the interpretation matter? | No: the closed interpretation I_cl passes exactly the same objects | §6.2 | [hand] |
-| Can observation replace the linear interaction discipline H3? | In R11, the formula interpretation recovers H3, relative to a substrate that already forbids internal links. In R01, only on polarised designs; whether a design with internal links can pass is Open. In I_cl it is Open | §7 | [hand]; Open |
+| Can observation replace the linear interaction discipline H3? | Reported by agent S: in R11 the formula interpretation recovers H3, relative to a substrate that already forbids internal links; in R01 the pass sets are unchanged on polarised designs. For both, the proof record is incomplete: Lemmas D1 and D2 are recorded in outline, and for R01 neutrality at negative leaves is not treated (A.13). The R01 counterexamples (dead test stars, a design with internal links) are established. Whether a design with internal links can pass is Open, and so is I_cl | §7 | reported [hand: agent S], proof record incomplete; counterexamples [hand: checked; computed]; Open |
 
 **What changed in the research.** The earlier phases showed that an independently specified logic, MLL, has a stellar representation. This phase identified which logical properties come from which conditions of interaction and observation (§8):
 - **identity** of objects comes from observation (M2.9), relative to a sector and a test space;
@@ -131,7 +131,7 @@ The rules were fixed before the start (plan §5).
 | L1 | Within the regimes examined, every difference is one of provability only, in two settings | **Not triggered.** Arrows differ on sequents provable in both regimes, in the abstract partition setting and in the stellar model (§3.1) |
 | L2 | A sub-sector is a behaviour cut out by tests, closed under cut, with a calculus that differs from G's on arrows | **Established** [hand: argument checked], for Lin, NoCopy and NoLone. Its consequence, the Lean probe, is done (§3.2) |
 | P_inst | A stellar realisation of position-by-position instantiation that keeps one-class trees, with inhabited grades exactly {(0, 0)}, necessity and realisability both proved | **Established relative to H-PI⚓,** after an independent adversarial verification (§4). "Keeps one-class trees" is read on unfoldings, by review 21's ruling 1 |
-| P_basis | A stellar realisation of an exact-basis observation that keeps one-class trees, with grades exactly {q = 0, δ even} | **Refuted relative to PB-H3** (§2.6). **Open** beyond it, and **Deferred** |
+| P_basis | A stellar realisation of an exact-basis observation that keeps one-class trees, with grades exactly {q = 0, δ even} | **Refuted relative to PB-H3** (§2.6): the historical scoped outcome, from agent D's reported proof, whose case (β) is not reconstructed (A.3). **Open** beyond it, and **Deferred** |
 
 **The combination rule.** With exactly one of P_inst and P_basis Established, the plan says to follow its consequence and record the other's status. D2 therefore investigated instantiation as a mechanism that selects binary dual cells (§4–§7).
 
@@ -299,7 +299,7 @@ Two impossibility results bound the polymorphic switch rules within R00's linear
 - Every member at degree 0 holds a leaf, by `member_count`. So grade `(0, 0)` is uninhabited, which refutes P_inst in this class.
 - The residual case, a member holding no leaf, is `∅`. It fails the adapted test of an instantiation that turns some literal into a par, since that test has at least two stars and no links (`adaptedTest_mem_tests` [Lean main]) [hand: checked]. So no grade is inhabited, relative to test families that contain the adapted tests of `Γ[v]`.
 
-**C2, for P_basis** [hand: agent D; the coordinator checked the statement and the role of the class, not case (β)]. *The class* PB-H3: H3 kept, members unchanged, any family of one-site bases under which the binary identity survives, and unions required to be one-class trees. If the binary identity survives, so does the lone-leaf star `Λ = [+a(X), −b(X), +c(Y)]`, of grade `(1, 1)`. So P_basis's prediction, that non-zero charge dies, fails throughout the class.
+**C2, for P_basis** [hand: agent D; the coordinator checked the statement and the role of the class, not case (β); a reported refutation, with an incomplete proof record at case (β)]. *The class* PB-H3: H3 kept, members unchanged, any family of one-site bases under which the binary identity survives, and unions required to be one-class trees. If the binary identity survives, so does the lone-leaf star `Λ = [+a(X), −b(X), +c(Y)]`, of grade `(1, 1)`. So P_basis's prediction, that non-zero charge dies, fails throughout the class.
 
 **Neither depends on the pole or on intrinsic signs** [hand: agent]. C1 rests exactly on H3 and unchanged members; C2 rests essentially on one-site bases, and also uses H3 and unchanged members. So both hold in all four regimes: no change of polarity or pole can reopen P_inst or P_basis within these classes.
 
@@ -470,7 +470,7 @@ erasedEquivalent_iff_orthogonal : PlacedApart Θ → Θ ≠ [] → SignTested Θ
 4. **(⇒)** is `orthogonal_erasedEquivalent_iff` [Lean main].
 
 **Scope and qualifications.**
-- **The quantification is over the whole universe**, not over generated tests. Case 2 needs acceptance by failure. A failure-free variant of case 2 exists by hand only: the same colour tree without the blank, with its verdicts swapped [hand: agent S; checked by agent M]. It still rejects by the failure of a tree, so it does not make M2.9 independent of failure.
+- **The quantification is over the whole universe**, not over generated tests. The class-partition separator (step 3 of the route; case 2 in A.4) uses acceptance by failure, and the star-partition test (step 2) does not. A failure-free variant of case 2 exists by hand only: the same colour tree without the blank, with its verdicts swapped [hand: agent S; checked by agent M]. It still rejects by the failure of a tree, so it does not make M2.9 independent of failure, and it is not a theorem of independence from the saturation notion.
 - **M2.9 depends on static saturation.** The sign-tested sector itself changes with the notion of saturation (§2.7).
 - **A by-product:** `pairPart_presentationEquivalent` [Lean research] makes the forgetful map of §3.4 well defined in Lean.
 - **Before Lean,** review 20 required a full hand reconstruction. The written case (b) of agent A's first proof covered only one configuration (2,316 of 13,392 linear fibre-mate pairs in an 8-leaf family met it in neither direction [computed]); agent M's free-star lemma [hand: checked] and agent S's double-link test [hand: agent S, checked independently by agent M; its core step checked by the coordinator] each close the gap (A.4). Lean follows the second.
@@ -521,7 +521,7 @@ P_inst's switch rule asked for a stellar realisation of position-by-position ins
 
 **Theorem P** (agent S; issuecomment-7202004798, issuecomment-7209521599). For `Γ ≠ []` and a variable object `Φ`, `Φ` passes every all-compound instantiation exactly when `Φ` is, up to padding and renaming, the net `V_π` of a cut-free MLL proof `π` of `⊢ Γ` (one binary star `[λ(x_a), λ′(x_a)]` per axiom `a`, with the member signs).
 
-**Corollary.** The inhabited grades are exactly `{(0, 0)}`. Instantiation selects exactly the binary dual cells of correct MLL nets. MIX nets fail too.
+**Corollary.** Across nonempty sequents, the inhabited grades are exactly `{(0, 0)}`; an unprovable sequent has no passing object at all (A.6). Instantiation selects exactly the binary dual cells of correct MLL nets. MIX nets fail too.
 
 **Status.** Established [hand + classical: Danos–Regnier and sequentialisation], in the scope below.
 - The coordinator checked in full the structure of the proof, L1 (links, sides, correctness and saturation), the grade computation, soundness and Lemma S; and balance, L2 and the typing lemmas at the level of their arguments.
@@ -606,7 +606,7 @@ The mechanism map (agent S, issuecomment-7209633895; [hand: checked]). Throughou
 
 **Duality** (review 22). *The local duality of axiom links is derived, given a negation-preserving substitution on formulas. Formula duality is presupposed.*
 - At `{Xᵢ, Xᵢ^⊥}` every `v` makes exactly one of the two a tensor, because the negative occurrence receives `∘ᵢ^⊥`. So P2 never fires on a dual pair.
-- The tests carry no pairing information: they are wires generated per literal. A cell survives exactly when no negation-respecting substitution makes two of its leaves tensors. So cell duality reduces to formula duality.
+- The tests carry no pairing information: they are wires generated per literal. Avoiding the pair-selection obstruction requires that no negation-respecting substitution makes two of a cell's leaves tensors. Survival also requires at least one tensor leaf at every instantiation (the par obstruction), and the other hypotheses of Proposition F (one variable per star, membership of `Des`). The exact statement is §5.2's matrix condition `M_V s = 1`. So cell duality reduces to formula duality.
 - In R11, where rays carry no sign, cell duality still emerges: P2 uses only the polarity of literals in the formula, through `Γ[v]`'s connectives.
 
 ### 4.6 The strict anchor changes nothing for the theorems
@@ -693,7 +693,7 @@ Proposition F's other two conditions (membership of `Des`, one variable per star
 
 Proofs in A.8. [computed] 6 untyped families of up to 4 atoms: 0 mismatches.
 
-**MLL as a case.** Binary dual pairs are exact covers of every family, since each `v` makes exactly one of `Xᵢ` and `Xᵢ^⊥` a tensor. So in matrix form: **`V` suffices exactly when 𝒜_V consists exactly of the binary dual pairs.** For a nonempty `V`, condition (i) is contained in (ii): if atom `i` is constant on `V`, one of its literals has support `V`, and its singleton is a non-dual exact cover [hand: this report; checked by the coordinator].
+**MLL as a case.** Binary dual pairs are exact covers of every family, since each `v` makes exactly one of `Xᵢ` and `Xᵢ^⊥` a tensor. So in matrix form, with untyped atomic tests: **`V` suffices exactly when 𝒜_V consists exactly of the binary dual pairs.** Typed atomic tests restrict `Des` further, which is why two instantiations suffice there. For a nonempty `V`, condition (i) is contained in (ii): if atom `i` is constant on `V`, one of its literals has support `V`, and its singleton is a non-dual exact cover [hand: this report; checked by the coordinator].
 
 **Where the typing lives.** In both versions the objects are untyped: every site ray carries a variable. The typing that the two-instantiation result uses is in the tests, the atomic superegos `Wu` and `Wg`, whose payloads carry the atom's index. Typing at `Γ` already kills every pair across atoms and every positive pair; what remains for instantiation is within one atom.
 
@@ -827,8 +827,8 @@ H3 (a ray has at most one partner) is an interaction discipline imposed on the u
 
 | Regime | Outcome | Status |
 |---|---|---|
-| R11, generated interpretation I | **(A)**, for the formula interpretation | [hand: argument checked; computed] |
-| R01, generated interpretation I | **Not (A).** **(B) on polarised designs.** Whether any design with internal links passes instantiation is **Open** | [hand], parts as below; Open |
+| R11, generated interpretation I | **(A)**, for the formula interpretation, as reported | the test half [hand: argument checked]; the design half rests on D3, so reported, with an incomplete proof record (A.13); [computed] |
+| R01, generated interpretation I | **Not (A)** [hand: checked; computed]. **(B) on polarised designs,** as reported, with an incomplete proof record (D1, D2, neutrality at negative leaves). Whether any design with internal links passes instantiation is **Open** | parts as below; Open |
 | I_cl, R01 and R11 | **Open** | — |
 
 ### 7.2 Three tools [hand: checked]
@@ -851,7 +851,7 @@ H3 (a ray has at most one partner) is an interaction discipline imposed on the u
 **Designs.**
 - **Lemma D1, no absent blocks** [hand: agent S; outline checked only, not every step of its Farkas argument].
 - **Lemma D2, no absent stars** [hand: agent S].
-- **Theorem D3** [hand: agent S; checked given D1–D2]. A polarised design lies in `Des` without H3 exactly when it lies in `Des` with H3. Each leaf lies in a root block for some switching; there its block occurs exactly once, so exactly one star holds it, once.
+- **Theorem D3** [hand: agent S; checked given D1–D2; a reported result with an incomplete proof record: its (⇒) direction needs D1 and D2, whose proofs are recorded in outline, and its (⇐) direction needs neutrality, whose case at negative leaves is not treated (A.13)]. A polarised design lies in `Des` without H3 exactly when it lies in `Des` with H3. Each leaf lies in a root block for some switching; there its block occurs exactly once, so exactly one star holds it, once.
 
 **Internal links enter `Des`** [computed; checked by the coordinator by hand]. On `⊢ X⊗Y, X^⊥, Y^⊥`, take `D_int = {[+x(v)], [−x(w), +y(w), −x̄(w), −ȳ(w)]}`, whose second star carries the test sign at `x`. (The records call it D1.)
 - It lies in the untyped `Des` under both poles.
@@ -859,13 +859,13 @@ H3 (a ray has at most one partner) is an interaction discipline imposed on the u
 - So B4 fails once internal links are allowed.
 
 **Pass.**
-- On polarised designs, `Pass` without H3 equals `Pass` with H3: the MLL nets. L1, Theorem P, Proposition F and composition hold verbatim there. This is outcome (B) on polarised designs [hand].
+- On polarised designs, `Pass` without H3 equals `Pass` with H3: the MLL nets. L1, Theorem P, Proposition F and composition hold verbatim there. This is outcome (B) on polarised designs, as reported: it rests on D3, so its proof record is incomplete.
 - Every design with internal links that the searches found fails some instantiation [computed]. For example `D_int` passes at `⊗⊗` and `⊗⅋` and fails at `⅋⊗` and `⅋⅋`.
 - **Open:** whether any design with internal links passes every instantiation. Heuristically each one simulates a B4-shaped design of fused clusters, and the clusters found are never nets.
 
 ### 7.4 R11: H3 recovered by the formula interpretation
 
-**Result** [hand: agent S; argument checked; computed]. Roles allow only cross-links, so no object can link to itself. That rules out internal links and self-linking garbage. So `gen^⊥ = Wu` and `gen^⊥⊥ = Wg` exactly; the generated tests satisfy Lemma B; and every design is effectively polarised, so D3 gives B4. Hence every test of the interpretation, and every design against its tests, satisfies H3. The R01 garbage guardian and `D_int` both fail under roles [computed].
+**Result** [hand: agent S; argument checked; computed. The test half, gen^⊥ = Wu and gen^⊥⊥ = Wg, is complete. The design half uses D3, so it is a reported result with an incomplete proof record (A.13)]. Roles allow only cross-links, so no object can link to itself. That rules out internal links and self-linking garbage. So `gen^⊥ = Wu` and `gen^⊥⊥ = Wg` exactly; the generated tests satisfy Lemma B; and every design is effectively polarised, so D3 gives B4. Hence every test of the interpretation, and every design against its tests, satisfies H3. The R01 garbage guardian and `D_int` both fail under roles [computed].
 
 **What this does and does not show** (review 26, §3).
 - **It concerns the formula interpretation:** the atomic superegos, Def 8 and `Des`. The instantiation unions permit reuse by design, and are not affected.
@@ -878,7 +878,7 @@ H3 (a ray has at most one partner) is an interaction discipline imposed on the u
 ### 7.5 What the strict anchor counts [derived]
 
 - It counts uses of the anchor-bearing star, so it polices how often a leaf is held: a partner holding a leaf twice would need two copies of the petiole, hence two `⚓`.
-- It does not police an object's interaction with itself. Intrinsic polarity allows internal links and inert garbage, so in R01 H3 is recovered only on polarised designs.
+- It does not police an object's interaction with itself. Intrinsic polarity allows internal links and inert garbage, so in R01 H3 is recovered at best on polarised designs, and that is a reported result (§7.3).
 - On this question R11 behaves better than R01, the regime that review 21 preferred for P_inst.
 
 ---
@@ -928,7 +928,7 @@ These are presupposed. Each has a role that the ablations or the proofs identify
 
 Agent S's list of assumptions (issuecomment-7210000101, §4) has nine items: the polarity of literals in the formula; uniform substitution per atom; instantiation of all atoms at once; the anchor and the strict pole; H3 in the interpretation; side markers that do not unify; variable payloads; interpretation I's superegos (fusion and the pruned premise); the library's stars. The table groups them by role.
 
-**Emergence, read carefully.** The tests carry no pairing information: they are wires generated per literal. A cell survives exactly when no negation-respecting substitution makes two of its leaves tensors. So the derivation *explains* binarity and cell duality relative to the stated assumptions; it does not derive formula duality, which it presupposes. Uniform substitution per atom is source-backed: TS I's cancelling ordeals choose "in the same way for all 'occurrences' of each variable" (§4.1, p. 11) [reading: checked by the coordinator].
+**Emergence, read carefully.** The tests carry no pairing information: they are wires generated per literal. Avoiding the pair-selection obstruction requires that no negation-respecting substitution makes two of a cell's leaves tensors. Survival also requires at least one tensor leaf at every instantiation (the par obstruction), and the other hypotheses of Proposition F (one variable per star, membership of `Des`). The exact statement is §5.2's matrix condition `M_V s = 1`. So the derivation *explains* binarity and cell duality relative to the stated assumptions; it does not derive formula duality, which it presupposes. Uniform substitution per atom is source-backed: TS I's cancelling ordeals choose "in the same way for all 'occurrences' of each variable" (§4.1, p. 11) [reading: checked by the coordinator].
 
 ---
 
@@ -965,6 +965,8 @@ Agent S's list of assumptions (issuecomment-7210000101, §4) has nine items: the
 - H-corr: the R11 designs are R00's admissible members with signs erased [hypothesis] (§2.5); with it, closure under cut and the general unit law in R11;
 - two-sorted coherence of duality for compound formulas in R11 and R11° (§2.5);
 - dead stars in `gen^⊥⊥` (§7.3);
+- complete proof records for Lemmas D1 and D2, and neutrality at negative leaves, on which D3 and the H3 results of §7.3–7.4 rest (A.13);
+- a reconstruction of C2's case (β) (A.3).
 - self-duality up to automorphisms other than those refuted by Theorem A (§2.5);
 - M2.4 under maximal-correct saturation, beyond `L`'s own placement (A.2);
 - the extremal values `f(n)` for `n = 6, 8, 9, 11, 12, 14, 15, 17`, which the cited theorems do not cover; the investigation is closed, and we have not surveyed the later literature (§5.3).
@@ -985,7 +987,7 @@ In the coordinator's order of interest:
 
 ---
 
-## Appendix A. Complete hand proofs
+## Appendix A. Hand proofs and proof records
 
 Each proof carries the status of the result as recorded. Where a record only sketched a step, the step is written out here and labelled **[hand: this report; checked by the coordinator]**. Where a step could not be completed from the records, it is marked **[gap]**, with what is missing.
 
@@ -1114,7 +1116,7 @@ The setting is H3 in R00 unless stated. Statuses as in §2.7.
 - Every member at `δ = 0` holds a leaf: by `member_count`, stars plus missing leaves equal `k⊗ + 1 = n/2`, and a member holding no leaf would have `n` missing leaves.
 - *The residual case* (agent S) [hand: checked]. A member holding no leaf has `m = k⊗ + 1 − n` stars, forcing `k⊗ = n − 1` and `m = 0`: the sequent is one formula built from literals by tensors, and the member is `∅`. It is a member exactly when the formula is a negative literal or a tensor of at least two literals. Choose an atom index `i` in it and an instantiation making some occurrence a par (`⅋` at a positive occurrence, `⊗` at a negative one). The adapted test of the instantiated formula (`adaptedTest_mem_tests` [Lean main]) has a ray at every sub-position and `n′ − k⊗(A[v]) ≥ 2` stars, since `A[v]` has a par node; it has no links. So `∅` against it gives at least two classes. ∎
 
-**C2** (agent D) [hand: agent D; the coordinator checked the statement and the role of the class, not case (β)].
+**C2** (agent D) [hand: agent D; the coordinator checked the statement and the role of the class, not case (β); a reported refutation, whose proof record is incomplete at case (β)].
 - (i) If the fused star survives the family, so does the identity: remove the `y`-subtrees.
 - (ii) Suppose the identity `I` survives. Relocate `T_c`, the test of the atom at `c`, to the site `a`. The one-class tree `I ⊎ T_c′ ⊎ T_b` forces one of two cases:
   - (α) `T_c = ∅`. Then `Λ`'s extra ray has no partner, and the union has the same diagrams as before.
@@ -1386,7 +1388,7 @@ So an arrow of `Pass_V` is determined, up to renaming of variables and padding, 
 
   `P₂ ∘_A P₁` = the restrictions to the leaves of `Γ, Δ` of the components of the wire graph,
 
-and that execution computes it. The laws are statements about this operation, up to renaming and padding.
+and that execution computes it. The laws are statements about this operation, up to renaming and up to padding. Padding is a separate quotient: execution and L1 preserve the anchor's multiplicity and the absence of residual site rays, not the literal form of padding, whose substituted payloads carry side markers.
 
 **Identities** [hand: this report; checked by the coordinator]. The η-wiring `η_A ∈ Pass_V(⊢ A^⊥, A′)` has one binary cell `{a′, a″}` per position: an exact cover of every `V`, switching correct, one variable per cell. Compose `Φ ∈ Pass_V(⊢ Γ, A)` with it along `A`. A cell `C` of `Φ` is joined, at each of its `A`-leaves `a`, to the η-cell `{a′, a″}`, and to nothing else; η-cells are joined to nothing else. So the components are `C` together with the η-cells at its `A`-leaves, and the fused cell is `C` with each `a` replaced by `a″`. Hence `η_A ∘_A Φ` is `Φ` relocated from `A` to `A′`; the other unit law is symmetric. ∎
 
@@ -1397,7 +1399,7 @@ and that execution computes it. The laws are statements about this operation, up
 
 **Interchange (parallel)** [hand: this report; checked by the coordinator]. Let `f ∈ Pass_V(⊢ Γ, A, B)`, `g ∈ Pass_V(⊢ A^⊥, Δ₁)` and `h ∈ Pass_V(⊢ B^⊥, Δ₂)`. Cutting `g` along `A` and then `h` along `B`, or in the other order, gives in both cases the restriction to the leaves of `Γ, Δ₁, Δ₂` of the components of the graph on the cells of `f`, `g` and `h` with the `A`- and `B`-wires, by the same argument. ∎
 
-**Relocation and exchange** [hand: this report; checked by the coordinator]. A relocation renames the leaves of a sequent along a bijection of positions that preserves literals; exchange permutes formulas. The three conditions defining `Pass_V` are invariant under it: switching partitions move with the leaves, so switching correctness is kept; literals are kept, so supports and signatures are; variables are untouched. The wire graph of a cut depends only on which cells hold which cut leaves, so relocating the operands' contexts and then composing equals composing and then relocating, and the composite does not depend on the positions of the cut formulas. ∎
+**Relocation and exchange** [hand: this report; checked by the coordinator]. A relocation transports a sequent's formula forest and placement to another placement: it is an isomorphism of formula forests, so it preserves literals and maps switching partitions to switching partitions. Exchange permutes formulas. The three conditions defining `Pass_V` are invariant under it: switching partitions move with the leaves, so switching correctness is kept; literals are kept, so supports and signatures are; variables are untouched. The wire graph of a cut depends only on which cells hold which cut leaves, so relocating the operands' contexts and then composing equals composing and then relocating, and the composite does not depend on the positions of the cut formulas. ∎
 
 **Why this needs library facts nowhere.** Main's `wiredCut_assoc` [Lean main] gives associativity of R00's wired cut up to presentation, under `hMGU`, for three operands that are *members of R00's interpretation* (`placed`) at an apart placement. It does not apply here: objects of `Pass_V` are R01 designs, and untyped `V`-nets need not be R00 members at all (a variable shared by two positive leaves, or by two atoms, is excluded from R00 membership). The laws above are proved directly on cell partitions.
 
@@ -1502,7 +1504,7 @@ So it is a class of `g⁻ ⊎ J` containing `ζ`, contradicting deadness. Hence 
 
 **Lemma D2 (no absent stars)** [hand: agent S]. Every star of `D` occurs in `𝒦_s`: graft half-trees of `𝒦_s` onto its rays, block sides onto member-sign rays and design sides onto test-sign rays, to build a class containing it, which by uniqueness is `𝒦_s`. **[gap]** The records state the grafting in one line; the construction of the grafted diagram and the proof that it is correct and saturated are not written out.
 
-**Theorem D3 (polarised designs)** [hand: agent S; checked given D1 and D2]. A polarised design `D` lies in `Des` without H3 exactly when it lies in `Des` with H3.
+**Theorem D3 (polarised designs)** [hand: agent S; checked given D1 and D2; a reported result with an incomplete proof record, since D1, D2 and neutrality at negative leaves are not complete here]. A polarised design `D` lies in `Des` without H3 exactly when it lies in `Des` with H3.
 - (⇒) Let `λ` be a leaf, and choose a switching `s` putting `λ` in its formula's root block `R`. By the root-block lemma `R` occurs exactly once in `𝒦_s`. `R`'s ray at `λ` must be linked (no site ray in the residual), and every ray of a `D`-vertex at `λ` must be linked; by polarisation these rays have the member sign, so they link only to `R`'s ray. Ray-injectivity makes these links a bijection, so `D`-rays at `λ` occur exactly once in `𝒦_s`, counted over vertices. By D2 every star of `D` occurs. So exactly one star of `D` holds `λ`, with one ray. Then `D` holds each leaf exactly once, the unions with clean generated tests satisfy H3, and Lemma A applies; typed tests change nothing.
 - (⇐) Under H3, `D` holds each leaf once (B4). The tests without H3 are the clean generated tests plus dead stars (A1, and their compounds), which are neutral against polarised designs; against clean tests the unions satisfy H3 and the verdicts are those with H3. ∎
 
@@ -1512,7 +1514,7 @@ So it is a class of `g⁻ ⊎ J` containing `ζ`, contradicting deadness. Hence 
 
 So `D_int ∈ Des` (untyped, under both poles), with `x` held twice. It fails at `⅋⊗` and `⅋⅋` [computed].
 
-**R11: outcome (A)** [hand: agent S; argument checked; computed]. Role-assigned links join only the two objects of a union, never an object to itself. So no object has internal links, and a star like `γ` cannot link its own copies: its positive and negative rays belong to one role. Then case (i) of A1 leaves only the wire, so `gen^⊥ = Wu` and `gen^⊥⊥ = Wg` exactly; generated tests satisfy Lemma B; and a design's rays all take role 1, so every design is effectively polarised and D3 gives B4. So every test, and every design against its tests, satisfies H3. This concerns the formula interpretation; the instantiation unions permit reuse by design.
+**R11: outcome (A)** [hand: agent S; argument checked; computed; the design half uses D3, so this is a reported result with an incomplete proof record]. Role-assigned links join only the two objects of a union, never an object to itself. So no object has internal links, and a star like `γ` cannot link its own copies: its positive and negative rays belong to one role. Then case (i) of A1 leaves only the wire, so `gen^⊥ = Wu` and `gen^⊥⊥ = Wg` exactly; generated tests satisfy Lemma B; and a design's rays all take role 1, so every design is effectively polarised and D3 gives B4. So every test, and every design against its tests, satisfies H3. This concerns the formula interpretation; the instantiation unions permit reuse by design.
 
 ---
 
@@ -1613,7 +1615,7 @@ Only texts that were read are quoted. "Read by" names who read the text; the coo
 
 ### C.1 The branch
 
-- **Branch:** `research/c3-foundational-evidence`, head 90acfeb (tree 30ba9a4), branched from `main` 02af312. Not meant to be merged; nothing in it runs in CI.
+- **Branch:** `research/c3-foundational-evidence`, first pushed at 90acfeb (tree 30ba9a4), branched from `main` 02af312. At 3b58c28 (tree de6e969) one superseded row of the manifest was corrected ("pairwise coverage needed", now "sufficient, not necessary"). The scripts and outputs are the same at both commits. Not meant to be merged; nothing in it runs in CI.
 - **Content:** 244 files, about 1.9 MB, under `evidence/foundational/`: the scripts, their recorded outputs, the Lean check files and the agents' relayed reports.
 - **Manifest:** `evidence/foundational/README.md`. It gives how to run, the repository states, a folder table, the counterexamples that changed claims, and the limitations.
 - **How to run:** standard-library Python 3 (the runs used 3.14.0), from the repository root, `python3 -I evidence/foundational/<folder>/<script>.py [arguments]`. Recorded outputs are the `.out` and `.txt` files next to each script. Lean check files run with `lake env lean <file>` in a worktree of `research/c3-linear-sector` after `lake build Probe`; the recorded output for cc00813 is `coordinator-checks/lean/axioms-cc00813.txt`.
@@ -1837,6 +1839,19 @@ Each was made in place, with a dated note, in the record cited.
 | Each theorem's own scope | §2.9 and each section |
 | P_basis's mechanisms are the current analysis, not a proved exhaustive list | §1.3, §9.4 |
 | The generalised calculi as a headline, with the laws stated explicitly | §0.1, §5.4, A.11 |
+
+### E.4 Corrections from the review of this report's PR
+
+Made on 2026-11-27, before merging, at the request of the review of #447:
+- the H3 results of §7.3–7.4 (R11's recovery of H3, and the unchanged pass sets on polarised R01 designs) are marked as reported results with incomplete proof records, everywhere they are stated. They rest on D3, hence on D1, D2 and neutrality at negative leaves. The R01 counterexamples and Theorem P with H3 imposed are unaffected;
+- C2 is marked as a reported refutation, whose proof record is incomplete at case (β). Its historical scoped switch outcome is kept;
+- Appendix A is titled "Hand proofs and proof records";
+- §3.3: the class-partition separator (step 3) uses acceptance by failure, and the star-partition test (step 2) does not;
+- §4.5 and §8.4: avoiding the pair-selection obstruction is distinguished from survival, which also needs the par obstruction and Proposition F's other hypotheses;
+- §5.2 and §0.1: the characterisation by 𝒜_V alone holds with untyped atomic tests;
+- §4.2: the inhabited grades are taken across nonempty sequents;
+- A.11: a relocation is an isomorphism of formula forests, and padding is a separate quotient;
+- Appendix C: the evidence manifest's superseded row is corrected at 3b58c28, and both commits are cited.
 
 ### E.3 What this report adds, and what it leaves open
 
