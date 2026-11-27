@@ -317,4 +317,121 @@ theorem copy_symmetry : D4SymmetryStatement := by
 
 end Symmetry
 
+/-! ## Step 3: the counit law's partition is the identity's -/
+
+section Identity
+
+theorem pairEnds_getElem?_even : ∀ (l : List (SignedSite × SignedSite)) (i : Nat),
+    (pairEnds l)[2 * i]? = (l[i]?).map Prod.fst
+  | [], _ => by simp [pairEnds]
+  | _ :: _, 0 => by simp [pairEnds]
+  | e :: l, i + 1 => by
+      rw [show 2 * (i + 1) = 2 * i + 2 by omega]
+      simp only [pairEnds, List.getElem?_cons_succ]
+      exact pairEnds_getElem?_even l i
+
+theorem pairEnds_getElem?_odd : ∀ (l : List (SignedSite × SignedSite)) (i : Nat),
+    (pairEnds l)[2 * i + 1]? = (l[i]?).map Prod.snd
+  | [], _ => by simp [pairEnds]
+  | _ :: _, 0 => by simp [pairEnds]
+  | e :: l, i + 1 => by
+      rw [show 2 * (i + 1) + 1 = (2 * i + 1) + 2 by omega]
+      simp only [pairEnds, List.getElem?_cons_succ]
+      exact pairEnds_getElem?_odd l i
+
+/-- **The star `k` of a list of binary stars holds the sites of the two ends of the `k`-th pair.** -/
+theorem holdsSite_ofPairs_iff {l : List (SignedSite × SignedSite)} {s : StableSite → Bool}
+    {k : Nat} {ℓ : StableSite} :
+    HoldsSite (ofPairs l) s k ℓ ↔ ∃ e, l[k]? = some e ∧ (e.1 = (s ℓ, ℓ) ∨ e.2 = (s ℓ, ℓ)) := by
+  constructor
+  · rintro ⟨p, t, h⟩
+    obtain ⟨hp, y, hy, ey⟩ := rayRef_ofPairs_lt h
+    obtain ⟨e₁, e₂, -⟩ := siteRay_inj (ey : siteRay (s ℓ) ℓ t = siteRay y.1 y.2 X)
+    have hy' : y = (s ℓ, ℓ) := Prod.ext e₁.symm e₂.symm
+    subst hy'
+    rcases (show p = 0 ∨ p = 1 by omega) with rfl | rfl
+    · rw [Nat.add_zero, pairEnds_getElem?_even] at hy
+      obtain ⟨e, he, he'⟩ := Option.map_eq_some_iff.mp hy
+      exact ⟨e, he, .inl he'⟩
+    · rw [pairEnds_getElem?_odd] at hy
+      obtain ⟨e, he, he'⟩ := Option.map_eq_some_iff.mp hy
+      exact ⟨e, he, .inr he'⟩
+  · rintro ⟨e, he, h | h⟩
+    · have hy : (pairEnds l)[2 * k]? = some e.1 := by rw [pairEnds_getElem?_even, he]; rfl
+      have hr := rayRef_ofPairs_of_getElem? hy
+      rw [show 2 * k / 2 = k by omega, show 2 * k % 2 = 0 by omega, h] at hr
+      exact ⟨0, X, hr⟩
+    · have hy : (pairEnds l)[2 * k + 1]? = some e.2 := by rw [pairEnds_getElem?_odd, he]; rfl
+      have hr := rayRef_ofPairs_of_getElem? hy
+      rw [show (2 * k + 1) / 2 = k by omega, show (2 * k + 1) % 2 = 1 by omega, h] at hr
+      exact ⟨1, X, hr⟩
+
+/-- **The identity's sign at its leaves.** -/
+theorem placedSign_ident {A : Formula} {π : List Branch} (hπ : π ∈ A.leafRoutes) :
+    placedSign (rootPlacement [A.dual, A] 0) (.address (0, π)) = !isNegativeRoute A.dual π ∧
+      placedSign (rootPlacement [A.dual, A] 0) (.address (1, π)) = isNegativeRoute A.dual π := by
+  have hap : PlacedApart (rootPlacement [A.dual, A] 0) := by
+    rw [rootPlacement_eq_rootsAt]
+    exact rootsAt_apart (zipIdx_nodup _ 0)
+  have hπ' : π ∈ A.dual.leafRoutes := by rwa [Formula.leafRoutes_dual]
+  have h₀ : formulaSites A.dual (0, []) (.address (0, π)) := by
+    simpa using formulaSites_of_route A.dual (0, []) hπ'
+  have h₁ : formulaSites A (1, []) (.address (1, π)) := by
+    simpa using formulaSites_of_route A (1, []) hπ
+  refine ⟨?_, ?_⟩
+  · rw [placedSign_eq_leafSign hap (c := (A.dual, (0, []))) (by simp [rootPlacement]) h₀]
+    simpa using leafSign_route A.dual (0, []) hπ'
+  · rw [placedSign_eq_leafSign hap (c := (A, (1, []))) (by simp [rootPlacement]) h₁,
+      isNegativeRoute_dual A hπ]
+    simpa using leafSign_route A (1, []) hπ
+
+/-- **The block of `π@0` in the identity is the wire `{π@0, π@1}`.** -/
+theorem starPartition_rootIdent {A : Formula} {π : List Branch} (hπ : π ∈ A.leafRoutes)
+    (ℓ : StableSite) :
+    starPartition (rootIdent A) (placedSign (rootPlacement [A.dual, A] 0)) (.address (0, π)) ℓ ↔
+      ℓ = .address (0, π) ∨ ℓ = .address (1, π) := by
+  have hπ' : π ∈ A.dual.leafRoutes := by rwa [Formula.leafRoutes_dual]
+  obtain ⟨s₀, s₁⟩ := placedSign_ident hπ
+  unfold rootIdent
+  rw [etaWires_eq_ofPairs]
+  constructor
+  · rintro ⟨k, h₀, hℓ⟩
+    rw [holdsSite_ofPairs_iff] at h₀ hℓ
+    obtain ⟨e, he, h0⟩ := h₀
+    obtain ⟨e', he', h1⟩ := hℓ
+    rw [he] at he'
+    obtain rfl := Option.some.inj he'
+    rw [List.getElem?_map] at he
+    obtain ⟨w, hw, rfl⟩ := Option.map_eq_some_iff.mp he
+    obtain ⟨π₀, -, rfl⟩ := (mem_wires_iff_route _ _ _).mp (List.mem_of_getElem? hw)
+    cases hneg : isNegativeRoute A.dual π₀ <;>
+      simp only [hneg, oneLinkPair, Bool.false_eq_true, ↓reduceIte, List.nil_append,
+        Prod.mk.injEq, StableSite.address.injEq] at h0 h1 <;>
+      · obtain e : π₀ = π := by rcases h0 with ⟨-, -, e⟩ | ⟨-, -, e⟩ <;> exact e
+        subst e
+        rcases h1 with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> simp
+  · intro hℓ
+    have hw : (if isNegativeRoute A.dual π = true then (((1 : Nat), π), ((0 : Nat), π))
+        else ((0, π), (1, π))) ∈ wires A.dual (0, []) (1, []) :=
+      (mem_wires_iff_route _ _ _).mpr ⟨π, hπ', by simp⟩
+    obtain ⟨k, hk⟩ := List.getElem?_of_mem hw
+    have hl : ((wires A.dual (0, []) (1, [])).map oneLinkPair)[k]? =
+        some (oneLinkPair (if isNegativeRoute A.dual π = true then (((1 : Nat), π), ((0 : Nat), π))
+          else ((0, π), (1, π)))) := by rw [List.getElem?_map, hk]; rfl
+    have hold : ∀ ℓ', (ℓ' = .address (0, π) ∨ ℓ' = .address (1, π)) →
+        HoldsSite (ofPairs ((wires A.dual (0, []) (1, [])).map oneLinkPair))
+          (placedSign (rootPlacement [A.dual, A] 0)) k ℓ' := by
+      rintro ℓ' (rfl | rfl) <;> refine holdsSite_ofPairs_iff.mpr ⟨_, hl, ?_⟩ <;>
+        cases hneg : isNegativeRoute A.dual π <;> simp [hneg, oneLinkPair, s₀, s₁]
+    exact ⟨k, hold _ (.inl rfl), hold ℓ hℓ⟩
+
+/-- **Step 3, the counit law's partition** (`D4CounitPartitionStatement`): by `~E` with the
+identity. -/
+theorem counit_partition : D4CounitPartitionStatement := by
+  intro hMGU A δ ε h π hπ ℓ
+  rw [starPartition_of_erasedEquivalent h.2.2.1]
+  exact starPartition_rootIdent hπ ℓ
+
+end Identity
+
 end TranscendentalSyntax.MLL.ProbeR00
