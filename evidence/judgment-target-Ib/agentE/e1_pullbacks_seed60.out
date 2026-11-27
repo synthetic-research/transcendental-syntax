@@ -1,0 +1,21 @@
+seed 60
+Named examples (sorts 0, 1; index terms r and l.r; A-leaves A*, C-leaves C*):
+  K: r.x vs r.(y.y) over Y0          nocone   {A0 C0 | A0:=(C0.C0) | W=[('C', 0)] | nocone}
+  equal constants c, c               nonrep   {A0 C0 |  | W=[('A', 0), ('C', 0)] | multi}
+  different constants                nocone   {A0 C0 |  | W=None | nocone}
+  forced point                       nonrep   {A0 C0 | A0:=((l.r).l), C0:=(r.l) | W=[] | point}
+  p_e (1)->(0) along id_(0)          pullback {A0 C0 | C0:=(r.A0) | W=[('A', 0)] | ok}
+  p_e along const r.((l.r).l)        pullback {A0 C0 | A0:=((l.r).l) | W=[('C', 0)] | ok}
+  p_e along const r.l (sigma_2)      nocone   {A0 C0 | A0:=l | W=[('C', 0)] | nocone}
+  p_e along r.((l.r).z) from (0)     pullback {A0 C0 | A0:=((l.r).C0) | W=[('C', 0)] | ok}
+  p_e along r.(r.z) from (0)         nocone   {A0 C0 | A0:=(r.C0) | W=[('C', 0)] | nocone}
+  diagonal along (c, c) at one leaf  pullback {A0 C0 | A0:=(r.l) | W=[('C', 0)] | ok}
+  diagonal along (c, c') at one leaf nocone   {A0 C0 |  | W=None | nocone}
+  diagonal along (c@z1, c@z2)        nonrep   {A0 C0 C1 | A0:=(r.l) | W=[('C', 0), ('C', 1)] | multi}
+  diagonal along (z, r.h(z))         nocone   {A0 C0 |  | W=None | nocone}
+  diagonal along id                  pullback {A0 C0 C1 | A0:=C0, C1:=C0 | W=[('C', 0)] | ok}
+  projection along const             pullback {A0 C0 | A0:=(r.l) | W=[('C', 0)] | ok} {A1 |  | W=[('A', 1)] | ok}
+  projection along r.h(z)            pullback {A0 C0 | A0:=(r.h(C0)) | W=[('C', 0)] | ok} {A1 |  | W=[('A', 1)] | ok}
+V1 (cones from one-leaf objects): {'cases': 1500, 'verdict': {'nonrep': 90, 'nocone': 1128, 'pullback': 282}, 'comp_status': {'multi': 80, 'ok': 1412, 'nocone': 1149, 'point': 18}, 'cones': 1736607, 'mismatch': 0, 'missing': 0, 'unary_bad': 0}
+V2 (stable display maps): {'maps': 2288, 'projections': 18, 'nonproj': 2270, 'proof_sigma_fails': 2270, 'proof_sigma_ok': 0, 'proj_sigma_trials': 216, 'proj_bad': 0, 'steps': {'step3': 720, 'step1': 740, 'step2': 810}}
+elapsed 18.9s

@@ -1,0 +1,15 @@
+g_V.W: idempotent True; eps o g = [+p((v0_S.v0_T))]
+   g o x        = [+p((v2_S.v2_T)), -o((v2_S.v2_T))] equal to the point: False
+   g o r.x      = [+p(v2_T), -o((r.v2_T))]       equal to the point: True
+   g o r.(x.x)  = [+p(v0_x), -o((r.(v0_x.v0_x)))] equal to the point: True
+   g o r.l      = [+p(v0_x), -o((r.l))]          equal to the point: True
+   g o r.(l.x)  = [+p(v0_x), -o((r.(l.v0_x)))]   equal to the point: True
+   g o r.(r.x)  = [+p(v0_x), -o((r.(r.v0_x)))]   equal to the point: True
+g_r.W: idempotent True; eps o g = [+p((r.v0_S))]
+   g o x        = [+p((r.v2_S)), -o((r.v2_S))]   equal to the point: False
+   g o r.x      = [+p(v2_S), -o((r.v2_S))]       equal to the point: True
+   g o r.(x.x)  = [+p(v0_x), -o((r.(v0_x.v0_x)))] equal to the point: True
+   g o r.l      = [+p(v0_x), -o((r.l))]          equal to the point: True
+   g o r.(l.x)  = [+p(v0_x), -o((r.(l.v0_x)))]   equal to the point: True
+   g o r.(r.x)  = [+p(v0_x), -o((r.(r.v0_x)))]   equal to the point: True
+g_V.W ~E g_r.W: False; the test [-p(l.l)] + [+o(l.l)] accepts them: True, False

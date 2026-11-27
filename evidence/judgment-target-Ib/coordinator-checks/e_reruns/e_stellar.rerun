@@ -1,0 +1,25 @@
+S1: p_e = x |-> r.x : Y1 -> Y0
+  along id:            p_e o u = [+P(v2_x), -O((r.v2_x))] | sigma o v = [+P(v0_x), -O((r.v0_x))] | equal: True
+  along r.((l.r).l):   p_e o u = [+P(v0_x), -O((r.((l.r).l)))] | sigma o v = [+P(v2_x), -O((r.((l.r).l)))] | equal: True
+  along r.l (sigma_2): commuting squares among 220 pool candidates: 0
+S2: attached constants
+  c o pi_1 = [+p1(v3_x), -c_out((r.l))] + [+p2(v1_x)]
+  c o pi_2 = [+p1(v0_x)] + [+p2(v3_x), -c_out((r.l))]
+  equal up to ~ps: False | up to ~E: False
+  test T = [-p2(vw1), +c_out(vw2)] + [-p1(vw3)]
+  T with c o pi_1: ('ok', 1) | T with c o pi_2: ('infinite', None)
+  one-leaf cones (u, v) over (c, c) that commute: 25 of 25 (prediction: all)
+S3: the equality star
+  eq = [+a(vw), +b(vw)] | T = [-a((r.l))] + [-b((r.r))] | eq with T: ('ok', 0) (0 classes: not orthogonal)
+  control T2 = [-a((r.vu))] + [-b((r.l))] | eq with T2: ('ok', 1)
+S4: representability, Delta = Y0 par Y1, Gamma = Y0, A = Y1
+  arrows h in the pool: 42; distinct (pi_1 h, pi_2 h): 42; mismatches: 0
+  |pool C(Delta,Gamma)| x |pool C(Delta,A)| = 7 x 6 = 42
+S5: the forced point and the two-free-variable cospans
+  forced point: f o u = [+P0(v0_x), -O((r.(((l.r).l).(r.l))))] | g o v = [+P0(v0_x), -O((r.(((l.r).l).(r.l))))] | equal: True
+S6: the two generalised points of E2 are observationally distinct
+  T = [-in(vw)] + [+o(l)] | with id: ('ok', 1) | with the constant: ('ok', 2)
+  T2 = [-in((r.l))] + [+o((r.((l.r).l)))] | with id: ('ok', 0) | with the constant: ('ok', 1)
+S7: sigma' = r.((l.r).l) and sigma_2 = r.l are observationally distinct
+  T = [-in(vw)] + [+o((r.l))] | sigma': ('ok', 2) | sigma_2: ('ok', 1)
+  T2 = [-in(vw)] + [+o((r.((l.r).l)))] | sigma': ('ok', 1) | sigma_2: ('ok', 2)

@@ -1,0 +1,9 @@
+p_e: x |-> r.x                           sorts 1->0  tests   32  member True  delta True  eps True  in_M True
+sigma': constant r.((l.r).l)             sorts 0->0  tests   32  member True  delta True  eps True  in_M True
+sigma_2: constant r.l                    sorts 0->0  tests   32  member True  delta True  eps True  in_M True
+E-projection: constant (l.r).l           sorts 0->1  tests   40  member True  delta True  eps True  in_M True
+forced point f: x |-> r.(x.(r.l))        sorts 1->0  tests   32  member True  delta True  eps True  in_M True
+forced point g: y |-> r.(((l.r).l).y)    sorts 0->0  tests   32  member True  delta True  eps True  in_M True
+r.h(x) (h unary)                         sorts 0->0  tests   32  member True  delta True  eps True  in_M True
+control, not in M: x.x                   sorts 0->0  tests   32  member False  delta True  eps True  in_M False
+control, not in M: r.x at 0->1           sorts 0->1  tests   40  member False  delta True  eps True  in_M False

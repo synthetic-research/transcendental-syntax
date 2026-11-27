@@ -1,0 +1,47 @@
+test family for |- X_0, Y_0: 32 tests
+  member id               True
+  member r.x              True
+  member r.(x.x)          True
+  member r.l              True
+  member r.(l.x)          True
+  member r.(r.x)          True
+  member f_z              True
+  member g=r.w|r.w        True
+  member g2=(v.w)|(v.w)   True
+  member pad              True
+associativity on 1000 triples (up to ~ps): 0 failures
+unit laws on 10 arrows: 0 failures
+eps_Y o pi_1 = eps_YparY: True;  eps_Y o pi_2 = eps_YparY: True
+  h=id             h.pi1 = [+p1(v3_x), -o(v3_x)] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -o(v3_x)] ; partitions differ: True
+  h=r.x            h.pi1 = [+p1(v3_x), -o((r.v3_x))] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -o((r.v3_x))] ; partitions differ: True
+  h=r.(x.x)        h.pi1 = [+p1(v3_x), -o((r.(v3_x.v3_x)))] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -o((r.(v3_x.v3_x)))] ; partitions differ: True
+  h=r.l            h.pi1 = [+p1(v3_x), -o((r.l))] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -o((r.l))] ; partitions differ: True
+  h=r.(l.x)        h.pi1 = [+p1(v3_x), -o((r.(l.v3_x)))] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -o((r.(l.v3_x)))] ; partitions differ: True
+  h=r.(r.x)        h.pi1 = [+p1(v3_x), -o((r.(r.v3_x)))] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -o((r.(r.v3_x)))] ; partitions differ: True
+  h=f_z            h.pi1 = [+p1(v3_x), -o(v3_z)] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -o(v3_z)] ; partitions differ: True
+  h=g=r.w|r.w      h.pi1 = [+p1((r.v3_w)), -o((r.v3_w))] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2((r.v3_w)), -o((r.v3_w))] ; partitions differ: True
+  h=g2=(v.w)|(v.w) h.pi1 = [+p1((v3_v.v3_w)), -o((v3_v.v3_w))] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2((v3_v.v3_w)), -o((v3_v.v3_w))] ; partitions differ: True
+  h=pad            h.pi1 = [+p1(v3_x), -o(v3_x), pad(v3_x)] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -o(v3_x), pad(v3_x)] ; partitions differ: True
+  h=delta          h.pi1 = [+p1(v3_x), -a(v3_x), -b(v3_x)] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -a(v3_x), -b(v3_x)] ; partitions differ: True
+  h=<x,r.l>        h.pi1 = [+p1(v3_x), -a(v3_x), -b((r.l))] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -a(v3_x), -b((r.l))] ; partitions differ: True
+  h=two fresh      h.pi1 = [+p1(v3_x), -a(v3_z1), -b(v3_z2)] + [+p2(v1_w)] ; h.pi2 = [+p1(v0_w)] + [+p2(v3_x), -a(v3_z1), -b(v3_z2)] ; partitions differ: True
+h o pi_1 differs from h o pi_2 (partition and ~E) for 13 of 13 sampled h
+collage associativity (b o a).gamma = b.(a.gamma) on 400 cases: 0 failures
+  id.[-q(r.l)] = [-o((r.l))] : True
+  id.[-q(V)] = [-o(v2_x)] : True
+  id.[-q(r.V)] = [-o((r.v0_V))] : True
+  id.[-q(V.W)] = [-o((v0_V.v0_W))] : True
+  id.(empty constellation) = [pad(v1_x), -o(v1_x)]  (P: not unital on the non-admissible realiser)
+  [+e(V)] . [-q(r.l)] = [] ; empty star up to ~E: True
+  [+e(V)] . [-q(V)] = [] ; empty star up to ~E: True
+  [+e(V)] . [-q(r.V)] = [] ; empty star up to ~E: True
+  [+e(V)] . [-q(V.W)] = [] ; empty star up to ~E: True
+  [+e(V.W)] . [-q(r.l)] = [] ; empty star up to ~E: True
+  [+e(V.W)] . [-q(V)] = [] ; empty star up to ~E: True
+  [+e(V.W)] . [-q(r.V)] = [] ; empty star up to ~E: True
+  [+e(V.W)] . [-q(V.W)] = [] ; empty star up to ~E: True
+  [+e(r.W)] . [-q(r.l)] = [] ; empty star up to ~E: True
+  [+e(r.W)] . [-q(V)] = [] ; empty star up to ~E: True
+  [+e(r.W)] . [-q(r.V)] = [] ; empty star up to ~E: True
+  [+e(r.W)] . [-q(V.W)] = [] ; empty star up to ~E: True
+every predicate is the empty star on every sampled realiser: True

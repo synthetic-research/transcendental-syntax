@@ -1,0 +1,27 @@
+typed terms (depth <= 2): 148
+== 1. E1: candidates m reaching both r.l and r.(x.x) ==
+  m with both points in {m[tau]}: []
+== 2. Step 1 of the theorem: no typed u with t[u] = constant ==
+  typed u (depth <= 3): 21613
+  non-identity t admitting a solution: []
+== 3. C^0: pullback of r.x along sigma = s, by bounded search ==
+  sigma = x              cones (depth<=2):   13   hand: Delta (tau = r.u)
+  sigma = (r.x)          cones (depth<=2):  148   hand: Delta (u = b[tau])
+  sigma = (r.l)          cones (depth<=2):    0   hand: empty
+  sigma = (r.r)          cones (depth<=2):    0   hand: empty
+  sigma = (r.(x.x))      cones (depth<=2):    0   hand: empty
+  sigma = (r.(x.l))      cones (depth<=2):    0   hand: empty
+  sigma = (r.(x.r))      cones (depth<=2):    0   hand: empty
+  sigma = (r.(l.x))      cones (depth<=2):    0   hand: empty
+  sigma = (r.(l.l))      cones (depth<=2):    0   hand: empty
+  sigma = (r.(l.r))      cones (depth<=2):    0   hand: empty
+  sigma = (r.(r.x))      cones (depth<=2):   13   hand: Delta (u = b[tau])
+  sigma = (r.(r.l))      cones (depth<=2):  148   hand: Delta (u = b[tau])
+  sigma = (r.(r.r))      cones (depth<=2):  148   hand: Delta (u = b[tau])
+== 4. realisers of Y_0 par Y_0 ==
+  test family: 18 tests; shared member: True; independent member: True
+  shared ~E independent: False
+  pi1.shared = [-o((r.v0_V))] ; pi1.indep = [-o((r.v0_V))] ; equal: True
+  pi2.shared = [-o((r.v0_V))] ; pi2.indep = [-o((r.v0_W))] ; equal: True
+== 5. a tensor stage Y_0 (x) Y_0 -> Y_0: separate tests at a and b ==
+  256 tests; [+a(x), +b(y), -o(r.(x.y))] member: True; [+a(x), +b(x), -o(x)] member: False

@@ -1,0 +1,75 @@
+== 1. predicates on Y_0 against points Y_0 -> Y_0 (acceptance = cut ~E eps) ==
+  P_V    o x        = [+p(v2_S)]             accepted: True
+  P_V    o r.x      = [+p(v0_x)]             accepted: True
+  P_V    o r.(x.x)  = [+p(v0_x)]             accepted: True
+  P_V    o r.l      = [+p(v0_x)]             accepted: True
+  P_V    o r.(l.x)  = [+p(v0_x)]             accepted: True
+  P_V    o r.(r.x)  = [+p(v0_x)]             accepted: True
+  P_V.W  o x        = [+p((v2_S.v2_T))]      accepted: False
+  P_V.W  o r.x      = [+p(v2_T)]             accepted: True
+  P_V.W  o r.(x.x)  = [+p(v0_x)]             accepted: True
+  P_V.W  o r.l      = [+p(v0_x)]             accepted: True
+  P_V.W  o r.(l.x)  = [+p(v0_x)]             accepted: True
+  P_V.W  o r.(r.x)  = [+p(v0_x)]             accepted: True
+  P_r.W  o x        = [+p((r.v2_S))]         accepted: False
+  P_r.W  o r.x      = [+p(v2_S)]             accepted: True
+  P_r.W  o r.(x.x)  = [+p(v0_x)]             accepted: True
+  P_r.W  o r.l      = [+p(v0_x)]             accepted: True
+  P_r.W  o r.(l.x)  = [+p(v0_x)]             accepted: True
+  P_r.W  o r.(r.x)  = [+p(v0_x)]             accepted: True
+  prediction "accepted iff s is a variable or t is not the variable x": True
+  P_V    o f_z        = [+p(v0_x)]
+  P_V.W  o f_z        = [+p(v0_x)]
+  P_r.W  o f_z        = [+p(v0_x)]
+  P_V    o g=r.w|r.w  = [+p((r.v0_w))]
+  P_V.W  o g=r.w|r.w  = [+p((r.v2_T))]
+  P_r.W  o g=r.w|r.w  = [+p((r.v2_S))]
+== 2. sort 1: the six generalisations of (l.r).Y against points of C(Y_1, Y_1) ==
+  P_V          o x            accepted: True  (predicted True)
+  P_V          o (l.r).x      accepted: True  (predicted True)
+  P_V          o (l.r).l      accepted: True  (predicted True)
+  P_V          o (l.r).(x.x)  accepted: True  (predicted True)
+  P_V.W        o x            accepted: False (predicted False)
+  P_V.W        o (l.r).x      accepted: True  (predicted True)
+  P_V.W        o (l.r).l      accepted: True  (predicted True)
+  P_V.W        o (l.r).(x.x)  accepted: True  (predicted True)
+  P_(V1.V2).W  o x            accepted: False (predicted False)
+  P_(V1.V2).W  o (l.r).x      accepted: True  (predicted True)
+  P_(V1.V2).W  o (l.r).l      accepted: True  (predicted True)
+  P_(V1.V2).W  o (l.r).(x.x)  accepted: True  (predicted True)
+  P_(l.V2).W   o x            accepted: False (predicted False)
+  P_(l.V2).W   o (l.r).x      accepted: True  (predicted True)
+  P_(l.V2).W   o (l.r).l      accepted: True  (predicted True)
+  P_(l.V2).W   o (l.r).(x.x)  accepted: True  (predicted True)
+  P_(V1.r).W   o x            accepted: False (predicted False)
+  P_(V1.r).W   o (l.r).x      accepted: True  (predicted True)
+  P_(V1.r).W   o (l.r).l      accepted: True  (predicted True)
+  P_(V1.r).W   o (l.r).(x.x)  accepted: True  (predicted True)
+  P_(l.r).W    o x            accepted: False (predicted False)
+  P_(l.r).W    o (l.r).x      accepted: True  (predicted True)
+  P_(l.r).W    o (l.r).l      accepted: True  (predicted True)
+  P_(l.r).W    o (l.r).(x.x)  accepted: True  (predicted True)
+  sort-1 prediction holds on all cases: True
+== 3. two components: predicates [+e1(s1)] + [+e2(s2)] on Y_0 par Y_0 ==
+  648 cases; "accepted iff each non-variable pattern meets a non-variable term": True
+== 4. the hub test decides acceptance ==
+  342 cases; (P o sigma) _|_ H  iff  P o sigma ~E eps: True
+  separate pendants accept eps_{YparY}: False (two classes)
+== 5. strict reindexing of predicate codes ==
+  108 cases, failures: 0
+== 6. the graph code (K = id, L = r.x): fibres by bounded search ==
+  148 typed candidate terms u
+  fibre over x        : []
+  fibre over r.x      : ['x']
+  fibre over r.(x.x)  : []
+  fibre over r.l      : []
+  fibre over r.(l.x)  : []
+  fibre over r.(r.x)  : ['(r.x)']
+  A[r.(x.x)]: pairs (tau', u) of typed terms (depth <= 1, 13 each) with r.u ~E r.(x.x) o tau': 0
+== 7. one universe test separates the fibres of P_r.W over id and over r.x ==
+  P o id = [+p((r.v2_S))], P o r.x = [+p(v2_S)]; [-p(l)] accepts them: False, True
+  [-p(w)] + [+o(g)] accepts id: True, r.x: False
+== 8. no equality predicate on Y_0 par Y_0 ==
+  test family for |- X_0 (x) X_0: 28 tests
+  one-star candidates that are members: 0 of 9; shared-variable star member: False
+  two-star predicates accepting exactly the diagonal pairs: []

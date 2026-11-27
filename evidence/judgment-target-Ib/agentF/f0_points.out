@@ -1,0 +1,9 @@
+  x        member True  delta True  eps True 
+  r.x      member True  delta True  eps True 
+  r.(x.x)  member True  delta True  eps True 
+  r.l      member True  delta True  eps True 
+  r.(l.l)  member True  delta True  eps True 
+  r.(l.x)  member True  delta True  eps True 
+  r.(r.x)  member True  delta True  eps True 
+  f_z      member True  delta False eps True 
+  g        member True  delta True  eps False
