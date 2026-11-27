@@ -10,8 +10,8 @@ partitions of sites through an incidence constellation: `Forest N P Q` is its ac
 whose keys are below `N`, are the count of a forest and its converse, Euler's formula for two
 partitions:
 
-- **The forest inequality** (`forest_count_le`): a forest with a vertex has at most one link fewer
-  than vertices,
+- **The forest inequality** (`forest_count_le`): a forest with a vertex has at most `#vertices − 1`
+  links,
 
     `#(dom P ∩ dom Q) + 1 ≤ #blocks(P) + #blocks(Q)`.
 
@@ -23,7 +23,7 @@ partitions:
   (`not_forest_of_leafless`). A partition with a site has a block (`one_le_blockCount`).
 - **A forest with the count of a tree is connected** (`connected_of_forest_count`): split both
   partitions at the sites joined through blocks to one site; a second component would make the
-  two parts' forest inequalities give two links fewer than vertices.
+  two parts' forest inequalities give at most `#vertices − 2` links.
 - **Euler's formula for trees** (`tree_iff_forest_count`): `Tree N P Q` exactly when `G(P, Q)` is
   a forest with a vertex and `#(dom P ∩ dom Q) + 1 = #blocks(P) + #blocks(Q)`. One direction is
   `tree_count`, the other `connected_of_forest_count`.
@@ -37,7 +37,7 @@ general; the header of `PartitionOrthogonality` records the one direction that i
 semantics, about the partitions of `PartitionOrthogonality` (#58, C3). It serves the localised
 stellar model's linear sector (#58, C3, review 26): which groupings of a pairing the model's tree
 condition admits. The statement is the classical count of a forest: a forest with a vertex
-has at most one edge fewer than vertices, with equality exactly for a tree. What is new is its
+has at most `#vertices − 1` edges, with equality exactly for a tree. What is new is its
 form for partial partitions, where a site in one domain only is no link, and the Lean proof. No
 `hMGU`.
 
@@ -171,8 +171,8 @@ theorem forest_leaf_step {m : Nat} (ih : ForestCountHyp N m) {P Q : Part} (hP : 
     have := ih hP' hQ' hN' hcount hf' ⟨z, .inr ⟨hQ.right hz, hzx, hzx⟩⟩
     omega
 
-/-- **The forest inequality**: a forest `G(P, Q)` with a vertex has at most one link fewer than
-vertices, `#(dom P ∩ dom Q) + 1 ≤ #blocks(P) + #blocks(Q)`. By the induction of `tree_count`, with
+/-- **The forest inequality**: a forest `G(P, Q)` with a vertex has at most `#vertices − 1` links,
+`#(dom P ∩ dom Q) + 1 ≤ #blocks(P) + #blocks(Q)`. By the induction of `tree_count`, with
 no connectivity: a site in one domain only, or alone in its block, is removed; otherwise every
 block has two sites, and there is a cycle (`not_forest_of_leafless`). -/
 theorem forest_count_le {P Q : Part} (hP : IsPart P) (hQ : IsPart Q)
@@ -219,7 +219,7 @@ theorem forest_count_le {P Q : Part} (hP : IsPart P) (hQ : IsPart Q)
         exact Classical.byContradiction fun hyx => hn ⟨y, hy, hyx⟩
 
 /-- **A forest with the count of a tree is connected**: a second component would make the two
-parts' forest inequalities give two links fewer than vertices. -/
+parts' forest inequalities give at most `#vertices − 2` links. -/
 theorem connected_of_forest_count {P Q : Part} (hP : IsPart P) (hQ : IsPart Q)
     (hN : ∀ x, Dom P Q x → x.key < N) (hf : Forest N P Q)
     (hc : edgeCount N P Q + 1 = blockCount N P + blockCount N Q) : Connected P Q := by
@@ -277,7 +277,7 @@ theorem connected_of_forest_count {P Q : Part} (hP : IsPart P) (hQ : IsPart Q)
   omega
 
 /-- **Euler's formula for trees of two partitions**: `G(P, Q)` is a tree exactly when it is a
-forest with a vertex and one link fewer than vertices. -/
+forest with a vertex and exactly `#vertices − 1` links. -/
 theorem tree_iff_forest_count {P Q : Part} (hP : IsPart P) (hQ : IsPart Q)
     (hN : ∀ x, Dom P Q x → x.key < N) :
     Tree N P Q ↔ Forest N P Q ∧ (∃ x, Dom P Q x) ∧
