@@ -6,6 +6,7 @@ import Probe.R00TypedTerms
 import Probe.R00Objects
 import Probe.R00TypedArrows
 import Probe.R00UnaryK3
+import Probe.R00K3Fam
 
 /-!
 # Research probe (#58, C3): the axioms of the headline theorems of review 29's R00 probe
@@ -114,3 +115,14 @@ open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 #print axioms unaryF_injective
 #print axioms unaryF_surjective
 #print axioms unaryF_functor
+
+-- K3 for families with one input
+#print axioms famProj_injective
+#print axioms famProj_surjective
+#print axioms famObj_isProduct
+#print axioms oneInputF_eq_iff
+#print axioms oneInputK3_bijective
+#print axioms oneInputK3_id
+#print axioms oneInputK3_comp
+#print axioms oneInputK3_comp_unary
+#print axioms oneInputK3_nil_fails
