@@ -1,0 +1,38 @@
+{'formula': 'X0^', 'delta_partitions': 1, 'symmetric_partitions': 1, 'core_partitions': 1, 'delta_candidates': 20, 'cocommutative': 6, 'eps_candidates': 2, 'solutions': 1, 'solutions_passing_tests': 1}
+    e.g. delta = [[('s', 1, ('in', 0), ('v', 'v0')), ('s', -1, ('a', 0), ('v', 'v0')), ('s', -1, ('b', 0), ('v', 'v0'))]]
+         eps   = [[('s', 1, ('e', 0), ('v', 'v0'))]]
+{'formula': 'X0', 'delta_partitions': 1, 'symmetric_partitions': 1, 'core_partitions': 1, 'delta_candidates': 20, 'cocommutative': 6, 'eps_candidates': 2, 'solutions': 1, 'solutions_passing_tests': 0}
+    e.g. delta = [[('s', -1, ('in', 0), ('v', 'v0')), ('s', 1, ('a', 0), ('v', 'v0')), ('s', 1, ('b', 0), ('v', 'v0'))]]
+         eps   = [[('s', -1, ('e', 0), ('v', 'v0'))]]
+{'formula': '(X0 * X0)', 'delta_partitions': 36, 'symmetric_partitions': 2, 'core_partitions': 0, 'delta_candidates': 600, 'cocommutative': 84, 'eps_candidates': 6, 'solutions': 0}
+{'formula': '(X0 | X0)', 'delta_partitions': 16, 'symmetric_partitions': 4, 'core_partitions': 1, 'delta_candidates': 2048, 'cocommutative': 168, 'eps_candidates': 4, 'solutions': 1, 'solutions_passing_tests': 0}
+    e.g. delta = [[('s', -1, ('in', 0), ('v', 'v0')), ('s', 1, ('a', 0), ('v', 'v0')), ('s', 1, ('b', 0), ('v', 'v0'))], [('s', -1, ('in', 1), ('v', 'v0')), ('s', 1, ('a', 1), ('v', 'v0')), ('s', 1, ('b', 1), ('v', 'v0'))]]
+         eps   = [[('s', -1, ('e', 0), ('v', 'v0'))], [('s', -1, ('e', 1), ('v', 'v0'))]]
+{'formula': '(X0 * X0^)', 'delta_partitions': 36, 'symmetric_partitions': 2, 'core_partitions': 0, 'delta_candidates': 600, 'cocommutative': 84, 'eps_candidates': 6, 'solutions': 0}
+{'formula': '(X0 | X0^)', 'delta_partitions': 16, 'symmetric_partitions': 4, 'core_partitions': 1, 'delta_candidates': 2048, 'cocommutative': 168, 'eps_candidates': 4, 'solutions': 1, 'solutions_passing_tests': 0}
+    e.g. delta = [[('s', -1, ('in', 0), ('v', 'v0')), ('s', 1, ('a', 0), ('v', 'v0')), ('s', 1, ('b', 0), ('v', 'v0'))], [('s', 1, ('in', 1), ('v', 'v0')), ('s', -1, ('a', 1), ('v', 'v0')), ('s', -1, ('b', 1), ('v', 'v0'))]]
+         eps   = [[('s', -1, ('e', 0), ('v', 'v0'))], [('s', 1, ('e', 1), ('v', 'v0'))]]
+{'formula': '(X0^ * X0)', 'delta_partitions': 36, 'symmetric_partitions': 2, 'core_partitions': 0, 'delta_candidates': 600, 'cocommutative': 84, 'eps_candidates': 6, 'solutions': 0}
+{'formula': '(X0^ | X0)', 'delta_partitions': 16, 'symmetric_partitions': 4, 'core_partitions': 1, 'delta_candidates': 2048, 'cocommutative': 168, 'eps_candidates': 4, 'solutions': 1, 'solutions_passing_tests': 0}
+    e.g. delta = [[('s', 1, ('in', 0), ('v', 'v0')), ('s', -1, ('a', 0), ('v', 'v0')), ('s', -1, ('b', 0), ('v', 'v0'))], [('s', -1, ('in', 1), ('v', 'v0')), ('s', 1, ('a', 1), ('v', 'v0')), ('s', 1, ('b', 1), ('v', 'v0'))]]
+         eps   = [[('s', 1, ('e', 0), ('v', 'v0'))], [('s', -1, ('e', 1), ('v', 'v0'))]]
+{'formula': '(X0^ * X0^)', 'delta_partitions': 36, 'symmetric_partitions': 2, 'core_partitions': 0, 'delta_candidates': 600, 'cocommutative': 84, 'eps_candidates': 6, 'solutions': 0}
+{'formula': '(X0^ | X0^)', 'delta_partitions': 16, 'symmetric_partitions': 4, 'core_partitions': 1, 'delta_candidates': 2048, 'cocommutative': 168, 'eps_candidates': 4, 'solutions': 1, 'solutions_passing_tests': 1}
+    e.g. delta = [[('s', 1, ('in', 0), ('v', 'v0')), ('s', -1, ('a', 0), ('v', 'v0')), ('s', -1, ('b', 0), ('v', 'v0'))], [('s', 1, ('in', 1), ('v', 'v0')), ('s', -1, ('a', 1), ('v', 'v0')), ('s', -1, ('b', 1), ('v', 'v0'))]]
+         eps   = [[('s', 1, ('e', 0), ('v', 'v0'))], [('s', 1, ('e', 1), ('v', 'v0'))]]
+{'formula': '(X0^ | X1^)', 'delta_partitions': 16, 'symmetric_partitions': 4, 'core_partitions': 1, 'delta_candidates': 2048, 'cocommutative': 168, 'eps_candidates': 4, 'solutions': 1, 'solutions_passing_tests': 1}
+    e.g. delta = [[('s', 1, ('in', 0), ('v', 'v0')), ('s', -1, ('a', 0), ('v', 'v0')), ('s', -1, ('b', 0), ('v', 'v0'))], [('s', 1, ('in', 1), ('v', 'v0')), ('s', -1, ('a', 1), ('v', 'v0')), ('s', -1, ('b', 1), ('v', 'v0'))]]
+         eps   = [[('s', 1, ('e', 0), ('v', 'v0'))], [('s', 1, ('e', 1), ('v', 'v0'))]]
+{'formula': '(X0^ * X1^)', 'delta_partitions': 36, 'symmetric_partitions': 2, 'core_partitions': 0, 'delta_candidates': 600, 'cocommutative': 84, 'eps_candidates': 6, 'solutions': 0}
+{'formula': '(X0^ | X1)', 'delta_partitions': 16, 'symmetric_partitions': 4, 'core_partitions': 1, 'delta_candidates': 2048, 'cocommutative': 168, 'eps_candidates': 4, 'solutions': 1, 'solutions_passing_tests': 0}
+    e.g. delta = [[('s', 1, ('in', 0), ('v', 'v0')), ('s', -1, ('a', 0), ('v', 'v0')), ('s', -1, ('b', 0), ('v', 'v0'))], [('s', -1, ('in', 1), ('v', 'v0')), ('s', 1, ('a', 1), ('v', 'v0')), ('s', 1, ('b', 1), ('v', 'v0'))]]
+         eps   = [[('s', 1, ('e', 0), ('v', 'v0'))], [('s', -1, ('e', 1), ('v', 'v0'))]]
+{'formula': '((X0^ | X0^) | X1^)', 'delta_partitions': 729, 'symmetric_partitions': 27, 'core_partitions': 1, 'delta_candidates': 8061, 'cocommutative': 987, 'eps_candidates': 1, 'solutions': 1, 'solutions_passing_tests': 1}
+    e.g. delta = [[('s', 1, ('in', 0), ('v', 'v0')), ('s', -1, ('a', 0), ('v', 'v0')), ('s', -1, ('b', 0), ('v', 'v0'))], [('s', 1, ('in', 1), ('v', 'v0')), ('s', -1, ('a', 1), ('v', 'v0')), ('s', -1, ('b', 1), ('v', 'v0'))], [('s', 1, ('in', 2), ('v', 'v0')), ('s', -1, ('a', 2), ('v', 'v0')), ('s', -1, ('b', 2), ('v', 'v0'))]]
+         eps   = [[('s', 1, ('e', 0), ('v', 'v0'))], [('s', 1, ('e', 1), ('v', 'v0'))], [('s', 1, ('e', 2), ('v', 'v0'))]]
+{'formula': '((X0^ | X0^) * X0^)', 'delta_partitions': 464, 'symmetric_partitions': 12, 'core_partitions': 0, 'delta_candidates': 1114, 'cocommutative': 246, 'eps_candidates': 4, 'solutions': 0}
+{'formula': '((X0^ * X0^) | X0^)', 'delta_partitions': 1024, 'symmetric_partitions': 16, 'core_partitions': 0, 'delta_candidates': 1314, 'cocommutative': 298, 'eps_candidates': 2, 'solutions': 0}
+{'formula': '(X0^ * (X0^ * X0^))', 'delta_partitions': 1125, 'symmetric_partitions': 3, 'core_partitions': 0, 'delta_candidates': 156, 'cocommutative': 60, 'eps_candidates': 5, 'solutions': 0}
+{'formula': '((X0^ | X0) | X0^)', 'delta_partitions': 729, 'symmetric_partitions': 27, 'core_partitions': 1, 'delta_candidates': 8061, 'cocommutative': 987, 'eps_candidates': 1, 'solutions': 1, 'solutions_passing_tests': 0}
+    e.g. delta = [[('s', 1, ('in', 0), ('v', 'v0')), ('s', -1, ('a', 0), ('v', 'v0')), ('s', -1, ('b', 0), ('v', 'v0'))], [('s', -1, ('in', 1), ('v', 'v0')), ('s', 1, ('a', 1), ('v', 'v0')), ('s', 1, ('b', 1), ('v', 'v0'))], [('s', 1, ('in', 2), ('v', 'v0')), ('s', -1, ('a', 2), ('v', 'v0')), ('s', -1, ('b', 2), ('v', 'v0'))]]
+         eps   = [[('s', 1, ('e', 0), ('v', 'v0'))], [('s', -1, ('e', 1), ('v', 'v0'))], [('s', 1, ('e', 2), ('v', 'v0'))]]

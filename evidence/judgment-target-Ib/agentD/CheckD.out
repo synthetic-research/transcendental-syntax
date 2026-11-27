@@ -1,0 +1,157 @@
+@orthogonal_erasedEquivalent_iff : ∀ {Φ Φ' : SourceStellar.RawConstellation MLL.signature},
+  ErasedEquivalent Φ Φ' →
+    ∀ (L : MLL.StableSite → Prop) (T : SourceStellar.RawConstellation MLL.signature),
+      Orthogonal L T Φ ↔ Orthogonal L T Φ'
+@placed_test_tree : ∀ {Θ : MLL.Placement},
+  MLL.PlacedApart Θ →
+    Θ ≠ [] →
+      ∀ {Φ T : SourceStellar.RawConstellation MLL.signature},
+        placed Θ Φ →
+          placedTests Θ T →
+            SourceStellar.DependencyAcyclic (Φ.disjointUnion T) MLL.selectStable ∧
+              ∀ (o o' : (Φ.disjointUnion T).Occurrence), (Φ.disjointUnion T).LinkReach MLL.selectStable o.val o'.val
+@member_count : ∀ {Θ : MLL.Placement} {Φ : SourceStellar.RawConstellation MLL.signature},
+  MLL.PlacedApart Θ →
+    Θ ≠ [] →
+      placed Θ Φ →
+        ∀ {M N : Nat},
+          Φ.SupportBelow M →
+            (∀ (ℓ : MLL.StableSite), MLL.placedSites Θ ℓ → ℓ.key < N) →
+              starCount M Φ + missingCount N Θ Φ = placedTensors Θ + 1
+@admissible_starCount : ∀ {Θ : MLL.Placement} {Φ : SourceStellar.RawConstellation MLL.signature},
+  MLL.PlacedApart Θ →
+    Θ ≠ [] →
+      IsAdmissibleArrow Θ Φ →
+        ∀ {M N : Nat},
+          Φ.SupportBelow M →
+            (∀ (ℓ : MLL.StableSite), MLL.placedSites Θ ℓ → ℓ.key < N) → starCount M Φ = placedTensors Θ + 1
+@placed_atMostOneRayPerSite : ∀ {Θ : MLL.Placement} {Φ : SourceStellar.RawConstellation MLL.signature},
+  MLL.PlacedApart Θ → placed Θ Φ → AtMostOneRayPerSite Φ (MLL.placedSign Θ)
+@placed_holdsSite : ∀ {Θ : MLL.Placement},
+  MLL.PlacedApart Θ →
+    Θ ≠ [] →
+      ∀ {Φ : SourceStellar.RawConstellation MLL.signature},
+        placed Θ Φ → ∀ {k : Nat}, (Φ k).isSome = true → ∃ ℓ, HoldsSite Φ (MLL.placedSign Θ) k ℓ
+@placed_testSide : ∀ {Θ : MLL.Placement},
+  MLL.PlacedApart Θ →
+    ∀ {Φ : SourceStellar.RawConstellation MLL.signature},
+      placed Θ Φ → TestSide Φ (MLL.placedSites Θ) fun ℓ => !MLL.placedSign Θ ℓ
+@placed_no_negativeRay_at_atom : ∀ {Θ : MLL.Placement},
+  MLL.PlacedApart Θ →
+    ∀ {Φ : SourceStellar.RawConstellation MLL.signature},
+      placed Θ Φ →
+        ∀ {C : MLL.Formula} {w : MLL.SequentVertex},
+          (C, w) ∈ Θ →
+            ∀ {v : MLL.StableSite} {i : Nat},
+              NegAtomAt C.dual w v i →
+                ∀ {k p : Nat} {q : SourceStellar.Term MLL.signature}, Φ.rayRef k p = some (siteRay false v q) → False
+IsAdmissibleArrow : MLL.Placement → SourceStellar.RawConstellation MLL.signature → Prop
+AdmissibleAt : MLL.Formula → MLL.SequentVertex → SourceStellar.RawConstellation MLL.signature → Prop
+isAdmissibleArrow_comp_iff : ∀
+  (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n)) {A : MLL.Formula}
+  {w v : MLL.SequentVertex} {Γ Δ : MLL.Placement} {f g : SourceStellar.RawConstellation MLL.signature},
+  MLL.PlacedApart ((A, w) :: (A, v) :: (Γ ++ Δ)) →
+    IsArrow ((A, w) :: Γ) f →
+      IsArrow ((A.dual, v) :: Δ) g →
+        (IsAdmissibleArrow (Γ ++ Δ) (wiredCut hMGU A w v f g) ↔
+          (∀ (c : MLL.Formula × MLL.SequentVertex), c ∈ Γ → AdmissibleAt c.fst c.snd f) ∧
+            ∀ (c : MLL.Formula × MLL.SequentVertex), c ∈ Δ → AdmissibleAt c.fst c.snd g)
+@erasedEquivalent_wiredCut : ∀ {Φ Φ' Ψ Ψ' : SourceStellar.RawConstellation MLL.signature}
+  (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n)) {A : MLL.Formula}
+  {w w' : MLL.SequentVertex},
+  ErasedEquivalent Φ Φ' →
+    ErasedEquivalent Ψ Ψ' → ErasedEquivalent (wiredCut hMGU A w w' Φ Ψ) (wiredCut hMGU A w w' Φ' Ψ')
+@erasedEquivalent_relocate : ∀ {Φ Φ' : SourceStellar.RawConstellation MLL.signature} (ρ : MLL.SiteRelocation),
+  ErasedEquivalent Φ Φ' → ErasedEquivalent (ρ.relocate Φ) (ρ.relocate Φ')
+erasedEquivalent_repComp : ∀
+  (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n)) {A : MLL.Formula}
+  {Ψ₁ Ψ₂ Δ₁ Δ₂ : List MLL.Formula} {g g' f f' : SourceStellar.RawConstellation MLL.signature},
+  ErasedEquivalent g g' →
+    ErasedEquivalent f f' → ErasedEquivalent (repComp hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ g f) (repComp hMGU A Ψ₁ Ψ₂ Δ₁ Δ₂ g' f')
+@erasedEquivalent_context : ∀ {Φ Φ' : SourceStellar.RawConstellation MLL.signature}
+  (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n))
+  (steps : List ContextStep),
+  ErasedEquivalent Φ Φ' → ErasedEquivalent (applyContext hMGU steps Φ) (applyContext hMGU steps Φ')
+@ErasedEquivalent.of_plainSite : ∀ {Φ Φ' : SourceStellar.RawConstellation MLL.signature},
+  PlainSiteEquivalent Φ Φ' → ErasedEquivalent Φ Φ'
+admissibleArrows_rightStarUnits : ∀
+  (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n)),
+  RightStarPolycategoryUnits MLL.Formula.dual (Hom hMGU ⋯) (fun {Γ Γ'} => homAct hMGU ⋯) (homComp hMGU ⋯)
+    (homIdent hMGU ⋯ etaWires_roots_admissible)
+erasedArrows_rightStarUnits : ∀
+  (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n)),
+  RightStarPolycategoryUnits MLL.Formula.dual (HomE hMGU) (fun {Γ Γ'} => homActE hMGU) (homCompE hMGU) (homIdentE hMGU)
+clsE_not_injective : ∀ (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n))
+  (i : Nat), ¬Function.Injective (clsE hMGU)
+wiredCut_mem : ∀ (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n))
+  {A : MLL.Formula} {w w' : MLL.SequentVertex} {Γ Δ : MLL.Placement}
+  {X Y : SourceStellar.RawConstellation MLL.signature},
+  MLL.PlacedApart ((A, w) :: (A, w') :: (Γ ++ Δ)) →
+    placed ((A, w) :: Γ) X → placed ((A.dual, w') :: Δ) Y → placed (Γ ++ Δ) (wiredCut hMGU A w w' X Y)
+exWiredCut_equiv : ∀ (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n))
+  {A : MLL.Formula} {w w' : MLL.SequentVertex} {Γ Δ : MLL.Placement}
+  {X Y : SourceStellar.RawConstellation MLL.signature},
+  MLL.PlacedApart ((A, w) :: (A, w') :: (Γ ++ Δ)) →
+    placed ((A, w) :: Γ) X →
+      placed ((A.dual, w') :: Δ) Y → (exWiredCut hMGU A w w' X Y).PresentationEquivalent (wiredCut hMGU A w w' X Y)
+wiredCut_bystander : ∀ (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n))
+  {C : MLL.Formula} {u x : MLL.SequentVertex} {f g h : SourceStellar.RawConstellation MLL.signature}
+  {S : MLL.StableSite → Prop},
+  MLL.Apart (MLL.formulaSites C u) S →
+    MLL.Apart (MLL.formulaSites C x) S →
+      Located S g →
+        (wiredCut hMGU C u x (f.disjointUnion g) h).PresentationEquivalent ((wiredCut hMGU C u x f h).disjointUnion g)
+placed_tensor : (∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n)) →
+  ∀ {C D : MLL.Formula} {w : MLL.SequentVertex} {Γ Δ : MLL.Placement},
+    MLL.PlacedApart ((C.tensor D, w) :: (Γ ++ Δ)) →
+      ∀ {Φ Ψ : SourceStellar.RawConstellation MLL.signature},
+        placed ((C, MLL.child w MLL.Branch.left) :: Γ) Φ →
+          placed ((D, MLL.child w MLL.Branch.right) :: Δ) Ψ → placed ((C.tensor D, w) :: (Γ ++ Δ)) (Φ.disjointUnion Ψ)
+placed_par_cons : (∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n)) →
+  ∀ {C D : MLL.Formula} {w : MLL.SequentVertex} {Θ : MLL.Placement},
+    MLL.PlacedApart ((C.par D, w) :: Θ) →
+      placed ((C, MLL.child w MLL.Branch.left) :: (D, MLL.child w MLL.Branch.right) :: Θ) = placed ((C.par D, w) :: Θ)
+isAdmissibleArrow_par_iff : (∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n)) →
+  ∀ {C D : MLL.Formula} {w : MLL.SequentVertex} {Γ : MLL.Placement} {Φ : SourceStellar.RawConstellation MLL.signature},
+    IsAdmissibleArrow ((C, MLL.child w MLL.Branch.left) :: (D, MLL.child w MLL.Branch.right) :: Γ) Φ ↔
+      IsAdmissibleArrow ((C.par D, w) :: Γ) Φ
+@generators_mem : ∀ {i : Nat} {ℓ : MLL.StableSite} (Φ : SourceStellar.RawConstellation MLL.signature),
+  generators i ℓ Φ → basis i ℓ Φ
+@oneRay_test : ∀ {i : Nat} {ℓ : MLL.StableSite} {t : SourceStellar.Term MLL.signature},
+  SourceStellar.PlainTerm t →
+    Unifiable t (MLL.dot (indexTerm i) MLL.X) → neg (fun x => x = ℓ) (basis i ℓ) (oneRay false ℓ t)
+@member_side_basis : ∀ {i : Nat} {ℓ : MLL.StableSite} {b : SourceStellar.RawConstellation MLL.signature},
+  basis i ℓ b →
+    ∃ s r,
+      Side b ℓ true s r ∧
+        (b r.fst).isSome = true ∧
+          ∀ (t : SourceStellar.Term MLL.signature),
+            SourceStellar.PlainTerm t → Unifiable t (MLL.dot (indexTerm i) MLL.X) → Unifiable t s
+tests_dual : ∀ (C : MLL.Formula) (w : MLL.SequentVertex), tests C.dual w = interp C w
+comp_identity_iff : ∀ (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n))
+  {A : MLL.Formula} {x y w : MLL.SequentVertex} {ρ : MLL.SiteRelocation} {Γ : MLL.Placement}
+  {f : SourceStellar.RawConstellation MLL.signature},
+  MLL.PlacedApart ((A, w) :: (A, x) :: (A, y) :: Γ) →
+    IsArrow ((A, w) :: Γ) f →
+      MovesPlacement ρ ((A, w) :: Γ) ((A, y) :: Γ) →
+        (PlainSiteEquivalent (wiredCut hMGU A w x f (etaWires A.dual x y)) (ρ.relocate f) ↔ AdmissibleAt A w f)
+identity_comp : ∀ (hMGU : ∀ (n : Nat), SourceStellar.ScopedEquation.SingleEquationMGUExists MLL.signature (Fin n))
+  {A : MLL.Formula} {x y w : MLL.SequentVertex} {ρ : MLL.SiteRelocation} {Γ : MLL.Placement}
+  {f : SourceStellar.RawConstellation MLL.signature},
+  MLL.PlacedApart ((A, w) :: (A, x) :: (A, y) :: Γ) →
+    IsArrow ((A, w) :: Γ) f →
+      AdmissibleAt A w f →
+        MovesPlacement ρ ((A, w) :: Γ) ((A, y) :: Γ) →
+          (wiredCut hMGU A.dual x w (etaWires A.dual x y) f).PresentationEquivalent (ρ.relocate f)
+@SourceStellar.RawConstellation.not_finiteClasses_of_onCycle : ∀ {σ : SourceStellar.Signature}
+  {R : SourceStellar.RawConstellation σ} {A : Bool → Nat → Prop}
+  (δ : SourceStellar.DiagramOver (SourceStellar.quotientOfRaw R) A) (hi : SourceStellar.DiagramRayInjective δ),
+  SourceStellar.RayInjectiveSaturated ⟨SourceStellar.sourceDiagramOf δ, hi⟩ →
+    δ.correct2022 → ∀ (e₀ : Fin δ.graph.edgeCount), δ.graph.OnCycle e₀ → ¬R.FiniteClasses A
+@SourceStellar.RawConstellation.not_finiteClasses_of_closedWalk_of_diagramsCorrect : ∀ {σ : SourceStellar.Signature}
+  {Φ : SourceStellar.RawConstellation σ} {B : Bool → Nat → Prop} {N : Nat},
+  Φ.SupportBelow N →
+    Φ.UniquePartners B →
+      Φ.DiagramsCorrect B →
+        ∀ {t l : SourceStellar.DependencyDart Φ B},
+          SourceStellar.DependencyWalk t l → l.head = t.tail → ¬Φ.FiniteClasses B

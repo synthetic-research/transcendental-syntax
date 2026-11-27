@@ -1,0 +1,50 @@
+import Experiments.LocalisedStellar.ErasureCongruence
+import Experiments.LocalisedStellar.PlacementTrees
+import Experiments.LocalisedStellar.MemberCount
+import Experiments.LocalisedStellar.ArrowStarPolycategory
+import Experiments.LocalisedStellar.TensorRule
+import Experiments.LocalisedStellar.ParRule
+import Experiments.LocalisedStellar.WiredCut
+import Experiments.LocalisedStellar.ErasedArrowClasses
+import Experiments.LocalisedStellar.UnitLaws
+import Experiments.LocalisedStellar.ArrowTensor
+import Experiments.LocalisedStellar.SequentMembers
+import TranscendentalSyntax.DependencyCycles
+import TranscendentalSyntax.CyclicCovers
+
+open TranscendentalSyntax TranscendentalSyntax.MLL.LocalisedStellar
+
+-- Agent D (I(b1)): the Lean main statements cited in the report, elaborated.
+#check @orthogonal_erasedEquivalent_iff
+#check @placed_test_tree
+#check @member_count
+#check @admissible_starCount
+#check @placed_atMostOneRayPerSite
+#check @placed_holdsSite
+#check @placed_testSide
+#check @placed_no_negativeRay_at_atom
+#check @IsAdmissibleArrow
+#check @AdmissibleAt
+#check @isAdmissibleArrow_comp_iff
+#check @erasedEquivalent_wiredCut
+#check @erasedEquivalent_relocate
+#check @erasedEquivalent_repComp
+#check @erasedEquivalent_context
+#check @ErasedEquivalent.of_plainSite
+#check @admissibleArrows_rightStarUnits
+#check @erasedArrows_rightStarUnits
+#check @clsE_not_injective
+#check @wiredCut_mem
+#check @exWiredCut_equiv
+#check @wiredCut_bystander
+#check @placed_tensor
+#check @placed_par_cons
+#check @isAdmissibleArrow_par_iff
+#check @generators_mem
+#check @oneRay_test
+#check @member_side_basis
+#check @tests_dual
+#check @comp_identity_iff
+#check @identity_comp
+#check @SourceStellar.RawConstellation.not_finiteClasses_of_onCycle
+#check @SourceStellar.RawConstellation.not_finiteClasses_of_closedWalk_of_diagramsCorrect

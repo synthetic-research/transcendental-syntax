@@ -1,0 +1,37 @@
+random pairs (leaves 1..6, payload depth <= 2, padding): {'pairs': 4780, 'forward_ok': 4780, 'reverse_ok': 4780, 'tests_in_universe': 4780, 'part': 485, 'joint': 315, 'single': 3980, 'h3': 0, 'cyc': 0, 'eqE_pairs': 4780, 'eqE_agree': 4780, 'failures': 0, 'forward': 5755, 'H3': 2671, 'partition': 970, 'cycle': 164}
+  id vs f=[+in(x),-o(i.x)]
+     test 1 (forward) [[('s', -1, 'in', ('v', 'w89644'))], [('s', 1, 'o', ('f', 'g89643', (('f', 'l', ()),)))]] X1 passes X2 fails
+     test 2 (forward) [[('s', -1, 'in', ('f', 'g89646', (('f', 'l', ()),)))], [('s', 1, 'o', ('f', '.', (('f', 'r', ()), ('f', 'g89646', (('f', 'l', ()),)))))]] X1 fails X2 passes universe
+  f vs f.f
+     test 1 (forward) [[('s', -1, 'in', ('v', 'w89650'))], [('s', 1, 'o', ('f', '.', (('f', 'r', ()), ('f', 'g89649', (('f', 'l', ()),)))))]] X1 passes X2 fails
+     test 2 (forward) [[('s', -1, 'in', ('f', 'g89652', (('f', 'l', ()),)))], [('s', 1, 'o', ('f', '.', (('f', 'r', ()), ('f', '.', (('f', 'r', ()), ('f', 'g89652', (('f', 'l', ()),)))))))]] X1 fails X2 passes universe
+  id vs constant map
+     test 1 (forward) [[('s', -1, 'in', ('v', 'w89656'))], [('s', 1, 'o', ('f', 'g89655', (('f', 'l', ()),)))]] X1 passes X2 fails
+     test 2 (forward) [[('s', -1, 'in', ('f', 'g89658', (('f', 'l', ()),)))], [('s', 1, 'o', ('f', '.', (('f', 'r', ()), ('f', 'g89659', (('f', 'l', ()),)))))]] X1 fails X2 passes universe
+  f vs constant map
+     test 1 (cycle) [[('s', -1, 'in', ('f', 'g89666', (('f', 'l', ()),))), ('s', 1, 'o', ('f', '.', (('f', 'r', ()), ('f', 'g89667', (('f', 'l', ()),)))))], [('p', ('v', 'blank'))]] X1 passes X2 fails
+     test 2 (forward) [[('s', -1, 'in', ('f', 'g89668', (('f', 'l', ()),)))], [('s', 1, 'o', ('f', '.', (('f', 'r', ()), ('f', 'g89669', (('f', 'l', ()),)))))]] X1 fails X2 passes universe
+  delta' vs [+in(x),-a(x),-b(i.x)]
+     test 1 (forward) [[('s', 1, 'a', ('v', 'w89673'))], [('s', 1, 'b', ('f', 'g89672', (('f', 'l', ()),)))], [('s', -1, 'in', ('v', 'w89675'))]] X1 passes X2 fails
+     test 2 (forward) [[('s', 1, 'a', ('f', 'g89676', (('f', 'l', ()),)))], [('s', 1, 'b', ('f', '.', (('f', 'r', ()), ('f', 'g89676', (('f', 'l', ()),)))))], [('s', -1, 'in', ('f', 'g89676', (('f', 'l', ()),)))]] X1 fails X2 passes universe
+  delta' vs [+in(x),-a(x),-b(y)]
+     test 1 (cycle) [[('s', 1, 'a', ('f', 'g89685', (('f', 'l', ()),))), ('s', 1, 'b', ('f', 'g89686', (('f', 'l', ()),)))], [('s', -1, 'in', ('f', 'g89685', (('f', 'l', ()),)))], [('p', ('v', 'blank'))]] X1 passes X2 fails
+     test 2 (forward) [[('s', 1, 'a', ('f', 'g89687', (('f', 'l', ()),)))], [('s', 1, 'b', ('f', 'g89688', (('f', 'l', ()),)))], [('s', -1, 'in', ('f', 'g89687', (('f', 'l', ()),)))]] X1 fails X2 passes universe
+  p1 vs p2
+     test 1 (partition) [[('s', 1, 'o', ('v', 'w89695')), ('s', -1, 'q2', ('v', 'w89696'))], [('s', -1, 'q1', ('v', 'w89697'))]] X1 passes X2 fails
+     test 2 (partition) [[('s', 1, 'o', ('v', 'w89701')), ('s', -1, 'q1', ('v', 'w89702'))], [('s', -1, 'q2', ('v', 'w89703'))]] X1 fails X2 passes universe
+  p1 vs f o p1
+     test 1 (forward) [[('s', -1, 'q2', ('v', 'w89705')), ('s', 1, 'o', ('f', 'g89704', (('f', 'l', ()),)))], [('s', -1, 'q1', ('v', 'w89707'))]] X1 passes X2 fails
+     test 2 (forward) [[('s', -1, 'q2', ('v', 'w89709')), ('s', 1, 'o', ('f', '.', (('f', 'r', ()), ('f', 'g89708', (('f', 'l', ()),)))))], [('s', -1, 'q1', ('f', 'g89708', (('f', 'l', ()),)))]] X1 fails X2 passes universe
+  p1 vs p1 with typed discard
+     test 1 (forward) [[('s', -1, 'q2', ('f', 'g89712', (('f', 'l', ()),))), ('s', 1, 'o', ('v', 'w89714'))], [('s', -1, 'q1', ('v', 'w89715'))]] X1 passes X2 fails
+     test 2 (H3) [[('s', -1, 'q2', ('f', '.', (('f', 'r', ()), ('f', 'g89720', (('f', 'l', ()),))))), ('s', 1, 'o', ('v', 'w89722')), ('s', 1, 'q2', ('f', 'g89724', (('f', 'l', ()),)))], [('s', -1, 'q1', ('v', 'w89723'))], [('s', -1, 'q2', ('f', 'g89724', (('f', 'l', ()),)))]] X1 fails X2 passes universe
+  eps vs typed generator
+     test 1 (forward) [[('s', -1, 'e', ('f', 'g89725', (('f', 'l', ()),)))]] X1 passes X2 fails
+     test 2 (H3) [[('s', -1, 'e', ('f', '.', (('f', 'r', ()), ('f', 'g89729', (('f', 'l', ()),))))), ('s', 1, 'e', ('f', 'g89731', (('f', 'l', ()),)))], [('s', -1, 'e', ('f', 'g89731', (('f', 'l', ()),)))]] X1 fails X2 passes universe
+  eps vs [+e(Z.W)]
+     test 1 (forward) [[('s', -1, 'e', ('f', 'g89732', (('f', 'l', ()),)))]] X1 passes X2 fails
+     test 2 (H3) [[('s', -1, 'e', ('f', '.', (('f', 'g89736', (('f', 'l', ()),)), ('f', 'g89737', (('f', 'l', ()),))))), ('s', 1, 'e', ('f', 'g89739', (('f', 'l', ()),)))], [('s', -1, 'e', ('f', 'g89739', (('f', 'l', ()),)))]] X1 fails X2 passes universe
+  typed vs [+e(Z.W)]
+     test 1 (H3) [[('s', -1, 'e', ('f', '.', (('f', 'r', ()), ('f', 'g89743', (('f', 'l', ()),))))), ('s', 1, 'e', ('f', '.', (('f', 'g89745', (('f', 'l', ()),)), ('f', 'g89746', (('f', 'l', ()),)))))], [('s', -1, 'e', ('f', '.', (('f', 'g89745', (('f', 'l', ()),)), ('f', 'g89746', (('f', 'l', ()),)))))]] X1 passes X2 fails
+     test 2 (forward) [[('s', -1, 'e', ('f', '.', (('f', 'g89747', (('f', 'l', ()),)), ('f', 'g89748', (('f', 'l', ()),)))))]] X1 fails X2 passes universe

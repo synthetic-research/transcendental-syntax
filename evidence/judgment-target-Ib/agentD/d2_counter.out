@@ -1,0 +1,15 @@
+(1) |- X0^perp
+   Phi_1 member (against [+l(t)] + pads, t in Gen(r.Y)) True
+   Phi_2 member (against [+l(t)] + pads, t in Gen(r.Y)) True
+   Phi_3 member (against [+l(t)] + pads, t in Gen(r.Y)) True
+   Phi_2 ~E Phi_3 False
+   random tests: Phi_2, Phi_3 same verdict 20000/20000 Phi_1 vs Phi_2 separated 453 tests in the universe 10844
+   T = [+l(r.l)] + [-l(l.l)]: Phi_1, Phi_2, Phi_3 orthogonal [True, False, False]
+   erased disputes against [+l(X)] differ True ((("'l'", -1, ('f', '.', (('f', 'r', ()), ('f', 'l', ())))), ("'l'", 1, ('f', '.', (('f', 'l', ()), ('f', 'l', ())))), ("'l'", 1, ('f', '.', (('f', 'l', ()), ('f', 'l', ()))))),) ((("'l'", -1, ('f', '.', (('f', 'r', ()), ('f', 'l', ())))), ("'l'", 1, ('f', '.', (('f', 'l', ()), ('f', 'l', ())))), ("'l'", 1, ('f', '.', (('f', 'l', ()), ('f', 'l', ())))), ("'l'", 1, ('f', '.', (('f', 'l', ()), ('f', 'l', ()))))),)
+(2) |- X0 (x) X0, X0^perp
+   Psi_A passes the test family of |- X0 (x) X0, X0^perp True
+   Psi_B passes the test family of |- X0 (x) X0, X0^perp True
+   Psi_A ~E Psi_B False
+   random tests: same verdict 20000/20000
+   structured tests: same verdict True
+   erased disputes against a generated test differ True

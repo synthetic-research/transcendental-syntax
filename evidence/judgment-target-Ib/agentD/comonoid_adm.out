@@ -1,0 +1,14 @@
+Negative atom Y = X^perp in the admissible *-polycategory:
+  eps o_a delta = id True frozen rays 0
+  eps o_b delta = id True frozen rays 0
+  coassociative True
+  cocommutative True
+  eps_P o_1 delta_P = id_P True
+  eps_Y o p1 = eps_P True
+  p1 is a comonoid morphism (delta) True
+  eps_Y o p2 = eps_P True
+  p2 is a comonoid morphism (delta) True
+  (p1 par p2) o delta_P = id_P True
+  p1 != p2 True
+  test T: p1 orthogonal False p2 orthogonal True
+  positive atom: one-star candidates passing the test family: 108 | counital pairs found: 0

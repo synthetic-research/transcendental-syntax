@@ -1,0 +1,8 @@
+n=1 m=1 (one atom X_0): {'cands': 200, 'members': 46, 'shape_bad': 0, 'D_bad': 0, 'E_bad': 0, 'M_bad': 0, 'comon': 4, 'two_inputs_member': 0} 0s
+n=1 m=2 (one atom X_0): {'cands': 5000, 'members': 342, 'shape_bad': 0, 'D_bad': 0, 'E_bad': 0, 'M_bad': 0, 'comon': 16, 'two_inputs_member': 0} 3s
+n=2 m=1 (one atom X_0): {'cands': 2500, 'members': 276, 'shape_bad': 0, 'D_bad': 0, 'E_bad': 0, 'M_bad': 0, 'comon': 8, 'two_inputs_member': 0} 5s
+n=1 m=1 sorts [0] -> [1]: {'cands': 42, 'members': 15, 'shape_bad': 0, 'D_bad': 0, 'E_bad': 0, 'M_bad': 0, 'comon': 3, 'two_inputs_member': 0} 5s
+n=1 m=1 sorts [1] -> [0]: {'cands': 42, 'members': 6, 'shape_bad': 0, 'D_bad': 0, 'E_bad': 0, 'M_bad': 0, 'comon': 1, 'two_inputs_member': 0} 5s
+n=2 m=1 sorts [0, 1] -> [1]: {'cands': 315, 'members': 63, 'shape_bad': 0, 'D_bad': 0, 'E_bad': 0, 'M_bad': 0, 'comon': 7, 'two_inputs_member': 0} 5s
+n=1 m=2 sorts [0] -> [0, 1]: {'cands': 735, 'members': 29, 'shape_bad': 0, 'D_bad': 0, 'E_bad': 0, 'M_bad': 0, 'comon': 6, 'two_inputs_member': 0} 6s
+n=2 m=2 (one atom X_0): {'cands': 3375, 'members': 198, 'shape_bad': 0, 'D_bad': 0, 'E_bad': 0, 'M_bad': 0, 'comon': 36, 'two_inputs_member': 0} 11s

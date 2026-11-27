@@ -1,0 +1,7 @@
+150 random trials: {'P1': 300, 'P2': 150, 'P3': 150, 'P4': 150, 'F': 150, 'C': 150, 'subst': 150} | failures: []
+N: T = Y^{par 1}: pi_1 = pi_2 up to ~ps: False ; up to ~E: False
+N: T = Y^{par 2}: pi_1 = pi_2 up to ~ps: False ; up to ~E: False
+f_z comonoid (delta, eps): (False, True)
+typed g comonoid (delta, eps): (True, False)
+<id, g> = [+i0((r.v2_w)), -o0((r.v2_w)), -o1((r.v2_w))] | pi_1 <id, g> = [+i0((r.v0_2_w)), -o0((r.v0_2_w))] | = id: False
+U: counital (delta, eps) on Y in the pool (75 x 3): ['[+in(vx), -a(vx), -b(vx)] | eps [+e(vu)]']

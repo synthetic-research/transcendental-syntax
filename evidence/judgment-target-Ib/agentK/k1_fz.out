@@ -1,0 +1,35 @@
+test family sizes: tests of X at qi = 41 ; members of X at o = 9
+  f_z                passes all 369 tests of the family: True 
+  term map r.x       passes all 369 tests of the family: True 
+  typed identity g   passes all 369 tests of the family: True 
+  admissible: one ray per leaf, of the member sign (+ at qi, - at o) -- by inspection
+
+Composites (N = agent N's wired, up to ~E; K = my executor, up to ~ps):
+  f_z
+     delta o f        = [+qi(v0_x), -c1(v2_y), -c2(v2_y)] | frozen 0 0
+     (f par f) o delta = [+qi(v2_x), -c1(v0_2_z), -c2(v2_z)] | frozen 0 0
+     equal up to ~ps (K): False ; up to ~E (N): False
+     eps o f = eps_Y: True   (eps o f = [+qi(v0_x)])
+     pi1 o (delta o f) = f: True ; pi2 o (delta o f) = f: True
+     pi1 o (<f,f>) = f: True ; pi2 o (<f,f>) = f: True
+  term map r.x
+     delta o f        = [+qi(v0_x), -c1((r.v0_x)), -c2((r.v0_x))] | frozen 0 0
+     (f par f) o delta = [+qi(v2_x), -c1((r.v2_x)), -c2((r.v2_x))] | frozen 0 0
+     equal up to ~ps (K): True ; up to ~E (N): True
+     eps o f = eps_Y: True   (eps o f = [+qi(v0_x)])
+     pi1 o (delta o f) = f: True ; pi2 o (delta o f) = f: True
+     pi1 o (<f,f>) = f: True ; pi2 o (<f,f>) = f: True
+  typed identity g
+     delta o f        = [+qi((r.v0_w)), -c1((r.v0_w)), -c2((r.v0_w))] | frozen 0 0
+     (f par f) o delta = [+qi((r.v2_w)), -c1((r.v2_w)), -c2((r.v2_w))] | frozen 0 0
+     equal up to ~ps (K): True ; up to ~E (N): True
+     eps o f = eps_Y: False   (eps o f = [+qi((r.v0_w))])
+     pi1 o (delta o f) = f: True ; pi2 o (delta o f) = f: True
+     pi1 o (<f,f>) = f: True ; pi2 o (<f,f>) = f: True
+
+Universe test T = [-qi(v)] + [+c1(l)] + [+c2(r)]: T in universe: True
+  delta o f_z orthogonal to T: False | <f_z,f_z> orthogonal to T: True
+  delta o f_z passes all 3321 tests of |- X, X^perp, X^perp in the family: True
+  <f_z,f_z> passes all 3321 tests of |- X, X^perp, X^perp in the family: True
+
+One-star h = [+qi(s), -c1(t1), -c2(t2)] over a pool (343 candidates): pi1 h = id and pi2 h = g for 0 of them
