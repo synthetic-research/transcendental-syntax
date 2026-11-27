@@ -1,0 +1,573 @@
+import Experiments.LocalisedStellar.StarPolycategoryLaws
+
+/-!
+# Research probe (#58, C3): Fox's theorem in the category of commutative ⅋-comonoids
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+Abstract: for any right-sided `∗`-polycategory with units in the sense of main's
+`RightStarPolycategoryUnits` (Shulman's Definition 7.2, transcribed), bundled as `StarPoly`, and a
+cotensor `⅋` in the sense of a bijection of composition with a chosen `∂_{A,B} ∈ P(A⅋B; A, B)`
+(`Cotensor`). `Probe/R00FoxModel.lean` instantiates it with R00's admissible arrows (main's
+`admissibleArrows_rightStarUnits`, and the cotensor of `tensorArrow_isCotensor`).
+
+**Conventions.** An arrow from `A` to the list `Δ` is an element of `Hom (A• :: Δ)`, `A• = dual A`.
+`S.comp A g f`, with `g`'s input `A•` first (`Ψ₁ = []`), composes `g` into the output `A` of `f`
+that has `Δ₁` before it and `Δ₂` after it; the outputs of `g` go last (Shulman's order
+`Δ₁, Δ₂, Ψ₁, Ψ₂`). Every statement below is about short concrete lists, so the records' casts
+`ListIso.ofEq` are definitional (`StarPoly.act_ofEq`), and every permutation identity is checked by
+`rfl` on positions (`StarPoly.act_eq_self`).
+
+The category `C` (agent K, final report §3.3): objects are commutative `⅋`-comonoids `(A, δ, ε)`,
+`δ ∈ P(A; A, A)`, `ε ∈ P(A; )` (`IsComonoid`); morphisms are `f ∈ P(A; B)` with (M1)
+`δ_B ∘ f = f ∘₂ (f ∘₁ δ_A)` (`PresDelta`) and (M2) `ε_B ∘ f = ε_A` (`PresEps`). `C_δ` and `C_ε`
+keep one condition each.
+-/
+
+namespace TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
+
+/-- **A right-sided `∗`-polycategory with units**, bundled: main's records
+`RightStarPolycategoryUnits` with their data. -/
+structure StarPoly (α : Type) where
+  /-- The involution on objects. -/
+  dual : α → α
+  /-- Shulman's hom-sets `P(; Δ)`. -/
+  Hom : List α → Type
+  /-- The action of the permutations of entries. -/
+  act : ∀ {Γ Γ' : List α}, ListIso Γ Γ' → Hom Γ → Hom Γ'
+  /-- Shulman's composition `∘^r_A`. -/
+  comp : ∀ (A : α) {Ψ₁ Ψ₂ Δ₁ Δ₂ : List α},
+    Hom (Ψ₁ ++ dual A :: Ψ₂) → Hom (Δ₁ ++ A :: Δ₂) → Hom (Δ₁ ++ Δ₂ ++ Ψ₁ ++ Ψ₂)
+  /-- The identities `1^r_A ∈ P(; A, A•)`. -/
+  ident : ∀ A, Hom [A, dual A]
+  /-- Shulman's laws, as main transcribes them. -/
+  laws : RightStarPolycategoryUnits dual Hom act comp ident
+
+namespace StarPoly
+
+variable {α : Type} (S : StarPoly α)
+
+/-! ## Casts, permutations, identities -/
+
+/-- **A permutation that fixes every position acts trivially.** -/
+theorem act_eq_self {Γ : List α} (σ : ListIso Γ Γ) (h : σ.pos = Γ.zipIdx) (x : S.Hom Γ) :
+    S.act σ x = x := by
+  rw [show σ = ListIso.refl Γ from ListIso.ext h, S.laws.act_refl]
+
+/-- **Two permutations with the same positions act alike.** -/
+theorem act_congr {Γ Γ' : List α} (σ τ : ListIso Γ Γ') (h : σ.pos = τ.pos) (x : S.Hom Γ) :
+    S.act σ x = S.act τ x := by
+  rw [show σ = τ from ListIso.ext h]
+
+/-- **The records' casts**: reading over an equal list is transport. On concrete lists equal by
+definition, `h ▸ x` is `x` by definition. -/
+theorem act_ofEq {Γ Γ' : List α} (h : Γ = Γ') (x : S.Hom Γ) :
+    S.act (ListIso.ofEq h) x = h ▸ x := by
+  subst h
+  exact S.act_eq_self _ rfl x
+
+end StarPoly
+
+/-- **A law instance with the records' casts removed**: the casts are definitional on concrete
+lists (`StarPoly.act_ofEq`). -/
+local macro "law " t:term : tactic => `(tactic| (have h := $t; simp only [StarPoly.act_ofEq] at h; exact h))
+
+/-- **The reverse of a law instance.** -/
+local macro "law' " t:term : tactic => `(tactic| (have h := $t; simp only [StarPoly.act_ofEq] at h; exact h.symm))
+
+namespace StarPoly
+
+variable {α : Type} (S : StarPoly α)
+
+/-- **Two actions are one.** -/
+theorem act_act {Γ Γ' Γ'' : List α} (σ : ListIso Γ Γ') (τ : ListIso Γ' Γ'') (x : S.Hom Γ) :
+    S.act τ (S.act σ x) = S.act (σ.trans τ) x :=
+  (S.laws.act_trans σ τ x).symm
+
+/-- **The identity `1_A ∈ P(A; A)`**: Shulman's `1^r_A ∈ P(; A, A•)` with its entries exchanged. -/
+def idt (A : α) : S.Hom [S.dual A, A] :=
+  S.act (ListIso.swap [] [A] [S.dual A] []) (S.ident A)
+
+/-- **The unary composite** `g ∘ f : A → C` of `f : A → B` and `g : B → C`. -/
+def ucomp {A B C : α} (g : S.Hom [S.dual B, C]) (f : S.Hom [S.dual A, B]) : S.Hom [S.dual A, C] :=
+  S.comp B (Ψ₁ := []) (Ψ₂ := [C]) (Δ₁ := [S.dual A]) (Δ₂ := []) g f
+
+/-- **Left unit**, `1_B ∘ f = f`, for `f` with an output `B` last, after one other entry. -/
+theorem idt_comp₁ {X B : α} (f : S.Hom [X, B]) :
+    S.comp B (Ψ₁ := []) (Ψ₂ := [B]) (Δ₁ := [X]) (Δ₂ := []) (S.idt B) f = f := by
+  have e := S.laws.equivariance B (Δ₁ := [X]) (Δ₂ := []) (Δ₁' := [X]) (Δ₂' := [])
+    (Ψ₁ := [B]) (Ψ₂ := []) (Ψ₁' := []) (Ψ₂' := [B])
+    (ListIso.refl _) (ListIso.swap [] [B] [S.dual B] []) rfl rfl f (S.ident B)
+  rw [S.laws.act_refl, S.laws.unit_left, ← S.laws.act_trans] at e
+  unfold idt
+  rw [e]
+  exact S.act_eq_self _ rfl f
+
+/-- **Left unit**, at the last of three entries. -/
+theorem idt_comp₂ {X Y B : α} (f : S.Hom [X, Y, B]) :
+    S.comp B (Ψ₁ := []) (Ψ₂ := [B]) (Δ₁ := [X, Y]) (Δ₂ := []) (S.idt B) f = f := by
+  have e := S.laws.equivariance B (Δ₁ := [X, Y]) (Δ₂ := []) (Δ₁' := [X, Y]) (Δ₂' := [])
+    (Ψ₁ := [B]) (Ψ₂ := []) (Ψ₁' := []) (Ψ₂' := [B])
+    (ListIso.refl _) (ListIso.swap [] [B] [S.dual B] []) rfl rfl f (S.ident B)
+  rw [S.laws.act_refl, S.laws.unit_left, ← S.laws.act_trans] at e
+  unfold idt
+  rw [e]
+  exact S.act_eq_self _ rfl f
+
+/-- **Left unit**, at the middle of three entries: the output moves last. -/
+theorem idt_comp₁₃ {X Y B : α} (f : S.Hom [X, B, Y]) :
+    S.comp B (Ψ₁ := []) (Ψ₂ := [B]) (Δ₁ := [X]) (Δ₂ := [Y]) (S.idt B) f =
+      S.act (ListIso.swap [X] [B] [Y] []) f := by
+  have e := S.laws.equivariance B (Δ₁ := [X]) (Δ₂ := [Y]) (Δ₁' := [X]) (Δ₂' := [Y])
+    (Ψ₁ := [B]) (Ψ₂ := []) (Ψ₁' := []) (Ψ₂' := [B])
+    (ListIso.refl _) (ListIso.swap [] [B] [S.dual B] []) rfl rfl f (S.ident B)
+  rw [S.laws.act_refl, S.laws.unit_left, ← S.laws.act_trans] at e
+  unfold idt
+  rw [e]
+  exact S.act_congr _ _ rfl f
+
+/-- **Right unit**, `f ∘ 1_A = f`, for `f` with input `A•` and any outputs. -/
+theorem comp_idt {A : α} {Ψ : List α} (f : S.Hom (S.dual A :: Ψ)) :
+    S.comp A (Ψ₁ := []) (Ψ₂ := Ψ) (Δ₁ := [S.dual A]) (Δ₂ := []) f (S.idt A) = f := by
+  have e := S.laws.equivariance A (Δ₁ := []) (Δ₂ := [S.dual A]) (Δ₁' := [S.dual A]) (Δ₂' := [])
+    (Ψ₁ := []) (Ψ₂ := Ψ) (Ψ₁' := []) (Ψ₂' := Ψ)
+    (ListIso.swap [] [A] [S.dual A] []) (ListIso.refl _) rfl rfl (S.ident A) f
+  rw [S.laws.act_refl, S.laws.unit_right, ← S.laws.act_trans] at e
+  unfold idt
+  rw [e]
+  refine S.act_eq_self _ ?_ f
+  simp only [ListIso.trans, ListIso.cutSum, ListIso.unitRight, ListIso.cast, ListIso.swap,
+    ListIso.refl, ListIso.skipIdx, List.zipIdx_cons]
+  simp
+  rw [zipIdx_map_index Ψ 1 1 (fun n => 1 + (n - 1)) (fun j _ => by omega)]
+  have := ListIso.zipIdx_map_renameBy Ψ [(S.dual A, 0)] (Ψ.zipIdx 1) [] (List.zipIdx_map_fst 1 Ψ)
+  exact ⟨rfl, by simpa using this⟩
+
+theorem idt_ucomp {A B : α} (f : S.Hom [S.dual A, B]) : S.ucomp (S.idt B) f = f :=
+  S.idt_comp₁ f
+
+theorem ucomp_idt {A B : α} (f : S.Hom [S.dual A, B]) : S.ucomp f (S.idt A) = f :=
+  S.comp_idt f
+
+/-- **Associativity of the unary composite**, by (2.4). -/
+theorem ucomp_assoc {A B C D : α} (h : S.Hom [S.dual C, D]) (g : S.Hom [S.dual B, C])
+    (f : S.Hom [S.dual A, B]) : S.ucomp h (S.ucomp g f) = S.ucomp (S.ucomp h g) f := by
+  unfold ucomp
+  law' S.laws.assoc_after B C (Δ₁ := [S.dual A]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [])
+    (Ω₁ := []) (Ω₂ := [D]) f g h
+
+end StarPoly
+
+/-! ## Commutative ⅋-comonoids and their morphisms -/
+
+section Comonoids
+
+variable {α : Type} (S : StarPoly α)
+
+/-- **A commutative `⅋`-comonoid** on `A` (agent K, §3.3): `δ ∈ P(A; A, A)` and `ε ∈ P(A; )` with
+- the counit laws `ε ∘₁ δ = 1 = ε ∘₂ δ`;
+- coassociativity: `δ ∘₁ δ`, its untouched output moved last, is `δ ∘₂ δ`; that is,
+  `(δ ⅋ 1) ∘ δ = (1 ⅋ δ) ∘ δ`, read on the three outputs in order;
+- cocommutativity: `δ` with its two outputs exchanged is `δ`. -/
+structure IsComonoid (A : α) (δ : S.Hom [S.dual A, A, A]) (ε : S.Hom [S.dual A]) : Prop where
+  counit_left : S.comp A (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual A]) (Δ₂ := [A]) ε δ = S.idt A
+  counit_right : S.comp A (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual A, A]) (Δ₂ := []) ε δ = S.idt A
+  coassoc : S.act (ListIso.swap [S.dual A] [A] [A, A] [])
+      (S.comp A (Ψ₁ := []) (Ψ₂ := [A, A]) (Δ₁ := [S.dual A]) (Δ₂ := [A]) δ δ) =
+    S.comp A (Ψ₁ := []) (Ψ₂ := [A, A]) (Δ₁ := [S.dual A, A]) (Δ₂ := []) δ δ
+  cocomm : S.act (ListIso.swap [S.dual A] [A] [A] []) δ = δ
+
+/-- **An object of `C`**: a commutative `⅋`-comonoid. -/
+structure CObj where
+  /-- The underlying object. -/
+  carrier : α
+  /-- The comultiplication. -/
+  δ : S.Hom [S.dual carrier, carrier, carrier]
+  /-- The counit. -/
+  ε : S.Hom [S.dual carrier]
+  /-- The laws. -/
+  laws : IsComonoid S carrier δ ε
+
+variable {S}
+
+/-- **(M1), δ-preservation**: `δ_Y ∘ f = f ∘₂ (f ∘₁ δ_X)`, both composites along one object. -/
+def PresDelta (X Y : CObj S) (f : S.Hom [S.dual X.carrier, Y.carrier]) : Prop :=
+  S.comp Y.carrier (Ψ₁ := []) (Ψ₂ := [Y.carrier, Y.carrier]) (Δ₁ := [S.dual X.carrier]) (Δ₂ := [])
+      Y.δ f =
+    S.comp X.carrier (Ψ₁ := []) (Ψ₂ := [Y.carrier]) (Δ₁ := [S.dual X.carrier]) (Δ₂ := [Y.carrier])
+      f (S.comp X.carrier (Ψ₁ := []) (Ψ₂ := [Y.carrier]) (Δ₁ := [S.dual X.carrier])
+        (Δ₂ := [X.carrier]) f X.δ)
+
+/-- **(M2), ε-preservation**: `ε_Y ∘ f = ε_X`. -/
+def PresEps (X Y : CObj S) (f : S.Hom [S.dual X.carrier, Y.carrier]) : Prop :=
+  S.comp Y.carrier (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual X.carrier]) (Δ₂ := []) Y.ε f = X.ε
+
+/-- **A comonoid morphism**: (M1) and (M2). The arrows of `C`. -/
+def IsCMor (X Y : CObj S) (f : S.Hom [S.dual X.carrier, Y.carrier]) : Prop :=
+  PresDelta X Y f ∧ PresEps X Y f
+
+/-- **The identity preserves ε.** -/
+theorem presEps_idt (X : CObj S) : PresEps X X (S.idt X.carrier) :=
+  S.comp_idt X.ε
+
+/-- **The identity preserves δ.** -/
+theorem presDelta_idt (X : CObj S) : PresDelta X X (S.idt X.carrier) := by
+  unfold PresDelta
+  rw [S.comp_idt, S.idt_comp₁₃, S.idt_comp₁₃, S.act_act]
+  exact (S.act_eq_self _ rfl X.δ).symm
+
+/-- **ε-preservation is closed under composition** (agent K, §6): `ε ∘ g ∘ f = ε ∘ f = ε`. -/
+theorem PresEps.ucomp {X Y Z : CObj S} {f : S.Hom [S.dual X.carrier, Y.carrier]}
+    {g : S.Hom [S.dual Y.carrier, Z.carrier]} (hf : PresEps X Y f) (hg : PresEps Y Z g) :
+    PresEps X Z (S.ucomp g f) := by
+  unfold PresEps StarPoly.ucomp at *
+  have e : S.comp Z.carrier (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual X.carrier]) (Δ₂ := []) Z.ε
+      (S.comp Y.carrier (Ψ₁ := []) (Ψ₂ := [Z.carrier]) (Δ₁ := [S.dual X.carrier]) (Δ₂ := []) g f) =
+      S.comp Y.carrier (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual X.carrier]) (Δ₂ := [])
+        (S.comp Z.carrier (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual Y.carrier]) (Δ₂ := []) Z.ε g) f := by
+    law' S.laws.assoc_after Y.carrier Z.carrier (Δ₁ := [S.dual X.carrier]) (Δ₂ := []) (Ψ₁ := [])
+      (Ψ₂ := []) (Ψ₃ := []) (Ω₁ := []) (Ω₂ := []) f g Z.ε
+  rw [e, hg, hf]
+
+/-- **δ-preservation is closed under composition** (agent K, §6):
+`δ ∘ g ∘ f = (g ∘₂ (g ∘₁ δ)) ∘ f = g ∘₂ g ∘₁ (δ ∘ f) = (g f) ∘₂ ((g f) ∘₁ δ)`, by (2.4), (2.6) and
+(2.7). -/
+theorem PresDelta.ucomp {X Y Z : CObj S} {f : S.Hom [S.dual X.carrier, Y.carrier]}
+    {g : S.Hom [S.dual Y.carrier, Z.carrier]} (hf : PresDelta X Y f) (hg : PresDelta Y Z g) :
+    PresDelta X Z (S.ucomp g f) := by
+  rcases X with ⟨x, dx, ex, lx⟩
+  rcases Y with ⟨y, dy, ey, ly⟩
+  rcases Z with ⟨z, dz, ez, lz⟩
+  unfold PresDelta StarPoly.ucomp at *
+  simp only at hf hg ⊢
+  -- the left side: `δ_z ∘ (g ∘ f) = g ∘₂ (g ∘₁ (f ∘₂ (f ∘₁ δ_x)))`
+  have e₁ : S.comp z (Ψ₁ := []) (Ψ₂ := [z, z]) (Δ₁ := [S.dual x]) (Δ₂ := []) dz
+      (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x]) (Δ₂ := []) g f) =
+      S.comp y (Ψ₁ := []) (Ψ₂ := [z, z]) (Δ₁ := [S.dual x]) (Δ₂ := [])
+        (S.comp z (Ψ₁ := []) (Ψ₂ := [z, z]) (Δ₁ := [S.dual y]) (Δ₂ := []) dz g) f := by
+    law' S.laws.assoc_after y z (Δ₁ := [S.dual x]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [])
+      (Ω₁ := []) (Ω₂ := [z, z]) f g dz
+  have e₂ : S.comp y (Ψ₁ := []) (Ψ₂ := [z, z]) (Δ₁ := [S.dual x]) (Δ₂ := [])
+      (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual y]) (Δ₂ := [z]) g
+        (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual y]) (Δ₂ := [y]) g dy)) f =
+      S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x]) (Δ₂ := [z]) g
+        (S.comp y (Ψ₁ := []) (Ψ₂ := [y, z]) (Δ₁ := [S.dual x]) (Δ₂ := [])
+          (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual y]) (Δ₂ := [y]) g dy) f) := by
+    law S.laws.assoc_after y y (Δ₁ := [S.dual x]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [z])
+      (Ω₁ := []) (Ω₂ := [z]) f (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual y]) (Δ₂ := [y]) g dy)
+      g
+  have e₃ : S.comp y (Ψ₁ := []) (Ψ₂ := [y, z]) (Δ₁ := [S.dual x]) (Δ₂ := [])
+      (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual y]) (Δ₂ := [y]) g dy) f =
+      S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x]) (Δ₂ := [y]) g
+        (S.comp y (Ψ₁ := []) (Ψ₂ := [y, y]) (Δ₁ := [S.dual x]) (Δ₂ := []) dy f) := by
+    law S.laws.assoc_after y y (Δ₁ := [S.dual x]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [y])
+      (Ω₁ := []) (Ω₂ := [z]) f dy g
+  rw [e₁, hg, e₂, e₃, hf]
+  -- the right side: `(g f) ∘₂ ((g f) ∘₁ δ_x)`
+  have e₄ : S.comp x (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x]) (Δ₂ := [x])
+      (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x]) (Δ₂ := []) g f) dx =
+      S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x, x]) (Δ₂ := []) g
+        (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [x]) f dx) := by
+    law S.laws.assoc_after x y (Δ₁ := [S.dual x]) (Δ₂ := [x]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [])
+      (Ω₁ := []) (Ω₂ := [z]) dx f g
+  have e₅ : S.comp x (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x]) (Δ₂ := [z])
+      (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x]) (Δ₂ := []) g f)
+      (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x, x]) (Δ₂ := []) g
+        (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [x]) f dx)) =
+      S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x, z]) (Δ₂ := []) g
+        (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [z]) f
+          (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x, x]) (Δ₂ := []) g
+            (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [x]) f dx))) := by
+    law S.laws.assoc_after x y (Δ₁ := [S.dual x]) (Δ₂ := [z]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [])
+      (Ω₁ := []) (Ω₂ := [z])
+      (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x, x]) (Δ₂ := []) g
+        (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [x]) f dx)) f g
+  have e₆ : S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [z]) f
+      (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x, x]) (Δ₂ := []) g
+        (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [x]) f dx)) =
+      S.act (ListIso.parallelInBA [S.dual x] [] [] [] [z] [] [y])
+        (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x]) (Δ₂ := [y]) g
+          (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [y]) f
+            (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [x]) f dx))) := by
+    law S.laws.parallel_in_ba y x (Δ₁ := [S.dual x]) (Δ₂ := []) (Δ₃ := []) (Ψ₁ := []) (Ψ₂ := [z])
+      (Ω₁ := []) (Ω₂ := [y]) (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [x]) f dx)
+      g f
+  rw [e₄, e₅, e₆]
+  have e₇ := S.laws.equivariance y (Δ₁ := [S.dual x]) (Δ₂ := [z]) (Δ₁' := [S.dual x, z]) (Δ₂' := [])
+    (Ψ₁ := []) (Ψ₂ := [z]) (Ψ₁' := []) (Ψ₂' := [z])
+    (ListIso.parallelInBA [S.dual x] [] [] [] [z] [] [y]) (ListIso.refl _) rfl rfl
+    (S.comp y (Ψ₁ := []) (Ψ₂ := [z]) (Δ₁ := [S.dual x]) (Δ₂ := [y]) g
+      (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [y]) f
+        (S.comp x (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual x]) (Δ₂ := [x]) f dx))) g
+  rw [S.laws.act_refl] at e₇
+  rw [e₇]
+  exact (S.act_eq_self _ rfl _).symm
+
+end Comonoids
+
+namespace StarPoly
+
+variable {α : Type} (S : StarPoly α)
+
+/-- **Undoing a permutation**: from `a = σ b` and `τ` inverse to `σ`, `b = τ a`. -/
+theorem eq_act_of_eq_act {Γ Γ' : List α} {σ : ListIso Γ Γ'} (τ : ListIso Γ' Γ)
+    (hτ : (σ.trans τ).pos = Γ.zipIdx) {a : S.Hom Γ'} {b : S.Hom Γ} (h : a = S.act σ b) :
+    b = S.act τ a := by
+  rw [h, S.act_act, S.act_eq_self _ hτ]
+
+/-- **A permutation with an inverse acts injectively.** -/
+theorem act_inj {Γ Γ' : List α} {σ : ListIso Γ Γ'} (τ : ListIso Γ' Γ)
+    (hτ : (σ.trans τ).pos = Γ.zipIdx) {a b : S.Hom Γ} (h : S.act σ a = S.act σ b) : a = b := by
+  rw [← S.act_eq_self _ hτ a, ← S.act_eq_self _ hτ b, ← S.act_act, ← S.act_act, h]
+
+end StarPoly
+
+/-! ## The cotensor -/
+
+/-- **A cotensor** `A ⅋ B` of every two objects (Shulman's Definition 2.9 for the cotensor, read on
+`P(; Λ, −)`): an arrow `∂_{A,B} ∈ P(A⅋B; A, B)` such that composing with it, from `P(; Λ, A⅋B)` to
+`P(; Λ, A, B)`, is injective and surjective, for every list `Λ`. -/
+structure Cotensor {α : Type} (S : StarPoly α) where
+  /-- The cotensor of two objects. -/
+  par : α → α → α
+  /-- Its arrow `∂`. -/
+  cot : ∀ A B : α, S.Hom [S.dual (par A B), A, B]
+  /-- Composing with `∂` is injective. -/
+  inj : ∀ (A B : α) (Λ : List α) (h h' : S.Hom (Λ ++ [par A B])),
+    S.comp (par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := Λ) (Δ₂ := []) (cot A B) h =
+      S.comp (par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := Λ) (Δ₂ := []) (cot A B) h' → h = h'
+  /-- And surjective. -/
+  surj : ∀ (A B : α) (Λ : List α) (k : S.Hom (Λ ++ [] ++ [] ++ [A, B])),
+    ∃ h : S.Hom (Λ ++ [par A B]),
+      S.comp (par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := Λ) (Δ₂ := []) (cot A B) h = k
+
+namespace Cotensor
+
+variable {α : Type} {S : StarPoly α} (T : Cotensor S)
+
+/-- **Packing**: the inverse of composing with `∂`. -/
+noncomputable def pack {A B : α} (Λ : List α) (k : S.Hom (Λ ++ [] ++ [] ++ [A, B])) :
+    S.Hom (Λ ++ [T.par A B]) :=
+  Classical.choose (T.surj A B Λ k)
+
+theorem unpack_pack {A B : α} (Λ : List α) (k : S.Hom (Λ ++ [] ++ [] ++ [A, B])) :
+    S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := Λ) (Δ₂ := []) (T.cot A B)
+      (T.pack Λ k) = k :=
+  Classical.choose_spec (T.surj A B Λ k)
+
+/-! ### Composing `∂` into an output that is not last -/
+
+/-- **`∂` into the middle of three entries**, as `∂` into the last after an exchange (2.7). -/
+theorem comp_mid₁ {A B a b : α} (h : S.Hom [a, T.par A B, b]) :
+    S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [a]) (Δ₂ := [b]) (T.cot A B) h =
+      S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [a, b]) (Δ₂ := []) (T.cot A B)
+        (S.act (ListIso.swap [a] [T.par A B] [b] []) h) := by
+  have e := S.laws.equivariance (T.par A B) (Δ₁ := [a, b]) (Δ₂ := []) (Δ₁' := [a]) (Δ₂' := [b])
+    (Ψ₁ := []) (Ψ₂ := [A, B]) (Ψ₁' := []) (Ψ₂' := [A, B])
+    (ListIso.swap [a] [b] [T.par A B] []) (ListIso.refl _) rfl rfl
+    (S.act (ListIso.swap [a] [T.par A B] [b] []) h) (T.cot A B)
+  rw [S.laws.act_refl, S.act_act, S.act_eq_self _ rfl] at e
+  rw [e]
+  exact S.act_eq_self _ rfl _
+
+/-- **`∂` into the second of four entries.** -/
+theorem comp_mid₂ {A B a b c : α} (h : S.Hom [a, T.par A B, b, c]) :
+    S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [a]) (Δ₂ := [b, c]) (T.cot A B) h =
+      S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [a, b, c]) (Δ₂ := []) (T.cot A B)
+        (S.act (ListIso.swap [a] [T.par A B] [b, c] []) h) := by
+  have e := S.laws.equivariance (T.par A B) (Δ₁ := [a, b, c]) (Δ₂ := []) (Δ₁' := [a])
+    (Δ₂' := [b, c]) (Ψ₁ := []) (Ψ₂ := [A, B]) (Ψ₁' := []) (Ψ₂' := [A, B])
+    (ListIso.swap [a] [b, c] [T.par A B] []) (ListIso.refl _) rfl rfl
+    (S.act (ListIso.swap [a] [T.par A B] [b, c] []) h) (T.cot A B)
+  rw [S.laws.act_refl, S.act_act, S.act_eq_self _ rfl] at e
+  rw [e]
+  exact S.act_eq_self _ rfl _
+
+theorem mid₁_inj {A B a b : α} {h h' : S.Hom [a, T.par A B, b]}
+    (e : S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [a]) (Δ₂ := [b]) (T.cot A B) h =
+      S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [a]) (Δ₂ := [b]) (T.cot A B) h') :
+    h = h' := by
+  rw [T.comp_mid₁, T.comp_mid₁] at e
+  exact S.act_inj (ListIso.swap [a] [b] [T.par A B] []) rfl (T.inj A B [a, b] _ _ e)
+
+theorem mid₁_surj {A B a b : α} (k : S.Hom [a, b, A, B]) :
+    ∃ h : S.Hom [a, T.par A B, b],
+      S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [a]) (Δ₂ := [b]) (T.cot A B) h = k := by
+  obtain ⟨h₀, e⟩ := T.surj A B [a, b] k
+  refine ⟨S.act (ListIso.swap [a] [b] [T.par A B] []) h₀, ?_⟩
+  rw [T.comp_mid₁, S.act_act, S.act_eq_self _ rfl]
+  exact e
+
+theorem mid₂_inj {A B a b c : α} {h h' : S.Hom [a, T.par A B, b, c]}
+    (e : S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [a]) (Δ₂ := [b, c]) (T.cot A B) h =
+      S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [a]) (Δ₂ := [b, c]) (T.cot A B) h') :
+    h = h' := by
+  rw [T.comp_mid₂, T.comp_mid₂] at e
+  exact S.act_inj (ListIso.swap [a] [b, c] [T.par A B] []) rfl (T.inj A B [a, b, c] _ _ e)
+
+theorem mid₂_surj {A B a b c : α} (k : S.Hom [a, b, c, A, B]) :
+    ∃ h : S.Hom [a, T.par A B, b, c],
+      S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [a]) (Δ₂ := [b, c]) (T.cot A B) h =
+        k := by
+  obtain ⟨h₀, e⟩ := T.surj A B [a, b, c] k
+  refine ⟨S.act (ListIso.swap [a] [b, c] [T.par A B] []) h₀, ?_⟩
+  rw [T.comp_mid₂, S.act_act, S.act_eq_self _ rfl]
+  exact e
+
+/-! ### Fox's data (agent K, final report §3.4) -/
+
+variable (X Y : CObj S)
+
+/-- **The first projection** `π₁ = ε_B ∘_B ∂ : A ⅋ B → A`. -/
+def proj₁ : S.Hom [S.dual (T.par X.carrier Y.carrier), X.carrier] :=
+  S.comp Y.carrier (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual (T.par X.carrier Y.carrier), X.carrier])
+    (Δ₂ := []) Y.ε (T.cot X.carrier Y.carrier)
+
+/-- **The second projection** `π₂ = ε_A ∘_A ∂ : A ⅋ B → B`. -/
+def proj₂ : S.Hom [S.dual (T.par X.carrier Y.carrier), Y.carrier] :=
+  S.comp X.carrier (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual (T.par X.carrier Y.carrier)])
+    (Δ₂ := [Y.carrier]) X.ε (T.cot X.carrier Y.carrier)
+
+/-- **The counit of `A ⅋ B`**: `ε_P = ε_B ∘_B (ε_A ∘_A ∂)`. -/
+def parEps : S.Hom [S.dual (T.par X.carrier Y.carrier)] :=
+  S.comp Y.carrier (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual (T.par X.carrier Y.carrier)])
+    (Δ₂ := []) Y.ε (T.proj₂ X Y)
+
+/-- **`δ_A ⅋ δ_B`, unpacked**: `δ_B ∘_B (δ_A ∘_A ∂)`, with the outputs `a₁, a₂, b₁, b₂`. -/
+def parDeltaRaw : S.Hom [S.dual (T.par X.carrier Y.carrier), X.carrier, X.carrier, Y.carrier,
+    Y.carrier] :=
+  S.comp Y.carrier (Ψ₁ := []) (Ψ₂ := [Y.carrier, Y.carrier])
+    (Δ₁ := [S.dual (T.par X.carrier Y.carrier)]) (Δ₂ := [X.carrier, X.carrier]) Y.δ
+    (S.comp X.carrier (Ψ₁ := []) (Ψ₂ := [X.carrier, X.carrier])
+      (Δ₁ := [S.dual (T.par X.carrier Y.carrier)]) (Δ₂ := [Y.carrier]) X.δ
+      (T.cot X.carrier Y.carrier))
+
+/-- **The comultiplication of `A ⅋ B`** (agent K, §3.4): the arrow whose two outputs, unpacked
+by `∂` in turn, are `δ_A ⅋ δ_B` with its outputs shuffled to `a₁, b₁, a₂, b₂`. It exists and is
+unique by the cotensor (`unpack_parDelta`). -/
+noncomputable def parDelta : S.Hom [S.dual (T.par X.carrier Y.carrier),
+    T.par X.carrier Y.carrier, T.par X.carrier Y.carrier] :=
+  Classical.choose (T.mid₁_surj (Classical.choose (T.mid₂_surj
+    (S.act (ListIso.swap [S.dual (T.par X.carrier Y.carrier), X.carrier] [X.carrier] [Y.carrier]
+      [Y.carrier]) (T.parDeltaRaw X Y)))))
+
+/-- **The defining property of `δ_P`**: `∂` into its first output, then `∂` into its second, is
+`δ_A ⅋ δ_B` shuffled. -/
+theorem unpack_parDelta :
+    S.comp (T.par X.carrier Y.carrier) (Ψ₁ := []) (Ψ₂ := [X.carrier, Y.carrier])
+      (Δ₁ := [S.dual (T.par X.carrier Y.carrier)]) (Δ₂ := [X.carrier, Y.carrier])
+      (T.cot X.carrier Y.carrier)
+      (S.comp (T.par X.carrier Y.carrier) (Ψ₁ := []) (Ψ₂ := [X.carrier, Y.carrier])
+        (Δ₁ := [S.dual (T.par X.carrier Y.carrier)]) (Δ₂ := [T.par X.carrier Y.carrier])
+        (T.cot X.carrier Y.carrier) (T.parDelta X Y)) =
+      S.act (ListIso.swap [S.dual (T.par X.carrier Y.carrier), X.carrier] [X.carrier] [Y.carrier]
+        [Y.carrier]) (T.parDeltaRaw X Y) := by
+  unfold parDelta
+  rw [Classical.choose_spec (T.mid₁_surj _), Classical.choose_spec (T.mid₂_surj _)]
+
+/-- **The pairing, unpacked**: `g ∘₂ (f ∘₁ δ_Γ)`. -/
+def pairRaw (Γ : CObj S) {A B : α} (f : S.Hom [S.dual Γ.carrier, A])
+    (g : S.Hom [S.dual Γ.carrier, B]) : S.Hom [S.dual Γ.carrier, A, B] :=
+  S.comp Γ.carrier (Ψ₁ := []) (Ψ₂ := [B]) (Δ₁ := [S.dual Γ.carrier]) (Δ₂ := [A]) g
+    (S.comp Γ.carrier (Ψ₁ := []) (Ψ₂ := [A]) (Δ₁ := [S.dual Γ.carrier]) (Δ₂ := [Γ.carrier]) f Γ.δ)
+
+/-- **The pairing** `⟨f, g⟩ : Γ → A ⅋ B`: the arrow with `∂ ∘ ⟨f, g⟩ = g ∘₂ (f ∘₁ δ_Γ)`. -/
+noncomputable def pair (Γ : CObj S) {A B : α} (f : S.Hom [S.dual Γ.carrier, A])
+    (g : S.Hom [S.dual Γ.carrier, B]) : S.Hom [S.dual Γ.carrier, T.par A B] :=
+  T.pack [S.dual Γ.carrier] (pairRaw Γ f g)
+
+theorem unpack_pair (Γ : CObj S) {A B : α} (f : S.Hom [S.dual Γ.carrier, A])
+    (g : S.Hom [S.dual Γ.carrier, B]) :
+    S.comp (T.par A B) (Ψ₁ := []) (Ψ₂ := [A, B]) (Δ₁ := [S.dual Γ.carrier]) (Δ₂ := [])
+      (T.cot A B) (T.pair Γ f g) = pairRaw Γ f g :=
+  T.unpack_pack _ _
+
+/-! ### P3: the projection laws, from ε-preservation of the other component -/
+
+variable {X Y}
+
+/-- **P3, first projection** (agent K, §3.4): `π₁ ∘ ⟨f, g⟩ = f` when `g` preserves `ε`. Only
+(M2) for `g` and the counit law of `Γ` are used: the `C_ε` half of Fox's theorem. -/
+theorem proj₁_pair (Γ : CObj S) (f : S.Hom [S.dual Γ.carrier, X.carrier])
+    (g : S.Hom [S.dual Γ.carrier, Y.carrier]) (hg : PresEps Γ Y g) :
+    S.ucomp (T.proj₁ X Y) (T.pair Γ f g) = f := by
+  rcases X with ⟨x, dx, ex, lx⟩
+  rcases Y with ⟨y, dy, ey, ly⟩
+  rcases Γ with ⟨γ, dγ, eγ, lγ⟩
+  unfold StarPoly.ucomp proj₁
+  unfold PresEps at hg
+  simp only at hg ⊢
+  have e₁ : S.comp (T.par x y) (Ψ₁ := []) (Ψ₂ := [x]) (Δ₁ := [S.dual γ]) (Δ₂ := [])
+      (S.comp y (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual (T.par x y), x]) (Δ₂ := []) ey (T.cot x y))
+      (T.pair ⟨γ, dγ, eγ, lγ⟩ f g) =
+      S.comp y (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ, x]) (Δ₂ := []) ey
+        (S.comp (T.par x y) (Ψ₁ := []) (Ψ₂ := [x, y]) (Δ₁ := [S.dual γ]) (Δ₂ := []) (T.cot x y)
+          (T.pair ⟨γ, dγ, eγ, lγ⟩ f g)) := by
+    law S.laws.assoc_after (T.par x y) y (Δ₁ := [S.dual γ]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := [x])
+      (Ψ₃ := []) (Ω₁ := []) (Ω₂ := []) (T.pair ⟨γ, dγ, eγ, lγ⟩ f g) (T.cot x y) ey
+  rw [e₁, unpack_pair]
+  unfold pairRaw
+  simp only
+  have e₂ : S.comp y (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ, x]) (Δ₂ := []) ey
+      (S.comp γ (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual γ]) (Δ₂ := [x]) g
+        (S.comp γ (Ψ₁ := []) (Ψ₂ := [x]) (Δ₁ := [S.dual γ]) (Δ₂ := [γ]) f dγ)) =
+      S.comp γ (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ]) (Δ₂ := [x])
+        (S.comp y (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ]) (Δ₂ := []) ey g)
+        (S.comp γ (Ψ₁ := []) (Ψ₂ := [x]) (Δ₁ := [S.dual γ]) (Δ₂ := [γ]) f dγ) := by
+    law' S.laws.assoc_after γ y (Δ₁ := [S.dual γ]) (Δ₂ := [x]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [])
+      (Ω₁ := []) (Ω₂ := []) (S.comp γ (Ψ₁ := []) (Ψ₂ := [x]) (Δ₁ := [S.dual γ]) (Δ₂ := [γ]) f dγ)
+      g ey
+  have e₃ : S.comp γ (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ]) (Δ₂ := [x]) eγ
+      (S.comp γ (Ψ₁ := []) (Ψ₂ := [x]) (Δ₁ := [S.dual γ]) (Δ₂ := [γ]) f dγ) =
+      S.act (ListIso.parallelInAB [S.dual γ] [] [] [] [x] [] [])
+        (S.comp γ (Ψ₁ := []) (Ψ₂ := [x]) (Δ₁ := [S.dual γ]) (Δ₂ := []) f
+          (S.comp γ (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ, γ]) (Δ₂ := []) eγ dγ)) := by
+    law S.laws.parallel_in_ab γ γ (Δ₁ := [S.dual γ]) (Δ₂ := []) (Δ₃ := []) (Ψ₁ := []) (Ψ₂ := [x])
+      (Ω₁ := []) (Ω₂ := []) dγ f eγ
+  rw [e₂, hg, e₃, lγ.counit_right, S.comp_idt]
+  exact S.act_eq_self _ rfl f
+
+/-- **P3, second projection**: `π₂ ∘ ⟨f, g⟩ = g` when `f` preserves `ε`. -/
+theorem proj₂_pair (Γ : CObj S) (f : S.Hom [S.dual Γ.carrier, X.carrier])
+    (g : S.Hom [S.dual Γ.carrier, Y.carrier]) (hf : PresEps Γ X f) :
+    S.ucomp (T.proj₂ X Y) (T.pair Γ f g) = g := by
+  rcases X with ⟨x, dx, ex, lx⟩
+  rcases Y with ⟨y, dy, ey, ly⟩
+  rcases Γ with ⟨γ, dγ, eγ, lγ⟩
+  unfold StarPoly.ucomp proj₂
+  unfold PresEps at hf
+  simp only at hf ⊢
+  have e₁ : S.comp (T.par x y) (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual γ]) (Δ₂ := [])
+      (S.comp x (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [y]) ex (T.cot x y))
+      (T.pair ⟨γ, dγ, eγ, lγ⟩ f g) =
+      S.comp x (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ]) (Δ₂ := [y]) ex
+        (S.comp (T.par x y) (Ψ₁ := []) (Ψ₂ := [x, y]) (Δ₁ := [S.dual γ]) (Δ₂ := []) (T.cot x y)
+          (T.pair ⟨γ, dγ, eγ, lγ⟩ f g)) := by
+    law S.laws.assoc_after (T.par x y) x (Δ₁ := [S.dual γ]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := [])
+      (Ψ₃ := [y]) (Ω₁ := []) (Ω₂ := []) (T.pair ⟨γ, dγ, eγ, lγ⟩ f g) (T.cot x y) ex
+  rw [e₁, unpack_pair]
+  unfold pairRaw
+  simp only
+  have e₂ : S.comp x (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ]) (Δ₂ := [y]) ex
+      (S.comp γ (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual γ]) (Δ₂ := [x]) g
+        (S.comp γ (Ψ₁ := []) (Ψ₂ := [x]) (Δ₁ := [S.dual γ]) (Δ₂ := [γ]) f dγ)) =
+      S.act (ListIso.parallelInAB [S.dual γ] [] [] [] [y] [] [])
+        (S.comp γ (Ψ₁ := []) (Ψ₂ := [y]) (Δ₁ := [S.dual γ]) (Δ₂ := []) g
+          (S.comp x (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ, γ]) (Δ₂ := []) ex
+            (S.comp γ (Ψ₁ := []) (Ψ₂ := [x]) (Δ₁ := [S.dual γ]) (Δ₂ := [γ]) f dγ))) := by
+    law S.laws.parallel_in_ab γ x (Δ₁ := [S.dual γ]) (Δ₂ := []) (Δ₃ := []) (Ψ₁ := []) (Ψ₂ := [y])
+      (Ω₁ := []) (Ω₂ := []) (S.comp γ (Ψ₁ := []) (Ψ₂ := [x]) (Δ₁ := [S.dual γ]) (Δ₂ := [γ]) f dγ)
+      g ex
+  have e₃ : S.comp x (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ, γ]) (Δ₂ := []) ex
+      (S.comp γ (Ψ₁ := []) (Ψ₂ := [x]) (Δ₁ := [S.dual γ]) (Δ₂ := [γ]) f dγ) =
+      S.comp γ (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ]) (Δ₂ := [γ])
+        (S.comp x (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [S.dual γ]) (Δ₂ := []) ex f) dγ := by
+    law' S.laws.assoc_after γ x (Δ₁ := [S.dual γ]) (Δ₂ := [γ]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [])
+      (Ω₁ := []) (Ω₂ := []) dγ f ex
+  rw [e₂, e₃, hf, lγ.counit_left, S.comp_idt]
+  exact S.act_eq_self _ rfl g
+
+end Cotensor
+
+end TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
