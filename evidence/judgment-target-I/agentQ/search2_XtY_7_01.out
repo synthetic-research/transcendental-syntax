@@ -1,0 +1,16 @@
+n=1 done, {'candidates': 0, '|S(A,P)| ok': 0, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=2 done, {'candidates': 1, '|S(A,P)| ok': 1, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=3 done, {'candidates': 1, '|S(A,P)| ok': 1, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=4 done, {'candidates': 33, '|S(A,P)| ok': 13, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=5 done, {'candidates': 33, '|S(A,P)| ok': 13, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+   reject (((X~ * X) | (X * Y)) * (X~ | X)): |S(A,P)|=1 m=2 |End P|>5
+   reject (((X~ * X) | X) * (X~ | X) * Y): |S(A,P)|=1 m=2 |End P|>5
+   reject (((X * Y) | (Y~ * Y)) * (Y~ | Y)): |S(A,P)|=1 m=2 |End P|>5
+   reject (((X * Y) | X~) * (X~ | X) * X): |S(A,P)|=1 m=2 |End P|>5
+   reject (((X * Y) | Y~) * (Y~ | Y) * Y): |S(A,P)|=1 m=2 |End P|>5
+   reject (((Y~ * Y) | Y) * (Y~ | Y) * X): |S(A,P)|=1 m=2 |End P|>5
+   reject ((X~ | X) * (X~ | X) * X * Y): |S(A,P)|=1 m=2 |End P|>5
+   reject ((Y~ | Y) * (Y~ | Y) * X * Y): |S(A,P)|=1 m=2 |End P|>5
+n=6 done, {'candidates': 1576, '|S(A,P)| ok': 239, 'm>=2': 8, '|End P| = m^2': 0, 'products': 0}, 0.3s
+n=7 done, {'candidates': 1576, '|S(A,P)| ok': 239, 'm>=2': 8, '|End P| = m^2': 0, 'products': 0}, 2.2s
+FOUND []

@@ -1,0 +1,11 @@
+formulas with both copy (A -> A(x)A) and discard (A -> []): 0
+p-t=-2 copy=False discard=False parcopy=False : 56
+p-t=-2 copy=False discard=True parcopy=False : 72
+p-t=-1 copy=False discard=False parcopy=False : 12
+p-t=-1 copy=False discard=True parcopy=True : 4
+p-t=0 copy=False discard=False parcopy=False : 112
+p-t=0 copy=False discard=False parcopy=True : 148
+p-t=1 copy=False discard=False parcopy=True : 12
+p-t=1 copy=True discard=False parcopy=True : 4
+p-t=2 copy=False discard=False parcopy=True : 56
+p-t=2 copy=True discard=False parcopy=True : 72

@@ -1,0 +1,28 @@
+n=1 done, {'candidates': 1, '|S(A,P)| ok': 1, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=2 done, {'candidates': 1, '|S(A,P)| ok': 1, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=3 done, {'candidates': 11, '|S(A,P)| ok': 6, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=4 done, {'candidates': 11, '|S(A,P)| ok': 6, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+   reject (((X~ * X) | X) * (X~ | X)): |S(A,P)|=1 m=2 |End P|>5
+   reject ((X~ | X) * (X~ | X) * X): |S(A,P)|=1 m=2 |End P|>5
+n=5 done, {'candidates': 329, '|S(A,P)| ok': 72, 'm>=2': 2, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=6 done, {'candidates': 329, '|S(A,P)| ok': 72, 'm>=2': 2, '|End P| = m^2': 0, 'products': 0}, 0.2s
+   reject (((((X~ * X) | X~) * (X~ | X)) | X) * X): |S(A,P)|=1 m=2 |End P|>5
+   reject (((((X~ * X) | X~) * X) | X) * (X~ | X)): |S(A,P)|=1 m=3 |End P|>10
+   reject (((((X~ * X) | X) * (X~ | X)) | X~) * X): |S(A,P)|=1 m=2 |End P|>5
+   reject (((((X~ * X) | X) * X~) | X) * (X~ | X)): |S(A,P)|=1 m=3 |End P|>10
+   reject ((((X~ | X) * (X~ | X) * X~) | X) * X): |S(A,P)|=1 m=2 |End P|>5
+   reject ((((X~ | X) * (X~ | X) * X) | X~) * X): |S(A,P)|=1 m=2 |End P|>5
+   reject ((((X~ | X) * X~) | X) * ((X~ * X) | X)): |S(A,P)|=1 m=3 |End P|>10
+   reject ((((X~ | X) * X~) | X) * (X~ | X) * X): |S(A,P)|=1 m=3 |End P|>10
+   reject ((((X~ | X) * X~ * X) | X) * (X~ | X)): |S(A,P)|=1 m=3 |End P|>10
+   reject ((((X~ | X) * X) | X~) * ((X~ * X) | X)): |S(A,P)|=1 m=2 |End P|>5
+   reject ((((X~ | X) * X) | X~) * (X~ | X) * X): |S(A,P)|=1 m=3 |End P|>10
+   reject (((X~ * X) | X~ | X) * ((X~ * X) | X)): |S(A,P)|=1 m=2 |End P|>5
+   reject (((X~ * X) | X~ | X) * (X~ | X) * X): |S(A,P)|=1 m=3 |End P|>10
+   reject (((X~ * X) | X) * (X~ | X) * (X~ | X)): |S(A,P)|=1 m=6 |End P|>37
+   reject ((X~ | X) * (X~ | X) * (X~ | X) * X): |S(A,P)|=1 m=6 |End P|>37
+   reject ((((X~ * X) | X~) * (X~ | X) * X) | X): |S(A,P)|=1 m=2 |End P|>5
+   reject ((((X~ * X) | X) * (X~ | X) * X~) | X): |S(A,P)|=1 m=2 |End P|>5
+   reject (((X~ | X) * (X~ | X) * X~ * X) | X): |S(A,P)|=1 m=2 |End P|>5
+n=7 done, {'candidates': 16067, '|S(A,P)| ok': 1323, 'm>=2': 20, '|End P| = m^2': 0, 'products': 0}, 3.5s
+FOUND []

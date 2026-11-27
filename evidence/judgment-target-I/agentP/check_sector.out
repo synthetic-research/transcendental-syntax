@@ -1,0 +1,14 @@
+B: sampled generated tests at |- X, X^perp: 282
+    axiom orthogonal to all sampled tests: True
+    padded orthogonal to all sampled tests: True
+    unshared orthogonal to all sampled tests: True
+    sign test (blank + [-0(l)] + [+1(r)]): {'axiom': True, 'padded': True, 'unshared': False}
+    axiom vs padded  : {'erased-dispute equal': True, 'raw-dispute equal': False, 'output equal': False}
+    axiom vs unshared: {'erased-dispute equal': False, 'raw-dispute equal': False, 'output equal': False}
+C: sampled generated tests at |- X(x)X, X^perp, X^perp, Y: 3456
+    Phi1, Phi2 orthogonal to all sampled tests: True True
+    Phi1 vs Phi2: {'erased-dispute equal': False, 'raw-dispute equal': False, 'output equal': True}
+    case-1 test q0 = {1, 4} (one colour): Phi1 True Phi2 False
+    e.g. test [[('s', -1, 0, ('v', 0)), ('s', -1, 1, ('v', 2))], [('s', 1, 2, ('v', 0))], [('s', 1, 3, ('v', 0))], [('s', -1, 4, ('f', 'dot', (('v', 0), ('v', 0)))), ('s', 1, 4, ('f', 'r', ()))]]
+      output Phi1: (('s', 1, 4, ('f', 'r', ())),)
+      output Phi2: (('s', 1, 4, ('f', 'r', ())),)

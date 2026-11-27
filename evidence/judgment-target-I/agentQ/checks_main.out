@@ -1,0 +1,18 @@
+(a)
+  A = X      |S(Gamma_N(A), A)|, N=1..4: [1, 2, 6, 24]  N! = [1, 2, 6, 24]
+  A = X(x)X  |S(Gamma_N(A), A)|, N=1..4: [2, 4, 12, 48]  N! = [1, 2, 6, 24]
+  A = X-oX   |S(Gamma_N(A), A)|, N=1..4: [2, 6, 24, 120]  N! = [1, 2, 6, 24]
+  A = X|X~   |S(Gamma_N(A), A)|, N=1..4: [2, 6, 24, 120]  N! = [1, 2, 6, 24]
+  A = X(x)Y  |S(Gamma_N(A), A)|, N=1..4: [1, 2, 6, 24]  N! = [1, 2, 6, 24]
+(b)
+  P = X (x) (X-oX) (x) (X-oX)      (N, |S(Gamma_N,P)|, |S(Gamma_N,X)|^2): [(1, 3, 1), (2, 10, 4), (3, 42, 36), (4, 216, 576)]
+  P = ((X~ (x) X) | X) (x) (X-oX)  (N, |S(Gamma_N,P)|, |S(Gamma_N,X)|^2): [(1, 3, 1), (2, 10, 4), (3, 42, 36), (4, 216, 576)]
+  P = ((X-oX)(x)(X-oX)) -o X       (N, |S(Gamma_N,P)|, |S(Gamma_N,X)|^2): [(1, 6, 1), (2, 24, 4), (3, 120, 36), (4, 720, 576)]
+(c)
+  Z = X (x) (X-oX): |S(X,X)|=1 |S(Z,X)|=1 |S(X,Z)|=1 |S(Z,Z)|=2
+  W = ((X-oX)(x)(X-oX)) -o X: |S(X,X)|=1 |S(W,X)|=1 |S(X,W)|=2 |S(W,W)|=12
+  global points X -> W: [[(1, 0), (3, 2), (5, 4)], [(1, 4), (3, 0), (5, 2)]]
+(d)
+  |S(X,X)| = 1 ; defect of [X^perp, X (x) X] = -1 ; G-nets there (agent M, all degrees): 0
+  Delta = X (x) X (x) (X~ | X~ | X): |S(Delta, X)| = 2 [[(2, 0), (3, 1), (5, 4)], [(2, 1), (3, 0), (5, 4)]]
+  G-nets at [X^perp | X^perp, X] (X (x) X -> X, degree 1), agent M: 3

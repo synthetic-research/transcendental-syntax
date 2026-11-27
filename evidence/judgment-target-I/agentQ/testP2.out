@@ -1,0 +1,9 @@
+X                                  |S(G,P2)| =    1   |S(G,X)|^2 =    1   ok
+X (x) (X -o X)                     |S(G,P2)| =    3   |S(G,X)|^2 =    1   MISMATCH
+P2                                 |S(G,P2)| =   12   |S(G,X)|^2 =    4   MISMATCH
+Gamma_2 = X(x)X(x)((X(x)X) -o X)   |S(G,P2)| =   10   |S(G,X)|^2 =    4   MISMATCH
+Gamma_3                            |S(G,P2)| =   42   |S(G,X)|^2 =   36   MISMATCH
+Gamma_4                            |S(G,P2)| =  216   |S(G,X)|^2 =  576   MISMATCH
+(X -o X) -o X                      |S(G,P2)| =    1   |S(G,X)|^2 =    1   ok
+Gamma = P2 (x) X (degree 1): |S(G,X)| = 36 (agent M enumerator) 0s
+Gamma = P2 (x) X (degree 1): |S(G,P2)| = 450  vs |S(G,X)|^2 = 1296 2s

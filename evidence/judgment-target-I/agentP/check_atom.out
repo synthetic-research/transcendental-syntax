@@ -1,0 +1,14 @@
+sample of Omega^perp: 417 tests
+sampled tests not orthogonal to both generators: 0
+one-ray candidates passing the sample: 6  predicted (generalise 0.Y): 6  agree: True
+  passing payloads: [('v', 0), ('v', 1), ('f', 'dot', (('v', 0), ('v', 1))), ('f', 'dot', (('v', 1), ('v', 0))), ('f', 'dot', (('f', 'r', ()), ('v', 0))), ('f', 'dot', (('f', 'r', ()), ('v', 1)))]
+two-ray / two-star candidates rejected by the sample: 360 of 360
+padded members [+l(t), pad(...)] pass the whole sample: ok
+test [-l(l)] in Omega^perp: False  verdicts: {'X': True, 'Z.W': False, 'r.W': False}
+test [-l(l.l)] in Omega^perp: False  verdicts: {'X': True, 'Z.W': True, 'r.W': False}
+points X Z.W : erased-dispute equal False  output-equal False
+points X r.W : erased-dispute equal False  output-equal False
+points Z.W r.W : erased-dispute equal False  output-equal False
+point X vs padded: erased-dispute equal True  raw-dispute equal False  output-equal False
+point Z.W vs padded: erased-dispute equal True  raw-dispute equal False  output-equal False
+point r.W vs padded: erased-dispute equal True  raw-dispute equal False  output-equal False

@@ -1,0 +1,23 @@
+Sector |- ((X0^ | X0^) | (X0 * X0)): 2 sign-tested members (G-nets) up to ~E
+   G-net d with |D(d)| = 0 8
+   G-net d with |D(d)| = 1 8
+   G-net duplicators tried 16
+   cyclic components with unsolvable base (treated as dead) 52
+   id(x)a duplicates exactly a 2
+   padded member still duplicated by id(x)a 2
+   random/perturbed d with |D(d)| = 0 2761
+   random/perturbed d with |D(d)| = 1 239
+Sector |- (X0^ | (X0^ | X0)): 3 sign-tested members (G-nets) up to ~E
+   G-net d with |D(d)| = 0 4
+   G-net d with |D(d)| = 1 8
+   G-net duplicators tried 12
+   cyclic components with unsolvable base (treated as dead) 62
+   id(x)a duplicates exactly a 3
+   padded member still duplicated by id(x)a 3
+   random/perturbed d with |D(d)| = 0 2765
+   random/perturbed d with |D(d)| = 1 235
+Class-linearity cross-check on |- (X0^ | (X0^ | X0)) (vmax 8): {'agree': 102, 'classes with a repeated star': 0, 'infinite': 48}
+
+real	0m1.341s
+user	0m1.328s
+sys	0m0.010s

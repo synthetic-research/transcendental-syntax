@@ -1,0 +1,14 @@
+  delta' passes the test family True
+  eps passes True
+  p1 passes True
+  p2 passes True
+  f = [+0(x), -1(i.x)] passes True
+  eps o f = eps True
+  delta' o f = (f par f) o delta' True
+  f != id up to presentation True
+  blank + [-0(w), +1(w)]: id orthogonal False f orthogonal True
+  tau o delta3 = delta3 True
+  p3 o tau = p3 True
+  p1 o tau = p2 True
+  tau != id True
+  p_k o delta3 = id (k=1,2,3) True

@@ -1,0 +1,2 @@
+R2 closed under composition; Phi_P2 restricted to R2 is a bijection onto S(P2,X)^2: True ; Phi_X: |{D}| = 1 = |S(X,X)|^2; pi != pi': True
+full hom-sets: |S(X,P2)| = 1 |S(P2,X)| = 2 |S(P2,P2)| = 12 -> in the FULL subcategory {X, P2}, Phi_P2 is not injective (12 > 4).

@@ -1,0 +1,14 @@
+Part 1: P2 = (X0 * ((X0^ | X0) * (X0^ | X0))) | weight 0 0
+  |Hom(X,P2)| = 1 |Hom(P2,X)| = 2 |Hom(P2,P2)| = 12
+  automorphisms of P2 (all-crossing nets): 2
+  section D with 2 retractions
+   swap t found: 1
+   R2 closed under composition: True | distinct P->P arrows: 4
+   Z = X : pairing bijective: True
+   Z = P : pairing bijective: True
+Part 2/3 (Y in ['X0', '(X0 * X0^)', '(X0 | X0^)', '(X0 * X0)', '(X0 | X0)'] , P up to 5 leaves):
+   checked (D, q, t) 769
+   pairs (Y,P) with a map Y->P 747
+   sections by number of retractions: {0: 900, 1: 449, 2: 136}
+P_2 = (X0 * ((X0^ | X0) * (X0^ | X0))): section with 2 retractions; 2 automorphisms fix D; Lemma T failures 0; ternary configurations 0
+P_3 = (X0 * ((X0^ | X0) * ((X0^ | X0) * (X0^ | X0)))): section with 6 retractions; 6 automorphisms fix D; Lemma T failures 0; ternary configurations 0

@@ -1,0 +1,8 @@
+Y in ['X0'] , P up to 7 leaves:
+   checked (D, q, t) 29689
+   pairs (Y,P) with a map Y->P 42107
+   sections by number of retractions: {0: 140164, 1: 12025, 2: 2088, 3: 1664, 6: 256}
+
+real	14m26.278s
+user	14m19.822s
+sys	0m0.243s

@@ -1,0 +1,32 @@
+import Experiments.LocalisedStellar.GNetStarPolycategory
+import Experiments.LocalisedStellar.UnitLaws
+import Experiments.LocalisedStellar.IdentityFailures
+import Experiments.LocalisedStellar.PlacementTrees
+import Experiments.LocalisedStellar.AddressIndependence
+import Calibration.LocatedStructuralCompletenessExamples
+import TranscendentalSyntax.LocatedPolarityFlip
+
+open TranscendentalSyntax.MLL
+open TranscendentalSyntax.MLL.LocalisedStellar
+
+#check @orthogonal_context_iff
+#check @orthogonal_erasedEquivalent_iff
+#check @erasedEquivalent_wiredCut
+#check @gnetIso
+#check @erasedArrows_rightStarUnits
+#check @signTested_wiredCut
+#check @signTestedAt_nonneg
+#check @wiredCut_mem
+#check @wiredCut_assoc
+#check @wiredCut_independent
+#check @comp_identity_iff
+#check @admissibleAt_wiredCut_right
+#check @IsSignTestedArrow.admissible
+#check @naive_cut_execution
+#check @placed_test_tree
+#check @exists_placedTests
+#check @GNet.signTested
+#check @LocatedStructuralCompletenessExamples.oneRayBasis_switchingTest
+#check @LocatedStructuralCompletenessExamples.oneRayBasis_condition
+#check @LocatedBasis.sequent_flipClosed
+#check @FlipClosed.negAt

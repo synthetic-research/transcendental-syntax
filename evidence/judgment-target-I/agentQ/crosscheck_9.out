@@ -1,0 +1,1 @@
+{('IN(L) == good(L)', True): 9772, ('OUT(N) == good(N)', True): 38564, ('r correct == (IN or OUT)', True): 38564}

@@ -1,0 +1,10 @@
+children stored 16:34:37
+  .. {'d=0,b=1': 50000, '|S(X,P)|=1': 274, 'm>=2': 154, 'excluded: some t has a good link': 154} 51s
+  .. {'d=0,b=1': 100000, '|S(X,P)|=1': 458, 'm>=2': 321, 'excluded: some t has a good link': 256, 'excluded: Delta has a good link': 65} 90s
+  .. {'d=0,b=1': 150000, '|S(X,P)|=1': 639, 'm>=2': 502, 'excluded: some t has a good link': 327, 'excluded: Delta has a good link': 175} 118s
+  .. {'d=0,b=1': 200000, '|S(X,P)|=1': 796, 'm>=2': 659, 'excluded: some t has a good link': 393, 'excluded: Delta has a good link': 266} 146s
+  .. {'d=0,b=1': 250000, '|S(X,P)|=1': 1124, 'm>=2': 851, 'excluded: some t has a good link': 393, 'excluded: Delta has a good link': 458} 172s
+  .. {'d=0,b=1': 300000, '|S(X,P)|=1': 1152, 'm>=2': 878, 'excluded: some t has a good link': 393, 'excluded: Delta has a good link': 485} 200s
+  .. {'d=0,b=1': 350000, '|S(X,P)|=1': 1152, 'm>=2': 878, 'excluded: some t has a good link': 393, 'excluded: Delta has a good link': 485} 231s
+n=11 done 239s {'d=0,b=1': 365458, '|S(X,P)|=1': 1152, 'm>=2': 878, 'excluded: some t has a good link': 393, 'excluded: Delta has a good link': 485}
+products found: []

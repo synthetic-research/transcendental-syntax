@@ -1,0 +1,5 @@
+{('OUT-exposure', True): 133}
+[]
+133 ('P != X (x) R', 'T nonempty', 'OUT-exposure', True)
+118 ('P = X (x) R', 'T nonempty', 'OUT-exposure', False)
+P != X(x)R without exposure (first 10): []

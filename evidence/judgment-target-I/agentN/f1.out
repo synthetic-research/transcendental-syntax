@@ -1,0 +1,17 @@
+Formulas with defect -2 and zero charge (n = 2, 4 leaves, over one or two atoms):
+   (delta, eps) counital 532
+   (delta, eps) counital + coassociative 532
+   (delta, eps) counital + coassociative + cocommutative 0
+   delta 5188
+   delta coassociative 2740
+   delta cocommutative 0
+   formulas 452
+  examples with a counital coassociative par-comonoid: ['(X0 * X0^)', '(X0^ * X0)', '(X0 * (X0 * (X0^ | X0^)))', '(X0 * (X0^ | (X0 * X0^)))']
+A = X (x) X^perp: {'delta': 2, 'delta cocommutative': 0, 'delta coassociative': 2, '(delta, eps) counital': 2, '(delta, eps) counital + coassociative': 2, '(delta, eps) counital + coassociative + cocommutative': 0}
+G-nets of |- X, X^perp, X^perp (delta for X^perp, degree 1): [((frozenset({0, 1, 2}),), (frozenset({0, 1, 2}),)), ((frozenset({0, 1, 2}),), (frozenset({0, 1}), frozenset({2}))), ((frozenset({0, 1, 2}),), (frozenset({0, 2}), frozenset({1})))]
+   net [[0, 1, 2]] [[0, 1, 2]] cocommutative: True
+   net [[0, 1, 2]] [[0, 1], [2]] cocommutative: False
+   net [[0, 1, 2]] [[0, 2], [1]] cocommutative: False
+G-nets of |- X^perp, X, X (delta for X, degree 1):
+   net [[0, 1, 2]] [[0, 1], [2]] cocommutative: False
+   net [[0, 1, 2]] [[0, 2], [1]] cocommutative: False

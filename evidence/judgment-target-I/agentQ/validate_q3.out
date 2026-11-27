@@ -1,0 +1,5 @@
+V2 one atom, objects <= 3 leaves: composites checked 13378 2s
+V2 two atoms, objects <= 2 leaves: 132 2s
+V2 two atoms, objects <= 3 leaves, 200000 random triples (same-degree ones checked): 136 3s
+V3 one atom, objects <= 3 leaves: associativity instances 180690 25s
+V3 two atoms, objects <= 2 leaves: 260 25s

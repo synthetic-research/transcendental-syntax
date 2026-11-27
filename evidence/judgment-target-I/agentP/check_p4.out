@@ -1,0 +1,15 @@
+E1: linear G-nets of |- X(x)X, X, X^perp^3: 12 ; pairings with >= 2 groupings: 6
+   linking [[0, 5], [1, 3], [2, 4]]
+   p stars [[0, 2, 4, 5], [1, 3]]   q stars [[0, 5], [1, 2, 3, 4]]
+   identity F1 found: True ; linear G-nets F2 of |- X^perp par X^perp, X, X: 2
+   F1 (identity)  F.p == F.q: False   (stars of F.p: [[0, 2, 3, 4], [1, 5]])
+   F2#0           F.p == F.q: True   (stars of F.p: [[0, 1, 2, 3, 4, 5]])
+   F2#1           F.p == F.q: True   (stars of F.p: [[0, 1, 2, 3, 4, 5]])
+   case-1 test, block [1, 2] : p passes True ; q passes False
+E2: G-nets of |- X^perp, Y^perp par Y: 1 ; with leaf 0 a lone class: 1 [([[0, 1, 2]], [[0], [1, 2]])]
+   point X : output of [+0(t)] (+) F3 = (('s', -1, 1, ('v', 0)), ('s', 1, 2, ('v', 0)))
+   point Z.W : output of [+0(t)] (+) F3 = (('s', -1, 1, ('v', 0)), ('s', 1, 2, ('v', 0)))
+   point r.W : output of [+0(t)] (+) F3 = (('s', -1, 1, ('v', 0)), ('s', 1, 2, ('v', 0)))
+   point X : output of [+0(t)] (+) id = (('s', 1, 1, ('v', 0)),)
+   point Z.W : output of [+0(t)] (+) id = (('s', 1, 1, ('f', 'dot', (('v', 0), ('v', 1)))),)
+   point r.W : output of [+0(t)] (+) id = (('s', 1, 1, ('f', 'dot', (('f', 'r', ()), ('v', 0)))),)

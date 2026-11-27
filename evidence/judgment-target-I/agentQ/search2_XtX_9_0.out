@@ -1,0 +1,106 @@
+n=1 done, {'candidates': 0, '|S(A,P)| ok': 0, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=2 done, {'candidates': 1, '|S(A,P)| ok': 0, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=3 done, {'candidates': 1, '|S(A,P)| ok': 0, 'm>=2': 0, '|End P| = m^2': 0, 'products': 0}, 0.0s
+   reject (((X * X) | X~) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject ((X~ * X) | (X * X)): |S(A,P)|=4 m=2 |End P|>5
+n=4 done, {'candidates': 9, '|S(A,P)| ok': 2, 'm>=2': 2, '|End P| = m^2': 0, 'products': 0}, 0.0s
+n=5 done, {'candidates': 9, '|S(A,P)| ok': 2, 'm>=2': 2, '|End P| = m^2': 0, 'products': 0}, 0.0s
+   reject (((((X~ * X) | X) * X) | X~) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((X~ | X~) * X) | (X * X)) * X): |S(A,P)|=4 m=4 |End P|=12
+   reject ((((X~ | X) * X~) | (X * X)) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((X~ | X) * X) | (X~ * X)) * X): |S(A,P)|=4 m=4 |End P|>17
+   reject ((((X~ | X) * X * X) | X~) * X): |S(A,P)|=4 m=4 |End P|>17
+   reject (((X~ * X) | (X~ * X) | X) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject (((X~ * X) | (X * X)) * (X~ | X)): |S(A,P)|=4 m=6 |End P|=30
+   reject (((X~ * X) | X) * ((X * X) | X~)): |S(A,P)|=4 m=2 |End P|>5
+   reject (((X * X) | X~) * (X~ | X) * X): |S(A,P)|=4 m=6 |End P|=30
+   CANDIDATE (((X * X) | X~ | X~) * X * X) m=4: bijective pairs []
+   reject ((((X~ * X) | X) * X~) | (X * X)): |S(A,P)|=4 m=2 |End P|>5
+   CANDIDATE (((X~ | X~) * X * X) | (X * X)) m=4: bijective pairs []
+   reject (((X~ | X) * X~ * X) | (X * X)): |S(A,P)|=4 m=2 |End P|>5
+n=6 done, {'candidates': 143, '|S(A,P)| ok': 30, 'm>=2': 15, '|End P| = m^2': 2, 'products': 0}, 0.0s
+n=7 done, {'candidates': 143, '|S(A,P)| ok': 30, 'm>=2': 15, '|End P| = m^2': 2, 'products': 0}, 0.1s
+   reject (((((((X~ * X) | X~) * X) | X) * X) | X~) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject (((((((X~ * X) | X) * X~) | X) * X) | X~) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((((X~ | X~) * X) | X~) * X) | (X * X)) * X): |S(A,P)|=4 m=8 |End P|=32
+   reject ((((((X~ | X) * X~) | (X~ * X)) * X) | X) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((((X~ | X) * X~) | X~) * X) | (X * X)) * X): |S(A,P)|=4 m=4 |End P|=14
+   reject ((((((X~ | X) * X~) | X) * X~) | (X * X)) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((((X~ | X) * X~) | X) * X * X) | X~) * X): |S(A,P)|=4 m=4 |End P|>17
+   reject ((((((X~ | X) * X~ * X) | X) * X) | X~) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((((X~ | X) * X) | (X~ * X)) * X~) | X) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((((X~ | X) * X) | X~) * X~) | (X * X)) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((((X~ | X) * X) | X~) * X * X) | X~) * X): |S(A,P)|=4 m=8 |End P|>65
+   reject (((((X~ * X) | (X~ * X)) * (X~ | X)) | X) * X): |S(A,P)|=4 m=4 |End P|>17
+   reject (((((X~ * X) | (X~ * X) | X~) * X) | X) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject (((((X~ * X) | (X~ * X) | X) * X~) | X) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject (((((X~ * X) | X~) * X) | X) * ((X * X) | X~)): |S(A,P)|=4 m=2 |End P|>5
+   reject (((((X~ * X) | X~ | X) * X~) | (X * X)) * X): |S(A,P)|=4 m=2 |End P|>5
+   reject (((((X~ * X) | X~ | X) * X * X) | X~) * X): |S(A,P)|=4 m=4 |End P|>17
+   reject (((((X~ * X) | X) * ((X~ * X) | X)) | X~) * X): |S(A,P)|=4 m=2 |End P|>5
+   CANDIDATE (((((X~ * X) | X) * (X~ | X~)) | (X * X)) * X) m=4: bijective pairs []
+   reject (((((X~ * X) | X) * (X~ | X) * X) | X~) * X): |S(A,P)|=4 m=6 |End P|>37
+   reject (((((X~ * X) | X) * X~) | ((X~ | X) * X)) * X): |S(A,P)|=4 m=4 |End P|>17
+   reject (((((X~ * X) | X) * X~) | (X * X)) * (X~ | X)): |S(A,P)|=4 m=8 |End P|>65
+   reject (((((X~ * X) | X) * X~) | X) * ((X * X) | X~)): |S(A,P)|=4 m=2 |End P|>5
+   reject (((((X~ * X) | X) * X) | ((X~ | X~) * X)) * X): |S(A,P)|=4 m=4 |End P|=14
+   reject (((((X~ * X) | X) * X) | X~) * ((X~ * X) | X)): |S(A,P)|=4 m=2 |End P|>5
+   reject (((((X~ * X) | X) * X) | X~) * (X~ | X) * X): |S(A,P)|=4 m=8 |End P|=56
+   reject (((((X~ * X) | X) * X) | X~ | X~) * X * X): |S(A,P)|=4 m=4 |End P|>17
+   reject (((((X * X) | X~) * (X~ | X)) | X~) * X * X): |S(A,P)|=4 m=12 |End P|=76
+   reject (((((X * X) | X~ | X~) * X) | X~) * X * X): |S(A,P)|=4 m=8 |End P|=56
+   reject ((((X~ | X~) * (X~ | X)) | (X * X)) * X * X): |S(A,P)|=4 m=8 |End P|=40
+   reject ((((X~ | X~) * (X~ | X) * X) | (X * X)) * X): |S(A,P)|=4 m=8 |End P|=32
+   reject ((((X~ | X~) * X) | ((X~ | X) * X * X)) * X): |S(A,P)|=4 m=8 |End P|=52
+   CANDIDATE ((((X~ | X~) * X) | (X * X)) * ((X~ * X) | X)) m=4: bijective pairs []
+   reject ((((X~ | X~) * X) | (X * X)) * (X~ | X) * X): |S(A,P)|=4 m=16 |End P|=84
+   reject ((((X~ | X~) * X) | (X * X) | X~) * X * X): |S(A,P)|=4 m=8 |End P|=40
+   reject ((((X~ | X~) * X * X) | (X * X)) * (X~ | X)): |S(A,P)|=4 m=16 |End P|=112
+   reject ((((X~ | X) * (X~ | X)) | (X~ * X)) * X * X): |S(A,P)|=4 m=12 |End P|=132
+   reject ((((X~ | X) * (X~ | X) * X~) | (X * X)) * X): |S(A,P)|=4 m=4 |End P|>17
+   reject ((((X~ | X) * (X~ | X) * X * X) | X~) * X): |S(A,P)|=4 m=12 |End P|>145
+   reject ((((X~ | X) * X~) | ((X~ | X) * X * X)) * X): |S(A,P)|=4 m=4 |End P|>17
+   reject ((((X~ | X) * X~) | (X~ * X) | X) * X * X): |S(A,P)|=4 m=4 |End P|>17
+   CANDIDATE ((((X~ | X) * X~) | (X * X)) * ((X~ * X) | X)) m=4: bijective pairs []
+   reject ((((X~ | X) * X~) | (X * X)) * (X~ | X) * X): |S(A,P)|=4 m=8 |End P|=56
+   reject ((((X~ | X) * X~) | (X * X) | X~) * X * X): |S(A,P)|=4 m=4 |End P|>17
+   reject ((((X~ | X) * X~) | X) * ((X~ * X) | (X * X))): |S(A,P)|=4 m=6 |End P|>37
+   reject ((((X~ | X) * X~) | X) * ((X * X) | X~) * X): |S(A,P)|=4 m=6 |End P|>37
+   reject ((((X~ | X) * X~ * X) | ((X~ | X) * X)) * X): |S(A,P)|=4 m=4 |End P|>17
+   reject ((((X~ | X) * X~ * X) | (X * X)) * (X~ | X)): |S(A,P)|=4 m=8 |End P|>65
+   reject ((((X~ | X) * X~ * X) | X) * ((X * X) | X~)): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((X~ | X) * X) | (X~ * X)) * ((X~ * X) | X)): |S(A,P)|=4 m=6 |End P|>37
+   reject ((((X~ | X) * X) | (X~ * X)) * (X~ | X) * X): |S(A,P)|=4 m=16 |End P|=154
+   reject ((((X~ | X) * X) | (X~ * X) | X~) * X * X): |S(A,P)|=4 m=8 |End P|>65
+   reject ((((X~ | X) * X) | X~) * ((X~ * X) | (X * X))): |S(A,P)|=4 m=10 |End P|=84
+   reject ((((X~ | X) * X) | X~) * ((X * X) | X~) * X): |S(A,P)|=4 m=14 |End P|=116
+   reject ((((X~ | X) * X * X) | X~) * ((X~ * X) | X)): |S(A,P)|=4 m=4 |End P|>17
+   reject ((((X~ | X) * X * X) | X~) * (X~ | X) * X): |S(A,P)|=4 m=16 |End P|=182
+   CANDIDATE ((((X~ | X) * X * X) | X~ | X~) * X * X) m=8: bijective pairs []
+   reject (((X~ * X) | (X~ * X) | X~ | X) * X * X): |S(A,P)|=4 m=4 |End P|>17
+   reject (((X~ * X) | (X~ * X) | X) * ((X~ * X) | X)): |S(A,P)|=4 m=2 |End P|>5
+   reject (((X~ * X) | (X~ * X) | X) * (X~ | X) * X): |S(A,P)|=4 m=8 |End P|>65
+   reject (((X~ * X) | (X * X)) * ((X~ * X) | X~ | X)): |S(A,P)|=4 m=6 |End P|>37
+   reject (((X~ * X) | (X * X)) * (X~ | X) * (X~ | X)): |S(A,P)|=4 m=24 |End P|=252
+   reject (((X~ * X) | X~ | X) * ((X * X) | X~) * X): |S(A,P)|=4 m=6 |End P|>37
+   reject (((X~ * X) | X) * ((X * X) | X~) * (X~ | X)): |S(A,P)|=4 m=8 |End P|=56
+   reject (((X~ * X) | X) * ((X * X) | X~ | X~) * X): |S(A,P)|=4 m=4 |End P|>17
+   reject (((X * X) | X~) * (X~ | X) * (X~ | X) * X): |S(A,P)|=4 m=24 |End P|=252
+   reject (((X * X) | X~ | X~) * (X~ | X) * X * X): |S(A,P)|=4 m=16 |End P|=112
+   reject ((((((X~ * X) | X~) * X) | X) * X~) | (X * X)): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((((X~ * X) | X) * X~) | X) * X~) | (X * X)): |S(A,P)|=4 m=2 |End P|>5
+   reject (((((X~ | X~) * X) | X~) * X * X) | (X * X)): |S(A,P)|=4 m=8 |End P|=56
+   reject (((((X~ | X) * X~) | X~) * X * X) | (X * X)): |S(A,P)|=4 m=4 |End P|>17
+   reject (((((X~ | X) * X~) | X) * X~ * X) | (X * X)): |S(A,P)|=4 m=2 |End P|>5
+   reject (((((X~ | X) * X~ * X) | X) * X~) | (X * X)): |S(A,P)|=4 m=2 |End P|>5
+   reject (((((X~ | X) * X) | X~) * X~ * X) | (X * X)): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((X~ * X) | X~ | X) * X~ * X) | (X * X)): |S(A,P)|=4 m=2 |End P|>5
+   reject ((((X~ * X) | X) * (X~ | X~) * X) | (X * X)): |S(A,P)|=4 m=4 |End P|>17
+   reject ((((X~ * X) | X) * (X~ | X) * X~) | (X * X)): |S(A,P)|=4 m=4 |End P|>17
+   reject ((((X~ * X) | X) * X) | ((X~ | X~) * X * X)): |S(A,P)|=4 m=4 |End P|>17
+   reject (((X~ | X~) * (X~ | X) * X * X) | (X * X)): |S(A,P)|=4 m=8 |End P|=56
+   CANDIDATE (((X~ | X~) * X * X) | ((X~ | X) * X * X)) m=8: bijective pairs []
+   reject (((X~ | X) * (X~ | X) * X~ * X) | (X * X)): |S(A,P)|=4 m=4 |End P|>17
+n=8 done, {'candidates': 2808, '|S(A,P)| ok': 303, 'm>=2': 96, '|End P| = m^2': 7, 'products': 0}, 1.7s
+n=9 done, {'candidates': 2808, '|S(A,P)| ok': 303, 'm>=2': 96, '|End P| = m^2': 7, 'products': 0}, 2.6s
+FOUND []

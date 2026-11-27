@@ -1,0 +1,6 @@
+  [-0(x), +1(x)] + [+2(y)]  (d = 0, unary star)      passes the family: True
+  [-0(x), +1(x)]            (d = 1)                  passes the family: True
+  [-0(x), +1(x), +2(x)]     (one star, copies x)     passes the family: False  (fails [[('s', 1, 0, ('v', 'S'))], [('s', -1, 1, ('f', '.', (('f', 'r', ()), ('f', 'l', ())))), ('s', -1, 2, ('f', '.', (('f', 'r', ()), ('f', 'l', ()))))]])
+  [-0(x), +1(x), +2(y)]     (one star)               passes the family: False  (fails [[('s', 1, 0, ('v', 'S'))], [('s', -1, 1, ('f', '.', (('f', 'r', ()), ('f', 'l', ())))), ('s', -1, 2, ('f', '.', (('f', 'r', ()), ('f', 'l', ()))))]])
+  discard |- X^perp: empty constellation (d = 1)    passes: True
+  discard |- X^perp: [-0(x)] (unary star)           passes: True

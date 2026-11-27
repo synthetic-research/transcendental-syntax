@@ -1,0 +1,12 @@
+(1) id . emptyset = [[('s', -1, 2, ('v', (1, 0)))]]  (one star [-2(x)]: Lean naive_cut_execution, relocated)
+(2) sample realisers of X^perp: 31
+    g = []  h(g) = [[('s', -1, 2, ('v', (1, 0)))]]
+    g = [[('s', -1, 0, ('v', 0))]]  h(g) = [[('s', -1, 2, ('v', (1, 0)))]]
+    g = [[('s', -1, 0, ('v', 1))]]  h(g) = [[('s', -1, 2, ('v', (1, 0)))]]
+    g = [[('s', -1, 0, ('f', 'dot', (('f', 'r', ()), ('f', 'l', ())))), ('s', 1, 0, ('f', 'dot', (('f', 'l', ()), ('v', 0))))]]  h(g) = [[('s', -1, 2, ('f', 'dot', (('f', 'r', ()), ('f', 'l', ()))))]]
+    g = [[('s', -1, 0, ('f', 'dot', (('f', 'r', ()), ('f', 'r', ())))), ('s', 1, 0, ('f', 'l', ()))]]  h(g) = [[('s', -1, 2, ('f', 'dot', (('f', 'r', ()), ('f', 'r', ()))))]]
+    g = [[('s', -1, 0, ('f', 'dot', (('f', 'r', ()), ('f', 'r', ())))), ('s', 1, 0, ('f', 'dot', (('f', 'l', ()), ('v', 0))))]]  h(g) = [[('s', -1, 2, ('f', 'dot', (('f', 'r', ()), ('f', 'r', ()))))]]
+(3) axiom (U = X^perp) : F.g == F.h(g) on the sample: True ; distinct F.g: 8
+(3) U = X^perp (x) (Y par Y^perp) : F.g == F.h(g) on the sample: True ; distinct F.g: 8
+(3) lone leaf, U = Y^perp par Y : F.g == F.h(g) on the sample: True ; distinct F.g: 1
+    distinct g up to ~E: 20 ; distinct h(g): 8

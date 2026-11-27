@@ -1,0 +1,8 @@
+Y in ['(X0 * X0^)', '(X0 | X0^)', '(X0 * X0)', '(X0 | X0)', '(X0^ * X0)', '(X0^ | X0)'] , P up to 6 leaves:
+   checked (D, q, t) 54988
+   pairs (Y,P) with a map Y->P 25754
+   sections by number of retractions: {0: 88824, 1: 16348, 2: 3800, 3: 5120, 4: 256, 6: 1344}
+
+real	1m43.998s
+user	1m43.923s
+sys	0m0.042s

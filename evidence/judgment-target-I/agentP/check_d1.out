@@ -1,0 +1,5 @@
+["('t', ('a', 0, 1), ('a', 0, 1))", "('a G-nets   4, tests orthogonal to all: True, pairs agreeing with ~E: 6, disagreeing: 0
+["('t', ('a', 0, 1), ('a', 0, 1))", "('a G-nets  84, tests orthogonal to all: True, pairs agreeing with ~E: 3486, disagreeing: 0
+["('t', ('a', 0, 1), ('a', 0, -1))", "(' G-nets   1, tests orthogonal to all: True, pairs agreeing with ~E: 0, disagreeing: 0
+["('a', 0, 1)", "('a', 0, -1)", "('a', 0 G-nets   8, tests orthogonal to all: True, pairs agreeing with ~E: 28, disagreeing: 0
+["('t', ('a', 0, 1), ('a', 1, 1))", "('a G-nets  23, tests orthogonal to all: True, pairs agreeing with ~E: 253, disagreeing: 0
