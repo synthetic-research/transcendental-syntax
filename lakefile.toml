@@ -16,7 +16,7 @@ name = "Calibration"
 [[lean_lib]]
 name = "Experiments"
 
-# Research probes for #58 (C3): R00 comonoid morphisms and products (review 29). Never merged into main. Build with `lake build Probe`.
+# Research probes for #58 (C3): R00 comonoid morphisms and products, and R00 separation and reusable objects (review 29). Never merged into main. Build with `lake build Probe`.
 [[lean_lib]]
 name = "Probe"
 globs = ["Probe.+"]
