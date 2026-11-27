@@ -76,6 +76,11 @@ local macro "law " t:term : tactic => `(tactic| (have h := $t; simp only [StarPo
 /-- **The reverse of a law instance.** -/
 local macro "law' " t:term : tactic => `(tactic| (have h := $t; simp only [StarPoly.act_ofEq] at h; exact h.symm))
 
+/-- **`g` composed into the output `A` of `f`**, with `Δ₁` before it and `Δ₂` after it in `f`, and
+`g`'s outputs `Ψ`: Shulman's `g ∘^r_A f` with `g`'s input first. -/
+local notation:max "cut⟦" A "; " D₁ "; " D₂ "; " Ψ "⟧" =>
+  StarPoly.comp _ A (Ψ₁ := []) (Ψ₂ := Ψ) (Δ₁ := D₁) (Δ₂ := D₂)
+
 namespace StarPoly
 
 variable {α : Type} (S : StarPoly α)
@@ -120,6 +125,18 @@ theorem idt_comp₁₃ {X Y B : α} (f : S.Hom [X, B, Y]) :
     S.comp B (Ψ₁ := []) (Ψ₂ := [B]) (Δ₁ := [X]) (Δ₂ := [Y]) (S.idt B) f =
       S.act (ListIso.swap [X] [B] [Y] []) f := by
   have e := S.laws.equivariance B (Δ₁ := [X]) (Δ₂ := [Y]) (Δ₁' := [X]) (Δ₂' := [Y])
+    (Ψ₁ := [B]) (Ψ₂ := []) (Ψ₁' := []) (Ψ₂' := [B])
+    (ListIso.refl _) (ListIso.swap [] [B] [S.dual B] []) rfl rfl f (S.ident B)
+  rw [S.laws.act_refl, S.laws.unit_left, ← S.laws.act_trans] at e
+  unfold idt
+  rw [e]
+  exact S.act_congr _ _ rfl f
+
+/-- **Left unit**, at the second of four entries. -/
+theorem idt_comp₁₄ {X Y Z B : α} (f : S.Hom [X, B, Y, Z]) :
+    S.comp B (Ψ₁ := []) (Ψ₂ := [B]) (Δ₁ := [X]) (Δ₂ := [Y, Z]) (S.idt B) f =
+      S.act (ListIso.swap [X] [B] [Y, Z] []) f := by
+  have e := S.laws.equivariance B (Δ₁ := [X]) (Δ₂ := [Y, Z]) (Δ₁' := [X]) (Δ₂' := [Y, Z])
     (Ψ₁ := [B]) (Ψ₂ := []) (Ψ₁' := []) (Ψ₂' := [B])
     (ListIso.refl _) (ListIso.swap [] [B] [S.dual B] []) rfl rfl f (S.ident B)
   rw [S.laws.act_refl, S.laws.unit_left, ← S.laws.act_trans] at e
@@ -315,6 +332,20 @@ theorem eq_act_of_eq_act {Γ Γ' : List α} {σ : ListIso Γ Γ'} (τ : ListIso 
     (hτ : (σ.trans τ).pos = Γ.zipIdx) {a : S.Hom Γ'} {b : S.Hom Γ} (h : a = S.act σ b) :
     b = S.act τ a := by
   rw [h, S.act_act, S.act_eq_self _ hτ]
+
+/-- **A permutation of the second operand moves out of a composite** (2.7), as any permutation with
+the positions of the one that it induces. -/
+theorem comp_act {A : α} {Δ₁ Δ₂ Δ₁' Δ₂' Ψ : List α} (σ : ListIso (Δ₁ ++ A :: Δ₂) (Δ₁' ++ A :: Δ₂'))
+    (hσ : σ.pos[Δ₁.length]? = some (A, Δ₁'.length))
+    (τ : ListIso (Δ₁ ++ Δ₂ ++ [] ++ Ψ) (Δ₁' ++ Δ₂' ++ [] ++ Ψ))
+    (hτ : (ListIso.cutSum σ (ListIso.refl ([] ++ S.dual A :: Ψ)) hσ rfl).pos = τ.pos)
+    (g : S.Hom ([] ++ S.dual A :: Ψ)) (f : S.Hom (Δ₁ ++ A :: Δ₂)) :
+    S.comp A (Ψ₁ := []) (Ψ₂ := Ψ) (Δ₁ := Δ₁') (Δ₂ := Δ₂') g (S.act σ f) =
+      S.act τ (S.comp A (Ψ₁ := []) (Ψ₂ := Ψ) (Δ₁ := Δ₁) (Δ₂ := Δ₂) g f) := by
+  have e := S.laws.equivariance A σ (ListIso.refl ([] ++ S.dual A :: Ψ)) hσ rfl f g
+  rw [S.laws.act_refl] at e
+  rw [e]
+  exact S.act_congr _ _ hτ _
 
 /-- **A permutation with an inverse acts injectively.** -/
 theorem act_inj {Γ Γ' : List α} {σ : ListIso Γ Γ'} (τ : ListIso Γ' Γ)
@@ -567,6 +598,213 @@ theorem proj₂_pair (Γ : CObj S) (f : S.Hom [S.dual Γ.carrier, X.carrier])
       (Ω₁ := []) (Ω₂ := []) dγ f ex
   rw [e₂, e₃, hf, lγ.counit_left, S.comp_idt]
   exact S.act_eq_self _ rfl g
+
+/-! ### P4: uniqueness, from δ-preservation -/
+
+/-- **The two projections on the two outputs of `δ_P` give back `∂`** (agent K, §3.4, P4):
+`π₂ ∘₂ (π₁ ∘₁ δ_P) = (ε_A ∘_{A₂} δ_A) ∘_A ((ε_B ∘_{B₁} δ_B) ∘_B ∂) = ∂`, by the counit laws of
+`A` and `B`. -/
+theorem proj₂_proj₁_parDelta (X Y : CObj S) :
+    cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)]; [X.carrier];
+        [Y.carrier]⟧ (T.proj₂ X Y)
+      (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)];
+        [T.par X.carrier Y.carrier]; [X.carrier]⟧ (T.proj₁ X Y) (T.parDelta X Y)) =
+      T.cot X.carrier Y.carrier := by
+  have hU := T.unpack_parDelta X Y
+  rcases X with ⟨x, dx, ex, lx⟩
+  rcases Y with ⟨y, dy, ey, ly⟩
+  unfold proj₁ proj₂
+  unfold parDeltaRaw at hU
+  simp only at hU ⊢
+  have e₁ : cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x]⟧
+      (cut⟦y; [S.dual (T.par x y), x]; []; []⟧ ey (T.cot x y))
+      (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩) =
+      cut⟦y; [S.dual (T.par x y), T.par x y, x]; []; []⟧ ey
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+          (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) := by
+    law S.laws.assoc_after (T.par x y) y (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [T.par x y])
+      (Ψ₁ := []) (Ψ₂ := [x]) (Ψ₃ := []) (Ω₁ := []) (Ω₂ := [])
+      (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩) (T.cot x y) ey
+  have e₂ : cut⟦T.par x y; [S.dual (T.par x y)]; [x]; [x, y]⟧ (T.cot x y)
+      (cut⟦y; [S.dual (T.par x y), T.par x y, x]; []; []⟧ ey
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+          (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩))) =
+      cut⟦y; [S.dual (T.par x y), x]; [x, y]; []⟧ ey
+        (cut⟦T.par x y; [S.dual (T.par x y)]; [x, y]; [x, y]⟧ (T.cot x y)
+          (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+            (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩))) := by
+    have h := S.laws.parallel_in_ab (T.par x y) y (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [x])
+      (Δ₃ := []) (Ψ₁ := []) (Ψ₂ := [x, y]) (Ω₁ := []) (Ω₂ := [])
+      (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x, y]⟧ (T.cot x y)
+        (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) (T.cot x y) ey
+    simp only [StarPoly.act_ofEq] at h
+    exact (h.trans (S.act_eq_self _ rfl _)).symm
+  have e₃ : cut⟦y; [S.dual (T.par x y), x]; [x, y]; []⟧ ey
+      (S.act (ListIso.swap [S.dual (T.par x y), x] [x] [y] [y])
+        (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)))) =
+      cut⟦y; [S.dual (T.par x y), x, x]; [y]; []⟧ ey
+        (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) := by
+    have h := S.laws.equivariance y (Δ₁ := [S.dual (T.par x y), x, x]) (Δ₂ := [y])
+      (Δ₁' := [S.dual (T.par x y), x]) (Δ₂' := [x, y]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₁' := [])
+      (Ψ₂' := []) (ListIso.swap [S.dual (T.par x y), x] [x] [y] [y]) (ListIso.refl _) rfl rfl
+      (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) ey
+    rw [S.laws.act_refl] at h
+    exact h.trans (S.act_eq_self _ rfl _)
+  have e₄ : cut⟦y; [S.dual (T.par x y), x, x]; [y]; []⟧ ey
+      (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) =
+      S.act (ListIso.swap [S.dual (T.par x y)] [y] [x, x] [])
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) := by
+    have h : cut⟦y; [S.dual (T.par x y), x, x]; [y]; []⟧ ey
+        (cut⟦y; [S.dual (T.par x y)]; [x, x]; [y, y]⟧ dy
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) =
+        cut⟦y; [S.dual (T.par x y)]; [x, x]; [y]⟧ (cut⟦y; [S.dual y]; [y]; []⟧ ey dy)
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) := by
+      law' S.laws.assoc_after y y (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [x, x]) (Ψ₁ := [])
+        (Ψ₂ := []) (Ψ₃ := [y]) (Ω₁ := []) (Ω₂ := [])
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) dy ey
+    rw [h, ly.counit_left, S.idt_comp₁₄]
+  have e₅ : cut⟦x; [S.dual (T.par x y), x]; [y]; []⟧ ex
+      (S.act (ListIso.swap [S.dual (T.par x y)] [y] [x, x] [])
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) =
+      S.act (ListIso.cutSum (Δ₁ := [S.dual (T.par x y), y, x]) (Δ₂ := [])
+          (Δ₁' := [S.dual (T.par x y), x]) (Δ₂' := [y]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₁' := [])
+          (Ψ₂' := []) (B := S.dual x) (ListIso.swap [S.dual (T.par x y)] [y] [x, x] []) (ListIso.refl _)
+          rfl rfl)
+        (cut⟦x; [S.dual (T.par x y), y, x]; []; []⟧ ex
+          (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y))) := by
+    have h := S.laws.equivariance x (Δ₁ := [S.dual (T.par x y), y, x]) (Δ₂ := [])
+      (Δ₁' := [S.dual (T.par x y), x]) (Δ₂' := [y]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₁' := [])
+      (Ψ₂' := []) (ListIso.swap [S.dual (T.par x y)] [y] [x, x] []) (ListIso.refl _) rfl rfl
+      (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) ex
+    rw [S.laws.act_refl] at h
+    exact h
+  have e₆ : cut⟦x; [S.dual (T.par x y), y, x]; []; []⟧ ex
+      (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) =
+      S.act (ListIso.swap [S.dual (T.par x y)] [x] [y] []) (T.cot x y) := by
+    have h : cut⟦x; [S.dual (T.par x y), y, x]; []; []⟧ ex
+        (cut⟦x; [S.dual (T.par x y)]; [y]; [x, x]⟧ dx (T.cot x y)) =
+        cut⟦x; [S.dual (T.par x y)]; [y]; [x]⟧ (cut⟦x; [S.dual x, x]; []; []⟧ ex dx)
+          (T.cot x y) := by
+      law' S.laws.assoc_after x x (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [y]) (Ψ₁ := [])
+        (Ψ₂ := [x]) (Ψ₃ := []) (Ω₁ := []) (Ω₂ := []) (T.cot x y) dx ex
+    rw [h, lx.counit_right, S.idt_comp₁₃]
+  calc _ = cut⟦x; [S.dual (T.par x y), x]; [y]; []⟧ ex
+          (cut⟦T.par x y; [S.dual (T.par x y)]; [x]; [x, y]⟧ (T.cot x y)
+            (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x]⟧
+              (cut⟦y; [S.dual (T.par x y), x]; []; []⟧ ey (T.cot x y))
+              (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩))) := by
+        law S.laws.assoc_after (T.par x y) x (Δ₁ := [S.dual (T.par x y)]) (Δ₂ := [x]) (Ψ₁ := [])
+          (Ψ₂ := []) (Ψ₃ := [y]) (Ω₁ := []) (Ω₂ := [])
+          (cut⟦T.par x y; [S.dual (T.par x y)]; [T.par x y]; [x]⟧
+            (cut⟦y; [S.dual (T.par x y), x]; []; []⟧ ey (T.cot x y))
+            (T.parDelta ⟨x, dx, ex, lx⟩ ⟨y, dy, ey, ly⟩)) (T.cot x y) ex
+    _ = _ := by
+        rw [e₁, e₂, hU, e₃, e₄, e₅, e₆, S.act_act]
+        exact S.act_eq_self _ rfl _
+
+/-- **P4, uniqueness** (agent K, §3.4): an arrow `h : Γ → A ⅋ B` that preserves `δ`, for the
+comultiplication `δ_P` of `A ⅋ B`, is the pairing of its two projections. Only (M1) for `h` and
+the counit laws of `A` and `B` are used: the `C_δ` half of Fox's theorem. The hypothesis is (M1)
+as an equation, so that it does not presuppose that `A ⅋ B` is an object of `C`. -/
+theorem pair_proj (Γ : CObj S) (h : S.Hom [S.dual Γ.carrier, T.par X.carrier Y.carrier])
+    (hh : cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; [];
+        [T.par X.carrier Y.carrier, T.par X.carrier Y.carrier]⟧ (T.parDelta X Y) h =
+      cut⟦Γ.carrier; [S.dual Γ.carrier]; [T.par X.carrier Y.carrier];
+        [T.par X.carrier Y.carrier]⟧ h
+        (cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [T.par X.carrier Y.carrier]⟧ h Γ.δ)) :
+    T.pair Γ (S.ucomp (T.proj₁ X Y) h) (S.ucomp (T.proj₂ X Y) h) = h := by
+  have hkey := T.proj₂_proj₁_parDelta X Y
+  refine T.inj X.carrier Y.carrier [S.dual Γ.carrier] _ _ ?_
+  rw [unpack_pair]
+  unfold pairRaw StarPoly.ucomp
+  have e₁ : cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [X.carrier]⟧
+      (cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; []; [X.carrier]⟧ (T.proj₁ X Y) h) Γ.δ =
+      cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier, Γ.carrier]; []; [X.carrier]⟧
+        (T.proj₁ X Y)
+        (cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [T.par X.carrier Y.carrier]⟧ h Γ.δ) := by
+    law S.laws.assoc_after Γ.carrier (T.par X.carrier Y.carrier) (Δ₁ := [S.dual Γ.carrier])
+      (Δ₂ := [Γ.carrier]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := []) (Ω₁ := []) (Ω₂ := [X.carrier]) Γ.δ h
+      (T.proj₁ X Y)
+  have e₂ : cut⟦Γ.carrier; [S.dual Γ.carrier]; [X.carrier]; [Y.carrier]⟧
+      (cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; []; [Y.carrier]⟧ (T.proj₂ X Y) h)
+      (cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier, Γ.carrier]; []; [X.carrier]⟧
+        (T.proj₁ X Y)
+        (cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [T.par X.carrier Y.carrier]⟧ h Γ.δ)) =
+      cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier, X.carrier]; []; [Y.carrier]⟧
+        (T.proj₂ X Y)
+        (cut⟦Γ.carrier; [S.dual Γ.carrier]; [X.carrier]; [T.par X.carrier Y.carrier]⟧ h
+          (cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier, Γ.carrier]; []; [X.carrier]⟧
+            (T.proj₁ X Y)
+            (cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [T.par X.carrier Y.carrier]⟧ h
+              Γ.δ))) := by
+    law S.laws.assoc_after Γ.carrier (T.par X.carrier Y.carrier) (Δ₁ := [S.dual Γ.carrier])
+      (Δ₂ := [X.carrier]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := []) (Ω₁ := []) (Ω₂ := [Y.carrier])
+      (cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier, Γ.carrier]; []; [X.carrier]⟧
+        (T.proj₁ X Y)
+        (cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [T.par X.carrier Y.carrier]⟧ h Γ.δ))
+      h (T.proj₂ X Y)
+  have e₃ : cut⟦Γ.carrier; [S.dual Γ.carrier]; [X.carrier]; [T.par X.carrier Y.carrier]⟧ h
+      (cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier, Γ.carrier]; []; [X.carrier]⟧
+        (T.proj₁ X Y)
+        (cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [T.par X.carrier Y.carrier]⟧ h Γ.δ)) =
+      S.act (ListIso.swap [S.dual Γ.carrier] [T.par X.carrier Y.carrier] [X.carrier] [])
+        (cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; [T.par X.carrier Y.carrier];
+          [X.carrier]⟧ (T.proj₁ X Y)
+          (cut⟦Γ.carrier; [S.dual Γ.carrier]; [T.par X.carrier Y.carrier];
+            [T.par X.carrier Y.carrier]⟧ h
+            (cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [T.par X.carrier Y.carrier]⟧ h
+              Γ.δ))) := by
+    have k := S.laws.parallel_in_ab Γ.carrier (T.par X.carrier Y.carrier)
+      (Δ₁ := [S.dual Γ.carrier]) (Δ₂ := []) (Δ₃ := []) (Ψ₁ := [])
+      (Ψ₂ := [T.par X.carrier Y.carrier]) (Ω₁ := []) (Ω₂ := [X.carrier])
+      (cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [T.par X.carrier Y.carrier]⟧ h Γ.δ) h
+      (T.proj₁ X Y)
+    simp only [StarPoly.act_ofEq] at k
+    exact S.eq_act_of_eq_act _ rfl k
+  have e₄ : cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; [T.par X.carrier Y.carrier];
+      [X.carrier]⟧ (T.proj₁ X Y)
+      (cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; [];
+        [T.par X.carrier Y.carrier, T.par X.carrier Y.carrier]⟧ (T.parDelta X Y) h) =
+      cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; []; [T.par X.carrier Y.carrier,
+        X.carrier]⟧
+        (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)];
+          [T.par X.carrier Y.carrier]; [X.carrier]⟧ (T.proj₁ X Y) (T.parDelta X Y)) h := by
+    law' S.laws.assoc_after (T.par X.carrier Y.carrier) (T.par X.carrier Y.carrier)
+      (Δ₁ := [S.dual Γ.carrier]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [T.par X.carrier Y.carrier])
+      (Ω₁ := []) (Ω₂ := [X.carrier]) h (T.parDelta X Y) (T.proj₁ X Y)
+  have e₅ := S.laws.equivariance (T.par X.carrier Y.carrier) (Δ₁ := [S.dual Γ.carrier])
+    (Δ₂ := [X.carrier]) (Δ₁' := [S.dual Γ.carrier, X.carrier]) (Δ₂' := []) (Ψ₁ := [])
+    (Ψ₂ := [Y.carrier]) (Ψ₁' := []) (Ψ₂' := [Y.carrier])
+    (ListIso.swap [S.dual Γ.carrier] [T.par X.carrier Y.carrier] [X.carrier] [])
+    (ListIso.refl _) rfl rfl
+    (cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; []; [T.par X.carrier Y.carrier,
+      X.carrier]⟧
+      (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)];
+        [T.par X.carrier Y.carrier]; [X.carrier]⟧ (T.proj₁ X Y) (T.parDelta X Y)) h)
+    (T.proj₂ X Y)
+  rw [S.laws.act_refl] at e₅
+  have e₆ : cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; [X.carrier]; [Y.carrier]⟧
+      (T.proj₂ X Y)
+      (cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; []; [T.par X.carrier Y.carrier,
+        X.carrier]⟧
+        (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)];
+          [T.par X.carrier Y.carrier]; [X.carrier]⟧ (T.proj₁ X Y) (T.parDelta X Y)) h) =
+      cut⟦T.par X.carrier Y.carrier; [S.dual Γ.carrier]; []; [X.carrier, Y.carrier]⟧
+        (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)]; [X.carrier];
+          [Y.carrier]⟧ (T.proj₂ X Y)
+          (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)];
+            [T.par X.carrier Y.carrier]; [X.carrier]⟧ (T.proj₁ X Y) (T.parDelta X Y))) h := by
+    law' S.laws.assoc_after (T.par X.carrier Y.carrier) (T.par X.carrier Y.carrier)
+      (Δ₁ := [S.dual Γ.carrier]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [X.carrier]) (Ω₁ := [])
+      (Ω₂ := [Y.carrier]) h
+      (cut⟦T.par X.carrier Y.carrier; [S.dual (T.par X.carrier Y.carrier)];
+        [T.par X.carrier Y.carrier]; [X.carrier]⟧ (T.proj₁ X Y) (T.parDelta X Y)) (T.proj₂ X Y)
+  rw [e₁, e₂, e₃, ← hh, e₄, e₅, e₆, hkey]
+  exact S.act_eq_self _ rfl _
 
 end Cotensor
 
