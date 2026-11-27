@@ -1676,6 +1676,58 @@ theorem parDelta_coassoc (X Y : CObj S) :
   simp only [S.act_act]
   exact S.act_congr _ _ rfl _
 
+/-! ### `A ⅋ B` in `C`, Fox's theorem in two halves, and Theorem T -/
+
+/-- **P0** (agent K, §3.4): `A ⅋ B`, with `δ_P` and `ε_P`, is a commutative `⅋`-comonoid. -/
+noncomputable def parObj (X Y : CObj S) : CObj S where
+  carrier := T.par X.carrier Y.carrier
+  δ := T.parDelta X Y
+  ε := T.parEps X Y
+  laws := ⟨T.parDelta_counit_left X Y, T.parDelta_counit_right X Y, T.parDelta_coassoc X Y,
+    T.parDelta_cocomm X Y⟩
+
+/-- **P1**: the first projection is a comonoid morphism. -/
+theorem proj₁_isCMor (X Y : CObj S) : IsCMor (T.parObj X Y) X (T.proj₁ X Y) :=
+  ⟨T.proj₁_presDelta X Y, T.proj₁_presEps X Y⟩
+
+/-- **P1**: the second projection is a comonoid morphism. -/
+theorem proj₂_isCMor (X Y : CObj S) : IsCMor (T.parObj X Y) Y (T.proj₂ X Y) :=
+  ⟨T.proj₂_presDelta X Y, T.proj₂_presEps X Y⟩
+
+/-- **Fox's theorem, the `C_ε` half** (agent K, §3.4): for arrows `f : Γ → A` and `g : Γ → B`
+that preserve ε, the pairing preserves ε, and its projections are `f` and `g`. Each projection
+law uses only (M2) for the other component (`proj₁_pair`, `proj₂_pair`); no δ-preservation is
+asked. -/
+theorem fox_eps (Γ : CObj S) (f : S.Hom [S.dual Γ.carrier, X.carrier])
+    (g : S.Hom [S.dual Γ.carrier, Y.carrier]) (hf : PresEps Γ X f) (hg : PresEps Γ Y g) :
+    PresEps Γ (T.parObj X Y) (T.pair Γ f g) ∧ S.ucomp (T.proj₁ X Y) (T.pair Γ f g) = f ∧
+      S.ucomp (T.proj₂ X Y) (T.pair Γ f g) = g :=
+  ⟨T.pair_presEps Γ f g hf hg, T.proj₁_pair Γ f g hg, T.proj₂_pair Γ f g hf⟩
+
+/-- **Fox's theorem, the `C_δ` half** (agent K, §3.4): two arrows `Γ → A ⅋ B` that preserve δ
+and have the same projections are equal (`pair_proj`). Only (M1) is used; no ε-preservation of
+the arrows is asked. -/
+theorem fox_delta (Γ : CObj S) {h h' : S.Hom [S.dual Γ.carrier, T.par X.carrier Y.carrier]}
+    (hh : PresDelta Γ (T.parObj X Y) h) (hh' : PresDelta Γ (T.parObj X Y) h')
+    (e₁ : S.ucomp (T.proj₁ X Y) h = S.ucomp (T.proj₁ X Y) h')
+    (e₂ : S.ucomp (T.proj₂ X Y) h = S.ucomp (T.proj₂ X Y) h') : h = h' := by
+  rw [← T.pair_proj Γ h hh, ← T.pair_proj Γ h' hh', e₁, e₂]
+
+/-- **A terminal object of `C`**, relative to a class `O` of objects: every object of the class
+has exactly one comonoid morphism into it. -/
+def IsTerminalIn (O : CObj S → Prop) (T₀ : CObj S) : Prop :=
+  O T₀ ∧ ∀ Z : CObj S, O Z → ∃ f, IsCMor Z T₀ f ∧ ∀ f', IsCMor Z T₀ f' → f' = f
+
+/-- **Theorem T, abstractly** (agent K, §5.1): if the two projections of `T ⅋ T` differ for every
+object `T` of a class `O` closed under `⅋`, then the full subcategory of `C` on `O` has no
+terminal object. By P0 and P1, `π₁` and `π₂` are two arrows `T ⅋ T → T` of `C`. With `O` all
+objects: `C` has no terminal object. -/
+theorem no_terminal (O : CObj S → Prop) (hO : ∀ X Y, O X → O Y → O (T.parObj X Y))
+    (hne : ∀ X : CObj S, O X → T.proj₁ X X ≠ T.proj₂ X X) : ¬ ∃ T₀, IsTerminalIn O T₀ := by
+  rintro ⟨T₀, hT₀, h⟩
+  obtain ⟨f, -, hf⟩ := h (T.parObj T₀ T₀) (hO T₀ T₀ hT₀ hT₀)
+  exact hne T₀ hT₀ ((hf _ (T.proj₁_isCMor T₀ T₀)).trans (hf _ (T.proj₂_isCMor T₀ T₀)).symm)
+
 end Cotensor
 
 end TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
