@@ -12,11 +12,13 @@ R00, branch `research/c3-r00-products`. Self-contained: it uses only R00's terms
 whose only variable is `x = X` (`IsUnary`). Composition is substitution for `x` (`substX`), and the
 identity is `x`: a category on the indices (`inM_substX`, `substX_X`, `X_substX`, `substX_assoc`).
 
-**Lemma M, the inclusion that the typing gives** (`unifiable_of_inM`): every `t ∈ M(i, i′)` sends
-every plain `u` unifiable with `i·Y` to a term unifiable with `i′·Y`; that is, K's set
-`{t : t[u/x] ~ i′·Y for every plain u ~ i·Y}` contains `M(i, i′)`. The converse inclusion, which
-needs ground instances and the injectivity of `indexTerm`, is left as stated in the report's
-remainder.
+**Lemma M** (`inM_iff`): `M(i, i′)` is K's set `{t unary : t[u/x] ~ i′·Y for every plain u ~ i·Y}`.
+- `M(i, i′)` is in it (`unifiable_of_inM`).
+- Conversely (`inM_of_typed`), only the two ground instances `i·l` and `i·r` of `i·Y` are used:
+  `t[i·b/x]` is ground, so it is `i′·s` on the nose. A variable `t` is `x`, with `i = i′` by the
+  injectivity of `indexTerm`. Otherwise `t = a·b`, and `a` has no variable, since substitution
+  for `x` is injective on a term with `x` (`substX_inj_of_hasVar`) and `i·l ≠ i·r`; so
+  `a = indexTerm i′`.
 
 **`Fam_×(M)`** (agent K, §4.4; `FamHom`). For lists of indices `δs` and `γs`, a hom `δs → γs` is,
 for each output `k`, an input `φ(k)` and a typed term `t_k ∈ M(δ_{φ(k)}, γ_k)`: the hom-sets
@@ -130,6 +132,114 @@ theorem unifiable_of_inM {i i' : Nat} {t : Term signature} (h : InM i i' t) {u :
   · refine ⟨fun x => .var x, fun _ => substX b u, ?_⟩
     rw [Term.subst_var, substX_dot, substX_indexTerm, subst_dot, subst_indexTerm]
     rfl
+
+/-- **Substitution for `x` is injective on a term that has `x`.** -/
+theorem substX_inj_of_hasVar : ∀ {s : Term signature} {u₁ u₂ : Term signature}, s.HasVar 0 →
+    substX s u₁ = substX s u₂ → u₁ = u₂
+  | .var _, _, _, _, e => e
+  | .app _ args, _, _, ⟨i, hi⟩, e => by
+      unfold substX Term.subst at e
+      injection e with _ e'
+      exact substX_inj_of_hasVar hi (congrFun e' i)
+
+/-- **A term with no variable is fixed by every substitution.** -/
+theorem subst_of_noVar {θ : Nat → Term signature} {s : Term signature}
+    (h : ∀ v, ¬ s.HasVar v) : Term.subst θ s = s :=
+  (Term.subst_congr_hasVar θ (fun x => .var x) fun v hv => absurd hv (h v)).trans (Term.subst_var s)
+
+/-- **A non-variable term whose instance is a `·` is a `·`.** -/
+theorem eq_dot_of_subst_eq_dot {θ : Nat → Term signature} {t a b : Term signature}
+    (ht : ∀ v, t ≠ .var v) (e : Term.subst θ t = dot a b) :
+    ∃ a' b', t = dot a' b' ∧ Term.subst θ a' = a ∧ Term.subst θ b' = b := by
+  cases t with
+  | var v => exact absurd rfl (ht v)
+  | app hd args =>
+      unfold Term.subst dot at e
+      injection e with h₁ h₂
+      subst h₁
+      have h₃ := eq_of_heq h₂
+      refine ⟨args ⟨0, by decide⟩, args ⟨1, by decide⟩, ?_, congrFun h₃ ⟨0, by decide⟩,
+        congrFun h₃ ⟨1, by decide⟩⟩
+      unfold dot
+      refine congrArg (Term.app (.plain 1)) (funext fun j => ?_)
+      have hj : j.val < 2 := j.isLt
+      by_cases h0 : j.val = 0
+      · simp only [h0, ↓reduceIte]
+        exact congrArg args (Fin.ext h0)
+      · simp only [h0, ↓reduceIte]
+        exact congrArg args (Fin.ext (show j.val = 1 by omega))
+
+/-- **The ground instance `i·b`** of `i·Y`, for a branch `b`. -/
+theorem groundIndex_facts (i : Nat) (b : Branch) :
+    PlainTerm (dot (indexTerm i) (branchTerm b)) ∧
+      Unifiable (dot (indexTerm i) (branchTerm b)) (dot (indexTerm i) X) ∧
+      ∀ θ : Nat → Term signature,
+        Term.subst θ (dot (indexTerm i) (branchTerm b)) = dot (indexTerm i) (branchTerm b) := by
+  have hfix : ∀ θ : Nat → Term signature,
+      Term.subst θ (dot (indexTerm i) (branchTerm b)) = dot (indexTerm i) (branchTerm b) :=
+    fun θ => by rw [subst_dot, subst_indexTerm, subst_branchTerm]
+  refine ⟨plainTerm_dot (plainTerm_indexTerm i) (plainTerm_branchTerm b),
+    ⟨fun x => .var x, fun _ => branchTerm b, ?_⟩, hfix⟩
+  rw [hfix, subst_dot, subst_indexTerm]
+  rfl
+
+/-- **Lemma M, the other inclusion** (agent K, §4.3): a unary term that sends every plain `u`
+unifiable with `i·Y` to a term unifiable with `i′·Y` is in `M(i, i′)`. Only the two ground
+instances `i·l` and `i·r` are used. -/
+theorem inM_of_typed {i i' : Nat} {t : Term signature} (ht : IsUnary t)
+    (h : ∀ u, PlainTerm u → Unifiable u (dot (indexTerm i) X) →
+      Unifiable (substX t u) (dot (indexTerm i') X)) : InM i i' t := by
+  -- the instance of `t` at a ground `i·b` is ground, so it is `i′·s` on the nose
+  have key : ∀ b : Branch, ∃ s, substX t (dot (indexTerm i) (branchTerm b)) =
+      dot (indexTerm i') s := by
+    intro b
+    obtain ⟨hp, hu, hfix⟩ := groundIndex_facts i b
+    obtain ⟨α, β, e⟩ := h _ hp hu
+    refine ⟨β 0, ?_⟩
+    have hg : Term.subst α (substX t (dot (indexTerm i) (branchTerm b))) =
+        substX t (dot (indexTerm i) (branchTerm b)) := by
+      unfold substX
+      rw [SourceDualDescent.subst_subst]
+      simp only [hfix]
+    rw [← hg, e, subst_dot, subst_indexTerm]
+    rfl
+  by_cases hv : ∃ v, t = .var v
+  · obtain ⟨v, rfl⟩ := hv
+    have hv0 : v = 0 := ht.2 v rfl
+    subst hv0
+    obtain ⟨s, e⟩ := key .right
+    exact .inl ⟨(indexTerm_injective (dot_inj e).1), rfl⟩
+  · have ht' : ∀ v, t ≠ .var v := fun v e => hv ⟨v, e⟩
+    obtain ⟨s₁, e₁⟩ := key .right
+    obtain ⟨s₂, e₂⟩ := key .left
+    obtain ⟨a', b', rfl, ea₁, -⟩ := eq_dot_of_subst_eq_dot ht' e₁
+    obtain ⟨a'', b'', e', ea₂, -⟩ := eq_dot_of_subst_eq_dot ht' e₂
+    obtain ⟨rfl, rfl⟩ := dot_inj e'
+    -- the head `a'` has no variable: else the two ground instances would agree
+    have hnv : ∀ v, ¬ a'.HasVar v := by
+      intro v hv'
+      have hv0 : v = 0 := ht.2 v ⟨⟨0, by decide⟩, hv'⟩
+      subst hv0
+      have := substX_inj_of_hasVar hv' (ea₁.trans ea₂.symm)
+      have hb := (dot_inj this).2
+      unfold branchTerm at hb
+      injection hb with hb'
+      injection hb' with hb''
+      omega
+    have ha : a' = indexTerm i' := (subst_of_noVar hnv).symm.trans ea₁
+    subst ha
+    refine .inr ⟨b', ⟨?_, fun v hv' => ht.2 v ⟨⟨1, by decide⟩, hv'⟩⟩, rfl⟩
+    have hp := ht.1
+    unfold dot at hp
+    cases hp with
+    | app _ _ hargs => exact hargs ⟨1, by decide⟩
+
+/-- **Lemma M** (agent K, §4.3): `M(i, i′)` is K's set of typed unary terms, those that send every
+plain payload unifiable with `i·Y` to one unifiable with `i′·Y`. -/
+theorem inM_iff {i i' : Nat} {t : Term signature} :
+    InM i i' t ↔ IsUnary t ∧ ∀ u, PlainTerm u → Unifiable u (dot (indexTerm i) X) →
+      Unifiable (substX t u) (dot (indexTerm i') X) :=
+  ⟨fun h => ⟨h.isUnary, fun _ _ hu => unifiable_of_inM h hu⟩, fun ⟨ht, h⟩ => inM_of_typed ht h⟩
 
 end Typed
 
