@@ -1,0 +1,568 @@
+import Probe.ReusableShape
+
+/-!
+# Research probe (#58, C3), review 29: Theorem D4, (i) ⇒ (iii), the payloads and the signs
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+Agent D's steps 6 and 7 of D4 (i) ⇒ (iii) (§5), for admissible `δ`, `ε` with `ε ∘_b δ ~E id_A`
+and `σ·δ ~E δ` (`CounitCocomm`).
+- **Step 6, the payloads** (`copy_payloads : D4PayloadStatement`). In the triple of a leaf `π`,
+  `δ` has one variable at `π@0`, `π@1` and `π@2`, and `ε` a variable at `π@0`. D's argument, in the
+  frozen contraction of the counit law's cut (`counit_cut_facts`):
+  - the composite's block `{π@0, π@1}` carries one variable at both leaves (Fact 0 against the
+    identity, whose payloads are all `X`: `counit_composite_payload`), so the principal
+    substitution `θ` of the triple's star sends `δ`'s payloads `z` at `π@0` and `x` at `π@1` to one
+    variable (`frozenContraction_ray_origin`, and the renaming of each star by the presentation);
+    so `z` and `x` are variables;
+  - cocommutativity, through Fact 0 on `σ·δ` and `δ`, gives a permutation `ν` with `ν z = z`,
+    `y = ν x` and `x = ν y`, `y` the payload at `π@2` (`counit_cocomm_payloads`);
+  - `θ` separates two variables of a star when one is in no linked ray
+    (`principalSubst_ne_of_free`: a family solving every link sends them apart, and it factors
+    through `θ`, main's `exists_factor_principalSubst`); the only linked ray of the triple's star is
+    at `π@2`, so `z = x`, and then `y = z`;
+  - along the cut's wire of `π` (`counit_chain`), the principal solution sends `ε`'s payload to
+    `θ y`, a variable, so `ε`'s payload is a variable.
+- **Step 7, the signs** (`copy_signs : D4SignStatement`). At a positive literal the triple would
+  hold two positive rays with one variable, which D's patterned test refutes: main's
+  `exists_patternedTest`, with `l·r` at `π@1` and `r` elsewhere, a one-class tree with the member
+  (`placed_test_oneClassTree`), where the variable takes both values (`value_of_patterned_adm`, main's
+  `value_of_patterned` for an admissible member). With no tensor (step 5), `A` is a `⅋` of negative
+  literals (`isNegPar_of`).
+
+The labels: [Lean research] for every declaration here.
+-/
+
+namespace TranscendentalSyntax.MLL.ProbeR00
+
+open SourceStellar
+open LocalisedStellar
+
+open Classical
+
+/-! ## The wiring of the counit law's cut -/
+
+section Wiring
+
+theorem mem_cutWirePairs_iff : ∀ (A : Formula) (w w' : SequentVertex)
+    {e : SignedSite × SignedSite}, e ∈ cutWirePairs A w w' ↔ ∃ π ∈ A.leafRoutes,
+      e = ((isNegativeRoute A π, .address (w.1, w.2 ++ π)),
+        (!isNegativeRoute A π, .address (w'.1, w'.2 ++ π)))
+  | .atom _, w, w', e => by simp [cutWirePairs, Formula.leafRoutes, isNegativeRoute]
+  | .negAtom _, w, w', e => by simp [cutWirePairs, Formula.leafRoutes, isNegativeRoute]
+  | .tensor a b, w, w', e => by
+      simp only [cutWirePairs, List.mem_append, mem_cutWirePairs_iff a, mem_cutWirePairs_iff b,
+        Formula.leafRoutes, List.mem_map]
+      constructor
+      · rintro (⟨π, hπ, he⟩ | ⟨π, hπ, he⟩) <;>
+          simp only [child, List.append_assoc, List.cons_append, List.nil_append] at he
+        · exact ⟨.left :: π, .inl ⟨π, hπ, rfl⟩, he⟩
+        · exact ⟨.right :: π, .inr ⟨π, hπ, rfl⟩, he⟩
+      · rintro ⟨π, ⟨π', hπ', rfl⟩ | ⟨π', hπ', rfl⟩, he⟩
+        · refine .inl ⟨π', hπ', ?_⟩
+          simp only [child, List.append_assoc, List.cons_append, List.nil_append]
+          exact he
+        · refine .inr ⟨π', hπ', ?_⟩
+          simp only [child, List.append_assoc, List.cons_append, List.nil_append]
+          exact he
+  | .par a b, w, w', e => by
+      simp only [cutWirePairs, List.mem_append, mem_cutWirePairs_iff a, mem_cutWirePairs_iff b,
+        Formula.leafRoutes, List.mem_map]
+      constructor
+      · rintro (⟨π, hπ, he⟩ | ⟨π, hπ, he⟩) <;>
+          simp only [child, List.append_assoc, List.cons_append, List.nil_append] at he
+        · exact ⟨.left :: π, .inl ⟨π, hπ, rfl⟩, he⟩
+        · exact ⟨.right :: π, .inr ⟨π, hπ, rfl⟩, he⟩
+      · rintro ⟨π, ⟨π', hπ', rfl⟩ | ⟨π', hπ', rfl⟩, he⟩
+        · refine .inl ⟨π', hπ', ?_⟩
+          simp only [child, List.append_assoc, List.cons_append, List.nil_append]
+          exact he
+        · refine .inr ⟨π', hπ', ?_⟩
+          simp only [child, List.append_assoc, List.cons_append, List.nil_append]
+          exact he
+
+/-- **The wire of a leaf in the counit law's cut**: one star with `π@2` and `π@3`, payloads `X`. -/
+theorem counit_wire {A : Formula} {π : List Branch} (hπ : π ∈ A.leafRoutes) :
+    ∃ j, (wiring A (2, []) (3, [])).rayRef j 0 =
+        some (siteRay (isNegativeRoute A π) (.address (2, π)) X) ∧
+      (wiring A (2, []) (3, [])).rayRef j 1 =
+        some (siteRay (!isNegativeRoute A π) (.address (3, π)) X) := by
+  have hm := (mem_cutWirePairs_iff A (2, []) (3, [])).mpr ⟨π, hπ, rfl⟩
+  obtain ⟨j, hj⟩ := List.getElem?_of_mem hm
+  refine ⟨j, ?_, ?_⟩
+  · have hy : (pairEnds (cutWirePairs A (2, []) (3, [])))[2 * j]? =
+        some (isNegativeRoute A π, StableSite.address ((2 : Nat), [] ++ π)) := by
+      rw [pairEnds_getElem?_even, hj]
+      rfl
+    have hr := rayRef_ofPairs_of_getElem? hy
+    rw [show 2 * j / 2 = j by omega, show 2 * j % 2 = 0 by omega] at hr
+    exact hr
+  · have hy : (pairEnds (cutWirePairs A (2, []) (3, [])))[2 * j + 1]? =
+        some (!isNegativeRoute A π, StableSite.address ((3 : Nat), [] ++ π)) := by
+      rw [pairEnds_getElem?_odd, hj]
+      rfl
+    have hr := rayRef_ofPairs_of_getElem? hy
+    rw [show (2 * j + 1) / 2 = j by omega, show (2 * j + 1) % 2 = 1 by omega] at hr
+    exact hr
+
+/-- **The relocation of the counit to the root `3`.** -/
+noncomputable abbrev discardRel (A : Formula) : SiteRelocation :=
+  moveRel (rootsAt (([(A.dual, 3)] : List (Formula × Nat)).map Prod.fst).zipIdx)
+    (rootsAt [(A.dual, 3)])
+
+theorem discardRel_moves (A : Formula) : (discardRel A).MovesBelow (0, []) (3, []) := by
+  have hm : MovesPlacement (discardRel A) [(A.dual, (0, []))] [(A.dual, (3, []))] :=
+    named_moves (Q := [(A.dual, 3)]) (show ([3] : List Nat).Nodup by decide)
+  cases hm with
+  | cons _ h₀ _ => exact h₀
+
+theorem discardRel_map (A : Formula) (π : List Branch) :
+    (discardRel A).map (.address (0, π)) = .address (3, π) := by
+  have := discardRel_moves A π
+  simpa using this
+
+/-- **The counit's sign at its leaves.** -/
+theorem leafSign_discard {A : Formula} {π : List Branch} (hπ : π ∈ A.leafRoutes) :
+    placedSign (discardPlacement A) (.address (0, π)) = isNegativeRoute A π := by
+  have hap : PlacedApart (discardPlacement A) := by
+    show PlacedApart (rootPlacement [A.dual] 0)
+    rw [rootPlacement_eq_rootsAt]
+    exact rootsAt_apart (zipIdx_nodup _ 0)
+  have hπ' : π ∈ A.dual.leafRoutes := by rwa [Formula.leafRoutes_dual]
+  have h₀ : formulaSites A.dual (0, []) (.address (0, π)) := by
+    simpa using (formulaSites_of_route A.dual (0, []) hπ')
+  rw [placedSign_eq_leafSign hap (c := (A.dual, (0, []))) (by simp [rootPlacement]) h₀]
+  have := leafSign_route A.dual (0, []) hπ'
+  simp only [List.nil_append] at this
+  rw [this, isNegativeRoute_dual A hπ, Bool.not_not]
+
+/-- **The cut's chain at a leaf**: the wire, and the counit's ray at the root `3`. -/
+theorem counit_chain {A : Formula} {δ ε : RawConstellation signature}
+    (hε : IsAdmissibleArrow (discardPlacement A) ε) {π : List Branch} (hπ : π ∈ A.leafRoutes) :
+    ∃ j m p t, (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)).rayRef (2 * (2 * j + 1)) 0 =
+        some (siteRay (isNegativeRoute A π) (.address (2, π)) X) ∧
+      (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)).rayRef (2 * (2 * j + 1)) 1 =
+        some (siteRay (!isNegativeRoute A π) (.address (3, π)) X) ∧
+      ε.rayRef m p = some (siteRay (isNegativeRoute A π) (.address (0, π)) t) ∧
+      (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)).rayRef (2 * m + 1) p =
+        some (siteRay (isNegativeRoute A π) (.address (3, π)) t) := by
+  obtain ⟨j, h₀, h₁⟩ := counit_wire hπ
+  have hsh := admissibleShaped_of_isAdmissibleArrow (by simp [rootPlacement]) hε
+  have hl : placedSites (discardPlacement A) (.address (0, π)) :=
+    ⟨(A.dual, (0, [])), by simp [rootPlacement],
+      by simpa using (formulaSites_of_route A.dual (0, [])
+        (show π ∈ A.dual.leafRoutes by rwa [Formula.leafRoutes_dual]))⟩
+  obtain ⟨m, p, t, hm⟩ := hsh.cover _ hl
+  rw [leafSign_discard hπ] at hm
+  have hm' := rayRef_relocate_of_rayRef (ρ := discardRel A) hm
+  rw [discardRel_map] at hm'
+  exact ⟨j, m, p, t, ProofStructure.rayRef_even (rayRef_odd h₀),
+    ProofStructure.rayRef_even (rayRef_odd h₁), hm, rayRef_odd hm'⟩
+
+end Wiring
+
+/-! ## Payloads in a frozen contraction, and the separation of variables -/
+
+section Principal
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+  {R : RawConstellation signature} {L S : StableSite → Prop} {N : Nat}
+
+include hMGU in
+/-- **A site ray of a frozen contraction comes from a ray of its component**, with its sign and
+site, and its payload under the principal substitution of its star. -/
+theorem exists_origin_payload_frozen (H : SolvableForest R (siteColours L) N)
+    (hloc : Located S R) {k p : Nat} {b : Bool} {ℓ : StableSite} {u : Term signature}
+    (h : (frozenContraction hMGU L R).rayRef k p = some (siteRay b ℓ u)) :
+    ∃ (o : R.Occurrence) (a : Nat × Nat) (t : Term signature),
+      (forestClass H o).val.val.natCode = k ∧ R.LinkReach (siteColours L) o.val a.1 ∧
+        R.rayRef a.1 a.2 = some (siteRay b ℓ t) ∧
+          u = Term.subst (principalSubst hMGU H a.1) t := by
+  obtain ⟨o, a, x, hk, hr, hx, -, hy⟩ := frozenContraction_ray_origin hMGU H h
+  rcases hloc _ _ _ hx with ⟨b', ℓ', t, -, ht, rfl⟩ | hpl
+  · rw [subst_siteRay] at hy
+    have hpt : PlainTerm (Term.subst (principalSubst hMGU H a.1) t) :=
+      ht.subst_closed _ (plainTerm_principalSubst hMGU H a.1)
+    by_cases hsel : L ℓ'
+    · have hs : HasSelectedColour (siteColours L)
+          (siteRay b' ℓ' (Term.subst (principalSubst hMGU H a.1) t)) :=
+        (hasSelectedColour_siteRay_iff hpt).mpr hsel
+      unfold freezeRay at hy
+      rw [ite_eq_left hs] at hy
+      exact absurd (hy ▸ plainTerm_underlying _) siteRay_not_plain
+    · have hs : ¬ HasSelectedColour (siteColours L)
+          (siteRay b' ℓ' (Term.subst (principalSubst hMGU H a.1) t)) :=
+        fun h' => hsel ((hasSelectedColour_siteRay_iff hpt).mp h')
+      rw [freezeRay_of_not_selected hs] at hy
+      obtain ⟨rfl, rfl, rfl⟩ := siteRay_inj hy
+      exact ⟨o, a, t, hk, hr, hx, rfl⟩
+  · have hpl' : PlainTerm (Term.subst (principalSubst hMGU H a.1) x) :=
+      hpl.subst_closed _ (plainTerm_principalSubst hMGU H a.1)
+    rw [freezeRay_of_not_selected (PlainTerm.not_hasSelectedColour hpl')] at hy
+    exact absurd (hy ▸ hpl') siteRay_not_plain
+
+include hMGU in
+/-- **The principal substitution separates two variables of a star when one of them is in no linked
+ray**: a family solving every link sends them apart, and it factors through the principal one. -/
+theorem principalSubst_ne_of_free {B : Bool → Nat → Prop} (H : SolvableForest R B N) {i : Nat}
+    (hi : (R i).isSome) {z₀ x₀ : Nat} (hzx : z₀ ≠ x₀)
+    (hfree : ∀ (p : Nat) (x : Term signature) (c : Nat × Nat) (y : Term signature),
+      R.rayRef i p = some x → R.rayRef c.1 c.2 = some y → (Dual B x y ∨ Dual B y x) →
+        ¬ x.HasVar z₀) :
+    principalSubst hMGU H i z₀ ≠ principalSubst hMGU H i x₀ := by
+  intro he
+  let c : Term signature := if principalSubst hMGU H i x₀ = .var 0 then .var 1 else .var 0
+  have hc : c ≠ principalSubst hMGU H i x₀ := by
+    show (if principalSubst hMGU H i x₀ = .var 0 then Term.var 1 else Term.var 0) ≠ _
+    by_cases h0 : principalSubst hMGU H i x₀ = .var 0
+    · rw [ite_eq_left h0, h0]
+      intro e
+      exact absurd (Term.var.inj e) (by decide)
+    · rw [ite_eq_right h0]
+      exact fun e => h0 e.symm
+  let κ : Nat → Nat → Term signature := fun j =>
+    if j = i then (fun v => if v = z₀ then c else principalSubst hMGU H i v)
+    else principalSubst hMGU H j
+  have hκi : ∀ v, v ≠ z₀ → κ i v = principalSubst hMGU H i v := fun v hv => by
+    show (if i = i then (fun v => if v = z₀ then c else principalSubst hMGU H i v)
+      else principalSubst hMGU H i) v = _
+    rw [ite_eq_left rfl]
+    exact ite_eq_right hv
+  have hκz : κ i z₀ = c := by
+    show (if i = i then (fun v => if v = z₀ then c else principalSubst hMGU H i v)
+      else principalSubst hMGU H i) z₀ = _
+    rw [ite_eq_left rfl]
+    exact ite_eq_left rfl
+  have hκj : ∀ j, j ≠ i → κ j = principalSubst hMGU H j := fun j hj => by
+    show (if j = i then _ else principalSubst hMGU H j) = _
+    rw [ite_eq_right hj]
+  -- the family agrees with the principal one on every linked ray
+  have agree : ∀ {j : Nat} (s : IndexedRay R j), (∃ (c' : Nat × Nat) (y : Term signature),
+      R.rayRef c'.1 c'.2 = some y ∧ (Dual B s.value y ∨ Dual B y s.value)) →
+      Term.subst (κ j) (Term.underlying s.value) =
+        Term.subst (principalSubst hMGU H j) (Term.underlying s.value) := by
+    intro j s ⟨c', y, hy, hd⟩
+    by_cases hj : j = i
+    · subst hj
+      refine Term.subst_congr_hasVar _ _ fun v hv => hκi v fun e => ?_
+      exact hfree _ _ c' y s.rayRef_eq hy hd (e ▸ Term.HasVar.of_underlying hv)
+    · rw [hκj j hj]
+  have hsol : R.LinksSolvedBySubstitutions B κ := by
+    intro j j' s s' hd
+    rw [agree s ⟨(j', s'.index.val), s'.value, s'.rayRef_eq, .inl hd⟩,
+      agree s' ⟨(j, s.index.val), s.value, s.rayRef_eq, .inr hd⟩]
+    exact principalSubst_solves hMGU H (a := (j, s.index.val)) (b := (j', s'.index.val))
+      s.rayRef_eq s'.rayRef_eq hd
+  obtain ⟨τ, hτ⟩ := exists_factor_principalSubst hMGU H hsol ⟨i, hi⟩
+  have h₁ := hτ ⟨i, hi⟩ rfl z₀
+  have h₂ := hτ ⟨i, hi⟩ rfl x₀
+  rw [he, h₂, hκz, hκi x₀ (Ne.symm hzx)] at h₁
+  exact hc h₁.symm
+
+end Principal
+
+/-! ## The payloads of the counit law, and of cocommutativity -/
+
+section CounitPayloads
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+
+/-- **Every payload of a list of binary stars is `X`.** -/
+theorem payloadAt_ofPairs {l : List (SignedSite × SignedSite)} {s : StableSite → Bool}
+    (hu : AtMostOneRayPerSite (ofPairs l) s) {k : Nat} {ℓ : StableSite}
+    (h : HoldsSite (ofPairs l) s k ℓ) : payloadAt (ofPairs l) s ℓ = X := by
+  obtain ⟨p, t, hp⟩ := h
+  obtain ⟨-, y, -, ey⟩ := rayRef_ofPairs_lt hp
+  rw [payloadAt_eq hu hp]
+  exact (siteRay_inj (ey : siteRay (s ℓ) ℓ t = siteRay y.1 y.2 X)).2.2
+
+theorem rename_eq_var {ν : VariablePermutation} {t : Term signature} {v : Nat}
+    (h : Term.rename ν.forward t = .var v) : t = .var (ν.backward v) := by
+  rw [← Term.rename_backward_forward ν t, h]
+  rfl
+
+/-- **A substitution gives a variable only from a variable.** -/
+theorem eq_var_of_subst_eq_var {θ : Nat → Term signature} {t : Term signature} {w : Nat}
+    (h : Term.subst θ t = .var w) : ∃ z, t = .var z ∧ θ z = .var w := by
+  cases t with
+  | var z => exact ⟨z, rfl, h⟩
+  | app head args => cases h
+
+/-- **The identity is an admissible arrow at the roots.** -/
+theorem rootIdent_isAdmissibleArrow (A : Formula) :
+    IsAdmissibleArrow (rootPlacement [A.dual, A] 0) (rootIdent A) := by
+  have hap : PlacedApart (rootPlacement [A.dual, A] 0) := by
+    rw [rootPlacement_eq_rootsAt]
+    exact rootsAt_apart (zipIdx_nodup _ 0)
+  exact etaWires_isAdmissibleArrow A
+    (PlacedApart.head (c := (A.dual, (0, []))) (Θ := [(A, (1, []))]) hap (A, (1, [])) (by simp))
+
+/-- **The counit law's composite is an admissible arrow at the roots.** -/
+theorem counit_composite_isAdmissibleArrow {A : Formula} {δ ε : RawConstellation signature}
+    (hδ : IsAdmissibleArrow (copyPlacement A) δ) (hε : IsAdmissibleArrow (discardPlacement A) ε) :
+    IsAdmissibleArrow (rootPlacement [A.dual, A] 0) (repComp hMGU A [] [] [A.dual, A] [] ε δ) :=
+  repComp_mem hMGU (isAdmissibleArrow_closed hMGU) (Ψ₁ := []) (Ψ₂ := []) (Δ₁ := [A.dual, A])
+    (Δ₂ := []) hε hδ
+
+theorem leaf_ident {A : Formula} {π : List Branch} (hπ : π ∈ A.leafRoutes) {i : Nat}
+    (hi : i = 0 ∨ i = 1) : placedSites (rootPlacement [A.dual, A] 0) (.address (i, π)) := by
+  rcases hi with rfl | rfl
+  · exact ⟨(A.dual, (0, [])), by simp [rootPlacement], by simpa using (formulaSites_of_route
+      A.dual (0, []) (show π ∈ A.dual.leafRoutes by rwa [Formula.leafRoutes_dual]))⟩
+  · exact ⟨(A, (1, [])), by simp [rootPlacement], by simpa using (formulaSites_of_route
+      A (1, []) hπ)⟩
+
+theorem leaf_copy {A : Formula} {π : List Branch} (hπ : π ∈ A.leafRoutes) {i : Nat}
+    (hi : i = 0 ∨ i = 1 ∨ i = 2) : placedSites (copyPlacement A) (.address (i, π)) := by
+  rcases hi with rfl | rfl | rfl
+  · exact ⟨(A.dual, (0, [])), by simp [rootPlacement], by simpa using (formulaSites_of_route
+      A.dual (0, []) (show π ∈ A.dual.leafRoutes by rwa [Formula.leafRoutes_dual]))⟩
+  · exact ⟨(A, (1, [])), by simp [rootPlacement], by simpa using (formulaSites_of_route
+      A (1, []) hπ)⟩
+  · exact ⟨(A, (2, [])), by simp [rootPlacement], by simpa using (formulaSites_of_route
+      A (2, []) hπ)⟩
+
+/-- **The composite's block of `π@0` carries one variable at both its leaves**: Fact 0 against the
+identity, every payload of which is `X`. -/
+theorem counit_composite_payload {A : Formula} {δ ε : RawConstellation signature}
+    (h : CounitCocomm hMGU A δ ε) {π : List Branch} (hπ : π ∈ A.leafRoutes) :
+    ∃ (kC v : Nat),
+      HoldsSite (repComp hMGU A [] [] [A.dual, A] [] ε δ)
+        (placedSign (rootPlacement [A.dual, A] 0)) kC (.address (0, π)) ∧
+      HoldsSite (repComp hMGU A [] [] [A.dual, A] [] ε δ)
+        (placedSign (rootPlacement [A.dual, A] 0)) kC (.address (1, π)) ∧
+      payloadAt (repComp hMGU A [] [] [A.dual, A] [] ε δ)
+        (placedSign (rootPlacement [A.dual, A] 0)) (.address (0, π)) = .var v ∧
+      payloadAt (repComp hMGU A [] [] [A.dual, A] [] ε δ)
+        (placedSign (rootPlacement [A.dual, A] 0)) (.address (1, π)) = .var v := by
+  have hpart := counit_partition hMGU A δ ε h π hπ
+  obtain ⟨hδ, hε, hc, -⟩ := h
+  have hC := counit_composite_isAdmissibleArrow hMGU hδ hε
+  have hI := rootIdent_isAdmissibleArrow A
+  have hne : rootPlacement [A.dual, A] 0 ≠ [] := by simp [rootPlacement]
+  have sC := admissibleShaped_of_isAdmissibleArrow hne hC
+  have sI := admissibleShaped_of_isAdmissibleArrow hne hI
+  obtain ⟨-, hB⟩ := blocks_of_erasedEquivalent sC sI hc
+  obtain ⟨kC, hk0⟩ := sC.cover _ (leaf_ident hπ (.inl rfl))
+  obtain ⟨k', h0', h1'⟩ := (hpart _).mpr (.inr rfl)
+  obtain rfl : k' = kC := AtMostOneRayPerSite.star_eq sC.uniq h0' hk0
+  obtain ⟨ν, hν⟩ := hB k' (holds_isSome hk0)
+  have hX : ∀ {i : Nat}, (i = 0 ∨ i = 1) →
+      payloadAt (rootIdent A) (placedSign (rootPlacement [A.dual, A] 0)) (.address (i, π)) = X := by
+    intro i hi
+    obtain ⟨kI, hkI⟩ := sI.cover _ (leaf_ident hπ hi)
+    have huI := sI.uniq
+    unfold rootIdent at huI hkI ⊢
+    rw [etaWires_eq_ofPairs] at huI hkI ⊢
+    exact payloadAt_ofPairs huI hkI
+  have e₀ := hν _ hk0
+  have e₁ := hν _ h1'
+  rw [hX (.inl rfl)] at e₀
+  rw [hX (.inr rfl)] at e₁
+  exact ⟨k', ν.backward 0, hk0, h1', rename_eq_var e₀.symm, rename_eq_var e₁.symm⟩
+
+/-- **A relocation keeps the payload of a held site**, at its image. -/
+theorem relocate_holds_payload {ρ : SiteRelocation} {Φ : RawConstellation signature}
+    {s : StableSite → Bool} (hu : AtMostOneRayPerSite Φ s)
+    (hu' : AtMostOneRayPerSite (ρ.relocate Φ) s) {k : Nat} {ℓ : StableSite}
+    (hk : HoldsSite Φ s k ℓ) (hs : s (ρ.map ℓ) = s ℓ) :
+    HoldsSite (ρ.relocate Φ) s k (ρ.map ℓ) ∧
+      payloadAt (ρ.relocate Φ) s (ρ.map ℓ) = payloadAt Φ s ℓ := by
+  obtain ⟨p, hp⟩ := payloadAt_spec hu hk
+  have hr := rayRef_relocate_of_rayRef (ρ := ρ) hp
+  rw [← hs] at hr
+  exact ⟨⟨p, _, hr⟩, payloadAt_eq hu' hr⟩
+
+/-- **Cocommutativity on the payloads of a triple**: one permutation fixes the input's payload and
+exchanges those of the two outputs (Fact 0 on `σ·δ` and `δ`). -/
+theorem counit_cocomm_payloads {A : Formula} {δ ε : RawConstellation signature}
+    (h : CounitCocomm hMGU A δ ε) {π : List Branch} (hπ : π ∈ A.leafRoutes) {k : Nat}
+    (hk0 : HoldsSite δ (placedSign (copyPlacement A)) k (.address (0, π)))
+    (hk1 : HoldsSite δ (placedSign (copyPlacement A)) k (.address (1, π)))
+    (hk2 : HoldsSite δ (placedSign (copyPlacement A)) k (.address (2, π))) :
+    ∃ ν : VariablePermutation,
+      payloadAt δ (placedSign (copyPlacement A)) (.address (0, π)) =
+        Term.rename ν.forward (payloadAt δ (placedSign (copyPlacement A)) (.address (0, π))) ∧
+      payloadAt δ (placedSign (copyPlacement A)) (.address (2, π)) =
+        Term.rename ν.forward (payloadAt δ (placedSign (copyPlacement A)) (.address (1, π))) ∧
+      payloadAt δ (placedSign (copyPlacement A)) (.address (1, π)) =
+        Term.rename ν.forward (payloadAt δ (placedSign (copyPlacement A)) (.address (2, π))) := by
+  obtain ⟨hδ, -, -, hs⟩ := h
+  have hσ : IsAdmissibleArrow (copyPlacement A) ((swapRel A).relocate δ) :=
+    ClosedClass.act_mem hMGU (isAdmissibleArrow_closed hMGU) (ListIso.swap [A.dual] [A] [A] []) hδ
+  have hne : copyPlacement A ≠ [] := by simp [rootPlacement]
+  have s₁ := admissibleShaped_of_isAdmissibleArrow hne hσ
+  have s₀ := admissibleShaped_of_isAdmissibleArrow hne hδ
+  obtain ⟨-, hB⟩ := blocks_of_erasedEquivalent s₁ s₀ hs
+  have hΘ := hδ.arrow.apart
+  obtain ⟨h₀, h₁, h₂⟩ := swapRel_moves A
+  have e₀ : (swapRel A).map (.address (0, π)) = .address (0, π) := by
+    have := h₀ π
+    simpa using this
+  have e₁ : (swapRel A).map (.address (1, π)) = .address (2, π) := by
+    have := h₁ π
+    simpa using this
+  have e₂ : (swapRel A).map (.address (2, π)) = .address (1, π) := by
+    have := h₂ π
+    simpa using this
+  have sg₁₂ : placedSign (copyPlacement A) (.address (1, π)) =
+      placedSign (copyPlacement A) (.address (2, π)) := by
+    rw [leafSign_copy hΘ hπ (.inl rfl), leafSign_copy hΘ hπ (.inr rfl)]
+  obtain ⟨H₀, P₀⟩ := relocate_holds_payload s₀.uniq s₁.uniq hk0 (by rw [e₀])
+  obtain ⟨H₁, P₁⟩ := relocate_holds_payload s₀.uniq s₁.uniq hk1 (by rw [e₁, sg₁₂])
+  obtain ⟨H₂, P₂⟩ := relocate_holds_payload s₀.uniq s₁.uniq hk2 (by rw [e₂, sg₁₂])
+  rw [e₀] at H₀ P₀
+  rw [e₁] at H₁ P₁
+  rw [e₂] at H₂ P₂
+  obtain ⟨ν, hν⟩ := hB k (holds_isSome H₀)
+  have c₀ := hν _ H₀
+  have c₁ := hν _ H₁
+  have c₂ := hν _ H₂
+  rw [P₀] at c₀
+  rw [P₁] at c₁
+  rw [P₂] at c₂
+  exact ⟨ν, c₀, c₁, c₂⟩
+
+theorem cutSites_high {A : Formula} {π : List Branch} (hπ : π ∈ A.leafRoutes) {i : Nat}
+    (hi : i = 2 ∨ i = 3) : cutSites A (2, []) (3, []) (.address (i, π)) := by
+  rcases hi with rfl | rfl
+  · exact .inl (by simpa using formulaSites_of_route A (2, []) hπ)
+  · exact .inr (by simpa using formulaSites_of_route A (3, []) hπ)
+
+end CounitPayloads
+
+/-! ## Step 6: the payloads -/
+
+section Payloads
+
+/-- **Step 6, the payloads** (`D4PayloadStatement`): one variable in each triple of `δ`, and a
+variable at each leaf of `ε`. -/
+theorem copy_payloads : D4PayloadStatement := by
+  intro hMGU A δ ε h π hπ
+  have htr := copy_triples hMGU A δ ε h
+  obtain ⟨kC, v, hkC0, hkC1, hpC0, hpC1⟩ := counit_composite_payload hMGU h hπ
+  obtain ⟨hδ, hε, -, -⟩ := id h
+  obtain ⟨hK, hY, N, H, he⟩ := counit_cut_facts hMGU hδ hε
+  have hΘ := hδ.arrow.apart
+  have hne : copyPlacement A ≠ [] := by simp [rootPlacement]
+  have s₀ := admissibleShaped_of_isAdmissibleArrow hne hδ
+  have hu := s₀.uniq
+  have hlocδ : Located (placedSites (copyPlacement A)) δ := hδ.arrow.mem.1.2
+  have hloc : Located (fun _ => True) (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)) :=
+    located_frame (located_frame (hlocδ.mono fun _ _ => trivial) (hK.1.2.mono fun _ _ => trivial))
+      (hY.1.2.mono fun _ _ => trivial)
+  -- the triple of `π`
+  obtain ⟨k, hk0⟩ := s₀.cover _ (leaf_copy hπ (.inl rfl))
+  have htk := htr π hπ k hk0
+  have hk1 := (htk _).mpr (.inr (.inl rfl))
+  have hk2 := (htk _).mpr (.inr (.inr rfl))
+  obtain ⟨ν, hν0, hν2, hν1⟩ := counit_cocomm_payloads hMGU h hπ hk0 hk1 hk2
+  -- the composite and the frozen contraction: the star `kC`, renamed by one permutation
+  have hC := counit_composite_isAdmissibleArrow hMGU hδ hε
+  have huC := placed_atMostOneRayPerSite hC.arrow.apart hC.arrow.mem
+  obtain ⟨e⟩ := he
+  obtain ⟨κ, β, ρ, hf, -, -, -⟩ := presentationEquiv_refMap e
+  obtain ⟨p₀, hp₀⟩ := payloadAt_spec huC hkC0
+  obtain ⟨p₁, hp₁⟩ := payloadAt_spec huC hkC1
+  have hF₀ := hf hp₀
+  have hF₁ := hf hp₁
+  rw [rename_siteRay, hpC0] at hF₀
+  rw [rename_siteRay, hpC1] at hF₁
+  -- their origins: `δ`'s star `k`, under the principal substitution of the star `4k`
+  obtain ⟨-, a, t, -, -, ha, hua⟩ := exists_origin_payload_frozen hMGU H hloc hF₀
+  obtain ⟨-, a', t', -, -, ha', hua'⟩ := exists_origin_payload_frozen hMGU H hloc hF₁
+  obtain ⟨ea, ha₀⟩ := cutUnion_offCut hK hY ha (not_cutSites_low (.inl rfl) π)
+  obtain ⟨ea', ha₁⟩ := cutUnion_offCut hK hY ha' (not_cutSites_low (.inr rfl) π)
+  rw [← placedSign_copy_low hΘ hπ (.inl rfl)] at ha₀
+  rw [← placedSign_copy_low hΘ hπ (.inr rfl)] at ha₁
+  have hka : a.1 / 4 = k := AtMostOneRayPerSite.star_eq hu ⟨_, _, ha₀⟩ hk0
+  have hka' : a'.1 / 4 = k := AtMostOneRayPerSite.star_eq hu ⟨_, _, ha₁⟩ hk1
+  have hia : a.1 = 4 * k := by omega
+  have hia' : a'.1 = 4 * k := by omega
+  have hR : ((cutUnion A (2, []) (3, []) δ (counitAt3 A ε)) (4 * k)).isSome :=
+    hia ▸ RawConstellation.isSome_of_rayRef ha
+  rw [hia, ← payloadAt_eq hu ha₀] at hua
+  rw [hia', ← payloadAt_eq hu ha₁] at hua'
+  obtain ⟨z₀, hz, hθz⟩ := eq_var_of_subst_eq_var hua.symm
+  obtain ⟨x₀, hx, hθx⟩ := eq_var_of_subst_eq_var hua'.symm
+  -- by cocommutativity, the payload at `π@2` is a variable, and `ν` fixes `z₀`
+  rw [hx] at hν2
+  have hy : payloadAt δ (placedSign (copyPlacement A)) (.address (2, π)) =
+      .var (ν.forward x₀) := hν2
+  rw [hz] at hν0
+  have hνz : ν.forward z₀ = z₀ := (Term.var.inj hν0).symm
+  -- `z₀ = x₀`: the principal substitution would separate them
+  have hzx : z₀ = x₀ := by
+    refine Classical.byContradiction fun hne' => ?_
+    have hyz : ν.forward x₀ ≠ z₀ := fun e' => by
+      apply hne'
+      have h₁ := congrArg ν.backward e'
+      have h₂ := congrArg ν.backward hνz
+      rw [ν.leftInv] at h₁ h₂
+      exact h₂.trans h₁.symm
+    refine principalSubst_ne_of_free hMGU H hR hne' ?_ (hθz.trans hθx.symm)
+    intro p x' c y' hx' _ hd hv
+    have hx'' : δ.rayRef k p = some x' := by
+      rw [show 4 * k = 2 * (2 * k) by omega, RawConstellation.rayRef_disjointUnion,
+        ite_eq_left (by omega), RawConstellation.rayRef_disjointUnion, ite_eq_left (by omega),
+        show 2 * (2 * k) / 2 / 2 = k by omega] at hx'
+      exact hx'
+    have hsel : HasSelectedColour (siteColours (cutSites A (2, []) (3, []))) x' :=
+      hd.elim (fun d => d.1) (fun d => d.2.1)
+    rcases hlocδ _ _ _ hx'' with ⟨b, ℓ, t'', -, ht'', rfl⟩ | hpl
+    · have hL := (hasSelectedColour_siteRay_iff ht'').mp hsel
+      obtain rfl := s₀.sign hx''
+      rcases (htk ℓ).mp ⟨p, t'', hx''⟩ with rfl | rfl | rfl
+      · exact not_cutSites_low (.inl rfl) π hL
+      · exact not_cutSites_low (.inr rfl) π hL
+      · have et : t'' = .var (ν.forward x₀) := (payloadAt_eq hu hx'').symm.trans hy
+        subst et
+        obtain ⟨_, hv'⟩ := hv
+        exact hyz hv'
+    · exact PlainTerm.not_hasSelectedColour hpl hsel
+  subst hzx
+  rw [hνz] at hy
+  refine ⟨⟨z₀, fun i hi => ?_⟩, ?_⟩
+  · rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl | rfl | rfl
+    · exact hz
+    · exact hx
+    · exact hy
+  -- `ε`'s payload: along the wire, the principal solution sends it to a variable
+  obtain ⟨j, m, pe, te, hw₀, hw₁, hem, hem'⟩ := counit_chain (δ := δ) hε hπ
+  obtain ⟨p₂, hp₂⟩ := payloadAt_spec hu hk2
+  rw [hy, leafSign_copy hΘ hπ (.inr rfl)] at hp₂
+  have hR₂ : (cutUnion A (2, []) (3, []) δ (counitAt3 A ε)).rayRef (4 * k) p₂ =
+      some (siteRay (!isNegativeRoute A π) (.address (2, π)) (.var z₀)) := by
+    rw [show 4 * k = 2 * (2 * k) by omega]
+    exact ProofStructure.rayRef_even (ProofStructure.rayRef_even hp₂)
+  have hte : PlainTerm te := (hY.1.2.rayRef_siteRay (rayRef_relocate_of_rayRef (ρ := discardRel A)
+    hem |>.trans (by rw [discardRel_map]))).1
+  have d₁ : Dual (siteColours (cutSites A (2, []) (3, [])))
+      (siteRay (!isNegativeRoute A π) (.address (2, π)) (.var z₀))
+      (siteRay (isNegativeRoute A π) (.address (2, π)) X) :=
+    (dual_siteColours_iff (PlainTerm.var z₀) (PlainTerm.var 0)).mpr
+      ⟨cutSites_high hπ (.inl rfl), rfl, rfl, unifiable_var z₀ X⟩
+  have d₂ : Dual (siteColours (cutSites A (2, []) (3, [])))
+      (siteRay (!isNegativeRoute A π) (.address (3, π)) X)
+      (siteRay (isNegativeRoute A π) (.address (3, π)) te) :=
+    (dual_siteColours_iff (PlainTerm.var 0) hte).mpr
+      ⟨cutSites_high hπ (.inr rfl), rfl, rfl, unifiable_var 0 te⟩
+  have l₁ := principalSubst_solves hMGU H (a := (4 * k, p₂)) (b := (2 * (2 * j + 1), 0)) hR₂ hw₀ d₁
+  have l₂ := principalSubst_solves hMGU H (a := (2 * (2 * j + 1), 1)) (b := (2 * m + 1, pe)) hw₁
+    hem' d₂
+  have e₁ := subst_underlying_siteRay_inj (PlainTerm.var z₀) (PlainTerm.var 0) l₁
+  have e₂ := subst_underlying_siteRay_inj (PlainTerm.var 0) hte l₂
+  have e₃ : Term.subst (principalSubst hMGU H (2 * m + 1)) te =
+      .var ((ρ kC).forward v) := by
+    rw [← e₂, ← e₁]
+    exact hθz
+  obtain ⟨w₀, hw, -⟩ := eq_var_of_subst_eq_var e₃
+  refine ⟨w₀, ?_⟩
+  have hsh := admissibleShaped_of_isAdmissibleArrow (by simp [rootPlacement]) hε
+  rw [← leafSign_discard hπ] at hem
+  rw [payloadAt_eq hsh.uniq hem, hw]
+
+end Payloads
+
+end TranscendentalSyntax.MLL.ProbeR00
