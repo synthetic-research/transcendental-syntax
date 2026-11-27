@@ -7,6 +7,7 @@ import Probe.R00Objects
 import Probe.R00TypedArrows
 import Probe.R00UnaryK3
 import Probe.R00K3Fam
+import Probe.R00GeneralK3
 
 /-!
 # Research probe (#58, C3): the axioms of the headline theorems of review 29's R00 probe
@@ -126,3 +127,18 @@ open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 #print axioms oneInputK3_comp
 #print axioms oneInputK3_comp_unary
 #print axioms oneInputK3_nil_fails
+
+-- K3 for many inputs
+#print axioms wiredCut_multi
+#print axioms famProj_eq_cls_of
+#print axioms decompF_eq_cls_of
+#print axioms famCMor_eq_cls_of
+#print axioms inM_of_rays_admissible
+#print axioms decomposition
+#print axioms decompF_bijective
+#print axioms famK3F_id
+#print axioms famK3F_comp
+#print axioms famK3F_singleton
+#print axioms famK3F_injective
+#print axioms famK3F_surjective
+#print axioms generalK3
