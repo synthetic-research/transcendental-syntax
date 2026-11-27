@@ -5,6 +5,7 @@ import Probe.R00NoTerminal
 import Probe.R00TypedTerms
 import Probe.R00Objects
 import Probe.R00TypedArrows
+import Probe.R00UnaryK3
 
 /-!
 # Research probe (#58, C3): the axioms of the headline theorems of review 29's R00 probe
@@ -100,3 +101,16 @@ open TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00
 #print axioms typedClass_X_isCMor
 #print axioms typedClass_inj
 #print axioms literal_arrow_one_star
+
+-- the one-star composite and K3 on the literals
+#print axioms wiredCut_oneStar
+#print axioms repComp_oneStar_of
+#print axioms typedClass_presEps
+#print axioms typedClass_presDelta
+#print axioms typedClass_isCMor
+#print axioms typedClass_comp
+#print axioms eq_typedClass_of_isCMor
+#print axioms unaryK3
+#print axioms unaryF_injective
+#print axioms unaryF_surjective
+#print axioms unaryF_functor
