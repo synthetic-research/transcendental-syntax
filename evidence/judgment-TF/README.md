@@ -7,8 +7,8 @@ After reviews 30 and 31, and once VH, VJ, SA and SB had reported (#58 issuecomme
 
 Their #58 records:
 - TS: issuecomment-7229504670;
-- TFa: to follow (posted after this commit);
-- TFb: to follow. It includes my counterexample to TFb's pairing theorem as stated, and the corrected statement.
+- TFa: issuecomment-7230024791;
+- TFb: issuecomment-7230026267. It includes my counterexample to TFb's pairing theorem as stated, and the corrected statement.
 
 ## Contents
 - `briefs/`: the three agents' briefs, and the briefs of the verifiers VTa, VTb and VTs.
