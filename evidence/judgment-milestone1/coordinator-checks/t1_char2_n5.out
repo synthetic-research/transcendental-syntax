@@ -1,0 +1,1 @@
+n = 5 {'seqs': 2590, 'nets': 14009, 'pairs': 72245, 'pairs_same_classes': 1042, 'pairs_same_cl_contents': 1042, 'failW': 0, 'failD': 0}

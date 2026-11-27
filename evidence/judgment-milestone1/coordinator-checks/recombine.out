@@ -1,0 +1,3 @@
+S+F | at most one partner: True | finitely many classes: False | classes: 0 [('cycle', 2, True)]
+point+S+F+sink | at most one partner: True | finitely many classes: False | classes: 0 [('cycle', 4, True)]
+split S (no sharing): wires | at most one partner: True | finitely many classes: True | classes: 1 [('tree', 3, True)]

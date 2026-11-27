@@ -1,0 +1,2 @@
+n = 6 {'seqs': 5397, 'nets': 14437, 'pairs': 24012, 'pairs_same_classes': 3655, 'pairs_same_cl_contents': 0, 'failW': 0, 'failD': 0}
+exit 0

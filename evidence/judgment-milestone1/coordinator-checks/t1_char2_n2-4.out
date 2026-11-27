@@ -1,0 +1,3 @@
+n = 2 {'seqs': 2, 'nets': 2, 'pairs': 0, 'pairs_same_classes': 0, 'pairs_same_cl_contents': 0, 'failW': 0, 'failD': 0}
+n = 3 {'seqs': 24, 'nets': 39, 'pairs': 20, 'pairs_same_classes': 0, 'pairs_same_cl_contents': 0, 'failW': 0, 'failD': 0}
+n = 4 {'seqs': 243, 'nets': 693, 'pairs': 1262, 'pairs_same_classes': 0, 'pairs_same_cl_contents': 0, 'failW': 0, 'failD': 0}

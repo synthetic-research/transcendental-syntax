@@ -1,0 +1,9 @@
+signs [1, 1, -1, -1, 1] atoms [0, 0, 0, 0, 1] k 1 WG [[[0, 1], [2], [3], [4]]]
+(v) Phi1/Phi2 G-nets: True True | #G-nets on sequent: 4
+  T_D tests: 96  passed by A: 40  by B: 40  differing verdicts: 0 []
+  M2.9 separator case c test in U: True verdicts (True, False) predicted (True, False)
+rho G-net: True
+(vi) composites G-nets: True True | #G-nets on sequent: 22
+  T_D tests: 192  passed by A: 88  by B: 88  differing verdicts: 16 [('placed', (0, 0, 0, 1, 0, 1)), ('placed', (0, 0, 0, 1, 1, 0)), ('placed', (0, 0, 1, 0, 0, 1)), ('placed', (0, 0, 1, 0, 1, 0)), ('placed', (0, 1, 0, 0, 0, 1)), ('placed', (0, 1, 0, 0, 1, 0))]
+  M2.9 separator case b test in U: True verdicts (True, False) predicted (True, False)
+  placedTest separators: [('placed', (0, 0, 0, 1, 0, 1)), ('placed', (0, 0, 0, 1, 1, 0)), ('placed', (0, 0, 1, 0, 0, 1)), ('placed', (0, 0, 1, 0, 1, 0))]
