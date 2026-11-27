@@ -30,6 +30,7 @@ Overviews of the development at their dates.
 | 19 October 2026 | [Transcendental syntax: primary-literature map and post-#23 proof gates](literature-first-post23-2026.md) | dated |
 | 26 November 2026 | [The multiplicative phase: foundational report](phase-report-multiplicative.md) | corrected — see companion note |
 | 26 November 2026 | [The multiplicative phase report: corrections and strengthenings](phase-report-multiplicative-corrections.md) |  |
+| 27 November 2026 | [The foundational phase: interaction, observation and the selection of logical structure](phase-report-foundational.md) |  |
 
 ### Primary-source audits
 
