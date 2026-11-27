@@ -37,6 +37,11 @@ established reconstruction in the main library.
   `TranscendentalSyntax.MLL.ProbeLinear`;
 - the probe's `atEnd_cutWires` is not ported: it states what `StaticFusion.atEnd_cutWires`
   states, and its uses call that one;
+- the probe's `lt_of_mem_getD`, the instance at lists of blocks of `StaticFusion.lt_of_mem_getD`,
+  is not ported either: the proof of `compAll_ends_balanced` calls the general lemma;
+- one name: the probe's `compEntries_eq` is `compEntries_eq_compAll`, since
+  `StaticFusion.compEntries_eq` states another equation for `compEntries`, and the two short names
+  would be visible together wherever `StaticFusion` is open;
 - not ported, as no promoted result uses it: `no_output_class_of_all_ends`, that a component whose
   entries with a name are all wire ends leaves no output class with that name;
 - the header is new.
@@ -220,8 +225,8 @@ theorem compAll_nodup {bs : List Block} {f : Nat → Nat} {i : Nat}
   nodup_flatMap_tag (List.Nodup.sublist List.filter_sublist List.nodup_range) hnd
 
 /-- **The output entries of a component** are its entries off the wire ends, renamed. -/
-theorem compEntries_eq (bs : List Block) (W : List Wire) (f : Nat → Nat) (ν : Nat × Nat → Nat)
-    (i : Nat) : compEntries bs W f ν i =
+theorem compEntries_eq_compAll (bs : List Block) (W : List Wire) (f : Nat → Nat)
+    (ν : Nat × Nat → Nat) (i : Nat) : compEntries bs W f ν i =
       ((compAll bs f i).filter fun kc => !AtEnd W kc.2.2.1).map
         fun kc => (kc.2.1, kc.2.2.1, ν (kc.1, kc.2.2.2)) := by
   unfold compEntries compAll
@@ -363,11 +368,6 @@ noncomputable def endPartner (A : Formula) (w v : SequentVertex) (bs : List Bloc
     (kc : Nat × (Bool × SequentVertex × Nat)) : Nat × (Bool × SequentVertex × Nat) :=
   Classical.epsilon fun kc' => kc'.2 ∈ bs.getD kc'.1 [] ∧ kc'.2.2.1 = otherEnd A w v kc.2.2.1
 
-theorem lt_of_mem_getD {bs : List Block} {k : Nat} {c : Bool × SequentVertex × Nat}
-    (h : c ∈ bs.getD k []) : k < bs.length := by
-  obtain ⟨p, hp⟩ := mem_getD_iff_entryAt.mp h
-  exact lt_of_entryAt hp
-
 include e₁ e₂ in
 theorem endPartner_spec {kc : Nat × (Bool × SequentVertex × Nat)}
     (h : AtEnd (cutWires A w v) kc.2.2.1) :
@@ -405,7 +405,7 @@ theorem compAll_ends_balanced {f : Nat → Nat} {ν : Nat × Nat → Nat}
     intro kc hkc hend
     obtain ⟨h1, h2, h3'⟩ := mem_compAll.mp hkc
     obtain ⟨m1, m2⟩ := endPartner_spec e₁ e₂ hend
-    have hm1 := lt_of_mem_getD m1
+    have hm1 := StaticFusion.lt_of_mem_getD m1
     obtain ⟨p, hp⟩ := mem_getD_iff_entryAt.mp h3'
     obtain ⟨p', hp'⟩ := mem_getD_iff_entryAt.mp m1
     obtain ⟨π, hπ, ⟨hu, ho⟩ | ⟨hu, ho⟩⟩ := otherEnd_spec hend
@@ -495,7 +495,7 @@ theorem fusion_count_balanced (hl : LinClasses (blockNet (F ++ G))) {out : List 
         (fun kc => AtEnd (cutWires A w v) kc.2.2.1 ∧ kc.2.1 = s ∧ ν (kc.1, kc.2.2.2) = n) =
       (compAll (F ++ G) f i).countP (fun kc => kc.2.1 = s ∧ ν (kc.1, kc.2.2.2) = n) := by
     intro s
-    rw [(h5 i hi).countP_eq, compEntries_eq, List.countP_map, List.countP_filter,
+    rw [(h5 i hi).countP_eq, compEntries_eq_compAll, List.countP_map, List.countP_filter,
       countP_split (fun kc => kc.2.1 = s ∧ ν (kc.1, kc.2.2.2) = n)
         (fun kc => AtEnd (cutWires A w v) kc.2.2.1) (compAll (F ++ G) f i)]
     have e₃ : (compAll (F ++ G) f i).countP
