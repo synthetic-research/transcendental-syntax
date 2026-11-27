@@ -177,4 +177,144 @@ theorem starPartition_frozen_iff (hloc : Located S R) {s : StableSite → Bool} 
 
 end FrozenPartition
 
+/-! ## The remaining steps of (i) ⇒ (iii), as statements -/
+
+section Remaining
+
+/-- **Step 2, symmetry**: `σ·δ ~E δ` makes `δ`'s star partition invariant under the exchange of the
+two outputs; for the star of an input leaf, it holds `π'@1` exactly when it holds `π'@2`. -/
+def D4SymmetryStatement : Prop :=
+  ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)) (A : Formula)
+    (δ ε : RawConstellation signature), CounitCocomm hMGU A δ ε →
+    ∀ π π', π ∈ A.leafRoutes → π' ∈ A.leafRoutes →
+      (starPartition δ (placedSign (copyPlacement A)) (.address (0, π)) (.address (1, π')) ↔
+        starPartition δ (placedSign (copyPlacement A)) (.address (0, π)) (.address (2, π')))
+
+/-- **Step 3, the counit law's partition**: the block of `π@0` in `ε ∘_b δ` is the wire
+`{π@0, π@1}`. -/
+def D4CounitPartitionStatement : Prop :=
+  ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)) (A : Formula)
+    (δ ε : RawConstellation signature), CounitCocomm hMGU A δ ε →
+    ∀ π, π ∈ A.leafRoutes → ∀ ℓ,
+      (starPartition (repComp hMGU A [] [] [A.dual, A] [] ε δ)
+          (placedSign (rootPlacement [A.dual, A] 0)) (.address (0, π)) ℓ ↔
+        ℓ = .address (0, π) ∨ ℓ = .address (1, π))
+
+/-- **Step 4, triples**: the star of `δ` holding `π@0` holds exactly `π@0`, `π@1` and `π@2`. -/
+def D4TriplesStatement : Prop :=
+  ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)) (A : Formula)
+    (δ ε : RawConstellation signature), CounitCocomm hMGU A δ ε →
+    ∀ π, π ∈ A.leafRoutes → ∀ k, HoldsSite δ (placedSign (copyPlacement A)) k (.address (0, π)) →
+      ∀ ℓ, (HoldsSite δ (placedSign (copyPlacement A)) k ℓ ↔
+        ℓ = .address (0, π) ∨ ℓ = .address (1, π) ∨ ℓ = .address (2, π))
+
+/-- **Step 5, no tensor**: `A` is a `⅋` of literals. -/
+def D4NoTensorStatement : Prop :=
+  ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)) (A : Formula)
+    (δ ε : RawConstellation signature), CounitCocomm hMGU A δ ε → tensorCount A = 0
+
+/-- **Step 6, the payloads**: one variable in each triple of `δ`, and a variable in each star of
+`ε` (the generic point). -/
+def D4PayloadStatement : Prop :=
+  ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)) (A : Formula)
+    (δ ε : RawConstellation signature), CounitCocomm hMGU A δ ε →
+    ∀ π, π ∈ A.leafRoutes →
+      (∃ x, ∀ i, i < 3 → payloadAt δ (placedSign (copyPlacement A)) (.address (i, π)) = .var x) ∧
+        ∃ w, payloadAt ε (placedSign (discardPlacement A)) (.address (0, π)) = .var w
+
+/-- **Step 7, the signs**: every literal of `A` is negative, so `A` is a `⅋` of negative literals. -/
+def D4SignStatement : Prop :=
+  ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)) (A : Formula)
+    (δ ε : RawConstellation signature), CounitCocomm hMGU A δ ε → IsNegPar A
+
+end Remaining
+
+/-! ## Step 2: symmetry -/
+
+section Symmetry
+
+/-- **`~E` keeps the star partition.** -/
+theorem starPartition_of_erasedEquivalent {X Y : RawConstellation signature}
+    (h : ErasedEquivalent X Y) (s : StableSite → Bool) : starPartition X s = starPartition Y s := by
+  rw [← starPartition_erasePlain (Φ := X), ← starPartition_erasePlain (Φ := Y)]
+  exact (starPartition_presentationEquivalent (erasedEquivalent_iff_presentationEquivalent.mp h)
+    s).symm
+
+/-- **A relocated located constellation holds the image of a site exactly when it held the site**,
+with the signs read at the image. -/
+theorem holdsSite_relocate_iff {ρ : SiteRelocation} {Φ : RawConstellation signature}
+    {S : StableSite → Prop} (hl : Located S Φ) {s : StableSite → Bool} {k : Nat}
+    {ℓ : StableSite} :
+    HoldsSite (ρ.relocate Φ) s k (ρ.map ℓ) ↔ HoldsSite Φ (fun z => s (ρ.map z)) k ℓ :=
+  ⟨fun ⟨p, t, h⟩ => ⟨p, t, (rayRef_relocate_iff (ρ := ρ) hl).mp h⟩,
+    fun ⟨p, t, h⟩ => ⟨p, t, (rayRef_relocate_iff (ρ := ρ) hl).mpr h⟩⟩
+
+theorem starPartition_relocate_iff {ρ : SiteRelocation} {Φ : RawConstellation signature}
+    {S : StableSite → Prop} (hl : Located S Φ) {s : StableSite → Bool} {x y : StableSite} :
+    starPartition (ρ.relocate Φ) s (ρ.map x) (ρ.map y) ↔
+      starPartition Φ (fun z => s (ρ.map z)) x y := by
+  simp only [starPartition, holdsSite_relocate_iff hl]
+
+/-- **The star partition at two sites sees the signs there only.** -/
+theorem starPartition_congr_sign {Φ : RawConstellation signature} {s s' : StableSite → Bool}
+    {x y : StableSite} (hx : s x = s' x) (hy : s y = s' y) :
+    starPartition Φ s x y ↔ starPartition Φ s' x y := by
+  simp only [starPartition, HoldsSite, hx, hy]
+
+/-- **The naming of the swap of the two outputs.** -/
+abbrev swapPos (A : Formula) : List (Formula × Nat) := (ListIso.swap [A.dual] [A] [A] []).pos
+
+/-- **The relocation of the swap.** -/
+noncomputable abbrev swapRel (A : Formula) : SiteRelocation :=
+  moveRel (rootsAt ((swapPos A).map Prod.fst).zipIdx) (rootsAt (swapPos A))
+
+/-- **The swap fixes the input and exchanges the two outputs.** -/
+theorem swapRel_moves (A : Formula) : (swapRel A).MovesBelow (0, []) (0, []) ∧
+    (swapRel A).MovesBelow (1, []) (2, []) ∧ (swapRel A).MovesBelow (2, []) (1, []) := by
+  have hm : MovesPlacement (swapRel A) [(A.dual, (0, [])), (A, (1, [])), (A, (2, []))]
+      [(A.dual, (0, [])), (A, (2, [])), (A, (1, []))] :=
+    named_moves (Q := swapPos A) (ListIso.nodup _)
+  cases hm with
+  | cons _ h₀ hm =>
+      cases hm with
+      | cons _ h₁ hm =>
+          cases hm with
+          | cons _ h₂ _ => exact ⟨h₀, h₁, h₂⟩
+
+theorem leafSign_copy {A : Formula} (hΘ : PlacedApart (copyPlacement A)) {π : List Branch}
+    (hπ : π ∈ A.leafRoutes) {i : Nat} (hi : i = 1 ∨ i = 2) :
+    placedSign (copyPlacement A) (.address (i, π)) = !isNegativeRoute A π := by
+  have hc : (A, ((i, []) : SequentVertex)) ∈ copyPlacement A := by
+    rcases hi with rfl | rfl <;> simp [rootPlacement]
+  have hs : formulaSites A (i, []) (.address (i, π)) := by
+    have := formulaSites_of_route A (i, []) hπ
+    simpa using this
+  rw [placedSign_eq_leafSign hΘ hc hs]
+  have := leafSign_route A (i, []) hπ
+  simpa using this
+
+/-- **Step 2, symmetry** (`D4SymmetryStatement`). -/
+theorem copy_symmetry : D4SymmetryStatement := by
+  intro hMGU A δ ε h π π' hπ hπ'
+  obtain ⟨h₀, h₁, h₂⟩ := swapRel_moves A
+  have e₀ : (swapRel A).map (.address (0, π)) = .address (0, π) := by
+    have := h₀ π
+    simpa using this
+  have e₁ : (swapRel A).map (.address (1, π')) = .address (2, π') := by
+    have := h₁ π'
+    simpa using this
+  have hP := starPartition_of_erasedEquivalent h.2.2.2 (placedSign (copyPlacement A))
+  have hl : Located (placedSites (copyPlacement A)) δ := h.1.arrow.mem.1.2
+  have hΘ := h.1.arrow.apart
+  have key := starPartition_relocate_iff (ρ := swapRel A) (s := placedSign (copyPlacement A))
+    (x := .address (0, π)) (y := .address (1, π')) hl
+  rw [e₀, e₁] at key
+  have hnamed : named (swapPos A) δ = (swapRel A).relocate δ := rfl
+  rw [← hnamed, hP] at key
+  rw [key]
+  refine starPartition_congr_sign (by rw [e₀]) ?_
+  rw [e₁, leafSign_copy hΘ hπ' (.inr rfl), leafSign_copy hΘ hπ' (.inl rfl)]
+
+end Symmetry
+
 end TranscendentalSyntax.MLL.ProbeR00
