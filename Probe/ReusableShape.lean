@@ -27,8 +27,9 @@ Agent D's proof of D4 (i) ⇒ (iii) (§5), steps 1–5, for admissible `δ ∈ �
 - **(ii) ⇒ (i)** (`counitCocomm_of_commParComonoid`), so a commutative `⅋`-comonoid in 𝐀 sits on a
   formula with no tensor (`tensorCount_eq_zero_of_commParComonoid`).
 
-Not proved here: steps 6 (payloads), 7 (signs) and 8 (uniqueness), stated as
-`D4PayloadStatement` and `D4SignStatement`.
+Not here: steps 6 (payloads) and 7 (signs), stated here as `D4PayloadStatement` and
+`D4SignStatement` and proved in `Probe.ReusablePayloads`; step 8 (uniqueness), proved with
+`D4Statement` in `Probe.ReusableUniqueness`.
 
 The labels: [Lean research] for every declaration here.
 -/

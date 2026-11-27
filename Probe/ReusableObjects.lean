@@ -55,7 +55,7 @@ and its frozen form (`LocalisedStellar.WiredCut`, `LocalisedStellar.UnitLaws`), 
 and the contraction of solvable forests (`LocalisedStellar.ForestContraction`).
 
 **Not here.** D4's other direction, (i) ⇒ (iii), and the uniqueness of the structure (agent L1's
-`Probe/ReusableShape*.lean`).
+`Probe.ReusableShape`, `Probe.ReusablePayloads` and `Probe.ReusableUniqueness`).
 
 The labels: [Lean research] for every declaration here.
 -/
