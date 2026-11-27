@@ -3,7 +3,11 @@
 *27 November 2026. Part of #58 (C3). The self-contained report on the foundational phase that review 26 approved (issuecomment-7211902964 on #58). It follows the [multiplicative phase report](phase-report-multiplicative.md) and its [corrections note](phase-report-multiplicative-corrections.md), and assumes neither. The records on #58 remain the authoritative statements; Appendix B indexes them, and this report says where it departs from or adds to them.*
 
 **Status.**
-- Two results are in Lean, on the research branch `research/c3-linear-sector` at cc00813 (tree 0d0409a): the linear-sector probe and M2.9. At the time of writing their promotion is open and verified, awaiting merge: #445 puts the two-partition Euler lemmas in the generic library, and #446 puts M2.9 and the probe's core in the experimental library. Until then, nothing of this phase is on `main`.
+- Two results are in Lean: the linear-sector probe and M2.9. They were proved on the research branch `research/c3-linear-sector` at cc00813 (tree 0d0409a), and are now promoted to `main` (D.3):
+  - the two-partition Euler lemmas, in the generic library (#445, merged as b57e927);
+  - M2.9 and the probe's core, in the experimental library (#446, merged as 0525104).
+
+  Labels in this report say where each result was proved; D.3 gives the names on `main`.
 - Every other result is a hand proof, a computation or a reading. Each carries its own status, exactly as recorded (§0.2). No status is upgraded here.
 - The computational evidence is on `research/c3-foundational-evidence` (head 90acfeb), with a manifest (Appendix C).
 - Library facts cited as [Lean main] are on `main` at 02af312 (Appendix D).
@@ -945,8 +949,8 @@ Agent S's list of assumptions (issuecomment-7210000101, §4) has nine items: the
 | Item | Ruling |
 |---|---|
 | Foundational phase | Complete |
-| M2.9 and the probe's core | Promotion into the experimental library, with the limitations above: #446, verified, awaiting merge |
-| Euler lemmas for two partitions | A separate generic library PR: #445, verified, awaiting merge |
+| M2.9 and the probe's core | Promotion into the experimental library, with the limitations above: #446, merged as 0525104 |
+| Euler lemmas for two partitions | A separate generic library PR: #445, merged as b57e927 |
 | Partition duality and Lemma K | The complete proof is preserved (A.12); formalisation deferred |
 | New D2 formalisation (Proposition F, Theorem P, exact covers, H3) | Deferred; they stay in the research record |
 | The forgetful map | Preserved as a hand result |
@@ -1765,6 +1769,28 @@ The hypothesis `Θ ≠ []` of `erasedEquivalent_iff_orthogonal` is written `_hne
 | `OrthogonalRootsClasses` | TranscendentalSyntax/Orthogonality.lean:252 | ES2022's ⊥R counted by classes; agrees with the anchored pole on padding-free objects given `hMGU` |
 
 ---
+
+### D.3 Promoted to `main` (review 26)
+
+The probe's headlines and their essential closure were promoted after this report was drafted. Statements and proofs are unchanged apart from namespaces, the renames below, and one proof that now calls a general library lemma.
+
+| PR | Merged as (tree) | Library and modules | Content |
+|---|---|---|---|
+| #445 | b57e927 (c99cfa5) | generic library: `TranscendentalSyntax/PartitionForestCount.lean`, namespace `TranscendentalSyntax.MLL.SitePartition` | `forest_count_le`, `connected_of_forest_count`, `tree_iff_forest_count` and their helpers, 7 declarations (the probe's section `Euler`; `ForestHyp` renamed `ForestCountHyp`) |
+| #446 | 0525104 (4df7cb8) | experimental library: `Experiments/LocalisedStellar/` `LinearSector`, `LinearTests`, `LinearCut`, `LinearComposition`, `LinearPairings`, `LinearCalculus`, `ErasedSeparation`, namespace `TranscendentalSyntax.MLL.LocalisedStellar` | 196 declarations: the essential closure of 20 headlines, M2.9 (`erasedEquivalent_iff_orthogonal`) among them |
+
+**Renames in #446:**
+- `review19_example` → `fusedStar_splitStars_same_pairPart`;
+- `tqSites`, `tqPart` → `transversalSites`, `oneBlockPart`, with their lemmas renamed accordingly;
+- `compEntries_eq` → `compEntries_eq_compAll`;
+- `blocks_ax` → `blocks_ax_eq_axBlock`, which clashed with the model's name.
+
+**Kept with the promotion** (review 26), and stated in the modules' headers:
+- static composition closure takes `hMGU`;
+- the switching step and the ⊇ direction of the image theorem are by hand;
+- the forgetful map's compositional correspondence is not formalised.
+
+**Not promoted, because no promoted result uses them:** ten probe declarations and `Probe/LinearAxioms.lean`. They are listed on #58 (issuecomment-7212998056) and stay on the research branch.
 
 ## Appendix E. Correction history
 
