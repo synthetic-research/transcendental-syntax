@@ -8,9 +8,11 @@ import Experiments.LocalisedStellar.GNetStarPolycategory
 obstructions, branch `research/c3-r00-obstructions`. Agent N's Theorem N2 (#58
 issuecomment-7223562759; N's final report, §§1.1–1.4).
 
-This file states N2 in Lean, in N's two forms, and checks that the statements elaborate. It proves
-no part of N2: its key lemma, CL, is `Probe.ClassLinearity` (`classLinearity_atMostOnePartner`);
-the six steps of N's proof that remain are listed in the report of review 29.
+This file states N2 in Lean, in N's two forms, and checks that the statements elaborate. Of N's
+proof it proves step 1 (`finiteClasses_of_duplicatesSeparately`: separate duplication forces
+finitely many classes in `U_a`). Its key lemma, CL, is `Probe.ClassLinearity`
+(`classLinearity_atMostOnePartner`). Steps 0 and 2–6 are not formalised; the report of review 29
+lists them with their statements.
 
 **The setting** (N's §1.1).
 - `a` and `b`: admissible members of `⊢ A` at `w` (main's `IsAdmissibleArrow [(A, w)]`).
@@ -91,5 +93,70 @@ def TheoremN2General : Prop :=
       (compose b (wiring A w w') d).AtMostOnePartner selectStable →
       DuplicatesSeparately hMGU A w w' ρ₁ ρ₂ d a → DuplicatesSeparately hMGU A w w' ρ₁ ρ₂ d b →
         ErasedEquivalent a b
+
+/-! ## Step 1 of N's proof: finitely many classes
+
+`~E` matches the stars of two constellations one to one (main's `plainSiteEquivalent_iff`), and
+the stars of an execution are its classes (main's `rayInjectiveExecutionRaw_occurrences`); erasing
+plain rays and freezing keep the stars. So a frozen execution that is `~E` to a constellation of
+bounded support has finitely many classes. -/
+
+section StepOne
+
+variable {σ : Signature}
+
+/-- **Two constellations with stars at the same indices have the same occurrences.** -/
+def occurrenceBijection {Φ Ψ : RawConstellation σ} (h : ∀ i, (Ψ i).isSome = (Φ i).isSome) :
+    IndexBijection Φ.Occurrence Ψ.Occurrence where
+  forward o := ⟨o.val, (h o.val).trans o.property⟩
+  backward o := ⟨o.val, (h o.val).symm.trans o.property⟩
+  leftInv _ := rfl
+  rightInv _ := rfl
+
+/-- **The occurrences of a constellation of bounded support lie in one list.** -/
+theorem exists_list_occurrences {Φ : RawConstellation σ} {M : Nat} (h : Φ.SupportBelow M) :
+    ∃ L : List Φ.Occurrence, ∀ o, o ∈ L := by
+  refine ⟨(List.range M).filterMap fun i => if hi : (Φ i).isSome then some ⟨i, hi⟩ else none,
+    fun o => ?_⟩
+  refine List.mem_filterMap.mpr ⟨o.val, List.mem_range.mpr (h o.val o.property), ?_⟩
+  simp [o.property]
+
+/-- **Step 1 of N's proof**: a frozen execution that is `~E` to a constellation of bounded support
+has finitely many correct saturated classes. -/
+theorem finiteClasses_of_erasedEquivalent
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+    (L : StableSite → Prop) {U Y : RawConstellation signature} {M : Nat} (hY : Y.SupportBelow M)
+    (h : ErasedEquivalent (frozenExecution hMGU L U) Y) : U.FiniteClasses selectStable := by
+  obtain ⟨b, -⟩ := plainSiteEquivalent_iff.mp h
+  have hX : IndexBijection (rayInjectiveExecutionRaw hMGU U selectStable).Occurrence
+      (erasePlain (frozenExecution hMGU L U)).Occurrence :=
+    occurrenceBijection fun i => by
+      show (((rayInjectiveExecutionRaw hMGU U selectStable).mapRays (freezeRay L) i).map _).isSome
+        = _
+      simp [RawConstellation.mapRays]
+  have hY' : IndexBijection (erasePlain Y).Occurrence Y.Occurrence :=
+    occurrenceBijection fun i => by
+      show (Y i).isSome = ((Y i).map _).isSome
+      simp
+  have hcl := rayInjectiveExecutionRaw_occurrences hMGU (Φ := U) (A := selectStable)
+  obtain ⟨LY, hLY⟩ := exists_list_occurrences hY
+  refine ⟨LY.map fun o => hcl.forward (hX.backward (b.backward (hY'.backward o))), fun c => ?_⟩
+  refine List.mem_map.mpr ⟨hY'.forward (b.forward (hX.forward (hcl.backward c))), hLY _, ?_⟩
+  rw [hY'.leftInv, b.leftInv, hX.leftInv, hcl.rightInv]
+
+/-- **So separate duplication forces finitely many classes**, in `U_a = a ⊎ K ⊎ d`: `a` has
+bounded support, as a member. -/
+theorem finiteClasses_of_duplicatesSeparately
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+    {A : Formula} {w w' : SequentVertex} {ρ₁ ρ₂ : SiteRelocation} {d a : RawConstellation signature}
+    (ha : IsAdmissibleArrow [(A, w)] a) (h : DuplicatesSeparately hMGU A w w' ρ₁ ρ₂ d a) :
+    (compose a (wiring A w w') d).FiniteClasses selectStable := by
+  obtain ⟨M, hM⟩ := ha.arrow.mem.1.1.1
+  have hρ : ∀ ρ : SiteRelocation, (ρ.relocate a).SupportBelow M := fun ρ i hi => hM i (by
+    simpa [SiteRelocation.relocate, RawConstellation.mapRays] using hi)
+  exact finiteClasses_of_erasedEquivalent hMGU _
+    ((hρ ρ₁).disjointUnion (hρ ρ₂)) h
+
+end StepOne
 
 end TranscendentalSyntax.MLL.R00Obstructions
