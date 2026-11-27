@@ -1,0 +1,29 @@
+TS4: comprehension for p in M_c^gen
+(1) the terminal context 1 and closed types
+   C(1, 1): 5 presentations, 1 function(s)
+   C((1+1), 1): 5 presentations, 1 function(s)
+   C(((1+1)+1), 1): 5 presentations, 1 function(s)
+   C(((1+1)x(1+1)), 1): 5 presentations, 1 function(s)
+   C((1+(1+1)), 1): 5 presentations, 1 function(s)
+   id_1 vs const * (so 1 -> 1 has one arrow)                           206 tests: separating 0, passes 156 / 156, overflow 0
+   closed type A[a]: 1.A[a] = (1+1) (canonical presentation [* |-> a]); (1x(1+1)) (one rule [x |-> a]); closed terms (sections over a at stage 1): 2
+   closed type A[b]: 1.A[b] = 1 (canonical presentation [* |-> b]); (1x1) (one rule [x |-> b]); closed terms (sections over b at stage 1): 1
+(2) representability C(D, G.sigma) = Sum_{f in C(D,G)} Tm_D(sigma o f), m |-> (pi1 o m, pi2 o m)
+   bijection checked for every sigma : G -> B (full splits), G, D in {1, B, E}: 42 cases, 0 failures
+   naturality in D (executed, ~ps, random rho : D' -> D): 84 checks, 0 failures
+(3) stability: substitution maps q(tau) = r0_sigma o <tau o pi1^{sigma tau}, pi2^{sigma tau}>
+   178 (sigma, tau) cases over G in {B, E, BxB}, Theta in {1, B, E}: q(tau) admissible, exhaustive, both legs: 0 failures; left square a pullback at stages 1, B: 0 failures; q(tau o tau') = q(tau) o q(tau') and q(id) = id: 0 failures
+(4) strict reindexing
+   150 random triples: (sigma o tau) o rho ~ps sigma o (tau o rho): 0 failures; same class: 0 failures; same P from both presentations: 0 failures; canonical presentations equal on the nose: 0 failures; terms u[tau][rho] = u[tau o rho] and p o (u o tau) = (p o u) o tau (~ps): 0 failures
+(5) isomorphism between the pullbacks of two presentations of one class
+   const a: one rule vs full split      P = ((1+1)x(1+1)) and ((1+1)+(1+1)); mediators are mutually inverse: True
+   id_B: one rule vs full split         P = ((1+1)+1) and ((1+1)+1); mediators are mutually inverse: True
+   pi1 on BxB: one rule vs full split   P = (((1+1)x(1+1))+((1+1)x1)) and ((1+1)+((1+1)+(1+1))); mediators are mutually inverse: True
+(6) D1, the mystery of incarnation: Tm_{D1+D2}(sigma) = Tm_D1(sigma o inl) x Tm_D2(sigma o inr)
+   36 (D1 + D2, sigma) cases, D1 + D2 in {1+1, (1+1)+1, 1+(1+1), B+B}: bijection with pairs: 0 failures; [u1,u2] o inl ~ps u1 and o inr ~ps u2 (executed): 0 failures; p o [u1,u2] ~ps [p o u1, p o u2]: 0 failures
+   "intersection" u = (1+1) -> ((1+1)+1) : [x17393:(1+1) |-> inl(x17393:(1+1))] ; its "product" [u o inl, u o inr] = (1+1) -> ((1+1)+1) : [inl(w0:1) |-> inl(inl(w0:1))] + [inr(w0:1) |-> inl(inr(w0:1))]
+   u vs [u o inl, u o inr] (eta-ref: refine x into inl(x1), inr(x2))   260 tests: separating 0, passes 177 / 177, overflow 0
+   pullback along a copairing: P_[s1,s2] vs P_s1 + P_s2
+     [inl(*),inr(*)] : P = ((1x(1+1))+(1x1)) ; P_s1 + P_s2 = ((1x(1+1))+(1x1))
+     [inl(*),inr(*),inl(*),inl(*)] : P = ((1+1)+(1+((1+1)x(1+1)))) ; P_s1 + P_s2 = (((1+1)+1)+((1+1)x(1+1)))
+TS4 done in 32.4s

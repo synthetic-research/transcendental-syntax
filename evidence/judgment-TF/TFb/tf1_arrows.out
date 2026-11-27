@@ -1,0 +1,30 @@
+== A. M_c^gen(2x2, 2) ==
+  point pool (8): pair(a,a), pair(a,b), pair(b,a), pair(b,b), v:(2x2), pair(u1_2:2,u0_2:2), pair(u1_2:2,inr(u1_1:1)), pair(inl(u1_1:1),inl(u0_1:1))
+  16 ground splits: all typed, disjoint, determinate; members of the sequent (48 tests each: points x {empty, eps, ground split, 3 random exhaustive splits}): 16 of 16
+  ordered pairs (f, g), f != g, with a closed probe passing f and failing g: 240 of 240
+  XOR presentations: ground [+p0(pair(a,a)), -q0(a)] + [+p0(pair(a,b)), -q0(b)] + [+p0(pair(b,a)), -q0(b)] + [+p0(pair(b,b)), -q0(a)]
+                     non-linear [+p0(pair(x:2,x:2)), -q0(a)] + [+p0(pair(a,b)), -q0(b)] + [+p0(pair(b,a)), -q0(b)]
+                     case on the first component [+p0(pair(a,y:2)), -q0(y:2)] + [+p0(pair(b,a)), -q0(b)] + [+p0(pair(b,b)), -q0(a)]
+    non-linear table = XOR: True; member: True
+    case       table = XOR: True; member: True
+    ground XOR vs non-linear: 1500 random interface tests, 1245 decided, 255 overflow, 0 separate
+    ground XOR vs case      : 1500 random interface tests, 1245 decided, 255 overflow, 0 separate
+  60 random admissible presentations (nested linear patterns, outputs closed or a guard variable): 12 distinct functions; vs their ground splits: 3065 decided tests, 535 overflow, 0 separations
+  (49s)
+
+== B. copairing: C(1+2, 2) = C(1, 2) x C(2, 2) ==
+  18 copairings [f, g] (f over 1 -> 2, g over 2 -> 2, ground and generic presentations): [f,g] o inl ~ps f and [f,g] o inr ~ps g in 18; distinct functions 1+2 -> 2: 8 (expected 8)
+  h ~c [h o inl, h o inr], 25 random h: 1292 decided tests, 208 overflow, 0 separations
+  (52s)
+
+== C. the contrast C_c(2 par 2, 2) ==
+  XOR as two-input stars [+p0(a), +p1(a), -q0(a)] + [+p0(a), +p1(b), -q0(b)] + [+p0(b), +p1(a), -q0(b)] + [+p0(b), +p1(b), -q0(a)]: member False (overflowing tests: 0 of 27)
+    against the par-point (a, b) with eps, VB=6: 2 correct saturated diagrams, overflow True
+    against the par-point (a, b) with eps, VB=8: 2 correct saturated diagrams, overflow True
+    against the par-point (a, b) with eps, VB=10: 3 correct saturated diagrams, overflow True
+  separable arrows (output attached to leaf p0 or p1, 4 functions each; the other leaf eps): members 8 of 8
+  pairs of the 8 separated by a hub/double-link or closed par-point test: 28 of 28; distinct functions 2 x 2 -> 2 among them: 6 (expected 6)
+  pack [+p0(x:2), +p1(y:2), -q0(pair(x:2,y:2))] vs the par-point (a, b) with eps, VB=6: 2 correct saturated diagrams (cyclic covers), overflow True; P_sh False
+  pack [+p0(x:2), +p1(y:2), -q0(pair(x:2,y:2))] vs the par-point (a, b) with eps, VB=8: 2 correct saturated diagrams (cyclic covers), overflow True; P_sh False
+  pack [+p0(x:2), +p1(y:2), -q0(pair(x:2,y:2))] vs the par-point (a, b) with eps, VB=10: 3 correct saturated diagrams (cyclic covers), overflow True; P_sh False
+  (52s)

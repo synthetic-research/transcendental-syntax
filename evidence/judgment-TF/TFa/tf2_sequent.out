@@ -1,0 +1,31 @@
+== (A) co-points versus eps at {l}, against tf1 candidate observers ==
+  2        10 co-points (0 with a non-linear guard), 144 observers: verdict differences from eps 0; overflow 0; empty test vs eps separated by 62 observers, e.g. ['[-l(v0), -l(v0)]', '[-l(v0)] + [+l(v0)]', '[-l(v0), -l(inl(*))]']
+  3        24 co-points (0 with a non-linear guard), 211 observers: verdict differences from eps 0; overflow 0; empty test vs eps separated by 91 observers, e.g. ['[-l(v0), -l(v0)]', '[-l(v0)] + [+l(v0)]', '[-l(v0)] + [+l(inl(inr(v0)))]']
+  (2x1)    56 co-points (18 with a non-linear guard), 192 observers: verdict differences from eps 0; overflow 0; empty test vs eps separated by 69 observers, e.g. ['[-l(v0), -l(v0)]', '[-l(v0)] + [+l(v0)]', '[-l(v0)] + [+l(pair(v0,*))]']
+  (1+1x1)  26 co-points (4 with a non-linear guard), 204 observers: verdict differences from eps 0; overflow 0; empty test vs eps separated by 85 observers, e.g. ['[-l(v0), -l(v0)]', '[-l(v0)] + [+l(v0)]', '[-l(v0), -l(inl(*))]']
+  (2+2)    12 co-points (0 with a non-linear guard), 214 observers: verdict differences from eps 0; overflow 0; empty test vs eps separated by 87 observers, e.g. ['[-l(v0), -l(v0)]', '[-l(v0)] + [+l(v0)]', '[-l(v0)] + [+l(inl(v0))]']
+  2x2      237 co-points (97 with a non-linear guard), 230 observers: verdict differences from eps 0; overflow 0; empty test vs eps separated by 79 observers, e.g. ['[-l(pair(inr(v0),inr(v1))), -l(pair(inr(v0),inr(v1)))]', '[-l(pair(inr(v0),inr(v1)))] + [+l(pair(inr(v0),inr(v1)))]', '[-l(pair(inr(v0),inr(v1))), -l(pair(inr(v0),inl(v0)))]']
+== (B) |- A^perp, B = (A (.) B^perp)^perp at {i, o}: R_c-admissible arrows, member iff exhaustive ==
+== (C) non-determinate members, separated from every determinate arrow ==
+  2 -> 2: 55 sequent tests; 40 arrows (32 exhaustive, 8 not); member != exhaustive: 0; overflow 0
+     generic output: member True, passes 4 of 4 graph tests, separated from 32 of 32 determinate members
+     one generic alternative: member True, passes 3 of 4 graph tests, separated from 32 of 32 determinate members
+  3 -> 2: 88 sequent tests; 40 arrows (33 exhaustive, 7 not); member != exhaustive: 0; overflow 0
+     generic output: member True, passes 6 of 6 graph tests, separated from 33 of 33 determinate members
+     one generic alternative: member True, passes 4 of 6 graph tests, separated from 33 of 33 determinate members
+  2 -> 3: 125 sequent tests; 40 arrows (28 exhaustive, 12 not); member != exhaustive: 0; overflow 0
+     generic output: member True, passes 6 of 6 graph tests, separated from 28 of 28 determinate members
+     one generic alternative: member True, passes 4 of 6 graph tests, separated from 28 of 28 determinate members
+  2x2 -> 2: 341 sequent tests; 40 arrows (31 exhaustive, 9 not); member != exhaustive: 0; overflow 0
+     generic output: member True, passes 8 of 8 graph tests, separated from 31 of 31 determinate members
+     one generic alternative: member True, passes 6 of 8 graph tests, separated from 31 of 31 determinate members
+  2 -> 2x2: 1190 sequent tests; 40 arrows (24 exhaustive, 16 not); member != exhaustive: 0; overflow 0
+     generic output: member True, passes 8 of 8 graph tests, separated from 24 of 24 determinate members
+     one generic alternative: member True, passes 5 of 8 graph tests, separated from 24 of 24 determinate members
+  1x1 -> 3: 150 sequent tests; 40 arrows (40 exhaustive, 0 not); member != exhaustive: 0; overflow 0
+     generic output: member True, passes 3 of 3 graph tests, separated from 40 of 40 determinate members
+     one generic alternative: member True, passes 3 of 3 graph tests, separated from 40 of 40 determinate members
+  (1+1x1) -> 2: 99 sequent tests; 40 arrows (28 exhaustive, 12 not); member != exhaustive: 0; overflow 0
+     generic output: member True, passes 4 of 4 graph tests, separated from 28 of 28 determinate members
+     one generic alternative: member True, passes 3 of 4 graph tests, separated from 28 of 28 determinate members
+time 51.1 s

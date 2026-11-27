@@ -1,0 +1,21 @@
+== A. the product (2x(1+2)) with projections ==
+  pi1 = [+p0(pair(x:2,y:(1+2))), -q0(x:2)]; pi2 = [+p0(pair(x:2,y:(1+2))), -q0(y:(1+2))]
+  24 pairings <f, g> over stages 2x2 and 1+2: admissible and exhaustive 24; members 24
+  beta: pi_i o <f, g> has the function of f (g): 48 of 2x; random tests: 1028 decided, 172 overflow, 0 separations
+  uniqueness: h vs <pi1 o h, pi2 o h>: same function 24; random tests: 526 decided, 74 overflow, 0 separations
+  <pi1, pi2> = [+p0(pair(w0:2,w1:(1+2))), -q0(pair(w0:2,w1:(1+2)))]
+  (5s)
+
+== B. the terminal object 1 ==
+  12 random arrows into 1 (from 2, 2x1, 1+(1x1)) vs bang: 397 decided, 83 overflow, 0 separations
+
+== C. the pairing obstruction: random constellations P at {p0:2, p1:2, q0:2x2}, internal k:2 ==
+    JOINTLY DEPENDENT MEMBER [+p1(b), +k(a)] + [+p0(a), -k(inr(e:1))]
+    JOINTLY DEPENDENT MEMBER [+p1(a), -q0(z:(2x2))] + [] + [+p0(a), +k(a), -k(b)]
+    JOINTLY DEPENDENT MEMBER [] + [+p1(inl(e:1)), -q0(pair(y:2,b)), +k(a), -k(inr(e:1))] + [+p0(b)]
+    JOINTLY DEPENDENT MEMBER [+p1(inl(e:1)), +k(b), -k(inl(e:1))] + [+p0(inr(e:1))]
+    JOINTLY DEPENDENT MEMBER [+p1(inl(e:1)), -q0(z:(2x2))] + [] + [+p0(inr(e:1)), +k(b), -k(inl(e:1))]
+    JOINTLY DEPENDENT MEMBER [+p0(b), -q0(z:(2x2)), +k(a)] + [+p1(a), -k(b)] + []
+  sampled 40000, typed 40000, members of the 4 closed par-point tests with eps 1471 (tests overflowing: 3451); executed outputs depending on both inputs: 6; pairings: 0; execution over bound: 26
+  (44s)
+exit 0

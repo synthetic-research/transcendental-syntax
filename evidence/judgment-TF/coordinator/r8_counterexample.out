@@ -1,0 +1,21 @@
+P = [+p0(x:2), +p1(y:2), -q0(pair(u:2,v:2)), -k(pair(pair(x:2,u:2),pair(y:2,v:2)))] + [+k(pair(pair(a,b),w:(2x2)))] + [+k(pair(pair(b,a),w:(2x2)))] + [+k(pair(pair(a,a),pair(a,b)))] + [+k(pair(pair(a,a),pair(b,a)))] + [+k(pair(pair(b,b),pair(a,b)))] + [+k(pair(pair(b,b),pair(b,a)))] + []
+typed: True
+VB=6 s=a t=a: pair(a,a) PASS (cls 1, ovf False); pair(a,b) fail (cls 2, ovf True); pair(b,a) fail (cls 2, ovf True); pair(b,b) fail (cls 2, ovf True)
+VB=6 s=a t=b: pair(a,a) fail (cls 2, ovf True); pair(a,b) PASS (cls 1, ovf False); pair(b,a) fail (cls 2, ovf True); pair(b,b) fail (cls 2, ovf True)
+VB=6 s=b t=a: pair(a,a) fail (cls 2, ovf True); pair(a,b) fail (cls 2, ovf True); pair(b,a) PASS (cls 1, ovf False); pair(b,b) fail (cls 2, ovf True)
+VB=6 s=b t=b: pair(a,a) fail (cls 2, ovf True); pair(a,b) fail (cls 2, ovf True); pair(b,a) fail (cls 2, ovf True); pair(b,b) PASS (cls 1, ovf False)
+VB=6: passes exactly at d = pair(s, t): True
+VB=8 s=a t=a: pair(a,a) PASS (cls 1, ovf False); pair(a,b) fail (cls 3, ovf True); pair(b,a) fail (cls 3, ovf True); pair(b,b) fail (cls 3, ovf True)
+VB=8 s=a t=b: pair(a,a) fail (cls 3, ovf True); pair(a,b) PASS (cls 1, ovf False); pair(b,a) fail (cls 3, ovf True); pair(b,b) fail (cls 3, ovf True)
+VB=8 s=b t=a: pair(a,a) fail (cls 3, ovf True); pair(a,b) fail (cls 3, ovf True); pair(b,a) PASS (cls 1, ovf False); pair(b,b) fail (cls 3, ovf True)
+VB=8 s=b t=b: pair(a,a) fail (cls 3, ovf True); pair(a,b) fail (cls 3, ovf True); pair(b,a) fail (cls 3, ovf True); pair(b,b) PASS (cls 1, ovf False)
+VB=8: passes exactly at d = pair(s, t): True
+VB=10 s=a t=a: pair(a,a) PASS (cls 1, ovf False); pair(a,b) fail (cls 3, ovf True); pair(b,a) fail (cls 3, ovf True); pair(b,b) fail (cls 3, ovf True)
+VB=10 s=a t=b: pair(a,a) fail (cls 3, ovf True); pair(a,b) PASS (cls 1, ovf False); pair(b,a) fail (cls 3, ovf True); pair(b,b) fail (cls 3, ovf True)
+VB=10 s=b t=a: pair(a,a) fail (cls 3, ovf True); pair(a,b) fail (cls 3, ovf True); pair(b,a) PASS (cls 1, ovf False); pair(b,b) fail (cls 3, ovf True)
+VB=10 s=b t=b: pair(a,a) fail (cls 3, ovf True); pair(a,b) fail (cls 3, ovf True); pair(b,a) fail (cls 3, ovf True); pair(b,b) PASS (cls 1, ovf False)
+VB=10: passes exactly at d = pair(s, t): True
+s=a t=a: eps False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}
+s=a t=b: eps False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}
+s=b t=a: eps False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}
+s=b t=b: eps False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}; empty False {'n_diagrams': 6, 'n_classes': 3, 'overflow': True}

@@ -1,0 +1,8 @@
+TS7 (a): constructed arrows against the sequent tests S at their locations (capped samples)
+   legs of 12 pullbacks: 6372 tests, failures 0, overflow 0
+   63 mediators of randomly presented cones: 12570 tests, failures 0, overflow 0
+TS7 (b): beta laws pi1 o m ~=_c tau and pi2 o m ~=_c u for randomly presented cones, by test batteries
+   42 (leg o m, target) pairs, 5280 tests: separating 0, overflow 3
+TS7 (c): the construction for general cospans sigma : Delta -> Gamma, q : X -> Gamma
+   150 random cospans (Gamma in {1, B, E, BxB}; Delta, X in {1, B, E, BxB, 1+(1+1), Bx1}): 21 with an empty FinSet pullback (construction returns no object: correct), 129 constructed and universal at stages 1, B, failures 0
+TS7 done in 23.8s

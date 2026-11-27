@@ -1,5 +1,27 @@
 # Evidence of the type-former experiment (#58, programme C3)
 
-After reviews 30 and 31, and once VH, VJ, SA and SB had reported (#58 issuecomment-7228757402, §4), three agents started: TFa (formation and internal completeness), TFb (arrows, equations, the closure principle, reuse) and TS (generated total spaces and dependency). This folder will keep their briefs, reports, scripts and outputs; for now it holds the briefs.
+After reviews 30 and 31, and once VH, VJ, SA and SB had reported (#58 issuecomment-7228757402, §4), three agents ran:
+- TFa: formation and internal completeness, for points and for tests;
+- TFb: arrows, equations, the closure principle and reuse;
+- TS: generated total spaces and dependency.
+
+Their #58 records:
+- TS: issuecomment-7229504670;
+- TFa: to follow (posted after this commit);
+- TFb: to follow. It includes my counterexample to TFb's pairing theorem as stated, and the corrected statement.
+
+## Contents
+- `briefs/`: the three agents' briefs, and the briefs of the verifiers VTa, VTb and VTs.
+- `TS/`, `TFa/`, `TFb/`: each agent's final report (`final-report.md`), scripts and outputs. Copies of the papers and page renders are left out.
+- `coordinator/`: my checks.
+  - `r8_counterexample.py` runs a constellation that refutes TFb's R8 (behavioural form, as stated) on TFb's executor `gvh.py`.
+  - `r8_counterexample_tfa.py` runs the same constellation on TFa's `tfsorts.py`.
+  - Each `.out` beside its script is that script's output.
+
+## Reruns
+- I reran every agent script from copies: TS 8 of 8, TFa 11 of 11 and TFb 9 of 9. The outputs are identical apart from timing lines.
+- TFb's outputs end with an extra `exit 0` line, which TFb appended itself.
+- **To rerun:** copy an agent's folder, `cd` into the copy, and run `python3 -I <script>.py > <script>.out`.
+- **To rerun my checks:** keep `coordinator/` beside `TFa/` and `TFb/`.
 
 A research branch: not to be merged, and nothing here runs in CI.

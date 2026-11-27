@@ -1,0 +1,28 @@
+1        |V| = 1, |T| up to renaming = 2
+    ['*', 'v0']
+2        |V| = 2, |T| up to renaming = 5
+    ['v0', 'inl(*)', 'inr(*)', 'inl(v0)', 'inr(v0)']
+3        |V| = 3, |T| up to renaming = 8
+    ['v0', 'inr(*)', 'inr(v0)', 'inl(v0)', 'inl(inl(*))', 'inl(inr(*))', 'inl(inl(v0))', 'inl(inr(v0))']
+1x1      |V| = 1, |T| up to renaming = 6
+    ['v0', 'pair(*,*)', 'pair(*,v0)', 'pair(v0,*)', 'pair(v0,v0)', 'pair(v0,v1)']
+(2x1)    |V| = 2, |T| up to renaming = 13
+(1+1x1)  |V| = 2, |T| up to renaming = 9
+    ['v0', 'inl(*)', 'inl(v0)', 'inr(v0)', 'inr(pair(*,*))', 'inr(pair(*,v0))', 'inr(pair(v0,*))', 'inr(pair(v0,v0))', 'inr(pair(v0,v1))']
+2x2      |V| = 4, |T| up to renaming = 31
+  pair(v,v)    vs (empty)                      exec True  predicted True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  pair(v,v)    vs [+l(pair(inl(*),inr(*)))]    exec False predicted False {'n_diagrams': 0, 'n_classes': 0, 'overflow': False}
+  pair(v,v)    vs [+l(pair(inl(*),inr(*)))] + [] exec True  predicted True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  pair(v,v)    vs [+l(z)]                      exec True  predicted True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  pair(v,v)    vs []                           exec False predicted False {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+  pair(v,w)    vs (empty)                      exec True  predicted True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  pair(v,w)    vs [+l(pair(inl(*),inr(*)))]    exec True  predicted True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  pair(v,w)    vs [+l(pair(inl(*),inr(*)))] + [] exec False predicted False {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+  pair(v,w)    vs [+l(z)]                      exec True  predicted True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  pair(v,w)    vs []                           exec False predicted False {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+  pair(inl(*),inl(*)) vs (empty)                      exec True  predicted True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  pair(inl(*),inl(*)) vs [+l(pair(inl(*),inr(*)))]    exec False predicted False {'n_diagrams': 0, 'n_classes': 0, 'overflow': False}
+  pair(inl(*),inl(*)) vs [+l(pair(inl(*),inr(*)))] + [] exec True  predicted True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  pair(inl(*),inl(*)) vs [+l(z)]                      exec True  predicted True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  pair(inl(*),inl(*)) vs []                           exec False predicted False {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+time per verdict: 0.0003 s

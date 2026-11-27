@@ -1,0 +1,34 @@
+== (U) VH's untyped test, generalised ==
+  2        3 non-closed points: junk test in Bas^perp (untyped) and rejecting the point: failures 0; typed universe: passed by some closed point in 0 cases
+  3        5 non-closed points: junk test in Bas^perp (untyped) and rejecting the point: failures 0; typed universe: passed by some closed point in 0 cases
+  1x1      5 non-closed points: junk test in Bas^perp (untyped) and rejecting the point: failures 0; typed universe: passed by some closed point in 0 cases
+  (2x1)    11 non-closed points: junk test in Bas^perp (untyped) and rejecting the point: failures 0; typed universe: passed by some closed point in 0 cases
+  (1+1x1)  7 non-closed points: junk test in Bas^perp (untyped) and rejecting the point: failures 0; typed universe: passed by some closed point in 0 cases
+  2x2      27 non-closed points: junk test in Bas^perp (untyped) and rejecting the point: failures 0; typed universe: passed by some closed point in 0 cases
+== (N) SB's non-exhaustive-basis test [+l(c)] + [] ==
+  2        |V|=2: failures 0
+  3        |V|=3: failures 0
+  1x1      |V|=1: failures 0
+  (2x1)    |V|=2: failures 0
+  (1+1x1)  |V|=2: failures 0
+  2x2      |V|=4: failures 0
+== (Q) SB's extra-site test, generalised, at L' = {l, q} (q an R00 site) ==
+  2        1 points with >= 2 instances: SB-type test fails to reject or is not passed by Bas: 0; 4 single-instance points differ from their instance on 0 of 300 random L'-tests; single-star members at L' (random family + SB tests): ['inl(*)', 'inr(*)', 'inl(v0)', 'inr(v0)']
+  3        2 points with >= 2 instances: SB-type test fails to reject or is not passed by Bas: 0; 6 single-instance points differ from their instance on 0 of 300 random L'-tests; single-star members at L' (random family + SB tests): ['inr(*)', 'inr(v0)', 'inl(inl(*))', 'inl(inr(*))', 'inl(inl(v0))', 'inl(inr(v0))']
+  1x1      0 points with >= 2 instances: SB-type test fails to reject or is not passed by Bas: 0; 6 single-instance points differ from their instance on 0 of 300 random L'-tests; single-star members at L' (random family + SB tests): ['v0', 'pair(*,*)', 'pair(*,v0)', 'pair(v0,*)', 'pair(v0,v0)', 'pair(v0,v1)']
+  (2x1)    3 points with >= 2 instances: SB-type test fails to reject or is not passed by Bas: 0; 10 single-instance points differ from their instance on 0 of 300 random L'-tests; single-star members at L' (random family + SB tests): ['pair(inl(*),*)', 'pair(inr(*),*)', 'pair(inl(*),v0)', 'pair(inl(v0),*)', 'pair(inr(*),v0)', 'pair(inr(v0),*)', 'pair(inl(v0),v0)', 'pair(inl(v0),v1)', 'pair(inr(v0),v0)', 'pair(inr(v0),v1)']
+  (1+1x1)  1 points with >= 2 instances: SB-type test fails to reject or is not passed by Bas: 0; 8 single-instance points differ from their instance on 0 of 300 random L'-tests; single-star members at L' (random family + SB tests): ['inl(*)', 'inl(v0)', 'inr(v0)', 'inr(pair(*,*))', 'inr(pair(*,v0))', 'inr(pair(v0,*))', 'inr(pair(v0,v0))', 'inr(pair(v0,v1))']
+  2x2      11 points with >= 2 instances: SB-type test fails to reject or is not passed by Bas: 0; 20 single-instance points differ from their instance on 0 of 300 random L'-tests; single-star members at L' (random family + SB tests): ['pair(inl(*),inl(*))', 'pair(inl(*),inr(*))', 'pair(inr(*),inl(*))', 'pair(inr(*),inr(*))', 'pair(inl(*),inl(v0))', 'pair(inl(*),inr(v0))', 'pair(inl(v0),inl(*))', 'pair(inl(v0),inr(*))', 'pair(inr(*),inl(v0))', 'pair(inr(*),inr(v0))', 'pair(inr(v0),inl(*))', 'pair(inr(v0),inr(*))', 'pair(inl(v0),inl(v0))', 'pair(inl(v0),inl(v1))', 'pair(inl(v0),inr(v0))', 'pair(inl(v0),inr(v1))', 'pair(inr(v0),inl(v0))', 'pair(inr(v0),inl(v1))', 'pair(inr(v0),inr(v0))', 'pair(inr(v0),inr(v1))']
+  e.g. at 2:  T = [+l(inl(*)), -q(l)] + [+l(inr(*)), -q(r)] + [+q(l)]
+== (T) control: a case-typed extra site q ==
+  2        q:2  401 random tests, 35 in Bas^perp; typed points rejected by one of them: 0 []; overflow 6
+  2        q:1  401 random tests, 41 in Bas^perp; typed points rejected by one of them: 0 []; overflow 17
+  3        q:2  401 random tests, 21 in Bas^perp; typed points rejected by one of them: 0 []; overflow 5
+  2x2      q:2  401 random tests, 10 in Bas^perp; typed points rejected by one of them: 0 []; overflow 3
+== (C) a cyclic test with case-typed extra sites q, q' (sort 2) ==
+  T = [+l(inl(*)), -q(inl(*)), -qq(inr(*))] + [+l(inr(*)), -q(inr(*)), -qq(inl(*))] + [+q(x), +qq(x)] + []
+  VB= 6  a: pass=True diagrams=1 classes=1 overflow=False | b: pass=True diagrams=1 classes=1 overflow=False | v: pass=False diagrams=2 classes=2 overflow=True | inl(x): pass=True diagrams=1 classes=1 overflow=False
+  VB= 8  a: pass=True diagrams=1 classes=1 overflow=False | b: pass=True diagrams=1 classes=1 overflow=False | v: pass=False diagrams=2 classes=2 overflow=True | inl(x): pass=True diagrams=1 classes=1 overflow=False
+  VB=10  a: pass=True diagrams=1 classes=1 overflow=False | b: pass=True diagrams=1 classes=1 overflow=False | v: pass=False diagrams=2 classes=2 overflow=True | inl(x): pass=True diagrams=1 classes=1 overflow=False
+  VB=12  a: pass=True diagrams=1 classes=1 overflow=False | b: pass=True diagrams=1 classes=1 overflow=False | v: pass=False diagrams=3 classes=3 overflow=True | inl(x): pass=True diagrams=1 classes=1 overflow=False
+time 13.7 s

@@ -1,0 +1,38 @@
+TS0: calibration of the nested-sort executor
+(a) typing
+   * in T_1                                 True 
+   inl(*) in T_B                            True 
+   inl(inl(*)) in T_E                       True 
+   inl(*) in T_E                            False 
+   inr(*) in T_E                            True 
+   inr(inl(*)) in T_E                       False 
+   x:1 in T_B                               False 
+   inl(x:1) in T_B                          True 
+   inl(x:1+1) in T_E                        True 
+   inl(x:B) in T_E (B = A(a) = 1+1)         True 
+   pair(x:B,x:B) in T_BxB                   True 
+   pair(x:1,*) in T_BxB                     False 
+   typing mismatches: 0 of 12
+(b) execution with nested sorts (wired cut vs branchwise formula)
+   250 random pairs over 1, (1+1), ((1+1)+1), (1+(1+1)), ((1+1)x(1+1)), ((1+1)x1): 559 correct saturated diagrams; wired cut != branchwise: 0; frozen rays: 0; composite not admissible: 0; not exhaustive: 0; wrong function: 0
+   associativity up to ~ps: 120 triples, 0 mismatches
+   units on the nose (~ps): 100 arrows, 0 failures
+(c) eta instances with nested sorts (expected: 0 separating tests)
+   id_B vs eta_B                        630 tests (|S| = 30, random 600, VB 8): separating 0; passes 423 / 423; overflow 0
+   id_B vs full split                   630 tests (|S| = 30, random 600, VB 8): separating 0; passes 422 / 422; overflow 0
+   id_1 vs const * (non-vacuous)        406 tests (|S| = 6, random 400, VB 8): separating 0; passes 277 / 277; overflow 1
+   p vs full split of p                 648 tests (|S| = 48, random 600, VB 8): separating 0; passes 412 / 412; overflow 0
+   id_E vs eta_E                        696 tests (|S| = 96, random 600, VB 8): separating 0; passes 479 / 479; overflow 0
+   id_BxB vs <pi1,pi2> = [pair(x,y)|->pair(x,y)]  2714 tests (|S| = 2214, random 500, VB 8): separating 0; passes 2507 / 2507; overflow 0
+   id_BxB vs full split                2714 tests (|S| = 2214, random 500, VB 8): separating 0; passes 2518 / 2518; overflow 2
+   (time 6.9s)
+(d) separation by probes [-p0(c)] + [+q0(f(c))] between distinct functions
+   386 ordered pairs of distinct functions (full splits; B->B, E->B, 1->E, B->E, BxB->B, at most 16 arrows per hom): probe passes f and fails g in 386
+(e) the regime ingredients matter (spot checks, as VH; nested sorts)
+   duality Dc test [-p0(a)] + [+q0(w)]: id_B (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}), eta_B (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False})
+   duality D  test [-p0(a)] + [+q0(w)]: id_B (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}), eta_B (False, {'n_diagrams': 2, 'n_classes': 2, 'overflow': False})
+   counting shadow generic test: id_B True, eta_B True
+   counting exact  generic test: id_B True, eta_B False
+   ill-typed point [-p0(*)] (not in T_B): id_B False (the typed universe rejects it)
+   copycat [-p0(a), -p0(b)] + [+q0(w)]: id_B False, eta_B False (H3_c)
+TS0 done in 8.1s

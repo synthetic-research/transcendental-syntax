@@ -1,0 +1,40 @@
+== 1. delta_tau vs the case-analysis copiers ==
+  tau = 2            delta vs one-level copier 800 tests:  600 decided, 200 overflow, 0 separate
+  tau = 2            delta vs ground copier    800 tests:  600 decided, 200 overflow, 0 separate
+  tau = (1+2)        delta vs one-level copier 800 tests:  608 decided, 192 overflow, 0 separate
+  tau = (1+2)        delta vs ground copier    800 tests:  608 decided, 192 overflow, 0 separate
+  tau = (2x2)        delta vs one-level copier 800 tests:  593 decided, 207 overflow, 0 separate
+  tau = (2x2)        delta vs ground copier    800 tests:  593 decided, 207 overflow, 0 separate
+  tau = ((2x1)+1)    delta vs one-level copier 800 tests:  591 decided, 209 overflow, 0 separate
+  tau = ((2x1)+1)    delta vs ground copier    800 tests:  591 decided, 209 overflow, 0 separate
+  (150s)
+
+== 2. comonoid laws ==
+  tau = 2: (delta par id) o delta = [+p0(w0:2), -q0(w0:2), -q1(w0:2), -q2(w0:2)]; (id par delta) o delta = [+p0(w0:2), -q0(w0:2), -q1(w0:2), -q2(w0:2)]; equal ~ps True
+     (eps par id) o delta ~ps id True; (id par eps) o delta ~ps id True; swap o delta ~ps delta True
+  tau = (2x(1+2)): (delta par id) o delta = [+p0(w0:(2x(1+2))), -q0(w0:(2x(1+2))), -q1(w0:(2x(1+2))), -q2(w0:(2x(1+2)))]; (id par delta) o delta = [+p0(w0:(2x(1+2))), -q0(w0:(2x(1+2))), -q1(w0:(2x(1+2))), -q2(w0:(2x(1+2)))]; equal ~ps True
+     (eps par id) o delta ~ps id True; (id par eps) o delta ~ps id True; swap o delta ~ps delta True
+  ground copier on 2: coassociativity ~ps True; counit ~ps id: False (only ~c: it is the ground split of id)
+  (150s)
+
+== 3. correlated points ==
+  tau = (2x2): 18 absolute points; pairs with equal instance sets 9 (separated 0); with different sets 144 (separated 144); overflowing tests 0
+  tau = (2x(1+2)): 20 absolute points; pairs with equal instance sets 8 (separated 0); with different sets 182 (separated 182); overflowing tests 0
+  the diagonal <id, id> = [+p0(x:2), -q0(pair(x:2,x:2))] (joint refinement of id and id: True)
+  Ex(Diag + generic point) = [-q0(pair(w0:2,w0:2))]
+  Ex(<pi1, pi2> + generic point of 2x2) = [-q0(pair(w0:2,w1:2))]
+  Ex(delta_2 + generic point) = [-q0(w0:2), -q1(w0:2)] (a correlated par-point)
+  pair(v,v) vs pair(v,w) at {l}: test [+l(pair(a,b))] gives False / True
+  pi1 of pair(v,v) = [-q0(w0:2)], of pair(v,w) = [-q0(w0:2)]: separated by 0 of 150 tests at {q0}
+  pi2 of pair(v,v) = [-q0(w0:2)], of pair(v,w) = [-q0(w0:2)]: separated by 0 of 150 tests at {q0}
+  ~c-equal arrows on the correlated point: pi1 gives [-q0(w0:2)], its ground split gives [-q0(a)] + [-q0(b)]; empty test: True / False
+  (150s)
+
+== 4. the boundary: replication (no partner condition) ==
+  point [-l(a), -l(b)]  vs {empty, eps, ground split}: P_sh [True, False, False]; no partner condition [True, True, True]
+  point [-l(a), -l(a)]  vs {empty, eps, ground split}: P_sh [True, False, False]; no partner condition [True, True, True]
+  point [-l(v), -l(w)]  vs {empty, eps, ground split}: P_sh [True, False, False]; no partner condition [True, True, True]
+  arrow with two output rays at one leaf [+p0(x:2), -q0(x:2), -q0(x:2)]: passes the sequent tests: P_sh 3/9; no partner condition 9/9
+  eta_2 against the copycat [-p0(a), -p0(b)] + [+q0(w:2)] with no partner condition: 1 correct saturated diagram(s); vertices [5]
+  (150s)
+exit 0

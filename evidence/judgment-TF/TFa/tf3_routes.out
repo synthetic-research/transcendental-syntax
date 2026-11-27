@@ -1,0 +1,18 @@
+== (P) Locus Solum Thm 11 route: superposition at A + B ==
+  2 + 1: 197 (behaviour pair, test of G^perp) cases; superposition fails: 0; the naive superposition with unequal blank counts restricts correctly in 0 cases
+  2 + 2: 195 (behaviour pair, test of G^perp) cases; superposition fails: 0; the naive superposition with unequal blank counts restricts correctly in 0 cases
+  3 + 1x1: 680 (behaviour pair, test of G^perp) cases; superposition fails: 0; the naive superposition with unequal blank counts restricts correctly in 0 cases
+  1x1 + 2: 150 (behaviour pair, test of G^perp) cases; superposition fails: 0; the naive superposition with unequal blank counts restricts correctly in 0 cases
+== (X) Basaldella-Faggian Prop 5.1 route: the lifts and (star) ==
+  2 x 2: 30 pair points (5 correlated); (star) left/right mismatches 0/0 of 9660; with an extra site q: 0 of 1200; overflow 0
+  3 x 1: 19 pair points (3 correlated); (star) left/right mismatches 0/0 of 9215; with an extra site q: 0 of 1200; overflow 0
+  2 x 1x1: 40 pair points (10 correlated); (star) left/right mismatches 0/0 of 14760; with an extra site q: 0 of 1200; overflow 0
+  1x1 x 2: 40 pair points (10 correlated); (star) left/right mismatches 0/0 of 14760; with an extra site q: 0 of 1200; overflow 0
+== (R) correlated points and the rectangle condition, in pair(G, H)^perpperp over 2 x 2 ==
+  30 random behaviour pairs (G, H) of 2: executor membership vs the rectangle formula, mismatches 0
+  G = H = {v}^perpperp = ['v0']
+  pair(v,v): passes all 38 lifted tests of G^perp and H^perp: True; rejected by 35 tests of pair(G,H)^perp, e.g. ['[+l(pair(inl(*),inr(*)))] + [+l(pair(inr(*),inl(*)))]', '[+l(pair(inl(*),inr(*)))] + [+l(pair(inr(*),inl(v0)))]']
+  separating test [+l(pair(a,b))]          pair(v,w): True  pair(v,v): False
+  separating test [+l(pair(a,b))] + []     pair(v,w): False  pair(v,v): True
+  singleton sort: pair(x,x) and pair(x,y) with x, y : 1 get identical verdicts on all of tf1's tests at 1x1: True
+time 90.0 s

@@ -1,0 +1,44 @@
+== 1. arrows: f |- (K + g + T)  vs  g |- (f + K + T)  vs  (g o f) |- T ==
+  determinate, exhaustive            decided  790 (overflow 110): (a) = right  790; (b) = right  790; (a) = (b)  790
+  f not determinate (fresh outputs)  decided  771 (overflow 129): (a) = right  524; (b) = right  524; (a) = (b)  771
+    DISAGREE f=[+p0(inl(r1093:1)), -q0(fresh_o:(1+2))] + [+p0(b), -q0(fresh_o:(1+2))] | g=[+p0(a), -q0(a)] + [+p0(inr(r1097:2)), -q0(inr(a))] | g o f=[+p0(inl(w0:1)), -q0(a)] + [+p0(inl(w0:1)), -q0(inr(a))] + [+p0(b), -q0(a)] + [+p0(b), -q0(inr(a))] | T=[-p0(u0_2:2)] | left True {'n_diagrams': 4, 'n_classes': 1, 'overflow': False} | right False {'why': 'H3c'}
+    DISAGREE f=[+p0(inl(r1093:1)), -q0(fresh_o:(1+2))] + [+p0(b), -q0(fresh_o:(1+2))] | g=[+p0(a), -q0(a)] + [+p0(inr(r1097:2)), -q0(inr(a))] | g o f=[+p0(inl(w0:1)), -q0(a)] + [+p0(inl(w0:1)), -q0(inr(a))] + [+p0(b), -q0(a)] + [+p0(b), -q0(inr(a))] | T=[+q0(inl(u0_1:1))] | left True {'n_diagrams': 2, 'n_classes': 1, 'overflow': False} | right False {'why': 'H3c'}
+  g partial (support may fail)       decided  802 (overflow  98): (a) = right  773; (b) = right  773; (a) = (b)  802
+    DISAGREE f=[+p0(r2271:2), -q0(a)] | g=[+p0(inr(r2274:1)), -q0(a)] | g o f= | T=[-p0(a), +q0(u1_2:2)] | left False {'n_diagrams': 0, 'n_classes': 0, 'overflow': False} | right True {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+    DISAGREE f=[+p0(r2271:2), -q0(a)] | g=[+p0(inr(r2274:1)), -q0(a)] | g o f= | T=[+q0(inr(u1_1:1))] | left False {'n_diagrams': 0, 'n_classes': 0, 'overflow': False} | right True {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  (12s)
+
+== 2./3. absolute points: f |- ([-p0(s)] + T)  vs  Ex(s + K + f) |- T  (T at {q0}) ==
+  direct point at p0 vs the point at c relayed by K: same verdict in 4961 of 4961
+  point / #guards unifying     points   with a disagreeing T   overflow
+  closed, 0                        19                     19          0
+  closed, 1                       178                      0          0
+  non-closed, 0                    12                     12          0
+  non-closed, 1                   139                      0          0
+  non-closed, >=2                  50                     50          0
+  (16s)
+
+== 4. SB2 calibration ==
+  (a) SB2 as printed, q an untyped R00 site: T = [+l(a), -q(c1)] + [+l(b), -q(c2)] + [+q(c1)]; Ex(T) = [+l(b), -q(c2)] + [+l(a)]
+      a         vs T {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}; vs Ex(T) {'why': 'H3c'}
+      b         vs T {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}; vs Ex(T) {'why': 'H3c'}
+      generic v vs T {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}; vs Ex(T) {'why': 'H3c'}
+  (b) adjunction form, wired, q untyped: Psi = [+l(a), -q(c1)] + [+l(b), -q(c2)], T' = [+q(c1)]
+      a         left True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | Ex = [-q(c1)] | right True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+      b         left True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | Ex = [-q(c2)] | right False {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+      generic v left False {'n_diagrams': 2, 'n_classes': 2, 'overflow': False} | Ex = [-q(c1)] + [-q(c2)] | right False {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+  (b) adjunction form, wired, q typed 2: Psi = [+l(a), -q(a)] + [+l(b), -q(b)], T' = [+q(a)]
+      a         left True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | Ex = [-q(a)] | right True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+      b         left False {'n_diagrams': 0, 'n_classes': 0, 'overflow': False} | Ex = [-q(b)] | right False {'n_diagrams': 0, 'n_classes': 0, 'overflow': False}
+      generic v left True  {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | Ex = [-q(a)] + [-q(b)] | right False {'why': 'H3c'}
+  (c) test-side execution without wiring, q typed: Ex(Psi + [+q(a)]) = [+l(b), -q(b)] + [+l(a)]
+      a         vs Psi + [+q(a)] {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}; vs its execution {'why': 'H3c'}
+      b         vs Psi + [+q(a)] {'n_diagrams': 0, 'n_classes': 0, 'overflow': False}; vs its execution {'why': 'H3c'}
+      generic v vs Psi + [+q(a)] {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}; vs its execution {'why': 'H3c'}
+  (16s)
+
+== 5. the corollary ==
+  60 R_c-shaped arrows (39 exhaustive): (i), (ii), (iii) agree in 60
+  exhaustive arrows with a proper split whose execution at the GENERIC point is not in B: 16
+  (17s)
+exit 0

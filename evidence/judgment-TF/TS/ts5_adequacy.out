@@ -1,0 +1,21 @@
+TS5: adequacy, FinSet as an independent oracle
+(0) encodings agree: |ground(ty)| = card(ty) and p's function = the oracle's p
+   types 1, (1+1), ((1+1)+1), (1+(1+1)), ((1+1)x(1+1)), ((1+1)x1), (1x((1+1)+1)), (((1+1)x(1+1))+1), (((1+1)+1)x(1+1)): sizes agree: True; p-bar = [0, 0, 1], oracle [0, 0, 1]
+(1) section counts through executed cuts vs the oracle, at every sigma of stages up to size 4
+   46 (stage, sigma) cases, stages 1, B, E, 1+(1+1), BxB, Bx1, 1xB: mismatches 0
+(2) pullbacks: |P_sigma| and the point set via the legs vs the oracle pullback set
+   162 presentations of sigma (all full splits and random ones; stages up to ExB, size 6): mismatches 0
+(3) sums and products: sizes and universal-property bijections (executed compositions)
+   10 cases (X+Y with copairing; XxY with pairing): mismatches 0
+   |C(BxB, B)| = 16 classes (oracle 16); 200 random presentations land in 16 of them
+(4) where the calculus differs from FinSet
+   presentations: among 304 arrows B -> B, 4 ~=_c classes with [9, 10, 10, 10] ~ps-distinct presentations
+   objects: ((1+1)+1)      and (1+(1+1))      are distinct type expressions, isomorphic in M_c^gen: True
+   objects: ((1+1)x(1+1))  and ((1+1)+(1+1))  are distinct type expressions, isomorphic in M_c^gen: True
+   objects: ((1+1)x1)      and (1+1)          are distinct type expressions, isomorphic in M_c^gen: True
+   objects: (1x((1+1)+1))  and ((1+1)+1)      are distinct type expressions, isomorphic in M_c^gen: True
+   objects: (1+(1+(1+1)))  and ((1+1)x(1+1))  are distinct type expressions, isomorphic in M_c^gen: True
+   no empty object: pullback of const a : 1 -> B along const b : 1 -> B: oracle set [] (empty); construction gives None (no pieces); no cone exists from any stage, since every generated type is inhabited
+   absolute points of BxB at the location {q0 : BxB}: the interface test [+q0(pair(inl(*),inr(*)))] + [+q0(pair(inr(*),inl(*)))] + [] gives pair(v,v): (True, {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}), pair(v,w): (False, {'n_diagrams': 3, 'n_classes': 2, 'overflow': False}) (correlated and uncorrelated partial points are separated; FinSet has neither)
+   as generalised points they are arrows: delta = [x |-> pair(x,x)] : B -> BxB is the function x |-> (x,x); its class has 1 closed-point function
+TS5 done in 2.3s

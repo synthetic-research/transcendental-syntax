@@ -1,0 +1,22 @@
+== A. execution (Lemma A) ==
+  150 random triples over 2, 1+2, 2x2, (2x1)+1, 1x(1+2): associativity ~ps 150; id o f ~ps f 150; f o id ~ps f 150; frozen rays 0; g o f disjoint 150, exhaustive 150, typed 150, computes the composite function 150
+  calibration: non-determinate first factors whose composite is NOT disjoint: 26 of the sampled
+  (0s)
+
+== C. the probe (Lemma C) ==
+  120 arrows, 1022 closed probes: verdict = [f(c) = d] in 907; mismatches on determinate arrows 0, on non-determinate ones 115
+
+== D. separation (Lemma D, the D2 analogue in T1 form) ==
+    ONE DIRECTION: f = [+p0(b), -q0(pair(b,b))] | g = (empty); the blank star alone: f False, g True
+  same function, different presentations: 70 pairs, 1848 decided tests, 252 overflow, 0 separations
+  different (partial) functions: 70 pairs; separated in both directions by closed probes (with a blank star where one arrow is undefined) 69; one direction only 1
+  (9s)
+
+== N. comonoid structure ==
+  80 random determinate arrows (nested linear patterns):
+    (f par f) o delta ~ps delta o f: 80;  (f x f) o Diag ~ps Diag o f: 80
+    bang o f ~ps bang: 0 (only where f is a single star); bang o f vs bang on random tests: 981 decided, 219 overflow, 0 separations
+  calibration: arrows with fresh outputs that are NOT delta-natural on the nose: 80 of 80
+  non-linear guards (the equality test on 2x2): delta-natural ~ps True; Diag-natural ~ps True
+  (12s)
+exit 0

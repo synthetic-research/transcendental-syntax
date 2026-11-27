@@ -1,0 +1,19 @@
+== (1) regression on B4 types: gvh vs VH (ref/vh.py) ==
+  70 of 70 (member, test, regime) verdicts and class counts identical
+
+== (2) typing with nested sorts ==
+  pair(a, b) at 2x2                                full True  outer True  twosort True  nosort True 
+  pair(v:2, v:2) at 2x2 (correlated)               full True  outer True  twosort True  nosort True 
+  pair(v:2, w:2) at 2x2                            full True  outer True  twosort True  nosort True 
+  pair(v:2, *) at 2x2 (ill-sorted nested position) full False outer True  twosort False nosort False
+  inl(v:2) at 2 (nested sort wrong: needs v:1)     full False outer True  twosort False nosort True 
+  inl(v:1) at 2                                    full True  outer True  twosort True  nosort True 
+  pair(v:2, v:1) at 2x1 (one name, two sorts)      full False outer False twosort True  nosort True 
+  pair(l, w:2) at 2x2 (R00 junk inside a pair)     full False outer True  twosort False nosort False
+
+== (3) points of 2x2 at their own location {l} ==
+  pair(a,b)  empty P/1; eps P/1; ground split P/1; diagonal split P/1; [+l(pair(a,b))] P/1; blank f/2
+  generic u  empty P/1; eps P/1; ground split P/1; diagonal split P/1; [+l(pair(a,b))] P/1; blank f/2
+  pair(v,v)  empty P/1; eps P/1; ground split P/1; diagonal split P/1; [+l(pair(a,b))] f/0; blank f/2
+  pair(v,w)  empty P/1; eps P/1; ground split P/1; diagonal split P/1; [+l(pair(a,b))] P/1; blank f/2
+  pair(v,a)  empty P/1; eps P/1; ground split P/1; diagonal split P/1; [+l(pair(a,b))] f/0; blank f/2

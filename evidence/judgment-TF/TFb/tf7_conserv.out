@@ -1,0 +1,14 @@
+== 1. the R00 fragment ==
+  R00 symbols only: 1500 random R00 pairs: VH r00 = gvh r00 = gvh P_sh in 1500
+  new constructors as R00 terms: 1500 random R00 pairs: VH r00 = gvh r00 = gvh P_sh in 1500
+
+== 2. B4 case types ==
+  id_B vs eta_B on gvh, 1500 random typed tests (both signs): 0 separate
+  B = 2: j o i = [+p0(a^), -q0(a^)] + [+p0(b^), -q0(b^)] vs id: 400 decided, 0 overflow, 0 separate; i o j = [+p0(a), -q0(a)] + [+p0(b), -q0(b)] vs id: 339 decided, 61 overflow, 0 separate
+  E = 3: j o i = [+p0(x^), -q0(x^)] + [+p0(y^), -q0(y^)] + [+p0(z^), -q0(z^)] vs id: 400 decided, 0 overflow, 0 separate; i o j = [+p0(a), -q0(a)] + [+p0(inr(a)), -q0(inr(a))] + [+p0(inr(b)), -q0(inr(b))] vs id: 347 decided, 53 overflow, 0 separate
+  U = 1: j o i = [+p0(u^), -q0(u^)] vs id: 400 decided, 0 overflow, 0 separate; i o j = [+p0(*), -q0(*)] vs id: 325 decided, 75 overflow, 0 separate
+
+== 3. a mixed placement: id_2 par id_Y vs eta_2 par id_Y ==
+  1500 random tests with R00 rays at qi/qo: 1309 decided, 191 overflow, 0 separate
+  (8s)
+exit 0

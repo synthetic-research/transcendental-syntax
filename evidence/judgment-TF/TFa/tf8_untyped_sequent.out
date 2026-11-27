@@ -1,0 +1,16 @@
+2 -> 2: untyped co-points 67 (typed 11); untyped sequent tests 134, typed 55
+   det, exh                 26 arrows: members untyped 26, typed 26
+   det, non-exh              4 arrows: members untyped  0, typed  0
+   generic output            1 arrows: members untyped  0, typed  1
+   one generic alternative   1 arrows: members untyped  0, typed  1
+3 -> 2: untyped co-points 67 (typed 11); untyped sequent tests 201, typed 88
+   det, exh                 26 arrows: members untyped 26, typed 26
+   det, non-exh              4 arrows: members untyped  0, typed  0
+   generic output            1 arrows: members untyped  0, typed  1
+   one generic alternative   1 arrows: members untyped  0, typed  1
+2 -> 3: untyped co-points 63 (typed 25); untyped sequent tests 126, typed 125
+   det, exh                 24 arrows: members untyped 24, typed 24
+   det, non-exh              6 arrows: members untyped  0, typed  0
+   generic output            1 arrows: members untyped  0, typed  1
+   one generic alternative   1 arrows: members untyped  0, typed  1
+time 9.7 s

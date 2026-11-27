@@ -1,0 +1,37 @@
+== 1. eta campaigns (eta-ref instances with nested sorts) ==
+  id_{2x3} vs <pi1, pi2>                          2500 tests: 2105 decided (1572 pass,  529 with a test split), 395 overflow, 0 separate
+  id_{1+2} vs [inl, inr]                          2500 tests: 2151 decided (1552 pass,  666 with a test split), 349 overflow, 0 separate
+  h = [+p0(x:((2x2)+1)), -q0(pair(x:((2x2)+1),a))];  [h o inl, h o inr] = [+p0(inl(w0:(2x2))), -q0(pair(inl(w0:(2x2)),a))] + [+p0(inr(w0:1)), -q0(pair(inr(w0:1),a))]
+  h vs [h o inl, h o inr], h: (2x2)+1 -> ((2x2)+1)x2  1500 tests: 1303 decided ( 915 pass,  311 with a test split), 197 overflow, 0 separate
+  id_{2x2} vs its ground split (depth 2)          2500 tests: 2115 decided (1569 pass,  574 with a test split), 385 overflow, 0 separate
+  pi1 on 2x2 vs a non-linear presentation         2000 tests: 1663 decided (1249 pass,  508 with a test split), 337 overflow, 0 separate
+  eps_{2x3} vs [+p0(pair(x, y))]                  1500 tests: 1500 decided,   0 overflow, 0 separate
+  eps_{2x3} vs its ground split                   1500 tests: 1500 decided,   0 overflow, 0 separate
+  (28s)
+
+== 2. beta by execution ==
+  pi1 o <f1, f2>: ~ps f1 True; same function True; composite [+p0(pair(a,a)), -q0(a)] + [+p0(pair(a,b)), -q0(b)] + [+p0(pair(b,a)), -q0(b)] + [+p0(pair(b,b)), -q0(b)]
+  pi2 o <f1, f2>: ~ps f2 False; same function True; composite [+p0(pair(a,a)), -q0(inr(a))] + [+p0(pair(a,b)), -q0(inr(a))] + [+p0(pair(b,a)), -q0(inr(b))] + [+p0(pair(b,b)), -q0(inr(b))]
+  [f, g] o inl ~ps f: True (correct/saturated diagrams 1/2, frozen 0)
+  [f, g] o inr ~ps g: True (correct/saturated diagrams 1/2, frozen 0)
+
+== 3. necessity calibrations (P_sh with one ingredient changed) ==
+  no typed universe (none)           [-p0(l)] + [+q0(w:(2x(1+2)))]
+      changed regime: True  False | P_sh: False False | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 0, 'n_classes': 0, 'overflow': False}
+  no nested sorting (outer), depth 2 [-p0(pair(l,w:2))] + [+q0(z:(2x2))]
+      changed regime: True  False | P_sh: False False | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 0, 'n_classes': 0, 'overflow': False}
+  no nested sorting (outer), depth 1 [-p0(pair(l,w:(1+2)))] + [+q0(w:(2x(1+2)))]
+      changed regime: True  True  | P_sh: False False | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  two-sort names allowed (twosort)   [-p0(pair(v:2,v:(1x1)))] + [+q0(z:(2x(1x1)))]
+      changed regime: True  False | P_sh: False False | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 0, 'n_classes': 0, 'overflow': False}
+  ES2022 duality (D)                 [-p0(a)] + [+q0(w:(1+2))]
+      changed regime: True  False | P_sh: True  True  | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+  exact counting                     [-p0(u:(1+2))] + [+q0(w:(1+2))]
+      changed regime: True  False | P_sh: True  True  | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 2, 'n_classes': 2, 'overflow': False}
+  no partner condition (none), copycat [-p0(a), -p0(inr(a))] + [+q0(w:(1+2))]
+      changed regime: True  True  | P_sh: False False | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False} | {'n_diagrams': 1, 'n_classes': 1, 'overflow': False}
+  H3 on plain stars, no bundle clause [-p0(a), -p0(inr(a))] + [+q0(w:(1+2))]
+      changed regime: False True  | P_sh: False False
+  no partner condition: 2500 random tests (40% with a double query at p0): 1950 decided, 550 overflow, 0 separate
+  (39s)
+exit 0

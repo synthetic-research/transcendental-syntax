@@ -1,0 +1,5 @@
+  sampled 30000; typed 30000; members of the closed par-point tests with eps 2229 (overflowing membership tests 1335)
+  (alpha) members computing a function by probes: 526: constant 226, depending on p0 only 141, on p1 only 159, on both 0; pairings 0
+  (beta)  members whose execution is a closed point at every input: 526; depending on both 0; pairings 0; executions over the bound 6
+  (27s)
+exit 0

@@ -1,0 +1,17 @@
+== (C1) R00 fragment and (C2) B4 case types: verdicts with and without the extension ==
+  R00 sites y, z   3000 random pairs: 363 pass; verdict differences 0; overflow 160
+  B, E, R00        3000 random pairs: 398 pass; verdict differences 0; overflow 128
+  B, N, R00        3000 random pairs: 355 pass; verdict differences 0; overflow 165
+  a test with pair(l, r) at an R00 site: typed under the sorted reading: False; under VH's original check: True
+== (C3) the translation phi: B -> 1+1, E -> (1+1)+1 ==
+  6000 random typed pairs at {i:B, o:E, y:R00}: 762 pass; verdict differences 0; overflow 568
+== (C4) H section 1.7 as corrected by VH, against G1 for 1+1 ==
+  B: tests in Bas^perp ['(empty)', '[+l(w)]', '[+l(a^)] + [+l(b^)]']; members ['a^', 'b^', 'v']
+  1+1: members ['v0', 'inl(*)', 'inr(*)', 'inl(v0)', 'inr(v0)']; ~c-classes (by instance set) [['v0'], ['inl(*)', 'inl(v0)'], ['inr(*)', 'inr(v0)']]
+== (C5) points at {l}: ~c = equal instance sets, versus ~E ==
+  1x1        |T|=6: pairs with equal instance sets 15; ~E pairs 0; equal expansions 15; instance sets vs expansions mismatches 0; e.g. ~c but not ~E: ('v0', 'pair(*,*)')
+  (1+1x1)    |T|=9: pairs with equal instance sets 16; ~E pairs 0; equal expansions 16; instance sets vs expansions mismatches 0; e.g. ~c but not ~E: ('inl(*)', 'inl(v0)')
+  (2x1)      |T|=13: pairs with equal instance sets 23; ~E pairs 0; equal expansions 23; instance sets vs expansions mismatches 0; e.g. ~c but not ~E: ('v0', 'pair(v0,*)')
+  2x2        |T|=31: pairs with equal instance sets 45; ~E pairs 0; equal expansions 45; instance sets vs expansions mismatches 0; e.g. ~c but not ~E: ('v0', 'pair(v0,v1)')
+  (2x(1x2))  |T|=90: pairs with equal instance sets 489; ~E pairs 0; equal expansions 489; instance sets vs expansions mismatches 0; e.g. ~c but not ~E: ('v0', 'pair(v0,v1)')
+time 5.4 s

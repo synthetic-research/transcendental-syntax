@@ -1,0 +1,25 @@
+TS1: the family p : E -> B, E = A(a) + A(b), A(a) = 1+1, A(b) = 1
+  E = ((1+1)+1)  B = (1+1)
+  p = ((1+1)+1) -> (1+1) : [inl(w1:(1+1)) |-> inl(*)] + [inr(w2:1) |-> inr(*)]
+  admissible: (True, 'ok')  exhaustive: True  function on closed points: {'inl(inl(*))': 'inl(*)', 'inl(inr(*))': 'inl(*)', 'inr(*)': 'inr(*)'}
+  determinate: every variable of each star occurs in its guard: True
+  [const_a, const_b] = ((1+1)+1) -> (1+1) : [inl(x3:(1+1)) |-> inl(*)] + [inr(x4:1) |-> inr(*)]  ~ps p: True
+  beta by execution: p o inl ~ps const_a: True (1 correct diagrams); p o inr ~ps const_b: True (1)
+membership at the location {p0 : E, q0 : B}
+  sequent tests S (point: 8 linear and correlated partial points of E; consumer: none or one of the exhaustive splits of B, eps included): 48 tests, p passes 48
+  control, p without its inr alternative (not exhaustive): fails 12 of 48; e.g. [-p0(inr(g11:1))]
+  control, overlapping guards inl(w) / x (not admissible): fails 48 of 48
+  random typed battery (800 tests at the location, VB 8): p passes 508, its full split passes 508, separating 0, overflow 2
+comonoid morphism
+  par-form: (p par p) o delta_E = [+p0(inl(w0:(1+1))), -q0(inl(*)), -q1(inl(*))] + [+p0(inr(w0:1)), -q0(inr(*)), -q1(inr(*))]
+            delta_B o p          = [+p0(inl(w0:(1+1))), -q0(inl(*)), -q1(inl(*))] + [+p0(inr(w0:1)), -q0(inr(*)), -q1(inr(*))]
+            ~ps: True; (p par p) o delta: 4 saturated diagrams, 2 correct; frozen 0
+  one-leaf form: p x p = (((1+1)+1)x((1+1)+1)) -> ((1+1)x(1+1)) : [pair(inl(w0:(1+1)),inl(w1:(1+1))) |-> pair(inl(*),inl(*))] + [pair(inl(w0:(1+1)),inr(w1:1)) |-> pair(inl(*),inr(*))] + [pair(inr(w0:1),inl(w1:(1+1))) |-> pair(inr(*),inl(*))] + [pair(inr(w0:1),inr(w1:1)) |-> pair(inr(*),inr(*))]  admissible True  exhaustive True
+    (p x p) o delta^x_E = ((1+1)+1) -> ((1+1)x(1+1)) : [inl(w0:(1+1)) |-> pair(inl(*),inl(*))] + [inr(w0:1) |-> pair(inr(*),inr(*))]
+    delta^x_B o p       = ((1+1)+1) -> ((1+1)x(1+1)) : [inl(w0:(1+1)) |-> pair(inl(*),inl(*))] + [inr(w0:1) |-> pair(inr(*),inr(*))]  ~ps: True
+  one-leaf counit: !_B o p = ((1+1)+1) -> 1 : [inl(w0:(1+1)) |-> *] + [inr(w0:1) |-> *]  ~ps !_E: False
+    ~=_c (eta-ref, one step at x : E): battery 524 tests (S plus 500 random), separating 0, passes 365 / 365, overflow 1
+  par-form counit: eps_B o p = [+p0(inl(w1:(1+1)))] + [+p0(inr(w2:1))] vs eps_E = [+p0(x566:((1+1)+1))]: 24 point tests (with/without blank), separating 0, eps_E passes 12
+every admissible arrow of M_c^gen is delta-natural on the nose (both forms): random arrows
+   150 random admissible arrows: par-form failures 0; one-leaf form failures 0
+TS1 done in 1.5s

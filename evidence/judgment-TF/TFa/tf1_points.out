@@ -1,0 +1,73 @@
+== 1        |V|=1 |T|=2; tests: 9 well-formed, 18 malformed, 5 pad variants; candidates 29 (2 points); overflow 28 pairs (0 with a point candidate)
+   rejections resting only on overflow: members []; tests 0
+   (1) Theorem 1 mismatches: 0 of 64 point-test pairs
+   (2) Bas^perp: 5 tests; mismatches with {empty} u covering positive tests: 0
+       e.g. ['(empty)', '[+l(*)]', '[+l(v0)]', '[+l(*), pad(r)]', '[+l(v0), pad(r)]']
+   (3) Bas^perpperp: 4 candidates; non-points among them: []; points missing: 0
+   (4) IC3 over all 2 subsets X of Bas: mismatches 0
+   (5) Theorem 2 on 60 random sets of points: mismatches 0
+   (6) same verdicts on F iff same instance set: mismatching pairs 0 of 1
+== 2        |V|=2 |T|=5; tests: 30 well-formed, 112 malformed, 19 pad variants; candidates 144 (5 points); overflow 91 pairs (0 with a point candidate)
+   rejections resting only on overflow: members []; tests 0
+   (1) Theorem 1 mismatches: 0 of 805 point-test pairs
+   (2) Bas^perp: 11 tests; mismatches with {empty} u covering positive tests: 0
+       e.g. ['(empty)', '[+l(inl(*))] + [+l(inr(*))]', '[+l(inl(*))] + [+l(inr(v0))]', '[+l(inl(v0))] + [+l(inr(v0))]', '[+l(inr(*))] + [+l(inl(v0))]', '[+l(v0)]']
+   (3) Bas^perpperp: 10 candidates; non-points among them: []; points missing: 0
+   (4) IC3 over all 4 subsets X of Bas: mismatches 0
+   (5) Theorem 2 on 60 random sets of points: mismatches 0
+   (6) same verdicts on F iff same instance set: mismatching pairs 0 of 10
+== 3        |V|=3 |T|=8; tests: 102 well-formed, 284 malformed, 67 pad variants; candidates 211 (8 points); overflow 128 pairs (0 with a point candidate)
+   rejections resting only on overflow: members []; tests 0
+   (1) Theorem 1 mismatches: 0 of 3624 point-test pairs
+   (2) Bas^perp: 25 tests; mismatches with {empty} u covering positive tests: 0
+       e.g. ['(empty)', '[+l(inl(inl(*)))] + [+l(inl(inr(*)))] + [+l(inr(*))]', '[+l(inr(*))] + [+l(inl(inl(*)))] + [+l(inl(inr(*)))]', '[+l(inr(*))] + [+l(inl(inl(*)))] + [+l(inl(inr(v0)))]', '[+l(inr(*))] + [+l(inl(inl(v0)))] + [+l(inl(inr(v0)))]', '[+l(inr(*))] + [+l(inl(inr(*)))] + [+l(inl(inl(v0)))]']
+   (3) Bas^perpperp: 14 candidates; non-points among them: []; points missing: 0
+   (4) IC3 over all 8 subsets X of Bas: mismatches 0
+   (5) Theorem 2 on 60 random sets of points: mismatches 0
+   (6) same verdicts on F iff same instance set: mismatching pairs 0 of 28
+== 1x1      |V|=1 |T|=6; tests: 21 well-formed, 174 malformed, 13 pad variants; candidates 177 (6 points); overflow 196 pairs (0 with a point candidate)
+   rejections resting only on overflow: members []; tests 0
+   (1) Theorem 1 mismatches: 0 of 1248 point-test pairs
+   (2) Bas^perp: 13 tests; mismatches with {empty} u covering positive tests: 0
+       e.g. ['(empty)', '[+l(pair(*,*))]', '[+l(pair(*,v0))]', '[+l(pair(v0,*))]', '[+l(pair(v0,v0))]', '[+l(pair(v0,v1))]']
+   (3) Bas^perpperp: 12 candidates; non-points among them: []; points missing: 0
+   (4) IC3 over all 2 subsets X of Bas: mismatches 0
+   (5) Theorem 2 on 60 random sets of points: mismatches 0
+   (6) same verdicts on F iff same instance set: mismatching pairs 0 of 15
+== (2x1)    |V|=2 |T|=13; tests: 117 well-formed, 296 malformed, 77 pad variants; candidates 192 (13 points); overflow 160 pairs (0 with a point candidate)
+   rejections resting only on overflow: members []; tests 0
+   (1) Theorem 1 mismatches: 0 of 6370 point-test pairs
+   (2) Bas^perp: 57 tests; mismatches with {empty} u covering positive tests: 0
+       e.g. ['(empty)', '[+l(pair(inl(*),*))] + [+l(pair(inr(*),*))]', '[+l(pair(inl(*),*))] + [+l(pair(inr(*),v0))]', '[+l(pair(inl(*),*))] + [+l(pair(inr(v0),*))]', '[+l(pair(inl(*),*))] + [+l(pair(inr(v0),v0))]', '[+l(pair(inl(*),*))] + [+l(pair(inr(v0),v1))]']
+   (3) Bas^perpperp: 19 candidates; non-points among them: []; points missing: 0
+   (4) IC3 over all 4 subsets X of Bas: mismatches 0
+   (5) Theorem 2 on 60 random sets of points: mismatches 0
+   (6) same verdicts on F iff same instance set: mismatching pairs 0 of 78
+== (1+1x1)  |V|=2 |T|=9; tests: 66 well-formed, 292 malformed, 43 pad variants; candidates 204 (9 points); overflow 148 pairs (0 with a point candidate)
+   rejections resting only on overflow: members []; tests 0
+   (1) Theorem 1 mismatches: 0 of 3609 point-test pairs
+   (2) Bas^perp: 27 tests; mismatches with {empty} u covering positive tests: 0
+       e.g. ['(empty)', '[+l(inl(*))] + [+l(inr(pair(*,*)))]', '[+l(inl(*))] + [+l(inr(pair(*,v0)))]', '[+l(inl(*))] + [+l(inr(pair(v0,*)))]', '[+l(inl(*))] + [+l(inr(pair(v0,v0)))]', '[+l(inl(*))] + [+l(inr(pair(v0,v1)))]']
+   (3) Bas^perpperp: 15 candidates; non-points among them: []; points missing: 0
+   (4) IC3 over all 4 subsets X of Bas: mismatches 0
+   (5) Theorem 2 on 60 random sets of points: mismatches 0
+   (6) same verdicts on F iff same instance set: mismatching pairs 0 of 36
+== (2+2)    |V|=4 |T|=11; tests: 258 well-formed, 284 malformed, 81 pad variants; candidates 214 (11 points); overflow 120 pairs (0 with a point candidate)
+   rejections resting only on overflow: members []; tests 0
+   (1) Theorem 1 mismatches: 0 of 6853 point-test pairs
+   (2) Bas^perp: 13 tests; mismatches with {empty} u covering positive tests: 0
+       e.g. ['(empty)', '[+l(inl(inl(*)))] + [+l(inl(inr(*)))] + [+l(inr(inl(*)))] + [+l(inr(inr(*)))]', '[+l(inl(v0))] + [+l(inr(inl(*)))] + [+l(inr(inr(*)))]', '[+l(inl(v0))] + [+l(inr(inl(*)))] + [+l(inr(inr(v0)))]', '[+l(inl(v0))] + [+l(inr(inl(v0)))] + [+l(inr(inr(v0)))]', '[+l(inl(v0))] + [+l(inr(inr(*)))] + [+l(inr(inl(v0)))]']
+   (3) Bas^perpperp: 17 candidates; non-points among them: []; points missing: 0
+   (4) IC3 over all 16 subsets X of Bas: mismatches 0
+   (5) Theorem 2 on 60 random sets of points: mismatches 0
+   (6) same verdicts on F iff same instance set: mismatching pairs 0 of 55
+== 2x2      |V|=4 |T|=31; tests: 3018 well-formed, 284 malformed, 81 pad variants; candidates 230 (31 points); overflow 88 pairs (0 with a point candidate)
+   rejections resting only on overflow: members []; tests 0
+   (1) Theorem 1 mismatches: 0 of 104873 point-test pairs
+   (2) Bas^perp: 238 tests; mismatches with {empty} u covering positive tests: 0
+       e.g. ['(empty)', '[+l(pair(inl(*),inl(*)))] + [+l(pair(inl(*),inr(*)))] + [+l(pair(inr(*),inl(*)))] + [+l(pair(inr(*),inr(*)))]', '[+l(pair(inl(*),v0))] + [+l(pair(inr(*),inl(*)))] + [+l(pair(inr(*),inr(*)))]', '[+l(pair(inl(*),v0))] + [+l(pair(inr(*),inl(*)))] + [+l(pair(inr(*),inr(v0)))]', '[+l(pair(inl(*),v0))] + [+l(pair(inr(*),inl(*)))] + [+l(pair(inr(v0),inr(*)))]', '[+l(pair(inl(*),v0))] + [+l(pair(inr(*),inl(*)))] + [+l(pair(inr(v0),inr(v0)))]']
+   (3) Bas^perpperp: 37 candidates; non-points among them: []; points missing: 0
+   (4) IC3 over all 16 subsets X of Bas: mismatches 0
+   (5) Theorem 2 on 60 random sets of points: mismatches 0
+   (6) same verdicts on F iff same instance set: mismatching pairs 0 of 465
+total overflow: 959; time 135.6 s

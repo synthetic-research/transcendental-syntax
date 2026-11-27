@@ -1,0 +1,85 @@
+TS2: fibres of p over generalised points, through executed cuts (VB 8)
+stage 1: pool of 34 candidate u : 1 -> E (3 full splits + others)
+   sigma = full split                               a                            sections (presentations)  16, classes   2, FinSet reference   2 ok
+   sigma = full split                               b                            sections (presentations)  18, classes   1, FinSet reference   1 ok
+   sigma = inl : 1 -> B (one rule, x |-> inl(x))    a                            sections (presentations)  16, classes   2, FinSet reference   2 ok
+stage (1+1): pool of 41 candidate u : (1+1) -> E (9 full splits + others)
+   sigma = full split                               a,a                          sections (presentations)  14, classes   4, FinSet reference   4 ok
+   sigma = full split                               a,b                          sections (presentations)   9, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,a                          sections (presentations)  10, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,b                          sections (presentations)   8, classes   1, FinSet reference   1 ok
+   sigma = id (one rule)                            a,b                          sections (presentations)   9, classes   2, FinSet reference   2 ok
+   sigma = swap (split with variables)              b,a                          sections (presentations)  10, classes   2, FinSet reference   2 ok
+   sigma = const a (one rule)                       a,a                          sections (presentations)  14, classes   4, FinSet reference   4 ok
+   sigma = const b (one rule)                       b,b                          sections (presentations)   8, classes   1, FinSet reference   1 ok
+stage ((1+1)+1): pool of 57 candidate u : ((1+1)+1) -> E (27 full splits + others)
+   sigma = full split                               a,a,a                        sections (presentations)  14, classes   8, FinSet reference   8 ok
+   sigma = full split                               a,a,b                        sections (presentations)   9, classes   4, FinSet reference   4 ok
+   sigma = full split                               a,b,a                        sections (presentations)   5, classes   4, FinSet reference   4 ok
+   sigma = full split                               a,b,b                        sections (presentations)   5, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,a,a                        sections (presentations)   7, classes   4, FinSet reference   4 ok
+   sigma = full split                               b,a,b                        sections (presentations)   4, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,b,a                        sections (presentations)   7, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,b,b                        sections (presentations)   6, classes   1, FinSet reference   1 ok
+stage (1+(1+1)): pool of 37 candidate u : (1+(1+1)) -> E (27 full splits + others)
+   sigma = full split                               a,a,a                        sections (presentations)  11, classes   8, FinSet reference   8 ok
+   sigma = full split                               a,a,b                        sections (presentations)   4, classes   4, FinSet reference   4 ok
+   sigma = full split                               a,b,a                        sections (presentations)   5, classes   4, FinSet reference   4 ok
+   sigma = full split                               a,b,b                        sections (presentations)   3, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,a,a                        sections (presentations)   4, classes   4, FinSet reference   4 ok
+   sigma = full split                               b,a,b                        sections (presentations)   3, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,b,a                        sections (presentations)   3, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,b,b                        sections (presentations)   4, classes   1, FinSet reference   1 ok
+stage ((1+1)x(1+1)): pool of 91 candidate u : ((1+1)x(1+1)) -> E (81 full splits + others)
+   sigma = full split                               a,a,a,a                      sections (presentations)  16, classes  16, FinSet reference  16 ok
+   sigma = full split                               a,a,a,b                      sections (presentations)   9, classes   8, FinSet reference   8 ok
+   sigma = full split                               a,a,b,a                      sections (presentations)   8, classes   8, FinSet reference   8 ok
+   sigma = full split                               a,a,b,b                      sections (presentations)   5, classes   4, FinSet reference   4 ok
+   sigma = full split                               a,b,a,a                      sections (presentations)   9, classes   8, FinSet reference   8 ok
+   sigma = full split                               a,b,a,b                      sections (presentations)   5, classes   4, FinSet reference   4 ok
+   sigma = full split                               a,b,b,a                      sections (presentations)   4, classes   4, FinSet reference   4 ok
+   sigma = full split                               a,b,b,b                      sections (presentations)   2, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,a,a,a                      sections (presentations)  10, classes   8, FinSet reference   8 ok
+   sigma = full split                               b,a,a,b                      sections (presentations)   4, classes   4, FinSet reference   4 ok
+   sigma = full split                               b,a,b,a                      sections (presentations)   4, classes   4, FinSet reference   4 ok
+   sigma = full split                               b,a,b,b                      sections (presentations)   4, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,b,a,a                      sections (presentations)   6, classes   4, FinSet reference   4 ok
+   sigma = full split                               b,b,a,b                      sections (presentations)   2, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,b,b,a                      sections (presentations)   2, classes   2, FinSet reference   2 ok
+   sigma = full split                               b,b,b,b                      sections (presentations)   1, classes   1, FinSet reference   1 ok
+executed cuts p o u: 2638 (correct diagrams 8534, frozen rays 0)
+non-sections: 2321 probes executed, 2321 pass sigma and fail p o u
+sections: 18385 battery tests p o u vs sigma, separating 0, overflow 0
+distinct section classes: 388 probes executed, 388 separate
+
+fibre presheaves F_sigma(Theta', tau) = #Tm_Theta'(sigma o tau) on the slice over the stage
+ stage 1
+   Theta'     tau                                      sigma=a       sigma=b     
+   1          *                                        2             1           
+   (1+1)      *,*                                      4             1           
+   ((1+1)+1)  *,*,*                                    8             1           
+   at the terminal object (Theta, id): [2, 1]
+ stage (1+1)
+   Theta'     tau                                      sigma=a,a     sigma=a,b     sigma=b,a     sigma=b,b   
+   1          inl(*)                                   2             2             1             1           
+   1          inr(*)                                   2             1             2             1           
+   (1+1)      inl(*),inl(*)                            4             4             1             1           
+   (1+1)      inl(*),inr(*)                            4             2             2             1           
+   (1+1)      inr(*),inl(*)                            4             2             2             1           
+   (1+1)      inr(*),inr(*)                            4             1             4             1           
+   ((1+1)+1)  inl(*),inl(*),inl(*)                     8             8             1             1           
+   ((1+1)+1)  inl(*),inl(*),inr(*)                     8             4             2             1           
+   ((1+1)+1)  inl(*),inr(*),inl(*)                     8             4             2             1           
+   ((1+1)+1)  inl(*),inr(*),inr(*)                     8             2             4             1           
+   ((1+1)+1)  inr(*),inl(*),inl(*)                     8             4             2             1           
+   ((1+1)+1)  inr(*),inl(*),inr(*)                     8             2             4             1           
+   ((1+1)+1)  inr(*),inr(*),inl(*)                     8             2             4             1           
+   ((1+1)+1)  inr(*),inr(*),inr(*)                     8             1             8             1           
+   at the terminal object (Theta, id): [4, 2, 2, 1]
+
+VJ's attachment artefact at single-leaf stages: ! : E -> 1 = [x |-> *]
+   stage 1              7 presentations of arrows into 1, 1 function(s); battery 108 tests between them, separating 0, overflow 0 => one substitution into 1, fibre of ! = C(Theta, E): 3
+   stage (1+1)          6 presentations of arrows into 1, 1 function(s); battery 135 tests between them, separating 0, overflow 0 => one substitution into 1, fibre of ! = C(Theta, E): 9
+   stage ((1+1)+1)      6 presentations of arrows into 1, 1 function(s); battery 162 tests between them, separating 0, overflow 0 => one substitution into 1, fibre of ! = C(Theta, E): 27
+   stage ((1+1)x(1+1))  6 presentations of arrows into 1, 1 function(s); battery 210 tests between them, separating 0, overflow 0 => one substitution into 1, fibre of ! = C(Theta, E): 81
+TS2 done in 21.4s

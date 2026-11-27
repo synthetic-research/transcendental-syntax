@@ -1,0 +1,20 @@
+== (E) the empty basis at {l} (sort 2) ==
+  144 candidates; passing both [] and the empty test: 0; passing the empty test, [+l(x)] and [-l(y)]: 0
+== (Z1) variables at every sort (T_0 = Var_0) ==
+  T_{1+0} = ['v0', 'inl(*)', 'inl(v0)', 'inr(v0)']; closed values ['inl(*)']
+  [+l(inr(z))] + []: passed by inl(*): True; by w: False; by inr(z): False
+  id_{1+0} vs its refinement against [-i(inr(z))] + [+o(w2)]: True vs False
+  arrows 0 -> 1: 2 candidates, pairwise separated pairs 1 of 1; verdict vectors {'empty': (False, False, False), 'const *': (True, True, True)}
+  arrows 0 -> 2: 3 candidates, pairwise separated pairs 3 of 3; verdict vectors {'empty': (False, False, False, False), 'const inl(*)': (True, False, True, True), 'const inr(*)': (False, True, True, True)}
+== (Z2) no variable at an uninhabited sort (T_0 empty) ==
+  T_{1+0} = ['inl(*)', 'inl(v0)', 'v0']; Bas^perp: 7 tests; members among 54 candidates: [('point', 'v0'), ('point', 'inl(*)'), ('point', 'inl(v0)'), ('point+pad', 'v0'), ('point+pad', 'inl(*)'), ('point+pad', 'inl(v0)')]
+  is any ray typed at a 0-leaf? [-l(z:0)] typed: False; [-l(*)] typed: False
+  h : 2 -> 2 = [+d(y), -o(y)];  h o empty = [pad(w0), -o(w0)] (1 correct diagrams, 1 frozen rays)
+     pads R00-sorted: h o empty typed: False; tests at {o} separating it from the empty constellation: 6 of 13, e.g. ['[+o(v0)]', '[+o(inl(*))]']
+     pads exempt from sorting: h o empty typed: True; tests at {o} separating it from the empty constellation: 2 of 13, e.g. ['(empty)', '[]']
+  h : 2 -> 1 = [+d(inl(x)), -o(*)] + [+d(inr(x)), -o(*)];  h o empty = [pad(inl(w0)), -o(*)] + [pad(inr(w0)), -o(*)] (2 correct diagrams, 2 frozen rays)
+     pads R00-sorted: h o empty typed: False; tests at {o} separating it from the empty constellation: 4 of 7, e.g. ['[+o(*)]', '[+o(v0)]']
+     pads exempt from sorting: h o empty typed: True; tests at {o} separating it from the empty constellation: 4 of 7, e.g. ['[+o(*)]', '[+o(v0)]']
+  A = 2: out o inl = [+p0(w0), -q0(w0)], ~ps id_A: True; inl o out = [+p0(inl(w0)), -q0(inl(w0))]; differences from id_{A+0} on 491 typed tests at {i, o}: 0
+  A = (1x2): out o inl = [+p0(w0), -q0(w0)], ~ps id_A: True; inl o out = [+p0(inl(w0)), -q0(inl(w0))]; differences from id_{A+0} on 835 typed tests at {i, o}: 0
+time 0.4 s

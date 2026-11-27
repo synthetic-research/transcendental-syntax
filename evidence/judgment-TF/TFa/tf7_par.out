@@ -1,0 +1,10 @@
+== (a) members of A1 par A2 at {i1, i2} ==
+  2 par 2: 121 tests (co-point pairs); members/non-members by kind: {'par-point': [25, 0], 'par-point (correlated)': [5, 0], 'separate points': [0, 40], 'one leaf only': [0, 40], 'two rays at i1': [0, 40], 'par-point + blank': [0, 40], 'mixed signs': [0, 40]}; overflow 0
+  2 par 3: 275 tests (co-point pairs); members/non-members by kind: {'par-point': [40, 0], 'par-point (correlated)': [7, 0], 'separate points': [0, 40], 'one leaf only': [0, 40], 'two rays at i1': [0, 40], 'par-point + blank': [0, 40], 'mixed signs': [0, 40]}; overflow 0
+  1x1 par 2: 143 tests (co-point pairs); members/non-members by kind: {'par-point': [30, 0], 'par-point (correlated)': [10, 0], 'separate points': [0, 40], 'one leaf only': [0, 40], 'two rays at i1': [0, 40], 'par-point + blank': [0, 40], 'mixed signs': [0, 40]}; overflow 0
+  2 par (2x1): 627 tests (co-point pairs); members/non-members by kind: {'par-point': [65, 0], 'par-point (correlated)': [24, 0], 'separate points': [0, 40], 'one leaf only': [0, 40], 'two rays at i1': [0, 40], 'par-point + blank': [0, 40], 'mixed signs': [0, 40]}; overflow 0
+== (b) (J-H6) for par-domain arrows A1 par A2 -> B: member iff exhaustive ==
+  2 par 2 -> 2: 330 sequent tests; 30 arrows (19 exhaustive); member != exhaustive: 0; overflow 0
+  2 par 3 -> 2: 517 sequent tests; 30 arrows (22 exhaustive); member != exhaustive: 0; overflow 0
+  1x1 par 2 -> 3: 1000 sequent tests; 30 arrows (23 exhaustive); member != exhaustive: 0; overflow 0
+time 147.9 s

@@ -1,0 +1,25 @@
+TS6: Lemma U for p in M_c^gen
+(U4) single-rule display maps X -> B
+   X = 1                      exhaustive single guards  2, single rules   6, fibre sizes over (a, b): [(0, 1), (1, 0)]; not proposition x constant: 0
+   X = (1+1)                  exhaustive single guards  1, single rules   3, fibre sizes over (a, b): [(0, 2), (1, 1), (2, 0)]; not proposition x constant: 0
+   X = ((1+1)+1)              exhaustive single guards  1, single rules   2, fibre sizes over (a, b): [(0, 3), (3, 0)]; not proposition x constant: 0
+   X = (1+(1+1))              exhaustive single guards  1, single rules   2, fibre sizes over (a, b): [(0, 3), (3, 0)]; not proposition x constant: 0
+   X = ((1+1)x(1+1))          exhaustive single guards  2, single rules   6, fibre sizes over (a, b): [(0, 4), (2, 2), (4, 0)]; not proposition x constant: 0
+   X = ((1+1)x1)              exhaustive single guards  3, single rules  10, fibre sizes over (a, b): [(0, 2), (1, 1), (2, 0)]; not proposition x constant: 0
+   X = (1x1)                  exhaustive single guards  6, single rules  22, fibre sizes over (a, b): [(0, 1), (1, 0)]; not proposition x constant: 0
+   X = (((1+1)+1)x(1+1))      exhaustive single guards  2, single rules   5, fibre sizes over (a, b): [(0, 6), (3, 3), (6, 0)]; not proposition x constant: 0
+   X = ((1+1)x((1+1)x(1+1)))  exhaustive single guards  3, single rules  10, fibre sizes over (a, b): [(0, 8), (4, 4), (8, 0)]; not proposition x constant: 0
+   X = (((1+1)x(1+1))+1)      exhaustive single guards  1, single rules   2, fibre sizes over (a, b): [(0, 5), (5, 0)]; not proposition x constant: 0
+   X = ((1x1)x(1+1))          exhaustive single guards  7, single rules  30, fibre sizes over (a, b): [(0, 2), (1, 1), (2, 0)]; not proposition x constant: 0
+   total single rules 98; families not of the form proposition x constant: 0
+   single rules E -> B: ['((1+1)+1) -> (1+1) : [g226:((1+1)+1) |-> inl(*)]', '((1+1)+1) -> (1+1) : [g226:((1+1)+1) |-> inr(*)]']; p's function ('inl(*)', 'inl(*)', 'inr(*)') is among them: False
+(U3) syntactic equality versus ~=_c: presentations per class
+   (1+1) -> B: 304 arrows, 4 classes, ~ps-distinct presentations per class: min 8, max 10
+   ((1+1)+1) -> B: 308 arrows, 8 classes, ~ps-distinct presentations per class: min 15, max 20
+   ((1+1)x(1+1)) -> B: 316 arrows, 16 classes, ~ps-distinct presentations per class: min 11, max 37
+(U2) composition: branchwise substitution (TS0 (b)); one rule per input gives plain substitution:
+   pi1 o swap = ((1+1)x(1+1)) -> (1+1) : [pair(w0:(1+1),w1:(1+1)) |-> w1:(1+1)] (one rule, the substitution pair(x,y) |-> y)
+the invariant: fibre sizes over closed points, and the iff in M_c^gen with generated K
+   p: fibres over (a, b) = (2, 1): not a proposition times a constant
+   unary maps X -> B (all functions, X in {1, B, E, 1+(1+1), BxB, Bx1}): 22 with equal inhabited fibres, all isomorphic over B to a proposition times the generated K: 22; 20 with unequal fibres (not of that form)
+TS6 done in 0.9s
