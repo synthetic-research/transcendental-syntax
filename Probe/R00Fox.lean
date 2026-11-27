@@ -369,6 +369,166 @@ theorem act_inj {Γ Γ' : List α} {σ : ListIso Γ Γ'} (τ : ListIso Γ' Γ)
 
 end StarPoly
 
+/-! ## The medial law of a commutative ⅋-comonoid -/
+
+section Medial
+
+variable {α : Type} {S : StarPoly α} {γ : α} {dγ : S.Hom [S.dual γ, γ, γ]} {eγ : S.Hom [S.dual γ]}
+
+set_option hygiene false in
+local notation "𝐆" => S.dual γ
+set_option hygiene false in
+local notation "𝚫₃" => cut⟦γ; [S.dual γ]; [γ]; [γ, γ]⟧ dγ dγ
+set_option hygiene false in
+local notation "𝚫₄" => cut⟦γ; [S.dual γ]; [γ, γ]; [γ, γ]⟧ dγ (cut⟦γ; [S.dual γ]; [γ]; [γ, γ]⟧ dγ dγ)
+
+/-- **The medial law**: the four-fold comultiplication `(δ ⅋ δ) ∘ δ` is fixed by the exchange of
+its middle two outputs, `((a, b), (c, d)) = ((a, c), (b, d))`. By coassociativity it is
+`(a, ((b, c), d))`, and cocommutativity exchanges `b` and `c`. -/
+theorem medial (lγ : IsComonoid S γ dγ eγ) :
+    S.act (ListIso.swap [𝐆, γ] [γ] [γ] [γ]) 𝚫₄ = 𝚫₄ := by
+  have m₁ : 𝚫₃ = S.act (ListIso.swap [𝐆] [γ, γ] [γ] []) (cut⟦γ; [𝐆, γ]; []; [γ, γ]⟧ dγ dγ) :=
+    S.eq_act_of_eq_act _ rfl lγ.coassoc.symm
+  have m₂ : cut⟦γ; [𝐆]; [γ, γ]; [γ, γ]⟧ dγ
+      (S.act (ListIso.swap [𝐆] [γ, γ] [γ] []) (cut⟦γ; [𝐆, γ]; []; [γ, γ]⟧ dγ dγ)) =
+      cut⟦γ; [𝐆, γ, γ]; []; [γ, γ]⟧ dγ (cut⟦γ; [𝐆, γ]; []; [γ, γ]⟧ dγ dγ) :=
+    (S.comp_act γ [𝐆, γ, γ] [] [𝐆] [γ, γ] [γ, γ] (ListIso.swap [𝐆] [γ, γ] [γ] []) rfl
+      (ListIso.refl _) rfl _ _).trans (S.laws.act_refl _)
+  have m₃ : cut⟦γ; [𝐆, γ, γ]; []; [γ, γ]⟧ dγ (cut⟦γ; [𝐆, γ]; []; [γ, γ]⟧ dγ dγ) =
+      cut⟦γ; [𝐆, γ]; []; [γ, γ, γ]⟧ (cut⟦γ; [𝐆, γ]; []; [γ, γ]⟧ dγ dγ) dγ := by
+    law' S.laws.assoc_after γ γ (Δ₁ := [𝐆, γ]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := [γ]) (Ψ₃ := [])
+      (Ω₁ := []) (Ω₂ := [γ, γ]) dγ dγ dγ
+  have m₄ : cut⟦γ; [𝐆, γ]; []; [γ, γ, γ]⟧ (cut⟦γ; [𝐆, γ]; []; [γ, γ]⟧ dγ dγ) dγ =
+      S.act (ListIso.swap [𝐆, γ] [γ] [γ, γ] []) (cut⟦γ; [𝐆, γ]; []; [γ, γ, γ]⟧ 𝚫₃ dγ) := by
+    rw [← lγ.coassoc]
+    exact S.act_comp γ [𝐆, γ] [] [γ, γ, γ] [γ, γ, γ] (ListIso.swap [𝐆] [γ] [γ, γ] []) rfl rfl _
+      rfl _ _
+  have m₅ : 𝚫₃ = S.act (ListIso.swap [𝐆, γ] [γ] [γ] []) 𝚫₃ := by
+    have k := S.act_comp γ [𝐆] [γ] [γ, γ] [γ, γ] (ListIso.swap [𝐆] [γ] [γ] []) rfl rfl
+      (ListIso.swap [𝐆, γ] [γ] [γ] []) rfl dγ dγ
+    rw [lγ.cocomm] at k
+    exact k
+  have m₆ : cut⟦γ; [𝐆, γ]; []; [γ, γ, γ]⟧ 𝚫₃ dγ =
+      S.act (ListIso.swap [𝐆, γ, γ] [γ] [γ] []) (cut⟦γ; [𝐆, γ]; []; [γ, γ, γ]⟧ 𝚫₃ dγ) := by
+    conv => lhs; rw [m₅]
+    exact S.act_comp γ [𝐆, γ] [] [γ, γ, γ] [γ, γ, γ] (ListIso.swap [𝐆, γ] [γ] [γ] []) rfl rfl _
+      rfl _ _
+  rw [m₁, m₂, m₃, m₄]
+  conv => rhs; rw [m₆]
+  rw [S.act_act, S.act_act]
+  exact S.act_congr _ _ rfl _
+
+variable {A B C E : α}
+
+/-- **`δ`, then `δ` on both outputs, then `a, b, c, d` on the four**: the pairing raw of `(a, b)`
+and of `(c, d)` composed into the two outputs of `δ`. -/
+def four (dγ : S.Hom [S.dual γ, γ, γ]) (a : S.Hom [S.dual γ, A]) (b : S.Hom [S.dual γ, B])
+    (c : S.Hom [S.dual γ, C]) (d : S.Hom [S.dual γ, E]) : S.Hom [S.dual γ, A, B, C, E] :=
+  cut⟦γ; [S.dual γ]; [A, B]; [C, E]⟧
+    (cut⟦γ; [S.dual γ]; [C]; [E]⟧ d (cut⟦γ; [S.dual γ]; [γ]; [C]⟧ c dγ))
+    (cut⟦γ; [S.dual γ]; [γ]; [A, B]⟧
+      (cut⟦γ; [S.dual γ]; [A]; [B]⟧ b (cut⟦γ; [S.dual γ]; [γ]; [A]⟧ a dγ)) dγ)
+
+/-- **The same, as the four arrows applied to the four outputs of `(δ ⅋ δ) ∘ δ`.** -/
+theorem four_eq (a : S.Hom [S.dual γ, A]) (b : S.Hom [S.dual γ, B]) (c : S.Hom [S.dual γ, C])
+    (d : S.Hom [S.dual γ, E]) :
+    four dγ a b c d =
+      cut⟦γ; [𝐆]; [A, B, C]; [E]⟧ d (cut⟦γ; [𝐆]; [γ, A, B]; [C]⟧ c
+        (cut⟦γ; [𝐆]; [γ, γ, A]; [B]⟧ b (cut⟦γ; [𝐆]; [γ, γ, γ]; [A]⟧ a 𝚫₄))) := by
+  unfold four
+  have i₁ : cut⟦γ; [𝐆]; [A, B]; [C, E]⟧
+      (cut⟦γ; [𝐆]; [C]; [E]⟧ d (cut⟦γ; [𝐆]; [γ]; [C]⟧ c dγ))
+      (cut⟦γ; [𝐆]; [γ]; [A, B]⟧ (cut⟦γ; [𝐆]; [A]; [B]⟧ b (cut⟦γ; [𝐆]; [γ]; [A]⟧ a dγ)) dγ) =
+      cut⟦γ; [𝐆, A, B]; [C]; [E]⟧ d (cut⟦γ; [𝐆]; [A, B]; [γ, C]⟧ (cut⟦γ; [𝐆]; [γ]; [C]⟧ c dγ)
+        (cut⟦γ; [𝐆]; [γ]; [A, B]⟧ (cut⟦γ; [𝐆]; [A]; [B]⟧ b (cut⟦γ; [𝐆]; [γ]; [A]⟧ a dγ))
+          dγ)) := by
+    law S.laws.assoc_after γ γ (Δ₁ := [𝐆]) (Δ₂ := [A, B]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [C])
+      (Ω₁ := []) (Ω₂ := [E])
+      (cut⟦γ; [𝐆]; [γ]; [A, B]⟧ (cut⟦γ; [𝐆]; [A]; [B]⟧ b (cut⟦γ; [𝐆]; [γ]; [A]⟧ a dγ)) dγ)
+      (cut⟦γ; [𝐆]; [γ]; [C]⟧ c dγ) d
+  have i₂ : ∀ Y : S.Hom [𝐆, γ, A, B],
+      cut⟦γ; [𝐆]; [A, B]; [γ, C]⟧ (cut⟦γ; [𝐆]; [γ]; [C]⟧ c dγ) Y =
+      cut⟦γ; [𝐆, A, B]; [γ]; [C]⟧ c (cut⟦γ; [𝐆]; [A, B]; [γ, γ]⟧ dγ Y) := by
+    intro Y
+    law S.laws.assoc_after γ γ (Δ₁ := [𝐆]) (Δ₂ := [A, B]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [γ])
+      (Ω₁ := []) (Ω₂ := [C]) Y dγ c
+  have i₃ : cut⟦γ; [𝐆]; [γ]; [A, B]⟧ (cut⟦γ; [𝐆]; [A]; [B]⟧ b (cut⟦γ; [𝐆]; [γ]; [A]⟧ a dγ)) dγ =
+      cut⟦γ; [𝐆, γ]; [A]; [B]⟧ b
+        (cut⟦γ; [𝐆]; [γ]; [γ, A]⟧ (cut⟦γ; [𝐆]; [γ]; [A]⟧ a dγ) dγ) := by
+    law S.laws.assoc_after γ γ (Δ₁ := [𝐆]) (Δ₂ := [γ]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [A])
+      (Ω₁ := []) (Ω₂ := [B]) dγ (cut⟦γ; [𝐆]; [γ]; [A]⟧ a dγ) b
+  have i₄ : cut⟦γ; [𝐆]; [γ]; [γ, A]⟧ (cut⟦γ; [𝐆]; [γ]; [A]⟧ a dγ) dγ =
+      cut⟦γ; [𝐆, γ]; [γ]; [A]⟧ a 𝚫₃ := by
+    law S.laws.assoc_after γ γ (Δ₁ := [𝐆]) (Δ₂ := [γ]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [γ])
+      (Ω₁ := []) (Ω₂ := [A]) dγ dγ a
+  have i₅ : cut⟦γ; [𝐆]; [A, B]; [γ, γ]⟧ dγ
+      (cut⟦γ; [𝐆, γ]; [A]; [B]⟧ b (cut⟦γ; [𝐆, γ]; [γ]; [A]⟧ a 𝚫₃)) =
+      S.act (ListIso.parallelInBA [𝐆] [] [A] [] [B] [] [γ, γ])
+        (cut⟦γ; [𝐆]; [A, γ, γ]; [B]⟧ b
+          (cut⟦γ; [𝐆]; [γ, A]; [γ, γ]⟧ dγ (cut⟦γ; [𝐆, γ]; [γ]; [A]⟧ a 𝚫₃))) := by
+    law S.laws.parallel_in_ba γ γ (Δ₁ := [𝐆]) (Δ₂ := []) (Δ₃ := [A]) (Ψ₁ := []) (Ψ₂ := [B])
+      (Ω₁ := []) (Ω₂ := [γ, γ]) (cut⟦γ; [𝐆, γ]; [γ]; [A]⟧ a 𝚫₃) b dγ
+  have i₆ : cut⟦γ; [𝐆]; [γ, A]; [γ, γ]⟧ dγ (cut⟦γ; [𝐆, γ]; [γ]; [A]⟧ a 𝚫₃) =
+      S.act (ListIso.parallelInBA [𝐆] [] [γ] [] [A] [] [γ, γ])
+        (cut⟦γ; [𝐆]; [γ, γ, γ]; [A]⟧ a 𝚫₄) := by
+    law S.laws.parallel_in_ba γ γ (Δ₁ := [𝐆]) (Δ₂ := []) (Δ₃ := [γ]) (Ψ₁ := []) (Ψ₂ := [A])
+      (Ω₁ := []) (Ω₂ := [γ, γ]) 𝚫₃ a dγ
+  have i₇ : cut⟦γ; [𝐆]; [A, γ, γ]; [B]⟧ b
+      (S.act (ListIso.parallelInBA [𝐆] [] [γ] [] [A] [] [γ, γ])
+        (cut⟦γ; [𝐆]; [γ, γ, γ]; [A]⟧ a 𝚫₄)) =
+      S.act (ListIso.swap [𝐆] [γ, γ] [A] [B])
+        (cut⟦γ; [𝐆]; [γ, γ, A]; [B]⟧ b (cut⟦γ; [𝐆]; [γ, γ, γ]; [A]⟧ a 𝚫₄)) :=
+    S.comp_act γ [𝐆] [γ, γ, A] [𝐆] [A, γ, γ] [B]
+      (ListIso.parallelInBA [𝐆] [] [γ] [] [A] [] [γ, γ]) rfl _ rfl _ _
+  have i₈ : ∀ Z₂ : S.Hom [𝐆, γ, γ, A, B],
+      cut⟦γ; [𝐆, A, B]; [γ]; [C]⟧ c
+        (S.act (ListIso.parallelInBA [𝐆] [] [A] [] [B] [] [γ, γ])
+          (S.act (ListIso.swap [𝐆] [γ, γ] [A] [B]) Z₂)) =
+      S.act (ListIso.swap [𝐆] [γ] [A, B] [C]) (cut⟦γ; [𝐆]; [γ, A, B]; [C]⟧ c Z₂) := by
+    intro Z₂
+    rw [S.act_act]
+    exact S.comp_act γ [𝐆] [γ, A, B] [𝐆, A, B] [γ] [C]
+      ((ListIso.swap [𝐆] [γ, γ] [A] [B]).trans (ListIso.parallelInBA [𝐆] [] [A] [] [B] [] [γ, γ]))
+      rfl _ rfl _ _
+  have i₉ : ∀ Z₃ : S.Hom [𝐆, γ, A, B, C],
+      cut⟦γ; [𝐆, A, B]; [C]; [E]⟧ d (S.act (ListIso.swap [𝐆] [γ] [A, B] [C]) Z₃) =
+      cut⟦γ; [𝐆]; [A, B, C]; [E]⟧ d Z₃ := fun Z₃ =>
+    (S.comp_act γ [𝐆] [A, B, C] [𝐆, A, B] [C] [E] (ListIso.swap [𝐆] [γ] [A, B] [C]) rfl
+      (ListIso.refl _) rfl _ _).trans (S.laws.act_refl _)
+  rw [i₁, i₂, i₃, i₄, i₅, i₆, i₇, i₈, i₉]
+
+/-- **The medial law, applied**: exchanging the middle two arrows exchanges the middle two
+outputs. -/
+theorem four_swap (lγ : IsComonoid S γ dγ eγ) (a : S.Hom [S.dual γ, A])
+    (b : S.Hom [S.dual γ, B]) (c : S.Hom [S.dual γ, C]) (d : S.Hom [S.dual γ, E]) :
+    four dγ a c b d = S.act (ListIso.swap [S.dual γ, A] [B] [C] [E]) (four dγ a b c d) := by
+  rw [four_eq, four_eq]
+  conv => lhs; rw [← medial lγ]
+  have w₁ : cut⟦γ; [𝐆]; [γ, γ, γ]; [A]⟧ a (S.act (ListIso.swap [𝐆, γ] [γ] [γ] [γ]) 𝚫₄) =
+      S.act (ListIso.swap [𝐆] [γ] [γ] [γ, A]) (cut⟦γ; [𝐆]; [γ, γ, γ]; [A]⟧ a 𝚫₄) :=
+    S.comp_act γ [𝐆] [γ, γ, γ] [𝐆] [γ, γ, γ] [A] (ListIso.swap [𝐆, γ] [γ] [γ] [γ]) rfl _ rfl _ _
+  have w₂ : ∀ Z₁ : S.Hom [𝐆, γ, γ, γ, A],
+      cut⟦γ; [𝐆]; [γ, γ, A]; [C]⟧ c (S.act (ListIso.swap [𝐆] [γ] [γ] [γ, A]) Z₁) =
+      cut⟦γ; [𝐆, γ]; [γ, A]; [C]⟧ c Z₁ := fun Z₁ =>
+    (S.comp_act γ [𝐆, γ] [γ, A] [𝐆] [γ, γ, A] [C] (ListIso.swap [𝐆] [γ] [γ] [γ, A]) rfl
+      (ListIso.refl _) rfl _ _).trans (S.laws.act_refl _)
+  have w₃ : ∀ Z₁ : S.Hom [𝐆, γ, γ, γ, A],
+      cut⟦γ; [𝐆]; [γ, A, C]; [B]⟧ b (cut⟦γ; [𝐆, γ]; [γ, A]; [C]⟧ c Z₁) =
+      S.act (ListIso.swap [𝐆, γ, A] [B] [C] [])
+        (cut⟦γ; [𝐆]; [γ, A, B]; [C]⟧ c (cut⟦γ; [𝐆]; [γ, γ, A]; [B]⟧ b Z₁)) := by
+    intro Z₁
+    have k := S.laws.parallel_in_ab γ γ (Δ₁ := [𝐆]) (Δ₂ := []) (Δ₃ := [γ, A]) (Ψ₁ := [])
+      (Ψ₂ := [B]) (Ω₁ := []) (Ω₂ := [C]) Z₁ b c
+    simp only [StarPoly.act_ofEq] at k
+    exact S.eq_act_of_eq_act _ rfl k
+  have w₄ : ∀ Z₃ : S.Hom [𝐆, γ, A, B, C],
+      cut⟦γ; [𝐆]; [A, C, B]; [E]⟧ d (S.act (ListIso.swap [𝐆, γ, A] [B] [C] []) Z₃) =
+      S.act (ListIso.swap [𝐆, A] [B] [C] [E]) (cut⟦γ; [𝐆]; [A, B, C]; [E]⟧ d Z₃) := fun Z₃ =>
+    S.comp_act γ [𝐆] [A, B, C] [𝐆] [A, C, B] [E] (ListIso.swap [𝐆, γ, A] [B] [C] []) rfl _ rfl _ _
+  rw [w₁, w₂, w₃, w₄]
+
+end Medial
+
 /-! ## The cotensor -/
 
 /-- **A cotensor** `A ⅋ B` of every two objects (Shulman's Definition 2.9 for the cotensor, read on
@@ -1676,8 +1836,6 @@ theorem parDelta_coassoc (X Y : CObj S) :
   simp only [S.act_act]
   exact S.act_congr _ _ rfl _
 
-/-! ### `A ⅋ B` in `C`, Fox's theorem in two halves, and Theorem T -/
-
 /-- **P0** (agent K, §3.4): `A ⅋ B`, with `δ_P` and `ε_P`, is a commutative `⅋`-comonoid. -/
 noncomputable def parObj (X Y : CObj S) : CObj S where
   carrier := T.par X.carrier Y.carrier
@@ -1685,6 +1843,106 @@ noncomputable def parObj (X Y : CObj S) : CObj S where
   ε := T.parEps X Y
   laws := ⟨T.parDelta_counit_left X Y, T.parDelta_counit_right X Y, T.parDelta_coassoc X Y,
     T.parDelta_cocomm X Y⟩
+
+/-! ### P2, δ: the pairing preserves δ -/
+
+set_option hygiene false in
+local notation "𝐆d" => S.dual γ
+set_option hygiene false in
+local notation "𝐇" => T.pair ⟨γ, dγ, eγ, lγ⟩ f g
+
+/-- **The pairing preserves δ** (agent K, §3.4, P2): both sides of (M1), unpacked, are `f, f, g, g`
+on the four outputs of `(δ_Γ ⅋ δ_Γ) ∘ δ_Γ`, once in the order `f, f, g, g` and once in the order
+`f, g, f, g`; the medial law of `Γ` (from its coassociativity and cocommutativity) identifies
+them. (M1) for `f` and `g` is used. -/
+theorem pair_presDelta (Γ : CObj S) (f : S.Hom [S.dual Γ.carrier, X.carrier])
+    (g : S.Hom [S.dual Γ.carrier, Y.carrier]) (hf : PresDelta Γ X f) (hg : PresDelta Γ Y g) :
+    PresDelta Γ (T.parObj X Y) (T.pair Γ f g) := by
+  have hU := T.unpack_parDelta X Y
+  have hP := T.unpack_pair Γ f g
+  rcases X with ⟨x, dx, ex, lx⟩
+  rcases Y with ⟨y, dy, ey, ly⟩
+  rcases Γ with ⟨γ, dγ, eγ, lγ⟩
+  unfold parDeltaRaw at hU
+  unfold pairRaw at hP
+  unfold PresDelta at hf hg ⊢
+  simp only [parObj] at hU hP hf hg ⊢
+  refine T.mid₁_inj (T.mid₂_inj ?_)
+  -- the left side
+  have a₁ : cut⟦𝐏; [𝐆d]; [𝐏]; [x, y]⟧ 𝐜 (cut⟦𝐏; [𝐆d]; []; [𝐏, 𝐏]⟧ 𝛅 𝐇) =
+      cut⟦𝐏; [𝐆d]; []; [𝐏, x, y]⟧ 𝐖 𝐇 := by
+    law' S.laws.assoc_after 𝐏 𝐏 (Δ₁ := [𝐆d]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [𝐏])
+      (Ω₁ := []) (Ω₂ := [x, y]) 𝐇 𝛅 𝐜
+  have a₂ : cut⟦𝐏; [𝐆d]; [x, y]; [x, y]⟧ 𝐜 (cut⟦𝐏; [𝐆d]; []; [𝐏, x, y]⟧ 𝐖 𝐇) =
+      cut⟦𝐏; [𝐆d]; []; [x, y, x, y]⟧ (cut⟦𝐏; [𝐏d]; [x, y]; [x, y]⟧ 𝐜 𝐖) 𝐇 := by
+    law' S.laws.assoc_after 𝐏 𝐏 (Δ₁ := [𝐆d]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [x, y])
+      (Ω₁ := []) (Ω₂ := [x, y]) 𝐇 𝐖 𝐜
+  have a₃ : cut⟦𝐏; [𝐆d]; []; [x, y, x, y]⟧ (S.act (ListIso.swap [𝐏d, x] [x] [y] [y]) 𝐃) 𝐇 =
+      S.act (ListIso.swap [𝐆d, x] [x] [y] [y]) (cut⟦𝐏; [𝐆d]; []; [x, x, y, y]⟧ 𝐃 𝐇) :=
+    S.act_comp 𝐏 [𝐆d] [] [x, x, y, y] [x, y, x, y] (ListIso.swap [𝐏d, x] [x] [y] [y]) rfl rfl _
+      rfl _ _
+  have a₄ : cut⟦𝐏; [𝐆d]; []; [x, x, y, y]⟧ 𝐃 𝐇 =
+      cut⟦y; [𝐆d]; [x, x]; [y, y]⟧ dy (cut⟦𝐏; [𝐆d]; []; [y, x, x]⟧ 𝐃₀ 𝐇) := by
+    law S.laws.assoc_after 𝐏 y (Δ₁ := [𝐆d]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [x, x])
+      (Ω₁ := []) (Ω₂ := [y, y]) 𝐇 𝐃₀ dy
+  have a₅ : cut⟦𝐏; [𝐆d]; []; [y, x, x]⟧ 𝐃₀ 𝐇 =
+      cut⟦x; [𝐆d]; [y]; [x, x]⟧ dx (cut⟦𝐏; [𝐆d]; []; [x, y]⟧ 𝐜 𝐇) := by
+    law S.laws.assoc_after 𝐏 x (Δ₁ := [𝐆d]) (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [y])
+      (Ω₁ := []) (Ω₂ := [x, x]) 𝐇 𝐜 dx
+  have a₆ : cut⟦x; [𝐆d]; [y]; [x, x]⟧ dx
+      (cut⟦γ; [𝐆d]; [x]; [y]⟧ g (cut⟦γ; [𝐆d]; [γ]; [x]⟧ f dγ)) =
+      S.act (ListIso.parallelInAB [𝐆d] [] [] [] [y] [] [x, x])
+        (cut⟦γ; [𝐆d]; [x, x]; [y]⟧ g (cut⟦x; [𝐆d, γ]; []; [x, x]⟧ dx
+          (cut⟦γ; [𝐆d]; [γ]; [x]⟧ f dγ))) := by
+    law S.laws.parallel_in_ab γ x (Δ₁ := [𝐆d]) (Δ₂ := []) (Δ₃ := []) (Ψ₁ := []) (Ψ₂ := [y])
+      (Ω₁ := []) (Ω₂ := [x, x]) (cut⟦γ; [𝐆d]; [γ]; [x]⟧ f dγ) g dx
+  have a₇ : cut⟦x; [𝐆d, γ]; []; [x, x]⟧ dx (cut⟦γ; [𝐆d]; [γ]; [x]⟧ f dγ) =
+      cut⟦γ; [𝐆d]; [γ]; [x, x]⟧ (cut⟦x; [𝐆d]; []; [x, x]⟧ dx f) dγ := by
+    law' S.laws.assoc_after γ x (Δ₁ := [𝐆d]) (Δ₂ := [γ]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [])
+      (Ω₁ := []) (Ω₂ := [x, x]) dγ f dx
+  have a₈ : ∀ Z : S.Hom [𝐆d, x, x, y],
+      cut⟦y; [𝐆d]; [x, x]; [y, y]⟧ dy
+        (S.act (ListIso.parallelInAB [𝐆d] [] [] [] [y] [] [x, x]) Z) =
+      cut⟦y; [𝐆d, x, x]; []; [y, y]⟧ dy Z := fun Z =>
+    (S.comp_act y [𝐆d, x, x] [] [𝐆d] [x, x] [y, y]
+      (ListIso.parallelInAB [𝐆d] [] [] [] [y] [] [x, x]) rfl (ListIso.refl _) rfl _ _).trans
+      (S.laws.act_refl _)
+  have a₉ : ∀ Z' : S.Hom [𝐆d, γ, x, x],
+      cut⟦y; [𝐆d, x, x]; []; [y, y]⟧ dy (cut⟦γ; [𝐆d]; [x, x]; [y]⟧ g Z') =
+      cut⟦γ; [𝐆d]; [x, x]; [y, y]⟧ (cut⟦y; [𝐆d]; []; [y, y]⟧ dy g) Z' := by
+    intro Z'
+    law' S.laws.assoc_after γ y (Δ₁ := [𝐆d]) (Δ₂ := [x, x]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [])
+      (Ω₁ := []) (Ω₂ := [y, y]) Z' g dy
+  -- the right side
+  have b₁ : cut⟦𝐏; [𝐆d]; [𝐏]; [x, y]⟧ 𝐜 (cut⟦γ; [𝐆d]; [𝐏]; [𝐏]⟧ 𝐇 (cut⟦γ; [𝐆d]; [γ]; [𝐏]⟧ 𝐇 dγ)) =
+      S.act (ListIso.parallelInAB [𝐆d] [] [] [] [𝐏] [] [x, y])
+        (cut⟦γ; [𝐆d]; [x, y]; [𝐏]⟧ 𝐇 (cut⟦𝐏; [𝐆d, γ]; []; [x, y]⟧ 𝐜
+          (cut⟦γ; [𝐆d]; [γ]; [𝐏]⟧ 𝐇 dγ))) := by
+    law S.laws.parallel_in_ab γ 𝐏 (Δ₁ := [𝐆d]) (Δ₂ := []) (Δ₃ := []) (Ψ₁ := []) (Ψ₂ := [𝐏])
+      (Ω₁ := []) (Ω₂ := [x, y]) (cut⟦γ; [𝐆d]; [γ]; [𝐏]⟧ 𝐇 dγ) 𝐇 𝐜
+  have b₂ : cut⟦𝐏; [𝐆d, γ]; []; [x, y]⟧ 𝐜 (cut⟦γ; [𝐆d]; [γ]; [𝐏]⟧ 𝐇 dγ) =
+      cut⟦γ; [𝐆d]; [γ]; [x, y]⟧ (cut⟦𝐏; [𝐆d]; []; [x, y]⟧ 𝐜 𝐇) dγ := by
+    law' S.laws.assoc_after γ 𝐏 (Δ₁ := [𝐆d]) (Δ₂ := [γ]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [])
+      (Ω₁ := []) (Ω₂ := [x, y]) dγ 𝐇 𝐜
+  have b₃ : ∀ R₁ : S.Hom [𝐆d, x, y, 𝐏],
+      cut⟦𝐏; [𝐆d]; [x, y]; [x, y]⟧ 𝐜 (S.act (ListIso.parallelInAB [𝐆d] [] [] [] [𝐏] [] [x, y]) R₁) =
+      cut⟦𝐏; [𝐆d, x, y]; []; [x, y]⟧ 𝐜 R₁ := fun R₁ =>
+    (S.comp_act 𝐏 [𝐆d, x, y] [] [𝐆d] [x, y] [x, y]
+      (ListIso.parallelInAB [𝐆d] [] [] [] [𝐏] [] [x, y]) rfl (ListIso.refl _) rfl _ _).trans
+      (S.laws.act_refl _)
+  have b₄ : ∀ Q' : S.Hom [𝐆d, γ, x, y],
+      cut⟦𝐏; [𝐆d, x, y]; []; [x, y]⟧ 𝐜 (cut⟦γ; [𝐆d]; [x, y]; [𝐏]⟧ 𝐇 Q') =
+      cut⟦γ; [𝐆d]; [x, y]; [x, y]⟧ (cut⟦𝐏; [𝐆d]; []; [x, y]⟧ 𝐜 𝐇) Q' := by
+    intro Q'
+    law' S.laws.assoc_after γ 𝐏 (Δ₁ := [𝐆d]) (Δ₂ := [x, y]) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [])
+      (Ω₁ := []) (Ω₂ := [x, y]) Q' 𝐇 𝐜
+  have hfour := four_swap lγ f f g g
+  unfold four at hfour
+  rw [a₁, a₂, hU, a₃, a₄, a₅, hP, a₆, a₇, hf, a₈, a₉, hg]
+  rw [b₁, b₂, hP, b₃, b₄, hP]
+  exact hfour.symm
+
+/-! ### `A ⅋ B` in `C`, Fox's theorem in two halves, and Theorem T -/
 
 /-- **P1**: the first projection is a comonoid morphism. -/
 theorem proj₁_isCMor (X Y : CObj S) : IsCMor (T.parObj X Y) X (T.proj₁ X Y) :=
@@ -1727,6 +1985,175 @@ theorem no_terminal (O : CObj S → Prop) (hO : ∀ X Y, O X → O Y → O (T.pa
   rintro ⟨T₀, hT₀, h⟩
   obtain ⟨f, -, hf⟩ := h (T.parObj T₀ T₀) (hO T₀ T₀ hT₀ hT₀)
   exact hne T₀ hT₀ ((hf _ (T.proj₁_isCMor T₀ T₀)).trans (hf _ (T.proj₂_isCMor T₀ T₀)).symm)
+
+/-- **P2**: the pairing of two comonoid morphisms is one. -/
+theorem pair_isCMor (Γ : CObj S) (f : S.Hom [S.dual Γ.carrier, X.carrier])
+    (g : S.Hom [S.dual Γ.carrier, Y.carrier]) (hf : IsCMor Γ X f) (hg : IsCMor Γ Y g) :
+    IsCMor Γ (T.parObj X Y) (T.pair Γ f g) :=
+  ⟨T.pair_presDelta Γ f g hf.1 hg.1, T.pair_presEps Γ f g hf.2 hg.2⟩
+
+/-- **Theorem F, Fox's theorem in `C`** (agent K, §3.4): `A ⅋ B`, with the projections
+`π₁ = ε_B ∘_B ∂` and `π₂ = ε_A ∘_A ∂`, is a product of `A` and `B` in the category of commutative
+`⅋`-comonoids and comonoid morphisms. The pairing is `⟨f, g⟩` (`pair_eq_parArrow`: it is
+`(f ⅋ g) ∘ δ_Γ`), and it is the only comonoid morphism with these projections. -/
+theorem fox (X Y : CObj S) :
+    IsCMor (T.parObj X Y) X (T.proj₁ X Y) ∧ IsCMor (T.parObj X Y) Y (T.proj₂ X Y) ∧
+      ∀ (Γ : CObj S) (f : S.Hom [S.dual Γ.carrier, X.carrier])
+        (g : S.Hom [S.dual Γ.carrier, Y.carrier]), IsCMor Γ X f → IsCMor Γ Y g →
+          IsCMor Γ (T.parObj X Y) (T.pair Γ f g) ∧ S.ucomp (T.proj₁ X Y) (T.pair Γ f g) = f ∧
+            S.ucomp (T.proj₂ X Y) (T.pair Γ f g) = g ∧
+            ∀ h, IsCMor Γ (T.parObj X Y) h → S.ucomp (T.proj₁ X Y) h = f →
+              S.ucomp (T.proj₂ X Y) h = g → h = T.pair Γ f g := by
+  refine ⟨T.proj₁_isCMor X Y, T.proj₂_isCMor X Y, fun Γ f g hf hg => ⟨T.pair_isCMor Γ f g hf hg,
+    T.proj₁_pair Γ f g hg.2, T.proj₂_pair Γ f g hf.2, fun h hh e₁ e₂ => ?_⟩⟩
+  rw [← T.pair_proj Γ h hh.1, e₁, e₂]
+
+/-! ### `⅋` on arrows (agent K, §3.2) -/
+
+/-- **`f ⅋ g`**: the arrow `A ⅋ B → C ⅋ D` with `∂_{C,D} ∘ (f ⅋ g) = g ∘_B (f ∘_A ∂_{A,B})`. -/
+noncomputable def parArrow {A B C D : α} (f : S.Hom [S.dual A, C]) (g : S.Hom [S.dual B, D]) :
+    S.Hom [S.dual (T.par A B), T.par C D] :=
+  T.pack [S.dual (T.par A B)]
+    (cut⟦B; [S.dual (T.par A B)]; [C]; [D]⟧ g (cut⟦A; [S.dual (T.par A B)]; [B]; [C]⟧ f (T.cot A B)))
+
+theorem unpack_parArrow {A B C D : α} (f : S.Hom [S.dual A, C]) (g : S.Hom [S.dual B, D]) :
+    cut⟦T.par C D; [S.dual (T.par A B)]; []; [C, D]⟧ (T.cot C D) (T.parArrow f g) =
+      cut⟦B; [S.dual (T.par A B)]; [C]; [D]⟧ g
+        (cut⟦A; [S.dual (T.par A B)]; [B]; [C]⟧ f (T.cot A B)) :=
+  T.unpack_pack _ _
+
+/-- **`⅋` preserves identities**: `1 ⅋ 1 = 1`. -/
+theorem parArrow_idt (A B : α) : T.parArrow (S.idt A) (S.idt B) = S.idt (T.par A B) := by
+  refine T.inj A B [S.dual (T.par A B)] _ _ ?_
+  rw [unpack_parArrow, S.comp_idt, S.idt_comp₁₃, S.idt_comp₁₃, S.act_act]
+  exact S.act_eq_self _ rfl _
+
+/-- **`⅋` is functorial**: `(f' ⅋ g') ∘ (f ⅋ g) = (f' ∘ f) ⅋ (g' ∘ g)`, by (2.4) and (2.6). -/
+theorem parArrow_ucomp {A B C D C' D' : α} (f : S.Hom [S.dual A, C]) (g : S.Hom [S.dual B, D])
+    (f' : S.Hom [S.dual C, C']) (g' : S.Hom [S.dual D, D']) :
+    S.ucomp (T.parArrow f' g') (T.parArrow f g) = T.parArrow (S.ucomp f' f) (S.ucomp g' g) := by
+  refine T.inj C' D' [S.dual (T.par A B)] _ _ ?_
+  rw [unpack_parArrow]
+  unfold StarPoly.ucomp
+  have e₁ : cut⟦T.par C' D'; [S.dual (T.par A B)]; []; [C', D']⟧ (T.cot C' D')
+      (cut⟦T.par C D; [S.dual (T.par A B)]; []; [T.par C' D']⟧ (T.parArrow f' g')
+        (T.parArrow f g)) =
+      cut⟦T.par C D; [S.dual (T.par A B)]; []; [C', D']⟧
+        (cut⟦T.par C' D'; [S.dual (T.par C D)]; []; [C', D']⟧ (T.cot C' D') (T.parArrow f' g'))
+        (T.parArrow f g) := by
+    law' S.laws.assoc_after (T.par C D) (T.par C' D') (Δ₁ := [S.dual (T.par A B)]) (Δ₂ := [])
+      (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := []) (Ω₁ := []) (Ω₂ := [C', D']) (T.parArrow f g)
+      (T.parArrow f' g') (T.cot C' D')
+  have e₂ : cut⟦T.par C D; [S.dual (T.par A B)]; []; [C', D']⟧
+      (cut⟦D; [S.dual (T.par C D)]; [C']; [D']⟧ g'
+        (cut⟦C; [S.dual (T.par C D)]; [D]; [C']⟧ f' (T.cot C D))) (T.parArrow f g) =
+      cut⟦D; [S.dual (T.par A B)]; [C']; [D']⟧ g'
+        (cut⟦C; [S.dual (T.par A B)]; [D]; [C']⟧ f'
+          (cut⟦T.par C D; [S.dual (T.par A B)]; []; [C, D]⟧ (T.cot C D) (T.parArrow f g))) := by
+    have k₁ : cut⟦T.par C D; [S.dual (T.par A B)]; []; [C', D']⟧
+        (cut⟦D; [S.dual (T.par C D)]; [C']; [D']⟧ g'
+          (cut⟦C; [S.dual (T.par C D)]; [D]; [C']⟧ f' (T.cot C D))) (T.parArrow f g) =
+        cut⟦D; [S.dual (T.par A B)]; [C']; [D']⟧ g'
+          (cut⟦T.par C D; [S.dual (T.par A B)]; []; [D, C']⟧
+            (cut⟦C; [S.dual (T.par C D)]; [D]; [C']⟧ f' (T.cot C D)) (T.parArrow f g)) := by
+      law S.laws.assoc_after (T.par C D) D (Δ₁ := [S.dual (T.par A B)]) (Δ₂ := []) (Ψ₁ := [])
+        (Ψ₂ := []) (Ψ₃ := [C']) (Ω₁ := []) (Ω₂ := [D']) (T.parArrow f g)
+        (cut⟦C; [S.dual (T.par C D)]; [D]; [C']⟧ f' (T.cot C D)) g'
+    have k₂ : cut⟦T.par C D; [S.dual (T.par A B)]; []; [D, C']⟧
+        (cut⟦C; [S.dual (T.par C D)]; [D]; [C']⟧ f' (T.cot C D)) (T.parArrow f g) =
+        cut⟦C; [S.dual (T.par A B)]; [D]; [C']⟧ f'
+          (cut⟦T.par C D; [S.dual (T.par A B)]; []; [C, D]⟧ (T.cot C D) (T.parArrow f g)) := by
+      law S.laws.assoc_after (T.par C D) C (Δ₁ := [S.dual (T.par A B)]) (Δ₂ := []) (Ψ₁ := [])
+        (Ψ₂ := []) (Ψ₃ := [D]) (Ω₁ := []) (Ω₂ := [C']) (T.parArrow f g) (T.cot C D) f'
+    rw [k₁, k₂]
+  have e₃ : cut⟦C; [S.dual (T.par A B)]; [D]; [C']⟧ f'
+      (cut⟦B; [S.dual (T.par A B)]; [C]; [D]⟧ g
+        (cut⟦A; [S.dual (T.par A B)]; [B]; [C]⟧ f (T.cot A B))) =
+      S.act (ListIso.parallelInAB [S.dual (T.par A B)] [] [] [] [D] [] [C'])
+        (cut⟦B; [S.dual (T.par A B)]; [C']; [D]⟧ g
+          (cut⟦C; [S.dual (T.par A B), B]; []; [C']⟧ f'
+            (cut⟦A; [S.dual (T.par A B)]; [B]; [C]⟧ f (T.cot A B)))) := by
+    law S.laws.parallel_in_ab B C (Δ₁ := [S.dual (T.par A B)]) (Δ₂ := []) (Δ₃ := []) (Ψ₁ := [])
+      (Ψ₂ := [D]) (Ω₁ := []) (Ω₂ := [C'])
+      (cut⟦A; [S.dual (T.par A B)]; [B]; [C]⟧ f (T.cot A B)) g f'
+  have e₄ : cut⟦C; [S.dual (T.par A B), B]; []; [C']⟧ f'
+      (cut⟦A; [S.dual (T.par A B)]; [B]; [C]⟧ f (T.cot A B)) =
+      cut⟦A; [S.dual (T.par A B)]; [B]; [C']⟧ (cut⟦C; [S.dual A]; []; [C']⟧ f' f) (T.cot A B) := by
+    law' S.laws.assoc_after A C (Δ₁ := [S.dual (T.par A B)]) (Δ₂ := [B]) (Ψ₁ := []) (Ψ₂ := [])
+      (Ψ₃ := []) (Ω₁ := []) (Ω₂ := [C']) (T.cot A B) f f'
+  have e₅ : cut⟦D; [S.dual (T.par A B)]; [C']; [D']⟧ g'
+      (S.act (ListIso.parallelInAB [S.dual (T.par A B)] [] [] [] [D] [] [C'])
+        (cut⟦B; [S.dual (T.par A B)]; [C']; [D]⟧ g
+          (cut⟦A; [S.dual (T.par A B)]; [B]; [C']⟧ (cut⟦C; [S.dual A]; []; [C']⟧ f' f)
+            (T.cot A B)))) =
+      cut⟦D; [S.dual (T.par A B), C']; []; [D']⟧ g'
+        (cut⟦B; [S.dual (T.par A B)]; [C']; [D]⟧ g
+          (cut⟦A; [S.dual (T.par A B)]; [B]; [C']⟧ (cut⟦C; [S.dual A]; []; [C']⟧ f' f)
+            (T.cot A B))) :=
+    (S.comp_act D [S.dual (T.par A B), C'] [] [S.dual (T.par A B)] [C'] [D']
+      (ListIso.parallelInAB [S.dual (T.par A B)] [] [] [] [D] [] [C']) rfl (ListIso.refl _) rfl
+      _ _).trans (S.laws.act_refl _)
+  have e₆ : cut⟦D; [S.dual (T.par A B), C']; []; [D']⟧ g'
+      (cut⟦B; [S.dual (T.par A B)]; [C']; [D]⟧ g
+        (cut⟦A; [S.dual (T.par A B)]; [B]; [C']⟧ (cut⟦C; [S.dual A]; []; [C']⟧ f' f)
+          (T.cot A B))) =
+      cut⟦B; [S.dual (T.par A B)]; [C']; [D']⟧ (cut⟦D; [S.dual B]; []; [D']⟧ g' g)
+        (cut⟦A; [S.dual (T.par A B)]; [B]; [C']⟧ (cut⟦C; [S.dual A]; []; [C']⟧ f' f)
+          (T.cot A B)) := by
+    law' S.laws.assoc_after B D (Δ₁ := [S.dual (T.par A B)]) (Δ₂ := [C']) (Ψ₁ := []) (Ψ₂ := [])
+      (Ψ₃ := []) (Ω₁ := []) (Ω₂ := [D'])
+      (cut⟦A; [S.dual (T.par A B)]; [B]; [C']⟧ (cut⟦C; [S.dual A]; []; [C']⟧ f' f) (T.cot A B))
+      g g'
+  rw [e₁, unpack_parArrow, e₂, unpack_parArrow, e₃, e₄, e₅, e₆]
+
+/-- **The pairing is `(f ⅋ g) ∘ δ_Γ`** (agent K, §3.4), with `δ_Γ` packed into `Γ ⅋ Γ`. -/
+theorem pair_eq_parArrow (Γ : CObj S) {A B : α} (f : S.Hom [S.dual Γ.carrier, A])
+    (g : S.Hom [S.dual Γ.carrier, B]) :
+    T.pair Γ f g = S.ucomp (T.parArrow f g) (T.pack [S.dual Γ.carrier] Γ.δ) := by
+  refine T.inj A B [S.dual Γ.carrier] _ _ ?_
+  rw [unpack_pair]
+  unfold StarPoly.ucomp pairRaw
+  have e₁ : cut⟦T.par A B; [S.dual Γ.carrier]; []; [A, B]⟧ (T.cot A B)
+      (cut⟦T.par Γ.carrier Γ.carrier; [S.dual Γ.carrier]; []; [T.par A B]⟧ (T.parArrow f g)
+        (T.pack [S.dual Γ.carrier] Γ.δ)) =
+      cut⟦T.par Γ.carrier Γ.carrier; [S.dual Γ.carrier]; []; [A, B]⟧
+        (cut⟦T.par A B; [S.dual (T.par Γ.carrier Γ.carrier)]; []; [A, B]⟧ (T.cot A B)
+          (T.parArrow f g)) (T.pack [S.dual Γ.carrier] Γ.δ) := by
+    law' S.laws.assoc_after (T.par Γ.carrier Γ.carrier) (T.par A B) (Δ₁ := [S.dual Γ.carrier])
+      (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := []) (Ω₁ := []) (Ω₂ := [A, B])
+      (T.pack [S.dual Γ.carrier] Γ.δ) (T.parArrow f g) (T.cot A B)
+  have e₂ : cut⟦T.par Γ.carrier Γ.carrier; [S.dual Γ.carrier]; []; [A, B]⟧
+      (cut⟦Γ.carrier; [S.dual (T.par Γ.carrier Γ.carrier)]; [A]; [B]⟧ g
+        (cut⟦Γ.carrier; [S.dual (T.par Γ.carrier Γ.carrier)]; [Γ.carrier]; [A]⟧ f
+          (T.cot Γ.carrier Γ.carrier))) (T.pack [S.dual Γ.carrier] Γ.δ) =
+      cut⟦Γ.carrier; [S.dual Γ.carrier]; [A]; [B]⟧ g
+        (cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [A]⟧ f
+          (cut⟦T.par Γ.carrier Γ.carrier; [S.dual Γ.carrier]; []; [Γ.carrier, Γ.carrier]⟧
+            (T.cot Γ.carrier Γ.carrier) (T.pack [S.dual Γ.carrier] Γ.δ))) := by
+    have k₁ : cut⟦T.par Γ.carrier Γ.carrier; [S.dual Γ.carrier]; []; [A, B]⟧
+        (cut⟦Γ.carrier; [S.dual (T.par Γ.carrier Γ.carrier)]; [A]; [B]⟧ g
+          (cut⟦Γ.carrier; [S.dual (T.par Γ.carrier Γ.carrier)]; [Γ.carrier]; [A]⟧ f
+            (T.cot Γ.carrier Γ.carrier))) (T.pack [S.dual Γ.carrier] Γ.δ) =
+        cut⟦Γ.carrier; [S.dual Γ.carrier]; [A]; [B]⟧ g
+          (cut⟦T.par Γ.carrier Γ.carrier; [S.dual Γ.carrier]; []; [Γ.carrier, A]⟧
+            (cut⟦Γ.carrier; [S.dual (T.par Γ.carrier Γ.carrier)]; [Γ.carrier]; [A]⟧ f
+              (T.cot Γ.carrier Γ.carrier)) (T.pack [S.dual Γ.carrier] Γ.δ)) := by
+      law S.laws.assoc_after (T.par Γ.carrier Γ.carrier) Γ.carrier (Δ₁ := [S.dual Γ.carrier])
+        (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [A]) (Ω₁ := []) (Ω₂ := [B])
+        (T.pack [S.dual Γ.carrier] Γ.δ)
+        (cut⟦Γ.carrier; [S.dual (T.par Γ.carrier Γ.carrier)]; [Γ.carrier]; [A]⟧ f
+          (T.cot Γ.carrier Γ.carrier)) g
+    have k₂ : cut⟦T.par Γ.carrier Γ.carrier; [S.dual Γ.carrier]; []; [Γ.carrier, A]⟧
+        (cut⟦Γ.carrier; [S.dual (T.par Γ.carrier Γ.carrier)]; [Γ.carrier]; [A]⟧ f
+          (T.cot Γ.carrier Γ.carrier)) (T.pack [S.dual Γ.carrier] Γ.δ) =
+        cut⟦Γ.carrier; [S.dual Γ.carrier]; [Γ.carrier]; [A]⟧ f
+          (cut⟦T.par Γ.carrier Γ.carrier; [S.dual Γ.carrier]; []; [Γ.carrier, Γ.carrier]⟧
+            (T.cot Γ.carrier Γ.carrier) (T.pack [S.dual Γ.carrier] Γ.δ)) := by
+      law S.laws.assoc_after (T.par Γ.carrier Γ.carrier) Γ.carrier (Δ₁ := [S.dual Γ.carrier])
+        (Δ₂ := []) (Ψ₁ := []) (Ψ₂ := []) (Ψ₃ := [Γ.carrier]) (Ω₁ := []) (Ω₂ := [A])
+        (T.pack [S.dual Γ.carrier] Γ.δ) (T.cot Γ.carrier Γ.carrier) f
+    rw [k₁, k₂]
+  rw [e₁, unpack_parArrow, e₂, T.unpack_pack]
 
 end Cotensor
 
