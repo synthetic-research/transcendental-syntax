@@ -494,4 +494,156 @@ theorem rigid_transfer (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExis
 
 end Rigid
 
+/-! ## The core of N2 -/
+
+section Core
+
+variable {A : Formula} {w w' v₁ v₂ : SequentVertex} {Δ : Placement}
+  {d a b : RawConstellation signature} {ρ₁ ρ₂ : SiteRelocation}
+
+/-- **The copies of the two relocations are at apart sites.** -/
+theorem relocations_apart (hρ₁ : MovesPlacement ρ₁ [(A, w)] [(A, v₁)])
+    (hρ₂ : MovesPlacement ρ₂ [(A, w)] [(A, v₂)]) (hv : MLL.Apart (Below v₁) (Below v₂)) :
+    ∀ ℓ ℓ', formulaSites A w ℓ → formulaSites A w ℓ' → ρ₁.map ℓ ≠ ρ₂.map ℓ' := by
+  intro ℓ ℓ' hℓ hℓ' e
+  have h₁ : placedSites [(A, v₁)] (ρ₁.map ℓ) := by
+    rw [← hρ₁.imageSites]
+    exact ⟨ℓ, by rw [placedSites_cons]; exact .inl hℓ, rfl⟩
+  have h₂ : placedSites [(A, v₂)] (ρ₂.map ℓ') := by
+    rw [← hρ₂.imageSites]
+    exact ⟨ℓ', by rw [placedSites_cons]; exact .inl hℓ', rfl⟩
+  rw [placedSites_cons] at h₁ h₂
+  rcases h₁ with h₁ | ⟨c, hc, -⟩
+  · rcases h₂ with h₂ | ⟨c, hc, -⟩
+    · exact hv _ (formulaSites_below A v₁ h₁) (e ▸ formulaSites_below A v₂ h₂)
+    · cases hc
+  · cases hc
+
+/-- **A rigid class is matched to a copy of a common star.** -/
+theorem rigid_common (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+    (L : StableSite → Prop) (hap : PlacedApart ((A, w) :: (A, w') :: Δ))
+    (hd : Located (placedSites ((A.dual, w') :: Δ)) d)
+    (ha : IsAdmissibleArrow [(A, w)] a) (hb : IsAdmissibleArrow [(A, w)] b)
+    (hapart : ∀ ℓ ℓ', formulaSites A w ℓ → formulaSites A w ℓ' → ρ₁.map ℓ ≠ ρ₂.map ℓ')
+    {N : Nat} (hNa : (compose a (wiring A w w') d).SupportBelow N)
+    (honea : (compose a (wiring A w w') d).AtMostOnePartner selectStable)
+    (hfa : (compose a (wiring A w w') d).FiniteClasses selectStable)
+    (βa : IndexBijection (Cls (compose a (wiring A w w') d)) (Bool × a.Occurrence))
+    (hβa : ∀ c, EStar (frozenEntry hMGU L c) (copyStar ρ₁ ρ₂ a (βa.forward c)))
+    (βb : IndexBijection (Cls (compose b (wiring A w w') d)) (Bool × b.Occurrence))
+    (hβb : ∀ c, EStar (frozenEntry hMGU L c) (copyStar ρ₁ ρ₂ b (βb.forward c)))
+    (c : Cls (compose a (wiring A w w') d)) (hrigid : Rigid a b c) :
+    Common a b (βa.forward c).2 := by
+  obtain ⟨c', hc'⟩ := rigid_transfer hMGU L hap hd ha hb hNa honea hfa c hrigid
+  have h := ((hβa c).symm.trans hc').trans (hβb c')
+  generalize βa.forward c = x at h ⊢
+  generalize βb.forward c' = y at h
+  obtain ⟨s, o⟩ := x
+  obtain ⟨s', o'⟩ := y
+  obtain ⟨π, -, p, t, -, hr⟩ := member_holds ha o
+  have hsite : ∃ b' ℓ t', siteRay b' ℓ t' ∈ List.ofFn (a.starAt o).2 :=
+    ⟨_, _, _, member_mem_rays hr⟩
+  cases s <;> cases s'
+  · exact ⟨o', EStar.of_relocate (member_located ha o) (member_located hb o') h⟩
+  · exact (EStar.relocate_ne (member_located ha o) (member_located hb o') hsite
+      (fun ℓ ℓ' hℓ hℓ' e => hapart ℓ' ℓ hℓ' hℓ e.symm) h).elim
+  · exact (EStar.relocate_ne (member_located ha o) (member_located hb o') hsite hapart h).elim
+  · exact ⟨o', EStar.of_relocate (member_located ha o) (member_located hb o') h⟩
+
+/-- **The core of Theorem N2.** Two admissible members `a` and `b` of `⊢ A` at `w`, duplicated
+separately by `d`, are `~E` when `U_a` has at most one partner and bounded support. Nothing is asked
+of `U_b`: CL is used in `U_a` only, and the twin image of a rigid component is closed under the
+links of `U_b` by the structure of the members and the wiring (`rigid_transfer`). -/
+theorem n2_core (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+    (hap : PlacedApart ((A, w) :: (A, w') :: Δ))
+    (hd : Located (placedSites ((A.dual, w') :: Δ)) d)
+    (hρ₁ : MovesPlacement ρ₁ [(A, w)] [(A, v₁)]) (hρ₂ : MovesPlacement ρ₂ [(A, w)] [(A, v₂)])
+    (hv : MLL.Apart (Below v₁) (Below v₂))
+    (ha : IsAdmissibleArrow [(A, w)] a) (hb : IsAdmissibleArrow [(A, w)] b)
+    {N : Nat} (hNa : (compose a (wiring A w w') d).SupportBelow N)
+    (honea : (compose a (wiring A w w') d).AtMostOnePartner selectStable)
+    (hda : DuplicatesSeparately hMGU A w w' ρ₁ ρ₂ d a)
+    (hdb : DuplicatesSeparately hMGU A w w' ρ₁ ρ₂ d b) : ErasedEquivalent a b := by
+  classical
+  let L := sitesUnion (formulaSites A w) (formulaSites A w')
+  have hfa := finiteClasses_of_duplicatesSeparately hMGU ha hda
+  obtain ⟨βa, hβa⟩ := exists_copyMatching ρ₁ ρ₂ a hMGU L hda
+  obtain ⟨βb, hβb⟩ := exists_copyMatching ρ₁ ρ₂ b hMGU L hdb
+  have hapart := relocations_apart hρ₁ hρ₂ hv
+  refine erasedEquivalent_of_allCommon ha hb fun o₀ => Classical.byContradiction fun hno₀ => ?_
+  -- the stars that are not common, and two of their copies in each class that is not rigid
+  let X := {o : a.Occurrence // ¬ Common a b o}
+  have hnr : ∀ (s : Bool) (x : X), ¬ Rigid a b (βa.backward (s, x.val)) := fun s x hr => by
+    have := rigid_common hMGU L hap hd ha hb hapart hNa honea hfa βa hβa βb hβb _ hr
+    rw [βa.rightInv] at this
+    exact x.property this
+  have hpick : ∀ (s : Bool) (x : X), ∃ i, ∃ hi : (a i).isSome,
+      (βa.backward (s, x.val)).HasVertexAt (iA i) ∧ ¬ Common a b ⟨i, hi⟩ := fun s x =>
+    Classical.byContradiction fun hn => hnr s x fun i hi hv' =>
+      Classical.byContradiction fun hc => hn ⟨i, hi, hv', hc⟩
+  let g : Bool × X → X := fun sx =>
+    ⟨⟨Classical.choose (hpick sx.1 sx.2), (Classical.choose_spec (hpick sx.1 sx.2)).choose⟩,
+      (Classical.choose_spec (hpick sx.1 sx.2)).choose_spec.2⟩
+  have hg : Function.Injective g := by
+    intro sx sx' e
+    have e' : Classical.choose (hpick sx.1 sx.2) = Classical.choose (hpick sx'.1 sx'.2) :=
+      congrArg (fun z : X => z.val.val) e
+    have h₁ := (Classical.choose_spec (hpick sx.1 sx.2)).choose_spec.1
+    have h₂ := (Classical.choose_spec (hpick sx'.1 sx'.2)).choose_spec.1
+    rw [e'] at h₁
+    have hc := SourceStellar.R00Obstructions.unique_class_at hNa honea hfa h₂ h₁
+    have := congrArg βa.forward hc
+    rw [βa.rightInv, βa.rightInv] at this
+    obtain ⟨s, x⟩ := sx
+    obtain ⟨s', x'⟩ := sx'
+    obtain ⟨hs, hx⟩ := Prod.mk.inj this
+    exact Prod.ext hs (Subtype.ext hx)
+  obtain ⟨M, hM⟩ := ha.arrow.mem.1.1.1
+  obtain ⟨Lx, hLx, hnd⟩ := exists_nodup_subtype hM fun o => ¬ Common a b o
+  exact false_of_injective_double hLx hnd hg ⟨o₀, hno₀⟩
+
+end Core
+
+/-! ## Theorem N2, the general form -/
+
+section General
+
+theorem supportBelow_disjointUnion {Φ Ψ : RawConstellation signature} {N M : Nat}
+    (hΦ : Φ.SupportBelow N) (hΨ : Ψ.SupportBelow M) :
+    (Φ.disjointUnion Ψ).SupportBelow (2 * (N + M) + 1) := by
+  intro k hk
+  unfold RawConstellation.disjointUnion at hk
+  split at hk
+  · have := hΦ _ hk
+    omega
+  · have := hΨ _ hk
+    omega
+
+theorem supportBelow_wiring (A : Formula) (w w' : SequentVertex) :
+    (wiring A w w').SupportBelow (cutWirePairs A w w').length := by
+  intro k hk
+  have h : ((cutWirePairs A w w').map pairStar)[k]?.isSome = true := hk
+  rw [List.getElem?_map] at h
+  cases e : (cutWirePairs A w w')[k]? with
+  | none => rw [e] at h; cases h
+  | some x => exact (List.getElem?_eq_some_iff.mp e).1
+
+/-- **The union has bounded support** when `d` has. -/
+theorem supportBelow_compose {A : Formula} {w w' : SequentVertex} {a d : RawConstellation signature}
+    (ha : IsAdmissibleArrow [(A, w)] a) {M : Nat} (hd : d.SupportBelow M) :
+    ∃ N, (compose a (wiring A w w') d).SupportBelow N := by
+  obtain ⟨Ma, hMa⟩ := ha.arrow.mem.1.1.1
+  exact ⟨_, supportBelow_disjointUnion (supportBelow_disjointUnion hMa (supportBelow_wiring A w w'))
+    hd⟩
+
+/-- **Theorem N2, the general form**, proved: at most one partner in `U_a` and bounded support of
+`d` are enough; the hypothesis on `U_b` is not used. -/
+theorem theoremN2General : TheoremN2General := by
+  intro hMGU A w w' v₁ v₂ Δ d ρ₁ ρ₂ hap hd hdS hρ₁ hρ₂ hv a b ha hb honea _ hda hdb
+  obtain ⟨M, hM⟩ := hdS
+  obtain ⟨N, hN⟩ := supportBelow_compose (w' := w') ha hM
+  exact n2_core hMGU hap hd hρ₁ hρ₂ hv ha hb hN honea hda hdb
+
+end General
+
 end TranscendentalSyntax.MLL.R00Obstructions
