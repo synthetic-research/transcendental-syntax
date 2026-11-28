@@ -4,10 +4,10 @@ import Experiments.LocalisedStellar.LawRecords
 # The localised stellar model: the transfer of universal properties along fully faithful functors
 
 Categories with hom-types and Lean's equality: universal properties, and their transfer along fully
-faithful functors. For laws up to a relation with no quotient, see `LocalisedStellar.LawRecords`
-(`CategoryLaws`, `MapLaws`). The two do different jobs, and one is a case of the other: every
-category here is a `CategoryLaws` instance, on its arrows with their two ends and with Lean's
-equality (`CategoryData.categoryLaws`, below).
+faithful functors between reindexed categories. For laws up to a relation with no quotient, see
+`LocalisedStellar.LawRecords` (`CategoryLaws`, `MapLaws`). The two do different jobs, and one is a
+case of the other: every category here is a `CategoryLaws` instance, on its arrows with their two
+ends and with Lean's equality (`CategoryData.categoryLaws`, below).
 
 The module is model-free. It imports only `LocalisedStellar.LawRecords`, for that link, and nothing
 in it is about stellar resolution or the localised stellar model ((V0) in #58, C3). It serves the
@@ -32,9 +32,10 @@ one. Like `LocalisedStellar.LawRecords`, it is in the experiments (role X).
   of `Ob` factors through the two projections, uniquely);
 - `Reach Ob Ob'`: every object of `Ob` receives an isomorphism from an object of `Ob'`;
 - equivalences of cospans (`CospanEquiv`): mutually inverse arrows between the sources of two
-  cospans that carry commuting squares to commuting squares, both ways. They are given by
-  isomorphisms of the sources (`CospanEquiv.ofIsos`) or of the target (`CospanEquiv.ofTarget`), and
-  reversed by `CospanEquiv.symm`.
+  cospans that carry commuting squares to commuting squares, both ways. Each is an equivalence of
+  the legs that preserves cones, not in general an isomorphism of cospans, since it has no
+  isomorphism of the targets. They are given by isomorphisms of the sources (`CospanEquiv.ofIsos`)
+  or of the target (`CospanEquiv.ofTarget`), and reversed by `CospanEquiv.symm`.
 
 **What is proved about them.**
 - *The stages, up to isomorphism.* A pullback cone stays one for stages each isomorphic to one of
@@ -54,13 +55,20 @@ one. Like `LocalisedStellar.LawRecords`, it is in the experiments (role X).
   (`carrable_of_isIso`). A product projection is carrable when every stage has a product with the
   other factor, in the stages (`carrable_of_isProd`).
 
-**Fully faithful functors on indexed objects** (`FullyFaithfulTransfer 𝒜 ℬ`): indices `I`, objects
-`a x` of `𝒜` and `b x` of `ℬ`, and maps `F x y : 𝒜.Hom (a x) (a y) → ℬ.Hom (b x) (b y)` that are
-injective (`inj`) and surjective (`surj`) and preserve composition (`map_comp`) and identities
-(`map_id`). With the indexed objects as the stages (`InA`, `InB`), it carries both ways commuting
-squares (`comm_iff`), isomorphisms (`isIso_iff`), having a pullback (`hasPullback_iff`),
-carrability (`carrable_iff`), having no cone (`noCone_iff`), and having no weak pullback for an
-indexed stage (`noWeak_iff`); and it carries products one way (`isProd_map`).
+**Fully faithful functors between reindexed categories** (`FullyFaithfulTransfer 𝒜 ℬ`): indices
+`I`, objects `a x` of `𝒜` and `b x` of `ℬ`, and maps `F x y : 𝒜.Hom (a x) (a y) → ℬ.Hom (b x) (b y)`
+that are injective (`inj`) and surjective (`surj`) and preserve composition (`map_comp`) and
+identities (`map_id`). Read literally, it is a fully faithful functor between the categories
+reindexed on `I`: their objects are the indices `x`, their hom-sets are `𝒜.Hom (a x) (a y)` and
+`ℬ.Hom (b x) (b y)`, and it is the identity on objects. It is not, in general, a functor between
+the images of `a` and `b`. The record allows `a x = a y` with `b x ≠ b y`: take for `𝒜` the
+terminal category and for `ℬ` the indiscrete groupoid on two objects, indexed by those two objects.
+So a map of the image objects need not exist. No injectivity or coherence is asked, and the
+theorems need none, since they reach their arrows and their stages through index witnesses. With
+the indexed objects as the stages (`InA`, `InB`), it carries both ways commuting squares
+(`comm_iff`), isomorphisms (`isIso_iff`), having a pullback (`hasPullback_iff`), carrability
+(`carrable_iff`), having no cone (`noCone_iff`), and having no weak pullback for an indexed stage
+(`noWeak_iff`); and it carries products one way (`isProd_map`).
 
 **The link with `CategoryLaws`** (`CategoryData.categoryLaws`). Every `𝒞 : CategoryData` is a
 `CategoryLaws` instance, with:
@@ -134,9 +142,10 @@ whether two ends meet.
   universal properties but these, no adjunctions and no equivalences of categories. Pullbacks and
   products are relative to a given class of stages or test objects, not to all objects, and the
   uniqueness of their factorisations is Lean's equality of arrows.
-- A `FullyFaithfulTransfer` is a functor on its indexed objects only. It is asked nothing on
-  objects, neither injectivity nor surjectivity, and nothing outside the indexed objects. Products
-  are carried one way (`isProd_map`), and no converse is claimed.
+- A `FullyFaithfulTransfer` is a functor between the categories reindexed on `I`, not in general
+  between the images of `a` and `b`. It is asked nothing on objects: neither injectivity nor
+  surjectivity, nor that `a x = a y` force `b x = b y`. Products are carried one way
+  (`isProd_map`), and no converse is claimed.
 - The link lemma goes one way, as above. It does not give a `CategoryLaws` instance hom-types, and
   its composite of two arrows that do not meet, `f`, is a junk value.
 - `CospanEquiv.ofIsos` takes as inverses those that `Classical.choose` gives, so it is not
@@ -169,7 +178,9 @@ not in the library: agent L4's in `Probe/FamM.lean`, `Probe/FamMCarrable.lean` a
 `Probe/FamMZero.lean`, and those of R00's `C` in `Probe/R00BridgeStatements.lean`. Field for field,
 `IsIso`, `Cone`, `IsPullback`, `HasPullback` and `Carrable` are L4's `Hom.IsIso`, `Cone`,
 `Cone.IsPullback`, `HasPullback` and `Carrable`, and `C`'s `CIsIso`, `CCone`, `CCone.IsPullback`,
-`CHasPullback` and `CCarrable`, read in a category given as data.
+`CHasPullback` and `CCarrable`, read in a category given as data. The docstrings of
+`FullyFaithfulTransfer` and `CospanEquiv`, and the title of §2, also say what the two are not: a
+functor between the images of `a` and `b`, and an isomorphism of cospans.
 
 The probe imports `Probe.R00BridgeStatements` and opens `SourceStellar`. Its §1 and §2 use neither,
 and this module imports only `LocalisedStellar.LawRecords`, for the link lemma, which is new. The
@@ -449,7 +460,9 @@ theorem carrable_of_isProd {Ob : 𝒞.Obj → Prop} {E Γ B : 𝒞.Obj} {p : �
 
 variable (𝒞) in
 /-- **An equivalence of cospans**: mutually inverse arrows between the sources of `(p, σ)` and
-those of `(p', σ')`, which carry commuting squares to commuting squares, both ways. -/
+those of `(p', σ')`, which carry commuting squares to commuting squares, both ways. It is an
+equivalence of the legs that preserves cones, not in general an isomorphism of cospans: it has no
+field for an isomorphism of the targets `Γ` and `Γ'`. -/
 structure CospanEquiv {E Γ Δ E' Γ' Δ' : 𝒞.Obj} (p : 𝒞.Hom E Γ) (σ : 𝒞.Hom Δ Γ)
     (p' : 𝒞.Hom E' Γ') (σ' : 𝒞.Hom Δ' Γ') where
   /-- The arrow between the first sources. -/
@@ -591,11 +604,12 @@ theorem Carrable.mono {Ob Ob' : 𝒞.Obj → Prop} {E Γ : 𝒞.Obj} {p : 𝒞.H
 
 end CategoryData
 
-/-! ## 2. Fully faithful functors on indexed objects -/
+/-! ## 2. Fully faithful functors between reindexed categories -/
 
-/-- **A fully faithful functor on an indexed family of objects**: objects `a x` of `𝒜` and `b x`
-of `ℬ`, and a bijection on every hom-set between them that preserves composition and
-identities. -/
+/-- **A fully faithful functor between the categories reindexed on `I`**: objects `a x` of `𝒜` and
+`b x` of `ℬ`, indexed by `I`, and a bijection on every hom-set between them that preserves
+composition and identities. Its objects are the indices: `a x = a y` does not force `b x = b y`, so
+it need not be a functor between the images of `a` and `b`. -/
 structure FullyFaithfulTransfer (𝒜 ℬ : CategoryData) where
   /-- The indices. -/
   I : Type
