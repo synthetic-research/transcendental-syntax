@@ -3,7 +3,7 @@ E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.Connected.
 E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.IsNegPar	TranscendentalSyntax.MLL.LocalisedStellar.IsNegPar	essential		inductive
 E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.Tree.not_double	TranscendentalSyntax.MLL.LocalisedStellar.Tree.not_double	essential		theorem
 E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.dualWitFamily_negPar_eq	TranscendentalSyntax.MLL.LocalisedStellar.dualWitFamily_negPar_eq	essential		theorem
-E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.holdsSite_isSome	TranscendentalSyntax.MLL.LocalisedStellar.holdsSite_isSome	essential		theorem
+E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.holdsSite_isSome	-	replaceable	LocalisedStellar.holds_isSome (main; E1 moves it unchanged from ErasedSeparation to StarPartitions, the owner of HoldsSite)	theorem
 E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.lemmaS	TranscendentalSyntax.MLL.LocalisedStellar.negParArrow_shape	essential		theorem
 E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.literal_facts	TranscendentalSyntax.MLL.LocalisedStellar.literal_facts	essential		theorem
 E1	Probe.R00LemmaS	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.placedTensors_negPar	TranscendentalSyntax.MLL.LocalisedStellar.placedTensors_negPar	essential		theorem

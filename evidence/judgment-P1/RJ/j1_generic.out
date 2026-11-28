@@ -1,0 +1,14 @@
+random constellations: 600 (2-4 stars, internal site k : N, partner conditions off, VB 8)
+E1: generic searches overflowing (skipped): 305; instances checked: 8052; instance searches overflowing (skipped): 0; MISMATCHES with Lemma G: 0
+E2 (every third constellation, vtb loop): generic overflow 94; checked 2754; instance overflow 0; MISMATCHES 0
+constellations passing the generic test [-p(v)] + eps (one class, no overflow): 159
+  of these, probe relation constant on c in [3, 10) (all guard depths here are <= 2): 159
+   probe relation on c = 0..9: a a a a a a a a a a
+   probe relation on c = 0..9: - b b b b b b b b b
+   probe relation on c = 0..9: b b b b b b b b b b
+   probe relation on c = 0..9: a a ab ab ab ab ab ab ab ab
+   probe relation on c = 0..9: ab ab ab ab ab ab ab ab ab ab
+   probe relation on c = 0..9: a a ab ab ab ab ab ab ab ab
+   probe relation on c = 0..9: a - ab b b b b b b b
+   probe relation on c = 0..9: - - - - - - - - - -
+time 20.2s

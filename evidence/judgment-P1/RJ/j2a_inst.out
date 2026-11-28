@@ -1,0 +1,10 @@
+(1) H's eta-id campaign at B, 9877 tests (H: "0 of 9877 tests separate")
+    rc (H's executor): id_B passes 56 under inst (and 60 under P_sh), eta_B passes 56; separating tests: 0
+    E1 (vh, B as 1+1, my grounding): id_B passes 56, eta_B passes 56; separating: 0
+    inst verdicts differing between rc and E1: 0
+(2) T_fix at {i : N, o : N} against g = [0->1 | 1->0 | ss x -> sss x] (no fixed point)
+    g (2-cycle)  P_sh vs T_fix: E1 fail, E2 fail | inst instances c=0..7: E1 PPPPPPPP; E2 PPPPPPPP
+    succ         P_sh vs T_fix: E1 ovf, E2 inexact-pass | inst instances c=0..7: E1 PPPPPPPP; E2 PPPPPPPP
+    id           P_sh vs T_fix: E1 fail, E2 fail | inst instances c=0..7: E1 FFFFFFFF; E2 FFFFFFFF
+    (E2 "inexact-pass" = no solvable cover with <= 3 sheets; counted as P in the E2 column)
+time 2.9s
