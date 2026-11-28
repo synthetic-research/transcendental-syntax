@@ -91,9 +91,10 @@ right-sided case, as `LocalisedStellar.StarPolycategoryLaws` transcribes it in
 cut entry; that module records, by hand, that they follow from Shulman's literal ones by (2.7) and
 functoriality. Of the laws, the proofs here use `act_refl`, `act_trans`, (2.4) as `assoc_after`,
 (2.6) in both orders (`parallel_in_ab`, `parallel_in_ba`), (2.7) (`equivariance`), and the unit laws
-`unit_left` and `unit_right`; not `dual_dual`, `composites`, `assoc_before` or (2.5). The comonoids,
-their morphisms, (M1) and (M2) are agent K's definitions, from #58's research, not a source's. No
-model, and no `hMGU`.
+`unit_left` and `unit_right`; not `dual_dual`, `composites`, `assoc_before` or (2.5). Commutative
+comonoids and comonoid morphisms are the classical notions; their reading with a two-output
+comultiplication `δ ∈ P(A; A, A)`, with (M1) and (M2) in that form, is agent K's transcription to
+right-sided `∗`-polycategories, from #58's research. No model, and no `hMGU`.
 
 **What is not claimed.**
 - Nothing about stellar resolution, its execution, the localised stellar model or R00. R00's

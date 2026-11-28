@@ -18,12 +18,15 @@ about stellar resolution or the localised stellar model ((V0) in #58, C3). Its r
 the cotensor of the admissible arrows, R00's objects of `C` and projections that differ, is a later
 PR of the package (E6). Like `LocalisedStellar.ComonoidCategory`, it is in the experiments (role X).
 
-**The name.** Fox's theorem proper (T. Fox, *Coalgebras and cartesian categories*, 1976) is about
-symmetric monoidal categories: there the cocommutative comonoids form a cartesian category, with the
-monoidal product as the product. Here the name is agent K's, for the analogue with the cotensor `⅋`
-of a right-sided `∗`-polycategory: binary products only, since there is no unit of `⅋`, and
-Theorem T gives the absence of a terminal object when the projections of `X ⅋ X` differ. The
-monoidal statement is not formalised.
+**The classical arguments, and what is new here.** Fox's theorem proper (T. Fox, *Coalgebras and
+cartesian categories*, 1976) is about symmetric monoidal categories: there the cocommutative
+comonoids form a cartesian category, with the monoidal product as the product. The argument here is
+that classical one: the projections through the counits, the pairing through the comultiplication,
+and the medial law for the pairing's δ-preservation. Theorem T is the elementary obstruction: two
+distinct arrows into a terminal object contradict its uniqueness. Neither is claimed as new. What
+is new is their formalisation for a right-sided `∗`-polycategory with a cotensor `⅋`, as agent K
+transcribed them and agent L2 proved them in #58's research: binary products only, since there is no
+unit of `⅋`. The monoidal statement is not formalised.
 
 **The cotensor** (`Cotensor S`). For every two objects `A` and `B`: an object `par A B`, `A ⅋ B`,
 and an arrow `cot A B`, `∂ ∈ P(A ⅋ B; A, B)`, such that for every list `Λ`, composing `∂` into the
@@ -113,8 +116,10 @@ right-sided sequents as `RightStarPolycategoryUnits`, with the cotensor of his D
 on `P(; Λ, −)`: the universal property is asked only of the right-sided hom-sets and with the
 cotensor entry last, and the other positions are derived by (2.7). Directly, the proofs use (2.4) as
 `assoc_after`, (2.6) in both orders, (2.7) and `act_refl`; the unit laws and `act_trans` they use
-through `LocalisedStellar.ComonoidCategory`'s lemmas, and the other laws not at all. Fox's data, P0–P4 and Theorem T are agent K's,
-from #58's research, not a source's. No model, and no `hMGU`.
+through `LocalisedStellar.ComonoidCategory`'s lemmas, and the other laws not at all. Fox's data and
+P0–P4 follow Fox's classical argument, and Theorem T is the elementary obstruction above; their
+transcription to right-sided `∗`-polycategories is agent K's, from #58's research. No model, and no
+`hMGU`.
 
 **What is not claimed.**
 - That any `∗`-polycategory has a cotensor, or that `C` has objects; without objects the theorems
@@ -1636,7 +1641,7 @@ def IsTerminalIn (O : CObj S → Prop) (T₀ : CObj S) : Prop :=
 /-- **Theorem T, abstractly** (agent K): if the two projections of `T ⅋ T` differ for every
 object `T` of a class `O` closed under `⅋`, then the full subcategory of `C` on `O` has no
 terminal object. By P0 and P1, `π₁` and `π₂` are two arrows `T ⅋ T → T` of `C`. With `O` all
-objects: `C` has no terminal object. -/
+objects, and `hne` for every object of `C`: `C` has no terminal object. -/
 theorem no_terminal (O : CObj S → Prop) (hO : ∀ X Y, O X → O Y → O (T.parObj X Y))
     (hne : ∀ X : CObj S, O X → T.proj₁ X X ≠ T.proj₂ X X) : ¬ ∃ T₀, IsTerminalIn O T₀ := by
   rintro ⟨T₀, hT₀, h⟩
