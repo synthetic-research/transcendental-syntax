@@ -1,5 +1,7 @@
 # Evidence of the type-former experiment (#58, programme C3)
 
+**Closed by review 32 (#58 issuecomment-7235747978)** as a positive result relative to the supplied interaction regime: finite, set-level dependent mathematics, M_c^gen ≃ FinSet_{≠∅}. The synthesis is #58 issuecomment-7231008759, and the verifications are issuecomment-7230621504 (VTa, VTs) and issuecomment-7230968090 (VTb).
+
 After reviews 30 and 31, and once VH, VJ, SA and SB had reported (#58 issuecomment-7228757402, §4), three agents ran:
 - TFa: formation and internal completeness, for points and for tests;
 - TFb: arrows, equations, the closure principle and reuse;
@@ -13,7 +15,7 @@ Their #58 records:
 ## Contents
 - `briefs/`: the three agents' briefs, and the briefs of the verifiers VTa, VTb and VTs.
 - `TS/`, `TFa/`, `TFb/`: each agent's final report (`final-report.md`), scripts and outputs. Copies of the papers and page renders are left out.
-- `verifyTa/`, `verifyTb/` and `verifyTs/`: the verifiers' reports (`final-report.md`), their own executors (`vta.py`, `vtb.py`, `vts.py`), scripts and outputs, with copies of the agents' code they ran (`xrun/`, `agentcopies/`, `tfa_copy/`, `ts_copy/`). Their #58 records: VTa and VTs issuecomment-7230621504; VTb posted after this commit.
+- `verifyTa/`, `verifyTb/` and `verifyTs/`: the verifiers' reports (`final-report.md`), their own executors (`vta.py`, `vtb.py`, `vts.py`), scripts and outputs, with copies of the agents' code they ran (`xrun/`, `agentcopies/`, `tfa_copy/`, `ts_copy/`). Their #58 records: VTa and VTs issuecomment-7230621504; VTb issuecomment-7230968090.
 - `coordinator/`: my checks.
   - `r8_counterexample.py` runs a constellation that refutes TFb's R8 (behavioural form, as stated) on TFb's executor `gvh.py`.
   - `r8_counterexample_tfa.py` runs the same constellation on TFa's `tfsorts.py`.
