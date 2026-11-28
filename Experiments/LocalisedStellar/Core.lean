@@ -147,10 +147,13 @@ map, `LocalisedStellar.LinearCalculus` the calculus G_lin of linear generalised 
 `⅋`-products, `LocalisedStellar.CarrableTransfer` the transfer of universal properties along
 fully faithful functors, `LocalisedStellar.ComonoidCategory` the commutative `⅋`-comonoids of an
 abstract `∗`-polycategory and their morphisms, `LocalisedStellar.FoxTheorem` Fox's theorem and
-Theorem T there, with a cotensor, `LocalisedStellar.AdmissibleSeparation` Theorem D2, the pass/fail
-separation of admissible-shaped constellations, with its terms, its shape and its hub tests in
-`LocalisedStellar.InstanceTerms`, `LocalisedStellar.AdmissibleShape` and
-`LocalisedStellar.HubTests`, and `LocalisedStellar.CutDerivationExamples`,
+Theorem T there, with a cotensor, `LocalisedStellar.TermCategory`,
+`LocalisedStellar.TermCategoryCarrable` and `LocalisedStellar.TermCategoryZero` R00's term
+category Fam_×(M), its carrable maps and its formal empty object,
+`LocalisedStellar.AdmissibleSeparation` Theorem D2, the pass/fail separation of admissible-shaped
+constellations, with its terms, its shape and its hub tests in `LocalisedStellar.InstanceTerms`,
+`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`, and
+`LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
 `LocalisedStellar.AssociativityExamples`, `LocalisedStellar.CutExamples` and
@@ -315,10 +318,13 @@ the transfer of universal properties along fully faithful functors, which is in
 `LocalisedStellar.CarrableTransfer`; the commutative `⅋`-comonoids of an abstract
 `∗`-polycategory, their morphisms and the medial law, and Fox's theorem and Theorem T there, with a
 cotensor, which are in `LocalisedStellar.ComonoidCategory` and `LocalisedStellar.FoxTheorem`;
-Theorem D2, the pass/fail separation of admissible-shaped constellations up to `~E`, which is in
-`LocalisedStellar.AdmissibleSeparation`, with its terms, its shape and its hub tests, which are in
-`LocalisedStellar.InstanceTerms`, `LocalisedStellar.AdmissibleShape` and
-`LocalisedStellar.HubTests`;
+R00's term category Fam_×(M), its carrable maps (F3.4), its formal empty object, the sections of
+its maps and the encoding of its arrows by term tuples (F3.6–F3.8), which are in
+`LocalisedStellar.TermCategory`, `LocalisedStellar.TermCategoryCarrable` and
+`LocalisedStellar.TermCategoryZero`; Theorem D2, the pass/fail separation of admissible-shaped
+constellations up to `~E`, which is in `LocalisedStellar.AdmissibleSeparation`, with its terms,
+its shape and its hub tests, which are in `LocalisedStellar.InstanceTerms`,
+`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of

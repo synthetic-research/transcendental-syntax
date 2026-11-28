@@ -161,6 +161,9 @@ import Experiments.LocalisedStellar.NegParArrows
 import Experiments.LocalisedStellar.CarrableTransfer
 import Experiments.LocalisedStellar.ComonoidCategory
 import Experiments.LocalisedStellar.FoxTheorem
+import Experiments.LocalisedStellar.TermCategory
+import Experiments.LocalisedStellar.TermCategoryCarrable
+import Experiments.LocalisedStellar.TermCategoryZero
 import Experiments.LocalisedStellar.InstanceTerms
 import Experiments.LocalisedStellar.AdmissibleShape
 import Experiments.LocalisedStellar.HubTests
