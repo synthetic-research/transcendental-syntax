@@ -18,6 +18,7 @@ The P1 record is #58 issuecomment-7236434619. The source study SC is issuecommen
 - Downloads, renders and copies of papers are left out.
 - `SC/`: the P2–P4 source study: its report, scripts, the Pavaux version diffs and the reference lists. Downloads, PDF copies, renders and full-text extractions of the papers are left out.
 - `PR/draft-report.md`: the phase-report draft as the agent delivered it, before my corrections.
+- `PP/`: the promotion package: its report, `rename-map-final.tsv`, `unpromoted.tsv`, sizes, closures and imports, and its scripts. Three lists of main's declarations (about 2 MB each) are left out; `maindecls.py` regenerates them.
 
 ## Reruns
 - **GC:** I reran its 9 scripts from copies, and all are identical apart from timings. `g3_unitprobe.py` prints nothing, as GC says.

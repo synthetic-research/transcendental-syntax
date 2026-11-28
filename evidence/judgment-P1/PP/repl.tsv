@@ -1,0 +1,34 @@
+# probe name suffix<TAB>replacement (probe copies dropped for a library or sibling declaration)
+FreeTermLifts.HasVar	SourceStellar.Term.HasVar (main; PR 1 moves it to TermVariables)
+FreeTermLifts.subst_congr	SourceStellar.Term.subst_congr_hasVar (main; moved by PR 1)
+FreeTermLifts.subst_subst	SourceStellar.SourceDualDescent.subst_subst (main, RayDuality)
+FreeTermLifts.Bijection	SourceStellar.IndexBijection (main, Indexing)
+FreeTermLifts.Bijection.trans	SourceStellar.IndexBijection.trans
+FreeTermLifts.Bijection.toFun_injective	SourceStellar.IndexBijection.forward_injective
+ProbeFamM.hasVar_iff_main	Iff.rfl once HasVar is main's
+MLL.ProbeR00.Term.subst_subst	SourceStellar.SourceDualDescent.subst_subst (main)
+MLL.ProbeR00.Term.subst_of_ground	SourceStellar.FreeTermLifts.subst_of_ground (main, PR02, stated with Term.Ground)
+MLL.ProbeR00.Term.ground_subst	LocalisedStellar.ground_subst (model, TestNormalForms)
+MLL.ProbeR00.rename_siteRay	LocalisedStellar.rename_siteRay (model, Interface)
+MLL.ProbeR00.isSome_erasePlain	LocalisedStellar.isSome_erasePlain (model, Recognition)
+MLL.ProbeR00.tensorCount_dual	LocalisedStellar.tensorCount_dual (model, SignTestedCut)
+MLL.ProbeR00.subst_siteRay	LocalisedStellar.subst_siteRay (model, GNetFusion)
+MLL.ProbeR00.d4_subst_siteRay	LocalisedStellar.subst_siteRay (model, GNetFusion)
+dc_subst_siteRay	LocalisedStellar.subst_siteRay (model, GNetFusion)
+R00Obstructions.parCount_dual	LocalisedStellar.parCount_dual (model, MemberCount)
+MLL.ProbeR00.IsNegPar	LocalisedStellar.IsNegPar (one inductive, in PR 5)
+isNegPar_iff_L1	Iff.rfl once IsNegPar is one inductive
+mc_erasedPos	erasedPos (R00OneStarCut, PR 11)
+mc_erasedPos_inj	erasedPos_inj
+mc_erasedPos_lt	erasedPos_lt
+mc_erasedPos_unerasedPos	erasedPos_unerasedPos
+mc_getElem_eraseIdx_erasedPos	getElem_eraseIdx_erasedPos
+mc_unerasedPos	unerasedPos
+mc_unerasedPos_lt	unerasedPos_lt
+mc_unerasedPos_ne	unerasedPos_ne
+mc_plainTerm_cutSubst	oneStar_plainTerm_cutSubst (R00OneStarCut, PR 11)
+k3_plainTerm_cutSubst	oneStar_plainTerm_cutSubst (R00OneStarCut, PR 11)
+dc_rayRef_starsOf	rayRef_starsOf (from mc_, PR 12)
+dc_starsOf_apply	starsOf_apply (from mc_, PR 12)
+FreeTermLifts.Ground	SourceStellar.Term.Ground (main; PR01 moves it to TermVariables; PR02 adds Term.ground_iff_forall_not_hasVar)
+ProbeFamM.ground_indexTerm	LocalisedStellar.ground_indexTerm (model, TestFrames), once Ground is Term.Ground

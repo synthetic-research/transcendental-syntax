@@ -1,0 +1,40 @@
+# research declaration (short)	reason (for the #58 record)
+L1.d2a	implied: D's form of D2 (a), with PlacedApart and Θ ≠ []; erasedEquivalent_iff_orthogonal_shaped needs neither
+L1.d2b	implied: D's form of D2 (b), with equal star counts; separated_both_ways needs no count
+L1.d2bStrong	implied: separated_both_ways with PlacedApart and Θ ≠ [] added
+L1.D2aStatement	statement of d2a (not promoted)
+L1.D2bStatement	statement of d2b (not promoted)
+L1.D2bStrongStatement	statement of d2bStrong (not promoted)
+L3.theoremN2General	implied: the two-union general form; no_uniform_duplicator_of_atMostOnePartner drops the U_b hypothesis, which the proof never used
+L3.TheoremN2General	statement of theoremN2General (not promoted)
+L2.typedClass_X_isCMor	implied: typedClass_isCMor at t = x (inM_X)
+L2.Generated.isReusable	implied: everyObjectReusable (every object of C is reusable)
+L1.copyArrow_polar	deferred, unused: δ_A has a polar pair in every star (so it is the star set of a G-net); not needed by any promoted theorem
+L1.IsNegPar.tensorCount_eq_zero	deferred, unused: a ⅋ of negative literals has no tensor
+L1.starCount_discard	deferred, unused: D4 step 1 for ε (p + 1 stars); starCount_copy is promoted
+L1.placedTensors_discard	deferred, unused helper of starCount_discard
+L1.VariantOn.instanceOn	unused helper
+L1.VariantOn.symm	unused helper
+L1.instanceOn_freeze	unused helper (the converse direction of Lemma G)
+L1.InstanceOn.trans	unused helper
+L1.not_singleClass_of_not_reach	unused helper (its name is also a main declaration, ProofStructureTestUnion)
+L3.exists_wiring_ray	unused helper
+L3.singleClass_hasVertexAt	unused helper
+L3.posCount_dual	unused helper
+L4.arity_dot	unused helper
+L4.arity_branchTerm	unused helper
+L4.Hom.ext_iff'	unused helper
+L4.comp_term_of_ground	unused helper
+L4.SliceCone.over_snd	unused helper
+L4.indexDotX_zero_term	unused helper (rfl)
+L2.inst_eq_substX	unused (rfl: L4's inst w t is L2's substX t w by definition)
+L2.bt_reach_all	unused helper
+L2.famObj_singleton	unused (rfl)
+L2.famProj_nil	unused (rfl)
+L2.famProj_zero	unused (rfl)
+L2.negParObj_carrier	unused (rfl)
+L2.typedStar_X	unused helper
+SourceStellar.FreeTermLifts.Bijection.toFun_injective	replaced: IndexBijection.forward_injective
+L2.famK3F_injective	not lost: its statement is ported as famF_injective (the discharged famK3F_injective_of)
+L2.typedClass_presEps	not lost: ported as typedClass_presEps (the discharged typedClass_presEps_of)
+L2.typedClass_presDelta	not lost: ported as typedClass_presDelta (the discharged typedClass_presDelta_of)

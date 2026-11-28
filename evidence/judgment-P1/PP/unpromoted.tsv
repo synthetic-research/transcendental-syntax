@@ -1,0 +1,136 @@
+research_name	reason
+L1.d2a	implied: D's form of D2 (a), with PlacedApart and Θ ≠ []; erasedEquivalent_iff_orthogonal_shaped needs neither
+L1.d2b	implied: D's form of D2 (b), with equal star counts; separated_both_ways needs no count
+L1.d2bStrong	implied: separated_both_ways with PlacedApart and Θ ≠ [] added
+L1.D2aStatement	statement of d2a (not promoted)
+L1.D2bStatement	statement of d2b (not promoted)
+L1.D2bStrongStatement	statement of d2bStrong (not promoted)
+L3.theoremN2General	implied: the two-union general form; no_uniform_duplicator_of_atMostOnePartner drops the U_b hypothesis, which the proof never used
+L3.TheoremN2General	statement of theoremN2General (not promoted)
+L2.typedClass_X_isCMor	implied: typedClass_isCMor at t = x (inM_X)
+L2.Generated.isReusable	implied: everyObjectReusable (every object of C is reusable)
+L1.copyArrow_polar	deferred, unused: δ_A has a polar pair in every star (so it is the star set of a G-net); not needed by any promoted theorem
+L1.IsNegPar.tensorCount_eq_zero	deferred, unused: a ⅋ of negative literals has no tensor
+L1.starCount_discard	deferred, unused: D4 step 1 for ε (p + 1 stars); starCount_copy is promoted
+L1.placedTensors_discard	deferred, unused helper of starCount_discard
+L1.VariantOn.instanceOn	unused helper
+L1.VariantOn.symm	unused helper
+L1.instanceOn_freeze	unused helper (the converse direction of Lemma G)
+L1.InstanceOn.trans	unused helper
+L1.not_singleClass_of_not_reach	unused helper (its name is also a main declaration, ProofStructureTestUnion)
+L3.exists_wiring_ray	unused helper
+L3.singleClass_hasVertexAt	unused helper
+L3.posCount_dual	unused helper
+L4.arity_dot	unused helper
+L4.arity_branchTerm	unused helper
+L4.Hom.ext_iff'	unused helper
+L4.comp_term_of_ground	unused helper
+L4.SliceCone.over_snd	unused helper
+L4.indexDotX_zero_term	unused helper (rfl)
+L2.inst_eq_substX	unused (rfl: L4's inst w t is L2's substX t w by definition)
+L2.bt_reach_all	unused helper
+L2.famObj_singleton	unused (rfl)
+L2.famProj_nil	unused (rfl)
+L2.famProj_zero	unused (rfl)
+L2.negParObj_carrier	unused (rfl)
+L2.typedStar_X	unused helper
+SourceStellar.FreeTermLifts.Bijection.toFun_injective	replaced: IndexBijection.forward_injective
+L2.famK3F_injective	not lost: its statement is ported as famF_injective (the discharged famK3F_injective_of)
+L2.typedClass_presEps	not lost: ported as typedClass_presEps (the discharged typedClass_presEps_of)
+L2.typedClass_presDelta	not lost: ported as typedClass_presDelta (the discharged typedClass_presDelta_of)
+SourceStellar.FreeTermLifts.Bijection	replaceable: dropped for SourceStellar.IndexBijection (main, Indexing)
+SourceStellar.FreeTermLifts.Bijection.trans	replaceable: dropped for SourceStellar.IndexBijection.trans
+SourceStellar.FreeTermLifts.Ground	replaceable: dropped for SourceStellar.Term.Ground (main; PR01 moves it to TermVariables; PR02 adds Term.ground_iff_forall_not_hasVar)
+SourceStellar.FreeTermLifts.HasVar	replaceable: dropped for SourceStellar.Term.HasVar (main; PR 1 moves it to TermVariables)
+SourceStellar.FreeTermLifts.subst_congr	replaceable: dropped for SourceStellar.Term.subst_congr_hasVar (main; moved by PR 1)
+SourceStellar.FreeTermLifts.subst_subst	replaceable: dropped for SourceStellar.SourceDualDescent.subst_subst (main, RayDuality)
+L1.fact0	merged: an unconditional wrapper; its name goes to the discharged form 
+L1.isSome_erasePlain	replaceable: dropped for LocalisedStellar.isSome_erasePlain (model, Recognition)
+L1.rename_siteRay	replaceable: dropped for LocalisedStellar.rename_siteRay (model, Interface)
+L1.shapedOfAdmissible	merged: an unconditional wrapper; its name goes to the discharged form 
+L1.D2AdmissibleStatement	inlined: a statement proposition, written out in the theorem that used it
+L1.Fact0Statement	inlined: a statement proposition, written out in the theorem that used it
+L1.ShapedOfAdmissibleStatement	inlined: a statement proposition, written out in the theorem that used it
+L1.Term.ground_subst	replaceable: dropped for LocalisedStellar.ground_subst (model, TestNormalForms)
+L1.Term.subst_of_ground	replaceable: dropped for SourceStellar.FreeTermLifts.subst_of_ground (main, PR02, stated with Term.Ground)
+L1.Term.subst_subst	replaceable: dropped for SourceStellar.SourceDualDescent.subst_subst (main)
+L1.D4ForwardStatement	inlined: a statement proposition, written out in the theorem that used it
+L1.IsNegPar	replaceable: dropped for LocalisedStellar.IsNegPar (one inductive, in PR 5)
+L1.d4_subst_siteRay	replaceable: dropped for LocalisedStellar.subst_siteRay (model, GNetFusion)
+L1.D4Statement	inlined: a statement proposition, written out in the theorem that used it
+L1.D4CounitPartitionStatement	inlined: a statement proposition, written out in the theorem that used it
+L1.D4NoTensorStatement	inlined: a statement proposition, written out in the theorem that used it
+L1.D4PayloadStatement	inlined: a statement proposition, written out in the theorem that used it
+L1.D4SignStatement	inlined: a statement proposition, written out in the theorem that used it
+L1.D4SymmetryStatement	inlined: a statement proposition, written out in the theorem that used it
+L1.D4TriplesStatement	inlined: a statement proposition, written out in the theorem that used it
+L1.subst_siteRay	replaceable: dropped for LocalisedStellar.subst_siteRay (model, GNetFusion)
+L1.tensorCount_dual	replaceable: dropped for LocalisedStellar.tensorCount_dual (model, SignTestedCut)
+L2.D4Unique	inlined: a statement proposition, written out in the theorem that used it
+L2.d4Unique	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.eq_negParObj	merged: an unconditional wrapper; its name goes to the discharged form eq_negParObj_of_D4Unique
+L2.fox_negPar_canonical	merged: an unconditional wrapper; its name goes to the discharged form fox_negPar_canonical_of_D4Unique
+L2.isNegPar_iff_L1	replaceable: dropped for Iff.rfl once IsNegPar is one inductive
+L2.parObj_negParObj	merged: an unconditional wrapper; its name goes to the discharged form parObj_negParObj_of_D4Unique
+L2.structure_eq_negParObj	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.k3_plainTerm_cutSubst	replaceable: dropped for oneStar_plainTerm_cutSubst (R00OneStarCut, PR 11)
+L2.OneStarCutStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.eq_typedClass_of_isCMor	merged: an unconditional wrapper; its name goes to the discharged form eq_typedClass_of_isCMor_of
+L2.typedClass_comp	merged: an unconditional wrapper; its name goes to the discharged form typedClass_comp_of
+L2.typedClass_isCMor	merged: an unconditional wrapper; its name goes to the discharged form typedClass_isCMor_of
+L2.unaryK3	merged: an unconditional wrapper; its name goes to the discharged form unaryK3_of
+L2.mc_erasedPos	replaceable: dropped for erasedPos (R00OneStarCut, PR 11)
+L2.mc_erasedPos_inj	replaceable: dropped for erasedPos_inj
+L2.mc_erasedPos_lt	replaceable: dropped for erasedPos_lt
+L2.mc_erasedPos_unerasedPos	replaceable: dropped for erasedPos_unerasedPos
+L2.mc_getElem_eraseIdx_erasedPos	replaceable: dropped for getElem_eraseIdx_erasedPos
+L2.mc_plainTerm_cutSubst	replaceable: dropped for oneStar_plainTerm_cutSubst (R00OneStarCut, PR 11)
+L2.mc_unerasedPos	replaceable: dropped for unerasedPos
+L2.mc_unerasedPos_lt	replaceable: dropped for unerasedPos_lt
+L2.mc_unerasedPos_ne	replaceable: dropped for unerasedPos_ne
+L2.MultiCutStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.dc_rayRef_starsOf	replaceable: dropped for rayRef_starsOf (from mc_, PR 12)
+L2.dc_starsOf_apply	replaceable: dropped for starsOf_apply (from mc_, PR 12)
+L2.dc_subst_siteRay	replaceable: dropped for LocalisedStellar.subst_siteRay (model, GNetFusion)
+L2.DecompositionStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.decompF_bijective	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.decomposition	merged: an unconditional wrapper; its name goes to the discharged form decomposition_of
+L2.famK3F_surjective	merged: an unconditional wrapper; its name goes to the discharged form famK3F_surjective_of
+L2.generalK3	merged: an unconditional wrapper; its name goes to the discharged form generalK3_of
+L2.explicitRep	merged: an unconditional wrapper; its name goes to the discharged form explicitRep_of
+L2.explicitRepCMor	merged: an unconditional wrapper; its name goes to the discharged form explicitRepCMor_of
+L2.ExplicitRaysOneOutputStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.ExplicitRepCMorStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.ExplicitRepStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.GenMultiCutStatement	inlined: a statement proposition, written out in the theorem that used it
+L4.ground_indexTerm	replaceable: dropped for LocalisedStellar.ground_indexTerm (model, TestFrames), once Ground is Term.Ground
+L4.hasVar_iff_main	replaceable: dropped for Iff.rfl once HasVar is main's
+L2.carrable_iff_injective_X_R00	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.carrable_iff_projection_R00	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.carrable_transfer_R00	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.indexDotX_pullback_or_noCone_R00	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.no_weak_pullback_of_ground_R00	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.not_carrable_indexDotX_R00	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.not_carrable_of_ground_R00	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.sliceCarrable_iff_projection_R00	merged: an unconditional wrapper; its name goes to the discharged form 
+L2.CarrableIffInjectiveXStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.CarrableIffProjectionStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.CarrableTransferStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.CtxOfListStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.EveryObjectReusableStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.FamGroundSigmaExistsStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.FamGroundSigmaMatchesStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.HomFamHomBijectionStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.HomFamHomFunctorStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.IndexDotXPullbackOrNoConeStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.LeafListStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.MIffInMStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.NegParIsoFamObjStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.NoWeakPullbackOfGroundStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.NotCarrableIndexDotXStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.NotCarrableOfGroundStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.ReusableIsoFamObjStatement	inlined: a statement proposition, written out in the theorem that used it
+L2.SliceCarrableIffProjectionStatement	inlined: a statement proposition, written out in the theorem that used it
+L3.TheoremN2	inlined: a statement proposition, written out in the theorem that used it
+L3.TheoremN2GeneralOneUnion	inlined: a statement proposition, written out in the theorem that used it
+L3.parCount_dual	replaceable: dropped for LocalisedStellar.parCount_dual (model, MemberCount)

@@ -1,0 +1,1872 @@
+=================== c3-r00-products/Probe/AdmissibleSeparation.lean
+/-!
+# Research probe (#58, C3), review 29: Theorem D2, pass/fail separation on admissible arrows
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+**Theorem D2** (agent D, §3; `d2a`, `d2b`, `d2_admissible`). For a nonempty apart placement `Θ`
+with leaves `L`, two admissible-shaped constellations are `~E` exactly when every test of `𝒰ᵒ_L` is
+orthogonal to both or to neither; and when they are not `~E`, some test of `𝒰ᵒ_L` is passed by the
+first and failed by the second, and another the other way round. This holds for admissible arrows
+(`d2_admissible`), which are admissible-shaped (`admissibleShaped_of_isAdmissibleArrow`).
+
+**The separating test** (`exists_test_of_not_erasedEquivalent`): for `Φ₁ ≁E Φ₂`, a test of `𝒰ᵒ_L`
+passed by `Φ₂` and failed by `Φ₁`. With `P₁`, `P₂` the star partitions and `t`, `t′` the payload
+tuples of a block, the cases, each a hub test (`Probe.PayloadTrees`):
+- **(α) `P₁ a b` and not `P₂ a b`**: the hub of `P₂`'s transversal through `a` and `b`, with fresh
+  variables (D's case α, M2.9's case 1). `Φ₂` gives a tree; `Φ₁` a double link.
+- **(δ) `P₁ ⊊ P₂`**: the hub of a transversal of `P₂` through `a`, where `P₂ a b` and not `P₁ a b`.
+  `Φ₂` gives a tree; in `Φ₁`, the star of `b` meets no hub ray and is cut off: two classes. **New:**
+  D's case α asks for equal star counts so that neither partition refines the other; this test
+  needs none.
+- **(H3) `P₁ = P₂`, and at a leaf `ℓ₀` of a block, `t ℓ₀` is not an instance of `t′ ℓ₀`**: the
+  hub with fresh variables and one extra ray `∓ℓ₀(g)`, `g` a generic ground instance of `t ℓ₀`.
+  `Φ₁`'s ray at `ℓ₀` has two partners, so `Φ₁ ⊎ T` leaves `𝒰ᵒ_L`; `Φ₂`'s does not link `g`
+  (Lemma G), and the extra ray changes no class (a link correspondence). **Replaces D's H3 trick**,
+  which put a ray of the members' sign in the hub and a pendant beside it.
+- **(γ) at a leaf `ℓ₀`, `t′ ℓ₀` is not an instance of `t ℓ₀`**: the ground `t′ ℓ₀ θ` at `ℓ₀` alone.
+  `Φ₂` gives a solved tree; `Φ₁`'s link at `ℓ₀` is missing, a bridge of the tree, so two classes
+  (main's `DependencyAcyclic.not_linkReach_of_omitted_link`). D's case γ.
+- **(β) every coordinate an instance of the other, and `t′` not jointly an instance of `t`**: the
+  ground `t′θ` on the block. `Φ₂` gives a solved tree; `Φ₁` no class (Lemma G). D's case β.
+- **(flip) `t′` jointly an instance of `t`, not conversely**: `blank ⊎` the hub with the ground `tθ`
+  on the block. `Φ₁ ⊎` the hub is a solved tree, so with the blank two classes; `Φ₂ ⊎` the hub has
+  no class (Lemma G), so with the blank exactly one. **Replaces D's cycle trick**, which needed a
+  component with no class beside one with a single class.
+By Fact 0, the cases are exhaustive (`erasedEquivalent_iff_blocks`, with mutual instances being
+variants).
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/AdmissibleShape.lean
+/-!
+# Research probe (#58, C3), review 29: the admissible shape, and Fact 0
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+**The erased side** (`ShapedSide`). Erasing the plain rays of an admissible-shaped constellation
+(`AdmissibleShaped.erase`) leaves a *shaped side*: finite support, every ray a site ray of the
+members' sign at a leaf, at most one at each leaf (`VehicleSide`), every leaf held, every star
+holding a leaf. It is main's `VariableSide` without its conditions (b), variable payloads, and (e),
+the tree. Erasing keeps the stars, the leaves they hold, the star partition and the payloads at the
+leaves (`holdsSite_erasePlain_iff`, `starPartition_erasePlain`, `payloadAt_erasePlain`). Uniqueness
+at a site survives erasure through main's sorting of the rays (`sortRaysEquiv`,
+`truncation_keepRays`): `atMostOneRayPerSite_erasePlain`.
+
+**D's note** (`admissibleShaped_of_isAdmissibleArrow`): every admissible arrow over a nonempty
+placement is admissible-shaped, from main's `placed`, `AdmissibleAt` (through `sign_of_admissible`
+and `leafCoverage_iff_starPartition`), `placed_atMostOneRayPerSite` and `placed_holdsSite`.
+
+**Fact 0** (`erasedEquivalent_iff_blocks`). Two admissible-shaped constellations are `~E` exactly
+when their star partitions are equal and, block by block, their payload tuples are variants.
+- `(⇒)`: the erasures have no plain ray, so `~E` is presentation equivalence of the erasures
+  (`erasedEquivalent_iff_presentationEquivalent`); an equivalence keeps the star partition (main's
+  `starPartition_presentationEquivalent`) and renames each star's payloads by its permutation (main's
+  `presentationEquiv_refMap`).
+- `(⇐)`: M2.9's construction of an equivalence (`ErasedSeparation`: `occBijection`, `rayBijection`,
+  `starVariant`), with any payloads: the stars matched by their leaves, the rays of matched stars by
+  their leaves, and the variables of each star by the permutation of its block
+  (`presentationEquivalent_of_blocks`).
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/FamM.lean
+/-!
+# Research probe (#58, C3): `Fam_×(M)`, the category of R00's typed unary terms
+
+**Never merged into main.** A probe of review 29 (#58, issuecomment-7226312781), on the research
+branch `research/c3-free-term-lifts`. A plain, self-contained definition of the category
+`Fam_×(M)` that agent K's K3 identifies with the comonoid morphisms between negative `⅋`-products
+(record issuecomment-7224838632, §2; agent K's report, §4; agent F's report, §1). K3 itself is not
+used or proved here.
+
+**Terms.** Over main's `signature` (`TranscendentalSyntax.ProofStructureVehicle`): the binary `dot`
+(symbol `1`), the constants `l = branchTerm .left` (symbol `2`), `r = branchTerm .right`
+(symbol `3`) and `g = gTerm` (symbol `5`), the variable `x = X` (the variable `0`), and
+`indexTerm i` (`LocalisedStellar.Core`), with `indexTerm 0 = r` and `indexTerm (i+1) = l · indexTerm i`.
+`T({x})` is the set of plain terms whose only variable is `x`, ground terms included (`OneVar`).
+
+**M** (agent K's Lemma M, as the definition). `M(i, i′) = {x : i = i′} ∪ {(indexTerm i′)·b : b ∈
+T({x})}` (`M`). Composition is substitution: `inst w t` replaces every variable of `t` by `w`,
+which on `T({x})` is `t[w/x]`. Three facts (agent F's report, §1):
+- (M-a) every `M(i, i′)` contains the two distinct constants `(indexTerm i′)·l` and
+  `(indexTerm i′)·(l·l)` (`M_two_constants`);
+- (M-b) no element of `M` is `l` or `l·l` (`M.ne_l_ll`);
+- (M-c) if `t` contains `x`, then `w ↦ t[w/x]` is injective (`inst_injective`). This is Lemma U(a)
+  (`FreeTermLifts.eq_of_subst_eq`).
+And two of agent E's (Lemma 1(a) and (d)): an element of `M(e, i)` determines `i`
+(`M.sort_unique`), and no subterm of an index term lies in `M` (`not_M_of_subterm_indexTerm`).
+
+**Fam_×(M).** A family `(δ_j)_{j<m}` of sorts is a `Ctx`; the objects of `Fam_×(M)` are the nonempty
+ones (`ObC`), and all of them, the empty family included, are the objects of `C⁺` (`ObCPlus`;
+agent K, §5.2: the empty family is the formal terminal object, with no arrows out of it into a
+nonempty family). An arrow `(δ_j)_{j<m} → (γ_k)_{k<n}` (`Hom`) is a pair `(φ, t)`: `att = φ : [n] → [m]`
+and `t_k ∈ M(δ_{φ k}, γ_k)`. Composition (`Hom.comp`) is substitution, and the laws hold
+(`Hom.comp_id`, `Hom.id_comp`, `Hom.comp_assoc`). The product `Γ ⅋ B` is concatenation
+(`Ctx.append`), with the projection `fst Γ B`.
+
+**Pullbacks** (`Cone`, `Cone.IsPullback`, `HasPullback`, `Carrable`): a cone over `E →p Γ ←σ Δ`
+from a stage `D` is a pair of arrows with `p ∘ u = σ ∘ τ`; a pullback is a cone through which every
+cone from a stage in the class `Ob` factors uniquely, and its apex is in `Ob`. `Ob` is `ObC` for
+`Fam_×(M)` and `ObCPlus` for `C⁺`.
+
+**The unused components** (`unusedList`, `Ctx.unused`, `Ctx.toUnused`): for `φ : [n] → [m]`, the
+components of `E` that `φ` does not reach, in increasing order, and the projection onto them.
+-/
+=================== c3-r00-products/Probe/FamMCarrable.lean
+/-!
+# Research probe (#58, C3): F3.4, the carrable maps of `Fam_×(M)`
+
+**Never merged into main.** A probe of review 29 (#58, issuecomment-7226312781), on the research
+branch `research/c3-free-term-lifts`. It proves agent F's F3.4 (agent F's report, §4; record
+issuecomment-7225925637, §1) in `Fam_×(M)` (`Probe.FamM`), with agent E's concrete form of it,
+Theorem S (issuecomment-7225524588, §1).
+
+**F3.4.** A map `p : E → Γ` has a pullback along every `σ : Δ → Γ` exactly when `p` is
+isomorphic over `Γ` to a product projection `π₁ : Γ ⅋ B → Γ`, or is an isomorphism.
+- In `Fam_×(M)`, on nonempty families: `carrable_iff_projection`.
+- In `C⁺`, with the empty family as the terminal object: `carrablePlus_iff_projection`.
+- In every slice over an object `B₀`: `sliceCarrable_iff_projection`, by `sliceCarrable_iff`: cones
+  in the slice are the cones in `Fam_×(M)`.
+- Concretely (agent E's Theorem S): `p = (φ, t)` is carrable exactly when `φ` is injective and every
+  `t_k` is `x` (`carrable_iff_injective_X`).
+
+**The proof** (agent F's, re-derived; agent E's Theorem S has the same steps).
+- Step 1 (`no_cone_of_term_ne_X`): if `t_{k₀} ≠ x`, the constant map `σ : Y₀ → Γ` with
+  `(indexTerm γ_{k₀})·l` at `k₀`, or `(indexTerm γ_{k₀})·(l·l)` if `t_{k₀}` is the former, admits
+  no cone. A cone needs `w ∈ M` with `t_{k₀}[w/x]` that constant. If `t_{k₀}` contains `x`, then `w`
+  is a subterm of `l` or of `l·l`, against (M-b); if it is ground, it differs from the constant.
+- Step 2 (`no_cone_of_not_injective`): if two outputs come from one component, the two distinct
+  constants of (M-a) at them admit no cone.
+- Step 3 (`exists_projection_of_injective`): then `p` is `π₁` after the permutation of components
+  that lists `φ`'s image first and the unused components after it (`withUnused`).
+- Conversely (`carrable_fst`, `carrable_of_isIso`, `Carrable.comp_isIso`): the pullback of
+  `π₁ : Γ ⅋ B → Γ` along `σ` is `Δ ⅋ B` (`fstCone`), isomorphisms are carrable, and carrability is
+  invariant under an isomorphism of the source.
+- "Has a pullback" is `HasPullback`: a universal cone, with apex and stages in the class of objects.
+  Steps 1 and 2 show more: no cone exists at all, from any stage.
+-/
+=================== c3-r00-products/Probe/FamMZero.lean
+/-!
+# Research probe (#58, C3): F3.6–F3.8, the formal empty object and comprehension
+
+**Never merged into main.** A probe of review 29 (#58, issuecomment-7226312781), on the research
+branch `research/c3-free-term-lifts`. It proves agent F's F3.6, F3.7 and F3.8 (agent F's report,
+§4; record issuecomment-7225925637, §1) in `Fam_×(M)⁰` (`Probe.FamM`).
+
+**`Fam_×(M)⁰`** (`ObZero`, `HomZero`, `HomZero.comp`): `Fam_×(M)` with a strict initial object `0`
+adjoined, as `none`: one arrow from `0` to every object, none from a family to `0`. Its pullbacks are
+universal cones (`ConeZero`, `ConeZero.IsPullback`, `HasPullbackZero`), with apex and stages among
+its objects; `CarrableZero p` says that a map `p` of `Fam_×(M)` has a pullback in `Fam_×(M)⁰` along
+every arrow into its codomain. The convention `Γ ⅋ 0 := 0` concerns products and enters no statement
+here. `hasPullbackZero_iff` reduces these pullbacks to `Fam_×(M)`: the apex `0` is a pullback exactly
+when no family has a cone, and a family is a pullback apex in `Fam_×(M)⁰` exactly when it is one in
+`Fam_×(M)`, since the cones from `0` factor uniquely.
+
+**F3.6** (`carrableZero_indexDotX`, `carrableZero_rDotX`). For all sorts `i` and `e`, the map
+`(indexTerm i)·x : Y_e → Y_i` is carrable in `Fam_×(M)⁰`; for `i = 0` it is `r·x`, agent F's E2
+(`e = 0`) and agent E's `κ` (`e = 1`). Write `σ = (k, s)`, with `s ∈ M(δ_k, i)`.
+- If `s = x`, the pullback is `Δ` with the sort of `k` changed to `e` (`Ctx.resort`).
+- If `s = (indexTerm i)·b` with `b ∈ M(δ_k, e)`, the pullback is `Δ`, with the legs `(k, b)` and the
+  identity.
+- Otherwise no family has a cone (`M.of_inst`), and the pullback is `0`.
+It is not carrable in `Fam_×(M)` (`not_carrable_indexDotX`, by F3.4), and the family it represents is
+not constant: `id_{Y_i}` has no section (`sections_indexDotX_id`), while `(indexTerm i)·x` has one.
+
+**F3.7** (`not_carrableZero_of_ground`, `not_carrable_of_ground`). A map with a ground output is not
+carrable in `Fam_×(M)`, in `C⁺`, or in `Fam_×(M)⁰`. Along agent F's `σ : E ⅋ Y₀ → Γ`, which moves the
+ground output onto the new component `★`, no cone is even a weak pullback for the stage `Y₀`
+(`no_weak_pullback_of_ground`).
+
+**F3.8** (`sections_of_carrableZero`). For `p : E → Γ` carrable in `Fam_×(M)⁰`, the sections of each
+`σ : Δ → Γ` through `p` (`Sections p σ`, the arrows `u` with `p ∘ u = σ`) are none, or in bijection
+with `Hom Δ B` for the constant type `B = E.unused p.att`, the components of `E` that no output
+comes from, by composition with the projection `E → B`. The bijection is natural in `Δ`
+(`toUnused_comp_precomp`), and the stages with a section form a sieve (`Sections.precomp`). This is
+"a proposition times a constant type". Its proof is F3.7 and agent E's Theorem R for maps without
+ground outputs (`sectionsBijection`), whose term step is (M-c), that is, Lemma U(a).
+
+**Lemma U and `Fam_×(M)`.** `Fam_×(M)` is not literally an instance of Lemma U's setting
+(`FreeTermLifts.TuplePresentation`): an arrow whose component is ground remembers the component it
+comes from, which its term tuple forgets, so (U3)'s equality of tuples does not determine arrows.
+For the natural encoding (`encode`, `encodeSubst`), (U2) holds (`encode_comp`) and (U3) fails
+(`encode_not_injective`).
+F3.7 removes ground outputs from a carrable `p`, but a section `u` may still have ground components.
+On the components that `p` uses, their attachment is fixed by `σ` anyway; on the unused ones it is
+free, and is counted by `Hom Δ B`. So the conclusion of Lemma U holds, with `Hom Δ B` for the term
+assignments, and the proof is Lemma U's, with the attachments carried along.
+-/
+=================== c3-r00-products/Probe/FreeTermLifts.lean
+/-!
+# Research probe (#58, C3): Lemma U, the lifts of free term substitutions
+
+**Never merged into main.** A probe of review 29 (#58, issuecomment-7226312781, §3(1)), on the
+research branch `research/c3-free-term-lifts`. It formalises Lemma U of the record
+issuecomment-7225925637, §3, as a theorem about the free terms `SourceStellar.Term σ` of
+`TranscendentalSyntax.Syntax`, for every signature `σ`. It imports nothing else, so it is
+independent of the localised stellar model R00.
+
+**Lemma U** (the record's statement). In a category whose arrows `E → Γ` are tuples `(t_k)` of
+terms over a free signature, in `E`'s variables, with composition by substitution and syntactic
+equality, the sections `{u : p ∘ u = s}` of `p = (t_k)` over `s` are either none, or in natural
+bijection with the choices of terms for the variables that occur in no `t_k`.
+
+**The four hypotheses, and where each is in the statements here** (review 29, §3(1)).
+- (U1) *Componentwise typing.* Every tuple of well-sorted terms is an arrow, each component chosen
+  independently. Here the typing is `A : Nat → Term σ → Prop`, the terms allowed for each variable,
+  and the allowed substitutions are the box `Typed A u : ∀ y, A y (u y)`. The way out is dependent
+  typing, where the allowed values of one variable depend on the values of others.
+- (U2) *Composition is substitution.* Here `comp p u k = (p k).subst u`. The way out is a
+  composition that is not substitution.
+- (U3) *Free terms, with syntactic equality.* Here the terms are the inductive type `Term σ`, the
+  free term algebra of `σ`, compared with Lean's `=`. The way out is equations between terms.
+- (U4) *One tuple per arrow*, one rule per input. Here an arrow `E → Γ` is one tuple `K → Term σ`
+  and a lift is one substitution `Nat → Term σ`. The way out is case analysis, several rules for
+  one input.
+- In the abstract form (`TuplePresentation`), each hypothesis is a field: (U1) `U1`, (U2) `U2`,
+  (U3) `U3_source` and `U3_target` with the codomain `Term σ`, and (U4) the tuple maps themselves.
+
+**What is proved.**
+- (a) Positions (`subtermAt_subst`, `subterm_subst_of_hasVar`): if `x` occurs in `t` at the
+  position `π`, then `t.subst θ` carries `θ x` at `π`. So `t.subst θ = t.subst θ'` gives
+  `θ x = θ' x` (`eq_of_subst_eq`), and conversely (`subst_congr`); together `subst_eq_subst_iff`.
+- (b) The lift decomposition, for a tuple `p : K → Term σ`, any index type `K`:
+  - two lifts of `s` agree on every variable used by `p` (`agree_of_lifts`);
+  - a typed substitution that agrees with a lift on the used variables is a lift
+    (`comp_eq_of_agree`); together `comp_eq_iff_agree`;
+  - the bijection `liftsBijection : Lifts A p s ≅ PLift (Solvable A p s) × UnusedAssignment A p`,
+    by restriction to the unused variables (`lemmaU`). `PLift (Solvable A p s)` is the type with
+    one element when `s` has a lift and none otherwise.
+- (c) Naturality (`Lifts.precomp`, `restrict_precomp`, `Solvable.precomp`): precomposition with a
+  substitution `τ` of the stage's variables carries the lifts of `s` to the lifts of `s ∘ τ` and
+  commutes with the restriction.
+- The abstract form (`TuplePresentation.lemmaU`): the same bijection for any hom-sets presented by
+  term tuples under (U1)–(U4).
+
+**Variables.** Substitutions act on all variables `Nat`. For a tuple in `E`'s variables
+`y₁ … y_m` only, with values in the terms over a stage `Δ`, take `A y` to be the terms over `Δ` of
+`y`'s sort for each `y_j`, and `A y := (· = .var y)` for every other `y`: those variables are
+unused, and their factors in `UnusedAssignment` are singletons.
+
+**Not here.** Sorted variables beyond the box typing; input patterns (the record's sketch of one
+pattern per input). `Fam_×(M)` is not literally an instance of `TuplePresentation`: a ground
+component of an arrow remembers the component it comes from, which its tuple forgets. Its analogue
+of Lemma U (agent E's Theorem R, and F3.8), proved by the same argument with the attachments carried
+along, is in `Probe.FamMZero`; its term step is `eq_of_subst_eq`.
+-/
+=================== c3-r00-products/Probe/PayloadTrees.lean
+/-!
+# Research probe (#58, C3), review 29: hub tests with any payloads
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+**The hub tree** (`hubTree Θ Q N f e`): M2.9's colour tree of a partition `Q` of the leaves
+(`ErasedSeparation`, `LeafPart`), with any plain payload `f ℓ` at each leaf in place of a constant,
+and possibly one extra ray `∓ℓ₀(g)` of the tests' sign in the star of `ℓ₀`'s block (`e = some (ℓ₀,
+g)`), at the position `N`. Agent D's hub tests T(P, H, s) (§1) are the hub trees of the partition
+`oneBlockPart Θ H` (the block `H` and singletons): `f ℓ` a fresh variable (`.var ℓ.key`), or a
+ground term. The extra ray is the probe's replacement for D's H3 trick (see
+`Probe.AdmissibleSeparation`).
+- It is in `𝒰ᵒ_L` (`hubTree_universe`): every ray has the tests' sign, so it has no link.
+- With no extra ray it is a test side (`hubTree_testSide`), and its star partition for the tests'
+  signs is `Q` (`starPartition_hubTree`).
+
+**The frame with a shaped side** `V` (the erasure of an admissible-shaped constellation).
+- Its links are frame links: `V`'s ray at a leaf `ℓ` and the tree's ray at `ℓ`, when their payloads
+  unify (main's `frameLink_of_linkedRefs`); it is weakly site-matched (`hub_weakSiteMatched`), and
+  site-matched when every pair unifies (`hub_siteMatched`).
+- **One family solves the links** (`hub_linksSolved`): a substitution `μ k` for each star of `V`, and
+  at the tree's stars the substitution sending the fresh variable of `ℓ` to `V`'s payload at `ℓ`
+  under `μ`. A fresh variable takes any value; a ground payload must be met by `μ`.
+
+**The verdicts.**
+- `orthogonal_hub`: a tree of partitions and a solving family give one class (M2.9's
+  `LeafPart.orthogonal_colourTree`).
+- `not_orthogonal_hub_of_doubleLink`: two leaves in one star of `V` and one block of `Q` give a
+  closed walk, hence infinitely many classes (M2.9's `LeafPart.not_orthogonal_colourTree`).
+- `noClass_hub`: when the tree's payloads at the leaves of a star `k` of `V` are ground and not
+  jointly an instance of `k`'s payloads, there is no class (main's `exists_centre_substitution`).
+- `not_singleClass_hub_of_not_reach`: with a solving family and no cycle, two stars that do not reach
+  each other give at least two classes (main's
+  `RawConstellation.AtMostOnePartner.singleClass_iff_of_linksSolvedBySubstitutions`).
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00Axioms.lean
+/-!
+# Research probe (#58, C3): the axioms of the headline theorems of review 29's R00 probe
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`. Each `#print axioms` below is expected to report a subset
+of `propext`, `Classical.choice` and `Quot.sound`.
+-/
+=================== c3-r00-products/Probe/R00Bridge.lean
+/-!
+# Research probe (#58, C3): the bridge from `Fam_×(M)` to R00's `C`, unconditionally
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+Agent L4's abstract results on `Fam_×(M)` (`Probe/FamM.lean`, `Probe/FamMCarrable.lean`,
+`Probe/FamMZero.lean`, untouched) carried to R00's category `C` through K3. The statements are those
+fixed in `Probe/R00BridgeStatements.lean`. The proofs are in `Probe/R00BridgeBasics.lean` (the
+identification and essential surjectivity) and `Probe/R00BridgeTransport.lean` (the transports, given
+the basics). Here each transported theorem is instantiated with the basics, suffixed `_R00`.
+
+The stages are the reusable objects (`IsReusable`), which are all the objects of `C`
+(`everyObjectReusable`), and every one is isomorphic to a `famObj` (`reusableIsoFamObj`). So each
+statement covers every object, not only the `famObj`.
+
+**Not transported** (see `Probe/R00BridgeStatements.lean`, the section on non-transports):
+- F3.6 in `C⁰` (`carrableZero_indexDotX`) and F3.8 (`sections_of_carrableZero`) need an adjoined `0`.
+  R00's `C` has none, and none is invented here. The weaker statement that does transport is
+  `indexDotX_pullback_or_noCone_R00`.
+- `C⁺`'s formal terminal object: `C` has no terminal object (Theorem T, `noTerminal_negPar`).
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00BridgeBasics.lean
+/-!
+# Research probe (#58, C3): the bridge from `Fam_×(M)` to `C`, the basic statements proved
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+Proofs of the basic statements of `Probe/R00BridgeStatements.lean`, as stated there; that file is
+not edited. Its transfer and its transported theorems (`CarrableTransferStatement`, the F3.4, F3.6
+and F3.7 statements, and `IndexDotXPullbackOrNoConeStatement`) are not proved here. Of its
+section 4, only the two statements on `groundSigma` are.
+
+1. **(a) The identification** of L2's `FamHom` with L4's `Hom`.
+   - `ctxOfList_spec : CtxOfListStatement`. The first equation is core's `List.ofFn_getElem`. The
+     second is propositional: the lengths by `List.length_ofFn`, the sorts by
+     `List.getElem_ofFn`, joined by `bb_ctx_ext`. The third is `List.length_pos_iff`.
+   - `mIffInM : MIffInMStatement`. `M` and `InM` have one shape, and L4's `OneVar` is L2's
+     `IsUnary` (`bb_oneVar_iff_isUnary`, through L4's `ProbeFamM.hasVar_iff_main`).
+   - `homFamHom_bijection : HomFamHomBijectionStatement` and
+     `homFamHom_functor : HomFamHomFunctorStatement`, both by `rfl`: the data agree on the nose,
+     the typings are proofs, and `inst w t` is `substX t w` by definition (`inst_eq_substX`).
+2. **Every object of `C` is reusable**:
+   `everyObjectReusable hMGU : EveryObjectReusableStatement hMGU`. The laws of an object are a
+   commutative `⅋`-comonoid on classes, and representatives form one in L1's sense
+   (`exists_commParComonoid_of_isComonoid`). L1's `d4`, (ii) ⇒ (iii), makes the carrier a `⅋` of
+   negative literals, and `isNegPar_iff_L1` with `isReusable_iff` concludes.
+3. **(b) Essential surjectivity.**
+   - `leafAtoms_spec : LeafListStatement`, by induction. `leafAtoms` is nonempty on every formula,
+     not only on a `⅋` of negative literals (`bb_leafAtoms_ne_nil`).
+   - `negParIsoFamObj hMGU : NegParIsoFamObjStatement hMGU`, by induction on `IsNegPar`: the
+     identity at a literal, and at `B ⅋ C` the uniqueness of products (`bb_iso_famObj_append`).
+   - `reusableIsoFamObj hMGU : ReusableIsoFamObjStatement hMGU`, its corollary.
+4. **`groundSigma` on `FamHom`.** `famGroundSigma_exists : FamGroundSigmaExistsStatement`, with the
+   explicit hom `bb_famGroundSigma`, whose typing at `k₀` is L4's `M.of_ground` read on `InM`
+   (`bb_inM_of_ground`); and `famGroundSigma_matches : FamGroundSigmaMatchesStatement`.
+
+**The categorical lemmas**, on the binary products of `C`, in `CHom` terms. Past the reading of
+`IsProductIn`, they use `CHom.comp`, `CHom.id` and the category laws only.
+- `bb_IsProd p₁ p₂`: `P`, with `p₁` and `p₂`, is a product, the pairing existing and unique. L2's
+  `IsProductIn` gives one (`bb_isProd_of_isProductIn`).
+- An isomorphism cancels on the left (`bb_cancel_left`). A product stays one after isomorphisms on
+  its factors (`bb_isProd_postIso`). Two products of the same factors are isomorphic
+  (`bb_isProd_iso`).
+- A product of a product is a product of the regrouped factors: if `P = A × Q`, `Q = B × C` and
+  `T = A × B`, then `P = T × C` (`bb_isProd_assoc`).
+- So `famObj ((i :: l) ++ (j :: l'))` is a product of `famObj (i :: l)` and `famObj (j :: l')`
+  (`bb_famObj_append_isProd`, by induction on `l`), the step at `B ⅋ C` above.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00BridgeStatements.lean
+/-!
+# Research probe (#58, C3): the bridge from `Fam_×(M)` to `C`, statements
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+Statements only, written before any proof. They carry agent L4's results on `Fam_×(M)`
+(`Probe/FamM.lean`, `Probe/FamMCarrable.lean`, `Probe/FamMZero.lean`, namespace `ProbeFamM`) to
+`C`, the category of commutative `⅋`-comonoids of R00's admissible `∗`-polycategory
+(`CObj (admStar hMGU)`, `CHom`). The vehicle is K3: `famK3F` is a bijection on every hom-set
+between nonempty families, and it preserves identities and composition (`generalK3`). Each
+`…Statement` is a `Prop`, and none is proved here. The maps of (a) take `MIffInMStatement` as an
+argument, and so do the statements that use them. No other declaration takes a statement as a
+hypothesis.
+
+1. **`C`'s own notions**, L4's field for field, relative to a class `Ob` of stages: `CIsIso`,
+   `CCone`, `CCone.IsPullback`, `CHasPullback`, `CCarrable`, and the slice versions `CSliceCone`,
+   `CSliceCone.IsPullback`, `CHasSlicePullback`, `CSliceCarrable`. For R00 the stages are the
+   reusable objects, `IsReusable hMGU`, in the place of L4's `ObC`. By
+   `EveryObjectReusableStatement` [to do], they are all of `C`'s objects. Fox's `parObj` and its
+   `π₁` (`parProj₁`) stand for L4's concatenation `Ctx.append` and `fst`.
+2. **(a) The identification** of L2's `FamHom` with L4's `Hom`, through `ctxOfList`.
+   - `listOfCtx` and `CtxOfListStatement` give the objects.
+   - `MIffInMStatement` says that L4's `M` is L2's `InM`.
+   - `inst_eq_substX` (`rfl`) says that L4's `inst w t` is L2's `substX t w`.
+   - `homOfFamHom` and `famHomOfHom` are the explicit maps, with `att ↔ φ` and `term ↔ t`.
+   - `HomFamHomBijectionStatement` and `HomFamHomFunctorStatement` say that the maps are inverse
+     and preserve identities and composition.
+3. **(b) Essential surjectivity**: `leafAtoms`, `LeafListStatement`, `NegParIsoFamObjStatement`
+   (`negParObj A ≅ famObj (leafAtoms A)`), and `ReusableIsoFamObjStatement`: every reusable
+   object is isomorphic to a `famObj (i :: l)`.
+4. **(c) The transported theorems**, each named after L4's original. They are preceded by the
+   transfer, `CarrableTransferStatement`: `famK3F f` is carrable in `C` exactly when L4's
+   `homOfFamHom f` is carrable in `Fam_×(M)`. That is not one of L4's theorems; it is the step that
+   the transports are expected to go through, with (b).
+   - F3.4: `CarrableIffProjectionStatement`, `CarrableIffInjectiveXStatement`,
+     `SliceCarrableIffProjectionStatement`;
+   - F3.7: `NotCarrableOfGroundStatement` and `NoWeakPullbackOfGroundStatement`. The latter uses
+     `IsFamGroundSigma`, L4's `groundSigma` read on `FamHom`; `FamGroundSigmaExistsStatement` and
+     `FamGroundSigmaMatchesStatement` support it;
+   - F3.6: `famIndexDotX` and `NotCarrableIndexDotXStatement`.
+5. **What is not transported** (section 5): `Fam_×(M)⁰` (F3.6's `carrableZero_indexDotX`, F3.7's
+   `not_carrableZero_of_ground`, F3.8's `sections_of_carrableZero`) and `C⁺`'s formal terminal
+   object (`carrablePlus_iff_projection`). One precise weaker statement is kept:
+   `IndexDotXPullbackOrNoConeStatement`, the `0`-free content of `carrableZero_iff` for
+   `famIndexDotX`. It lives in `C`, not in a `C⁰`.
+
+**The deliberate differences from L4**, in general; each statement's docstring has its own.
+- The stages `IsReusable hMGU` replace `ObC`. L4's theorems with a general class `Ob`
+  (`carrable_iff_injective_X`, `not_carrable_of_ground`) are stated for this one class only.
+- L4's families are any `Ctx`, the empty one included. Here the objects are those of `C`, which
+  correspond, through K3 and (b), to the nonempty families only. `famK3F` takes lists of the form
+  `i :: l`.
+- Fox's `⅋` replaces concatenation in the abstract statements. In the concrete ones, `famK3F`
+  carries concatenation to `famObj (δs ++ δs')`. That object is isomorphic to Fox's
+  `parObj (famObj δs) (famObj δs')`, but not equal to it.
+- The concrete statements are about `famK3F f`, for `f : FamHom`. L4's are about `p : Hom E Γ`.
+- `groundSigma` is characterised (`IsFamGroundSigma`), not constructed. Its typing needs
+  `M.of_ground` read on `InM`, which is a proof.
+
+The labels: [Lean research] for every declaration here. Every `…Statement` is stated, not proved.
+Every "proof route" in a docstring is [to do], and every "[hand]" remark is unchecked in Lean.
+-/
+=================== c3-r00-products/Probe/R00BridgeTransport.lean
+/-!
+# Research probe (#58, C3): the bridge from `Fam_×(M)` to `C`, the transports
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+Proofs of the transported statements of `Probe/R00BridgeStatements.lean`: the transfer
+`CarrableTransferStatement`, and agent L4's F3.4, F3.6 and F3.7 (`Probe/FamMCarrable.lean`,
+`Probe/FamMZero.lean`) read in `C`. The basic statements of that file are not proved here. Each
+theorem takes the ones it uses as arguments, and its name ends in `_of`.
+- `HomFamHomBijectionStatement`, `HomFamHomFunctorStatement`: L2's `FamHom` is L4's `Hom`.
+- `CtxOfListStatement`: every object of L4's `Fam_×(M)` is a `ctxOfList (b₀ :: bs)`.
+- `ReusableIsoFamObjStatement`: every reusable object is isomorphic to a `famObj (i :: l)`.
+- `MIffInMStatement`, for the statements that do not quantify over it.
+- `EveryObjectReusableStatement` and `FamGroundSigmaMatchesStatement`, for the core of F3.7 only.
+
+**The method.** The category theory is proved once, for a category given as data (`bt_Cat`), and
+read in three instances: L2's `Fam_×(M)` on all lists (`bt_famCat`), L4's on all families
+(`bt_l4Cat`), and `C` (`bt_cCat`).
+- Cones, pullbacks relative to a class of stages, carrability, weak pullbacks and products
+  (`bt_Cat.Cone`, `bt_Cat.IsPullback`, `bt_Cat.HasPullback`, `bt_Cat.Carrable`, `bt_Cat.Weak`,
+  `bt_Cat.IsProd`) are L4's definitions, field for field. `C`'s notions of
+  `Probe/R00BridgeStatements.lean` and L4's are these, up to the structures (`bt_cCarrable_iff`,
+  `bt_l4Carrable_iff` and the other bridges).
+- The invariance under isomorphisms. Of the stages: `bt_Cat.Reach Ob Ob'` says that every object
+  of `Ob` is isomorphic to one of `Ob'`. With `Reach` both ways, carrability and having a pullback
+  do not depend on the class (`Carrable.mono`, `HasPullback.mono`); one way suffices for the
+  absence of cones, for weak pullbacks and for products (`NoCone.mono`, `NoWeak.mono`,
+  `IsProd.mono`). Of a cospan's two sources and its target: `bt_Cat.CospanEquiv`, built by
+  `CospanEquiv.ofIsos` and `CospanEquiv.ofTarget`. Of a product: `IsProd.comp_iso`,
+  `IsProd.iso_comp`, and the uniqueness of products, `IsProd.iso`.
+- A fully faithful functor on an indexed family of objects (`bt_Transfer`) carries cones,
+  pullbacks, carrability, the absence of cones, weak pullbacks, isomorphisms and products, with the
+  indexed objects as the stages (`bt_Transfer.carrable_iff` and the others).
+- Two transfers start from L2's `Fam_×(M)` on the lists `i :: l`: K3 to `C` (`bt_k3T`, `famK3F`,
+  by `generalK3`), and the identification (a) to L4's `Fam_×(M)` (`bt_l4T`, `homOfFamHom`). With
+  the stages up to isomorphism (`bt_reach_reusable`, `bt_reach_obC` and the others), they give
+  `carrableTransfer_of`.
+- L4's theorems are about `single e`, `E.append (single 0)` and `Γ.append B`; their K3 images are
+  about `ctxOfList [e]`, `ctxOfList (δs ++ [0])` and `ctxOfList (γs ++ βs)`. The reindexings
+  `bt_single`, `bt_starIso` and `bt_appendIso` are isomorphisms of L4's `Fam_×(M)` between them
+  (`bt_reindex`).
+
+**The transports.**
+- The transfer, `carrableTransfer_of`: `famK3F f` is carrable in `C`, with the reusable stages,
+  exactly when `homOfFamHom f` is carrable in L4's `Fam_×(M)`.
+- F3.4: `carrableIffInjectiveX_of` (L4's `carrable_iff_injective_X`), `carrableIffProjection_of`
+  (`carrable_iff_projection`) and `sliceCarrableIffProjection_of` (`sliceCarrable_iff_projection`).
+  K3 carries L2's product `γs ++ βs` to a product of `famObj γs` and `famObj βs`
+  (`bt_isProd_famAppend`), isomorphic to Fox's `parObj` by the uniqueness of products. Conversely,
+  the pullback of Fox's `π₁ : Γ ⅋ B → Γ` along `σ : Δ → Γ` is `Δ ⅋ B`
+  (`bt_Cat.carrable_of_isProd`). The slices reduce to `C` as in L4 (`bt_cSliceCarrable_iff`).
+- F3.7: `notCarrableOfGround_of` (`not_carrable_of_ground`); `noWeakPullbackOfGround_of`
+  (`no_weak_pullback_of_ground`), from `noWeakPullbackOfGround_reusable_of`, its form for a
+  reusable apex, which needs no `EveryObjectReusableStatement`.
+- F3.6: `notCarrableIndexDotX_of` (`not_carrable_indexDotX`) and `indexDotXPullbackOrNoCone_of`
+  (`carrableZero_iff` and `carrableZero_indexDotX`, read in `C`).
+
+**Corrections.** None. Every statement is proved as written, under the hypotheses above. The one
+addition is `noWeakPullbackOfGround_reusable_of`.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00Composites.lean
+/-!
+# Research probe (#58, C3): the unary case of K3, given the one-star composite
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+`Probe/R00TypedArrows.lean` gives K3's unary maps `F(t) = [h_t]`, `h_t = [+0(x), −1(t)]`, as arrows
+`Yᵢ → Yᵢ′` of `admStar` for `t ∈ M(i, i′)`, faithfully (`typedClass_inj`), with `F(x) = 1_{Yᵢ}`
+(`typedClass_X`). Here is the rest of the unary case, given the one-star composite
+`T : OneStarCutStatement hMGU` (`Probe/R00OneStarStatement.lean`). Every theorem that needs a
+composite takes `T` as an explicit argument and has the suffix `_of`.
+- (M2) and (M1) (`typedClass_presEps_of`, `typedClass_presDelta_of`): `F(t)` is a comonoid
+  morphism (`typedClass_isCMor_of`).
+- `F` preserves composition (`typedClass_comp_of`): `F(t′) ∘ F(t) = F(t′[t/x])`.
+- Fullness (`eq_typedClass_of_isCMor_of`): every comonoid morphism `Yᵢ → Yᵢ′` is some `F(t)`.
+- The bijection, packaged with faithfulness and identities (`unaryK3_of`).
+
+**The method.** Write `[…]` for the one star `listStar […]`, and `±k(p)` for the site ray
+`siteRay _ (.address (k, [])) p`. Shulman's composite of two classes is the class of `repComp` of
+representatives (main's `homComp_cls`, by definition), and `repComp` is the wired cut of the
+operands named at the composite's roots (`repComp_eq`). Naming a one-star arrow is a table
+relocation of its rays (`k3_named_listStar`, `k3_named_two`, `k3_named_three`), so the named
+operands are one-star members of the two sides of the cut, and `T` computes their wired cut
+(`repComp_oneStar_of`): the free rays of the first star, then those of the second under
+`cutSubst u N`. Equal classes are `~ps` (`cls_eq`, `cls_eq_iff`), and `~ps` is a congruence of
+`repComp` (`repComp_plainSite_congr`).
+- (M2): `ε_{Yᵢ′}` named is `[+2(X)]`, and `ε ∘ h_t = [+0(X)] = ε_{Yᵢ}` (`repComp_discard_of`).
+- (M1): `δ ∘ h_q = [+0(X), −1(q), −2(q)]`; `h_q ∘₁ δ = [+0(X), −1(X), −2(q[σ₁])]`, and `h_q`
+  composed into its middle entry gives `[+0(X), −1(q[σ₁]), −2(q[σ₂])]`, with `σ₁ = cutSubst X 1`
+  and `σ₂ = cutSubst X N`. So `h_q` preserves `δ` exactly when these two are `~ps`
+  (`presDelta_cls_iff_of`), which they are for a unary `q`, both being `[+0(X), −1(q), −2(q)]`.
+- Composition: `h_{t′} ∘ h_t = [+0(X), −1(t′[t/x])] = h_{t′[t/x]}`, since `t′` is unary.
+- Fullness. A representative is one star (`literal_arrow_one_star`), given by the list `rs` of its
+  rays up to presentation (`exists_listStar_of_admissible`). By Lemma S, `rs` has one ray `+0(p)`
+  and one ray `−1(q)`, with plain payloads, and every other ray is plain
+  (`literal_listStar_shape`). (M2) makes `ε ∘ [rs]`, that is `rs` without `−1(q)`, `~ps` to
+  `[+0(X)]`; so `rs` has no plain ray and `p` is a variable, renamed to `x`: `[rs]` is `h_{q′}` up
+  to presentation (`exists_typedArrow_of_presEps_of`). (M1) on `h_{q′}`: `~ps` of one-star
+  constellations matches the site rays at equal sites, so `q′[σ₁] = q′[σ₂]`, and `σ₁`, `σ₂` differ
+  on every variable but `x` once `N` is above the variables of `q′[σ₁]`: `q′` is unary
+  (`isUnary_of_presDelta_of`). Lemma M at the roots (`typedArrow_isAdmissibleArrow_iff`) puts `q′`
+  in `M(i, i′)`.
+
+The hand computations of the composites in L2's brief are the ones Lean checks here, unchanged:
+the namings, the cut indices (`1`, `3`, `3`, `3`, `2`) and the results.
+
+The generic helpers carry the prefix `k3_`, against clashes with the other files of the namespace.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00Decomposition.lean
+/-!
+# Research probe (#58, C3): K3's decomposition, given the multi-link composite
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+K3's decomposition (`DecompositionStatement`, `Probe/R00DecompositionStatement.lean`): for every
+nonempty family `i :: l` and every `γ`, `decompF : (j, t) ↦ F(t) ∘ π_j`, from
+`Σ j, M((i :: l)ⱼ, γ)` to the comonoid morphisms `famObj (i :: l) → Y_γ`, is a bijection
+(`decomposition_of`). It is proved here given the multi-link composite
+`T₂ : MultiCutStatement hMGU` (`Probe/R00MultiCutStatement.lean`). Every theorem that needs a
+composite takes `T₂` as an explicit argument and has the suffix `_of`. The one-star composite is not
+used: the unary results that enter (`unaryF`, `typedClass_X`, `typedArrow_isAdmissibleArrow`) are
+unconditional, and every composite below is a case of `T₂`.
+
+**The representatives.** Write `N = parList (i :: l)`, `π_s` for its leaf route `s`, `[…]` for the
+star `listStar […]`, `±k(π)(p)` for the site ray `siteRay _ (.address (k, π)) p` and `±k(p)` for
+`±k([])(p)`. A constellation with one star per leaf is `starsOf zs` (`Probe/R00MultiCutStatement`).
+- `Q_{k,t} = starsOf (dc_rays N 0 1 k t)`: `[+0(π_k)(x), −1(t)]` at the leaf `k`, the discard
+  `[+0(π_s)(x)]` at every other leaf `s`. `P_k = Q_{k,x}`.
+- Step 1 (`famProj_eq_cls_of`): `famProj k` is the class of `P_k`, which is admissible. On `[i]` it
+  is `h_x = 1_{Yᵢ}` (`typedClass_X`). On `i :: j :: l`, at `0`, `π₁ = ε ∘ ∂`: the cotensor's arrow
+  is one wire per leaf (`dc_cotensor_equiv`), `[+0([l])(x), −1(x)]` for the first factor, a
+  bystander of the cut, and `[+0(r :: π)(x), −2(π)(x)]` for the leaf `π` of the second, fused with
+  `[+3(π)(x)]` of `ε` (`dc_repComp_head_of`). At `k + 1`, `π₂ = ε ∘ ∂` at the literal first factor
+  (`dc_repComp_tail_of`), then `famProj (j :: l) k` composed through `T₂` at `parList (j :: l)`
+  (`dc_repComp_succ_of`). Admissibility: `IsAdmissibleArrow.congr` and `repComp_mem`.
+- Step 2 (`decompF_eq_cls_of`): `decompF (j, t)` is the class of `Q_{j,t}`, the `T₂` composite
+  `h_t ∘ P_j` at the literal `X_{δⱼ}^⊥` (`dc_repComp_typed_of`).
+- Step 3 (`decompF_injective_of`): `Q_{j,t} ~ps Q_{j′,t′}` matches the star of the output leaf,
+  which holds the input leaf `j`, with that of `j′`, and its payloads by one permutation of the
+  variables (`plainSiteEquivalent_iff`, through `dc_plainSite_starsOf`); that permutation fixes
+  `x`, so `t = t′` for a unary `t`, as every `t ∈ M`, and the routes give `j = j′` (`dc_rays_inj`).
+  Without unarity the claim fails: `Q_{j,y}` and `Q_{j,y′}` are variants for two variables
+  `y, y′ ≠ x`.
+- Step 4 (`famCMor_eq_cls_of`): a comonoid morphism `f : famObj (i :: l) → Y_γ` is the class of
+  `Q_{j₀,q}` for some `j₀` and a unary `q`. By Lemma S (`lemmaS`, `N^⊥` and `[(X_γ^⊥, 1)]`) a
+  representative is one star per input leaf (`dc_exists_starsOf`). (M2), with `T₂` at the literal
+  output (`dc_repComp_discard_of`): `ε_γ ∘ f` is `f` without its output ray, and `~ps` to
+  `ε_N = ⊎ₛ[+0(π_s)(x)]`; so every star is its input ray `+0(π_s)(y)`, `y` a variable, but the
+  holder `j₀` of the output leaf, which is `[+0(π_{j₀})(y), −1(q)]`, and a renaming per star makes
+  it `Q_{j₀,q}` (`dc_normal_of_presEps`). (M1): `δ_γ ∘ Q` is a `T₂` composite at the literal output
+  (`dc_repComp_copy_of`), `Q ∘₁ δ_N` and `Q ∘₂ (Q ∘₁ δ_N)` are `T₂` composites at the compound input
+  `N`, where each star of `δ_N` holds one cut leaf (`dc_repComp_inner_of`, `dc_repComp_outer_of`);
+  the outputs of the star `j₀` are `−1(q), −2(q)` on one side and `−1(q[σ₁]), −2(q[σ₂])` on the
+  other, so `q[σ₁] = q[σ₂]` and `q` is unary (`dc_isUnary_of_presDelta_of`), as in
+  `isUnary_of_presDelta_of`.
+- Step 5 (`inM_of_rays_admissible`): Lemma M for many inputs. If `Q_{k,q}` is an admissible arrow,
+  with `q` unary, then `q ∈ M((i :: l)ₖ, γ)`. Main's patterned test of the placement
+  (`exists_patternedTest`) has the ground `(i :: l)ₖ·b` at the input leaf `k` and `γ·y` at the
+  output leaf; with `Q` it makes a one-class tree (`placed_test_oneClassTree`), solved by one
+  substitution per star (`OneClassTree.solvable`), and both leaves of the star `k` are linked
+  (`placed_test_siteMatched`). So the substitution of the star `k` sends `x` to `(i :: l)ₖ·b` and
+  `q[(i :: l)ₖ·b/x]` to `γ·κ(y)`, which unifies with `γ·Y`, for each branch `b`; Lemma M from the
+  ground instances (`inM_of_ground`) concludes. No new test is built.
+- Surjectivity (`decompF_surjective_of`) is Steps 4 and 5 with Step 2.
+
+**The composites, as `T₂` computes them** (namings at the composite's roots, the cut index first):
+`π₁ = ε ∘ ∂`, index `2`, `∂` at `0, 1, 2` and `ε` at `3`; `π₂ = ε ∘ ∂`, index `2`, `∂` at `0, 2, 1`
+and `ε` at `3`; `P′_k ∘ π₂`, index `2`, `π₂` at `0, 2` and `P′_k` at `3, 1`; `h_t ∘ P_j`, index `2`,
+`P_j` at `0, 2` and `h_t` at `3, 1`; `ε_γ ∘ f`, index `1`, `f` at `0, 1` and `ε_γ` at `2`;
+`δ_γ ∘ Q`, index `3`, `Q` at `0, 3` and `δ_γ` at `4, 1, 2`; `Q ∘₁ δ_N`, index `3`, `δ_N` at
+`0, 3, 1` and `Q` at `4, 2`; `Q ∘₂ I`, index `3`, `I` at `0, 3, 1` and `Q` at `4, 2`. A naming is a
+table relocation of the rays (`dc_named_starsOf`, `dc_tableReloc_ray`). `T₂`'s conditions on the
+free rays are not checked composite by composite: they follow from the admissibility of the named
+operands (`dc_free_X`, `dc_free_Y`), so the wrapper `dc_repComp_of` asks only for the cut rays.
+
+The generic helpers carry the prefix `dc_`, against clashes with the other files of the namespace.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00DecompositionStatement.lean
+/-!
+# Research probe (#58, C3): the statement of the decomposition of `C(famObj δs, Yγ)`
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+K3's decomposition of the comonoid morphisms from a `⅋` of literals into a literal: every one is
+`F(t) ∘ π_j` for exactly one input `j` and one `t ∈ M(δs[j], γ)` (`decompF`,
+`DecompositionStatement`). Stated here as a proposition before its proof, so that the general K3
+can be written against it.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00ExplicitRep.lean
+/-!
+# Research probe (#58, C3): the explicit representative of `famK3F`
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+The statements of `Probe/R00ExplicitRepStatements.lean`, proved as stated there. The one-output
+agreement (`explicitRaysOneOutput`) and the admissibility of `⊎ₛ [explicitRays f s]`
+(`explicitRays_isAdmissibleArrow`, the step that `Probe/R00GeneralK3.lean` leaves open) are
+unconditional. The class (`explicitRep_of`) and its corollary (`explicitRepCMor_of`) take the
+multi-link composite with several cut rays per star, `G : GenMultiCutStatement hMGU`, as an explicit
+argument; it is used once, for the composite `∂ ∘ E` below.
+
+Notation as in `Probe/R00Decomposition.lean`: `[…]` is the star `listStar […]`, `±r(π)(p)` the site
+ray `siteRay _ (.address (r, π)) p`, `±r(p)` is `±r([])(p)`. `N = parList (i :: l)`, with the leaf
+routes `π_s`; `M = parList (j :: l′)`, with the leaf routes `π′_k`; `E = ⊎ₛ [explicitRays f s]`. For
+two or more outputs, `M = X_j^⊥ ⅋ D` with `D = parList (j′ :: l″)`, whose leaf routes are `π″_k`,
+and `f_tail` (`er_tail`) is `f` on the outputs after the first: `π′_0 = [l]`,
+`π′_{k+1} = r :: π″_k`.
+
+- **One output** (`explicitRaysOneOutput`): `List.finRange 1` is `[0]`, and the two cases of
+  `φ 0 = s` give the two cases of `dc_rays`.
+- **Admissibility** (`explicitRays_isAdmissibleArrow`), by induction on the outputs: route (B), a
+  composite of admissible arrows, then main's par rule. No test is built, and `G` is not used.
+  - One output: `E` is `Q_{φ 0, t 0}` (`explicitRaysOneOutput`), admissible by `decompF_eq_cls_of`
+    with the multi-link composite `wiredCut_multi`.
+  - Outputs `j :: j′ :: l″`: the unpacked pairing `P = E_{f_tail} ∘₂ (Q_{φ 0, t 0} ∘₁ δ_N)`, over
+    `N^⊥, X_j^⊥, D` at the roots, is admissible (`repComp_mem`). Both cuts are at the input `N`,
+    where each star of the first operand holds one cut ray, so `wiredCut_multi` computes them
+    (`dc_repComp_inner_of`, `er_repComp_outer_of`): `P ~ps ⊎ₛ [er_qRays f 0 1 2 s]`, the star of `s`
+    being `+0(π_s)(x)`, then `−1(t_0)` if `φ 0 = s`, then `−2(π″_k)(t_{k+1})` for the `k` with
+    `φ (k + 1) = s`, in increasing `k`. The payloads are unary, so the cuts' substitutions keep
+    them. A relocation that moves the roots `1` and `2` to the children `(1, [l])` and `(1, [r])`
+    sends `⊎ₛ [er_qRays f 0 1 2 s]` to `E` (`er_qRays_reloc`), so `E` is an admissible arrow over
+    `N^⊥` at `0`, `X_j^⊥` at `(1, [l])` and `D` at `(1, [r])` (`IsAdmissibleArrow.relocate`), that
+    is over `N^⊥, M` at the roots (main's `isAdmissibleArrow_par_iff`).
+- **The class** (`explicitRep_of`), by induction on the outputs. The route is not the one sketched
+  in the statement file, which computes the projections one by one: it goes through Fox's pairing.
+  - One output: `famK3F f = decompF (φ 0, t 0)` (`famK3F_eq_iff`, `famProj_nil`), whose class is
+    that of `Q_{φ 0, t 0}` (`decompF_eq_cls_of`).
+  - Outputs `j :: j′ :: l″`: `famK3F f` is Fox's pairing `⟨a, b⟩` of `a = decompF (φ 0, t 0)` and
+    `b = famK3F f_tail`, by the uniqueness of `Cotensor.fox`: its projections are those
+    (`famProj_famK3F`, `er_famTail_famK3F`), and it is a comonoid morphism into Fox's object on
+    `X_j^⊥ ⅋ D`, which has the structure of `famObj (j :: j′ :: l″)` (`structure_eq_negParObj`,
+    `er_isCMor_of_structure`). The pairing is the arrow `h` with `∂ ∘ h = b ∘₂ (a ∘₁ δ_N)`
+    (`Cotensor.unpack_pair`, `Cotensor.inj`), and the right side is the class of `P` (the induction
+    hypothesis for `b`). On representatives, `∂ ∘ E` is the cut at the compound output `M` with the
+    cotensor's wires, one per leaf (`dc_cotensor_equiv`), and the star `s` of `E` holds the cut rays
+    of all the outputs `k` with `φ k = s`: `G` computes it (`er_repComp_cot_of`, through
+    `er_repComp_gen_of`, the analogue of `dc_repComp_of`), again `⊎ₛ [er_qRays f 0 1 2 s]`. So
+    `∂ ∘ [E] = [P] = ∂ ∘ ⟨a, b⟩`, and `[E] = ⟨a, b⟩ = famK3F f`.
+  - The data of the cut: the cut ray of the output leaf `q` is in the star `φ q` (`er_a`), at the
+    position of `q` among the outputs that the star holds, plus one (`er_c`); those positions are
+    exactly the star's positions past the input ray, so the star keeps its input ray alone
+    (`er_kept`), and the held leaves are its outputs in increasing order (`er_genHeld`).
+- **The corollary** (`explicitRepCMor_of`): `(famK3F f).2`, transported along the class equation.
+
+The generic helpers carry the prefix `er_`, against clashes with the other files of the namespace.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00ExplicitRepFinal.lean
+/-!
+# Research probe (#58, C3): K3's explicit representative, unconditionally
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+`Probe/R00ExplicitRep.lean` proves the explicit representative given the generalised multi-link
+composite, and `Probe/R00GenMultiCut.lean` proves that composite (`wiredCut_genMulti`).
+- For every `f : FamHom (i :: l) (j :: l')`, the one constellation `explicitRays f` is an
+  admissible arrow at the root placement, and `famK3F f` is its class (`explicitRep`).
+- So it is a comonoid morphism `famObj (i :: l) → famObj (j :: l')` (`explicitRepCMor`).
+
+`generalK3` is unchanged.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00ExplicitRepStatements.lean
+/-!
+# Research probe (#58, C3): the explicit representative of `famK3F`, statements
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+Statements only, written before any proof. Each `…Statement` is a `Prop`, and none is proved here.
+The only proofs are `rfl`, in examples that evaluate the definitions on closed data. The subject is
+the item that `Probe/R00GeneralK3.lean` leaves open: `famK3F (φ, t)` is the class of the one
+constellation `⊎ₛ [+0(π_s)(x), −1(π′_k)(t_k) : φ(k) = s]`, whose stars hold several output leaves,
+beyond the multi-link composite's hypotheses.
+
+Notation as in `Probe/R00Decomposition.lean`: `[…]` is the star `listStar […]`, `±r(π)(p)` the site
+ray `siteRay _ (.address (r, π)) p`, and `π_s`, `π′_k` are the leaf routes of `parList (i :: l)`
+and `parList (j :: l′)`.
+
+1. **The multi-link composite, several cut rays per star** (`GenMultiCutStatement`). The setting of
+   `MultiCutStatement` (`Probe/R00MultiCutStatement.lean`), with `a`, the star of `X` that holds the
+   cut ray of each leaf, no longer injective. The star `s` holds the cut rays of all the leaves `q`
+   with `a q = s` (`genHeldLeaves`). Its fused star (`genFusedRays`) is its rays off its cut
+   positions (`genKeptRays`, a filter on the positions), then, for each held leaf `q` in increasing
+   order, the rays of `ys q` off `d q` under `cutSubst (u q) (N + q·K)`, with `K` bounding the
+   variables of every `ys q`. The attached stars are renamed apart from `X` and from each other.
+   `MultiCutStatement` is the case of an injective `a`, up to a variant of each fused star.
+2. **The explicit representative** (`explicitRays`, `ExplicitRepStatement`). For
+   `f : FamHom (i :: l) (j :: l′)`, the star of the input leaf `s` is `+0(π_s)(x)`, then
+   `−1(π′_k)(t_k)` for each output `k` with `φ k = s`, in increasing `k`. An input that no output
+   uses keeps the discard `[+0(π_s)(x)]`. The statement: this constellation is an admissible arrow
+   over `(parList (i :: l))^⊥, parList (j :: l′)` at the roots, and its class is `(famK3F f).1`.
+   For one output, `explicitRays f` is `dc_rays` (`ExplicitRaysOneOutputStatement`, and the
+   examples for `decompF` on one input and for `famProj` on `[i]` and on `[e, e′]`). There the
+   statement agrees with `decompF_eq_cls_of` and `famProj_eq_cls_of`.
+3. **The corollary** (`ExplicitRepCMorStatement`): that class is a comonoid morphism
+   `famObj (i :: l) → famObj (j :: l′)`.
+
+The labels: [Lean research] for every declaration here. Every `…Statement` is stated, not proved.
+Every "proof route" in a docstring is [to do], and every "[hand]" remark is unchecked in Lean.
+-/
+=================== c3-r00-products/Probe/R00Fox.lean
+/-!
+# Research probe (#58, C3): Fox's theorem in the category of commutative ⅋-comonoids
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+Abstract: for any right-sided `∗`-polycategory with units in the sense of main's
+`RightStarPolycategoryUnits` (Shulman's Definition 7.2, transcribed), bundled as `StarPoly`, and a
+cotensor `⅋` in the sense of a bijection of composition with a chosen `∂_{A,B} ∈ P(A⅋B; A, B)`
+(`Cotensor`). `Probe/R00FoxModel.lean` instantiates it with R00's admissible arrows (main's
+`admissibleArrows_rightStarUnits`, and the cotensor of `tensorArrow_isCotensor`).
+
+**Conventions.** An arrow from `A` to the list `Δ` is an element of `Hom (A• :: Δ)`, `A• = dual A`.
+`S.comp A g f`, with `g`'s input `A•` first (`Ψ₁ = []`), composes `g` into the output `A` of `f`
+that has `Δ₁` before it and `Δ₂` after it; the outputs of `g` go last (Shulman's order
+`Δ₁, Δ₂, Ψ₁, Ψ₂`). Every statement below is about short concrete lists, so the records' casts
+`ListIso.ofEq` are definitional (`StarPoly.act_ofEq`), and every permutation identity is checked by
+`rfl` on positions (`StarPoly.act_eq_self`).
+
+The category `C` (agent K, final report §3.3): objects are commutative `⅋`-comonoids `(A, δ, ε)`,
+`δ ∈ P(A; A, A)`, `ε ∈ P(A; )` (`IsComonoid`); morphisms are `f ∈ P(A; B)` with (M1)
+`δ_B ∘ f = f ∘₂ (f ∘₁ δ_A)` (`PresDelta`) and (M2) `ε_B ∘ f = ε_A` (`PresEps`). `C_δ` and `C_ε`
+keep one condition each.
+-/
+=================== c3-r00-products/Probe/R00FoxModel.lean
+/-!
+# Research probe (#58, C3): R00's admissible arrows as a `StarPoly` with a cotensor
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+`Probe/R00Fox.lean` proves Fox's theorem and Theorem T's reduction for any right-sided
+`∗`-polycategory with units and a cotensor. Here they are instantiated with R00's admissible
+arrows up to `PlainSiteEquivalent` (main's `admissibleArrows_rightStarUnits`, `admStar`), under the
+library's assumption `hMGU`.
+
+**The cotensor at the level of classes** (`admCotensor`). Main proves that `C ⅋ D` is a cotensor
+for arrows at any apart addresses (`tensorArrow_isCotensor`, Shulman's Definition 2.9 read
+entries-only), and fixes its class at the roots (`cotensorClass`). What the abstract theory needs
+is the bijection of `homComp` with that class on the hom-sets `P(; Λ, C ⅋ D) → P(; Λ, C, D)`. The
+bridge (`cotensor_inj`, `cotensor_surj`): Shulman's composite is the wired cut of the two
+representatives named at the roots (`repComp`); the named cotensor is the cotensor's arrow at the
+composite's addresses (`named_rootCotensor`, by `relocate_etaWires`); the wired cut commutes up to
+presentation (`comp_comm`); main's entries-only bijection applies there; and naming is undone by a
+relocation (`relocate_named`, `named_zipIdx`).
+-/
+=================== c3-r00-products/Probe/R00GenMultiCut.lean
+/-!
+# Research probe (#58, C3): the proof of the multi-link composite, several cut rays per star
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+**The multi-link composite, several cut rays per star** (`wiredCut_genMulti :
+GenMultiCutStatement hMGU`, the proposition of `Probe/R00ExplicitRepStatements.lean`, proved as
+stated there). The setting of `wiredCut_multi` (`Probe/R00MultiCut.lean`), with `a`, the star of
+`X` that holds the cut ray of each leaf, no longer injective: the star `xs s` holds the cut rays
+`−w·π_q(u_q)` of all the leaves `q` with `a q = s` (`genHeldLeaves`), at the positions `c q`. Let
+the variables of the rays of `X` be below `N`, and those of every star of `Y` below `K`. Then the
+wired cut presents `⊎ₛ [genFusedRays s]`: the rays of `xs s` off its cut positions
+(`genKeptRays`), then, for each held leaf `q` in increasing order, the rays of `ys q` off `d q`
+under `cutSubst (u q) (N + q·K)`. No hypothesis is added. As in `wiredCut_multi`, the payloads
+`u_q` are plain because `X` is a member, so its rays are located, and the leaves of `A` at `w` are
+apart from those at `w'` because the placement is. Both facts join the hypotheses in
+`GenMultiCutData`.
+
+**The proof**: that of `wiredCut_multi`, with larger classes.
+- *The union and its links* (`GenMultiCutData.selected`, `dual`, `solved`): those of
+  `MultiCutData`, restated without `b`. None of them used that `a` is injective.
+- *The classes*: links keep `mc_classOf a` (`linked_classOf`, `reach_classOf`), and the star `a q`
+  reaches the wire and the star of `Y` of `q` (`reach_w`, `reach_y`). So there is one class per
+  star `s` of `X`: `s`, with the wire and the star of `Y` of every leaf that `s` holds, a
+  star-shaped tree with one branch of two links per held leaf. A star that holds no cut ray is a
+  class alone, and is kept.
+- *The rays of a fused star, by reference* (`refs`, `val`, `fused_eq_map`). `refs s` lists the
+  references in the union of the rays of `genFusedRays s`, in its order: `(2(2s), p)` for the
+  positions `p` of `xs s` off the cut positions, in increasing `p` (`genKeptRays`, a filter on the
+  positions), then `(2q + 1, p)` for the positions `p` of `ys q` off `d q`, block by block in
+  increasing `q` (`genHeldLeaves`). The fused star is `refs s` mapped by `val`, the ray of the union
+  under the solution below, and `refs s` has no repetition (`refs_nodup`).
+- *The star of a class* (`star_variant`), by main's `rawStar_variant_of_mutual_instances`, with one
+  substitution per held leaf. Forth: the family `gm_solution u N K`, the identity on `X`, `u q` on
+  the wire of `q` and `cutSubst (u q) (N + q·K)` on `ys q`, solves every link (`solved`), so it
+  factors through the principal substitutions (main's `exists_factor_principalSubst`). Back: `μ` is
+  `θ_s` below `N`, and `θ_{ys q}` shifted by `N + q·K` above, read off as `θ_{ys ((z − N) / K)}` at
+  `(z − N) % K`. The two links of `q` make `θ_s u_q = θ_{ys q} X`, and the offsets keep the blocks
+  `[N + q·K, N + (q + 1)·K)` of the held leaves apart, which uses the bound `K` (`_hK`). A free port
+  lies in the class (main's `contracted_star_rays`), so by `mc_classOf` it is a ray of `xs s` off
+  the cut positions or of a held `ys q` off `d q`. The free ports and the positions of the fused
+  star correspond one to one through the position in `refs s` (main's `freeRayRef_inj` and
+  `exists_freeRayRef_of_hasVertexAt`).
+- *The contraction* (`contracted_equivalent`), *the freeze* (`freeze_fused`,
+  `frozenContraction_equivalent`) and *the wired cut* (main's `wiredCut_contraction`): as in
+  `wiredCut_multi`, with `genFusedRays` for `fusedRays`.
+
+The lemmas with the prefix `mc_` (the positions, `starsOf`, the wiring, `mc_payloadAt` and
+`mc_classOf`) are those of `Probe/R00MultiCut.lean`, which `Probe/R00ExplicitRepStatements.lean`
+imports through `Probe/R00Bridge.lean`. The new top-level names have the prefix `gm_`.
+
+**Scope.** R00 as on main c00059e (`Experiments/LocalisedStellar`): the localised stellar model
+((V0) in #58, C3), not ES2022 as printed, under the library's assumption on unification (`hMGU`).
+The equality is up to presentation (`PresentationEquivalent`), for the cut at a `⅋` of negative
+literals, one link per leaf, of two constellations: each star of `Y` holds the cut ray of its leaf,
+and each star of `X` the cut rays of any number of leaves.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00GeneralK3.lean
+/-!
+# Research probe (#58, C3): K3, `C(famObj δs, famObj γs) ≅ Fam_×(M)(δs, γs)`
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+K3 for many inputs, unconditionally.
+- The multi-link composite (`wiredCut_multi`, `Probe/R00MultiCut.lean`) gives the decomposition
+  (`decomposition_of`, `Probe/R00Decomposition.lean`): every comonoid morphism from a `⅋` of
+  literals into a literal is `F(t) ∘ π_j` for exactly one input `j` and one `t ∈ M(δs[j], γ)`
+  (`decomposition`, `decompF_bijective`).
+- With it, `famK3F : FamHom (i :: l) (j :: l') → C(famObj (i :: l), famObj (j :: l'))`
+  (`Probe/R00K3General.lean`), the pairing of the `F(t_k) ∘ π_{φ k}`, is a bijection on every
+  hom-set (`famK3F_injective`, `famK3F_surjective`), and it preserves identities and composition
+  (`famK3F_id`, `famK3F_comp`; `generalK3`). So `famK3F` is a fully faithful functor from
+  `Fam_×(M)` on nonempty families onto the full subcategory of `C` on the objects `famObj`.
+
+**Not here.** That `famK3F (φ, t)` is the class of the one constellation `⊎ⱼ [+pⱼ(x),
+−q_k(t_k) : φ(k) = j]`: its stars hold several cut leaves, beyond the multi-link composite's
+hypotheses, and its admissibility is not proved.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00K3Fam.lean
+/-!
+# Research probe (#58, C3): K3 for one input, `C(Yᵢ, Y_{l₀} ⅋ ⋯ ⅋ Y_{lₙ}) ≅ Fam_×(M)([i], l)`
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+K3 on the literals (`Probe/R00UnaryK3.lean`: `unaryF : M(i, i′) → C(Yᵢ, Yᵢ′)` is a bijection)
+extends to a nonempty family of outputs, through the products of `C`.
+
+- **The objects** (`parList`, `famObj`): for a list `l` of indices, the right-nested `⅋` of the
+  negative literals `X_{lₖ}^⊥`, with its reusable structure (`negParObj`). `famObj [i]` is `Yᵢ`
+  by definition (`famObj_singleton`). `parList []` is a junk value; a family is written `i :: l`,
+  so it is nonempty by its shape. `CHom X Y` is the type of the comonoid morphisms `X → Y`, with
+  `CHom.comp`, `CHom.id` and the category laws.
+- **The projections** (`famProj`): on `[i]` the identity; on `i :: j :: l`, Fox's `π₁` at
+  position `0`, and `famProj (j :: l) k ∘ π₂` at position `k + 1` (`famProj_nil`, `famProj_zero`,
+  `famProj_succ`, all by definition). They are comonoid morphisms because the reusable object on
+  `Xᵢ^⊥ ⅋ A` is a product of `Yᵢ` and that on `A`, with Fox's projections
+  (`fox_negPar_canonical`, `famObj_isProductIn`).
+- **Products of literals** (`famProj_injective`, `famProj_surjective`, `famObj_isProduct`): for
+  every object `Z`, `h ↦ (k ↦ famProj k ∘ h)` is a bijection `C(Z, famObj l) → ∏ₖ C(Z, Y_{lₖ})`,
+  by induction on `l`, from the existence and the uniqueness of the pairing (`IsProductIn`).
+- **K3 for one input** (`oneInputF`): a tuple of typed terms `tₖ ∈ M(i, lₖ)` goes to the comonoid
+  morphism `Yᵢ → famObj l` whose `k`-th projection is `F(tₖ)` (`famProj_oneInputF`; it is the only
+  one, `oneInputF_eq_iff`). It is a bijection (`oneInputF_injective`, `oneInputF_surjective`): the
+  products, then K3 on the literals in each coordinate. On `Fam_×(M)` (`oneInputK3`): the `φ` of a
+  hom `[i] → l` is forced, `Fin 1` having one element, so `C(Yᵢ, famObj l)` is in bijection with
+  `FamHom [i] l`. Faithfulness is `oneInputK3_injective`, fullness `oneInputK3_surjective`.
+- **Compatibility**: one output is K3 on the literals (`oneInputF_singleton`); identities
+  (`oneInputK3_id`); post-composition by a unary comonoid morphism on one coordinate,
+  `F(t′) ∘ πₖ ∘ F(f) = F(t′[tₖ/x])` (`unaryF_comp_famProj_oneInputF`, `oneInputK3_comp`); and
+  pre-composition by one, `F(f) ∘ F(s) = F(f ∘ s)` (`oneInputF_comp_unaryF`,
+  `oneInputK3_comp_unary`). The general composition law needs K3 for many inputs, which is not
+  proved here.
+- **The empty family is excluded on purpose** (`oneInputK3_nil_fails`): `FamHom [i] []` has one
+  element, while `famObj []` is the junk `Y₀`, and `C(Yᵢ, Y₀)` has at least two,
+  `F(0·x) ≠ F(0·(0·x))`.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00K3General.lean
+/-!
+# Research probe (#58, C3): K3 for many inputs, given the decomposition
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+K3 for one input (`Probe/R00K3Fam.lean`) extends to nonempty families of inputs,
+`C(famObj δs, famObj γs) ≅ Fam_×(M)(δs, γs)`, given the decomposition of the comonoid morphisms
+from a `⅋` of literals into a literal: every one is `F(t) ∘ π_j` for exactly one input `j` and one
+`t ∈ M(δs[j], γ)` (`decompF`, `DecompositionStatement`, `Probe/R00DecompositionStatement.lean`).
+The decomposition is a hypothesis here, not proved: the theorems that use it take it as an
+argument `D` and end in `_of`. The rest is categorical, from the products of literals and K3 on
+the literals; there is no model computation.
+
+- **`F` on many inputs** (`famK3F`, no decomposition): a hom `f : i :: l → j :: l′` of `Fam_×(M)`
+  goes to the comonoid morphism `famObj (i :: l) → famObj (j :: l′)` whose `k`-th projection is
+  `F(f.t k) ∘ π_{f.φ k}`, the `decompF` of `(f.φ k, f.t k)` (`famProj_famK3F`). It is the only
+  one (`famK3F_eq_iff`), by the products of literals (`famProj_surjective`, `famProj_injective`).
+- **Identities** (`famK3F_id`, no decomposition): `πₖ ∘ 1 = πₖ = F(x) ∘ πₖ`, since `F(x) = 1`
+  (`unaryF_X`, from `typedClass_X`).
+- **Composition** (`famK3F_comp`, no decomposition): on the `k`-th projection,
+  `πₖ ∘ F(g) ∘ F(f) = F(g.t k) ∘ π_{g.φ k} ∘ F(f) = F(g.t k) ∘ F(f.t (g.φ k)) ∘ π_{f.φ (g.φ k)}`,
+  which is `F((g.t k)[f.t (g.φ k)/x]) ∘ π_{f.φ (g.φ k)} = πₖ ∘ F(g ∘ f)`, by associativity and
+  `F(t′) ∘ F(t) = F(t′[t/x])` (`unaryF_comp_unaryF`, from `typedClass_comp`). So `famK3F` is a
+  functor from `Fam_×(M)` on the nonempty families to `C`, with `famObj` on the objects.
+- **One input** (`famK3F_singleton`, no decomposition): on `[i]`, `famK3F` is `oneInputK3`, as
+  `π₀` is the identity of `Yᵢ` (`decompF_singleton`).
+- **Bijectivity, given the decomposition** (`famK3F_injective_of`, `famK3F_surjective_of`): two
+  homs with the same image have at every output `k` the same `F(f.t k) ∘ π_{f.φ k}`, so the same
+  `(f.φ k, f.t k)`, by the injectivity of `decompF`. Conversely, each projection `πₖ ∘ h` of a
+  comonoid morphism `h` is some `F(tₖ) ∘ π_{jₖ}`, by the surjectivity of `decompF`; the
+  `(jₖ, tₖ)` form a hom of `Fam_×(M)` whose image is `h`, by the uniqueness.
+- **The package** (`generalK3_of`): given the decomposition, `famK3F` is a bijection on every
+  hom-set and preserves identities and composition. It is a fully faithful functor from `Fam_×(M)`
+  on the nonempty families to `C`, onto the full subcategory on the objects `famObj (i :: l)`.
+
+The families are written `i :: l`, so they are nonempty by their shape, as in
+`Probe/R00K3Fam.lean`, where the empty family of outputs is shown to fail
+(`oneInputK3_nil_fails`). The empty family of inputs fails as well (`famHom_nil_input_fails`):
+`FamHom [] (j :: l′)` is empty, as there is no `φ : Fin (j :: l′).length → Fin 0`, while
+`C(famObj [], famObj (j :: l′))` is not, `famObj []` being the junk `Y₀`.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00LemmaS.lean
+/-!
+# Research probe (#58, C3): Lemma S, the shape of the members between negative ⅋-products
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+**Lemma S** (agent K, final report §4.1; agent F, §1, for the general form). In R00, the localised
+stellar model under H1–H4, with the members of a placement (`placed`) at apart addresses:
+- *General form* (`placed_literal_star_holds_other`). In a member of `(C, w), Θ` with `C` a
+  literal and `Θ` not empty, every star that holds the leaf of `C` also holds a site of `Θ`. So
+  in a member of `⊢ X, A` (an arrow `X^⊥ → A`), the star of the input leaf holds a leaf of `A`.
+- *Between negative ⅋-products* (`lemmaS`). Let `N` and every formula of `Θ` be `⅋`s of negative
+  literals (`IsNegPar`, any bracketing), and `Φ` an admissible arrow over `(N^⊥, a), Θ`. Then
+  every star of `Φ` holds exactly one leaf of `N^⊥` (`placed_negPar_input_unique`,
+  `placed_input_exists`); every leaf of the placement is held by exactly one star; each leaf
+  carries exactly one site ray of the members' sign and none of the other sign; and `Φ` has
+  exactly as many stars as `N` has leaves.
+- *Stronger than stated by hand, in one point.* That every star holds an input leaf
+  (`placed_input_exists`) needs only the outputs to be negative `⅋`-products: the input formula
+  may be any formula, and the arrow any member.
+
+**The proof** (K §4.1, F §1). The star partition of a member is a tree with every member `W` of
+the dual witness family (`placed_starPartition_orth`). For the placements here `W` has one block
+holding the leaves of `N^⊥`, since the witness partitions of a `⅋` of literals fuse
+(`wit_negPar_block`), and singleton blocks at the other leaves, since those of a `⊗` of literals
+are unions (`wit_dual_negPar_eq`). No star holds two input leaves: that would be a double link,
+a cycle of the incidence multigraph (`Tree.not_double`, from main's `forest_mono` and
+`not_forest_of_leafless`). Every star holds an input leaf: otherwise its sites would form a set
+closed under both partitions (`Connected.closed`), a component of its own. The count is main's
+`admissible_starCount`; coverage and the signs are main's admissibility.
+
+`member_count` alone does not give the first point (K §4.1): it excludes the single star
+`{p₁, p₂, q}` but not the partition `{p₁, p₂}, {q}`.
+
+**Scope.** R00 as on main c00059e (`Experiments/LocalisedStellar`): no `hMGU` is used, and the
+general form and the two input statements hold for every member, admissible or not. The leaves
+are `formulaSites`; "holds" is `HoldsSite` for the members' signs `placedSign`.
+-/
+=================== c3-r00-products/Probe/R00MultiCut.lean
+/-!
+# Research probe (#58, C3): the proof of the multi-link composite
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+**The multi-link composite** (`wiredCut_multi : MultiCutStatement hMGU`, the proposition of
+`Probe/R00MultiCutStatement.lean`, proved as stated there). Let `A` be a `⅋` of negative literals,
+`X = ⊎ₛ [xs s]` a member of `⊢ A, Γ` with `A` at `w`, and `Y = ⊎_q [ys q]` one of `⊢ A^⊥, Δ` with
+`A^⊥` at `w'`, all apart, the stars of `Y` indexed by the leaves of `A`. Let the star `xs (a q)`
+hold the cut ray `−w·π_q(u_q)` of the leaf `q` at `c q`, and `ys q` its cut ray `+w'·π_q(X)` at
+`d q`; let each star of `X` hold at most one cut ray (`a` injective, `b` its inverse), no other ray
+of either side have a colour of the interface, and the variables of the rays of `X` be below `N`.
+Then the wired cut presents `⊎ₛ [fusedRays s]`. No hypothesis is added: the payloads `u_q` are
+plain because `X` is a member, so its rays are located, and the leaves of `A` at `w` are apart from
+those at `w'` because the placement is. Both facts join the hypotheses in `MultiCutData`.
+
+**The proof**: the one-star proof (`Probe/R00OneStarCut.lean`), leaf by leaf.
+- *The wires* (`mc_rayRef_wiring`): at a leaf of a `⅋` of negative literals the literal is
+  negative (`mc_isNegativeRoute`), so by main's `rayRef_wiring` the star `q` of `wiring A w w'` is
+  the wire `[+w·π_q(X), −w'·π_q(X)]` of the leaf `q`, in leaf order.
+- *The union* (`MultiCutData.union`, main's `cutUnion`, `(X ⊎ W) ⊎ Y` for the wiring `W`) has the
+  star `s` of `X` at `2(2s)`, the wire of `q` at `2(2q + 1)` and the star `ys q` at `2q + 1`
+  (`rayRef_x`, `rayRef_w`, `rayRef_y`, `rayRef_cases`, from main's `rayRef_disjointUnion_even` and
+  `_odd` and their `_of_` forms). Its rays with a colour of the interface are the cut rays and the
+  wires' rays (`selected`), and its links are, for each leaf `q`, the cut ray of `X` with the first
+  ray of the wire of `q`, and the second ray of that wire with the cut ray of `Y` (`dual`): two
+  leaves at one address are one (`mc_route_inj`, from main's `Formula.leafRoutes_nodup`), and the
+  leaves at `w` are apart from those at `w'`.
+- *The classes*: links keep `mc_classOf a`, the star of `X` that a star of the union goes with
+  (`linked_classOf`, `reach_classOf`), and the star `a q` reaches the wire and the star of `Y` of
+  `q` (`reach_w`, `reach_y`). So there is one class per star `s` of `X`: `{s}` if `b s = none`,
+  and `s` with the wire and the star of `Y` of `q`, joined by two links, if `b s = some q`.
+- *The star of a class* (`star_variant`). For a three-star class (`star_variant_some`) the argument
+  is the one-star one, run inside the larger union with the class's own principal substitutions:
+  the family `mc_solution u N`, the identity on `X`, `u_q` on the wire of `q` and `cutSubst u_q N`
+  on `ys q`, solves every link (`solved`), so it factors through the principal substitutions
+  (main's `exists_factor_principalSubst`); back, `μ` is `θ_{a q}` below `N` and `θ_{ys q}` shifted
+  by `N` above, since the two links of `q` make `θ_{a q} u_q = θ_{ys q} X`. A free port lies in the
+  class (main's `contracted_star_rays`), so by `mc_classOf` it is a ray of `xs (a q)` off `c q` or
+  of `ys q` off `d q`; the rays correspond one to one through `mc_erasedPos` (main's
+  `freeRayRef_inj` and `exists_freeRayRef_of_hasVertexAt`), and main's
+  `rawStar_variant_of_mutual_instances` concludes. A class `{s}` (`star_variant_none`) contracts to
+  its star, up to a variant, its principal substitution being the substitution back.
+- *The contraction* (`contracted_equivalent`) has one star per class, so an `IndexBijection`
+  between the classes and the stars `s` of `X`, as in agent L1's `coR_contracted_equivalent`
+  (`Probe/ReusableObjects.lean`), and main's `RawConstellation.ofFamilyEquiv` present it as
+  `⊎ₛ [fusedRays s]`.
+- *The freeze* (`freeze_fused`): no ray of a fused star has a colour of the interface
+  (`fused_not_selected`), `cutSubst u_q N` being plain, so freezing keeps them, and main's
+  `freeze_presentationEquiv` carries the contraction over (`frozenContraction_equivalent`).
+- *The wired cut*: main's `wiredCut_contraction` gives the solvable forest and presents the wired
+  cut by the frozen contraction of the union.
+
+The position lemmas (`mc_erasedPos` and the others of the first section) are those of
+`Probe/R00OneStarCut.lean`, restated with the prefix `mc_` so that this file imports only the
+statement.
+
+**Scope.** R00 as on main c00059e (`Experiments/LocalisedStellar`): the localised stellar model
+((V0) in #58, C3), not ES2022 as printed, under the library's assumption on unification (`hMGU`).
+The equality is up to presentation (`PresentationEquivalent`), for the cut at a `⅋` of negative
+literals, one link per leaf, of two constellations whose stars hold at most one cut ray each.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00MultiCutStatement.lean
+/-!
+# Research probe (#58, C3): the statement of the multi-link composite
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+The one-star composite (`OneStarCutStatement`) for a cut at a `⅋` of negative literals `A`, one
+link per leaf, through one wire per leaf. `X = ⊎ₛ [xs s]` and `Y = ⊎_q [ys q]`, with the stars of
+`Y` indexed by the leaves of `A`: the star `ys q` holds the cut ray `+w'·π_q(x)` of the leaf `q`,
+at position `d q`, and the star `xs (a q)` of `X` holds its cut ray `−w·π_q(u_q)`, at position
+`c q`. Each star of `X` holds at most one cut ray (`a` is injective, `b` its inverse), and no
+other ray of either side has a colour of the interface. Then the wired cut presents
+`⊎ₛ [fusedRays s]`: a star of `X` that holds no cut ray is kept, and the one that holds the cut ray
+of the leaf `q` is fused with `ys q`, its rays without the cut ray, then those of `ys q` without
+theirs under `cutSubst (u q) N`. Stated here as a proposition (`MultiCutStatement`) before its
+proof.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00NoTerminal.lean
+/-!
+# Research probe (#58, C3): Theorem T in R00, `C` has no terminal object
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+**Theorem T** (agent K, final report §5.1; `noTerminal_R00`). In R00's category `C` of commutative
+`⅋`-comonoids and comonoid morphisms, no object is terminal; more generally no full subcategory
+closed under `⅋` has a terminal object. The abstract reduction is `Cotensor.no_terminal`
+(`Probe/R00Fox.lean`): by P0 and P1, `π₁, π₂ : T ⅋ T → T` are arrows of `C`, so it suffices that
+they differ. Here, for every object `T` (`proj_ne_R00`):
+- in `π₁ = ε ∘_{T₂} ∂`, the wires of the first copy of `T` are a bystander of the cut
+  (`wiredCut_bystander`), so one star joins a leaf of that copy of `T^⊥` to the output leaf;
+- in `π₂ = ε ∘_{T₁} ∂`, the wires of the second copy are the bystander, and they already hold the
+  output leaves; an admissible arrow has one ray at each leaf, so no star joins the output leaf to
+  the first copy;
+- star partitions do not see `PlainSiteEquivalent` (`starPartition_plainSite`).
+K's proof says the same in one line: in `π₁` the star of the first copy's leaf is an η-wire, which
+also holds an output leaf; in `π₂` it belongs to `ε_T`.
+-/
+=================== c3-r00-products/Probe/R00Objects.lean
+/-!
+# Research probe (#58, C3): the objects of `C`, from agent L1's reusable objects
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`, after the merges of agent L1's branch
+`research/c3-r00-separation` at ff46274 and at 7d5beff.
+
+`Probe/R00FoxModel.lean` and `Probe/R00NoTerminal.lean` prove Fox's theorem and Theorem T for every
+object of `C`, the category of commutative `⅋`-comonoids of R00's admissible `∗`-polycategory
+(`admStar`). They exhibit none. L1's `d4_forward` (`Probe/ReusableObjects.lean`, N9's computation)
+does: for a `⅋` of negative literals `A`, the canonical `δ_A` and `ε_A` (`copyArrow`,
+`discardArrow`) form a commutative `⅋`-comonoid on representatives, every law up to `~ps`
+(`CommParComonoid`).
+
+**The bridge** (`isComonoid_of_commParComonoid`). L1's laws are those of `IsComonoid` read on
+representatives: Shulman's composite on classes is the class of `repComp` of representatives
+(main's `homComp_cls`, by definition), the action is naming by the permutation (`homAct_cls`), and
+`1_A`, Shulman's identity with its entries exchanged, is the class of `rootIdent A`
+(`homAct_swap_homIdent`). `~ps` is the equality of classes (`cls_eq`). The converse holds too
+(`exists_commParComonoid_of_isComonoid`).
+
+**The objects** (`negParObj`, `literalObj`): `A` with the classes of `δ_A` and `ε_A`, for every
+`⅋` of negative literals `A`; `Yᵢ` on `Xᵢ^⊥`. The two `IsNegPar` (this probe's, L1's) are the
+same inductive in two namespaces (`isNegPar_iff_L1`).
+
+**Non-vacuous corollaries.**
+- `C` has objects (`cobj_nonempty`), and no terminal object (`noTerminal_C`). The full
+  subcategory generated by the `Yᵢ` under Fox's `⅋` (`Generated`) has no terminal object either
+  (`noTerminal_generated`), and contains every `Yᵢ`.
+- Fox's theorem on two reusable objects (`fox_negPar`): `A ⅋ B`, with Fox's structure, is a
+  product of `A` and `B` in `C` (`IsProductIn`); for instance `Yᵢ ⅋ Yⱼ` of `Yᵢ` and `Yⱼ`
+  (`fox_literals`). Its projections differ on `Yᵢ ⅋ Yᵢ` (`proj_ne_literal`).
+- **Fox's structure is the canonical one** (`parObj_negParObj`). Every commutative `⅋`-comonoid on
+  `A ⅋ B` in L1's sense is `δ_{A⅋B}`, `ε_{A⅋B}` up to `~ps` (`D4Unique`, the last clause of L1's
+  `D4Statement`), so Fox's object on `A ⅋ B` is `negParObj (A ⅋ B)`, and the reusable object on
+  `A ⅋ B` is a product of those on `A` and `B` (`fox_negPar_canonical`). The forms with `D4Unique`
+  as a hypothesis (`…_of_D4Unique`) need no D4; L1's `d4` discharges it (`d4Unique`).
+- Every object of `C` whose carrier is a `⅋` of negative literals is the reusable one
+  (`eq_negParObj`, `isReusable_iff`), and Theorem T holds for the full subcategory of all of them
+  (`noTerminal_negPar`).
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00OneStarCut.lean
+/-!
+# Research probe (#58, C3): the proof of the one-star composite
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+**The one-star composite** (`wiredCut_oneStar : OneStarCutStatement hMGU`, the proposition of
+`Probe/R00OneStarStatement.lean`, proved as stated there). Let `X = [rs₁]` be a member of
+`⊢ Xⱼ^⊥, Γ` with `Xⱼ^⊥` at `w`, and `Y = [rs₂]` one of `⊢ Xⱼ, Δ` with `Xⱼ` at `w'`, all apart; let
+their only rays with a colour of the interface be the cut rays `rs₁[c₁] = −w(u)` and
+`rs₂[c₂] = +w'(X)`, and the variables of `rs₁` be below `N`. Then the wired cut at `Xⱼ^⊥` presents
+the one star `rs₁ ∖ c₁ ++ (rs₂ ∖ c₂)[cutSubst u N]` (`oneStarRays`). No hypothesis is added: the
+payload `u` is plain because `X` is a member, so its rays are located, and `w` and `w'` are apart
+because the placement is.
+
+**The proof.**
+- *The union* (`oneStarUnion`, main's `cutUnion`) has the star of `X` at `0`, that of `Y` at `1`
+  and the wire `[+w(X), −w'(X)]` at `2` (`oneStarUnion_rayRef`, `oneStarUnion_isSome`). Its links
+  are the cut ray of `X` with the wire's first ray, and the wire's second ray with the cut ray of
+  `Y` (`oneStarUnion_dual`). So it is one component (`oneStarUnion_linkReach`), and its free rays
+  are those of `X` off `c₁` and those of `Y` off `c₂`.
+- *The star of the class* (`oneStar_star_variant`) is the argument of agent L1's
+  `coR_star_variant` (`Probe/ReusableObjects.lean`) and of main's `Attached.star_variant`, for
+  lists of rays, a class of three stars and a payload `u`. The family `oneStarSolution u N`, the
+  identity on `X`, `u` on the wire and `cutSubst u N` on `Y`, solves the links
+  (`oneStarUnion_solved`). So it factors through the principal substitutions `θᵢ` (main's
+  `exists_factor_principalSubst`), and the factor sends the contracted star to the composite's.
+  Back, `μ`, which is `θ₀` below `N` and `θ₁` shifted by `N` above, sends the composite's star to
+  the contracted one, since the two link equations make `θ₀ u = θ₁ X` (`principalSubst_solves`).
+  The rays correspond through `erasedPos`, one to one by main's `freeRayRef_inj` and
+  `exists_freeRayRef_of_hasVertexAt`, and main's `rawStar_variant_of_mutual_instances` concludes.
+- *The contraction* (`oneStar_contracted_equivalent`) has one class, so it is that star, up to
+  presentation (main's `RawConstellation.ofFamilyEquiv`, as in L1's `coR_contracted_equivalent`).
+- *The freeze* (`freeze_oneStarRays`): no ray of the composite's star has a colour of the
+  interface, `cutSubst u N` being plain, so freezing keeps it, and main's `freeze_presentationEquiv`
+  carries the contraction over (`oneStar_frozenContraction`).
+- *The wired cut*: main's `wiredCut_contraction` gives the solvable forest and presents the wired
+  cut by the frozen contraction of the union.
+
+**Scope.** R00 as on main c00059e (`Experiments/LocalisedStellar`): the localised stellar model
+((V0) in #58, C3), not ES2022 as printed, under the library's assumption on unification (`hMGU`).
+The equality is up to presentation (`PresentationEquivalent`), for the cut at a negative literal
+of two one-star members with one link.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00OneStarStatement.lean
+/-!
+# Research probe (#58, C3): the statement of the one-star composite
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+The wired cut at a negative literal of two one-star constellations with one link between them is
+one star: the first star's rays without its cut ray, then the second star's rays without its cut
+ray under the substitution that sends `x` to the payload `u` of the first cut ray and renames the
+other variables apart. Stated here as a proposition (`OneStarCutStatement`), before its proof
+(`Probe/R00OneStarCut.lean`), so that its uses (`Probe/R00Composites.lean`) can be written against
+it.
+
+- `X = [rs₁]`, a member of `⊢ Xⱼ^⊥, Γ` with `Xⱼ^⊥` at `w`, its ray at position `c₁` the cut ray
+  `−w(u)`;
+- `Y = [rs₂]`, a member of `⊢ Xⱼ, Δ` with `Xⱼ` at `w'`, its ray at position `c₂` the cut ray
+  `+w'(x)`;
+- no other ray of either star has a colour of the interface;
+- the variables of `rs₁` are below `N`;
+- then `wiredCut A w w' X Y` presents `[rs₁ ∖ c₁ ++ (rs₂ ∖ c₂)[σ]]`, with `σ x = u` and
+  `σ y = y + N` for `y ≠ x`.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00Statements.lean
+/-!
+# Research probe (#58, C3), review 29: the statements of D2 and D4
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+The headline statements of agent D's Theorems D2 and D4 (EV/judgment-target-Ib/agentD/final-report.md,
+§§1, 3 and 5; the #58 record issuecomment-7224838632), written in Lean before any proof, as
+propositions. The theorems that prove them are checked against these definitions
+(`Probe.AdmissibleSeparation`, `Probe.ReusableObjects`).
+
+**The definitions.**
+- `AdmissibleShaped Θ Φ` (D, §1): located at the leaves `L` of `Θ`; every site ray of the members'
+  sign of its leaf, at most one at each leaf and at least one; every star holds a site ray; plain
+  rays allowed; and finite support, which every member has and D's constellations have implicitly.
+- `payloadAt` and `BlocksVariant` (Fact 0's second condition): for each star, one permutation of
+  the variables carries its payload at each of its leaves to the other constellation's payload there.
+- `IsNegPar A` (D4 (iii)): `A` is a `⅋` of negative literals, any bracketing, any atoms.
+- `copyArrow A` and `discardArrow A`: D4's `δ_A = ⊎ⱼ[+j@in(xⱼ), −j@a(xⱼ), −j@b(xⱼ)]` over
+  `A^⊥, A, A` at the roots `0, 1, 2`, and `ε_A = ⊎ⱼ[+j@e(wⱼ)]` over `A^⊥` at the root `0`, one star
+  per leaf route `j` of `A`.
+- `CounitCocomm hMGU A δ ε` (D4 (i)): admissible `δ ∈ 𝐀(A; A, A)` and `ε ∈ 𝐀(A; )` with the counit
+  law at the second output, `ε ∘_b δ = id_A`, and cocommutativity, `σ·δ = δ`, up to `~E`.
+- `CommParComonoid hMGU A δ ε` (D4 (ii)): both counit laws, coassociativity and cocommutativity, up
+  to `~ps` (`PlainSiteEquivalent`, the equality of 𝐀). Composites are Shulman's `∘^r_A` on
+  representatives (`repComp`), the exchange action is naming by the permutation (`named σ.pos`),
+  and the identity is the canonical identity at the roots (`rootIdent`).
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00TypedArrows.lean
+/-!
+# Research probe (#58, C3): the unary arrows of K3, typed by `M(i, i′)`
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+K3's unary maps `h_t = [+s_u(x), −s_v(t)]` from `Yᵢ` to `Yᵢ′` (`typedStar`), in the model, for a
+unary term `t` (`IsUnary`: plain, with no variable but `x = X`).
+
+**Lemma M in the model** (`typedStar_placed_iff`): for `u ≠ v`, `h_t` is a member of
+`⊢ Xᵢ, Xᵢ′^⊥` at `u` and `v` exactly when `t ∈ M(i, i′)`.
+- *If* (`typedStar_placed`), main's typed axiom generalised from `x` to `t`: every test is
+  `a ⊎ (b ⊎ ∅)`, and the gluing theorem (`gluing_universe_singleClass`) makes `a ⊎ (h_t ⊎ b)` one
+  class, since `t` sends the payload of `a`, which unifies with `i·Y`, to one that unifies with
+  `i′·Y` (`unifiable_of_inM`), so with the payload of `b`.
+- *Only if* (`inM_of_typedStar_placed`), main's mistyped axiom generalised: by Lemma M from the
+  ground instances (`inM_of_ground`), if `t ∉ M(i, i′)` then `t[i·b/x]` does not unify with
+  `i′·Y` for a branch `b`, and `h_t` fails the test `[−s_u(i·b)] ⊎ ([+s_v(i′·Y)] ⊎ ∅)`. If `t`
+  unifies with `i′·Y`, the union has both links and they are jointly inconsistent, so no class
+  (`typedPath_not_solvable`, through `solvable_of_class_varsAtZero`, main's
+  `LinkPath.solvable_of_class` for rays with at most the variable `0`: `i·b` and `t` may be
+  ground). Otherwise `[+s_v(i′·Y)]` has no link, so the union is not one class
+  (`typedUnion_not_singleClass`).
+
+**At the roots** (`typedArrow`, at `0` and `1`): `h_t` is an admissible arrow of `Yᵢ^⊥, Yᵢ′`
+exactly when `t ∈ M(i, i′)` (`typedArrow_isAdmissibleArrow_iff`), and its class
+(`typedClass`) is an arrow `Yᵢ → Yᵢ′` of `admStar`.
+- *Faithful* (`typedClass_inj`): equal classes have equal terms. Through `~E`
+  (`ErasedEquivalent.of_plainSite`) and agent L1's Fact 0 (`fact0`, `shapedOfAdmissible`): the
+  one star's payloads are variants by one permutation, which fixes `x` (the input payload) and so
+  `t`.
+- *Identities* (`typedClass_X`, `typedClass_X_isCMor`): `h_x` is `1_{Yᵢ}`, the class of the
+  identity at the roots, so a comonoid morphism.
+- *The shape of every arrow* (`literal_arrow_one_star`, from Lemma S): an admissible arrow of
+  `Yᵢ^⊥, Yᵢ′` has exactly one star, holding both leaves.
+
+**Not here** (the report's remainder): that `h_t` is a comonoid morphism (`(M1)`, `(M2)`), that
+every comonoid morphism `Yᵢ → Yᵢ′` is some `h_t`, and that `F` preserves composition. Each needs
+a composite of two one-star arrows (`wiredCut`), which is not computed here.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/R00TypedTerms.lean
+/-!
+# Research probe (#58, C3): the term level of K3, typed unary terms and `Fam_×(M)`
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`. Self-contained: it uses only R00's terms
+(`SourceStellar.Term signature`, `dot`, `X`, `indexTerm`), no constellation and no execution.
+
+**The typed unary terms** (agent K, final report §4.3, Lemma M's form; `InM`).
+`M(i, i′) = {x : i = i′} ∪ {(indexTerm i′)·b : b a unary term}`, a unary term being a plain term
+whose only variable is `x = X` (`IsUnary`). Composition is substitution for `x` (`substX`), and the
+identity is `x`: a category on the indices (`inM_substX`, `substX_X`, `X_substX`, `substX_assoc`).
+
+**Lemma M** (`inM_iff`): `M(i, i′)` is K's set `{t unary : t[u/x] ~ i′·Y for every plain u ~ i·Y}`.
+- `M(i, i′)` is in it (`unifiable_of_inM`).
+- Conversely (`inM_of_typed`), only the two ground instances `i·l` and `i·r` of `i·Y` are used:
+  `t[i·b/x]` is ground, so it is `i′·s` on the nose. A variable `t` is `x`, with `i = i′` by the
+  injectivity of `indexTerm`. Otherwise `t = a·b`, and `a` has no variable, since substitution
+  for `x` is injective on a term with `x` (`substX_inj_of_hasVar`) and `i·l ≠ i·r`; so
+  `a = indexTerm i′`.
+
+**`Fam_×(M)`** (agent K, §4.4; `FamHom`). For lists of indices `δs` and `γs`, a hom `δs → γs` is,
+for each output `k`, an input `φ(k)` and a typed term `t_k ∈ M(δ_{φ(k)}, γ_k)`: the hom-sets
+`∏_k Σ_j M(δ_j, γ_k)` of the free finite-product completion of `M`. Composition is substitution
+(`FamHom.comp`: output `l` of `g ∘ f` comes from input `φ_f(φ_g(l))` with the term
+`t_g(l)[t_f(φ_g(l))/x]`, K's "composition is substitution"), the identity is `k ↦ (k, x)`, and the
+category laws hold (`FamHom.id_comp`, `FamHom.comp_id`, `FamHom.comp_assoc`). Concatenation of
+outputs is a product (`FamHom.fst_pair`, `FamHom.snd_pair`, `FamHom.pair_fst_snd`): a hom into
+`γs ++ γs'` is exactly a pair of homs, the term level of Fox's theorem on negative `⅋`-products,
+with `⅋` as concatenation.
+
+This is the description to which K3 carries the hom-sets of `C` between negative `⅋`-products.
+The model-level bijection (K3 proper) is not formalised here; its statement is in the probe's
+report, with the steps that remain.
+-/
+=================== c3-r00-products/Probe/R00UnaryK3.lean
+/-!
+# Research probe (#58, C3): K3 on the literals, `C(Yᵢ, Yᵢ′) ≅ M(i, i′)`
+
+**Never merged into main.** Part of the probe of review 29 on the comonoid morphisms and products of
+R00, branch `research/c3-r00-products`.
+
+The unary case of K3, unconditionally: `Probe/R00Composites.lean` proves it given the one-star
+composite (`OneStarCutStatement`), and `Probe/R00OneStarCut.lean` proves that (`wiredCut_oneStar`).
+
+- `F(t) = [h_t]`, `h_t = [+0(x), −1(t)]`, is a comonoid morphism `Yᵢ → Yᵢ′` for every
+  `t ∈ M(i, i′)`: it preserves `ε` and `δ` (`typedClass_presEps`, `typedClass_presDelta`,
+  `typedClass_isCMor`).
+- Every comonoid morphism `Yᵢ → Yᵢ′` is some `F(t)` (`eq_typedClass_of_isCMor`), and `F` is
+  faithful (`typedClass_inj`).
+- `F` preserves identities (`typedClass_X`) and composition, by substitution:
+  `F(t′) ∘ F(t) = F(t′[t/x])` (`typedClass_comp`).
+- So `F : M(i, i′) → C(Yᵢ, Yᵢ′)` is a bijection on hom-sets (`unaryF`, `unaryF_injective`,
+  `unaryF_surjective`) that preserves identities and composition: `C` restricted to the `Yᵢ` is
+  isomorphic to the category `M` of typed unary terms, composition being substitution.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/ReusableAssembly.lean
+/-!
+# Research probe (#58, C3), review 29: Theorem D4, what is proved
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+The two halves of agent D's Theorem D4 (§5) that are formalised, put together (`d4_proved`):
+- **(iii) ⇒ (ii) ⇒ (i)**, with the canonical structure: a `⅋` of negative literals carries the
+  commutative `⅋`-comonoid `δ_A`, `ε_A` in 𝐀, every law up to `~ps` (`d4_forward`,
+  `Probe.ReusableObjects`), so also one counit law and cocommutativity up to `~E`
+  (`counitCocomm_of_commParComonoid`, `Probe.ReusableShape`).
+- **(i) ⇒ no tensor**: one counit law and cocommutativity up to `~E` force `A` to be a `⅋` of
+  literals (steps 1–5, `copy_noTensor`), and so does a commutative `⅋`-comonoid in 𝐀.
+
+**Not here** (D's steps 6–8): that the literals are negative (`D4SignStatement`), the payloads
+(`D4PayloadStatement`) and the uniqueness of the structure. The gap between `d4_proved` and
+`D4Statement` is exactly the signs and the uniqueness. Steps 6 and 7 are proved in
+`Probe.ReusablePayloads` (`copy_payloads`, `copy_signs`), step 8 and `D4Statement` itself (`d4`) in
+`Probe.ReusableUniqueness`.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/ReusableObjects.lean
+/-!
+# Research probe (#58, C3), review 29: D4's forward half, the reusable objects
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+**D4, (iii) ⇒ (ii), with the canonical structure** (`d4_forward : D4ForwardStatement`, agent D's
+§5; N9's computation, leaf by leaf). For a `⅋` of negative literals `A` (`IsNegPar A`, any
+bracketing, any atoms), `δ_A = ⊎ⱼ[+j@0(X), −j@1(X), −j@2(X)]` and `ε_A = ⊎ⱼ[+j@0(X)]`
+(`copyArrow`, `discardArrow`) are admissible arrows of `⊢ A^⊥, A, A` and `⊢ A^⊥` at the roots, and
+make `A` a commutative `⅋`-comonoid in 𝐀, every law up to `~ps` (`CommParComonoid`), under the
+library's assumption on unification (`hMGU`), which every composite needs.
+
+**The proofs.**
+- *Membership and admissibility* (`copyArrow_isAdmissibleArrow`, `discardArrow_isAdmissibleArrow`):
+  both satisfy (a)–(e) and (c) of `VariableSide` and `VariableClasses`, so main's sufficiency
+  theorem `placed_of_variableSide_noPlain` makes them members, and `VariableSide.isAdmissibleArrow`
+  admissible. For (e) the witness partitions are computed: every witness partition of a `⅋` of
+  negative literals is one block (`IsNegPar.wit_oneBlock`), and every one of its dual, a `⊗` of
+  atoms, is discrete (`IsNegPar.wit_dual_discrete`); so the dual witness family of `⊢ A^⊥, A, A` has
+  one member (`copy_dualWitFamily`), and the star partition of `δ_A`, one block `{(0,π), (1,π),
+  (2,π)}` per route, is a tree with it by main's composition lemma `tree_of_compose`, the
+  singletons at the roots `1` and `2` contracted away (`copyArrow_tree`). `δ_A` has a polar pair in
+  every star (`copyArrow_polar`), so it is the star set of a G-net.
+- *Cocommutativity* (`copyArrow_cocomm`): naming by the exchange is a relocation
+  (`MovesPlacement.relocate_eq`), which permutes the rays of each star of `δ_A`.
+- *The counit law at the second output* (`copyArrow_counit_b`), up to presentation: the wired cut is
+  the frozen cut at one address (main's `wiredCut_of_admissible_left`), of `δ₃` (`δ_A` with its
+  second output at the root `3`) and `ε₃` (`ε_A` at `3`). Give each star of `ε₃` a plain residue in
+  front of its ray: these are pendant stars of `δ₃` (`counitPendantsData`), and `δ₃ ⊎ P` is a
+  solvable forest (`counitPendants_solvableForest`), so main's `Pendants.frozenContraction_equivalent`
+  makes the frozen contraction that of `δ₃` alone, which has no link (`frozenContraction_of_noDual`),
+  so `δ₃` frozen. Erasing the plain rays (`erasePlain_frozenContraction`) turns the pendants back
+  into `ε₃` and the frozen second outputs into nothing; the frozen cut of `δ₃` and `ε₃` has no plain
+  ray to erase (`erasePlain_counitCut`). What is left is the wires `[+π@0(X), −π@1(X)]`, which are
+  `rootIdent A` (`IsNegPar.rootIdent_eq`, an equality of constellations).
+- *The counit law at the first output* (`copyArrow_counit_a`): the composite names `δ_A`'s outputs
+  the other way round, which is `δ_A` up to `~ps` (cocommutativity), and `PlainSiteEquivalent.wiredCut`.
+- *Coassociativity* (`copyArrow_coassoc`): `δ ∘_b δ` is the triple copy `⊎ⱼ[+j@0, −j@1, −j@2,
+  −j@3]` up to presentation (`copyArrow_comp_b`). The wired cut is again a frozen cut at one
+  address, of `δ₁` (its cut output at `5`) and `δ₂` (named at `5, 2, 3`), a solvable forest (main's
+  `cut_solvableForest`) whose classes are the routes, each a star of `δ₁` with the star of `δ₂` of
+  its route (`coR_contracted_equivalent`). Each class contracts to the triple copy of its route
+  (`coR_star_variant`, the argument of main's `Attached.star_variant`): its free rays, under the
+  principal solution, are mutual instances with the triple copy's, since the identity solves every
+  link. `δ ∘_a δ` is `δ ∘_b δ` up to `~ps` (`copyArrow_comp_a_b`, the same naming argument as at the
+  counit), and the triple copy is kept by the permutation of its outputs.
+
+**Contract** (that of `LocalisedStellar.Core`, through main's theorems): the sufficiency theorem of
+`LocalisedStellar.VariableMembers`, the composition lemma of `PartitionOrthogonality`, the wired cut
+and its frozen form (`LocalisedStellar.WiredCut`, `LocalisedStellar.UnitLaws`), the pendant stars
+(`LocalisedStellar.PendantStars`), the erasure of plain rays (`LocalisedStellar.ErasureCongruence`)
+and the contraction of solvable forests (`LocalisedStellar.ForestContraction`).
+
+**Not here.** D4's other direction, (i) ⇒ (iii), and the uniqueness of the structure (agent L1's
+`Probe.ReusableShape`, `Probe.ReusablePayloads` and `Probe.ReusableUniqueness`).
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/ReusablePayloads.lean
+/-!
+# Research probe (#58, C3), review 29: Theorem D4, (i) ⇒ (iii), the payloads and the signs
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+Agent D's steps 6 and 7 of D4 (i) ⇒ (iii) (§5), for admissible `δ`, `ε` with `ε ∘_b δ ~E id_A`
+and `σ·δ ~E δ` (`CounitCocomm`).
+- **Step 6, the payloads** (`copy_payloads : D4PayloadStatement`). In the triple of a leaf `π`,
+  `δ` has one variable at `π@0`, `π@1` and `π@2`, and `ε` a variable at `π@0`. D's argument, in the
+  frozen contraction of the counit law's cut (`counit_cut_facts`):
+  - the composite's block `{π@0, π@1}` carries one variable at both leaves (Fact 0 against the
+    identity, whose payloads are all `X`: `counit_composite_payload`), so the principal
+    substitution `θ` of the triple's star sends `δ`'s payloads `z` at `π@0` and `x` at `π@1` to one
+    variable (`frozenContraction_ray_origin`, and the renaming of each star by the presentation);
+    so `z` and `x` are variables;
+  - cocommutativity, through Fact 0 on `σ·δ` and `δ`, gives a permutation `ν` with `ν z = z`,
+    `y = ν x` and `x = ν y`, `y` the payload at `π@2` (`counit_cocomm_payloads`);
+  - `θ` separates two variables of a star when one is in no linked ray
+    (`principalSubst_ne_of_free`: a family solving every link sends them apart, and it factors
+    through `θ`, main's `exists_factor_principalSubst`); the only linked ray of the triple's star is
+    at `π@2`, so `z = x`, and then `y = z`;
+  - along the cut's wire of `π` (`counit_chain`), the principal solution sends `ε`'s payload to
+    `θ y`, a variable, so `ε`'s payload is a variable.
+- **Step 7, the signs** (`copy_signs : D4SignStatement`). At a positive literal the triple would
+  hold two positive rays with one variable, which D's patterned test refutes: main's
+  `exists_patternedTest`, with `l·r` at `π@1` and `r` elsewhere, a one-class tree with the member
+  (`placed_test_oneClassTree`), where the variable takes both values (`value_of_patterned_adm`, main's
+  `value_of_patterned` for an admissible member). With no tensor (step 5), `A` is a `⅋` of negative
+  literals (`isNegPar_of`).
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/ReusableShape.lean
+/-!
+# Research probe (#58, C3), review 29: Theorem D4, (i) ⇒ (iii), the shape
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+Agent D's proof of D4 (i) ⇒ (iii) (§5), steps 1–5, for admissible `δ ∈ 𝐀(A; A, A)` and
+`ε ∈ 𝐀(A; )` with `ε ∘_b δ ~E id_A` and `σ·δ ~E δ` (`CounitCocomm`, `Probe.R00Statements`).
+- **Step 1, the counts** (`starCount_copy`, `starCount_discard`): `δ` has `p + 2t + 1` stars and
+  `ε` has `p + 1`, for `A` with `p` pars and `t` tensors (main's `admissible_starCount`).
+- **Step 2, symmetry** (`copy_symmetry`): `σ·δ ~E δ` keeps the star partition, and `σ` relocates
+  `π@1 ↔ π@2` (`swapRel_moves`), so the star of an input leaf holds `π′@1` exactly when it holds
+  `π′@2`.
+- **Step 3, the counit law's partition** (`counit_partition`): `~E` with the identity, whose star
+  partition at the roots is its wires (`starPartition_rootIdent`).
+- **The composite as a contraction** (`starPartition_frozen_iff`, general): off the interface, the
+  star partition of a frozen contraction is reachability in the contracted union; the counit law's
+  composite is the wired cut of `δ` and `ε` at the root `3` (`repComp_counit`), a frozen
+  contraction by main's `wiredCut_contraction`.
+- **Step 4, triples** (`copy_triples`): the star of `π@0` holds exactly `π@0`, `π@1`, `π@2`. D's
+  argument: an input star with no output leaf has no link in the cut (`linkReach_eq_of_isolated`)
+  and so misses `π@1`.
+- **Step 5, no tensor** (`copy_noTensor`): the triples are the blocks, one per leaf, so
+  `p + 2t + 1 = p + t + 1` (main's `blockCount_starPartition`, `siteCount_image`).
+- **(ii) ⇒ (i)** (`counitCocomm_of_commParComonoid`), so a commutative `⅋`-comonoid in 𝐀 sits on a
+  formula with no tensor (`tensorCount_eq_zero_of_commParComonoid`).
+
+Not here: steps 6 (payloads) and 7 (signs), stated here as `D4PayloadStatement` and
+`D4SignStatement` and proved in `Probe.ReusablePayloads`; step 8 (uniqueness), proved with
+`D4Statement` in `Probe.ReusableUniqueness`.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/ReusableUniqueness.lean
+/-!
+# Research probe (#58, C3), review 29: Theorem D4, uniqueness, and D4 in full
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+**Step 8, uniqueness** (agent D, §5).
+- **Up to `~E`** (`counitCocomm_unique`): one counit law and cocommutativity up to `~E` determine
+  `δ` and `ε` up to `~E`: `δ ~E δ_A` and `ε ~E ε_A`. By Fact 0 (`erasedEquivalent_iff_blocks`):
+  - the star partitions agree: `δ`'s blocks are the triples (step 4, `starPartition_copy_iff`),
+    and so are `δ_A`'s, since `A` is a `⅋` of negative literals (step 7) and then the canonical
+    structure satisfies (i) too (`d4_proved`); `ε`'s blocks are single leaves (`counit_discrete`:
+    a star of `ε` holding two leaves would join their triples in the counit law's cut, through the
+    wires (`counit_reach`), against the counit law's partition), and so are `ε_A`'s;
+  - the payloads are one variable per triple and per leaf (step 6), for the pair and for the
+    canonical structure alike, so the blocks are variants (`exists_perm_var`).
+- **Up to `~ps`** (`commParComonoid_unique`): under (ii) the counit law holds up to `~ps`, and the
+  identity has no plain ray (`counit_composite_noPlain`), so neither `δ` nor `ε` has one
+  (`commParComonoid_noPlain`: a plain ray of either is a free ray of its component of the cut, so a
+  ray of the frozen contraction, `counit_plain_composite`); a constellation with no plain ray is its
+  own erasure (`erasePlain_eq_self`), so `~E` is `~ps` there, for the pair and for the canonical
+  structure.
+
+**Theorem D4** (`d4 : D4Statement`): (i) ⇔ (iii) and (ii) ⇔ (iii), with the structure unique, up to
+`~E` under (i) and up to `~ps` under (ii). (iii) ⇒ (ii) ⇒ (i) is `d4_proved`; (i) ⇒ (iii) is step 7
+(`copy_signs`).
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-products/Probe/SeparationTerms.lean
+/-!
+# Research probe (#58, C3), review 29: first-order terms for D2
+
+**Never merged into main.** Part of the probe of review 29 on R00 separation and the reusable
+objects, branch `research/c3-r00-separation`.
+
+The term-level facts that Theorem D2's tests use, on the library's first-order terms.
+- **Composition of substitutions** (`Term.subst_subst`), and ground terms, which no substitution
+  moves (`Term.subst_of_ground`); a ground payload unifies with a payload exactly when it is an
+  instance of it (`unifiable_ground_iff`).
+- **Fresh unary symbols** (`SymbolsBelow`, `exists_symbolsBelow`): every term uses finitely many
+  symbols, so the symbols `b + 6 + x` are fresh for it once `b` is large; the library's `signature`
+  gives every symbol outside `{1, 2, 3, 5}` arity one.
+- **Lemma G** (agent D, §1; `instanceOn_of_freeze`): with `θ` sending each variable `x` to the
+  ground `h_x(l)`, `h_x` the fresh symbol `b + 6 + x`, if `t′θ` is an instance of `t` then `t′` is.
+  The proof is D's: `unfreeze b` replaces each `h_x(…)` by `x`, and commutes with substitution on
+  terms without the fresh symbols (`unfreeze_subst`).
+- **Mutual instances are variants** (`variantOn_of_instanceOn`): if two tuples of terms are each an
+  instance of the other, one permutation of the variables carries the first to the second.
+
+Tuples are families `t : StableSite → Term` read on the sites `S`, with the keys of `S` bounded.
+
+The labels: [Lean research] for every declaration here.
+-/
+=================== c3-r00-obstructions/Probe/ClassLinearity.lean
+/-!
+# Research probe (#58, C3): Lemma CL, class-linearity
+
+**Never merged into main.** Part of the probe of review 29 on the R00 product and duplication
+obstructions, branch `research/c3-r00-obstructions`. Agent N's Lemma CL (#58
+issuecomment-7223562759; N's final report, §1.2).
+
+**Lemma CL** (`classLinearity_atMostOnePartner`, N's form, under at most one partner, H3; and
+`classLinearity`, under unique partners, with the isomorphism). Let `Φ` have bounded support, at
+most one partner for `B`, and finitely many correct saturated classes for `B`. Then every class
+`d`, at a star `o`, sits on the component of `o`, which is a tree; `d`'s stars are exactly that
+component's; `d` is the only class at `o`; and its diagram uses each star once. So every star lies
+in at most one class, as one vertex of it (`unique_class_at`). Under unique partners `d`'s diagram
+is moreover isomorphic to the component's (one vertex per star, one edge per link, main's
+`TreeComponent.iso`).
+
+**What main already had** [Lean main, c00059e]: the tree half. Over a tree component, a
+ray-injective saturated diagram is the component's diagram (`RawConstellation.TreeComponent.iso`,
+a covering argument, #202), and uses each star once (`TreeComponent.vertex_injective`). And the
+cyclic step, from a diagram: a correct saturated diagram with an edge on a cycle gives infinitely
+many classes (`RawConstellation.not_finiteClasses_of_onCycle`). Main derives a tree component from
+finitely many classes only when *every* diagram is correct (`not_finiteClasses_of_not_treeComponent`,
+under renaming links or `DiagramsCorrect`).
+
+**What is new here: the cyclic half** (`exists_onCycle_of_not_treeComponent`). A saturated
+diagram `δ` with a vertex at `o`, whose component is not a tree, has an edge on a cycle. No
+correctness and no ray-injectivity are used. This is N's covering argument, by lifting walks:
+- a closed non-backtracking walk of the component (from `¬ TreeComponent`) is cut down to a
+  cyclically reduced one (`LWalk.exists_cyclic`: a last traversal that traverses the first one back
+  is removed with it, until none does);
+- each traversal lifts to the diagram at every vertex over its first star (`exists_lift`: the edge
+  that saturation puts at the ray, #185's criterion through `UniquePartners.exists_edge_at`, whose
+  other end is at the ray's one partner), and a non-backtracking walk lifts to one
+  (`exists_lift_walk`);
+- lifting the cyclically reduced walk again and again from a vertex over its first star gives a
+  map of the finitely many vertices over that star to themselves; a value repeats (the pigeonhole
+  principle, main's `fin_le_of_injective`), and the lifts between the two occurrences form a
+  closed non-backtracking walk of `δ`, which has an edge on a cycle (main's
+  `FiniteMultigraph.NonBacktracking.exists_onCycle`).
+With `not_finiteClasses_of_onCycle` this gives `treeComponent_of_class`: under finitely many
+classes, every class sits on a tree component.
+
+**From unique partners to at most one partner.** Main's colour erasure of the unlinked rays
+(`RawConstellation.eraseUnlinked`) has unique partners, the same links and the same classes
+(`linkCorrespondence_eraseUnlinked`, `uniquePartners_eraseUnlinked`, `acrossBijection`); its
+components and tree components are the same (`linkPattern_component_eq`,
+`linkPattern_treeComponent_iff`), and moving a class across keeps its vertex labels
+(`hasVertexAt_across_iff`).
+
+**Scope.** General stellar mathematics on the library's ray-injective execution, counting classes;
+no MGU hypothesis, no MLL. Classes up to diagram isomorphism, as in main.
+-/
+=================== c3-r00-obstructions/Probe/DuplicatorLinks.lean
+/-!
+# Research probe (#58, C3): the links of `U_x = x ⊎ K ⊎ d`
+
+**Never merged into main.** Part of the probe of review 29 on the R00 product and duplication
+obstructions, branch `research/c3-r00-obstructions`. The MLL facts that the proof of Theorem N2
+uses about the union executed by the wired cut, `compose x K d`, for an admissible member `x` of
+`⊢ A` at `w`, the wiring `K = wiring A w w'` and a constellation `d` located at `A^⊥` at `w'` and
+at `Δ`, with `(A, w)`, `(A, w')` and `Δ` apart.
+
+- **The layout** of `compose x K d`: `x` at `4i`, `K` at `4k + 2`, `d` at `2m + 1` (`iA`, `iK`,
+  `iD`, `index_cases`).
+- **The wiring**, ray by ray (`cutWirePairs_eq`, `wiring_rayRef`): for each leaf route `π` of `A`,
+  one star `[∓(w·π)(X), ±(w'·π)(X)]`, with `−` where `π` is a positive leaf.
+- **The rays of an admissible member** (`member_ray`): plain, or `±(w·π)(t)` with the members'
+  sign and `t` plain; at most one at each site (`member_ray_unique`).
+- **The partners of a ray of `x`** (`member_partner`): only the ray of the wiring at its site, on
+  the side of `w`; and that ray is always one (`member_dual_wire`).
+-/
+=================== c3-r00-obstructions/Probe/ErasedMatching.lean
+/-!
+# Research probe (#58, C3): `~E` star by star, and classes of a part closed under links
+
+**Never merged into main.** Part of the probe of review 29 on the R00 product and duplication
+obstructions, branch `research/c3-r00-obstructions`. General tools for the proof of Theorem N2
+(`Probe.UniformDuplicatorProof`), with no MLL in them.
+
+- **Stars up to `~E`** (`EStar`): two stars are `~E` as one-star constellations. `~E` of two
+  constellations is a bijection of their stars under which corresponding stars are `~E`
+  (`erasedEquivalent_iff_stars`), from main's `plainSiteEquivalent_iff`. Variants are `~E`
+  (`EStar.of_variant`).
+- **`~E` is a congruence for the frozen execution** (`erasedEquivalent_frozenExecution`), with every
+  stable site selected, as main has it for the frozen contraction (`erasedEquivalent_frozenContraction`,
+  which selects the frozen sites only), through main's `execution_equiv_contracted`.
+- **The stars of a frozen execution are the frozen entries of its classes**
+  (`frozenClasses`, `frozenExecution_starAt`).
+- **Classes of a part closed under links** (`LinkClosed`): a class with a vertex in the part is a class
+  of the part's constellation, with the same entry (`exists_class_restrict`), and a class of the
+  part's constellation is one of the whole (`exists_class_unrestrict`), by main's port maps.
+- **A star with no partner is a class on its own** (`singleClass`), the one-vertex diagram.
+-/
+=================== c3-r00-obstructions/Probe/PermutationCount.lean
+/-!
+# Research probe (#58, C3): counting permutations, for Q's Theorem 1
+
+**Never merged into main.** Part of the probe of review 29 on the R00 product and duplication
+obstructions, branch `research/c3-r00-obstructions`.
+
+Pure counting, with no constellation, for the two bounds of Q's Theorem 1 (`Probe.ProductObstruction`):
+- **the factorial** `fact` (core Lean has none);
+- **the permutations of a list** (`allPerms`), by inserting the head everywhere in the permutations
+  of the tail: its members are exactly the permutations (`mem_allPerms`), there are `fact l.length`
+  of them (`length_allPerms`), and none repeats when `l` has no repetition (`nodup_allPerms`);
+- **factorials outgrow shifted factorials**: for every `m`, `(N + m)! < N!²` for all large `N`
+  (`exists_fact_add_lt_sq`), by a doubling argument from `N = 2m + 1`;
+- **the pigeonhole principle for squares** (`not_injective_sq`): with an injection `Fin a → S` and
+  one `T → Fin b`, and `b < a²`, no map `S × S → T` is injective.
+-/
+=================== c3-r00-obstructions/Probe/ProductObstruction.lean
+/-!
+# Research probe (#58, C3): Q's Theorem 1, the sign-tested sector has no binary products
+
+**Never merged into main.** Part of the probe of review 29 on the R00 product and duplication
+obstructions, branch `research/c3-r00-obstructions`. Agent Q's Theorem 1 (#58
+issuecomment-7223741982; Q's final report, §§1–3, §5).
+
+**The sector.** `S(A, B)` (`SHom A B`) is main's `NetE [A^⊥, B]`: the G-nets on the root placement
+of `⊢ A^⊥, B`, up to `~E`; by `gnet_represents` these are the sign-tested members up to `~E`.
+Objects are MLL formulas without units. Composition, where it is needed for the literal (a), is
+main's `netCompE`, the wired cut.
+
+**Theorem 1** (`theorem1`). Let `A` and `P` have `S(A, P) ≠ ∅` and `S(P, A) ≠ ∅`, fix an atom `X`
+(`x`), and let `Γ_N = X^{⊗N} ⊗ (X^{⊗N} ⊸ A)` (`testObject x A n`, with `N = n + 1`). Then for all
+large `N` no map `S(Γ_N, A) × S(Γ_N, A) → S(Γ_N, P)` is injective: `|S(Γ_N, P)| < |S(Γ_N, A)|²`.
+The proof is Q's, in five steps, all static (no composition, no `hMGU`):
+1. **degree** (`charge_eq_of_sHom`): an arrow `A → B` has degree `c(A) − c(B) ≥ 0`
+   (`listDefect_hom`, main's `IsSignTestedArrow.degree_nonneg`, from `defect_nonneg`), with `c`
+   tensors less pars (`charge`); arrows both ways give `c(P) = c(A)`;
+2. **degree 0** (`listDefect_testObject`): `c(Γ_N) = c(A)` (`charge_testObject`), so
+   `S(Γ_N, A)` and `S(Γ_N, P)` are of degree `0`;
+3. **lower bound** (`sHom_testObject_lowerBound`): `N!` arrows `Γ_N → A`, pairwise not `~E`: the
+   evaluations precomposed with the permutations of the `N` tensored `X`'s (`evalLinking`). Each is
+   the linking of a MIX-free derivation (`realizable_evalLinking`), so correct
+   (`isCorrectLinking_of_derivation`), and two of them are one arrow only for one permutation
+   (`evalLinking_inj`, through main's `vehicle_plainSiteEquivalent_iff`);
+4. **upper bound** (`netE_upperBound`, `sHom_testObject_upperBound`): an arrow of degree `0` is
+   `~E` to the vehicle of a correct linking (main's `isSignTestedArrow_degree_zero_iff` and
+   `exists_correctLinking`), and a linking is determined, up to `LinkEquiv`, by the partners of the
+   positive leaves (`enc`, `canon`), a permutation of the negative leaves. So
+   `|S(Γ_N, P)| ≤ (N + m)!`, with `m = pos(A) + neg(P)` (`length_negLeaves_testObject`);
+5. **comparison** (`exists_fact_add_lt_sq`): `(N + m)! < N!²` for all large `N`.
+
+**Corollaries.**
+- (a), stronger, with no composition (`no_surjective_pairing`): for no `A, P` is there, for every
+  `B`, a surjection `S(B, P) → S(B, A) × S(B, A)`, whatever the maps;
+- (a), as stated, with the model's composition (`no_binary_product`, under `hMGU`, which only the
+  composition needs): no `P, π₁, π₂` make `f ↦ (π₁ ∘ f, π₂ ∘ f)` a bijection for every `B`;
+- (b) (`not_representable_sq`): for an atom `X`, no `P` has bijections
+  `S(B, P) ≅ S(B, X) × S(B, X)` for all `B`, natural or not; so none represents
+  `S(−, X) × S(−, X)`.
+
+**Divergences from Q's hand proof.** The upper bound is coarser: `(N + m)!` with `m` over all
+atoms, where Q's is atom by atom, `K·(N + m_X)!`; it suffices for step 5. Correctness of the
+evaluation linkings is through MIX-free derivations (sequentialisable, hence correct), where Q
+checks the tree condition by hand. Degree `0` is read through `isSignTestedArrow_degree_zero_iff` and
+`exists_correctLinking` (static), not `linkingToErased_bijective` (which takes `hMGU`).
+
+**Scope.** The localised stellar model of main c00059e ((V0), R00), the sign-tested sector, the
+equality `~E`, MLL without units, every atom `X` and every object `A`. Not ES2022 as printed.
+-/
+=================== c3-r00-obstructions/Probe/StarSites.lean
+/-!
+# Research probe (#58, C3): the sites of stars up to `~E`, and relocated copies
+
+**Never merged into main.** Part of the probe of review 29 on the R00 product and duplication
+obstructions, branch `research/c3-r00-obstructions`. Tools for the proof of Theorem N2.
+
+- **The rays of a star at an occurrence** are the rays at its references (`mem_rays_iff`).
+- **Stars `~E` carry the same signed sites** (`EStar.signedSite`): a site ray `±ℓ(t)` of one star is
+  matched by a site ray `±ℓ(t')` of the other, as `~E` keeps site rays up to renaming.
+- **`~E` is a congruence for maps of rays** that keep plainness, fix plain rays and commute with
+  renaming (`erasedEquivalent_mapRays`), as main has it for relocations.
+- **Relocated copies**: copies relocated by two relocations with apart images are never `~E`
+  (`EStar.relocate_ne`), and copies relocated by one relocation are `~E` only if the stars are
+  (`EStar.of_relocate`), by main's `SiteRelocation.unterm`, which sends a relocated site ray back.
+-/
+=================== c3-r00-obstructions/Probe/UniformDuplicator.lean
+/-!
+# Research probe (#58, C3): Theorem N2, no uniform duplicator — the statements
+
+**Never merged into main.** Part of the probe of review 29 on the R00 product and duplication
+obstructions, branch `research/c3-r00-obstructions`. Agent N's Theorem N2 (#58
+issuecomment-7223562759; N's final report, §§1.1–1.4).
+
+This file states N2 in Lean, in N's two forms (the general one in two versions), and proves step 1
+of N's proof
+(`finiteClasses_of_duplicatesSeparately`: separate duplication forces finitely many classes in
+`U_a`). Both forms are proved from `n2_core` (`Probe.UniformDuplicatorProof`), whose key lemma, CL,
+is `Probe.ClassLinearity` (`classLinearity_atMostOnePartner`): the general forms as
+`theoremN2GeneralOneUnion` and `theoremN2General` (`Probe.UniformDuplicatorProof`), the special
+form as `theoremN2` (`Probe.UniformDuplicatorSpecial`, with N's step 0 and the bound on `d`
+below).
+
+**The setting** (N's §1.1).
+- `a` and `b`: admissible members of `⊢ A` at `w` (main's `IsAdmissibleArrow [(A, w)]`).
+- `K`: main's wiring `wiring A w w'`, a member of `⊢ A^⊥` at `w` and `A` at `w'` (`placed_wiring`).
+- `d`: any constellation located at the sites of `A^⊥` at `w'` and of an output placement `Δ`, with
+  `(A, w)`, `(A, w')` and `Δ` apart.
+- The cut: main's executed wired cut `exWiredCut hMGU A w w' a d`: the execution of
+  `U_a = a ⊎ K ⊎ d` with every stable site selected, frozen at the sites of `A` at `w` and `w'`.
+- Separate copies: `ρ₁a ⊎ ρ₂a`, for relocations `ρᵢ` moving `(A, w)` onto `(A, vᵢ)`, with `v₁` and
+  `v₂` apart (`DuplicatesSeparately`).
+
+**Theorem N2** (`TheoremN2`): if `d` has at most one site ray at each site (`AtMostOneSiteRay`),
+any two admissible members that `d` duplicates separately are `~E`. **The general form**
+(`TheoremN2GeneralOneUnion`, as N states it): the same with, in place of the hypothesis on `d`, at
+most one partner in `U_a`, for the selection `selectStable` of the execution, and bounded support
+of `d`. `TheoremN2General` asks at most one partner in `U_b` as well.
+
+**Two precisions** [hand: L3].
+- *One union is enough.* N writes "more generally I need only that `U_a := a ⊎ K ⊎ d` has
+  AtMostOnePartner". The general form below asks it of `U_a` and of `U_b`, on the reading that
+  step 4, which compares the components of `U_a` and `U_b`, applies CL to both. The proof shows that
+  N is right: `n2_core` asks it of `U_a` only. CL is applied in `U_a`, and in `U_b` the twin image of
+  a rigid component is closed under links by the partners of the members and of the wiring
+  (`rigid_transfer`). So `TheoremN2General` keeps a hypothesis that its proof does not use. The
+  general form as N states it, with one union, is `TheoremN2GeneralOneUnion`, proved as
+  `theoremN2GeneralOneUnion`, and `TheoremN2General` follows from it. For the special form, N's
+  step 0 gives at most one partner for every admissible member at once
+  (`atMostOnePartner_of_atMostOneSiteRay`).
+- *Bounded support.* CL asks for bounded support, and `d` is "any constellation": nothing bounds
+  its stars. In the special form the duplication hypothesis bounds them
+  (`supportBelow_of_finiteClasses`): a star of `d` that no wire of `K` reaches has no partner (no
+  two rays of `d` share a site), so it is a correct saturated class on its own (one vertex, no port
+  to link); finitely many classes (N's step 1) leave finitely many such stars, and at most one star
+  of `d` meets each ray of `K` at `w'` (H3). N's step 1 needs this addition. In the general form two
+  stars of `d` may be linked, and infinitely many components of `d` alone with jointly unsolvable
+  equations give no class, so step 1 does not bound `d`; the general form here assumes bounded
+  support of `d`, as CL does.
+-/
+=================== c3-r00-obstructions/Probe/UniformDuplicatorProof.lean
+/-!
+# Research probe (#58, C3): the proof of Theorem N2
+
+**Never merged into main.** Part of the probe of review 29 on the R00 product and duplication
+obstructions, branch `research/c3-r00-obstructions`. Agent N's proof (N's final report, §1.3),
+with `Probe.ClassLinearity` for Lemma CL.
+
+**The core** (`n2_core`). Let `a` and `b` be admissible members of `⊢ A` at `w`, duplicated
+separately by `d`, with at most one partner and bounded support in `U_a = a ⊎ K ⊎ d`. Then
+`a ~E b`. Nothing is asked of `U_b = b ⊎ K ⊎ d`. N's six steps become:
+- **the matching** (`exists_copyMatching`): `~E` matches the classes of `U_a` one to one with the
+  relocated copies `ρ₁s` and `ρ₂s` of the stars `s` of `a` (`copyStar`);
+- **common stars** (`Common`): a star of `a` with a star of `b` `~E` to it; such twins are unique
+  (`twin_unique`), and they carry the same signed sites;
+- **rigid classes** (`Rigid`): a class all of whose stars of `a` are common. A rigid class of `U_a`
+  has a class of `U_b` with a `~E` frozen entry (`rigid_transfer`). The stars of its component (by
+  CL in `U_a`), with the stars of `a` replaced by their twins, form a part of `U_b`; the two parts
+  are `~E` (claim 1 of the proof), and the second is closed under the links of `U_b` (claim 2), by
+  the partners of the members and of the wiring (`member_partner`, `member_dual_wire`). So their
+  frozen executions are `~E` (`erasedEquivalent_frozenExecution`), and their classes are classes of
+  `U_a` and of `U_b` (`exists_class_restrict`, `exists_class_unrestrict`);
+- **so a rigid class is matched to a copy of a common star** (`rigid_common`): the copies of two
+  relocations are never `~E`, and copies by one are `~E` only if the stars are;
+- **the count** (in `n2_core`): a class that is not rigid has a vertex at a star of `a` that is not
+  common, a different one for each class (`unique_class_at`); the two copies of each star that is
+  not common are matched to classes that are not rigid; so `2j ≤ j` (`false_of_injective_double`),
+  and every star is common;
+- **twins everywhere** give `a ~E b` (`erasedEquivalent_of_allCommon`).
+
+The general form follows with `supportBelow_compose`: as N states it, with at most one partner in
+`U_a` only (`theoremN2GeneralOneUnion`), and with it in `U_b` too (`theoremN2General`). The special
+form is `Probe.UniformDuplicatorSpecial`.
+-/
+=================== c3-r00-obstructions/Probe/UniformDuplicatorSpecial.lean
+/-!
+# Research probe (#58, C3): Theorem N2, the special form
+
+**Never merged into main.** Part of the probe of review 29 on the R00 product and duplication
+obstructions, branch `research/c3-r00-obstructions`. Agent N's Theorem N2 as the #58 record states
+it: a duplicator with at most one site ray at each site duplicates separately at most one
+admissible member, up to `~E` (`TheoremN2`, proved as `theoremN2`).
+
+- **The partners in `U_x = x ⊎ K ⊎ d`**, when `d` has at most one site ray at each site: a ray of
+  `x` has only the wire at its leaf on the side of `w` (`partner_of_member`); that wire has only
+  the members' rays at its leaf (`partner_of_wireLeft`); a wire on the side of `w'` has only the
+  rays of `d` at its leaf (`partner_of_wireRight`); a ray of `d` has only the wire at its site,
+  which is a leaf of `A` at `w'` (`partner_of_duplicator`). Two rays of `d` are never linked: they
+  would be at one site, so they would be one ray.
+- **N's step 0** (`atMostOnePartner_of_atMostOneSiteRay`): so every ray of `U_x` has at most one
+  partner, for every admissible member `x`.
+- **N's step 1 bounds `d`** (`supportBelow_of_finiteClasses`): with finitely many classes in
+  `U_x`, `d` has bounded support. A star of `d` with no partner is a class on its own
+  (`singleClass`), so these stars are finitely many; a star of `d` with a partner holds a site ray
+  at a leaf of `A` at `w'`, and only one star of `d` holds a site ray there. This is the addition to
+  N's step 1 that the statements' docstring records.
+- **Theorem N2** (`theoremN2`): `n2_core`, with steps 0 and 1 for `U_a`.
+-/

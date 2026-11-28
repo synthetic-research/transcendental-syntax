@@ -1,0 +1,60 @@
+PR	essential	lines	scaffold	lines	replaceable	lines	implicit
+PR02	38	296	0	0	6	37	1
+PR03	29	425	0	0	0	0	0
+PR04	23	228	0	0	0	0	0
+PR05	17	295	0	0	0	0	0
+PR06	147	1678	4	25	5	27	1
+PR07	136	1808	1	4	2	6	0
+PR08	80	1512	7	50	2	9	0
+PR09	90	1915	0	0	0	0	0
+PR10	42	603	6	42	1	12	0
+PR11	145	1743	18	502	1	7	0
+PR12	95	1143	2	45	9	43	0
+PR13	80	904	23	843	3	23	0
+PR14	76	1048	14	406	0	0	0
+PR15	159	1282	0	0	2	12	2
+PR16	114	996	57	709	0	0	0
+PR17	114	1430	2	30	0	0	0
+PR18	80	645	0	0	1	5	0
+TOTAL	1465	17951	134	2656	32	181	4
+NOT IN CLOSURE: 40
+  Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.d2a	theorem	931-932
+  Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.d2b	theorem	934-935
+  Probe.AdmissibleSeparation	TranscendentalSyntax.MLL.ProbeR00.d2bStrong	theorem	937-938
+  Probe.DuplicatorLinks	TranscendentalSyntax.MLL.R00Obstructions.exists_wiring_ray	theorem	132-140
+  Probe.ErasedMatching	TranscendentalSyntax.MLL.R00Obstructions.singleClass_hasVertexAt	theorem	387-390
+  Probe.FamM	TranscendentalSyntax.MLL.ProbeFamM.arity_dot	theorem	68-68
+  Probe.FamM	TranscendentalSyntax.MLL.ProbeFamM.arity_branchTerm	theorem	70-72
+  Probe.FamM	TranscendentalSyntax.MLL.ProbeFamM.Hom.ext_iff'	theorem	431-433
+  Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.comp_term_of_ground	theorem	56-60
+  Probe.FamMCarrable	TranscendentalSyntax.MLL.ProbeFamM.SliceCone.over_snd	theorem	378-381
+  Probe.FamMZero	TranscendentalSyntax.MLL.ProbeFamM.indexDotX_zero_term	theorem	178-180
+  Probe.FreeTermLifts	TranscendentalSyntax.SourceStellar.FreeTermLifts.Bijection.toFun_injective	theorem	274-275
+  Probe.PayloadTrees	TranscendentalSyntax.MLL.ProbeR00.not_singleClass_of_not_reach	theorem	535-542
+  Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.posCount_dual	theorem	713-717
+  Probe.R00BridgeStatements	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.inst_eq_substX	theorem	202-205
+  Probe.R00BridgeTransport	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.bt_reach_all	theorem	720-725
+  Probe.R00Fox	_private.Probe.R00Fox.0.TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.«_aux_Probe_R00Fox___macroRules__private_Probe_R00Fox_0_TranscendentalSyntax_MLL_LocalisedStellar_ProbeR00_termCut⟦_;_;_;_⟧_1»	field/ctor?	79-82
+  Probe.R00GeneralK3	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.famK3F_injective	theorem	44-47
+  Probe.R00K3Fam	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.famObj_singleton	theorem	71-72
+  Probe.R00K3Fam	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.famProj_nil	theorem	141-142
+  Probe.R00K3Fam	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.famProj_zero	theorem	144-145
+  Probe.R00Objects	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.negParObj_carrier	theorem	138-139
+  Probe.R00Objects	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.Generated.isReusable	theorem	336-341
+  Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.D2aStatement	def	95-101
+  Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.D2bStatement	def	103-112
+  Probe.R00Statements	TranscendentalSyntax.MLL.ProbeR00.D2bStrongStatement	def	114-122
+  Probe.R00TypedArrows	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.typedStar_X	theorem	137-138
+  Probe.R00TypedArrows	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.typedClass_X_isCMor	theorem	516-520
+  Probe.R00UnaryK3	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.typedClass_presEps	theorem	33-36
+  Probe.R00UnaryK3	TranscendentalSyntax.MLL.LocalisedStellar.ProbeR00.typedClass_presDelta	theorem	38-41
+  Probe.ReusableAssembly	TranscendentalSyntax.MLL.ProbeR00.IsNegPar.tensorCount_eq_zero	theorem	32-36
+  Probe.ReusableObjects	TranscendentalSyntax.MLL.ProbeR00.copyArrow_polar	theorem	750-756
+  Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.placedTensors_discard	theorem	77-81
+  Probe.ReusableShape	TranscendentalSyntax.MLL.ProbeR00.starCount_discard	theorem	90-95
+  Probe.SeparationTerms	TranscendentalSyntax.MLL.ProbeR00.VariantOn.instanceOn	theorem	105-108
+  Probe.SeparationTerms	TranscendentalSyntax.MLL.ProbeR00.VariantOn.symm	theorem	110-115
+  Probe.SeparationTerms	TranscendentalSyntax.MLL.ProbeR00.instanceOn_freeze	theorem	325-328
+  Probe.SeparationTerms	TranscendentalSyntax.MLL.ProbeR00.InstanceOn.trans	theorem	330-336
+  Probe.UniformDuplicator	TranscendentalSyntax.MLL.R00Obstructions.TheoremN2General	def	91-107
+  Probe.UniformDuplicatorProof	TranscendentalSyntax.MLL.R00Obstructions.theoremN2General	theorem	653-657
