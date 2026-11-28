@@ -11,7 +11,9 @@ inverse explicitly, among them those of sums and subtypes (`IndexBijection.sumMa
 `sumAssoc`, `sumEmpty`, `subtypeCongr`).
 
 Also the pigeonhole principle for `Fin` (`no_injection_fin_succ`), which both
-saturation modules use to rule out a strict extension that is an isomorphism.
+saturation modules use to rule out a strict extension that is an isomorphism,
+and its form for any two `Fin`s: an injection `Fin m → Fin n` has `m ≤ n`
+(`fin_le_of_injective`).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -245,5 +247,16 @@ theorem no_injection_fin_succ :
     have hcs := congrArg Fin.val (hf (Fin.ext hval))
     simp at hcs
     exact Fin.ext hcs
+
+/-- **An injection from `Fin m` to `Fin n` has `m ≤ n`.** -/
+theorem fin_le_of_injective {m n : Nat} (f : Fin m → Fin n) (hf : Function.Injective f) :
+    m ≤ n := by
+  by_cases h : m ≤ n
+  · exact h
+  · have hle : n + 1 ≤ m := by omega
+    exact (no_injection_fin_succ n (fun i => f ⟨i.val, Nat.lt_of_lt_of_le i.isLt hle⟩)
+      fun i j hij => Fin.ext (by
+        have h := congrArg Fin.val (hf hij)
+        exact h)).elim
 
 end TranscendentalSyntax.SourceStellar

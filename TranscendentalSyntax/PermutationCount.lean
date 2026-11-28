@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CyclicCovers
+import TranscendentalSyntax.Indexing
 
 /-!
 # Counting permutations
@@ -24,7 +24,7 @@ Counting with no semantics, for the two bounds of Q's Theorem 1 and for N2 (#58,
 - **The pigeonhole principle for squares** (`not_injective_sq`): if `Fin a` injects into `S`, `T`
   injects into `Fin b`, and `b < a * a`, then no map `S × S → T` is injective. `Fin (a * a)` injects
   into `Fin a × Fin a` (`exists_injective_fin_sq`), and an injection `Fin m → Fin n` has `m ≤ n`
-  (`SourceStellar.fin_le_of_injective`, from `CyclicCovers`, this module's one import).
+  (`SourceStellar.fin_le_of_injective`, from `Indexing`, this module's one import).
 - **The members of a list, against its positions**: they inject into its positions
   (`exists_injective_fin_of_mem`), and the positions of a list with no repetition inject into its
   members (`exists_injective_of_nodup`). These are the two hypotheses of `not_injective_sq`, for
@@ -89,6 +89,9 @@ declarations, with statements and proofs unchanged but for two things.
 - The factorial's five names are `factorial`, `factorial_succ`, `factorial_pos`,
   `factorial_doubling` and `exists_factorial_add_lt_sq`, for the probe's `fact`, `fact_succ`,
   `fact_pos`, `fact_doubling` and `exists_fact_add_lt_sq`.
+
+The probe imports `CyclicCovers` for one declaration, `SourceStellar.fin_le_of_injective`. That
+lemma has since moved, unchanged, to the import-free `Indexing`, which is this module's one import.
 
 Neither the library nor core Lean (v4.35.0, `Init` and `Std`) has a factorial or an enumeration of
 permutations. One declaration restated a library one: `MLL.ProofLikeStructure.nodup_map_of_inj`
