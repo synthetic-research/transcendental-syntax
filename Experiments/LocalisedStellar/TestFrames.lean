@@ -1,5 +1,5 @@
 import Experiments.LocalisedStellar.Core
-import TranscendentalSyntax.ContractionGroundValues
+import TranscendentalSyntax.TermVariables
 
 /-!
 # The localised stellar model: test frames

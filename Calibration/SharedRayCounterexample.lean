@@ -1,7 +1,7 @@
 import TranscendentalSyntax.ConstellationUnion
 import TranscendentalSyntax.ExecutionEntries
 import TranscendentalSyntax.ExecutionIdempotence
-import TranscendentalSyntax.PartialExecutionFragment
+import TranscendentalSyntax.TermVariables
 
 /-!
 # Def 3.15's condition misses a shared ray without variables
