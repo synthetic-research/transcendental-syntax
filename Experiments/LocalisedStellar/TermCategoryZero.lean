@@ -21,9 +21,14 @@ hypotheses (beyond the sorts, families and arrows it names):
   `(indexTerm i)·x : Y_e → Y_i` (`indexDotX i e`) is carrable in C⁰. No hypothesis. Its case
   `i = 0`, `r·x` (`indexDotX_zero_term`), is `carrableZero_rDotX e`: agent F's E2 for `e = 0` and
   agent E's `κ` for `e = 1`. The map is not carrable in Fam_×(M) (`not_carrable_indexDotX i e`, by
-  F3.4), so C⁰ adds carrable maps; and the family it represents is not constant: `id_{Y_i}` has no
-  section through it (`sections_indexDotX_id i e`), while `indexDotX i e` itself has one
-  (`sections_indexDotX_self i e`). Along `σ`, whose one output is `(k, s)`, the pullback is `Δ` with
+  F3.4), so C⁰ adds carrable maps; and the family it represents is not constant, even at one stage.
+  At the stage `Y_i`, `id_{Y_i}` has no section through it (`sections_indexDotX_id i e`), while
+  `(indexDotX i e).comp h`, for any `h : Y_i → Y_e`, has the section `h`, since `Sections p σ` asks
+  `p.comp u = σ` (or from `sections_indexDotX_self i e` by `Sections.precomp`). Such an `h` exists
+  for all `i` and `e`: for example the constant `(indexTerm e)·l` (`M_two_constants i e`). The two
+  lemmas alone compare the stages `Y_i` and `Y_e`, and F3.8's factor `Hom Δ (E.unused p.att)` can
+  vary with the stage; the comparison at one stage does not depend on that. This corollary is not
+  stated as a separate theorem. Along `σ`, whose one output is `(k, s)`, the pullback is `Δ` with
   the sort of `k` changed to `e` when `s = x` (`hasPullback_indexDotX_of_X`, `Ctx.resort`), `Δ` when
   `s = (indexTerm i)·b` with `b ∈ M(δ_k, e)` (`hasPullback_indexDotX_of_mem`), and `0` otherwise,
   where no family has a cone (`no_cone_indexDotX`, by `M.of_inst`).
@@ -45,12 +50,14 @@ hypotheses (beyond the sorts, families and arrows it names):
   one element.
 - **The encoding of arrows by term tuples** (`encode`, `encodeSubst`): (U2) holds, the tuple of a
   composite is the substitution of the tuples, `FreeTermLifts.comp` (`encode_comp g f`); and (U3)
-  fails (`encode_not_injective`): the two arrows `Y₀ ⅋ Y₀ → Y₀` with the term `r·l`, one from each
-  component, are distinct and have one tuple. No hypothesis.
+  fails for this encoding (`encode_not_injective`): the two arrows `Y₀ ⅋ Y₀ → Y₀` with the term
+  `r·l`, one from each component, are distinct and have one tuple. No hypothesis.
 
-**F3.8 and Lemma U** (`FreeTermLifts`, in the main library). Fam_×(M) is not an instance of Lemma
-U's abstract form, `FreeTermLifts.TuplePresentation`: an arrow remembers the component that a ground
-output comes from, which its tuple forgets, so (U3) fails. F3.8 is proved directly. F3.7 removes the
+**F3.8 and Lemma U** (`FreeTermLifts`, in the main library). Through this encoding, Fam_×(M) is
+not an instance of Lemma U's abstract form, `FreeTermLifts.TuplePresentation`: an arrow remembers
+the component that a ground output comes from, which its tuple forgets, so (U3) fails. That refutes
+this encoding, not every faithful encoding into free syntax: no theorem here says that Fam_×(M) has
+no such presentation. Lemma U is not transported along this encoding; F3.8 is proved directly. F3.7 removes the
 ground outputs of `p` (`CarrableZero.not_ground`); two sections then agree on every component that
 an output comes from, in attachment because `σ` fixes it, and in term by Lemma U(a),
 `FreeTermLifts.eq_of_subst_eq` (`sections_agree`); and a section changed on the other components is
@@ -69,8 +76,8 @@ U:
   type, is the hand argument (issuecomment-7225925637, §1).
 
 **Fixtures** that bound the theorems, beside them, as the model keeps them (the promotion package's
-§6): `encode_not_injective`, with `encode_comp` ((U3) fails, so Lemma U's abstract form does not
-apply); `not_carrable_indexDotX`, `sections_indexDotX_id`, `sections_indexDotX_self` and
+§6): `encode_not_injective`, with `encode_comp` ((U3) fails for this encoding, so Lemma U's
+abstract form does not apply through it); `not_carrable_indexDotX`, `sections_indexDotX_id`, `sections_indexDotX_self` and
 `carrableZero_indexDotX` (the formal `0` adds maps, and the family it represents is not constant);
 and F3.7's three obstructions, `no_weak_pullback_of_ground`, `not_carrable_of_ground` and
 `not_carrableZero_of_ground`.
@@ -495,7 +502,9 @@ def Sections.precomp {p : Hom E Γ} {σ : Hom Δ Γ} (u : Sections p σ) (τ : H
     Sections p (σ.comp τ) :=
   ⟨u.1.comp τ, by rw [← Hom.comp_assoc, u.2]⟩
 
-/-- **The family of `(indexTerm i)·x` is not constant**: `id_{Y_i}` has no section through it. -/
+/-- **The family of `(indexTerm i)·x` is not constant**: `id_{Y_i}` has no section through it, while
+at the same stage `(indexDotX i e).comp h` has the section `h` for every `h : Y_i → Y_e` (see the
+module header). -/
 theorem sections_indexDotX_id (i e : Nat) : Sections (indexDotX i e) (Hom.id (single i)) → False :=
   fun u => by
     have h := congrArg (fun f : Hom (single i) (single i) => f.term ⟨0, Nat.one_pos⟩) u.2
@@ -791,8 +800,10 @@ theorem encode_comp {D E Γ : Ctx} (g : Hom E Γ) (f : Hom D E) :
   rfl
 
 /-- **(U3) fails for this encoding**: the constant maps `Y₀ ⅋ Y₀ → Y₀` with the term `r·l`, from the
-first and from the second component, are distinct arrows with one tuple. So `Fam_×(M)` is not
-presented by its term tuples in the sense of `FreeTermLifts.TuplePresentation`. -/
+first and from the second component, are distinct arrows with one tuple. So this encoding, which
+forgets the component a ground output comes from, does not present `Fam_×(M)` in the sense of
+`FreeTermLifts.TuplePresentation`. This refutes the encoding, not every faithful encoding into free
+syntax. -/
 theorem encode_not_injective :
     ∃ f g : Hom ((single 0).append (single 0)) (single 0), f ≠ g ∧ encode f = encode g := by
   let c := dot (indexTerm 0) (branchTerm .left)
