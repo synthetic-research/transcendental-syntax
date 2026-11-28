@@ -159,6 +159,10 @@ import Experiments.LocalisedStellar.LinearCalculus
 import Experiments.LocalisedStellar.ErasedSeparation
 import Experiments.LocalisedStellar.NegParArrows
 import Experiments.LocalisedStellar.CarrableTransfer
+import Experiments.LocalisedStellar.InstanceTerms
+import Experiments.LocalisedStellar.AdmissibleShape
+import Experiments.LocalisedStellar.HubTests
+import Experiments.LocalisedStellar.AdmissibleSeparation
 import Experiments.LocalisedStellar.Examples
 import Experiments.LocalisedStellar.AtomsExamples
 import Experiments.LocalisedStellar.SoundnessExamples
