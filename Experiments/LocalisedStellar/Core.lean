@@ -152,7 +152,10 @@ Theorem T there, with a cotensor, `LocalisedStellar.TermCategory`,
 category Fam_×(M), its carrable maps and its formal empty object,
 `LocalisedStellar.AdmissibleSeparation` Theorem D2, the pass/fail separation of admissible-shaped
 constellations, with its terms, its shape and its hub tests in `LocalisedStellar.InstanceTerms`,
-`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`, and
+`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`,
+`LocalisedStellar.UniformDuplicator` Theorem N2, that a duplicator duplicates separately at most
+one admissible member up to `~E`, with its tools in `LocalisedStellar.ErasedMatching`,
+`LocalisedStellar.ErasedStarSites` and `LocalisedStellar.DuplicatorLinks`, and
 `LocalisedStellar.CutDerivationExamples`,
 `LocalisedStellar.Examples`, `LocalisedStellar.AtomsExamples`, `LocalisedStellar.SoundnessExamples`,
 `LocalisedStellar.CompletenessExamples`, `LocalisedStellar.BalancedCompletenessExamples`,
@@ -324,7 +327,11 @@ its maps and the encoding of its arrows by term tuples (F3.6–F3.8), which are 
 `LocalisedStellar.TermCategoryZero`; Theorem D2, the pass/fail separation of admissible-shaped
 constellations up to `~E`, which is in `LocalisedStellar.AdmissibleSeparation`, with its terms,
 its shape and its hub tests, which are in `LocalisedStellar.InstanceTerms`,
-`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`;
+`LocalisedStellar.AdmissibleShape` and `LocalisedStellar.HubTests`; Theorem N2, that a duplicator
+duplicates separately at most one admissible member up to `~E`, which is in
+`LocalisedStellar.UniformDuplicator`, with its tools, `~E` star by star, the sites of stars up to
+`~E` and the links of the cut's union, which are in `LocalisedStellar.ErasedMatching`,
+`LocalisedStellar.ErasedStarSites` and `LocalisedStellar.DuplicatorLinks`;
 completeness on balanced sequents and the unbalanced
 completeness failure, which are in
 `LocalisedStellar.BalancedCompleteness`; the counterexamples of
