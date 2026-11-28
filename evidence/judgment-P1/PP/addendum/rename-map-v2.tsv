@@ -1399,9 +1399,9 @@ E13	Probe.UniformDuplicatorProof	TranscendentalSyntax.MLL.R00Obstructions.theore
 E13	Probe.UniformDuplicatorProof	TranscendentalSyntax.MLL.R00Obstructions.twin_unique	TranscendentalSyntax.MLL.LocalisedStellar.twin_unique	essential		theorem
 E13	Probe.UniformDuplicatorSpecial	TranscendentalSyntax.MLL.R00Obstructions.atMostOnePartner_of_atMostOneSiteRay	TranscendentalSyntax.MLL.LocalisedStellar.atMostOnePartner_of_atMostOneSiteRay	essential		theorem
 E13	Probe.UniformDuplicatorSpecial	TranscendentalSyntax.MLL.R00Obstructions.duplicator_ray	TranscendentalSyntax.MLL.LocalisedStellar.duplicator_ray	essential		theorem
-E13	Probe.UniformDuplicatorSpecial	TranscendentalSyntax.MLL.R00Obstructions.exists_bound	private:exists_lt_of_list (UniformDuplicatorSpecial)	essential		theorem
+E13	Probe.UniformDuplicatorSpecial	TranscendentalSyntax.MLL.R00Obstructions.exists_bound	_private.Experiments.LocalisedStellar.UniformDuplicator.0.TranscendentalSyntax.MLL.LocalisedStellar.exists_lt_of_list	essential	private, renamed exists_lt_of_list: its final name carries the final module, UniformDuplicator (E13, #459)	theorem
 E13	Probe.UniformDuplicatorSpecial	TranscendentalSyntax.MLL.R00Obstructions.getElem?_inj_of_nodup	TranscendentalSyntax.MLL.LocalisedStellar.getElem?_inj_of_nodup	essential		theorem
-E13	Probe.UniformDuplicatorSpecial	TranscendentalSyntax.MLL.R00Obstructions.leafRoutes_nodup	TranscendentalSyntax.MLL.LocalisedStellar.leafRoutes_nodup	essential		theorem
+E13	Probe.UniformDuplicatorSpecial	TranscendentalSyntax.MLL.R00Obstructions.leafRoutes_nodup	-	replaceable	MLL.Formula.leafRoutes_nodup (main, MultiLeafTransport): the same statement (type hash) and binders, found by E13's duplicate check (#459)	theorem
 E13	Probe.UniformDuplicatorSpecial	TranscendentalSyntax.MLL.R00Obstructions.partner_of_duplicator	TranscendentalSyntax.MLL.LocalisedStellar.partner_of_duplicator	essential		theorem
 E13	Probe.UniformDuplicatorSpecial	TranscendentalSyntax.MLL.R00Obstructions.partner_of_member	TranscendentalSyntax.MLL.LocalisedStellar.partner_of_member	essential		theorem
 E13	Probe.UniformDuplicatorSpecial	TranscendentalSyntax.MLL.R00Obstructions.partner_of_wireLeft	TranscendentalSyntax.MLL.LocalisedStellar.partner_of_wireLeft	essential		theorem
@@ -1432,7 +1432,7 @@ E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.evalLinkin
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.exists_linking_of_degree_zero	TranscendentalSyntax.MLL.LocalisedStellar.exists_linking_of_degree_zero	essential		theorem
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.flatMap_ends_orient	TranscendentalSyntax.MLL.LocalisedStellar.flatMap_ends_orient	essential		theorem
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.flatMap_ends_perm	TranscendentalSyntax.MLL.LocalisedStellar.flatMap_ends_perm	essential		theorem
-E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.isPosAtom	TranscendentalSyntax.MLL.LocalisedStellar.isPosAtom	essential		def
+E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.isPosAtom	-	replaceable	MLL.Formula.IsPositiveAtom (main, LocatedOneClassOrientation): the same definition (isPosAtom = Formula.IsPositiveAtom by rfl), found by E14's duplicate check (#458)	def
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.leafSign	TranscendentalSyntax.MLL.LocalisedStellar.sequentLeafSign	essential		def
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.leafSign_of_isVertex	TranscendentalSyntax.MLL.LocalisedStellar.leafSign_of_isVertex	essential		theorem
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.length_filter_routes	TranscendentalSyntax.MLL.LocalisedStellar.length_filter_routes	essential		theorem
@@ -1450,7 +1450,7 @@ E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.map_fst_ne
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.map_fst_orientPos_perm	TranscendentalSyntax.MLL.LocalisedStellar.map_fst_orientPos_perm	essential		theorem
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.map_snd_orientPos_perm	TranscendentalSyntax.MLL.LocalisedStellar.map_snd_orientPos_perm	essential		theorem
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.mem_of_linkEquiv	TranscendentalSyntax.MLL.LocalisedStellar.mem_of_linkEquiv	essential		theorem
-E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.mem_of_reorient	TranscendentalSyntax.MLL.LocalisedStellar.mem_of_reorient	essential		theorem
+E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.mem_of_reorient	-	replaceable	MLL.Reorient.mem_of_left (main, DerivationConnectedness): the same statement and binders (type hash), found by E14's duplicate check (#458)	theorem
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.negCount	TranscendentalSyntax.MLL.LocalisedStellar.negCount	essential		def
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.negCount_dual	TranscendentalSyntax.MLL.LocalisedStellar.negCount_dual	essential		theorem
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.negCount_tensorPow	TranscendentalSyntax.MLL.LocalisedStellar.negCount_tensorPow	essential		theorem
@@ -1488,7 +1488,7 @@ E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.tensorPow	
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.testObject	TranscendentalSyntax.MLL.LocalisedStellar.testObject	essential		def
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.theorem1	TranscendentalSyntax.MLL.LocalisedStellar.not_injective_pairing_testObject	essential		theorem
 E14	Probe.ProductObstruction	TranscendentalSyntax.MLL.R00Obstructions.theorem1_counts	TranscendentalSyntax.MLL.LocalisedStellar.testObject_counts	essential		theorem
-E14	Probe.ProductObstruction	_private.Probe.ProductObstruction.0.TranscendentalSyntax.MLL.R00Obstructions.realizable_perm_aux	_private.Probe.ProductObstruction.0.TranscendentalSyntax.MLL.R00Obstructions.realizable_perm_aux	essential		theorem
+E14	Probe.ProductObstruction	_private.Probe.ProductObstruction.0.TranscendentalSyntax.MLL.R00Obstructions.realizable_perm_aux	_private.Experiments.LocalisedStellar.NoBinaryProducts.0.TranscendentalSyntax.MLL.LocalisedStellar.realizable_perm_aux	essential	private: its final name carries the final module (E14, #458)	theorem
 G2	Probe.FreeTermLifts	TranscendentalSyntax.SourceStellar.FreeTermLifts.Bijection	-	replaceable	SourceStellar.IndexBijection (main, Indexing)	structure
 G2	Probe.FreeTermLifts	TranscendentalSyntax.SourceStellar.FreeTermLifts.Bijection.trans	-	replaceable	SourceStellar.IndexBijection.trans	def
 G2	Probe.FreeTermLifts	TranscendentalSyntax.SourceStellar.FreeTermLifts.Ground	-	replaceable	SourceStellar.Term.Ground (main; G1 moves it to TermVariables; G2 adds Term.ground_iff_forall_not_hasVar)	def
